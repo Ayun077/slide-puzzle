@@ -2467,36 +2467,8 @@ html[data-lang="ja"] .hud-badge-bar {
 .shop-wallet canvas { width: 32px; height: 32px; }
 .shop-wallet b { color: var(--crimson); font-size: 18px; }
 .ingot-box { cursor: pointer; }
-.mode-tile {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 8px 6px 8px; min-height: 104px; font-family: inherit; color: var(--ink); cursor: pointer;
-  background: linear-gradient(180deg, #fbf3e1, #eadbb9); border: 2px solid #2b1b12;
-  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #4a3121;
-}
-.mode-tile:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #4a3121; }
-.mode-tile.dim { opacity: 0.62; }
-.mode-tile canvas { width: 48px; height: 48px; }
-.mode-tile-title { font-weight: 900; font-size: 15px; line-height: 1.2; }
-.mode-tile-tag { font-size: 11px; color: #5a4532; line-height: 1.3; font-family: var(--font-body); text-align: center; }
-.mode-tile-badge { position: absolute; top: 5px; right: 5px; font-size: 10px; }
-.mode-sheet { align-items: flex-end; padding: 0; }
-.mode-sheet-card { position: relative; max-height: 82%; border-bottom: none; padding: 14px 14px 18px; animation: modeSheetUp 0.18s ease-out; }
-@keyframes modeSheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-.mode-sheet-x { position: absolute; top: 6px; right: 8px; border: none; background: none; font-size: 24px; font-weight: 900; color: var(--ink); cursor: pointer; line-height: 1; }
-.mode-sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding-right: 26px; text-align: left; }
-.mode-sheet-head canvas { width: 52px; height: 52px; flex: 0 0 auto; }
-.mode-sheet-head h2 { margin: 0 0 3px; }
-.mode-sheet-line { text-align: left; margin: 0 0 4px !important; }
-.mode-sheet-note { font-size: 11px; color: #7a6450; }
-.mode-sheet-rules { text-align: left; font-size: 12px; margin: 6px 0; border: 1px dashed #8a6d4b; padding: 4px 8px; background: #fff8e8; }
-.mode-sheet-rules summary { font-weight: 900; cursor: pointer; }
-.mode-sheet-rules p { margin: 4px 0 2px !important; }
-.mode-sheet-btns { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.mode-sheet-btns.grid { display: grid; grid-template-columns: 1fr 1fr; }
-.mode-sheet-btns .enamel-btn small { display: block; font-size: 10px; font-weight: 400; opacity: 0.85; }
 
 /* 帳號提示 */
-.mode-sheet-warn { display: block; font-size: 12px; color: var(--crimson); background: #fbe9dc; border-left: 3px solid var(--crimson); padding: 4px 6px; }
 
 /* 商店：招牌、主打新手包、金錠價目牌 */
 
@@ -2587,21 +2559,7 @@ html[data-lang="en"] .bounty-slip strong { font-size: 13px; }
 
 
 /* ---- 劇情回顧 ---- */
-.story-reel { display: flex; flex-direction: column; gap: 7px; }
-.story-card { display: flex; align-items: stretch; gap: 10px; width: 100%; padding: 6px; text-align: left; cursor: pointer; background: #fbf4e4; border: 2px solid #3a2618; box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px #b59b76; font: inherit; color: var(--ink); }
-.story-card:active { transform: translateY(1px); }
 .story-thumb { position: relative; flex: 0 0 112px; height: 64px; background-size: cover; background-position: center; border: 2px solid #241912; }
-.story-num { position: absolute; left: 4px; top: 4px; min-width: 22px; height: 22px; padding: 0 3px; display: grid; place-items: center; background: #a82b24; color: #fff8ea; font-family: var(--font-display); font-size: 12px; border: 1.5px solid #f0d58a; }
-.story-play, .story-lock { position: absolute; right: 5px; bottom: 4px; font-style: normal; font-size: 11px; color: #fff8ea; background: rgba(20, 14, 10, 0.72); padding: 1px 6px; border-radius: 9px; }
-.story-meta { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; }
-.story-meta strong { font-family: var(--font-display); font-size: 14px; }
-.story-meta small { font-family: var(--font-body); font-size: 11px; color: #5a4433; line-height: 1.35; }
-.story-parts { display: flex; gap: 4px; }
-.story-parts em { font-style: normal; font-size: 10px; padding: 0 6px; border: 1px solid #b59b76; color: #9a8466; background: #ede3cf; }
-.story-parts em.on { color: #fff8ea; background: #1c5e48; border-color: #0f3a2c; }
-.story-card.locked { background: #ede3cf; cursor: default; }
-.story-card.locked .story-thumb { filter: grayscale(1) brightness(0.55); }
-.story-card.locked .story-meta strong, .story-card.locked .story-meta small { color: #8f7a62; }
 
 /* 東北對戰道場與模式彈窗劇情 */
 .dojo-story-card { grid-column: 1 / -1; }
@@ -2625,9 +2583,6 @@ html[data-lang="en"] .bounty-slip strong { font-size: 13px; }
 .dojo-banner-head small {
   font-size: 11px;
   color: #e6d2a4;
-}
-.mode-sheet-story {
-  margin-bottom: 8px;
 }
 
 /* 劇情人物立繪：站在對話框右上 */
@@ -2692,13 +2647,6 @@ html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width
 .sub-filter-bar .region-nav-title { color: var(--ink); }
 
 /* 天下御免／對戰道場遠景下的說明條（原本沒有樣式，深色字壓在深色底上） */
-.vista-story-strip {
-  padding: 6px 9px; font-family: var(--font-body); font-size: 11.5px; line-height: 1.55;
-  white-space: normal; color: var(--ink);
-  background: linear-gradient(180deg, #fbf4e4, #efe2c4); border-top: 1.5px solid var(--brass);
-}
-.vista-story-strip strong { color: var(--crimson); font-family: var(--font-display); }
-.chapter-vista-card > .vista-story-strip { flex: none; }
 .hub-content.mode-layout > .chapter-vista-card { min-height: auto; }
 
 /* 主分頁 v2：手遊式漆木頁籤，圖章在上、字在下，選中的朱漆浮起 */
@@ -2871,41 +2819,9 @@ html[data-lang="ja"] .b-tab::before {
 .charm-pouch-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
 .charm-pouch-head strong { font-family: var(--font-display); font-size: 14px; color: var(--ink); }
 .charm-pouch-head span { font-size: 11px; color: var(--crimson); font-weight: 800; }
-.charm-pouch-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.charm-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 1px 3px; background: #fff8ea; border: 1.5px solid #b59b76; border-radius: 6px; cursor: pointer; font: inherit; color: var(--ink); }
-.charm-cell canvas { width: 40px; height: 40px; }
-.charm-cell-meta { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.charm-cell-meta b { font-family: var(--font-display); font-size: 10.5px; white-space: nowrap; }
-.charm-cell-meta small { font-size: 9px; color: #8a6d4b; white-space: nowrap; }
-.charm-cell.on { border-color: #1c5e48; box-shadow: inset 0 0 0 1px #1c5e48; background: #f3f8ef; }
-.charm-cell.on small { color: #1c5e48; font-weight: 800; }
-.charm-cell.off canvas { opacity: 0.45; }
-.charm-cell.locked { background: #ede3cf; border-style: dashed; }
-.charm-cell.locked canvas { filter: grayscale(1); opacity: 0.4; }
-.charm-cell.locked b { color: #8f7a62; }
-.charm-pouch-note { margin: 5px 0 0; font-size: 10.5px; line-height: 1.45; color: #6b5440; }
-.charm-pouch-reset { margin-left: 4px; font: inherit; font-size: 10px; padding: 1px 6px; background: transparent; border: 1px solid #8a6d4b; border-radius: 8px; color: #6b5440; cursor: pointer; }
 /* 御守袋 v2：窄螢幕 3×2、字可換行；未解鎖不用虛線與灰格，改角落小標＋朱字金額 */
-.charm-pouch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-@media (min-width: 640px) { .charm-pouch-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.charm-cell { position: relative; min-width: 0; padding: 6px 3px 5px; }
-.charm-cell canvas { width: 44px; height: 44px; }
-.charm-cell-meta { min-width: 0; max-width: 100%; }
-.charm-cell-meta b, .charm-cell-meta small { white-space: normal; text-align: center; overflow-wrap: anywhere; }
-.charm-cell-meta b { font-size: 12px; }
-.charm-cell-meta small { font-size: 10px; }
-.charm-cell.locked { background: #fff8ea; border-style: solid; border-color: #b59b76; }
-.charm-cell.locked canvas { filter: none; opacity: 1; }
-.charm-cell.locked b { color: var(--ink); }
-.charm-cell.locked small { color: var(--crimson); font-weight: 800; }
-.charm-cell.locked::after { content: '未解鎖'; position: absolute; top: 3px; right: 3px; font-size: 8.5px; line-height: 1; padding: 2px 3px; color: #fff8ea; background: #6b5440; border-radius: 3px; }
-html[data-lang="en"] .charm-cell.locked::after { content: 'Locked'; }
-html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 /* 御守袋 v3：不顯示累儲金額，未解鎖直接寫在名稱下，拿掉角落小標 */
-.charm-cell.locked::after { content: none; }
-.charm-cell.locked small { color: #8a6d4b; font-weight: 700; }
 /* 御守袋 v4：未解鎖整格灰掉，不另外寫字 */
-.charm-cell.locked { filter: grayscale(1); opacity: 0.5; }
 
 /* 頭銜：掛在名札前的漆金牌——漆底金框、兩端菱飾、流光掃過；每款自己的漆色（--nt-a／--nt-b） */
 /* 番長：整塊金牌、黑字、外圈金光 */
@@ -3013,42 +2929,11 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 /* 播放中／試聽中的跳動音條 */
 
 /* ===== 好友名冊（2026-12-08） ===== */
-.fr-st { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; }
-.fr-st::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.fr-st.on { color: #1c5e48; }
-.fr-st.off { color: #a8957c; }
-.fr-st.room { color: #a82b24; }
-.fr-st.room::before { animation: frPulse 1.2s ease-in-out infinite; }
-@keyframes frPulse { 50% { opacity: 0.25; } }
-@media (prefers-reduced-motion: reduce) { .fr-st.room::before { animation: none; } }
 
 /* ---- 首頁精簡（2026-12-08）：名札列不再塞「珠」（店面卡已有）；拉桿下兩顆鈕；好友名冊直接攤在首頁 ---- */
 .loadout-bar .loadout-mid { display: none; }
 .parlor-sub-actions .enamel-btn { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .parlor-sub-actions .enamel-btn.hot { border-color: var(--crimson); color: var(--crimson); background: #fff5db; }
-.home-friends {
-  padding: 8px 10px 9px; background: #fbf4e4; border: 1.5px solid #3a2618; box-shadow: 0 2px 0 #4a3121;
-  color: #241912; cursor: pointer;
-}
-.home-friends:hover { background: #f7eedb; }
-.hf-head { display: flex; align-items: baseline; gap: 8px; }
-.hf-head strong { font-family: var(--font-display); font-size: 13px; color: var(--crimson); }
-.hf-head span { font-size: 11px; font-weight: 700; color: #1c5e48; }
-.hf-head em { margin-left: auto; font-style: normal; font-size: 11px; color: #7a583b; }
-.hf-list { display: grid; gap: 4px; margin-top: 6px; }
-.hf-row { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 6px; background: #f3e7cc; border-left: 3px solid #b9a483; }
-.hf-row.online { border-left-color: #2f8a5f; }
-.hf-row b { font-family: var(--font-display); font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hf-row small { font-size: 10.5px; color: #6b5440; white-space: nowrap; }
-.hf-row .fr-st { margin-left: auto; white-space: nowrap; }
-.hf-row .enamel-btn { padding: 3px 10px; font-size: 12px; min-height: 0; }
-.hf-empty { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #4f3c2d; }
-.hf-empty b { font-family: var(--font-display); letter-spacing: 0.08em; color: var(--crimson); }
-.hf-more { display: block; margin-top: 4px; font-size: 10.5px; color: #7a583b; text-align: right; }
-.home-friends .hf-row b { flex: 0 1 auto; max-width: 9em; }
-.home-friends .hf-row small { flex: 0 0 auto; }
-.home-friends .hf-row .fr-st { font-family: var(--font-body); font-size: 11px; letter-spacing: 0; }
-.home-friends .hf-row .enamel-btn { flex: 0 0 auto; width: auto; padding: 3px 12px; font-size: 12px; line-height: 1.4; min-height: 0; box-shadow: 0 2px 0 #4a1a14; }
 
 /* ===== 2026-12-09 主頁精簡三階段 ===== */
 /* 一、頂部三層併一層：樂／音收進設定，名札放進招牌，招牌壓成一列 */
@@ -3106,7 +2991,6 @@ html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"]
 .parlor-cta-row .parlor-plunger-cta { flex: 1; min-width: 0; }
 .parlor-cta-row .parlor-list-btn { flex: 0 0 auto; width: auto; padding: 3px 10px; font-size: 11px; line-height: 1.2; }
 .low-gems-banner { grid-column: 1 / -1; padding: 7px 10px; font-size: 12px; font-weight: 800; color: #7a1e18; background: #fde9d6; border: 2px solid #b8332a; border-radius: 6px; text-align: center; }
-.stage-go small.short { color: #ffd480; }
 .parlor-quest-btn.hot { border-color: var(--crimson); color: var(--crimson); background: #fff5db; }
 .parlor-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .parlor-mode-card {
@@ -3121,31 +3005,8 @@ html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"]
 .parlor-mode-card.versus b { color: #fff3cf; }
 .parlor-mode-card:active { transform: translateY(1px); }
 .parlor-mode-locked { grid-column: 1 / -1; padding: 5px 8px; font-size: 11px; text-align: center; color: #6b5440; border: 1.5px dashed #b59b76; }
-.hf-head span b { font-family: var(--font-display); letter-spacing: 0.08em; color: var(--crimson); }
 
 /* 關卡列表（2026-12-15 精簡文字）：縮圖＋關名＋開始鈕，規則、帳單、獎金、名物點卡片才展開。三張一律整排 */
-.hub-content.stages-layout .stage-card-compact { grid-column: 1 / -1; cursor: pointer; }
-.stage-card-compact .showa-card-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 8px 7px; }
-.stages-layout .stage-card-compact .mini-board-cv { width: 46px; height: 59px; max-height: none; }
-.stage-main h3 { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.3; }
-.stage-no { display: inline-block; min-width: 20px; margin-right: 5px; padding: 0 2px; font-size: 13px; text-align: center; color: #f7ebd2; background: #4a2a1a; }
-.boss-card .stage-no { background: var(--crimson); }
-.stage-chips { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-top: 5px; font-size: 13px; font-weight: 800; color: #5a3c24; }
-.stage-chips span { display: inline-flex; align-items: center; gap: 3px; }
-.stage-chips .ui-ico { width: 16px; height: 16px; }
-.stage-chips .boss { color: var(--crimson); }
-.stage-chips .keepsake-mini-cv { width: 22px; height: 22px; display: block; }
-.stage-caret { margin-left: auto; width: 7px; height: 7px; border: solid #a08a6a; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
-.expanded .stage-caret { transform: translateY(2px) rotate(225deg); }
-.stages-layout .stage-go { width: 74px; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px; }
-.stage-go b { font-size: 16px; line-height: 1.2; }
-.stage-go small { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; }
-.stage-go small.short { color: #a82b24; }
-.stage-go .ui-ico { width: 24px; height: 24px; }
-.stage-more { display: none; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #b59b76; font-size: 13px; line-height: 1.4; }
-.expanded .stage-more { display: grid; }
-.stage-more dt { font-weight: 900; color: #8a6d4b; white-space: nowrap; }
-.stage-more dd { margin: 0; font-weight: 700; color: #3a2618; }
 .region-nav-bar .region-nav-title { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; }
 .region-nav-bar .sub-pill { min-width: 36px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
 .region-nav-bar .sub-pill .ui-ico { width: 20px; height: 20px; }
@@ -3187,7 +3048,6 @@ html[data-lang="en"] .sign-title-col h1 { font-size: 11px; letter-spacing: 0; }
 /* 2026-12-09 月卡跑版：主頁格子的列高原本沒算進方塊的實際內容，說明字一換行就掉出方塊外、壓到下一個標題。
    列高改成照內容撐開；右上有價格章的方塊上方多留空，章不再蓋到圖示 */
 .hub-content.mode-layout { grid-auto-rows: max-content; }
-.mode-tile:has(.mode-tile-badge) { padding-top: 30px; }
 
 /* 2026-12-10 主頁減字：機關說明點景框才出現；拉桿只寫關名，入場費縮成小章 */
 .parlor-vista-bottom small { display: none; }
@@ -3301,60 +3161,14 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .feature-lock-note { grid-column: 1 / -1; font-size: 12px; color: #5c3419; background: rgba(255, 248, 234, 0.8); border: 1px dashed rgba(92, 52, 25, 0.45); border-radius: 4px; padding: 6px 10px; }
 
 /* 主頁好友：橫向小卡片，可左右滑（2026-12-11） */
-.hf-cards { display: flex; gap: 6px; margin-top: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px; }
-.hf-cards::-webkit-scrollbar { display: none; }
-.hf-card { flex: 0 0 84px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 6px 6px; background: #f3e7cc; border: 1px solid #c9b48e; border-top: 3px solid #b9a483; border-radius: 3px; min-width: 0; }
-.hf-card.online { border-top-color: #2f8a5f; }
-.hf-card.room { border-top-color: #a82b24; background: #f8e6d6; }
-.hf-card b { font-family: var(--font-display); font-size: 12.5px; color: #241912; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hf-card small { font-size: 10.5px; color: #6b5440; white-space: nowrap; }
-.hf-card .fr-st { font-family: var(--font-body); font-size: 10.5px; letter-spacing: 0; white-space: nowrap; max-width: 100%; overflow: hidden; }
-.hf-card .enamel-btn { width: 100%; margin: 3px 0 0; padding: 2px 0; font-size: 11.5px; line-height: 1.4; min-height: 0; box-shadow: 0 2px 0 #4a1a14; }
 /* 完整名冊：清單不再自己捲，跟著整張卡片捲，最後一位不會被切掉 */
 /* 主頁：好友名冊貼到店面最下方的空白處（2026-12-11） */
 .hub-content:has(> .home-friends) { display: flex; flex-direction: column; }
 .hub-content:has(> .home-friends) > * { flex: none; }
-.hub-content > .home-friends { margin-top: auto; }
-.home-friends .hf-card { flex-basis: 96px; padding: 7px 8px 8px; }
-.home-friends .hf-card b { font-size: 13.5px; }
 /* 好友小卡片：字放大、留白（2026-12-11） */
-.home-friends { padding: 10px 12px 12px; }
-.home-friends .hf-head strong { font-size: 15px; }
-.home-friends .hf-head span, .home-friends .hf-head em { font-size: 12.5px; }
-.home-friends .hf-cards { gap: 10px; margin-top: 10px; }
-.home-friends .hf-card { flex-basis: 96px; gap: 4px; padding: 10px 10px 11px; }
-.home-friends .hf-card b { font-size: 16px; }
-.home-friends .hf-card small { font-size: 12.5px; }
-.home-friends .hf-card .fr-st { font-size: 12.5px; }
-.home-friends .hf-card .enamel-btn { margin-top: 6px; padding: 4px 0; font-size: 13px; }
 /* 好友卡片改成每排 3 張的格子，最多 3×5（2026-12-11） */
-.hub-content > .home-friends { margin-top: 4px; }
-.home-friends .hf-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
-.home-friends .hf-card { flex-basis: auto; min-width: 0; }
-.home-friends .hf-empty-slot { align-items: center; justify-content: center; min-height: 92px; background: transparent; border: 1.5px dashed #c9b48e; border-top: 1.5px dashed #c9b48e; color: #8a6d4b; }
-.home-friends .hf-empty-slot b { font-size: 22px; color: #a08560; }
-.home-friends .hf-empty-slot small { color: #8a6d4b; }
 /* 好友名冊：標題列維持原本的框，卡片移到框外下方、縮小成每排 4 張（2026-12-11） */
-.hub-content > .home-friends { padding: 0; background: transparent; border: none; box-shadow: none; }
-.hub-content > .home-friends:hover { background: transparent; }
-.home-friends .hf-head { padding: 8px 10px 9px; background: #fbf4e4; border: 1.5px solid #3a2618; box-shadow: 0 2px 0 #4a3121; }
-.home-friends .hf-head:hover { background: #f7eedb; }
-.home-friends .hf-head strong { font-size: 13px; }
-.home-friends .hf-head span, .home-friends .hf-head em { font-size: 11px; }
-.home-friends .hf-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.home-friends .hf-card { gap: 1px; padding: 5px 6px 6px; }
-.home-friends .hf-card b { font-size: 12.5px; }
-.home-friends .hf-card small, .home-friends .hf-card .fr-st { font-size: 10.5px; }
-.home-friends .hf-card .enamel-btn { margin-top: 3px; padding: 2px 0; font-size: 11px; }
-.home-friends .hf-empty-slot { min-height: 52px; }
-.home-friends .hf-empty-slot b { font-size: 16px; }
 /* 好友小卡片再縮：名字＋狀態兩行（2026-12-11） */
-.home-friends .hf-card { padding: 4px 6px 5px; }
-.home-friends .hf-line { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; }
-.home-friends .hf-line .enamel-btn { width: auto; flex: none; margin: 0 0 0 auto; padding: 0 6px; font-size: 10.5px; line-height: 1.6; box-shadow: 0 1px 0 #4a1a14; }
-.home-friends .hf-empty-slot { min-height: 40px; flex-direction: row; gap: 3px; }
-.home-friends .hf-empty-slot b { font-size: 13px; }
-.hf-more-in { font-size: 11px; color: #7a583b; font-weight: 400; }
 
 /* 彈珠研磨（2026-12-13 使用者回報「彈珠要能升級」）：卡片上的等級徽章與研磨列 */
 
@@ -3363,18 +3177,12 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 /* 門人木札：深色板壁上掛三塊白木札 */
 /* 掛繩與釘孔 */
 /* 單獨一個商品時橫著排，不留半邊空格 */
-.mode-tile.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 0; padding: 8px 12px; text-align: left; }
-.mode-tile.wide canvas { grid-row: 1 / 3; }
-.mode-tile.wide .mode-tile-title { grid-column: 2; align-self: end; }
-.mode-tile.wide .mode-tile-tag { grid-column: 2; align-self: start; text-align: left; }
-.mode-tile.wide .mode-tile-badge { position: static; grid-column: 3; grid-row: 1 / 3; }
 
 /* 對戰外觀鋪：商店底下的一頁 */
 
 /* 御用金計數器的「＋」：點了直接兌換金錠 */
 .koban-plus { display: grid; place-items: center; width: 17px; height: 17px; flex: 0 0 auto; font-family: var(--font-body); font-size: 13px; font-weight: 900; line-height: 1; color: #2b1910; background: linear-gradient(180deg, var(--brass-hi), var(--brass)); border: 1px solid #5c3a12; }
 /* 兩欄按鈕剩單顆時佔滿整列 */
-.mode-sheet-btns.grid .enamel-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* 券頭副標太長就截掉，不折成好幾行（英文） */
 /* 360px 左右的窄機：「＋」佔了寬度，計數器與招牌字各縮一點，店名不被截斷 */
 @container (max-width: 345px) {
@@ -3422,15 +3230,10 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 @media (prefers-reduced-motion: reduce) { .story-stage-win canvas.out, .story-stage-win canvas.in { animation-duration: 0.01s; } }
 
 /* 本週名台 */
-.week-goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.week-goals > span { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border: 1.5px solid #3a2618; background: #fff8ea; }
-.week-goals small { font-size: 12px; color: #1c5e48; font-weight: 700; }
-.week-goals .done { opacity: 0.6; }
 /* 三個名次頭銜一排三個：360 寬也要排得下，所以字隨螢幕縮（原本第三個會被切掉） */
 .parlor-mode-card:not(.locked) small { display: block; font-size: 12px; }
 
 /* 本週名台小字：每一段各自不斷行，窄螢幕只在「・」處換行 */
-.mode-tile-tag .nb { white-space: nowrap; }
 
 /* 說明條列（tipsHtml）：全遊戲的規則、彈珠特性、教學共用 */
 ul.tips { list-style: none; margin: 2px 0 0; padding: 0; text-align: left; }
@@ -3714,31 +3517,6 @@ html[data-lang="en"] .end-stamp { width: 82px; }
 @media (prefers-reduced-motion: reduce) { .show-paper, .end-stamp { animation: none; } }
 
 /* 名物陳列棚 */
-.ks-next { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #fff8ea; border: 2px solid #2b1b12; border-left: 6px solid #a82b24; border-radius: 4px; color: #2b1b12; }
-.ks-next canvas { width: 72px; height: 72px; flex: none; }
-.ks-next-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ks-next-txt small { font-size: 12px; font-weight: 700; color: #a82b24; }
-.ks-next-txt b { font-size: 20px; line-height: 1.2; }
-.ks-next-txt span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 13px; font-weight: 700; }
-.ks-next-txt em { font-style: normal; font-size: 20px; font-weight: 900; color: #a82b24; }
-.ks-next-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.ks-next-side i { font-style: normal; font-size: 24px; font-weight: 900; line-height: 1; }
-.ks-next-side i small { font-size: 14px; }
-.ks-go { min-width: 64px; min-height: 40px; }
-.ks-shelf { padding: 10px 10px 12px; background: #e9d7b0; border: 2px solid #2b1b12; border-radius: 4px; color: #2b1b12; }
-.ks-shelf header { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 900; }
-.ks-shelf header span { font-size: 15px; }
-.ks-row { display: grid; grid-template-columns: repeat(var(--ks-n), minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
-.ks-item { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 3px; padding: 4px 2px 0; border: 0; background: none; font-family: inherit; color: #6b5238; cursor: pointer; min-width: 0; }
-.ks-item canvas { width: 64px; height: 64px; max-width: 100%; }
-.ks-item span { font-size: 12px; font-weight: 800; line-height: 1.25; text-align: center; }
-.ks-item.owned { color: #2b1b12; }
-.ks-item:active canvas { transform: translateY(-3px); }
-.ks-plank { height: 10px; margin: 0 -4px; background: #6b3a1f; border: 2px solid #2b1b12; box-shadow: 0 3px 0 rgba(43, 27, 18, 0.25); }
-.ks-shelf footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
-.ks-shelf footer span { padding: 2px 8px; font-size: 12.5px; font-weight: 700; background: rgba(255, 248, 234, 0.6); border: 1.5px solid #8a6d4b; border-radius: 3px; color: #5c4632; }
-.ks-shelf.done footer span { background: #fff8ea; border-color: #a82b24; color: #a82b24; }
-.ks-shelf header em { margin-left: 10px; margin-right: auto; padding: 2px 8px; font-style: normal; font-size: 13px; font-weight: 900; color: #a82b24; border: 2px solid #a82b24; border-radius: 3px; transform: rotate(-4deg); }
 
 /* 拍台：左右大圓鈕，中間名稱＋燈號（使用者選 B） */
 .nudge-deck { height: 66px; align-items: center; justify-content: space-between; padding: 0 12px; }
@@ -4215,7 +3993,7 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
 .parlor-vista-wrap {
   flex: 1 1 115px !important;
   min-height: 88px !important;
-  max-height: 190px !important;
+  max-height: 250px !important;
   height: auto !important;
   border-radius: 90px 90px 10px 10px / 32px 32px 10px 10px !important;
   border: 3px solid #3c2214 !important;
@@ -4293,7 +4071,6 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
 .parlor-mode-card.locked .ui-ico { background: #5c3419 !important; opacity: 0.72; }
 .noren-lock { position: absolute; top: 6px; right: 7px; opacity: 0.7; }
 .noren-lock .ui-ico { width: 12px !important; height: 12px !important; }
-.home-friends { padding: 6px 9px 7px !important; }
 
 /* ===== 設定：木殼收音機（2026-12-15） ===== */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -4589,8 +4366,6 @@ html[data-lang="en"] .vs-seal.seal-win { writing-mode: horizontal-tb; padding: 0
 .vs-seal.seal-r_tatsujin { --ink: #a12a1b; }
 .vs-seal.seal-r_bancho { --ink: #17120e; --paper: #dcb765; }
 /* 名物加成：發動中的那一項填色；前面的小字＝湊幾件就給 */
-.ks-shelf footer span.on { color: #fff3dc; background: #a5332a; border-color: #a5332a; }
-.ks-shelf footer span i { margin-right: 5px; font-style: normal; font-weight: 900; opacity: 0.8; }
 .look-paper .vs-seal { margin: 0; font-size: 25px; }
 .look-pic .vs-seal { margin: 0; font-size: 17px; animation: none !important; }
 .of-seal .look-pic { min-height: 80px; }
@@ -4965,3 +4740,265 @@ html[data-lang="en"] .score-stamp .hanko-seal:not(.seal-win) { font-size: 19px; 
   .rv-row { padding: 2px 7px 5px; }
   .door-digits i { height: 66px; }
 }
+
+/* ===== 共用說明卡、模式頁、御守袋、關卡列表、劇情回顧改實物（2026-12-16） ===== */
+/* 共用說明卡：掛招牌＋一張紙 */
+.show-tray.fit > .ms-body { flex: 0 1 auto; min-height: 0; margin: 0 -4px; padding: 0 4px 7px; overflow: hidden auto; scrollbar-width: none; }
+.ms-paper { padding: 13px 14px 14px; text-align: left; }
+.ms-top { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 13px; }
+.ms-top > canvas { width: 72px; height: 72px; }
+.ms-badge { display: inline-block; padding: 1px 10px 2px; font-size: 15px; font-weight: 900; line-height: 1.4; color: #fff3dc; background: #a5332a; }
+.ms-badge.jade { background: #1c5e48; }
+.ms-lead { font-size: 18px; font-weight: 900; line-height: 1.4; text-wrap: pretty; }
+.ms-badge + .ms-lead { margin-top: 5px; }
+.ms-story { font-size: 16px; line-height: 1.5; }
+.ms-lead .marble-hook b { font-size: 21px; }
+.ms-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 11px 0 0; border-top: 2px solid #241912; }
+.ms-facts dt, .ms-facts dd { margin: 0; padding: 6px 0; border-bottom: 1px solid #cdb587; }
+.ms-facts dt { padding-right: 16px; font-size: 14px; font-weight: 700; line-height: 23px; color: #6b5139; white-space: nowrap; }
+.ms-facts dd { font-size: 17px; font-weight: 900; line-height: 23px; text-align: right; }
+.ms-facts .pu, .stage-more .pu { margin-right: 6px; }
+.ms-relics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
+.ms-relics canvas { display: block; width: 48px; height: 48px; margin: 0 auto 3px; }
+.ms-relics b { font-size: 13px; font-weight: 900; line-height: 1.25; }
+.ms-goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 12px; text-align: center; }
+.ms-goals span { padding: 5px 2px 6px; background: #ecd092; }
+.ms-goals b { display: block; font-size: 18px; font-weight: 900; line-height: 1.3; }
+.ms-goals small { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 900; color: #a5332a; }
+.ms-goals .done { opacity: 0.5; }
+.ms-lines { margin-top: 10px; font-size: 15px; font-weight: 700; line-height: 1.5; color: #3d2c20; }
+.ms-lines > div + div { margin-top: 6px; }
+.ms-note { font-size: 13px; color: #6b5139; }
+.ms-warn { display: block; padding: 6px 9px; font-size: 14px; color: #fff3dc; background: #a5332a; }
+.ms-rules { margin-top: 11px; font-size: 14px; font-weight: 700; line-height: 1.5; color: #3d2c20; }
+.ms-rules summary { display: inline-block; padding: 4px 13px 5px; font-size: 15px; font-weight: 900; color: #241912; border: 2px solid #241912; border-radius: 4px; cursor: pointer; list-style: none; }
+.ms-rules summary::-webkit-details-marker { display: none; }
+.ms-rules summary::after { content: ' ＋'; }
+.ms-rules[open] summary::after { content: ' −'; }
+.ms-rules .tips { margin-top: 8px; }
+.ms-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 14px; margin: 27px 6px 0; }
+.ms-tags .wood-tag { min-height: 78px; padding: 18px 6px 7px; font-size: 23px; }
+.ms-tags .wood-tag small { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 2px; font-size: 14px; color: #3b2114; }
+.ms-tags .wood-tag .ui-ico { width: 14px; height: 14px; }
+.ms-tags .wood-tag:disabled { filter: brightness(0.66) saturate(0.6); cursor: default; }
+html:not([data-lang^="zh"]) .ms-tags .wood-tag { font-size: 18px; }
+.show-actions.stack { display: grid; grid-template-columns: 1fr 1fr; }
+.show-actions.stack .show-btn:first-child, .show-actions.stack .show-btn:last-child:nth-child(even) { grid-column: 1 / -1; }
+.mode-sheet .show-btn small { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 700; }
+
+/* 換金錠：兌換台 */
+.xch-board { display: grid; gap: 11px; padding: 12px 11px 16px; background: var(--wood-back) center / 100% 100%; border: 3px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 2px #8c621d; }
+.xch-purse { display: flex; align-items: center; justify-content: center; gap: 8px; color: #f7ebd2; }
+.xch-purse span { font-size: 15px; font-weight: 700; }
+.xch-purse b { font-size: 27px; font-weight: 900; line-height: 1.2; }
+.xch-purse .pu.koban { width: 18px; height: 25px; }
+.xch-row { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1.35fr); align-items: stretch; min-height: 60px; padding: 0; font-family: inherit; font-weight: 900; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 4px 0 #160e0a; cursor: pointer; overflow: hidden; }
+.xch-row span { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.xch-give { font-size: 21px; }
+.xch-give .pu.koban { width: 17px; height: 24px; }
+.xch-get { font-size: 26px; color: #fff3dc; background: #a5332a; }
+.xch-get .pu.ingot { width: 30px; height: 18px; }
+.xch-arrow { position: relative; }
+.xch-arrow::before { content: ''; position: absolute; left: 1px; top: 50%; width: 11px; height: 11px; margin-top: -7px; border: solid #a5332a; border-width: 3px 3px 0 0; transform: rotate(45deg); }
+.xch-row:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #160e0a; }
+.xch-row:disabled { filter: brightness(0.62) saturate(0.55); cursor: default; }
+
+/* 頁面上方的地名、頁名：木招牌 */
+.sub-filter-bar .region-nav-title { padding: 5px 8px 6px; font-family: var(--font-display); font-size: 18px; line-height: 1.25; color: #2a150a; text-shadow: 0 1px 0 rgba(255, 236, 190, 0.6); background: var(--wood) center / 100% 100%; border: 0; border-radius: 3px; box-shadow: inset 2px 2px 0 rgba(255, 236, 190, 0.6), inset -2px -3px 0 rgba(84, 44, 12, 0.55), 0 2px 3px rgba(60, 30, 10, 0.5); }
+.region-dots i { border-color: #4a2a1a; }
+
+/* 模式入口：木架掛牌 */
+.mode-rack { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 13px 11px 17px; background: var(--wood-back) center / cover, #4a2614; border: 3px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 2px #8c621d; }
+.mode-plaque { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 17px 6px 10px; font-family: inherit; color: #241912; cursor: pointer; background: var(--wood) center / 100% 100%; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 2px 2px 0 rgba(255, 236, 190, 0.6), inset -2px -3px 0 rgba(84, 44, 12, 0.55), 0 5px 0 #160e0a; }
+.mode-plaque::before { content: ''; position: absolute; left: 50%; top: 6px; width: 8px; height: 8px; margin-left: -4px; background: #160e0a; border-radius: 50%; }
+.mode-plaque:active { transform: translateY(4px); box-shadow: 0 1px 0 #160e0a; }
+.mode-plaque canvas { width: 46px; height: 46px; }
+.mode-plaque b { margin-top: 3px; font-size: 19px; font-weight: 900; line-height: 1.25; }
+.mode-plaque small { font-size: 13px; font-weight: 700; line-height: 1.35; color: #3b2114; }
+.mode-plaque small .nb { white-space: nowrap; }
+.mode-plaque em { position: absolute; top: 7px; right: 6px; padding: 1px 7px 2px; font-size: 14px; font-style: normal; font-weight: 900; line-height: 1.3; color: #fff3dc; background: #a5332a; }
+.mode-plaque em.jade { background: #1c5e48; }
+.mode-plaque.dim { filter: brightness(0.7) saturate(0.6); }
+.mode-plaque.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 12px; padding: 17px 14px 12px; text-align: left; }
+.mode-plaque.wide canvas { width: 58px; height: 58px; grid-row: 1 / 3; }
+.mode-plaque.wide b { align-self: end; margin: 0; font-size: 23px; }
+.mode-plaque.wide small { align-self: start; }
+.mode-rack:not(:has(.wide)) .mode-plaque:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 12px; text-align: left; }
+.mode-rack:not(:has(.wide)) .mode-plaque:last-child:nth-child(odd) canvas { grid-row: 1 / 3; }
+html:not([data-lang^="zh"]) .mode-plaque b { font-size: 16px; }
+html:not([data-lang^="zh"]) .mode-plaque small { font-size: 12px; }
+
+/* 御守袋：束口布袋，點一顆帶上或拿掉 */
+.omamori-bag { position: relative; margin-top: 20px; padding: 15px 12px 16px; color: #f7ebd2; background: #24435a; border: 3px solid #160e0a; border-radius: 10px 10px 22px 22px; }
+.bag-neck { position: absolute; left: 12%; right: 12%; top: -19px; height: 14px; background: radial-gradient(circle at 50% 100%, #24435a 0 9px, #160e0a 9px 12px, #0000 12px) center bottom / 24px 14px round; border-bottom: 5px solid #b8322a; box-sizing: content-box; }
+.bag-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.bag-head b { font-size: 20px; font-weight: 900; line-height: 1.2; }
+.bag-head span { font-size: 15px; font-weight: 900; color: #f0d078; }
+.bag-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 6px; }
+.bag-charm { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0; font-family: inherit; color: #f7ebd2; background: none; border: 0; cursor: pointer; }
+.bag-charm canvas { width: 56px; height: 56px; border-radius: 9px; }
+.bag-charm b { margin-top: 5px; font-size: 15px; font-weight: 900; line-height: 1.2; }
+.bag-charm small { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; line-height: 1.4; color: #c3d0d6; }
+.bag-charm small .ui-ico { width: 12px; height: 12px; }
+.bag-charm.on canvas { box-shadow: 0 0 0 3px #f0d078; }
+.bag-charm.on small { color: #f0d078; }
+.bag-charm.off canvas { opacity: 0.5; }
+.bag-charm.locked canvas { filter: grayscale(1) brightness(0.72); }
+.bag-charm:active { transform: translateY(2px); }
+.bag-reset { display: block; margin: 12px auto 0; padding: 4px 14px; font-family: inherit; font-size: 13px; font-weight: 700; color: #f7ebd2; background: none; border: 1px solid #c3d0d6; border-radius: 4px; }
+html:not([data-lang^="zh"]) .bag-charm b { font-size: 13px; }
+
+/* 關卡列表：木架上三張入場券，打過的蓋完納章 */
+.stage-rack { display: grid; gap: 11px; padding: 11px 9px 15px; background: var(--wood-back) center / cover, #4a2614; border: 3px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 2px #8c621d; }
+.stage-tix { color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 3px; box-shadow: 0 4px 0 #160e0a; cursor: pointer; overflow: hidden; }
+.tix-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 92px; align-items: center; gap: 11px; min-height: 84px; padding-left: 9px; }
+.tix-row::before, .tix-row::after { content: ''; position: absolute; right: 84px; width: 14px; height: 14px; border-radius: 50%; background: #2b170c; }
+.tix-row::before { top: -8px; }
+.tix-row::after { bottom: -8px; }
+.tix-pic { position: relative; }
+.stages-layout .tix-pic .mini-board-cv { display: block; width: 50px; height: 64px; max-height: none; }
+.tix-pic em { position: absolute; left: 50%; top: 50%; padding: 1px 5px 2px; font-size: 17px; font-style: normal; font-weight: 900; line-height: 1.25; white-space: nowrap; color: #fff3dc; background: #a5332a; border: 2px solid #fff3dc; border-radius: 4px; transform: translate(-50%, -50%) rotate(-9deg); }
+html[data-lang="en"] .tix-pic em { font-size: 14px; }
+.stage-main { min-width: 0; text-align: left; }
+.stage-main h3 { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.25; }
+.stage-no { display: block; width: fit-content; min-width: 23px; margin-bottom: 3px; padding: 0 5px; font-size: 14px; line-height: 1.45; text-align: center; color: #f7ebd2; background: #4a2a1a; }
+.stage-tix.boss .stage-no { background: #a5332a; }
+.stage-chips { display: flex; align-items: center; gap: 10px; min-height: 26px; margin-top: 4px; font-size: 15px; font-weight: 900; color: #5a3c24; }
+.stage-chips span { display: inline-flex; align-items: center; gap: 4px; }
+.stage-chips .ui-ico { width: 17px; height: 17px; }
+.stage-chips .boss { color: #a5332a; }
+.stage-chips .keepsake-mini-cv { display: block; width: 26px; height: 26px; }
+.stage-caret { flex: none; width: 8px; height: 8px; margin: 0 2px 0 auto; border: solid #8a6d4b; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+.expanded .stage-caret { transform: translateY(2px) rotate(225deg); }
+.stage-go { align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px; font-family: inherit; color: #241912; background: #ecd196; border: 0; border-left: 2px dashed #a5332a; cursor: pointer; }
+.stage-go b { font-size: 20px; font-weight: 900; line-height: 1.2; color: #a5332a; }
+.stage-go small { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 900; }
+.stage-tix.next .stage-go { color: #fff3dc; background: #a5332a; border-left-color: #f7ebd2; }
+.stage-tix.next .stage-go b { color: #fff3dc; }
+.stage-go small.short { color: #a5332a; }
+.stage-tix.next .stage-go small.short { color: #f0d078; }
+.stage-go .ui-ico { width: 26px; height: 26px; }
+.stage-tix.locked { background: #bcab8b; box-shadow: none; }
+.stage-tix.locked .stage-go { color: #5a4a38; background: #a8987a; border-left-color: #5a4a38; cursor: default; }
+.stage-tix.locked .mini-board-cv { filter: grayscale(0.7) brightness(0.8); }
+.stage-more { display: none; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 0; padding: 9px 11px 11px; font-size: 14px; line-height: 1.45; text-align: left; border-top: 2px dashed #b99c6b; }
+.expanded .stage-more { display: grid; }
+.stage-more dt { font-weight: 700; color: #6b5139; white-space: nowrap; }
+.stage-more dd { margin: 0; font-weight: 900; }
+/* 換珠的木槽 */
+.quick-marble-bar { gap: 8px 7px; padding: 8px 9px; background: var(--wood-back) center / cover, #4a2614; border: 3px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 2px #8c621d; }
+.qm-chip, .qm-chip.active, .qm-chip.loaner, .qm-chip.loaner.active { gap: 6px; padding: 0; font-family: var(--font-display); font-size: 15px; font-weight: 900; color: #f7ebd2; background: none; border: 0; box-shadow: none; }
+.qm-chip canvas { width: 34px; height: 34px; background: #160e0a; border-radius: 50%; box-shadow: 0 0 0 2px #8c621d; }
+.qm-chip.active canvas { box-shadow: 0 0 0 3px #f5d878; }
+.qm-chip.active span { margin-right: 5px; }
+.qm-chip.loaner canvas { opacity: 0.75; }
+.qm-chip.loaner.active canvas { opacity: 1; }
+.qm-chip.loaner span { color: #f0d078; }
+.low-gems-banner { padding: 7px 11px; font-size: 15px; font-weight: 900; color: #fff3dc; background: #a5332a; border: 2px solid #160e0a; border-radius: 3px; }
+
+/* 劇情回顧：紙芝居的畫片插在木架上 */
+.kami-rack { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 10px; padding: 12px 10px 16px; background: var(--wood-back) center / cover, #4a2614; border: 3px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 2px #8c621d; }
+.kami-card { display: flex; flex-direction: column; min-width: 0; padding: 5px 5px 0; font-family: inherit; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 3px; box-shadow: 0 4px 0 #160e0a; cursor: pointer; }
+.kami-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #160e0a; }
+.kami-card .story-thumb { flex: none; width: 100%; height: auto; aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden; border: 0; }
+.kami-card b { padding: 5px 0 7px; font-size: 16px; font-weight: 900; line-height: 1.25; text-align: center; }
+.kami-boss { position: absolute; right: 5px; bottom: 5px; display: grid; place-items: center; width: 27px; height: 27px; color: #d8c8a6; background: #241912; border-radius: 50%; }
+.kami-boss.on { color: #fff3dc; background: #a5332a; }
+.kami-boss .ui-ico { width: 18px; height: 18px; }
+.kami-card.locked { background: #bcab8b; box-shadow: none; cursor: default; }
+.kami-card.locked .story-thumb canvas { filter: grayscale(1) brightness(0.5); }
+.kami-card.locked .story-thumb .ui-ico { position: relative; z-index: 1; width: 34px; height: 34px; color: #f7ebd2; }
+html:not([data-lang^="zh"]) .kami-card b { font-size: 14px; }
+@media (max-height: 640px) {
+  .ms-paper { padding: 10px 12px 11px; }
+  .ms-facts dt, .ms-facts dd { padding: 4px 0; }
+  .ms-relics canvas { width: 40px; height: 40px; }
+}
+
+/* 主頁的好友名冊：藍布封面的線裝帳冊 */
+.home-friends { position: relative; display: flex; align-items: center; gap: 11px; min-height: 62px; margin-top: 4px; padding: 7px 12px 7px 28px; color: #f7ebd2; background: #24435a; border: 2px solid #160e0a; border-radius: 3px; box-shadow: 0 3px 0 #cdb88c, 0 5px 0 #160e0a; cursor: pointer; }
+.home-friends::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 15px; border-right: 2px solid #f0dcb4; background: repeating-linear-gradient(#0000 0 15px, #f0dcb4 15px 17px); }
+.home-friends:active { transform: translateY(2px); }
+.home-friends > strong { flex: none; padding: 6px 11px 7px; font-size: 17px; font-weight: 900; line-height: 1.2; text-align: center; color: #241912; background: #f7ebd2; box-shadow: inset 0 0 0 2px #f7ebd2, inset 0 0 0 3px #a5332a; }
+.home-friends > strong small { display: block; font-size: 13px; color: #1c5e48; }
+.hf-say { flex: 1; min-width: 0; font-size: 16px; font-weight: 900; text-align: right; }
+.home-friends > em { flex: none; font-size: 21px; font-style: normal; font-weight: 900; line-height: 1; }
+.hf-seals { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.hf-one { display: flex; flex-direction: column; align-items: center; min-width: 0; gap: 2px; }
+.hf-one .fr-stamp { width: 31px; height: 31px; font-size: 17px; }
+.fr-stamp.on { background: #1c5e48; box-shadow: 0 0 0 2px #f7ebd2; }
+.fr-stamp.room { background: #a5332a; box-shadow: 0 0 0 2px #f7ebd2; }
+.hf-one b { max-width: 100%; overflow: hidden; font-size: 12.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.hf-one button { white-space: nowrap; padding: 0 8px 1px; font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1.35; color: #fff3dc; background: #a5332a; border: 1px solid #f7ebd2; border-radius: 3px; cursor: pointer; }
+
+/* 名物帳：一座木陳列櫃 */
+.ks-next { display: flex; align-items: center; gap: 12px; padding: 9px 11px; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 4px 0 #160e0a; }
+.ks-next canvas { width: 70px; height: 70px; flex: none; }
+.ks-next-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.ks-next-txt small { font-size: 14px; font-weight: 700; color: #6b5139; }
+.ks-next-txt b { font-size: 20px; font-weight: 900; line-height: 1.25; }
+.ks-next-txt em { font-style: normal; font-size: 23px; font-weight: 900; line-height: 1.2; color: #a5332a; }
+.ks-next.all .ks-next-txt { align-items: center; }
+.show-btn.ks-go { flex: none; min-width: 76px; }
+.ks-cab { margin-top: 5px; padding: 10px 9px 12px; background: var(--wood-back) center / cover, #4a2614; border: 3px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 2px #8c621d; }
+.ks-shelf + .ks-shelf { margin-top: 15px; }
+.ks-shelf header { display: flex; align-items: center; gap: 10px; }
+.ks-shelf header b { padding: 4px 13px 5px; font-size: 17px; font-weight: 900; line-height: 1.2; color: #2a150a; background: var(--wood) center / 100% 100%; border-radius: 3px; box-shadow: inset 1px 1px 0 rgba(255, 236, 190, 0.6), inset -1px -2px 0 rgba(84, 44, 12, 0.55); }
+.ks-shelf header span { margin-left: auto; padding-right: 3px; font-size: 17px; font-weight: 900; color: #f0d078; }
+.ks-shelf header em { padding: 1px 8px 2px; font-style: normal; font-size: 14px; font-weight: 900; color: #fff3dc; background: #a5332a; }
+.ks-row { display: grid; grid-template-columns: repeat(var(--ks-n), minmax(0, 1fr)); margin-top: 8px; background: #d8bd88; border: 2px solid #160e0a; border-bottom: 0; }
+.ks-item { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; padding: 7px 2px 0; font-family: inherit; color: #6b5139; background: none; border: 0; cursor: pointer; }
+.ks-item + .ks-item { border-left: 2px solid #160e0a; }
+.ks-item canvas { width: 62px; height: 62px; max-width: 100%; }
+.ks-item span { font-size: 13px; font-weight: 900; line-height: 1.25; text-align: center; }
+.ks-item.owned { color: #241912; background: #f7ebd2; }
+.ks-item:active canvas { transform: translateY(-3px); }
+.ks-plank { height: 10px; margin: 0 -3px; background: #7a4526; border: 2px solid #160e0a; }
+.ks-shelf footer { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; padding: 0 3px; }
+.ks-shelf footer span { font-size: 14px; font-weight: 700; line-height: 1.4; color: #cdb892; text-align: left; }
+.ks-shelf footer span.on { font-weight: 900; color: #f0d078; }
+.ks-shelf footer span i { margin-right: 5px; padding: 0 5px; font-style: normal; font-weight: 900; color: #241912; background: #cdb892; }
+.ks-shelf footer span.on i { background: #f0d078; }
+@media (max-width: 380px) {
+  .tix-row { grid-template-columns: auto minmax(0, 1fr) 82px; gap: 8px; padding-left: 7px; }
+  .tix-row::before, .tix-row::after { right: 74px; }
+  html[data-lang="en"] .pm-text b { font-size: 13px; }
+  .hf-one:nth-child(4) { display: none; }
+  .hf-seals { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+  .hf-one button { padding: 0 5px 1px; }
+  .stage-chips { gap: 4px; font-size: 13px; }
+  .stage-chips .ui-ico { width: 14px; height: 14px; }
+  .stage-chips .keepsake-mini-cv { width: 22px; height: 22px; }
+  .stage-caret { width: 6px; height: 6px; margin-right: 3px; }
+  .bag-charm small { gap: 2px; font-size: 12px; }
+  .ks-next { gap: 8px; padding: 8px; }
+  .ks-next canvas { width: 56px; height: 56px; }
+  .ks-next-txt b { font-size: 18px; }
+  .show-btn.ks-go { min-width: 66px; padding-inline: 10px; }
+}
+
+/* 局內底部：木工具盤。零件直接放在格子裡，用完就收起空格、換成一塊大的拔釘木牌 */
+.mech-drawer { color: #f7ebd2; background: var(--wood-back) center / cover, #4a2614; border: 3px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 2px #8c621d; padding: 8px; }
+.mech-drawer .drawer-hint { color: #f7ebd2; font-weight: 700; }
+.mech-drawer .drawer-grid { gap: 2px; background: #160e0a; border: 2px solid #160e0a; border-radius: 4px; }
+.mech-drawer .part-key { background: #dcb67c; border: 0; border-radius: 2px; box-shadow: inset 0 4px 0 #b58a52; }
+.mech-drawer .part-key.active { z-index: 1; background: #ffe08a; box-shadow: 0 0 0 2px #fff3dc, 0 0 0 5px #a82b24; transform: none; }
+.mech-drawer .part-key.active .part-count { z-index: 2; }
+.mech-drawer .part-count { right: 1px; bottom: 1px; }
+.mech-drawer .part-blank { background: #3a2113; border: 0; border-radius: 2px; box-shadow: inset 0 4px 0 #2a170c; }
+.mech-drawer .wrench-btn { font-size: 16px; color: #2a150a; background: var(--wood) center / 100% 100%; border: 2px solid #160e0a; box-shadow: inset 1px 1px 0 rgba(255, 236, 190, 0.6), 0 2px 0 #160e0a; }
+.mech-drawer .wrench-btn.active { color: #fff3dc; background: #a5332a; }
+.mech-drawer .wrench-btn:disabled { opacity: 1; filter: brightness(0.6) saturate(0.5); }
+.mech-drawer .plunger-btn { background: #a82b24; border: 2px solid #160e0a; box-shadow: inset 0 -5px 0 #6d1a15; }
+.mech-drawer .plunger-btn:disabled { opacity: 1; filter: brightness(0.6) saturate(0.6); }
+.mech-drawer .plunger-btn .plunger-lbl { font-size: 14px; }
+.mech-drawer .plunger-fill { background: #f0c649; }
+.no-parts .drawer-grid { display: none; }
+.no-parts .drawer-bar { flex: 1; min-height: 99px; gap: 10px; padding-left: 8px; }
+.no-parts .drawer-hint { font-size: 18px; white-space: normal; }
+.no-parts .wrench-btn { white-space: nowrap; align-self: stretch; flex: 0 0 56%; justify-content: center; gap: 6px; font-size: 20px; }
+.no-parts .wrench-btn .ui-ico { order: -1; width: 36px; height: 36px; }
+.no-parts .wrench-btn::before { content: attr(data-name); }
+@media (max-height: 700px) { .no-parts .drawer-bar { min-height: 91px; } }
+html:not([data-lang^="zh"]) .no-parts .wrench-btn { font-size: 16px; }
+html:not([data-lang^="zh"]) .no-parts .drawer-hint { font-size: 15px; }
