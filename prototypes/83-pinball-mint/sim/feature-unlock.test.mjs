@@ -50,7 +50,7 @@ ok(!old.run.lesson, '對戰不會跳教學');
 
 ok(Object.values(a0.LESSONS).every(l => l.start && l.text && l.ok), '教學都有開始、提示、完成');
 ok(F.every(f => new RegExp(`\\n    ${f.id}\\(c, s\\)`).test(GAME)), '每項都有示範動畫');
-const words = JSON.stringify([a0.STORY_PROLOGUE, a0.STORY_EPILOGUE, a0.CHAPTER_STORY, a0.CHAPTER_TALK]);
+const words = JSON.stringify([a0.STORY_PROLOGUE, a0.STORY_EPILOGUE, a0.CHAPTER_STORY, a0.CHAPTER_TALK, a0.CHAPTER_PLOT]);
 ok(!/一台一台|打平/.test(words + readFileSync(new URL('story-art.js', R), 'utf8')), '劇情裡沒有難懂的舊台詞');
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);

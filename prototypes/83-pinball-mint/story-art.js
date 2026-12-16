@@ -1,8 +1,8 @@
 // 劇情畫面：切り絵剪影風（米色紙底＋一枚色盤＋黑色剪影＋朱色點綴），跟 portraits.js 的人物立繪同一套語言。
 // 全部用 canvas 程式繪製，不使用外部圖檔。用法：drawStoryScene(canvas, 編號, 語言)
-//   1～8 序章（5 號已刪）；10～19 十區（10＋章節編號）；20 終章
+//   1～8 序章（5 號已刪）；10～19 十區（10＋章節編號）；20 終章；21 借據；22 台子背面（第四個參數是爺爺寫的字）；23 還沒點燈的博多屋台
 (function () {
-const BLK='#17110d',PAPER='#efe4cc',RED='#c8402a',GOLD='#e0b64a',S=720;let c,font='Noto Serif TC';
+const BLK='#17110d',PAPER='#efe4cc',GOLD='#e0b64a',S=720;let c,RED='#c8402a',font='Noto Serif TC';
 const F=(fn,col=BLK)=>{c.beginPath();fn();c.fillStyle=col;c.fill()};
 const C=(fn,w=3,col=PAPER)=>{c.beginPath();fn();c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()};
 const P=(fn,col=BLK,w=3)=>{F(fn,col);C(fn,w)};
@@ -25,6 +25,28 @@ const man=(x,y,k)=>{P(()=>{c.moveTo(x-42*k,y);c.quadraticCurveTo(x-40*k,y-104*k,
 const snow=(R,n,y=560)=>{for(let i=0;i<n;i++)F(disc(R()*S,R()*y,2+R()*4),PAPER)};
 const gear=(x,y,r,n,col)=>{P(()=>{for(let i=0;i<n*4;i++){const a=i/(n*4)*Math.PI*2,q=(i%4<2)?r:r*.84;i?c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q):c.moveTo(x+q,y)}c.closePath()},col,3);C(disc(x,y,r*.62),3);P(disc(x,y,r*.22),BLK,3)};
 const SCENES={
+ // 借據：一張攤在桌上的舊紙，角落蓋著爺爺店裡的印
+ 21(X){const R=card('#4a5568');F(box(0,470,S,250));C(ln([[0,470],[S,470]]),4);for(let i=0;i<7;i++)C(ln([[R()*300,510+i*30],[380+R()*340,510+i*30]]),1.6,'#5d4a3a');
+  at(360,346,.045,()=>{F(poly([[-190,-262],[204,-262],[204,276],[-190,276]]));P(poly([[-204,-276],[190,-276],[190,262],[-204,262]]),PAPER,1);C(box(-188,-260,362,506),3,BLK);
+   if(X.v){T(X.loan,118,-190,72,BLK,1);for(let i=0;i<4;i++)C(ln([[46-i*46,-214],[46-i*46,[150,96,124,20][i]]]),7,BLK)}
+   else{T(X.loan,-6,-198,62,BLK);for(let i=0;i<5;i++)C(ln([[-150,-118+i*44],[[140,90,120,60,104][i],-118+i*44]]),7,BLK)}
+   at(-104,152,-.07,()=>{P(disc(0,0,70),PAPER,1);C(disc(0,0,66),8,RED);C(disc(0,0,54),2.5,RED);T(X.seal[0],0,-21,38,RED);T(X.seal[1],0,23,38,RED)});
+   at(92,X.v?176:170,.14,()=>{C(box(-52,-30,104,60),6,RED);T(X.paid,0,2,X.v?40:34,RED)})});
+  // 爺爺的印旁邊拉一圈金線，眼睛先看到它
+  C(disc(252,492,90),5,GOLD)},
+ // 台子背面：木板、橫條、露出來的釘尖，中間是爺爺寫的字
+ 22(X,note){const cols0=t=>t.split('|').length;card('#7a4a24',360,350,300);const W='#c9985a',D='#8a5a2b';
+  const body=k=>()=>{c.moveTo(130+k,690);c.lineTo(130+k,250);c.quadraticCurveTo(130+k,50+k,330,50+k);c.lineTo(390,50+k);c.quadraticCurveTo(590-k,50+k,590-k,250);c.lineTo(590-k,690);c.closePath()};
+  F(body(-10));P(body(0),W,2);c.save();c.beginPath();body(0)();c.clip();[222,314,406,498].forEach(x=>C(ln([[x,40],[x,700]]),3,D));
+  for(let i=0;i<26;i++){const x=140+(i*97)%440,y=70+(i*151)%600;C(()=>{c.moveTo(x,y);c.quadraticCurveTo(x+4,y+24,x-2,y+52)},1.5,D)}c.restore();C(body(14),2.5,D);
+  for(let j=0;j<3;j++)for(let i=0;i<7;i++){const x=196+i*55+(j%2)*-18,y=118+j*26;if(Math.abs(x-360)>(j?220:150))continue;F(poly([[x-4,y+5],[x+4,y+5],[x,y-9]]))}
+  [[150,196],[150,596]].forEach(([x,y])=>{P(box(x-34,y,488,38),D,3);[x-12,x+432].forEach(q=>{F(disc(q,y+19,7));C(ln([[q-4,y+19],[q+4,y+19]]),2)})});
+  const t=String(note||'').trim();if(!t)return;let h=3;const J=()=>((h=(h*16807)%2147483647)/2147483647-.5);
+  if(X.v){const cols=t.split('|').filter(Boolean),s=Math.min(76,400/cols0(t)/1.2,340/Math.max(...cols.map(k=>k.length))/1.05),g=s*1.32,x0=360+(cols.length-1)*g/2;
+   cols.forEach((k,i)=>[...k].forEach((ch,j)=>{const p=/[。、，]/.test(ch);at(x0-i*g+J()*4+(p?s*.5:0),262+s/2+j*s*1.05+i*10-(p?s*.5:0),J()*.09,()=>T(ch,0,0,s*(1+J()*.1),BLK))}))}
+  else{const ws=t.split(' '),ls=[];c.font=`900 46px "${font}",serif`;let l='';ws.forEach(w=>{const n=l?l+' '+w:w;if(c.measureText(n).width>380&&l){ls.push(l);l=w}else l=n});ls.push(l);ls.forEach((k,i)=>at(360+J()*8,416+(i-(ls.length-1)/2)*62,-.015+J()*.02,()=>T(k,0,0,46,BLK)))}},
+ // 同一家屋台，燈還沒點上：紅的全變灰，打贏首領後換回 8 號
+ 23(X){const r=RED;RED='#6d665c';SCENES[8](X);RED=r;c.save();c.globalAlpha=.34;F(box(0,0,S,S),'#1b2030');c.restore()},
  1(X){const R=card('#2b3f6b');F(disc(252,150,44),PAPER);
   for(let i=0;i<5;i++){const w=104-i*11,y=470-i*52;F(box(338-w*.3,y-38,w*.6,44));F(()=>{c.moveTo(338-w*.78,y-24);c.quadraticCurveTo(338-w*.4,y-36,338-w*.3,y-52);c.lineTo(338+w*.3,y-52);c.quadraticCurveTo(338+w*.4,y-36,338+w*.78,y-24);c.closePath()});C(ln([[338-w*.6,y-28],[338+w*.6,y-28]]),1.6)}F(box(335,146,6,70));
   F(poly([[0,96],[206,250],[206,560],[0,690]]));F(poly([[0,62],[244,240],[230,272],[0,128]]));C(ln([[0,120],[228,268]]),3);C(ln([[0,62],[244,240]]),11);
@@ -169,19 +191,19 @@ const SCENES={
   man(96,704,1.05);for(let i=0;i<4;i++)C(ln([[180+i*140,668+(i%2)*20],[250+i*140,668+(i%2)*20]]),3)}
 };
 const TEXT={
- zh:{v:1,shop:'昭和遊技場',lamp:'遊技',notice:'收購通知',term:'限期半年',mint:'帝都造幣社',ledger:'帳本',left:'還亮著的老店',bill:'帳單',noren:['博','多','屋','台'],ramen:'拉麵',isl:'嚴島',gate:'雷門',ginza:'銀座',open:['','營','業','中','']},
- cn:{v:1,shop:'昭和游技场',lamp:'游技',notice:'收购通知',term:'限期半年',mint:'帝都造币社',ledger:'账本',left:'还亮着的老店',bill:'账单',noren:['博','多','屋','台'],ramen:'拉面',isl:'严岛',gate:'雷门',ginza:'银座',open:['','营','业','中','']},
- ja:{v:1,shop:'昭和遊技場',lamp:'遊技',notice:'買収通知',term:'期限半年',mint:'帝都造幣社',ledger:'帳面',left:'灯の残る老舗',bill:'請求書',noren:['博','多','屋','台'],ramen:'拉麺',isl:'厳島',gate:'雷門',ginza:'銀座',open:['','営','業','中','']},
- en:{v:0,shop:'SHOWA PARLOR',lamp:'遊技',mint:'IMPERIAL MINT',left:'Still open',bill:'BILL',noren:['HA','KA','TA','★'],ramen:'拉麺',isl:'嚴島',gate:'雷門',ginza:'GINZA',open:['O','P','E','N','']}
+ zh:{v:1,loan:'借據',seal:['昭和','遊技'],paid:'付清',shop:'昭和遊技場',lamp:'遊技',notice:'收購通知',term:'限期半年',mint:'帝都造幣社',ledger:'帳本',left:'還亮著的老店',bill:'帳單',noren:['博','多','屋','台'],ramen:'拉麵',isl:'嚴島',gate:'雷門',ginza:'銀座',open:['','營','業','中','']},
+ cn:{v:1,loan:'借据',seal:['昭和','游技'],paid:'付清',shop:'昭和游技场',lamp:'游技',notice:'收购通知',term:'限期半年',mint:'帝都造币社',ledger:'账本',left:'还亮着的老店',bill:'账单',noren:['博','多','屋','台'],ramen:'拉面',isl:'严岛',gate:'雷门',ginza:'银座',open:['','营','业','中','']},
+ ja:{v:1,loan:'借用書',seal:['昭和','遊技'],paid:'完済',shop:'昭和遊技場',lamp:'遊技',notice:'買収通知',term:'期限半年',mint:'帝都造幣社',ledger:'帳面',left:'灯の残る老舗',bill:'請求書',noren:['博','多','屋','台'],ramen:'拉麺',isl:'厳島',gate:'雷門',ginza:'銀座',open:['','営','業','中','']},
+ en:{v:0,loan:'I.O.U.',seal:['昭和','遊技'],paid:'PAID',shop:'SHOWA PARLOR',lamp:'遊技',mint:'IMPERIAL MINT',left:'Still open',bill:'BILL',noren:['HA','KA','TA','★'],ramen:'拉麺',isl:'嚴島',gate:'雷門',ginza:'GINZA',open:['O','P','E','N','']}
 };
-window.drawStoryScene=function(canvas,n,lang){
+window.drawStoryScene=function(canvas,n,lang,note){
  const fn=SCENES[n];if(!canvas||!fn)return false;
  canvas.width=canvas.height=S;
  const X=TEXT[lang==='zh-Hans'?'cn':lang==='ja'?'ja':lang==='en'?'en':'zh'],face=lang==='zh-Hans'?'Noto Serif SC':'Noto Serif TC';
- const paint=()=>{c=canvas.getContext('2d');font=face;c.save();c.clearRect(0,0,S,S);fn(X);c.restore();C(box(5,5,S-10,S-10),5,BLK)};
+ const paint=()=>{c=canvas.getContext('2d');font=face;c.save();c.clearRect(0,0,S,S);fn(X,note);c.restore();C(box(5,5,S-10,S-10),5,BLK)};
  paint();
  // 網頁字型是分塊下載的：等這張畫用到的字都到了再補畫一次，免得同一行字粗細不一
- if(document.fonts&&document.fonts.load){const chars=[...new Set(Object.values(X).flat().filter(v=>typeof v==='string').join('')+'開元通寶釘帝都之印済茶湯金龍0123456789/NOTICEFBUYWHMSmperial.ldgbaton')].join('');
+ if(document.fonts&&document.fonts.load){const chars=[...new Set(Object.values(X).flat().filter(v=>typeof v==='string').join('')+(note||'')+'開元通寶釘帝都之印済茶湯金龍0123456789/NOTICEFBUYWHMSmperial.ldgbaton')].join('');
   document.fonts.load(`900 40px "${face}"`,chars).then(l=>{if(l.length)paint()}).catch(()=>{})}
  return true};
 })();
