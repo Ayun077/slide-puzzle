@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=137" />
+  <link rel="stylesheet" href="./style.css?v=138" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -410,36 +410,39 @@
         </div>
       </div>
 
-      <div id="eventModal" class="modal hidden">
-        <div class="modal-card">
-          <div id="eventSeal" class="hanko-seal">突發</div>
-          <h2 id="eventTitle">店內突發事件</h2>
-          <p id="eventDesc"></p>
-          <div class="modal-actions">
-            <button id="eventAcceptBtn" class="enamel-btn primary" type="button">接受條件</button>
-            <button id="eventDeclineBtn" class="enamel-btn secondary" type="button">婉拒（穩穩打）</button>
+      <!-- 突發事件：店長遞過來的字條 -->
+      <div id="eventModal" class="modal show-modal hidden">
+        <div class="show-tray event-tray">
+          <canvas id="eventFace" class="event-face" width="240" height="300"></canvas>
+          <div class="event-note">
+            <h2 id="eventTitle"></h2>
+            <div class="event-deal"><div id="eventGet"></div><div id="eventCost"></div></div>
+          </div>
+          <div class="event-tags">
+            <button id="eventAcceptBtn" class="wood-tag" type="button"></button>
+            <button id="eventDeclineBtn" class="wood-tag dark" type="button"></button>
           </div>
         </div>
       </div>
 
-      <!-- 新區解禁慶祝彈窗 -->
-      <div id="unlockModal" class="modal hidden">
-        <div class="modal-card unlock-modal-card">
-          <canvas id="unlockFxCanvas" class="unlock-fx-canvas" width="380" height="460"></canvas>
-          <div class="unlock-sunburst" aria-hidden="true"></div>
-          <div class="unlock-modal-body">
-            <div id="unlockSeal" class="hanko-seal">新國解禁</div>
-            <h2 id="unlockTitle"></h2>
-            <p id="unlockSub" class="unlock-sub"></p>
-            <div class="unlock-vista-wrap">
-              <img id="unlockVistaImg" class="unlock-vista-img" alt="" />
-              <canvas id="unlockVistaFxCv" class="vista-fx-cv" width="340" height="98"></canvas>
+      <!-- 新地區解禁：一張車票 -->
+      <div id="unlockModal" class="modal show-modal hidden">
+        <div class="show-tray">
+          <div class="fare-wrap">
+            <div class="fare-ticket">
+              <div class="fare-view">
+                <img id="unlockVistaImg" alt="" />
+                <canvas id="unlockVistaFxCv"></canvas>
+              </div>
+              <div class="fare-route"><b id="unlockFrom"></b><i></i><b id="unlockTitle" class="to"></b></div>
+              <p id="unlockSub" class="fare-sub"></p>
+              <div id="unlockMetaBox" class="fare-rule"></div>
             </div>
-            <div id="unlockMetaBox" class="unlock-meta-box"></div>
-            <div class="modal-actions">
-              <button id="unlockGoBtn" class="enamel-btn primary" type="button">立刻前往新地區</button>
-              <button id="unlockCloseBtn" class="enamel-btn secondary" type="button">稍後查看</button>
-            </div>
+            <em id="unlockSeal" class="fare-stamp"></em>
+          </div>
+          <div class="show-actions">
+            <button id="unlockCloseBtn" class="show-btn ghost" type="button"></button>
+            <button id="unlockGoBtn" class="show-btn" type="button"></button>
           </div>
         </div>
       </div>
@@ -488,6 +491,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=2"></script>
-  <script src="./game.js?v=195"></script>
+  <script src="./game.js?v=196"></script>
 </body>
 </html>
