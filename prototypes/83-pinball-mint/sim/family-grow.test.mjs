@@ -11,7 +11,14 @@ let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
 
 const api = makeApi(1000);
-ok(api.STAGES.slice(0, 30).every(st => st.bills.length === 5), '主線 30 關全部都是 5 波');
+ok(api.STAGES.slice(0, 30).every((st, i) => st.bills.length === (i ? 5 : 3)), '第壹關 3 波，其餘主線 29 關都是 5 波');
+{
+  const a = makeApi(1000);
+  a.startStage(0, 'campaign');
+  const seen = [];
+  for (let g = 0; g < 9 && !a.run.gameOver; g++) { seen.push(a.run.wave + 1); a.run.cash = 9e6; a.run.dropsLeft = 0; a.run.balls.length = 0; a.checkWaveAdvance(); }
+  ok(a.run.gameOver && seen.join() === '1,2,3', `第壹關打完第 3 波就過關（${seen.join('→')}）`);
+}
 ok(api.stageEntryFee(api.STAGES[0]) === 0 && api.stageEntryFee(api.STAGES[5]) > 0, '第壹關免費，第 2 關起恢復入場費');
 ok(api.stage0FarmReward(false) === api.STAGES[0].reward && api.stage0FarmReward(true) >= 30, '第壹關重打至少 30 金錠');
 
