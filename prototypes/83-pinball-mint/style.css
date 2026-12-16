@@ -4999,18 +4999,18 @@ html:not([data-lang^="zh"]) .no-parts .wrench-btn { font-size: 16px; }
 html:not([data-lang^="zh"]) .no-parts .drawer-hint { font-size: 15px; }
 
 /* ===== 對戰進行中（2026-12-16）：計分＝橫木掛的兩塊布、戰況＝拔河繩、拉桿＝圓頭木柄；不再一格一格的方框 ===== */
-.vs-mode .mech-hud { background: none; border: 0; padding: 2px 2px 0; }
-.vs-mode .brass-key { width: 42px; height: 42px; padding: 0; color: #241912; background: #e8bd55; border: 2px solid #160e0a; border-radius: 50%; box-shadow: 0 3px 0 #160e0a; }
-.vs-mode .brass-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #160e0a; }
-.vs-mode .odo-panel { flex: 0 1 auto; padding: 5px 18px 6px; background: var(--wood) center / 100% 100%, #dcb67c; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 3px 0 #160e0a; }
-.vs-mode .odo-row-top { gap: 10px; font-family: var(--font-display); font-size: 17px; font-weight: 900; line-height: 1.25; color: #241912; }
-.vs-mode #waveVal { flex: none; font-size: 16px; color: #8a241d; }
-.vs-mode #stageShortTitle { max-width: none; }
+.game-view .mech-hud { background: none; border: 0; padding: 2px 2px 0; }
+.game-view .brass-key { width: 42px; height: 42px; padding: 0; color: #241912; background: #e8bd55; border: 2px solid #160e0a; border-radius: 50%; box-shadow: 0 3px 0 #160e0a; }
+.game-view .brass-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #160e0a; }
+.game-view .odo-panel { flex: 0 1 auto; padding: 5px 18px 6px; background: var(--wood) center / 100% 100%, #dcb67c; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 3px 0 #160e0a; }
+.game-view .odo-row-top { gap: 10px; font-family: var(--font-display); font-size: 17px; font-weight: 900; line-height: 1.25; color: #241912; }
+.game-view #waveVal { flex: none; font-size: 16px; color: #8a241d; }
+.game-view #stageShortTitle { max-width: none; }
 .vs-mode .tray-strip { display: none; }
-.vs-mode .hud-badge-bar { min-height: 0; padding: 1px 4px; gap: 18px; background: none; border: 0; }
-.vs-mode .hud-badge-bar > span { padding: 0; font-size: 14px; background: none; border: 0; }
-.vs-mode .hud-badge-bar > .hidden { display: none; }
-.vs-mode .playfield-bezel { background: none; border: 0; padding: 0; }
+.game-view .hud-badge-bar { min-height: 0; padding: 1px 4px; gap: 18px; background: none; border: 0; }
+.game-view .hud-badge-bar > span { padding: 0; font-size: 14px; background: none; border: 0; }
+.game-view .hud-badge-bar > .hidden { display: none; }
+.game-view .playfield-bezel { background: none; border: 0; padding: 0; }
 .vs-bar { position: relative; grid-template-columns: minmax(0, 1fr) minmax(84px, 0.72fr) minmax(0, 1fr); gap: 0 8px; padding: 8px 8px 3px; background: none; border: 0; }
 .vs-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: 11px; z-index: 1; background: var(--wood-beam) center / 100% 100%, #8a5a2e; border: 2px solid #160e0a; border-radius: 6px; }
 .vs-side { padding: 11px 10px 12px; border: 0; line-height: 1.2; clip-path: polygon(0 0, 100% 0, 100% 100%, 67.5% 100%, 66.7% calc(100% - 9px), 65.9% 100%, 34.1% 100%, 33.3% calc(100% - 9px), 32.5% 100%, 0 100%); }
@@ -5073,17 +5073,73 @@ html:not([data-lang^="zh"]) .no-parts .drawer-hint { font-size: 15px; }
   .vs-balls { gap: 1px; }
   .vs-balls i { width: 7px; height: 7px; }
   .vs-ready-btn { padding: 6px 9px; font-size: 15px; }
-  .vs-mode .odo-panel { padding-left: 12px; padding-right: 12px; }
-  .vs-mode .odo-row-top { font-size: 15px; }
+  .game-view .odo-panel { padding-left: 12px; padding-right: 12px; }
+  .game-view .odo-row-top { font-size: 15px; }
 }
 @media (max-height: 700px) {
-  .vs-mode .brass-key { width: 36px; height: 36px; }
-  .vs-mode .odo-panel { padding-top: 2px; padding-bottom: 3px; }
+  .game-view .brass-key { width: 36px; height: 36px; }
+  .game-view .odo-panel { padding-top: 2px; padding-bottom: 3px; }
   .vs-mode .mech-drawer { min-height: 104px; padding: 5px 8px; }
   .vs-side { padding-top: 8px; padding-bottom: 10px; }
   .vs-wins { bottom: 9px; }
   .vs-cash { font-size: 20px; line-height: 1.1; }
   .vs-tug { height: 14px; margin: 3px 6px 2px; }
   .vs-tug-note { font-size: 14px; }
-  .vs-mode .hud-badge-bar > span { font-size: 13px; }
+  .game-view .hud-badge-bar > span { font-size: 13px; }
+}
+
+/* ===== 單機局內（2026-12-16）：跟對戰同一套，木招牌＋轉輪計數器、珠子排在木槽、御守直接掛著 ===== */
+.game-view .odo-panel { min-width: 0; gap: 3px; }
+.game-view .odo-row-top { width: 100%; }
+.game-view #stageShortTitle { min-width: 0; }
+.game-view .odo-drums-row { gap: 4px; }
+.game-view .odo-tag, .game-view .odo-tag.bill { color: #241912; }
+.game-view .odo-tag.bill { color: #a82b24; }
+.game-view .odo-tag .ui-ico { width: 19px; height: 19px; }
+.game-view .odo-slash { display: none; }
+.game-view .drum-group { gap: 0; overflow: hidden; background: #160e0a; border: 2px solid #160e0a; border-radius: 5px; }
+.game-view .drum-group + .odo-slash + .odo-tag { margin-left: 5px; }
+.game-view .drum-digit { width: 13px; height: 21px; font-size: 15px; background: linear-gradient(180deg, #17100b, #3a2a1e 50%, #120c08 51%, #2a1d14); border: 0; border-left: 1px solid #5c4532; }
+.game-view .drum-digit:first-child { border-left: 0; }
+.game-view .tray-strip { justify-content: center; min-height: 26px; padding: 0 6px; background: none; border: 0; }
+.game-view .tray-lbl { display: none; }
+.game-view .tray-left { margin-right: auto; }
+.game-view .tray-left:has(.relic-strip:empty) { display: none; }
+.game-view .relic-strip { gap: 7px; }
+.game-view .relic-chip, .game-view .relic-chip.relic-upgraded { gap: 1px; padding: 0; font-size: 14px; color: #ffd766; background: none; border: 0; }
+.game-view .relic-chip .charm-ico { width: 25px; height: 25px; }
+.game-view .marble-rack { gap: 4px; min-height: 22px; padding: 2px 9px; background: #2a170c; border: 2px solid #160e0a; border-radius: 999px; box-shadow: inset 0 3px 0 #1a0d07, 0 1px 0 #8c5a30; }
+.game-view .marble-rack:empty { visibility: hidden; }
+.game-view .rack-coin { width: 14px; height: 14px; }
+.vs-mode .tray-strip { display: none; }
+@media (max-width: 400px) {
+  .game-view:not(.vs-mode) .odo-panel { padding: 3px 8px 4px; }
+  .game-view .mech-hud { gap: 5px; }
+  .game-view .drum-digit { width: 12px; font-size: 14px; }
+}
+@media (max-height: 700px) {
+  .game-view .drum-digit { height: 18px; }
+  .game-view .tray-strip { min-height: 22px; }
+  .game-view .marble-rack { min-height: 20px; padding-top: 1px; padding-bottom: 1px; }
+}
+.game-view .relic-chip .charm-ico { border: 2px solid #160e0a; border-radius: 50%; }
+@media (max-width: 400px) {
+  .game-view .odo-drums-row:has(.drum-digit:nth-child(6)) .drum-digit { width: 10px; font-size: 12.5px; }
+  .game-view .odo-drums-row:has(.drum-digit:nth-child(6)) { gap: 2px; }
+  .game-view .odo-drums-row:has(.drum-digit:nth-child(7)) .drum-digit { width: 8.5px; font-size: 11.5px; }
+}
+/* 開波提示：帳單是一張撕下來的紙，新地區是木站牌 */
+.region-arrival-stamp, .region-arrival-stamp.bill { isolation: isolate; padding: 12px 24px 14px; color: #241912; background: var(--wood) center / 100% 100%, #dcb67c; border: 3px solid #160e0a; border-radius: 5px; box-shadow: 0 5px 0 #160e0a; }
+.region-arrival-stamp .arrival-badge, .region-arrival-stamp.bill .arrival-badge { padding: 2px 10px 3px; font-family: var(--font-display); font-size: 15px; font-weight: 900; color: #fff3dc; background: #a82b24; border-radius: 3px; }
+.region-arrival-stamp strong { font-size: 25px; font-weight: 900; color: #241912; }
+.region-arrival-stamp small, .region-arrival-stamp.bill small { font-size: 14px; font-weight: 700; color: #5a4231; }
+.region-arrival-stamp.bill { padding: 14px 26px 20px; background: none; border: 0; box-shadow: none; filter: drop-shadow(0 0 1px #160e0a) drop-shadow(0 0 1px #160e0a) drop-shadow(0 4px 0 rgba(22, 14, 10, 0.75)); }
+.region-arrival-stamp.bill::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#a82b24 0 5px, transparent 5px), #fffaf0; clip-path: polygon(0 0, 100% 0, 100.00% calc(100% - 8px), 96.43% 100%, 92.86% calc(100% - 8px), 89.29% 100%, 85.71% calc(100% - 8px), 82.14% 100%, 78.57% calc(100% - 8px), 75.00% 100%, 71.43% calc(100% - 8px), 67.86% 100%, 64.29% calc(100% - 8px), 60.71% 100%, 57.14% calc(100% - 8px), 53.57% 100%, 50.00% calc(100% - 8px), 46.43% 100%, 42.86% calc(100% - 8px), 39.29% 100%, 35.71% calc(100% - 8px), 32.14% 100%, 28.57% calc(100% - 8px), 25.00% 100%, 21.43% calc(100% - 8px), 17.86% 100%, 14.29% calc(100% - 8px), 10.71% 100%, 7.14% calc(100% - 8px), 3.57% 100%, 0.00% calc(100% - 8px)); }
+.region-arrival-stamp.bill strong { font-size: 31px; color: #a82b24; }
+.region-arrival-stamp.bill strong { white-space: nowrap; }
+html[data-lang="en"] .mech-drawer .plunger-btn .plunger-lbl { font-size: 11.5px; }
+@media (max-width: 400px) {
+  .game-view .odo-drums-row:has(.drum-digit:nth-child(5)):not(:has(.drum-digit:nth-child(6))) .drum-digit { width: 11px; font-size: 13px; }
+  .region-arrival-stamp.bill { padding: 11px 18px 17px; }
+  .region-arrival-stamp.bill strong { font-size: 25px; }
 }

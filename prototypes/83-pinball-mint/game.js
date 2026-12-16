@@ -10484,15 +10484,17 @@
 
   function updatePlayHUD() {
     if (!run) return;
+    if (!gameView.dataset.wood) {
+      gameView.dataset.wood = '1'; setWood(gameView);
+      gameView.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+      gameView.style.setProperty('--wood-beam', `url(${woodTexture('beam')})`);
+    }
+    const stName = stageTitle(run.stage).split(' · ').pop().replace(/^[IVXL]+\. /, ''); // 木招牌只寫店名，關號在關卡票上看得到
     const totalWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
-    stageShortTitle.textContent = run.mode === 'endless'
-      ? `${L('無盡','無尽','Endless')} · ${stageTitle(run.stage)}`
-      : run.mode === 'daily'
-          ? `${L('每日','本日','Daily')} · ${stageTitle(run.stage)}`
-          : run.week
-            ? `${L('名台','名台','Weekly')} · ${stageTitle(run.stage)}`
-            : stageTitle(run.stage);
-    waveVal.textContent = L(`第 ${run.wave + 1}/${totalWaves} 波`, `第 ${run.wave + 1}/${totalWaves} 波`, `Wave ${run.wave + 1}/${totalWaves}`);
+    const modeTag = run.mode === 'endless' ? L('無盡', '無尽', 'Endless') : run.mode === 'daily' ? L('每日', '本日', 'Daily') : run.week ? L('名台', '名台', 'Weekly') : '';
+    stageShortTitle.textContent = modeTag ? `${modeTag} · ${stName}` : stName;
+    waveVal.textContent = `${run.wave + 1}/${totalWaves}`;
+    waveVal.title = L(`第 ${run.wave + 1} 波`, `第 ${run.wave + 1} 波`, `Wave ${run.wave + 1}`);
 
     const boss = currentBoss();
     const gm = REGION_GIMMICKS[run.stage.ch || 0];
@@ -13284,13 +13286,8 @@
         }
       }
     });
-    stageShortTitle.textContent = stageTitle(run.stage).split(' · ').pop();
+    stageShortTitle.textContent = stageTitle(run.stage).split(' · ').pop().replace(/^[IVXL]+\. /, '');
     gameView.dataset.vsPhase = vs.phase;
-    if (!gameView.dataset.wood) {
-      gameView.dataset.wood = '1'; setWood(gameView);
-      gameView.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-      gameView.style.setProperty('--wood-beam', `url(${woodTexture('beam')})`);
-    }
     waveVal.textContent = `${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`;
     renderVsDraft();
     renderVsMarble();
