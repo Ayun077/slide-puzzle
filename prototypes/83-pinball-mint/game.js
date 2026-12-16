@@ -15565,7 +15565,7 @@
           } else if (p.type === 'omikuji') {
             const roll = simRand();
             const great = p.level === 3 ? 0.42 : p.level === 2 ? 0.36 : 0.30;
-            if (roll < great) {
+            if (roll < great && (!soloExtras() || mulOnce(b, p))) {
               const gm2 = brA(p) ? 1.9 : 1.6;
               b.val = Math.min(9999, Math.round(b.val * gm2));
               addPopup(p.x, p.y, `${L('大吉', '大吉', 'GREAT')} x${gm2}`, '#a82b24');
@@ -15764,7 +15764,7 @@
       addPopup(ev.x, ev.y - 20, `${L('金釘', '金釘', 'GOLD')} +$${g}`, '#b8860b');
     } else if (ev.kind === 'koban') {
       // 小判：這波之後每顆發射的珠，幣值都多一筆
-      const add = Math.max(10, Math.round(bill * 0.012));
+      const add = Math.min(60, Math.max(10, Math.round(bill * 0.012))); // 封頂：後段帳單上萬，照比例會一次加到上千，再被所有倍率乘上去
       run.kobanBuff = (run.kobanBuff || 0) + add;
       addPopup(ev.x, ev.y - 20, `${L('小判・每珠 +$', '小判・毎玉 +$', 'KOBAN · +$')}${add}`, '#b8860b');
     } else if (ev.kind === 'tsuchi') {
@@ -16496,7 +16496,9 @@
               b.gearHits = (b.gearHits || 0) + 1;
               run.gimmick.gearFlash[gIdx] = 1;
               const mintGot = addGimmickCash(45);
-              const gearMul = run.synergyActive ? 1.45 : 1.25;
+              let gearMul = run.synergyActive ? 1.45 : 1.25;
+              // 一顆珠靠齒輪最多翻到 2.4 倍，重射也接著算（以前只記不擋，重射幾次能疊到 6 倍）
+              if (soloExtras()) gearMul = Math.min(gearMul, 2.4 / (b.mintBoost || 1));
               b.mintBoost = Math.min(2.4, (b.mintBoost || 1) * gearMul);
               b.val = Math.min(9999, Math.round(b.val * gearMul));
               if (run.synergyActive) {
@@ -16706,35 +16708,42 @@
             earned = Math.round(earned * 1.35);
             addPopup(b.x, H - 96, L('連擊 x1.35', '連鎖 x1.35', 'COMBO x1.35'), '#a82b24');
           }
+          // 單機：養成來的落袋加成（魂、骰子、研磨、熊手、開張旗）用加的，不互相連乘：
+          // x1.6 和 x2 同時發動是 x2.6，不是 x3.2。只有一種時跟以前一樣。名台、對戰照舊連乘
+          const addUp = soloExtras();
+          let plus = 1;
+          const boost = v => { if (addUp) plus += v - 1; else earned = Math.round(earned * v); };
           if (hasSoul(m, 'sakura') && run.tulipOpen > 0) {
-            earned = Math.round(earned * SOULS.sakura.val);
+            boost(SOULS.sakura.val);
             addPopup(b.x, H - 110, `${L('夜櫻魂', '夜桜魂', 'SOUL')} x${SOULS.sakura.val}`, SOULS.sakura.ink);
           }
           if (hasSoul(m, 'glass') && b.combos >= 12) {
-            earned = Math.round(earned * SOULS.glass.val);
+            boost(SOULS.glass.val);
             addPopup(b.x, H - 110, `${L('紅白魂', '紅白魂', 'SOUL')} x${SOULS.glass.val}`, SOULS.glass.ink);
           }
           const ldLv = relicLv('lucky_dice');
           const ldChance = ldLv === 3 ? 0.60 : ldLv === 2 ? 0.45 : ldLv === 1 ? 0.30 : 0;
           const ldMult = ldLv === 3 ? 2.0 : ldLv === 2 ? 1.7 : 1.5;
           if (ldChance > 0 && simRand() < ldChance) {
-            earned = Math.round(earned * ldMult);
+            boost(ldMult);
             addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
           }
-          if (m.valMult && m.valMult > 1) earned = Math.round(earned * m.valMult); // 研磨等級加成
+          if (m.valMult && m.valMult > 1) boost(m.valMult); // 研磨等級加成
           const payM = run.mode === 'campaign' && m.mainPay || m.payMult; // mainPay 只在主線生效：名台、每日、無盡有排名，照舊用 payMult
           if (!run.vs && payM) earned = Math.round(earned * payM); // 彈珠落袋倍率（對戰另有 VS_MARBLE_VAL）
           const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 金運熊手（主線御守）
           if (rakeV) {
-            earned = Math.round(earned * rakeV.mult) + rakeV.cash;
+            boost(rakeV.mult);
             addPopup(b.x, H - 108, `${L('熊手','熊手','RAKE')} x${rakeV.mult} +$${rakeV.cash}`, '#a82b24');
           }
           const bannerV = mainCharmVal('banner'); // 開張旗（主線御守）：每波第一顆有進帳的珠
           if (bannerV && !run.bannerUsed && earned > 0) {
             run.bannerUsed = true;
-            earned = Math.round(earned * bannerV);
+            boost(bannerV);
             addPopup(b.x, H - 120, `${L('開張', '開店', 'OPENING')} x${bannerV}`, '#a82b24');
           }
+          if (plus !== 1) earned = Math.round(earned * plus);
+          if (rakeV) earned += rakeV.cash;
           const chained = chainLand(b, b.val, earned);
           if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
           const vsHad = run.vs ? run.vs.roundCash[run.vs.ctx] : 0;

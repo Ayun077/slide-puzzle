@@ -20,7 +20,7 @@ ball.inPlay = true;
 function drop(type, level, vx = 0) {
   peg.type = type; peg.level = level;
   run.balls.length = 0; run.balls.push(ball);
-  Object.assign(ball, { x: peg.x, y: peg.y - peg.r - ball.r - 2, vx, vy: 200, pegCd: {}, pegHits: {} });
+  Object.assign(ball, { x: peg.x, y: peg.y - peg.r - ball.r - 2, vx, vy: 200, pegCd: {}, pegHits: {}, mulHits: {} });
   const v = ball.val;
   for (let i = 0; i < 60 && !ball.pegHits[peg.id]; i++) api.stepPhysics(1 / 120);
   return { hit: !!ball.pegHits[peg.id], add: ball.val - v, vy: ball.vy };
