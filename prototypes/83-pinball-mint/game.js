@@ -1887,6 +1887,17 @@
       playHit(ac, 'gear', GEAR_TICK, 0.2 * sfxScale(), t + 0.207, 0.8);
     } catch (_) {}
   }
+  // 正中央大當落袋專屬：老街抽獎的手搖鐘（使用者選的 J1，縮短過）。花瓣全開時搖久一點，開頭加一聲太鼓
+  const BELL_HAND = { modes: [[1240, 0.32, 1], [2510, 0.26, 0.8], [3720, 0.18, 0.6], [5230, 0.11, 0.4], [7100, 0.07, 0.2]], hits: [[0, 1]], soft: 0.05, wood: 0.05, grit: 0.2 };
+  const DRUM_TAIKO = { modes: [[82, 0.3, 1], [131, 0.22, 0.8], [176, 0.17, 0.6], [268, 0.11, 0.45], [410, 0.07, 0.25]], hits: [[0, 1]], soft: 0.5, wood: 0.35, grit: 0.5 };
+  function sfxJackpotBell(full) {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try {
+      const ac = getAudio(), t = ac.currentTime, v = sfxScale();
+      for (let i = 0, n = full ? 9 : 5; i < n; i++) playHit(ac, 'bell', BELL_HAND, (i % 2 ? 0.14 : 0.18) * v, t + i * 0.078, i % 2 ? 0.94 : 1);
+      if (full) playHit(ac, 'taiko', DRUM_TAIKO, 0.4 * v, t);
+    } catch (_) {}
+  }
   // 彈珠收藏：換看哪顆，就敲一下那顆（材質不同，聲音不同）
   function sfxMarbleKnock(id) {
     if (!save.settings.sfx || sfxScale() <= 0) return;
@@ -16374,6 +16385,7 @@
           }
           if (slotIdx === 2) {
             run.jackpotsHit += 1;
+            b.jpFull = run.tulipOpen > 0; // 下面會扣掉一層花瓣，先記住給音效用
             if (b.dohyoLv) { // 土俵推過的珠子進中央：倍率再加
               const dAdd = (b.dohyoLv === 3 ? 10 : b.dohyoLv === 2 ? 7 : 5) + (b.dohyoA ? 3 : 0);
               mult += dAdd;
@@ -16484,7 +16496,7 @@
             run.rings.push({ x: b.x, y: H - 56, r: 16, maxR: 130, color: '#fde047', life: 1 });
             spawnSpark(b.x, H - 48, '#fde047', 16);
             triggerHaptic([24, 30, 56]);
-            sfxShowaJackpot(2);
+            sfxJackpotBell(b.jpFull);
           } else if (mult >= 5) {
             run.shake = 4.5;
             triggerHaptic([20, 26, 48]);
