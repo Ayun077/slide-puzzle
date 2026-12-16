@@ -108,6 +108,7 @@
   const playerNameInput = document.getElementById('playerNameInput');
   const saveNameBtn = document.getElementById('saveNameBtn');
   const randomNameBtn = document.getElementById('randomNameBtn');
+  const closeNameBtn = document.getElementById('closeNameBtn');
 
   const guideModal = document.getElementById('guideModal');
   const guideCards = document.getElementById('guideCards');
@@ -5837,15 +5838,11 @@
     // Modals
     if (nameModal) {
       const h = nameModal.querySelector('h2');
-      const ps = nameModal.querySelectorAll('p');
-      const seal = nameModal.querySelector('.hanko-seal');
-      if (seal) seal.textContent = L('名札', '名札', 'Name');
-      if (h) h.textContent = L('你的名字', 'お名前', 'Player Name');
-      if (ps[0]) ps[0].textContent = L('取個名字，會顯示在排行和對戰裡：', '打ち師の雅号をご記入ください。番付手帖と完納証書に刻印されます：', 'Enter your player name for the ledger and clear certificates:');
-      if (ps[1]) ps[1].textContent = L('裝零件、打彈珠、賺過帳單就過關。第壹關永遠免費', '部品を付けて打ち、請求額を超えればクリア。第1台はいつでも無料', 'Place parts, shoot, beat the bill. Stage 1 is always free');
-      if (playerNameInput) playerNameInput.placeholder = L('輸入玩家名稱（最多 12 字）', '打ち師名を入力（最大12文字）', 'Player name (max 12 chars)');
-      if (saveNameBtn) saveNameBtn.textContent = L('確定', '捺印して入場', 'Confirm');
-      if (randomNameBtn) randomNameBtn.textContent = L('隨機取名', 'おまかせ雅号', 'Random');
+      if (h) h.textContent = L('你的名字', 'お名前', 'Your name');
+      playerNameInput.setAttribute('aria-label', L('玩家名稱', '打ち師名', 'Player name'));
+      closeNameBtn.textContent = L('返回', '戻る', 'Back');
+      saveNameBtn.textContent = L('確定', '決定', 'OK');
+      setIcon(randomNameBtn, 'dice', L('隨機取名', 'おまかせ', 'Random name'));
     }
     if (guideModal) {
       const h = guideModal.querySelector('h2');
@@ -9921,7 +9918,7 @@
       }
       // Esc 關掉可以直接關的彈窗（設定、點唱機、手習帳、解禁慶祝）；要做選擇的彈窗不處理
       if (e.key === 'Escape') {
-        const ESC_CLOSE = [['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn']];
+        const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn']];
         for (const [mid, bid] of ESC_CLOSE) {
           const m = document.getElementById(mid);
           const b = document.getElementById(bid);
@@ -17693,43 +17690,47 @@
 
   // ---------- Name Modal, Guide Modal & Google Flow Music Modal ----------
   const SHOWA_NICKNAMES = ['淺草銀玉王', '銀座小判師', '下町番長', '帝都千兩客', '神田風車匠', '京都招福客'];
+  const SHOWA_NICKNAMES_EN = ['Ginza Ace', 'Showa Baron', 'Asakusa King', 'Koban Master', 'Teito Roller', 'Kyoto Spark'];
+  const nicknamePool = () => (save.settings && save.settings.lang === 'en' ? SHOWA_NICKNAMES_EN : SHOWA_NICKNAMES);
 
   function openNameModal() {
     playerNameInput.value = save.playerName || '';
+    setWood(nameModal);
     renderNameTitlePick();
     nameModal.classList.remove('hidden');
-    setTimeout(() => playerNameInput.focus(), 40);
+    renderNamePlate(); // 字級照木牌實際寬度算，要先顯示
   }
 
-  // 名札彈窗裡直接換頭銜：列出已拿到的頭銜（含「不掛」），點一下就換，不用跑去對戰外觀鋪
+  // 木名札：名字直接寫在牌上，字數多就縮小；左邊的圓印蓋第一個字
+  function renderNamePlate() {
+    const chars = Array.from(playerNameInput.value);
+    const wide = chars.reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0);
+    playerNameInput.style.fontSize = `${Math.max(12, Math.min(34, Math.floor(((playerNameInput.clientWidth || 196) - 10) / Math.max(1, wide))))}px`;
+    document.getElementById('nameSeal').textContent = chars.find(ch => ch.trim()) || '客';
+  }
+
+  // 頭銜是一排掛著的布牌，點一下就換到木牌上；還沒拿到任何頭銜就不顯示這一排
   function renderNameTitlePick() {
-    const box = document.getElementById('nameTitlePick');
-    if (!box) return;
     vsCosEnsure();
     const cur = save.vsCos.equip[0].title;
     const owned = VS_COS.title.filter(it => it.id === 'none' || vsCosOwned('title', it.id));
-    box.innerHTML = `<div class="ntp-head">${L('頭銜', '称号', 'Title')}</div>`;
-    const row = document.createElement('div');
-    row.className = 'ntp-row';
+    document.getElementById('namePlateTitle').innerHTML = vsTitleHtml();
+    const box = document.getElementById('nameTitlePick');
+    box.innerHTML = '';
+    box.classList.toggle('hidden', owned.length <= 1);
     owned.forEach(it => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'ntp-chip' + (it.id === cur ? ' on' : '');
-      b.innerHTML = it.id === 'none' ? `<span class="ntp-none">${L('不掛', 'なし', 'None')}</span>` : vsTitleHtmlOf(it);
+      b.className = 'name-cloth' + (it.id === cur ? ' on' : '');
+      b.setAttribute('aria-pressed', it.id === cur);
+      b.innerHTML = it.id === 'none' ? `<span class="name-cloth-none">${L('不掛', 'なし', 'None')}</span>` : vsTitleHtmlOf(it);
       b.addEventListener('click', () => {
         if (save.vsCos.equip[0].title === it.id) return;
         save.vsCos.equip[0].title = it.id;
         persist(); sfxWoodThud(); renderHub(); renderNameTitlePick();
       });
-      row.appendChild(b);
+      box.appendChild(b);
     });
-    box.appendChild(row);
-    if (owned.length <= 1) {
-      const tip = document.createElement('p');
-      tip.className = 'ntp-tip';
-      tip.textContent = L('制霸一個地區、或在對戰外觀鋪就能拿到頭銜。', '地域を制覇するか、対戦装飾屋で称号を入手できます。', 'Conquer a region or visit Versus Cosmetics to earn titles.');
-      box.appendChild(tip);
-    }
   }
 
   function submitPlayerName() {
@@ -17743,13 +17744,16 @@
 
   editNameBtn.addEventListener('click', openNameModal);
   saveNameBtn.addEventListener('click', submitPlayerName);
+  closeNameBtn.addEventListener('click', () => { if (save.playerName) nameModal.classList.add('hidden'); else submitPlayerName(); }); // 還沒有名字時用預設名
+  playerNameInput.addEventListener('input', renderNamePlate);
   playerNameInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') submitPlayerName();
   });
   randomNameBtn.addEventListener('click', () => {
     const cur = playerNameInput.value.trim();
-    const pool = SHOWA_NICKNAMES.filter(n => n !== cur);
+    const pool = nicknamePool().filter(n => n !== cur);
     playerNameInput.value = pool[Math.floor(Math.random() * pool.length)];
+    renderNamePlate();
     sfxWoodThud();
   });
 
@@ -18070,8 +18074,6 @@
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
   [[settingsModal, closeSettingsBtn], [guideModal, closeGuideBtn], [netModal, netCloseBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
-  // 名札彈窗：沒改名就直接返回；第一次取名還沒有名字時用預設名
-  addModalBack(nameModal, () => { if (save.playerName) nameModal.classList.add('hidden'); else submitPlayerName(); });
   settingsModal.addEventListener('click', e => { if (e.target === settingsModal) closeSettingsBtn.click(); });
   // 轉鈕：手指繞著圓心轉，或直接點刻度；缺口在正下方，不會從 0 一下跳到 100
   document.querySelectorAll('.knob').forEach(k => {
@@ -18311,14 +18313,14 @@
   }
 
   if (!save.playerName) {
-    const enNames = ['Ginza Ace', 'Showa Baron', 'Asakusa King', 'Koban Master', 'Teito Roller', 'Kyoto Spark'];
-    const pool = (save.settings && save.settings.lang === 'en') ? enNames : SHOWA_NICKNAMES;
+    const pool = nicknamePool();
     save.playerName = pool[Math.floor(Math.random() * pool.length)];
     persist();
   }
   cgInit();
   if (isCapacitorNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
     window.Capacitor.Plugins.App.addListener('backButton', () => {
+      if (!nameModal.classList.contains('hidden')) { closeNameBtn.click(); return; }
       if (guideModal && !guideModal.classList.contains('hidden')) { guideModal.classList.add('hidden'); return; }
       if (settingsModal && !settingsModal.classList.contains('hidden')) { settingsModal.classList.add('hidden'); return; }
       if (musicModal && !musicModal.classList.contains('hidden')) { stopRecordPreview(true); musicModal.classList.add('hidden'); return; }
