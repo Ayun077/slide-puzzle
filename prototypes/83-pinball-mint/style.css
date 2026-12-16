@@ -4352,6 +4352,7 @@ html[data-lang="en"] .drawer-hint:has(em) em { font-size: 11.5px; }
 .name-title.nt-tamaun { --nt-bg: #35567a; }
 .name-title.nt-kanban { --nt-bg: #8a4a2c; }
 .name-title.nt-yakusha { --nt-bg: #5d4468; }
+.name-title.nt-keeper { --nt-bg: #2b3f6b; }
 .name-title[class*="nt-c_"] { --nt-bg: #8a2f26; }
 .name-title[class*="nt-s_"] { --nt-bg: #2c4258; }
 .name-title.nt-w_1 { --nt-bg: #fbf3df; --nt-ink: #a82b1f; --nt-line: #a82b1f; }
