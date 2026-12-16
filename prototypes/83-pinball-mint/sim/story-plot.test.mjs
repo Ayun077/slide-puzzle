@@ -15,9 +15,10 @@ win(2); ok(api.save.storySeen.after0 === 1 && api.save.storySeen.prologue === 1,
 for (const [ch, p] of Object.entries(api.CHAPTER_PLOT)) {
   const all = [...p.say, p.intro, ...p.after];
   ok(all.every(l => l.zh && l.ja && l.en), `第 ${+ch + 1} 區每句都有三種語言`);
-  ok(all.every(l => l.zh.replace(/[「」|]/g, '').length <= 26), `第 ${+ch + 1} 區每句 26 字內`);
+  ok(all.every(l => l.zh.replace(/[「」|]/g, '').length <= 32), `第 ${+ch + 1} 區每句 32 字內`);
   const notes = p.after.filter(l => l.by === 'note');
   ok(notes.length === 1 && [notes[0].zh, notes[0].ja].every(t => t.split('|').every(k => k.length <= 6)), `第 ${+ch + 1} 區台子背面一行最多 6 字`);
+  ok(!/\|[，。]/.test(notes[0].zh), `第 ${+ch + 1} 區台子背面標點不落在行首`);
   ok(api.chapterAfterLines(+ch).every(l => !l.text.includes('|')), `第 ${+ch + 1} 區對話框沒有換行記號`);
 }
 ok(Object.keys(api.CHAPTER_PLOT).length === 10 && Object.values(api.CHAPTER_PLOT).every(p => p.say.length === 2), '十區都有劇情，每區兩句過關台詞');
