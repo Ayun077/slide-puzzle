@@ -48,9 +48,9 @@
   const arrivalRegionSub = document.getElementById('arrivalRegionSub');
   const endArtifactBox = document.getElementById('endArtifactBox');
   const unlockModal = document.getElementById('unlockModal');
-  const unlockFxCanvas = document.getElementById('unlockFxCanvas');
   const unlockSeal = document.getElementById('unlockSeal');
   const unlockTitle = document.getElementById('unlockTitle');
+  const unlockFrom = document.getElementById('unlockFrom');
   const unlockSub = document.getElementById('unlockSub');
   const unlockVistaImg = document.getElementById('unlockVistaImg');
   const unlockVistaFxCv = document.getElementById('unlockVistaFxCv');
@@ -73,9 +73,10 @@
   const gameHelpBtn = document.getElementById('gameHelpBtn');
   const restartStageBtn = document.getElementById('restartStageBtn');
   const eventModal = document.getElementById('eventModal');
-  const eventSeal = document.getElementById('eventSeal');
+  const eventFace = document.getElementById('eventFace');
   const eventTitle = document.getElementById('eventTitle');
-  const eventDesc = document.getElementById('eventDesc');
+  const eventGet = document.getElementById('eventGet');
+  const eventCost = document.getElementById('eventCost');
   const eventAcceptBtn = document.getElementById('eventAcceptBtn');
   const eventDeclineBtn = document.getElementById('eventDeclineBtn');
 
@@ -9690,79 +9691,31 @@
     }
   }
 
-  let unlockFxRaf = null;
   let unlockTargetChapter = 0;
   function closeUnlockModal() {
-    if (unlockFxRaf) { cancelAnimationFrame(unlockFxRaf); unlockFxRaf = null; }
     if (unlockModal) unlockModal.classList.add('hidden');
   }
   function openUnlockModal(chapterIdx) {
     if (!unlockModal) return;
     unlockTargetChapter = chapterIdx;
-    const ci = CHAPTER_I18N[chapterIdx] || CHAPTER_I18N[0];
+    const station = k => { const c = CHAPTER_I18N[k] || CHAPTER_I18N[0]; return L(c.zh, c.ja, c.en).split(/[·.]/).pop(); };
     const vi = CHAPTER_VISTA_INFO[chapterIdx] || CHAPTER_VISTA_INFO[0];
     const gm = REGION_GIMMICKS[chapterIdx] || REGION_GIMMICKS[0];
-    const recos = (REGION_MARBLE_RECO[chapterIdx] || []).map(id => {
-      const rm = MARBLES.find(m => m.id === id);
-      return rm ? T(rm, 'name') : id;
-    }).join(' / ');
-    if (unlockSeal) unlockSeal.textContent = L('新國解禁', '新国解禁', 'UNLOCKED');
-    if (unlockTitle) unlockTitle.textContent = L(`【${ci.zh}】板塊開放！`, `【${ci.ja}】開放！`, `${ci.en} Unlocked!`);
-    if (unlockSub) unlockSub.textContent = L(`${vi.zh} · ${vi.subZh}`, `${vi.ja} · ${vi.subJa}`, `${vi.en} · ${vi.subEn}`);
-    if (unlockVistaImg) unlockVistaImg.src = `./vista_ch${chapterIdx}.webp`;
-    if (unlockVistaFxCv) startRegionVistaFx(unlockVistaFxCv, chapterIdx, `./vista_ch${chapterIdx}.webp`);
-    if (unlockMetaBox) {
-      const sr = REGION_SYNERGY_REASON[chapterIdx];
-      unlockMetaBox.innerHTML = L(
-        `<div><strong>風土機關：</strong>${gm.zh} — ${gm.descZh}</div>`,
-        `<div><strong>風土からくり：</strong>${gm.ja} — ${gm.descJa}</div>`,
-        `<div><strong>Board Rule:</strong> ${gm.en} — ${gm.descEn}</div>`
-      );
-    }
-    if (unlockGoBtn) unlockGoBtn.textContent = L('立刻前往新地區', 'すぐ新地域へ', 'Go to Region');
-    if (unlockCloseBtn) unlockCloseBtn.textContent = L('稍後查看', 'あとで見る', 'Later');
+    unlockSeal.textContent = L('開通', '開通', 'OPEN');
+    unlockFrom.textContent = station(Math.max(0, chapterIdx - 1));
+    unlockTitle.textContent = station(chapterIdx);
+    unlockSub.textContent = L(vi.zh, vi.ja, vi.en).split('・').pop();
+    unlockVistaImg.src = `./vista_ch${chapterIdx}.webp`;
+    unlockVistaImg.style.objectPosition = `${VISTA_FOCUS[chapterIdx] ?? 50}% 50%`;
+    unlockMetaBox.innerHTML = `${uiIcon('gimmick')}<div><b>${escHtml(L(gm.zh, gm.ja, gm.en))}</b><span>${escHtml(L(gm.descZh, gm.descJa, gm.descEn))}</span></div>`;
+    unlockGoBtn.textContent = L('出發', '出発', 'Depart');
+    unlockCloseBtn.textContent = L('晚點再去', 'あとで', 'Later');
     unlockModal.classList.remove('hidden');
+    // 畫布照車票上的實際大小開，只疊水光與飄落物
+    unlockVistaFxCv.width = unlockVistaImg.offsetWidth || 320;
+    unlockVistaFxCv.height = unlockVistaImg.offsetHeight || 160;
+    startRegionVistaFx(unlockVistaFxCv, chapterIdx, `./vista_ch${chapterIdx}.webp`, true);
     sfxRegionUnlock();
-
-    if (unlockFxCanvas) {
-      if (unlockFxRaf) cancelAnimationFrame(unlockFxRaf);
-      const uCtx = unlockFxCanvas.getContext('2d');
-      const uw = unlockFxCanvas.width;
-      const uh = unlockFxCanvas.height;
-      const sparks = Array.from({ length: 42 }, (_, i) => ({
-        x: uw * 0.5 + (Math.random() - 0.5) * 90,
-        y: uh * 0.4 + (Math.random() - 0.5) * 40,
-        vx: (Math.random() - 0.5) * 3.6,
-        vy: -1.8 - Math.random() * 2.8,
-        sz: 2 + Math.random() * 3.5,
-        col: i % 3 === 0 ? '#fde047' : i % 3 === 1 ? '#f59e0b' : '#b8332a',
-        life: 1
-      }));
-      const tickFx = () => {
-        uCtx.clearRect(0, 0, uw, uh);
-        let alive = false;
-        sparks.forEach(s => {
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vy += 0.08;
-          s.life -= 0.015;
-          if (s.life > 0) {
-            alive = true;
-            uCtx.globalAlpha = Math.max(0, s.life);
-            uCtx.fillStyle = s.col;
-            uCtx.fillRect(s.x, s.y, s.sz, s.sz);
-          }
-        });
-        uCtx.globalAlpha = 1;
-        if (alive && !unlockModal.classList.contains('hidden')) {
-          unlockFxRaf = requestAnimationFrame(tickFx);
-        } else {
-          uCtx.clearRect(0, 0, uw, uh);
-          unlockFxRaf = null;
-        }
-      };
-      unlockFxRaf = requestAnimationFrame(tickFx);
-    }
   }
   if (unlockGoBtn) {
     unlockGoBtn.addEventListener('click', () => {
@@ -14595,14 +14548,16 @@
     }
   }
 
+  // 字條上只寫「拿到什麼、付出什麼」，扣營收的直接算成金額
   function openParlorEvent(onDone) {
+    const cut = rate => `−$${Math.round(run.cash * rate).toLocaleString()}`;
     const evs = [
       {
         id: 'patron_bet',
-        seal: L('戰帖','勝負','BET'),
-        title: L('常客下戰帖', '常連からの挑戦', 'Patron Wager'),
-        desc: L('下波帳單 +20%，但立刻隨機獲得 1 個緣起物（或升級現有御守）！', '次波の請求 +20%、代わりに即座に縁起物+1（または強化）！', 'Next wave bill +20%, but gain/upgrade 1 random Relic immediately!'),
-        accept: L('接戰 (+1 御守)', '受けて立つ (+1)', 'Accept (+1 Relic)'),
+        title: L('常客下戰帖', '常連の挑戦状', 'Patron Wager'),
+        get: [L('隨機御守', 'お守り', 'Random charm'), L('+1', '+1', '+1')],
+        cost: [L('下波帳單', '次波の請求', 'Next bill'), L('+20%', '+20%', '+20%')],
+        accept: L('接戰', '受ける', 'Take it'),
         can: () => RELICS.some(r => relicLv(r.id) < 3 && relicUnlocked(r)),
         apply: () => {
           run.eventBillMult = 1.20;
@@ -14616,10 +14571,10 @@
       },
       {
         id: 'black_market',
-        seal: L('黑市','闇市','MOD'),
         title: L('黑市零件商', '闇パーツ職人', 'Back-Alley Tinkerer'),
-        desc: L('支付目前營收 18%，立即把盤面上 1 顆已裝零件免費升星（上限 ★3）！', '現売上の18%を支払い、盤面の装着パーツ1個を即星アップ！', 'Pay 18% of current cash to immediately star-up 1 modded peg on board!'),
-        accept: L('改裝升星 (-18% 營收)', '強化する (-18%)', 'Upgrade Peg (-18% Cash)'),
+        get: [L('盤面 1 個零件', '盤面の部品1個', '1 part on board'), L('★+1', '★+1', '★+1')],
+        cost: [L('營收', '売上', 'Cash'), cut(0.18)],
+        accept: L('改裝', '頼む', 'Do it'),
         can: () => run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3),
         apply: () => {
           const cost = Math.round(run.cash * 0.18);
@@ -14635,10 +14590,10 @@
       },
       {
         id: 'fever_night',
-        seal: L('大當','大当','HOT'),
-        title: L('店長招待 · 大當熱潮', '店長サービス・大当り祭り', 'Parlor Fever Night'),
-        desc: L('下波全底袋倍率 +1，但下波「拍台微晃」次數減半！', '次波は全ポケット倍率 +1！ただし台揺らし回数が半減！', 'All bottom slots +1x next wave, but mid-drop Nudges are halved!'),
-        accept: L('全袋 +1x (拍台減半)', '受ける (全袋+1x)', 'Accept (+1x Slots)'),
+        title: L('店長招待', '店長サービス', 'On the House'),
+        get: [L('下波全部袋子', '次波の全ポケット', 'All pockets next wave'), L('+1 倍', '+1倍', '+x1')],
+        cost: [L('拍台次數', '台揺らし', 'Nudges'), L('減半', '半減', 'Half')],
+        accept: L('好啊', 'いいね', 'Sure'),
         can: () => true,
         apply: () => {
           run.eventSlotBonus = 1;
@@ -14647,10 +14602,10 @@
       },
       {
         id: 'mystery_box',
-        seal: L('抽箱','福引','BOX'),
-        title: L('昭和神祕零件箱', '謎のパーツ箱', 'Mystery Parts Crate'),
-        desc: L('得到 2 個高階零件（風車／倍率方塊／算盤）\n代價：下波彈珠 -1', '次波の持ち玉 -1 の代わりに、高機能パーツ2個を獲得！', '-1 ball next wave in exchange for 2 high-tier parts (Split/Mult/Abacus)!'),
-        accept: L('開箱 (-1 珠換 2 零件)', '開ける (-1玉/+2部品)', 'Open (-1 Ball, +2 Parts)'),
+        title: L('神祕零件箱', '謎のパーツ箱', 'Mystery Crate'),
+        get: [L('高階零件', '高級部品', 'High-tier parts'), L('+2', '+2', '+2')],
+        cost: [L('下波彈珠', '次波の玉', 'Balls next wave'), L('−1', '−1', '−1')],
+        accept: L('開箱', '開ける', 'Open it'),
         can: () => (run.dropsLeft || 0) > 2,
         apply: () => {
           run.dropsLeft = Math.max(1, run.dropsLeft - 1);
@@ -14663,10 +14618,10 @@
       },
       {
         id: 'master_tune',
-        seal: L('調校','調整','TUNE'),
-        title: L('老匠人磨珠', '老職人の玉磨き', 'Master Ball Polish'),
-        desc: L('支付目前營收 12%，本局所有彈珠永久初值 +4！', '現売上の12%を支払い、今局ずっと玉の初期値 +4！', 'Pay 12% of current cash for permanent +4 base ball value this run!'),
-        accept: L('磨珠 (+4 初值)', '磨く (+4 初期値)', 'Polish (+4 Base Val)'),
+        title: L('老匠人磨珠', '老職人の玉磨き', 'Ball Polisher'),
+        get: [L('整局彈珠初值', '今局の玉の初期値', 'Ball value, all run'), L('+4', '+4', '+4')],
+        cost: [L('營收', '売上', 'Cash'), cut(0.12)],
+        accept: L('磨珠', '磨く', 'Polish'),
         can: () => run.cash >= 100,
         apply: () => {
           run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.12));
@@ -14675,10 +14630,10 @@
       },
       {
         id: 'tulip_festival',
-        seal: L('花見','花見','BLOOM'),
-        title: L('花瓣祭典前夜', '花弁まつり前夜', 'Tulip Bloom Festival'),
-        desc: L('下波開局花瓣直接多開 2 層，但拔釘次數 -1！', '次波の開幕花弁 +2 層！ただし釘抜き回数 -1！', 'Start next wave with +2 Tulip levels, but -1 Peg Pull!'),
-        accept: L('開瓣 (+2 花瓣)', '開く (+2 花弁)', 'Accept (+2 Tulip)'),
+        title: L('花瓣祭前夜', '花弁まつり前夜', 'Tulip Eve'),
+        get: [L('下波花瓣', '次波の花弁', 'Tulip next wave'), L('+2 層', '+2層', '+2')],
+        cost: [L('拔釘', '釘抜き', 'Peg pulls'), L('−1', '−1', '−1')],
+        accept: L('賞花', '咲かせる', 'Bloom'),
         can: () => (run.wrenchLeft || 0) >= 1,
         apply: () => {
           run.tulipOpen = (run.tulipOpen || 0) + 2;
@@ -14687,10 +14642,10 @@
       },
       {
         id: 'dice_gamble',
-        seal: L('丁半','丁半','DICE'),
-        title: L('壺振師現身 · 丁半賭局', '壺振り師・丁半勝負', 'Cho-Han Dice Wager'),
-        desc: L('押上營收 30%，55% 機率翻 2.5 倍，再送 1 個高階零件\n輸了：拔釘 +1', '現売上の30%を賭け丁半勝負！55%で2.5倍＆高機能パーツ+1、負けても釘抜き+1！', 'Wager 30% cash on Cho-Han (55% win -> 2.5x + high-tier part; loss -> +1 Pull)!'),
-        accept: L('下注開骰 (-30% 賭注)', '勝負する (30%賭け)', 'Wager 30% Cash'),
+        title: L('丁半賭局', '丁半勝負', 'Cho-Han Dice'),
+        get: [L('55% 贏・再送零件', '55%で勝ち・部品付き', '55% win, plus a part'), `+$${Math.round(Math.round(run.cash * 0.30) * 1.5).toLocaleString()}`],
+        cost: [L('輸了・送拔釘 1 次', '負け・釘抜き+1', 'Lose, get 1 peg pull'), cut(0.30)],
+        accept: L('下注', '賭ける', 'Bet'),
         can: () => run.cash >= 120,
         apply: () => {
           const bet = Math.round(run.cash * 0.30);
@@ -14709,10 +14664,10 @@
       },
       {
         id: 'mystery_marble',
-        seal: L('急援','秘蔵','LOAN'),
-        title: L('店主秘藏珠急援', '店主の秘蔵玉貸与', 'Secret Parlor Marble'),
-        desc: L('借你 1 顆高階彈珠用到本局結束\n代價：下波帳單 +10%', '店主が奥から秘蔵の上級玉を貸与！次波の請求 +10% だけで今局ずっと使用可！', 'Borrow a random high-tier marble for the rest of this run (+10% next wave bill)!'),
-        accept: L('換上秘藏珠 (+10% 帳單)', '秘蔵玉を借りる', 'Equip Secret Marble'),
+        title: L('店主秘藏珠', '店主の秘蔵玉', 'Secret Marble'),
+        get: [L('高階彈珠', '上級玉', 'High-tier marble'), L('借整局', '今局ずっと', 'All run')],
+        cost: [L('下波帳單', '次波の請求', 'Next bill'), L('+10%', '+10%', '+10%')],
+        accept: L('換上', '借りる', 'Borrow'),
         can: () => ['sakura', 'lucky7', 'shogun', 'taichi'].some(id => id !== run.marble.id),
         apply: () => {
           const pool = ['sakura', 'lucky7', 'shogun', 'taichi'].filter(id => id !== run.marble.id);
@@ -14727,10 +14682,10 @@
       },
       {
         id: 'nail_master',
-        seal: L('調釘','釘師','NAIL'),
-        title: L('釘師傅偷調釘距', '釘師の特別調整', 'Master Nail Tuning'),
-        desc: L('支付目前營收 22%，隨機挑場上 1 種「★1 零件」整批全部升為 ★2！', '現売上の22%を支払い、盤面上の同種★1パーツ1種類をまとめて★2へ！', 'Pay 22% cash to upgrade ALL ★1 pegs of one random type on board to ★2!'),
-        accept: L('整批調校 (-22% 營收)', '一括強化 (-22%)', 'Batch Upgrade (-22%)'),
+        title: L('釘師傅調釘', '釘師の調整', 'Nail Master'),
+        get: [L('場上一種 ★1 零件', '★1部品1種類', 'One ★1 part type'), L('全升 ★2', '全部★2', 'All ★2')],
+        cost: [L('營收', '売上', 'Cash'), cut(0.22)],
+        accept: L('調釘', '頼む', 'Tune it'),
         can: () => run.cash >= 100 && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) === 1),
         apply: () => {
           run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.22));
@@ -14748,10 +14703,10 @@
       },
       {
         id: 'kids_cheer',
-        seal: L('圍觀','応援','KIDS'),
-        title: L('駄菓子屋小學生圍觀', '駄菓子屋の子供たち', 'Neighborhood Kids Cheer'),
-        desc: L('下波彈珠 +2、拍台 +2\n代價：最外側兩袋變 0 倍', '子供たちの声援で次波 +2玉＆+2台揺らし！ただし左右端ポケットが x0 に！', '+2 Marbles & +2 Nudges next wave, but outermost edge pockets become x0!'),
-        accept: L('回應喝采 (+2珠 +2拍台)', '受ける (+2玉/+2揺)', 'Accept (+2 Balls/+2 Nudge)'),
+        title: L('小學生圍觀', '子供たちの声援', 'Kids Cheer'),
+        get: [L('下波彈珠、拍台', '次波の玉と台揺らし', 'Balls & nudges'), L('各 +2', '各+2', '+2 each')],
+        cost: [L('最外側兩袋', '両端ポケット', 'Outer pockets'), L('0 倍', '0倍', 'x0')],
+        accept: L('回應', '応える', 'Wave back'),
         can: () => true,
         apply: () => {
           run.dropsLeft += 2;
@@ -14762,10 +14717,10 @@
       },
       {
         id: 'blackout_neon',
-        seal: L('停電','停電','NEON'),
-        title: L('昭和停電 · 備用霓虹', '昭和停電・予備ネオン', 'Showa Blackout Neon'),
-        desc: L('2 個空釘孔裝上隨機零件\n代價：下波彈珠 -1', '停電のどさくさで盤面の空き釘2箇所にランダム部品を無料装着！次波持ち玉 -1！', 'Install 2 random parts into empty peg slots for free, at -1 marble next wave!'),
-        accept: L('霓虹搶裝 (+2 盤面零件)', '装着する (+2部品)', 'Install (+2 Board Parts)'),
+        title: L('昭和停電', '昭和停電', 'Blackout'),
+        get: [L('空釘孔裝上零件', '空き釘に部品', 'Parts in empty slots'), L('+2', '+2', '+2')],
+        cost: [L('下波彈珠', '次波の玉', 'Balls next wave'), L('−1', '−1', '−1')],
+        accept: L('搶裝', '装着', 'Install'),
         can: () => (run.dropsLeft || 0) > 2 && run.pegs.filter(p => p.type === 'empty').length >= 2,
         apply: () => {
           run.dropsLeft = Math.max(1, run.dropsLeft - 1);
@@ -14782,10 +14737,10 @@
       },
       {
         id: 'pawn_relic',
-        seal: L('當鋪','質屋','PAWN'),
-        title: L('黑市當鋪 · 典當御守換極三星', '闇質屋・お守り質入れ', 'Black-Market Pawnshop'),
-        desc: L('得到本波帳單 45% 的現金，1 個零件直升 ★3\n代價：隨機 1 個御守降 1 級', 'ランダムな縁起物Lv-1を質入れし、請求45%分の現金＋盤面パーツ1個を即★3へ！', 'Pawn 1 random Relic level for 45% wave-bill cash + instant ★3 peg upgrade!'),
-        accept: L('典當換 ★3 (御守 -1 級)', '質入れ (★3昇格)', 'Pawn (-1 Relic Lv -> ★3)'),
+        title: L('黑市當鋪', '闇質屋', 'Pawnshop'),
+        get: [L('1 個零件升 ★3，還有', '部品1個★3と現金', '1 part to ★3, plus'), `+$${Math.round(currentWaveBill() * 0.45).toLocaleString()}`],
+        cost: [L('隨機御守', 'お守り', 'Random charm'), L('降 1 級', '−1級', '−1 Lv')],
+        accept: L('典當', '質入れ', 'Pawn'),
         can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3),
         apply: () => {
           const ownedIds = Object.keys(run.relicLevels || {}).filter(id => (run.relicLevels[id] || 0) > 0);
@@ -14813,11 +14768,16 @@
     run.eventsSeen = (run.eventsSeen || 0) + 1;
 
     cgGameplayStop();
-    eventSeal.textContent = ev.seal;
     eventTitle.textContent = ev.title;
-    setTips(eventDesc, ev.desc);
+    [['get', L('拿到', 'もらう', 'You get')], ['cost', L('付出', '代わりに', 'You pay')]].forEach(([k, head]) => {
+      const el = k === 'get' ? eventGet : eventCost;
+      el.innerHTML = `<em>${escHtml(head)}</em><span>${escHtml(ev[k][0])}</span><b${/\$/.test(ev[k][1]) && ev[k][1].length > 6 ? ' class="long"' : ''}>${escHtml(ev[k][1])}</b>`;
+    });
+    if (eventFace && window.drawStoryPortrait) window.drawStoryPortrait(eventFace, `sp${Math.min(9, run.stage.ch || 0)}`);
+    setWood(eventModal);
+    eventModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     eventAcceptBtn.textContent = ev.accept;
-    eventDeclineBtn.textContent = L('婉拒（穩穩打）', '見送る（堅実に進む）', 'Decline (Play Safe)');
+    eventDeclineBtn.textContent = L('不用了', 'やめておく', 'No thanks');
     eventAcceptBtn.onclick = () => {
       eventModal.classList.add('hidden');
       ev.apply();
@@ -15276,21 +15236,36 @@
   // 兩個零件距離夠近就用注連繩連起來；同一顆珠子「接連」撞到相連的零件，連動層數 +1，
   // 每層幣值多 4%（最多 5 層）。指定的七組搭配另有效果。只在單機，對戰盤面不變
   // ---- ★3 改裝分支（2026-12-15 使用者選）：升到 ★3 時二選一。甲＝本體更強，乙＝換一種玩法。只在單機 ----
+  // 甲乙各是 [名稱, 效果]，三語
   const BRANCHES = {
-    gold:    { a: ['純金', '+$ 再 x1.35'],            b: ['撒金', '每撞另給現金'] },
-    mult:    { a: ['大太鼓', '倍率 x2.1→x2.5'],        b: ['遠鳴', '彈得更遠，同珠可倍乘 2 次'] },
-    split:   { a: ['千本風車', '多分 1 顆'],            b: ['旋風', '分出的珠幣值 x1.35'] },
-    piggy:   { a: ['大達摩', '爆發賞金 x1.35'],         b: ['開眼', '少撞 1 次就爆'] },
-    magnet:  { a: ['金磁', '現金 x1.35'],              b: ['巨磁', '吸力範圍 x1.5'] },
-    recycle: { a: ['回春', '重射加值 x1.5'],            b: ['輪迴', '重射次數 +1'] },
-    gong:    { a: ['大銅鑼', '全場加值 x1.35'],         b: ['急鳴', '少撞 1 次就響'] },
-    abacus:  { a: ['金算盤', '加值 x1.35'],            b: ['長算', '連擊算到 20'] },
-    fan:     { a: ['金扇', '加值 x1.35'],              b: ['大風', '每珠可吹 5 次'] },
-    lantern: { a: ['百目燈', '燈火 x1.35'],            b: ['長明', '蓄熱上限 90→150'] },
-    torii:   { a: ['大鳥居', '倍率 x2→x2.35'],         b: ['千本鳥居', '每珠可穿 2 次'] },
-    omikuji: { a: ['大大吉', '大吉 x1.6→x1.9'],        b: ['御守', '不會抽到凶'] },
-    saisen:  { a: ['大賽錢', '存款 x1.35'],            b: ['積德', '過波留一半'] },
-    dohyo:   { a: ['大關', '大當倍率再 +3'],           b: ['押出', '推的時候幣值 +$30'] }
+    gold: { a: [['純金', '純金', 'Pure Gold'], ['+$ 再 ×1.35', '+$ さらに×1.35', '+$ ×1.35 more']],
+      b: [['撒金', '金まき', 'Gold Toss'], ['每撞另給現金', '当たるたび現金', 'Cash every hit']] },
+    mult: { a: [['大太鼓', '大太鼓', 'Great Taiko'], ['倍率 ×2.1→×2.5', '倍率 ×2.1→×2.5', '×2.1 → ×2.5']],
+      b: [['遠鳴', '遠鳴り', 'Far Echo'], ['彈更遠，同珠可乘 2 次', '遠くへ弾き、同じ玉に2回', 'Longer bounce, 2 uses a ball']] },
+    split: { a: [['千本風車', '千本風車', 'Thousand Vanes'], ['多分 1 顆', '分裂 +1玉', '1 extra split']],
+      b: [['旋風', 'つむじ風', 'Whirlwind'], ['分出的珠幣值 ×1.35', '分裂玉の価値 ×1.35', 'Split balls ×1.35']] },
+    piggy: { a: [['大達摩', '大達磨', 'Great Daruma'], ['爆發賞金 ×1.35', '爆発賞金 ×1.35', 'Burst cash ×1.35']],
+      b: [['開眼', '開眼', 'Open Eyes'], ['少撞 1 次就爆', '1回少なく爆発', 'Bursts 1 hit sooner']] },
+    magnet: { a: [['金磁', '金磁石', 'Gold Magnet'], ['現金 ×1.35', '現金 ×1.35', 'Cash ×1.35']],
+      b: [['巨磁', '巨大磁石', 'Giant Magnet'], ['吸力範圍 ×1.5', '吸引範囲 ×1.5', 'Pull range ×1.5']] },
+    recycle: { a: [['回春', '若返り', 'Renewal'], ['重射加值 ×1.5', '再発射ボーナス ×1.5', 'Relaunch bonus ×1.5']],
+      b: [['輪迴', '輪廻', 'Rebirth'], ['重射次數 +1', '再発射 +1回', '+1 relaunch']] },
+    gong: { a: [['大銅鑼', '大銅鑼', 'Great Gong'], ['全場加值 ×1.35', '全玉ボーナス ×1.35', 'All-ball bonus ×1.35']],
+      b: [['急鳴', '早鳴り', 'Quick Ring'], ['少撞 1 次就響', '1回少なく鳴る', 'Rings 1 hit sooner']] },
+    abacus: { a: [['金算盤', '金そろばん', 'Gold Abacus'], ['加值 ×1.35', '加算 ×1.35', 'Bonus ×1.35']],
+      b: [['長算', '長算', 'Long Count'], ['連擊算到 20', '連鎖20まで計算', 'Counts combo to 20']] },
+    fan: { a: [['金扇', '金扇', 'Gold Fan'], ['加值 ×1.35', '加算 ×1.35', 'Bonus ×1.35']],
+      b: [['大風', '大風', 'Gale'], ['每珠可吹 5 次', '1玉5回まで', '5 blows a ball']] },
+    lantern: { a: [['百目燈', '百目灯', 'Hundred Eyes'], ['燈火 ×1.35', '灯火 ×1.35', 'Flame ×1.35']],
+      b: [['長明', '常夜灯', 'Everlit'], ['蓄熱上限 90→150', '蓄熱上限 90→150', 'Heat cap 90 → 150']] },
+    torii: { a: [['大鳥居', '大鳥居', 'Great Torii'], ['倍率 ×2→×2.35', '倍率 ×2→×2.35', '×2 → ×2.35']],
+      b: [['千本鳥居', '千本鳥居', 'Thousand Gates'], ['每珠可穿 2 次', '1玉2回くぐる', '2 passes a ball']] },
+    omikuji: { a: [['大大吉', '大大吉', 'Super Luck'], ['大吉 ×1.6→×1.9', '大吉 ×1.6→×1.9', 'Best luck ×1.6 → ×1.9']],
+      b: [['御守', 'お守り', 'Warded'], ['不會抽到凶', '凶が出ない', 'No bad luck']] },
+    saisen: { a: [['大賽錢', '大賽銭', 'Great Offering'], ['存款 ×1.35', '貯金 ×1.35', 'Savings ×1.35']],
+      b: [['積德', '徳積み', 'Good Deeds'], ['過波留一半', '次の波に半分残る', 'Half carries over']] },
+    dohyo: { a: [['大關', '大関', 'Ozeki'], ['大當倍率再 +3', '大当り倍率 さらに+3', 'Jackpot +3 more']],
+      b: [['押出', '押し出し', 'Push Out'], ['推的時候幣值 +$30', '押すとき +$30', '+$30 on push']] }
   };
   const BRANCH_ADD_A = new Set(['gold', 'piggy', 'gong', 'abacus', 'fan', 'lantern', 'saisen', 'magnet']);
   const brA = p => !!(run && !run.vs && p.level === 3 && p.branch === 'a');
@@ -15300,37 +15275,37 @@
     if (!bd || !run || run.vs) return;
     const old = document.getElementById('branchModal');
     if (old) old.remove();
+    // 工作檯：升滿的零件夾在檯鉗上，兩個改裝件並排放著，點哪個就裝哪個
     const wrap = document.createElement('div');
     wrap.id = 'branchModal';
-    wrap.className = 'modal branch-modal';
-    const card = document.createElement('div');
-    card.className = 'modal-card';
-    card.innerHTML = `<div class="hanko-seal">★3</div><h2>${escHtml(T(PARTS[peg.type], 'name'))}・${escHtml(L('改裝', '改造', 'Mod'))}</h2>`;
-    const row = document.createElement('div');
-    row.className = 'branch-row';
+    wrap.className = 'modal show-modal branch-modal';
+    wrap.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${escHtml(T(PARTS[peg.type], 'name'))} ★3</h2>
+      <div class="bench"><div class="bench-vise"><canvas width="252" height="252"></canvas></div><div class="bench-row"></div></div></div>`;
+    setWood(wrap);
+    wrap.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    const pc = wrap.querySelector('canvas').getContext('2d');
+    pc.setTransform(3, 0, 0, 3, 126, 126);
+    drawShowaPeg(pc, peg.type, 0, 0, 24, run.theme, 2, 0.3, false, 3);
+    const row = wrap.querySelector('.bench-row');
     ['a', 'b'].forEach(k => {
+      const [name, fx] = bd[k].map(x => L(...x));
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `branch-pick branch-${k}`;
-      const art = document.createElement('div');
-      art.className = 'branch-art';
+      btn.className = `bench-part bench-${k}`;
       const sil = BRANCH_SIL[`${peg.type}_${k}`];
-      if (sil) { const cv = silCanvas(sil, '#fff8ea', 0, `br_${peg.type}_${k}`); const im = document.createElement('img'); im.src = cv.toDataURL(); im.alt = ''; art.appendChild(im); }
-      btn.innerHTML = `<small>${k === 'a' ? L('甲', '甲', 'A') : L('乙', '乙', 'B')}</small>`;
-      btn.appendChild(art);
-      btn.insertAdjacentHTML('beforeend', `<b>${escHtml(bd[k][0])}</b><span>${escHtml(bd[k][1])}</span>`);
+      btn.innerHTML = `<i class="bench-disc">${sil ? `<img src="${silCanvas(sil, '#fff8ea', 0, `br_${peg.type}_${k}`).toDataURL()}" alt="" />` : ''}</i><span class="bench-tag"><b>${escHtml(name)}</b><small>${escHtml(fx)}</small></span>`;
       btn.addEventListener('click', () => {
+        if (wrap.classList.contains('picked')) return;
+        wrap.classList.add('picked');
+        btn.classList.add('chosen');
         lessonPass('branch');
         peg.branch = k;
         peg.spinVel = 18;
-        addPopup(peg.x, peg.y - 26, bd[k][0], '#a82b24');
         sfxChinJara();
-        wrap.remove();
+        setTimeout(() => { wrap.remove(); addPopup(peg.x, peg.y - 26, name, '#a82b24'); }, 380); // 裝上去的動作演完才收
       });
       row.appendChild(btn);
     });
-    card.appendChild(row);
-    wrap.appendChild(card);
     (eventModal.parentNode || document.body).appendChild(wrap);
   }
 

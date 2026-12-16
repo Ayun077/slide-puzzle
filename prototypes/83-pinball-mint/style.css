@@ -2117,74 +2117,6 @@ html[data-lang="ja"] .hud-badge-bar {
   color: #f3e6cb;
 }
 
-/* Region Unlock Celebration Modal */
-@keyframes unlockSunSpin {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to { transform: translate(-50%, -50%) rotate(360deg); }
-}
-.unlock-modal-card {
-  position: relative;
-  overflow: hidden;
-  border: 3px solid #f0d078;
-  background: linear-gradient(180deg, #fff6df, #ecd5a7);
-}
-.unlock-fx-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 2;
-}
-.unlock-sunburst {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  width: 440px;
-  height: 440px;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(201, 151, 59, 0.14) 0deg 12deg,
-    transparent 12deg 24deg
-  );
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-  animation: unlockSunSpin 24s linear infinite;
-}
-.unlock-modal-body {
-  position: relative;
-  z-index: 3;
-}
-.unlock-sub {
-  font-size: 11.5px;
-  color: #5c3419;
-  margin-bottom: 6px;
-}
-.unlock-vista-wrap {
-  position: relative;
-  overflow: hidden;
-  border: 2px solid #3a2618;
-  margin-bottom: 7px;
-}
-.unlock-vista-img {
-  width: 100%;
-  height: 98px;
-  object-fit: cover;
-  display: block;
-}
-.unlock-meta-box {
-  font-family: var(--font-body);
-  font-size: 11px;
-  line-height: 1.45;
-  text-align: left;
-  background: rgba(251, 244, 228, 0.92);
-  border: 1.5px solid #8a642c;
-  padding: 6px 8px;
-  margin-bottom: 8px;
-  color: #2b1910;
-}
-
 /* ===== 同機雙人對戰 ===== */
 .vs-plungers { display: none; }
 .game-view.vs-mode .plunger-btn,
@@ -3725,31 +3657,6 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .region-arrival-stamp.bill strong { font-size: 26px; letter-spacing: 1px; }
 .region-arrival-stamp.bill small { font-size: 12px; }
 
-/* ★3 改裝二選一 */
-.branch-modal .modal-card { max-width: 340px; }
-.branch-modal h2 { margin: 4px 0 10px; }
-.branch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.branch-pick {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 12px 8px 14px; border: 2px solid #241912; border-radius: 6px;
-  background: #f3e6cb; color: #241912; font-family: var(--font-body); cursor: pointer;
-  box-shadow: 0 3px 0 #241912;
-}
-.branch-pick small { font-size: 11px; font-weight: 700; background: #241912; color: #f0d078; padding: 0 8px; border-radius: 3px; }
-.branch-pick b { font-family: var(--font-display); font-size: 22px; color: #a82b24; line-height: 1.2; }
-.branch-pick span { font-size: 12.5px; line-height: 1.35; }
-.branch-pick.branch-b b { color: #1c5e48; }
-.branch-pick:active { transform: translateY(2px); box-shadow: 0 1px 0 #241912; }
-
-/* ★3 改裝：花札版型（使用者選 D）——深色框、紅／藍畫面、白色剪影 */
-.branch-pick { background: #1a120c; border-color: #1a120c; color: #f3e6cb; padding: 6px 6px 10px; box-shadow: 0 3px 0 #000; }
-.branch-pick small { background: #f0d078; color: #241912; }
-.branch-pick .branch-art { width: 100%; background: #c8342b; border-radius: 3px; padding: 6px 0; display: flex; justify-content: center; }
-.branch-pick.branch-b .branch-art { background: #2d5f8a; }
-.branch-pick .branch-art img { width: 64px; height: 64px; display: block; }
-.branch-pick b, .branch-pick.branch-b b { color: #f0d078; margin-top: 2px; }
-.branch-pick span { color: #f3e6cb; }
-
 /* 三件成套：三格零件小圖＋效果 */
 .fam-tag { cursor: pointer; --tag-accent: #8a6a4a; gap: 6px; }
 .fam-tag.on { --tag-accent: #a82b24; background: #a82b24; color: #fff8ea; }
@@ -3792,7 +3699,7 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 /* ===== 木招牌＋紙札：結算、新功能、怎麼玩共用（2026-12-15） ===== */
 .show-modal { padding: 10px; background: radial-gradient(ellipse at 50% 42%, rgba(74, 34, 18, 0.94), rgba(14, 8, 5, 0.97) 72%); }
 .feat-modal { z-index: 60; }
-.show-tray { width: 100%; max-width: 350px; max-height: 100%; overflow-y: auto; padding: 22px 8px 10px; text-align: center; scrollbar-width: none; }
+.show-tray { width: 100%; max-width: 350px; max-height: 100%; overflow-x: hidden; overflow-y: auto; padding: 22px 8px 10px; text-align: center; scrollbar-width: none; }
 .show-tray::-webkit-scrollbar { display: none; }
 .show-paper {
   position: relative; padding: 5px; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 5px;
@@ -4907,3 +4814,85 @@ html[data-lang="en"] .shelf-item strong { font-size: 12px; }
 .name-cloth.on { border-top-color: #f0d078; }
 .name-cloth.on .name-title, .name-cloth.on .name-cloth-none { outline: 2px solid #f0d078; outline-offset: 3px; }
 @media (max-height: 560px) { .name-plate { min-height: 92px; padding: 8px 12px; } .name-cloths { margin-top: 18px; max-height: 120px; } }
+
+/* 突發事件：店長遞字條，兩塊木札二選一（2026-12-16） */
+.event-tray { padding-top: 10px; }
+.event-face { display: block; width: 136px; height: 170px; margin: 0 auto -40px; transform: rotate(-2deg); border-radius: 4px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5); }
+.event-note {
+  position: relative; margin: 0 6px; padding: 14px 14px 16px; color: #241912; background: #f7ebd2; transform: rotate(0.8deg);
+  clip-path: polygon(0 4px, 12% 0, 31% 3px, 54% 0, 78% 4px, 100% 1px, 99.4% 38%, 100% 72%, 99% 100%, 70% 99%, 41% 100%, 16% 98.6%, 0 100%, 0.8% 60%);
+  animation: draftDeal 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+.event-note h2 { font-size: 27px; font-weight: 900; line-height: 1.25; }
+.event-deal { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; padding-top: 12px; border-top: 2px solid #241912; }
+.event-deal > div { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 4px; }
+.event-deal > div + div { border-left: 2px dashed #b99c6b; }
+.event-deal em { padding: 0 10px; font-size: 14px; font-style: normal; font-weight: 900; line-height: 1.6; color: #fff3dc; background: #a5332a; border-radius: 2px; }
+.event-deal span { display: grid; place-items: center; flex: 1; min-height: 34px; margin-top: 7px; font-size: 14px; font-weight: 700; line-height: 1.25; text-wrap: balance; color: #4f3c2d; }
+.event-deal b { margin-top: 2px; font-size: 28px; font-weight: 900; line-height: 1.2; white-space: nowrap; color: #a5332a; }
+html[data-lang] .event-deal b.long { font-size: 21px; line-height: 1.6; }
+#eventCost em { background: #3d3430; }
+#eventCost b { color: #3d3430; }
+.event-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 30px 10px 0; }
+.wood-tag {
+  position: relative; min-height: 76px; padding: 16px 8px 8px; font-family: inherit; font-size: 25px; font-weight: 900; line-height: 1.15; color: #7d1d14; cursor: pointer;
+  background: var(--wood) center / 100% 100%; border: 2px solid #160e0a; border-radius: 4px;
+  box-shadow: inset 2px 2px 0 rgba(255, 236, 190, 0.6), inset -2px -3px 0 rgba(84, 44, 12, 0.55), 0 5px 0 #160e0a;
+}
+.wood-tag::before { content: ''; position: absolute; left: 50%; top: 7px; width: 8px; height: 8px; margin-left: -4px; background: #160e0a; border-radius: 50%; }
+.wood-tag::after { content: ''; position: absolute; left: 50%; top: -20px; width: 3px; height: 31px; margin-left: -1.5px; background: #b53a2e; }
+.wood-tag.dark { font-size: 20px; color: #f0dcb4; background-image: var(--wood-back); box-shadow: inset 2px 2px 0 rgba(255, 226, 170, 0.25), inset -2px -3px 0 rgba(20, 9, 3, 0.55), 0 5px 0 #160e0a; }
+.wood-tag:active { transform: translateY(4px); box-shadow: 0 1px 0 #160e0a; }
+html:not([data-lang^="zh"]) .wood-tag { font-size: 20px; }
+html:not([data-lang^="zh"]) .wood-tag.dark { font-size: 17px; }
+html:not([data-lang^="zh"]) .event-note h2 { font-size: 23px; }
+html:not([data-lang^="zh"]) .event-deal b { font-size: 24px; }
+
+/* ★3 改裝：工作檯，升滿的零件夾在中間，兩個改裝件並排 */
+.bench { position: relative; padding: 16px 10px 18px; background: var(--wood-back) center / 100% 100%; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 2px 0 #a8764a, inset 0 -12px 0 #2c180c, 0 5px 0 #160e0a, 0 14px 22px rgba(0, 0, 0, 0.5); }
+.bench-vise { position: relative; width: 84px; margin: 0 auto; }
+.bench-vise::before { content: ''; position: absolute; left: -62px; right: -62px; bottom: 2px; height: 22px; background: #4b5357; border: 2px solid #14100d; border-radius: 3px; box-shadow: inset 0 4px 0 #7c878c; }
+.bench-vise::after { content: ''; position: absolute; left: -32px; right: -32px; bottom: 10px; height: 56px; border: 2px solid #14100d; border-radius: 4px; background: linear-gradient(90deg, #4b5357 0 40px, #14100d 40px 42px, #0000 42px calc(100% - 42px), #14100d calc(100% - 42px) calc(100% - 40px), #4b5357 calc(100% - 40px)); border-width: 2px 2px 0; box-shadow: inset 0 0 0 0 #0000; }
+.bench-vise canvas { position: relative; z-index: 1; display: block; width: 84px; height: 84px; }
+.bench-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.bench-part { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0; font-family: inherit; background: none; border: 0; cursor: pointer; transition: transform 0.2s, opacity 0.2s; }
+.bench-disc { position: relative; z-index: 1; display: grid; place-items: center; width: 112px; height: 112px; background: #c8342b; border: 5px solid #c9973b; border-radius: 50%; box-shadow: 0 0 0 2px #160e0a, inset 0 0 0 2px #160e0a, 0 7px 0 1px #160e0a; }
+.bench-b .bench-disc { background: #2d5f8a; }
+.bench-disc img { width: 76px; height: 76px; }
+.bench-tag { width: 100%; flex: 1; margin-top: -8px; padding: 20px 6px 10px; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 3px; }
+.bench-tag b { display: block; font-size: 24px; font-weight: 900; line-height: 1.2; color: #a5332a; }
+.bench-b .bench-tag b { color: #24506f; }
+.bench-tag small { display: block; word-break: keep-all; overflow-wrap: anywhere; margin-top: 4px; font-size: 15px; font-weight: 900; line-height: 1.3; text-wrap: balance; }
+html:not([data-lang^="zh"]) .bench-tag b { font-size: 19px; }
+html:not([data-lang^="zh"]) .bench-tag small { font-size: 14px; }
+.bench-part:active { transform: translateY(3px); }
+.branch-modal.picked .bench-part { opacity: 0.25; }
+.branch-modal.picked .bench-part.chosen { opacity: 1; transform: translateY(-14px) scale(1.06); }
+
+/* 新地區解禁：車票，上半是新地區的風景，撕線下面是當地機關 */
+.fare-wrap { position: relative; filter: drop-shadow(0 5px 0 #160e0a) drop-shadow(0 12px 14px rgba(0, 0, 0, 0.5)); animation: draftDeal 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+.fare-ticket {
+  --r: 9px; --stub: 92px; position: relative; padding: 9px 9px 0; color: #241912; background: #ecd9ac;
+  -webkit-mask: radial-gradient(circle var(--r) at 0 calc(100% - var(--stub)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% calc(100% - var(--stub)), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle var(--r) at 0 calc(100% - var(--stub)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% calc(100% - var(--stub)), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+.fare-view { position: relative; overflow: hidden; border: 2px solid #241912; }
+.fare-view img { display: block; width: 100%; height: 188px; object-fit: cover; }
+.fare-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fare-route { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 11px; }
+.fare-route b { font-size: 23px; font-weight: 900; line-height: 1.15; color: #6b5139; }
+.fare-route b.to { font-size: 42px; color: #a5332a; }
+.fare-route i { position: relative; width: 44px; height: 4px; background: #241912; }
+.fare-route i::after { content: ''; position: absolute; right: -3px; top: 50%; border: 8px solid transparent; border-right: 0; border-left: 12px solid #241912; transform: translateY(-50%); }
+.fare-sub { margin: 3px 0 11px; font-size: 16px; font-weight: 700; color: #4f3c2d; }
+.fare-rule { display: flex; align-items: center; gap: 12px; height: var(--stub); margin: 0 6px; padding: 0 4px; text-align: left; border-top: 2px dashed #8a6a3c; }
+.fare-rule .ui-ico { flex: none; width: 38px; height: 38px; color: #a5332a; }
+.fare-rule b { display: block; font-size: 18px; font-weight: 900; line-height: 1.3; }
+.fare-rule span { display: block; margin-top: 2px; font-size: 14.5px; font-weight: 700; line-height: 1.35; color: #4f3c2d; }
+.fare-stamp { position: absolute; right: 18px; top: 150px; padding: 5px 13px; font-size: 25px; font-style: normal; font-weight: 900; line-height: 1.2; color: #fff3dc; background: #c8342b; border: 3px solid #fff3dc; border-radius: 6px; box-shadow: 0 0 0 3px #c8342b; transform: rotate(-8deg); animation: draftStamp 0.22s ease-in 0.5s both; }
+html:not([data-lang^="zh"]) .fare-route b { font-size: 19px; }
+html:not([data-lang^="zh"]) .fare-route b.to { font-size: 32px; }
+html:not([data-lang^="zh"]) .fare-sub { font-size: 14px; }
+html:not([data-lang^="zh"]) .fare-rule span { font-size: 13px; }
+@media (max-height: 640px) { .event-face { width: 112px; height: 140px; } .bench-disc { width: 96px; height: 96px; } .bench-disc img { width: 64px; height: 64px; } .fare-view img { height: 150px; } .fare-stamp { top: 112px; } }
+@media (prefers-reduced-motion: reduce) { .event-note, .fare-wrap, .fare-stamp { animation: none; } }
