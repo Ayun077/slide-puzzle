@@ -3383,26 +3383,32 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .fam-line b { margin-left: auto; font-size: 13px; white-space: nowrap; }
 .fam-line.on b { color: #a82b24; }
 
-/* 教學條：一張紙札＋朱牌，一行大字 */
-.coach-banner {
-  padding: 9px 10px 10px; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 5px;
-  box-shadow: inset 0 0 0 1px #f7ebd2, inset 0 0 0 2px #d9ae55, 0 4px 0 #160e0a, 0 10px 18px rgba(0, 0, 0, 0.5);
+/* 教學提示與機關說明：從機台頂上用兩條繩吊下來的木札，只佔字的寬度，少擋盤面 */
+.coach-banner, .board-rule-banner {
+  top: 16px; left: 0; right: 0; width: fit-content; min-width: 210px; max-width: calc(100% - 14px); margin: 0 auto; padding: 10px 14px 12px; color: #241912;
+  background: var(--wood) center / 100% 100%, #dcb67c; border: 3px solid #160e0a; border-radius: 6px; box-shadow: 0 5px 0 #160e0a, 0 11px 14px rgba(0, 0, 0, 0.35);
+  transform-origin: 50% -16px; animation: plankDrop 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
 }
-.coach-top { gap: 9px; margin-bottom: 0; }
-.coach-tag { padding: 3px 8px; font-size: 13px; color: #fff3dc; background: #c8342b; border: 0; border-radius: 3px; box-shadow: inset 0 0 0 1.5px #c8342b, inset 0 0 0 2.5px rgba(255, 243, 220, 0.7); }
-.coach-top strong { font-size: 18px; line-height: 1.3; color: #241912; }
-.coach-mini-btn { padding: 2px 8px; font-size: 12px; color: #7a5c41; background: transparent; border: 0; text-decoration: underline; text-underline-offset: 3px; }
-.coach-banner p { font-size: 15px; font-weight: 700; margin-top: 5px; color: #4f3c2d; }
-.coach-banner p .ui-ico { color: #a5332a; }
+.coach-banner::before, .board-rule-banner::before { content: ''; position: absolute; left: 15%; right: 15%; top: -19px; height: 23px; pointer-events: none;
+  background: radial-gradient(circle at 50% 19px, #160e0a 0 3.5px, transparent 4px) left / 9px 100% no-repeat, radial-gradient(circle at 50% 19px, #160e0a 0 3.5px, transparent 4px) right / 9px 100% no-repeat,
+    linear-gradient(90deg, #160e0a 0 1px, #e9cf95 1px 4px, #160e0a 4px 5px) 2px 0 / 5px 19px no-repeat, linear-gradient(90deg, #160e0a 0 1px, #e9cf95 1px 4px, #160e0a 4px 5px) calc(100% - 2px) 0 / 5px 19px no-repeat; }
+.coach-banner.at-bottom::before { display: none; }
+@keyframes plankDrop { from { transform: translateY(-26px) rotate(-2.5deg); opacity: 0; } 60% { transform: rotate(1deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .coach-banner, .board-rule-banner { animation: none; } }
+.coach-top { gap: 10px; margin-bottom: 0; }
+.coach-tag, .board-rule-badge { flex: none; padding: 3px 10px 4px; font-family: var(--font-display); font-size: 15px; font-weight: 900; line-height: 1.2; white-space: nowrap; color: #fff3dc; background: #a82b24; border: 0; border-radius: 3px; }
+.coach-top strong { font-size: 19px; font-weight: 900; line-height: 1.25; color: #241912; text-wrap: balance; }
+.coach-mini-btn { flex: none; padding: 2px 0 2px 4px; font-size: 14px; white-space: nowrap; color: #5a3418; background: transparent; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.coach-banner p { font-size: 15px; font-weight: 700; margin-top: 5px; color: #3a2414; }
+.coach-banner p .ui-ico { color: #a82b24; }
 .coach-banner p:empty { display: none; }
-.coach-banner.done { background: #dcebd3; }
-.coach-banner.done .coach-tag { background: #1c5e48; box-shadow: none; }
+.coach-banner.done .coach-tag { background: #1c5e48; }
 .coach-banner.done .coach-mini-btn { display: none; }
-/* 開場的機關說明：同一張紙札 */
-.board-rule-banner { color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 5px; padding: 9px 11px; box-shadow: inset 0 0 0 1px #f7ebd2, inset 0 0 0 2px #d9ae55, 0 4px 0 #160e0a, 0 10px 18px rgba(0, 0, 0, 0.5); }
-.board-rule-top strong { font-size: 17px; color: #a5332a; }
-.board-rule-badge { padding: 2px 7px; font-size: 12px; border: 0; border-radius: 3px; }
-.board-rule-banner p { font-size: 13.5px; font-weight: 700; color: #4f3c2d; }
+.board-rule-top { gap: 10px; margin-bottom: 4px; }
+.board-rule-top strong { font-size: 19px; font-weight: 900; line-height: 1.25; color: #241912; }
+.board-rule-badge { background: #1c5e48; }
+.board-rule-banner .tips li::before { background: #a82b24; }
+.board-rule-banner p { font-size: 14.5px; font-weight: 700; line-height: 1.42; color: #3a2414; }
 
 /* ===== 木招牌＋紙札：結算、新功能、怎麼玩共用（2026-12-15） ===== */
 .show-modal { padding: 10px; background: radial-gradient(ellipse at 50% 42%, rgba(74, 34, 18, 0.94), rgba(14, 8, 5, 0.97) 72%); }
