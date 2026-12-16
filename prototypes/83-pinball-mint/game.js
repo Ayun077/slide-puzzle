@@ -3203,7 +3203,8 @@
   const WAVE_BILL_FIT = { 1: [0.85, 1, 1.35, 1.75, 2.2], 2: [0.85, 1.1, 2, 3.2, 4.7], 3: [0.85, 1, 1.15, 1.35, 1.5], 6: [0.85, 0.95, 1.05, 1.1, 1.1] };
   const WAVE_BILL_FIT_REST = [0.85, 0.95, 1, 1, 1];
   STAGES.forEach(st => {
-    if ((st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
+    // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
+    if (st.id !== 0 && (st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
       let d = st.bills[st.bills.length - 1] - (st.bills[st.bills.length - 2] || 0);
       while (st.bills.length < 5) {
         d = Math.max(50, Math.round(d * 1.48 / 50) * 50);
