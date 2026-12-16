@@ -2530,8 +2530,8 @@
   const MARBLE_LV_BONUS = [
     { baseVal: 0, hitBonus: 0, slotAdd: 0, valMult: 1 },
     { baseVal: 2, hitBonus: 1, slotAdd: 0, valMult: 1.05 },
-    { baseVal: 5, hitBonus: 2, slotAdd: 1, valMult: 1.12 },
-    { baseVal: 13, hitBonus: 5, slotAdd: 1, valMult: 1.4 }
+    { baseVal: 5, hitBonus: 2, slotAdd: 0, valMult: 1.12 },
+    { baseVal: 13, hitBonus: 5, slotAdd: 2, valMult: 1.4 }
   ];
   function clampMarbleLv(v) { return Math.max(0, Math.min(MARBLE_LV_MAX, Math.floor(Number(v) || 0))); }
   function marbleLv(id) { return clampMarbleLv((save.marbleLv || {})[id]); }

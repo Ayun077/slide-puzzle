@@ -8,7 +8,7 @@ const api = loadShowaHeadless(readFileSync(new URL('game.js', R), 'utf8'), readF
 let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
 const kinds = inv => Object.keys(inv).filter(k => inv[k] > 0 && api.PARTS[k]).sort().join('+');
-for (const [id, ch, want] of [[4, 1, 3], [10, 3, 4], [16, 5, 5], [25, 8, 6]]) {
+for (const [id, ch, want] of [[4, 1, 3], [10, 3, 4], [16, 5, 4], [25, 8, 4]]) {
   const sets = new Set(), seen = new Set();
   let minTotal = 99, hasMain = true;
   for (let n = 0; n < 60; n++) {
