@@ -49,13 +49,24 @@
   //   AndroidBridge.purchase(sku)        → 結束後呼叫 window.__kekkaiPurchaseResult(sku, true/false)
   //   AndroidBridge.queryPurchases()     → 查到後呼叫 window.__kekkaiOwned(['remove_ads', ...])；查不到（離線等）就不要呼叫
   //   AndroidBridge.getPrice(sku)        → 同步回傳當地價格字串（例如 "NT$150"），還沒查到回傳 ""
-  //   magatama_* 是消耗型：原生端要先 consume 成功，再回報 __kekkaiPurchaseResult(sku, true)；不會出現在已購清單裡
+  //   magatama_* 是消耗型：原生端收到款就呼叫 window.__kekkaiGrant(sku, token)，遊戲把勾玉寫進存檔後
+  //   才呼叫 AndroidBridge.finishPurchase(token, dup) 讓原生端 consume。中途被關掉的話，
+  //   下次 queryPurchases() 會用同一個 token 再送一次，遊戲靠 token 去重，不漏發也不重複發。
   let pendingPurchase = null;
   root.__kekkaiPurchaseResult = (sku, ok) => {
     const p = pendingPurchase;
     if (!p || p.sku !== sku) return;
     pendingPurchase = null;
     p.resolve(!!ok);
+  };
+  let grantHandler = null;
+  root.__kekkaiGrant = (sku, token) => {
+    let r = false; // 'new'＝這次入帳、'dup'＝之前入帳過、false＝沒入帳（不確認，下次再送）
+    try { if (grantHandler && token) r = grantHandler(String(sku), String(token)); } catch (e) { r = false; }
+    if (r === 'new' || r === 'dup') {
+      try { root.AndroidBridge.finishPurchase(String(token), r === 'dup'); } catch (e) {}
+    }
+    root.__kekkaiPurchaseResult(String(sku), r === 'new');
   };
   let pendingOwned = null;
   root.__kekkaiOwned = (list) => {
@@ -120,6 +131,11 @@
         }
       } catch (e) {}
       return '';
+    },
+
+    /** 消耗型商品入帳：handler(sku, token) 要把東西寫進存檔，回傳 'new'／'dup'／false */
+    onGrant(handler) {
+      grantHandler = handler;
     },
 
     /** 買一項商品（買斷或消耗型）：resolve(true) 才算買到 */

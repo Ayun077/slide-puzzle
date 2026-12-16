@@ -173,6 +173,7 @@
   const LICENSE_LOOKS = ['shiju', 'menkyo'];
   // 直購勾玉（消耗型，可重複買）：一律 NT$1 換 20 勾玉，price 是商店還沒回報當地價格時的預設顯示
   const MAGATAMA_PER_NTD = 20;
+  const PAID_TOKENS_MAX = 30;
   const MAGATAMA_PACKS = [30, 90, 150, 300].map((ntd) => ({
     sku: `magatama_${ntd * MAGATAMA_PER_NTD}`,
     amount: ntd * MAGATAMA_PER_NTD,
@@ -535,7 +536,8 @@
       look: { thread: 'shu', stamp: 'fu', paper: 'ai', fuda: 'fd_shiro', fx: 'fx_none', moon: 'mn_full', shide: 'sd_shiro', bgm: 'bg_home', catAcc: 'acc_none', catFurn: 'furn_none', furnPos: {}, paperCat: 'pc_classic', owned: ['shu', 'fu', 'ai'] },
       gaiden: [],
       clients: [], // 已領過謝禮的委託人
-      perks: { noAds: false }
+      perks: { noAds: false },
+      paidTokens: [] // 已入帳的勾玉交易代碼（最近 30 筆），補發時用來去重
     };
     try {
       const raw = localStorage.getItem(META_KEY);
@@ -570,7 +572,8 @@
         },
         gaiden: Array.isArray(parsed.gaiden) ? parsed.gaiden : [],
         clients: Array.isArray(parsed.clients) ? parsed.clients : [],
-        perks: { noAds: !!(parsed.perks && parsed.perks.noAds) }
+        perks: { noAds: !!(parsed.perks && parsed.perks.noAds) },
+        paidTokens: Array.isArray(parsed.paidTokens) ? parsed.paidTokens.slice(-PAID_TOKENS_MAX) : []
       };
     } catch {
       return def;
@@ -4823,14 +4826,8 @@
             .catch(() => false)
             .then((ok) => {
               buying = false;
-              if (ok) {
-                meta.magatama += pack.amount;
-                saveMeta();
-                Audio.playHint();
-                updateHomeUI();
-                updateHintButton();
-                showHintToast(`勾玉 +${pack.amount}`);
-              }
+              // Android 的勾玉由 grantMagatama 入帳（見 Platform.onGrant），這裡不能再加一次
+              if (ok && Platform.env !== 'android') grantMagatama(pack.sku, null);
               renderShrineModal();
             });
         });
@@ -4878,6 +4875,36 @@
     return true;
   }
 
+  /**
+   * 勾玉入帳。token 是商店的交易代碼：跟餘額存在同一筆存檔裡，同一筆交易只會入帳一次。
+   * 存檔沒寫成功就退回並回傳 false，商店那邊不會確認，下次開啟再補發。
+   */
+  function grantMagatama(sku, token) {
+    const pack = MAGATAMA_PACKS.find((p) => p.sku === sku);
+    if (!pack) return false;
+    if (token && meta.paidTokens.includes(token)) return 'dup';
+    const before = meta.paidTokens;
+    meta.magatama += pack.amount;
+    if (token) meta.paidTokens = [...before, token].slice(-PAID_TOKENS_MAX);
+    saveMeta();
+    if (token) {
+      let saved = false;
+      try { saved = JSON.parse(localStorage.getItem(META_KEY)).paidTokens.includes(token); } catch {}
+      if (!saved) {
+        meta.magatama -= pack.amount;
+        meta.paidTokens = before;
+        return false;
+      }
+    }
+    Audio.playHint();
+    updateHomeUI();
+    updateHintButton();
+    showHintToast(`勾玉 +${pack.amount}`);
+    if (shrineOverlay.classList.contains('open')) renderShrineModal();
+    return 'new';
+  }
+  if (Platform && Platform.onGrant) Platform.onGrant(grantMagatama);
+
   /** 向商店對帳：買過就補發，退款就收回；查不到（回傳 null）就維持原狀 */
   function syncPurchases() {
     if (!Platform || !Platform.queryOwned) return Promise.resolve(null);
@@ -4888,9 +4915,13 @@
   }
 
   // Android 版每次開啟都對一次帳（重裝後自動找回、退款後收回）
-  if (Platform && Platform.env === 'android') syncPurchases();
-
   let buying = false;
+  if (Platform && Platform.env === 'android') {
+    syncPurchases();
+    // 回到遊戲時也對一次：超商付款這類晚點才完成的交易，不用重開遊戲就會入帳
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !buying) syncPurchases(); });
+  }
+
   function renderShopLicense() {
     const owned = hasNoAds();
     const price = (Platform && Platform.priceOf(SKU_NO_ADS)) || LICENSE_PRICE_FALLBACK;
