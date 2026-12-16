@@ -2269,7 +2269,12 @@
   // 導板：只改方向不賺錢；長度隨星數變長（半長），角度固定 30 度
   const PLANK_HL = [26, 32, 38];
   // 隨機發零件時不發導板（導板只從波次補給挑）
-  const randomPartKeys = () => Object.keys(PARTS).filter(k => k !== 'plank');
+  const randomPartKeys = (solo = soloExtras()) => Object.keys(PARTS).filter(k => k !== 'plank').map(k => partFor(k, solo));
+  // 有千兩砧就不再出小判砧、有雷神太鼓就不再出一般太鼓（2026-12-16 使用者指定）。名台全員同配給、對戰有排位，照舊
+  function partFor(k, solo = soloExtras()) {
+    const up = solo && Object.keys(GIFT_PART_BASE).find(x => GIFT_PART_BASE[x] === k);
+    return up && (Array.isArray(save.giftParts) ? save.giftParts : []).includes(up) ? up : k;
+  }
   // 儲值回饋限定零件（商店與關卡獎勵都拿不到）。值 = 外形沿用哪一種零件；效果在撞擊判定裡各自寫
   // 零件列上方那一行：選到的零件做什麼，越短越好
   const PART_SHORT = {
@@ -2619,7 +2624,7 @@
   ];
 
   const UPGRADES = [
-    { id: 'wrenchUses',    name: '拔釘巧手',   nameJa: '釘抜き名人',   nameEn: 'Master Puller',  max: 2, baseCost: 500, desc: '細釘也能拔：每波 1 根，2 級 2 根，不用拔釘次數，下一波長回來', descJa: '小釘も抜ける：各波1本、Lv2で2本。釘抜き回数は使わず、次の波で元に戻る', descEn: 'Pull fine pins too: 1 per wave, 2 at Lv2. Costs no pulls; they return next wave' },
+    { id: 'wrenchUses',    name: '拔釘巧手',   nameJa: '釘抜き名人',   nameEn: 'Master Puller',  max: 2, baseCost: 500, desc: '每波多拔 1 根細釘（2 級 2 根），空位能裝零件；下一波零件收回、細釘長回來', descJa: '各波、小釘を1本（Lv2は2本）抜ける。跡に部品を置け、次の波で部品は手元に戻る', descEn: 'Pull 1 fine pin per wave (2 at Lv2) and fit a part there; next wave the part comes back to you' },
     { id: 'tulipBoost',    name: '花瓣擴孔',   nameJa: '花弁拡幅',     nameEn: 'Wide Tulip',     max: 3, baseCost: 180, desc: '大當花瓣張開幅度加寬攔球，穿環多開層數且大當 +1 倍', descJa: '大当り花弁の開きを広げ、大当り倍率 +1', descEn: 'Wider center tulip petals & +1 jackpot multiplier' },
     { id: 'nudgeCap',      name: '拍中大當',   nameJa: '揺らし大当り', nameEn: 'Nudge Jackpot',  max: 3, baseCost: 130, desc: '拍台後 1.5 秒內進正中央，倍率再 +2／+4／+6；每級每波多拍 1 次', descJa: '台揺らしから1.5秒以内に中央へ入ると倍率 +2／+4／+6。Lvごとに揺らし +1回', descEn: 'Land center within 1.5s of a nudge for +2 / +4 / +6 multiplier; +1 nudge per wave per level' },
     { id: 'edgeSpring',    name: '邊溝護簧',   nameJa: '端溝ガード',   nameEn: 'Edge Bumpers',   max: 2, baseCost: 210, desc: '每波左右外側邊袋架設護簧（每級1次），落入邊溝彈回重打', descJa: '左右端ポケットに保護バネを設置（各Lv1回跳ね返し）', descEn: 'Install edge-pocket rescue springs (1 bounce/Lv)' },
@@ -3383,7 +3388,8 @@
   const WAVE_BILL_FIT = { 1: [0.85, 1, 1.35, 1.75, 2.2], 2: [0.85, 1.1, 2, 3.2, 4.7], 3: [0.85, 1, 1.15, 1.35, 1.5], 6: [0.85, 0.95, 1.05, 1.1, 1.1] };
   const WAVE_BILL_FIT_REST = [0.85, 0.95, 1, 1, 1];
   // 單關再加碼：第 27 關後段比前一關便宜四成，只拉第 3～5 波，末波跟第 26 關齊平（2026-12-16 使用者指定，前兩波不動）
-  const STAGE_WAVE_FIT = { 26: [1, 1, 1.25, 1.45, 1.7] };
+  // 第 28、29 關：使用者全滿打到帳單 11 倍，這兩關比第 30 關鬆一倍以上；第 30 關不帶御守、不用付費彈珠也輕鬆過。同樣只拉後三波
+  const STAGE_WAVE_FIT = { 26: [1, 1, 1.25, 1.45, 1.7], 27: [1, 1, 1.3, 1.6, 1.9], 28: [1, 1, 1.3, 1.6, 1.9], 29: [1, 1, 1.2, 1.4, 1.55] };
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
     if (st.id !== 0 && (st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
@@ -7948,7 +7954,7 @@
       const pt = PARTS[t.gpart];
       return {
         kind: 'gpart', name: L(pt.name, pt.nameJa, pt.nameEn), draw: cv => drawShowaPeg(blank(cv), t.gpart, 24, 24, 15, THEMES[0], 0, 0.3, false, 1),
-        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L('所有模式開局都多帶 1 個', '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.'), only]
+        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L(`開局多帶 1 個；單機不再出${PARTS[GIFT_PART_BASE[t.gpart]].name}，全換成它`, '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.'), only]
       };
     }
     const m = GIFT_MARBLES.find(x => x.id === t.gmarble);
@@ -8897,6 +8903,11 @@
   }
   // 拔釘巧手：每波能拔幾根細釘。名台用公定改造，維持原本「多拔 1 次」，達標分數才不用重算
   const pinPullMax = () => (soloExtras() ? Math.min(2, upg('wrenchUses')) : 0);
+  // 裝在細釘位的零件畫小一點，旁邊的珠子才過得去
+  const PIN_SPOT_R = 11;
+  function pinSpotBack(p, pulled) {
+    Object.assign(p, { type: 'pin', r: 5.5, level: 1, branch: null, grow: 0, hits: 0, charge: 0, spin: 0, spinVel: 0, pinSpot: false, pulled });
+  }
   const canPullPin = () => run.pinPulls > 0 || (hasRelic('kugi_nuki') && run.wrenchLeft >= 2);
   function buildGearWall() {
     const ups = GEAR_WALL.map(id => UPGRADES.find(u => u.id === id)).filter(Boolean);
@@ -9401,8 +9412,8 @@
     // 「同款配對」改成只換內容（湊成對），不再多給
     const total = ch <= 2 ? 3 : 4, kinds = Math.max(2, total - pairs);
     const pick = a => a[Math.floor(Math.random() * a.length)];
-    const chosen = [pick(STARTER_MAIN)];
-    const rest = randomPartKeys().filter(k => k !== chosen[0] && !STARTER_SKIP.includes(k)).sort(() => Math.random() - 0.5);
+    const chosen = [partFor(pick(STARTER_MAIN), true)];
+    const rest = randomPartKeys(true).filter(k => k !== chosen[0] && !STARTER_SKIP.includes(k)).sort(() => Math.random() - 0.5);
     while (chosen.length < kinds) chosen.push(rest.shift());
     for (let i = 0; i < total; i++) { const k = chosen[i % kinds]; inv[k] = (inv[k] || 0) + 1; }
   }
@@ -9460,10 +9471,14 @@
       const k2 = ['gold', 'mult', 'fan'][Math.floor(Math.random() * 3)];
       inv[k2] = Math.max(2, (inv[k2] || 0) + 1);
     } else if (stageCh === 0 && mode !== 'daily' && !firstStageRun(mode)) {
-      const keys = randomPartKeys().filter(k => inv[k] === 0);
+      const keys = randomPartKeys(false).filter(k => !inv[k]);
       const kExtra = keys[Math.floor(Math.random() * keys.length)];
       inv[kExtra] = 1;
     }
+    if (mode !== 'versus' && !firstStageRun(mode)) Object.values(GIFT_PART_BASE).forEach(k => {
+      const up = partFor(k, true);
+      if (up !== k && inv[k]) { inv[up] = (inv[up] || 0) + inv[k]; inv[k] = 0; }
+    });
     // 儲值回饋限定零件：拿到的每種開局多帶 1 個（每日番付也給，使用者 2026-12-08 拍板）
     (Array.isArray(save.giftParts) ? save.giftParts : []).forEach(k => { if (GIFT_PART_BASE[k]) inv[k] = (inv[k] || 0) + 1; });
     return inv;
@@ -9680,7 +9695,7 @@
     const mutPullBonus = (pickedMutator && pickedMutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (pickedMutator && pickedMutator.id === 'tulip_bloom') ? 2 : (pickedMutator && pickedMutator.id === 'lucky_wind') ? 1 : 0;
     if (pickedMutator && pickedMutator.id === 'craftsman_day') {
-      const pKeys = randomPartKeys();
+      const pKeys = randomPartKeys(true);
       const rk = pKeys[Math.floor(Math.random() * pKeys.length)];
       inv[rk] = (inv[rk] || 0) + 1;
     }
@@ -11171,7 +11186,7 @@
     const partAmt = (run && run.mode === 'campaign' && (run.stage.ch || 0) >= 3) ? 3 : 2;
     // 導板一次只給 1 片：它會佔掉一個釘孔，多了反而把盤面塞滿
     const basicOnly = run && firstStageRun(run.mode);
-    const partPool = Object.keys(PARTS).filter(k => !basicOnly || BASIC_PARTS.includes(k)).map(k => { const n = k === 'plank' || basicOnly ? 1 : partAmt; return {
+    const partPool = Object.keys(PARTS).filter(k => !basicOnly || BASIC_PARTS.includes(k)).map(k => basicOnly ? k : partFor(k)).map(k => { const n = k === 'plank' || basicOnly ? 1 : partAmt; return {
       kind: 'part', key: k, amt: n,
       title: `${T(PARTS[k], 'name')} ×${n}`,
       desc: T(PARTS[k], 'desc')
@@ -11213,7 +11228,9 @@
       picks.push(wildcards[Math.floor(Math.random() * wildcards.length)]);
     }
     // 補給至少 2 張零件卡（三張時被萬用卡佔掉就剩 1 張），優先給這局手上還沒有的種類
-    const have = k => (run && run.inventory && run.inventory[k] > 0) || (run && run.pegs && run.pegs.some(p => p.type === k));
+    // 回饋零件開局必帶 1 個：只有那一個時仍算沒有，不然補給永遠輪不到它
+    const onlyGift = k => !!(GIFT_PART_BASE[k] && run && (run.inventory[k] || 0) + run.pegs.reduce((a, p) => a + (p.type === k ? p.level || 1 : 0), 0) <= 1);
+    const have = k => !onlyGift(k) && ((run && run.inventory && run.inventory[k] > 0) || (run && run.pegs && run.pegs.some(p => p.type === k)));
     const fresh = partPool.filter(x => !have(x.key)).sort(() => Math.random() - 0.5);
     const owned = partPool.filter(x => have(x.key)).sort(() => Math.random() - 0.5);
     const partFirst = [...fresh, ...owned];
@@ -11251,6 +11268,8 @@
   // 過波紙札的卡面：[大字, 小字]，三語。沒列到的（御守）只放說明
   const DRAFT_FACE = {
     gold: [['+$18', '+$18', '+$18'], ['每撞一下', '当たるたび', 'per hit']],
+    senryo: [['+$45', '+$45', '+$45'], ['每撞一下', '当たるたび', 'per hit']],
+    raiko: [['×1.9', '×1.9', '×1.9'], ['彈飛珠子', '玉を弾く', 'bounces balls']],
     split: [['1→2', '1→2', '1→2'], ['一顆變兩顆', '玉が2つに', 'ball splits']],
     mult: [['×1.45', '×1.45', '×1.45'], ['彈飛珠子', '玉を弾く', 'bounces balls']],
     piggy: [['+$90', '+$90', '+$90'], ['撞滿 3 次', '3回当てる', 'after 3 hits']],
@@ -14960,7 +14979,13 @@
     const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
     run.pinPulls = pinPullMax();
     run.wrenchLeft = 1 + (run.week ? upNow().wrenchUses || 0 : 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
-    run.pegs.forEach(p => { if (p.pulled) p.pulled = false; }); // 拔掉的細釘下一波復原
+    run.pegs.forEach(p => { // 拔掉的細釘下一波復原；裝在那裡的零件收回手上
+      if (p.pinSpot && isModPeg(p)) {
+        run.inventory[p.type] = (run.inventory[p.type] || 0) + (p.level || 1);
+        pinSpotBack(p, false);
+      }
+      if (p.pulled) p.pulled = false;
+    });
     run.saisenPot = run.pegs.some(q => q.type === 'saisen' && brB(q)) ? Math.floor((run.saisenPot || 0) / 2) : 0;
     run.boardEv = null;
     run.kobanBuff = 0;
@@ -15063,7 +15088,7 @@
           const hi = ['split', 'mult', 'abacus'];
           const won = [];
           for (let k = 0; k < 2; k++) {
-            const pk = hi[Math.floor(Math.random() * hi.length)];
+            const pk = partFor(hi[Math.floor(Math.random() * hi.length)]);
             run.inventory[pk] = (run.inventory[pk] || 0) + 1;
             won.push(pk);
           }
@@ -15108,7 +15133,7 @@
           if (Math.random() < 0.55) {
             addRunCash(Math.round(bet * 1.5));
             const hi = ['split', 'mult', 'abacus', 'gold'];
-            const pk = hi[Math.floor(Math.random() * hi.length)];
+            const pk = partFor(hi[Math.floor(Math.random() * hi.length)]);
             run.inventory[pk] = (run.inventory[pk] || 0) + 1;
             return { title: L('贏了！', '勝ち！', 'You won!'), label: L(`${partNames([pk])} 1 個，還有現金`, `${partNames([pk])}1個と所持金`, `1 ${partNames([pk])}, plus cash`), big: `+$${Math.round(bet * 1.5).toLocaleString()}` };
           } else {
@@ -15538,10 +15563,11 @@
           } else if (p.type === 'senryo') {
             const add = Math.round(45 * starMul);
             b.val = Math.min(9999, b.val + add);
+            if (brB(p)) addRunCash(Math.round(14 * starMul));
             addPopup(p.x, p.y, `+${add}`, '#a82b24');
             sfxBrassPin(b.combos + 5);
           } else if (p.type === 'raiko') {
-            const multVal = goldMul(p, p.level === 3 ? 2.8 : p.level === 2 ? 2.3 : 1.9);
+            const multVal = goldMul(p, p.level === 3 ? (brA(p) ? 3.2 : 2.8) : p.level === 2 ? 2.3 : 1.9);
             if (!soloExtras() || mulOnce(b, p)) {
               b.val = Math.min(9999, Math.round(b.val * multVal));
               addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
@@ -15721,6 +15747,10 @@
       b: [['撒金', '金まき', 'Gold Toss'], ['每撞另給現金', '当たるたび現金', 'Cash every hit']] },
     mult: { a: [['大太鼓', '大太鼓', 'Great Taiko'], ['倍率 ×2.1→×2.5', '倍率 ×2.1→×2.5', '×2.1 → ×2.5']],
       b: [['遠鳴', '遠鳴り', 'Far Echo'], ['彈更遠，同珠可乘 2 次', '遠くへ弾き、同じ玉に2回', 'Longer bounce, 2 uses a ball']] },
+    senryo: { a: [['純金', '純金', 'Pure Gold'], ['+$ 再 ×1.35', '+$ さらに×1.35', '+$ ×1.35 more']],
+      b: [['撒金', '金まき', 'Gold Toss'], ['每撞另給現金', '当たるたび現金', 'Cash every hit']] },
+    raiko: { a: [['大太鼓', '大太鼓', 'Great Taiko'], ['倍率 ×2.8→×3.2', '倍率 ×2.8→×3.2', '×2.8 → ×3.2']],
+      b: [['遠鳴', '遠鳴り', 'Far Echo'], ['彈更遠，同珠可乘 2 次', '遠くへ弾き、同じ玉に2回', 'Longer bounce, 2 uses a ball']] },
     split: { a: [['千本風車', '千本風車', 'Thousand Vanes'], ['多分 1 顆', '分裂 +1玉', '1 extra split']],
       b: [['旋風', 'つむじ風', 'Whirlwind'], ['分出的珠幣值 ×1.35', '分裂玉の価値 ×1.35', 'Split balls ×1.35']] },
     piggy: { a: [['大達摩', '大達磨', 'Great Daruma'], ['爆發賞金 ×1.35', '爆発賞金 ×1.35', 'Burst cash ×1.35']],
@@ -15746,7 +15776,7 @@
     dohyo: { a: [['大關', '大関', 'Ozeki'], ['大當倍率再 +3', '大当り倍率 さらに+3', 'Jackpot +3 more']],
       b: [['押出', '押し出し', 'Push Out'], ['推的時候幣值 +$30', '押すとき +$30', '+$30 on push']] }
   };
-  const BRANCH_ADD_A = new Set(['gold', 'piggy', 'gong', 'abacus', 'fan', 'lantern', 'saisen', 'magnet']);
+  const BRANCH_ADD_A = new Set(['gold', 'senryo', 'piggy', 'gong', 'abacus', 'fan', 'lantern', 'saisen', 'magnet']);
   const brA = p => !!(run && !run.vs && p.level === 3 && p.branch === 'a');
   const brB = p => !!(run && !run.vs && p.level === 3 && p.branch === 'b');
   function openBranchPick(peg) {
@@ -15768,7 +15798,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `bench-part bench-${k}`;
-      const sil = BRANCH_SIL[`${peg.type}_${k}`];
+      const sil = BRANCH_SIL[`${linkBase(peg.type)}_${k}`];
       btn.innerHTML = `<i class="bench-disc">${sil ? `<img src="${silCanvas(sil, '#fff8ea', 0, `br_${peg.type}_${k}`).toDataURL()}" alt="" />` : ''}</i><span class="bench-tag"><b>${escHtml(name)}</b><small>${escHtml(fx)}</small></span>`;
       btn.addEventListener('click', () => {
         if (wrap.classList.contains('picked')) return;
@@ -16127,7 +16157,7 @@
     nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) ? L('按圓鈕，把珠子震過去', '丸ボタンで玉を動かす', 'Hit a round button to shove it') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍一下，這顆珠少賺 10%', '1回叩くと、この玉は 10% 減', 'Each nudge costs this ball 10%') },
     link: {
       start(r) {
-        r.inventory.gold = Math.max(1, r.inventory.gold || 0); r.inventory.abacus = Math.max(1, r.inventory.abacus || 0); r.selectedPeg = 'gold';
+        const g = partFor('gold'); r.inventory[g] = Math.max(1, r.inventory[g] || 0); r.inventory.abacus = Math.max(1, r.inventory.abacus || 0); r.selectedPeg = g;
         const free = r.pegs.filter(p => p.type === 'empty' || p.type === 'basic'), mid = p => Math.hypot(p.x - 278, p.y - 340);
         let best = null;
         free.forEach(p => free.forEach(q => { if (p.id < q.id && pegNear(p, q) && (!best || mid(p) + mid(q) < best[2])) best = [p, q, mid(p) + mid(q)]; }));
@@ -16137,7 +16167,7 @@
       text: r => r.pegs.some(p => r.pegs.some(q => pegsLinked(p, q))) ? L('一顆珠，撞到兩頭', '1つの玉で両端に当てる', 'One ball, hit both ends') : L('裝進發光的兩個孔', '光る2つの穴に付ける', 'Fill the two glowing holes'),
       ok: () => L('連動接力！任何異種零件相鄰都會牽繩', '連動発動！異なる部品が隣り合うと繋がる', 'Relay! Any two different adjacent parts link')
     },
-    branch: { start(r) { r.inventory.gold = Math.max(3, r.inventory.gold || 0); r.selectedPeg = 'gold'; }, text: () => L('小判砧，同一孔疊三個', '小判の金床を同じ穴に3つ', 'Stack 3 Anvils in one hole'), ok: () => L('改裝完成！', '改造完了！', 'Mod installed!') }
+    branch: { start(r) { const g = partFor('gold'); r.inventory[g] = Math.max(3, r.inventory[g] || 0); r.selectedPeg = g; }, text: () => L(`${PARTS[partFor('gold')].name}，同一孔疊三個`, `${PARTS[partFor('gold')].nameJa}を同じ穴に3つ`, 'Stack 3 Anvils in one hole'), ok: () => L('改裝完成！', '改造完了！', 'Mod installed!') }
   };
   function lessonStart() {
     if (!run || run.mode !== 'campaign' || run.coachStep) return;
@@ -17346,6 +17376,10 @@
       if (p.pulled) {
         ctx.fillStyle = 'rgba(36, 25, 18, 0.45)';
         ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
+        if (hasStock && !run.wrenchMode && run.selectedPeg !== 'plank') { // 手上有零件：畫虛線圈表示這裡能裝
+          ctx.strokeStyle = '#a82b24'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.arc(p.x, p.y, PIN_SPOT_R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        }
         return;
       }
       const rad = p.type === 'plank' ? p.r : p.flash > 0 ? p.r + 2.5 : p.r;
@@ -17994,7 +18028,12 @@
       return;
     }
 
-    const peg = run.pegs.find(p => p.type !== 'pin' && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 12);
+    let peg = run.pegs.find(p => p.type !== 'pin' && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 12);
+    // 拔掉細釘的位置：這一波可以當空孔裝零件，下一波零件收回、細釘長回來
+    if (!peg && !run.wrenchMode && (run.inventory[run.selectedPeg] || 0) > 0 && run.selectedPeg !== 'plank') {
+      peg = run.pegs.find(p => p.type === 'pin' && p.pulled && Math.hypot(pos.x - p.x, pos.y - p.y) <= 20);
+      if (peg) { peg.pulled = false; peg.pinSpot = true; peg.r = PIN_SPOT_R; }
+    }
     // 拔釘模式下點細銅釘：先用「拔釘巧手」的額度，沒了才用名匠釘拔（耗 2 次）。下一波復原
     if (!peg && run.wrenchMode && (run.pinPulls > 0 || hasRelic('kugi_nuki'))) {
       const pin = run.pegs.find(p => p.type === 'pin' && !p.pulled && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 10);
@@ -18025,7 +18064,7 @@
       if (run.wrenchLeft > 0 && peg.type !== 'empty' && peg.type !== 'basic') {
         const refund = peg.level || 1;
         run.inventory[peg.type] = (run.inventory[peg.type] || 0) + refund;
-        peg.type = 'empty';
+        if (peg.pinSpot) pinSpotBack(peg, true); else peg.type = 'empty';
         peg.level = 1;
         peg.branch = null;
         peg.grow = 0;
@@ -18064,7 +18103,7 @@
     }
 
     // Refund previous custom part if replacing
-    if (peg.type !== 'empty' && peg.type !== 'basic') {
+    if (isModPeg(peg)) {
       run.inventory[peg.type] = (run.inventory[peg.type] || 0) + (peg.level || 1);
     }
     peg.type = run.selectedPeg;
