@@ -4943,7 +4943,8 @@
     }
     return vistaImgCache[src];
   }
-  function startRegionVistaFx(cv, chIdx, imgSrc) {
+  const VISTA_FOCUS = [72, 72, 85, 74, 74, 50, 50, 55, 52, 58]; // 店面風景裁切時對準各地主景（%）
+  function startRegionVistaFx(cv, chIdx, imgSrc, overImg = false) { // overImg：底下已有原圖，只疊水光與飄落物
     if (!cv) return;
     const vc = cv.getContext('2d');
     const vw = cv.width, vh = cv.height;
@@ -4974,7 +4975,7 @@
         const sw = vw / scale, sh = vh / scale;
         const sx = (iw - sw) * 0.5;
         const sy = (ih - sh) * 0.49;
-        vc.drawImage(vistaImg, sx, sy, sw, sh, 0, 0, vw, vh);
+        if (!overImg) vc.drawImage(vistaImg, sx, sy, sw, sh, 0, 0, vw, vh);
 
         // 風景圖是一整張畫，整條橫切晃動會連塔和房子一起晃（2026-12-11 拿掉），只留水面閃光
         const swayBottom = 0;
@@ -5087,7 +5088,7 @@
     const pegs = [];
     for (let r = 0; r < 3; r++) {
       const cols = r % 2 === 0 ? 7 : 6;
-      const y = 34 + r * 30;
+      const y = (34 + r * 30) * dh / 150;
       for (let c = 0; c < cols; c++) {
         const x = (dw / (cols + 1)) * (c + 1);
         pegs.push({ x, y, r: 3.2, flash: 0 });
@@ -6050,13 +6051,15 @@
         const regArtInfo = regArtSt ? getStageArtifact(regArtSt.id) : null;
         const regArtOwned = !!(regArtInfo && (save.artifacts || []).includes(regArtInfo.piece.id));
         const showPaging = unlockedChapters.length >= 2;
+        // 入場券：「捌 · 尾道千光坂」「VIII. Onomichi Slope」拆成關號與站名
+        const [, ticketNo, ticketName] = stageTitle(displayStage).match(/^(\S+?)(?: · |\. )(.+)$/) || [0, displayStage.id + 1, stageTitle(displayStage)];
 
         const hero = document.createElement('div');
         hero.className = 'parlor-hero-card';
         const claimableQ = getDailyQuests().find(q => (save.dailyStats[q.key] || 0) >= q.target && !(save.claimedDailyQuests || []).includes(q.id));
         hero.innerHTML = `
           <div id="parlorVista" class="parlor-vista-wrap${fConquered ? ' conquered' : ''}" role="button" tabindex="0" aria-label="${L('地圖', '地図', 'Map')}">
-            <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" alt="" />
+            <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" style="object-position:${VISTA_FOCUS[displayCh] ?? 50}% 50%" alt="" />
             ${fConquered ? `<span class="vista-conquer-seal" aria-hidden="true">${L('制霸', '制覇', 'WON')}</span>` : ''}
             <canvas id="parlorVistaFxCv" class="vista-fx-cv" width="390" height="150"></canvas>
             <canvas id="parlorDemoCv" class="parlor-demo-cv" width="390" height="150"></canvas>
@@ -6074,37 +6077,33 @@
             </div>
             ${fConquered ? '' : `<span class="vista-pips" role="img" aria-label="${L(`過了 ${fCleared} 關，共 ${fStages.length} 關`, `${fStages.length}台中${fCleared}台クリア`, `${fCleared} of ${fStages.length} cleared`)}">${fStages.map(st => `<i class="${(save.clearedStages || []).includes(st.id) ? 'on' : ''}"></i>`).join('')}</span>`}
           </div>
-          <div class="parlor-counter-row compact">
-            <div class="parlor-counter-item${featureOn('marbles') ? ' tappable' : ''}" id="parlorMarbleItem">
-              <span class="med-ring"><canvas id="parlorMarbleCv" width="26" height="26"></canvas></span>
-              <div class="parlor-counter-txt">
-                <strong>${T(mObj, 'name')}</strong>
-                <span>${L('已裝備彈珠', '装備中の玉', 'Equipped')}</span>
-              </div>
+          <div class="home-shelf">
+            <div class="shelf-item${featureOn('marbles') ? ' tappable' : ''}" id="parlorMarbleItem">
+              <canvas id="parlorMarbleCv" width="144" height="144"></canvas>
+              <strong>${T(mObj, 'name')}</strong>
             </div>
-            ${regArtInfo ? `
-              <div class="parlor-counter-item right${tabUnlocked.codex ? ' tappable' : ''}" id="parlorKsItem">
-                <span class="med-ring${regArtOwned ? '' : ' dim'}"><canvas id="parlorKsCv" width="26" height="26"></canvas></span>
-                <div class="parlor-counter-txt">
-                  <strong>${T(regArtInfo.piece, 'name')}</strong>
-                  <span>${regArtOwned ? L('★已收藏', '★所持済', '★Owned') : L(`達 $${regArtInfo.piece.minScore} 收藏`, `$${regArtInfo.piece.minScore}で獲得`, `$${regArtInfo.piece.minScore}`)}</span>
-                </div>
-              </div>
-            ` : ''}
-          </div>
-          <div class="parlor-cta-stack">
-            <button id="parlorPlayBtn" class="enamel-btn primary parlor-plunger-cta hero-big${canAffordNext ? '' : ' low-gems'}" type="button">
-              <span class="plunger-knob-tag">${!canAffordNext ? L('免費', '無料', 'FREE') : displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</span>
-              <span class="cta-title">${canAffordNext ? stageTitle(displayStage) : L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`)}</span>
-              <small class="cta-fee">${!canAffordNext ? `${L('需', '要', 'Need')} <i class="pu ingot"></i>${fFee}` : fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small>
+            ${regArtInfo ? `<div class="shelf-item${tabUnlocked.codex ? ' tappable' : ''}" id="parlorKsItem">
+              <canvas id="parlorKsCv" width="144" height="144"></canvas>
+              <strong>${T(regArtInfo.piece, 'name')}</strong>
+              ${regArtOwned ? '' : `<em>$${regArtInfo.piece.minScore.toLocaleString()}</em>`}
+            </div>` : ''}
+            <button id="parlorRegionBtn" class="shelf-item tappable" type="button">
+              ${uiIcon('stages')}
+              <strong>${L('關卡列表', '盤一覧', 'All stages')}</strong>
             </button>
-            <div class="parlor-sub-cta">
-              <button id="parlorRegionBtn" class="enamel-btn secondary parlor-list-btn" type="button">${L('關卡列表', '盤一覧', 'All stages')}</button>
-            </div>
+          </div>
+          <div class="home-ticket-wrap">
+            <button id="parlorPlayBtn" class="home-ticket${canAffordNext ? '' : ' low-gems'}" type="button">
+              ${canAffordNext ? `<i class="ticket-no">${ticketNo}</i>` : ''}
+              <span class="ticket-main"><strong>${canAffordNext ? ticketName : L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`)}</strong>${canAffordNext ? '' : `<small>${L('門票', '入場料', 'Fee')} <i class="pu ingot"></i>${fFee}</small>`}</span>
+              <span class="ticket-stub"><b>${canAffordNext && displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</b><small>${canAffordNext && fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small></span>
+            </button>
           </div>
           ${claimableQ ? `<button id="parlorFarmBtn" class="enamel-btn secondary hot parlor-quest-btn" type="button">${L(`懸賞可領 +${claimableQ.reward} 錠 ›`, `懸賞受取 +${claimableQ.reward} ›`, `Quest reward +${claimableQ.reward} ›`)}</button>` : ''}
         `;
-        drawMarbleShowa(hero.querySelector('#parlorMarbleCv').getContext('2d'), mObj, 13, 13, 10, false);
+        const pMarbleCtx = hero.querySelector('#parlorMarbleCv').getContext('2d');
+        pMarbleCtx.scale(3, 3);
+        drawMarbleShowa(pMarbleCtx, mObj, 24, 24, 19, false);
         const pMarbleItem = hero.querySelector('#parlorMarbleItem');
         if (pMarbleItem && featureOn('marbles')) {
           pMarbleItem.addEventListener('click', () => {
@@ -6116,10 +6115,18 @@
         }
         const pKsCv = hero.querySelector('#parlorKsCv');
         if (pKsCv && regArtInfo) {
-          drawKeepsakeIcon(pKsCv.getContext('2d'), regArtInfo.piece.id, 13, 13, 11, regArtOwned);
+          const kc = pKsCv.getContext('2d');
+          kc.scale(3, 3);
+          drawKeepsakeIcon(kc, regArtInfo.piece.id, 24, 24, 20, regArtOwned);
         }
-        startParlorDemo(hero.querySelector('#parlorDemoCv'), displayCh, mObj);
-        startRegionVistaFx(hero.querySelector('#parlorVistaFxCv'), displayCh, `./vista_ch${displayCh}.webp`);
+        // 風景窗的高度跟著螢幕變，畫布照實際比例開，珠子才不會變橢圓
+        requestAnimationFrame(() => {
+          const demoCv = hero.querySelector('#parlorDemoCv'), fxCv = hero.querySelector('#parlorVistaFxCv');
+          if (!demoCv.clientWidth) return;
+          demoCv.height = fxCv.height = Math.round(390 * demoCv.clientHeight / demoCv.clientWidth);
+          startParlorDemo(demoCv, displayCh, mObj);
+          startRegionVistaFx(fxCv, displayCh, `./vista_ch${displayCh}.webp`, true);
+        });
         if (showPaging) {
           const curIdx = unlockedChapters.indexOf(displayCh);
           hero.querySelector('#parlorPrevChBtn').addEventListener('click', () => {
