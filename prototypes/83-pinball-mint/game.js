@@ -2509,9 +2509,9 @@
     pouch: { zh: '添玉囊', ja: '添え玉袋', en: 'Spare Pouch', val: 1, spend: 450,
       tip: ['多一顆珠就多一次機會，每一關都用得到。', '一玉増えるだけで、どの台でも余裕が出る。', 'One more ball is one more chance on every table.'],
       desc: v => [`每波多 ${v} 顆珠`, `各波の玉数 +${v}`, `+${v} ball every wave`] },
-    hammer: { zh: '奪印鎚', ja: '奪印槌', en: 'Seal Hammer', val: 2, spend: 2500,
+    hammer: { zh: '奪印鎚', ja: '奪印槌', en: 'Seal Hammer', val: 1, spend: 2500,
       tip: ['零件越早升星，後面幾波賺得越多。', '早く星を上げるほど後の波で稼げる。', 'Earlier stars pay off every later wave.'],
-      desc: v => [`每波前 ${v} 次撞到零件，該零件當場 +1 星（最高 ★3）`, `各波で最初の ${v} 回、当たったパーツが即 +1星（最大★3）`, `First ${v} part hits each wave give that part +1 star (max ★3)`] },
+      desc: v => [`每波第 ${v} 個撞到的零件，當場 +1 星（最高 ★3）`, `各波で最初に当たったパーツが即 +1星（最大★3）`, 'The first part hit each wave gains +1 star (max ★3)'] },
     bulwark: { zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: 2, spend: 4400,
       tip: ['手氣差的珠不會白白浪費，帳單緊的關卡最有感。', '外れ玉が無駄にならず、請求の厳しい台で頼れる。', 'Bad drops are not wasted; shines on tight bills.'],
       desc: v => [`每波有 ${v} 次，珠落入最低倍或封鎖袋時免費彈回重射`, `各波 ${v} 回、最低倍率・封鎖袋に落ちた玉を無料で再発射`, `${v} times per wave, a ball in the worst or locked pocket relaunches free`] },
@@ -6896,6 +6896,34 @@
         achGrid.appendChild(cell);
       });
       hubContent.appendChild(achGrid);
+
+      // ---- 主線御守：排在御守圖鑑上面，沒拿到的掛鎖 ----
+      const mcIds = Object.keys(MAIN_CHARMS), mcOwn = mainCharmsOwned();
+      hubContent.appendChild(woodHead(L('主線御守', 'ステージ御守', 'Stage Charms'), `${mcIds.filter(id => mcOwn.includes(id)).length} / ${mcIds.length}`));
+      const mcGrid = document.createElement('div');
+      mcGrid.className = 'relic-book main-charm-book full-span-card';
+      mcIds.forEach(id => {
+        const ch = MAIN_CHARMS[id], own = mcOwn.includes(id), name = L(ch.zh, ch.ja, ch.en);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `relic-cell ${own ? 'main-charm' : 'unseen'}`;
+        cell.setAttribute('aria-label', own ? name : `${name}（${L('還沒拿到', '未入手', 'Locked')}）`);
+        cell.innerHTML = own ? '<canvas class="relic-art" width="144" height="144"></canvas>' : uiIcon('lock');
+        const art = cell.querySelector('canvas');
+        if (art) drawRelicIcon(art.getContext('2d'), id, 72, 72, 56);
+        cell.addEventListener('click', () => {
+          sfxWoodThud();
+          openDemoPaper({
+            title: name,
+            tag: own ? '' : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift'),
+            demo: dc => { if (own) drawRelicIcon(dc, id, 150, 85, 62); else dc.drawImage(uiIconCanvas('lock', '#8a6d4b'), 100, 35, 100, 100); },
+            say: L(...ch.desc(ch.val)),
+            buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
+          });
+        });
+        mcGrid.appendChild(cell);
+      });
+      hubContent.appendChild(mcGrid);
 
       // ---- 御守圖鑑：只排圖，點了才看名字和效果 ----
       hubContent.appendChild(woodHead(L('御守', 'お守り', 'Relics'), `${save.discoveredRelics.length} / ${RELICS.length}`));
@@ -15342,7 +15370,7 @@
             sfxShowaJackpot(1);
           }
 
-          // 奪印鎚（主線御守）：每波前幾次撞到的零件當場升星，這一下就照新星數算
+          // 奪印鎚（主線御守）：每波第一個撞到、還沒滿星的零件當場升星，這一下就照新星數算（12-16 使用者：2 次改 1 次）
           if (run.hammerUsed < (mainCharmVal('hammer') || 0) && isModPeg(p) && (p.level || 1) < 3) {
             run.hammerUsed += 1;
             p.level = (p.level || 1) + 1;
