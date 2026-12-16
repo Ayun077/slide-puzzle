@@ -181,7 +181,7 @@ const IDS = ['banner', 'pouch', 'hammer', 'bulwark', 'rake'];
     return pegs.map(p => p.level).join();
   };
   const h0 = hit([]), h1 = hit(['hammer']);
-  check(h0 === '1,1,1' && h1 === '2,2,1', `奪印鎚：每波前 2 次撞到的零件升星（${h0} → ${h1}）`);
+  check(h0 === '1,1,1' && h1 === '2,1,1', `奪印鎚：每波第一個撞到的零件升星（${h0} → ${h1}）`);
 }
 
 console.log(fail === 0 ? '\n全部通過' : `\n失敗 ${fail} 項`);

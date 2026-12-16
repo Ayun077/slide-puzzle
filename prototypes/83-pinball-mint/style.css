@@ -2549,6 +2549,9 @@ html[data-lang="en"] .bounty-slip strong { font-size: 13px; }
 .relic-cell.unseen { color: #b09a74; background: #ecdcb8; border: 2px dashed #c2ab80; box-shadow: none; }
 .relic-cell .ui-ico { width: 22px; height: 22px; }
 .relic-cell:active { transform: translateY(2px); }
+/* 主線御守：五個一排，朱底跟局內御守的綠底分開 */
+.main-charm-book { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.relic-cell.main-charm { background: #8e2a20; }
 
 /* ===== 齒輪改造：工坊 ===== */
 
