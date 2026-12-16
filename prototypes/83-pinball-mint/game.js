@@ -12622,9 +12622,9 @@
       run.vs.cash[o] -= paid;
       run.cash -= paid;
       vsReviewMoney(o, 'tollOut', paid);
-      addPopup(p.x + 46, p.y - 4, `-$${paid}`, VS_SIDES[o].col);
     }
-    addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
+    // 只飄一個數字：誰的顏色就是誰收；付錢的那邊計分布會抖，被攻幾次看零件底下的三顆點
+    addPopup(p.x, p.y - 20, `+$${toll}`, VS_SIDES[p.owner].col);
     if (!firstTouch) return;
     p.siege = (p.siege || 0) + 1;
     if (p.siege >= vsEv('steal', VS_STEAL_HITS)) {
@@ -12637,8 +12637,6 @@
       run.shake = Math.max(run.shake || 0, 4);
       addPopup(p.x, p.y - 38, L('奪台！', '奪取！', 'STOLEN!'), VS_SIDES[o].col);
       sfxChinJara();
-    } else {
-      addPopup(p.x, p.y - 38, `${L('攻台', '攻略', 'Siege')} ${p.siege}/${vsEv('steal', VS_STEAL_HITS)}`, VS_SIDES[o].col);
     }
   }
 
@@ -12910,10 +12908,8 @@
       const pct = `${(sh.share * 100).toFixed(1)}%`;
       if (sh.pct !== pct) { sh.pct = pct; vsTugEl.style.setProperty('--share', pct); }
       const gap = Math.abs(a - b);
-      const who = vsSideName(a > b ? 0 : 1);
-      const note = !top ? L('本回合戰況', '今回の戦況', 'This round')
-        : !gap ? L('平手', '同点', 'Tied')
-          : L(`${who}領先 $${gap}`, `${who} +$${gap}`, `${who} +$${gap}`);
+      const note = !top ? '' : !gap ? L('平手', '同点', 'Tied') : `+$${gap}`; // 寫在領先那一側的繩子上
+      vsTugEl.dataset.lead = gap ? (a > b ? 0 : 1) : '';
       if (vsTugNote.textContent !== note) vsTugNote.textContent = note;
       vsTugEl.classList.toggle('last', vs.phase === 'play' && sh.last);
     }
@@ -13270,10 +13266,12 @@
       panel.querySelector('.vs-cash').textContent = `$${vs.roundCash[o]}`;
       panel.querySelector('.vs-total').textContent = L(`累計 $${vs.cash[o]}`, `累計 $${vs.cash[o]}`, `Total $${vs.cash[o]}`);
       panel.querySelector('.vs-wins').textContent = '●'.repeat(vs.wins[o]) + '○'.repeat(Math.max(0, 2 - vs.wins[o]));
-      panel.querySelector('.vs-balls').textContent = L(`珠 ${vs.drops[o]}`, `玉 ${vs.drops[o]}`, `Balls ${vs.drops[o]}`);
+      { const bl = panel.querySelector('.vs-balls'); bl.innerHTML = '<i></i>'.repeat(Math.max(0, vs.drops[o])); bl.setAttribute('aria-label', L(`剩 ${vs.drops[o]} 顆`, `残り${vs.drops[o]}玉`, `${vs.drops[o]} balls left`)); }
       panel.classList.toggle('placing', vs.phase === 'place' && vs.placer === o);
       const btn = vsPlungerBtns[o];
       if (btn) {
+        btn.classList.toggle('rival', !!((net && net.side !== o) || (vs.bot && vs.bot.side === o)));
+        btn.querySelector('.vs-knob i').textContent = o ? L('藍', '青', 'B') : L('紅', '赤', 'R');
         btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0 || (net && net.side !== o) || (vs.bot && vs.bot.side === o);
         const sw = btn.querySelector('.vs-plunger-sweet');
         if (sw) {
@@ -13286,32 +13284,32 @@
         }
       }
     });
-    stageShortTitle.textContent = `${L('對戰', '対戦', 'VS')} · ${stageTitle(run.stage)}`;
-    waveVal.textContent = L(`第 ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS} 回合`, `第${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}回戦`, `Round ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`);
+    stageShortTitle.textContent = stageTitle(run.stage).split(' · ').pop();
+    gameView.dataset.vsPhase = vs.phase;
+    if (!gameView.dataset.wood) {
+      gameView.dataset.wood = '1'; setWood(gameView);
+      gameView.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+      gameView.style.setProperty('--wood-beam', `url(${woodTexture('beam')})`);
+    }
+    waveVal.textContent = `${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`;
     renderVsDraft();
     renderVsMarble();
     if (vs.phase === 'marble') {
-      vsPhaseText.textContent = L('選彈珠中：從買到的彈珠裡挑一顆', '玉選び中：手持ちの玉から1つ', 'Pick one of your own marbles');
+      vsPhaseText.textContent = L('選彈珠', '玉選び', 'Pick marbles');
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'draft') {
-      vsPhaseText.textContent = L('選秀中：輪流從共用池挑零件', 'ドラフト中：交互にパーツを指名', 'Draft: take turns picking parts');
+      vsPhaseText.textContent = L('挑零件', '部品選び', 'Draft');
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'place' && (net ? vs.placer !== net.side : (vs.bot && vs.placer === vs.bot.side))) {
-      vsPhaseText.textContent = L(`等待${vsSideName(vs.placer)}佈陣…`, `${vsSideName(vs.placer)}の配置待ち…`, `Waiting for ${vsSideName(vs.placer)}…`);
+      vsPhaseText.textContent = L(`等${vsSideName(vs.placer)}擺…`, `${vsSideName(vs.placer)}の番…`, `${vsSideName(vs.placer)}…`);
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'place') {
-      vsPhaseText.textContent = L(`${vsSideName(vs.placer)}佈陣中：放虛線圈的洞，拉桿才瞄得到（對手零件被你 ${vsEv('steal', VS_STEAL_HITS)} 顆珠撞到就奪過來）`, `${vsSideName(vs.placer)}配置中：点線の穴ならレバーで狙えます`, `${vsSideName(vs.placer)} placing: dashed holes can be aimed at`);
+      vsPhaseText.textContent = L('擺進虛線圈', '点線の穴へ', 'Use dashed holes');
       vsReadyBtn.classList.remove('hidden');
-      vsReadyBtn.textContent = L(`${vsSideName(vs.placer)}佈陣完成`, `${vsSideName(vs.placer)}配置完了`, `${vsSideName(vs.placer)} Ready`);
+      vsReadyBtn.textContent = L('擺好了', '配置完了', 'Ready');
       vsReadyBtn.style.background = VS_SIDES[vs.placer].col;
     } else {
-      vsPhaseText.textContent = vs.phase === 'play'
-        ? (net
-          ? L(`你是${vsSideName(net.side)}：在金色區放開，打中自己零件有加成`, `あなたは${vsSideName(net.side)}：金色ゾーンで放すと自分の部品に命中`, `You are ${vsSideName(net.side)}: release in gold to hit your own part`)
-          : vs.bot
-            ? L('按住紅色拉桿，在金色區放開：打中自己零件 x1.15～1.35。藍色區是對手的零件', '赤レバー長押し。金色＝自分の部品 x1.15〜1.35、青＝相手の部品', 'Hold the red plunger. Gold = your part (x1.15-1.35), blue = rival part')
-            : L('在金色區放開：打中自己零件 x1.15～1.35（鍵盤：紅 F／藍 J）', '各自のレバーを長押し、金色ゾーンで放す（赤F／青J）', 'Hold your plunger, release in the gold zone (Red F / Blue J)'))
-        : L('結算中…', '精算中…', 'Scoring…');
+      vsPhaseText.textContent = vs.phase === 'play' ? L('金色區放開', '金色で放す', 'Release in gold') + (!net && !vs.bot && matchMedia('(hover: hover)').matches ? L(' 紅F 藍J', ' 赤F 青J', ' F / J') : '') : L('結算中', '精算中', 'Scoring');
       vsReadyBtn.classList.add('hidden');
     }
   }

@@ -2170,11 +2170,6 @@ html[data-lang="ja"] .hud-badge-bar {
 .vs-plunger-fill { height: 100%; width: 100%; background: var(--brass-hi); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
 .vs-plunger-sec { min-height: 20px; font-size: 16px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .vs-plunger-sec.hot { color: #ffd766; }
-@media (max-width: 600px) {
-  .vs-cash { font-size: 15px; }
-  .vs-phase-text { font-size: 9.5px; }
-  .vs-plunger { width: 54px; flex-basis: 54px; }
-}
 
 /* ===== 線上對戰 ===== */
 .game-view.net-mode #restartStageBtn { display: none !important; }
@@ -5002,3 +4997,93 @@ html:not([data-lang^="zh"]) .kami-card b { font-size: 14px; }
 @media (max-height: 700px) { .no-parts .drawer-bar { min-height: 91px; } }
 html:not([data-lang^="zh"]) .no-parts .wrench-btn { font-size: 16px; }
 html:not([data-lang^="zh"]) .no-parts .drawer-hint { font-size: 15px; }
+
+/* ===== 對戰進行中（2026-12-16）：計分＝橫木掛的兩塊布、戰況＝拔河繩、拉桿＝圓頭木柄；不再一格一格的方框 ===== */
+.vs-mode .mech-hud { background: none; border: 0; padding: 2px 2px 0; }
+.vs-mode .brass-key { width: 42px; height: 42px; padding: 0; color: #241912; background: #e8bd55; border: 2px solid #160e0a; border-radius: 50%; box-shadow: 0 3px 0 #160e0a; }
+.vs-mode .brass-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #160e0a; }
+.vs-mode .odo-panel { flex: 0 1 auto; padding: 5px 18px 6px; background: var(--wood) center / 100% 100%, #dcb67c; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 3px 0 #160e0a; }
+.vs-mode .odo-row-top { gap: 10px; font-family: var(--font-display); font-size: 17px; font-weight: 900; line-height: 1.25; color: #241912; }
+.vs-mode #waveVal { flex: none; font-size: 16px; color: #8a241d; }
+.vs-mode #stageShortTitle { max-width: none; }
+.vs-mode .tray-strip { display: none; }
+.vs-mode .hud-badge-bar { min-height: 0; padding: 1px 4px; gap: 18px; background: none; border: 0; }
+.vs-mode .hud-badge-bar > span { padding: 0; font-size: 14px; background: none; border: 0; }
+.vs-mode .hud-badge-bar > .hidden { display: none; }
+.vs-mode .playfield-bezel { background: none; border: 0; padding: 0; }
+.vs-bar { position: relative; grid-template-columns: minmax(0, 1fr) minmax(84px, 0.72fr) minmax(0, 1fr); gap: 0 8px; padding: 8px 8px 3px; background: none; border: 0; }
+.vs-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: 11px; z-index: 1; background: var(--wood-beam) center / 100% 100%, #8a5a2e; border: 2px solid #160e0a; border-radius: 6px; }
+.vs-side { padding: 11px 10px 12px; border: 0; line-height: 1.2; clip-path: polygon(0 0, 100% 0, 100% 100%, 67.5% 100%, 66.7% calc(100% - 9px), 65.9% 100%, 34.1% 100%, 33.3% calc(100% - 9px), 32.5% 100%, 0 100%); }
+.vs-side.vs-red { background: #a82b24; }
+.vs-side.vs-blue { background: #24508f; }
+.vs-side.placing { transform: none; box-shadow: inset 0 -5px 0 #ffd766; }
+.vs-side-top { align-items: center; gap: 4px; font-size: 15px; }
+.vs-side { position: relative; min-width: 0; }
+.vs-side-top > .vs-who { min-width: 0; max-width: 100%; }
+.vs-who strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-who .name-title { display: block; width: max-content; max-width: 100%; }
+.vs-blue .vs-side-top { justify-content: flex-end; }
+.vs-wins { position: absolute; right: 9px; bottom: 11px; font-size: 16px; line-height: 18px; letter-spacing: 1px; }
+.vs-blue .vs-wins { right: auto; left: 9px; }
+.vs-cash { font-family: var(--font-display); font-size: 25px; line-height: 1.15; }
+.vs-side-sub { align-items: center; min-height: 18px; font-size: 13px; opacity: 1; }
+.vs-total { display: none; }
+.vs-blue .vs-side-sub { justify-content: flex-end; }
+.vs-balls { display: inline-flex; gap: 2px; }
+.vs-balls i { width: 8px; height: 8px; background: #ffd766; border: 1px solid #160e0a; border-radius: 50%; }
+.vs-mid { gap: 5px; padding-top: 8px; }
+.vs-phase-text { font-family: var(--font-display); font-size: 16px; font-weight: 900; line-height: 1.2; color: #fff3dc; text-wrap: balance; }
+.vs-ready-btn { padding: 7px 14px; font-size: 16px; border: 2px solid #160e0a; border-radius: 5px; box-shadow: 0 3px 0 #160e0a; white-space: nowrap; }
+.vs-tug { height: 17px; margin: 5px 6px 4px; overflow: visible; border: 0; border-radius: 9px; box-shadow: 0 0 0 2px #160e0a;
+  background: repeating-linear-gradient(118deg, rgba(0, 0, 0, 0.34) 0 2px, rgba(255, 236, 190, 0.2) 2px 5px, transparent 5px 10px), linear-gradient(90deg, #b8322a 0 var(--share), #2f62a8 var(--share) 100%); }
+.vs-tug::after { top: -4px; bottom: -4px; width: 3px; background: #f7ebd2; }
+.vs-tug-knot { top: -5px; bottom: -5px; width: 14px; margin-left: -7px; background: #e8bd55; border: 2px solid #160e0a; border-radius: 6px; }
+.vs-tug.last { box-shadow: 0 0 0 2px #ffd766; }
+.vs-tug-note { font-size: 15px; }
+.vs-tug[data-lead="0"] .vs-tug-note { right: auto; width: calc(var(--share) - 8px); }
+.vs-tug[data-lead="1"] .vs-tug-note { left: calc(var(--share) + 8px); }
+.vs-mode .mech-drawer { min-height: 120px; align-items: center; }
+.vs-mode .drawer-left { align-self: stretch; justify-content: space-between; }
+@media (max-height: 700px) { .vs-mode .mech-drawer { min-height: 112px; } }
+.vs-mode .drawer-hint { font-size: 14px; }
+.vs-mode .vs-plunger { display: none; }
+.vs-mode[data-vs-phase="play"] .drawer-left { display: none; }
+.vs-mode[data-vs-phase="play"] .vs-plunger { display: flex; }
+.vs-plunger { flex: 1 1 0; width: auto; min-width: 0; flex-direction: row; align-items: center; gap: 0; padding: 2px; background: none !important; border: 0; }
+.vs-plunger.vs-blue { flex-direction: row-reverse; }
+.vs-plunger.rival { flex: 0.62 1 0; }
+.vs-plunger:disabled { opacity: 1; }
+.vs-plunger:disabled:not(.rival) { filter: brightness(0.62) saturate(0.6); }
+.vs-knob { position: relative; z-index: 1; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 72px; height: 72px; color: #fff3dc; background: #b8322a; border: 3px solid #160e0a; border-radius: 50%; box-shadow: inset 0 -6px 0 #7d1b15, 0 3px 0 #160e0a; }
+.vs-blue .vs-knob { background: #2f62a8; box-shadow: inset 0 -6px 0 #173764, 0 3px 0 #160e0a; }
+.vs-knob i { font-family: var(--font-display); font-size: 25px; font-style: normal; font-weight: 900; line-height: 1.05; }
+.vs-knob .vs-plunger-sec { min-height: 0; font-size: 14px; line-height: 1.1; }
+.vs-plunger:active:not(:disabled) .vs-knob { transform: translateY(2px); }
+.vs-plunger.rival .vs-knob { width: 50px; height: 50px; }
+.vs-plunger.rival .vs-knob i { font-size: 18px; }
+.vs-plunger.rival .vs-plunger-sec { display: none; }
+.vs-plunger-meter { flex: 1; width: auto; height: 26px; margin: 0 0 0 -10px; border: 3px solid #160e0a; border-radius: 13px; background: #2a170c; box-shadow: none; }
+.vs-blue .vs-plunger-meter { margin: 0 -10px 0 0; }
+.vs-plunger.rival .vs-plunger-meter { height: 16px; }
+@media (max-width: 400px) {
+  .vs-side { padding-left: 8px; padding-right: 8px; }
+  .vs-cash { font-size: 22px; }
+  .vs-phase-text { font-size: 14px; }
+  .vs-wins { font-size: 12.5px; }
+  .vs-balls { gap: 1px; }
+  .vs-balls i { width: 7px; height: 7px; }
+  .vs-ready-btn { padding: 6px 9px; font-size: 15px; }
+  .vs-mode .odo-panel { padding-left: 12px; padding-right: 12px; }
+  .vs-mode .odo-row-top { font-size: 15px; }
+}
+@media (max-height: 700px) {
+  .vs-mode .brass-key { width: 36px; height: 36px; }
+  .vs-mode .odo-panel { padding-top: 2px; padding-bottom: 3px; }
+  .vs-mode .mech-drawer { min-height: 104px; padding: 5px 8px; }
+  .vs-side { padding-top: 8px; padding-bottom: 10px; }
+  .vs-wins { bottom: 9px; }
+  .vs-cash { font-size: 20px; line-height: 1.1; }
+  .vs-tug { height: 14px; margin: 3px 6px 2px; }
+  .vs-tug-note { font-size: 14px; }
+  .vs-mode .hud-badge-bar > span { font-size: 13px; }
+}
