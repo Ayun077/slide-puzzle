@@ -186,9 +186,9 @@ await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
   check(r.gold === g && r.gained.fee === 0, '免入場費的位階不扣');
   await db.exec(`update public.vs_players set rating = 1250 where auth_uid = '${U1}'`);
   r = await as(U1, `select public.sp_pay_fee('match-fee-1')`);
-  check(r.gold === g - 6 && r.gained.fee === 6, `一等（1250 分）入場費 30 錠＝6 御用金（實扣 ${g - r.gold}）`);
+  check(r.gold === g - 20 && r.gained.fee === 20, `一等（1250 分）入場費 100 錠＝20 御用金（實扣 ${g - r.gold}）`);
   r = await as(U1, `select public.sp_pay_fee('match-fee-1')`);
-  check(r.gold === g - 6 && r.gained.fee === 0, '同一場不重扣');
+  check(r.gold === g - 20 && r.gained.fee === 0, '同一場不重扣');
   check(/not ranked/.test((await tryAs('33333333-3333-4333-8333-333333333333', `select public.sp_pay_fee('match-x-1')`)).e || ''), '沒有排位資料不能付');
 
   // 換金錠
@@ -368,12 +368,8 @@ check(s.test === false && s.import_ok === false, '同步回報試玩已關');
   check(s.gold === afterStarter + 550 && s.monthly_ready === false, '月卡每日 +50，領過就不能再領');
   check(!(await tryAs(UP, 'select public.sp_monthly_claim()')).ok, '同一天不能領第二次');
 
-  // 道場會員：30 天
-  await as(UP, `select public.sp_purchase_claim('dojo_pass', 'tok-gggggggg', null)`);
-  await svc(`select public.sp_purchase_done('tok-gggggggg', true, null)`);
-  s = await as(UP, 'select public.sp_sync()');
-  const days = (new Date(s.member_until) - Date.now()) / 86400000;
-  check(days > 29 && days < 31, `道場會員 30 天（實得 ${days.toFixed(1)} 天）`);
+  // 道場會員已下架：不能再買
+  check(!(await tryAs(UP, `select public.sp_purchase_claim('dojo_pass', 'tok-gggggggg', null)`)).ok, '道場會員已下架，伺服器不收');
 
   // 儲錢罐：開了把裡面的錢全部帶走
   await db.exec(`update public.sp_wallets set piggy = 640 where uid = '${UP}'`);

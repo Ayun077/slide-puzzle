@@ -6687,6 +6687,7 @@
         sBar.appendChild(b);
       });
       hubContent.appendChild(sBar);
+      maybeShowRateCard();
     }
     if (activeTab === 'stages') {
       // 上面已處理
@@ -8009,7 +8010,7 @@
     w.gold = Number(st.gold) || 0; w.piggy = Number(st.piggy) || 0; w.spend = Number(st.spend) || 0;
     w.owned = st.owned.slice(); w.passClaims = Array.isArray(st.pass_claims) ? st.pass_claims.slice() : [];
     w.season = st.season || ''; w.test = st.test !== false; w.synced = Date.now();
-    w.monthlyUntil = st.monthly_until || ''; w.memberUntil = st.member_until || '';
+    w.monthlyUntil = st.monthly_until || '';
     if (st.code) w.code = String(st.code);
     w.feeRate = Number(st.fee_rate) || 1; // 入場費 1 御用金抵幾錠（伺服器還沒更新就是 1）
     w.xchToday = Number(st.xch_today) || 0; w.giftsToday = Number(st.gifts_today) || 0;
@@ -8279,6 +8280,34 @@
       give: n.toLocaleString(), get, disabled: !(n > 0 && n <= walletGold()),
       onClick: () => walletDo('sp_exchange', { p_n: n, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${get}`, `金塊 +${get}`, `Ingots +${get}`)); renderHub(); })
     };
+  }
+  // 第一次進商店：告訴玩家兩種錢不是一比一（每個存檔只出現一次，有別的彈窗開著就等下次）
+  function maybeShowRateCard() {
+    if (!walletOn() || (save.shopSeen && save.shopSeen.rate)) return;
+    setTimeout(() => {
+      if (activeTab !== 'shop' || hubView.classList.contains('hidden') || (save.shopSeen && save.shopSeen.rate) || document.querySelector('.modal:not(.hidden)')) return;
+      save.shopSeen = { ...(save.shopSeen || {}), rate: 1 };
+      persist();
+      openDemoPaper({
+        title: L('小判與金錠', '小判と金塊', 'Koban & Ingots'),
+        say: L(`1 枚小判能換 ${XCH_RATE} 條金錠，換了不能換回。`, `小判1枚で金塊${XCH_RATE}本。戻すことはできません。`, `1 koban buys ${XCH_RATE} ingots. No swapping back.`),
+        demo: rateDemo, buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
+      });
+    }, 350);
+  }
+  // 左邊放下一枚小判，右邊一條一條跳出金錠
+  function rateDemo(c, s) {
+    const t = s % 3.4, n = Math.max(0, Math.min(XCH_RATE, Math.floor((t - 0.7) / 0.22) + 1));
+    c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round'; c.lineWidth = 2.2;
+    c.save(); c.globalAlpha = Math.min(1, t * 4); drawKoban(c, 62, 70 - Math.max(0, 0.4 - t) * 90, 50); c.restore();
+    fdText(c, '1', 62, 138, 30, '#2b1b12');
+    c.fillStyle = '#a82b24'; c.beginPath(); [[106, 65], [126, 65], [126, 54], [146, 71], [126, 88], [126, 77], [106, 77]].forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill();
+    const spot = [[190, 102], [244, 102], [190, 72], [244, 72], [217, 42]];
+    for (let i = 0; i < n; i++) {
+      const k = Math.min(1, (t - 0.7 - i * 0.22) / 0.16);
+      c.strokeStyle = INK; c.lineWidth = 2.2; drawIngotBar(c, spot[i % 5][0], spot[i % 5][1] - Math.sin(k * Math.PI) * 10, 48);
+    }
+    if (n) fdText(c, String(n), 217, 138, 30);
   }
   // 兌換台：上面是自己的御用金，下面每一列「付幾枚小判 → 拿幾條金錠」
   function xchBoardHtml(deals) {
@@ -8906,7 +8935,6 @@
     { id: 'gold_3750',  nt: 590 },  { id: 'gold_8250',  nt: 1190 }, { id: 'gold_17500', nt: 2390 },
     { id: 'starter_pack', nt: 150, once: true },
     { id: 'monthly_card', nt: 150 },
-    { id: 'dojo_pass',    nt: 150 },
     { id: 'piggy_open',   nt: 90 },
     { id: 'pass_paid',    nt: 150 }
   ];
@@ -9021,8 +9049,7 @@
       };
     };
   }
-  // 方案卡（月卡、道場會員）：整列寬的票券／木札，不用小圖示磚
-  // 月卡／會員還剩幾天（伺服器給的到期時間；沒買或過期＝0）
+  // 月卡還剩幾天（伺服器給的到期時間；沒買或過期＝0）
   function planDaysLeft(until) {
     const ms = until ? Date.parse(until) - Date.now() : 0;
     return ms > 0 ? Math.ceil(ms / 86400000) : 0;
@@ -9080,7 +9107,7 @@
     const sign = document.createElement('div');
     sign.className = 'kx-sign full-span-card';
     setWood(sign);
-    sign.innerHTML = `<h3>${walletOn() ? L('御用金兌換所', '御用金両替所', 'Koban Exchange') : L('金錠兌換所', '金塊両替所', 'Ingot Exchange')}</h3>
+    sign.innerHTML = `<h3>${walletOn() ? L('御用金兌換所', '御用金両替所', 'Koban Exchange') : L('金錠兌換所', '金塊両替所', 'Ingot Exchange')}${walletOn() ? `<span class="kx-rate"><i class="pu koban"></i>1 ＝ <i class="pu ingot"></i>${XCH_RATE}</span>` : ''}</h3>
       <span class="kx-purse"><canvas width="66" height="78"></canvas><b>${(walletOn() ? walletGold() : save.gems).toLocaleString()}</b></span>`;
     { const c = sign.querySelector('canvas').getContext('2d'); c.scale(3, 3); c.strokeStyle = INK; c.lineWidth = 1.4; if (walletOn()) drawKoban(c, 11, 13, 17); else drawIngotBar(c, 11, 18, 20); }
     hubContent.appendChild(sign);
@@ -9155,15 +9182,15 @@
     });
     hubContent.appendChild(packs);
 
-    // 月卡、道場會員：兩張並排紙札。月卡總量約為同價直接買的 2.4 倍
+    // 月卡：整列寬的紙札。月卡總量約為同價直接買的 2.4 倍
     const M = SHOP_MONTHLY;
     const mTotal = M.now + M.daily * 30;
     const mSame = (SHOP_INGOT_PACKS.find(p => p.price === M.price) || { n: M.price * 5 }).n;
     const mTimes = Math.round(mTotal / mSame * 10) / 10;
     const w = walletState();
-    const mLeft = planDaysLeft(w.monthlyUntil), dLeft = planDaysLeft(w.memberUntil);
+    const mLeft = planDaysLeft(w.monthlyUntil);
     const leftTag = n => n > 0 ? `<em class="kx-left">${L(`剩 ${n} 天`, `残り${n}日`, `${n} days left`)}</em>` : '';
-    const mPrice = iapPriceLabel('monthly_card', M.price), dPrice = iapPriceLabel('dojo_pass', 150);
+    const mPrice = iapPriceLabel('monthly_card', M.price);
     const plans = document.createElement('div');
     plans.className = 'kx-plans full-span-card';
     const addPlan = (tone, t, html) => {
@@ -9178,17 +9205,9 @@
         L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}（同價直購的 ${mTimes} 倍）。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}（同額購入の${mTimes}倍）。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total (${mTimes}x the same-price pack).`)
       ], M.price, 'monthly_card')
     }, `<strong>${L('月卡', '月パス', 'Monthly Card')}</strong>${leftTag(mLeft)}
-      <span class="kx-plan-body"><small>${L('30 天合計', '30日合計', '30-day total')}</small><b>${mTotal.toLocaleString()}</b><span>${L(`立刻 ${M.now}＋每天 ${M.daily}`, `即時 ${M.now}＋毎日 ${M.daily}`, `${M.now} now + ${M.daily}/day`)}</span></span>
+      <span class="kx-plan-body"><small>${L('30 天合計', '30日合計', '30-day total')}</small><b>${mTotal.toLocaleString()}</b></span>
+      <span class="kx-plan-split"><span><small>${L('立刻', '即時', 'Now')}</small><b>${M.now}</b></span><i>＋</i><span><small>${L('每天', '毎日', 'Daily')}</small><b>${M.daily}</b></span></span>
       <span class="kx-price big">${escHtml(mPrice)}</span>`);
-    addPlan('dojo', {
-      icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), badge: dPrice,
-      sheet: shopPaidSheet([
-        L('師範難度、對局覆盤、無限師傅練習，30 天', '師範・振返り・無制限練習が30日間。', 'Grandmaster difficulty, match review and unlimited practice for 30 days.'),
-        L('不會自動續訂，到期前再買一次會往後接。目前試玩期間這些都免費開放。', '自動更新はありません。試遊期間は無料開放中。', 'It does not auto-renew; buying again extends it. Free during the test period.')
-      ], 150, 'dojo_pass')
-    }, `<strong>${L('道場會員', '道場会員', 'Dojo Pass')}</strong>${leftTag(dLeft)}
-      <span class="kx-plan-body"><small>${L('不自動續訂', '自動更新なし', 'No auto-renewal')}</small><b>${L('30 天', '30日', '30 days')}</b><span>${L('師範・覆盤・練習', '師範・振返り・練習', 'Master · Review · Drills')}</span></span>
-      <span class="kx-price big">${escHtml(dPrice)}</span>`);
     hubContent.appendChild(plans);
     hubContent.appendChild(buildPassCard());
     // 累計回饋卡放最下面：不放標題、不放說明文字，點格子才看細節
@@ -12510,7 +12529,7 @@
     // 出手節奏跟名人一樣：實測出手更快反而比較弱（原因還沒查明）
     shihan: { zh: '師範', ja: '師範', en: 'Grandmaster', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 }
   };
-  // 難度解鎖：師範要先贏過名人一次。之後有付款時，這裡可以改成「買了就開」
+  // 難度解鎖：師範要先贏過名人一次（道場功能一律免費，不做成付費）
   function vsBotUnlocked(level) {
     if (level !== 'shihan') return true;
     const bw = save.vsBotWins || {};
@@ -13504,7 +13523,6 @@
   vsModalReviewBtn.addEventListener('click', () => openVsReview());
 
   // ---- 覆盤：整場的路徑、撞釘熱點、每一拉的評價與教練提示 ----
-  // 付費後可改成會員功能：把這裡改成看擁有權
   function vsPerkUnlocked(id) { return id === 'review'; }
   function vsReviewReady() {
     const rv = run && run.vsReview;
