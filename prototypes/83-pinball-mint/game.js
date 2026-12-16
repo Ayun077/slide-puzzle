@@ -2264,7 +2264,7 @@
   const NUDGE_COST = [0.10, 0.30];
   const TILT_KEEP = 0.2;
   // 齒輪「拍中大當」（單機）：拍完這麼多秒內進正中央，倍率加這麼多。有時限才要瞄準，不能一出珠就先拍著等
-  const NUDGE_JP = [0, 4, 7, 10], NUDGE_JP_T = 1.5;
+  const NUDGE_JP = [0, 2, 4, 6], NUDGE_JP_T = 1.5;
   // 導板：只改方向不賺錢；長度隨星數變長（半長），角度固定 30 度
   const PLANK_HL = [26, 32, 38];
   // 隨機發零件時不發導板（導板只從波次補給挑）
@@ -2531,7 +2531,7 @@
     { baseVal: 0, hitBonus: 0, slotAdd: 0, valMult: 1 },
     { baseVal: 2, hitBonus: 1, slotAdd: 0, valMult: 1.05 },
     { baseVal: 5, hitBonus: 2, slotAdd: 1, valMult: 1.12 },
-    { baseVal: 13, hitBonus: 5, slotAdd: 3, valMult: 1.4 }
+    { baseVal: 13, hitBonus: 5, slotAdd: 1, valMult: 1.4 }
   ];
   function clampMarbleLv(v) { return Math.max(0, Math.min(MARBLE_LV_MAX, Math.floor(Number(v) || 0))); }
   function marbleLv(id) { return clampMarbleLv((save.marbleLv || {})[id]); }
@@ -2620,7 +2620,7 @@
   const UPGRADES = [
     { id: 'wrenchUses',    name: '拔釘巧手',   nameJa: '釘抜き名人',   nameEn: 'Master Puller',  max: 2, baseCost: 500, desc: '細釘也能拔：每波 1 根，2 級 2 根，不用拔釘次數，下一波長回來', descJa: '小釘も抜ける：各波1本、Lv2で2本。釘抜き回数は使わず、次の波で元に戻る', descEn: 'Pull fine pins too: 1 per wave, 2 at Lv2. Costs no pulls; they return next wave' },
     { id: 'tulipBoost',    name: '花瓣擴孔',   nameJa: '花弁拡幅',     nameEn: 'Wide Tulip',     max: 3, baseCost: 180, desc: '大當花瓣張開幅度加寬攔球，穿環多開層數且大當 +1 倍', descJa: '大当り花弁の開きを広げ、大当り倍率 +1', descEn: 'Wider center tulip petals & +1 jackpot multiplier' },
-    { id: 'nudgeCap',      name: '拍中大當',   nameJa: '揺らし大当り', nameEn: 'Nudge Jackpot',  max: 3, baseCost: 130, desc: '拍台後 1.5 秒內進正中央，倍率再 +4／+7／+10；每級每波多拍 1 次', descJa: '台揺らしから1.5秒以内に中央へ入ると倍率 +4／+7／+10。Lvごとに揺らし +1回', descEn: 'Land center within 1.5s of a nudge for +4 / +7 / +10 multiplier; +1 nudge per wave per level' },
+    { id: 'nudgeCap',      name: '拍中大當',   nameJa: '揺らし大当り', nameEn: 'Nudge Jackpot',  max: 3, baseCost: 130, desc: '拍台後 1.5 秒內進正中央，倍率再 +2／+4／+6；每級每波多拍 1 次', descJa: '台揺らしから1.5秒以内に中央へ入ると倍率 +2／+4／+6。Lvごとに揺らし +1回', descEn: 'Land center within 1.5s of a nudge for +2 / +4 / +6 multiplier; +1 nudge per wave per level' },
     { id: 'edgeSpring',    name: '邊溝護簧',   nameJa: '端溝ガード',   nameEn: 'Edge Bumpers',   max: 2, baseCost: 210, desc: '每波左右外側邊袋架設護簧（每級1次），落入邊溝彈回重打', descJa: '左右端ポケットに保護バネを設置（各Lv1回跳ね返し）', descEn: 'Install edge-pocket rescue springs (1 bounce/Lv)' },
     { id: 'starForge',     name: '同款配對',   nameJa: '同種ペア支給', nameEn: 'Paired Kit',     max: 2, baseCost: 220, desc: '開局手頭零件保底成對同款（Lv1一對、Lv2兩對可直升二星）', descJa: '開幕パーツが同種ペア保証（Lv2で二組★2直結）', descEn: 'Guarantees matching starter part pairs for ★2' },
     { id: 'draftSlots',    name: '雙倍金札',   nameJa: '二倍の金札',   nameEn: 'Golden Cards',   max: 2, baseCost: 250, desc: '過波補給變 4 張，其中 1 張是金札，拿到的份量加倍；2 級有 2 張金札，每波首次重抽免費', descJa: '補給が4枚になり、1枚は中身2倍の金札。Lv2は金札2枚＋各波初回の引き直し無料', descEn: '4 draft cards, 1 golden with double contents; Lv2: 2 golden and the first reroll each wave is free' },
@@ -2830,6 +2830,25 @@
     const g = mode !== 'versus' && stage && GOLD_SOCKETS[stage.id];
     if (g) pegs.forEach(p => { if (p.type !== 'pin' && p.x === g[0] && p.y === g[1]) p.gold = true; });
     return pegs;
+  }
+  // 箱根湯煙：珠子被蒸氣托上去要有東西撞，兩側各補幾根細釘（左右交錯）。
+  // 名台、對戰由伺服器重跑同一張盤面，那兩個模式維持原樣
+  const STEAM_PINS_SIDE = 5;
+  function addSteamPins(list, stage, mode) {
+    if (!stage || stage.ch !== 4 || mode === 'versus' || mode === 'weekly') return list;
+    const walls = (stage.walls || []).concat([[22, 340, 50, 405], [50, 405, 22, 470], [CHUTE_X, 340, CHUTE_X - 28, 405], [CHUTE_X - 28, 405, CHUTE_X, 470]]);
+    const onMover = (x, y) => (stage.movers || []).some(mv => Math.abs(mv.y - y) < 34 && x > mv.minX - mv.w / 2 - 20 && x < mv.maxX + mv.w / 2 + 20);
+    // 釘與釘、釘與牆之間都要留得下最大顆的黑鐵丸（直徑 28）
+    const ok = (x, y) => list.every(q => Math.hypot(q.x - x, q.y - y) >= (q.type === 'pin' ? 42 : 52))
+      && walls.every(([x1, y1, x2, y2]) => pointToSegDist(x, y, x1, y1, x2, y2) >= 44) && !onMover(x, y);
+    [x => x, x => CHUTE_X + 22 - x].forEach(side => {
+      let n = 0;
+      for (let y = 270; y <= 550 && n < STEAM_PINS_SIDE; y += 5) {
+        const x = (n % 2 ? [66, 72, 80, 94] : [94, 86, 78, 66]).map(side).find(v => ok(v, y));
+        if (x !== undefined) { list.push({ x, y, r: 5.5, type: 'pin' }); n += 1; }
+      }
+    });
+    return list;
   }
   function makeNailForest(sockets, walls = [], extraPins = []) {
     const list = [];
@@ -5123,7 +5142,7 @@
     st.movers.forEach(mv => {
       c.fillRect((mv.x - mv.w / 2) * sx, (mv.y - mv.h / 2) * sy, mv.w * sx, Math.max(3, mv.h * sy));
     });
-    st.buildPegs().forEach(p => {
+    addSteamPins(st.buildPegs(), st).forEach(p => {
       c.fillStyle = p.type === 'pin' ? '#8c621d' : p.type === 'basic' ? th.pegBasic : 'rgba(36, 25, 18, 0.34)';
       c.beginPath(); c.arc(p.x * sx, p.y * sy, p.type === 'pin' ? 1.1 : 2.2, 0, Math.PI * 2); c.fill();
     });
@@ -9342,19 +9361,17 @@
   }
 
   // 開局零件（2026-12-15 使用者：「零件太少，每局都長很像」）：第二區起每局隨機抽種類，
-  // 至少一種是賺錢主力；偏弱的零件多給 1 個補回來。總數跟以前固定配給一樣
+  // 至少一種是賺錢主力
   const STARTER_MAIN = ['gold', 'mult', 'fan', 'abacus', 'omikuji'];
-  const STARTER_WEAK = ['magnet', 'gong', 'lantern', 'piggy', 'recycle', 'saisen', 'dohyo'];
-  function drawStarterParts(inv, ch) {
-    // 12-15 第二輪：使用者「起始零件太多」→ 總數砍到約一半，零件要靠補給慢慢湊
-    const [kinds, total] = ch <= 2 ? [2, 3] : ch <= 4 ? [2, 4] : ch <= 6 ? [3, 5] : [3, 6];
+  function drawStarterParts(inv, ch, pairs = 0) {
+    // 12-16 使用者：全滿時開局拿到 11 個、空孔只有 7 個，第一波就塞滿 → 總數固定 3／4 個，
+    // 「同款配對」改成只換內容（湊成對），不再多給
+    const total = ch <= 2 ? 3 : 4, kinds = Math.max(2, total - pairs);
     const pick = a => a[Math.floor(Math.random() * a.length)];
     const chosen = [pick(STARTER_MAIN)];
     const rest = randomPartKeys().filter(k => k !== chosen[0]).sort(() => Math.random() - 0.5);
     while (chosen.length < kinds) chosen.push(rest.shift());
-    chosen.forEach(k => { inv[k] = 1; });
-    for (let i = chosen.length; i < total; i++) { const k = chosen[i % chosen.length]; inv[k] += 1; }
-    chosen.forEach(k => { if (STARTER_WEAK.includes(k) && inv[k] < 2) inv[k] += 1; });
+    for (let i = 0; i < total; i++) { const k = chosen[i % kinds]; inv[k] = (inv[k] || 0) + 1; }
   }
 
   // 第一次打第一關：只給教學要用的兩種零件，補給也只出基本款
@@ -9371,13 +9388,13 @@
       if (stageCh === 0) {
         inv.split = 1; inv.gold = 1; // 第一區配合教學，固定風車＋小判砧
       } else {
-        drawStarterParts(inv, stageCh);
+        drawStarterParts(inv, stageCh, save.upgrades.starForge || 0);
       }
     } else {
       inv.split = 1; inv.gold = 1;
     }
 
-    const sf = save.upgrades.starForge || 0;
+    const sf = mode === 'campaign' && stageCh > 0 ? 0 : save.upgrades.starForge || 0; // 主線第二區起已經算在 drawStarterParts 裡
     const firstKind = Object.keys(inv).find(k => inv[k] > 0) || 'split';
     if (sf >= 1) inv[firstKind] = Math.max(2, inv[firstKind] + 1);
     if (sf >= 2) {
@@ -9657,7 +9674,7 @@
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0], t: 0 },
-      pegs: markGoldSocket(mode === 'versus' ? vsExpandSockets(stage.buildPegs(), stage) : stage.buildPegs(), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
+      pegs: markGoldSocket(mode === 'versus' ? vsExpandSockets(stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
       // 對戰拿掉高處的移動擋板：它會把拉桿瞄得到的洞幾乎全擋住
       movers: stage.movers.filter(mv => mode !== 'versus' || mv.y >= 300).map(mv => ({ ...mv })),
       balls: [],
@@ -14862,7 +14879,7 @@
     if (run.mode === 'endless' && run.wave % 3 === 0) {
       const nextSt = STAGES[(run.wave / 3) % STAGES.length];
       run.stage = nextSt;
-      run.pegs = markGoldSocket(nextSt.buildPegs(), nextSt, run.mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 }));
+      run.pegs = markGoldSocket(addSteamPins(nextSt.buildPegs(), nextSt, run.mode), nextSt, run.mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 }));
       run.movers = nextSt.movers.map(mv => ({ ...mv }));
     }
 
@@ -15278,8 +15295,10 @@
           b.combos += 1;
           p.flash = 10;
           const tm = goldMul(p, p.level === 3 ? (brA(p) ? 2.35 : 2.0) : p.level === 2 ? 1.7 : 1.45);
-          b.val = Math.min(9999, Math.round(b.val * tm));
-          addPopup(p.x, p.y, `${L('鳥居', '鳥居', 'TORII')} x${tm}`, '#a82b24');
+          if (!soloExtras() || mulOnce(b, p)) {
+            b.val = Math.min(9999, Math.round(b.val * tm));
+            addPopup(p.x, p.y, `${L('鳥居', '鳥居', 'TORII')} x${tm}`, '#a82b24');
+          }
           sfxBrassPin(b.combos + 4);
           partLink(b, p);
           updatePlayHUD();
@@ -15459,8 +15478,10 @@
             sfxBrassPin(b.combos + 5);
           } else if (p.type === 'raiko') {
             const multVal = goldMul(p, p.level === 3 ? 2.8 : p.level === 2 ? 2.3 : 1.9);
-            b.val = Math.min(9999, Math.round(b.val * multVal));
-            addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
+            if (!soloExtras() || mulOnce(b, p)) {
+              b.val = Math.min(9999, Math.round(b.val * multVal));
+              addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
+            }
             sfxWoodThud();
           } else if (p.type === 'gold') {
             const add = Math.round(18 * starMul);
@@ -15471,7 +15492,7 @@
           } else if (p.type === 'mult') {
             const multVal = goldMul(p, p.level === 3 ? (brA(p) ? 2.5 : 2.1) : p.level === 2 ? 1.75 : 1.45);
             // 單機：同一面太鼓對同一顆珠只倍乘一次，之後只彈飛（以前最多連乘 3 次，★3 一面就 x9）；★3 乙「遠鳴」可 2 次
-            if (run.vs || hitCount === 0 || (brB(p) && hitCount === 1)) {
+            if (soloExtras() ? mulOnce(b, p) : run.vs || hitCount === 0 || (brB(p) && hitCount === 1)) {
               b.val = Math.min(9999, Math.round(b.val * multVal));
               addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
             }
@@ -15599,7 +15620,7 @@
                 owner: b.owner || 0,
                 x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                 vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
-                r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, nudgeN: b.nudgeN || 0, nudgeT: b.nudgeT || 0, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
+                r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, mulHits: { ...b.mulHits }, nudgeN: b.nudgeN || 0, nudgeT: b.nudgeT || 0, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
                 anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
                 steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, chainN: b.chainN || 0, inPlay: true,
                 anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
@@ -15816,6 +15837,14 @@
 
   // ---- 連鎖演出（單機＋非名台）----
   const soloExtras = () => !!(run && !run.vs && !run.week);
+  // 倍乘零件（太鼓、雷神太鼓、朱鳥居）對同一顆珠只算一次，★3 乙算兩次。
+  // 記在 mulHits：返魂重射會清空 pegHits，這份不清，分身也帶著走；不然重射幾次就多乘幾輪
+  function mulOnce(b, p) {
+    const h = b.mulHits || (b.mulHits = {});
+    if ((h[p.id] || 0) >= (brB(p) ? 2 : 1)) return false;
+    h[p.id] = (h[p.id] || 0) + 1;
+    return true;
+  }
   // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上才演，而且要刷新這一波的最高分，免得每顆都演很拖
   const CHAIN_MIN = 5, CHAIN_SHOW = 1.5;
   function chainHit(b) {
@@ -16410,7 +16439,7 @@
                 x: px + (pIdx === 0 ? 14 : -14), y: py,
                 vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
                 r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
-                splitUsed: b.splitUsed, thin: true, nudgeN: b.nudgeN || 0, nudgeT: b.nudgeT || 0, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
+                splitUsed: b.splitUsed, thin: true, mulHits: { ...b.mulHits }, nudgeN: b.nudgeN || 0, nudgeT: b.nudgeT || 0, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
                 gimmickUsed: true, gatePassed: b.gatePassed, steamCount: 0, mintBoost: b.mintBoost || 1,
                 inPlay: true, anchorX: px, anchorY: py, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
                 pegCd: {}, pegHits: {}, trail: []
@@ -16952,23 +16981,39 @@
       });
     } else if (ch === 4) {
       // 箱根: 湯本溫泉煙
-      [24, CHUTE_X - 72].forEach(zx => {
-        c.fillStyle = 'rgba(63, 138, 120, 0.12)';
-        c.fillRect(zx, 250, 70, 310);
-        c.strokeStyle = 'rgba(63, 138, 120, 0.45)';
-        c.setLineDash([5, 5]);
-        c.strokeRect(zx, 250, 70, 310);
-        c.setLineDash([]);
-        // 五縷湯煙往上飄，頭尾淡出
-        c.strokeStyle = '#fffaec'; c.lineWidth = 2.6; c.lineCap = 'round';
-        for (let k = 0; k < 5; k++) {
-          const u = loopAt(t * 0.055 + k / 5), bx = zx + 35 + (k % 2 ? 13 : -13), by = 545 - u * 260;
-          c.globalAlpha = 0.6 * loopFade(u);
+      [58, CHUTE_X - 36].forEach((cx, side) => {
+        // 一大片熱氣：底窄上寬、邊緣會晃，往上淡掉，看不出框
+        const g = c.createLinearGradient(0, 250, 0, 552);
+        g.addColorStop(0, 'rgba(255, 250, 236, 0)'); g.addColorStop(0.4, 'rgba(255, 250, 236, 0.34)'); g.addColorStop(1, 'rgba(255, 250, 236, 0.62)');
+        c.fillStyle = g;
+        c.beginPath();
+        const edge = (y, dir) => cx + dir * (Math.min(33, 20 + (552 - y) * 0.055) + Math.sin(y * 0.034 + t * 0.45 + side * 2 + dir) * 3.5);
+        for (let y = 552; y >= 250; y -= 12) c.lineTo(edge(y, -1), y);
+        for (let y = 250; y <= 552; y += 12) c.lineTo(edge(y, 1), y);
+        c.closePath(); c.fill();
+        // 一團團湯煙接力往上飄，越高越大越淡
+        for (let k = 0; k < 6; k++) {
+          const u = loopAt(t * 0.05 + side * 0.08 + k / 6), px = cx + Math.sin(u * 7 + k * 2.1) * 11, py = 540 - u * 278, pr = 6 + u * 9;
+          c.globalAlpha = 0.9 * Math.min(1, u * 9) * (1 - u);
+          c.fillStyle = '#fff8ea'; c.strokeStyle = INK; c.lineWidth = 1.3;
           c.beginPath();
-          for (let q = 0; q <= 10; q++) c.lineTo(bx + Math.sin(q * 0.62 + t * 0.5 + k) * 5, by - q * 3.2);
-          c.stroke();
+          c.arc(px - pr * 0.75, py + pr * 0.15, pr * 0.62, Math.PI * 0.5, Math.PI * 1.45);
+          c.arc(px, py - pr * 0.35, pr * 0.78, Math.PI * 1.15, Math.PI * 1.9);
+          c.arc(px + pr * 0.8, py + pr * 0.15, pr * 0.6, Math.PI * 1.5, Math.PI * 0.5);
+          c.closePath(); c.fill(); c.stroke();
         }
         c.globalAlpha = 1;
+        // 湯池：一圈石頭圍著碧綠的溫泉
+        c.strokeStyle = INK; c.lineWidth = 1.6;
+        c.fillStyle = '#3f8a78';
+        c.beginPath(); c.ellipse(cx, 552, 25, 8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.strokeStyle = '#bfe3d2'; c.lineWidth = 1.4;
+        [0, 0.5].forEach(o => { const u = loopAt(t * 0.09 + o); c.globalAlpha = 1 - u; c.beginPath(); c.ellipse(cx, 551, 4 + u * 15, 1.4 + u * 4, 0, 0, Math.PI * 2); c.stroke(); });
+        c.globalAlpha = 1; c.strokeStyle = INK; c.lineWidth = 1.6;
+        [[-27, 552, 6, 5], [27, 552, 6, 5], [-18, 559, 8, 5.5], [0, 561, 9, 5.5], [18, 559, 8, 5.5]].forEach(([dx, y, rx, ry], i) => {
+          c.fillStyle = i % 2 ? '#8d8577' : '#a59c8a';
+          c.beginPath(); c.ellipse(cx + dx, y, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        });
       });
     } else if (ch === 5) {
       // 蝦夷: 北國冰稜鏡
@@ -18827,7 +18872,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, openParlorEvent, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn }, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, openParlorEvent, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn }, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
