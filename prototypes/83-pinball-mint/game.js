@@ -488,7 +488,7 @@
     '換':'换','救':'救','溝':'沟','重':'重','微':'微','調':'调','搖':'摇','帶':'带','築':'筑','地':'地'
   };
   // 上表沒列到的字（'繁簡繁簡…' 成對排列）；缺字會讓簡中畫面繁簡混雜
-  '膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
+  '膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
   function toHans(str) {
     return String(str).replace(/./g, ch => HANS_MAP[ch] || ch);
   }
@@ -532,250 +532,250 @@
   const CHAPTER_STORY = [
     {
       speaker: '博多屋台老闆', speakerJa: '博多屋台の親方', speakerEn: 'Hakata Stall Owner',
-      note: '第一家，博多的屋台。', noteJa: '一軒目、博多の屋台。', noteEn: 'Shop one: a food stall in Hakata.',
+      note: '第一家店在博多，是賣麵的屋台。', noteJa: '一軒目、博多の屋台。', noteEn: 'Shop one: a food stall in Hakata.',
       boss: '薩摩港稅吏', bossJa: '薩摩の港役人', bossEn: 'Satsuma Port Collector',
-      bossQuote: '「進港要繳稅，打珠也一樣。」', bossQuoteJa: '「港に入れば税がかかる。玉も同じだ。」', bossQuoteEn: '"Enter the port, pay the tax. Same goes for marbles."',
+      bossQuote: '「船進港要繳稅，在這裡打彈珠也一樣。」', bossQuoteJa: '「港に入れば税がかかる。玉も同じだ。」', bossQuoteEn: '"Enter the port, pay the tax. Same goes for marbles."',
     },
     {
       speaker: '道後湯屋女將', speakerJa: '道後湯屋の女将', speakerEn: 'Dogo Onsen Okami',
-      note: '第二家，四國道後的湯屋。', noteJa: '二軒目、四国・道後の湯屋。', noteEn: 'Shop two: a bathhouse in Dogo, Shikoku.',
+      note: '第二家店在四國的道後，是一間湯屋。', noteJa: '二軒目、四国・道後の湯屋。', noteEn: 'Shop two: a bathhouse in Dogo, Shikoku.',
       boss: '鳴門渦潮船頭', bossJa: '鳴門の船頭', bossEn: 'Naruto Boatman',
-      bossQuote: '「海上的風，不會等你瞄準。」', bossQuoteJa: '「海の風は、狙いを待っちゃくれないよ。」', bossQuoteEn: '"The sea wind won\'t wait for your aim."',
+      bossQuote: '「海上的風很大，可不會等你慢慢瞄準。」', bossQuoteJa: '「海の風は、狙いを待っちゃくれないよ。」', bossQuoteEn: '"The sea wind won\'t wait for your aim."',
     },
     {
       speaker: '瀨戶造船老釘師', speakerJa: '瀬戸の船大工', speakerEn: 'Seto Boatwright',
-      note: '第三家，瀨戶海邊的船塢。', noteJa: '三軒目、瀬戸内の造船所。', noteEn: 'Shop three: a boatyard on the Seto coast.',
+      note: '第三家店在瀨戶的海邊，是造船的船塢。', noteJa: '三軒目、瀬戸内の造船所。', noteEn: 'Shop three: a boatyard on the Seto coast.',
       boss: '水軍頭目', bossJa: '水軍の頭領', bossEn: 'Pirate Captain',
-      bossQuote: '「邊路我封了，看你走哪。」', bossQuoteJa: '「端の道はふさいだ。さあ、どこを通る。」', bossQuoteEn: '"I\'ve sealed the edges. Now where will you go?"',
+      bossQuote: '「兩邊的路都被我擋住了，看你要往哪裡打。」', bossQuoteJa: '「端の道はふさいだ。さあ、どこを通る。」', bossQuoteEn: '"I\'ve sealed the edges. Now where will you go?"',
     },
     {
       speaker: '祇園茶屋老闆娘', speakerJa: '祇園茶屋の女将', speakerEn: 'Gion Teahouse Mistress',
-      note: '第四家，京都祇園的茶屋。', noteJa: '四軒目、京都・祇園の茶屋。', noteEn: 'Shop four: a teahouse in Gion, Kyoto.',
+      note: '第四家店在京都的祇園，是一間茶屋。', noteJa: '四軒目、京都・祇園の茶屋。', noteEn: 'Shop four: a teahouse in Gion, Kyoto.',
       boss: '花街大老闆', bossJa: '花街の大旦那', bossEn: 'Gion Patron',
-      bossQuote: '「大當在簾子後面，你看不見。」', bossQuoteJa: '「大当りは簾の奥だ。お前には見えん。」', bossQuoteEn: '"The jackpot is behind the curtain. You can\'t see it."',
+      bossQuote: '「大當的口袋就在簾子後面，可惜你看不到。」', bossQuoteJa: '「大当りは簾の奥だ。お前には見えん。」', bossQuoteEn: '"The jackpot is behind the curtain. You can\'t see it."',
     },
     {
       speaker: '箱根湯本老掌櫃', speakerJa: '箱根湯本の番頭', speakerEn: 'Hakone Innkeeper',
       note: '第五家，箱根湯本的旅館。', noteJa: '五軒目、箱根湯本の旅館。', noteEn: 'Shop five: an inn in Hakone.',
       boss: '關所番頭', bossJa: '関所の番頭', bossEn: 'Checkpoint Warden',
-      bossQuote: '「撞得不夠多，就留下一成過路費。」', bossQuoteJa: '「連鎖が足りなければ、通行料に一割もらう。」', bossQuoteEn: '"Combo too short? I take ten percent."',
+      bossQuote: '「撞到的次數不夠，就要留下一成當過路費。」', bossQuoteJa: '「連鎖が足りなければ、通行料に一割もらう。」', bossQuoteEn: '"Combo too short? I take ten percent."',
     },
     {
       speaker: '小樽木匠頭領', speakerJa: '小樽の木工棟梁', speakerEn: 'Otaru Master Carpenter',
-      note: '第六家，北海道小樽的木工坊。', noteJa: '六軒目、北海道・小樽の木工所。', noteEn: 'Shop six: a workshop in Otaru, Hokkaido.',
+      note: '第六家店在北海道的小樽，是木工坊。', noteJa: '六軒目、北海道・小樽の木工所。', noteEn: 'Shop six: a workshop in Otaru, Hokkaido.',
       boss: '大雪山山守', bossJa: '大雪山の山守', bossEn: 'Daisetsu Ranger',
-      bossQuote: '「雪一大，珠子也會迷路。」', bossQuoteJa: '「雪が深けりゃ、玉も道に迷う。」', bossQuoteEn: '"In heavy snow, even marbles lose their way."',
+      bossQuote: '「雪下得這麼大，連珠子都會迷路。」', bossQuoteJa: '「雪が深けりゃ、玉も道に迷う。」', bossQuoteEn: '"In heavy snow, even marbles lose their way."',
     },
     {
       speaker: '下町修錶匠', speakerJa: '下町の時計師', speakerEn: 'Shitamachi Watchmaker',
-      note: '第七家，東京下町的鐘錶行。', noteJa: '七軒目、東京・下町の時計店。', noteEn: 'Shop seven: a clock shop in old Tokyo.',
+      note: '第七家店在東京的下町，是一間鐘錶行。', noteJa: '七軒目、東京・下町の時計店。', noteEn: 'Shop seven: a clock shop in old Tokyo.',
       boss: '帝都沙漏吏', bossJa: '帝都の砂時計役人', bossEn: 'Hourglass Auditor',
-      bossQuote: '「沙漏翻過來，就開始算利息了。」', bossQuoteJa: '「砂時計を返せば、利息が始まる。」', bossQuoteEn: '"I turn the hourglass, and interest begins."',
+      bossQuote: '「這個沙漏一翻過來，就要開始算利息了。」', bossQuoteJa: '「砂時計を返せば、利息が始まる。」', bossQuoteEn: '"I turn the hourglass, and interest begins."',
     },
     {
       speaker: '淺草町內會長', speakerJa: '浅草の町会長', speakerEn: 'Asakusa Elder',
-      note: '第八家，淺草。爺爺的店。', noteJa: '八軒目、浅草。祖父の店。', noteEn: 'Shop eight: Asakusa. Grandpa\'s own parlor.',
+      note: '第八家店在淺草，就是爺爺留下來的店。', noteJa: '八軒目、浅草。祖父の店。', noteEn: 'Shop eight: Asakusa. Grandpa\'s own parlor.',
       boss: '土藏番', bossJa: '土蔵番', bossEn: 'Storehouse Keeper',
-      bossQuote: '「地契在裡面。先開得了門再說。」', bossQuoteJa: '「権利書は中だ。まず扉を開けてみろ。」', bossQuoteEn: '"The deed is inside. Open the door first."',
+      bossQuote: '「地契就鎖在裡面，你先有辦法開門再說。」', bossQuoteJa: '「権利書は中だ。まず扉を開けてみろ。」', bossQuoteEn: '"The deed is inside. Open the door first."',
     },
     {
       speaker: '銀座俱樂部媽媽桑', speakerJa: '銀座クラブのママ', speakerEn: 'Ginza Club Mama',
-      note: '第九家，銀座的俱樂部。', noteJa: '九軒目、銀座のクラブ。', noteEn: 'Shop nine: a club in Ginza.',
+      note: '第九家店在銀座，是一間俱樂部。', noteJa: '九軒目、銀座のクラブ。', noteEn: 'Shop nine: a club in Ginza.',
       boss: '黑市掮客', bossJa: '闇市の仲買人', bossEn: 'Black-Market Broker',
-      bossQuote: '「銀座吹什麼風，我說了算。」', bossQuoteJa: '「銀座の風向きは、俺が決める。」', bossQuoteEn: '"I decide which way the wind blows in Ginza."',
+      bossQuote: '「在銀座，風要往哪邊吹，由我決定。」', bossQuoteJa: '「銀座の風向きは、俺が決める。」', bossQuoteEn: '"I decide which way the wind blows in Ginza."',
     },
     {
-      speaker: '帝都造幣總裁', speakerJa: '帝都造幣総裁', speakerEn: 'Mint President',
-      note: '最後一站，帝都。總裁在等你。', noteJa: '最後は帝都。総裁が待っている。', noteEn: 'Last stop: the capital. The President is waiting.',
-      boss: '帝都造幣總裁', bossJa: '帝都造幣総裁', bossEn: 'Mint President',
-      bossQuote: '「這種老機台，早該送進博物館了。」', bossQuoteJa: '「手打ちの台など、とうに博物館行きだ。」', bossQuoteEn: '"Hand-set boards belong in a museum."',
+      speaker: '帝都造幣社長', speakerJa: '帝都造幣社長', speakerEn: 'Mint President',
+      note: '第十家店在帝都，已經被造幣社的社長買走了。', noteJa: '十軒目は帝都。もう造幣社の社長に買い取られている。', noteEn: 'Shop ten, in the capital. The Mint President already bought it.',
+      boss: '帝都造幣社長', bossJa: '帝都造幣社長', bossEn: 'Mint President',
+      bossQuote: '「這種老機台，早就應該送進博物館了。」', bossQuoteJa: '「手打ちの台など、とうに博物館行きだ。」', bossQuoteEn: '"Hand-set boards belong in a museum."',
     }
   ];
 
   // 引路人的台詞：每區兩句，一句講人、一句講這台怎麼打
   const CHAPTER_TALK = [
     [
-      { zh: '「你爺爺每年都來幫我修這台，修完就吃碗麵。」', ja: '「爺さんは毎年この台を直しに来て、麺を一杯食って帰った。」', en: '"Your grandpa came every year to fix this board. Then he\'d have a bowl of noodles."' },
-      { zh: '「錢賺夠了，我這個攤子就不用收了。」', ja: '「台で請求分を稼げば、うちの屋台は助かる。」', en: '"Earn the bill on this board and my stall is safe."' }
+      { zh: '「你爺爺每年都會來幫我修彈珠台，修完就坐下來吃碗麵。」', ja: '「爺さんは毎年この台を直しに来て、麺を一杯食って帰った。」', en: '"Your grandpa came every year to fix this board. Then he\'d have a bowl of noodles."' },
+      { zh: '「只要在這台上賺到夠還債的錢，我這個攤子就保住了。」', ja: '「台で請求分を稼げば、うちの屋台は助かる。」', en: '"Earn the bill on this board and my stall is safe."' }
     ],
     [
-      { zh: '「博多的老闆打電話來，說你幫他把錢還清了。」', ja: '「博多から電話があったよ。借金を返してくれたって。」', en: '"Hakata called. They said you cleared their debt."' },
-      { zh: '「這台風大，珠子會偏。慢慢打。」', ja: '「この台は風が強くて玉が流れる。ゆっくりおやり。」', en: '"It\'s windy here and the ball drifts. Take your time."' }
+      { zh: '「博多的老闆打電話來，說你幫他把債還清了，真厲害。」', ja: '「博多から電話があったよ。借金を返してくれたって。」', en: '"Hakata called. They said you cleared their debt."' },
+      { zh: '「我們這裡風很大，珠子會被吹歪，你慢慢打沒關係。」', ja: '「この台は風が強くて玉が流れる。ゆっくりおやり。」', en: '"It\'s windy here and the ball drifts. Take your time."' }
     ],
     [
-      { zh: '「我會做彈珠台，是你爺爺教的。」', ja: '「釘の打ち方は、お前の爺さんに教わった。」', en: '"Your grandpa taught me to set pins."' },
-      { zh: '「收錢的人會把兩邊堵住，你往中間打。」', ja: '「取り立て屋は両端をふさぐ。真ん中を狙え。」', en: '"The collector blocks both edges. Aim for the middle."' }
+      { zh: '「我本來只會造船，做彈珠台是你爺爺教我的。」', ja: '「俺は船しか造れなかった。台の作り方は、お前の爺さんに教わった。」', en: '"I only knew boats. Your grandpa taught me to build boards."' },
+      { zh: '「來收債的人會把兩邊擋住，你就盡量往中間打。」', ja: '「取り立て屋は両端をふさぐ。真ん中を狙え。」', en: '"The collector blocks both edges. Aim for the middle."' }
     ],
     [
-      { zh: '「帝都的人來問過三次要不要賣，我都說不要。」', ja: '「帝都が三度も値をつけに来ましたが、売りませんでした。」', en: '"The Mint made three offers. I refused them all."' },
-      { zh: '「這台只有你爺爺會修。現在換你了。」', ja: '「この台を直せたのはお爺様だけ。今度はあなたの番です。」', en: '"Only your grandpa could mend this board. Now it\'s your turn."' }
+      { zh: '「帝都的人來過三次，想買我這間店，我都沒有答應。」', ja: '「帝都が三度も値をつけに来ましたが、売りませんでした。」', en: '"The Mint made three offers. I refused them all."' },
+      { zh: '「這台彈珠台以前只有你爺爺會修，現在要靠你了。」', ja: '「この台を直せたのはお爺様だけ。今度はあなたの番です。」', en: '"Only your grandpa could mend this board. Now it\'s your turn."' }
     ],
     [
-      { zh: '「帝都派了人守在關口，要過去得先過他那關。」', ja: '「帝都が関所に人を置いて、通る者の帳面を調べている。」', en: '"The Mint posted a man at the gate to check every ledger."' },
-      { zh: '「珠子連續撞得夠多，他就會放你走。」', ja: '「見るのは連鎖だ。続けて当てれば文句は言えん。」', en: '"He watches your combo. Keep hitting and he can\'t complain."' }
+      { zh: '「帝都派了一個人守在關口，你要先贏他才過得去。」', ja: '「帝都が関所に人を置いて、通る者の帳面を調べている。」', en: '"The Mint posted a man at the gate to check every ledger."' },
+      { zh: '「只要珠子連續撞到的次數夠多，他就沒話說了。」', ja: '「見るのは連鎖だ。続けて当てれば文句は言えん。」', en: '"He watches your combo. Keep hitting and he can\'t complain."' }
     ],
     [
-      { zh: '「這張設計圖，是你爺爺年輕時畫的。」', ja: '「これは爺さんが若い頃に描いた釘の図面だ。」', en: '"Your grandpa drew this pin chart when he was young."' },
-      { zh: '「你帶回東京吧，本來就是你們家的。」', ja: '「終わったら東京へ持って帰れ。お前のものだ。」', en: '"Take it back to Tokyo when you\'re done. It\'s yours."' }
+      { zh: '「這張彈珠台的設計圖，是你爺爺年輕的時候畫的。」', ja: '「これは爺さんが若い頃に描いた釘の図面だ。」', en: '"Your grandpa drew this pin chart when he was young."' },
+      { zh: '「你把圖帶回東京吧，這本來就是你們家的東西。」', ja: '「終わったら東京へ持って帰れ。お前のものだ。」', en: '"Take it back to Tokyo when you\'re done. It\'s yours."' }
     ],
     [
-      { zh: '「前六家都打電話來，問你到了沒。」', ja: '「六軒みんなから電話があったよ。もう着いたかって。」', en: '"All six shops called, asking if you\'d arrived."' },
-      { zh: '「過了這關，下一站就是你爺爺的店。」', ja: '「ここを抜ければ、次は爺さんの店だ。」', en: '"Get past this one, and next is your grandpa\'s parlor."' }
+      { zh: '「前面六家店的老闆都打電話來，問你到了沒有。」', ja: '「六軒みんなから電話があったよ。もう着いたかって。」', en: '"All six shops called, asking if you\'d arrived."' },
+      { zh: '「把這裡的債還清，下一站就是你爺爺的店了。」', ja: '「ここを抜ければ、次は爺さんの店だ。」', en: '"Get past this one, and next is your grandpa\'s parlor."' }
     ],
     [
-      { zh: '「燈籠三個月沒亮了。今天我替你點上。」', ja: '「提灯は三か月消えたままだった。今日はわしが灯そう。」', en: '"The lantern\'s been dark three months. I lit it for you today."' },
-      { zh: '「地契押在帝都的土藏裡。打贏他，就能拿回來。」', ja: '「権利書は帝都の土蔵の中だ。勝てば取り戻せる。」', en: '"The deed is locked in the Mint\'s storehouse. Win and it\'s yours."' }
+      { zh: '「店門口的燈籠三個月沒亮了，就等你回來點。」', ja: '「提灯は三か月消えたままだ。お前が灯すのを待っておるよ。」', en: '"The lantern\'s been dark three months. It\'s waiting for you."' },
+      { zh: '「店的地契被帝都的人鎖在倉庫裡，贏了他就能拿回來。」', ja: '「権利書は帝都の土蔵の中だ。勝てば取り戻せる。」', en: '"The deed is locked in the Mint\'s storehouse. Win and it\'s yours."' }
     ],
     [
-      { zh: '「總裁每週四都來，玩到打烊才走。」', ja: '「総裁は毎週木曜に来て、閉店まで打っていくの。」', en: '"The President comes every Thursday and plays till closing."' },
-      { zh: '「嘴上嫌彈珠台過時，自己倒是玩個不停。」', ja: '「手打ちの台は時代遅れだと言いながら、手は止めないのよ。」', en: '"He calls hand-set boards outdated, but he never stops playing."' }
+      { zh: '「造幣社的社長每個禮拜四都來打彈珠，打到打烊才走。」', ja: '「社長は毎週木曜に来て、閉店まで打っていくの。」', en: '"The President comes every Thursday and plays till closing."' },
+      { zh: '「他嘴巴上說彈珠台過時了，自己還不是一直打。」', ja: '「手打ちの台は時代遅れだと言いながら、手は止めないのよ。」', en: '"He calls hand-set boards outdated, but he never stops playing."' }
     ],
     [
-      { zh: '「九家都還清了？那就只剩你自己的了。」', ja: '「九軒とも返したか。なら、残るは君の店だけだ。」', en: '"Nine shops paid off? Then only yours is left."' },
-      { zh: '「這台也是你爺爺做的。四十年來，只有他贏過我。」', ja: '「この台も君の祖父が打った。四十年、私に勝ったのは彼だけだ。」', en: '"Your grandfather set this board too. In forty years, only he has beaten me."' }
+      { zh: '「前面九家的債，你都還清了？那就剩我手上這一家了。」', ja: '「九軒とも返したか。なら、残るは私が買ったこの一軒だけだ。」', en: '"Nine shops paid off? Then only this one, the one I bought, is left."' },
+      { zh: '「這台也是你爺爺做的。這四十年來，只有他贏過我。」', ja: '「この台も君の祖父が打った。四十年、私に勝ったのは彼だけだ。」', en: '"Your grandfather set this board too. In forty years, only he has beaten me."' }
     ]
   ];
   // 主線謎題：爺爺為什麼欠債。每區只多給一個線索，改台詞前先對這條線：
-  // 1 借據上有爺爺的印 → 2 他去想辦法 → 3 他帶印章出門 → 4 他是保人 → 5 有人把債買走 → 6 總裁四十年前輸給他
-  // → 7 他手抖、去不了 → 8 總裁寫信要再比 → 9 兩人都留了位子 → 10 那年有根釘子歪了，總裁等的就是這句話
+  // 1 借據上有爺爺的印 → 2 他去想辦法 → 3 他帶印章出門 → 4 他是保人 → 5 有人把債買走 → 6 社長四十年前輸給他
+  // → 7 他手抖、去不了 → 8 社長寫信要再比 → 9 兩人都留了位子 → 10 那年有根釘子歪了，社長等的就是這句話
   // say＝過關時老闆在結算畫面說的一句（依區內第幾關）；intro＝首領開場多的一句；after＝首領敗陣後的整段（重打只播 after 第一句）
   // after 的 by：bs 首領、sp 老闆、note 台子背面爺爺的字（直線 | 是木板上的換行，一行最多 5 字）；scene 見 story-art.js
   const CHAPTER_PLOT = {
     0: {
       say: [
-        { zh: '「珠子卡住，你爺爺就伸手拍台子，跟你一樣急。」', ja: '「玉が詰まると、爺さんはすぐ台を叩いてな。せっかちなとこ、そっくりだ。」', en: '"When a ball got stuck, your grandpa would slap the board. Impatient, like you."' },
-        { zh: '「這個御守，是你爺爺忘在我這裡的。你帶著吧。」', ja: '「このお守り、爺さんの忘れ物だ。持っていきな。」', en: '"Your grandpa left this charm here. You take it."' }
+        { zh: '「珠子一卡住，你爺爺就會動手拍機台，跟你一樣急性子。」', ja: '「玉が詰まると、爺さんはすぐ台を叩いてな。せっかちなとこ、そっくりだ。」', en: '"When a ball got stuck, your grandpa would slap the board. Impatient, like you."' },
+        { zh: '「這個御守是你爺爺上次忘在我店裡的，你帶走吧。」', ja: '「このお守り、爺さんの忘れ物だ。持っていきな。」', en: '"Your grandpa left this charm here. You take it."' }
       ],
-      intro: { zh: '「別怪我。收不到錢，總裁第一個找我算帳。」', ja: '「恨むなよ。取り立てられなきゃ、総裁に絞られるのは俺だ。」', en: '"Don\'t blame me. If I come back empty, the President takes it out on me."' },
+      intro: { zh: '「你別怪我，要是收不到錢，社長第一個罵的就是我。」', ja: '「恨むなよ。取り立てられなきゃ、社長に絞られるのは俺だ。」', en: '"Don\'t blame me. If I come back empty, the President takes it out on me."' },
       after: [
-        { by: 'bs', scene: 21, zh: '「好，博多的錢清了。這張借據還你們。」', ja: '「よし、博多の借金は済んだ。この借用書は返す。」', en: '"Fine. Hakata is paid up. Here\'s the loan paper back."' },
-        { by: 'bs', scene: 21, zh: '「奇怪，上面怎麼蓋著你爺爺店裡的印章？」', ja: '「妙だな。なぜ、お前の爺さんの店の判子が押してある？」', en: '"Odd. Why is your grandpa\'s shop seal on it?"' },
-        { by: 'sp', scene: 8, zh: '「他沒跟我說過……對了，他每次修完台，都在背面寫字。」', ja: '「聞いてないぞ……そういや、直すたび台の裏に何か書いてたな。」', en: '"He never told me... Come to think of it, he always wrote on the back of the board."' },
-        { by: 'note', scene: 22, zh: '老闆又請|我吃麵。|這台|不收錢。', ja: 'また麺を|ごちそうに|なった。|この台は、|お代なし。', en: 'He fed me noodles again. No charge for this one.' },
-        { by: 'sp', scene: 8, zh: '「……這老頭。今晚燈全點上，麵算我的！」', ja: '「……あの爺さんめ。今夜は灯を全部つけるぞ。麺はおごりだ！」', en: '"...That old man. Light every lantern tonight. Noodles are on me!"' }
+        { by: 'bs', scene: 21, zh: '「好，博多這家店的債還清了，這張借據還給你們。」', ja: '「よし、博多の借金は済んだ。この借用書は返す。」', en: '"Fine. Hakata is paid up. Here\'s the loan paper back."' },
+        { by: 'bs', scene: 21, zh: '「奇怪，這張借據上，怎麼會有你爺爺店裡的印章？」', ja: '「妙だな。なぜ、お前の爺さんの店の判子が押してある？」', en: '"Odd. Why is your grandpa\'s shop seal on it?"' },
+        { by: 'sp', scene: 8, zh: '「他沒跟我提過啊……對了，他每次修完，都會在機台背面寫字。」', ja: '「聞いてないぞ……そういや、直すたび台の裏に何か書いてたな。」', en: '"He never told me... Come to think of it, he always wrote on the back of the board."' },
+        { by: 'note', scene: 22, zh: '老闆又請|我吃麵，|這次修理|不收錢。', ja: 'また麺を|ごちそうに|なった。|この台は、|お代なし。', en: 'He fed me noodles again. No charge for this one.' },
+        { by: 'sp', scene: 8, zh: '「這個人真是的……今天晚上燈全部打開，吃麵都算我的！」', ja: '「……あの爺さんめ。今夜は灯を全部つけるぞ。麺はおごりだ！」', en: '"...That old man. Light every lantern tonight. Noodles are on me!"' }
       ]
     },
     1: {
       say: [
-        { zh: '「你爺爺說，零件擺在一起，才會互相幫忙。」', ja: '「部品は隣どうしに置くと助け合うって、お爺さんが言ってたよ。」', en: '"Your grandpa said parts help each other when they sit together."' },
-        { zh: '「他年輕時愛找人比賽，輸了還賴著不走。」', ja: '「若い頃は勝負好きでね。負けると帰らないの。」', en: '"He loved a match when he was young. If he lost, he wouldn\'t leave."' }
+        { zh: '「你爺爺說過，零件要擺得近一點，才會互相幫忙。」', ja: '「部品は隣どうしに置くと助け合うって、お爺さんが言ってたよ。」', en: '"Your grandpa said parts help each other when they sit together."' },
+        { zh: '「他年輕的時候很愛找人比賽，輸了還不肯回家。」', ja: '「若い頃は勝負好きでね。負けると帰らないの。」', en: '"He loved a match when he was young. If he lost, he wouldn\'t leave."' }
       ],
-      intro: { zh: '「我以前也是跑船的。欠債欠久了，就變成幫他們收。」', ja: '「俺も昔は船乗りさ。借金が返せず、取り立て役にされた。」', en: '"I was a sailor once. Owed them too long, so now I collect for them."' },
+      intro: { zh: '「我以前也是開船的，後來欠錢還不出來，只好幫他們收債。」', ja: '「俺も昔は船乗りさ。借金が返せず、取り立て役にされた。」', en: '"I was a sailor once. Owed them too long, so now I collect for them."' },
       after: [
-        { by: 'bs', scene: 21, zh: '「清了。……怪了，這張也蓋著同一個印章。」', ja: '「済んだよ。……妙だな、これにも同じ判子だ。」', en: '"Paid up. ...Strange. This one has the same seal."' },
-        { by: 'sp', scene: 31, zh: '「那年湯屋漏水，差點關門。後來錢突然就借到了。」', ja: '「雨漏りで店を閉めかけた年、急にお金が借りられたの。」', en: '"The year the roof leaked, we nearly closed. Then a loan just came through."' },
-        { by: 'note', scene: 22, zh: '湯屋漏水，|要修很久。|錢的事|我去想|辦法。', ja: '湯屋が|雨漏り。|お金は|私が何とか|する。', en: 'The bathhouse roof leaks. I will find the money.' },
-        { by: 'sp', scene: 11, zh: '「……原來是他想的辦法。今晚泡湯，不收你錢。」', ja: '「……あの人だったのね。今夜のお風呂は、お代はいらないよ。」', en: '"...So it was him. Tonight your bath is free."' }
+        { by: 'bs', scene: 21, zh: '「這筆也還清了。……怪了，這張借據也蓋著同一個印章。」', ja: '「済んだよ。……妙だな、これにも同じ判子だ。」', en: '"Paid up. ...Strange. This one has the same seal."' },
+        { by: 'sp', scene: 31, zh: '「有一年屋頂漏水，我差點把店收掉，後來突然就借到錢了。」', ja: '「雨漏りで店を閉めかけた年、急にお金が借りられたの。」', en: '"The year the roof leaked, we nearly closed. Then a loan just came through."' },
+        { by: 'note', scene: 22, zh: '湯屋漏水，|老闆娘沒錢|修屋頂。|我來幫她|想辦法。', ja: '湯屋が|雨漏り。|お金は|私が何とか|する。', en: 'The bathhouse roof leaks. I will find the money.' },
+        { by: 'sp', scene: 11, zh: '「原來是他在幫我……今天晚上你來泡湯，我不收錢。」', ja: '「……あの人だったのね。今夜のお風呂は、お代はいらないよ。」', en: '"...So it was him. Tonight your bath is free."' }
       ]
     },
     2: {
       say: [
-        { zh: '「師父說，零件夠好了，就大膽改下去。」', ja: '「いい部品ほど思い切って改造しろ。師匠の口ぐせだ。」', en: '"Master always said: when a part is good enough, be bold and rebuild it."' },
-        { zh: '「師父常說，珠子用久了，會認得主人。」', ja: '「玉は長く使うと持ち主を覚える。師匠がよく言ってた。」', en: '"Master used to say a marble you keep long enough learns its owner."' }
+        { zh: '「你爺爺說過，零件夠好的話，就放心拿去改造。」', ja: '「いい部品ほど思い切って改造しろ。師匠の口ぐせだ。」', en: '"Master always said: when a part is good enough, be bold and rebuild it."' },
+        { zh: '「他還說，同一顆珠子用久了，會越打越順手。」', ja: '「同じ玉を使い込むほど、手になじむ。爺さんがよく言ってた。」', en: '"He used to say: the longer you use a marble, the better it plays for you."' }
       ],
-      intro: { zh: '「這手勢……你跟誰學的？算了，先打再說。」', ja: '「その手つき……誰に習った？まあいい、まず打て。」', en: '"That grip... who taught you? Never mind. Play first."' },
+      intro: { zh: '「你打彈珠的手勢，是跟誰學的？算了，先打再說。」', ja: '「その手つき……誰に習った？まあいい、まず打て。」', en: '"That grip... who taught you? Never mind. Play first."' },
       after: [
-        { by: 'bs', scene: 32, zh: '「難怪眼熟。我打珠，也是你爺爺教的。」', ja: '「道理で見覚えがある。俺に打ち方を教えたのも、あの爺さんだ。」', en: '"No wonder. Your grandpa taught me to play, too."' },
-        { by: 'bs', scene: 21, zh: '「借據拿去。這個印我認得，是他的。」', ja: '「借用書だ。この判子は知ってる。爺さんのだ。」', en: '"Here\'s the loan paper. I know that seal. It\'s his."' },
-        { by: 'sp', scene: 32, zh: '「那天他帶著印章出門，只說去辦點小事。」', ja: '「あの日、師匠は判子を持って出た。ちょっと用事だ、とだけ。」', en: '"That day he left with his seal. \'A small errand,\' he said."' },
-        { by: 'note', scene: 22, zh: '徒弟要開|船塢，|沒人肯借。|我帶印章|去了。', ja: '弟子が|船を造る。|誰も貸さぬ。|判子を|持って行く。', en: 'My student wants a boatyard. No one will lend. I took my seal.' },
-        { by: 'sp', scene: 12, zh: '「師父……這哪裡是小事。」', ja: '「師匠……どこが、ちょっとの用事だ。」', en: '"Master... that was no small errand."' }
+        { by: 'bs', scene: 32, zh: '「難怪我覺得眼熟，我打彈珠也是你爺爺教的。」', ja: '「道理で見覚えがある。俺に打ち方を教えたのも、あの爺さんだ。」', en: '"No wonder. Your grandpa taught me to play, too."' },
+        { by: 'bs', scene: 21, zh: '「借據還你。這個印章我認得，是你爺爺的。」', ja: '「借用書だ。この判子は知ってる。爺さんのだ。」', en: '"Here\'s the loan paper. I know that seal. It\'s his."' },
+        { by: 'sp', scene: 32, zh: '「我想起來了，那天師父帶著印章出門，只說要去辦點小事。」', ja: '「あの日、師匠は判子を持って出た。ちょっと用事だ、とだけ。」', en: '"That day he left with his seal. \'A small errand,\' he said."' },
+        { by: 'note', scene: 22, zh: '徒弟想開|船塢，沒人|肯借他錢。|我去幫他|蓋章。', ja: '弟子が|船を造る。|誰も貸さぬ。|判子を|持って行く。', en: 'My student wants a boatyard. No one will lend. I took my seal.' },
+        { by: 'sp', scene: 12, zh: '「師父……這哪裡是小事啊。」', ja: '「師匠……どこが、ちょっとの用事だ。」', en: '"Master... that was no small errand."' }
       ]
     },
     3: {
       say: [
-        { zh: '「他不喝酒，每次來只點一壺熱茶。」', ja: '「お酒は飲まず、いつも熱いお茶を一つだけ。」', en: '"He never drank. Just one pot of hot tea, every time."' },
-        { zh: '「一聽見太鼓，他的手就跟著打拍子。」', ja: '「太鼓が聞こえると、あの方の手も拍子を取るんです。」', en: '"Whenever the drums started, his hands would keep the beat."' }
+        { zh: '「你爺爺不喝酒，每次來都只點一壺熱茶。」', ja: '「お酒は飲まず、いつも熱いお茶を一つだけ。」', en: '"He never drank. Just one pot of hot tea, every time."' },
+        { zh: '「只要聽到太鼓的聲音，他的手就會跟著打拍子。」', ja: '「太鼓が聞こえると、あの方の手も拍子を取るんです。」', en: '"Whenever the drums started, his hands would keep the beat."' }
       ],
-      intro: { zh: '「這間茶屋真漂亮。收掉以後，我要改成停車場。」', ja: '「いい茶屋だ。つぶしたら、駐車場にするつもりだよ。」', en: '"Lovely teahouse. Once it closes, I\'m making it a parking lot."' },
+      intro: { zh: '「這間茶屋很漂亮。不過等店收掉，我要把它改成停車場。」', ja: '「いい茶屋だ。つぶしたら、駐車場にするつもりだよ。」', en: '"Lovely teahouse. Once it closes, I\'m making it a parking lot."' },
       after: [
-        { by: 'bs', scene: 27, zh: '「願賭服輸。你看這裡，每一張的保人都是他。」', ja: '「負けは負けだ。ここを見ろ。どれも保証人は同じ男だ。」', en: '"A loss is a loss. Look here. Every loan has the same guarantor."' },
-        { by: 'sp', scene: 27, zh: '「保人，就是我還不出來，由他替我還。」', ja: '「保証人とは、私が返せない時、代わりに返す人のことです。」', en: '"A guarantor pays when I can\'t."' },
-        { by: 'note', scene: 22, zh: '她說撐|不下去了。|保人寫|我的名字。', ja: 'もう店を|続けられぬ|と言う。|保証人は|私でいい。', en: 'She says she cannot go on. Put my name as guarantor.' },
-        { by: 'sp', scene: 13, zh: '「我還以為，是我的茶好喝，人家才肯借我。」', ja: '「お茶がおいしいから貸してくれたのだと、思っていました。」', en: '"And I thought they lent it because my tea was good."' }
+        { by: 'bs', scene: 27, zh: '「好吧，我認輸。你看這些借據，保人全部都是你爺爺。」', ja: '「負けは負けだ。ここを見ろ。どれも保証人は同じ男だ。」', en: '"A loss is a loss. Look here. Every loan has the same guarantor."' },
+        { by: 'sp', scene: 27, zh: '「保人的意思是，如果我還不出錢，就由他來幫我還。」', ja: '「保証人とは、私が返せない時、代わりに返す人のことです。」', en: '"A guarantor pays when I can\'t."' },
+        { by: 'note', scene: 22, zh: '老闆娘說|她快撐|不下去了。|保人就寫|我的名字。', ja: 'もう店を|続けられぬ|と言う。|保証人は|私でいい。', en: 'She says she cannot go on. Put my name as guarantor.' },
+        { by: 'sp', scene: 13, zh: '「我一直以為是自己運氣好，才借得到錢，原來是因為他。」', ja: '「運よく借りられたのだと思っていました。あの方のおかげだったのですね。」', en: '"I thought I was just lucky to get that loan. It was him all along."' }
       ]
     },
     4: {
       say: [
-        { zh: '「他泡湯只泡五分鐘，說台子還在等他。」', ja: '「湯には五分しか入らん。台が待ってる、と言ってな。」', en: '"He\'d soak five minutes, then say the board was waiting."' },
-        { zh: '「他還欠我一盤棋，下到一半就走了。」', ja: '「将棋の勝負が途中でな。指しかけのまま帰りおった。」', en: '"He owes me a game of shogi. He left halfway through."' }
+        { zh: '「你爺爺泡湯只泡五分鐘，說還有彈珠台等著他修。」', ja: '「湯には五分しか入らん。台が待ってる、と言ってな。」', en: '"He\'d soak five minutes, then say the board was waiting."' },
+        { zh: '「他還欠我一盤棋，上次下到一半，人就走了。」', ja: '「将棋の勝負が途中でな。指しかけのまま帰りおった。」', en: '"He owes me a game of shogi. He left halfway through."' }
       ],
-      intro: { zh: '「我只看數字，不看人情。」', ja: '「私は数字だけを見る。情けは帳面に載らん。」', en: '"I look at numbers. Not at people."' },
+      intro: { zh: '「我只看帳本上的數字，不跟人講交情。」', ja: '「私は数字だけを見る。情けは帳面に載らん。」', en: '"I look at numbers. Not at people."' },
       after: [
-        { by: 'bs', scene: 28, zh: '「數字沒錯。不過這些債，本來不是帝都的。」', ja: '「数字は合っている。だが、この借金は元々帝都のものではない。」', en: '"The numbers are right. But these debts weren\'t the Mint\'s at first."' },
-        { by: 'bs', scene: 28, zh: '「是有人一張一張，全部買了下來。」', ja: '「誰かが一枚ずつ、全部買い集めたのだ。」', en: '"Someone bought them up, one paper at a time."' },
-        { by: 'sp', scene: 34, zh: '「買別人欠的錢？這個人到底想要什麼？」', ja: '「人の借金を買う？いったい何が欲しいんだ。」', en: '"Buying other people\'s debts? What does he want?"' },
-        { by: 'note', scene: 22, zh: '今天有人|來買借據，|每一張|都要。|我不放心。', ja: '借用書を|買う男が|来た。|全部|欲しいと。', en: 'A man came to buy the loan papers. All of them. I worry.' },
-        { by: 'sp', scene: 14, zh: '「原來那盤棋，他是為了這件事才走的。」', ja: '「あの日、指しかけで帰ったのは、このことだったか。」', en: '"So that\'s why he left our game."' }
+        { by: 'bs', scene: 28, zh: '「金額沒錯。不過這些老店，一開始不是跟帝都借錢的。」', ja: '「数字は合っている。だが、この借金は元々帝都のものではない。」', en: '"The numbers are right. But these debts weren\'t the Mint\'s at first."' },
+        { by: 'bs', scene: 28, zh: '「是後來有人把借據一張一張買走，帝都才變成債主。」', ja: '「誰かが一枚ずつ、全部買い集めたのだ。」', en: '"Someone bought them up, one paper at a time."' },
+        { by: 'sp', scene: 34, zh: '「花錢去買別人的借據？這個人到底想做什麼？」', ja: '「人の借金を買う？いったい何が欲しいんだ。」', en: '"Buying other people\'s debts? What does he want?"' },
+        { by: 'note', scene: 22, zh: '最近有人|到處在買|大家的|借據，我|不太放心。', ja: '借用書を|買う男が|来た。|全部|欲しいと。', en: 'A man came to buy the loan papers. All of them. I worry.' },
+        { by: 'sp', scene: 14, zh: '「原來那天他棋下到一半就走，是在擔心這件事。」', ja: '「あの日、指しかけで帰ったのは、このことだったか。」', en: '"So that\'s why he left our game."' }
       ]
     },
     5: {
       say: [
-        { zh: '「他很怕冷，卻每年冬天都來。」', ja: '「寒がりのくせに、毎年冬に来るんだ。」', en: '"He hated the cold, yet he came every winter."' },
-        { zh: '「他削木頭不用尺，手一摸就知道。」', ja: '「あの人は物差しを使わん。手で触れば分かるんだ。」', en: '"He never used a ruler. One touch and he knew."' }
+        { zh: '「你爺爺明明很怕冷，還是每年冬天都來。」', ja: '「寒がりのくせに、毎年冬に来るんだ。」', en: '"He hated the cold, yet he came every winter."' },
+        { zh: '「他削木頭不用拿尺，用手摸一摸就知道多長。」', ja: '「あの人は物差しを使わん。手で触れば分かるんだ。」', en: '"He never used a ruler. One touch and he knew."' }
       ],
-      intro: { zh: '「我不喜歡這份差事。可是山上沒有別的工作。」', ja: '「好きでやってるわけじゃない。山には他に仕事がないんだ。」', en: '"I don\'t like this job. There\'s no other work up here."' },
+      intro: { zh: '「我也不喜歡幫人收債，可是山上找不到別的工作。」', ja: '「好きでやってるわけじゃない。山には他に仕事がないんだ。」', en: '"I don\'t like this job. There\'s no other work up here."' },
       after: [
-        { by: 'bs', scene: 26, zh: '「總裁年輕的時候，在這裡跟人比過一場。」', ja: '「総裁は若い頃、ここで勝負をしたことがある。」', en: '"When he was young, the President played a match here."' },
-        { by: 'bs', scene: 26, zh: '「他輸了，一個人在雪地裡站到天亮。」', ja: '「負けてな。朝まで一人、雪の中に立っていた。」', en: '"He lost. He stood alone in the snow till morning."' },
-        { by: 'sp', scene: 26, zh: '「贏他的那個人，就是你爺爺。」', ja: '「その時勝ったのが、お前の爺さんだ。」', en: '"The one who beat him was your grandpa."' },
-        { by: 'note', scene: 22, zh: '那個年輕人|又寫信來，|要我再|比一場。', ja: 'あの若者|から|また手紙。|もう一度|勝負を、と。', en: 'That young man wrote again. He wants a rematch.' },
-        { by: 'sp', scene: 15, zh: '「他提過有人寫信來，就是不肯說是誰。」', ja: '「手紙が来るとは言ってた。誰からかは、言わなかったな。」', en: '"He mentioned letters. He never said who sent them."' }
+        { by: 'bs', scene: 26, zh: '「我們社長年輕的時候，在這裡跟人比過一場彈珠。」', ja: '「社長は若い頃、ここで勝負をしたことがある。」', en: '"When he was young, the President played a match here."' },
+        { by: 'bs', scene: 26, zh: '「他輸了以後很不甘心，一個人在雪地裡站到天亮。」', ja: '「負けてな。朝まで一人、雪の中に立っていた。」', en: '"He lost. He stood alone in the snow till morning."' },
+        { by: 'sp', scene: 26, zh: '「那時候贏他的人，就是你爺爺。」', ja: '「その時勝ったのが、お前の爺さんだ。」', en: '"The one who beat him was your grandpa."' },
+        { by: 'note', scene: 22, zh: '當年輸我的|那個人又|寫信來，說|想要再比|一場。', ja: 'あの若者|から|また手紙。|もう一度|勝負を、と。', en: 'That young man wrote again. He wants a rematch.' },
+        { by: 'sp', scene: 15, zh: '「他提過有人一直寫信來，我問是誰，他都不肯說。」', ja: '「手紙が来るとは言ってた。誰からかは、言わなかったな。」', en: '"He mentioned letters. He never said who sent them."' }
       ]
     },
     6: {
       say: [
-        { zh: '「他的懷錶慢了五分鐘，就是不肯調。」', ja: '「あの人の懐中時計は五分遅れ。直させてくれないんだ。」', en: '"His watch ran five minutes slow. He wouldn\'t let me fix it."' },
-        { zh: '「他說慢五分鐘，就能多打一顆珠子。」', ja: '「五分遅れなら、もう一玉打てるだろう、とさ。」', en: '"\'Five minutes slow,\' he said, \'is one more ball.\'"' }
+        { zh: '「你爺爺的懷錶慢了五分鐘，我要幫他調，他都不肯。」', ja: '「あの人の懐中時計は五分遅れ。直させてくれないんだ。」', en: '"His watch ran five minutes slow. He wouldn\'t let me fix it."' },
+        { zh: '「他說錶慢五分鐘，就可以多打一顆珠子再回家。」', ja: '「五分遅れなら、もう一玉打てるだろう、とさ。」', en: '"\'Five minutes slow,\' he said, \'is one more ball.\'"' }
       ],
-      intro: { zh: '「半年快到了。總裁天天問我，你走到哪裡了。」', ja: '「半年の期限が近い。総裁は毎日、お前の居場所を聞いてくる。」', en: '"Six months are nearly up. The President asks about you every day."' },
+      intro: { zh: '「還錢的期限快到了，社長每天都在問我，你走到哪裡了。」', ja: '「半年の期限が近い。社長は毎日、お前の居場所を聞いてくる。」', en: '"Six months are nearly up. The President asks about you every day."' },
       after: [
-        { by: 'bs', scene: 36, zh: '「總裁總是說，時間一到，你爺爺就會來找他。」', ja: '「期限が来れば、祖父さんの方から来る。総裁はそう言っていた。」', en: '"He always said your grandpa would come to him when time ran out."' },
-        { by: 'sp', scene: 36, zh: '「他去不了。那陣子，他連錶都拿不穩。」', ja: '「行けなかったんだ。あの頃は、時計も持てないほどだった。」', en: '"He couldn\'t. By then he could barely hold his watch."' },
-        { by: 'note', scene: 22, zh: '手開始|抖了。|這件事別讓|孫子知道。', ja: '手が震え|始めた。|孫には|言わないで|くれ。', en: 'My hands have started to shake. Do not tell my grandkid.' },
-        { by: 'sp', scene: 16, zh: '「他叫我別告訴你。現在，可以說了。」', ja: '「お前には言うなと頼まれてた。もう、いいだろう。」', en: '"He asked me not to tell you. I think now I can."' }
+        { by: 'bs', scene: 36, zh: '「社長以前常說，等期限快到了，你爺爺就會去找他。」', ja: '「期限が来れば、祖父さんの方から来る。社長はそう言っていた。」', en: '"He always said your grandpa would come to him when time ran out."' },
+        { by: 'sp', scene: 36, zh: '「他就算想去也去不了。那時候他手抖得連錶都拿不住。」', ja: '「行けなかったんだ。あの頃は、時計も持てないほどだった。」', en: '"He couldn\'t. By then he could barely hold his watch."' },
+        { by: 'note', scene: 22, zh: '我的手|開始會抖。|這件事|先不要讓|孫子知道。', ja: '手が震え|始めた。|孫には|言わないで|くれ。', en: 'My hands have started to shake. Do not tell my grandkid.' },
+        { by: 'sp', scene: 16, zh: '「他叫我不要跟你說。不過，我想現在應該讓你知道了。」', ja: '「お前には言うなと頼まれてた。もう、いいだろう。」', en: '"He asked me not to tell you. I think now I can."' }
       ]
     },
     7: {
       say: [
-        { zh: '「門口的燈籠，他每天都自己擦。」', ja: '「店先の提灯は、毎日自分で拭いておったよ。」', en: '"He wiped that lantern himself, every single day."' },
-        { zh: '「你小時候坐在櫃檯後面，幫他數珠子。」', ja: '「小さい頃のお前は、帳場の奥で玉を数えておったな。」', en: '"When you were little, you sat behind the counter counting marbles for him."' }
+        { zh: '「門口的燈籠，你爺爺每天都自己擦。」', ja: '「店先の提灯は、毎日自分で拭いておったよ。」', en: '"He wiped that lantern himself, every single day."' },
+        { zh: '「你小時候都坐在櫃檯後面，幫他數彈珠，還記得嗎？」', ja: '「小さい頃のお前は、帳場の奥で玉を数えておったな。」', en: '"When you were little, you sat behind the counter counting marbles for him."' }
       ],
-      intro: { zh: '「這道門，已經三個月沒有人來敲了。」', ja: '「この扉を叩く者は、三か月ぶりだ。」', en: '"No one has knocked on this door in three months."' },
+      intro: { zh: '「這三個月來，你是第一個來敲門的人。」', ja: '「この扉を叩く者は、三か月ぶりだ。」', en: '"No one has knocked on this door in three months."' },
       after: [
-        { by: 'bs', scene: 24, zh: '「地契拿去，店是你的。裡面還有一疊信。」', ja: '「権利書だ。店はお前のもの。中に手紙の束もあるぞ。」', en: '"Take the deed. The parlor is yours. There\'s a pile of letters, too."' },
-        { by: 'bs', scene: 24, zh: '「全是總裁寫的。每一封都說，再比一場。」', ja: '「全部、総裁からだ。どれにも、もう一度勝負を、とある。」', en: '"All from the President. Every one asks for a rematch."' },
-        { by: 'sp', scene: 24, zh: '「你爺爺每封都看，可是一封也沒回。」', ja: '「爺さんは全部読んでおった。だが、一通も返さなんだ。」', en: '"Your grandpa read every one. He never answered."' },
-        { by: 'note', scene: 22, zh: '他要的|不是錢。|我該早點|去陪他|打一場。', ja: '金が欲しい|のでは|ない。|早く打ちに|行けば。', en: 'He never wanted money. I should have gone to play him.' },
-        { by: 'sp', scene: 17, zh: '「店回來了。不過，你還想去見那個人吧？」', ja: '「店は戻った。だが、あの男に会いに行くんだろう？」', en: '"The shop is yours again. But you still want to meet him, don\'t you?"' }
+        { by: 'bs', scene: 24, zh: '「地契還你，這家店是你的了。裡面還有一疊信，也拿去吧。」', ja: '「権利書だ。店はお前のもの。中に手紙の束もあるぞ。」', en: '"Take the deed. The parlor is yours. There\'s a pile of letters, too."' },
+        { by: 'bs', scene: 24, zh: '「信都是我們社長寫的，每一封都說，想再跟你爺爺比一場。」', ja: '「全部、社長からだ。どれにも、もう一度勝負を、とある。」', en: '"All from the President. Every one asks for a rematch."' },
+        { by: 'sp', scene: 24, zh: '「你爺爺每一封都看了，可是從來沒有回信。」', ja: '「爺さんは全部読んでおった。だが、一通も返さなんだ。」', en: '"Your grandpa read every one. He never answered."' },
+        { by: 'note', scene: 22, zh: '他不是|想要錢，|只是想再|比一場。|我該早點去。', ja: '金が欲しい|のでは|ない。|早く打ちに|行けば。', en: 'He never wanted money. I should have gone to play him.' },
+        { by: 'sp', scene: 17, zh: '「店已經拿回來了。不過，你還是想去見見那個社長吧？」', ja: '「店は戻った。だが、あの男に会いに行くんだろう？」', en: '"The shop is yours again. But you still want to meet him, don\'t you?"' }
       ]
     },
     8: {
       say: [
-        { zh: '「他來修台都走後門，說怕弄髒地毯。」', ja: '「直しに来る時は裏口から。絨毯を汚すから、ですって。」', en: '"He always came in the back. Didn\'t want to dirty the carpet."' },
-        { zh: '「他都是週五來，總裁是週四。就差一天。」', ja: '「あの人は金曜、総裁は木曜。たった一日違いなの。」', en: '"He came on Fridays. The President, Thursdays. One day apart."' }
+        { zh: '「你爺爺來修機台都走後門，說怕把地毯踩髒。」', ja: '「直しに来る時は裏口から。絨毯を汚すから、ですって。」', en: '"He always came in the back. Didn\'t want to dirty the carpet."' },
+        { zh: '「他都禮拜五來，那個社長都禮拜四來，剛好差一天。」', ja: '「あの人は金曜、社長は木曜。たった一日違いなの。」', en: '"He came on Fridays. The President, Thursdays. One day apart."' }
       ],
-      intro: { zh: '「買債、賣債，這一行我最熟。」', ja: '「借金の売り買いなら、俺が一番くわしい。」', en: '"Buying debts, selling debts. Nobody knows the trade better."' },
+      intro: { zh: '「買賣別人的借據這種事，沒有人比我更內行。」', ja: '「借金の売り買いなら、俺が一番くわしい。」', en: '"Buying debts, selling debts. Nobody knows the trade better."' },
       after: [
-        { by: 'bs', scene: 28, zh: '「那些債，是我替總裁一張一張買來的。」', ja: '「あの借金は、俺が総裁のために一枚ずつ買い集めた。」', en: '"I bought those debts for the President, one by one."' },
-        { by: 'bs', scene: 38, zh: '「他不問賺多少，只問那個人什麼時候來。」', ja: '「儲けは聞かない。あの人はいつ来る、それだけだ。」', en: '"He never asked about profit. Only when that man would come."' },
-        { by: 'sp', scene: 25, zh: '「他每個週四都坐這裡，旁邊的位子空著。」', ja: '「木曜はいつもここ。隣の席は、空けたままなの。」', en: '"Every Thursday he sits here and keeps the next seat empty."' },
-        { by: 'note', scene: 22, zh: '這台我做了|兩個位子。|哪天他來，|就一起打。', ja: 'この台は|二人掛け。|いつか彼と|並んで|打とう。', en: 'I built this one with two seats. If he comes, we will play.' },
-        { by: 'sp', scene: 18, zh: '「兩個人都留了位子，就是沒碰上面。」', ja: '「二人とも席を空けていたのに、会えなかったのね。」', en: '"They both saved a seat. They just never met."' }
+        { by: 'bs', scene: 28, zh: '「那些老店的借據，都是我幫社長一張一張買回來的。」', ja: '「あの借金は、俺が社長のために一枚ずつ買い集めた。」', en: '"I bought those debts for the President, one by one."' },
+        { by: 'bs', scene: 38, zh: '「他從來不問可以賺多少，只問你爺爺什麼時候會來。」', ja: '「儲けは聞かない。あの人はいつ来る、それだけだ。」', en: '"He never asked about profit. Only when that man would come."' },
+        { by: 'sp', scene: 25, zh: '「他每個禮拜四都坐這裡，旁邊的位子都不讓別人坐。」', ja: '「木曜はいつもここ。隣の席は、空けたままなの。」', en: '"Every Thursday he sits here and keeps the next seat empty."' },
+        { by: 'note', scene: 22, zh: '這台能坐|兩個人。|哪天他來，|我們就能|一起打。', ja: 'この台は|二人掛け。|いつか彼と|並んで|打とう。', en: 'I built this one with two seats. If he comes, we will play.' },
+        { by: 'sp', scene: 18, zh: '「他們兩個都幫對方留了位子，卻一次也沒遇到。」', ja: '「二人とも席を空けていたのに、会えなかったのね。」', en: '"They both saved a seat. They just never met."' }
       ]
     },
     9: {
       say: [
-        { zh: '「這個聲音……跟四十年前一模一樣。」', ja: '「この音だ……四十年前と、少しも変わらん。」', en: '"That sound... It hasn\'t changed in forty years."' },
-        { zh: '「你也是先看釘子再打。他就是這樣。」', ja: '「君も打つ前に釘を見るのか。彼もそうだった。」', en: '"You study the pins first. So did he."' }
+        { zh: '「這個彈珠的聲音，跟四十年前一模一樣。」', ja: '「この音だ……四十年前と、少しも変わらん。」', en: '"That sound... It hasn\'t changed in forty years."' },
+        { zh: '「你也是先看釘子再打啊，你爺爺以前也是這樣。」', ja: '「君も打つ前に釘を見るのか。彼もそうだった。」', en: '"You study the pins first. So did he."' }
       ],
-      intro: { zh: '「我等的人不是你。不過，來了就打吧。」', ja: '「待っていたのは君ではない。だが、来たなら打とう。」', en: '"You\'re not the one I waited for. But you\'re here. Let\'s play."' },
+      intro: { zh: '「我等的人不是你。不過既然來了，就跟我打一場吧。」', ja: '「待っていたのは君ではない。だが、来たなら打とう。」', en: '"You\'re not the one I waited for. But you\'re here. Let\'s play."' },
       after: [
-        { by: 'bs', scene: 39, zh: '「……你跟你爺爺，打法一模一樣。」', ja: '「……打ち方が、祖父さんにそっくりだ。」', en: '"...You play just like your grandfather."' },
-        { by: 'bs', scene: 28, zh: '「我買下那些債，只是想逼他再來一次。」', ja: '「借金を買ったのは、もう一度彼に来てほしかったからだ。」', en: '"I bought those debts to make him come back. That\'s all."' },
-        { by: 'bs', scene: 25, zh: '「結果，我等到的是他過世的消息。」', ja: '「だが届いたのは、彼が亡くなったという知らせだった。」', en: '"What came instead was the news that he had died."' },
-        { by: 'note', scene: 22, zh: '那年有根|釘子歪了，|我只是|運氣好。|下次|換他贏。', ja: 'あの時、|釘が一本|曲がってた。|運がよかった|だけだ。', en: 'One pin was bent that day. I just got lucky. Next time he wins.' },
-        { by: 'bs', scene: 26, zh: '「……這句話，我等了四十年。」', ja: '「……その一言を、四十年待っていた。」', en: '"...I waited forty years to hear that."' }
+        { by: 'bs', scene: 39, zh: '「我輸了……你打彈珠的樣子，真的很像你爺爺。」', ja: '「……打ち方が、祖父さんにそっくりだ。」', en: '"...You play just like your grandfather."' },
+        { by: 'bs', scene: 28, zh: '「我會買下那些借據，只是想逼他出來，再跟我比一場。」', ja: '「借金を買ったのは、もう一度彼に来てほしかったからだ。」', en: '"I bought those debts to make him come back. That\'s all."' },
+        { by: 'bs', scene: 25, zh: '「結果我沒有等到他，只等到他過世的消息。」', ja: '「だが届いたのは、彼が亡くなったという知らせだった。」', en: '"What came instead was the news that he had died."' },
+        { by: 'note', scene: 22, zh: '那年有一根|釘子歪了，|我才會贏。|下次應該|換他贏。', ja: 'あの時、|釘が一本|曲がってた。|運がよかった|だけだ。', en: 'One pin was bent that day. I just got lucky. Next time he wins.' },
+        { by: 'bs', scene: 26, zh: '「原來是釘子歪了……那一場我想了四十年，一直想不通。」', ja: '「釘が曲がっていたのか……なぜ負けたのか、四十年考え続けていた。」', en: '"So the nail was crooked... Forty years I wondered why I lost."' }
       ]
     }
   };
@@ -798,7 +798,7 @@
   function bossWho(ch) {
     const ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0], rg = x => String(x).split(/[·・.]/).pop().trim(), n = T(CHAPTER_STORY[ch], 'boss');
     if (ch === 9) return n;
-    return L(`帝都收錢的人・${n}`, `帝都の取り立て人・${n}`, `Mint Collector: ${n}`);
+    return L(`帝都的收債人・${n}`, `帝都の取り立て人・${n}`, `Mint Collector: ${n}`);
   }
   // 旅途一幕的台詞：旁白一句，接著引路人開口
   function chapterJourneyLines(ch) {
@@ -812,66 +812,66 @@
   // 序章與結局（bg = 背景用哪一區的遠景；who 空白 = 旁白）
   // 劇情主線（2026-12-15 重寫，使用者：「劇情仍然相當奇怪」）。一條規則貫穿全部，改台詞前先對這三句：
   // 帝都是債主、十家店都欠錢；在那家的台上賺夠就還清；十台都是爺爺做的，首領都是帝都派來收錢的人。
-  // 每句 25 字內，一句只講一件事，要像人會講的話（「帳單是一台一台打平的」這種句子被使用者退過）。
+  // 每句 32 字內，像熟人在跟你說話：講清楚是誰、什麼東西（別只寫「他」「這台」「這句話」），不寫格言（「帳單是一台一台打平的」這種句子被使用者退過）。
   const STORY_PROLOGUE = [
     { scene: 1, bg: 7, zh: '爺爺過世了，留給你一間彈珠店，還有一大筆債。', ja: '祖父が遺したのは、浅草の遊技場と、返しきれない請求書だった。', en: 'Grandpa left you his Asakusa parlor, and a bill you cannot pay.' },
-    { scene: 2, bg: 7, zh: '債主是帝都造幣社。半年內還不出來，店就變成他們的。', ja: '貸し主は帝都造幣社。半年で返せなければ、店は彼らのものになる。', en: 'The lender is the Imperial Mint. Six months, or they take the shop.' },
-    { scene: 3, bg: 7, zh: '可是爺爺一輩子省吃儉用，怎麼會欠這麼多？', ja: 'けれど祖父は、ずっと質素に暮らしていた。なぜ、こんな借金を？', en: 'But Grandpa never wasted a coin. How did he owe so much?' },
-    { scene: 6, bg: 7, zh: '其他老店也欠他們錢，一家一家關門，現在只剩十家。', ja: '同じ借金を抱え、まだ開いている老舗は全国で十軒だけ。', en: 'Across Japan, only ten old shops with the same debt are still open.' },
-    { scene: 3, bg: 7, zh: '這十家的彈珠台，全都是爺爺做的。', ja: '十軒の台はどれも、祖父が自分の手で釘を打ったもの。', en: 'Grandpa set the pins on every one of their boards by hand.' },
-    { scene: 7, bg: 7, zh: '用店裡的彈珠台把錢賺回來，就能幫那家店還清。', ja: 'その店の台で請求分を稼げば、その店の借金は消える。', en: 'Earn the bill on a shop\'s board, and that shop\'s debt is paid.' },
-    { scene: 23, bg: 0, zh: '所以你決定，一家一家去幫忙。第一站是博多。', ja: '十軒を、一軒ずつ。最初は博多。', en: 'Ten shops, one at a time. First stop: Hakata.' },
-    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你就是他的孫子？來，先打一台給我看看。」', ja: '「あの人の孫か。よし、一台打ってみせな。」', en: '"You\'re his grandkid? Good. Show me a board."' }
+    { scene: 2, bg: 7, zh: '債主是帝都造幣社。半年內沒有還清，店就會變成他們的。', ja: '貸し主は帝都造幣社。半年で返せなければ、店は彼らのものになる。', en: 'The lender is the Imperial Mint. Six months, or they take the shop.' },
+    { scene: 3, bg: 7, zh: '可是爺爺一輩子省吃儉用，怎麼會欠這麼多錢？', ja: 'けれど祖父は、ずっと質素に暮らしていた。なぜ、こんな借金を？', en: 'But Grandpa never wasted a coin. How did he owe so much?' },
+    { scene: 6, bg: 7, zh: '很多老店也欠他們錢，一家一家倒了，現在全國只剩十家。', ja: '同じ借金を抱え、まだ開いている老舗は全国で十軒だけ。', en: 'Across Japan, only ten old shops with the same debt are still open.' },
+    { scene: 3, bg: 7, zh: '這十家店裡的彈珠台，全部都是爺爺親手做的。', ja: '十軒の台はどれも、祖父が自分の手で釘を打ったもの。', en: 'Grandpa set the pins on every one of their boards by hand.' },
+    { scene: 7, bg: 7, zh: '只要在店裡的彈珠台上賺到夠多的錢，就能幫那家店還債。', ja: 'その店の台で請求分を稼げば、その店の借金は消える。', en: 'Earn the bill on a shop\'s board, and that shop\'s debt is paid.' },
+    { scene: 23, bg: 0, zh: '所以你決定一家一家去幫忙，第一站是博多。', ja: '十軒を、一軒ずつ。最初は博多。', en: 'Ten shops, one at a time. First stop: Hakata.' },
+    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你就是老師傅的孫子吧？來，先打一場給我看看。」', ja: '「あの人の孫か。よし、一台打ってみせな。」', en: '"You\'re his grandkid? Good. Show me a board."' }
   ];
   const STORY_EPILOGUE = [
-    { bg: 9, zh: '十家店的錢，全部還清了。', ja: '十軒の借金は、すべて返し終えた。', en: 'All ten debts are paid.' },
-    { scene: 27, bg: 9, zh: '爺爺自己一毛錢也沒借。他是替大家蓋了章。', ja: '祖父は一銭も借りていなかった。みんなの保証人になっただけだった。', en: 'Grandpa never borrowed a coin. He only signed for everyone else.' },
-    { bg: 9, face: 'bs9', whoZh: '帝都造幣總裁', whoJa: '帝都造幣総裁', whoEn: 'Mint President', zh: '「店都還給你們。……以後我可以去你店裡玩嗎？」', ja: '「店は返そう。……今度、君の店に打ちに行ってもいいか。」', en: '"Keep your shops. ...May I come play at yours sometime?"' },
-    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「麵幫你留著，回來的時候記得來吃。」', ja: '「麺は取っておく。帰りに寄っていけ。」', en: '"I\'m saving you a bowl. Stop by on your way home."' },
-    { scene: 20, bg: 7, zh: '今天晚上，十家老店都開著燈。', ja: '十軒の老舗に、今夜も灯がともる。', en: 'Tonight, the lights are on in all ten shops.' },
-    { scene: 20, bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「你爺爺的位子，現在是你的了。」', ja: '「爺さんの席は、もうお前のものだ。」', en: '"Your grandpa\'s seat is yours now."' },
-    { scene: 29, bg: 7, zh: '最裡面那一台，前面放了兩張椅子。', ja: '一番奥の台には、椅子が二つ並んでいる。', en: 'At the board in the back, there are two chairs.' },
-    { scene: 20, bg: 7, zh: '爺爺的店，又開門了。', ja: '祖父の店が、また開いた。', en: 'Grandpa\'s parlor is open again.' }
+    { bg: 9, zh: '十家店的債，全部都還清了。', ja: '十軒の借金は、すべて返し終えた。', en: 'All ten debts are paid.' },
+    { scene: 27, bg: 9, zh: '爺爺自己一毛錢都沒有借，他只是幫大家當保人。', ja: '祖父は一銭も借りていなかった。みんなの保証人になっただけだった。', en: 'Grandpa never borrowed a coin. He only signed for everyone else.' },
+    { bg: 9, face: 'bs9', whoZh: '帝都造幣社長', whoJa: '帝都造幣社長', whoEn: 'Mint President', zh: '「這家店也還給你們。以後，我可以去你店裡打彈珠嗎？」', ja: '「店は返そう。……今度、君の店に打ちに行ってもいいか。」', en: '"Keep your shops. ...May I come play at yours sometime?"' },
+    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「我幫你留了一碗麵，回來的時候記得來吃啊。」', ja: '「麺は取っておく。帰りに寄っていけ。」', en: '"I\'m saving you a bowl. Stop by on your way home."' },
+    { scene: 20, bg: 7, zh: '那天晚上，十家老店的燈都亮著。', ja: '十軒の老舗に、今夜も灯がともる。', en: 'Tonight, the lights are on in all ten shops.' },
+    { scene: 20, bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「你爺爺的這家店，以後就交給你了。」', ja: '「爺さんの店は、これからお前に任せたぞ。」', en: '"Your grandpa\'s parlor is in your hands now."' },
+    { scene: 29, bg: 7, zh: '店裡最後面的那台彈珠台，前面擺著兩張椅子。', ja: '一番奥の台には、椅子が二つ並んでいる。', en: 'At the board in the back, there are two chairs.' },
+    { scene: 20, bg: 7, zh: '爺爺的店，又開門做生意了。', ja: '祖父の店が、また開いた。', en: 'Grandpa\'s parlor is open again.' }
   ];
-  // 終章「兩張椅子」：打通三十關後，跟總裁補打四十年前約好的那一場。輸贏平手各有結尾，第一次遇到才自動播
+  // 終章「兩張椅子」：打通三十關後，跟社長補打四十年前約好的那一場。輸贏平手各有結尾，第一次遇到才自動播
   const CHAIRS_ID = 100;
-  const CHAIRS_BOSS = { face: 'bs9', whoZh: '帝都造幣總裁', whoJa: '帝都造幣総裁', whoEn: 'Mint President' };
+  const CHAIRS_BOSS = { face: 'bs9', whoZh: '帝都造幣社長', whoJa: '帝都造幣社長', whoEn: 'Mint President' };
   const CHAIRS_ELDER = { face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder' };
-  const CHAIRS_NOTE = { note: 1, scene: 22, bg: 7, zh: '哪天兩張|椅子|都坐滿，|這台才算|做完。', ja: '二つの|椅子が|埋まったら、|この台は|完成だ。', en: 'The day both chairs are full, this board is finished.' };
+  const CHAIRS_NOTE = { note: 1, scene: 22, bg: 7, zh: '等兩張椅子|都有人坐，|這台彈珠台|才算真的|做好了。', ja: '二つの|椅子が|埋まったら、|この台は|完成だ。', en: 'The day both chairs are full, this board is finished.' };
   const CHAIRS_STORY = {
     intro: [
-      { scene: 20, bg: 7, zh: '店快打烊的時候，門口來了一個人。', ja: '店じまいの少し前、入口に男が一人立っていた。', en: 'Just before closing, a man appears at the door.' },
-      { ...CHAIRS_BOSS, scene: 20, bg: 7, zh: '「我說過，想來你店裡玩。」', ja: '「君の店に打ちに行くと、言っただろう。」', en: '"I told you I\'d like to come and play."' },
-      { ...CHAIRS_ELDER, scene: 25, bg: 7, zh: '「坐裡面那台吧。他做了兩個位子，從來沒坐滿過。」', ja: '「奥の台へどうぞ。席は二つ作ったのに、埋まったことがなくてね。」', en: '"Take the board in the back. He built it for two, but both seats were never filled."' },
-      { ...CHAIRS_BOSS, scene: 25, bg: 7, zh: '「……中間這根釘子，是歪的。」', ja: '「……真ん中の釘が、曲がっている。」', en: '"...The nail in the middle. It\'s crooked."' },
-      { ...CHAIRS_ELDER, scene: 26, bg: 7, zh: '「他修了一輩子釘子，就這根不准人動。」', ja: '「一生釘を直してきた人が、これだけは誰にも触らせなかった。」', en: '"He fixed nails all his life. This one, he let nobody touch."' },
-      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「那就照那年的樣子打。三回合，先贏兩回合。」', ja: '「なら、あの年のまま打とう。三回勝負、二本先取だ。」', en: '"Then we play it the way it was. Three rounds, first to two."' }
+      { scene: 20, bg: 7, zh: '店快要打烊的時候，門口來了一個人。', ja: '店じまいの少し前、入口に男が一人立っていた。', en: 'Just before closing, a man appears at the door.' },
+      { ...CHAIRS_BOSS, scene: 20, bg: 7, zh: '「我上次說過，想來你店裡打彈珠。」', ja: '「君の店に打ちに行くと、言っただろう。」', en: '"I told you I\'d like to come and play."' },
+      { ...CHAIRS_ELDER, scene: 25, bg: 7, zh: '「坐最裡面那台吧。那是雙人台，可是一直沒有人陪老師傅打。」', ja: '「奥の台へどうぞ。二人用なのに、相手がずっといなくてね。」', en: '"Take the board in the back. It\'s built for two, but he never had anyone to play."' },
+      { ...CHAIRS_BOSS, scene: 25, bg: 7, zh: '「咦，中間這根釘子是歪的。」', ja: '「……真ん中の釘が、曲がっている。」', en: '"...The nail in the middle. It\'s crooked."' },
+      { ...CHAIRS_ELDER, scene: 26, bg: 7, zh: '「別的釘子歪了他都會修，只有這根，他不准任何人動。」', ja: '「一生釘を直してきた人が、これだけは誰にも触らせなかった。」', en: '"He fixed nails all his life. This one, he let nobody touch."' },
+      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「那就別修了，這樣打吧。打三回合，先贏兩回合的人贏。」', ja: '「なら、あの年のまま打とう。三回勝負、二本先取だ。」', en: '"Then we play it the way it was. Three rounds, first to two."' }
     ],
     win: [
-      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「又輸了。……四十年，一點都沒變。」', ja: '「また負けた。……四十年経っても、変わらんな。」', en: '"Lost again. ...Forty years, and nothing has changed."' },
-      { ...CHAIRS_BOSS, scene: 26, bg: 7, zh: '「不過這次，不用一個人站在雪地裡了。」', ja: '「だが今度は、雪の中に一人で立たなくていい。」', en: '"But this time, I don\'t have to stand alone in the snow."' },
-      { ...CHAIRS_ELDER, scene: 20, bg: 7, zh: '「茶泡好了。打完的人，都過來坐。」', ja: '「お茶が入ったよ。打ち終わった人は、こっちで一服。」', en: '"Tea\'s ready. Come and sit, both of you."' },
+      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「又輸了……過了四十年，我還是贏不了你們家的人。」', ja: '「また負けた……四十年経っても、君の家の者には勝てんな。」', en: '"Lost again... Forty years, and I still can\'t beat your family."' },
+      { ...CHAIRS_BOSS, scene: 26, bg: 7, zh: '「上次輸的時候，我一個人在雪地裡站到天亮。這次好多了。」', ja: '「前に負けた時は、一人で雪の中に朝までいた。今度はずっといい。」', en: '"Last time I lost, I stood alone in the snow till dawn. This is much better."' },
+      { ...CHAIRS_ELDER, scene: 20, bg: 7, zh: '「茶泡好了，你們兩個都過來喝一杯吧。」', ja: '「お茶が入ったよ。打ち終わった人は、こっちで一服。」', en: '"Tea\'s ready. Come and sit, both of you."' },
       CHAIRS_NOTE,
-      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「下個週四，我再來。」', ja: '「次の木曜、また来る。」', en: '"I\'ll be back next Thursday."' }
+      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「那我下個禮拜四再來。」', ja: '「次の木曜、また来る。」', en: '"I\'ll be back next Thursday."' }
     ],
     lose: [
-      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「……我贏了？」', ja: '「……勝ったのか、私が。」', en: '"...I won?"' },
-      { ...CHAIRS_ELDER, scene: 29, bg: 7, zh: '「他寫過，下次換你贏。你看，他說話算話。」', ja: '「次はあんたの番だと、書いてたよ。ほら、約束は守る人だ。」', en: '"He wrote that next time, you\'d win. See? He kept his word."' },
-      { ...CHAIRS_BOSS, scene: 26, bg: 7, zh: '「等了四十年，原來我想要的不是贏。」', ja: '「四十年待って、分かった。勝ちたかったわけじゃない。」', en: '"Forty years of waiting. It was never about winning."' },
+      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「咦……我贏了？」', ja: '「……勝ったのか、私が。」', en: '"...I won?"' },
+      { ...CHAIRS_ELDER, scene: 29, bg: 7, zh: '「老師傅早就寫過，下次應該換你贏。被他說中了。」', ja: '「次はあんたが勝つと、あの人が書いていたよ。当たったね。」', en: '"He wrote that you\'d win the next one. He was right."' },
+      { ...CHAIRS_BOSS, scene: 26, bg: 7, zh: '「等了四十年，我才發現，我只是想找個人一起打彈珠。」', ja: '「四十年待って分かった。誰かと一緒に打ちたかっただけだ。」', en: '"It took me forty years to see it. I just wanted someone to play with."' },
       CHAIRS_NOTE,
-      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「下個週四，換你贏回去。」', ja: '「次の木曜、取り返しに来い。」', en: '"Next Thursday, come and win it back."' }
+      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「下個禮拜四我再來，到時候換你贏回去。」', ja: '「次の木曜、取り返しに来い。」', en: '"Next Thursday, come and win it back."' }
     ],
     draw: [
-      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「平手。……四十年了，還是分不出高下。」', ja: '「引き分けか。……四十年経っても、決着がつかん。」', en: '"A draw. ...Forty years, and still no winner."' },
-      { ...CHAIRS_ELDER, scene: 29, bg: 7, zh: '「那就再打啊。椅子又不會收起來。」', ja: '「また打てばいい。椅子は片づけないよ。」', en: '"Then play again. The chairs aren\'t going anywhere."' },
+      { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「平手啊……等了四十年，居然沒有分出輸贏。」', ja: '「引き分けか。……四十年経っても、決着がつかん。」', en: '"A draw. ...Forty years, and still no winner."' },
+      { ...CHAIRS_ELDER, scene: 29, bg: 7, zh: '「那就再打一場啊，椅子又不會收起來。」', ja: '「また打てばいい。椅子は片づけないよ。」', en: '"Then play again. The chairs aren\'t going anywhere."' },
       CHAIRS_NOTE
     ]
   };
-  // 回合之間總裁說的一句話：我贏這回合／他贏這回合／平手
+  // 回合之間社長說的一句話：我贏這回合／他贏這回合／平手
   const CHAIRS_SAY = {
-    win: ['「你跟他一樣，先看釘子再打。」', '「先に釘を読む。あいつと同じだ。」', '"You read the nails first. Just like him."'],
-    lose: ['「我練了四十年，總要贏一回合。」', '「四十年、稽古してきたからな。」', '"I\'ve had forty years to practice."'],
-    draw: ['「再來。」', '「もう一回だ。」', '"Again."']
+    win: ['「你跟你爺爺一樣，都會先看釘子再打。」', '「先に釘を読む。あいつと同じだ。」', '"You read the nails first. Just like him."'],
+    lose: ['「我練了四十年，總要讓我贏一次吧。」', '「四十年、稽古してきたからな。」', '"I\'ve had forty years to practice."'],
+    draw: ['「平手啊，那再打一回合。」', '「もう一回だ。」', '"Again."']
   };
   const chairsLines = k => CHAIRS_STORY[k].map(l => {
     const text = L(l.zh, l.ja, l.en);
@@ -880,8 +880,15 @@
   });
   const chairsOpen = () => (save.clearedStages || []).includes(29);
   const chairsHead = () => ({ bg: 7, badge: L('終章', '終章', 'FINALE'), title: L('兩張椅子', '二つの椅子', 'Two Chairs') });
+  // 社長的裝備照玩家的：御守帶一樣的，葵紋珠裝的魂跟玩家裝最多魂的那顆一樣多
+  // （2026-12-17 使用者：「社長太弱了」；只換葵紋珠時，全滿玩家模擬勝率還有 95%，裝備對等後約五五波）
+  function chairsGear() {
+    const charms = vsMyLoadout(), souls = vsMySouls();
+    const n = Math.max(0, ...Object.values(souls).map(x => x.length));
+    return [[charms, charms.slice()], [souls, n ? { goyo: ['sakura', 'jade', 'koban', 'lucky7'].slice(0, n) } : {}]];
+  }
   function startChairs() {
-    const go = () => startVersus(CHAIRS_ID, null, 'president', [vsMyLoadout(), []], [vsMySouls(), {}]);
+    const go = () => startVersus(CHAIRS_ID, null, 'president', ...chairsGear());
     if (!storyFresh('chairsIntro')) { go(); return; }
     playStory({ ...chairsHead(), lines: chairsLines('intro'), endHint: L('入座', '席に着く', 'Sit down') }, () => { storyMark('chairsIntro'); go(); });
   }
@@ -909,13 +916,13 @@
     art_ezochi: { zh: '小樽木匠在雪夜裡磨出來的冰晶。', ja: '小樽の棟梁が雪の夜に磨いた氷晶。', en: 'An ice prism polished on a snowy Otaru night.' },
     art_shitamachi: { zh: '爺爺送去修的懷錶，修好時他已經不在了。', ja: '祖父が修理に出した懐中時計。直った時、彼はもういなかった。', en: 'Grandpa\'s watch. He was gone by the time it was fixed.' },
     art_asakusa: { zh: '掛在爺爺店門口三十年的小燈籠。', ja: '祖父の店先で三十年灯っていた小提灯。', en: 'The little lantern that hung at Grandpa\'s door for thirty years.' },
-    art_ginza: { zh: '總裁輸給爺爺那次，留下的金幣。', ja: '総裁が初めて祖父に負けた時の賭け金。', en: 'What the President wagered the first time he lost to Grandpa.' }
+    art_ginza: { zh: '社長第一次輸給爺爺的時候，留下來的金幣。', ja: '社長が初めて祖父に負けた時の賭け金。', en: 'What the President wagered the first time he lost to Grandpa.' }
   };
 
   const MODE_STORY = {
     challenge: {
       speaker: '千本鳥居守堂翁', speakerJa: '千本鳥居の堂守', speakerEn: 'Torii Hall Keeper',
-      note: '「這裡不用還錢，比誰厲害就好。」', noteJa: '「請求書は忘れな。ここは腕比べだ。」', noteEn: '"Forget the bills. Here we test skill."',
+      note: '「這裡不用還債，單純比誰比較會打。」', noteJa: '「請求書は忘れな。ここは腕比べだ。」', noteEn: '"Forget the bills. Here we test skill."',
       weekly: '每週一換一張台，大家打同一張。', weeklyJa: '毎週月曜に台が替わる。全員同じ台。', weeklyEn: 'A new board every Monday, the same for everyone.',
       daily: '每天一張新台，第一次打通送 140 金錠。', dailyJa: '毎日新しい台。初クリアで金塊 140。', dailyEn: 'A new board each day. First clear pays 140 ingots.',
       endless: '帳單沒有盡頭，看你撐到第幾波。', endlessJa: '請求に終わりはない。何波まで耐えられるか。', endlessEn: 'The bills never end. How many waves can you last?'
@@ -924,7 +931,7 @@
       title: '東北・天下一番道場', titleJa: '東北・天下一番道場', titleEn: 'Tohoku Versus Dojo',
       sub: '兩個人，搶一張台', subJa: '二人で一台を奪い合う', subEn: 'Two players, one board',
       speaker: '東北道場・奧州老館主', speakerJa: '東北道場・奥州の老館主', speakerEn: 'Tohoku Dojo Master',
-      note: '「你爺爺年輕的時候，在這裡連打三個晚上。」', noteJa: '「お前の祖父は若い頃、ここで三晩打ち続けた。」', noteEn: '"Your grandpa once played here three nights straight."',
+      note: '「你爺爺年輕的時候，在這裡連續打了三個晚上。」', noteJa: '「お前の祖父は若い頃、ここで三晩打ち続けた。」', noteEn: '"Your grandpa once played here three nights straight."',
       bot: '四位師傅陪你練。', botJa: '四人の師匠が相手をする。', botEn: 'Four house masters to practice with.',
       local: '同一支手機，一人一邊。', localJa: '一台の端末で、左右に分かれて対戦。', localEn: 'One phone, one side each.',
       online: '把四位數房號傳給朋友。', onlineJa: '四桁の部屋番号を友達に送ろう。', onlineEn: 'Send a friend the 4-digit room code.',
@@ -2880,7 +2887,7 @@
     curtain:  { tag: '御簾遮蔽', tagJa: '御簾遮蔽', tagEn: 'Curtain',      desc: '花瓣沒開時，中央大當倍率減半', descJa: '花街の御簾：花弁未開放時は中央大当りの基礎倍率半減', descEn: 'Center jackpot halved unless tulip petals are open' },
     sekisho:  { tag: '關所盤查', tagJa: '関所改め', tagEn: 'Checkpoint',   desc: '最外側兩袋變 0 倍；過中線時未滿 5 連擊，幣值 -10%', descJa: '関所の検問：端袋0倍＆中線5連鎖未満で10%徴収', descEn: 'Outer slots 0 & -10% tax below 5 combos at midline' },
     blizzard: { tag: '吹雪冰簾', tagJa: '吹雪氷簾', tagEn: 'Blizzard',     desc: '吹橫風；花瓣沒開時，中央大當倍率減半', descJa: '北国の吹雪：横風＋花弁未開放時は中央倍率半減', descEn: 'Crosswinds + center jackpot halved without tulip' },
-    tycoon:   { tag: '總裁雙煞', tagJa: '総裁双壁', tagEn: 'Tycoon Guard', desc: '吹橫風，還有兩道快速擋板', descJa: '帝都総裁：横風＋二段高速ブロックバー', descEn: 'Crosswinds + dual high-speed moving blockers' }
+    tycoon:   { tag: '社長雙煞', tagJa: '社長双壁', tagEn: 'Tycoon Guard', desc: '吹橫風，還有兩道快速擋板', descJa: '帝都社長：横風＋二段高速ブロックバー', descEn: 'Crosswinds + dual high-speed moving blockers' }
   };
 
   function pointToSegDist(px, py, x1, y1, x2, y2) {
@@ -3421,7 +3428,7 @@
       }
     },
     {
-      id: 29, ch: 9, name: '參拾 · 帝都總裁台', bills: [15340, 43330, 98000, 220830], reward: 3500,
+      id: 29, ch: 9, name: '參拾 · 帝都社長台', bills: [15340, 43330, 98000, 220830], reward: 3500,
       slots: [2, 5, 16, 5, 2], walls: [[22, 200, 160, 305], [536, 200, 396, 305]],
       movers: [
         { x: 240, y: 310, w: 96, h: 15, minX: 215, maxX: 341, speed: 210, dir: 1 },
@@ -3875,7 +3882,7 @@
   const achSum = o => Object.values(o || {}).reduce((a, x) => a + (Number(x) || 0), 0);
   const ACH_CHAINS = [
     { id: 'stage',   icon: 'stages',  now: () => save.clearedStages.length, t: n => [`過 ${n} 關`, `${n}台クリア`, `${n} stages`], tiers: [[1, 30, 'ach_first'], [5, 60], [10, 120], [15, 240, 'ach_alljapan'], [20, 300], [25, 400]] },
-    { id: 'boss',    icon: 'boss',    now: () => (save.clearedStages.includes(29) ? 1 : 0), t: () => ['打倒總裁', '総裁撃破', 'Final boss'], tiers: [[1, 450, 'ach_tycoon']] },
+    { id: 'boss',    icon: 'boss',    now: () => (save.clearedStages.includes(29) ? 1 : 0), t: () => ['打倒社長', '社長撃破', 'Final boss'], tiers: [[1, 450, 'ach_tycoon']] },
     { id: 'cash',    icon: 'cash',    money: true, now: () => save.stats.maxCashRun, t: n => [`一局 $${achNum(n)}`, `1回 $${achNum(n)}`, `$${achNum(n)} run`], tiers: [[3000, 45, 'ach_3k'], [20000, 110, 'ach_20k'], [100000, 200], [500000, 350], [1000000, 500]] },
     { id: 'star3',   glyph: '★3',     now: () => save.stats.star3Built, t: n => [`做 ${n} 個 ★3`, `★3 を${n}個`, `Build ${n} ★3`], tiers: [[1, 65, 'ach_star3'], [10, 100], [50, 200], [200, 400]] },
     { id: 'jackpot', icon: 'tulip',   now: () => save.stats.maxJackpotsRun, t: n => [`一局大當 ${n} 次`, `1回で大当り${n}`, `${n} jackpots a run`], tiers: [[5, 75, 'ach_jackpot5'], [10, 150], [20, 300]] },
@@ -6787,7 +6794,7 @@
           card.innerHTML = `<div class="tix-row">
               <span class="tix-pic"><canvas class="mini-board-cv" width="64" height="82"></canvas>${done ? `<em>${L('了', '了', 'DONE')}</em>` : ''}</span>
               <div class="stage-main"><h3><b class="stage-no">${L('終', '終', 'Fin')}</b>${L('兩張椅子', '二つの椅子', 'Two Chairs')}</h3>
-                <div class="stage-chips"><span>${L('跟總裁打三回合', '総裁と三回勝負', 'Three rounds with the President')}</span></div></div>
+                <div class="stage-chips"><span>${L('跟社長打三回合', '社長と三回勝負', 'Three rounds with the President')}</span></div></div>
               <button class="stage-go"><b>${L('入座', '着席', 'Sit')}</b><small>${L('免費', '無料', 'Free')}</small></button>
             </div>`;
           drawStageMiniSchematic(card.querySelector('.mini-board-cv'), CHAIRS_STAGE, tObj);
@@ -7087,7 +7094,7 @@
           const end = ['win', 'draw', 'lose'].find(k => !storyFresh(`chairs_${k}`)) || 'win';
           return {
             scene: 29, bg: 7, num: L('終', '終', 'Fin'), title: on ? L('兩張椅子', '二つの椅子', 'Two Chairs') : L('？？？', '？？？', '???'),
-            sub: !on ? L('打倒帝都總裁台後解鎖', '帝都総裁台を倒すと開放', 'Defeat the President to unlock') : done ? L('補打四十年前那一場', '四十年越しの一番', 'The match, forty years late') : L('總裁來店裡了，點開入座', '総裁が店に来た。席に着こう', 'The President is here. Take a seat'),
+            sub: !on ? L('打倒帝都社長台後解鎖', '帝都社長台を倒すと開放', 'Defeat the President to unlock') : done ? L('補打四十年前那一場', '四十年越しの一番', 'The match, forty years late') : L('社長來店裡了，點開入座', '社長が店に来た。席に着こう', 'The President is here. Take a seat'),
             open: on, parts: [{ on, t: L('結局', '結末', 'Ending') }],
             go: on && !done ? startChairs : null,
             play: () => ({ ...chairsHead(), lines: [...chairsLines('intro'), ...chairsLines(end)] })
@@ -7097,7 +7104,7 @@
           const on = cleared.includes(29);
           return {
             scene: 20, bg: 9, num: L('終', '終', 'Fin'), title: L('終章・老店復興', '終章・老舗復興', 'Epilogue'),
-            sub: on ? L('十家老店都亮著燈', '十軒すべてに灯がともる', 'All ten shops stay lit') : L('打倒帝都總裁台後解鎖', '帝都総裁台を倒すと開放', 'Defeat the President to unlock'),
+            sub: on ? L('十家老店都亮著燈', '十軒すべてに灯がともる', 'All ten shops stay lit') : L('打倒帝都社長台後解鎖', '帝都社長台を倒すと開放', 'Defeat the President to unlock'),
             open: on, parts: [{ on, t: L('結局', '結末', 'Ending') }],
             play: () => ({ badge: L('終章', '終章', 'FINALE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_EPILOGUE) })
           };
@@ -11810,7 +11817,7 @@
       modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && run.adBonus > 0 && !run.doubledReward));
     }
     endModal.classList.remove('hidden');
-    // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都總裁台再接結局
+    // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都社長台再接結局
     if (defeatStory) {
       const dch = run.stage.ch || 0, plotKey = `after${dch}`, fresh = storyFresh(plotKey);
       const lines = chapterAfterLines(dch).slice(0, fresh ? 99 : 1);
@@ -12751,7 +12758,7 @@
     // 出手節奏跟名人一樣：實測出手更快反而比較弱（原因還沒查明）
     shihan: { zh: '師範', ja: '師範', en: 'Grandmaster', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 },
     // 終章的對手：介於熟手與名人之間，只用自己鑄的小判珠。hidden：不列在店內師傅
-    president: { hidden: true, zh: '總裁', ja: '総裁', en: 'President', smart: 0.95, think: [45, 95], gap: [100, 200], syn: 1, upgrade: 2.4, skip: 0, aimErr: 0.06, opp: 0.9 }
+    president: { hidden: true, zh: '社長', ja: '社長', en: 'President', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 }
   };
   // 難度解鎖：師範要先贏過名人一次（道場功能一律免費，不做成付費）
   function vsBotUnlocked(level) {
@@ -12799,7 +12806,7 @@
   }
   // 師傅也從玩家買到的那幾顆裡挑（不用回饋限定珠），兩邊用的彈珠才對等
   function vsBotMarble(bot) {
-    if (bot.level === 'president') return 'koban';
+    if (bot.level === 'president') return 'goyo'; // 累積儲值最高一階的御用葵紋珠（2026-12-17 使用者指定）
     const pool = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
     const list = pool.length ? pool : [MARBLES[0]];
     return list[Math.floor(bot.rng() * list.length)].id;
@@ -19109,7 +19116,7 @@
       vsAdvance,
       vsMakeBot,
       vsBotThink,
-      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, chairsLines, startChairs,
+      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, chairsLines, startChairs, chairsGear, fillFullSave,
       VS_CHARMS, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
