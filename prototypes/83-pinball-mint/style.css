@@ -5176,3 +5176,19 @@ html[data-lang="en"] .mech-drawer .plunger-btn .plunger-lbl { font-size: 11.5px;
 .signboard .sign-vinyl-btn { position: relative; flex-direction: column; border-radius: 4px; }
 .sign-vinyl-tag { margin-top: -5px; padding: 1px 5px; position: relative; z-index: 1; font-size: 12px; font-weight: 900; line-height: 1.25; white-space: nowrap; color: #241912; background: #f0d078; border: 1.5px solid #160e0a; border-radius: 3px; }
 .sign-vinyl-btn.has-new::after { content: ''; position: absolute; z-index: 2; top: -2px; right: -2px; width: 11px; height: 11px; background: #c8342b; border: 2px solid #fff3dc; border-radius: 50%; }
+/* 開局「換一批」跟拔釘同時在：字會被擠成刪節號，先收起提示 */
+#starterSwapBtn { white-space: nowrap; }
+.drawer-bar:has(#starterSwapBtn:not(.hidden) + #wrenchBtn:not(.hidden)) { justify-content: flex-end; }
+.drawer-bar:has(#starterSwapBtn:not(.hidden) + #wrenchBtn:not(.hidden)) .drawer-hint { display: none; }
+.drawer-bar:has(#starterSwapBtn:not(.hidden)) .drawer-hint em { display: none; }
+/* 突發事件：好處和代價是同一筆交易。左右並排會跟下面兩顆鈕對齊，被看成二選一 → 一律上下排 */
+#eventModal:not(.result) .event-deal { grid-template-columns: 1fr; margin-top: 8px; padding-top: 4px; }
+#eventModal:not(.result) .event-deal > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 8px 2px; }
+#eventModal:not(.result) .event-deal > div + div { border-left: 0; border-top: 2px dashed #b99c6b; }
+#eventModal:not(.result) .event-deal em { grid-row: 1 / 3; padding: 0 4px; text-align: center; white-space: nowrap; }
+#eventModal:not(.result) .event-deal span { display: block; min-height: 0; margin: 0; text-align: left; font-size: 15px; }
+#eventModal:not(.result) .event-deal b { grid-column: 2; margin: 0; text-align: left; line-height: 1.25; }
+#eventModal:not(.result) .event-tags { grid-template-columns: 1fr; gap: 14px; }
+#eventModal:not(.result) #eventAcceptBtn { min-height: 68px; }
+#eventModal:not(.result) #eventDeclineBtn { justify-self: center; width: 62%; min-height: 48px; font-size: 17px; }
+@media (max-height: 700px) { #eventModal:not(.result) .event-face { width: 88px; height: 110px; } }

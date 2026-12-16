@@ -67,6 +67,7 @@
   const marbleRack = document.getElementById('marbleRack');
   const drawerHint = document.getElementById('drawerHint');
   const wrenchBtn = document.getElementById('wrenchBtn');
+  const starterSwapBtn = document.getElementById('starterSwapBtn');
   const pegShop = document.getElementById('pegShop');
   const plungerBtn = document.getElementById('plungerBtn');
   const plungerFill = document.getElementById('plungerFill');
@@ -9393,22 +9394,49 @@
   // 開局零件（2026-12-15 使用者：「零件太少，每局都長很像」）：第二區起每局隨機抽種類，
   // 至少一種是賺錢主力
   const STARTER_MAIN = ['gold', 'mult', 'fan', 'abacus', 'omikuji'];
+  // 開局不發這三種：前兩波幾乎賺不到錢，抽到就輸一截（過波補給照樣抽得到）
+  const STARTER_SKIP = ['magnet', 'piggy', 'gong'];
   function drawStarterParts(inv, ch, pairs = 0) {
     // 12-16 使用者：全滿時開局拿到 11 個、空孔只有 7 個，第一波就塞滿 → 總數固定 3／4 個，
     // 「同款配對」改成只換內容（湊成對），不再多給
     const total = ch <= 2 ? 3 : 4, kinds = Math.max(2, total - pairs);
     const pick = a => a[Math.floor(Math.random() * a.length)];
     const chosen = [pick(STARTER_MAIN)];
-    const rest = randomPartKeys().filter(k => k !== chosen[0]).sort(() => Math.random() - 0.5);
+    const rest = randomPartKeys().filter(k => k !== chosen[0] && !STARTER_SKIP.includes(k)).sort(() => Math.random() - 0.5);
     while (chosen.length < kinds) chosen.push(rest.shift());
     for (let i = 0; i < total; i++) { const k = chosen[i % kinds]; inv[k] = (inv[k] || 0) + 1; }
+  }
+
+  // 開局免費換一批（主線第二區起，一局一次）：裝下零件或射出第一顆珠就收走
+  // 只換隨機抽的那幾個，回饋零件、變異送的留著
+  function starterSwapReady() {
+    const s = run && run.starterSwap;
+    if (!s) return false;
+    if (run.gameOver || run.wave > 0 || run.ballsThisWave > 0 || run.lesson || run.coachStep
+      || Object.keys(run.inventory).some(k => (run.inventory[k] || 0) !== (s.full[k] || 0))) { run.starterSwap = null; return false; }
+    return true;
+  }
+  function swapStarterParts() {
+    if (!starterSwapReady()) return false;
+    const { draw } = run.starterSwap, old = Object.keys(draw);
+    let next;
+    do { next = {}; drawStarterParts(next, run.stage.ch || 0, save.upgrades.starForge || 0); }
+    while (Object.keys(next).filter(k => old.includes(k)).length > 1); // 最多留一種一樣的，免得像沒換
+    old.forEach(k => { run.inventory[k] -= draw[k]; });
+    Object.keys(next).forEach(k => { run.inventory[k] = (run.inventory[k] || 0) + next[k]; });
+    run.starterSwap = null;
+    run.wrenchMode = false;
+    run.selectedPeg = Object.keys(next)[0];
+    return true;
   }
 
   // 第一次打第一關：只給教學要用的兩種零件，補給也只出基本款
   const firstStageRun = mode => mode === 'campaign' && !(save.clearedStages || []).length;
   const BASIC_PARTS = ['gold', 'split', 'mult', 'fan'];
 
+  let lastStarterDraw = null; // 這次隨機抽到的那幾個，給「換一批」認得要收回哪些
   function buildStarterInventory(stageCh = 0, mode = 'campaign') {
+    lastStarterDraw = null;
     const inv = {};
     Object.keys(PARTS).forEach(k => { inv[k] = 0; });
     if (mode === 'weekly') { inv.split = 2; inv.gold = 1; inv.mult = 1; return inv; } // 全員一樣：改造、回饋零件都不算
@@ -9419,6 +9447,7 @@
         inv.split = 1; inv.gold = 1; // 第一區配合教學，固定風車＋小判砧
       } else {
         drawStarterParts(inv, stageCh, save.upgrades.starForge || 0);
+        lastStarterDraw = Object.fromEntries(Object.entries(inv).filter(e => e[1] > 0));
       }
     } else {
       inv.split = 1; inv.gold = 1;
@@ -9678,6 +9707,7 @@
       cash: 0,
       basicBonus: 0,
       inventory: inv,
+      starterSwap: lastStarterDraw && { draw: lastStarterDraw, full: { ...inv } },
       selectedPeg: 'split',
       wrenchMode: false,
       wrenchLeft: 1 + (mode === 'weekly' ? ups.wrenchUses || 0 : 0) + (marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus,
@@ -10778,6 +10808,10 @@
     wrenchBtn.dataset.name = L('拔釘', '釘抜き', 'Pull');
     wrenchBtn.classList.toggle('active', !!run.wrenchMode);
     wrenchBtn.disabled = run.wrenchLeft <= 0 && !canPullPin();
+    const swapOn = starterSwapReady(); // 還沒裝零件時沒東西可拔，同一個位置先放「換一批」
+    starterSwapBtn.classList.toggle('hidden', !swapOn);
+    wrenchBtn.classList.toggle('hidden', swapOn && !canPullPin());
+    if (swapOn) starterSwapBtn.innerHTML = `${uiIcon('retry')}${L('換一批', '引き直し', 'Reroll')}`;
     {
       const k = run.selectedPeg, inv = run.inventory || {}, sh = PART_SHORT[k];
       const html = run.wrenchMode
@@ -18067,6 +18101,12 @@
     if (run && !run.gameOver && run.dropsLeft > 0) run.charging = true;
   });
 
+  starterSwapBtn.addEventListener('click', () => {
+    if (!swapStarterParts()) return;
+    sfxWoodThud();
+    renderPartDrawer();
+    updatePlayHUD();
+  });
   wrenchBtn.addEventListener('click', () => {
     if (!run || (run.wrenchLeft <= 0 && !canPullPin())) return;
     run.wrenchMode = !run.wrenchMode;
@@ -18887,6 +18927,7 @@
   }
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
+      starterSwapReady, swapStarterParts,
       get run() { return run; },
       startVersus,
       openVsReview,
