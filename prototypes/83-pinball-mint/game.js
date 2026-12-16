@@ -7874,11 +7874,11 @@
     friendsFound = null;
     if (!friendsEl) {
       friendsEl = document.createElement('div');
-      friendsEl.className = 'modal friends-modal';
-      friendsEl.innerHTML = '<div class="modal-card friends-card"><div class="hanko-seal">友</div><h2></h2><div class="friends-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
+      friendsEl.className = 'modal show-modal friends-modal';
+      friendsEl.innerHTML = '<div class="show-tray fit"><h2 class="draft-sign"></h2><div class="fr-book"><div class="friends-body"></div></div><div class="show-actions"><button class="show-btn ghost" type="button" data-esc></button></div></div>';
+      setWood(friendsEl);
       vsModal.parentNode.appendChild(friendsEl);
-      friendsEl.querySelector('.modal-actions button').addEventListener('click', closeFriends);
-      addModalBack(friendsEl, closeFriends);
+      friendsEl.querySelector('.show-actions button').addEventListener('click', closeFriends);
       friendsEl.addEventListener('click', e => { if (e.target === friendsEl) closeFriends(); });
     }
     friendsDel = null;
@@ -7959,42 +7959,41 @@
   function renderFriends() {
     if (!friendsEl || friendsEl.classList.contains('hidden')) return;
     friendsEl.querySelector('h2').textContent = L('好友名冊', '友達名簿', 'Friends');
-    friendsEl.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
+    friendsEl.querySelector('.show-actions button').textContent = L('闔上', '閉じる', 'Close');
     const d = friendsData;
     const code = (d && d.code) || walletState().code || '';
     const list = d && Array.isArray(d.friends) ? d.friends : null;
     const have = new Set((list || []).map(f => f.code));
     const recent = (friendsRecent || []).filter(o => o && o.code && !have.has(o.code));
-    const row = f => {
-      const tier = f.rating != null && f.games > 0 ? `${ladderTierName(f.rating)}・${f.rating}` : L('尚未排位', '未ランク', 'Unranked');
-      const st = f.room ? `<span class="fr-st room">${L(`開房中・${f.room}`, `部屋 ${f.room}`, `Room ${f.room}`)}</span>`
-        : f.online ? `<span class="fr-st on">${L('在線', 'オンライン', 'Online')}</span>`
-        : `<span class="fr-st off">${L('離線', 'オフライン', 'Offline')}</span>`;
-      const sure = friendsDel === f.code;
-      return `<div class="fr-row${f.online || f.room ? ' online' : ''}" data-code="${escHtml(f.code)}">
-        <div class="fr-main"><b>${escHtml(f.name)}</b><small>${escHtml(tier)}${st}</small></div>
-        <div class="fr-acts">
-          ${f.room ? `<button type="button" class="enamel-btn primary" data-act="join">${L('加入', '参加', 'Join')}</button>` : ''}
-          <button type="button" class="fr-del${sure ? ' sure' : ''}" data-act="del" title="${L('刪除好友', '削除', 'Remove')}">${sure ? L('確定刪除', '削除する', 'Remove?') : '×'}</button>
-        </div></div>`;
+    const tierOf = f => f.rating != null && f.games > 0 ? `${ladderTierName(f.rating)}・${f.rating}` : L('尚未排位', '未ランク', 'Unranked');
+    // 名冊一行：印章（名字第一個字，顏色看狀態）、名字與位階、右邊一個動作
+    const line = (f, attr, act) => {
+      const st = f.room ? 'room' : f.online ? 'on' : 'off';
+      const word = { room: L('開房中', '部屋で待機', 'Hosting'), on: L('在線', 'オンライン', 'Online'), off: L('離線', 'オフライン', 'Offline') }[st];
+      return `<div class="fr-line ${st}" ${attr}><i class="fr-stamp" title="${word}">${escHtml([...String(f.name || '?')][0])}</i>
+        <div class="fr-who"><b>${escHtml(f.name)}</b><small>${escHtml(tierOf(f))}${st === 'off' ? '' : ` <em>${word}</em>`}</small></div>${act}</div>`;
     };
+    const row = f => {
+      const sure = friendsDel === f.code;
+      return line(f, `data-code="${escHtml(f.code)}"`, `${f.room && !sure ? `<button type="button" class="fr-go" data-act="join">${L('加入', '参加', 'Join')}</button>` : ''}
+        <button type="button" class="fr-cross${sure ? ' sure' : ''}" data-act="del" aria-label="${L('刪除好友', '削除', 'Remove')}">${sure ? L('刪除？', '削除？', 'Remove?') : '×'}</button>`);
+    };
+    const rank = f => f.room ? 0 : f.online ? 1 : 2;
+    const shown = (list || []).slice().sort((x, y) => rank(x) - rank(y));
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('.fr-search input');
     const body = friendsEl.querySelector('.friends-body');
     body.innerHTML = `
-      <p class="fr-note">${L('輸入朋友的排位名字，加了就成為好友', '友達のランク名で検索。追加すると互いに友達になります。', "Search a friend's ladder name. Adding makes you friends both ways.")}</p>
-      <div class="vs-gift-code fr-add"><input type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${L('朋友的名字（或好友碼）', '友達の名前（またはコード）', "Friend's name (or code)")}" value="${escHtml(friendsInput)}"><button type="button" class="enamel-btn primary">${L('搜尋', '検索', 'Search')}</button></div>
-      ${friendsFound ? (friendsFound.length ? `<div class="fr-found">${friendsFound.map(o => {
-        const t = o.rating != null && o.games > 0 ? `${ladderTierName(o.rating)}・${o.rating}` : L('尚未排位', '未ランク', 'Unranked');
-        return `<div class="fr-row"><div class="fr-main"><b>${escHtml(o.name)}</b><small>${escHtml(t)}${o.online ? `<span class="fr-st on">${L('在線', 'オンライン', 'Online')}</span>` : ''}</small></div>
-          <div class="fr-acts">${o.friend ? `<span class="fr-st">${L('已是好友', '友達', 'Friend')}</span>` : `<button type="button" class="enamel-btn primary" data-add="${escHtml(o.code)}">${L('加好友', '追加', 'Add')}</button>`}</div></div>`;
-      }).join('')}</div>` : `<p class="fr-note">${L('找不到這個名字的玩家。對方要先在排位登記名札才找得到。', '見つかりません。', 'No player with that name.')}</p>`) : ''}
-      ${recent.length ? `<h4>${L('最近的對手', '最近の対戦相手', 'Recent opponents')}</h4><div class="vs-gift-opps">${recent.map(o => `<button type="button" class="enamel-btn secondary" data-add="${escHtml(o.code)}">＋ ${escHtml(o.name)}</button>`).join('')}</div>` : ''}
-      <h4>${L(`好友（${list ? list.length : 0}／${FRIEND_MAX}）`, `友達（${list ? list.length : 0}／${FRIEND_MAX}）`, `Friends (${list ? list.length : 0}/${FRIEND_MAX})`)}</h4>
+      <div class="fr-search"><input type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${L('朋友的名字', '友達の名前', "Friend's name")}" value="${escHtml(friendsInput)}"><button type="button" class="fr-go">${L('找人', '検索', 'Find')}</button></div>
+      ${friendsFound ? (friendsFound.length ? friendsFound.map(o => line(o, '', o.friend ? `<span class="fr-has">${L('已是好友', '友達', 'Friend')}</span>` : `<button type="button" class="fr-go" data-add="${escHtml(o.code)}">${L('加好友', '追加', 'Add')}</button>`)).join('')
+        : `<p class="fr-say">${L('找不到。對方要先登記排位名札', '見つかりません（相手の名札登録が必要）', 'Not found. They must join the ladder first')}</p>`) : ''}
+      ${recent.length ? `<h4>${L('最近的對手', '最近の相手', 'Recent rivals')}</h4><div class="fr-recent">${recent.map(o => `<button type="button" data-add="${escHtml(o.code)}">＋ ${escHtml(o.name)}</button>`).join('')}</div>` : ''}
+      <h4>${L('好友', '友達', 'Friends')}${shown.length ? `<small>${shown.length}／${FRIEND_MAX}</small>` : ''}</h4>
       ${list == null
-        ? `<p class="fr-note">${d && d.error ? L('連不上伺服器，稍後再試。', 'サーバーに接続できません。', 'Server unreachable.') : L('讀取中…', '読み込み中…', 'Loading…')}</p>`
-        : list.length ? `<div class="fr-list">${list.map(row).join('')}</div>`
-        : `<p class="fr-note">${L('還沒有好友。輸入朋友的名字，或從最近的對手加起。', 'まだ友達がいません。', 'No friends yet. Search a name or add a recent opponent.')}</p>`}
-      <p class="fr-hint">${L('朋友開房後，點名冊上的「加入」就能進房', '友達が部屋を作ると「参加」が出ます（15秒ごとに更新）。', 'When a friend hosts, a Join button appears (refreshes every 15 s).')}${code ? '<br>' + L(`我的好友碼 ${escHtml(code)}（同名太多時，朋友也可以直接輸入碼）`, `私のコード ${escHtml(code)}`, `My code ${escHtml(code)}`) : ''}</p>`;
-    const inp = body.querySelector('.fr-add input');
+        ? `<p class="fr-say">${d && d.error ? L('連不上伺服器', 'サーバーに接続できません', 'Server unreachable') : L('讀取中…', '読み込み中…', 'Loading…')}</p>`
+        : shown.length ? shown.map(row).join('') : `<p class="fr-say">${L('還是空白的一頁', 'まだ白紙です', 'A blank page')}</p>`}
+      ${code ? `<p class="fr-mine">${L('我的好友碼', '私のコード', 'My code')}<b>${escHtml(code)}</b></p>` : ''}`;
+    const inp = body.querySelector('.fr-search input');
+    if (typing) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); } // 每 15 秒更新時別打斷輸入
     inp.addEventListener('input', () => { friendsInput = inp.value; });
     const search = () => {
       const q = String(inp.value || '').trim();
@@ -8003,11 +8002,11 @@
       ladderRpc('sp_friend_find', { p_q: q }).then(r => { friendsFound = Array.isArray(r) ? r : []; renderFriends(); })
         .catch(e => { sfxLockClink(); walletToast(walletErrText(e)); });
     };
-    body.querySelector('.fr-add button').addEventListener('click', search);
+    body.querySelector('.fr-search button').addEventListener('click', search);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
     body.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => friendsDo('sp_friend_add', { p_code: b.dataset.add }, L('已加為好友', '友達に追加しました', 'Friend added'))
       .then(() => { friendsInput = ''; friendsFound = null; renderFriends(); })));
-    body.querySelectorAll('.fr-row').forEach(r => {
+    body.querySelectorAll('.fr-line[data-code]').forEach(r => {
       const f = (list || []).find(x => x.code === r.dataset.code);
       if (!f) return;
       r.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
@@ -9871,14 +9870,14 @@
       }
       // Esc 關掉可以直接關的彈窗（設定、點唱機、手習帳、解禁慶祝）；要做選擇的彈窗不處理
       if (e.key === 'Escape') {
-        const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn']];
+        const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
         for (const [mid, bid] of ESC_CLOSE) {
           const m = document.getElementById(mid);
           const b = document.getElementById(bid);
           if (m && b && !m.classList.contains('hidden')) { e.preventDefault(); b.click(); return; }
         }
         // 其他有「‹ 返回」的彈窗（好友、排行榜、覆盤、名札、線上房間）
-        const back = [...document.querySelectorAll('.modal:not(.hidden) .modal-back')].pop();
+        const back = [...document.querySelectorAll('.modal:not(.hidden) .modal-back, .modal:not(.hidden) [data-esc]')].pop();
         if (back) { e.preventDefault(); back.click(); }
       }
     });
@@ -11364,7 +11363,7 @@
   const VS_EVENTS = [
     { id: 'center', center: 4, zh: '大當祭', ja: '大当祭', en: 'Jackpot Fair', desc: ['中袋倍率 +4', '中央枠の倍率 +4', 'Center pocket +4'] },
     { id: 'toll', toll: 2, zh: '租金漲價', ja: '通行料値上げ', en: 'Rent Hike', desc: ['過路費 ×2', '通行料 ×2', 'Tolls ×2'] },
-    { id: 'moon', grav: 0.75, zh: '月夜台', ja: '月夜台', en: 'Moonlit Table', desc: ['重力變輕，珠子飄更久、撞更多', '重力が軽く、玉がよく当たる', 'Low gravity, more hits'] },
+    { id: 'moon', grav: 0.75, zh: '月夜台', ja: '月夜台', en: 'Moonlit Table', desc: ['重力變輕，珠子撞更多', '重力が軽く、玉がよく当たる', 'Low gravity, more hits'] },
     { id: 'gold', lucky: 4, zh: '滿天金釘', ja: '満天の金釘', en: 'Lucky Sky', desc: ['幸運釘多 4 顆', 'ラッキー釘 +4', '4 extra lucky pegs'] },
     { id: 'steal', steal: 2, zh: '奪台日', ja: '奪取の日', en: 'Raid Day', desc: ['撞對手零件 2 次就奪走', '2回当てれば奪取', 'Steal parts in 2 hits'] },
     { id: 'sweet', sweet: 1.6, zh: '好手氣', ja: '絶好調', en: 'Hot Hands', desc: ['金色區變寬 60%', 'ゾーン幅 +60%', 'Gold zone 60% wider'] },
@@ -11486,7 +11485,6 @@
     // 金鯱 0.86 → 58%；葵紋 0.95 → 68%，再帶滿六個御守 → 86%（2026-12-08，使用者要葵紋更強）
     kinshachi: 0.86, goyo: 0.95 };
   function vsMarbleVal(id) { return VS_MARBLE_VAL[id] || 1; }
-  function vsMarbleValText(id) { const v = vsMarbleVal(id); return `${L('落袋', '入賞', 'Payout')} x${v.toFixed(2)}`; }
   const vsBar = document.getElementById('vsBar');
   const vsPhaseText = document.getElementById('vsPhaseText');
   const vsReadyBtn = document.getElementById('vsReadyBtn');
@@ -11494,6 +11492,8 @@
   const vsModalSeal = document.getElementById('vsModalSeal');
   const vsModalTitle = document.getElementById('vsModalTitle');
   const vsModalDesc = document.getElementById('vsModalDesc');
+  const vsScoreEl = document.getElementById('vsScore');
+  const vsBoard = document.getElementById('vsBoard');
   const vsModalNextBtn = document.getElementById('vsModalNextBtn');
   const vsModalHomeBtn = document.getElementById('vsModalHomeBtn');
   const vsModalReviewBtn = document.getElementById('vsModalReviewBtn');
@@ -12960,6 +12960,24 @@
     sfxRegionUnlock();
   }
 
+  // 記分板：數字直接讀 run.vs（線上加入者也有同步），不靠房主傳來的文字
+  function renderVsScore(md) {
+    const vs = run.vs, usd = v => `$${Math.round(v).toLocaleString()}`;
+    setWood(vsModal);
+    vsModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    const long = vs.roundCash.some(v => usd(v).length > 5); // 兩邊同一種字級，贏家才不會反而比較小
+    const side = o => `<div class="score-side s${o}${md.win === o ? ' win' : ''}"><b class="score-name">${escHtml(vsSideName(o))}</b>
+      <span class="score-wins">${[0, 1].map(i => `<i${i < vs.wins[o] ? ' class="on"' : ''}></i>`).join('')}</span>
+      <strong${long ? ' class="long"' : ''}>${usd(vs.roundCash[o])}</strong></div>`;
+    const row = (label, f) => `<div class="score-row"><b>${f(0)}</b><span>${label}</span><b>${f(1)}</b></div>`;
+    vsScoreEl.innerHTML = `<div class="score-sides">${side(0)}${side(1)}</div>`
+      + (vs.round > 1 ? row(L('累計', '累計', 'Total'), o => usd(vs.cash[o])) : '')
+      + row(L('奪台', '奪取', 'Steals'), o => vs.steals[o]);
+    // 整場打完才蓋贏家的落款，蓋在兩邊中間，不擋數字
+    vsBoard.classList.toggle('final', md.act !== 'next');
+    const nf = vs.nextFirst;
+    vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsSideName(nf)}先挑`, `次は${vsSideName(nf)}から指名`, `${vsSideName(nf)} picks first next`) : '';
+  }
   function renderVsModal(md) {
     if (!md) { vsModal.classList.add('hidden'); return; }
     vsModalSeal.textContent = md.seal;
@@ -12971,8 +12989,10 @@
     }
     vsModalSeal.style.color = vsModalSeal.style.borderColor = (md.win >= 0 && !fancySeal) ? VS_SIDES[md.win].col : '';
     vsModalTitle.textContent = md.title;
-    vsModalDesc.innerHTML = md.lines.map(x => String(x).replace(/[<>&]/g, '')).join('<br>');
+    renderVsScore(md);
     vsModalNextBtn.textContent = md.btn;
+    vsModalHomeBtn.textContent = L('離開', '退出', 'Leave');
+    vsModalReviewBtn.textContent = L('覆盤', '振返り', 'Review');
     vsModalNextBtn.dataset.act = md.act;
     const canReview = md.act === 'rematch' && vsReviewReady();
     vsModalReviewBtn.classList.toggle('hidden', !canReview);
@@ -13010,7 +13030,7 @@
     const note = el.querySelector('.vs-event-note');
     const ev = vsEvent();
     if (!note || !ev) return;
-    note.innerHTML = `<small>${L('本回合事件', '今回のイベント', 'This round')}</small><strong>${L(ev.zh, ev.ja, ev.en)}</strong><span>${L(...ev.desc)}</span>`;
+    note.innerHTML = `<small>${L('本回合', '今回', 'Round')}</small><strong>${L(ev.zh, ev.ja, ev.en)}</strong><span>${L(...ev.desc)}</span>`;
   }
   function renderVsMarble() {
     const vs = run.vs;
@@ -13018,20 +13038,15 @@
     vsMarbleEl.classList.remove('hidden');
     const who = vsMarbleChooser();
     renderVsEventNote(vsMarbleEl);
-    vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合 · 選彈珠`, `第${vs.round + 1}回戦・玉選び`, `Round ${vs.round + 1} · Pick a Marble`);
-    vsMarbleTitle.style.color = who >= 0 ? VS_SIDES[who].col : '';
-    if (who < 0) {
-      vsMarbleDesc.textContent = L('已決定，等待對手選彈珠…', '決定済み。相手を待っています…', 'Locked in. Waiting for your rival…');
-    } else if (net) {
-      vsMarbleDesc.textContent = L(`你是${vsSideName(who)}：從你買到的彈珠裡挑一顆，對手看不到你選什麼。${vs.marLock[1 - who] ? '（對手已決定）' : ''}`,
-        `あなたは${vsSideName(who)}：手持ちの玉から1つ。相手には見えません。`, `You are ${vsSideName(who)}: pick one of your own marbles. Your rival can't see it.`);
-    } else if (vs.bot) {
-      vsMarbleDesc.textContent = L(`從你買到的彈珠裡挑一顆：${vsSideName(vs.bot.side)}看不到你選什麼，師傅也只用你有的這幾顆。`,
-        `手持ちの玉から1つ（${vsSideName(vs.bot.side)}には見えません。師匠もあなたの手持ちから選びます）。`, `Pick one of your own marbles (${vsSideName(vs.bot.side)} can't see it, and only uses the ones you own).`);
-    } else {
-      vsMarbleDesc.textContent = L(`輪到${vsSideName(who)}選彈珠（${who === 0 ? '藍方請先別看' : '紅方請先別看'}），只列這台手機買到的彈珠。`,
-        `${vsSideName(who)}の玉選び（相手は見ないで）。この端末の手持ちの玉だけです。`, `${vsSideName(who)} picks (no peeking!). Only marbles owned on this device.`);
-    }
+    vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合 · 選彈珠`, `第${vs.round + 1}回戦・玉選び`, `Round ${vs.round + 1} · Marble`);
+    setWood(vsMarbleEl);
+    vsMarbleEl.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    vsMarbleDesc.dataset.side = who;
+    const rival = who >= 0 && vs.marLock[1 - who];
+    vsMarbleDesc.textContent = who < 0 ? L('等對手選…', '相手を待っています…', 'Waiting for your rival…')
+      : net ? L(`你是${vsSideName(who)}${rival ? '・對手選好了' : ''}`, `あなたは${vsSideName(who)}${rival ? '・相手は決定済み' : ''}`, `You are ${vsSideName(who)}${rival ? ' · rival is ready' : ''}`)
+        : vs.bot ? L('對手看不到你選哪顆', '相手には見えません', "Your rival can't see this")
+          : L(`輪到${vsSideName(who)}，${vsSideName(1 - who)}別偷看`, `${vsSideName(who)}の番。${vsSideName(1 - who)}は見ないで`, `${vsSideName(who)} picks. ${vsSideName(1 - who)}, no peeking!`);
     const pool = vsOwnedMarbles();
     if (who >= 0 && !pool.some(mo => mo.id === vsMarbleSel)) {
       vsMarbleSel = pool.some(mo => mo.id === save.equippedMarble) ? save.equippedMarble : pool[0].id;
@@ -13040,21 +13055,22 @@
     pool.forEach(mo => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'vs-marble-item' + (vsMarbleSel === mo.id && who >= 0 ? ' sel' : '');
+      btn.className = 'mbox-cell owned' + (vsMarbleSel === mo.id && who >= 0 ? ' sel' : '');
       btn.disabled = who < 0;
-      btn.innerHTML = `<canvas width="102" height="102" style="width:34px;height:34px"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>`;
+      btn.innerHTML = `<span class="mbox-well"><canvas width="174" height="174"></canvas><em>×${vsMarbleVal(mo.id).toFixed(2)}</em></span><b>${escHtml(T(mo, 'name'))}</b>`;
       btn.title = T(mo, 'hook');
-      { const c = btn.querySelector('canvas').getContext('2d'), so = who >= 0 && vs.souls[who][mo.id]; drawMarbleShowa(c, mo, 51, so ? 34 : 51, so ? 29 : 36); if (so) so.forEach((id, i) => { const x = 51 + (i - (so.length - 1) / 2) * 25; drawSoulRing(c, x, 86, 11); drawSoul(c, id, x, 85, 8, i); }); }
+      { const c = btn.querySelector('canvas').getContext('2d'); c.scale(174 / 102, 174 / 102); const so = who >= 0 && vs.souls[who][mo.id]; drawMarbleShowa(c, mo, 51, so ? 34 : 51, so ? 29 : 36); if (so) so.forEach((id, i) => { const x = 51 + (i - (so.length - 1) / 2) * 25; drawSoulRing(c, x, 86, 11); drawSoul(c, id, x, 85, 8, i); }); }
       btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
       vsMarbleGrid.appendChild(btn);
     });
     const sel = marbleById(vsMarbleSel);
     vsMarbleOk.classList.toggle('hidden', who < 0);
-    vsMarbleOk.textContent = sel ? L(`決定：${T(sel, 'name')}`, `決定：${T(sel, 'name')}`, `Lock in: ${T(sel, 'name')}`) : L('決定', '決定', 'Lock in');
+    vsMarbleOk.textContent = L('就用這顆', 'これで決定', 'Lock in');
     vsMarbleOk.style.background = who >= 0 ? VS_SIDES[who].col : '';
     vsMarbleOk.dataset.side = who;
-    let info = vsMarbleEl.querySelector('.vs-marble-stat');
-    if (sel && info) info.innerHTML = marbleHook(sel);
+    const info = vsMarbleEl.querySelector('.vs-marble-stat');
+    info.classList.toggle('hidden', !sel || who < 0);
+    if (sel && who >= 0) info.innerHTML = `<small>${escHtml(T(sel, 'name'))}</small>${marbleHook(sel)}`;
   }
   vsMarbleOk.addEventListener('click', () => {
     if (!run || !run.vs) return;
@@ -13071,6 +13087,13 @@
   const vsDraftTitle = document.getElementById('vsDraftTitle');
   const vsDraftDesc = document.getElementById('vsDraftDesc');
   const vsDraftPool = document.getElementById('vsDraftPool');
+  // 選秀紙牌上的效果短語（比 PART_SHORT 更短，塞得進五欄）；沒列的是純數字，各語言通用
+  const PART_TAG = {
+    split: ['1→2玉', '1→2 balls'], magnet: ['引寄せ+$8', 'Pull +$8'], recycle: ['再発射', 'Reshoot'], gong: ['全体+15', 'All +15'],
+    abacus: ['連鎖で増', 'Combo pay'], fan: ['吹き上げ', 'Updraft'], plank: ['流れ変え', 'Redirect'], torii: ['通過x1.45', 'Pass x1.45'],
+    omikuji: ['くじ', 'Draw luck'], saisen: ['貯めて開箱', 'Save up'], dohyo: ['中央+5', 'Center +5'], lantern: ['灯して増', 'Heats up']
+  };
+  const partTag = pt => { const s = PART_TAG[pt.id]; return s ? L(pt.short, s[0], s[1]) : pt.short; };
   function renderVsDraft() {
     const vs = run.vs;
     const d = vs.draft;
@@ -13084,10 +13107,12 @@
     let run1 = 0;
     for (let i = d.idx; i < d.order.length && d.order[i] === picker; i++) run1 += 1;
     vsDraftTitle.textContent = L(`第 ${vs.round + 1} 回合選秀`, `第${vs.round + 1}回戦ドラフト`, `Round ${vs.round + 1} Draft`);
-    vsDraftTitle.style.color = VS_SIDES[picker].col;
+    setWood(vsDraftEl);
+    vsDraftEl.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    vsDraftDesc.dataset.side = picker;
     vsDraftDesc.textContent = canPick
-      ? L(`${solo ? '輪到你' : vsSideName(picker)}：再挑 ${run1} 個（剩下的 1 個作廢）`, `${solo ? 'あなたの番' : vsSideName(picker)}：あと${run1}個指名`, `${solo ? 'Your pick' : vsSideName(picker)}: pick ${run1} more`)
-      : L(`等待${vsSideName(picker)}挑選…`, `${vsSideName(picker)}の指名待ち…`, `Waiting for ${vsSideName(picker)}…`);
+      ? L(`${solo ? '輪到你' : `輪到${vsSideName(picker)}`}・再挑 ${run1} 個`, `${solo ? 'あなた' : vsSideName(picker)}の番・あと${run1}個`, `${solo ? 'Your pick' : vsSideName(picker)} · ${run1} more`)
+      : L(`等${vsSideName(picker)}挑…`, `${vsSideName(picker)}を待っています…`, `Waiting for ${vsSideName(picker)}…`);
     vsDraftPool.innerHTML = '';
     d.pool.forEach((slot, i) => {
       const pt = PARTS[slot.k];
@@ -13095,9 +13120,9 @@
       btn.type = 'button';
       btn.className = 'vs-draft-item' + (slot.by >= 0 ? ` taken taken-${slot.by}` : '');
       btn.disabled = slot.by >= 0 || !canPick;
-      btn.innerHTML = `<canvas width="44" height="44"></canvas><strong>${T(pt, 'name')}</strong><small>${pt.short}</small>${slot.by >= 0 ? `<em>${vsSideName(slot.by)}</em>` : ''}`;
+      btn.innerHTML = `<canvas width="192" height="192"></canvas><strong>${escHtml(T(pt, 'name'))}</strong><small>${escHtml(partTag(pt))}</small>${slot.by >= 0 ? `<em>${slot.by ? L('藍', '青', 'Blue') : L('紅', '赤', 'Red')}</em>` : ''}`;
       btn.title = T(pt, 'desc');
-      drawShowaPeg(btn.querySelector('canvas').getContext('2d'), slot.k, 22, 22, 16, run.theme, 2, 0.3, false, 1);
+      { const c = btn.querySelector('canvas').getContext('2d'); c.scale(192 / 44, 192 / 44); drawShowaPeg(c, slot.k, 22, 22, 16, run.theme, 2, 0.3, false, 1); }
       btn.addEventListener('click', () => vsInput(picker, 'pick', { idx: i }));
       vsDraftPool.appendChild(btn);
     });
@@ -13310,8 +13335,8 @@
     c.lineWidth = 7; c.strokeStyle = '#2b1b12';
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
     c.lineWidth = 4; c.strokeStyle = '#f0c030'; c.stroke();
-    c.fillStyle = '#a82b24'; c.beginPath(); c.arc(x + r * 0.8, y - r * 0.8, 12, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#fff8ea'; c.font = '900 17px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#a82b24'; c.beginPath(); c.arc(x + r * 0.8, y - r * 0.8, Math.max(12, r * 0.6), 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff8ea'; c.font = `900 ${Math.round(Math.max(17, r * 0.85))}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(String(n), x + r * 0.8, y - r * 0.8 + 1);
     c.restore();
   }
@@ -13334,7 +13359,7 @@
       c.fillStyle = p.type === 'pin' ? '#8a6a46' : '#cdb07a';
       c.fill(); c.lineWidth = 1.4; c.strokeStyle = '#2b1b12'; c.stroke();
     });
-    spots.forEach((p, i) => drawVsSpot(c, p.x, p.y, i + 1, 24));
+    spots.forEach((p, i) => drawVsSpot(c, p.x, p.y, i + 1, 40)); // 小圖上也要看得到號碼
     c.restore();
     c.strokeStyle = '#c9973b';
     c.lineWidth = 5;
@@ -13361,16 +13386,20 @@
     const solo = !!(net || run.vs.bot);
     const meName = solo ? L('你', 'あなた', 'You') : vsSideName(me);
     const opName = vsSideName(op);
-    const NAMES = { pocket: L('彈珠落袋', '入賞', 'Pockets'), hits: L('撞釘、零件、機關', '釘・部品・仕掛け', 'Pegs & parts'), toll: L('過路費（收－付）', '通行料（収－払）', 'Tolls (net)') };
-    const money = v => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v))}`;
+    const NAMES = { pocket: L('彈珠落袋', '入賞', 'Pockets'), hits: L('撞釘與零件', '釘と部品', 'Pegs & parts'), toll: L('過路費', '通行料', 'Tolls') };
+    const money = v => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString()}`;
     const gap = Math.abs(Math.round(z.key.d));
     const won = champ === me;
     const head = champ < 0 ? L(`平手，差最多的是：${NAMES[z.key.k]}`, `引き分け。最大の差：${NAMES[z.key.k]}`, `Draw. Biggest gap: ${NAMES[z.key.k]}`)
       : won ? L(`${meName}贏在：${NAMES[z.key.k]}`, `${meName}の勝因：${NAMES[z.key.k]}`, `${meName} won on: ${NAMES[z.key.k]}`)
         : L(`${meName}輸在：${NAMES[z.key.k]}`, `${meName}の敗因：${NAMES[z.key.k]}`, `${meName} lost on: ${NAMES[z.key.k]}`);
     const list = z.rounds.map(i => i + 1).join(L('、', '・', ', '));
-    const sub = L(`${champ < 0 ? '' : won ? '贏下的' : '輸掉的'}第 ${list} 回合，這一項比${opName}${z.key.d >= 0 ? '多賺' : '少賺'} $${gap}。`, `第${list}回戦で $${gap} ${z.key.d >= 0 ? '多い' : '少ない'}。`, `Round ${list} only: $${gap} ${z.key.d >= 0 ? 'ahead' : 'behind'} here.`);
-    const row = k => `<tr class="${k === z.key.k ? 'key' : ''}"><th>${NAMES[k]}</th><td>${money(z.a[k])}</td><td>${money(z.b[k])}</td></tr>`;
+    const sub = L(`第 ${list} 回合・${z.key.d >= 0 ? '多賺' : '少賺'} $${gap}`, `第${list}回戦・$${gap} ${z.key.d >= 0 ? '多い' : '少ない'}`, `Round ${list} · $${gap} ${z.key.d >= 0 ? 'ahead' : 'behind'}`);
+    // 拔河條：中間是項目，左邊自己、右邊對手，紅藍照各自的顏色
+    const row = (label, a, b, f, cls) => {
+      const lo = Math.min(a, b, 0), sum = a + b - 2 * lo, pa = sum > 0 ? (a - lo) / sum * 100 : 50;
+      return `<div class="rv-row ${cls || ''}"><div><b style="color:${VS_SIDES[me].col}">${f(a)}</b><span>${label}</span><b style="color:${VS_SIDES[op].col}">${f(b)}</b></div><i style="background:linear-gradient(90deg, ${VS_SIDES[me].col} ${pa}%, ${VS_SIDES[op].col} ${pa}%)"></i></div>`;
+    };
     // 建議只給一條，挑跟關鍵有關、而且下一場做得到的
     const pct = x => Math.round((x.per / Math.max(1, x.total)) * 100);
     const aim = z.mine.early * 2 >= z.mine.miss - z.mine.blind ? L('多半放太早，再多拉一點', '早く放しがち。もう少し引く', 'you mostly release too early') : L('多半放太晚，早一點放', '遅く放しがち。早めに放す', 'you mostly release too late');
@@ -13378,20 +13407,17 @@
     const blind = z.mine.blind * 3 >= z.mine.total && z.spots.length;
     const lever = !blind && wild * 3 >= z.mine.total && (z.key.k === 'pocket' || !z.spots.length);
     const tip = blind
-      ? L(`有 ${z.mine.blind} 發沒有零件可瞄。下一場先放這 ${z.spots.length} 個洞，金色區才會出現。`, `${z.mine.blind}発は狙う部品がなかった。次はこの${z.spots.length}つの穴に置くとゾーンが出ます。`, `${z.mine.blind} shots had no part to aim at. Use these ${z.spots.length} holes to get gold zones.`)
+      ? L(`${z.mine.blind} 發沒東西可瞄。零件先放這 ${z.spots.length} 個洞。`, `${z.mine.blind}発は狙う部品がなかった。次はこの${z.spots.length}つの穴に置くとゾーンが出ます。`, `${z.mine.blind} shots had no part to aim at. Use these ${z.spots.length} holes to get gold zones.`)
       : lever
-      ? L(`拉桿有 ${wild} 次沒進金色區，${aim}。`, `${wild}回ゾーンを外した。${aim}。`, `${wild} pulls missed the gold zone: ${aim}.`)
-      : z.spots.length ? L(`零件優先放這 ${z.spots.length} 個洞：你的珠容易打到，對手比較少碰到。`, `部品はこの${z.spots.length}つの穴へ。あなたの玉がよく通る場所です。`, `Place parts in these ${z.spots.length} holes: your balls pass here most, your rival's less.`)
-        : L('這場差距主要是落袋運氣。', '今回は入賞の運の差です。', 'This one mostly came down to pocket luck.');
+      ? L(`${wild} 次沒拉進金色區，${aim}。`, `${wild}回ゾーンを外した。${aim}。`, `${wild} pulls missed the gold zone: ${aim}.`)
+      : z.spots.length ? L(`零件先放這 ${z.spots.length} 個洞，你常撞到，對手少碰到。`, `部品はこの${z.spots.length}つの穴へ。あなたの玉がよく通る場所です。`, `Place parts in these ${z.spots.length} holes: your balls pass here most, your rival's less.`)
+        : L('這場主要是落袋運氣。', '今回は入賞の運の差です。', 'This one mostly came down to pocket luck.');
     vsReviewEl.querySelector('.vs-rv-body').innerHTML = `
-      <p class="vs-rv-head${won ? ' won' : ''}">${head}</p>
-      <p class="vs-rv-sub">${sub}</p>
-      <table class="vs-rv-table"><thead><tr><th></th><td style="color:${VS_SIDES[me].col}">${meName}</td><td style="color:${VS_SIDES[op].col}">${opName}</td></tr></thead>
-        <tbody>${['pocket', 'hits', 'toll'].map(row).join('')}
-        <tr class="sum"><th>${L('合計', '合計', 'Total')}</th><td>${money(z.a.total)}</td><td>${money(z.b.total)}</td></tr>
-        <tr><th>${L('整場拉桿正中率', '全体のど真ん中率', 'Perfect pulls (match)')}</th><td>${pct(z.mine)}%</td><td>${pct(z.theirs)}%</td></tr></tbody></table>
-      <p class="vs-rv-tip"><b>${L('下一場這樣打', '次はこうしよう', 'Next match')}</b>${tip}</p>
-      ${z.spots.length ? `<canvas class="vs-rv-cv" width="${W + VS_PAD}" height="${H}"></canvas>` : ''}`;
+      <p class="rv-head${won ? ' won' : ''}">${escHtml(head)}</p><p class="rv-sub">${sub}</p>
+      <div class="rv-names"><b style="background:${VS_SIDES[me].col}">${escHtml(meName)}</b><b style="background:${VS_SIDES[op].col}">${escHtml(opName)}</b></div>
+      ${['pocket', 'hits', 'toll'].map(k => row(NAMES[k], z.a[k], z.b[k], money, k === z.key.k ? 'key' : '')).join('')}
+      ${row(L('拉桿正中', 'ど真ん中', 'Perfect pulls'), pct(z.mine), pct(z.theirs), v => `${v}%`)}
+      <div class="rv-tip${z.spots.length ? '' : ' solo'}">${z.spots.length ? `<canvas width="${W + VS_PAD}" height="${H}"></canvas>` : ''}<div><b>${L('下一場', '次の一戦', 'Next match')}</b><p>${tip}</p></div></div>`;
     const cv = vsReviewEl.querySelector('canvas');
     if (cv && z.spots.length) drawVsReview(cv, rv, z.spots);
     vsReviewEl.hint = z.spots.length ? { stage: run.stage.id, side: me, ids: z.spots.map(p => p.id) } : null;
@@ -13400,8 +13426,9 @@
     if (!vsReviewReady()) return;
     if (!vsReviewEl) {
       vsReviewEl = document.createElement('div');
-      vsReviewEl.className = 'modal vs-review-modal';
-      vsReviewEl.innerHTML = '<div class="modal-card vs-review-card"><div class="hanko-seal"></div><h2></h2><div class="vs-rv-body"></div><div class="modal-actions"><button class="enamel-btn primary vs-rv-again" type="button"></button><button class="enamel-btn secondary vs-rv-back" type="button"></button></div></div>';
+      vsReviewEl.className = 'modal show-modal vs-review-modal';
+      vsReviewEl.innerHTML = '<div class="show-tray fit"><h2 class="draft-sign"></h2><div class="show-paper vs-rv-body"></div><div class="show-actions"><button class="show-btn ghost vs-rv-back" type="button" data-esc></button><button class="show-btn vs-rv-again" type="button"></button></div></div>';
+      setWood(vsReviewEl);
       vsModal.parentNode.appendChild(vsReviewEl);
       const closeReview = () => { vsReviewEl.classList.add('hidden'); vsModal.classList.remove('hidden'); };
       vsReviewEl.querySelector('.vs-rv-back').addEventListener('click', closeReview);
@@ -13411,12 +13438,10 @@
         vsReviewEl.classList.add('hidden');
         vsInput(vsMySide(run.vs.placer), 'rematch');
       });
-      addModalBack(vsReviewEl, closeReview);
     }
-    vsReviewEl.querySelector('.hanko-seal').textContent = L('覆盤', '振返り', 'REVIEW');
     vsReviewEl.querySelector('h2').textContent = L('勝負關鍵', '勝負の分かれ目', 'What Decided It');
-    vsReviewEl.querySelector('.vs-rv-again').textContent = L('照建議再戰', '助言どおり再戦', 'Rematch with tips');
-    vsReviewEl.querySelector('.vs-rv-back').textContent = L('回結算', '結果へ', 'Back');
+    vsReviewEl.querySelector('.vs-rv-again').textContent = L('照這樣再戰', 'これで再戦', 'Rematch');
+    vsReviewEl.querySelector('.vs-rv-back').textContent = L('返回', '戻る', 'Back');
     renderVsReview();
     vsModal.classList.add('hidden');
     vsReviewEl.classList.remove('hidden');
@@ -13606,6 +13631,8 @@
   const netDesc = document.getElementById('netDesc');
   const netJoinRow = document.getElementById('netJoinRow');
   const netCodeInput = document.getElementById('netCodeInput');
+  const netDoor = document.getElementById('netDoor');
+  const netDoorCap = document.getElementById('netDoorCap');
   const netJoinBtn = document.getElementById('netJoinBtn');
   const netHostBtn = document.getElementById('netHostBtn');
   const netCloseBtn = document.getElementById('netCloseBtn');
@@ -13671,22 +13698,41 @@
   function netSend(m) { if (net && net.tr) net.tr.send(m); }
   function netMyCos() { vsCosEnsure(); return save.vsCos.equip[0]; }
 
+  // 門牌上的四格數字；真正的輸入框透明疊在上面
+  function paintNetDigits() {
+    const v = String(netCodeInput.value || '').replace(/\D/g, '').slice(0, 4);
+    if (netCodeInput.value !== v) netCodeInput.value = v;
+    netDoor.querySelectorAll('.door-digits i').forEach((el, i) => {
+      el.textContent = v[i] || '';
+      el.classList.toggle('next', i === v.length);
+    });
+    netJoinBtn.disabled = v.length < 4;
+  }
   function netShow(state, extra = {}) {
     netModal.classList.remove('hidden');
-    netJoinRow.classList.toggle('hidden', state !== 'menu');
-    netHostBtn.classList.toggle('hidden', state !== 'menu');
-    netCloseBtn.textContent = state === 'menu' ? L('關閉', '閉じる', 'Close') : L('取消', 'キャンセル', 'Cancel');
-    if (state === 'menu') {
-      netTitle.textContent = L('線上雙人對戰', 'オンライン対戦', 'Online Versus');
-      netDesc.textContent = netHasServer()
-        ? L('開房後把 4 位數房號給朋友，朋友輸入就能加入。開房的人是紅方', '部屋を作った人が赤組。4桁の部屋番号を友達に伝えてください。', 'Host plays Red. Share the 4-digit room code; your friend joins as Blue.')
-        : L('（開發測試模式：同一個瀏覽器開兩個分頁互連）', '（開発テスト：同じブラウザの2タブで接続）', '(Dev mode: connects two tabs in this browser)');
+    setWood(netModal);
+    netModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    const menu = state === 'menu';
+    netDoor.classList.toggle('hidden', state === 'msg');
+    netDoor.classList.toggle('ask', menu);
+    netJoinRow.classList.toggle('hidden', !menu);
+    netHostBtn.classList.toggle('hidden', !menu);
+    netCodeInput.disabled = !menu;
+    if (menu) netCodeInput.value = ''; else if (extra.code) netCodeInput.value = extra.code;
+    paintNetDigits();
+    netDoorCap.textContent = menu ? L('朋友的房號', '友達の部屋番号', "Friend's room") : L('房號', '部屋番号', 'Room');
+    netJoinBtn.textContent = L('加入', '参加', 'Join');
+    netHostBtn.textContent = L('自己開房', '部屋を作る', 'Host a room');
+    netCloseBtn.textContent = menu ? L('返回', '戻る', 'Back') : state === 'msg' ? L('知道了', '了解', 'OK') : L('取消', 'キャンセル', 'Cancel');
+    if (menu) {
+      netTitle.textContent = L('線上對戰', 'オンライン対戦', 'Online Versus');
+      netDesc.textContent = netHasServer() ? '' : L('（開發測試：同一個瀏覽器開兩個分頁互連）', '（開発テスト：同じブラウザの2タブで接続）', '(Dev mode: connects two tabs in this browser)');
     } else if (state === 'waiting') {
-      netTitle.textContent = L(`房號 ${extra.code}`, `部屋番号 ${extra.code}`, `Room ${extra.code}`);
-      netDesc.textContent = L('等待對手加入…（請把遊戲留在畫面上）', '相手の参加を待っています…', 'Waiting for your friend to join…');
+      netTitle.textContent = L('等朋友進來', '友達を待っています', 'Waiting…');
+      netDesc.textContent = L('把房號告訴朋友，先別離開', '部屋番号を伝えて、このまま待ってね', 'Share the number and stay here');
     } else if (state === 'joining') {
-      netTitle.textContent = L(`加入房號 ${extra.code}`, `部屋 ${extra.code} に参加`, `Joining ${extra.code}`);
-      netDesc.textContent = L('連線中…', '接続中…', 'Connecting…');
+      netTitle.textContent = L('敲門中…', '入室中…', 'Knocking…');
+      netDesc.textContent = '';
     } else if (state === 'msg') {
       netTitle.textContent = extra.title;
       netDesc.textContent = extra.desc;
@@ -13989,6 +14035,7 @@
 
   netHostBtn.addEventListener('click', () => netHost());
   netJoinBtn.addEventListener('click', () => netJoin(String(netCodeInput.value || '').trim()));
+  netCodeInput.addEventListener('input', paintNetDigits);
   netCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') netJoin(String(netCodeInput.value || '').trim()); });
   netCloseBtn.addEventListener('click', () => {
     netModal.classList.add('hidden');
@@ -18048,7 +18095,7 @@
     settingsModal.classList.remove('hidden');
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
-  [[settingsModal, closeSettingsBtn], [guideModal, closeGuideBtn], [netModal, netCloseBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
+  [[settingsModal, closeSettingsBtn], [guideModal, closeGuideBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
   settingsModal.addEventListener('click', e => { if (e.target === settingsModal) closeSettingsBtn.click(); });
   // 轉鈕：手指繞著圓心轉，或直接點刻度；缺口在正下方，不會從 0 一下跳到 100
   document.querySelectorAll('.knob').forEach(k => {

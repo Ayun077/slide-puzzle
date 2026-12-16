@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=138" />
+  <link rel="stylesheet" href="./style.css?v=139" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -355,57 +355,60 @@
         </div>
       </div>
 
-      <!-- 昭和店內突發事件彈窗 -->
-      <div id="netModal" class="modal hidden">
-        <div class="modal-card">
-          <div class="hanko-seal">線上</div>
-          <h2 id="netTitle">線上雙人對戰</h2>
-          <p id="netDesc"></p>
-          <div id="netJoinRow" class="net-join-row">
-            <input id="netCodeInput" class="net-code-input" type="text" inputmode="numeric" maxlength="4" placeholder="房號" autocomplete="off" />
-            <button id="netJoinBtn" class="enamel-btn" type="button">加入</button>
+      <!-- 線上對戰：房間的門牌，四格房號 -->
+      <div id="netModal" class="modal show-modal hidden">
+        <div class="show-tray">
+          <h2 id="netTitle" class="draft-sign"></h2>
+          <div id="netDoor" class="net-door">
+            <b id="netDoorCap"></b>
+            <label class="door-digits"><i></i><i></i><i></i><i></i><input id="netCodeInput" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="netDoorCap" /></label>
+            <div id="netJoinRow"><button id="netJoinBtn" class="wood-tag" type="button"></button></div>
           </div>
-          <div class="modal-actions">
-            <button id="netHostBtn" class="enamel-btn primary" type="button">開房（當紅方）</button>
-            <button id="netCloseBtn" class="enamel-btn secondary" type="button">關閉</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="vsMarble" class="modal hidden vs-draft-modal">
-        <div class="modal-card vs-marble-card">
-          <div class="hanko-seal">選珠</div>
-          <h2 id="vsMarbleTitle">選彈珠</h2>
-          <div class="vs-event-note"></div>
-          <p id="vsMarbleDesc"></p>
-          <div id="vsMarbleGrid" class="vs-marble-grid"></div>
-          <p class="vs-marble-stat"></p>
-          <div class="modal-actions">
-            <button id="vsMarbleOk" class="enamel-btn primary" type="button">決定</button>
+          <p id="netDesc" class="show-say"></p>
+          <div class="show-actions">
+            <button id="netCloseBtn" class="show-btn ghost" type="button"></button>
+            <button id="netHostBtn" class="show-btn" type="button"></button>
           </div>
         </div>
       </div>
 
-      <div id="vsDraft" class="modal hidden vs-draft-modal">
-        <div class="modal-card vs-draft-card">
-          <div class="hanko-seal">選秀</div>
-          <h2 id="vsDraftTitle">選秀</h2>
+      <!-- 對戰選珠：木盒裡挑一顆 -->
+      <div id="vsMarble" class="modal show-modal hidden">
+        <div class="show-tray fit">
+          <h2 id="vsMarbleTitle" class="draft-sign"></h2>
           <div class="vs-event-note"></div>
-          <p id="vsDraftDesc"></p>
+          <p id="vsMarbleDesc" class="side-cloth"></p>
+          <div class="mbox vs-mbox">
+            <div class="vs-marble-stat"></div>
+            <div id="vsMarbleGrid" class="mbox-tray"></div>
+          </div>
+          <div class="show-actions"><button id="vsMarbleOk" class="show-btn" type="button"></button></div>
+        </div>
+      </div>
+
+      <!-- 對戰選秀：零件攤在木盤上輪流拿 -->
+      <div id="vsDraft" class="modal show-modal hidden">
+        <div class="show-tray fit">
+          <h2 id="vsDraftTitle" class="draft-sign"></h2>
+          <div class="vs-event-note"></div>
+          <div class="vs-draft-head"><p id="vsDraftDesc" class="side-cloth"></p><button id="vsDraftPeekBtn" class="draft-reroll" type="button">看盤面</button></div>
           <div id="vsDraftPool" class="vs-draft-pool"></div>
-          <button id="vsDraftPeekBtn" class="draft-reroll" type="button">看盤面</button>
         </div>
       </div>
 
-      <div id="vsModal" class="modal hidden">
-        <div class="modal-card">
-          <div id="vsModalSeal" class="hanko-seal">對戰</div>
-          <h2 id="vsModalTitle">回合結算</h2>
-          <p id="vsModalDesc"></p>
-          <div class="modal-actions">
-            <button id="vsModalNextBtn" class="enamel-btn primary" type="button">下一回合</button>
-            <button id="vsModalReviewBtn" class="enamel-btn secondary hidden" type="button">覆盤</button>
-            <button id="vsModalHomeBtn" class="enamel-btn secondary" type="button">回番付</button>
+      <!-- 對戰結算：記分板 -->
+      <div id="vsModal" class="modal show-modal hidden">
+        <div class="show-tray">
+          <h2 id="vsModalTitle" class="draft-sign"></h2>
+          <div id="vsBoard" class="score-board">
+            <div id="vsScore"></div>
+            <div class="score-stamp"><span id="vsModalSeal" class="hanko-seal"></span></div>
+          </div>
+          <p id="vsModalDesc" class="show-say"></p>
+          <div class="show-actions">
+            <button id="vsModalHomeBtn" class="show-btn ghost" type="button"></button>
+            <button id="vsModalReviewBtn" class="show-btn ghost hidden" type="button"></button>
+            <button id="vsModalNextBtn" class="show-btn" type="button"></button>
           </div>
         </div>
       </div>
@@ -491,6 +494,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=2"></script>
-  <script src="./game.js?v=196"></script>
+  <script src="./game.js?v=197"></script>
 </body>
 </html>
