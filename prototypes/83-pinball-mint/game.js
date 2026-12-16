@@ -3381,6 +3381,8 @@
   // 2026-12-16 換上「注連繩加長」「一次拿兩張」後再拉一次：全滿時瀨戶末波多賺六到八成、四國京阪下町一到兩成半；銀座帝都本來就緊，不動
   const WAVE_BILL_FIT = { 1: [0.85, 1, 1.35, 1.75, 2.2], 2: [0.85, 1.1, 2, 3.2, 4.7], 3: [0.85, 1, 1.15, 1.35, 1.5], 6: [0.85, 0.95, 1.05, 1.1, 1.1] };
   const WAVE_BILL_FIT_REST = [0.85, 0.95, 1, 1, 1];
+  // 單關再加碼：第 27 關後段比前一關便宜四成，只拉第 3～5 波，末波跟第 26 關齊平（2026-12-16 使用者指定，前兩波不動）
+  const STAGE_WAVE_FIT = { 26: [1, 1, 1.25, 1.45, 1.7] };
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
     if (st.id !== 0 && (st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
@@ -3390,7 +3392,7 @@
         st.bills.push(st.bills[st.bills.length - 1] + d);
       }
     }
-    if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) / 50) * 50);
+    if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) * ((STAGE_WAVE_FIT[st.id] || [])[w] || 1) / 50) * 50);
   });
 
   function isChapterUnlocked(chIdx) {
