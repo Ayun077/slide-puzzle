@@ -3447,17 +3447,6 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .signboard .sign-vinyl-btn:not(.spinning) .sign-vinyl-arm { transform: rotate(0deg); }
 
 /* 名札彈窗的頭銜選擇 */
-.name-title-pick { margin: 8px 0 2px; text-align: left; }
-.ntp-head { font-size: 12px; font-weight: 900; color: #5c3419; margin-bottom: 4px; }
-.ntp-row { display: flex; flex-wrap: wrap; gap: 5px; max-height: 132px; overflow-y: auto; }
-.ntp-chip {
-  border: 1px solid rgba(92, 52, 25, 0.35); background: rgba(255, 250, 235, 0.7); border-radius: 3px;
-  padding: 3px 5px; min-height: 30px; cursor: pointer; display: inline-flex; align-items: center;
-}
-.ntp-chip.on { border-color: #a82b24; box-shadow: 0 0 0 2px rgba(168, 43, 36, 0.35); background: #fff6e0; }
-.ntp-chip .name-title { margin: 0; }
-.ntp-none { font-size: 12px; color: #5c3419; padding: 0 6px; }
-.ntp-tip { font-size: 11px; color: #7a5a3a; margin: 4px 0 0; }
 
 /* 逐步解鎖：還沒開放的入口（2026-12-11） */
 .parlor-mode-card.locked { opacity: 0.62; filter: grayscale(0.6); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -4887,3 +4876,34 @@ html[data-lang="en"] .shelf-item strong { font-size: 12px; }
   .shelf-item { padding: 8px 4px 9px; } .shelf-item canvas, .shelf-item .ui-ico { width: 56px; height: 56px; } .shelf-item em { top: 50px; } .shelf-item strong { font-size: 14px; }
   .home-ticket { min-height: 72px; }
 }
+
+/* 取名：掛著的木名札，名字直接寫在牌上，頭銜是下面一排布牌 */
+.name-tray .draft-sign { margin-bottom: 24px; }
+.name-plate {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 116px; padding: 14px 12px; color: #2a150a;
+  background: var(--wood) center / 100% 100%; border: 2px solid #160e0a; border-radius: 5px;
+  box-shadow: inset 2px 2px 0 rgba(255, 236, 190, 0.6), inset -2px -3px 0 rgba(84, 44, 12, 0.55), 0 5px 0 #160e0a;
+}
+.name-plate::before, .name-plate::after { content: ''; position: absolute; top: -27px; width: 3px; height: 34px; background: #b53a2e; }
+.name-plate::before { left: 30%; } .name-plate::after { right: 30%; }
+.name-seal { flex: none; width: 44px; height: 44px; display: grid; place-items: center; font-size: 25px; font-style: normal; font-weight: 900; line-height: 1; color: #fbeeda; background: #a5332a; border-radius: 50%; transform: rotate(-7deg); }
+.name-write { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: text; }
+.name-plate-title:empty { display: none; }
+.name-plate-title .name-title { margin: 0; }
+.name-input {
+  width: 100%; height: 48px; margin: 0; padding: 0; font-family: var(--font-display); font-size: 34px; font-weight: 900; text-align: center; color: #2a150a;
+  background: none; border: 0; border-bottom: 2px dashed rgba(60, 28, 8, 0.55); border-radius: 0; outline: none; caret-color: #a5332a;
+}
+.name-input:focus { border-bottom: 2px solid #a5332a; }
+.name-dice { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; color: #f0d078; background: #3b2114; border: 2px solid #160e0a; border-radius: 8px; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+.name-dice:active { transform: translateY(2px); box-shadow: 0 1px 0 #160e0a; }
+.name-dice .ui-ico { width: 27px; height: 27px; }
+.name-cloths { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; max-height: 220px; margin-top: 26px; overflow-y: auto; }
+.name-cloths.hidden { display: none; }
+.name-cloth { position: relative; min-height: 44px; padding: 13px 3px 5px; background: none; border: 0; border-top: 5px solid #6e4427; cursor: pointer; }
+.name-cloth::before { content: ''; position: absolute; left: 50%; top: 0; width: 2px; height: 13px; background: #d9ae55; }
+.name-cloth .name-title { margin: 0; font-size: 15px; }
+.name-cloth-none { display: inline-block; padding: 1px 9px; font-family: var(--font-display); font-size: 14px; font-weight: 900; color: #e6cf9e; border: 1.5px dashed #a98350; border-radius: 2px; }
+.name-cloth.on { border-top-color: #f0d078; }
+.name-cloth.on .name-title, .name-cloth.on .name-cloth-none { outline: 2px solid #f0d078; outline-offset: 3px; }
+@media (max-height: 560px) { .name-plate { min-height: 92px; padding: 8px 12px; } .name-cloths { margin-top: 18px; max-height: 120px; } }
