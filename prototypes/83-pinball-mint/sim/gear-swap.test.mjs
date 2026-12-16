@@ -79,5 +79,26 @@ ap.applyDraftPick({ kind: 'relic', relic: { id: 'maneki' }, gold: true });
 ok(ap.relicLv('maneki') >= 2, '金札御守直接 2 級');
 const wk = load({ upgrades: { draftSlots: 2, nudgeCap: 3 } }); wk.startStage(0, 'weekly');
 ok(wk.run && wk.run.week && Array.from({ length: 100 }, () => wk.buildDraftPicks()).every(p => !p.some(q => q.gold)), '名台沒有金札');
+// 拔掉細釘的位置能裝零件：疊星、拆回、過波收回都要一個不差
+{
+  const g = readFileSync(new URL('../game.js', import.meta.url), 'utf8')
+    .replace("canvas.addEventListener('pointerdown', e => {", "canvas.addEventListener('pointerdown', save.__tap = e => {")
+    .replace('    const pos = toPos(e);\n    if (run.vs) {', '    const pos = e;\n    if (run.vs) {').replace('    const pos = toPos(e);\r\n    if (run.vs) {', '    const pos = e;\r\n    if (run.vs) {')
+    .replace("!run || run.gameOver || !draftModal.classList.contains('hidden')", '!run || run.gameOver');
+  const x = loadShowaHeadless(g, readFileSync(new URL('../index.html', import.meta.url), 'utf8'), { save: { tutorialDone: true, playerName: 't', gems: 9e6, clearedStages: [...Array(30).keys()], storySeen: { prologue: 1 }, upgrades: { wrenchUses: 2 } } });
+  x.startStage(28, 'campaign');
+  const r = x.run, tap = p => x.save.__tap({ x: p.x, y: p.y });
+  Object.keys(r.inventory).forEach(k => { r.inventory[k] = 0; }); r.inventory.fan = 3; r.selectedPeg = 'fan';
+  const pin = r.pegs.find(p => p.type === 'pin' && !r.pegs.some(q => q !== p && Math.hypot(p.x - q.x, p.y - q.y) < 45));
+  tap(pin); ok(pin.type === 'pin' && r.inventory.fan === 3, '沒拔掉的細釘不能裝');
+  r.wrenchMode = true; tap(pin); ok(pin.pulled && r.pinPulls === 1, '拔掉一根細釘');
+  tap(pin); ok(pin.type === 'fan' && !pin.pulled && r.inventory.fan === 2, '拔掉的位置裝得上');
+  tap(pin); ok(pin.level === 2 && r.inventory.fan === 1, '可以疊星');
+  r.wrenchMode = true; tap(pin); ok(pin.type === 'pin' && pin.pulled && r.inventory.fan === 3, '拆回後仍是空位，零件全退');
+  tap(pin); tap(pin);
+  r.cash = 1e12; r.balls = []; r.dropsLeft = 0; x.checkWaveAdvance();
+  ok(r.wave === 1 && pin.type === 'pin' && !pin.pulled && pin.r === 5.5 && r.inventory.fan >= 3, `過波後零件收回、細釘長回來（波 ${r.wave}、扇 ${r.inventory.fan}）`);
+}
+
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);
