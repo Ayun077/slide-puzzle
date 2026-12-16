@@ -7,7 +7,7 @@ const R = new URL('../', import.meta.url);
 let G = readFileSync(process.argv[4] || new URL('game.js', R), 'utf8');
 const HTML = readFileSync(new URL('index.html', R), 'utf8');
 G = G.replace('  function openWaveDraft() {', '  function openWaveDraft() { if (globalThis.__SHOWA_HEADLESS.api.DRAFT) { globalThis.__SHOWA_HEADLESS.api.DRAFT(buildDraftPicks(), run, grantRelic, currentWaveBill); return; }');
-G = G.replace('(run.eventsSeen || 0) < 2 && Math.random() < 0.50', 'false');
+G = G.replace("(run.eventsSeen || 0) < (run.mode === 'endless' ? 3 + Math.floor(run.wave / 4) : 3) && Math.random() < 0.70", 'false');
 const N = Number(process.argv[2] || 40), ids = (process.argv[3] || '0').split(',').map(Number);
 for (const id of ids) {
   const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: id > 0, playerName: 't', gems: 9e6, clearedStages: [...Array(id).keys()], storySeen: { prologue: 1 } } });
