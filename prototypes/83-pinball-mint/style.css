@@ -3687,6 +3687,7 @@ html[data-lang="ja"] .gwall-tag { padding-left: 3px; padding-right: 3px; }
 /* 兌換所 */
 .kx-sign { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 9px 14px; background: var(--wood) center / 100% 100%; border-radius: 3px; box-shadow: inset 2px 2px 0 rgba(255, 236, 190, 0.6), inset -2px -3px 0 rgba(84, 44, 12, 0.55), 0 3px 5px rgba(60, 30, 10, 0.5); }
 .kx-sign h3 { margin: 0; min-width: 0; font-family: var(--font-display); font-size: 21px; font-weight: 900; line-height: 1.15; letter-spacing: 0.04em; color: #2a150a; text-shadow: 0 1px 0 rgba(255, 236, 190, 0.6); }
+.kx-rate { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 15px; letter-spacing: 0; color: #8a1f18; }
 .kx-purse { flex: none; display: flex; align-items: center; gap: 6px; padding: 3px 11px 3px 7px; background: #1d110a; border: 1.5px solid #d9ae55; border-radius: 4px; }
 .kx-purse canvas { width: 22px; height: 26px; }
 .kx-purse b { font-family: var(--font-display); font-size: 21px; font-weight: 900; color: #f5d878; }
@@ -3719,15 +3720,19 @@ html[data-lang="en"] .kx-sign h3 { font-size: 18px; letter-spacing: 0; }
 
 /* 錢架 */
 
-/* 月卡、道場會員：兩張並排紙札 */
-.kx-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.kx-plan { --tone: #a5332a; position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 4px 4px 11px; font: inherit; text-align: center; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #d9ae55, 0 4px 0 #160e0a; cursor: pointer; }
-.kx-plan.dojo { --tone: #24508f; }
+/* 月卡：整列寬的紙札 */
+.kx-plans { display: grid; gap: 8px; }
+.kx-plan { --tone: #a5332a; position: relative; display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; min-width: 0; padding: 4px 4px 11px; font: inherit; text-align: center; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #d9ae55, 0 4px 0 #160e0a; cursor: pointer; }
+.kx-plan > strong, .kx-plan > .kx-price { grid-column: 1 / -1; }
+.kx-plan-split { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 4px; border-left: 2px dashed #b99a68; }
+.kx-plan-split span { display: flex; flex-direction: column; align-items: center; }
+.kx-plan-split small { font-size: 13px; font-weight: 700; color: #5a4231; }
+.kx-plan-split b { font-family: var(--font-display); font-size: 22px; font-weight: 900; line-height: 1.2; }
+.kx-plan-split i { font-style: normal; font-size: 18px; font-weight: 900; color: #8a6d4b; }
 .kx-plan > strong { padding: 5px 2px; font-family: var(--font-display); font-size: 17px; font-weight: 900; line-height: 1.2; color: #f7ebd2; background: #241912; border-radius: 2px 2px 0 0; }
 .kx-plan-body { display: flex; flex-direction: column; align-items: center; padding: 7px 2px 9px; }
 .kx-plan-body small { font-size: 12px; font-weight: 700; color: #5a4231; }
 .kx-plan-body b { font-family: var(--font-display); font-size: 30px; font-weight: 900; line-height: 1.15; color: var(--tone); }
-.kx-plan-body span { font-size: 12.5px; font-weight: 700; line-height: 1.35; }
 .kx-plan .kx-price { background: var(--tone); }
 .kx-left { position: absolute; top: -6px; right: -3px; padding: 1px 6px; font-size: 12px; font-style: normal; font-weight: 900; color: #241912; background: #f0d078; border: 1.5px solid #160e0a; border-radius: 3px; }
 

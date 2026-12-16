@@ -751,7 +751,7 @@ grant execute on function public.sp_test_gold() to authenticated;
 --       → verifier 伺服器拿 Google Play Developer API 查證這張收據 → sp_purchase_done 才真正入帳。
 -- 手機自己不會加半點御用金；沒查證過的購買一毛都不給。查證伺服器見 verifier/README.md。
 
-alter table public.sp_wallets add column if not exists member_until  timestamptz;  -- 道場會員到期（null＝不是會員）
+alter table public.sp_wallets add column if not exists member_until  timestamptz;  -- 已停用：道場會員 2026-12-16 下架，欄位留著不影響
 alter table public.sp_wallets add column if not exists monthly_until timestamptz;  -- 月卡到期
 alter table public.sp_wallets add column if not exists monthly_last  date;         -- 月卡今天領過沒（台北時間）
 
@@ -793,12 +793,13 @@ insert into public.sp_products (product, kind, gold, days, daily, items, nt, onc
   ('gold_17500',  'gold',   17500, 0,   0,   '{}',                              2390, false),
   ('starter_pack','starter', 1500, 0,   0,   '{charm:wide,seal:hatsu}',         150,  true),
   ('monthly_card','monthly',  500, 30,  50,  '{}',                              150,  false),
-  ('dojo_pass',   'member',     0, 30,  0,   '{}',                              150,  false),
   ('piggy_open',  'piggy',      0, 0,   0,   '{}',                              90,   false),
   ('pass_paid',   'pass',       0, 0,   0,   '{}',                              150,  false)
 on conflict (product) do update set
   kind = excluded.kind, gold = excluded.gold, days = excluded.days, daily = excluded.daily,
   items = excluded.items, nt = excluded.nt, once = excluded.once;
+-- 道場會員 2026-12-16 下架（道場功能一律免費）；先前跑過這份檔案的資料庫要把那列拿掉
+delete from public.sp_products where product = 'dojo_pass';
 
 -- 新手包的限定落款：買不到也抽不到，只有新手包會給
 insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values ('seal:hatsu', null, null, null, null, null)
