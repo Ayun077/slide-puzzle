@@ -24,9 +24,9 @@ static var ATTEMPT_LIMIT: bool = false
 static var IN_LEVEL_ADS: bool = ADS and not PORTAL
 const ONLINE := false
 ## 2026-12-13 綁定 Google 帳號＋雲端存檔：Android 版才有；電腦上加 --account 可以用模擬帳號看畫面
-## 2026-12-16 1.1.0 先不放出：Supabase 的 Google 登入還沒開（按了一定失敗），也還沒用真手機測過。
-## 要放出時：照 docs/supabase/README.md 設好後台 → 把 GOOGLE_READY 改 true → 隱私權政策重新部署、Play 資料安全性與帳戶刪除一起改
-const GOOGLE_READY := false
+## 2026-12-16 開發者：「這版就把 Google 綁定做好」→ 1.1.0 放出。後台要先設好（docs/supabase/README.md 最後一節），不然按了會失敗；
+## 出狀況要先收起來時把 GOOGLE_READY 改成 false
+const GOOGLE_READY := true
 static var ACCOUNT: bool = (GOOGLE_READY and OS.has_feature("android")) or "--account" in OS.get_cmdline_user_args()
 
 ## 分享照片時附的遊戲連結（2026-12-01）；入口站版（PORTAL）規定不能放外部連結，分享時不帶

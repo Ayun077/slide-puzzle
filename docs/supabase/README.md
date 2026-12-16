@@ -53,5 +53,7 @@
 5. **Authentication → URL Configuration → Redirect URLs** 加 `com.blockforest.game://auth-callback`。
 6. 隱私權政策重新部署（`docs/play/privacy.html`），Play Console 的資料安全表單補「電子郵件地址、使用者 ID、遊戲進度」。
 
+設定完用 `python tools/check_google_login.py` 檢查（不會用到任何人的 Google 帳號；Redirect URL 要自己在後台看）。
+
 登入用系統瀏覽器開 Google 頁面，完成後由 `com.blockforest.game://auth-callback` 回到遊戲；
 `addons/google_login_link` 會在匯出 Android 版時把這個網址寫進 AndroidManifest。
