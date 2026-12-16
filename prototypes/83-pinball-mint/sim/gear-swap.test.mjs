@@ -21,10 +21,20 @@ ok(b.save.gems === 4321 && b.save.upgrades.lossRefund === 2, `換版前簽章的
 const c = load(signed(b.save), sigG);
 ok(c.save.gems === 4321 && c.save.upgrades.lossRefund === 2, '轉換後再存再讀也不會被當成竄改');
 
-ok(a.UPGRADES.length === 12 && a.UPGRADES.reduce((n, x) => n + x.max, 0) === 29, '齒輪仍是 12 顆、共 29 級（成就用）');
+ok(a.UPGRADES.length === 12 && a.UPGRADES.reduce((n, x) => n + x.max, 0) === 28, '齒輪仍是 12 顆、共 28 級（成就用）');
 ok(a.UPGRADES.every(x => a.UPG_FX[x.id]), '每顆齒輪都有顯示數字');
 const full = id => { const x = a.UPGRADES.find(y => y.id === id); let n = 0; for (let i = 0; i < x.max; i++) n += a.upgradeCost(x, i); return n; };
 ok(full('doubleDraft') === 1500 && full('linkReach') === 1500 && full('lossRefund') === 2800, '改滿價格 1,500／1,500／2,800');
+
+// 拔釘巧手：每波拔 1／2 根細釘，不吃拔釘次數；名台照舊多拔 1 次；舊的 3 級收成 2 級
+{
+  ok(full('wrenchUses') === 3000, `拔釘巧手兩級 1,000＋2,000（實際 ${full('wrenchUses')}）`);
+  const w = [0, 1, 2].map(lv => { const x = load({ upgrades: { wrenchUses: lv } }); let min = 9; for (let i = 0; i < 30; i++) { x.startStage(10, 'campaign'); min = Math.min(min, x.run.wrenchLeft); } return [x.run.pinPulls, min]; }); // 隨機祭典會多送拔釘，取最小值
+  ok(w[0][0] === 0 && w[1][0] === 1 && w[2][0] === 2 && w[0][1] === w[2][1], `細釘額度 ${w.map(q => q[0])}，拔釘次數不變 ${w.map(q => q[1])}`);
+  ok(load({ upgrades: { wrenchUses: 3 } }).save.upgrades.wrenchUses === 2, '舊的 3 級讀檔後是 2 級');
+  const x = load({ upgrades: { wrenchUses: 2 } }); x.startStage(10, 'weekly');
+  ok(x.run.pinPulls === 0, '名台沒有拔細釘');
+}
 
 // 注連繩加長：主線連動開放後的每一關都要真的多出牽繩位
 const pairs = api => { const P = api.run.pegs.filter(p => p.type !== 'pin'), d = api.linkDist(); let n = 0; P.forEach((p, i) => P.forEach((q, j) => { if (i < j && Math.hypot(p.x - q.x, p.y - q.y) <= d) n++; })); return n; };

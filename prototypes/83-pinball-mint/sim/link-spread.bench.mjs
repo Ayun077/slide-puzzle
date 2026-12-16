@@ -16,7 +16,7 @@ G = G.replace(/b\.val = Math\.min\(9999, Math\.round\(b\.val \* ([\w.]+)\)\);/g,
 G = G.replace('combos: b.combos, splitUsed: true, thin: true,', 'combos: b.combos, splitUsed: true, thin: true, mlog: b.mlog, linkDone: b.linkDone && globalThis.__SHOWA_HEADLESS.api.KEEP ? { ...b.linkDone } : undefined,');
 const [mid, lv] = process.argv[2].split(':'), ids = process.argv[3].split(',').map(Number), N = +process.argv[4], U = +process.argv[5];
 const souls = (process.env.SOULS || '').split(',').filter(Boolean); // SOULS=sakura,jade 量裝了魂的樣子
-const max = { wrenchUses: 3, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 2, draftSlots: 2, extraDrops: 3, startRelic: 2, linkReach: 2, tulipOpening: 2, doubleDraft: 2, lossRefund: 3 };
+const max = { wrenchUses: 2, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 2, draftSlots: 2, extraDrops: 3, startRelic: 2, linkReach: 2, tulipOpening: 2, doubleDraft: 2, lossRefund: 3 };
 const ups = Object.fromEntries(Object.entries(max).map(([k, v]) => [k, Math.round(v * U)]));
 const q = (a, f) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * f)] || 0;
 for (const id of ids) {
@@ -38,7 +38,7 @@ for (const id of ids) {
   function place(run) {
     for (const k of Object.keys(run.inventory)) while (k !== 'plank' && run.inventory[k] > 0) {
       run.inventory[k]--;
-      const deg = f => run.pegs.filter(p => mod(p) && p.type !== k && Math.hypot(p.x - f.x, p.y - f.y) <= api.LINK_D).length;
+      const deg = f => run.pegs.filter(p => mod(p) && p.type !== k && Math.hypot(p.x - f.x, p.y - f.y) <= api.linkDist()).length;
       const free = run.pegs.filter(p => p.type === 'empty').sort((a, b) => deg(b) - deg(a) || Math.abs(a.x - 278) - Math.abs(b.x - 278))[0];
       const same = run.pegs.filter(p => p.type === k && (p.level || 1) < 3)[0];
       if (free) { free.type = k; free.level = 1; free.hits = 0; free.charge = 0; } else if (same) same.level = (same.level || 1) + 1;
