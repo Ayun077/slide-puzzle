@@ -4449,6 +4449,24 @@ html[data-lang="en"] .soul-cell small { font-size: 11px; }
 .shelf-item .ui-ico { padding: 5px; color: #e8c87a; }
 .shelf-item strong { max-width: 100%; margin-top: 4px; font-size: 13px; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shelf-item em { position: absolute; top: 37px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: 11px; font-style: normal; font-weight: 900; line-height: 1.5; color: #241912; background: #f0d078; border-radius: 2px; }
+/* 主頁：這局帶的儲值御守與限定零件（亮＝有帶、暗＝沒帶） */
+.home-kit {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; margin: 0; padding: 4px 10px; cursor: pointer;
+  font-family: var(--font-display); color: #f7ebd2; background: #2b1910; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #8a6432;
+}
+.home-kit:active { transform: translateY(2px); }
+.home-kit b { flex: none; margin-right: 4px; font-size: 13px; font-weight: 900; }
+.home-kit canvas { display: block; min-width: 0; width: 34px; height: 34px; opacity: 0.28; filter: grayscale(1); }
+.home-kit canvas.on { opacity: 1; filter: none; }
+.kit-row { display: flex; align-items: center; gap: 9px; padding: 6px 2px; text-align: left; color: #241912; }
+.kit-row + .kit-row { border-top: 1px dashed rgba(138, 100, 50, 0.5); }
+.kit-row canvas { flex: none; width: 36px; height: 36px; opacity: 0.35; filter: grayscale(1); }
+.kit-row.on canvas { opacity: 1; filter: none; }
+.kit-row span { flex: 1; min-width: 0; }
+.kit-row b { display: block; font-size: 15px; font-weight: 900; line-height: 1.25; }
+.kit-row small { display: block; font-size: 12px; line-height: 1.35; }
+.kit-row em { flex: none; padding: 2px 7px; font-size: 12px; font-style: normal; font-weight: 900; color: #6b5a48; border: 1px solid #b7a58a; border-radius: 2px; }
+.kit-row.on em { color: #fff8ea; background: #a82b24; border-color: #a82b24; }
 .home-ticket-wrap { filter: drop-shadow(0 3px 0 #160e0a); }
 .home-ticket {
   --stub: 92px; --r: 7px;

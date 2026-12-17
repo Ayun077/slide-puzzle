@@ -3505,12 +3505,16 @@
       return out;
     }
   };
-  // 第 14 關後三波比前後關貴四成，拉回跟第 13、15 關末波齊平（2026-12-16 使用者同意）
-  // 2026-12-17 使用者第 30 關實測（全滿、布武印、不帶御守）：第 3／4／5 波結束 145 萬／318 萬／477 萬，是機器人的 4.5 倍（以前以為 2～3 倍）
-  // 第 30 關照這份紀錄的七成訂；第 28、29 關同比例再拉 1.5 倍
-  // 2026-12-17 使用者：第 26 關打到帳單 10 倍、難度太保守。第 13～27 關後三波再拉；量的基準是「全滿但沒有儲值回饋零件」，有那兩個零件收入約 2.5 倍，別拿來訂帳單
-  const STAGE_WAVE_FIT = { 12: [1, 1, 1.3, 1.6, 1.9], 13: [1, 1, 0.8, 0.75, 0.72], 14: [1, 1, 1.15, 1.25, 1.35], 15: [1, 1, 1.3, 1.6, 1.9], 17: [1, 1, 1.15, 1.25, 1.35], 20: [1, 1, 1.15, 1.25, 1.35],
-    23: [1, 1, 1.15, 1.3, 1.4], 24: [1, 1, 1.3, 1.5, 1.7], 25: [1, 1, 1.3, 1.5, 1.7], 26: [1, 1, 1.6, 2.15, 2.89], 27: [1, 1, 1.95, 2.4, 2.85], 28: [1, 1, 2.5, 3.1, 3.7], 29: [1, 1.5, 3.6, 4, 3.6] };
+  // 2026-12-17 使用者定的難度：沒儲值的玩家要多試幾次才過（約三成），帶兩個儲值回饋零件一兩次就過，每一關都照這樣
+  // 逐關用走到那裡買得起的養成各量 50 局，再照使用者實績（機器人的 3.4～9.7 倍）換算。改零件、彈珠、齒輪強度後要重量。第 1～12、17 關沿用舊算法
+  const STAGE_BILLS = {
+    12: [4100, 14300, 71400, 148000, 215000], 13: [4600, 14600, 60500, 107000, 165000], 14: [4600, 13600, 65300, 141000, 214000],
+    15: [4600, 17800, 89000, 214000, 346000], 17: [7500, 24100, 120000, 238000, 415000], 18: [4050, 19900, 99400, 226000, 378000],
+    19: [5450, 41000, 205000, 427000, 684000], 20: [5400, 38000, 190000, 382000, 583000], 21: [4200, 17600, 87800, 184000, 277000],
+    22: [6300, 20200, 93500, 198000, 322000], 23: [11000, 37800, 169000, 349000, 554000], 24: [6400, 69000, 345000, 690000, 1000000],
+    25: [8850, 117000, 584000, 1160000, 1730000], 26: [6800, 108000, 542000, 1070000, 1660000], 27: [6400, 133000, 663000, 1290000, 1880000],
+    28: [17100, 277000, 1390000, 2720000, 4470000], 29: [31300, 216000, 1080000, 2270000, 3930000]
+  };
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
     if (st.id !== 0 && (st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
@@ -3520,7 +3524,8 @@
         st.bills.push(st.bills[st.bills.length - 1] + d);
       }
     }
-    if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) * ((STAGE_WAVE_FIT[st.id] || [])[w] || 1) / 50) * 50);
+    if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) / 50) * 50);
+    if (STAGE_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = STAGE_BILLS[st.id].slice();
   });
 
   function isChapterUnlocked(chIdx) {
@@ -6485,6 +6490,7 @@
               <strong>${L('關卡列表', '盤一覧', 'All stages')}</strong>
             </button>
           </div>
+          ${homeKitHtml()}
           <div class="home-ticket-wrap">
             <button id="parlorPlayBtn" class="home-ticket${canAffordNext ? '' : ' low-gems'}" type="button">
               ${canAffordNext ? `<i class="ticket-no">${ticketNo}</i>` : ''}
@@ -6505,6 +6511,11 @@
             renderHub();
             sfxWoodThud();
           });
+        }
+        const kitBtn = hero.querySelector('#parlorKitBtn');
+        if (kitBtn) {
+          kitBtn.querySelectorAll('canvas').forEach(cv => drawKitIcon(cv));
+          kitBtn.addEventListener('click', () => { sfxWoodThud(); openKitSheet(); });
         }
         const pKsCv = hero.querySelector('#parlorKsCv');
         if (pKsCv && regArtInfo) {
@@ -7779,6 +7790,40 @@
   // 掛招牌＋一張紙。sheet() 可給：
   // lead 大字一句、facts [[項目, 內容]]、relics [緣起物 id]、goals 三段目標、info 其他行、rules 摺疊、
   // tags 木札按鈕（挑師傅）、deals 兌換台、buttons 一般按鈕、noBack 不放返回鈕
+  // 主頁「這局帶的」：儲值回饋的主線御守＋限定零件排一列，亮的有帶、暗的沒帶（2026-12-17 使用者要開局前就看得到）
+  // 一個都沒有的玩家不顯示，免得主頁多一排廣告；全滿測試一律顯示，收回後才分得出來
+  const kitOn = id => GIFT_PART_BASE[id] ? giftPartsOwned().includes(id) : mainCharmsOwned().includes(id);
+  function homeKitHtml() {
+    const ids = Object.keys(MAIN_CHARMS).concat(Object.keys(GIFT_PART_BASE));
+    const n = ids.filter(kitOn).length;
+    if (!n && !FULL_TEST) return '';
+    return `<button id="parlorKitBtn" class="home-kit" type="button" aria-label="${L(`這局帶了 ${n} 個，共 ${ids.length} 個`, `持ち込み ${ids.length}個中${n}個`, `${n} of ${ids.length} carried`)}">
+            <b>${L('這局帶的', '持ち込み', 'Carrying')}</b>${ids.map(id => `<canvas class="${kitOn(id) ? 'on' : ''}" data-kit="${id}" width="96" height="96"></canvas>`).join('')}
+          </button>`;
+  }
+  function drawKitIcon(cv) {
+    const c = cv.getContext('2d'), id = cv.dataset.kit;
+    if (!GIFT_PART_BASE[id]) { drawRelicIcon(c, id, 48, 48, 47); return; }
+    c.scale(2, 2);
+    drawShowaPeg(c, id, 24, 24, 15, THEMES[0], 0, 0.3, false, 1);
+  }
+  function openKitSheet() {
+    const row = (id, name, fx) => `<div class="kit-row${kitOn(id) ? ' on' : ''}"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(name)}</b><small>${escHtml(fx)}</small></span><em>${kitOn(id) ? L('有帶', '持込中', 'On') : L('沒帶', 'なし', 'Off')}</em></div>`;
+    const parts = Object.keys(GIFT_PART_BASE).map(id => row(id, L(PARTS[id].name, PARTS[id].nameJa, PARTS[id].nameEn), L(`開局多 1 個，撞到${PART_SHORT[id][0]}`, `開始時に1個、当たると${PART_SHORT[id][1]}`, `Start with 1. On hit: ${PART_SHORT[id][2]}`)));
+    const charms = Object.keys(MAIN_CHARMS).map(id => row(id, L(MAIN_CHARMS[id].zh, MAIN_CHARMS[id].ja, MAIN_CHARMS[id].en), L(...MAIN_CHARMS[id].desc(MAIN_CHARMS[id].val))));
+    openModeSheet({
+      title: L('這局帶的', '持ち込み', 'Carrying'),
+      sheet: () => ({
+        raw: charms.concat(parts).join(''),
+        buttons: [{ label: L('到累計好禮', '累計特典へ', 'Milestone Gifts'), cls: 'primary', onClick: () => {
+          goShop();
+          const road = document.querySelector('.charm-ladder');
+          if (road) road.scrollIntoView({ block: 'center' });
+        } }]
+      })
+    });
+  }
+
   function openModeSheet(t) {
     modeSheetTile = t;
     if (!modeSheetEl) {
@@ -7796,7 +7841,7 @@
     const badge = d.badge != null ? d.badge : t.badge;
     const lead = d.lead != null ? d.lead : d.story || d.facts || d.deals ? '' : info.shift() || '';
     const body = modeSheetEl.querySelector('.ms-body');
-    body.innerHTML = d.deals ? xchBoardHtml(d.deals) : `<div class="show-paper ms-paper">
+    body.innerHTML = d.raw ? `<div class="show-paper ms-paper">${d.raw}</div>` : d.deals ? xchBoardHtml(d.deals) : `<div class="show-paper ms-paper">
         <div class="ms-top"><canvas width="216" height="216"></canvas><div>${badge ? `<b class="ms-badge${t.jade ? ' jade' : ''}">${escHtml(badge)}</b>` : ''}${lead ? `<div class="ms-lead">${lead}</div>` : ''}${d.story ? `<div class="ms-lead ms-story">${escHtml(d.story)}</div>` : ''}</div></div>
         ${d.facts ? `<dl class="ms-facts">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
         ${d.relics ? `<div class="ms-relics">${d.relics.map(id => `<span><canvas width="144" height="144" data-relic="${id}"></canvas><b>${escHtml(T(RELICS.find(r => r.id === id), 'name'))}</b></span>`).join('')}</div>` : ''}
@@ -7806,6 +7851,7 @@
       </div>${d.tags ? '<div class="ms-tags"></div>' : ''}`;
     const hc = body.querySelector('.ms-top canvas');
     if (hc) { if (t.draw) t.draw(hc); else drawTileIcon(hc, t.icon); } // t.draw：自己畫圖示（儲值回饋用）
+    body.querySelectorAll('[data-kit]').forEach(drawKitIcon);
     body.querySelectorAll('[data-relic]').forEach(cv => drawRelicIcon(cv.getContext('2d'), cv.dataset.relic, 72, 72, 56));
     const bind = (btn, b) => {
       btn.type = 'button';
