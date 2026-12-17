@@ -3508,7 +3508,9 @@
   // 第 14 關後三波比前後關貴四成，拉回跟第 13、15 關末波齊平（2026-12-16 使用者同意）
   // 2026-12-17 使用者第 30 關實測（全滿、布武印、不帶御守）：第 3／4／5 波結束 145 萬／318 萬／477 萬，是機器人的 4.5 倍（以前以為 2～3 倍）
   // 第 30 關照這份紀錄的七成訂；第 28、29 關同比例再拉 1.5 倍
-  const STAGE_WAVE_FIT = { 13: [1, 1, 0.8, 0.75, 0.72], 26: [1, 1, 1.25, 1.45, 1.7], 27: [1, 1, 1.95, 2.4, 2.85], 28: [1, 1, 2.5, 3.1, 3.7], 29: [1, 1.5, 3.6, 4, 3.6] };
+  // 2026-12-17 使用者：第 26 關打到帳單 10 倍、難度太保守。第 13～27 關後三波再拉；量的基準是「全滿但沒有儲值回饋零件」，有那兩個零件收入約 2.5 倍，別拿來訂帳單
+  const STAGE_WAVE_FIT = { 12: [1, 1, 1.3, 1.6, 1.9], 13: [1, 1, 0.8, 0.75, 0.72], 14: [1, 1, 1.15, 1.25, 1.35], 15: [1, 1, 1.3, 1.6, 1.9], 17: [1, 1, 1.15, 1.25, 1.35], 20: [1, 1, 1.15, 1.25, 1.35],
+    23: [1, 1, 1.15, 1.3, 1.4], 24: [1, 1, 1.3, 1.5, 1.7], 25: [1, 1, 1.3, 1.5, 1.7], 26: [1, 1, 1.6, 2.15, 2.89], 27: [1, 1, 1.95, 2.4, 2.85], 28: [1, 1, 2.5, 3.1, 3.7], 29: [1, 1.5, 3.6, 4, 3.6] };
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
     if (st.id !== 0 && (st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
@@ -15396,27 +15398,18 @@
         }
       },
       {
-        id: 'dice_gamble',
-        title: L('丁半賭局', '丁半勝負', 'Cho-Han Dice'),
-        getHead: L('贏 55%', '勝ち 55%', 'Win 55%'),
-        costHead: L('輸 45%', '負け 45%', 'Lose 45%'),
-        get: [L('送 1 個零件，現金', '部品1個、所持金', '1 part, plus cash'), `+$${Math.round(Math.round(run.cash * 0.30) * 1.5).toLocaleString()}`],
-        cost: [L('補拔釘 1 次，現金', '釘抜き+1回、所持金', '+1 peg pull, cash'), cut(0.30)],
-        accept: L('下注', '賭ける', 'Bet'),
+        id: 'dice_gamble', // 2026-12-17 使用者：內容看不懂、代價失衡 → 一半一半，賺賠同一個數字，不再夾帶零件和拔釘
+        title: L('猜骰子單雙', 'サイコロ丁半', 'Odd or Even'),
+        getHead: L('猜中 50%', '当たり 50%', 'Right 50%'),
+        costHead: L('猜錯 50%', 'はずれ 50%', 'Wrong 50%'),
+        get: [cashL, `+$${Math.round(run.cash * 0.5).toLocaleString()}`],
+        cost: [cashL, cut(0.5)],
+        accept: L('押一半現金', '所持金の半分を賭ける', 'Bet half my cash'),
         can: () => run.cash >= 120,
         apply: () => {
-          const bet = Math.round(run.cash * 0.30);
-          if (Math.random() < 0.55) {
-            addRunCash(Math.round(bet * 1.5));
-            const hi = ['split', 'mult', 'abacus', 'gold'];
-            const pk = partFor(hi[Math.floor(Math.random() * hi.length)]);
-            run.inventory[pk] = (run.inventory[pk] || 0) + 1;
-            return { title: L('贏了！', '勝ち！', 'You won!'), label: L(`${partNames([pk])} 1 個，還有現金`, `${partNames([pk])}1個と所持金`, `1 ${partNames([pk])}, plus cash`), big: `+$${Math.round(bet * 1.5).toLocaleString()}` };
-          } else {
-            run.cash = Math.max(0, run.cash - bet);
-            run.wrenchLeft = (run.wrenchLeft || 0) + 1;
-            return { title: L('輸了', '負け…', 'You lost'), label: L('拔釘多 1 次，現金', '釘抜き+1回、所持金', '+1 peg pull, cash'), big: `−$${bet.toLocaleString()}`, bad: true };
-          }
+          const bet = Math.round(run.cash * 0.5), win = Math.random() < 0.5;
+          if (win) addRunCash(bet); else run.cash = Math.max(0, run.cash - bet);
+          return { title: win ? L('猜中了！', '当たり！', 'You got it!') : L('猜錯了', 'はずれ…', 'Wrong'), label: cashL, big: `${win ? '+' : '−'}$${bet.toLocaleString()}`, bad: !win };
         }
       },
       {

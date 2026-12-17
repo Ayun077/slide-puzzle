@@ -36,7 +36,7 @@ for (let i = 0; i < 1200; i++) {
   }
   need(done === 1, '看完結果沒有往下走');
   const dCash = run.cash - before.cash;
-  if (title === '丁半賭局') need(dCash === num(get) || dCash === num(cost), `賭局金額 ${dCash}`);
+  if (title === '猜骰子單雙') need((dCash === num(get) || dCash === num(cost)) && num(get) === -num(cost) && run.wrenchLeft === before.pull, `賭局要賺賠一樣多 ${dCash}`);
   else if (/帳單/.test(all)) need(api.currentWaveBill() - before.bill === (/帳單/.test(doc0.cost) ? num(cost) : num(get)), `帳單 ${api.currentWaveBill() - before.bill}／${cost}`);
   else if (/現金/.test(all)) need(dCash === (/\$/.test(cost) ? num(cost) : num(get)), `現金 ${dCash}`);
   if (title === '店長招待') need(run.nudgesLeft - before.nudge === num(cost), '拍台次數');
