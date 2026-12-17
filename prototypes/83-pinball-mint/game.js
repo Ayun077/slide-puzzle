@@ -650,7 +650,7 @@
     0: {
       say: [
         { zh: '「珠子一卡住，你爺爺就會動手拍機台，跟你一樣急性子。」', ja: '「玉が詰まると、爺さんはすぐ台を叩いてな。せっかちなとこ、そっくりだ。」', en: '"When a ball got stuck, your grandpa would slap the board. Impatient, like you."' },
-        { zh: '「這個御守是你爺爺上次忘在我店裡的，你帶走吧。」', ja: '「このお守り、爺さんの忘れ物だ。持っていきな。」', en: '"Your grandpa left this charm here. You take it."' }
+        { zh: '「這個小物是你爺爺上次忘在我店裡的，你帶走吧。」', ja: '「この縁起物、爺さんの忘れ物だ。持っていきな。」', en: '"Your grandpa left this charm here. You take it."' }
       ],
       intro: { zh: '「你別怪我，要是收不到錢，社長第一個罵的就是我。」', ja: '「恨むなよ。取り立てられなきゃ、社長に絞られるのは俺だ。」', en: '"Don\'t blame me. If I come back empty, the President takes it out on me."' },
       after: [
@@ -2370,6 +2370,7 @@
   Object.defineProperty(PARTS, 'senryo', { enumerable: false, value: { id: 'senryo', name: '千兩砧', nameJa: '千両の金床', nameEn: 'Senryo Anvil', short: '+$45', desc: '每次撞擊幣值 +$45，是小判砧的 2.5 倍（升星倍率提升）', descJa: '衝突ごとに玉価値 +$45（小判の金床の2.5倍・星数で上昇）', descEn: '+$45 ball value per hit, 2.5x the Koban Anvil (scales with stars)' } });
   Object.defineProperty(PARTS, 'raiko', { enumerable: false, value: { id: 'raiko', name: '雷神太鼓', nameJa: '雷神太鼓', nameEn: 'Thunder Drum', short: 'x1.9', desc: '彈飛彈珠並讓幣值 x1.9（二星 x2.3、三星 x2.8）', descJa: '玉を弾き返し玉価値 x1.9（★2 x2.3・★3 x2.8）', descEn: 'Bounces & multiplies ball value x1.9 (★2 x2.3, ★3 x2.8)' } });
 
+  // 局內過波挑的東西，畫面上叫「小物」（縁起物／Relic），這局結束就沒了；「御守」只用在隨身帶進場的 MAIN_CHARMS、VS_CHARMS（2026-12-17 使用者嫌重名）
   const RELICS = [
     { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    desc: '一顆珠每撞 5 下，+$25', descJa: '1玉が5回衝突するたび、即座に +$25 現金獲得。', descEn: '+$25 cash every 5 hits on a single ball.' },
     { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   desc: '正中央倍率 +2', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
@@ -2405,7 +2406,7 @@
     ['amber', 'koban'],     // 6: 下町 (沙漏密釘/零件印鈔)
     ['lucky7', 'taichi'],   // 7: 淺草 (7連爆燈/雙珠)
     ['iron', 'sakura'],     // 8: 銀座 (破黑市風/花瓣霓虹)
-    ['shogun', 'lucky7'],   // 9: 帝都 (御守大成/七福爆擊)
+    ['shogun', 'lucky7'],   // 9: 帝都 (小物大成/七福爆擊)
   ];
   const REGION_SYNERGY_REASON = [
     { shortZh: '火山餘震+2連擊+$15', shortJa: '噴火余震+2連鎖+$15', shortEn: 'Aftershock +2 Combo & +$15',
@@ -2579,7 +2580,7 @@
     { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   hook: '袋袋加碼', hookJa: '全袋増額', hookEn: 'Every Pocket', chips: [['全袋倍率', '全袋倍率', 'All pockets', '+3']], stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・端の入賞45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
     { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   hook: '花開爆賞', hookJa: '満開大当', hookEn: 'Full Bloom', chips: [['開花進袋', '開花入賞', 'In bloom', 'x1.65']], stat: '花瓣開著時落袋 x1.65 · 50% 不消耗花瓣', statJa: '開花中の入賞 x1.65・50%で花弁を消費しない', statEn: 'Pockets x1.65 while petals are open · 50% to keep the petal' },
     { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       hook: '七連大賞', hookJa: '七連大賞', hookEn: 'Lucky Sevens', chips: [['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$77']], stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごと：+$77・玉価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
-    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5, mainPay: 1.55,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', hook: '御守加持', hookJa: '縁起全開', hookEn: 'Relic Power', chips: [['每級幣值', 'Lvごと価値', 'Value per Lv', '+6']], stat: '開局送 1 個御守 · 御守每 1 級，初值 +6 · 補給重抽半價', statJa: '開幕に縁起物 +1・縁起物1Lvごとに初値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5, mainPay: 1.55,    tag: '小物大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', hook: '小物加持', hookJa: '縁起全開', hookEn: 'Relic Power', chips: [['每級幣值', 'Lvごと価値', 'Value per Lv', '+6']], stat: '開局送 1 個小物 · 小物每 1 級，初值 +6 · 補給重抽半價', statJa: '開幕に縁起物 +1・縁起物1Lvごとに初値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
   ];
 
   // 儲值回饋限定彈珠：闖關、無盡、每日番付、對戰都能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
@@ -2712,7 +2713,7 @@
     { id: 'starForge',     name: '同款配對',   nameJa: '同種ペア支給', nameEn: 'Paired Kit',     max: 2, baseCost: 220, desc: '開局手頭零件保底成對同款（Lv1一對、Lv2兩對可直升二星）', descJa: '開幕パーツが同種ペア保証（Lv2で二組★2直結）', descEn: 'Guarantees matching starter part pairs for ★2' },
     { id: 'draftSlots',    name: '雙倍金札',   nameJa: '二倍の金札',   nameEn: 'Golden Cards',   max: 2, baseCost: 250, desc: '過波補給變 4 張，其中 1 張是金札，拿到的份量加倍；2 級有 2 張金札，每波首次重抽免費', descJa: '補給が4枚になり、1枚は中身2倍の金札。Lv2は金札2枚＋各波初回の引き直し無料', descEn: '4 draft cards, 1 golden with double contents; Lv2: 2 golden and the first reroll each wave is free' },
     { id: 'extraDrops',    name: '珠匣擴容',   nameJa: '玉箱増量',     nameEn: 'Extra Marbles',  max: 3, baseCost: 160, desc: '每波多配發 1 枚彈珠，增加蓄力試探與觸發機關容錯', descJa: '各波の配給玉 +1個、試行回数と安定性向上', descEn: '+1 marble per wave' },
-    { id: 'startRelic',    name: '開局御守',   nameJa: '開幕お守り',   nameEn: 'Starter Relic',  max: 2, baseCost: 340, desc: '進局隨機攜帶緣起物御守入場（每級 +1 枚），開局確立流派', descJa: '開始時にランダムな縁起物を1つ所持（Lvごと+1）', descEn: 'Start each run with +1 random relic per level' },
+    { id: 'startRelic',    name: '開局小物',   nameJa: '開幕縁起物',   nameEn: 'Starter Relic',  max: 2, baseCost: 340, desc: '進局隨機攜帶小物入場（每級 +1 枚），開局確立流派', descJa: '開始時にランダムな縁起物を1つ所持（Lvごと+1）', descEn: 'Start each run with +1 random relic per level' },
     { id: 'linkReach',     name: '注連繩加長', nameJa: '注連縄のばし', nameEn: 'Longer Ropes',   max: 2, baseCost: 250, desc: '零件離遠一點也能牽繩，每關多 3／6 處', descJa: '離れた部品にも縄が届く：各台で +3か所、+6か所', descEn: 'Ropes reach farther: 3, then 6 more spots on every table' },
     { id: 'tulipOpening',  name: '花見先開',   nameJa: '花見先開き',   nameEn: 'Pre-Open Tulip', max: 2, baseCost: 190, desc: '每波開局預先張開 1 層（Lv2 為 2 層）中央大當花瓣', descJa: '各波開始時に大当り花弁が1枚（Lv2で2枚）開放', descEn: 'Start each wave with 1 (Lv2: 2) tulip petals open' },
     { id: 'doubleDraft',   name: '一次拿兩張', nameJa: '二枚取り',     nameEn: 'Double Pick',    max: 2, baseCost: 250, desc: '每局第 1 次過波補給可以拿 2 張；2 級是前 2 次都可以', descJa: '各回、最初の補給で2枚もらえる。Lv2は最初の2回', descEn: 'Take 2 cards from your first wave draft each run; Lv2: first two drafts' },
@@ -3566,7 +3567,7 @@
     { id: 'q_lucky', key: 'lucky', target: 8, reward: 30, icon: 'dice', what: ['撞幸運釘', 'ラッキー釘', 'Lucky pegs'], goal: ['8 次', '8回', '8x'], tip: ['撞到發亮的幸運釘 8 次', '光るラッキー釘に 8 回当てる', 'Hit glowing lucky pegs 8 times'] },
     { id: 'q_star', key: 'star3', target: 1, reward: 35, icon: 'art', what: ['升到 ★3', '★3 にする', 'Reach ★3'], goal: ['1 個', '1個', '1'], tip: ['把一個零件升到 ★3', 'パーツを 1 つ ★3 にする', 'Raise one part to ★3'] },
     { id: 'q_nudge', need: 'nudge', key: 'nudges', target: 5, reward: 30, icon: 'nudge', what: ['拍台', '台叩き', 'Nudge'], goal: ['5 次', '5回', '5x'], tip: ['拍台 5 次', '台を 5 回叩く', 'Nudge the machine 5 times'] },
-    { id: 'q_relic', need: 'relics', key: 'relics', target: 3, reward: 35, icon: 'starter', what: ['挑御守', 'お守り', 'Relics'], goal: ['3 個', '3個', '3'], tip: ['過波時挑 3 次御守', '波クリアでお守りを 3 回選ぶ', 'Pick a relic 3 times'] },
+    { id: 'q_relic', need: 'relics', key: 'relics', target: 3, reward: 35, icon: 'starter', what: ['挑小物', '縁起物', 'Relics'], goal: ['3 個', '3個', '3'], tip: ['過波時挑 3 次小物', '波クリアで縁起物を 3 回選ぶ', 'Pick a relic 3 times'] },
     { id: 'q_link', need: 'link', key: 'links', target: 10, reward: 35, icon: 'rope', what: ['注連連動', '注連連動', 'Rope Relay'], goal: ['10 次', '10回', '10x'], tip: ['觸發注連連動 10 次', '注連連動を 10 回発動', 'Trigger Rope Relay 10 times'] },
     { id: 'q_daily', need: 'daily', key: 'dailies', target: 1, reward: 40, icon: 'daily', what: ['每日番付', '本日の番付', 'Daily'], goal: ['打 1 場', '1回', '1 run'], tip: ['打一場每日番付', '本日の番付を 1 回遊ぶ', 'Play the Daily once'] },
     { id: 'q_versus', need: 'versus', key: 'versus', target: 1, reward: 40, icon: 'versus', what: ['天下一番', '天下一番', 'Versus'], goal: ['打 1 場', '1回', '1'], tip: ['打完一場天下一番，跟師傅打也算', '天下一番を 1 戦（師匠戦も可）', 'Finish one Versus match, masters count'] },
@@ -3643,7 +3644,7 @@
   // 要在盤面上用的功能，下一局再帶著玩家做一次（LESSONS）。新功能請排進空的關數，不要疊在同一關。
   const FEATURES = [
     { id: 'nudge', at: 1, zh: ['拍台', '拍一下機台，把珠子震回中間'], ja: ['台叩き', '台を叩いて、玉を真ん中へ戻す'], en: ['Nudge', 'Hit the machine to knock the ball back'] },
-    { id: 'relics', at: 2, zh: ['御守', '過波可以挑，效果留到這局結束'], ja: ['お守り', '波クリアで選べる。効果はこの回ずっと'], en: ['Relics', 'Pick one after a wave. It lasts all run'] },
+    { id: 'relics', at: 2, zh: ['小物', '過波可以挑，效果留到這局結束'], ja: ['縁起物', '波クリアで選べる。効果はこの回ずっと'], en: ['Relics', 'Pick one after a wave. It lasts all run'] },
     { id: 'upgrades', at: 3, go: 'shop:upgrades', zh: ['齒輪改造', '花金錠，永久變強'], ja: ['歯車改造', '金塊でずっと強くなる'], en: ['Upgrades', 'Spend ingots, stay stronger for good'] },
     { id: 'link', at: 4, zh: ['注連連動', '相鄰異種零件牽繩，連撞觸發接力'], ja: ['注連連動', '隣り合う別部品を縄で繋ぎ連続発動'], en: ['Rope Relay', 'Link different adjacent parts to echo'] },
     { id: 'daily', at: 5, go: 'challenge', zh: ['每日番付', '每天換一張新台，過了有賞'], ja: ['本日の番付', '毎日ちがう台。クリアで賞金'], en: ['Daily Board', 'A new board every day, with a prize'] },
@@ -4021,8 +4022,8 @@
     { id: 'link',    icon: 'rope',    now: () => save.stats.links, t: n => [`連動 ${n} 次`, `連動 ${n}回`, `${n} relays`], tiers: [[10, 40], [100, 100], [500, 200], [2000, 400]] },
     { id: 'balls',   icon: 'launch',  now: () => save.stats.balls, t: n => [`打 ${n} 顆珠`, `${n}玉打つ`, `Launch ${n}`], tiers: [[100, 40], [500, 100], [2000, 200], [5000, 400]] },
     { id: 'waves',   icon: 'goal',    now: () => Math.max(save.stats.waves, save.clearedStages.length * 5), t: n => [`過 ${n} 波`, `${n}波クリア`, `${n} waves`], tiers: [[20, 40], [100, 120], [300, 250], [1000, 500]] },
-    { id: 'relicrun', glyph: '守',    now: () => save.stats.maxRelicsRun, t: n => [`一局 ${n} 個御守`, `1回でお守り${n}`, `${n} relics a run`], tiers: [[4, 80, 'ach_relic4'], [6, 150], [8, 300]] },
-    { id: 'relics',  icon: 'codex',   now: () => save.discoveredRelics.length, t: n => [`見過 ${n} 種御守`, `お守り${n}種`, `Find ${n} relics`], tiers: [[5, 40], [10, 80], [15, 150], [21, 300]] },
+    { id: 'relicrun', glyph: '物',    now: () => save.stats.maxRelicsRun, t: n => [`一局 ${n} 個小物`, `1回で縁起物${n}`, `${n} relics a run`], tiers: [[4, 80, 'ach_relic4'], [6, 150], [8, 300]] },
+    { id: 'relics',  icon: 'codex',   now: () => save.discoveredRelics.length, t: n => [`見過 ${n} 種小物`, `縁起物${n}種`, `Find ${n} relics`], tiers: [[5, 40], [10, 80], [15, 150], [21, 300]] },
     { id: 'marbles', icon: 'marble',  now: () => save.unlockedMarbles.length, t: n => [`${n} 種彈珠`, `玉 ${n}種`, `${n} marbles`], tiers: [[3, 60], [6, 120, 'ach_marble6'], [8, 250], [10, 500]] },
     { id: 'polish',  icon: 'balls',   now: () => achSum(save.marbleLv), t: n => [`研磨 ${n} 級`, `研磨 ${n}段`, `Polish ${n} lv`], tiers: [[1, 50], [3, 120], [9, 300]] },
     { id: 'gear',    icon: 'gear',    now: () => UPGRADES.reduce((a, u) => a + (Number(save.upgrades[u.id]) || 0), 0), t: n => [`改造 ${n} 級`, `改造 ${n}段`, `${n} upgrades`], tiers: [[3, 50], [10, 120], [20, 250], [28, 500, 'gear:29']] },
@@ -6612,11 +6613,10 @@
             sfxWoodThud();
           });
         }
-        const kitBtn = hero.querySelector('#parlorKitBtn');
-        if (kitBtn) {
-          kitBtn.querySelectorAll('canvas').forEach(cv => drawKitIcon(cv));
-          kitBtn.addEventListener('click', () => { sfxWoodThud(); openKitSheet(); });
-        }
+        hero.querySelectorAll('[data-kitline]').forEach(btn => {
+          btn.querySelectorAll('canvas').forEach(drawKitIcon);
+          btn.addEventListener('click', () => { sfxWoodThud(); openKitSheet(btn.dataset.kitline === '1'); });
+        });
         const pKsCv = hero.querySelector('#parlorKsCv');
         if (pKsCv && regArtInfo) {
           const kc = pKsCv.getContext('2d');
@@ -7198,7 +7198,7 @@
       hubContent.appendChild(mcGrid);
 
       // ---- 御守圖鑑：只排圖，點了才看名字和效果 ----
-      hubContent.appendChild(woodHead(L('御守', 'お守り', 'Relics'), `${save.discoveredRelics.length} / ${RELICS.length}`));
+      hubContent.appendChild(woodHead(L('小物', '縁起物', 'Relics'), `${save.discoveredRelics.length} / ${RELICS.length}`));
       const relicGrid = document.createElement('div');
       relicGrid.className = 'relic-book full-span-card';
       const relicOrder = r => (save.discoveredRelics.includes(r.id) ? 0 : 1);
@@ -7964,16 +7964,20 @@
   // 掛招牌＋一張紙。sheet() 可給：
   // lead 大字一句、facts [[項目, 內容]]、relics [緣起物 id]、goals 三段目標、info 其他行、rules 摺疊、
   // tags 木札按鈕（挑師傅）、deals 兌換台、buttons 一般按鈕、noBack 不放返回鈕
-  // 主頁「這局帶的」：儲值回饋的主線御守＋限定零件排一列，亮的有帶、暗的沒帶（2026-12-17 使用者要開局前就看得到）
-  // 一個都沒有的玩家不顯示，免得主頁多一排廣告；全滿測試一律顯示，收回後才分得出來
-  const kitOn = id => GIFT_PART_BASE[id] ? giftPartsOwned().includes(id) : mainCharmsOwned().includes(id);
+  // 主頁「御守」：主線一排、對戰一排，各點各的；亮的有帶、暗的沒帶（2026-12-17 使用者要開局前就看得到，主線和對戰分開）
+  // 限定零件兩邊都會帶。那一邊一個都沒有就不顯示那一排，免得主頁多一排廣告；全滿測試一律顯示，收回後才分得出來
+  const kitIds = vs => Object.keys(vs ? VS_CHARMS : MAIN_CHARMS).concat(Object.keys(GIFT_PART_BASE));
+  const kitOn = (id, vs) => (GIFT_PART_BASE[id] ? giftPartsOwned() : vs ? vsMyCharmIds() : mainCharmsOwned()).includes(id);
+  const kitName = vs => vs ? L('對戰', '対戦', 'VS') : L('主線', '本編', 'Main');
   function homeKitHtml() {
-    const ids = Object.keys(MAIN_CHARMS).concat(Object.keys(GIFT_PART_BASE));
-    const n = ids.filter(kitOn).length;
-    if (!n && !FULL_TEST) return '';
-    return `<button id="parlorKitBtn" class="home-kit" type="button" aria-label="${L(`這局帶了 ${n} 個，共 ${ids.length} 個`, `持ち込み ${ids.length}個中${n}個`, `${n} of ${ids.length} carried`)}">
-            <b>${L('這局帶的', '持ち込み', 'Carrying')}</b>${ids.map(id => `<canvas class="${kitOn(id) ? 'on' : ''}" data-kit="${id}" width="96" height="96"></canvas>`).join('')}
-          </button>`;
+    const line = vs => {
+      const ids = kitIds(vs), n = ids.filter(id => kitOn(id, vs)).length;
+      const has = n || (vs && vsCharmState().unlocked.length); // 對戰御守全關掉也要看得到，才知道自己沒帶
+      if (!FULL_TEST && !(has && (!vs || featureOn('versus')))) return '';
+      return `<button type="button" data-kitline="${vs ? 1 : 0}" aria-label="${kitName(vs)}${L(`御守帶了 ${n} 個，共 ${ids.length} 個`, `お守り ${ids.length}個中${n}個`, ` charms: ${n} of ${ids.length} on`)}"><i>${kitName(vs)}</i>${ids.map(id => `<canvas class="${kitOn(id, vs) ? 'on' : ''}" data-kit="${id}" width="96" height="96"></canvas>`).join('')}</button>`;
+    };
+    const lines = line(false) + line(true);
+    return lines && `<div class="home-kit"><b>${L('御守', 'お守り', 'Charms')}</b><div>${lines}</div></div>`;
   }
   function drawKitIcon(cv) {
     const c = cv.getContext('2d'), id = cv.dataset.kit;
@@ -7981,19 +7985,29 @@
     c.scale(2, 2);
     drawShowaPeg(c, id, 24, 24, 15, THEMES[0], 0, 0.3, false, 1);
   }
-  function openKitSheet() {
-    const row = (id, name, fx) => `<div class="kit-row${kitOn(id) ? ' on' : ''}"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(name)}</b><small>${escHtml(fx)}</small></span><em>${kitOn(id) ? L('有帶', '持込中', 'On') : L('沒帶', 'なし', 'Off')}</em></div>`;
-    const parts = Object.keys(GIFT_PART_BASE).map(id => row(id, L(PARTS[id].name, PARTS[id].nameJa, PARTS[id].nameEn), L(`開局多 1 個，撞到${PART_SHORT[id][0]}`, `開始時に1個、当たると${PART_SHORT[id][1]}`, `Start with 1. On hit: ${PART_SHORT[id][2]}`)));
-    const charms = Object.keys(MAIN_CHARMS).map(id => row(id, L(MAIN_CHARMS[id].zh, MAIN_CHARMS[id].ja, MAIN_CHARMS[id].en), L(...MAIN_CHARMS[id].desc(MAIN_CHARMS[id].val))));
+  function openKitSheet(vs) {
+    const row = id => {
+      const on = kitOn(id, vs), pt = GIFT_PART_BASE[id] && PARTS[id], ch = vs ? VS_CHARMS[id] : MAIN_CHARMS[id];
+      const name = pt ? L(pt.name, pt.nameJa, pt.nameEn) : L(ch.zh, ch.ja, ch.en);
+      const fx = pt ? L(`開局多 1 個，撞到${PART_SHORT[id][0]}`, `開始時に1個、当たると${PART_SHORT[id][1]}`, `Start with 1. On hit: ${PART_SHORT[id][2]}`) : L(...ch.desc(ch.val));
+      return `<div class="kit-row${on ? ' on' : ''}"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(name)}</b><small>${escHtml(fx)}</small></span><em>${on ? L('有帶', '持込中', 'On') : L('沒帶', 'なし', 'Off')}</em></div>`;
+    };
+    const toRoad = () => {
+      goShop();
+      const road = document.querySelector('.charm-ladder');
+      if (road) road.scrollIntoView({ block: 'center' });
+    };
+    const toPouch = () => {
+      activeTab = 'stages'; hubStageView = 'versus'; renderHub();
+      const bag = document.querySelector('.omamori-bag');
+      if (bag) bag.scrollIntoView({ block: 'center' });
+    };
     openModeSheet({
-      title: L('這局帶的', '持ち込み', 'Carrying'),
+      title: vs ? L('對戰御守', '対戦御守', 'Versus Charms') : L('主線御守', 'ステージ御守', 'Stage Charms'),
       sheet: () => ({
-        raw: charms.concat(parts).join(''),
-        buttons: [{ label: L('到累計好禮', '累計特典へ', 'Milestone Gifts'), cls: 'primary', onClick: () => {
-          goShop();
-          const road = document.querySelector('.charm-ladder');
-          if (road) road.scrollIntoView({ block: 'center' });
-        } }]
+        raw: kitIds(vs).map(row).join(''),
+        buttons: (vs ? [{ label: L('換御守', '付け替え', 'Change'), cls: 'primary', onClick: toPouch }] : [])
+          .concat({ label: L('到累計好禮', '累計特典へ', 'Milestone Gifts'), cls: vs ? '' : 'primary', onClick: toRoad })
       })
     });
   }
@@ -8145,7 +8159,7 @@
               [L('最高', '最高', 'Best'), `$${dailyBest.toLocaleString()}`]
             ],
             relics: dc.relics,
-            rules: L('每天換盤面、彈珠和緣起物\n第一次過關 +140 金錠\n可以重打刷最高分', '毎日、盤面・玉・縁起物が変わる\n初回クリアで金塊 +140\n何度でも最高点に挑戦可', 'New board, marble and relics daily\nFirst clear: +140 ingots\nReplay for a high score'),
+            rules: L('每天換盤面、彈珠和小物\n第一次過關 +140 金錠\n可以重打刷最高分', '毎日、盤面・玉・縁起物が変わる\n初回クリアで金塊 +140\n何度でも最高点に挑戦可', 'New board, marble and relics daily\nFirst clear: +140 ingots\nReplay for a high score'),
             buttons: [{ label: dailyDone ? L('再打一次', '再挑戦', 'Play Again') : L('開始挑戰', '挑戦する', 'Play Daily'), onClick: () => startStage(dc.stage.id, 'daily') }]
           })
         },
@@ -8158,7 +8172,7 @@
               [L('最高', '最高', 'Best'), `${save.endlessBestWave} ${L('波', '波', 'waves')}・$${save.endlessBestCash.toLocaleString()}`],
               [L('入場', '入場料', 'Entry'), `<i class="pu ingot"></i>${eFee}`]
             ].concat(RELICS.filter(r => !relicUnlocked(r)).map(r => [L(`第 ${r.unlockWave} 波`, `${r.unlockWave}波`, `Wave ${r.unlockWave}`), L(`拿到「${r.name}」`, `「${r.nameJa}」解放`, `Unlocks ${r.nameEn}`)])),
-            rules: L('無限波次：每 3 波換盤面並加贈緣起物，每 4 波出現首領詞綴。', '無限ウェーブ：3波ごとに盤面変更と縁起物、4波ごとにボス規則。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
+            rules: L('無限波次：每 3 波換盤面並加贈小物，每 4 波出現首領詞綴。', '無限ウェーブ：3波ごとに盤面変更と縁起物、4波ごとにボス規則。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
             buttons: eCan
               ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => startStage(0, 'endless') }]
               : [{ label: L(`金錠不足（需 ${eFee}）`, `金塊不足（${eFee}）`, `Need ${eFee}`), disabled: true, cls: 'secondary' }, { label: L('去兌換', '両替所へ', 'Get Ingots'), onClick: goShop }]
@@ -8262,14 +8276,14 @@
     card.className = 'omamori-bag full-span-card';
     const onIds = vsMyCharmIds();
     card.innerHTML = `<div class="bag-neck" aria-hidden="true"></div>
-      <div class="bag-head"><b>${L('御守袋', '御守袋', 'Charm Pouch')}</b><span>${L(`帶 ${onIds.length} 個`, `${onIds.length} 個`, `${onIds.length} on`)}</span></div>
+      <div class="bag-head"><b>${L('御守袋', '御守袋', 'Charm Pouch')}</b><span>${L(`帶 ${onIds.length}／${VS_CHARM_MAX} 個`, `${onIds.length}／${VS_CHARM_MAX} 個`, `${onIds.length}/${VS_CHARM_MAX} on`)}</span></div>
       <div class="bag-grid"></div>
       ${testMode && st.unlocked.length ? `<button type="button" class="bag-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}`;
     const grid = card.querySelector('.bag-grid');
     Object.keys(VS_CHARMS).forEach(id => {
       const ch = VS_CHARMS[id];
       const unlocked = st.unlocked.includes(id);
-      const on = unlocked && !st.off.includes(id);
+      const on = onIds.includes(id);
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.className = `bag-charm ${on ? 'on' : unlocked ? 'off' : 'locked'}`;
@@ -8285,8 +8299,9 @@
           if (!testMode) { sfxLockClink(); walletToast(`${L(ch.zh, ch.ja, ch.en)}：${L(...ch.desc(ch.val))}`); return; }
           if (walletOn()) { walletDo('sp_test_toggle', { p_item: `charm:${id}` }, () => renderHub()); return; }
           st.unlocked.push(id);
-        } else if (on) st.off.push(id);
-        else st.off = st.off.filter(x => x !== id);
+        } else if (!vsCharmToggle(id)) {
+          sfxLockClink(); walletToast(L(`最多帶 ${VS_CHARM_MAX} 個，先拿下一個。`, `持てるのは${VS_CHARM_MAX}個まで。先に1つ外してください。`, `Up to ${VS_CHARM_MAX}. Take one off first.`)); return;
+        }
         sfxWoodThud();
         persist();
         renderHub();
@@ -9267,7 +9282,7 @@
     extraDrops:    [['每波彈珠', '配給玉／波', 'Marbles / wave'], v => `${5 + v}`],
     starForge:     [['開局成對零件', '開幕の同種ペア', 'Starting pairs'], v => `${v}`],
     draftSlots:    [['補給的金札', '補給の金札', 'Golden cards'], v => L(`${v} 張`, `${v}枚`, `${v}`)],
-    startRelic:    [['開局御守', '開幕お守り', 'Starting relics'], v => `${v}`],
+    startRelic:    [['開局小物', '開幕縁起物', 'Starting relics'], v => `${v}`],
     doubleDraft:   [['一次拿兩張', '二枚取り', 'Double picks'], v => L(`${v} 次`, `${v}回`, `x${v}`)],
     lossRefund:    [['沒過關退票', '敗退時の返金', 'Refund on loss'], v => v ? `${Math.round(LOSS_REFUND[v] * 100)}%` : '25%']
   };
@@ -11203,7 +11218,7 @@
             const lv = relicLv(rid);
             return r ? `<div class="side-kv"><span>${charmImg(rid)}${T(r, 'name')}</span><strong>Lv.${lv}</strong></div>` : '';
           }).join('')
-        : `<div class="side-body">${L('尚未取得緣起物（突破波次後抽選）', 'まだ縁起物がありません', 'None yet — pick after clearing a wave!')}</div>`;
+        : `<div class="side-body">${L('尚未取得小物（突破波次後抽選）', 'まだ縁起物がありません', 'None yet — pick after clearing a wave!')}</div>`;
 
       sidePanelLeft.innerHTML = `
         <div class="side-card dark">
@@ -11216,7 +11231,7 @@
             <div class="side-body">${T(BOSS_INFO[boss], 'desc')}</div>
           </div>` : ''}
         <div class="side-card">
-          <div class="side-title">${L('持有緣起物御守','所持縁起物','Active Relics')} (${run.relics.length})</div>
+          <div class="side-title">${L('持有小物','所持縁起物','Active Relics')} (${run.relics.length})</div>
           ${mainCharmsHtml}${relicsHtml}
         </div>
       `;
@@ -11245,7 +11260,7 @@
           <div class="side-title">${L('昭和遊技場 · 巡業情報','昭和遊技場・案内','Showa Parlor · Tour')}</div>
           <div class="side-kv"><span>${L('通關進度','クリア数','Stages')}</span><strong>${save.clearedStages.length}/${STAGES.length}</strong></div>
           <div class="side-kv"><span>${L('解鎖彈珠','所持玉','Marbles')}</span><strong>${save.unlockedMarbles.length}/10</strong></div>
-          <div class="side-kv"><span>${L('緣起圖鑑','縁起物','Relics')}</span><strong>${save.discoveredRelics.length}/${RELICS.length}</strong></div>
+          <div class="side-kv"><span>${L('小物圖鑑','縁起物','Relics')}</span><strong>${save.discoveredRelics.length}/${RELICS.length}</strong></div>
           <div class="side-kv"><span>${L('地方名物','地方名物','Keepsakes')}</span><strong>${(save.artifacts || []).length}/9</strong></div>
         </div>
         <div class="side-card">
@@ -11711,7 +11726,7 @@
     }; });
     const unownedRelics = RELICS.filter(r => relicLv(r.id) === 0 && (run && run.week ? !r.unlockWave : relicUnlocked(r))).map(r => ({
       kind: 'relic', relic: r,
-      title: `${L('御守','縁起物','Relic')} · ${T(r, 'name')}`,
+      title: `${L('小物','縁起物','Relic')} · ${T(r, 'name')}`,
       desc: T(r, 'desc')
     }));
     const upgradeRelics = RELICS.filter(r => relicLv(r.id) > 0 && relicLv(r.id) < 3).map(r => {
@@ -11720,7 +11735,7 @@
       const nextHint = tup ? L(tup[0], tup[1], tup[2]) : T(r, 'desc');
       return {
         kind: 'relic', relic: r,
-        title: `${L('御守升級','縁起昇格','Relic Up')} · ${T(r, 'name')} Lv.${curLv}→${curLv + 1}`,
+        title: `${L('小物升級','縁起昇格','Relic Up')} · ${T(r, 'name')} Lv.${curLv}→${curLv + 1}`,
         desc: nextHint
       };
     });
@@ -11909,7 +11924,7 @@
       const [big, small] = draftFace(pk);
       const up = pk.kind === 'relic' ? relicLv(pk.relic.id) : 0;
       const name = pk.kind === 'part' ? T(PARTS[pk.key], 'name') : pk.kind === 'relic' ? T(pk.relic, 'name') : pk.title;
-      const tag = pk.kind === 'part' ? (pk.amt > 1 ? `×${pk.amt}` : '') : pk.kind === 'relic' ? (up || pk.gold ? `Lv.${up + (pk.gold ? 2 : 1)}` : L('御守', '御守', 'Charm')) : '';
+      const tag = pk.kind === 'part' ? (pk.amt > 1 ? `×${pk.amt}` : '') : pk.kind === 'relic' ? (up || pk.gold ? `Lv.${up + (pk.gold ? 2 : 1)}` : L('小物', '縁起物', 'Relic')) : '';
       const txt = document.createElement('div');
       txt.className = 'draft-txt';
       txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${small}</span>`;
@@ -12231,7 +12246,7 @@
       tone = 'lose';
       note = failTip();
     }
-    if (run.unlockedRelic) note = L(`新御守「${run.unlockedRelic.name}」`, `新しい縁起物「${run.unlockedRelic.nameJa}」`, `New relic: ${run.unlockedRelic.nameEn}`) + (note ? `\n${note}` : '');
+    if (run.unlockedRelic) note = L(`新小物「${run.unlockedRelic.name}」`, `新しい縁起物「${run.unlockedRelic.nameJa}」`, `New relic: ${run.unlockedRelic.nameEn}`) + (note ? `\n${note}` : '');
     setWood(endModal);
     endModal.classList.remove('win', 'mid', 'lose');
     endModal.classList.add(tone);
@@ -12874,7 +12889,7 @@
   }
   // 每方最多帶 VS_CHARM_MAX 個、不能重複。每方接受 null、'wide'、{ id } 或它們的陣列；
   // 存成 [[{ id }, …], [{ id }, …]]（舊紀錄帶的 lv 直接忽略，超過上限的丟掉）
-  const VS_CHARM_MAX = 6; // 六個御守都能同時帶
+  const VS_CHARM_MAX = 3; // 2026-12-17 使用者拍板：每場最多帶 3 個，要挑搭配；門檻越高的御守越強
   function vsCharmSanitize(c) {
     if (!Array.isArray(c)) return [[], []];
     return [0, 1].map(i => {
@@ -12897,10 +12912,19 @@
     st.off = (Array.isArray(st.off) ? st.off : []).filter((id, i, a) => st.unlocked.includes(id) && a.indexOf(id) === i);
     return st;
   }
-  // 這一場要帶的御守 id（已解鎖且沒關掉，照商店順序）
+  // 這一場要帶的御守 id（已解鎖且沒關掉，照商店順序）。超過上限就留門檻最高的幾個；新解鎖的不在 off 裡，會自動換上
   function vsMyCharmIds() {
     const st = vsCharmState();
-    return Object.keys(VS_CHARMS).filter(id => st.unlocked.includes(id) && !st.off.includes(id));
+    return Object.keys(VS_CHARMS).filter(id => st.unlocked.includes(id) && !st.off.includes(id))
+      .sort((a, b) => VS_CHARMS[a].spend - VS_CHARMS[b].spend).slice(-VS_CHARM_MAX);
+  }
+  // 帶上／拿下一個。滿了就回 false，讓玩家自己決定拿下哪個
+  function vsCharmToggle(id) {
+    const st = vsCharmState(), cur = vsMyCharmIds(), on = cur.includes(id);
+    if (!on && cur.length >= VS_CHARM_MAX) return false;
+    const next = on ? cur.filter(x => x !== id) : cur.concat(id);
+    st.off = st.unlocked.filter(x => !next.includes(x));
+    return true;
   }
   // 這一場帶進對戰的東西：御守＋拿到的回饋限定零件
   function vsMyLoadout() { return vsMyCharmIds().concat((Array.isArray(save.giftParts) ? save.giftParts : []).filter(k => GIFT_PART_BASE[k])); }
@@ -15979,7 +16003,7 @@
       {
         id: 'patron_bet',
         title: L('常客下戰帖', '常連の挑戦状', 'Patron Wager'),
-        get: [L('隨機御守，沒有的就新得', 'ランダムなお守り（新規あり）', 'Random charm, new or owned'), L('+1 級', '+1級', '+1 Lv')],
+        get: [L('隨機小物，沒有的就新得', 'ランダムな縁起物（新規あり）', 'Random relic, new or owned'), L('+1 級', '+1級', '+1 Lv')],
         cost: [billL, billUp(1.20)],
         accept: L('接戰', '受ける', 'Take it'),
         can: () => RELICS.some(r => relicLv(r.id) < 3 && relicUnlocked(r)),
@@ -16162,7 +16186,7 @@
         id: 'pawn_relic',
         title: L('黑市當鋪', '闇質屋', 'Pawnshop'),
         get: [L('盤上隨機 1 個零件升 ★3，再拿現金', '盤面の部品1個が★3、さらに所持金', '1 random part to ★3, plus cash'), `+$${Math.round(currentWaveBill() * 0.45).toLocaleString()}`],
-        cost: [L('隨機御守，1 級的會沒收', 'ランダムなお守り（1級は没収）', 'Random charm (Lv 1 is lost)'), L('−1 級', '−1級', '−1 Lv')],
+        cost: [L('隨機小物，1 級的會沒收', 'ランダムな縁起物（1級は没収）', 'Random relic (Lv 1 is lost)'), L('−1 級', '−1級', '−1 Lv')],
         accept: L('典當', '質入れ', 'Pawn'),
         can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => modPeg(p) && (p.level || 1) < 3),
         apply: () => {
@@ -16726,7 +16750,7 @@
     torii: { a: [['大鳥居', '大鳥居', 'Great Torii'], ['倍率 ×2→×2.35', '倍率 ×2→×2.35', '×2 → ×2.35']],
       b: [['千本鳥居', '千本鳥居', 'Thousand Gates'], ['每珠可穿 2 次', '1玉2回くぐる', '2 passes a ball']] },
     omikuji: { a: [['大大吉', '大大吉', 'Super Luck'], ['大吉 ×1.6→×1.9', '大吉 ×1.6→×1.9', 'Best luck ×1.6 → ×1.9']],
-      b: [['御守', 'お守り', 'Warded'], ['不會抽到凶', '凶が出ない', 'No bad luck']] },
+      b: [['避凶', '厄除け', 'Warded'], ['不會抽到凶', '凶が出ない', 'No bad luck']] },
     saisen: { a: [['大賽錢', '大賽銭', 'Great Offering'], ['存款 ×1.35', '貯金 ×1.35', 'Savings ×1.35']],
       b: [['積德', '徳積み', 'Good Deeds'], ['過波留一半', '次の波に半分残る', 'Half carries over']] },
     dohyo: { a: [['大關', '大関', 'Ozeki'], ['大當倍率再 +3', '大当り倍率 さらに+3', 'Jackpot +3 more']],
@@ -20010,7 +20034,7 @@
       vsMakeBot,
       vsBotThink,
       VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, chairsLines, startChairs, chairsGear, fillFullSave,
-      VS_CHARMS, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
+      VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,
