@@ -247,12 +247,12 @@ func _build() -> void:
 	# 2026-12-13 開發者：「露營元素偏少」→ 愛心右邊生一堆營火，連擊越高火越大；有關卡目標、無限模式時那一格有別的東西就不放
 	if not is_endless and not is_push and _goal_ctrl == null:
 		_fire = load("res://scripts/ui/camp_fire.gd").new()
-		_fire.position = Vector2(_vp.x - 118, _top + 78)
-		_fire.size = Vector2(88, 100)
+		_fire.position = Vector2(_vp.x - 108, _top + 88)
+		_fire.size = Vector2(80, 84)
 		add_child(_fire)
 	_info = Ui.label("", 18, Ui.DIM)
 	_info.position = Vector2(118, _top + 148)
-	_info.size = Vector2(_vp.x - 130, 36)
+	_info.size = Vector2(_vp.x - (236 if _fire != null else 130), 36)
 	_info.clip_text = true
 	add_child(_info)
 

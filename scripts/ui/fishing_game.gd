@@ -48,8 +48,9 @@ func _ready() -> void:
 		pb.set_content_margin_all(20)
 		panel.add_theme_stylebox_override("panel", pb)
 		panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		panel.position = Vector2(16, 48)
-		panel.size = Vector2(vs.x - 32, vs.y - 96)
+		var ins := Ui.safe_insets(self)
+		panel.position = Vector2(16, maxf(48.0, ins.x + 16.0))
+		panel.size = Vector2(vs.x - 32, vs.y - panel.position.y - maxf(48.0, ins.y + 16.0))
 		_look = load("res://scripts/ui/forest_pages.gd").my_look()
 	add_child(panel)
 	var v := VBoxContainer.new()
@@ -60,7 +61,8 @@ func _ready() -> void:
 		title.add_theme_color_override("font_color", PixelUi.INK)
 	v.add_child(title)
 	_scene = Control.new()
-	_scene.custom_minimum_size = Vector2(0, 760 if PixelUi.on() else 420)
+	_scene.custom_minimum_size = Vector2(0, 420)
+	_scene.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scene.clip_contents = true
 	_scene.draw.connect(_draw_scene)
 	_scene.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # 釣到的魚用像素圖
@@ -132,6 +134,7 @@ func _finish(success: bool, why: String) -> void:
 			return
 		var c := Fishing.pick(date, 0)
 		reward = int(EXP_BERRIES.get(String(c["id"]), clampi(int(c["gold"]) / 30 + 1, 1, 6)))
+		_caught = String(c["id"])
 		_msg.text = tr("釣到%s！換到 %d 顆果子") % [tr(String(c["name"])), reward]
 		Sfx.play("fish_splash")
 		Sfx.play("win")
@@ -404,8 +407,8 @@ func _draw_scene_px() -> void:
 	PixelPerson.force_px = PX_U
 	Critters.person(c, Vector2(feet.x * PX_U, feet.y * PX_U), 40.0, _t, 1.0, false, false, _look)
 	PixelPerson.force_px = 0.0
-	# 釣竿：從手上伸出去；收線時竿尖往下彎
-	var hand := Vector2i(feet.x + 5, feet.y - 18)
+	# 釣竿：從右手（r=23, x=+7）伸出去；收線時竿尖往下彎
+	var hand := Vector2i(feet.x + 7, feet.y - 7)
 	var tip: Vector2i = L["tip"]
 	if _state == "reel":
 		tip += Vector2i(0, 5 + int(round(sin(_t * 18.0))))
@@ -438,7 +441,7 @@ func _draw_scene_px() -> void:
 	if _state == "bite":
 		var bp := {"K": ink, "W": Color("#fffaf0"), "R": Color("#e5484d")}
 		var jump := int(round(abs(sin(_bite_t * 14.0)) * 2.0))
-		_sprite(c, BANG, feet.x + 6, feet.y - 52 - jump, bp)
+		_sprite(c, BANG, feet.x + 6, feet.y - 38 - jump, bp)
 	if _state == "reel":
 		_draw_reel_px(c, gw, gh)
 
@@ -492,6 +495,22 @@ func _draw_catch_px(c: Control, gw: int, gh: int, L: Dictionary, tip: Vector2i) 
 			var ang2 := TAU * i / 18.0
 			var r := 3.0 + since * 10.0
 			_cell(c, bob.x + cos(ang2) * r, bob.y + 4 + sin(ang2) * r * 0.35, 1, 1, Color(1, 1, 1, a * 0.7))
+	var cpx := _catch_px(_caught)
+	if p > 0.35:
+		var alpha := clampf((p - 0.35) / 0.65, 0.0, 1.0)
+		var rad := cpx * 10.5
+		var big_glow := 1.25 if cpx >= 10.0 else 1.0
+		c.draw_circle(fc, rad, Color(1.0, 0.92, 0.55, 0.22 * alpha * big_glow))
+		c.draw_circle(fc, rad * 0.72, Color(1.0, 0.98, 0.82, 0.36 * alpha * big_glow))
+		var ray_col := Color(1.0, 0.94, 0.65, 0.20 * alpha * big_glow)
+		for k in 8:
+			var a0 := _t * 0.45 + k * TAU / 8.0
+			var a1 := a0 + 0.22
+			c.draw_colored_polygon(PackedVector2Array([
+				fc,
+				fc + Vector2(cos(a0), sin(a0)) * rad * 1.15,
+				fc + Vector2(cos(a1), sin(a1)) * rad * 1.15,
+			]), ray_col)
 	_draw_catch(c, 0, 0, fc)
 	# 星星：停下來之後在魚旁邊一閃一閃
 	if p >= 1.0:
@@ -500,7 +519,7 @@ func _draw_catch_px(c: Control, gw: int, gh: int, L: Dictionary, tip: Vector2i) 
 			var ph := fmod(_t * 1.6 + k * 0.25, 1.0)
 			if ph < 0.6:
 				var ang3 := k * TAU / 4.0 + 0.6
-				var pos := fc / PX_U + Vector2(cos(ang3) * 30.0, sin(ang3) * 20.0)
+				var pos := fc / PX_U + Vector2(cos(ang3) * (cpx * 2.8), sin(ang3) * (cpx * 1.9))
 				_sprite(c, STAR, int(pos.x) - 2, int(pos.y) - 2, sp)
 
 
@@ -553,9 +572,10 @@ func _draw_catch(c: Control, w: float, h: float, at: Vector2 = Vector2.INF) -> v
 		var fc := Vector2(w * 0.5, h * 0.55 + sin(_t * 4.0) * 4.0) if at == Vector2.INF else at
 		if PixelItems.has(_caught):
 			# 2026-11-25：釣到的魚改成像素圖（和背包的小圖同一張），魚頭朝左、咬著釣線
+			var cpx := _catch_px(_caught)
 			var flip := not _caught in ["boot", "can", "crab", "shrimp"]
 			c.draw_set_transform(fc, 0.0, Vector2(-1, 1) if flip else Vector2.ONE)
-			c.draw_texture_rect(PixelItems.texture(_caught, false), Rect2(-Vector2(18, 18) * CATCH_PX * 0.5, Vector2(18, 18) * CATCH_PX), false)
+			c.draw_texture_rect(PixelItems.texture(_caught, false), Rect2(-Vector2(18, 18) * cpx * 0.5, Vector2(18, 18) * cpx), false)
 			c.draw_set_transform(Vector2.ZERO)
 			return
 		var col: Color = {"minnow": Color("#a0a8b3"), "salmon": Color("#f08a6a"), "trout": Color("#8dbf5a"), "carp": Color("#c98a45"), "goldfish": Color("#f2b13a"), "boot": Color("#6e4529"), "rare": Color("#9b6bd6")}.get(_caught, Color("#a0a8b3"))
@@ -580,20 +600,31 @@ func _draw_catch(c: Control, w: float, h: float, at: Vector2 = Vector2.INF) -> v
 
 
 const PixelItems = preload("res://scripts/ui/pixel_items.gd")
-const CATCH_PX := 11.0  # 釣到的東西放大倍數（18 格 × 11 ≈ 200 像素）
+const CATCH_PX := 8.0  # 預設戰利品放大倍數（實務依魚種大小分級，見 _catch_px）
+
+
+static func _catch_px(id: String) -> float:
+	if id in ["minnow", "shrimp", "can", "smelt"]:
+		return 6.0
+	if id in ["catfish", "carp", "salmon", "sakura_trout", "bass"]:
+		return 10.0
+	if id in ["koi", "rare"]:
+		return 12.0
+	return 8.0
 
 
 ## 釣線要接的位置：魚 = 嘴巴（像素圖最右邊那一格，畫的時候左右翻轉所以在左邊）；靴子、寶箱 = 上緣中間
 func _hook_point(fc: Vector2) -> Vector2:
 	if not PixelItems.has(_caught):
 		return fc + Vector2(0, -36)
+	var cpx := _catch_px(_caught)
 	var img: Image = PixelItems.texture(_caught, false).get_image()
-	var half := 18.0 * CATCH_PX * 0.5
+	var half := 18.0 * cpx * 0.5
 	if _caught in ["boot", "can", "crab", "shrimp"]:
 		for y in 18:
 			for x in 18:
 				if img.get_pixel(x, y).a > 0.5:
-					return fc + Vector2(-half + (x + 0.5) * CATCH_PX, -half + y * CATCH_PX)
+					return fc + Vector2(-half + (x + 0.5) * cpx, -half + y * cpx)
 		return fc
 	for x in range(17, -1, -1):
 		var ys := []
@@ -602,5 +633,5 @@ func _hook_point(fc: Vector2) -> Vector2:
 				ys.append(y)
 		if not ys.is_empty():
 			var my := float(ys[floori(ys.size() / 2.0)]) + 0.5
-			return fc + Vector2(half - (x + 1) * CATCH_PX, -half + my * CATCH_PX)
+			return fc + Vector2(half - (x + 1) * cpx, -half + my * cpx)
 	return fc
