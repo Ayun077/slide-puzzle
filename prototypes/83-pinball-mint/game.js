@@ -6367,12 +6367,7 @@
     document.querySelector('.ingot-nums small').textContent = L('金錠', '金塊', 'INGOTS');
     const ingotBox = document.querySelector('.ingot-box');
     if (ingotBox) ingotBox.title = L('持有金錠', '所持金塊', 'Ingots');
-    if (editNameBtn && editNameBtn.firstChild) {
-      editNameBtn.firstChild.textContent = ''; // 招牌上只放圓章＋名字，標籤省掉
-      const lastTxt = editNameBtn.lastChild;
-      if (lastTxt && lastTxt.nodeType === 3) { lastTxt.textContent = ''; editNameBtn.insertAdjacentHTML('beforeend', uiIcon('edit')); }
-      editNameBtn.title = L('改名字', '名前を変更', 'Edit name');
-    }
+    if (editNameBtn) editNameBtn.title = L('我的名札', '自分の名札', 'My plate');
     const loadMid = document.querySelector('.loadout-mid');
     if (loadMid && loadMid.childNodes.length >= 2) loadMid.childNodes[0].textContent = L('珠：', '玉：', 'Ball: ');
     setIcon(openGuideBtn, 'help', L('玩法說明', '遊び方', 'How to play'));
@@ -6515,8 +6510,7 @@
     updateHubKoban();
     { const pl = document.getElementById('ingotPlus'); if (pl) pl.classList.toggle('hidden', !(adTvOn() && adTvLeft() > 0)); }
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
-    if (editNameBtn) editNameBtn.dataset.initial = Array.from(hubPlayerName.textContent.trim())[0] || '客';
-    { const th = vsTitleHtml(); if (th) hubPlayerName.insertAdjacentHTML('afterbegin', th); }
+    paintHubPlate();
     hubEquippedMarble.textContent = T(mObj, 'name');
     { const lm = hubEquippedMarble.parentElement; if (lm && mObj.baseCol) lm.style.setProperty('--mcol', mObj.baseCol); }
 
@@ -7367,7 +7361,7 @@
         card.type = 'button';
         card.className = `kami-card${x.open ? '' : ' locked'}`;
         const boss = x.parts[1];
-        card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')">${x.open ? '' : uiIcon('lock')}${boss && x.open ? `<i class="kami-boss${boss.on ? ' on' : ''}" title="${boss.t}">${uiIcon('boss')}</i>` : ''}</span><b>${x.title}</b>`;
+        card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')">${x.open ? '' : uiIcon('lock')}${boss && boss.on ? `<i class="kami-done">${L('制霸', '制覇', 'Beaten')}</i>` : ''}</span><b>${x.title}</b>`;
         // 縮圖跟劇情裡同一套剪影畫；畫不出來就留著原本的遠景圖
         const tc = document.createElement('canvas');
         if (window.drawStoryScene && window.drawStoryScene(tc, x.scene || 10 + x.bg, save.settings.lang)) card.querySelector('.story-thumb').prepend(tc);
@@ -8162,9 +8156,9 @@
     modeSheetEl.querySelector('h2').textContent = t.title;
     const info = (d.info || []).slice();
     const badge = d.badge != null ? d.badge : t.badge;
-    const lead = d.lead != null ? d.lead : d.story || d.facts || d.deals ? '' : info.shift() || '';
+    const lead = d.lead != null ? d.lead : d.story || d.facts || d.mount ? '' : info.shift() || '';
     const body = modeSheetEl.querySelector('.ms-body');
-    body.innerHTML = d.raw ? `<div class="show-paper ms-paper">${d.raw}</div>` : d.deals ? xchBoardHtml(d.deals) : `<div class="show-paper ms-paper">
+    body.innerHTML = d.raw ? `<div class="show-paper ms-paper">${d.raw}</div>` : d.mount ? '' : `<div class="show-paper ms-paper">
         <div class="ms-top"><canvas width="216" height="216"></canvas><div>${badge ? `<b class="ms-badge${t.jade ? ' jade' : ''}">${escHtml(badge)}</b>` : ''}${lead ? `<div class="ms-lead">${lead}</div>` : ''}${d.story ? `<div class="ms-lead ms-story">${escHtml(d.story)}</div>` : ''}</div></div>
         ${d.facts ? `<dl class="ms-facts">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
         ${d.relics ? `<div class="ms-relics">${d.relics.map(id => `<span><canvas width="144" height="144" data-relic="${id}"></canvas><b>${escHtml(T(RELICS.find(r => r.id === id), 'name'))}</b></span>`).join('')}</div>` : ''}
@@ -8181,7 +8175,7 @@
       btn.disabled = !!b.disabled;
       if (!b.disabled && b.onClick) btn.addEventListener('click', () => { closeModeSheet(); b.onClick(); });
     };
-    (d.deals || []).forEach((b, i) => bind(body.querySelectorAll('.xch-row')[i], b));
+    if (d.mount) d.mount(body);
     (d.tags || []).forEach(b => {
       const btn = document.createElement('button');
       btn.className = 'wood-tag';
@@ -8897,12 +8891,9 @@
   // ---- 御用金換金錠：1 比 5，不設上限（使用者 2026-12-13 從 1:1 改成 1:5；金錠是單機用的，換了不能換回） ----
   // 伺服器只記「這支手機累計花了多少御用金去換」，乘幾倍由這裡算，所以改匯率不用動資料庫
   const XCH_RATE = 5;
-  function xchDeal(n) {
+  function xchGo(n) {
     const get = (n * XCH_RATE).toLocaleString();
-    return {
-      give: n.toLocaleString(), get, disabled: !(n > 0 && n <= walletGold()),
-      onClick: () => walletDo('sp_exchange', { p_n: n, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${get}`, `金塊 +${get}`, `Ingots +${get}`)); renderHub(); })
-    };
+    return walletDo('sp_exchange', { p_n: n, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${get}`, `金塊 +${get}`, `Ingots +${get}`)); renderHub(); });
   }
   // 第一次進商店：告訴玩家兩種錢不是一比一（每個存檔只出現一次，有別的彈窗開著就等下次）
   function maybeShowRateCard() {
@@ -8932,19 +8923,46 @@
     }
     if (n) fdText(c, String(n), 217, 138, 30);
   }
-  // 兌換台：上面是自己的御用金，下面每一列「付幾枚小判 → 拿幾條金錠」
-  function xchBoardHtml(deals) {
-    return `<div class="xch-board">
+  // 兌換台：自己選要換多少。伺服器收 10 的倍數，所以 10 枚一跳
+  let xchN = 0;
+  function xchMount(body) {
+    const all = Math.floor(walletGold() / 10) * 10, clamp = v => Math.max(all ? 10 : 0, Math.min(all, Math.round((Number(v) || 0) / 10) * 10));
+    xchN = clamp(xchN || 100);
+    body.innerHTML = `<div class="xch-board">
       <div class="xch-purse"><span>${L('持有', '所持', 'You have')}</span><i class="pu koban"></i><b>${walletGold().toLocaleString()}</b></div>
-      ${deals.map(b => `<button class="xch-row"><span class="xch-give"><i class="pu koban"></i>${b.give}</span><i class="xch-arrow"></i><span class="xch-get"><i class="pu ingot"></i>${b.get}</span></button>`).join('')}
-    </div><p class="show-say">${L('換了不能換回來', '戻すことはできません', 'This cannot be undone')}</p>`;
+      <div class="xch-pay"><button type="button" data-d="-10" aria-label="-10">−</button>
+        <label><i class="pu koban"></i><input type="text" inputmode="numeric" maxlength="7" aria-label="${L('要換幾枚小判', '両替する小判の枚数', 'Koban to swap')}"></label>
+        <button type="button" data-d="10" aria-label="+10">＋</button></div>
+      <input class="xch-slide" type="range" min="${all ? 10 : 0}" max="${all}" step="10" aria-label="${L('要換幾枚小判', '両替する小判の枚数', 'Koban to swap')}">
+      <div class="xch-quick">${[50, 100, 500].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-n="${all}">${L('全部', '全部', 'All')}</button></div>
+      <button type="button" class="xch-go"><span>${L('換成', '両替', 'Get')}</span><i class="pu ingot"></i><b></b></button>
+    </div><p class="show-say">${all ? L('10 枚起換，換了不能換回來', '10枚単位。戻すことはできません', 'In tens. This cannot be undone') : L('小判不夠，要 10 枚才能換', '小判が足りません（10枚から）', 'You need at least 10 koban')}</p>`;
+    const inp = body.querySelector('.xch-pay input'), sl = body.querySelector('.xch-slide'), go = body.querySelector('.xch-go');
+    const paint = typing => {
+      if (!typing) inp.value = xchN;
+      sl.value = xchN; sl.style.setProperty('--p', `${all > 10 ? (xchN - 10) / (all - 10) * 100 : all ? 100 : 0}%`);
+      go.querySelector('b').textContent = (xchN * XCH_RATE).toLocaleString();
+      go.disabled = !xchN;
+      body.querySelectorAll('[data-n]').forEach(b => { b.disabled = +b.dataset.n > all || !all; b.classList.toggle('on', !!all && +b.dataset.n === xchN); });
+      body.querySelectorAll('[data-d]').forEach(b => { b.disabled = clamp(xchN + +b.dataset.d) === xchN; });
+    };
+    const set = (v, typing) => { xchN = clamp(v); paint(typing); };
+    body.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); set(xchN + +b.dataset.d); }));
+    body.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); set(+b.dataset.n); }));
+    sl.disabled = inp.disabled = !all;
+    sl.addEventListener('input', () => set(sl.value));
+    inp.addEventListener('focus', () => inp.select());
+    inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); set(inp.value, true); });
+    inp.addEventListener('change', () => paint());
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+    go.addEventListener('click', () => { const n = xchN; if (!n) return; xchN = 0; closeModeSheet(); xchGo(n); });
+    paint();
   }
   function xchTile() {
-    const all = Math.floor(walletGold() / 10) * 10;
     return {
       icon: 'ingot', title: L('換金錠', '金塊に両替', 'Get Ingots'),
       sheet: () => ({
-        deals: [20, 100, 200].concat(all > 200 ? [all] : []).map(xchDeal),
+        mount: xchMount,
         buttons: [{ label: L('買御用金', '御用金を買う', 'Buy Koban'), onClick: goShop }]
       })
     };
@@ -9738,9 +9756,10 @@
     const sign = document.createElement('div');
     sign.className = 'kx-sign full-span-card';
     setWood(sign);
-    sign.innerHTML = `<h3>${walletOn() ? L('御用金兌換所', '御用金両替所', 'Koban Exchange') : L('金錠兌換所', '金塊両替所', 'Ingot Exchange')}${walletOn() ? `<span class="kx-rate"><i class="pu koban"></i>1 ＝ <i class="pu ingot"></i>${XCH_RATE}</span>` : ''}</h3>
+    sign.innerHTML = `<h3>${walletOn() ? L('兌換所', '両替所', 'Exchange') : L('金錠兌換所', '金塊両替所', 'Ingot Exchange')}${walletOn() ? `<span class="kx-rate"><i class="pu koban"></i>1 ＝ <i class="pu ingot"></i>${XCH_RATE}</span>` : ''}</h3>${walletOn() ? `<button type="button" class="kx-swap">${L('換金錠', '両替', 'Swap')}</button>` : ''}
       <span class="kx-purse"><canvas width="66" height="78"></canvas><b>${(walletOn() ? walletGold() : save.gems).toLocaleString()}</b></span>`;
     { const c = sign.querySelector('canvas').getContext('2d'); c.scale(3, 3); c.strokeStyle = INK; c.lineWidth = 1.4; if (walletOn()) drawKoban(c, 11, 13, 17); else drawIngotBar(c, 11, 18, 20); }
+    { const sw = sign.querySelector('.kx-swap'); if (sw) sw.addEventListener('click', () => { sfxWoodThud(); openModeSheet(xchTile()); }); }
     hubContent.appendChild(sign);
     if (netHasServer()) {
       authLoad();
@@ -13191,8 +13210,10 @@
   let vsNextSouls = null;
   let vsHintNext = null;
 
+  let vsNextPts = false; // 這場是配對來的：贏了加一點排位分
   let vsNextShadow = null; // 替身：{ name, cos, mar }，電腦照別的玩家的配置打
-  function startVersus(stageId, seed, botLevel, charms, souls, shadow) {
+  function startVersus(stageId, seed, botLevel, charms, souls, shadow, pts) {
+    vsNextPts = !net && !!pts;
     vsNextShadow = (!net && botLevel && shadow) || null;
     vsModal.classList.add('hidden');
     vsNextSeed = seed || vsNewSeed();
@@ -13238,7 +13259,7 @@
       lids: [null, null],
       ctx: 0,
       uiKey: '',
-      bot: vsNextBot ? Object.assign(vsMakeBot(1, vsNextBot, run.vsSeed || ''), vsNextShadow ? { shadow: vsNextShadow } : {}) : null, // 店內師傅固定坐藍方
+      bot: vsNextBot ? Object.assign(vsMakeBot(1, vsNextBot, run.vsSeed || ''), vsNextShadow ? { shadow: vsNextShadow } : {}, vsNextPts ? { pts: true } : {}) : null, // 店內師傅固定坐藍方
       charms: vsNextCharms || [[], []], // 雙方帶的對戰御守（每方最多 6 個）
       souls: net && net.role === 'guest' ? [{}, vsMySouls()] : vsNextSouls || [{}, {}], // 雙方各顆珠裝的魂
       event: null,      // 這回合的事件 id
@@ -14299,11 +14320,12 @@
       };
       if (net && net.role === 'host') { vs.lids = [net.lid || null, net.peerLid || null]; setTimeout(ladderOnOver, 0); }
       if (vs.bot) {
-        // 跟師傅對打只記勝場，不算排位、不給金錠
+        // 自己挑師傅打只記勝場；配對來的替身或師傅，贏了加一點排位分（伺服器決定給不給）
         if (!save.vsBotWins || typeof save.vsBotWins !== 'object') save.vsBotWins = {};
         if (vs.bot.level === 'president') chairsOver(champ);
         else if (champ === 1 - vs.bot.side && !vs.bot.shadow) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
         vsMatchRewards(false, champ === 1 - vs.bot.side); // 通行證點數
+        if (vs.bot.pts && champ === 1 - vs.bot.side) setTimeout(shadowWin, 0);
       }
     } else {
       const firstNext = roundWinner >= 0 ? 1 - roundWinner : vs.placeOrder[1];
@@ -14814,112 +14836,165 @@
   function vsShopOpen() { return !!vsShopEl && vsShopEl.isConnected && !hubView.classList.contains('hidden'); }
   function openVsShop() { activeTab = 'shop'; shopView = 'cosmetics'; renderHub(); }
   // ===================== 展示名札 =====================
-  // 一塊牌子：愛用彈珠＋珠紋、頭銜、名字、最高位階。底板材質＝VS_COS.plate，上面貼一張米白名條，字永遠看得清楚
+  // 一塊牌子：愛用彈珠＋珠紋、頭銜、名字、最高位階。名字直接寫在底材上，所以花樣集中在珠子那邊和邊角，右邊留素
+  // ink＝字色、rim＝珠座圈色；mini＝主頁招牌上的長條版
+  const PLATE_INK = {
+    wood: ['#2a150a', '#8a4b20'], aizome: ['#f4f1e4', '#e8eef0'], take: ['#2c1e0c', '#5f7a35'], washi: ['#fff3e2', '#f3c64f'], kuro: ['#f1ead9', '#b9bdb8'],
+    shu: ['#ffeccb', '#e8bd8a'], raden: ['#eef3ea', '#9fd0e2'], seto: ['#173428', '#6b3f22'], kanban: ['#f5cf6b', '#8d949a']
+  };
   const plateArtUrl = {};
-  function plateArt(id) {
-    if (plateArtUrl[id]) return plateArtUrl[id];
-    const W = 320, H = 172, cv = document.createElement('canvas');
+  function plateArt(id, mini) {
+    const key = id + (mini ? '-mini' : '');
+    if (plateArtUrl[key]) return plateArtUrl[key];
+    const W = 320, H = mini ? 52 : 172, cv = document.createElement('canvas');
     cv.width = W * 2; cv.height = H * 2;
-    const c = cv.getContext('2d');
-    c.scale(2, 2);
+    const c = cv.getContext('2d'), TAU = Math.PI * 2;
+    c.scale(2, 2); c.lineJoin = 'round'; c.lineCap = 'round';
+    const bx = mini ? 27 : 64, by = H / 2, u = mini ? 0.5 : 1; // 珠座中心；小版的花樣縮一半
     const rnd = (n => () => { n = (n * 16807) % 2147483647; return n / 2147483647; })(4711);
     const fill = col => { c.fillStyle = col; c.fillRect(0, 0, W, H); };
-    const edge = (a, b, w = 6) => { c.lineWidth = w; c.strokeStyle = a; c.strokeRect(w / 2, w / 2, W - w, H - w); c.lineWidth = 2; c.strokeStyle = b; c.strokeRect(w + 3, w + 3, W - w * 2 - 6, H - w * 2 - 6); };
-    const grain = (base, dark, n) => { // 橫木紋
-      fill(base); c.strokeStyle = dark;
+    const dot = (col, x, y, r) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+    const path = pts => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); };
+    const edge = (a, b, w = 6) => { // 外框一圈、裡面一條細線
+      if (mini) w = Math.ceil(w / 2);
+      c.lineJoin = 'miter'; c.lineWidth = w; c.strokeStyle = a; c.strokeRect(w / 2, w / 2, W - w, H - w);
+      if (b) { c.lineWidth = mini ? 1 : 1.6; c.strokeStyle = b; c.strokeRect(w + 3 * u, w + 3 * u, W - w * 2 - 6 * u, H - w * 2 - 6 * u); }
+      c.lineJoin = 'round';
+    };
+    const grain = (dark, n, al = 0.35) => { // 橫木紋
+      c.strokeStyle = dark;
       for (let i = 0; i < n; i++) {
-        const y = i / n * H + rnd() * 4, a = 2 + rnd() * 5, p = rnd() * 6;
-        c.globalAlpha = 0.2 + rnd() * 0.4; c.lineWidth = 0.6 + rnd() * 1.5;
-        c.beginPath(); for (let x = 0; x <= W; x += 8) c.lineTo(x, y + Math.sin(x / 70 + p) * a); c.stroke();
+        const y = i / n * H + rnd() * 4, a = 1 + rnd() * 3, p = rnd() * 6;
+        c.globalAlpha = al * (0.4 + rnd() * 0.6); c.lineWidth = 0.6 + rnd();
+        c.beginPath(); for (let x = 0; x <= W; x += 8) c.lineTo(x, y + Math.sin(x / 80 + p) * a); c.stroke();
       }
       c.globalAlpha = 1;
     };
-    if (id === 'aizome') { // 藍底白紋的麻葉
-      fill('#1f3f6e'); c.strokeStyle = '#e8eef0'; c.lineWidth = 1.5;
-      const a = 21, h = a * Math.sqrt(3);
-      for (let gy = -1; gy * h < H + h; gy++) for (let gx = -1; gx * a * 3 < W + a * 3; gx++) [[0, 0], [a * 1.5, h / 2]].forEach(([ox, oy]) => {
-        const x = gx * a * 3 + ox, y = gy * h + oy;
+    const ume = (x, y, r, col, core, rot = 0) => { // 梅花
+      for (let k = 0; k < 5; k++) { const t = k * TAU / 5 - Math.PI / 2 + rot; dot(col, x + Math.cos(t) * r * 0.55, y + Math.sin(t) * r * 0.55, r * 0.46); }
+      c.strokeStyle = core; c.lineWidth = Math.max(0.8, r * 0.07);
+      for (let k = 0; k < 5; k++) { const t = k * TAU / 5 - Math.PI / 2 + rot; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(t) * r * 0.48, y + Math.sin(t) * r * 0.48); c.stroke(); dot(core, x + Math.cos(t) * r * 0.5, y + Math.sin(t) * r * 0.5, r * 0.07); }
+      dot(core, x, y, r * 0.16);
+    };
+    if (id === 'aizome') { // 藍染：珠子後面一輪麻葉，右邊素布
+      fill('#1f3f6e');
+      c.strokeStyle = '#2b5188'; c.lineWidth = 1;
+      for (let y = 5; y < H; y += 5) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      c.save(); c.beginPath(); c.arc(bx, by, mini ? 40 : 66, 0, TAU); c.fillStyle = '#e8eef0'; c.fill(); c.beginPath(); c.arc(bx, by, mini ? 38 : 62.5, 0, TAU); c.fillStyle = '#1f3f6e'; c.fill(); c.clip();
+      c.strokeStyle = '#e8eef0'; c.lineWidth = mini ? 0.9 : 1.6;
+      const a = 24 * u, h = a * Math.sqrt(3);
+      for (let gy = -5; gy < 6; gy++) for (let gx = -3; gx < 4; gx++) [[0, 0], [a * 1.5, h / 2]].forEach(([ox, oy]) => {
+        const x = bx + gx * a * 3 + ox, y = by + gy * h + oy;
         for (let k = 0; k < 6; k++) {
           const t = k * Math.PI / 3, p = [x + Math.cos(t) * a, y + Math.sin(t) * a], q = [x + Math.cos(t + Math.PI / 3) * a, y + Math.sin(t + Math.PI / 3) * a];
           const m = [(x + p[0] + q[0]) / 3, (y + p[1] + q[1]) / 3];
           c.beginPath(); c.moveTo(x, y); c.lineTo(p[0], p[1]); c.lineTo(q[0], q[1]); [[x, y], p, q].forEach(v => { c.moveTo(m[0], m[1]); c.lineTo(v[0], v[1]); }); c.stroke();
         }
       });
-      edge('#142b4d', '#e8eef0');
-    } else if (id === 'take') { // 竹篾交錯
-      fill('#5b4520');
-      const s = 17;
-      for (let y = 0; y < H / s + 1; y++) for (let x = 0; x < W / s + 1; x++) {
-        const flat = (x + y) % 2 === 0, px = x * s, py = y * s;
-        c.fillStyle = flat ? '#d8bd72' : '#b8964c'; c.fillRect(px + (flat ? -1.5 : 2), py + (flat ? 2 : -1.5), flat ? s + 3 : s - 4, flat ? s - 4 : s + 3);
-        c.fillStyle = flat ? '#efdb9c' : '#cfae62'; c.fillRect(px + (flat ? 0 : 5), py + (flat ? 5 : 0), flat ? s : 2, flat ? 2 : s);
-      }
-      edge('#4a3416', '#e7cf8c', 8);
-    } else if (id === 'washi') { // 梅花千代紙
-      fill('#c9475a');
-      c.fillStyle = '#e0798a';
-      for (let y = 0; y < 9; y++) for (let x = 0; x < 13; x++) { c.beginPath(); c.arc(x * 27 + (y % 2) * 13.5, y * 21, 2.2, 0, 7); c.fill(); }
-      [[30, 30, 24], [98, 12, 16], [20, 120, 18], [84, 152, 22], [150, 26, 13], [190, 160, 17], [248, 14, 21], [304, 66, 19], [290, 140, 25], [122, 84, 14], [222, 96, 13]].forEach(([x, y, r], i) => {
-        c.fillStyle = ['#fff3e2', '#f3c64f', '#f7c7cd'][i % 3];
-        for (let k = 0; k < 5; k++) { const t = k * Math.PI * 0.4 - Math.PI / 2; c.beginPath(); c.arc(x + Math.cos(t) * r * 0.55, y + Math.sin(t) * r * 0.55, r * 0.44, 0, 7); c.fill(); }
-        c.fillStyle = '#a82b3c'; c.beginPath(); c.arc(x, y, r * 0.2, 0, 7); c.fill();
-      });
-      edge('#8c2436', '#fff3e2');
-    } else if (id === 'kuro') { // 黑漆：紅月與銀波
-      fill('#17110f');
-      c.fillStyle = '#a82b24'; c.beginPath(); c.arc(112, 30, 24, 0, 7); c.fill();
-      c.strokeStyle = '#b9bdb8'; c.lineWidth = 1.7;
-      for (let row = 0; row < 5; row++) for (let i = -1; i < 12; i++) {
-        const x = i * 32 + (row % 2) * 16, y = 118 + row * 13;
-        c.fillStyle = '#17110f'; c.beginPath(); c.arc(x, y, 17, Math.PI, 0); c.fill();
-        [16, 10.5, 5].forEach(r => { c.beginPath(); c.arc(x, y, r, Math.PI, 0); c.stroke(); });
-      }
-      edge('#0a0706', '#7c1f1a');
-    } else if (id === 'shu') { // 根來塗：朱漆磨掉的地方透出黑底
-      fill('#b02a1e');
-      c.fillStyle = '#3a100b'; c.globalAlpha = 0.5;
-      for (let i = 0; i < 46; i++) {
-        const side = rnd() < 0.5, x = side ? rnd() * W : rnd() < 0.5 ? rnd() * 34 : W - rnd() * 34, y = !side ? rnd() * H : rnd() < 0.5 ? rnd() * 22 : H - rnd() * 22;
-        c.beginPath(); c.ellipse(x, y, 4 + rnd() * 13, 1 + rnd() * 2.6, rnd() * 0.4, 0, 7); c.fill();
-      }
+      c.restore();
+      edge('#142b4d', null, 5);
+      c.strokeStyle = '#e8eef0'; c.lineWidth = mini ? 1 : 2; c.setLineDash(mini ? [4, 4] : [8, 6]); c.strokeRect(9 * u, 9 * u, W - 18 * u, H - 18 * u); c.setLineDash([]); // 刺子縫線
+    } else if (id === 'take') { // 竹：左邊編篾、右邊剖平的竹板，上角探一枝竹葉
+      fill('#e9d296');
+      c.strokeStyle = '#c9a75c'; c.lineWidth = 0.9;
+      for (let y = 4; y < H; y += 4.5) { c.globalAlpha = 0.3 + rnd() * 0.5; const x0 = 100 + rnd() * 160; c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + 30 + rnd() * 90, y); c.stroke(); }
       c.globalAlpha = 1;
-      edge('#2a0d08', '#e8bd8a', 8);
-      c.fillStyle = '#2a0d08';
-      [[0, 0], [W, 0], [0, H], [W, H]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + (x ? -34 : 34), y); c.lineTo(x, y + (y ? -34 : 34)); c.fill(); });
-    } else if (id === 'raden') { // 螺鈿：碎貝片拼成的矢羽紋
+      const sw = mini ? 54 : 115, s = mini ? 11 : 19;
+      c.save(); c.beginPath(); c.rect(0, 0, sw, H); c.clip(); c.fillStyle = '#4d3816'; c.fillRect(0, 0, sw, H);
+      for (let y = 0; y < H / s + 1; y++) for (let x = 0; x < sw / s + 1; x++) {
+        const f = (x + y) % 2 === 0, px = x * s, py = y * s, g = s * 0.12;
+        c.fillStyle = f ? '#cfae62' : '#a98640'; if (f) c.fillRect(px - 1, py + g, s + 2, s - g * 2); else c.fillRect(px + g, py - 1, s - g * 2, s + 2);
+        c.fillStyle = f ? '#e7cf8c' : '#c09a50'; if (f) c.fillRect(px, py + s * 0.3, s, s * 0.14); else c.fillRect(px + s * 0.3, py, s * 0.14, s);
+      }
+      c.restore();
+      c.fillStyle = '#3b2a10'; c.fillRect(sw, 0, 7 * u, H); c.fillStyle = '#86a04a'; c.fillRect(sw + 1.5 * u, 0, 4 * u, H);
+      c.fillStyle = '#3b2a10'; for (let y = 12 * u; y < H; y += 24 * u) c.fillRect(sw - 1, y, 9 * u, 4 * u); // 藤皮綁的結
+      const leaf = (x, y, r, t, col) => { c.save(); c.translate(x, y); c.rotate(t); c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(r * 0.45, -r * 0.2, r, 0); c.quadraticCurveTo(r * 0.45, r * 0.2, 0, 0); c.fill(); c.restore(); };
+      const X = W - 4 * u, Y = 3 * u;
+      [[-8, 26, 34, 2.5], [-6, 20, 38, 2.05], [-18, 8, 36, 2.95], [-14, 12, 30, 2.7]].forEach(([dx, dy, r, t], i) => leaf(X + dx * u, Y + dy * u, r * u, t, i % 2 ? '#5f7a35' : '#3f5a26'));
+      edge('#4a3416', null, 7);
+    } else if (id === 'washi') { // 千代紙：紅地、金雲、一枝梅
+      fill('#b8324a');
+      const cloud = (x, y, w, n) => { c.fillStyle = '#e9b94a'; for (let i = 0; i < n; i++) { const k = (i % 2 ? 18 : 0) * u, yy = y + i * 9 * u; c.beginPath(); c.roundRect(x + k, yy, w - k * 2, 9.5 * u, 5 * u); c.fill(); } };
+      cloud(-30 * u, H - 34 * u, 142 * u, 4); cloud(W - 92 * u, -8 * u, 130 * u, 3);
+      c.strokeStyle = '#2b1216'; c.lineWidth = 6 * u; c.beginPath(); c.moveTo(-4, by + 46 * u); c.quadraticCurveTo(bx - 20 * u, by - 30 * u, bx + 34 * u, by - 70 * u); c.stroke();
+      c.lineWidth = 3 * u; c.beginPath(); c.moveTo(bx - 46 * u, by + 2 * u); c.lineTo(bx - 50 * u, by - 62 * u); c.moveTo(bx + 4 * u, by - 52 * u); c.lineTo(bx + 66 * u, by - 56 * u); c.stroke();
+      [[-48, -58, 17, 0], [-50, 22, 15, 1], [6, -62, 19, 0], [52, -58, 14, 1], [52, 54, 20, 0], [-28, 64, 14, 1], [-8, 70, 9, 0]].forEach(([dx, dy, r, k], i) => ume(bx + dx * u, by + dy * u, r * u, k ? '#f5b9bf' : '#fff3e2', k ? '#8c2436' : '#c23a4c', i));
+      if (!mini) ume(W - 22 * u, H - 20 * u, 17 * u, '#fff3e2', '#c23a4c', 0.4); if (!mini) ume(W - 50 * u, H - 14 * u, 9 * u, '#f5b9bf', '#8c2436', 1);
+      edge('#6e1a2b', null, 5);
+    } else if (id === 'kuro') { // 黑漆：珠子坐在紅月裡，腳下銀波
+      fill('#17110f');
+      dot('#b12c22', bx, by - 6 * u, 66 * u);
+      c.strokeStyle = '#b9bdb8'; c.lineWidth = mini ? 0.9 : 1.6;
+      const r0 = mini ? 10 : 18;
+      for (let row = 0; row < 3; row++) for (let i = -1; i < W / r0; i++) {
+        const x = i * r0 * 2 + (row % 2) * r0, y = H - (mini ? 1 : 8) + row * r0 * 0.5 - (x < bx + 80 * u ? (mini ? 4 : 14) * Math.cos((x - bx) / (90 * u)) : 0);
+        c.fillStyle = '#17110f'; c.beginPath(); c.arc(x, y, r0, Math.PI, 0); c.fill();
+        [0.94, 0.62, 0.3].forEach(k => { c.beginPath(); c.arc(x, y, r0 * k, Math.PI, 0); c.stroke(); });
+      }
+      edge('#0a0706', '#8c8f8a', 4);
+    } else if (id === 'shu') { // 朱漆：暗朱的大菊從珠座往外開，四角磨出黑底
+      fill('#b82c1f');
+      c.save(); c.translate(bx, by);
+      [[150, 24, '#a32317'], [104, 20, '#b82c1f'], [98, 20, '#8d1c12'], [70, 16, '#b82c1f'], [64, 16, '#a32317']].forEach(([r, n, col], k) => {
+        c.fillStyle = col;
+        for (let i = 0; i < n; i++) { const t = (i + (k > 2 ? 0.5 : 0)) * TAU / n, w = TAU / n * 0.46, R = r * u; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(t - w) * R * 0.92, Math.sin(t - w) * R * 0.92); c.quadraticCurveTo(Math.cos(t) * R * 1.1, Math.sin(t) * R * 1.1, Math.cos(t + w) * R * 0.92, Math.sin(t + w) * R * 0.92); c.fill(); }
+      });
+      c.restore();
+      edge('#230a06', '#e8bd8a', 6);
+      const k = 30 * u;
+      [[0, 0], [W, 0], [0, H], [W, H]].forEach(([x, y]) => { const sx = x ? -1 : 1, sy = y ? -1 : 1; c.fillStyle = '#230a06'; path([[x, y], [x + sx * k, y], [x + sx * k * 0.62, y + sy * k * 0.3], [x + sx * k * 0.3, y + sy * k * 0.62], [x, y + sy * k]]); c.fill(); });
+    } else if (id === 'raden') { // 螺鈿：黑地嵌貝，珠子後面開一扇孔雀羽
       fill('#120f14');
       const cols = ['#7fc7bd', '#b7a3d6', '#e7b9c6', '#9fd0e2', '#dfe8c8'];
-      for (let x = 0; x < 11; x++) for (let y = -1; y < 9; y++) [0, 1].forEach(k => {
-        const px = x * 31 + k * 15, py = y * 23 + (x % 2) * 11 + (k ? 9 : 0), d = k ? -9 : 9;
-        c.fillStyle = cols[Math.floor(rnd() * cols.length)]; c.globalAlpha = 0.72 + rnd() * 0.28;
-        c.beginPath(); c.moveTo(px + 1.5, py); c.lineTo(px + 13.5, py + d); c.lineTo(px + 13.5, py + d + 15); c.lineTo(px + 1.5, py + 15); c.fill();
+      for (let ring = 5; ring >= 1; ring--) {
+        const R = (44 + ring * 17) * u, n = 14 + ring * 3;
+        for (let i = 0; i < n; i++) {
+          const t = (i + (ring % 2) / 2) * TAU / n; if (Math.cos(t) * R > (mini ? 44 : 74)) continue;
+          c.save(); c.translate(bx + Math.cos(t) * R, by + Math.sin(t) * R); c.rotate(t);
+          const s = (7.6 + ring * 0.5) * u;
+          c.fillStyle = cols[Math.floor(rnd() * 5)]; c.beginPath(); c.moveTo(-s * 1.15, 0); c.quadraticCurveTo(-s * 0.2, -s, s * 0.9, -s * 0.2); c.lineTo(s * 0.9, 0); c.fill();
+          c.fillStyle = cols[Math.floor(rnd() * 5)]; c.beginPath(); c.moveTo(-s * 1.15, 0.8 * u); c.quadraticCurveTo(-s * 0.2, s, s * 0.9, s * 0.2); c.lineTo(s * 0.9, 0.8 * u); c.fill();
+          c.restore();
+        }
+      }
+      // 右上、右下各嵌一小列貝片收邊
+      for (let i = 0; i < 9; i++) [[13, 1], [H - 13 * 1, -1]].forEach(([y, s]) => { const x = W - (16 + i * 11) * u, yy = s > 0 ? 13 * u : H - 13 * u; c.fillStyle = cols[(i * 3 + (s > 0 ? 0 : 2)) % 5]; path([[x, yy - 4 * u], [x + 4.5 * u, yy], [x, yy + 4 * u], [x - 4.5 * u, yy]]); c.fill(); });
+      edge('#0a080c', '#9fd0e2', 3);
+    } else if (id === 'seto') { // 青瓷：冰裂細紋，鐵釉從上緣流下來
+      fill('#a9ccb6');
+      c.strokeStyle = '#84ad97'; c.lineWidth = mini ? 0.7 : 1.1;
+      const pts = [], gx = 40 * u, gy = 38 * u, nx = Math.ceil(W / gx) + 2;
+      for (let y = 0; y < H / gy + 2; y++) for (let x = 0; x < nx; x++) pts.push([(x - 0.4) * gx + rnd() * gx * 0.7, (y - 0.4) * gy + rnd() * gy * 0.7]);
+      pts.forEach(([x, y], i) => [1, nx, nx + 1].forEach(d => { const q = pts[i + d]; if (q && Math.abs(q[0] - x) < gx * 2.2) { c.beginPath(); c.moveTo(x, y); c.lineTo(q[0], q[1]); c.stroke(); } }));
+      const drip = (col, up) => { // 流釉：長短不一的垂滴，珠子那邊流得最長
+        c.fillStyle = col; c.beginPath(); c.moveTo(0, 0);
+        const w = 20 * u, L0 = [40, 62, 30, 50, 24, 15, 20, 12, 17, 11, 15, 20, 12, 18, 26, 38];
+        L0.forEach((l, i) => { const x = i * w, d = Math.max(3, (l - up) * u * (mini ? 0.8 : 1)); c.lineTo(x, 8 * u - up * 0.4 * u); c.bezierCurveTo(x + w * 0.1, d * 1.25, x + w * 0.9, d * 1.25, x + w, 8 * u - up * 0.4 * u); });
+        c.lineTo(W, 0); c.fill();
+      };
+      drip('#4f2c17', 0); drip('#7c4a29', 5);
+      edge('#4f2c17', null, 4);
+    } else if (id === 'kanban') { // 老舖看板：瓦簷在上，三片煙燻舊木，下角包鐵
+      fill('#3d261a'); grain('#1c0f08', mini ? 14 : 44, 0.7);
+      c.strokeStyle = '#1c0f08'; c.lineWidth = 2.4 * u; [0.4, 0.7].forEach(k => { c.beginPath(); c.moveTo(0, H * k); c.lineTo(W, H * k); c.stroke(); });
+      edge('#1c0f08', '#8c6238', 5);
+      const n = mini ? 22 : 13, w = W / n, hy = mini ? 5 : 15;
+      c.fillStyle = '#14100f'; c.fillRect(0, 0, W, hy + 3 * u);
+      for (let i = 0; i < n; i++) { const x = (i + 0.5) * w; c.fillStyle = '#3a4044'; c.fillRect(x - w * 0.36, 0, w * 0.3, hy); dot('#14100f', x, hy, w * 0.44); dot('#59626a', x, hy, w * 0.34); dot('#23282c', x, hy, w * 0.15); }
+      [[0, 1], [W, -1]].forEach(([x, s]) => {
+        c.fillStyle = '#23262a'; path([[x, H], [x + s * 42 * u, H], [x + s * 32 * u, H - 13 * u], [x + s * 13 * u, H - 13 * u], [x + s * 13 * u, H - 32 * u], [x, H - 42 * u]]); c.fill();
+        [[8, 7], [27, 6], [6, 27]].forEach(([a, b]) => dot('#9aa1a6', x + s * a * u, H - b * u, 2.6 * u));
       });
-      c.globalAlpha = 1;
-      edge('#120f14', '#9fd0e2', 4);
-    } else if (id === 'seto') { // 青瓷：冰裂紋
-      fill('#9fc3ac');
-      const pts = [];
-      for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) pts.push([x * 36 + rnd() * 26 - 8, y * 35 + rnd() * 24 - 8]);
-      c.strokeStyle = '#5f8a76'; c.lineWidth = 1.3;
-      pts.forEach(([x, y], i) => [1, 10, 11].forEach(d => {
-        const q = pts[i + d];
-        if (q && Math.abs(q[0] - x) < 80) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + q[0]) / 2 + rnd() * 8 - 4, (y + q[1]) / 2 + rnd() * 8 - 4, q[0], q[1]); c.stroke(); }
-      }));
-      edge('#4d7765', '#dcebdd');
-    } else if (id === 'kanban') { // 老舖看板：煙燻舊木＋鐵角釘
-      grain('#4a3020', '#1c0f08', 46);
-      edge('#1c0f08', '#8c6238', 7);
-      [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => {
-        const x = i ? W : 0, y = j ? H : 0, sx = i ? -1 : 1, sy = j ? -1 : 1;
-        c.fillStyle = '#23262a'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + sx * 46, y); c.lineTo(x + sx * 34, y + sy * 15); c.lineTo(x + sx * 15, y + sy * 15); c.lineTo(x + sx * 15, y + sy * 34); c.lineTo(x, y + sy * 46); c.fill();
-        c.fillStyle = '#8d949a';
-        [[9, 9], [30, 7], [7, 30]].forEach(([a, b]) => { c.beginPath(); c.arc(x + sx * a, y + sy * b, 2.8, 0, 7); c.fill(); });
-      });
-    } else { // 檜木
-      grain('#d9ab68', '#7a4716', 40);
-      edge('#7a4716', '#f3d7a0', 5);
+    } else { // 檜木：素淨的直木紋，珠座旁一圈年輪，四角銅釘
+      fill('#e2b775'); grain('#a8692f', mini ? 12 : 34, 0.45);
+      c.save(); c.beginPath(); c.rect(0, 0, mini ? 92 : 178, H); c.clip(); c.strokeStyle = '#b77a3c';
+      for (let i = 0; i < 9; i++) { c.globalAlpha = 0.75 - i * 0.07; c.lineWidth = (2.2 - i * 0.12) * u; c.beginPath(); c.ellipse(bx, by, (54 + i * 11) * u, (50 + i * 7.5) * u, 0.06, 0, TAU); c.stroke(); }
+      c.restore(); c.globalAlpha = 1;
+      edge('#7a4716', null, 5);
+      [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => { const x = i ? W - 14 * u : 14 * u, y = j ? H - 14 * u : 14 * u; dot('#5c3512', x, y, 4.2 * u); dot('#d9a33f', x, y, 3 * u); });
     }
-    return (plateArtUrl[id] = cv.toDataURL('image/png'));
+    return (plateArtUrl[key] = cv.toDataURL('image/png'));
   }
   // 收到的名札資料（對手、伺服器）一律洗過再用
   function plateClean(o) {
@@ -14934,26 +15009,47 @@
     return { name: ladderName(), rating: g ? l.rating || 1000 : 0, peak: g ? Math.max(l.peak || 0, l.rating || 1000, walletOn() ? walletState().peak || 0 : 0) : 0, games: g, mar: plateMar(), cos: { ...netMyCos() } };
   }
   // 名字字級：照字數縮；縮到太小就折成兩行
+  function nameEm(name) { let w = 0; for (const ch of String(name)) w += ch.charCodeAt(0) < 256 ? 0.62 : 1.04; return Math.max(1, w); }
   function meiFont(name) {
-    let w = 0;
-    for (const ch of String(name)) w += ch.charCodeAt(0) < 256 ? 0.62 : 1.04;
-    const two = 150 / Math.max(1, w) < 17;
-    return `font-size:${Math.max(12, Math.min(29, two ? 280 / (w + 1) : 150 / Math.max(1, w))).toFixed(1)}px${two ? ';white-space:normal;word-break:break-all' : ''}`;
+    const w = nameEm(name), two = 166 / w < 18;
+    return `font-size:${(Math.max(13, Math.min(37, two ? 310 / (w + 1) : 166 / w)) / 2.84).toFixed(2)}cqw${two ? ';white-space:normal;word-break:break-all' : ''}`;
   }
+  function meiVars(p, mini) { const [ink, rim] = PLATE_INK[p.cos.plate] || PLATE_INK.wood; return `${mini ? '--mb' : 'background-image'}:url(${plateArt(p.cos.plate, mini)});--mi:${ink};--mr:${rim}`; }
   function plateHtml(p) {
     const t = ladderTier(p.peak), title = vsTitleHtmlOf(vsCosItem('title', p.cos.title));
-    return `<div class="mei" style="background-image:url(${plateArt(p.cos.plate)})"><span class="mei-ball"><canvas width="288" height="288"></canvas></span>` +
-      `<div class="mei-slip">${title || '<em class="mei-gap"></em>'}<b style="${meiFont(p.name)}">${escHtml(p.name)}</b>` +
+    return `<div class="mei m-${p.cos.plate}" style="${meiVars(p)}"><span class="mei-ball"><canvas width="372" height="372"></canvas></span>` +
+      `<div class="mei-slip">${title}<b style="${meiFont(p.name)}">${escHtml(p.name)}</b>` +
       (p.games ? `<span class="mei-tier"><i style="background:${t.col}">${L(t.zh, t.ja, t.en)}</i><small>${L('最高', '最高', 'Best')} ${p.peak}</small></span>`
         : `<span class="mei-tier"><small>${L('尚未排位', '未ランク', 'Unranked')}</small></span>`) + '</div></div>';
   }
+  // 珠子比珠座大一圈地坐著；珠紋掛在右下。座標 88×88，中心 44
   function platePaint(el, p) {
-    const c = el.querySelector('.mei-ball canvas').getContext('2d'), m = marbleById(p.mar || 'brass'); // 還不知道愛用哪顆：先放基本珠
-    c.setTransform(4.5, 0, 0, 4.5, 0, 0); c.clearRect(0, 0, 64, 64);
-    drawMarbleShowa(c, m, 32, 32, 21, false);
-    if (p.cos.crest !== 'none') { // 珠紋掛在珠子右下，珠子的樣子才看得到
-      c.save(); c.translate(46, 46); c.scale(0.98, 0.98); drawVsCrest(c, p.cos.crest, 0, 0, 13); c.restore();
-    }
+    const cv = el.querySelector('.mei-ball canvas'), c = cv.getContext('2d'), m = marbleById(p.mar || 'brass'), k = cv.width / 88; // 還不知道愛用哪顆：先放基本珠
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 88, 88);
+    drawMarbleShowa(c, m, 44, 44, 26, false);
+    if (p.cos.crest !== 'none') drawVsCrest(c, p.cos.crest, 63, 63, 14);
+  }
+  // 主頁招牌上的長條名札：珠子、頭銜、名字。放不下整塊頭銜就只留家紋，名字優先
+  function paintHubPlate() {
+    vsCosEnsure();
+    const inner = editNameBtn && editNameBtn.parentElement && editNameBtn.parentElement.parentElement;
+    if (!inner) return; // 驗證伺服器與測試沒有真的畫面
+    const p = plateMine(), it = vsCosItem('title', p.cos.title), title = vsTitleHtmlOf(it);
+    p.name = hubPlayerName.textContent;
+    const room = Math.min(300, (inner.clientWidth || 340) - 68) - 82, em = nameEm(p.name), big = /nt-rank/.test(title);
+    const tw = title ? nameEm(L(it.zh, it.ja, it.en)) * 13 + (big ? 32 : 14) : 0;
+    const full = !!title && (room - tw) / em >= 15, left = room - (full ? tw : title && big ? 34 : 0);
+    const key = JSON.stringify([p, room, save.settings.lang]);
+    if (editNameBtn.dataset.key === key) return;
+    editNameBtn.dataset.key = key;
+    editNameBtn.className = `sign-name-btn mei-mini m-${p.cos.plate}${full ? '' : ' tight'}`;
+    editNameBtn.style.cssText = meiVars(p, true);
+    editNameBtn.innerHTML = `<span class="mei-ball"><canvas width="156" height="156"></canvas></span>${full || big ? title : ''}`;
+    hubPlayerName.style.fontSize = `${Math.max(11, Math.min(22, left / em)).toFixed(1)}px`;
+    editNameBtn.appendChild(hubPlayerName);
+    editNameBtn.setAttribute('aria-label', `${L('我的名札', '自分の名札', 'My plate')}：${p.name}`);
+    editNameBtn.insertAdjacentHTML('beforeend', '<i class="mei-more">›</i>');
+    platePaint(editNameBtn, p);
   }
   let plateEl = null;
   function closePlate() { if (plateEl) { plateEl.classList.add('hidden'); plateEl.token = null; } }
@@ -14968,12 +15064,20 @@
     }
     sfxWoodThud();
     const hang = plateEl.querySelector('.plate-hang'), row = plateEl.querySelector('.show-actions');
-    const draw = q => { hang.innerHTML = plateHtml(q); platePaint(hang, q); };
+    const draw = q => { hang.dataset.title = q.cos.title; hang.innerHTML = plateHtml(q); platePaint(hang, q); };
     const token = plateEl.token = {};
     draw(p);
-    plateEl.querySelector('.plate-tip').textContent = mine ? L('點珠子可以換', '玉をタップで変更', 'Tap the marble to change it') : '';
-    hang.onclick = !mine ? null : e => {
-      if (!e.target.closest('.mei-ball')) return;
+    const tip = plateEl.querySelector('.plate-tip');
+    tip.classList.remove('how');
+    tip.textContent = mine ? L('點珠子可以換，點頭銜看來歷', '玉をタップで変更、称号をタップで由来', 'Tap the marble or the title') : p.cos.title !== 'none' ? L('點頭銜看怎麼拿', '称号をタップで入手方法', 'Tap the title to see how to earn it') : '';
+    hang.onclick = e => {
+      if (e.target.closest('.name-title')) {
+        const it = vsCosItem('title', hang.dataset.title), how = lookHow(it);
+        sfxWoodThud(); tip.classList.add('how');
+        tip.innerHTML = `<b>${escHtml(L(it.zh, it.ja, it.en))}</b>${escHtml(how)}`;
+        return;
+      }
+      if (!mine || !e.target.closest('.mei-ball')) return;
       const list = MARBLES.filter(m => m.id === 'brass' || save.unlockedMarbles.includes(m.id));
       save.plateMar = list[(list.findIndex(m => m.id === plateMar()) + 1) % list.length].id;
       persist(); sfxWoodThud(); draw(plateMine()); plateSync();
@@ -14987,7 +15091,8 @@
       return b;
     };
     add(L('收起來', '閉じる', 'Close'), 'ghost').dataset.esc = '';
-    if (mine) add(L('換款式', '柄を替える', 'Change style'), '', () => { lookCat = 'plate'; openVsShop(); });
+    if (mine) add(L('改名字', '名前変更', 'Rename'), 'ghost', openNameModal);
+    if (mine) add(L('換款式', '柄を替える', 'Style'), '', () => { lookCat = 'plate'; openVsShop(); });
     plateEl.classList.remove('hidden');
     if (load && netHasServer()) load().then(r => { if (r && plateEl.token === token) draw(plateClean(r)); }).catch(() => {}); // 伺服器沒裝 plate.sql：就用手上的資料
   }
@@ -15077,12 +15182,17 @@
     if (it.region != null) return L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
     if (it.sealTri != null) return L(`${regionShort(it.sealTri)} 3 關都過「參倍」送`, `${regionShort(it.sealTri)}3台すべて「参倍」で進呈`, `Beat all 3 in ${regionShort(it.sealTri)} at x3`);
     if (it.sealMax != null) return L(`${regionShort(it.sealMax)} 3 關都過「極」送`, `${regionShort(it.sealMax)}3台すべて「極」で進呈`, `Beat all 3 in ${regionShort(it.sealMax)} at x4`);
+    if (it.ym && (it.stier > 6 || it.ym !== passSeason().id)) { // 過去的季，或名次頭銜
+      const [y, m] = it.ym.split('-'), t = SEASON_TITLE[it.stier], mn = PASS_MONTHS[m - 1];
+      if (it.stier > 6) return L(`${y} 年${mn[0]}場所${it.stier === 9 ? '第 1 名' : '前 10 名'}`, `${y}年${mn[1]}場所 ${it.stier === 9 ? '優勝' : '10位以内'}`, `${MONTH_EN[m - 1]} ${y} season: ${it.stier === 9 ? '1st place' : 'top 10'}`);
+      return L(`${y} 年${mn[0]}場所打滿 5 場、到過「${t[0]}」`, `${y}年${mn[1]}場所 5戦＋「${t[1]}」到達`, `${MONTH_EN[m - 1]} ${y} season: 5 matches and reached ${t[2]}`);
+    }
     if (it.season) return L('本季打滿 5 場、到過「名人」送', '今季5戦＋「名人」到達で進呈', 'This season: 5 matches and reach Master');
     if (it.stier) return L(`本季打滿 5 場、到過「${SEASON_TITLE[it.stier][0]}」送`, `今季5戦＋「${SEASON_TITLE[it.stier][1]}」到達で進呈`, `This season: 5 matches and reach ${SEASON_TITLE[it.stier][2]}`);
     if (it.chairs) return L('打完終章「兩張椅子」送', '終章「二つの椅子」で進呈', 'Finish the finale, Two Chairs');
     if (it.starter) return L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
     if (it.week) return it.week === 1 ? L('本週名台第 1 名送', '今週の名台 1位で進呈', 'Finish #1 on the Weekly Table') : L(`本週名台前 ${it.week} 名送`, `今週の名台 ${it.week}位以内で進呈`, `Finish top ${it.week} on the Weekly Table`);
-    if (it.pass) return L('本月付費線滿階送', '今月のパス有料ライン最終段', 'Paid pass, final tier');
+    if (it.pass) { const mn = PASS_MONTHS[it.pass - 1]; return L(`${mn[0]}集印帳付費線集滿送`, `${mn[1]}集印帳 有料ライン満願`, `${mn[2]} stamp book: finish the paid row`); }
     if (it.ach) return `${vsAchText(it.ach)}（${Math.min(vsAchProgress(it.ach.k), it.ach.n)}/${it.ach.n}）`;
     if (it.rank != null) { const rt = LADDER_TIERS[it.rank]; return L(`升上「${rt.zh}」送`, `「${rt.ja}」昇格で進呈`, `Reach ${rt.en}`); }
     return '';
@@ -15129,7 +15239,7 @@
     const bar = $('.look-bar');
     const pitch = { crest: L('印在你的珠子上', '玉に入る紋', 'Shown on your marble'), trail: L('珠子飛過的軌跡', '玉が残す軌跡', 'Follows your marble'), seal: L('贏了蓋在結算上', '勝つと結果に押される', 'Stamped when you win'), title: L('掛在名字前面', '名前の前に付く', 'Shown before your name'), plate: L('對手和好友都看得到', '対戦相手・番付・友達に見える', 'Seen by rivals, rankings and friends') };
     const buyable = !owned && sel.price != null;
-    bar.innerHTML = `<div class="look-name"><strong>${escHtml(L(sel.zh, sel.ja, sel.en))}</strong><span>${escHtml(owned || buyable ? pitch[cat] : lookHow(sel))}</span></div>`;
+    bar.innerHTML = `<div class="look-name"><strong>${escHtml(L(sel.zh, sel.ja, sel.en))}</strong><span>${escHtml(cat === 'title' ? lookHow(sel) || pitch.title : owned || buyable ? pitch[cat] : lookHow(sel))}</span></div>`;
     const btn = (html, cls, fn) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = `show-btn ${cls}`; b.innerHTML = html;
@@ -15322,7 +15432,7 @@
     const sec = Math.floor((performance.now() - s.t0) / 1000);
     netSeek.querySelector('em').textContent = `${sec}`;
     netHostBtn.classList.toggle('hidden', sec < SEEK_OFFER_S);
-    if (sec >= SEEK_OFFER_S) netDesc.textContent = L('替身由電腦操作，不算排位', '代打ちはCPU。ランク対象外', 'CPU-played, unranked');
+    if (sec >= SEEK_OFFER_S) netDesc.textContent = L('替身由電腦操作，贏了加一點分', '代打ちはCPU。勝てば少し加点', 'CPU-played. Win for a few points');
     if (sec >= SEEK_AUTO_S) { seekShadow(); return; }
     if (sec % (SEEK_POLL_MS / 1000) === 0) seekPoll(s);
   }
@@ -15348,7 +15458,7 @@
       if (++s.fails >= 4) { seekStop(true); netShow('msg', { title: L('連線失敗', '接続失敗', 'Connection failed'), desc: L('連不上伺服器，請確認網路後再試。', 'サーバーに接続できません。', 'Could not reach the server. Check your connection.') }); }
     } finally { s.busy = false; }
   }
-  // 等不到真人：拿別的玩家的配置給電腦打。不算排位、不收入場費
+  // 等不到真人：拿別的玩家的配置給電腦打。不收入場費，贏了加一點分、輸了不扣
   async function seekShadow() {
     if (!seek || seek.leaving) return;
     const s = seek;
@@ -15364,8 +15474,22 @@
     const level = rating < 950 ? 'novice' : rating < 1200 ? 'skilled' : rating < 1500 ? 'master' : 'shihan';
     const cd = r && r.card && typeof r.card === 'object' ? r.card : null;
     startVersus(null, null, level, [vsMyLoadout(), (cd && Array.isArray(cd.charms) && cd.charms) || []], [vsMySouls(), (cd && cd.souls) || {}],
-      cd ? { name: String(r.name || '').slice(0, 12) || L('無名氏', '名無し', 'Anonymous'), cos: cd.cos, mar: cd.mar } : null);
+      cd ? { name: String(r.name || '').slice(0, 12) || L('無名氏', '名無し', 'Anonymous'), cos: cd.cos, mar: cd.mar } : null, true);
     if (cd) showPlateDuel({ name: r.name, rating, games: 1, mar: cd.mar, cos: cd.cos, bot: true });
+  }
+
+  async function shadowWin() {
+    const vs = run && run.vs;
+    if (!vs || !vs.bot || !vs.bot.pts) return;
+    vs.bot.pts = false;
+    let r = null;
+    try { const l = await ladderEnsure(); r = await ladderRpc('vs_shadow_win', { p_id: l.id, p_secret: l.secret || '' }); } catch (_) { return; } // 伺服器還沒裝新版 season.sql：照舊不加分
+    if (!r) return;
+    if (save.ladder && r.rating) { save.ladder.rating = r.rating; rankState.stale = true; persist(); }
+    const txt = r.delta > 0 ? L(`排位積分 +${r.delta}（${r.rating}）`, `ランク +${r.delta}（${r.rating}）`, `Rank +${r.delta} (${r.rating})`)
+      : r.why === 'day' ? L('今天的替身加分拿滿了', '代打ち戦の加点は本日分終了', 'No more stand-in points today')
+        : r.why === 'high' ? L('一等以上要跟真人打才加分', '一等からは対人戦のみ加点', 'From 1st Class, only real rivals give points') : '';
+    if (run && run.vs === vs) vsLadderLine.textContent = txt;
   }
 
   // 門牌上的四格數字；真正的輸入框透明疊在上面
@@ -19839,6 +19963,8 @@
       });
       box.appendChild(b);
     });
+    const how = lookHow(vsCosItem('title', cur));
+    box.insertAdjacentHTML('afterbegin', how ? `<p class="name-how">${escHtml(how)}</p>` : '');
   }
 
   function submitPlayerName() {
@@ -19850,7 +19976,7 @@
     renderHub();
   }
 
-  editNameBtn.addEventListener('click', openNameModal);
+  editNameBtn.addEventListener('click', () => openPlate(plateMine(), null, true));
   saveNameBtn.addEventListener('click', submitPlayerName);
   closeNameBtn.addEventListener('click', () => { if (save.playerName) nameModal.classList.add('hidden'); else submitPlayerName(); }); // 還沒有名字時用預設名
   playerNameInput.addEventListener('input', renderNamePlate);

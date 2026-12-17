@@ -42,6 +42,15 @@ create table if not exists public.vs_season_results (
   items     text[] not null default '{}',
   primary key (season, player_id)
 );
+-- 替身加分：今天加過幾場、最近一次配到替身的時間（刪除帳號時跟著刪）
+create table if not exists public.vs_shadow_days (
+  player_id uuid primary key references public.vs_players(id) on delete cascade,
+  day       date,
+  wins      int not null default 0,
+  issued_at timestamptz
+);
+alter table public.vs_shadow_days enable row level security;
+revoke all on public.vs_shadow_days from public, anon, authenticated;
 alter table public.vs_queue enable row level security;
 alter table public.vs_cards enable row level security;
 alter table public.vs_season_state enable row level security;
@@ -259,6 +268,8 @@ declare v_r int;
 begin
   if not public.vs_check(p_id, p_secret) then raise exception 'bad credentials'; end if;
   select rating into v_r from public.vs_players where id = p_id;
+  insert into public.vs_shadow_days (player_id, issued_at) values (p_id, now())
+    on conflict (player_id) do update set issued_at = now();
   return (
     select json_build_object('name', x.name, 'rating', x.rating, 'card', x.card) from (
       select p.name, p.rating, c.card from public.vs_cards c join public.vs_players p on p.id = c.player_id
@@ -267,7 +278,41 @@ begin
     order by random() limit 1);
 end $$;
 
+-- 打贏配對來的替身或師傅：+5 分，一天最多 3 場，加到「一等」（1200）前為止；輸了不扣。
+-- 電腦對戰沒有對手能作證，只能信手機說贏了，所以給得少、有上限，而且不算場數：排行榜、賽季獎勵都碰不到。
+-- 每次配到替身只能領一次，開打不到 60 秒就說贏的不給。
+create or replace function public.vs_shadow_win(p_id uuid, p_secret text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  d public.vs_shadow_days;
+  v_today date := (now() at time zone 'Asia/Taipei')::date;
+  v_before int;
+  v_gain int := 0;
+begin
+  if not public.vs_check(p_id, p_secret) then raise exception 'bad credentials'; end if;
+  select * into d from public.vs_shadow_days where player_id = p_id for update;
+  select rating into v_before from public.vs_players where id = p_id for update;
+  if d.player_id is null or d.issued_at is null or d.issued_at > now() - interval '60 seconds' or d.issued_at < now() - interval '3 hours' then
+    return json_build_object('rating', v_before, 'delta', 0, 'why', 'none');
+  end if;
+  if d.day is distinct from v_today then d.wins := 0; end if;
+  if v_before >= 1199 then
+    update public.vs_shadow_days set issued_at = null where player_id = p_id;
+    return json_build_object('rating', v_before, 'delta', 0, 'why', 'high');
+  end if;
+  if d.wins >= 3 then
+    update public.vs_shadow_days set issued_at = null where player_id = p_id;
+    return json_build_object('rating', v_before, 'delta', 0, 'why', 'day');
+  end if;
+  v_gain := least(5, 1199 - v_before);
+  update public.vs_players set rating = rating + v_gain where id = p_id;
+  update public.vs_shadow_days set day = v_today, wins = d.wins + 1, issued_at = null where player_id = p_id;
+  return json_build_object('rating', v_before + v_gain, 'delta', v_gain, 'left', 2 - d.wins);
+end $$;
+
 -- ---------- 權限 ----------
+revoke execute on function public.vs_shadow_win(uuid, text) from public;
+grant execute on function public.vs_shadow_win(uuid, text) to anon, authenticated;
 revoke execute on function public.vs_season_track(), public.vs_season_before_match(), public.vs_season_roll(),
   public.vs_season_tier(int), public.vs_card_save(uuid, jsonb) from public, anon, authenticated;
 revoke execute on function public.vs_me(uuid), public.vs_leaderboard(int), public.vs_board(int),

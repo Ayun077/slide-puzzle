@@ -71,6 +71,25 @@ ok((await as('authenticated', uid(1), 'select public.vs_shadow($1, $2)', [P[1], 
 await poll(1, { card: { junk: 'x'.repeat(5000) } });
 ok((await q('select card from vs_cards where player_id = $1', [P[1]]))[0].card.mar === 'jade', '太大的名片不收');
 
+// ---- 打贏替身加一點分 ----
+{
+  const win = i => as('authenticated', uid(i), 'select public.vs_shadow_win($1, $2)', [P[i], '']);
+  const meet = async (i, s = 120) => { await as('authenticated', uid(i), 'select public.vs_shadow($1, $2)', [P[i], '']); await db.query(`update vs_shadow_days set issued_at = now() - make_interval(secs => $2) where player_id = $1`, [P[i], s]); };
+  ok((await win(20)).v.delta === 0, '沒配過替身就說贏：不給');
+  await meet(20, 5); ok((await win(20)).v.delta === 0, '才開打 5 秒就說贏：不給');
+  await meet(20); const a = (await win(20)).v; ok(a.delta === 5 && a.rating === 1005 && a.left === 2, '贏了加 5 分');
+  ok((await win(20)).v.delta === 0, '同一場不能領兩次');
+  await meet(20); await win(20); await meet(20); ok((await win(20)).v.left === 0, '第 3 場還有');
+  await meet(20); const c = (await win(20)).v; ok(c.delta === 0 && c.why === 'day' && c.rating === 1015, '一天最多 3 場');
+  await db.query(`update vs_shadow_days set day = day - 1 where player_id = $1`, [P[20]]); await meet(20); ok((await win(20)).v.delta === 5, '隔天重新算');
+  const p = (await q('select games, wins, season_games from vs_players where id = $1', [P[20]]))[0]; ok(p.games === 0 && p.wins === 0 && p.season_games === 0, '不算場數、不算賽季');
+  await db.query('update vs_players set rating = 1197 where id = $1', [P[20]]); await meet(20); ok((await win(20)).v.rating === 1199, '只加到一等前');
+  await meet(20); ok((await win(20)).v.why === 'high', '到頂就不再加');
+  ok((await as('authenticated', uid(0), 'select public.vs_shadow_win($1, $2)', [P[20], ''])).e, '不能替別人領');
+  ok((await as('authenticated', uid(0), 'select * from public.vs_shadow_days')).e, '玩家讀不到替身紀錄');
+  await db.query('update vs_players set rating = 1000 where id = $1', [P[20]]);
+}
+
 // ---- 賽季 ----
 await db.exec('delete from vs_queue');
 const beat = (id, a, b) => db.query('select public.vs_finalize($1, $2, $2, $3)', [id, P[a], P[b]]);
