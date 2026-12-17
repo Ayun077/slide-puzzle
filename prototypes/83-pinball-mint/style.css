@@ -5492,3 +5492,15 @@ html[data-lang="en"] .shout-list button { font-size: 16px; }
 .shout-hint { max-width: none; font-size: 17px; background: #e8bd55; animation: shoutIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3), shoutOut 0.3s 5.6s forwards; transform-origin: 80% 0; }
 .shout-hint::before { left: auto; right: 20px; background: #e8bd55; }
 .demo-chips .pu { vertical-align: -1px; }
+
+/* 遊戲中收掉頂列（2026-12-18）：作品集裡「返回大廳」被藏起來後整條只剩齒輪，白佔一列；齒輪搬進盤面上方的按鈕列，空出來的高度給盤面 */
+.parlor-bg:has(#gameView:not(.hidden)) .top-nav-strip { display: none; }
+@media (max-width: 400px) {
+  .game-view .mech-hud { gap: 3px; }
+  .game-view .mech-right-btns { gap: 3px; }
+  .game-view:not(.vs-mode) .odo-panel { padding: 3px 5px 4px; }
+  .game-view .drum-digit { width: 11px; font-size: 13px; }
+  .game-view .odo-drums-row { gap: 2px; }
+  .game-view .odo-tag .ui-ico { width: 15px; height: 15px; }
+  .game-view .drum-group + .odo-slash + .odo-tag { margin-left: 3px; }
+}
