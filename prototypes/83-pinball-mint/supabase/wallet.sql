@@ -147,6 +147,11 @@ insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
   ('title:s_10', null, null, 10, null, null), ('title:s_11', null, null, 11, null, null), ('title:s_12', null, null, 12, null, null)
 on conflict (item) do update set price = excluded.price, rank = excluded.rank, pass_month = excluded.pass_month, ach_k = excluded.ach_k, ach_n = excluded.ach_n;
 
+-- 名札款式（木紋是預設款，瀨戶青瓷、老舖看板是單機掙的，都不在這裡）
+insert into public.sp_items (item, price) values
+  ('plate:aizome', 800), ('plate:take', 1500), ('plate:washi', 2000), ('plate:kuro', 2500), ('plate:shu', 3000), ('plate:raden', 4500)
+on conflict (item) do update set price = excluded.price;
+
 -- 四季主題外觀（id 前綴 q_ 是當初做季節限定留下的；現在一般販售，q 一律 null）
 insert into public.sp_items (item, price, q) values
   ('crest:q_cho', 3000, null), ('trail:q_fubuki', 3000, null), ('seal:q_hanami', 2500, null),
@@ -483,7 +488,7 @@ begin
   if v_to is null then raise exception 'no such code'; end if;
   if v_to = v_uid then raise exception 'gift self'; end if;
   return json_build_object('code', upper(btrim(p_code)), 'name', public.sp_name(v_to),
-    'owned', coalesce((select json_agg(o.item) from public.sp_owned o where o.uid = v_to and o.item ~ '^(crest|trail|seal):'), '[]'::json));
+    'owned', coalesce((select json_agg(o.item) from public.sp_owned o where o.uid = v_to and o.item ~ '^(crest|trail|seal|plate):'), '[]'::json));
 end $$;
 
 -- 最近線上對戰過的對手（送禮用；最多 6 位）。對手還沒有錢包就幫他建一個，才有送禮碼
@@ -533,7 +538,7 @@ begin
   select uid into v_to from public.sp_wallets where code = upper(btrim(coalesce(p_code, '')));
   if v_to is null then raise exception 'no such code'; end if;
   if v_to = v_uid then raise exception 'gift self'; end if;
-  if p_item !~ '^(crest|trail|seal):' then raise exception 'not for sale'; end if;
+  if p_item !~ '^(crest|trail|seal|plate):' then raise exception 'not for sale'; end if;
   select price, q into v_price, v_q from public.sp_items where item = p_item;
   if v_price is null then raise exception 'not for sale'; end if;
   if v_q is not null and v_q <> public.sp_quarter() then raise exception 'not in season'; end if;

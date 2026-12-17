@@ -84,7 +84,7 @@ ok(wk.run && wk.run.week && Array.from({ length: 100 }, () => wk.buildDraftPicks
   const g = readFileSync(new URL('../game.js', import.meta.url), 'utf8')
     .replace("canvas.addEventListener('pointerdown', e => {", "canvas.addEventListener('pointerdown', save.__tap = e => {")
     .replace('    const pos = toPos(e);\n    if (run.vs) {', '    const pos = e;\n    if (run.vs) {').replace('    const pos = toPos(e);\r\n    if (run.vs) {', '    const pos = e;\r\n    if (run.vs) {')
-    .replace("!run || run.gameOver || !draftModal.classList.contains('hidden')", '!run || run.gameOver');
+    .replace("!run || run.gameOver || soloPaused() || !draftModal.classList.contains('hidden')", '!run || run.gameOver');
   const x = loadShowaHeadless(g, readFileSync(new URL('../index.html', import.meta.url), 'utf8'), { save: { tutorialDone: true, playerName: 't', gems: 9e6, clearedStages: [...Array(30).keys()], storySeen: { prologue: 1 }, upgrades: { wrenchUses: 2 } } });
   x.startStage(28, 'campaign');
   const r = x.run, tap = p => x.save.__tap({ x: p.x, y: p.y });

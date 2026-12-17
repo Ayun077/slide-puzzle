@@ -72,6 +72,7 @@
   const plungerBtn = document.getElementById('plungerBtn');
   const plungerFill = document.getElementById('plungerFill');
   const gameHelpBtn = document.getElementById('gameHelpBtn');
+  const starUpBtn = document.getElementById('starUpBtn');
   const restartStageBtn = document.getElementById('restartStageBtn');
   const eventModal = document.getElementById('eventModal');
   const eventFace = document.getElementById('eventFace');
@@ -3796,6 +3797,20 @@
     });
     if (!info) sfxRegionUnlock();
   }
+  // 還沒開放的功能：先看預告，標明還差幾關
+  function openFeaturePreview(id) {
+    const f = FEATURES.find(x => x.id === id);
+    if (!f) return;
+    const done = save.clearedStages || [];
+    let left = 0;
+    for (let i = 0; i < f.at; i++) if (!done.includes(i)) left++;
+    openDemoPaper({
+      title: L(f.zh[0], f.ja[0], f.en[0]), tag: L(`再過 ${left} 關`, `あと ${left} 台`, `${left} to go`),
+      say: L(f.zh[1], f.ja[1], f.en[1]), demo: FEAT_DEMO[f.id],
+      extra: `<div class="preview-steps" role="img" aria-label="${escHtml(featureWhere(id))}">${Array.from({ length: f.at }, (_, i) => `<i class="${done.includes(i) ? 'on' : ''}"></i>`).join('')}${uiIcon(done.length && !left ? 'goal' : 'lock')}</div>`,
+      buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
+    });
+  }
   // 拍台的代價：三格數字，不寫句子
   function nudgeCostHtml() {
     const t = [[L('第 1 下', '1回目', '1st'), '−10%'], [L('第 2 下', '2回目', '2nd'), '−30%'], [L('第 3 下', '3回目', '3rd'), L('故障', '故障', 'Tilt')]];
@@ -4815,15 +4830,19 @@
     }
 
     if (type === 'empty') {
+      // 空孔＝深色的洞＋米白框，跟實心的小金釘一眼分得開
       if (pulse) {
-        c.fillStyle = 'rgba(240, 208, 120, 0.32)';
-        c.beginPath(); c.arc(0, 0, r * 0.9, 0, Math.PI * 2); c.fill();
+        const k = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
+        c.fillStyle = `rgba(253, 224, 71, ${(0.2 + k * 0.22).toFixed(3)})`;
+        c.beginPath(); c.arc(0, 0, 17 + k * 4, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = `rgba(168, 43, 36, ${(0.35 + k * 0.5).toFixed(3)})`; c.lineWidth = 2; c.stroke();
       }
-      c.fillStyle = '#4a3121';
-      c.beginPath(); c.arc(0, 0, 6.2, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#c9973b';
-      c.lineWidth = 2;
-      c.stroke();
+      c.fillStyle = INK;
+      c.beginPath(); c.arc(0, 0, 10, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff3d6';
+      c.beginPath(); c.arc(0, 0, 8.4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1b0f08';
+      c.beginPath(); c.arc(0, 0, 5.6, 0, Math.PI * 2); c.fill();
       c.restore();
       return;
     }
@@ -6053,6 +6072,9 @@
       }
     }
 
+    // 加寬的點擊範圍：墊在所有地區底下，海岸線外一圈與地名附近都點得到；重疊處以真正的地形為準
+    const hitG = document.createElementNS(NS, 'g');
+    svg.appendChild(hitG);
     TERRITORIES.forEach(t => {
       const chStages = STAGES.filter(s => s.ch === t.ch);
       const clearedCount = chStages.filter(s => save.clearedStages.includes(s.id)).length;
@@ -6192,6 +6214,13 @@
         else onSelect(t.ch);
       });
       svg.appendChild(g);
+      const hit = document.createElementNS(NS, 'g');
+      hit.setAttribute('class', 'plate-hit');
+      hit.innerHTML = `<path d="${combinedD}"/><circle cx="${t.lx}" cy="${t.ly + 8}" r="46"/>`;
+      hit.addEventListener('click', () => { if (unlocked) onSelect(t.ch); else onLocked(t.ch); });
+      const press = on => g.classList.toggle('pressed', on);
+      [g, hit].forEach(el => { el.addEventListener('pointerdown', () => press(true)); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => press(false))); });
+      hitG.appendChild(hit);
       if (isFrontier) {
         [0, 1].forEach(ri => {
           const rip = document.createElementNS(NS, 'circle');
@@ -6623,11 +6652,11 @@
             ${fConquered ? '' : `<span class="vista-pips" role="img" aria-label="${L(`過了 ${fCleared} 關，共 ${fStages.length} 關`, `${fStages.length}台中${fCleared}台クリア`, `${fCleared} of ${fStages.length} cleared`)}">${fStages.map(st => `<i class="${(save.clearedStages || []).includes(st.id) ? 'on' : ''}"></i>`).join('')}</span>`}
           </div>
           <div class="home-shelf">
-            <div class="shelf-item${featureOn('marbles') ? ' tappable' : ''}" id="parlorMarbleItem">
+            <div class="shelf-item tappable" role="button" tabindex="0" id="parlorMarbleItem">
               <canvas id="parlorMarbleCv" width="144" height="144"></canvas>
               <strong>${T(mObj, 'name')}</strong>
             </div>
-            ${regArtInfo ? `<div class="shelf-item${tabUnlocked.codex ? ' tappable' : ''}" id="parlorKsItem">
+            ${regArtInfo ? `<div class="shelf-item tappable" role="button" tabindex="0" id="parlorKsItem">
               <canvas id="parlorKsCv" width="144" height="144"></canvas>
               <strong>${T(regArtInfo.piece, 'name')}</strong>
               ${regArtOwned ? '' : `<em>$${regArtInfo.piece.minScore.toLocaleString()}</em>`}
@@ -6652,14 +6681,10 @@
         pMarbleCtx.scale(3, 3);
         drawMarbleShowa(pMarbleCtx, mObj, 24, 24, 19, false);
         const pMarbleItem = hero.querySelector('#parlorMarbleItem');
-        if (pMarbleItem && featureOn('marbles')) {
-          pMarbleItem.addEventListener('click', () => {
-            activeTab = 'shop';
-            shopView = 'marbles';
-            renderHub();
-            sfxWoodThud();
-          });
-        }
+        pMarbleItem.addEventListener('click', () => {
+          sfxWoodThud();
+          openMarbleCard(mObj, featureOn('marbles') ? [{ label: L('換彈珠', '玉を替える', 'Change'), onClick: () => { activeTab = 'shop'; shopView = 'marbles'; renderHub(); } }] : []);
+        });
         hero.querySelectorAll('[data-kitline]').forEach(btn => {
           btn.querySelectorAll('canvas').forEach(drawKitIcon);
           btn.addEventListener('click', () => { sfxWoodThud(); openKitSheet(btn.dataset.kitline); });
@@ -6725,9 +6750,7 @@
         const vBottom = hero.querySelector('#parlorVistaBottom');
         vBottom.addEventListener('click', () => vBottom.classList.toggle('expanded'));
         const ksItem = hero.querySelector('#parlorKsItem');
-        if (ksItem && tabUnlocked.codex) {
-          ksItem.addEventListener('click', () => { activeTab = 'codex'; codexView = 'keepsake'; sfxWoodThud(); renderHub(); });
-        }
+        if (ksItem) ksItem.addEventListener('click', () => { sfxWoodThud(); openKeepsakeCard(regArtInfo, tabUnlocked.codex); });
         hubContent.appendChild(hero);
 
         // 對戰道場、天下御免：店面下方布暖簾入口
@@ -6750,7 +6773,7 @@
             card('versus', vOn, L('天下一番', '天下一番', 'Versus'), lad && lad.games > 0 ? `${ladderTierName(lad.rating)} ${lad.rating}${L(' 分', '', ' pts')}` : L('一台定勝負', '一台で決着', 'Win the board'), ' versus') +
             card('challenge', cOn, L('挑戰', 'チャレンジ', 'Challenges'), featureOn('challenge') ? `${L('本週：', '', '')}${T(getWeekConfig().rule, 'name')}` : L('每天一張新台', '毎日ちがう台', 'New board daily'), '');
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
-          modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { const lk = b.dataset.lock === 'challenge' ? 'daily' : b.dataset.lock; sfxWoodThud(); walletToast(L(`${featureWhere(lk)}後開放`, `${featureWhere(lk)}で開放`, `${featureWhere(b.dataset.lock)} to unlock`)); }));
+          modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); openFeaturePreview(b.dataset.lock === 'challenge' ? 'daily' : b.dataset.lock); }));
         }
         norenWrap.appendChild(modes);
         hubContent.appendChild(norenWrap);
@@ -6796,11 +6819,11 @@
             if (gm) statusMsgEl.textContent = `${regionShort(ch)} · ${L(gm.shortZh, gm.shortJa, gm.shortEn)}`;
           },
           {
-            open: clearedCnt >= 2,
+            open: featureOn('versus'),
             onOpen: () => { hubStageView = 'versus'; sfxWoodThud(); renderHub(); },
             onLocked: () => {
               sfxLockClink();
-              if (statusMsgEl) statusMsgEl.textContent = L('過 2 關後開放', '2盤クリアで開放', 'Clear 2 stages first');
+              if (statusMsgEl) statusMsgEl.textContent = L(`${featureWhere('versus')}後開放`, `${featureWhere('versus')}で開放`, featureWhere('versus'));
             },
             onHover: on => {
               if (!statusMsgEl) return;
@@ -6863,6 +6886,7 @@
           chip.innerHTML = `<canvas width="108" height="108"></canvas>${isActive ? `<span>${T(m, 'name')}</span>` : ''}`;
           { const c = chip.querySelector('canvas').getContext('2d'); c.scale(6, 6); drawMarbleShowa(c, m, 9, 9, 7); }
           chip.addEventListener('click', () => {
+            if (isActive) { sfxWoodThud(); openMarbleCard(m); return; } // 正在用的再點一下：看屬性
             pendingLoanerMarbleId = null;
             save.equippedMarble = m.id;
             persist();
@@ -6881,7 +6905,8 @@
           lChip.setAttribute('aria-label', `${L('店主借珠', '貸出玉', 'Loan')} ${T(loanCandidate, 'name')}`);
           { const c = lChip.querySelector('canvas').getContext('2d'); c.scale(6, 6); drawMarbleShowa(c, loanCandidate, 9, 9, 7); }
           lChip.addEventListener('click', () => {
-            pendingLoanerMarbleId = loanOn ? null : loanCandidate.id;
+            if (loanOn) { sfxWoodThud(); openMarbleCard(loanCandidate, [{ label: L('不借了', '返す', 'Return it'), cls: 'secondary', onClick: () => { pendingLoanerMarbleId = null; renderHub(); } }]); return; }
+            pendingLoanerMarbleId = loanCandidate.id;
             sfxChinJara();
             renderHub();
           });
@@ -6942,7 +6967,7 @@
                 <div class="stage-chips">
                   ${bi ? `<span class="boss" title="${T(bi, 'tag')}">${uiIcon('boss')}${best > 0 ? '' : L('首領', 'ボス', 'Boss')}</span>` : ''}
                   ${best > 0 ? `<span title="${L('最高', '最高', 'Best')}">${uiIcon('challenge')}${best}</span>` : ''}
-                  ${artDrop ? `<span class="ks"><canvas class="keepsake-mini-cv" data-ks="${artDrop.piece.id}" data-owned="${hasArt ? 1 : 0}" width="44" height="44"></canvas></span>` : ''}
+                  ${artDrop ? `<span class="ks" role="button" aria-label="${T(artDrop.piece, 'name')}"><canvas class="keepsake-mini-cv" data-ks="${artDrop.piece.id}" data-owned="${hasArt ? 1 : 0}" width="44" height="44"></canvas></span>` : ''}
                   <i class="stage-caret"></i>
                 </div>
                 ${sealOn ? `<button type="button" class="tix-seals" aria-label="${L('加倍帳單', '倍の請求', 'Raised bills')}">${[1, 2, 3].map(i => `<i class="${i <= got ? 'on' : i === got + 1 ? 'next' : ''}">${L(...BILL_TIERS[i].seal)}</i>`).join('')}</button>` : ''}
@@ -6976,6 +7001,7 @@
             }
             startStage(st.id, 'campaign');
           });
+          if (artDrop) card.querySelector('.ks').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); openKeepsakeCard(artDrop, tabUnlocked.codex); });
           card.addEventListener('click', () => card.classList.toggle('expanded'));
           rack.appendChild(card);
         });
@@ -7571,7 +7597,7 @@
       const r = ready ? rows[i] : null;
       const txt = r ? r.name : o.state === 'loading' ? '…' : L('空位', '空席', 'Open');
       const tag = !r && !o.locked && (ready || o.state === 'error') ? 'button' : 'div';
-      return `<${tag} ${tag === 'button' ? 'type="button"' : ''} class="bz-plate p${i + 1} ${r ? '' : 'open'} ${isMe(i) ? 'me' : ''}" ${r && r.col ? `style="--tc:${r.col}"` : ''}>` +
+      return `<${tag} ${tag === 'button' ? 'type="button"' : ''} class="bz-plate p${i + 1} ${r ? '' : 'open'} ${isMe(i) ? 'me' : ''}" ${r ? `role="button" data-mei="${i}"` : ''} ${r && r.col ? `style="--tc:${r.col}"` : ''}>` +
         `<i class="bz-no">${i + 1}</i><span class="bz-wood"><b style="${rankNameStyle(txt, i ? 84 : 108, i ? 25 : 34)}">${escHtml(txt)}</b></span><em>${r ? r.val : ''}</em>${r && r.title ? vsTitleHtmlOf(vsCosItem('title', r.title)) : ''}</${tag}>`;
     }).join('') + `<button type="button" class="bz-refresh" aria-label="${L('重新整理', '更新', 'Refresh')}" ${o.state === 'loading' || o.state === 'offline' ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M17.5 2.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     top.querySelectorAll('button.bz-plate').forEach(b => b.addEventListener('click', o.state === 'error' ? o.retry : o.play));
@@ -7588,12 +7614,18 @@
         let h = '';
         for (let i = from; i < end; i++) {
           const r = rows[i];
-          h += r ? `<div class="bz-col ${isMe(i) ? 'me' : ''}"><i>${i + 1}</i><b style="${rankNameStyle(r.name, room, max)}">${escHtml(r.name)}</b><em>${r.val}</em></div>` : `<div class="bz-col"><i>${i + 1}</i><b></b><em></em></div>`;
+          h += r ? `<div class="bz-col ${isMe(i) ? 'me' : ''}" role="button" data-mei="${i}"><i>${i + 1}</i><b style="${rankNameStyle(r.name, room, max)}">${escHtml(r.name)}</b><em>${r.val}</em></div>` : `<div class="bz-col"><i>${i + 1}</i><b></b><em></em></div>`;
         }
         paper.insertAdjacentHTML('beforeend', `<div class="bz-row ${cls}">${h}</div>`);
       });
       page.appendChild(paper);
     }
+    // 點名字：掛出那個人的名札
+    page.querySelectorAll('[data-mei]').forEach(el => el.addEventListener('click', () => {
+      const i = +el.dataset.mei, r = rows[i];
+      if (isMe(i)) { openPlate(plateMine(), null, true); return; }
+      openPlate(plateClean({ name: r.name, rating: r.rating, games: r.rating ? 1 : 0, title: r.title, crest: r.crest }), () => ladderRpc('vs_plate_at', { p_board: o.board, p_rank: i + 1, p_name: r.name }));
+    }));
     if (o.extra) page.appendChild(o.extra);
 
     let main = '', sub = '', act = o.play;
@@ -7672,7 +7704,7 @@
       return w ? L(`${w} 波`, `${w} 波`, `${w} wave${w === 1 ? '' : 's'}`) : c ? rankMoney(c) : '';
     };
     rankBanzuke(page, {
-      state: rankStateOf(endlessRank, online), rank: me && me.rank,
+      board: 'endless', state: rankStateOf(endlessRank, online), rank: me && me.rank,
       rows: rows.map(r => ({ ...r, val: L(`${r.best_wave} 波`, `${r.best_wave}波`, `W${r.best_wave}`) })),
       gap: (r, who) => diff(r) ? rankGapText(diff(r), who) : rankTieText(who),
       lead: r => { const who = `<u>${escHtml(r.name)}</u>`; return diff(r) ? rankLeadText(diff(r), who) : rankTieText(who); },
@@ -7718,7 +7750,7 @@
     }
     const diff = r => { const c = Math.abs(Number(r.cash) - Number(me.cash)); return c ? rankMoney(c) : ''; };
     rankBanzuke(page, {
-      state: online && !weekRank.error && !fresh ? 'loading' : rankStateOf(weekRank, online), rank: me && me.rank, extra,
+      board: 'weekly', state: online && !weekRank.error && !fresh ? 'loading' : rankStateOf(weekRank, online), rank: me && me.rank, extra,
       rows: rows.map(r => ({ ...r, val: rankMoney(r.cash) })),
       gap: (r, who) => diff(r) ? rankGapText(diff(r), who) : rankTieText(who),
       lead: r => { const who = `<u>${escHtml(r.name)}</u>`; return diff(r) ? rankLeadText(diff(r), who) : rankTieText(who); },
@@ -7781,7 +7813,7 @@
     // ---- 自己的位階：道場牆上的木名札 ----
     ladderGrantRewards();
     const peakTi = LADDER_TIERS.indexOf(ladderTier(Math.max((lad && lad.peak) || 0, games > 0 ? rating : 0)));
-    const catShort = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title') };
+    const catShort = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title'), plate: L('名札', '名札', 'Plate') };
     const frac = next ? Math.max(0, Math.min(1, (rating - tier.min) / (next.min - tier.min))) : 1;
     const losses = me ? me.losses : Math.max(0, games - wins);
     const record = games > 0
@@ -7821,13 +7853,18 @@
     }
     mine.querySelectorAll('.dm-tag').forEach(el => el.addEventListener('click', () => { sfxWoodThud(); pickTag(+el.dataset.i); }));
     pickTag(next ? ti + 1 : ti);
+    const myTop = mine.querySelector('.dm-top');
+    myTop.setAttribute('role', 'button'); myTop.setAttribute('aria-label', L('看我的名札', '自分の名札', 'My plate'));
+    myTop.insertAdjacentHTML('beforeend', `<span class="dm-mei">${L('名札', '名札', 'Plate')} ›</span>`);
+    myTop.addEventListener('click', () => openPlate(plateMine(), null, true));
+    plateSync();
     page.appendChild(mine);
 
     // ---- 前 50 名：番付 ----
     const pts = n => L(`${n} 分`, `${n}`, `${n} pts`);
     const unlockAt = FEATURES.find(f => f.id === 'versus').at;
     rankBanzuke(page, {
-      state: rankStateOf(rankState, online), rank: me && me.rank,
+      board: 'ladder', state: rankStateOf(rankState, online), rank: me && me.rank,
       rows: (rankState.top || []).map(r => ({ ...r, val: r.rating, col: ladderTier(r.rating).col })),
       gap: (r, who) => r.rating > rating ? rankGapText(pts(r.rating - rating), who) : rankTieText(who),
       lead: r => { const who = `<u>${escHtml(r.name)}</u>`; return rating > r.rating ? rankLeadText(pts(rating - r.rating), who) : rankTieText(who); },
@@ -8170,6 +8207,34 @@
     if (d.noBack && row.firstChild) row.firstChild.dataset.esc = '';
     modeSheetEl.classList.remove('hidden');
     body.scrollTop = 0;
+  }
+  // 彈珠屬性卡：一句特色＋重量／彈性／大小三條刻度＋能力
+  function marbleGauge(v, lo, hi) { const n = Math.max(1, Math.min(5, 1 + Math.round((v - lo) / (hi - lo) * 4))); return `<span class="gauge" role="img" aria-label="${n} / 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; }
+  function openMarbleCard(m, buttons) {
+    openModeSheet({
+      title: T(m, 'name'),
+      draw: cv => { const c = cv.getContext('2d'); c.scale(4.5, 4.5); drawMarbleShowa(c, m, 24, 24, 19, false); },
+      sheet: () => ({
+        lead: marbleHook(m),
+        facts: [[L('重量', '重さ', 'Weight'), marbleGauge(m.gravScale, 0.82, 1.18)], [L('彈性', '弾み', 'Bounce'), marbleGauge(m.bounce, 0.68, 0.97)], [L('大小', '大きさ', 'Size'), marbleGauge(m.r, 10.5, 14)]],
+        info: [marbleTips(m)], buttons: buttons || []
+      })
+    });
+  }
+  // 名物卡：怎麼拿、整套湊齊給什麼
+  function openKeepsakeCard(info, toBook) {
+    const p = info.piece, own = (save.artifacts || []).includes(p.id), n = info.set.pieces.filter(x => (save.artifacts || []).includes(x.id)).length;
+    openModeSheet({
+      title: T(p, 'name'),
+      draw: cv => { const c = cv.getContext('2d'); c.scale(4.5, 4.5); drawKeepsakeIcon(c, p.id, 24, 24, 20, own); },
+      sheet: () => ({
+        badge: own ? L('已收藏', '入手済み', 'Collected') : L('還沒拿到', '未入手', 'Not yet'),
+        lead: own ? '' : L(`在「${escHtml(stageTitle(STAGES[p.stageId]).split(' · ').pop())}」賺到 <b>$${p.minScore.toLocaleString()}</b>`, `「${escHtml(stageTitle(STAGES[p.stageId]).split(' · ').pop())}」で <b>$${p.minScore.toLocaleString()}</b>`, `Earn <b>$${p.minScore.toLocaleString()}</b> in ${escHtml(stageTitle(STAGES[p.stageId]))}`),
+        facts: [[escHtml(T(info.set, 'name')), `${n} / ${info.set.pieces.length}`]],
+        info: [`<b>${L('整套湊齊', 'セット効果', 'Full set')}</b> ${escHtml(T(info.set, 'bonusDesc'))}`],
+        buttons: toBook ? [{ label: L('看圖鑑', '図鑑へ', 'Collection'), onClick: () => { activeTab = 'codex'; codexView = 'keepsake'; sfxWoodThud(); renderHub(); } }] : []
+      })
+    });
   }
   function goShop() { closeModeSheet(); activeTab = 'shop'; shopView = 'store'; renderHub(); }
 
@@ -8537,7 +8602,7 @@
   // 擁有物（外觀、頭銜、御守、回饋限定彈珠與零件、當月通行證付費線）以伺服器為準：
   // 每次同步把伺服器的清單蓋回存檔（save.vsCos.owned、save.vsCharms、save.unlockedMarbles、save.giftParts、save.pass、save.piggy），
   // 改存檔只能撐到下一次同步。沒有連伺服器的版本（netHasServer() 為 false）維持舊的本機邏輯。
-  const WALLET_CATS = ['crest', 'trail', 'seal', 'title'];
+  const WALLET_CATS = ['crest', 'trail', 'seal', 'title', 'plate'];
   const PASS_GOLD_FREE = [4, 9]; // 通行證免費線這兩階（第 5、10 階）給御用金，其餘是金錠
   function walletOn() { return netHasServer(); }
   function walletState() {
@@ -8564,7 +8629,7 @@
   function walletApply(st) {
     if (!st || typeof st !== 'object' || !Array.isArray(st.owned)) return;
     const w = walletState();
-    w.gold = Number(st.gold) || 0; w.piggy = Number(st.piggy) || 0; w.spend = Number(st.spend) || 0;
+    w.gold = Number(st.gold) || 0; w.piggy = Number(st.piggy) || 0; w.spend = Number(st.spend) || 0; w.peak = Number(st.peak) || 0;
     w.owned = st.owned.slice(); w.passClaims = Array.isArray(st.pass_claims) ? st.pass_claims.slice() : [];
     w.season = st.season || ''; w.test = st.test !== false; w.synced = Date.now();
     w.monthlyUntil = st.monthly_until || '';
@@ -8817,6 +8882,7 @@
     body.querySelectorAll('.fr-line[data-code]').forEach(r => {
       const f = (list || []).find(x => x.code === r.dataset.code);
       if (!f) return;
+      r.querySelectorAll('.fr-stamp, .fr-who').forEach(el => el.addEventListener('click', () => openPlate(plateClean(f), () => ladderRpc('vs_plate_friend', { p_code: f.code }))));
       r.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
         const act = b.dataset.act;
         if (act === 'join') { closeFriends(); netJoin(String(f.room)); }
@@ -10016,24 +10082,9 @@
         renderPartDrawer();
         updatePlayHUD();
       });
-      // 盤面上這款只有一個（還沒★3）：卡片左上角「升★」直接升那一個，不用再去點盤面
+      // 盤面上這款只有一個（還沒★3）：卡片角落打個★記號；選了它，零件列上方會出現大顆的「升星」鈕
       const upPeg = count > 0 && !run.wrenchMode ? partQuickUpPeg(k) : null;
-      if (upPeg) {
-        const up = document.createElement('span');
-        up.className = 'part-quick-up';
-        up.setAttribute('role', 'button');
-        up.textContent = L('升★', '★上げ', '★UP');
-        up.title = L('直接升盤面上那一個', '盤面の1個を強化', 'Upgrade the one on the board');
-        up.addEventListener('click', ev => {
-          ev.stopPropagation();
-          run.selectedPeg = k;
-          if (run.vs) vsInput(run.vs.placer, 'place', { pegId: upPeg.id, part: k });
-          else soloStarUp(upPeg, k);
-          renderPartDrawer();
-          updatePlayHUD();
-        });
-        btn.appendChild(up);
-      }
+      if (upPeg) btn.insertAdjacentHTML('beforeend', '<i class="part-up-mark" aria-hidden="true">★</i>');
       pegShop.appendChild(btn);
     });
     if (!dense && visibleKeys.length) for (let i = visibleKeys.length; i < 5; i++) {
@@ -10041,9 +10092,47 @@
       b.className = 'part-blank';
       pegShop.appendChild(b);
     }
+    paintStarUp();
   }
 
-  // 「升★」捷徑的對象：盤面上這款零件剛好一個、還沒滿★3（對戰只看自己擺的，而且要輪到自己擺）
+  // 點小物／御守：盤面上方掛出一張小紙條，再點一下或 4 秒後收起
+  let perkTipTimer = 0;
+  function showPerkTip(pic, name, say, from) {
+    let el = document.getElementById('perkTip');
+    if (!el) {
+      el = document.createElement('button');
+      el.type = 'button'; el.id = 'perkTip'; el.className = 'perk-tip hidden';
+      el.addEventListener('click', () => el.classList.add('hidden'));
+      document.getElementById('playfieldBezel').appendChild(el);
+    }
+    clearTimeout(perkTipTimer);
+    if (el.from === from && !el.classList.contains('hidden')) { el.classList.add('hidden'); return; }
+    el.from = from;
+    el.innerHTML = `<span class="perk-pic">${pic}</span><span><b>${escHtml(name)}</b><small>${escHtml(say)}</small></span>`;
+    el.classList.remove('hidden');
+    sfxWoodThud();
+    perkTipTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+  }
+
+  // 大顆升星鈕：選中的零件在盤面上剛好有一個能升，就直接升那一個，不用再去點盤面
+  function paintStarUp() {
+    const k = run.selectedPeg, peg = (run.inventory[k] || 0) > 0 && !run.wrenchMode ? partQuickUpPeg(k) : null;
+    starUpBtn.classList.toggle('hidden', !peg);
+    if (!peg) return;
+    const lv = (peg.level || 1) + 1;
+    starUpBtn.innerHTML = `<b>${'★'.repeat(lv)}</b>${L('升星', '強化', 'Upgrade')}`;
+    starUpBtn.setAttribute('aria-label', L(`把盤面上的${T(PARTS[k], 'name')}升到 ${lv} 星`, `盤面の${T(PARTS[k], 'name')}を★${lv}に`, `Upgrade ${T(PARTS[k], 'name')} to ★${lv}`));
+  }
+  starUpBtn.addEventListener('click', () => {
+    if (!run) return;
+    const k = run.selectedPeg, peg = partQuickUpPeg(k);
+    if (!peg || !((run.inventory[k] || 0) > 0)) return;
+    if (run.vs) vsInput(run.vs.placer, 'place', { pegId: peg.id, part: k });
+    else soloStarUp(peg, k);
+    renderPartDrawer();
+    updatePlayHUD();
+  });
+  // 升星鈕的對象：盤面上這款零件剛好一個、還沒滿★3（對戰只看自己擺的，而且要輪到自己擺）
   function partQuickUpPeg(k) {
     if (!run || !run.pegs || k === 'plank') return null;
     let mine = run.pegs.filter(p => p.type === k);
@@ -10594,7 +10683,7 @@
       const total = run.week ? WEEK_WAVES : run.mode === 'daily' ? 4 : run.stage.bills.length;
       if (arrivalRegionBadge) arrivalRegionBadge.textContent = L(`第 ${run.wave + 1} / ${total} 波`, `第 ${run.wave + 1} / ${total} 波`, `WAVE ${run.wave + 1} / ${total}`);
       if (arrivalRegionTitle) arrivalRegionTitle.textContent = L(`帳單 $${currentWaveBill().toLocaleString()}`, `請求 $${currentWaveBill().toLocaleString()}`, `BILL $${currentWaveBill().toLocaleString()}`);
-      if (arrivalRegionSub) arrivalRegionSub.textContent = L(`珠 ${run.dropsLeft} 顆・打到就過波`, `玉 ${run.dropsLeft} 個・届けば突破`, `${run.dropsLeft} balls · reach it to clear`);
+      if (arrivalRegionSub) arrivalRegionSub.textContent = L(`珠 ${run.dropsLeft} 顆・達標後照樣賺`, `玉 ${run.dropsLeft} 個・達成後も稼げる`, `${run.dropsLeft} balls · keep earning past it`);
       regionArrivalStamp.classList.add('bill');
       regionArrivalStamp.classList.remove('hidden');
       regionArrivalStamp.style.animation = 'none';
@@ -11472,7 +11561,7 @@
     if (nudgeRightBtn) nudgeRightBtn.disabled = nLeft <= 0 || run.gameOver;
 
     const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
-    const relicKey = `${run.mainCharms.join(',')}|${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${lang}`;
+    const relicKey = `${run.mainCharms.join(',')}|${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${run.basicBonus || 0}|${lang}`;
     if (relicStrip.dataset.key !== relicKey) {
       relicStrip.dataset.key = relicKey;
       relicStrip.innerHTML = '';
@@ -11482,7 +11571,7 @@
         chip.className = 'relic-chip relic-upgraded';
         chip.innerHTML = charmImg(id);
         chip.title = `${L(ch.zh, ch.ja, ch.en)}：${L(...ch.desc(ch.val))}`;
-        chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, chip.title, '#2b1910'));
+        chip.addEventListener('click', () => showPerkTip(charmImg(id), L(ch.zh, ch.ja, ch.en), L(...ch.desc(ch.val)), chip));
         relicStrip.appendChild(chip);
       });
       run.relics.forEach(rid => {
@@ -11495,9 +11584,17 @@
         const up = RELIC_UP_DESC[rid] && RELIC_UP_DESC[rid][lv - 1]; // 升過級就講現在這一級的效果
         const say = lv >= 2 && up ? L(up[0], up[1], up[2]) : T(rel, 'desc');
         chip.title = `${T(rel, 'name')} Lv.${lv}: ${say}`;
-        chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, chip.title, '#2b1910'));
+        chip.addEventListener('click', () => showPerkTip(charmImg(rid), `${T(rel, 'name')}${lv >= 2 ? ` ${'★'.repeat(lv)}` : ''}`, say, chip));
         relicStrip.appendChild(chip);
       });
+      if (run.basicBonus > 0) { // 過波挑過「銅釘磨亮」
+        const chip = document.createElement('span');
+        chip.className = 'relic-chip pins';
+        chip.innerHTML = `${uiIcon('marble')}+${run.basicBonus}`;
+        chip.title = L('銅釘磨亮', '全銅釘研磨', 'Polished pins');
+        chip.addEventListener('click', () => showPerkTip(uiIcon('marble'), chip.title, L(`撞到銅釘多 $${run.basicBonus}`, `銅釘に当たると +$${run.basicBonus}`, `+$${run.basicBonus} per brass pin`), chip));
+        relicStrip.appendChild(chip);
+      }
     }
 
     const rackKey = `${run.dropsLeft}|${run.marble.id}`;
@@ -12561,9 +12658,21 @@
       ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `c_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, region: ch })),
       // 加倍帳單：該區三關都蓋到「極」，制霸頭銜換成金色（sealMax = 地區編號）
       ...REGION_SHORT.slice(0, 4).map(([zh, ja, en], ch) => ({ id: `g_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, sealMax: ch }))
+    ],
+    // 名札款式：整塊名札的材質。價格跟珠紋同一級；青瓷與老舖看板是單機掙的，不賣
+    plate: [
+      { id: 'wood', zh: '檜木', ja: '檜', en: 'Cypress', price: 0 },
+      { id: 'aizome', zh: '藍染', ja: '藍染', en: 'Indigo Cloth', price: 800 },
+      { id: 'take', zh: '竹編', ja: '竹編み', en: 'Woven Bamboo', price: 1500 },
+      { id: 'washi', zh: '千代紙', ja: '千代紙', en: 'Chiyogami', price: 2000 },
+      { id: 'kuro', zh: '黑漆', ja: '黒漆', en: 'Black Lacquer', price: 2500 },
+      { id: 'shu', zh: '朱漆', ja: '朱漆', en: 'Red Lacquer', price: 3000 },
+      { id: 'raden', zh: '螺鈿', ja: '螺鈿', en: 'Shell Inlay', price: 4500 },
+      { id: 'seto', zh: '瀨戶青瓷', ja: '瀬戸青磁', en: 'Seto Celadon', region: 2 },
+      { id: 'kanban', zh: '老舖看板', ja: '老舗の看板', en: 'Old Signboard', chairs: true }
     ]
   };
-  const VS_COS_CATS = ['crest', 'trail', 'seal', 'title'];
+  const VS_COS_CATS = ['crest', 'trail', 'seal', 'title', 'plate'];
   // 季末頭銜 z_年月_位階（2 二等～6 番長、8 十傑、9 優勝）：每季都是新的一塊，前面的字是那一年的地支
   const SEASON_TITLE = { 2: ['二等', '二等', '2nd Class'], 3: ['一等', '一等', '1st Class'], 4: ['名人', '名人', 'Master'], 5: ['達人', '達人', 'Grandmaster'], 6: ['番長', '番長', 'Boss'], 8: ['十傑', '十傑', 'Top 10'], 9: ['優勝', '優勝', 'Champion'] };
   const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -14696,6 +14805,221 @@
   let vsShopEl = null;
   function vsShopOpen() { return !!vsShopEl && vsShopEl.isConnected && !hubView.classList.contains('hidden'); }
   function openVsShop() { activeTab = 'shop'; shopView = 'cosmetics'; renderHub(); }
+  // ===================== 展示名札 =====================
+  // 一塊牌子：愛用彈珠＋珠紋、頭銜、名字、最高位階。底板材質＝VS_COS.plate，上面貼一張米白名條，字永遠看得清楚
+  const plateArtUrl = {};
+  function plateArt(id) {
+    if (plateArtUrl[id]) return plateArtUrl[id];
+    const W = 320, H = 172, cv = document.createElement('canvas');
+    cv.width = W * 2; cv.height = H * 2;
+    const c = cv.getContext('2d');
+    c.scale(2, 2);
+    const rnd = (n => () => { n = (n * 16807) % 2147483647; return n / 2147483647; })(4711);
+    const fill = col => { c.fillStyle = col; c.fillRect(0, 0, W, H); };
+    const edge = (a, b, w = 6) => { c.lineWidth = w; c.strokeStyle = a; c.strokeRect(w / 2, w / 2, W - w, H - w); c.lineWidth = 2; c.strokeStyle = b; c.strokeRect(w + 3, w + 3, W - w * 2 - 6, H - w * 2 - 6); };
+    const grain = (base, dark, n) => { // 橫木紋
+      fill(base); c.strokeStyle = dark;
+      for (let i = 0; i < n; i++) {
+        const y = i / n * H + rnd() * 4, a = 2 + rnd() * 5, p = rnd() * 6;
+        c.globalAlpha = 0.2 + rnd() * 0.4; c.lineWidth = 0.6 + rnd() * 1.5;
+        c.beginPath(); for (let x = 0; x <= W; x += 8) c.lineTo(x, y + Math.sin(x / 70 + p) * a); c.stroke();
+      }
+      c.globalAlpha = 1;
+    };
+    if (id === 'aizome') { // 藍底白紋的麻葉
+      fill('#1f3f6e'); c.strokeStyle = '#e8eef0'; c.lineWidth = 1.5;
+      const a = 21, h = a * Math.sqrt(3);
+      for (let gy = -1; gy * h < H + h; gy++) for (let gx = -1; gx * a * 3 < W + a * 3; gx++) [[0, 0], [a * 1.5, h / 2]].forEach(([ox, oy]) => {
+        const x = gx * a * 3 + ox, y = gy * h + oy;
+        for (let k = 0; k < 6; k++) {
+          const t = k * Math.PI / 3, p = [x + Math.cos(t) * a, y + Math.sin(t) * a], q = [x + Math.cos(t + Math.PI / 3) * a, y + Math.sin(t + Math.PI / 3) * a];
+          const m = [(x + p[0] + q[0]) / 3, (y + p[1] + q[1]) / 3];
+          c.beginPath(); c.moveTo(x, y); c.lineTo(p[0], p[1]); c.lineTo(q[0], q[1]); [[x, y], p, q].forEach(v => { c.moveTo(m[0], m[1]); c.lineTo(v[0], v[1]); }); c.stroke();
+        }
+      });
+      edge('#142b4d', '#e8eef0');
+    } else if (id === 'take') { // 竹篾交錯
+      fill('#5b4520');
+      const s = 17;
+      for (let y = 0; y < H / s + 1; y++) for (let x = 0; x < W / s + 1; x++) {
+        const flat = (x + y) % 2 === 0, px = x * s, py = y * s;
+        c.fillStyle = flat ? '#d8bd72' : '#b8964c'; c.fillRect(px + (flat ? -1.5 : 2), py + (flat ? 2 : -1.5), flat ? s + 3 : s - 4, flat ? s - 4 : s + 3);
+        c.fillStyle = flat ? '#efdb9c' : '#cfae62'; c.fillRect(px + (flat ? 0 : 5), py + (flat ? 5 : 0), flat ? s : 2, flat ? 2 : s);
+      }
+      edge('#4a3416', '#e7cf8c', 8);
+    } else if (id === 'washi') { // 梅花千代紙
+      fill('#c9475a');
+      c.fillStyle = '#e0798a';
+      for (let y = 0; y < 9; y++) for (let x = 0; x < 13; x++) { c.beginPath(); c.arc(x * 27 + (y % 2) * 13.5, y * 21, 2.2, 0, 7); c.fill(); }
+      [[30, 30, 24], [98, 12, 16], [20, 120, 18], [84, 152, 22], [150, 26, 13], [190, 160, 17], [248, 14, 21], [304, 66, 19], [290, 140, 25], [122, 84, 14], [222, 96, 13]].forEach(([x, y, r], i) => {
+        c.fillStyle = ['#fff3e2', '#f3c64f', '#f7c7cd'][i % 3];
+        for (let k = 0; k < 5; k++) { const t = k * Math.PI * 0.4 - Math.PI / 2; c.beginPath(); c.arc(x + Math.cos(t) * r * 0.55, y + Math.sin(t) * r * 0.55, r * 0.44, 0, 7); c.fill(); }
+        c.fillStyle = '#a82b3c'; c.beginPath(); c.arc(x, y, r * 0.2, 0, 7); c.fill();
+      });
+      edge('#8c2436', '#fff3e2');
+    } else if (id === 'kuro') { // 黑漆：紅月與銀波
+      fill('#17110f');
+      c.fillStyle = '#a82b24'; c.beginPath(); c.arc(112, 30, 24, 0, 7); c.fill();
+      c.strokeStyle = '#b9bdb8'; c.lineWidth = 1.7;
+      for (let row = 0; row < 5; row++) for (let i = -1; i < 12; i++) {
+        const x = i * 32 + (row % 2) * 16, y = 118 + row * 13;
+        c.fillStyle = '#17110f'; c.beginPath(); c.arc(x, y, 17, Math.PI, 0); c.fill();
+        [16, 10.5, 5].forEach(r => { c.beginPath(); c.arc(x, y, r, Math.PI, 0); c.stroke(); });
+      }
+      edge('#0a0706', '#7c1f1a');
+    } else if (id === 'shu') { // 根來塗：朱漆磨掉的地方透出黑底
+      fill('#b02a1e');
+      c.fillStyle = '#3a100b'; c.globalAlpha = 0.5;
+      for (let i = 0; i < 46; i++) {
+        const side = rnd() < 0.5, x = side ? rnd() * W : rnd() < 0.5 ? rnd() * 34 : W - rnd() * 34, y = !side ? rnd() * H : rnd() < 0.5 ? rnd() * 22 : H - rnd() * 22;
+        c.beginPath(); c.ellipse(x, y, 4 + rnd() * 13, 1 + rnd() * 2.6, rnd() * 0.4, 0, 7); c.fill();
+      }
+      c.globalAlpha = 1;
+      edge('#2a0d08', '#e8bd8a', 8);
+      c.fillStyle = '#2a0d08';
+      [[0, 0], [W, 0], [0, H], [W, H]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + (x ? -34 : 34), y); c.lineTo(x, y + (y ? -34 : 34)); c.fill(); });
+    } else if (id === 'raden') { // 螺鈿：碎貝片拼成的矢羽紋
+      fill('#120f14');
+      const cols = ['#7fc7bd', '#b7a3d6', '#e7b9c6', '#9fd0e2', '#dfe8c8'];
+      for (let x = 0; x < 11; x++) for (let y = -1; y < 9; y++) [0, 1].forEach(k => {
+        const px = x * 31 + k * 15, py = y * 23 + (x % 2) * 11 + (k ? 9 : 0), d = k ? -9 : 9;
+        c.fillStyle = cols[Math.floor(rnd() * cols.length)]; c.globalAlpha = 0.72 + rnd() * 0.28;
+        c.beginPath(); c.moveTo(px + 1.5, py); c.lineTo(px + 13.5, py + d); c.lineTo(px + 13.5, py + d + 15); c.lineTo(px + 1.5, py + 15); c.fill();
+      });
+      c.globalAlpha = 1;
+      edge('#120f14', '#9fd0e2', 4);
+    } else if (id === 'seto') { // 青瓷：冰裂紋
+      fill('#9fc3ac');
+      const pts = [];
+      for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) pts.push([x * 36 + rnd() * 26 - 8, y * 35 + rnd() * 24 - 8]);
+      c.strokeStyle = '#5f8a76'; c.lineWidth = 1.3;
+      pts.forEach(([x, y], i) => [1, 10, 11].forEach(d => {
+        const q = pts[i + d];
+        if (q && Math.abs(q[0] - x) < 80) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + q[0]) / 2 + rnd() * 8 - 4, (y + q[1]) / 2 + rnd() * 8 - 4, q[0], q[1]); c.stroke(); }
+      }));
+      edge('#4d7765', '#dcebdd');
+    } else if (id === 'kanban') { // 老舖看板：煙燻舊木＋鐵角釘
+      grain('#4a3020', '#1c0f08', 46);
+      edge('#1c0f08', '#8c6238', 7);
+      [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => {
+        const x = i ? W : 0, y = j ? H : 0, sx = i ? -1 : 1, sy = j ? -1 : 1;
+        c.fillStyle = '#23262a'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + sx * 46, y); c.lineTo(x + sx * 34, y + sy * 15); c.lineTo(x + sx * 15, y + sy * 15); c.lineTo(x + sx * 15, y + sy * 34); c.lineTo(x, y + sy * 46); c.fill();
+        c.fillStyle = '#8d949a';
+        [[9, 9], [30, 7], [7, 30]].forEach(([a, b]) => { c.beginPath(); c.arc(x + sx * a, y + sy * b, 2.8, 0, 7); c.fill(); });
+      });
+    } else { // 檜木
+      grain('#d9ab68', '#7a4716', 40);
+      edge('#7a4716', '#f3d7a0', 5);
+    }
+    return (plateArtUrl[id] = cv.toDataURL('image/png'));
+  }
+  // 收到的名札資料（對手、伺服器）一律洗過再用
+  function plateClean(o) {
+    const s = o && typeof o === 'object' ? o : {}, n = v => Math.max(0, Math.min(4000, Math.floor(Number(v) || 0)));
+    const cos = vsCosSanitize(s.cos && typeof s.cos === 'object' ? s.cos : s);
+    return { name: String(s.name || '').slice(0, 12) || L('無名氏', '名無し', 'Anonymous'), rating: n(s.rating), peak: Math.max(n(s.peak), n(s.rating)), games: n(s.games),
+      mar: marbleById(String(s.mar)) ? String(s.mar) : '', cos: { crest: cos.crest, title: cos.title, plate: cos.plate }, bot: !!s.bot };
+  }
+  function plateMar() { return [save.plateMar, save.vsLastMar, save.equippedMarble].find(id => id && marbleById(id) && (id === 'brass' || save.unlockedMarbles.includes(id))) || 'brass'; }
+  function plateMine() {
+    const l = save.ladder || {}, g = l.games || 0;
+    return { name: ladderName(), rating: g ? l.rating || 1000 : 0, peak: g ? Math.max(l.peak || 0, l.rating || 1000, walletOn() ? walletState().peak || 0 : 0) : 0, games: g, mar: plateMar(), cos: { ...netMyCos() } };
+  }
+  // 名字字級：照字數縮；縮到太小就折成兩行
+  function meiFont(name) {
+    let w = 0;
+    for (const ch of String(name)) w += ch.charCodeAt(0) < 256 ? 0.62 : 1.04;
+    const two = 150 / Math.max(1, w) < 17;
+    return `font-size:${Math.max(12, Math.min(29, two ? 280 / (w + 1) : 150 / Math.max(1, w))).toFixed(1)}px${two ? ';white-space:normal;word-break:break-all' : ''}`;
+  }
+  function plateHtml(p) {
+    const t = ladderTier(p.peak), title = vsTitleHtmlOf(vsCosItem('title', p.cos.title));
+    return `<div class="mei" style="background-image:url(${plateArt(p.cos.plate)})"><span class="mei-ball"><canvas width="288" height="288"></canvas></span>` +
+      `<div class="mei-slip">${title || '<em class="mei-gap"></em>'}<b style="${meiFont(p.name)}">${escHtml(p.name)}</b>` +
+      (p.games ? `<span class="mei-tier"><i style="background:${t.col}">${L(t.zh, t.ja, t.en)}</i><small>${L('最高', '最高', 'Best')} ${p.peak}</small></span>`
+        : `<span class="mei-tier"><small>${L('尚未排位', '未ランク', 'Unranked')}</small></span>`) + '</div></div>';
+  }
+  function platePaint(el, p) {
+    const c = el.querySelector('.mei-ball canvas').getContext('2d'), m = marbleById(p.mar || 'brass'); // 還不知道愛用哪顆：先放基本珠
+    c.setTransform(4.5, 0, 0, 4.5, 0, 0); c.clearRect(0, 0, 64, 64);
+    drawMarbleShowa(c, m, 32, 32, 21, false);
+    if (p.cos.crest !== 'none') { // 珠紋掛在珠子右下，珠子的樣子才看得到
+      c.save(); c.translate(46, 46); c.scale(0.98, 0.98); drawVsCrest(c, p.cos.crest, 0, 0, 13); c.restore();
+    }
+  }
+  let plateEl = null;
+  function closePlate() { if (plateEl) { plateEl.classList.add('hidden'); plateEl.token = null; } }
+  // 掛出一塊名札。load：伺服器那份慢慢來，先用手上有的資料畫
+  function openPlate(p, load, mine) {
+    if (!plateEl) {
+      plateEl = document.createElement('div');
+      plateEl.className = 'modal show-modal plate-modal hidden';
+      plateEl.innerHTML = '<div class="show-tray"><div class="plate-hang"></div><p class="plate-tip"></p><div class="show-actions"></div></div>';
+      plateEl.addEventListener('click', e => { if (e.target === plateEl) closePlate(); });
+      vsModal.parentNode.appendChild(plateEl);
+    }
+    sfxWoodThud();
+    const hang = plateEl.querySelector('.plate-hang'), row = plateEl.querySelector('.show-actions');
+    const draw = q => { hang.innerHTML = plateHtml(q); platePaint(hang, q); };
+    const token = plateEl.token = {};
+    draw(p);
+    plateEl.querySelector('.plate-tip').textContent = mine ? L('點珠子可以換', '玉をタップで変更', 'Tap the marble to change it') : '';
+    hang.onclick = !mine ? null : e => {
+      if (!e.target.closest('.mei-ball')) return;
+      const list = MARBLES.filter(m => m.id === 'brass' || save.unlockedMarbles.includes(m.id));
+      save.plateMar = list[(list.findIndex(m => m.id === plateMar()) + 1) % list.length].id;
+      persist(); sfxWoodThud(); draw(plateMine()); plateSync();
+    };
+    row.innerHTML = '';
+    const add = (label, cls, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `show-btn ${cls}`; b.textContent = label;
+      b.addEventListener('click', () => { sfxWoodThud(); closePlate(); if (fn) fn(); });
+      row.appendChild(b);
+      return b;
+    };
+    add(L('收起來', '閉じる', 'Close'), 'ghost').dataset.esc = '';
+    if (mine) add(L('換款式', '柄を替える', 'Change style'), '', () => { lookCat = 'plate'; openVsShop(); });
+    plateEl.classList.remove('hidden');
+    if (load && netHasServer()) load().then(r => { if (r && plateEl.token === token) draw(plateClean(r)); }).catch(() => {}); // 伺服器沒裝 plate.sql：就用手上的資料
+  }
+  // 換了外觀就上傳一次（排位登記過的才有名札可給人看）
+  const PLATE_SKIP_KEY = 'showa_plate_skip';
+  let plateTimer = 0;
+  function plateSync() {
+    if (!netHasServer() || !save.ladder || !save.ladder.id) return;
+    const body = () => { const m = plateMine(); return { crest: m.cos.crest, title: m.cos.title, plate: m.cos.plate, mar: m.mar }; };
+    const key = () => `${save.ladder.id}|${JSON.stringify(body())}`;
+    if (save.plateSent === key()) return;
+    try { if (localStorage.getItem(PLATE_SKIP_KEY) === getTodayKey()) return; } catch (_) {}
+    clearTimeout(plateTimer);
+    plateTimer = setTimeout(async () => {
+      try {
+        const l = await ladderEnsure(), sent = key();
+        await ladderRpc('vs_plate_save', { p_id: l.id, p_secret: l.secret || '', p_plate: body() });
+        save.plateSent = sent; persist();
+      } catch (e) {
+        if (/ 404\b|Could not find/.test(String(e && e.message))) { try { localStorage.setItem(PLATE_SKIP_KEY, getTodayKey()); } catch (_) {} }
+      }
+    }, 1500);
+  }
+  // 開打前雙方亮名札：對手在上、自己在下，2.8 秒後自己收，點一下也收
+  let plateDuelTimer = 0;
+  function showPlateDuel(foe) {
+    const old = document.getElementById('plateDuel');
+    if (old) old.remove();
+    const me = plateMine(), you = plateClean(foe), el = document.createElement('button');
+    el.type = 'button'; el.id = 'plateDuel'; el.className = 'plate-duel';
+    el.setAttribute('aria-label', L('開始對戰', '対戦開始', 'Start the match'));
+    el.innerHTML = `<div class="duel-side foe">${you.bot ? `<span class="duel-tag">${L('替身', '代打ち', 'CPU')}</span>` : ''}${plateHtml(you)}</div><strong>${L('對', '対', 'VS')}</strong><div class="duel-side me">${plateHtml(me)}</div>`;
+    platePaint(el.querySelector('.foe'), you); platePaint(el.querySelector('.me'), me);
+    const shut = () => { clearTimeout(plateDuelTimer); el.remove(); };
+    el.addEventListener('click', shut);
+    vsModal.parentNode.appendChild(el);
+    clearTimeout(plateDuelTimer);
+    plateDuelTimer = setTimeout(shut, 2800);
+  }
+
   // ===== 對戰外觀（2026-12-15 重做）：暖簾選種類、舞台試演、下面一盤貨挑款式 =====
   let lookCat = 'crest';
   const lookSel = {}; // 各種類目前點著看的那一款；沒點過就看身上裝的
@@ -14771,7 +15095,7 @@
     const sel = vsCosItem(cat, lookSel[cat] || eq[0][cat]), owned = vsCosOwned(cat, sel.id);
     const coin = `<i class="pu ${walletOn() ? 'koban' : 'ingot'}"></i>`;
 
-    const names = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title') };
+    const names = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title'), plate: L('名札', '名札', 'Plate') };
     const noren = $('.look-noren');
     noren.innerHTML = '';
     VS_COS_CATS.forEach(k => {
@@ -14790,11 +15114,12 @@
     else if (cat === 'seal') {
       stage.innerHTML = `<button type="button" class="look-paper" aria-label="${L('再蓋一次', 'もう一度押す', 'Stamp again')}">${sealHtml(sel)}</button>`;
       stage.firstChild.addEventListener('click', () => { stage.firstChild.innerHTML = sealHtml(sel); sfxWoodThud(); });
-    } else stage.innerHTML = `<span class="look-plate">${vsTitleHtmlOf(sel)}<b>${escHtml(ladderName())}</b></span>`;
+    } else if (cat === 'plate') { const p = plateMine(); p.cos.plate = sel.id; stage.innerHTML = plateHtml(p); platePaint(stage, p); }
+    else stage.innerHTML = `<span class="look-plate">${vsTitleHtmlOf(sel)}<b>${escHtml(ladderName())}</b></span>`;
 
     // 名字＋一顆主按鈕
     const bar = $('.look-bar');
-    const pitch = { crest: L('印在你的珠子上', '玉に入る紋', 'Shown on your marble'), trail: L('珠子飛過的軌跡', '玉が残す軌跡', 'Follows your marble'), seal: L('贏了蓋在結算上', '勝つと結果に押される', 'Stamped when you win'), title: L('掛在名字前面', '名前の前に付く', 'Shown before your name') };
+    const pitch = { crest: L('印在你的珠子上', '玉に入る紋', 'Shown on your marble'), trail: L('珠子飛過的軌跡', '玉が残す軌跡', 'Follows your marble'), seal: L('贏了蓋在結算上', '勝つと結果に押される', 'Stamped when you win'), title: L('掛在名字前面', '名前の前に付く', 'Shown before your name'), plate: L('對手和好友都看得到', '対戦相手・番付・友達に見える', 'Seen by rivals, rankings and friends') };
     const buyable = !owned && sel.price != null;
     bar.innerHTML = `<div class="look-name"><strong>${escHtml(L(sel.zh, sel.ja, sel.en))}</strong><span>${escHtml(owned || buyable ? pitch[cat] : lookHow(sel))}</span></div>`;
     const btn = (html, cls, fn) => {
@@ -14850,8 +15175,8 @@
       if (it.chairs && !own && !chairsOpen()) return; // 打通主線前不劇透
       if ((it.sealTri != null || it.sealMax != null) && !own && !featureOn('double')) return;
       if (it.sealMax != null && !own && regionSeal(it.sealMax) < 2) return; // 金色頭銜：快拿到了才列
-      if (it.region != null && own && regionSeal(it.region) >= 3 && !on) return; // 有金色的就不再列原色
-      if (it.region != null && !own && it.region !== nextRegionTarget()) return; // 制霸頭銜：沒拿到的只列下一個要打的地區
+      if (cat === 'title' && it.region != null && own && regionSeal(it.region) >= 3 && !on) return; // 有金色的就不再列原色
+      if (cat === 'title' && it.region != null && !own && it.region !== nextRegionTarget()) return; // 制霸頭銜：沒拿到的只列下一個要打的地區
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `look-cell${it.id === sel.id ? ' sel' : ''}${on ? ' on' : ''}${own ? ' own' : ''}`;
@@ -14861,6 +15186,7 @@
       if (cat === 'crest') pic.appendChild(lookCanvas(cat, it.id, 46, 46, 4));
       else if (cat === 'trail') pic.appendChild(lookCanvas(cat, it.id, 52, 38, 5));
       else if (cat === 'seal') pic.innerHTML = sealHtml(it);
+      else if (cat === 'plate') pic.innerHTML = `<i class="look-mei" style="background-image:url(${plateArt(it.id)})"></i>`;
       else pic.innerHTML = vsTitleHtmlOf(it) || `<em class="look-none">${escHtml(L(it.zh, it.ja, it.en))}</em>`;
       b.appendChild(pic);
       b.insertAdjacentHTML('beforeend', `<u>${on ? L('使用中', '使用中', 'In use') : own ? L('已有', '所持', 'Owned') : it.price != null ? `${coin}${it.price.toLocaleString()}` : uiIcon('lock')}</u>`);
@@ -14874,6 +15200,7 @@
       tg.addEventListener('click', () => walletDo('sp_test_gold', null, () => { sfxChinJara(); renderVsShop(); }));
       tray.appendChild(tg);
     }
+    plateSync();
     if (!vsShopRaf) vsShopRaf = requestAnimationFrame(vsShopTick);
   }
   // ===================== 對戰區塊結束 =====================
@@ -15030,6 +15357,7 @@
     const cd = r && r.card && typeof r.card === 'object' ? r.card : null;
     startVersus(null, null, level, [vsMyLoadout(), (cd && Array.isArray(cd.charms) && cd.charms) || []], [vsMySouls(), (cd && cd.souls) || {}],
       cd ? { name: String(r.name || '').slice(0, 12) || L('無名氏', '名無し', 'Anonymous'), cos: cd.cos, mar: cd.mar } : null);
+    if (cd) showPlateDuel({ name: r.name, rating, games: 1, mar: cd.mar, cos: cd.cos, bot: true });
   }
 
   // 門牌上的四格數字；真正的輸入框透明疊在上面
@@ -15108,7 +15436,7 @@
     ladderEnsure().then(l => { if (net) net.lid = l.id; }).catch(() => {});
     net.pinger = setInterval(() => {
       if (!net) return;
-      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), souls: vsMySouls(), lid: net.lid || null });
+      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), souls: vsMySouls(), card: plateMine(), lid: net.lid || null });
       else if (net.role === 'host') netSend({ t: 'ping', id: net.id, ts: performance.now() });
       else netSend({ t: 'ping', id: net.id, lid: net.lid || null });
       if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) { netPeerLost(); return; }
@@ -15131,7 +15459,7 @@
     }
     netStartCommon('guest', code);
     netShow('joining', { code });
-    netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), souls: vsMySouls() });
+    netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), souls: vsMySouls(), card: plateMine() });
   }
 
   function netPeerLost() {
@@ -15158,7 +15486,7 @@
 
   function netSendWelcome() {
     if (!net || net.role !== 'host' || !net.peer || !run) return;
-    netSend({ t: 'welcome', to: net.peer, stageId: run.stage.id });
+    netSend({ t: 'welcome', to: net.peer, stageId: run.stage.id, card: plateMine() });
   }
 
   function netOnMessage(m) {
@@ -15177,6 +15505,7 @@
           // 線上：房主紅方、加入者藍方，各帶自己的御守（伺服器擁有權接上前先信任雙方回報）
           startVersus(null, null, null, [vsMyLoadout(), net.peerCharms], [vsMySouls(), m.souls]);
           gameView.classList.add('net-mode');
+          if (m.card) showPlateDuel({ ...m.card, cos: m.cos, bot: false });
         }
         netSendWelcome();
         return;
@@ -15214,6 +15543,7 @@
       net.snapStep = 0;
       run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
       renderPartDrawer();
+      if (m.card) showPlateDuel({ ...m.card, bot: false });
     } else if (m.t === 'snap' && run && run.vs && net.peer) {
       if (m.seq <= net.lastSeq) return;
       net.lastSeq = m.seq;
@@ -15679,8 +16009,10 @@
     persist();
     logAdd({ k: 'open', stage: (save.clearedStages || []).length });
   }
+  const LOG_SKIP_KEY = 'showa_log_skip';
   async function logFlush() {
     if (logOff || logBusy || !netHasServer()) return;
+    try { if (localStorage.getItem(LOG_SKIP_KEY) === getTodayKey()) { logOff = true; return; } } catch (_) {}
     const a = logRead();
     if (!a.length) return;
     logBusy = true;
@@ -15689,7 +16021,10 @@
       const sent = JSON.stringify(a[a.length - 1]), now = logRead(), at = now.map(x => JSON.stringify(x)).lastIndexOf(sent);
       logWrite(now.slice(at + 1)); // 傳送途中新增的留到下次
     } catch (e) {
-      if (/ (400|404)\b/.test(String(e && e.message))) { logOff = true; logWrite([]); } // 伺服器沒裝或不收：丟掉，這次不再試
+      if (/ (400|404)\b/.test(String(e && e.message))) { // 伺服器沒裝或不收：丟掉，隔天才再試，免得每次開遊戲都打一個 404
+        logOff = true; logWrite([]);
+        try { localStorage.setItem(LOG_SKIP_KEY, getTodayKey()); } catch (_) {}
+      }
     }
     logBusy = false;
   }
@@ -17313,7 +17648,7 @@
   // ---- 新功能的第一局教學：一次一項，做到了就過，不用按下一步 ----
   // 需要零件的會送；跳過或做完都記進 save.lessonDone，不再出現
   const LESSONS = {
-    nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) ? L('按圓鈕，把珠子震過去', '丸ボタンで玉を動かす', 'Hit a round button to shove it') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍一下，這顆珠少賺 10%', '1回叩くと、この玉は 10% 減', 'Each nudge costs this ball 10%') },
+    nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) ? L('按圓鈕，把珠子震過去', '丸ボタンで玉を動かす', 'Hit a round button to shove it') : r.lesson.shots ? L('再打一顆，邊滾邊拍', 'もう1球。転がる間に叩く', 'Shoot again, then nudge') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍一下，這顆珠少賺 10%', '1回叩くと、この玉は 10% 減', 'Each nudge costs this ball 10%') },
     link: {
       start(r) {
         const g = partFor('gold'); r.inventory[g] = Math.max(1, r.inventory[g] || 0); r.inventory.abacus = Math.max(1, r.inventory.abacus || 0); r.selectedPeg = g;
@@ -17365,6 +17700,12 @@
     if (!le || run.coachStep) return;
     const now = performance.now();
     if (le.until && now > le.until) { lessonEnd(); return; }
+    if (le.id === 'nudge' && !le.until) { // 沒拍到就落袋：換一句提醒；三顆都沒拍就收掉，不要一直卡著
+      const live = run.balls.some(b => b.inPlay);
+      if (le.live && !live) le.shots = (le.shots || 0) + 1;
+      le.live = live;
+      if (le.shots >= 3 && !live) { lessonMark('nudge'); lessonEnd(); return; }
+    }
     const busy = storyOpen || !boardRuleBanner.classList.contains('hidden') || !regionArrivalStamp.classList.contains('hidden');
     const text = busy ? '' : le.until ? (le.hold || LESSONS[le.id].ok()) : LESSONS[le.id].text(run);
     if (le.shown !== text) {
@@ -18540,6 +18881,7 @@
 
     // Pegs & Dense Nail Forest
     const hasStock = (run.inventory[run.selectedPeg] || 0) > 0;
+    const showHoles = hasStock && !run.wrenchMode && run.selectedPeg !== 'plank' && !run.balls.some(b => b.inPlay); // 珠子在跑的時候不閃，免得干擾看珠
     run.pegs.forEach(p => {
       if (p.pulled) {
         ctx.fillStyle = 'rgba(36, 25, 18, 0.45)';
@@ -18575,7 +18917,7 @@
         });
         ctx.restore();
       }
-      drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, hasStock, p.level || 1, p.dir || 1);
+      drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, showHoles, p.level || 1, p.dir || 1);
       if (p.level === 3 && p.branch && !run.vs) {
         // ★3 改裝分支小牌：甲朱紅、乙深綠
         ctx.save();
@@ -19043,9 +19385,15 @@
     }
   }
 
+  // 單機打到一半自己打開的視窗（說明、設定、點唱機、畫面導覽）：開著時盤面停住，珠子不會趁看說明時掉光
+  const PAUSE_MODALS = ['featModal', 'guideModal', 'settingsModal', 'musicModal', 'nameModal', 'tourOverlay'];
+  function soloPaused() {
+    if (!run || run.vs) return false;
+    return PAUSE_MODALS.some(id => { const el = document.getElementById(id); return el && (el.classList.contains('modal') || el.classList.contains('tour-overlay')) && !el.classList.contains('hidden'); });
+  }
   let last = performance.now();
   function nudgeCabinet(dir) {
-    if (!run || run.gameOver || !draftModal.classList.contains('hidden')) return;
+    if (!run || run.gameOver || soloPaused() || !draftModal.classList.contains('hidden')) return;
     const activeBalls = run.balls.filter(b => b.inPlay);
     if (!playOn('nudge')) return;
     if (!activeBalls.length) {
@@ -19164,10 +19512,14 @@
   function loop(now) {
     const dt = Math.min(0.04, (now - last) / 1000);
     last = now;
+    const paused = soloPaused();
+    if (paused && run.charging) run.charging = false; // 蓄力到一半跳出視窗：取消，不要自己射出去
     if (run && !gameView.classList.contains('hidden')) {
       run.feverFlash = Math.max(0, (run.feverFlash || 0) - dt * 2.2);
       if (run.vsFixed && run.vs && !(net && net.role === 'guest')) {
         vsAdvance(dt * vsPace());
+      } else if (paused) {
+        // 停住：只重畫，不推進
       } else if ((run.hitStop || 0) > 0) {
         run.hitStop = Math.max(0, run.hitStop - dt);
       } else if ((run.slowMoTimer || 0) > 0) {
@@ -19176,7 +19528,7 @@
       } else {
         stepPhysics(dt * stepPayoff(dt));
       }
-      if (run && run.waveHold > 0) {
+      if (run && run.waveHold > 0 && !paused) {
         run.waveHold -= dt;
         if (run.waveHold <= 0) { run.waveHold = 0; checkWaveAdvance(); }
       }
@@ -19350,7 +19702,7 @@
       if (e.code === 'Space') e.preventDefault();
       return;
     }
-    if (e.code === 'Space' && run && !gameView.classList.contains('hidden') && draftModal.classList.contains('hidden')) {
+    if (e.code === 'Space' && run && !gameView.classList.contains('hidden') && draftModal.classList.contains('hidden') && !soloPaused()) {
       e.preventDefault();
       if (bossIntroOpen) { if (!e.repeat) closeBossIntro(); return; }
       if (!run.charging && run.dropsLeft > 0) run.charging = true;
@@ -19387,7 +19739,8 @@
   gameHelpBtn.addEventListener('click', () => {
     if (!run) return;
     hideBoardRuleBanner();
-    openSpotlightTour();
+    if (run.vs) openSpotlightTour(); // 對戰不暫停，不開手冊
+    else openGuideBtn.click();
   });
 
   if (gimmickTag) {
@@ -19522,7 +19875,8 @@
     tabs.innerHTML = '';
     const hasLink = featureOn('link');
     if (guideTab === 'link' && !hasLink) guideTab = 'play';
-    startPracticeBtn.classList.toggle('hidden', !!run); // 打到一半開的說明，不放「去練習」免得這局不見
+    // 打到一半開的說明：不放「去練習」免得這局不見，改成「看畫面導覽」
+    startPracticeBtn.textContent = run ? L('看畫面導覽', '画面ガイド', 'Screen tour') : L('到第壹關練習', '第1台で練習', 'Practice Stage 1');
     [['play', L('玩法', '遊び方', 'Basics')], ['parts', L('零件', '部品', 'Parts')], ...(hasLink ? [['link', L('連動', '連動', 'Relay')]] : [])].forEach(([id, label]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = label; b.className = id === guideTab ? 'on' : '';
@@ -19590,6 +19944,7 @@
   });
   startPracticeBtn.addEventListener('click', () => {
     guideModal.classList.add('hidden');
+    if (run && !gameView.classList.contains('hidden')) { openSpotlightTour(); return; }
     startStage(0, 'campaign', true);
   });
 
