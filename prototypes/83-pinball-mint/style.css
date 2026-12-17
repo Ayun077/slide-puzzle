@@ -4449,15 +4449,20 @@ html[data-lang="en"] .soul-cell small { font-size: 11px; }
 .shelf-item .ui-ico { padding: 5px; color: #e8c87a; }
 .shelf-item strong { max-width: 100%; margin-top: 4px; font-size: 13px; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shelf-item em { position: absolute; top: 37px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: 11px; font-style: normal; font-weight: 900; line-height: 1.5; color: #241912; background: #f0d078; border-radius: 2px; }
-/* 主頁：這局帶的儲值御守與限定零件（亮＝有帶、暗＝沒帶） */
+/* 主頁：御守，主線一排、對戰一排（亮＝有帶、暗＝沒帶） */
 .home-kit {
-  display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; margin: 0; padding: 4px 10px; cursor: pointer;
+  display: flex; align-items: stretch; width: 100%; margin: 0; overflow: hidden;
   font-family: var(--font-display); color: #f7ebd2; background: #2b1910; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #8a6432;
 }
-.home-kit:active { transform: translateY(2px); }
-.home-kit b { flex: none; margin-right: 4px; font-size: 13px; font-weight: 900; }
-.home-kit canvas { display: block; min-width: 0; width: 34px; height: 34px; opacity: 0.28; filter: grayscale(1); }
+.home-kit > b { flex: none; display: flex; align-items: center; padding: 0 10px; font-size: 15px; font-weight: 900; border-right: 1px solid rgba(217, 174, 85, 0.35); }
+.home-kit > div { flex: 1; min-width: 0; }
+.home-kit button { display: flex; align-items: center; justify-content: flex-start; gap: 3px; width: 100%; margin: 0; padding: 3px 8px; cursor: pointer; font: inherit; color: inherit; background: none; border: 0; }
+.home-kit button + button { border-top: 1px solid rgba(217, 174, 85, 0.35); }
+.home-kit button:active { background: rgba(217, 174, 85, 0.18); }
+.home-kit i { flex: none; min-width: 34px; margin-right: auto; font-size: 13px; font-style: normal; font-weight: 900; text-align: left; color: #e8c87a; }
+.home-kit canvas { display: block; flex: 0 1 30px; min-width: 0; width: 30px; height: auto; aspect-ratio: 1; opacity: 0.28; filter: grayscale(1); }
 .home-kit canvas.on { opacity: 1; filter: none; }
+html[data-lang="en"] .home-kit > b, html[data-lang="ja"] .home-kit > b { padding: 0 7px; font-size: 13px; }
 .kit-row { display: flex; align-items: center; gap: 9px; padding: 6px 2px; text-align: left; color: #241912; }
 .kit-row + .kit-row { border-top: 1px dashed rgba(138, 100, 50, 0.5); }
 .kit-row canvas { flex: none; width: 36px; height: 36px; opacity: 0.35; filter: grayscale(1); }
