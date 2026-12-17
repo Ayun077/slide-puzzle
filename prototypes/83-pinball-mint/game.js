@@ -72,6 +72,7 @@
   const plungerBtn = document.getElementById('plungerBtn');
   const plungerFill = document.getElementById('plungerFill');
   const gameHelpBtn = document.getElementById('gameHelpBtn');
+  const vsShoutBtn = document.getElementById('vsShoutBtn'), vsModalShoutBtn = document.getElementById('vsModalShoutBtn');
   const starUpBtn = document.getElementById('starUpBtn');
   const restartStageBtn = document.getElementById('restartStageBtn');
   const eventModal = document.getElementById('eventModal');
@@ -6387,6 +6388,8 @@
     };
     bTabs.forEach(t => { const nm = tabNames[t.dataset.tab]; if (nm) t.innerHTML = `${uiIcon(t.dataset.tab)}<span>${nm}</span>`; });
     setIcon(backToHubBtn, 'home', L('回主頁', 'ホームへ', 'Home'));
+    setIcon(vsShoutBtn, 'shout', L('喊話', '声をかける', 'Shout'));
+    vsModalShoutBtn.innerHTML = `${uiIcon('shout')}${L('喊話', '声をかける', 'Shout')}`;
     setIcon(gameHelpBtn, 'help', L('玩法說明', '遊び方', 'How to play'));
     setIcon(restartStageBtn, 'retry', L('重新開始', 'やり直し', 'Restart'));
     const odoCash = document.querySelector('.odo-tag:not(.bill)');
@@ -11022,6 +11025,9 @@
     rank(k) { k.box(3, 30, 13, 15); k.box(17.5, 23, 13, 22); k.box(32, 35, 13, 10); k.star(24, 11, 10); },
     lock(k) { k.arc(24, 18, 10, Math.PI, Math.PI * 2, 5); k.box(11.5, 17, 5, 8); k.box(31.5, 17, 5, 8); k.box(7, 22, 34, 23, 4); k.cut.dot(24, 32, 3.6); k.cut.box(22.4, 32, 3.2, 7); },
     record(k) { k.dot(24, 24, 21); k.cut.ring(24, 24, 15.5, 2); k.cut.dot(24, 24, 9); k.dot(24, 24, 6); k.cut.dot(24, 24, 2); }, // 黑膠唱片
+    shout(k) { // 話框
+      k.box(3, 6, 42, 28, 8); k.poly([[11, 30], [25, 32], [10, 46]]); [14, 24, 34].forEach(x => k.cut.dot(x, 20, 3.4));
+    },
     help(k) { k.dot(24, 24, 21); k.cut.text('?', 24, 26, 34); },
     gear(k) {
       const pts = [];
@@ -13314,6 +13320,7 @@
   // 選秀：從共用池輪流挑零件（先佈陣的人先挑：先 1 → 後 2 → 先 1）
   function versusStartDraft(first) {
     const vs = run.vs;
+    if (vs.round === 0) shoutBot(0, 1500); // 師傅先打聲招呼
     const bag = VS_ROUND_PARTS.slice();
     const pool = [];
     while (pool.length < VS_DRAFT_POOL && bag.length) pool.push({ k: bag.splice(Math.floor(simRand() * bag.length), 1)[0], by: -1 });
@@ -14302,6 +14309,7 @@
     }
     vs.round += 1;
     const decided = vs.wins[0] >= 2 || vs.wins[1] >= 2 || vs.round >= VS_ROUNDS;
+    if (vs.bot) { const w = roundWinner === vs.bot.side; shoutBot(decided ? (w ? 7 : 1) : roundWinner < 0 ? 3 : w ? 5 : 6, 1600); }
     const rcLine = L(`本回合　紅 $${a}　：　藍 $${b}`, `今回　赤 $${a}　：　青 $${b}`, `This round  Red $${a} : Blue $${b}`);
     const totLine = L(`累計　紅 $${vs.cash[0]}　：　藍 $${vs.cash[1]}`, `累計　赤 $${vs.cash[0]}　：　青 $${vs.cash[1]}`, `Total  Red $${vs.cash[0]} : Blue $${vs.cash[1]}`);
     const winLine = L(`勝場　紅 ${vs.wins[0]}　：　藍 ${vs.wins[1]}`, `勝数　赤 ${vs.wins[0]}　：　青 ${vs.wins[1]}`, `Wins  Red ${vs.wins[0]} : Blue ${vs.wins[1]}`);
@@ -14565,6 +14573,7 @@
     });
     stageShortTitle.textContent = stageTitle(run.stage).split(' · ').pop().replace(/^[IVXL]+\. /, '');
     gameView.dataset.vsPhase = vs.phase;
+    shoutPaint();
     waveVal.textContent = `${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`;
     renderVsDraft();
     renderVsMarble();
@@ -15594,6 +15603,108 @@
     netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), souls: vsMySouls(), card: plateMine() });
   }
 
+  // ===== 對戰喊話（2026-12-18）：只有現成的句子，對方看到的是自己的語言；不影響比賽結果 =====
+  // 連線只送第幾句（t: 'say', k）。k 對到下面的順序，上線後只能往後加，不能插隊或改意思
+  const SHOUTS = [
+    ['請多指教', 'よろしく！', 'Good luck!'],
+    ['好球！', 'ナイス玉！', 'Nice shot!'],
+    ['這也進？', 'それ入るの？', 'That went in?!'],
+    ['差一點！', '惜しい！', 'So close!'],
+    ['手滑了…', '手が滑った…', 'My hand slipped…'],
+    ['看我的！', '見てなさい！', 'Watch this!'],
+    ['別得意喔', 'まだまだ！', 'Not over yet!'],
+    ['再來一局？', 'もう一番？', 'One more?']
+  ];
+  const SHOUT_GAP = 4000, SHOUT_SHOW = 2800, SHOUT_RX_GAP = 2500;
+  // 師傅怎麼回話：你喊第幾句 → 可能回哪幾句
+  const SHOUT_REPLY = [[0], [5, 6], [5, 1], [6, 5], [2, 6], [6, 1], [5, 6], [7]];
+  let shoutAt = -1e9, shoutRxAt = -1e9, shoutLayer = null, shoutBotTimer = 0, shoutTick = 0;
+  function shoutOn() { return !!(run && run.vs && (net ? net.peer : run.vs.bot && run.vs.bot.level !== 'president')); }
+  function shoutBox() {
+    if (!shoutLayer) {
+      shoutLayer = document.createElement('div');
+      shoutLayer.className = 'shout-layer';
+      vsModal.parentNode.appendChild(shoutLayer);
+    }
+    return shoutLayer;
+  }
+  // 話從那一方的旗子下面掛出來
+  function shoutShow(side, k) {
+    if (!shoutOn() || !SHOUTS[k] || !vsModal.parentNode) return;
+    const box = shoutBox(), old = box.querySelector(`.shout-say.s${side}`);
+    if (old) old.remove();
+    const flag = vsBar.querySelector(`[data-side="${side}"]`).getBoundingClientRect(), base = box.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = `shout-say s${side}`;
+    el.setAttribute('role', 'status');
+    el.textContent = L(...SHOUTS[k]);
+    el.style.top = `${flag.bottom - base.top + 2}px`;
+    el.style[side ? 'right' : 'left'] = `${side ? base.right - flag.right : flag.left - base.left}px`;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), SHOUT_SHOW);
+  }
+  function shoutSend(k) {
+    const now = performance.now();
+    if (!shoutOn() || !SHOUTS[k] || now - shoutAt < SHOUT_GAP) return false;
+    shoutAt = now;
+    const me = vsMySide(0);
+    shoutShow(me, k);
+    sfxWoodThud();
+    if (net) netSend({ t: 'say', id: net.id, k });
+    else {
+      const bag = SHOUT_REPLY[k];
+      shoutTick += 1;
+      if (shoutTick % 3) shoutBot(bag[shoutTick % bag.length], 1300);
+    }
+    shoutPaint();
+    setTimeout(shoutPaint, SHOUT_GAP + 30);
+    return true;
+  }
+  // 對手的話：太密的、看不懂的、關掉的都不顯示
+  function shoutRecv(m) {
+    const now = performance.now(), k = m && m.k;
+    if (!Number.isInteger(k) || !SHOUTS[k] || save.settings.shoutOff || now - shoutRxAt < SHOUT_RX_GAP) return false;
+    shoutRxAt = now;
+    shoutShow(1 - vsMySide(0), k);
+    sfxBrassPin(2);
+    return true;
+  }
+  function shoutBot(k, wait) {
+    const vs = run && run.vs;
+    clearTimeout(shoutBotTimer);
+    if (net || !vs || !vs.bot || vs.bot.level === 'president') return;
+    shoutBotTimer = setTimeout(() => { if (run && run.vs === vs) shoutRecv({ k }); }, wait);
+  }
+  function shoutClose() { const p = shoutLayer && shoutLayer.querySelector('.shout-pick'); if (p) p.remove(); document.removeEventListener('pointerdown', shoutOutside, true); }
+  function shoutOutside(e) { if (!e.target.closest('.shout-pick, .shout-btn')) shoutClose(); } // 點到別處就收；不攔，拉桿照樣按得到
+  function shoutPaint() {
+    const wait = performance.now() - shoutAt < SHOUT_GAP;
+    vsShoutBtn.classList.toggle('hidden', !shoutOn());
+    vsModalShoutBtn.classList.toggle('hidden', !shoutOn());
+    [vsShoutBtn, vsModalShoutBtn].forEach(b => { b.disabled = wait; });
+    if (!shoutOn()) shoutClose();
+  }
+  function shoutOpen(mid) {
+    const box = shoutBox();
+    if (box.querySelector('.shout-pick')) { shoutClose(); return; }
+    const el = document.createElement('div'), base = box.getBoundingClientRect();
+    el.className = `shout-pick${mid ? ' mid' : ''}`;
+    el.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    el.innerHTML = `<div class="shout-list">${SHOUTS.map((s, i) => `<button type="button" data-k="${i}">${escHtml(L(...s))}</button>`).join('')}</div>
+      <button type="button" class="shout-mute" role="switch"></button>`;
+    if (!mid) el.style.top = `${document.getElementById('playfieldBezel').getBoundingClientRect().top - base.top + 4}px`;
+    const mute = el.querySelector('.shout-mute');
+    const paint = () => { const off = !!save.settings.shoutOff; mute.setAttribute('aria-checked', String(!off)); mute.classList.toggle('off', off); mute.textContent = off ? L('對手喊話：已關', '相手の声：オフ', 'Rival shouts: off') : L('對手喊話：開著', '相手の声：オン', 'Rival shouts: on'); };
+    paint();
+    mute.addEventListener('click', () => { save.settings.shoutOff = !save.settings.shoutOff; persist(); sfxWoodThud(); paint(); });
+    el.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { if (shoutSend(+b.dataset.k)) shoutClose(); }));
+    box.appendChild(el);
+    document.addEventListener('pointerdown', shoutOutside, true);
+    sfxWoodThud();
+  }
+  vsShoutBtn.addEventListener('click', () => shoutOpen(false));
+  vsModalShoutBtn.addEventListener('click', () => shoutOpen(true));
+
   function netPeerLost() {
     if (net && net.auto && !net.peer) { seekStart(); return; }
     const wasGame = run && run.vs;
@@ -15651,6 +15762,8 @@
       } else if (m.t === 'act' && run && run.vs) {
         const allowed = ['chargeStart', 'chargeEnd', 'place', 'ready', 'next', 'rematch', 'pick', 'marble'];
         if (allowed.includes(m.type)) vsAction(1, m.type, m.data || {});
+      } else if (m.t === 'say') {
+        shoutRecv(m);
       } else if (m.t === 'bye') {
         netPeerLost();
       }
@@ -15680,6 +15793,8 @@
       if (m.seq <= net.lastSeq) return;
       net.lastSeq = m.seq;
       netApplySnap(m);
+    } else if (m.t === 'say') {
+      if (net.peer) shoutRecv(m);
     } else if (m.t === 'bye') {
       netPeerLost();
     }
