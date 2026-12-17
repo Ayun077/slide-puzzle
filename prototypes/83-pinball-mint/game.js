@@ -7336,15 +7336,60 @@
       };
       const [me, top] = await Promise.all([
         lad ? read('vs_me', { p_id: lad.id }).catch(() => null) : Promise.resolve(null),
-        read('vs_leaderboard', { p_limit: 50 })
+        read('vs_board', { p_limit: 50 }).then(r => { save.seasonOn = true; return r; }, () => { save.seasonOn = false; return read('vs_leaderboard', { p_limit: 50 }); })
       ]);
       rankState.me = me; rankState.top = top || [];
-      if (me && save.ladder) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; persist(); ladderGrantRewards(); }
+      if (me && save.ladder) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; save.ladder.sGames = me.s_games || 0; save.ladder.sPeak = me.s_peak || 0; persist(); ladderGrantRewards(); seasonNews(me); }
     } catch (_) {
       rankState.error = true;
     }
     rankState.loading = false;
     if (activeTab === 'rank' && !hubView.classList.contains('hidden')) renderHub();
+  }
+  // ===== 賽季（supabase/season.sql）：每月 1 日換季，季末外觀由伺服器發 =====
+  const seasonModal = document.getElementById('seasonModal');
+  function seasonPrizeHtml(items) {
+    return items.map(k => { const [cat, id] = k.split(':'); const it = vsCosItem(cat, id); return cat === 'title' ? `<li>${vsTitleHtmlOf(it)}</li>` : `<li><canvas width="168" height="168" data-crest="${it.id}"></canvas><small>${escHtml(L(it.zh, it.ja, it.en))}</small></li>`; }).join('');
+  }
+  function seasonShow(title, html, btn, onOk) {
+    setWood(seasonModal);
+    seasonModal.querySelector('.draft-sign').textContent = title;
+    const body = seasonModal.querySelector('.season-slip');
+    body.innerHTML = html;
+    body.querySelectorAll('canvas[data-crest]').forEach(cv => { const c = cv.getContext('2d'); c.scale(3, 3); drawVsCrest(c, cv.dataset.crest, 28, 28, 17); });
+    const b = seasonModal.querySelector('.show-btn');
+    b.textContent = btn;
+    b.onclick = () => { seasonModal.classList.add('hidden'); sfxWoodThud(); if (onOk) onOk(); };
+    seasonModal.classList.remove('hidden');
+  }
+  // 季末獎一覽：從排行榜的「本季」那一條打開
+  function openSeasonPrizes(mm) {
+    const ym = passSeason().id.replace('-', ''), t = n => vsTitleHtmlOf(seasonTitle(`z_${ym}_${n}`));
+    seasonShow(L('季末獎', '季末賞', 'Season prizes'),
+      `<ol class="season-list"><li><b>${L('名人以上', '名人以上', 'Master+')}</b><canvas width="168" height="168" data-crest="m_${mm}"></canvas></li>` +
+      `<li><b>${L('二等以上', '二等以上', '2nd Class+')}</b>${t(2)}</li><li><b>${L('前 10 名', '10位以内', 'Top 10')}</b>${t(8)}</li><li><b>${L('第 1 名', '1位', '#1')}</b>${t(9)}</li></ol>` +
+      `<p>${L('看本季到過的最高位階，打滿 5 場才算。每月 1 日換季，積分往 1000 拉近一半。前 10 名要有 20 人打滿 5 場才頒。', '今季の最高位で決まり、5戦以上が対象。毎月1日に切替、点数は1000へ半分戻る。10位以内は、5戦した人が20人以上の季のみ。', 'Based on your best tier this season; 5 matches needed. Resets on the 1st, ratings move halfway to 1000. Top 10 awarded only when 20+ players finish 5 matches.')}</p>`,
+      L('知道了', '了解', 'OK'));
+  }
+  // 換季後第一次查到上一季結果：名次＋拿到的外觀，只出現一次
+  function seasonNews(me) {
+    const r = me && me.last;
+    if (!r || save.seasonSeen === r.season) return;
+    if (run || !seasonModal.classList.contains('hidden')) return;
+    save.seasonSeen = r.season; persist();
+    if (walletOn()) walletSync().catch(() => {});
+    const mn = PASS_MONTHS[+r.season.slice(5) - 1], items = Array.isArray(r.items) ? r.items : [], tier = ladderTier(r.peak);
+    seasonShow(L(`${mn[0]}場所・落幕`, `${mn[1]}場所・千秋楽`, `${MONTH_EN[r.season.slice(5) - 1]} season over`),
+      `<strong class="season-rank">${L(`第 <b>${r.rank}</b> 名`, `<b>${r.rank}</b> 位`, `#<b>${r.rank}</b>`)}<small>${L(`最高 ${tier.zh}・${r.peak} 分`, `最高 ${tier.ja}・${r.peak}`, `Best: ${tier.en} · ${r.peak}`)}</small></strong>` +
+      (items.length ? `<ul class="season-got">${seasonPrizeHtml(items)}</ul>` : '') + `<p>${L(`新的一季從 ${me.rating} 分開始`, `新しい場所は ${me.rating} 点から`, `The new season starts at ${me.rating}`)}</p>`,
+      items.length ? L('收下', '受け取る', 'Collect') : L('開始新的一季', '新しい場所へ', 'Start the new season'), () => { if (items.length) sfxChinJara(); });
+  }
+  // 開遊戲時：有排位資料、這個月還沒查過就查一次（讓上季獎品不用等玩家自己點進排行榜）
+  function seasonCheck() {
+    const lad = save.ladder, m = passSeason().id;
+    if (!netHasServer() || !lad || !ladderValidId(lad.id) || save.seasonAsk === m) return;
+    save.seasonAsk = m; persist();
+    rankFetch();
   }
   // ===== 無盡千本排行榜（supabase/endless.sql）=====
   // 打完一場無盡就上傳（波數、結算金額、花了幾秒）；伺服器只留每個帳號最好的一筆
@@ -7480,7 +7525,7 @@
       const txt = r ? r.name : o.state === 'loading' ? '…' : L('空位', '空席', 'Open');
       const tag = !r && !o.locked && (ready || o.state === 'error') ? 'button' : 'div';
       return `<${tag} ${tag === 'button' ? 'type="button"' : ''} class="bz-plate p${i + 1} ${r ? '' : 'open'} ${isMe(i) ? 'me' : ''}" ${r && r.col ? `style="--tc:${r.col}"` : ''}>` +
-        `<i class="bz-no">${i + 1}</i><span class="bz-wood"><b style="${rankNameStyle(txt, i ? 84 : 108, i ? 25 : 34)}">${escHtml(txt)}</b></span><em>${r ? r.val : ''}</em></${tag}>`;
+        `<i class="bz-no">${i + 1}</i><span class="bz-wood"><b style="${rankNameStyle(txt, i ? 84 : 108, i ? 25 : 34)}">${escHtml(txt)}</b></span><em>${r ? r.val : ''}</em>${r && r.title ? vsTitleHtmlOf(vsCosItem('title', r.title)) : ''}</${tag}>`;
     }).join('') + `<button type="button" class="bz-refresh" aria-label="${L('重新整理', '更新', 'Refresh')}" ${o.state === 'loading' || o.state === 'offline' ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M17.5 2.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     top.querySelectorAll('button.bz-plate').forEach(b => b.addEventListener('click', o.state === 'error' ? o.retry : o.play));
     top.querySelector('.bz-refresh').addEventListener('click', () => { sfxWoodThud(); o.retry(); });
@@ -7714,6 +7759,19 @@
         `<span class="dm-fee">${LADDER_FEES[i] ? `${uiIcon('ingot')}${LADDER_FEES[i]}${L('／場', '／戦', '/match')}` : L('免入場費', '入場無料', 'Free entry')}</span>` +
         (gifts.length ? `<em class="${got ? 'got' : ''}">${gifts.map(g => `${catShort[g.cat]}「${esc(L(g.it.zh, g.it.ja, g.it.en))}」`).join(' ')}${got ? ' ✓' : ''}</em>` : '');
     };
+    if (me && me.season) {
+      // 本季：還剩幾天＋季末拿得到什麼。點下去到外觀鋪看
+      const se = me.season.split('-'), days = Math.max(1, Math.ceil((me.ends * 1000 - Date.now()) / 864e5)), mn = PASS_MONTHS[+se[1] - 1];
+      const row = document.createElement('button');
+      row.type = 'button'; row.className = 'dm-season';
+      const left = Math.max(0, 5 - (me.s_games || 0));
+      row.innerHTML = `<b>${L(`${mn[0]}場所`, `${mn[1]}場所`, MONTH_EN[se[1] - 1])}</b><span>${L(`剩 <u>${days}</u> 天`, `あと <u>${days}</u> 日`, `<u>${days}</u> days left`)}${left ? `<small>${L(`再 ${left} 場有獎`, `あと${left}戦で対象`, `${left} more to qualify`)}</small>` : ''}</span><em>${L('季末獎', '季末賞', '')} ›</em>`;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 138;
+      const c = cv.getContext('2d'); c.scale(3, 3); drawVsCrest(c, `m_${se[1]}`, 23, 23, 13);
+      row.appendChild(cv);
+      row.addEventListener('click', () => { sfxWoodThud(); openSeasonPrizes(se[1]); });
+      mine.insertBefore(row, mine.querySelector('.dm-rail'));
+    }
     mine.querySelectorAll('.dm-tag').forEach(el => el.addEventListener('click', () => { sfxWoodThud(); pickTag(+el.dataset.i); }));
     pickTag(next ? ti + 1 : ti);
     page.appendChild(mine);
@@ -8158,16 +8216,17 @@
       },
       {
         icon: 'online', title: L('線上對戰', 'オンライン', 'Online'),
-        tag: L('房號找朋友對打', '部屋番号で友達と', 'Room code with a friend'),
+        tag: L('自動配對・找朋友', '自動マッチ・友達と', 'Quick match · friends'),
         badge: netOk ? '' : L('準備中', '準備中', 'Soon'), dim: !netOk,
         sheet: () => ({
-          lead: L('把四位數房號給朋友', '4桁の部屋番号を友達に', 'Share a 4-digit room code'),
+          lead: L('找對手，或用房號約朋友', '相手を探す、または部屋番号で友達と', 'Find a rival, or meet a friend by room code'),
           rules: vsRules,
           buttons: [netOk && !ladderCanPayFee()
             ? { label: L(`金錠不足（入場費 ${ladderMyFee()} 錠）`, `金塊不足（入場料 ${ladderMyFee()}）`, `Need ${ladderMyFee()} ingots to enter`), disabled: true, cls: 'secondary' }
             : netOk
-            ? { label: L('開房／加入', '部屋を作る／参加', 'Host / Join'), sub: ladderMyFee() ? (ladderFeeByKoban(ladderMyFee()) ? L(`排位入場費 ${feeInKoban(ladderMyFee())} 御用金`, `入場料 御用金 ${feeInKoban(ladderMyFee())}`, `Entry fee ${feeInKoban(ladderMyFee())} Koban`) : L(`排位入場費 ${ladderMyFee()} 錠`, `入場料 ${ladderMyFee()}`, `Entry fee ${ladderMyFee()}`)) : '', onClick: () => netShow('menu') }
+            ? { label: L('找對手', '相手を探す', 'Find a rival'), sub: ladderMyFee() ? (ladderFeeByKoban(ladderMyFee()) ? L(`排位入場費 ${feeInKoban(ladderMyFee())} 御用金`, `入場料 御用金 ${feeInKoban(ladderMyFee())}`, `Entry fee ${feeInKoban(ladderMyFee())} Koban`) : L(`排位入場費 ${ladderMyFee()} 錠`, `入場料 ${ladderMyFee()}`, `Entry fee ${ladderMyFee()}`)) : '', onClick: () => seekStart() }
             : { label: L('連線伺服器尚未設定', 'サーバー未設定', 'Server not configured'), disabled: true, cls: 'secondary' }]
+            .concat(netOk && ladderCanPayFee() ? [{ label: L('和朋友打', '友達と対戦', 'Play a friend'), cls: 'secondary', onClick: () => netShow('menu') }] : [])
             .concat(netOk && walletOn() && ladderMyFee() > 0 ? [{
               label: ladderFeeKoban() ? L('入場費改回金錠付', '入場料を金塊に戻す', 'Pay fees with ingots') : L('入場費改用御用金付', '入場料を御用金で払う', 'Pay fees with Koban'), cls: 'secondary',
               onClick: () => { save.feeKoban = !save.feeKoban; persist(); sfxWoodThud(); if (modeSheetTile) openModeSheet(modeSheetTile); }
@@ -12327,7 +12386,11 @@
       { id: 'k_0', zh: '阿蘇', ja: '阿蘇', en: 'Mt. Aso', sealTri: 0, g: '山' },
       { id: 'k_1', zh: '鳴門', ja: '鳴門', en: 'Naruto', sealTri: 1, g: '渦' },
       { id: 'k_2', zh: '嚴島', ja: '厳島', en: 'Itsukushima', sealTri: 2, g: '鳥' },
-      { id: 'k_3', zh: '京扇', ja: '京扇', en: 'Kyoto Fan', sealTri: 3, g: '扇' }
+      { id: 'k_3', zh: '京扇', ja: '京扇', en: 'Kyoto Fan', sealTri: 3, g: '扇' },
+      // 季末限定：當季到過名人送當月的花札（season = 月份）。過季就不再發，隔年同月才會再出
+      ...[['松', '松', 'Pine'], ['梅', '梅', 'Plum'], ['櫻幕', '桜幕', 'Blossom Curtain'], ['藤', '藤', 'Wisteria'], ['菖蒲', '菖蒲', 'Iris'], ['牡丹', '牡丹', 'Peony'],
+        ['萩', '萩', 'Bush Clover'], ['芒月', '芒月', 'Moon & Reeds'], ['菊', '菊', 'Chrysanthemum'], ['楓錦', '楓錦', 'Maple Brocade'], ['柳', '柳', 'Willow'], ['桐', '桐', 'Paulownia']]
+        .map(([zh, ja, en], i) => ({ id: `m_${String(i + 1).padStart(2, '0')}`, zh, ja, en, season: i + 1, g: zh[0] }))
     ],
     trail: [
       { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
@@ -12394,6 +12457,15 @@
     ]
   };
   const VS_COS_CATS = ['crest', 'trail', 'seal', 'title'];
+  // 季末頭銜 z_年月_位階（2 二等～6 番長、8 十傑、9 優勝）：每季都是新的一塊，前面的字是那一年的地支
+  const SEASON_TITLE = { 2: ['二等', '二等', '2nd Class'], 3: ['一等', '一等', '1st Class'], 4: ['名人', '名人', 'Master'], 5: ['達人', '達人', 'Grandmaster'], 6: ['番長', '番長', 'Boss'], 8: ['十傑', '十傑', 'Top 10'], 9: ['優勝', '優勝', 'Champion'] };
+  const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function seasonTitle(id) {
+    const m = /^z_(\d{4})(0[1-9]|1[0-2])_([2-689])$/.exec(String(id || ''));
+    if (!m) return null;
+    const t = SEASON_TITLE[m[3]], s = VS_COS.title.find(x => x.pass === +m[2]), eto = '申酉戌亥子丑寅卯辰巳午未'[m[1] % 12];
+    return { id: m[0], zh: `${eto}・${s.zh.slice(0, -2)}${t[0]}`, ja: `${eto}・${s.ja.slice(0, -2)}${t[1]}`, en: `${MONTH_EN[m[2] - 1]} ’${m[1].slice(2)} ${t[2]}`, stier: +m[3], ym: `${m[1]}-${m[2]}` };
+  }
   // 頭銜文字（沒掛回傳空字串）。o 省略 = 自己在外觀鋪裝的；給 o = 對戰中那一方
   function vsTitleText(o) {
     let id;
@@ -12441,7 +12513,7 @@
 
   function vsSideName(o) { const bn = vsBotName(o); if (bn) return bn; const sd = VS_SIDES[o]; return L(sd.zh, sd.ja, sd.en); }
 
-  function vsCosItem(cat, id) { return VS_COS[cat].find(x => x.id === id) || VS_COS[cat][0]; }
+  function vsCosItem(cat, id) { return VS_COS[cat].find(x => x.id === id) || (cat === 'title' && seasonTitle(id)) || VS_COS[cat][0]; }
   function vsCosSanitize(c) {
     const o = {};
     VS_COS_CATS.forEach(cat => { o[cat] = vsCosItem(cat, c && c[cat]).id; });
@@ -12548,6 +12620,66 @@
       for (let i = 0; i <= 6; i++) { const a = -1.05 + i * 0.35; P.line(f, 0.05, [pt(a, 0), pt(a, 0.52)]); if (i && i < 6) P.line(d, 0.035, [pt(a, 0.5), pt(a, 1.14)]); }
       P.dot(f, 0, 0.52, 0.08);
     } },
+    // 花札十二個月（季末限定）：外圈改成十二顆小珠
+    m_01: { dye: '#1f4534', season: 1, art(P, f, d) {
+      P.poly(f, [[-0.05, 0.1], [0.05, 0.1], [0.09, 0.78], [-0.09, 0.78]]);
+      [[0, -0.2, 0.46], [-0.37, 0.3, 0.36], [0.37, 0.3, 0.36]].forEach(([x, y, q]) => {
+        P.fill(f, c => { c.arc(x, y, q, Math.PI, 0); c.closePath(); });
+        for (let i = 1; i < 6; i++) { const a = Math.PI * (1 + i / 6); P.line(d, 0.035, [[x + Math.cos(a) * q * 0.3, y + Math.sin(a) * q * 0.3], [x + Math.cos(a) * q * 0.88, y + Math.sin(a) * q * 0.88]]); }
+      });
+    } },
+    m_02: { dye: '#7a2b3c', season: 1, art(P, f, d) {
+      for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4 - Math.PI / 2; P.dot(f, Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0.29); }
+      P.dot(f, 0, 0, 0.3); P.dot(d, 0, 0, 0.1);
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? 0.3 : 0.4; P.line(d, 0.03, [[Math.cos(a) * 0.12, Math.sin(a) * 0.12], [Math.cos(a) * q, Math.sin(a) * q]]); P.dot(d, Math.cos(a) * q, Math.sin(a) * q, 0.042); }
+    } },
+    m_03: { dye: '#8b4659', season: 1, art(P, f, d, c) {
+      for (let i = 0; i < 5; i++) P.turn(0, -0.3, i * Math.PI * 2 / 5, () => { c.save(); c.translate(0, -0.26); c.scale(0.4, 0.44); P.fill(f, PETAL); c.restore(); });
+      P.dot(d, 0, -0.3, 0.07);
+      P.fill(f, () => { c.moveTo(-0.78, 0.22); c.quadraticCurveTo(0, 0.46, 0.78, 0.22); c.lineTo(0.52, 0.66); c.quadraticCurveTo(0, 0.86, -0.52, 0.66); c.closePath(); });
+      [-0.36, 0, 0.36].forEach(x => P.line(d, 0.09, [[x, 0.3], [x * 0.82, 0.8]]));
+    } },
+    m_04: { dye: '#4d3d6b', season: 1, art(P, f, d) {
+      P.line(f, 0.06, [[-0.7, -0.56], [0, -0.68], [0.7, -0.56]]);
+      [[-0.44, 4, -0.42], [0, 6, -0.48], [0.44, 4, -0.42]].forEach(([x, n, y]) => { for (let i = 0; i < n; i++) { const w = 0.15 * (1 - i / (n + 1)); P.ell(f, x - w * 0.6, y + i * 0.2, w, 0.1, 0.5); P.ell(f, x + w * 0.6, y + i * 0.2, w, 0.1, -0.5); } });
+      [-0.22, 0.22].forEach(x => P.ell(f, x, -0.52, 0.06, 0.16, x * 2));
+    } },
+    m_05: { dye: '#2c4470', season: 1, art(P, f, d) {
+      P.line(f, 0.07, [[0, 0.1], [0, 0.82]]); P.poly(f, [[-0.1, 0.8], [-0.5, -0.02], [-0.24, 0.5]]); P.poly(f, [[0.1, 0.8], [0.5, -0.02], [0.24, 0.5]]);
+      P.ell(f, 0, -0.5, 0.17, 0.32); P.ell(f, -0.32, -0.1, 0.17, 0.34, 0.95); P.ell(f, 0.32, -0.1, 0.17, 0.34, -0.95); P.ell(f, 0, 0.06, 0.15, 0.26);
+      [[0, -0.02, 0, 0.2], [-0.2, -0.16, -0.42, -0.02], [0.2, -0.16, 0.42, -0.02]].forEach(([a, b, x, y]) => P.line(d, 0.045, [[a, b], [x, y]]));
+    } },
+    m_06: { dye: '#7c2236', season: 1, art(P, f, d) {
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P.dot(f, Math.cos(a) * 0.52, Math.sin(a) * 0.52, 0.25); }
+      P.dot(d, 0, 0, 0.5); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.5; P.dot(f, Math.cos(a) * 0.27, Math.sin(a) * 0.27, 0.19); }
+      P.dot(d, 0, 0, 0.2); P.dot(f, 0, 0, 0.12);
+    } },
+    m_07: { dye: '#5a3550', season: 1, art(P, f, d) {
+      P.stroke(f, 0.055, c => { c.moveTo(-0.5, 0.78); c.quadraticCurveTo(-0.3, -0.3, 0.6, -0.5); });
+      [[-0.42, 0.28, -0.5], [-0.08, -0.14, 0.2], [0.42, -0.42, 0.9], [0.14, 0.34, 2.2]].forEach(([x, y, a]) => P.turn(x, y, a, () => { P.ell(f, 0, -0.2, 0.11, 0.2); P.ell(f, -0.17, 0.02, 0.1, 0.18, -1.1); P.ell(f, 0.17, 0.02, 0.1, 0.18, 1.1); }));
+      P.line(f, 0.045, [[-0.28, 0.1], [0.1, 0.28]]); [[0.5, 0.2], [0.36, 0.6], [-0.1, 0.62]].forEach(([x, y]) => P.dot(f, x, y, 0.075));
+    } },
+    m_08: { dye: '#2a2f3f', season: 1, art(P, f, d) {
+      P.dot(f, 0.1, -0.16, 0.5);
+      P.fill(d, c => { c.ellipse(0, 1.0, 1.05, 0.72, 0, 0, Math.PI * 2); });
+      P.stroke(f, 0.05, c => { c.ellipse(0, 1.0, 1.0, 0.66, 0, Math.PI * 1.2, Math.PI * 1.8); });
+      [[-0.5, -0.5, 0.2], [-0.3, -0.2, -0.16], [0.42, 0.06, 0.16]].forEach(([x, y, s]) => { P.stroke(d, 0.1, c => { c.moveTo(x + s, 0.6); c.quadraticCurveTo(x + s, 0, x, y); }); P.stroke(f, 0.05, c => { c.moveTo(x + s, 0.6); c.quadraticCurveTo(x + s, 0, x, y); }); P.turn(x, y, -s * 2, () => { P.ell(f, 0, -0.02, 0.07, 0.2); }); });
+    } },
+    m_09: { dye: '#7a5a1c', season: 1, art(P, f, d) {
+      for (let i = 0; i < 14; i++) P.turn(0, 0, i * Math.PI / 7, () => P.ell(f, 0, -0.5, 0.095, 0.28));
+      P.dot(f, 0, 0, 0.26); P.ring(d, 0.045, 0, 0, 0.19); P.dot(d, 0, 0, 0.07);
+    } },
+    m_10: { dye: '#8a3a1e', season: 1, art(P, f, d, c) {
+      [[-0.24, -0.2, 0.52, -0.5], [0.28, 0.24, 0.5, 0.6]].forEach(([x, y, q, a]) => P.turn(x, y, a, () => { c.save(); c.scale(q * 1.16, q * 1.16); P.fill(d, MAPLE); c.restore(); c.save(); c.scale(q, q); P.fill(f, MAPLE); c.restore(); }));
+    } },
+    m_11: { dye: '#2d4a48', season: 1, art(P, f) {
+      P.line(f, 0.08, [[-0.68, -0.44], [0.1, -0.62], [0.7, -0.42]]);
+      [[-0.46, -0.48, 0.5], [-0.14, -0.56, 0.74], [0.2, -0.58, 0.6], [0.5, -0.48, 0.36]].forEach(([x, y, e]) => { P.stroke(f, 0.035, c => { c.moveTo(x, y); c.quadraticCurveTo(x + 0.1, (y + e) / 2, x, e); }); for (let t = y + 0.16, i = 0; t < e; t += 0.17, i++) P.ell(f, x + 0.05 + (i % 2 ? 0.07 : -0.06), t, 0.04, 0.11, i % 2 ? -0.5 : 0.5); });
+    } },
+    m_12: { dye: '#3d2b5a', season: 1, art(P, f, d) {
+      [[0, 0.3, 0, 0.36], [-0.4, 0.26, 0.75, 0.3], [0.4, 0.26, -0.75, 0.3]].forEach(([x, y, a, q]) => P.turn(x, y, a, () => { P.poly(f, [[0, -q * 0.8], [q * 0.8, -q * 0.5], [q * 0.62, q * 0.3], [0, q * 1.25], [-q * 0.62, q * 0.3], [-q * 0.8, -q * 0.5]]); P.line(d, 0.04, [[0, -q * 0.6], [0, q]]); }));
+      [[-0.34, -0.22, 3], [0, -0.16, 5], [0.34, -0.22, 3]].forEach(([x, y, n]) => { for (let i = 0; i < n; i++) P.ell(f, x + (i === n - 1 ? 0 : i % 2 ? 0.08 : -0.08), y - i * 0.13, 0.075, 0.09); });
+    } },
     ban: { dye: '#17120e', gold: 3, art(P, f, d) { const dia = q => [[0, -q], [q, 0], [0, q], [-q, 0]]; P.poly(f, dia(0.8)); P.poly(d, dia(0.68)); P.poly(f, dia(0.58)); P.poly(d, dia(0.25)); } }
   };
   const KAMON_MATE = {
@@ -12566,7 +12698,7 @@
     c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'butt';
     P.dot(k.dye, 0, 0, r * 0.97);
     P.ring(f, Math.max(0.8, r * 0.06), 0, 0, r * 0.9);
-    c.save(); c.scale(r, r); k.art(P, f, k.dye, c); c.restore();
+    c.save(); c.scale(r, r); if (k.season) { c.beginPath(); c.arc(0, 0, 0.86, 0, TAU); c.clip(); } k.art(P, f, k.dye, c); c.restore();
     if (k.gold) {
       // 位階越高、外圈的弧越長：一道、兩道、整圈加四顆釘
       const span = [0, 0.9, 1.35, TAU / 4 - 0.3][k.gold], n = [0, 2, 2, 4][k.gold];
@@ -12575,6 +12707,8 @@
         P.stroke('rgba(23, 18, 14, 0.75)', 3.2, () => c.arc(0, 0, R, a, a + span)); P.stroke(f, 1.7, () => c.arc(0, 0, R, a, a + span));
         if (k.gold > 1) P.turn(Math.cos(a - 0.15) * R, Math.sin(a - 0.15) * R, a, () => { P.poly('#17120e', [[0, -3.4], [3.4, 0], [0, 3.4], [-3.4, 0]]); P.poly(f, [[0, -2.2], [2.2, 0], [0, 2.2], [-2.2, 0]]); });
       }
+    } else if (k.season) {
+      for (let i = 0; i < 12; i++) { const a = t * 0.35 + i * TAU / 12, q = i % 3 ? 1.1 : 2; P.dot(k.dye, Math.cos(a) * R, Math.sin(a) * R, q + 1); P.dot(f, Math.cos(a) * R, Math.sin(a) * R, q); }
     } else {
       for (let i = 0; i < 3; i++) {
         const a = t * 0.6 + i * TAU / 3;
@@ -12795,7 +12929,9 @@
   let vsNextSouls = null;
   let vsHintNext = null;
 
-  function startVersus(stageId, seed, botLevel, charms, souls) {
+  let vsNextShadow = null; // 替身：{ name, cos, mar }，電腦照別的玩家的配置打
+  function startVersus(stageId, seed, botLevel, charms, souls, shadow) {
+    vsNextShadow = (!net && botLevel && shadow) || null;
     vsModal.classList.add('hidden');
     vsNextSeed = seed || vsNewSeed();
     vsNextBot = net ? null : (botLevel || null);
@@ -12814,7 +12950,7 @@
     const mine = save.vsCos.equip[0];
     const cos = net
       ? (net.role === 'host' ? [mine, vsCosSanitize(net.peerCos)] : [vsCosSanitize(null), mine])
-      : [mine, save.vsCos.equip[1]];
+      : [mine, vsNextBot && vsNextShadow ? vsCosSanitize(vsNextShadow.cos) : save.vsCos.equip[1]];
     run.inventory = null;
     run.wrenchLeft = 0;
     run.nudgesLeft = 0;
@@ -12840,7 +12976,7 @@
       lids: [null, null],
       ctx: 0,
       uiKey: '',
-      bot: vsNextBot ? vsMakeBot(1, vsNextBot, run.vsSeed || '') : null, // 店內師傅固定坐藍方
+      bot: vsNextBot ? Object.assign(vsMakeBot(1, vsNextBot, run.vsSeed || ''), vsNextShadow ? { shadow: vsNextShadow } : {}) : null, // 店內師傅固定坐藍方
       charms: vsNextCharms || [[], []], // 雙方帶的對戰御守（每方最多 6 個）
       souls: net && net.role === 'guest' ? [{}, vsMySouls()] : vsNextSouls || [{}, {}], // 雙方各顆珠裝的魂
       event: null,      // 這回合的事件 id
@@ -13115,6 +13251,7 @@
       const mo = marbleById(data.id);
       if (!mo) return false;
       vs.mar[o] = mo.id;
+      if (vsLocalSide(o)) save.vsLastMar = mo.id;
       vs.marLock[o] = true;
       if (vs.marLock[0] && vs.marLock[1]) {
         const ch = run.stage.ch || 0;
@@ -13152,7 +13289,7 @@
       if (vs.phase !== 'over') return false;
       // 再戰換一台；終章固定那一台，覆盤選「照這樣再戰」要留在同一台才用得到洞位建議
       const stay = run.stage.id === CHAIRS_ID || !!(data && data.same);
-      startVersus(stay ? run.stage.id : pickVersusStage(run.stage.id), null, vs.bot ? vs.bot.level : null, vs.charms, vs.souls);
+      startVersus(stay ? run.stage.id : pickVersusStage(run.stage.id), null, vs.bot ? vs.bot.level : null, vs.charms, vs.souls, vs.bot && vs.bot.shadow);
       if (net && net.role === 'host') netSendWelcome();
       return true;
     }
@@ -13210,6 +13347,7 @@
   function vsBotName(o) {
     const bot = run && run.vs && run.vs.bot;
     if (!bot || bot.side !== o) return null;
+    if (bot.shadow) return L(`替身・${bot.shadow.name}`, `代打ち・${bot.shadow.name}`, `CPU · ${bot.shadow.name}`);
     const lv = VS_BOT_LEVELS[bot.level];
     return L(lv.zh, lv.ja, lv.en);
   }
@@ -13233,6 +13371,7 @@
   }
   // 師傅也從玩家買到的那幾顆裡挑（不用回饋限定珠），兩邊用的彈珠才對等
   function vsBotMarble(bot) {
+    if (bot.shadow && marbleById(bot.shadow.mar)) return bot.shadow.mar;
     if (bot.level === 'president') return 'goyo'; // 累積儲值最高一階的御用葵紋珠（2026-12-17 使用者指定）
     const pool = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
     const list = pool.length ? pool : [MARBLES[0]];
@@ -13340,6 +13479,7 @@
         if (type === 'chargeEnd') { data = { pwr: Math.round(run.vs.charge[o].pull * 1000) / 1000 }; run.vs.charge[o].on = false; }
         if (type === 'marble') {
           if (run.vs.phase !== 'marble' || run.vs.marLock[o]) return false;
+          if (data && marbleById(data.id)) save.vsLastMar = data.id;
           run.vs.marLock[o] = true; run.vs.uiKey = '';
         }
         if (type === 'pick') {
@@ -13900,7 +14040,7 @@
         // 跟師傅對打只記勝場，不算排位、不給金錠
         if (!save.vsBotWins || typeof save.vsBotWins !== 'object') save.vsBotWins = {};
         if (vs.bot.level === 'president') chairsOver(champ);
-        else if (champ === 1 - vs.bot.side) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
+        else if (champ === 1 - vs.bot.side && !vs.bot.shadow) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
         vsMatchRewards(false, champ === 1 - vs.bot.side); // 通行證點數
       }
     } else {
@@ -14460,6 +14600,8 @@
     if (it.region != null) return L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
     if (it.sealTri != null) return L(`${regionShort(it.sealTri)} 3 關都過「參倍」送`, `${regionShort(it.sealTri)}3台すべて「参倍」で進呈`, `Beat all 3 in ${regionShort(it.sealTri)} at x3`);
     if (it.sealMax != null) return L(`${regionShort(it.sealMax)} 3 關都過「極」送`, `${regionShort(it.sealMax)}3台すべて「極」で進呈`, `Beat all 3 in ${regionShort(it.sealMax)} at x4`);
+    if (it.season) return L('本季打滿 5 場、到過「名人」送', '今季5戦＋「名人」到達で進呈', 'This season: 5 matches and reach Master');
+    if (it.stier) return L(`本季打滿 5 場、到過「${SEASON_TITLE[it.stier][0]}」送`, `今季5戦＋「${SEASON_TITLE[it.stier][1]}」到達で進呈`, `This season: 5 matches and reach ${SEASON_TITLE[it.stier][2]}`);
     if (it.chairs) return L('打完終章「兩張椅子」送', '終章「二つの椅子」で進呈', 'Finish the finale, Two Chairs');
     if (it.starter) return L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
     if (it.week) return it.week === 1 ? L('本週名台第 1 名送', '今週の名台 1位で進呈', 'Finish #1 on the Weekly Table') : L(`本週名台前 ${it.week} 名送`, `今週の名台 ${it.week}位以内で進呈`, `Finish top ${it.week} on the Weekly Table`);
@@ -14467,6 +14609,12 @@
     if (it.ach) return `${vsAchText(it.ach)}（${Math.min(vsAchProgress(it.ach.k), it.ach.n)}/${it.ach.n}）`;
     if (it.rank != null) { const rt = LADDER_TIERS[it.rank]; return L(`升上「${rt.zh}」送`, `「${rt.ja}」昇格で進呈`, `Reach ${rt.en}`); }
     return '';
+  }
+  // 本季還拿得到的下一塊頭銜（伺服器沒裝 season.sql 就沒有）
+  function seasonAim() {
+    if (!save.seasonOn) return null;
+    const lad = save.ladder || {}, peak = lad.sGames > 0 ? lad.sPeak || 0 : 0;
+    return seasonTitle(`z_${passSeason().id.replace('-', '')}_${Math.max(2, Math.min(6, LADDER_TIERS.indexOf(ladderTier(peak)) + 1))}`);
   }
   function renderVsShop() {
     const el = vsShopEl, $ = s => el.querySelector(s);
@@ -14548,8 +14696,11 @@
     // 貨盤
     const tray = $('.look-tray');
     tray.className = `look-tray of-${cat}`; tray.innerHTML = '';
-    VS_COS[cat].forEach(it => {
+    const aim = seasonAim();
+    VS_COS[cat].concat(cat === 'title' ? save.vsCos.owned.filter(k => /^title:z_/.test(k)).sort().reverse().map(k => seasonTitle(k.slice(6))).filter(Boolean) : [],
+      cat === 'title' && aim && !vsCosOwned('title', aim.id) ? [aim] : []).forEach(it => {
       const own = vsCosOwned(cat, it.id), on = eq[0][cat] === it.id;
+      if (it.season && !own && !(save.seasonOn && it.season === passSeason().m)) return; // 季末珠紋：沒拿到的只列當月那一款
       if (it.pass && !own && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
       if (it.chairs && !own && !chairsOpen()) return; // 打通主線前不劇透
       if ((it.sealTri != null || it.sealMax != null) && !own && !featureOn('double')) return;
@@ -14665,6 +14816,77 @@
   function netSend(m) { if (net && net.tr) net.tr.send(m); }
   function netMyCos() { vsCosEnsure(); return save.vsCos.equip[0]; }
 
+  // ---- 自動配對（supabase/season.sql）：每 2 秒問一次伺服器；配到就用伺服器給的私密房號走原本的連線 ----
+  const SEEK_POLL_MS = 2000, SEEK_OFFER_S = 10, SEEK_AUTO_S = 40, SEEK_JOIN_MS = 12000;
+  let seek = null;
+  const netSeek = document.getElementById('netSeek');
+  function seekCard() { const mar = marbleById(save.vsLastMar) ? save.vsLastMar : save.equippedMarble; return { cos: { ...netMyCos() }, charms: vsMyLoadout(), souls: vsMySouls(), mar }; }
+  function seekStart() {
+    if (!netHasServer()) { netShow('menu'); return; }
+    seekStop(true);
+    netLeave(false);
+    const s = seek = { t0: performance.now(), first: true, busy: false, fails: 0 };
+    netShow('seek');
+    s.timer = setInterval(() => seekTick(s), 1000);
+    seekPoll(s);
+  }
+  function seekStop(quiet) {
+    const s = seek;
+    if (!s) return;
+    clearInterval(s.timer);
+    seek = null;
+    if (!quiet && save.ladder && save.ladder.id) ladderRpc('vs_queue_leave', { p_id: save.ladder.id, p_secret: save.ladder.secret || '' }).catch(() => {});
+  }
+  function seekTick(s) {
+    if (seek !== s) return;
+    const sec = Math.floor((performance.now() - s.t0) / 1000);
+    netSeek.querySelector('em').textContent = `${sec}`;
+    netHostBtn.classList.toggle('hidden', sec < SEEK_OFFER_S);
+    if (sec >= SEEK_OFFER_S) netDesc.textContent = L('替身由電腦操作，不算排位', '代打ちはCPU。ランク対象外', 'CPU-played, unranked');
+    if (sec >= SEEK_AUTO_S) { seekShadow(); return; }
+    if (sec % (SEEK_POLL_MS / 1000) === 0) seekPoll(s);
+  }
+  async function seekPoll(s) {
+    if (s.busy) return;
+    s.busy = true;
+    try {
+      const l = await ladderEnsure();
+      if (seek !== s) return;
+      const r = await ladderRpc('vs_queue_poll', { p_id: l.id, p_secret: l.secret || '', p_ver: VS_SIM_VER, p_new: s.first, p_card: s.first ? seekCard() : null });
+      s.first = false; s.fails = 0;
+      if (seek === s && r && r.status === 'matched') {
+        seekStop(true);
+        netStartCommon(r.role, r.room);
+        net.auto = performance.now();
+        netShow('found', { name: String(r.name || '').slice(0, 12), rating: Number(r.rating) || 0 });
+        sfxShowaJackpot(1);
+      }
+    } catch (e) {
+      if (seek !== s) return;
+      // 伺服器還沒裝 season.sql：退回房號
+      if (/ 404|Could not find/.test(String(e && e.message))) { seekStop(true); netShow('menu'); netDesc.textContent = L('自動配對還沒開放，先用房號', '自動マッチは準備中。部屋番号でどうぞ', 'Quick match is not open yet. Use a room code.'); return; }
+      if (++s.fails >= 4) { seekStop(true); netShow('msg', { title: L('連線失敗', '接続失敗', 'Connection failed'), desc: L('連不上伺服器，請確認網路後再試。', 'サーバーに接続できません。', 'Could not reach the server. Check your connection.') }); }
+    } finally { s.busy = false; }
+  }
+  // 等不到真人：拿別的玩家的配置給電腦打。不算排位、不收入場費
+  async function seekShadow() {
+    if (!seek || seek.leaving) return;
+    const s = seek;
+    s.leaving = true;
+    clearInterval(s.timer);
+    netHostBtn.classList.add('hidden');
+    let r = null;
+    try { const l = await ladderEnsure(); r = await ladderRpc('vs_shadow', { p_id: l.id, p_secret: l.secret || '' }); } catch (_) {}
+    if (seek !== s) return;
+    seekStop();
+    netModal.classList.add('hidden');
+    const rating = r ? Number(r.rating) || 1000 : (save.ladder && save.ladder.rating) || 1000;
+    const level = rating < 950 ? 'novice' : rating < 1200 ? 'skilled' : rating < 1500 ? 'master' : 'shihan';
+    const cd = r && r.card && typeof r.card === 'object' ? r.card : null;
+    startVersus(null, null, level, [vsMyLoadout(), (cd && Array.isArray(cd.charms) && cd.charms) || []], [vsMySouls(), (cd && cd.souls) || {}],
+      cd ? { name: String(r.name || '').slice(0, 12) || L('無名氏', '名無し', 'Anonymous'), cos: cd.cos, mar: cd.mar } : null);
+  }
+
   // 門牌上的四格數字；真正的輸入框透明疊在上面
   function paintNetDigits() {
     const v = String(netCodeInput.value || '').replace(/\D/g, '').slice(0, 4);
@@ -14679,8 +14901,10 @@
     netModal.classList.remove('hidden');
     setWood(netModal);
     netModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    const menu = state === 'menu';
-    netDoor.classList.toggle('hidden', state === 'msg');
+    const menu = state === 'menu', seeking = state === 'seek' || state === 'found';
+    netSeek.classList.toggle('hidden', !seeking);
+    netSeek.classList.toggle('found', state === 'found');
+    netDoor.classList.toggle('hidden', state === 'msg' || seeking);
     netDoor.classList.toggle('ask', menu);
     netJoinRow.classList.toggle('hidden', !menu);
     netHostBtn.classList.toggle('hidden', !menu);
@@ -14700,6 +14924,12 @@
     } else if (state === 'joining') {
       netTitle.textContent = L('敲門中…', '入室中…', 'Knocking…');
       netDesc.textContent = '';
+    } else if (seeking) {
+      const plate = (n, r) => { const t = ladderTier(r); return `<span class="seek-plate" style="--tc:${t.col}"><i>${L(t.zh, t.ja, t.en)}</i><b style="${rankNameStyle(n, 84, 25)}">${escHtml(n)}</b></span>`; };
+      netSeek.innerHTML = plate(ladderName(), (save.ladder && save.ladder.rating) || 1000) + (state === 'seek' ? `<em>0</em><span class="seek-plate blank"><b>？</b></span>` : `<em>VS</em>${plate(extra.name || L('無名氏', '名無し', 'Anonymous'), extra.rating)}`);
+      netTitle.textContent = state === 'seek' ? L('找對手中', '相手を探しています', 'Finding a rival') : L('找到了！', '見つかった！', 'Found one!');
+      netDesc.textContent = '';
+      netHostBtn.textContent = L('先跟替身打', '代打ちと対戦', 'Play a stand-in');
     } else if (state === 'msg') {
       netTitle.textContent = extra.title;
       netDesc.textContent = extra.desc;
@@ -14737,6 +14967,7 @@
       else if (net.role === 'host') netSend({ t: 'ping', id: net.id, ts: performance.now() });
       else netSend({ t: 'ping', id: net.id, lid: net.lid || null });
       if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) { netPeerLost(); return; }
+      if (net.auto && !net.peer && performance.now() - net.auto > SEEK_JOIN_MS) { seekStart(); return; } // 對方沒出現，重新排
       ladderStartCheck();
     }, 1000);
   }
@@ -14759,6 +14990,7 @@
   }
 
   function netPeerLost() {
+    if (net && net.auto && !net.peer) { seekStart(); return; }
     const wasGame = run && run.vs;
     const claim = ladderForfeitInfo();
     const selfUp = !!(net && net.tr && net.tr.up && net.tr.up()) && navigator.onLine !== false;
@@ -15001,15 +15233,16 @@
     stepLandings(dt);
   }
 
-  netHostBtn.addEventListener('click', () => netHost());
+  netHostBtn.addEventListener('click', () => { if (seek) seekShadow(); else netHost(); });
   netJoinBtn.addEventListener('click', () => netJoin(String(netCodeInput.value || '').trim()));
   netCodeInput.addEventListener('input', paintNetDigits);
   netCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') netJoin(String(netCodeInput.value || '').trim()); });
   netCloseBtn.addEventListener('click', () => {
     netModal.classList.add('hidden');
-    if (net && !net.peer) netLeave(false);
+    seekStop();
+    if (net && !net.peer) netLeave(!!net.auto); // 配到了才取消：通知對方別再等
   });
-  window.addEventListener('pagehide', () => netLeave(true));
+  window.addEventListener('pagehide', () => { seekStop(); netLeave(true); });
   // ===================== 帳號：匿名登入＋綁定 Google =====================
   // 不載入 supabase-js，直接呼叫 Supabase Auth 的 REST（專案維持零依賴）。
   // session 另存一個 key、不放進遊戲存檔：重置存檔不會弄丟帳號，日後的購買也跟著帳號走。
@@ -19645,7 +19878,7 @@
   });
   restartStageBtn.addEventListener('click', () => {
     if (!run) return;
-    if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null, run.vs ? run.vs.charms : null, run.vs ? run.vs.souls : null);
+    if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null, run.vs ? run.vs.charms : null, run.vs ? run.vs.souls : null, run.vs && run.vs.bot && run.vs.bot.shadow);
     else startStage(run.stage.id, run.mode, false, { tier: run.billTier });
   });
   modalRetryBtn.addEventListener('click', () => {
@@ -19781,6 +20014,7 @@
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,
+      seasonTitle, seasonAim, KAMON, vsCosItem, vsCosSanitize, vsCosOwned, vsBotName, vsBotMarble,
       VS_SIM_VER, VS_TOLL_PER_STAR, VS_EVENTS, VS_SHOT_STEPS, vsTrace, vsAim, vsZones, stepVsShow, vsPace, vsReviewAnalyze,
       GIFT_PART_BASE,
       // 帳號測試用
@@ -19806,6 +20040,7 @@
       logOpen();
       logFlush();
       walletSync().then(() => { if (!run && !hubView.classList.contains('hidden')) renderHub(); }).catch(() => {});
+      seasonCheck();
       if (back) openAccountSheet();
       if (save.week) weeklyFetch(); // 打過本週名台的人，開遊戲時順便看上週名次有沒有頭銜可拿
     })).catch(() => {});

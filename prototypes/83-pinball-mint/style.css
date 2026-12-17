@@ -5253,3 +5253,49 @@ html[data-lang="en"] .home-bounty.resume span { font-size: 15px; }
 .tier-goal u { margin-left: 4px; font-weight: 900; text-decoration: none; color: #241912; }
 .tier-goal b { flex: none; font-weight: 900; color: #a5332a; }
 .name-title[class*="nt-g_"] { --nt-bg: #d3a441; --nt-ink: #241912; --nt-line: rgba(36, 25, 18, 0.55); }
+
+/* ===== 自動配對與賽季（2026-12-17） ===== */
+/* 找對手：兩塊名札，對面那塊還沒寫名字 */
+.net-seek { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 22px 12px 20px; background: var(--wood-back) center / 100% 100%; border: 3px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 2px #8c621d, 0 5px 0 #160e0a; }
+.net-seek.hidden { display: none; }
+.net-seek em { min-width: 48px; font-family: var(--font-display); font-style: normal; font-size: 34px; font-weight: 900; color: #f7ebd2; font-variant-numeric: tabular-nums; }
+.seek-plate { display: flex; flex-direction: column; align-items: center; width: 78px; height: 150px; color: #1c0e06; background: var(--wood) center / 100% 100%; border-radius: 3px; box-shadow: 3px 5px 0 rgba(0, 0, 0, 0.45); }
+.seek-plate i { align-self: stretch; padding: 3px 0; font-size: 14px; font-style: normal; font-weight: 900; text-align: center; color: #fff3dc; background: var(--tc); border-radius: 3px 3px 0 0; filter: brightness(0.82); }
+.seek-plate b { flex: 1; display: grid; place-items: center; writing-mode: vertical-rl; font-family: var(--font-display); font-weight: 900; line-height: 1.1; }
+html[data-lang="en"] .seek-plate b { writing-mode: horizontal-tb; }
+.seek-plate.blank { transform-origin: 50% -8px; animation: seekSway 1.6s ease-in-out infinite; }
+.seek-plate.blank b { font-size: 44px; color: rgba(28, 14, 6, 0.45); }
+@keyframes seekSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .seek-plate.blank { animation: none; } }
+/* 排行榜上的「本季」一條 */
+.dm-season { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 12px; font-family: inherit; text-align: left; color: #f6ecd6; background: #3a1712; border: 0; border-top: 1px solid #7d4a2c; border-bottom: 1px solid #160e0a; cursor: pointer; }
+.dm-season > b { font-family: var(--font-display); font-size: 18px; font-weight: 900; color: #f5dc8c; white-space: nowrap; }
+.dm-season > span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; }
+.dm-season u { font-size: 17px; font-weight: 900; text-decoration: none; }
+.dm-season small { display: block; font-size: 12px; color: #e6d3ae; }
+.dm-season canvas { flex: none; width: 46px; height: 46px; }
+.bz-plate .name-title { margin: 2px 0 0; font-size: 11px; white-space: nowrap; }
+/* 季末頭銜：布牌配色跟位階走，前十名以上用紙底朱字 */
+.name-title[class*="nt-z_"] { --nt-bg: #4a5a3e; }
+.name-title[class*="nt-z_"][class$="_3"] { --nt-bg: #2f4a73; }
+.name-title[class*="nt-z_"][class$="_4"] { --nt-bg: #553561; }
+.name-title[class*="nt-z_"][class$="_5"] { --nt-bg: #7d261c; }
+.name-title[class*="nt-z_"][class$="_6"] { --nt-bg: #17120e; }
+.name-title[class*="nt-z_"][class$="_8"] { --nt-bg: #fbf3df; --nt-ink: #2f4a73; --nt-line: #2f4a73; }
+.name-title[class*="nt-z_"][class$="_9"] { --nt-bg: #fbf3df; --nt-ink: #a82b1f; --nt-line: #a82b1f; }
+/* 上季結果／季末獎：一張紙札 */
+.season-slip { padding: 18px 16px 14px; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 3px; box-shadow: 0 4px 0 #160e0a; }
+.season-slip p { margin: 12px 0 0; font-size: 14px; font-weight: 700; line-height: 1.5; color: #4f3c2d; text-align: center; }
+.season-rank { display: block; font-size: 22px; font-weight: 900; text-align: center; }
+.season-rank b { font-family: var(--font-display); font-size: 56px; line-height: 1.1; color: #a5332a; }
+.season-rank small { display: block; font-size: 15px; color: #4f3c2d; }
+.season-got { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; margin: 12px 0 0; padding: 12px 0 0; list-style: none; border-top: 2px dashed #8a6a3c; }
+.season-got li { display: grid; justify-items: center; font-size: 15px; }
+.season-got canvas { width: 84px; height: 84px; }
+.season-got small { font-size: 14px; font-weight: 900; }
+.season-list { margin: 0; padding: 0; list-style: none; }
+.season-list li { display: flex; align-items: center; justify-content: space-between; min-height: 46px; border-bottom: 1.5px dashed #c9a873; font-size: 15px; }
+.season-list li > b { font-size: 17px; font-weight: 900; }
+.season-list canvas { width: 60px; height: 60px; }
+.season-slip .season-list + p { font-size: 13px; text-align: left; }
+.dm-season em { font-style: normal; font-size: 14px; font-weight: 900; color: #f5dc8c; white-space: nowrap; }
