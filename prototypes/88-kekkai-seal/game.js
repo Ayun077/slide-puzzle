@@ -368,6 +368,7 @@
   const yokaiRuleText = document.getElementById('yokaiRuleText');
   const boardSvg = document.getElementById('boardSvg');
   const hintToast = document.getElementById('hintToast');
+  const globalToast = document.getElementById('globalToast');
 
   const playToolbar = document.getElementById('playToolbar');
   const victoryToolbar = document.getElementById('victoryToolbar');
@@ -411,6 +412,7 @@
   let undoStack = [];
   let strokeBeforeGrid = null;
   let strokeDirty = false;
+  let dragStartedOnCat = false;
   let appearCardActive = false;
   let clearedSet = loadCleared();
   let meta = loadMeta();
@@ -1862,6 +1864,7 @@
           // 數字寫在符紙上：符紙要吸到剛好這麼多條紅線才會生效（蓋上朱印）
           const fudaKey = `${lvl.id}:${r},${c}`;
           const fresh = clueCls === 'clue-satisfied' && !fudaStampedPrev.has(fudaKey);
+          if (fresh && rippleCell) triggerHaptic(10);
           if (clueCls === 'clue-satisfied') fudaStampedNow.add(fudaKey);
           const tiltAngle = (((r * 11 + c * 17 + (Number(lvl.id) || 1) * 5) % 13) - 6) * 0.5; // 每日／夜巡的 id 是字串，當成 1
           const fudaWrap = createSvgEl('g', {
@@ -2864,9 +2867,23 @@
     return grid.map((row) => row.slice());
   }
 
+  function hasPaintedNonDefault() {
+    if (!activeLevel || !grid.length) return false;
+    const lvl = activeLevel;
+    for (let r = 0; r < lvl.rows; r++) {
+      for (let c = 0; c < lvl.cols; c++) {
+        if (grid[r][c] !== defaultCellVal(lvl, r, c)) return true;
+      }
+    }
+    return false;
+  }
+
   function updateUndoBtn() {
     if (!undoBtn) return;
-    undoBtn.disabled = isWon || undoStack.length === 0;
+    const canUndo = undoStack.length > 0;
+    const canReset = !isWon && hasPaintedNonDefault();
+    undoBtn.disabled = isWon || (!canUndo && !canReset);
+    undoBtn.classList.toggle('reset-only', !canUndo && canReset);
   }
 
   function pushUndo(snap) {
@@ -2941,7 +2958,10 @@
     undoBtn.addEventListener('pointerup', () => {
       const wasHolding = !!holdTimer;
       clearHold();
-      if (!didLongPress && wasHolding) performUndo();
+      if (!didLongPress && wasHolding) {
+        if (undoStack.length > 0) performUndo();
+        else if (hasPaintedNonDefault()) showHintToast('沒有上一步可復原；長按可重設盤面。');
+      }
       didLongPress = false;
     });
     undoBtn.addEventListener('pointercancel', () => {
@@ -3048,6 +3068,7 @@
       dragTargetVal = e.button === 2 ? 2 : (cur === 1 ? 2 : 1);
     } else if (e.button === 2) dragTargetVal = cur === 2 ? 0 : 2;
     else dragTargetVal = (cur + 1) % 3;
+    dragStartedOnCat = isCatCell(activeLevel, cell.r, cell.c);
     strokeBeforeGrid = cloneGrid();
     strokeDirty = false;
     isDragging = true;
@@ -3061,13 +3082,17 @@
     const cell = getCellFromPointer(e);
     if (!cell) return;
     if (memoDrag) applyMarkValue(cell.r, cell.c, dragTargetVal);
-    else applyCellValue(cell.r, cell.c, dragTargetVal);
+    else {
+      if (!dragStartedOnCat && isCatCell(activeLevel, cell.r, cell.c)) return;
+      applyCellValue(cell.r, cell.c, dragTargetVal);
+    }
   });
 
   function endDrag() {
     if (!isDragging) return;
     isDragging = false;
     memoDrag = false;
+    dragStartedOnCat = false;
     if (strokeDirty && strokeBeforeGrid) {
       pushUndo(strokeBeforeGrid);
     }
@@ -3524,12 +3549,14 @@
     // 紅線還沒閉合時發動不扣分也不扣靈火
     if (!res.hasEdges || !res.singleLoop) {
       Audio.playError();
+      triggerHaptic([28, 30, 28]);
       setSumimaruMood('shock', 850, 'board');
       showHintToast(res.failReason);
       return;
     }
 
     Audio.playError();
+    triggerHaptic([28, 30, 28]);
     errorFlashCells = res.badCells;
     renderBoard();
     setSumimaruMood('shock', 850, 'board');
@@ -3930,21 +3957,32 @@
   }
 
   function showHintToast(msg) {
-    hintToast.textContent = msg;
-    hintToast.classList.add('visible');
+    const useGlobal = appShell.classList.contains('hidden') || !!document.querySelector('.overlay.open');
+    const target = (useGlobal && globalToast) ? globalToast : hintToast;
+    const other = target === globalToast ? hintToast : globalToast;
+    if (other) other.classList.remove('visible');
+    if (target) {
+      target.textContent = msg;
+      target.classList.add('visible');
+    }
     if (hintTimer) clearTimeout(hintTimer);
     // 天眼通的說明比較長：字多就留久一點
-    hintTimer = setTimeout(() => hintToast.classList.remove('visible'), Math.max(3800, msg.length * 140));
+    hintTimer = setTimeout(() => {
+      if (hintToast) hintToast.classList.remove('visible');
+      if (globalToast) globalToast.classList.remove('visible');
+    }, Math.max(3800, msg.length * 140));
   }
 
   function hideHintToast() {
-    hintToast.classList.remove('visible');
+    if (hintToast) hintToast.classList.remove('visible');
+    if (globalToast) globalToast.classList.remove('visible');
     if (hintTimer) clearTimeout(hintTimer);
   }
 
   // Non-blocking Victory Sequence + Magatama Rewards
   function triggerVictory() {
     isWon = true;
+    triggerHaptic([18, 35, 28]);
     if (Platform) {
       Platform.gameplayStop();
       Platform.happytime();
@@ -6453,10 +6491,14 @@
     setTimeout(() => el.remove(), 700);
   }
 
-  function catPokeHaptic(ms) {
+  function triggerHaptic(pattern) {
     try {
-      if (navigator.vibrate && !Audio.isMuted()) navigator.vibrate(ms);
+      if (navigator.vibrate && !Audio.isMuted()) navigator.vibrate(pattern);
     } catch (err) { /* 不支援就算了 */ }
+  }
+
+  function catPokeHaptic(ms) {
+    triggerHaptic(ms);
   }
 
   let lastCatPokeAt = 0;
@@ -8725,23 +8767,15 @@
   hideYokaiAppear();
   showHome();
 
-  // 初次登入遊戲：在紅線事務所播放開場劇情提要
+  // 初次登入遊戲：簡短開場後直接進第一關練習，30 秒內摸到核心玩法
   const FIRST_LOGIN_SYNOPSIS = [
     {
       speaker: '00:00・紅線事務所',
-      text: '舊城區暗巷裡的除靈鋪「紅線事務所」只在午夜營業。上禮拜，神社裡那本封著百隻妖怪的古卷《百鬼錄》被撕開一道口子，城裡的妖怪開始一批一批鬧了起來。'
+      text: '封著百隻妖怪的《百鬼錄》深夜被撕開一道口子，委託機吐出整疊求救訊號。'
     },
     {
       speaker: '式神・墨丸',
-      text: '「別睡了主人！桌上的委託機已經瘋狂吐出成疊求救訊號，全城都開始鬧鬼了。我聞到九尾狐火的氣味……咱們順著妖氣，把牠們一隻一隻抓回書裡！」'
-    },
-    {
-      speaker: '式神・墨丸',
-      text: '「你負責用『注連紅線』把妖怪圈進結界收服，我會在現場盯著牠們的位置。記住——千萬別手滑把我也封進紅線裡！」'
-    },
-    {
-      speaker: '00:02・紅線事務所',
-      text: '「第一封求救委託來自深夜的末班電鐵月台。準備好後，點擊『接取委託』，展開今晚的百鬼封印吧。」'
+      text: '「主人，拿起紅線把妖怪圈進結界吧！記住——千萬別手滑把我也封進紅線裡！」'
     }
   ];
   let prologueSeen = false;
@@ -8750,10 +8784,14 @@
     playStorySlides(FIRST_LOGIN_SYNOPSIS, {
       chapter: 1,
       bg: 'office',
-      skipLabel: '略過提要',
-      nextLabel: '進入事務所',
+      skipLabel: '先回事務所',
+      nextLabel: '開始新手練習',
+      onSkip: () => {
+        try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
+      },
       onFinish: () => {
         try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
+        showGame(0, false);
       }
     });
   }
