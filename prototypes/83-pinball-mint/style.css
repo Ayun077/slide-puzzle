@@ -2916,10 +2916,6 @@ html[data-lang="ja"] .b-tab::before {
 
 /* 送禮視窗 */
 /* 手頭零件「升★」捷徑：盤面上這款只有一個時出現 */
-.part-quick-up { position: absolute; top: -7px; left: -5px; z-index: 2; padding: 1px 4px; font-size: 10px; font-weight: 900; line-height: 1.3; color: #fff8ea; background: linear-gradient(180deg, #d04a3a, #8a231c); border: 1.5px solid #1a100b; border-radius: 3px; box-shadow: 0 1px 0 #1a100b; cursor: pointer; animation: partQuickUp 1.4s ease-in-out infinite; }
-.part-quick-up:active { transform: translateY(1px); }
-@keyframes partQuickUp { 0%, 100% { box-shadow: 0 1px 0 #1a100b, 0 0 0 rgba(245, 220, 140, 0); } 50% { box-shadow: 0 1px 0 #1a100b, 0 0 8px rgba(245, 220, 140, 0.95); } }
-@media (prefers-reduced-motion: reduce) { .part-quick-up { animation: none; } }
 /* 關卡列表跑版（2026-12-08）：容器高度固定時格線會把 min-height:0 的列壓扁，風景圖溢出蓋住下面的關卡卡片 → 每列依內容撐高、整頁捲動 */
 .hub-content.stages-layout:not(.map-layout) > * { min-height: auto; }
 
@@ -3089,7 +3085,7 @@ span.ingot-fly { border-radius: 4px; background: linear-gradient(180deg, #ffe28a
 }
 .sign-key::after { content: ""; position: absolute; inset: -3px -4px; }
 .sign-key:active { background: rgba(201, 151, 59, 0.25); }
-.parlor-bg:has(#hubView:not(.hidden)) #openGuideBtn,
+.strip-right #openGuideBtn,
 .parlor-bg:has(#hubView:not(.hidden)) #settingsBtn { display: none; }
 
 /* 制霸頭銜：朱漆底金邊 */
@@ -3883,7 +3879,7 @@ html[data-lang="ja"] .pass-stamp.go, html[data-lang="en"] .pass-stamp.go { font-
 
 /* ===== 對戰外觀（2026-12-15）：暖簾、舞台、貨盤 ===== */
 .look { padding: 0 8px 9px; background: var(--wood-back) center / 160px; border: 3px solid #160e0a; border-radius: 6px; box-shadow: inset 0 0 0 2px #8c621d; }
-.look-noren { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin: 0 -3px; border-top: 8px solid #c08a45; box-shadow: 0 -2px 0 #160e0a; }
+.look-noren { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin: 0 -3px; border-top: 8px solid #c08a45; box-shadow: 0 -2px 0 #160e0a; }
 .look-noren button { min-width: 0; height: 46px; padding: 0 2px 4px; font-family: var(--font-display); font-size: 18px; font-weight: 900; color: #f7ebd2; background: linear-gradient(90deg, rgba(0, 0, 0, 0.25), transparent 22% 80%, rgba(0, 0, 0, 0.25)), #24406b; border: 2px solid #160e0a; border-top: 0; border-radius: 0 0 5px 5px; cursor: pointer; }
 .look-noren button.on { height: 54px; color: #fff3dc; background-color: #b8332a; text-decoration: underline 3px #f0d078; text-underline-offset: 5px; }
 /* 舞台：聚光燈＋木地板 */
@@ -5316,3 +5312,82 @@ html[data-lang="en"] .seek-plate b { writing-mode: horizontal-tb; }
 .season-list canvas { width: 60px; height: 60px; }
 .season-slip .season-list + p { font-size: 13px; text-align: left; }
 .dm-season em { font-style: normal; font-size: 14px; font-weight: 900; color: #f5dc8c; white-space: nowrap; }
+
+/* ===== 介面修整（2026-12-17）：升星大按鈕、小物紙條、設定頁固定底列、預告卡、地圖熱區 ===== */
+.part-up-mark { position: absolute; top: 0; left: 1px; font-style: normal; font-size: 15px; line-height: 1; color: #c8342b; -webkit-text-stroke: 3px #fff8ea; paint-order: stroke; pointer-events: none; }
+.star-up-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; min-width: 88px; min-height: 40px; justify-content: center; padding: 0 12px; font-family: var(--font-display); font-size: 17px; font-weight: 900; color: #fff3dc; background: #a5332a; border: 2px solid #160e0a; border-radius: 5px; box-shadow: inset 0 -4px 0 #6d1a15, 0 2px 0 #160e0a; cursor: pointer; white-space: nowrap; }
+.star-up-btn.hidden { display: none; }
+.star-up-btn b { font-size: 14px; letter-spacing: -1px; color: #ffd766; }
+.star-up-btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #6d1a15; }
+.drawer-bar:has(.star-up-btn:not(.hidden)) .drawer-hint em { display: none; }
+html[data-lang="en"] .star-up-btn { font-size: 14px; }
+.game-view .relic-chip { position: relative; min-width: 30px; min-height: 30px; justify-content: center; cursor: pointer; }
+.game-view .relic-chip .charm-ico { width: 29px; height: 29px; }
+.game-view .relic-chip::after { content: ''; position: absolute; inset: -6px -4px; }
+.game-view .relic-chip .ui-ico { width: 20px; height: 20px; }
+.perk-tip { position: absolute; z-index: 12; top: 8px; left: 8px; right: 8px; display: flex; align-items: center; gap: 11px; padding: 9px 13px; font-family: inherit; text-align: left; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #d9ae55, 0 4px 0 #160e0a; cursor: pointer; }
+.perk-tip.hidden { display: none; }
+.perk-pic { flex: 0 0 auto; display: grid; place-items: center; }
+.perk-pic .charm-ico, .perk-pic .ui-ico { width: 42px; height: 42px; margin: 0; }
+.perk-tip b { display: block; font-family: var(--font-display); font-size: 18px; font-weight: 900; color: #a5332a; }
+.perk-tip small { display: block; margin-top: 1px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.show-tray.radio-tray { display: flex; flex-direction: column; overflow: hidden; padding-left: 0; padding-right: 0; }
+.radio-scroll { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 2px 8px 6px; scrollbar-width: none; }
+.radio-scroll::-webkit-scrollbar { display: none; }
+.radio-tray .show-actions { flex: none; padding: 0 8px; }
+@media (max-height: 760px) {
+  .radio-grille { height: 64px; } .radio-slips { margin-top: 21px; gap: 7px; } .radio-slip { min-height: 44px; } .radio-tray .show-actions { margin-top: 10px; }
+}
+.preview-steps { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 2px 0 13px; }
+.preview-steps i:not(.ui-ico) { width: 17px; height: 17px; border: 2px solid #241912; border-radius: 50%; background: #ecd9b0; }
+.preview-steps i.on:not(.ui-ico) { background: #c8342b; }
+.preview-steps .ui-ico { width: 23px; height: 23px; color: #a5332a; }
+.gauge { display: inline-flex; gap: 4px; vertical-align: middle; }
+.gauge i { width: 19px; height: 11px; border: 1.5px solid #241912; border-radius: 2px; background: #ecd9b0; }
+.gauge i.on { background: #a5332a; }
+.plate-hit path, .plate-hit circle { fill: transparent; stroke: transparent; stroke-width: 34px; stroke-linejoin: round; pointer-events: all; cursor: pointer; }
+.plate-hit circle { stroke-width: 0; }
+.svg-plate.pressed { transform: translateY(5px); filter: brightness(1.25); }
+
+/* ===== 展示名札（2026-12-17）：底板是款式，上面貼米白名條 ===== */
+.mei { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 11px; width: 100%; max-width: 320px; aspect-ratio: 320 / 172; margin: 0 auto; padding: 18px 20px 18px 17px; background: center / 100% 100% no-repeat; border: 2px solid #160e0a; border-radius: 7px; box-shadow: 0 6px 0 #160e0a, 0 13px 18px rgba(0, 0, 0, 0.45); }
+.mei-ball { display: grid; place-items: center; width: 92px; height: 92px; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 50%; }
+.mei-ball canvas { width: 86px; height: 86px; }
+.mei-slip { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; min-width: 0; padding: 9px 7px 8px; text-align: center; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 2px; }
+.mei-slip > b { max-width: 100%; overflow: hidden; white-space: nowrap; font-family: var(--font-display); font-weight: 900; line-height: 1.15; }
+.mei-gap { height: 1px; }
+.mei-tier { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.mei-tier i { padding: 1px 8px 2px; font-family: var(--font-display); font-size: 15px; font-style: normal; font-weight: 900; color: #fff3dc; border-radius: 2px; }
+.mei-tier small { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+html[data-lang="en"] .mei-tier i, html[data-lang="en"] .mei-tier small { font-size: 12px; }
+.plate-modal { z-index: 62; }
+.plate-hang { position: relative; padding-top: 34px; animation: meiDrop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15); transform-origin: 50% 0; }
+.plate-hang::before, .plate-hang::after { content: ''; position: absolute; top: -14px; width: 4px; height: 52px; background: #c8342b; border: 1px solid #5c120d; }
+.plate-hang::before { left: 24%; }
+.plate-hang::after { right: 24%; }
+.plate-tip { min-height: 20px; margin: 17px 0 0; font-size: 14px; font-weight: 700; color: #f0d8ac; text-align: center; }
+.plate-tip:empty { display: none; }
+@keyframes meiDrop { from { transform: translateY(-60px) rotate(-3deg); opacity: 0; } }
+.plate-duel { position: absolute; inset: 0; z-index: 63; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 14px; overflow: hidden; font-family: inherit; background: rgba(15, 8, 4, 0.93); border: 0; cursor: pointer; }
+.plate-duel > strong { font-family: var(--font-display); font-size: 44px; font-weight: 900; line-height: 1; color: #f7ebd2; animation: meiStamp 0.35s 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.duel-side { position: relative; width: 100%; max-width: 320px; }
+.duel-side.foe { animation: meiFromR 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.duel-side.me { animation: meiFromL 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.duel-tag { position: absolute; z-index: 1; top: -11px; right: 10px; padding: 2px 10px; font-size: 14px; font-weight: 900; color: #241912; background: #f0d078; border: 2px solid #160e0a; border-radius: 2px; }
+@keyframes meiFromR { from { transform: translateX(110%); } }
+@keyframes meiFromL { from { transform: translateX(-110%); } }
+@keyframes meiStamp { from { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .plate-hang, .duel-side.foe, .duel-side.me, .plate-duel > strong { animation: none; } }
+.look-stage.at-plate { height: 216px; }
+.look-stage.at-plate .mei { max-width: 290px; }
+.look-stage .mei-ball canvas { width: 86px; }
+.look-tray.of-plate { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.look-mei { display: block; width: 92px; max-width: 100%; aspect-ratio: 320 / 172; background: center / 100% 100%; border: 1.5px solid #160e0a; border-radius: 4px; }
+.bz-plate[data-mei], .bz-col[data-mei], .fr-line[data-code] .fr-who, .fr-line[data-code] .fr-stamp, .dm-top { cursor: pointer; }
+.bz-col[data-mei]:active, .bz-plate[data-mei]:active, .fr-who:active { filter: brightness(0.88); }
+.dm-top { position: relative; }
+.dm-mei { position: absolute; top: 9px; right: 10px; font-size: 14px; font-weight: 900; color: #f5dc8c; }
+/* 小物紙條要蓋在教學牌上面；有升星鈕時說明讓位；局內只剩一顆齒輪，放大好按 */
+.perk-tip { z-index: 40; }
+.drawer-bar:has(.star-up-btn:not(.hidden)) .drawer-hint span { display: none; }
+.strip-right #settingsBtn { min-width: 40px; min-height: 34px; align-items: center; justify-content: center; }

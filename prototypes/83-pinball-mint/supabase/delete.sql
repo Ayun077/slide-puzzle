@@ -4,7 +4,7 @@
 --
 -- Google Play 規定：遊戲能建立帳號，就要讓玩家在遊戲裡自己刪除帳號與相關資料。
 -- sp_delete_account() 只刪「呼叫的人自己」的資料：
---   * 排位名札與戰績（vs_players；vs_reports、vs_starts 會跟著一起刪）
+--   * 排位名札與戰績（vs_players；vs_reports、vs_starts、vs_cards、vs_plates 會跟著一起刪）
 --   * 御用金、帳本、擁有物、好友、送禮紀錄、好友碼、房號（sp_*）
 --   * 無盡千本紀錄（endless_scores）
 --   * 本週名台成績（weekly_scores）、遊玩紀錄（sp_runlog）

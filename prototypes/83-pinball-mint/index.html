@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=161" />
+  <link rel="stylesheet" href="./style.css?v=162" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -187,6 +187,7 @@
           <div class="drawer-left">
             <div class="drawer-bar">
               <span id="drawerHint" class="drawer-hint"></span>
+              <button id="starUpBtn" class="star-up-btn hidden" type="button"></button>
               <button id="starterSwapBtn" class="wrench-btn hidden" type="button">換一批</button>
               <button id="wrenchBtn" class="wrench-btn" type="button">拔釘 1</button>
             </div>
@@ -271,6 +272,7 @@
       <!-- 設定：一台木殼收音機。語言＝選台刻度、音量＝轉鈕、開關＝撥桿 -->
       <div id="settingsModal" class="modal show-modal hidden">
         <div class="show-tray radio-tray">
+          <div class="radio-scroll">
           <div class="radio">
             <div class="radio-grille"><h2 id="settingsTitle">設定</h2></div>
             <div class="radio-dial">
@@ -305,6 +307,7 @@
             <button id="musicMenuBtn" class="radio-slip" type="button"></button>
             <button id="openNameFromSetBtn" class="radio-slip" type="button"></button>
             <button id="accountBtn" class="radio-slip hidden" type="button"></button>
+          </div>
           </div>
           <div class="show-actions">
             <button id="resetSaveBtn" class="show-btn ghost" type="button">清空存檔</button>
@@ -506,6 +509,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=4"></script>
-  <script src="./game.js?v=230"></script>
+  <script src="./game.js?v=231"></script>
 </body>
 </html>
