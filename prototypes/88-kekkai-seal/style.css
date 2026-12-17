@@ -9363,3 +9363,46 @@ html, body {
 .gaiden-paw-seal em {
   font-style: normal;
 }
+
+/* =========================================================
+   2026-12-18: Sumimaru Companion Life & Second Key Aura
+   ========================================================= */
+.home-cat-gift {
+  position: absolute;
+  right: 122px;
+  bottom: 20px;
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 224, 148, 0.85);
+  background: radial-gradient(circle at 35% 32%, #fff3c4 0%, #f3b54a 45%, #b8232c 100%);
+  color: #fffbe6;
+  box-shadow: 0 4px 12px rgba(243, 181, 74, 0.55), 0 0 0 3px rgba(184, 35, 44, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: giftBob 2.2s ease-in-out infinite;
+}
+.home-cat-gift.hidden {
+  display: none;
+}
+.home-cat-gift .gift-glint {
+  font-size: 16px;
+  line-height: 1;
+  text-shadow: 0 1px 4px rgba(120, 20, 20, 0.55);
+}
+@keyframes giftBob {
+  0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 4px 12px rgba(243, 181, 74, 0.55), 0 0 0 3px rgba(184, 35, 44, 0.18); }
+  50% { transform: translateY(-4px) scale(1.06); box-shadow: 0 7px 16px rgba(255, 214, 120, 0.8), 0 0 0 5px rgba(255, 214, 120, 0.25); }
+}
+
+.home-cat.second-key-glow .sumimaru-tails {
+  animation: secondKeyGlow 2.8s ease-in-out infinite;
+}
+@keyframes secondKeyGlow {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(212, 72, 72, 0.45)) drop-shadow(0 0 6px rgba(255, 208, 118, 0.35)); }
+  50% { filter: drop-shadow(0 0 8px rgba(235, 76, 82, 0.85)) drop-shadow(0 0 14px rgba(255, 218, 132, 0.7)); }
+}

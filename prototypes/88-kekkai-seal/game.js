@@ -269,6 +269,7 @@
   const homeCaseCat = document.getElementById('homeCaseCat');
   const homeCatBubble = document.getElementById('homeCatBubble');
   const homeCatFurniture = document.getElementById('homeCatFurniture');
+  const homeCatGift = document.getElementById('homeCatGift');
   const homeCatTray = document.getElementById('homeCatTray');
   const catBondPill = document.getElementById('catBondPill');
   const catFeedPop = document.getElementById('catFeedPop');
@@ -421,6 +422,15 @@
   let stuckNudged = false;
   let clearedSet = loadCleared();
   let meta = loadMeta();
+  const reunionDays = meta.lastVisitAt ? Math.floor((Date.now() - meta.lastVisitAt) / 86400000) : 0;
+  let reunionShown = false;
+  let timeGreetingShown = false;
+  let stageStartAt = 0;
+  let stageUndoCount = 0;
+  let stageCircledSumimaru = false;
+  let lastStageMemory = null;
+  meta.lastVisitAt = Date.now();
+  saveMeta();
   migrateLegacyProgress();
   // 御朱印帳是後來加的：舊存檔至少補上最後一次蓋印的那天
   if (!meta.daily.history || typeof meta.daily.history !== 'object') meta.daily.history = {};
@@ -534,7 +544,7 @@
       magatama: 0,
       shrine: { stele: 0, shoin: 0, kura: 0, ema: 0 },
       items: { revive: 0, katashiro: 0, kagami: 0, shio: 0, dango: 0, catnip: 0 },
-      cat: { bond: 0, pets: 0, fed: 0, buff: null },
+      cat: { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' },
       daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [] },
       // lamps：曾點亮到第幾盞（決定可選的出發點）；paid：今天哪幾夜領過；run：走到一半的那一趟（night.js 的狀態）
       // tier：開放到幾更；partnerLamps：跟每隻搭檔點過幾盞燈；fuStat：夜符解鎖進度；fuSeen：帶過哪些夜符
@@ -549,7 +559,8 @@
       gaiden: [],
       clients: [], // 已領過謝禮的委託人
       perks: { noAds: false },
-      paidTokens: [] // 已入帳的勾玉交易代碼（最近 30 筆），補發時用來去重
+      paidTokens: [], // 已入帳的勾玉交易代碼（最近 30 筆），補發時用來去重
+      lastVisitAt: 0
     };
     try {
       const raw = localStorage.getItem(META_KEY);
@@ -585,7 +596,8 @@
         gaiden: Array.isArray(parsed.gaiden) ? parsed.gaiden : [],
         clients: Array.isArray(parsed.clients) ? parsed.clients : [],
         perks: { noAds: !!(parsed.perks && parsed.perks.noAds) },
-        paidTokens: Array.isArray(parsed.paidTokens) ? parsed.paidTokens.slice(-PAID_TOKENS_MAX) : []
+        paidTokens: Array.isArray(parsed.paidTokens) ? parsed.paidTokens.slice(-PAID_TOKENS_MAX) : [],
+        lastVisitAt: Number(parsed.lastVisitAt) || 0
       };
     } catch {
       return def;
@@ -1306,6 +1318,9 @@
     strokeDirty = false;
     lastProgressAt = Date.now();
     stuckNudged = false;
+    stageStartAt = Date.now();
+    stageUndoCount = 0;
+    stageCircledSumimaru = false;
     if (hintBtn) hintBtn.classList.remove('stuck-glow');
     if (shareDailyBtn) shareDailyBtn.classList.add('hidden');
     if (!isEndlessMode && !isDrill() && !isCatalogMode) restoreBoardDraft();
@@ -1339,6 +1354,13 @@
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
+    } else if (isEndlessMode && endlessRun && endlessRun.partner && endlessRun.partner.id === 'nekomata' && !endlessRun.night.odd && !endlessRun.night.grid) {
+      const banter = [
+        '貓又：「別跟太緊啊黑貓，今晚的燈歸我點。」／墨丸：「誰跟妳一樣毛躁！別拖本貓後腿！」',
+        '墨丸：「喂，雙尾的前輩，這條巷子的妖氣往左飄喔。」／貓又：「用不著你提醒，小鬼。」'
+      ];
+      catDialogueText.textContent = banter[endlessRun.stage % banter.length];
+      catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (isEndlessMode && endlessRun.night.odd && !endlessRun.night.grid) {
       const odd = Night.ODD_BY_ID[endlessRun.night.odd];
       catDialogueText.textContent = `「${odd.name}：${odd.desc}。」`;
@@ -1352,6 +1374,14 @@
       localStorage.setItem(SEAL_SEEN_KEY, '1');
       catDialogueText.textContent = '「每日急件改成蓋朱印了。發動失敗、用天眼通都算一次失誤：零失誤三枚，兩次以內兩枚，再多就一枚。只算今天第一次封印，退出重來也照樣記帳喔。」';
       catDialogueBar.classList.remove('hidden', 'collapsed');
+    } else if (!isDailyMode && !isEndlessMode && !isDrill() && ((lvl.chapter === 4) || (lvl.yokai && ['kasa', 'mokugyo', 'kotofurunushi', 'ungaikyo', 'chochin', 'bakezori', 'kameosa'].includes(lvl.yokai.id)))) {
+      const eraLines = [
+        '「七十年前連這東西都還算新的，現在怎麼全變成付喪神了……」',
+        '「老物件住久了就會長出脾氣，這點倒是七十年都沒變。」'
+      ];
+      catDialogueText.textContent = eraLines[(lvl.id || 0) % eraLines.length];
+      catDialogueBar.classList.remove('hidden');
+      catDialogueBar.classList.add('collapsed');
     } else {
       catDialogueBar.classList.add('hidden');
     }
@@ -2977,6 +3007,7 @@
   function performUndo() {
     if (isWon || !undoStack.length) return;
     grid = undoStack.pop();
+    stageUndoCount++;
     errorFlashCells.clear();
     Audio.playClear();
     markBoardProgress();
@@ -3106,6 +3137,7 @@
     if (catHit && newVal === 1) {
       const firstCat = (lvl.cats || [])[0];
       const isSumimaru = firstCat && firstCat[0] === r && firstCat[1] === c;
+      if (isSumimaru) stageCircledSumimaru = true;
       pokedCatKey = `${r},${c}`;
       if (pokedCatTimer) clearTimeout(pokedCatTimer);
       pokedCatTimer = setTimeout(() => {
@@ -4233,6 +4265,13 @@
       if (flawless && !meta.flawlessYokai.includes(v.yokai.id)) meta.flawlessYokai.push(v.yokai.id);
     });
     if (flawless && !isDailyMode && !isEndlessMode && !isCatalogMode && !meta.flawless.includes(lvl.id)) meta.flawless.push(lvl.id);
+    lastStageMemory = {
+      circledSumimaru: stageCircledSumimaru,
+      flawless,
+      fast: (Date.now() - stageStartAt) <= 30000,
+      manyUndos: stageUndoCount >= 5,
+      nekomataPartner: !!(isEndlessMode && endlessRun && endlessRun.partner && endlessRun.partner.id === 'nekomata')
+    };
     saveMeta();
 
     document.body.classList.add('purified-mode');
@@ -4669,6 +4708,10 @@
     const nextMuted = !Audio.isMuted();
     Audio.setMuted(nextMuted);
     syncAudioUI();
+    if (nextMuted && homeScreen && !homeScreen.classList.contains('hidden')) {
+      setSumimaruMood('shock', 1000, 'home');
+      showHomeCatLine('「喂！把聲音關掉我就不能喵了嗎！？……好吧，那本貓就用眼神瞪你。」');
+    }
   }
 
   if (homeSoundBtn) homeSoundBtn.addEventListener('click', toggleSound);
@@ -5650,6 +5693,8 @@
     if (homeMagatamaVal) homeMagatamaVal.textContent = String(meta.magatama);
     updateCatTrayUI();
     updateHomeCoach();
+    updateHomeCatGift();
+    if (homeCaseCat) homeCaseCat.classList.toggle('second-key-glow', clearedSet.size >= 30 || !!(meta.endless && meta.endless.run));
     renderHomeFurniture();
     syncSumimaruAccessories();
     homeZukanCount.textContent = `${sealedCount} / ${YOKAI_CATALOG.length}`;
@@ -5838,7 +5883,10 @@
     any: [
       '「委託機又在吐紙條了，主人，該出門了。」',
       '「這一卷還有幾頁是空的，今晚補上幾隻吧。」',
-      '「紅線帶了嗎？本貓的罐頭錢全靠你了。」'
+      '「紅線帶了嗎？本貓的罐頭錢全靠你了。」',
+      '「街角那個發光的鐵盒子……七十年前哪有自動販賣機這種東西啊。」',
+      '「主人一直滑的那塊玻璃板是什麼？比《百鬼錄》還會吸人眼神耶。」',
+      '「地鐵閘門嘟一聲就放人過了，以前要進結界還得對暗號呢。」'
     ],
     cleared: [
       '「百鬼錄都封好了！順便去每日急件賺點勾玉吧？」',
@@ -6033,6 +6081,72 @@
     }, 5200);
   }
 
+  const CAT_ACC_LINES = {
+    acc_ribbon: {
+      equip: '「小鈴綁的蝴蝶結……走路叮噹響的，別一直盯著看！」',
+      home: ['「小鈴送的紅白結，其實還挺配本貓的黑毛吧？」']
+    },
+    acc_raincoat: {
+      equip: '「唔……穿這件黃雨衣耳朵都悶住了，下完雨立刻脫掉喔！」',
+      home: ['「穿著小黃雨衣連水窪都不怕了……才怪，本貓還是討厭淋濕。」']
+    },
+    acc_foxmask: {
+      equip: '「側戴狐面叫作辦案偽裝，才不是在學稻荷巷那些狐狸！」',
+      home: ['「戴上這張小狐面，連九尾的眼線都認不出本貓吧。」']
+    },
+    acc_glasses: {
+      equip: '「老宮司的眼鏡一直滑下來啦……咳，不過看起來是不是挺有學問？」',
+      home: ['「老宮司以前就是戴這副眼鏡改符紙的。……別動，滑下來本貓自己推。」']
+    },
+    acc_kabuto: {
+      equip: '「廢符紙摺的武士兜，戴起來還蠻威風的嘛！」',
+      home: ['「用紙摺頭盔當鎧甲，這就是現代結界師的節約精神吧。」']
+    },
+    acc_nekomata: {
+      equip: '「七十年前的雙尾青火……哼，別被本貓本來的樣子嚇到了。」',
+      home: ['「用原本的姿態待在事務所，空氣都涼快起來了呢。」']
+    }
+  };
+
+  function isFullMoonNow(d = new Date()) {
+    const synodic = 29.53058867;
+    const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const days = (d.getTime() - ref) / 86400000;
+    const phase = ((days % synodic) + synodic) % synodic / synodic;
+    return phase >= 0.45 && phase <= 0.55;
+  }
+
+  function getTimeGreetingLine(d = new Date()) {
+    const h = d.getHours();
+    if (h >= 0 && h <= 4) return '「都凌晨了還在巡夜啊？主人真勤勞……等下分你一半柴魚片好了。」';
+    if (h >= 5 && h <= 16) return '「還沒到午夜怎麼就叫醒本貓？……算了，白天也有白天要擦的書櫃嘛。」';
+    if (h >= 17 && h <= 19) return '「傍晚的風起囉，紅線跟符紙點一點，準備開張吧。」';
+    return '「午夜事務所開門了。今晚的第一聲鈴響會是哪隻妖怪呢？」';
+  }
+
+  function updateHomeCatGift() {
+    if (!homeCatGift) return;
+    const show = clearedSet.size >= 1 && (!meta.cat || meta.cat.giftDate !== getTodayKey());
+    homeCatGift.classList.toggle('hidden', !show);
+  }
+
+  if (homeCatGift) {
+    homeCatGift.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
+      if (meta.cat.giftDate === getTodayKey()) return;
+      meta.cat.giftDate = getTodayKey();
+      const bonus = 12 + Math.floor(Math.random() * 9);
+      meta.magatama += bonus;
+      saveMeta();
+      updateHomeUI();
+      if (Audio && Audio.playHint) Audio.playHint();
+      setSumimaruMood('happy', 1200, 'home');
+      spawnCatFloatIcon('+✦', homeCatGift);
+      showHomeCatLine(`「哼，剛才在巷口撿到這幾顆勾玉（+${bonus}），拿去買罐頭……不對，拿去充公用！」`);
+    });
+  }
+
   function updateHomeCatBubble(isPoke = false, zone = '') {
     if (!homeCatBubble) return;
     const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
@@ -6053,6 +6167,53 @@
         pool = HOME_CAT_LINES.poke;
       }
     } else {
+      if (reunionDays >= 3 && !reunionShown) {
+        reunionShown = true;
+        setSumimaruMood('shock', 900, 'home');
+        showHomeCatLine(`「你這傢伙跑去哪了！？整整 ${reunionDays} 天沒回事務所，本貓差點把《百鬼錄》拿來當磨爪板了！」`);
+        return;
+      }
+      if (lastStageMemory) {
+        const mem = lastStageMemory;
+        lastStageMemory = null;
+        if (mem.nekomataPartner) {
+          showHomeCatLine('「剛剛跟那隻野貓又一起夜巡……哼，才沒有承認她接招接得還不錯呢！」');
+          return;
+        }
+        if (mem.circledSumimaru) {
+          setSumimaruMood('shock', 900, 'home');
+          showHomeCatLine('「……剛才在盤面上把本貓圈進紅線裡的事，本貓先記在帳上喔。」');
+          return;
+        }
+        if (mem.flawless && mem.fast) {
+          setSumimaruMood('happy', 1000, 'home');
+          showHomeCatLine('「剛才那單一筆就封住了？手腳這麼俐落，今晚有資格加罐頭！」');
+          return;
+        }
+        if (mem.manyUndos) {
+          showHomeCatLine('「剛才看你塗塗改改了好幾次……別慌，慢慢推比瞎猜強多了。」');
+          return;
+        }
+      }
+      if (!timeGreetingShown) {
+        timeGreetingShown = true;
+        showHomeCatLine(getTimeGreetingLine());
+        return;
+      }
+      const now = new Date();
+      const isFridayNight = now.getDay() === 5 && now.getHours() >= 20;
+      if ((isFullMoonNow(now) || isFridayNight) && Math.random() < 0.25) {
+        showHomeCatLine(isFullMoonNow(now)
+          ? '「今晚是滿月……這種夜晚妖怪特別愛出來晃，紅線可別鬆了。」'
+          : '「週五晚上了耶，人類都在放假，我們這些守夜的反而正要忙起來。」');
+        return;
+      }
+      const curAcc = (meta && meta.look && meta.look.catAcc) || 'acc_none';
+      if (CAT_ACC_LINES[curAcc] && Math.random() < 0.25) {
+        const accPool = CAT_ACC_LINES[curAcc].home;
+        showHomeCatLine(accPool[Math.floor(Math.random() * accPool.length)]);
+        return;
+      }
       const pCat = meta && meta.look && meta.look.paperCat;
       if (pCat && pCat !== 'pc_classic' && Math.random() < 0.28) {
         const line = pCat === 'pc_crooked'
@@ -7284,6 +7445,10 @@
   });
 
   function showHome() {
+    if (!lastStageMemory && stageCircledSumimaru && !appShell.classList.contains('hidden')) {
+      lastStageMemory = { circledSumimaru: true, retreated: true };
+    }
+    stageCircledSumimaru = false;
     closeAllModals();
     if (Platform) Platform.gameplayStop();
     saveNightBoard();
@@ -7788,6 +7953,7 @@
       shopTry = null;
       applyLook();
       afterShopChange();
+      if (kind === 'catAcc' && CAT_ACC_LINES[def.id]) showHintToast(CAT_ACC_LINES[def.id].equip);
       if (kind === 'bgm' && Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(homeTrack());
       if (kind === 'paperCat') {
         const tip = def.id === 'pc_crooked'
