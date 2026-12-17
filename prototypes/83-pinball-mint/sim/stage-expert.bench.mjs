@@ -1,5 +1,6 @@
 // 會打的玩家：先試出這關最賺的力道、零件集中疊星、看準才拍。量的是「認真打」會不會碾壓，跟 stage-play 的亂打互補
 // 用法：node sim/stage-expert.bench.mjs <珠:級,..> <關,..> <局數> <升級程度0..1> [另一份 game.js 的路徑，拿來比舊版]
+// 環境變數 RC=rg_lava,rg_bell,rg_ferry：帶哪幾個地區御守
 // 環境變數 FAM=1：補給刻意湊流派
 // 印出每一波結束時「累計營收 ÷ 當波帳單」的中位數與後段班（第 25 百分位）；不會破產，所以看得到每一波
 import { readFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ const ids = process.argv[3].split(',').map(Number);
 const N = Number(process.argv[4]), U = Number(process.argv[5]), OPEN = true;
 const max = { wrenchUses: 2, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 2, draftSlots: 2, extraDrops: 3, startRelic: 2, linkReach: 2, tulipOpening: 2, doubleDraft: 2, lossRefund: 3 };
 const ups = Object.fromEntries(Object.entries(max).map(([k, v]) => [k, Math.round(v * U)]));
-const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, upgrades: ups, clearedStages: [...Array(29).keys()] } });
+const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, upgrades: ups, clearedStages: [...Array(29).keys()], ...(process.env.RC ? { stageSeals: Object.fromEntries([...Array(12).keys()].map(i => [i, 3])), regionCharmOff: ['rg_lava', 'rg_bell', 'rg_ferry', 'rg_pin'].filter(x => !process.env.RC.split(',').includes(x)) } : {}) } });
 const rank = { mult: 9, split: 8, gold: 7, omikuji: 7, abacus: 6, gong: 6, torii: 6, fan: 5, lantern: 5, piggy: 5, saisen: 4, dohyo: 4, recycle: 3, magnet: 3, plank: 0 };
 api.DRAFT = (picks, run, grant, bill) => {
   const sc = p => p.kind === 'relic' ? 8 : p.kind === 'part' ? rank[p.key] : p.kind === 'passive_pins' ? 6 : 7;

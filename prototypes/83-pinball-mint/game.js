@@ -2609,7 +2609,35 @@
   };
   function mainCharmsOwned() { if (!Array.isArray(save.mainCharms)) save.mainCharms = []; return save.mainCharms; }
   // 這一局有帶就回傳效果值，沒帶回傳 null
-  function mainCharmVal(id) { return run && run.mainCharms && run.mainCharms.includes(id) ? MAIN_CHARMS[id].val : null; }
+  function mainCharmVal(id) { return run && run.mainCharms && run.mainCharms.includes(id) ? charmDef(id).val : null; }
+  // ---- 地區御守（2026-12-17 使用者拍板：一區 3 關都蓋到「極」送一個，最多帶 REGION_CHARM_MAX 個）----
+  // 不用儲值；跟主線御守一樣只在主線闖關生效，另外算名額。有沒有拿到直接看朱印（regionSeal），不另外存
+  const REGION_CHARM_MAX = 3;
+  const REGION_CHARMS = {
+    rg_lava: { ch: 0, zh: '火山石', ja: '火山石', en: 'Lava Stone', val: 1.5,
+      desc: v => [`每波最後一顆珠，進帳 x${v}`, `各波の最後の玉、収入 x${v}`, `The last ball each wave earns x${v}`] },
+    rg_bell: { ch: 1, zh: '遍路鈴', ja: '遍路鈴', en: 'Pilgrim Bell', val: 1,
+      desc: () => ['每波第一次拍台，不扣幣值', '各波で最初の台叩きは玉価値が減らない', 'The first nudge each wave costs no ball value'] },
+    rg_ferry: { ch: 2, zh: '渡船牌', ja: '渡し船の札', en: 'Ferry Tag', val: 0.95,
+      desc: () => ['每波帳單少 5%', '各波の請求 -5%', 'Every bill is 5% lower'] },
+    rg_pin: { ch: 3, zh: '花簪', ja: '花かんざし', en: 'Flower Pin', val: 1,
+      desc: v => [`每波開始，花瓣多開 ${v} 層`, `各波の開始時、花弁 +${v}層`, `Start each wave with ${v} more petal open`] }
+  };
+  function charmDef(id) { return MAIN_CHARMS[id] || REGION_CHARMS[id]; }
+  const regionCharmOf = ch => Object.keys(REGION_CHARMS).find(id => REGION_CHARMS[id].ch === ch);
+  const regionCharmsOwned = () => Object.keys(REGION_CHARMS).filter(id => FULL_TEST || regionSeal(REGION_CHARMS[id].ch) >= 3);
+  const regionCharmsOn = () => regionCharmsOwned().filter(id => !(save.regionCharmOff || []).includes(id)).slice(0, REGION_CHARM_MAX);
+  // 帶上／拿下；帶滿了回傳 false。沒帶的全部寫進 off，拿下一個時才不會有別的自己補上來
+  function regionCharmToggle(id) {
+    const own = regionCharmsOwned(), on = regionCharmsOn();
+    if (!own.includes(id) || (!on.includes(id) && on.length >= REGION_CHARM_MAX)) return false;
+    const next = on.includes(id) ? on.filter(x => x !== id) : on.concat(id);
+    save.regionCharmOff = own.filter(x => !next.includes(x));
+    return true;
+  }
+  // 這一局主線要帶的：儲值的主線御守＋挑好的地區御守
+  const mainCharmsWorn = () => Object.keys(MAIN_CHARMS).filter(id => mainCharmsOwned().includes(id)).concat(regionCharmsOn());
+  const tulipWithPin = n => { const v = mainCharmVal('rg_pin'); return v ? Math.min(3 + upg('tulipBoost'), n + v) : n; };
   function marbleById(id) { return MARBLES.find(m => m.id === id) || GIFT_MARBLES.find(m => m.id === id); }
 
   // ---- 彈珠研磨（2026-12-13 使用者拍板：從 0 級開始、最多 3 級，用在主線闖關）----
@@ -4386,7 +4414,8 @@
     koban_pouch: SIL.jade, brass_polish: SIL.jade, red_thread: SIL.jade, kadomatsu: SIL.jade, tanuki_drum: SIL.jade,
     kitsune_mask: SIL.indigo, kazaguruma: SIL.indigo, kugi_nuki: SIL.indigo, oni_gawara: SIL.indigo, tengu_uchiwa: SIL.indigo,
     wide: SIL.indigo, toll: SIL.indigo, free: SIL.indigo, spare: SIL.indigo, bell: SIL.indigo, chest: SIL.indigo,
-    banner: SIL.red, pouch: SIL.red, hammer: SIL.red, bulwark: SIL.red, rake: SIL.red
+    banner: SIL.red, pouch: SIL.red, hammer: SIL.red, bulwark: SIL.red, rake: SIL.red,
+    rg_lava: SIL.jade, rg_bell: SIL.jade, rg_ferry: SIL.jade, rg_pin: SIL.jade
   };
   function charmPen(c, bgCol) {
     const p = d => (typeof d === 'string' ? new Path2D(d) : d);
@@ -4599,6 +4628,24 @@
       q.f('M12 10H88V48H12Z', CA.Nd, '#5b3a22'); q.n('M24 12H33V46H24ZM67 12H76V46H67Z', CA.K);
       [[26, 42, -0.3], [74, 42, 0.3], [42, 34, -0.1], [59, 34, 0.15], [34, 48, 0.1], [50, 47, 0], [66, 48, -0.1]].forEach(([x, y, a]) => q.koban(x, y, 20, a));
       q.f('M8 54H92V95H8Z', CA.N, CA.Nd); q.n('M21 55H30V94H21ZM70 55H79V94H70Z', CA.K); q.l('M9 56H91M9 93H91', CA.K, 4.5); q.f(q.b(34, 62, 32, 24, 2), CA.W, CA.Wd, 3.2, 2); q.t('千兩', 50, 74, 14.5, CA.Rd);
+    },
+
+    // ---- 地區御守 ----
+    rg_lava(q) { // 冒煙的火山，山口流下熔岩
+      q.f(q.e(40, 18, 11), CA.W, CA.Wd, 3); q.f(q.e(58, 12, 9), CA.W, CA.Wd, 3);
+      q.f('M36 34H64L94 92H6Z', CA.N, CA.Nd); q.f('M36 34H64L68 43Q64 58 59 46Q55 76 49 52Q44 66 40 45L32 43Z', CA.R, CA.Rd, 3.2); q.n('M46 34H54L51 46Z', CA.G); q.l('M18 82H36M62 78H80', CA.W, 3.4);
+    },
+    rg_bell(q) { // 巡禮者的手搖鈴
+      q.f(q.b(43, 4, 14, 36, 6), CA.N, CA.Nd); q.f('M50 38C70 38 74 54 78 72L86 80H14L22 72C26 54 30 38 50 38Z', CA.G, CA.Gd);
+      q.f(q.e(50, 87, 7.5), CA.K, CA.K, 3); q.l('M27 66H73', CA.K, 4); q.l('M43 14H57M43 24H57', CA.W, 3); q.r('M57 10Q78 14 74 34', CA.R, 4.5); q.l('M10 50Q4 58 8 68M90 50Q96 58 92 68', CA.W, 4);
+    },
+    rg_ferry(q) { // 渡船和海浪
+      q.r('M50 12V58', CA.N, 5); q.f('M54 12Q84 26 82 54H54Z', CA.W, CA.Wd); q.f('M46 22Q26 34 24 54H46Z', CA.R, CA.Rd);
+      q.f('M8 60H92Q86 82 72 84H28Q14 82 8 60Z', CA.N, CA.Nd); q.l('M18 68H82', CA.G, 4); q.l('M4 92Q14 84 24 92T44 92T64 92T84 92T98 90', CA.W, 5);
+    },
+    rg_pin(q) { // 舞妓的花簪
+      q.r('M30 96L58 44', CA.G, 5.5); q.r('M70 50V82M82 46V74', CA.W, 3); [[70, 84], [82, 76]].forEach(([x, y]) => q.f(q.e(x, y, 5.5), CA.R, CA.Rd, 2.6));
+      [0, 1, 2, 3, 4].forEach(i => q.at(56, 34, i * Math.PI * 0.4, () => q.f(q.e(0, -17, 12, 14), CA.R, CA.Rd, 3))); q.f(q.e(56, 34, 8), CA.G, CA.Gd, 3);
     },
 
     // ---- 主線御守 ----
@@ -6615,7 +6662,7 @@
         }
         hero.querySelectorAll('[data-kitline]').forEach(btn => {
           btn.querySelectorAll('canvas').forEach(drawKitIcon);
-          btn.addEventListener('click', () => { sfxWoodThud(); openKitSheet(btn.dataset.kitline === '1'); });
+          btn.addEventListener('click', () => { sfxWoodThud(); openKitSheet(btn.dataset.kitline); });
         });
         const pKsCv = hero.querySelector('#parlorKsCv');
         if (pKsCv && regArtInfo) {
@@ -7170,12 +7217,12 @@
       hubContent.appendChild(achGrid);
 
       // ---- 主線御守：排在御守圖鑑上面，沒拿到的掛鎖 ----
-      const mcIds = Object.keys(MAIN_CHARMS), mcOwn = mainCharmsOwned();
+      const mcIds = Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)), mcOwn = mainCharmsOwned().concat(regionCharmsOwned());
       hubContent.appendChild(woodHead(L('主線御守', 'ステージ御守', 'Stage Charms'), `${mcIds.filter(id => mcOwn.includes(id)).length} / ${mcIds.length}`));
       const mcGrid = document.createElement('div');
       mcGrid.className = 'relic-book main-charm-book full-span-card';
       mcIds.forEach(id => {
-        const ch = MAIN_CHARMS[id], own = mcOwn.includes(id), name = L(ch.zh, ch.ja, ch.en);
+        const ch = charmDef(id), own = mcOwn.includes(id), name = L(ch.zh, ch.ja, ch.en);
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = `relic-cell ${own ? 'main-charm' : 'unseen'}`;
@@ -7187,7 +7234,7 @@
           sfxWoodThud();
           openDemoPaper({
             title: name,
-            tag: own ? '' : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift'),
+            tag: own ? '' : REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift'),
             demo: dc => { if (own) drawRelicIcon(dc, id, 150, 85, 62); else dc.drawImage(uiIconCanvas('lock', '#8a6d4b'), 100, 35, 100, 100); },
             say: L(...ch.desc(ch.val)),
             buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
@@ -7964,19 +8011,20 @@
   // 掛招牌＋一張紙。sheet() 可給：
   // lead 大字一句、facts [[項目, 內容]]、relics [緣起物 id]、goals 三段目標、info 其他行、rules 摺疊、
   // tags 木札按鈕（挑師傅）、deals 兌換台、buttons 一般按鈕、noBack 不放返回鈕
-  // 主頁「御守」：主線一排、對戰一排，各點各的；亮的有帶、暗的沒帶（2026-12-17 使用者要開局前就看得到，主線和對戰分開）
-  // 限定零件兩邊都會帶。那一邊一個都沒有就不顯示那一排，免得主頁多一排廣告；全滿測試一律顯示，收回後才分得出來
-  const kitIds = vs => Object.keys(vs ? VS_CHARMS : MAIN_CHARMS).concat(Object.keys(GIFT_PART_BASE));
-  const kitOn = (id, vs) => (GIFT_PART_BASE[id] ? giftPartsOwned() : vs ? vsMyCharmIds() : mainCharmsOwned()).includes(id);
-  const kitName = vs => vs ? L('對戰', '対戦', 'VS') : L('主線', '本編', 'Main');
+  // 主頁「御守」：主線、地區、對戰各一排，各點各的；亮的有帶、暗的沒帶（2026-12-17 使用者要開局前就看得到，主線和對戰分開）
+  // 限定零件主線、對戰都會帶。那一排一個都沒有就不顯示，免得主頁多一排廣告；地區御守不用錢，加倍帳單開了就顯示；全滿測試一律顯示
+  const KIT_KIND = {
+    main: { all: () => MAIN_CHARMS, gift: true, name: ['主線', '本編', 'Main'], title: ['主線御守', 'ステージ御守', 'Stage Charms'], has: () => mainCharmsOwned().length || giftPartsOwned().length },
+    region: { all: () => REGION_CHARMS, name: ['地區', '地域', 'Region'], title: ['地區御守', '地域御守', 'Region Charms'], has: () => featureOn('double') },
+    vs: { all: () => VS_CHARMS, gift: true, name: ['對戰', '対戦', 'VS'], title: ['對戰御守', '対戦御守', 'Versus Charms'], has: () => featureOn('versus') && (vsCharmState().unlocked.length || giftPartsOwned().length) }
+  };
+  const kitIds = kind => Object.keys(KIT_KIND[kind].all()).concat(KIT_KIND[kind].gift ? Object.keys(GIFT_PART_BASE) : []);
+  const kitOn = (id, kind) => (GIFT_PART_BASE[id] ? giftPartsOwned() : kind === 'vs' ? vsMyCharmIds() : kind === 'region' ? regionCharmsOn() : mainCharmsOwned()).includes(id);
   function homeKitHtml() {
-    const line = vs => {
-      const ids = kitIds(vs), n = ids.filter(id => kitOn(id, vs)).length;
-      const has = n || (vs && vsCharmState().unlocked.length); // 對戰御守全關掉也要看得到，才知道自己沒帶
-      if (!FULL_TEST && !(has && (!vs || featureOn('versus')))) return '';
-      return `<button type="button" data-kitline="${vs ? 1 : 0}" aria-label="${kitName(vs)}${L(`御守帶了 ${n} 個，共 ${ids.length} 個`, `お守り ${ids.length}個中${n}個`, ` charms: ${n} of ${ids.length} on`)}"><i>${kitName(vs)}</i>${ids.map(id => `<canvas class="${kitOn(id, vs) ? 'on' : ''}" data-kit="${id}" width="96" height="96"></canvas>`).join('')}</button>`;
-    };
-    const lines = line(false) + line(true);
+    const lines = Object.keys(KIT_KIND).filter(k => FULL_TEST || KIT_KIND[k].has()).map(k => {
+      const ids = kitIds(k), n = ids.filter(id => kitOn(id, k)).length, nm = L(...KIT_KIND[k].name);
+      return `<button type="button" data-kitline="${k}" aria-label="${nm}${L(`御守帶了 ${n} 個，共 ${ids.length} 個`, `お守り ${ids.length}個中${n}個`, ` charms: ${n} of ${ids.length} on`)}"><i>${nm}</i>${ids.map(id => `<canvas class="${kitOn(id, k) ? 'on' : ''}" data-kit="${id}" width="96" height="96"></canvas>`).join('')}</button>`;
+    }).join('');
     return lines && `<div class="home-kit"><b>${L('御守', 'お守り', 'Charms')}</b><div>${lines}</div></div>`;
   }
   function drawKitIcon(cv) {
@@ -7985,9 +8033,11 @@
     c.scale(2, 2);
     drawShowaPeg(c, id, 24, 24, 15, THEMES[0], 0, 0.3, false, 1);
   }
-  function openKitSheet(vs) {
+  function openKitSheet(kind) {
+    if (kind === 'region') { openRegionCharms(); return; }
+    const vs = kind === 'vs';
     const row = id => {
-      const on = kitOn(id, vs), pt = GIFT_PART_BASE[id] && PARTS[id], ch = vs ? VS_CHARMS[id] : MAIN_CHARMS[id];
+      const on = kitOn(id, kind), pt = GIFT_PART_BASE[id] && PARTS[id], ch = vs ? VS_CHARMS[id] : MAIN_CHARMS[id];
       const name = pt ? L(pt.name, pt.nameJa, pt.nameEn) : L(ch.zh, ch.ja, ch.en);
       const fx = pt ? L(`開局多 1 個，撞到${PART_SHORT[id][0]}`, `開始時に1個、当たると${PART_SHORT[id][1]}`, `Start with 1. On hit: ${PART_SHORT[id][2]}`) : L(...ch.desc(ch.val));
       return `<div class="kit-row${on ? ' on' : ''}"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(name)}</b><small>${escHtml(fx)}</small></span><em>${on ? L('有帶', '持込中', 'On') : L('沒帶', 'なし', 'Off')}</em></div>`;
@@ -8003,19 +8053,41 @@
       if (bag) bag.scrollIntoView({ block: 'center' });
     };
     openModeSheet({
-      title: vs ? L('對戰御守', '対戦御守', 'Versus Charms') : L('主線御守', 'ステージ御守', 'Stage Charms'),
+      title: L(...KIT_KIND[kind].title),
       sheet: () => ({
-        raw: kitIds(vs).map(row).join(''),
+        raw: kitIds(kind).map(row).join(''),
         buttons: (vs ? [{ label: L('換御守', '付け替え', 'Change'), cls: 'primary', onClick: toPouch }] : [])
           .concat({ label: L('到累計好禮', '累計特典へ', 'Milestone Gifts'), cls: vs ? '' : 'primary', onClick: toRoad })
       })
     });
   }
 
+  // 地區御守：點一下帶上／拿下；還沒拿到的寫進度
+  function openRegionCharms() {
+    const own = regionCharmsOwned(), on = regionCharmsOn();
+    const row = id => {
+      const ch = REGION_CHARMS[id], have = own.includes(id), worn = on.includes(id);
+      const n = STAGES.filter(x => x.ch === ch.ch && stageSeal(x.id) >= 3).length;
+      const state = worn ? L('帶著', '装備中', 'On') : have ? L('沒帶', '外し中', 'Off') : `${regionShort(ch.ch)} ${n}/3`;
+      return `<button type="button" class="kit-row${worn ? ' on' : ''}" data-regcharm="${id}" ${have ? '' : 'disabled'} aria-pressed="${worn}"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${escHtml(L(...ch.desc(ch.val)))}</small></span><em>${state}</em></button>`;
+    };
+    openModeSheet({
+      title: L(...KIT_KIND.region.title),
+      sheet: () => ({
+        raw: `<p class="kit-how"><span>${L('一區 3 關都蓋「極」送 1 個', '1地域3台とも「極」で1個', 'x4 on all 3 stages of a region')}</span><b>${on.length}/${REGION_CHARM_MAX}</b></p>${Object.keys(REGION_CHARMS).map(row).join('')}`,
+        buttons: []
+      })
+    });
+    modeSheetEl.querySelectorAll('[data-regcharm]:not([disabled])').forEach(b => b.addEventListener('click', () => {
+      if (!regionCharmToggle(b.dataset.regcharm)) { sfxLockClink(); walletToast(L(`最多帶 ${REGION_CHARM_MAX} 個，先拿下一個。`, `持てるのは${REGION_CHARM_MAX}個まで。先に1つ外してください。`, `Up to ${REGION_CHARM_MAX}. Take one off first.`)); return; }
+      sfxWoodThud(); persist(); renderHub(); openRegionCharms();
+    }));
+  }
+
   // 加倍帳單：挑要打哪一級。前一級蓋過才能打下一級
   function openBillTier(st) {
     const got = stageSeal(st.id), ch = st.ch || 0, cr = VS_COS.crest.find(x => x.sealTri === ch), nm = regionShort(ch), fee = stageEntryFee(st);
-    const three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
+    const rc = REGION_CHARMS[regionCharmOf(ch)], three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
     const row = i => {
       const t = BILL_TIERS[i], ok = billTierCan(st.id, i), last = st.bills[st.bills.length - 1] * t.mult;
       return `<button type="button" class="tier-row${i <= got ? ' got' : ''}" data-tier="${i}" ${ok ? '' : 'disabled'}><i>${L(...t.seal)}</i>
@@ -8027,7 +8099,7 @@
       sheet: () => ({
         raw: `<h3 class="tier-name">${escHtml(stageTitle(st))}</h3>${[1, 2, 3].map(row).join('')}
           <div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`珠紋「${cr.zh}」`, `玉紋「${cr.ja}」`, `${cr.en} crest`)}</b></div>
-          <div class="tier-goal"><span>${L(`${nm} 3 關都「極」`, `${nm}3台とも「極」`, `All 3 in ${nm} at x4`)} <u>${count(3)}/3</u></span><b>${L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
+          <div class="tier-goal"><span>${L(`${nm} 3 關都「極」`, `${nm}3台とも「極」`, `All 3 in ${nm} at x4`)} <u>${count(3)}/3</u></span><b>${rc ? L(`御守「${rc.zh}」`, `御守「${rc.ja}」`, rc.en) : L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
         buttons: []
       })
     });
@@ -10001,7 +10073,7 @@
   }
 
   // 加倍帳單（第 1～12 關，過關後才能打）：三枚朱印依序蓋，首次各給一筆金錠。
-  // 一區三關都蓋到「參倍」送該區珠紋、都蓋到「極」制霸頭銜換金色；不給任何會變強的東西
+  // 一區三關都蓋到「參倍」送該區珠紋、都蓋到「極」送地區御守（REGION_CHARMS）、制霸頭銜換金色
   const BILL_TIERS = [null,
     { mult: 2, name: ['倍', '倍', 'x2'], seal: ['倍', '倍', '×2'] },
     { mult: 3, name: ['參倍', '参倍', 'x3'], seal: ['參', '参', '×3'] },
@@ -10026,7 +10098,7 @@
       base = run.stage.bills[run.wave] * (run.billTier ? BILL_TIERS[run.billTier].mult : 1);
     }
     const mutMult = (run.mutator && run.mutator.id === 'heavy_tax') ? 1.12 : 1;
-    return Math.round(base * (run.eventBillMult || 1) * mutMult);
+    return Math.round(base * (run.eventBillMult || 1) * mutMult * (mainCharmVal('rg_ferry') || 1)); // 渡船牌（地區御守）
   }
 
   function currentBoss() {
@@ -10246,8 +10318,9 @@
       edgeSpringsLeft: [ups.edgeSpring || 0, ups.edgeSpring || 0],
       relics: [],
       relicLevels: {},
-      mainCharms: mode === 'campaign' && !forceCoach ? Object.keys(MAIN_CHARMS).filter(id => mainCharmsOwned().includes(id)) : [],
+      mainCharms: mode === 'campaign' && !forceCoach ? mainCharmsWorn() : [],
       hammerUsed: 0,
+      bellUsed: false,
       bannerUsed: false,
       bulwarkUsed: 0,
       rerollsUsed: 0,
@@ -10291,6 +10364,7 @@
     };
     { const gp = run.pegs.find(p => p.gold); if (gp) addPopup(gp.x, gp.y - 24, L("金孔：零件效果 ×1.5", "金穴：部品効果 ×1.5", "Gold socket: parts ×1.5"), "#8a5a12"); }
 
+    run.tulipOpen = tulipWithPin(run.tulipOpen); // 花簪（地區御守）：第一波
     starterRelics.forEach(rid => grantRelic(rid));
     // 名匠釘拔券 2026-12-13 起不再販售（改成無盡解鎖）；之前買的照樣用得掉。第壹關不吃券
     run.pinPulls = pinPullMax();
@@ -11211,7 +11285,7 @@
     const selPart = run ? PARTS[run.selectedPeg] : null;
 
     if (run) {
-      const mainCharmsHtml = run.mainCharms.map(id => `<div class="side-kv"><span>${charmImg(id)}${L(MAIN_CHARMS[id].zh, MAIN_CHARMS[id].ja, MAIN_CHARMS[id].en)}</span><strong>${L('主線','ステージ','Stage')}</strong></div>`).join('');
+      const mainCharmsHtml = run.mainCharms.map(id => `<div class="side-kv"><span>${charmImg(id)}${L(charmDef(id).zh, charmDef(id).ja, charmDef(id).en)}</span><strong>${L('主線','ステージ','Stage')}</strong></div>`).join('');
       const relicsHtml = run.relics.length
         ? run.relics.map(rid => {
             const r = RELICS.find(x => x.id === rid);
@@ -11387,7 +11461,7 @@
       relicStrip.dataset.key = relicKey;
       relicStrip.innerHTML = '';
       run.mainCharms.forEach(id => {
-        const ch = MAIN_CHARMS[id];
+        const ch = charmDef(id);
         const chip = document.createElement('span');
         chip.className = 'relic-chip relic-upgraded';
         chip.innerHTML = charmImg(id);
@@ -11657,6 +11731,7 @@
 
     const nBefore = run.balls.length;
     run.balls.push(makeBall(0));
+    if (run.dropsLeft === 0 && mainCharmVal('rg_lava')) run.balls[nBefore].lava = true; // 火山石（地區御守）：只算這顆本體，分身不算
     if (m.splitChance > 0 && simRand() < m.splitChance) {
       const twin = makeBall(24);
       twin.val = Math.max(3, Math.round(twin.val * 0.65));
@@ -12231,9 +12306,10 @@
       if (run.billTier) {
         seal = L(...BILL_TIERS[run.billTier].name);
         if (sealInfo) {
-          const cr = VS_COS.crest.find(x => x.sealTri === sealInfo.ch), nm = regionShort(sealInfo.ch);
+          const cr = VS_COS.crest.find(x => x.sealTri === sealInfo.ch), nm = regionShort(sealInfo.ch), rc = REGION_CHARMS[regionCharmOf(sealInfo.ch)];
           note = L(`朱印到手 +${sealInfo.amt} 錠`, `朱印を獲得 +${sealInfo.amt}`, `New seal: +${sealInfo.amt} ingots`)
             + (sealInfo.crest && cr ? `\n${L(`珠紋「${cr.zh}」到手`, `玉紋「${cr.ja}」を獲得`, `Crest unlocked: ${cr.en}`)}` : '')
+            + (sealInfo.gold && rc ? `\n${L(`御守「${rc.zh}」到手`, `御守「${rc.ja}」を獲得`, `Charm unlocked: ${rc.en}`)}` : '')
             + (sealInfo.gold ? `\n${L(`「${nm}制霸」頭銜變金色`, `称号「${nm}制覇」が金色に`, `${nm} Champ title is now gold`)}` : '');
         }
       }
@@ -15828,6 +15904,7 @@
     run.dropsLeft = 5 + (upNow().extraDrops || 0) + ((run.week && run.week.rule.drops) || 0) + relicLv('tanuki_drum') + (mainCharmVal('pouch') || 0);
     run.ballsThisWave = 0;
     run.hammerUsed = 0;
+    run.bellUsed = false;
     run.bannerUsed = false;
     run.bulwarkUsed = 0;
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
@@ -15845,6 +15922,7 @@
     const tsLv = relicLv('tulip_spring');
     const tulipInit = Math.max(tsLv > 0 ? 1 + tsLv : 0, (upNow().tulipOpening || 0) + craftSetBonus + mutTulipBonus);
     if (tulipInit > 0) run.tulipOpen = Math.max(run.tulipOpen, tulipInit);
+    run.tulipOpen = tulipWithPin(run.tulipOpen); // 花簪（地區御守）
     assignLuckyPegs();
     run.inDraft = true;
     run.offer = null;
@@ -17873,6 +17951,11 @@
             boost(bannerV);
             addPopup(b.x, H - 120, `${L('開張', '開店', 'OPENING')} x${bannerV}`, '#a82b24');
           }
+          const lavaV = b.lava && earned > 0 ? mainCharmVal('rg_lava') : null;
+          if (lavaV) {
+            boost(lavaV);
+            addPopup(b.x, H - 132, `${L('火山石', '火山石', 'LAVA')} x${lavaV}`, '#a82b24');
+          }
           if (plus !== 1) earned = Math.round(earned * plus);
           if (rakeV) earned += rakeV.cash;
           const chained = chainLand(b, b.val, earned);
@@ -18948,17 +19031,20 @@
     const tuLv = relicLv('tengu_uchiwa');
     const tuLift = tuLv > 0 ? (tuLv === 3 ? 118 : tuLv === 2 ? 92 : 64) : 0;
     let tilt = false;
+    const bellFree = !run.bellUsed && !!mainCharmVal('rg_bell'); // 遍路鈴（地區御守）：每波第一次拍台不扣
+    run.bellUsed = true;
     activeBalls.forEach(b => {
       b.vx += dir * 195;
       b.vy -= 68 + tuLift;
       b.nudged = true;
       b.nudgeT = NUDGE_JP_T;
-      const cost = NUDGE_COST[b.nudgeN || 0];
+      let cost = NUDGE_COST[b.nudgeN || 0];
+      if (bellFree && cost !== undefined) cost = 0;
       b.nudgeN = (b.nudgeN || 0) + 1;
       if (cost === undefined) tilt = true;
       b.val = Math.max(1, Math.round(b.val * (cost === undefined ? TILT_KEEP : 1 - cost)));
       spawnSpark(b.x, b.y, '#fde047', 9);
-      if (cost !== undefined) addPopup(b.x, b.y - 18, `-${Math.round(cost * 100)}%`, '#a82b24');
+      if (cost !== undefined) addPopup(b.x, b.y - 18, cost ? `-${Math.round(cost * 100)}%` : L('鈴！不扣', '鈴！減らない', 'Free!'), cost ? '#a82b24' : '#1c5e48');
     });
     if (tilt) {
       run.nudgesLeft = 0;
@@ -19009,7 +19095,7 @@
       });
       if ((run.nudgeCd || 0) > 0) aim = 0;
     }
-    const cost = !live ? '' : nMax < NUDGE_COST.length ? `-${Math.round(NUDGE_COST[nMax] * 100)}%` : L('故障', '故障', 'TILT');
+    const cost = !live ? '' : nMax < NUDGE_COST.length ? !run.bellUsed && mainCharmVal('rg_bell') ? '0%' : `-${Math.round(NUDGE_COST[nMax] * 100)}%` : L('故障', '故障', 'TILT');
     const key = `${live}|${aim}|${cost}`;
     if (run.nudgeHintKey === key) return;
     run.nudgeHintKey = key;
@@ -20034,6 +20120,7 @@
       vsMakeBot,
       vsBotThink,
       VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, chairsLines, startChairs, chairsGear, fillFullSave,
+      REGION_CHARMS, REGION_CHARM_MAX, regionCharmsOwned, regionCharmsOn, regionCharmToggle,
       VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },

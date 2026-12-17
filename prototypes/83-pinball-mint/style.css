@@ -4472,6 +4472,10 @@ html[data-lang="en"] .home-kit > b, html[data-lang="ja"] .home-kit > b { padding
 .kit-row small { display: block; font-size: 12px; line-height: 1.35; }
 .kit-row em { flex: none; padding: 2px 7px; font-size: 12px; font-style: normal; font-weight: 900; color: #6b5a48; border: 1px solid #b7a58a; border-radius: 2px; }
 .kit-row.on em { color: #fff8ea; background: #a82b24; border-color: #a82b24; }
+button.kit-row { width: 100%; margin: 0; font: inherit; font-family: var(--font-display); background: none; border: 0; cursor: pointer; }
+button.kit-row:disabled { cursor: default; }
+.kit-how { display: flex; justify-content: space-between; margin: 0; padding: 2px 2px 8px; font-size: 13.5px; font-weight: 700; color: #5a3c24; }
+.kit-how + .kit-row { border-top: 1px dashed rgba(138, 100, 50, 0.5); }
 .home-ticket-wrap { filter: drop-shadow(0 3px 0 #160e0a); }
 .home-ticket {
   --stub: 92px; --r: 7px;
