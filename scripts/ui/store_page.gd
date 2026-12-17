@@ -36,6 +36,7 @@ func show() -> void:
 		tab = "items"  # 精簡版沒有「推薦」分頁（裡面都是花真錢的商品）
 	var keep := _scroll_y
 	m._clear()
+	m._show_tabs("store")
 	m._content.add_theme_constant_override("separation", 14)
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))

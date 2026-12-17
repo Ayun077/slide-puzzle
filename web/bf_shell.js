@@ -148,7 +148,55 @@
     return 'download';
   };
 
+  // 5. 載入進度條（2026-12-17 試玩回饋：原本是瀏覽器預設的藍色條）：木框裡一條燒紅的炭火，前端一小團營火跟著往右走
+  var css = document.createElement('style');
+  css.textContent =
+    '#status-progress{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:min(60%,320px)!important;height:26px;' +
+      'bottom:9%!important;border:4px solid #4a3322;border-radius:0;background:#e6d3ac;color:#e8823a;' +
+      'box-shadow:0 0 0 4px #a56a3c,0 8px 0 0 #6b4327;overflow:hidden}' +
+    '#status-progress::-webkit-progress-bar{background:#e6d3ac}' +
+    '#status-progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#e8823a 0 12px,#d96a2b 12px 16px);box-shadow:inset 0 5px 0 #f7b25a}' +
+    '#status-progress::-moz-progress-bar{background:repeating-linear-gradient(90deg,#e8823a 0 12px,#d96a2b 12px 16px);box-shadow:inset 0 5px 0 #f7b25a}' +
+    '#bf-fire{position:absolute;width:40px;height:44px;margin:-34px 0 0 -20px;image-rendering:pixelated;pointer-events:none;z-index:2}';
+  document.head.appendChild(css);
+
+  var FIRE = [
+    ['....r.....', '....rr....', '...roor...', '..rooor.r.', '..rooyorr.', '.rooyyoor.', '.royywyor.', '.royywyor.', '..royyor..', '.bbrrrrbb.', 'b.bbbbbb.b'],
+    ['.....r....', '...rr.....', '...roor...', '.r.ooor...', '.rroyoor..', '.rooyyoor.', '.royywyor.', '.royywyor.', '..royyor..', '.bbrrrrbb.', 'b.bbbbbb.b']
+  ].map(function (rows) {
+    var k = { r: '#d9503f', o: '#f08a35', y: '#f9c74f', w: '#fff4c8', b: '#6b4327' };
+    var cv = document.createElement('canvas');  // 不放進網頁，只轉成圖片（頁面上第一個 canvas 要留給遊戲）
+    cv.width = 10; cv.height = 11;
+    var g = cv.getContext('2d');
+    rows.forEach(function (line, y) {
+      line.split('').forEach(function (ch, x) { if (k[ch]) { g.fillStyle = k[ch]; g.fillRect(x, y, 1, 1); } });
+    });
+    return cv.toDataURL();
+  });
+
+  function campfire() {
+    var bar = document.getElementById('status-progress');
+    if (!bar) { return; }
+    var im = document.createElement('img');
+    im.id = 'bf-fire';
+    im.alt = '';
+    bar.parentNode.appendChild(im);
+    var timer = setInterval(function () {
+      if (!bar.isConnected) { clearInterval(timer); return; }  // 載入完 Godot 會把整塊移除
+      var on = bar.offsetWidth > 0 && getComputedStyle(bar).display !== 'none';
+      im.style.display = on ? 'block' : 'none';
+      im.src = FIRE[Math.floor(Date.now() / 220) % 2];
+      im.style.left = (bar.offsetLeft + 4 + (bar.offsetWidth - 8) * (bar.hasAttribute('value') ? bar.position : 0)) + 'px';
+      im.style.top = bar.offsetTop + 'px';
+    }, 80);
+  }
+
   window.addEventListener('resize', fit);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', campfire);
+  } else {
+    campfire();
+  }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', fit);
   } else {

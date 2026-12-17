@@ -765,7 +765,7 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 20)
 	panel.add_child(v)
-	var tl := label(title, 46, title_color)
+	var tl := label(no_orphan(title), 46, title_color)
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tl.custom_minimum_size = Vector2(508, 0)
 	v.add_child(tl)
@@ -774,7 +774,7 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 		cc.add_child(extra)
 		v.add_child(cc)
 	if body != "":
-		var b := label(body, 26, DIM)
+		var b := label(no_orphan(body), 26, DIM)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size = Vector2(508, 0)
 		v.add_child(b)
@@ -782,6 +782,7 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 		var btn := button(String(spec[0]), Vector2(0, 88), spec[2] if spec.size() > 2 else PANEL)
 		btn.pressed.connect(spec[1])
 		v.add_child(btn)
+	_fit_overlay(parent, panel, v)
 	# 彈出：淡入＋卡片從小彈到原尺寸
 	root.modulate.a = 0.0
 	panel.pivot_offset = Vector2(290, 200)
@@ -792,39 +793,72 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	return root
 
 
+## 內容太多、卡片比畫面高時（2026-12-17：過關同時拿到貼紙、解鎖、頭目獎金）：間距和按鈕收一點，最下面的按鈕才不會跑出畫面
+static func _fit_overlay(parent: Control, panel: PanelContainer, v: VBoxContainer) -> void:
+	await parent.get_tree().process_frame
+	if not is_instance_valid(panel) or panel.size.y <= parent.size.y - 24.0:
+		return
+	v.add_theme_constant_override("separation", 12)
+	var pb: StyleBox = panel.get_theme_stylebox("panel").duplicate()
+	pb.content_margin_top = 18
+	pb.content_margin_bottom = 18
+	panel.add_theme_stylebox_override("panel", pb)
+	for c in v.get_children():
+		if c is Button:
+			c.custom_minimum_size.y = 70
+	panel.reset_size()
+
+
 ## 新貼紙通知（依序顯示）
 static func announce_stickers(parent: Control, ids: Array) -> void:
-	var A = load("res://scripts/core/achievements.gd")
 	var k := 0
 	for id in ids:
-		var a: Dictionary = A.find(String(id))
-		if a.is_empty():
+		if load("res://scripts/core/achievements.gd").find(String(id)).is_empty():
 			continue
-		var text := String(TranslationServer.translate("獲得貼紙「%s」！")) % String(TranslationServer.translate(a["name"]))
 		var sid := String(id)
-		parent.get_tree().create_timer(0.3 + k * 1.8).timeout.connect(func(): if is_instance_valid(parent): _sticker_toast(parent, sid, text))
+		parent.get_tree().create_timer(0.3 + k * 1.8).timeout.connect(func(): if is_instance_valid(parent): _sticker_toast(parent, sid))
 		k += 1
 
 
-## 拿到貼紙：貼紙圖從小彈大、下面一行字（2026-11-25，原本只有文字）
-static func _sticker_toast(parent: Control, id: String, text: String) -> void:
+## 一列「貼紙圖＋獲得貼紙「…」！」，一次拿到好幾張也只佔一列；沒有貼紙回傳 null
+static func sticker_row(ids: Array, fs: int = 26, color: Color = Color("#fff6e6")) -> Control:
+	var names: Array[String] = []
+	var known: Array[String] = []
+	for id in ids:
+		var a: Dictionary = load("res://scripts/core/achievements.gd").find(String(id))
+		if not a.is_empty():
+			known.append(String(id))
+			names.append(String(TranslationServer.translate(a["name"])))
+	if known.is_empty():
+		return null
+	var v := HBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 12)
+	for sid in known:
+		var art := Control.new()
+		art.custom_minimum_size = Vector2(58, 54)
+		art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.draw.connect(func(): load("res://scripts/ui/pixel_stickers.gd").draw(art, sid, Rect2(Vector2.ZERO, art.size), false, -6.0))
+		v.add_child(art)
+	var l := label(no_orphan(String(TranslationServer.translate("獲得貼紙「%s」！")) % "、".join(names)), fs, color)
+	if known.size() > 1:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 508 - known.size() * 70
+	v.add_child(l)
+	return v
+
+
+## 拿到貼紙：貼在畫面最上面，從小彈大（不蓋住畫面中間的內容與按鈕）
+static func _sticker_toast(parent: Control, id: String) -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _box(Color(0.29, 0.2, 0.12, 0.92), 24))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	panel.add_child(v)
-	var art := Control.new()
-	art.custom_minimum_size = Vector2(160, 150)
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	art.draw.connect(func(): load("res://scripts/ui/pixel_stickers.gd").draw(art, id, Rect2(Vector2.ZERO, art.size), false, -6.0))
-	v.add_child(art)
-	var l := label(text, 26, Color("#fff6e6"))
-	v.add_child(l)
+	panel.add_child(sticker_row([id]))
 	parent.add_child(panel)
 	panel.reset_size()
-	panel.position = Vector2((parent.size.x - panel.size.x) * 0.5, parent.size.y * 0.28)
+	panel.position = Vector2((parent.size.x - panel.size.x) * 0.5, safe_insets(parent).x + 16.0)
 	panel.pivot_offset = panel.size * 0.5
 	panel.scale = Vector2(0.4, 0.4)
 	var tw := panel.create_tween()
@@ -835,18 +869,24 @@ static func _sticker_toast(parent: Control, id: String, text: String) -> void:
 
 
 ## 畫面中央偏上短暫顯示一行提示文字
-static func toast(parent: Control, text: String, seconds: float = 2.0) -> void:
+## 中文斷行：最後一行不要只剩一兩個字（見 scripts/core/line_break.gd）
+static func no_orphan(text: String) -> String:
+	return load("res://scripts/core/line_break.gd").no_orphan(text)
+
+
+## top = true：貼在畫面最上面（結算視窗開著時用，不蓋住像素畫和按鈕）
+static func toast(parent: Control, text: String, seconds: float = 2.0, top: bool = false) -> void:
 	var panel := PanelContainer.new()
 	var sb := _box(Color(0.29, 0.2, 0.12, 0.92), 20)
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := label(text, 26, Color("#fff6e6"))
+	var l := label(no_orphan(text), 26, Color("#fff6e6"))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(minf(560.0, parent.size.x - 80), 0)
 	panel.add_child(l)
 	parent.add_child(panel)
 	panel.reset_size()
-	panel.position = Vector2((parent.size.x - panel.size.x) * 0.5, parent.size.y * 0.32)
+	panel.position = Vector2((parent.size.x - panel.size.x) * 0.5, safe_insets(parent).x + 16.0 if top else parent.size.y * 0.32)
 	var tw := panel.create_tween()
 	tw.tween_interval(seconds)
 	tw.tween_property(panel, "modulate:a", 0.0, 0.3)

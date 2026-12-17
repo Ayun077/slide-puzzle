@@ -68,3 +68,8 @@ func load_level_times(_key: String) -> Dictionary:
 ## 開啟系統內建的排行榜畫面（PGS 才有；模擬版由遊戲自己的畫面顯示）
 func show_native(_board_id: String) -> bool:
 	return false
+
+
+## 成績顯示：分:秒.十分位
+static func time_text(ms: int) -> String:
+	return "%d:%02d.%d" % [ms / 60000, (ms / 1000) % 60, (ms / 100) % 10]

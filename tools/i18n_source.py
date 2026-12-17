@@ -299,7 +299,7 @@ T = {
     "調整時暫停計時": ("Timer paused", "タイマー停止中", "Tiempo en pausa"),
     # ---------- 頭目戰（2026-11-27） ----------
     "攻擊倒數 %d 秒": ("Attack in %d s", "攻撃まで %d 秒", "Ataque en %d s"),
-    "攻擊倒數：點方塊開始": ("Attack timer: starts on your first tap", "攻撃カウント：ブロックをタップで開始", "Cuenta del ataque: empieza al tocar"),
+    "攻擊倒數：點方塊開始": ("Attack: tap to start", "攻撃カウント：ブロックをタップで開始", "Ataque: toca un bloque"),
     "%s 攻擊！愛心 -1": ("%s attacks! −1 heart", "%sの攻撃！ハート−1", "¡%s ataca! −1 corazón"),
     "被%s打倒了！倒數結束前點下一塊方塊，頭目就打不到你": ("Defeated by %s! Tap the next block before the timer runs out and the boss can't hit you", "%sに倒された！カウントが0になる前に次のブロックをタップすればボスの攻撃は当たらない", "¡%s te venció! Toca el siguiente bloque antes de que acabe la cuenta y el jefe no te alcanza"),
     "小頭目　%s": ("Mini-boss: %s", "中ボス　%s", "Minijefe: %s"),
@@ -702,7 +702,7 @@ T = {
     "挑戰": ("Challenge", "チャレンジ", "Desafío"),
     "收藏": ("Collection", "コレクション", "Colección"),
     "冒險": ("Adventure", "冒険", "Aventura"),
-    "無限・探險": ("Endless · Expedition", "無限・探検", "Infinito · Expedición"),
+    "無限・探險": ("Extra modes", "無限・探検", "Modos extra"),
     "最高第 %d 層": ("Best: floor %d", "最高 %d 階", "Mejor: piso %d"),
     "謝禮：%d 金幣＋一封信": ("Reward: %d coins + a letter", "お礼：%d コイン＋手紙1通", "Recompensa: %d monedas + una carta"),
     "到 %s 為止・祭典章 %d 枚": ("Until %s · %d festival stamps", "%s まで・祭りスタンプ %d 枚", "Hasta %s · %d sellos del festival"),
@@ -1650,7 +1650,6 @@ T = {
     "訪客與信箱": ("Visitors & Mailbox", "お客さんとポスト", "Visitantes y buzón"),
     "釣魚": ("Fishing", "釣り", "Pesca"),
     "前面被擋住了，方塊撞回來，扣 1 顆愛心。\n過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。": ("The way is blocked, so the block bounced back: -1 heart.\nThe hearts left when you clear are your stars. Undo gives the heart back.", "道がふさがっていたので跳ね返りました。ハート−1。\nクリア時に残ったハートの数が星の数です。元に戻すでハートが戻ります。", "El camino estaba bloqueado y el bloque rebotó: -1 corazón.\nLos corazones que te queden al ganar son tus estrellas. Deshacer te devuelve el corazón."),
-    "下方有三個道具：撤銷（退回一步）、提示（點亮下一步）、托盤 +1（多 1 格）。\n卡關時試試看！": ("There are 3 items below: Undo (go back a move), Hint (light up the next move) and Tray +1 (one extra slot).\nTry them when you're stuck!", "下に3つのアイテムがあります：元に戻す（1手戻る）、ヒント（次の手が光る）、トレイ＋1（1マス増える）。\n詰まったら使ってみよう！", "Abajo hay 3 objetos: Deshacer (vuelve un movimiento), Pista (ilumina el siguiente) y Bandeja +1 (una casilla más).\n¡Úsalos si te atascas!"),
     # 第 6 章重力新圖（2026-11-30）
     "帳篷": ("Tent", "テント", "Tienda de campaña"),
     "石堆": ("Cairn", "ケルン", "Hito de piedras"),
@@ -1844,7 +1843,6 @@ T = {
     # 2026-12-09 關卡排行改成「用時 − 連消加分」
     "完美通關排行": ("Perfect clear ranking", "パーフェクトクリアランキング", "Ranking de despejes perfectos"),
     "成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你": ("Score = time of your first perfect clear minus your chain bonus (1 point = 1 second). Showing the top 10 and you", "成績＝初めてのパーフェクトクリアのタイムから連続消しボーナスを引いたもの（1点＝1秒）。上位10人とあなたを表示", "Resultado = tiempo de tu primer despeje perfecto menos tu bonus de cadena (1 punto = 1 segundo). Se muestran los 10 mejores y tú"),
-    "（連消 −%d 秒）": (" (chain −%ds)", "（連続消し −%d秒）", " (cadena −%d s)"),
     "連鎖 ×%d": ("Chain ×%d", "連鎖 ×%d", "Cadena ×%d"),
     "同色、同方向排在一起的方塊，會整串一起滑出！": ("Same-color blocks lined up in the same direction slide out together as a train!", "同じ色・同じ向きで並んだブロックは、列ごといっしょに滑り出ます！", "¡Los bloques del mismo color en fila y en la misma dirección salen juntos como un tren!"),
     "連鎖！消除後，剛好能湊成一組的方塊會自動滑出": ("Chain! After a clear, a block that completes a set slides out on its own", "連鎖！消したあと、ちょうどそろうブロックが自動で滑り出します", "¡Cadena! Tras un despeje, el bloque que completa un grupo sale solo"),
@@ -1985,6 +1983,17 @@ T = {
     "挑一個遺物": ("Pick a relic", "遺物を1つ選ぼう", "Elige una reliquia"),
     "就這個": ("Take it", "これにする", "Esta"),
     "買下": ("Buy", "買う", "Comprar"),
+    "撤銷：退回一步　提示：點亮下一步　托盤 +1：多 1 格": ("Undo: one step back  Hint: next move  Tray +1: extra slot", "取り消し：1手戻る　ヒント：次の手　トレイ+1：1マス増える", "Deshacer: un paso atrás  Pista: siguiente  Bandeja +1: un hueco más"),
+    "一串 %d 塊！": ("%d in a row!", "%d 個つながり！", "¡%d seguidos!"),
+    "再一個同色就能消！": ("One more of this color clears!", "同じ色があと1つで消える！", "¡Uno más del mismo color y se eliminan!"),
+    "不同色隔開了，要連著 3 個才會消": ("Another color is in between. You need 3 side by side.", "別の色がはさまっています。3つ並ぶと消えます", "Hay otro color en medio: hacen falta 3 seguidos"),
+    "主頁": ("Home", "ホーム", "Inicio"),
+    "星星獎勵": ("Star rewards", "スター報酬", "Premios por estrellas"),
+    "星星獎勵：+%s 金幣": ("Star reward: +%s coins", "スター報酬：コイン +%s", "Premio por estrellas: +%s monedas"),
+    "%d 顆星": ("%d stars", "スター %d 個", "%d estrellas"),
+    "過關時自動送": ("Sent automatically when you clear a level", "クリア時に自動でもらえます", "Se entregan solos al superar un nivel"),
+    "全部拿完了！": ("All collected!", "全部もらいました！", "¡Ya los tienes todos!"),
+    "連消 −%d 秒": ("chain −%ds", "連続消し −%d秒", "cadena −%d s"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

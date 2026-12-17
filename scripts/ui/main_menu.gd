@@ -36,6 +36,7 @@ const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Onboarding = preload("res://scripts/core/onboarding.gd")
 const WelcomeGift = preload("res://scripts/core/welcome_gift.gd")
 const Badges = preload("res://scripts/core/badges.gd")
+const StarRewards = preload("res://scripts/core/star_rewards.gd")
 const Records = preload("res://scripts/core/records.gd")
 const ItemIcon = preload("res://scripts/ui/item_icon.gd")
 
@@ -120,6 +121,8 @@ func _ready() -> void:
 	_deco_front.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_deco_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_deco_front)
+	_margin = margin
+	_build_tabs(int(ins.y))
 	_prewarm_daily()  # 每日挑戰關卡先在背景產生，點進去才不會卡
 	if Session.open_select != "":
 		var p := Session.open_select
@@ -270,7 +273,11 @@ func _coin_badge(with_stars: bool = false) -> Control:
 			si.kind = "star"
 			si.custom_minimum_size = Vector2(34, 34)
 		srow.add_child(si)
-		srow.add_child(Ui.label(str(SaveData.total_stars("a") + SaveData.total_stars("p")), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		srow.add_child(Ui.label(str(StarRewards.stars(SaveData.store)), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		var nx := StarRewards.next(SaveData.store)  # 下一個星星獎勵（2026-12-17）：點一下看全部
+		if not nx.is_empty():
+			srow.add_child(Ui.label("/ %d" % int(nx[0]), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+		on_tap(srow, _star_rules)
 		v.add_child(srow)
 		v.add_child(_coin_badge())
 		return v
@@ -283,6 +290,17 @@ func _coin_badge(with_stars: bool = false) -> Control:
 	box.add_child(ic)
 	box.add_child(Ui.label(Scoring.comma(SaveData.store.gold()), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	return box
+
+
+## 星星獎勵一覽：拿過的打勾，還沒到的寫金幣
+func _star_rules() -> void:
+	var rows := []
+	for s: Array in StarRewards.STEPS:
+		if not StarRewards.claimed(SaveData.store, int(s[0])):
+			rows.append(["star", tr("%d 顆星") % int(s[0]), Scoring.comma(int(s[1])), "coin"])
+		if rows.size() >= 5:  # 只列接下來 5 個，不用整張表攤開
+			break
+	rule_sheet(tr("星星獎勵"), rows, tr("全部拿完了！") if rows.is_empty() else tr("過關時自動送"))
 
 
 # ---------- 小木屋 ----------
@@ -387,12 +405,14 @@ func show_cabin(area: String = "") -> void:
 	if not _area_open(_cabin_area):
 		_cabin_area = "in"
 	_clear()
+	if not _cabin_edit:  # 擺放家具時要拖曳，不放導覽列
+		_show_tabs("cabin" if _cabin_area == "in" else "camp")
 	_content.add_theme_constant_override("separation", 12)
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(show_main)
 	top.add_child(back)
-	var t := Ui.label(tr("營地"), 34)  # 2026-12-02 開發者：「露營元素還是不夠明確」→ 這頁叫「營地」，小木屋是其中一個分頁
+	var t := Ui.label(tr("小木屋") if _cabin_area == "in" else tr("營地"), 34)  # 2026-12-02 開發者：「露營元素還是不夠明確」→ 這頁叫「營地」，小木屋是其中一個分頁
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
 	top.add_child(_coin_badge())
@@ -1673,6 +1693,7 @@ func _lb_row(e: Dictionary, board_id: String) -> Control:
 
 func _clear() -> void:
 	_on_daily_page = false
+	_show_tabs("")
 	if _tint:
 		_tint.color = Color(0, 0, 0, 0)
 		_deco.set_kind("")
@@ -1680,6 +1701,76 @@ func _clear() -> void:
 	_content.add_theme_constant_override("separation", 26)
 	for c in _content.get_children():
 		c.queue_free()
+
+
+# ---------- 底部導覽列（2026-12-17 試玩回饋：回到主頁找不到回營地／小木屋的入口） ----------
+
+const TAB_H := 112
+var _margin: MarginContainer
+var _tabs: PanelContainer
+
+
+func _build_tabs(safe_bottom: int) -> void:
+	_tabs = PanelContainer.new()
+	var sb: StyleBox
+	if PixelUi.on():
+		sb = PixelUi.box(PixelUi.WOOD, "wood", 1)
+		_tabs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	else:
+		sb = Ui.card_style(Ui.WOOD_DARK, 0)
+	sb = sb.duplicate()
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 8 + safe_bottom
+	_tabs.add_theme_stylebox_override("panel", sb)
+	_tabs.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_tabs.offset_top = -TAB_H - safe_bottom
+	_tabs.set_meta("safe", safe_bottom)
+	_tabs.hide()
+	add_child(_tabs)
+
+
+## 顯示底部導覽列並標出現在在哪一頁；active 空字串 = 這一頁不顯示（_clear 會先收起來）
+func _show_tabs(active: String) -> void:
+	if _tabs == null:
+		return
+	for c in _tabs.get_children():
+		c.queue_free()
+	var st = SaveData.store
+	var camp_open := Unlocks.is_open(st, "cabin")
+	var badges := Badges.home(st, SaveData.today()) if active != "" else {}
+	# [代號, 名稱, 圖示, 開了沒, 新功能紅點, 有東西可拿, 去哪裡]
+	var specs := [
+		["home", tr("主頁"), "blocks", true, "", false, show_main],
+		["camp", tr("營地"), "fire", camp_open, "", bool(badges.get("cabin", false)), show_cabin.bind("out")],
+		["cabin", tr("小木屋"), "house", camp_open, "", false, show_cabin.bind("in")],
+		["gallery", tr("收藏"), "book", Unlocks.is_open(st, "gallery"), "gallery", bool(badges.get("gallery", false)), show_gallery],
+		["store", tr("商店"), "coin", Unlocks.is_open(st, "store"), "store", false, show_store],
+	].filter(func(s: Array) -> bool: return bool(s[3]))
+	var on := active != "" and specs.size() > 1
+	_tabs.visible = on
+	var safe := int(_tabs.get_meta("safe"))
+	_margin.add_theme_constant_override("margin_bottom", (TAB_H + 14 if on else 40) + safe)
+	if not on:
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for s: Array in specs:
+		var here := String(s[0]) == active
+		var go: Callable = s[6]
+		var b := _dock_btn(s[1], s[2], (func() -> void: pass) if here else go, Color("#ffd98a") if here else Ui.PANEL, Ui.LINE)
+		b.custom_minimum_size = Vector2(0, 0)
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var v: VBoxContainer = b.get_child(0)
+		v.offset_top = 4
+		v.offset_bottom = -10
+		v.add_theme_constant_override("separation", 0)
+		(v.get_child(0) as Control).custom_minimum_size = Vector2(44, 44)
+		if not here and not (String(s[4]) != "" and _guide_dot(b, String(s[4]))) and bool(s[5]):
+			_add_badge(b)
+		row.add_child(b)
+	_tabs.add_child(row)
 
 
 ## 主頁（2026-11-23 重新排版：一頁放得下不用捲；顏色、卡片、背景裝飾跟著小屋主題換）
@@ -1770,25 +1861,19 @@ func show_main() -> void:
 		if not _guide_dot(cc, "endless"):
 			_guide_dot(cc, "expedition")
 		modes.add_child(cc)
+	# 2026-12-17：底部改成固定的導覽列（主頁／營地／小木屋／收藏／商店），通行證和背包搬到這一排
+	for sp: Array in [
+		["pass", tr("通行證"), tr("等級 %d / %d") % [SeasonPass.level(SaveData.store), SeasonPass.TIERS], "star", forest.show_pass, bool(badges["pass"])],
+		["bag", tr("背包"), tr("市集") if Unlocks.is_open(SaveData.store, "market") else "", "bag", adventure.show_bag, false],
+	]:
+		if not Unlocks.is_open(SaveData.store, String(sp[0])):
+			continue
+		var pb := _mode_chip(sp[1], sp[2], sp[3], sp[4], card, edge)
+		if not _guide_dot(pb, String(sp[0])) and bool(sp[5]):
+			_add_badge(pb)
+		modes.add_child(pb)
 	if modes.get_child_count() > 0:
 		col.add_child(modes)
-	var dock := HBoxContainer.new()
-	dock.add_theme_constant_override("separation", 8)
-	# 底部只留 4 個：人物搬進營地（小木屋動作列）、排行榜在每日挑戰與無限模式頁裡
-	var docks := [
-		["gallery", tr("收藏"), "book", show_gallery, bool(badges["gallery"])],  # 2026-12-01 精簡表：圖鑑＋貼紙簿＝收藏
-		["store", tr("商店"), "coin", show_store, false],
-		["pass", tr("通行證"), "star", forest.show_pass, bool(badges["pass"])],
-		["bag", tr("背包"), "bag", adventure.show_bag, false],
-	]
-	for sp: Array in docks:
-		var feat := String(sp[0])
-		if feat != "" and not Unlocks.is_open(SaveData.store, feat):
-			continue
-		var db := _dock_btn(sp[1], sp[2], sp[3], card, edge)
-		if not _guide_dot(db, feat) and bool(sp[4]):
-			_add_badge(db)
-		dock.add_child(db)
 	# 2026-12-08 開發者：「新玩家主頁下半 55% 全空」→ 中段放一張卡：還有沒開的功能就是「下一個目標」（圖示、還差幾關、
 	# 進度條、那個功能是什麼）；都開了就放今天訪客要什麼，點了進「今日委託」
 	var nx := Unlocks.next_locked(SaveData.store)
@@ -1796,11 +1881,7 @@ func show_main() -> void:
 		col.add_child(_home_goal_card(nx, cleared))
 	elif fe == null and Unlocks.is_open(SaveData.store, "cabin") and not bool(Visitors.state(SaveData.store, SaveData.today())["claimed"]):  # 祭典期間上面多一列，放不下就不放
 		col.add_child(_home_request_card())
-	var gap := Control.new()  # 小圖示列貼在畫面最下面（像底部選單），中間不留一大塊空白
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(gap)
-	if dock.get_child_count() > 0:
-		col.add_child(dock)
+	_show_tabs("home")
 	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
 	# 2026-11-28 開發者：「希望在遊戲開始前就命好名了」→ 第一次開遊戲先取名字（舊玩家沒取過的也問一次）
 	# 2026-12-04：取名字延到過完第 1 關回主頁再問（第一次打開就先跳輸入框，玩家還沒玩就被擋；過關後「排行榜上的名字」才有意義）
@@ -1943,7 +2024,7 @@ func _plan_unlock_guide() -> void:
 
 ## 入口亮「新功能」紅點：玩家自己點進去就算介紹過
 func _guide_dot(ctrl: Control, feat: String) -> bool:
-	if not feat in _guide["dots"]:
+	if not feat in _guide["dots"] or ("unlock_" + feat) in SaveData.store.data["seen_intro"]:
 		return false
 	_add_badge(ctrl)
 	var btn: Button = ctrl as Button
@@ -2271,8 +2352,10 @@ func _home_request_card() -> Control:
 ## 主頁玩法小格（2026-12-01）：上面圖示、中間名稱、下面一行狀態（今日規則、本週玩法、最高層）
 func _mode_chip(title: String, sub: String, icon: String, cb: Callable, bg: Color, edge: Color) -> Button:
 	var b := _dock_btn(title, icon, cb, bg, edge)
-	b.custom_minimum_size = Vector2(0, 150)
+	b.custom_minimum_size = Vector2(0, 156)
 	var v: VBoxContainer = b.get_child(0)
+	v.add_theme_constant_override("separation", 0)  # 一排四格時外文會折成兩行，圖示小一點才放得下
+	(v.get_child(0) as Control).custom_minimum_size = Vector2(44, 44)
 	(v.get_child(1) as Label).add_theme_font_size_override("font_size", 22)
 	var s := Ui.label(sub, 17, Ui.DIM)
 	Ui.fit_clip(s, 12)
@@ -2960,6 +3043,7 @@ const ITEM_NAMES := {"undo": "撤銷", "hint": "提示", "slot": "托盤 +1"}
 func show_gallery() -> void:
 	help_once.call_deferred("gallery")  # 第一次打開跳說明卡（2026-11-30）
 	_clear()
+	_show_tabs("gallery")
 	(func(): Ui.wrap_long(_content, 180)).call_deferred()  # 系列獎勵、領取按鈕的外文較長：換行（2026-11-26）
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
@@ -3379,12 +3463,6 @@ func _level_rank(proto: String, level: int) -> void:
 		_fill_level_times(rows, res, mine, my_chain)
 
 
-## 一筆成績的顯示：排行成績（用時 − 連消加分），有連消加分時後面註明扣了幾秒
-static func rank_text(ms: int, chain: int) -> String:
-	var t := fmt_ms_tenths(LB.rank_ms(ms, chain))
-	return t + (TranslationServer.translate("（連消 −%d 秒）") % chain if chain > 0 else "")
-
-
 func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int, my_chain: int = 0) -> void:
 	for c in rows.get_children():
 		c.queue_free()
@@ -3399,7 +3477,7 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int, my_chain
 	var own_line := not bool(res.get("offline", false)) and not bool(res.get("signed_in", true)) and mine > 0
 	if entries.is_empty():
 		if own_line:
-			rows.add_child(Ui.label("%s　%s" % [tr("你"), rank_text(mine, my_chain)], 24, Ui.GOOD))
+			rows.add_child(_rank_row("…", tr("你"), mine, my_chain, true))
 			return
 		var hint := tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時托盤也消光") if mine <= 0 else ""
 		if hint != "":
@@ -3412,13 +3490,35 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int, my_chain
 		var who := String(e["name"])
 		if me and who != tr("你"):
 			who += "（" + tr("你") + "）"
-		var line := Ui.label("%d.　%s　%s" % [int(e["rank"]), who, rank_text(int(e["ms"]), int(e.get("chain", 0)))], 24, Ui.GOOD if me else Ui.TEXT)
-		rows.add_child(line)
+		rows.add_child(_rank_row(str(int(e["rank"])), who, int(e["ms"]), int(e.get("chain", 0)), me))
 	var my: Dictionary = res.get("me", {})
 	if not my.is_empty() and int(my["rank"]) > mini(LB.LEVEL_TOP, entries.size()):
-		rows.add_child(Ui.label("…　%d.　%s　%s" % [int(my["rank"]), tr("你"), rank_text(int(my["ms"]), int(my.get("chain", 0)))], 24, Ui.GOOD))
+		rows.add_child(_rank_row(str(int(my["rank"])), tr("你"), int(my["ms"]), int(my.get("chain", 0)), true))
 	elif own_line:
-		rows.add_child(Ui.label("…　%s　%s" % [tr("你"), rank_text(mine, my_chain)], 24, Ui.GOOD))
+		rows.add_child(_rank_row("…", tr("你"), mine, my_chain, true))
+
+
+## 排行榜的一列（2026-12-17 固定寬欄）：名次靠左、名字、連消扣的秒數、成績靠右，每一列都對齊
+func _rank_row(rank: String, who: String, ms: int, chain: int, me: bool) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var col := Ui.GOOD if me else Ui.TEXT
+	var rl := Ui.label(rank, 24, col, HORIZONTAL_ALIGNMENT_LEFT)
+	rl.custom_minimum_size.x = 48
+	h.add_child(rl)
+	var nl := Ui.label(who, 24, col, HORIZONTAL_ALIGNMENT_LEFT)
+	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nl.clip_text = true
+	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	h.add_child(nl)
+	var cl := Ui.label(tr("連消 −%d 秒") % chain if chain > 0 else "", 17, Ui.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	cl.custom_minimum_size.x = 124
+	cl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(cl)
+	var tl := Ui.label(fmt_ms_tenths(LB.rank_ms(ms, chain)), 24, col, HORIZONTAL_ALIGNMENT_RIGHT)
+	tl.custom_minimum_size.x = 104
+	h.add_child(tl)
+	return h
 
 
 
@@ -3527,7 +3627,7 @@ func _name_reason(why: String) -> String:
 
 ## 毫秒 → 「1:23.4」
 static func fmt_ms_tenths(ms: int) -> String:
-	return "%d:%02d.%d" % [ms / 60000, (ms / 1000) % 60, (ms / 100) % 10]
+	return LB.time_text(ms)
 
 
 func _start(proto: String, level: int) -> void:

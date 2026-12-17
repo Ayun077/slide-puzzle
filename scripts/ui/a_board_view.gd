@@ -710,8 +710,26 @@ func _still_on(pt: Vector2) -> bool:
 	return (_press_falling or not offsets.is_empty()) and pt.distance_to(_press_pt) < cell * 0.4
 
 
+var _fingers := {}  # 第二根以後的手指按著哪一塊：編號 -> 方塊
+
+
+## 兩隻拇指輪流點（2026-12-17）：第一根手指還沒放開時，第二根不會變成滑鼠點擊，要自己接，不然會漏掉
+func _extra_finger(t: InputEventScreenTouch) -> void:
+	accept_event()
+	if t.pressed:
+		_fingers[t.index] = block_at_point(t.position, true) if input_enabled or queue_ok else -1
+		return
+	var i := int(_fingers.get(t.index, -1))
+	_fingers.erase(t.index)
+	if i >= 0 and block_at_point(t.position, false) == i and (input_enabled or queue_ok):
+		tapped.emit(i)
+
+
 func _gui_input(e: InputEvent) -> void:
 	if board == null:
+		return
+	if e is InputEventScreenTouch and e.index > 0:
+		_extra_finger(e)
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()

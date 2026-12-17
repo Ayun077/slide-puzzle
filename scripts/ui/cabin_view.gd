@@ -1,4 +1,5 @@
 extends Control
+const SoloIcons = preload("res://scripts/ui/solo_icons.gd")  # 預先畫好的家具小圖
 const CampFire = preload("res://scripts/ui/camp_fire.gd")
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
 const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
@@ -1649,6 +1650,14 @@ func _draw_solo_pixel() -> bool:
 	if solo.begins_with("pet_"):
 		_draw_solo_pet_pixel()
 		return true
+	if solo_icon and season == "" and not SoloIcons.disabled:
+		var bk: Dictionary = SoloIcons.baked(solo)
+		if not bk.is_empty():
+			var bsz: Vector2i = bk["size"]
+			var bkk := clampi(floori(minf(size.x * 0.92 / bsz.x, size.y * 0.92 / bsz.y)), 1, ICON_MAX_PX)
+			var bds := Vector2(bsz * bkk)
+			draw_texture_rect_region(bk["tex"], Rect2(((size - bds) * 0.5).floor(), bds), bk["rect"])
+			return true
 	var ar := String(CabinItems.find(solo).get("area", "in"))
 	var d := _solo_data(ar)
 	if d.is_empty():

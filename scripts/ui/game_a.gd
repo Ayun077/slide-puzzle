@@ -30,6 +30,7 @@ const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const CabinPerks = preload("res://scripts/core/cabin_perks.gd")
 const Goals = preload("res://scripts/core/goals.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
+const StarRewards = preload("res://scripts/core/star_rewards.gd")
 const CampGrowth = preload("res://scripts/core/camp_growth.gd")
 
 const SLOT_MAX := 112.0
@@ -104,7 +105,7 @@ var _ftue_order: Array = []  # 引導提示的順序：前三下先湊同色消�
 var _tracked_end := false  # 這一局的過關／失敗已經記進數據紀錄（Leaderboard.track）
 var _ending := false     # 防止完圖定格期間重複觸發結算
 ## 開局看盤面時間（2026-12-04 開發者：進關卡前給三秒看盤面，因為有計時）
-## 倒數期間用時不走；點方塊只會提早結束倒數，不會讓方塊動。教學卡、設定開著時倒數暫停。
+## 倒數期間用時不走；點方塊會提早結束倒數，那一下照樣讓方塊滑出（2026-12-17）。教學卡、設定開著時倒數暫停。
 const OBSERVE_SEC := 3.0
 var _observe := 0.0      # 還剩幾秒看盤面（0 = 已經開始計時）
 var _observe_box: PanelContainer
@@ -426,8 +427,14 @@ func start() -> void:
 		_overlay = null
 	_set_busy(false)
 	_moving = false
-	_queued_tap = -1
+	_queue.clear()
+	_run += 1
+	_flights = 0
+	_land_seq = 0
+	_land_done = 0
 	_flies = []
+	_tip_base = ""
+	_tip_hide()
 	if level.is_empty():
 		_title.text = tr("找不到關卡")
 		return
@@ -448,7 +455,7 @@ func start() -> void:
 		_boss_go = false
 	var ins := Ui.safe_insets(self)
 	var board_top := _top + 200 + (BOSS_ROW_H if _boss_box else 0.0) + (NEXT_H if is_endless else 0.0)
-	var buf_h := SLOT_MAX + 90
+	var buf_h := SLOT_MAX + 102  # 說明字＋托盤格＋最下面的提示欄（_tip）
 	var avail := Vector2(_vp.x - 60, _vp.y - board_top - buf_h - TOOLS_H - 40 - ins.y)
 	view.setup(board, avail, palette)
 	view.hidden_block = -1
@@ -533,13 +540,12 @@ func start() -> void:
 	_refresh()
 	# B. 第 2 關開始介紹三個道具（2026-11-30 開發者：「引導太少」）
 	if proto == "a" and level_no == 2 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and _tip_once("tip_items"):
-		Ui.toast(self, tr("下方有三個道具：撤銷（退回一步）、提示（點亮下一步）、暫存 +1（多 1 格）。
-卡關時試試看！"), 3.6)
+		_tip(tr("撤銷：退回一步　提示：點亮下一步　托盤 +1：多 1 格"), 5.0)
 	if not board.goal.is_empty() and _overlay == null:
-		Ui.toast(self, _goal_text(), 2.4)
+		_tip(_goal_text(), 2.4)
 	if not _boss.is_empty():
 		var sk := String(_boss.get("skill", ""))
-		Ui.toast(self, tr("頭目登場！%s：「%s」") % [tr(String(_boss["name"])), tr(String(_boss["line"]))] + ("
+		_tip(tr("頭目登場！%s：「%s」") % [tr(String(_boss["name"])), tr(String(_boss["line"]))] + ("
 " + tr("頭目技能：%s") % tr(sk) if sk != "" else ""), 3.0)
 
 
@@ -639,7 +645,7 @@ const PREVIEWS := {
 func _show_intro() -> void:
 	var pv := String(level.get("preview", ""))
 	if PREVIEWS.has(pv) and not pv in SaveData.store.data["seen_intro"]:
-		Ui.toast(self, tr(PREVIEWS[pv]), 4.0)
+		_tip(tr(PREVIEWS[pv]), 4.0)
 	var key := String(level.get("intro", ""))
 	if key == "" or key in SaveData.store.data["seen_intro"]:
 		key = _auto_intro()
@@ -856,14 +862,14 @@ func _process(_d: float) -> void:
 				_observe_lbl.text = _observe_text()
 	elif _wait_tap:
 		_start_ms = Time.get_ticks_msec()  # 還沒點第一塊：用時停在 0:00
-	if not _boss.is_empty() and _boss_go and board.state == ABoard.State.PLAYING and _overlay == null and not busy:
+	if not _boss.is_empty() and _boss_go and board.state == ABoard.State.PLAYING and _overlay == null and not busy and _flights == 0:
 		var tk: Array = ChapterBoss.tick(_boss_left, _d, _boss_full)
 		_boss_left = float(tk[0])
 		if bool(tk[1]):
 			_boss_attack()
 		if _boss_box:
 			_boss_box.queue_redraw()
-	if board.state == ABoard.State.PLAYING and _buffer_ctrl and _shown_buffer.size() >= board.capacity - 2:
+	if board.state == ABoard.State.PLAYING and _buffer_ctrl and (_shown_buffer.size() >= board.capacity - 2 or not ABoard.tray_note(_shown_buffer, board.buffer_rule).is_empty()):
 		_warn_t += _d
 		_buffer_ctrl.queue_redraw()
 	else:
@@ -1034,18 +1040,19 @@ func _item_count_text(item: String) -> String:
 
 func _on_tap(i: int) -> void:
 	if busy or _moving:
-		# 2026-11-30 開發者：「點兩個方塊之間的等待稍久，手感不佳」→ 滑出動畫中點的下一塊先記著，動畫一結束馬上執行（不再吃掉點擊）
-		if _moving and view.queue_ok:
-			_queued_tap = i
+		# 2026-11-30 開發者：「點兩個方塊之間的等待稍久，手感不佳」→ 動畫中點的先記著，動畫一結束馬上執行（不再吃掉點擊）
+		# 2026-12-17：照點的順序全部記住（以前只記最後一下，連點三下會少一塊）
+		if _moving and view.queue_ok and not i in _queue and _queue.size() < QUEUE_MAX:
+			_queue.append(i)
 		return
 	if board.state != ABoard.State.PLAYING:
 		return
-	if _observe > 0.0:  # 看盤面時間：點一下就馬上開始，這一下不動方塊
+	if _observe > 0.0:  # 看盤面時間：點方塊就馬上開始，這一下也算數（2026-12-17 以前會被吃掉）
 		_end_observe()
-		return
 	_wait_tap = false
 	_moving = true
-	_shifted = false
+	if _queue.is_empty():  # 還有記著的點擊時保留：它們是照掉落前的盤面點的
+		_shifted = false
 	# 2026-12-15：重力、無限模式也排隊（view 照畫面上的位置找方塊，掉新排時 _renumber 換編號）
 	view.queue_ok = not is_push
 	view.hint_block = -1
@@ -1055,6 +1062,15 @@ func _on_tap(i: int) -> void:
 	_boss_go = true
 	if String(res["type"]) in ["exit", "push", "bump"]:
 		_boss_left = _boss_full  # 2026-11-27 第二版：每讓一塊方塊動起來，攻擊倒數就重來（動畫中暫停）
+	var run := _run
+	if _is_light(res):
+		_fly_light(res)
+		_flush_queue()
+		return
+	while _flights > 0:  # 撞牆、整串、炸彈這些要等前面的方塊落進托盤，畫面才不會亂
+		await get_tree().process_frame
+		if run != _run:
+			return
 	match res["type"]:
 		"push":
 			if int(res["exit"]) == i:
@@ -1064,21 +1080,21 @@ func _on_tap(i: int) -> void:
 			await _anim_push(res)
 		"locked":
 			Sfx.play("bump", 1.6)
-			Ui.toast(self, tr("先讓同一組的鑰匙方塊滑出，鎖才會打開"), 1.4)
+			_tip(tr("先讓同一組的鑰匙方塊滑出，鎖才會打開"), 1.4)
 			await _anim_shake(i)
 		"bump":
 			Sfx.play("bump")
 			if bool(res.get("free", false)):  # 新手關：撞回來但不扣愛心，彈弓也不用掉
-				Ui.toast(self, tr("咚！前面被擋住了，換一塊試試。"), 1.3)
+				_tip(tr("咚！前面被擋住了，換一塊試試。"), 1.3)
 			elif _slingshot:
 				_slingshot = false
 				board.hearts += 1
 				if board.state == ABoard.State.LOST and board.lose_reason == "hearts":
 					board.state = ABoard.State.PLAYING
 					board.lose_reason = ""
-				Ui.toast(self, tr("小木屋的傳說家具保護了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
+				_tip(tr("小木屋的傳說家具保護了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
 			elif not is_endless and _tip_once("tip_heart"):  # B. 第一次撞到：說明愛心和星星（2026-11-30）
-				Ui.toast(self, tr("前面被擋住了，方塊撞回來，扣 1 顆愛心。
+				_tip(tr("前面被擋住了，方塊撞回來，扣 1 顆愛心。
 過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。"), 3.2)
 			await _anim_bump(int(res["block"]), int(res["blocker"]))
 		"exit":
@@ -1097,7 +1113,7 @@ func _on_tap(i: int) -> void:
 			else:
 				await _anim_train([res] + train_es)
 				if _tip_once("tip_train"):
-					Ui.toast(self, tr("同色、同方向排在一起的方塊，會整串一起滑出！"), 2.4)
+					_tip(tr("同色、同方向排在一起的方塊，會整串一起滑出！"), 2.4)
 			if res.has("pair"):
 				Sfx.play_slide()
 				await _anim_exit(res["pair"])
@@ -1114,23 +1130,14 @@ func _on_tap(i: int) -> void:
 				await _anim_exit(e)
 			view.keep = {}
 			if not reacts.is_empty() and _tip_once("tip_react"):
-				Ui.toast(self, tr("連鎖！消除後，剛好能湊成一組的方塊會自動滑出"), 2.4)
+				_tip(tr("連鎖！消除後，剛好能湊成一組的方塊會自動滑出"), 2.4)
 			await _anim_falls()
 			if res.has("bomb"):
 				_explode(int(res["bomb"]))
-			if _jar and (bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false))) and board.hearts < _max_hearts:
-				board.hearts += 1
-				Ui.toast(self, tr("蜂蜜罐：愛心 +1"), 1.0)
+			if run != _run:
+				return
 			var any_clear := bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false))
-			# 2026-11-26 開發者：取消連擊的大字與音效；2026-12-08 主線加連消，只跳一行小字、消除音調高一點
-			# 2026-12-13 第四版：連擊看得到才有感——連擊 ≥2 就跳字、消除音調隨連擊一路升上去
-			var st := int(res.get("streak", 0))
-			if st >= 2 and int(res.get("clears", 0)) > 0:
-				Sfx.play("clear", minf(1.1 + 0.12 * (st - 2), 1.7))
-				var combo_txt := tr("連擊 ×%d！") % st
-				if _chain_on:
-					combo_txt += tr("（連消 +%d）") % (ABoard.CHAIN_STEP * (st - 1))
-				_combo_pop(combo_txt)
+			_after_exit(res, any_clear)
 			if _ftue_step >= 0:
 				_advance_ftue(any_clear)
 			if is_endless:
@@ -1141,9 +1148,9 @@ func _on_tap(i: int) -> void:
 					Sfx.play("bump")
 					Ui.vibrate(120)
 				if bool(res.get("board_clear", false)):
-					Ui.toast(self, tr("清空盤面！+50 分"), 1.4)
+					_tip(tr("清空盤面！+50 分"), 1.4)
 				if int(res.get("unstuck", -1)) >= 0:
-					Ui.toast(self, tr("沒有路可走了，最上面的方塊轉成朝上"), 1.6)
+					_tip(tr("沒有路可走了，最上面的方塊轉成朝上"), 1.6)
 				# 2026-11-25：狂熱、拆炸彈、波次跳出大字（連擊的大字與音效 2026-11-26 取消）
 				if bool(res.get("fever", false)):
 					_pop(tr("狂熱時間！%d 步不掉新排、分數 ×2") % EndlessBoard.FEVER_LEN, Color("#ff7a59"))
@@ -1157,32 +1164,89 @@ func _on_tap(i: int) -> void:
 					if eboard.wave_up:
 						eboard.wave_up = false
 						_pop(tr("第 %d 波！撐過一波 +%d 分") % [eboard.wave(), EndlessBoard.WAVE_BONUS], Color("#7fd3ff"))
+	if run != _run:  # 動畫中按了「重來」：這一下是上一局的
+		return
 	_refresh()
 	_check_end()
 	_flush_queue()
 
 
-## 動畫播完：執行動畫中記下的那一下。
+## 單純滑出一塊（沒有整串、連鎖、綁定、掉落、炸彈）：邏輯上已經進托盤了，不用等動畫，馬上可以點下一塊（2026-12-17）
+func _is_light(res: Dictionary) -> bool:
+	return String(res["type"]) == "exit" and not is_push and not is_endless and _ftue_step < 0 \
+		and (res.get("more", []) as Array).is_empty() and (res.get("falls", []) as Array).is_empty() \
+		and not res.has("pair") and not res.has("bomb")
+
+
+func _fly_light(res: Dictionary) -> void:
+	var run := _run
+	_flights += 1
+	Sfx.play_slide()
+	await _anim_exit(res, true)
+	if run != _run:
+		return
+	_flights -= 1
+	_after_exit(res, bool(res["cleared"]))
+	_refresh()
+	_check_end()
+
+
+## 方塊落進托盤之後：蜂蜜罐、連擊跳字
+func _after_exit(res: Dictionary, any_clear: bool) -> void:
+	if _jar and any_clear and board.hearts < _max_hearts:
+		board.hearts += 1
+		_tip(tr("蜂蜜罐：愛心 +1"), 1.0)
+	# 2026-11-26 開發者：取消連擊的大字與音效；2026-12-08 主線加連消，只跳一行小字、消除音調高一點
+	# 2026-12-13 第四版：連擊看得到才有感——連擊 ≥2 就跳字、消除音調隨連擊一路升上去
+	var st := int(res.get("streak", 0))
+	if st >= 2 and int(res.get("clears", 0)) > 0:
+		Sfx.play("clear", minf(1.1 + 0.12 * (st - 2), 1.7))
+		var combo_txt := tr("連擊 ×%d！") % st
+		if _chain_on:
+			combo_txt += tr("（連消 +%d）") % (ABoard.CHAIN_STEP * (st - 1))
+		_combo_pop(combo_txt)
+
+
+## 等飛行中的方塊都落進托盤（撤銷、提示、托盤 +1 用）。回傳 false = 這一局已經重來
+func _settle() -> bool:
+	var run := _run
+	while _moving or _flights > 0:
+		await get_tree().process_frame
+		if run != _run:
+			return false
+	return true
+
+
+## 動畫播完：照順序執行動畫中記下的點擊，一次一下。
 ## 點的當下走得出去、但方塊掉落或掉新排後被擋住了 → 只晃一下，不扣愛心（玩家看到的是掉落前的盤面）
 func _flush_queue() -> void:
 	_moving = false
 	view.queue_ok = false
-	var q := _queued_tap
-	_queued_tap = -1
-	if q < 0 or busy or board.state != ABoard.State.PLAYING or not board.is_alive(q):
+	while not _queue.is_empty():
+		if busy or board.state != ABoard.State.PLAYING:
+			_queue.clear()
+			return
+		var q: int = _queue.pop_front()
+		if not board.is_alive(q):
+			continue
+		if _shifted and not board.is_locked(q) and not board.tap_ok(q):
+			_queue.clear()
+			_anim_shake(q)
+			return
+		_on_tap.call_deferred(q)
 		return
-	if _shifted and not board.is_locked(q) and not board.tap_ok(q):
-		_anim_shake(q)
-		return
-	_on_tap.call_deferred(q)
 
 
 ## 無限模式掉新排（spawn 是 eboard.spawn_row 或 pull_row）：方塊會重新編號，記下的點擊和按著的方塊跟著換
 func _renumber(spawn: Callable) -> Array[int]:
-	var q := eboard.id_after_spawn(_queued_tap)
+	var q: Array[int] = []
+	for t in _queue:
+		var nt := eboard.id_after_spawn(t)
+		if nt >= 0:
+			q.append(nt)
 	var p := eboard.id_after_spawn(view.pressed_block)
 	var ids: Array[int] = spawn.call()
-	_queued_tap = q
+	_queue = q
 	view.pressed_block = p
 	_shifted = true
 	return ids
@@ -1211,7 +1275,12 @@ func _wait_falls() -> void:
 
 
 var _moving := false  # 正在處理一次點擊（含動畫）
-var _queued_tap := -1  # 動畫中點的下一塊
+const QUEUE_MAX := 10
+var _queue: Array[int] = []  # 動畫中點的方塊，照順序
+var _run := 0        # 第幾次開局：重來之後，上一局還在跑的動畫就不再動畫面
+var _flights := 0    # 還沒落進托盤的單塊（_fly_light）
+var _land_seq := 0   # 落進托盤要照點的順序：發號碼
+var _land_done := 0  # 已經落定幾塊
 
 
 ## 重力：滑出前先把會掉下來的方塊留在原位（之後再播掉落）
@@ -1265,10 +1334,12 @@ func _explode(b: int) -> void:
 func _use_item(item: String, then: Callable) -> void:
 	if busy or is_daily:
 		return
+	if not await _settle() or busy or board.state == ABoard.State.WON:
+		return
 	if SaveData.item_count(item) > 0 or int(_free.get(item, 0)) > 0:
 		then.call()
 	elif not _item_ad_ok():
-		Ui.toast(self, tr("道具用完了，可以到商店用金幣買"))
+		_tip(tr("道具用完了，可以到商店用金幣買"))
 	else:
 		_set_busy(true)
 		AdManager.show_rewarded("item", _on_item_ad_reward.bind(item, then), _set_busy.bind(false))
@@ -1298,7 +1369,7 @@ func _do_undo() -> void:
 	board.undo()
 	_items_used += 1
 	if board.refunded > refunded_before:
-		Ui.toast(self, tr("愛心回來了，不過星星不會跟著回來喔。"), 1.6)
+		_tip(tr("愛心回來了，不過星星不會跟著回來喔。"), 1.6)
 	_close_overlay()
 	view.hint_block = -1
 	_shown_buffer = board.buffer.duplicate()
@@ -1327,11 +1398,11 @@ func _do_hint() -> void:
 			return
 		_items_used += 1
 		view.hint_block = int(r["solution"][0])
-		Ui.toast(self, tr("試試看亮起來的這一塊"))
+		_tip(tr("試試看亮起來的這一塊"))
 	elif r["aborted"]:
-		Ui.toast(self, tr("這個局面太複雜，提示算不出來（沒有扣道具）"))
+		_tip(tr("這個局面太複雜，提示算不出來（沒有扣道具）"))
 	else:
-		Ui.toast(self, tr("目前的局面已經無解，建議撤銷幾步（沒有扣道具）"))
+		_tip(tr("目前的局面已經無解，建議撤銷幾步（沒有扣道具）"))
 	_refresh()
 
 
@@ -1349,7 +1420,7 @@ func _do_slot() -> void:
 	_update_slot_size()
 	_close_overlay()
 	_shown_buffer = board.buffer.duplicate()
-	Ui.toast(self, tr("這次挑戰托盤變成 %d 格") % board.capacity)
+	_tip(tr("這次挑戰托盤變成 %d 格") % board.capacity)
 	_refresh()
 
 
@@ -1374,6 +1445,8 @@ func _close_settings() -> void:
 	_pause_at = 0
 	_close_overlay()
 	view.queue_redraw()
+	if not _moving:
+		_check_end()  # 最後一塊還在飛的時候開了設定：關掉之後補結算
 
 
 func _close_overlay() -> void:
@@ -1422,7 +1495,7 @@ func _set_bump(v: float, d: Vector2) -> void:
 ## 串滑出：整串幾乎同時飛出（每塊晚 0.06 秒，落進托盤的順序和盤面規則一樣）
 func _anim_train(es: Array) -> void:
 	_set_busy(true)
-	Ui.toast(self, "一串 %d 塊！" % es.size(), 0.8)
+	_tip(tr("一串 %d 塊！") % es.size(), 0.8)
 	for k in es.size():
 		if k > 0:
 			Sfx.play_slide()
@@ -1437,7 +1510,11 @@ func _anim_train(es: Array) -> void:
 
 
 func _anim_exit(res: Dictionary, keep_busy := false) -> void:
-	_set_busy(true)
+	if not keep_busy:
+		_set_busy(true)
+	var run := _run
+	var turn := _land_seq
+	_land_seq += 1
 	var i := int(res["block"])
 	view.hidden_block = i
 	var start_r := view.cell_rect(board.pos[i]).grow(-view.cell * 0.06)
@@ -1463,9 +1540,10 @@ func _anim_exit(res: Dictionary, keep_busy := false) -> void:
 	var slide_t := 0.04 + start_r.position.distance_to(out_r.position) / 4500.0  # 2026-11-30 手感：整段約快 3 成
 	var tw := create_tween()
 	tw.tween_method(func(v: float): _set_fly(fly, start_r, out_r, v), 0.0, 1.0, slide_t)
-	if bool(res.get("rainbow", false)) or exit_dir == 2:
-		# 往下的方塊本來就朝著暫存區：直接落進去
-		tw.tween_method(func(v: float): _set_fly(fly, out_r, end_r, v), 0.0, 1.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var entry := end_r
+	var direct: bool = bool(res.get("rainbow", false)) or exit_dir == 2
+	if direct:
+		entry = out_r  # 往下的方塊本來就朝著暫存區：直接落進去
 	else:
 		# 2026-11-25（開發者：往四個方向飛出，最後卻都往下飛）：照自己的方向一路飛出畫面，
 		# 再從同一側回到暫存區——往左的從左邊滑進來、往右的從右邊、往上的從暫存區上方落下來
@@ -1473,7 +1551,6 @@ func _anim_exit(res: Dictionary, keep_busy := false) -> void:
 		var screen := Rect2(Vector2.ZERO, _vp).grow(start_r.size.x)
 		while screen.intersects(off_r):
 			off_r.position += d * view.cell * 0.5
-		var entry := end_r
 		# 2026-11-27（開發者：朝左的方塊從左邊飛回來卻排到最右邊）：只有「從哪邊滑出就從哪邊進」的關卡，
 		# 朝左的才從左邊進；排隊規則一律排最右邊，所以從右邊回來
 		var enter_left := exit_dir == 3 and board.buffer_rule == "side"
@@ -1486,16 +1563,23 @@ func _anim_exit(res: Dictionary, keep_busy := false) -> void:
 				entry.position.y = end_r.position.y - 150.0
 		tw.tween_callback(func(): fly["trail"] = d)
 		tw.tween_method(func(v: float): _set_fly(fly, out_r, off_r, v), 0.0, 1.0, 0.03 + out_r.position.distance_to(off_r.position) / 6000.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(func():
-			fly["trail"] = (end_r.position - entry.position).normalized()
-			_fly_ctrl.modulate.a = 0.0 if exit_dir == 0 else 1.0)
-		tw.tween_method(func(v: float):
-			_set_fly(fly, entry, end_r, v)
-			if exit_dir == 0:
-				_fly_ctrl.modulate.a = minf(1.0, v * 2.5), 0.0, 1.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	view.queue_redraw()
 	await tw.finished
-	_fly_ctrl.modulate.a = 1.0
+	# 前一塊還沒落定就等它：托盤的格子要照點的順序填。後面還有方塊在排隊時落快一點，連點才跟得上
+	while run == _run and _land_done < turn:
+		await get_tree().process_frame
+	if run != _run:
+		return
+	var rush := _land_seq - turn > 1
+	if not direct:
+		fly["trail"] = (end_r.position - entry.position).normalized()
+	var tw2 := create_tween()
+	tw2.tween_method(func(v: float):
+		fly["hide"] = exit_dir == 0 and not direct and v < 0.25  # 往上飛走的：從托盤上方冒出來，開頭先不畫
+		_set_fly(fly, entry, end_r, v), 0.0, 1.0, (0.14 if direct else 0.12) * (0.5 if rush else 1.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await tw2.finished
+	if run != _run:
+		return
 	if bool(res.get("rainbow", false)):
 		for c in [Color("#e8735a"), Color("#f5c84c"), Color("#8dbf5a"), Color("#6baed6"), Color("#8e7cc3")]:
 			fx.burst(out_r.get_center(), c, 5, 380.0)
@@ -1515,9 +1599,13 @@ func _anim_exit(res: Dictionary, keep_busy := false) -> void:
 			_big_first_clear = false
 			_first_clear_fx(_col(int(res["color"])))
 		_buffer_ctrl.queue_redraw()
-		await get_tree().create_timer(0.1).timeout
+		await get_tree().create_timer(0.06 if _land_seq - turn > 1 else 0.1).timeout
+		if run != _run:
+			return
 		_flash_slots = []
 		_shown_buffer = (res["buffer_after"] as Array).duplicate() if res.has("buffer_after") else board.buffer.duplicate()
+		_buffer_ctrl.queue_redraw()
+	_land_done += 1
 	if not keep_busy:
 		_set_busy(false)
 
@@ -1566,7 +1654,8 @@ func _col(idx: int) -> Color:
 
 func _draw_fly() -> void:
 	for f: Dictionary in _flies:
-		_draw_one_fly(f)
+		if not bool(f.get("hide", false)):
+			_draw_one_fly(f)
 
 
 func _draw_one_fly(_fly: Dictionary) -> void:
@@ -1594,7 +1683,9 @@ func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
 	var cap := board.capacity
 	var danger := board.state == ABoard.State.PLAYING and _shown_buffer.size() >= cap - 1
-	var hint := tr("注意！托盤只剩最後 1 格") if danger else (tr("托盤　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("托盤　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("托盤")))
+	var note := ABoard.tray_note(_shown_buffer, board.buffer_rule) if board.state == ABoard.State.PLAYING and _flash_slots.is_empty() else {}
+	var split: bool = String(note.get("kind", "")) == "split"
+	var hint := tr("注意！托盤只剩最後 1 格") if danger else tr("再一個同色就能消！") if String(note.get("kind", "")) == "pair" else tr("不同色隔開了，要連著 3 個才會消") if split else (tr("托盤　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("托盤　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("托盤")))
 	var hfont := Ui.font_at(ci, 22)
 	var hfs := Ui.body_fs(22)
 	while hfs > 12 and hfont.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hfs).x > ci.size.x:  # 長語言（西班牙文等）縮字，不超出畫面（2026-12-06）
@@ -1630,6 +1721,27 @@ func _draw_buffer() -> void:
 				ABoardView.draw_block(ci, pr, _col(int(_shown_buffer[k])), -1)
 			if not k in _flash_slots:
 				ABoardView.draw_cb_mark(ci, pr, _col(int(_shown_buffer[k])), int(_shown_buffer[k]))
+	_draw_tray_note(ci, note, cap)
+
+
+## 托盤策略提示（2026-12-17）：湊到 2 個同色 → 兩塊套同色光圈、旁邊的空格淡淡亮著；
+## 被不同色隔開 → 中間畫一道木隔板，看得出來為什麼消不掉
+func _draw_tray_note(ci: Control, note: Dictionary, cap: int) -> void:
+	if note.is_empty():
+		return
+	var slots: Array = note["slots"]
+	var wave := absf(sin(_warn_t * 3.0))
+	if String(note["kind"]) == "split":
+		var a := _slot_rect(int(slots[0]))
+		var b := _slot_rect(int(slots[1]))
+		ci.draw_rect(Rect2((a.end.x + b.position.x) * 0.5 - 3.0, a.position.y - 4.0, 6.0, a.size.y + 8.0), Color(Ui.WOOD_DARK, 0.6 + 0.3 * wave))
+		return
+	var col := _col(int(note["color"]))
+	for k: int in slots:
+		ci.draw_rect(_slot_rect(k).grow(2.0), Color(col.darkened(0.15), 0.45 + 0.45 * wave), false, 4.0)
+	var nx := int(note["next"])
+	if nx >= _shown_buffer.size() and nx < cap:
+		ci.draw_rect(_slot_rect(nx).grow(-_slot * 0.2), Color(col, 0.18 + 0.22 * wave))
 
 
 ## 新手引導：一直帶到第一次消除為止（最多 FTUE_MAX 步）。下一塊照解答順序；
@@ -1649,7 +1761,7 @@ func _advance_ftue(cleared: bool) -> void:
 		# 第一次消除有「做得好！」的大字（_first_clear_fx），等它飄走再出現這句，兩個才不會疊在一起
 		get_tree().create_timer(1.1 if cleared else 0.0).timeout.connect(func() -> void:
 			if is_inside_tree():
-				Ui.toast(self, tr("太棒了！把剩下的方塊都拆完吧"), 2.0))
+				_tip(tr("太棒了！把剩下的方塊都拆完吧"), 2.0))
 		return
 	_ftue_step += 1
 	for b in _ftue_order:
@@ -1665,38 +1777,80 @@ func _advance_ftue(cleared: bool) -> void:
 		_ftue_say(tr("再點一塊同色方塊，排進托盤"))
 
 
-## 新手引導的提示字：一直留在盤面正上方（蓋住愛心與資訊列），做完這一步才換下一句
-## （2026-11-26 開發者試玩：原本 2.4 秒就消失的浮動提示又蓋在方塊上，很容易沒看到）
-var _ftue_panel: PanelContainer
+## ---------- 提示欄 ----------
+## 關卡裡所有說明都顯示在托盤下面這一欄（2026-12-17）：位置固定留好，不蓋愛心、進度圖、盤面，也不擋點擊。
+## 新手引導（_ftue_say）會一直留著；其他提示（_tip）過幾秒就收起來，收掉後換回引導的那一句。
+const TIP_H := 72.0
+var _tip_panel: Panel
+var _tip_base := ""
+var _tip_no := 0
 
 
 func _ftue_say(text: String) -> void:
-	if not is_instance_valid(_ftue_panel):
-		_ftue_panel = PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.29, 0.2, 0.12, 0.95)
-		sb.set_corner_radius_all(14)
-		sb.set_content_margin_all(14)
-		sb.border_color = Color("#f2c14e")
-		sb.set_border_width_all(3)
-		_ftue_panel.add_theme_stylebox_override("panel", sb)
-		_ftue_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var l := Ui.label("", 26, Color("#fff6e6"))
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(minf(600.0, size.x - 60), 0)
-		_ftue_panel.add_child(l)
-		add_child(_ftue_panel)
-	(_ftue_panel.get_child(0) as Label).text = text
-	_ftue_panel.reset_size()
-	_ftue_panel.position = Vector2((size.x - _ftue_panel.size.x) * 0.5, maxf(_top, view.position.y - _ftue_panel.size.y - 8.0))
-	_ftue_panel.modulate.a = 0.0
-	_ftue_panel.create_tween().tween_property(_ftue_panel, "modulate:a", 1.0, 0.2)
+	_tip_base = text
+	_tip_show(text)
 
 
 func _ftue_hide() -> void:
-	if is_instance_valid(_ftue_panel):
-		_ftue_panel.queue_free()
-	_ftue_panel = null
+	_tip_base = ""
+	_tip_hide()
+
+
+func _tip(text: String, seconds: float = 2.0) -> void:
+	if _overlay:  # 結算、失敗視窗開著：提示欄被蓋住，改在畫面最上面
+		Ui.toast(self, text, seconds, true)
+		return
+	_tip_show(text)
+	var no := _tip_no
+	var tw := create_tween()  # 綁在畫面上：離開關卡就跟著取消
+	tw.tween_interval(seconds)
+	tw.tween_callback(func() -> void:
+		if no != _tip_no:
+			return  # 已經換成別的提示
+		if _tip_base != "":
+			_tip_show(_tip_base)
+		else:
+			_tip_hide())
+
+
+func _tip_show(text: String) -> void:
+	_tip_no += 1
+	if not is_instance_valid(_tip_panel):
+		_tip_panel = Panel.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.29, 0.2, 0.12, 0.95)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color("#f2c14e")
+		sb.set_border_width_all(3)
+		_tip_panel.add_theme_stylebox_override("panel", sb)
+		_tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tip_panel.clip_contents = true
+		var l := Ui.label("", 26, Color("#fff6e6"))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.offset_left = 16
+		l.offset_right = -16
+		_tip_panel.add_child(l)
+		add_child(_tip_panel)
+		if _overlay:
+			move_child(_tip_panel, _overlay.get_index())
+	var w := minf(_vp.x - 32.0, 680.0)
+	var lb: Label = _tip_panel.get_child(0)
+	lb.text = Ui.no_orphan(text)
+	# 字級從大往小找，放得進兩行為止（外文比較長）
+	var fs := 26
+	while fs > 15 and Ui.font_at(lb, fs).get_multiline_string_size(lb.text, HORIZONTAL_ALIGNMENT_CENTER, w - 36.0, fs).y > TIP_H - 18.0:
+		fs -= 1
+	Ui.set_fit_fs(lb, fs)
+	_tip_panel.size = Vector2(w, TIP_H)
+	_tip_panel.position = Vector2((_vp.x - w) * 0.5, _vp.y - Ui.safe_insets(self).y - TIP_H - 8.0)
+
+
+func _tip_hide() -> void:
+	_tip_no += 1
+	if is_instance_valid(_tip_panel):
+		_tip_panel.queue_free()
+	_tip_panel = null
 
 
 ## ---------- 第 1 關開場（2026-11-30 開發者：「前 5 秒要有鉤子」）----------
@@ -1720,7 +1874,7 @@ func _begin_observe() -> void:
 	_observe_box.custom_minimum_size = Vector2(minf(560.0, _vp.x - 80), 0)
 	_observe_box.reset_size()
 	# 蓋在暫存區上（開局是空的），不擋盤面
-	_observe_box.position = Vector2((_vp.x - _observe_box.size.x) * 0.5, _buffer_ctrl.position.y + (_buffer_ctrl.size.y - _observe_box.size.y) * 0.5)
+	_observe_box.position = Vector2((_vp.x - _observe_box.size.x) * 0.5, _buffer_ctrl.position.y + 30.0 + (SLOT_MAX - _observe_box.size.y) * 0.5)
 
 
 ## 2026-12-08 開發者：開局 3 秒只在頭目關和有新機制的關保留（其他關每次都等會覺得慢）
@@ -1857,7 +2011,7 @@ func _first_clear_fx(col: Color) -> void:
 # ---------- 結束 ----------
 
 func _check_end() -> void:
-	if board.state == ABoard.State.PLAYING or _overlay or _ending:
+	if board.state == ABoard.State.PLAYING or _overlay or _ending or _flights > 0:
 		return
 	if not _tracked_end and not is_custom:  # 數據紀錄（2026-11-28）：哪一關過關／失敗、花多久
 		_tracked_end = true
@@ -1909,6 +2063,7 @@ func _check_end() -> void:
 		var prev_stars_shown := 0  # 這次過關前這關的星數（0 = 第一次過這關）
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		var newly: Array[String] = []
+		var star_gold := 0  # 這次過關拿到的星星獎勵
 		var grown := ""  # 第一次過主線這關：營地長出的東西（2026-12-01）
 		var landmark := -1  # 這關剛好讓一整區全過：營地蓋好的地標（主題編號）
 		if is_custom:
@@ -1942,6 +2097,7 @@ func _check_end() -> void:
 					AdManager.happytime()  # 第一次打倒章末大頭目
 				SaveData.add_gold(boss_bonus)
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "prev_stars": prev_stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
+			star_gold = StarRewards.grant(SaveData.store)  # 2026-12-17 星星累積到一定數量送一包金幣
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
 			SaveData.save_data()
 			if _coins > 0 and AdManager.can_offer_rewarded() and AdRules.level_offer_ok(level_no, _ad_due):
@@ -1960,7 +2116,7 @@ func _check_end() -> void:
 		var title := tr("過關！")
 		if level.has("picture"):
 			var rows: Array = level["picture"]["rows"]
-			var px := floorf(280.0 / maxf(rows.size(), String(rows[0]).length()))
+			var px := floorf((280.0 if grown == "" and newly.is_empty() else 220.0) / maxf(rows.size(), String(rows[0]).length()))  # 有新東西要說時畫小一點，整張卡才放得下
 			pic = PictureView.make(rows, px)
 			pic.framed = true
 			pic.reveal = 0.0
@@ -2020,13 +2176,17 @@ func _check_end() -> void:
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nl.custom_minimum_size.x = 480
 			extra.add_child(nl)
+		# 2026-12-17：拿到的貼紙直接列在結算卡裡，不再跳出來蓋住像素畫和「查看排行榜」
+		var srow := Ui.sticker_row(SaveData.check_stickers(), 22, Ui.GOOD)
+		if srow:
+			extra.add_child(srow)
 		var body := tr("%s 分") % Scoring.comma(score)
 		if perfect:
 			body += tr("（完美 +%d）") % Scoring.PERFECT_BONUS
 		if chain_pts > 0:
 			body += tr("（連消 +%d）") % chain_pts
 		if not is_custom:
-			body += tr("　") + (tr("新紀錄！") if new_best else tr("最佳 %s") % Scoring.comma(SaveData.store.best_score(proto, level_no)))
+			body += ("\n" if perfect and chain_pts > 0 else tr("　")) + (tr("新紀錄！") if new_best else tr("最佳 %s") % Scoring.comma(SaveData.store.best_score(proto, level_no)))
 		var line2: Array[String] = []
 		if is_push:
 			line2.append(tr("%d 步（標準 %d 步）・用時 %s") % [pboard.taps, int(level.get("par", 0)), _fmt_ms(_elapsed())])
@@ -2037,7 +2197,9 @@ func _check_end() -> void:
 		elif _repeat_clear:
 			line2.append(tr("這關的金幣已經領過了"))
 		body += "\n" + "・".join(line2)
-		if _coins > 0 and not Unlocks.is_open(SaveData.store, "store"):  # 早期金幣用途要講清楚（2026-11-27）
+		if star_gold > 0:
+			body += "\n" + tr("星星獎勵：+%s 金幣") % Scoring.comma(star_gold)
+		if _coins > 0 and newly.is_empty() and not Unlocks.is_open(SaveData.store, "store"):  # 早期金幣用途要講清楚（2026-11-27）
 			body += "\n" + tr("金幣可以在商店買提示、撤銷（過第 %d 關開放）") % Unlocks.need("store")
 		if boss_bonus > 0:
 			if bool(_boss.get("mini", false)):
@@ -2050,7 +2212,6 @@ func _check_end() -> void:
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
 		_celebrate(not pre_win_played)
-		Ui.announce_stickers(self, SaveData.check_stickers())
 	else:
 		# 2026-12-05 試玩檢查：失敗畫面不要只是冷冰冰的「失敗／愛心用完了」
 		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了，方塊們今天不想搬家了。")
@@ -2151,7 +2312,7 @@ func _double_coins() -> void:
 		return
 	var c := _coins
 	_coins = 0
-	AdManager.show_rewarded("double_gold", func(): SaveData.add_gold(c); Ui.toast(self, tr("金幣 ×2！再得 %d 金幣") % c), func(): _coins = c)
+	AdManager.show_rewarded("double_gold", func(): SaveData.add_gold(c); _tip(tr("金幣 ×2！再得 %d 金幣") % c), func(): _coins = c)
 
 
 ## 過關演出：彩帶灑在彈窗上面

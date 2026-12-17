@@ -39,6 +39,7 @@ static func defaults() -> Dictionary:
 		"iap_tokens": [],                                  # 已經發放過的付款代號（Iap.gd；同上，以前讀檔會丟掉，可能重複發放）
 		"guide_last": -1,                                 # 上一次跳「新功能」說明卡時的過關數（控制節奏，見 onboarding.gd guide_plan）
 		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
+		"star_claimed": [],                               # 已經發過的星星獎勵（要幾顆星，見 star_rewards.gd，2026-12-17）
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"shop": Products.default_shop(),                   # 商店：移除廣告、主題、方塊造型
@@ -381,7 +382,7 @@ func from_json(text: String) -> bool:
 	# 2026-11-26 解鎖門檻拉長：舊存檔照舊門檻保留已經開過的功能
 	if not d.has("unlocked") and base["cleared"]["a"] is Array:
 		base["unlocked"] = load("res://scripts/core/unlocks.gd").legacy_open((base["cleared"]["a"] as Array).size())
-	for key in ["unlocked", "series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends", "guestbook", "found"]:
+	for key in ["unlocked", "series_claimed", "star_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends", "guestbook", "found"]:
 		if not base[key] is Array:
 			base[key] = []
 	# 2026-12-02 帳篷和營火改成一開始就有：舊存檔補上；之前花金幣買過的照原價退回

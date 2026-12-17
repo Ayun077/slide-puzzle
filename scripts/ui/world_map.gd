@@ -169,14 +169,16 @@ func _layout() -> void:
 				market_pressed.emit()
 			else:
 				Ui.toast(self, tr("通過主線第 %d 關就會解鎖「%s」！") % [Unlocks.need("market"), tr("市集")], 2.0))
-		_place(mb, market_center(), 0.8)
+		_place(mb, market_center(), 0.8, 78.0)
 	queue_redraw()
 
 
-func _place(b: Control, c: Vector2, scale_: float = 1.0) -> void:
+## min_h：縮小的名牌也至少這麼高，不然第二行字的下緣會被切掉（2026-12-17）
+func _place(b: Control, c: Vector2, scale_: float = 1.0, min_h: float = 0.0) -> void:
 	add_child(b)
 	_plates.append(b)
 	var bs := PLATE * scale_
+	bs.y = maxf(bs.y, min_h)
 	b.custom_minimum_size = bs
 	b.size = bs
 	b.position = Vector2(clampf(c.x - bs.x * 0.5, 4.0, size.x - bs.x - 4.0), c.y + 40.0)

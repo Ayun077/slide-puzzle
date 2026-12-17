@@ -524,6 +524,25 @@ static func pair_count(buf: Array[int], rule: String) -> int:
 	return n
 
 
+## 托盤策略提示（2026-12-17）：{} 或
+##   {kind: "pair", slots: [兩格], next: 第三個會放到哪一格, color}  再一個同色就消
+##   {kind: "split", slots: [左格, 右格]}  一排式規則：剛放進去的不同色，把前面湊好的一對隔開了
+static func tray_note(buf: Array, rule: String) -> Dictionary:
+	var n := buf.size()
+	if rule == "group":
+		for k in range(n - 1, 0, -1):
+			if buf[k] == buf[k - 1]:
+				return {"kind": "pair", "slots": [k - 1, k], "next": k + 1, "color": buf[k]}
+		return {}
+	if n >= 2 and buf[n - 1] == buf[n - 2]:
+		return {"kind": "pair", "slots": [n - 2, n - 1], "next": n, "color": buf[n - 1]}
+	if rule == "side" and n >= 2 and buf[0] == buf[1]:
+		return {"kind": "pair", "slots": [0, 1], "next": -1, "color": buf[0]}
+	if rule == "line" and n >= 3 and buf[n - 2] == buf[n - 3]:
+		return {"kind": "split", "slots": [n - 2, n - 1]}
+	return {}
+
+
 ## 過關目標達成了沒（沒有目標 = 要清空盤面，由 alive == 0 判斷）
 func goal_met() -> bool:
 	match String(goal.get("type", "")):

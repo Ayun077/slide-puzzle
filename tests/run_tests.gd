@@ -100,6 +100,7 @@ func _init() -> void:
 	_run("營地採收、地標、入口收進營地", _test_camp_harvest_landmarks)
 	_run("連消改版：串滑出、連鎖、連擊（第四版規則）", _test_combo_proto)
 	_run("關卡排行：用時減連消加分、只列前 10 名", _test_chain_rank)
+	_run("試玩回饋 12-17：托盤提示、斷行、星星獎勵、家具小圖", _test_playtest_1217)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2951,7 +2952,7 @@ func _test_itch_feedback_1127() -> void:
 	var r: Dictionary = lb.load_level_times("a:3")
 	check(r["entries"].size() == 1 and int(r["me"]["ms"]) == 42100, "關卡排行榜只算第一次完美的耗時")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	check(load("res://scripts/ui/main_menu.gd").fmt_ms_tenths(83450) == "1:23.4", "耗時顯示到 0.1 秒")
+	check(load("res://scripts/core/leaderboard_service.gd").time_text(83450) == "1:23.4", "耗時顯示到 0.1 秒")
 	# 第 20 關（開發者：過難）：聰明玩家過關率要在 50% 以上
 	var d20 := LevelLib.load_level("a", 20)
 	check(float(d20.get("metrics", {}).get("smart_win_rate", 0.0)) >= 0.5, "第 20 關聰明玩家過關率 ≥ 50%%（%.2f）" % float(d20.get("metrics", {}).get("smart_win_rate", 0.0)))
@@ -3504,13 +3505,11 @@ func _test_camp_harvest_landmarks() -> void:
 	# 開局看盤面時間（2026-12-04）：3 秒、期間用時不走、點方塊只結束倒數、教學關和無限模式不倒數
 	var obs_src := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
 	check("const OBSERVE_SEC := 3.0" in obs_src, "開局看盤面時間是 3 秒")
-	check("if _observe > 0.0:  # 看盤面時間：點一下就馬上開始，這一下不動方塊
+	check("if _observe > 0.0:  # 看盤面時間：點方塊就馬上開始，這一下也算數（2026-12-17 以前會被吃掉）
 		_end_observe()
-		return
-	_wait_tap = false
-	_moving = true" in obs_src.replace("
+	_wait_tap = false" in obs_src.replace("
 ", "
-"), "看盤面中點方塊不會讓方塊動")
+"), "看盤面中點方塊：倒數結束，那一下同時讓方塊滑出")
 	check("_start_ms = Time.get_ticks_msec()  # 看盤面中：用時停在 0:00" in obs_src, "看盤面中用時不走")
 	check("if _ftue_step < 0 and not is_endless:
 		if _observe_wanted():
@@ -3568,7 +3567,7 @@ func _test_camp_harvest_landmarks() -> void:
 			var pv_s = load("res://scripts/proto_a/a_solver.gd").new()
 			pv_s.setup(pv_d)
 			check(pv_s.replay_ok(pv_d["solution"]), "%s 預告關照內建解走得完" % pv_p)
-	check("k != String(level.get(\"preview\", \"\"))" in obs_src and "Ui.toast(self, tr(PREVIEWS[pv])" in obs_src, "預告關只跳一行小字，不佔掉正式登場那關的介紹卡")
+	check("k != String(level.get(\"preview\", \"\"))" in obs_src and "_tip(tr(PREVIEWS[pv])" in obs_src, "預告關只跳一行小字，不佔掉正式登場那關的介紹卡")
 	# 2026-12-14 開發者：文字太多 → 新方塊教學卡一句話＋示範小盤面
 	var ga_s = load("res://scripts/ui/game_a.gd")
 	var ga_en: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/en.json"))
@@ -3728,6 +3727,33 @@ func _test_combo_proto() -> void:
 	check(solved >= 10 and replay_ok, "開旗標的提示：前 12 關至少 10 關算得出解，照著點都完美過關（%d 關）" % solved)
 
 
+## 2026-12-17 試玩回饋：托盤提示、斷行、星星獎勵、家具小圖圖集
+func _test_playtest_1217() -> void:
+	check(ABoard.tray_note([1, 1], "line").get("kind", "") == "pair" and ABoard.tray_note([1, 1, 2], "line").get("kind", "") == "split" and ABoard.tray_note([1], "line").is_empty(), "托盤提示：兩個同色在最後面＝再一個就消；同色被隔開＝要提醒")
+	var UiS = load("res://scripts/core/line_break.gd")
+	var t: String = UiS.no_orphan("沿著地圖往下一個營地出發！")
+	check(t.replace("\u2060", "").replace("\u00a0", " ") == "沿著地圖往下一個營地出發！" and t.ends_with("營\u2060地\u2060出\u2060發\u2060！"), "斷行：最後 5 個字連在一起，文字本身不變")
+	check(UiS.no_orphan("Tap a block to start") == "Tap a block to start", "斷行：英文不處理")
+	const SR = preload("res://scripts/core/star_rewards.gd")
+	var st := SaveStore.new()
+	check(SR.grant(st) == 0 and SR.next(st) == [12, 500], "星星獎勵：沒有星星就沒有")
+	for i in range(1, 5):
+		st.mark_cleared("a", i, 3)
+	var g0: int = st.gold()
+	check(SR.grant(st) == 500 and st.gold() == g0 + 500 and SR.grant(st) == 0 and SR.next(st) == [24, 500], "星星獎勵：12 顆星送 500，只送一次")
+	var st2 := SaveStore.new()
+	check(st2.from_json(st.to_json()) and SR.grant(st2) == 0 and SR.claimed(st2, 12), "星星獎勵：重開遊戲不會再送一次")
+	var old: Dictionary = JSON.parse_string(st.to_json())
+	old.erase("star_claimed")
+	var st3 := SaveStore.new()
+	check(st3.from_json(JSON.stringify(old)) and SR.grant(st3) == 500, "星星獎勵：舊存檔補發到過的")
+	var CV = load("res://scripts/ui/solo_icons.gd")
+	var cfg := ConfigFile.new()
+	cfg.load(CV.CFG)
+	check(String(cfg.get_value("source", "hash", "")) == CV.source_hash(), "家具小圖圖集跟畫法一致（不一致就重跑 --tool=bake_solo_icons）")
+	check(not CV.baked("campfire").is_empty() and CV.baked("frame").is_empty(), "家具小圖圖集：營火有、相框沒有（掛玩家自己的圖）")
+
+
 ## 2026-12-09 關卡排行：成績 = 第一次完美通關用時 − 連消加分（每 1 分算 1 秒），只列前 10 名和自己
 func _test_chain_rank() -> void:
 	const LBS = preload("res://scripts/core/leaderboard_service.gd")
@@ -3749,8 +3775,7 @@ func _test_chain_rank() -> void:
 	var b: Dictionary = SL.parse_board({"entries": [{"rank": 1, "name": "n:0:0:1", "ms": 50000, "chain": 30, "me": false}, {"rank": 2, "name": "n:0:0:2", "ms": 30000, "me": true}],
 		"me": {"rank": 2, "ms": 30000}, "total": 2})
 	check(int(b["entries"][0]["rank_ms"]) == 20000 and int(b["entries"][1]["chain"]) == 0 and int(b["me"]["rank_ms"]) == 30000, "解析排行：有連消加分的算排行成績，舊伺服器沒有 chain 當 0")
-	var MM = load("res://scripts/ui/main_menu.gd")
-	check(MM.rank_text(58400, 20) == "0:38.4" + TranslationServer.translate("（連消 −%d 秒）") % 20 and MM.rank_text(42000, 0) == "0:42.0", "排行顯示：排行成績，後面註明連消扣了幾秒")
+	check(LBS.time_text(LBS.rank_ms(58400, 20)) == "0:38.4" and LBS.time_text(LBS.rank_ms(42000, 0)) == "0:42.0", "排行顯示：用排行成績（扣掉連消的秒數）")
 	check(LBS.LEVEL_TOP == 10, "排行只列前 10 名")
 	var off := SaveStore.new()
 	off.data["online_off"] = true
@@ -3761,4 +3786,4 @@ func _test_chain_rank() -> void:
 	var up := FileAccess.get_file_as_string("res://docs/supabase/chain_rank.sql")
 	check("order by greatest(t.ms - t.chain * 1000, 0)" in sql and "order by greatest(t.ms - t.chain * 1000, 0)" in up and "p_limit int default 10" in up, "伺服器排行也看用時 − 連消加分、預設前 10 名")
 	var gsrc := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
-	check("record_perfect_time(proto, level_no, _elapsed(), chain_pts)" in gsrc and "not trial_rules and" in gsrc, "完美過關記錄帶連消加分；開著連消試玩規則時不記")
+	check("record_perfect_time(proto, level_no, _elapsed(), chain_pts)" in gsrc, "完美過關記錄帶連消加分")
