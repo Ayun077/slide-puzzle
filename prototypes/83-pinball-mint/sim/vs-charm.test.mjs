@@ -38,7 +38,7 @@ function spareOk() {
   const d = api.run.vs.drops;
   return d[0] === d[1]; // 「加碼一珠」事件會讓兩邊都是 6 顆
 }
-// 御守沒有等級：舊紀錄的 lv 忽略，未知御守當成沒帶；每方六個都能帶、不重複
+// 御守沒有等級：舊紀錄的 lv 忽略，未知御守當成沒帶；每方最多 3 個、不重複
 function sanitizeOk() {
   const api = fresh();
   api.startVersus(10, 'san', null, [{ id: 'wide', lv: 99 }, { id: 'nope' }]);
@@ -47,10 +47,34 @@ function sanitizeOk() {
   api2.startVersus(10, 'san2', null, [['wide', 'wide', 'toll', 'spare', 'free', 'bell', 'chest', 'nope'], null]);
   const d = api2.run.vs.charms;
   return c[0].length === 1 && c[0][0].id === 'wide' && c[0][0].lv === undefined && c[1].length === 0
-    && d[0].map(x => x.id).join() === 'wide,toll,spare,free,bell,chest' && d[1].length === 0;
+    && d[0].map(x => x.id).join() === 'wide,toll,spare' && d[1].length === 0;
+}
+// 選帶：六個都解鎖
+function pickOk() {
+  const api = fresh(), st = api.vsCharmState(), ids = () => api.vsMyCharmIds().join();
+  st.unlocked = ['wide', 'toll', 'free', 'spare', 'bell'];
+  const a = ids() === 'free,spare,bell';
+  const b = api.vsCharmToggle('wide') === false && ids() === 'free,spare,bell';
+  const c = api.vsCharmToggle('bell') && ids() === 'free,spare';
+  const d = api.vsCharmToggle('wide') && ids() === 'wide,free,spare';
+  st.unlocked.push('chest');
+  return a && b && c && d && ids() === 'free,spare,chest';
 }
 if (!spareOk()) { fail++; console.log('NG 備用珠第 1 回合不該加珠'); } else console.log('OK 備用珠第 1 回合不加珠');
-if (!sanitizeOk()) { fail++; console.log('NG 御守檢查'); } else console.log('OK 御守檢查（無等級、未知御守當沒帶、六個都能帶、不重複）');
+// 使用者拍板：回饋門檻越高的御守越強。下面是名人對名人、基本珠、500 場同種子的實測（FROM=1000；都不帶 48.0%）。
+// 改了任何御守的數值，就用 sim/vs-charm-tier.bench.mjs 重量再更新這張表
+const TIER = [
+  ['wide', { w: 1.25, p: 1.45 }, 51.2, 111], ['toll', 1.15, 53.4, 243], ['free', 0.8, 54.6, 331],
+  ['spare', { r: 2, v: 0.2 }, 55.4, 442], ['bell', 9, 56.6, 508], ['chest', 0.09, 59.8, 720]
+];
+function tierOk() {
+  const C = fresh().VS_CHARMS, ids = Object.keys(C).sort((a, b) => C[a].spend - C[b].spend);
+  return ids.join() === TIER.map(t => t[0]).join()
+    && TIER.every(([id, val, win, cash], i) => JSON.stringify(C[id].val) === JSON.stringify(val) && (!i || (win > TIER[i - 1][2] && cash > TIER[i - 1][3])));
+}
+if (!tierOk()) { fail++; console.log('NG 御守強度表：數值改過要重量，且要照門檻遞增'); } else console.log('OK 御守強度照門檻遞增');
+if (!sanitizeOk()) { fail++; console.log('NG 御守檢查'); } else console.log('OK 御守檢查（無等級、未知御守當沒帶、最多 3 個、不重複）');
+if (!pickOk()) { fail++; console.log('NG 選帶'); } else console.log('OK 選帶（預設帶門檻最高的 3 個、滿了不硬塞、拿下不會自動補、新解鎖更強的會換上）');
 
 for (const [red, blue] of [[null, 'wide'], [null, 'spare'], [null, 'toll'], ['toll', 'free'], [null, 'bell'], [null, 'chest'], [null, 'wide+toll+spare']]) {
   const charms = [parse(red), parse(blue)];
