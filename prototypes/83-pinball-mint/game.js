@@ -10259,6 +10259,23 @@
     }
   }
 
+  // 幸運釘換位（單機、非名台）：場上的珠子全落袋後，還沒撞到的幸運釘換到別根，玩家瞄準前就看得到新位置。
+  // 撞掉的不補，總獎金不變。用 Math.random，不動 simRand 的順序
+  function moveLuckyPegs() {
+    if (!soloExtras() || run.coachStep || run.dropsLeft <= 0 || run.balls.length) return;
+    const old = run.pegs.filter(p => p.lucky);
+    if (!old.length) return;
+    const evId = run.boardEv ? run.boardEv.pegId : null;
+    const pool = run.pegs.filter(p => p.type !== 'empty' && !p.lucky && p.id !== evId);
+    old.forEach(p => {
+      if (!pool.length) return;
+      const q = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      p.lucky = false;
+      q.lucky = true;
+      run.rings.push({ x: q.x, y: q.y, r: q.r + 2, maxR: 34, color: '#fde047', life: 1 });
+    });
+  }
+
   let unlockTargetChapter = 0;
   function closeUnlockModal() {
     if (unlockModal) unlockModal.classList.add('hidden');
@@ -16319,6 +16336,60 @@
     c.restore();
   }
 
+  // ---- 還清演出（單機、有帳單的模式）：只影響畫面快慢，不動錢和機率 ----
+  // 快落袋的珠子如果夠還清這波帳單，放慢一下，一波一次、最多 PAY_SLOW 秒；還清那刻蓋大印，不停遊戲
+  const PAY_SLOW = 0.45, PAY_SHOW = 0.8;
+  // 照珠子現在對著的袋子粗估進帳。只用來決定要不要放慢，不必跟落袋結算一模一樣
+  function payGuess(b) {
+    const i = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
+    const m = run.marble, base = run.stage.slots[i];
+    const mult = base + (m.slotAdd || 0) + (i === 2 && run.tulipOpen > 0 ? 2 + upg('tulipBoost') : 0);
+    return b.val * mult * (m.valMult || 1) * (run.mode === 'campaign' && m.mainPay || m.payMult || 1);
+  }
+  // 回傳這一格畫面的快慢倍率
+  function stepPayoff(dt) {
+    if (!run || !soloExtras() || run.coachStep || run.gameOver) return 1;
+    const bill = currentWaveBill(), short = bill - run.cash;
+    if (!run.pay || run.pay.wave !== run.wave) run.pay = { wave: run.wave, paid: short <= 0, slow: 0, used: false };
+    const pay = run.pay;
+    if (pay.paid) return 1;
+    if (short <= 0) {
+      pay.paid = true;
+      run.payShow = { t0: performance.now() };
+      run.shake = Math.max(run.shake || 0, 6);
+      triggerHaptic([30, 30, 60]);
+      sfxShowaJackpot(2);
+      return 1;
+    }
+    if (!pay.used && run.balls.some(b => b.inPlay && b.vy > 0 && b.y > H - 150 && payGuess(b) >= short)) {
+      pay.used = true;
+      pay.slow = PAY_SLOW;
+    }
+    if (pay.slow <= 0) return 1;
+    pay.slow = run.balls.some(b => b.inPlay && b.y > H - 175) ? pay.slow - dt : 0;
+    return pay.slow > 0 ? 0.3 : 1;
+  }
+  function drawPayoff(c) {
+    const sh = run && run.payShow;
+    if (!sh) return;
+    const t = (performance.now() - sh.t0) / 1000;
+    if (t >= PAY_SHOW) { run.payShow = null; return; }
+    const k = Math.min(1, t / 0.12);
+    c.save();
+    c.globalAlpha = Math.min(1, k * 1.2, (PAY_SHOW - t) / 0.2);
+    c.translate(CHUTE_X / 2, 400);
+    c.rotate(-0.1);
+    c.scale(1.7 - 0.7 * k, 1.7 - 0.7 * k);
+    c.fillStyle = 'rgba(251, 245, 230, 0.94)'; c.fillRect(-92, -50, 184, 100);
+    c.strokeStyle = '#a82b24';
+    c.lineWidth = 6; c.strokeRect(-92, -50, 184, 100);
+    c.lineWidth = 1.5; c.strokeRect(-83, -41, 166, 82);
+    c.fillStyle = '#a82b24'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `900 ${L('60', '60', '50')}px "Noto Serif TC", serif`;
+    c.fillText(L('還清', '完済', 'PAID'), 0, 4);
+    c.restore();
+  }
+
   // ---- 注連繩球路連動：相鄰兩種不同零件自動牽繩，同一顆珠連撞兩頭觸發後端零件接力 ----
   const LINK_D = 125, LINK_MUL = 1.25;
   const linkBase = t => GIFT_PART_BASE[t] || t;
@@ -17197,6 +17268,7 @@
           spawnSpark(b.x, H - 48, '#c9973b', 10);
           if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
           run.balls.splice(i, 1);
+          moveLuckyPegs();
           if (run.coachAwaitLand && run.balls.length === 0) {
             run.coachAwaitLand = false;
             if (run.coachStep === 1) { run.coachStep = 2; updateCoachUI(); }
@@ -18085,6 +18157,7 @@
     drawSlams(ctx);
     drawLandingText(ctx);
     drawChain(ctx);
+    drawPayoff(ctx);
     if (run.vs) drawVsShow(ctx);
 
     // Live On-Board Combo Stamp
@@ -18329,7 +18402,7 @@
         run.slowMoTimer = Math.max(0, run.slowMoTimer - dt);
         stepPhysics(dt * (run.slowMoScale || 0.35));
       } else {
-        stepPhysics(dt);
+        stepPhysics(dt * stepPayoff(dt));
       }
       if (run && run.waveHold > 0) {
         run.waveHold -= dt;
@@ -19304,7 +19377,7 @@
   }
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
-      starterSwapReady, swapStarterParts,
+      starterSwapReady, swapStarterParts, stepPayoff, moveLuckyPegs,
       get run() { return run; },
       startVersus,
       openVsReview,
