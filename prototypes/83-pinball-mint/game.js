@@ -5507,7 +5507,7 @@
   let shopView = 'marbles';
   let marbleSel = null, upgSel = null; // 彈珠盒、齒輪牆目前點著哪一個
   function defaultShopView() { return featureOn('upgrades') ? 'upgrades' : 'marbles'; }
-  let codexView = 'quests'; // 手帖懸賞分頁：'quests' 懸賞任務 | 'keepsake' 名物帳
+  let codexView = 'quests'; // 手帖分頁：'quests' 懸賞 | 'ach' 成就 | 'keepsake' 名物 | 'book' 圖鑑（御守＋小物）
   let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
   let parlorDisplayCh = null;
   let parlorDemoRaf = null;
@@ -7110,17 +7110,28 @@
     } else if (activeTab === 'codex') {
       const cBar = document.createElement('div');
       cBar.className = 'sub-filter-bar';
+      // 四格：懸賞（每天領的）、成就、名物、圖鑑（御守＋小物）；有東西可領的亮紅點
+      const questReady = getDailyQuests().some(q => (save.dailyStats[q.key] || 0) >= q.target && !save.claimedDailyQuests.includes(q.id)) || weekStampReady();
       [
-        { id: 'quests', label: L('懸賞任務', '懸賞任務', 'Quests') },
-        { id: 'keepsake', label: L(`名物帳 ${(save.artifacts || []).length}/9`, `名物帳 ${(save.artifacts || []).length}/9`, `Keepsakes ${(save.artifacts || []).length}/9`) }
+        { id: 'quests', label: L('懸賞', '懸賞', 'Bounties'), dot: questReady },
+        { id: 'ach', label: L('成就', '実績', 'Feats'), dot: achReadyN() > 0 },
+        { id: 'keepsake', label: L('名物', '名物', 'Keepsakes') },
+        { id: 'book', label: L('圖鑑', '図鑑', 'Book') }
       ].forEach(opt => {
         const b = document.createElement('button');
-        b.className = `sub-pill ${codexView === opt.id ? 'active' : ''}`;
+        b.className = `sub-pill ${codexView === opt.id ? 'active' : ''}${opt.dot ? ' has-dot' : ''}`;
         b.textContent = opt.label;
         b.addEventListener('click', () => { if (codexView !== opt.id) { codexView = opt.id; sfxWoodThud(); renderHub(); } });
         cBar.appendChild(b);
       });
       hubContent.appendChild(cBar);
+      const woodHead = (title, side, cls) => {
+        const d = document.createElement('div');
+        d.className = `codex-head full-span-card ${cls || ''}`;
+        d.innerHTML = `<h3>${title}</h3>${side ? `<small>${side}</small>` : ''}`;
+        setWood(d);
+        return d;
+      };
       if (codexView === 'keepsake') {
       // 名物陳列棚：上面是下一件要拿的，下面三個木架，一架一套
       const owned = save.artifacts || [];
@@ -7195,13 +7206,6 @@
       const now = new Date();
       const left = Math.max(0, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now);
       const hh = Math.floor(left / 3600000), mm = Math.floor(left / 60000) % 60;
-      const woodHead = (title, side, cls) => {
-        const d = document.createElement('div');
-        d.className = `codex-head full-span-card ${cls || ''}`;
-        d.innerHTML = `<h3>${title}</h3>${side ? `<small>${side}</small>` : ''}`;
-        setWood(d);
-        return d;
-      };
       const board = document.createElement('div');
       board.className = 'bounty-board full-span-card';
       board.style.setProperty('--beam', `url(${woodTexture('back')})`);
@@ -7246,6 +7250,9 @@
       hubContent.appendChild(board);
       if (adTvOn()) hubContent.appendChild(buildAdTvCard());
 
+      }
+
+      if (codexView === 'ach') {
       // ---- 成就：一頁朱印。可領的排前面、點印就領，領完換下一級 ----
       const achHead = woodHead(L('成就', '実績', 'Achievements'), `${ACH_CHAINS.reduce((a, c) => a + achClaimedN(c), 0)} / ${ACH_TOTAL}`);
       if (achReadyN() >= 2) {
@@ -7284,7 +7291,10 @@
       });
       hubContent.appendChild(achGrid);
 
-      // ---- 主線御守：排在御守圖鑑上面，沒拿到的掛鎖 ----
+      }
+
+      if (codexView === 'book') {
+      // ---- 圖鑑：上面主線御守（沒拿到的掛鎖），下面局內小物 ----
       const mcIds = Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)), mcOwn = mainCharmsOwned().concat(regionCharmsOwned());
       hubContent.appendChild(woodHead(L('主線御守', 'ステージ御守', 'Stage Charms'), `${mcIds.filter(id => mcOwn.includes(id)).length} / ${mcIds.length}`));
       const mcGrid = document.createElement('div');
@@ -8274,7 +8284,7 @@
         lead: own ? '' : L(`在「${escHtml(stageTitle(STAGES[p.stageId]).split(' · ').pop())}」賺到 <b>$${p.minScore.toLocaleString()}</b>`, `「${escHtml(stageTitle(STAGES[p.stageId]).split(' · ').pop())}」で <b>$${p.minScore.toLocaleString()}</b>`, `Earn <b>$${p.minScore.toLocaleString()}</b> in ${escHtml(stageTitle(STAGES[p.stageId]))}`),
         facts: [[escHtml(T(info.set, 'name')), `${n} / ${info.set.pieces.length}`]],
         info: [`<b>${L('整套湊齊', 'セット効果', 'Full set')}</b> ${escHtml(T(info.set, 'bonusDesc'))}`],
-        buttons: toBook ? [{ label: L('看圖鑑', '図鑑へ', 'Collection'), onClick: () => { activeTab = 'codex'; codexView = 'keepsake'; sfxWoodThud(); renderHub(); } }] : []
+        buttons: toBook ? [{ label: L('看名物', '名物へ', 'Keepsakes'), onClick: () => { activeTab = 'codex'; codexView = 'keepsake'; sfxWoodThud(); renderHub(); } }] : []
       })
     });
   }
