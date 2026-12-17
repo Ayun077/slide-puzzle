@@ -520,7 +520,12 @@ func start() -> void:
 			_clock_guard = false
 		if WinStreak.pity_hint(SaveData.store, proto, level_no):
 			_free["hint"] = int(_free.get("hint", 0)) + 1
-			_tip(tr("這關有點難，送你這局免費提示一次！"), 2.8)
+			if not _boss.is_empty() and _boss_full > 0.0:
+				_boss_full += 2.0
+				_boss_left = _boss_full
+				_tip(tr("這關有點難，送你免費提示一次，頭目倒數也多 2 秒！"), 2.8)
+			else:
+				_tip(tr("這關有點難，送你這局免費提示一次！"), 2.8)
 	if is_endless:
 		_title.text = tr("無限模式") + "・" + tr(String(eboard.twist.get("name", "")))
 	elif is_tower:
@@ -1698,6 +1703,11 @@ func _anim_exit(res: Dictionary, keep_busy := false) -> void:
 	if res["cleared"]:
 		_flash_slots = res["cleared_slots"].duplicate()
 		Sfx.play("clear")
+		if _buffer_ctrl:
+			_buffer_ctrl.pivot_offset = _buffer_ctrl.size * 0.5
+			var btw := _buffer_ctrl.create_tween()
+			btw.tween_property(_buffer_ctrl, "scale", Vector2(1.045, 1.045), 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			btw.tween_property(_buffer_ctrl, "scale", Vector2.ONE, 0.10)
 		for k in _flash_slots:
 			fx.burst(_buffer_ctrl.position + _slot_rect(int(k)).get_center(), _col(int(res["color"])))
 		Ui.vibrate(30)
@@ -1711,6 +1721,9 @@ func _anim_exit(res: Dictionary, keep_busy := false) -> void:
 		_flash_slots = []
 		_shown_buffer = (res["buffer_after"] as Array).duplicate() if res.has("buffer_after") else board.buffer.duplicate()
 		_buffer_ctrl.queue_redraw()
+	elif board.state == ABoard.State.PLAYING and board.buffer.size() == board.capacity - 1:
+		Sfx.play("tap", 0.55)
+		Ui.vibrate(20)
 	_land_done += 1
 	if not keep_busy:
 		_set_busy(false)

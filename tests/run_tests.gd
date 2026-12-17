@@ -3902,3 +3902,9 @@ func _test_growth_polish() -> void:
 	check(BG.cabin_first_buy(st_buy), "過第 1 關且金幣>=80 未買過家具時亮首購提示")
 	st_buy.buy("rug", 90)
 	check(not BG.cabin_first_buy(st_buy), "買過第一件家具後不再亮首購提示")
+
+	# 6. 季節通行證調順後經驗與新手直進第 1 關
+	var SP = load("res://scripts/core/season_pass.gd")
+	check(SP.XP_STAR == 10 and SP.XP_DAILY == 40 and SP.XP_VISITOR == 80, "通行證經驗已調順")
+	var mm_src := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	check("_start_ftue_level.call_deferred()" in mm_src, "新手進場直接開第 1 關")

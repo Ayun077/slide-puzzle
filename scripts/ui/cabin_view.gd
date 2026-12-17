@@ -80,6 +80,9 @@ var _aanch := {}
 ## 2026-11-25：像素背景也在所有 CabinView 之間共用（換頁再回來不用重畫；一張要畫一兩秒會卡頓）。最多留 32 張
 ## （2026-11-26 從 16 張加到 32：商店「小屋」分頁的擴建＋主題預覽就超過 16 張，來回切換會一直重畫）
 static var _bg_cache := {}
+var _pet_rects := {}             # 寵物點擊區 id -> Rect2
+var _pet_hop := {}               # 寵物彈跳時刻 id -> float
+var _tap_fx: Array = []          # 互動愛心／火星特效 [{kind, pos, t0, vx, vy}]
 
 
 static func _cache_bg(key: String, tex: ImageTexture, anch: Dictionary) -> void:
@@ -109,6 +112,18 @@ func _gui_input(event: InputEvent) -> void:
 		_camp_input(event)
 		return
 	if not musicbox_tap or solo != "" or area != "in" or not _has("musicbox"):
+		if solo == "" and not (event is InputEventMouseButton):
+			return
+		if solo == "":
+			var mb2 := event as InputEventMouseButton
+			if mb2 != null and mb2.button_index == MOUSE_BUTTON_LEFT:
+				if mb2.pressed:
+					_press_at = mb2.position
+					return
+				var moved2 := _press_at.distance_to(mb2.position) >= 24.0
+				_press_at = Vector2(-1, -1)
+				if not moved2 and _hit_pet(mb2.position) != "":
+					accept_event()
 		return
 	var mb := event as InputEventMouseButton
 	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
@@ -117,6 +132,7 @@ func _gui_input(event: InputEvent) -> void:
 		_press_at = mb.position
 		return
 	var tapped := _press_at.distance_to(mb.position) < 24.0 and musicbox_rect().grow(8.0).has_point(mb.position)
+	var moved_in := _press_at.distance_to(mb.position) >= 24.0
 	_press_at = Vector2(-1, -1)
 	if tapped:
 		accept_event()
@@ -124,6 +140,8 @@ func _gui_input(event: InputEvent) -> void:
 		while top.get_parent() is Control:
 			top = top.get_parent() as Control
 		load("res://scripts/ui/record_box.gd").new(top).open()
+	elif not moved_in and _hit_pet(mb.position) != "":
+		accept_event()
 
 
 func _camp_input(event: InputEvent) -> void:
@@ -138,6 +156,17 @@ func _camp_input(event: InputEvent) -> void:
 	if moved:
 		return
 	var what := camp_hit(mb.position)
+	if not what.begins_with("harvest:") and _hit_pet(mb.position) != "":
+		accept_event()
+		return
+	if what == "campfire":
+		_spawn_fx("spark", mb.position, 6)
+		_play_sfx("tap", 0.7)
+	elif what == "" and _has("tent") and Rect2(Vector2(size.x * 0.43, size.y * 0.44), Vector2(size.x * 0.26, size.y * 0.28)).has_point(mb.position - _off("tent") * size):
+		_spawn_fx("spark", mb.position, 4)
+		_play_sfx("push", 1.2)
+		accept_event()
+		return
 	if what == "" and camp_tap_any:
 		what = "camp"
 	if what != "":
@@ -158,7 +187,7 @@ func _process(delta: float) -> void:
 		if _since_draw < 1.0 / anim_fps:
 			return
 		_since_draw = 0.0
-	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_") or (solo != "" and PixelPerson.enabled):
+	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_") or (solo != "" and PixelPerson.enabled) or not _tap_fx.is_empty() or not _pet_hop.is_empty():
 		queue_redraw()  # 煙囪的煙一直在飄
 		return
 	for id in ANIMATED:
@@ -181,6 +210,55 @@ func _draw() -> void:
 		_draw_outside()
 	else:
 		_draw_inside()
+	if solo == "":
+		_draw_tap_fx()
+
+
+func _play_sfx(sfx_name: String, pitch: float = 1.0) -> void:
+	var sfx := get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.call("play", sfx_name, pitch)
+
+
+func _spawn_fx(kind: String, pos: Vector2, count: int) -> void:
+	for k in count:
+		var ang := -PI * 0.5 + (float(k) - (count - 1) * 0.5) * 0.45
+		var spd := 38.0 + float(k % 3) * 18.0
+		_tap_fx.append({"kind": kind, "pos": pos, "t0": _t, "vx": cos(ang) * spd, "vy": sin(ang) * spd})
+	queue_redraw()
+
+
+func _hit_pet(pos: Vector2) -> String:
+	for id: String in _pet_rects:
+		if (_pet_rects[id] as Rect2).grow(12.0).has_point(pos):
+			_pet_hop[id] = _t
+			_spawn_fx("heart", pos - Vector2(0, 12), 3)
+			_play_sfx("star", 1.35)
+			return id
+	return ""
+
+
+func _draw_tap_fx() -> void:
+	if _tap_fx.is_empty():
+		return
+	var keep := []
+	for p: Dictionary in _tap_fx:
+		var age := _t - float(p["t0"])
+		if age < 0.0 or age > 0.9:
+			continue
+		keep.append(p)
+		var pos: Vector2 = Vector2(p["pos"]) + Vector2(float(p["vx"]), float(p["vy"])) * age
+		var a := 1.0 - age / 0.9
+		if String(p["kind"]) == "heart":
+			var hc := Color(0.95, 0.36, 0.44, a)
+			draw_rect(Rect2(pos + Vector2(-6, -4), Vector2(5, 5)), hc)
+			draw_rect(Rect2(pos + Vector2(1, -4), Vector2(5, 5)), hc)
+			draw_rect(Rect2(pos + Vector2(-4, 0), Vector2(8, 5)), hc)
+			draw_rect(Rect2(pos + Vector2(-2, 4), Vector2(4, 3)), hc)
+		else:
+			var sc := Color(1.0, 0.78, 0.32, a)
+			draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), sc)
+	_tap_fx = keep
 
 
 func _has(id: String) -> bool:
@@ -3385,6 +3463,7 @@ const PET_SCALE := 1.5  # 動物統一放大（2026-11-23 開發者要求 1.5 �
 
 func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 	_draw_people(y0, y1, s)
+	_pet_rects = {}
 	s *= PET_SCALE
 	var Critters = load("res://scripts/ui/critters.gd")
 	var w := size.x
@@ -3409,26 +3488,35 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 		if not moving:
 			x = w * (0.5 + 0.38 * sin(ph))
 		var y := lerpf(y0, y1, 0.5 + 0.5 * sin(i * 2.3))
+		var hop := 0.0
+		if _pet_hop.has(id):
+			var dt := _t - float(_pet_hop[id])
+			if dt >= 0.0 and dt < 0.45:
+				hop = -sin(dt / 0.45 * PI) * s * 0.55
+			else:
+				_pet_hop.erase(id)
+		var dp := Vector2(x, y + hop)
+		var hit_s := s
 		if kind in OWL_KINDS:
 			# 貓頭鷹停在書櫃／大樹上，偶爾飛一圈
 			var fly := fmod(_t + i * 4.0, 14.0) < 2.0
 			var perch := Vector2(w * 0.1, size.y * 0.18) if where == "in" else Vector2(w * 0.87, size.y * 0.42)
 			if not where in ["in", "out"]:
 				perch = Vector2(w * 0.82, y)  # 擴建與風景：站在地上
+			dp = perch + Vector2(0, hop)
 			if fly:
 				var a := fmod(_t + i * 4.0, 14.0) / 2.0 * TAU
-				Critters.draw(self, kind, perch + Vector2(sin(a) * w * 0.2, -absf(sin(a * 0.5)) * size.y * 0.15), s * 0.8, _t, 1.0, false, glow)
-			else:
-				Critters.draw(self, kind, perch, s * 0.8, _t, 1.0, false, glow)
-			continue
-		if kind in GORILLA_KINDS:
+				dp += Vector2(sin(a) * w * 0.2, -absf(sin(a * 0.5)) * size.y * 0.15)
+			Critters.draw(self, kind, dp, s * 0.8, _t, 1.0, false, glow)
+		elif kind in GORILLA_KINDS:
 			# 猩猩不走路：在畫面左邊原地轉圈跳舞
-			Critters.draw_extra(self, kind, Vector2(w * (0.1 + 0.04 * float(i % 3)), y), s * 1.1, _t, face, false)  # 2026-11-23 開發者要求移到左邊
-			continue
-		if kind in EXTRA_KINDS:
-			Critters.draw_extra(self, kind, Vector2(x, y), s, _t, face, moving)
-			continue
-		Critters.draw(self, kind, Vector2(x, y), s, _t, face, moving, glow)
+			dp = Vector2(w * (0.1 + 0.04 * float(i % 3)), y + hop)
+			Critters.draw_extra(self, kind, dp, s * 1.1, _t, face, false)  # 2026-11-23 開發者要求移到左邊
+		elif kind in EXTRA_KINDS:
+			Critters.draw_extra(self, kind, dp, s, _t, face, moving)
+		else:
+			Critters.draw(self, kind, dp, s, _t, face, moving, glow)
+		_pet_rects[id] = Rect2(dp - Vector2(hit_s, hit_s * 1.4), Vector2(hit_s * 2.0, hit_s * 1.8))
 	PixelPets.crown = false
 
 

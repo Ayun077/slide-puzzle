@@ -1867,6 +1867,14 @@ func show_main() -> void:
 	var fe: Control = adventure.festival_entry()
 	if fe:
 		col.add_child(fe)
+	var cleared := Unlocks.cleared_count(SaveData.store)
+	if fe == null and Release.IAP and cleared >= 10 and Products.can_buy(SaveData.store, "starter") and not bool(SaveData.store.data["shop"].get("no_ads", false)):
+		var deal := Ui.button(tr("新手禮包 50% OFF・含移除廣告"), Vector2(0, 56), Color("#e57a44"))
+		deal.add_theme_font_size_override("font_size", 22)
+		deal.pressed.connect(func() -> void:
+			StorePage.tab = "featured"
+			show_store())
+		col.add_child(deal)
 	# 2026-11-26 主頁改版：原本 13 個入口一樣大、沒有主次 →
 	# ① 主線關卡是最大的主角（整排大卡，按下去直接開始下一關）② 每日挑戰、小木屋並排 ③ 其他功能縮成一排小圖示，
 	# 無限模式、森林探險、背包・市集、我的紀錄收進「更多玩法」④ 還沒解鎖的入口不顯示，只提示下一個
@@ -1874,7 +1882,6 @@ func show_main() -> void:
 	if SaveData.enabled:
 		_plan_unlock_guide()
 	var n := LevelLib.count("a")
-	var cleared := Unlocks.cleared_count(SaveData.store)
 	var card := HomeStyle.col(th, "card")
 	var edge := HomeStyle.col(th, "edge")
 	if Unlocks.is_open(SaveData.store, "cabin"):
@@ -1928,17 +1935,12 @@ func show_main() -> void:
 	var ask_name: bool = SaveData.enabled and cleared >= 1 and Leaderboard.level_online() and not "name_ask" in SaveData.store.data["seen_intro"] and String(SaveData.store.data.get("nickname", "")) == ""
 	if SaveData.enabled and cleared == 0 and not "ftue_welcome" in SaveData.store.data["seen_intro"]:
 		SaveData.store.data["seen_intro"].append("ftue_welcome")
-		if Release.PORTAL:
-			# 2026-11-29 CrazyGames 退件後：平台要求新玩家「直接落在遊戲裡」、教學放在關卡內 →
-			# 不問名字（用自動名字，之後可在選關卡片改）、不跳故事卡，直接開第 1 關（關卡內有發光方塊引導）
-			if not "name_ask" in SaveData.store.data["seen_intro"]:
-				SaveData.store.data["seen_intro"].append("name_ask")
-			SaveData.save_data()
-			_quiet_home = false
-			_start_ftue_level.call_deferred()
-			return
+		if not "name_ask" in SaveData.store.data["seen_intro"]:
+			SaveData.store.data["seen_intro"].append("name_ask")
 		SaveData.save_data()
-		_story_page(0)
+		_quiet_home = false
+		_start_ftue_level.call_deferred()
+		return
 	elif ask_name:
 		_ask_first_name(_close_dialog)
 	elif SaveData.enabled and cleared >= 1 and WelcomeGift.can_claim(SaveData.store, SaveData.today()):

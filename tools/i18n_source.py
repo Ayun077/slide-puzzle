@@ -2034,6 +2034,8 @@ T = {
     "每日提醒": ("Daily reminder", "毎日の通知", "Aviso diario"),
     "每日挑戰更新囉，回來延續你的連續天數吧！": ("Today's Daily Challenge is ready — keep your streak going!", "デイリーチャレンジ更新！連続記録をつなげよう！", "¡El reto diario está listo! Mantén tu racha."),
     "營地的小東西熟了，今日訪客也在門口等你喔！": ("Camp harvest is ready and today's visitor is waiting at the gate!", "キャンプの収穫ができて、今日の訪問者が待ってるよ！", "¡La cosecha está lista y el visitante de hoy te espera!"),
+    "這關有點難，送你免費提示一次，頭目倒數也多 2 秒！": ("Tricky level! Here's 1 free hint and +2s on the boss timer!", "ちょっと難しいね！ヒント1回とボス時間+2秒プレゼント！", "Nivel difícil: ¡1 pista gratis y +2 s al reloj del jefe!"),
+    "新手禮包 50% OFF・含移除廣告": ("Starter Pack 50% OFF · No Ads", "初心者パック 50% OFF・広告なし", "Pack inicio 50% OFF · Sin anuncios"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

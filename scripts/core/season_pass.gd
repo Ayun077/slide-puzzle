@@ -12,13 +12,13 @@ const Products = preload("res://scripts/core/products.gd")
 
 const TIERS := 15
 const XP_PER_TIER := 100  # 2026-11-28 改成一個月一期，經驗需求跟著加倍（滿級 1500）
-## 經驗來源
-const XP_STAR := 5        # 主線／推動模式過關：每顆星
-const XP_DAILY := 20      # 每日挑戰（每天第一次）
-const XP_NIGHT := 30      # 營火夜晚關卡
-const XP_VISITOR := 60    # 完成訪客委託
-const XP_FESTIVAL := 40   # 季節祭典關卡（一般關卡的兩倍左右）
-const XP_TOWER := 15      # 森林探險：每爬一層
+## 經驗來源（2026-12-18 調順為輕度玩家 2～3 週可滿級）
+const XP_STAR := 10       # 主線／推動模式過關：每顆星
+const XP_DAILY := 40      # 每日挑戰（每天第一次）
+const XP_NIGHT := 45      # 營火夜晚關卡
+const XP_VISITOR := 80    # 完成訪客委託
+const XP_FESTIVAL := 60   # 季節祭典關卡
+const XP_TOWER := 25      # 森林探險：每爬一層
 ## 期別：2026-11-28 開發者：「通行證改一個月」→ 每個月一期（1 日開始、月底結束），期別 "m<年*12+月-1>"
 
 const FREE := [
