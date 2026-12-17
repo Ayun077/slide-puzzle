@@ -3947,6 +3947,35 @@
   };
   // 「怎麼玩」的基本示範：跟 FEAT_DEMO 同一套畫布
   const BASIC_DEMO = {
+    close(c, s) { // 錢衝過最後一張帳單 → 蓋印 → 按提早打烊
+      const t = s % 3.6, k = Math.min(1, t / 1.3), won = k >= 1, tap = t > 2.5;
+      [0, 1, 2, 3, 4].forEach(i => {
+        const x = 34 + i * 48, on = k >= (i + 1) / 5;
+        c.fillStyle = on ? '#a82b24' : '#e4d3ac'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2.5; c.fillRect(x, 22, 40, 46); c.strokeRect(x, 22, 40, 46);
+        c.fillStyle = on ? '#fff3dc' : '#6b5139'; c.font = canvasFont(900, 22); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(i + 1, x + 20, 46);
+      });
+      c.globalAlpha = won ? 1 : 0.25;
+      c.fillStyle = '#160e0a'; c.fillRect(54, 100, 192, 48);
+      c.fillStyle = tap ? '#e8bd55' : '#a82b24'; c.fillRect(57, (tap && t < 2.75 ? 106 : 102), 186, 40);
+      c.fillStyle = tap ? '#241912' : '#fff3dc'; c.font = canvasFont(900, 22); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(tap ? L('過關！', 'クリア！', 'Cleared!') : L('提早打烊', '早じまい', 'Close Early'), 150, 124);
+      c.globalAlpha = 1;
+    },
+    shout(c, s) { // 我喊一句，對手回一句
+      const t = s % 3.6, flag = (x, col) => { c.fillStyle = col; c.fillRect(x, 0, 92, 52); };
+      flag(22, '#a82b24'); flag(186, '#24508f');
+      const say = (x, w, txt, col, a) => {
+        if (t < a) return;
+        const y = 66 - 10 * Math.max(0, 1 - (t - a) / 0.15);
+        c.fillStyle = '#f7ebd2'; c.strokeStyle = '#160e0a'; c.lineWidth = 3; c.fillRect(x, y, w, 38); c.strokeRect(x, y, w, 38);
+        c.fillStyle = col; c.fillRect(x, y, 6, 38);
+        c.fillStyle = '#241912'; c.font = canvasFont(900, 19); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x + w / 2 + 3, y + 20);
+      };
+      say(14, 126, L(...SHOUTS[1]), '#a82b24', 0.8); say(160, 126, L(...SHOUTS[5]), '#24508f', 1.9);
+      const hit = t > 0.5 && t < 0.75;
+      c.fillStyle = '#e8bd55'; c.strokeStyle = '#160e0a'; c.lineWidth = 2.5; c.beginPath(); c.arc(150, 140, hit ? 20 : 23, 0, 7); c.fill(); c.stroke();
+      c.drawImage(uiIconCanvas('shout', '#241912'), 137, 127, 26, 26);
+    },
     goal(c, s) {
       const k = Math.min(1, (s % 3.2) / 1.7), won = k >= 1;
       c.fillStyle = '#3a2113'; c.fillRect(40, 92, 196, 30); c.fillStyle = won ? '#a82b24' : '#c9973b'; c.fillRect(44, 96, 188 * k, 22);
@@ -4016,8 +4045,21 @@
     ['star', '同款疊上去，升到 ★3', '同じ部品を重ねて ★3 まで', 'Stack the same part up to ★3'],
     ['pull', '裝錯可以拆，星星不會少', '外しても星は減らない', 'Pull a part out, keep its stars'],
     ['tulip', '穿過花瓣，中央倍率變高', '花を通ると、中央の倍率アップ', 'Pass the petals: center pays more'],
-    ['gimmick', '點上面的牌子，看這關規則', '上の札で、この台のルール', 'Tap the tags up top for stage rules']
+    ['gimmick', '點上面的牌子，看這關規則', '上の札で、この台のルール', 'Tap the tags up top for stage rules'],
+    ['close', '錢夠付最後一波，可以提早打烊', '最後の請求額に届けば、早じまいできる', 'Enough for the last bill? Close early'],
+    ['shout', '對戰時點話框，喊一句給對手聽', '対戦中は吹き出しで声をかけよう', 'In Versus, tap the bubble to shout']
   ];
+  // 只教一次的小提示：看過就記下來
+  function tipOnce(id) {
+    if ((save.tipSeen || []).includes(id)) return false;
+    save.tipSeen = [...(save.tipSeen || []), id];
+    persist();
+    return true;
+  }
+  // 營收加成：三格數字，不寫句子
+  function cashBonusHtml() {
+    return `<div class="demo-chips">${CASH_BONUS.map(([k, r]) => `<span><small>${L(`帳單 ${k} 倍`, `請求の ${k} 倍`, `${k}x the bill`)}</small><b><i class="pu ingot"></i>+${Math.round(r * 100)}%</b></span>`).join('')}</div>`;
+  }
   function featureGo(go) {
     if (go === 'play') { // 盤面功能：直接到目前打到的那一區選台
       const st = STAGES.find(x => isStageUnlocked(x) && !(save.clearedStages || []).includes(x.id)) || STAGES[0];
@@ -10905,6 +10947,7 @@
       { target: '.mech-hud', title: L('賺到這個數字就過關', 'この金額に届けばクリア', 'Reach this number to win'), body: L('{cash} 現在的錢\n{goal} 這一波要賺到', '{cash} 今の売上\n{goal} この波の目標', '{cash} your cash\n{goal} this wave\'s target'), btn: next },
       { target: '.drawer-left', title: L('選零件，點盤面的孔', '部品を選んで、穴を押す', 'Pick a part, tap a hole'), body: L('同款疊上去會升星，最高 ★3\n{pull} 可以拆回來', '同じ部品を重ねると★アップ（最大★3）\n{pull} で取り外せる', 'Stack the same part for stars, max ★3\n{pull} takes a part back'), btn: next },
       playOn('nudge') ? { target: '#nudgeDeck', title: L('珠子掉歪時，拍一下', '玉がそれたら、台を叩く', 'Ball drifting? Nudge it'), body: L('拍一下 -10%，再拍 -30%\n拍第 3 下，機台會故障', '1回で -10%、2回目は -30%\n3回目で台が故障', 'First nudge -10%, second -30%\nThe third one tilts the table'), btn: next } : null,
+      shoutOn() ? { target: '#vsShoutBtn', title: L('跟對手喊話', '相手に声をかける', 'Shout at your rival'), body: L('挑一句，對手會看到自己的語言', '選んだ言葉は、相手の言語で届く', 'They see it in their own language'), btn: next } : null,
       { target: '#plungerBtn', title: L('按住，放開就發射', '長押しして、離すと発射', 'Hold, then release'), body: L('按越久，打越遠', '長く押すほど遠くへ', 'Hold longer to shoot farther'), btn: L('開打！', '打つ！', 'Play!') }
     ].filter(Boolean);
   }
@@ -12282,6 +12325,10 @@
     sfxDraftOpen();
     setWood(draftModal);
     draftModal.classList.remove('hidden');
+    if (canCloseEarly() && tipOnce('close')) {
+      const p = BASIC_PAGES.find(x => x[0] === 'close');
+      openDemoPaper({ title: L('提早打烊', '早じまい', 'Close Early'), tag: '', say: L(p[1], p[2], p[3]), demo: BASIC_DEMO.close, extra: run.stage.id !== 0 ? cashBonusHtml() : '', buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]] });
+    }
   }
 
   draftRerollBtn.addEventListener('click', () => {
@@ -15746,9 +15793,23 @@
     vsModalShoutBtn.classList.toggle('hidden', !shoutOn());
     [vsShoutBtn, vsModalShoutBtn].forEach(b => { b.disabled = wait; });
     if (!shoutOn()) shoutClose();
+    else if (run.vs.phase === 'draft' && tipOnce('shout')) shoutHint();
+  }
+  // 第一次對戰：在鈕下面掛一句提示，不擋操作、幾秒後自己收
+  function shoutHint() {
+    if (!vsModal.parentNode) return;
+    const box = shoutBox(), base = box.getBoundingClientRect(), r = vsShoutBtn.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'shout-say shout-hint';
+    el.textContent = L('點這裡喊話', 'ここで声かけ', 'Tap to shout');
+    el.style.top = `${r.bottom - base.top + 8}px`;
+    el.style.right = `${Math.max(8, base.right - r.right - 8)}px`;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
   }
   function shoutOpen(mid) {
-    const box = shoutBox();
+    const box = shoutBox(), hint = box.querySelector('.shout-hint');
+    if (hint) hint.remove();
     if (box.querySelector('.shout-pick')) { shoutClose(); return; }
     const el = document.createElement('div'), base = box.getBoundingClientRect();
     el.className = `shout-pick${mid ? ' mid' : ''}`;
@@ -20184,7 +20245,7 @@
   // 怎麼玩：「玩法」一張一張翻（基本＋已開放的功能），「零件」點圖看效果
   let guideTab = 'play', guideIdx = 0, guidePart = 'gold';
   function guidePages() {
-    return BASIC_PAGES.map(p => ({ id: p[0], say: L(p[1], p[2], p[3]), demo: BASIC_DEMO[p[0]] }))
+    return BASIC_PAGES.filter(p => p[0] !== 'shout' || featureOn('versus')).map(p => ({ id: p[0], say: L(p[1], p[2], p[3]), demo: BASIC_DEMO[p[0]] }))
       .concat(FEATURES.filter(f => featureOn(f.id)).map(f => ({ id: f.id, name: L(f.zh[0], f.ja[0], f.en[0]), say: L(f.zh[1], f.ja[1], f.en[1]), demo: FEAT_DEMO[f.id] })));
   }
   function guideTurn(d) {
@@ -20213,7 +20274,7 @@
     if (guideTab === 'play') {
       const pages = guidePages(), p = pages[Math.min(guideIdx, pages.length - 1)];
       paper.className = 'show-paper demo-paper';
-      paper.innerHTML = `${p.name ? `<em class="draft-tag">${escHtml(p.name)}</em>` : ''}<canvas class="demo-cv" width="600" height="340"></canvas><p class="demo-say">${escHtml(p.say)}</p>${p.id === 'nudge' ? nudgeCostHtml() : ''}`;
+      paper.innerHTML = `${p.name ? `<em class="draft-tag">${escHtml(p.name)}</em>` : ''}<canvas class="demo-cv" width="600" height="340"></canvas><p class="demo-say">${escHtml(p.say)}</p>${p.id === 'nudge' ? nudgeCostHtml() : p.id === 'close' ? cashBonusHtml() : ''}`;
       let sx = null;
       paper.addEventListener('pointerdown', e => { sx = e.clientX; });
       paper.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 36) guideTurn(e.clientX < sx ? 1 : -1); sx = null; });
