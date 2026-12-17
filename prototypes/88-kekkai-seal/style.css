@@ -3412,19 +3412,7 @@ body.light-theme .home-perch {
 }
 html[data-lang="en"] .home-cat-bubble,
 html[data-lang="ja"] .home-cat-bubble { word-break: normal; overflow-wrap: break-word; }
-.home-cat-bubble::after {
-  content: '';
-  position: absolute;
-  left: var(--tail-x, 50%);
-  bottom: -6px;
-  margin-left: -5px;
-  width: 10px;
-  height: 10px;
-  background: rgba(18, 24, 38, 0.96);
-  border-right: 1px solid rgba(233, 196, 106, 0.55);
-  border-bottom: 1px solid rgba(233, 196, 106, 0.55);
-  transform: rotate(45deg);
-}
+.home-cat-bubble::after { display: none; content: none; }
 .home-cat-bubble.is-faded {
   opacity: 0;
   transform: translateY(4px);
@@ -8530,7 +8518,7 @@ html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 17px
 }
 .cat-bond-pill { padding: 3px 8px; font-family: var(--hand); font-size: 13px; }
 .home-cat-bubble, .has-home-coach .home-cat-bubble { background: #faf1d8 padding-box; color: #17100d; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4); }
-.home-cat-bubble::after { bottom: -9px; width: 14px; height: 10px; margin-left: -7px; border: 0; background: var(--inkk); clip-path: polygon(0 0, 100% 0, 62% 100%); transform: none; }
+.home-cat-bubble::after { display: none; content: none; }
 /* 主頁兩張札 */
 #homeModeRow .night-btn { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; padding-top: 7px; }
 #homeModeRow .fb-lamps { align-items: center; }
@@ -9211,4 +9199,29 @@ html[data-lang="en"] .nt-grid { height: min(42vh, 340px); }
 @keyframes catPanicBob {
   0%, 100% { transform: translate(16px, -18px); }
   50% { transform: translate(16px, -21px); }
+}
+.sumi-annoy-g {
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+.sumimaru-board-eyes.mood-annoyed .sumi-annoy-g {
+  opacity: 1;
+}
+.board-sumimaru.is-annoyed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catAnnoyedTilt 2.4s ease-in-out infinite;
+}
+@keyframes catAnnoyedTilt {
+  0%, 100% { transform: rotate(0deg); }
+  30%, 60% { transform: rotate(-3deg); }
+}
+.cat-annoy-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catVeinPulse 1.1s ease-in-out infinite;
+}
+@keyframes catVeinPulse {
+  0%, 100% { transform: translate(15px, -17px) scale(1); }
+  50% { transform: translate(15px, -17px) scale(1.12); }
 }

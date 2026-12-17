@@ -1131,6 +1131,11 @@
         statusText = '還沒連成一塊';
       }
       statusClass = 'warn';
+    } else if (!catsOk) {
+      const firstCat = (lvl.cats || [])[0];
+      const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
+      statusText = meTrapped ? '把墨丸圈進去了…' : '把式神圈進去了';
+      statusClass = 'warn';
     } else {
       statusText = '已連成一塊';
       statusClass = 'ready';
@@ -1138,9 +1143,11 @@
     // 數字就是「封印符」：每張符都生效，結界才成立。
     // 進度直接顯示出來，讓玩家知道光圈住妖怪還不夠。
     if (!isWon && !isBlindCast() && hasEdges && talismanTotal > 0) {
-      const loopTag = singleLoop
-        ? '已連成一塊'
-        : (enclosedCats.length > 0 ? '貓被圍住了' : (loopIssue === 'knot' ? '紅線打結了' : (loopIssue === 'hole' ? '中間有洞' : '還沒連成一塊')));
+      const firstCat = (lvl.cats || [])[0];
+      const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
+      const loopTag = !singleLoop
+        ? (enclosedCats.length > 0 ? '貓被圍住了' : (loopIssue === 'knot' ? '紅線打結了' : (loopIssue === 'hole' ? '中間有洞' : '還沒連成一塊')))
+        : (!catsOk ? (meTrapped ? '圈到墨丸了' : '圈到式神了') : '已連成一塊');
       statusText = `${loopTag}・符紙 ${talismanOk}／${talismanTotal}`;
     }
 
@@ -1152,7 +1159,7 @@
         const firstCat = (lvl.cats || [])[0];
         const meEnclosed = firstCat && enclosedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
         failReason = meEnclosed
-          ? '喂！你把我也圍在紅線裡面了！快開個口放我出去！'
+          ? '墨丸：「……你把我圍在紅線裡面了。快開個口放我出去。」'
           : '我的貓形式神被你圍在洞裡出不來了！紙貓要留在紅線外面。';
       } else if (loopIssue === 'knot') {
         failReason = '紅線在轉角打結了（不能只有角碰到角），把打結處拉順或補滿。';
@@ -1165,7 +1172,7 @@
       const firstCat = (lvl.cats || [])[0];
       const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
       failReason = meTrapped
-        ? '喂！我也被你圈進去了！黑貓（避）要留在線外。'
+        ? '墨丸：「……你還真的發動了？我不是妖怪，快把紅線拿開！」'
         : '我的貓形式神被你封進去了！紙貓跟我一樣，要留在線外。';
     } else if (!spiritsOk) {
       failReason = lvl.yokai2
@@ -1193,7 +1200,7 @@
       statusClass = 'ready';
     }
     return {
-      H, V, adj, hasEdges, singleLoop, loopIssue, enclosedCells, enclosedCats, solved,
+      H, V, adj, hasEdges, singleLoop, loopIssue, enclosedCells, enclosedCats, trappedCats, solved,
       spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken,
       talismanOk, talismanTotal,
       statusText, statusClass, failReason, badCells
@@ -1243,11 +1250,11 @@
     const lvl = activeLevel;
     setupCoach(lvl);
     grid = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
-    // 妖怪一定在圈內、墨丸一定在圈外：開局就幫玩家定好，不必再點
+    // 妖怪一定在圈內、墨丸預設在圈外（但玩家仍可手動圈到觸發反應）
     for (let r = 0; r < lvl.rows; r++) {
       for (let c = 0; c < lvl.cols; c++) {
-        const lv = lockedCellVal(lvl, r, c);
-        if (lv) grid[r][c] = lv;
+        const dv = defaultCellVal(lvl, r, c);
+        if (dv) grid[r][c] = dv;
       }
     }
     marks = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
@@ -1620,7 +1627,7 @@
     boardSvg.innerHTML = '';
 
     const evalRes = evaluateBoard();
-    const { H, V, adj, hasEdges, singleLoop, loopIssue, enclosedCells, enclosedCats, solved, spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken, talismanOk, talismanTotal, statusText, statusClass } = evalRes;
+    const { H, V, adj, hasEdges, singleLoop, loopIssue, enclosedCells, enclosedCats, trappedCats, solved, spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken, talismanOk, talismanTotal, statusText, statusClass } = evalRes;
     statusPill.textContent = statusText;
     statusPill.className = `status-pill ${statusClass}`;
     const castOk = !isWon && (!isDrill() || drillGoalMet());
@@ -1634,6 +1641,11 @@
         ? '連成一塊'
         : (loopIssue === 'knot' ? '繩不打結' : (loopIssue === 'hole' ? '中間無洞' : '連成一塊'));
       const pills = [{ lbl: loopLbl, ok: hasEdges && singleLoop }];
+      if ((lvl.cats || []).length > 0 && (!catsOk || enclosedCats.length > 0)) {
+        const firstCat = (lvl.cats || [])[0];
+        const meAnyTrapped = firstCat && (trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]) || enclosedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]));
+        pills.push({ lbl: meAnyTrapped ? '別圈墨丸' : '別圈式神', ok: false });
+      }
       if (talismanTotal > 0) pills.push({ lbl: `符紙 ${talismanOk}/${talismanTotal}`, ok: cluesOk });
       if (Solver.getRuleList(lvl).length) pills.push({ lbl: '妖術', ok: !ruleBroken });
       if ((lvl.links || []).length) pills.push({ lbl: '紅繩', ok: !linkBroken });
@@ -2501,7 +2513,7 @@
   let pokedCatTimer = null;
   function createCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol, poked = false) {
     const outer = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
-    const g = createSvgEl('g', { class: `board-sumimaru${warned ? ' is-trapped' : ''}${poked ? ' cat-poked' : ''}` });
+    const g = createSvgEl('g', { class: `board-sumimaru${warned ? ' is-annoyed' : ''}${poked ? ' cat-poked' : ''}` });
     outer.appendChild(g);
     if (warned) {
       g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, rx: 8, ry: 8, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
@@ -2535,7 +2547,7 @@
       height: 40,
       viewBox: '0 0 384 356',
       preserveAspectRatio: 'xMidYMid meet',
-      class: `sumimaru-board-eyes${warned ? ' mood-shock' : ''}`,
+      class: `sumimaru-board-eyes${warned ? ' mood-annoyed' : ''}`,
       'data-sumimaru-rig': `board-${uid}`
     });
     const defs = createSvgEl('defs');
@@ -2562,6 +2574,13 @@
     blinkG.appendChild(createSvgEl('ellipse', { cx: 151.5, cy: 111.5, rx: 26.5, ry: 16.5, transform: 'rotate(-8 151.5 111.5)', fill: '#514d4c' }));
     blinkG.appendChild(createSvgEl('path', { d: 'M129 113 Q151 122 173 109', fill: 'none', stroke: '#141210', 'stroke-width': 4.8, 'stroke-linecap': 'round' }));
     eyeSvg.appendChild(blinkG);
+    // 無言／微慍半閉眼皮（被圈進結界時）
+    const annoyG = createSvgEl('g', { class: 'sumi-annoy-g' });
+    annoyG.appendChild(createSvgEl('path', { d: 'M36 105 L86 109 L83 123 L38 119 Z', fill: '#514d4c' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M38 119 L82 123', fill: 'none', stroke: '#141210', 'stroke-width': 5.2, 'stroke-linecap': 'round' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M124 96 L178 92 L175 107 L127 111 Z', fill: '#514d4c' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M127 111 L175 107', fill: 'none', stroke: '#141210', 'stroke-width': 5.4, 'stroke-linecap': 'round' }));
+    eyeSvg.appendChild(annoyG);
     g.appendChild(eyeSvg);
     // 避 badge
     // 「避」：英文版換成 OUT，徽章跟著加寬
@@ -2573,13 +2592,13 @@
     lbl.textContent = avoidTxt;
     g.appendChild(lbl);
     if (warned) {
-      const panic = createSvgEl('g', { class: 'cat-panic-badge', transform: 'translate(16, -18)' });
-      panic.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 6.5, fill: vermCol, stroke: '#fff6e6', 'stroke-width': 1.2 }));
-      const pt = createSvgEl('text', { x: 0, y: 0.5, 'font-size': 9.5, 'font-weight': 900, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff6e6' });
-      pt.setAttribute('data-no-i18n', '');
-      pt.textContent = '!';
-      panic.appendChild(pt);
-      g.appendChild(panic);
+      const anger = createSvgEl('g', { class: 'cat-annoy-badge', transform: 'translate(15, -17)' });
+      anger.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 6.8, fill: '#fff6e6', stroke: vermCol, 'stroke-width': 1.2 }));
+      anger.appendChild(createSvgEl('path', {
+        d: 'M-4,-1.5 Q-1.5,-1.5 -1.5,-4 M1.5,-4 Q1.5,-1.5 4,-1.5 M-4,1.5 Q-1.5,1.5 -1.5,4 M1.5,4 Q1.5,1.5 4,1.5',
+        fill: 'none', stroke: vermCol, 'stroke-width': 1.6, 'stroke-linecap': 'round'
+      }));
+      g.appendChild(anger);
     }
     return outer;
   }
@@ -2812,10 +2831,19 @@
     return null;
   }
 
-  /** 開局就確定、不能改的格子：妖怪本體＝1（封印），墨丸＝2（圈外）；其他回傳 0 */
+  function isCatCell(lvl, r, c) {
+    return !!(lvl && (lvl.cats || []).some(([cr, cc]) => cr === r && cc === c));
+  }
+
+  /** 開局就確定、不能改的格子：妖怪本體＝1（封印）；貓格預設安全但可手動塗改 */
   function lockedCellVal(lvl, r, c) {
     if (yokaiAt(lvl, r, c)) return 1;
-    if ((lvl.cats || []).some(([cr, cc]) => cr === r && cc === c)) return 2;
+    return 0;
+  }
+
+  function defaultCellVal(lvl, r, c) {
+    if (yokaiAt(lvl, r, c)) return 1;
+    if (isCatCell(lvl, r, c)) return 2;
     return 0;
   }
 
@@ -2863,7 +2891,7 @@
     let changed = false;
     for (let r = 0; r < lvl.rows; r++) {
       for (let c = 0; c < lvl.cols; c++) {
-        if (!lockedCellVal(lvl, r, c) && grid[r][c] !== 0) {
+        if (grid[r][c] !== defaultCellVal(lvl, r, c)) {
           changed = true;
           break;
         }
@@ -2877,7 +2905,7 @@
     pushUndo(cloneGrid());
     for (let r = 0; r < lvl.rows; r++) {
       for (let c = 0; c < lvl.cols; c++) {
-        if (!lockedCellVal(lvl, r, c)) grid[r][c] = 0;
+        grid[r][c] = defaultCellVal(lvl, r, c);
       }
     }
     errorFlashCells.clear();
@@ -2966,6 +2994,23 @@
     strokeDirty = true;
     errorFlashCells.clear();
     grid[r][c] = newVal;
+    const catHit = isCatCell(lvl, r, c);
+    if (catHit && newVal === 1) {
+      const firstCat = (lvl.cats || [])[0];
+      const isSumimaru = firstCat && firstCat[0] === r && firstCat[1] === c;
+      pokedCatKey = `${r},${c}`;
+      if (pokedCatTimer) clearTimeout(pokedCatTimer);
+      pokedCatTimer = setTimeout(() => {
+        pokedCatKey = null;
+        if (activeLevel) renderBoard();
+      }, 520);
+      Audio.playSafe();
+      renderBoard(null, { r, c, val: newVal });
+      showHintToast(isSumimaru
+        ? '墨丸：「……你認真的？我身上寫著『避』，快把紅線拿開。」'
+        : '紙貓式神慌張地抖了起來：「避」字的式神要留在結界外面！');
+      return true;
+    }
     if (newVal === 1) Audio.playSeal();
     else if (newVal === 2) Audio.playSafe();
     else Audio.playClear();
@@ -2990,27 +3035,8 @@
     // 單點循環：空白 → 封印 → 安全 → 空白；右鍵直接切換安全區。
     // 拖曳時沿用第一格決定的狀態，一筆塗完一整片。
     const locked = lockedCellVal(activeLevel, cell.r, cell.c);
-    if (locked) {
-      if (locked === 1) {
-        showHintToast('妖怪一定要關在結界裡，這格已經幫你封好了。');
-      } else {
-        const firstCat = (activeLevel.cats || [])[0];
-        const isSumimaru = firstCat && firstCat[0] === cell.r && firstCat[1] === cell.c;
-        pokedCatKey = `${cell.r},${cell.c}`;
-        if (pokedCatTimer) clearTimeout(pokedCatTimer);
-        pokedCatTimer = setTimeout(() => {
-          pokedCatKey = null;
-          if (activeLevel) renderBoard();
-        }, 520);
-        Audio.playSafe();
-        renderBoard();
-        if (isSumimaru) {
-          setSumimaruMood('shock', 850, 'board');
-          showHintToast('墨丸：「喵！別圈我，『避』字代表我要留在結界外面！」');
-        } else {
-          showHintToast('紙貓式神搖了搖尾巴：牠和墨丸一樣要留在結界外面。');
-        }
-      }
+    if (locked === 1) {
+      showHintToast('妖怪一定要關在結界裡，這格已經幫你封好了。');
       return;
     }
     if (marks[cell.r][cell.c] === 2) {
@@ -3018,7 +3044,9 @@
       return;
     }
     const cur = grid[cell.r][cell.c];
-    if (e.button === 2) dragTargetVal = cur === 2 ? 0 : 2;
+    if (isCatCell(activeLevel, cell.r, cell.c)) {
+      dragTargetVal = e.button === 2 ? 2 : (cur === 1 ? 2 : 1);
+    } else if (e.button === 2) dragTargetVal = cur === 2 ? 0 : 2;
     else dragTargetVal = (cur + 1) % 3;
     strokeBeforeGrid = cloneGrid();
     strokeDirty = false;
@@ -3083,7 +3111,7 @@
   }
 
   function applyMarkValue(r, c, val) {
-    if (lockedCellVal(activeLevel, r, c)) return false;
+    if (lockedCellVal(activeLevel, r, c) || isCatCell(activeLevel, r, c)) return false;
     if (clueAt(r, c)) return false; // 符紙格改用「劃掉」來記
     if (marks[r][c] === val) return false;
     marks[r][c] = val;
@@ -3104,8 +3132,8 @@
       renderBoard();
       return;
     }
-    if (lockedCellVal(activeLevel, r, c)) {
-      showHintToast('妖怪和墨丸的格子一開始就定好了，不必做記號。');
+    if (lockedCellVal(activeLevel, r, c) || isCatCell(activeLevel, r, c)) {
+      showHintToast('妖怪和「避」字貓的格子不必做記號。');
       return;
     }
     dragTargetVal = (marks[r][c] + 1) % 3;
@@ -3212,7 +3240,7 @@
         return;
       }
       meta.items.shio = have - 1;
-      bad.forEach(([r, c]) => { grid[r][c] = 0; });
+      bad.forEach(([r, c]) => { grid[r][c] = isCatCell(activeLevel, r, c) ? 2 : 0; });
       errorFlashCells = new Set(bad.map(([r, c]) => `${r},${c}`));
       saveMeta();
       Audio.playClear();
@@ -6990,7 +7018,7 @@
   function peekCell(cell) {
     if (!peekWho) return false;
     const v = grid[cell.r][cell.c];
-    if (!v || lockedCellVal(activeLevel, cell.r, cell.c)) {
+    if (!v || lockedCellVal(activeLevel, cell.r, cell.c) || (isCatCell(activeLevel, cell.r, cell.c) && v === 2)) {
       showHintToast('要點自己塗過的格子。');
       return true;
     }
@@ -8162,7 +8190,7 @@
       const targets = document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
       targets.forEach((el) => {
         if (el.classList.contains('hidden')) return;
-        if (el.classList.contains('mood-happy') || el.classList.contains('mood-shock')) return;
+        if (el.classList.contains('mood-happy') || el.classList.contains('mood-shock') || el.classList.contains('mood-annoyed')) return;
         el.classList.add('is-blinking');
       });
       setTimeout(() => {
