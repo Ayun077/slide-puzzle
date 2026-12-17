@@ -253,7 +253,7 @@
       dailyClearedDate: '',
       dailyBest: {},
       dailyStatsDate: getTodayKey(),
-      dailyStats: { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 },
+      dailyStats: {},
       claimedDailyQuests: [],
       stats: { maxCashRun: 0, star3Built: 0, maxRelicsRun: 0, maxJackpotsRun: 0, balls: 0, waves: 0, links: 0, quests: 0, dailies: 0 },
       settings: { sfx: true, bgm: true, bgmVol: 80, sfxVol: 85, shake: true, mixAudio: false, homeView: 'parlor', lang: detectBrowserLang() }
@@ -320,7 +320,8 @@
             merged.settings.bgm = true;
             merged.flowBgmMigrated = true;
           }
-          if (!p.stagesV7Migrated) {
+          // 有 V9 標記的存檔一定是新關號：V7、V8 不能再搬一次（新存檔以前沒帶這兩個標記，第二次開遊戲進度會錯位）
+          if (!p.stagesV7Migrated && !p.stagesV9Migrated) {
             const remapId = id => (id >= 12 && id <= 15 ? id + 8 : id);
             merged.clearedStages = Array.from(new Set((merged.clearedStages || []).map(remapId)));
             const newBest = {};
@@ -331,7 +332,7 @@
             merged.bestScores = newBest;
             merged.stagesV7Migrated = true;
           }
-          if (!p.stagesV8Migrated) {
+          if (!p.stagesV8Migrated && !p.stagesV9Migrated) {
             const remapV8 = id => {
               if (id >= 12 && id <= 15) return id + 4; // Gion 12..15 -> 16..19
               if (id >= 16 && id <= 19) return id - 4; // Hakone 16..19 -> 12..15
@@ -404,7 +405,7 @@
           if (!Array.isArray(merged.artifacts)) merged.artifacts = [];
           if (merged.dailyStatsDate !== getTodayKey()) {
             merged.dailyStatsDate = getTodayKey();
-            merged.dailyStats = { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 };
+            merged.dailyStats = {};
             merged.claimedDailyQuests = [];
           }
           return merged;
@@ -420,9 +421,14 @@
     const today = getTodayKey();
     if (save.dailyStatsDate !== today) {
       save.dailyStatsDate = today;
-      save.dailyStats = { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 };
+      save.dailyStats = {};
       save.claimedDailyQuests = [];
     }
+  }
+  // 今日懸賞的計數（隔天整包歸零）
+  function dayTick(key, n = 1) {
+    if (!save.dailyStats || typeof save.dailyStats !== 'object') save.dailyStats = {};
+    save.dailyStats[key] = (save.dailyStats[key] || 0) + n;
   }
 
   function persist() {
@@ -1903,6 +1909,7 @@
   // 切到別的分頁／App 退到背景：音樂與合成音停下，回來再接著播
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      runKeep();
       if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
       bgmCrossfading = false;
       bgmDecks.forEach(d => d.pause());
@@ -3547,15 +3554,85 @@
   const CHAPTERS = ['壹·九州', '貳·四國', '參·瀨戶', '肆·京阪', '伍·箱根', '陸·蝦夷', '柒·下町', '捌·淺草', '玖·銀座', '拾·帝都', '挑戰'];
 
   // ---------- Daily Quests & Achievements ----------
+  // 每天三張：一張一定是「照常玩就會完成」的（easy），兩張從其他種類抽；只抽已經開放的功能。
+  // 當天抽好就記在存檔（save.dailyQ），白天開了新功能或買了新彈珠也不會中途換題
+  const QUESTS = [
+    { id: 'q_balls', easy: 1, key: 'ballsLaunched', target: 15, reward: 30, icon: 'launch', what: ['打彈珠', '玉を打つ', 'Launch'], goal: ['15 顆', '15玉', '15'], tip: ['今天打 15 顆彈珠', '今日 15 玉を発射', 'Launch 15 balls today'] },
+    { id: 'q_cash', easy: 1, key: 'cashEarned', target: 2500, reward: 35, icon: 'cash', what: ['賺錢', '稼ぐ', 'Earn'], goal: ['$2,500', '$2,500', '$2,500'], tip: ['今天總共賺 $2,500', '今日 $2,500 を稼ぐ', 'Earn $2,500 today'] },
+    { id: 'q_waves', easy: 1, key: 'wavesCleared', target: 6, reward: 40, icon: 'goal', what: ['過波', '波クリア', 'Clear'], goal: ['6 波', '6波', '6'], tip: ['今天過 6 波', '今日 6 波をクリア', 'Clear 6 waves today'] },
+    { id: 'q_clear', easy: 1, key: 'clears', target: 2, reward: 40, icon: 'stages', what: ['過關', '台クリア', 'Beat'], goal: ['2 關', '2台', '2'], tip: ['今天過 2 關，重打也算', '今日 2 台クリア（再挑戦も可）', 'Beat 2 stages today, replays count'] },
+    { id: 'q_merge', key: 'mergesOrSplits', target: 4, reward: 30, icon: 'gear', what: ['升星、分裂', '強化・分裂', 'Star / Split'], goal: ['4 次', '4回', '4x'], tip: ['零件升星，或風車把珠子分裂，合計 4 次', 'パーツ強化か分裂を合計 4 回', 'Star up parts or split balls 4 times'] },
+    { id: 'q_center', key: 'centers', target: 5, reward: 35, icon: 'balls', what: ['進正中央', '中央入賞', 'Center'], goal: ['5 顆', '5玉', '5'], tip: ['5 顆珠子掉進正中央的袋子', '中央の枠に 5 玉入れる', 'Land 5 balls in the center pocket'] },
+    { id: 'q_lucky', key: 'lucky', target: 8, reward: 30, icon: 'dice', what: ['撞幸運釘', 'ラッキー釘', 'Lucky pegs'], goal: ['8 次', '8回', '8x'], tip: ['撞到發亮的幸運釘 8 次', '光るラッキー釘に 8 回当てる', 'Hit glowing lucky pegs 8 times'] },
+    { id: 'q_star', key: 'star3', target: 1, reward: 35, icon: 'art', what: ['升到 ★3', '★3 にする', 'Reach ★3'], goal: ['1 個', '1個', '1'], tip: ['把一個零件升到 ★3', 'パーツを 1 つ ★3 にする', 'Raise one part to ★3'] },
+    { id: 'q_nudge', need: 'nudge', key: 'nudges', target: 5, reward: 30, icon: 'nudge', what: ['拍台', '台叩き', 'Nudge'], goal: ['5 次', '5回', '5x'], tip: ['拍台 5 次', '台を 5 回叩く', 'Nudge the machine 5 times'] },
+    { id: 'q_relic', need: 'relics', key: 'relics', target: 3, reward: 35, icon: 'starter', what: ['挑御守', 'お守り', 'Relics'], goal: ['3 個', '3個', '3'], tip: ['過波時挑 3 次御守', '波クリアでお守りを 3 回選ぶ', 'Pick a relic 3 times'] },
+    { id: 'q_link', need: 'link', key: 'links', target: 10, reward: 35, icon: 'rope', what: ['注連連動', '注連連動', 'Rope Relay'], goal: ['10 次', '10回', '10x'], tip: ['觸發注連連動 10 次', '注連連動を 10 回発動', 'Trigger Rope Relay 10 times'] },
+    { id: 'q_daily', need: 'daily', key: 'dailies', target: 1, reward: 40, icon: 'daily', what: ['每日番付', '本日の番付', 'Daily'], goal: ['打 1 場', '1回', '1 run'], tip: ['打一場每日番付', '本日の番付を 1 回遊ぶ', 'Play the Daily once'] },
+    { id: 'q_versus', need: 'versus', key: 'versus', target: 1, reward: 40, icon: 'versus', what: ['天下一番', '天下一番', 'Versus'], goal: ['打 1 場', '1回', '1'], tip: ['打完一場天下一番，跟師傅打也算', '天下一番を 1 戦（師匠戦も可）', 'Finish one Versus match, masters count'] },
+    { id: 'q_marble', need: 'marbles', marble: 1, target: 1, reward: 45, icon: 'marble', what: ['', '', ''], goal: ['過 1 關', '1台', 'Beat 1'], tip: ['', '', ''] },
+    { id: 'q_branch', need: 'branch', key: 'branches', target: 1, reward: 40, icon: 'edit', what: ['★3 改裝', '★3 改造', '★3 Mod'], goal: ['1 次', '1回', '1x'], tip: ['幫一個 ★3 零件選改裝', '★3 パーツを 1 つ改造', 'Mod one ★3 part'] },
+    { id: 'q_event', need: 'twists', key: 'events', target: 2, reward: 35, icon: 'story', what: ['接字條', '貼り紙を受ける', 'Offers'], goal: ['2 張', '2枚', '2'], tip: ['過波時跳出來的字條，接受 2 張', '波クリア後の貼り紙を 2 枚受ける', 'Accept 2 parlor offers between waves'] },
+    { id: 'q_double', need: 'double', key: 'doubles', target: 1, reward: 45, icon: 'match', what: ['加倍帳單', '倍の請求', 'Raised bills'], goal: ['過 1 關', '1台', 'Beat 1'], tip: ['用加倍帳單過一關', '倍の請求で 1 台クリア', 'Beat a stage with raised bills'] },
+    { id: 'q_week', need: 'challenge', key: 'weeklies', target: 1, reward: 40, icon: 'weekly', what: ['本週名台', '今週の名台', 'Weekly'], goal: ['打 1 場', '1回', '1 run'], tip: ['打一場本週名台', '今週の名台を 1 回遊ぶ', 'Play the Weekly Table once'] }
+  ];
+  function questRoll(today) {
+    const rng = makeSeededRng('quests-' + today);
+    const deck = list => { const a = list.map(q => q.id); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const own = MARBLES.filter(m => m.id !== save.equippedMarble && (save.unlockedMarbles || []).includes(m.id));
+    const open = QUESTS.filter(q => (!q.need || featureOn(q.need)) && (!q.marble || own.length));
+    return { date: today, ids: deck(open.filter(q => q.easy)).slice(0, 1).concat(deck(open.filter(q => !q.easy)).slice(0, 2)), mb: own.length ? own[Math.floor(rng() * own.length)].id : '' };
+  }
   function getDailyQuests() {
-    const rng = makeSeededRng('quests-' + getTodayKey());
-    const pool = [
-      { id: 'q_balls', title: '彈珠試手氣', titleJa: '試し打ち',   titleEn: 'Ball Launcher', target: 15,   key: 'ballsLaunched',  reward: 30, desc: '今日累計發射 15 顆彈珠', descJa: '本日累計 15 玉を発射する', descEn: 'Launch 15 balls today' },
-      { id: 'q_cash',  title: '日進斗金',   titleJa: '商売繁盛',   titleEn: 'Daily Earner',  target: 2500, key: 'cashEarned',     reward: 35, desc: '今日累計賺取 $2,500 營收', descJa: '本日累計 $2,500 を稼ぐ', descEn: 'Earn $2,500 cash today' },
-      { id: 'q_merge', title: '機關巧匠',   titleJa: 'からくり匠', titleEn: 'Tinkerer',      target: 4,    key: 'mergesOrSplits', reward: 30, desc: '今日升星零件或風車分流 4 次', descJa: '本日パーツ強化か分裂を 4 回行う', descEn: 'Upgrade or split 4 times today' },
-      { id: 'q_waves', title: '連破帳單',   titleJa: '請求突破',   titleEn: 'Bill Crusher',  target: 6,    key: 'wavesCleared',   reward: 40, desc: '今日累計突破 6 個波次', descJa: '本日累計 6 波をクリアする', descEn: 'Clear 6 waves today' }
-    ];
-    return pool.sort(() => rng() - 0.5).slice(0, 3).map(q => ({ ...q, reward: questReward(q.reward) }));
+    const today = getTodayKey();
+    let d = save.dailyQ;
+    if (!d || d.date !== today || !Array.isArray(d.ids)) d = save.dailyQ = questRoll(today);
+    return d.ids.map(id => QUESTS.find(q => q.id === id)).filter(Boolean).map(q => {
+      const o = { ...q, reward: questReward(q.reward) };
+      if (q.marble) { // 指定一顆自己有、但現在沒裝的彈珠
+        const m = marbleById(d.mb) || MARBLES[0];
+        o.key = `clr_${m.id}`;
+        o.mb = m;
+        o.what = [m.name, m.nameJa, m.nameEn];
+        o.tip = [`帶「${m.name}」過一關`, `「${m.nameJa}」で 1 台クリア`, `Beat a stage with ${m.nameEn}`];
+      }
+      return o;
+    });
+  }
+  const questDone = q => (save.dailyStats[q.key] || 0) >= q.target;
+  const questOpenReward = () => getDailyQuests().filter(q => questDone(q) && !(save.claimedDailyQuests || []).includes(q.id)).reduce((n, q) => n + q.reward, 0);
+
+  // ---- 每週蓋章：一天打完一局蓋一枚，一週 5 枚就送；中間斷一天不會歸零 ----
+  const WEEK_STAMP_N = 5;
+  function weekMonday(d = new Date()) {
+    const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+    return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}-${String(m.getDate()).padStart(2, '0')}`;
+  }
+  const weekStampReward = () => questReward(150);
+  function weekStamp() {
+    const wk = weekMonday(), old = save.weekStamp;
+    if (old && old.wk === wk && Array.isArray(old.days)) return old;
+    save.weekStamp = { wk, days: [], got: false };
+    if (old && !old.got && (old.days || []).length >= WEEK_STAMP_N) { // 上週蓋滿忘了領：換週時直接補發
+      const n = weekStampReward();
+      save.gems += n;
+      persist();
+      setTimeout(() => walletToast(L(`上週蓋滿 ${WEEK_STAMP_N} 枚，補發 ${n} 錠`, `先週の ${WEEK_STAMP_N} 個達成分 ${n} を進呈`, `Last week's stamps: +${n} ingots`)), 900);
+    }
+    return save.weekStamp;
+  }
+  function weekStampMark() {
+    const w = weekStamp(), today = getTodayKey();
+    if (!w.days.includes(today)) w.days.push(today);
+  }
+  const weekStampReady = () => { const w = weekStamp(); return !w.got && w.days.length >= WEEK_STAMP_N; };
+  function weekStampClaim() {
+    if (!weekStampReady()) return 0;
+    const n = weekStampReward();
+    save.weekStamp.got = true;
+    save.gems += n;
+    persist();
+    return n;
   }
   // 懸賞金錠跟著最新一關入場費走：三張合計約七成入場費；前期至少給底價的兩倍（底價＝上面表裡的 reward）
   function questReward(base) { return Math.max(base * 2, Math.round(newestStageFee() * base / 150 / 10) * 10); }
@@ -3569,13 +3646,16 @@
     { id: 'relics', at: 2, zh: ['御守', '過波可以挑，效果留到這局結束'], ja: ['お守り', '波クリアで選べる。効果はこの回ずっと'], en: ['Relics', 'Pick one after a wave. It lasts all run'] },
     { id: 'upgrades', at: 3, go: 'shop:upgrades', zh: ['齒輪改造', '花金錠，永久變強'], ja: ['歯車改造', '金塊でずっと強くなる'], en: ['Upgrades', 'Spend ingots, stay stronger for good'] },
     { id: 'link', at: 4, zh: ['注連連動', '相鄰異種零件牽繩，連撞觸發接力'], ja: ['注連連動', '隣り合う別部品を縄で繋ぎ連続発動'], en: ['Rope Relay', 'Link different adjacent parts to echo'] },
-    { id: 'versus', at: 5, go: 'versus', cond: () => !!(save.ladder && save.ladder.games), zh: ['天下一番', '兩個人，搶同一張台'], ja: ['天下一番', '一台を二人で奪い合う'], en: ['Versus', 'Two players fight over one board'] },
-    { id: 'marbles', at: 6, go: 'shop:marbles', zh: ['彈珠收藏', '換一顆珠，換一種打法'], ja: ['玉コレクション', '玉を替えると、打ち方も変わる'], en: ['Marbles', 'New marble, new playstyle'] },
-    { id: 'branch', at: 7, zh: ['★3 改裝', '零件升到 ★3，兩種改法選一種'], ja: ['★3 改造', '★3 になったら、改造を 1 つ選ぶ'], en: ['★3 Mods', 'At ★3, choose one of two mods'] },
-    { id: 'soul', at: 8, go: 'shop:marbles', zh: ['魂匣', '磨滿、用 10 局得\u2060魂，裝到別顆珠'], ja: ['魂匣', '磨き切って10回使うと魂が宿る。別の玉へ'], en: ['Soul Box', 'Max a marble and play it 10 times. Its soul fits another'] },
-    { id: 'twists', at: 9, zh: ['店裡有驚喜', '盤面會跑出招財貓，快撞牠'], ja: ['店のハプニング', '招き猫が出たら、すぐ当てよう'], en: ['Surprises', 'A lucky cat may run by. Hit it!'] },
-    { id: 'challenge', at: 12, go: 'challenge', zh: ['挑戰', '每天一張新台，打完看排名'], ja: ['チャレンジ', '毎日新しい台。順位もつく'], en: ['Challenges', 'A new board daily, with rankings'] }
+    { id: 'daily', at: 5, go: 'challenge', zh: ['每日番付', '每天換一張新台，過了有賞'], ja: ['本日の番付', '毎日ちがう台。クリアで賞金'], en: ['Daily Board', 'A new board every day, with a prize'] },
+    { id: 'versus', at: 6, go: 'versus', cond: () => !!(save.ladder && save.ladder.games), zh: ['天下一番', '兩個人，搶同一張台'], ja: ['天下一番', '一台を二人で奪い合う'], en: ['Versus', 'Two players fight over one board'] },
+    { id: 'marbles', at: 7, go: 'shop:marbles', zh: ['彈珠收藏', '換一顆珠，換一種打法'], ja: ['玉コレクション', '玉を替えると、打ち方も変わる'], en: ['Marbles', 'New marble, new playstyle'] },
+    { id: 'branch', at: 8, zh: ['★3 改裝', '零件升到 ★3，兩種改法選一種'], ja: ['★3 改造', '★3 になったら、改造を 1 つ選ぶ'], en: ['★3 Mods', 'At ★3, choose one of two mods'] },
+    { id: 'soul', at: 9, go: 'shop:marbles', zh: ['魂匣', '磨滿、用 10 局得\u2060魂，裝到別顆珠'], ja: ['魂匣', '磨き切って10回使うと魂が宿る。別の玉へ'], en: ['Soul Box', 'Max a marble and play it 10 times. Its soul fits another'] },
+    { id: 'twists', at: 10, zh: ['店裡有驚喜', '盤面會跑出招財貓，快撞牠'], ja: ['店のハプニング', '招き猫が出たら、すぐ当てよう'], en: ['Surprises', 'A lucky cat may run by. Hit it!'] },
+    { id: 'double', at: 11, go: 'stages', zh: ['加倍帳單', '過關的台再打一次，帳單加倍蓋朱印'], ja: ['倍の請求', 'クリア済みの台を、倍の請求で'], en: ['Raised Bills', 'Replay cleared stages for red seals'] },
+    { id: 'challenge', at: 12, go: 'challenge', zh: ['名台與無盡', '跟大家比分數，看誰排前面'], ja: ['名台と無尽', 'みんなと点数を競おう'], en: ['Weekly & Endless', 'Compete with everyone for rank'] }
   ];
+  const challengeOpen = () => featureOn('daily') || featureOn('challenge'); // 挑戰頁：先有每日番付，之後才多名台與無盡
   const featureMet = f => (save.clearedStages || []).includes(f.at - 1) || !!(f.cond && f.cond());
   function featureOn(id) {
     const f = FEATURES.find(x => x.id === id);
@@ -3583,8 +3663,8 @@
     if (Array.isArray(save.featSeen) && save.featSeen.includes(id)) return true;
     return featureMet(f);
   }
-  // 盤面上的功能：只有主線闖關照進度開，每日、無盡、名台、對戰都已經是後面才開的模式
-  const playOn = id => !run || run.mode !== 'campaign' || featureOn(id);
+  // 盤面上的功能：主線與每日番付照進度開（每日第 5 關就開放），無盡、名台、對戰都是後面才開的模式
+  const playOn = id => !run || (run.mode !== 'campaign' && run.mode !== 'daily') || featureOn(id);
   function featureWhere(id) { const f = FEATURES.find(x => x.id === id); return f ? L(`打過第 ${f.at} 關`, `第${f.at}台クリア`, `Clear stage ${f.at}`) : ''; }
   // 商店分頁的紅點：齒輪改造／彈珠收藏剛解鎖、玩家還沒打開過時提醒「可以來這強化」
   function shopHasNew() {
@@ -3794,7 +3874,24 @@
       fdBall(c, x, y);
       if (hit) fdText(c, '$$$', 168, 36, 30);
     },
-    challenge(c, s) {
+    double(c, s) { // 帳單蓋上朱印：倍 → 參 → 極
+      const t = s % 3.6, n = Math.min(3, Math.floor(t / 0.9) + 1), k = t % 0.9;
+      c.fillStyle = '#fff8ea'; c.strokeStyle = '#2b1b12'; c.lineWidth = 3; c.fillRect(54, 18, 192, 134); c.strokeRect(54, 18, 192, 134);
+      fdText(c, `$${(400 * BILL_TIERS[n].mult).toLocaleString()}`, 150, 50, 30, '#2b1b12');
+      [1, 2, 3].forEach((z, i) => {
+        const x = 94 + i * 56, on = i < n, pop = on && i === n - 1 && t < 2.7 ? 1 + 0.6 * Math.max(0, 1 - k / 0.18) : 1;
+        c.save(); c.translate(x, 112); c.scale(pop, pop);
+        c.strokeStyle = on ? '#a82b24' : 'rgba(43,27,18,.25)'; c.lineWidth = 3; c.strokeRect(-20, -20, 40, 40);
+        fdText(c, L(...BILL_TIERS[z].seal), 0, 1, 22, on ? '#a82b24' : 'rgba(43,27,18,.3)'); c.restore();
+      });
+    },
+    challenge(c, s) { // 名次往上爬
+      const k = Math.min(1, (s % 3) / 1.6), y = 128 - 82 * k * k * (3 - 2 * k);
+      c.drawImage(uiIconCanvas('challenge', '#a82b24'), 30, 34, 100, 100);
+      [0, 1, 2].forEach(i => { c.fillStyle = '#fff8ea'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2; c.fillRect(152, 30 + i * 41, 118, 33); c.strokeRect(152, 30 + i * 41, 118, 33); fdText(c, String(i + 1), 172, 47 + i * 41, 20, '#2b1b12'); });
+      fdBall(c, 226, y, 13);
+    },
+    daily(c, s) {
       const d = Math.floor(s / 0.9);
       c.drawImage(uiIconCanvas('challenge', '#a82b24'), 38, 30, 108, 108);
       c.fillStyle = '#fff8ea'; c.strokeStyle = '#2b1b12'; c.lineWidth = 3; c.fillRect(172, 34, 88, 100); c.strokeRect(172, 34, 88, 100);
@@ -3882,6 +3979,8 @@
     } else if (go === 'shop:upgrades' || go === 'shop:marbles') {
       activeTab = 'shop';
       shopView = go === 'shop:upgrades' ? 'upgrades' : 'marbles';
+    } else if (go === 'stages') { // 加倍帳單：到第一區的關卡列表
+      activeTab = 'stages'; activeChapter = 0; hubStageView = 'region';
     } else {
       activeTab = 'stages';
       hubStageView = go;
@@ -3960,14 +4059,6 @@
     ACH_CHAINS.forEach(c => { let n; while ((n = achClaim(c)) > 0) sum += n; });
     return sum;
   }
-
-  // 懸賞札與朱印的卡面：圖示＋幾個字，完整說明放在長按提示
-  const QUEST_FACE = {
-    q_balls: { icon: 'launch', what: ['打彈珠', '玉を打つ', 'Launch'], goal: ['15 顆', '15玉', '15'] },
-    q_cash: { icon: 'cash', what: ['賺錢', '稼ぐ', 'Earn'], goal: ['$2,500', '$2,500', '$2,500'] },
-    q_merge: { icon: 'gear', what: ['升星、分裂', '強化・分裂', 'Star / Split'], goal: ['4 次', '4回', '4x'] },
-    q_waves: { icon: 'goal', what: ['過波', '波クリア', 'Clear'], goal: ['6 波', '6波', '6 waves'] }
-  };
 
   // ---------- Cached Stage-Specific Showa Scenery Backboards ----------
   const boardCache = new Map();
@@ -6289,10 +6380,14 @@
     cabinetShell.style.background = `repeating-linear-gradient(92deg, rgba(255,220,170,0.03) 0px, rgba(255,220,170,0.03) 3px, transparent 3px, transparent 11px), linear-gradient(170deg, ${th.woodHi}, ${th.woodLo})`;
   }
 
+  const DAILY_BILLS = [650, 1850, 4400, 8800], DAILY_BILLS_EASY = [450, 1300, 2900, 5400];
   function getDailyConfig() {
     const today = getTodayKey();
     const rng = makeSeededRng('daily-' + today);
-    const stageIdx = Math.floor(rng() * STAGES.length);
+    // 過第 12 關之前的玩家：只抽打到的那附近，帳單用另一張。當天第一次看到時定下來，白天過關不會換台
+    if (!save.dailyLv || save.dailyLv.date !== today) save.dailyLv = { date: today, n: (save.clearedStages || []).length };
+    const easy = save.dailyLv.n < 12;
+    const stageIdx = Math.floor(rng() * (easy ? Math.max(5, save.dailyLv.n) : STAGES.length));
     const marbleIdx = Math.floor(rng() * MARBLES.length);
     // 番付全員同一組緣起物：要解鎖的不放進來，免得有人沒解鎖卻先拿到
     const relicPool = [...RELICS].sort(() => rng() - 0.5).filter(r => !r.unlockWave);
@@ -6300,6 +6395,7 @@
       today,
       stage: STAGES[stageIdx],
       marble: MARBLES[marbleIdx],
+      bills: easy ? DAILY_BILLS_EASY : DAILY_BILLS,
       relics: [relicPool[0].id, relicPool[1].id]
     };
   }
@@ -6378,7 +6474,7 @@
       t.classList.toggle('active', t.dataset.tab === activeTab);
       t.classList.toggle('has-new', (t.dataset.tab === 'shop' && shopHasNew()) || (t.dataset.tab === 'codex' && achReadyN() > 0));
     });
-    if ((hubStageView === 'challenge' || hubStageView === 'versus') && !featureOn(hubStageView)) hubStageView = 'parlor';
+    if ((hubStageView === 'challenge' && !challengeOpen()) || (hubStageView === 'versus' && !featureOn('versus'))) hubStageView = 'parlor';
     hubContent.innerHTML = '';
     hubContent.classList.toggle('stages-layout', activeTab === 'stages');
     hubContent.classList.toggle('parlor-layout', activeTab === 'stages' && hubStageView === 'parlor');
@@ -6454,7 +6550,10 @@
         const hero = document.createElement('div');
         hero.className = 'parlor-hero-card';
         // 手帖還沒開放就不提懸賞，免得點了又被彈回店面
-        const claimableQ = tabUnlocked.codex && getDailyQuests().find(q => (save.dailyStats[q.key] || 0) >= q.target && !(save.claimedDailyQuests || []).includes(q.id));
+        const claimN = tabUnlocked.codex ? questOpenReward() + (weekStampReady() ? weekStampReward() : 0) : 0;
+        const snap = runSnap(), snapRun = snap && snap.run;
+        const snapName = !snap ? '' : snapRun.mode === 'endless' ? L('無盡千本', '無尽千本', 'Endless') : snapRun.mode === 'daily' ? L('每日番付', '本日の番付', 'Daily') : snapRun.mode === 'weekly' ? L('本週名台', '今週の名台', 'Weekly Table')
+          : stageTitle(STAGES[snap.stage]).split(' · ').pop().replace(/^[IVXL]+\. /, '');
         hero.innerHTML = `
           <div id="parlorVista" class="parlor-vista-wrap${fConquered ? ' conquered' : ''}" role="button" tabindex="0" aria-label="${L('地圖', '地図', 'Map')}">
             <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" style="object-position:${VISTA_FOCUS[displayCh] ?? 50}% 50%" alt="" />
@@ -6491,6 +6590,7 @@
             </button>
           </div>
           ${homeKitHtml()}
+          ${snap ? `<button id="parlorResumeBtn" class="home-bounty resume" type="button"><b>${L('打到一半', '途中', 'Paused')}</b><span>${escHtml(snapName)}<small>${L(`第 ${snapRun.wave + 1} 波`, `${snapRun.wave + 1}波目`, `Wave ${snapRun.wave + 1}`)} $${Math.floor(snapRun.cash).toLocaleString()}</small></span><em>${L('接著打', '続きから', 'Resume')}</em></button>` : ''}
           <div class="home-ticket-wrap">
             <button id="parlorPlayBtn" class="home-ticket${canAffordNext ? '' : ' low-gems'}" type="button">
               ${canAffordNext ? `<i class="ticket-no">${ticketNo}</i>` : ''}
@@ -6498,7 +6598,7 @@
               <span class="ticket-stub"><b>${chairsNext ? L('入座', '着席', 'SIT') : canAffordNext && displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</b><small>${canAffordNext && fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small></span>
             </button>
           </div>
-          ${claimableQ ? `<button id="parlorFarmBtn" class="home-bounty" type="button"><b>${L('懸賞', '懸賞', 'Bounty')}</b><span><i class="pu ingot"></i>+${claimableQ.reward}</span><em>${L('領取', '受取', 'Claim')}</em></button>` : ''}
+          ${claimN && !snap ? `<button id="parlorFarmBtn" class="home-bounty" type="button"><b>${L('懸賞', '懸賞', 'Bounty')}</b><span><i class="pu ingot"></i>+${claimN}</span><em>${L('領取', '受取', 'Claim')}</em></button>` : ''}
         `;
         const pMarbleCtx = hero.querySelector('#parlorMarbleCv').getContext('2d');
         pMarbleCtx.scale(3, 3);
@@ -6565,6 +6665,8 @@
           sfxWoodThud();
           renderHub();
         });
+        const resumeBtn = hero.querySelector('#parlorResumeBtn');
+        if (resumeBtn) resumeBtn.addEventListener('click', () => { sfxWoodThud(); resumeRun(); });
         const farmBtn = hero.querySelector('#parlorFarmBtn');
         if (farmBtn) farmBtn.addEventListener('click', () => { activeTab = 'codex'; codexView = 'quests'; sfxWoodThud(); renderHub(); });
         // 整張店面圖就是地圖入口；左右換區的箭頭、機關說明各做各的事
@@ -6588,9 +6690,9 @@
         const modes = document.createElement('div');
         modes.className = 'parlor-mode-row';
         {
-          const vOn = featureOn('versus'), cOn = featureOn('challenge');
+          const vOn = featureOn('versus'), cOn = challengeOpen();
           const lockLabel = go => {
-            const f = FEATURES.find(x => x.id === go);
+            const f = FEATURES.find(x => x.id === (go === 'challenge' ? 'daily' : go));
             return f ? L(`第 ${f.at} 關開放`, `第${f.at}台で開放`, `Stage ${f.at}`) : featureWhere(go);
           };
           const card = (go, on, name, sub, cls) =>
@@ -6599,9 +6701,9 @@
           const lad = save.ladder;
           modes.innerHTML =
             card('versus', vOn, L('天下一番', '天下一番', 'Versus'), lad && lad.games > 0 ? `${ladderTierName(lad.rating)} ${lad.rating}${L(' 分', '', ' pts')}` : L('一台定勝負', '一台で決着', 'Win the board'), ' versus') +
-            card('challenge', cOn, L('挑戰', 'チャレンジ', 'Challenges'), `${L('本週：', '', '')}${T(getWeekConfig().rule, 'name')}`, '');
+            card('challenge', cOn, L('挑戰', 'チャレンジ', 'Challenges'), featureOn('challenge') ? `${L('本週：', '', '')}${T(getWeekConfig().rule, 'name')}` : L('每天一張新台', '毎日ちがう台', 'New board daily'), '');
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
-          modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); walletToast(L(`${featureWhere(b.dataset.lock)}後開放`, `${featureWhere(b.dataset.lock)}で開放`, `${featureWhere(b.dataset.lock)} to unlock`)); }));
+          modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { const lk = b.dataset.lock === 'challenge' ? 'daily' : b.dataset.lock; sfxWoodThud(); walletToast(L(`${featureWhere(lk)}後開放`, `${featureWhere(lk)}で開放`, `${featureWhere(b.dataset.lock)} to unlock`)); }));
         }
         norenWrap.appendChild(modes);
         hubContent.appendChild(norenWrap);
@@ -6783,6 +6885,7 @@
           const hasArt = !!artDrop && (save.artifacts || []).includes(artDrop.piece.id);
           const bi = st.boss ? BOSS_INFO[st.boss] : null;
           const [stNo, ...stRest] = stageTitle(st).split(' · ');
+          const sealOn = cleared && st.id < BILL_TIER_STAGES && featureOn('double'), got = stageSeal(st.id);
           // 平常只看得到：縮圖、關名、最高分、名物圖示、開始鈕；其餘點卡片才展開
           card.innerHTML = `
             <div class="tix-row">
@@ -6795,6 +6898,7 @@
                   ${artDrop ? `<span class="ks"><canvas class="keepsake-mini-cv" data-ks="${artDrop.piece.id}" data-owned="${hasArt ? 1 : 0}" width="44" height="44"></canvas></span>` : ''}
                   <i class="stage-caret"></i>
                 </div>
+                ${sealOn ? `<button type="button" class="tix-seals" aria-label="${L('加倍帳單', '倍の請求', 'Raised bills')}">${[1, 2, 3].map(i => `<i class="${i <= got ? 'on' : i === got + 1 ? 'next' : ''}">${L(...BILL_TIERS[i].seal)}</i>`).join('')}</button>` : ''}
               </div>
               <button class="stage-go" ${stUnlocked ? '' : 'disabled'} aria-label="${stUnlocked ? L('開始', '開始', 'Play') : L('先過上一關', '前の盤をクリア', 'Clear the previous stage')}">${
                 !stUnlocked
@@ -6814,7 +6918,8 @@
           if (ksCv) {
             drawKeepsakeIcon(ksCv.getContext('2d'), ksCv.dataset.ks, 22, 22, 18, ksCv.dataset.owned === '1');
           }
-          const btn = card.querySelector('button');
+          if (sealOn) card.querySelector('.tix-seals').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); openBillTier(st); });
+          const btn = card.querySelector('.stage-go');
           if (stUnlocked) btn.addEventListener('click', e => {
             e.stopPropagation();
             if (!canAfford) {
@@ -6998,20 +7103,31 @@
       };
       quests.forEach(q => {
         const { cur, done, claimed } = qState(q);
-        const face = QUEST_FACE[q.id];
         const slip = document.createElement(done && !claimed ? 'button' : 'div');
         if (done && !claimed) { slip.type = 'button'; slip.addEventListener('click', () => claimQuest(q)); }
         slip.className = `bounty-slip ${claimed ? 'claimed' : done ? 'ready' : ''}`;
-        slip.title = T(q, 'desc');
-        slip.innerHTML = `<span class="bounty-art">${uiIcon(face.icon)}</span><strong>${L(...face.what)}</strong><b>${L(...face.goal)}</b>
+        slip.title = L(...q.tip);
+        slip.innerHTML = `<span class="bounty-art">${q.mb ? '<canvas class="bounty-mb" width="144" height="144"></canvas>' : uiIcon(q.icon)}</span><strong>${escHtml(L(...q.what))}</strong><b>${L(...q.goal)}</b>
           <i class="bounty-bar"><u style="width:${Math.round(cur / q.target * 100)}%"></u><span>${q.target >= 1000 ? `$${cur.toLocaleString('en-US')}` : `${cur} / ${q.target}`}</span></i>
           <em>${done && !claimed ? `${L('領', '受取', 'Claim')} ` : ''}<canvas width="96" height="66"></canvas>+${q.reward}</em>${claimed ? `<span class="bounty-stamp">${L('領訖', '受取済', 'PAID')}</span>` : ''}`;
-        const ic = slip.querySelector('canvas').getContext('2d');
+        if (q.mb) { const mc = slip.querySelector('.bounty-mb').getContext('2d'); mc.scale(3, 3); drawMarbleShowa(mc, q.mb, 24, 24, 20, false); }
+        const ic = slip.querySelector('em canvas').getContext('2d');
         ic.scale(3, 3); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round';
         drawIngotBar(ic, 16, 19, 28);
         slips.appendChild(slip);
       });
       board.appendChild(slips);
+      { // 同一塊木板下緣：本週蓋章
+        const w = weekStamp(), ready = weekStampReady(), n = Math.min(WEEK_STAMP_N, w.days.length);
+        const strip = document.createElement(ready ? 'button' : 'div');
+        strip.className = `week-strip${ready ? ' ready' : ''}${w.got ? ' got' : ''}`;
+        strip.innerHTML = `<b>${L('本週蓋章', '今週の判子', 'This week')}</b>
+          <span class="week-dots" role="img" aria-label="${L(`蓋了 ${n} 枚，共 ${WEEK_STAMP_N} 枚`, `${WEEK_STAMP_N}個中${n}個`, `${n} of ${WEEK_STAMP_N} stamps`)}">${Array.from({ length: WEEK_STAMP_N }, (_, i) => `<i${i < n ? ' class="on"' : ''}>${i < n ? L('印', '印', '✓') : i + 1}</i>`).join('')}</span>
+          <em>${w.got ? L('領訖', '受取済', 'PAID') : `${ready ? `${L('領', '受取', 'Claim')} ` : ''}<i class="pu ingot"></i>+${weekStampReward()}`}</em>
+          <small>${L('每天打完一局蓋 1 枚', '1日1回遊ぶと 1 個', 'Finish one run a day for a stamp')}</small>`;
+        if (ready) { strip.type = 'button'; strip.addEventListener('click', () => { if (weekStampClaim()) { sfxChinJara(); renderHub(); } }); }
+        board.appendChild(strip);
+      }
       hubContent.appendChild(board);
       if (adTvOn()) hubContent.appendChild(buildAdTvCard());
 
@@ -7824,6 +7940,32 @@
     });
   }
 
+  // 加倍帳單：挑要打哪一級。前一級蓋過才能打下一級
+  function openBillTier(st) {
+    const got = stageSeal(st.id), ch = st.ch || 0, cr = VS_COS.crest.find(x => x.sealTri === ch), nm = regionShort(ch), fee = stageEntryFee(st);
+    const three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
+    const row = i => {
+      const t = BILL_TIERS[i], ok = billTierCan(st.id, i), last = st.bills[st.bills.length - 1] * t.mult;
+      return `<button type="button" class="tier-row${i <= got ? ' got' : ''}" data-tier="${i}" ${ok ? '' : 'disabled'}><i>${L(...t.seal)}</i>
+        <span><b>${L('帳單', '請求', 'Bills')} ×${t.mult}</b><small>${L('最後一波', '最終波', 'Last wave')} $${last.toLocaleString()}</small></span>
+        <em>${!ok ? uiIcon('lock') : i <= got ? L('再打', '再挑戦', 'Again') : `<i class="pu ingot"></i>+${billTierReward(st, i)}`}</em></button>`;
+    };
+    openModeSheet({
+      title: L('加倍帳單', '倍の請求', 'Raised Bills'),
+      sheet: () => ({
+        raw: `<h3 class="tier-name">${escHtml(stageTitle(st))}</h3>${[1, 2, 3].map(row).join('')}
+          <div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`珠紋「${cr.zh}」`, `玉紋「${cr.ja}」`, `${cr.en} crest`)}</b></div>
+          <div class="tier-goal"><span>${L(`${nm} 3 關都「極」`, `${nm}3台とも「極」`, `All 3 in ${nm} at x4`)} <u>${count(3)}/3</u></span><b>${L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
+        buttons: []
+      })
+    });
+    modeSheetEl.querySelectorAll('.tier-row:not([disabled])').forEach(b => b.addEventListener('click', () => {
+      if (save.gems < fee) { walletToast(L(`金錠不足（入場要 ${fee}）`, `金塊不足（入場料 ${fee}）`, `Need ${fee} ingots to enter`)); return; }
+      closeModeSheet();
+      startStage(st.id, 'campaign', false, { tier: Number(b.dataset.tier) });
+    }));
+  }
+
   function openModeSheet(t) {
     modeSheetTile = t;
     if (!modeSheetEl) {
@@ -7911,7 +8053,7 @@
       const eFee = endlessEntryFee();
       const eCan = save.gems >= eFee;
       appendModeTiles([
-        {
+        featureOn('challenge') && {
           icon: 'weekly', wide: true, title: L('本週名台', '今週の名台', 'Weekly Table'),
           // 每一段各自不斷行，窄螢幕只會在「・」處換行，不會把規則名稱拆成兩半
           tag: [stageTitle(wk.stage), T(wk.rule, 'name'), weekLeftText(wk.endsAt)].map(x => `<span class="nb">${escHtml(x)}</span>`).join('・'),
@@ -7934,7 +8076,7 @@
           })
         },
         {
-          icon: 'daily', title: L('每日番付', '本日の番付', 'Daily'),
+          icon: 'daily', wide: !featureOn('challenge'), title: L('每日番付', '本日の番付', 'Daily'),
           tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('每天換一張台', '毎日一盤', 'New board daily'),
           badge: dailyDone ? L('濟', '済', 'OK') : '+140', jade: dailyDone,
           sheet: () => ({
@@ -7949,7 +8091,7 @@
             buttons: [{ label: dailyDone ? L('再打一次', '再挑戦', 'Play Again') : L('開始挑戰', '挑戦する', 'Play Daily'), onClick: () => startStage(dc.stage.id, 'daily') }]
           })
         },
-        {
+        featureOn('challenge') && {
           icon: 'endless', title: L('無盡千本', '無尽千本', 'Endless'),
           tag: L(`最高 ${save.endlessBestWave} 波`, `最高 ${save.endlessBestWave} 波`, `Best W${save.endlessBestWave}`),
           sheet: () => ({
@@ -7964,7 +8106,7 @@
               : [{ label: L(`金錠不足（需 ${eFee}）`, `金塊不足（${eFee}）`, `Need ${eFee}`), disabled: true, cls: 'secondary' }, { label: L('去兌換', '両替所へ', 'Get Ingots'), onClick: goShop }]
           })
         }
-      ]);
+      ].filter(Boolean));
       return;
     }
     // 對戰道場（東北）
@@ -9774,7 +9916,7 @@
     peg.spinVel = 15;
     run.inventory[part] -= 1;
     save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
-    if (peg.level === 3) save.stats.star3Built = (save.stats.star3Built || 0) + 1;
+    if (peg.level === 3) { save.stats.star3Built = (save.stats.star3Built || 0) + 1; dayTick('star3'); }
     if (peg.level === 3 && !run.vs && playOn('branch') && BRANCHES[peg.type]) { peg.branch = null; setTimeout(() => openBranchPick(peg), 120); }
     coachStarred();
     persist();
@@ -9784,16 +9926,30 @@
     return true;
   }
 
+  // 加倍帳單（第 1～12 關，過關後才能打）：三枚朱印依序蓋，首次各給一筆金錠。
+  // 一區三關都蓋到「參倍」送該區珠紋、都蓋到「極」制霸頭銜換金色；不給任何會變強的東西
+  const BILL_TIERS = [null,
+    { mult: 2, name: ['倍', '倍', 'x2'], seal: ['倍', '倍', '×2'] },
+    { mult: 3, name: ['參倍', '参倍', 'x3'], seal: ['參', '参', '×3'] },
+    { mult: 4, name: ['極', '極', 'x4'], seal: ['極', '極', '×4'] } // 養成拉滿、沒儲值的熟手在第 7～9 關剛好打得到；再高就沒人過得了
+  ];
+  const BILL_TIER_STAGES = 12;
+  const stageSeal = id => Math.min(3, Number((save.stageSeals || {})[id]) || 0);
+  const billTierCan = (id, tier) => id < BILL_TIER_STAGES && tier >= 1 && tier <= 3 && featureOn('double') && (save.clearedStages || []).includes(id) && stageSeal(id) >= tier - 1;
+  // 一區三關共同達到的等級（取最低的那一關）
+  const regionSeal = ch => { const st = STAGES.filter(x => x.ch === ch); return st.length && st.every(x => x.id < BILL_TIER_STAGES) ? Math.min(...st.map(x => stageSeal(x.id))) : 0; };
+  const billTierReward = (st, tier) => Math.max(60, Math.round(st.reward * tier / 2 / 10) * 10);
+
   function currentWaveBill() {
     if (!run) return 0;
     let base = 0;
     if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.58, run.wave));
     else if (run.week) base = WEEK_BILLS[Math.min(run.wave, WEEK_WAVES - 1)];
     else if (run.mode === 'daily') {
-      const dailyBills = [650, 1850, 4400, 8800];
+      const dailyBills = run.dayBills || DAILY_BILLS;
       base = dailyBills[Math.min(run.wave, dailyBills.length - 1)];
     } else {
-      base = run.stage.bills[run.wave];
+      base = run.stage.bills[run.wave] * (run.billTier ? BILL_TIERS[run.billTier].mult : 1);
     }
     const mutMult = (run.mutator && run.mutator.id === 'heavy_tax') ? 1.12 : 1;
     return Math.round(base * (run.eventBillMult || 1) * mutMult);
@@ -9812,6 +9968,90 @@
     return run.stage.boss || null;
   }
 
+  // ---- 續局：App 被關掉，回來可以從這局接著打（對戰、新手導覽不存） ----
+  // 場上沒有珠子時存：每顆珠落袋後、過波時、挑補給時、開局時。存在另一個 key，跟主存檔分開。
+  // 補給抽到什麼一起存，重開 App 不會換一批；無盡與名台有排名，珠子一發射就算用掉
+  const RUN_KEY = `${SAVE_KEY}_run`, RUN_SNAP_V = 1;
+  const RUN_SKIP = new Set(['stage', 'theme', 'week', 'simRng', 'lesson', 'boardEv', 'offer', 'balls', 'particles', 'coins', 'pillars', 'lands', 'slams', 'rings', 'popups', 'chainShow']);
+  let draftResume = null; // 續局時要擺回去的那一批補給
+  function runSnapSig(body) {
+    let h = 2166136261;
+    const t = `RUN1|${body}|${SAVE_KEY}`;
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  function runForget() { try { localStorage.removeItem(RUN_KEY); } catch (_) {} }
+  function runKeep() {
+    if (!run || run.vs || run.mode === 'versus' || run.gameOver || run.coachStep || run.balls.length) return;
+    try {
+      const keep = {};
+      Object.keys(run).forEach(k => { if (!RUN_SKIP.has(k)) keep[k] = run[k]; });
+      const body = JSON.stringify({
+        v: RUN_SNAP_V, day: getTodayKey(), wk: run.week ? run.week.key : '', stage: run.stage.id, secs: Date.now() - (run.t0 || Date.now()),
+        offer: run.inDraft && run.offer ? run.offer.map(({ relic, ...p }) => ({ ...p, rid: relic ? relic.id : undefined })) : null,
+        run: keep
+      });
+      localStorage.setItem(RUN_KEY, JSON.stringify({ body, sig: runSnapSig(body) }));
+    } catch (_) {}
+  }
+  function runSnap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
+      if (!raw) return null;
+      const d = raw.sig === runSnapSig(raw.body) ? JSON.parse(raw.body) : null;
+      const ok = d && d.v === RUN_SNAP_V && STAGES[d.stage] && d.run && Array.isArray(d.run.pegs)
+        && (d.run.mode !== 'daily' || d.day === getTodayKey()) && (d.run.mode !== 'weekly' || d.wk === getWeekConfig().key);
+      if (ok) return d;
+    } catch (_) {}
+    runForget(); // 隔天的每日、隔週的名台、讀不懂的都丟掉
+    return null;
+  }
+  function resumeRun() {
+    const d = runSnap();
+    if (!d) { renderHub(); return false; }
+    stopParlorDemo();
+    if (previewRecordId) stopRecordPreview(false);
+    ensureDailyFresh();
+    const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
+    applyCabinetTheme(theme);
+    run = {
+      ...d.run, stage: STAGES[d.stage], theme, week: d.run.mode === 'weekly' ? getWeekConfig() : null, simRng: null, lesson: null, boardEv: null,
+      t0: Date.now() - d.secs, balls: [], particles: [], coins: [], pillars: [], lands: [], slams: [], rings: [], popups: [],
+      hitStop: 0, slowMoTimer: 0, shake: 0, feverFlash: 0, charging: false, plungerPull: 0, wrenchMode: false, waveHold: 0
+    };
+    showCabinet();
+    hideBoardRuleBanner();
+    if (run.inDraft) {
+      const offer = d.offer && d.offer.map(p => ({ ...p, relic: p.rid ? RELICS.find(r => r.id === p.rid) : undefined }));
+      draftResume = offer && offer.every(p => p.kind !== 'relic' || p.relic) ? offer : null;
+      openWaveDraft();
+      return true;
+    }
+    if (run.dropsLeft <= 0) run.waveHold = 0.8; // 最後一顆已經落袋：直接結算這一波
+    else showBillStamp(400);
+    const peg = run.pegs.find(p => p.level === 3 && !p.branch && BRANCHES[p.type]); // 改裝挑到一半被關掉：補問一次
+    if (peg && playOn('branch')) setTimeout(() => { if (run && run.pegs.includes(peg) && !peg.branch) openBranchPick(peg); }, 700);
+    return true;
+  }
+  // 從大廳切到盤面（續局用；startStage 有自己的順序）
+  function showCabinet() {
+    gameView.classList.remove('vs-mode');
+    gameView.classList.toggle('no-nudge', !playOn('nudge'));
+    setCabinetLayout(false);
+    vsBar.classList.add('hidden');
+    vsModal.classList.add('hidden');
+    document.body.dataset.chapter = String(run.stage.ch || 0);
+    hubView.classList.add('hidden');
+    gameView.classList.remove('hidden');
+    draftModal.classList.add('hidden');
+    endModal.classList.add('hidden');
+    renderPartDrawer();
+    updatePlayHUD();
+    updateCoachUI();
+    cgGameplayStart();
+    closeBossIntro(false);
+  }
+
   function startStage(stageId, mode = 'campaign', forceCoach = false, opts = {}) {
     stopParlorDemo();
     if (previewRecordId) stopRecordPreview(false);
@@ -9819,7 +10059,7 @@
     let stage = stageId === CHAIRS_ID ? CHAIRS_STAGE : STAGES[stageId];
     let marble = marbleById(save.equippedMarble) || MARBLES[0];
     if (mode === 'versus') marble = MARBLES[0];
-    let isLoaner = false;
+    let isLoaner = false, dayBills = null;
     if (pendingLoanerMarbleId && mode !== 'daily' && mode !== 'weekly' && mode !== 'versus') {
       const lm = MARBLES.find(m => m.id === pendingLoanerMarbleId);
       if (lm) { marble = lm; isLoaner = true; }
@@ -9867,6 +10107,7 @@
     if (mode === 'daily') {
       const dc = getDailyConfig();
       stage = dc.stage;
+      dayBills = dc.bills;
       // 每日番付原本大家用同一顆指定彈珠；裝著回饋限定彈珠的人改用自己那顆（使用者 2026-12-08 拍板）
       marble = marble && marble.gift ? marble : dc.marble;
       dc.relics.forEach(r => starterRelics.push(r));
@@ -9908,6 +10149,8 @@
       t0: Date.now(),
       mode,
       entryFee,
+      billTier: mode === 'campaign' && billTierCan(stage.id, opts.tier) ? opts.tier : 0,
+      dayBills,
       stage, marble, theme,
       mutator: pickedMutator,
       synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
@@ -10009,6 +10252,7 @@
     // 說明只在第一次遇到時跳：同一區、同一個首領、同一種變異看過就不再擋畫面（上方標籤隨時點得開）
     hideBoardRuleBanner();
     if (run.coachStep) return;
+    runKeep();
     const ch = stage.ch || 0;
     const seenRule = save.ruleSeen && typeof save.ruleSeen === 'object' ? save.ruleSeen : (save.ruleSeen = {});
     const bossIntro = mode === 'campaign' && stage.id % 3 === 2;
@@ -10979,7 +11223,7 @@
     const stName = stageTitle(run.stage).split(' · ').pop().replace(/^[IVXL]+\. /, ''); // 木招牌只寫店名，關號在關卡票上看得到
     const totalWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
     const modeTag = run.mode === 'endless' ? L('無盡', '無尽', 'Endless') : run.mode === 'daily' ? L('每日', '本日', 'Daily') : run.week ? L('名台', '名台', 'Weekly') : '';
-    stageShortTitle.textContent = modeTag ? `${modeTag} · ${stName}` : stName;
+    stageShortTitle.textContent = (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : '');
     waveVal.textContent = `${run.wave + 1}/${totalWaves}`;
     waveVal.title = L(`第 ${run.wave + 1} 波`, `第 ${run.wave + 1} 波`, `Wave ${run.wave + 1}`);
 
@@ -11288,6 +11532,7 @@
     }
     run.dropsLeft -= 1;
     run.ballsThisWave = (run.ballsThisWave || 0) + 1;
+    if (run.week || run.mode === 'endless') runKeep();
     save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
     if (!run.vs) save.stats.balls = (save.stats.balls || 0) + 1;
     const m = run.vs ? vsMarble(owner) : run.marble;
@@ -11549,6 +11794,7 @@
         run.selectedPeg = pk.key;
       } else if (pk.kind === 'relic') {
         grantRelic(pk.relic.id);
+        dayTick('relics');
       } else if (pk.kind === 'passive_pins') {
         run.basicBonus += 4;
       } else if (pk.kind === 'passive_balls') {
@@ -11565,7 +11811,7 @@
             const pickedPeg = modded.splice(idx, 1)[0];
             if (pickedPeg) {
               pickedPeg.level = (pickedPeg.level || 1) + 1;
-              if (pickedPeg.level === 3) save.stats.star3Built = (save.stats.star3Built || 0) + 1;
+              if (pickedPeg.level === 3) { save.stats.star3Built = (save.stats.star3Built || 0) + 1; dayTick('star3'); }
             }
           }
         } else {
@@ -11587,7 +11833,9 @@
   }
 
   function renderDraftChoices() {
-    const picks = buildDraftPicks();
+    const picks = draftResume || buildDraftPicks();
+    draftResume = null;
+    run.offer = picks;
     draftChoices.innerHTML = '';
     draftChoices.classList.remove('picked');
     draftChoices.classList.toggle('four', picks.length > 3);
@@ -11596,6 +11844,7 @@
       btn.type = 'button';
       btn.className = `draft-card ${DRAFT_TONE[pk.kind] ? pk.kind : 'other'}${pk.gold ? ' gold' : ''}`;
       btn.style.setProperty('--i', String(picks.indexOf(pk)));
+      if (pk.taken) btn.classList.add('chosen'); // 續局：上次已經拿走的那張
       const cv = document.createElement('canvas');
       drawDraftArt(cv, pk);
       const [big, small] = draftFace(pk);
@@ -11617,6 +11866,9 @@
         btn.classList.add('chosen');
         draftRerollBtn.disabled = true;
         applyDraftPick(pk);
+        pk.taken = true;
+        if (!more) { run.inDraft = false; run.offer = null; }
+        runKeep();
         sfxChinJara();
         if (more) {
           paintDraftHead();
@@ -11644,6 +11896,7 @@
     const cashEl = document.getElementById('draftCash');
     if (cashEl) cashEl.innerHTML = `${uiIcon('cash')}${Math.floor(run.cash)}`;
     draftRerollBtn.disabled = run.cash < cost;
+    runKeep();
   }
 
   // 看盤面：卡片縮到最下面一排，盤面整個露出來。單機過波與對戰選秀共用，記住上次的選擇
@@ -11672,9 +11925,12 @@
   function openWaveDraft() {
     applyDraftPeek();
     cgGameplayStop();
-    run.rerollsUsed = 0;
-    run.draftsSeen = (run.draftsSeen || 0) + 1;
-    run.draftPicks = run.draftPicksMax = run.draftsSeen <= upg('doubleDraft') ? 2 : 1;
+    run.inDraft = true;
+    if (!draftResume) {
+      run.rerollsUsed = 0;
+      run.draftsSeen = (run.draftsSeen || 0) + 1;
+      run.draftPicks = run.draftPicksMax = run.draftsSeen <= upg('doubleDraft') ? 2 : 1;
+    }
     paintDraftHead();
     renderDraftChoices();
     sfxDraftOpen();
@@ -11696,15 +11952,46 @@
   // 結算的獎勵廣告：一般是獎勵 x2；拿到的是退票時只補到原價，不能輸了還倒賺
   const doubleAdText = () => run && run.adFullRefund ? L('看廣告全額退票', '広告で全額返金', 'Watch Ad: Full Refund') : L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
 
+  // 破產時給一句「這一局可以改什麼」：只看這局真的發生的事，從最要緊的挑；跟上次同一句就換下一句
+  function failTips() {
+    const out = [], add = (id, ...t) => out.push({ id, t });
+    const pk = run.pockets || [0, 0, 0, 0, 0], tot = pk.reduce((a, b) => a + b, 0), mid = pk[2], side = pk[0] + pk[4];
+    const spare = Object.values(run.inventory || {}).reduce((a, b) => a + (b || 0), 0);
+    const on = run.pegs.filter(p => isModPeg(p) && p.type !== 'plank');
+    const nudgeOn = playOn('nudge');
+    if (spare >= 2) add('spare', `手上還有 ${spare} 個零件沒裝`, `使っていないパーツが ${spare} 個`, `${spare} parts were never placed`);
+    if (nudgeOn && !run.nudgesUsed) add('nudge', '整局沒拍過台：珠子偏邊時往中間拍', '台を一度も叩いていない。端へ流れたら中央へ', 'You never nudged. Hit the machine when a ball drifts wide');
+    if (tot >= 5 && mid <= tot * 0.15 && !on.some(p => p.type === 'dohyo')) add('mid', `正中央只進 ${mid} 顆，試試土俵`, `中央は ${mid} 玉だけ。土俵を試そう`, `Only ${mid} reached the center. Try the Sumo Ring`);
+    if (tot >= 5 && side >= tot * 0.45) add('side', `${side} 顆掉進兩側，用導板推回中間`, `${side} 玉が端へ。導き板で中央へ`, `${side} went to the sides. Use a Guide Plank`);
+    if (on.length >= 4 && !on.some(p => (p.level || 1) >= 2)) add('star', '零件全是 ★1，同款疊上去會升星', 'パーツが全部★1。同じ物を重ねて強化', 'All parts are ★1. Stack the same part to star up');
+    if (playOn('link') && on.length >= 3 && !run.linksHit) add('link', '把不同的零件裝在隔壁，會牽繩連動', '違うパーツを隣に置くと縄で連動', 'Put different parts side by side to link them');
+    if (featureOn('upgrades') && !run.week) {
+      const can = UPGRADES.some(u => (save.upgrades[u.id] || 0) < u.max && upgradeCost(u, save.upgrades[u.id] || 0) <= save.gems);
+      add('gear', can ? '金錠夠了，去升一級齒輪改造' : '變強：商店 → 齒輪改造', can ? '金塊が足りる。歯車改造を上げよう' : '強化：売店 → 歯車改造', can ? 'You can afford a gear upgrade' : 'Get stronger: Shop → Upgrades');
+    } else add('layout', '換個擺法試試，或先打第壹關賺門票', '配置を変えて再挑戦、または第壱関で稼ごう', 'Try another layout or farm Stage 1');
+    return out;
+  }
+  function failTip() {
+    const tips = failTips(), pick = tips.find(t => t.id !== save.lastTip) || tips[0];
+    save.lastTip = pick.id;
+    return L(...pick.t);
+  }
+
   function finishRun(won) {
     run.gameOver = true;
     if (run.useMarble) save.marbleUses = { ...(save.marbleUses || {}), [run.useMarble]: marbleUses(run.useMarble) + 1 };
     cgGameplayStop();
+    runForget();
+    weekStampMark();
+    if (run.mode === 'daily') dayTick('dailies');
+    if (run.week) dayTick('weeklies');
+    logRun(won);
     let reward = 0;
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
     let firstClear = false;
     let dailyFirst = false;
     let conquerInfo = null;
+    let sealInfo = null;
     let weekRes = null;
     let newBest = false;
     if (run.week) {
@@ -11758,6 +12045,18 @@
         const amt = grantRegionConquest(run.stage.ch || 0);
         if (amt >= 0) conquerInfo = { ch: run.stage.ch || 0, amt };
       }
+      if (won) {
+        dayTick('clears');
+        dayTick(`clr_${run.marble.id}`);
+        if (run.billTier) dayTick('doubles');
+        if (run.billTier > stageSeal(run.stage.id)) {
+          const ch = run.stage.ch || 0, was = regionSeal(ch);
+          save.stageSeals = { ...(save.stageSeals || {}), [run.stage.id]: run.billTier };
+          const now = regionSeal(ch);
+          sealInfo = { tier: run.billTier, amt: billTierReward(run.stage, run.billTier), crest: was < 2 && now >= 2, gold: was < 3 && now >= 3, ch };
+          if (sealInfo.gold) { vsCosEnsure(); save.vsCos.equip.forEach(e => { if (e.title === `c_${ch}`) e.title = `g_${ch}`; }); }
+        }
+      }
     }
 
     if (run.cash > save.stats.maxCashRun) save.stats.maxCashRun = Math.round(run.cash);
@@ -11765,6 +12064,7 @@
     if (won && run.mode === 'campaign' && hasArtifactSet('imperial')) {
       reward = Math.round(reward * 1.15);
     }
+    if (sealInfo) reward += sealInfo.amt;
     save.gems += reward;
     // 賽季通行證點數
     const passPts = passAddPts(weekRes ? (weekRes.from < 1 && weekRes.reach >= 1 ? PASS.daily : 0) : run.mode === 'endless' ? Math.min(PASS.endlessCap, run.wave * PASS.endlessWave)
@@ -11854,6 +12154,15 @@
       title = isCampaignFinale ? L('老店重新開張', '浅草の店、再び開く', 'Open Again!') : L('過關！', 'クリア！', 'Cleared!');
       cap = newBest ? L('個人新高', '自己ベスト', 'New best') : L('賺了', '売上', 'Earned');
       big = money(cash);
+      if (run.billTier) {
+        seal = L(...BILL_TIERS[run.billTier].name);
+        if (sealInfo) {
+          const cr = VS_COS.crest.find(x => x.sealTri === sealInfo.ch), nm = regionShort(sealInfo.ch);
+          note = L(`朱印到手 +${sealInfo.amt} 錠`, `朱印を獲得 +${sealInfo.amt}`, `New seal: +${sealInfo.amt} ingots`)
+            + (sealInfo.crest && cr ? `\n${L(`珠紋「${cr.zh}」到手`, `玉紋「${cr.ja}」を獲得`, `Crest unlocked: ${cr.en}`)}` : '')
+            + (sealInfo.gold ? `\n${L(`「${nm}制霸」頭銜變金色`, `称号「${nm}制覇」が金色に`, `${nm} Champ title is now gold`)}` : '');
+        }
+      }
       if (isCampaignFinale) note = L('十家店的錢，全部還清', '十枚の請求書、すべて完済', 'All ten bills are paid');
     } else {
       seal = L('破產', '破産', 'BUST');
@@ -11861,9 +12170,7 @@
       cap = L('還差', 'あと', 'Short by');
       big = money(shortfall);
       tone = 'lose';
-      note = (run.entryFee > 0 && reward > 0 ? L(`退還入場費 ${reward} 錠 · `, `入場料返還 ${reward} · `, `Fee refund ${reward} · `) : '')
-        + (featureOn('upgrades') ? L('變強：商店 → 齒輪改造', '強化：売店 → 歯車改造', 'Get stronger: Shop → Upgrades')
-          : L('換個擺法試試，或先打第壹關賺門票', '配置を変えて再挑戦、または第壱関で稼ごう', 'Try another layout or farm Stage 1'));
+      note = failTip();
     }
     if (run.unlockedRelic) note = L(`新御守「${run.unlockedRelic.name}」`, `新しい縁起物「${run.unlockedRelic.nameJa}」`, `New relic: ${run.unlockedRelic.nameEn}`) + (note ? `\n${note}` : '');
     setWood(endModal);
@@ -12015,7 +12322,12 @@
       // 位階獎勵：買不到，升上該位階就送（rank = LADDER_TIERS 的索引）
       { id: 'mei', zh: '名人紋', ja: '名人紋', en: 'Master Crest', rank: 4, g: '名' },
       { id: 'tatsu', zh: '達人紋', ja: '達人紋', en: 'Grandmaster Crest', rank: 5, g: '達' },
-      { id: 'ban', zh: '番長紋', ja: '番長紋', en: 'Boss Crest', rank: 6, g: '番' }
+      { id: 'ban', zh: '番長紋', ja: '番長紋', en: 'Boss Crest', rank: 6, g: '番' },
+      // 加倍帳單：該區三關都蓋到「參倍」送（sealTri = 地區編號），手機自己判斷
+      { id: 'k_0', zh: '阿蘇', ja: '阿蘇', en: 'Mt. Aso', sealTri: 0, g: '山' },
+      { id: 'k_1', zh: '鳴門', ja: '鳴門', en: 'Naruto', sealTri: 1, g: '渦' },
+      { id: 'k_2', zh: '嚴島', ja: '厳島', en: 'Itsukushima', sealTri: 2, g: '鳥' },
+      { id: 'k_3', zh: '京扇', ja: '京扇', en: 'Kyoto Fan', sealTri: 3, g: '扇' }
     ],
     trail: [
       { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
@@ -12076,7 +12388,9 @@
       // 終章「兩張椅子」打完就有（輸贏都算），手機自己判斷
       { id: 'keeper', zh: '老店掌櫃', ja: '老舗の主', en: 'Parlor Keeper', chairs: true },
       // 地區制霸頭銜：該區 3 關全過就有（region = 地區編號），手機自己判斷，伺服器不管
-      ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `c_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, region: ch }))
+      ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `c_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, region: ch })),
+      // 加倍帳單：該區三關都蓋到「極」，制霸頭銜換成金色（sealMax = 地區編號）
+      ...REGION_SHORT.slice(0, 4).map(([zh, ja, en], ch) => ({ id: `g_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, sealMax: ch }))
     ]
   };
   const VS_COS_CATS = ['crest', 'trail', 'seal', 'title'];
@@ -12142,6 +12456,8 @@
   function vsCosOwned(cat, id) {
     const it = vsCosItem(cat, id);
     if (it.region != null) return regionConquered(it.region);
+    if (it.sealTri != null) return regionSeal(it.sealTri) >= 2;
+    if (it.sealMax != null) return regionSeal(it.sealMax) >= 3;
     if (it.chairs) return !storyFresh('chairs');
     return it.price === 0 || save.vsCos.owned.includes(`${cat}:${id}`);
   }
@@ -12215,6 +12531,23 @@
         for (let s = 0; s <= n; s++) c.lineTo(...at(0.6 + 0.14 * s / n, s / n));
         for (let s = n; s >= 0; s--) c.lineTo(...at(0.36 + 0.38 * Math.pow(s / n, 0.7), s / n)); c.closePath(); });
     }); } },
+    // 加倍帳單的四個地方紋：阿蘇火山、鳴門漩渦、嚴島鳥居、京扇
+    k_0: { dye: '#5a2f22', mate: 'tri', art(P, f, d) {
+      P.poly(f, [[-0.78, 0.5], [-0.24, -0.26], [0.24, -0.26], [0.78, 0.5]]); P.poly(d, [[-0.24, -0.27], [0.24, -0.27], [0.1, -0.12], [0, -0.2], [-0.1, -0.12]]);
+      P.dot(f, 0.02, -0.44, 0.1); P.dot(f, 0.16, -0.58, 0.13); P.dot(f, -0.06, -0.68, 0.09);
+    } },
+    k_1: { dye: '#1d4a5c', mate: 'dot', art(P, f) { [0, Math.PI].forEach(a0 => P.stroke(f, 0.13, c => { for (let i = 0; i <= 44; i++) { const k = i / 44, a = a0 + k * Math.PI * 2.6, q = 0.06 + k * 0.64; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } })); } },
+    k_2: { dye: '#2c4a44', mate: 'dash', art(P, f) {
+      P.poly(f, [[-0.76, -0.56], [-0.6, -0.4], [0.6, -0.4], [0.76, -0.56], [0, -0.5]]); P.line(f, 0.1, [[-0.56, -0.12], [0.56, -0.12]]);
+      P.line(f, 0.13, [[-0.36, -0.42], [-0.42, 0.42]]); P.line(f, 0.13, [[0.36, -0.42], [0.42, 0.42]]); P.line(f, 0.08, [[0, -0.42], [0, -0.12]]);
+      [-0.44, 0, 0.44].forEach(x => P.stroke(f, 0.07, c => c.arc(x, 0.72, 0.21, Math.PI * 1.1, Math.PI * 1.9)));
+    } },
+    k_3: { dye: '#6b2f4a', mate: 'petal', art(P, f, d) {
+      const pt = (a, q) => [Math.sin(a) * q, 0.52 - Math.cos(a) * q];
+      P.fill(f, c => { for (let i = 0; i <= 12; i++) c.lineTo(...pt(-1.05 + i * 0.175, 1.14)); for (let i = 12; i >= 0; i--) c.lineTo(...pt(-1.05 + i * 0.175, 0.5)); c.closePath(); });
+      for (let i = 0; i <= 6; i++) { const a = -1.05 + i * 0.35; P.line(f, 0.05, [pt(a, 0), pt(a, 0.52)]); if (i && i < 6) P.line(d, 0.035, [pt(a, 0.5), pt(a, 1.14)]); }
+      P.dot(f, 0, 0.52, 0.08);
+    } },
     ban: { dye: '#17120e', gold: 3, art(P, f, d) { const dia = q => [[0, -q], [q, 0], [0, q], [-q, 0]]; P.poly(f, dia(0.8)); P.poly(d, dia(0.68)); P.poly(f, dia(0.58)); P.poly(d, dia(0.25)); } }
   };
   const KAMON_MATE = {
@@ -13610,6 +13943,7 @@
   }
   function renderVsModal(md) {
     if (!md) { vsModal.classList.add('hidden'); return; }
+    if (run && run.vs && run.vs.phase === 'over' && !run.dayTicked) { run.dayTicked = true; dayTick('versus'); weekStampMark(); persist(); }
     vsModalSeal.textContent = md.seal;
     const fancySeal = md.sealId && md.sealId !== 'win' && VS_COS.seal.some(x => x.id === md.sealId);
     const sealCls = `hanko-seal${md.sealId ? ` vs-seal seal-${fancySeal ? md.sealId : 'win'}` : ''}`;
@@ -14124,6 +14458,8 @@
   // 買不到的款式：怎麼拿到
   function lookHow(it) {
     if (it.region != null) return L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
+    if (it.sealTri != null) return L(`${regionShort(it.sealTri)} 3 關都過「參倍」送`, `${regionShort(it.sealTri)}3台すべて「参倍」で進呈`, `Beat all 3 in ${regionShort(it.sealTri)} at x3`);
+    if (it.sealMax != null) return L(`${regionShort(it.sealMax)} 3 關都過「極」送`, `${regionShort(it.sealMax)}3台すべて「極」で進呈`, `Beat all 3 in ${regionShort(it.sealMax)} at x4`);
     if (it.chairs) return L('打完終章「兩張椅子」送', '終章「二つの椅子」で進呈', 'Finish the finale, Two Chairs');
     if (it.starter) return L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
     if (it.week) return it.week === 1 ? L('本週名台第 1 名送', '今週の名台 1位で進呈', 'Finish #1 on the Weekly Table') : L(`本週名台前 ${it.week} 名送`, `今週の名台 ${it.week}位以内で進呈`, `Finish top ${it.week} on the Weekly Table`);
@@ -14216,6 +14552,9 @@
       const own = vsCosOwned(cat, it.id), on = eq[0][cat] === it.id;
       if (it.pass && !own && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
       if (it.chairs && !own && !chairsOpen()) return; // 打通主線前不劇透
+      if ((it.sealTri != null || it.sealMax != null) && !own && !featureOn('double')) return;
+      if (it.sealMax != null && !own && regionSeal(it.sealMax) < 2) return; // 金色頭銜：快拿到了才列
+      if (it.region != null && own && regionSeal(it.region) >= 3 && !on) return; // 有金色的就不再列原色
       if (it.region != null && !own && it.region !== nextRegionTarget()) return; // 制霸頭銜：沒拿到的只列下一個要打的地區
       const b = document.createElement('button');
       b.type = 'button';
@@ -14944,6 +15283,39 @@
     return res.json();
   }
 
+  // ---- 遊玩紀錄：只為了看「大家卡在哪一關」。送什麼就是下面這幾欄，隱私權說明第一節有同一份清單 ----
+  // 先存在手機，開遊戲或結算後整批送；伺服器沒裝 metrics.sql 就整批丟掉。全滿測試不記
+  const LOG_KEY = 'showa_runlog_v1', LOG_MAX = 60;
+  let logOff = FULL_TEST, logBusy = false;
+  function logRead() { try { const a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+  function logWrite(a) { try { if (a.length) localStorage.setItem(LOG_KEY, JSON.stringify(a.slice(-LOG_MAX))); else localStorage.removeItem(LOG_KEY); } catch (_) {} }
+  function logAdd(o) { if (logOff || !netHasServer()) return; const a = logRead(); a.push({ day: getTodayKey(), ...o }); logWrite(a); }
+  function logRun(won) {
+    if (!run || run.vs || run.coachStep) return;
+    logAdd({ k: 'run', mode: run.mode, stage: run.stage.id + 1, wave: run.wave + (won ? 0 : 1), won: !!won, tier: run.billTier || 0, secs: Math.min(7200, Math.round((Date.now() - (run.t0 || Date.now())) / 1000)) });
+  }
+  function logOpen() { // 一天記一次「今天有開遊戲」，stage＝過到第幾關
+    const t = getTodayKey();
+    if (logOff || !netHasServer() || save.logDay === t) return;
+    save.logDay = t;
+    persist();
+    logAdd({ k: 'open', stage: (save.clearedStages || []).length });
+  }
+  async function logFlush() {
+    if (logOff || logBusy || !netHasServer()) return;
+    const a = logRead();
+    if (!a.length) return;
+    logBusy = true;
+    try {
+      await ladderRpc('sp_log', { p_items: a });
+      const sent = JSON.stringify(a[a.length - 1]), now = logRead(), at = now.map(x => JSON.stringify(x)).lastIndexOf(sent);
+      logWrite(now.slice(at + 1)); // 傳送途中新增的留到下次
+    } catch (e) {
+      if (/ (400|404)\b/.test(String(e && e.message))) { logOff = true; logWrite([]); } // 伺服器沒裝或不收：丟掉，這次不再試
+    }
+    logBusy = false;
+  }
+
   // 雙方排位 ID：房主自己知道兩邊，加入者從快照取得
   function ladderLids() {
     if (!net || !run || !run.vs) return null;
@@ -15217,7 +15589,10 @@
     const tulipInit = Math.max(tsLv > 0 ? 1 + tsLv : 0, (upNow().tulipOpening || 0) + craftSetBonus + mutTulipBonus);
     if (tulipInit > 0) run.tulipOpen = Math.max(run.tulipOpen, tulipInit);
     assignLuckyPegs();
+    run.inDraft = true;
+    run.offer = null;
     persist();
+    runKeep();
     updatePlayHUD();
     if (eventModal && !run.week && run.wave >= 1 && featureOn('twists') && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < (run.mode === 'endless' ? 3 + Math.floor(run.wave / 4) : 3) && Math.random() < 0.70) {
       openParlorEvent(() => openWaveDraft());
@@ -15608,6 +15983,7 @@
     eventAcceptBtn.onclick = () => {
       const full = new Set(run.pegs.filter(p => p.level === 3));
       const res = ev.apply();
+      dayTick('events');
       const grown = run.pegs.find(p => modPeg(p) && p.level === 3 && !full.has(p)); // 事件升到 ★3 的也要能選甲乙
       if (res && res.bad) sfxWoodThud(); else sfxChinJara();
       renderPartDrawer();
@@ -15877,6 +16253,7 @@
 
           if (p.lucky) {
             p.lucky = false;
+            if (!run.vs) dayTick('lucky');
             const luckyAmt = ((run.mutator && run.mutator.id === 'golden_fever') ? 50 : (run.week && run.week.rule.luckyPay) || 35) * (run.vs ? (vsCharmVal(run.vs.ctx === 1 ? 1 : 0, 'bell') || 1) : 1);
             addRunCash(luckyAmt);
             spawnSpark(p.x, p.y, '#fde047', 12);
@@ -16151,6 +16528,7 @@
         wrap.classList.add('picked');
         btn.classList.add('chosen');
         lessonPass('branch');
+        dayTick('branches');
         peg.branch = k;
         peg.spinVel = 18;
         sfxChinJara();
@@ -16501,6 +16879,7 @@
       (run.linkFlash || (run.linkFlash = {}))[key] = 1;
       run.linksHit = (run.linksHit || 0) + 1;
       save.stats.links = (save.stats.links || 0) + 1;
+      dayTick('links');
       const mx = (q.x + p.x) / 2, my = (q.y + p.y) / 2;
       addPopup(mx, my - 14, echoTxt ? `${L('連動!', '連動!', 'RELAY!')} ${echoTxt}` : L('連動!', '連動!', 'RELAY!'), '#a82b24');
       run.rings.push({ x: mx, y: my, r: 8, maxR: 60, color: '#f0d078', life: 1 });
@@ -17138,6 +17517,7 @@
           }
           if (slotIdx === 2) {
             run.jackpotsHit += 1;
+            if (!run.vs) dayTick('centers');
             b.jpFull = run.tulipOpen > 0; // 下面會扣掉一層花瓣，先記住給音效用
             if (b.dohyoLv) { // 土俵推過的珠子進中央：倍率再加
               const dAdd = (b.dohyoLv === 3 ? 10 : b.dohyoLv === 2 ? 7 : 5) + (b.dohyoA ? 3 : 0);
@@ -17264,6 +17644,7 @@
           } else {
             sfxBrassPin(6);
           }
+          if (!run.vs) (run.pockets || (run.pockets = [0, 0, 0, 0, 0]))[slotIdx] += 1;
           spawnLanding(slotIdx, earned, mult, b.nudged && slotIdx >= 1 && slotIdx <= 3);
           spawnSpark(b.x, H - 48, '#c9973b', 10);
           if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
@@ -17277,6 +17658,7 @@
           // 這一波最後一顆：先讓落袋特效演完再跳過波補給（以前同一刻就跳出來，把特效整個蓋掉）
           if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) run.waveHold = chained ? CHAIN_SHOW + 0.1 : slotIdx === 2 ? 1.15 : 0.85;
           else checkWaveAdvance();
+          if (run && !run.inDraft) runKeep();
         }
       }
     }
@@ -18292,6 +18674,8 @@
     }
     lessonPass('nudge');
     run.nudgesLeft -= 1;
+    run.nudgesUsed = (run.nudgesUsed || 0) + 1;
+    dayTick('nudges');
     run.nudgeCd = Math.max(0.35, 0.65 - (upNow().nudgeCap || 0) * 0.08);
     run.nudgeKickX = dir * 9;
     run.slams = [{ dir, life: 1 }];
@@ -19131,6 +19515,7 @@
     }
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(OLD_SAVE_KEY);
+    runForget();
     save = defaultSave();
     persist();
     // 2026-12-15 使用者：「重製存檔沒有從頭開始」。序章與第一關導覽只在開頁時觸發，
@@ -19168,6 +19553,7 @@
     hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
     if (hubStageView === 'parlor') parlorDisplayCh = null;
     closeBossIntro(false);
+    runKeep();
     run = null;
     gameView.classList.remove('vs-mode');
     setCabinetLayout(false);
@@ -19198,6 +19584,7 @@
         run.gameOver = false;
         run.revivedOnce = true;
         run.dropsLeft = 2;
+        runKeep();
         endModal.classList.add('hidden');
         updatePlayHUD();
         cgGameplayStart();
@@ -19248,6 +19635,7 @@
   }
   modalHubBtn.addEventListener('click', () => {
     queueIngotFly();
+    logFlush();
     runWithMidgameAd(() => {
       hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
       if (hubStageView === 'parlor') parlorDisplayCh = null;
@@ -19258,12 +19646,12 @@
   restartStageBtn.addEventListener('click', () => {
     if (!run) return;
     if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null, run.vs ? run.vs.charms : null, run.vs ? run.vs.souls : null);
-    else startStage(run.stage.id, run.mode);
+    else startStage(run.stage.id, run.mode, false, { tier: run.billTier });
   });
   modalRetryBtn.addEventListener('click', () => {
     if (!run) return;
     runWithMidgameAd(() => {
-      if (run) startStage(run.stage.id, run.mode);
+      if (run) startStage(run.stage.id, run.mode, false, { tier: run.billTier });
     });
   });
 
@@ -19378,6 +19766,8 @@
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
       starterSwapReady, swapStarterParts, stepPayoff, moveLuckyPegs,
+      QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
+      failTips, failTip, BILL_TIERS, billTierCan, billTierReward, stageSeal, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
       startVersus,
       openVsReview,
@@ -19413,6 +19803,8 @@
     // 開遊戲就取得帳號（Google 導回來的先處理），舊排位玩家順便搬家；失敗不影響單機遊玩
     authHandleCallback().catch(() => false).then(back => authEnsure().finally(() => { authBooted = true; }).then(() => {
       if (save.ladder && save.ladder.secret && !save.ladder.auth) ladderEnsure().catch(() => {});
+      logOpen();
+      logFlush();
       walletSync().then(() => { if (!run && !hubView.classList.contains('hidden')) renderHub(); }).catch(() => {});
       if (back) openAccountSheet();
       if (save.week) weeklyFetch(); // 打過本週名台的人，開遊戲時順便看上週名次有沒有頭銜可拿

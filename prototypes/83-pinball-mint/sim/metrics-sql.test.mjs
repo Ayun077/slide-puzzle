@@ -1,0 +1,44 @@
+// 遊玩紀錄 SQL 測試：用 PGlite 真的跑 metrics.sql（需要 PGLITE_DIR，說明見 wallet-sql.test.mjs；沒裝就略過）
+import { readFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+const here = dirname(fileURLToPath(import.meta.url)), dir = process.env.PGLITE_DIR;
+if (!dir) { console.log('SKIP 沒有設定 PGLITE_DIR'); process.exit(0); }
+const base = join(dir, 'node_modules', '@electric-sql', 'pglite', 'dist');
+const { PGlite } = await import(pathToFileURL(join(base, 'index.js')).href);
+const { pgcrypto } = await import(pathToFileURL(join(base, 'contrib', 'pgcrypto.js')).href);
+const db = new PGlite({ extensions: { pgcrypto } });
+const sql = f => readFileSync(join(here, '..', 'supabase', f), 'utf8');
+await db.exec(`create role anon nologin; create role authenticated nologin; create schema if not exists extensions; create schema auth;
+  create table auth.users (id uuid primary key);
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+  grant usage on schema public, auth, extensions to anon, authenticated;`);
+await db.exec(sql('metrics.sql'));
+await db.exec(sql('metrics.sql')); // 可重複執行
+let bad = 0;
+const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
+const U = '11111111-1111-4111-8111-111111111111', V = '22222222-2222-4222-8222-222222222222';
+const as = async (role, uid, q, p) => { try { return { v: await db.transaction(async tx => { await tx.exec(`set local role ${role}; select set_config('test.uid', '${uid}', true);`); return (await tx.query(q, p)).rows; }) }; } catch (e) { return { e: e.message }; } };
+const send = (uid, items, role = 'authenticated') => as(role, uid, 'select public.sp_log($1::jsonb) r', [JSON.stringify(items)]);
+const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const R = (stage, wave, won, d = 0, o = {}) => ({ day: day(d), k: 'run', mode: 'campaign', stage, wave, won, tier: 0, secs: 90, ...o });
+ok((await send('', [R(1, 1, true)])).e, '沒登入被拒');
+ok((await send(U, [R(1, 1, true)], 'anon')).e, 'anon 沒有執行權限');
+ok((await send(U, [R(1, 3, true, -1), R(2, 2, false), R(2, 2, false), { day: day(0), k: 'open', stage: 1 }])).v?.[0].r.n === 4, '正常一批收下 4 筆');
+ok((await send(V, [R(2, 3, true), { day: 'x', k: 'run' }, { day: day(-40), k: 'run' }, { day: day(0), k: 'hack' }])).v?.[0].r.n === 1, '日期不對、太舊、不認識的事件不收');
+ok((await send(V, { a: 1 })).e && (await send(V, Array(61).fill(R(1, 1, true)))).e, '不是陣列、超過 60 筆被拒');
+await send(V, [R(99999, -5, true, 0, { mode: 'x', tier: 9, secs: 1e9 })]);
+const odd = (await db.query('select * from sp_runlog where uid = $1 order by id desc limit 1', [V])).rows[0];
+ok(odd.stage === 99 && odd.wave === 0 && odd.tier === 3 && odd.secs === 7200 && odd.mode === '', '離譜的數字會被夾住');
+for (const t of ['sp_runlog', 'sp_v_stages', 'sp_v_fail_waves', 'sp_v_reach', 'sp_v_return']) ok((await as('authenticated', U, `select * from ${t}`)).e, `玩家讀不到 ${t}`);
+const st = (await db.query('select * from sp_v_stages')).rows.find(r => r['關卡'] === 2);
+ok(Number(st['打過的人']) === 2 && Number(st['過關的人']) === 1 && Number(st['最常倒在第幾波']) === 2, '報表：第 2 關 2 人打過、1 人過、多半倒在第 2 波');
+const back = (await db.query('select * from sp_v_return')).rows.find(r => Number(r['隔天回來']) === 1);
+ok(back, '報表：隔天回來算得出來');
+for (let i = 0; i < 8; i++) await send(U, Array(60).fill(R(3, 1, false)));
+ok(Number((await db.query('select count(*) n from sp_runlog where uid = $1', [U])).rows[0].n) === 400, '一天最多收 400 筆');
+await db.exec(`update public.sp_runlog set at = now() - interval '181 days' where uid = '${U}'`);
+await send(V, [R(1, 1, true)]);
+ok(Number((await db.query('select count(*) n from sp_runlog where uid = $1', [U])).rows[0].n) === 0, '超過 180 天自動刪');
+console.log(bad ? `${bad} 項沒過` : '全部通過');
+process.exit(bad ? 1 : 0);
