@@ -71,6 +71,7 @@
   const pegShop = document.getElementById('pegShop');
   const plungerBtn = document.getElementById('plungerBtn');
   const plungerFill = document.getElementById('plungerFill');
+  const draftCloseBtn = document.getElementById('draftCloseBtn');
   const gameHelpBtn = document.getElementById('gameHelpBtn');
   const vsShoutBtn = document.getElementById('vsShoutBtn'), vsModalShoutBtn = document.getElementById('vsModalShoutBtn');
   const starUpBtn = document.getElementById('starUpBtn');
@@ -10213,6 +10214,35 @@
   const regionSeal = ch => { const st = STAGES.filter(x => x.ch === ch); return st.length && st.every(x => x.id < BILL_TIER_STAGES) ? Math.min(...st.map(x => stageSeal(x.id))) : 0; };
   const billTierReward = (st, tier) => Math.max(60, Math.round(st.reward * tier / 2 / 10) * 10);
 
+  // 整關的最後一張帳單：還沒到最後一波就先用原價算；沒有終點的模式回傳 0
+  function finalBill() {
+    if (!run || run.vs || run.week || run.mode === 'endless') return 0;
+    const bills = run.mode === 'daily' ? run.dayBills || DAILY_BILLS : run.stage.bills, last = bills.length - 1;
+    if (run.wave === last) return currentWaveBill();
+    const tier = run.mode === 'campaign' && run.billTier ? BILL_TIERS[run.billTier].mult : 1;
+    return Math.round(bills[last] * tier * (run.mutator && run.mutator.id === 'heavy_tax' ? 1.12 : 1) * (mainCharmVal('rg_ferry') || 1));
+  }
+  // 主線營收加成（2026-12-18 使用者定案）：最後營收是最後帳單的幾倍，過關金錠多幾成；封頂 3 成，免得回頭刷舊關賺太多
+  const CASH_BONUS = [[1.5, 0.1], [2, 0.2], [3, 0.3]];
+  function cashBonus() {
+    const bill = run && run.mode === 'campaign' && run.stage.id !== 0 ? finalBill() : 0; // 第 1 關重打的金錠已隨進度調高，再加會變刷錢點
+    const hit = bill > 0 ? CASH_BONUS.filter(b => run.cash >= bill * b[0]) : [];
+    return { rate: hit.length ? hit[hit.length - 1][1] : 0, next: bill > 0 && CASH_BONUS[hit.length] ? { cash: Math.ceil(bill * CASH_BONUS[hit.length][0]), rate: CASH_BONUS[hit.length][1] } : null };
+  }
+  // 提早打烊：過波時錢已經夠付最後一張帳單，可以直接過關
+  const canCloseEarly = () => !!(run && run.mode === 'campaign' && !run.vs && !run.week && !run.gameOver && !run.coachStep && run.inDraft && run.wave < run.stage.bills.length && run.cash >= finalBill());
+  function closeEarly() {
+    if (!canCloseEarly()) return false;
+    const skip = run.stage.bills.length - run.wave; // 沒打的波也付清了，任務照算
+    save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + skip;
+    save.stats.waves = (save.stats.waves || 0) + skip;
+    run.wave = run.stage.bills.length;
+    run.inDraft = false;
+    run.offer = null;
+    draftModal.classList.add('hidden');
+    finishRun(true);
+    return true;
+  }
   function currentWaveBill() {
     if (!run) return 0;
     let base = 0;
@@ -12161,6 +12191,7 @@
           paintDraftHead();
           const cashNow = document.getElementById('draftCash');
           if (cashNow) cashNow.innerHTML = `${uiIcon('cash')}${Math.floor(run.cash)}`;
+          paintCloseEarly();
           renderPartDrawer();
           updatePlayHUD();
           return;
@@ -12183,6 +12214,7 @@
     const cashEl = document.getElementById('draftCash');
     if (cashEl) cashEl.innerHTML = `${uiIcon('cash')}${Math.floor(run.cash)}`;
     draftRerollBtn.disabled = run.cash < cost;
+    paintCloseEarly();
     runKeep();
   }
 
@@ -12209,7 +12241,34 @@
     draftDesc.classList.toggle('hidden', !draftDesc.innerHTML);
   }
 
+  // 按一下先問、再按一下才打烊，免得手滑少打好幾波
+  let closeAsk = 0;
+  function paintCloseEarly() {
+    const on = canCloseEarly(), up = on ? Math.round(cashBonus().rate * 100) : 0;
+    draftCloseBtn.classList.toggle('hidden', !on);
+    draftCloseBtn.classList.toggle('ask', !!closeAsk);
+    draftModal.classList.toggle('can-close', on);
+    draftCloseBtn.innerHTML = closeAsk ? `<span>${L('確定？再按一次', 'もう一度押すと閉店', 'Tap again to confirm')}</span>`
+      : `<span>${L('提早打烊', '早じまい', 'Close Early')}</span><b>${up ? `<i class="pu ingot"></i>+${up}%` : L('直接過關', 'クリア', 'Clear now')}</b>`;
+  }
+  draftCloseBtn.addEventListener('click', () => {
+    if (!canCloseEarly() || draftChoices.classList.contains('picked')) return;
+    if (!closeAsk) {
+      closeAsk = setTimeout(() => { closeAsk = 0; paintCloseEarly(); }, 3000);
+      sfxWoodThud();
+      paintCloseEarly();
+      return;
+    }
+    clearTimeout(closeAsk);
+    closeAsk = 0;
+    sfxChinJara();
+    closeEarly();
+  });
+
   function openWaveDraft() {
+    clearTimeout(closeAsk);
+    closeAsk = 0;
+    if (finalBill() > 0 && run.cash >= finalBill()) run.payAll = true; // 過波紅利補到的：鈕會直接出現，不另外蓋印
     applyDraftPeek();
     cgGameplayStop();
     run.inDraft = true;
@@ -12348,10 +12407,13 @@
 
     if (run.cash > save.stats.maxCashRun) save.stats.maxCashRun = Math.round(run.cash);
     if (run.jackpotsHit > save.stats.maxJackpotsRun) save.stats.maxJackpotsRun = run.jackpotsHit;
+    const baseReward = reward;
     if (won && run.mode === 'campaign' && hasArtifactSet('imperial')) {
       reward = Math.round(reward * 1.15);
     }
     if (sealInfo) reward += sealInfo.amt;
+    const cashUp = won ? cashBonus() : { rate: 0, next: null };
+    reward += Math.round(baseReward * cashUp.rate);
     save.gems += reward;
     // 賽季通行證點數
     const passPts = passAddPts(weekRes ? (weekRes.from < 1 && weekRes.reach >= 1 ? PASS.daily : 0) : run.mode === 'endless' ? Math.min(PASS.endlessCap, run.wave * PASS.endlessWave)
@@ -12451,6 +12513,7 @@
             + (sealInfo.gold ? `\n${L(`「${nm}制霸」頭銜變金色`, `称号「${nm}制覇」が金色に`, `${nm} Champ title is now gold`)}` : '');
         }
       }
+      if (!note && cashUp.next) note = L(`下次賺到 ${money(cashUp.next.cash)}，金錠 +${cashUp.next.rate * 100}%`, `次は ${money(cashUp.next.cash)} で金塊 +${cashUp.next.rate * 100}%`, `Next time: ${money(cashUp.next.cash)} for +${cashUp.next.rate * 100}% ingots`);
       if (isCampaignFinale) note = L('十家店的錢，全部還清', '十枚の請求書、すべて完済', 'All ten bills are paid');
     } else {
       seal = L('破產', '破産', 'BUST');
@@ -12482,7 +12545,7 @@
     const icv = document.getElementById('endIngotCv'), ic = icv && icv.getContext('2d');
     if (ic) { ic.setTransform(3, 0, 0, 3, 0, 0); ic.clearRect(0, 0, 32, 22); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round'; drawIngotBar(ic, 16, 19, 28); }
     endGemReward.textContent = `+${reward}`;
-    document.getElementById('endGemNote').textContent = !won && run.entryFee > 0 && reward > 0 ? L('退還門票', '入場料返還', 'fee refund') : '';
+    document.getElementById('endGemNote').textContent = !won && run.entryFee > 0 && reward > 0 ? L('退還門票', '入場料返還', 'fee refund') : cashUp.rate ? L(`營收加成 ${cashUp.rate * 100}%`, `売上ボーナス ${cashUp.rate * 100}%`, `${cashUp.rate * 100}% earnings bonus`) : '';
     const passEl = document.getElementById('endPassGain');
     passEl.classList.toggle('hidden', !passPts);
     passEl.innerHTML = passPts ? `${uiIcon('pass')}<strong>+${passPts}</strong>` : '';
@@ -17676,9 +17739,9 @@
     c.restore();
   }
 
-  // ---- 還清演出（單機、有帳單的模式）：只影響畫面快慢，不動錢和機率 ----
-  // 快落袋的珠子如果夠還清這波帳單，放慢一下，一波一次、最多 PAY_SLOW 秒；還清那刻蓋大印，不停遊戲
-  const PAY_SLOW = 0.45, PAY_SHOW = 0.8;
+  // ---- 達標演出（單機、有帳單的模式）：只影響畫面快慢，不動錢和機率 ----
+  // 快落袋的珠子如果夠還清這波帳單，放慢一下，一波一次、最多 PAY_SLOW 秒；達標那刻蓋大印，不停遊戲
+  const PAY_SLOW = 0.45, PAY_SHOW = 0.8, PAY_SHOW_ALL = 1.2;
   // 照珠子現在對著的袋子粗估進帳。只用來決定要不要放慢，不必跟落袋結算一模一樣
   function payGuess(b) {
     const i = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
@@ -17686,19 +17749,30 @@
     const mult = base + (m.slotAdd || 0) + (i === 2 && run.tulipOpen > 0 ? 2 + upg('tulipBoost') : 0);
     return b.val * mult * (m.valMult || 1) * (run.mode === 'campaign' && m.mainPay || m.payMult || 1);
   }
+  // 每波夠了蓋「達標！」；錢夠付最後一張帳單的那一刻（不管第幾波）蓋「一筆勾銷」
+  function stampPay(all) {
+    run.payShow = { t0: performance.now(), all };
+    run.shake = Math.max(run.shake || 0, all ? 9 : 6);
+    triggerHaptic([30, 30, 60]);
+    sfxShowaJackpot(all ? 3 : 2);
+  }
   // 回傳這一格畫面的快慢倍率
   function stepPayoff(dt) {
     if (!run || !soloExtras() || run.coachStep || run.gameOver) return 1;
     const bill = currentWaveBill(), short = bill - run.cash;
     if (!run.pay || run.pay.wave !== run.wave) run.pay = { wave: run.wave, paid: short <= 0, slow: 0, used: false };
     const pay = run.pay;
+    const all = finalBill();
+    if (run.payAll === undefined) run.payAll = all > 0 && run.cash >= all; // 續局：已經付過的不再蓋一次
+    if (all > 0 && !run.payAll && run.cash >= all) {
+      run.payAll = pay.paid = true;
+      stampPay(true);
+      return 1;
+    }
     if (pay.paid) return 1;
     if (short <= 0) {
       pay.paid = true;
-      run.payShow = { t0: performance.now() };
-      run.shake = Math.max(run.shake || 0, 6);
-      triggerHaptic([30, 30, 60]);
-      sfxShowaJackpot(2);
+      stampPay(false);
       return 1;
     }
     if (!pay.used && run.balls.some(b => b.inPlay && b.vy > 0 && b.y > H - 150 && payGuess(b) >= short)) {
@@ -17713,20 +17787,21 @@
     const sh = run && run.payShow;
     if (!sh) return;
     const t = (performance.now() - sh.t0) / 1000;
-    if (t >= PAY_SHOW) { run.payShow = null; return; }
+    const show = sh.all ? PAY_SHOW_ALL : PAY_SHOW, w = sh.all ? 122 : 98;
+    if (t >= show) { run.payShow = null; return; }
     const k = Math.min(1, t / 0.12);
     c.save();
-    c.globalAlpha = Math.min(1, k * 1.2, (PAY_SHOW - t) / 0.2);
+    c.globalAlpha = Math.min(1, k * 1.2, (show - t) / 0.2);
     c.translate(CHUTE_X / 2, 400);
     c.rotate(-0.1);
     c.scale(1.7 - 0.7 * k, 1.7 - 0.7 * k);
-    c.fillStyle = 'rgba(251, 245, 230, 0.94)'; c.fillRect(-92, -50, 184, 100);
+    c.fillStyle = 'rgba(251, 245, 230, 0.94)'; c.fillRect(-w, -50, w * 2, 100);
     c.strokeStyle = '#a82b24';
-    c.lineWidth = 6; c.strokeRect(-92, -50, 184, 100);
-    c.lineWidth = 1.5; c.strokeRect(-83, -41, 166, 82);
+    c.lineWidth = 6; c.strokeRect(-w, -50, w * 2, 100);
+    c.lineWidth = 1.5; c.strokeRect(-w + 9, -41, w * 2 - 18, 82);
     c.fillStyle = '#a82b24'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = `900 ${L('60', '60', '50')}px "Noto Serif TC", serif`;
-    c.fillText(L('還清', '完済', 'PAID'), 0, 4);
+    c.font = `900 ${sh.all ? L('52', '52', '33') : L('54', '54', '50')}px "Noto Serif TC", serif`;
+    c.fillText(sh.all ? L('一筆勾銷', '借金完済', 'DEBT FREE!') : L('達標！', '達成！', 'GOAL!'), 0, 4);
     c.restore();
   }
 

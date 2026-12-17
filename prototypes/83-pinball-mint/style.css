@@ -5477,3 +5477,15 @@ html[data-lang="en"] .shout-list button { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .shout-say { animation: shoutOut 0.25s 2.5s forwards; } }
 .mech-right-btns:has(.shout-btn:not(.hidden)):has(#restartStageBtn:not(.hidden)) { gap: 3px; }
 .game-view.vs-mode:not(.net-mode) .mech-hud:has(.shout-btn:not(.hidden)) .brass-key { width: 36px; height: 36px; }
+
+/* 提早打烊（2026-12-18）：錢夠付最後一張帳單時，補給最下面多一塊紅布簾 */
+.draft-close { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 300px); min-height: 46px; margin: 14px auto 0; padding: 4px 16px 6px; font-family: var(--font-display); font-size: 18px; font-weight: 900; color: #fff3dc; background: #a82b24; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+.draft-close b { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; color: #f0d078; }
+.draft-close.ask { color: #241912; background: #e8bd55; }
+.draft-close:active { transform: translateY(3px); box-shadow: none; }
+.draft-close.hidden { display: none; }
+#draftModal.peek.can-close { background: linear-gradient(0deg, rgba(14, 8, 5, 0.96) 0 200px, transparent 240px); }
+#draftModal.peek .draft-close { min-height: 42px; margin-top: 8px; }
+@media (max-height: 640px) { #draftModal.peek.can-close { background: linear-gradient(0deg, rgba(14, 8, 5, 0.96) 0 168px, transparent 200px); } }
+.draft-footer { flex-wrap: wrap; row-gap: 8px; }
+.draft-footer .draft-reroll, .draft-footer .draft-cash { white-space: nowrap; }
