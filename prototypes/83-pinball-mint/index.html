@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=157" />
+  <link rel="stylesheet" href="./style.css?v=158" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -361,6 +361,7 @@
       <div id="netModal" class="modal show-modal hidden">
         <div class="show-tray">
           <h2 id="netTitle" class="draft-sign"></h2>
+          <div id="netSeek" class="net-seek hidden"></div>
           <div id="netDoor" class="net-door">
             <b id="netDoorCap"></b>
             <label class="door-digits"><i></i><i></i><i></i><i></i><input id="netCodeInput" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="netDoorCap" /></label>
@@ -371,6 +372,15 @@
             <button id="netCloseBtn" class="show-btn ghost" type="button"></button>
             <button id="netHostBtn" class="show-btn" type="button"></button>
           </div>
+        </div>
+      </div>
+
+      <!-- 賽季：上季結果與季末獎 -->
+      <div id="seasonModal" class="modal show-modal hidden">
+        <div class="show-tray">
+          <h2 class="draft-sign"></h2>
+          <div class="season-slip"></div>
+          <div class="show-actions"><button class="show-btn" type="button"></button></div>
         </div>
       </div>
 
@@ -496,6 +506,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=4"></script>
-  <script src="./game.js?v=226"></script>
+  <script src="./game.js?v=227"></script>
 </body>
 </html>
