@@ -17,7 +17,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { loadShowaHeadless } from '../sim/headless.mjs';
-import { verifyMatch } from '../sim/verify-core.mjs';
+import { verifyMatch, verifyShadow } from '../sim/verify-core.mjs';
 import { runBillingOnce, playFromEnv } from './billing.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -55,6 +55,21 @@ export async function runOnce({ rpc, load, log = () => {}, limit = 5 }) {
       p_match: job.match_id, p_status: v.status, p_winner_side: v.winnerSide, p_cheater_side: v.cheaterSide,
       p_reason: v.reason || null, p_detail: v.detail || {}
     });
+    log(`${job.match_id} ${v.status}${v.reason ? ` (${v.reason})` : ''}${v.detail && v.detail.ms != null ? ` ${v.detail.ms}ms` : ''}`);
+    done.push({ match_id: job.match_id, ...v });
+  }
+  // 替身對局（2026-12-18 起算排位）：伺服器還沒重跑新版 season.sql 時這支不存在，跳過
+  let shadows = [];
+  try { const got = await rpc('vs_shadow_verify_next', { p_limit: limit }); shadows = Array.isArray(got) ? got : []; }
+  catch (e) { if (!/404|PGRST202|does not exist/.test(String(e && e.message))) throw e; }
+  for (const job of shadows) {
+    let v;
+    try {
+      v = verifyShadow(job, load);
+    } catch (e) {
+      v = { status: 'error', winnerSide: null, reason: String(e && e.message || e).slice(0, 200), detail: {} };
+    }
+    await rpc('vs_shadow_verify_done', { p_match: job.match_id, p_status: v.status, p_winner_side: v.winnerSide, p_reason: v.reason || null });
     log(`${job.match_id} ${v.status}${v.reason ? ` (${v.reason})` : ''}${v.detail && v.detail.ms != null ? ` ${v.detail.ms}ms` : ''}`);
     done.push({ match_id: job.match_id, ...v });
   }

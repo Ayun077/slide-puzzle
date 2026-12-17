@@ -62,12 +62,12 @@ ok((await poll(8, { fresh: true })).v.status === 'waiting', '同一對當天打�
 
 // ---- 名片與替身 ----
 await db.exec('delete from vs_queue; delete from vs_matches;');
-ok((await as('authenticated', uid(0), 'select public.vs_shadow($1, $2)', [P[0], ''])).v === null, '沒有名片時回空的');
+{ const e = (await as('authenticated', uid(0), 'select public.vs_shadow($1, $2)', [P[0], ''])).v; ok(e && e.card === null && e.match_id && e.level, '沒有名片時照樣發局（電腦當店內師傅）'); }
 await poll(1, { fresh: true, card: { cos: { title: 'z_202612_9', crest: 'm_12', trail: 'ink', seal: 'win' }, mar: 'jade' } });
 const sh = (await as('authenticated', uid(0), 'select public.vs_shadow($1, $2)', [P[0], ''])).v;
 ok(sh.name === '玩家1' && sh.card.mar === 'jade', '替身拿得到別人的名片');
 ok(sh.card.cos.title === 'none' && sh.card.cos.crest === 'none' && sh.card.cos.trail === 'ink', '沒拿過的季末外觀掛不上去');
-ok((await as('authenticated', uid(1), 'select public.vs_shadow($1, $2)', [P[1], ''])).v === null, '不會配到自己的替身');
+ok((await as('authenticated', uid(1), 'select public.vs_shadow($1, $2)', [P[1], ''])).v.card === null, '不會配到自己的替身');
 await poll(1, { card: { junk: 'x'.repeat(5000) } });
 ok((await q('select card from vs_cards where player_id = $1', [P[1]]))[0].card.mar === 'jade', '太大的名片不收');
 

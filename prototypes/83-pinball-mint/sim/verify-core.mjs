@@ -140,3 +140,53 @@ export function verifyMatch(job, load) {
   }
   return result('ok', { winnerSide: r.winner, detail });
 }
+
+// ---- 替身對局（藍方是電腦照別人的出場名片打，算排位）----
+// job：vs_shadow_verify_next 回傳的一筆 { match_id, level, card, payload, owned, test_mode }
+//   level、card 是伺服器發局時存下的，手機改不了；payload 是手機交的紀錄 { v, seed, stage, charms, souls, log, end, claim }
+//   seed 也要跟伺服器發的一樣（job.seed）。
+// 電腦那一方的操作不看紀錄、重跑時自己重新思考，所以手機只能交自己的操作。
+export const SHADOW_LEVELS = new Set(['novice', 'skilled', 'master', 'shihan']);
+export function verifyShadow(job, load) {
+  const p = job && job.payload;
+  if (!isObj(p) || !Array.isArray(p.log) || typeof p.seed !== 'string' || !p.seed
+      || !Number.isInteger(p.stage) || !Number.isInteger(p.end) || p.end < 0) {
+    return result('invalid', { cheaterSide: 0, reason: 'bad log' });
+  }
+  if (job.seed != null && job.seed !== p.seed) return result('invalid', { cheaterSide: 0, reason: 'seed changed' });
+  if (!SHADOW_LEVELS.has(job.level)) return result('invalid', { reason: 'bad level' });
+  const api = load();
+  if (p.v !== api.VS_SIM_VER) return result('version', { reason: `sim version ${p.v} != ${api.VS_SIM_VER}` });
+  if (p.log.length > MAX_LOG || p.end > MAX_STEPS) return result('invalid', { cheaterSide: 0, reason: 'log too long' });
+  const st = api.STAGES.find(s => s.id === p.stage);
+  if (!st || st.boss || st.id === 0) return result('invalid', { cheaterSide: 0, reason: 'bad stage' });
+  let prevS = 0;
+  for (const a of p.log) {
+    if (!isObj(a) || !Number.isInteger(a.s) || a.s < prevS || a.s > p.end || (a.o !== 0 && a.o !== 1)
+        || typeof a.type !== 'string' || (a.data != null && !isObj(a.data))) {
+      return result('invalid', { cheaterSide: 0, reason: 'malformed log entry' });
+    }
+    prevS = a.s;
+    // 單機沒有延遲補償，也沒有「加入者附力道」：出現就是改過的紀錄
+    if (a.o === 0 && (a.type === 'chargeHold' || (a.type === 'chargeEnd' && a.data && 'pwr' in a.data))) {
+      return result('invalid', { cheaterSide: 0, reason: 'net-only action' });
+    }
+  }
+  const card = isObj(job.card) ? job.card : {};
+  const mine = charmIds([Array.isArray(p.charms) ? p.charms : [], []])[0];
+  if (!job.test_mode) {
+    const bad = unownedItems(api, mine, job.owned);
+    if (bad.length) return result('invalid', { cheaterSide: 0, reason: 'unowned charms', detail: { bad } });
+  }
+  const t0 = Date.now();
+  const r = replayVersus(api, {
+    stageId: p.stage, seed: p.seed, log: p.log, endStep: p.end, bot: job.level,
+    charms: [mine, Array.isArray(card.charms) ? card.charms : []],
+    souls: [isObj(p.souls) ? p.souls : {}, isObj(card.souls) ? card.souls : {}],
+    shadow: { name: '', cos: card.cos || null, mar: card.mar }
+  });
+  const detail = { wins: r.wins, cash: r.cash.map(Math.round), step: r.step, ms: Date.now() - t0, claim: p.claim };
+  if (r.phase !== 'over' || r.winner == null) return result('incomplete', { reason: 'replay did not finish', detail });
+  if (p.claim !== r.winner) return result('overturned', { winnerSide: r.winner, cheaterSide: 0, reason: 'reported wrong winner', detail });
+  return result('ok', { winnerSide: r.winner, detail });
+}

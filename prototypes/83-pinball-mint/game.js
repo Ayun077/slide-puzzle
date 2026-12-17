@@ -13691,7 +13691,7 @@
       if (vs.phase !== 'over') return false;
       // 再戰換一台；終章固定那一台，覆盤選「照這樣再戰」要留在同一台才用得到洞位建議
       const stay = run.stage.id === CHAIRS_ID || !!(data && data.same);
-      startVersus(stay ? run.stage.id : pickVersusStage(run.stage.id), null, vs.bot ? vs.bot.level : null, vs.charms, vs.souls, vs.bot && vs.bot.shadow);
+      startVersus(stay ? run.stage.id : pickVersusStage(run.stage.id), null, vs.bot ? vs.bot.level : null, vs.charms, vs.souls, vs.bot && vs.bot.shadow ? { ...vs.bot.shadow, mid: null } : null);
       if (net && net.role === 'host') netSendWelcome();
       return true;
     }
@@ -13749,7 +13749,7 @@
   function vsBotName(o) {
     const bot = run && run.vs && run.vs.bot;
     if (!bot || bot.side !== o) return null;
-    if (bot.shadow) return L(`替身・${bot.shadow.name}`, `代打ち・${bot.shadow.name}`, `CPU · ${bot.shadow.name}`);
+    if (bot.shadow) return bot.shadow.mid ? bot.shadow.name : L(`替身・${bot.shadow.name}`, `代打ち・${bot.shadow.name}`, `CPU · ${bot.shadow.name}`);
     const lv = VS_BOT_LEVELS[bot.level];
     return L(lv.zh, lv.ja, lv.en);
   }
@@ -13773,7 +13773,8 @@
   }
   // 師傅也從玩家買到的那幾顆裡挑（不用回饋限定珠），兩邊用的彈珠才對等
   function vsBotMarble(bot) {
-    if (bot.shadow && marbleById(bot.shadow.mar)) return bot.shadow.mar;
+    // 替身固定用名片上的珠（沒有就黃銅），不看這支手機買過哪些，伺服器重跑才會一樣
+    if (bot.shadow) return marbleById(bot.shadow.mar) ? bot.shadow.mar : MARBLES[0].id;
     if (bot.level === 'president') return 'goyo'; // 累積儲值最高一階的御用葵紋珠（2026-12-17 使用者指定）
     const pool = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
     const list = pool.length ? pool : [MARBLES[0]];
@@ -14444,7 +14445,8 @@
         if (!save.vsBotWins || typeof save.vsBotWins !== 'object') save.vsBotWins = {};
         if (vs.bot.level === 'president') chairsOver(champ);
         else if (champ === 1 - vs.bot.side && !vs.bot.shadow) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
-        vsMatchRewards(false, champ === 1 - vs.bot.side); // 通行證點數
+        if (vs.bot.shadow && vs.bot.shadow.mid) setTimeout(() => shadowOnOver(champ), 0); // 算排位的替身對局：通行證點數照伺服器結算的勝負發
+        else vsMatchRewards(false, champ === 1 - vs.bot.side); // 通行證點數
         if (vs.bot.pts && champ === 1 - vs.bot.side) setTimeout(shadowWin, 0);
       }
     } else {
@@ -15528,7 +15530,7 @@
   function netMyCos() { vsCosEnsure(); return save.vsCos.equip[0]; }
 
   // ---- 自動配對（supabase/season.sql）：每 2 秒問一次伺服器；配到就用伺服器給的私密房號走原本的連線 ----
-  const SEEK_POLL_MS = 2000, SEEK_OFFER_S = 10, SEEK_AUTO_S = 40, SEEK_JOIN_MS = 12000;
+  const SEEK_POLL_MS = 2000, SEEK_OFFER_S = 6, SEEK_AUTO_S = 15, SEEK_JOIN_MS = 12000;
   let seek = null;
   const netSeek = document.getElementById('netSeek');
   function seekCard() { const mar = marbleById(save.vsLastMar) ? save.vsLastMar : save.equippedMarble; return { cos: { ...netMyCos() }, charms: vsMyLoadout(), souls: vsMySouls(), mar }; }
@@ -15553,7 +15555,7 @@
     const sec = Math.floor((performance.now() - s.t0) / 1000);
     netSeek.querySelector('em').textContent = `${sec}`;
     netHostBtn.classList.toggle('hidden', sec < SEEK_OFFER_S);
-    if (sec >= SEEK_OFFER_S) netDesc.textContent = L('替身由電腦操作，贏了加一點分', '代打ちはCPU。勝てば少し加点', 'CPU-played. Win for a few points');
+    if (sec >= SEEK_OFFER_S) netDesc.textContent = L('沒人時由電腦照別人的配置代打，照樣算分', '相手がいなければCPUが他の人の構成で代打ち（ランク対象）', 'No one around? A CPU plays another player\'s setup. Still ranked.');
     if (sec >= SEEK_AUTO_S) { seekShadow(); return; }
     if (sec % (SEEK_POLL_MS / 1000) === 0) seekPoll(s);
   }
@@ -15579,7 +15581,8 @@
       if (++s.fails >= 4) { seekStop(true); netShow('msg', { title: L('連線失敗', '接続失敗', 'Connection failed'), desc: L('連不上伺服器，請確認網路後再試。', 'サーバーに接続できません。', 'Could not reach the server. Check your connection.') }); }
     } finally { s.busy = false; }
   }
-  // 等不到真人：拿別的玩家的配置給電腦打。不收入場費，贏了加一點分、輸了不扣
+  // 等不到真人：伺服器發一局「替身對局」，電腦照別的玩家的出場名片打（沒有名片就是店內師傅）。
+  // 2026-12-18 起跟真人一樣算排位：收入場費、輸贏都算分。種子與難度由伺服器決定，賽後交紀錄給驗證伺服器重跑。
   async function seekShadow() {
     if (!seek || seek.leaving) return;
     const s = seek;
@@ -15591,24 +15594,105 @@
     if (seek !== s) return;
     seekStop();
     netModal.classList.add('hidden');
-    const rating = r ? Number(r.rating) || 1000 : (save.ladder && save.ladder.rating) || 1000;
-    const level = rating < 950 ? 'novice' : rating < 1200 ? 'skilled' : rating < 1500 ? 'master' : 'shihan';
     const cd = r && r.card && typeof r.card === 'object' ? r.card : null;
-    startVersus(null, null, level, [vsMyLoadout(), (cd && Array.isArray(cd.charms) && cd.charms) || []], [vsMySouls(), (cd && cd.souls) || {}],
-      cd ? { name: String(r.name || '').slice(0, 12) || L('無名氏', '名無し', 'Anonymous'), cos: cd.cos, mar: cd.mar } : null, true);
-    if (cd) showPlateDuel({ name: r.name, rating, games: 1, mar: cd.mar, cos: cd.cos, bot: true });
+    const ranked = !!(r && typeof r.match_id === 'string' && typeof r.seed === 'string' && VS_BOT_LEVELS[r.level]);
+    const rating = r ? Number(r.rating) || 1000 : (save.ladder && save.ladder.rating) || 1000;
+    const level = ranked ? r.level : rating < 950 ? 'novice' : rating < 1200 ? 'skilled' : rating < 1500 ? 'master' : 'shihan';
+    const lv = VS_BOT_LEVELS[level];
+    const name = cd ? String(r.name || '').slice(0, 12) || L('無名氏', '名無し', 'Anonymous') : L(lv.zh, lv.ja, lv.en);
+    // 舊版伺服器（沒有 match_id）：照舊不算排位、贏了加一點分
+    const shadow = cd || ranked ? { name, cos: cd ? cd.cos : null, mar: cd ? cd.mar : 'brass', mid: ranked ? r.match_id : null } : null;
+    startVersus(null, ranked ? r.seed : null, level, [vsMyLoadout(), (cd && Array.isArray(cd.charms) && cd.charms) || []], [vsMySouls(), (cd && cd.souls) || {}],
+      shadow, !ranked);
+    if (cd) showPlateDuel({ name: r.name, rating, games: 1, mar: cd.mar, cos: cd.cos, bot: !ranked });
   }
 
+  function shadowMid() {
+    const vs = run && run.vs;
+    return vs && vs.bot && vs.bot.shadow && vs.bot.shadow.mid && ladderReady() ? vs.bot.shadow.mid : null;
+  }
+  // 開打（第一次進到發射階段）：收入場費、向伺服器登記。之後離開就算輸
+  function shadowStartCheck() {
+    const mid = shadowMid();
+    const vs = run.vs;
+    if (!mid || vs.ladderStarted === mid || vs.phase === 'over' || !(vs.phase === 'play' || vs.round > 0)) return;
+    vs.ladderStarted = mid;
+    vs.seedUsed = run.vsSeed; vs.stageUsed = run.stage.id; // 交紀錄用（離開對戰後 run 就換掉了）
+    const feeAll = ladderFee(save.ladder.rating || 1000);
+    const payGems = () => {
+      const fee = Math.min(save.gems, feeAll);
+      vs.ladderFeePaid = fee; vs.ladderFeeKoban = false;
+      if (fee > 0) { save.gems -= fee; persist(); hubGemsEl.textContent = save.gems; }
+    };
+    if (ladderFeeByKoban(feeAll)) {
+      vs.ladderFeePaid = feeInKoban(feeAll); vs.ladderFeeKoban = true;
+      walletRpc('sp_pay_fee', { p_match: mid }).catch(payGems);
+    } else payGems();
+    const body = { p_id: save.ladder.id, p_secret: save.ladder.secret || '', p_match: mid };
+    (async () => {
+      for (let i = 0; i < 3; i++) {
+        try { await ladderRpc('vs_shadow_start', body); return; } catch (_) { await new Promise(r => setTimeout(r, 1500)); }
+      }
+    })();
+  }
+  // 交紀錄＋回報。claim：0 自己贏、1 電腦贏、-1 和局。驗證開著時要等伺服器重跑完才有結果
+  async function shadowSend(vs, claim, tries = 3) {
+    const mid = vs.bot.shadow.mid;
+    const lad = save.ladder;
+    const payload = { v: VS_SIM_VER, seed: String(vs.seedUsed || ''), stage: vs.stageUsed, charms: vs.charms[0], souls: vs.souls[0], log: vs.log, end: vs.step, claim };
+    for (let i = 0; i < tries; i++) {
+      try { return await ladderRpc('vs_shadow_report', { p_id: lad.id, p_secret: lad.secret || '', p_match: mid, p_payload: payload }); }
+      catch (_) { await new Promise(r => setTimeout(r, 1500)); }
+    }
+    return null;
+  }
+  async function shadowOnOver(champ) {
+    const vs = run && run.vs;
+    const mid = shadowMid();
+    if (!mid || vs.ladderDone === mid) return;
+    vs.ladderDone = mid;
+    const feeTxt = vs.ladderFeePaid && vs.ladderFeeKoban ? L(`　入場費 ${vs.ladderFeePaid} 御用金`, `　入場料 御用金 ${vs.ladderFeePaid}`, `  Entry fee ${vs.ladderFeePaid} Koban`)
+      : vs.ladderFeePaid ? L(`　入場費 ${vs.ladderFeePaid} 錠`, `　入場料 ${vs.ladderFeePaid}`, `  Entry fee ${vs.ladderFeePaid}`) : '';
+    const say = t => { if (run && run.vs === vs) vsLadderLine.textContent = t + feeTxt; };
+    say(L('排位結算中…', 'ランク集計中…', 'Updating rank…'));
+    let r = await shadowSend(vs, champ < 0 ? -1 : champ === vs.bot.side ? 1 : 0);
+    for (let i = 0; r && r.status === 'verifying' && i < 20; i++) {
+      await new Promise(res => setTimeout(res, 3000));
+      try { r = await ladderRpc('vs_shadow_poll', { p_id: save.ladder.id, p_secret: save.ladder.secret || '', p_match: mid }); } catch (_) {}
+    }
+    if (!r || r.status !== 'done') {
+      say(r && r.status === 'verifying' ? L('排位結算中，稍後在番付表看結果。', 'ランク集計中。結果は番付表で。', 'Still verifying; check the ranking later.')
+        : L('排位伺服器連線失敗，稍後會補算。', 'ランク戦サーバーに接続できません。後で集計されます。', 'Ranked server unreachable; it will be settled later.'));
+      return;
+    }
+    save.ladder.rating = r.rating; save.ladder.games = r.games; save.ladder.wins = r.wins;
+    const won = r.winner === 0;
+    const passTxt = vsMatchRewards(true, won);
+    if (!save.vsAch || typeof save.vsAch !== 'object') save.vsAch = { streak: 0, best: 0 };
+    save.vsAch.streak = won ? (save.vsAch.streak || 0) + 1 : 0;
+    save.vsAch.best = Math.max(save.vsAch.best || 0, save.vsAch.streak);
+    rankState.stale = true;
+    persist();
+    const gifts = ladderGrantRewards();
+    const giftTxt = gifts.length ? L(`　新拿到：${gifts.map(g => g.zh).join('、')}`, `　獲得：${gifts.map(g => g.ja).join('・')}`, `  Unlocked: ${gifts.map(g => g.en).join(', ')}`) : '';
+    const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
+    const tierUp = ladderTier(r.rating) !== ladderTier(r.before);
+    say(L(`排位積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　階級變動！' : ''}`,
+      `ランク ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　昇降！' : ''}`,
+      `Rank ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  Tier change!' : ''}`) + (passTxt ? `　${passTxt}` : '') + giftTxt);
+  }
+
+  // 舊版伺服器（還沒重跑 season.sql）：打贏替身加一點分
   async function shadowWin() {
     const vs = run && run.vs;
     if (!vs || !vs.bot || !vs.bot.pts) return;
     vs.bot.pts = false;
     let r = null;
-    try { const l = await ladderEnsure(); r = await ladderRpc('vs_shadow_win', { p_id: l.id, p_secret: l.secret || '' }); } catch (_) { return; } // 伺服器還沒裝新版 season.sql：照舊不加分
+    try { const l = await ladderEnsure(); r = await ladderRpc('vs_shadow_win', { p_id: l.id, p_secret: l.secret || '' }); } catch (_) { return; }
     if (!r) return;
     if (save.ladder && r.rating) { save.ladder.rating = r.rating; rankState.stale = true; persist(); }
     const txt = r.delta > 0 ? L(`排位積分 +${r.delta}（${r.rating}）`, `ランク +${r.delta}（${r.rating}）`, `Rank +${r.delta} (${r.rating})`)
-      : r.why === 'day' ? L('今天的替身加分拿滿了', '代打ち戦の加点は本日分終了', 'No more stand-in points today')
+      : r.why === 'day' ? L('今天的電腦對局加分拿滿了', 'CPU戦の加点は本日分終了', 'No more CPU-match points today')
         : r.why === 'high' ? L('一等以上要跟真人打才加分', '一等からは対人戦のみ加点', 'From 1st Class, only real rivals give points') : '';
     if (run && run.vs === vs) vsLadderLine.textContent = txt;
   }
@@ -15655,7 +15739,7 @@
       netSeek.innerHTML = plate(ladderName(), (save.ladder && save.ladder.rating) || 1000) + (state === 'seek' ? `<em>0</em><span class="seek-plate blank"><b>？</b></span>` : `<em>VS</em>${plate(extra.name || L('無名氏', '名無し', 'Anonymous'), extra.rating)}`);
       netTitle.textContent = state === 'seek' ? L('找對手中', '相手を探しています', 'Finding a rival') : L('找到了！', '見つかった！', 'Found one!');
       netDesc.textContent = '';
-      netHostBtn.textContent = L('先跟替身打', '代打ちと対戦', 'Play a stand-in');
+      netHostBtn.textContent = L('不等了，直接開打', 'すぐ対戦', 'Play now');
     } else if (state === 'msg') {
       netTitle.textContent = extra.title;
       netDesc.textContent = extra.desc;
@@ -19908,6 +19992,7 @@
       run.feverFlash = Math.max(0, (run.feverFlash || 0) - dt * 2.2);
       if (run.vsFixed && run.vs && !(net && net.role === 'guest')) {
         vsAdvance(dt * vsPace());
+        if (run && run.vs && run.vs.bot) shadowStartCheck();
       } else if (paused) {
         // 停住：只重畫，不推進
       } else if ((run.hitStop || 0) > 0) {
@@ -20674,6 +20759,17 @@
 
   // 排位賽進行中按返回：先確認；確定離開就直接回報自己落敗（對方即可馬上結算）
   backToHubBtn.addEventListener('click', e => {
+    // 算排位的替身對局：開打後離開＝落敗，馬上回報
+    const smid = shadowMid();
+    if (smid && run.vs.ladderStarted === smid && run.vs.ladderDone !== smid && run.vs.phase !== 'over') {
+      if (!confirm(L('排位賽進行中，現在離開會判你落敗。確定要離開嗎？', 'ランク戦の途中です。今退出すると敗北になります。退出しますか？', 'A ranked match is in progress. Leaving now counts as a loss. Leave anyway?'))) {
+        e.stopImmediatePropagation();
+        return;
+      }
+      run.vs.ladderDone = smid;
+      shadowSend(run.vs, 1);
+      return;
+    }
     const claim = ladderForfeitInfo();
     if (!claim) return;
     if (!confirm(L('排位賽進行中，現在離開會判你落敗。確定要離開嗎？', 'ランク戦の途中です。今退出すると敗北になります。退出しますか？', 'A ranked match is in progress. Leaving now counts as a loss. Leave anyway?'))) {

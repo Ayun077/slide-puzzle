@@ -5,7 +5,7 @@
 -- 配對：手機每 2 秒呼叫一次 vs_queue_poll。找分數最近、等最久的人；等越久，接受的分差越大（一開始 150 分，每秒 +40）。
 --       配到就發一個猜不到的房號，兩邊用原本的線上對戰連線。5 秒沒再呼叫的視為離開，不會被配到。
 --       模擬版本不同、24 小時內已經打滿 5 場計分的兩個人不互配。
--- 替身：等不到真人時，拿別的玩家的「出場名片」（外觀、彈珠、御守、魂）給電腦操作。不算排位。
+-- 替身：等不到真人時，拿別的玩家的「出場名片」（外觀、彈珠、御守、魂）給電腦操作。2026-12-18 起算排位（見下方「替身對局算排位」）。
 -- 賽季：每月 1 日台北時間零點換季。不用排程：換季後第一個來查排行、配對或結算的人會觸發結算。
 --       結算＝留下名次 → 發季末外觀 → 所有人的積分往 1000 拉近一半。獎勵看這一季到過的最高分，不看最後一天。
 --       打滿 5 場、最高到二等以上：當季頭銜；到名人以上：當月花札珠紋；
@@ -261,26 +261,242 @@ begin
   return json_build_object('ok', true);
 end $$;
 
--- 替身：分數最近的 10 張名片隨機一張（60 天內出過場的）。沒有就回 null，手機改派店內師傅
-create or replace function public.vs_shadow(p_id uuid, p_secret text)
-returns json language plpgsql volatile security definer set search_path = public as $$
-declare v_r int;
+-- ---------- 替身對局算排位（2026-12-18）----------
+-- 等不到真人時，伺服器發一局「替身對局」：對手是別人的出場名片（沒有名片就是店內師傅），由電腦照名片打。
+-- 跟真人對戰一樣算排位：贏加分、輸扣分、算場數，賽季獎勵也算。
+--   * 種子、電腦難度、名片都由伺服器決定並存下來，手機改不了；開打後 20 分鐘沒回報＝判輸（打輸了關掉遊戲沒用）。
+--   * 算分時對手分數用電腦難度的名目分（NOMINAL），不是名片主人的分數：
+--     電腦強度固定，一直打電腦只會停在自己真正的勝率對應的分數，不會一路刷上去。
+--   * 驗證：手機交整份操作紀錄，驗證伺服器只拿玩家的操作重跑（電腦自己重新思考），勝負以重跑為準。
+--     sp_config 的 verify_matches 關著（觀察期）時照手機回報先結算，重跑結果只記錄在 vs_shadow_matches.verdict。
+--   * 名片主人的分數不受影響（他本人沒有在打）。
+create table if not exists public.vs_shadow_matches (
+  match_id      text primary key,
+  player_id     uuid not null references public.vs_players(id) on delete cascade,
+  opp_id        uuid references public.vs_players(id) on delete set null,
+  level         text not null,
+  opp_rating    int not null,
+  seed          text not null,
+  card          jsonb not null default '{}'::jsonb,
+  issued_at     timestamptz not null default now(),
+  started_at    timestamptz,
+  reported_at   timestamptz,
+  payload       jsonb,
+  claim         int,
+  status        text not null default 'issued',   -- issued 發局 / started 開打 / verifying 等重跑 / done 結算 / void 作廢
+  winner        int,                              -- 0 玩家、1 電腦、-1 和局
+  rating_before int,
+  delta         int,
+  verdict       text,                             -- 重跑結果：ok / overturned / invalid / incomplete / version / error / running
+  reason        text,
+  tries         int not null default 0,
+  claimed_at    timestamptz,
+  done_at       timestamptz
+);
+create index if not exists vs_shadow_matches_player_idx on public.vs_shadow_matches (player_id, issued_at);
+alter table public.vs_shadow_matches enable row level security;
+revoke all on public.vs_shadow_matches from public, anon, authenticated;
+
+-- 電腦難度：照玩家自己的分數挑；名目分是算分用的對手分數
+create or replace function public.vs_shadow_level(p_rating int)
+returns text language sql immutable set search_path = public as $$
+  select case when p_rating < 1000 then 'novice' when p_rating < 1150 then 'skilled' when p_rating < 1300 then 'master' else 'shihan' end;
+$$;
+create or replace function public.vs_shadow_nominal(p_level text)
+returns int language sql immutable set search_path = public as $$
+  select case p_level when 'novice' then 950 when 'skilled' then 1050 when 'master' then 1150 else 1250 end;
+$$;
+create or replace function public.vs_shadow_verify_on()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select val from public.sp_config where key = 'verify_matches'), false);
+$$;
+
+create or replace function public.vs_shadow_json(p_match text)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare
+  m public.vs_shadow_matches;
+  me public.vs_players;
 begin
-  if not public.vs_check(p_id, p_secret) then raise exception 'bad credentials'; end if;
-  select rating into v_r from public.vs_players where id = p_id;
-  insert into public.vs_shadow_days (player_id, issued_at) values (p_id, now())
-    on conflict (player_id) do update set issued_at = now();
-  return (
-    select json_build_object('name', x.name, 'rating', x.rating, 'card', x.card) from (
-      select p.name, p.rating, c.card from public.vs_cards c join public.vs_players p on p.id = c.player_id
-      where c.player_id <> p_id and c.updated_at > now() - interval '60 days'
-      order by abs(p.rating - v_r), p.id limit 10) x
-    order by random() limit 1);
+  select * into m from public.vs_shadow_matches where match_id = p_match;
+  if m.status = 'void' then return json_build_object('status', 'void'); end if;
+  if m.status <> 'done' then return json_build_object('status', case when m.status = 'verifying' then 'verifying' else 'pending' end); end if;
+  select * into me from public.vs_players where id = m.player_id;
+  return json_build_object('status', 'done', 'winner', m.winner, 'delta', m.delta, 'before', m.rating_before,
+    'rating', me.rating, 'games', me.games, 'wins', me.wins);
 end $$;
 
--- 打贏配對來的替身或師傅：+5 分，一天最多 3 場，加到「一等」（1200）前為止；輸了不扣。
--- 電腦對戰沒有對手能作證，只能信手機說贏了，所以給得少、有上限，而且不算場數：排行榜、賽季獎勵都碰不到。
--- 每次配到替身只能領一次，開打不到 60 秒就說贏的不給。
+-- 結算一局：ELO 只動玩家；games 變多會觸發 vs_season_track，本季場數與最高分跟著算
+create or replace function public.vs_shadow_finalize(p_match text, p_winner int)
+returns void language plpgsql volatile security definer set search_path = public as $$
+declare
+  m  public.vs_shadow_matches;
+  pl public.vs_players;
+  ea float8;
+  sa float8;
+  d  int;
+begin
+  perform public.vs_season_roll();
+  select * into m from public.vs_shadow_matches where match_id = p_match for update;
+  if m.match_id is null or m.status in ('done', 'void') then return; end if;
+  select * into pl from public.vs_players where id = m.player_id for update;
+  ea := 1.0 / (1.0 + power(10.0, (m.opp_rating - pl.rating) / 400.0));
+  sa := case when p_winner = 0 then 1.0 when p_winner = 1 then 0.0 else 0.5 end;
+  d := round((case when pl.games < 20 then 40 else 24 end) * (sa - ea));
+  update public.vs_players set
+    rating = greatest(100, rating + d), games = games + 1,
+    wins = wins + (sa = 1.0)::int, losses = losses + (sa = 0.0)::int, draws = draws + (sa = 0.5)::int,
+    updated_at = now()
+  where id = pl.id;
+  update public.vs_shadow_matches set status = 'done', winner = p_winner, rating_before = pl.rating,
+    delta = greatest(100, pl.rating + d) - pl.rating, done_at = now()
+  where match_id = p_match;
+end $$;
+
+-- 開打後 20 分鐘還沒回報：判輸（中途關掉遊戲等同認輸）
+create or replace function public.vs_shadow_settle_stale()
+returns void language plpgsql volatile security definer set search_path = public as $$
+declare r record;
+begin
+  for r in
+    select match_id from public.vs_shadow_matches
+    where status = 'started' and started_at < now() - interval '20 minutes'
+    order by started_at limit 20
+  loop
+    perform public.vs_shadow_finalize(r.match_id, 1);
+  end loop;
+end $$;
+
+-- 發一局替身對局。舊版手機只看 name／rating／card，照樣能用
+drop function if exists public.vs_shadow(uuid, text);
+create function public.vs_shadow(p_id uuid, p_secret text)
+returns json language plpgsql volatile security definer set search_path = public, extensions as $$
+declare
+  v_r     int;
+  v_level text;
+  v_match text := 's' || replace(gen_random_uuid()::text, '-', '');
+  v_seed  text := encode(extensions.gen_random_bytes(9), 'hex');
+  o       record;
+begin
+  if not public.vs_check(p_id, p_secret) then raise exception 'bad credentials'; end if;
+  perform public.vs_season_roll();
+  perform public.vs_shadow_settle_stale();
+  select rating into v_r from public.vs_players where id = p_id;
+  v_level := public.vs_shadow_level(v_r);
+  -- 舊版手機的「贏了 +5」還在用這張表
+  insert into public.vs_shadow_days (player_id, issued_at) values (p_id, now())
+    on conflict (player_id) do update set issued_at = now();
+  select x.id, x.name, x.rating, x.card into o from (
+    select p.id, p.name, p.rating, c.card from public.vs_cards c join public.vs_players p on p.id = c.player_id
+    where c.player_id <> p_id and c.updated_at > now() - interval '60 days'
+    order by abs(p.rating - v_r), p.id limit 10) x
+  order by random() limit 1;
+  -- 一個人最多同時掛 3 局沒打完的（防止一直發局挑名片），多的直接作廢
+  update public.vs_shadow_matches set status = 'void', done_at = now()
+  where player_id = p_id and status = 'issued' and match_id not in (
+    select match_id from public.vs_shadow_matches where player_id = p_id and status = 'issued' order by issued_at desc limit 2);
+  insert into public.vs_shadow_matches (match_id, player_id, opp_id, level, opp_rating, seed, card)
+  values (v_match, p_id, o.id, v_level, public.vs_shadow_nominal(v_level), v_seed, coalesce(o.card, '{}'::jsonb));
+  return json_build_object('match_id', v_match, 'seed', v_seed, 'level', v_level,
+    'name', o.name, 'rating', coalesce(o.rating, public.vs_shadow_nominal(v_level)), 'card', o.card);
+end $$;
+
+-- 進到發射階段：從這一刻起中途離開算輸
+create or replace function public.vs_shadow_start(p_id uuid, p_secret text, p_match text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+begin
+  if not public.vs_check(p_id, p_secret) then raise exception 'bad credentials'; end if;
+  update public.vs_shadow_matches set status = 'started', started_at = now()
+  where match_id = p_match and player_id = p_id and status = 'issued' and issued_at > now() - interval '1 hour';
+  return json_build_object('ok', found);
+end $$;
+
+-- 打完回報：交整份紀錄（{ v, seed, stage, charms, souls, log, end, claim }，claim 0 自己贏、1 電腦贏、-1 和局）
+create or replace function public.vs_shadow_report(p_id uuid, p_secret text, p_match text, p_payload jsonb)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  m public.vs_shadow_matches;
+  v_claim int;
+begin
+  if not public.vs_check(p_id, p_secret) then raise exception 'bad credentials'; end if;
+  perform public.vs_shadow_settle_stale();
+  select * into m from public.vs_shadow_matches where match_id = p_match and player_id = p_id for update;
+  if m.match_id is null then raise exception 'no such match'; end if;
+  if m.status in ('done', 'void', 'verifying') then return public.vs_shadow_json(p_match); end if;
+  if p_payload is null or jsonb_typeof(p_payload) <> 'object' or octet_length(p_payload::text) > 400000 then raise exception 'bad payload'; end if;
+  v_claim := case p_payload->>'claim' when '0' then 0 when '1' then 1 when '-1' then -1 else null end;
+  if v_claim is null then raise exception 'bad claim'; end if;
+  -- 沒開打就說打完了（沒登記開打又不到 1 分鐘）：不收
+  if m.started_at is null and m.issued_at > now() - interval '1 minute' then raise exception 'too fast'; end if;
+  update public.vs_shadow_matches set payload = p_payload, claim = v_claim, reported_at = now(),
+    status = case when public.vs_shadow_verify_on() then 'verifying' else status end
+  where match_id = p_match;
+  if not public.vs_shadow_verify_on() then perform public.vs_shadow_finalize(p_match, v_claim); end if;
+  return public.vs_shadow_json(p_match);
+end $$;
+
+-- 等重跑結果時，手機隔幾秒問一次
+create or replace function public.vs_shadow_poll(p_id uuid, p_secret text, p_match text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+begin
+  if not public.vs_check(p_id, p_secret) then raise exception 'bad credentials'; end if;
+  if not exists (select 1 from public.vs_shadow_matches where match_id = p_match and player_id = p_id) then raise exception 'no such match'; end if;
+  return public.vs_shadow_json(p_match);
+end $$;
+
+-- ---------- 給驗證伺服器（service_role）----------
+create or replace function public.vs_shadow_verify_next(p_limit int default 5)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  out_rows json;
+  v_test boolean := coalesce((select val from public.sp_config where key = 'test_mode'), false);
+begin
+  with cand as (
+    select match_id from public.vs_shadow_matches
+    where payload is not null and reported_at > now() - interval '7 days'
+      and (verdict is null
+           or (verdict = 'running' and claimed_at < now() - interval '2 minutes')
+           or (verdict = 'error' and tries < 3))
+    order by reported_at
+    limit least(greatest(coalesce(p_limit, 5), 1), 20)
+    for update skip locked
+  ), claimed as (
+    update public.vs_shadow_matches m set verdict = 'running', tries = m.tries + 1, claimed_at = now()
+    from cand where m.match_id = cand.match_id
+    returning m.*
+  )
+  select coalesce(json_agg(json_build_object(
+    'match_id', c.match_id, 'level', c.level, 'seed', c.seed, 'card', c.card, 'payload', c.payload, 'test_mode', v_test,
+    'owned', coalesce((select json_agg(o.item) from public.vs_players p join public.sp_owned o on o.uid = p.auth_uid
+                       where p.id = c.player_id and (o.item like 'charm:%' or o.item like 'gpart:%')), '[]'::json)
+  ) order by c.reported_at), '[]'::json) into out_rows
+  from claimed c;
+  return out_rows;
+end $$;
+
+-- 寫回重跑結果。p_winner_side：0 玩家、1 電腦、-1 和局
+create or replace function public.vs_shadow_verify_done(p_match text, p_status text, p_winner_side int, p_reason text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare m public.vs_shadow_matches;
+begin
+  if p_status not in ('ok', 'overturned', 'invalid', 'incomplete', 'version', 'error') then raise exception 'bad status'; end if;
+  update public.vs_shadow_matches set verdict = p_status, reason = left(p_reason, 300)
+  where match_id = p_match returning * into m;
+  if m.match_id is null then raise exception 'no such match'; end if;
+  -- 觀察期（開關關著）：已經照手機回報結算過了，只記錄
+  if m.status <> 'verifying' then return json_build_object('ok', true, 'observe', true); end if;
+  if p_status in ('ok', 'overturned') then
+    perform public.vs_shadow_finalize(p_match, coalesce(p_winner_side, -1));
+  elsif p_status = 'version' then
+    perform public.vs_shadow_finalize(p_match, m.claim);   -- 模擬版本不同、沒辦法重跑：照回報
+  elsif p_status in ('invalid', 'incomplete') then
+    -- 紀錄是玩家自己交的：交壞的、沒打完的都判輸（不然輸了就故意交半份紀錄來作廢）
+    perform public.vs_shadow_finalize(p_match, 1);
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+-- 舊版手機：打贏配對來的替身或師傅 +5 分，一天最多 3 場，加到「一等」（1200）前為止；輸了不扣。
+-- 新版手機改走上面的 vs_shadow_report（輸贏都算），這個留給還沒更新的人。
 create or replace function public.vs_shadow_win(p_id uuid, p_secret text)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare
@@ -313,6 +529,17 @@ end $$;
 -- ---------- 權限 ----------
 revoke execute on function public.vs_shadow_win(uuid, text) from public;
 grant execute on function public.vs_shadow_win(uuid, text) to anon, authenticated;
+revoke execute on function public.vs_shadow_level(int), public.vs_shadow_nominal(text), public.vs_shadow_verify_on(), public.vs_shadow_json(text),
+  public.vs_shadow_finalize(text, int), public.vs_shadow_settle_stale(),
+  public.vs_shadow_verify_next(int), public.vs_shadow_verify_done(text, text, int, text) from public, anon, authenticated;
+revoke execute on function public.vs_shadow_start(uuid, text, text), public.vs_shadow_report(uuid, text, text, jsonb), public.vs_shadow_poll(uuid, text, text) from public;
+grant execute on function public.vs_shadow_start(uuid, text, text), public.vs_shadow_report(uuid, text, text, jsonb), public.vs_shadow_poll(uuid, text, text) to anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    execute 'grant execute on function public.vs_shadow_verify_next(int) to service_role';
+    execute 'grant execute on function public.vs_shadow_verify_done(text, text, int, text) to service_role';
+  end if;
+end $$;
 revoke execute on function public.vs_season_track(), public.vs_season_before_match(), public.vs_season_roll(),
   public.vs_season_tier(int), public.vs_card_save(uuid, jsonb) from public, anon, authenticated;
 revoke execute on function public.vs_me(uuid), public.vs_leaderboard(int), public.vs_board(int),
