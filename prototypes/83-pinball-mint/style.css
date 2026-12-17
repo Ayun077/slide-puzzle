@@ -5560,3 +5560,6 @@ html[data-lang="en"] .shout-list button { font-size: 16px; }
 /* 作品集／App 裡「返回大廳」被藏起來時，主頁的頂列是空的，整條收掉 */
 html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { display: none; }
 .hub-content.parlor-layout > .parlor-hero-card > .parlor-vista-wrap { flex: 1 1 88px !important; }
+
+/* 手帖分頁：有東西可領的小紅點 */
+.sub-pill.has-dot::after { content: ''; display: inline-block; vertical-align: top; margin-left: 3px; width: 7px; height: 7px; background: #c8342b; border: 1.5px solid #fff3dc; border-radius: 50%; }
