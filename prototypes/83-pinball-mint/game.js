@@ -6434,6 +6434,7 @@
     setIcon(vsShoutBtn, 'shout', L('喊話', '声をかける', 'Shout'));
     vsModalShoutBtn.innerHTML = `${uiIcon('shout')}${L('喊話', '声をかける', 'Shout')}`;
     setIcon(gameHelpBtn, 'help', L('玩法說明', '遊び方', 'How to play'));
+    setIcon(document.getElementById('gameSettingsBtn'), 'gear', L('設定', '設定', 'Settings'));
     setIcon(restartStageBtn, 'retry', L('重新開始', 'やり直し', 'Restart'));
     const odoCash = document.querySelector('.odo-tag:not(.bill)');
     const odoBill = document.querySelector('.odo-tag.bill');
@@ -20788,6 +20789,9 @@
   const hubSettingsBtn = document.getElementById('hubSettingsBtn');
   if (hubGuideBtn) hubGuideBtn.addEventListener('click', () => openGuideBtn.click());
   if (hubSettingsBtn) hubSettingsBtn.addEventListener('click', () => settingsBtn.click());
+  // 遊戲中頂列整條收掉讓給盤面，設定改放在盤面上方的按鈕列
+  const gameSettingsBtn = document.getElementById('gameSettingsBtn');
+  if (gameSettingsBtn) gameSettingsBtn.addEventListener('click', () => settingsBtn.click());
 
   // 改版前就打完的地區：補記制霸、補發制霸賞（舊成就領過的不重發金錠）
   {
