@@ -3733,7 +3733,9 @@
     featureMigrate();
     const f = FEATURES.find(x => !save.featSeen.includes(x.id) && featureMet(x));
     const soul = f || !featureOn('soul') ? null : Object.keys(SOULS).find(id => soulOwned(id) && !(save.soulSeen || []).includes(id));
-    if (!f && !soul) return;
+    const login = loginBonusDue();
+    const review = reviewDue();
+    if (!f && !soul && !login && !review) return;
     if (run || hubView.classList.contains('hidden')) return;
     // 有別的視窗（新國解禁、劇情、結算）開著就等它關掉再跳
     if (storyOpen || document.querySelector('.modal:not(.hidden)')) {
@@ -3741,6 +3743,8 @@
       return;
     }
     featureRetry = 0;
+    if (login) { openLoginBonus(); return; } // 先蓋章，蓋完回主頁再跳新功能卡
+    if (review && !f && !soul) { askReview(); return; } // 評分排最後，不跟新功能卡搶
     if (soul) {
       save.soulSeen = [...(save.soulSeen || []), soul];
       persist();
@@ -3751,6 +3755,100 @@
     persist();
     openFeatureCard(f);
   }
+  // ---- 皆勤札：每天第一次回店面蓋一個章，7 天一輪；漏掉的天不歸零，只是慢一點集滿 ----
+  const LOGIN_GIFTS = [30, 40, 50, 60, 80, 100, 200];
+  function loginBonusDue() {
+    if (!save.tutorialDone || !(save.clearedStages || []).length || FULL_TEST) return false;
+    return !(save.login && save.login.d === getTodayKey());
+  }
+  function drawLoginCard(c, t, idx) {
+    const W0 = 38, gap = 4, x0 = (300 - (W0 * 7 + gap * 6)) / 2;
+    for (let i = 0; i < 7; i++) {
+      const x = x0 + i * (W0 + gap), y = 28, big = i === 6, today = i === idx;
+      c.fillStyle = big ? '#f3d98a' : '#f7ebd2'; c.strokeStyle = today ? '#a82b24' : '#5c3419'; c.lineWidth = today ? 3 + Math.sin(t * 5) : 1.5;
+      c.beginPath(); c.roundRect(x, y, W0, 104, 5); c.fill(); c.stroke();
+      c.fillStyle = '#5c3419'; c.font = '800 15px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(String(i + 1), x + W0 / 2, y + 16);
+      c.font = '800 13px sans-serif'; c.fillText(String(LOGIN_GIFTS[i]), x + W0 / 2, y + 88);
+      if (i < idx || (today && t > 0.5)) { // 蓋過的章；今天這格示範蓋下去
+        const k = today ? Math.min(1, (t - 0.5) * 5) : 1;
+        c.save(); c.globalAlpha = 0.85 * k; c.translate(x + W0 / 2, y + 50); c.rotate(-0.2); c.scale(1.6 - 0.6 * k, 1.6 - 0.6 * k);
+        c.strokeStyle = '#a82b24'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.stroke();
+        c.fillStyle = '#a82b24'; c.font = '900 15px serif'; c.fillText(L('勤', '勤', '✓'), 0, 1); c.restore();
+      }
+    }
+  }
+  function openLoginBonus() {
+    const today = getTodayKey();
+    const n = Math.max(0, Math.floor(Number(save.login && save.login.n) || 0));
+    const idx = n % 7, gift = LOGIN_GIFTS[idx];
+    openDemoPaper({
+      title: L('皆勤札', '皆勤札', 'Daily Stamp'),
+      say: L(`第 ${idx + 1} 天　金錠 +${gift}`, `${idx + 1}日目　金塊 +${gift}`, `Day ${idx + 1}  +${gift} ingots`),
+      demo: (c, tt) => drawLoginCard(c, tt % 3, idx),
+      buttons: [[L('蓋章', '押印', 'Stamp'), '', () => {
+        if (save.login && save.login.d === today) { renderHub(); return; }
+        save.login = { d: today, n: n + 1 };
+        save.gems += gift;
+        persist();
+        if (hubGemsEl) hubGemsEl.textContent = save.gems;
+        sfxShowaJackpot(1);
+        notifyAsk(); // 第一次蓋完章才問要不要通知（Android 13 起要玩家同意）
+        renderHub();
+      }]]
+    });
+  }
+
+  // ---- 評分邀請：制霸一區後回店面時跳 Google Play 內建的評分視窗（一次最多每 60 天問一次，Google 自己也會限次數）----
+  function reviewPlugin() { return isCapacitorNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview; }
+  function reviewDue() {
+    return !!(save.reviewAsk && reviewPlugin() && (!save.reviewAt || Date.now() - save.reviewAt > 60 * 864e5));
+  }
+  function askReview() {
+    save.reviewAsk = false; save.reviewAt = Date.now();
+    persist();
+    try { reviewPlugin().requestReview().catch(() => {}); } catch (_) {}
+  }
+
+  // ---- 推播（只有手機版）：離開遊戲時排好，回來就取消 ----
+  // 1 遊技券補滿、2 明天的皆勤札、3 排位賽季明天結算。全是本機排程，不經過伺服器
+  const NOTIFY_IDS = [1, 2, 3];
+  function notifyPlugin() { return isCapacitorNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications; }
+  async function notifyAsk() {
+    const ln = notifyPlugin();
+    if (!ln || save.notifyAsked) return;
+    save.notifyAsked = true;
+    persist();
+    try { await ln.requestPermissions(); } catch (_) {}
+  }
+  async function notifySchedule() {
+    const ln = notifyPlugin();
+    if (!ln || save.settings.notify === false || !save.tutorialDone) return;
+    try {
+      const perm = await ln.checkPermissions();
+      if (!perm || perm.display !== 'granted') return;
+      await ln.cancel({ notifications: NOTIFY_IDS.map(id => ({ id })) });
+      const now = Date.now(), list = [];
+      const at = (id, ms, title, body) => { if (ms > now + 60000) list.push({ id, title, body, schedule: { at: new Date(ms), allowWhileIdle: true } }); };
+      if (typeof ticketSync === 'function') {
+        const st = ticketSync(now);
+        if (st && st.n < st.max) at(1, now + (st.nextMs || 0) + (st.max - st.n - 1) * TICKET.regenMs, L('遊技券補滿了', '遊技券が満タン', 'Tickets refilled'), L(`${st.max} 張都回來了，來打一台？`, `${st.max}枚そろいました`, `All ${st.max} are back.`));
+      }
+      const tmr = new Date(); tmr.setDate(tmr.getDate() + 1); tmr.setHours(19, 30, 0, 0);
+      at(2, tmr.getTime(), L('皆勤札', '皆勤札', 'Daily Stamp'), L('今天的章還沒蓋', '今日の印がまだです', "Today's stamp is waiting"));
+      if (save.ladder && (save.ladder.games || 0) > 0) {
+        const end = new Date(); end.setMonth(end.getMonth() + 1, 0); end.setHours(20, 0, 0, 0); // 這個月最後一天晚上 8 點
+        at(3, end.getTime(), L('賽季明天結算', 'シーズン明日終了', 'Season ends tomorrow'), L('最後衝一下位階', '最後の追い込み', 'Last push for your rank'));
+      }
+      if (list.length) await ln.schedule({ notifications: list });
+    } catch (e) { console.warn('[Notify]', e); }
+  }
+  function notifyClear() {
+    const ln = notifyPlugin();
+    if (ln) ln.cancel({ notifications: NOTIFY_IDS.map(id => ({ id })) }).catch(() => {});
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) notifySchedule(); else notifyClear(); });
+
   // 木招牌用的木紋
   function setWood(el) { if (el && !el.style.getPropertyValue('--wood')) el.style.setProperty('--wood', `url(${woodTexture('light')})`); }
   // 在畫布上循環播一段示範動畫（同時只播一段）；畫布離開畫面就自己停
@@ -4093,6 +4191,7 @@
     if (!Array.isArray(save.conqueredRegions)) save.conqueredRegions = [];
     if (save.conqueredRegions.includes(ch) || !regionConquered(ch)) return -1;
     save.conqueredRegions.push(ch);
+    save.reviewAsk = true; // 剛制霸一區：回店面時請玩家評分（心情最好的時候）
     const legacy = REGION_CONQUER_LEGACY_ACH[ch];
     const amt = legacy && (save.claimedAch || []).includes(legacy) ? 0 : (REGION_CONQUER_REWARD[ch] || 0);
     save.gems += amt;
@@ -6484,6 +6583,12 @@
     lblShake.textContent = L('震動', '振動', 'Shake');
     lever(shakeToggleBtn, save.settings.shake !== false);
     if (lblMixAudio) lblMixAudio.textContent = L('邊聽自己的歌', '自分の曲も流す', 'Keep my music');
+    const notifyBtn = document.getElementById('notifyToggleBtn');
+    if (notifyBtn) {
+      notifyBtn.classList.toggle('hidden', !notifyPlugin());
+      document.getElementById('lblNotify').textContent = L('通知', '通知', 'Alerts');
+      lever(notifyBtn, save.settings.notify !== false);
+    }
     lever(mixAudioToggleBtn, !!save.settings.mixAudio);
     if (lblMixAudioNote) { // 只有「配樂會換成合成版」這件事要講，其他情況不放字
       lblMixAudioNote.textContent = L('遊戲配樂會換成簡單版', 'ゲームの曲は簡易版になります', 'Game music switches to a simple version');
@@ -11455,6 +11560,9 @@
   }
 
   function updateCoachUI() {
+    // 第一局第一步只教發射：零件欄、升星、拔釘先藏起來，教到裝零件才出現
+    gameView.classList.toggle('coach-launch', !!(run && run.coachStep === 1));
+    autoFireSync();
     pegShop.classList.remove('pulse-highlight');
     plungerBtn.classList.remove('pulse-highlight');
     wrenchBtn.classList.remove('pulse-highlight');
@@ -19856,6 +19964,40 @@
 
   // 單機打到一半自己打開的視窗（說明、設定、點唱機、畫面導覽）：開著時盤面停住，珠子不會趁看說明時掉光
   const PAUSE_MODALS = ['featModal', 'guideModal', 'settingsModal', 'musicModal', 'nameModal', 'tourOverlay'];
+  // ---- 連發：打開後照上一發的力道自動接著打（像小鋼珠握著把手不放）----
+  // 每一波的第一顆要自己打（先佈陣再開打），之後才自動接；力道隨時可以按住拉桿重新調。只在單機。
+  const autoFireBtn = document.getElementById('autoFireBtn');
+  function autoFireNote(pwr) {
+    if (!run || run.vs) return;
+    run.autoPwr = pwr; run.autoWave = run.wave; run.autoT = 0;
+  }
+  function autoFireSync() {
+    const autoFireBtn = document.getElementById('autoFireBtn'); // 初始化時就會被叫到，不能用下面的 const（還沒宣告）
+    if (!autoFireBtn) return;
+    const show = !!(run && !run.vs && save.tutorialDone && !run.coachStep);
+    autoFireBtn.classList.toggle('hidden', !show);
+    const on = !!save.settings.autoFire;
+    autoFireBtn.classList.toggle('on', on);
+    autoFireBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+    autoFireBtn.setAttribute('aria-label', L('連發', '連射', 'Auto-fire'));
+    autoFireBtn.textContent = L('連', '連', 'AUTO');
+  }
+  function autoFireTick(dt) {
+    if (!save.settings.autoFire || !run || run.vs || run.gameOver || run.charging || run.dropsLeft <= 0 || run.coachStep) return;
+    if (!run.autoPwr || run.autoWave !== run.wave) return;
+    if (soloPaused() || storyOpen || bossIntroOpen || !draftModal.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)')) return;
+    run.autoT = (run.autoT || 0) + dt;
+    if (run.autoT < 0.75) return;
+    run.autoT = 0;
+    launchFromPlunger(run.autoPwr);
+  }
+  if (autoFireBtn) autoFireBtn.addEventListener('click', () => {
+    save.settings.autoFire = !save.settings.autoFire;
+    if (run) run.autoT = 0;
+    persist();
+    sfxWoodThud();
+    autoFireSync();
+  });
   function soloPaused() {
     if (!run || run.vs) return false;
     return PAUSE_MODALS.some(id => { const el = document.getElementById(id); return el && (el.classList.contains('modal') || el.classList.contains('tour-overlay')) && !el.classList.contains('hidden'); });
@@ -20007,6 +20149,7 @@
         run.waveHold -= dt;
         if (run.waveHold <= 0) { run.waveHold = 0; checkWaveAdvance(); }
       }
+      if (run && !run.vs && !paused) autoFireTick(dt);
       if (run && run.vs) stepVsShow(dt);
       if (run) { updateNudgeHint(); renderPlay(); }
       if (run && run.vs) { updateVersusUI(false); if (net) netTick(); }
@@ -20139,6 +20282,7 @@
       const pwr = Math.max(0.22, run.plungerPull);
       run.plungerPull = 0;
       run.plungerDir = 1;
+      autoFireNote(pwr);
       launchFromPlunger(pwr);
     }
   });
@@ -20197,6 +20341,7 @@
       const pwr = Math.max(0.22, run.plungerPull);
       run.plungerPull = 0;
       run.plungerDir = 1;
+      autoFireNote(pwr);
       launchFromPlunger(pwr);
     }
   });
@@ -20709,6 +20854,13 @@
     save.settings.sfxVol = Number(sfxVolRange.value);
     syncKnobs();
     persist();
+  });
+  const notifyToggleBtn = document.getElementById('notifyToggleBtn');
+  if (notifyToggleBtn) notifyToggleBtn.addEventListener('click', () => {
+    save.settings.notify = save.settings.notify === false;
+    if (save.settings.notify) { save.notifyAsked = false; notifyAsk(); } else notifyClear();
+    persist();
+    applyLocale();
   });
   shakeToggleBtn.addEventListener('click', () => {
     save.settings.shake = save.settings.shake === false;
