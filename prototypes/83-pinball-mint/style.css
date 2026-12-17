@@ -5451,3 +5451,29 @@ html[data-lang="en"] .of-title .look-pic .nt-rank { gap: 0; padding: 0; font-siz
 html[data-lang="en"] .dm-main .nt-rank { font-size: 14px; }
 html[data-lang="en"] .vs-who .name-title.nt-rank { font-size: 10.5px; }
 @media (max-width: 375px) { .vs-who .name-title.nt-rank { font-size: 11px; } html[data-lang="en"] .vs-who .nt-rank > span { display: none; } }
+
+/* ===== 對戰喊話（2026-12-18）：旗子下掛出來的紙條、挑話的木盤 ===== */
+.shout-layer { position: absolute; inset: 0; z-index: 64; overflow: hidden; pointer-events: none; }
+.shout-say { position: absolute; max-width: 62%; padding: 6px 14px 8px; font-family: var(--font-display); font-size: 21px; font-weight: 900; line-height: 1.2; color: #241912; background: #f7ebd2; border: 2.5px solid #160e0a; border-radius: 3px; box-shadow: 0 4px 0 #160e0a; transform-origin: 20% 0; animation: shoutIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3), shoutOut 0.25s 2.5s forwards; }
+.shout-say.s0 { border-left: 8px solid #a82b24; }
+.shout-say.s1 { border-right: 8px solid #24508f; transform-origin: 80% 0; }
+.shout-say::before { content: ''; position: absolute; top: -10px; left: 18px; width: 14px; height: 14px; background: #f7ebd2; border: solid #160e0a; border-width: 2.5px 0 0 2.5px; transform: rotate(45deg); }
+.shout-say.s1::before { left: auto; right: 18px; }
+@keyframes shoutIn { from { transform: translateY(-14px) scale(0.7); opacity: 0; } }
+@keyframes shoutOut { to { opacity: 0; } }
+.shout-pick { position: absolute; left: 50%; width: calc(100% - 44px); max-width: 350px; padding: 10px; background: var(--wood-back) center / 100% 100%; border: 3px solid #160e0a; border-radius: 5px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45); transform: translateX(-50%); pointer-events: auto; }
+.shout-pick.mid { top: 50%; transform: translate(-50%, -50%); }
+.shout-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shout-list button { min-height: 44px; padding: 3px 4px 5px; font-family: var(--font-display); font-size: 18px; font-weight: 900; line-height: 1.15; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 3px; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+.shout-list button:active { transform: translateY(3px); box-shadow: none; }
+html[data-lang="en"] .shout-list button { font-size: 16px; }
+.shout-mute { display: block; min-height: 40px; margin: 6px auto -4px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; color: #f0d8ac; background: none; border: 0; cursor: pointer; }
+.shout-mute.off { color: #f0a08c; }
+.mech-right-btns { display: flex; gap: 6px; }
+.shout-btn:disabled { filter: brightness(0.6) saturate(0.5); }
+.shout-chip { display: flex; align-items: center; gap: 6px; min-height: 42px; margin: 4px auto 0; padding: 3px 16px 5px; font-family: var(--font-display); font-size: 17px; font-weight: 900; color: #241912; background: #e8bd55; border: 2px solid #160e0a; border-radius: 21px; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+.shout-chip .ui-ico { width: 22px; height: 22px; }
+.shout-chip.hidden { display: none; }
+@media (prefers-reduced-motion: reduce) { .shout-say { animation: shoutOut 0.25s 2.5s forwards; } }
+.mech-right-btns:has(.shout-btn:not(.hidden)):has(#restartStageBtn:not(.hidden)) { gap: 3px; }
+.game-view.vs-mode:not(.net-mode) .mech-hud:has(.shout-btn:not(.hidden)) .brass-key { width: 36px; height: 36px; }
