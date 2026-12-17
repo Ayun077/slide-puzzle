@@ -9406,3 +9406,199 @@ html, body {
   0%, 100% { filter: drop-shadow(0 0 3px rgba(212, 72, 72, 0.45)) drop-shadow(0 0 6px rgba(255, 208, 118, 0.35)); }
   50% { filter: drop-shadow(0 0 8px rgba(235, 76, 82, 0.85)) drop-shadow(0 0 14px rgba(255, 218, 132, 0.7)); }
 }
+
+/* =========================================================
+   2026-12-18: 7 High-Impact Polish Features
+   ========================================================= */
+/* 2. Seal-Ready Board Resonance */
+.app-shell.seal-ready-board .kekkai-line {
+  animation: sealReadyLinePulse 1.5s ease-in-out infinite;
+}
+@keyframes sealReadyLinePulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(233, 196, 106, 0.45)); }
+  50% { filter: drop-shadow(0 0 8px rgba(233, 196, 106, 0.95)); }
+}
+.app-shell.seal-ready-board .cast-btn.seal-ready {
+  animation: sealReadyBtnPulse 1.35s ease-in-out infinite;
+}
+@keyframes sealReadyBtnPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(233, 196, 106, 0.55), 0 4px 14px rgba(184, 35, 44, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 0 0 7px rgba(233, 196, 106, 0), 0 6px 20px rgba(233, 196, 106, 0.75); transform: scale(1.03); }
+}
+
+/* 3. Guide Chip & Clue Highlight Ring */
+.tool-chip.guide-chip {
+  border-color: rgba(126, 196, 207, 0.55);
+  color: #bfeef5;
+}
+.tool-chip.guide-chip.hidden {
+  display: none;
+}
+.clue-guide-ring {
+  fill: none;
+  stroke: #7ec4cf;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  animation: guideRingPulse 1.1s ease-in-out infinite;
+}
+@keyframes guideRingPulse {
+  0%, 100% { opacity: 0.95; stroke-width: 3; }
+  50% { opacity: 0.45; stroke-width: 4.5; }
+}
+
+/* 4. Home Trophies */
+.home-trophies {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 5px;
+}
+.home-trophy-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(233, 196, 106, 0.7);
+  background: rgba(24, 30, 48, 0.86);
+  color: #ffe29a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+.home-trophy-btn:active {
+  transform: scale(0.92);
+}
+.home-trophy-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 5. Sealed Yokai Peek */
+.home-yokai-peek {
+  position: absolute;
+  left: -6px;
+  bottom: 58px;
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  animation: yokaiPeekBob 2.8s ease-in-out infinite;
+}
+.home-yokai-peek.hidden {
+  display: none;
+}
+.home-yokai-peek img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(12deg);
+}
+@keyframes yokaiPeekBob {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  50% { transform: translateX(4px) rotate(3deg); }
+}
+
+/* 6. Daily Omikuji Button & Modal */
+.home-omikuji-btn {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 6;
+  width: 34px;
+  height: 40px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1.5px solid #e9c46a;
+  background: linear-gradient(180deg, #9e2a2b 0%, #6d1a1d 100%);
+  color: #fff6dc;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 8px rgba(233, 196, 106, 0.45);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: omikujiSway 2.6s ease-in-out infinite;
+}
+.home-omikuji-btn.hidden {
+  display: none;
+}
+@keyframes omikujiSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.omikuji-card {
+  max-width: 320px;
+  text-align: center;
+}
+.omikuji-body {
+  padding: 10px 6px 14px;
+}
+.omikuji-rank {
+  display: inline-block;
+  padding: 6px 20px;
+  margin-bottom: 10px;
+  border: 2px solid #b8232c;
+  border-radius: 6px;
+  color: #b8232c;
+  background: rgba(184, 35, 44, 0.08);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.omikuji-poem {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #3a2a1a;
+}
+.omikuji-reward {
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(184, 35, 44, 0.1);
+  color: #8f1d24;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.omikuji-cat {
+  margin: 0;
+  font-size: 12.5px;
+  color: #5c4938;
+}
+.omikuji-ok-btn {
+  width: 100%;
+}
+
+/* 7. Board Sumimaru Eager & Celebrate */
+.board-sumimaru.sumi-eager {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 0 5px rgba(233, 196, 106, 0.75));
+  animation: catEagerBounce 1.1s ease-in-out infinite;
+}
+@keyframes catEagerBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2.5px) scale(1.04); }
+}
+.board-sumimaru.sumi-celebrate {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: catCelebrateHop 0.75s ease-in-out infinite;
+}
+@keyframes catCelebrateHop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-6px) rotate(-5deg) scale(1.06); }
+  65% { transform: translateY(-2px) rotate(5deg) scale(1.04); }
+}

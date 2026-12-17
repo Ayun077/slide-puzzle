@@ -1192,6 +1192,7 @@
   if (isCapacitorNative) {
     const sb = document.querySelector('.strip-back');
     if (sb) { sb.style.display = 'none'; }
+    document.documentElement.classList.add('no-strip-back');
   }
 
   function setCgMuted(val) {
@@ -1227,7 +1228,7 @@
         cgAdsAvailable = true;
         if (env !== 'local') {
           const sb = document.querySelector('.strip-back');
-          if (sb) { sb.style.visibility = 'hidden'; sb.style.pointerEvents = 'none'; }
+          if (sb) { sb.style.visibility = 'hidden'; sb.style.pointerEvents = 'none'; document.documentElement.classList.add('no-strip-back'); }
         }
       }
       const cgGame = window.CrazyGames.SDK.game;
@@ -20812,6 +20813,7 @@
   if (stripBack && !location.pathname.includes('83-pinball-mint')) {
     stripBack.style.visibility = 'hidden';
     stripBack.style.pointerEvents = 'none';
+    document.documentElement.classList.add('no-strip-back');
   }
 
   if (!save.playerName) {

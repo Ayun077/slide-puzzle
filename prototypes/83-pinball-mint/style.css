@@ -5552,3 +5552,11 @@ html[data-lang="en"] .shout-list button { font-size: 16px; }
   .game-view .tray-strip .marble-rack > * + * { margin-left: -3px; }
   .game-view .tray-strip .nudge-count { padding: 2px 6px; }
 }
+
+/* 主頁放不下時（2026-12-18）：以前店面卡會被硬壓，御守欄扁成一條線、開始票券躲到暖簾後面；改成只讓風景窗縮，其餘照原高，真的放不下就整頁捲 */
+.hub-content.parlor-layout > .parlor-hero-card { min-height: min-content !important; flex-shrink: 0 !important; }
+.hub-content.parlor-layout > .parlor-hero-card > :not(.parlor-vista-wrap) { flex-shrink: 0; }
+.hub-content.parlor-layout > .home-friends { min-height: 50px; padding-top: 4px; padding-bottom: 4px; }
+/* 作品集／App 裡「返回大廳」被藏起來時，主頁的頂列是空的，整條收掉 */
+html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { display: none; }
+.hub-content.parlor-layout > .parlor-hero-card > .parlor-vista-wrap { flex: 1 1 88px !important; }

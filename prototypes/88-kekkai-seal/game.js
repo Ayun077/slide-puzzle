@@ -270,6 +270,17 @@
   const homeCatBubble = document.getElementById('homeCatBubble');
   const homeCatFurniture = document.getElementById('homeCatFurniture');
   const homeCatGift = document.getElementById('homeCatGift');
+  const homeTrophies = document.getElementById('homeTrophies');
+  const homeYokaiPeek = document.getElementById('homeYokaiPeek');
+  const homeOmikujiBtn = document.getElementById('homeOmikujiBtn');
+  const omikujiOverlay = document.getElementById('omikujiOverlay');
+  const omikujiRank = document.getElementById('omikujiRank');
+  const omikujiPoem = document.getElementById('omikujiPoem');
+  const omikujiReward = document.getElementById('omikujiReward');
+  const omikujiCat = document.getElementById('omikujiCat');
+  const closeOmikujiBtn = document.getElementById('closeOmikujiBtn');
+  const omikujiOkBtn = document.getElementById('omikujiOkBtn');
+  const guideBtn = document.getElementById('guideBtn');
   const homeCatTray = document.getElementById('homeCatTray');
   const catBondPill = document.getElementById('catBondPill');
   const catFeedPop = document.getElementById('catFeedPop');
@@ -429,6 +440,13 @@
   let stageUndoCount = 0;
   let stageCircledSumimaru = false;
   let lastStageMemory = null;
+  let talismanCombo = 0;
+  let talismanComboAt = 0;
+  let wasSealReady = false;
+  let guideClueKey = null;
+  let guideClueTimer = null;
+  let consecutiveCastFails = 0;
+  let activePeekYokai = null;
   meta.lastVisitAt = Date.now();
   saveMeta();
   migrateLegacyProgress();
@@ -544,7 +562,7 @@
       magatama: 0,
       shrine: { stele: 0, shoin: 0, kura: 0, ema: 0 },
       items: { revive: 0, katashiro: 0, kagami: 0, shio: 0, dango: 0, catnip: 0 },
-      cat: { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' },
+      cat: { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '', peekDate: '', peekCount: 0 },
       daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [] },
       // lamps：曾點亮到第幾盞（決定可選的出發點）；paid：今天哪幾夜領過；run：走到一半的那一趟（night.js 的狀態）
       // tier：開放到幾更；partnerLamps：跟每隻搭檔點過幾盞燈；fuStat：夜符解鎖進度；fuSeen：帶過哪些夜符
@@ -560,7 +578,8 @@
       clients: [], // 已領過謝禮的委託人
       perks: { noAds: false },
       paidTokens: [], // 已入帳的勾玉交易代碼（最近 30 筆），補發時用來去重
-      lastVisitAt: 0
+      lastVisitAt: 0,
+      omikuji: { date: '', rank: '', buff: '', used: false }
     };
     try {
       const raw = localStorage.getItem(META_KEY);
@@ -597,7 +616,8 @@
         clients: Array.isArray(parsed.clients) ? parsed.clients : [],
         perks: { noAds: !!(parsed.perks && parsed.perks.noAds) },
         paidTokens: Array.isArray(parsed.paidTokens) ? parsed.paidTokens.slice(-PAID_TOKENS_MAX) : [],
-        lastVisitAt: Number(parsed.lastVisitAt) || 0
+        lastVisitAt: Number(parsed.lastVisitAt) || 0,
+        omikuji: { ...def.omikuji, ...(parsed.omikuji || {}) }
       };
     } catch {
       return def;
@@ -651,7 +671,8 @@
     // 前 5 話還在學規則：天眼通不限次數
     if (isStoryMode() && currentLevelIdx < 5) return 99;
     const extra = (buff && buff.left > 0 && (buff.type === 'freeHint' || buff.type === 'double')) ? 1 : 0;
-    return BASE_FREE_HINTS + extra + (isEndlessMode ? endlessRun.night.freeHint || 0 : 0);
+    const omikujiExtra = (meta.omikuji && meta.omikuji.date === getTodayKey() && meta.omikuji.buff === 'extraHint') ? 1 : 0;
+    return BASE_FREE_HINTS + extra + omikujiExtra + (isEndlessMode ? endlessRun.night.freeHint || 0 : 0);
   }
 
   function getCatBondInfo() {
@@ -1321,13 +1342,20 @@
     stageStartAt = Date.now();
     stageUndoCount = 0;
     stageCircledSumimaru = false;
+    talismanCombo = 0;
+    talismanComboAt = 0;
+    wasSealReady = false;
+    guideClueKey = null;
+    clearTimeout(guideClueTimer);
+    consecutiveCastFails = 0;
+    if (guideBtn) guideBtn.classList.toggle('hidden', isDrill() || isBlindCast());
     if (hintBtn) hintBtn.classList.remove('stuck-glow');
     if (shareDailyBtn) shareDailyBtn.classList.add('hidden');
     if (!isEndlessMode && !isDrill() && !isCatalogMode) restoreBoardDraft();
     updateUndoBtn();
 
     document.body.classList.remove('purified-mode');
-    appShell.classList.remove('purified', 'loop-resonant');
+    appShell.classList.remove('purified', 'loop-resonant', 'seal-ready-board');
     victoryOverlay.classList.remove('open');
     failOverlay.classList.remove('open');
     closeNightResult();
@@ -1667,6 +1695,7 @@
     const height = rows * CELL + PAD * 2;
     boardSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     boardSvg.innerHTML = '';
+    let freshStamps = 0;
 
     const evalRes = evaluateBoard();
     const { H, V, adj, hasEdges, singleLoop, loopIssue, enclosedCells, enclosedCats, trappedCats, solved, spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken, talismanOk, talismanTotal, statusText, statusClass } = evalRes;
@@ -1675,8 +1704,15 @@
     const castOk = !isWon && (!isDrill() || drillGoalMet());
     castBtn.classList.toggle('loop-ready', hasEdges && singleLoop && castOk);
     const blind = isBlindCast();
-    castBtn.classList.toggle('seal-ready', solved && castOk && !blind);
+    const isSealReadyNow = solved && castOk && !blind;
+    castBtn.classList.toggle('seal-ready', isSealReadyNow);
     appShell.classList.toggle('loop-resonant', hasEdges && singleLoop);
+    appShell.classList.toggle('seal-ready-board', isSealReadyNow);
+    if (isSealReadyNow && !wasSealReady && rippleCell) {
+      if (Audio && Audio.playSealReady) Audio.playSealReady();
+      triggerHaptic([12, 24, 14]);
+    }
+    wasSealReady = isSealReadyNow;
     if (sealChecklist) sealChecklist.classList.toggle('hidden', blind);
     if (sealChecklist && !blind) {
       const loopLbl = !hasEdges || singleLoop
@@ -1875,9 +1911,15 @@
           const isSumimaru = first && first[0] === r && first[1] === c;
           const catTrapped = st === 1 || enclosedCells.has(`${r},${c}`);
           const catPoked = pokedCatKey === `${r},${c}`;
-          cellGroup.appendChild(isSumimaru
+          const catNode = isSumimaru
             ? createCatIcon(x + CELL / 2, y + CELL / 2, catTrapped, vermCol, goldCol, bgShellCol, catPoked)
-            : createPaperCatIcon(x + CELL / 2, y + CELL / 2, catTrapped, vermCol, goldCol, bgShellCol, catPoked));
+            : createPaperCatIcon(x + CELL / 2, y + CELL / 2, catTrapped, vermCol, goldCol, bgShellCol, catPoked);
+          if (isSumimaru) {
+            const sumiEager = !isWon && !blind && talismanTotal > 0 && talismanOk > 0 && (talismanTotal - talismanOk) <= 2 && !catTrapped;
+            catNode.classList.toggle('sumi-eager', sumiEager);
+            catNode.classList.toggle('sumi-celebrate', isWon);
+          }
+          cellGroup.appendChild(catNode);
         }
 
         // Clue numbers & Fox-mask liar
@@ -1904,7 +1946,10 @@
           // 數字寫在符紙上：符紙要吸到剛好這麼多條紅線才會生效（蓋上朱印）
           const fudaKey = `${lvl.id}:${r},${c}`;
           const fresh = clueCls === 'clue-satisfied' && !fudaStampedPrev.has(fudaKey);
-          if (fresh && rippleCell) triggerHaptic(10);
+          if (fresh && rippleCell) {
+            triggerHaptic(10);
+            freshStamps++;
+          }
           if (clueCls === 'clue-satisfied') fudaStampedNow.add(fudaKey);
           const tiltAngle = (((r * 11 + c * 17 + (Number(lvl.id) || 1) * 5) % 13) - 6) * 0.5; // 每日／夜巡的 id 是字串，當成 1
           const fudaWrap = createSvgEl('g', {
@@ -1942,6 +1987,12 @@
               class: 'clue-strike', 'pointer-events': 'none'
             }));
           }
+          if (guideClueKey === `${r},${c}` && !isWon) {
+            cellGroup.appendChild(createSvgEl('rect', {
+              x: x + 3, y: y + 3, width: CELL - 6, height: CELL - 6, rx: 6,
+              class: 'clue-guide-ring', 'pointer-events': 'none'
+            }));
+          }
         }
       }
     }
@@ -1959,6 +2010,12 @@
     }
     boardSvg.appendChild(inkGridGroup);
     fudaStampedPrev = fudaStampedNow;
+    if (freshStamps > 0 && rippleCell && !isWon && !blind) {
+      if (Date.now() - talismanComboAt > 2600) talismanCombo = 0;
+      talismanComboAt = Date.now();
+      if (Audio && Audio.playTalismanChime) Audio.playTalismanChime(talismanCombo);
+      talismanCombo = Math.min(6, talismanCombo + 1);
+    }
 
     // 結緣符：紅繩相連的兩格同內同外；斷緣符：繩子中間斷開，兩格一內一外
     if ((lvl.links || []).length) {
@@ -3671,10 +3728,13 @@
       return;
     }
     if (res.solved) {
+      consecutiveCastFails = 0;
       finishCoach();
       triggerVictory();
       return;
     }
+
+    consecutiveCastFails++;
 
     // 紅線還沒閉合時發動不扣分也不扣靈火
     if (!res.hasEdges || !res.singleLoop) {
@@ -3725,6 +3785,13 @@
       saveMeta();
     } else {
       showHintToast(`墨丸：「${res.failReason}」`);
+    }
+    if (consecutiveCastFails >= 2 && !isDrill() && !isBlindCast()) {
+      setTimeout(() => {
+        if (!isWon && !appShell.classList.contains('hidden')) {
+          showHintToast('墨丸：「別急，點一下『指路』讓本貓幫你找突破口！」');
+        }
+      }, 2400);
     }
     if (missCount >= 2 && !coachLv && catDialogueBar && catDialogueText) {
       const comfort = [
@@ -4244,6 +4311,10 @@
       catBuff.left -= 1;
       if (catBuff.left <= 0) meta.cat.buff = null;
     }
+    if (meta.omikuji && meta.omikuji.date === today && meta.omikuji.buff === 'magaBoost' && !meta.omikuji.used && base > 0) {
+      base += Math.round(base * 0.25);
+      meta.omikuji.used = true;
+    }
     const earned = base;
     if (isEndlessMode) {
       endlessRun.pot += earned - nightRes.pay; // 墨丸零食的加成也放進袋子
@@ -4572,7 +4643,7 @@
       'victoryOverlay', 'failOverlay', 'rulesOverlay', 'levelsOverlay',
       'shrineOverlay', 'stampOverlay', 'nightOverlay', 'nightHowOverlay',
       'partnerOverlay', 'fuBookOverlay', 'lampOverlay', 'dawnOverlay',
-      'fuOverlay', 'forkOverlay'
+      'fuOverlay', 'forkOverlay', 'omikujiOverlay'
     ];
     ids.forEach((id) => {
       const el = document.getElementById(id);
@@ -5694,6 +5765,8 @@
     updateCatTrayUI();
     updateHomeCoach();
     updateHomeCatGift();
+    renderHomeTrophies();
+    updateHomeOmikujiBtn();
     if (homeCaseCat) homeCaseCat.classList.toggle('second-key-glow', clearedSet.size >= 30 || !!(meta.endless && meta.endless.run));
     renderHomeFurniture();
     syncSumimaruAccessories();
@@ -6146,6 +6219,213 @@
       showHomeCatLine(`「哼，剛才在巷口撿到這幾顆勾玉（+${bonus}），拿去買罐頭……不對，拿去充公用！」`);
     });
   }
+
+  // ---------- 3. 墨丸指路（免費邏輯提示） ----------
+  function findGuideClue(lvl) {
+    if (!lvl || !lvl.clues) return null;
+    const { rows, cols } = lvl;
+    const { H, V } = extractBoundary(grid, rows, cols);
+    const unsatisfied = [];
+    for (const cl of lvl.clues) {
+      if (cl.liar) continue;
+      const cnt = countCellEdges(H, V, cl.r, cl.c);
+      if (cnt !== cl.val) unsatisfied.push(cl);
+    }
+    const zeroClue = unsatisfied.find((cl) => cl.val === 0);
+    if (zeroClue) {
+      return { r: zeroClue.r, c: zeroClue.c, msg: '墨丸指路：「先看這張 0 號符紙！它周圍 4 格都不能進紅線，先標成圈外。」' };
+    }
+    const highClue = unsatisfied.find((cl) => cl.val >= 3);
+    if (highClue) {
+      return { r: highClue.r, c: highClue.c, msg: '墨丸指路：「看看這張高數字符紙，它周圍幾乎全得貼著紅線喔！」' };
+    }
+    if (unsatisfied.length) {
+      const pick = findHintCandidate(lvl);
+      let best = unsatisfied[0];
+      if (pick) {
+        let bestD = Infinity;
+        for (const cl of unsatisfied) {
+          const d = Math.abs(cl.r - pick.r) + Math.abs(cl.c - pick.c);
+          if (d < bestD) { bestD = d; best = cl; }
+        }
+      }
+      return { r: best.r, c: best.c, msg: '墨丸指路：「從這張還沒蓋章的符紙下手，數數它還差幾條紅線！」' };
+    }
+    return { r: -1, c: -1, msg: '墨丸指路：「符紙都對上了！檢查一下紅線有沒有連成一整塊，或直接發動結界！」' };
+  }
+
+  if (guideBtn) {
+    guideBtn.addEventListener('click', () => {
+      if (isWon || !activeLevel || isDrill() || isBlindCast()) return;
+      const g = findGuideClue(activeLevel);
+      if (!g) return;
+      guideClueKey = g.r >= 0 ? `${g.r},${g.c}` : null;
+      clearTimeout(guideClueTimer);
+      if (guideClueKey) {
+        guideClueTimer = setTimeout(() => {
+          guideClueKey = null;
+          if (activeLevel && !isWon) renderBoard();
+        }, 4500);
+      }
+      if (Audio && Audio.playSafe) Audio.playSafe();
+      showHintToast(g.msg);
+      renderBoard();
+    });
+  }
+
+  // ---------- 4. 事務所破案紀念（Trophy Room） ----------
+  const HOME_TROPHIES = [
+    {
+      ch: 1, id: 'ticket', label: '末班車舊車票',
+      line: '「卷一的末班車車票，被你釘在牆上當紀念了。那晚月台冷得要命呢。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M9 7v10M13 10h4M13 14h3"/></svg>'
+    },
+    {
+      ch: 2, id: 'omamori', label: '小鈴的晴天御守',
+      line: '「小鈴送的晴天御守！自從掛上這個，事務所屋頂都沒再漏水了。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 5h8l2 4v10H6V9l2-4z"/><path d="M9 9h6M12 12v4"/></svg>'
+    },
+    {
+      ch: 3, id: 'foxmask', label: '稻荷小狐面',
+      line: '「稻荷巷帶回來的小狐面。半夜盯著它看久了，總覺得它在偷笑。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7l3 3h8l3-3v6c0 4-3 7-7 8-4-1-7-4-7-8V7z"/><path d="M9 13l1.5 1M15 13l-1.5 1"/></svg>'
+    },
+    {
+      ch: 4, id: 'bookseal', label: '百鬼錄解封印',
+      line: '「《百鬼錄》的古封印解開以後，書頁偶爾還會自己發出微光呢。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h11a2 2 0 012 2v14H6a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M8 4v16M11 10l3 3m0-3l-3 3"/></svg>'
+    }
+  ];
+
+  function renderHomeTrophies() {
+    if (!homeTrophies) return;
+    const unlocked = HOME_TROPHIES.filter((t) => chapterDone(t.ch));
+    homeTrophies.replaceChildren(...unlocked.map((t) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'home-trophy-btn';
+      btn.title = t.label;
+      btn.setAttribute('aria-label', t.label);
+      btn.innerHTML = t.svg;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (Audio && Audio.playSafe) Audio.playSafe();
+        showHomeCatLine(t.line);
+      });
+      return btn;
+    }));
+  }
+
+  // ---------- 5. 已收服小妖怪客串探頭 ----------
+  function updateHomeYokaiPeek() {
+    if (!homeYokaiPeek) return;
+    const sealed = Array.from(getSealedYokaiIds());
+    const today = getTodayKey();
+    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '', peekDate: '', peekCount: 0 };
+    if (meta.cat.peekDate !== today) {
+      meta.cat.peekDate = today;
+      meta.cat.peekCount = 0;
+    }
+    const candidates = ['kappa', 'zashiki', 'chochin', 'kasa', 'tanuki', 'nekomata']
+      .filter((id) => sealed.includes(id) && YOKAI_BY_ID[id] && YOKAI_BY_ID[id].img)
+      .concat(sealed.filter((id) => YOKAI_BY_ID[id] && YOKAI_BY_ID[id].img));
+    const unique = Array.from(new Set(candidates));
+    const shouldShow = unique.length > 0 && meta.cat.peekCount < 3 && (meta.cat.peekCount === 0 || Math.random() < 0.5);
+    if (!shouldShow) {
+      activePeekYokai = null;
+      homeYokaiPeek.classList.add('hidden');
+      return;
+    }
+    const pickId = unique[Math.floor(Math.random() * unique.length)];
+    const y = YOKAI_BY_ID[pickId];
+    activePeekYokai = y;
+    homeYokaiPeek.innerHTML = `<img src="${y.img}" alt="${y.name}" />`;
+    homeYokaiPeek.setAttribute('aria-label', y.name);
+    homeYokaiPeek.classList.remove('hidden');
+  }
+
+  if (homeYokaiPeek) {
+    homeYokaiPeek.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!activePeekYokai) return;
+      const y = activePeekYokai;
+      activePeekYokai = null;
+      homeYokaiPeek.classList.add('hidden');
+      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '', peekDate: '', peekCount: 0 };
+      meta.cat.peekDate = getTodayKey();
+      meta.cat.peekCount = (meta.cat.peekCount || 0) + 1;
+      meta.magatama += 3;
+      saveMeta();
+      updateHomeUI();
+      if (Audio && Audio.playSafe) Audio.playSafe();
+      spawnCatFloatIcon('+3✦', homeYokaiPeek);
+      showHomeCatLine(`「喂！${y.name}，別從書櫃後面偷看本貓的柴魚片！（撿回勾玉 +3）」`);
+    });
+  }
+
+  // ---------- 6. 每日百鬼御神籤 ----------
+  const OMIKUJI_POOL = [
+    {
+      rank: '大吉', buff: 'magaBoost', magatama: 15,
+      poem: '月朗風清，紅線一牽即合。',
+      reward: '即時獲得 勾玉 +15｜今日首場結案勾玉 +25%',
+      cat: '「大吉！快摸摸本貓的肉球沾沾喜氣！」'
+    },
+    {
+      rank: '中吉', buff: 'extraHint', magatama: 10,
+      poem: '紙燈引路，迷霧自散三分。',
+      reward: '即時獲得 勾玉 +10｜今日免費多 1 次天眼通',
+      cat: '「中吉也不錯，今天解謎手感應該挺順喔。」'
+    },
+    {
+      rank: '吉', buff: 'extraHint', magatama: 8,
+      poem: '夜巡平穩，按步就班自能收妖。',
+      reward: '即時獲得 勾玉 +8｜今日免費多 1 次天眼通',
+      cat: '「平平安安就是吉，慢慢推別心急。」'
+    },
+    {
+      rank: '小吉', buff: 'bond', magatama: 8, bond: 2,
+      poem: '微風拂鈴，小妖皆躲在暗處打盹。',
+      reward: '即時獲得 勾玉 +8｜墨丸羈絆 +2',
+      cat: '「小吉的話……剛好適合多摸本貓兩下！」'
+    },
+    {
+      rank: '凶', buff: 'shio', magatama: 0, shio: 1,
+      poem: '黑霧壓簷，行夜當慎防偽符。',
+      reward: '獲得 淨鹽 ×1（驅邪壓驚）',
+      cat: '「抽到凶了！別怕，本貓多塞你一包淨鹽壓壓驚。」'
+    }
+  ];
+
+  function updateHomeOmikujiBtn() {
+    if (!homeOmikujiBtn) return;
+    const drawnToday = meta.omikuji && meta.omikuji.date === getTodayKey();
+    homeOmikujiBtn.classList.toggle('hidden', drawnToday);
+  }
+
+  if (homeOmikujiBtn) {
+    homeOmikujiBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const today = getTodayKey();
+      if (meta.omikuji && meta.omikuji.date === today) return;
+      const pick = OMIKUJI_POOL[Math.floor(Math.random() * OMIKUJI_POOL.length)];
+      meta.omikuji = { date: today, rank: pick.rank, buff: pick.buff, used: false };
+      if (pick.magatama) meta.magatama += pick.magatama;
+      if (pick.bond) addCatBond(pick.bond, 'play');
+      if (pick.shio) meta.items.shio = (meta.items.shio || 0) + pick.shio;
+      saveMeta();
+      updateHomeUI();
+      if (Audio && Audio.playHint) Audio.playHint();
+      if (omikujiRank) omikujiRank.textContent = pick.rank;
+      if (omikujiPoem) omikujiPoem.textContent = pick.poem;
+      if (omikujiReward) omikujiReward.textContent = pick.reward;
+      if (omikujiCat) omikujiCat.textContent = pick.cat;
+      if (omikujiOverlay) omikujiOverlay.classList.add('open');
+    });
+  }
+  if (closeOmikujiBtn) closeOmikujiBtn.addEventListener('click', () => omikujiOverlay && omikujiOverlay.classList.remove('open'));
+  if (omikujiOkBtn) omikujiOkBtn.addEventListener('click', () => omikujiOverlay && omikujiOverlay.classList.remove('open'));
+  if (omikujiOverlay) omikujiOverlay.addEventListener('click', (e) => { if (e.target === omikujiOverlay) omikujiOverlay.classList.remove('open'); });
 
   function updateHomeCatBubble(isPoke = false, zone = '') {
     if (!homeCatBubble) return;
@@ -7456,6 +7736,7 @@
     closeNightResult();
     document.body.classList.remove('purified-mode');
     updateHomeUI();
+    updateHomeYokaiPeek();
     updateHomeCatBubble(false);
     if (Audio && typeof Audio.setBgmTrack === 'function') {
       Audio.setBgmTrack(homeTrack());
