@@ -46,7 +46,10 @@ func _build() -> void:
 		add_child(sg)
 		return
 	# 2026-12-15 開發者：「設定的介面優化」→ 一列一件事，開關改成左右滑的樣子，不寫「開／關」和音量數字
-	for spec in [["音效", "sound", "sfx_vol"], ["音樂", "music", "music_vol"], ["震動", "vibration", ""], ["色弱標記", "colorblind", ""]]:
+	var items := [["音效", "sound", "sfx_vol"], ["音樂", "music", "music_vol"], ["震動", "vibration", ""], ["色弱標記", "colorblind", ""], ["思考提示", "idle_hint", ""]]
+	if not load("res://scripts/core/release.gd").PORTAL:
+		items.append(["每日提醒", "notify", ""])
+	for spec in items:
 		var key := String(spec[1])
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 18)
@@ -109,6 +112,8 @@ func _toggle(key: String) -> void:
 	st[key] = not bool(st.get(key, def))
 	ABoardView.colorblind = bool(st.get("colorblind", false))
 	SaveData.save_data()
+	if key == "notify":
+		load("res://scripts/core/local_notify.gd").sync_os(SaveData.store, SaveData.today())
 	Sfx.refresh_music()
 	_build()
 	changed.emit()

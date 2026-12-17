@@ -31,6 +31,7 @@ var bump_block := -1
 var bump_offset := Vector2.ZERO
 var hint_block := -1
 var hint_pulse := false              # 新手引導：提示方塊外圍加一圈會閃動的粗框（2026-11-26：細框太容易錯過）
+var nudge_block := -1                # 思考微提示：柔和閃動
 var pressed_block := -1              # 按住中的方塊（顯示路線）
 var offsets := {}                    # 推動動畫：方塊 → 位移（像素）
 var input_enabled := true
@@ -41,9 +42,9 @@ var _t := 0.0
 
 
 func _process(delta: float) -> void:
-	if night or (hint_pulse and hint_block >= 0):
+	if night or (hint_pulse and hint_block >= 0) or nudge_block >= 0:
 		_t += delta
-		queue_redraw()  # 火光閃爍／新手引導的提示框閃動
+		queue_redraw()  # 火光閃爍／新手引導的提示框閃動／思考微提示
 
 
 ## 這一格有沒有被照亮：營火在盤面最下方中間、提燈跟著最後點的方塊
@@ -88,6 +89,7 @@ func setup(b: ABoard, max_size: Vector2, pal: Array[Color]) -> void:
 	custom_minimum_size = Vector2(b.width, b.height) * cell
 	size = custom_minimum_size
 	pressed_block = -1
+	nudge_block = -1
 	queue_redraw()
 
 
@@ -130,7 +132,10 @@ func _draw() -> void:
 			r.position += offsets[i]
 		if i == pressed_block:
 			r = r.grow(cell * 0.05)
-			r.position.y -= cell * 0.06
+			r.position.y -= cell * (0.14 if cell < 84.0 else 0.06)
+		elif i == nudge_block and hint_block < 0:
+			var nk := 0.5 + 0.5 * sin(_t * 4.5)
+			r = r.grow(cell * 0.03 * nk)
 		var lantern := board.is_goal_block(i)
 		if night and not is_lit(Vector2(board.pos[i])) and not lantern:  # 燈籠方塊自己會發光
 			draw_block(self, r, Color("#3a3f5c"), -1 if board.is_hidden(i) else board.current_dir(i), i == hint_block or i == pressed_block, "wood")  # 暗處只看得到形狀和箭頭
@@ -141,6 +146,9 @@ func _draw() -> void:
 			var k := 0.5 + 0.5 * sin(_t * 6.0)
 			var ring := r.grow(cell * (0.06 + 0.06 * k))
 			draw_rect(ring, Color(1.0, 0.85, 0.25, 0.55 + 0.45 * k), false, maxf(4.0, cell * 0.09))
+		elif i == nudge_block and hint_block < 0:
+			var nk := 0.5 + 0.5 * sin(_t * 4.5)
+			draw_rect(r.grow(cell * 0.04), Color(1.0, 0.94, 0.72, 0.35 + 0.35 * nk), false, maxf(3.0, cell * 0.06))
 		if not board.is_hidden(i) and board.kind[i] != ABoard.Kind.RAINBOW:
 			draw_cb_mark(self, r, color_of(i), board.current_color(i))
 		draw_badge(self, r, board, i, palette)
@@ -150,6 +158,17 @@ func _draw() -> void:
 	_draw_ties()
 	if board.gravity:
 		_draw_gravity_marks()
+	# 密集盤面大拇指防遮擋：按住時在方塊上方（拇指外）浮出迷你方向預覽
+	if pressed_block >= 0 and cell < 84.0 and board.is_alive(pressed_block) and not board.is_hidden(pressed_block):
+		var br := cell_rect(board.pos[pressed_block])
+		var sz := 46.0
+		var py := maxf(24.0, br.position.y - sz - 8.0)
+		var px := clampf(br.get_center().x - sz * 0.5, 4.0, size.x - sz - 4.0)
+		var pr := Rect2(px, py, sz, sz)
+		draw_rect(pr.grow(3.0), Color(0.92, 0.35, 0.28, 0.9) if board.blocker_of(pressed_block) >= 0 else Color(0.23, 0.14, 0.08, 0.75))
+		draw_block(self, pr, color_of(pressed_block), board.current_dir(pressed_block), false)
+		if board.kind[pressed_block] != ABoard.Kind.RAINBOW:
+			draw_cb_mark(self, pr, color_of(pressed_block), board.current_color(pressed_block))
 
 
 ## 森林探險的山路（2026-11-25）：那一行鋪上淡淡的土色＋兩側虛線，上下各一個小旗子

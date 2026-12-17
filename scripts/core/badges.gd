@@ -19,12 +19,25 @@ static func pass_claimable(store, date: String) -> bool:
 	return false
 
 
-## 小木屋：只有拿到還沒聽過的新唱片才亮。
-## （2026-11-26 開發者：拿掉「池塘還能釣魚」— 釣魚次數每天重置，紅點會天天亮著，變成在催玩家）
+## 第一次存夠金幣買家具（80+）：亮一次溫柔提示完成「拆圖賺錢 → 買家具」閉環
+static func cabin_first_buy(store) -> bool:
+	if not Unlocks.is_open(store, "cabin") or Unlocks.cleared_count(store) < 1:
+		return false
+	if "first_furniture_tip" in (store.data.get("seen_intro", []) as Array):
+		return false
+	if store.gold() < 80:
+		return false
+	var CI = load("res://scripts/core/cabin_items.gd")
+	var starter: Array = store.defaults()["cabin"]
+	for it: Dictionary in CI.ITEMS:
+		if int(it.get("price", 0)) > 0 and not (it["id"] in starter) and store.owns(String(it["id"])):
+			return false
+	return true
+
+
+## 小木屋：信箱未讀或第一次存夠金幣買家具時亮紅點
 static func cabin_ready(store, _date: String) -> bool:
-	# 2026-12-02 開發者：「左上角的紅點消不掉」→ 新唱片不再算（要到主頁上方音樂盒才消，音樂盒按鈕自己會變紅）
-	# 2026-12-01 信箱搬進營地：有沒讀的信就亮（採收每天重來，不亮，免得天天催）
-	return int(store.data.get("visitors", {}).get("unread", 0)) > 0
+	return int(store.data.get("visitors", {}).get("unread", 0)) > 0 or cabin_first_buy(store)
 
 
 static func gallery_claimable(store) -> bool:

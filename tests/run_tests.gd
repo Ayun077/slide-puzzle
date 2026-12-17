@@ -101,6 +101,7 @@ func _init() -> void:
 	_run("連消改版：串滑出、連鎖、連擊（第四版規則）", _test_combo_proto)
 	_run("關卡排行：用時減連消加分、只列前 10 名", _test_chain_rank)
 	_run("手遊邏輯健檢：原子存檔、托盤旗標、訪客、無限續玩", _test_mobile_audit)
+	_run("成長與手感升級：連勝保底、評分引導、推播、自動收尾、首購提示", _test_growth_polish)
 	_run("試玩回饋 12-17：托盤提示、斷行、星星獎勵、家具小圖", _test_playtest_1217)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -3845,3 +3846,59 @@ func _test_mobile_audit() -> void:
 	# 5. Android 分享連結
 	var Rel = load("res://scripts/core/release.gd")
 	check(Rel.PLAY_URL.begins_with("https://play.google.com/") and Rel.share_url() != "", "分享連結函式正常")
+
+
+## 2026-12-18 成長與手感升級測試
+func _test_growth_polish() -> void:
+	var WS = load("res://scripts/core/win_streak.gd")
+	var RP = load("res://scripts/core/review_prompt.gd")
+	var LN = load("res://scripts/core/local_notify.gd")
+	var BG = load("res://scripts/core/badges.gd")
+	var st := SaveStore.new()
+
+	# 1. 主線連勝與同關連敗保底
+	for k in 5:
+		WS.on_win(st, "a", k + 1)
+	var pk: Dictionary = WS.perks(st)
+	check(WS.count(st) == 5 and int(pk["undo"]) == 1 and bool(pk["guard"]) and int(pk["hint"]) == 1, "5 連勝享有撤銷、護盾、提示福利")
+	WS.on_fail(st, "a", 6)
+	WS.on_fail(st, "a", 6)
+	check(WS.count(st) == 0 and not WS.pity_hint(st, "a", 6), "連敗 2 次尚未觸發保底")
+	WS.on_fail(st, "a", 6)
+	check(WS.pity_hint(st, "a", 6) and not WS.pity_hint(st, "a", 7), "同關連敗 3 次觸發免費提示保底")
+	WS.on_win(st, "a", 6)
+	check(not WS.pity_hint(st, "a", 6) and WS.count(st) == 1, "過關後清除保底並重新累計連勝")
+
+	# 2. 高光評分引導
+	check(not RP.should_ask(st, "a", 5, false, "2026-12-18"), "第 5 關一般關卡不跳評分")
+	check(RP.should_ask(st, "a", 10, false, "2026-12-18"), "打倒第 10 關頭目觸發評分引導")
+	RP.mark_asked(st, "2026-12-18")
+	check(not RP.should_ask(st, "a", 25, true, "2026-12-18"), "同一天不重複詢問評分")
+	RP.mark_asked(st, "2026-12-19")
+	check(not RP.should_ask(st, "a", 25, true, "2026-12-20"), "超過終生上限 2 次不再詢問")
+
+	# 3. 本機推播提醒
+	check(not LN.next_plan(st, "2026-12-18").is_empty(), "開啟通知時產生隔日提醒")
+	st.data["settings"]["notify"] = false
+	check(LN.next_plan(st, "2026-12-18").is_empty(), "關閉通知時回傳空計畫")
+
+	# 4. 尾盤自動連飛收尾
+	var ab := ABoard.new()
+	ab.load_level({"width": 3, "height": 2, "colors": 3, "blocks": [
+		[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0],
+	]})
+	var auto: Array[int] = ab.auto_finish_order()
+	check(auto.size() == 3, "剩 3 塊且路通時可自動收尾")
+	var ab_lock := ABoard.new()
+	ab_lock.load_level({"width": 3, "height": 2, "colors": 3, "blocks": [
+		[0, 0, 0, 0, ABoard.Kind.KEY, 1], [1, 0, 0, 0, ABoard.Kind.LOCK, 1], [2, 0, 0, 0],
+	]})
+	check(ab_lock.auto_finish_order().is_empty(), "有鎖鑰特殊方塊時不觸發自動收尾")
+
+	# 5. 第一次存夠金幣買家具提示
+	var st_buy := SaveStore.new()
+	st_buy.mark_cleared("a", 1, 3)
+	st_buy.add_gold(100)
+	check(BG.cabin_first_buy(st_buy), "過第 1 關且金幣>=80 未買過家具時亮首購提示")
+	st_buy.buy("rug", 90)
+	check(not BG.cabin_first_buy(st_buy), "買過第一件家具後不再亮首購提示")

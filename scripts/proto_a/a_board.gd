@@ -755,3 +755,54 @@ static func run_of(buf: Array[int], c: int, rule: String, left: bool = false) ->
 			break
 		r += 1
 	return r
+
+
+## 尾盤自動連飛收尾：剩下 <= 6 塊、無特殊機制且必定可清盤時，回傳依序點擊的方塊編號；否則回傳 []
+func auto_finish_order() -> Array[int]:
+	var out: Array[int] = []
+	var rem := remaining()
+	if state != State.PLAYING or rem <= 0 or rem > 6 or gravity or not goal.is_empty():
+		return out
+	for i in pos.size():
+		if is_alive(i) and not (kind[i] in [Kind.NORMAL, Kind.RAINBOW]):
+			return out
+	var sim = get_script().new()
+	sim.width = width
+	sim.height = height
+	sim.num_colors = num_colors
+	sim.buffer_rule = buffer_rule
+	sim.pos = pos.duplicate()
+	sim.color = color.duplicate()
+	sim.dir = dir.duplicate()
+	sim.kind = kind.duplicate()
+	sim.param = param.duplicate()
+	sim.path_mask = path_mask.duplicate()
+	sim.path4 = path4.duplicate()
+	sim.lock_need = lock_need.duplicate()
+	sim.partner = partner.duplicate()
+	sim.home = home.duplicate()
+	sim.alive = alive
+	sim.buffer = buffer.duplicate()
+	sim.capacity = capacity
+	sim.hearts = hearts
+	sim.state = State.PLAYING
+	sim.train_exit = train_exit
+	for _step in 6:
+		if sim.state != State.PLAYING:
+			break
+		var pick := -1
+		for i in sim.pos.size():
+			if not sim.can_exit(i):
+				continue
+			if sim.kind[i] == Kind.RAINBOW or sim.current_color(i) in sim.buffer:
+				pick = i
+				break
+			if pick < 0:
+				pick = i
+		if pick < 0:
+			return []
+		var res: Dictionary = sim.tap(pick)
+		if String(res.get("type", "")) != "exit":
+			return []
+		out.append(pick)
+	return out if sim.state == State.WON else ([] as Array[int])

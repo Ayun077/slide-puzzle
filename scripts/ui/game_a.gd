@@ -32,6 +32,9 @@ const Goals = preload("res://scripts/core/goals.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const StarRewards = preload("res://scripts/core/star_rewards.gd")
 const CampGrowth = preload("res://scripts/core/camp_growth.gd")
+const WinStreak = preload("res://scripts/core/win_streak.gd")
+const ReviewPrompt = preload("res://scripts/core/review_prompt.gd")
+const LocalNotify = preload("res://scripts/core/local_notify.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -114,6 +117,8 @@ var _wait_tap := false
 var _chain_on := false  # 主線才算連消加分   # 不倒數的關（2026-12-08）：點第一塊方塊才開始計時
 var _bg_pause_at := 0    # 切後台／失焦／休息提醒時的暫停時刻
 var _confirm_open := false
+var _idle_t := 0.0       # 思考微提示計時
+var _won_streak := 0     # 本局過關後的連勝數
 
 
 func _ready() -> void:
@@ -377,6 +382,9 @@ func _set_tool(b: Button, text: String, disabled: bool) -> void:
 
 ## 開始一次挑戰：主線關卡同一關每天只能挑戰 3 次（進入關卡或重來都算一次），用完可以看廣告多一次
 func request_start() -> void:
+	if board != null and board.state == ABoard.State.LOST and not (is_custom or is_daily or is_night or is_tower or is_fest or is_endless or is_push):
+		WinStreak.on_fail(SaveData.store, proto, level_no)
+		SaveData.save_data()
 	_ad_due = false  # 過關後按「重來」：這次不播插頁廣告，也不會留到關卡中途離開時才播
 	if is_daily:
 		if SaveData.use_daily_try(String(Session.daily["date"])):
@@ -423,6 +431,8 @@ func start() -> void:
 	_ending = false
 	_bg_pause_at = 0
 	_confirm_open = false
+	_idle_t = 0.0
+	_won_streak = 0
 	ABoardView.skin = String(SaveData.store.data["shop"].get("skin", "wood"))
 	ABoardView.tray = String(SaveData.store.data["shop"].get("tray", "tray_wood"))
 	ABoardView.colorblind = bool(SaveData.store.data["settings"].get("colorblind", false))
@@ -471,6 +481,8 @@ func start() -> void:
 	view.setup(board, avail, palette)
 	view.hidden_block = -1
 	view.hint_block = -1
+	view.nudge_block = -1
+	_idle_t = 0.0
 	view.night = is_night
 	view.lights = []
 	view.position = Vector2((_vp.x - view.size.x) * 0.5, board_top + (avail.y - view.size.y) * 0.5)
@@ -499,6 +511,16 @@ func start() -> void:
 	_clock_guard = false
 	if not is_tower and not is_daily and not is_endless and not is_custom:
 		_apply_cabin_perks()
+	if not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not is_push:
+		var wsp := WinStreak.perks(SaveData.store)
+		_free["undo"] = int(_free.get("undo", 0)) + int(wsp["undo"])
+		_free["hint"] = int(_free.get("hint", 0)) + int(wsp["hint"])
+		if bool(wsp["guard"]) and not _slingshot:
+			_slingshot = true
+			_clock_guard = false
+		if WinStreak.pity_hint(SaveData.store, proto, level_no):
+			_free["hint"] = int(_free.get("hint", 0)) + 1
+			_tip(tr("這關有點難，送你這局免費提示一次！"), 2.8)
 	if is_endless:
 		_title.text = tr("無限模式") + "・" + tr(String(eboard.twist.get("name", "")))
 	elif is_tower:
@@ -888,6 +910,22 @@ func _process(_d: float) -> void:
 		_warn_t = 0.0
 	if board.state == ABoard.State.PLAYING and _info and _overlay == null and _bg_pause_at == 0 and not BreakTimer.is_open():
 		_refresh_info_only()
+	if board.state == ABoard.State.PLAYING and _overlay == null and not busy and _observe <= 0.0 and not _wait_tap and _ftue_step < 0 and view.hint_block < 0 and not is_daily and _bg_pause_at == 0 and not BreakTimer.is_open() and bool(SaveData.store.data["settings"].get("idle_hint", true)):
+		_idle_t += _d
+		if _idle_t >= 10.0 and view.nudge_block < 0:
+			var pick := -1
+			for bi in board.block_count():
+				if board.can_exit(bi):
+					if board.current_color(bi) in board.buffer:
+						pick = bi
+						break
+					if pick < 0:
+						pick = bi
+			if pick >= 0:
+				view.nudge_block = pick
+				view.queue_redraw()
+	else:
+		_idle_t = 0.0
 
 
 var _last_sec := -1
@@ -1068,6 +1106,8 @@ func _on_tap(i: int) -> void:
 	# 2026-12-15：重力、無限模式也排隊（view 照畫面上的位置找方塊，掉新排時 _renumber 換編號）
 	view.queue_ok = not is_push
 	view.hint_block = -1
+	view.nudge_block = -1
+	_idle_t = 0.0
 	if is_night:
 		view.lights = [Vector2(board.pos[i])]  # 提燈跟著最後點的方塊
 	var res := board.tap(i)
@@ -1180,7 +1220,11 @@ func _on_tap(i: int) -> void:
 		return
 	_refresh()
 	_save_endless_snapshot()
+	_idle_t = 0.0
+	view.nudge_block = -1
 	_check_end()
+	if board.state == ABoard.State.PLAYING:
+		_try_auto_finish()
 	_flush_queue()
 
 
@@ -1201,6 +1245,41 @@ func _fly_light(res: Dictionary) -> void:
 	_flights -= 1
 	_after_exit(res, bool(res["cleared"]))
 	_refresh()
+	_check_end()
+	if board.state == ABoard.State.PLAYING:
+		_try_auto_finish()
+
+
+func _try_auto_finish() -> void:
+	if is_push or is_endless or _ftue_step >= 0 or _flights > 0 or not _queue.is_empty() or busy or board.state != ABoard.State.PLAYING:
+		return
+	var auto := board.auto_finish_order()
+	if not auto.is_empty():
+		_run_auto_finish(auto)
+
+
+func _run_auto_finish(auto: Array[int]) -> void:
+	var run := _run
+	_set_busy(true)
+	_pop(tr("自動收尾！"), Color("#ffd84a"))
+	for bid in auto:
+		if run != _run or board.state != ABoard.State.PLAYING or not board.can_exit(bid):
+			break
+		var res := board.tap(bid)
+		if String(res.get("type", "")) != "exit":
+			break
+		Sfx.play_slide()
+		await _anim_exit(res, true)
+		if run != _run:
+			return
+		_after_exit(res, bool(res["cleared"]))
+		_refresh()
+		if board.state != ABoard.State.PLAYING:
+			break
+		await get_tree().create_timer(0.06).timeout
+		if run != _run:
+			return
+	_set_busy(false)
 	_check_end()
 
 
@@ -1387,6 +1466,8 @@ func _do_undo() -> void:
 		_tip(tr("愛心回來了，不過星星不會跟著回來喔。"), 1.6)
 	_close_overlay()
 	view.hint_block = -1
+	view.nudge_block = -1
+	_idle_t = 0.0
 	_shown_buffer = board.buffer.duplicate()
 	_flash_slots = []
 	_flies = []
@@ -1409,6 +1490,8 @@ func _do_hint() -> void:
 		# 串滑出只是多了新走法，舊解題器（只會單塊滑出）找到的解照樣成立；連鎖會自動動到別的方塊，才要用認得新規則的搜尋
 		r = FlagSolver.new().solve_from(board, 40000) if board.chain_react > 0 else ASolver.new().solve_from(board, 300000)
 	if r["solvable"]:
+		_idle_t = 0.0
+		view.nudge_block = -1
 		if not _spend("hint"):
 			return
 		_items_used += 1
@@ -1768,6 +1851,8 @@ func _advance_ftue(cleared: bool) -> void:
 	if cleared or _ftue_step >= FTUE_MAX:
 		_ftue_step = -1
 		view.hint_block = -1
+		view.nudge_block = -1
+		_idle_t = 0.0
 		view.hint_pulse = false
 		_ftue_hide()
 		if not "ftue_l1" in SaveData.store.data["seen_intro"]:
@@ -2118,6 +2203,9 @@ func _check_end() -> void:
 				SaveData.add_gold(boss_bonus)
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "prev_stars": prev_stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 			star_gold = StarRewards.grant(SaveData.store)  # 2026-12-17 星星累積到一定數量送一包金幣
+			_won_streak = WinStreak.on_win(SaveData.store, proto, level_no)
+			if not Release.PORTAL and ReviewPrompt.should_ask(SaveData.store, proto, level_no, landmark >= 0, SaveData.today()):
+				Session.ask_review = true
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
 			SaveData.save_data()
 			if _coins > 0 and AdManager.can_offer_rewarded() and AdRules.level_offer_ok(level_no, _ad_due):
@@ -2219,6 +2307,8 @@ func _check_end() -> void:
 		body += "\n" + "・".join(line2)
 		if star_gold > 0:
 			body += "\n" + tr("星星獎勵：+%s 金幣") % Scoring.comma(star_gold)
+		if _won_streak >= 2:
+			body += "\n" + tr("主線連續過 %d 關！") % _won_streak
 		if _coins > 0 and newly.is_empty() and not Unlocks.is_open(SaveData.store, "store"):  # 早期金幣用途要講清楚（2026-11-27）
 			body += "\n" + tr("金幣可以在商店買提示、撤銷（過第 %d 關開放）") % Unlocks.need("store")
 		if boss_bonus > 0:
@@ -2270,6 +2360,9 @@ func _check_end() -> void:
 				var rtxt := (tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）")
 				btns.append([rtxt, request_start, retry_style] if retry_style != null else [rtxt, request_start])
 		btns.append([tr("返回") if (is_custom or is_daily) else tr("選關"), _to_menu])
+		var ws_now := WinStreak.count(SaveData.store)
+		if ws_now >= 2 and not (is_custom or is_daily or is_night or is_tower or is_fest or is_endless or is_push):
+			why += "\n" + tr("主線連續過 %d 關要沒了，用道具就能保住！") % ws_now
 		_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns)
 		Sfx.play("lose")
 
@@ -2584,6 +2677,12 @@ func _to_camp() -> void:
 
 
 func _to_menu() -> void:
+	if board != null and board.state == ABoard.State.LOST and not (is_custom or is_daily or is_night or is_tower or is_fest or is_endless or is_push):
+		WinStreak.on_fail(SaveData.store, proto, level_no)
+		SaveData.save_data()
+	elif board != null and board.state == ABoard.State.PLAYING and board.moves >= 3 and not (is_custom or is_daily or is_night or is_tower or is_fest or is_endless or is_push):
+		SaveData.store.data["win_streak"] = 0
+		SaveData.save_data()
 	if not _tracked_end and not is_custom and board.state == ABoard.State.PLAYING:
 		_tracked_end = true
 		Leaderboard.track("quit", _track_mode(), level_no, Time.get_ticks_msec() - _start_ms)  # 玩到一半離開
@@ -2668,6 +2767,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		pause_external(true)
 		_save_endless_snapshot()
+		if what == NOTIFICATION_APPLICATION_PAUSED:
+			LocalNotify.sync_os(SaveData.store, SaveData.today())
 	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		pause_external(false)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:

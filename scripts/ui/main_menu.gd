@@ -39,6 +39,9 @@ const Badges = preload("res://scripts/core/badges.gd")
 const StarRewards = preload("res://scripts/core/star_rewards.gd")
 const Records = preload("res://scripts/core/records.gd")
 const ItemIcon = preload("res://scripts/ui/item_icon.gd")
+const WinStreak = preload("res://scripts/core/win_streak.gd")
+const ReviewPrompt = preload("res://scripts/core/review_prompt.gd")
+const LocalNotify = preload("res://scripts/core/local_notify.gd")
 
 const PROTOS := {
 	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格托盤；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -211,7 +214,9 @@ static func _comma(n: int) -> String:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		LocalNotify.sync_os(SaveData.store, SaveData.today())
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if BreakTimer.is_open():
 			BreakTimer.dismiss()
 		elif is_instance_valid(_dialog):
@@ -424,6 +429,10 @@ func _layout_panel(body: VBoxContainer, room: Control) -> void:
 func show_cabin(area: String = "") -> void:
 	camp_from_home = false
 	help_once.call_deferred("cabin")  # 第一次打開跳說明卡（2026-11-30）
+	if Badges.cabin_first_buy(SaveData.store):
+		SaveData.store.data["seen_intro"].append("first_furniture_tip")
+		SaveData.save_data()
+		Ui.toast(self, tr("金幣夠買第一件家具囉！往下滑挑一件擺進營地吧"), 3.0)
 	var keep_scroll := area != "" and area == _cabin_area
 	if area != "" and area != _cabin_area:
 		_cabin_edit = false  # 換空間就離開擺放模式
@@ -1934,11 +1943,29 @@ func show_main() -> void:
 		_ask_first_name(_close_dialog)
 	elif SaveData.enabled and cleared >= 1 and WelcomeGift.can_claim(SaveData.store, SaveData.today()):
 		_show_welcome_gift.call_deferred()  # 前三天登入禮（這次不跳新功能說明卡，下次回主頁再跳）
+	elif SaveData.enabled and Session.ask_review:
+		Session.ask_review = false
+		_ask_review.call_deferred()
 	elif SaveData.enabled and not _quiet_home and not Records.untold(SaveData.store).is_empty():
 		_show_new_record.call_deferred()
 	elif SaveData.enabled and not _quiet_home:
 		_show_unlock_guide.call_deferred()
 	_quiet_home = false
+
+
+func _ask_review() -> void:
+	if is_instance_valid(_dialog) or not is_inside_tree():
+		return
+	ReviewPrompt.mark_asked(SaveData.store, SaveData.today())
+	SaveData.save_data()
+	_dialog = Ui.overlay(self, tr("喜歡方塊露營嗎？"), tr("如果這段露營解謎時光讓你開心，歡迎到商店給我們一顆星星鼓勵一下！"), Ui.ACCENT, [
+		[tr("去給星星"), func() -> void:
+			ReviewPrompt.mark_done(SaveData.store)
+			SaveData.save_data()
+			_close_dialog()
+			OS.shell_open(Release.PLAY_URL), Ui.ACCENT],
+		[tr("下次再說"), _close_dialog],
+	])
 
 
 ## 新手見面禮（2026-11-28 開發者：「加前三天的登入禮」，資料在 scripts/core/welcome_gift.gd）
@@ -2212,11 +2239,15 @@ func _hero_card(n: int) -> Control:
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(ic)
 	var cleared := Unlocks.cleared_count(SaveData.store)
+	var ws := WinStreak.count(SaveData.store)
+	var sub_txt := "%s　%s" % [tr("%d / %d 關") % [cleared, n], tr("看地圖 ›")]
+	if ws >= 2:
+		sub_txt = "%s・%s　%s" % [tr("%d / %d 關") % [cleared, n], tr("連續過 %d 關") % ws, tr("看地圖 ›")]
 	var region := tr(String(Themes.info(Themes.of_level(next))["name"])) if next > 0 else tr("主線關卡")
 	_half_text(row, [
 		[region, 24, Ui.TEXT.lerp(Ui.ACCENT, 0.5)],
 		[tr("第 %d 關") % next if next > 0 else Ui.short("全部過關！"), 44, Ui.TEXT],
-		["%s　%s" % [tr("%d / %d 關") % [cleared, n], tr("看地圖 ›")], 20, Ui.DIM],
+		[sub_txt, 20, Ui.DIM],
 	])
 	# 「開始」膠囊：直接玩下一關（卡片其他地方是開地圖）
 	var pill := Button.new()

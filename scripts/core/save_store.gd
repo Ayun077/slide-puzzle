@@ -43,7 +43,10 @@ static func defaults() -> Dictionary:
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"shop": Products.default_shop(),                   # 商店：移除廣告、主題、方塊造型
-		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 100, "music_vol": 80, "play_mode": "offwork", "colorblind": false, "frame_level": 0},
+		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 100, "music_vol": 80, "play_mode": "offwork", "colorblind": false, "frame_level": 0, "notify": true, "idle_hint": true},
+		"win_streak": 0,                                                               # 主線連勝次數
+		"pity": {"key": "", "n": 0},                                                   # 同關連敗軟保底
+		"review": {"asked": 0, "done": false, "last": ""},                             # 商店星星鼓勵紀錄
 		# 2026-11-23 新增
 		"visitors": {"date": "", "progress": 0, "done": false, "claimed": false, "letters": [], "unread": 0},  # 森林訪客委託
 		"fishing": {"date": "", "count": 0, "caught": {}},                            # 釣魚（每天次數、釣過的種類）
@@ -71,7 +74,7 @@ static func defaults() -> Dictionary:
 
 
 ## 字典欄位：舊存檔缺少的子欄位補上預設值
-const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads", "endless"]
+const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads", "endless", "pity", "review"]
 
 
 # ---------- 每日挑戰次數：同一關一天只能挑戰 DAILY_ATTEMPTS 次（看廣告可 +1） ----------

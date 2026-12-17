@@ -1939,5 +1939,19 @@
  "⇦ 撤銷一步（免費）": "⇦ Deshacer (Gratis)",
  "認輸（生命 -1）": "Rendirse (Vida −1)",
  "繼續上一局（%s 分・第 %d 波）": "Continuar (%s pts · Oleada %d)",
- "開新的一局": "Nueva partida"
+ "開新的一局": "Nueva partida",
+ "這關有點難，送你這局免費提示一次！": "Parece difícil: ¡toma 1 pista gratis para esta ronda!",
+ "自動收尾！": "¡Cierre automático!",
+ "主線連續過 %d 關！": "¡Racha de %d victorias!",
+ "主線連續過 %d 關要沒了，用道具就能保住！": "¡Tu racha de %d victorias peligra! Usa un objeto para salvarla.",
+ "金幣夠買第一件家具囉！往下滑挑一件擺進營地吧": "¡Ya tienes monedas para tu primer mueble! Desliza para elegir uno.",
+ "喜歡方塊露營嗎？": "¿Te gusta Block Camp?",
+ "如果這段露營解謎時光讓你開心，歡迎到商店給我們一顆星星鼓勵一下！": "Si te divierte este campamento de puzles, ¡déjanos una valoración en la tienda!",
+ "去給星星": "Valorar",
+ "下次再說": "Más tarde",
+ "連續過 %d 關": "Racha %d",
+ "思考提示": "Pista al esperar",
+ "每日提醒": "Aviso diario",
+ "每日挑戰更新囉，回來延續你的連續天數吧！": "¡El reto diario está listo! Mantén tu racha.",
+ "營地的小東西熟了，今日訪客也在門口等你喔！": "¡La cosecha está lista y el visitante de hoy te espera!"
 }

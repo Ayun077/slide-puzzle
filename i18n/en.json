@@ -1939,5 +1939,19 @@
  "⇦ 撤銷一步（免費）": "⇦ Undo (Free)",
  "認輸（生命 -1）": "Give up (Life −1)",
  "繼續上一局（%s 分・第 %d 波）": "Resume (%s pts · Wave %d)",
- "開新的一局": "New Run"
+ "開新的一局": "New Run",
+ "這關有點難，送你這局免費提示一次！": "This one's tricky — here's 1 free hint for this round!",
+ "自動收尾！": "Auto finish!",
+ "主線連續過 %d 關！": "Main %d win streak!",
+ "主線連續過 %d 關要沒了，用道具就能保住！": "Your %d win streak is on the line — use an item to keep it!",
+ "金幣夠買第一件家具囉！往下滑挑一件擺進營地吧": "Enough coins for your first furniture! Scroll down to pick one for camp.",
+ "喜歡方塊露營嗎？": "Enjoying Block Camp?",
+ "如果這段露營解謎時光讓你開心，歡迎到商店給我們一顆星星鼓勵一下！": "If this cozy puzzle trip makes you smile, please leave us a rating on the store!",
+ "去給星星": "Rate now",
+ "下次再說": "Later",
+ "連續過 %d 關": "%d streak",
+ "思考提示": "Idle nudge",
+ "每日提醒": "Daily reminder",
+ "每日挑戰更新囉，回來延續你的連續天數吧！": "Today's Daily Challenge is ready — keep your streak going!",
+ "營地的小東西熟了，今日訪客也在門口等你喔！": "Camp harvest is ready and today's visitor is waiting at the gate!"
 }

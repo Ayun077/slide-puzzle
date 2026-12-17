@@ -2019,6 +2019,21 @@ T = {
     "認輸（生命 -1）": ("Give up (Life −1)", "あきらめる（ライフ−1）", "Rendirse (Vida −1)"),
     "繼續上一局（%s 分・第 %d 波）": ("Resume (%s pts · Wave %d)", "続きから（%s点・第%d波）", "Continuar (%s pts · Oleada %d)"),
     "開新的一局": ("New Run", "新しく始める", "Nueva partida"),
+    # ---------- 成長與手感升級（2026-12-18） ----------
+    "這關有點難，送你這局免費提示一次！": ("This one's tricky — here's 1 free hint for this round!", "ちょっと難しいね！今回ヒント1回プレゼント！", "Parece difícil: ¡toma 1 pista gratis para esta ronda!"),
+    "自動收尾！": ("Auto finish!", "自動クリア！", "¡Cierre automático!"),
+    "主線連續過 %d 關！": ("Main %d win streak!", "メイン%d連勝！", "¡Racha de %d victorias!"),
+    "主線連續過 %d 關要沒了，用道具就能保住！": ("Your %d win streak is on the line — use an item to keep it!", "%d連勝が途切れそう！アイテムで守ろう！", "¡Tu racha de %d victorias peligra! Usa un objeto para salvarla."),
+    "金幣夠買第一件家具囉！往下滑挑一件擺進營地吧": ("Enough coins for your first furniture! Scroll down to pick one for camp.", "家具を買えるコインがたまったよ！下にスクロールして選んでね。", "¡Ya tienes monedas para tu primer mueble! Desliza para elegir uno."),
+    "喜歡方塊露營嗎？": ("Enjoying Block Camp?", "ブロックキャンプは楽しいですか？", "¿Te gusta Block Camp?"),
+    "如果這段露營解謎時光讓你開心，歡迎到商店給我們一顆星星鼓勵一下！": ("If this cozy puzzle trip makes you smile, please leave us a rating on the store!", "このキャンプパズルが気に入ったら、ストアで星をつけて応援してください！", "Si te divierte este campamento de puzles, ¡déjanos una valoración en la tienda!"),
+    "去給星星": ("Rate now", "星をつける", "Valorar"),
+    "下次再說": ("Later", "また今度", "Más tarde"),
+    "連續過 %d 關": ("%d streak", "%d連勝", "Racha %d"),
+    "思考提示": ("Idle nudge", "待機ヒント", "Pista al esperar"),
+    "每日提醒": ("Daily reminder", "毎日の通知", "Aviso diario"),
+    "每日挑戰更新囉，回來延續你的連續天數吧！": ("Today's Daily Challenge is ready — keep your streak going!", "デイリーチャレンジ更新！連続記録をつなげよう！", "¡El reto diario está listo! Mantén tu racha."),
+    "營地的小東西熟了，今日訪客也在門口等你喔！": ("Camp harvest is ready and today's visitor is waiting at the gate!", "キャンプの収穫ができて、今日の訪問者が待ってるよ！", "¡La cosecha está lista y el visitante de hoy te espera!"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
