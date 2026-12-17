@@ -8341,17 +8341,30 @@
   }
 
   // ===== 對戰道場：御守袋（解鎖的自動帶上，點一下關掉／再帶上）=====
+  // 束口袋的袋口：皺褶、紅繩、蝴蝶結（底邊接 .bag-body）
+  const BAG_TOP_SVG = `<svg class="bag-top" viewBox="0 0 360 76" aria-hidden="true">
+    <path d="M86 40 C74 28 70 16 64 7 Q75 1 86 8 Q97 0 109 7 Q121 0 133 7 Q145 0 157 7 Q169 0 180 7 Q191 0 203 7 Q215 0 227 7 Q239 0 251 7 Q263 0 274 8 Q285 1 296 7 C290 16 286 28 274 40 Z" fill="#2f5670" stroke="#160e0a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M1.5 77 C4 58 48 60 84 45 L276 45 C312 60 356 58 358.5 77" fill="#24435a" stroke="#160e0a" stroke-width="3"/>
+    <g fill="none" stroke="#173040" stroke-width="2.4" stroke-linecap="round"><path d="M86 11 Q90 26 97 37M109 10 Q111 25 116 37M133 10 Q134 25 137 37M157 10 L158 37M203 10 L202 37M227 10 Q226 25 223 37M251 10 Q249 25 244 37M274 11 Q270 26 263 37"/><path d="M98 50 Q86 60 66 66M120 50 Q114 62 102 71M240 50 Q246 62 258 71M262 50 Q274 60 294 66"/></g>
+    <rect x="82" y="36" width="196" height="11" rx="5.5" fill="#b8322a" stroke="#160e0a" stroke-width="2.4"/>
+    <path d="M94 46l6-9M110 46l6-9M126 46l6-9M142 46l6-9M212 46l6-9M228 46l6-9M244 46l6-9M260 46l6-9" stroke="#7d1d17" stroke-width="2"/>
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none"><g stroke="#160e0a" stroke-width="9.5"><path d="M180 41 C160 18 138 26 144 40 C148 52 168 48 180 41 C200 18 222 26 216 40 C212 52 192 48 180 41M180 42 Q172 56 163 63M180 42 Q188 56 197 63"/></g><g stroke="#d1473b" stroke-width="5"><path d="M180 41 C160 18 138 26 144 40 C148 52 168 48 180 41 C200 18 222 26 216 40 C212 52 192 48 180 41M180 42 Q172 56 163 63M180 42 Q188 56 197 63"/></g></g>
+    <rect x="172" y="33" width="16" height="16" rx="5" fill="#b8322a" stroke="#160e0a" stroke-width="2.4"/>
+    <g fill="#e8c87a" stroke="#160e0a" stroke-width="2"><path d="M158 60l10 4-5 11-11-4zM202 60l-10 4 5 11 11-4z"/></g>
+  </svg>`;
   function buildCharmPouch() {
     const st = vsCharmState();
     const testMode = walletTest();
     const card = document.createElement('div');
     card.className = 'omamori-bag full-span-card';
     const onIds = vsMyCharmIds();
-    card.innerHTML = `<div class="bag-neck" aria-hidden="true"></div>
-      <div class="bag-head"><b>${L('御守袋', '御守袋', 'Charm Pouch')}</b><span>${L(`帶 ${onIds.length}／${VS_CHARM_MAX} 個`, `${onIds.length}／${VS_CHARM_MAX} 個`, `${onIds.length}/${VS_CHARM_MAX} on`)}</span></div>
-      <div class="bag-grid"></div>
-      ${testMode && st.unlocked.length ? `<button type="button" class="bag-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}`;
-    const grid = card.querySelector('.bag-grid');
+    card.innerHTML = `${BAG_TOP_SVG}<div class="bag-body">
+        <div class="bag-head"><b>${L('御守袋', '御守袋', 'Charm Pouch')}</b><span>${onIds.length}／${VS_CHARM_MAX}</span></div>
+        <div class="bag-hang"></div>
+        <div class="bag-grid"></div>
+        ${testMode && st.unlocked.length ? `<button type="button" class="bag-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}
+      </div>`;
+    const grid = card.querySelector('.bag-grid'), hang = card.querySelector('.bag-hang');
     Object.keys(VS_CHARMS).forEach(id => {
       const ch = VS_CHARMS[id];
       const unlocked = st.unlocked.includes(id);
@@ -8360,12 +8373,13 @@
       cell.type = 'button';
       cell.className = `bag-charm ${on ? 'on' : unlocked ? 'off' : 'locked'}`;
       const cv = document.createElement('canvas');
-      cv.width = cv.height = 96;
-      drawCharmBadge(cv, id);
+      cv.width = 144; cv.height = 192;
+      drawOmamori(cv, id);
       cell.appendChild(cv);
-      const price = ch.spend ? `NT$${ch.spend.toLocaleString()}` : L('新手包', '初心者パック', 'Starter');
-      cell.insertAdjacentHTML('beforeend', `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${unlocked ? (on ? L('帶著', '装備中', 'On') : L('沒帶', '外し中', 'Off')) : `${uiIcon('lock')}${price}`}</small>`);
+      const price = ch.spend ? `NT$${ch.spend.toLocaleString()}` : L('新手包', '初心者用', 'Starter');
+      cell.insertAdjacentHTML('beforeend', `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${unlocked ? L(...ch.brief(ch.val)) : `${uiIcon('lock')}${price}`}</small>`);
       cell.title = L(...ch.desc(ch.val));
+      if (unlocked) cell.setAttribute('aria-pressed', String(on));
       cell.addEventListener('click', () => {
         if (!unlocked) {
           if (!testMode) { sfxLockClink(); walletToast(`${L(ch.zh, ch.ja, ch.en)}：${L(...ch.desc(ch.val))}`); return; }
@@ -8378,8 +8392,10 @@
         persist();
         renderHub();
       });
-      grid.appendChild(cell);
+      (on ? hang : grid).appendChild(cell);
     });
+    for (let k = onIds.length; k < VS_CHARM_MAX; k++) hang.insertAdjacentHTML('beforeend', '<span class="bag-empty" aria-hidden="true"><i></i></span>');
+    grid.classList.toggle('hidden', !grid.children.length);
     const reset = card.querySelector('.bag-reset');
     if (reset) reset.addEventListener('click', async () => {
       if (walletOn()) {
@@ -8457,7 +8473,7 @@
       : spent >= t.spend;
     const next = tiers.find(t => !owns(t));
     const money = n => `NT$${n.toLocaleString()}`;
-    const at = t => t.spend ? money(t.spend) : L('新手包', '初心者パック', 'Starter');
+    const at = t => t.spend ? money(t.spend) : L('新手包', '初心者用', 'Starter');
     const card = document.createElement('div');
     card.className = 'charm-pouch charm-ladder full-span-card';
     card.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
@@ -12584,7 +12600,7 @@
   // 對戰平衡：每顆彈珠的落袋倍率（依模擬對戰勝率調整，讓每顆對基本彈珠約五五波）
   const VS_MARBLE_VAL = { brass: 1, glass: 0.60, iron: 0.64, taichi: 0.75, koban: 0.83, amber: 0.78, jade: 0.79, sakura: 0.87, lucky7: 0.74, shogun: 1.18,
     // 回饋限定彈珠：刻意比「五五波」強。sim/vs-marble.bench.mjs 實測（同級師傅、對基本珠、基準線 53%）：
-    // 金鯱 0.86 → 58%；葵紋 0.95 → 68%，再帶滿六個御守 → 86%（2026-12-08，使用者要葵紋更強）
+    // 金鯱 0.86 → 58%；葵紋 0.95 → 68%，再帶滿六個御守 → 86%（2026-12-08，使用者要葵紋更強；12-17 起最多帶 3 個）
     kinshachi: 0.86, goyo: 0.95 };
   function vsMarbleVal(id) { return VS_MARBLE_VAL[id] || 1; }
   const vsBar = document.getElementById('vsBar');
@@ -12896,34 +12912,40 @@
   let vsNextBot = null; // 店內師傅難度（null = 兩個真人）
   function vsNewSeed() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
   // ---- 對戰御守（付費小優勢，排位也有效）----
-  // 每方每場六個都能帶（不能重複）。沒有等級：每個御守效果固定，各自有一個帳號累積消費門檻（spend，新台幣；0 = 新手包送），見規格第 10.2 節。
-  // 實測校準：node sim/vs-charm.test.mjs 加 BENCH_N=100；目標單一御守勝率 +3～6 個百分點。
+  // 每方每場最多帶 3 個（VS_CHARM_MAX，不能重複）。沒有等級：每個御守效果固定，各自有一個帳號累積消費門檻（spend，新台幣；0 = 新手包送），見規格第 10.2 節。
+  // 強度一定要照門檻由低到高排（2026-12-17 使用者拍板）。改數值後用 sim/vs-charm-tier.bench.mjs 重量，記錄在 sim/vs-charm.test.mjs 的 TIER。
   // 線上排位時由伺服器把雙方的御守寫進對局紀錄，賽後重跑一起算；本機不能自己決定對手帶什麼。
   const SPARE_ROUNDS_TXT = [null, ['第 3 回合', '第3回戦', 'round 3'], ['第 2、3 回合', '第2・3回戦', 'rounds 2-3'], ['每回合', '毎回戦', 'every round']];
   // 依解鎖金額由低到高排列（商店也照這個順序）
   const VS_CHARMS = {
     // 甜蜜區寬度倍率 w、正中倍率 p（沒帶時正中 x1.35）
-    wide: { zh: '寬口拉桿', ja: '広口レバー', en: 'Wide Plunger', val: { w: 1.48, p: 1.51 }, spend: 0,
+    wide: { zh: '寬口拉桿', ja: '広口レバー', en: 'Wide Plunger', val: { w: 1.25, p: 1.45 }, spend: 0,
+      brief: () => ['拉桿更好拉準', '狙いやすい', 'Easier aim'],
       tip: ['拉桿比較好拉準，新手最好上手。', 'レバーが合わせやすく初心者向け。', 'Easier to time; great for beginners.'],
       desc: v => [`甜蜜區寬 ${Math.round((v.w - 1) * 100)}%、正中 x${v.p}`, `ゾーン幅 +${Math.round((v.w - 1) * 100)}%・ど真ん中 x${v.p}`, `Zone ${Math.round((v.w - 1) * 100)}% wider, Perfect x${v.p}`] },
     // 自己零件收的過路費倍率
     toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', val: 1.15, spend: 200,
+      brief: v => { const n = Math.round((v - 1) * 100); return [`過路費 +${n}%`, `通行料 +${n}%`, `Tolls +${n}%`]; },
       tip: ['零件擺得多、守得住的人最划算。', 'パーツを多く守る人向け。', 'Best when you hold many parts.'],
       desc: v => [`自己零件的過路費 x${v}`, `自分のパーツの通行料 x${v}`, `Your parts charge ${v}x toll`] },
     // 剋收租印：自己的珠撞到對手零件時，對手收的過路費打折
-    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.85, spend: 600,
+    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.8, spend: 600,
+      brief: v => { const n = Math.round((1 - v) * 100); return [`少付 ${n}%`, `支払 -${n}%`, `Pay -${n}%`]; },
       tip: ['專門剋收租印。', '徴収印への対策。', 'Counters the Rent Seal.'],
       desc: v => [`對手向你收的過路費 x${v}`, `相手に払う通行料 x${v}`, `Tolls you pay x${v}`] },
     // 後 r 個回合各多 1 顆珠，這顆的幣值倍率 v（多一顆完整的珠勝率差太多，所以打折）
-    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', val: { r: 1, v: 0.26 }, spend: 1600,
-      tip: ['最後一回合多一顆珠，多一次撞零件、搶台的機會。', '最終回戦に一発多く撃てる。', 'One more shot in the final round.'],
+    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', val: { r: 2, v: 0.2 }, spend: 1600,
+      brief: () => ['後兩回 +1 珠', '後半 玉+1', '+1 ball R2-3'],
+      tip: ['後兩回合多一顆珠，多一次撞零件、搶台的機會。', '後半の回戦で一発多く撃てる。', 'One more shot in the later rounds.'],
       desc: v => [`${SPARE_ROUNDS_TXT[v.r][0]}多 1 顆珠（幣值 x${v.v}）`, `${SPARE_ROUNDS_TXT[v.r][1]}に玉 +1（価値 x${v.v}）`, `+1 ball in ${SPARE_ROUNDS_TXT[v.r][2]} (value x${v.v})`] },
     // 招福鈴：自己的珠撞到幸運釘時，拿到的錢 x val
-    bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 3, spend: 3600,
+    bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 9, spend: 3600,
+      brief: v => [`幸運釘 x${v}`, `ラッキー x${v}`, `Lucky x${v}`],
       tip: ['幸運釘賺得多，搶幸運釘的局面最有用。', 'ラッキー釘を狙う展開で強い。', 'Strong when you chase lucky pegs.'],
       desc: v => [`撞到幸運釘拿 x${v}`, `ラッキー釘の報酬 x${v}`, `Lucky peg payout x${v}`] },
     // 千兩箱：自己每筆進帳多 val（整場營收 x(1+val)）
-    chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.06, spend: 10000,
+    chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.09, spend: 10000,
+      brief: v => { const n = Math.round(v * 100); return [`進帳 +${n}%`, `収入 +${n}%`, `Income +${n}%`]; },
       tip: ['什麼打法都吃得到，穩穩多賺一點。', 'どんな戦い方でも少し多く稼げる。', 'A steady bonus whatever your style.'],
       desc: v => [`所有進帳 +${Math.round(v * 100)}%`, `全ての収入 +${Math.round(v * 100)}%`, `All income +${Math.round(v * 100)}%`] }
   };
@@ -12942,6 +12964,29 @@
     const g = c.createLinearGradient(0, 0, 48, 48); g.addColorStop(0, '#f5dc8c'); g.addColorStop(0.5, '#c9973b'); g.addColorStop(1, '#f5dc8c');
     c.strokeStyle = g; c.lineWidth = 1.8; c.beginPath(); c.roundRect(2.5, 2.5, 43, 43, 5.4); c.stroke();
     drawRelicIcon(c, id, 24, 24, 17.6);
+  }
+  // 御守袋裡的布御守（48×64）：每個一塊布色，中間米色布片放圖案，上面白繩結
+  const OMAMORI_CLOTH = { wide: ['#b8402f', '#98301f'], toll: ['#6a4a7c', '#563a66'], free: ['#3d7a5c', '#2e6249'], spare: ['#46525e', '#37414b'], bell: ['#c0622a', '#a04e1e'], chest: ['#c99a35', '#aa7e24'] };
+  function drawOmamori(cv, id) {
+    const c = cv.getContext('2d'), [a, b] = OMAMORI_CLOTH[id] || OMAMORI_CLOTH.wide;
+    const body = new Path2D('M14 15 L34 15 L43 23 L43 58 Q43 62 39 62 L9 62 Q5 62 5 58 L5 23 Z');
+    c.setTransform(cv.width / 48, 0, 0, cv.width / 48, 0, 0);
+    c.clearRect(0, 0, 48, 64);
+    c.lineJoin = c.lineCap = 'round';
+    c.fillStyle = a; c.fill(body);
+    c.save(); c.clip(body);
+    // 市松織紋
+    c.fillStyle = b;
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) c.fillRect(4 + x * 5.2, 15 + y * 5.2, 5.2, 5.2);
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = 2; c.stroke(body);
+    c.fillStyle = '#f7ebd2'; c.beginPath(); c.roundRect(8.6, 25.5, 30.8, 32.5, 3); c.fill();
+    c.lineWidth = 1.3; c.stroke();
+    // 白繩：提環、繩結、兩個穗子
+    const cord = new Path2D('M24 14 C17 9 18 1.6 24 1.6 C30 1.6 31 9 24 14 M24 17.5 C17 11.5 10.5 14.5 12.5 18.5 C14 21.5 20 20 24 17.5 C31 11.5 37.5 14.5 35.5 18.5 C34 21.5 28 20 24 17.5 M24 17.5 L20 23.5 M24 17.5 L28 23.5');
+    c.strokeStyle = INK; c.lineWidth = 4; c.stroke(cord);
+    c.strokeStyle = '#fff8ea'; c.lineWidth = 1.9; c.stroke(cord);
+    drawRelicIcon(c, id, 24, 41.8, 14);
   }
   // DOM 用：包一層 span
   function charmBadgeEl(id, px) {
@@ -13603,7 +13648,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 10; // 10：第 22、23 關的對戰盤面重排；9：魂在對戰生效；8：六葉風車順風加值；7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
+  const VS_SIM_VER = 11; // 11：對戰御守最多帶 3 個、數值照門檻重排；10：第 22、23 關的對戰盤面重排；9：魂在對戰生效；8：六葉風車順風加值；7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
   let vsAcc = 0;
   // 限時：時間到就用當下的力道射出（還沒拉桿就是最小力道，吃不到金色區）
   function vsStepClock() {
