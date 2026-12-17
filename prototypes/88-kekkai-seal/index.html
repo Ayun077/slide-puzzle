@@ -4,10 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>百鬼注連・怪談封印</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0e18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="百鬼注連" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=137" />
+  <link rel="stylesheet" href="style.css?v=138" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -167,6 +174,7 @@
         <span class="home-next-no" id="homeCaseNo">第 1 件委託</span>
         <span class="home-next-title" id="homeCaseTitle">末班車的紅線</span>
         <span class="home-next-meta"><span id="homeCaseChapter">卷一・夜路行燈</span><span class="home-next-prog" id="homeCaseProg"></span></span>
+        <span class="home-next-goal hidden" id="homeNextGoal"></span>
       </span>
       <span class="home-next-go"><b id="homeStartVerb">接取</b><small>委託</small></span>
     </button>
@@ -303,8 +311,9 @@
     <footer class="toolbar" id="playToolbar">
       <div class="toolbar-upper">
         <div class="brush-switch" id="brushSwitch" role="group" aria-label="筆的模式">
-          <button class="bs-btn is-on" type="button" data-brush="ink">墨筆</button>
-          <button class="bs-btn" type="button" data-brush="memo">記號</button>
+          <button class="bs-btn is-on" type="button" data-brush="ink">圈</button>
+          <button class="bs-btn" type="button" data-brush="safe">不圈</button>
+          <button class="bs-btn bs-memo" type="button" data-brush="memo">記號</button>
         </div>
         <div class="tap-legend" id="tapLegend" aria-label="點格子的順序">
           <span class="tap-step"><span class="brush-mark mark-seal"></span>圈</span>
@@ -331,6 +340,7 @@
       <div class="victory-bar-banner" id="victoryBannerText">結界發動・妖怪已淨化</div>
       <div class="victory-bar-actions">
         <button class="act-btn" id="victoryReplayBtn" type="button">重玩</button>
+        <button class="act-btn share-btn hidden" id="shareDailyBtn" type="button">分享戰績</button>
         <button class="act-btn lore-btn" id="openLoreBtn" type="button">怪談檔案</button>
         <button class="primary-btn next-inline-btn" id="nextInlineBtn" type="button">下一關</button>
       </div>
@@ -430,6 +440,7 @@
         <p class="ledger-rule">零失誤三枚、兩次以內兩枚、其餘一枚。發動失敗與天眼通都算失誤，只算當天第一次封印；沒拿滿三枚可以花勾玉重蓋。</p>
       </div>
       <div class="stamp-foot">
+        <button class="secondary-btn stamp-share-btn hidden" id="stampShareBtn" type="button">分享今日戰績</button>
         <button class="primary-btn stamp-go-btn" id="stampGoBtn" type="button">接今日急件</button>
       </div>
     </div>
@@ -814,10 +825,10 @@
   <script src="poke-sfx.js?v=2"></script>
   <script src="audio.js?v=19"></script>
   <script src="platform.js?v=5"></script>
-  <script src="game.js?v=137"></script>
+  <script src="game.js?v=138"></script>
   <script src="cloud.js?v=3"></script>
-  <script src="i18n/en.js?v=82"></script>
-  <script src="i18n/ja.js?v=81"></script>
+  <script src="i18n/en.js?v=83"></script>
+  <script src="i18n/ja.js?v=82"></script>
   <script src="i18n/i18n.js?v=7"></script>
 </body>
 </html>

@@ -28,6 +28,7 @@
   const PROLOGUE_KEY = 'kekkai_seal_prologue_seen_v1';
   const META_KEY = 'kekkai_seal_meta_v1';
   const STORY_SEEN_KEY = 'kekkai_seal_story_seen_v1'; // 已看過的章節序章與關卡開場
+  const DRAFT_KEY = 'kekkai_seal_draft_v1'; // 主線與每日急件的盤面暫存
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PAD = 24;
@@ -274,6 +275,7 @@
   const homeCaseTitle = document.getElementById('homeCaseTitle');
   const homeNextThumb = document.getElementById('homeNextThumb');
   const homeCaseProg = document.getElementById('homeCaseProg');
+  const homeNextGoal = document.getElementById('homeNextGoal');
   const homeGearBtn = document.getElementById('homeGearBtn');
   const homeSettings = document.getElementById('homeSettings');
   const homeModeRow = document.getElementById('homeModeRow');
@@ -378,6 +380,7 @@
   const castBtn = document.getElementById('castBtn');
 
   const victoryReplayBtn = document.getElementById('victoryReplayBtn');
+  const shareDailyBtn = document.getElementById('shareDailyBtn');
   const openLoreBtn = document.getElementById('openLoreBtn');
   const nextInlineBtn = document.getElementById('nextInlineBtn');
 
@@ -414,6 +417,8 @@
   let strokeDirty = false;
   let dragStartedOnCat = false;
   let appearCardActive = false;
+  let lastProgressAt = Date.now();
+  let stuckNudged = false;
   let clearedSet = loadCleared();
   let meta = loadMeta();
   migrateLegacyProgress();
@@ -1299,6 +1304,11 @@
     undoStack = [];
     strokeBeforeGrid = null;
     strokeDirty = false;
+    lastProgressAt = Date.now();
+    stuckNudged = false;
+    if (hintBtn) hintBtn.classList.remove('stuck-glow');
+    if (shareDailyBtn) shareDailyBtn.classList.add('hidden');
+    if (!isEndlessMode && !isDrill() && !isCatalogMode) restoreBoardDraft();
     updateUndoBtn();
 
     document.body.classList.remove('purified-mode');
@@ -2893,11 +2903,84 @@
     updateUndoBtn();
   }
 
+  function getDraftKey() {
+    if (!activeLevel || isDrill() || isEndlessMode || isCatalogMode) return null;
+    return isDailyMode ? `daily:${getTodayKey()}` : `story:${activeLevel.id}`;
+  }
+
+  function saveBoardDraft() {
+    const key = getDraftKey();
+    if (!key || isWon) return;
+    if (!hasPaintedNonDefault() && (!marks || marks.every((row) => row.every((v) => v === 0))) && !doneClues.size) {
+      clearBoardDraft(true);
+      return;
+    }
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        key,
+        rows: activeLevel.rows,
+        cols: activeLevel.cols,
+        grid,
+        marks,
+        doneClues: [...doneClues]
+      }));
+    } catch {}
+  }
+
+  function clearBoardDraft(onlyIfMatch = true) {
+    try {
+      if (onlyIfMatch) {
+        const key = getDraftKey();
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw || !key) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.key !== key) return;
+      }
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {}
+  }
+
+  function restoreBoardDraft() {
+    const key = getDraftKey();
+    if (!key || !activeLevel) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || d.key !== key || d.rows !== activeLevel.rows || d.cols !== activeLevel.cols) return;
+      if (!Array.isArray(d.grid) || d.grid.length !== activeLevel.rows) return;
+      for (let r = 0; r < activeLevel.rows; r++) {
+        if (!Array.isArray(d.grid[r]) || d.grid[r].length !== activeLevel.cols) return;
+        const lv = lockedCellVal(activeLevel, r, 0);
+        for (let c = 0; c < activeLevel.cols; c++) {
+          const lock = lockedCellVal(activeLevel, r, c);
+          if (lock && d.grid[r][c] !== lock) return;
+        }
+      }
+      grid = d.grid.map((row) => row.map(Number));
+      if (Array.isArray(d.marks) && d.marks.length === activeLevel.rows) {
+        marks = d.marks.map((row) => row.map(Number));
+      }
+      if (Array.isArray(d.doneClues)) doneClues = new Set(d.doneClues);
+    } catch {}
+  }
+
+  function markBoardProgress() {
+    lastProgressAt = Date.now();
+    if (hintBtn) hintBtn.classList.remove('stuck-glow');
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveBoardDraft();
+  });
+
   function performUndo() {
     if (isWon || !undoStack.length) return;
     grid = undoStack.pop();
     errorFlashCells.clear();
     Audio.playClear();
+    markBoardProgress();
+    saveBoardDraft();
     updateUndoBtn();
     renderBoard();
   }
@@ -2927,6 +3010,7 @@
     }
     errorFlashCells.clear();
     Audio.playClear();
+    clearBoardDraft(true);
     showHintToast('盤面已重設（點「復原」可還原）');
     renderBoard();
   }
@@ -3006,6 +3090,8 @@
       if (newVal === 1) Audio.playSeal();
       else if (newVal === 2) Audio.playSafe();
       else Audio.playClear();
+      markBoardProgress();
+      saveBoardDraft();
       renderBoard(null, { r, c, val: newVal });
       return true;
     }
@@ -3014,6 +3100,8 @@
     strokeDirty = true;
     errorFlashCells.clear();
     grid[r][c] = newVal;
+    markBoardProgress();
+    saveBoardDraft();
     const catHit = isCatCell(lvl, r, c);
     if (catHit && newVal === 1) {
       const firstCat = (lvl.cats || [])[0];
@@ -3066,8 +3154,11 @@
     const cur = grid[cell.r][cell.c];
     if (isCatCell(activeLevel, cell.r, cell.c)) {
       dragTargetVal = e.button === 2 ? 2 : (cur === 1 ? 2 : 1);
-    } else if (e.button === 2) dragTargetVal = cur === 2 ? 0 : 2;
-    else dragTargetVal = (cur + 1) % 3;
+    } else if (e.button === 2 || brushMode === 'safe') {
+      dragTargetVal = cur === 2 ? 0 : 2;
+    } else {
+      dragTargetVal = (cur + 1) % 3;
+    }
     dragStartedOnCat = isCatCell(activeLevel, cell.r, cell.c);
     strokeBeforeGrid = cloneGrid();
     strokeDirty = false;
@@ -3116,20 +3207,25 @@
   }
 
   function setBrushMode(mode) {
-    brushMode = mode === 'memo' ? 'memo' : 'ink';
+    brushMode = mode === 'memo' ? 'memo' : (mode === 'safe' ? 'safe' : 'ink');
     if (brushSwitch) {
       brushSwitch.querySelectorAll('.bs-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.brush === brushMode));
     }
     if (tapLegend) {
-      tapLegend.innerHTML = brushMode === 'memo'
-        ? '<span class="tap-step"><span class="brush-mark mark-q">？</span>待定</span>'
+      if (brushMode === 'memo') {
+        tapLegend.innerHTML = '<span class="tap-step"><span class="brush-mark mark-q">？</span>待定</span>'
           + '<span class="tap-arrow">→</span>'
           + '<span class="tap-step"><span class="brush-mark mark-pin"></span>釘住</span>'
-          + '<span class="tap-arrow">→</span><span class="tap-step">清掉</span>'
-        : '<span class="tap-step"><span class="brush-mark mark-seal"></span>圈</span>'
+          + '<span class="tap-arrow">→</span><span class="tap-step">清掉</span>';
+      } else if (brushMode === 'safe') {
+        tapLegend.innerHTML = '<span class="tap-step"><span class="brush-mark mark-safe"></span>點／拖標不圈</span>'
+          + '<span class="tap-arrow">→</span><span class="tap-step">再點清空</span>';
+      } else {
+        tapLegend.innerHTML = '<span class="tap-step"><span class="brush-mark mark-seal"></span>圈</span>'
           + '<span class="tap-arrow">→</span>'
           + '<span class="tap-step"><span class="brush-mark mark-safe"></span>不圈</span>'
           + '<span class="tap-arrow">→</span><span class="tap-step">清空</span>';
+      }
     }
     if (boardSvg) boardSvg.classList.toggle('memo-brush', brushMode === 'memo');
     if (playToolbar) playToolbar.classList.toggle('memo-brush', brushMode === 'memo');
@@ -3142,6 +3238,7 @@
     marks[r][c] = val;
     if (val === 0) Audio.playClear();
     else Audio.playSafe();
+    saveBoardDraft();
     renderBoard();
     return true;
   }
@@ -3154,6 +3251,7 @@
       if (doneClues.has(key)) doneClues.delete(key);
       else doneClues.add(key);
       Audio.playClear();
+      saveBoardDraft();
       renderBoard();
       return;
     }
@@ -3885,6 +3983,7 @@
 
   hintBtn.addEventListener('click', () => {
     if (isWon) return;
+    markBoardProgress();
     if (isEndlessMode && endlessRun.night.odd === 'blind') {
       showHintToast('蒙眼夜：今晚用不了天眼通。');
       return;
@@ -3913,6 +4012,17 @@
     }
     applyHint(pick, isFree ? pick.reason : `${pick.reason}（消耗勾玉 ${HINT_COST}，剩 ${meta.magatama}）`);
   });
+
+  setInterval(() => {
+    if (document.hidden || appShell.classList.contains('hidden')) return;
+    if (isWon || isDrill() || appearCardActive || stuckNudged) return;
+    if (document.querySelector('.overlay.open')) return;
+    if (Date.now() - lastProgressAt >= 75000) {
+      stuckNudged = true;
+      if (hintBtn) hintBtn.classList.add('stuck-glow');
+      showHintToast('墨丸：「卡住了嗎？試著從角落或 0／3 的符紙看起，或點一下『天眼通』！」');
+    }
+  }, 15000);
 
   function applyHint(pick, msg) {
     hintsUsed++;
@@ -3982,6 +4092,7 @@
   // Non-blocking Victory Sequence + Magatama Rewards
   function triggerVictory() {
     isWon = true;
+    clearBoardDraft(true);
     triggerHaptic([18, 35, 28]);
     if (Platform) {
       Platform.gameplayStop();
@@ -4171,6 +4282,7 @@
     }
     nextInlineBtn.textContent = getNextLabel();
     victoryReplayBtn.classList.toggle('hidden', isEndlessMode); // 夜巡不重玩已經結案的夜
+    if (shareDailyBtn) shareDailyBtn.classList.toggle('hidden', !isDailyMode);
 
     if (lvl.catWinLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catWinLine;
@@ -5558,6 +5670,26 @@
     homeStartVerb.textContent = startVerb;
     homeStartBtn.setAttribute('aria-label', `${startVerb}委託`);
     updateHomeCase(nextUnclearedIdx);
+    if (homeNextGoal) {
+      let goalText = '';
+      if (!dailyUnlocked()) {
+        const left = Math.max(1, 3 - clearedSet.size);
+        goalText = `再 ${left} 話開放「每日急件」`;
+      } else if (!nightUnlocked()) {
+        const left = Math.max(1, 10 - clearedSet.size);
+        goalText = `再 ${left} 話開放「無盡委託」`;
+      } else {
+        const sealed = getSealedYokaiIds().size;
+        const score = sealed * 2 + shrineTotalLv() * 2 + Math.floor((meta.endless.best || 0) / 3);
+        const nextRank = RANK_TIERS.find((t) => t.score > score);
+        if (nextRank) {
+          const need = Math.max(1, Math.ceil((nextRank.score - score) / 2));
+          goalText = `再封 ${need} 隻晉升「${nextRank.title}」`;
+        }
+      }
+      homeNextGoal.textContent = goalText;
+      homeNextGoal.classList.toggle('hidden', !goalText);
+    }
 
     const dailyOpen = dailyUnlocked();
     homeModeRow.classList.toggle('hidden', !dailyOpen);
@@ -7243,6 +7375,57 @@
     homeDailyBtn.click();
   });
 
+  function shareDailyResult() {
+    const today = getTodayKey();
+    const seals = meta.daily.history[today] || meta.daily.seals || 1;
+    const streak = getActiveStreak();
+    const dailyLvl = getDailyData().level;
+    const yokaiNames = dailyLvl
+      ? Solver.yokaiViews(dailyLvl).map((v) => {
+        const y = YOKAI_BY_ID[v.yokai.id];
+        return y ? trText(y.name) : '';
+      }).filter(Boolean).join(' & ')
+      : trText('今日委託');
+    const stamps = '💮'.repeat(Math.max(1, Math.min(3, seals)));
+    const md = `${Number(today.slice(5, 7))}/${Number(today.slice(8))}`;
+    const lang = window.KekkaiI18n && window.KekkaiI18n.lang;
+    let text;
+    if (lang === 'en') {
+      text = `Kekkai Seal · Daily Urgent (${md})\n${yokaiNames} ${stamps}${seals === 3 ? ' Flawless!' : ''}${streak > 1 ? ` · ${streak}-day streak` : ''}`;
+    } else if (lang === 'ja') {
+      text = `百鬼注連・日替わり急件 (${md})\n${yokaiNames} ${stamps}${seals === 3 ? ' ノーミス達成' : ''}${streak > 1 ? `・${streak}日連続` : ''}`;
+    } else {
+      text = `《百鬼注連》每日急件 ${md}\n${yokaiNames} ${stamps}${seals === 3 ? ' 零失誤' : ''}${streak > 1 ? `・連續 ${streak} 日` : ''}`;
+    }
+    const shareTitle = lang === 'en' ? 'Kekkai Seal · Daily Urgent' : (lang === 'ja' ? '百鬼注連・日替わり急件' : '百鬼注連・每日急件');
+    if (navigator.share) {
+      navigator.share({ title: shareTitle, text }).catch(() => {});
+      return;
+    }
+    const copyFallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      ta.remove();
+      showHintToast('戰績已複製，快貼給朋友炫耀吧！');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showHintToast('戰績已複製，快貼給朋友炫耀吧！'),
+        copyFallback
+      );
+    } else {
+      copyFallback();
+    }
+  }
+  if (shareDailyBtn) shareDailyBtn.addEventListener('click', shareDailyResult);
+  const stampShareBtnEl = document.getElementById('stampShareBtn');
+  if (stampShareBtnEl) stampShareBtnEl.addEventListener('click', shareDailyResult);
+
   homeZukanBtn.addEventListener('click', () => {
     activeZukanVol = 'all';
     renderYokaiGallery();
@@ -7487,8 +7670,10 @@
     // 今天蓋過但沒滿三枚：同一顆按鈕變成「重蓋朱印」
     const canRedo = doneToday && (meta.daily.history[today] || 0) < 3;
     const showGo = sideOpen && (!doneToday || canRedo);
+    const stampShareBtn = document.getElementById('stampShareBtn');
+    if (stampShareBtn) stampShareBtn.classList.toggle('hidden', !(sideOpen && doneToday));
     stampGoBtn.classList.toggle('hidden', !showGo);
-    stampGoBtn.parentElement.classList.toggle('hidden', !showGo);
+    stampGoBtn.parentElement.classList.toggle('hidden', !showGo && !(sideOpen && doneToday));
     stampGoBtn.textContent = !doneToday
       ? '接今日急件'
       : (redoActive() ? '繼續重蓋朱印' : (redoCost() > 0 ? `重蓋朱印（勾玉 ${redoCost()}）` : '重蓋朱印（免費）'));

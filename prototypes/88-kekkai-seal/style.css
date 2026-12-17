@@ -9284,3 +9284,49 @@ html, body {
     height: 52px;
   }
 }
+
+/* =========================================================
+   2026-12-18: Mobile Retention & Controls
+   ========================================================= */
+.app-shell.is-early .brush-switch {
+  display: inline-flex !important;
+}
+.app-shell.is-early .brush-switch .bs-memo {
+  display: none;
+}
+.app-shell.is-drill .brush-switch {
+  display: none !important;
+}
+.app-shell.is-early .tap-legend {
+  margin: 0;
+}
+.app-shell .stage-shelf .act-btn.hint-btn.stuck-glow {
+  animation: hintStuckPulse 1.4s ease-in-out infinite;
+}
+@keyframes hintStuckPulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 210, 122, 0.5)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 210, 122, 0.95)); }
+}
+.home-next-goal {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #b8232c;
+  letter-spacing: 0.03em;
+}
+.home-next-goal.hidden {
+  display: none;
+}
+.app-shell .victory-bar .act-btn.share-btn {
+  background: #2d3459 padding-box;
+  color: #ffd98e;
+}
+.stamp-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.stamp-share-btn {
+  flex: 0 0 auto;
+}

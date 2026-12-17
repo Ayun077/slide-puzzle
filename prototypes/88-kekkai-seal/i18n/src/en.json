@@ -3685,5 +3685,22 @@
   "貓被圍住了": "Cat is trapped!",
   "長按重設": "Hold: Reset",
   "開始新手練習": "Start Practice",
-  "點一下＝圈進來，再點一下＝標記不圈，第三下清掉。妖怪一定在裡面，開局已經幫你圈好；有「避」字的貓一定在外面，小心別把牠們圈進去。": "Tap once = seal inside, twice = mark outside, thrice = clear. Yokai belong inside (pre-sealed at start); OUT-badged cats belong outside—be careful not to seal them in."
+  "點一下＝圈進來，再點一下＝標記不圈，第三下清掉。妖怪一定在裡面，開局已經幫你圈好；有「避」字的貓一定在外面，小心別把牠們圈進去。": "Tap once = seal inside, twice = mark outside, thrice = clear. Yokai belong inside (pre-sealed at start); OUT-badged cats belong outside—be careful not to seal them in.",
+  "《百鬼注連》每日急件 {0}n{1} {2}{3}{4}": "Kekkai Seal · Daily Urgent ({0})\n{1} {2}{3}{4}",
+  "ノーミス達成": " Flawless!",
+  "・{0}日連続": " · {0}-day streak",
+  "・連續 {0} 日": " · {0}-day streak",
+  "再 {0} 話開放「每日急件」": "{0} more case(s) to unlock Daily Urgent",
+  "再 {0} 話開放「無盡委託」": "{0} more case(s) to unlock Endless Patrol",
+  "再封 {0} 隻晉升「{1}」": "Seal {0} more yokai to rank up: {1}",
+  "再點清空": "Tap again to clear",
+  "分享今日戰績": "Share Today's Result",
+  "分享戰績": "Share",
+  "墨丸：「卡住了嗎？試著從角落或 0／3 的符紙看起，或點一下『天眼通』！」": "Sumimaru: \"Stuck? Try checking corners or 0/3 talismans, or tap Heaven's Eye!\"",
+  "戰績已複製，快貼給朋友炫耀吧！": "Result copied—share it with your friends!",
+  "百鬼注連・日替わり急件": "Kekkai Seal · Daily Urgent",
+  "百鬼注連・日替わり急件 ({0})n{1} {2}{3}{4}": "Kekkai Seal · Daily Urgent ({0})\n{1} {2}{3}{4}",
+  "百鬼注連・每日急件": "Kekkai Seal · Daily Urgent",
+  "零失誤": " Flawless!",
+  "點／拖標不圈": "Tap/Drag: Out"
 }
