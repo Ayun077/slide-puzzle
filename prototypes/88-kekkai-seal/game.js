@@ -5810,6 +5810,8 @@
     ],
     2: [
       '「外面還在下雨，本貓才不想濕著爪子參拜呢。」',
+      '「下雨天毛都塌了，快點封完回家。」',
+      '「雨聲好吵……本貓先縮著打個盹，出門再叫我。」',
       '「朧月神社的鐘聲不太對勁……小心點。」',
       '「小鈴的簡訊看完了嗎？看完了就出發！」'
     ],
@@ -6050,10 +6052,22 @@
       } else {
         pool = HOME_CAT_LINES.poke;
       }
-    } else if (bondLv >= 3 && Math.random() < 0.35) {
-      pool = HOME_CAT_LINES.bondHigh;
     } else {
-      pool = HOME_CAT_LINES[chKey] || HOME_CAT_LINES.any;
+      const pCat = meta && meta.look && meta.look.paperCat;
+      if (pCat && pCat !== 'pc_classic' && Math.random() < 0.28) {
+        const line = pCat === 'pc_crooked'
+          ? '「那隻剪歪的紙貓不要一直看，當時只是手滑了一下！這叫藝術！」'
+          : (pCat === 'pc_gold'
+            ? '「用金箔剪的紙貓就是氣派，連妖怪看了都愣一下。」'
+            : '「黑紙剪的式神跟我長得最像，出門別認錯本尊了。」');
+        showHomeCatLine(line);
+        return;
+      }
+      if (bondLv >= 3 && Math.random() < 0.35) {
+        pool = HOME_CAT_LINES.bondHigh;
+      } else {
+        pool = HOME_CAT_LINES[chKey] || HOME_CAT_LINES.any;
+      }
     }
     homeCatCursor = (homeCatCursor + 1) % pool.length;
     showHomeCatLine(pool[homeCatCursor]);
@@ -7775,6 +7789,14 @@
       applyLook();
       afterShopChange();
       if (kind === 'bgm' && Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(homeTrack());
+      if (kind === 'paperCat') {
+        const tip = def.id === 'pc_crooked'
+          ? '墨丸：「那隻剪歪的不要一直看，這叫藝術！」'
+          : (def.id === 'pc_gold'
+            ? '墨丸：「用金箔剪的紙貓就是氣派。」'
+            : (def.id === 'pc_ink' ? '墨丸：「黑紙剪的式神跟我最像，別認錯本尊喔。」' : '已換回白紙式神。'));
+        showHintToast(tip);
+      }
     };
     const badge = active
       ? shopBadge('使用中', 'use', true)
@@ -8023,6 +8045,7 @@
       + `<b class="yokai-testimony-title">${g.title}</b>`
       + (read ? g.lines : g.lines.slice(0, g.peek)).map(([who, text, struck]) =>
         `<p class="${who === 'c' ? 'is-cat' : 'is-yokai'}"><b>${who === 'c' ? '墨丸' : y.name}</b><span${struck ? ' class="is-struck"' : ''}>${text}</span></p>`).join('')
+      + (read ? '<span class="gaiden-paw-seal" aria-label="已錄口供"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="17.5" r="5.2" fill="currentColor"/><circle cx="7.2" cy="11.5" r="2.3" fill="currentColor"/><circle cx="11.5" cy="8.2" r="2.3" fill="currentColor"/><circle cx="16.5" cy="8.2" r="2.3" fill="currentColor"/><circle cx="20.8" cy="11.5" r="2.3" fill="currentColor"/></svg><em>已錄口供</em></span>' : '')
       + '</div>';
   }
 
@@ -8103,7 +8126,8 @@
     { key: 'ch9Nekomata', ch: 9, tag: '卷九・第 87 話', title: '兩條尾巴的訣別', desc: '貓又問墨丸，是不是真的要跟著你走到底。', check: () => clearedSet.has(87) },
     { key: 'ch9Epilogue', ch: 9, tag: '卷九・尾聲', title: '八首垂落與山頂微光', desc: '八岐大蛇歸卷後暴雨驟歇，山頂鬼門鳥居現身雲海盡頭。', check: () => chapterDone(9) },
     { key: 'ch10Prologue', ch: 10, tag: '卷十・序幕', title: '逢魔之刻的大江山', desc: '十卷壓軸百鬼列陣，最後的封印戰在黎明前展開。', check: () => chapterDone(9) },
-    { key: 'finale', ch: 10, tag: '卷十・終章', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，百頁《百鬼錄》連同紅線之鎖安眠。', check: () => chapterDone(10) }
+    { key: 'finale', ch: 10, tag: '卷十・終章', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，百頁《百鬼錄》連同紅線之鎖安眠。', check: () => chapterDone(10) },
+    { key: 'secretErasedName', ch: 10, tag: '番外・隱藏頁', title: '被塗掉的名字', desc: '全 100 話結案後，在《百鬼錄》夾頁裡找到的那張塗黑紙頁。', check: () => clearedSet.size >= LEVELS.length }
   ];
 
   /** 第 ch 章的最後一關結案了沒 */
@@ -8125,7 +8149,7 @@
         <div class="story-arch-meta">
           <div class="story-arch-ch">${item.tag}</div>
           <div class="story-arch-title">${unlocked ? item.title : '？？？'}</div>
-          <div class="story-arch-desc">${unlocked ? item.desc : '推進主線章節後即可重溫此段劇情。'}</div>
+          <div class="story-arch-desc">${unlocked ? item.desc : (item.key === 'secretErasedName' ? '全 100 話結案後解鎖這張被墨漬塗黑的隱藏頁。' : '推進主線章節後即可重溫此段劇情。')}</div>
         </div>`;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -8665,14 +8689,16 @@
         return;
       }
 
-      // On ground: occasional stretch (15%), cozy nap (45%), or leap up onto a bookshelf (40%)
+      // On ground: occasional stretch, cozy nap (more often in rainy Ch.2), or leap up onto a bookshelf
+      const nextLvl = LEVELS.find((l) => !clearedSet.has(l.id));
+      const isRainyCh = !!(nextLvl && nextLvl.chapter === 2);
       const r = Math.random();
       if (r < 0.15 && lastCozy !== 'stretch') {
         lastCozy = 'stretch';
         state = 'stretch';
         setPose('stretch');
         stateEndAt = now + 2400 + Math.random() * 700;
-      } else if (r < 0.60) {
+      } else if (r < (isRainyCh ? 0.78 : 0.60)) {
         lastCozy = 'sleep';
         state = 'settle';
         setPose('crouch');

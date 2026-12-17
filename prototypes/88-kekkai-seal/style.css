@@ -9330,3 +9330,36 @@ html, body {
 .stamp-share-btn {
   flex: 0 0 auto;
 }
+
+/* =========================================================
+   2026-12-18: Sumimaru Lore Easter Eggs (Gaiden Paw Seal)
+   ========================================================= */
+.yokai-testimony {
+  position: relative;
+}
+.gaiden-paw-seal {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 1.5px solid #b8232c;
+  color: #b8232c;
+  background: rgba(250, 241, 216, 0.88);
+  font-family: var(--hand);
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  opacity: 0.9;
+}
+.gaiden-paw-seal svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.gaiden-paw-seal em {
+  font-style: normal;
+}
