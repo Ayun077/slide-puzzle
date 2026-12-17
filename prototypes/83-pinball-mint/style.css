@@ -5391,3 +5391,39 @@ html[data-lang="en"] .mei-tier i, html[data-lang="en"] .mei-tier small { font-si
 .perk-tip { z-index: 40; }
 .drawer-bar:has(.star-up-btn:not(.hidden)) .drawer-hint span { display: none; }
 .strip-right #settingsBtn { min-width: 40px; min-height: 34px; align-items: center; justify-content: center; }
+
+/* ===== 位階頭銜（2026-12-17 三版）：家紋圓章壓在燕尾色牌上，平塗、不漸層不發光 ===== */
+.name-title.nt-rank { --rk-bg: #1f5fa6; --rk-ink: #fff6df; gap: 0; padding: 0; font-size: 1em; letter-spacing: 0.06em; color: var(--rk-ink); background: none; border-radius: 0; box-shadow: none; }
+.name-title.nt-rank::before { content: ''; position: relative; z-index: 1; flex: none; width: 2em; height: 2em; margin: -0.2em 0; background: var(--rk-medal) center / contain no-repeat; border: 0; transform: none; }
+.name-title.nt-rank > span { position: relative; z-index: 0; isolation: isolate; margin-left: -0.75em; padding: 0.24em 1.05em 0.28em 0.95em; }
+.name-title.nt-rank > span::before, .name-title.nt-rank > span::after { content: ''; position: absolute; z-index: -1; inset: 0; background: #160e0a; clip-path: polygon(0 0, 100% 0, calc(100% - 0.55em) 50%, 100% 100%, 0 100%); }
+.name-title.nt-rank > span::after { inset: 2px 4px 2px 0; background: linear-gradient(var(--rk-line), var(--rk-line)) 0 2px / 100% 1.5px no-repeat, linear-gradient(var(--rk-line), var(--rk-line)) 0 calc(100% - 2px) / 100% 1.5px no-repeat, var(--rk-bg); }
+.name-title.rk3 { --rk-line: #9cc4ec; --rk-medal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23160e0a'/%3E%3Ccircle cx='20' cy='20' r='16.6' fill='%23fff6df'/%3E%3Ccircle cx='20' cy='20' r='14.6' fill='%231f5fa6'/%3E%3Crect x='8' y='16' width='24' height='8' fill='%23fff6df'/%3E%3C/svg%3E"); }
+.name-title.rk4 { --rk-bg: #6d3a9c; --rk-line: #d3b2ee; --rk-medal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23160e0a'/%3E%3Ccircle cx='20' cy='20' r='16.6' fill='%23fff6df'/%3E%3Ccircle cx='20' cy='20' r='14.6' fill='%236d3a9c'/%3E%3Cpath d='M20 31 7.5 16.5A17 17 0 0 1 32.5 16.5Z' fill='%23fff6df'/%3E%3Cpath d='M20 31 14 12M20 31V10.5M20 31 26 12' stroke='%236d3a9c' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='29.5' r='2.4' fill='%236d3a9c'/%3E%3C/svg%3E"); }
+.name-title.rk5 { --rk-bg: #cf2e1e; --rk-line: #ffc9a8; --rk-medal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23160e0a'/%3E%3Ccircle cx='20' cy='20' r='16.6' fill='%23ffd75e'/%3E%3Ccircle cx='20' cy='20' r='14.6' fill='%23160e0a'/%3E%3Cpath d='M20 18.5a5.6 5.6 0 1 1 5.4-7.2c2.6 2 4.4 5.2 4.2 9.4-1.6-3.2-4.4-4.2-6.6-3.4A5.6 5.6 0 0 1 20 18.5Z' fill='%23ffd75e'/%3E%3Cg transform='rotate(120 20 20)'%3E%3Cpath d='M20 18.5a5.6 5.6 0 1 1 5.4-7.2c2.6 2 4.4 5.2 4.2 9.4-1.6-3.2-4.4-4.2-6.6-3.4A5.6 5.6 0 0 1 20 18.5Z' fill='%23ffd75e'/%3E%3C/g%3E%3Cg transform='rotate(240 20 20)'%3E%3Cpath d='M20 18.5a5.6 5.6 0 1 1 5.4-7.2c2.6 2 4.4 5.2 4.2 9.4-1.6-3.2-4.4-4.2-6.6-3.4A5.6 5.6 0 0 1 20 18.5Z' fill='%23ffd75e'/%3E%3C/g%3E%3C/svg%3E"); }
+.name-title.rk6 { --rk-bg: #f2c230; --rk-ink: #1c0f08; --rk-line: #a82b1f; --rk-medal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23160e0a'/%3E%3Ccircle cx='20' cy='20' r='16.6' fill='%23ffe07a'/%3E%3Ccircle cx='20' cy='20' r='14.6' fill='%23a82b1f'/%3E%3Cpath d='M18 20C11 19 7.5 14 8.5 7.5c2 5 5.5 7.5 11.5 8 6-.5 9.5-3 11.5-8C32.500 14 29 19 22 20Z' fill='%23ffe07a'/%3E%3Cpath d='M10.500 27a9.500 8.500 0 0 1 19 0l3 4.500H7.500Z' fill='%23ffe07a'/%3E%3Ccircle cx='20' cy='19.500' r='3.400' fill='%23ffe07a' stroke='%23a82b1f' stroke-width='1.400'/%3E%3Cpath d='M10 27.500h20' stroke='%23a82b1f' stroke-width='1.500'/%3E%3C/svg%3E"); }
+/* 各處的大小 */
+.mei-slip .nt-rank { margin: 0; font-size: 18px; }
+.dm-main .nt-rank { margin-top: 3px; font-size: 17px; }
+.look-plate .nt-rank { font-size: 1.25em; }
+.of-title .look-pic .nt-rank { margin: 0; font-size: 18px; }
+.bz-plate .nt-rank { font-size: 12.5px; }
+.name-plate-title .nt-rank { font-size: 19px; }
+.name-cloth .nt-rank { font-size: 16px; }
+.vs-who .name-title.nt-rank { display: flex; width: max-content; margin: 2px 0; font-size: 12.5px; }
+html[data-lang="en"] .name-title.nt-rank { letter-spacing: 0; }
+html[data-lang="en"] .mei-slip .nt-rank { font-size: 14px; }
+html[data-lang="en"] .of-title .look-pic .nt-rank { gap: 0; padding: 0; font-size: 13px; }
+.duel-side .nt-rank { animation: meiStamp 0.35s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .duel-side .nt-rank { animation: none; } }
+.name-title.nt-rank { vertical-align: middle; }
+#hubPlayerName .nt-rank { margin: 0 5px 0 0; font-size: 13px; }
+#hubPlayerName:has(.nt-rank) { line-height: 28px; }
+.name-cloth.on .name-title.nt-rank { outline: 0; }
+.name-cloth.on:has(.nt-rank)::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: -3px; height: 3px; background: #f0d078; }
+/* 放不下整塊牌子的地方（窄螢幕主頁、英文）只留家紋，名字優先 */
+html[data-lang="en"] #hubPlayerName .nt-rank > span { display: none; }
+@media (max-width: 375px) { #hubPlayerName .nt-rank > span { display: none; } html[data-lang="en"] .of-title .look-pic .name-title.nt-rank { font-size: 11.5px; } }
+html[data-lang="en"] .dm-main .nt-rank { font-size: 14px; }
+html[data-lang="en"] .vs-who .name-title.nt-rank { font-size: 10.5px; }
+@media (max-width: 375px) { .vs-who .name-title.nt-rank { font-size: 11px; } html[data-lang="en"] .vs-who .nt-rank > span { display: none; } }
