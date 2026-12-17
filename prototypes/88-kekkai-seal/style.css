@@ -8402,19 +8402,22 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-l
 /* 主頁墨丸教學 */
 .home-coach {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: calc(100% - 6px); /* 蓋在標題上，不擋墨丸走動的範圍 */
-  z-index: 6;
+  top: 6px;
+  bottom: auto;
+  left: 8px;
+  right: auto;
+  max-width: min(62%, 236px);
+  z-index: 7;
   padding: 7px 12px 9px;
   border: 5px solid transparent;
   border-image: var(--ink-line);
   background: var(--ink-paper);
   color: #17100d;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.5;
   text-align: left;
 }
+.home-coach.align-right { left: auto; right: 8px; }
 .home-coach.hidden { display: none; }
 .home-coach-head { display: flex; align-items: center; justify-content: space-between; }
 .home-coach-head b { padding: 0 7px; border: 2px solid var(--inkk); background: #d9a53c; font-family: var(--hand); font-size: 13px; }
@@ -8969,3 +8972,243 @@ html[data-lang="en"] .nt-pt { font-size: 11px; }
 html[data-lang="en"] .nt-skills { grid-template-columns: repeat(4, 1fr); }
 html[data-lang="en"] .nt-sk { flex-direction: row; gap: 4px; min-height: 40px; }
 html[data-lang="en"] .nt-grid { height: min(42vh, 340px); }
+
+/* =========================================================
+   2026-12-17: P0/P1 UX Fixes & Polish
+   ========================================================= */
+/* 1. Fixed banner slot (prevents board jump) & external non-blocking toast slot */
+.stage-banner-slot {
+  position: relative;
+  flex: 0 0 56px;
+  height: 56px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.stage-banner-slot .cat-dialogue-bar,
+.stage-banner-slot .yokai-rule-bar {
+  margin: 0;
+}
+.stage-banner-slot .tutorial-coach:not(.hidden),
+.stage-banner-slot .cat-dialogue-bar:not(.hidden):not(.collapsed),
+.stage-banner-slot .yokai-rule-bar.expanded:not(.hidden) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 14;
+}
+.stage-toast-slot {
+  position: relative;
+  flex: 0 0 32px;
+  height: 32px;
+  pointer-events: none;
+  z-index: 15;
+}
+.stage-toast-slot .hint-toast,
+.app-shell .stage-toast-slot .hint-toast {
+  position: absolute;
+  top: 0;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  pointer-events: none !important;
+  transform: translateY(-4px);
+}
+.stage-toast-slot .hint-toast.visible,
+.app-shell .stage-toast-slot .hint-toast.visible {
+  transform: translateY(0);
+}
+
+/* 2. Tutorial observe ring (cyan) vs clickable target ring (yellow + tap badge) */
+.tut-observe-ring {
+  fill: none;
+  stroke: #4ee6d4;
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 4px rgba(78, 230, 212, 0.7));
+  animation: tutObservePulse 1.4s ease-in-out infinite;
+}
+@keyframes tutObservePulse {
+  0%, 100% { opacity: 0.95; stroke-width: 2.8; }
+  50% { opacity: 0.45; stroke-width: 1.8; }
+}
+.tut-tap-badge {
+  animation: tutTapBob 0.95s ease-in-out infinite;
+}
+@keyframes tutTapBob {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0, -3px); }
+}
+
+/* 3. Undo & Long-Press Reset button */
+.app-shell .stage-shelf .act-btn.undo-btn {
+  flex: 0 0 74px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: #2d3459 padding-box;
+  color: #faf1d8;
+  font-family: var(--hand);
+  font-size: 15px;
+  line-height: 1.1;
+  border: 4px solid transparent !important;
+  border-image: url(assets/ink/line.webp) 20 / 4px stretch !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.app-shell .stage-shelf .act-btn.undo-btn small {
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #cfd5ee;
+  opacity: 0.85;
+}
+.app-shell .stage-shelf .act-btn.undo-btn:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.3);
+  cursor: default;
+}
+.app-shell .stage-shelf .act-btn.undo-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 0%;
+  background: #e63946;
+  pointer-events: none;
+}
+.app-shell .stage-shelf .act-btn.undo-btn.is-holding::after {
+  width: 100%;
+  transition: width 650ms linear;
+}
+.app-shell .stage-shelf .act-btn.undo-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* 4. Locked Endless card state (after Stage 3 Daily unlock, before Ch1 clear) */
+#homeModeRow .night-btn.is-locked {
+  opacity: 0.62;
+  filter: saturate(0.45);
+}
+#homeModeRow .night-btn.is-locked .fb-tag {
+  background: #3b4263;
+  color: #cfd5ee;
+}
+
+/* 5. Chapter 1 new cutscene background fallbacks */
+.vn-bg[data-bg="alley"] {
+  background-color: #0e121c;
+  background-image: linear-gradient(180deg, #121826 0%, #1c1e2e 55%, #090b12 100%);
+}
+.vn-bg[data-bg="overpass"] {
+  background-color: #0d1522;
+  background-image: linear-gradient(180deg, #142238 0%, #1b2840 55%, #090d16 100%);
+}
+.vn-bg[data-bg="underpass"] {
+  background-color: #0c1218;
+  background-image: linear-gradient(180deg, #141c24 0%, #1a242c 55%, #080b10 100%);
+}
+#storyOverlay[data-bg="alley"],
+#storyOverlay[data-bg="overpass"],
+#storyOverlay[data-bg="underpass"] {
+  --cat-left: 76%;
+  --cat-top: 62%;
+  --cat-w: 24%;
+  --cat-dir: 1;
+  --cat-filter: brightness(0.75) contrast(1.08) saturate(0.82) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78));
+}
+
+/* =========================================================
+   2026-12-17: Sumimaru WebP Sprites & Eye Expressions
+   ========================================================= */
+[data-sumimaru-rig] {
+  --sumi-pose-sheet: url("assets/sumi_sprites/poses_acc_none.webp");
+}
+.sumi-sprite,
+.sumi-pose-sleep .sumi-sprite-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: var(--sumi-pose-sheet);
+  background-repeat: no-repeat;
+  background-size: 400% 100%;
+}
+.sumi-pose-layer[data-pose="stretch"] {
+  background-position: 0% 100%;
+}
+.sumi-pose-layer[data-pose="sleep"] .sumi-sprite-img {
+  background-position: 33.3333% 100%;
+  transform-origin: 50% 96%;
+  animation: sumiSleepBreath 5.4s ease-in-out 0.4s infinite;
+}
+.sumi-pose-layer[data-pose="crouch"] {
+  background-position: 66.6667% 100%;
+}
+.sumi-pose-layer[data-pose="jump"] {
+  background-position: 100% 100%;
+}
+
+/* Eye expressions: happy squint, shocked narrowed pupils, curious dilated pupils */
+.sumi-pupil-g ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 140ms ease-out;
+}
+.sumimaru-rig.mood-happy .sumi-blink-g,
+.sumimaru-board-eyes.mood-happy .sumi-blink-g {
+  opacity: 1;
+  transition: opacity 90ms ease-out;
+}
+.sumimaru-rig.mood-shock .sumi-pupil-g ellipse,
+.sumimaru-board-eyes.mood-shock .sumi-pupil-g ellipse {
+  transform: scale(0.62, 0.72);
+  transition: transform 80ms ease-out;
+}
+.sumimaru-rig.mood-curious .sumi-pupil-g ellipse,
+.sumimaru-board-eyes.mood-curious .sumi-pupil-g ellipse {
+  transform: scale(1.16, 1.06);
+  transition: transform 140ms ease-out;
+}
+
+/* Board Sumimaru & Paper Cat trapped/poked reactions */
+.board-sumimaru.is-trapped,
+.board-paper-cat.is-trapped {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catTrappedShake 0.48s ease-in-out infinite;
+}
+@keyframes catTrappedShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-1.2px, -0.5px) rotate(-2.5deg); }
+  75% { transform: translate(1.2px, -0.5px) rotate(2.5deg); }
+}
+.board-sumimaru.cat-poked,
+.board-paper-cat.cat-poked {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: catPokedHop 0.42s ease-out 1;
+}
+@keyframes catPokedHop {
+  0% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-4px) scale(0.95, 1.06); }
+  65% { transform: translateY(0) scale(1.05, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.cat-panic-badge {
+  animation: catPanicBob 0.7s ease-in-out infinite;
+}
+@keyframes catPanicBob {
+  0%, 100% { transform: translate(16px, -18px); }
+  50% { transform: translate(16px, -21px); }
+}

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=132" />
+  <link rel="stylesheet" href="style.css?v=134" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -105,10 +105,10 @@
         <span class="sumimaru-rig" data-sumimaru-rig="home">
           <span class="sumi-pose-layer sumi-pose-idle active" data-pose="idle">
             <span class="sumi-tails-wrap">
-              <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+              <img class="sumimaru-tails" src="assets/sumi_sprites/tails_default.webp" alt="" />
               <svg class="sumimaru-tail-acc" viewBox="0 0 384 356" aria-hidden="true"></svg>
             </span>
-            <img class="sumimaru-base" src="assets/sumimaru_body_notail.png" alt="" />
+            <img class="sumimaru-base" src="assets/sumi_sprites/body_acc_none.webp" alt="" />
             <svg class="sumimaru-eyes" viewBox="0 0 384 356" aria-hidden="true">
               <defs>
                 <clipPath id="sumiEyeL-home">
@@ -138,13 +138,13 @@
               </g>
             </svg>
           </span>
-          <img class="sumi-pose-layer" data-pose="stretch" src="assets/sumimaru_stretch.png?v=6" alt="" />
+          <span class="sumi-pose-layer sumi-sprite" data-pose="stretch" aria-hidden="true"></span>
           <span class="sumi-pose-layer sumi-pose-sleep" data-pose="sleep">
-            <img src="assets/sumimaru_sleep.png" alt="" />
+            <span class="sumi-sprite-img" aria-hidden="true"></span>
             <span class="sumi-zzz" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>
           </span>
-          <img class="sumi-pose-layer" data-pose="crouch" src="assets/sumimaru_crouch.png" alt="" />
-          <img class="sumi-pose-layer" data-pose="jump" src="assets/sumimaru_jump.png" alt="" />
+          <span class="sumi-pose-layer sumi-sprite" data-pose="crouch" aria-hidden="true"></span>
+          <span class="sumi-pose-layer sumi-sprite" data-pose="jump" aria-hidden="true"></span>
         </span>
       </button>
       <!-- 墨丸名牌：釘在牠腳下的木板邊，點開看羈絆與餵食 -->
@@ -188,7 +188,7 @@
           <span class="fb-lamps" id="homeEndlessLamps"></span>
         </button>
       </div>
-      <button class="home-locked-line" id="homeProgressPill" type="button">卷一結案後開放：每日急件・無盡委託</button>
+      <button class="home-locked-line" id="homeProgressPill" type="button">第 3 話結案後開放：每日急件｜卷一結案後開放：無盡委託</button>
       <!-- 底部選單：書櫃層板上擺三樣東西 -->
       <nav class="home-tabbar shelf-tabbar">
         <span class="home-tab-plank" aria-hidden="true"></span>
@@ -262,37 +262,42 @@
       <div class="item-pop night-pop hidden" id="nightPop"></div>
     </section>
 
-    <!-- Chapter 1 Companion Cat Whisper -->
-    <section class="cat-dialogue-bar hidden" id="catDialogueBar">
-      <img class="cat-avatar" src="assets/sumimaru.png" alt="墨丸" />
-      <span class="cat-badge">墨丸</span>
-      <span class="cat-dialogue-text" id="catDialogueText"></span>
-    </section>
+    <div class="stage-banner-slot" id="stageBannerSlot">
+      <!-- Chapter 1 Companion Cat Whisper -->
+      <section class="cat-dialogue-bar hidden" id="catDialogueBar">
+        <img class="cat-avatar" src="assets/sumimaru.png" alt="墨丸" />
+        <span class="cat-badge">墨丸</span>
+        <span class="cat-dialogue-text" id="catDialogueText"></span>
+      </section>
 
-    <!-- 妖術：這隻妖怪自帶的額外規則 -->
-    <section class="yokai-rule-bar hidden" id="yokaiRuleBar">
-      <span class="yokai-rule-badge">妖術</span>
-      <span class="yokai-rule-text" id="yokaiRuleText"></span>
-    </section>
+      <!-- 妖術：這隻妖怪自帶的額外規則 -->
+      <section class="yokai-rule-bar hidden" id="yokaiRuleBar">
+        <span class="yokai-rule-badge">妖術</span>
+        <span class="yokai-rule-text" id="yokaiRuleText"></span>
+      </section>
 
-    <!-- 新手引導條（第 1 關互動式教學） -->
-    <section class="tutorial-coach hidden" id="tutorialCoach" aria-live="polite">
-      <img class="tut-avatar" src="assets/sumimaru.png" alt="墨丸" />
-      <div class="tut-body">
-        <div class="tut-head">
-          <span class="tut-step-badge" id="tutStepBadge">練習</span>
-          <button class="tut-skip-btn" id="tutSkipBtn" type="button">略過教學</button>
+      <!-- 新手引導條（第 1 關互動式教學） -->
+      <section class="tutorial-coach hidden" id="tutorialCoach" aria-live="polite">
+        <img class="tut-avatar" src="assets/sumimaru.png" alt="墨丸" />
+        <div class="tut-body">
+          <div class="tut-head">
+            <span class="tut-step-badge" id="tutStepBadge">練習</span>
+            <button class="tut-skip-btn" id="tutSkipBtn" type="button">略過教學</button>
+          </div>
+          <div class="tut-msg" id="tutMsg"></div>
         </div>
-        <div class="tut-msg" id="tutMsg"></div>
-      </div>
-      <button class="tut-next-btn hidden" id="tutNextBtn" type="button">下一步</button>
-    </section>
+        <button class="tut-next-btn hidden" id="tutNextBtn" type="button">下一步</button>
+      </section>
+    </div>
 
     <!-- Dominant Center Altar Board -->
     <section class="board-wrap" id="boardWrap">
       <svg class="board-svg" id="boardSvg" xmlns="http://www.w3.org/2000/svg"></svg>
-      <div class="hint-toast" id="hintToast"></div>
     </section>
+
+    <div class="stage-toast-slot" id="stageToastSlot">
+      <div class="hint-toast" id="hintToast"></div>
+    </div>
 
     <!-- Minimal Bottom Dock (Playing Mode) -->
     <footer class="toolbar" id="playToolbar">
@@ -315,6 +320,7 @@
       <div class="item-pop hidden" id="itemPop" role="dialog" aria-label="道具袋"></div>
       <div class="action-group stage-shelf">
         <span class="stage-plank" aria-hidden="true"></span>
+        <button class="act-btn undo-btn" id="undoBtn" type="button" disabled aria-label="復原上一步，長按重設盤面" title="復原上一步（長按重設盤面）">復原<small>長按重設</small></button>
         <button class="act-btn cast-btn" id="castBtn" type="button">結界發動</button>
         <button class="act-btn hint-btn" id="hintBtn" type="button">天眼通</button>
       </div>
@@ -364,10 +370,10 @@
           <span class="sumimaru-rig" data-sumimaru-rig="shop">
             <span class="sumi-pose-layer sumi-pose-idle active" data-pose="idle">
               <span class="sumi-tails-wrap">
-                <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+                <img class="sumimaru-tails" src="assets/sumi_sprites/tails_default.webp" alt="" />
                 <svg class="sumimaru-tail-acc" viewBox="0 0 384 356" aria-hidden="true"></svg>
               </span>
-              <img class="sumimaru-base" src="assets/sumimaru_body_notail.png" alt="" />
+              <img class="sumimaru-base" src="assets/sumi_sprites/body_acc_none.webp" alt="" />
               <svg class="sumimaru-eyes" viewBox="0 0 384 356" aria-hidden="true">
                 <defs>
                   <clipPath id="sumiEyeL-shop"><ellipse cx="60" cy="123" rx="18.2" ry="11.2" transform="rotate(5 60 123)" /></clipPath>
@@ -436,10 +442,10 @@
       <div class="vn-stage">
         <div class="vn-portrait sumimaru-rig hidden" id="storyPortrait" data-sumimaru-rig="story" role="img" aria-label="墨丸">
         <span class="sumi-tails-wrap">
-          <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+          <img class="sumimaru-tails" src="assets/sumi_sprites/tails_default.webp" alt="" />
           <svg class="sumimaru-tail-acc" viewBox="0 0 384 356" aria-hidden="true"></svg>
         </span>
-        <img class="sumimaru-base" src="assets/sumimaru_body_notail.png" alt="" />
+        <img class="sumimaru-base" src="assets/sumi_sprites/body_acc_none.webp" alt="" />
         <svg class="sumimaru-eyes" viewBox="0 0 384 356" aria-hidden="true">
           <defs>
             <clipPath id="sumiEyeL-story">
@@ -750,8 +756,8 @@
           <div class="rule-item">
             <div class="rule-icon-box rule-icon-seal" aria-hidden="true">記</div>
             <div>
-              <div class="rule-item-title">記號筆（盤面左下角）</div>
-              <div class="rule-item-desc" data-i18n>切到「記號」之後，點空格會留下<strong>？</strong>（還在猜），再點變成<strong>釘子</strong>（已確定，墨筆塗不到）；點符紙可以把數過的劃掉。記號只給自己看，不影響過關。</div>
+              <div class="rule-item-title">記號筆（盤面左下角・第 5 話解鎖）</div>
+              <div class="rule-item-desc" data-i18n>第 5 話解鎖。切到「記號」之後，點空格會留下<strong>？</strong>（還在猜），再點變成<strong>釘子</strong>（已確定，墨筆塗不到）；點符紙可以把數過的劃掉。記號只給自己看，不影響過關。</div>
             </div>
           </div>
           <div class="rule-item">
@@ -806,7 +812,7 @@
   <script src="poke-sfx.js?v=2"></script>
   <script src="audio.js?v=19"></script>
   <script src="platform.js?v=5"></script>
-  <script src="game.js?v=133"></script>
+  <script src="game.js?v=135"></script>
   <script src="cloud.js?v=3"></script>
   <script src="i18n/en.js?v=81"></script>
   <script src="i18n/ja.js?v=80"></script>
