@@ -7,6 +7,7 @@
 --   * 排位名札與戰績（vs_players；vs_reports、vs_starts 會跟著一起刪）
 --   * 御用金、帳本、擁有物、好友、送禮紀錄、好友碼、房號（sp_*）
 --   * 無盡千本紀錄（endless_scores）
+--   * 本週名台成績（weekly_scores）、遊玩紀錄（sp_runlog）
 --   * 登入帳號本身（auth.users；綁定的 Google 資料與登入權杖跟著一起刪）
 -- 留下的：vs_matches 裡的對局結果。那是對手的戰績依據，刪掉這邊的名札之後，
 --         裡面只剩一個對不到任何人的代碼。
@@ -30,6 +31,9 @@ begin
   end if;
   if to_regclass('public.weekly_scores') is not null then
     execute 'delete from public.weekly_scores where auth_uid = $1' using v_uid;
+  end if;
+  if to_regclass('public.sp_runlog') is not null then
+    execute 'delete from public.sp_runlog where uid = $1' using v_uid;
   end if;
   delete from public.vs_players where auth_uid = v_uid;
   delete from auth.users where id = v_uid;

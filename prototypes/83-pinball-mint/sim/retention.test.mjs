@@ -1,0 +1,121 @@
+// 懸賞 18 種、每週蓋章、續局、失敗建議、每日番付提早、加倍帳單、遊玩紀錄
+// 用法：node sim/retention.test.mjs
+import { readFileSync } from 'node:fs';
+import { loadShowaHeadless } from './headless.mjs';
+const R = new URL('../', import.meta.url);
+const GAME = readFileSync(new URL('game.js', R), 'utf8'), HTML = readFileSync(new URL('index.html', R), 'utf8');
+const load = (n, extra = {}) => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: n > 0, playerName: 't', gems: 9e5, storySeen: { prologue: 1 }, clearedStages: [...Array(n).keys()], lessonDone: ['nudge', 'link', 'branch'], ...extra } });
+let bad = 0;
+const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
+
+// ---- 懸賞 ----
+const full = load(30, { unlockedMarbles: ['brass', 'iron', 'jade'] }), young = load(2);
+ok(full.QUESTS.length >= 15 && new Set(full.QUESTS.map(q => q.id)).size === full.QUESTS.length, `懸賞有 ${full.QUESTS.length} 種`);
+const roll = (a, n = 400) => Array.from({ length: n }, (_, i) => a.questRoll(`t${i}`).ids);
+const rf = roll(full), ry = roll(young);
+ok(new Set(rf.flat()).size === full.QUESTS.length, '全開的玩家每一種都抽得到');
+ok(rf.concat(ry).every(x => x.length === 3 && new Set(x).size === 3), '每天三張不重複');
+ok(rf.every(x => full.QUESTS.find(q => q.id === x[0]).easy), '第一張一定是照常玩就會完成的');
+ok(ry.flat().every(id => { const q = young.QUESTS.find(z => z.id === id); return !q.marble && (!q.need || young.featureOn(q.need)); }), '新玩家只抽得到已開放的');
+const q1 = full.getDailyQuests().map(q => q.id).join();
+full.save.unlockedMarbles.push('koban');
+ok(full.getDailyQuests().map(q => q.id).join() === q1, '同一天不會換題');
+full.save.dailyQ = { date: full.save.dailyQ.date, ids: ['q_marble'], mb: 'iron' };
+const qm = full.getDailyQuests()[0];
+ok(qm.key === 'clr_iron' && /黑鐵/.test(qm.tip[0]), `指定彈珠：${qm.tip[0]}`);
+ok(full.QUESTS.every(q => [q.what, q.goal, q.tip].every(x => x.length === 3)), '三語齊全');
+
+// ---- 週章 ----
+const w = load(8);
+ok(w.weekMonday(new Date(2026, 11, 20)) === '2026-12-14' && w.weekMonday(new Date(2026, 11, 21)) === '2026-12-21', '星期日算同一週、星期一換週');
+w.weekStampMark(); w.weekStampMark();
+ok(w.weekStamp().days.length === 1 && w.weekStampClaim() === 0, '同一天只蓋一枚，沒滿不能領');
+w.save.weekStamp.days = ['a', 'b', 'c', 'd', 'e'];
+let g = w.save.gems; const pay = w.weekStampClaim();
+ok(pay >= 300 && w.save.gems === g + pay && w.weekStampClaim() === 0, `五枚領 ${pay} 錠，只能領一次`);
+w.save.weekStamp = { wk: '2000-01-03', days: ['a', 'b', 'c', 'd', 'e'], got: false }; g = w.save.gems;
+ok(w.weekStamp().days.length === 0 && w.save.gems === g + pay, '上週蓋滿沒領，換週補發');
+
+// ---- 續局 ----
+const play = (a, n) => { for (let i = 0; i < n && !a.run.gameOver && a.run.dropsLeft > 0 && !a.run.inDraft; i++) { a.launchFromPlunger(0.6); let t = 0; while (a.run.balls.length && t++ < 4000) a.stepPhysics(1 / 60); } };
+const r = load(14, { upgrades: { doubleDraft: 2 } });
+r.startStage(9, 'campaign');
+ok(r.runSnap() && r.runSnap().run.wave === 0, '開局就存了一份');
+const paid = r.save.gems;
+r.run.cash = 100; r.run.pegs.find(p => p.type === 'empty').type = 'gold';
+play(r, 2);
+const before = { cash: r.run.cash, left: r.run.dropsLeft, pegs: JSON.stringify(r.run.pegs.map(p => [p.type, p.level])) };
+r.resumeRun();
+ok(r.run.cash === before.cash && r.run.dropsLeft === before.left && JSON.stringify(r.run.pegs.map(p => [p.type, p.level])) === before.pegs, '接著打：錢、剩幾顆、盤面都一樣');
+ok(r.save.gems === paid, '接著打不再收入場費');
+r.launchFromPlunger(0.6); for (let t = 0; r.run.balls.length && t < 4000; t++) r.stepPhysics(1 / 60);
+ok(Number.isFinite(r.run.cash), '接回來可以繼續發射');
+const rnd = Math.random; Math.random = () => 0.95; // 這一波不要跳突發事件
+r.run.cash = 9e6; r.run.dropsLeft = 1; r.launchFromPlunger(0.6); for (let t = 0; r.run.balls.length && t < 4000; t++) r.stepPhysics(1 / 60);
+Math.random = rnd;
+const tag = o => o && o.map(p => `${p.kind}:${p.key || (p.relic && p.relic.id) || ''}:${p.amt || ''}:${!!p.gold}`).join();
+if (r.run.offer) {
+  const o1 = tag(r.run.offer), picks = r.run.draftPicks; r.runKeep(); r.resumeRun();
+  ok(tag(r.run.offer) === o1 && r.run.draftPicks === picks, '補給挑到一半重開，還是同一批、張數不變');
+} else ok(false, '應該要有補給可挑');
+const raw = r.runSnap(); r.finishRun(false);
+ok(raw && !r.runSnap(), '結算後續局消失');
+const c = load(0); c.startStage(0, 'campaign', true); c.runKeep();
+ok(!c.runSnap(), '新手導覽不存續局');
+const v = load(8); v.startVersus(0); v.runKeep();
+ok(!v.runSnap(), '對戰不存續局');
+const e = load(30); e.startStage(0, 'endless'); e.launchFromPlunger(0.5);
+ok(e.runSnap().run.dropsLeft === e.run.dropsLeft, '無盡：珠子一發射就算用掉，重開不能重打');
+for (const [mode, id] of [['daily', 0], ['weekly', 0], ['endless', 0]]) { const a = load(30); a.startStage(id, mode); play(a, 1); const x = [a.run.cash, a.currentWaveBill(), a.run.stage.id]; a.resumeRun(); ok(String([a.run.cash, a.currentWaveBill(), a.run.stage.id]) === String(x), `${mode} 續局帳單與盤面一致`); }
+
+// ---- 失敗建議 ----
+const f = load(9); f.startStage(5, 'campaign');
+const ids = () => f.failTips().map(t => t.id);
+Object.keys(f.run.inventory).forEach(k => { f.run.inventory[k] = 0; });
+f.run.inventory.gold = 3;
+ok(ids()[0] === 'spare' && /3 個零件/.test(f.failTips()[0].t[0]), '零件沒裝完先提醒');
+Object.keys(f.run.inventory).forEach(k => { f.run.inventory[k] = 0; });
+f.run.nudgesUsed = 2; f.run.pockets = [1, 5, 1, 4, 1];
+ok(ids()[0] === 'mid' && /只進 1 顆/.test(f.failTips()[0].t[0]), f.failTips()[0].t[0]);
+f.run.pockets = [5, 1, 2, 0, 4];
+ok(ids()[0] === 'side', f.failTips()[0].t[0]);
+const t1 = f.failTip(), t2 = f.failTip();
+ok(t1 !== t2, '連輸兩次不會講同一句');
+const f0 = load(1); f0.startStage(1, 'campaign');
+ok(f0.failTips().every(t => t.id !== 'link' && t.id !== 'gear'), '沒開放的功能不會提');
+
+// ---- 每日番付 ----
+const d4 = load(4), d5 = load(5), d12 = load(12);
+ok(!d4.challengeOpen() && d5.challengeOpen() && !d5.featureOn('challenge') && d12.featureOn('challenge'), '過第 5 關開每日番付，第 12 關才開名台與無盡');
+ok(d5.getDailyConfig().stage.id < 5 && d5.getDailyConfig().bills[3] < load(30).getDailyConfig().bills[3], '前面的玩家只抽打過的台、帳單較低');
+const dc = d5.getDailyConfig().stage.id; d5.save.clearedStages = [...Array(30).keys()];
+ok(d5.getDailyConfig().stage.id === dc, '同一天不會因為過關換台');
+
+// ---- 加倍帳單 ----
+const b = load(12);
+ok(b.billTierCan(0, 1) && !b.billTierCan(0, 2) && !b.billTierCan(12, 1) && !load(10).billTierCan(0, 1), '照順序開、只到第 12 關、過第 11 關才開放');
+b.startStage(0, 'campaign'); const b1 = b.currentWaveBill();
+b.startStage(0, 'campaign', false, { tier: 1 });
+ok(b.currentWaveBill() === b1 * b.BILL_TIERS[1].mult, '帳單照倍數');
+b.startStage(0, 'campaign', false, { tier: 3 });
+ok(b.run.billTier === 0, '跳級不給打');
+const win = (id, tier) => { b.startStage(id, 'campaign', false, { tier }); b.run.cash = 100; const g0 = b.save.gems; b.finishRun(true); return b.save.gems - g0; };
+const base = win(1, 0), first = win(1, 1), again = win(1, 1);
+ok(first === base + b.billTierReward(b.STAGES[1], 1) && again === base && b.stageSeal(1) === 1, `首次蓋印多給 ${first - base} 錠，再打不重給`);
+[0, 2].forEach(i => win(i, 1)); [0, 1].forEach(i => win(i, 2));
+ok(!b.vsCosOwned('crest', 'k_0'), '差一關還沒有珠紋');
+win(2, 2);
+ok(b.vsCosOwned('crest', 'k_0') && !b.vsCosOwned('title', 'g_0'), '一區三關都參倍：珠紋到手');
+b.save.vsCos.equip[0].title = 'c_0'; [0, 1, 2].forEach(i => win(i, 3));
+ok(b.vsCosOwned('title', 'g_0') && b.save.vsCos.equip[0].title === 'g_0', '一區三關都極：頭銜變金色，掛著的自動換');
+b.startStage(0, 'campaign', false, { tier: 1 }); b.finishRun(false);
+ok(b.stageSeal(0) === 3, '輸了不會掉朱印');
+ok(['k_0', 'k_1', 'k_2', 'k_3'].every(k => b.KAMON[k]), '四區珠紋都有圖');
+// ---- 存檔：新關號的存檔重開不能再搬關號（2026-12-17 以前第二次開遊戲進度會錯位） ----
+{
+  const all = [...Array(30).keys()];
+  const s2 = loadShowaHeadless(GAME, HTML, { save: { gems: 100, tutorialDone: true, storySeen: { prologue: 1 }, stagesV9Migrated: true, stagesV10Migrated: true, upgradesV10Migrated: true, clearedStages: all } });
+  ok(String(s2.save.clearedStages) === String(all), '新存檔重開，過關紀錄不會錯位');
+}
+console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
+process.exit(bad ? 1 : 0);
