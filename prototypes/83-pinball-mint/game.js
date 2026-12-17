@@ -19848,6 +19848,11 @@
     }
   }
 
+  // 拍板是盤面左右的細漆條，高度跟著盤面走
+  if (window.ResizeObserver && canvas) {
+    const pfRo = new ResizeObserver(() => gameView.style.setProperty('--cvh', `${canvas.offsetHeight}px`));
+    pfRo.observe(canvas);
+  }
   // 手指一碰到就拍（不等放開），反應才跟得上珠子
   [[nudgeLeftBtn, -1], [nudgeRightBtn, 1]].forEach(([btn, dir]) => {
     if (!btn) return;

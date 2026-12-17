@@ -5504,3 +5504,51 @@ html[data-lang="en"] .shout-list button { font-size: 16px; }
   .game-view .odo-tag .ui-ico { width: 15px; height: 15px; }
   .game-view .drum-group + .odo-slash + .odo-tag { margin-left: 3px; }
 }
+
+/* 拍台改成盤面左右的細漆條（2026-12-18 使用者選 C）：盤面下面那一列拿掉，高度讓給盤面；次數燈搬到珠管旁 */
+.playfield-bezel { gap: 3px; }
+.playfield-bezel #mintCanvas { max-width: calc(100% - 36px); }
+.game-view .nudge-btn, .game-view .nudge-btn.live, .game-view .nudge-btn.aim, .game-view .nudge-btn:disabled {
+  flex: none; align-self: center; width: 15px; height: var(--cvh, 100%); top: 0; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  border: 1.5px solid #160e0a; border-radius: 3px; transform: none; animation: none;
+  background: linear-gradient(90deg, #3a1c0d, #8a2a20 50%, #3a1c0d);
+  box-shadow: inset 0 0 0 1px rgba(240, 208, 120, 0.35);
+}
+.game-view .nudge-btn .ui-ico { display: none; }
+/* 上下兩個箭頭、中間一顆銅釘 */
+.game-view .nudge-btn::before { content: "‹"; position: static; font-family: var(--font-display); font-size: 15px; font-weight: 900; line-height: 1; color: #f0d078; }
+.game-view .nudge-btn.right::before { content: "›"; }
+/* 細條不好點：往機台外側多吃 14px 也算拍到，不往盤面裡面延伸 */
+.game-view .nudge-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30px; }
+.game-view .nudge-btn.left::after { left: -14px; right: auto; }
+.game-view .nudge-btn.right::after { right: -14px; left: auto; }
+.game-view .nudge-btn.live { background: linear-gradient(90deg, #6f1813, #e0473b 50%, #6f1813); }
+.game-view .nudge-btn.aim { background: linear-gradient(90deg, #b9861f, #fde047 50%, #b9861f); box-shadow: 0 0 10px rgba(253, 224, 71, 0.75); animation: nudgeRail 0.32s ease-in-out infinite alternate; }
+.game-view .nudge-btn.aim::before { color: #a82b24; }
+.game-view .nudge-btn:active:not(:disabled), .game-view .nudge-btn.hit { transform: none; filter: brightness(1.45); box-shadow: 0 0 12px rgba(253, 224, 71, 0.8); }
+.game-view .nudge-btn:disabled { background: #33221a; box-shadow: none; }
+.game-view .nudge-btn:disabled::before { color: #6b5643; }
+@keyframes nudgeRail { to { filter: brightness(1.3); } }
+.game-view:has(.nudge-deck.pulse-highlight) .nudge-btn { animation: nudgeRail 0.32s ease-in-out infinite alternate; }
+.game-view.no-nudge .nudge-btn, .game-view.vs-mode .nudge-btn { display: none; }
+.game-view.no-nudge .playfield-bezel #mintCanvas, .game-view.vs-mode .playfield-bezel #mintCanvas { max-width: 100%; }
+
+/* 次數燈：珠管旁的小藥丸 */
+.game-view .tray-strip .nudge-deck, .game-view .tray-strip .nudge-deck.pulse-highlight { height: auto; padding: 0; margin-left: 5px; flex-shrink: 0; }
+.game-view .tray-strip .nudge-count, .game-view .tray-strip .nudge-count.tilt {
+  flex: none; height: auto; min-height: 22px; flex-direction: row; gap: 4px; padding: 2px 7px;
+  background: #2a170c; border: 2px solid #160e0a; border-radius: 999px; box-shadow: inset 0 3px 0 #1a0d07, 0 1px 0 #8c5a30;
+}
+.game-view .tray-strip .nudge-count.tilt { background: #a82b24; }
+.game-view .tray-strip .nudge-name { gap: 3px; font-size: 11px; color: #f0d078; }
+.game-view .tray-strip .nudge-name i { display: none; }
+.game-view .tray-strip .nudge-count .nudge-lamps { flex-wrap: nowrap; gap: 3px; }
+.game-view .tray-strip .nudge-count .nudge-lamps b { width: 9px; height: 9px; }
+.game-view .tray-strip .nudge-count.risk::after { font-size: 12px; }
+/* 珠管列多了拍台燈：窄畫面珠子疊著排，讓出位置給左邊的珠匣 */
+@media (max-width: 400px) {
+  .game-view .tray-strip .marble-rack { gap: 0; padding-left: 6px; padding-right: 6px; }
+  .game-view .tray-strip .marble-rack > * + * { margin-left: -3px; }
+  .game-view .tray-strip .nudge-count { padding: 2px 6px; }
+}
