@@ -65,7 +65,12 @@ func _warm_scenes() -> void:
 		ResourceLoader.load_threaded_request(game)
 
 
+var _back_cb: Callable = Callable()
+var _last_back_ms := 0
+
+
 func _ready() -> void:
+	get_tree().set_quit_on_go_back(false)
 	if "--screenshots" in OS.get_cmdline_user_args() and get_parent() == get_tree().root:
 		# 自動截圖模式：交給截圖工具，不顯示主選單
 		get_tree().root.add_child.call_deferred(load("res://tools/screenshot_runner.gd").new())
@@ -205,7 +210,31 @@ static func _comma(n: int) -> String:
 	return s + out
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if BreakTimer.is_open():
+			BreakTimer.dismiss()
+		elif is_instance_valid(_dialog):
+			_close_dialog()
+		elif forest != null and forest.has_dialog():
+			forest._close()
+		elif adventure != null and adventure.has_dialog():
+			adventure._close()
+		elif _store_page != null and is_instance_valid(_store_page._dlg):
+			_store_page._close_dialog()
+		elif _back_cb.is_valid():
+			_back_cb.call()
+		else:
+			var now := Time.get_ticks_msec()
+			if _last_back_ms > 0 and now - _last_back_ms <= 2000:
+				get_tree().quit()
+			else:
+				_last_back_ms = now
+				Ui.toast(self, tr("再按一次返回離開遊戲"), 2.0)
+
+
 func _header(title: String, back_to: Callable) -> void:
+	_back_cb = back_to
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(back_to)
@@ -1692,6 +1721,8 @@ func _lb_row(e: Dictionary, board_id: String) -> Control:
 
 
 func _clear() -> void:
+	_back_cb = Callable()
+	_store_page = null
 	_on_daily_page = false
 	_show_tabs("")
 	if _tint:

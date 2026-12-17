@@ -5,6 +5,7 @@ extends RefCounted
 
 const Cooking = preload("res://scripts/core/cooking.gd")
 const CampGrowth = preload("res://scripts/core/camp_growth.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
 
 const VISITORS := [
 	{"id": "fox", "name": "狐狸小橘"},
@@ -110,21 +111,25 @@ static func today(store, date: String) -> Dictionary:
 			arg = "any_fish"
 			need = r.randi_range(2, 3)
 		"mat":
-			var mats := [["resin", 2]]
-			if best >= 1:
-				mats.append_array([["pinecone", 2], ["wild_berry", 2]])
-			if best >= 3:
-				mats.append(["wild_mushroom", 1])
-			if best >= 6:
-				mats.append_array([["spruce", 1], ["feather", 1]])
-			if best >= 8:
-				mats.append(["honey", 1])
-			if best >= 11:
-				mats.append_array([["edelweiss", 1], ["amber", 1]])
+			var mats := []
+			if Unlocks.is_open(store, "expedition") or best >= 1:
+				mats.append(["resin", 2])
+				if best >= 1:
+					mats.append_array([["pinecone", 2], ["wild_berry", 2]])
+				if best >= 3:
+					mats.append(["wild_mushroom", 1])
+				if best >= 6:
+					mats.append_array([["spruce", 1], ["feather", 1]])
+				if best >= 8:
+					mats.append(["honey", 1])
+				if best >= 11:
+					mats.append_array([["edelweiss", 1], ["amber", 1]])
 			# 2026-12-01：營地採收得到的素材也會被要（沒去森林探險也有東西可以交）
 			for hm in CampGrowth.harvestable_mats(store.data["cleared"]["a"]):
 				if not mats.any(func(e: Array) -> bool: return e[0] == hm):
 					mats.append([hm, 1])
+			if mats.is_empty():
+				mats.append(["resin", 2])
 			var m: Array = mats[r.randi_range(0, mats.size() - 1)]
 			arg = String(m[0])
 			need = int(m[1])

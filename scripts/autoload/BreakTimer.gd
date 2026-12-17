@@ -30,16 +30,29 @@ func _process(delta: float) -> void:
 		_remind()
 
 
+func is_open() -> bool:
+	return is_instance_valid(_dlg)
+
+
+func dismiss() -> void:
+	_close()
+
+
 func _remind() -> void:
 	var scene := get_tree().current_scene
 	if scene == null or not scene is Control or is_instance_valid(_dlg):
 		return
 	var Ui = load("res://scripts/ui/ui.gd")
 	Sfx.play("star")
+	if scene.has_method("pause_external"):
+		scene.pause_external(true)
 	_dlg = Ui.overlay(scene, tr("休息一下吧"), tr("又玩了 %d 分鐘囉。站起來伸展一下、喝口水，再回來繼續拆圖！") % int(EVERY / 60.0), Ui.ACCENT, [[tr("好，我知道了"), _close, Ui.ACCENT]])
 
 
 func _close() -> void:
+	var scene := get_tree().current_scene
+	if scene and scene.has_method("pause_external"):
+		scene.pause_external(false)
 	if is_instance_valid(_dlg):
 		_dlg.queue_free()
 	_dlg = null

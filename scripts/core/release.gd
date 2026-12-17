@@ -31,6 +31,13 @@ static var ACCOUNT: bool = (GOOGLE_READY and OS.has_feature("android")) or "--ac
 
 ## 分享照片時附的遊戲連結（2026-12-01）；入口站版（PORTAL）規定不能放外部連結，分享時不帶
 const SHARE_URL := "https://shiba077.itch.io/blockforest"
+const PLAY_URL := "https://play.google.com/store/apps/details?id=com.blockforest.game"
+
+
+static func share_url() -> String:
+	if PORTAL:
+		return ""
+	return PLAY_URL if OS.has_feature("android") else SHARE_URL
 
 
 ## 第一次啟動的語言：CrazyGames 版規定預設英文（玩家可在設定裡換），其他版本照系統語言

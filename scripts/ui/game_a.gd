@@ -112,9 +112,12 @@ var _observe_box: PanelContainer
 var _observe_lbl: Label
 var _wait_tap := false
 var _chain_on := false  # 主線才算連消加分   # 不倒數的關（2026-12-08）：點第一塊方塊才開始計時
+var _bg_pause_at := 0    # 切後台／失焦／休息提醒時的暫停時刻
+var _confirm_open := false
 
 
 func _ready() -> void:
+	get_tree().set_quit_on_go_back(false)
 	theme = Ui.theme()
 	if scene_file_path != "" and not Session.kept_scenes.has(scene_file_path):
 		Session.kept_scenes[scene_file_path] = load(scene_file_path)  # 留著，下次進關卡不用重新載入（2026-11-25）
@@ -189,7 +192,7 @@ func _build() -> void:
 	bar.add_theme_constant_override("separation", 16)
 	add_child(bar)
 	var back := Ui.button(tr("‹ 返回") if (is_custom or is_daily or is_endless) else tr("‹ 選關"), Vector2(150, 80))
-	back.pressed.connect(_to_menu)
+	back.pressed.connect(_on_back_btn)
 	_px_key(back)
 	bar.add_child(back)
 	_title = Ui.label("", 34)
@@ -213,7 +216,7 @@ func _build() -> void:
 	gear.add_child(gi)
 	bar.add_child(gear)
 	var retry := Ui.button(tr("重來"), Vector2(120, 80))
-	retry.pressed.connect(request_start)
+	retry.pressed.connect(_on_retry_btn)
 	_px_key(retry)
 	bar.add_child(retry)
 
@@ -418,6 +421,8 @@ func start() -> void:
 	_ftue_hide()
 	view.hint_pulse = false
 	_ending = false
+	_bg_pause_at = 0
+	_confirm_open = false
 	ABoardView.skin = String(SaveData.store.data["shop"].get("skin", "wood"))
 	ABoardView.tray = String(SaveData.store.data["shop"].get("tray", "tray_wood"))
 	ABoardView.colorblind = bool(SaveData.store.data["settings"].get("colorblind", false))
@@ -445,7 +450,13 @@ func start() -> void:
 		board.chain_react = 2 if is_endless else 0
 	view.keep = {}
 	if is_endless:
-		eboard.start_game(String(Session.endless["week"]))
+		var wk := String(Session.endless["week"])
+		var run_snap: Dictionary = SaveData.store.data["endless"].get("run", {})
+		var resumed := bool(Session.endless.get("resume", false)) and String(run_snap.get("week", "")) == wk and eboard.from_dict(run_snap)
+		Session.endless.erase("resume")
+		if not resumed:
+			eboard.start_game(wk)
+			_clear_endless_snapshot()
 	else:
 		board.load_level(level)
 	_max_hearts = ABoard.MAX_HEARTS
@@ -480,7 +491,7 @@ func start() -> void:
 	_start_ms = Time.get_ticks_msec()
 	_end_ms = 0
 	_tracked_end = false
-	_shown_buffer = []
+	_shown_buffer = eboard.buffer.duplicate() if is_endless else []
 	_flash_slots = []
 	_end_observe(false)
 	_wait_tap = false
@@ -715,7 +726,7 @@ func _refresh() -> void:
 	var playing := board.state == ABoard.State.PLAYING
 	_set_tool(_undo_btn, _item_count_text("undo"), not board.can_undo() or board.state == ABoard.State.WON)
 	_set_tool(_hint_btn, _item_count_text("hint"), not playing)
-	_set_tool(_slot_btn, tr("已用") if board.capacity > ABoard.BUFFER_SIZE else _item_count_text("slot"), board.capacity > ABoard.BUFFER_SIZE or board.state == ABoard.State.WON)
+	_set_tool(_slot_btn, tr("已用") if board.slot_expanded else _item_count_text("slot"), board.slot_expanded or board.state == ABoard.State.WON)
 	if _pull_btn:
 		var can := eboard.can_pull()
 		_pull_btn.text = (tr("下一排提早掉下來（+%d 分）") % eboard.pull_bonus()) if can else tr("狂熱時間：不會掉新排")
@@ -814,6 +825,7 @@ func _on_pull_pressed() -> void:
 		eboard.wave_up = false
 		_pop(tr("第 %d 波！撐過一波 +%d 分") % [eboard.wave(), EndlessBoard.WAVE_BONUS], Color("#7fd3ff"))
 	_refresh()
+	_save_endless_snapshot()
 	_check_end()
 	_flush_queue()
 
@@ -862,7 +874,7 @@ func _process(_d: float) -> void:
 				_observe_lbl.text = _observe_text()
 	elif _wait_tap:
 		_start_ms = Time.get_ticks_msec()  # 還沒點第一塊：用時停在 0:00
-	if not _boss.is_empty() and _boss_go and board.state == ABoard.State.PLAYING and _overlay == null and not busy and _flights == 0:
+	if not _boss.is_empty() and _boss_go and board.state == ABoard.State.PLAYING and _overlay == null and not busy and _flights == 0 and _bg_pause_at == 0 and not BreakTimer.is_open():
 		var tk: Array = ChapterBoss.tick(_boss_left, _d, _boss_full)
 		_boss_left = float(tk[0])
 		if bool(tk[1]):
@@ -874,7 +886,7 @@ func _process(_d: float) -> void:
 		_buffer_ctrl.queue_redraw()
 	else:
 		_warn_t = 0.0
-	if board.state == ABoard.State.PLAYING and _info and _overlay == null:
+	if board.state == ABoard.State.PLAYING and _info and _overlay == null and _bg_pause_at == 0 and not BreakTimer.is_open():
 		_refresh_info_only()
 
 
@@ -1167,6 +1179,7 @@ func _on_tap(i: int) -> void:
 	if run != _run:  # 動畫中按了「重來」：這一下是上一局的
 		return
 	_refresh()
+	_save_endless_snapshot()
 	_check_end()
 	_flush_queue()
 
@@ -1368,6 +1381,8 @@ func _do_undo() -> void:
 	var refunded_before := board.refunded
 	board.undo()
 	_items_used += 1
+	if not _boss.is_empty() and _boss_full > 0.0:
+		_boss_left = _boss_full
 	if board.refunded > refunded_before:
 		_tip(tr("愛心回來了，不過星星不會跟著回來喔。"), 1.6)
 	_close_overlay()
@@ -1407,13 +1422,13 @@ func _do_hint() -> void:
 
 
 func _on_slot_pressed() -> void:
-	if board.capacity == ABoard.BUFFER_SIZE and board.state != ABoard.State.WON:
+	if not board.slot_expanded and board.state != ABoard.State.WON:
 		_use_item("slot", _do_slot)
 
 
 ## 暫存區 +1 格：本次挑戰有效（重來會恢復 5 格）
 func _do_slot() -> void:
-	if board.capacity > ABoard.BUFFER_SIZE or not _spend("slot"):
+	if board.slot_expanded or not _spend("slot"):
 		return
 	board.expand_buffer()
 	_items_used += 1
@@ -2024,6 +2039,11 @@ func _check_end() -> void:
 		_event_win()
 		return
 	if board.state != ABoard.State.WON and is_tower:
+		var rescue := _tower_rescue_buttons()
+		if not rescue.is_empty():
+			_overlay = Ui.overlay(self, tr("營火快熄了"), tr("還可以用道具救場，或認輸扣 1 條生命。"), Ui.DANGER, rescue)
+			Sfx.play("lose")
+			return
 		_tower_lose()
 		return
 	if board.state == ABoard.State.WON and is_night:
@@ -2224,7 +2244,7 @@ func _check_end() -> void:
 		if board.lose_reason == "buffer":
 			why = tr("托盤排滿了，沒有連著三個合得來的。") if board.buffer_rule == "line" else tr("托盤排滿了，沒有三個合得來的。")
 		var btns := []
-		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily and ((_item_ad_ok() and AdRules.level_offer_ok(level_no, false)) or SaveData.item_count("slot") > 0):
+		if board.lose_reason == "buffer" and not board.slot_expanded and not is_daily and ((_item_ad_ok() and AdRules.level_offer_ok(level_no, false)) or SaveData.item_count("slot") > 0):
 			var ns := SaveData.item_count("slot")
 			if ns > 0:
 				btns.append([tr("托盤 +1 格（剩 %d）") % ns, _on_slot_pressed, Ui.ACCENT])
@@ -2233,6 +2253,8 @@ func _check_end() -> void:
 		if board.can_undo() and not is_daily and (Release.IN_LEVEL_ADS or SaveData.item_count("undo") > 0):
 			var n := SaveData.item_count("undo")
 			btns.append([(tr("⇦ 撤銷一步（剩 %d）") % n) if n > 0 else tr("⇦ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
+		var has_accent := btns.any(func(b: Array) -> bool: return b.size() >= 3 and b[2] == Ui.ACCENT)
+		var retry_style: Variant = Ui.ACCENT if not has_accent else null
 		if is_daily:
 			if _daily_left() > 0:
 				btns.append([tr("重來（今天剩 %d 次）") % _daily_left(), request_start, Ui.ACCENT])
@@ -2243,9 +2265,10 @@ func _check_end() -> void:
 		else:
 			var left := SaveData.attempts_left(proto, level_no)
 			if not Release.ATTEMPT_LIMIT:
-				btns.append([tr("重來"), request_start])
+				btns.append([tr("重來"), request_start, retry_style] if retry_style != null else [tr("重來"), request_start])
 			else:
-				btns.append([(tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）"), request_start])
+				var rtxt := (tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）")
+				btns.append([rtxt, request_start, retry_style] if retry_style != null else [rtxt, request_start])
 		btns.append([tr("返回") if (is_custom or is_daily) else tr("選關"), _to_menu])
 		_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns)
 		Sfx.play("lose")
@@ -2507,6 +2530,7 @@ func _endless_over() -> void:
 	_end_ms = Time.get_ticks_msec()
 	var week := String(Session.endless["week"])
 	var e: Dictionary = SaveData.store.data["endless"]
+	e["run"] = {}
 	if String(e.get("week", "")) != week:
 		e["week"] = week
 		e["week_best"] = 0
@@ -2638,3 +2662,144 @@ func _pop(text: String, col: Color) -> void:
 	tw.tween_callback(func():
 		_pops = maxi(0, _pops - 1)
 		l.queue_free())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pause_external(true)
+		_save_endless_snapshot()
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		pause_external(false)
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if BreakTimer.is_open():
+			BreakTimer.dismiss()
+		elif _overlay != null:
+			if _pause_at > 0:
+				_close_settings()
+			elif _confirm_open:
+				_close_confirm()
+			elif board.state == ABoard.State.PLAYING:
+				_close_intro()
+			else:
+				_to_menu()
+		else:
+			_open_settings()
+
+
+func pause_external(on: bool) -> void:
+	if on:
+		if board != null and board.state == ABoard.State.PLAYING and _end_ms == 0 and _bg_pause_at == 0:
+			_bg_pause_at = Time.get_ticks_msec()
+	else:
+		if _bg_pause_at > 0 and _end_ms == 0:
+			_start_ms += Time.get_ticks_msec() - _bg_pause_at
+		_bg_pause_at = 0
+
+
+func _on_retry_btn() -> void:
+	if _overlay != null:
+		return
+	if board.state == ABoard.State.PLAYING and (board.moves > 0 or board.bumps > 0):
+		if is_tower:
+			_show_confirm(tr("結束這一戰？"), tr("森林探險不能免費重來，現在結束會扣 1 條生命。"), tr("結束（生命 -1）"), func() -> void:
+				_close_confirm()
+				_tower_lose(), Ui.DANGER)
+			return
+		if is_daily:
+			_show_confirm(tr("確定要重來？"), tr("重新開始會用掉今天的 1 次機會（目前剩 %d 次）。") % _daily_left(), tr("確定重來"), func() -> void:
+				_close_confirm()
+				request_start(), Ui.DANGER)
+			return
+		if is_endless:
+			_show_confirm(tr("確定要重來？"), tr("確定要不留目前分數，重新開始新的一局嗎？"), tr("確定重來"), func() -> void:
+				_close_confirm()
+				_clear_endless_snapshot()
+				request_start(), Ui.DANGER)
+			return
+		if board.moves >= 3:
+			_show_confirm(tr("重新開始？"), tr("確定要重新開始這一關嗎？"), tr("確定重來"), func() -> void:
+				_close_confirm()
+				request_start(), Ui.ACCENT)
+			return
+	if is_tower:
+		return
+	if is_endless:
+		_clear_endless_snapshot()
+	request_start()
+
+
+func _on_back_btn() -> void:
+	if _overlay != null:
+		return
+	if board.state == ABoard.State.PLAYING and (board.moves > 0 or board.bumps > 0):
+		if is_tower:
+			_show_confirm(tr("中途撤退？"), tr("中途撤退會扣 1 條生命，確定要撤退嗎？"), tr("撤退（生命 -1）"), func() -> void:
+				_close_confirm()
+				_tower_lose(), Ui.DANGER)
+			return
+		if is_daily:
+			_show_confirm(tr("確定要離開？"), tr("現在離開這一次挑戰不會保留進度，確定要離開嗎？"), tr("離開"), func() -> void:
+				_close_confirm()
+				_to_menu(), Ui.DANGER)
+			return
+		if is_endless:
+			_save_endless_snapshot()
+			Session.menu_toast = tr("進度已自動保存")
+			_to_menu()
+			return
+	_to_menu()
+
+
+func _show_confirm(title: String, body: String, ok_text: String, ok_cb: Callable, ok_col: Color) -> void:
+	_pause_at = Time.get_ticks_msec()
+	_confirm_open = true
+	_overlay = Ui.overlay(self, title, body, ok_col, [[ok_text, ok_cb, ok_col], [tr("繼續玩"), _close_confirm, Ui.PANEL]])
+
+
+func _close_confirm() -> void:
+	if _pause_at > 0 and _end_ms == 0:
+		_start_ms += Time.get_ticks_msec() - _pause_at
+	_pause_at = 0
+	_confirm_open = false
+	_close_overlay()
+
+
+func _tower_rescue_buttons() -> Array:
+	var btns := []
+	if board.lose_reason == "buffer" and not board.slot_expanded and (SaveData.item_count("slot") > 0 or int(_free.get("slot", 0)) > 0 or _item_ad_ok()):
+		var ns := SaveData.item_count("slot")
+		if int(_free.get("slot", 0)) > 0:
+			btns.append([tr("托盤 +1 格（免費）"), _on_slot_pressed, Ui.ACCENT])
+		elif ns > 0:
+			btns.append([tr("托盤 +1 格（剩 %d）") % ns, _on_slot_pressed, Ui.ACCENT])
+		else:
+			btns.append([AdRules.ad_label(tr("看廣告，托盤 +1 格")), _on_slot_pressed, Ui.PANEL])
+	if board.can_undo() and (SaveData.item_count("undo") > 0 or int(_free.get("undo", 0)) > 0 or Release.IN_LEVEL_ADS):
+		var nu := SaveData.item_count("undo")
+		if int(_free.get("undo", 0)) > 0:
+			btns.append([tr("⇦ 撤銷一步（免費）"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
+		elif nu > 0:
+			btns.append([tr("⇦ 撤銷一步（剩 %d）") % nu, _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
+		else:
+			btns.append([tr("⇦ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
+	if not btns.is_empty():
+		btns.append([tr("認輸（生命 -1）"), func() -> void:
+			_close_overlay()
+			_tower_lose(), Ui.DANGER])
+	return btns
+
+
+func _save_endless_snapshot() -> void:
+	if not is_endless or eboard == null or eboard.state != ABoard.State.PLAYING:
+		return
+	if eboard.exits <= 0 and eboard.pulls <= 0:
+		return
+	SaveData.store.data["endless"]["run"] = eboard.to_dict()
+	SaveData.save_data()
+
+
+func _clear_endless_snapshot() -> void:
+	if SaveData.store.data.has("endless") and SaveData.store.data["endless"] is Dictionary:
+		if not (SaveData.store.data["endless"].get("run", {}) as Dictionary).is_empty():
+			SaveData.store.data["endless"]["run"] = {}
+			SaveData.save_data()

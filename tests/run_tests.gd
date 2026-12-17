@@ -100,6 +100,7 @@ func _init() -> void:
 	_run("營地採收、地標、入口收進營地", _test_camp_harvest_landmarks)
 	_run("連消改版：串滑出、連鎖、連擊（第四版規則）", _test_combo_proto)
 	_run("關卡排行：用時減連消加分、只列前 10 名", _test_chain_rank)
+	_run("手遊邏輯健檢：原子存檔、托盤旗標、訪客、無限續玩", _test_mobile_audit)
 	_run("試玩回饋 12-17：托盤提示、斷行、星星獎勵、家具小圖", _test_playtest_1217)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -3787,3 +3788,60 @@ func _test_chain_rank() -> void:
 	check("order by greatest(t.ms - t.chain * 1000, 0)" in sql and "order by greatest(t.ms - t.chain * 1000, 0)" in up and "p_limit int default 10" in up, "伺服器排行也看用時 − 連消加分、預設前 10 名")
 	var gsrc := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
 	check("record_perfect_time(proto, level_no, _elapsed(), chain_pts)" in gsrc, "完美過關記錄帶連消加分")
+
+
+## 2026-12-18 手遊邏輯健檢測試
+func _test_mobile_audit() -> void:
+	# 1. 原子寫入與 .bak 自動還原
+	var sp := "user://test_atomic_save.json"
+	var sp_abs := ProjectSettings.globalize_path(sp)
+	for suf in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(sp_abs + suf)
+	var st := SaveStore.new()
+	st.add_gold(777)
+	check(st.save_to(sp), "原子寫入成功")
+	st.add_gold(111)
+	check(st.save_to(sp), "第二次存檔產生 .bak")
+	check(FileAccess.file_exists(sp + ".bak"), ".bak 備份存在")
+	# 破壞主檔：從 .bak 還原
+	var bad_f := FileAccess.open(sp, FileAccess.WRITE)
+	bad_f.store_string("{broken json")
+	bad_f.close()
+	var st_rec := SaveStore.new()
+	check(st_rec.load_from(sp) and st_rec.gold() == 777, "主檔損毀時從 .bak 自動還原")
+	for suf in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(sp_abs + suf)
+
+	# 2. slot_expanded 與探險遺物不衝突
+	var b := ABoard.new()
+	b.load_level({"width": 3, "height": 3, "colors": 3, "blocks": [[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0]]})
+	b.capacity = 6  # 模擬登山杖（+1 格）
+	check(b.expand_buffer() and b.capacity == 7 and b.slot_expanded, "有登山杖（6 格）仍可用托盤 +1 格")
+	check(not b.expand_buffer(), "托盤 +1 格每關仍限用一次")
+	var b2 := ABoard.new()
+	b2.load_level({"width": 3, "height": 3, "colors": 3, "blocks": [[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0]]})
+	b2.capacity = 4  # 模擬狐狸面具（-1 格）
+	check(b2.expand_buffer() and b2.capacity == 5 and not b2.expand_buffer(), "有狐狸面具（4 格）也只能用一次托盤 +1 格")
+
+	# 3. 新手過第 1 關（未解鎖探險）時訪客不要求探險樹膠 resin
+	var VS = load("res://scripts/core/visitors.gd")
+	var vs_st := SaveStore.new()
+	vs_st.mark_cleared("a", 3, 3)  # 第 3 關有營地可採收（sprout -> pinecone），但尚未解鎖探險（第 18 關）
+	var v_ask: Dictionary = VS.today(vs_st, "2026-12-18")
+	check(String(v_ask.get("task", "")) != "mat" or String(v_ask.get("arg", "")) != "resin", "未解鎖探險的新手不抽樹膠委託")
+
+	# 4. 無限模式快照序列化與還原
+	var EB = load("res://scripts/proto_a/a_endless_board.gd")
+	var eb1 = EB.new()
+	eb1.start_game("2026-W50")
+	for k in eb1.pos.size():
+		if eb1.can_exit(k):
+			eb1.tap(k)
+			break
+	var snap: Dictionary = eb1.to_dict()
+	var eb2 = EB.new()
+	check(eb2.from_dict(snap) and eb2.score == eb1.score and eb2.exits == eb1.exits and eb2.buffer == eb1.buffer and eb2.remaining() == eb1.remaining(), "無限模式快照還原後狀態一致")
+
+	# 5. Android 分享連結
+	var Rel = load("res://scripts/core/release.gd")
+	check(Rel.PLAY_URL.begins_with("https://play.google.com/") and Rel.share_url() != "", "分享連結函式正常")

@@ -35,6 +35,10 @@ func today() -> String:
 	return date_override if date_override != "" else SaveData.today()
 
 
+func has_dialog() -> bool:
+	return is_instance_valid(_dlg)
+
+
 func _close() -> void:
 	if is_instance_valid(_dlg):
 		_dlg.queue_free()
@@ -108,11 +112,30 @@ func show_endless() -> void:
 	art.custom_minimum_size = Vector2(0, 240)
 	art.add_child(PageDeco._icon("blocks", 176.0))
 	m._content.add_child(art)
-	var go := Ui.button(tr("開始！"), Vector2(0, 110), Ui.ACCENT)
-	go.pressed.connect(func() -> void:
-		Session.endless = {"week": endless_week()}
-		m.get_tree().change_scene_to_file("res://scenes/game_a.tscn"))
-	m._content.add_child(go)
+	var wk := endless_week()
+	var run_snap: Dictionary = e.get("run", {}) if e.get("run") is Dictionary else {}
+	var has_run := not run_snap.is_empty() and String(run_snap.get("week", "")) == wk and not (run_snap.get("blocks", []) as Array).is_empty()
+	if has_run:
+		var rscore := int(run_snap.get("score", 0))
+		var rwave := 1 + floori(int(run_snap.get("rows", 0)) / float(EndlessBoard.WAVE_ROWS))
+		var res_btn := Ui.button(tr("繼續上一局（%s 分・第 %d 波）") % [Scoring.comma(rscore), rwave], Vector2(0, 100), Ui.ACCENT)
+		res_btn.pressed.connect(func() -> void:
+			Session.endless = {"week": wk, "resume": true}
+			m.get_tree().change_scene_to_file("res://scenes/game_a.tscn"))
+		m._content.add_child(res_btn)
+		var new_btn := Ui.button(tr("開新的一局"), Vector2(0, 74))
+		new_btn.pressed.connect(func() -> void:
+			SaveData.store.data["endless"]["run"] = {}
+			SaveData.save_data()
+			Session.endless = {"week": wk}
+			m.get_tree().change_scene_to_file("res://scenes/game_a.tscn"))
+		m._content.add_child(new_btn)
+	else:
+		var go := Ui.button(tr("開始！"), Vector2(0, 110), Ui.ACCENT)
+		go.pressed.connect(func() -> void:
+			Session.endless = {"week": wk}
+			m.get_tree().change_scene_to_file("res://scenes/game_a.tscn"))
+		m._content.add_child(go)
 	if Release.ONLINE:
 		var lb := Ui.button(tr("本週排行榜"), Vector2(0, 80))
 		lb.pressed.connect(func() -> void: m.show_leaderboard(load("res://scripts/core/leaderboard_service.gd").ENDLESS))

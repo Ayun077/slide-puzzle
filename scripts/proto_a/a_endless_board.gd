@@ -365,3 +365,79 @@ func tallest() -> int:
 			h[pos[i].x] += 1
 			m = maxi(m, h[pos[i].x])
 	return m
+
+
+## 序列化進行中的一局（中斷續玩用）
+func to_dict() -> Dictionary:
+	var blocks := []
+	for i in pos.size():
+		if not is_alive(i):
+			continue
+		var kd := kind[i]
+		var pr := fuse_left(i) if kd == Kind.BOMB else param[i]
+		blocks.append([pos[i].x, pos[i].y, current_color(i), current_dir(i), kd, pr])
+	return {
+		"week": week,
+		"rows": rows,
+		"since": since,
+		"score": score,
+		"triples": triples,
+		"exits": exits,
+		"bag": _bag.duplicate(),
+		"bag_colors": _bag_colors,
+		"combo": combo,
+		"best_combo": best_combo,
+		"fever": fever,
+		"pulls": pulls,
+		"hearts": hearts,
+		"bumps": bumps,
+		"moves": moves,
+		"streak": streak,
+		"best_streak": best_streak,
+		"streak_idle": _streak_idle,
+		"max_clears": max_clears,
+		"buffer": buffer.duplicate(),
+		"next_row": next_row.duplicate(true),
+		"blocks": blocks,
+	}
+
+
+## 從快照還原進行中的一局；資料不完整時回傳 false
+func from_dict(d: Dictionary) -> bool:
+	var wk := String(d.get("week", ""))
+	var blks = d.get("blocks", [])
+	if wk == "" or not (blks is Array) or (blks as Array).is_empty():
+		return false
+	week = wk
+	twist = twist_of(wk)
+	rows = int(d.get("rows", 0))
+	since = int(d.get("since", 0))
+	score = int(d.get("score", 0))
+	triples = int(d.get("triples", 0))
+	exits = int(d.get("exits", 0))
+	_bag_colors = int(d.get("bag_colors", 0))
+	_bag.clear()
+	for x in (d.get("bag", []) as Array):
+		_bag.append(int(x))
+	combo = int(d.get("combo", 0))
+	best_combo = int(d.get("best_combo", 0))
+	fever = int(d.get("fever", 0))
+	pulls = int(d.get("pulls", 0))
+	wave_up = false
+	var k := colors_at(rows)
+	load_level({"width": W, "height": H, "colors": k, "blocks": blks, "gravity": true, "buffer_rule": "group"})
+	capacity = CAPACITY
+	hearts = clampi(int(d.get("hearts", MAX_HEARTS)), 1, MAX_HEARTS)
+	bumps = int(d.get("bumps", 0))
+	moves = int(d.get("moves", 0))
+	streak = int(d.get("streak", 0))
+	best_streak = int(d.get("best_streak", 0))
+	_streak_idle = int(d.get("streak_idle", 0))
+	max_clears = int(d.get("max_clears", 0))
+	buffer.clear()
+	for c in (d.get("buffer", []) as Array):
+		buffer.append(int(c))
+	next_row = (d.get("next_row", []) as Array).duplicate(true)
+	if next_row.is_empty():
+		_gen_next()
+	return true

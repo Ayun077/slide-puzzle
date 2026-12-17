@@ -31,6 +31,10 @@ func today() -> String:
 	return SaveData.today()
 
 
+func has_dialog() -> bool:
+	return is_instance_valid(_dlg)
+
+
 func _close() -> void:
 	if is_instance_valid(_dlg):
 		_dlg.queue_free()
@@ -1423,7 +1427,7 @@ func _export_photo(path: String) -> void:
 	var Photos = load("res://scripts/core/photos.gd")
 	if OS.has_feature("web"):
 		var Rel = load("res://scripts/core/release.gd")
-		var how: String = Photos.share_web(path, tr("我在「方塊露營」布置的小木屋！"), "" if Rel.PORTAL else Rel.SHARE_URL)
+		var how: String = Photos.share_web(path, tr("我在「方塊露營」布置的小木屋！"), Rel.share_url())
 		if how == "download":
 			Ui.toast(m, tr("照片已下載") if Rel.PORTAL else tr("照片已下載，遊戲連結也複製好了"), 2.5)
 		elif how == "":

@@ -53,7 +53,7 @@ static func defaults() -> Dictionary:
 		"avatar": {},                                                                  # 人物外觀（空 = 預設；之後做人物設計）
 		"festival": {"id": "", "cleared": [], "tokens": 0},                            # 季節祭典（這一次的進度）
 		"expedition": {"date": "", "count": 0, "week": "", "best": 0, "run": {}},      # 森林探險（爬塔；每天 2 趟）
-		"endless": {"week": "", "week_best": 0, "best": 0, "games": 0},             # 無限模式（本週最佳、歷史最佳）
+		"endless": {"week": "", "week_best": 0, "best": 0, "games": 0, "run": {}},  # 無限模式（本週最佳、歷史最佳、續玩快照）
 		"bag": {},                                                                     # 稀有物品背包（可交易）：id → 數量
 		"market": {"date": "", "trades": 0},                                           # 交易市集（每天次數）
 		"guestbook": [],                                                               # 留言板（朋友的留言碼）
@@ -490,21 +490,50 @@ func note_found() -> void:
 			found.append(String(id))
 
 
+static func _abs_path(path: String) -> String:
+	return ProjectSettings.globalize_path(path) if path.begins_with("user://") or path.begins_with("res://") else path
+
+
 func save_to(path: String) -> bool:
 	Records.sync(self)  # 達成條件就送的唱片（森林探險層數）
 	note_found()
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	var payload := to_json()
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
-		return false
-	f.store_string(to_json())
+		f = FileAccess.open(path, FileAccess.WRITE)
+		if f == null:
+			return false
+		f.store_string(payload)
+		f.close()
+		return true
+	f.store_string(payload)
 	f.close()
+	var p_abs := _abs_path(path)
+	var tmp_abs := _abs_path(tmp)
+	var bak_abs := _abs_path(path + ".bak")
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(path + ".bak"):
+			DirAccess.remove_absolute(bak_abs)
+		DirAccess.rename_absolute(p_abs, bak_abs)
+	if DirAccess.rename_absolute(tmp_abs, p_abs) != OK:
+		var fb := FileAccess.open(path, FileAccess.WRITE)
+		if fb == null:
+			return false
+		fb.store_string(payload)
+		fb.close()
 	return true
 
 
 func load_from(path: String) -> bool:
-	if not FileAccess.file_exists(path):
-		return false
-	return from_json(FileAccess.get_file_as_string(path))
+	if FileAccess.file_exists(path):
+		if from_json(FileAccess.get_file_as_string(path)):
+			return true
+	var bak := path + ".bak"
+	if FileAccess.file_exists(bak) and from_json(FileAccess.get_file_as_string(bak)):
+		save_to(path)
+		return true
+	return false
 
 
 ## 拜訪了朋友的小屋：記下來（同一位朋友更新日期），最多留 60 位（2026-11-25 開發者），之後他們會在主頁門口走動

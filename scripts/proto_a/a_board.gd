@@ -51,6 +51,7 @@ var home: Array[Vector2i] = []         # 關卡資料裡的原始位置（重力
 var alive := 0
 var buffer: Array[int] = []
 var capacity := BUFFER_SIZE       # 暫存區格數（道具「暫存區 +1 格」可以在本次挑戰加 1）
+var slot_expanded := false        # 本關是否已用過「托盤 +1 格」（避免與探險遺物 ±格數衝突）
 var hearts := MAX_HEARTS
 var bumps := 0
 ## 撤銷退回來的愛心數（2026-12-06 檢查：撤銷會退愛心，而星數 = 剩幾顆愛心 → 有撤銷道具就能買到三星）。
@@ -165,6 +166,7 @@ func reset() -> void:
 		settle()
 	buffer.clear()
 	capacity = BUFFER_SIZE
+	slot_expanded = false
 	hearts = MAX_HEARTS
 	bumps = 0
 	refunded = 0
@@ -618,8 +620,9 @@ func _exit_one(i: int, exit_dir: int, c: int) -> Dictionary:
 
 ## 道具「暫存區 +1 格」：每次挑戰限用一次。若剛好因暫存區滿而失敗，會回到遊戲中
 func expand_buffer() -> bool:
-	if capacity > BUFFER_SIZE:
+	if slot_expanded:
 		return false
+	slot_expanded = true
 	capacity += 1
 	if state == State.LOST and lose_reason == "buffer" and buffer.size() < capacity:
 		state = State.PLAYING

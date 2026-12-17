@@ -8,18 +8,18 @@
 
 config_version=5
 
-[animation]
-
-compatibility/default_parent_skeleton_in_mesh_instance_3d=true
-
 [admob]
 
 general/android/app_id="ca-app-pub-2436862438288197~8981373912"
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
-config/name="Block Forest"
-config/version="1.1.0"
+config/name="Block Camp"
+config/quit_on_go_back=false
 config/name_localized={
 "en": "Block Camp",
 "es": "Block Camp",
@@ -28,12 +28,13 @@ config/name_localized={
 "zh_CN": "方块露营",
 "zh_TW": "方塊露營"
 }
+config/version="1.1.0"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://assets/icon/icon_512.png"
 boot_splash/bg_color=Color(0.988, 0.945, 0.871, 1)
-boot_splash/image="res://assets/icon/splash.png"
 boot_splash/use_filter=false
+boot_splash/image="res://assets/icon/splash.png"
+config/icon="res://assets/icon/icon_512.png"
 
 [autoload]
 
@@ -66,7 +67,7 @@ locale/fallback="zh_TW"
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/canvas_textures/default_texture_filter=0
 textures/vram_compression/import_etc2_astc=true
