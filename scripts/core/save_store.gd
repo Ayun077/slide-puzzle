@@ -43,7 +43,7 @@ static func defaults() -> Dictionary:
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"shop": Products.default_shop(),                   # 商店：移除廣告、主題、方塊造型
-		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 100, "music_vol": 80, "play_mode": "offwork", "colorblind": false, "frame_level": 0, "notify": true, "idle_hint": true},
+		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 75, "music_vol": 55, "play_mode": "offwork", "colorblind": false, "frame_level": 0, "notify": true, "idle_hint": true},
 		"win_streak": 0,                                                               # 主線連勝次數
 		"pity": {"key": "", "n": 0},                                                   # 同關連敗軟保底
 		"review": {"asked": 0, "done": false, "last": ""},                             # 商店星星鼓勵紀錄

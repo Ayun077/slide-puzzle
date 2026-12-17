@@ -1534,7 +1534,15 @@ func _open_settings() -> void:
 	panel.compact = true
 	panel.custom_minimum_size.x = 560
 	panel.changed.connect(func() -> void: view.queue_redraw())
-	_overlay = Ui.overlay(self, tr("設定"), tr("調整時暫停計時"), Ui.ACCENT, [[tr("繼續"), _close_settings, Ui.ACCENT]], panel)
+	var btns := [[tr("繼續"), _close_settings, Ui.ACCENT]]
+	if not is_tower or (board.moves > 0 or board.bumps > 0):
+		btns.append([tr("重來"), func() -> void:
+			_close_settings()
+			_on_retry_btn()])
+	btns.append([tr("返回") if (is_custom or is_daily or is_endless) else tr("選關"), func() -> void:
+		_close_settings()
+		_on_back_btn()])
+	_overlay = Ui.overlay(self, tr("設定"), tr("調整時暫停計時"), Ui.ACCENT, btns, panel)
 
 
 func _close_settings() -> void:

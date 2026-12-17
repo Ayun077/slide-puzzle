@@ -21,7 +21,19 @@ var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
 var _music_path := ""
+var _bg_muted := false
 var _rng := RandomNumberGenerator.new()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_bg_muted = true
+		if _music:
+			_music.stream_paused = true
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_bg_muted = false
+		if _music:
+			_music.stream_paused = false
 ## 網頁版音樂：主選單、關卡、每日挑戰 3 首打包在遊戲裡（一開就有聲音）；唱片用到才下載（見 _want_download）
 var _fetch_queue: Array[String] = []
 var _fetch_busy := false
@@ -214,7 +226,7 @@ func _play_raw(name: String, pitch: float) -> AudioStreamPlayer:
 
 
 func play(name: String, pitch: float = 1.0) -> void:
-	if not _streams.has(name) or not bool(SaveData.store.data["settings"].get("sound", true)):
+	if _bg_muted or not _streams.has(name) or not bool(SaveData.store.data["settings"].get("sound", true)):
 		return
 	var p := _players[_next]
 	_next = (_next + 1) % _players.size()
@@ -596,8 +608,8 @@ static func vol_db(v: int) -> float:
 func apply_volume() -> void:
 	var st: Dictionary = SaveData.store.data["settings"]
 	for p in _players:
-		p.volume_db = vol_db(int(st.get("sfx_vol", 100)))
-	_music.volume_db = MUSIC_BASE_DB + vol_db(int(st.get("music_vol", 80)))
+		p.volume_db = vol_db(int(st.get("sfx_vol", 75)))
+	_music.volume_db = MUSIC_BASE_DB + vol_db(int(st.get("music_vol", 55)))
 
 
 func set_volume(key: String, v: int) -> void:

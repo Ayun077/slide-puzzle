@@ -73,7 +73,7 @@ func _add_volume(row: HBoxContainer, st: Dictionary, vkey: String, on: bool) -> 
 	sl.min_value = 0
 	sl.max_value = 100
 	sl.step = 5
-	sl.value = int(st.get(vkey, 100 if vkey == "sfx_vol" else 80))
+	sl.value = int(st.get(vkey, 75 if vkey == "sfx_vol" else 55))
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sl.custom_minimum_size = Vector2(0, 48)
