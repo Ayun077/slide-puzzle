@@ -12690,7 +12690,12 @@
     return it.id === 'none' ? '' : L(it.zh, it.ja, it.en);
   }
   // 頭銜牌的 HTML（每款自己的配色 nt-<id>）
-  function vsTitleHtmlOf(it) { return it.id === 'none' ? '' : `<em class="name-title nt-${it.id}"><span>${escHtml(L(it.zh, it.ja, it.en))}</span></em>`; }
+  // 位階頭銜（含季末的）是帶家紋的大色牌：一等＝一引、名人＝扇、達人＝巴、番長＝兜
+  function vsTitleHtmlOf(it) {
+    if (it.id === 'none') return '';
+    const rk = it.rank || +(/^z_.*_([3-6])$/.exec(it.id) || [])[1] || 0;
+    return `<em class="name-title nt-${it.id}${rk ? ` nt-rank rk${rk}` : ''}"><span>${escHtml(L(it.zh, it.ja, it.en))}</span></em>`;
+  }
   function vsTitleHtml(o) {
     let id;
     if (o == null) { vsCosEnsure(); id = save.vsCos.equip[0].title; } else id = vsCos(o).title;
@@ -12738,8 +12743,11 @@
   function vsCosEnsure() {
     if (!save.vsCos || typeof save.vsCos !== 'object') save.vsCos = { owned: [], equip: [] };
     if (!Array.isArray(save.vsCos.owned)) save.vsCos.owned = [];
-    const eq = Array.isArray(save.vsCos.equip) ? save.vsCos.equip : [];
-    save.vsCos.equip = [0, 1].map(i => vsCosSanitize(eq[i]));
+    // 原地整理，不換成新物件：外觀鋪的按鈕還拿著這兩份，換掉的話按「換上」會寫到舊的那份
+    if (!Array.isArray(save.vsCos.equip)) save.vsCos.equip = [];
+    const eq = save.vsCos.equip;
+    [0, 1].forEach(i => { const c = vsCosSanitize(eq[i]); if (eq[i] && typeof eq[i] === 'object') Object.assign(eq[i], c); else eq[i] = c; });
+    eq.length = 2;
   }
   function vsCosOwned(cat, id) {
     const it = vsCosItem(cat, id);
