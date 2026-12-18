@@ -8024,14 +8024,14 @@
       target = homeZukanBtn;
     } else if (weekClaim && homeStampBtn) {
       target = homeStampBtn;
-    } else if (needDailyStamp && homeStampBtn) {
-      target = homeStampBtn;
+    } else if (needDailyStamp) {
+      target = (homeModeRow && !homeModeRow.classList.contains('hidden') && homeDailyBtn) ? homeDailyBtn : homeStampBtn;
       lie = true;
     }
     if (!target) return;
     const key = `${today}:${target.id}:${lie ? 'lie' : 'claim'}`;
     if ((catPointShown[key] || 0) >= 2) return;
-    if (homeCatPerform('point', { el: target, ms: 16000, lie, offsetRatio: 0.5 })) {
+    if (homeCatPerform('point', { el: target, ms: 16000, lie, offsetRatio: lie && target === homeDailyBtn ? 0.52 : 0.5 })) {
       catPointShown[key] = (catPointShown[key] || 0) + 1;
     } else if (tries < 4) {
       homeCatReactTimer = setTimeout(() => maybeCatPointReminder(tries + 1), 1200); // 正在跳，落地再試
@@ -9668,7 +9668,7 @@
         const er = el.getBoundingClientRect();
         const pos = targetPosForEl(el, {
           offsetRatio: opts.offsetRatio !== undefined ? opts.offsetRatio : 0.5,
-          sinkY: opts.lie ? 22 : 16
+          sinkY: opts.lie ? (el === homeDailyBtn ? 26 : 22) : 16
         });
         if (!pos) return false;
         const ms = opts.ms || 16000;

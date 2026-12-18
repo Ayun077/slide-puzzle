@@ -9538,11 +9538,14 @@ html, body {
   overflow: visible;
   z-index: 15;
 }
+.home-cat {
+  height: clamp(64px, 37%, 102px);
+}
 .home-cat.is-lower-perch {
   z-index: 25;
 }
 .home-cat.is-lower-perch .sumimaru-rig {
-  transform: scale(0.82);
+  transform: scale(0.78);
   transform-origin: 50% 100%;
   filter: drop-shadow(0 4px 6px rgba(8, 10, 18, 0.55));
 }
@@ -9554,10 +9557,11 @@ html, body {
   animation-duration: 0.72s;
 }
 @keyframes sumiBeckonLie {
-  0%, 100% { transform: scale(0.84) translateY(0); }
-  50% { transform: scale(0.86, 0.82) translateY(1px); }
+  0%, 100% { transform: scale(0.78) translateY(0); }
+  50% { transform: scale(0.80, 0.76) translateY(1px); }
 }
-.home-tab.cat-point .home-tab-seal {
+.home-tab.cat-point .home-tab-seal,
+.fuda-btn.cat-point .fb-stamp {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
