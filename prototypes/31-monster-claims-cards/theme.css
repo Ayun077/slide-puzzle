@@ -108,7 +108,7 @@ body::before { display: none; }
 .choice .fx .zero { background: none; color: rgba(255,255,255,.85); padding: 1px 4px; }
 .clause-action, .clause-action.over { font-size: 15px; font-weight: 500; padding: 8px 10px; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); background: var(--blue); animation: none; }
 .clause-action.over { background: #b8382b; }
-.half-action, .intern-action { border: 2px solid var(--ink) !important; border-radius: 12px !important; background: #fff !important; color: var(--ink) !important; box-shadow: 0 3px 0 var(--ink) !important; }
+.intern-action { border: 2px solid var(--ink) !important; border-radius: 12px !important; background: #fff !important; color: var(--ink) !important; box-shadow: 0 3px 0 var(--ink) !important; }
 
 /* 蓋章後：結果一句話＋小字 */
 .card-after { margin-top: 10px; padding: 10px 12px; max-height: none; flex: 0 1 auto; border: 3px solid var(--ink); border-radius: 16px; background: #fff3c9; text-align: center; }
