@@ -3699,15 +3699,15 @@
   // 要在盤面上用的功能，下一局再帶著玩家做一次（LESSONS）。新功能請排進空的關數，不要疊在同一關。
   const FEATURES = [
     { id: 'nudge', at: 1, zh: ['拍台', '拍一下機台，把珠子震回中間'], ja: ['台叩き', '台を叩いて、玉を真ん中へ戻す'], en: ['Nudge', 'Hit the machine to knock the ball back'] },
-    { id: 'relics', at: 2, zh: ['小物', '過波可以挑，效果留到這局結束'], ja: ['縁起物', '波クリアで選べる。効果はこの回ずっと'], en: ['Relics', 'Pick one after a wave. It lasts all run'] },
+    { id: 'link', at: 2, zh: ['注連連動', '相鄰異種零件牽繩，連撞觸發接力'], ja: ['注連連動', '隣り合う別部品を縄で繋ぎ連続発動'], en: ['Rope Relay', 'Link different adjacent parts to echo'] },
     { id: 'upgrades', at: 3, go: 'shop:upgrades', zh: ['齒輪改造', '花金錠，永久變強'], ja: ['歯車改造', '金塊でずっと強くなる'], en: ['Upgrades', 'Spend ingots, stay stronger for good'] },
-    { id: 'link', at: 4, zh: ['注連連動', '相鄰異種零件牽繩，連撞觸發接力'], ja: ['注連連動', '隣り合う別部品を縄で繋ぎ連続発動'], en: ['Rope Relay', 'Link different adjacent parts to echo'] },
+    { id: 'marbles', at: 4, go: 'shop:marbles', zh: ['彈珠收藏', '換一顆珠，換一種打法'], ja: ['玉コレクション', '玉を替えると、打ち方も変わる'], en: ['Marbles', 'New marble, new playstyle'] },
     { id: 'daily', at: 5, go: 'challenge', zh: ['每日番付', '每天換一張新台，過了有賞'], ja: ['本日の番付', '毎日ちがう台。クリアで賞金'], en: ['Daily Board', 'A new board every day, with a prize'] },
     { id: 'versus', at: 6, go: 'versus', cond: () => !!(save.ladder && save.ladder.games), zh: ['天下一番', '兩個人，搶同一張台'], ja: ['天下一番', '一台を二人で奪い合う'], en: ['Versus', 'Two players fight over one board'] },
-    { id: 'marbles', at: 7, go: 'shop:marbles', zh: ['彈珠收藏', '換一顆珠，換一種打法'], ja: ['玉コレクション', '玉を替えると、打ち方も変わる'], en: ['Marbles', 'New marble, new playstyle'] },
+    { id: 'relics', at: 7, zh: ['小物', '過波可以挑，效果留到這局結束'], ja: ['縁起物', '波クリアで選べる。効果はこの回ずっと'], en: ['Relics', 'Pick one after a wave. It lasts all run'] },
     { id: 'branch', at: 8, zh: ['★3 改裝', '零件升到 ★3，兩種改法選一種'], ja: ['★3 改造', '★3 になったら、改造を 1 つ選ぶ'], en: ['★3 Mods', 'At ★3, choose one of two mods'] },
-    { id: 'soul', at: 9, go: 'shop:marbles', zh: ['魂匣', '磨滿、用 10 局得\u2060魂，裝到別顆珠'], ja: ['魂匣', '磨き切って10回使うと魂が宿る。別の玉へ'], en: ['Soul Box', 'Max a marble and play it 10 times. Its soul fits another'] },
-    { id: 'twists', at: 10, zh: ['店裡有驚喜', '盤面會跑出招財貓，快撞牠'], ja: ['店のハプニング', '招き猫が出たら、すぐ当てよう'], en: ['Surprises', 'A lucky cat may run by. Hit it!'] },
+    { id: 'twists', at: 9, zh: ['店裡有驚喜', '盤面會跑出招財貓，快撞牠'], ja: ['店のハプニング', '招き猫が出たら、すぐ当てよう'], en: ['Surprises', 'A lucky cat may run by. Hit it!'] },
+    { id: 'soul', at: 10, go: 'shop:marbles', zh: ['魂匣', '磨滿、用 10 局得\u2060魂，裝到別顆珠'], ja: ['魂匣', '磨き切って10回使うと魂が宿る。別の玉へ'], en: ['Soul Box', 'Max a marble and play it 10 times. Its soul fits another'] },
     { id: 'double', at: 11, go: 'stages', zh: ['加倍帳單', '過關的台再打一次，帳單加倍蓋朱印'], ja: ['倍の請求', 'クリア済みの台を、倍の請求で'], en: ['Raised Bills', 'Replay cleared stages for red seals'] },
     { id: 'challenge', at: 12, go: 'challenge', zh: ['名台與無盡', '跟大家比分數，看誰排前面'], ja: ['名台と無尽', 'みんなと点数を競おう'], en: ['Weekly & Endless', 'Compete with everyone for rank'] }
   ];
@@ -6650,6 +6650,22 @@
 
   function renderHub() {
     featureMigrate();
+    // 序章等打完第一關回到店面才播：開場先讓玩家直接進台打出第一顆珠
+    if (save.tutorialDone && !(save.storySeen && save.storySeen.prologue) && !storyOpen) {
+      save.storySeen = { ...(save.storySeen || {}), prologue: 1 };
+      persist();
+      setTimeout(() => {
+        if (!run && !hubView.classList.contains('hidden') && !storyOpen) {
+          playStory({
+            bg: 7,
+            badge: L('序章', '序章', 'PROLOGUE'),
+            title: L('爺爺的店', '祖父の請求書', "Grandpa's Bill"),
+            lines: storyLines(STORY_PROLOGUE),
+            endHint: L('點一下回到店面', 'タップで店頭へ', 'Tap to enter the parlor')
+          });
+        }
+      }, 250);
+    }
     setTimeout(() => { if (!run && !hubView.classList.contains('hidden')) featureAnnounce(); }, 700);
     stopParlorDemo();
     ensureDailyFresh();
@@ -8856,6 +8872,16 @@
     walletApply(st);
     return st;
   }
+  // 綁定 Google 的禮物：伺服器每個帳號只發一次；沒成功（伺服器還沒裝、斷線）下次開遊戲再試
+  function linkBonusClaim() {
+    if (!walletOn() || !authLinked() || save.linkBonus) return;
+    walletRpc('sp_link_bonus').then(st => {
+      save.linkBonus = true;
+      persist();
+      const g = st && st.gained && st.gained.gold;
+      if (g > 0) walletToast(L(`綁定禮：${goldUnit()} +${g}`, `連携特典：${goldUnit()} +${g}`, `Link bonus: +${g} ${goldUnit()}`));
+    }).catch(() => {});
+  }
   let walletPending = null;
   // 同步：領線上對戰獎勵、位階獎勵、儲值回饋；第一次順便把手機裡買過的外觀搬上去
   function walletSync() {
@@ -9761,6 +9787,9 @@
   // 估價（御用金）：使用者定整包約 NT$600 → 御守 600＋落款 1,200（加上 1,500 御用金共 3,300）。
   // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$600、75% OFF。
   const SHOP_STARTER = { n: 1500, price: 150, charmVal: 600, sealVal: 1200 };
+  // 破冰包（NT$30，限購一次）：御用金 300＋限定珠紋「初陣櫻」（估價照一般珠紋 800）
+  const SHOP_ICEBREAKER = { n: 300, price: 30, crestVal: 800 };
+  const LINK_BONUS = 50; // 綁定 Google 送的御用金（伺服器 sp_link_bonus，每個帳號一次）
   // ---------- Google Play 帳單（cordova-plugin-purchase，掛在 window.CdvPurchase）----------
   // 流程：手機付完款拿到 purchaseToken → sp_purchase_claim 記成待查證 → 查證伺服器拿 Google Play
   //       Developer API 核對 → sp_purchase_done 才入帳。手機這邊一毛錢都不加，改存檔也沒用。
@@ -9768,9 +9797,9 @@
   const IAP_PRODUCTS = [
     { id: 'gold_150',   nt: 30 },   { id: 'gold_825',   nt: 150 },  { id: 'gold_1750',  nt: 300 },
     { id: 'gold_3750',  nt: 590 },  { id: 'gold_8250',  nt: 1190 }, { id: 'gold_17500', nt: 2390 },
+    { id: 'icebreaker_pack', nt: 30, once: true },
     { id: 'starter_pack', nt: 150, once: true },
     { id: 'monthly_card', nt: 150 },
-    { id: 'piggy_open',   nt: 90 },
     { id: 'pass_paid',    nt: 150 }
   ];
   let iapReady = false;      // 商店目錄抓到了，可以賣
@@ -9869,17 +9898,17 @@
       const ready = shopBillingReady();
       const buy = ready
         ? { label: iapBusy === productId ? L('結帳中…', '処理中…', 'Processing…') : price,
-            disabled: !!iapBusy || warn, cls: 'primary', onClick: () => iapBuy(productId) }
+            disabled: !!iapBusy, cls: 'primary', onClick: () => iapBuy(productId) }
         : { label: L(`${price}・上架後開放`, `${price}・近日`, `${price} · after launch`), disabled: true, cls: 'secondary' };
       return {
         info: lines.concat([
-          warn ? `<span class="ms-warn">${L('你還是訪客帳號：買的東西只綁在這支手機上，換手機或清除資料就沒了。建議先綁定 Google 帳號。', 'ゲストのままだと購入品はこの端末だけに紐付きます。先に Google 連携を。', 'As a guest, purchases stay on this device only. Link Google first.')}</span>` : '',
+          warn ? `<span class="ms-warn">${L(`訪客帳號也能買，但東西只在這支手機。綁定 Google 換手機也找得回，再送 ${LINK_BONUS} 御用金。`, `ゲストでも購入できますが、この端末だけに紐付きます。Google 連携で機種変更も安心＋御用金 ${LINK_BONUS}。`, `Guests can buy, but items stay on this device. Link Google to keep them and get +${LINK_BONUS}.`)}</span>` : '',
           ready
             ? `<span class="ms-note">${L('透過 Google Play 帳單付款，入帳前會先由伺服器核對收據。', 'Google Play で決済し、サーバーがレシートを確認してから反映されます。', 'Paid through Google Play; the server checks the receipt before crediting.')}</span>`
             : `<span class="ms-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
         ].filter(Boolean)),
         buttons: warn
-          ? [{ label: L('先綁定 Google 帳號', '先に Google 連携', 'Link Google First'), onClick: () => openAccountSheet() }, buy]
+          ? [buy, { label: L(`綁定 Google（送 ${LINK_BONUS}）`, `Google 連携（+${LINK_BONUS}）`, `Link Google (+${LINK_BONUS})`), cls: 'secondary', onClick: () => openAccountSheet() }]
           : [buy]
       };
     };
@@ -9955,9 +9984,37 @@
       acc.className = `kx-acc full-span-card${linked ? ' linked' : ''}`;
       acc.innerHTML = `${uiIcon('account')}<span>${linked
         ? L('已綁定 Google', 'Google 連携済み', 'Google linked')
-        : L('訪客帳號：先綁定 Google 再購買', 'ゲスト：購入前に Google 連携を', 'Guest: link Google before buying')}</span><i>›</i>`;
+        : L(`訪客帳號：綁定 Google 送 ${LINK_BONUS} ${U}`, `ゲスト：Google 連携で ${U} ${LINK_BONUS}`, `Guest: link Google for +${LINK_BONUS} ${U}`)}</span><i>›</i>`;
       acc.addEventListener('click', () => openAccountSheet());
       hubContent.appendChild(acc);
+    }
+
+    // 破冰包（NT$30，限購一次，買過就不再擺出來）
+    if (!vsCosOwned('crest', 'icebreaker')) {
+      const iN = SHOP_ICEBREAKER.n, iP = SHOP_ICEBREAKER.price;
+      const iRef = SHOP_INGOT_PACKS.find(p => p.price === iP) || SHOP_INGOT_PACKS[0];
+      const iWorth = Math.round((iN + SHOP_ICEBREAKER.crestVal) * iRef.price / iRef.n / 10) * 10;
+      const iOff = Math.round((1 - iP / iWorth) * 100);
+      const ice = {
+        icon: 'starter', title: L('破冰包', '初回パック', 'First-Buy Pack'), badge: iapPriceLabel('icebreaker_pack', iP),
+        sheet: shopPaidSheet([
+          L(`${U} ${iN}・限定珠紋「初陣櫻」`, `${U}${iN}・限定玉紋「初陣桜」`, `${iN} ${U} · exclusive crest`),
+          L(`整包價值約 NT$${iWorth.toLocaleString()}，${iOff}% OFF，限購一次。`, `価値 約NT$${iWorth.toLocaleString()}・${iOff}% OFF・1回限り。`, `Worth ~NT$${iWorth.toLocaleString()} (${iOff}% off), once only.`)
+        ], iP, 'icebreaker_pack')
+      };
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'kx-hero full-span-card';
+      card.innerHTML = `<span class="kx-hero-head"><strong>${escHtml(ice.title)}</strong><small>${L('限購一次', '1回限り', 'Once only')}</small></span>
+        ${iOff > 0 ? `<span class="kx-off"><b>${iOff}%</b>OFF</span>` : ''}
+        <span class="kx-hero-items">
+          <span><canvas width="144" height="144"></canvas><b>${iN.toLocaleString()}</b></span>
+          <span><span class="kx-seal"><i class="hanko-seal">初</i></span><b>${L('初陣櫻紋', '初陣桜紋', 'Crest')}</b></span>
+        </span>
+        <span class="kx-price big">${escHtml(iapPriceLabel('icebreaker_pack', iP))}</span>`;
+      drawModeIcon(card.querySelector('canvas'), goldIcon('ingot'));
+      card.addEventListener('click', () => openModeSheet(ice));
+      hubContent.appendChild(card);
     }
 
     // 主打：新手包（限購一次，買過就不再擺出來）
@@ -12862,6 +12919,7 @@
       { id: 'q_hanabi', zh: '花火', ja: '花火', en: 'Fireworks', price: 3000, g: '火' },
       { id: 'q_momiji', zh: '紅葉', ja: '紅葉', en: 'Maple', price: 3000, g: '楓' },
       { id: 'q_yuki', zh: '雪輪', ja: '雪輪', en: 'Snow Ring', price: 3000, g: '雪' },
+      { id: 'icebreaker', zh: '初陣櫻', ja: '初陣桜', en: 'First Blossom', icebreaker: true, g: '初' }, // 破冰包限定（伺服器入帳時發 crest:icebreaker）
       // 位階獎勵：買不到，升上該位階就送（rank = LADDER_TIERS 的索引）
       { id: 'mei', zh: '名人紋', ja: '名人紋', en: 'Master Crest', rank: 4, g: '名' },
       { id: 'tatsu', zh: '達人紋', ja: '達人紋', en: 'Grandmaster Crest', rank: 5, g: '達' },
@@ -15457,6 +15515,7 @@
     if (it.stier) return L(`本季打滿 5 場、到過「${SEASON_TITLE[it.stier][0]}」送`, `今季5戦＋「${SEASON_TITLE[it.stier][1]}」到達で進呈`, `This season: 5 matches and reach ${SEASON_TITLE[it.stier][2]}`);
     if (it.chairs) return L('打完終章「兩張椅子」送', '終章「二つの椅子」で進呈', 'Finish the finale, Two Chairs');
     if (it.starter) return L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
+    if (it.icebreaker) return L('破冰包送', '初回パックで進呈', 'In the First-Buy Pack');
     if (it.week) return it.week === 1 ? L('本週名台第 1 名送', '今週の名台 1位で進呈', 'Finish #1 on the Weekly Table') : L(`本週名台前 ${it.week} 名送`, `今週の名台 ${it.week}位以内で進呈`, `Finish top ${it.week} on the Weekly Table`);
     if (it.pass) { const mn = PASS_MONTHS[it.pass - 1]; return L(`${mn[0]}集印帳付費線集滿送`, `${mn[1]}集印帳 有料ライン満願`, `${mn[2]} stamp book: finish the paid row`); }
     if (it.ach) return `${vsAchText(it.ach)}（${Math.min(vsAchProgress(it.ach.k), it.ach.n)}/${it.ach.n}）`;
@@ -16534,7 +16593,7 @@
           linked
             ? L(`已綁定 Google${u && u.email ? `（${escHtml(u.email)}）` : ''}。換手機時用同一個帳號登入就能找回。`, `Google 連携済み${u && u.email ? `（${escHtml(u.email)}）` : ''}。機種変更時も同じアカウントで復元できます。`, `Linked to Google${u && u.email ? ` (${escHtml(u.email)})` : ''}. Sign in with it on a new device to recover everything.`)
             : L('你是<b>訪客帳號</b>，資料只在這支手機。解除安裝或換手機就找不回來', '現在は<b>ゲスト</b>です。アンインストールや機種変更でデータが失われます。', 'You are a <b>guest</b>: everything is tied to this device and is lost if you uninstall or switch phones.'),
-          linked ? '' : L('綁定 Google 後帳號不變，換手機也能找回', '連携してもデータはそのまま、復元手段が増えるだけです。', 'Linking keeps the same account; it just adds a way to recover it.')
+          linked ? '' : L(`綁定 Google 後帳號不變，換手機也能找回，再送 ${LINK_BONUS} ${goldUnit()}`, `連携してもデータはそのまま。復元手段が増え、${goldUnit()} ${LINK_BONUS} 進呈。`, `Linking keeps the same account, adds a way to recover it, and gives +${LINK_BONUS} ${goldUnit()}.`)
         ].filter(Boolean),
         buttons: linked
           ? [
@@ -21289,26 +21348,8 @@
     persist();
     setTimeout(() => alert(L('偵測到本機存檔異常或遭竄改，金錠已自動重設為初始值 60 錠。', 'セーブデータの異常を検出したため、金錠を初期値60にリセットしました。', 'Save data anomaly detected. Ingots have been reset to 60.')), 250);
   }
-  // 第一次開遊戲：先把序章播完（交代清楚為什麼要打），玩家點完才進第一關與場上導覽。
-  // 以前是先開第一關再疊上序章，導覽和劇情會互相蓋住，開場像是莫名其妙跳出一個人。
-  if (!save.tutorialDone) {
-    const beginFirstStage = () => startStage(0, 'campaign', true);
-    if (!(save.storySeen && save.storySeen.prologue)) {
-      playStory({
-        bg: 7,
-        badge: L('序章', '序章', 'PROLOGUE'),
-        title: L('爺爺的店', '祖父の請求書', "Grandpa's Bill"),
-        lines: storyLines(STORY_PROLOGUE),
-        endHint: L('點一下進第壹關', 'タップで第一台へ', 'Tap to start stage 1')
-      }, () => {
-        save.storySeen = { ...(save.storySeen || {}), prologue: 1 };
-        persist();
-        beginFirstStage();
-      });
-    } else {
-      beginFirstStage();
-    }
-  }
+  // 第一次開遊戲：直接進第一關（10 秒內打出第一顆珠）；打完回到店面再播序章交代故事
+  if (!save.tutorialDone) startStage(0, 'campaign', true);
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
       starterSwapReady, swapStarterParts, stepPayoff, moveLuckyPegs,
@@ -21355,6 +21396,7 @@
       logFlush();
       walletSync().then(() => { if (!run && !hubView.classList.contains('hidden')) renderHub(); }).catch(() => {});
       if (authLinked()) cloudSavePull(false).catch(() => {});
+      linkBonusClaim();
       seasonCheck();
       if (back) openAccountSheet();
       if (save.week) weeklyFetch(); // 打過本週名台的人，開遊戲時順便看上週名次有沒有頭銜可拿

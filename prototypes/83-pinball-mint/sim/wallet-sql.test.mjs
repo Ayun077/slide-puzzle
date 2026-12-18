@@ -359,6 +359,32 @@ check(s.test === false && s.import_ok === false, '同步回報試玩已關');
   await svc(`select public.sp_purchase_done('tok-eeeeeeee', true, null)`);
   check((await as(UP, 'select public.sp_sync()')).gold === afterStarter, '新手包買第二次不會再給');
 
+  // 破冰包：御用金 300＋限定珠紋，限購一次（另開一個帳號測，不影響下面的帳）
+  {
+    const UQ = '66666666-6666-4666-8666-666666666666';
+    await as(UQ, 'select public.sp_sync()');
+    const g0 = (await as(UQ, 'select public.sp_sync()')).gold;
+    await as(UQ, `select public.sp_purchase_claim('icebreaker_pack', 'tok-ice00001', null)`);
+    await svc(`select public.sp_purchase_done('tok-ice00001', true, null)`);
+    let q = await as(UQ, 'select public.sp_sync()');
+    const ledIce = await svc(`select sum(delta)::int from public.sp_ledger where uid = '${UQ}' and ref like '%tok-ice00001%'`);
+    check(ledIce === 300 && q.owned.includes('crest:icebreaker'), '破冰包：御用金 300＋限定珠紋');
+    const g1 = q.gold; // 第一次儲值會順便拿到儲值回饋，之後以這裡為準
+    await as(UQ, `select public.sp_purchase_claim('icebreaker_pack', 'tok-ice00002', null)`);
+    await svc(`select public.sp_purchase_done('tok-ice00002', true, null)`);
+    check((await as(UQ, 'select public.sp_sync()')).gold === g1, '破冰包買第二次不會再給');
+
+    // 綁定 Google 送 50：訪客不給、綁了給一次
+    await db.exec(`alter table auth.users add column if not exists is_anonymous boolean default true`);
+    await db.exec(`insert into auth.users (id) values ('${UQ}') on conflict (id) do nothing`);
+    check(!(await tryAs(UQ, 'select public.sp_link_bonus()')).ok, '訪客帳號領不到綁定禮');
+    await db.exec(`update auth.users set is_anonymous = false where id = '${UQ}'`);
+    q = await as(UQ, 'select public.sp_link_bonus()');
+    check(q.gold === g1 + 50 && q.gained.gold === 50, '綁定後拿到 50');
+    q = await as(UQ, 'select public.sp_link_bonus()');
+    check(q.gold === g1 + 50 && q.gained.gold === 0, '再領一次是 0');
+  }
+
   // 月卡：買下給 500，之後每天 50，同一天只能領一次
   await as(UP, `select public.sp_purchase_claim('monthly_card', 'tok-ffffffff', null)`);
   await svc(`select public.sp_purchase_done('tok-ffffffff', true, null)`);
@@ -371,13 +397,8 @@ check(s.test === false && s.import_ok === false, '同步回報試玩已關');
   // 道場會員已下架：不能再買
   check(!(await tryAs(UP, `select public.sp_purchase_claim('dojo_pass', 'tok-gggggggg', null)`)).ok, '道場會員已下架，伺服器不收');
 
-  // 儲錢罐：開了把裡面的錢全部帶走
-  await db.exec(`update public.sp_wallets set piggy = 640 where uid = '${UP}'`);
-  const beforePiggy = (await as(UP, 'select public.sp_sync()')).gold;
-  await as(UP, `select public.sp_purchase_claim('piggy_open', 'tok-hhhhhhhh', null)`);
-  await svc(`select public.sp_purchase_done('tok-hhhhhhhh', true, null)`);
-  s = await as(UP, 'select public.sp_sync()');
-  check(s.gold === beforePiggy + 640 && s.piggy === 0, '儲錢罐：開了拿走 640，罐子歸零');
+  // 儲錢罐已下架（12-18）：伺服器不收
+  check(!(await tryAs(UP, `select public.sp_purchase_claim('piggy_open', 'tok-hhhhhhhh', null)`)).ok, '儲錢罐已下架，伺服器不收');
 
   // 通行證付費線
   await as(UP, `select public.sp_purchase_claim('pass_paid', 'tok-iiiiiiii', null)`);
