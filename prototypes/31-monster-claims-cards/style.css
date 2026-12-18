@@ -1511,17 +1511,6 @@ html[lang=en] .of-tabs button, html[lang=ko] .of-tabs button { font-size: 11px; 
 .dstreak { font-size: 11.5px; color: var(--bad); }
 .poster-btn.daily.practice { background: linear-gradient(135deg, #6b5a48 0%, #85715a 100%); }
 
-/* 2026-12-11 週一保單設計日 */
-.policy-picker { margin: 8px 0 6px; }
-.policy-picker > p { margin: 0 0 5px; font-size: 13px; }
-.pol-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-.pol-card { position: relative; text-align: left; padding: 7px 6px 6px; border: 1.5px dashed rgba(36,28,21,.45); background: rgba(255,250,238,.5); font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
-.pol-card b { font-size: 12.5px; }
-.pol-card span { font-size: 11px; line-height: 1.35; color: #4a3d30; }
-.pol-card i { position: absolute; top: -7px; right: -5px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; }
-.pol-card.on { border: 2px solid var(--bad); background: rgba(158,42,34,.07); }
-.pol-card.on i { background: var(--bad); color: #fff6e6; transform: rotate(-10deg); }
-.pol-chip { display: inline-flex; align-items: center; padding: 1px 6px; margin: 2px 2px 0 0; font-size: 11px; border: 1px solid #8a5612; color: #8a5612; background: rgba(245,211,90,.18); border-radius: 3px; white-space: nowrap; }
 
 /* 2026-12-11 小物三派系 */
 .relic-chip.sch-audit { box-shadow: inset 0 -3px 0 #9e2a22; }
@@ -1539,4 +1528,3 @@ html[lang=en] .of-tabs button, html[lang=ko] .of-tabs button { font-size: 11px; 
 .dbl-bonus { display: block; width: 100%; margin: 6px 0; padding: 9px 10px; font-weight: 800; background: linear-gradient(135deg, #f5d35a, #d9a53a); border: 2px solid var(--ink); color: var(--ink); box-shadow: 3px 3px 0 rgba(36,28,21,.45); }
 
 .of-item.set span { color: #2f7a3a; font-weight: 800; }
-.policy-picker.in-modal > p small { display: block; }

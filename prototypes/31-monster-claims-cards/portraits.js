@@ -26,6 +26,8 @@ function vintageInk(hex) {
 }
 
 // ---------- 五官 ----------
+// 五官（眼、淚、鼻、嘴、眼鏡）一律包在 once() 裡：錯位套色時整組只印一次，不然會疊成兩個
+const once = svg => `<g class="face">${svg}</g>`;
 // 新聞照可以指定表情：暫時蓋掉角色原本的眼睛、嘴巴樣式（骷髏眼、發光眼這種招牌眼睛保留）
 const MOODS = {
   happy: { e: 'happy', m: 'grin' }, angry: { e: 'angry', m: 'fang' }, sad: { e: 'teary', m: 'sad' },
@@ -33,7 +35,8 @@ const MOODS = {
   smug: { e: 'sleepy', m: 'smile' }, stern: { e: 'angry', m: 'flat' }, proud: { e: 'happy', m: 'smile' }
 };
 let mood = null;
-function eyes(y, gap = 13, style = 'round', cx = 50) {
+const eyes = (...a) => once(eyesShape(...a));
+function eyesShape(y, gap = 13, style = 'round', cx = 50) {
   // 閉眼類表情連骷髏眼、發光眼也換掉；其他表情保留招牌眼睛
   if (mood && (!['hollow', 'glow'].includes(style) || ['happy', 'sleepy'].includes(mood.e))) style = mood.e;
   const xs = [cx - gap, cx + gap];
@@ -46,17 +49,17 @@ function eyes(y, gap = 13, style = 'round', cx = 50) {
       return `<circle cx="${x}" cy="${y}" r="5" fill="#fff" ${S}/><circle cx="${x}" cy="${y + 1}" r="2.2" fill="${INK}"/><path d="${brow}" ${S}/>`;
     }
     if (style === 'glow') return `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="5.5" fill="#ffe27a" ${S}/>`;
-    if (style === 'hollow') return `<ellipse cx="${x}" cy="${y}" rx="6" ry="7" fill="${INK}"/><circle cx="${x + 1}" cy="${y + 1}" r="1.6" fill="#ffe27a"/>`;
+    if (style === 'hollow') return `<ellipse cx="${x}" cy="${y}" rx="6" ry="7" fill="${INK}"/>`;
     if (style === 'wide') return `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" ${S}/><circle cx="${x}" cy="${y}" r="1.6" fill="${INK}"/>`;
     if (style === 'teary') return `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" ${S}/><circle cx="${x}" cy="${y + 1.5}" r="2.6" fill="${INK}"/><path d="M${x + 3} ${y + 6} q2 5 0 7 q-2 -2 0 -7" fill="#8fd0ff" stroke="${INK}" stroke-width="1.5"/>`;
     return `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" ${S}/><circle cx="${x + 1}" cy="${y + 1}" r="2.6" fill="${INK}"/>`;
   }).join('');
 }
-function glasses(y, gap = 13, cx = 50) {
+const glasses = (...a) => once(glassesShape(...a));
+function glassesShape(y, gap = 13, cx = 50) {
   return `<circle cx="${cx - gap}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${S}/><circle cx="${cx + gap}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${S}/><path d="M${cx - gap + 7.5} ${y} h${2 * gap - 15}" ${S}/>`;
 }
-// 嘴巴包在 <g class="mouth"> 裡：錯位套色時整組略過，不然會疊成兩張嘴
-const mouth = (...a) => `<g class="mouth">${mouthShape(...a)}</g>`;
+const mouth = (...a) => once(mouthShape(...a));
 function mouthShape(y, style = 'smile', cx = 50) {
   if (mood) style = mood.m;
   if (style === 'o') return `<ellipse cx="${cx}" cy="${y}" rx="4" ry="5" fill="${INK}"/>`;
@@ -83,7 +86,7 @@ function chest(c, open) {
 }
 
 function skull(c) {
-  return `<path d="M24 52 Q24 18 50 18 Q76 18 76 52 Q76 64 66 68 L66 82 L34 82 L34 68 Q24 64 24 52 Z" fill="${c}" ${S}/><path d="M42 74 v8 M50 74 v8 M58 74 v8" ${S}/><path d="M50 56 l-4 8 h8 z" fill="${INK}"/>`;
+  return `<path d="M24 52 Q24 18 50 18 Q76 18 76 52 Q76 64 66 68 L66 82 L34 82 L34 68 Q24 64 24 52 Z" fill="${c}" ${S}/><path d="M42 74 v8 M50 74 v8 M58 74 v8" ${S}/>${once(`<path d="M50 56 l-4 8 h8 z" fill="${INK}"/>`)}`;
 }
 
 const horns = (c = '#3a2f4a') => `<path d="M30 36 Q18 22 22 8 Q30 22 40 28 Z" fill="${c}" ${S}/><path d="M70 36 Q82 22 78 8 Q70 22 60 28 Z" fill="${c}" ${S}/>`;
@@ -195,15 +198,18 @@ function restyle(svg, style) {
 
 // 橡皮章錯位套印：微錯位填色＋上層銳利墨線（移除雜亂虛線圓與粗網點）
 function woodcutLayer(svg, useFilter) {
-  const mouths = [];
-  const body = svg.replace(/<g class="mouth">.*?<\/g>/gs, m => { mouths.push(m); return `@m${mouths.length - 1}@`; });
+  const faces = [];
+  const body = svg.replace(/<g class="face">.*?<\/g>/gs, m => { faces.push(m); return `@m${faces.length - 1}@`; });
+  // 位移的那層只留色塊：線條、墨色小圖形、文字都只由上層印一次
   const offsetFill = body
     .replace(/@m\d+@/g, '')
-    .replace(/stroke="#241c15" stroke-width="3"/g, 'stroke="none"')
+    .replace(/<text\b.*?<\/text>/gs, '')
+    .replace(/stroke="[^"]*"/g, 'stroke="none"')
+    .replace(/fill="#241c15"/g, 'fill="none"')
     .replace(/fill="#fff"/g, 'fill="#fbf5e8"');
   const inkLines = body.replace(/fill="(?!none)([^"]+)"/g, (m, c) =>
     (c === INK || c === '#fff') ? m : 'fill="none"'
-  ).replace(/@m(\d+)@/g, (_, i) => mouths[i]);
+  ).replace(/@m(\d+)@/g, (_, i) => faces[i]);
   const inner = `<g transform="translate(1.8 1.8)">${offsetFill}</g>${inkLines}`;
   return useFilter ? `<g filter="url(#fx-woodcut)">${inner}</g>` : inner;
 }

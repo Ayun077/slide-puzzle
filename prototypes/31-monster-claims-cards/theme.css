@@ -148,14 +148,6 @@ body::before { display: none; }
 .btn, .btn.primary { border-radius: 12px; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-weight: 500; }
 .relic-opt { border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; }
 .clause-btn { border-radius: 12px; border-width: 2px; }
-.policy-picker.in-modal > p b { display: none; }
-.pol-grid { gap: 7px; }
-.pol-card { border: 2.5px solid #b9c0cf; border-radius: 14px; background: #fff; padding: 10px 8px 8px; align-items: center; text-align: center; gap: 5px; }
-.pol-card b { font-size: 14px; font-weight: 500; }
-.pol-card.on { border: 2.5px solid var(--ink); background: #fff3c9; }
-.pol-card .up, .pol-card .down { font-size: 12.5px; padding: 1px 4px; }
-.pol-card .up { color: #14804e; }
-.pol-card .down { color: #c43526; }
 .np-unlock { border: 0; padding: 2px 0; text-align: left; font-size: 12.5px; }
 .dbl-bonus { background: var(--sun); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); font-weight: 500; font-size: 16px; }
 

@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=63" />
-  <link rel="stylesheet" href="./theme.css?v=8" />
-  <link rel="stylesheet" href="./comic.css?v=23" />
+  <link rel="stylesheet" href="./style.css?v=64" />
+  <link rel="stylesheet" href="./theme.css?v=9" />
+  <link rel="stylesheet" href="./comic.css?v=25" />
   <link rel="stylesheet" href="./decor.css?v=5" />
 </head>
 <body>
@@ -280,6 +280,7 @@
         <div class="set-row"><span>音效</span><button class="set-tog" id="setSfx"></button></div>
         <div class="set-row"><span>語言</span><select id="setLang" class="lang-sel" aria-label="Language"></select></div>
         <div class="set-actions">
+          <button id="setPro" class="btn hidden">總務長豪華包</button>
           <button id="setStory" class="btn">重看開場漫畫</button>
           <button id="setHelp" class="btn">重看任職書與教學</button>
           <button id="setRestart" class="btn">重新開始這一局</button>
@@ -294,38 +295,17 @@
   <div id="introModal" class="modal paper-modal">
     <div class="paper-wrap">
       <article class="newspaper poster-card">
-        <header class="poster-head">
-          <span class="np-kicker">魔王城直營・理賠窗口</span>
-          <div class="np-title poster-title">魔物保險公司</div>
-          <div class="np-band"><span>理賠專員招募</span><span>試用期兩週・準時打烊</span></div>
-        </header>
+        <button class="intro-gear" id="introGear" type="button" aria-label="設定"><svg><use href="#i-gear"/></svg></button>
+        <div class="np-title poster-title">魔物保險公司</div>
         <div class="poster-art-wrap">
           <div class="poster-art" id="posterArt"></div>
           <div class="poster-seal" id="posterSeal">准予到職</div>
         </div>
-        <p class="poster-hook">「週五湊齊軍費交給魔王，別讓公司倒掉！」</p>
-        <ul class="poster-legend">
-          <li><svg><use href="#i-gold"/></svg><span>收租＆抓詐保賺現金</span></li>
-          <li><svg><use href="#i-monster"/></svg><span>每 2 位保戶每天 +1G</span></li>
-          <li><svg><use href="#i-hero"/></svg><span>勇者滿 10 破門</span></li>
-        </ul>
         <button id="resumeBtn" class="poster-btn resume hidden" type="button">繼續上班</button>
-        <div id="introIds" class="id-picker hidden"></div>
         <button id="introBtn" class="poster-btn" type="button">蓋章上工</button>
-        <p id="holTag" class="hol-tag hidden"></p>
-        <div class="poster-more">
-          <button id="dailyBtn" class="poster-btn daily" type="button">◆ 今日特勤（5 天挑戰）</button>
-          <p class="daily-sub" id="dailySub"></p>
-          <div id="mailRow" class="mail-row hidden"></div>
-          <div id="officeRow" class="office-row hidden">
-            <button id="officeBtn" class="office-btn" type="button">人事檔案室<i id="officeDot" class="of-dot hidden"></i></button>
-            <span id="officeLine" class="office-line"></span>
-          </div>
-        </div>
-        <button id="proBannerBtn" class="pro-banner hidden" type="button">★ 總務長豪華包：解鎖無盡模式＋豪華辦公桌</button>
-        <div class="np-foot poster-foot">
-          <span class="muted" id="introGallery"></span>
-          <select id="langSel" class="lang-sel" aria-label="Language"></select>
+        <div class="poster-nav hidden" id="posterNav">
+          <button id="dailyBtn" type="button"><svg><use href="#i-gavel"/></svg>今日特勤<i id="dailyDone" class="hidden">✓</i></button>
+          <button id="officeBtn" type="button"><svg><use href="#i-cabinet"/></svg>檔案室<i id="officeDot" class="of-dot hidden"></i></button>
         </div>
       </article>
     </div>
@@ -340,6 +320,7 @@
           <div class="np-title office-title">人事檔案室</div>
           <div class="np-band"><span>魔物保險公司</span><span id="ofCash" class="of-cash">0</span></div>
         </header>
+        <div id="mailRow" class="mail-row"></div>
         <div id="ofTabs" class="of-tabs" role="tablist"></div>
         <div id="ofBody" class="of-body"></div>
         <div class="np-foot"><span class="muted" id="ofFoot"></span><button id="ofClose" class="btn" type="button">回到海報</button></div>
@@ -379,7 +360,6 @@
           <figure class="np-photo"><div id="wkPhoto"></div><figcaption id="wkCaption"></figcaption></figure>
           <div id="weekBody" class="np-text"></div>
         </div>
-        <div id="policyPicker" class="policy-picker"></div>
         <div id="clausePicker" class="clause-picker"></div>
         <div class="np-foot"><span></span><button id="weekGoBtn" class="btn primary">開始這一週</button></div>
       </article>
@@ -423,16 +403,14 @@
   <div id="letterModal" class="modal paper-modal hidden">
     <div class="paper-wrap">
       <article class="newspaper letter">
-        <div class="letter-top"><div class="letter-king" id="letterKing"></div><div><b class="letter-title">任職書</b><p>「試用期兩週。去理賠窗口坐好。」</p></div></div>
-        <div class="letter-goal"><small>你的目標</small><b>撐過兩週，守住公司</b></div>
+        <div class="letter-top"><div class="letter-king" id="letterKing"></div><div><b class="letter-title">任職書</b><p>「試用期兩週。該賠就賠，該拒絕就拒絕。」</p></div></div>
+        <div class="letter-goal"><b>撐過兩週</b></div>
         <ul>
-          <li><svg><use href="#i-gold"/></svg><div><b>現金</b><span>每週五交給我。不夠就開除。</span></div></li>
-          <li><svg><use href="#i-monster"/></svg><div><b>保戶</b><span>每晚付你保費。跑光就倒閉。</span></div></li>
-          <li><svg><use href="#i-hero"/></svg><div><b>勇者</b><span>滿 10 就攻進公司。別讓他們變多。</span></div></li>
+          <li><svg><use href="#i-gold"/></svg><div><b>現金</b><span>週五要交</span></div></li>
+          <li><svg><use href="#i-monster"/></svg><div><b>保戶</b><span>跑光就倒</span></div></li>
+          <li><svg><use href="#i-hero"/></svg><div><b>勇者</b><span>滿 10 就輸</span></div></li>
         </ul>
-        <p class="letter-job">魔物會來申請理賠：<b>該賠就賠，騙子就趕走。</b></p>
         <button id="letterGo" class="btn primary" type="button">簽名到職</button>
-        <span class="letter-sign">魔王</span>
       </article>
     </div>
   </div>
@@ -443,16 +421,17 @@
 
   <script src="../shared/claude.js?v=3"></script>
   <script src="./cards.js?v=11"></script>
-  <script src="./events.js?v=12"></script>
-  <script src="./portraits.js?v=8"></script>
+  <script src="./events.js?v=13"></script>
+  <script src="./portraits.js?v=9"></script>
   <script src="./decor.js?v=1"></script>
   <script src="./office.js?v=6"></script>
-  <script src="./comics.js?v=1"></script>
-  <script src="./story.js?v=1"></script>
-  <script src="./i18n/zh-Hans.js?v=33"></script>
-  <script src="./i18n/en.js?v=33"></script>
-  <script src="./i18n/ja.js?v=33"></script>
-  <script src="./i18n/ko.js?v=33"></script>
-  <script src="./game.js?v=86"></script>
+  <script src="./comics.js?v=2"></script>
+  <script src="./story.js?v=2"></script>
+  <script src="./links.js?v=1"></script>
+  <script src="./i18n/zh-Hans.js?v=34"></script>
+  <script src="./i18n/en.js?v=34"></script>
+  <script src="./i18n/ja.js?v=34"></script>
+  <script src="./i18n/ko.js?v=34"></script>
+  <script src="./game.js?v=87"></script>
 </body>
 </html>
