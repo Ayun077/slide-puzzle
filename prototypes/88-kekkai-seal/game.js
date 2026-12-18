@@ -6448,34 +6448,39 @@
     {
       ch: 0, minClears: 1, id: 'firstrope', label: '初案紅繩結',
       line: '「這是我們第一單結案留下的紅繩結，本貓幫你收得好好的喔。」',
-      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M7 12c-2-2-2-5 0-6s4 1 5 3c1-2 3-4 5-3s2 4 0 6"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v6" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M16 10c-6-6-12-2-9 3 2 4 7 2 9-1 2 3 7 5 9 1 3-5-3-9-9-3z" fill="#c0392b" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="12" r="3" fill="#e0574a" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 15c-2 6-5 10-7 17M18 15c2 6 5 10 7 17" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round"/><path d="M14 15c-2 6-5 10-7 17M18 15c2 6 5 10 7 17" fill="none" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.8"/></svg>'
     },
     {
       ch: 1, id: 'ticket', label: '末班車舊車票',
       line: '「卷一的末班車車票，被你釘在牆上當紀念了。那晚月台冷得要命呢。」',
-      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M9 7v10M13 10h4M13 14h3"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 8h22v24H5z" fill="#efe3c2" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-4 16 20)"/><g transform="rotate(-4 16 20)"><path d="M5 13h22" stroke="#b3262b" stroke-width="2.4"/><circle cx="16" cy="10.5" r="1.3" fill="#17100d"/><path d="M9 18h14M9 22h10M9 26h12" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4" fill="none"/><circle cx="22" cy="27" r="2.2" fill="none" stroke="#b3262b" stroke-width="1.4"/></g></svg>'
     },
     {
       ch: 2, id: 'omamori', label: '小鈴的晴天御守',
       line: '「小鈴送的晴天御守！自從掛上這個，事務所屋頂都沒再漏水了。」',
-      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 5h8l2 4v10H6V9l2-4z"/><path d="M9 9h6M12 12v4"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2c-3 2-3 5 0 6 3-1 3-4 0-6z" fill="#e0b84a" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 8h12l3 5v20H7V13z" fill="#c0392b" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 8l6 4 6-4" fill="none" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M12.5 16h7v12h-7z" fill="#f4ecd6" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M16 18.5v7M14 21h4" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/></svg>'
     },
     {
       ch: 3, id: 'foxmask', label: '稻荷小狐面',
       line: '「稻荷巷帶回來的小狐面。半夜盯著它看久了，總覺得它在偷笑。」',
-      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7l3 3h8l3-3v6c0 4-3 7-7 8-4-1-7-4-7-8V7z"/><path d="M9 13l1.5 1M15 13l-1.5 1"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 5l6 6h10l6-6v12c0 8-5 14-11 17C10 31 5 25 5 17z" fill="#f6f0e2" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 8l3 3M25 8l-3 3" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/><path d="M9.5 17c2-2 4-2 5 0M22.5 17c-2-2-4-2-5 0" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10 18l3 .5M22 18l-3 .5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" fill="none"/><path d="M14.5 27h3l-1.5 2z" fill="#17100d"/><path d="M16 11v4" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/></svg>'
     },
     {
       ch: 4, id: 'bookseal', label: '百鬼錄解封印',
       line: '「《百鬼錄》的古封印解開以後，書頁偶爾還會自己發出微光呢。」',
-      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h11a2 2 0 012 2v14H6a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M8 4v16M11 10l3 3m0-3l-3 3"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M6 7h18l2 2v25H8l-2-2z" fill="#2e3f62" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 7v26" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/><path d="M13 11h9v18h-9z" fill="#f2e6c4" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M15 15h5M15 19h5M15 23h3" stroke="#b3262b" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="26" r="1.8" fill="#b3262b"/></svg>'
     }
   ];
 
   function renderHomeTrophies() {
     if (!homeTrophies) return;
     const unlocked = HOME_TROPHIES.filter((t) => (t.minClears ? clearedSet.size >= t.minClears : chapterDone(t.ch)));
-    homeTrophies.replaceChildren(...unlocked.map((t) => {
+    // 牆上的紀念線：左端掛一張小紙條說明這是什麼
+    const cap = document.createElement('span');
+    cap.className = 'trophy-cap';
+    cap.textContent = '破案紀念';
+    homeTrophies.classList.toggle('hidden', !unlocked.length);
+    homeTrophies.replaceChildren(...(unlocked.length ? [cap] : []), ...unlocked.map((t) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'home-trophy-btn';
@@ -6485,6 +6490,7 @@
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (Audio && Audio.playSafe) Audio.playSafe();
+        btn.classList.remove('is-swing'); void btn.offsetWidth; btn.classList.add('is-swing');
         showHomeCatLine(t.line);
       });
       return btn;
