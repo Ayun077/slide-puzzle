@@ -144,14 +144,19 @@
 - 開場、週報、結局的報紙也都在這個畫面裡面捲動，換到 Godot 手機版時版面可以直接照搬（乘 1.6 倍就是 720×1280）。
 
 ## 背景音樂（Google Flow Music）
-- 三首，放在 `music/`：`paper.mp3`（開場、週一早報、結局）、`desk.mp3`（第一、二週上班）、`tense.mp3`（第三週，勇者快到了）。
-- 切換時會淡入淡出；右上角「♪ 音樂」可以關掉（記在瀏覽器裡）。檔案不存在時遊戲照常進行，只是沒有音樂。
+- 三首，放在 `music/`：`paper.mp3`（開場、週一早報、結局）、`desk.mp3`（第一週上班、無盡模式）、`tense.mp3`（第二週、今日特勤）。
+- 每首只開一個播放器：切走是暫停，切回來從停的地方接著播；離開頁面時把位置記在 `monsterDesk.musicPos`，下次開遊戲也接著播。
+- 決戰三關與守城戰播 `finale`：還沒有專屬曲子前，用 `tense` 加快成 1.12 倍（`MUSIC_ALT`）。
+- 判定城門、勇者破門時 `duckMusic()` 把音樂壓低約一秒；結局報紙出來時先安靜一秒再淡入。
+- 設定裡可以關掉音樂（記在瀏覽器裡）。檔案不存在時遊戲照常進行，只是沒有音樂。
+- 音效試聽頁：`design/sound-audition.html`（A～H 八個時刻，選完複製編號）。定案後把用到的聲音搬進 `game.js` 的 `SFX`。
 - 打包單檔版時，`build_single.py` 會把 `music/*.mp3` 內嵌進 HTML。
 - 風格：第四版配合復古報紙版畫／橡皮章手繪風，改為**怪奇室內樂／復古散拍小品（Vintage Chamber Ragtime）**（直立式釘頭鋼琴、低音管、撥弦提琴、刷鼓、木魚／懷錶滴答聲）。第三版 8-bit 晶片音樂已停用。
 - 提示詞（在 https://www.flowmusic.app/ 用開發者自己的帳號產生，同一個 session「Monster Insurance Loop」依序送出）：
   1. paper（Vintage Newsroom Edition）：Let's change direction again: we updated the game's art style from pixel art to a vintage woodcut newspaper and rubber-stamp ink illustration look. Please create a new instrumental track for the newspaper screens in a quirky vintage chamber ragtime style: upright tack piano, playful bassoon, light pizzicato strings, soft brush snare and subtle typewriter-like woodblock ticks, spooky-cute bureaucratic comedy vibe in a minor-to-major mood, cozy and witty rather than aggressive, 96 BPM, about 90 seconds, no vocals, seamless loop with no intro and no fade-out, same energy at the start and end.
   2. desk（Desk Work & Seals）：Great! Now create the second track in the same warm vintage chamber palette for the main claims desk gameplay screen, where players read claim forms and stamp rubber seals. Calm, unobtrusive, and lightly bouncy so players can concentrate on reading: warm pizzicato cello bassline, mellow clarinet and bassoon duet, gentle harpsichord and tack piano chords, subtle wooden marimba notes, whimsical dark-humored paperwork feel, 88 BPM, minor key, about 2 minutes, no vocals, seamless loop with no intro and no fade-out, steady energy throughout.
   3. tense（Siege Panic at the Desk）：Now create the third track in the same vintage chamber-jazz palette for the final week when the hero party is about to reach the castle gates. Comically urgent and bustling: fast staccato strings, agile bassoon ostinato, driving upright piano, xylophone bones rattle, and a ticking pocket-watch percussion pattern, 112 BPM, minor key, playful bureaucratic panic rather than scary horror, about 90 seconds, no vocals, seamless loop with no intro and no fade-out, steady energy from start to finish.
+  4. finale（決戰，**待產生**）：Now create the fourth track in the same vintage chamber palette for the final battle at the castle gate. Build directly on the Siege Panic at the Desk theme but bigger: pounding low tack piano octaves, marching timpani and floor-tom hits like a battering ram on every other bar, galloping staccato strings, heroic-but-clumsy bassoon and muted trumpet melody, xylophone bones rattle, 126 BPM, same minor key as the previous track, comic showdown rather than scary horror, about 75 seconds, no vocals, seamless loop with no intro and no fade-out, full energy from the first bar to the last.
 - 來源紀錄（2026-11-29 下載，Flow Music 標示 allow_public_use）：
   - `paper.mp3` ← Vintage Newsroom Edition（clip 31e50ba8-389a-46c9-b87d-0b499891d580）
   - `desk.mp3` ← Desk Work & Seals（clip 301b6ca3-3ebe-49f6-b1ee-c8e613a808dd）

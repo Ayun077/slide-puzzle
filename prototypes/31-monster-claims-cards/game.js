@@ -85,46 +85,83 @@ const music = {
   vol: Math.max(0, Math.min(100, Number(store.get(VOL_KEY) ?? 40))) / 100,
   sfx: store.get(SFX_KEY) !== 'off'
 };
+// 決戰：還沒有專屬曲子前，先把第二週那首加快當決戰版；有了新曲就在 MUSIC_SRC 補 finale、把這行的 src 改成 'finale'、rate 改 1
+const MUSIC_ALT = { finale: { src: 'tense', rate: 1.12 } };
+const MUSIC_POS_KEY = 'monsterDesk.musicPos';
+const tracks = {};  // 每首只開一個播放器，切走只是暫停，切回來從停的地方接著播
+let duckT = 0;
+function trackOf(name) {
+  const src = (MUSIC_ALT[name] || {}).src || name;
+  if (!tracks[src]) {
+    const el = tracks[src] = new Audio(MUSIC_SRC[src]);
+    el.loop = true; el.volume = 0; el.fadeId = 0;
+    el.preservesPitch = false;
+    const at = musicPos()[src];
+    if (at > 0) el.addEventListener('loadedmetadata', () => { if (el.currentTime < 1 && at < el.duration) el.currentTime = at; }, { once: true });
+  }
+  return tracks[src];
+}
+function musicPos() { try { return JSON.parse(store.get(MUSIC_POS_KEY)) || {}; } catch (_) { return {}; } }
+function saveMusicPos() {
+  const p = musicPos();
+  Object.entries(tracks).forEach(([k, el]) => { if (el.currentTime > 0) p[k] = Math.floor(el.currentTime); });
+  store.set(MUSIC_POS_KEY, JSON.stringify(p));
+}
 function fadeTo(el, target, ms, done) {
   if (!el) { if (done) done(); return; }
-  const from = el.volume, t0 = performance.now();
+  const id = ++el.fadeId, from = el.volume, t0 = performance.now();
   const step = () => {
-    const k = Math.min(1, (performance.now() - t0) / ms);
+    if (el.fadeId !== id) return;  // 又有新的淡入淡出，這次作廢
+    const k = Math.max(0, Math.min(1, (performance.now() - t0) / ms));
     el.volume = Math.max(0, Math.min(1, from + (target - from) * k));
-    if (k < 1) requestAnimationFrame(step); else if (done) done();
+    if (k < 1) setTimeout(step, 30); else if (done) done();  // 用計時器：畫面卡頓時音量照樣準時
   };
-  requestAnimationFrame(step);
+  step();
 }
-function setMusic(name) {
+// hold：先安靜幾毫秒再淡入（看結局時讓音效先講話）
+function setMusic(name, hold = 0) {
   if (music.name === name && music.el && !music.el.paused) return;
   music.name = name;
   if (!music.started || !music.on || typeof Audio === 'undefined') return;
-  const old = music.el;
-  fadeTo(old, 0, 700, () => old && old.pause());
-  const el = new Audio(MUSIC_SRC[name]);
-  el.loop = true; el.volume = 0;
-  el.play().then(() => fadeTo(el, music.vol, 900)).catch(() => {
-    if (music.el === el) music.el = null;
+  const old = music.el, el = trackOf(name);
+  el.playbackRate = (MUSIC_ALT[name] || {}).rate || 1;
+  if (old === el && !el.paused) return;  // 同一首換速度，不用重來
+  clearTimeout(duckT);
+  if (old && old !== el) fadeTo(old, 0, 700, () => old.pause());
+  music.el = el;
+  el.play().then(() => {
+    if (!hold) { if (music.el === el) fadeTo(el, music.vol, 900); return; }
+    duckT = setTimeout(() => { if (music.el === el) fadeTo(el, music.vol, 900); }, hold);
+  }).catch(() => {
+    if (music.el !== el) return;
+    music.el = null;
     music.started = false;
   });
-  music.el = el;
+}
+// 重要時刻音樂讓位：壓低一下再回來
+function duckMusic(ms = 1000) {
+  const el = music.el;
+  if (!el || el.paused || !music.on) return;
+  clearTimeout(duckT);
+  fadeTo(el, music.vol * 0.2, 120);
+  duckT = setTimeout(() => { if (music.el === el) fadeTo(el, music.vol, 700); }, ms);
 }
 function startMusic() {
   if (music.started && music.el && !music.el.paused) return;
   music.started = true;
-  const name = music.name || 'paper';
-  setMusic(name);
+  setMusic(music.name || 'paper');
 }
 function toggleMusic() {
   music.on = !music.on;
   store.set(MUSIC_KEY, music.on ? 'on' : 'off');
-  if (!music.on) { fadeTo(music.el, 0, 300, () => music.el && music.el.pause()); music.el = null; }
+  if (!music.on) { const el = music.el; clearTimeout(duckT); fadeTo(el, 0, 300, () => el && el.pause()); music.el = null; }
   else { const name = music.name; music.name = null; setMusic(name || 'paper'); }
 }
 function setVolume(v) {
   music.vol = v / 100;
   store.set(VOL_KEY, String(v));
-  if (music.el) music.el.volume = music.vol;
+  clearTimeout(duckT);
+  if (music.el) { music.el.fadeId += 1; music.el.volume = music.vol; }
 }
 
 function getCtx() {
@@ -198,6 +235,7 @@ const SFX = {
     playTone(784, 0.08, 'triangle', 0.075, 0.07);
     playTone(1046, 0.16, 'triangle', 0.08, 0.14);
   },
+  crash: () => { for (let i = 0; i < 3; i++) { playNoise(0.16, 'lowpass', 300, 0.22, i * 0.22); playTone(88, 0.2, 'sine', 0.2, i * 0.22, 38); } },
   bell: () => {
     playTone(1568, 0.36, 'sine', 0.08, 0);
     playTone(3136, 0.24, 'sine', 0.035, 0);
@@ -211,9 +249,9 @@ const SFX = {
 
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { saveMusicPos(); Object.values(tracks).forEach(el => el.pause()); return; }
     if (!music.el || !music.started) return;
-    if (document.hidden) music.el.pause();
-    else if (music.on) music.el.play().catch(() => {});
+    if (music.on) { music.el.play().catch(() => {}); fadeTo(music.el, music.vol, 400); }
   });
 }
 
@@ -565,8 +603,10 @@ function renderGate() {
 // 決戰第二關之後比一次：擋得住就沒事，擋不住保戶要衝出去補破洞
 function judgeGate() {
   const gap = state.m.t - state.gate;
+  duckMusic(1400);
   if (gap <= 0) { SFX.goal(); return `<span class="learn">${T('【城門守住了】勇者撞了三次，門沒開。')}</span>`; }
   changeMeters({ c: -2 * gap });
+  SFX.crash();
   if (state.m.c <= 0) state.gateFail = true;
   return `<span class="cont">${T('▲ 城門被撞破！保戶衝出去堵洞：保戶 −{0}', 2 * gap)}</span>`;
 }
@@ -1560,7 +1600,8 @@ function startSiege() {
   changeMeters({ t: 9 - state.m.t });
   state.queue.splice(state.queue[0] && state.queue[0].kind === 'finale' ? 0 : 0, 0,
     { kind: 'siege', n: 1 }, { kind: 'siege', n: 2 }, { kind: 'siege', n: 3 });
-  SFX.goal();
+  SFX.crash();
+  duckMusic(1200);
   return `<span class="cont siege-note">${T('▲ 勇者破門！撐過三波守城戰就能把他們趕出去（每局一次）。')}</span>`;
 }
 // ---------- 辦公桌小物配給單（含每次配給限 1 次重抽） ----------
@@ -2248,6 +2289,8 @@ function showCard() {
   const item = state.queue[0];
   if (!item) return;
   state.waitingNext = false;
+  if (item.kind === 'finale' || item.kind === 'siege') setMusic('finale');
+  else if (music.name === 'finale') setMusic(state.daily || state.week === WEEKS ? 'tense' : 'desk');
   const card = cardOf(item);
   if (item.kind !== 'coldopen' && item.kind !== 'finale') {
     officeWho(card.whoKey, 's');
@@ -3505,7 +3548,7 @@ function ending(kind, sub) {
   $('endModal').classList.remove('no-anim');
   setScrap(false);
   $('endModal').classList.remove('hidden');
-  setMusic('paper');
+  setMusic('paper', 1000);
 }
 
 const ENDING_PROJECT = {
@@ -4306,7 +4349,7 @@ renderGallery();
 
 if (new URLSearchParams(location.search).has('debug')) {
   window.__desk = {
-    reinforceGate, canReinforce, gateCost: () => gateCost(),
+    reinforceGate, canReinforce, gateCost: () => gateCost(), music, tracks, setMusic, duckMusic,
     state: () => state, choose, advanceCard, cardOf, effective, ending,
     go: () => $('weekGoBtn').click(),
     resetEndings: () => localStorage.removeItem(SAVE_KEY), pickId: id => { pickedId = id; }

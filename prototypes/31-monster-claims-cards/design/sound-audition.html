@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>理賠窗口　音效試聽</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px 14px 120px; background: #fff radial-gradient(#b9b9b9 1.4px, transparent 1.6px) 0 0 / 8px 8px; color: #111; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-weight: 700; }
+main { max-width: 560px; margin: auto; }
+h1 { margin: 0 0 10px; padding: 10px 14px; background: #111; color: #fff; font-size: 25px; font-weight: 900; }
+section { margin: 14px 0; padding: 12px; background: #fff; border: 4px solid #111; }
+h2 { margin: 0 0 9px; font-size: 19px; font-weight: 900; }
+.opt { display: grid; grid-template-columns: 1fr 64px; gap: 8px; margin-top: 8px; }
+button { min-height: 48px; border: 3px solid #111; border-radius: 0; background: #fff; color: #111; font: inherit; cursor: pointer; }
+.play { padding: 6px 12px; text-align: left; font-size: 16px; }
+.play b { display: inline-block; min-width: 36px; font-size: 19px; font-weight: 900; }
+.play:active, .play.on { background: #ffe100; }
+.now .play { border-style: dashed; color: #555; }
+.pick[aria-pressed="true"] { background: #e8112d; color: #fff; }
+button:focus-visible { outline: 3px solid #0a58ca; outline-offset: 2px; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px; background: #111; color: #fff; }
+.bar div { max-width: 560px; margin: auto; display: flex; gap: 8px; align-items: center; }
+.bar output { flex: 1; min-width: 0; font-size: 16px; user-select: all; overflow-wrap: anywhere; }
+.bar button { padding: 0 12px; background: #ffe100; white-space: nowrap; }
+</style></head><body><main>
+<h1>音效試聽</h1>
+<div id="list"></div>
+</main>
+<div class="bar"><div><output id="out">還沒選</output><button id="bgm" type="button" aria-pressed="false">配樂：關</button><button id="copy" type="button">複製</button></div></div>
+<script id="engine">
+// ===== 聲音工具：全部先算成波形再播。一次撞擊＝許多各自衰減的共振＋碰到瞬間的細碎摩擦＋環境回音 =====
+function Bake(sr, dur, seed) {
+  const n = Math.ceil(sr * dur), d = new Float32Array(n);
+  let h = seed >>> 0;
+  const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = Math.imul(h ^ (h >>> 15), h | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const B = {
+    d, rnd,
+    // modes：[頻率, 餘音秒, 音量]；soft：接觸毫秒，越大越悶；bend：開頭音高往下掉多少（大型木頭才用）
+    hit(t, modes, vol = 1, { soft = 0.2, grit = 0.4, p = 1, bend = 0 } = {}) {
+      const s = Math.floor(t * sr);
+      modes.forEach(([f0, dec, a]) => {
+        [[1, 1], [1.0031, 0.4]].forEach(([dt, g]) => {
+          const f = f0 * p * dt * (0.994 + rnd() * 0.012);
+          if (f > sr * 0.45) return;
+          const amp = a * g * vol / (1 + Math.pow(f * soft / 1000 * 1.6, 2)), k = 6.9 / dec, m = Math.min(n - s, Math.ceil(dec * 1.4 * sr));
+          let ph = 0;
+          for (let i = 0; i < m; i++) { const x = i / sr; ph += 2 * Math.PI * f * (1 + bend * Math.exp(-x * 45)) / sr; d[s + i] += Math.sin(ph) * Math.exp(-k * x) * Math.min(1, i / (sr * 0.0007)) * amp; }
+        });
+      });
+      B.noise(t, 0.012 + soft * 0.02, { lo: 200, hi: Math.min(9000, 2600 / (soft + 0.12)), vol: grit * vol, att: 0.0004, curve: 3 });
+    },
+    // 帶狀噪音：lo～hi 之間，hi 可滑到 hi2；wob 讓強弱亂抖（紙、碎屑用）
+    noise(t, len, { lo = 100, hi = 4000, hi2 = null, vol = 0.5, att = 0.002, curve = 2, wob = 0, wobHz = 60 } = {}) {
+      const s = Math.floor(t * sr), m = Math.min(n - s, Math.floor(len * sr));
+      let l1 = 0, l2 = 0, b1 = 0, b2 = 0, w = 1, wt = 1;
+      const kl = 1 - Math.exp(-2 * Math.PI * lo / sr), gain = vol * 1.9, step = Math.max(1, Math.floor(sr / wobHz));
+      for (let i = 0; i < m; i++) {
+        const x = i / m, f = hi2 ? hi * Math.pow(hi2 / hi, x) : hi, kh = 1 - Math.exp(-2 * Math.PI * f / sr);
+        const v = rnd() * 2 - 1;
+        l1 += (v - l1) * kh; l2 += (l1 - l2) * kh; b1 += (l2 - b1) * kl; b2 += (b1 - b2) * kl;
+        if (wob && i % step === 0) wt = 1 - wob + rnd() * wob * 1.6;
+        w += (wt - w) * 0.01;
+        d[s + i] += (l2 - b2) * Math.min(1, i / (att * sr)) * Math.pow(1 - x, curve) * gain * w;
+      }
+    },
+    // 木頭裂開與碎屑：一串越來越稀的小碎聲
+    splinter(t, len, count, vol) {
+      for (let i = 0; i < count; i++) {
+        const u = Math.pow(rnd(), 2.1), f = 600 + rnd() * 2600, a = vol * (1 - u * 0.8) * (0.3 + rnd() * 0.7);
+        B.hit(t + u * len, [[f, 0.018 + rnd() * 0.03, 1], [f * 1.73, 0.014, 0.6], [f * 0.52, 0.03, 0.5]], a, { soft: 0.05, grit: 0.7 });
+      }
+    },
+    // 回音：size 大＝石造大廳，小＝房間
+    room(size, wet) {
+      const dry = d.slice(), out = new Float32Array(n);
+      [0.0297, 0.0371, 0.0411, 0.0437].forEach((dl, j) => {
+        const L = Math.floor(dl * size * sr), buf = new Float32Array(L), fb = 0.62 + size * 0.1; let lp = 0, p = 0;
+        for (let i = 0; i < n; i++) { const o = buf[p]; lp += (o - lp) * 0.34; buf[p] = dry[i] + lp * fb; out[i] += o * (j % 2 ? -1 : 1); p = (p + 1) % L; }
+      });
+      [0.005, 0.0017].forEach(dl => { const L = Math.floor(dl * size * sr) || 1, buf = new Float32Array(L); let p = 0; for (let i = 0; i < n; i++) { const o = buf[p], v = out[i] + o * 0.7; buf[p] = v; out[i] = o - v * 0.7; p = (p + 1) % L; } });
+      for (let i = 0; i < n; i++) d[i] += out[i] * wet * 0.3;
+    },
+    done(level) {
+      let pk = 0, dc = 0, x1 = 0;
+      for (let i = 0; i < n; i++) { const y = d[i] - x1 + 0.9985 * dc; x1 = d[i]; dc = y; d[i] = y; }   // 去掉聽不到的超低頻
+      for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
+      const tail = Math.floor(sr * 0.03);
+      for (let i = 0; i < n; i++) d[i] = Math.tanh(d[i] / pk * 1.5) / Math.tanh(1.5) * level * Math.min(1, (n - i) / tail);
+      return d;
+    }
+  };
+  return B;
+}
+const DOOR = [[84, 0.34, 1], [131, 0.27, 0.9], [196, 0.2, 0.75], [318, 0.13, 0.55], [522, 0.08, 0.35], [890, 0.045, 0.2]];
+const PLANK = [[245, 0.09, 1], [412, 0.07, 0.8], [760, 0.045, 0.55], [1320, 0.028, 0.3]];
+const DESK = [[118, 0.11, 1], [214, 0.09, 0.8], [371, 0.06, 0.5], [655, 0.035, 0.3]];
+const BOLT = [[512, 0.3, 0.8], [1187, 0.26, 1], [2043, 0.18, 0.7], [3310, 0.11, 0.45], [4870, 0.07, 0.25]];
+const NAIL = [[1840, 0.11, 0.8], [2935, 0.09, 1], [4410, 0.06, 0.7], [6380, 0.035, 0.4]];
+const HELMET = [[743, 0.42, 1], [1391, 0.36, 0.8], [2218, 0.26, 0.6], [3475, 0.15, 0.35]];
+const GLASS = [[2310, 0.16, 0.5], [3720, 0.13, 0.4], [5160, 0.08, 0.25]];
+const ram = (b, t, v = 1) => { b.hit(t, DOOR, v, { soft: 0.7, grit: 0.5, bend: 0.5 }); b.hit(t + 0.018, BOLT, v * 0.13, { soft: 0.3, grit: 0.1 }); };
+const burst = (b, t, v = 1) => { b.hit(t, DOOR, v, { soft: 0.4, grit: 0.9, bend: 0.8 }); b.noise(t, 0.32, { lo: 260, hi: 5200, hi2: 700, vol: v * 0.9, curve: 3 }); b.splinter(t + 0.01, 0.75, 34, v * 0.4); };
+const paper = (b, t, len, v, hi = 6500, wob = 0.9) => b.noise(t, len, { lo: 1100, hi, hi2: hi * 0.6, vol: v, att: len * 0.3, curve: 1.3, wob, wobHz: 95 });
+const SETS = [
+  { k: 'A', name: '勇者破門衝進來', now: 'crashOld', o: [
+    ['一腳踹開，門板撞牆', 1.5, b => { burst(b, 0.01); b.hit(0.34, PLANK, 0.75, { soft: 0.35 }); b.hit(0.35, DOOR, 0.4, { soft: 0.8 }); b.room(1.5, 0.8); }, 0.9],
+    ['撞兩下，第二下裂開', 1.8, b => { ram(b, 0.01, 0.75); burst(b, 0.42); b.room(1.5, 0.8); }, 0.9],
+    ['鐵鍊斷掉，整扇門倒下', 2, b => { for (let i = 0; i < 7; i++) b.hit(0.01 + i * 0.045 + b.rnd() * 0.02, BOLT, 0.32, { soft: 0.08, p: 1.1 + b.rnd() * 0.6 }); b.noise(0.36, 0.4, { lo: 120, hi: 500, hi2: 1400, vol: 0.18, att: 0.3, curve: 0.6 }); b.hit(0.78, DOOR, 1.1, { soft: 0.9, grit: 0.7, bend: 0.6 }); b.noise(0.78, 0.35, { lo: 80, hi: 1500, hi2: 300, vol: 0.6 }); b.splinter(0.8, 0.5, 12, 0.22); b.room(1.6, 0.9); }, 0.9]] },
+  { k: 'B', name: '決戰：城門被撞破', o: [
+    ['咚、咚、轟', 2.5, b => { ram(b, 0.01, 0.7); ram(b, 0.52, 0.85); burst(b, 1.04, 1.1); b.room(1.6, 0.9); }, 0.92],
+    ['越撞越急，門閂彈飛', 2.3, b => { ram(b, 0.01, 0.65); ram(b, 0.46, 0.8); burst(b, 0.82, 1); b.hit(0.86, BOLT, 0.6, { soft: 0.05 }); [1.22, 1.42, 1.55, 1.63].forEach((t, i) => b.hit(t, BOLT, 0.34 / (i + 1), { soft: 0.1, p: 1.2 })); b.room(1.5, 0.8); }, 0.92],
+    ['兩下之後停一拍，再全破', 3, b => { ram(b, 0.01, 0.75); ram(b, 0.5, 0.75); b.splinter(0.95, 0.35, 6, 0.16); burst(b, 1.5, 1.2); b.hit(1.86, DOOR, 0.6, { soft: 0.9, bend: 0.4 }); b.room(1.7, 1); }, 0.92]] },
+  { k: 'C', name: '決戰：城門守住了', now: 'goalOld', o: [
+    ['三下都沒開，門閂喀一聲', 2, b => { ram(b, 0.01, 0.8); ram(b, 0.48, 0.9); ram(b, 0.96, 1); b.hit(1.36, BOLT, 0.5, { soft: 0.12 }); b.hit(1.41, PLANK, 0.35, { soft: 0.25 }); b.room(1.4, 0.7); }, 0.85],
+    ['越撞越沒力', 2, b => { ram(b, 0.01, 1); ram(b, 0.5, 0.55); b.hit(1.08, PLANK, 0.2, { soft: 0.8 }); b.room(1.4, 0.7); }, 0.85],
+    ['三下之後，勇者頭盔滾走', 2.7, b => { ram(b, 0.01, 0.8); ram(b, 0.44, 0.9); ram(b, 0.88, 1); [1.26, 1.5, 1.67, 1.79, 1.875, 1.935, 1.98].forEach((t, i) => b.hit(t, HELMET, 0.55 * Math.pow(0.72, i), { soft: 0.1, p: 1 + i * 0.012 })); b.room(1.3, 0.6); }, 0.85]] },
+  { k: 'D', name: '花錢加固城門', now: 'stampOk', o: [
+    ['鐵鎚敲釘兩下', 0.75, b => { [0.005, 0.21].forEach((t, i) => { b.hit(t, NAIL, 0.5, { soft: 0.05, p: 1 + i * 0.07 }); b.hit(t, PLANK, 0.8, { soft: 0.2 }); }); b.room(0.8, 0.35); }, 0.75],
+    ['放上木板再補一鎚', 0.8, b => { b.hit(0.005, PLANK, 1, { soft: 0.4, p: 0.8 }); b.hit(0.035, PLANK, 0.5, { soft: 0.3 }); b.hit(0.27, NAIL, 0.55, { soft: 0.05 }); b.hit(0.27, PLANK, 0.8, { soft: 0.2 }); b.room(0.8, 0.35); }, 0.75],
+    ['鐵門閂推上卡住', 0.8, b => { b.noise(0.005, 0.17, { lo: 700, hi: 3600, vol: 0.28, att: 0.06, curve: 0.8, wob: 0.8, wobHz: 140 }); b.hit(0.18, BOLT, 0.8, { soft: 0.12 }); b.hit(0.182, DOOR, 0.5, { soft: 0.4 }); b.room(0.9, 0.4); }, 0.75]] },
+  { k: 'E', name: '被開除', o: [
+    ['大印重重蓋下', 1.1, b => { b.hit(0.02, DESK, 1.3, { soft: 0.55, grit: 0.6, bend: 0.6 }); b.hit(0.03, DOOR, 0.5, { soft: 1 }); b.hit(0.11, PLANK, 0.14, { soft: 0.2 }); b.room(1.5, 0.9); }, 0.9],
+    ['蓋印，然後門在背後關上', 1.8, b => { b.hit(0.02, DESK, 1, { soft: 0.4, grit: 0.6, bend: 0.4 }); b.hit(0.72, DOOR, 1, { soft: 0.6, grit: 0.6, bend: 0.3 }); b.hit(0.735, GLASS, 0.2, { soft: 0.04 }); b.hit(0.8, BOLT, 0.2, { soft: 0.1 }); b.room(1.3, 0.7); }, 0.9],
+    ['蓋印，收拾紙箱放下', 1.7, b => { b.hit(0.02, DESK, 1, { soft: 0.4, grit: 0.6, bend: 0.4 }); paper(b, 0.4, 0.2, 1.6, 4200); paper(b, 0.6, 0.22, 1.3, 5200); b.hit(0.92, [[92, 0.1, 1], [171, 0.08, 0.8], [290, 0.05, 0.4]], 0.9, { soft: 1.2, grit: 0.8 }); b.hit(0.98, HELMET, 0.06, { soft: 0.1, p: 1.6 }); b.room(0.9, 0.4); }, 0.9]] },
+  { k: 'F', name: '漫畫：出下一格', now: 'tickOld', o: [
+    ['薄紙輕輕翻', 0.3, b => { paper(b, 0.005, 0.2, 0.7); paper(b, 0.12, 0.1, 0.5, 8500); }, 0.4],
+    ['報紙抖一下', 0.36, b => { paper(b, 0.005, 0.12, 0.9, 4200); paper(b, 0.11, 0.18, 0.8, 5600); b.hit(0.115, [[310, 0.03, 1], [620, 0.02, 0.6]], 0.2, { soft: 0.5 }); }, 0.4],
+    ['紙卡拍在桌上', 0.28, b => { paper(b, 0.003, 0.07, 0.4); b.hit(0.07, DESK, 0.6, { soft: 0.35, grit: 1 }); }, 0.45]] },
+  { k: 'G', name: '漫畫：重點格', o: [
+    ['低低一聲悶響', 1, b => { b.hit(0.005, DOOR, 1, { soft: 1.1, grit: 0.3, bend: 0.7 }); b.room(1.6, 0.9); }, 0.8],
+    ['一掌拍桌', 0.7, b => { b.hit(0.005, DESK, 1, { soft: 0.22, grit: 1.2 }); b.hit(0.012, PLANK, 0.4, { soft: 0.15 }); b.hit(0.09, GLASS, 0.07, { soft: 0.05 }); b.room(0.9, 0.45); }, 0.8]] },
+  { k: 'H', name: '平常蓋章（整局最常聽到）', now: 'stampOk', o: [
+    ['木柄橡皮章，沾一下紙', 0.28, b => { b.hit(0.004, DESK, 1, { soft: 0.6, grit: 0.7 }); b.hit(0.006, PLANK, 0.28, { soft: 0.3 }); b.noise(0.1, 0.06, { lo: 500, hi: 2600, vol: 0.12, att: 0.02 }); }, 0.6],
+    ['鐵製壓印機，喀嚓', 0.32, b => { b.hit(0.004, BOLT, 0.25, { soft: 0.1, p: 1.3, grit: 0.5 }); b.hit(0.055, DESK, 1, { soft: 0.35, grit: 0.8 }); b.hit(0.058, BOLT, 0.22, { soft: 0.2 }); b.hit(0.15, NAIL, 0.06, { soft: 0.08 }); }, 0.6],
+    ['又大又重的官印', 0.45, b => { b.hit(0.004, DESK, 1.2, { soft: 0.75, grit: 0.6, bend: 0.5, p: 0.88 }); b.hit(0.01, DOOR, 0.35, { soft: 1 }); b.hit(0.07, PLANK, 0.1, { soft: 0.25 }); b.room(0.7, 0.3); }, 0.65]] }
+];
+</script>
+<script>
+let ac, cur = null; const bufs = {}, picks = {};
+const $ = id => document.getElementById(id);
+const A = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; };
+const tone = (f, d, type, v, w = 0, e = null) => { const c = A(), t = c.currentTime + w, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (e) o.frequency.exponentialRampToValueAtTime(e, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d); };
+const hiss = (d, type, f, v, w = 0) => { const c = A(), t = c.currentTime + w, b = c.createBuffer(1, Math.floor(c.sampleRate * d), c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; q.type = type; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); s.connect(q).connect(g).connect(c.destination); s.start(t); };
+// 遊戲裡現在的聲音，拿來對照
+const OLD = {
+  crashOld: () => { tone(587, 0.08, 'triangle', 0.075); tone(784, 0.08, 'triangle', 0.075, 0.07); tone(1046, 0.16, 'triangle', 0.08, 0.14); },
+  goalOld: () => OLD.crashOld(), tickOld: () => tone(560, 0.045, 'triangle', 0.05),
+  stampOk: () => { hiss(0.022, 'highpass', 1600, 0.07); hiss(0.065, 'lowpass', 380, 0.14, 0.024); tone(155, 0.09, 'sine', 0.14, 0.024, 46); tone(520, 0.1, 'triangle', 0.06, 0.06, 660); }
+};
+const waves = {};
+function wave(id, o, i) { if (!waves[id]) { const b = Bake(44100, o[1], id.charCodeAt(0) * 977 + i * 131); o[2](b); waves[id] = b.done(o[3]); } return waves[id]; }
+function play(id, o, i, btn) {
+  const c = A();
+  const d = wave(id, o, i);
+  if (!bufs[id]) { bufs[id] = c.createBuffer(1, d.length, 44100); bufs[id].getChannelData(0).set(d); }
+  if (cur) try { cur.stop(); } catch (_) {}
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = bufs[id]; g.gain.value = 0.6; s.connect(g).connect(c.destination); s.start(); cur = s;
+  btn.classList.add('on'); s.onended = () => btn.classList.remove('on');
+}
+function show() { const t = SETS.filter(s => picks[s.k]).map(s => s.k + picks[s.k]).join('、'); $('out').textContent = t || '還沒選'; }
+SETS.forEach(S => {
+  const sec = document.createElement('section'); sec.innerHTML = `<h2>${S.k}　${S.name}</h2>`;
+  if (S.now) { const r = document.createElement('div'); r.className = 'now'; r.innerHTML = `<button class="play" type="button" style="width:100%"><b>現在</b>遊戲裡的舊聲音</button>`; r.firstChild.onclick = () => OLD[S.now](); sec.append(r); }
+  S.o.forEach((o, i) => {
+    const id = S.k + (i + 1), r = document.createElement('div'); r.className = 'opt';
+    r.innerHTML = `<button class="play" type="button"><b>${id}</b>${o[0]}</button><button class="pick" type="button" aria-pressed="false" aria-label="選 ${id}">選</button>`;
+    r.children[0].onclick = e => play(id, o, i, e.currentTarget);
+    r.children[1].onclick = e => { const was = e.currentTarget.getAttribute('aria-pressed') === 'true'; sec.querySelectorAll('.pick').forEach(p => p.setAttribute('aria-pressed', 'false')); if (was) delete picks[S.k]; else { picks[S.k] = i + 1; e.currentTarget.setAttribute('aria-pressed', 'true'); } show(); };
+    sec.append(r);
+  });
+  $('list').append(sec);
+});
+// 開頁就先一個一個算好，按下去才不會卡
+const jobs = SETS.flatMap(S => S.o.map((o, i) => [S.k + (i + 1), o, i]));
+(function next() { const j = jobs.shift(); if (!j) return; wave(...j); setTimeout(next, 30); })();
+const song = new Audio('../music/tense.mp3'); song.loop = true; song.volume = 0.4; song.onerror = () => $('bgm').remove();
+$('bgm').onclick = () => { const on = song.paused; if (on) song.play(); else song.pause(); $('bgm').textContent = on ? '配樂：開' : '配樂：關'; $('bgm').setAttribute('aria-pressed', on); };
+$('copy').onclick = async () => { const t = $('out').textContent; try { await navigator.clipboard.writeText(t); } catch (_) { const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); } $('copy').textContent = '好了'; setTimeout(() => { $('copy').textContent = '複製'; }, 1200); };
+</script></body></html>
