@@ -8490,7 +8490,7 @@
             ],
             relics: wk.relics,
             goals: wk.tiers.map((t, i) => `<span class="${i < ws.got ? 'done' : ''}"><b>$${t.toLocaleString()}</b><small>${i < ws.got ? L('已領', '受取済', 'Claimed') : `<i class="pu ingot"></i>+${WEEK_REWARDS[i]}`}</small></span>`).join(''),
-            rules: L('免入場費，不限次數\n固定打五波，比總營收\n盤面、彈珠、改造人人相同；自己的強化、御守、名物不算\n三段目標，每週各領一次金錠\n星期一零點（台灣時間）換台，前 10 名有頭銜', '入場料なし、回数制限なし\n5波固定、合計売上で勝負\n盤面・玉・改造は全員同じ。自分の強化・御守・名物は無効\n目標3段、毎週1回ずつ受取\n月曜0時（台湾時間）に更新、上位10名に称号', 'Free entry, unlimited tries\nAlways five waves; total cash is your score\nSame board, marble and upgrades for all; your own boosts do not apply\nThree goals, each pays once a week\nResets Monday 00:00 Taiwan time; top 10 earn titles'),
+            rules: L('打五波比總營收・免費不限次\n人人同盤同珠，自己的強化不算\n週一換台・前 10 名有頭銜', '5波の合計売上・無料で何度でも\n全員同じ盤と玉、自分の強化は無効\n月曜更新・上位10名に称号', 'Five waves, total cash · free, unlimited\nSame board and marble for all; your boosts are off\nNew table Monday · top 10 get titles'),
             buttons: [
               { label: L('開打', '挑戦する', 'Play'), onClick: () => startStage(wk.stage.id, 'weekly') },
               { label: L('看排行', '番付を見る', 'Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'weekly'; renderHub(); } }
@@ -8549,9 +8549,13 @@
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
-    const vsRules = L('三回合兩勝，比每回合營收\n每回合有一個事件，雙方都受影響\n流程：選彈珠 → 輪流挑零件 → 輪流擺 → 同時發射\n每顆珠限時 5 秒\n撞到對手零件要付過路費\n用 3 顆不同的珠撞到，就把它搶過來\n零件放虛線圈的洞，拉桿停在金色區就會打中：營收 x1.15～1.35',
-      '3回戦2本先取、各回の売上で勝負\n毎回イベント1つ、両者に適用\n玉選び → ドラフト → 交互に配置 → 同時発射\n1球5秒以内\n相手の部品に当たると通行料\n別々の玉で3回当てると奪取\n点線の穴に置き、金色ゾーンで離すと命中：x1.15〜1.35',
-      'Best of 3, highest cash wins each round\nOne shared event per round\nPick a marble → draft parts → place in turn → fire together\n5 seconds per ball\nHitting a rival part costs a toll\nHit it with 3 different balls to steal it\nPlace parts in dashed holes and release in gold to hit them: x1.15-1.35');
+    const vsRules = L('每回合一個事件，雙方都受影響\n每顆珠限時 5 秒\n撞到對手零件付過路費・不同的 3 顆撞到就搶走\n零件放虛線圈、拉桿停金色區：營收 ×1.15～1.35',
+      '毎回イベント1つ、両者に適用\n1球5秒以内\n相手の部品に当たると通行料・別々の玉で3回で奪取\n点線の穴に置き金色ゾーンで離す：×1.15〜1.35',
+      'One shared event per round\n5 seconds per ball\nHitting a rival part costs a toll; 3 different balls steal it\nDashed hole + gold zone: x1.15-1.35');
+    // 對戰流程四格（三回合兩勝寫在上面一行），規則其餘留在摺疊區
+    const vsFlow = `<div class="ms-flow-head">${L('三回合兩勝・比每回合營收', '3回戦2本先取・各回の売上', 'Best of 3 · cash per round')}</div><ol class="ms-flow">${[
+      L('選珠', '玉選び', 'Marble'), L('挑零件', 'ドラフト', 'Draft'), L('輪流擺', '交互に配置', 'Place'), L('同時發射', '同時発射', 'Fire')
+    ].map((t, i) => `<li><b>${i + 1}</b><span>${t}</span></li>`).join('')}</ol>`;
     const tiles = [
       {
         icon: 'bot', title: L('店內師傅', '店の師匠', 'House Masters'),
@@ -8559,10 +8563,10 @@
         badge: totalBotWins ? L(`勝 ${totalBotWins}`, `${totalBotWins}勝`, `${totalBotWins} W`) : '',
         sheet: () => ({
           lead: L('挑一位師傅', '師匠を選ぶ', 'Pick a master'),
-          rules: L('見習：常漏放零件，適合熟悉規則\n熟手：會挑好零件\n名人：把零件放在最熱的孔\n師範：幾乎拉拉正中，贏名人一場後開放', '見習い・熟練・名人・師範の順に強くなります。師範は名人に1勝で解放。', 'Apprentice → Journeyman → Master → Grandmaster (beat the Master to unlock).'),
           tags: Object.keys(VS_BOT_LEVELS).filter(k => !VS_BOT_LEVELS[k].hidden).map(k => ({
             label: L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en),
-            sub: vsBotUnlocked(k) ? L(`勝 ${bw[k] || 0}`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`) : L('先贏名人', '名人に1勝', 'Beat Master'),
+            // 木牌小字：特點＋勝場（師範沒開放時寫怎麼開）
+            sub: vsBotUnlocked(k) ? `${L(...VS_BOT_TRAIT[k])}・${L(`勝 ${bw[k] || 0}`, `${bw[k] || 0}勝`, `${bw[k] || 0}W`)}` : L('先贏名人', '名人に1勝', 'Beat Master'),
             cls: k === 'skilled' ? 'primary' : 'secondary',
             disabled: !vsBotUnlocked(k),
             onClick: () => startVersus(null, null, k, [vsMyLoadout(), []], [vsMySouls(), {}])
@@ -8574,6 +8578,7 @@
         tag: L('一台機台兩人搶孔', '一台を二人で', 'Two players, one cabinet'),
         sheet: () => ({
           lead: L('各按自己那邊的拉桿', '自分の側のレバーを引く', 'Each pulls their own lever'),
+          html: vsFlow,
           rules: vsRules + L('\n鍵盤：紅 F／藍 J', '\nキーボード：赤F／青J', '\nKeyboard: Red F / Blue J'),
           buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => startVersus(null, null, null, null, [vsMySouls(), vsMySouls()]) }]
         })
@@ -8584,6 +8589,7 @@
         badge: netOk ? '' : L('準備中', '準備中', 'Soon'), dim: !netOk,
         sheet: () => ({
           lead: L('找對手，或用房號約朋友', '相手を探す、または部屋番号で友達と', 'Find a rival, or meet a friend by room code'),
+          html: vsFlow,
           rules: vsRules,
           buttons: [netOk && !ladderCanPayFee()
             ? { label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), sub: L(`入場費還差 ${ladderMyFee() - save.gems} 錠`, `入場料あと ${ladderMyFee() - save.gems}`, `${ladderMyFee() - save.gems} short for entry`), onClick: () => startStage(0, 'campaign') }
@@ -8710,7 +8716,7 @@
   // 一檔回饋的顯示資料：{ kind, name, draw(cv), lines }
   function spendRewardInfo(t) {
     const blank = cv => { const c = cv.getContext('2d'); const s = cv.width / 48; c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 48, 48); return c; };
-    const only = L('商店買不到，只有累計好禮拿得到。', 'ショップでは買えない、特典限定。', 'Not sold anywhere; milestone gift only.');
+    const only = ''; // 「商店買不到」那行拿掉了：格子本身就在累計好禮裡
     if (t.charm) {
       const ch = VS_CHARMS[t.charm];
       return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))] };
@@ -8796,7 +8802,7 @@
       cell.addEventListener('click', () => openModeSheet({
         draw: info.draw, title, badge: own ? L('已拿到', '入手済み', 'Owned') : at(t), jade: own,
         sheet: () => ({
-          info: info.lines.concat(own ? [] : [`<span class="ms-note">${escHtml(t.spend
+          info: info.lines.filter(Boolean).concat(own ? [] : [`<span class="ms-note">${escHtml(t.spend
             ? L(`累計儲值滿 ${money(t.spend)} 自動送。`, `累計 ${money(t.spend)} で進呈。`, `Granted at ${money(t.spend)} total top-up.`)
             : L('新手包附贈。', '初心者パックに付属。', 'Comes with the Starter Pack.'))}</span>`]),
           buttons: tryBtn
@@ -11207,6 +11213,7 @@
       tourSpotlight.style.height = '0px';
       tourCard.style.left = `${Math.max(12, Math.round((vw - cardW) / 2))}px`;
       tourCard.style.top = `${Math.max(12, Math.round((vh - cardH) / 2))}px`;
+      tourCard.classList.remove('below', 'above');
       return;
     }
     const r = targetEl.getBoundingClientRect();
@@ -11222,18 +11229,22 @@
     tourSpotlight.style.height = `${Math.round(sh)}px`;
 
     const placeBelow = r.top < vh * 0.52;
-    let cy = placeBelow ? (sy + sh + 12) : (sy - cardH - 12);
+    let cy = placeBelow ? (sy + sh + 20) : (sy - cardH - 20);
     cy = Math.max(12, Math.min(vh - cardH - 12, cy));
     let cx = r.left + r.width / 2 - cardW / 2;
     cx = Math.max(12, Math.min(vw - cardW - 12, cx));
     tourCard.style.left = `${Math.round(cx)}px`;
     tourCard.style.top = `${Math.round(cy)}px`;
+    // 卡片上的小三角指著目標（卡片被擠到邊上時，三角跟著目標走）
+    tourCard.classList.toggle('below', placeBelow);
+    tourCard.classList.toggle('above', !placeBelow);
+    tourCard.style.setProperty('--arrow-x', `${Math.round(Math.max(18, Math.min(cardW - 18, r.left + r.width / 2 - cx)))}px`);
   }
 
   function renderTourStep() {
     const steps = getTourSteps();
     const st = steps[tourStepIdx] || steps[0];
-    if (tourStepTag) tourStepTag.textContent = `${L('昭和遊技場', '昭和遊技場', 'Showa Parlor')} · ${tourStepIdx + 1}/${steps.length}`;
+    if (tourStepTag) tourStepTag.textContent = `${tourStepIdx + 1} / ${steps.length}`;
     if (tourTitle) tourTitle.textContent = st.title;
     setTips(tourBody, st.body);
     renderCoachExtra(tourExtra, st.extra || '');
@@ -13960,6 +13971,8 @@
   // ===== 店內師傅（對戰 AI）=====
   // 只靠規則：不偷看對手盲選的彈珠，操作一律走 vsAction（跟真人一樣進操作紀錄），
   // 自己的亂數另外一條，不吃對局種子的亂數，所以不會改變盤面本身的結果。
+  // 店內師傅各自的特點（師傅頁木牌上的小字）
+  const VS_BOT_TRAIT = { novice: ['常漏放', 'うっかり', 'Sloppy'], skilled: ['會挑零件', '目利き', 'Picky'], master: ['找熱孔', '急所狙い', 'Hot holes'], shihan: ['拉正中', 'ど真ん中', 'Dead center'] };
   const VS_BOT_LEVELS = {
     novice: { zh: '見習師傅', ja: '見習い師匠', en: 'Apprentice', smart: 0, think: [80, 160], gap: [160, 320], syn: 0, upgrade: 0, skip: 0.35, aimErr: 0.25 },
     skilled: { zh: '熟手師傅', ja: '熟練の師匠', en: 'Journeyman', smart: 0.7, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 1, skip: 0.1, aimErr: 0.12 },
@@ -16635,8 +16648,8 @@
           authNotice ? `<b>${escHtml(authNotice)}</b>` : '',
           linked
             ? L(`已綁定 Google${u && u.email ? `（${escHtml(u.email)}）` : ''}。換手機時用同一個帳號登入就能找回。`, `Google 連携済み${u && u.email ? `（${escHtml(u.email)}）` : ''}。機種変更時も同じアカウントで復元できます。`, `Linked to Google${u && u.email ? ` (${escHtml(u.email)})` : ''}. Sign in with it on a new device to recover everything.`)
-            : L('你是<b>訪客帳號</b>，資料只在這支手機。解除安裝或換手機就找不回來', '現在は<b>ゲスト</b>です。アンインストールや機種変更でデータが失われます。', 'You are a <b>guest</b>: everything is tied to this device and is lost if you uninstall or switch phones.'),
-          linked ? '' : L(`綁定 Google 後帳號不變，換手機也能找回，再送 ${LINK_BONUS} ${goldUnit()}`, `連携してもデータはそのまま。復元手段が増え、${goldUnit()} ${LINK_BONUS} 進呈。`, `Linking keeps the same account, adds a way to recover it, and gives +${LINK_BONUS} ${goldUnit()}.`)
+            : L('資料只在這支手機', 'データはこの端末だけ', 'Your data lives only on this phone'),
+          linked ? '' : `<span class="ms-note">${L(`綁定後換手機也找得回・送 ${LINK_BONUS} ${goldUnit()}`, `連携で機種変更も安心・${goldUnit()} ${LINK_BONUS}`, `Link to keep it on a new phone · +${LINK_BONUS} ${goldUnit()}`)}</span>`
         ].filter(Boolean),
         buttons: linked
           ? [
@@ -16651,7 +16664,7 @@
               { label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }
             ]
           : [
-              { label: L('綁定 Google 帳號', 'Google と連携', 'Link Google Account'), onClick: () => { authLinkGoogle().catch(e => {
+              { label: L(`綁定 Google（送 ${LINK_BONUS}）`, `Google 連携（+${LINK_BONUS}）`, `Link Google (+${LINK_BONUS})`), onClick: () => { authLinkGoogle().catch(e => {
                 authNotice = /provider/i.test((e && e.message) || '')
                   ? L('Google 綁定還沒開放，請稍後再試。', 'Google 連携はまだ利用できません。', 'Google linking is not available yet.')
                   : /manual linking/i.test((e && e.message) || '')
@@ -16661,7 +16674,7 @@
                       : L('現在連不上伺服器，請稍後再試。', 'サーバーに接続できません。', 'Server unreachable. Try again later.');
                 openAccountSheet();
               }); } },
-              { label: L('已經綁過？用 Google 登入找回', '連携済みなら Google でログイン', 'Already linked? Sign in with Google'), sub: L('會換掉這支手機目前的訪客帳號', '現在のゲストデータと入れ替わります', 'Replaces the guest account on this device'), cls: 'secondary', onClick: authSignInGoogle },
+              { label: L('Google 登入找回', 'Google でログイン', 'Sign in with Google'), sub: L('換掉目前的訪客', 'ゲストと入替', 'Replaces this guest'), cls: 'secondary', onClick: authSignInGoogle },
               { label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }
             ]
       })
