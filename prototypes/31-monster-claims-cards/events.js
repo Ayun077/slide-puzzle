@@ -168,7 +168,7 @@ const EVENTS = [
       right: { label: '追加伙食費', fx: { g: -1, c: 1 }, after: '餐廳端出炭烤龍息牛排，魔物們為了蹭飯紛紛續保。', next: null } },
     garlicWar: { who: 'vampire', mood: 'angry', text: '「員工餐廳的大蒜味飄到理賠窗口了！立刻停賣，否則我號召不死族抗議！」',
       left: { label: '餐廳歸廚師管', fx: { c: -2 }, after: '不死族在窗口外舉牌抗議，臭氣與怨氣沖天。', next: null },
-      right: { label: '加裝抽油煙機', fx: { g: -1, c: 1 }, after: '抽油煙機把蒜味全排向城外，順便燻走了兩個潛行的盜賊。', next: null } }
+      right: { label: '加裝抽油煙機', fx: { g: -2, t: -1 }, after: '抽油煙機把蒜味全排向城外，順便燻走了兩個潛行的盜賊。', next: null } }
   } },
 
   { id: 'bardRoast', who: 'bard', nodes: {

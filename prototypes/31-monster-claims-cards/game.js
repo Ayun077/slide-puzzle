@@ -1396,7 +1396,7 @@ function initGame(seedOverride = null) {
   // 第一局（結訓局）不發委託，先專心學審單、抓詐保、蓋條款章
   if (isFirstRun) goals.length = 0;
   state = {
-    rng, m: isFirstRun ? { ...START, g: START.g + 3, c: START.c + 1 } : { ...START, g: START.g + 1 }, memeN: 0, flags: {}, learned: new Set(), claimedGoals: new Set(),
+    rng, m: isFirstRun ? { ...START, g: START.g + 3, c: START.c + 2 } : { g: START.g + 1, c: START.c + 1, t: START.t + 1 }, memeN: 0, flags: {}, learned: new Set(), claimedGoals: new Set(),
     relics: [], skullLeft: 0, abacusLeft: 0, piggyCount: 0, clauseLeft: 2,
     week: 1, day: 0, queue: [], over: false, waitingNext: false, canAdvanceAt: 0,
     lastSide: 'right', isFirstRun, rookieRun: isFirstRun, revived: false, endless: false, daily: false, dailyKey: null, dailyMod: null, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
@@ -1407,7 +1407,7 @@ function initGame(seedOverride = null) {
     weekStart: { ...START }, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
     siegeFreeClause: false, lastWeekNote: '', formNo: 0,
     weekOffer: null, weekPickedClause: null, holiday: holArcs.length ? hol.id : null,
-    clients: rng.shuffle(CLIENT_POOL.filter(k => !['dragon', 'vampire'].includes(k))).slice(0, START.c + (isFirstRun ? 1 : 0))
+    clients: rng.shuffle(CLIENT_POOL.filter(k => !['dragon', 'vampire'].includes(k))).slice(0, START.c + (isFirstRun ? 2 : 1))
   };
   ['endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
   if ($('trayDrawer')) {
@@ -2696,12 +2696,10 @@ function choose(side, stampPt = null) {
     let fraudNote = '';
     if (item.kind === 'fraud') {
       if (side === 'left') {
-        opt.fx.c = 0; // 本來就沒保，駁回不會掉保戶
-        opt.fx.t = (opt.fx.t || 0) + 1; // 放跑詐保者會助長勇者氣焰
+        opt.fx = { t: 1 }; // 本來就沒保，駁回不會掉保戶；按鈕上的箭頭是騙子自己說的，不算數； 放跑詐保者會助長勇者氣焰
         fraudNote = `<span class="cont">${T('（放跑了無保單詐保者！街坊傳開，勇者 +1！）')}</span>`;
       } else if (side === 'right') {
-        opt.fx.c = 0; // 沒保單也不會變成保戶
-        opt.fx.g = Math.min(opt.fx.g || 0, -3); // 白賠詐保重傷金庫
+        opt.fx = { g: Math.min(opt.fx.g || 0, -3) }; // 沒保單也不會變成保戶； 白賠詐保重傷金庫
         fraudNote = `<span class="cont">${T('（事後對帳：上方保戶名冊根本沒有牠！這筆白賠了！）')}</span>`;
       }
     }
@@ -2779,7 +2777,7 @@ function choose(side, stampPt = null) {
           state.usedRares.add('rare_grudge');
           state.queue.splice(1, 0, { kind: 'rare', card: { ...grudgeCard, who: card.whoKey } });
           denyWarn = `<span class="cont">${T('▲ {0} 氣到記仇了，立刻衝回窗口算帳！', WHO[card.whoKey].name)}</span>`;
-        } else if ((state.denyTotal >= 4 || state.denyStreak >= 3) && boycottCard && !state.usedRares.has('rare_boycott')) {
+        } else if ((state.denyTotal >= 7 || state.denyStreak >= 4) && boycottCard && !state.usedRares.has('rare_boycott')) {
           state.usedRares.add('rare_boycott');
           state.queue.splice(1, 0, { kind: 'rare', card: boycottCard });
           denyWarn = `<span class="cont">${T('▲ 拒保太多引發公憤！魔物工會正朝窗口衝來！')}</span>`;
@@ -3925,7 +3923,7 @@ function startDailyShift() {
   state.identity = 'rookie';
   state.news = { id: 'daily', kicker: T('特勤'), head: dm.name, lede: dm.desc, body: dm.desc, mod: {}, pics: ['king:stern'], bg: 'castle', cap: '' };
   if (dm.fx.startG != null) state.m.g = dm.fx.startG;
-  if (dm.fx.startT != null) state.m.t = dm.fx.startT;
+  state.m.t = dm.fx.startT ?? START.t;  // 特勤規則自己有難度，不吃老手局多的勇者
   const freeN = dm.fx.freeClauses || 1;
   state.rng.shuffle(Object.keys(CLAUSES)).slice(0, freeN).forEach(k => state.learned.add(k));
   state.weekStart = { ...state.m };
