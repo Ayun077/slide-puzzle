@@ -66,8 +66,8 @@ for (const [k, m] of [['vs', '對戰'], ['week', '本週名台']]) {
   ok(x.val === 100, `${m}不套用`);
   run[k] = null;
 }
-const early = load(3);
-early.startStage(3, 'campaign');
+const early = load(1); // 注連連動 12-18 起第 2 關開
+early.startStage(1, 'campaign');
 const e = early.run.pegs.filter(x => x.type !== 'pin');
 for (const a of e) for (const c of e) if (a !== c && Math.hypot(a.x - c.x, a.y - c.y) <= early.LINK_D && !e.done) { e.done = [a, c]; }
 e.done[0].type = 'gold'; e.done[1].type = 'abacus';
