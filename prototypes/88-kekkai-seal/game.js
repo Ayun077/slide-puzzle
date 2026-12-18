@@ -9742,14 +9742,7 @@
       if (homeCoach && !homeCoach.classList.contains('hidden')) {
         homeCoach.classList.toggle('align-right', x + cw * 0.5 < sw * 0.5);
       }
-      if (catBondPill && catFeedPop && catFeedPop.classList.contains('hidden')) {
-        const tray = catBondPill.parentElement;
-        if (tray) {
-          const tw = tray.offsetWidth || 84;
-          const tLeft = Math.max(10, Math.min(sw - tw - 10, x + cw * 0.5 - tw * 0.5));
-          tray.style.left = `${tLeft.toFixed(1)}px`;
-        }
-      }
+      // 名牌固定釘在左下層板邊，不跟著墨丸跑（2026-12-18）
     }
 
     function step(now) {
