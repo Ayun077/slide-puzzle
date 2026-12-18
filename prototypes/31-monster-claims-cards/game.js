@@ -531,6 +531,46 @@ function baseQuota(w) {
   if (w <= 1) return state && state.rookieRun ? 6 : 10;  // 第一局先讓玩家過得了第一個週五
   return 14;
 }
+// ---------- 決戰週的城門（2026-12-19）----------
+// 第 2 週週五是決戰、不收軍費；現金改拿來加固城門。決戰第二關後城門要 ≥ 勇者，不夠的每差 1 走 2 位保戶
+const GATE_START = 1;
+const PAYOUT_G = 8;  // 決戰選全額理賠時，現金要有這麼多才賠得起
+const gateOn = () => !!state && !state.daily && !state.endless && state.week === WEEKS;
+const gateCost = () => 3 + (state.gate - GATE_START);
+function canReinforce() {
+  if (!gateOn() || state.over || state.sliding || state.m.g <= gateCost()) return false;
+  const f = state.queue[0];
+  return !(f && f.kind === 'finale' && (!state.waitingNext || f.n > 2));  // 決戰的選項已經攤開就不能再買
+}
+function reinforceGate() {
+  if (!canReinforce()) return;
+  const cost = gateCost();
+  state.gate += 1;
+  changeMeters({ g: -cost });
+  SFX.stamp('ok');
+  const el = $('gateBar');
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  if (!state.waitingNext) saveActiveRun('card');
+}
+function renderGate() {
+  const on = gateOn() && (state.waitingNext || !(state.queue[0] && state.queue[0].kind === 'finale' && state.queue[0].n > 2));  // 判定那一刻要看得到對比
+  $('gateBar').classList.toggle('hidden', !on);
+  if (!on) return;
+  $('gateLv').textContent = state.gate;
+  $('gateFoe').textContent = state.m.t;
+  $('gateBar').classList.toggle('weak', state.gate < state.m.t);
+  $('gateBtn').textContent = T('加固 −{0}G', gateCost());
+  $('gateBtn').disabled = !canReinforce();
+}
+// 決戰第二關之後比一次：擋得住就沒事，擋不住保戶要衝出去補破洞
+function judgeGate() {
+  const gap = state.m.t - state.gate;
+  if (gap <= 0) { SFX.goal(); return `<span class="learn">${T('【城門守住了】勇者撞了三次，門沒開。')}</span>`; }
+  changeMeters({ c: -2 * gap });
+  if (state.m.c <= 0) state.gateFail = true;
+  return `<span class="cont">${T('▲ 城門被撞破！保戶衝出去堵洞：保戶 −{0}', 2 * gap)}</span>`;
+}
+
 function todayKey() {
   const d = new Date();
   const y = d.getFullYear();
@@ -1165,7 +1205,7 @@ function saveActiveRun(phase = 'card', extra = {}) {
   try {
     const snap = {
       v: 1, phase, extra,
-      m: state.m, memeN: state.memeN || 0, flags: state.flags,
+      m: state.m, memeN: state.memeN || 0, gate: state.gate, flags: state.flags,
       learned: [...state.learned], claimedGoals: [...state.claimedGoals],
       relics: state.relics, skullLeft: state.skullLeft, abacusLeft: state.abacusLeft,
       piggyCount: state.piggyCount, clauseLeft: state.clauseLeft,
@@ -1217,7 +1257,7 @@ function resumeActiveRun() {
   const usedDirectives = (raw.usedDirTexts || []).map(t => DIRECTIVES.find(d => d.text === t)).filter(Boolean);
   const queue = (raw.queue || []).map(decodeQueueItem).filter(Boolean);
   state = {
-    rng, m: { ...raw.m }, memeN: raw.memeN || 0,
+    rng, m: { ...raw.m }, memeN: raw.memeN || 0, gate: raw.gate || GATE_START,
     flags: raw.flags || {}, learned: new Set(raw.learned || []), claimedGoals: new Set(raw.claimedGoals || []),
     relics: raw.relics || [], skullLeft: raw.skullLeft || 0, abacusLeft: raw.abacusLeft || 0,
     piggyCount: raw.piggyCount || 0, clauseLeft: raw.clauseLeft ?? 2,
@@ -1396,7 +1436,7 @@ function initGame(seedOverride = null) {
   // 第一局（結訓局）不發委託，先專心學審單、抓詐保、蓋條款章
   if (isFirstRun) goals.length = 0;
   state = {
-    rng, m: isFirstRun ? { ...START, g: START.g + 3, c: START.c + 2 } : { g: START.g + 1, c: START.c + 1, t: START.t + 1 }, memeN: 0, flags: {}, learned: new Set(), claimedGoals: new Set(),
+    rng, m: isFirstRun ? { ...START, g: START.g + 3, c: START.c + 3 } : { ...START, g: START.g + 1, c: START.c + 2 }, memeN: 0, gate: GATE_START, flags: {}, learned: new Set(), claimedGoals: new Set(),
     relics: [], skullLeft: 0, abacusLeft: 0, piggyCount: 0, clauseLeft: 2,
     week: 1, day: 0, queue: [], over: false, waitingNext: false, canAdvanceAt: 0,
     lastSide: 'right', isFirstRun, rookieRun: isFirstRun, revived: false, endless: false, daily: false, dailyKey: null, dailyMod: null, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
@@ -1407,7 +1447,7 @@ function initGame(seedOverride = null) {
     weekStart: { ...START }, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
     siegeFreeClause: false, lastWeekNote: '', formNo: 0,
     weekOffer: null, weekPickedClause: null, holiday: holArcs.length ? hol.id : null,
-    clients: rng.shuffle(CLIENT_POOL.filter(k => !['dragon', 'vampire'].includes(k))).slice(0, START.c + (isFirstRun ? 2 : 1))
+    clients: rng.shuffle(CLIENT_POOL.filter(k => !['dragon', 'vampire'].includes(k))).slice(0, START.c + (isFirstRun ? 3 : 2))
   };
   ['endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
   if ($('trayDrawer')) {
@@ -1468,10 +1508,10 @@ function finaleStep(n) {
   const { g, c } = state.m;
   if (n === 1) {
     const left = c >= 5
-      ? { label: T('拉起保戶防線'), fx: { c: -2, t: -2 }, stamp: 'neutral', after: T('投保的魔物們在城門口排成一列，勇者小隊被擋在護城河外。') }
+      ? { label: T('拉起保戶防線'), fx: { c: -2, t: -1 }, stamp: 'neutral', after: T('投保的魔物們在城門口排成一列，勇者小隊被擋在護城河外。') }
       : { label: T('保戶太少，關緊城門'), fx: {}, stamp: 'deny', after: T('城門關上了。勇者在外面敲了一整晚，越敲越起勁。') };
     const right = g >= 9
-      ? { label: T('花大錢加固城牆'), fx: { g: -6, t: -3 }, stamp: 'ok', after: T('城牆一夜之間厚了三倍，投石機全部就位。') }
+      ? { label: T('花大錢加固城牆'), fx: { g: -6, t: -2 }, stamp: 'ok', after: T('城牆一夜之間厚了三倍，投石機全部就位。') }
       : (g >= 4
         ? { label: T('花錢請骷髏傭兵'), fx: { g: -3, t: -1 }, stamp: 'ok', after: T('骷髏傭兵收了錢，在城門口喀啦喀啦地排好陣型。') }
         : { label: T('沒錢，只能祈禱'), fx: {}, stamp: 'deny', after: T('你雙手合十。勇者沒有被感動。') });
@@ -1479,7 +1519,7 @@ function finaleStep(n) {
   }
   const ally = Object.keys(FIN_ALLY).find(k => state.flags[k]);
   const left = ally
-    ? { label: T('請出專案盟友'), fx: { t: -3 }, stamp: 'ok', after: FIN_ALLY[ally] }
+    ? { label: T('請出專案盟友'), fx: { t: -2 }, stamp: 'ok', after: FIN_ALLY[ally] }
     : (c >= 4
       ? { label: T('派保戶上城牆'), fx: { c: -1, t: -1 }, stamp: 'neutral', after: T('史萊姆們黏在城牆的破洞上，勇者的梯子一架就滑下去。') }
       : { label: T('自己扛沙包'), fx: {}, stamp: 'neutral', after: T('你扛了一整晚沙包。城牆沒倒，你的腰快倒了。') });
@@ -1708,7 +1748,7 @@ function startWeek() {
   const fc = forecastClauses();
   const fcHtml = (state.week > 1 && fc.length) ? `<p><b>${T('本週理賠風向：')}</b>${fc.join('、')}</p>` : '';
   $('weekBody').innerHTML = `${dirOnly(state.lastWeekNote)}<p class="np-lead">${n.body}</p>${dirOnly(phaseHtml)}${fcHtml}
-    <div class="np-box directive"><b>${T('週五要交 {0}G 軍費', weekQuota())}</b></div>`;
+    <div class="np-box directive"><b>${gateOn() ? T('這週五不收軍費，錢拿去加固城門') : T('週五要交 {0}G 軍費', weekQuota())}</b></div>`;
 
   setupWeekClauseOffer();
   renderPolicyPicker();
@@ -2112,7 +2152,7 @@ function endWeek() {
   }
   if (checkLose()) { ending(state.loseKind, T('撐到第 {0} 週{1}。', state.week, DAY_NAMES[Math.min(state.day, 4)])); return; }
   if (state.week < WEEKS || state.endless) {
-    const baseUp = state.week >= 6 ? 4 : 3;
+    const baseUp = state.week >= 6 ? 4 : (state.rookieRun ? 2 : 3);
     const heroUp = Math.max(1, baseUp - (hasRelic('crowPerch') ? 1 : 0));
     changeMeters({ t: heroUp });
     note += `<p>${T('勇者升級：出動量 +{0}', heroUp)}${hasRelic('crowPerch') ? T('（公關烏鴉架減緩）') : ''}</p>`;
@@ -2354,7 +2394,8 @@ function showCard() {
   const shown = item;
   setTimeout(() => {
     if (!state || state.queue[0] !== shown || state.waitingNext) return;
-    if (item.kind === 'fraud' && canVerify) coach('fraud', card);
+    if (gateOn() && item.kind !== 'finale' && !store.get(COACH_KEY + 'gate')) coach('gate');
+    else if (item.kind === 'fraud' && canVerify) coach('fraud', card);
     else if (hasClause) coach('clause');
     else if (isRush) coach('rush');
     else if (['arc', 'raid'].includes(item.kind) && CLIENT_POOL.includes(card.whoKey)) coach('claim', card);
@@ -2396,6 +2437,7 @@ const COACH = {
     { on: '#verifyBtn', t: T('按「查無保戶」拆穿牠，還能收罰金。名冊上有的別按，會氣走保戶。') }
   ],
   clause: () => [{ on: '#clauseBtn', t: T('牠在鑽合約漏洞！按這顆，拿條款擋回去，還能賺現金。') }],
+  gate: () => [{ on: '#gateBar', t: T('週五決戰，城門要比勇者高，不然保戶會被打跑。現金可以隨時拿來加固。') }],
   rush: () => [{ on: '#rushDual', t: T('兩個同時擠進來，只能先辦一個，另一個會逾期。') }]
 };
 function coach(id, card = null) {
@@ -2638,6 +2680,7 @@ function choose(side, stampPt = null) {
       SFX.goal();
       metaHtml += `<span class="learn">${T('【守城成功】勇者被趕出城外，回到 5。')}</span>`;
     }
+    if (item.kind === 'finale' && item.n === 2 && state.m.g > 0 && state.m.c > 0) metaHtml += judgeGate();
     if (item.kind === 'story') storyStamped(item.n, side);
     if (item.kind === 'mate' && side === 'right') {
       if (item.v === 'steal' && state.queue[1] && MATE_OK.has(state.queue[1].kind)) state.queue.splice(1, 1);
@@ -2832,7 +2875,7 @@ function choose(side, stampPt = null) {
     const lostAtNight = checkLose();
     const dayName = DAY_NAMES[state.day];
     const quota = weekQuota();
-    const quotaNote = state.m.g >= quota ? T('週五軍費已湊齊！') : T('週五還差 {0}G', quota - state.m.g);
+    const quotaNote = gateOn() ? '' : state.m.g >= quota ? T('週五軍費已湊齊！') : T('週五還差 {0}G', quota - state.m.g);
     const nightBits = [net ? T('現金 {0}', net > 0 ? '↑' : '↓') : '', nightMarch ? T('勇者 +{0}', nightMarch) : '', quotaNote].filter(Boolean).join('　');
     metaHtml += `<span class="night"><b>${T('【{0}打烊】', dayName)}</b>${nightBits}</span>`;
     if (lostAtNight) metaHtml += `<span class="cont">${T('金庫見底了……準備收拾東西。')}</span>`;
@@ -3140,16 +3183,17 @@ function renderMeterText() {
   // 三格各回答一個問題：錢還差多少、每晚賺多少、勇者多近了
   const quota = weekQuota(), short = quota - state.m.g, net = income() - upkeep(), rc = raidCount();
   $('m-g').style.width = `${Math.min(100, (state.m.g / quota) * 100)}%`;
-  $('cap-g').textContent = `/${quota}`;
-  $('e-g').textContent = short > 0 ? T('週五還差 {0}', short) : T('週五夠交了');
-  $('e-g').className = `effect${short > 0 ? '' : ' pos'}`;
-  $('e-g').title = T('週五打烊要交 {0}G 給魔王，不夠就被開除。平常歸零也會被開除。', quota);
+  $('cap-g').textContent = gateOn() ? '' : `/${quota}`;
+  $('e-g').textContent = gateOn() ? T('可加固城門') : short > 0 ? T('週五還差 {0}', short) : T('週五夠交了');
+  $('e-g').className = `effect${short > 0 && !gateOn() ? '' : ' pos'}`;
+  $('e-g').title = gateOn() ? T('歸零就會被開除。') : T('週五打烊要交 {0}G 給魔王，不夠就被開除。平常歸零也會被開除。', quota);
   $('e-c').textContent = net >= 0 ? (net ? T('每晚進帳') : T('每晚打平')) : T('每晚虧錢');
   $('e-c').className = `effect${net > 0 ? ' pos' : (net < 0 ? ' neg' : '')}`;
   $('e-c').title = T('保戶越多，每晚收越多保費。保戶跑光就倒閉。');
   $('e-t').textContent = rc ? T('每天突襲 {0} 件', rc) : T('滿 10 就輸');
   $('e-t').className = `effect${rc > 0 ? ' neg' : ''}`;
   $('e-t').title = mod('noRaids') ? T('這週不會突襲。滿 10 就打進公司，遊戲結束。') : T('{0} 以上每天都來突襲。滿 10 就打進公司，遊戲結束。', raidFrom());
+  renderGate();
 }
 function renderMeters(changed = {}) {
   clearTimeout(nightTimer);
@@ -3205,6 +3249,7 @@ function renderGoals() {
 }
 
 function renderTop() {
+  renderGate();
   renderCalendar();
   renderMeterText();
   $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
@@ -3235,7 +3280,7 @@ function checkLose() {
   if (state.m.g <= 0) kind = 'fired_g';
   else if (state.m.c <= 0) kind = 'fired_c';
   else if (state.m.t >= 10) kind = 'fired_t';
-  if (kind && state.inSiege) kind = 'fired_t';
+  if (kind && (state.inSiege || state.gateFail)) { kind = 'fired_t'; state.gateFail = false; }
   if (!kind) return false;
   state.over = true;
   state.loseKind = kind;
@@ -3260,7 +3305,7 @@ function finale(side) {
     kind = specials.find(k => !got.has(k)) || specials[0];
   } else if (t <= 2) kind = 'peace';
   else if (side === 'left') kind = c >= 7 ? 'shield' : 'flee';
-  else kind = g >= weekQuota(2) ? 'payout' : 'broke';
+  else kind = g >= PAYOUT_G ? 'payout' : 'broke';
   const truth = side === 'right' && storyFinal();
   if (truth) kind = 'retire';
   state.over = true;
@@ -3353,8 +3398,8 @@ const ENDING_HINTS = L({
   shield: '小道消息：養出 7 位以上保戶，決戰時號召魔物保衛魔王城。',
   dragon: '小道消息：跟惡龍巴洛斯打好關係簽下八折盟約，決戰時號召保戶。',
   sleepy: '小道消息：讓幽靈小姐入住勇者老家，並把勇者壓在 5 以下。',
-  payout: '小道消息：現金存到 14 以上，決戰時選全額理賠。',
-  broke: '小道消息：現金不到 14，決戰時硬選全額理賠。',
+  payout: '小道消息：現金留到 8 以上，決戰時選全額理賠。',
+  broke: '小道消息：現金不到 8，決戰時硬選全額理賠。',
   flee: '小道消息：保戶少於 7 位時，決戰硬號召魔物守城。',
   isekai: '小道消息：錄用轉生勇者當業務員，決戰時選申請全額理賠。',
   retire: '小道消息：走完主線六章，決戰時說服勇者投保。',
@@ -3923,7 +3968,7 @@ function startDailyShift() {
   state.identity = 'rookie';
   state.news = { id: 'daily', kicker: T('特勤'), head: dm.name, lede: dm.desc, body: dm.desc, mod: {}, pics: ['king:stern'], bg: 'castle', cap: '' };
   if (dm.fx.startG != null) state.m.g = dm.fx.startG;
-  state.m.t = dm.fx.startT ?? START.t;  // 特勤規則自己有難度，不吃老手局多的勇者
+  state.m.t = dm.fx.startT ?? START.t;
   const freeN = dm.fx.freeClauses || 1;
   state.rng.shuffle(Object.keys(CLAUSES)).slice(0, freeN).forEach(k => state.learned.add(k));
   state.weekStart = { ...state.m };
@@ -4228,6 +4273,7 @@ if ($('trayDrawerBtn')) {
     SFX.tick();
   });
 }
+$('gateBtn').addEventListener('click', e => { e.stopPropagation(); reinforceGate(); });
 $('setHelp').addEventListener('click', () => {
   Object.keys(COACH).forEach(id => { try { localStorage.removeItem(COACH_KEY + id); } catch (_) {} });
   $('setModal').classList.add('hidden');
@@ -4260,6 +4306,7 @@ renderGallery();
 
 if (new URLSearchParams(location.search).has('debug')) {
   window.__desk = {
+    reinforceGate, canReinforce, gateCost: () => gateCost(),
     state: () => state, choose, advanceCard, cardOf, effective, ending,
     go: () => $('weekGoBtn').click(),
     resetEndings: () => localStorage.removeItem(SAVE_KEY), pickId: id => { pickedId = id; }
