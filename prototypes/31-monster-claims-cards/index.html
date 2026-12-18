@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=62" />
   <link rel="stylesheet" href="./theme.css?v=7" />
-  <link rel="stylesheet" href="./comic.css?v=19" />
+  <link rel="stylesheet" href="./comic.css?v=20" />
   <link rel="stylesheet" href="./decor.css?v=5" />
 </head>
 <body>
@@ -276,6 +276,7 @@
         <div class="set-row"><span>音效</span><button class="set-tog" id="setSfx"></button></div>
         <div class="set-row"><span>語言</span><select id="setLang" class="lang-sel" aria-label="Language"></select></div>
         <div class="set-actions">
+          <button id="setStory" class="btn">重看開場漫畫</button>
           <button id="setHelp" class="btn">重看任職書與教學</button>
           <button id="setRestart" class="btn">重新開始這一局</button>
           <a href="../index.html" class="btn">返回大廳</a>
@@ -408,6 +409,12 @@
     </div>
   </div>
 
+  <!-- 開場漫畫：魔王為什麼雇用你 -->
+  <div id="prologue" class="prologue hidden">
+    <div id="proPage" class="pro-page"></div>
+    <div class="pro-bar"><button id="proSkip" type="button">略過</button><b>點一下繼續 →</b></div>
+  </div>
+
   <!-- 第一次上工：魔王的任職書 -->
   <div id="letterModal" class="modal paper-modal hidden">
     <div class="paper-wrap">
@@ -436,10 +443,11 @@
   <script src="./portraits.js?v=8"></script>
   <script src="./decor.js?v=1"></script>
   <script src="./office.js?v=4"></script>
-  <script src="./i18n/zh-Hans.js?v=29"></script>
-  <script src="./i18n/en.js?v=29"></script>
-  <script src="./i18n/ja.js?v=29"></script>
-  <script src="./i18n/ko.js?v=29"></script>
-  <script src="./game.js?v=80"></script>
+  <script src="./prologue.js?v=1"></script>
+  <script src="./i18n/zh-Hans.js?v=30"></script>
+  <script src="./i18n/en.js?v=30"></script>
+  <script src="./i18n/ja.js?v=30"></script>
+  <script src="./i18n/ko.js?v=30"></script>
+  <script src="./game.js?v=81"></script>
 </body>
 </html>
