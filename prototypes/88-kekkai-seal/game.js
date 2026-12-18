@@ -7338,14 +7338,14 @@
 
       homeCaseCat.classList.remove('tilt', 'puff', 'hop');
       void homeCaseCat.offsetWidth;
-      if (wasAsleep) {
+      if (wasAsleep && !isHomeCatOnBottomOrLower()) {
         // 睡著被戳醒：先縮成一團，再慢慢回到待機
         triggerHomeCatPokePose('crouch', 900);
         homeCaseCat.classList.add('puff');
         showHomeCatLine(HOME_CAT_LINES.wake[Math.floor(Math.random() * HOME_CAT_LINES.wake.length)]);
         return;
       }
-      if (zone === 'tail') {
+      if (zone === 'tail' || isHomeCatOnBottomOrLower()) {
         triggerHomeCatPokeJump();
       } else if (zone === 'head') {
         // 摸頭：低頭縮脖子讓你摸
@@ -9314,6 +9314,7 @@
   let homeCatBeckonTarget = () => null;
   let homeCatPet = () => false;
   let isHomeCatAsleep = () => false;
+  let isHomeCatOnBottomOrLower = () => false;
   let attractHomeCatToTeaser = () => false;
   function initHomeCatRoam() {
     if (!homeCaseCat) return;
@@ -9357,6 +9358,7 @@
     let lastCozy = '';
     let pendingAction = null; // null | { type: 'arc', toX, toY, nextPlatform, apexExtra, dur }
     let arc = null;
+    let walkTarget = null; // { toX, speed }
     let lastNow = performance.now();
     let afterLand = null; // 跳到定點後要做的事
     let hold = null; // 劇本動作：{ pose, ms, cls, onStart, onEnd, next, beckon }
@@ -9391,10 +9393,20 @@
     const LOWER_PLATFORMS = {
       case_card: { el: homeStartBtn, offsetRatio: 0.78, sinkY: 14 },
       daily_card: { el: homeDailyBtn, offsetRatio: 0.5, sinkY: 14 },
+      night_card: { el: homeEndlessBtn, offsetRatio: 0.5, sinkY: 14 },
       tab_zukan: { el: homeZukanBtn, offsetRatio: 0.5, sinkY: 18 },
       tab_stamp: { el: homeStampBtn, offsetRatio: 0.5, sinkY: 18 },
       tab_shrine: { el: homeShrineBtn, offsetRatio: 0.5, sinkY: 18 }
     };
+
+    function getBottomFloorY() {
+      const tabbar = document.querySelector('.shelf-tabbar');
+      const sr = stage.getBoundingClientRect();
+      if (!tabbar || !sr.height) return null;
+      const tr = tabbar.getBoundingClientRect();
+      if (!tr.height) return null;
+      return tr.bottom - sr.bottom - 2;
+    }
 
     function targetPosForEl(el, opts = {}) {
       if (!el) return null;
@@ -9412,7 +9424,7 @@
     function pickLowerPlatformKey(excludeKey) {
       const keys = Object.keys(LOWER_PLATFORMS).filter((k) => {
         if (k === excludeKey) return false;
-        if (k === 'daily_card' && homeModeRow && homeModeRow.classList.contains('hidden')) return false;
+        if ((k === 'daily_card' || k === 'night_card') && homeModeRow && homeModeRow.classList.contains('hidden')) return false;
         const cfg = LOWER_PLATFORMS[k];
         return !!(cfg.el && cfg.el.offsetWidth > 0 && cfg.el.offsetHeight > 0);
       });
@@ -9442,6 +9454,51 @@
         state = 'idle';
         setPose('idle');
         stateEndAt = now + 2200;
+        return;
+      }
+
+      if (platform === 'bottom_floor') {
+        const floorY = getBottomFloorY();
+        if (floorY === null) {
+          platform = 'ground';
+          y = 0;
+          state = 'idle';
+          stateEndAt = now + 1500;
+          return;
+        }
+        const r = Math.random();
+        if (r < 0.58) {
+          // 從底部三個入口前方走過去
+          const walkTo = x < m.maxX * 0.5
+            ? m.maxX * (0.72 + Math.random() * 0.24)
+            : m.maxX * (0.04 + Math.random() * 0.24);
+          walkTarget = { toX: walkTo, speed: 68 };
+          dir = walkTo >= x ? -1 : 1;
+          state = 'walk';
+          setPose('idle');
+          homeCaseCat.classList.add('is-walking');
+          return;
+        }
+        if (r < 0.72 && lastCozy !== 'stretch') {
+          lastCozy = 'stretch';
+          state = 'stretch';
+          setPose('stretch');
+          stateEndAt = now + 2200 + Math.random() * 600;
+          return;
+        }
+        // 跳回上方卡片或主舞台
+        lastCozy = 'jump';
+        const upKey = Math.random() < 0.55 ? pickLowerPlatformKey(null) : null;
+        const cfg = upKey ? LOWER_PLATFORMS[upKey] : null;
+        const pos = cfg ? targetPosForEl(cfg.el, cfg) : null;
+        const toX = pos ? pos.toX : m.maxX * (0.24 + Math.random() * 0.5);
+        const toY = pos ? pos.toY : 0;
+        const nextP = pos ? upKey : 'ground';
+        pendingAction = { type: 'arc', toX, toY, nextPlatform: nextP, apexExtra: 52, dur: 0.62 };
+        dir = toX >= x ? -1 : 1;
+        state = 'crouch';
+        setPose('crouch');
+        stateEndAt = now + 180;
         return;
       }
 
@@ -9541,7 +9598,25 @@
         state = 'settle';
         setPose('crouch');
         stateEndAt = now + 420;
-      } else if (r < 0.78) {
+      } else if (r < 0.82) {
+        const floorY = getBottomFloorY();
+        if (floorY !== null && Math.random() < 0.42) {
+          lastCozy = 'jump';
+          const edgeX = Math.random() < 0.5 ? m.maxX * 0.08 : m.maxX * 0.88;
+          pendingAction = {
+            type: 'arc',
+            toX: edgeX,
+            toY: floorY,
+            nextPlatform: 'bottom_floor',
+            apexExtra: 48,
+            dur: 0.66
+          };
+          dir = edgeX >= x ? -1 : 1;
+          state = 'crouch';
+          setPose('crouch');
+          stateEndAt = now + 180;
+          return;
+        }
         const lowerKey = pickLowerPlatformKey(null);
         const cfg = lowerKey ? LOWER_PLATFORMS[lowerKey] : null;
         const pos = cfg ? targetPosForEl(cfg.el, cfg) : null;
@@ -9586,6 +9661,8 @@
       const h = hold;
       hold = null;
       afterLand = null;
+      walkTarget = null;
+      homeCaseCat.classList.remove('is-walking');
       if (h && h.cls) homeCaseCat.classList.remove(h.cls);
       if (h && h.onEnd) h.onEnd();
     }
@@ -9753,6 +9830,7 @@
       return true;
     };
     isHomeCatAsleep = () => state === 'sleep' || state === 'settle';
+    isHomeCatOnBottomOrLower = () => platform === 'bottom_floor' || !!LOWER_PLATFORMS[platform] || platform === 'lower_point';
 
     let lastTeaserPounceAt = 0;
     attractHomeCatToTeaser = (tipX, tipBottom, speed) => {
@@ -9796,7 +9874,20 @@
       if (state === 'air' || state === 'crouch') return;
       clearHold();
       const m = getMetrics();
-      if (platform === 'ground') {
+      if (platform === 'bottom_floor' || LOWER_PLATFORMS[platform] || platform === 'lower_point') {
+        const goHigh = Math.random() < 0.6;
+        const goRight = x < m.maxX * 0.5;
+        const toX = goHigh ? (goRight ? m.rightLandX : m.leftLandX) : m.maxX * (0.2 + Math.random() * 0.6);
+        const toY = goHigh ? (goRight ? m.rightTopY : m.leftTopY) : 0;
+        pendingAction = {
+          type: 'arc',
+          toX,
+          toY,
+          nextPlatform: goHigh ? (goRight ? 'right_perch' : 'left_perch') : 'ground',
+          apexExtra: 52,
+          dur: 0.58
+        };
+      } else if (platform === 'ground') {
         const goRight = x < m.maxX * 0.5;
         const perchX = goRight ? m.rightLandX : m.leftLandX;
         const perchY = goRight ? m.rightTopY : m.leftTopY;
@@ -9896,6 +9987,10 @@
               platform = 'ground';
               y = 0;
             }
+          } else if (platform === 'bottom_floor') {
+            const fy = getBottomFloorY();
+            if (fy !== null) y = fy;
+            else { platform = 'ground'; y = 0; }
           } else if (platform === 'lower_point') {
             platform = 'ground';
             y = 0;
@@ -9906,6 +10001,23 @@
           if (now >= stateEndAt) {
             pickNextAction(now);
           }
+        } else if (state === 'walk' && walkTarget) {
+          setPose('idle');
+          const fy = getBottomFloorY();
+          if (fy !== null) y = fy;
+          const dx = walkTarget.toX - x;
+          const stepPx = walkTarget.speed * dt;
+          if (Math.abs(dx) <= stepPx + 1.5) {
+            x = walkTarget.toX;
+            walkTarget = null;
+            homeCaseCat.classList.remove('is-walking');
+            state = 'idle';
+            stateEndAt = now + 1800 + Math.random() * 2000;
+          } else {
+            x += Math.sign(dx) * stepPx;
+            dir = dx >= 0 ? -1 : 1;
+          }
+          tilt = 0;
         } else if (state === 'settle') {
           setPose('crouch');
           tilt = 0;
