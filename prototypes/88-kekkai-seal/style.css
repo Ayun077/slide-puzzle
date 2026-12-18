@@ -9571,12 +9571,6 @@ html, body {
   0%, 100% { transform: scale(0.86) translateY(0); }
   50% { transform: scale(0.88, 0.84) translateY(1px); }
 }
-.home-tab.cat-point .home-tab-seal,
-.fuda-btn.cat-point .fb-stamp {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
 .home-omikuji-btn.hidden {
   display: none;
 }
@@ -10107,4 +10101,169 @@ html[data-lang="en"] #homeModeRow .daily-btn { height: 96px; }
 @media (prefers-reduced-motion: reduce) {
   .home-cat.is-rubbing .sumimaru-rig, .home-cat.is-beckon .sumimaru-rig,
   .shelf-tabbar .home-tab.cat-point .home-tab-ic, .shelf-tabbar .home-tab.cat-point::before { animation: none; }
+}
+
+/* =========================================================
+   2026-12-19：主頁再減法（同一件事只出現一次）、結界發動加寬
+   ========================================================= */
+/* 背景羅盤細線只留在關卡頁 */
+body:has(#homeScreen:not(.hidden)) .altar-compass { display: none; }
+/* 稱號紙札兩條掛繩中間不再夾一串紙垂 */
+.home-shimenawa .shide-sway:first-of-type { display: none; }
+/* 剪影往下坐一點，不跟紅線吊飾疊在一起 */
+.home-moon-yokai { position: absolute; left: 19%; bottom: 5%; width: 62%; height: 60%; object-position: 50% 100%; }
+
+/* 結界發動是主角：復原與天眼通固定寬，剩下全部給它 */
+.app-shell .stage-shelf { gap: 8px; padding-left: 4px; padding-right: 4px; }
+.app-shell .stage-shelf .act-btn.undo-btn { flex: 0 0 68px; }
+.app-shell .stage-shelf .act-btn.hint-btn { flex: 0 0 84px; padding: 0; letter-spacing: 0.04em; }
+.app-shell .stage-shelf .act-btn.cast-btn,
+.app-shell .stage-shelf .act-btn.cast-btn.loop-ready { flex: 1 1 0; height: 70px; font-size: 25px; }
+
+/* 有妖術條時收起墨丸舊台詞，欄位跟著長高，不再往上蓋住標題與吊牌 */
+.stage-banner-slot:has(.yokai-rule-bar:not(.hidden)) { flex: 0 0 auto; height: auto; min-height: 56px; }
+.stage-banner-slot:has(.yokai-rule-bar:not(.hidden)) .cat-dialogue-bar.collapsed { display: none; }
+
+@media (max-height: 700px) {
+  .app-shell .stage-shelf .act-btn.cast-btn,
+  .app-shell .stage-shelf .act-btn.cast-btn.loop-ready { height: 60px; font-size: 22px; }
+}
+html[data-lang="en"] .home-next-go b { font-size: 13.5px; }
+html[data-lang="ja"] .home-next-go b { font-size: 15px; }
+html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 20px; }
+html[data-lang="en"] .app-shell .stage-shelf .act-btn.hint-btn { font-size: 13px; line-height: 1.15; letter-spacing: 0; }
+
+/* =========================================================
+   2026-12-19：整個主頁就是事務所
+   上半是牆（圓窗與窗台），下半是一座大櫃子：
+   第一層釘著委託書、第二層是急件與窗外的夜街、底下三個抽屜。層板都是墨丸的路
+   ========================================================= */
+.home-screen {
+  --cab-post: 14px;
+  gap: 0;
+  padding-bottom: 0;
+  border: 0;
+  background: url(assets/ink/wall.webp) 50% 0 / 440px auto;
+}
+.home-stage { margin-top: 10px; }
+.home-cabinet {
+  position: relative;
+  margin: 8px -16px 0;
+  padding: 0 var(--cab-post) env(safe-area-inset-bottom, 0px);
+  background:
+    url(assets/ink/home_post.webp) 0 0 / var(--cab-post) 320px repeat-y,
+    url(assets/ink/home_post.webp) 100% 0 / var(--cab-post) 320px repeat-y,
+    url(assets/ink/home_back.webp) 50% 0 / 390px 260px;
+}
+/* 上緣陰影：東西是放在櫃子裡，不是貼在板子上 */
+.home-cabinet::before, .home-actions::before {
+  content: ''; position: absolute; left: var(--cab-post); right: var(--cab-post); top: 0; height: 12px;
+  background: rgba(4, 5, 12, 0.55); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 55%); pointer-events: none;
+}
+.home-actions { position: relative; display: block; }
+.home-actions::before { left: 0; right: 0; }
+.cab-plank, .shelf-tabbar .home-tab-plank {
+  display: block; position: relative; z-index: 1; left: auto; right: auto; top: auto;
+  height: 15px; margin: 0 calc(var(--cab-post) * -1);
+  background: url(assets/ink/shelf.webp) 30% 0 / auto 100% repeat-x; box-shadow: 0 5px 5px rgba(0, 0, 0, 0.5); pointer-events: none;
+}
+.home-mode-row.hidden + .cab-plank { display: none; }
+
+/* 第一層：委託書（圖釘釘在背板上） */
+.home-next.home-next-btn { width: auto; min-height: 74px; margin: 10px 12px 7px; padding: 6px 10px 6px 18px; overflow: visible; align-self: stretch; }
+.home-cabinet > .home-next { display: flex; width: calc(100% - 24px); }
+.home-next-btn::after { content: ''; position: absolute; left: 50%; top: -13px; width: 22px; height: 22px; background: url(assets/ink/home_pin.webp) 0 0 / 100% 100% no-repeat; }
+.home-next-meta { gap: 10px; margin: 0 0 3px; flex-wrap: nowrap; }
+.home-next-no { flex: none; font-size: 13px; }
+.home-next-title { font-size: 20px; }
+.home-next-go { width: 70px; height: 52px; transform: none; }
+.home-next-go b { font-size: 21px; }
+
+/* 第二層左：急件紙條，今天的妖怪站在板子上 */
+#homeModeRow { gap: 8px; padding: 9px 10px 0; }
+#homeModeRow .daily-btn { height: 82px; margin: 0; overflow: visible; }
+#homeModeRow .daily-btn:hover { transform: none; }
+#homeModeRow .fuda-btn, #homeModeRow .fuda-btn:hover { padding: 11px 0 0 12px; border: 0; border-image: none; background: none; box-shadow: none; }
+#homeModeRow .fuda-btn::before {
+  display: block; left: 0; right: 34px; top: 0; bottom: 8px; width: auto; height: auto; border-radius: 0; box-shadow: none;
+  border: 4px solid transparent; border-image: var(--ink-line); background: var(--ink-paper); transform: rotate(-1deg);
+}
+#homeModeRow .fb-name { margin-top: 6px; max-width: calc(100% - 62px); font-size: 16px; }
+#homeModeRow .fb-name:empty { display: none; }
+#homeModeRow .fb-img { right: -4px; bottom: -3px; width: 68px; height: 72px; object-position: 50% 100%; z-index: 1; }
+#homeModeRow .fb-stamp { right: 52px; top: 9px; }
+
+/* 第二層右：窗，窗外就是要巡的夜街 */
+#homeModeRow .night-btn, #homeModeRow .night-btn:hover {
+  height: 76px; padding: 8px 8px 0; border: 6px solid transparent; border-image: url(assets/ink/frame_lt.webp?v=3) 30 / 7px stretch;
+  background: url(assets/ink/home_street.webp) 60% 0 / cover padding-box; box-shadow: none;
+}
+#homeModeRow .night-btn .fb-name { margin-top: 5px; padding: 0 5px; width: max-content; background: rgba(13, 18, 38, 0.82); font-size: 15px; }
+#homeModeRow .night-btn .fb-lamps {
+  left: auto; right: 12px; top: 0; bottom: auto; width: auto; height: auto; padding-top: 12px; gap: 9px; transform: none;
+  background: linear-gradient(#07080f, #07080f) 7px 0 / 2px 11px no-repeat, linear-gradient(#07080f, #07080f) 32px 0 / 2px 11px no-repeat;
+}
+#homeModeRow .night-btn.is-locked { opacity: 1; filter: none; background: url(assets/ink/wall.webp) 50% 0 / 220px auto padding-box; }
+#homeModeRow .night-btn.is-locked .fb-name { background: none; color: #cfd5ee; }
+#homeModeRow .night-btn.is-locked .fb-lamps { display: none; }
+
+/* 最下面：東西擺在板子上，底下是寫著名字的抽屜 */
+.home-tabbar.shelf-tabbar { padding: 52px 2px 8px; gap: 0 4px; }
+.shelf-tabbar .home-tab-plank { position: absolute; left: 0; right: 0; top: 47px; }
+.shelf-tabbar .home-tab { position: relative; min-width: 0; min-height: 0; margin-top: -48px; padding: 0; }
+.home-tab-ic { width: 46px; height: 46px; margin: 4px 0 0; z-index: 2; }
+.shelf-tabbar .home-tab-name {
+  display: grid; place-items: center; width: 100%; height: 36px; margin: 13px 0 0; padding: 0 16px;
+  background: url(assets/ink/home_drawer.webp) 50% 50% / 100% 100% no-repeat; color: #fff3df; font-size: 14px; letter-spacing: 0.06em; text-shadow: 0 1px 0 rgba(23, 16, 13, 0.8);
+}
+.home-cat { z-index: 12; }
+.home-locked-line:not(.hidden) { display: block; width: 100%; padding: 6px; }
+
+@media (max-height: 700px) {
+  .home-next.home-next-btn { min-height: 62px; margin: 9px 10px 5px; }
+  .home-next-title { font-size: 18px; }
+  #homeModeRow { padding-top: 7px; }
+  #homeModeRow .daily-btn { height: 74px; }
+  #homeModeRow .fb-name { margin-top: 3px; }
+  #homeModeRow .fb-img { width: 58px; height: 64px; }
+  #homeModeRow .night-btn, #homeModeRow .night-btn:hover { height: 69px; padding-top: 5px; }
+  .cab-plank, .shelf-tabbar .home-tab-plank { height: 13px; }
+  .home-tabbar.shelf-tabbar { padding-top: 44px; padding-bottom: 5px; }
+  .shelf-tabbar .home-tab-plank { top: 40px; }
+  .shelf-tabbar .home-tab { margin-top: -40px; }
+  .home-tab-ic { width: 38px; height: 38px; margin-top: 4px; }
+  .shelf-tabbar .home-tab-name { height: 32px; margin-top: 10px; }
+}
+html[data-lang="en"] #homeModeRow .fb-name { font-size: 14px; }
+html[data-lang="en"] .shelf-tabbar .home-tab-name { font-size: 12.5px; letter-spacing: 0; padding: 0 12px; }
+
+/* 牆面：圓窗、窗台（墨丸的高處）、左牆的籤；櫃頂放小包袱與留聲機 */
+.home-stage { --moon: min(262px, 100% - 104px); --sill: calc(12px + var(--moon)); }
+.home-moon { top: 12px; height: var(--moon); }
+.home-trophies { top: calc(12px + var(--moon) * 0.12); }
+.home-moon-yokai { bottom: 8%; height: 57%; }
+.home-sill {
+  position: absolute; left: 50%; top: var(--sill); z-index: 1; width: 248px; height: 15px; transform: translateX(-50%);
+  border: solid #07080f; border-width: 0 3px; background: url(assets/ink/shelf.webp) 60% 0 / auto 100% repeat-x;
+  box-shadow: 0 6px 6px rgba(0, 0, 0, 0.45); pointer-events: none;
+}
+.home-perch-left, .home-perch-right { top: calc(var(--sill) + 3px); bottom: 0; height: auto; width: 116px; aspect-ratio: auto; }
+.home-perch-left { left: calc(50% - 118px); right: auto; }
+.home-perch-right { left: calc(50% + 2px); right: auto; }
+.home-counter { left: 0; right: 0; top: 0; z-index: 4; }
+.home-counter .home-gramophone { right: 2px; bottom: 0; width: 68px; }
+.home-counter .home-gramophone img { filter: none; }
+.home-perch .home-omikuji-btn { left: 2px; right: auto; top: var(--sill); }
+html:not([data-lang="en"]):not([data-lang="ja"]) .home-perch .home-omikuji-btn { height: 56px; }
+.home-counter .home-omikuji-btn { top: calc(12px + min(262px, 100% - 104px) - 22px); }
+.home-perch .home-cat-gift { left: auto; right: 78px; bottom: 0; width: 40px; height: 36px; padding: 0; border: 0; border-image: none; background: none; }
+.home-perch .home-cat-gift svg { display: block; width: 100%; height: 100%; }
+.home-perch .home-cat-gift::after { content: ''; position: absolute; inset: -6px -4px; } /* 放大點擊範圍 */
+.home-stage .home-cat-tray { left: 2px; bottom: 2px; }
+#homeModeRow .fb-stamp:not(.inked) { background: #faf1d8; }
+@media (max-height: 700px) {
+  .home-counter .home-gramophone { width: 58px; }
+  .home-trophies { transform: translateX(-50%) scale(0.74); transform-origin: 50% 0; }
+  .home-perch .home-cat-gift { right: 66px; }
+  #homeModeRow .fb-name { max-width: calc(100% - 48px); font-size: 15px; letter-spacing: 0; }
 }
