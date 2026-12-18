@@ -3420,8 +3420,8 @@ html[data-lang="ja"] .home-cat-bubble { word-break: normal; overflow-wrap: break
 .home-cat-bubble.hidden { display: none; }
 .home-cat-bubble.pop { animation: homeBubblePop 0.25s ease-out; }
 @keyframes homeBubblePop {
-  0% { transform: scale(0.92); opacity: 0.4; }
-  100% { transform: scale(1); opacity: 1; }
+  0% { transform: scale(0.92); }
+  100% { transform: scale(1); }
 }
 
 /* --- 下一件委託小卡（不可點） --- */
