@@ -1079,7 +1079,7 @@ function showEnding(endingId) {
 
   // 有結局版畫的案子放橫幅場景；其餘把那張牌放在版畫中央
   const isSafe = ending.category === "safe";
-  const plate = !isSafe && typeof WoodcutArt !== "undefined" ? WoodcutArt.render(caseObj.id, "end") : null;
+  const plate = !isSafe && typeof WoodcutArt !== "undefined" ? WoodcutArt.render(caseObj.id, "end", { tall: true }) : null;
   dom.endingPlate.classList.toggle("is-card", !plate);
   dom.endingPlate.innerHTML = plate || TarotArt.getCardArtSVG(caseObj.id);
 
