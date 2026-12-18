@@ -2524,6 +2524,47 @@ function drawCoach() {
   bub.style.top = `${below + bh < H - 8 ? below : Math.max(8, top - bh - 18)}px`;
 }
 $('coach').addEventListener('click', e => { e.stopPropagation(); nextCoach(); });
+// ---------- 開場漫畫：魔王為什麼雇用你（每個瀏覽器自動播一次，設定裡可以重看） ----------
+const PROLOGUE_KEY = 'monsterDesk.prologue';
+const PROLOGUE = window.DESK_PROLOGUE;
+let proRun = null;
+function openPrologue(done) {
+  proRun = { done, page: 0, n: 0, at: 0 };
+  $('prologue').classList.remove('hidden');
+  drawProloguePage();
+}
+function drawProloguePage() {
+  const at = (who, mood, x, y, z) => portrait(who, mood).replace('<svg viewBox', `<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`);
+  $('proPage').className = `pro-page p${proRun.page + 1}`;
+  $('proPage').innerHTML = PROLOGUE.pages[proRun.page].map(id => {
+    const p = PROLOGUE.panels[id];
+    return `<div class="pro-panel ${id}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${p.say.map(s => `<p class="pro-say ${s.at}">${esc(T(s.t))}</p>`).join('')}</div>`;
+  }).join('');
+  proRun.n = 0;
+  nextPanel();
+}
+function nextPanel() {
+  const now = Date.now();
+  if (!proRun || now - proRun.at < 200) return;  // 連點不會一次跳過好幾格
+  proRun.at = now;
+  const list = $('proPage').children;
+  if (proRun.n < list.length) { list[proRun.n].classList.add('on'); proRun.n += 1; SFX.tick(); return; }
+  proRun.page += 1;
+  if (proRun.page >= PROLOGUE.pages.length) { endPrologue(); return; }
+  proRun.at = 0;
+  drawProloguePage();
+}
+function endPrologue() {
+  if (!proRun) return;
+  const f = proRun.done; proRun = null;
+  store.set(PROLOGUE_KEY, '1');
+  $('prologue').classList.add('hidden');
+  $('proPage').innerHTML = '';
+  if (f) f();
+}
+$('prologue').addEventListener('click', nextPanel);
+$('proSkip').addEventListener('click', e => { e.stopPropagation(); SFX.tick(); endPrologue(); });
+
 let letterDone = null;
 function openLetter(done, again = false) {
   letterDone = done;
@@ -4138,6 +4179,11 @@ if ($('reviveBtn')) $('reviveBtn').addEventListener('click', () => reviveRun());
 })();
 
 document.addEventListener('keydown', e => {
+  if (proRun) {
+    if (e.key === 'Escape') { e.preventDefault(); endPrologue(); }
+    else if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); if (!e.repeat) nextPanel(); }
+    return;
+  }
   if (!$('letterModal').classList.contains('hidden')) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('letterGo').click(); }
     return;
@@ -4229,7 +4275,8 @@ $('introBtn').addEventListener('click', () => {
     $('introModal').classList.add('hidden');
     startMusic();
     PLATFORM.gameplayStart();
-    if (state.isFirstRun) openLetter(startFirstWeekColdOpen); else startFirstWeekColdOpen();
+    const begin = () => { if (state.isFirstRun) openLetter(startFirstWeekColdOpen); else startFirstWeekColdOpen(); };
+    if (store.get(PROLOGUE_KEY)) begin(); else openPrologue(begin);
   }, 300);
 });
 if ($('dailyBtn')) {
@@ -4264,6 +4311,7 @@ $('setHelp').addEventListener('click', () => {
   $('setModal').classList.add('hidden');
   openLetter(null, true);
 });
+$('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openPrologue(null); });
 $('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
 $('setModal').addEventListener('click', e => { if (e.target === $('setModal')) $('setModal').classList.add('hidden'); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
