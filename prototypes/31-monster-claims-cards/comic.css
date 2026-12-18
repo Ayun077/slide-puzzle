@@ -23,7 +23,7 @@ body { background: #fff; }
 .choice { border: 4px solid #111; border-radius: 0; font-size: 19px; font-weight: 900; min-height: 84px; }
 .choice.left { box-shadow: none; background: var(--bad); clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
 .choice.right { box-shadow: none; background: #111; clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%); }
-.verify-btn, .clause-action, .half-action, .intern-action, .next-btn, .desk-tray, .btn, .btn.primary, .card-after, .pol-card, .relic-opt, .newspaper, .tray-drawer-btn { border-radius: 0 !important; font-weight: 900; }
+.verify-btn, .clause-action, .intern-action, .next-btn, .desk-tray, .btn, .btn.primary, .card-after, .pol-card, .relic-opt, .newspaper, .tray-drawer-btn { border-radius: 0 !important; font-weight: 900; }
 .desk-tray { background: #fff; border: 4px solid #111; } .tray-drawer-btn, .desk-tray .desk-guide { background: #111; color: #fff; }
 .poster-card { background: #fff radial-gradient(#e8112d 2px, transparent 2.3px) 0 0 / 10px 10px; border: 5px solid #111; border-radius: 0; }
 .poster-title { font-weight: 900; font-size: 50px; color: #fff; -webkit-text-stroke: 0; background: #111; transform: rotate(-2deg) skewX(-6deg); padding: 4px 0 8px; margin-bottom: 14px; }
@@ -50,7 +50,7 @@ body { background: #fff; }
 .clause-action { border: 4px solid #111; box-shadow: none; background: var(--sun); color: #111; }
 .clause-action.over { background: #fff; }
 .clause-action svg { color: #111; }
-.half-action, .intern-action { border: 3px solid #111 !important; box-shadow: none !important; }
+.intern-action { border: 3px solid #111 !important; box-shadow: none !important; }
 .bell-btn { border-radius: 0 !important; font-weight: 900; }
 .rush-pane { border: 4px solid #111; border-radius: 0; }
 .rush-pane .rush-av { width: 100%; height: auto; flex: 1 1 60px; min-height: 0; max-height: 160px; }

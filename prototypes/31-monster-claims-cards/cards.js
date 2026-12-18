@@ -293,7 +293,6 @@ const DIRECTIVES = [
   { text: '本週結束時，保戶要比週一還多。', check: s => s.m.c > s.weekStart.c },
   { text: '本週至少識破 1 件無保單硬凹理賠。', check: s => s.fraudsThisWeek >= 1 },
   { text: '本週結束時，現金要比週一還多（或維持 10）。', check: s => s.m.g > s.weekStart.g || s.m.g >= 10 },
-  { text: '本週防禦準備金至少增加 5 G。', check: s => (s.reserve - s.weekStartReserve) >= 5 },
   { text: '本週結束時，現金與保戶皆至少為 5。', check: s => s.m.g >= 5 && s.m.c >= 5 },
   { text: '本週整週突襲理賠不超過 2 件。', check: s => s.raidsThisWeek <= 2 }
 ];

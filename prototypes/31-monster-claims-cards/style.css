@@ -41,12 +41,10 @@ body::before {
 }
 /* 首次遊玩前兩天循序漸進亮出介面，降低前 3 分鐘認知負擔 */
 .app.onboard-d1 #rankBar,
-.app.onboard-d1 #scorePill,
 .app.onboard-d1 .tray-notes,
 .app.onboard-d1 #trayDrawerBtn,
 .app.onboard-d1 #trayDrawer { display: none !important; }
-.app.onboard-d2 #rankBar,
-.app.onboard-d2 #scorePill { display: none !important; }
+.app.onboard-d2 #rankBar { display: none !important; }
 
 /* ---------- 極簡頂部 HUD ---------- */
 .board.hud-top {
@@ -1457,15 +1455,12 @@ html[lang=en] .of-tabs button, html[lang=ko] .of-tabs button { font-size: 11px; 
 /* 2026-12-11 新玩法：賠一半、實習生代辦、守城戰、隔壁窗口 */
 .extra-acts { display: flex; gap: 6px; margin-top: 6px; }
 .extra-acts:not(:has(> :not(.hidden))) { display: none; }
-.half-action, .intern-action {
+.intern-action {
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 8px;
   font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; color: var(--ink);
   background: #fbf2dc; border: 1.5px dashed var(--ink); border-radius: 4px; box-shadow: 0 2px 0 rgba(36,28,21,.35);
 }
-.half-action .fx { display: inline-flex; gap: 3px; }
-.half-action .fx-tag { font-size: 11px; }
 .intern-action { flex: 0 1 auto; background: #e8f4ea; border-color: #2d6a45; color: #1f4d31; }
-.half-action:active, .intern-action:active { transform: translateY(1px); box-shadow: none; }
 .kind-tag.siege { background: var(--bad); color: #fff6dc; border-color: #241c15; animation: clauseGlow 1.2s ease-in-out infinite; }
 .kind-tag.mate { background: #5a6b4a; color: #f2f5e8; }
 .siege-note { font-weight: 900; color: var(--bad); }
@@ -1496,10 +1491,6 @@ html[lang=en] .of-tabs button, html[lang=ko] .of-tabs button { font-size: 11px; 
 .mail-ok { font-weight: 900; color: var(--good); }
 .mail-rw .ic, .mail-claim .ic { width: 14px; height: 14px; }
 .of-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.half-action .fx-tag { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px; border-radius: 3px; font-weight: 900; }
-.half-action .fx-tag.neg { color: #9e2a22; }
-.half-action .fx-tag.pos { color: #2d6a45; }
-.half-action .fx-ico { width: 13px; height: 13px; flex: none; }
 
 /* 2026-12-11 應徵身份改成浮在海報上的下拉清單：展開不再拉長海報（原本會觸發整張縮小、跑版） */
 .id-picker { position: relative; z-index: 6; }
