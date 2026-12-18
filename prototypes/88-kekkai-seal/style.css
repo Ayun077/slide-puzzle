@@ -9486,35 +9486,6 @@ html, body {
   height: 16px;
 }
 
-/* 5. Sealed Yokai Peek */
-.home-yokai-peek {
-  position: absolute;
-  left: -6px;
-  bottom: 58px;
-  z-index: 5;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
-  animation: yokaiPeekBob 2.8s ease-in-out infinite;
-}
-.home-yokai-peek.hidden {
-  display: none;
-}
-.home-yokai-peek img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transform: rotate(12deg);
-}
-@keyframes yokaiPeekBob {
-  0%, 100% { transform: translateX(0) rotate(0deg); }
-  50% { transform: translateX(4px) rotate(3deg); }
-}
-
 /* 6. Daily Omikuji Button & Modal */
 .home-omikuji-btn {
   position: absolute;
