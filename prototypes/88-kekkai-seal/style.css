@@ -3412,19 +3412,7 @@ body.light-theme .home-perch {
 }
 html[data-lang="en"] .home-cat-bubble,
 html[data-lang="ja"] .home-cat-bubble { word-break: normal; overflow-wrap: break-word; }
-.home-cat-bubble::after {
-  content: '';
-  position: absolute;
-  left: var(--tail-x, 50%);
-  bottom: -6px;
-  margin-left: -5px;
-  width: 10px;
-  height: 10px;
-  background: rgba(18, 24, 38, 0.96);
-  border-right: 1px solid rgba(233, 196, 106, 0.55);
-  border-bottom: 1px solid rgba(233, 196, 106, 0.55);
-  transform: rotate(45deg);
-}
+.home-cat-bubble::after { display: none; content: none; }
 .home-cat-bubble.is-faded {
   opacity: 0;
   transform: translateY(4px);
@@ -8402,19 +8390,22 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-l
 /* 主頁墨丸教學 */
 .home-coach {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: calc(100% - 6px); /* 蓋在標題上，不擋墨丸走動的範圍 */
-  z-index: 6;
+  top: 6px;
+  bottom: auto;
+  left: 8px;
+  right: auto;
+  max-width: min(62%, 236px);
+  z-index: 7;
   padding: 7px 12px 9px;
   border: 5px solid transparent;
   border-image: var(--ink-line);
   background: var(--ink-paper);
   color: #17100d;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.5;
   text-align: left;
 }
+.home-coach.align-right { left: auto; right: 8px; }
 .home-coach.hidden { display: none; }
 .home-coach-head { display: flex; align-items: center; justify-content: space-between; }
 .home-coach-head b { padding: 0 7px; border: 2px solid var(--inkk); background: #d9a53c; font-family: var(--hand); font-size: 13px; }
@@ -8527,7 +8518,7 @@ html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 17px
 }
 .cat-bond-pill { padding: 3px 8px; font-family: var(--hand); font-size: 13px; }
 .home-cat-bubble, .has-home-coach .home-cat-bubble { background: #faf1d8 padding-box; color: #17100d; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4); }
-.home-cat-bubble::after { bottom: -9px; width: 14px; height: 10px; margin-left: -7px; border: 0; background: var(--inkk); clip-path: polygon(0 0, 100% 0, 62% 100%); transform: none; }
+.home-cat-bubble::after { display: none; content: none; }
 /* 主頁兩張札 */
 #homeModeRow .night-btn { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; padding-top: 7px; }
 #homeModeRow .fb-lamps { align-items: center; }
@@ -8969,3 +8960,759 @@ html[data-lang="en"] .nt-pt { font-size: 11px; }
 html[data-lang="en"] .nt-skills { grid-template-columns: repeat(4, 1fr); }
 html[data-lang="en"] .nt-sk { flex-direction: row; gap: 4px; min-height: 40px; }
 html[data-lang="en"] .nt-grid { height: min(42vh, 340px); }
+
+/* =========================================================
+   2026-12-17: P0/P1 UX Fixes & Polish
+   ========================================================= */
+/* 1. Fixed banner slot (prevents board jump) & external non-blocking toast slot */
+.stage-banner-slot {
+  position: relative;
+  flex: 0 0 56px;
+  height: 56px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.stage-banner-slot .cat-dialogue-bar,
+.stage-banner-slot .yokai-rule-bar {
+  margin: 0;
+}
+.stage-banner-slot .tutorial-coach:not(.hidden),
+.stage-banner-slot .cat-dialogue-bar:not(.hidden):not(.collapsed),
+.stage-banner-slot .yokai-rule-bar.expanded:not(.hidden) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 14;
+}
+.stage-toast-slot {
+  position: relative;
+  flex: 0 0 32px;
+  height: 32px;
+  pointer-events: none;
+  z-index: 15;
+}
+.stage-toast-slot .hint-toast,
+.app-shell .stage-toast-slot .hint-toast {
+  position: absolute;
+  top: 0;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  pointer-events: none !important;
+  transform: translateY(-4px);
+}
+.stage-toast-slot .hint-toast.visible,
+.app-shell .stage-toast-slot .hint-toast.visible {
+  transform: translateY(0);
+}
+
+/* 2. Tutorial observe ring (cyan) vs clickable target ring (yellow + tap badge) */
+.tut-observe-ring {
+  fill: none;
+  stroke: #4ee6d4;
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 4px rgba(78, 230, 212, 0.7));
+  animation: tutObservePulse 1.4s ease-in-out infinite;
+}
+@keyframes tutObservePulse {
+  0%, 100% { opacity: 0.95; stroke-width: 2.8; }
+  50% { opacity: 0.45; stroke-width: 1.8; }
+}
+.tut-tap-badge {
+  animation: tutTapBob 0.95s ease-in-out infinite;
+}
+@keyframes tutTapBob {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0, -3px); }
+}
+
+/* 3. Undo & Long-Press Reset button */
+.app-shell .stage-shelf .act-btn.undo-btn {
+  flex: 0 0 74px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: #2d3459 padding-box;
+  color: #faf1d8;
+  font-family: var(--hand);
+  font-size: 15px;
+  line-height: 1.1;
+  border: 4px solid transparent !important;
+  border-image: url(assets/ink/line.webp) 20 / 4px stretch !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.app-shell .stage-shelf .act-btn.undo-btn small {
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #cfd5ee;
+  opacity: 0.85;
+}
+.app-shell .stage-shelf .act-btn.undo-btn:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.3);
+  cursor: default;
+}
+.app-shell .stage-shelf .act-btn.undo-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 0%;
+  background: #e63946;
+  pointer-events: none;
+}
+.app-shell .stage-shelf .act-btn.undo-btn.is-holding::after {
+  width: 100%;
+  transition: width 650ms linear;
+}
+.app-shell .stage-shelf .act-btn.undo-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* 4. Locked Endless card state (after Stage 3 Daily unlock, before Ch1 clear) */
+#homeModeRow .night-btn.is-locked {
+  opacity: 0.62;
+  filter: saturate(0.45);
+}
+#homeModeRow .night-btn.is-locked .fb-tag {
+  background: #3b4263;
+  color: #cfd5ee;
+}
+
+/* 5. Chapter 1 new cutscene background fallbacks */
+.vn-bg[data-bg="alley"] {
+  background-color: #0e121c;
+  background-image: linear-gradient(180deg, #121826 0%, #1c1e2e 55%, #090b12 100%);
+}
+.vn-bg[data-bg="overpass"] {
+  background-color: #0d1522;
+  background-image: linear-gradient(180deg, #142238 0%, #1b2840 55%, #090d16 100%);
+}
+.vn-bg[data-bg="underpass"] {
+  background-color: #0c1218;
+  background-image: linear-gradient(180deg, #141c24 0%, #1a242c 55%, #080b10 100%);
+}
+#storyOverlay[data-bg="alley"],
+#storyOverlay[data-bg="overpass"],
+#storyOverlay[data-bg="underpass"] {
+  --cat-left: 76%;
+  --cat-top: 62%;
+  --cat-w: 24%;
+  --cat-dir: 1;
+  --cat-filter: brightness(0.75) contrast(1.08) saturate(0.82) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78));
+}
+
+/* =========================================================
+   2026-12-17: Sumimaru WebP Sprites & Eye Expressions
+   ========================================================= */
+[data-sumimaru-rig] {
+  --sumi-pose-sheet: url("assets/sumi_sprites/poses_acc_none.webp");
+}
+.sumi-sprite,
+.sumi-pose-sleep .sumi-sprite-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: var(--sumi-pose-sheet);
+  background-repeat: no-repeat;
+  background-size: 400% 100%;
+}
+.sumi-pose-layer[data-pose="stretch"] {
+  background-position: 0% 100%;
+}
+.sumi-pose-layer[data-pose="sleep"] .sumi-sprite-img {
+  background-position: 33.3333% 100%;
+  transform-origin: 50% 96%;
+  animation: sumiSleepBreath 5.4s ease-in-out 0.4s infinite;
+}
+.sumi-pose-layer[data-pose="crouch"] {
+  background-position: 66.6667% 100%;
+}
+.sumi-pose-layer[data-pose="jump"] {
+  background-position: 100% 100%;
+}
+
+/* Eye expressions: happy squint, shocked narrowed pupils, curious dilated pupils */
+.sumi-pupil-g ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 140ms ease-out;
+}
+.sumimaru-rig.mood-happy .sumi-blink-g,
+.sumimaru-board-eyes.mood-happy .sumi-blink-g {
+  opacity: 1;
+  transition: opacity 90ms ease-out;
+}
+.sumimaru-rig.mood-shock .sumi-pupil-g ellipse,
+.sumimaru-board-eyes.mood-shock .sumi-pupil-g ellipse {
+  transform: scale(0.62, 0.72);
+  transition: transform 80ms ease-out;
+}
+.sumimaru-rig.mood-curious .sumi-pupil-g ellipse,
+.sumimaru-board-eyes.mood-curious .sumi-pupil-g ellipse {
+  transform: scale(1.16, 1.06);
+  transition: transform 140ms ease-out;
+}
+
+/* Board Sumimaru & Paper Cat trapped/poked reactions */
+.board-sumimaru.is-trapped,
+.board-paper-cat.is-trapped {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catTrappedShake 0.48s ease-in-out infinite;
+}
+@keyframes catTrappedShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-1.2px, -0.5px) rotate(-2.5deg); }
+  75% { transform: translate(1.2px, -0.5px) rotate(2.5deg); }
+}
+.board-sumimaru.cat-poked,
+.board-paper-cat.cat-poked {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: catPokedHop 0.42s ease-out 1;
+}
+@keyframes catPokedHop {
+  0% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-4px) scale(0.95, 1.06); }
+  65% { transform: translateY(0) scale(1.05, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.cat-panic-badge {
+  animation: catPanicBob 0.7s ease-in-out infinite;
+}
+@keyframes catPanicBob {
+  0%, 100% { transform: translate(16px, -18px); }
+  50% { transform: translate(16px, -21px); }
+}
+.sumi-annoy-g {
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+.sumimaru-board-eyes.mood-annoyed .sumi-annoy-g {
+  opacity: 1;
+}
+.board-sumimaru.is-annoyed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catAnnoyedTilt 2.4s ease-in-out infinite;
+}
+@keyframes catAnnoyedTilt {
+  0%, 100% { transform: rotate(0deg); }
+  30%, 60% { transform: rotate(-3deg); }
+}
+.cat-annoy-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catVeinPulse 1.1s ease-in-out infinite;
+}
+@keyframes catVeinPulse {
+  0%, 100% { transform: translate(15px, -17px) scale(1); }
+  50% { transform: translate(15px, -17px) scale(1.12); }
+}
+
+/* =========================================================
+   2026-12-18: Mobile UX Health Check
+   ========================================================= */
+html, body {
+  overscroll-behavior: none;
+}
+.home-screen,
+.app-shell {
+  padding-top: max(10px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+}
+.global-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, calc(14px + env(safe-area-inset-bottom, 0px)));
+  transform: translate(-50%, 10px);
+  width: min(92vw, 400px);
+  padding: 9px 14px;
+  border: 4px solid transparent;
+  border-image: url(assets/ink/line.webp) 20 / 4px stretch;
+  background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
+  color: var(--inkk);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none !important;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.global-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.app-shell .stage-shelf .act-btn.undo-btn.reset-only {
+  opacity: 0.78;
+}
+@media (max-height: 700px) {
+  .stage-banner-slot {
+    flex: 0 0 44px;
+    height: 44px;
+  }
+  .stage-toast-slot {
+    flex: 0 0 26px;
+    height: 26px;
+  }
+  .app-shell .stage-shelf .act-btn.undo-btn,
+  .app-shell .stage-shelf .act-btn.hint-btn {
+    height: 48px;
+    min-height: 48px;
+  }
+  .app-shell .stage-shelf .act-btn.cast-btn,
+  .app-shell .stage-shelf .act-btn.cast-btn.loop-ready {
+    height: 52px;
+  }
+}
+
+/* =========================================================
+   2026-12-18: Mobile Retention & Controls
+   ========================================================= */
+.app-shell.is-early .brush-switch {
+  display: inline-flex !important;
+}
+.app-shell.is-early .brush-switch .bs-memo {
+  display: none;
+}
+.app-shell.is-drill .brush-switch {
+  display: none !important;
+}
+.app-shell.is-early .tap-legend {
+  margin: 0;
+}
+.app-shell .stage-shelf .act-btn.hint-btn.stuck-glow {
+  animation: hintStuckPulse 1.4s ease-in-out infinite;
+}
+@keyframes hintStuckPulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 210, 122, 0.5)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 210, 122, 0.95)); }
+}
+.home-next-goal {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #b8232c;
+  letter-spacing: 0.03em;
+}
+.home-next-goal.hidden {
+  display: none;
+}
+.app-shell .victory-bar .act-btn.share-btn {
+  background: #2d3459 padding-box;
+  color: #ffd98e;
+}
+.stamp-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.stamp-share-btn {
+  flex: 0 0 auto;
+}
+
+/* =========================================================
+   2026-12-18: Sumimaru Lore Easter Eggs (Gaiden Paw Seal)
+   ========================================================= */
+.yokai-testimony {
+  position: relative;
+}
+.gaiden-paw-seal {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 1.5px solid #b8232c;
+  color: #b8232c;
+  background: rgba(250, 241, 216, 0.88);
+  font-family: var(--hand);
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  opacity: 0.9;
+}
+.gaiden-paw-seal svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.gaiden-paw-seal em {
+  font-style: normal;
+}
+
+/* =========================================================
+   2026-12-18: Sumimaru Companion Life & Second Key Aura
+   ========================================================= */
+.home-cat-gift {
+  position: absolute;
+  right: 112px;
+  bottom: 16px;
+  z-index: 6;
+  width: auto;
+  height: 32px;
+  padding: 0 10px 0 8px;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 224, 148, 0.9);
+  background: linear-gradient(135deg, #d4892a 0%, #b8232c 100%);
+  color: #fffbe6;
+  box-shadow: 0 4px 12px rgba(243, 181, 74, 0.55), 0 0 0 3px rgba(184, 35, 44, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: giftBob 2.2s ease-in-out infinite;
+}
+.home-cat-gift .gift-tag {
+  font-family: var(--serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.home-cat-gift.hidden {
+  display: none;
+}
+.home-cat-gift .gift-glint {
+  font-size: 16px;
+  line-height: 1;
+  text-shadow: 0 1px 4px rgba(120, 20, 20, 0.55);
+}
+@keyframes giftBob {
+  0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 4px 12px rgba(243, 181, 74, 0.55), 0 0 0 3px rgba(184, 35, 44, 0.18); }
+  50% { transform: translateY(-4px) scale(1.06); box-shadow: 0 7px 16px rgba(255, 214, 120, 0.8), 0 0 0 5px rgba(255, 214, 120, 0.25); }
+}
+
+.home-cat.second-key-glow .sumimaru-tails {
+  animation: secondKeyGlow 2.8s ease-in-out infinite;
+}
+@keyframes secondKeyGlow {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(212, 72, 72, 0.45)) drop-shadow(0 0 6px rgba(255, 208, 118, 0.35)); }
+  50% { filter: drop-shadow(0 0 8px rgba(235, 76, 82, 0.85)) drop-shadow(0 0 14px rgba(255, 218, 132, 0.7)); }
+}
+
+/* =========================================================
+   2026-12-18: 7 High-Impact Polish Features
+   ========================================================= */
+/* 2. Seal-Ready Board Resonance */
+.app-shell.seal-ready-board .kekkai-line {
+  animation: sealReadyLinePulse 1.5s ease-in-out infinite;
+}
+@keyframes sealReadyLinePulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(233, 196, 106, 0.45)); }
+  50% { filter: drop-shadow(0 0 8px rgba(233, 196, 106, 0.95)); }
+}
+.app-shell.seal-ready-board .cast-btn.seal-ready {
+  animation: sealReadyBtnPulse 1.35s ease-in-out infinite;
+}
+@keyframes sealReadyBtnPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(233, 196, 106, 0.55), 0 4px 14px rgba(184, 35, 44, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 0 0 7px rgba(233, 196, 106, 0), 0 6px 20px rgba(233, 196, 106, 0.75); transform: scale(1.03); }
+}
+
+/* 3. Guide Chip & Clue Highlight Ring */
+.tool-chip.guide-chip {
+  border-color: rgba(126, 196, 207, 0.55);
+  color: #bfeef5;
+}
+.tool-chip.guide-chip.hidden {
+  display: none;
+}
+.clue-guide-ring {
+  fill: none;
+  stroke: #7ec4cf;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  animation: guideRingPulse 1.1s ease-in-out infinite;
+}
+@keyframes guideRingPulse {
+  0%, 100% { opacity: 0.95; stroke-width: 3; }
+  50% { opacity: 0.45; stroke-width: 4.5; }
+}
+
+/* 4. Home Trophies */
+.home-trophies {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 5px;
+}
+.home-trophy-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(233, 196, 106, 0.7);
+  background: rgba(24, 30, 48, 0.86);
+  color: #ffe29a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+.home-trophy-btn:active {
+  transform: scale(0.92);
+}
+.home-trophy-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 5. Sealed Yokai Peek */
+.home-yokai-peek {
+  position: absolute;
+  left: -6px;
+  bottom: 58px;
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  animation: yokaiPeekBob 2.8s ease-in-out infinite;
+}
+.home-yokai-peek.hidden {
+  display: none;
+}
+.home-yokai-peek img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(12deg);
+}
+@keyframes yokaiPeekBob {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  50% { transform: translateX(4px) rotate(3deg); }
+}
+
+/* 6. Daily Omikuji Button & Modal */
+.home-omikuji-btn {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 6;
+  width: auto;
+  height: 34px;
+  padding: 0 10px 0 8px;
+  gap: 5px;
+  border-radius: 999px;
+  border: 1.5px solid #e9c46a;
+  background: linear-gradient(180deg, #9e2a2b 0%, #6d1a1d 100%);
+  color: #fff6dc;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 10px rgba(233, 196, 106, 0.55);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: omikujiSway 2.6s ease-in-out infinite;
+}
+.home-omikuji-btn .omikuji-lbl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 246, 220, 0.16);
+  border: 1px solid rgba(233, 196, 106, 0.7);
+  font-size: 11px;
+}
+.home-omikuji-btn .omikuji-tag {
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.home-omikuji-btn.hidden {
+  display: none;
+}
+@keyframes omikujiSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.omikuji-card {
+  max-width: 320px;
+  text-align: center;
+}
+.omikuji-body {
+  padding: 10px 6px 14px;
+}
+.omikuji-rank {
+  display: inline-block;
+  padding: 6px 20px;
+  margin-bottom: 10px;
+  border: 2px solid #b8232c;
+  border-radius: 6px;
+  color: #b8232c;
+  background: rgba(184, 35, 44, 0.08);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.omikuji-poem {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #3a2a1a;
+}
+.omikuji-reward {
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(184, 35, 44, 0.1);
+  color: #8f1d24;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.omikuji-cat {
+  margin: 0;
+  font-size: 12.5px;
+  color: #5c4938;
+}
+.omikuji-ok-btn {
+  width: 100%;
+}
+
+/* 7. Board Sumimaru Eager & Celebrate */
+.board-sumimaru.sumi-eager {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 0 5px rgba(233, 196, 106, 0.75));
+  animation: catEagerBounce 1.1s ease-in-out infinite;
+}
+@keyframes catEagerBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2.5px) scale(1.04); }
+}
+.board-sumimaru.sumi-celebrate {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: catCelebrateHop 0.75s ease-in-out infinite;
+}
+@keyframes catCelebrateHop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-6px) rotate(-5deg) scale(1.06); }
+  65% { transform: translateY(-2px) rotate(5deg) scale(1.04); }
+}
+
+/* =========================================================
+   2026-12-18: Audience & Sumimaru Companionship Upgrades
+   ========================================================= */
+/* 1. Visual Combo Ripple on Fuda Stamp */
+.fuda-combo-ring {
+  fill: none;
+  stroke: #f3c969;
+  stroke-width: 2.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fudaComboRing 0.58s ease-out forwards;
+}
+@keyframes fudaComboRing {
+  0% { opacity: 0.95; transform: scale(0.75); stroke-width: 3.2; }
+  100% { opacity: 0; transform: scale(1.52); stroke-width: 0.8; }
+}
+.fuda-combo-txt {
+  fill: #ffe29a;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 800;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #241812;
+  stroke-width: 3px;
+  animation: fudaComboRise 0.72s ease-out forwards;
+}
+@keyframes fudaComboRise {
+  0% { opacity: 0; transform: translateY(2px) scale(0.85); }
+  25% { opacity: 1; transform: translateY(-4px) scale(1.08); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.95); }
+}
+
+/* 5. Autonomous Idle Dozing (Zzz) */
+.cat-zzz {
+  display: none;
+  position: absolute;
+  right: 8px;
+  top: -10px;
+  z-index: 8;
+  font-family: var(--hand);
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffe29a;
+  text-shadow: 0 1px 4px rgba(10, 14, 24, 0.85);
+  pointer-events: none;
+}
+.home-cat.is-dozing .cat-zzz {
+  display: block;
+  animation: catZzzFloat 2.4s ease-in-out infinite;
+}
+.home-cat.is-dozing .sumimaru-eyes {
+  transform-origin: 50% 34%;
+  transform: scaleY(0.18);
+  transition: transform 0.28s ease;
+}
+@keyframes catZzzFloat {
+  0%, 100% { opacity: 0.35; transform: translate(0, 0) scale(0.9); }
+  50% { opacity: 1; transform: translate(5px, -8px) scale(1.08); }
+}
+
+/* 6. Custom Player Name in Settings */
+.name-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.name-input {
+  width: 68px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(233, 196, 106, 0.45);
+  background: rgba(14, 19, 31, 0.85);
+  color: #fff6dc;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* 7. Bond Attitude Line */
+.cfp-mood {
+  margin: 6px 0 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(233, 196, 106, 0.12);
+  color: #ffe29a;
+  font-size: 11px;
+  line-height: 1.4;
+}

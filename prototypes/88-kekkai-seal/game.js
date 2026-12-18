@@ -28,6 +28,7 @@
   const PROLOGUE_KEY = 'kekkai_seal_prologue_seen_v1';
   const META_KEY = 'kekkai_seal_meta_v1';
   const STORY_SEEN_KEY = 'kekkai_seal_story_seen_v1'; // 已看過的章節序章與關卡開場
+  const DRAFT_KEY = 'kekkai_seal_draft_v1'; // 主線與每日急件的盤面暫存
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PAD = 24;
@@ -173,6 +174,7 @@
   const LICENSE_LOOKS = ['shiju', 'menkyo'];
   // 直購勾玉（消耗型，可重複買）：一律 NT$1 換 20 勾玉，price 是商店還沒回報當地價格時的預設顯示
   const MAGATAMA_PER_NTD = 20;
+  const PAID_TOKENS_MAX = 30;
   const MAGATAMA_PACKS = [30, 90, 150, 300].map((ntd) => ({
     sku: `magatama_${ntd * MAGATAMA_PER_NTD}`,
     amount: ntd * MAGATAMA_PER_NTD,
@@ -267,12 +269,27 @@
   const homeCaseCat = document.getElementById('homeCaseCat');
   const homeCatBubble = document.getElementById('homeCatBubble');
   const homeCatFurniture = document.getElementById('homeCatFurniture');
+  const homeCatGift = document.getElementById('homeCatGift');
+  const homeTrophies = document.getElementById('homeTrophies');
+  const homeYokaiPeek = document.getElementById('homeYokaiPeek');
+  const homeOmikujiBtn = document.getElementById('homeOmikujiBtn');
+  const omikujiOverlay = document.getElementById('omikujiOverlay');
+  const omikujiRank = document.getElementById('omikujiRank');
+  const omikujiPoem = document.getElementById('omikujiPoem');
+  const omikujiReward = document.getElementById('omikujiReward');
+  const omikujiCat = document.getElementById('omikujiCat');
+  const closeOmikujiBtn = document.getElementById('closeOmikujiBtn');
+  const omikujiOkBtn = document.getElementById('omikujiOkBtn');
+  const guideBtn = document.getElementById('guideBtn');
+  const playerNameInput = document.getElementById('playerNameInput');
+  const savePlayerNameBtn = document.getElementById('savePlayerNameBtn');
   const homeCatTray = document.getElementById('homeCatTray');
   const catBondPill = document.getElementById('catBondPill');
   const catFeedPop = document.getElementById('catFeedPop');
   const homeCaseTitle = document.getElementById('homeCaseTitle');
   const homeNextThumb = document.getElementById('homeNextThumb');
   const homeCaseProg = document.getElementById('homeCaseProg');
+  const homeNextGoal = document.getElementById('homeNextGoal');
   const homeGearBtn = document.getElementById('homeGearBtn');
   const homeSettings = document.getElementById('homeSettings');
   const homeModeRow = document.getElementById('homeModeRow');
@@ -367,14 +384,17 @@
   const yokaiRuleText = document.getElementById('yokaiRuleText');
   const boardSvg = document.getElementById('boardSvg');
   const hintToast = document.getElementById('hintToast');
+  const globalToast = document.getElementById('globalToast');
 
   const playToolbar = document.getElementById('playToolbar');
   const victoryToolbar = document.getElementById('victoryToolbar');
   const victoryBannerText = document.getElementById('victoryBannerText');
+  const undoBtn = document.getElementById('undoBtn');
   const hintBtn = document.getElementById('hintBtn');
   const castBtn = document.getElementById('castBtn');
 
   const victoryReplayBtn = document.getElementById('victoryReplayBtn');
+  const shareDailyBtn = document.getElementById('shareDailyBtn');
   const openLoreBtn = document.getElementById('openLoreBtn');
   const nextInlineBtn = document.getElementById('nextInlineBtn');
 
@@ -406,8 +426,36 @@
   let brushMode = 'ink'; // 'ink' = 塗封印／安全；'memo' = 下記號
   let spiritPower = 3;
   let isWon = false;
+  let undoStack = [];
+  let strokeBeforeGrid = null;
+  let strokeDirty = false;
+  let dragStartedOnCat = false;
+  let appearCardActive = false;
+  let lastProgressAt = Date.now();
+  let stuckNudged = false;
   let clearedSet = loadCleared();
   let meta = loadMeta();
+  const reunionDays = meta.lastVisitAt ? Math.floor((Date.now() - meta.lastVisitAt) / 86400000) : 0;
+  let reunionShown = false;
+  let timeGreetingShown = false;
+  let stageStartAt = 0;
+  let stageUndoCount = 0;
+  let stageCircledSumimaru = false;
+  let lastStageMemory = null;
+  let talismanCombo = 0;
+  let talismanComboAt = 0;
+  let wasSealReady = false;
+  let guideClueKey = null;
+  let guideClueTimer = null;
+  let consecutiveCastFails = 0;
+  let activePeekYokai = null;
+  let pawSaveNoticeLeft = null;
+  let homeIdleTimer = null;
+  let isCatDozing = false;
+  let lastClueTapKey = '';
+  let lastClueTapAt = 0;
+  meta.lastVisitAt = Date.now();
+  saveMeta();
   migrateLegacyProgress();
   // 御朱印帳是後來加的：舊存檔至少補上最後一次蓋印的那天
   if (!meta.daily.history || typeof meta.daily.history !== 'object') meta.daily.history = {};
@@ -521,8 +569,8 @@
       magatama: 0,
       shrine: { stele: 0, shoin: 0, kura: 0, ema: 0 },
       items: { revive: 0, katashiro: 0, kagami: 0, shio: 0, dango: 0, catnip: 0 },
-      cat: { bond: 0, pets: 0, fed: 0, buff: null },
-      daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [] },
+      cat: { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '', peekDate: '', peekCount: 0 },
+      daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [], pawSavesMonth: '', pawSavesUsed: 0 },
       // lamps：曾點亮到第幾盞（決定可選的出發點）；paid：今天哪幾夜領過；run：走到一半的那一趟（night.js 的狀態）
       // tier：開放到幾更；partnerLamps：跟每隻搭檔點過幾盞燈；fuStat：夜符解鎖進度；fuSeen：帶過哪些夜符
       endless: { best: 0, lamps: 0, dawns: 0, lastStart: 1, paidDate: '', paid: [], run: null, tier: 1, tierDawn: [], lastTier: 1, lastPartner: null, partnerLamps: {}, fuStat: {}, fuSeen: [] },
@@ -535,7 +583,11 @@
       look: { thread: 'shu', stamp: 'fu', paper: 'ai', fuda: 'fd_shiro', fx: 'fx_none', moon: 'mn_full', shide: 'sd_shiro', bgm: 'bg_home', catAcc: 'acc_none', catFurn: 'furn_none', furnPos: {}, paperCat: 'pc_classic', owned: ['shu', 'fu', 'ai'] },
       gaiden: [],
       clients: [], // 已領過謝禮的委託人
-      perks: { noAds: false }
+      perks: { noAds: false },
+      paidTokens: [], // 已入帳的勾玉交易代碼（最近 30 筆），補發時用來去重
+      lastVisitAt: 0,
+      omikuji: { date: '', rank: '', buff: '', used: false },
+      playerName: ''
     };
     try {
       const raw = localStorage.getItem(META_KEY);
@@ -570,7 +622,11 @@
         },
         gaiden: Array.isArray(parsed.gaiden) ? parsed.gaiden : [],
         clients: Array.isArray(parsed.clients) ? parsed.clients : [],
-        perks: { noAds: !!(parsed.perks && parsed.perks.noAds) }
+        perks: { noAds: !!(parsed.perks && parsed.perks.noAds) },
+        paidTokens: Array.isArray(parsed.paidTokens) ? parsed.paidTokens.slice(-PAID_TOKENS_MAX) : [],
+        lastVisitAt: Number(parsed.lastVisitAt) || 0,
+        omikuji: { ...def.omikuji, ...(parsed.omikuji || {}) },
+        playerName: String(parsed.playerName || '').trim().slice(0, 6)
       };
     } catch {
       return def;
@@ -624,7 +680,8 @@
     // 前 5 話還在學規則：天眼通不限次數
     if (isStoryMode() && currentLevelIdx < 5) return 99;
     const extra = (buff && buff.left > 0 && (buff.type === 'freeHint' || buff.type === 'double')) ? 1 : 0;
-    return BASE_FREE_HINTS + extra + (isEndlessMode ? endlessRun.night.freeHint || 0 : 0);
+    const omikujiExtra = (meta.omikuji && meta.omikuji.date === getTodayKey() && meta.omikuji.buff === 'extraHint') ? 1 : 0;
+    return BASE_FREE_HINTS + extra + omikujiExtra + (isEndlessMode ? endlessRun.night.freeHint || 0 : 0);
   }
 
   function getCatBondInfo() {
@@ -695,16 +752,40 @@
     return 0;
   }
 
+  function checkDailyPawSave() {
+    if (!dailyUnlocked() || !(meta.daily.streak > 0)) return;
+    const today = getTodayKey();
+    const yesterday = Daily.previousDateKey(today);
+    const twoDaysAgo = Daily.previousDateKey(yesterday);
+    const ym = today.slice(0, 7);
+    if (meta.daily.pawSavesMonth !== ym) {
+      meta.daily.pawSavesMonth = ym;
+      meta.daily.pawSavesUsed = 0;
+    }
+    if (meta.daily.lastDate === twoDaysAgo && (meta.daily.pawSavesUsed || 0) < 2) {
+      meta.daily.pawSavesUsed = (meta.daily.pawSavesUsed || 0) + 1;
+      meta.daily.lastDate = yesterday;
+      if (!meta.daily.history || typeof meta.daily.history !== 'object') meta.daily.history = {};
+      if (!meta.daily.history[yesterday]) meta.daily.history[yesterday] = 1;
+      pawSaveNoticeLeft = Math.max(0, 2 - meta.daily.pawSavesUsed);
+      saveMeta();
+    }
+  }
+
   /** 第 idx 關是否已解鎖：第一關永遠開放，其餘要先通過前一關。
    *  已通過的關卡一律開放（後來插進中間的新關卡，不會把舊存檔已破的關卡鎖回去） */
   function isLevelUnlocked(idx) {
     return idx <= 0 || clearedSet.has(LEVELS[idx].id) || clearedSet.has(LEVELS[idx - 1].id);
   }
 
-  /** 每日急件與無盡委託在卷一結束後開放（先學會基本規則） */
-  const SIDE_MODES_UNLOCK_IDX = 9;
-  function sideModesUnlocked() {
-    return LEVELS[SIDE_MODES_UNLOCK_IDX] ? clearedSet.has(LEVELS[SIDE_MODES_UNLOCK_IDX].id) : true;
+  /** 每日急件在第 3 話結案後開放；無盡委託在卷一結案後開放 */
+  const DAILY_UNLOCK_IDX = 2;
+  const NIGHT_UNLOCK_IDX = 9;
+  function dailyUnlocked() {
+    return LEVELS[DAILY_UNLOCK_IDX] ? clearedSet.has(LEVELS[DAILY_UNLOCK_IDX].id) : true;
+  }
+  function nightUnlocked() {
+    return LEVELS[NIGHT_UNLOCK_IDX] ? clearedSet.has(LEVELS[NIGHT_UNLOCK_IDX].id) : true;
   }
 
   const endlessCache = new Map(); // 岔路要先看兩邊的題目，最近幾題留著
@@ -945,10 +1026,10 @@
       }
     }
 
-    if (totalEdges === 0) return { hasEdges: false, singleLoop: false, adj };
+    if (totalEdges === 0) return { hasEdges: false, singleLoop: false, hasKnot: false, adj };
 
     for (const neighbors of adj.values()) {
-      if (neighbors.length !== 2) return { hasEdges: true, singleLoop: false, adj };
+      if (neighbors.length !== 2) return { hasEdges: true, singleLoop: false, hasKnot: true, adj };
     }
 
     const start = adj.keys().next().value;
@@ -965,7 +1046,7 @@
       }
     }
 
-    return { hasEdges: true, singleLoop: visited.size === adj.size, adj };
+    return { hasEdges: true, singleLoop: visited.size === adj.size, hasKnot: false, adj };
   }
 
   /** 每日急件與夜巡：發動前不透露對錯（符紙、妖術、按鈕都不提示），失誤才有份量 */
@@ -977,7 +1058,36 @@
     const lvl = activeLevel;
     const { rows, cols } = lvl;
     const { H, V } = extractBoundary(grid, rows, cols);
-    const { hasEdges, singleLoop, adj } = checkSingleSimpleLoop(H, V, rows, cols);
+    const { hasEdges, singleLoop, hasKnot, adj } = checkSingleSimpleLoop(H, V, rows, cols);
+
+    // 找出被紅線完全圍在裡面的「未圈格子」（洞）
+    const outsideVisited = Array.from({ length: rows }, () => Array(cols).fill(false));
+    const outQueue = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if ((r === 0 || r === rows - 1 || c === 0 || c === cols - 1) && grid[r][c] !== 1) {
+          outsideVisited[r][c] = true;
+          outQueue.push([r, c]);
+        }
+      }
+    }
+    for (let qi = 0; qi < outQueue.length; qi++) {
+      const [cr, cc] = outQueue[qi];
+      for (const [nr, nc] of [[cr - 1, cc], [cr + 1, cc], [cr, cc - 1], [cr, cc + 1]]) {
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !outsideVisited[nr][nc] && grid[nr][nc] !== 1) {
+          outsideVisited[nr][nc] = true;
+          outQueue.push([nr, nc]);
+        }
+      }
+    }
+    const enclosedCells = new Set();
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (grid[r][c] !== 1 && !outsideVisited[r][c]) enclosedCells.add(`${r},${c}`);
+      }
+    }
+    const hasHole = enclosedCells.size > 0;
+    const loopIssue = !hasEdges || singleLoop ? null : (hasKnot ? 'knot' : (hasHole ? 'hole' : 'split'));
 
     const badCells = new Set();
 
@@ -1011,7 +1121,9 @@
     }
 
     const trappedCats = (lvl.cats || []).filter(([r, c]) => grid[r][c] === 1);
+    const enclosedCats = (lvl.cats || []).filter(([r, c]) => enclosedCells.has(`${r},${c}`));
     trappedCats.forEach(([r, c]) => badCells.add(`${r},${c}`));
+    enclosedCats.forEach(([r, c]) => badCells.add(`${r},${c}`));
 
     let toriiBroken = false;
     for (const e of lvl.fixedEdges || []) {
@@ -1076,7 +1188,22 @@
     } else if (!hasEdges) {
       statusText = '紅線未拉・妖怪在偷笑';
     } else if (!singleLoop) {
-      statusText = '還沒連成一塊';
+      if (enclosedCats.length > 0) {
+        const firstCat = (lvl.cats || [])[0];
+        const meEnclosed = firstCat && enclosedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
+        statusText = meEnclosed ? '墨丸被圍住了' : '式神被圍住了';
+      } else if (loopIssue === 'knot') {
+        statusText = '紅線打結了';
+      } else if (loopIssue === 'hole') {
+        statusText = '結界中間有洞';
+      } else {
+        statusText = '還沒連成一塊';
+      }
+      statusClass = 'warn';
+    } else if (!catsOk) {
+      const firstCat = (lvl.cats || [])[0];
+      const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
+      statusText = meTrapped ? '把墨丸圈進去了…' : '把式神圈進去了';
       statusClass = 'warn';
     } else {
       statusText = '已連成一塊';
@@ -1085,21 +1212,36 @@
     // 數字就是「封印符」：每張符都生效，結界才成立。
     // 進度直接顯示出來，讓玩家知道光圈住妖怪還不夠。
     if (!isWon && !isBlindCast() && hasEdges && talismanTotal > 0) {
-      statusText = singleLoop
-        ? `已連成一塊・符紙 ${talismanOk}／${talismanTotal}`
-        : `還沒連成一塊・符紙 ${talismanOk}／${talismanTotal}`;
+      const firstCat = (lvl.cats || [])[0];
+      const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
+      const loopTag = !singleLoop
+        ? (enclosedCats.length > 0 ? '貓被圍住了' : (loopIssue === 'knot' ? '紅線打結了' : (loopIssue === 'hole' ? '中間有洞' : '還沒連成一塊')))
+        : (!catsOk ? (meTrapped ? '圈到墨丸了' : '圈到式神了') : '已連成一塊');
+      statusText = `${loopTag}・符紙 ${talismanOk}／${talismanTotal}`;
     }
 
     // 發動失敗時才使用的原因說明
     if (!hasEdges) {
       failReason = '線都還沒拉，你要用空氣封印嗎？先點格子圈起來。';
     } else if (!singleLoop) {
-      failReason = '圈起來的格子要連成一塊：中間不能有洞，也不能只有角碰到角。';
+      if (enclosedCats.length > 0) {
+        const firstCat = (lvl.cats || [])[0];
+        const meEnclosed = firstCat && enclosedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
+        failReason = meEnclosed
+          ? '墨丸：「……你把我圍在紅線裡面了。快開個口放我出去。」'
+          : '我的貓形式神被你圍在洞裡出不來了！紙貓要留在紅線外面。';
+      } else if (loopIssue === 'knot') {
+        failReason = '紅線在轉角打結了（不能只有角碰到角），把打結處拉順或補滿。';
+      } else if (loopIssue === 'hole') {
+        failReason = '結界中間挖出洞了，圈起來的格子要包成實心的一整塊。';
+      } else {
+        failReason = '圈起來的格子分成好幾塊了，要連成一整塊。';
+      }
     } else if (!catsOk) {
       const firstCat = (lvl.cats || [])[0];
       const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
       failReason = meTrapped
-        ? '喂！我也被你圈進去了！黑貓（避）要留在線外。'
+        ? '墨丸：「……你還真的發動了？我不是妖怪，快把紅線拿開！」'
         : '我的貓形式神被你封進去了！紙貓跟我一樣，要留在線外。';
     } else if (!spiritsOk) {
       failReason = lvl.yokai2
@@ -1127,7 +1269,7 @@
       statusClass = 'ready';
     }
     return {
-      H, V, adj, hasEdges, singleLoop, solved,
+      H, V, adj, hasEdges, singleLoop, loopIssue, enclosedCells, enclosedCats, trappedCats, solved,
       spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken,
       talismanOk, talismanTotal,
       statusText, statusClass, failReason, badCells
@@ -1153,6 +1295,7 @@
 
   /** mode：false＝章節關、true＝每日急件、'endless'＝無盡委託 */
   function loadLevel(idx, mode = false) {
+    closeAllModals();
     isDailyMode = mode === true;
     isEndlessMode = mode === 'endless';
     isCatalogMode = mode === 'catalog';
@@ -1176,11 +1319,11 @@
     const lvl = activeLevel;
     setupCoach(lvl);
     grid = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
-    // 妖怪一定在圈內、墨丸一定在圈外：開局就幫玩家定好，不必再點
+    // 妖怪一定在圈內、墨丸預設在圈外（但玩家仍可手動圈到觸發反應）
     for (let r = 0; r < lvl.rows; r++) {
       for (let c = 0; c < lvl.cols; c++) {
-        const lv = lockedCellVal(lvl, r, c);
-        if (lv) grid[r][c] = lv;
+        const dv = defaultCellVal(lvl, r, c);
+        if (dv) grid[r][c] = dv;
       }
     }
     marks = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
@@ -1220,9 +1363,28 @@
     }
     isWon = false;
     errorFlashCells = new Set();
+    undoStack = [];
+    strokeBeforeGrid = null;
+    strokeDirty = false;
+    lastProgressAt = Date.now();
+    stuckNudged = false;
+    stageStartAt = Date.now();
+    stageUndoCount = 0;
+    stageCircledSumimaru = false;
+    talismanCombo = 0;
+    talismanComboAt = 0;
+    wasSealReady = false;
+    guideClueKey = null;
+    clearTimeout(guideClueTimer);
+    consecutiveCastFails = 0;
+    if (guideBtn) guideBtn.classList.toggle('hidden', isDrill() || isBlindCast());
+    if (hintBtn) hintBtn.classList.remove('stuck-glow');
+    if (shareDailyBtn) shareDailyBtn.classList.add('hidden');
+    if (!isEndlessMode && !isDrill() && !isCatalogMode) restoreBoardDraft();
+    updateUndoBtn();
 
     document.body.classList.remove('purified-mode');
-    appShell.classList.remove('purified', 'loop-resonant');
+    appShell.classList.remove('purified', 'loop-resonant', 'seal-ready-board');
     victoryOverlay.classList.remove('open');
     failOverlay.classList.remove('open');
     closeNightResult();
@@ -1249,6 +1411,13 @@
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
+    } else if (isEndlessMode && endlessRun && endlessRun.partner && endlessRun.partner.id === 'nekomata' && !endlessRun.night.odd && !endlessRun.night.grid) {
+      const banter = [
+        '貓又：「別跟太緊啊黑貓，今晚的燈歸我點。」／墨丸：「誰跟妳一樣毛躁！別拖本貓後腿！」',
+        '墨丸：「喂，雙尾的前輩，這條巷子的妖氣往左飄喔。」／貓又：「用不著你提醒，小鬼。」'
+      ];
+      catDialogueText.textContent = banter[endlessRun.stage % banter.length];
+      catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (isEndlessMode && endlessRun.night.odd && !endlessRun.night.grid) {
       const odd = Night.ODD_BY_ID[endlessRun.night.odd];
       catDialogueText.textContent = `「${odd.name}：${odd.desc}。」`;
@@ -1262,6 +1431,14 @@
       localStorage.setItem(SEAL_SEEN_KEY, '1');
       catDialogueText.textContent = '「每日急件改成蓋朱印了。發動失敗、用天眼通都算一次失誤：零失誤三枚，兩次以內兩枚，再多就一枚。只算今天第一次封印，退出重來也照樣記帳喔。」';
       catDialogueBar.classList.remove('hidden', 'collapsed');
+    } else if (!isDailyMode && !isEndlessMode && !isDrill() && ((lvl.chapter === 4) || (lvl.yokai && ['kasa', 'mokugyo', 'kotofurunushi', 'ungaikyo', 'chochin', 'bakezori', 'kameosa'].includes(lvl.yokai.id)))) {
+      const eraLines = [
+        '「七十年前連這東西都還算新的，現在怎麼全變成付喪神了……」',
+        '「老物件住久了就會長出脾氣，這點倒是七十年都沒變。」'
+      ];
+      catDialogueText.textContent = eraLines[(lvl.id || 0) % eraLines.length];
+      catDialogueBar.classList.remove('hidden');
+      catDialogueBar.classList.add('collapsed');
     } else {
       catDialogueBar.classList.add('hidden');
     }
@@ -1270,10 +1447,12 @@
     if (ruleList.length) {
       const yRank = yInfo ? yInfo.rank : '';
       ruleBarExpanded = false;
+      yokaiRuleBar.classList.remove('expanded');
       setRuleBarText(ruleList.map((x) => x.rule), '');
       yokaiRuleBar.classList.toggle('great', yRank === '大妖' || ruleList.length > 1);
       yokaiRuleBar.classList.remove('hidden');
     } else {
+      yokaiRuleBar.classList.remove('expanded');
       yokaiRuleBar.classList.add('hidden');
     }
 
@@ -1282,14 +1461,17 @@
     if (Audio && typeof Audio.setBgmTrack === 'function') {
       Audio.setBgmTrack(pickStageBgm(lvl));
     }
+
+    // 換到新的關卡才播放妖怪現身（重置、重玩不播）；先播現身卡再顯示教學引導
+    const willShowAppear = !isDrill() && lvl.id !== lastAppearId && !!(lvl.yokai && YOKAI_BY_ID[lvl.yokai.id]);
+    appearCardActive = willShowAppear;
     renderBoard();
 
-    // 換到新的關卡才播放妖怪現身（重置、重玩不播）
-    if (isDrill()) {
-      hideYokaiAppear();
-    } else if (lvl.id !== lastAppearId) {
+    if (willShowAppear) {
       lastAppearId = lvl.id;
       showYokaiAppear(lvl);
+    } else {
+      hideYokaiAppear();
     }
   }
 
@@ -1298,7 +1480,8 @@
 
   /** 妖怪現身卡：大圖、名號、一句台詞；點一下或 2.2 秒後消失 */
   function showYokaiAppear(lvl) {
-    hideYokaiAppear();
+    hideYokaiAppear(true);
+    appearCardActive = true;
     const y = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
     if (!y) return;
     const y2 = lvl.yokai2 ? YOKAI_BY_ID[lvl.yokai2.id] : null;
@@ -1357,12 +1540,15 @@
     appearTimer = setTimeout(hideYokaiAppear, 5200);
   }
 
-  function hideYokaiAppear() {
+  function hideYokaiAppear(silent = false) {
     clearTimeout(appearTimer);
+    const wasActive = appearCardActive;
+    appearCardActive = false;
     boardWrap.querySelectorAll('.yokai-appear').forEach((n) => {
       n.classList.add('leaving');
       setTimeout(() => n.remove(), 260);
     });
+    if (!silent && wasActive && activeLevel) renderBoard();
   }
 
   // =========================================================
@@ -1521,7 +1707,12 @@
     const list = Solver.getRuleList(activeLevel);
     if (!list.length) return;
     ruleBarExpanded = !ruleBarExpanded;
+    yokaiRuleBar.classList.toggle('expanded', ruleBarExpanded);
     setRuleBarText(list.map((x) => x.rule));
+    if (ruleBarExpanded) {
+      const r0 = list[0].rule;
+      showHintToast(`妖術提醒：「${r0.name}」— ${r0.short || r0.desc}`);
+    }
   });
   catDialogueBar.addEventListener('click', () => catDialogueBar.classList.toggle('collapsed'));
 
@@ -1537,19 +1728,36 @@
     const height = rows * CELL + PAD * 2;
     boardSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     boardSvg.innerHTML = '';
+    let freshStamps = 0;
+    const freshClueCoords = [];
 
     const evalRes = evaluateBoard();
-    const { H, V, adj, hasEdges, singleLoop, solved, spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken, talismanOk, talismanTotal, statusText, statusClass } = evalRes;
+    const { H, V, adj, hasEdges, singleLoop, loopIssue, enclosedCells, enclosedCats, trappedCats, solved, spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken, talismanOk, talismanTotal, statusText, statusClass } = evalRes;
     statusPill.textContent = statusText;
     statusPill.className = `status-pill ${statusClass}`;
     const castOk = !isWon && (!isDrill() || drillGoalMet());
     castBtn.classList.toggle('loop-ready', hasEdges && singleLoop && castOk);
     const blind = isBlindCast();
-    castBtn.classList.toggle('seal-ready', solved && castOk && !blind);
+    const isSealReadyNow = solved && castOk && !blind;
+    castBtn.classList.toggle('seal-ready', isSealReadyNow);
     appShell.classList.toggle('loop-resonant', hasEdges && singleLoop);
+    appShell.classList.toggle('seal-ready-board', isSealReadyNow);
+    if (isSealReadyNow && !wasSealReady && rippleCell) {
+      if (Audio && Audio.playSealReady) Audio.playSealReady();
+      triggerHaptic([12, 24, 14]);
+    }
+    wasSealReady = isSealReadyNow;
     if (sealChecklist) sealChecklist.classList.toggle('hidden', blind);
     if (sealChecklist && !blind) {
-      const pills = [{ lbl: '連成一塊', ok: hasEdges && singleLoop }];
+      const loopLbl = !hasEdges || singleLoop
+        ? '連成一塊'
+        : (loopIssue === 'knot' ? '繩不打結' : (loopIssue === 'hole' ? '中間無洞' : '連成一塊'));
+      const pills = [{ lbl: loopLbl, ok: hasEdges && singleLoop }];
+      if ((lvl.cats || []).length > 0 && (!catsOk || enclosedCats.length > 0)) {
+        const firstCat = (lvl.cats || [])[0];
+        const meAnyTrapped = firstCat && (trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]) || enclosedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]));
+        pills.push({ lbl: meAnyTrapped ? '別圈墨丸' : '別圈式神', ok: false });
+      }
       if (talismanTotal > 0) pills.push({ lbl: `符紙 ${talismanOk}/${talismanTotal}`, ok: cluesOk });
       if (Solver.getRuleList(lvl).length) pills.push({ lbl: '妖術', ok: !ruleBroken });
       if ((lvl.links || []).length) pills.push({ lbl: '紅繩', ok: !linkBroken });
@@ -1735,9 +1943,18 @@
         if (catSet.has(`${r},${c}`)) {
           const first = (lvl.cats || [])[0];
           const isSumimaru = first && first[0] === r && first[1] === c;
-          cellGroup.appendChild(isSumimaru
-            ? createCatIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol)
-            : createPaperCatIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol));
+          const catTrapped = st === 1 || enclosedCells.has(`${r},${c}`);
+          const catPoked = pokedCatKey === `${r},${c}`;
+          const catNode = isSumimaru
+            ? createCatIcon(x + CELL / 2, y + CELL / 2, catTrapped, vermCol, goldCol, bgShellCol, catPoked)
+            : createPaperCatIcon(x + CELL / 2, y + CELL / 2, catTrapped, vermCol, goldCol, bgShellCol, catPoked);
+          if (isSumimaru) {
+            const sumiEager = !isWon && !blind && talismanTotal > 0 && talismanOk > 0 && (talismanTotal - talismanOk) <= 2 && !catTrapped;
+            const sumiInner = catNode.querySelector('.board-sumimaru') || catNode;
+            sumiInner.classList.toggle('sumi-eager', sumiEager);
+            sumiInner.classList.toggle('sumi-celebrate', isWon);
+          }
+          cellGroup.appendChild(catNode);
         }
 
         // Clue numbers & Fox-mask liar
@@ -1764,6 +1981,11 @@
           // 數字寫在符紙上：符紙要吸到剛好這麼多條紅線才會生效（蓋上朱印）
           const fudaKey = `${lvl.id}:${r},${c}`;
           const fresh = clueCls === 'clue-satisfied' && !fudaStampedPrev.has(fudaKey);
+          if (fresh && rippleCell) {
+            triggerHaptic(10);
+            freshStamps++;
+            freshClueCoords.push({ x: x + CELL / 2, y: y + CELL / 2 });
+          }
           if (clueCls === 'clue-satisfied') fudaStampedNow.add(fudaKey);
           const tiltAngle = (((r * 11 + c * 17 + (Number(lvl.id) || 1) * 5) % 13) - 6) * 0.5; // 每日／夜巡的 id 是字串，當成 1
           const fudaWrap = createSvgEl('g', {
@@ -1801,6 +2023,12 @@
               class: 'clue-strike', 'pointer-events': 'none'
             }));
           }
+          if (guideClueKey === `${r},${c}` && !isWon) {
+            cellGroup.appendChild(createSvgEl('rect', {
+              x: x + 3, y: y + 3, width: CELL - 6, height: CELL - 6, rx: 6,
+              class: 'clue-guide-ring', 'pointer-events': 'none'
+            }));
+          }
         }
       }
     }
@@ -1818,6 +2046,14 @@
     }
     boardSvg.appendChild(inkGridGroup);
     fudaStampedPrev = fudaStampedNow;
+    if (freshStamps > 0 && rippleCell && !isWon && !blind) {
+      if (Date.now() - talismanComboAt > 2600) talismanCombo = 0;
+      talismanComboAt = Date.now();
+      if (Audio && Audio.playTalismanChime) Audio.playTalismanChime(talismanCombo);
+      spawnTalismanRipple(freshClueCoords, talismanCombo + 1);
+      if (talismanCombo >= 2) triggerHaptic([12, 20, 14]);
+      talismanCombo = Math.min(6, talismanCombo + 1);
+    }
 
     // 結緣符：紅繩相連的兩格同內同外；斷緣符：繩子中間斷開，兩格一內一外
     if ((lvl.links || []).length) {
@@ -2264,14 +2500,30 @@
     }
     boardSvg.appendChild(toriiGroup);
 
-    // 教學框：框出現在講的那幾格、那幾條邊
+    // 教學框：observe＝青色觀察框、rings＝黃色可點擊目標框、edges＝邊提示
     const coach = updateCoachUI(evalRes) || (lookCell && { rings: [lookCell] });
     if (coach) {
-      for (const [tr, tc] of coach.rings || []) {
+      for (const [tr, tc] of coach.observe || []) {
         boardSvg.appendChild(createSvgEl('rect', {
           x: PAD + tc * CELL + 3, y: PAD + tr * CELL + 3, width: CELL - 6, height: CELL - 6, rx: 9,
+          class: 'tut-observe-ring', 'pointer-events': 'none'
+        }));
+      }
+      for (const [tr, tc] of coach.rings || []) {
+        const rx = PAD + tc * CELL + 3;
+        const ry = PAD + tr * CELL + 3;
+        boardSvg.appendChild(createSvgEl('rect', {
+          x: rx, y: ry, width: CELL - 6, height: CELL - 6, rx: 9,
           class: 'tut-cell-ring', 'pointer-events': 'none'
         }));
+        const tapG = createSvgEl('g', {
+          class: 'tut-tap-badge',
+          transform: `translate(${PAD + (tc + 1) * CELL - 12}, ${PAD + (tr + 1) * CELL - 12})`,
+          'pointer-events': 'none'
+        });
+        tapG.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 7.5, fill: '#ffd875', stroke: '#17100d', 'stroke-width': 1.6 }));
+        tapG.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 2.5, fill: '#17100d' }));
+        boardSvg.appendChild(tapG);
       }
       for (const e of coach.edges || []) {
         const { x1, y1, x2, y2 } = edgeCoords(e);
@@ -2357,40 +2609,34 @@
   // =========================================================
   // High-Detail Japanese Vector Symbols
   // =========================================================
+  const SUMI_OUTFITS = new Set(['acc_foxmask', 'acc_glasses', 'acc_kabuto', 'acc_nekomata', 'acc_raincoat', 'acc_ribbon']);
   function getSumimaruBodySrc(accId) {
-    if (accId === 'acc_raincoat' || accId === 'acc_ribbon' || accId === 'acc_foxmask' || accId === 'acc_glasses' || accId === 'acc_kabuto' || accId === 'acc_nekomata') {
-      return `assets/sumi_wear/sumimaru_body_${accId}.png`;
-    }
-    return 'assets/sumimaru_body_notail.png';
+    const key = SUMI_OUTFITS.has(accId) ? accId : 'acc_none';
+    return `assets/sumi_sprites/body_${key}.webp`;
   }
 
   function getSumimaruTailsSrc(accId) {
-    return accId === 'acc_nekomata' ? 'assets/sumi_wear/sumimaru_tails_nekomata.png' : 'assets/sumimaru_tails.png';
+    return accId === 'acc_nekomata'
+      ? 'assets/sumi_sprites/tails_nekomata.webp'
+      : 'assets/sumi_sprites/tails_default.webp';
   }
 
-  function getSumimaruPoseSrc(pose, accId) {
-    if (accId && accId !== 'acc_none') {
-      return `assets/sumi_wear/sumimaru_${pose}_${accId}.png`;
-    }
-    return `assets/sumimaru_${pose}.png`;
+  function getSumimaruPoseSheetSrc(accId) {
+    const key = SUMI_OUTFITS.has(accId) ? accId : 'acc_none';
+    return `assets/sumi_sprites/poses_${key}.webp`;
   }
 
   function syncSumimaruAccessories(overrideAccId) {
     const accId = overrideAccId || (meta && meta.look && meta.look.catAcc) || 'acc_none';
     const bodySrc = getSumimaruBodySrc(accId);
     const tailsSrc = getSumimaruTailsSrc(accId);
+    const sheetSrc = getSumimaruPoseSheetSrc(accId);
     document.querySelectorAll('[data-sumimaru-rig]').forEach((rig) => {
       const baseImg = rig.querySelector('.sumimaru-base');
       const tailsImg = rig.querySelector('.sumimaru-tails');
       if (baseImg && baseImg.getAttribute('src') !== bodySrc) baseImg.setAttribute('src', bodySrc);
       if (tailsImg && tailsImg.getAttribute('src') !== tailsSrc) tailsImg.setAttribute('src', tailsSrc);
-      ['stretch', 'sleep', 'crouch', 'jump'].forEach((pose) => {
-        const layerEl = rig.querySelector(`.sumi-pose-layer[data-pose="${pose}"]`);
-        if (!layerEl) return;
-        const imgEl = layerEl.tagName === 'IMG' ? layerEl : layerEl.querySelector('img');
-        const nextSrc = getSumimaruPoseSrc(pose, accId);
-        if (imgEl && imgEl.getAttribute('src') !== nextSrc) imgEl.setAttribute('src', nextSrc);
-      });
+      rig.style.setProperty('--sumi-pose-sheet', `url("${sheetSrc}")`);
       const layer = rig.querySelector('.sumimaru-acc-layer');
       if (layer && layer.innerHTML) layer.innerHTML = '';
       const tailLayer = rig.querySelector('.sumimaru-tail-acc');
@@ -2401,9 +2647,11 @@
 
   /** Black Cat (墨丸): twin tails, crimson collar + gold bell, 避 seal */
   let sumimaruBoardSeq = 0;
-  function createCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
+  let pokedCatKey = null;
+  let pokedCatTimer = null;
+  function createCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol, poked = false) {
     const outer = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
-    const g = createSvgEl('g', { class: 'board-sumimaru' });
+    const g = createSvgEl('g', { class: `board-sumimaru${warned ? ' is-annoyed' : ''}${poked ? ' cat-poked' : ''}` });
     outer.appendChild(g);
     if (warned) {
       g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, rx: 8, ry: 8, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
@@ -2437,8 +2685,9 @@
       height: 40,
       viewBox: '0 0 384 356',
       preserveAspectRatio: 'xMidYMid meet',
-      class: 'sumimaru-board-eyes',
-      'data-sumimaru-rig': `board-${uid}`
+      class: `sumimaru-board-eyes${warned ? ' mood-annoyed' : ''}`,
+      'data-sumimaru-rig': `board-${uid}`,
+      'pointer-events': 'none'
     });
     const defs = createSvgEl('defs');
     const clipL = createSvgEl('clipPath', { id: `sumiEyeL-b${uid}` });
@@ -2464,6 +2713,13 @@
     blinkG.appendChild(createSvgEl('ellipse', { cx: 151.5, cy: 111.5, rx: 26.5, ry: 16.5, transform: 'rotate(-8 151.5 111.5)', fill: '#514d4c' }));
     blinkG.appendChild(createSvgEl('path', { d: 'M129 113 Q151 122 173 109', fill: 'none', stroke: '#141210', 'stroke-width': 4.8, 'stroke-linecap': 'round' }));
     eyeSvg.appendChild(blinkG);
+    // 無言／微慍半閉眼皮（被圈進結界時）
+    const annoyG = createSvgEl('g', { class: 'sumi-annoy-g' });
+    annoyG.appendChild(createSvgEl('path', { d: 'M36 105 L86 109 L83 123 L38 119 Z', fill: '#514d4c' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M38 119 L82 123', fill: 'none', stroke: '#141210', 'stroke-width': 5.2, 'stroke-linecap': 'round' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M124 96 L178 92 L175 107 L127 111 Z', fill: '#514d4c' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M127 111 L175 107', fill: 'none', stroke: '#141210', 'stroke-width': 5.4, 'stroke-linecap': 'round' }));
+    eyeSvg.appendChild(annoyG);
     g.appendChild(eyeSvg);
     // 避 badge
     // 「避」：英文版換成 OUT，徽章跟著加寬
@@ -2474,6 +2730,15 @@
     lbl.setAttribute('data-no-i18n', '');
     lbl.textContent = avoidTxt;
     g.appendChild(lbl);
+    if (warned) {
+      const anger = createSvgEl('g', { class: 'cat-annoy-badge', transform: 'translate(15, -17)' });
+      anger.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 6.8, fill: '#fff6e6', stroke: vermCol, 'stroke-width': 1.2 }));
+      anger.appendChild(createSvgEl('path', {
+        d: 'M-4,-1.5 Q-1.5,-1.5 -1.5,-4 M1.5,-4 Q1.5,-1.5 4,-1.5 M-4,1.5 Q-1.5,1.5 -1.5,4 M1.5,4 Q1.5,1.5 4,1.5',
+        fill: 'none', stroke: vermCol, 'stroke-width': 1.6, 'stroke-linecap': 'round'
+      }));
+      g.appendChild(anger);
+    }
     return outer;
   }
 
@@ -2533,8 +2798,10 @@
   }
 
   /** 貓形式神：墨丸剪出來的紙貓，規則與墨丸相同（避） */
-  function createPaperCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
-    const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
+  function createPaperCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol, poked = false) {
+    const outer = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
+    const g = createSvgEl('g', { class: `board-paper-cat${warned ? ' is-trapped' : ''}${poked ? ' cat-poked' : ''}` });
+    outer.appendChild(g);
     if (warned) {
       g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, rx: 8, ry: 8, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
     }
@@ -2560,7 +2827,13 @@
       fill: paper, stroke: ink, 'stroke-width': 1.2, 'stroke-linejoin': 'round'
     }));
     // 眼睛、項圈與額上咒印
-    if (isCrooked) {
+    if (warned) {
+      g.appendChild(createSvgEl('circle', { cx: -4.2, cy: -6.5, r: 2.3, fill: '#fff', stroke: eyeCol, 'stroke-width': 1.2 }));
+      g.appendChild(createSvgEl('circle', { cx: -4.2, cy: -6.5, r: 0.9, fill: eyeCol }));
+      g.appendChild(createSvgEl('circle', { cx: 4.2, cy: -6.5, r: 2.3, fill: '#fff', stroke: eyeCol, 'stroke-width': 1.2 }));
+      g.appendChild(createSvgEl('circle', { cx: 4.2, cy: -6.5, r: 0.9, fill: eyeCol }));
+      g.appendChild(createSvgEl('path', { d: 'M12,-14 Q15,-10 12,-7 Q9,-10 12,-14 Z', fill: '#7de3f4', stroke: ink, 'stroke-width': 0.8 }));
+    } else if (isCrooked) {
       g.appendChild(createSvgEl('circle', { cx: -4, cy: -6.5, r: 1.4, fill: eyeCol }));
       g.appendChild(createSvgEl('path', { d: 'M3,-7.5 L6,-5.5 M6,-7.5 L3,-5.5', stroke: eyeCol, 'stroke-width': 1.2, 'stroke-linecap': 'round' }));
     } else {
@@ -2576,7 +2849,16 @@
     lbl.setAttribute('data-no-i18n', '');
     lbl.textContent = avoidTxt;
     g.appendChild(lbl);
-    return g;
+    if (warned) {
+      const panic = createSvgEl('g', { class: 'cat-panic-badge', transform: 'translate(16, -18)' });
+      panic.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 6.5, fill: vermCol, stroke: '#fff6e6', 'stroke-width': 1.2 }));
+      const pt = createSvgEl('text', { x: 0, y: 0.5, 'font-size': 9.5, 'font-weight': 900, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff6e6' });
+      pt.setAttribute('data-no-i18n', '');
+      pt.textContent = '!';
+      panic.appendChild(pt);
+      g.appendChild(panic);
+    }
+    return outer;
   }
 
   /** Kitsune Mask (狐面假數): angled fox mask + crimson eye streaks */
@@ -2688,10 +2970,19 @@
     return null;
   }
 
-  /** 開局就確定、不能改的格子：妖怪本體＝1（封印），墨丸＝2（圈外）；其他回傳 0 */
+  function isCatCell(lvl, r, c) {
+    return !!(lvl && (lvl.cats || []).some(([cr, cc]) => cr === r && cc === c));
+  }
+
+  /** 開局就確定、不能改的格子：妖怪本體＝1（封印）；貓格預設安全但可手動塗改 */
   function lockedCellVal(lvl, r, c) {
     if (yokaiAt(lvl, r, c)) return 1;
-    if ((lvl.cats || []).some(([cr, cc]) => cr === r && cc === c)) return 2;
+    return 0;
+  }
+
+  function defaultCellVal(lvl, r, c) {
+    if (yokaiAt(lvl, r, c)) return 1;
+    if (isCatCell(lvl, r, c)) return 2;
     return 0;
   }
 
@@ -2701,12 +2992,216 @@
 
   function getCellFromPointer(e) {
     const target = document.elementFromPoint(e.clientX, e.clientY);
-    if (!target) return null;
-    const r = target.getAttribute('data-r');
-    const c = target.getAttribute('data-c');
-    if (r === null || c === null) return null;
-    return { r: Number(r), c: Number(c) };
+    if (target) {
+      const r = target.getAttribute('data-r');
+      const c = target.getAttribute('data-c');
+      if (r !== null && c !== null) return { r: Number(r), c: Number(c) };
+    }
+    if (!boardSvg || !activeLevel) return null;
+    const rect = boardSvg.getBoundingClientRect();
+    const vb = boardSvg.viewBox && boardSvg.viewBox.baseVal;
+    if (!rect.width || !rect.height || !vb || !vb.width || !vb.height) return null;
+    const sx = ((e.clientX - rect.left) / rect.width) * vb.width;
+    const sy = ((e.clientY - rect.top) / rect.height) * vb.height;
+    const c = Math.floor((sx - PAD) / CELL);
+    const r = Math.floor((sy - PAD) / CELL);
+    if (r < 0 || r >= activeLevel.rows || c < 0 || c >= activeLevel.cols) return null;
+    return { r, c };
   }
+
+  function cloneGrid() {
+    return grid.map((row) => row.slice());
+  }
+
+  function hasPaintedNonDefault() {
+    if (!activeLevel || !grid.length) return false;
+    const lvl = activeLevel;
+    for (let r = 0; r < lvl.rows; r++) {
+      for (let c = 0; c < lvl.cols; c++) {
+        if (grid[r][c] !== defaultCellVal(lvl, r, c)) return true;
+      }
+    }
+    return false;
+  }
+
+  function updateUndoBtn() {
+    if (!undoBtn) return;
+    const canUndo = undoStack.length > 0;
+    const canReset = !isWon && hasPaintedNonDefault();
+    undoBtn.disabled = isWon || (!canUndo && !canReset);
+    undoBtn.classList.toggle('reset-only', !canUndo && canReset);
+  }
+
+  function pushUndo(snap) {
+    if (!snap) return;
+    undoStack.push(snap);
+    if (undoStack.length > 60) undoStack.shift();
+    updateUndoBtn();
+  }
+
+  function getDraftKey() {
+    if (!activeLevel || isDrill() || isEndlessMode || isCatalogMode) return null;
+    return isDailyMode ? `daily:${getTodayKey()}` : `story:${activeLevel.id}`;
+  }
+
+  function saveBoardDraft() {
+    const key = getDraftKey();
+    if (!key || isWon) return;
+    if (!hasPaintedNonDefault() && (!marks || marks.every((row) => row.every((v) => v === 0))) && !doneClues.size) {
+      clearBoardDraft(true);
+      return;
+    }
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        key,
+        rows: activeLevel.rows,
+        cols: activeLevel.cols,
+        grid,
+        marks,
+        doneClues: [...doneClues]
+      }));
+    } catch {}
+  }
+
+  function clearBoardDraft(onlyIfMatch = true) {
+    try {
+      if (onlyIfMatch) {
+        const key = getDraftKey();
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw || !key) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.key !== key) return;
+      }
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {}
+  }
+
+  function restoreBoardDraft() {
+    const key = getDraftKey();
+    if (!key || !activeLevel) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || d.key !== key || d.rows !== activeLevel.rows || d.cols !== activeLevel.cols) return;
+      if (!Array.isArray(d.grid) || d.grid.length !== activeLevel.rows) return;
+      for (let r = 0; r < activeLevel.rows; r++) {
+        if (!Array.isArray(d.grid[r]) || d.grid[r].length !== activeLevel.cols) return;
+        const lv = lockedCellVal(activeLevel, r, 0);
+        for (let c = 0; c < activeLevel.cols; c++) {
+          const lock = lockedCellVal(activeLevel, r, c);
+          if (lock && d.grid[r][c] !== lock) return;
+        }
+      }
+      grid = d.grid.map((row) => row.map(Number));
+      if (Array.isArray(d.marks) && d.marks.length === activeLevel.rows) {
+        marks = d.marks.map((row) => row.map(Number));
+      }
+      if (Array.isArray(d.doneClues)) doneClues = new Set(d.doneClues);
+    } catch {}
+  }
+
+  function markBoardProgress() {
+    lastProgressAt = Date.now();
+    if (hintBtn) hintBtn.classList.remove('stuck-glow');
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveBoardDraft();
+  });
+
+  function performUndo() {
+    if (isWon || !undoStack.length) return;
+    grid = undoStack.pop();
+    stageUndoCount++;
+    errorFlashCells.clear();
+    Audio.playClear();
+    markBoardProgress();
+    saveBoardDraft();
+    updateUndoBtn();
+    renderBoard();
+  }
+
+  function resetBoardCells() {
+    if (isWon || !activeLevel) return;
+    const lvl = activeLevel;
+    let changed = false;
+    for (let r = 0; r < lvl.rows; r++) {
+      for (let c = 0; c < lvl.cols; c++) {
+        if (grid[r][c] !== defaultCellVal(lvl, r, c)) {
+          changed = true;
+          break;
+        }
+      }
+      if (changed) break;
+    }
+    if (!changed) {
+      showHintToast('盤面已經是空的了。');
+      return;
+    }
+    pushUndo(cloneGrid());
+    for (let r = 0; r < lvl.rows; r++) {
+      for (let c = 0; c < lvl.cols; c++) {
+        grid[r][c] = defaultCellVal(lvl, r, c);
+      }
+    }
+    errorFlashCells.clear();
+    Audio.playClear();
+    clearBoardDraft(true);
+    showHintToast('盤面已重設（點「復原」可還原）');
+    renderBoard();
+  }
+
+  if (undoBtn) {
+    let holdTimer = null;
+    let didLongPress = false;
+    const clearHold = () => {
+      if (holdTimer) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+      undoBtn.classList.remove('is-holding');
+    };
+    undoBtn.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
+      if (isWon) return;
+      Audio.ensureContext();
+      didLongPress = false;
+      clearHold();
+      undoBtn.classList.add('is-holding');
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        didLongPress = true;
+        undoBtn.classList.remove('is-holding');
+        resetBoardCells();
+      }, 650);
+    });
+    undoBtn.addEventListener('pointerup', () => {
+      const wasHolding = !!holdTimer;
+      clearHold();
+      if (!didLongPress && wasHolding) {
+        if (undoStack.length > 0) performUndo();
+        else if (hasPaintedNonDefault()) showHintToast('沒有上一步可復原；長按可重設盤面。');
+      }
+      didLongPress = false;
+    });
+    undoBtn.addEventListener('pointercancel', () => {
+      clearHold();
+      didLongPress = false;
+    });
+    undoBtn.addEventListener('pointerleave', () => {
+      clearHold();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (!appShell.classList.contains('hidden') && !isWon) {
+        e.preventDefault();
+        performUndo();
+      }
+    }
+  });
 
   function applyCellValue(r, c, newVal) {
     const lvl = activeLevel;
@@ -2722,6 +3217,7 @@
         }
       }
       if (!changed) return false;
+      strokeDirty = true;
       errorFlashCells.clear();
       for (let dr = 0; dr < h; dr++) {
         for (let dc = 0; dc < w; dc++) {
@@ -2731,18 +3227,85 @@
       if (newVal === 1) Audio.playSeal();
       else if (newVal === 2) Audio.playSafe();
       else Audio.playClear();
+      markBoardProgress();
+      saveBoardDraft();
       renderBoard(null, { r, c, val: newVal });
       return true;
     }
 
     if (grid[r][c] === newVal) return false;
+    strokeDirty = true;
     errorFlashCells.clear();
     grid[r][c] = newVal;
+    markBoardProgress();
+    saveBoardDraft();
+    const catHit = isCatCell(lvl, r, c);
+    if (catHit && newVal === 1) {
+      const firstCat = (lvl.cats || [])[0];
+      const isSumimaru = firstCat && firstCat[0] === r && firstCat[1] === c;
+      if (isSumimaru) stageCircledSumimaru = true;
+      pokedCatKey = `${r},${c}`;
+      if (pokedCatTimer) clearTimeout(pokedCatTimer);
+      pokedCatTimer = setTimeout(() => {
+        pokedCatKey = null;
+        if (activeLevel) renderBoard();
+      }, 520);
+      Audio.playSafe();
+      renderBoard(null, { r, c, val: newVal });
+      showHintToast(isSumimaru
+        ? '墨丸：「……你認真的？我身上寫著『避』，快把紅線拿開。」'
+        : '紙貓式神慌張地抖了起來：「避」字的式神要留在結界外面！');
+      return true;
+    }
     if (newVal === 1) Audio.playSeal();
     else if (newVal === 2) Audio.playSafe();
     else Audio.playClear();
     if (isDrill() || coachLv) hideHintToast();
     renderBoard(null, { r, c, val: newVal });
+    return true;
+  }
+
+  function spawnTalismanRipple(coords, comboNum) {
+    if (!boardSvg || !coords || !coords.length) return;
+    const fxLayer = createSvgEl('g', { class: 'fuda-combo-fx', 'pointer-events': 'none' });
+    coords.forEach(({ x, y }) => {
+      fxLayer.appendChild(createSvgEl('circle', { cx: x, cy: y, r: 18, class: 'fuda-combo-ring' }));
+      const txt = createSvgEl('text', { x, y: y - 16, class: 'fuda-combo-txt' });
+      txt.textContent = comboNum >= 2 ? `印×${comboNum}` : '印';
+      fxLayer.appendChild(txt);
+    });
+    boardSvg.appendChild(fxLayer);
+    setTimeout(() => { if (fxLayer.parentNode) fxLayer.remove(); }, 760);
+  }
+
+  function tryAutoExpandSatisfiedClue(r, c) {
+    if (isWon || !activeLevel || isDrill() || isBlindCast()) return false;
+    const lvl = activeLevel;
+    const cl = clueAt(r, c);
+    if (!cl || cl.liar) return false;
+    if (grid[r][c] !== 1 && grid[r][c] !== 2) return false;
+    const { H, V } = extractBoundary(grid, lvl.rows, lvl.cols);
+    if (countCellEdges(H, V, r, c) !== cl.val) return false;
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const targets = [];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= lvl.rows || nc < 0 || nc >= lvl.cols) continue;
+      if (grid[nr][nc] !== 0) continue;
+      if (lockedCellVal(lvl, nr, nc) || isCatCell(lvl, nr, nc)) continue;
+      if (marks[nr] && marks[nr][nc] === 2) continue;
+      targets.push([nr, nc]);
+    }
+    if (!targets.length) return false;
+    undoStack.push(cloneGrid(grid));
+    if (undoStack.length > 60) undoStack.shift();
+    targets.forEach(([nr, nc]) => { grid[nr][nc] = 2; });
+    if (Audio && Audio.playSafe) Audio.playSafe();
+    markBoardProgress();
+    saveBoardDraft();
+    updateUndoBtn();
+    renderBoard(null, { r, c, val: 2 });
+    showHintToast(`已自動將符紙周圍 ${targets.length} 格標為「不圈」！`);
     return true;
   }
 
@@ -2759,12 +3322,19 @@
       handleMemoDown(e, cell);
       return;
     }
+    const nowTap = Date.now();
+    const tapKey = `${cell.r},${cell.c}`;
+    const isDoubleClueTap = (tapKey === lastClueTapKey && nowTap - lastClueTapAt < 360);
+    lastClueTapKey = tapKey;
+    lastClueTapAt = nowTap;
+    if ((brushMode === 'safe' || isDoubleClueTap) && tryAutoExpandSatisfiedClue(cell.r, cell.c)) {
+      return;
+    }
     // 單點循環：空白 → 封印 → 安全 → 空白；右鍵直接切換安全區。
     // 拖曳時沿用第一格決定的狀態，一筆塗完一整片。
     const locked = lockedCellVal(activeLevel, cell.r, cell.c);
-    if (locked) {
-      // 點到妖怪／墨丸：提醒一下這格已經定好了，不開始塗
-      showHintToast(locked === 1 ? '妖怪一定要關在結界裡，這格已經幫你封好了。' : '墨丸一定要待在結界外，這格已經幫你標好了。');
+    if (locked === 1) {
+      showHintToast('妖怪一定要關在結界裡，這格已經幫你封好了。');
       return;
     }
     if (marks[cell.r][cell.c] === 2) {
@@ -2772,8 +3342,16 @@
       return;
     }
     const cur = grid[cell.r][cell.c];
-    if (e.button === 2) dragTargetVal = cur === 2 ? 0 : 2;
-    else dragTargetVal = (cur + 1) % 3;
+    if (isCatCell(activeLevel, cell.r, cell.c)) {
+      dragTargetVal = e.button === 2 ? 2 : (cur === 1 ? 2 : 1);
+    } else if (e.button === 2 || brushMode === 'safe') {
+      dragTargetVal = cur === 2 ? 0 : 2;
+    } else {
+      dragTargetVal = (cur + 1) % 3;
+    }
+    dragStartedOnCat = isCatCell(activeLevel, cell.r, cell.c);
+    strokeBeforeGrid = cloneGrid();
+    strokeDirty = false;
     isDragging = true;
     activePointerId = e.pointerId;
     try { boardSvg.setPointerCapture(e.pointerId); } catch {}
@@ -2785,13 +3363,21 @@
     const cell = getCellFromPointer(e);
     if (!cell) return;
     if (memoDrag) applyMarkValue(cell.r, cell.c, dragTargetVal);
-    else applyCellValue(cell.r, cell.c, dragTargetVal);
+    else {
+      applyCellValue(cell.r, cell.c, dragTargetVal);
+    }
   });
 
   function endDrag() {
     if (!isDragging) return;
     isDragging = false;
     memoDrag = false;
+    dragStartedOnCat = false;
+    if (strokeDirty && strokeBeforeGrid) {
+      pushUndo(strokeBeforeGrid);
+    }
+    strokeBeforeGrid = null;
+    strokeDirty = false;
     if (activePointerId !== null) {
       try { boardSvg.releasePointerCapture(activePointerId); } catch {}
       activePointerId = null;
@@ -2810,32 +3396,38 @@
   }
 
   function setBrushMode(mode) {
-    brushMode = mode === 'memo' ? 'memo' : 'ink';
+    brushMode = mode === 'memo' ? 'memo' : (mode === 'safe' ? 'safe' : 'ink');
     if (brushSwitch) {
       brushSwitch.querySelectorAll('.bs-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.brush === brushMode));
     }
     if (tapLegend) {
-      tapLegend.innerHTML = brushMode === 'memo'
-        ? '<span class="tap-step"><span class="brush-mark mark-q">？</span>待定</span>'
+      if (brushMode === 'memo') {
+        tapLegend.innerHTML = '<span class="tap-step"><span class="brush-mark mark-q">？</span>待定</span>'
           + '<span class="tap-arrow">→</span>'
           + '<span class="tap-step"><span class="brush-mark mark-pin"></span>釘住</span>'
-          + '<span class="tap-arrow">→</span><span class="tap-step">清掉</span>'
-        : '<span class="tap-step"><span class="brush-mark mark-seal"></span>圈</span>'
+          + '<span class="tap-arrow">→</span><span class="tap-step">清掉</span>';
+      } else if (brushMode === 'safe') {
+        tapLegend.innerHTML = '<span class="tap-step"><span class="brush-mark mark-safe"></span>點／拖標不圈</span>'
+          + '<span class="tap-arrow">→</span><span class="tap-step">再點清空</span>';
+      } else {
+        tapLegend.innerHTML = '<span class="tap-step"><span class="brush-mark mark-seal"></span>圈</span>'
           + '<span class="tap-arrow">→</span>'
           + '<span class="tap-step"><span class="brush-mark mark-safe"></span>不圈</span>'
           + '<span class="tap-arrow">→</span><span class="tap-step">清空</span>';
+      }
     }
     if (boardSvg) boardSvg.classList.toggle('memo-brush', brushMode === 'memo');
     if (playToolbar) playToolbar.classList.toggle('memo-brush', brushMode === 'memo');
   }
 
   function applyMarkValue(r, c, val) {
-    if (lockedCellVal(activeLevel, r, c)) return false;
+    if (lockedCellVal(activeLevel, r, c) || isCatCell(activeLevel, r, c)) return false;
     if (clueAt(r, c)) return false; // 符紙格改用「劃掉」來記
     if (marks[r][c] === val) return false;
     marks[r][c] = val;
     if (val === 0) Audio.playClear();
     else Audio.playSafe();
+    saveBoardDraft();
     renderBoard();
     return true;
   }
@@ -2843,16 +3435,19 @@
   function handleMemoDown(e, cell) {
     const { r, c } = cell;
     // 符紙：點一下劃掉（數過了），再點一下恢復
-    if (clueAt(r, c)) {
+    const memoClue = clueAt(r, c);
+    if (memoClue) {
+      if (memoClue.liar) showHintToast('狐面假符紙：周圍紅線數「不能」等於數字！');
       const key = `${r},${c}`;
       if (doneClues.has(key)) doneClues.delete(key);
       else doneClues.add(key);
       Audio.playClear();
+      saveBoardDraft();
       renderBoard();
       return;
     }
-    if (lockedCellVal(activeLevel, r, c)) {
-      showHintToast('妖怪和墨丸的格子一開始就定好了，不必做記號。');
+    if (lockedCellVal(activeLevel, r, c) || isCatCell(activeLevel, r, c)) {
+      showHintToast('妖怪和「避」字貓的格子不必做記號。');
       return;
     }
     dragTargetVal = (marks[r][c] + 1) % 3;
@@ -2959,7 +3554,7 @@
         return;
       }
       meta.items.shio = have - 1;
-      bad.forEach(([r, c]) => { grid[r][c] = 0; });
+      bad.forEach(([r, c]) => { grid[r][c] = isCatCell(activeLevel, r, c) ? 2 : 0; });
       errorFlashCells = new Set(bad.map(([r, c]) => `${r},${c}`));
       saveMeta();
       Audio.playClear();
@@ -3090,13 +3685,13 @@
       case 'water':
         return { msg: '新東西：水流。這條邊不能有紅線，所以兩側的格子要嘛都圈，要嘛都不圈。', edges: lvl.blockedEdges };
       case 'liar':
-        return { msg: '新東西：狐面符，它在說謊。紅線條數是幾條都行，就是不能等於它寫的數字。', rings: lvl.clues.filter((c) => c.liar).map((c) => [c.r, c.c]) };
+        return { msg: '新東西：狐面符，它在說謊。紅線條數是幾條都行，就是不能等於它寫的數字。', observe: lvl.clues.filter((c) => c.liar).map((c) => [c.r, c.c]) };
       case 'link':
-        return { msg: '新東西：紅繩。綁在一起的兩格，要圈就一起圈，不圈就都不圈。', rings: links(true) };
+        return { msg: '新東西：紅繩。綁在一起的兩格，要圈就一起圈，不圈就都不圈。', observe: links(true) };
       case 'cut':
-        return { msg: '新東西：斷掉的紅繩。兩頭的格子，一個圈、一個不圈。', rings: links(false) };
+        return { msg: '新東西：斷掉的紅繩。兩頭的格子，一個圈、一個不圈。', observe: links(false) };
       case 'fog':
-        return { msg: '新東西：白霧。霧裡不給數字，用旁邊的數字推就好。', rings: lvl.fogCells };
+        return { msg: '新東西：白霧。霧裡不給數字，用旁邊的數字推就好。', observe: lvl.fogCells };
       default:
         return { msg: '有些妖怪會多加一條規矩，叫「妖術」。這一關的寫在盤面上方，點一下看完整說明，做到了會顯示「已達標」。', spot: 'rule' };
     }
@@ -3104,7 +3699,7 @@
 
   /** 現在該講哪一句、框哪裡；沒有要講的就回傳 null */
   function coachState(res) {
-    if (isWon) return null;
+    if (isWon || appearCardActive) return null;
     const on = (r, c) => grid[r] && grid[r][c] === 1;
     const cnt = (r, c) => countCellEdges(res.H, res.V, r, c);
     const castMsg = { spot: 'cast' };
@@ -3123,13 +3718,13 @@
         return { badge, msg: res.singleLoop ? `這張要 2 條，現在 ${n} 條。再調整看看。` : '圈起來的格子要連成一塊，不能分開。' };
       }
       if (res.solved) return { badge, msg: '對了！圈它下面那格，線就剛好貼到它的邊上。按「結界發動」。', ...castMsg };
-      if (coachSub === 0) return { badge, msg: '沒圈的格子，數字一樣要算。左下角的 0：四邊都不能有線，所以它旁邊的格子都不圈。', rings: [[2, 0]], next: '下一步' };
-      return { badge, msg: '右上角的 1 還缺 1 條線。圈它旁邊的哪一格，線才會貼到它？', rings: [[0, 2]] };
+      if (coachSub === 0) return { badge, msg: '沒圈的格子，數字一樣要算。左下角的 0：四邊都不能有線，所以它旁邊的格子都不圈。', observe: [[2, 0]], next: '下一步' };
+      return { badge, msg: '右上角的 1 還缺 1 條線。圈它旁邊的哪一格，線才會貼到它？', observe: [[0, 2]] };
     }
     if (coachLv === 1) {
       const badge = '第 1 話';
       if (res.solved) return { badge, msg: '六張符紙都蓋章了。按「結界發動」，收服提燈小僧！', ...castMsg };
-      if (coachSub === 0) return { badge, msg: '正式上工！我跟紙貓身上有「避」字，一定留在紅線外面。', rings: activeLevel.cats, next: '下一步' };
+      if (coachSub === 0) return { badge, msg: '正式上工！我跟紙貓身上有「避」字，一定留在紅線外面。', observe: activeLevel.cats, next: '下一步' };
       const n = cnt(2, 2);
       if (!on(2, 2)) return { badge, msg: `這張 2 的四邊要有 2 條線，現在 ${n} 條。先把它圈進來。`, rings: [[2, 2]] };
       const gap = [[1, 2], [2, 1]].filter(([r, c]) => !on(r, c));
@@ -3140,7 +3735,7 @@
     if (coachLv === 2) {
       const badge = '第 2 話';
       if (res.solved) return { badge, msg: '全部蓋章了，你自己推出來的。按「結界發動」！', ...castMsg };
-      if (coachSub === 0) return { badge, msg: '先找 0 下手。0 的四邊都不能有線，所以框起來的這一片全都不圈。', rings: [[0, 2], [1, 2], [1, 3], [0, 3], [2, 3], [2, 2]], next: '下一步' };
+      if (coachSub === 0) return { badge, msg: '先找 0 下手。0 的四邊都不能有線，所以框起來的這一片全都不圈。', observe: [[0, 2], [1, 2], [1, 3], [0, 3], [2, 3], [2, 2]], next: '下一步' };
       if (coachSub === 1) return { badge, msg: '怕忘記的話，在不圈的格子連點兩下，會留一個圓圈記號。不做記號也能過關。', next: '下一步' };
       if (!on(0, 0)) return { badge, msg: '再看左上角的 3。不圈它的話，最多只有 2 條線，湊不滿 3，所以它一定要圈。', rings: [[0, 0]] };
       if (!on(3, 3)) return { badge, msg: '右下角的 3 也在角落，同樣的道理。', rings: [[3, 3]] };
@@ -3235,21 +3830,28 @@
       return;
     }
     if (res.solved) {
+      consecutiveCastFails = 0;
       finishCoach();
       triggerVictory();
       return;
     }
 
+    consecutiveCastFails++;
+
     // 紅線還沒閉合時發動不扣分也不扣靈火
     if (!res.hasEdges || !res.singleLoop) {
       Audio.playError();
+      triggerHaptic([28, 30, 28]);
+      setSumimaruMood('shock', 850, 'board');
       showHintToast(res.failReason);
       return;
     }
 
     Audio.playError();
+    triggerHaptic([28, 30, 28]);
     errorFlashCells = res.badCells;
     renderBoard();
+    setSumimaruMood('shock', 850, 'board');
 
     boardWrap.classList.remove('shake');
     void boardWrap.offsetWidth;
@@ -3285,6 +3887,13 @@
       saveMeta();
     } else {
       showHintToast(`墨丸：「${res.failReason}」`);
+    }
+    if (consecutiveCastFails >= 2 && !isDrill() && !isBlindCast()) {
+      setTimeout(() => {
+        if (!isWon && !appShell.classList.contains('hidden')) {
+          showHintToast('墨丸：「別急，點一下『指路』讓本貓幫你找突破口！」');
+        }
+      }, 2400);
     }
     if (missCount >= 2 && !coachLv && catDialogueBar && catDialogueText) {
       const comfort = [
@@ -3575,6 +4184,7 @@
 
   hintBtn.addEventListener('click', () => {
     if (isWon) return;
+    markBoardProgress();
     if (isEndlessMode && endlessRun.night.odd === 'blind') {
       showHintToast('蒙眼夜：今晚用不了天眼通。');
       return;
@@ -3603,6 +4213,17 @@
     }
     applyHint(pick, isFree ? pick.reason : `${pick.reason}（消耗勾玉 ${HINT_COST}，剩 ${meta.magatama}）`);
   });
+
+  setInterval(() => {
+    if (document.hidden || appShell.classList.contains('hidden')) return;
+    if (isWon || isDrill() || appearCardActive || stuckNudged) return;
+    if (document.querySelector('.overlay.open')) return;
+    if (Date.now() - lastProgressAt >= 75000) {
+      stuckNudged = true;
+      if (hintBtn) hintBtn.classList.add('stuck-glow');
+      showHintToast('墨丸：「卡住了嗎？試著從角落或 0／3 的符紙看起，或點一下『天眼通』！」');
+    }
+  }, 15000);
 
   function applyHint(pick, msg) {
     hintsUsed++;
@@ -3647,21 +4268,34 @@
   }
 
   function showHintToast(msg) {
-    hintToast.textContent = msg;
-    hintToast.classList.add('visible');
+    const finalMsg = personalizeCatText(msg);
+    const useGlobal = appShell.classList.contains('hidden') || !!document.querySelector('.overlay.open');
+    const target = (useGlobal && globalToast) ? globalToast : hintToast;
+    const other = target === globalToast ? hintToast : globalToast;
+    if (other) other.classList.remove('visible');
+    if (target) {
+      target.textContent = finalMsg;
+      target.classList.add('visible');
+    }
     if (hintTimer) clearTimeout(hintTimer);
     // 天眼通的說明比較長：字多就留久一點
-    hintTimer = setTimeout(() => hintToast.classList.remove('visible'), Math.max(3800, msg.length * 140));
+    hintTimer = setTimeout(() => {
+      if (hintToast) hintToast.classList.remove('visible');
+      if (globalToast) globalToast.classList.remove('visible');
+    }, Math.max(3800, finalMsg.length * 140));
   }
 
   function hideHintToast() {
-    hintToast.classList.remove('visible');
+    if (hintToast) hintToast.classList.remove('visible');
+    if (globalToast) globalToast.classList.remove('visible');
     if (hintTimer) clearTimeout(hintTimer);
   }
 
   // Non-blocking Victory Sequence + Magatama Rewards
   function triggerVictory() {
     isWon = true;
+    clearBoardDraft(true);
+    triggerHaptic([18, 35, 28]);
     if (Platform) {
       Platform.gameplayStop();
       Platform.happytime();
@@ -3780,6 +4414,10 @@
       catBuff.left -= 1;
       if (catBuff.left <= 0) meta.cat.buff = null;
     }
+    if (meta.omikuji && meta.omikuji.date === today && meta.omikuji.buff === 'magaBoost' && !meta.omikuji.used && base > 0) {
+      base += Math.round(base * 0.25);
+      meta.omikuji.used = true;
+    }
     const earned = base;
     if (isEndlessMode) {
       endlessRun.pot += earned - nightRes.pay; // 墨丸零食的加成也放進袋子
@@ -3801,6 +4439,13 @@
       if (flawless && !meta.flawlessYokai.includes(v.yokai.id)) meta.flawlessYokai.push(v.yokai.id);
     });
     if (flawless && !isDailyMode && !isEndlessMode && !isCatalogMode && !meta.flawless.includes(lvl.id)) meta.flawless.push(lvl.id);
+    lastStageMemory = {
+      circledSumimaru: stageCircledSumimaru,
+      flawless,
+      fast: (Date.now() - stageStartAt) <= 30000,
+      manyUndos: stageUndoCount >= 5,
+      nekomataPartner: !!(isEndlessMode && endlessRun && endlessRun.partner && endlessRun.partner.id === 'nekomata')
+    };
     saveMeta();
 
     document.body.classList.add('purified-mode');
@@ -3850,6 +4495,7 @@
     }
     nextInlineBtn.textContent = getNextLabel();
     victoryReplayBtn.classList.toggle('hidden', isEndlessMode); // 夜巡不重玩已經結案的夜
+    if (shareDailyBtn) shareDailyBtn.classList.toggle('hidden', !isDailyMode);
 
     if (lvl.catWinLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catWinLine;
@@ -3858,6 +4504,7 @@
 
     hideYokaiAppear();
     renderBoard();
+    setSumimaruMood('happy', 2600, 'board');
     Audio.playVictory();
     playVictoryTrace();
     clearTimeout(boardCatSayTimer);
@@ -4094,10 +4741,28 @@
     if (i > 0 && l.chapter !== LEVELS[i - 1].chapter && STORY_DATA[`ch${l.chapter}Prologue`]) CHAPTER_PROLOGUES[i] = `ch${l.chapter}Prologue`;
   });
 
+  function closeAllModals() {
+    const ids = [
+      'victoryOverlay', 'failOverlay', 'rulesOverlay', 'levelsOverlay',
+      'shrineOverlay', 'stampOverlay', 'nightOverlay', 'nightHowOverlay',
+      'partnerOverlay', 'fuBookOverlay', 'lampOverlay', 'dawnOverlay',
+      'fuOverlay', 'forkOverlay', 'omikujiOverlay'
+    ];
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    });
+    if (typeof closeItemPop === 'function') closeItemPop();
+    const audioPop = document.getElementById('stageAudioPop');
+    if (audioPop) audioPop.classList.add('hidden');
+    if (typeof setActivePopover === 'function') setActivePopover(null);
+  }
+
   /**
    * 進入章節關卡：第一次進來（且還沒結案）會先播章節序章與這關的開場簡訊。
    */
   function enterStoryLevel(idx) {
+    closeAllModals();
     const lvl = LEVELS[idx];
     const seen = loadStorySeen();
     const slides = [];
@@ -4122,6 +4787,7 @@
   }
 
   function handleNextLevel() {
+    closeAllModals();
     if (isDailyMode) {
       showHome();
       return;
@@ -4216,6 +4882,10 @@
     const nextMuted = !Audio.isMuted();
     Audio.setMuted(nextMuted);
     syncAudioUI();
+    if (nextMuted && homeScreen && !homeScreen.classList.contains('hidden')) {
+      setSumimaruMood('shock', 1000, 'home');
+      showHomeCatLine('「喂！把聲音關掉我就不能喵了嗎！？……好吧，那本貓就用眼神瞪你。」');
+    }
   }
 
   if (homeSoundBtn) homeSoundBtn.addEventListener('click', toggleSound);
@@ -4823,14 +5493,8 @@
             .catch(() => false)
             .then((ok) => {
               buying = false;
-              if (ok) {
-                meta.magatama += pack.amount;
-                saveMeta();
-                Audio.playHint();
-                updateHomeUI();
-                updateHintButton();
-                showHintToast(`勾玉 +${pack.amount}`);
-              }
+              // Android 的勾玉由 grantMagatama 入帳（見 Platform.onGrant），這裡不能再加一次
+              if (ok && Platform.env !== 'android') grantMagatama(pack.sku, null);
               renderShrineModal();
             });
         });
@@ -4878,6 +5542,36 @@
     return true;
   }
 
+  /**
+   * 勾玉入帳。token 是商店的交易代碼：跟餘額存在同一筆存檔裡，同一筆交易只會入帳一次。
+   * 存檔沒寫成功就退回並回傳 false，商店那邊不會確認，下次開啟再補發。
+   */
+  function grantMagatama(sku, token) {
+    const pack = MAGATAMA_PACKS.find((p) => p.sku === sku);
+    if (!pack) return false;
+    if (token && meta.paidTokens.includes(token)) return 'dup';
+    const before = meta.paidTokens;
+    meta.magatama += pack.amount;
+    if (token) meta.paidTokens = [...before, token].slice(-PAID_TOKENS_MAX);
+    saveMeta();
+    if (token) {
+      let saved = false;
+      try { saved = JSON.parse(localStorage.getItem(META_KEY)).paidTokens.includes(token); } catch {}
+      if (!saved) {
+        meta.magatama -= pack.amount;
+        meta.paidTokens = before;
+        return false;
+      }
+    }
+    Audio.playHint();
+    updateHomeUI();
+    updateHintButton();
+    showHintToast(`勾玉 +${pack.amount}`);
+    if (shrineOverlay.classList.contains('open')) renderShrineModal();
+    return 'new';
+  }
+  if (Platform && Platform.onGrant) Platform.onGrant(grantMagatama);
+
   /** 向商店對帳：買過就補發，退款就收回；查不到（回傳 null）就維持原狀 */
   function syncPurchases() {
     if (!Platform || !Platform.queryOwned) return Promise.resolve(null);
@@ -4888,9 +5582,13 @@
   }
 
   // Android 版每次開啟都對一次帳（重裝後自動找回、退款後收回）
-  if (Platform && Platform.env === 'android') syncPurchases();
-
   let buying = false;
+  if (Platform && Platform.env === 'android') {
+    syncPurchases();
+    // 回到遊戲時也對一次：超商付款這類晚點才完成的交易，不用重開遊戲就會入帳
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !buying) syncPurchases(); });
+  }
+
   function renderShopLicense() {
     const owned = hasNoAds();
     const price = (Platform && Platform.priceOf(SKU_NO_ADS)) || LICENSE_PRICE_FALLBACK;
@@ -4994,6 +5692,9 @@
   // 各章的背景（檔案不存在時用 CSS 漸層代替）
   const STORY_BGS = {
     train: 'assets/bg/train.jpg',
+    alley: 'assets/bg/alley.jpg',
+    overpass: 'assets/bg/overpass.jpg',
+    underpass: 'assets/bg/underpass.jpg',
     shrine: 'assets/bg/shrine.jpg',
     inari: 'assets/bg/inari.jpg',
     office: 'assets/bg/office.jpg',
@@ -5020,8 +5721,12 @@
     if (storyOpts && storyOpts.bg) return storyOpts.bg;
     if (s.bg) return s.bg;
     const sp = s.speaker || '';
+    const txt = `${sp} ${s.text || ''}`;
     if (sp.includes('紅線事務所') || sp.includes('委託機')) return 'office';
     if (sp.includes('朧月神社')) return 'shrine';
+    if (/暗巷|商店街|鐵捲門/.test(txt)) return 'alley';
+    if (/天橋|變電所/.test(txt)) return 'overpass';
+    if (/地下通道|地下道|候車室/.test(txt)) return 'underpass';
     if (/老宅|公寓|戲院|錢湯|屋敷/.test(sp)) return 'mansion';
     if (/北山|雪林|結緣社|斷橋/.test(sp)) return 'forest';
     if (/霧港|古宅|碼頭|潮音莊/.test(sp)) return 'harbor';
@@ -5160,18 +5865,23 @@
     const sealedCount = getSealedYokaiIds().size;
     if (homeRankName) homeRankName.textContent = getRankTitle();
     if (homeMagatamaVal) homeMagatamaVal.textContent = String(meta.magatama);
+    if (playerNameInput && document.activeElement !== playerNameInput) playerNameInput.value = meta.playerName || '';
     updateCatTrayUI();
     updateHomeCoach();
+    updateHomeCatGift();
+    renderHomeTrophies();
+    updateHomeOmikujiBtn();
+    if (homeCaseCat) homeCaseCat.classList.toggle('second-key-glow', clearedSet.size >= 30 || !!(meta.endless && meta.endless.run));
     renderHomeFurniture();
     syncSumimaruAccessories();
     homeZukanCount.textContent = `${sealedCount} / ${YOKAI_CATALOG.length}`;
     homeZukanBtn.classList.toggle('has-claim', anyChapterClaimable());
     setTabSeal(homeZukanSeal, '', chapterList().filter(chapterClaimable).length * CHAPTER_REWARD);
     {
-      const open = sideModesUnlocked();
+      const open = dailyUnlocked();
       const doneToday = !!meta.daily.history[getTodayKey()];
       const streak = getActiveStreak();
-      homeStampSub.textContent = !open ? '卷一後開放'
+      homeStampSub.textContent = !open ? '第 3 話後開放'
         : (doneToday ? '今日已蓋印' : (streak > 0 ? `連續 ${streak} 日` : '今日未蓋印'));
       homeStampBtn.classList.toggle('has-claim', open && (weekClaimable() || !doneToday));
       setTabSeal(homeStampSeal, !open || weekClaimable() || doneToday ? '' : '未蓋', open && weekClaimable() ? WEEK_REWARD : 0);
@@ -5182,14 +5892,34 @@
     homeStartVerb.textContent = startVerb;
     homeStartBtn.setAttribute('aria-label', `${startVerb}委託`);
     updateHomeCase(nextUnclearedIdx);
+    if (homeNextGoal) {
+      let goalText = '';
+      if (!dailyUnlocked()) {
+        const left = Math.max(1, 3 - clearedSet.size);
+        goalText = `再 ${left} 話開放「每日急件」`;
+      } else if (!nightUnlocked()) {
+        const left = Math.max(1, 10 - clearedSet.size);
+        goalText = `再 ${left} 話開放「無盡委託」`;
+      } else {
+        const sealed = getSealedYokaiIds().size;
+        const score = sealed * 2 + shrineTotalLv() * 2 + Math.floor((meta.endless.best || 0) / 3);
+        const nextRank = RANK_TIERS.find((t) => t.score > score);
+        if (nextRank) {
+          const need = Math.max(1, Math.ceil((nextRank.score - score) / 2));
+          goalText = `再封 ${need} 隻晉升「${nextRank.title}」`;
+        }
+      }
+      homeNextGoal.textContent = goalText;
+      homeNextGoal.classList.toggle('hidden', !goalText);
+    }
 
-    const sideOpen = sideModesUnlocked();
-    homeModeRow.classList.toggle('hidden', !sideOpen);
-    homeProgressPill.classList.toggle('hidden', sideOpen);
+    const dailyOpen = dailyUnlocked();
+    homeModeRow.classList.toggle('hidden', !dailyOpen);
+    homeProgressPill.classList.toggle('hidden', dailyOpen);
     homeProgressPill.classList.remove('notice');
-    homeProgressPill.textContent = '卷一結案後開放：每日急件・無盡委託';
+    homeProgressPill.textContent = '第 3 話結案後開放：每日急件｜卷一結案後開放：無盡委託';
     renderHomeNightCard();
-    if (!sideOpen) return;
+    if (!dailyOpen) return;
 
     const dailyLvl = getDailyData().level;
     const dailyDone = meta.daily.lastDate === getTodayKey();
@@ -5227,8 +5957,18 @@
     el.classList.toggle('hidden', !text && !reward);
   }
 
-  /** 主頁夜巡札：最高夜數＋今日三盞燈 */
+  /** 主頁夜巡札：最高夜數＋今日三盞燈（卷一未破前顯示鎖定提示） */
   function renderHomeNightCard() {
+    if (!nightUnlocked()) {
+      homeEndlessBtn.classList.add('is-locked');
+      homeEndlessLabel.textContent = '卷一結案後開放';
+      homeEndlessLamps.replaceChildren();
+      const s = document.createElement('small');
+      s.textContent = '完成卷一後解鎖';
+      homeEndlessLamps.appendChild(s);
+      return;
+    }
+    homeEndlessBtn.classList.remove('is-locked');
     const run = meta.endless.run;
     const got = NIGHT_LAMPS.map((n) => !!todayPaid()[n - 1]);
     const lit = got.filter(Boolean).length;
@@ -5292,6 +6032,8 @@
     ],
     2: [
       '「外面還在下雨，本貓才不想濕著爪子參拜呢。」',
+      '「下雨天毛都塌了，快點封完回家。」',
+      '「雨聲好吵……本貓先縮著打個盹，出門再叫我。」',
       '「朧月神社的鐘聲不太對勁……小心點。」',
       '「小鈴的簡訊看完了嗎？看完了就出發！」'
     ],
@@ -5318,7 +6060,10 @@
     any: [
       '「委託機又在吐紙條了，主人，該出門了。」',
       '「這一卷還有幾頁是空的，今晚補上幾隻吧。」',
-      '「紅線帶了嗎？本貓的罐頭錢全靠你了。」'
+      '「紅線帶了嗎？本貓的罐頭錢全靠你了。」',
+      '「街角那個發光的鐵盒子……七十年前哪有自動販賣機這種東西啊。」',
+      '「主人一直滑的那塊玻璃板是什麼？比《百鬼錄》還會吸人眼神耶。」',
+      '「地鐵閘門嘟一聲就放人過了，以前要進結界還得對暗號呢。」'
     ],
     cleared: [
       '「百鬼錄都封好了！順便去每日急件賺點勾玉吧？」',
@@ -5347,6 +6092,10 @@
       '「嗯……你的手掌比暖桌還熱一點點啦。」',
       '「毛被你摸平了啦……算了，看在你最近辦案很辛苦。」'
     ],
+    petHeadLv3: [
+      '「呼嚕呼嚕……這次准你多摸兩下喔，手好暖。」',
+      '「嗯……被你摸頭好像比曬太陽還舒服一點點。」'
+    ],
     wake: [
       '「……嗯？誰？本貓剛剛才沒有睡著。」',
       '「吵醒式神是要付代價的，懂嗎？」',
@@ -5357,11 +6106,19 @@
       '「幹嘛戳肚子！這可是式神的要害——再戳我要咬人囉！」',
       '「喂！那裡很癢啦，喵！」'
     ],
+    petBellyLv3: [
+      '「肚皮還是很癢啦……算了，看在我們這麼熟的份上不咬你。」',
+      '「只准輕輕揉一下喔！毛亂了你要負責梳好。」'
+    ],
     petTail: [
       '「不准扯項圈跟雙尾！這顆金鈴可是……總之不能碰！」',
       '「七十年前老宮司也沒這麼沒禮貌地抓本貓尾巴！」',
       '「雙尾可是『第二把鑰匙』的證明……才不是給你當毛線球玩的！」',
       '「（鈴鐺輕輕叮了一聲）……剛才那是風吹的，才不是本貓害羞！」'
+    ],
+    petTailLv5: [
+      '「（雙尾輕輕勾住你的手腕）……只有你碰尾巴本貓才不會生氣喔。」',
+      '「這顆金鈴跟雙尾，交給你守著的話……本貓很放心。」'
     ],
     bondHigh: [
       '「……等百鬼錄全數歸位以後，本貓應該也不用回去睡大覺了吧？」',
@@ -5456,24 +6213,107 @@
       help.setAttribute('aria-expanded', String(!closed));
     });
   }
+  // 主頁浮動視窗互斥控制（稱號／留聲機／設定／餵食墨丸）
+  let activePopover = null;
+  function setActivePopover(id) {
+    activePopover = id || null;
+    if (homeRankPopover) {
+      const open = activePopover === 'rank';
+      if (open) renderRankPopover();
+      homeRankPopover.classList.toggle('hidden', !open);
+    }
+    if (catFeedPop) {
+      const open = activePopover === 'catFeed';
+      if (open) renderCatFeedPop();
+      catFeedPop.classList.toggle('hidden', !open);
+    }
+    const recPop = document.getElementById('homeRecordPop');
+    if (recPop) {
+      const open = activePopover === 'record';
+      if (open) renderRecordPop();
+      recPop.classList.toggle('hidden', !open);
+      if (open) placeRecordPop();
+    }
+    if (homeSettings) {
+      const open = activePopover === 'settings';
+      homeSettings.classList.toggle('hidden', !open);
+      if (homeGearBtn) homeGearBtn.setAttribute('aria-expanded', String(open));
+    }
+  }
+  document.addEventListener('click', (e) => {
+    if (!activePopover) return;
+    const recPop = document.getElementById('homeRecordPop');
+    const gramBtn = document.getElementById('homeGramophone');
+    const inAny = [homeRankPopover, homeRankTitle, catFeedPop, catBondPill, recPop, gramBtn, homeSettings, homeGearBtn]
+      .some((el) => el && el.contains(e.target));
+    if (!inAny) setActivePopover(null);
+  });
+
   if (homeRankTitle && homeRankPopover) {
     homeRankTitle.addEventListener('click', (e) => {
       e.stopPropagation();
-      const willOpen = homeRankPopover.classList.contains('hidden');
-      if (willOpen) renderRankPopover();
-      homeRankPopover.classList.toggle('hidden', !willOpen);
+      setActivePopover(activePopover === 'rank' ? null : 'rank');
     });
-    document.addEventListener('click', (e) => {
-      if (!homeRankPopover.classList.contains('hidden') && !homeRankPopover.contains(e.target) && !homeRankTitle.contains(e.target)) {
-        homeRankPopover.classList.add('hidden');
+  }
+
+  function getPlayerName() {
+    return (meta && meta.playerName) ? meta.playerName : '主人';
+  }
+
+  function personalizeCatText(text) {
+    if (!text) return '';
+    return String(text).replace(/主人/g, getPlayerName());
+  }
+
+  function resetHomeIdleTimer() {
+    clearTimeout(homeIdleTimer);
+    if (!homeScreen || homeScreen.classList.contains('hidden')) return;
+    homeIdleTimer = setTimeout(() => {
+      if (homeScreen.classList.contains('hidden') || document.querySelector('.overlay.open')) return;
+      isCatDozing = true;
+      if (homeCaseCat) homeCaseCat.classList.add('is-dozing');
+    }, 8000);
+  }
+
+  function wakeHomeCat(showLine = false) {
+    const wasDozing = isCatDozing;
+    if (isCatDozing) {
+      isCatDozing = false;
+      if (homeCaseCat) homeCaseCat.classList.remove('is-dozing');
+      if (showLine) {
+        const line = HOME_CAT_LINES.wake[Math.floor(Math.random() * HOME_CAT_LINES.wake.length)];
+        showHomeCatLine(line);
       }
+    }
+    resetHomeIdleTimer();
+    return wasDozing;
+  }
+
+  if (homeScreen) {
+    homeScreen.addEventListener('pointerdown', () => wakeHomeCat(false), { passive: true });
+  }
+  if (homeCaseCat) {
+    homeCaseCat.addEventListener('pointerenter', () => {
+      if (isCatDozing) wakeHomeCat(true);
+    });
+  }
+  if (savePlayerNameBtn && playerNameInput) {
+    savePlayerNameBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const val = String(playerNameInput.value || '').trim().slice(0, 6);
+      meta.playerName = val;
+      saveMeta();
+      setActivePopover(null);
+      setSumimaruMood('happy', 1000, 'home');
+      showHomeCatLine(`「${getPlayerName()}……嗯，這樣叫起來還挺順口的嘛！」`);
     });
   }
 
   let homeCatBubbleTimer = null;
   function showHomeCatLine(line) {
     if (!homeCatBubble || !line) return;
-    homeCatBubble.textContent = line.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
+    const personalized = personalizeCatText(line);
+    homeCatBubble.textContent = personalized.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
     homeCatBubble.classList.remove('hidden', 'is-faded');
     homeCatBubble.classList.remove('pop');
     void homeCatBubble.offsetWidth;
@@ -5481,8 +6321,286 @@
     clearTimeout(homeCatBubbleTimer);
     homeCatBubbleTimer = setTimeout(() => {
       homeCatBubble.classList.add('is-faded');
-    }, 5200);
+    }, 8000);
   }
+
+  const CAT_ACC_LINES = {
+    acc_ribbon: {
+      equip: '「小鈴綁的蝴蝶結……走路叮噹響的，別一直盯著看！」',
+      home: ['「小鈴送的紅白結，其實還挺配本貓的黑毛吧？」']
+    },
+    acc_raincoat: {
+      equip: '「唔……穿這件黃雨衣耳朵都悶住了，下完雨立刻脫掉喔！」',
+      home: ['「穿著小黃雨衣連水窪都不怕了……才怪，本貓還是討厭淋濕。」']
+    },
+    acc_foxmask: {
+      equip: '「側戴狐面叫作辦案偽裝，才不是在學稻荷巷那些狐狸！」',
+      home: ['「戴上這張小狐面，連九尾的眼線都認不出本貓吧。」']
+    },
+    acc_glasses: {
+      equip: '「老宮司的眼鏡一直滑下來啦……咳，不過看起來是不是挺有學問？」',
+      home: ['「老宮司以前就是戴這副眼鏡改符紙的。……別動，滑下來本貓自己推。」']
+    },
+    acc_kabuto: {
+      equip: '「廢符紙摺的武士兜，戴起來還蠻威風的嘛！」',
+      home: ['「用紙摺頭盔當鎧甲，這就是現代結界師的節約精神吧。」']
+    },
+    acc_nekomata: {
+      equip: '「七十年前的雙尾青火……哼，別被本貓本來的樣子嚇到了。」',
+      home: ['「用原本的姿態待在事務所，空氣都涼快起來了呢。」']
+    }
+  };
+
+  function isFullMoonNow(d = new Date()) {
+    const synodic = 29.53058867;
+    const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const days = (d.getTime() - ref) / 86400000;
+    const phase = ((days % synodic) + synodic) % synodic / synodic;
+    return phase >= 0.45 && phase <= 0.55;
+  }
+
+  function getTimeGreetingLine(d = new Date()) {
+    const h = d.getHours();
+    if (h >= 0 && h <= 4) return '「都凌晨了還在巡夜啊？主人真勤勞……等下分你一半柴魚片好了。」';
+    if (h >= 5 && h <= 16) return '「還沒到午夜怎麼就叫醒本貓？……算了，白天也有白天要擦的書櫃嘛。」';
+    if (h >= 17 && h <= 19) return '「傍晚的風起囉，紅線跟符紙點一點，準備開張吧。」';
+    return '「午夜事務所開門了。今晚的第一聲鈴響會是哪隻妖怪呢？」';
+  }
+
+  function updateHomeCatGift() {
+    if (!homeCatGift) return;
+    const show = !meta.cat || meta.cat.giftDate !== getTodayKey();
+    homeCatGift.classList.toggle('hidden', !show);
+  }
+
+  if (homeCatGift) {
+    homeCatGift.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
+      if (meta.cat.giftDate === getTodayKey()) return;
+      meta.cat.giftDate = getTodayKey();
+      const bonus = 12 + Math.floor(Math.random() * 9);
+      meta.magatama += bonus;
+      saveMeta();
+      updateHomeUI();
+      if (Audio && Audio.playHint) Audio.playHint();
+      setSumimaruMood('happy', 1200, 'home');
+      spawnCatFloatIcon('+✦', homeCatGift);
+      showHomeCatLine(`「哼，剛才在巷口撿到這幾顆勾玉（+${bonus}），拿去買罐頭……不對，拿去充公用！」`);
+    });
+  }
+
+  // ---------- 3. 墨丸指路（免費邏輯提示） ----------
+  function findGuideClue(lvl) {
+    if (!lvl || !lvl.clues) return null;
+    const { rows, cols } = lvl;
+    const { H, V } = extractBoundary(grid, rows, cols);
+    const unsatisfied = [];
+    for (const cl of lvl.clues) {
+      if (cl.liar) continue;
+      const cnt = countCellEdges(H, V, cl.r, cl.c);
+      if (cnt !== cl.val) unsatisfied.push(cl);
+    }
+    const zeroClue = unsatisfied.find((cl) => cl.val === 0);
+    if (zeroClue) {
+      return { r: zeroClue.r, c: zeroClue.c, msg: '墨丸指路：「先看這張 0 號符紙！它周圍 4 格都不能進紅線，先標成圈外。」' };
+    }
+    const highClue = unsatisfied.find((cl) => cl.val >= 3);
+    if (highClue) {
+      return { r: highClue.r, c: highClue.c, msg: '墨丸指路：「看看這張高數字符紙，它周圍幾乎全得貼著紅線喔！」' };
+    }
+    if (unsatisfied.length) {
+      const pick = findHintCandidate(lvl);
+      let best = unsatisfied[0];
+      if (pick) {
+        let bestD = Infinity;
+        for (const cl of unsatisfied) {
+          const d = Math.abs(cl.r - pick.r) + Math.abs(cl.c - pick.c);
+          if (d < bestD) { bestD = d; best = cl; }
+        }
+      }
+      return { r: best.r, c: best.c, msg: '墨丸指路：「從這張還沒蓋章的符紙下手，數數它還差幾條紅線！」' };
+    }
+    return { r: -1, c: -1, msg: '墨丸指路：「符紙都對上了！檢查一下紅線有沒有連成一整塊，或直接發動結界！」' };
+  }
+
+  if (guideBtn) {
+    guideBtn.addEventListener('click', () => {
+      if (isWon || !activeLevel || isDrill() || isBlindCast()) return;
+      const g = findGuideClue(activeLevel);
+      if (!g) return;
+      guideClueKey = g.r >= 0 ? `${g.r},${g.c}` : null;
+      clearTimeout(guideClueTimer);
+      if (guideClueKey) {
+        guideClueTimer = setTimeout(() => {
+          guideClueKey = null;
+          if (activeLevel && !isWon) renderBoard();
+        }, 4500);
+      }
+      if (Audio && Audio.playSafe) Audio.playSafe();
+      showHintToast(g.msg);
+      renderBoard();
+    });
+  }
+
+  // ---------- 4. 事務所破案紀念（Trophy Room） ----------
+  const HOME_TROPHIES = [
+    {
+      ch: 0, minClears: 1, id: 'firstrope', label: '初案紅繩結',
+      line: '「這是我們第一單結案留下的紅繩結，本貓幫你收得好好的喔。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M7 12c-2-2-2-5 0-6s4 1 5 3c1-2 3-4 5-3s2 4 0 6"/></svg>'
+    },
+    {
+      ch: 1, id: 'ticket', label: '末班車舊車票',
+      line: '「卷一的末班車車票，被你釘在牆上當紀念了。那晚月台冷得要命呢。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M9 7v10M13 10h4M13 14h3"/></svg>'
+    },
+    {
+      ch: 2, id: 'omamori', label: '小鈴的晴天御守',
+      line: '「小鈴送的晴天御守！自從掛上這個，事務所屋頂都沒再漏水了。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 5h8l2 4v10H6V9l2-4z"/><path d="M9 9h6M12 12v4"/></svg>'
+    },
+    {
+      ch: 3, id: 'foxmask', label: '稻荷小狐面',
+      line: '「稻荷巷帶回來的小狐面。半夜盯著它看久了，總覺得它在偷笑。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7l3 3h8l3-3v6c0 4-3 7-7 8-4-1-7-4-7-8V7z"/><path d="M9 13l1.5 1M15 13l-1.5 1"/></svg>'
+    },
+    {
+      ch: 4, id: 'bookseal', label: '百鬼錄解封印',
+      line: '「《百鬼錄》的古封印解開以後，書頁偶爾還會自己發出微光呢。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h11a2 2 0 012 2v14H6a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M8 4v16M11 10l3 3m0-3l-3 3"/></svg>'
+    }
+  ];
+
+  function renderHomeTrophies() {
+    if (!homeTrophies) return;
+    const unlocked = HOME_TROPHIES.filter((t) => (t.minClears ? clearedSet.size >= t.minClears : chapterDone(t.ch)));
+    homeTrophies.replaceChildren(...unlocked.map((t) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'home-trophy-btn';
+      btn.title = t.label;
+      btn.setAttribute('aria-label', t.label);
+      btn.innerHTML = t.svg;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (Audio && Audio.playSafe) Audio.playSafe();
+        showHomeCatLine(t.line);
+      });
+      return btn;
+    }));
+  }
+
+  // ---------- 5. 已收服小妖怪客串探頭 ----------
+  function updateHomeYokaiPeek() {
+    if (!homeYokaiPeek) return;
+    const sealed = Array.from(getSealedYokaiIds());
+    const today = getTodayKey();
+    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '', peekDate: '', peekCount: 0 };
+    if (meta.cat.peekDate !== today) {
+      meta.cat.peekDate = today;
+      meta.cat.peekCount = 0;
+    }
+    const candidates = ['kappa', 'zashiki', 'chochin', 'kasa', 'tanuki', 'nekomata']
+      .filter((id) => sealed.includes(id) && YOKAI_BY_ID[id] && YOKAI_BY_ID[id].img)
+      .concat(sealed.filter((id) => YOKAI_BY_ID[id] && YOKAI_BY_ID[id].img));
+    const unique = Array.from(new Set(candidates));
+    const shouldShow = unique.length > 0 && meta.cat.peekCount < 3 && (meta.cat.peekCount === 0 || Math.random() < 0.5);
+    if (!shouldShow) {
+      activePeekYokai = null;
+      homeYokaiPeek.classList.add('hidden');
+      return;
+    }
+    const pickId = unique[Math.floor(Math.random() * unique.length)];
+    const y = YOKAI_BY_ID[pickId];
+    activePeekYokai = y;
+    homeYokaiPeek.innerHTML = `<img src="${y.img}" alt="${y.name}" />`;
+    homeYokaiPeek.setAttribute('aria-label', y.name);
+    homeYokaiPeek.classList.remove('hidden');
+  }
+
+  if (homeYokaiPeek) {
+    homeYokaiPeek.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!activePeekYokai) return;
+      const y = activePeekYokai;
+      activePeekYokai = null;
+      homeYokaiPeek.classList.add('hidden');
+      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '', peekDate: '', peekCount: 0 };
+      meta.cat.peekDate = getTodayKey();
+      meta.cat.peekCount = (meta.cat.peekCount || 0) + 1;
+      meta.magatama += 3;
+      saveMeta();
+      updateHomeUI();
+      if (Audio && Audio.playSafe) Audio.playSafe();
+      spawnCatFloatIcon('+3✦', homeYokaiPeek);
+      showHomeCatLine(`「喂！${y.name}，別從書櫃後面偷看本貓的柴魚片！（撿回勾玉 +3）」`);
+    });
+  }
+
+  // ---------- 6. 每日百鬼御神籤 ----------
+  const OMIKUJI_POOL = [
+    {
+      rank: '大吉', buff: 'magaBoost', magatama: 15,
+      poem: '月朗風清，紅線一牽即合。',
+      reward: '即時獲得 勾玉 +15｜今日首場結案勾玉 +25%',
+      cat: '「大吉！快摸摸本貓的肉球沾沾喜氣！」'
+    },
+    {
+      rank: '中吉', buff: 'extraHint', magatama: 10,
+      poem: '紙燈引路，迷霧自散三分。',
+      reward: '即時獲得 勾玉 +10｜今日免費多 1 次天眼通',
+      cat: '「中吉也不錯，今天解謎手感應該挺順喔。」'
+    },
+    {
+      rank: '吉', buff: 'extraHint', magatama: 8,
+      poem: '夜巡平穩，按步就班自能收妖。',
+      reward: '即時獲得 勾玉 +8｜今日免費多 1 次天眼通',
+      cat: '「平平安安就是吉，慢慢推別心急。」'
+    },
+    {
+      rank: '小吉', buff: 'bond', magatama: 8, bond: 2,
+      poem: '微風拂鈴，小妖皆躲在暗處打盹。',
+      reward: '即時獲得 勾玉 +8｜墨丸羈絆 +2',
+      cat: '「小吉的話……剛好適合多摸本貓兩下！」'
+    },
+    {
+      rank: '凶', buff: 'shio', magatama: 0, shio: 1,
+      poem: '黑霧壓簷，行夜當慎防偽符。',
+      reward: '獲得 淨鹽 ×1（驅邪壓驚）',
+      cat: '「抽到凶了！別怕，本貓多塞你一包淨鹽壓壓驚。」'
+    }
+  ];
+
+  function updateHomeOmikujiBtn() {
+    if (!homeOmikujiBtn) return;
+    const drawnToday = meta.omikuji && meta.omikuji.date === getTodayKey();
+    homeOmikujiBtn.classList.toggle('hidden', drawnToday);
+  }
+
+  if (homeOmikujiBtn) {
+    homeOmikujiBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const today = getTodayKey();
+      if (meta.omikuji && meta.omikuji.date === today) return;
+      const pick = OMIKUJI_POOL[Math.floor(Math.random() * OMIKUJI_POOL.length)];
+      meta.omikuji = { date: today, rank: pick.rank, buff: pick.buff, used: false };
+      if (pick.magatama) meta.magatama += pick.magatama;
+      if (pick.bond) addCatBond(pick.bond, 'play');
+      if (pick.shio) meta.items.shio = (meta.items.shio || 0) + pick.shio;
+      saveMeta();
+      updateHomeUI();
+      if (Audio && Audio.playHint) Audio.playHint();
+      if (omikujiRank) omikujiRank.textContent = pick.rank;
+      if (omikujiPoem) omikujiPoem.textContent = pick.poem;
+      if (omikujiReward) omikujiReward.textContent = pick.reward;
+      if (omikujiCat) omikujiCat.textContent = personalizeCatText(pick.cat);
+      if (omikujiOverlay) omikujiOverlay.classList.add('open');
+    });
+  }
+  if (closeOmikujiBtn) closeOmikujiBtn.addEventListener('click', () => omikujiOverlay && omikujiOverlay.classList.remove('open'));
+  if (omikujiOkBtn) omikujiOkBtn.addEventListener('click', () => omikujiOverlay && omikujiOverlay.classList.remove('open'));
+  if (omikujiOverlay) omikujiOverlay.addEventListener('click', (e) => { if (e.target === omikujiOverlay) omikujiOverlay.classList.remove('open'); });
 
   function updateHomeCatBubble(isPoke = false, zone = '') {
     if (!homeCatBubble) return;
@@ -5491,14 +6609,103 @@
     const bondLv = getCatBondInfo().lv;
     let pool;
     if (isPoke) {
-      if (zone === 'head') pool = HOME_CAT_LINES.petHead;
-      else if (zone === 'belly') pool = HOME_CAT_LINES.petBelly;
-      else if (zone === 'tail') pool = HOME_CAT_LINES.petTail;
-      else pool = HOME_CAT_LINES.poke;
-    } else if (bondLv >= 3 && Math.random() < 0.35) {
-      pool = HOME_CAT_LINES.bondHigh;
+      if (zone === 'head') {
+        if (bondLv >= 3) {
+          pool = HOME_CAT_LINES.petHeadLv3;
+          triggerHaptic([12, 40, 12, 40, 12]);
+        } else {
+          pool = HOME_CAT_LINES.petHead;
+        }
+        setSumimaruMood('happy', 1000, 'home');
+      } else if (zone === 'belly') {
+        if (bondLv >= 3) {
+          pool = HOME_CAT_LINES.petBellyLv3;
+          setSumimaruMood('happy', 900, 'home');
+        } else {
+          pool = HOME_CAT_LINES.petBelly;
+          setSumimaruMood('shock', 750, 'home');
+        }
+      } else if (zone === 'tail') {
+        if (bondLv >= 5) {
+          pool = HOME_CAT_LINES.petTailLv5;
+          setSumimaruMood('happy', 1000, 'home');
+        } else {
+          pool = HOME_CAT_LINES.petTail;
+          setSumimaruMood('shock', 750, 'home');
+        }
+      } else {
+        pool = HOME_CAT_LINES.poke;
+      }
     } else {
-      pool = HOME_CAT_LINES[chKey] || HOME_CAT_LINES.any;
+      if (pawSaveNoticeLeft !== null) {
+        const left = pawSaveNoticeLeft;
+        pawSaveNoticeLeft = null;
+        setSumimaruMood('happy', 1000, 'home');
+        showHomeCatLine(`「昨天看你太忙沒蓋印，本貓先用肉球蓋了一張代班印幫你保住連勝喔！（本月還剩 ${left} 次）」`);
+        return;
+      }
+      if (reunionDays >= 3 && !reunionShown) {
+        reunionShown = true;
+        setSumimaruMood('shock', 900, 'home');
+        showHomeCatLine(`「你這傢伙跑去哪了！？整整 ${reunionDays} 天沒回事務所，本貓差點把《百鬼錄》拿來當磨爪板了！」`);
+        return;
+      }
+      if (lastStageMemory) {
+        const mem = lastStageMemory;
+        lastStageMemory = null;
+        if (mem.nekomataPartner) {
+          showHomeCatLine('「剛剛跟那隻野貓又一起夜巡……哼，才沒有承認她接招接得還不錯呢！」');
+          return;
+        }
+        if (mem.circledSumimaru) {
+          setSumimaruMood('shock', 900, 'home');
+          showHomeCatLine('「……剛才在盤面上把本貓圈進紅線裡的事，本貓先記在帳上喔。」');
+          return;
+        }
+        if (mem.flawless && mem.fast) {
+          setSumimaruMood('happy', 1000, 'home');
+          showHomeCatLine('「剛才那單一筆就封住了？手腳這麼俐落，今晚有資格加罐頭！」');
+          return;
+        }
+        if (mem.manyUndos) {
+          showHomeCatLine('「剛才看你塗塗改改了好幾次……別慌，慢慢推比瞎猜強多了。」');
+          return;
+        }
+      }
+      if (!timeGreetingShown) {
+        timeGreetingShown = true;
+        showHomeCatLine(getTimeGreetingLine());
+        return;
+      }
+      const now = new Date();
+      const isFridayNight = now.getDay() === 5 && now.getHours() >= 20;
+      if ((isFullMoonNow(now) || isFridayNight) && Math.random() < 0.25) {
+        showHomeCatLine(isFullMoonNow(now)
+          ? '「今晚是滿月……這種夜晚妖怪特別愛出來晃，紅線可別鬆了。」'
+          : '「週五晚上了耶，人類都在放假，我們這些守夜的反而正要忙起來。」');
+        return;
+      }
+      const curAcc = (meta && meta.look && meta.look.catAcc) || 'acc_none';
+      if (CAT_ACC_LINES[curAcc] && Math.random() < 0.25) {
+        const accPool = CAT_ACC_LINES[curAcc].home;
+        showHomeCatLine(accPool[Math.floor(Math.random() * accPool.length)]);
+        return;
+      }
+      const pCat = meta && meta.look && meta.look.paperCat;
+      if (pCat && pCat !== 'pc_classic' && Math.random() < 0.28) {
+        const line = pCat === 'pc_crooked'
+          ? '「那隻剪歪的紙貓不要一直看，當時只是手滑了一下！這叫藝術！」'
+          : (pCat === 'pc_gold'
+            ? '「用金箔剪的紙貓就是氣派，連妖怪看了都愣一下。」'
+            : '「黑紙剪的式神跟我長得最像，出門別認錯本尊了。」');
+        showHomeCatLine(line);
+        return;
+      }
+      if (bondLv >= 3 && Math.random() < 0.35) {
+        pool = HOME_CAT_LINES.bondHigh;
+      } else {
+        pool = HOME_CAT_LINES[chKey] || HOME_CAT_LINES.any;
+      }
     }
     homeCatCursor = (homeCatCursor + 1) % pool.length;
     showHomeCatLine(pool[homeCatCursor]);
@@ -5534,6 +6741,7 @@
     catFeedPop.innerHTML = `
       <div class="cfp-head"><b>墨丸羈絆 Lv.${info.lv}・${info.title}</b><span>${info.nextMin ? `${info.bond}/${info.nextMin}` : 'MAX'}</span></div>
       <div class="cfp-bar"><i style="width:${info.pct}%"></i></div>
+      <div class="cfp-mood">${info.lv >= 5 ? '✦ 態度：完全信任（連尾巴都能輕摸）' : (info.lv >= 3 ? '✦ 態度：卸下心防（摸頭會呼嚕、肚皮不咬人）' : '✦ 態度：嘴硬傲嬌（升至 Lv.3 會開始呼嚕）')}</div>
       ${info.nextMin ? `<div class="cfp-daily">今日：撫摸 ${today.pet}/${CAT_BOND_DAILY.pet}・零食 ${today.feed}/${CAT_BOND_DAILY.feed}・委託 ${today.play}/${CAT_BOND_DAILY.play}</div>` : ''}
       ${buff ? `<div class="cfp-buff">✦ 加持中：${buff.name}</div>` : ''}
       <div class="cfp-snacks">
@@ -5560,6 +6768,7 @@
     } else {
       showHomeCatLine(msg);
       spawnCatFloatIcon('✦', homeCaseCat);
+      setSumimaruMood('happy', 1400, 'home');
       triggerHomeCatPokeJump();
     }
     updateCatTrayUI();
@@ -5619,10 +6828,8 @@
   if (catBondPill && catFeedPop) {
     catBondPill.addEventListener('click', (e) => {
       e.stopPropagation();
-      const willOpen = catFeedPop.classList.contains('hidden');
-      if (willOpen) renderCatFeedPop();
       if (homeCoachActive() && homeCoachStep === 1) endHomeCoach();
-      catFeedPop.classList.toggle('hidden', !willOpen);
+      setActivePopover(activePopover === 'catFeed' ? null : 'catFeed');
     });
     catFeedPop.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -5632,16 +6839,11 @@
         return;
       }
       if (e.target.closest('#cfpGoShopBtn')) {
-        catFeedPop.classList.add('hidden');
+        setActivePopover(null);
         shopTab = 'sumimaru';
         shopTry = null;
         renderShrineModal();
         shrineOverlay.classList.add('open');
-      }
-    });
-    document.addEventListener('click', (e) => {
-      if (!catFeedPop.classList.contains('hidden') && !catFeedPop.contains(e.target) && !catBondPill.contains(e.target)) {
-        catFeedPop.classList.add('hidden');
       }
     });
   }
@@ -6018,15 +7220,7 @@
     pop.style.top = 'auto';
   }
   function setRecordPop(open) {
-    const pop = document.getElementById('homeRecordPop');
-    if (!pop) return;
-    if (open) {
-      renderRecordPop();
-      pop.classList.remove('hidden');
-      placeRecordPop();
-    } else {
-      pop.classList.add('hidden');
-    }
+    setActivePopover(open ? 'record' : null);
   }
   (() => {
     const g = document.getElementById('homeGramophone');
@@ -6037,7 +7231,7 @@
       g.classList.remove('is-tapped');
       void g.offsetWidth;
       g.classList.add('is-tapped');
-      setRecordPop(pop.classList.contains('hidden'));
+      setActivePopover(activePopover === 'record' ? null : 'record');
     });
     pop.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -6052,7 +7246,7 @@
         return;
       }
       if (e.target.closest('[data-rec-shop]')) {
-        setRecordPop(false);
+        setActivePopover(null);
         shopTab = 'decor';
         recordShop = true;
         shopTry = null;
@@ -6060,10 +7254,7 @@
         shrineOverlay.classList.add('open');
       }
     });
-    document.addEventListener('click', (e) => {
-      if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !g.contains(e.target)) setRecordPop(false);
-    });
-    window.addEventListener('resize', () => { if (!pop.classList.contains('hidden')) placeRecordPop(); });
+    window.addEventListener('resize', () => { if (activePopover === 'record') placeRecordPop(); });
     syncGramophone();
   })();
 
@@ -6085,10 +7276,14 @@
     setTimeout(() => el.remove(), 700);
   }
 
-  function catPokeHaptic(ms) {
+  function triggerHaptic(pattern) {
     try {
-      if (navigator.vibrate && !Audio.isMuted()) navigator.vibrate(ms);
+      if (navigator.vibrate && !Audio.isMuted()) navigator.vibrate(pattern);
     } catch (err) { /* 不支援就算了 */ }
+  }
+
+  function catPokeHaptic(ms) {
+    triggerHaptic(ms);
   }
 
   let lastCatPokeAt = 0;
@@ -6650,7 +7845,7 @@
   function peekCell(cell) {
     if (!peekWho) return false;
     const v = grid[cell.r][cell.c];
-    if (!v || lockedCellVal(activeLevel, cell.r, cell.c)) {
+    if (!v || lockedCellVal(activeLevel, cell.r, cell.c) || (isCatCell(activeLevel, cell.r, cell.c) && v === 2)) {
       showHintToast('要點自己塗過的格子。');
       return true;
     }
@@ -6728,19 +7923,26 @@
   });
 
   function showHome() {
+    if (!lastStageMemory && stageCircledSumimaru && !appShell.classList.contains('hidden')) {
+      lastStageMemory = { circledSumimaru: true, retreated: true };
+    }
+    stageCircledSumimaru = false;
+    closeAllModals();
     if (Platform) Platform.gameplayStop();
     saveNightBoard();
     if (meta.endless.run && meta.endless.run.phase === 'dead') settleNight();
-    failOverlay.classList.remove('open');
     closeNightResult();
     document.body.classList.remove('purified-mode');
     updateHomeUI();
+    updateHomeYokaiPeek();
     updateHomeCatBubble(false);
+    setSumimaruMood('happy', 1300, 'home');
     if (Audio && typeof Audio.setBgmTrack === 'function') {
       Audio.setBgmTrack(homeTrack());
     }
     appShell.classList.add('hidden');
     homeScreen.classList.remove('hidden');
+    wakeHomeCat(false);
   }
 
   function showGame(levelIdx, daily = false) {
@@ -6775,8 +7977,8 @@
 
   homeDailyBtn.addEventListener('click', () => {
     Audio.ensureContext();
-    if (!sideModesUnlocked()) {
-      showLockedNotice('墨丸：「每日急件？見習生先把卷一的妖怪收乾淨再說。」');
+    if (!dailyUnlocked()) {
+      showLockedNotice('墨丸：「每日急件？先把第 3 話的妖怪收乾淨再說。」');
       return;
     }
     showGame(0, true); // 每日模式下 loadLevel 會改用當日生成的關卡
@@ -6784,8 +7986,8 @@
 
   homeEndlessBtn.addEventListener('click', () => {
     Audio.ensureContext();
-    if (!sideModesUnlocked()) {
-      showLockedNotice('墨丸：「無盡委託是給正式結界師的，先過完卷一。」');
+    if (!nightUnlocked()) {
+      showHomeCatLine('無盡委託是給正式結界師的，先過完卷一！');
       return;
     }
     openNightPanel();
@@ -6833,6 +8035,57 @@
     homeDailyBtn.click();
   });
 
+  function shareDailyResult() {
+    const today = getTodayKey();
+    const seals = meta.daily.history[today] || meta.daily.seals || 1;
+    const streak = getActiveStreak();
+    const dailyLvl = getDailyData().level;
+    const yokaiNames = dailyLvl
+      ? Solver.yokaiViews(dailyLvl).map((v) => {
+        const y = YOKAI_BY_ID[v.yokai.id];
+        return y ? trText(y.name) : '';
+      }).filter(Boolean).join(' & ')
+      : trText('今日委託');
+    const stamps = '💮'.repeat(Math.max(1, Math.min(3, seals)));
+    const md = `${Number(today.slice(5, 7))}/${Number(today.slice(8))}`;
+    const lang = window.KekkaiI18n && window.KekkaiI18n.lang;
+    let text;
+    if (lang === 'en') {
+      text = `Kekkai Seal · Daily Urgent (${md})\n${yokaiNames} ${stamps}${seals === 3 ? ' Flawless!' : ''}${streak > 1 ? ` · ${streak}-day streak` : ''}`;
+    } else if (lang === 'ja') {
+      text = `百鬼注連・日替わり急件 (${md})\n${yokaiNames} ${stamps}${seals === 3 ? ' ノーミス達成' : ''}${streak > 1 ? `・${streak}日連続` : ''}`;
+    } else {
+      text = `《百鬼注連》每日急件 ${md}\n${yokaiNames} ${stamps}${seals === 3 ? ' 零失誤' : ''}${streak > 1 ? `・連續 ${streak} 日` : ''}`;
+    }
+    const shareTitle = lang === 'en' ? 'Kekkai Seal · Daily Urgent' : (lang === 'ja' ? '百鬼注連・日替わり急件' : '百鬼注連・每日急件');
+    if (navigator.share) {
+      navigator.share({ title: shareTitle, text }).catch(() => {});
+      return;
+    }
+    const copyFallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      ta.remove();
+      showHintToast('戰績已複製，快貼給朋友炫耀吧！');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showHintToast('戰績已複製，快貼給朋友炫耀吧！'),
+        copyFallback
+      );
+    } else {
+      copyFallback();
+    }
+  }
+  if (shareDailyBtn) shareDailyBtn.addEventListener('click', shareDailyResult);
+  const stampShareBtnEl = document.getElementById('stampShareBtn');
+  if (stampShareBtnEl) stampShareBtnEl.addEventListener('click', shareDailyResult);
+
   homeZukanBtn.addEventListener('click', () => {
     activeZukanVol = 'all';
     renderYokaiGallery();
@@ -6844,18 +8097,14 @@
   homeRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
   // 設定：語言、音效收在齒輪裡
   function setHomeSettings(open) {
-    homeSettings.classList.toggle('hidden', !open);
-    homeGearBtn.setAttribute('aria-expanded', String(open));
+    setActivePopover(open ? 'settings' : null);
   }
   homeGearBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    setHomeSettings(homeSettings.classList.contains('hidden'));
-  });
-  document.addEventListener('click', (e) => {
-    if (!homeSettings.classList.contains('hidden') && !homeSettings.contains(e.target)) setHomeSettings(false);
+    setActivePopover(activePopover === 'settings' ? null : 'settings');
   });
   homeProgressPill.addEventListener('click', () => {
-    showLockedNotice('墨丸：「每日急件？見習生先把卷一的妖怪收乾淨再說。」');
+    showLockedNotice('墨丸：「每日急件？先把第 3 話的妖怪收乾淨再說。」');
   });
 
   // =========================================================
@@ -6985,7 +8234,7 @@
   }
 
   function renderStampBook() {
-    const sideOpen = sideModesUnlocked();
+    const sideOpen = dailyUnlocked();
     const today = getTodayKey();
     const minOff = stampOldestOffset();
     stampWeekOffset = Math.min(0, Math.max(minOff, stampWeekOffset));
@@ -7052,7 +8301,7 @@
     const claimed = meta.daily.weekClaims.includes(keys[0]);
     const text = document.createElement('span');
     text.className = 'stamp-reward-text';
-    if (!sideOpen) text.textContent = '卷一結案後開放每日急件，之後每天都能來蓋印。';
+    if (!sideOpen) text.textContent = '第 3 話結案後開放每日急件，之後每天都能來蓋印。';
     else if (off < 0) text.textContent = claimed ? `那週蓋了 ${n} / 7 天・獎勵已領取` : `那週蓋了 ${n} / 7 天`;
     else if (claimed) text.textContent = `本週獎勵已領取（${n} / 7 天）`;
     else if (n >= WEEK_NEED) text.textContent = `本週已蓋 ${n} 天，可以領取獎勵了！`;
@@ -7081,8 +8330,10 @@
     // 今天蓋過但沒滿三枚：同一顆按鈕變成「重蓋朱印」
     const canRedo = doneToday && (meta.daily.history[today] || 0) < 3;
     const showGo = sideOpen && (!doneToday || canRedo);
+    const stampShareBtn = document.getElementById('stampShareBtn');
+    if (stampShareBtn) stampShareBtn.classList.toggle('hidden', !(sideOpen && doneToday));
     stampGoBtn.classList.toggle('hidden', !showGo);
-    stampGoBtn.parentElement.classList.toggle('hidden', !showGo);
+    stampGoBtn.parentElement.classList.toggle('hidden', !showGo && !(sideOpen && doneToday));
     stampGoBtn.textContent = !doneToday
       ? '接今日急件'
       : (redoActive() ? '繼續重蓋朱印' : (redoCost() > 0 ? `重蓋朱印（勾玉 ${redoCost()}）` : '重蓋朱印（免費）'));
@@ -7183,7 +8434,16 @@
       shopTry = null;
       applyLook();
       afterShopChange();
+      if (kind === 'catAcc' && CAT_ACC_LINES[def.id]) showHintToast(CAT_ACC_LINES[def.id].equip);
       if (kind === 'bgm' && Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(homeTrack());
+      if (kind === 'paperCat') {
+        const tip = def.id === 'pc_crooked'
+          ? '墨丸：「那隻剪歪的不要一直看，這叫藝術！」'
+          : (def.id === 'pc_gold'
+            ? '墨丸：「用金箔剪的紙貓就是氣派。」'
+            : (def.id === 'pc_ink' ? '墨丸：「黑紙剪的式神跟我最像，別認錯本尊喔。」' : '已換回白紙式神。'));
+        showHintToast(tip);
+      }
     };
     const badge = active
       ? shopBadge('使用中', 'use', true)
@@ -7432,6 +8692,7 @@
       + `<b class="yokai-testimony-title">${g.title}</b>`
       + (read ? g.lines : g.lines.slice(0, g.peek)).map(([who, text, struck]) =>
         `<p class="${who === 'c' ? 'is-cat' : 'is-yokai'}"><b>${who === 'c' ? '墨丸' : y.name}</b><span${struck ? ' class="is-struck"' : ''}>${text}</span></p>`).join('')
+      + (read ? '<span class="gaiden-paw-seal" aria-label="已錄口供"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="17.5" r="5.2" fill="currentColor"/><circle cx="7.2" cy="11.5" r="2.3" fill="currentColor"/><circle cx="11.5" cy="8.2" r="2.3" fill="currentColor"/><circle cx="16.5" cy="8.2" r="2.3" fill="currentColor"/><circle cx="20.8" cy="11.5" r="2.3" fill="currentColor"/></svg><em>已錄口供</em></span>' : '')
       + '</div>';
   }
 
@@ -7512,7 +8773,8 @@
     { key: 'ch9Nekomata', ch: 9, tag: '卷九・第 87 話', title: '兩條尾巴的訣別', desc: '貓又問墨丸，是不是真的要跟著你走到底。', check: () => clearedSet.has(87) },
     { key: 'ch9Epilogue', ch: 9, tag: '卷九・尾聲', title: '八首垂落與山頂微光', desc: '八岐大蛇歸卷後暴雨驟歇，山頂鬼門鳥居現身雲海盡頭。', check: () => chapterDone(9) },
     { key: 'ch10Prologue', ch: 10, tag: '卷十・序幕', title: '逢魔之刻的大江山', desc: '十卷壓軸百鬼列陣，最後的封印戰在黎明前展開。', check: () => chapterDone(9) },
-    { key: 'finale', ch: 10, tag: '卷十・終章', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，百頁《百鬼錄》連同紅線之鎖安眠。', check: () => chapterDone(10) }
+    { key: 'finale', ch: 10, tag: '卷十・終章', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，百頁《百鬼錄》連同紅線之鎖安眠。', check: () => chapterDone(10) },
+    { key: 'secretErasedName', ch: 10, tag: '番外・隱藏頁', title: '被塗掉的名字', desc: '全 100 話結案後，在《百鬼錄》夾頁裡找到的那張塗黑紙頁。', check: () => clearedSet.size >= LEVELS.length }
   ];
 
   /** 第 ch 章的最後一關結案了沒 */
@@ -7534,7 +8796,7 @@
         <div class="story-arch-meta">
           <div class="story-arch-ch">${item.tag}</div>
           <div class="story-arch-title">${unlocked ? item.title : '？？？'}</div>
-          <div class="story-arch-desc">${unlocked ? item.desc : '推進主線章節後即可重溫此段劇情。'}</div>
+          <div class="story-arch-desc">${unlocked ? item.desc : (item.key === 'secretErasedName' ? '全 100 話結案後解鎖這張被墨漬塗黑的隱藏頁。' : '推進主線章節後即可重溫此段劇情。')}</div>
         </div>`;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -7729,22 +8991,55 @@
   });
 
   // =========================================================
-  // Sumimaru Dynamic Eye Tracking & Natural Blinking
+  // Sumimaru Dynamic Eye Tracking, Mobile Gaze & Expressions
   // =========================================================
   let triggerSumimaruBlink = () => {};
+  let setSumimaruMood = () => {};
   function initSumimaruEyes() {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
 
     const MAX_DX = 7.5;
     const MAX_DY = 2.2;
+    const MOOD_CLASSES = ['mood-happy', 'mood-shock', 'mood-curious'];
     let pointerX = null;
     let pointerY = null;
     let lastPointerAt = 0;
     let idleTargetX = 0;
     let idleTargetY = 0;
+    let idleGazeScreen = null;
     let nextIdleAt = performance.now() + 1800;
     const rigState = new WeakMap();
+    const moodTimers = new WeakMap();
+
+    function getMoodTargets(scope) {
+      if (scope === 'home') {
+        const el = homeCaseCat && homeCaseCat.querySelector('[data-sumimaru-rig]');
+        return el ? [el] : [];
+      }
+      if (scope === 'board') {
+        return Array.from(document.querySelectorAll('.sumimaru-board-eyes'));
+      }
+      return Array.from(document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes'));
+    }
+
+    setSumimaruMood = (mood, durationMs = 900, scope = 'all') => {
+      getMoodTargets(scope).forEach((el) => {
+        const prev = moodTimers.get(el);
+        if (prev) clearTimeout(prev);
+        MOOD_CLASSES.forEach((cls) => el.classList.remove(cls));
+        if (!mood) return;
+        const cls = `mood-${mood}`;
+        el.classList.add(cls);
+        if (durationMs > 0) {
+          const tid = setTimeout(() => {
+            el.classList.remove(cls);
+            moodTimers.delete(el);
+          }, durationMs);
+          moodTimers.set(el, tid);
+        }
+      });
+    };
 
     window.addEventListener('pointermove', (e) => {
       pointerX = e.clientX;
@@ -7752,25 +9047,53 @@
       lastPointerAt = performance.now();
     }, { passive: true });
 
+    // 手遊點擊：不論滑鼠或觸控，點畫面任何地方墨丸都會看過去
     window.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') {
-        pointerX = e.clientX;
-        pointerY = e.clientY;
-        lastPointerAt = performance.now();
-      }
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      lastPointerAt = performance.now();
     }, { passive: true });
+
+    // 主頁舞台手指滑動逗貓＋輕撫頭頂瞇眼
+    const homeStageEl = homeCaseCat && homeCaseCat.parentElement;
+    if (homeStageEl) {
+      let stageTeasing = false;
+      let lastHeadPetAt = 0;
+      homeStageEl.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, .home-record-pop, .cat-feed-pop')) return;
+        stageTeasing = true;
+        setSumimaruMood('curious', 1600, 'home');
+      }, { passive: true });
+      homeStageEl.addEventListener('pointermove', (e) => {
+        if (!stageTeasing) return;
+        const catRect = homeCaseCat.getBoundingClientRect();
+        const inHead = e.clientX >= catRect.left && e.clientX <= catRect.right &&
+          e.clientY >= catRect.top && e.clientY <= catRect.top + catRect.height * 0.48;
+        if (inHead && performance.now() - lastHeadPetAt > 1100) {
+          lastHeadPetAt = performance.now();
+          setSumimaruMood('happy', 950, 'home');
+        }
+      }, { passive: true });
+      const endTease = () => {
+        if (!stageTeasing) return;
+        stageTeasing = false;
+      };
+      window.addEventListener('pointerup', endTease, { passive: true });
+      window.addEventListener('pointercancel', endTease, { passive: true });
+    }
 
     let blinkTimer = null;
     function doBlink(allowDouble) {
       if (document.hidden) return;
-      const rigs = document.querySelectorAll('[data-sumimaru-rig]');
-      rigs.forEach((rig) => {
-        if (rig.classList.contains('hidden')) return;
-        rig.classList.add('is-blinking');
+      const targets = document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
+      targets.forEach((el) => {
+        if (el.classList.contains('hidden')) return;
+        if (el.classList.contains('mood-happy') || el.classList.contains('mood-shock') || el.classList.contains('mood-annoyed')) return;
+        el.classList.add('is-blinking');
       });
       setTimeout(() => {
-        document.querySelectorAll('[data-sumimaru-rig].is-blinking').forEach((rig) => {
-          rig.classList.remove('is-blinking');
+        document.querySelectorAll('.is-blinking').forEach((el) => {
+          el.classList.remove('is-blinking');
         });
         if (allowDouble && Math.random() < 0.18) {
           setTimeout(() => doBlink(false), 130);
@@ -7800,56 +9123,75 @@
       [-0.4, 0.2],
       [0, -0.3]
     ];
+    const homeLandmarks = ['#homeGramophone', '#homeStartBtn', '.home-moon'];
+
+    function updatePupilsForElement(el, rect, usePointer, now) {
+      let tx = idleTargetX;
+      let ty = idleTargetY;
+      const flippedRight = el.dataset.facing === 'right' ||
+        (el.parentElement && el.parentElement.dataset.facing === 'right');
+      const gazeX = usePointer ? pointerX : (idleGazeScreen ? idleGazeScreen.x : null);
+      const gazeY = usePointer ? pointerY : (idleGazeScreen ? idleGazeScreen.y : null);
+      if (gazeX !== null && gazeY !== null) {
+        const eyeCx = rect.left + rect.width * (flippedRight ? 0.72 : 0.28);
+        const eyeCy = rect.top + rect.height * 0.33;
+        const vx = gazeX - eyeCx;
+        const vy = gazeY - eyeCy;
+        const norm = Math.hypot(vx, vy);
+        const reach = Math.min(1, norm / 180);
+        if (norm > 1) {
+          tx = (vx / norm) * MAX_DX * reach;
+          ty = (vy / norm) * MAX_DY * reach;
+        } else {
+          tx = 0;
+          ty = 0;
+        }
+      }
+      if (flippedRight) tx = -tx;
+
+      let st = rigState.get(el);
+      if (!st) {
+        st = { x: 0, y: 0 };
+        rigState.set(el, st);
+      }
+      st.x += (tx - st.x) * 0.16;
+      st.y += (ty - st.y) * 0.16;
+      const tStr = `translate(${st.x.toFixed(2)}px, ${st.y.toFixed(2)}px)`;
+      const pupils = el.querySelectorAll('.sumi-pupil-g');
+      for (let i = 0; i < pupils.length; i++) {
+        pupils[i].style.transform = tStr;
+      }
+    }
 
     function tick(now) {
       if (!document.hidden) {
         const usePointer = pointerX !== null && (now - lastPointerAt) < 2600;
         if (!usePointer && now >= nextIdleAt) {
-          const pick = idlePool[Math.floor(Math.random() * idlePool.length)];
-          idleTargetX = pick[0] * MAX_DX;
-          idleTargetY = pick[1] * MAX_DY;
+          idleGazeScreen = null;
+          if (homeScreen && !homeScreen.classList.contains('hidden') && Math.random() < 0.45) {
+            const sel = homeLandmarks[Math.floor(Math.random() * homeLandmarks.length)];
+            const lm = document.querySelector(sel);
+            if (lm) {
+              const lr = lm.getBoundingClientRect();
+              if (lr.width > 0 && lr.height > 0) {
+                idleGazeScreen = { x: lr.left + lr.width * 0.5, y: lr.top + lr.height * 0.5 };
+              }
+            }
+          }
+          if (!idleGazeScreen) {
+            const pick = idlePool[Math.floor(Math.random() * idlePool.length)];
+            idleTargetX = pick[0] * MAX_DX;
+            idleTargetY = pick[1] * MAX_DY;
+          }
           nextIdleAt = now + 2200 + Math.random() * 2300;
         }
 
-        const rigs = document.querySelectorAll('[data-sumimaru-rig]');
-        rigs.forEach((rig) => {
-          if (rig.classList.contains('hidden')) return;
-          const rect = rig.getBoundingClientRect();
+        const targets = document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
+        targets.forEach((el) => {
+          if (el.classList.contains('hidden')) return;
+          const rect = el.getBoundingClientRect();
           if (rect.width <= 0 || rect.height <= 0) return;
-
-          let tx = idleTargetX;
-          let ty = idleTargetY;
-          const flippedRight = rig.dataset.facing === 'right' ||
-            (rig.parentElement && rig.parentElement.dataset.facing === 'right');
-          if (usePointer) {
-            const eyeCx = rect.left + rect.width * (flippedRight ? 0.72 : 0.28);
-            const eyeCy = rect.top + rect.height * 0.33;
-            const vx = pointerX - eyeCx;
-            const vy = pointerY - eyeCy;
-            const norm = Math.hypot(vx, vy);
-            const reach = Math.min(1, norm / 180);
-            if (norm > 1) {
-              tx = (vx / norm) * MAX_DX * reach;
-              ty = (vy / norm) * MAX_DY * reach;
-            } else {
-              tx = 0;
-              ty = 0;
-            }
-          }
-          if (flippedRight) tx = -tx;
-
-          let st = rigState.get(rig);
-          if (!st) {
-            st = { x: 0, y: 0 };
-            rigState.set(rig, st);
-          }
-          st.x += (tx - st.x) * 0.16;
-          st.y += (ty - st.y) * 0.16;
-          const tStr = `translate(${st.x.toFixed(2)}px, ${st.y.toFixed(2)}px)`;
-          const pupils = rig.querySelectorAll('.sumi-pupil-g');
-          for (let i = 0; i < pupils.length; i++) {
-            pupils[i].style.transform = tStr;
-          }
+          updatePupilsForElement(el, rect, usePointer, now);
         });
       }
       requestAnimationFrame(tick);
@@ -7994,14 +9336,16 @@
         return;
       }
 
-      // On ground: occasional stretch (15%), cozy nap (45%), or leap up onto a bookshelf (40%)
+      // On ground: occasional stretch, cozy nap (more often in rainy Ch.2), or leap up onto a bookshelf
+      const nextLvl = LEVELS.find((l) => !clearedSet.has(l.id));
+      const isRainyCh = !!(nextLvl && nextLvl.chapter === 2);
       const r = Math.random();
       if (r < 0.15 && lastCozy !== 'stretch') {
         lastCozy = 'stretch';
         state = 'stretch';
         setPose('stretch');
         stateEndAt = now + 2400 + Math.random() * 700;
-      } else if (r < 0.60) {
+      } else if (r < (isRainyCh ? 0.78 : 0.60)) {
         lastCozy = 'sleep';
         state = 'settle';
         setPose('crouch');
@@ -8125,13 +9469,35 @@
         const bw = homeCatBubble.offsetWidth || 180;
         const bh = homeCatBubble.offsetHeight || 48;
         const headCenterX = x + cw * (dir === 1 ? 0.38 : 0.62);
-        const bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
         const catTopFromBottom = -y + ch;
-        const bBottom = Math.min(sh - bh - 4, catTopFromBottom + 6);
+        let bLeft;
+        let bBottom;
+        if (catTopFromBottom + bh + 10 > sh) {
+          // 若在上方會頂出舞台（遮到標題），改放墨丸身旁
+          const placeLeft = x + cw * 0.5 > sw * 0.5;
+          bLeft = placeLeft
+            ? Math.max(6, x - bw - 8)
+            : Math.min(sw - bw - 6, x + cw + 8);
+          bBottom = Math.max(10, Math.min(sh - bh - 4, catTopFromBottom - bh * 0.65));
+        } else {
+          bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
+          bBottom = Math.max(4, Math.min(sh - bh - 4, catTopFromBottom + 6));
+        }
         const tailX = Math.max(18, Math.min(bw - 18, headCenterX - bLeft));
         homeCatBubble.style.left = `${bLeft.toFixed(1)}px`;
         homeCatBubble.style.bottom = `${bBottom.toFixed(1)}px`;
         homeCatBubble.style.setProperty('--tail-x', `${tailX.toFixed(1)}px`);
+      }
+      if (homeCoach && !homeCoach.classList.contains('hidden')) {
+        homeCoach.classList.toggle('align-right', x + cw * 0.5 < sw * 0.5);
+      }
+      if (catBondPill && catFeedPop && catFeedPop.classList.contains('hidden')) {
+        const tray = catBondPill.parentElement;
+        if (tray) {
+          const tw = tray.offsetWidth || 84;
+          const tLeft = Math.max(10, Math.min(sw - tw - 10, x + cw * 0.5 - tw * 0.5));
+          tray.style.left = `${tLeft.toFixed(1)}px`;
+        }
       }
     }
 
@@ -8257,25 +9623,18 @@
   }
   loadLevel(0);
   hideYokaiAppear();
+  checkDailyPawSave();
   showHome();
 
-  // 初次登入遊戲：在紅線事務所播放開場劇情提要
+  // 初次登入遊戲：簡短開場後直接進第一關練習，30 秒內摸到核心玩法
   const FIRST_LOGIN_SYNOPSIS = [
     {
       speaker: '00:00・紅線事務所',
-      text: '舊城區暗巷裡的除靈鋪「紅線事務所」只在午夜營業。上禮拜，神社裡那本封著百隻妖怪的古卷《百鬼錄》被撕開一道口子，城裡的妖怪開始一批一批鬧了起來。'
+      text: '封著百隻妖怪的《百鬼錄》深夜被撕開一道口子，委託機吐出整疊求救訊號。'
     },
     {
       speaker: '式神・墨丸',
-      text: '「別睡了主人！桌上的委託機已經瘋狂吐出成疊求救訊號，全城都開始鬧鬼了。我聞到九尾狐火的氣味……咱們順著妖氣，把牠們一隻一隻抓回書裡！」'
-    },
-    {
-      speaker: '式神・墨丸',
-      text: '「你負責用『注連紅線』把妖怪圈進結界收服，我會在現場盯著牠們的位置。記住——千萬別手滑把我也封進紅線裡！」'
-    },
-    {
-      speaker: '00:02・紅線事務所',
-      text: '「第一封求救委託來自深夜的末班電鐵月台。準備好後，點擊『接取委託』，展開今晚的百鬼封印吧。」'
+      text: '「主人，拿起紅線把妖怪圈進結界吧！記住——千萬別手滑把我也封進紅線裡！」'
     }
   ];
   let prologueSeen = false;
@@ -8284,10 +9643,14 @@
     playStorySlides(FIRST_LOGIN_SYNOPSIS, {
       chapter: 1,
       bg: 'office',
-      skipLabel: '略過提要',
-      nextLabel: '進入事務所',
+      skipLabel: '先回事務所',
+      nextLabel: '開始新手練習',
+      onSkip: () => {
+        try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
+      },
       onFinish: () => {
         try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
+        showGame(0, false);
       }
     });
   }

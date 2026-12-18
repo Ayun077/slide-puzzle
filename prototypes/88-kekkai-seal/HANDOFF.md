@@ -121,10 +121,10 @@
   - `AndroidBridge.getPrice(sku)`：同步回傳當地價格字串，還沒查到回傳空字串（遊戲會顯示預設價 `LICENSE_PRICE_FALLBACK`）。
 - 遊戲在 Android 每次開啟都會對帳一次：清單有 `remove_ads` 就補發，沒有就收回（退款）。「恢復購買」按鈕走同一條路。
 - 定價：永久執照 NT$150（2026-12-08 由 120 調整；程式裡是商店沒回報價格時的預設顯示 `LICENSE_PRICE_FALLBACK`，實際價格要在 Play Console 設）。
-- **直購勾玉**（2026-12-08）：事務所「道具」分頁的「勾玉直購」，一律 NT$1 換 20 勾玉（`MAGATAMA_PER_NTD`），四檔 `magatama_600`／`1800`／`3000`／`6000` = NT$30／90／150／300（`MAGATAMA_PACKS`）。消耗型、可重複買：原生端要先 consume 成功再回報 `__kekkaiPurchaseResult(sku, true)`，遊戲收到 true 才入帳。CrazyGames 版不顯示。
-- Android 外殼（`prototypes/kekkai-seal-android`，1.0.1）已接 Play Billing 9.1.0 與 AdMob 激勵廣告，原生碼在 `MainActivity.java`（上面四個介面全實作：勾玉先 consume 再發、執照 acknowledge、ITEM_ALREADY_OWNED 會補處理）。
+- **直購勾玉**（2026-12-08）：事務所「道具」分頁的「勾玉直購」，一律 NT$1 換 20 勾玉（`MAGATAMA_PER_NTD`），四檔 `magatama_600`／`1800`／`3000`／`6000` = NT$30／90／150／300（`MAGATAMA_PACKS`）。消耗型、可重複買。**先入帳、後 consume**（1.1.1 起）：原生端收到款呼叫 `__kekkaiGrant(sku, token)`，遊戲把勾玉和 token（`meta.paidTokens`）寫進同一筆存檔，再呼叫 `AndroidBridge.finishPurchase(token, dup)` 讓原生端 consume。中途被關掉時，下次 `queryPurchases()` 會重送同一個 token，靠 token 去重。CrazyGames 版不顯示。
+- Android 外殼（`prototypes/kekkai-seal-android`，1.0.1）已接 Play Billing 9.1.0 與 AdMob 激勵廣告，原生碼在 `MainActivity.java`（上面四個介面全實作：勾玉先入帳再 consume，並在 SharedPreferences 記一份、下次開啟核對存檔真的寫進去才清掉、執照 acknowledge、ITEM_ALREADY_OWNED 會補處理）。
   - AdMob 目前是 Google 官方測試 ID，寫在 `android/app/src/main/res/values/strings.xml` 的 `admob_app_id`、`admob_rewarded_id`，上架前換成正式 ID。
-  - Play Console 的商品（`remove_ads`、`magatama_600/1800/3000/6000`）要開發者自己建，建好前價格顯示預設值、按購買會失敗回 false。
+  - Play Console 的商品（`remove_ads`、`magatama_600/1800/3000/6000`）2026-12-16 已建好；`remove_ads` 已啟用，勾玉四項是草稿，等 1.1.1 上架後再啟用（啟用前按購買會失敗、不扣款）。
   - 沒有 AndroidBridge 的 App 外殼（舊版）會落到 `app-lite`：不賣東西、廣告獎勵直接給，避免出現網頁試玩的模擬購買。
 
 ## 八、主線 100 關（2026-12-08）
