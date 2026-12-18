@@ -8364,6 +8364,7 @@
         <div class="ms-top"><canvas width="216" height="216"></canvas><div>${badge ? `<b class="ms-badge${t.jade ? ' jade' : ''}">${escHtml(badge)}</b>` : ''}${lead ? `<div class="ms-lead">${lead}</div>` : ''}${d.story ? `<div class="ms-lead ms-story">${escHtml(d.story)}</div>` : ''}</div></div>
         ${d.facts ? `<dl class="ms-facts">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
         ${d.relics ? `<div class="ms-relics">${d.relics.map(id => `<span><canvas width="144" height="144" data-relic="${id}"></canvas><b>${escHtml(T(RELICS.find(r => r.id === id), 'name'))}</b></span>`).join('')}</div>` : ''}
+        ${d.goods ? `<div class="ms-relics ms-goods">${d.goods.map((g, i) => `<span>${g.html || `<canvas width="144" height="144" data-good="${i}"></canvas>`}<b>${g.label}</b></span>`).join('')}</div>` : ''}
         ${d.goals ? `<div class="ms-goals">${d.goals}</div>` : ''}
         ${info.length ? `<div class="ms-lines">${info.map(x => `<div>${x}</div>`).join('')}</div>` : ''}
         ${d.rules ? `<details class="ms-rules"><summary>${L('規則', 'ルール', 'Rules')}</summary>${tipsHtml(d.rules)}</details>` : ''}
@@ -8372,6 +8373,7 @@
     if (hc) { if (t.draw) t.draw(hc); else drawTileIcon(hc, t.icon); } // t.draw：自己畫圖示（儲值回饋用）
     body.querySelectorAll('[data-kit]').forEach(drawKitIcon);
     body.querySelectorAll('[data-relic]').forEach(cv => drawRelicIcon(cv.getContext('2d'), cv.dataset.relic, 72, 72, 56));
+    body.querySelectorAll('[data-good]').forEach(cv => d.goods[cv.dataset.good].draw(cv));
     const bind = (btn, b) => {
       btn.type = 'button';
       btn.disabled = !!b.disabled;
@@ -8863,6 +8865,13 @@
       ps.f = ps.f.filter(i => !PASS_GOLD_FREE.includes(i)).concat(claimed('f'));
     }
     piggyState().n = w.piggy;
+    // 破冰包的金錠（單機用，伺服器不管金錠）：第一次看到珠紋到手就發
+    if (w.owned.includes('crest:icebreaker') && !save.iceGems) {
+      save.iceGems = true;
+      save.gems += SHOP_ICEBREAKER.gems;
+      if (hubGemsEl) hubGemsEl.textContent = save.gems;
+      walletToast(L(`破冰包：金錠 +${SHOP_ICEBREAKER.gems}`, `初回パック：金塊 +${SHOP_ICEBREAKER.gems}`, `First-Buy Pack: +${SHOP_ICEBREAKER.gems} ingots`));
+    }
     persist();
     updateHubKoban();
   }
@@ -9787,8 +9796,9 @@
   // 估價（御用金）：使用者定整包約 NT$600 → 御守 600＋落款 1,200（加上 1,500 御用金共 3,300）。
   // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$600、75% OFF。
   const SHOP_STARTER = { n: 1500, price: 150, charmVal: 600, sealVal: 1200 };
-  // 破冰包（NT$30，限購一次）：御用金 300＋限定珠紋「初陣櫻」（估價照一般珠紋 800）
-  const SHOP_ICEBREAKER = { n: 300, price: 30, crestVal: 800 };
+  // 破冰包（NT$30，限購一次）：御用金 300＋限定珠紋「初陣櫻」（估價照一般珠紋 800）＋金錠 1,500（單機用）
+  // 金錠不經伺服器：手機同步看到 crest:icebreaker 時發一次（save.iceGems 記著，見 walletApply）
+  const SHOP_ICEBREAKER = { n: 300, price: 30, crestVal: 800, gems: 1500 };
   const LINK_BONUS = 50; // 綁定 Google 送的御用金（伺服器 sp_link_bonus，每個帳號一次）
   // ---------- Google Play 帳單（cordova-plugin-purchase，掛在 window.CdvPurchase）----------
   // 流程：手機付完款拿到 purchaseToken → sp_purchase_claim 記成待查證 → 查證伺服器拿 Google Play
@@ -9891,7 +9901,8 @@
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
   function shopNeedsLink() { return netHasServer() && !authLinked(); }
   // 付費品項的說明頁。productId 要在 IAP_PRODUCTS 裡；nt 是沒接到商店時的備援價格。
-  function shopPaidSheet(lines, nt, productId) {
+  // goods：內容物圖示列（{ draw(canvas) 或 html, label }），有圖就不用再把品項寫成一長句
+  function shopPaidSheet(lines, nt, productId, goods) {
     return () => {
       const warn = shopNeedsLink();
       const price = iapPriceLabel(productId, nt);
@@ -9901,11 +9912,12 @@
             disabled: !!iapBusy, cls: 'primary', onClick: () => iapBuy(productId) }
         : { label: L(`${price}・上架後開放`, `${price}・近日`, `${price} · after launch`), disabled: true, cls: 'secondary' };
       return {
+        goods,
         info: lines.concat([
-          warn ? `<span class="ms-warn">${L(`訪客帳號也能買，但東西只在這支手機。綁定 Google 換手機也找得回，再送 ${LINK_BONUS} 御用金。`, `ゲストでも購入できますが、この端末だけに紐付きます。Google 連携で機種変更も安心＋御用金 ${LINK_BONUS}。`, `Guests can buy, but items stay on this device. Link Google to keep them and get +${LINK_BONUS}.`)}</span>` : '',
+          warn ? `<span class="ms-warn">${L(`訪客購買只存在這支手機・綁 Google 送 ${LINK_BONUS}`, `ゲスト購入はこの端末のみ・Google 連携で +${LINK_BONUS}`, `Guest buys stay on this device · Link Google +${LINK_BONUS}`)}</span>` : '',
           ready
-            ? `<span class="ms-note">${L('透過 Google Play 帳單付款，入帳前會先由伺服器核對收據。', 'Google Play で決済し、サーバーがレシートを確認してから反映されます。', 'Paid through Google Play; the server checks the receipt before crediting.')}</span>`
-            : `<span class="ms-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
+            ? `<span class="ms-note">${L('Google Play 付款・伺服器對帳後入帳', 'Google Play 決済・確認後に反映', 'Google Play · credited after check')}</span>`
+            : `<span class="ms-note">${L('價格暫定・上架後開放', '価格は仮・リリース後', 'Tentative · after launch')}</span>`
         ].filter(Boolean)),
         buttons: warn
           ? [buy, { label: L(`綁定 Google（送 ${LINK_BONUS}）`, `Google 連携（+${LINK_BONUS}）`, `Link Google (+${LINK_BONUS})`), cls: 'secondary', onClick: () => openAccountSheet() }]
@@ -9991,16 +10003,23 @@
 
     // 破冰包（NT$30，限購一次，買過就不再擺出來）
     if (!vsCosOwned('crest', 'icebreaker')) {
-      const iN = SHOP_ICEBREAKER.n, iP = SHOP_ICEBREAKER.price;
+      const iN = SHOP_ICEBREAKER.n, iP = SHOP_ICEBREAKER.price, iG = SHOP_ICEBREAKER.gems;
       const iRef = SHOP_INGOT_PACKS.find(p => p.price === iP) || SHOP_INGOT_PACKS[0];
-      const iWorth = Math.round((iN + SHOP_ICEBREAKER.crestVal) * iRef.price / iRef.n / 10) * 10;
+      // 金錠照換匯比例（1 御用金＝XCH_RATE 金錠）折回御用金估價
+      const iWorth = Math.round((iN + SHOP_ICEBREAKER.crestVal + iG / XCH_RATE) * iRef.price / iRef.n / 10) * 10;
+      const iSeal = `<span class="kx-seal"><i class="hanko-seal">初</i></span>`;
+      const iGoods = [
+        { draw: cv => drawModeIcon(cv, goldIcon('ingot')), label: `${U} ${iN.toLocaleString()}` },
+        { draw: cv => drawModeIcon(cv, 'ingot2'), label: `${L('金錠', '金塊', 'Ingots')} ${iG.toLocaleString()}` },
+        { html: iSeal, label: L('限定珠紋', '限定玉紋', 'Crest') }
+      ];
       const iOff = Math.round((1 - iP / iWorth) * 100);
       const ice = {
         icon: 'starter', title: L('破冰包', '初回パック', 'First-Buy Pack'), badge: iapPriceLabel('icebreaker_pack', iP),
         sheet: shopPaidSheet([
-          L(`${U} ${iN}・限定珠紋「初陣櫻」`, `${U}${iN}・限定玉紋「初陣桜」`, `${iN} ${U} · exclusive crest`),
-          L(`整包價值約 NT$${iWorth.toLocaleString()}，${iOff}% OFF，限購一次。`, `価値 約NT$${iWorth.toLocaleString()}・${iOff}% OFF・1回限り。`, `Worth ~NT$${iWorth.toLocaleString()} (${iOff}% off), once only.`)
-        ], iP, 'icebreaker_pack')
+          L(`價值 NT$${iWorth.toLocaleString()}・${iOff}% OFF`, `価値 NT$${iWorth.toLocaleString()}・${iOff}% OFF`, `Worth NT$${iWorth.toLocaleString()} · ${iOff}% off`),
+          `<span class="ms-note">${L('限購一次・珠紋在線上對戰顯示', '1回限り・玉紋は対戦で表示', 'Once only · crest shows in versus')}</span>`
+        ], iP, 'icebreaker_pack', iGoods)
       };
       const card = document.createElement('button');
       card.type = 'button';
@@ -10009,10 +10028,13 @@
         ${iOff > 0 ? `<span class="kx-off"><b>${iOff}%</b>OFF</span>` : ''}
         <span class="kx-hero-items">
           <span><canvas width="144" height="144"></canvas><b>${iN.toLocaleString()}</b></span>
-          <span><span class="kx-seal"><i class="hanko-seal">初</i></span><b>${L('初陣櫻紋', '初陣桜紋', 'Crest')}</b></span>
+          <span><canvas width="144" height="144"></canvas><b>${L(`金錠 ${iG.toLocaleString()}`, `金塊 ${iG.toLocaleString()}`, `${iG.toLocaleString()} ingots`)}</b></span>
+          <span>${iSeal}<b>${L('初陣櫻紋', '初陣桜紋', 'Crest')}</b></span>
         </span>
         <span class="kx-price big">${escHtml(iapPriceLabel('icebreaker_pack', iP))}</span>`;
-      drawModeIcon(card.querySelector('canvas'), goldIcon('ingot'));
+      const [ic1, ic2] = card.querySelectorAll('canvas');
+      drawModeIcon(ic1, goldIcon('ingot'));
+      drawModeIcon(ic2, 'ingot2');
       card.addEventListener('click', () => openModeSheet(ice));
       hubContent.appendChild(card);
     }
@@ -10023,13 +10045,18 @@
     const sRef = SHOP_INGOT_PACKS.find(p => p.price === sP) || SHOP_INGOT_PACKS[0];
     const sWorth = Math.round((sN + SHOP_STARTER.charmVal + SHOP_STARTER.sealVal) * sRef.price / sRef.n / 10) * 10;
     const sOff = Math.round((1 - sP / sWorth) * 100);
-    const sBonusTxt = L(`整包價值約 NT$${sWorth.toLocaleString()}，${sOff}% OFF`, `価値 約NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `Worth ~NT$${sWorth.toLocaleString()}, ${sOff}% off`);
+    const sBonusTxt = L(`價值 NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `価値 NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `Worth NT$${sWorth.toLocaleString()} · ${sOff}% off`);
+    const sSeal = VS_COS.seal.find(x => x.id === 'hatsu');
     const starter = {
       icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: iapPriceLabel('starter_pack', sP),
       sheet: shopPaidSheet([
-        L(`${U} ${sN}・寬口拉桿御守・限定勝利落款`, `${U}${sN}・広口レバー御守・限定落款`, `${sN} ${U} · Wide Plunger charm · exclusive seal`),
-        L(`${sBonusTxt}（含御守與限定落款的估價）。`, `${sBonusTxt}（御守・落款の概算込み）。`, `${sBonusTxt} (charm and seal value included).`)
-      ], sP, 'starter_pack')
+        sBonusTxt,
+        `<span class="ms-note">${L('限購一次・御守與落款用在線上對戰', '1回限り・御守と落款は対戦用', 'Once only · charm and seal are for versus')}</span>`
+      ], sP, 'starter_pack', [
+        { draw: cv => drawModeIcon(cv, goldIcon('ingot3')), label: `${U} ${sN.toLocaleString()}` },
+        { draw: cv => drawCharmBadge(cv, 'wide'), label: L('寬口拉桿', '広口レバー', 'Wide Plunger') },
+        { html: `<span class="kx-seal"><i class="hanko-seal vs-seal seal-hatsu">${escHtml(L(sSeal.zh, sSeal.ja, sSeal.en))}</i></span>`, label: L('限定落款', '限定落款', 'Win seal') }
+      ])
     };
     if (!vsCosOwned('seal', 'hatsu')) {
       const hero = document.createElement('button');

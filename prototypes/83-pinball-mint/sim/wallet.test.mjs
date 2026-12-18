@@ -145,6 +145,19 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   check(err && /not enough/.test(err.message) && /御用金不夠/.test(api.walletErrText(err)), '伺服器錯誤訊息帶到提示（御用金不夠）');
 }
 
+// 破冰包：伺服器只發御用金與珠紋，金錠由手機第一次看到珠紋時發一次
+{
+  const srv = fakeServer();
+  const api = loadShowaHeadless(GAME, HTML, { save: { gems: 100, tutorialDone: true, playerName: '測試' }, net: NET, fetch: srv.fetch });
+  await api.walletSync();
+  check(api.save.gems === 100, '沒買破冰包：金錠不變');
+  srv.owned.push('crest:icebreaker');
+  await api.walletSync();
+  check(api.save.gems === 1600 && api.save.iceGems === true, '買了破冰包：金錠 +1500');
+  await api.walletSync();
+  check(api.save.gems === 1600, '破冰包金錠只發一次');
+}
+
 // 5. 沒有伺服器
 {
   const api = loadShowaHeadless(GAME, HTML, { save: { gems: 3000, tutorialDone: true, vsCos: { owned: ['crest:ryu'], equip: [] } } });
