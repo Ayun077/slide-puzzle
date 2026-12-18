@@ -5577,3 +5577,6 @@ html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { displa
 
 /* 手帖分頁：有東西可領的小紅點 */
 .sub-pill.has-dot::after { content: ''; display: inline-block; vertical-align: top; margin-left: 3px; width: 7px; height: 7px; background: #c8342b; border: 1.5px solid #fff3dc; border-radius: 50%; }
+
+/* ---- 單機球速切換：跟「連」並排的頁籤，燈亮＝1.5 倍速 ---- */
+.auto-fire-btn.speed-tab { right: 54px; }

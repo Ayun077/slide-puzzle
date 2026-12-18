@@ -1183,6 +1183,24 @@
   const isLocalDevHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '');
   let cgReady = false;
   let admobReady = false;
+  // 獎勵廣告先載好，玩家按下去就能播（播完再載下一支）
+  let admobPreloaded = false;
+  let admobPreloading = false;
+  async function preloadRewardedAd() {
+    if (!isCapacitorNative || !admobReady || admobPreloaded || admobPreloading) return;
+    const admob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+    if (!admob || typeof admob.prepareRewardVideoAd !== 'function') return;
+    admobPreloading = true;
+    try {
+      await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID, isTesting: false });
+      admobPreloaded = true;
+    } catch (e) {
+      admobPreloaded = false;
+      console.warn('[AdMob Preload]', e);
+    } finally {
+      admobPreloading = false;
+    }
+  }
   let cgAdsAvailable = !isCapacitorNative && isLocalDevHost && urlParams.get('cgTest') === '1';
   let cgMuted = urlParams.get('muteAudio') === 'true';
   let cgAdActive = false;
@@ -1213,6 +1231,7 @@
           await admob.initialize({ initializeForTesting: false });
           admobReady = true;
           cgAdsAvailable = true;
+          preloadRewardedAd();
         } catch (e) {
           console.warn('[AdMob Init]', e);
         }
@@ -1284,14 +1303,17 @@
       syncBgmLoop();
       let rewarded = false;
       try {
-        await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID, isTesting: false });
+        if (!admobPreloaded) await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID, isTesting: false });
+        admobPreloaded = false;
         const res = await admob.showRewardVideoAd();
         if (res && (res.amount > 0 || res.type)) rewarded = true;
       } catch (e) {
+        admobPreloaded = false;
         console.warn('[AdMob Rewarded Error]', e);
       } finally {
         cgAdActive = false;
         syncBgmLoop();
+        setTimeout(() => preloadRewardedAd(), 1500);
       }
       if (rewarded && onFinished) onFinished();
       if (onDoneOrErr) onDoneOrErr(rewarded ? null : 'ad_not_completed');
@@ -1914,6 +1936,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       runKeep();
+      cloudSavePush(false);
       if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
       bgmCrossfading = false;
       bgmDecks.forEach(d => d.pause());
@@ -10600,7 +10623,7 @@
       inv[rk] = (inv[rk] || 0) + 1;
     }
 
-    const initSpeed = BALL_SPEED;
+    const initSpeed = BALL_SPEED * (mode !== 'versus' && save.settings.fastSpeed ? FAST_MUL : 1);
 
     const vsSeed = mode === 'versus' ? (vsNextSeed || vsNewSeed()) : null;
     vsNextSeed = null;
@@ -11573,6 +11596,7 @@
     // 第一局第一步只教發射：零件欄、升星、拔釘先藏起來，教到裝零件才出現
     gameView.classList.toggle('coach-launch', !!(run && run.coachStep === 1));
     autoFireSync();
+    speedSync();
     pegShop.classList.remove('pulse-highlight');
     plungerBtn.classList.remove('pulse-highlight');
     wrenchBtn.classList.remove('pulse-highlight');
@@ -12722,6 +12746,7 @@
     run.adFullRefund = !won && run.mode === 'campaign' && run.entryFee > 0;
     run.adBonus = run.adFullRefund ? Math.max(0, run.entryFee - reward) : reward;
     run.doubledReward = false;
+    if (won && run.mode === 'campaign') cloudSavePush(false);
     if (won && (run.stage.boss || run.stage.id === 29)) cgHappytime();
     if (modalReviveAdBtn) {
       modalReviveAdBtn.disabled = false;
@@ -16461,6 +16486,40 @@
       })
     });
   }
+  // ---- 單機進度雲端備份（supabase/cloud-save.sql；只給綁了 Google 的帳號）----
+  // 退到背景、主線過關時自動備份（30 秒內最多一次）；新手機登入後、本機一關都沒過才自動還原，其餘要自己按
+  let cloudSaveAt = 0;
+  async function cloudSavePush(force = false) {
+    if (!netHasServer() || !authLinked() || FULL_TEST || globalThis.__SHOWA_HEADLESS) return false;
+    const now = Date.now();
+    if (!force && now - cloudSaveAt < 30000) return false;
+    cloudSaveAt = now;
+    try {
+      const data = { ...save }; delete data._sig;
+      await ladderRpc('sp_save_put', { p_data: data, p_cleared: (save.clearedStages || []).length });
+      return true;
+    } catch (_) { return false; }
+  }
+  async function cloudSavePull(forceRestore = false) {
+    if (!netHasServer() || !authLinked() || FULL_TEST || globalThis.__SHOWA_HEADLESS) return false;
+    try {
+      const res = await ladderRpc('sp_save_get');
+      if (!res || !res.found || !res.data || typeof res.data !== 'object') return false;
+      const localCleared = (save.clearedStages || []).length;
+      const cloudCleared = Number(res.cleared) || (Array.isArray(res.data.clearedStages) ? res.data.clearedStages.length : 0);
+      if (!forceRestore && !(localCleared === 0 && cloudCleared > 0)) return false;
+      if (run) return false;
+      const merged = { ...defaultSave(), ...res.data };
+      Object.keys(save).forEach(k => delete save[k]);
+      Object.assign(save, merged);
+      persist();
+      walletToast(L(`已從雲端找回進度（過了 ${cloudCleared} 關）`, `クラウドから復元しました（${cloudCleared}台クリア）`, `Restored from cloud (${cloudCleared} stages cleared)`));
+      walletSync().then(() => { if (!run && !hubView.classList.contains('hidden')) renderHub(); }).catch(() => {});
+      if (!hubView.classList.contains('hidden')) renderHub();
+      return true;
+    } catch (_) { return false; }
+  }
+
   // 帳號面板（設定、商店都會開這個）
   function openAccountSheet() {
     const linked = authLinked();
@@ -16478,7 +16537,17 @@
           linked ? '' : L('綁定 Google 後帳號不變，換手機也能找回', '連携してもデータはそのまま、復元手段が増えるだけです。', 'Linking keeps the same account; it just adds a way to recover it.')
         ].filter(Boolean),
         buttons: linked
-          ? [{ label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }]
+          ? [
+              { label: L('備份進度', 'バックアップ', 'Back Up'), cls: 'primary', onClick: () => {
+                sfxWoodThud();
+                cloudSavePush(true).then(ok => walletToast(ok ? L('備份好了', 'バックアップしました', 'Backed up') : L('現在連不上伺服器', 'サーバーに接続できません', 'Server unreachable')));
+              } },
+              { label: L('從雲端找回', 'クラウドから復元', 'Restore'), sub: L('會蓋掉這支手機目前的進度', 'この端末の進行は上書きされます', 'Overwrites progress on this device'), cls: 'secondary', onClick: () => {
+                sfxWoodThud();
+                cloudSavePull(true).then(ok => { if (!ok) walletToast(L('雲端還沒有備份', 'バックアップがありません', 'No backup yet')); });
+              } },
+              { label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }
+            ]
           : [
               { label: L('綁定 Google 帳號', 'Google と連携', 'Link Google Account'), onClick: () => { authLinkGoogle().catch(e => {
                 authNotice = /provider/i.test((e && e.message) || '')
@@ -18021,6 +18090,66 @@
     triggerHaptic([30, 30, 60]);
     sfxShowaJackpot(all ? 3 : 2);
   }
+  // ---- 大當預告：快達標的珠、或值錢的珠衝向開著的花瓣時，盤面暗下來、中央打光、兩側燈泡跑馬，太鼓越敲越快 ----
+  function sfxReachBeat(step) {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try { playHit(getAudio(), 'taiko', DRUM_TAIKO, 0.22 * sfxScale(), 0, 1 + Math.min(8, step) * 0.06); } catch (_) {}
+  }
+  function stepReach(dt) {
+    if (!run || run.vs || run.coachStep || run.gameOver) { if (run) run.reach = 0; return; }
+    const bill = currentWaveBill();
+    const short = Math.max(1, bill - run.cash);
+    const hot = run.balls.some(b =>
+      b.inPlay && b.vy > 25 && b.y > H - 235 && b.y < H - 52 && (
+        (bill > 0 && run.cash < bill && payGuess(b) >= short) ||
+        (run.tulipOpen > 0 && Math.abs(b.x - CHUTE_X / 2) < 95 && b.val >= 28)
+      )
+    );
+    if (hot) {
+      run.reach = Math.min(1, (run.reach || 0) + dt * 5.5);
+      run.reachBeatT = (run.reachBeatT || 0) - dt;
+      if (run.reachBeatT <= 0) {
+        run.reachStep = (run.reachStep || 0) + 1;
+        sfxReachBeat(run.reachStep);
+        run.reachBeatT = Math.max(0.085, 0.18 - run.reachStep * 0.015);
+      }
+    } else {
+      run.reach = Math.max(0, (run.reach || 0) - dt * 4.5);
+      if (run.reach <= 0.02) { run.reachStep = 0; run.reachBeatT = 0; }
+    }
+  }
+  function drawReachFx(c) {
+    const r = run && run.reach;
+    if (!r || r <= 0.03) return;
+    const now = performance.now();
+    const pulse = 0.5 + 0.5 * Math.sin(now * 0.024);
+    c.save();
+    const vg = c.createRadialGradient(CHUTE_X / 2, H - 70, 65, CHUTE_X / 2, H * 0.48, H * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, `rgba(18,8,4,${(r * 0.34).toFixed(3)})`);
+    c.fillStyle = vg;
+    c.fillRect(0, 0, W, H);
+    const cone = c.createLinearGradient(CHUTE_X / 2, 160, CHUTE_X / 2, H - 40);
+    cone.addColorStop(0, 'rgba(253, 224, 71, 0)');
+    cone.addColorStop(1, `rgba(253, 224, 71, ${(r * (0.14 + pulse * 0.14)).toFixed(3)})`);
+    c.fillStyle = cone;
+    c.beginPath();
+    c.moveTo(CHUTE_X / 2 - 22, 160); c.lineTo(CHUTE_X / 2 + 22, 160);
+    c.lineTo(CHUTE_X / 2 + 110, H - 35); c.lineTo(CHUTE_X / 2 - 110, H - 35);
+    c.closePath();
+    c.fill();
+    const phase = Math.floor(now / 65);
+    for (let i = 0; i < 12; i++) {
+      const lit = (i + phase) % 3 === 0;
+      const y = 115 + i * 48;
+      [34, CHUTE_X - 12].forEach(x => {
+        c.fillStyle = lit ? `rgba(255, 226, 92, ${(r * 0.92).toFixed(2)})` : `rgba(184, 50, 42, ${(r * 0.48).toFixed(2)})`;
+        c.beginPath(); c.arc(x, y, lit ? 5.2 : 3.4, 0, Math.PI * 2); c.fill();
+      });
+    }
+    c.restore();
+  }
+
   // 回傳這一格畫面的快慢倍率
   function stepPayoff(dt) {
     if (!run || !soloExtras() || run.coachStep || run.gameOver) return 1;
@@ -19890,6 +20019,7 @@
       ctx.strokeRect(25, 25, W - 50, H - 50);
     }
     ctx.restore();
+    drawReachFx(ctx);
 
     ctx.restore(); // End tracePlayfieldArch clip
 
@@ -19976,6 +20106,25 @@
   const PAUSE_MODALS = ['featModal', 'guideModal', 'settingsModal', 'musicModal', 'nameModal', 'tourOverlay'];
   // ---- 連發：打開後照上一發的力道自動接著打（像小鋼珠握著把手不放）----
   // 每一波的第一顆要自己打（先佈陣再開打），之後才自動接；力道隨時可以按住拉桿重新調。只在單機。
+  // ---- 單機加速：1.5 倍（走的子步數跟著加，路徑和一倍速一樣，只是看起來快）；對戰固定不變 ----
+  const FAST_MUL = 1.5;
+  function speedSync() {
+    const btn = document.getElementById('speedToggleBtn'); // 初始化時就會被叫到，用不到下面的 const
+    if (!btn) return;
+    const on = !!save.settings.fastSpeed;
+    btn.classList.toggle('hidden', !run || !!run.vs || !!run.coachStep);
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (run && !run.vs) run.speed = BALL_SPEED * (on ? FAST_MUL : 1);
+  }
+  const speedToggleBtn = document.getElementById('speedToggleBtn');
+  if (speedToggleBtn) speedToggleBtn.addEventListener('click', () => {
+    save.settings.fastSpeed = !save.settings.fastSpeed;
+    persist();
+    sfxWoodThud();
+    speedSync();
+  });
+
   const autoFireBtn = document.getElementById('autoFireBtn');
   function autoFireNote(pwr) {
     if (!run || run.vs) return;
@@ -20159,7 +20308,7 @@
         run.waveHold -= dt;
         if (run.waveHold <= 0) { run.waveHold = 0; checkWaveAdvance(); }
       }
-      if (run && !run.vs && !paused) autoFireTick(dt);
+      if (run && !run.vs && !paused) { stepReach(dt); autoFireTick(dt); }
       if (run && run.vs) stepVsShow(dt);
       if (run) { updateNudgeHint(); renderPlay(); }
       if (run && run.vs) { updateVersusUI(false); if (net) netTick(); }
@@ -21205,6 +21354,7 @@
       logOpen();
       logFlush();
       walletSync().then(() => { if (!run && !hubView.classList.contains('hidden')) renderHub(); }).catch(() => {});
+      if (authLinked()) cloudSavePull(false).catch(() => {});
       seasonCheck();
       if (back) openAccountSheet();
       if (save.week) weeklyFetch(); // 打過本週名台的人，開遊戲時順便看上週名次有沒有頭銜可拿
