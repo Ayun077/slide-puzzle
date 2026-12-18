@@ -9804,30 +9804,92 @@ html[data-lang="ja"] .home-perch .home-omikuji-btn .omikuji-tag { font-size: 10.
   94% { transform: translateY(0) rotate(3deg); }
 }
 
-/* 破案紀念：月亮右上方的小紙牌，避開墨丸對話框 */
+/* 破案紀念：月亮窗上半部釘兩根釘子，拉一條紅線，小物掛在線上 */
 .home-trophies {
-  left: auto;
-  right: 4px;
-  top: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  left: 50%;
+  right: auto;
+  top: calc(10px + min(262px, 100% - 42px) * 0.12);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
   gap: 4px;
-  max-width: 84px;
+  padding: 4px 12px 0;
+  max-width: none;
 }
-.home-trophy-btn {
-  width: 25px;
-  height: 25px;
-  border: 3px solid transparent;
-  border-image: url(assets/ink/line.webp) 20 / 3px stretch;
-  border-radius: 0;
+.home-trophies.hidden { display: none; }
+.home-trophies::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 2px;
+  height: 7px;
+  background: url(assets/ink/thread.webp) 50% 50% / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.home-trophies::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1px;
+  height: 9px;
+  background:
+    radial-gradient(circle at 4.5px 4.5px, #e8dfc8 0 1.3px, #6b5a44 1.7px, #2a1d12 3.6px, transparent 4px) 0 0 / 9px 9px no-repeat,
+    radial-gradient(circle at 4.5px 4.5px, #e8dfc8 0 1.3px, #6b5a44 1.7px, #2a1d12 3.6px, transparent 4px) 100% 0 / 9px 9px no-repeat;
+  pointer-events: none;
+}
+.home-trophies .trophy-cap {
+  position: relative;
+  margin-top: 3px;
+  padding: 3px 2px;
+  border: 2px solid transparent;
+  border-image: url(assets/ink/line.webp) 20 / 2px stretch;
   background: #f1ead8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
   color: #17100d;
-  box-shadow: none;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+  font-family: var(--font-serif);
+  font-size: 10px;
+  line-height: 1.1;
+  writing-mode: vertical-rl;
+  letter-spacing: 1px;
+  transform: rotate(-3deg);
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
 }
-.home-trophy-btn:nth-child(even) { transform: rotate(3deg); }
-.home-trophy-btn:nth-child(odd) { transform: rotate(-2deg); }
-.home-trophy-btn svg { width: 15px; height: 15px; stroke-width: 2.2; }
+html[data-lang="en"] .home-trophies .trophy-cap { writing-mode: horizontal-tb; width: 44px; text-align: center; letter-spacing: 0; font-size: 9px; line-height: 1.05; }
+.home-trophy-btn {
+  position: relative;
+  width: 30px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform-origin: 50% 0;
+  filter: drop-shadow(1px 3px 2px rgba(60, 40, 15, 0.45));
+  animation: trophySway 5s ease-in-out infinite;
+}
+.home-trophy-btn:nth-child(odd) { animation-delay: -2.1s; animation-duration: 5.8s; }
+.home-trophy-btn svg { width: 100%; height: 100%; overflow: visible; }
+.home-trophy-btn:active { transform: none; }
+.home-trophy-btn.is-swing { animation: trophySwing 0.9s ease-out; }
+@keyframes trophySway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes trophySwing {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(16deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(5deg); }
+  100% { transform: rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-trophy-btn, .home-trophy-btn.is-swing { animation: none; }
+}
 
 /* 御神籤彈窗：方角墨框，不用圓角色塊 */
 .omikuji-rank {
@@ -9913,3 +9975,18 @@ html[data-lang="ja"] .home-perch .home-omikuji-btn .omikuji-tag { font-size: 10.
 .clue-guide-ring { stroke: #ffd27a; }
 /* 教學觀察框：和紙白（黃色留給「點這裡」），不用螢光青 */
 .tut-observe-ring { stroke: #f1ead8; filter: drop-shadow(0 0 2px rgba(7, 8, 15, 0.9)); }
+
+/* 主頁拿掉「深夜委託・紅線事務所／百鬼注連」兩行字（標題留給讀螢幕的人） */
+.home-logo { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* 閉眼眼皮再蓋寬一圈：原本眼眶上緣的粗墨線露在外面，像兩道眉毛 */
+.sumi-blink-g ellipse { stroke: #514d4c; stroke-width: 8px; }
+[data-sumimaru-rig][data-acc="acc_nekomata"] .sumi-blink-g ellipse { stroke: #242236; }
+
+/* 關卡上方墨丸台詞：跟「妖怪現身」卡、主頁墨丸對話框同一套和紙墨框（原本深藍底＋金名牌） */
+.app-shell .cat-dialogue-bar { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box; }
+.app-shell .cat-dialogue-text { color: #17100d; }
+.app-shell .cat-badge { background: #c83c32; color: #fff6e6; font-family: var(--hand); }
+.cat-dialogue-bar.collapsed::after { color: #17100d; }
+/* 標題拿掉後月亮窗可以再大一點 */
+.home-moon { height: min(262px, calc(100% - 42px)); }
