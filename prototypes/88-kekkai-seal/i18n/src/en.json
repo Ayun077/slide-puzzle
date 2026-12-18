@@ -3829,5 +3829,9 @@
   "墨丸稱呼": "Call You",
   "妖術提醒：「{0}」— {1}": "Hex Tip: \"{0}\" — {1}",
   "已自動將符紙周圍 {0} 格標為「不圈」！": "Auto-marked {0} cells around the talisman as Outside!",
-  "狐面假符紙：周圍紅線數「不能」等於數字！": "Fox-mask False Talisman: adjacent red lines MUST NOT equal the number!"
+  "狐面假符紙：周圍紅線數「不能」等於數字！": "Fox-mask False Talisman: adjacent red lines MUST NOT equal the number!",
+  "「這是我們第一單結案留下的紅繩結，本貓幫你收得好好的喔。」": "\"This is the red-thread knot from our very first closed case. I've been keeping it safe for you!\"",
+  "今日抽籤": "Fortune",
+  "初案紅繩結": "First Case Knot",
+  "撿到寶": "Gift!"
 }

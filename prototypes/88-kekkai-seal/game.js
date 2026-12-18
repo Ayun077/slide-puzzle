@@ -6272,7 +6272,7 @@
       if (homeScreen.classList.contains('hidden') || document.querySelector('.overlay.open')) return;
       isCatDozing = true;
       if (homeCaseCat) homeCaseCat.classList.add('is-dozing');
-    }, 16000);
+    }, 8000);
   }
 
   function wakeHomeCat(showLine = false) {
@@ -6321,7 +6321,7 @@
     clearTimeout(homeCatBubbleTimer);
     homeCatBubbleTimer = setTimeout(() => {
       homeCatBubble.classList.add('is-faded');
-    }, 5200);
+    }, 8000);
   }
 
   const CAT_ACC_LINES = {
@@ -6369,7 +6369,7 @@
 
   function updateHomeCatGift() {
     if (!homeCatGift) return;
-    const show = clearedSet.size >= 1 && (!meta.cat || meta.cat.giftDate !== getTodayKey());
+    const show = !meta.cat || meta.cat.giftDate !== getTodayKey();
     homeCatGift.classList.toggle('hidden', !show);
   }
 
@@ -6446,6 +6446,11 @@
   // ---------- 4. 事務所破案紀念（Trophy Room） ----------
   const HOME_TROPHIES = [
     {
+      ch: 0, minClears: 1, id: 'firstrope', label: '初案紅繩結',
+      line: '「這是我們第一單結案留下的紅繩結，本貓幫你收得好好的喔。」',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M7 12c-2-2-2-5 0-6s4 1 5 3c1-2 3-4 5-3s2 4 0 6"/></svg>'
+    },
+    {
       ch: 1, id: 'ticket', label: '末班車舊車票',
       line: '「卷一的末班車車票，被你釘在牆上當紀念了。那晚月台冷得要命呢。」',
       svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M9 7v10M13 10h4M13 14h3"/></svg>'
@@ -6469,7 +6474,7 @@
 
   function renderHomeTrophies() {
     if (!homeTrophies) return;
-    const unlocked = HOME_TROPHIES.filter((t) => chapterDone(t.ch));
+    const unlocked = HOME_TROPHIES.filter((t) => (t.minClears ? clearedSet.size >= t.minClears : chapterDone(t.ch)));
     homeTrophies.replaceChildren(...unlocked.map((t) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -7931,6 +7936,7 @@
     updateHomeUI();
     updateHomeYokaiPeek();
     updateHomeCatBubble(false);
+    setSumimaruMood('happy', 1300, 'home');
     if (Audio && typeof Audio.setBgmTrack === 'function') {
       Audio.setBgmTrack(homeTrack());
     }
