@@ -120,7 +120,7 @@ const leaner = (x, y, far = false) => {
     "s04_elevator_crawl:end": () => shaft(78) + carpet() + burst(240, 70, 30, 15, 11, PAPER) + mini(286, 79, 0.72, "panic") + mini(322, 79, 0.72, "panic") + [100, 114, 128].map((y) => line([[150, y + 8], [175, y - 4], [200, y + 8]], 3, RED)).join(""),
 
     "s05_jet_intake_hat:step1": () => skyHatch(8, 60) + wingTop() + ground() + jet(226, 88, 0.92) + cap(168, G - 5) + rect(106, G - 3, 8, 14, RED, 1.5) + person(70, "stand") + person(34, "urge"),
-    "s05_jet_intake_hat:step2": () => skyHatch(8, 60) + wingTop() + ground() + jet(226, 88, 0.92) + cap(180, G - 5) + rect(80, G - 3, 8, 14, RED, 1.5) + person(138, "crouch"),
+    "s05_jet_intake_hat:step2": () => skyHatch(8, 60) + wingTop() + ground() + jet(226, 88, 0.92) + cap(180, G - 5) + rect(80, G - 3, 8, 14, RED, 1.5) + person(138, "stand"),
     "s05_jet_intake_hat:end": () => skyHatch(8, 60) + wingTop() + ground() + jet(226, 88, 0.92) + suck() + rot(84, 182, 84, person(182, "fly", { ground: 112 })) + cap(148, 56) + person(40, "panic"),
 
     "s06_saw_own_branch:step1": () => skyHatch() + sun(322, 34, 13) + ground() + oak() + bough() + person(176, "stand") + chainsaw(204, 112) + person(316, "urge", { flip: true }),

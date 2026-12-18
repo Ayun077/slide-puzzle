@@ -30,6 +30,12 @@ const state = {
   guess: { hits: 0, total: 0, log: [] },
   guessBest: {}, // { caseId: { hits, total } }
   guessLocked: false,
+  // 2026-12-19：九種走法（兩段各三個念頭，九個結局）
+  nineRun: false,
+  ninePath: [],
+  nineResult: null, // { caseId, path }
+  nineBest: {}, // { caseId: 0 | 1 | 2 }
+  heldBack: [], // 舊玩法解鎖過、但新玩法還沒 2／2 的結局，先不顯示也不刪
 };
 
 const dom = {
@@ -240,11 +246,42 @@ function loadProgress() {
     const arr = JSON.parse(raw);
     if (Array.isArray(arr)) {
       arr.forEach((id) => {
-        if (ENDINGS[id]) state.unlocked.add(id);
+        if (!ENDINGS[id]) return;
+        const cid = ENDINGS[id].caseId;
+        if (hasNine(cid) && state.nineBest[cid] !== 2) state.heldBack.push(id);
+        else state.unlocked.add(id);
       });
     }
   } catch {
     // 忽略讀取失敗
+  }
+}
+
+const NINE_STORAGE_KEY = "darwin_almanac_v1_nine";
+
+function hasNine(caseId) {
+  return typeof NINE_CASES !== "undefined" && Boolean(NINE_CASES[caseId]);
+}
+
+// 試做只有中文；英日文照舊玩法
+function isNineCase(caseId) {
+  return hasNine(caseId) && (typeof I18N === "undefined" || I18N.getLang() === "zh");
+}
+
+function loadNineBest() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(NINE_STORAGE_KEY) || "null");
+    if (obj && typeof obj === "object") state.nineBest = obj;
+  } catch {
+    // 忽略讀取失敗
+  }
+}
+
+function saveNineBest() {
+  try {
+    localStorage.setItem(NINE_STORAGE_KEY, JSON.stringify(state.nineBest));
+  } catch {
+    // 忽略寫入失敗
   }
 }
 
@@ -270,7 +307,7 @@ function saveGuessBest() {
 
 function saveProgress() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.unlocked]));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set([...state.unlocked, ...state.heldBack])]));
   } catch {
     // 忽略寫入失敗
   }
@@ -281,6 +318,10 @@ function getCaseById(caseId) {
 }
 
 function guessResultHtml(caseId, short = false) {
+  if (isNineCase(caseId)) {
+    const n = state.nineBest[caseId];
+    return n == null ? "" : `<span class="guess-chip">${short ? `${n}/2` : `最佳 ${n}／2`}</span>`;
+  }
   const best = state.guessBest[caseId];
   if (!best) return "";
   if (best.total < 2) return ""; // 倒推試做留下的一題成績不算
@@ -467,7 +508,8 @@ function viewCase(rawCase) {
 function pickThreeCases() {
   // 優先抽還沒玩過的案子
   const guessCases = CASES.filter(isGuessCase);
-  const base = GUESS_TRIAL_ONLY && guessCases.length >= 3 ? guessCases : CASES;
+  const nineCases = CASES.filter((c) => isNineCase(c.id));
+  const base = nineCases.length >= 3 ? nineCases : GUESS_TRIAL_ONLY && guessCases.length >= 3 ? guessCases : CASES;
   const fresh = base.filter((c) => !c.endingIds.some((id) => state.unlocked.has(id)));
   const pool = fresh.length >= 3 ? [...fresh] : [...base];
   for (let i = pool.length - 1; i > 0; i--) {
@@ -712,7 +754,9 @@ function startCase(caseId) {
   state.history = [];
   state.guess = { hits: 0, total: 0, log: [] };
   state.guessLocked = false;
-
+  state.nineRun = isNineCase(caseId);
+  state.ninePath = [];
+  state.nineResult = null;
 
   switchView("play");
   renderPlayNode();
@@ -839,11 +883,12 @@ window.addEventListener("resize", fitPlayView);
 function renderPlayNode() {
   const rawCase = getCaseById(state.currentCaseId);
   const caseObj = viewCase(rawCase);
-  const node = caseObj.nodes[state.currentNodeId];
+  const nine = state.nineRun ? NINE_CASES[state.currentCaseId] : null;
+  const node = nine ? nine.steps[state.currentNodeId] : caseObj.nodes[state.currentNodeId];
   if (!node) return;
 
   dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
-  dom.playCaseTitle.textContent = `${caseObj.year} ${caseObj.location}`;
+  dom.playCaseTitle.textContent = nine ? nine.place : `${caseObj.year} ${caseObj.location}`;
   const stepIds = Object.keys(caseObj.nodes);
   dom.playStepPill.textContent = `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
 
@@ -871,9 +916,10 @@ function renderPlayNode() {
   }
 
   dom.nodeTitle.textContent = node.title;
-  dom.nodeDesc.innerHTML = formatNodeDesc(node.desc, isGuessNode(node));
+  dom.nodeDesc.innerHTML = formatNodeDesc(node.desc, Boolean(nine) || isGuessNode(node));
 
-  renderChoicesForNode(node, true);
+  if (nine) renderNineChoices(node);
+  else renderChoicesForNode(node, true);
 
   if (dom.playView) dom.playView.scrollTop = 0;
   requestAnimationFrame(fitPlayView);
@@ -1035,6 +1081,120 @@ function handleChoice(choice, clickedBtn) {
   }
 }
 
+// === 九種走法 ===
+function renderNineChoices(step) {
+  dom.choiceList.innerHTML = "";
+  const prompt = document.createElement("p");
+  prompt.className = "guess-prompt";
+  prompt.textContent = step.ask;
+  dom.choiceList.appendChild(prompt);
+  shuffleList(step.options.map((label, i) => ({ label, i }))).forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-btn";
+    btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${String.fromCharCode(65 + idx)}</span><span class="choice-text"><span class="choice-main">${opt.label}</span></span></span>`;
+    btn.addEventListener("click", () => pickNine(opt.i, btn));
+    dom.choiceList.appendChild(btn);
+  });
+}
+
+function pickNine(optionIndex, btn) {
+  if (state.isAnimating) return;
+  state.isAnimating = true;
+  const { currentCaseId: caseId, ninePath: path } = state; // 重玩會換新陣列，舊的計時器就不再作用
+  dom.choiceList.querySelectorAll(".choice-btn").forEach((b) => (b.disabled = true));
+  btn.classList.add("is-acting");
+  const frame = dom.stageFrame;
+  frame.classList.remove("is-stamp");
+  void frame.offsetWidth;
+  frame.classList.add("is-stamp");
+  SoundFX.playClick();
+  setTimeout(() => {
+    if (state.ninePath !== path || state.activeView !== "play") return;
+    state.isAnimating = false;
+    path.push(optionIndex);
+    if (path.length < 2) {
+      state.currentNodeId = "step2";
+      renderPlayNode();
+      return;
+    }
+    state.nineResult = { caseId, path: [...path] };
+    showNineEnding(true);
+  }, 520);
+}
+
+const NINE_NOTES = [
+  "你和當年的得主，想的完全不一樣。",
+  "有一步，你和當年的得主想的一樣。",
+  "兩步都一樣。九種走法，你選了得主的那一種。",
+];
+
+function showNineEnding(fresh = false) {
+  const { caseId, path } = state.nineResult;
+  const nine = NINE_CASES[caseId];
+  const rawCase = getCaseById(caseId);
+  const caseObj = viewCase(rawCase);
+  const ending = nine.endings[path[0]][path[1]];
+  const hits = path.filter((p, i) => p === nine.truth[i]).length;
+  const won = hits === 2;
+  const realId = rawCase.endingIds[0];
+
+  if (fresh) {
+    state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
+    saveNineBest();
+  }
+  const isNew = won && !state.unlocked.has(realId);
+  if (isNew) {
+    state.unlocked.add(realId);
+    state.heldBack = state.heldBack.filter((id) => ENDINGS[id].caseId !== caseId);
+    saveProgress();
+    updateTopBadge();
+  }
+  state.currentEndingId = won ? realId : null;
+
+  const cat = won ? "winner" : "honorable";
+  SoundFX.playStamp(cat);
+  dom.endingIdLabel.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}　${nine.place}`;
+  dom.newUnlockPill.classList.toggle("hidden", !isNew);
+  dom.newUnlockPill.textContent = typeof I18N !== "undefined" ? I18N.t("newUnlock") : "新收錄";
+
+  // 結局版畫畫的是當年的下場，只有 2／2 才能看到
+  dom.endingPlate.classList.remove("is-card");
+  dom.endingPlate.innerHTML = WoodcutArt.render(caseId, won ? "end" : "step2", { tall: true }) || "";
+  dom.endingStamp.className = `rubber-stamp cat-${cat}`;
+  dom.endingStamp.textContent = won ? "正式得主" : "落選";
+  dom.endingTitle.textContent = ending.title;
+  dom.endingOutcome.textContent = ending.text;
+
+  // 只報總數，不說是哪一步
+  dom.syncBanner.className = `sync-banner sync-${won ? "match" : hits ? "safer" : "worse"}`;
+  dom.syncLabel.textContent = `${hits}／2`;
+  dom.syncNote.textContent = NINE_NOTES[hits];
+
+  if (won) {
+    const { history } = ENDINGS[realId];
+    dom.historyYear.textContent = history.location;
+    dom.historyFact.textContent = history.fact;
+    dom.historyScience.textContent = history.science;
+  }
+  dom.historyBox.open = false;
+  setNineEndingUI(!won);
+  dom.endingUndoBtn.classList.add("hidden");
+
+  dom.endingDossierCard.classList.remove("is-stamping");
+  void dom.endingDossierCard.offsetWidth;
+  dom.endingDossierCard.classList.add("is-stamping");
+  dom.endingView.scrollTop = 0;
+  switchView("ending");
+}
+
+// 還沒 2／2：史料與分享圖都會講出真相，先收起來
+function setNineEndingUI(locked) {
+  dom.historyBox.classList.toggle("hidden", locked);
+  dom.endingShareBtn.classList.toggle("hidden", locked);
+  dom.endingShareBtn.parentElement.classList.toggle("is-two", locked);
+}
+
 function undoStep() {
   if (state.history.length === 0) return;
   const prev = state.history.pop();
@@ -1058,6 +1218,8 @@ function showEnding(endingId) {
   const rawEnding = ENDINGS[endingId];
   if (!rawEnding) return;
   state.currentEndingId = endingId;
+  state.nineResult = null;
+  setNineEndingUI(false);
 
   const isNew = !state.unlocked.has(endingId);
   if (isNew) {
@@ -1358,6 +1520,9 @@ function bindEvents() {
   dom.resetProgressBtn.addEventListener("click", () => {
     if (!window.confirm("確定要清除所有已解鎖的圖鑑紀錄嗎？")) return;
     state.unlocked.clear();
+    state.heldBack = [];
+    state.nineBest = {};
+    saveNineBest();
     saveProgress();
     updateTopBadge();
     renderAlmanacList();
@@ -1408,6 +1573,7 @@ function bindEvents() {
       else if (state.activeView === "home") renderHome(false);
       else if (state.activeView === "almanac") renderAlmanacBook();
       else if (state.activeView === "play") renderPlayNode();
+      else if (state.activeView === "ending" && state.nineResult) showNineEnding();
       else if (state.activeView === "ending" && state.currentEndingId) showEnding(state.currentEndingId);
       if (dom.almanacModal && !dom.almanacModal.classList.contains("hidden")) {
         renderAlmanacList();
@@ -1496,6 +1662,7 @@ function hydrateIcons() {
 function init() {
   normalizeCasesAndEndings();
   hydrateIcons();
+  loadNineBest();
   loadProgress();
   loadGuessBest();
   if (typeof SoundFX !== "undefined" && SoundFX.initBGM) {

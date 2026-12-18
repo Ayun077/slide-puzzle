@@ -234,7 +234,7 @@
     "c01_zoo_fence:step2": () =>
       skyHatch() + sun(300, 40) + ground(moatGround) + `<rect x="222" y="${G}" width="24" height="12" fill="${INK}"/>` +
       woodRail(110) + mesh(196, 224) + lion() +
-      person(40, "phone") + person(68, "phone") + person(168, "reach"),
+      person(40, "phone") + person(68, "phone") + person(168, "stand"),
     // 權杖三：三天工錢的黃銅殼
     "w04_uxo_anvil:w04_1": () =>
       plankWall() + lamp(180) + floorBoards() + shell(128, G - 9, 48, 0) +

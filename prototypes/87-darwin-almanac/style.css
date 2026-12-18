@@ -3055,3 +3055,6 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
   #endingView .sync-note { font-size: 14px; line-height: 1.45; }
   #endingView .primary-btn { padding: 9px; }
 }
+
+/* 九種走法：沒全中時收起分享與史料，剩兩顆按鈕平分 */
+#endingView .ending-sub-actions.is-two { grid-template-columns: repeat(2, 1fr); }
