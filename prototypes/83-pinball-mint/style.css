@@ -3432,9 +3432,9 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
   color: #fff3dc; background: #b8332a; border: 3px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #f0d078, 0 4px 0 #160e0a; cursor: pointer;
 }
 .show-btn.hidden { display: none; }
-.show-btn.ghost { color: #f3e6cb; background: #3b2114; border-color: #160e0a; box-shadow: inset 0 0 0 1.5px #c9973b, 0 4px 0 #160e0a; }
+.show-btn.ghost { color: #2a1a10; background: #e6d3ab; border-color: #2a1a10; box-shadow: 0 4px 0 #160e0a, 0 6px 9px rgba(0, 0, 0, 0.3); }
 .show-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #f0d078, 0 1px 0 #160e0a; }
-.show-btn.ghost:active:not(:disabled) { box-shadow: inset 0 0 0 1.5px #c9973b, 0 1px 0 #160e0a; }
+.show-btn.ghost:active:not(:disabled) { box-shadow: 0 1px 0 #160e0a; }
 .show-btn:disabled { opacity: 0.5; cursor: default; }
 .show-btn .ui-ico { width: 20px; height: 20px; }
 html[data-lang="en"] .show-btn, html[data-lang="ja"] .show-btn { font-size: 15px; }
@@ -5602,3 +5602,4 @@ html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { displa
 
 /* ---- 單機球速切換：跟「連」並排的頁籤，燈亮＝1.5 倍速 ---- */
 .auto-fire-btn.speed-tab { right: 54px; }
+
