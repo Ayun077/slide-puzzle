@@ -35,6 +35,9 @@ begin
   if to_regclass('public.sp_runlog') is not null then
     execute 'delete from public.sp_runlog where uid = $1' using v_uid;
   end if;
+  if to_regclass('public.sp_saves') is not null then
+    execute 'delete from public.sp_saves where uid = $1' using v_uid;
+  end if;
   delete from public.vs_players where auth_uid = v_uid;
   delete from auth.users where id = v_uid;
 
