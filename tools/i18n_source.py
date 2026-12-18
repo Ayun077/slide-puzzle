@@ -1844,7 +1844,9 @@ T = {
     "完美通關排行": ("Perfect clear ranking", "パーフェクトクリアランキング", "Ranking de despejes perfectos"),
     "成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你": ("Score = time of your first perfect clear minus your chain bonus (1 point = 1 second). Showing the top 10 and you", "成績＝初めてのパーフェクトクリアのタイムから連続消しボーナスを引いたもの（1点＝1秒）。上位10人とあなたを表示", "Resultado = tiempo de tu primer despeje perfecto menos tu bonus de cadena (1 punto = 1 segundo). Se muestran los 10 mejores y tú"),
     "連鎖 ×%d": ("Chain ×%d", "連鎖 ×%d", "Cadena ×%d"),
-    "同色、同方向排在一起的方塊，會整串一起滑出！": ("Same-color blocks lined up in the same direction slide out together as a train!", "同じ色・同じ向きで並んだブロックは、列ごといっしょに滑り出ます！", "¡Los bloques del mismo color en fila y en la misma dirección salen juntos como un tren!"),
+    "同色、同方向的方塊，中間沒被擋住就會整串一起滑出！": ("Same color, same direction, nothing in between: they all slide out together!", "同じ色・同じ向きで、間にじゃまがなければまとめて滑り出ます！", "¡Mismo color y dirección, sin nada en medio: salen todos juntos!"),
+    "點發光的方塊：同色、同方向的會整串一起滑出！": ("Tap the glowing block: same color, same direction slide out together!", "光るブロックをタップ：同じ色・同じ向きがまとめて出ます！", "Toca el bloque brillante: ¡los del mismo color y dirección salen juntos!"),
+    "連擊！消除後馬上再消除就會一直疊加，中間最多隔 %d 下": ("Combo! Clear again right away to keep it going, with at most %d tap in between", "コンボ！続けて消すとどんどん伸びます。間は最大 %d 手まで", "¡Combo! Sigue eliminando para aumentarlo, con %d toque de por medio como máximo"),
     "連鎖！消除後，剛好能湊成一組的方塊會自動滑出": ("Chain! After a clear, a block that completes a set slides out on its own", "連鎖！消したあと、ちょうどそろうブロックが自動で滑り出します", "¡Cadena! Tras un despeje, el bloque que completa un grupo sale solo"),
     # ---------- 2026-12-13 綁定 Google 帳號、雲端存檔 ----------
     "登入失效了，請重新綁定，雲端的存檔還在": ("Your sign-in expired. Please link again; your cloud save is still there", "ログインの期限が切れました。もう一度連携してください。クラウドのセーブは残っています", "Tu sesión ha caducado. Vuelve a vincular la cuenta; tu partida sigue en la nube"),

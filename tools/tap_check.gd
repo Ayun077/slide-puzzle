@@ -32,6 +32,22 @@ func _ready() -> void:
 	await _tap(g, int(g._ftue_order[1]), 0)
 	await _wait(0.6)
 	await _shot(lang + "_l1_pair")
+	# 2026-12-18 連擊教學：第三下消除後，指著一串三塊的最後面；點下去整串滑出、連擊 ×2
+	await _tap(g, int(g._ftue_order[2]), 0)
+	await _wait(0.8)
+	await _shot(lang + "_l1_lesson")
+	var tail: int = g.view.hint_block
+	if tail < 0 or g.board.train_of(tail).size() != 3:
+		_bad += 1
+		print("✗ 第 1 關：消除後沒有出現連擊教學")
+	else:
+		await _tap(g, tail, 0)
+		await _wait(0.9)
+		await _shot(lang + "_l1_combo")
+		var taught: bool = g.board.streak == 2 and g.board.buffer.is_empty() and g._ftue_step < 0 and g.view.input_enabled
+		if not taught:
+			_bad += 1
+		print("%s 第 1 關連擊教學：連擊 %d、托盤 %s" % ["✓" if taught else "✗", g.board.streak, g.board.buffer])
 	for lv: int in [2, 5, 9, 12, 20, 35, 60]:
 		SaveData.store = load("res://scripts/core/save_store.gd").new()
 		if lv != 2:  # 教學卡看過了，只測點擊

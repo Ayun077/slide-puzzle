@@ -71,7 +71,7 @@ var best_chain := 0
 var chain_bonus := 0
 var chain_star := false  # true = 第 3 顆星還要「至少連消一次」（只有驗證過做得到的關卡才開，見 chain_feasible）
 ## 連消改版原型（2026-12-09，開發者：「最多只能連消一次，而且要隔幾塊才能再連消」）。旗標預設全關，關了跟以前完全一樣
-##   train_exit  串滑出：點的方塊和它前方緊接著、同色同方向的方塊整串一起滑出（最前面那塊的路要通），一次進 2～3 塊
+##   train_exit  串滑出：點的方塊和它前方同色同方向的方塊整串一起滑出（最前面那塊的路要通；中間有空格也算，2026-12-18）
 ##   chain_react 連鎖：這一下有消除時，盤面上「現在路是通的」方塊自動滑出一塊，又消除就再來，最多 REACT_MAX 次
 ##               1 = 同色（剛消掉的顏色，字面版）；2 = 補對（滑進去會直接湊滿 3 個的方塊，同色優先）
 var train_exit := false
@@ -455,7 +455,8 @@ func tap(i: int) -> Dictionary:
 	return res
 
 
-## 串滑出：方塊 i 和它前方緊接著、同色同方向的方塊（由後往前排，i 在第一個）。不能串的方塊只回傳 [i]
+## 串滑出：方塊 i 和它前方同色同方向的方塊（由後往前排，i 在第一個）。不能串的方塊只回傳 [i]
+## 2026-12-18 開發者：「隔一格以上，同向也連不起來」→ 中間的空格跳過，只有別的方塊擋在中間才斷開
 func train_of(i: int) -> Array:
 	var out := [i]
 	if partner[i] >= 0 or not (kind[i] in TRAIN_KINDS):
@@ -464,12 +465,17 @@ func train_of(i: int) -> Array:
 	var c := current_color(i)
 	var cur := i
 	while true:
-		var nx := block_at(pos[cur] + DIRS[d])
+		var nx := blocker_of(cur)
 		if nx < 0 or partner[nx] >= 0 or not (kind[nx] in TRAIN_KINDS) or current_dir(nx) != d or current_color(nx) != c:
 			break
 		out.append(nx)
 		cur = nx
 	return out
+
+
+## 點方塊 i 會撞到誰（串滑出時看最前面那塊）；路是通的回傳 -1
+func tap_blocker(i: int) -> int:
+	return blocker_of(int(train_of(i).back()) if train_exit else i)
 
 
 ## 這一下點方塊 i 會不會滑出（串滑出時看最前面那塊；鎖住、撞牆都算不會）

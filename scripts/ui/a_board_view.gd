@@ -122,6 +122,7 @@ func _draw() -> void:
 		_draw_goal_path(int(board.goal["x"]))
 	if pressed_block >= 0 and board.is_alive(pressed_block) and not board.is_hidden(pressed_block):
 		_draw_path(pressed_block)  # 還沒翻開的問號不顯示路線
+	var train := _train_shown()
 	for i in board.block_count():
 		if (not board.is_alive(i) and not keep.has(i)) or i == hidden_block:
 			continue
@@ -146,6 +147,8 @@ func _draw() -> void:
 			var k := 0.5 + 0.5 * sin(_t * 6.0)
 			var ring := r.grow(cell * (0.06 + 0.06 * k))
 			draw_rect(ring, Color(1.0, 0.85, 0.25, 0.55 + 0.45 * k), false, maxf(4.0, cell * 0.09))
+		elif i in train:
+			draw_rect(r.grow(cell * 0.04), Color(1.0, 0.85, 0.25, 0.9), false, maxf(3.0, cell * 0.06))
 		elif i == nudge_block and hint_block < 0:
 			var nk := 0.5 + 0.5 * sin(_t * 4.5)
 			draw_rect(r.grow(cell * 0.04), Color(1.0, 0.94, 0.72, 0.35 + 0.35 * nk), false, maxf(3.0, cell * 0.06))
@@ -165,10 +168,19 @@ func _draw() -> void:
 		var py := maxf(24.0, br.position.y - sz - 8.0)
 		var px := clampf(br.get_center().x - sz * 0.5, 4.0, size.x - sz - 4.0)
 		var pr := Rect2(px, py, sz, sz)
-		draw_rect(pr.grow(3.0), Color(0.92, 0.35, 0.28, 0.9) if board.blocker_of(pressed_block) >= 0 else Color(0.23, 0.14, 0.08, 0.75))
+		draw_rect(pr.grow(3.0), Color(0.92, 0.35, 0.28, 0.9) if board.tap_blocker(pressed_block) >= 0 else Color(0.23, 0.14, 0.08, 0.75))
 		draw_block(self, pr, color_of(pressed_block), board.current_dir(pressed_block), false)
 		if board.kind[pressed_block] != ABoard.Kind.RAINBOW:
 			draw_cb_mark(self, pr, color_of(pressed_block), board.current_color(pressed_block))
+
+
+## 會跟著一起滑出的整串方塊（按住、或新手引導指著的那一塊），畫金框讓人看得出會一起走（2026-12-18）
+func _train_shown() -> Array:
+	var i := pressed_block if pressed_block >= 0 else (hint_block if hint_pulse else -1)
+	if i < 0 or not board.train_exit or not board.is_alive(i) or board.is_hidden(i) or not board.tap_ok(i):
+		return []
+	var t := board.train_of(i)
+	return t.filter(func(k: int) -> bool: return not board.is_hidden(k)) if t.size() > 1 else []
 
 
 ## 森林探險的山路（2026-11-25）：那一行鋪上淡淡的土色＋兩側虛線，上下各一個小旗子
@@ -261,7 +273,7 @@ func _draw_path(i: int) -> void:
 	if board.is_locked(i):
 		return
 	var is_push_board := board.get("taps") != null
-	var blk := -1 if is_push_board else board.blocker_of(i)
+	var blk := -1 if is_push_board else board.tap_blocker(i)
 	var v := Vector2(ABoard.DIRS[board.current_dir(i)])
 	var from := cell_rect(board.pos[i]).get_center()
 	var to := from

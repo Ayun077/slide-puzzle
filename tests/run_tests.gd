@@ -2881,6 +2881,17 @@ func _test_ftue_plan() -> void:
 	check(sv.replay_ok(order), "照教學順序一路點下去會過關、托盤消光")
 	var again: Array = FP.teach_order(lv)
 	check(again == order, "教學順序每次都一樣")
+	# 2026-12-18 連擊教學：第一次消除後點指定的一塊 → 整串三塊滑出、連擊 ×2，之後還過得了關
+	var les: int = FP.train_lesson(lv, order)
+	check(les >= 0, "第 1 關找得到連擊教學用的一串")
+	var cb := ABoard.new()
+	cb.load_level(lv)
+	cb.train_exit = true
+	for k in 3:
+		cb.tap(int(order[k]))
+	var cr: Dictionary = cb.tap(les)
+	check((cr.get("more", []) as Array).size() == 2 and int(cr["streak"]) == 2 and cb.buffer.is_empty(), "連擊教學：一下滑出三塊、連擊 ×2、托盤清空")
+	check(bool(sv.solve_from(cb, 300000)["solvable"]), "連擊教學之後還是過得了關")
 
 
 ## 2026-11-26：音樂原本佔網頁版包體八成以上（53 MB），壓成約 64 kbps OGG
@@ -3618,6 +3629,17 @@ func _test_combo_proto() -> void:
 	var turn := _a(3, 3, 2, [[0, 0, 0, 1], [0, 1, 0, 0], [0, 2, 0, 0]])
 	turn.train_exit = true
 	check(turn.train_of(2) == [2, 1], "串滑出：方向不同不串")
+	# 2026-12-18 開發者：隔一格以上、同向也要連得起來
+	var gap := _a(6, 2, 2, [[5, 0, 0, 1], [3, 0, 0, 1], [0, 0, 0, 1], [0, 1, 1, 0]])
+	gap.train_exit = true
+	check(gap.train_of(2) == [2, 1, 0] and gap.tap_blocker(2) == -1, "串滑出：中間隔著空格，同色同方向照樣整串")
+	var gr := gap.tap(2)
+	check(gr["type"] == "exit" and int(gr["clears"]) == 1 and gap.remaining() == 1, "串滑出：隔空的三塊一起滑出並消除")
+	gap.undo()
+	check(gap.remaining() == 4 and gap.buffer.is_empty(), "串滑出：隔空整串可以一次撤銷")
+	var wall := _a(6, 1, 2, [[5, 0, 0, 1], [3, 0, 1, 1], [0, 0, 0, 1]])
+	wall.train_exit = true
+	check(wall.train_of(2) == [2] and wall.tap_blocker(2) == 1, "串滑出：中間有別的顏色擋住就不串")
 	# 連鎖（補對）：消掉一組後，會直接湊滿的方塊自動滑出
 	var rk := _a(3, 2, 3, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [2, 1, 2, 1]])
 	rk.chain_react = 2

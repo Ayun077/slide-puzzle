@@ -40,6 +40,36 @@ static func teach_order(level: Dictionary) -> Array:
 	return fallback
 
 
+## 連擊教學（2026-12-18 開發者：「一開始沒教連擊」）：第一次消除之後馬上再點哪一塊，
+## 會整串三塊一起滑出、直接再消一組（連擊 ×2），而且之後還是過得了關。中間有空格的串優先（順便教隔空也算）。
+## 沒有這樣的一塊回傳 -1
+static func train_lesson(level: Dictionary, order: Array) -> int:
+	if order.size() < 3:
+		return -1
+	var bd := _play(level, order.slice(0, 3))
+	if bd == null or bd.state != ABoard.State.PLAYING:
+		return -1
+	bd.train_exit = true
+	var picks := []
+	for i in bd.block_count():
+		if not bd.tap_ok(i) or bd.is_hidden(i):
+			continue
+		var t := bd.train_of(i)
+		if t.size() == 3:
+			var far: Vector2i = bd.pos[int(t[2])] - bd.pos[i]
+			picks.append([-(absi(far.x) + absi(far.y)), i])
+	picks.sort()
+	var sv := ASolver.new()
+	sv.setup(level)
+	for p in picks:
+		bd.tap(int(p[1]))
+		var ok := bd.buffer.is_empty() and (bd.state == ABoard.State.WON or bool(sv.solve_from(bd, 300000)["solvable"]))
+		bd.undo()
+		if ok:
+			return int(p[1])
+	return -1
+
+
 ## 依序點 first 三塊：每一塊都要直接滑出、第三下要把暫存區消光；成功就回傳之後的解，否則回傳 []
 static func _rest_after(level: Dictionary, first: Array) -> Array:
 	var bd := _play(level, first)

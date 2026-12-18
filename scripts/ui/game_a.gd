@@ -1110,6 +1110,7 @@ func _on_tap(i: int) -> void:
 		_shifted = false
 	# 2026-12-15：重力、無限模式也排隊（view 照畫面上的位置找方塊，掉新排時 _renumber 換編號）
 	view.queue_ok = not is_push
+	var hint0 := view.hint_block
 	view.hint_block = -1
 	view.nudge_block = -1
 	_idle_t = 0.0
@@ -1154,6 +1155,8 @@ func _on_tap(i: int) -> void:
 				_tip(tr("前面被擋住了，方塊撞回來，扣 1 顆愛心。
 過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。"), 3.2)
 			await _anim_bump(int(res["block"]), int(res["blocker"]))
+			if run == _run and _ftue_step >= 0 and hint0 >= 0:
+				view.hint_block = hint0  # 引導中撞到牆：繼續指著同一塊
 		"exit":
 			Sfx.play_slide()
 			_hold_falls(res.get("falls", []))
@@ -1169,8 +1172,8 @@ func _on_tap(i: int) -> void:
 				await _wait_falls()
 			else:
 				await _anim_train([res] + train_es)
-				if _tip_once("tip_train"):
-					_tip(tr("同色、同方向排在一起的方塊，會整串一起滑出！"), 2.4)
+				if _ftue_step < 0 and _tip_once("tip_train"):
+					_tip(tr("同色、同方向的方塊，中間沒被擋住就會整串一起滑出！"), 2.8)
 			if res.has("pair"):
 				Sfx.play_slide()
 				await _anim_exit(res["pair"])
@@ -1302,6 +1305,12 @@ func _after_exit(res: Dictionary, any_clear: bool) -> void:
 		if _chain_on:
 			combo_txt += tr("（連消 +%d）") % (ABoard.CHAIN_STEP * (st - 1))
 		_combo_pop(combo_txt)
+		if _ftue_step < 0 and _tip_once("tip_combo"):  # 第一次連擊：講一次規則（2026-12-18）
+			_tip(_combo_rule(), 3.6)
+
+
+func _combo_rule() -> String:
+	return tr("連擊！消除後馬上再消除就會一直疊加，中間最多隔 %d 下") % ABoard.STREAK_GAP
 
 
 ## 等飛行中的方塊都落進托盤（撤銷、提示、托盤 +1 用）。回傳 false = 這一局已經重來
@@ -1866,10 +1875,20 @@ func _draw_tray_note(ci: Control, note: Dictionary, cap: int) -> void:
 ## 新手引導：一直帶到第一次消除為止（最多 FTUE_MAX 步）。下一塊照解答順序；
 ## 跟暫存區顏色不同時（同色那塊被擋住）說明要先讓路，不要叫玩家「湊 3 個同色」卻指著別的顏色（2026-11-26）
 const FTUE_MAX := 8
+const FTUE_TRAIN := 100  # 第一次消除之後的連擊教學：指一串三塊的最後面，點下去整串滑出、直接連擊 ×2（2026-12-18）
 
 
 func _advance_ftue(cleared: bool) -> void:
+	if _ftue_step < FTUE_TRAIN and cleared:
+		var next: int = load("res://scripts/core/ftue_plan.gd").train_lesson(level, _ftue_order)
+		# 玩家沒照提示點、盤面不一樣時，整串還在、托盤是空的才教
+		if next >= 0 and board.buffer.is_empty() and board.tap_ok(next) and board.train_of(next).size() == 3:
+			_ftue_step = FTUE_TRAIN
+			view.hint_block = next
+			_ftue_say(tr("點發光的方塊：同色、同方向的會整串一起滑出！"))
+			return
 	if cleared or _ftue_step >= FTUE_MAX:
+		var lesson := _ftue_step == FTUE_TRAIN
 		_ftue_step = -1
 		view.hint_block = -1
 		view.nudge_block = -1
@@ -1879,6 +1898,11 @@ func _advance_ftue(cleared: bool) -> void:
 		if not "ftue_l1" in SaveData.store.data["seen_intro"]:
 			SaveData.store.data["seen_intro"].append("ftue_l1")
 			SaveData.save_data()
+		if lesson and board.streak >= 2:
+			_tip_once("tip_train")  # 剛剛教過了，之後不再跳同一句
+			_tip_once("tip_combo")
+			_tip(_combo_rule(), 4.5)
+			return
 		# 第一次消除有「做得好！」的大字（_first_clear_fx），等它飄走再出現這句，兩個才不會疊在一起
 		get_tree().create_timer(1.1 if cleared else 0.0).timeout.connect(func() -> void:
 			if is_inside_tree():
