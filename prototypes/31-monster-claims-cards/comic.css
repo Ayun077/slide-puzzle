@@ -310,3 +310,17 @@ html[lang] .tray-roster .clients-lbl { font-size: 15px; }
 .of-chap b { font-size: 18px; font-weight: 900; }
 .of-chap span { font-size: 13px; font-weight: 700; }
 .of-chap.lock { background: #eee; cursor: default; } .of-chap.lock i { background: #111; } .of-chap.lock .ic { width: 20px; height: 20px; }
+
+/* 決戰週城門列（2026-12-19） */
+.gate-bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 3px 4px 3px 8px; border: 3px solid #111; background: #fff; color: #111; font-weight: 900; }
+.gate-bar.hidden { display: none; }
+.gate-bar svg { width: 24px; height: 24px; flex: none; }
+.gate-bar small { font-size: 13px; font-weight: 700; }
+.gate-bar b { font-size: 21px; line-height: 1; }
+.gate-bar i { font-size: 12px; font-style: normal; color: #666; }
+.gate-bar.weak .foe b { color: var(--bad); }
+.gate-bar button { margin-left: auto; min-height: 40px; padding: 0 14px; border: 3px solid #111; border-radius: 0; background: var(--sun); color: #111; font: 900 15px/1 var(--font); cursor: pointer; white-space: nowrap; }
+.gate-bar button:disabled { background: #ddd; color: #666; cursor: default; }
+.gate-bar.pop { animation: gatePop .3s; }
+@keyframes gatePop { 40% { transform: scale(1.04); background: var(--sun); } }
+@media (prefers-reduced-motion: reduce) { .gate-bar.pop { animation: none; } }
