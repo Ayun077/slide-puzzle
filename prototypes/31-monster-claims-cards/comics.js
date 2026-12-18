@@ -43,18 +43,19 @@ const { K, Y, R, L, svg, wide, half, big, coin, burst, speed, floor, you, back, 
 // ---------- 開場：魔王為什麼雇用你 ----------
 const prologue = [
   { grid: 'g3', panels: [
-    { bg: 'red', cap: '勇者天天來打怪。', art: at => svg(430, 230,
+    { bg: 'red', cap: '勇者每天來魔王城練功。', art: at => svg(430, 230,
       `${speed(150, 250, [70, 100, 160, 190])}${at('hero', 'happy', -6, 46, 190)}${burst(232, 138, 1.5)}${at('slime', 'shock', 262, 30, 104)}${at('mimic', 'sad', 312, 112, 116)}`) },
-    { bg: 'sun', say: [{ t: '魔王大人，賠錢！', at: 'tl' }, { t: '……開間保險公司吧。', at: 'br' }], art: at => svg(430, 230,
+    { bg: 'sun', say: [{ t: '我家又被拆了！', at: 'tl' }, { t: '好好好，我來想辦法。', at: 'br' }], art: at => svg(430, 230,
       `${at('skeleton', 'angry', 78, 66, 92)}${at('mimic', 'angry', -2, 112, 114)}${at('slime', 'sad', 98, 136, 92)}${at('king', 'nervous', 236, 4, 170)}`) },
-    { cap: '窗口交給魔物自己顧。', say: [{ t: '自己人嘛，賠！', at: 'tr' }], art: at => svg(430, 230,
-      `${at('skeleton', 'happy', 18, 66, 150)}${at('slime', 'happy', 238, 92, 108)}${at('goblin', 'happy', 336, 98, 100)}${floor(430, 186)}${coin(186, 120, -20)}${coin(214, 92, 24)}${coin(232, 150, 8)}${coin(190, 168, -8)}${coin(300, 200)}${coin(326, 204)}${coin(312, 190)}`) }
+    { cap: '魔王開了保險公司，讓魔物顧窗口。', say: [{ t: '都是鄰居，賠吧！', at: 'br' }], art: at => svg(430, 230,
+      `${at('skeleton', 'happy', 18, 66, 150)}${at('slime', 'happy', 238, 62, 108)}${at('goblin', 'happy', 336, 60, 100)}${floor(430, 186)}${coin(186, 120, -20)}${coin(214, 92, 24)}${coin(232, 150, 8)}${coin(190, 168, -8)}`) }
   ] },
-  { grid: 'g12', panels: [
-    { bg: 'red', say: [{ t: '金庫空了？！', at: 'tc' }], art: at => svg(210, 260, `${at('king', 'shock', 22, 66, 166)}${floor(210, 216, '#fff')}${coin(106, 228, 10)}`) },
-    { say: [{ t: '您好，要買保險嗎？', at: 'tc' }], art: () => svg(210, 260,
+  { grid: 'g13', panels: [
+    { bg: 'red', cap: '三個月後。', say: [{ t: '金庫怎麼空了？！', at: 'tr' }], art: at => wide(`${at('king', 'shock', 20, 34, 176)}${at('accountant', 'nervous', 270, 92, 112)}${floor(430, 190, '#fff')}${coin(226, 202, 10)}`) },
+    { say: [{ t: '您好，我是賣保險的。', at: 'tc' }], art: () => svg(210, 260,
       `<rect width="210" height="260" fill="${K}"/><path d="M44 260 V112 Q105 52 166 112 V260 Z" fill="${Y}"/>${you(105, 112)}<path d="M152 232 V222 Q152 214 160 214 H174 Q182 214 182 222 V232" fill="none" stroke="#fff" stroke-width="5"/><rect x="138" y="230" width="58" height="42" fill="${R}" stroke="#fff" stroke-width="4"/>`) },
-    { bg: 'ray', say: [{ t: '人類，你在這裡沒朋友吧？', at: 'tl w' }, { t: '太好了。你敢說「不賠」。', at: 'br big' }], art: at => svg(430, 430, `${at('king', 'smug', 62, 62, 320)}${back(66, 300, 1.25)}`) }
+    { bg: 'sun', say: [{ t: '你在城裡有熟人嗎？', at: 'tc' }], art: at => half(at('king', 'stern', 22, 58, 160)) },
+    { bg: 'ray', say: [{ t: '都不認識？太好了。', at: 'tl w' }, { t: '窗口給你顧，該拒絕就拒絕。', at: 'br big' }], art: at => big(`${at('king', 'happy', 112, 22, 270)}${back(58, 190, 1.15)}`) }
   ] }
 ];
 

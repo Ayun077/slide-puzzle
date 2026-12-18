@@ -462,8 +462,8 @@ function loadIds() {
   OFFICE.RANK_IDS.forEach(i => { if (r >= i.rank) ids.add(i.id); });
   return ids;
 }
-let pickedId = 'rookie';
-let idsOpen = false;
+const PICK_KEY = 'monsterDesk.pickedId';
+let pickedId = store.get(PICK_KEY) || 'rookie';
 let pinnedProject = 'random';
 const ARCS_PER_RUN = { claim: 6, event: 6 };
 const METER_NAME = L({ g: '現金', c: '保戶', t: '勇者' });
@@ -519,19 +519,6 @@ function schoolMod(k) {
   if (k === 'clientExtra') return schoolN('care') >= 3 ? 1 : 0;
   return 0;
 }
-// 2026-12-11 週一保單設計日：每週一從三份保單挑兩份上架，整週生效
-const POLICIES = L([
-  { id: 'full', name: '全險方案', up: '保費 +1／天', down: '花費 +1', desc: '每天保費 +1，但花現金的選項多花 1。', mod: { incomeBonus: 1, payExtra: 1 } },
-  { id: 'zero', name: '詐保零容忍', up: '抓詐保 +1G', down: '可疑申請 +1', desc: '每週多 1 件可疑申請，抓到詐保再 +1G。', mod: { extraFraud: 1, fraudCash: 1 } },
-  { id: 'fine', name: '免責小字加印', up: '藍章 +2', down: '退保再 −1', desc: '藍章免費額度 +2，但讓保戶減少的選項多減 1。', mod: { clauseBonus: 2, denyExtra: 1 } },
-  { id: 'heroL', name: '勇者責任險', up: '突襲變少', down: '保費 −1／天', desc: '突襲門檻提高 1 點，但每天保費 −1。', mod: { raidOffset: -1, incomeBonus: -1 } },
-  { id: 'cheap', name: '低價衝量', up: '新保戶再 +1', down: '成本 +1／天', desc: '讓保戶增加的選項多 +1 保戶，但每天營運成本 +1。', mod: { clientExtra: 1, upkeepExtra: 1 } },
-  { id: 'king', name: '魔王指定方案', up: '指令獎金 +2G', down: '週一勇者 +1', desc: '魔王指令達成多 +2G（沒達成多扣 1G），但週一勇者 +1。', mod: { directiveBonus: 2, mondayT: 1 } }
-]);
-function policyMod(k) {
-  return ((state && state.policies) || []).reduce((sum, id) => sum + (((POLICIES.find(x => x.id === id) || {}).mod || {})[k] || 0), 0);
-}
-
 // 2026-12-14：玩家看到的變動一律只有方向，沒有幅度。「現金 +3G」顯示成「現金 ↑」（各語言通用）
 const dirOnly = html => String(html == null ? '' : html).replace(/([+＋−]|(?<=[\s:：（(「])-)\s?\d[\d,.]*(\s?G\b)?/g, (_, s) => (s === '+' || s === '＋' ? '↑' : '↓'));
 const METER_ICON = { g: 'i-gold', c: 'i-monster', t: 'i-hero' };
@@ -566,7 +553,7 @@ function weekQuota(w = state ? state.week : 1) {
 function baseQuota(w) {
   if (state && state.dailyMod) return state.dailyMod.quota;
   // 2026-12-04：簡單「挑傷害小的那邊」策略就能 SSS 通關、現金從沒低於 2 → 軍費調高
-  if (w <= 1) return state && state.rookieRun ? 6 : 10;  // 第一局先讓玩家過得了第一個週五
+  if (w <= 1) return state && state.rookieRun ? 6 : 12;  // 第一局先讓玩家過得了第一個週五
   return 14;
 }
 // ---------- 決戰週的城門（2026-12-19）----------
@@ -626,7 +613,7 @@ const DAILY_MODS = L([
   { id: 'hero_surge', name: '勇者狂潮', quota: 12, desc: '開局勇者 6（突襲爆表），但每日保費 +1G！', fx: { startT: 6, incomeBonus: 1 } },
   { id: 'vip_chaos', name: '大戶修羅場', quota: 14, desc: '每天 1 件 VIP 大單（+2G），但拒保流失更多、每晚勇者 +1！', fx: { vipEveryDay: true, denyExtra: 1, nightT: 1 } }
 ]);
-[IDENTITIES, RELICS, POLICIES, DAILY_MODS, WEEK_NEWS, Object.values(SCHOOLS)].forEach(list => list.forEach(x => ['desc', 'up', 'down', 'body', 'b2', 'b3'].forEach(k => { if (x[k]) x[k] = dirOnly(x[k]); })));
+[IDENTITIES, RELICS, DAILY_MODS, WEEK_NEWS, Object.values(SCHOOLS)].forEach(list => list.forEach(x => ['desc', 'up', 'down', 'body', 'b2', 'b3'].forEach(k => { if (x[k]) x[k] = dirOnly(x[k]); })));
 // 2026-12-11：每天抽兩條特規疊在一起（6 條 → 15 種組合），同一天大家抽到的一樣
 const DAILY_PAIRS = DAILY_MODS.flatMap((a, i) => DAILY_MODS.slice(i + 1).map(b => [a, b]));
 function mergeMods(a, b) {
@@ -724,7 +711,7 @@ const GOALS = L([
 
 // ---------- 狀態 ----------
 let state = null;
-const mod = k => ((state.news && state.news.mod[k]) || 0) + policyMod(k) + schoolMod(k);
+const mod = k => ((state.news && state.news.mod[k]) || 0) + schoolMod(k);
 const hasRelic = id => state && state.relics.includes(id);
 
 function income() {
@@ -738,7 +725,7 @@ function upkeep() {
   if (state && state.dailyMod && state.dailyMod.fx.upkeep != null) return state.dailyMod.fx.upkeep;
   return Math.max(0, (state.week >= 2 ? 2 : 1) + mod('upkeepExtra'));
 }
-// 勇者到幾點開始突襲（保單、新聞、小物都會改門檻）
+// 勇者到幾點開始突襲（新聞、小物都會改門檻）
 function raidFrom() { return Math.max(0, 4 - mod('raidOffset') + (hasRelic('incense') ? 2 : 0)); }
 function raidCount() {
   if (mod('noRaids')) return 0;
@@ -790,6 +777,28 @@ function pickRunArcs(rng, maxDepth = 0) {
   const picked = [...take('claim', STARTERS.claim, ARCS_PER_RUN.claim), ...take('event', STARTERS.event, ARCS_PER_RUN.event)];
   bumpSeen('arc', picked.map(a => a.id));
   return picked;
+}
+
+// ---------- 魔物之間的牽連（2026-12-19，內容在 links.js） ----------
+// 你對 A 的決定隔天讓 B 找上門；bonds 記每隻魔物的交情（正＝記你一份情，負＝記你一筆帳），決戰第一關會算
+const LINKS = L(window.DESK_LINKS || []);
+const FRIENDS_NEED = 3;
+function bond(who, d) {
+  if (CLIENT_POOL.includes(who)) state.bonds[who] = Math.max(-2, Math.min(2, (state.bonds[who] || 0) + d));
+}
+const friends = () => Object.keys(state.bonds).filter(k => state.bonds[k] > 0 && WHO[k]);
+function pushLink(lk, by, label) {
+  if (!lk || state.usedLinks.includes(lk.id) || dayIndex() + 1 >= WEEKS * 5 - 1 && !state.endless) return '';  // 決戰日不再排
+  state.usedLinks.push(lk.id);
+  state.links.push({ id: lk.id, label, by, day: dayIndex() + 1 });
+  return `<span class="cont link-next">${portrait(lk.who, lk.mood, 'stamp_lite')}${T('{0}聽說了，明天會來找你。', WHO[lk.who].name)}</span>`;
+}
+const linkOf = id => LINKS.find(x => x.id === id);
+// 兩邊各自怎麼想：誰高興、誰不高興，直接畫臉
+function bondHtml(opt) {
+  const row = (ks, cls, mood) => (ks || []).map(k => `<i class="${cls}" title="${esc(WHO[k].name)}">${portrait(k, mood, 'stamp_lite')}</i>`).join('');
+  const html = row(opt.like, 'fond', 'happy') + row(opt.hate, 'sore', 'angry');
+  return html ? `<div class="bond-row">${html}</div>` : '';
 }
 
 // ---------- 外圍系統：人事檔案室（跨局存檔 monsterDesk.office） ----------
@@ -1216,7 +1225,7 @@ document.addEventListener('click', e => {
 
 // ---------- 局中自動存檔與續玩 ----------
 function encodeQueueItem(item) {
-  if (item.kind === 'coldopen' || item.kind === 'finale') return { kind: item.kind, vip: !!item.vip, n: item.n || 0 };
+  if (item.kind === 'finale') return { kind: item.kind, vip: !!item.vip, n: item.n || 0 };
   if (item.kind === 'arc') return { kind: 'arc', arcId: item.arc.id, vip: !!item.vip };
   if (item.kind === 'raid') return { kind: 'raid', idx: RAIDS.indexOf(item.card), vip: !!item.vip };
   if (item.kind === 'fraud') return { kind: 'fraud', idx: FRAUDS.indexOf(item.card), vip: !!item.vip };
@@ -1225,11 +1234,12 @@ function encodeQueueItem(item) {
   if (item.kind === 'siege') return { kind: 'siege', n: item.n };
   if (item.kind === 'mate') return { kind: 'mate', v: item.v };
   if (item.kind === 'story') return { kind: 'story', n: item.n };
+  if (item.kind === 'link') return { kind: 'link', id: item.id, by: item.by, label: item.label };
   return null;
 }
 function decodeQueueItem(raw) {
   if (!raw) return null;
-  if (raw.kind === 'coldopen' || raw.kind === 'finale') return { kind: raw.kind, vip: !!raw.vip, n: raw.n || 0 };
+  if (raw.kind === 'finale') return { kind: raw.kind, vip: !!raw.vip, n: raw.n || 0 };
   if (raw.kind === 'arc') { const arc = ARCS.find(a => a.id === raw.arcId); return arc ? { kind: 'arc', arc, vip: !!raw.vip } : null; }
   if (raw.kind === 'raid') return RAIDS[raw.idx] ? { kind: 'raid', card: RAIDS[raw.idx], vip: !!raw.vip } : null;
   if (raw.kind === 'fraud') return FRAUDS[raw.idx] ? { kind: 'fraud', card: FRAUDS[raw.idx], vip: !!raw.vip } : null;
@@ -1237,6 +1247,7 @@ function decodeQueueItem(raw) {
   if (raw.kind === 'rush') { const card = RUSHES.find(r => r.id === raw.id); return card ? { kind: 'rush', card, vip: !!raw.vip } : null; }
   if (raw.kind === 'siege') return { kind: 'siege', n: raw.n || 1 };
   if (raw.kind === 'story') return STORY.chapters[raw.n - 1] ? { kind: 'story', n: raw.n } : null;
+  if (raw.kind === 'link') return linkOf(raw.id) ? { kind: 'link', id: raw.id, by: raw.by, label: raw.label } : null;
   if (raw.kind === 'mate') return { kind: 'mate', v: raw.v === 'steal' ? 'steal' : 'dump' };
   return null;
 }
@@ -1267,8 +1278,9 @@ function saveActiveRun(phase = 'card', extra = {}) {
       isFirstRun: !!state.isFirstRun, rookieRun: !!state.rookieRun, revived: !!state.revived, endless: !!state.endless,
       daily: !!state.daily, dailyKey: state.dailyKey || null, dailyPractice: !!state.dailyPractice, holiday: state.holiday || null,
       officeGiven: state.officeGiven || null,
+      bonds: state.bonds, links: state.links, usedLinks: state.usedLinks,
       sieged: !!state.sieged, inSiege: !!state.inSiege, internLeft: state.internLeft || 0, freeRerolls: state.freeRerolls || 0,
-      storyAsked: !!state.storyAsked, policies: state.policies || [], officeDoubled: !!state.officeDoubled,
+      storyAsked: !!state.storyAsked, officeDoubled: !!state.officeDoubled,
       queue: state.queue.map(encodeQueueItem).filter(Boolean)
     };
     localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(snap));
@@ -1320,8 +1332,9 @@ function resumeActiveRun() {
     daily: !!raw.daily, dailyKey: raw.dailyKey || null,
     dailyMod: raw.daily ? getTodayMod(raw.dailyKey || todayKey()) : null,
     holiday: raw.holiday || null, officeGiven: raw.officeGiven || null, dailyPractice: !!raw.dailyPractice,
+    bonds: raw.bonds || {}, links: raw.links || [], usedLinks: raw.usedLinks || [],
     sieged: !!raw.sieged, inSiege: !!raw.inSiege, internLeft: raw.internLeft || 0, freeRerolls: raw.freeRerolls || 0,
-    storyAsked: !!raw.storyAsked, policies: raw.policies || [], officeDoubled: !!raw.officeDoubled
+    storyAsked: !!raw.storyAsked, officeDoubled: !!raw.officeDoubled
   };
   ['introModal', 'endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
   const boardEl = document.querySelector('.board');
@@ -1475,19 +1488,22 @@ function initGame(seedOverride = null) {
   while (goals.length < 3 && instGoals.length > 2) goals.push(instGoals.pop());
   // 第一局（結訓局）不發委託，先專心學審單、抓詐保、蓋條款章
   if (isFirstRun) goals.length = 0;
+  // 2026-12-19：刪掉保單、加上牽連後老手過關率 38% → 66%，所以保戶少 1、第一個週五 10G → 12G，回到約 42%；特勤的目標另外訂，不動
+  const extraC = isFirstRun ? 3 : (seedOverride || '').startsWith('daily-') ? 2 : 1;
   state = {
-    rng, m: isFirstRun ? { ...START, g: START.g + 3, c: START.c + 3 } : { ...START, g: START.g + 1, c: START.c + 2 }, memeN: 0, gate: GATE_START, flags: {}, learned: new Set(), claimedGoals: new Set(),
+    rng, m: isFirstRun ? { ...START, g: START.g + 3, c: START.c + extraC } : { ...START, g: START.g + 1, c: START.c + extraC }, memeN: 0, gate: GATE_START, flags: {}, learned: new Set(), claimedGoals: new Set(),
     relics: [], skullLeft: 0, abacusLeft: 0, piggyCount: 0, clauseLeft: 2,
     week: 1, day: 0, queue: [], over: false, waitingNext: false, canAdvanceAt: 0,
     lastSide: 'right', isFirstRun, rookieRun: isFirstRun, revived: false, endless: false, daily: false, dailyKey: null, dailyMod: null, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
     arcs: Object.fromEntries(runArcs.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false, steps: 0, prev: null }])),
+    bonds: {}, links: [], usedLinks: [],
     raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsThisWeek: 0,
     denyTotal: 0, denyStreak: 0, denyByWho: {}, grudgeWho: null,
     raidsSeen: 0, raidsThisWeek: 0, directive: null, usedDirectives: [], directivesDone: 0,
     weekStart: { ...START }, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
     siegeFreeClause: false, lastWeekNote: '', formNo: 0,
     weekOffer: null, weekPickedClause: null, holiday: holArcs.length ? hol.id : null,
-    clients: rng.shuffle(CLIENT_POOL.filter(k => !['dragon', 'vampire'].includes(k))).slice(0, START.c + (isFirstRun ? 3 : 2))
+    clients: rng.shuffle(CLIENT_POOL.filter(k => !['dragon', 'vampire'].includes(k))).slice(0, START.c + extraC)
   };
   ['endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
   if ($('trayDrawer')) {
@@ -1547,7 +1563,10 @@ const FIN_ALLY = L({
 function finaleStep(n) {
   const { g, c } = state.m;
   if (n === 1) {
-    const left = c >= 5
+    const pals = friends();
+    const left = pals.length >= FRIENDS_NEED
+      ? { label: T('請你幫過的魔物來幫忙'), fx: { c: -1, t: -2 }, like: pals.slice(0, 4), stamp: 'ok', after: T('{0}第一個到，後面還跟著一排：「上次欠你的。」', WHO[pals[0]].name) }
+      : c >= 5
       ? { label: T('拉起保戶防線'), fx: { c: -2, t: -1 }, stamp: 'neutral', after: T('投保的魔物們在城門口排成一列，勇者小隊被擋在護城河外。') }
       : { label: T('保戶太少，關緊城門'), fx: {}, stamp: 'deny', after: T('城門關上了。勇者在外面敲了一整晚，越敲越起勁。') };
     const right = g >= 9
@@ -1687,18 +1706,11 @@ function schoolSumHtml() {
     return `<span class="sch-sum sch-${sc}${n >= 2 ? ' live' : ''}" title="${esc(tip)}">${S.name} ${Math.min(n, 3)}/3</span>`;
   }).join('');
 }
-function policyChipsHtml() {
-  return (state.policies || []).map(id => {
-    const pl = POLICIES.find(x => x.id === id);
-    return pl ? `<span class="pol-chip" title="${esc(pl.desc)}">${pl.name}</span>` : '';
-  }).join('');
-}
-
 function renderRelics(popId = null) {
   const bar = $('relicBar');
   if (!state.relics.length) {
     bar.className = 'relic-bar empty';
-    bar.innerHTML = esc(T('辦公桌空蕩蕩的（到職與週末結算可領取小物）')) + policyChipsHtml();
+    bar.innerHTML = esc(T('辦公桌空蕩蕩的（到職與週末結算可領取小物）'));
     updateTraySummary();
     return;
   }
@@ -1710,7 +1722,7 @@ function renderRelics(popId = null) {
     else if (id === 'abacus') badge = `<span class="rc-cnt">${state.abacusLeft}/2</span>`;
     else if (id === 'piggy') badge = `<span class="rc-cnt">${state.piggyCount}/2</span>`;
     return `<span class="relic-chip${id === popId ? ' pop' : ''}${RELIC_SCHOOL[id] ? ` sch-${RELIC_SCHOOL[id]}` : ''}" title="${r.name}：${r.desc}">${RELIC_ICONS[id] || ''}<span>${r.name}</span>${badge}</span>`;
-  }).join('') + schoolSumHtml() + policyChipsHtml();
+  }).join('') + schoolSumHtml();
   if (desk3d()) desk3d().syncRelics(state.relics);
   updateTraySummary();
 }
@@ -1758,9 +1770,6 @@ function startWeek() {
   state.news = newsPool[0];
   state.usedNews.push(state.news.id);
   bumpSeen('news', [state.news.id]);
-  state.policies = [];
-  state.policyOffer = (state.isFirstRun && state.week === 1) ? null : state.rng.shuffle(POLICIES.map(x => x.id)).slice(0, 3);
-  state.policyPick = state.policyOffer ? state.policyOffer.slice(0, 2) : [];
   state.weekStart = { ...state.m };
   state.learnedThisWeek = 0;
   state.clauseUsedThisWeek = 0;
@@ -1792,7 +1801,6 @@ function startWeek() {
     <div class="np-box directive"><b>${gateOn() ? T('這週五不收軍費，錢拿去加固城門') : T('週五要交 {0}G 軍費', weekQuota())}</b></div>`;
 
   setupWeekClauseOffer();
-  renderPolicyPicker();
   renderClausePicker();
   $('weekModal').classList.remove('hidden');
   $('weekModal').scrollTop = 0;
@@ -1800,60 +1808,6 @@ function startWeek() {
   renderTop();
   renderRelics();
   saveActiveRun('week');
-}
-
-function renderPolicyPicker(box = $('policyPicker')) {
-  if (!box) return;
-  if (!state.policyOffer) { box.innerHTML = ''; return; }
-  box.innerHTML = `<p><b>${T('週一保單設計日')}</b> <small>${T('（三份保單挑兩份上架，整週生效）')}</small></p><div class="pol-grid">${state.policyOffer.map(id => {
-    const pl = POLICIES.find(x => x.id === id);
-    const on = state.policyPick.includes(id);
-    return `<button type="button" class="pol-card${on ? ' on' : ''}" data-pol="${id}" title="${esc(pl.desc)}"><i>${on ? '✓' : ''}</i><b>${pl.name}</b><span class="up">${pl.up}</span><span class="down">${pl.down}</span></button>`;
-  }).join('')}</div>`;
-  box.querySelectorAll('[data-pol]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.pol;
-    if (state.policyPick.includes(id)) return;  // 永遠上架兩份：點沒選的那份，換掉比較早選的
-    state.policyPick = [state.policyPick[1], id];
-    SFX.tick();
-    renderPolicyPicker(box);
-  }));
-}
-
-// 把挑好的兩份保單上架：補上藍章額度、重排可疑申請的日子；回傳早報要顯示的一句話
-function applyPolicies() {
-  state.policies = (state.policyPick || []).slice();
-  if (!state.policies.length) return '';
-  state.clauseLeft += policyMod('clauseBonus');
-  if (policyMod('extraFraud') && !(state.isFirstRun && state.week === 1)) {
-    const fc = Math.min(5, (state.identity === 'auditor' ? 3 : 2) + mod('extraFraud'));
-    state.fraudDays = state.rng.shuffle([0, 1, 2, 3, 4]).slice(0, fc);
-  }
-  return T('本週上架保單：{0}。', state.policies.map(id => POLICIES.find(x => x.id === id).name).join('、'));
-}
-// 第 1 週沒有週一早報：老手局開工前先跳一張保單設計單
-function openWeek1Policy(done) {
-  state.policies = [];
-  state.policyOffer = state.rng.shuffle(POLICIES.map(x => x.id)).slice(0, 3);
-  state.policyPick = state.policyOffer.slice(0, 2);
-  const m = $('proModal');
-  $('proTitle').textContent = T('週一保單設計日');
-  $('proBody').innerHTML = `<div id="policyPicker1" class="policy-picker in-modal"></div>`;
-  renderPolicyPicker($('policyPicker1'));
-  const box = $('proActions');
-  box.innerHTML = '';
-  const go = document.createElement('button');
-  go.className = 'btn primary';
-  go.id = 'polGoBtn';
-  go.textContent = T('兩份保單上架，開始上班');
-  go.addEventListener('click', () => {
-    m.classList.add('hidden');
-    const note = applyPolicies();
-    renderRelics();
-    if (note) showToast(T('週一保單設計日'), note, '');
-    done();
-  });
-  box.appendChild(go);
-  m.classList.remove('hidden');
 }
 
 function setupWeekClauseOffer() {
@@ -1899,8 +1853,6 @@ function renderClausePicker() {
 
 function beginWeek() {
   const notes = [];
-  const polNote = applyPolicies();
-  if (polNote) notes.push(polNote);
   if (state.weekPickedClause) {
     if (!state.weekOffer.free) changeMeters({ g: -1 });
     state.learned.add(state.weekPickedClause);
@@ -1961,7 +1913,6 @@ function startFirstWeekColdOpen() {
   state.news = holNews || newsPool[0];
   state.usedNews.push(state.news.id);
   bumpSeen('news', [state.news.id]);
-  if (holNews) showToast(T('{0}限定', (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).name), holNews.head, holNews.body);
   state.weekStart = { ...state.m };
   state.learnedThisWeek = 0;
   state.clauseUsedThisWeek = 0;
@@ -1990,8 +1941,9 @@ function startFirstWeekColdOpen() {
     setMusic('desk');
     renderRelics();
     startDay(true);
+    if (!state.isFirstRun) showToast(T('本週指令'), state.directive.text);
   };
-  if (state.isFirstRun) { state.policies = []; go(); } else openWeek1Policy(go);
+  go();
 }
 
 function syncOnboardingUi() {
@@ -2068,6 +2020,13 @@ function startDay(isColdOpen = false) {
     state.raidsThisWeek += 1;
   }
 
+  // 昨天的決定牽連到的魔物：一天最多一位
+  const due = state.links.findIndex(x => x.day <= di);
+  if (due >= 0 && !(state.week === WEEKS && state.day === 4)) {
+    const lk = state.links.splice(due, 1)[0];
+    q.splice(state.rng.int(0, Math.min(1, q.length)), 0, { kind: 'link', id: lk.id, by: lk.by, label: lk.label });
+  }
+
   // 條件觸發稀有事件（每局上限 3 件，單日最多插隊 1 件，平常抽不到）
   if (!isColdOpen && state.usedRares.size < 3 && !(state.week === WEEKS && state.day === 4)) {
     const condOk = {
@@ -2124,7 +2083,6 @@ function startDay(isColdOpen = false) {
   else if (state.news) setBroadcast(`【廣播】${state.news.head}（${state.news.body}）`);
 
   if (!state.daily && !state.endless && state.week === WEEKS && state.day === 4) q.push({ kind: 'finale', n: 1 }, { kind: 'finale', n: 2 }, { kind: 'finale', n: 3 });
-  if (isColdOpen && !curatedFirstDay) q.unshift({ kind: 'coldopen' });
   state.queue = q;
   const shutterTitle = state.daily
     ? T('◆ 今日特勤・{0}【{1}】', DAY_NAMES[state.day], state.dailyMod.name)
@@ -2206,25 +2164,12 @@ function endWeek() {
 
 // ---------- 卡片顯示與保戶名冊同步 ----------
 function cardOf(item) {
-  if (item.kind === 'coldopen') {
-    return {
-      whoKey: 'king', noVerify: true, mood: 'stern',
-      text: T('「保戶每 2 位每天繳 1G 保費，週五我要實收 10G 軍費！別讓現金歸零、保戶跑光，也別讓勇者衝進城門。」'),
-      left: {
-        label: T('我去當寶箱怪好了'), fx: {}, stamp: 'neutral',
-        after: T('魔王冷笑一聲，把名牌釘死在你桌上：「一樓滿編了，給我乖乖坐好審單。」')
-      },
-      right: {
-        label: T('蓋章到職'), fx: {}, stamp: 'ok',
-        after: T('魔王點點頭，退回走廊陰影裡：「很好。叫下一位進來吧——外頭已經排到轉角了。」')
-      }
-    };
-  }
   if (item.kind === 'raid' || item.kind === 'fraud' || item.kind === 'rare') return { ...item.card, whoKey: item.card.who };
   if (item.kind === 'rush') return { ...item.card, whoKey: item.card.a.who, noVerify: true };
   if (item.kind === 'siege') return siegeCard(item.n);
   if (item.kind === 'mate') return mateCard(item);
   if (item.kind === 'story') return storyCard(item.n);
+  if (item.kind === 'link') { const lk = linkOf(item.id); return { ...lk, whoKey: lk.who, noVerify: true }; }
   if (finStep(item)) return finaleStep(item.n);
   if (item.kind === 'finale') {
     if (storyFinal()) return { ...L(STORY.last), whoKey: STORY.last.who, noVerify: true };
@@ -2292,11 +2237,11 @@ function showCard() {
   if (item.kind === 'finale' || item.kind === 'siege') setMusic('finale');
   else if (music.name === 'finale') setMusic(state.daily || state.week === WEEKS ? 'tense' : 'desk');
   const card = cardOf(item);
-  if (item.kind !== 'coldopen' && item.kind !== 'finale') {
+  if (item.kind !== 'finale') {
     officeWho(card.whoKey, 's');
     if (item.kind === 'rush' && item.card.b) officeWho(item.card.b.who, 's');
   }
-  if (item.kind !== 'fraud' && !card.noVerify && CLIENT_POOL.includes(card.whoKey)) {
+  if (item.kind !== 'fraud' && (!card.noVerify || item.kind === 'link') && CLIENT_POOL.includes(card.whoKey)) {
     ensureClientInRoster(card.whoKey);
   }
   if (item.kind === 'fraud') dropFromRoster(card.whoKey);
@@ -2306,10 +2251,9 @@ function showCard() {
   if (svg) { $('cardAvatar').innerHTML = svg; $('cardAvatar').style.background = ''; }
   else { $('cardAvatar').textContent = w.glyph; $('cardAvatar').style.background = w.color; }
 
-  const isCold = item.kind === 'coldopen';
-  if (!isCold) state.formNo += 1;
+  state.formNo += 1;
   const susp = (item.kind === 'fraud' && hasRelic('lens')) ? `<span class="susp" title="${T('可疑墨漬')}">*</span>` : '';
-  $('formNo').innerHTML = isCold ? 'No.0000' : `No.${String(state.formNo).padStart(4, '0')}${susp}`;
+  $('formNo').innerHTML = `No.${String(state.formNo).padStart(4, '0')}${susp}`;
   $('stamp').className = 'stamp';
   $('ghostStamp').style.opacity = '0';
   $('cardWho').textContent = w.name;
@@ -2336,8 +2280,10 @@ function showCard() {
   renderQueueSilhouettes();
 
   const prev = item.kind === 'arc' && state.arcs[item.arc.id].prev;
-  $('cardPrev').classList.toggle('hidden', !prev);
-  $('cardPrev').textContent = prev ? T('上回　{0}・{1}', prev.who, prev.label) : '';
+  $('cardPrev').classList.toggle('hidden', !prev && item.kind !== 'link');
+  $('cardPrev').classList.toggle('cause', item.kind === 'link');
+  if (item.kind === 'link') $('cardPrev').innerHTML = `<i>${portrait(item.by, null, 'stamp_lite')}</i><span>${esc(T('你之前對{0}說', WHO[item.by].name))}<b>${esc(item.label || '')}</b></span>`;
+  else $('cardPrev').textContent = prev ? T('上回　{0}・{1}', prev.who, prev.label) : '';
 
   const afterEl = $('cardAfter');
   if (state.weekOpenNote) {
@@ -2383,7 +2329,7 @@ function showCard() {
 
   const left = effective(card, 'left');
   const right = effective(card, 'right');
-  const hideFx = (item.kind === 'finale' && !finStep(item)) || isCold;
+  const hideFx = (item.kind === 'finale' && !finStep(item));
   $('leftBtn').innerHTML = `<span class="lbl">← ${left.label}</span>${hideFx ? '' : `<span class="fx">${fxText(left.fx, left)}</span>`}`;
   $('rightBtn').innerHTML = `<span class="lbl">${right.label} →</span>${hideFx ? '' : `<span class="fx">${fxText(right.fx, right)}</span>`}`;
 
@@ -2409,7 +2355,7 @@ function showCard() {
   const kind = item.kind === 'arc' ? item.arc.pool : (item.kind === 'fraud' ? 'claim' : item.kind);
   $('kindTag').textContent = item.vip
     ? T('★ VIP 大單')
-    : T({ coldopen: '人事命令', rare: '稀有突發', raid: '突襲理賠', rush: '◆ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請', siege: '◆ 守城戰', story: '主線', mate: '隔壁窗口' }[kind]);
+    : T({ link: '鄰居找上門', rare: '稀有突發', raid: '突襲理賠', rush: '◆ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請', siege: '◆ 守城戰', story: '主線', mate: '隔壁窗口' }[kind]);
   if (item.kind === 'story') $('kindTag').textContent = T('主線 {0}/{1}', item.n, STORY.chapters.length);
   if (item.kind === 'siege') $('kindTag').textContent = T('◆ 守城戰 {0}/3', item.n);
   $('kindTag').textContent = $('kindTag').textContent.replace(/^[◆★]\s*/, '');
@@ -2421,7 +2367,7 @@ function showCard() {
   cardEl.style.transform = '';
   cardEl.className = `card enter${item.vip ? ' vip-card' : ''}${isRush ? ' rush-card' : ''}`;
   // 新手第 1 天引導提示：直接點破「法務藍章」與「查無保戶」兩個核心爽點
-  if (state.isFirstRun && state.week === 1 && state.day === 0 && !isCold && afterEl.classList.contains('hidden')) {
+  if (state.isFirstRun && state.week === 1 && state.day === 0 && afterEl.classList.contains('hidden')) {
     if (hasClause) {
       afterEl.innerHTML = `<span class="onboard-tip">${T('【新人提示】牠在鑽漏洞！試著按下方藍色「依條款」印章直接打臉，還能賺現金 +1！')}</span>`;
       afterEl.classList.remove('hidden');
@@ -2441,11 +2387,10 @@ function showCard() {
     else if (item.kind === 'fraud' && canVerify) coach('fraud', card);
     else if (hasClause) coach('clause');
     else if (isRush) coach('rush');
+    else if (item.kind === 'link') coach('link');
     else if (['arc', 'raid'].includes(item.kind) && CLIENT_POOL.includes(card.whoKey)) coach('claim', card);
   }, 650);
-  if (isCold) {
-    updateGuide(T('蓋下「到職」章，你就是魔王城的人了。上面三條是現金、保戶、勇者——哪一條見底，你就得收拾桌子。'));
-  } else if (item.kind === 'siege') {
+  if (item.kind === 'siege') {
     updateGuide(T('勇者破門了！撐過三波就能把他們趕出去：派保戶頂住，或花錢擋下來。'));
   } else if (isRush) {
     updateGuide(T('【圍城雙案】兩位魔物同時擠在窗口！只能優先救一邊，另一邊會直接逾期。'));
@@ -2481,6 +2426,10 @@ const COACH = {
   ],
   clause: () => [{ on: '#clauseBtn', t: T('牠在鑽合約漏洞！按這顆，拿條款擋回去，還能賺現金。') }],
   gate: () => [{ on: '#gateBar', t: T('週五決戰，城門要比勇者高，不然保戶會被打跑。現金可以隨時拿來加固。') }],
+  link: () => [
+    { on: '#cardPrev', t: T('你昨天的決定，影響到別的魔物了。') },
+    { on: '.clients-row', t: T('名冊上有愛心的，記得你幫過牠；有驚嘆號的還在生氣。決戰那天，有愛心的會來幫忙。') }
+  ],
   rush: () => [{ on: '#rushDual', t: T('兩個同時擠進來，只能先辦一個，另一個會逾期。') }]
 };
 function coach(id, card = null) {
@@ -2553,7 +2502,8 @@ $('proSkip').addEventListener('click', e => { e.stopPropagation(); SFX.tick(); e
 const STORY = window.DESK_STORY;
 function storyLog() {
   const o = loadOffice();
-  return o.story || (o.story = { seen: 0, done: 0, no: 0, end: false });
+  if (!o.story || o.story.v !== STORY.v) o.story = { v: STORY.v, seen: 0, done: 0, no: 0, end: false };  // 主線重寫過就從頭播
+  return o.story;
 }
 // 下一章能不能播：上一張申請書蓋完章，而且職級到了
 function storyNext() {
@@ -2588,7 +2538,7 @@ function ofStory() {
     return row(n, n, c.title, ok, hint);
   }).join('');
   return `<div class="of-sec">${ic('i-scroll')}${T('金庫每天少一枚金幣')}<em>${s.seen}/${all}</em></div><div class="of-chaps">
-    ${row('0', '序', '沒朋友的人類', true)}${rows}${row('end', '終', '魔王的麵包店', s.end, s.done >= all ? T('決戰時說服勇者') : ic('i-lock'))}</div>`;
+    ${row('0', '序', '外地來的人', true)}${rows}${row('end', '終', '魔王的麵包店', s.end, s.done >= all ? T('決戰時老實說他休假') : ic('i-lock'))}</div>`;
 }
 
 let letterDone = null;
@@ -2671,21 +2621,6 @@ function choose(side, stampPt = null) {
   }
 
   const card = cardOf(item);
-  if (item.kind === 'coldopen') {
-    const opt = card[side];
-    const kind = stampCard(opt, side === 'right' ? T('准予到職') : T('駁回辭呈'), stampPt);
-    SFX.stamp(kind);
-    const mood = reactMood(card, kind, {});
-    if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
-    const clName = state.starterClause ? CLAUSES[state.starterClause].name : '';
-    const afterHtml = `${opt.after}<span class="learn">${T('【本週指令】{0}｜【職前條款】已發放「{1}」', state.directive.text, clName)}</span>`;
-    $('cardAfter').innerHTML = afterHtml;
-    $('cardAfter').classList.remove('hidden');
-    state.queue.shift();
-    renderTop();
-    showNextBar();
-    return;
-  }
   if (item.kind === 'finale' && !finStep(item)) {
     const mood = reactMood(card, stampCard(card[side]), {});
     if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
@@ -2716,7 +2651,7 @@ function choose(side, stampPt = null) {
     if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
     changeMeters(opt.fx, null);
     if (opt.fx.g) SFX.coin(opt.fx.g);
-    storyHtml = opt.after || '';
+    storyHtml = (opt.like ? bondHtml(opt) : '') + (opt.after || '');
     if (item.kind === 'siege' && item.n === 3 && state.m.g > 0 && state.m.c > 0) {
       state.inSiege = false;
       changeMeters({ t: 5 - state.m.t });
@@ -2752,7 +2687,7 @@ function choose(side, stampPt = null) {
       metaHtml = hasRelic('lens')
         ? `<span class="relic-trig">${T('【稽查放大鏡】抓包沒收罰金：現金 +3G・勇者 −1{0}（累計 {1} 件）', extraTag, state.fraudsCaught)}</span>`
         : `<span class="cl-note">${T('識破無保單！沒收罰金：現金 +2G{0}（累計 {1} 件）', extraTag, state.fraudsCaught)}</span>`;
-      if (fraudExtra) metaHtml += `<span class="learn">${T('（保單／稽查派加碼 +{0}G）', fraudExtra)}</span>`;
+      if (fraudExtra) metaHtml += `<span class="learn">${T('（稽查派加碼 +{0}G）', fraudExtra)}</span>`;
       if (schoolN('audit') >= 3) metaHtml += `<span class="learn">${T('【稽查派】抓詐傳開：勇者 −1')}</span>`;
       if (hasRelic('lens')) relicRes.popId = 'lens';
     } else {
@@ -2803,7 +2738,10 @@ function choose(side, stampPt = null) {
       const mood = reactMood(card, stampKind, opt.fx);
       if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
     }
-    changeMeters(opt.fx, (item.kind === 'fraud' || item.kind === 'rush') ? null : card.whoKey);
+    const leaver = item.kind === 'link' && opt.fx.c < 0 && opt.hate && opt.hate[0];  // 牽連牌退保的是不高興的那一位
+    changeMeters(opt.fx, (item.kind === 'fraud' || item.kind === 'rush') ? null : leaver || card.whoKey);
+    if (item.kind === 'link') { (opt.like || []).forEach(k => bond(k, 1)); (opt.hate || []).forEach(k => bond(k, -1)); }
+    else if ((item.kind === 'raid' || (item.kind === 'arc' && item.arc.pool === 'claim')) && !opt.viaClause) bond(card.whoKey, side === 'right' ? 1 : -1);
     if (opt.fx.g) SFX.coin(opt.fx.g);
     let clauseBonusNote = '';
     if (item.kind === 'rush') {
@@ -2848,7 +2786,7 @@ function choose(side, stampPt = null) {
     }
 
     let denyWarn = '';
-    if (item.kind !== 'coldopen' && item.kind !== 'finale' && item.kind !== 'rush' && item.kind !== 'fraud') {
+    if (!['finale', 'rush', 'fraud', 'link'].includes(item.kind)) {
       if (side === 'left' && !opt.viaClause) {
         state.denyTotal = (state.denyTotal || 0) + 1;
         state.denyStreak = (state.denyStreak || 0) + 1;
@@ -2874,6 +2812,7 @@ function choose(side, stampPt = null) {
     }
 
     storyHtml = opt.after || '';
+    if (item.kind === 'link') storyHtml = bondHtml(opt) + storyHtml;
     metaHtml = clientNote() + fraudNote + clauseBonusNote + denyWarn;
     if (relicRes.notes.length) metaHtml += relicRes.notes.map(t => `<span class="relic-trig">${t}</span>`).join('');
     if (opt.learn) {
@@ -2886,14 +2825,18 @@ function choose(side, stampPt = null) {
         metaHtml += `<span class="learn">${T('這類事件適用「{0}」，下次記得主動蓋藍章。', CLAUSES[opt.learn].name)}</span>`;
       }
     }
+    if (item.kind === 'link' && opt.then) metaHtml += pushLink(linkOf(opt.then), card.whoKey, opt.label);
     if (item.kind === 'arc') {
       const st = state.arcs[item.arc.id];
+      const hit = `${item.arc.id}.${st.node}.${side === 'left' ? 'L' : 'R'}`;
+      const linked = side === 'clause' ? '' : pushLink(LINKS.find(x => x.on.includes(hit)), card.whoKey, opt.label);
+      metaHtml += linked;
       st.started = true;
       st.steps = (st.steps || 0) + 1;
       st.prev = { who: WHO[card.whoKey].name, label: opt.label };
       if (opt.next) {
         st.node = opt.next; st.nextDay = dayIndex() + 1;
-        metaHtml += `<span class="cont">${T('這件事還沒完……')}</span>`;
+        if (!linked) metaHtml += `<span class="cont">${T('這件事還沒完……')}</span>`;
         if (PROJECTS[item.arc.id] && !popProjId) popProjId = item.arc.id;
       } else { st.done = true; officeArcDone(item.arc.id); }
     }
@@ -2945,7 +2888,7 @@ function resolveFinaleText(side) {
   state.finaleSide = side;
   const afterEl = $('cardAfter');
   afterEl.innerHTML = side === 'right' && storyFinal()
-    ? T('勇者放下劍，看了看你手上的保單。')
+    ? T('勇者把劍收起來，問你村口怎麼走。')
     : side === 'left'
     ? T('你敲響了窗口的緊急鈴，號召所有投保魔物趕往城門口！')
     : T('你蓋下「全額理賠」大章，打開金庫準備理賠魔王城的損失。');
@@ -3200,7 +3143,11 @@ function syncClients(src, d) {
     list.push(k);
     state.newClient = state.newClient || k;
   }
-  while (list.length > state.m.c) list.splice(state.rng.int(0, list.length - 1), 1);
+  // 有人要走時，先走跟你沒交情的
+  while (list.length > state.m.c) {
+    const cold = list.filter(k => !(state.bonds[k] > 0));
+    list.splice(list.indexOf(state.rng.pick(cold.length ? cold : list)), 1);
+  }
   state.clientDelta = {
     added: list.filter(k => !before.includes(k) && k !== src),
     removed: before.filter(k => !list.includes(k) && k !== src)
@@ -3218,7 +3165,7 @@ function clientNote() {
 
 function renderClients() {
   $('clients').innerHTML = state.clients.map(k =>
-    `<span class="client${k === state.newClient ? ' new' : ''}" data-who="${k}" title="${WHO[k].name}">${portrait(k, null, 'stamp_lite')}</span>`).join('')
+    `<span class="client${k === state.newClient ? ' new' : ''}${state.bonds[k] > 0 ? ' fond' : state.bonds[k] < 0 ? ' sore' : ''}" data-who="${k}" title="${WHO[k].name}">${portrait(k, null, 'stamp_lite')}</span>`).join('')
     || `<span class="muted">${T('沒有任何魔物投保')}</span>`;
 }
 
@@ -3353,7 +3300,7 @@ function finale(side) {
   if (truth) kind = 'retire';
   state.over = true;
   playTone(700, 0.28);
-  // 先演一段過場，再看報紙；麵包店結局（含舊存檔）用主線的終章
+  // 先演一段過場，再看報紙；麵包店結局用主線的終章
   openComic(kind === 'retire' ? STORY.finale : window.DESK_COMICS.battlePage(side, kind), () => {
     if (truth) { storyLog().end = true; saveOffice(); }
     ending(kind, T('撐完了兩週。'));
@@ -3494,7 +3441,7 @@ function ending(kind, sub) {
     newlyUnlocked.forEach(i => unlocked.add(i.id));
     try { localStorage.setItem(ID_KEY, JSON.stringify([...unlocked])); } catch (_) {}
   }
-  const unlockNote = newlyUnlocked.length ? `<div class="np-unlock">${T('拿到新的假履歷：')}<b>${newlyUnlocked.map(i => i.name).join('、')}</b></div>` : '';
+  const unlockNote = newlyUnlocked.length ? `<div class="np-unlock">${T('拿到新的假履歷：')}<b>${newlyUnlocked.map(i => i.name).join('、')}</b><br>${T('在檔案室的「履歷」可以換')}</div>` : '';
   const done = state.goals.map(g => ({ g, ok: !kind.startsWith('fired') && g.check(state) }));
   const stars = done.filter(d => d.ok).length;
   state.grade = grade(kind, stars);
@@ -3615,7 +3562,7 @@ document.querySelectorAll('.paper-modal').forEach(m => {
 });
 
 // ---------- 人事檔案室（海報上的外圍系統入口） ----------
-// 2026-12-11：判例併進檔案櫃、來函移到海報的今日特勤框、合訂本改名剪報簿（跟結局頁同一本）
+// 2026-12-11：判例併進檔案櫃、合訂本改名剪報簿（跟結局頁同一本）；12-19 來函與假履歷從首頁搬進來
 const OF_TABS = L([
   { id: 'story', name: '主線', icon: 'i-scroll' },
   { id: 'files', name: '檔案櫃', icon: 'i-cabinet' }, { id: 'career', name: '履歷', icon: 'i-briefcase' },
@@ -3685,6 +3632,9 @@ function renderOffice() {
   $('ofRank').textContent = OFFICE.CAREER[r].title;
   $('ofCash').innerHTML = `${ic('i-gold')}${o.cash}`;
   $('ofCash').title = T('年終獎金 {0}', o.cash);
+  $('mailRow').innerHTML = mailRowHtml();
+  const mail = todayMail();
+  if (!mail.read) { mail.read = true; saveOffice(); }
   $('ofTabs').innerHTML = OF_TABS.map(t => `<button type="button" class="${t.id === ofState.tab ? 'on' : ''}" data-tab="${t.id}">${ic(t.icon)}<span>${t.name}</span></button>`).join('');
   const body = { story: ofStory, files: ofFiles, papers: ofPapers, career: ofCareer, decor: ofDecor }[ofState.tab] || ofFiles;
   $('ofBody').innerHTML = body();
@@ -3769,6 +3719,13 @@ function ofReprint() {
     <div class="np-body"><figure class="np-photo"><div>${newsPhoto(n.pics, n.bg, n.snow, n.props)}</div><figcaption>${n.cap || ''}</figcaption></figure><div class="np-text">${text}</div></div></div>`;
 }
 
+// 下次上班用哪張假履歷（原本在首頁）
+function idPickHtml() {
+  const ids = IDENTITIES.filter(i => loadIds().has(i.id));
+  if (ids.length < 2) return '';
+  return `<div class="of-sec">${ic('i-briefcase')}${T('下次用哪張假履歷')}</div><div class="of-ids">${ids.map(i =>
+    `<button type="button" class="clause-btn${i.id === pickedId ? ' on' : ''}" data-pick="${i.id}"><b>${i.name}</b><span>${i.desc}</span></button>`).join('')}</div>`;
+}
 function ofCareer() {
   const o = loadOffice();
   const r = careerRank();
@@ -3780,7 +3737,7 @@ function ofCareer() {
     : '';
   return `<div class="of-rank-now">${ic('i-briefcase')}<div><b>${cur.title}</b>
       <div class="of-bar"><i style="width:${pct}%"></i><span>${next ? `${o.xp}/${next.xp}` : o.xp}</span></div></div></div>
-    ${nextBox}
+    ${nextBox}${idPickHtml()}
     <ol class="of-ranks">${list}</ol>
     <div class="of-sec">${ic('i-stamp')}${T('人事申請')}<em>${ic('i-gold')}${o.cash}</em></div>
     <div class="of-perks">${PERKS.map(pk => {
@@ -3812,6 +3769,7 @@ function claimMail() {
   SFX.goal();
   showToast(T('魔王來函'), T('年終獎金 +{0}・年資 +{1}', MAIL_REWARD.cash, MAIL_REWARD.xp), ups.length ? T('升職！現在是「{0}」', ups[ups.length - 1].title) : T('魔王：「下不為例。」'), true);
   renderIntro();
+  renderOffice();
 }
 
 function ofDecor() {
@@ -3898,6 +3856,8 @@ $('ofBody').addEventListener('click', e => {
   if (e.target.closest('[data-back]')) { ofState.paper = null; renderOffice(); SFX.tick(); return; }
   const cm = e.target.closest('[data-comic]');
   if (cm) { const id = cm.dataset.comic; openComic(id === '0' ? window.DESK_COMICS.prologue : id === 'end' ? STORY.finale : STORY.chapters[id - 1].pages); return; }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { pickedId = pick.dataset.pick; store.set(PICK_KEY, pickedId); SFX.stamp('ok'); renderOffice(); return; }
   const perk = e.target.closest('[data-perk]');
   if (perk) { buyPerk(perk.dataset.perk); return; }
   const buy = e.target.closest('[data-buy]');
@@ -3928,71 +3888,33 @@ function renderIntro() {
   $('introBtn').disabled = false;
   const ids = IDENTITIES.filter(i => loadIds().has(i.id));
   if (!ids.some(i => i.id === pickedId)) pickedId = 'rookie';
-  // 2026-12-11：身份清單收成一行，點開才展開，避免把開工按鈕擠到畫面外
-  $('introIds').classList.toggle('hidden', ids.length < 2);
-  const curId = ids.find(i => i.id === pickedId) || ids[0];
-  $('introIds').innerHTML = ids.length < 2 ? '' :
-    `<button class="id-cur${idsOpen ? ' open' : ''}" data-act="toggle" aria-expanded="${idsOpen}"><em>${T('用哪張假履歷')}</em><b>${curId.name}</b><span>${curId.desc}</span><i>${idsOpen ? '▴' : '▾'}</i></button>` +
-    (idsOpen ? `<div class="id-list">${ids.map(i =>
-      `<button class="clause-btn${i.id === pickedId ? ' on' : ''}" data-id="${i.id}"><b>${i.name}</b><span>${i.desc}</span></button>`).join('')}</div>` : '');
-  $('introIds').querySelectorAll('button').forEach(b => b.addEventListener('click', e => {
-    e.stopPropagation();
-    if (b.dataset.act === 'toggle') idsOpen = !idsOpen;
-    else { pickedId = b.dataset.id; idsOpen = false; }
-    SFX.tick(); renderIntro();
-  }));
-  const proBtn = $('proBannerBtn');
-  if (proBtn) {
-    const showPro = PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0;  // 2026-12-05：先讓玩家玩完一輪再推
-    proBtn.classList.toggle('hidden', !showPro);
-    proBtn.onclick = () => PLATFORM.buyPro(() => renderIntro());
-  }
+  // 2026-12-19：首頁只留一顆主按鈕和兩個小入口。履歷、來函在檔案室，特勤說明點進去才看，語言與豪華包在設定
   const saved = loadActiveRun();
-  const rBtn = $('resumeBtn');
-  if (rBtn) {
-    rBtn.classList.toggle('hidden', !saved);
-    $('introBtn').classList.toggle('sub', !!saved);  // 有存檔時「繼續上班」才是主按鈕
-    if (saved) rBtn.textContent = T('繼續上班（第 {0} 週・{1}）', saved.week || 1, DAY_NAMES[Math.min(saved.day || 0, 4)]);
-  }
-  const veteran = loadEndings().size > 0;
-  if ($('dailyBtn')) $('dailyBtn').classList.toggle('hidden', !veteran);
-  const dSub = $('dailySub');
-  if (dSub) dSub.classList.toggle('hidden', !veteran);
-  if (dSub) {
-    const dk = todayKey();
-    const modToday = getTodayMod(dk);
-    const res = dailyResult(dk);
-    const line = !res || res.r === 'play'
-      ? T('{0}・目標 {1}G', modToday.name, modToday.quota)
-      : (res.r === 'win' ? T('今天已出勤：通關・結餘 +{0}G', res.s) : T('今天已出勤：沒撐過'));
-    dSub.innerHTML = `${esc(line)}${dailyCalHtml()}`;
-    const done = res && res.r !== 'play';
-    $('dailyBtn').textContent = done ? T('◆ 今日特勤（已出勤・可練習）') : T('◆ 今日特勤（5 天挑戰）');
-    $('dailyBtn').classList.toggle('practice', !!done);
-  }
-  ['dailyBtn', 'proBannerBtn'].forEach(id => { const b = $(id); if (b) b.textContent = b.textContent.replace(/^[◆★]\s*/, ''); });
-  // 人事檔案室：玩完第一局才出現，避免新手第一眼看到太多系統
-  const of = loadOffice();
-  const showOffice = veteran || of.runs > 0;
-  $('officeRow').classList.toggle('hidden', !showOffice);
-  if (showOffice) {
-    const r = careerRank();
-    const next = OFFICE.CAREER[r + 1];
-    $('officeLine').textContent = next
-      ? T('{0}・年資 {1}/{2}・獎金 {3}', OFFICE.CAREER[r].title, of.xp, next.xp, of.cash)
-      : T('{0}・年資 {1}・獎金 {2}', OFFICE.CAREER[r].title, of.xp, of.cash);
-    $('officeDot').classList.add('hidden');
-  }
-  $('mailRow').classList.toggle('hidden', !showOffice);
-  if (showOffice) {
-    $('mailRow').innerHTML = mailRowHtml();
-    const mo = loadOffice();
-    if (mo.mail && !mo.mail.read) { mo.mail.read = true; saveOffice(); }
-  }
-  const hol = activeHoliday();
-  $('holTag').classList.toggle('hidden', !hol || !showOffice);
-  if (hol) $('holTag').textContent = T('{0}限定事件登場中', hol.name);
-  $('introGallery').textContent = T('剪報簿：{0}/{1}{2}', loadEndings().size, Object.keys(ENDINGS).length, '');
+  $('resumeBtn').classList.toggle('hidden', !saved);
+  if (saved) $('resumeBtn').textContent = T('繼續上班（第 {0} 週・{1}）', saved.week || 1, DAY_NAMES[Math.min(saved.day || 0, 4)]);
+  $('introBtn').classList.toggle('sub', !!saved);
+  $('introBtn').textContent = saved ? T('重新到職') : T('蓋章上工');
+  const veteran = loadEndings().size > 0, showOffice = veteran || loadOffice().runs > 0;
+  $('dailyBtn').classList.toggle('hidden', !veteran);
+  const res = dailyResult(todayKey());
+  $('dailyDone').classList.toggle('hidden', !(res && res.r === 'win'));
+  $('officeBtn').classList.toggle('hidden', !showOffice);
+  $('officeDot').classList.toggle('hidden', !showOffice || !mailBadge());
+  $('posterNav').classList.toggle('hidden', !veteran && !showOffice);
+}
+// 今日特勤：規則、目標、連勤月曆集中在這一張
+function openDaily() {
+  const dm = getTodayMod(todayKey()), res = dailyResult(todayKey()), m = $('proModal');
+  const done = res && res.r !== 'play';
+  $('proTitle').textContent = T('今日特勤');
+  $('proBody').innerHTML = `<div class="daily-sheet"><b>${esc(dm.name)}</b><p>${esc(dirOnly(dm.desc))}</p>
+    <div class="daily-goal">${ic('i-gold')}${T('五天後存到 {0}G', dm.quota)}</div>${dailyCalHtml()}
+    ${done ? `<small>${res.r === 'win' ? T('今天已出勤：通關・結餘 +{0}G', res.s) : T('今天已出勤：沒撐過')}</small>` : ''}</div>`;
+  const box = $('proActions');
+  box.innerHTML = `<button class="btn primary" type="button">${done ? T('再練習一次') : T('出勤')}</button><button class="btn" type="button">${T('先不用')}</button>`;
+  box.children[0].addEventListener('click', () => { m.classList.add('hidden'); SFX.stamp('ok'); startDailyShift(); });
+  box.children[1].addEventListener('click', () => m.classList.add('hidden'));
+  m.classList.remove('hidden');
 }
 
 function startDailyShift() {
@@ -4107,7 +4029,8 @@ if ($('clients')) {
     const idx = [...$('clients').querySelectorAll('.client')].indexOf(c);
     const k = state && state.clients ? state.clients[idx] : null;
     if (k && WHO[k]) {
-      showTapTip(WHO[k].name, T('「安安！我都有按時繳保費喔！」（目前在保中）'));
+      const b = state.bonds[k] || 0;
+      showTapTip(WHO[k].name, b > 0 ? T('「上次多虧你。有事叫我一聲。」') : b < 0 ? T('「上次的事，我還記得。」') : T('「保費我都有準時繳喔。」'));
     }
   });
 }
@@ -4250,10 +4173,6 @@ $('endModal').addEventListener('click', e => {
     b.outerHTML = `<div class="np-office">${T('年終獎金加倍：再 +{0}', amt)}</div>`;
   });
 });
-// 點海報其他地方就收起應徵身份清單
-$('introModal').addEventListener('click', e => {
-  if (idsOpen && !e.target.closest('#introIds')) { idsOpen = false; renderIntro(); }
-});
 $('internBtn').addEventListener('click', () => choose('intern'));
 $('introBtn').addEventListener('click', () => {
   if ($('introBtn').disabled) return;
@@ -4290,10 +4209,7 @@ $('introBtn').addEventListener('click', () => {
   }, 300);
 });
 if ($('dailyBtn')) {
-  $('dailyBtn').addEventListener('click', () => {
-    SFX.stamp('ok');
-    startDailyShift();
-  });
+  $('dailyBtn').addEventListener('click', () => { SFX.tick(); openDaily(); });
 }
 
 // ---------- 設定 ----------
@@ -4305,8 +4221,16 @@ function renderSettings() {
   $('setVol').value = Math.round(music.vol * 100);
   $('setRestart').textContent = T('重新開始這一局');
   $('setRestart').dataset.armed = '';
+  // 從首頁打開時，沒有「這一局」可以重來，也沒有窗口可以回
+  const home = !$('introModal').classList.contains('hidden');
+  $('setRestart').classList.toggle('hidden', home);
+  $('setClose').textContent = home ? T('關閉') : T('回到窗口');
+  $('setPro').classList.toggle('hidden', !(PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0));  // 玩完一輪才推
 }
-$('gearBtn').addEventListener('click', () => { renderSettings(); $('setModal').classList.remove('hidden'); $('setClose').focus({ preventScroll: true }); SFX.tick(); });
+const openSettings = () => { renderSettings(); $('setModal').classList.remove('hidden'); $('setClose').focus({ preventScroll: true }); SFX.tick(); };
+$('introGear').addEventListener('click', openSettings);
+$('setPro').addEventListener('click', () => { $('setModal').classList.add('hidden'); PLATFORM.buyPro(() => renderIntro()); });
+$('gearBtn').addEventListener('click', openSettings);
 if ($('trayDrawerBtn')) {
   $('trayDrawerBtn').addEventListener('click', () => {
     const open = $('trayDrawer').classList.toggle('hidden') === false;
@@ -4349,7 +4273,7 @@ renderGallery();
 
 if (new URLSearchParams(location.search).has('debug')) {
   window.__desk = {
-    reinforceGate, canReinforce, gateCost: () => gateCost(), music, tracks, setMusic, duckMusic,
+    openComic, showCard, reinforceGate, canReinforce, gateCost: () => gateCost(), music, tracks, setMusic, duckMusic,
     state: () => state, choose, advanceCard, cardOf, effective, ending,
     go: () => $('weekGoBtn').click(),
     resetEndings: () => localStorage.removeItem(SAVE_KEY), pickId: id => { pickedId = id; }
@@ -4366,7 +4290,7 @@ fitFrame();
 document.documentElement.lang = LANG;
 localizeDom(document.body);
 document.title = T(document.title);
-['langSel', 'setLang'].forEach(id => {
+['setLang'].forEach(id => {
   $(id).innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${v}</option>`).join('');
   $(id).addEventListener('change', e => {
     store.set(LANG_KEY, e.target.value);
