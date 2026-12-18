@@ -796,6 +796,7 @@ insert into public.sp_products (product, kind, gold, days, daily, items, nt, onc
   ('gold_3750',   'gold',    3750, 0,   0,   '{}',                              590,  false),
   ('gold_8250',   'gold',    8250, 0,   0,   '{}',                              1190, false),
   ('gold_17500',  'gold',   17500, 0,   0,   '{}',                              2390, false),
+  ('icebreaker_pack','starter',300, 0,  0,   '{crest:icebreaker}',              30,   true),
   ('starter_pack','starter', 1500, 0,   0,   '{charm:wide,seal:hatsu}',         150,  true),
   ('monthly_card','monthly',  500, 30,  50,  '{}',                              150,  false),
   ('piggy_open',  'piggy',      0, 0,   0,   '{}',                              90,   false),
@@ -806,8 +807,10 @@ on conflict (product) do update set
 -- 道場會員 2026-12-16 下架（道場功能一律免費）；先前跑過這份檔案的資料庫要把那列拿掉
 delete from public.sp_products where product = 'dojo_pass';
 
--- 新手包的限定落款：買不到也抽不到，只有新手包會給
-insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values ('seal:hatsu', null, null, null, null, null)
+-- 新手包與破冰包的限定外觀：買不到也抽不到，只有對應禮包會給
+insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
+  ('seal:hatsu', null, null, null, null, null),
+  ('crest:icebreaker', null, null, null, null, null)
 on conflict (item) do update set price = excluded.price;
 
 -- ---------- 手機呼叫：記下一筆待查證的購買 ----------
@@ -963,11 +966,34 @@ returns json language sql stable security definer set search_path = public as $$
   from public.sp_wallets w where w.uid = p_uid;
 $$;
 
+-- ---------- 綁定 Google 帳號獎勵（+50 御用金，每帳號限領一次）----------
+create or replace function public.sp_claim_link_bonus()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_anon boolean := true;
+  v_got int := 0;
+begin
+  if v_uid is null then raise exception 'not authenticated'; end if;
+  select coalesce(u.is_anonymous, false) into v_anon from auth.users u where u.id = v_uid;
+  if v_anon then raise exception 'not linked'; end if;
+  perform public.sp_ensure_wallet(v_uid);
+  v_got := public.sp_credit(v_uid, 50, 'google_link_bonus', 'once');
+  return public.sp_snapshot(v_uid, v_got);
+end;
+$$;
+
 -- ---------- 權限 ----------
 -- sp_purchase_next／sp_purchase_done 不給手機，只有拿 service_role 的查證伺服器能呼叫
 revoke execute on function public.sp_purchase_claim(text, text, text) from public, anon;
 revoke execute on function public.sp_purchase_next(int) from public, anon, authenticated;
 revoke execute on function public.sp_purchase_done(text, boolean, text) from public, anon, authenticated;
 revoke execute on function public.sp_monthly_claim() from public, anon;
+revoke execute on function public.sp_claim_link_bonus() from public, anon;
 grant execute on function public.sp_purchase_claim(text, text, text) to authenticated;
 grant execute on function public.sp_monthly_claim() to authenticated;
+grant execute on function public.sp_claim_link_bonus() to authenticated;

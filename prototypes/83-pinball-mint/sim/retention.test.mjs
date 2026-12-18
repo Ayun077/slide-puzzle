@@ -93,6 +93,7 @@ ok(d5.getDailyConfig().stage.id === dc, '同一天不會因為過關換台');
 
 // ---- 加倍帳單 ----
 const b = load(12);
+b.ticketAdd(20);
 ok(b.billTierCan(0, 1) && !b.billTierCan(0, 2) && !b.billTierCan(12, 1) && !load(10).billTierCan(0, 1), '照順序開、只到第 12 關、過第 11 關才開放');
 b.startStage(0, 'campaign'); const b1 = b.currentWaveBill();
 b.startStage(0, 'campaign', false, { tier: 1 });

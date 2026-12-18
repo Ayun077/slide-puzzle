@@ -3971,10 +3971,37 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
   align-items: center !important; justify-content: space-between !important; gap: 8px !important;
 }
 .signboard .purse-col .ingot-box,
-.signboard .purse-col .koban-box {
+.signboard .purse-col .koban-box,
+.signboard .purse-col .ticket-box {
   background: none !important; border: none !important; box-shadow: none !important;
   padding: 0 !important; min-height: 0 !important; gap: 5px !important;
 }
+.purse-col #ticketIcon { width: 20px; height: 15px; }
+.signboard .purse-col .ticket-box .ingot-nums small { font-size: 12px !important; color: #cbb288 !important; font-variant-numeric: tabular-nums; }
+.signboard .purse-col .ticket-box .ingot-nums small:empty { display: none !important; }
+.pu.ticket {
+  display: inline-block; width: 14px; height: 10px; vertical-align: -1px; margin-right: 2px;
+  border-radius: 2px; border: 1.2px solid #241912;
+  background: linear-gradient(135deg, #f7df94, #d9a441);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.home-bounty.welcome { background: linear-gradient(90deg, #fff4d6, #f8df9c); border-color: #b8322a; }
+.home-bounty.welcome b { background: #b8322a; color: #fff6e0; }
+.w7-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.w7-cell {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 7px 4px; border: 1.5px solid #bfa784; border-radius: 6px; background: #fbf4e4; color: #2a1d13; gap: 2px;
+}
+.w7-cell:last-child { grid-column: span 2; background: #fff4d2; border-color: #c9973b; }
+.w7-cell small { font-size: 10px; color: #7a5c3a; font-weight: 700; }
+.w7-cell strong { font-size: 11px; line-height: 1.25; }
+.w7-cell em { font-style: normal; font-size: 9.5px; font-weight: 700; color: #a82b24; min-height: 12px; }
+.w7-cell.done { opacity: .58; background: #ebe1cc; }
+.w7-cell.done em { color: #1c5e48; }
+.w7-cell.now { border-color: #b8322a; box-shadow: 0 0 0 2px rgba(184, 50, 42, .22); background: #fff9e8; }
+.speed-btn.on { background: #a82b24 !important; color: #ffe8a3 !important; border-color: #f2c96b !important; }
+.auto-fire-btn.on { background: #1c5e48 !important; color: #fff6df !important; border-color: #7ee2b8 !important; }
+.vs-mode .speed-btn, .vs-mode .auto-fire-btn { display: none !important; }
 .signboard .purse-col .ingot-nums {
   display: flex !important; flex-direction: row !important; align-items: baseline !important; gap: 4px !important;
 }

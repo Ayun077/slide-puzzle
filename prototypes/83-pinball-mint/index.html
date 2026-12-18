@@ -51,6 +51,13 @@
               <span id="signVinylTag" class="sign-vinyl-tag">換曲</span>
             </button>
             <div class="purse-col">
+            <div id="ticketBox" class="ingot-box ticket-box" title="持有遊技券，點一下補充">
+              <canvas id="ticketIcon" width="28" height="22"></canvas>
+              <div class="ingot-nums">
+                <small id="ticketTimer"></small>
+                <strong id="hubTickets">5/5</strong>
+              </div><span id="ticketPlus" class="koban-plus" aria-hidden="true">＋</span>
+            </div>
             <div class="ingot-box" title="持有金錠">
               <canvas id="ingotIcon" width="32" height="22"></canvas>
               <div class="ingot-nums">
@@ -110,6 +117,7 @@
           </div>
           <div class="mech-right-btns">
             <button id="vsShoutBtn" class="brass-key shout-btn hidden" type="button"></button>
+            <button id="speedToggleBtn" class="brass-key speed-btn" type="button" title="切換單機球速 (1× / 2×)">1×</button>
             <button id="gameSettingsBtn" class="brass-key" type="button">設定</button>
             <button id="gameHelpBtn" class="brass-key" type="button">？</button>
             <button id="restartStageBtn" class="brass-key">重開</button>
@@ -188,6 +196,7 @@
               <span id="drawerHint" class="drawer-hint"></span>
               <button id="starUpBtn" class="star-up-btn hidden" type="button"></button>
               <button id="starterSwapBtn" class="wrench-btn hidden" type="button">換一批</button>
+              <button id="autoFireBtn" class="wrench-btn auto-fire-btn" type="button" title="單手自動連發彈珠">連發</button>
               <button id="wrenchBtn" class="wrench-btn" type="button">拔釘 1</button>
             </div>
             <div class="drawer-grid" id="pegShop"></div>
