@@ -2025,7 +2025,7 @@
           }
           if (guideClueKey === `${r},${c}` && !isWon) {
             cellGroup.appendChild(createSvgEl('rect', {
-              x: x + 3, y: y + 3, width: CELL - 6, height: CELL - 6, rx: 6,
+              x: x + 3, y: y + 3, width: CELL - 6, height: CELL - 6, rx: 2,
               class: 'clue-guide-ring', 'pointer-events': 'none'
             }));
           }
@@ -2500,12 +2500,12 @@
     }
     boardSvg.appendChild(toriiGroup);
 
-    // 教學框：observe＝青色觀察框、rings＝黃色可點擊目標框、edges＝邊提示
+    // 教學框：observe＝白色觀察框、rings＝黃色可點擊目標框、edges＝邊提示
     const coach = updateCoachUI(evalRes) || (lookCell && { rings: [lookCell] });
     if (coach) {
       for (const [tr, tc] of coach.observe || []) {
         boardSvg.appendChild(createSvgEl('rect', {
-          x: PAD + tc * CELL + 3, y: PAD + tr * CELL + 3, width: CELL - 6, height: CELL - 6, rx: 9,
+          x: PAD + tc * CELL + 3, y: PAD + tr * CELL + 3, width: CELL - 6, height: CELL - 6, rx: 2,
           class: 'tut-observe-ring', 'pointer-events': 'none'
         }));
       }

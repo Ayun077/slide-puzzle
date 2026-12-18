@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=143" />
+  <link rel="stylesheet" href="style.css?v=144" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -95,15 +95,18 @@
         <img class="home-moon-yokai" id="homeCaseImg" src="assets/tamamo.png" alt="" />
       </div>
       <!-- 左側事務所矮書櫃 -->
-      <div class="home-perch home-perch-left" id="homePerchLeft" aria-hidden="true">
-        <img src="assets/perch_left.png?v=2" alt="" />
+      <div class="home-perch home-perch-left" id="homePerchLeft">
+        <img src="assets/perch_left.png?v=2" alt="" aria-hidden="true" />
+        <!-- 墨丸撿來的小東西：放在矮書櫃右邊的地板上 -->
+        <button class="home-cat-gift hidden" id="homeCatGift" type="button" aria-label="墨丸撿來的小東西" title="墨丸撿來的小東西"><span class="gift-glint" aria-hidden="true">✦</span><span class="gift-tag">撿到寶</span></button>
       </div>
       <div class="home-trophies" id="homeTrophies" aria-label="破案紀念"></div>
       <button class="home-yokai-peek hidden" id="homeYokaiPeek" type="button" aria-label="偷看的妖怪"></button>
-      <button class="home-omikuji-btn hidden" id="homeOmikujiBtn" type="button" aria-label="百鬼御神籤" title="每日百鬼御神籤"><span class="omikuji-lbl">籤</span><span class="omikuji-tag">今日抽籤</span></button>
       <!-- 右側事務所高書架 -->
       <div class="home-perch home-perch-right" id="homePerchRight">
         <img src="assets/perch_right.png?v=2" alt="" aria-hidden="true" />
+        <!-- 每日御神籤：掛在高書架左側的紙籤 -->
+        <button class="home-omikuji-btn hidden" id="homeOmikujiBtn" type="button" aria-label="百鬼御神籤" title="每日百鬼御神籤"><span class="omikuji-lbl">籤</span><span class="omikuji-tag">今日抽籤</span></button>
         <!-- 留聲機：點了換首頁的配樂（事務所買到的唱片） -->
         <button class="home-gramophone" id="homeGramophone" type="button" aria-label="留聲機" title="留聲機">
           <img src="assets/ink/gramophone.webp" alt="" />
@@ -112,7 +115,6 @@
       </div>
       <div class="home-record-pop hidden" id="homeRecordPop" role="dialog" aria-label="留聲機"></div>
       <button class="home-cat-furniture hidden" id="homeCatFurniture" type="button" aria-label="墨丸擺設"></button>
-      <button class="home-cat-gift hidden" id="homeCatGift" type="button" aria-label="墨丸撿來的小東西" title="墨丸撿來的小東西"><span class="gift-glint" aria-hidden="true">✦</span><span class="gift-tag">撿到寶</span></button>
       <button class="home-cat" id="homeCaseCat" type="button" aria-label="墨丸">
         <span class="sumimaru-rig" data-sumimaru-rig="home">
           <span class="sumi-pose-layer sumi-pose-idle active" data-pose="idle">
@@ -849,7 +851,7 @@
   <script src="poke-sfx.js?v=2"></script>
   <script src="audio.js?v=20"></script>
   <script src="platform.js?v=5"></script>
-  <script src="game.js?v=144"></script>
+  <script src="game.js?v=145"></script>
   <script src="cloud.js?v=3"></script>
   <script src="i18n/en.js?v=89"></script>
   <script src="i18n/ja.js?v=88"></script>

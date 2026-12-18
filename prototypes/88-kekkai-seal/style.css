@@ -9716,3 +9716,200 @@ html, body {
   font-size: 11px;
   line-height: 1.4;
 }
+
+/* =========================================================
+   2026-12-18 線稿統一：墨丸打瞌睡、御神籤、撿到寶、破案紀念、新面板
+   一律粗墨框＋和紙／垂札，不用漸層膠囊、圓鈕、金色光暈
+   ========================================================= */
+/* 打瞌睡：蓋上眼皮，不要把瞳孔壓扁（壓扁會剩黃眼睛沒瞳孔） */
+.home-cat.is-dozing .sumimaru-eyes { transform: none; }
+.home-cat.is-dozing .sumi-blink-g { opacity: 1; }
+.cat-zzz { color: #f1ead8; font-family: var(--hand); text-shadow: 0 1px 3px rgba(7, 8, 15, 0.9); }
+
+/* 御神籤：掛在高書架左側的直式紙籤（跟法則／設定同一種垂札） */
+.home-perch .home-omikuji-btn {
+  position: absolute;
+  left: auto;
+  right: calc(100% - 4px);
+  top: 6px;
+  bottom: auto;
+  z-index: 2;
+  width: 30px;
+  height: 76px;
+  padding: 13px 0 4px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: url(assets/ink/tag.webp) 50% 50% / 100% 100% no-repeat;
+  box-shadow: none;
+  color: #17100d;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+  transform-origin: 50% -10px;
+  animation: hangTagSway 4s ease-in-out infinite;
+  pointer-events: auto;
+}
+.home-perch .home-omikuji-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 3px;
+  height: 10px;
+  margin-left: -1.5px;
+  border: solid var(--inkk, #07080f);
+  border-width: 0 0.75px;
+  background: #c39a5e;
+}
+.home-perch .home-omikuji-btn.hidden { display: none; }
+.home-perch .home-omikuji-btn .omikuji-lbl { display: none; }
+.home-perch .home-omikuji-btn .omikuji-tag {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font: 700 12px var(--font-serif);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+html[data-lang="en"] .home-perch .home-omikuji-btn .omikuji-tag { text-orientation: mixed; font-size: 10.5px; letter-spacing: 0; }
+html[data-lang="ja"] .home-perch .home-omikuji-btn .omikuji-tag { font-size: 10.5px; letter-spacing: 0; }
+
+/* 撿到寶：矮書櫃右邊地上的小紙牌 */
+.home-perch .home-cat-gift {
+  position: absolute;
+  left: calc(100% + 2px);
+  right: auto;
+  bottom: 26px;
+  z-index: 2;
+  height: 28px;
+  padding: 0 7px 0 5px;
+  gap: 3px;
+  border: 3px solid transparent;
+  border-image: url(assets/ink/line.webp) 20 / 3px stretch;
+  border-radius: 0;
+  background: #f1ead8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
+  color: #a52a22;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+  animation: giftNudge 2.6s ease-in-out infinite;
+  pointer-events: auto;
+}
+.home-perch .home-cat-gift.hidden { display: none; }
+.home-perch .home-cat-gift .gift-glint { font-size: 12px; color: #c83c32; text-shadow: none; }
+.home-perch .home-cat-gift .gift-tag { font-family: var(--font-serif); font-size: 12px; color: #17100d; }
+@keyframes giftNudge {
+  0%, 82%, 100% { transform: translateY(0) rotate(0deg); }
+  88% { transform: translateY(-3px) rotate(-4deg); }
+  94% { transform: translateY(0) rotate(3deg); }
+}
+
+/* 破案紀念：月亮右上方的小紙牌，避開墨丸對話框 */
+.home-trophies {
+  left: auto;
+  right: 4px;
+  top: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 84px;
+}
+.home-trophy-btn {
+  width: 25px;
+  height: 25px;
+  border: 3px solid transparent;
+  border-image: url(assets/ink/line.webp) 20 / 3px stretch;
+  border-radius: 0;
+  background: #f1ead8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
+  color: #17100d;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+.home-trophy-btn:nth-child(even) { transform: rotate(3deg); }
+.home-trophy-btn:nth-child(odd) { transform: rotate(-2deg); }
+.home-trophy-btn svg { width: 15px; height: 15px; stroke-width: 2.2; }
+
+/* 御神籤彈窗：方角墨框，不用圓角色塊 */
+.omikuji-rank {
+  border: 3px solid transparent;
+  border-image: url(assets/ink/line_red.webp) 20 / 3px stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #a52a22;
+}
+.omikuji-reward {
+  border-radius: 0;
+  border-top: 1.5px dashed rgba(23, 16, 13, 0.35);
+  border-bottom: 1.5px dashed rgba(23, 16, 13, 0.35);
+  background: transparent;
+  color: #a52a22;
+}
+
+/* 設定裡的墨丸稱呼：亮紙面上的輸入格 */
+.name-input {
+  border: 2px solid var(--inkk, #07080f);
+  border-radius: 0;
+  background: #fffaf0;
+  color: #17100d;
+  font-family: var(--hand);
+  font-size: 13px;
+}
+.name-input::placeholder { color: rgba(23, 16, 13, 0.4); }
+
+/* 羈絆面板的態度：亮紙面上看得清楚 */
+.cfp-mood {
+  border-radius: 0;
+  border-left: 3px solid #c83c32;
+  background: rgba(23, 16, 13, 0.06);
+  color: #4a3626;
+}
+
+/* 御神籤彈窗：跟雲端存檔同一套明亮線稿（木框＋木板標題＋和紙內頁） */
+#omikujiOverlay { padding: 8px; }
+#omikujiOverlay .omikuji-card {
+  --inkk: #17100d;
+  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  width: min(320px, 92vw);
+  max-height: none;
+  height: auto;
+  border: 13px solid transparent;
+  border-image: url(assets/ink/frame_lt.webp?v=3) 30 / 13px stretch;
+  border-radius: 0;
+  background: #976a40 url(assets/ink/wall_lt.webp?v=3) 50% 0 / cover padding-box;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+#omikujiOverlay .modal-header { border: 0; border-radius: 0; background: #8c5f37 url(assets/ink/plank_lt.webp?v=3) 50% 50% / 100% 100%; box-shadow: none; }
+#omikujiOverlay .modal-header::after { display: none; }
+#omikujiOverlay .modal-header h2 { font-family: var(--hand); font-size: 21px; font-weight: 700; color: #faf1d8; text-shadow: none; }
+#omikujiOverlay .seal-close,
+#omikujiOverlay .omikuji-body,
+#omikujiOverlay .omikuji-ok-btn {
+  border: 5px solid transparent !important;
+  border-image: url(assets/ink/line.webp) 20 / 5px stretch !important;
+  border-radius: 0 !important;
+  background-clip: padding-box !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+#omikujiOverlay .seal-close { background: #c83c32 padding-box !important; transform: rotate(3deg); }
+#omikujiOverlay .omikuji-body { margin: 12px 10px 0; padding: 14px 10px 12px; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box !important; }
+#omikujiOverlay .omikuji-rank { font-family: var(--hand); }
+#omikujiOverlay .omikuji-poem { font-family: var(--hand); font-size: 15px; color: var(--inkk); }
+#omikujiOverlay .omikuji-cat { color: #55432f; }
+#omikujiOverlay .omikuji-ok-btn {
+  width: calc(100% - 20px);
+  min-height: 46px;
+  margin: 10px;
+  background: #c83c32 padding-box !important;
+  color: #fff6e6 !important;
+  font-family: var(--hand);
+  font-size: 16px;
+  font-weight: 700;
+}
+#omikujiOverlay .omikuji-ok-btn::before, #omikujiOverlay .omikuji-ok-btn::after { display: none; }
+
+/* 指路：跟道具鈕同一種金底墨字；指路圈用暖金虛線，不用青色 */
+.tool-chip.guide-chip { color: var(--inkk, #07080f); }
+.clue-guide-ring { stroke: #ffd27a; }
+/* 教學觀察框：和紙白（黃色留給「點這裡」），不用螢光青 */
+.tut-observe-ring { stroke: #f1ead8; filter: drop-shadow(0 0 2px rgba(7, 8, 15, 0.9)); }
