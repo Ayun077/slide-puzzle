@@ -9990,3 +9990,52 @@ html[data-lang="en"] .home-trophies .trophy-cap { writing-mode: horizontal-tb; w
 .cat-dialogue-bar.collapsed::after { color: #17100d; }
 /* 標題拿掉後月亮窗可以再大一點 */
 .home-moon { height: min(262px, calc(100% - 42px)); }
+
+/* =========================================================
+   2026-12-18：主頁尺寸一致化（開發者選 A 案「墨丸當主角」）
+   月亮退成窗外背景、墨丸和書櫃放大到同一級；頂列吊牌與底部三區縮一號，高度還給房間
+   ========================================================= */
+.home-top .top-actions .hang-tag { flex-basis: 30px; width: 30px; height: 56px; padding-top: 12px !important; }
+.hang-tag-txt { font-size: 12.5px; }
+
+.home-moon { top: 4px; height: min(214px, calc(100% - 70px)); }
+.home-trophies { top: calc(4px + min(214px, 100% - 70px) * 0.12); }
+.home-cat { height: clamp(80px, 46%, 126px); }
+.home-perch-left { left: -6px; height: clamp(60px, 40%, 112px); z-index: 2; }
+.home-perch-right { right: -6px; height: clamp(70px, 44%, 122px); }
+.home-gramophone { width: clamp(46px, 42%, 60px); }
+.home-cat-bubble { bottom: 132px; }
+
+/* 底部：委託卡（主按鈕）＞急件／夜巡＞書櫃選單，三層由大到小 */
+.home-next.home-next-btn { min-height: 0; padding: 8px 10px 8px 14px; }
+.home-next-btn .home-next-thumb { flex-basis: 44px; height: 44px; }
+.home-next-title { font-size: 17px; }
+.home-next-no, .home-next-meta, .home-next-goal { line-height: 1.3; }
+.home-next-meta { min-height: 0; height: auto; padding-top: 0; padding-bottom: 0; margin-top: 1px; }
+.home-next-go { transform: scale(0.86); }
+
+#homeModeRow .daily-btn { height: 88px; padding-top: 8px; }
+#homeModeRow .fuda-btn { padding-top: 9px; }
+#homeModeRow .fb-img { width: 62px; height: 62px; }
+#homeModeRow .fb-name { font-size: 15px; margin-top: 4px; }
+#homeModeRow .night-btn .fb-name { margin-top: 3px; }
+#homeModeRow .fb-lamps { bottom: 7px; }
+
+/* 選單：圖示比字大，字縮一號 */
+.home-tab-ic { width: 46px; height: 46px; }
+.shelf-tabbar .home-tab-plank { top: 47px; }
+.shelf-tabbar .home-tab-name { margin-top: 12px; font-size: 12.5px; letter-spacing: 0.08em; }
+.shelf-tabbar .home-tab-sub { font-size: 10px; }
+@media (max-height: 700px) {
+  #homeModeRow .daily-btn { height: 80px; }
+  #homeModeRow .fb-img { width: 54px; height: 54px; }
+  .home-tab-ic { width: 38px; height: 38px; }
+  .shelf-tabbar .home-tab-plank { top: 37px; }
+  .shelf-tabbar .home-tab-name { margin-top: 8px; }
+  .home-cat-bubble { bottom: 112px; }
+  #homeModeRow .night-btn .fb-lamps { bottom: 5px; transform: scale(0.8); transform-origin: 0 100%; right: auto; width: calc((100% - 24px) * 1.25); }
+}
+/* 英文字長：吊牌與急件卡維持原高度 */
+html[data-lang="en"] .home-top .top-actions .hang-tag { height: 68px; padding-top: 15px !important; }
+html[data-lang="en"] .hang-tag-txt { font-size: 10.5px; }
+html[data-lang="en"] #homeModeRow .daily-btn { height: 96px; }
