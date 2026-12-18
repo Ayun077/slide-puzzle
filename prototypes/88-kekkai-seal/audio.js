@@ -342,6 +342,55 @@
       P.play(ctx, this.sfxGain, zone || 'head');
     }
 
+    /** 滑動撫摸墨丸：低沉的呼嚕（濾波噪音＋每秒約 24 下的起伏），startPurr／stopPurr 成對使用 */
+    startPurr() {
+      const ctx = this.ensureContext();
+      if (!ctx || this._purr) return;
+      const len = Math.floor(ctx.sampleRate * 2);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        d[i] = last * 3.5;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 220;
+      const amp = ctx.createGain();
+      amp.gain.value = 0.5;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 23;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.5;
+      lfo.connect(lfoGain).connect(amp.gain);
+      const out = ctx.createGain();
+      const now = ctx.currentTime;
+      out.gain.setValueAtTime(0.0001, now);
+      out.gain.exponentialRampToValueAtTime(0.5, now + 0.35);
+      src.connect(lp).connect(amp).connect(out).connect(this.sfxGain);
+      src.start(now);
+      lfo.start(now);
+      this._purr = { src, lfo, out };
+    }
+
+    stopPurr() {
+      const p = this._purr;
+      if (!p) return;
+      this._purr = null;
+      const ctx = this.ctx;
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      p.out.gain.cancelScheduledValues(now);
+      p.out.gain.setValueAtTime(Math.max(0.0001, p.out.gain.value), now);
+      p.out.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+      p.src.stop(now + 0.32);
+      p.lfo.stop(now + 0.32);
+    }
+
     /** Low muted taiko thud */
     playError() {
       const ctx = this.ensureContext();

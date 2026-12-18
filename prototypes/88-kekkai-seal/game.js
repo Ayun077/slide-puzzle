@@ -441,6 +441,8 @@
   let stageUndoCount = 0;
   let stageCircledSumimaru = false;
   let lastStageMemory = null;
+  let pendingHomeReact = null; // 剛打完的那關：回主頁時墨丸用動作反應
+  let homeCatReactTimer = null;
   let talismanCombo = 0;
   let talismanComboAt = 0;
   let wasSealReady = false;
@@ -1367,6 +1369,7 @@
     lastProgressAt = Date.now();
     stuckNudged = false;
     stageStartAt = Date.now();
+    pendingHomeReact = null;
     stageUndoCount = 0;
     stageCircledSumimaru = false;
     talismanCombo = 0;
@@ -4432,6 +4435,8 @@
     // 百鬼圖鑑的「已封印」與「無傷」印：任何模式封印都記錄進圖鑑
     if (!Array.isArray(meta.sealedYokai)) meta.sealedYokai = [];
     if (!Array.isArray(meta.flawlessYokai)) meta.flawlessYokai = [];
+    const newYokai = Solver.yokaiViews(lvl).some((v) => !meta.sealedYokai.includes(v.yokai.id));
+    const struggled = !flawless && (stageUndoCount >= 5 || missCount + hintsUsed >= 3 || Date.now() - stageStartAt > 180000);
     Solver.yokaiViews(lvl).forEach((v) => {
       if (!meta.sealedYokai.includes(v.yokai.id)) meta.sealedYokai.push(v.yokai.id);
       if (flawless && !meta.flawlessYokai.includes(v.yokai.id)) meta.flawlessYokai.push(v.yokai.id);
@@ -4442,8 +4447,11 @@
       flawless,
       fast: (Date.now() - stageStartAt) <= 30000,
       manyUndos: stageUndoCount >= 5,
+      struggled,
+      newYokai,
       nekomataPartner: !!(isEndlessMode && endlessRun && endlessRun.partner && endlessRun.partner.id === 'nekomata')
     };
+    pendingHomeReact = { flawless, struggled, newYokai };
     saveMeta();
 
     document.body.classList.add('purified-mode');
@@ -6268,6 +6276,7 @@
     if (!homeScreen || homeScreen.classList.contains('hidden')) return;
     homeIdleTimer = setTimeout(() => {
       if (homeScreen.classList.contains('hidden') || document.querySelector('.overlay.open')) return;
+      if (homeCaseCat && homeCaseCat.matches('.is-beckon, .is-rubbing, .is-petted, .is-gazing')) { resetHomeIdleTimer(); return; } // 正在提醒或被摸，不打瞌睡
       isCatDozing = true;
       if (homeCaseCat) homeCaseCat.classList.add('is-dozing');
     }, 8000);
@@ -6626,6 +6635,14 @@
         }
         if (mem.manyUndos) {
           showHomeCatLine('「剛才看你塗塗改改了好幾次……別慌，慢慢推比瞎猜強多了。」');
+          return;
+        }
+        if (mem.struggled) {
+          showHomeCatLine('「那單磨了好久……辛苦了，借你蹭一下。」');
+          return;
+        }
+        if (mem.newYokai) {
+          showHomeCatLine('「封好了。月亮上又冒出下一隻的影子……本貓先盯著。」');
           return;
         }
       }
@@ -7248,12 +7265,21 @@
   const CAT_POKE_WINDOW = 4000;
   const CAT_POKE_LIMIT = 6;
   const CAT_HUFF_MS = 8000;
+  let suppressCatClickUntil = 0;
   let catPokeTimes = [];
   let catHuffUntil = 0;
   if (homeCaseCat) {
     homeCaseCat.addEventListener('click', (e) => {
       e.stopPropagation();
       e.preventDefault();
+      if (performance.now() < suppressCatClickUntil) return;
+      const beckon = homeCatBeckonTarget();
+      if (beckon) {
+        homeCatEndHold();
+        Audio.playMew ? Audio.playMew('head') : Audio.playClear();
+        beckon.click();
+        return;
+      }
       if (homeCoachActive()) homeCoachPetted();
       const rect = homeCaseCat.getBoundingClientRect();
       const rx = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
@@ -7332,6 +7358,63 @@
       }
       updateHomeCatBubble(true, zone);
     });
+  }
+
+  // 滑動撫摸：手指在墨丸身上來回滑 → 瞇眼、呼嚕、輕震；摸久了舒服到縮成一團睡著
+  if (homeCaseCat) {
+    const PET_START_DIST = 36;
+    const PET_SETTLE_MS = 2600;
+    let pet = null;
+    homeCaseCat.addEventListener('pointerdown', (e) => {
+      pet = { id: e.pointerId, lx: e.clientX, ly: e.clientY, dist: 0, on: false, rubMs: 0, lastMoveAt: 0, lastBuzz: 0, settled: false };
+    });
+    homeCaseCat.addEventListener('pointermove', (e) => {
+      if (!pet || e.pointerId !== pet.id) return;
+      const now = performance.now();
+      const d = Math.hypot(e.clientX - pet.lx, e.clientY - pet.ly);
+      pet.lx = e.clientX;
+      pet.ly = e.clientY;
+      pet.dist += d;
+      if (!pet.on) {
+        if (pet.dist < PET_START_DIST) return;
+        if (!homeCatPet('start')) return;
+        pet.on = true;
+        pet.lastMoveAt = now;
+        try { homeCaseCat.setPointerCapture(e.pointerId); } catch (err) { /* 沒有就算了 */ }
+        setSumimaruMood('happy', 0, 'home');
+        if (Audio.startPurr) Audio.startPurr();
+        if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
+        meta.cat.pets = (meta.cat.pets || 0) + 1;
+        addCatBond(1, 'pet');
+        updateCatTrayUI();
+        if (homeCoachActive()) homeCoachPetted();
+      }
+      if (d > 1.5) {
+        pet.rubMs += Math.min(120, now - pet.lastMoveAt);
+        pet.lastMoveAt = now;
+        if (now - pet.lastBuzz > 420) {
+          pet.lastBuzz = now;
+          triggerHaptic(6);
+        }
+      }
+      if (!pet.settled && pet.rubMs >= PET_SETTLE_MS) {
+        pet.settled = true;
+        homeCatPet('settle');
+      }
+    });
+    const endPet = (e) => {
+      if (!pet || (e && e.pointerId !== pet.id)) return;
+      const p = pet;
+      pet = null;
+      if (!p.on) return;
+      suppressCatClickUntil = performance.now() + 450;
+      if (Audio.stopPurr) Audio.stopPurr();
+      setSumimaruMood(p.settled ? null : 'happy', p.settled ? 0 : 700, 'home');
+      homeCatPet('end');
+    };
+    homeCaseCat.addEventListener('pointerup', endPet);
+    homeCaseCat.addEventListener('pointercancel', endPet);
+    homeCaseCat.addEventListener('lostpointercapture', endPet);
   }
 
   // =========================================================
@@ -7899,9 +7982,51 @@
     appShell.classList.add('hidden');
     homeScreen.classList.remove('hidden');
     wakeHomeCat(false);
+    const react = pendingHomeReact;
+    pendingHomeReact = null;
+    scheduleHomeCatReact(react);
+  }
+
+  // 回主頁：墨丸先對剛才那關做動作（一次就過→跳兩下、卡很久→過來蹭、新妖怪→跑到月亮下看剪影），
+  // 之後若有事要提醒（朱印沒蓋、有獎勵可領），就跑到那個按鈕上方甩尾巴，點牠直接帶過去
+  const catPointShown = {};
+  function scheduleHomeCatReact(react) {
+    clearTimeout(homeCatReactTimer);
+    const acts = [];
+    if (react) {
+      if (react.flawless) acts.push('hop');
+      else if (react.struggled) acts.push('come');
+      if (react.newYokai) acts.push('moon');
+    }
+    const runFrom = (i) => {
+      if (homeScreen.classList.contains('hidden')) return;
+      if (i >= acts.length) {
+        homeCatReactTimer = setTimeout(maybeCatPointReminder, acts.length ? 2500 : 4500);
+        return;
+      }
+      if (!homeCatPerform(acts[i], { next: () => runFrom(i + 1) })) {
+        homeCatReactTimer = setTimeout(() => runFrom(i), 700); // 正在跳，落地再做
+      }
+    };
+    homeCatReactTimer = setTimeout(() => runFrom(0), 450);
+  }
+
+  function maybeCatPointReminder(tries = 0) {
+    if (homeScreen.classList.contains('hidden') || homeCoachActive()) return;
+    if (document.querySelector('.modal-overlay.open, .overlay.open')) return;
+    const today = getTodayKey();
+    const target = homeStampBtn.classList.contains('has-claim') ? homeStampBtn
+      : (homeZukanBtn.classList.contains('has-claim') ? homeZukanBtn : null);
+    if (!target) return;
+    const key = `${today}:${target.id}`;
+    if ((catPointShown[key] || 0) >= 2) return;
+    if (homeCatPerform('point', { el: target, ms: 12000 })) catPointShown[key] = (catPointShown[key] || 0) + 1;
+    else if (tries < 4) homeCatReactTimer = setTimeout(() => maybeCatPointReminder(tries + 1), 1200); // 正在跳，落地再試
   }
 
   function showGame(levelIdx, daily = false) {
+    clearTimeout(homeCatReactTimer);
+    homeCatEndHold();
     homeScreen.classList.add('hidden');
     appShell.classList.remove('hidden');
     lastAppearId = null; // 從主頁進來一律播放妖怪現身
@@ -8951,6 +9076,7 @@
   // =========================================================
   let triggerSumimaruBlink = () => {};
   let setSumimaruMood = () => {};
+  let setSumimaruGaze = () => {};
   function initSumimaruEyes() {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
@@ -9080,6 +9206,12 @@
       [0, -0.3]
     ];
     const homeLandmarks = ['#homeGramophone', '#homeStartBtn', '.home-moon'];
+    let forcedGaze = null;
+    let forcedGazeUntil = 0;
+    setSumimaruGaze = (pt, ms) => {
+      forcedGaze = pt;
+      forcedGazeUntil = performance.now() + ms;
+    };
 
     function updatePupilsForElement(el, rect, usePointer, now) {
       let tx = idleTargetX;
@@ -9121,8 +9253,11 @@
 
     function tick(now) {
       if (!document.hidden) {
-        const usePointer = pointerX !== null && (now - lastPointerAt) < 2600;
-        if (!usePointer && now >= nextIdleAt) {
+        const forced = forcedGaze && now < forcedGazeUntil;
+        const usePointer = !forced && pointerX !== null && (now - lastPointerAt) < 2600;
+        if (forced) {
+          idleGazeScreen = forcedGaze;
+        } else if (!usePointer && now >= nextIdleAt) {
           idleGazeScreen = null;
           if (homeScreen && !homeScreen.classList.contains('hidden') && Math.random() < 0.45) {
             const sel = homeLandmarks[Math.floor(Math.random() * homeLandmarks.length)];
@@ -9160,6 +9295,10 @@
   // =========================================================
   let triggerHomeCatPokeJump = () => {};
   let triggerHomeCatPokePose = () => false;
+  let homeCatPerform = () => false;
+  let homeCatEndHold = () => {};
+  let homeCatBeckonTarget = () => null;
+  let homeCatPet = () => false;
   let isHomeCatAsleep = () => false;
   let attractHomeCatToTeaser = () => false;
   function initHomeCatRoam() {
@@ -9205,6 +9344,8 @@
     let pendingAction = null; // null | { type: 'arc', toX, toY, nextPlatform, apexExtra, dur }
     let arc = null;
     let lastNow = performance.now();
+    let afterLand = null; // 跳到定點後要做的事
+    let hold = null; // 劇本動作：{ pose, ms, cls, onStart, onEnd, next, beckon }
 
     function getMetrics() {
       const sw = stage.clientWidth || 360;
@@ -9327,10 +9468,163 @@
       }
     }
 
+    function clearHold() {
+      const h = hold;
+      hold = null;
+      afterLand = null;
+      if (h && h.cls) homeCaseCat.classList.remove(h.cls);
+      if (h && h.onEnd) h.onEnd();
+    }
+    function goHold(h, now) {
+      hold = h;
+      if (h.cls !== 'is-petted') wakeHomeCat(false); // 做動作時醒著
+      state = 'hold';
+      setPose(h.pose || 'idle');
+      if (h.cls) homeCaseCat.classList.add(h.cls);
+      if (h.onStart) h.onStart();
+      stateEndAt = now + h.ms;
+    }
+    function arcThen(toX, toY, nextPlatform, apexExtra, dur, then) {
+      clearHold();
+      pendingAction = { type: 'arc', toX, toY, nextPlatform, apexExtra, dur };
+      afterLand = then || null;
+      dir = toX >= x ? -1 : 1;
+      state = 'crouch';
+      setPose('crouch');
+      stateEndAt = performance.now() + 160;
+    }
+    function stageXOf(el, cw) {
+      const sr = stage.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return r.left + r.width * 0.5 - sr.left - cw * 0.5;
+    }
+
+    homeCatPerform = (kind, opts = {}) => {
+      if (state === 'air' || state === 'crouch' || state === 'land') return false;
+      if (homeScreen.classList.contains('hidden')) return false;
+      const m = getMetrics();
+      const clampX = (v) => Math.max(0, Math.min(m.maxX, v));
+      if (kind === 'hop') {
+        // 一次就過：跳起來兩下
+        const gx = clampX(platform === 'ground' ? x : m.maxX * 0.35);
+        arcThen(gx, 0, 'ground', 62, 0.48, {
+          pose: 'idle',
+          ms: 140,
+          onStart: () => { setSumimaruMood('happy', 1800, 'home'); triggerHaptic(10); },
+          next: () => arcThen(clampX(gx + (dir === 1 ? -18 : 18)), 0, 'ground', 46, 0.4, { pose: 'idle', ms: 900, next: opts.next })
+        });
+        return true;
+      }
+      if (kind === 'come') {
+        // 卡很久才解開：跑到正中間（離你最近）蹭一蹭、呼嚕
+        arcThen(clampX(m.maxX * 0.5), 0, 'ground', 36, 0.5, {
+          pose: 'idle',
+          ms: 2600,
+          cls: 'is-rubbing',
+          onStart: () => {
+            setSumimaruMood('happy', 2600, 'home');
+            if (Audio.startPurr) Audio.startPurr();
+            triggerHaptic([8, 70, 8, 70, 8, 70, 8]);
+          },
+          onEnd: () => { if (Audio.stopPurr) Audio.stopPurr(); },
+          next: opts.next
+        });
+        return true;
+      }
+      if (kind === 'moon') {
+        // 新妖怪：跑到月亮窗下抬頭看下一隻的剪影
+        const moon = stage.querySelector('.home-moon');
+        if (!moon) return false;
+        const mr = moon.getBoundingClientRect();
+        arcThen(clampX(stageXOf(moon, m.cw)), 0, 'ground', 40, 0.5, {
+          pose: 'idle',
+          ms: 3200,
+          cls: 'is-gazing',
+          onStart: () => {
+            setSumimaruMood('curious', 3200, 'home');
+            setSumimaruGaze({ x: mr.left + mr.width * 0.5, y: mr.top + mr.height * 0.4 }, 3200);
+          },
+          next: opts.next
+        });
+        return true;
+      }
+      if (kind === 'point' && opts.el) {
+        // 提醒：跑到那個按鈕正上方往下看、甩尾巴；點牠或點按鈕都會結束
+        const el = opts.el;
+        const er = el.getBoundingClientRect();
+        const ms = opts.ms || 12000;
+        const onTap = () => homeCatEndHold();
+        arcThen(clampX(stageXOf(el, m.cw)), 0, 'ground', 40, 0.5, {
+          pose: 'idle',
+          ms,
+          cls: 'is-beckon',
+          beckon: el,
+          onStart: () => {
+            wakeHomeCat(false);
+            el.classList.add('cat-point');
+            el.addEventListener('click', onTap, { once: true });
+            setSumimaruGaze({ x: er.left + er.width * 0.5, y: er.top + er.height * 0.35 }, ms);
+          },
+          onEnd: () => {
+            el.classList.remove('cat-point');
+            el.removeEventListener('click', onTap);
+            setSumimaruGaze(null, 0);
+          },
+          next: opts.next
+        });
+        return true;
+      }
+      return false;
+    };
+    homeCatEndHold = () => {
+      if (afterLand) afterLand = null;
+      if (state !== 'hold') return;
+      clearHold();
+      state = 'idle';
+      setPose('idle');
+      stateEndAt = performance.now() + 3000;
+    };
+    homeCatBeckonTarget = () => (state === 'hold' && hold && hold.beckon) || null;
+
+    // 滑動撫摸：start 停下來讓你摸（睡著就繼續睡）、settle 舒服到縮成一團、end 放手
+    homeCatPet = (phase) => {
+      const now = performance.now();
+      if (phase === 'start') {
+        if (state === 'air' || state === 'crouch' || state === 'land') return false;
+        const asleep = state === 'sleep' || state === 'settle';
+        pendingAction = null;
+        clearHold();
+        goHold({ pose: asleep ? 'sleep' : 'idle', ms: 600000, cls: 'is-petted' }, now);
+        return true;
+      }
+      if (!(state === 'hold' && hold && hold.cls === 'is-petted')) return false;
+      if (phase === 'settle') {
+        hold.pose = 'sleep';
+        setPose('sleep');
+        return true;
+      }
+      if (phase === 'end') {
+        const wasSleep = hold.pose === 'sleep';
+        clearHold();
+        if (wasSleep) {
+          state = 'sleep';
+          setPose('sleep');
+          stateEndAt = now + 7000 + Math.random() * 4000;
+        } else {
+          state = 'idle';
+          setPose('idle');
+          stateEndAt = now + 2500 + Math.random() * 2000;
+        }
+        return true;
+      }
+      return false;
+    };
+
     // 戳擊：換成指定姿勢一小段時間再回到待機（所有裝扮都有 crouch／stretch 圖）
     let pokePose = 'crouch';
     triggerHomeCatPokePose = (pose, ms) => {
       if (state === 'air' || state === 'crouch' || state === 'land') return false;
+      clearHold();
       pendingAction = null;
       pokePose = pose;
       state = 'poked';
@@ -9380,6 +9674,7 @@
 
     triggerHomeCatPokeJump = () => {
       if (state === 'air' || state === 'crouch') return;
+      clearHold();
       const m = getMetrics();
       if (platform === 'ground') {
         const goRight = x < m.maxX * 0.5;
@@ -9503,6 +9798,17 @@
               stateEndAt = now + 4000 + Math.random() * 3500;
             }
           }
+        } else if (state === 'hold' && hold) {
+          setPose(hold.pose || 'idle');
+          tilt = 0;
+          if (now >= stateEndAt) {
+            const h = hold;
+            clearHold();
+            state = 'idle';
+            setPose('idle');
+            stateEndAt = now + 3500 + Math.random() * 2500;
+            if (h.next) h.next();
+          }
         } else if (state === 'poked') {
           setPose(pokePose);
           tilt = 0;
@@ -9548,7 +9854,11 @@
         } else if (state === 'land') {
           setPose('crouch');
           tilt = 0;
-          if (now >= stateEndAt) {
+          if (now >= stateEndAt && afterLand) {
+            const h = afterLand;
+            afterLand = null;
+            goHold(h, now);
+          } else if (now >= stateEndAt) {
             state = 'idle';
             setPose('idle');
             if (platform === 'left_perch') dir = -1; // face inward right
@@ -9580,6 +9890,13 @@
   loadLevel(0);
   hideYokaiAppear();
   checkDailyPawSave();
+  {
+    // 除錯：?catreact=flawless,struggled,newYokai 直接看回主頁的反應動作
+    const q = new URLSearchParams(location.search).get('catreact');
+    const r = q ? Object.fromEntries(q.split(',').map((k) => [k, true])) : null;
+    pendingHomeReact = r;
+    scheduleHomeCatReact(r); // 開遊戲停在主頁：一會兒後墨丸提醒朱印／獎勵
+  }
   showHome();
 
   // 初次登入遊戲：簡短開場後直接進第一關練習，30 秒內摸到核心玩法
