@@ -106,10 +106,10 @@
     { id: 'acc_nekomata', name: '七十年前・妖貓原貌', desc: '雙尾燃起青白幽火的原本姿態，卷四結案後開放。', cost: 1200, requireChapter: 4 }
   ];
   const CAT_FURN_STYLES = [
-    { id: 'furn_none', name: '空地', desc: '只有書櫃跟地板，墨丸愛躺哪就躺哪。', cost: 0 },
+    { id: 'furn_none', name: '空地', desc: '只有窗台跟櫃子，墨丸愛躺哪就躺哪。', cost: 0 },
     { id: 'furn_mokugyo', name: '木魚貓抓板', desc: '雕成木魚形狀的抓板，抓起來會叩叩叩地響。', cost: 400 },
     { id: 'furn_kappa', name: '百鬼錄涼枕', desc: '攤在河童那一頁的冰涼枕頭，夏天最搶手。', cost: 500 },
-    { id: 'furn_teaser', name: '紙垂逗貓棒', desc: '平常擱在矮書櫃上，拿起來晃一晃墨丸就撲上來。', cost: 600 },
+    { id: 'furn_teaser', name: '紙垂逗貓棒', desc: '平常擱在窗台上，拿起來晃一晃墨丸就撲上來。', cost: 600 },
     { id: 'furn_kotatsu', name: '事務所暖桌', desc: '冬天必備被爐，墨丸常鑽進去只露兩條尾巴。', cost: 800 }
   ];
   const PAPER_CAT_STYLES = [
@@ -247,14 +247,12 @@
   const homeDailyLabel = document.getElementById('homeDailyLabel');
   const homeEndlessBtn = document.getElementById('homeEndlessBtn');
   const homeEndlessLabel = document.getElementById('homeEndlessLabel');
-  const homeDailySub = document.getElementById('homeDailySub');
   const homeDailyStamp = document.getElementById('homeDailyStamp');
   const homeDailyImg = document.getElementById('homeDailyImg');
   const homeEndlessLamps = document.getElementById('homeEndlessLamps');
   const homeShrineBtn = document.getElementById('homeShrineBtn');
   const homeZukanBtn = document.getElementById('homeZukanBtn');
   const homeStampBtn = document.getElementById('homeStampBtn');
-  const homeStampSub = document.getElementById('homeStampSub');
   const homeZukanSeal = document.getElementById('homeZukanSeal');
   const homeStampSeal = document.getElementById('homeStampSeal');
   const stampOverlay = document.getElementById('stampOverlay');
@@ -264,7 +262,6 @@
   const stampGoBtn = document.getElementById('stampGoBtn');
   const homeRulesBtn = document.getElementById('homeRulesBtn');
   const homeCaseNo = document.getElementById('homeCaseNo');
-  const homeCaseChapter = document.getElementById('homeCaseChapter');
   const homeCaseImg = document.getElementById('homeCaseImg');
   const homeCaseCat = document.getElementById('homeCaseCat');
   const homeCatBubble = document.getElementById('homeCatBubble');
@@ -286,13 +283,11 @@
   const catBondPill = document.getElementById('catBondPill');
   const catFeedPop = document.getElementById('catFeedPop');
   const homeCaseTitle = document.getElementById('homeCaseTitle');
-  const homeNextThumb = document.getElementById('homeNextThumb');
   const homeCaseProg = document.getElementById('homeCaseProg');
   const homeNextGoal = document.getElementById('homeNextGoal');
   const homeGearBtn = document.getElementById('homeGearBtn');
   const homeSettings = document.getElementById('homeSettings');
   const homeModeRow = document.getElementById('homeModeRow');
-  const homeZukanCount = document.getElementById('homeZukanCount');
   const backHomeBtn = document.getElementById('backHomeBtn');
 
   const brushSwitch = document.getElementById('brushSwitch');
@@ -481,7 +476,7 @@
     if (meta.look.catFurn === 'furn_fishbowl') meta.look.catFurn = 'furn_none';
     if (meta.look.furnPos) {
       delete meta.look.furnPos.furn_fishbowl;
-      delete meta.look.furnPos.furn_teaser; // 逗貓棒改成固定擱在書櫃上
+      delete meta.look.furnPos.furn_teaser; // 逗貓棒改成固定擱在窗台上
     }
     fishRefund += (Number(meta.items.niboshi) || 0) * 50;
     delete meta.items.niboshi;
@@ -5868,7 +5863,6 @@
   });
 
   function updateHomeUI() {
-    const sealedCount = getSealedYokaiIds().size;
     if (homeRankName) homeRankName.textContent = getRankTitle();
     if (homeMagatamaVal) homeMagatamaVal.textContent = String(meta.magatama);
     if (playerNameInput && document.activeElement !== playerNameInput) playerNameInput.value = meta.playerName || '';
@@ -5880,17 +5874,13 @@
     if (homeCaseCat) homeCaseCat.classList.toggle('second-key-glow', clearedSet.size >= 30 || !!(meta.endless && meta.endless.run));
     renderHomeFurniture();
     syncSumimaruAccessories();
-    homeZukanCount.textContent = `${sealedCount} / ${YOKAI_CATALOG.length}`;
     homeZukanBtn.classList.toggle('has-claim', anyChapterClaimable());
     setTabSeal(homeZukanSeal, '', chapterList().filter(chapterClaimable).length * CHAPTER_REWARD);
     {
       const open = dailyUnlocked();
       const doneToday = !!meta.daily.history[getTodayKey()];
-      const streak = getActiveStreak();
-      homeStampSub.textContent = !open ? '第 3 話後開放'
-        : (doneToday ? '今日已蓋印' : (streak > 0 ? `連續 ${streak} 日` : '今日未蓋印'));
       homeStampBtn.classList.toggle('has-claim', open && (weekClaimable() || !doneToday));
-      setTabSeal(homeStampSeal, !open || weekClaimable() || doneToday ? '' : '未蓋', open && weekClaimable() ? WEEK_REWARD : 0);
+      setTabSeal(homeStampSeal, '', open && weekClaimable() ? WEEK_REWARD : 0); // 今天蓋了沒，急件卡上就看得到
     }
 
     const nextUnclearedIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
@@ -5903,17 +5893,6 @@
       if (!dailyUnlocked()) {
         const left = Math.max(1, 3 - clearedSet.size);
         goalText = `再 ${left} 話開放「每日急件」`;
-      } else if (!nightUnlocked()) {
-        const left = Math.max(1, 10 - clearedSet.size);
-        goalText = `再 ${left} 話開放「無盡委託」`;
-      } else {
-        const sealed = getSealedYokaiIds().size;
-        const score = sealed * 2 + shrineTotalLv() * 2 + Math.floor((meta.endless.best || 0) / 3);
-        const nextRank = RANK_TIERS.find((t) => t.score > score);
-        if (nextRank) {
-          const need = Math.max(1, Math.ceil((nextRank.score - score) / 2));
-          goalText = `再封 ${need} 隻晉升「${nextRank.title}」`;
-        }
       }
       homeNextGoal.textContent = goalText;
       homeNextGoal.classList.toggle('hidden', !goalText);
@@ -5921,24 +5900,18 @@
 
     const dailyOpen = dailyUnlocked();
     homeModeRow.classList.toggle('hidden', !dailyOpen);
-    homeProgressPill.classList.toggle('hidden', dailyOpen);
-    homeProgressPill.classList.remove('notice');
-    homeProgressPill.textContent = '第 3 話結案後開放：每日急件｜卷一結案後開放：無盡委託';
+    homeProgressPill.classList.add('hidden'); // 只在點到未開放的東西時冒出來
     renderHomeNightCard();
     if (!dailyOpen) return;
 
     const dailyLvl = getDailyData().level;
     const dailyDone = meta.daily.lastDate === getTodayKey();
-    const streak = getActiveStreak();
     const dailyYokai = dailyLvl ? Solver.yokaiViews(dailyLvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean) : [];
     homeDailyLabel.textContent = dailyYokai.length ? dailyYokai.map((y) => y.name).join('＆') : '今日委託';
     const withImg = dailyYokai.find((y) => y.img);
     homeDailyImg.classList.toggle('hidden', !withImg);
     if (withImg) homeDailyImg.src = withImg.img;
     const seals = dailyDone ? (meta.daily.seals || 0) : 0;
-    homeDailySub.textContent = dailyDone
-      ? (streak > 0 ? `已結案・連續 ${streak} 日` : '已結案')
-      : (streak > 0 ? `連續 ${streak} 日・三印可加碼` : '零失誤可得三枚朱印');
     homeDailyStamp.replaceChildren();
     homeDailyStamp.className = 'fb-stamp';
     if (seals) {
@@ -5963,31 +5936,26 @@
     el.classList.toggle('hidden', !text && !reward);
   }
 
-  /** 主頁夜巡札：最高夜數＋今日三盞燈（卷一未破前顯示鎖定提示） */
+  /** 主頁夜巡札：走到第幾夜，或今天的三盞燈（卷一未破前顯示還差幾話） */
   function renderHomeNightCard() {
     if (!nightUnlocked()) {
       homeEndlessBtn.classList.add('is-locked');
-      homeEndlessLabel.textContent = '卷一結案後開放';
+      homeEndlessLabel.textContent = `再 ${Math.max(1, 10 - clearedSet.size)} 話開放`;
       homeEndlessLamps.replaceChildren();
-      const s = document.createElement('small');
-      s.textContent = '完成卷一後解鎖';
-      homeEndlessLamps.appendChild(s);
       return;
     }
     homeEndlessBtn.classList.remove('is-locked');
+    // 走到一半寫第幾夜；沒在跑就只擺今天的三盞燈
     const run = meta.endless.run;
     const got = NIGHT_LAMPS.map((n) => !!todayPaid()[n - 1]);
-    const lit = got.filter(Boolean).length;
-    homeEndlessLabel.textContent = run ? `走到第 ${run.stage} 夜` : meta.endless.best > 0 ? `最高第 ${meta.endless.best} 夜` : '一夜接一夜';
+    homeEndlessLabel.textContent = run ? `走到第 ${run.stage} 夜` : '';
     homeEndlessLamps.replaceChildren();
+    if (run) return;
     got.forEach((on, i) => {
       const l = document.createElement('span');
       l.className = `yl sm${i === 2 ? ' sun' : ''}${on ? ' lit' : ''}`;
       homeEndlessLamps.appendChild(l);
     });
-    const s = document.createElement('small');
-    s.textContent = `今日 ${lit}／3 盞`;
-    homeEndlessLamps.appendChild(s);
   }
 
   // 主頁的「下一件委託」卡：沒封印過的妖怪只給剪影，全部結案就請出玉藻前
@@ -5997,27 +5965,21 @@
     if (!lvl) {
       const boss = YOKAI_BY_ID.tamamo;
       homeCaseNo.textContent = '結案';
-      homeCaseChapter.textContent = '';
       homeCaseTitle.textContent = boss ? boss.name : '';
       homeCaseImg.src = boss && boss.img ? boss.img : 'assets/tamamo.png';
       homeCaseImg.classList.remove('silhouette', 'hidden');
-      homeNextThumb.src = homeCaseImg.src;
-      homeNextThumb.classList.remove('silhouette', 'hidden');
       homeCaseProg.replaceChildren();
       return;
     }
     homeCaseNo.textContent = `第 ${idx + 1} 話`;
-    homeCaseChapter.textContent = lvl.chapterTitle || '';
     homeCaseTitle.textContent = lvl.title;
     // 雙妖同陣時挑第一隻有立繪的
     const ys = Solver.yokaiViews(lvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean);
     const y = ys.find((it) => it.img) || null;
-    for (const img of [homeCaseImg, homeNextThumb]) {
-      img.classList.toggle('hidden', !y);
-      if (y) {
-        img.src = y.img;
-        img.classList.toggle('silhouette', !sealed.has(y.id));
-      }
+    homeCaseImg.classList.toggle('hidden', !y);
+    if (y) {
+      homeCaseImg.src = y.img;
+      homeCaseImg.classList.toggle('silhouette', !sealed.has(y.id));
     }
     // 本章進度：已結案的委託一格一格亮起來
     const inChapter = LEVELS.filter((l) => l.chapter === lvl.chapter);
@@ -6140,7 +6102,7 @@
     // 短時間連戳太多次：墨丸生氣跳開，一陣子不給摸
     annoyed: [
       '「夠了喔！本貓的毛不是給你戳著玩的！」',
-      '「戳戳戳……再戳本貓就搬去書櫃上住！」',
+      '「戳戳戳……再戳本貓就搬去窗台上住！」',
       '「哼，本貓要去冷靜一下，別跟過來。」',
       '「你手很閒的話，去圈妖怪啦！」'
     ],
@@ -6158,7 +6120,7 @@
       '「再戳我就把你的紅線全咬斷喔，喵！」',
       '「別戳肚皮啦，毛亂掉本貓還要舔半天！」',
       '「等這單結案，本貓要吃雙倍柴魚片——不許賴帳喔。」',
-      '「書櫃最上層風景最好，主人你長太矮看不到吧？」',
+      '「窗台的風景最好，主人你長太矮看不到吧？」',
       '「伸個懶腰而已，才不是在偷懶……這叫調整靈力！」',
       '「有空戳本貓，不如快點去把那隻妖怪收進書裡！」'
     ]
@@ -6369,7 +6331,7 @@
   function getTimeGreetingLine(d = new Date()) {
     const h = d.getHours();
     if (h >= 0 && h <= 4) return '「都凌晨了還在巡夜啊？主人真勤勞……等下分你一半柴魚片好了。」';
-    if (h >= 5 && h <= 16) return '「還沒到午夜怎麼就叫醒本貓？……算了，白天也有白天要擦的書櫃嘛。」';
+    if (h >= 5 && h <= 16) return '「還沒到午夜怎麼就叫醒本貓？……算了，白天也有白天要擦的櫃子嘛。」';
     if (h >= 17 && h <= 19) return '「傍晚的風起囉，紅線跟符紙點一點，準備開張吧。」';
     return '「午夜事務所開門了。今晚的第一聲鈴響會是哪隻妖怪呢？」';
   }
@@ -6482,12 +6444,8 @@
   function renderHomeTrophies() {
     if (!homeTrophies) return;
     const unlocked = HOME_TROPHIES.filter((t) => (t.minClears ? clearedSet.size >= t.minClears : chapterDone(t.ch)));
-    // 牆上的紀念線：左端掛一張小紙條說明這是什麼
-    const cap = document.createElement('span');
-    cap.className = 'trophy-cap';
-    cap.textContent = '破案紀念';
     homeTrophies.classList.toggle('hidden', !unlocked.length);
-    homeTrophies.replaceChildren(...(unlocked.length ? [cap] : []), ...unlocked.map((t) => {
+    homeTrophies.replaceChildren(...unlocked.map((t) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'home-trophy-btn';
@@ -6701,9 +6659,8 @@
 
   function updateCatTrayUI() {
     if (!catBondPill) return;
-    const info = getCatBondInfo();
     const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
-    catBondPill.innerHTML = `<span>墨丸</span> <b data-no-i18n>Lv.${info.lv}</b>${buff ? `<span class="cat-buff-dot" title="${buff.name}">✦</span>` : ''}`;
+    catBondPill.innerHTML = `<span>墨丸</span>${buff ? `<span class="cat-buff-dot" title="${buff.name}">✦</span>` : ''}`;
   }
 
   function renderCatFeedPop() {
@@ -6830,10 +6787,10 @@
   };
 
   const FURN_DEFAULTS = {
-    furn_mokugyo:  { xPct: 0.73, surface: 'ground', canPerch: true },
-    furn_kappa:    { xPct: 0.72, surface: 'ground', canPerch: true },
+    furn_mokugyo:  { xPct: 0.50, surface: 'ground', canPerch: true },
+    furn_kappa:    { xPct: 0.50, surface: 'ground', canPerch: true },
     furn_kotatsu:  { xPct: 0.50, surface: 'ground', canPerch: false },
-    furn_teaser:   { handheld: true } // 沒在玩時固定擱在左邊矮書櫃上（見 getTeaserRest）
+    furn_teaser:   { handheld: true } // 沒在玩時固定擱在窗台左邊（見 getTeaserRest）
   };
 
   function getFurnPos(furnId) {
@@ -6851,20 +6808,20 @@
       out.left_perch = {
         minX: Math.max(0, leftEl.offsetLeft + 10),
         maxX: Math.min(sw, leftEl.offsetLeft + leftEl.offsetWidth - 10),
-        bottom: Math.round(leftEl.offsetHeight * 0.89)
+        bottom: Math.round(leftEl.offsetHeight)
       };
     }
     if (rightEl && rightEl.offsetWidth > 0 && rightEl.offsetHeight > 0) {
       out.right_perch = {
         minX: Math.max(0, rightEl.offsetLeft + 10),
-        maxX: Math.min(sw, rightEl.offsetLeft + rightEl.offsetWidth * 0.5), // 右半邊是留聲機
-        bottom: Math.round(rightEl.offsetHeight * 0.95)
+        maxX: Math.min(sw, rightEl.offsetLeft + rightEl.offsetWidth - 10),
+        bottom: Math.round(rightEl.offsetHeight)
       };
     }
     return out;
   }
 
-  /** 逗貓棒閒置的位置：流蘇頂著左邊矮書櫃的櫃頂 */
+  /** 逗貓棒閒置的位置：流蘇頂著窗台左半邊 */
   function getTeaserRest(stage) {
     const fw = homeCatFurniture.offsetWidth || 62;
     const fh = homeCatFurniture.offsetHeight || 84;
@@ -6874,7 +6831,7 @@
     const h = (shelf && shelf.offsetHeight) || 70;
     return {
       x: left + w * 0.1 + fw * 0.5,
-      y: stage.clientHeight - h * 0.87 - fh * 0.5 + 11
+      y: stage.clientHeight - h - fh * 0.5 + 11
     };
   }
 
@@ -7113,7 +7070,7 @@
       if (!meta.look.furnPos || typeof meta.look.furnPos !== 'object') meta.look.furnPos = {};
 
       if (furnId === 'furn_teaser') {
-        // 放手就飛回書櫃上，不留在半空
+        // 放手就飛回窗台上，不留在半空
         homeCatFurniture.classList.add('is-returning');
         applyFurniturePosition(furnId);
         setTimeout(() => homeCatFurniture.classList.remove('is-returning'), 420);
@@ -7974,7 +7931,7 @@
     closeNightResult();
     document.body.classList.remove('purified-mode');
     updateHomeUI();
-    updateHomeCatBubble(false);
+    if (!isHomeCatOnBottomOrLower()) updateHomeCatBubble(false); // 在下面幾層時不主動開口，泡泡會蓋住按鈕
     setSumimaruMood('happy', 1300, 'home');
     if (Audio && typeof Audio.setBgmTrack === 'function') {
       Audio.setBgmTrack(homeTrack());
@@ -8031,7 +7988,7 @@
     if (!target) return;
     const key = `${today}:${target.id}:${lie ? 'lie' : 'claim'}`;
     if ((catPointShown[key] || 0) >= 2) return;
-    if (homeCatPerform('point', { el: target, ms: 16000, lie, offsetRatio: lie && target === homeDailyBtn ? 0.52 : 0.5 })) {
+    if (homeCatPerform('point', { el: target, ms: 16000, lie })) {
       catPointShown[key] = (catPointShown[key] || 0) + 1;
     } else if (tries < 4) {
       homeCatReactTimer = setTimeout(() => maybeCatPointReminder(tries + 1), 1200); // 正在跳，落地再試
@@ -8090,7 +8047,7 @@
 
   function showLockedNotice(msg) {
     homeProgressPill.textContent = msg;
-    homeProgressPill.classList.remove('notice');
+    homeProgressPill.classList.remove('notice', 'hidden');
     void homeProgressPill.offsetWidth;
     homeProgressPill.classList.add('notice');
     setTimeout(updateHomeUI, 2400);
@@ -9351,7 +9308,7 @@
     let y = 0;
     let dir = 1; // 1 = faces left, -1 = faces right
     let tilt = 0;
-    let platform = 'ground'; // 'ground' | 'left_perch' | 'right_perch'
+    let platform = 'ground'; // 'ground'（櫃頂）| 'left_perch' | 'right_perch' | SHELVES 的三層板
 
     let state = 'idle'; // 'idle' | 'stretch' | 'sleep' | 'crouch' | 'air' | 'land'
     let stateEndAt = performance.now() + 3800;
@@ -9376,60 +9333,70 @@
       let leftLandX = 0;
       const teaserOnShelf = meta.look.catFurn === 'furn_teaser'; // 左半邊擱著逗貓棒，墨丸坐右邊一點
       if (perchLeftEl && perchLeftEl.offsetHeight > 0) {
-        leftTopY = -(perchLeftEl.offsetHeight * 0.91) + pawPad;
+        leftTopY = -perchLeftEl.offsetHeight + pawPad;
         leftLandX = Math.max(0, Math.min(maxX, perchLeftEl.offsetLeft + perchLeftEl.offsetWidth * (teaserOnShelf ? 0.74 : 0.5) - cw * 0.5));
       }
 
       let rightTopY = -88;
       let rightLandX = maxX;
       if (perchRightEl && perchRightEl.offsetHeight > 0) {
-        rightTopY = -(perchRightEl.offsetHeight * 0.98) + pawPad;
-        rightLandX = Math.max(0, Math.min(maxX, perchRightEl.offsetLeft + perchRightEl.offsetWidth * 0.24 - cw * 0.5)); // 右半邊放留聲機，墨丸坐左半邊
+        rightTopY = -perchRightEl.offsetHeight + pawPad;
+        rightLandX = Math.max(0, Math.min(maxX, perchRightEl.offsetLeft + perchRightEl.offsetWidth * 0.5 - cw * 0.5));
       }
 
       return { sw, cw, maxX, ch, pawPad, leftTopY, leftLandX, rightTopY, rightLandX };
     }
 
-    const LOWER_PLATFORMS = {
-      case_card: { el: homeStartBtn, offsetRatio: 0.78, sinkY: 14 },
-      daily_card: { el: homeDailyBtn, offsetRatio: 0.5, sinkY: 14 },
-      night_card: { el: homeEndlessBtn, offsetRatio: 0.5, sinkY: 14 },
-      tab_zukan: { el: homeZukanBtn, offsetRatio: 0.5, sinkY: 18 },
-      tab_stamp: { el: homeStampBtn, offsetRatio: 0.5, sinkY: 18 },
-      tab_shrine: { el: homeShrineBtn, offsetRatio: 0.5, sinkY: 18 }
+    // 櫃子的三層板：墨丸站在板子上。spots＝停下來的位置（占寬度的比例），都挑沒有字的地方
+    const SHELVES = {
+      shelf_case: { el: document.getElementById('cabPlankCase'), spots: [0.6] },
+      shelf_mode: { el: document.getElementById('cabPlankMode'), spots: [0.43, 0.88] },
+      shelf_tabs: { el: document.getElementById('cabPlankTabs'), spots: [0.04, 0.33, 0.67, 0.96] }
     };
+    const FLOORS = ['ground', 'shelf_case', 'shelf_mode', 'shelf_tabs']; // 由上到下
 
-    function getBottomFloorY() {
-      const tabbar = document.querySelector('.shelf-tabbar');
-      const sr = stage.getBoundingClientRect();
-      if (!tabbar || !sr.height) return null;
-      const tr = tabbar.getBoundingClientRect();
-      if (!tr.height) return null;
-      return tr.bottom - sr.bottom - 2;
+    function shelfY(key) {
+      if (key === 'ground') return 0;
+      const el = SHELVES[key] && SHELVES[key].el;
+      const r = el ? el.getBoundingClientRect() : null;
+      if (!r || !r.height) return null; // 急件還沒開放時那一層不在
+      return r.top - stage.getBoundingClientRect().bottom + 4 + getMetrics().pawPad;
     }
-
-    function targetPosForEl(el, opts = {}) {
-      if (!el) return null;
-      const sr = stage.getBoundingClientRect();
-      const er = el.getBoundingClientRect();
-      if (!sr.width || !er.width || !er.height) return null;
+    function spotX(key, ratio) {
       const m = getMetrics();
-      const ratio = opts.offsetRatio !== undefined ? opts.offsetRatio : 0.5;
-      const sinkY = opts.sinkY !== undefined ? opts.sinkY : 16;
-      const toX = Math.max(0, Math.min(m.maxX, er.left + er.width * ratio - sr.left - m.cw * 0.5));
-      const toY = (er.top - sr.bottom) + sinkY + m.pawPad;
-      return { toX, toY };
+      const spots = key === 'ground' ? [0.2, 0.37, 0.54] : SHELVES[key].spots;
+      const q = ratio !== undefined ? ratio : spots[Math.floor(Math.random() * spots.length)];
+      return Math.max(0, Math.min(m.maxX, m.sw * q - m.cw * 0.5));
     }
-
-    function pickLowerPlatformKey(excludeKey) {
-      const keys = Object.keys(LOWER_PLATFORMS).filter((k) => {
-        if (k === excludeKey) return false;
-        if ((k === 'daily_card' || k === 'night_card') && homeModeRow && homeModeRow.classList.contains('hidden')) return false;
-        const cfg = LOWER_PLATFORMS[k];
-        return !!(cfg.el && cfg.el.offsetWidth > 0 && cfg.el.offsetHeight > 0);
-      });
-      if (!keys.length) return null;
-      return keys[Math.floor(Math.random() * keys.length)];
+    /** 跳到上一層或下一層（沒有的那層跳過去） */
+    function hopFloor(now, step) {
+      const open = FLOORS.filter((k) => shelfY(k) !== null);
+      const at = open.indexOf(platform);
+      const to = open[at + step] || open[at - step];
+      if (!to) return false;
+      const toX = spotX(to);
+      pendingAction = { type: 'arc', toX, toY: shelfY(to), nextPlatform: to, apexExtra: 40, dur: 0.56 };
+      lastCozy = 'jump';
+      dir = toX >= x ? -1 : 1;
+      state = 'crouch';
+      setPose('crouch');
+      stateEndAt = now + 180;
+      return true;
+    }
+    function strollTo(toX) {
+      walkTarget = { toX, speed: 68 };
+      dir = toX >= x ? -1 : 1;
+      state = 'walk';
+      setPose('idle');
+      homeCaseCat.classList.add('is-walking');
+    }
+    /** 同一層換個位置；已經在最遠的點附近就回傳 false */
+    function strollOnFloor() {
+      const far = (platform === 'ground' ? [0.2, 0.37, 0.54] : SHELVES[platform].spots)
+        .map((q) => spotX(platform, q)).filter((v) => Math.abs(v - x) > 30);
+      if (!far.length) return false;
+      strollTo(far[Math.floor(Math.random() * far.length)]);
+      return true;
     }
 
     function startArcJump(toX, toY, nextPlatform, apexExtra, dur) {
@@ -9443,6 +9410,8 @@
         startTime: performance.now(),
         dur
       };
+      // 往下面的卡片跳：先收起對話，泡泡才不會蓋住按鈕
+      if (homeCatBubble && toY > 0) homeCatBubble.classList.add('is-faded');
       dir = toX >= x ? -1 : 1;
       state = 'air';
       setPose('jump');
@@ -9457,96 +9426,27 @@
         return;
       }
 
-      if (platform === 'bottom_floor') {
-        const floorY = getBottomFloorY();
-        if (floorY === null) {
-          platform = 'ground';
-          y = 0;
-          state = 'idle';
-          stateEndAt = now + 1500;
-          return;
-        }
+      if (SHELVES[platform]) {
         const r = Math.random();
-        if (r < 0.58) {
-          // 從底部三個入口前方走過去
-          const walkTo = x < m.maxX * 0.5
-            ? m.maxX * (0.72 + Math.random() * 0.24)
-            : m.maxX * (0.04 + Math.random() * 0.24);
-          walkTarget = { toX: walkTo, speed: 68 };
-          dir = walkTo >= x ? -1 : 1;
-          state = 'walk';
-          setPose('idle');
-          homeCaseCat.classList.add('is-walking');
-          return;
-        }
-        if (r < 0.72 && lastCozy !== 'stretch') {
-          lastCozy = 'stretch';
-          state = 'stretch';
-          setPose('stretch');
-          stateEndAt = now + 2200 + Math.random() * 600;
-          return;
-        }
-        // 跳回上方卡片或主舞台
-        lastCozy = 'jump';
-        const upKey = Math.random() < 0.55 ? pickLowerPlatformKey(null) : null;
-        const cfg = upKey ? LOWER_PLATFORMS[upKey] : null;
-        const pos = cfg ? targetPosForEl(cfg.el, cfg) : null;
-        const toX = pos ? pos.toX : m.maxX * (0.24 + Math.random() * 0.5);
-        const toY = pos ? pos.toY : 0;
-        const nextP = pos ? upKey : 'ground';
-        pendingAction = { type: 'arc', toX, toY, nextPlatform: nextP, apexExtra: 52, dur: 0.62 };
-        dir = toX >= x ? -1 : 1;
-        state = 'crouch';
-        setPose('crouch');
-        stateEndAt = now + 180;
-        return;
-      }
-
-      if (LOWER_PLATFORMS[platform]) {
-        const r = Math.random();
-        if (r < 0.35) {
-          lastCozy = 'sleep';
-          state = 'settle';
-          setPose('crouch');
-          stateEndAt = now + 420;
-          return;
-        }
-        if (r < 0.60) {
-          const nextLower = pickLowerPlatformKey(platform);
-          const cfg = nextLower ? LOWER_PLATFORMS[nextLower] : null;
-          const pos = cfg ? targetPosForEl(cfg.el, cfg) : null;
-          if (pos) {
-            lastCozy = 'jump';
-            pendingAction = {
-              type: 'arc',
-              toX: pos.toX,
-              toY: pos.toY,
-              nextPlatform: nextLower,
-              apexExtra: 38,
-              dur: 0.52
-            };
-            dir = pos.toX >= x ? -1 : 1;
-            state = 'crouch';
+        // 委託書那層不久留也不睡，別擋著主按鈕
+        if (platform !== 'shelf_case') {
+          if (r < 0.2 && lastCozy !== 'sleep') {
+            lastCozy = 'sleep';
+            state = 'settle';
             setPose('crouch');
-            stateEndAt = now + 180;
+            stateEndAt = now + 420;
             return;
           }
+          if (r < 0.3 && lastCozy !== 'stretch') {
+            lastCozy = 'stretch';
+            state = 'stretch';
+            setPose('stretch');
+            stateEndAt = now + 2200 + Math.random() * 600;
+            return;
+          }
+          if (r < 0.62 && strollOnFloor()) return;
         }
-        // Leap back up to the main stage / bookshelf
-        lastCozy = 'jump';
-        const upX = m.maxX * (0.24 + Math.random() * 0.5);
-        pendingAction = {
-          type: 'arc',
-          toX: upX,
-          toY: 0,
-          nextPlatform: 'ground',
-          apexExtra: 48,
-          dur: 0.62
-        };
-        dir = upX >= x ? -1 : 1;
-        state = 'crouch';
-        setPose('crouch');
-        stateEndAt = now + 180;
+        hopFloor(now, Math.random() < 0.6 ? -1 : 1);
         return;
       }
 
@@ -9593,52 +9493,18 @@
         state = 'stretch';
         setPose('stretch');
         stateEndAt = now + 2400 + Math.random() * 700;
-      } else if (r < (isRainyCh ? 0.56 : 0.44)) {
+      } else if (r < (isRainyCh ? 0.46 : 0.34)) {
         lastCozy = 'sleep';
         state = 'settle';
         setPose('crouch');
         stateEndAt = now + 420;
-      } else if (r < 0.82) {
-        const floorY = getBottomFloorY();
-        if (floorY !== null && Math.random() < 0.42) {
-          lastCozy = 'jump';
-          const edgeX = Math.random() < 0.5 ? m.maxX * 0.08 : m.maxX * 0.88;
-          pendingAction = {
-            type: 'arc',
-            toX: edgeX,
-            toY: floorY,
-            nextPlatform: 'bottom_floor',
-            apexExtra: 48,
-            dur: 0.66
-          };
-          dir = edgeX >= x ? -1 : 1;
-          state = 'crouch';
-          setPose('crouch');
-          stateEndAt = now + 180;
-          return;
-        }
-        const lowerKey = pickLowerPlatformKey(null);
-        const cfg = lowerKey ? LOWER_PLATFORMS[lowerKey] : null;
-        const pos = cfg ? targetPosForEl(cfg.el, cfg) : null;
-        if (pos) {
-          lastCozy = 'jump';
-          pendingAction = {
-            type: 'arc',
-            toX: pos.toX,
-            toY: pos.toY,
-            nextPlatform: lowerKey,
-            apexExtra: 52,
-            dur: 0.64
-          };
-          dir = pos.toX >= x ? -1 : 1;
-          state = 'crouch';
-          setPose('crouch');
-          stateEndAt = now + 180;
-          return;
-        }
+      } else if (r < 0.56 && strollOnFloor()) {
+        // 在櫃頂散步
+      } else if (r < 0.8) {
+        hopFloor(now, 1);
       } else {
         lastCozy = 'jump';
-        const goRight = r < 0.85;
+        const goRight = r < 0.9;
         const perchX = goRight ? m.rightLandX : m.leftLandX;
         const perchY = goRight ? m.rightTopY : m.leftTopY;
         const nextP = goRight ? 'right_perch' : 'left_perch';
@@ -9743,14 +9609,15 @@
         // 提醒：跳到那個按鈕／卡片上（未蓋印→趴在上面；有獎勵→在旁邊甩尾巴），點牠直接帶過去
         const el = opts.el;
         const er = el.getBoundingClientRect();
-        const pos = targetPosForEl(el, {
-          offsetRatio: opts.offsetRatio !== undefined ? opts.offsetRatio : 0.5,
-          sinkY: opts.lie ? (el === homeDailyBtn ? 26 : 22) : 16
-        });
-        if (!pos) return false;
+        const lowerKey = el === homeDailyBtn ? 'shelf_mode' : 'shelf_tabs';
+        const toY = shelfY(lowerKey);
+        if (toY === null) return false;
+        // 急件：趴在今天那隻妖怪前面；抽屜：坐在圖示左邊
+        const ratio = el === homeDailyBtn ? SHELVES.shelf_mode.spots[0]
+          : (er.left + er.width * 0.12 - stage.getBoundingClientRect().left) / m.sw;
+        const pos = { toX: spotX(lowerKey, ratio), toY };
         const ms = opts.ms || 16000;
         const onTap = () => homeCatEndHold();
-        const lowerKey = Object.keys(LOWER_PLATFORMS).find((k) => LOWER_PLATFORMS[k].el === el) || 'lower_point';
         arcThen(pos.toX, pos.toY, lowerKey, 52, 0.64, {
           pose: opts.lie ? 'sleep' : 'idle',
           ms,
@@ -9830,7 +9697,7 @@
       return true;
     };
     isHomeCatAsleep = () => state === 'sleep' || state === 'settle';
-    isHomeCatOnBottomOrLower = () => platform === 'bottom_floor' || !!LOWER_PLATFORMS[platform] || platform === 'lower_point';
+    isHomeCatOnBottomOrLower = () => !!SHELVES[platform];
 
     let lastTeaserPounceAt = 0;
     attractHomeCatToTeaser = (tipX, tipBottom, speed) => {
@@ -9874,7 +9741,7 @@
       if (state === 'air' || state === 'crouch') return;
       clearHold();
       const m = getMetrics();
-      if (platform === 'bottom_floor' || LOWER_PLATFORMS[platform] || platform === 'lower_point') {
+      if (SHELVES[platform]) {
         const goHigh = Math.random() < 0.6;
         const goRight = x < m.maxX * 0.5;
         const toX = goHigh ? (goRight ? m.rightLandX : m.leftLandX) : m.maxX * (0.2 + Math.random() * 0.6);
@@ -9921,6 +9788,7 @@
       const sh = stage.clientHeight || 210;
       const ch = homeCaseCat.offsetHeight || 110;
       homeCaseCat.classList.toggle('is-lower-perch', y > 14);
+      homeCaseCat.dataset.spot = platform;
       homeCaseCat.dataset.facing = dir === -1 ? 'right' : 'left';
       homeCaseCat.style.setProperty('--cat-x', `${x.toFixed(1)}px`);
       homeCaseCat.style.setProperty('--cat-y', `${y.toFixed(1)}px`);
@@ -9977,23 +9845,10 @@
           } else if (platform === 'right_perch') {
             x = m.rightLandX;
             y = m.rightTopY;
-          } else if (LOWER_PLATFORMS[platform]) {
-            const cfg = LOWER_PLATFORMS[platform];
-            const pos = targetPosForEl(cfg.el, cfg);
-            if (pos) {
-              x = pos.toX;
-              y = pos.toY;
-            } else {
-              platform = 'ground';
-              y = 0;
-            }
-          } else if (platform === 'bottom_floor') {
-            const fy = getBottomFloorY();
+          } else if (SHELVES[platform]) {
+            const fy = shelfY(platform);
             if (fy !== null) y = fy;
             else { platform = 'ground'; y = 0; }
-          } else if (platform === 'lower_point') {
-            platform = 'ground';
-            y = 0;
           } else {
             y = 0;
           }
@@ -10003,7 +9858,7 @@
           }
         } else if (state === 'walk' && walkTarget) {
           setPose('idle');
-          const fy = getBottomFloorY();
+          const fy = shelfY(platform);
           if (fy !== null) y = fy;
           const dx = walkTarget.toX - x;
           const stepPx = walkTarget.speed * dt;
