@@ -8001,7 +8001,7 @@
     const runFrom = (i) => {
       if (homeScreen.classList.contains('hidden')) return;
       if (i >= acts.length) {
-        homeCatReactTimer = setTimeout(maybeCatPointReminder, acts.length ? 2500 : 4500);
+        homeCatReactTimer = setTimeout(maybeCatPointReminder, acts.length ? 2200 : 1800);
         return;
       }
       if (!homeCatPerform(acts[i], { next: () => runFrom(i + 1) })) {
@@ -8015,13 +8015,27 @@
     if (homeScreen.classList.contains('hidden') || homeCoachActive()) return;
     if (document.querySelector('.modal-overlay.open, .overlay.open')) return;
     const today = getTodayKey();
-    const target = homeStampBtn.classList.contains('has-claim') ? homeStampBtn
-      : (homeZukanBtn.classList.contains('has-claim') ? homeZukanBtn : null);
+    const zukanClaim = homeZukanBtn && homeZukanBtn.classList.contains('has-claim');
+    const weekClaim = dailyUnlocked() && weekClaimable();
+    const needDailyStamp = dailyUnlocked() && !(meta.daily && meta.daily.history && meta.daily.history[today]);
+    let target = null;
+    let lie = false;
+    if (zukanClaim) {
+      target = homeZukanBtn;
+    } else if (weekClaim && homeStampBtn) {
+      target = homeStampBtn;
+    } else if (needDailyStamp && homeStampBtn) {
+      target = homeStampBtn;
+      lie = true;
+    }
     if (!target) return;
-    const key = `${today}:${target.id}`;
+    const key = `${today}:${target.id}:${lie ? 'lie' : 'claim'}`;
     if ((catPointShown[key] || 0) >= 2) return;
-    if (homeCatPerform('point', { el: target, ms: 12000 })) catPointShown[key] = (catPointShown[key] || 0) + 1;
-    else if (tries < 4) homeCatReactTimer = setTimeout(() => maybeCatPointReminder(tries + 1), 1200); // 正在跳，落地再試
+    if (homeCatPerform('point', { el: target, ms: 16000, lie, offsetRatio: 0.5 })) {
+      catPointShown[key] = (catPointShown[key] || 0) + 1;
+    } else if (tries < 4) {
+      homeCatReactTimer = setTimeout(() => maybeCatPointReminder(tries + 1), 1200); // 正在跳，落地再試
+    }
   }
 
   function showGame(levelIdx, daily = false) {
@@ -9371,7 +9385,39 @@
         rightLandX = Math.max(0, Math.min(maxX, perchRightEl.offsetLeft + perchRightEl.offsetWidth * 0.24 - cw * 0.5)); // 右半邊放留聲機，墨丸坐左半邊
       }
 
-      return { sw, cw, maxX, leftTopY, leftLandX, rightTopY, rightLandX };
+      return { sw, cw, maxX, ch, pawPad, leftTopY, leftLandX, rightTopY, rightLandX };
+    }
+
+    const LOWER_PLATFORMS = {
+      case_card: { el: homeStartBtn, offsetRatio: 0.78, sinkY: 14 },
+      daily_card: { el: homeDailyBtn, offsetRatio: 0.5, sinkY: 14 },
+      tab_zukan: { el: homeZukanBtn, offsetRatio: 0.5, sinkY: 18 },
+      tab_stamp: { el: homeStampBtn, offsetRatio: 0.5, sinkY: 18 },
+      tab_shrine: { el: homeShrineBtn, offsetRatio: 0.5, sinkY: 18 }
+    };
+
+    function targetPosForEl(el, opts = {}) {
+      if (!el) return null;
+      const sr = stage.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      if (!sr.width || !er.width || !er.height) return null;
+      const m = getMetrics();
+      const ratio = opts.offsetRatio !== undefined ? opts.offsetRatio : 0.5;
+      const sinkY = opts.sinkY !== undefined ? opts.sinkY : 16;
+      const toX = Math.max(0, Math.min(m.maxX, er.left + er.width * ratio - sr.left - m.cw * 0.5));
+      const toY = (er.top - sr.bottom) + sinkY + m.pawPad;
+      return { toX, toY };
+    }
+
+    function pickLowerPlatformKey(excludeKey) {
+      const keys = Object.keys(LOWER_PLATFORMS).filter((k) => {
+        if (k === excludeKey) return false;
+        if (k === 'daily_card' && homeModeRow && homeModeRow.classList.contains('hidden')) return false;
+        const cfg = LOWER_PLATFORMS[k];
+        return !!(cfg.el && cfg.el.offsetWidth > 0 && cfg.el.offsetHeight > 0);
+      });
+      if (!keys.length) return null;
+      return keys[Math.floor(Math.random() * keys.length)];
     }
 
     function startArcJump(toX, toY, nextPlatform, apexExtra, dur) {
@@ -9396,6 +9442,54 @@
         state = 'idle';
         setPose('idle');
         stateEndAt = now + 2200;
+        return;
+      }
+
+      if (LOWER_PLATFORMS[platform]) {
+        const r = Math.random();
+        if (r < 0.35) {
+          lastCozy = 'sleep';
+          state = 'settle';
+          setPose('crouch');
+          stateEndAt = now + 420;
+          return;
+        }
+        if (r < 0.60) {
+          const nextLower = pickLowerPlatformKey(platform);
+          const cfg = nextLower ? LOWER_PLATFORMS[nextLower] : null;
+          const pos = cfg ? targetPosForEl(cfg.el, cfg) : null;
+          if (pos) {
+            lastCozy = 'jump';
+            pendingAction = {
+              type: 'arc',
+              toX: pos.toX,
+              toY: pos.toY,
+              nextPlatform: nextLower,
+              apexExtra: 38,
+              dur: 0.52
+            };
+            dir = pos.toX >= x ? -1 : 1;
+            state = 'crouch';
+            setPose('crouch');
+            stateEndAt = now + 180;
+            return;
+          }
+        }
+        // Leap back up to the main stage / bookshelf
+        lastCozy = 'jump';
+        const upX = m.maxX * (0.24 + Math.random() * 0.5);
+        pendingAction = {
+          type: 'arc',
+          toX: upX,
+          toY: 0,
+          nextPlatform: 'ground',
+          apexExtra: 48,
+          dur: 0.62
+        };
+        dir = upX >= x ? -1 : 1;
+        state = 'crouch';
+        setPose('crouch');
+        stateEndAt = now + 180;
         return;
       }
 
@@ -9437,16 +9531,36 @@
       const nextLvl = LEVELS.find((l) => !clearedSet.has(l.id));
       const isRainyCh = !!(nextLvl && nextLvl.chapter === 2);
       const r = Math.random();
-      if (r < 0.15 && lastCozy !== 'stretch') {
+      if (r < 0.12 && lastCozy !== 'stretch') {
         lastCozy = 'stretch';
         state = 'stretch';
         setPose('stretch');
         stateEndAt = now + 2400 + Math.random() * 700;
-      } else if (r < (isRainyCh ? 0.78 : 0.60)) {
+      } else if (r < (isRainyCh ? 0.56 : 0.44)) {
         lastCozy = 'sleep';
         state = 'settle';
         setPose('crouch');
         stateEndAt = now + 420;
+      } else if (r < 0.78) {
+        const lowerKey = pickLowerPlatformKey(null);
+        const cfg = lowerKey ? LOWER_PLATFORMS[lowerKey] : null;
+        const pos = cfg ? targetPosForEl(cfg.el, cfg) : null;
+        if (pos) {
+          lastCozy = 'jump';
+          pendingAction = {
+            type: 'arc',
+            toX: pos.toX,
+            toY: pos.toY,
+            nextPlatform: lowerKey,
+            apexExtra: 52,
+            dur: 0.64
+          };
+          dir = pos.toX >= x ? -1 : 1;
+          state = 'crouch';
+          setPose('crouch');
+          stateEndAt = now + 180;
+          return;
+        }
       } else {
         lastCozy = 'jump';
         const goRight = r < 0.85;
@@ -9549,15 +9663,21 @@
         return true;
       }
       if (kind === 'point' && opts.el) {
-        // 提醒：跑到那個按鈕正上方往下看、甩尾巴；點牠或點按鈕都會結束
+        // 提醒：跳到那個按鈕／卡片上（未蓋印→趴在上面；有獎勵→在旁邊甩尾巴），點牠直接帶過去
         const el = opts.el;
         const er = el.getBoundingClientRect();
-        const ms = opts.ms || 12000;
+        const pos = targetPosForEl(el, {
+          offsetRatio: opts.offsetRatio !== undefined ? opts.offsetRatio : 0.5,
+          sinkY: opts.lie ? 22 : 16
+        });
+        if (!pos) return false;
+        const ms = opts.ms || 16000;
         const onTap = () => homeCatEndHold();
-        arcThen(clampX(stageXOf(el, m.cw)), 0, 'ground', 40, 0.5, {
-          pose: 'idle',
+        const lowerKey = Object.keys(LOWER_PLATFORMS).find((k) => LOWER_PLATFORMS[k].el === el) || 'lower_point';
+        arcThen(pos.toX, pos.toY, lowerKey, 52, 0.64, {
+          pose: opts.lie ? 'sleep' : 'idle',
           ms,
-          cls: 'is-beckon',
+          cls: opts.lie ? 'is-beckon-lie' : 'is-beckon',
           beckon: el,
           onStart: () => {
             wakeHomeCat(false);
@@ -9709,6 +9829,7 @@
       const { sw, cw } = getMetrics();
       const sh = stage.clientHeight || 210;
       const ch = homeCaseCat.offsetHeight || 110;
+      homeCaseCat.classList.toggle('is-lower-perch', y > 14);
       homeCaseCat.dataset.facing = dir === -1 ? 'right' : 'left';
       homeCaseCat.style.setProperty('--cat-x', `${x.toFixed(1)}px`);
       homeCaseCat.style.setProperty('--cat-y', `${y.toFixed(1)}px`);
@@ -9720,10 +9841,13 @@
         const bw = homeCatBubble.offsetWidth || 180;
         const bh = homeCatBubble.offsetHeight || 48;
         const headCenterX = x + cw * (dir === 1 ? 0.38 : 0.62);
-        const catTopFromBottom = -y + ch;
+        const catTopFromBottom = -y + ch * (y > 14 ? 0.82 : 1);
         let bLeft;
         let bBottom;
-        if (catTopFromBottom + bh + 10 > sh) {
+        if (y > 14) {
+          bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
+          bBottom = catTopFromBottom + 6;
+        } else if (catTopFromBottom + bh + 10 > sh) {
           // 若在上方會頂出舞台（遮到標題），改放墨丸身旁
           const placeLeft = x + cw * 0.5 > sw * 0.5;
           bLeft = placeLeft
@@ -9762,6 +9886,19 @@
           } else if (platform === 'right_perch') {
             x = m.rightLandX;
             y = m.rightTopY;
+          } else if (LOWER_PLATFORMS[platform]) {
+            const cfg = LOWER_PLATFORMS[platform];
+            const pos = targetPosForEl(cfg.el, cfg);
+            if (pos) {
+              x = pos.toX;
+              y = pos.toY;
+            } else {
+              platform = 'ground';
+              y = 0;
+            }
+          } else if (platform === 'lower_point') {
+            platform = 'ground';
+            y = 0;
           } else {
             y = 0;
           }
