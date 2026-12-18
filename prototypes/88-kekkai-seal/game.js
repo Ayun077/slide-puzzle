@@ -271,7 +271,6 @@
   const homeCatFurniture = document.getElementById('homeCatFurniture');
   const homeCatGift = document.getElementById('homeCatGift');
   const homeTrophies = document.getElementById('homeTrophies');
-  const homeYokaiPeek = document.getElementById('homeYokaiPeek');
   const homeOmikujiBtn = document.getElementById('homeOmikujiBtn');
   const omikujiOverlay = document.getElementById('omikujiOverlay');
   const omikujiRank = document.getElementById('omikujiRank');
@@ -448,7 +447,6 @@
   let guideClueKey = null;
   let guideClueTimer = null;
   let consecutiveCastFails = 0;
-  let activePeekYokai = null;
   let pawSaveNoticeLeft = null;
   let homeIdleTimer = null;
   let isCatDozing = false;
@@ -6497,53 +6495,6 @@
     }));
   }
 
-  // ---------- 5. 已收服小妖怪客串探頭 ----------
-  function updateHomeYokaiPeek() {
-    if (!homeYokaiPeek) return;
-    const sealed = Array.from(getSealedYokaiIds());
-    const today = getTodayKey();
-    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '', peekDate: '', peekCount: 0 };
-    if (meta.cat.peekDate !== today) {
-      meta.cat.peekDate = today;
-      meta.cat.peekCount = 0;
-    }
-    const candidates = ['kappa', 'zashiki', 'chochin', 'kasa', 'tanuki', 'nekomata']
-      .filter((id) => sealed.includes(id) && YOKAI_BY_ID[id] && YOKAI_BY_ID[id].img)
-      .concat(sealed.filter((id) => YOKAI_BY_ID[id] && YOKAI_BY_ID[id].img));
-    const unique = Array.from(new Set(candidates));
-    const shouldShow = unique.length > 0 && meta.cat.peekCount < 3 && (meta.cat.peekCount === 0 || Math.random() < 0.5);
-    if (!shouldShow) {
-      activePeekYokai = null;
-      homeYokaiPeek.classList.add('hidden');
-      return;
-    }
-    const pickId = unique[Math.floor(Math.random() * unique.length)];
-    const y = YOKAI_BY_ID[pickId];
-    activePeekYokai = y;
-    homeYokaiPeek.innerHTML = `<img src="${y.img}" alt="${y.name}" />`;
-    homeYokaiPeek.setAttribute('aria-label', y.name);
-    homeYokaiPeek.classList.remove('hidden');
-  }
-
-  if (homeYokaiPeek) {
-    homeYokaiPeek.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!activePeekYokai) return;
-      const y = activePeekYokai;
-      activePeekYokai = null;
-      homeYokaiPeek.classList.add('hidden');
-      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '', peekDate: '', peekCount: 0 };
-      meta.cat.peekDate = getTodayKey();
-      meta.cat.peekCount = (meta.cat.peekCount || 0) + 1;
-      meta.magatama += 3;
-      saveMeta();
-      updateHomeUI();
-      if (Audio && Audio.playSafe) Audio.playSafe();
-      spawnCatFloatIcon('+3✦', homeYokaiPeek);
-      showHomeCatLine(`「喂！${y.name}，別從書櫃後面偷看本貓的柴魚片！（撿回勾玉 +3）」`);
-    });
-  }
-
   // ---------- 6. 每日百鬼御神籤 ----------
   const OMIKUJI_POOL = [
     {
@@ -7940,7 +7891,6 @@
     closeNightResult();
     document.body.classList.remove('purified-mode');
     updateHomeUI();
-    updateHomeYokaiPeek();
     updateHomeCatBubble(false);
     setSumimaruMood('happy', 1300, 'home');
     if (Audio && typeof Audio.setBgmTrack === 'function') {
