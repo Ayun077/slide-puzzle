@@ -1265,7 +1265,7 @@ html[data-lang="en"] .draft-txt strong { font-size: 13px; }
 html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-size: 12px; line-height: 1.3; }
 .draft-footer { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
 .draft-cash { display: inline-flex; align-items: center; gap: 5px; font-size: 17px; font-weight: 900; color: #f0d078; }
-.draft-reroll { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-family: inherit; font-size: 15px; font-weight: 900; color: #f3e6cb; background: #3b2114; border: 2px solid #c9973b; border-radius: 22px; cursor: pointer; }
+.draft-reroll { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-family: inherit; font-size: 15px; font-weight: 900; color: #f3e6cb; background: #3b2114; border: 2px solid #c9973b; border-radius: 4px; cursor: pointer; }
 .draft-reroll b { color: #f0d078; }
 .draft-reroll:active:not(:disabled) { transform: translateY(2px); }
 .draft-reroll:disabled { opacity: 0.45; cursor: default; }
@@ -1312,80 +1312,80 @@ html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-si
   border: none;
   box-shadow: 0 0 0 9999px rgba(14, 8, 5, 0.78);
 }
+/* 導覽卡：跟其他說明紙同一套（米色紙＋墨線＋落地陰影），小三角指向亮起來的地方 */
 .tour-card {
   position: fixed;
-  width: min(340px, calc(100vw - 24px));
-  background: linear-gradient(180deg, #fbf4e4, #efe0be);
-  border: 2.5px solid #3a2618;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), inset 0 0 0 2px #c9973b;
-  padding: 12px 14px;
+  width: min(300px, calc(100vw - 24px));
+  background: #f7ebd2;
+  border: 3px solid #241912;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #d9ae55, 0 5px 0 #160e0a, 0 12px 26px rgba(0, 0, 0, 0.5);
+  padding: 11px 14px 12px;
   color: #241912;
   z-index: 960;
   transition: left 0.24s ease, top 0.24s ease;
 }
+.tour-card.below::before, .tour-card.above::before, .tour-card.below::after, .tour-card.above::after {
+  content: '';
+  position: absolute;
+  border: solid transparent;
+}
+/* 外層墨色三角＋內層紙色三角：在深色木頭上也看得到 */
+.tour-card.below::before, .tour-card.above::before { left: calc(var(--arrow-x, 50%) - 13px); border-width: 13px; }
+.tour-card.below::after, .tour-card.above::after { left: calc(var(--arrow-x, 50%) - 9px); border-width: 9px; }
+.tour-card.below::before { top: -27px; border-bottom-color: #241912; }
+.tour-card.below::after { top: -18px; border-bottom-color: #f7ebd2; }
+.tour-card.above::before { bottom: -27px; border-top-color: #241912; }
+.tour-card.above::after { bottom: -18px; border-top-color: #f7ebd2; }
 .tour-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 .tour-tag {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
-  color: #fff8ea;
-  background: var(--crimson);
-  border: 1px solid #f0d078;
-  padding: 1px 7px;
+  color: #8a6a3c;
+  letter-spacing: 0.08em;
 }
 .tour-title {
   margin: 0 0 6px;
-  font-size: 15.5px;
+  font-size: 19px;
   font-weight: 900;
-  color: var(--crimson);
+  line-height: 1.3;
+  color: #241912;
   font-family: var(--font-display);
 }
 .tour-body {
   margin: 0 0 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #3a2618;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: #3d2c20;
   font-family: var(--font-body);
 }
 .tour-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
 }
-.tour-dots {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-.tour-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #c7b28e;
-  border: 1px solid #5c3f29;
-}
-.tour-dot.active {
-  background: var(--crimson);
-  border-color: #241912;
-  transform: scale(1.2);
-}
+.tour-dots { display: none; }
 .tour-next-btn {
-  font-family: inherit;
+  font-family: var(--font-display);
   font-weight: 900;
-  font-size: 12px;
-  padding: 6px 14px;
-  border: 2px solid #241912;
-  background: linear-gradient(180deg, #b8332a, #8a2019);
-  color: #fff8ea;
+  font-size: 16px;
+  padding: 7px 22px;
+  border: 3px solid #160e0a;
+  border-radius: 4px;
+  background: #a5332a;
+  color: #fff3dc;
   cursor: pointer;
-  box-shadow: 0 2px 0 #3a2618;
+  box-shadow: inset 0 0 0 1px #f0d078, 0 3px 0 #160e0a;
 }
+.tour-next-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px #f0d078, 0 1px 0 #160e0a; }
 .tour-next-btn:hover { filter: brightness(1.1); }
 
 /* Lively Japan Map SVG Animations */
@@ -3429,11 +3429,12 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .show-actions.ads + .show-actions { margin-top: 16px; }
 .show-btn {
   flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 0 10px; font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1.15;
-  color: #fff3dc; background: #b8332a; border: 2px solid #f0d078; border-radius: 24px; box-shadow: 0 4px 0 #160e0a; cursor: pointer;
+  color: #fff3dc; background: #b8332a; border: 3px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #f0d078, 0 4px 0 #160e0a; cursor: pointer;
 }
 .show-btn.hidden { display: none; }
-.show-btn.ghost { color: #f3e6cb; background: #3b2114; border-color: #c9973b; }
-.show-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #160e0a; }
+.show-btn.ghost { color: #2a1a10; background: #e6d3ab; border-color: #2a1a10; box-shadow: 0 4px 0 #160e0a, 0 6px 9px rgba(0, 0, 0, 0.3); }
+.show-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #f0d078, 0 1px 0 #160e0a; }
+.show-btn.ghost:active:not(:disabled) { box-shadow: 0 1px 0 #160e0a; }
 .show-btn:disabled { opacity: 0.5; cursor: default; }
 .show-btn .ui-ico { width: 20px; height: 20px; }
 html[data-lang="en"] .show-btn, html[data-lang="ja"] .show-btn { font-size: 15px; }
@@ -3456,7 +3457,7 @@ html[data-lang="en"] .demo-say { font-size: 18px; }
 .guide-tabs button.on { color: #f0d078; border-color: #f0d078; }
 #guideCards .demo-paper { min-height: 262px; touch-action: pan-y; }
 .guide-nav { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 18px; color: #f0d078; font-size: 17px; font-weight: 900; }
-.guide-nav button { width: 48px; height: 44px; font-family: inherit; font-size: 28px; font-weight: 900; line-height: 1; color: #f0d078; background: #3b2114; border: 2px solid #c9973b; border-radius: 22px; cursor: pointer; }
+.guide-nav button { width: 48px; height: 44px; font-family: inherit; font-size: 28px; font-weight: 900; line-height: 1; color: #f0d078; background: #3b2114; border: 2px solid #c9973b; border-radius: 4px; cursor: pointer; }
 .guide-nav span { min-width: 64px; }
 .guide-nav + .show-actions, #guideCards + .show-actions { margin-top: 16px; }
 .part-top { display: flex; align-items: center; gap: 12px; min-height: 124px; padding: 8px; text-align: left; background: repeating-conic-gradient(from 0deg at 18% 50%, #efdcb2 0 9deg, #e6cf9e 9deg 18deg); }
@@ -3699,7 +3700,7 @@ html[data-lang="en"] .kx-sign h3 { font-size: 18px; letter-spacing: 0; }
 .kx-acc.linked .ui-ico { color: #1c5e48; }
 
 .kx-price { display: inline-block; padding: 2px 7px; font-family: var(--font-body); font-size: 13.5px; font-weight: 900; line-height: 1.35; white-space: nowrap; color: #fff3dc; background: #b8332a; border: 1.5px solid #f0d078; border-radius: 12px; }
-.kx-price.big { align-self: center; padding: 6px 20px; font-size: 17px; border-width: 2px; border-radius: 20px; box-shadow: 0 3px 0 #160e0a; }
+.kx-price.big { align-self: center; padding: 6px 20px; font-size: 17px; border-width: 2px; border-radius: 4px; box-shadow: 0 3px 0 #160e0a; }
 
 /* 新手包：紅包袱 */
 .kx-hero { position: relative; display: flex; flex-direction: column; gap: 9px; padding: 9px 9px 12px; font: inherit; color: #fff3dc; cursor: pointer; background: repeating-conic-gradient(from 0deg at 50% 60%, #a5332a 0 10deg, #b4433a 10deg 20deg); border: 3px solid #160e0a; border-radius: 6px; box-shadow: inset 0 0 0 2px #f0d078, 0 4px 0 #160e0a; }
@@ -4808,6 +4809,27 @@ html[data-lang="en"] .score-stamp .hanko-seal:not(.seal-win) { font-size: 19px; 
 .ms-relics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
 .ms-relics canvas { display: block; width: 48px; height: 48px; margin: 0 auto 3px; }
 .ms-relics b { font-size: 13px; font-weight: 900; line-height: 1.25; }
+.ms-ladder { margin: 11px 0 0; padding: 0; list-style: none; border-top: 2px solid #241912; }
+.ms-ladder li { display: grid; grid-template-columns: 10px 1fr 44px 58px 48px; align-items: center; gap: 8px; min-height: 30px; padding: 0 6px; border-bottom: 1px solid #cdb587; }
+.ms-ladder li.cur { background: #f0d078; box-shadow: inset 3px 0 0 #a5332a; }
+.ms-ladder i { width: 10px; height: 18px; border: 1.5px solid #241912; }
+.ms-ladder b { font-size: 15px; font-weight: 900; }
+.ms-ladder small { font-size: 13px; font-weight: 700; color: #6b5139; text-align: right; }
+.ms-ladder em { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 900; font-style: normal; }
+.ms-ladder em .ui-ico { width: 14px; height: 14px; }
+.ms-ladder span { font-size: 12px; font-weight: 900; color: #a5332a; text-align: right; }
+.season-tags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.season-tags span { padding: 5px 2px; font-size: 14px; font-weight: 900; text-align: center; background: #ecd092; }
+.season-slip .season-tags + p { margin-top: 8px; font-size: 13px; color: #6b5139; }
+.ms-flow-head { margin-top: 12px; font-size: 15px; font-weight: 900; text-align: center; }
+.ms-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 6px 0 0; padding: 0; list-style: none; counter-reset: none; }
+.ms-flow li { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; background: #ecd092; }
+.ms-flow li + li::before { content: '›'; position: absolute; left: -12px; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 900; color: #8a6a3c; }
+.ms-flow b { display: grid; place-items: center; width: 22px; height: 22px; font-size: 13px; color: #fff3dc; background: #a5332a; border-radius: 50%; }
+.ms-flow span { font-size: 13px; font-weight: 900; line-height: 1.2; text-align: center; }
+.ms-goods > span { padding: 7px 3px 6px; background: #f7ebd2; border: 2px solid #241912; box-shadow: inset 0 0 0 1px #d9ae55; }
+.ms-goods canvas, .ms-goods .kx-seal { width: 54px; height: 54px; margin: 0 auto 3px; }
+.ms-goods b { display: block; font-size: 14px; }
 .ms-goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 12px; text-align: center; }
 .ms-goals span { padding: 5px 2px 6px; background: #ecd092; }
 .ms-goals b { display: block; font-size: 18px; font-weight: 900; line-height: 1.3; }
@@ -5471,7 +5493,7 @@ html[data-lang="en"] .shout-list button { font-size: 16px; }
 .shout-mute.off { color: #f0a08c; }
 .mech-right-btns { display: flex; gap: 6px; }
 .shout-btn:disabled { filter: brightness(0.6) saturate(0.5); }
-.shout-chip { display: flex; align-items: center; gap: 6px; min-height: 42px; margin: 4px auto 0; padding: 3px 16px 5px; font-family: var(--font-display); font-size: 17px; font-weight: 900; color: #241912; background: #e8bd55; border: 2px solid #160e0a; border-radius: 21px; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+.shout-chip { display: flex; align-items: center; gap: 6px; min-height: 42px; margin: 4px auto 0; padding: 3px 16px 5px; font-family: var(--font-display); font-size: 17px; font-weight: 900; color: #241912; background: #e8bd55; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
 .shout-chip .ui-ico { width: 22px; height: 22px; }
 .shout-chip.hidden { display: none; }
 @media (prefers-reduced-motion: reduce) { .shout-say { animation: shoutOut 0.25s 2.5s forwards; } }
@@ -5580,3 +5602,4 @@ html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { displa
 
 /* ---- 單機球速切換：跟「連」並排的頁籤，燈亮＝1.5 倍速 ---- */
 .auto-fire-btn.speed-tab { right: 54px; }
+

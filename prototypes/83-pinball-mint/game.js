@@ -1418,6 +1418,21 @@
     for (let i = 0; i < AD_TV.perDay; i++) { c.fillStyle = i < left ? '#ffd94a' : '#4a2c18'; c.beginPath(); c.arc(97, 36 + i * 15, 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
     c.restore();
   }
+  function openGemShort(need) {
+    if (adTvOn() && adTvLeft() > 0) { openAdTv(need); return; }
+    // 無畫面測試沒有彈窗可開，留一行提示就好
+    if (globalThis.__SHOWA_HEADLESS) { walletToast(L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`)); return; }
+    openModeSheet({
+      title: L('金錠不夠', '金塊不足', 'Not enough ingots'), draw: cv => drawModeIcon(cv, 'ingot'),
+      sheet: () => ({
+        lead: L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`),
+        buttons: [
+          { label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), onClick: () => startStage(0, 'campaign') },
+          { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }
+        ]
+      })
+    });
+  }
   function openAdTv(need) {
     const left = adTvLeft(), n = adTvReward();
     openDemoPaper({
@@ -7181,9 +7196,7 @@
           if (stUnlocked) btn.addEventListener('click', e => {
             e.stopPropagation();
             if (!canAfford) {
-              if (adTvOn() && adTvLeft() > 0) { openAdTv(fee - save.gems); return; }
-              walletToast(L(`金錠不足（需 ${fee}），請先打免費第壹關賺門票`, `金塊不足（${fee}必要）— 第壱関で稼げます`, `Need ${fee} ingots — play Stage 1 free`));
-              return;
+              openGemShort(fee - save.gems); return;
             }
             startStage(st.id, 'campaign');
           });
@@ -7637,7 +7650,8 @@
     seasonShow(L('季末獎', '季末賞', 'Season prizes'),
       `<ol class="season-list"><li><b>${L('名人以上', '名人以上', 'Master+')}</b><canvas width="168" height="168" data-crest="m_${mm}"></canvas></li>` +
       `<li><b>${L('二等以上', '二等以上', '2nd Class+')}</b>${t(2)}</li><li><b>${L('前 10 名', '10位以内', 'Top 10')}</b>${t(8)}</li><li><b>${L('第 1 名', '1位', '#1')}</b>${t(9)}</li></ol>` +
-      `<p>${L('看本季到過的最高位階，打滿 5 場才算。每月 1 日換季，積分往 1000 拉近一半。前 10 名要有 20 人打滿 5 場才頒。', '今季の最高位で決まり、5戦以上が対象。毎月1日に切替、点数は1000へ半分戻る。10位以内は、5戦した人が20人以上の季のみ。', 'Based on your best tier this season; 5 matches needed. Resets on the 1st, ratings move halfway to 1000. Top 10 awarded only when 20+ players finish 5 matches.')}</p>`,
+      `<div class="season-tags"><span>${L('打滿 5 場', '5戦以上', '5+ matches')}</span><span>${L('看最高位階', '最高位で判定', 'Best tier')}</span><span>${L('每月 1 日換季', '毎月1日切替', 'New on the 1st')}</span></div>` +
+      `<p>${L('換季時積分往 1000 拉回一半・前 10 名要 20 人以上參賽才頒', '切替時は1000へ半分戻る・10位以内は参加20人以上で授与', 'Ratings move halfway to 1000 · top 10 needs 20+ players')}</p>`,
       L('知道了', '了解', 'OK'));
   }
   // 換季後第一次查到上一季結果：名次＋拿到的外觀，只出現一次
@@ -8337,7 +8351,7 @@
       })
     });
     modeSheetEl.querySelectorAll('.tier-row:not([disabled])').forEach(b => b.addEventListener('click', () => {
-      if (save.gems < fee) { walletToast(L(`金錠不足（入場要 ${fee}）`, `金塊不足（入場料 ${fee}）`, `Need ${fee} ingots to enter`)); return; }
+      if (save.gems < fee) { const need = fee - save.gems; closeModeSheet(); openGemShort(need); return; }
       closeModeSheet();
       startStage(st.id, 'campaign', false, { tier: Number(b.dataset.tier) });
     }));
@@ -8364,6 +8378,8 @@
         <div class="ms-top"><canvas width="216" height="216"></canvas><div>${badge ? `<b class="ms-badge${t.jade ? ' jade' : ''}">${escHtml(badge)}</b>` : ''}${lead ? `<div class="ms-lead">${lead}</div>` : ''}${d.story ? `<div class="ms-lead ms-story">${escHtml(d.story)}</div>` : ''}</div></div>
         ${d.facts ? `<dl class="ms-facts">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
         ${d.relics ? `<div class="ms-relics">${d.relics.map(id => `<span><canvas width="144" height="144" data-relic="${id}"></canvas><b>${escHtml(T(RELICS.find(r => r.id === id), 'name'))}</b></span>`).join('')}</div>` : ''}
+        ${d.html || ''}
+        ${d.goods ? `<div class="ms-relics ms-goods">${d.goods.map((g, i) => `<span>${g.html || `<canvas width="144" height="144" data-good="${i}"></canvas>`}<b>${g.label}</b></span>`).join('')}</div>` : ''}
         ${d.goals ? `<div class="ms-goals">${d.goals}</div>` : ''}
         ${info.length ? `<div class="ms-lines">${info.map(x => `<div>${x}</div>`).join('')}</div>` : ''}
         ${d.rules ? `<details class="ms-rules"><summary>${L('規則', 'ルール', 'Rules')}</summary>${tipsHtml(d.rules)}</details>` : ''}
@@ -8372,6 +8388,7 @@
     if (hc) { if (t.draw) t.draw(hc); else drawTileIcon(hc, t.icon); } // t.draw：自己畫圖示（儲值回饋用）
     body.querySelectorAll('[data-kit]').forEach(drawKitIcon);
     body.querySelectorAll('[data-relic]').forEach(cv => drawRelicIcon(cv.getContext('2d'), cv.dataset.relic, 72, 72, 56));
+    body.querySelectorAll('[data-good]').forEach(cv => d.goods[cv.dataset.good].draw(cv));
     const bind = (btn, b) => {
       btn.type = 'button';
       btn.disabled = !!b.disabled;
@@ -8473,7 +8490,7 @@
             ],
             relics: wk.relics,
             goals: wk.tiers.map((t, i) => `<span class="${i < ws.got ? 'done' : ''}"><b>$${t.toLocaleString()}</b><small>${i < ws.got ? L('已領', '受取済', 'Claimed') : `<i class="pu ingot"></i>+${WEEK_REWARDS[i]}`}</small></span>`).join(''),
-            rules: L('免入場費，不限次數\n固定打五波，比總營收\n盤面、彈珠、改造人人相同；自己的強化、御守、名物不算\n三段目標，每週各領一次金錠\n星期一零點（台灣時間）換台，前 10 名有頭銜', '入場料なし、回数制限なし\n5波固定、合計売上で勝負\n盤面・玉・改造は全員同じ。自分の強化・御守・名物は無効\n目標3段、毎週1回ずつ受取\n月曜0時（台湾時間）に更新、上位10名に称号', 'Free entry, unlimited tries\nAlways five waves; total cash is your score\nSame board, marble and upgrades for all; your own boosts do not apply\nThree goals, each pays once a week\nResets Monday 00:00 Taiwan time; top 10 earn titles'),
+            rules: L('打五波比總營收・免費不限次\n人人同盤同珠，自己的強化不算\n週一換台・前 10 名有頭銜', '5波の合計売上・無料で何度でも\n全員同じ盤と玉、自分の強化は無効\n月曜更新・上位10名に称号', 'Five waves, total cash · free, unlimited\nSame board and marble for all; your boosts are off\nNew table Monday · top 10 get titles'),
             buttons: [
               { label: L('開打', '挑戦する', 'Play'), onClick: () => startStage(wk.stage.id, 'weekly') },
               { label: L('看排行', '番付を見る', 'Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'weekly'; renderHub(); } }
@@ -8508,7 +8525,7 @@
             rules: L('無限波次：每 3 波換盤面並加贈小物，每 4 波出現首領詞綴。', '無限ウェーブ：3波ごとに盤面変更と縁起物、4波ごとにボス規則。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
             buttons: eCan
               ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => startStage(0, 'endless') }]
-              : [{ label: L(`金錠不足（需 ${eFee}）`, `金塊不足（${eFee}）`, `Need ${eFee}`), disabled: true, cls: 'secondary' }, { label: L('去兌換', '両替所へ', 'Get Ingots'), onClick: goShop }]
+              : [{ label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), sub: L(`還差 ${eFee - save.gems} 錠`, `あと ${eFee - save.gems}`, `${eFee - save.gems} short`), onClick: () => startStage(0, 'campaign') }, { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }]
           })
         }
       ].filter(Boolean));
@@ -8532,9 +8549,13 @@
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
-    const vsRules = L('三回合兩勝，比每回合營收\n每回合有一個事件，雙方都受影響\n流程：選彈珠 → 輪流挑零件 → 輪流擺 → 同時發射\n每顆珠限時 5 秒\n撞到對手零件要付過路費\n用 3 顆不同的珠撞到，就把它搶過來\n零件放虛線圈的洞，拉桿停在金色區就會打中：營收 x1.15～1.35',
-      '3回戦2本先取、各回の売上で勝負\n毎回イベント1つ、両者に適用\n玉選び → ドラフト → 交互に配置 → 同時発射\n1球5秒以内\n相手の部品に当たると通行料\n別々の玉で3回当てると奪取\n点線の穴に置き、金色ゾーンで離すと命中：x1.15〜1.35',
-      'Best of 3, highest cash wins each round\nOne shared event per round\nPick a marble → draft parts → place in turn → fire together\n5 seconds per ball\nHitting a rival part costs a toll\nHit it with 3 different balls to steal it\nPlace parts in dashed holes and release in gold to hit them: x1.15-1.35');
+    const vsRules = L('每回合一個事件，雙方都受影響\n每顆珠限時 5 秒\n撞到對手零件付過路費・不同的 3 顆撞到就搶走\n零件放虛線圈、拉桿停金色區：營收 ×1.15～1.35',
+      '毎回イベント1つ、両者に適用\n1球5秒以内\n相手の部品に当たると通行料・別々の玉で3回で奪取\n点線の穴に置き金色ゾーンで離す：×1.15〜1.35',
+      'One shared event per round\n5 seconds per ball\nHitting a rival part costs a toll; 3 different balls steal it\nDashed hole + gold zone: x1.15-1.35');
+    // 對戰流程四格（三回合兩勝寫在上面一行），規則其餘留在摺疊區
+    const vsFlow = `<div class="ms-flow-head">${L('三回合兩勝・比每回合營收', '3回戦2本先取・各回の売上', 'Best of 3 · cash per round')}</div><ol class="ms-flow">${[
+      L('選珠', '玉選び', 'Marble'), L('挑零件', 'ドラフト', 'Draft'), L('輪流擺', '交互に配置', 'Place'), L('同時發射', '同時発射', 'Fire')
+    ].map((t, i) => `<li><b>${i + 1}</b><span>${t}</span></li>`).join('')}</ol>`;
     const tiles = [
       {
         icon: 'bot', title: L('店內師傅', '店の師匠', 'House Masters'),
@@ -8542,10 +8563,10 @@
         badge: totalBotWins ? L(`勝 ${totalBotWins}`, `${totalBotWins}勝`, `${totalBotWins} W`) : '',
         sheet: () => ({
           lead: L('挑一位師傅', '師匠を選ぶ', 'Pick a master'),
-          rules: L('見習：常漏放零件，適合熟悉規則\n熟手：會挑好零件\n名人：把零件放在最熱的孔\n師範：幾乎拉拉正中，贏名人一場後開放', '見習い・熟練・名人・師範の順に強くなります。師範は名人に1勝で解放。', 'Apprentice → Journeyman → Master → Grandmaster (beat the Master to unlock).'),
           tags: Object.keys(VS_BOT_LEVELS).filter(k => !VS_BOT_LEVELS[k].hidden).map(k => ({
             label: L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en),
-            sub: vsBotUnlocked(k) ? L(`勝 ${bw[k] || 0}`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`) : L('先贏名人', '名人に1勝', 'Beat Master'),
+            // 木牌小字：特點＋勝場（師範沒開放時寫怎麼開）
+            sub: vsBotUnlocked(k) ? `${L(...VS_BOT_TRAIT[k])}・${L(`勝 ${bw[k] || 0}`, `${bw[k] || 0}勝`, `${bw[k] || 0}W`)}` : L('先贏名人', '名人に1勝', 'Beat Master'),
             cls: k === 'skilled' ? 'primary' : 'secondary',
             disabled: !vsBotUnlocked(k),
             onClick: () => startVersus(null, null, k, [vsMyLoadout(), []], [vsMySouls(), {}])
@@ -8557,6 +8578,7 @@
         tag: L('一台機台兩人搶孔', '一台を二人で', 'Two players, one cabinet'),
         sheet: () => ({
           lead: L('各按自己那邊的拉桿', '自分の側のレバーを引く', 'Each pulls their own lever'),
+          html: vsFlow,
           rules: vsRules + L('\n鍵盤：紅 F／藍 J', '\nキーボード：赤F／青J', '\nKeyboard: Red F / Blue J'),
           buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => startVersus(null, null, null, null, [vsMySouls(), vsMySouls()]) }]
         })
@@ -8567,9 +8589,10 @@
         badge: netOk ? '' : L('準備中', '準備中', 'Soon'), dim: !netOk,
         sheet: () => ({
           lead: L('找對手，或用房號約朋友', '相手を探す、または部屋番号で友達と', 'Find a rival, or meet a friend by room code'),
+          html: vsFlow,
           rules: vsRules,
           buttons: [netOk && !ladderCanPayFee()
-            ? { label: L(`金錠不足（入場費 ${ladderMyFee()} 錠）`, `金塊不足（入場料 ${ladderMyFee()}）`, `Need ${ladderMyFee()} ingots to enter`), disabled: true, cls: 'secondary' }
+            ? { label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), sub: L(`入場費還差 ${ladderMyFee() - save.gems} 錠`, `入場料あと ${ladderMyFee() - save.gems}`, `${ladderMyFee() - save.gems} short for entry`), onClick: () => startStage(0, 'campaign') }
             : netOk
             ? { label: L('找對手', '相手を探す', 'Find a rival'), sub: ladderMyFee() ? (ladderFeeByKoban(ladderMyFee()) ? L(`排位入場費 ${feeInKoban(ladderMyFee())} 御用金`, `入場料 御用金 ${feeInKoban(ladderMyFee())}`, `Entry fee ${feeInKoban(ladderMyFee())} Koban`) : L(`排位入場費 ${ladderMyFee()} 錠`, `入場料 ${ladderMyFee()}`, `Entry fee ${ladderMyFee()}`)) : '', onClick: () => seekStart() }
             : { label: L('連線伺服器尚未設定', 'サーバー未設定', 'Server not configured'), disabled: true, cls: 'secondary' }]
@@ -8591,7 +8614,7 @@
         sheet: () => ({
           lead: ranked ? L(`${lad.rating} 分`, `${lad.rating} 点`, `${lad.rating} pts`) : L('打一場線上對戰就上榜', 'オンライン対戦1戦で番付入り', 'Play one online match to get ranked'),
           facts: ranked ? [[L('戰績', '戦績', 'Record'), L(`${lad.games} 場 ${lad.wins} 勝`, `${lad.games}戦 ${lad.wins}勝`, `${lad.wins} of ${lad.games} won`)]] : null,
-          rules: L(`贏加分、輸扣分\n階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長\n二等起每場要入場費（${LADDER_FEES.filter(x => x).join('／')} 錠）\n一等起，升階送專屬珠紋與落款`, '勝てば加点、負ければ減点。', 'Win to gain, lose to drop. Tiers rise with rating.'),
+          html: ladderTierHtml(ranked ? lad.rating : null),
           buttons: [{ label: L('看排行榜', '番付を見る', 'View Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'ladder'; renderHub(); } }]
         })
       });
@@ -8693,7 +8716,7 @@
   // 一檔回饋的顯示資料：{ kind, name, draw(cv), lines }
   function spendRewardInfo(t) {
     const blank = cv => { const c = cv.getContext('2d'); const s = cv.width / 48; c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 48, 48); return c; };
-    const only = L('商店買不到，只有累計好禮拿得到。', 'ショップでは買えない、特典限定。', 'Not sold anywhere; milestone gift only.');
+    const only = ''; // 「商店買不到」那行拿掉了：格子本身就在累計好禮裡
     if (t.charm) {
       const ch = VS_CHARMS[t.charm];
       return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))] };
@@ -8779,7 +8802,7 @@
       cell.addEventListener('click', () => openModeSheet({
         draw: info.draw, title, badge: own ? L('已拿到', '入手済み', 'Owned') : at(t), jade: own,
         sheet: () => ({
-          info: info.lines.concat(own ? [] : [`<span class="ms-note">${escHtml(t.spend
+          info: info.lines.filter(Boolean).concat(own ? [] : [`<span class="ms-note">${escHtml(t.spend
             ? L(`累計儲值滿 ${money(t.spend)} 自動送。`, `累計 ${money(t.spend)} で進呈。`, `Granted at ${money(t.spend)} total top-up.`)
             : L('新手包附贈。', '初心者パックに付属。', 'Comes with the Starter Pack.'))}</span>`]),
           buttons: tryBtn
@@ -8863,6 +8886,13 @@
       ps.f = ps.f.filter(i => !PASS_GOLD_FREE.includes(i)).concat(claimed('f'));
     }
     piggyState().n = w.piggy;
+    // 破冰包的金錠（單機用，伺服器不管金錠）：第一次看到珠紋到手就發
+    if (w.owned.includes('crest:icebreaker') && !save.iceGems) {
+      save.iceGems = true;
+      save.gems += SHOP_ICEBREAKER.gems;
+      if (hubGemsEl) hubGemsEl.textContent = save.gems;
+      walletToast(L(`破冰包：金錠 +${SHOP_ICEBREAKER.gems}`, `初回パック：金塊 +${SHOP_ICEBREAKER.gems}`, `First-Buy Pack: +${SHOP_ICEBREAKER.gems} ingots`));
+    }
     persist();
     updateHubKoban();
   }
@@ -9316,15 +9346,19 @@
     rule.setAttribute('aria-label', L('規則', 'ルール', 'Rules'));
     rule.addEventListener('click', () => openModeSheet({
       icon: 'pass', title: L('賽季通行證', 'シーズンパス', 'Season Pass'), badge: `NT$${PASS.price}`,
-      sheet: () => ({ info: [
-        L(`每 ${PASS.step} 點升一階，共 ${N} 階。白底免費、金底付費`, `${PASS.step} ごとに1段で印をひとつ、全${N}段。白は無料、金は有料ライン。`, `One stamp per ${PASS.step} points, ${N} tiers. White rows are free, gold rows are the paid track.`),
-        tipsHtml(L(
-          `線上對戰：贏 +${PASS.onlineWin}、輸 +${PASS.onlineLose}\n贏店內師傅 +${PASS.botWin}\n闖關：首次 +${PASS.firstClear}、重打 +${PASS.reClear}\n每日番付第一次完納 +${PASS.daily}\n無盡每波 +${PASS.endlessWave}（一場最多 +${PASS.endlessCap}）\n手帖懸賞每個 +${PASS.quest}`,
-          `オンライン対戦：勝ち +${PASS.onlineWin}、負け +${PASS.onlineLose}\n師匠に勝利 +${PASS.botWin}\nステージ：初回 +${PASS.firstClear}、再クリア +${PASS.reClear}\n日替わり初完納 +${PASS.daily}\n無限1波 +${PASS.endlessWave}（最大 +${PASS.endlessCap}）\n手帖の懸賞1件 +${PASS.quest}`,
-          `Online versus: win +${PASS.onlineWin}, loss +${PASS.onlineLose}\nBeat a house master +${PASS.botWin}\nStages: first clear +${PASS.firstClear}, repeat +${PASS.reClear}\nFirst daily clear +${PASS.daily}\nEndless: +${PASS.endlessWave} per wave (max +${PASS.endlessCap})\nEach quest +${PASS.quest}`)),
-        L(`付費線 NT$${PASS.price}：每階多領一份，滿階送當月頭銜「${titleIt.zh}」`, `無料ラインは毎段金塊。有料ライン（NT$${PASS.price}）は追加報酬と今月限定称号「${titleIt.ja}」。`, `The free track pays ingots every tier. The paid track (NT$${PASS.price}) adds a second reward per tier and this month's exclusive title.`),
-        L('每月 1 日重新計算，已領的不收回', '毎月1日にリセット。受け取った報酬は残ります。', 'Resets on the 1st of each month. Claimed rewards are kept.')
-      ] })
+      // 拿點方式畫成點數格（大字是點數、小字是做什麼），不再列成一張表
+      sheet: () => ({
+        lead: L(`${PASS.step} 點升一階・共 ${N} 階`, `${PASS.step}点で1段・全${N}段`, `${PASS.step} pts per tier · ${N} tiers`),
+        goals: [
+          [PASS.onlineWin, L('對戰贏', '対戦勝ち', 'Versus win')], [PASS.onlineLose, L('對戰輸', '対戦負け', 'Versus loss')], [PASS.botWin, L('贏師傅', '師匠に勝つ', 'Beat master')],
+          [PASS.firstClear, L('首次過關', '初クリア', 'First clear')], [PASS.reClear, L('重打過關', '再クリア', 'Replay')], [PASS.daily, L('每日番付', '日替わり', 'Daily')],
+          [PASS.quest, L('懸賞一張', '懸賞1件', 'Quest')], [PASS.endlessWave, L(`無盡每波≤${PASS.endlessCap}`, `無限1波≤${PASS.endlessCap}`, `Endless/wave ≤${PASS.endlessCap}`)]
+        ].map(([n, k]) => `<span><b>+${n}</b><small>${k}</small></span>`).join(''),
+        info: [
+          L(`付費線 NT$${PASS.price}：每階多一份＋頭銜「${titleIt.zh}」`, `有料 NT$${PASS.price}：毎段追加＋称号「${titleIt.ja}」`, `Paid NT$${PASS.price}: extra per tier + title`),
+          `<span class="ms-note">${L('每月 1 日重算・已領的不收回', '毎月1日リセット・受取済みは残る', 'Resets on the 1st · claims kept')}</span>`
+        ]
+      })
     }));
     card.querySelector('.pass-head').appendChild(rule);
     const buy = document.createElement('button');
@@ -9787,8 +9821,9 @@
   // 估價（御用金）：使用者定整包約 NT$600 → 御守 600＋落款 1,200（加上 1,500 御用金共 3,300）。
   // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$600、75% OFF。
   const SHOP_STARTER = { n: 1500, price: 150, charmVal: 600, sealVal: 1200 };
-  // 破冰包（NT$30，限購一次）：御用金 300＋限定珠紋「初陣櫻」（估價照一般珠紋 800）
-  const SHOP_ICEBREAKER = { n: 300, price: 30, crestVal: 800 };
+  // 破冰包（NT$30，限購一次）：御用金 300＋限定珠紋「初陣櫻」（估價照一般珠紋 800）＋金錠 1,500（單機用）
+  // 金錠不經伺服器：手機同步看到 crest:icebreaker 時發一次（save.iceGems 記著，見 walletApply）
+  const SHOP_ICEBREAKER = { n: 300, price: 30, crestVal: 800, gems: 1500 };
   const LINK_BONUS = 50; // 綁定 Google 送的御用金（伺服器 sp_link_bonus，每個帳號一次）
   // ---------- Google Play 帳單（cordova-plugin-purchase，掛在 window.CdvPurchase）----------
   // 流程：手機付完款拿到 purchaseToken → sp_purchase_claim 記成待查證 → 查證伺服器拿 Google Play
@@ -9891,7 +9926,8 @@
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
   function shopNeedsLink() { return netHasServer() && !authLinked(); }
   // 付費品項的說明頁。productId 要在 IAP_PRODUCTS 裡；nt 是沒接到商店時的備援價格。
-  function shopPaidSheet(lines, nt, productId) {
+  // goods：內容物圖示列（{ draw(canvas) 或 html, label }），有圖就不用再把品項寫成一長句
+  function shopPaidSheet(lines, nt, productId, goods) {
     return () => {
       const warn = shopNeedsLink();
       const price = iapPriceLabel(productId, nt);
@@ -9901,11 +9937,12 @@
             disabled: !!iapBusy, cls: 'primary', onClick: () => iapBuy(productId) }
         : { label: L(`${price}・上架後開放`, `${price}・近日`, `${price} · after launch`), disabled: true, cls: 'secondary' };
       return {
+        goods,
         info: lines.concat([
-          warn ? `<span class="ms-warn">${L(`訪客帳號也能買，但東西只在這支手機。綁定 Google 換手機也找得回，再送 ${LINK_BONUS} 御用金。`, `ゲストでも購入できますが、この端末だけに紐付きます。Google 連携で機種変更も安心＋御用金 ${LINK_BONUS}。`, `Guests can buy, but items stay on this device. Link Google to keep them and get +${LINK_BONUS}.`)}</span>` : '',
+          warn ? `<span class="ms-warn">${L(`訪客購買只存在這支手機・綁 Google 送 ${LINK_BONUS}`, `ゲスト購入はこの端末のみ・Google 連携で +${LINK_BONUS}`, `Guest buys stay on this device · Link Google +${LINK_BONUS}`)}</span>` : '',
           ready
-            ? `<span class="ms-note">${L('透過 Google Play 帳單付款，入帳前會先由伺服器核對收據。', 'Google Play で決済し、サーバーがレシートを確認してから反映されます。', 'Paid through Google Play; the server checks the receipt before crediting.')}</span>`
-            : `<span class="ms-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
+            ? `<span class="ms-note">${L('Google Play 付款・伺服器對帳後入帳', 'Google Play 決済・確認後に反映', 'Google Play · credited after check')}</span>`
+            : `<span class="ms-note">${L('價格暫定・上架後開放', '価格は仮・リリース後', 'Tentative · after launch')}</span>`
         ].filter(Boolean)),
         buttons: warn
           ? [buy, { label: L(`綁定 Google（送 ${LINK_BONUS}）`, `Google 連携（+${LINK_BONUS}）`, `Link Google (+${LINK_BONUS})`), cls: 'secondary', onClick: () => openAccountSheet() }]
@@ -9991,16 +10028,23 @@
 
     // 破冰包（NT$30，限購一次，買過就不再擺出來）
     if (!vsCosOwned('crest', 'icebreaker')) {
-      const iN = SHOP_ICEBREAKER.n, iP = SHOP_ICEBREAKER.price;
+      const iN = SHOP_ICEBREAKER.n, iP = SHOP_ICEBREAKER.price, iG = SHOP_ICEBREAKER.gems;
       const iRef = SHOP_INGOT_PACKS.find(p => p.price === iP) || SHOP_INGOT_PACKS[0];
-      const iWorth = Math.round((iN + SHOP_ICEBREAKER.crestVal) * iRef.price / iRef.n / 10) * 10;
+      // 金錠照換匯比例（1 御用金＝XCH_RATE 金錠）折回御用金估價
+      const iWorth = Math.round((iN + SHOP_ICEBREAKER.crestVal + iG / XCH_RATE) * iRef.price / iRef.n / 10) * 10;
+      const iSeal = `<span class="kx-seal"><i class="hanko-seal">初</i></span>`;
+      const iGoods = [
+        { draw: cv => drawModeIcon(cv, goldIcon('ingot')), label: `${U} ${iN.toLocaleString()}` },
+        { draw: cv => drawModeIcon(cv, 'ingot2'), label: `${L('金錠', '金塊', 'Ingots')} ${iG.toLocaleString()}` },
+        { html: iSeal, label: L('限定珠紋', '限定玉紋', 'Crest') }
+      ];
       const iOff = Math.round((1 - iP / iWorth) * 100);
       const ice = {
         icon: 'starter', title: L('破冰包', '初回パック', 'First-Buy Pack'), badge: iapPriceLabel('icebreaker_pack', iP),
         sheet: shopPaidSheet([
-          L(`${U} ${iN}・限定珠紋「初陣櫻」`, `${U}${iN}・限定玉紋「初陣桜」`, `${iN} ${U} · exclusive crest`),
-          L(`整包價值約 NT$${iWorth.toLocaleString()}，${iOff}% OFF，限購一次。`, `価値 約NT$${iWorth.toLocaleString()}・${iOff}% OFF・1回限り。`, `Worth ~NT$${iWorth.toLocaleString()} (${iOff}% off), once only.`)
-        ], iP, 'icebreaker_pack')
+          L(`價值 NT$${iWorth.toLocaleString()}・${iOff}% OFF`, `価値 NT$${iWorth.toLocaleString()}・${iOff}% OFF`, `Worth NT$${iWorth.toLocaleString()} · ${iOff}% off`),
+          `<span class="ms-note">${L('限購一次・珠紋在線上對戰顯示', '1回限り・玉紋は対戦で表示', 'Once only · crest shows in versus')}</span>`
+        ], iP, 'icebreaker_pack', iGoods)
       };
       const card = document.createElement('button');
       card.type = 'button';
@@ -10009,10 +10053,13 @@
         ${iOff > 0 ? `<span class="kx-off"><b>${iOff}%</b>OFF</span>` : ''}
         <span class="kx-hero-items">
           <span><canvas width="144" height="144"></canvas><b>${iN.toLocaleString()}</b></span>
-          <span><span class="kx-seal"><i class="hanko-seal">初</i></span><b>${L('初陣櫻紋', '初陣桜紋', 'Crest')}</b></span>
+          <span><canvas width="144" height="144"></canvas><b>${L(`金錠 ${iG.toLocaleString()}`, `金塊 ${iG.toLocaleString()}`, `${iG.toLocaleString()} ingots`)}</b></span>
+          <span>${iSeal}<b>${L('初陣櫻紋', '初陣桜紋', 'Crest')}</b></span>
         </span>
         <span class="kx-price big">${escHtml(iapPriceLabel('icebreaker_pack', iP))}</span>`;
-      drawModeIcon(card.querySelector('canvas'), goldIcon('ingot'));
+      const [ic1, ic2] = card.querySelectorAll('canvas');
+      drawModeIcon(ic1, goldIcon('ingot'));
+      drawModeIcon(ic2, 'ingot2');
       card.addEventListener('click', () => openModeSheet(ice));
       hubContent.appendChild(card);
     }
@@ -10023,13 +10070,18 @@
     const sRef = SHOP_INGOT_PACKS.find(p => p.price === sP) || SHOP_INGOT_PACKS[0];
     const sWorth = Math.round((sN + SHOP_STARTER.charmVal + SHOP_STARTER.sealVal) * sRef.price / sRef.n / 10) * 10;
     const sOff = Math.round((1 - sP / sWorth) * 100);
-    const sBonusTxt = L(`整包價值約 NT$${sWorth.toLocaleString()}，${sOff}% OFF`, `価値 約NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `Worth ~NT$${sWorth.toLocaleString()}, ${sOff}% off`);
+    const sBonusTxt = L(`價值 NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `価値 NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `Worth NT$${sWorth.toLocaleString()} · ${sOff}% off`);
+    const sSeal = VS_COS.seal.find(x => x.id === 'hatsu');
     const starter = {
       icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: iapPriceLabel('starter_pack', sP),
       sheet: shopPaidSheet([
-        L(`${U} ${sN}・寬口拉桿御守・限定勝利落款`, `${U}${sN}・広口レバー御守・限定落款`, `${sN} ${U} · Wide Plunger charm · exclusive seal`),
-        L(`${sBonusTxt}（含御守與限定落款的估價）。`, `${sBonusTxt}（御守・落款の概算込み）。`, `${sBonusTxt} (charm and seal value included).`)
-      ], sP, 'starter_pack')
+        sBonusTxt,
+        `<span class="ms-note">${L('限購一次・御守與落款用在線上對戰', '1回限り・御守と落款は対戦用', 'Once only · charm and seal are for versus')}</span>`
+      ], sP, 'starter_pack', [
+        { draw: cv => drawModeIcon(cv, goldIcon('ingot3')), label: `${U} ${sN.toLocaleString()}` },
+        { draw: cv => drawCharmBadge(cv, 'wide'), label: L('寬口拉桿', '広口レバー', 'Wide Plunger') },
+        { html: `<span class="kx-seal"><i class="hanko-seal vs-seal seal-hatsu">${escHtml(L(sSeal.zh, sSeal.ja, sSeal.en))}</i></span>`, label: L('限定落款', '限定落款', 'Win seal') }
+      ])
     };
     if (!vsCosOwned('seal', 'hatsu')) {
       const hero = document.createElement('button');
@@ -10095,8 +10147,13 @@
     addPlan('month', {
       icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), badge: mPrice,
       sheet: shopPaidSheet([
-        L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}（同價直購的 ${mTimes} 倍）。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}（同額購入の${mTimes}倍）。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total (${mTimes}x the same-price pack).`)
-      ], M.price, 'monthly_card')
+        L(`${U} 共 ${mTotal.toLocaleString()}・直購的 ${mTimes} 倍`, `${U} 計${mTotal.toLocaleString()}・通常の${mTimes}倍`, `${mTotal.toLocaleString()} ${U} · ${mTimes}x a normal pack`),
+        `<span class="ms-note">${L('每天登入自動領・不自動續訂', '毎日ログインで自動受取・自動更新なし', 'Auto-claimed daily · no auto-renew')}</span>`
+      ], M.price, 'monthly_card', [
+        { draw: cv => drawModeIcon(cv, goldIcon('ingot')), label: L(`立刻 ${M.now}`, `即時 ${M.now}`, `Now ${M.now}`) },
+        { draw: cv => drawTileIcon(cv, 'monthly'), label: L(`每天 ${M.daily}×30`, `毎日 ${M.daily}×30`, `${M.daily}/day ×30`) },
+        { draw: cv => drawModeIcon(cv, goldIcon('ingot3')), label: L(`合計 ${mTotal.toLocaleString()}`, `計 ${mTotal.toLocaleString()}`, `Total ${mTotal.toLocaleString()}`) }
+      ])
     }, `<strong>${L('月卡', '月パス', 'Monthly Card')}</strong>${leftTag(mLeft)}
       <span class="kx-plan-body"><small>${L('30 天合計', '30日合計', '30-day total')}</small><b>${mTotal.toLocaleString()}</b></span>
       <span class="kx-plan-split"><span><small>${L('立刻', '即時', 'Now')}</small><b>${M.now}</b></span><i>＋</i><span><small>${L('每天', '毎日', 'Daily')}</small><b>${M.daily}</b></span></span>
@@ -10618,11 +10675,7 @@
       const fee = endlessEntryFee();
       if (save.gems < fee) {
         const short = fee - save.gems;
-        if (adTvOn() && adTvLeft() > 0) { run = null; renderHub(); openAdTv(short); return; }
-        alert(L(`金錠不夠（無盡要 ${fee} 錠）。可先打免費第壹關賺取門票。`, `金塊不足（無尽は ${fee} 必要）。無料の第壱関で稼げます。`, `Not enough ingots (Endless needs ${fee}). Play Stage 1 free to earn ingots.`));
-        run = null;
-        renderHub();
-        return;
+        run = null; renderHub(); openGemShort(short); return;
       }
       if (fee > 0) {
         save.gems -= fee;
@@ -10634,11 +10687,7 @@
       if (fee > 0) {
         if (save.gems < fee) {
           const short = fee - save.gems;
-          if (adTvOn() && adTvLeft() > 0) { run = null; renderHub(); openAdTv(short); return; }
-          walletToast(L(`金錠不足（需 ${fee}），請先打免費第壹關賺取門票`, `金塊不足（${fee}必要）— 第壱関で稼げます`, `Need ${fee} ingots — play Stage 1 free to earn entry fee`));
-          run = null;
-          renderHub();
-          return;
+          run = null; renderHub(); openGemShort(short); return;
         }
         save.gems -= fee;
         persist();
@@ -11164,6 +11213,7 @@
       tourSpotlight.style.height = '0px';
       tourCard.style.left = `${Math.max(12, Math.round((vw - cardW) / 2))}px`;
       tourCard.style.top = `${Math.max(12, Math.round((vh - cardH) / 2))}px`;
+      tourCard.classList.remove('below', 'above');
       return;
     }
     const r = targetEl.getBoundingClientRect();
@@ -11179,18 +11229,22 @@
     tourSpotlight.style.height = `${Math.round(sh)}px`;
 
     const placeBelow = r.top < vh * 0.52;
-    let cy = placeBelow ? (sy + sh + 12) : (sy - cardH - 12);
+    let cy = placeBelow ? (sy + sh + 20) : (sy - cardH - 20);
     cy = Math.max(12, Math.min(vh - cardH - 12, cy));
     let cx = r.left + r.width / 2 - cardW / 2;
     cx = Math.max(12, Math.min(vw - cardW - 12, cx));
     tourCard.style.left = `${Math.round(cx)}px`;
     tourCard.style.top = `${Math.round(cy)}px`;
+    // 卡片上的小三角指著目標（卡片被擠到邊上時，三角跟著目標走）
+    tourCard.classList.toggle('below', placeBelow);
+    tourCard.classList.toggle('above', !placeBelow);
+    tourCard.style.setProperty('--arrow-x', `${Math.round(Math.max(18, Math.min(cardW - 18, r.left + r.width / 2 - cx)))}px`);
   }
 
   function renderTourStep() {
     const steps = getTourSteps();
     const st = steps[tourStepIdx] || steps[0];
-    if (tourStepTag) tourStepTag.textContent = `${L('昭和遊技場', '昭和遊技場', 'Showa Parlor')} · ${tourStepIdx + 1}/${steps.length}`;
+    if (tourStepTag) tourStepTag.textContent = `${tourStepIdx + 1} / ${steps.length}`;
     if (tourTitle) tourTitle.textContent = st.title;
     setTips(tourBody, st.body);
     renderCoachExtra(tourExtra, st.extra || '');
@@ -12910,15 +12964,15 @@
       { id: 'none', zh: '無紋', ja: '無地', en: 'Plain', price: 0, g: '' },
       { id: 'star', zh: '七曜', ja: '七曜', en: 'Seven Stars', price: 800, g: '★' },
       { id: 'sakura', zh: '櫻紋', ja: '桜紋', en: 'Blossom', price: 800, g: '✿' },
-      { id: 'fuku', zh: '福瓢', ja: '福瓢', en: 'Lucky Gourd', price: 2000, g: '福' },
-      { id: 'sho', zh: '勝蟲', ja: '勝虫', en: 'Dragonfly', price: 2500, g: '勝' },
-      { id: 'ryu', zh: '龍鱗', ja: '龍鱗', en: 'Dragon Scales', price: 3500, g: '龍' },
-      { id: 'rai', zh: '稻妻', ja: '稲妻', en: 'Lightning', price: 4500, g: '雷' },
+      { id: 'fuku', zh: '福瓢', ja: '福瓢', en: 'Lucky Gourd', price: 1500, g: '福' },
+      { id: 'sho', zh: '勝蟲', ja: '勝虫', en: 'Dragonfly', price: 1800, g: '勝' },
+      { id: 'ryu', zh: '龍鱗', ja: '龍鱗', en: 'Dragon Scales', price: 2500, g: '龍' },
+      { id: 'rai', zh: '稻妻', ja: '稲妻', en: 'Lightning', price: 3000, g: '雷' },
       // 四季主題（原本做成季節限定，使用者嫌輪替太久，改成隨時可買）
-      { id: 'q_cho', zh: '揚羽蝶', ja: '揚羽蝶', en: 'Swallowtail', price: 3000, g: '蝶' },
-      { id: 'q_hanabi', zh: '花火', ja: '花火', en: 'Fireworks', price: 3000, g: '火' },
-      { id: 'q_momiji', zh: '紅葉', ja: '紅葉', en: 'Maple', price: 3000, g: '楓' },
-      { id: 'q_yuki', zh: '雪輪', ja: '雪輪', en: 'Snow Ring', price: 3000, g: '雪' },
+      { id: 'q_cho', zh: '揚羽蝶', ja: '揚羽蝶', en: 'Swallowtail', price: 2000, g: '蝶' },
+      { id: 'q_hanabi', zh: '花火', ja: '花火', en: 'Fireworks', price: 2000, g: '火' },
+      { id: 'q_momiji', zh: '紅葉', ja: '紅葉', en: 'Maple', price: 2000, g: '楓' },
+      { id: 'q_yuki', zh: '雪輪', ja: '雪輪', en: 'Snow Ring', price: 2000, g: '雪' },
       { id: 'icebreaker', zh: '初陣櫻', ja: '初陣桜', en: 'First Blossom', icebreaker: true, g: '初' }, // 破冰包限定（伺服器入帳時發 crest:icebreaker）
       // 位階獎勵：買不到，升上該位階就送（rank = LADDER_TIERS 的索引）
       { id: 'mei', zh: '名人紋', ja: '名人紋', en: 'Master Crest', rank: 4, g: '名' },
@@ -12937,25 +12991,25 @@
     trail: [
       { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
       { id: 'ink', zh: '墨染', ja: '墨染', en: 'Ink', price: 800 },
-      { id: 'spark', zh: '線香花火', ja: '線香花火', en: 'Sparkler', price: 2500 },
-      { id: 'nishiki', zh: '金箔', ja: '金箔', en: 'Gold Leaf', price: 4000 },
-      { id: 'q_fubuki', zh: '花吹雪', ja: '花吹雪', en: 'Petal Storm', price: 3000 },
-      { id: 'q_hotaru', zh: '螢火', ja: '蛍火', en: 'Fireflies', price: 3000 },
-      { id: 'q_ochiba', zh: '落葉', ja: '落葉', en: 'Falling Leaves', price: 3000 },
-      { id: 'q_konayuki', zh: '粉雪', ja: '粉雪', en: 'Powder Snow', price: 3000 }
+      { id: 'spark', zh: '線香花火', ja: '線香花火', en: 'Sparkler', price: 1800 },
+      { id: 'nishiki', zh: '金箔', ja: '金箔', en: 'Gold Leaf', price: 2800 },
+      { id: 'q_fubuki', zh: '花吹雪', ja: '花吹雪', en: 'Petal Storm', price: 2000 },
+      { id: 'q_hotaru', zh: '螢火', ja: '蛍火', en: 'Fireflies', price: 2000 },
+      { id: 'q_ochiba', zh: '落葉', ja: '落葉', en: 'Falling Leaves', price: 2000 },
+      { id: 'q_konayuki', zh: '粉雪', ja: '粉雪', en: 'Powder Snow', price: 2000 }
     ],
     seal: [
       { id: 'win', zh: '優勝', ja: '優勝', en: 'WIN', price: 0 },
       { id: 'hatsu', zh: '初陣', ja: '初陣', en: '初陣', starter: true }, // 新手包限定（伺服器入帳時發 seal:hatsu）
       { id: 'tenka', zh: '天下一', ja: '天下一', en: '天下一', price: 800 },
       { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 800 },
-      { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 2000 },
-      { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 2500 },
-      { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 3000 },
-      { id: 'q_hanami', zh: '花見', ja: '花見', en: '花見', price: 2500 },
-      { id: 'q_matsuri', zh: '夏祭', ja: '夏祭', en: '夏祭', price: 2500 },
-      { id: 'q_tsukimi', zh: '月見', ja: '月見', en: '月見', price: 2500 },
-      { id: 'q_yukimi', zh: '雪見', ja: '雪見', en: '雪見', price: 2500 },
+      { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 1500 },
+      { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 1800 },
+      { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 2000 },
+      { id: 'q_hanami', zh: '花見', ja: '花見', en: '花見', price: 1800 },
+      { id: 'q_matsuri', zh: '夏祭', ja: '夏祭', en: '夏祭', price: 1800 },
+      { id: 'q_tsukimi', zh: '月見', ja: '月見', en: '月見', price: 1800 },
+      { id: 'q_yukimi', zh: '雪見', ja: '雪見', en: '雪見', price: 1800 },
       // 位階落款：不直接寫位階名，改用各自的勝利詞（升上該位階就送）
       { id: 'r_itto', zh: '見事', ja: '見事', en: '見事', rank: 3 },
       { id: 'r_meijin', zh: '妙手', ja: '妙手', en: '妙手', rank: 4 },
@@ -13001,11 +13055,11 @@
     plate: [
       { id: 'wood', zh: '檜木', ja: '檜', en: 'Cypress', price: 0 },
       { id: 'aizome', zh: '藍染', ja: '藍染', en: 'Indigo Cloth', price: 800 },
-      { id: 'take', zh: '竹編', ja: '竹編み', en: 'Woven Bamboo', price: 1500 },
-      { id: 'washi', zh: '千代紙', ja: '千代紙', en: 'Chiyogami', price: 2000 },
-      { id: 'kuro', zh: '黑漆', ja: '黒漆', en: 'Black Lacquer', price: 2500 },
-      { id: 'shu', zh: '朱漆', ja: '朱漆', en: 'Red Lacquer', price: 3000 },
-      { id: 'raden', zh: '螺鈿', ja: '螺鈿', en: 'Shell Inlay', price: 4500 },
+      { id: 'take', zh: '竹編', ja: '竹編み', en: 'Woven Bamboo', price: 1200 },
+      { id: 'washi', zh: '千代紙', ja: '千代紙', en: 'Chiyogami', price: 1500 },
+      { id: 'kuro', zh: '黑漆', ja: '黒漆', en: 'Black Lacquer', price: 1800 },
+      { id: 'shu', zh: '朱漆', ja: '朱漆', en: 'Red Lacquer', price: 2000 },
+      { id: 'raden', zh: '螺鈿', ja: '螺鈿', en: 'Shell Inlay', price: 3000 },
       { id: 'seto', zh: '瀨戶青瓷', ja: '瀬戸青磁', en: 'Seto Celadon', region: 2 },
       { id: 'kanban', zh: '老舖看板', ja: '老舗の看板', en: 'Old Signboard', chairs: true }
     ]
@@ -13917,6 +13971,8 @@
   // ===== 店內師傅（對戰 AI）=====
   // 只靠規則：不偷看對手盲選的彈珠，操作一律走 vsAction（跟真人一樣進操作紀錄），
   // 自己的亂數另外一條，不吃對局種子的亂數，所以不會改變盤面本身的結果。
+  // 店內師傅各自的特點（師傅頁木牌上的小字）
+  const VS_BOT_TRAIT = { novice: ['常漏放', 'うっかり', 'Sloppy'], skilled: ['會挑零件', '目利き', 'Picky'], master: ['找熱孔', '急所狙い', 'Hot holes'], shihan: ['拉正中', 'ど真ん中', 'Dead center'] };
   const VS_BOT_LEVELS = {
     novice: { zh: '見習師傅', ja: '見習い師匠', en: 'Apprentice', smart: 0, think: [80, 160], gap: [160, 320], syn: 0, upgrade: 0, skip: 0.35, aimErr: 0.25 },
     skilled: { zh: '熟手師傅', ja: '熟練の師匠', en: 'Journeyman', smart: 0.7, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 1, skip: 0.1, aimErr: 0.12 },
@@ -15863,8 +15919,8 @@
       try { r = await ladderRpc('vs_shadow_poll', { p_id: save.ladder.id, p_secret: save.ladder.secret || '', p_match: mid }); } catch (_) {}
     }
     if (!r || r.status !== 'done') {
-      say(r && r.status === 'verifying' ? L('排位結算中，稍後在番付表看結果。', 'ランク集計中。結果は番付表で。', 'Still verifying; check the ranking later.')
-        : L('排位伺服器連線失敗，稍後會補算。', 'ランク戦サーバーに接続できません。後で集計されます。', 'Ranked server unreachable; it will be settled later.'));
+      say(r && r.status === 'verifying' ? L('結算中・稍後看番付表', '集計中・後で番付表へ', 'Verifying · check ranking later')
+        : L('連不上伺服器・稍後補算', 'サーバー不通・後で集計', 'Server down · settled later'));
       return;
     }
     save.ladder.rating = r.rating; save.ladder.games = r.games; save.ladder.wins = r.wins;
@@ -15876,10 +15932,10 @@
     rankState.stale = true;
     persist();
     const gifts = ladderGrantRewards();
-    const giftTxt = gifts.length ? L(`　新拿到：${gifts.map(g => g.zh).join('、')}`, `　獲得：${gifts.map(g => g.ja).join('・')}`, `  Unlocked: ${gifts.map(g => g.en).join(', ')}`) : '';
+    const giftTxt = gifts.length ? L(`　＋${gifts.map(g => g.zh).join('、')}`, `　獲得：${gifts.map(g => g.ja).join('・')}`, `  Unlocked: ${gifts.map(g => g.en).join(', ')}`) : '';
     const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
     const tierUp = ladderTier(r.rating) !== ladderTier(r.before);
-    say(L(`排位積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　階級變動！' : ''}`,
+    say(L(`排位 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　換階！' : ''}`,
       `ランク ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　昇降！' : ''}`,
       `Rank ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  Tier change!' : ''}`) + (passTxt ? `　${passTxt}` : '') + giftTxt);
   }
@@ -16124,17 +16180,17 @@
     const selfUp = !!(net && net.tr && net.tr.up && net.tr.up()) && navigator.onLine !== false;
     netLeave(false);
     if (wasGame) backToHubBtn.click();
-    let desc = L('連線中斷，對戰結束。', '接続が切れました。', 'The connection was lost.');
+    let desc = L('對戰結束', '対戦終了', 'Match over');
     if (claim && selfUp) {
       const base = desc;
       ladderReportRetry(claim.matchId, claim.me, claim.opp, claim.me, 3).then(r => {
         if (!r || r.status !== 'done' || netModal.classList.contains('hidden') || !netDesc.textContent.startsWith(base)) return;
         const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
-        netDesc.textContent = base + ' ' + L(`排位：不戰勝，積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}`, `ランク：不戦勝 ${r.before} → ${r.rating}（${d}）`, `Ranked: win by forfeit, ${r.before} → ${r.rating} (${d})`);
+        netDesc.textContent = base + ' ' + L(`不戰勝・${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}`, `ランク：不戦勝 ${r.before} → ${r.rating}（${d}）`, `Ranked: win by forfeit, ${r.before} → ${r.rating} (${d})`);
       });
-      desc += ' ' + L('排位：若對方 3 分鐘內沒有回報，本場以你不戰勝計分。', 'ランク戦：相手が3分以内に報告しなければ不戦勝として記録されます。', 'Ranked: if they don\'t report within 3 minutes, this counts as your win.');
+      desc += ' ' + L('・對手 3 分鐘沒回來算你贏', '・3分戻らなければ不戦勝', '· win if they stay gone 3 min');
     } else if (claim) {
-      desc = L('你的網路中斷，對戰結束。排位賽中途斷線會以落敗計算。', 'あなたの接続が切れました。ランク戦の途中切断は敗北扱いです。', 'Your connection dropped. Leaving a ranked match counts as a loss.');
+      desc = L('排位中斷線・算落敗', 'ランク戦の切断・敗北扱い', 'Dropped from ranked · counts as a loss');
     }
     netShow('msg', { title: selfUp || !claim ? L('對手已離線', '相手が切断しました', 'Opponent left') : L('連線中斷', '接続切れ', 'Disconnected'), desc });
   }
@@ -16592,8 +16648,8 @@
           authNotice ? `<b>${escHtml(authNotice)}</b>` : '',
           linked
             ? L(`已綁定 Google${u && u.email ? `（${escHtml(u.email)}）` : ''}。換手機時用同一個帳號登入就能找回。`, `Google 連携済み${u && u.email ? `（${escHtml(u.email)}）` : ''}。機種変更時も同じアカウントで復元できます。`, `Linked to Google${u && u.email ? ` (${escHtml(u.email)})` : ''}. Sign in with it on a new device to recover everything.`)
-            : L('你是<b>訪客帳號</b>，資料只在這支手機。解除安裝或換手機就找不回來', '現在は<b>ゲスト</b>です。アンインストールや機種変更でデータが失われます。', 'You are a <b>guest</b>: everything is tied to this device and is lost if you uninstall or switch phones.'),
-          linked ? '' : L(`綁定 Google 後帳號不變，換手機也能找回，再送 ${LINK_BONUS} ${goldUnit()}`, `連携してもデータはそのまま。復元手段が増え、${goldUnit()} ${LINK_BONUS} 進呈。`, `Linking keeps the same account, adds a way to recover it, and gives +${LINK_BONUS} ${goldUnit()}.`)
+            : L('資料只在這支手機', 'データはこの端末だけ', 'Your data lives only on this phone'),
+          linked ? '' : `<span class="ms-note">${L(`綁定後換手機也找得回・送 ${LINK_BONUS} ${goldUnit()}`, `連携で機種変更も安心・${goldUnit()} ${LINK_BONUS}`, `Link to keep it on a new phone · +${LINK_BONUS} ${goldUnit()}`)}</span>`
         ].filter(Boolean),
         buttons: linked
           ? [
@@ -16608,7 +16664,7 @@
               { label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }
             ]
           : [
-              { label: L('綁定 Google 帳號', 'Google と連携', 'Link Google Account'), onClick: () => { authLinkGoogle().catch(e => {
+              { label: L(`綁定 Google（送 ${LINK_BONUS}）`, `Google 連携（+${LINK_BONUS}）`, `Link Google (+${LINK_BONUS})`), onClick: () => { authLinkGoogle().catch(e => {
                 authNotice = /provider/i.test((e && e.message) || '')
                   ? L('Google 綁定還沒開放，請稍後再試。', 'Google 連携はまだ利用できません。', 'Google linking is not available yet.')
                   : /manual linking/i.test((e && e.message) || '')
@@ -16618,7 +16674,7 @@
                       : L('現在連不上伺服器，請稍後再試。', 'サーバーに接続できません。', 'Server unreachable. Try again later.');
                 openAccountSheet();
               }); } },
-              { label: L('已經綁過？用 Google 登入找回', '連携済みなら Google でログイン', 'Already linked? Sign in with Google'), sub: L('會換掉這支手機目前的訪客帳號', '現在のゲストデータと入れ替わります', 'Replaces the guest account on this device'), cls: 'secondary', onClick: authSignInGoogle },
+              { label: L('Google 登入找回', 'Google でログイン', 'Sign in with Google'), sub: L('換掉目前的訪客', 'ゲストと入替', 'Replaces this guest'), cls: 'secondary', onClick: authSignInGoogle },
               { label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }
             ]
       })
@@ -16644,6 +16700,14 @@
   const LADDER_FEES = [0, 0, 40, 100, 200, 300, 500];
   function ladderFee(r) { return LADDER_FEES[LADDER_TIERS.indexOf(ladderTier(r))] || 0; }
   function ladderMyFee() { return save.ladder && save.ladder.id ? ladderFee(save.ladder.rating || 1000) : 0; }
+  // 排位階梯（排位賽說明頁）：上高下低，每階寫門檻分數、入場費、升上去送不送外觀；自己所在那階標亮
+  function ladderTierHtml(rating) {
+    const cur = rating == null ? -1 : LADDER_TIERS.indexOf(ladderTier(rating));
+    const rows = LADDER_TIERS.map((t, i) => `<li class="${i === cur ? 'cur' : ''}"><i style="background:${t.col}"></i><b>${L(t.zh, t.ja, t.en)}</b><small>${t.min || ''}</small>` +
+      `<em>${LADDER_FEES[i] ? `${uiIcon('ingot')}${LADDER_FEES[i]}` : L('免費', '無料', 'Free')}</em>` +
+      `<span>${ladderTierGifts(i).length ? L('送外觀', '装飾', 'Gift') : ''}</span></li>`).reverse().join('');
+    return `<ol class="ms-ladder">${rows}</ol><div class="ms-lines"><span class="ms-note">${L('贏加分・輸扣分・掉階不收回外觀', '勝てば加点・負ければ減点・降格しても装飾は残る', 'Win +, lose − · gifts are kept')}</span></div>`;
+  }
   // 某位階的獎勵（帶 rank 的對戰外觀）
   function ladderTierGifts(ti) {
     const out = [];
@@ -16867,9 +16931,9 @@
       : vs.ladderFeePaid ? L(`　入場費 ${vs.ladderFeePaid} 錠`, `　入場料 ${vs.ladderFeePaid}`, `  Entry fee ${vs.ladderFeePaid}`) : '';
     const say = t => { if (run && run.vs === vs) vsLadderLine.textContent = t + feeTxt; };
     let lad;
-    try { lad = await ladderEnsure(); } catch (_) { say(L('排位伺服器連線失敗，本場不計分。', 'ランク戦サーバーに接続できず、今回は記録されません。', 'Ranked server unreachable; not recorded.')); return; }
+    try { lad = await ladderEnsure(); } catch (_) { say(L('不計分・連不上伺服器', '記録なし・サーバー不通', 'Not recorded · server down')); return; }
     const opp = vs.lids && vs.lids[1 - me];
-    if (!opp || !vs.lids[me] || vs.lids[me] !== lad.id) { say(L('對手未加入排位，本場不計分。', '相手がランク戦未登録のため記録されません。', 'Opponent not ranked; not recorded.')); return; }
+    if (!opp || !vs.lids[me] || vs.lids[me] !== lad.id) { say(L('不計分・對手沒加入排位', '記録なし・相手が未登録', 'Not recorded · rival unranked')); return; }
     const winner = md.win === 0 || md.win === 1 ? vs.lids[md.win] : null;
     say(L('排位結算中…', 'ランク集計中…', 'Updating rank…'));
     await ladderUploadLog(vs, lad);
@@ -16900,18 +16964,18 @@
             if (g && Array.isArray(g.items)) g.items.forEach(k => { const [c, id] = k.split(':'); if (WALLET_CATS.includes(c)) gifts.push(vsCosItem(c, id)); });
           } catch (_) { /* 下次同步再領 */ }
         }
-        const giftTxt = gifts.length ? L(`　新拿到：${gifts.map(g => g.zh).join('、')}`, `　獲得：${gifts.map(g => g.ja).join('・')}`, `  Unlocked: ${gifts.map(g => g.en).join(', ')}`) : '';
+        const giftTxt = gifts.length ? L(`　＋${gifts.map(g => g.zh).join('、')}`, `　獲得：${gifts.map(g => g.ja).join('・')}`, `  Unlocked: ${gifts.map(g => g.en).join(', ')}`) : '';
         const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
         const tierUp = ladderTier(r.rating) !== ladderTier(r.before);
         say(r.capped
-          ? L(`同一對手 24 小時內已達計分上限，本場不加減分（${r.rating}・${ladderTierName(r.rating)}）`, `同じ相手との24時間上限に達したため変動なし（${r.rating}）`, `Daily cap vs this opponent reached; no change (${r.rating})`)
-          : L(`排位積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　階級變動！' : ''}`,
+          ? L(`不計分・同一對手 24 小時上限（${r.rating}・${ladderTierName(r.rating)}）`, `変動なし・同じ相手の24時間上限（${r.rating}）`, `Daily cap vs this opponent reached; no change (${r.rating})`)
+          : L(`排位 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　換階！' : ''}`,
               `ランク ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　昇降格！' : ''}`,
               `Rating ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  New tier!' : ''}`) + giftTxt + (seasonTxt ? `　${seasonTxt}` : ''));
         return;
       }
-      if (r && r.status === 'disputed') { say(L('雙方回報結果不一致，本場不計分。', '双方の結果が一致せず、記録されません。', 'Results disagree; not recorded.')); return; }
-      if (r && r.status === 'void') { say(L('伺服器重跑對局時發現紀錄有問題，本場不計分。', 'サーバー検証で記録に問題が見つかり、今回は記録されません。', 'Server replay found a problem with the record; not recorded.')); return; }
+      if (r && r.status === 'disputed') { say(L('不計分・雙方結果不一致', '記録なし・結果が不一致', 'Not recorded · results disagree')); return; }
+      if (r && r.status === 'void') { say(L('不計分・紀錄驗證沒過', '記録なし・検証で不備',  'Server replay found a problem with the record; not recorded.')); return; }
       if (r && r.status === 'verifying') {
         verifying = true;
         say(L('伺服器重跑驗證中…', 'サーバーで検証中…', 'Server is verifying the match…'));
@@ -21352,7 +21416,7 @@
   if (!save.tutorialDone) startStage(0, 'campaign', true);
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
-      starterSwapReady, swapStarterParts, stepPayoff, moveLuckyPegs,
+      starterSwapReady, swapStarterParts, stepPayoff, moveLuckyPegs, ladderTierHtml,
       QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, BILL_TIERS, billTierCan, billTierReward, stageSeal, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },

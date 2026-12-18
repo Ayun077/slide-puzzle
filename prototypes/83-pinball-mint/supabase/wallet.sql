@@ -130,12 +130,12 @@ revoke all on public.sp_config, public.sp_wallets, public.sp_ledger, public.sp_o
 -- ---------- 目錄（跟 game.js 的 VS_COS、VS_CHARMS、SPEND_REWARDS 對齊；改價格兩邊都要改）----------
 insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
   ('crest:star', 800, null, null, null, null), ('crest:sakura', 800, null, null, null, null),
-  ('crest:fuku', 2000, null, null, null, null), ('crest:sho', 2500, null, null, null, null),
-  ('crest:ryu', 3500, null, null, null, null), ('crest:rai', 4500, null, null, null, null),
+  ('crest:fuku', 1500, null, null, null, null), ('crest:sho', 1800, null, null, null, null),
+  ('crest:ryu', 2500, null, null, null, null), ('crest:rai', 3000, null, null, null, null),
   ('crest:mei', null, 4, null, null, null), ('crest:tatsu', null, 5, null, null, null), ('crest:ban', null, 6, null, null, null),
-  ('trail:ink', 800, null, null, null, null), ('trail:spark', 2500, null, null, null, null), ('trail:nishiki', 4000, null, null, null, null),
-  ('seal:tenka', 800, null, null, null, null), ('seal:ippon', 800, null, null, null, null), ('seal:daisho', 2000, null, null, null, null),
-  ('seal:muso', 2500, null, null, null, null), ('seal:senryo', 3000, null, null, null, null),
+  ('trail:ink', 800, null, null, null, null), ('trail:spark', 1800, null, null, null, null), ('trail:nishiki', 2800, null, null, null, null),
+  ('seal:tenka', 800, null, null, null, null), ('seal:ippon', 800, null, null, null, null), ('seal:daisho', 1500, null, null, null, null),
+  ('seal:muso', 1800, null, null, null, null), ('seal:senryo', 2000, null, null, null, null),
   ('seal:r_itto', null, 3, null, null, null), ('seal:r_meijin', null, 4, null, null, null),
   ('seal:r_tatsujin', null, 5, null, null, null), ('seal:r_bancho', null, 6, null, null, null),
   ('title:joren', null, null, null, 'games', 10), ('title:kanban', null, null, null, 'wins', 20),
@@ -149,15 +149,15 @@ on conflict (item) do update set price = excluded.price, rank = excluded.rank, p
 
 -- 名札款式（木紋是預設款，瀨戶青瓷、老舖看板是單機掙的，都不在這裡）
 insert into public.sp_items (item, price) values
-  ('plate:aizome', 800), ('plate:take', 1500), ('plate:washi', 2000), ('plate:kuro', 2500), ('plate:shu', 3000), ('plate:raden', 4500)
+  ('plate:aizome', 800), ('plate:take', 1200), ('plate:washi', 1500), ('plate:kuro', 1800), ('plate:shu', 2000), ('plate:raden', 3000)
 on conflict (item) do update set price = excluded.price;
 
 -- 四季主題外觀（id 前綴 q_ 是當初做季節限定留下的；現在一般販售，q 一律 null）
 insert into public.sp_items (item, price, q) values
-  ('crest:q_cho', 3000, null), ('trail:q_fubuki', 3000, null), ('seal:q_hanami', 2500, null),
-  ('crest:q_hanabi', 3000, null), ('trail:q_hotaru', 3000, null), ('seal:q_matsuri', 2500, null),
-  ('crest:q_momiji', 3000, null), ('trail:q_ochiba', 3000, null), ('seal:q_tsukimi', 2500, null),
-  ('crest:q_yuki', 3000, null), ('trail:q_konayuki', 3000, null), ('seal:q_yukimi', 2500, null)
+  ('crest:q_cho', 2000, null), ('trail:q_fubuki', 2000, null), ('seal:q_hanami', 1800, null),
+  ('crest:q_hanabi', 2000, null), ('trail:q_hotaru', 2000, null), ('seal:q_matsuri', 1800, null),
+  ('crest:q_momiji', 2000, null), ('trail:q_ochiba', 2000, null), ('seal:q_tsukimi', 1800, null),
+  ('crest:q_yuki', 2000, null), ('trail:q_konayuki', 2000, null), ('seal:q_yukimi', 1800, null)
 on conflict (item) do update set price = excluded.price, q = excluded.q;
 
 -- 2026-12-09 門檻全部 x0.2（封頂 NT$10,000）；先清掉舊門檻，免得重跑時留下舊列

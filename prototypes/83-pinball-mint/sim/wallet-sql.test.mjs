@@ -153,7 +153,7 @@ await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
   const CRESTS = ['q_cho', 'q_hanabi', 'q_momiji', 'q_yuki'];
   let g = s1.gold;
   let r = await as(U1, `select public.sp_buy($1)`, [`crest:${CRESTS[q]}`]);
-  check(r.gold === g - 3000 && r.owned.includes(`crest:${CRESTS[q]}`), '四季主題珠紋買得到（3,000）');
+  check(r.gold === g - 2000 && r.owned.includes(`crest:${CRESTS[q]}`), '四季主題珠紋買得到（2,000）');
   r = await as(U1, `select public.sp_buy($1)`, [`crest:${CRESTS[(q + 1) % 4]}`]);
   check(r.owned.includes(`crest:${CRESTS[(q + 1) % 4]}`), '不是本季的主題外觀也隨時買得到（不做季節限定）');
 
