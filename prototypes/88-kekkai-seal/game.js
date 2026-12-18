@@ -1950,8 +1950,9 @@
             : createPaperCatIcon(x + CELL / 2, y + CELL / 2, catTrapped, vermCol, goldCol, bgShellCol, catPoked);
           if (isSumimaru) {
             const sumiEager = !isWon && !blind && talismanTotal > 0 && talismanOk > 0 && (talismanTotal - talismanOk) <= 2 && !catTrapped;
-            catNode.classList.toggle('sumi-eager', sumiEager);
-            catNode.classList.toggle('sumi-celebrate', isWon);
+            const sumiInner = catNode.querySelector('.board-sumimaru') || catNode;
+            sumiInner.classList.toggle('sumi-eager', sumiEager);
+            sumiInner.classList.toggle('sumi-celebrate', isWon);
           }
           cellGroup.appendChild(catNode);
         }
@@ -2685,7 +2686,8 @@
       viewBox: '0 0 384 356',
       preserveAspectRatio: 'xMidYMid meet',
       class: `sumimaru-board-eyes${warned ? ' mood-annoyed' : ''}`,
-      'data-sumimaru-rig': `board-${uid}`
+      'data-sumimaru-rig': `board-${uid}`,
+      'pointer-events': 'none'
     });
     const defs = createSvgEl('defs');
     const clipL = createSvgEl('clipPath', { id: `sumiEyeL-b${uid}` });
@@ -2990,11 +2992,21 @@
 
   function getCellFromPointer(e) {
     const target = document.elementFromPoint(e.clientX, e.clientY);
-    if (!target) return null;
-    const r = target.getAttribute('data-r');
-    const c = target.getAttribute('data-c');
-    if (r === null || c === null) return null;
-    return { r: Number(r), c: Number(c) };
+    if (target) {
+      const r = target.getAttribute('data-r');
+      const c = target.getAttribute('data-c');
+      if (r !== null && c !== null) return { r: Number(r), c: Number(c) };
+    }
+    if (!boardSvg || !activeLevel) return null;
+    const rect = boardSvg.getBoundingClientRect();
+    const vb = boardSvg.viewBox && boardSvg.viewBox.baseVal;
+    if (!rect.width || !rect.height || !vb || !vb.width || !vb.height) return null;
+    const sx = ((e.clientX - rect.left) / rect.width) * vb.width;
+    const sy = ((e.clientY - rect.top) / rect.height) * vb.height;
+    const c = Math.floor((sx - PAD) / CELL);
+    const r = Math.floor((sy - PAD) / CELL);
+    if (r < 0 || r >= activeLevel.rows || c < 0 || c >= activeLevel.cols) return null;
+    return { r, c };
   }
 
   function cloneGrid() {
@@ -3352,7 +3364,6 @@
     if (!cell) return;
     if (memoDrag) applyMarkValue(cell.r, cell.c, dragTargetVal);
     else {
-      if (!dragStartedOnCat && isCatCell(activeLevel, cell.r, cell.c)) return;
       applyCellValue(cell.r, cell.c, dragTargetVal);
     }
   });
