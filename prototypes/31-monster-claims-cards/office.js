@@ -46,9 +46,9 @@ const AFTER = {
 const CAREER = [
   { xp: 0, title: '新進理賠員', gain: '' },
   { xp: 3, title: '窗口熟手', gain: '小物「純金鑲鑽大印章」「魔界八卦佈告欄」加入配給' },
-  { xp: 8, title: '資深專員', gain: '新身份「資深老鳥」・小物「黃金搖鈴」加入配給' },
+  { xp: 8, title: '資深專員', gain: '假履歷「資深老鳥」・小物「黃金搖鈴」加入配給' },
   { xp: 15, title: '理賠組長', gain: '新事件「年度人事考核」・小物「史萊姆王冠」加入配給' },
-  { xp: 24, title: '分部經理', gain: '新身份「分部經理」' },
+  { xp: 24, title: '分部經理', gain: '假履歷「分部經理」' },
   { xp: 36, title: '魔王特助', gain: '新事件「魔王的特助」・布置「魔王紫檯燈」' }
 ];
 const RANK_RELICS = { goldStamp: 1, memeBoard: 1, vipBell: 2, slimeCrown: 3 };

@@ -15,6 +15,7 @@ const WHO = {
   heroMom: { name: '勇者的媽媽', glyph: '媽', color: '#f0b8a0' }
 };
 
+// story: true 的兩條（ledger、retire）已併入主線 story.js，不再隨機抽；留著給舊的局中存檔用
 const EVENTS = [
   { id: 'intern', who: 'intern', nodes: {
     start: { mood: 'nervous', text: '「您好！我是新來的實習生。請問文件要放哪裡？……啊，我好像把它吃掉了。」',
@@ -97,7 +98,7 @@ const EVENTS = [
       right: { label: '給咪咪加班費', fx: { g: -1, c: 1 }, after: '咪咪說，這是牠這輩子最受歡迎的一天。', next: null } }
   } },
 
-  { id: 'ledger', who: 'accountant', nodes: {
+  { id: 'ledger', story: true, who: 'accountant', nodes: {
     start: { mood: 'nervous', text: '「我是公司的會計。帳本有個洞，好像有人一直在偷拿金幣。」',
       left: { label: '你查查看', fx: { g: -1 }, after: '會計骷髏推了推眼鏡（他沒有眼睛，但戴了眼鏡）。（會計的加班費要算你的）', next: 'culprit' },
       right: { label: '別查了，補上就好', fx: { g: -1 }, after: '帳本的洞補上了。過了幾天，又破了一個。', next: null } },
@@ -136,7 +137,7 @@ const EVENTS = [
       right: { label: '好主意', fx: { g: 1, c: 1, t: 1 }, after: '勇者們打開寶箱，只看到一張保險傳單，氣得把寶箱也砸了。', next: null } }
   } },
 
-  { id: 'retire', who: 'king', nodes: {
+  { id: 'retire', story: true, who: 'king', nodes: {
     start: { mood: 'sad', text: '「三百年了。勇者殺不完，城門修不完。……如果我不當魔王，你覺得我還能做什麼？」',
       left: { label: '魔王城需要您', fx: { g: -1, c: 1 }, after: '魔王閉上眼：「……也是。」然後繼續批公文，順手把你的現金也批掉一點。魔物們聽說魔王不走，安心續了保。', next: null },
       right: { label: '幫您規劃退休金', fx: { g: -1 }, set: 'kingRetire', after: '你熬夜做了一份試算表。魔王看了一整晚，在背面寫下三個字：「麵包店」。', next: null } }
@@ -271,7 +272,7 @@ const RARE_EVENTS = [
 
 const ENDINGS = {
   isekai: { title: '轉生業務員的話術', desc: '轉生勇者走到城門口，對勇者小隊推銷「魔王城討伐險」。小隊聽完一個小時的說明，決定改天再來。' },
-  retire: { title: '魔王的麵包店', desc: '勇者打到城門口，發現魔王已經退休，正在門口賣麵包。勇者買了一條，回家了。' },
+  retire: { title: '魔王的麵包店', desc: '勇者怕漲保費，沒人想打了。魔王平日上班，週末賣麵包。金庫再也沒少過一枚金幣。' },
   loan: { title: '地下錢莊接管保險公司', desc: '第 2 週結算日，金庫還不出高利貸的 5 G。小惡魔把保險公司改成「魔界融資中心」，連勇者進門都被推銷辦了分期付款。' },
   ipo: { title: '史萊姆保險上市上櫃', desc: '勇者衝進城門口時，正逢魔物保險公司掛牌上市。魔王順手塞給勇者兩張原始股，勇者立刻決定先別拆魔王城，等漲停再說。' },
   fired_quota: { title: '軍費短缺，就地解雇', desc: '週五查帳日，防禦軍費沒湊齊。魔王面無表情地把你的印章收走，宣布明天起改由寶箱怪兼任理賠窗口。' },
