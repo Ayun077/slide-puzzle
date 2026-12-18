@@ -3753,6 +3753,8 @@ func _test_combo_proto() -> void:
 
 ## 2026-12-17 試玩回饋：托盤提示、斷行、星星獎勵、家具小圖圖集
 func _test_playtest_1217() -> void:
+	# 2026-12-19：內部名稱決定網頁版存檔的資料夾，改了玩家進度就讀不到（顯示名稱在 name_localized）
+	check(String(ProjectSettings.get_setting("application/config/name")) == "Block Forest", "專案內部名稱維持不變（網頁存檔路徑靠它）")
 	check(ABoard.tray_note([1, 1], "line").get("kind", "") == "pair" and ABoard.tray_note([1, 1, 2], "line").get("kind", "") == "split" and ABoard.tray_note([1], "line").is_empty(), "托盤提示：兩個同色在最後面＝再一個就消；同色被隔開＝要提醒")
 	var UiS = load("res://scripts/core/line_break.gd")
 	var t: String = UiS.no_orphan("沿著地圖往下一個營地出發！")
