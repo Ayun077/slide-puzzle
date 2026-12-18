@@ -9539,15 +9539,26 @@ html, body {
   z-index: 15;
 }
 .home-cat {
-  height: clamp(64px, 37%, 102px);
+  height: clamp(54px, 31%, 86px);
 }
 .home-cat.is-lower-perch {
   z-index: 25;
 }
 .home-cat.is-lower-perch .sumimaru-rig {
-  transform: scale(0.78);
+  transform: scale(0.86);
   transform-origin: 50% 100%;
   filter: drop-shadow(0 4px 6px rgba(8, 10, 18, 0.55));
+}
+.home-cat.is-walking .sumimaru-rig {
+  transform-origin: 50% 100%;
+  animation: sumiWalkStride 0.36s ease-in-out infinite;
+}
+.home-cat.is-walking .sumi-tails-wrap {
+  animation-duration: 0.55s;
+}
+@keyframes sumiWalkStride {
+  0%, 100% { transform: scale(0.86) translateY(0) rotate(-1.5deg); }
+  50% { transform: scale(0.86) translateY(-3px) rotate(1.5deg); }
 }
 .home-cat.is-beckon-lie .sumimaru-rig {
   transform-origin: 50% 100%;
@@ -9557,8 +9568,8 @@ html, body {
   animation-duration: 0.72s;
 }
 @keyframes sumiBeckonLie {
-  0%, 100% { transform: scale(0.78) translateY(0); }
-  50% { transform: scale(0.80, 0.76) translateY(1px); }
+  0%, 100% { transform: scale(0.86) translateY(0); }
+  50% { transform: scale(0.88, 0.84) translateY(1px); }
 }
 .home-tab.cat-point .home-tab-seal,
 .fuda-btn.cat-point .fb-stamp {
@@ -10011,11 +10022,11 @@ html[data-lang="en"] .home-trophies .trophy-cap { writing-mode: horizontal-tb; w
 
 .home-moon { top: 4px; height: min(214px, calc(100% - 70px)); }
 .home-trophies { top: calc(4px + min(214px, 100% - 70px) * 0.12); }
-.home-cat { height: clamp(80px, 46%, 126px); }
+.home-cat { height: clamp(54px, 31%, 86px); }
 .home-perch-left { left: -6px; height: clamp(60px, 40%, 112px); z-index: 2; }
 .home-perch-right { right: -6px; height: clamp(70px, 44%, 122px); }
 .home-gramophone { width: clamp(46px, 42%, 60px); }
-.home-cat-bubble { bottom: 132px; }
+.home-cat-bubble { bottom: 132px; z-index: 6; } /* 蓋在破案紀念（5）上面，低於教學卡（7） */
 
 /* 底部：委託卡（主按鈕）＞急件／夜巡＞書櫃選單，三層由大到小 */
 .home-next.home-next-btn { min-height: 0; padding: 8px 10px 8px 14px; }
