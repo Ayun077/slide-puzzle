@@ -5603,3 +5603,55 @@ html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { displa
 /* ---- 單機球速切換：跟「連」並排的頁籤，燈亮＝1.5 倍速 ---- */
 .auto-fire-btn.speed-tab { right: 54px; }
 
+/* ---- 2026-12-19 常客 ---- */
+/* 字條：名字下面先說話，再寫拜託什麼、謝禮是什麼 */
+.event-say { display: none; }
+.patron .event-say { display: grid; gap: 4px; margin: 8px 0 0; font-size: 17px; font-weight: 700; line-height: 1.5; text-align: left; color: #3d2c1e; }
+.patron .event-say span { text-wrap: pretty; }
+.patron #eventCost em { background: #1c5e48; }
+.patron #eventCost b { color: #1c5e48; }
+@media (max-height: 700px) { .patron .event-say { font-size: 15.5px; line-height: 1.4; } }
+
+/* 盤面下面：常客坐著看你打 */
+.patron-seat { position: absolute; left: 10px; bottom: calc(100% - 2px); z-index: 4; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; font-family: var(--font-display); }
+.patron-seat.hidden { display: none; }
+.patron-seat canvas { display: block; width: 52px; height: 65px; border-radius: 3px 3px 0 0; box-shadow: 0 0 0 2px #160e0a; transform-origin: 50% 100%; }
+.patron-seat > div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-bottom: 4px; }
+.ps-say { padding: 3px 9px; font-size: 15px; font-weight: 900; line-height: 1.3; white-space: nowrap; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 10px 10px 10px 2px; opacity: 0; transform: translateY(6px) scale(0.9); transform-origin: 0 100%; transition: opacity 0.18s, transform 0.18s; }
+.patron-seat.talk .ps-say { opacity: 1; transform: none; }
+.patron-seat.talk canvas { animation: patronHop 0.36s ease-out; }
+.patron-seat.win canvas { box-shadow: 0 0 0 2px #160e0a, 0 0 0 4px #ffd75e, 0 0 14px rgba(255, 215, 94, 0.8); }
+.patron-seat.lose canvas { filter: grayscale(0.8) brightness(0.8); }
+.ps-goal { display: flex; align-items: center; gap: 6px; padding: 2px 8px; font-size: 14px; font-weight: 900; line-height: 1.5; white-space: nowrap; color: #f7ebd2; background: #2a170c; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #8a6432; }
+.ps-goal span { display: flex; gap: 4px; }
+.ps-goal span i { width: 10px; height: 10px; border-radius: 50%; background: #5a3a24; box-shadow: inset 0 1px 2px #000; }
+.ps-goal span i.on { background: #ffd65a; box-shadow: 0 0 6px #ffd65a; }
+.ps-bar { display: block; width: 54px; height: 9px; overflow: hidden; background: #5a3a24; border-radius: 5px; }
+.ps-bar i { display: block; height: 100%; background: #ffd65a; transition: width 0.3s; }
+/* 小螢幕：坐進抽屜第一行（原本寫「選一個零件」的位置），說話時字蓋掉進度 */
+.patron-seat.compact { left: 8px; top: 7px; bottom: auto; height: 38px; align-items: center; }
+.patron-seat.compact canvas { width: 30px; height: 37px; }
+.patron-seat.compact > div { position: relative; padding: 0; }
+.patron-seat.compact .ps-say { position: absolute; left: 0; top: 50%; z-index: 1; margin-top: -13px; padding: 2px 6px; font-size: 13.5px; border-radius: 8px; }
+.patron-seat.compact .ps-goal:has(.ps-bar) { flex-direction: column; align-items: stretch; gap: 1px; padding-bottom: 4px; line-height: 1.2; }
+.patron-seat.compact .ps-bar { width: auto; height: 6px; }
+.ps-say:empty { display: none; }
+.mech-drawer:has(.patron-seat.compact:not(.hidden)) .drawer-hint { visibility: hidden; }
+@keyframes patronHop { 0% { transform: none; } 45% { transform: translateY(-7px) rotate(-3deg); } 100% { transform: none; } }
+
+/* 店面：見過面的常客坐在窗前 */
+.parlor-vista-wrap:has(.hub-guests) .parlor-vista-bottom:not(.expanded) { max-width: 106px; }
+.parlor-vista-wrap:has(.parlor-vista-bottom.expanded) .hub-guests { display: none; }
+.hub-guests { position: absolute; right: 56px; bottom: 0; z-index: 5; display: flex; align-items: flex-end; }
+.hub-guests button { position: relative; width: 42px; height: 50px; margin: 0 0 0 -7px; padding: 0; background: none; border: 0; cursor: pointer; transform-origin: 50% 100%; transition: transform 0.16s; }
+.hub-guests button canvas { display: block; width: 100%; height: 100%; }
+.hub-guests button.on { z-index: 2; transform: scale(1.14); }
+.hub-guests button canvas.gg { position: absolute; right: 2px; bottom: 1px; width: 20px; height: 20px; background: #2a170c; border: 1px solid #8a6432; border-radius: 50%; }
+.parlor-hero-card { position: relative; }
+.guest-say { position: absolute; left: 20px; right: 20px; z-index: 12; margin: 0; padding: 7px 11px 8px; font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1.4; text-align: left; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); pointer-events: none; }
+.guest-say b { display: block; font-size: 13px; font-weight: 900; color: #a5332a; }
+.guest-say.hidden { display: none; }
+.guest-say.pop { animation: guestPop 0.2s ease-out; }
+@media (max-width: 380px) { .hub-guests { right: 54px; } .hub-guests button { width: 36px; height: 43px; margin-left: -9px; } }
+@keyframes guestPop { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .patron-seat.talk canvas, .guest-say.pop { animation: none; } }

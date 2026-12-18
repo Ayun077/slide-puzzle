@@ -26,12 +26,33 @@
     sp9: { disc: '#8a6a1f', acc: RED, hair: 'slick', hat: 'tophat', outfit: 'suit', beard: 'mustache', pale: true, brows: 'stern', glasses: 'monocle', prop: 'coin', wrinkles: true }
   };
   CAST.bs9 = CAST.sp9;
+  // 常客（跟著主角跑的客人）
+  Object.assign(CAST, {
+    pt0: { disc: '#8a4a2a', hair: 'bald', hat: 'hachimaki', outfit: 'apron', beard: 'walrus', pale: true, brows: 'kind', mouth: 'grin', prop: 'bowl', wrinkles: true },
+    pt1: { disc: '#3b7a8f', child: true, hat: 'school', outfit: 'school' },
+    pt2: { disc: '#5f6e34', acc: GOLD, hair: 'slick', hat: 'fedora', outfit: 'haori', beard: 'stubble', brows: 'sly', prop: 'coin' },
+    pt3: { disc: '#2f4a7a', female: true, hair: 'bun', hat: 'cap', outfit: 'uniform', brows: 'calm', prop: 'watch' }
+  });
 
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
   // 側臉輪廓（面向左）
   function silhouette(c, p) {
+    if (p.child) { // 小孩：頭大、臉圓、鼻子小、肩膀窄
+      c.moveTo(84, 150);
+      c.quadraticCurveTo(82, 162, 76, 170); c.quadraticCurveTo(74, 177, 83, 178);
+      c.quadraticCurveTo(80, 184, 83, 188); c.quadraticCurveTo(80, 194, 85, 199);
+      c.quadraticCurveTo(88, 216, 118, 216);
+      c.quadraticCurveTo(122, 228, 116, 236);
+      c.quadraticCurveTo(80, 246, 70, 300); c.lineTo(206, 300);
+      c.quadraticCurveTo(204, 250, 164, 238);
+      c.quadraticCurveTo(156, 228, 162, 212);
+      c.bezierCurveTo(204, 190, 206, 110, 150, 98);
+      c.bezierCurveTo(108, 92, 82, 118, 84, 150);
+      c.closePath();
+      return;
+    }
     const fem = p.female, big = p.brows === 'stern' || p.brows === 'angry';
     c.moveTo(102, 84);
     c.quadraticCurveTo(92, 94, 92, 110);
@@ -53,7 +74,7 @@
     c.closePath();
   }
 
-  function draw(cv, id) {
+  function draw(cv, id, bare) {
     const p = CAST[id];
     const c = cv.getContext('2d');
     const S = cv.width / 240;
@@ -72,10 +93,12 @@
     const label = (ch, x, y, size, col) => { c.fillStyle = col || PAPER; c.font = `900 ${size}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, x, y); };
 
     // ---- 紙卡與色盤 ----
-    rrect(c, 4, 4, 232, 292, 5); c.fillStyle = PAPER; c.fill();
+    if (!bare) { rrect(c, 4, 4, 232, 292, 5); c.fillStyle = PAPER; c.fill(); }
     c.save(); rrect(c, 4, 4, 232, 292, 5); c.clip();
+    if (!bare) {
     c.beginPath(); c.arc(124, 138, 100, 0, Math.PI * 2); c.fillStyle = DISC; c.fill();
     c.beginPath(); c.arc(124, 138, 92, 0, Math.PI * 2); c.strokeStyle = 'rgba(239,228,204,.35)'; c.lineWidth = 1.2; c.stroke();
+    }
 
     // ---- 後髮（會伸出頭形外的部分） ----
     if (p.hair === 'wild') {
@@ -90,13 +113,20 @@
     c.beginPath(); silhouette(c, p); c.fillStyle = BLK; c.fill();
 
     // ---- 臉：耳、眼、眉、皺紋 ----
-    if (p.hat !== 'hood') cut(() => { c.moveTo(146, 132); c.quadraticCurveTo(158, 128, 156, 144); c.quadraticCurveTo(152, 154, 146, 150); }, 1.6);
-    if (p.glasses !== 'shades' && !p.patch) {
+    if (p.child) {
+      fillP(() => c.ellipse(101, 166, 5, 8, 0, 0, Math.PI * 2), PAPER);
+      cut(() => { c.moveTo(94, 148); c.quadraticCurveTo(101, 142, 109, 147); }, 2.2);
+      fillP(() => { c.moveTo(84, 190); c.quadraticCurveTo(94, 192, 103, 186); c.quadraticCurveTo(100, 202, 86, 198); c.closePath(); }, PAPER);
+      fillP(() => c.arc(114, 184, 6, 0, Math.PI * 2), RED);
+      cut(() => { c.moveTo(146, 168); c.quadraticCurveTo(160, 162, 158, 178); c.quadraticCurveTo(154, 190, 147, 184); }, 2);
+    }
+    if (p.hat !== 'hood' && !p.child) cut(() => { c.moveTo(146, 132); c.quadraticCurveTo(158, 128, 156, 144); c.quadraticCurveTo(152, 154, 146, 150); }, 1.6);
+    if (p.glasses !== 'shades' && !p.patch && !p.child) {
       if (p.brows === 'kind' && p.mouth === 'grin') cut(() => c.arc(107, 128, 8, Math.PI * 1.15, Math.PI * 1.85), 2);
       else if (p.brows === 'sly') cut(() => { c.moveTo(98, 125); c.lineTo(116, 123); }, 1.8);
       else fillP(() => { c.moveTo(98, 126); c.quadraticCurveTo(106, 119, 116, 124); c.quadraticCurveTo(107, 127, 98, 126); }, PAPER);
     }
-    if (p.hat !== 'fedora' && p.hat !== 'kasa') {
+    if (p.hat !== 'fedora' && p.hat !== 'kasa' && !p.child) {
       if (p.brows === 'stern') cut(() => { c.moveTo(96, 118); c.lineTo(118, 110); }, 2.6);
       else if (p.brows === 'angry') cut(() => { c.moveTo(96, 120); c.lineTo(119, 108); }, 3.2);
       else if (p.brows === 'kind') cut(() => { c.moveTo(96, 114); c.quadraticCurveTo(106, 106, 118, 112); }, 2);
@@ -139,6 +169,11 @@
       cut(() => { c.moveTo(112, 226); c.quadraticCurveTo(98, 258, 96, 300); }, 1.6);
       [[104, 246], [100, 266], [98, 286]].forEach(q => fillP(() => c.arc(q[0], q[1], 3.2, 0, Math.PI * 2), ACC));
       cut(() => { c.moveTo(180, 234); c.lineTo(212, 250); }, 5, ACC);
+    } else if (o === 'school') { // 書包：背帶與背後露出的一角
+      piece(() => { c.moveTo(178, 240); c.lineTo(214, 236); c.quadraticCurveTo(224, 238, 224, 250); c.lineTo(226, 300); c.lineTo(186, 300); c.closePath(); }, ACC);
+      cut(() => { c.moveTo(188, 262); c.lineTo(225, 260); }, 2, BLK);
+      cut(() => { c.moveTo(150, 238); c.quadraticCurveTo(128, 262, 126, 300); }, 10, ACC);
+      cut(() => { c.moveTo(116, 236); c.quadraticCurveTo(104, 262, 102, 300); }, 2);
     } else if (o === 'dress') {
       cut(() => { c.moveTo(114, 226); c.quadraticCurveTo(112, 262, 150, 276); c.quadraticCurveTo(176, 262, 180, 232); }, 1.6);
     } else {
@@ -188,6 +223,10 @@
       fillP(() => { c.moveTo(98, 88); c.lineTo(60, 102); c.quadraticCurveTo(58, 110, 70, 108); c.lineTo(100, 100); c.closePath(); });
       band(() => { c.moveTo(95, 90); c.quadraticCurveTo(140, 84, 186, 92); }, 6);
       fillP(() => c.arc(108, 72, 5.5, 0, Math.PI * 2), ACC);
+    } else if (h === 'school') { // 小學生的黃帽子
+      piece(() => { c.moveTo(86, 132); c.bezierCurveTo(82, 62, 190, 58, 192, 134); c.quadraticCurveTo(140, 116, 86, 132); c.closePath(); }, GOLD);
+      piece(() => { c.moveTo(94, 124); c.quadraticCurveTo(58, 130, 50, 148); c.quadraticCurveTo(72, 144, 96, 136); c.closePath(); }, GOLD);
+      cut(() => { c.moveTo(138, 76); c.lineTo(140, 120); }, 1.6, BLK);
     } else if (h === 'jingasa') {
       fillP(() => { c.moveTo(38, 106); c.lineTo(134, 52); c.lineTo(216, 100); c.quadraticCurveTo(132, 90, 38, 106); c.closePath(); });
       fillP(() => c.arc(134, 52, 6, 0, Math.PI * 2), ACC);
@@ -276,6 +315,11 @@
       c.translate(54, 244); c.rotate(-0.5);
       c.beginPath(); c.arc(0, -24, 11, 0, Math.PI * 2); c.moveTo(0, -13); c.lineTo(0, 30); c.lineTo(11, 30); c.moveTo(0, 19); c.lineTo(9, 19);
       c.strokeStyle = PAPER; c.lineWidth = 8; c.stroke(); c.strokeStyle = BLK; c.lineWidth = 5.4; c.stroke(); c.strokeStyle = ACC; c.lineWidth = 2; c.stroke();
+    } else if (pr === 'bowl') {
+      c.translate(62, 250);
+      piece(() => { c.moveTo(-34, -10); c.lineTo(34, -10); c.quadraticCurveTo(30, 22, 12, 26); c.lineTo(-12, 26); c.quadraticCurveTo(-30, 22, -34, -10); c.closePath(); }, ACC);
+      cut(() => { c.moveTo(-29, 2); c.lineTo(29, 2); }, 2);
+      [-14, 2, 18].forEach(x => cut(() => { c.moveTo(x, -18); c.quadraticCurveTo(x + 8, -28, x, -38); c.quadraticCurveTo(x - 8, -48, x, -58); }, 1.8));
     } else if (pr === 'coin') {
       c.translate(56, 240);
       piece(() => c.arc(0, 0, 22, 0, Math.PI * 2), GOLD);
@@ -285,10 +329,25 @@
     c.restore();
 
     c.restore();
-    rrect(c, 4, 4, 232, 292, 5); c.strokeStyle = BLK; c.lineWidth = 2; c.stroke();
+    if (!bare) { rrect(c, 4, 4, 232, 292, 5); c.strokeStyle = BLK; c.lineWidth = 2; c.stroke(); }
     return true;
   }
 
+  // 去背版：只有人，外圈描一道紙色邊，放在深色的店面上才看得清楚
+  function guest(cv, id) {
+    const a = document.createElement('canvas'), b = document.createElement('canvas');
+    a.width = b.width = 240; a.height = b.height = 300;
+    if (!draw(a, id, true)) return false;
+    const bc = b.getContext('2d');
+    for (let i = 0; i < 16; i++) bc.drawImage(a, Math.cos(i * Math.PI / 8) * 6, Math.sin(i * Math.PI / 8) * 6);
+    bc.globalCompositeOperation = 'source-in'; bc.fillStyle = PAPER; bc.fillRect(0, 0, 240, 300);
+    bc.globalCompositeOperation = 'source-over'; bc.drawImage(a, 0, 0);
+    const c = cv.getContext('2d');
+    c.clearRect(0, 0, cv.width, cv.height);
+    c.drawImage(b, 0, 10, 240, 288, 0, 0, cv.width, cv.height);
+    return true;
+  }
+  window.drawStoryGuest = guest;
   window.drawStoryPortrait = draw;
   window.STORY_PORTRAIT_IDS = Object.keys(CAST);
 })();

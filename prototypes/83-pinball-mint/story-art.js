@@ -1,7 +1,7 @@
 // 劇情畫面：切り絵剪影風（米色紙底＋一枚色盤＋黑色剪影＋朱色點綴），跟 portraits.js 的人物立繪同一套語言。
 // 全部用 canvas 程式繪製，不使用外部圖檔。用法：drawStoryScene(canvas, 編號, 語言)
 //   1～8 序章（5 號已刪）；10～19 十區（10＋章節編號）；20 終章；21 借據；22 台子背面（第四個參數是爺爺寫的字）；23 還沒點燈的博多屋台
-//   24 一疊信；25 兩個位子一個人；26 四十年前的雪地；27 保人欄；28 一堆借據；29 兩張椅子；30～39 十區還沒點燈（10～19 的紅改成灰）
+//   24 一疊信；25 兩個位子一個人；26 四十年前的雪地；27 保人欄；28 一堆借據；29 兩張椅子；30～39 十區還沒點燈（10～19 的紅改成灰）；40～43 常客送的爺爺的東西
 (function () {
 const BLK='#17110d',PAPER='#efe4cc',GOLD='#e0b64a',S=720;let c,RED='#c8402a',font='Noto Serif TC';
 const F=(fn,col=BLK)=>{c.beginPath();fn();c.fillStyle=col;c.fill()};
@@ -29,6 +29,27 @@ const bigBoard=(x,y,k)=>{P(()=>{c.moveTo(x-110*k,y);c.lineTo(x-110*k,y-270*k);c.
 const stool=(x,y)=>{P(box(x-46,y-104,92,20),RED,3);[-32,32].forEach(d=>C(ln([[x+d,y-82],[x+d*1.3,y]]),7,PAPER));C(ln([[x-36,y-38],[x+36,y-38]]),4,PAPER)};
 const iou=(x,y,a,k,X)=>at(x,y,a,()=>{c.scale(k,k);F(box(-92,-122,200,270));P(box(-100,-134,200,270),PAPER,1);C(box(-90,-124,180,250),2.5,BLK);if(X.v){T(X.loan,58,-92,36,BLK,1);for(let i=0;i<3;i++)C(ln([[18-i*28,-104],[18-i*28,[70,30,-6][i]]]),5,BLK)}else{T(X.loan,0,-92,34,BLK);for(let i=0;i<4;i++)C(ln([[-70,-54+i*24],[[66,40,60,20][i],-54+i*24]]),5,BLK)}C(disc(-46,84,30),5,RED);T(X.seal[0],-46,75,17,RED);T(X.seal[1],-46,94,17,RED)});
 const SCENES={
+ // 常客送的東西：40 麵碗、41 彈珠、42 帽子、43 小鐵鎚
+ 40(X){card('#8a4a2a',360,330,290);F(box(0,590,S,130));C(ln([[0,592],[S,592]]),3);
+  [250,360,470].forEach((x,i)=>C(()=>{c.moveTo(x,286);c.bezierCurveTo(x+46,240,x-46,190,x,140);c.bezierCurveTo(x+30,104,x-10,84,x+6,56-i%2*14)},7));
+  C(ln([[560,150],[330,346]]),13,BLK);C(ln([[600,196],[356,352]]),13,BLK);C(ln([[560,150],[330,346]]),2);C(ln([[600,196],[356,352]]),2);
+  P(()=>{c.moveTo(150,350);c.lineTo(570,350);c.bezierCurveTo(560,500,480,556,440,566);c.lineTo(280,566);c.bezierCurveTo(240,556,160,500,150,350);c.closePath()},RED,5);
+  P(box(276,560,168,36),BLK,4);P(ell(360,350,210,34),BLK,5);F(ell(360,354,182,22),GOLD);[[280,350],[330,360],[392,350],[440,358]].forEach(([x,y])=>C(()=>{c.moveTo(x-22,y);c.quadraticCurveTo(x,y-13,x+22,y)},4,BLK));
+  for(let i=0;i<7;i++){const x=206+i*52;C(poly([[x-16,410],[x+16,410],[x+16,434],[x-6,434],[x-6,422]]),4)}C(()=>{c.moveTo(168,458);c.quadraticCurveTo(360,486,552,458)},4)},
+ 41(X){card('#3b7a8f',360,330,290);F(box(0,590,S,130));C(ln([[0,592],[S,592]]),3);c.save();c.globalAlpha=.35;F(ell(390,598,190,22),PAPER);c.restore();
+  P(disc(360,400,186),BLK,6);F(disc(360,400,168),'#2b5f74');
+  c.save();c.beginPath();disc(360,400,168)();c.clip();F(()=>{c.moveTo(220,300);c.bezierCurveTo(330,300,300,470,420,560);c.bezierCurveTo(470,470,380,360,480,250);c.bezierCurveTo(380,210,260,230,220,300);c.closePath()},RED);F(()=>{c.moveTo(270,290);c.bezierCurveTo(360,320,340,450,430,520);c.bezierCurveTo(430,430,360,370,420,262);c.closePath()},GOLD);C(()=>c.arc(360,400,146,.3,1.4),8,'rgba(239,228,204,.6)');c.restore();
+  F(ell(292,310,40,26));F(ell(292,310,38,24),PAPER);F(disc(250,362,10),PAPER);[[120,180],[590,170],[610,470]].forEach(([x,y],i)=>{const r=20-i*3;F(poly([[x,y-r],[x+r*.25,y-r*.25],[x+r,y],[x+r*.25,y+r*.25],[x,y+r],[x-r*.25,y+r*.25],[x-r,y],[x-r*.25,y-r*.25]]),PAPER)})},
+ 42(X){const R=card('#5f6e34',360,330,290);for(let i=0;i<46;i++){const x=R()*S,y=R()*560;C(ln([[x,y],[x-12,y+44]]),3)}F(box(0,590,S,130));C(ln([[0,592],[S,592]]),3);
+  P(()=>{c.moveTo(212,486);c.lineTo(230,300);c.quadraticCurveTo(262,226,340,262);c.quadraticCurveTo(364,276,392,258);c.quadraticCurveTo(476,224,494,310);c.lineTo(510,486);c.closePath()},BLK,5);
+  C(()=>{c.moveTo(300,262);c.quadraticCurveTo(350,330,352,372);c.moveTo(430,252);c.quadraticCurveTo(390,320,372,352)},3);
+  F(()=>{c.moveTo(214,430);c.quadraticCurveTo(360,470,505,430);c.lineTo(511,486);c.quadraticCurveTo(360,530,208,486);c.closePath()},RED);C(()=>{c.moveTo(214,430);c.quadraticCurveTo(360,470,505,430)},3);
+  P(()=>{c.moveTo(96,520);c.bezierCurveTo(160,440,200,486,212,486);c.quadraticCurveTo(360,530,510,486);c.bezierCurveTo(540,480,580,446,626,516);c.bezierCurveTo(560,590,170,596,96,520);c.closePath()},BLK,5);
+  [[150,610],[560,618],[330,640]].forEach(([x,y])=>C(ell(x,y,40,9),2.5))},
+ 43(X){card('#2f4a7a',360,330,290);F(box(0,500,S,220),RED);C(ln([[0,502],[S,502]]),4);for(let i=0;i<9;i++)C(ln([[i*90,502],[i*90-30,720]]),1.5,'rgba(239,228,204,.35)');
+  P(box(110,70,500,270),BLK,6);F(box(130,90,460,230),PAPER);F(()=>{c.moveTo(130,320);c.lineTo(130,250);c.lineTo(230,170);c.lineTo(320,250);c.lineTo(420,150);c.lineTo(590,280);c.lineTo(590,320);c.closePath()},'#2f5878');F(poly([[392,178],[420,150],[458,180],[430,188],[412,176]]),PAPER);C(ln([[360,90],[360,320]]),10,BLK);
+  at(370,560,-.5,()=>{P(box(-190,-17,330,34),GOLD,4);C(ln([[-176,0],[60,0]]),2,BLK);P(box(96,-84,74,168),BLK,5);P(poly([[96,-84],[170,-84],[150,-128],[116,-128]]),BLK,4);C(ln([[112,-60],[112,60]]),3)});
+  [[150,560,.4],[590,640,-.3],[520,540,.9]].forEach(([x,y,a])=>at(x,y,a,()=>{C(ln([[0,0],[0,54]]),7,BLK);C(ln([[-12,0],[12,0]]),8,BLK)}))},
  // 總裁寫來的一疊信
  24(X){const R=card('#2b3f6b');F(box(0,480,S,240));C(ln([[0,480],[S,480]]),4);for(let i=0;i<6;i++)C(ln([[R()*300,520+i*32],[380+R()*340,520+i*32]]),1.6,'#5d4a3a');
   const env=(x,y,a,top)=>at(x,y,a,()=>{F(box(-196,-112,408,240));P(box(-204,-122,408,240),PAPER,1);C(box(-204,-122,408,240),3,BLK);C(ln([[-204,-122],[0,18],[204,-122]]),3,BLK);if(top){P(disc(0,14,44),RED,3);C(disc(0,14,35),2);T('帝',0,16,42)}});
@@ -222,7 +243,7 @@ const TEXT={
  en:{v:0,guar:'GUARANTOR',loan:'I.O.U.',seal:['昭和','遊技'],paid:'PAID',shop:'SHOWA PARLOR',lamp:'遊技',mint:'IMPERIAL MINT',left:'Still open',bill:'BILL',noren:['HA','KA','TA','★'],ramen:'拉麺',isl:'嚴島',gate:'雷門',ginza:'GINZA',open:['O','P','E','N','']}
 };
 window.drawStoryScene=function(canvas,n,lang,note){
- const dim=n>=30,fn=SCENES[dim?n-20:n];if(!canvas||!fn)return false;
+ const dim=n>=30&&n<40,fn=SCENES[dim?n-20:n];if(!canvas||!fn)return false;
  canvas.width=canvas.height=S;
  const X=TEXT[lang==='zh-Hans'?'cn':lang==='ja'?'ja':lang==='en'?'en':'zh'],face=lang==='zh-Hans'?'Noto Serif SC':'Noto Serif TC';
  const paint=()=>{c=canvas.getContext('2d');font=face;c.save();c.clearRect(0,0,S,S);const red=RED;if(dim)RED='#77705f';fn(X,note);RED=red;c.restore();C(box(5,5,S-10,S-10),5,BLK)};
