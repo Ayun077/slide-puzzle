@@ -410,7 +410,7 @@ function openProModal(onSuccess) {
 
 // 開局身份（被開除或破關達標皆可解鎖）
 const IDENTITIES = L([
-  { id: 'rookie', name: '應屆新人', desc: '沒有特別的優缺點。', fx: {} },
+  { id: 'rookie', name: '老實寫', desc: '賣保險的人類，沒有特別的優缺點。', fx: {} },
   { id: 'exHero', name: '前勇者', unlock: 'fired_t', unlockCheck: (k, s) => k === 'fired_t' || (!k.startsWith('fired') && s.m.t <= 3), desc: '勇者是老同學：勇者 −2；魔物不太信任你：保戶 −1。', fx: { t: -2, c: -1 } },
   { id: 'kin', name: '魔王的遠房親戚', unlock: 'fired_g', unlockCheck: (k, s) => k === 'fired_g' || (!k.startsWith('fired') && s.reserve >= RESERVE_GOAL), desc: '帶著零用錢上班：現金 +2；勇者特別想打你：勇者 +1。', fx: { g: 2, t: 1 } },
   { id: 'mimic', name: '退休寶箱怪', unlock: 'fired_c', unlockCheck: (k, s) => k === 'fired_c' || (!k.startsWith('fired') && s.m.c >= 8), desc: '魔物都認識你：保戶 +2；現金拿去買新鎖了：現金 −2。', fx: { c: 2, g: -2 } },
@@ -680,7 +680,7 @@ function raidCount() {
 
 const STARTERS = {
   claim: ['mimic', 'slime', 'boss', 'dragon', 'tavern', 'vampire', 'treant', 'ghost', 'trapper', 'mirror', 'fireslime', 'gargoyle', 'goblin', 'box'],
-  event: ['intern', 'reporter', 'canteen', 'ledger', 'tour', 'slimeIpo', 'heroTax', 'chefStrike', 'bardRoast', 'merchantFake', 'tourBoss', 'impAudit', 'kingSleep']
+  event: ['intern', 'reporter', 'canteen', 'tour', 'slimeIpo', 'heroTax', 'chefStrike', 'bardRoast', 'merchantFake', 'tourBoss', 'impAudit', 'kingSleep']
 };
 const SEEN_KEY = 'monsterDesk.seenCounts';
 function loadSeen() {
@@ -750,7 +750,7 @@ function careerRank(xp = loadOffice().xp) {
   return r;
 }
 const relicOpen = id => careerRank() >= (OFFICE.RANK_RELICS[id] || 0);
-const arcOpen = a => !a.holiday && careerRank() >= (a.rank || 0);
+const arcOpen = a => !a.holiday && !a.story && careerRank() >= (a.rank || 0);
 const MAIN_ARC_WHO = new Set(ARCS.map(a => a.who));
 
 function officeWho(key, field) {
@@ -1159,6 +1159,7 @@ function encodeQueueItem(item) {
   if (item.kind === 'rush') return { kind: 'rush', id: item.card.id, vip: !!item.vip };
   if (item.kind === 'siege') return { kind: 'siege', n: item.n };
   if (item.kind === 'mate') return { kind: 'mate', v: item.v };
+  if (item.kind === 'story') return { kind: 'story', n: item.n };
   return null;
 }
 function decodeQueueItem(raw) {
@@ -1170,6 +1171,7 @@ function decodeQueueItem(raw) {
   if (raw.kind === 'rare') { const base = RARES.find(r => r.id === raw.id); return base ? { kind: 'rare', card: raw.who ? { ...base, who: raw.who } : base, vip: !!raw.vip } : null; }
   if (raw.kind === 'rush') { const card = RUSHES.find(r => r.id === raw.id); return card ? { kind: 'rush', card, vip: !!raw.vip } : null; }
   if (raw.kind === 'siege') return { kind: 'siege', n: raw.n || 1 };
+  if (raw.kind === 'story') return STORY.chapters[raw.n - 1] ? { kind: 'story', n: raw.n } : null;
   if (raw.kind === 'mate') return { kind: 'mate', v: raw.v === 'steal' ? 'steal' : 'dump' };
   return null;
 }
@@ -1201,7 +1203,7 @@ function saveActiveRun(phase = 'card', extra = {}) {
       daily: !!state.daily, dailyKey: state.dailyKey || null, dailyPractice: !!state.dailyPractice, holiday: state.holiday || null,
       officeGiven: state.officeGiven || null,
       sieged: !!state.sieged, inSiege: !!state.inSiege, halfDay: state.halfDay ?? -1, internLeft: state.internLeft || 0, freeRerolls: state.freeRerolls || 0,
-      policies: state.policies || [], officeDoubled: !!state.officeDoubled,
+      storyAsked: !!state.storyAsked, policies: state.policies || [], officeDoubled: !!state.officeDoubled,
       queue: state.queue.map(encodeQueueItem).filter(Boolean)
     };
     localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(snap));
@@ -1255,7 +1257,7 @@ function resumeActiveRun() {
     dailyMod: raw.daily ? getTodayMod(raw.dailyKey || todayKey()) : null,
     holiday: raw.holiday || null, officeGiven: raw.officeGiven || null, dailyPractice: !!raw.dailyPractice,
     sieged: !!raw.sieged, inSiege: !!raw.inSiege, halfDay: raw.halfDay ?? -1, internLeft: raw.internLeft || 0, freeRerolls: raw.freeRerolls || 0,
-    policies: raw.policies || [], officeDoubled: !!raw.officeDoubled
+    storyAsked: !!raw.storyAsked, policies: raw.policies || [], officeDoubled: !!raw.officeDoubled
   };
   ['introModal', 'endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
   const boardEl = document.querySelector('.board');
@@ -2133,6 +2135,10 @@ function startDay(isColdOpen = false) {
     const target = q.find(x => x.kind === 'arc' || x.kind === 'fraud') || q[0];
     if (target) target.vip = true;
   }
+  // 主線申請書：第 2 天起打烊前最後一件，一局只問一次
+  if (!state.daily && !state.rookieRun && !state.storyAsked && dayIndex() >= 1 && !(state.week === WEEKS && state.day === 4) && storyPending()) {
+    q.push({ kind: 'story', n: storyPending() });
+  }
   // 第 3 週與無盡加班模式：每日首發法務藍章不扣免費額度
   state.siegeFreeClause = state.week >= WEEKS;
   const boardEl = document.querySelector('.board');
@@ -2244,8 +2250,10 @@ function cardOf(item) {
   if (item.kind === 'rush') return { ...item.card, whoKey: item.card.a.who, noVerify: true };
   if (item.kind === 'siege') return siegeCard(item.n);
   if (item.kind === 'mate') return mateCard(item);
+  if (item.kind === 'story') return storyCard(item.n);
   if (finStep(item)) return finaleStep(item.n);
   if (item.kind === 'finale') {
+    if (storyFinal()) return { ...L(STORY.last), whoKey: STORY.last.who, noVerify: true };
     return {
       whoKey: 'king', noVerify: true, mood: 'shock', text: T('「勇者小隊打到城門口了！保險公司有什麼對策？」'),
       left: { label: T('號召投保魔物保衛魔王城'), fx: {}, stamp: 'neutral' },
@@ -2428,7 +2436,8 @@ function showCard() {
   const kind = item.kind === 'arc' ? item.arc.pool : (item.kind === 'fraud' ? 'claim' : item.kind);
   $('kindTag').textContent = item.vip
     ? T('★ VIP 大單')
-    : T({ coldopen: '人事命令', rare: '稀有突發', raid: '突襲理賠', rush: '◆ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請', siege: '◆ 守城戰', mate: '隔壁窗口' }[kind]);
+    : T({ coldopen: '人事命令', rare: '稀有突發', raid: '突襲理賠', rush: '◆ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請', siege: '◆ 守城戰', story: '主線', mate: '隔壁窗口' }[kind]);
+  if (item.kind === 'story') $('kindTag').textContent = T('主線 {0}/{1}', item.n, STORY.chapters.length);
   if (item.kind === 'siege') $('kindTag').textContent = T('◆ 守城戰 {0}/3', item.n);
   $('kindTag').textContent = $('kindTag').textContent.replace(/^[◆★]\s*/, '');
   if (item.kind === 'finale') $('kindTag').textContent = T('決戰 {0}/3', item.n || 3);
@@ -2524,46 +2533,88 @@ function drawCoach() {
   bub.style.top = `${below + bh < H - 8 ? below : Math.max(8, top - bh - 18)}px`;
 }
 $('coach').addEventListener('click', e => { e.stopPropagation(); nextCoach(); });
-// ---------- 開場漫畫：魔王為什麼雇用你（每個瀏覽器自動播一次，設定裡可以重看） ----------
+// ---------- 漫畫播放器：開場、主線、決戰過場共用（點一下出一格，可略過） ----------
 const PROLOGUE_KEY = 'monsterDesk.prologue';
-const PROLOGUE = window.DESK_PROLOGUE;
-let proRun = null;
-function openPrologue(done) {
-  proRun = { done, page: 0, n: 0, at: 0 };
+let comicRun = null;
+function openComic(pages, done = null) {
+  if (!pages || !pages.length) { if (done) done(); return; }
+  comicRun = { pages, done, page: 0, n: 0, at: 0 };
   $('prologue').classList.remove('hidden');
-  drawProloguePage();
+  drawComicPage();
 }
-function drawProloguePage() {
+function drawComicPage() {
   const at = (who, mood, x, y, z) => portrait(who, mood).replace('<svg viewBox', `<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`);
-  $('proPage').className = `pro-page p${proRun.page + 1}`;
-  $('proPage').innerHTML = PROLOGUE.pages[proRun.page].map(id => {
-    const p = PROLOGUE.panels[id];
-    return `<div class="pro-panel ${id}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${p.say.map(s => `<p class="pro-say ${s.at}">${esc(T(s.t))}</p>`).join('')}</div>`;
-  }).join('');
-  proRun.n = 0;
+  const pg = comicRun.pages[comicRun.page];
+  $('proPage').className = `pro-page ${pg.grid}`;
+  $('proPage').innerHTML = pg.panels.map(p =>
+    `<div class="pro-panel ${p.bg || ''}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${(p.say || []).map(s => `<p class="pro-say ${s.at}">${esc(T(s.t))}</p>`).join('')}</div>`).join('');
+  comicRun.n = 0;
   nextPanel();
 }
 function nextPanel() {
   const now = Date.now();
-  if (!proRun || now - proRun.at < 200) return;  // 連點不會一次跳過好幾格
-  proRun.at = now;
+  if (!comicRun || now - comicRun.at < 200) return;  // 連點不會一次跳過好幾格
+  comicRun.at = now;
   const list = $('proPage').children;
-  if (proRun.n < list.length) { list[proRun.n].classList.add('on'); proRun.n += 1; SFX.tick(); return; }
-  proRun.page += 1;
-  if (proRun.page >= PROLOGUE.pages.length) { endPrologue(); return; }
-  proRun.at = 0;
-  drawProloguePage();
+  if (comicRun.n < list.length) { list[comicRun.n].classList.add('on'); comicRun.n += 1; SFX.tick(); return; }
+  comicRun.page += 1;
+  if (comicRun.page >= comicRun.pages.length) { endComic(); return; }
+  comicRun.at = 0;
+  drawComicPage();
 }
-function endPrologue() {
-  if (!proRun) return;
-  const f = proRun.done; proRun = null;
-  store.set(PROLOGUE_KEY, '1');
+function endComic() {
+  if (!comicRun) return;
+  const f = comicRun.done; comicRun = null;
   $('prologue').classList.add('hidden');
   $('proPage').innerHTML = '';
   if (f) f();
 }
+function openPrologue(done) { openComic(window.DESK_COMICS.prologue, () => { store.set(PROLOGUE_KEY, '1'); if (done) done(); }); }
 $('prologue').addEventListener('click', nextPanel);
-$('proSkip').addEventListener('click', e => { e.stopPropagation(); SFX.tick(); endPrologue(); });
+$('proSkip').addEventListener('click', e => { e.stopPropagation(); SFX.tick(); endComic(); });
+
+// ---------- 主線「金庫每天少一枚金幣」（內容在 story.js，進度存 monsterDesk.office 的 story） ----------
+// seen 看過第幾章的漫畫、done 第幾章的申請書蓋過章、no 第六章被你駁回幾次、end 看過真結局
+const STORY = window.DESK_STORY;
+function storyLog() {
+  const o = loadOffice();
+  return o.story || (o.story = { seen: 0, done: 0, no: 0, end: false });
+}
+// 下一章能不能播：上一張申請書蓋完章，而且職級到了
+function storyNext() {
+  const s = storyLog(), n = s.seen + 1;
+  return s.done === s.seen && n <= STORY.chapters.length && loadOffice().runs >= 1 && careerRank() >= n - 1 ? n : 0;
+}
+function playStory(done) {
+  const n = storyNext();
+  if (!n) { done(); return; }
+  openComic(STORY.chapters[n - 1].pages, () => { storyLog().seen = n; saveOffice(); done(); });
+}
+const storyPending = () => { const s = storyLog(); return s.done < s.seen ? s.seen : 0; };
+const storyFinal = () => { const s = storyLog(); return s.done >= STORY.chapters.length && !s.end && !state.daily; };
+function storyCard(n) {
+  const c = STORY.chapters[n - 1].card;
+  return { ...L(c), text: T(c.again && storyLog().no ? c.again : c.text), whoKey: c.who, noVerify: true };
+}
+function storyStamped(n, side) {
+  const s = storyLog();
+  if (n === STORY.chapters.length && side === 'left') s.no += 1;  // 最後一章駁回了，魔王下一局再來問
+  else s.done = Math.max(s.done, n);
+  state.storyAsked = true;
+  saveOffice();
+}
+function ofStory() {
+  const s = storyLog(), all = STORY.chapters.length;
+  const row = (id, mark, title, ok, hint = '') => `<button type="button" class="of-chap${ok ? '' : ' lock'}" ${ok ? `data-comic="${id}"` : 'disabled'}><i>${T(String(mark))}</i><b>${ok ? T(title) : '？？？'}</b><span>${ok ? '▶' : hint}</span></button>`;
+  const rows = STORY.chapters.map((c, i) => {
+    const n = i + 1, ok = s.seen >= n;
+    let hint = ic('i-lock');
+    if (n === s.seen + 1) hint = s.done < s.seen ? T('先處理上一章的申請書') : careerRank() < i ? T('升到「{0}」', OFFICE.CAREER[i].title) : T('下次上班前');
+    return row(n, n, c.title, ok, hint);
+  }).join('');
+  return `<div class="of-sec">${ic('i-scroll')}${T('金庫每天少一枚金幣')}<em>${s.seen}/${all}</em></div><div class="of-chaps">
+    ${row('0', '序', '沒朋友的人類', true)}${rows}${row('end', '終', '魔王的麵包店', s.end, s.done >= all ? T('決戰時說服勇者') : ic('i-lock'))}</div>`;
+}
 
 let letterDone = null;
 function openLetter(done, again = false) {
@@ -2620,7 +2671,7 @@ function triggerShake() {
 }
 
 function choose(side, stampPt = null) {
-  if (state.waitingNext || state.over || !$('weekModal').classList.contains('hidden') || !$('introModal').classList.contains('hidden') || !$('relicModal').classList.contains('hidden')) return;
+  if (state.waitingNext || state.sliding || state.over || !$('weekModal').classList.contains('hidden') || !$('introModal').classList.contains('hidden') || !$('relicModal').classList.contains('hidden')) return;
   const item = state.queue[0];
   if (!item) return;
 
@@ -2673,7 +2724,7 @@ function choose(side, stampPt = null) {
   let mid = null, payout = 0;
   holdMeters = true;
   let opt, storyHtml = '', metaHtml = '', stampKind, relicRes = { notes: [], popId: null }, popProjId = null;
-  const special = item.kind === 'siege' || item.kind === 'mate' || finStep(item);
+  const special = item.kind === 'story' || item.kind === 'siege' || item.kind === 'mate' || finStep(item);
 
   if (side === 'intern') {
     // 人事申請「實習生」：這件不歸你辦，沒有任何增減；故事線改天再來
@@ -2699,6 +2750,7 @@ function choose(side, stampPt = null) {
       SFX.goal();
       metaHtml += `<span class="learn">${T('【守城成功】勇者被趕出城外，回到 5。')}</span>`;
     }
+    if (item.kind === 'story') storyStamped(item.n, side);
     if (item.kind === 'mate' && side === 'right') {
       if (item.v === 'steal' && state.queue[1] && MATE_OK.has(state.queue[1].kind)) state.queue.splice(1, 1);
       if (item.v === 'dump') { const rc = drawRaid(); if (rc) state.queue.splice(1, 0, { kind: 'raid', card: rc }); }
@@ -2931,13 +2983,15 @@ function choose(side, stampPt = null) {
 function resolveFinaleText(side) {
   state.finaleSide = side;
   const afterEl = $('cardAfter');
-  afterEl.innerHTML = side === 'left'
+  afterEl.innerHTML = side === 'right' && storyFinal()
+    ? T('勇者放下劍，看了看你手上的保單。')
+    : side === 'left'
     ? T('你敲響了窗口的緊急鈴，號召所有投保魔物趕往城門口！')
     : T('你蓋下「全額理賠」大章，打開金庫準備理賠魔王城的損失。');
   afterEl.classList.remove('hidden');
   state.queue.shift();
   const btn = $('nextBtn');
-  btn.textContent = T('查看明日《魔界日報》號外 →');
+  btn.textContent = T('看看發生什麼事 →');
   btn.className = 'next-btn';
   $('nextBar').classList.remove('hidden');
   updateGuide(T('下一位！後面還有一隻史萊姆在融化地毯。（點申請書或按空白鍵）'));
@@ -3000,11 +3054,13 @@ function reviveRun(fromEndModal = false) {
 function advanceCard() {
   if (!state.waitingNext || performance.now() < state.canAdvanceAt) return;
   state.waitingNext = false;
+  state.sliding = true;  // 換頁中不收下一個章，否則連按會多跳一天
   $('nextBar').classList.add('hidden');
   SFX.paperSlide();
   $('card').className = `card ${state.lastSide === 'left' ? 'out-left' : 'out-right'}`;
 
   setTimeout(() => {
+    state.sliding = false;
     if (state.finaleSide) {
       const side = state.finaleSide;
       state.finaleSide = null;
@@ -3335,9 +3391,15 @@ function finale(side) {
   } else if (t <= 2) kind = 'peace';
   else if (side === 'left') kind = c >= 7 ? 'shield' : 'flee';
   else kind = g >= weekQuota(2) ? 'payout' : 'broke';
+  const truth = side === 'right' && storyFinal();
+  if (truth) kind = 'retire';
   state.over = true;
   playTone(700, 0.28);
-  ending(kind, T('撐完了兩週。'));
+  // 先演一段過場，再看報紙；麵包店結局（含舊存檔）用主線的終章
+  openComic(kind === 'retire' ? STORY.finale : window.DESK_COMICS.battlePage(side, kind), () => {
+    if (truth) { storyLog().end = true; saveOffice(); }
+    ending(kind, T('撐完了兩週。'));
+  });
 }
 
 function loadEndings() {
@@ -3407,7 +3469,7 @@ const NEWS = L({
   broke: { kicker: '財經', head: '魔王城與保險公司同日倒閉', pics: ['accountant:sad'], props: ['papers'], bg: 'office', cap: '會計骷髏：「帳本已經沒有洞可以補了。」' },
   flee: { kicker: '社會', head: '保衛魔王城只來三隻史萊姆　現已分裂成九隻申請理賠', pics: ['slime:nervous', 'slime:shock', 'slime:sad'], bg: 'gate', cap: '史萊姆一家在理賠窗口前排隊。' },
   isekai: { kicker: '頭條', head: '轉生業務員城門口推銷一小時　勇者小隊決定改天再來', pics: ['isekai:happy', 'hero:nervous'], bg: 'gate', cap: '轉生勇者遞出名片。' },
-  retire: { kicker: '生活', head: '魔王退休開麵包店　勇者買了一條就回家', pics: ['king:happy'], props: ['bread'], bg: 'village', cap: '魔王推薦招牌：黑麥可頌。' },
+  retire: { kicker: '生活', head: '魔王週末開麵包店　勇者排隊買了一條', pics: ['king:happy'], props: ['bread'], bg: 'village', cap: '魔王推薦招牌：黑麥可頌。' },
   loan: { kicker: '財經', head: '地下錢莊接管保險公司　勇者進門反辦分期付款', pics: ['imp:smug', 'hero:shock'], props: ['coins'], bg: 'office', cap: '小惡魔：「年利率只要 666%，很划算吧？」' },
   ipo: { kicker: '財經', head: '史萊姆保險掛牌上市　勇者獲贈原始股決定先不拆城', pics: ['slime:proud', 'accountant:happy', 'hero:happy'], props: ['ribbon'], bg: 'gate', cap: '勇者阿爾文緊盯股價看板。' }
 });
@@ -3425,7 +3487,7 @@ const ENDING_HINTS = L({
   broke: '小道消息：現金低於 6 且準備金未達標時，決戰硬選全額理賠。',
   flee: '小道消息：保戶少於 7 位時，決戰硬號召魔物守城。',
   isekai: '小道消息：錄用轉生勇者當業務員，決戰時選申請全額理賠。',
-  retire: '小道消息：替魔王規劃退休金後，決戰時選號召保戶。',
+  retire: '小道消息：走完主線六章，決戰時說服勇者投保。',
   loan: '小道消息：現金見底時向地下錢莊借款，且結算時現金不足 5。',
   ipo: '小道消息：推動史萊姆保險上市、保戶 ≥ 6，決戰選全額理賠。'
 });
@@ -3480,7 +3542,7 @@ function ending(kind, sub) {
     newlyUnlocked.forEach(i => unlocked.add(i.id));
     try { localStorage.setItem(ID_KEY, JSON.stringify([...unlocked])); } catch (_) {}
   }
-  const unlockNote = newlyUnlocked.length ? `<div class="np-unlock">${T('解鎖新身份：')}<b>${newlyUnlocked.map(i => i.name).join('、')}</b></div>` : '';
+  const unlockNote = newlyUnlocked.length ? `<div class="np-unlock">${T('拿到新的假履歷：')}<b>${newlyUnlocked.map(i => i.name).join('、')}</b></div>` : '';
   const done = state.goals.map(g => ({ g, ok: !kind.startsWith('fired') && g.check(state) }));
   const stars = done.filter(d => d.ok).length;
   state.grade = grade(kind, stars);
@@ -3506,7 +3568,9 @@ function ending(kind, sub) {
     : tile(T('業績'), `${scTier}`))
     + tile(T('考績'), state.grade.replace(/\s*[（(].*$/, ''), fired ? 'bad' : 'good')
     + tile(T('年終獎金'), `+${officeNote.cash}`);
-  $('endExtra').innerHTML = `${unlockNote}${officeNote.html}`;
+  const chap = storyNext();
+  $('endExtra').innerHTML = `${unlockNote}${officeNote.html}${chap ? `<div class="np-unlock">${T('主線第 {0} 章解鎖：{1}', chap, T(STORY.chapters[chap - 1].title))}</div>` : ''}`;
+  $('againBtn').textContent = chap ? T('看主線第 {0} 章', chap) : T('再上一次班');
   $('npStats').innerHTML = `<div>${sub}</div>
     <div>${METER_NAME.g} <b>${g}</b>・${METER_NAME.c} <b>${c}</b>・${METER_NAME.t} <b>${t}</b></div>
     <div class="np-sub-stats">${scoreTxt}</div>
@@ -3542,7 +3606,7 @@ function ending(kind, sub) {
 
 const ENDING_PROJECT = {
   client: 'hero', dragon: 'dragon', sleepy: 'ghost',
-  isekai: 'isekai', retire: 'retire', ipo: 'slimeIpo'
+  isekai: 'isekai', ipo: 'slimeIpo'
 };
 
 function renderGallery(got = loadEndings(), current = null) {
@@ -3606,6 +3670,7 @@ document.querySelectorAll('.paper-modal').forEach(m => {
 // ---------- 人事檔案室（海報上的外圍系統入口） ----------
 // 2026-12-11：判例併進檔案櫃、來函移到海報的今日特勤框、合訂本改名剪報簿（跟結局頁同一本）
 const OF_TABS = L([
+  { id: 'story', name: '主線', icon: 'i-scroll' },
   { id: 'files', name: '檔案櫃', icon: 'i-cabinet' }, { id: 'career', name: '履歷', icon: 'i-briefcase' },
   { id: 'decor', name: '布置', icon: 'i-lamp' }, { id: 'papers', name: '剪報簿', icon: 'i-paper' }
 ]);
@@ -3639,7 +3704,7 @@ function buyPerk(id) {
   showToast(T('人事申請核准'), pk.name, T(pk.desc, lv + 1));
   renderOffice();
 }
-const ofState = { tab: 'files', who: null, paper: null, tryOn: null };
+const ofState = { tab: 'story', who: null, paper: null, tryOn: null };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 2026-12-11：檔案室減字，數字一律配圖示（見過＝眼睛、理賠＝金袋、識破＝放大鏡、後日談＝卷軸）
 const ic = (id, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -3674,7 +3739,7 @@ function renderOffice() {
   $('ofCash').innerHTML = `${ic('i-gold')}${o.cash}`;
   $('ofCash').title = T('年終獎金 {0}', o.cash);
   $('ofTabs').innerHTML = OF_TABS.map(t => `<button type="button" class="${t.id === ofState.tab ? 'on' : ''}" data-tab="${t.id}">${ic(t.icon)}<span>${t.name}</span></button>`).join('');
-  const body = { files: ofFiles, papers: ofPapers, career: ofCareer, decor: ofDecor }[ofState.tab] || ofFiles;
+  const body = { story: ofStory, files: ofFiles, papers: ofPapers, career: ofCareer, decor: ofDecor }[ofState.tab] || ofFiles;
   $('ofBody').innerHTML = body();
   $('ofFoot').textContent = '';
 }
@@ -3884,6 +3949,8 @@ $('ofBody').addEventListener('click', e => {
   const paper = e.target.closest('[data-paper]');
   if (paper) { ofState.paper = paper.dataset.paper; renderOffice(); $('ofBody').scrollTop = 0; SFX.tick(); return; }
   if (e.target.closest('[data-back]')) { ofState.paper = null; renderOffice(); SFX.tick(); return; }
+  const cm = e.target.closest('[data-comic]');
+  if (cm) { const id = cm.dataset.comic; openComic(id === '0' ? window.DESK_COMICS.prologue : id === 'end' ? STORY.finale : STORY.chapters[id - 1].pages); return; }
   const perk = e.target.closest('[data-perk]');
   if (perk) { buyPerk(perk.dataset.perk); return; }
   const buy = e.target.closest('[data-buy]');
@@ -3918,7 +3985,7 @@ function renderIntro() {
   $('introIds').classList.toggle('hidden', ids.length < 2);
   const curId = ids.find(i => i.id === pickedId) || ids[0];
   $('introIds').innerHTML = ids.length < 2 ? '' :
-    `<button class="id-cur${idsOpen ? ' open' : ''}" data-act="toggle" aria-expanded="${idsOpen}"><em>${T('應徵身份')}</em><b>${curId.name}</b><span>${curId.desc}</span><i>${idsOpen ? '▴' : '▾'}</i></button>` +
+    `<button class="id-cur${idsOpen ? ' open' : ''}" data-act="toggle" aria-expanded="${idsOpen}"><em>${T('用哪張假履歷')}</em><b>${curId.name}</b><span>${curId.desc}</span><i>${idsOpen ? '▴' : '▾'}</i></button>` +
     (idsOpen ? `<div class="id-list">${ids.map(i =>
       `<button class="clause-btn${i.id === pickedId ? ' on' : ''}" data-id="${i.id}"><b>${i.name}</b><span>${i.desc}</span></button>`).join('')}</div>` : '');
   $('introIds').querySelectorAll('button').forEach(b => b.addEventListener('click', e => {
@@ -4179,8 +4246,8 @@ if ($('reviveBtn')) $('reviveBtn').addEventListener('click', () => reviveRun());
 })();
 
 document.addEventListener('keydown', e => {
-  if (proRun) {
-    if (e.key === 'Escape') { e.preventDefault(); endPrologue(); }
+  if (comicRun) {
+    if (e.key === 'Escape') { e.preventDefault(); endComic(); }
     else if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); if (!e.repeat) nextPanel(); }
     return;
   }
@@ -4276,7 +4343,7 @@ $('introBtn').addEventListener('click', () => {
     startMusic();
     PLATFORM.gameplayStart();
     const begin = () => { if (state.isFirstRun) openLetter(startFirstWeekColdOpen); else startFirstWeekColdOpen(); };
-    if (store.get(PROLOGUE_KEY)) begin(); else openPrologue(begin);
+    if (store.get(PROLOGUE_KEY)) playStory(begin); else openPrologue(begin);
   }, 300);
 });
 if ($('dailyBtn')) {
@@ -4311,7 +4378,7 @@ $('setHelp').addEventListener('click', () => {
   $('setModal').classList.add('hidden');
   openLetter(null, true);
 });
-$('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openPrologue(null); });
+$('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openComic(window.DESK_COMICS.prologue); });
 $('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
 $('setModal').addEventListener('click', e => { if (e.target === $('setModal')) $('setModal').classList.add('hidden'); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
@@ -4333,7 +4400,7 @@ $('weekGoBtn').addEventListener('click', () => {
   setMusic(state.week === WEEKS ? 'tense' : 'desk');
   beginWeek();
 });
-$('againBtn').addEventListener('click', () => { initGame(); renderIntro(); $('introModal').classList.remove('hidden'); });
+$('againBtn').addEventListener('click', () => playStory(() => { initGame(); renderIntro(); $('introModal').classList.remove('hidden'); }));
 renderGallery();
 
 if (new URLSearchParams(location.search).has('debug')) {

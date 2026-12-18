@@ -271,25 +271,42 @@ html[lang] .tray-roster .clients-lbl { font-size: 15px; }
 /* 開場漫畫：兩頁各三格，點一下出一格 */
 .prologue { position: absolute; inset: 0; z-index: 75; display: grid; grid-template-rows: 1fr auto; gap: 8px; padding: 10px 10px 8px; background: #fff radial-gradient(#b9b9b9 1.4px, transparent 1.6px) 0 0 / 8px 8px; cursor: pointer; user-select: none; }
 .prologue.hidden { display: none; }
-.pro-page { display: grid; gap: 8px; min-height: 0; grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr); }
-.pro-page.p2 { grid-template: minmax(0, 2fr) minmax(0, 3fr) / repeat(2, minmax(0, 1fr)); }
-.pro-page.p2 .hire { grid-column: 1 / -1; }
+.pro-page { display: grid; gap: 8px; min-height: 0; }
+.pro-page.g3 { grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr); }
+.pro-page.g3b { grid-template: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr) / minmax(0, 1fr); }
+.pro-page.g12 { grid-template: minmax(0, 2fr) minmax(0, 3fr) / repeat(2, minmax(0, 1fr)); }
+.pro-page.g13 { grid-template: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr) / repeat(2, minmax(0, 1fr)); }
+.pro-page.g12 > :last-child, .pro-page.g13 > :first-child, .pro-page.g13 > :last-child { grid-column: 1 / -1; }
 .pro-panel { position: relative; overflow: hidden; border: 4px solid #111; background: #fff; visibility: hidden; }
 .pro-panel.on { visibility: visible; animation: proPop .2s ease-out; }
 .pro-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pro-panel.hit, .pro-panel.broke { background: radial-gradient(circle at 54% 60%, #fff 0 24%, rgba(255,255,255,0) 46%), repeating-conic-gradient(from 0deg at 54% 60%, var(--bad) 0 4deg, #fff 4deg 9deg); }
-.pro-panel.ask { background: var(--sun); }
-.pro-panel.hire { background: radial-gradient(circle at 52% 52%, var(--sun) 0 34%, rgba(255,225,0,0) 56%), repeating-conic-gradient(from 0deg at 52% 52%, #111 0 1deg, var(--sun) 1deg 5deg, #111 5deg 5.5deg, var(--sun) 5.5deg 9deg); }
+.pro-panel.red { background: radial-gradient(circle at 54% 60%, #fff 0 24%, rgba(255,255,255,0) 46%), repeating-conic-gradient(from 0deg at 54% 60%, var(--bad) 0 4deg, #fff 4deg 9deg); }
+.pro-panel.sun { background: var(--sun); }
+.pro-panel.night { background: #111; }
+.pro-panel.ray { background: radial-gradient(circle at 52% 52%, var(--sun) 0 34%, rgba(255,225,0,0) 56%), repeating-conic-gradient(from 0deg at 52% 52%, #111 0 1deg, var(--sun) 1deg 5deg, #111 5deg 5.5deg, var(--sun) 5.5deg 9deg); }
 .pro-cap, .pro-say { position: absolute; margin: 0; font-weight: 900; line-height: 1.35; color: #111; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 .pro-cap { top: 0; left: 0; max-width: 62%; padding: 4px 12px 6px; background: #111; color: #fff; font-size: 18px; }
-.pal .pro-cap { max-width: 48%; }
+.g12 .pro-cap, .g13 .pro-cap { max-width: 92%; }
+.pro-cap:has(+ .tr) { max-width: 42%; }
 .pro-say { max-width: 56%; padding: 9px 16px 10px; border: 4px solid #111; border-radius: 48% / 46%; background: #fff; font-size: 19px; text-align: center; }
 .pro-say.tl { top: 8px; left: 8px; } .pro-say.tr { top: 10px; right: 8px; } .pro-say.br { right: 8px; bottom: 8px; }
 .pro-say.tc { top: 8px; left: 6px; right: 6px; max-width: none; width: fit-content; margin: 0 auto; }
-.hire .pro-say.tl { max-width: 72%; }
+.pro-say.w { max-width: 72%; }
 .pro-say.big { font-size: 25px; max-width: 66%; padding: 14px 22px 16px; }
 .pro-bar { display: flex; justify-content: space-between; align-items: center; }
 .pro-bar button { min-height: 44px; padding: 0 18px; border: 3px solid #111; background: #fff; color: #111; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; }
 .pro-bar b { padding: 7px 16px; background: #111; color: #fff; font-size: 16px; font-weight: 900; }
 @keyframes proPop { from { transform: scale(.94); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pro-panel.on { animation: none; } }
+
+.card[data-tone="story"] { background: radial-gradient(circle at 50% 34%, var(--sun) 0 26%, rgba(255,225,0,0) 48%), repeating-conic-gradient(from 0deg at 50% 34%, #111 0 4deg, var(--sun) 4deg 9deg) !important; }
+.card[data-tone="story"] .card-after { background: #fff; }
+.kind-tag.story { background: var(--bad); color: #fff; }
+/* 檔案室主線頁 */
+#ofTabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.of-chaps { display: grid; gap: 7px; margin-top: 8px; }
+.of-chap { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 47px; padding: 0 14px 0 0; border: 3px solid #111; background: #fff; color: #111; font: inherit; text-align: left; cursor: pointer; }
+.of-chap i { align-self: stretch; display: grid; place-items: center; background: var(--bad); color: #fff; font-style: normal; font-size: 19px; font-weight: 900; }
+.of-chap b { font-size: 18px; font-weight: 900; }
+.of-chap span { font-size: 13px; font-weight: 700; }
+.of-chap.lock { background: #eee; cursor: default; } .of-chap.lock i { background: #111; } .of-chap.lock .ic { width: 20px; height: 20px; }
