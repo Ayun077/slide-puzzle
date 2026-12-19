@@ -5665,6 +5665,7 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 .hub-guests button { position: relative; width: 42px; height: 50px; margin: 0 0 0 -7px; padding: 0; background: none; border: 0; cursor: pointer; transform-origin: 50% 100%; transition: transform 0.16s; }
 .hub-guests button canvas { display: block; width: 100%; height: 100%; }
 .hub-guests button.on { z-index: 2; transform: scale(1.14); }
+.hub-guests button.leave { opacity: 0; transform: translateX(26px); transition: transform 0.7s ease-in, opacity 0.7s ease-in; }
 .hub-guests button canvas.gg { position: absolute; right: 2px; bottom: 1px; width: 20px; height: 20px; background: #2a170c; border: 1px solid #8a6432; border-radius: 50%; }
 .parlor-hero-card { position: relative; }
 .guest-say { position: absolute; left: 20px; right: 20px; z-index: 12; margin: 0; padding: 7px 11px 8px; font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1.4; text-align: left; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); pointer-events: none; }

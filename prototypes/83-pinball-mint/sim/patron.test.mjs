@@ -99,5 +99,24 @@ for (const r of [null, { s: 3, won: true, t: Date.now() }, { s: 3, won: false, n
   save.lastRun = r;
   ok(PATRON_IDS.every(id => [0, 1, 2].every(i => !/[{}]|undefined|NaN/.test(api.patronHubLine(id, i)))), `搭話沒有漏填的字（${r ? (r.won ? '過關' : '很久以前輸') : '沒紀錄'}）`);
 }
+// ---- 客人會來來去去 ----
+save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 3, last: 'win' }]));
+const crowd = [0, 0, 0], faces = new Set();
+for (let i = 0; i < 400; i++) { save.lastRun = { s: 3, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); crowd[h.length] += 1; h.forEach(x => faces.add(x)); }
+ok(crowd[0] > 110 && crowd[1] > 130 && crowd[2] > 30 && faces.size === 4, `打完一局就換一批：沒人／一位／兩位 ${crowd.join('／')}，四位都會來`);
+for (let i = 0; !api.patronHere().length; i++) save.lastRun.t += 1 + i;
+const here = api.patronHere(); ok(String(api.patronHere()) === String(here), '同一段時間重畫主頁，客人不會亂跳');
+api.patronLeave(here[0]); ok(!api.patronHere().includes(here[0]), '聊完就走，不會馬上又出現');
+
+// ---- 千兩錢袋：照帳單給 ----
+for (const [lv, pct] of [[1, 15], [2, 25], [3, 35]]) {
+  api.startStage(29, 'campaign'); const run = api.run;
+  run.wave = 2; run.relics = ['koban_pouch']; run.relicLevels = { koban_pouch: lv }; run.dropsLeft = 0; run.balls.length = 0;
+  const bill = api.currentWaveBill(); run.cash = bill; run.patron = null;
+  api.checkWaveAdvance();
+  ok(Math.round(run.cash) === bill + Math.round(bill * pct / 100), `錢袋 ${lv} 級：帳單 ${bill} 多給 ${Math.round(run.cash) - bill}`);
+  const say = lv === 1 ? api.RELICS.find(x => x.id === 'koban_pouch').desc : api.RELIC_UP_DESC.koban_pouch[lv - 1][0];
+  ok(say.includes(`${pct}%`), `說明寫的也是 ${pct}%`);
+}
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);
