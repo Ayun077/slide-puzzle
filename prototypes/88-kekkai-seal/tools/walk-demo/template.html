@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨丸走路比較</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1c2233;color:#f3ead6;font-family:"DFKai-SB","BiauKai","Kaiti TC",serif;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:18px 16px}
+h1{font-size:24px;margin:0 0 12px;font-weight:700}
+.lane{position:relative;height:250px;margin-bottom:14px;background:#2d3650;border:4px solid #15110d;overflow:hidden;cursor:pointer}
+.lane::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:#7a4f2e;border-top:4px solid #15110d}
+.lane b{position:absolute;left:0;top:0;z-index:3;background:#f3ead6;color:#2a1d10;border:3px solid #15110d;border-width:0 3px 3px 0;padding:4px 14px;font-size:18px}
+.old{position:absolute;left:0;bottom:30px;z-index:2;aspect-ratio:384/356;transform-origin:50% 100%}
+.old .rig,.old img,.old svg,.old .tails{position:absolute;inset:0;width:100%;height:100%}
+.old .tails{transform-origin:70% 80%;animation:sway 2.8s ease-in-out infinite}
+.old .pose{position:absolute;inset:0;transform-origin:50% 96%;transform:scale(.84)}
+.old.walk .tails{animation-duration:.55s}
+.old .rig{transform-origin:50% 100%;transform:scale(.86)}
+.old.walk .rig{animation:stride .36s ease-in-out infinite}
+.slow .old .tails{animation-duration:8.4s}.slow .old.walk .tails{animation-duration:1.65s}.slow .old.walk .rig{animation-duration:1.08s}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
+@keyframes stride{0%,100%{transform:scale(.86) translateY(0) rotate(-1.5deg)}50%{transform:scale(.86) translateY(-3px) rotate(1.5deg)}}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.ctl{display:flex;gap:10px}
+button{flex:1;min-height:48px;font-family:inherit;font-size:20px;font-weight:700;color:#2a1d10;background:#e8dcc0;border:3px solid #15110d;cursor:pointer}
+button[aria-pressed=true]{background:#b8232c;color:#fff6e2}
+button:focus-visible{outline:3px solid #f2c14e}
+</style></head><body><main>
+<h1>點任一格，墨丸就走過去</h1>
+<div class="lane" id="laneOld"><b>現在</b><div class="old" id="old"><div class="rig"><div class="pose">
+<div class="tails"><img src="@@TAILS@@" alt=""></div><img src="@@BODY@@" alt="">
+<svg viewBox="0 0 384 356"><g fill="#141210"><ellipse cx="60" cy="122.5" rx="4.6" ry="9.2"/><ellipse cx="151.5" cy="111.5" rx="5" ry="10"/></g></svg>
+</div></div></div></div>
+<div class="lane" id="laneNew"><b>新版</b><canvas id="cv"></canvas></div>
+<div class="ctl"><button id="bSize" aria-pressed="true">放大</button><button id="bSlow" aria-pressed="false">慢動作</button></div>
+</main>
+<script>
+'use strict';
+const INK='#15110f', FUR='#504c49', FAR='#46423f';
+const headImg=new Image(); headImg.src='@@HEAD@@';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),oldEl=document.getElementById('old'),lane=document.getElementById('laneNew');
+const q=new URLSearchParams(location.search);
+let big=q.get('big')!=='0', slow=false, H=170;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=t=>t*t*(3-2*t);
+
+/* 四隻腳：rest＝站立時腳的位置、gy＝地面、ph＝踏步順序（後→前→另一側後→前） */
+const STRIDE=150, DUTY=.66, REACH=STRIDE*DUTY/2; // 後腳落在前腳剛離開的地方
+const FEET=[
+  {k:'hindNear', hx:286,hy:222,rest:300,gy:336,ph:0},
+  {k:'foreNear', hx:172,hy:212,rest:164,gy:341,ph:.75},
+  {k:'hindFar',  hx:262,hy:226,rest:270,gy:325,ph:.5},
+  {k:'foreFar',  hx:136,hy:214,rest:128,gy:329,ph:.25}
+];
+/* 世界座標以「原圖單位」計。cat.x＝身體中心（圖上 x=192） */
+const cat={x:0,v:0,dir:1,face:1,headFace:1,target:null,phase:.2,turn:0,sh:0,hip:0,headY:0,headA:0,tail:0,t:0,blink:2,
+  feet:FEET.map(f=>({w:0,lift:0,sw:null}))};
+const local2world=(lx)=>cat.x+(lx-192)*cat.dir;
+function plant(){cat.feet.forEach((f,i)=>{f.w=local2world(FEET[i].rest);f.lift=0;f.sw=null;});}
+const offs=i=>(cat.feet[i].w-local2world(FEET[i].rest))*-cat.dir; // 正＝在前方
+
+function update(dt,maxV){
+  cat.t+=dt;
+  const want=cat.target;
+  if(cat.turn>0){ // 轉身：壓低、頭先轉、身體跟上
+    const before=cat.turn; cat.turn=Math.max(0,cat.turn-dt/.26);
+    if(before>.5&&cat.turn<=.5){cat.dir=-cat.dir;plant();}
+  }
+  let v=0;
+  if(want!==null&&cat.turn===0){
+    const d=want-cat.x, need=d>0?-1:1;
+    if(Math.abs(d)<1.5){cat.target=null;}
+    else if(need!==cat.dir&&cat.v<5){cat.turn=1;}
+    else if(need===cat.dir) v=Math.min(maxV,Math.sqrt(2*maxV*1.8*Math.abs(d))+4);
+  }
+  const acc=maxV*3.2; cat.v+=clamp(v-cat.v,-acc*2*dt,acc*dt);
+  if(cat.target===null&&v===0)cat.v=0;
+  const dx=cat.v*dt; cat.x-=dx*cat.dir; cat.phase+=dx/STRIDE;
+  const moving=cat.v>1;
+  const airborne=()=>cat.feet.filter(f=>f.sw).length;
+  if(cat.turn===0)cat.feet.forEach((f,i)=>{
+    const p=(cat.phase+FEET[i].ph)%1, o=offs(i);
+    if(!f.sw){
+      if(moving&&((airborne()<2&&p>DUTY&&p<DUTY+.25&&o<REACH*.3)||o<-REACH*1.1)) f.sw={from:o,s:0,tm:0};
+      else if(!moving&&Math.abs(o)>7&&airborne()===0) f.sw={from:o,s:0,tm:0,settle:true};
+      f.lift=0;
+    }
+    if(f.sw){
+      const w=f.sw; w.s+=moving?dx/(STRIDE*(1-DUTY)):0; if(!moving)w.s+=dt/.2;
+      const s=Math.min(1,w.s), to=moving?REACH:0;
+      if(moving)w.to=REACH; else w.to=w.to===undefined?0:lerp(w.to,0,Math.min(1,dt*14));
+      f.w=local2world(FEET[i].rest-lerp(w.from,w.to,ease(s)));
+      f.sp=s; f.lift=Math.sin(Math.PI*Math.pow(s,.72))*(w.settle?8:(i%2?20:13)); // 前腳抬得高、後腳貼著地面帶過去
+      if(s>=1){f.sw=null;f.lift=0;}
+    }
+  });
+  // 身體起伏：肩與臀錯開；頭與尾巴慢半拍
+  // 貓走路時頭幾乎不動，起伏都在肩胛和臀部
+  const a=clamp(cat.v/60,0,1), P=cat.phase*Math.PI*4;
+  const breath=Math.sin(cat.t*2)*.9*(1-a), crouch=Math.sin(Math.PI*cat.turn)*9;
+  const k=1-Math.exp(-dt*18);
+  cat.sh=lerp(cat.sh,Math.sin(P+.4)*1.8*a+breath+crouch,k);
+  cat.hip=lerp(cat.hip,Math.sin(P+2.2)*3*a+breath*.5+crouch,k);
+  const blade=i=>{const f=cat.feet[i];return f.sw?0:Math.cos(clamp(offs(i)/REACH,-1,1)*Math.PI/2);};
+  cat.bl=lerp(cat.bl||0,(blade(1)-blade(3)*.6)*a*7,k);
+  const k2=1-Math.exp(-dt*7);
+  cat.headY=lerp(cat.headY,crouch*1.1+breath+a*9,k2);
+  cat.headX=lerp(cat.headX||0,-a*11+Math.sin(P)*1.3*a,k2);
+  cat.headA=lerp(cat.headA,-.03*a,k2);
+  cat.tail+=dt*lerp(1.6,2.3,a);
+  const n=Math.sin(Math.PI*cat.turn); cat.face=cat.dir*(1-.4*n); cat.headFace=cat.dir*(1-.46*n);
+  cat.blink-=dt; if(cat.blink<-.13)cat.blink=2+Math.random()*3;
+}
+
+function spline(pts,n){ // Catmull-Rom，每點 [x,y,寬]
+  const o=[];
+  for(let i=0;i<pts.length-1;i++){const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[Math.min(pts.length-1,i+2)];
+    for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;o.push([0,1,2].map(m=>.5*(2*b[m]+(c[m]-a[m])*t+(2*a[m]-5*b[m]+4*c[m]-d[m])*t2+(3*b[m]-a[m]-3*c[m]+d[m])*t3)));}}
+  o.push(pts[pts.length-1]);return o;
+}
+function limb(pts,paw,fill){
+  const s=spline(pts,8),L=[],R=[];
+  s.forEach((p,i)=>{const a=s[Math.max(0,i-1)],b=s[Math.min(s.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,h=p[2]/2;
+    L.push([p[0]-dy/l*h,p[1]+dx/l*h]);R.push([p[0]+dy/l*h,p[1]-dx/l*h]);});
+  const line=a=>{ctx.beginPath();a.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));};
+  const pawPath=()=>{ctx.beginPath();ctx.ellipse(paw.x,paw.y,paw.rx,paw.ry,paw.a,0,7);};
+  ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle=INK;ctx.lineWidth=9;
+  line(L);ctx.stroke();line(R);ctx.stroke();pawPath();ctx.stroke();
+  ctx.fillStyle=fill;line(L.concat(R.slice().reverse()));ctx.fill();pawPath();ctx.fill();
+  ctx.save();ctx.translate(paw.x,paw.y);ctx.rotate(paw.a);ctx.lineWidth=3.6;
+  for(const x of [-9,1]){ctx.beginPath();ctx.moveTo(x-1,-1);ctx.quadraticCurveTo(x-4,4,x+1,paw.ry-1);ctx.stroke();}
+  ctx.restore();
+}
+function ik(ax,ay,bx,by,l1,l2,side){
+  let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);const m=l1+l2-.5;if(d>m)d=m;
+  const c=clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),an=Math.atan2(dy,dx)+side*Math.acos(c);
+  return [ax+Math.cos(an)*l1,ay+Math.sin(an)*l1];
+}
+function leg(i){
+  const F=FEET[i],f=cat.feet[i],hind=F.k.startsWith('hind'),far=F.k.endsWith('Far');
+  const o=offs(i),fx=F.rest-o,fy=F.gy-f.lift,hx=F.hx,hy=F.hy+(hind?cat.hip:cat.sh-cat.bl*(i===1?.5:-.5));
+  const c=far?FAR:FUR, s=far?.92:1, t=f.sw?Math.min(1,f.sp||0):0;
+  const back=f.sw?0:clamp((-o/REACH-.35)/.65,0,1); // 離地前腳跟先抬起
+  const fold=f.sw?Math.sin(Math.PI*Math.pow(t,.62)):0; // 抬腳時腳掌往後摺，落地前伸直
+  if(hind){
+    const hk=[fx+13+back*8+fold*13,fy-37*s+back*4+fold*3], kn=ik(hx,hy,hk[0],hk[1],50*s,50*s,1);
+    limb([[hx,hy,far?46:62],[lerp(kn[0],hx,.12),kn[1],far?34:43],[hk[0],hk[1],21*s],[fx+4+back*2,fy-13,20*s]],
+      {x:fx-4,y:fy-8,rx:15.5*s,ry:9*s,a:-(back*.35+fold*.6)},c);
+  }else{
+    const wr=[fx+4+back*7+fold*17,fy-19-back*3-fold*5], el=ik(hx,hy,wr[0],wr[1],55*s,56*s,-1);
+    limb([[hx,hy,40*s],[el[0],el[1],31*s],[lerp(el[0],wr[0],.6),lerp(el[1],wr[1],.6),24*s],[wr[0],wr[1],21.5*s],[fx+2+fold*5,fy-11,21*s]],
+      {x:fx-4+fold*3,y:fy-8.5,rx:15.5*s,ry:9.5*s,a:-(back*.4+fold*1.15)},c);
+  }
+}
+function tails(){
+  const h=cat.hip,T=cat.tail;
+  const go=(pts,ph)=>{const s=spline(pts.map((p,i)=>{const r=i/(pts.length-1);return [p[0]+Math.sin(T-ph-r*2.4)*9*r,p[1]+h*(1-r*.5)+Math.cos(T-ph-r*2.4)*6*r,0];}),8);
+    for(const [w,c] of [[24,INK],[15,FUR]]){ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.lineWidth=w;ctx.strokeStyle=c;ctx.lineCap=ctx.lineJoin='round';ctx.stroke();}};
+  go([[306,184],[336,190],[362,170],[368,134],[352,108]],0);
+  go([[306,190],[344,206],[386,194],[406,160],[404,130]],.8);
+}
+function body(){
+  const f=cat.sh,r=cat.hip,m=(f+r)/2,b=cat.bl;
+  const p=()=>{ctx.beginPath();ctx.moveTo(86,186+f);ctx.bezierCurveTo(80,206+f,88,232+f,106,246+f);
+    ctx.quadraticCurveTo(132,260+f,172,259+f);ctx.quadraticCurveTo(222,258+m,262,244+r);
+    ctx.lineTo(296,256+r);ctx.lineTo(317,234+r);ctx.bezierCurveTo(324,208+r,318,184+r,298,170+r);
+    ctx.bezierCurveTo(272,156+r,244,166+m,220,167+m);ctx.quadraticCurveTo(200,160+f-Math.abs(b)*1.1,178,163+f-b*.5);};
+  ctx.lineWidth=10;ctx.strokeStyle=INK;ctx.lineJoin=ctx.lineCap='round';p();ctx.stroke();ctx.closePath();ctx.fillStyle=FUR;ctx.fill();
+}
+function head(){
+  if(!headImg.complete)return;
+  const px=150,py=176;ctx.save();ctx.translate(px+(cat.headX||0),py+4+cat.headY);ctx.scale(.94,.94);
+  ctx.rotate(cat.headA);
+  ctx.drawImage(headImg,-px,-py,384,356);
+  if(cat.blink<0){for(const [x,y,rx,ry,a] of [[67.5,123.5,21,15,.09],[145,112.5,24,17,-.14]]){ctx.save();ctx.translate(x-px,y-py);ctx.rotate(a);ctx.fillStyle=FUR;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=4.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-18,0);ctx.quadraticCurveTo(0,9,18,0);ctx.stroke();ctx.restore();}}
+  ctx.restore();
+}
+function drawCat(sc){ // 原點在腳底中央
+  ctx.save();const fx=cat.face;
+  ctx.scale(fx*sc,sc);ctx.translate(-192,-341);
+  tails();leg(2);leg(3);body();leg(0);leg(1);
+  ctx.restore();
+  ctx.save();ctx.scale(sc,sc);
+  const nx=(150-192)*cat.face;ctx.translate(nx,0);
+  const hf=cat.headFace;
+  ctx.scale(hf,1);ctx.translate(-150,-341);head();ctx.restore();
+}
+
+/* ---- 兩條跑道 ---- */
+const old={x:0,dir:1,target:null};
+let W=0,sc=1,wait=.6,side=0;
+function size(){
+  const r=lane.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),px=cat.x*sc;
+  W=r.width;cv.width=W*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);cv._h=r.height;
+  H=big?190:86;const n=H*.86/356;cat.x=px/n;sc=n;plant();cat.target=null;
+  oldEl.style.height=H+'px';old.target=null;
+}
+function go(px){const m=H*.5;px=clamp(px,m,W-m);old.target=px;cat.target=px/sc;wait=1.1;}
+function frame(dt){
+  const v=big?1.9:1;
+  if(old.target!==null){const d=old.target-old.x;old.dir=d>0?-1:1;const s=68*v*dt;if(Math.abs(d)<=s){old.x=old.target;old.target=null;}else old.x+=Math.sign(d)*s;}
+  oldEl.classList.toggle('walk',old.target!==null);
+  oldEl.style.transform=`translateX(${old.x-H*384/356/2}px) scaleX(${old.dir})`;
+  const n=Math.max(1,Math.ceil(dt/.008));for(let i=0;i<n;i++)update(dt/n,38*v/sc*(big?1.1:1));
+  if(old.target===null&&cat.target===null&&cat.turn===0&&cat.v===0){wait-=dt;if(wait<0){side=(side+1)%4;go(W*[.2,.8,.45,.7][side]);}}
+  ctx.clearRect(0,0,W,cv._h);ctx.save();ctx.translate(cat.x*sc,cv._h-30);
+  ctx.fillStyle='rgba(10,8,14,.35)';ctx.beginPath();ctx.ellipse(0,1,H*.36,H*.035,0,0,7);ctx.fill();
+  drawCat(sc);ctx.restore();
+}
+for(const l of document.querySelectorAll('.lane'))l.addEventListener('click',e=>go(e.clientX-l.getBoundingClientRect().left));
+document.getElementById('bSize').onclick=e=>{big=!big;e.currentTarget.setAttribute('aria-pressed',big);size();};
+document.getElementById('bSlow').onclick=e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',slow);document.body.classList.toggle('slow',slow);};
+addEventListener('resize',size);
+size();old.x=W*.75;cat.x=old.x/sc;plant();
+document.getElementById('bSize').setAttribute('aria-pressed',big);
+let last=0;
+window.demo={cat,FEET,offs,frame,go,old,get sc(){return sc}};
+if(!q.has('manual'))requestAnimationFrame(function tick(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;frame(slow?dt/3:dt);requestAnimationFrame(tick);});
+</script></body></html>

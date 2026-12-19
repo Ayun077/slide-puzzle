@@ -116,6 +116,47 @@
       }
     }
 
+    /** 現在這張唱片播到第幾秒；沒在播回傳 -1 */
+    bgmTime() {
+      const cur = this.bgmPool[this.currentTrack];
+      return !this.muted && cur && !cur.paused ? cur.currentTime : -1;
+    }
+
+    /** 唱片刮傷：同一小段跳回去三次，每次「喀」一聲，然後繼續播 */
+    skipNeedle(done) {
+      const key = this.currentTrack;
+      const cur = this.bgmPool[key];
+      if (!cur) return;
+      const from = cur.currentTime;
+      let n = 0;
+      const jump = () => {
+        if (this.muted || this.currentTrack !== key || cur.paused) { done(); return; }
+        if (n++ === 3) { done(); return; }
+        cur.currentTime = from;
+        this.playNeedleTick();
+        setTimeout(jump, 620);
+      };
+      jump();
+    }
+
+    playNeedleTick() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const len = Math.floor(ctx.sampleRate * 0.05);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.12));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1700;
+      const g = ctx.createGain();
+      g.gain.value = 0.35;
+      src.connect(bp).connect(g).connect(this.sfxGain);
+      src.start();
+    }
+
     setBgmTrack(trackKey) {
       const nextKey = BGM_TRACKS[trackKey] ? trackKey : 'home';
       const prevKey = this.currentTrack;

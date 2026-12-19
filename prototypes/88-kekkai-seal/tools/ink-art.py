@@ -288,3 +288,26 @@ house(-30,170,150,'#252d5c',[(56,30)]);house(150,196,130,'#2b3366',[(22,26),(78,
 shape(c,[(318,168),(326,168),(328,H),(316,H)],'#0f1330',3);c.line([(300,182),(344,182)],6,INK,wob=.4);c.line([(0,150),(322,178),(W,132)],2.6,INK,wob=.8)
 save(grain(c.out().convert('RGB'),2.4),'home_street',84)
 c=C(56,56);c.poly([(28,34),(34,32),(40,51),(37,52)],INK);shape(c,arc(26,24,17,16,0,360,30),'#c83c32',5,.4);c.poly(arc(20,18,5,4,0,360,16),'#f0a090');save(c.out(),'home_pin',92)
+# 墨丸的痕跡（2026-12-19）：盤邊伸出的貓掌、墨水爪印、紙角齒痕、貓毛、唱片抓痕
+R=np.random.default_rng(91);FUR='#504c49'
+def smooth(p,n=10):
+    p=np.array(p,float);q=np.vstack([2*p[0]-p[1],p,2*p[-1]-p[-2]]);t=np.linspace(0,1,n,endpoint=False)[:,None];o=[]
+    for a,b,d,e in zip(q,q[1:],q[2:],q[3:]): o.append(.5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t**3))
+    return [tuple(v) for v in np.vstack(o+[p[-1:]])]
+c=C(120,320);arm=smooth([(34,330),(34,220),(32,130),(26,100),(12,76),(10,50),(20,32),(34,30),(42,18),(60,12),(78,18),(86,30),(100,32),(110,50),(108,76),(94,100),(88,130),(88,220),(90,330)])
+c.poly(arm,FUR);c.line(arm,7,INK,wob=.7)
+for t in([(36,32),(41,44),(42,60)],[(60,14),(61,32),(60,50)],[(84,32),(79,44),(78,60)]): c.line(smooth(t),5,INK,wob=.3,tap=.3)
+save(grain(c.out(),2.5),'egg_paw',90)
+c=C(72,68);c.poly(arc(36,46,17,14,0,360,30),INK)
+for x,y,a,b in((13,28,7,9),(27,14,7,9.5),(45,14,7,9.5),(59,28,7,9)): c.poly(arc(x,y,a,b,0,360,20),INK)
+for _ in range(7): x,y=R.uniform(4,68),R.uniform(48,66);c.poly(arc(x,y,1.6,1.6,0,360,8),INK)
+save(c.out(),'egg_print',90)
+c=C(120,90);b=[(0,0)]
+for cx,cy,r,s,e in((18,14,22,200,20),(52,32,21,195,15),(86,56,22,190,10)): b+=arc(cx,cy,r,r,s,e,18)
+b=[(x,y) for x,y in b if 0<=x<=120];c.poly(b+[(120,90),(0,90)],'#12162a');c.line(b[1:],6,INK,wob=.6);save(c.out(),'egg_bite',92)
+c=C(90,56)
+for x,y,l,k in((8,40,46,-22),(30,48,50,-12),(18,16,40,16),(52,30,34,-18),(44,10,30,14)): c.line([(x,y),(x+l*.5,y+k*.8),(x+l,y+k*.4)],2.6,'#2b2725',235,wob=.6,tap=.45)
+save(c.out(),'egg_fur',92)
+c=C(80,80)
+for k in range(3): c.line([(14+k*17,10+k*3),(22+k*17,40),(20+k*17,70-k*4)],4,'#f1ead8',235,wob=.8,tap=.4)
+save(c.out(),'egg_scratch',92)
