@@ -191,8 +191,43 @@
     }, 80);
   }
 
+  // 瀏覽器沒有 WebGL2 時，把引擎的英文錯誤換成看得懂的處理步驟（2026-12-19）
+  // 引擎在頁面解析時就檢查完並寫進 #status-notice，所以 DOMContentLoaded 時換掉即可；其他錯誤維持原文
+  function friendlyNoWebgl() {
+    var box = document.getElementById('status-notice');
+    if (!box || box.textContent.indexOf('WebGL2') < 0) { return; }
+    var zh = (navigator.languages || [navigator.language || '']).some(function (l) { return /^zh/i.test(l); });
+    var mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    var title = zh ? '遊戲畫面打不開' : "The game can't start";
+    var lines;
+    if (mobile) {
+      lines = zh ? ['請更新瀏覽器，', '或改用 Chrome、Safari 開啟。']
+                 : ['Please update your browser,', 'or open this page in Chrome or Safari.'];
+    } else {
+      lines = zh ? ['瀏覽器的「圖形加速」沒有啟動。', '1. 到瀏覽器設定的「系統」，開啟圖形加速', '2. 重新啟動瀏覽器', '還是不行，請換一個瀏覽器。']
+                 : ['Graphics acceleration is not running.', '1. Turn it on in browser settings, under System', '2. Restart the browser', 'Still stuck? Try another browser.'];
+    }
+    box.textContent = '';
+    [title].concat(lines).forEach(function (t, i) {
+      var p = document.createElement('div');
+      p.textContent = t;
+      p.style.cssText = i === 0 ? 'font-size:20px;font-weight:700;color:#c8602a;margin-bottom:8px' : 'margin-top:4px';
+      box.appendChild(p);
+    });
+    box.style.cssText += ';background:#fffaf0;border:3px solid #3a2417;border-radius:12px;color:#4a3020;' +
+      'font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:16px;line-height:1.5;' +
+      'text-align:' + (mobile ? 'center' : 'left') + ';margin:12px 16px 0;padding:14px 20px;flex:none';
+    // 啟動圖原本鋪滿整頁、會被說明蓋住：裁掉上下留白，排在說明上方
+    var img = document.getElementById('status-splash');
+    if (img) {
+      img.style.cssText = 'position:static;width:auto;height:min(45%,300px);aspect-ratio:9/8;margin:0;' +
+        'object-fit:cover;object-position:50% 53%;flex:0 1 auto;min-height:0';
+    }
+  }
+
   window.addEventListener('resize', fit);
   if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', friendlyNoWebgl);
     document.addEventListener('DOMContentLoaded', campfire);
   } else {
     campfire();
