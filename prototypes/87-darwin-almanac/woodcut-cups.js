@@ -272,6 +272,6 @@
   };
 
   // 給其他花色共用的零件
-  Object.assign(K, { towerTop, rot, poly, rect, circ, path, mini, pine, pines, rain, train, rails, flats, moon, disc, grass, garage, rotPerson: (x, y, a, pose) => rot(a, x, y, person(x, pose, { ground: y + 30 })) });
+  Object.assign(K, { towerTop, water, invert, rot, poly, rect, circ, path, mini, pine, pines, rain, train, rails, flats, moon, disc, grass, garage, rotPerson: (x, y, a, pose) => rot(a, x, y, person(x, pose, { ground: y + 30 })) });
   global.WoodcutArt.register(scenes, cards);
 })(window);
