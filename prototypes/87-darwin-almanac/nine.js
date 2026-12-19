@@ -1,5 +1,5 @@
 /**
- * 九種走法（試做，只有中文）
+ * 九種走法（只有中文；其餘案件在 nine-cups.js、nine-swords.js、nine-others.js）
  * 兩段各三個念頭，走到九個結局之一；只有一條是當年得主走的。
  * - options 與 endings 的順序固定，畫面上由 game.js 打亂。
  * - truth 是得主的 [第一段, 第二段]。沒有 2／2 之前，畫面不可透露 truth，也不可說是哪一步對。

@@ -201,7 +201,7 @@
     "c02_alligator_swim:end": () => skyHatch() + sun(300, 40) + warn(40, 124) + gator(136, 122, true, 1.25) + water(122) + line([[112, 108], [104, 88]], 7) + line([[122, 110], [126, 88]], 7) + splash(116, 116, 1.1),
 
     "c03_rattlesnake_selfie:step1": () => skyHatch() + sun(180, 42, 16) + cactus(330) + ground() + tent(14) + crate(84) + person(140, "urge") + person(174, "stand") + snake(262, G, 1.05),
-    "c03_rattlesnake_selfie:step2": () => skyHatch() + sun(60, 40, 16) + ground() + person(34, "phone") + person(66, "phone") + person(146, "crouch") + snake(230, G, 1.45) + cactus(328),
+    "c03_rattlesnake_selfie:step2": () => skyHatch() + sun(60, 40, 16) + ground() + person(34, "phone") + person(66, "phone") + person(146, "stand") + snake(230, G, 1.45) + cactus(328),
     "c03_rattlesnake_selfie:end": () => skyHatch() + sun(70, 40, 16) + ground() + burst(176, 78, 34, 17, 10, PAPER) + person(146, "panic") + snake(268, G, 1.4, true) + droppedPhone(112, G - 6, 80) + person(40, "panic"),
 
     "c04_train_chicken:step1": () => skyHatch(8, 100) + moon(300, 40) + rails() + person(40, "phone", { ground: 138 }) + person(72, "urge", { ground: 138 }) + person(112, "stand", { ground: 138 }) + [0, 1, 2].map((i) => rect(138 + i * 10, 126, 6, 13)).join(""),
@@ -213,7 +213,7 @@
     "c05_shallow_dive:end": () => falls(true) + burst(178, 124, 20, 10, 10, PAPER) + line([[178, 122], [177, 98], [166, 76]], 7) + line([[178, 100], [192, 78]], 7) + path("M166 131 l5 -4 l3 5 l6 -4 l4 5", "none", 2, RED) + splash(150, 122, 0.8) + splash(206, 122, 0.8),
 
     "c06_balcony_pool:step1": () => flats() + mini(120, 48, 0.56, "panic") + pool(226) + person(286, "urge", { flip: true }) + person(318, "panic"),
-    "c06_balcony_pool:step2": () => flats() + mini(148, 49, 0.56, "stand") + line([[154, 56], [218, 118]], 1.4).replace("/>", ' stroke-dasharray="4 5"/>') + pool(232) + person(296, "urge", { flip: true }) + person(328, "phone", { flip: true }),
+    "c06_balcony_pool:step2": () => flats() + mini(117, 49, 0.56, "stand") + line([[146, 52], [218, 118]], 1.4).replace("/>", ' stroke-dasharray="4 5"/>') + pool(232) + person(296, "urge", { flip: true }) + person(328, "phone", { flip: true }),
     "c06_balcony_pool:end": () => flats() + pool(252) + burst(180, 134, 30, 15, 11, PAPER) + line([[174, 132], [166, 112], [156, 108]], 7) + line([[186, 132], [194, 110], [206, 112]], 7) + ground() + person(316, "panic"),
 
     "c07_septic_phone:step1": () => tank() + person(140, "crouch", { ground: 78 }),
@@ -225,11 +225,11 @@
     "c08_antifreeze_drink:end": () => garage() + car(206) + rot(90, 70, G - 6, person(70, "stand", { ground: G + 22 })) + rot(-84, 160, G - 8, bottle(160, G + 8, 0.9)),
 
     "c09_stop_rolling_car:step1": () => skyHatch(8, 80) + bricks(14, 26) + slope() + slopeCar(206) + person(316, "panic", { ground: 114 }),
-    "c09_stop_rolling_car:step2": () => skyHatch(8, 80) + bricks(14, 26) + slope() + slopeCar(122) + person(86, "push"),
+    "c09_stop_rolling_car:step2": () => skyHatch(8, 80) + bricks(14, 26) + slope() + slopeCar(122) + person(86, "stand"),
     "c09_stop_rolling_car:end": () => skyHatch(8, 80) + bricks(14, 26) + slope() + burst(52, 108, 30, 15, 10, PAPER) + line([[52, 122], [50, 98], [40, 80]], 7) + line([[52, 100], [62, 80]], 7) + circ(50, 88, 8) + car(58) + droppedPhone(300, 96, 60),
 
     "c10_typhoon_wave:step1": () => rain() + levee() + flag(20, 108) + person(60, "stand", { ground: 108 }) + person(84, "urge", { ground: 108 }) + water(134, 110) + pods() + wave(330, 0.62),
-    "c10_typhoon_wave:step2": () => rain(18) + levee() + flag(20, 108) + person(56, "phone", { ground: 108 }) + water(134, 110) + pods() + person(166, "stand", { ground: 114 }),
+    "c10_typhoon_wave:step2": () => rain(18) + levee() + flag(20, 108) + person(56, "phone", { ground: 108 }) + water(134, 110) + pods() + person(86, "stand", { ground: 108 }),
     "c10_typhoon_wave:end": () => rain() + levee() + flag(20, 108) + person(52, "panic", { ground: 108 }) + water(134, 110) + wave(240, 1.02) + pods() + rot(38, 158, 92, person(158, "fly", { ground: 112 })) + droppedPhone(126, 96, 30),
 
     "c11_glacier_crevasse:step1": () => glacier() + person(36, "urge", { ground: 124, flip: true }) + pack(42, 124) + person(134, "stand", { ground: 126 }) + pack(134, 126),

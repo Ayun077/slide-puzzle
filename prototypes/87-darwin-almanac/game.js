@@ -749,7 +749,7 @@ function startCase(caseId) {
   if (!caseObj) return;
 
   state.currentCaseId = caseId;
-  state.currentNodeId = caseObj.startNode;
+  state.currentNodeId = isNineCase(caseId) ? "step1" : caseObj.startNode;
   state.tags = [];
   state.history = [];
   state.guess = { hits: 0, total: 0, log: [] };
@@ -889,7 +889,7 @@ function renderPlayNode() {
 
   dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
   dom.playCaseTitle.textContent = nine ? nine.place : `${caseObj.year} ${caseObj.location}`;
-  const stepIds = Object.keys(caseObj.nodes);
+  const stepIds = Object.keys(nine ? nine.steps : caseObj.nodes);
   dom.playStepPill.textContent = `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
 
   dom.tagsItems.innerHTML = "";

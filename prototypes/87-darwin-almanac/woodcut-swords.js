@@ -103,7 +103,7 @@ const leaner = (x, y, far = false) => {
   const overpass = (x, low = 40, k = 1) => rect(x, 8, 34 * k, low - 8) + rect(x + 6 * k, low, 22 * k, G - low) + line([[x + 4, low - 8], [x + 30 * k, low - 8]], 1.8, PAPER);
 
   const S = {
-    "s01_gun_hammer:step1": () => night() + ground() + car(18) + person(138, "stand") + at(186, G - 8, 1, gun(0, -2, 0.9)) + boots(222) + tire(280, G, 15),
+    "s01_gun_hammer:step1": () => night() + ground() + car(18) + person(138, "stand") + at(186, G - 8, 1, gun(0, -2, 0.9)) + tire(280, G, 15),
     "s01_gun_hammer:step2": () => night(60) + ground() + person(150, "work") + tire(214, G, 24) + at(0, 0, 1, gun(182, 104, 0.95, 4)) + person(300, "phone", { flip: true }),
     "s01_gun_hammer:end": () => night(60) + ground() + tire(214, G, 24) + person(142, "panic") + burst(166, 96, 24, 12, 10, PAPER) + gun(190, 100, 0.9, 4) + person(304, "panic"),
 
@@ -112,11 +112,11 @@ const leaner = (x, y, far = false) => {
     "s02_mower_hedge:end": () => skyHatch() + sun(60, 38, 16) + ground() + hedge(196, 70, 84) + hedge(266, 84, 104) + person(146, "panic") + burst(158, 92, 30, 15, 11, PAPER) + mower(162, 84, 0.95, -118) + person(60, "panic"),
 
     "s03_train_head_out:step1": () => (K.tall ? rect(0, K.SKY, 360, 372) + [-20, -60].map((y) => line([[0, y], [360, y]], 3, PAPER)).join("") + [[30, 44, 26], [84, 30, 22], [150, 52, 28], [232, 36, 20], [290, 46, 26]].map(([x, w, h], i) => rect(x, -22 - h, w, h, i === 2 ? RED : PAPER, 2)).join("") + [40, 100, 160, 220, 280, 330].map((x) => line([[x, -18], [x, -9]], 2.5, PAPER) + ring(x, -3, 6, 2.5)).join("") + [-100, -112].map((y) => line([[0, y], [360, y]], 1.4, PAPER)).join("") + [60, 180, 300].map((x) => rect(x - 26, -92, 52, 9, PAPER)).join("") : "") + rect(8, 8, 344, 144) + [24, 136, 248].map((x) => rect(x, 24, 88, 62, PAPER) + poly([[x, 86], [x, 58], [x + 22, 40], [x + 46, 66], [x + 66, 46], [x + 88, 70], [x + 88, 86]])).join("") + line([[146, 34], [172, 78]], 2.5, PAPER) + line([[156, 30], [186, 80]], 1.5, PAPER) + [[64, "phone"], [178, "stand"], [292, "phone"]].map(([x, p]) => at(0, 0, 1, person(x, p, { ground: 146 }).split(INK).join("#z").split(PAPER).join(INK).split("#z").join(PAPER))).join(""),
-    "s03_train_head_out:step2": () => skyHatch(8, 70) + canyon() + rails() + train(130) + leaner(188, 78),
+    "s03_train_head_out:step2": () => skyHatch(8, 70) + canyon() + rails() + train(130),
     "s03_train_head_out:end": () => skyHatch(8, 70) + canyon() + rails() + train(150) + leaner(208, 78, true) + signal(170) + burst(184, 68, 26, 13, 10, PAPER) + droppedPhone(112, 110, 40),
 
-    "s04_elevator_crawl:step1": () => shaft(112) + carpet() + mini(150, 112, 0.82, "stand") + mini(196, 112, 0.82, "reach") + mini(276, 79, 0.72, "urge") + mini(316, 79, 0.72, "stand"),
-    "s04_elevator_crawl:step2": () => shaft(112) + carpet() + rot(62, 214, 86, mini(214, 112, 0.82, "fly")) + mini(290, 79, 0.72, "urge") + mini(324, 79, 0.72, "stand"),
+    "s04_elevator_crawl:step1": () => shaft(112) + carpet() + mini(150, 112, 0.82, "stand") + mini(196, 112, 0.82, "stand") + mini(276, 79, 0.72, "urge") + mini(316, 79, 0.72, "stand"),
+    "s04_elevator_crawl:step2": () => shaft(112) + carpet() + mini(205, 112, 0.82, "stand") + mini(290, 79, 0.72, "urge") + mini(324, 79, 0.72, "stand"),
     "s04_elevator_crawl:end": () => shaft(78) + carpet() + burst(240, 70, 30, 15, 11, PAPER) + mini(286, 79, 0.72, "panic") + mini(322, 79, 0.72, "panic") + [100, 114, 128].map((y) => line([[150, y + 8], [175, y - 4], [200, y + 8]], 3, RED)).join(""),
 
     "s05_jet_intake_hat:step1": () => skyHatch(8, 60) + wingTop() + ground() + jet(226, 88, 0.92) + cap(168, G - 5) + rect(106, G - 3, 8, 14, RED, 1.5) + person(70, "stand") + person(34, "urge"),
@@ -124,7 +124,7 @@ const leaner = (x, y, far = false) => {
     "s05_jet_intake_hat:end": () => skyHatch(8, 60) + wingTop() + ground() + jet(226, 88, 0.92) + suck() + rot(84, 182, 84, person(182, "fly", { ground: 112 })) + cap(148, 56) + person(40, "panic"),
 
     "s06_saw_own_branch:step1": () => skyHatch() + sun(322, 34, 13) + ground() + oak() + bough() + person(176, "stand") + chainsaw(204, 112) + person(316, "urge", { flip: true }),
-    "s06_saw_own_branch:step2": () => skyHatch() + sun(322, 34, 13) + ground() + oak() + bough() + kerf(122) + person(172, "sit", { ground: 78, flip: true }) + chainsaw(154, 64) + person(316, "urge", { flip: true }),
+    "s06_saw_own_branch:step2": () => skyHatch() + sun(322, 34, 13) + ground() + oak() + bough() + kerf(122) + chainsaw(154, 64) + person(316, "urge", { flip: true }),
     "s06_saw_own_branch:end": () => skyHatch() + sun(322, 34, 13) + ground() + oak(true) + at(34, 40, 1, rot(16, 190, 72, bough().replace(/M88 62/, "M112 63").replace("L88 82 Z", "L112 81 Z"))) + person(206, "fly", { ground: 96 }) + chainsaw(162, 52, -40),
 
     "s09_train_surfing:step1": () => night(50) + rails() + train(110) + rect(206, 56, 12, 80, PAPER) + [66, 78, 90, 102, 114].map((y) => line([[207, y], [217, y]], 2.4)).join("") + line([[207, 56], [207, 134]], 2) + line([[217, 56], [217, 134]], 2) + mini(44, 138, 0.95, "phone") + mini(82, 138, 0.95, "stand"),
@@ -132,7 +132,7 @@ const leaner = (x, y, far = false) => {
     "s09_train_surfing:end": () => night(300) + rails() + train(60) + overpass(108, 40, 1) + burst(152, 34, 26, 13, 10, PAPER) + rot(80, 184, 34, mini(184, 56, 0.72, "fly")) + mini(282, 58, 0.72, "panic") + droppedPhone(222, 20, 30),
 
     "s10_woodchipper_bar:step1": () => skyHatch() + pines([300, 322, 342], G, 40) + ground() + chipper() + log(190, 90, 8) + person(104, "stand") + person(44, "urge"),
-    "s10_woodchipper_bar:step2": () => skyHatch() + pines([320, 342], G, 40) + ground() + chipper() + log(200, 92, 8) + person(112, "reach") + rebar(126, 96, 196, 88) + person(44, "urge"),
+    "s10_woodchipper_bar:step2": () => skyHatch() + pines([320, 342], G, 40) + ground() + chipper() + log(200, 92, 8) + person(112, "stand") + person(44, "urge"),
     "s10_woodchipper_bar:end": () => skyHatch() + pines([342], G, 40) + ground() + chipper() + line([[158, 90], [196, 90]], 9) + line([[158, 100], [196, 98]], 9) + burst(208, 92, 26, 13, 11, PAPER) + rebar(206, 64, 236, 44) + chips(322, 34) + person(56, "panic"),
 
     "s12_barrel_peek:step1": () => skyHatch() + ground() + target(318) + target(258) + bench(90, 70) + person(130, "reach") + gun(170, 92, 0.8, 180).replace("scale(0.8)", "scale(-0.8 0.8) rotate(180)") + person(50, "stand"),
@@ -148,7 +148,7 @@ const leaner = (x, y, far = false) => {
     "s14_nohands_moto:end": () => skyHatch(8, 60) + hills() + guard() + road() + moto(64, G, 0.95, "grip") + burst(250, 108, 34, 17, 12, PAPER) + at(214, 128, 0.95, rot(-34, 0, 0, circ(-25, -13, 13) + circ(27, -13, 13) + ring(-25, -13, 7) + ring(27, -13, 7) + path("M-32 -30 L-4 -28 L10 -34 L18 -26 L6 -12 L-14 -12 Z", RED, 2.5) + line([[27, -13], [15, -40], [22, -43]], 4))) + rot(64, 296, 56, person(296, "fly", { ground: 84 })),
 
     "s17_centrifuge_lid:step1": () => lab() + spin(190) + swoosh([[142, 88, -14], [140, 100, -20], [240, 88, 14], [242, 100, 20]]) + person(94, "stand") + person(294, "urge", { flip: true }),
-    "s17_centrifuge_lid:step2": () => lab() + spin(190, G, 4) + person(122, "reach") + line([[148, 96], [166, 88]], 4.5) + line([[140, 100], [150, 95]], 7, RED) + person(290, "urge", { flip: true }),
+    "s17_centrifuge_lid:step2": () => lab() + spin(190, G, 4) + person(122, "stand") + person(290, "urge", { flip: true }),
     "s17_centrifuge_lid:end": () => lab() + spin(200, G, 62) + burst(188, 74, 34, 16, 12, PAPER) + [[150, 60, 20], [140, 84, -30], [172, 36, 60], [210, 30, 10], [128, 70, 70]].map(([x, y, a]) => rot(a, x, y, rect(x, y, 13, 5, RED, 1.5))).join("") + person(92, "panic") + person(312, "panic"),
 
     "s20_balloon_wrist:step1": () => skyHatch() + cloud(40, 44) + grass() + balloon(228, 108, 0.95) + line([[228, 124], [214, 134], [190, G - 1]], 2.6) + person(96, "stand") + person(320, "urge", { flip: true }) + line([[168, G], [176, G - 10]], 4),

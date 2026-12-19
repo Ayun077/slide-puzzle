@@ -253,7 +253,7 @@
       plankWall() + lamp(200) + floorBoards() + battery(290) +
       `<path d="M296 ${G - 22} C286 ${G - 46} 262 ${G - 30} 246 ${G - 38}" fill="none" stroke="${INK}" stroke-width="2.2"/>` +
       blankets(186, 62) + airbag(194, G - 49, 48, 20) +
-      person(42, "phone") + person(70, "phone") + person(98, "phone") + person(160, "lower"),
+      person(42, "phone") + person(70, "phone") + person(98, "phone") + person(140, "stand"),
     // 錢幣七：半小時內搬走就免費
     "p07_roof_sofa:step1": () =>
       skyHatch(8, 60) + buildings() + `<rect x="8" y="${G}" width="${W - 16}" height="12" fill="${INK}"/>` +
@@ -374,6 +374,10 @@
       cardHatch(16, 120) + at(80, 50, 1.1, sun(0, 0)) + cardGround(164) + line([[12, 176], [148, 176]], 2, PAPER) +
       at(6, 10, 1.15, car(2, 134)) + at(44, 66, 1.15, sofa(0, 0, 64, -4)),
   };
+  // 九種走法一律用 step1／step2，這一案的舊節點名不同
+  SCENES["w04_uxo_anvil:step1"] = SCENES["w04_uxo_anvil:w04_1"];
+  SCENES["w04_uxo_anvil:step2"] = SCENES["w04_uxo_anvil:w04_2"];
+
   function renderCard(caseId) {
     return CARDS[caseId] ? cardFrame(CARDS[caseId]()) : null;
   }
