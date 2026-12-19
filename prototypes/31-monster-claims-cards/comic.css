@@ -402,3 +402,20 @@ html:not([lang^="zh"]) .card[data-tone="link"] .after-story { font-size: 15px; l
 .of-me { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
 .of-me li { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border: 2px solid #111; background: #fff; font-size: 15px; font-weight: 700; }
 .of-me svg { flex: none; width: 34px; height: 34px; }
+/* 續約：規定清單（續約書與檔案室共用）、任期切換、藍章按鈕 */
+.term-rules { list-style: none; display: grid; gap: 8px; margin: 0 0 12px; padding: 0; text-align: left; }
+.term-rules li { padding: 7px 10px; border: 2.5px solid #111; background: #fff; }
+.term-rules b { display: block; font-size: 15px; font-weight: 900; } .term-rules span { font-size: 13.5px; line-height: 1.5; }
+.term-rules li.top { border-width: 4px; background: var(--sun); } .term-rules li.top b { font-size: 19px; }
+.of-terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.of-terms button { min-height: 40px; border: 2.5px solid #111; background: #fff; color: #111; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer; }
+.of-terms button.on { background: var(--sun); }
+.clause-action:disabled { background: #ddd; color: #555; cursor: default; filter: none; transform: none; }
+.clause-sore { display: inline-block; width: 26px; height: 26px; margin-left: 5px; vertical-align: middle; } .clause-sore svg { width: 100%; height: 100%; }
+.clause-left { margin-left: 6px; font-size: 12.5px; white-space: nowrap; }
+#termLine { font-weight: 700; } #termLine:empty { display: none; }
+.fraud-clue.imp { left: auto; right: 12px; bottom: auto; opacity: 1; transform: rotate(-8deg); }
+.fraud-clue.imp svg { width: 62px; height: auto; } .fraud-clue.imp.clue-expired svg { width: 50px; }
+.fraud-clue.imp svg * { opacity: .9; }
+#clauseBtnTxt { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 0; }
+.fraud-clue.imp.clue-expired svg circle { stroke-width: 2.6; }
