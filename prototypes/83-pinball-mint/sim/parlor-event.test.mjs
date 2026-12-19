@@ -48,7 +48,7 @@ for (let i = 0; i < 1200; i++) {
   need(run.pegs.every(p => p.type !== 'empty' || (p.level || 1) === 1), '拿走的孔要乾淨');
 }
 for (const [t, v] of Object.entries(seen)) ok(!v.errs.size, `${t}（${v.n} 次${v.result ? `，結果例：${v.sample.trim()}` : ''}）${[...v.errs].join('；')}`);
-ok(Object.keys(seen).length === 19, `19 種事件都抽到（${Object.keys(seen).length}）`);
+ok(Object.keys(seen).length === 17, `17 種事件都抽到（${Object.keys(seen).length}）`);
 { // 手上已經是最高級的珠，就不會叫你換珠；同一局不重複
   let swap = 0, twice = 0;
   for (let i = 0; i < 150; i++) {

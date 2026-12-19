@@ -14,30 +14,34 @@ const gift = (run, n) => { for (let i = 0; i < n; i++) { const t = pick(['split'
 const install = run => Object.keys(run.inventory).forEach(t => {
   while (run.inventory[t] > 0) { const e = run.pegs.filter(p => p.type === 'empty'); if (!e.length) break; pick(e).type = t; run.inventory[t] -= 1; }
 });
+const isFull = run => !run.pegs.some(p => p.type === 'empty');
 const shoot = run => {
   api.launchFromPlunger(0.25 + Math.random() * 0.75);
   for (let t = 0; run.balls.length && t < 1800; t++) { api.stepPhysics(1 / 60); for (const q of ['particles', 'popups', 'rings', 'coins', 'pillars']) run[q].length = 0; }
   run.balls.length = 0;
 };
 for (const who of api.PATRON_IDS.filter(w => !only || w === only)) for (const st of ids) {
+  const byCash = who === 'rival' || who === 'broker';
   let win = 0, n = 0;
   const ratio = []; // 打賭：這一波超過帳單的倍數 ÷ 上一波的倍數，調 RIVAL_PACE 用
   for (let k = 0; k < N; k++) {
     api.save.gems = 9e6;
     api.startStage(st, 'campaign');
     const run = api.run, balls = run.dropsLeft;
-    if (who === 'rival') for (run.wave = 0; run.wave < 2; run.wave++) { install(run); run.dropsLeft = 999; for (let i = 0; i < balls; i++) shoot(run); gift(run, 2); }
+    if (byCash) for (run.wave = 0; run.wave < 2; run.wave++) { install(run); run.dropsLeft = 999; for (let i = 0; i < balls; i++) shoot(run); gift(run, 2); }
     else { run.wave = 2; run.cash = run.stage.bills[1]; gift(run, 4); }
     install(run); run.dropsLeft = 999;
+    if (who === 'nail') { for (let i = 0; i < balls * 2; i++) shoot(run); gift(run, 1); install(run); } // 先打兩波，才有平常撞幾下的紀錄
+    if (who === 'broker') { const e = run.pegs.find(p => isFull(run) && p.type !== 'pin' && p.type !== 'basic'); if (e) { e.type = 'empty'; e.level = 1; } }
     api.openPatron(who, () => {});
     api.eventDom.accept.onclick();
     const d = run.patron, c0 = run.cash;
-    for (let i = 0; i < balls && (who === 'rival' || !d.done); i++) shoot(run);
-    const cash = run.cash - (d.done === 'win' ? d.cash || 0 : 0);
-    if (who === 'rival') ratio.push((cash / api.currentWaveBill()) / (c0 / run.stage.bills[1]));
-    if (who === 'rival' && cash < api.currentWaveBill()) continue;
+    for (let i = 0; i < balls && (byCash || !d.done); i++) shoot(run);
+    const cash = run.cash + (d.done === 'win' ? (who === 'broker' ? 1 : -1) * (d.cash || 0) : 0);
+    if (byCash) ratio.push((cash / api.currentWaveBill()) / (c0 / run.stage.bills[1]));
+    if (byCash && cash < api.currentWaveBill()) continue;
     n += 1; win += d.done === 'win' ? 1 : 0;
   }
   ratio.sort((a, b) => a - b);
-  console.log(`${api.PATRONS[who].zh}  改造 ${U * 100}%  第${st + 1}關 ${n ? Math.round(win / n * 100) : '-'}%${who === 'rival' ? `（付得出帳單 ${n}／${N}，領先程度變化 ${[0.25, 0.5, 0.75].map(q => (ratio[Math.floor(N * q)] || 0).toFixed(2)).join('／')}）` : ''}`);
+  console.log(`${api.PATRONS[who].zh}  改造 ${U * 100}%  第${st + 1}關 ${n ? Math.round(win / n * 100) : '-'}%${byCash ? `（付得出帳單 ${n}／${N}，領先程度變化 ${[0.25, 0.5, 0.75].map(q => (ratio[Math.floor(N * q)] || 0).toFixed(2)).join('／')}）` : ''}`);
 }

@@ -26,6 +26,7 @@ const begin = (id, cash = 9000) => {
   api.startStage(10, 'campaign');
   const run = api.run;
   run.wave = 2; run.cash = cash; run.dropsLeft = 5;
+  if (id === 'nail') { const e = run.pegs.filter(p => p.type === 'empty')[0]; e.type = 'gold'; e.level = 1; run.hitLog = [6, 9, 9, 12]; }
   let went = 0;
   api.openPatron(id, () => { went += 1; });
   const shown = { goal: num(dom.get), prize: num(dom.cost) };
@@ -39,6 +40,18 @@ for (const id of PATRON_IDS) {
   { const { run, shown } = begin(id), b = { cash: run.cash, balls: run.dropsLeft, parts: parts(run) };
     if (id === 'noodle') { api.patronLand(1); api.patronLand(3); api.patronLand(0); api.patronLand(1); ok(!run.patron.done, '打進三次還不算'); api.patronLand(0); ok(run.dropsLeft - b.balls === shown.prize, `珠 +${run.dropsLeft - b.balls}`); }
     if (id === 'guard') { api.patronLand(2); api.patronLand(1); ok(!run.patron.done, '大當一次還不算'); api.patronLand(2); ok(run.cash - b.cash === shown.prize, `現金 +${run.cash - b.cash}`); }
+    if (id === 'nail') {
+      const st = run.pegs.filter(p => p.type === 'gold' && p.level === 2).length;
+      ok(run.patron.hits === 9, '標準跟著最近的珠子走');
+      api.patronLand(0, 9); api.patronLand(2, 8); api.patronLand(1, 20); ok(!run.patron.done && run.patron.got === 2, '少一下不算'); api.patronLand(2, 9);
+      ok(run.pegs.filter(p => p.type === 'gold' && p.level === 2).length === st + 1, '★1 零件升 ★2');
+    }
+    if (id === 'broker') {
+      const d = run.patron, peg = run.pegs.find(p => p.id === d.peg);
+      ok(peg.type === d.part && peg.level === 2 && d.goal === Math.max(api.currentWaveBill(), b.cash) + d.cash, '接了就先裝上 ★2');
+      run.cash = d.goal - 1; api.patronLand(1, 5); ok(!d.done, '差一塊還不付'); run.cash = d.goal; api.patronLand(1, 5);
+      ok(d.goal - run.cash === shown.prize && run.cash >= api.currentWaveBill() && peg.type === d.part, `付清 ${shown.prize}，零件留著，帳單還付得起`);
+    }
     if (id === 'rival') { run.cash = shown.goal - 1; api.patronLand(1); ok(!run.patron.done, '差一塊還不算'); run.cash = shown.goal; api.patronLand(1); ok(run.cash - shown.goal === shown.prize, `賭贏 +${run.cash - shown.goal}`); }
     if (id === 'kid') {
       run.pegs = []; run.movers = []; run.boardEv = null;
@@ -56,6 +69,9 @@ for (const id of PATRON_IDS) {
     ok(run.patron.done === 'win' && save.patrons[id].n === 1 && save.patrons[id].last === 'win', '記下這次成功');
   }
   { const { run, shown } = begin(id);
+    const loan = id === 'broker' && run.pegs.find(p => p.id === run.patron.peg);
+    if (loan) { loan.level = 3; run.inventory[run.patron.part] = 0; }
+    const loanPart = run.patron.part;
     run.balls.length = 0; run.dropsLeft = 0;
     const bill = api.currentWaveBill();
     if (id === 'rival') { // 賭輸：付完帳單才扣，最多扣到剛好付得起
@@ -65,6 +81,7 @@ for (const id of PATRON_IDS) {
       const again = begin(id).run; again.balls.length = 0; again.dropsLeft = 0;
       ok(shown.prize < bill, '賭注比帳單小');
     } else { run.cash = bill + 5; api.checkWaveAdvance(); ok(!run.gameOver && run.wave === 3, '沒做到不影響過波'); }
+    if (loan) ok(loan.type === 'empty' && loan.level === 1 && run.inventory[loanPart] === 1, '沒付清：拆走，玩家自己疊的那一個還他');
     ok(save.patrons[id].last === 'lose' && save.patrons[id].n === 2, '記下這次沒成');
   }
 }
@@ -88,7 +105,7 @@ ok(!api.run.patron && !save.patrons.guard, '說下次吧：不算見過');
 ok([...Array(60)].every(() => !api.patronTurn()), '同一局不會再來第二位');
 api.startStage(10, 'campaign'); api.run.wave = 2;
 const got = {}; for (let i = 0; i < 400; i++) { const t = api.patronTurn(); got[t] = (got[t] || 0) + 1; }
-ok(!got.guard && got.noodle && got.kid && got.rival && got.null > 120, `不會連兩次同一位，其他三位都會來 ${JSON.stringify(got)}`);
+ok(!got.guard && got.noodle && got.kid && got.rival && got.null > 120, `不會連兩次同一位，其他人都會來 ${JSON.stringify(got)}`);
 api.startStage(0, 'weekly'); ok([...Array(60)].every(() => !api.patronTurn()), '本週名台不出');
 
 // ---- 店面搭話 ----
@@ -103,10 +120,15 @@ for (const r of [null, { s: 3, won: true, t: Date.now() }, { s: 3, won: false, n
 save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 3, last: 'win' }]));
 const crowd = [0, 0, 0], faces = new Set();
 for (let i = 0; i < 400; i++) { save.lastRun = { s: 3, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); crowd[h.length] += 1; h.forEach(x => faces.add(x)); }
-ok(crowd[0] > 110 && crowd[1] > 130 && crowd[2] > 30 && faces.size === 4, `打完一局就換一批：沒人／一位／兩位 ${crowd.join('／')}，四位都會來`);
+ok(crowd[0] > 110 && crowd[1] > 130 && crowd[2] > 30 && faces.size === 6, `打完一局就換一批：沒人／一位／兩位 ${crowd.join('／')}，六位都會來`);
 for (let i = 0; !api.patronHere().length; i++) save.lastRun.t += 1 + i;
 const here = api.patronHere(); ok(String(api.patronHere()) === String(here), '同一段時間重畫主頁，客人不會亂跳');
 api.patronLeave(here[0]); ok(!api.patronHere().includes(here[0]), '聊完就走，不會馬上又出現');
+
+// ---- 釘師傅沒 ★1 零件、黑市商人沒空孔就不來 ----
+save.patrons = {}; api.startStage(10, 'campaign'); api.run.wave = 2;
+api.run.pegs.forEach(p => { if (p.type === 'empty') { p.type = 'gold'; p.level = 2; } else if (p.level === 1 && !['pin', 'basic', 'plank'].includes(p.type)) p.level = 2; });
+ok([...Array(300)].every(() => !['nail', 'broker'].includes(api.patronTurn())), '做不成的請求不會出現');
 
 // ---- 千兩錢袋：照帳單給 ----
 for (const [lv, pct] of [[1, 15], [2, 25], [3, 35]]) {
