@@ -20559,7 +20559,7 @@
   // 單機打到一半自己打開的視窗（說明、設定、點唱機、畫面導覽）：開著時盤面停住，珠子不會趁看說明時掉光
   const PAUSE_MODALS = ['featModal', 'guideModal', 'settingsModal', 'musicModal', 'nameModal', 'tourOverlay'];
   // ---- 連發：打開後照上一發的力道自動接著打（像小鋼珠握著把手不放）----
-  // 每一波的第一顆要自己打（先佈陣再開打），之後才自動接；力道隨時可以按住拉桿重新調。只在單機。
+  // 按下去馬上開始打；換波後等零件裝完（或自己先打一顆）就自動接著打。力道照上一發，隨時可以按住拉桿重新調。只在單機。
   // ---- 單機加速：1.5 倍（走的子步數跟著加，路徑和一倍速一樣，只是看起來快）；對戰固定不變 ----
   const FAST_MUL = 1.5;
   function speedSync() {
@@ -20580,8 +20580,10 @@
   });
 
   const autoFireBtn = document.getElementById('autoFireBtn');
+  let autoLastPwr = 0.5; // 還沒自己拉過時用中間的力道
   function autoFireNote(pwr) {
     if (!run || run.vs) return;
+    autoLastPwr = pwr;
     run.autoPwr = pwr; run.autoWave = run.wave; run.autoT = 0;
   }
   function autoFireSync() {
@@ -20593,20 +20595,25 @@
     autoFireBtn.classList.toggle('on', on);
     autoFireBtn.setAttribute('aria-checked', on ? 'true' : 'false');
     autoFireBtn.setAttribute('aria-label', L('連發', '連射', 'Auto-fire'));
-    autoFireBtn.textContent = L('連', '連', 'AUTO');
+    autoFireBtn.textContent = L('連發', '連射', 'AUTO');
   }
   function autoFireTick(dt) {
     if (!save.settings.autoFire || !run || run.vs || run.gameOver || run.charging || run.dropsLeft <= 0 || run.coachStep) return;
-    if (!run.autoPwr || run.autoWave !== run.wave) return;
     if (soloPaused() || storyOpen || bossIntroOpen || !draftModal.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)')) return;
+    const fresh = run.autoWave !== run.wave; // 這一波還沒開打
+    if (fresh && (run.wrenchMode || (run.pegs.some(p => p.type === 'empty') && Object.values(run.inventory).some(n => n > 0)))) {
+      run.autoT = 0; // 還有零件可以裝：等玩家裝完，講一次原因
+      if (run.autoHint !== run.wave) { run.autoHint = run.wave; addPopup(CHUTE_X / 2, 560, L('裝完零件就自動開打', '部品を置いたら自動で発射', 'Place parts, then auto-fire'), '#a82b24'); Object.assign(run.popups[run.popups.length - 1], { vx: 0, life: 120 }); }
+      return;
+    }
     run.autoT = (run.autoT || 0) + dt;
-    if (run.autoT < 0.75) return;
-    run.autoT = 0;
+    if (run.autoT < (fresh ? 2.2 : 0.75)) return; // 剛換波多等一下，讓帳單先亮完
+    autoFireNote(run.autoPwr || autoLastPwr);
     launchFromPlunger(run.autoPwr);
   }
   if (autoFireBtn) autoFireBtn.addEventListener('click', () => {
     save.settings.autoFire = !save.settings.autoFire;
-    if (run) run.autoT = 0;
+    if (run) { run.autoT = 0.6; if (save.settings.autoFire) run.autoWave = run.wave; } // 按下去就開打，不用先自己打一顆
     persist();
     sfxWoodThud();
     autoFireSync();
