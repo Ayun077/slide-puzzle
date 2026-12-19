@@ -31,7 +31,9 @@
     pt0: { disc: '#8a4a2a', hair: 'bald', hat: 'hachimaki', outfit: 'apron', beard: 'walrus', pale: true, brows: 'kind', mouth: 'grin', prop: 'bowl', wrinkles: true },
     pt1: { disc: '#3b7a8f', child: true, hat: 'school', outfit: 'school' },
     pt2: { disc: '#5f6e34', acc: GOLD, hair: 'slick', hat: 'fedora', outfit: 'haori', beard: 'stubble', brows: 'sly', prop: 'coin' },
-    pt3: { disc: '#2f4a7a', female: true, hair: 'bun', hat: 'cap', outfit: 'uniform', brows: 'calm', prop: 'watch' }
+    pt3: { disc: '#2f4a7a', female: true, hair: 'bun', hat: 'cap', outfit: 'uniform', brows: 'calm', prop: 'watch' },
+    pt4: { disc: '#4f6470', female: true, hair: 'bun', hat: 'hachimaki', outfit: 'happi', brows: 'kind', prop: 'nails', wrinkles: true },
+    pt5: { disc: '#443a63', acc: GOLD, hair: 'short', hat: 'knit', outfit: 'coat', beard: 'thin', brows: 'sly', glasses: 'shades', prop: 'wares' }
   });
 
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -320,6 +322,18 @@
       piece(() => { c.moveTo(-34, -10); c.lineTo(34, -10); c.quadraticCurveTo(30, 22, 12, 26); c.lineTo(-12, 26); c.quadraticCurveTo(-30, 22, -34, -10); c.closePath(); }, ACC);
       cut(() => { c.moveTo(-29, 2); c.lineTo(29, 2); }, 2);
       [-14, 2, 18].forEach(x => cut(() => { c.moveTo(x, -18); c.quadraticCurveTo(x + 8, -28, x, -38); c.quadraticCurveTo(x - 8, -48, x, -58); }, 1.8));
+    } else if (pr === 'nails') { // 嘴裡叼著兩根釘子，手上一支鐵鎚
+      [[160, 147], [166, 172]].forEach(([y, e]) => { const nail = () => { c.moveTo(90, y); c.lineTo(46, e); c.moveTo(44, e - 7); c.lineTo(47, e + 7); }; cut(nail, 7); cut(nail, 3.4, BLK); });
+      c.translate(56, 258); c.rotate(0.35);
+      c.beginPath(); c.moveTo(0, 46); c.lineTo(0, -30); c.strokeStyle = BLK; c.lineWidth = 6; c.stroke();
+      piece(() => c.rect(-22, -48, 44, 18), ACC);
+    } else if (pr === 'wares') { // 大衣掀開，裡面掛著零件
+      piece(() => { c.moveTo(112, 226); c.quadraticCurveTo(70, 226, 30, 250); c.lineTo(20, 300); c.lineTo(112, 300); c.closePath(); });
+      [[46, 268, 0], [74, 260, 1], [98, 268, 2]].forEach(([x, y, k]) => {
+        cut(() => { c.moveTo(x, y - 24); c.lineTo(x, y - 8); }, 1.2);
+        if (k === 1) { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; cut(() => { c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); }, 4.4, ACC); } fillP(() => c.arc(x, y, 9.5, 0, Math.PI * 2), ACC); fillP(() => c.arc(x, y, 4, 0, Math.PI * 2)); }
+        else { piece(() => c.arc(x, y, 10, 0, Math.PI * 2), k ? RED : PAPER); fillP(() => c.rect(x - 3, y - 3, 6, 6)); }
+      });
     } else if (pr === 'coin') {
       c.translate(56, 240);
       piece(() => c.arc(0, 0, 22, 0, Math.PI * 2), GOLD);
