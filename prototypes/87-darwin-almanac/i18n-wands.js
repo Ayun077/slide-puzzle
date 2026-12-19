@@ -10,7 +10,7 @@
       en: {
         location: "Home · Pitch-Black Kitchen",
         tarot: {
-          prophecy: "\"In the dark where fumes gather, a tiny spark of curiosity wakes the sleeping flame.\"",
+          prophecy: "\"You won't sleep tonight until you know.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -70,7 +70,7 @@
       ja: {
         location: "自宅・真っ暗なキッチン",
         tarot: {
-          prophecy: "「臭気立ち込める暗がりでは、ほんの小さな好奇心が眠れる炎を呼び覚ます。」",
+          prophecy: "「はっきりさせないと、今夜は眠れない。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -131,9 +131,9 @@
 
     "w02_head_firework": {
       en: {
-        location: "USA · Maine Backyard Party",
+        location: "USA · Fourth of July Party",
         tarot: {
-          prophecy: "\"The roar of a cheering crowd often makes you forget to leave the heavy load on solid ground.\"",
+          prophecy: "\"The mood is perfect. All it needs is someone to remember.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -173,9 +173,9 @@
             outcome: "Amid cheers and clapping, you held the lit mortar tube steady atop your head for a heroic pose. Half a second later, the lift charge ignited and drove the recoil straight down.",
             sync: {
               label: "100% Historical Sync",
-              note: "You reenacted the exact move from the 2015 Maine party incident."
+              note: "You reenacted the exact move from that Fourth of July party."
             },
-            fact: "At a July 4th party in Maine, a 22-year-old man who had been drinking put a mortar tube on his head. The firework went off and killed him instantly.",
+            fact: "At a Fourth of July party, a man who had been drinking put a mortar tube on his head. The firework went off and killed him instantly.",
             science: "Recoil & Blast Pressure: Expanding propellant gases inside the tube simultaneously hurl the shell upward and hammer the base downward."
           },
           "#76": {
@@ -191,9 +191,9 @@
         }
       },
       ja: {
-        location: "アメリカ・メイン州の裏庭パーティー",
+        location: "アメリカ・独立記念日のパーティー",
         tarot: {
-          prophecy: "「喝采を浴びる中心に立つ者は、重さを大地に預けることを忘れがちだ。」",
+          prophecy: "「場は最高。あとは皆の記憶に残る人だけ。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -233,9 +233,9 @@
             outcome: "歓声と拍手の中、点火した打ち上げ筒を頭頂に構えてキメた――半秒後、発射薬に火がつき、猛烈な反動が真下へ向けて炸裂した。",
             sync: {
               label: "歴史シンクロ率 100%",
-              note: "2015年メイン州のパーティー当事者と完全に同じ行動をとった。"
+              note: "独立記念日のパーティーの当事者と完全に同じ行動をとった。"
             },
-            fact: "独立記念日のパーティーで飲酒した22歳の男性が打ち上げ花火の筒を頭に乗せ、爆発して即死した。",
+            fact: "独立記念日のパーティーで飲酒した男性が打ち上げ花火の筒を頭に乗せ、爆発して即死した。",
             science: "反動と爆圧：筒内で瞬間膨張した高圧ガスは、玉を上へ飛ばすと同時に筒底を強烈に下へ叩き落とす。"
           },
           "#76": {
@@ -256,7 +256,7 @@
       en: {
         location: "Suburbs · Scrap Metal Shed",
         tarot: {
-          prophecy: "\"Those who covet the warmth of scrap brass forget the old fury sleeping inside a silent shell.\"",
+          prophecy: "\"What others throw away, you see as supplies.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -322,7 +322,7 @@
       ja: {
         location: "郊外・廃金属作業小屋",
         tarot: {
-          prophecy: "「銅と鉄の余熱に目が眩む者は、黙した外殻の奥に眠る往年の怒りを見落とす。」",
+          prophecy: "「人が捨てたものも、あなたには材料に見える。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -391,7 +391,7 @@
       en: {
         location: "Office · Breakroom",
         tarot: {
-          prophecy: "\"Heat trapped in a sealed chamber has nowhere to go—until it blows the door wide open.\"",
+          prophecy: "\"Lunch is only an hour. Every minute counts.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -451,7 +451,7 @@
       ja: {
         location: "オフィス・給湯室",
         tarot: {
-          prophecy: "「密室に閉じ込められた熱波は行き場を失い、やがて扉ごと吹き飛ばす。」",
+          prophecy: "「昼休みは一時間。一分でも惜しい。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -514,7 +514,7 @@
       en: {
         location: "Suburbs · Camping BBQ Pit",
         tarot: {
-          prophecy: "\"Impatience to wake dying embers invites a wall of flame climbing straight back up the stream.\"",
+          prophecy: "\"The guests are here, and they are all waiting on you.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -574,7 +574,7 @@
       ja: {
         location: "郊外・キャンプ場BBQエリア",
         tarot: {
-          prophecy: "「残り火を急いで呼び覚まそうとする焦りは、流れを逆流して迫る猛火を招く。」",
+          prophecy: "「客は揃った。あとはあなた待ち。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -637,7 +637,7 @@
       en: {
         location: "USA · Suburban Backyard Lot",
         tarot: {
-          prophecy: "\"A delayed silence is no victory—it is a storm quietly swelling behind thin walls.\"",
+          prophecy: "\"A dull afternoon is perfect for a small experiment.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -697,7 +697,7 @@
       ja: {
         location: "アメリカ・郊外の空き地",
         tarot: {
-          prophecy: "「遅れて訪れる静寂は勝利ではない。音もなく膨張を続ける嵐の前触れだ。」",
+          prophecy: "「退屈な午後は、小さな実験にぴったり。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -760,7 +760,7 @@
       en: {
         location: "Apartment · Home Bathroom",
         tarot: {
-          prophecy: "\"When you trail a fragile lifeline into the water, you unlatch the gate to the deep.\"",
+          prophecy: "\"It has been a long day. This hour belongs to you.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -820,7 +820,7 @@
       ja: {
         location: "マンション・自宅の浴室",
         tarot: {
-          prophecy: "「頼りない繋がりを水際まで引き込んだとき、深淵へ続く水門が開かれる。」",
+          prophecy: "「長い一日だった。この時間だけは邪魔されたくない。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -883,7 +883,7 @@
       en: {
         location: "USA · New Year's Eve Lot",
         tarot: {
-          prophecy: "\"The rush you thought had burned out is quietly counting down against your hip.\"",
+          prophecy: "\"The countdown is about to start, and everyone is waiting for you.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -943,7 +943,7 @@
       ja: {
         location: "アメリカ・年越し花火の空き地",
         tarot: {
-          prophecy: "「消えたと思い込んだ急流は、衣のすぐ裏で静かに秒読みを続けている。」",
+          prophecy: "「カウントダウンはもうすぐ。皆があなたを待っている。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1006,7 +1006,7 @@
       en: {
         location: "Northern USA · Freezing Garage",
         tarot: {
-          prophecy: "\"You dodged the naked flame you could see, only to feed invisible heat into the fumes.\"",
+          prophecy: "\"Others are waiting for morning. You already have a plan.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1066,7 +1066,7 @@
       ja: {
         location: "アメリカ北部・極寒のガレージ",
         tarot: {
-          prophecy: "「目に見える炎は避けたつもりが、見えぬ灼熱を気息の中へ招き入れてしまった。」",
+          prophecy: "「皆が朝を待つ間に、あなたはもう手を思いついた。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1129,7 +1129,7 @@
       en: {
         location: "Europe · Basement Storage Room",
         tarot: {
-          prophecy: "\"Unseen fumes have already filled the room behind the door, waiting for one tiny light to call roll.\"",
+          prophecy: "\"You are only going down to fetch something. Back in a minute.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1189,7 +1189,7 @@
       ja: {
         location: "ヨーロッパ・地下倉庫",
         tarot: {
-          prophecy: "「声なき気配はすでに扉の向こうを満たし、ただ一点の微光が名を呼ぶのを待っている。」",
+          prophecy: "「ちょっと取りに下りるだけ。すぐ戻る。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1252,7 +1252,7 @@
       en: {
         location: "Suburbs · Dawn Creek",
         tarot: {
-          prophecy: "\"You tried to tame the current with lightning, forgetting you stand in the very same pool.\"",
+          prophecy: "\"No one is here yet. Take a little extra home.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1312,7 +1312,7 @@
       ja: {
         location: "郊外・夜明けの渓流",
         tarot: {
-          prophecy: "「電流で川を従えようとした者は、自分も同じ水に立っていることを忘れていた。」",
+          prophecy: "「誰も来ないうちに、少し多めに持ち帰ろう。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1375,7 +1375,7 @@
       en: {
         location: "Arctic Highway · -20°C",
         tarot: {
-          prophecy: "\"When you coax a frozen iron box with open fire, warmth is not the first thing to wake.\"",
+          prophecy: "\"Why wait for help when you can start on your own?\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1435,7 +1435,7 @@
       ja: {
         location: "極寒のハイウェイ・氷点下20度",
         tarot: {
-          prophecy: "「厳寒の鉄箱を烈火で溶かそうとすれば、最初に目を覚ますのは温もりではない。」",
+          prophecy: "「助けを待つより、自分で動いたほうが早い。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1498,7 +1498,7 @@
       en: {
         location: "Open Golf Course · 18th Hole",
         tarot: {
-          prophecy: "\"On an empty plain's final wager, raised metal knows the sky's temper best.\"",
+          prophecy: "\"One more hole, and you get to brag all year.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1558,7 +1558,7 @@
       ja: {
         location: "開けたゴルフ場・最終ホール",
         tarot: {
-          prophecy: "「平坦な野原の最終決戦で、高く掲げられた金属は誰よりも空の気性を知っている。」",
+          prophecy: "「あと一ホールで、一年中自慢できる。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1621,7 +1621,7 @@
       en: {
         location: "Europe · Country Garage Straightaway",
         tarot: {
-          prophecy: "\"Before gifting a featherweight steed the fury of a gale, ask whether it knows how to stop.\"",
+          prophecy: "\"What you built yourself, you should try yourself.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1681,7 +1681,7 @@
       ja: {
         location: "ヨーロッパ・田舎ガレージ前の直線道路",
         tarot: {
-          prophecy: "「軽やかな乗り物に狂風の力を与える前に、まず自らの止まり方を知っているか問うてみよ。」",
+          prophecy: "「自分で作ったものは、自分で試したい。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },

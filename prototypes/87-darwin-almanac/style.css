@@ -3072,3 +3072,8 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 .intro-lang-bar .lang-btn { min-width: 44px; min-height: 28px; }
 @media (min-width: 360px) { .top-actions .lang-btn { min-width: 32px; } }
 #endingView .history-box { padding: 0; }
+/* 矮手機：事件檔案標題列縮一點，熱區用 ::after 補回 44px */
+@media (max-height: 700px) {
+  #endingView .history-box-head { position: relative; min-height: 36px; }
+  #endingView .history-box-head::after { content: ""; position: absolute; inset: -6px 0 -2px; }
+}

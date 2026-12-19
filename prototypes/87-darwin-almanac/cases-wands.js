@@ -62,8 +62,8 @@ const WANDS_ENDINGS = {
     title: "放回地面發射架",
     outcome: "你順手把「火箭砲鋼盔」扣回起鬨最兇的哥們頭上喊著你先示範，結果現場沒人敢搶這個頭香，最後大家笑著把砲管插進沙桶裡安全點燃。",
     history: {
-      year: "2015 年 7 月",
-      location: "美國緬因州",
+      year: "2015 年",
+      location: "美國・國慶派對",
       records: ["煙火類型：可裝填式迫擊砲煙火筒", "發射初速：極高"],
       fact: "大型煙火砲管是靠底座反作用力將火藥彈向上推射，絕不能把人體頭蓋骨當成底座。",
       science: "牛頓第三定律：煙火彈向上噴發的反作用力會以同等力量向下猛撞發射管底。",
@@ -78,13 +78,13 @@ const WANDS_ENDINGS = {
     title: "頭頂的迫擊砲",
     outcome: "全場歡呼拍手中，你把點燃的煙火筒高舉頂在頭上擺出帥氣姿勢——半秒後發射藥引燃，巨大後座力直接向下轟擊。",
     history: {
-      year: "2015 年 7 月 4 日",
-      location: "美國緬因州 Calais",
+      year: "2015 年",
+      location: "美國・國慶派對",
       records: ["事件：國慶派對酒後表演", "裝置：可重複裝填式迫擊砲煙火"],
-      fact: "國慶派對上，一名 22 歲男子喝了酒，把迫擊砲煙火筒頂在頭上，煙火隨即炸開，他當場喪生。",
+      fact: "美國國慶派對上，有人喝了酒，把迫擊砲煙火筒頂在頭上，煙火隨即炸開，當場喪生。",
       science: "反作用力與爆壓：管內瞬間膨脹的高壓氣體同時向上推彈與向下重擊砲底。",
     },
-    sync: { rate: 100, status: "match", label: "歷史同步率 100%", note: "你與 2015 年緬因州派對當事人做出了完全相同的舉動。" },
+    sync: { rate: 100, status: "match", label: "歷史同步率 100%", note: "你與當年美國國慶派對的當事人做出了完全相同的舉動。" },
   },
   E76: {
     id: "#76",
@@ -710,7 +710,7 @@ const WANDS_CASES = [
     title: "點火檢查瓦斯漏氣",
     year: "2000s",
     location: "住宅・漆黑廚房",
-    tarot: { num: 1, roman: "A", name: "權杖王牌", prophecy: "「在氣味瀰漫的暗處，一絲微小的好奇最容易喚醒沉睡的火舌。」" },
+    tarot: { num: 1, roman: "A", name: "權杖王牌", prophecy: "「事情不弄清楚，今晚睡不著。」" },
     startNode: "w01_1",
     endingIds: ["E71", "E72", "E73"],
     nodes: {
@@ -747,8 +747,8 @@ const WANDS_CASES = [
     id: "w02_head_firework",
     title: "頭頂煙火點火慶祝",
     year: "2015",
-    location: "美國・緬因州派對後院",
-    tarot: { num: 2, roman: "II", name: "權杖二", prophecy: "「眾人歡呼的焦點，往往讓人忘記把重量交給大地。」" },
+    location: "美國・國慶派對",
+    tarot: { num: 2, roman: "II", name: "權杖二", prophecy: "「氣氛正好，就差一個讓大家記住的人。」" },
     startNode: "w02_1",
     endingIds: ["E74", "E75", "E76"],
     nodes: {
@@ -786,7 +786,7 @@ const WANDS_CASES = [
     title: "把二戰未爆彈當鐵砧敲",
     year: "1999",
     location: "郊區・廢金屬工棚",
-    tarot: { num: 3, roman: "III", name: "權杖三", prophecy: "「貪戀銅鐵餘溫的人，往往忽略沉默外殼裡的舊日怒火。」" },
+    tarot: { num: 3, roman: "III", name: "權杖三", prophecy: "「別人不要的東西，在你眼裡都是材料。」" },
     startNode: "w04_1",
     endingIds: ["E77", "E78", "E79"],
     nodes: {
@@ -830,7 +830,7 @@ const WANDS_CASES = [
     title: "微波爐加熱密封罐／金屬瓶",
     year: "2010s",
     location: "辦公室・茶水間",
-    tarot: { num: 4, roman: "IV", name: "權杖四", prophecy: "「受困於密室的熱浪無處可去，終會連同門扉一併震開。」" },
+    tarot: { num: 4, roman: "IV", name: "權杖四", prophecy: "「午休只有一小時，每一分鐘都要省。」" },
     startNode: "w05_1",
     endingIds: ["E80", "E81", "E82"],
     nodes: {
@@ -868,7 +868,7 @@ const WANDS_CASES = [
     title: "拿汽油澆炭火助燃烤肉",
     year: "2012",
     location: "郊區・露營烤肉區",
-    tarot: { num: 5, roman: "V", name: "權杖五", prophecy: "「急欲喚醒餘燼的急躁，常會招來逆流而上的烈焰。」" },
+    tarot: { num: 5, roman: "V", name: "權杖五", prophecy: "「客人都到了，就等你這一爐。」" },
     startNode: "w08_1",
     endingIds: ["E83", "E84", "E85"],
     nodes: {
@@ -906,7 +906,7 @@ const WANDS_CASES = [
     title: "乾冰塞進寶特瓶當冰塊炸彈",
     year: "2008",
     location: "美國・郊區後院空地",
-    tarot: { num: 6, roman: "VI", name: "權杖六", prophecy: "「遲來的寂靜不是勝利，而是風暴正在無聲膨脹。」" },
+    tarot: { num: 6, roman: "VI", name: "權杖六", prophecy: "「無聊的下午，最適合做個小實驗。」" },
     startNode: "w09_1",
     endingIds: ["E86", "E87", "E88"],
     nodes: {
@@ -944,7 +944,7 @@ const WANDS_CASES = [
     title: "手機接延長線放進浴缸邊充電",
     year: "2018",
     location: "公寓・住宅浴室",
-    tarot: { num: 7, roman: "VII", name: "權杖七", prophecy: "「當你把微弱的連結拉進水岸，便已打開通往深處的閘門。」" },
+    tarot: { num: 7, roman: "VII", name: "權杖七", prophecy: "「忙了一天，這段時間誰也別來吵你。」" },
     startNode: "w10_1",
     endingIds: ["E89", "E90", "E91"],
     nodes: {
@@ -982,7 +982,7 @@ const WANDS_CASES = [
     title: "把點燃失靈的煙火放進褲袋",
     year: "2008",
     location: "美國・跨年煙火空地",
-    tarot: { num: 8, roman: "VIII", name: "權杖八", prophecy: "「你以為已經熄滅的急流，其實正貼著衣襟悄悄倒數。」" },
+    tarot: { num: 8, roman: "VIII", name: "權杖八", prophecy: "「倒數就要開始，大家都在等你。」" },
     startNode: "w11_1",
     endingIds: ["E92", "E93", "E94"],
     nodes: {
@@ -1020,7 +1020,7 @@ const WANDS_CASES = [
     title: "吹風機烤解凍後的汽油管",
     year: "2001",
     location: "美國北部・寒流車庫",
-    tarot: { num: 9, roman: "IX", name: "權杖九", prophecy: "「避開了肉眼可見的火光，卻把看不見的熾熱引進氣息之中。」" },
+    tarot: { num: 9, roman: "IX", name: "權杖九", prophecy: "「別人還在等天亮，你已經想好辦法了。」" },
     startNode: "w12_1",
     endingIds: ["E95", "E96", "E97"],
     nodes: {
@@ -1058,7 +1058,7 @@ const WANDS_CASES = [
     title: "打火機照亮漆黑油漆儲藏室",
     year: "1999",
     location: "歐洲・地下儲藏室",
-    tarot: { num: 10, roman: "X", name: "權杖十", prophecy: "「無聲無形的氣息早已填滿門後，只等一點微光點名。」" },
+    tarot: { num: 10, roman: "X", name: "權杖十", prophecy: "「只是下去拿個東西，一下就上來。」" },
     startNode: "w13_1",
     endingIds: ["E98", "E99", "E100"],
     nodes: {
@@ -1096,7 +1096,7 @@ const WANDS_CASES = [
     title: "電魚器下水忘記穿絕緣鞋",
     year: "2010s",
     location: "郊區・清晨溪流",
-    tarot: { num: 11, roman: "侍者", name: "權杖侍者", prophecy: "「你想藉著電流收服川流，卻忘了自己正站在同一池水裡。」" },
+    tarot: { num: 11, roman: "侍者", name: "權杖侍者", prophecy: "「趁著還沒有人來，多帶一點回家。」" },
     startNode: "w15_1",
     endingIds: ["E101", "E102", "E103"],
     nodes: {
@@ -1134,7 +1134,7 @@ const WANDS_CASES = [
     title: "用明火烘烤結冰的汽車油箱",
     year: "1998",
     location: "極寒公路・零下 20 度",
-    tarot: { num: 12, roman: "騎士", name: "權杖騎士", prophecy: "「用烈火試圖融化嚴寒的鐵匣，最先甦醒的不是暖意。」" },
+    tarot: { num: 12, roman: "騎士", name: "權杖騎士", prophecy: "「等人來救，不如自己先動手。」" },
     startNode: "w16_1",
     endingIds: ["E104", "E105", "E106"],
     nodes: {
@@ -1172,7 +1172,7 @@ const WANDS_CASES = [
     title: "雷雨天把金屬高爾夫球桿舉高",
     year: "2008",
     location: "開闊高爾夫球場・最後一洞",
-    tarot: { num: 13, roman: "皇后", name: "權杖皇后", prophecy: "「站在平坦曠野的最後勝負裡，高舉的金屬最懂天空的脾氣。」" },
+    tarot: { num: 13, roman: "皇后", name: "權杖皇后", prophecy: "「只差這一洞，就能贏他一整年。」" },
     startNode: "w17_1",
     endingIds: ["E107", "E108", "E109"],
     nodes: {
@@ -1210,7 +1210,7 @@ const WANDS_CASES = [
     title: "自製噴射引擎腳踏車試騎",
     year: "2005",
     location: "歐洲・鄉間車庫外直路",
-    tarot: { num: 14, roman: "國王", name: "權杖國王", prophecy: "「為輕盈座駕賦予狂風之力前，先問問它能否承受自己的停駐。」" },
+    tarot: { num: 14, roman: "國王", name: "權杖國王", prophecy: "「親手做好的東西，總要親自試試。」" },
     startNode: "w18_1",
     endingIds: ["E110", "E111", "E112"],
     nodes: {

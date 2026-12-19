@@ -7,7 +7,7 @@
  * 沒列在這裡的案子還沒查，沿用「改編」。查無出處的不可以改標有報導，也不要寫「真實案例」。
  */
 const CASE_SOURCES = {
-  w02_head_firework: "report", // 2015-07-04 緬因州 Calais，Bangor Daily News、CBS
+  w02_head_firework: "report", // 美國國慶派對；當事人可查，畫面與註解都不寫年齡、城市
   w08_bbq_gasoline: "report", // 2018 英國死因調查（Daily Mirror）；猶他 American Fork 澆炭火燒傷（KSL）
   w10_bathtub_charger: "report", // 2017 倫敦、2025 都柏林死因調查（RTÉ、Irish Times）
   w15_electric_fishing: "report", // 自製電魚器觸電，Practical Fishkeeping；2025 台中后里（Focus Taiwan）

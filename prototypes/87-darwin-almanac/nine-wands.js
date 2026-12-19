@@ -37,7 +37,7 @@ Object.assign(NINE_CASES, {
   },
 
   w02_head_firework: {
-    place: "2015 年・美國派對後院",
+    place: "2015 年・美國國慶派對",
     truth: [0, 0],
     steps: {
       step1: {

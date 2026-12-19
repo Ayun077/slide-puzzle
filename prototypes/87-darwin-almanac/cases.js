@@ -754,7 +754,7 @@ const CASES = [
     tarot: {
       roman: "XIV",
       name: "節制",
-      prophecy: "「暗夜裡的一縷微光，有時比漆黑更難節制。」",
+      prophecy: "「快要到家的時候，人總是特別放鬆。」",
       upright: "知止得免",
       reversed: "火氣失衡",
     },
@@ -850,7 +850,7 @@ const CASES = [
     tarot: {
       roman: "XVI",
       name: "高塔",
-      prophecy: "「掌聲正盛的高處，微小的裂紋正悄然甦醒。」",
+      prophecy: "「說過很多次的話，再示範一次也無妨。」",
       upright: "借力試探",
       reversed: "盲信崩落",
     },
@@ -927,7 +927,7 @@ const CASES = [
     tarot: {
       roman: "0",
       name: "愚者",
-      prophecy: "「隨風浮升的念頭，總在雲霧之間忘了歸途。」",
+      prophecy: "「夢想放久了，總會想找個週末試試。」",
       upright: "地上暢飲",
       reversed: "魯莽失控",
     },
@@ -1031,7 +1031,7 @@ const CASES = [
     tarot: {
       roman: "I",
       name: "魔術師",
-      prophecy: "「深信自己披上隱身衣的人，往往最先走入光中。」",
+      prophecy: "「有些點子，越想越覺得沒問題。」",
       upright: "看破幻象",
       reversed: "自欺盲從",
     },
@@ -1108,7 +1108,7 @@ const CASES = [
     tarot: {
       roman: "XIX",
       name: "太陽",
-      prophecy: "「在無遮的熾陽下，驚擾沉睡巨影者必承其重。」",
+      prophecy: "「四下無人，正好練練手。」",
       upright: "轉向他靶",
       reversed: "挑釁反噬",
     },
@@ -1185,7 +1185,7 @@ const CASES = [
     tarot: {
       roman: "VII",
       name: "戰車",
-      prophecy: "「急於驅車前行之際，腳下的支點已悄然失衡。」",
+      prophecy: "「自己動手，省下來的都是賺到的。」",
       upright: "穩固行事",
       reversed: "貪省傾覆",
     },
@@ -1269,7 +1269,7 @@ const CASES = [
     tarot: {
       roman: "IX",
       name: "隱者",
-      prophecy: "「寄往遠方的暗影，終將循著微末的缺口歸來。」",
+      prophecy: "「小錢能省就省，大事才不會耽誤。」",
       upright: "延後拆封",
       reversed: "自食其果",
     },
@@ -1346,7 +1346,7 @@ const CASES = [
     tarot: {
       roman: "XVIII",
       name: "月亮",
-      prophecy: "「寒夜的月影映出忠誠，也映出真假難辨的波瀾。」",
+      prophecy: "「有好夥伴在身邊，做什麼都順手。」",
       upright: "順勢偷懶",
       reversed: "荒誕傳聞",
     },
