@@ -6,6 +6,7 @@
 用法（在專案根目錄）：
     python tools/build_studio.py            只打包到 build/studio/
     python tools/build_studio.py --publish  打包後 commit 並推上線
+    python tools/build_studio.py --home --publish  只更新首頁（工作室官網），不動遊戲
 """
 import shutil
 import subprocess
@@ -87,6 +88,23 @@ def build() -> None:
     print(f"已輸出：{OUT}")
 
 
+def home() -> None:
+    """首頁放工作室官網；原稿在 build/studio-home（官網自己的儲存庫），只把網址換成這裡的。"""
+    src = bp.ROOT / "build" / "studio-home"
+    for f in src.iterdir():
+        if f.name == ".git":
+            continue
+        if f.is_dir():
+            shutil.copytree(f, OUT / f.name, dirs_exist_ok=True)
+        else:
+            shutil.copy2(f, OUT / f.name)
+    page = OUT / "index.html"
+    html = page.read_text(encoding="utf-8")
+    old = html.split('rel="canonical" href="')[1].split('"')[0]
+    page.write_text(html.replace(old, SITE), encoding="utf-8", newline="\n")
+    print("已更新首頁")
+
+
 def publish() -> None:
     if not (OUT / ".git").exists():
         git("init", "-q", "-b", "main")
@@ -103,6 +121,8 @@ def publish() -> None:
 
 
 if __name__ == "__main__":
-    build()
+    if "--home" not in sys.argv:
+        build()
+    home()
     if "--publish" in sys.argv:
         publish()
