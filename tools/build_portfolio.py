@@ -30,6 +30,56 @@ def copy_clean(src: Path, dst: Path, extra_skip: tuple = ()) -> None:
     )
 
 
+SITE = "https://ayun077.github.io/slide-puzzle/games/"
+
+# 五款各自是獨立網頁（2026-12-19）：貼文時的預覽標題、說明與圖片（圖在 prototypes/shared/og/）
+SHARE = {
+    "monster-claims": ("魔物保險公司：理賠窗口", "扮演魔王城理賠專員，用條款打臉魔物、抓出偽造的單據。瀏覽器直接玩。"),
+    "showa-parlor": ("昭和遊技場", "改裝釘子與零件，把彈珠送進中央大當，還清每一波帳單。瀏覽器直接玩。"),
+    "block-camp": ("方塊露營", "點一下方塊讓它滑出去，湊齊 3 個同色就消除，拼出底下的像素畫。瀏覽器直接玩。"),
+    "darwin-codex": ("達爾文牌冊：真的有人這樣做了", "三個蠢選項，只有一個真的發生過。猜中它。瀏覽器直接玩。"),
+    "kekkai-seal": ("百鬼注連・怪談封印", "跟毒舌黑貓用一條紅線封印妖怪，每關唯一解的和風推理解謎。瀏覽器直接玩。"),
+}
+
+# 「返回大廳」只有從大廳點進來的人看得到；直接開網址的玩家看到的是獨立的遊戲網頁
+LOBBY_GUARD = """  <style>html:not(.from-lobby) a[href="../../index.html"] { display: none !important; }</style>
+  <script>
+    (function () {
+      var lobby = new URL("../../", location.href).href;
+      var from = document.referrer.split(/[?#]/)[0];
+      if (from === lobby || from === lobby + "index.html") document.documentElement.classList.add("from-lobby");
+    })();
+  </script>
+"""
+
+
+def make_standalone(slug: str) -> None:
+    """在遊戲首頁的 </head> 前加上分享預覽、分頁圖示與大廳連結的顯示條件。"""
+    title, desc = SHARE[slug]
+    page = GAMES / slug / "index.html"
+    txt = page.read_text(encoding="utf-8")
+    url, img = f"{SITE}{slug}/", f"{SITE}shared/og/{slug}.jpg"
+    if not (GAMES / "shared" / "og" / f"{slug}.jpg").exists():
+        raise SystemExit(f"缺少分享圖：prototypes/shared/og/{slug}.jpg")
+    head = f"""  <link rel="canonical" href="{url}" />
+  <meta name="description" content="{desc}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{title}" />
+  <meta property="og:description" content="{desc}" />
+  <meta property="og:url" content="{url}" />
+  <meta property="og:image" content="{img}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+"""
+    if 'rel="icon"' not in txt:
+        icon = "assets/icon-192.png" if slug == "kekkai-seal" else f"../shared/og/{slug}-icon.png"
+        head += f'  <link rel="icon" type="image/png" href="{icon}" />\n'
+    if txt.count("</head>") != 1:
+        raise SystemExit(f"{slug}：找不到唯一的 </head>")
+    page.write_text(txt.replace("</head>", head + LOBBY_GUARD + "</head>"), encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -50,6 +100,9 @@ def main() -> None:
         if ghtml.exists():
             txt = ghtml.read_text(encoding="utf-8").replace('href="../index.html"', 'href="../../index.html"')
             ghtml.write_text(txt, encoding="utf-8", newline="\n")
+
+    for slug in SHARE:
+        make_standalone(slug)
 
     # 複製隱私權與 app-ads.txt（若有）
     netlify = ROOT / "prototypes" / "netlify-site"
