@@ -234,7 +234,7 @@ function normalizeCasesAndEndings() {
 
   // 猜題案件沒有收手路線：牌冊只算當年的結局
   allCases.forEach((c) => {
-    if (!isGuessCase(c)) return;
+    if (!isGuessCase(c) && !hasNine(c.id)) return;
     c.endingIds = c.endingIds.filter((id) => ENDINGS[id] && ENDINGS[id].category !== "safe");
   });
 }
