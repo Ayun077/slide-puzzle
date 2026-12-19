@@ -3250,7 +3250,7 @@
   const STAGES = [
     // Chapter 0: 九州 (Opening)
     {
-      id: 0, ch: 0, name: '壹 · 博多屋台陣', bills: [370, 950, 1950], reward: 80,
+      id: 0, ch: 0, name: '壹 · 博多屋台陣', bills: [280, 850, 1650], reward: 80,
       slots: [1, 2, 5, 2, 1], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -4042,6 +4042,7 @@
   function setWood(el) { if (el && !el.style.getPropertyValue('--wood')) el.style.setProperty('--wood', `url(${woodTexture('light')})`); }
   // 在畫布上循環播一段示範動畫（同時只播一段）；畫布離開畫面就自己停
   let featDemoRaf = 0;
+  const DEMO_SPEED = 0.5; // 示範用半速播：原速一輪不到 3 秒，看不清楚先後（2026-12-19 使用者回報太快）
   function playDemo(cv, demo) {
     if (featDemoRaf) cancelAnimationFrame(featDemoRaf);
     const c = cv.getContext('2d'), t0 = performance.now();
@@ -4049,7 +4050,7 @@
       if (!cv.isConnected || !cv.offsetWidth) { featDemoRaf = 0; return; }
       c.setTransform(2, 0, 0, 2, 0, 0);
       c.clearRect(0, 0, 300, 170);
-      if (demo) demo(c, Math.max(0, now - t0) / 1000);
+      if (demo) demo(c, Math.max(0, now - t0) / 1000 * DEMO_SPEED);
       featDemoRaf = requestAnimationFrame(tick);
     };
     featDemoRaf = requestAnimationFrame(tick);
@@ -4338,7 +4339,7 @@
   };
   const BASIC_PAGES = [
     ['goal', '賺過帳單，就過關', '請求額を超えればクリア', 'Beat the bill to clear'],
-    ['launch', '按住，放開就發射', '長押しして、離すと発射', 'Hold, then release'],
+    ['launch', '按住放開就發射，輕點照上次力道', '長押しで発射、軽く押すと前と同じ強さ', 'Hold and release. Tap to repeat'],
     ['place', '零件裝進空釘孔', '部品を空き穴に付ける', 'Put parts in empty sockets'],
     ['star', '同款疊上去，升到 ★3', '同じ部品を重ねて ★3 まで', 'Stack the same part up to ★3'],
     ['pull', '裝錯可以拆，星星不會少', '外しても星は減らない', 'Pull a part out, keep its stars'],
@@ -5789,6 +5790,11 @@
     const str = String(Math.max(0, Math.round(value))).padStart(minDigits, '0');
     if (container.dataset.drumVal === str) return;
     container.dataset.drumVal = str;
+    // 位數沒變就只換字：格子拆掉重建會讓整頁樣式重算（一次約 11 毫秒，多球時手機會卡）
+    if (container.children.length === str.length && container.children[0].firstChild) {
+      [...str].forEach((ch, i) => { const t = container.children[i].firstChild; if (t.data !== ch) t.data = ch; });
+      return;
+    }
     container.innerHTML = '';
     for (const ch of str) {
       const span = document.createElement('span');
@@ -8817,8 +8823,8 @@
       cv.width = 144; cv.height = 192;
       drawOmamori(cv, id);
       cell.appendChild(cv);
-      const price = ch.spend ? `NT$${ch.spend.toLocaleString()}` : L('新手包', '初心者用', 'Starter');
-      cell.insertAdjacentHTML('beforeend', `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${unlocked ? L(...ch.brief(ch.val)) : `${uiIcon('lock')}${price}`}</small>`);
+      // 金額只寫在「儲值回饋」頁，這裡不擺價格
+      cell.insertAdjacentHTML('beforeend', `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${unlocked ? L(...ch.brief(ch.val)) : `${uiIcon('lock')}${L('回饋限定', '還元限定', 'Reward only')}`}</small>`);
       cell.title = L(...ch.desc(ch.val));
       if (unlocked) cell.setAttribute('aria-pressed', String(on));
       cell.addEventListener('click', () => {
@@ -11865,7 +11871,7 @@
   function coachGo(step) {
     if (!run) return;
     run.coachStep = step > COACH_LAST ? 0 : step;
-    if (!run.coachStep) { save.tutorialDone = true; persist(); showBillStamp(500); }
+    if (!run.coachStep) { save.tutorialDone = true; persist(); if (!run.wave) showBillStamp(500); }
     updateCoachUI();
   }
   function coachStarPeg() {
@@ -11956,7 +11962,7 @@
     { id: 'draft', draft: true, when: () => true, steps: () => [
       { target: '#draftChoices', title: L('過波了，挑一張帶走', '波クリア！1枚もらおう', 'Wave cleared! Take one'), body: L('零件會放進下面的零件欄', '部品は下の部品欄に入る', 'Parts go to your tray below') }
     ] },
-    { id: 'wave', when: r => !r.coachStep && r.wave >= 1, steps: () => [
+    { id: 'wave', when: r => r.coachStep !== 3 && !r.coachPicked && r.wave >= 1, steps: () => [
       { target: '.odo-panel', title: L('帳單變高了，錢不會歸零', '請求は上がる。でも売上は残る', 'Higher bill, but you keep your cash'), body: L('接著往上賺，先把新零件裝上去', '続けて稼ごう。まず新しい部品を付ける', 'Keep earning. Place your new part first') }
     ] },
     { id: 'nudge', when: r => r.stage.id >= 1 && playOn('nudge'), steps: () => [
@@ -11964,6 +11970,12 @@
     ] },
     { id: 'boss', when: r => !!currentBoss(), steps: () => [
       { target: '#bossTag', title: L('首領關：多一條規則', 'ボスの台：ルールが1つ増える', 'Boss stage: one extra rule'), body: L('點牌子看規則\n打倒首領，就能去下一區', '札を押すとルールが見える\n倒すと、次の地域へ', 'Tap the tag to read it\nBeat it to reach the next region') }
+    ] },
+    { id: 'tap', when: r => r.stage.id >= 1 || r.wave >= 2, steps: () => [
+      { target: '#plungerBtn', title: L('輕點一下，照上次的力道打', '軽く押すと、前と同じ強さ', 'Tap to repeat your last shot'), body: L('想換力道，再按住調', '強さを変える時は長押し', 'Hold to change the power') }
+    ] },
+    { id: 'pull', when: r => r.stage.id >= 1 && r.wrenchLeft > 0 && r.pegs.some(isModPeg), steps: () => [
+      { target: '#wrenchBtn', title: L('裝錯了？拔下來換位置', '付け間違えたら、外して付け直す', 'Wrong spot? Pull it and move it'), body: L('拆下來的零件會還你', '外した部品は戻ってくる', 'You get the part back') }
     ] },
     { id: 'fast', when: r => r.stage.id >= 1 && r.wave >= 1, steps: () => [
       { target: '#speedToggleBtn', title: L('嫌慢，就開 1.5 倍速', '遅いと感じたら 1.5倍速', 'Too slow? Try 1.5x speed'), body: '' },
@@ -12029,10 +12041,11 @@
     if (!regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)')) return null;
     const tag = `${Math.min(run.coachStep, COACH_LAST)}/${COACH_LAST}`;
     if (run.coachStep === 1) {
-      if (run.coachAwaitLand || !tourSeen('bill')) return null;
+      if (run.coachAwaitLand || run.coachFree || !tourSeen('bill')) return null;
       return { tag, rect: plungerBtn.getBoundingClientRect(), title: L('按住，放開就發射', '長押しして、離すと発射', 'Hold, then release'), body: L('按越久，打越遠', '長く押すほど遠くへ', 'Hold longer to shoot farther') };
     }
     if (run.coachStep === 2) {
+      if (!tourSeen('wave')) return null; // 先講帳單變高，再教裝零件
       const hole = run.pegs.find(p => p.type === 'empty') || run.pegs.find(p => p.type === 'basic');
       if (run.coachPicked && hole && (run.inventory[run.selectedPeg] || 0) > 0) return { tag, rect: pegsRect([hole]), title: L('點發亮的孔，裝上去', '光る穴を押して付ける', 'Tap the lit hole to place it'), body: '' };
       return { tag, rect: pegShop.getBoundingClientRect(), title: L('先選一個零件', 'まず部品を選ぶ', 'Pick a part first'), body: '' };
@@ -12076,6 +12089,7 @@
   function updateCoachUI() {
     // 第一局第一步只教發射：零件欄、升星、拔釘先藏起來，教到裝零件才出現
     gameView.classList.toggle('coach-launch', !!(run && run.coachStep === 1));
+    gameView.classList.toggle('first-stage', !!(run && !run.vs && run.stage.id === 0 && !(save.clearedStages || []).length)); // 第一關先不放拔釘、倍速、連發
     autoFireSync();
     speedSync();
     pegShop.classList.remove('pulse-highlight');
@@ -12083,7 +12097,7 @@
     wrenchBtn.classList.remove('pulse-highlight');
     if (!run || !run.coachStep || run.coachAwaitLand || (tourOverlay && !tourOverlay.classList.contains('hidden'))) {
       coachBanner.classList.add('hidden');
-      if (run && run.coachStep === 1 && !run.coachAwaitLand && plungerBtn) plungerBtn.classList.add('pulse-highlight');
+      if (run && run.coachStep === 1 && !run.coachAwaitLand && !run.coachFree && plungerBtn) plungerBtn.classList.add('pulse-highlight');
       return;
     }
     coachBanner.classList.remove('hidden', 'done');
@@ -12105,7 +12119,7 @@
   }
 
   function updateSidePanels() {
-    if (!sidePanelLeft || !sidePanelRight) return;
+    if (!sidePanelLeft || !sidePanelRight || (sidePanelMq && !sidePanelMq.matches)) return; // 窄螢幕看不到側欄，不用做
     const mObj = run ? run.marble : tunedMarble(marbleById(save.equippedMarble) || MARBLES[0]);
     const st = run ? run.stage : STAGES[0];
     const gm = REGION_GIMMICKS[st.ch || 0];
@@ -12189,8 +12203,23 @@
     }
   }
 
+  // 一格裡可能進帳好幾次：推進物理時先記著，畫之前只更新一次，不然多球時會一直重建介面（手機會卡）
+  let hudHold = false, hudDirty = false;
+  function hudFlush() {
+    hudHold = false;
+    if (hudDirty) { hudDirty = false; updatePlayHUD(); }
+  }
+  // 內容沒變就不碰畫面元素（一碰，瀏覽器就要重算樣式）
+  function putTag(el, html, title) {
+    if (el.dataset.tagKey !== html) { el.dataset.tagKey = html; el.innerHTML = html; }
+    if (el.title !== title) el.title = title;
+    el.classList.remove('hidden');
+  }
+  const putText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  const sidePanelMq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 980px)') : null; // 跟 style.css 的 .side-panel 同一個寬度
   function updatePlayHUD() {
     if (!run) return;
+    if (hudHold) { hudDirty = true; return; }
     paintPatron();
     if (!gameView.dataset.wood) {
       gameView.dataset.wood = '1'; setWood(gameView);
@@ -12200,40 +12229,32 @@
     const stName = stageTitle(run.stage).split(' · ').pop().replace(/^[IVXL]+\. /, ''); // 木招牌只寫店名，關號在關卡票上看得到
     const totalWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
     const modeTag = run.mode === 'endless' ? L('無盡', '無尽', 'Endless') : run.mode === 'daily' ? L('每日', '本日', 'Daily') : run.week ? L('名台', '名台', 'Weekly') : '';
-    stageShortTitle.textContent = (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : '');
-    waveVal.textContent = `${run.wave + 1}/${totalWaves}`;
+    putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : ''));
+    putText(waveVal, `${run.wave + 1}/${totalWaves}`);
     waveVal.title = L(`第 ${run.wave + 1} 波`, `第 ${run.wave + 1} 波`, `Wave ${run.wave + 1}`);
 
     const boss = currentBoss();
     const gm = REGION_GIMMICKS[run.stage.ch || 0];
     let showBadges = false;
     if (gimmickTag && gm) {
-      gimmickTag.innerHTML = `${uiIcon('gimmick')}${escHtml(L(gm.zh, gm.ja, gm.en))}`;
-      gimmickTag.title = L(gm.descZh, gm.descJa, gm.descEn);
-      gimmickTag.classList.remove('hidden');
+      putTag(gimmickTag, `${uiIcon('gimmick')}${escHtml(L(gm.zh, gm.ja, gm.en))}`, L(gm.descZh, gm.descJa, gm.descEn));
       showBadges = true;
     } else if (gimmickTag) {
       gimmickTag.classList.add('hidden');
     }
     if (mutatorTag && run.mutator) {
-      mutatorTag.innerHTML = uiIcon('dice') + escHtml(run.week ? L(`本週·${run.mutator.name}`, `今週·${run.mutator.nameJa}`, `Week: ${run.mutator.nameEn}`) : L(`${run.mutator.name}`, `${run.mutator.nameJa}`, `${run.mutator.nameEn}`));
-      mutatorTag.title = T(run.mutator, 'desc');
-      mutatorTag.classList.remove('hidden');
+      putTag(mutatorTag, uiIcon('dice') + escHtml(run.week ? L(`本週·${run.mutator.name}`, `今週·${run.mutator.nameJa}`, `Week: ${run.mutator.nameEn}`) : L(`${run.mutator.name}`, `${run.mutator.nameJa}`, `${run.mutator.nameEn}`)), T(run.mutator, 'desc'));
       showBadges = true;
     } else if (mutatorTag && vsEvent()) {
       const ev = vsEvent();
-      mutatorTag.innerHTML = uiIcon('dice') + escHtml(L(ev.zh, ev.ja, ev.en));
-      mutatorTag.title = L(...ev.desc);
-      mutatorTag.classList.remove('hidden');
+      putTag(mutatorTag, uiIcon('dice') + escHtml(L(ev.zh, ev.ja, ev.en)), L(...ev.desc));
       showBadges = true;
     } else if (mutatorTag) {
       mutatorTag.classList.add('hidden');
     }
     if (synergyTag && run.synergyActive) {
       const sr = REGION_SYNERGY_REASON[run.stage.ch || 0];
-      synergyTag.innerHTML = uiIcon('match') + escHtml(sr ? L(sr.shortZh, sr.shortJa, sr.shortEn) : L('相性佳', '相性◎', 'Synergy'));
-      synergyTag.title = sr ? L(sr.zh, sr.ja, sr.en) : '';
-      synergyTag.classList.remove('hidden');
+      putTag(synergyTag, uiIcon('match') + escHtml(sr ? L(sr.shortZh, sr.shortJa, sr.shortEn) : L('相性佳', '相性◎', 'Synergy')), sr ? L(sr.zh, sr.ja, sr.en) : '');
       showBadges = true;
     } else if (synergyTag) {
       synergyTag.classList.add('hidden');
@@ -12241,9 +12262,7 @@
     const famTag = document.getElementById('famTag');
     if (famTag) famTag.classList.add('hidden');
     if (boss && BOSS_INFO[boss]) {
-      bossTag.innerHTML = uiIcon('boss') + escHtml(T(BOSS_INFO[boss], 'tag'));
-      bossTag.title = T(BOSS_INFO[boss], 'desc');
-      bossTag.classList.remove('hidden');
+      putTag(bossTag, uiIcon('boss') + escHtml(T(BOSS_INFO[boss], 'tag')), T(BOSS_INFO[boss], 'desc'));
       showBadges = true;
     } else {
       bossTag.classList.add('hidden');
@@ -12324,13 +12343,15 @@
     const rackKey = `${run.dropsLeft}|${run.marble.id}`;
     if (marbleRack.dataset.key !== rackKey) {
       marbleRack.dataset.key = rackKey;
-      marbleRack.innerHTML = '';
-      for (let i = 0; i < run.dropsLeft; i++) {
+      if (marbleRack.dataset.col !== run.marble.id) { marbleRack.dataset.col = run.marble.id; marbleRack.innerHTML = ''; }
+      for (let i = marbleRack.children.length; i < run.dropsLeft; i++) {
         const dot = document.createElement('span');
         dot.className = 'rack-coin';
         dot.style.background = run.marble.baseCol;
         marbleRack.appendChild(dot);
       }
+      // 打掉的珠子先藏著，不拆元素（拆了會整頁重算樣式）
+      [...marbleRack.children].forEach((d, i) => { d.style.display = i < run.dropsLeft ? '' : 'none'; });
     }
     updateSidePanels();
     if (run.vs) updateVersusUI(true);
@@ -12595,7 +12616,7 @@
       for (let i = nBefore; i < run.balls.length; i++) run.balls[i].val = Math.min(9999, Math.round(run.balls[i].val * hmMul));
       addPopup(490, 178, `${L('火消纏 x', '火消纏 x', 'MATOI x')}${hmMul}`, '#a82b24');
     }
-    if (run.coachStep === 1 && !run.coachAwaitLand) {
+    if (run.coachStep === 1 && !run.coachAwaitLand && !run.coachFree) {
       run.coachAwaitLand = true;
       updateCoachUI();
     }
@@ -16163,7 +16184,7 @@
   function netMyCos() { vsCosEnsure(); return save.vsCos.equip[0]; }
 
   // ---- 自動配對（supabase/season.sql）：每 2 秒問一次伺服器；配到就用伺服器給的私密房號走原本的連線 ----
-  const SEEK_POLL_MS = 2000, SEEK_OFFER_S = 6, SEEK_AUTO_S = 15, SEEK_JOIN_MS = 12000;
+  const SEEK_POLL_MS = 2000, SEEK_OFFER_S = 3, SEEK_AUTO_S = 10, SEEK_JOIN_MS = 12000;
   let seek = null;
   const netSeek = document.getElementById('netSeek');
   function seekCard() { const mar = marbleById(save.vsLastMar) ? save.vsLastMar : save.equippedMarble; return { cos: { ...netMyCos() }, charms: vsMyLoadout(), souls: vsMySouls(), mar }; }
@@ -17414,6 +17435,7 @@
       finishRun(true);
       return;
     }
+    if (run.coachStep === 1) { run.coachStep = 2; updateCoachUI(); } // 第一波打完，接著教裝零件
 
     // Endless board shift every 3 waves
     if (run.mode === 'endless' && run.wave % 3 === 0) {
@@ -19751,7 +19773,7 @@
           moveLuckyPegs();
           if (run.coachAwaitLand && run.balls.length === 0) {
             run.coachAwaitLand = false;
-            if (run.coachStep === 1) { run.coachStep = 2; updateCoachUI(); }
+            if (run.coachStep === 1) { run.coachFree = true; updateCoachUI(); } // 第一波只管打珠；零件等過波再教
           }
           updatePlayHUD();
           // 這一波最後一顆：先讓落袋特效演完再跳過波補給（以前同一刻就跳出來，把特效整個蓋掉）
@@ -20623,7 +20645,9 @@
       ctx.globalAlpha = 1;
     });
 
-    run.popups.forEach(pp => {
+    const popFrom = run.popups.length - 26; // 多球時一次會冒六七十個字，又擠又慢：只畫最新的，久留的提示照畫
+    run.popups.forEach((pp, i) => {
+      if (i < popFrom && pp.life <= 36) return;
       ctx.save();
       ctx.globalAlpha = Math.min(1, pp.life / 18);
       ctx.font = '900 15px "Noto Serif TC", serif';
@@ -20746,10 +20770,14 @@
 
   const autoFireBtn = document.getElementById('autoFireBtn');
   let autoLastPwr = 0.5; // 還沒自己拉過時用中間的力道
+  // 照上次的力道，但手不會每次一模一樣：差一點點，珠子才不會每顆都走同一條路
+  const samePower = p => Math.max(0.22, Math.min(1, p + (Math.random() - 0.5) * 0.05));
   function autoFireNote(pwr) {
     if (!run || run.vs) return;
     autoLastPwr = pwr;
     run.autoPwr = pwr; run.autoWave = run.wave; run.autoT = 0;
+    plungerBtn.style.setProperty('--last', `${Math.round(pwr * 100)}%`);
+    plungerBtn.classList.add('has-last');
   }
   function autoFireSync() {
     const autoFireBtn = document.getElementById('autoFireBtn'); // 初始化時就會被叫到，不能用下面的 const（還沒宣告）
@@ -20774,7 +20802,7 @@
     run.autoT = (run.autoT || 0) + dt;
     if (run.autoT < (fresh ? 2.2 : 0.75)) return; // 剛換波多等一下，讓帳單先亮完
     autoFireNote(run.autoPwr || autoLastPwr);
-    launchFromPlunger(run.autoPwr);
+    launchFromPlunger(samePower(run.autoPwr));
   }
   if (autoFireBtn) autoFireBtn.addEventListener('click', () => {
     save.settings.autoFire = !save.settings.autoFire;
@@ -20917,6 +20945,7 @@
     if (paused && run.charging) run.charging = false; // 蓄力到一半跳出視窗：取消，不要自己射出去
     if (run && !gameView.classList.contains('hidden')) {
       run.feverFlash = Math.max(0, (run.feverFlash || 0) - dt * 2.2);
+      hudHold = true;
       if (run.vsFixed && run.vs && !(net && net.role === 'guest')) {
         vsAdvance(dt * vsPace());
         if (run && run.vs && run.vs.bot) shadowStartCheck();
@@ -20936,6 +20965,7 @@
       }
       if (run && !run.vs && !paused) { stepReach(dt); autoFireTick(dt); }
       if (run && run.vs) stepVsShow(dt);
+      hudFlush();
       if (run) { updateNudgeHint(); renderPlay(); }
       if (run && run.vs) { updateVersusUI(false); if (net) netTick(); }
     }
@@ -20962,7 +20992,7 @@
     }
 
     if (pos.x >= CHUTE_X) {
-      run.charging = true;
+      chargeStart(e.pointerId);
       return;
     }
 
@@ -21061,22 +21091,37 @@
     updatePlayHUD();
   });
 
-  window.addEventListener('pointerup', () => {
-    if (run && run.charging) {
-      run.charging = false;
-      const pwr = Math.max(0.22, run.plungerPull);
-      run.plungerPull = 0;
-      run.plungerDir = 1;
-      autoFireNote(pwr);
-      launchFromPlunger(pwr);
-    }
-  });
+  // ---- 拉桿（單機）：按住調力道，放開發射；輕點一下＝照上次的力道再打一顆 ----
+  // 只認按下拉桿的那根手指：蓄力時另一隻手去拍台，放開不會誤射
+  const TAP_MS = 190;
+  let chargeBy = null, chargeT = 0;
+  function chargeStart(by) {
+    if (!run || run.vs || run.gameOver || run.charging || run.dropsLeft <= 0) return;
+    chargeBy = by;
+    chargeT = performance.now();
+    run.charging = true;
+  }
+  function chargeEnd(by, cancel) {
+    if (!run || !run.charging || by !== chargeBy) return;
+    const tap = performance.now() - chargeT < TAP_MS;
+    run.charging = false;
+    const pull = Math.max(0.22, run.plungerPull);
+    run.plungerPull = 0;
+    run.plungerDir = 1;
+    if (cancel) return; // 系統手勢搶走觸控：收回，不要射
+    if (tap) { launchFromPlunger(samePower(run.autoPwr || autoLastPwr)); run.autoWave = run.wave; run.autoT = 0; return; }
+    autoFireNote(pull);
+    launchFromPlunger(pull);
+  }
+  window.addEventListener('pointerup', e => chargeEnd(e.pointerId));
+  window.addEventListener('pointercancel', e => chargeEnd(e.pointerId, true));
+  window.addEventListener('blur', () => chargeEnd(chargeBy, true));
 
   plungerBtn.addEventListener('pointerdown', e => {
     e.preventDefault();
     if (storyOpen) return;
     if (bossIntroOpen) { closeBossIntro(); return; }
-    if (run && !run.gameOver && run.dropsLeft > 0) run.charging = true;
+    chargeStart(e.pointerId);
   });
 
   starterSwapBtn.addEventListener('click', () => {
@@ -21109,7 +21154,7 @@
     if (e.code === 'Space' && run && !gameView.classList.contains('hidden') && draftModal.classList.contains('hidden') && !soloPaused()) {
       e.preventDefault();
       if (bossIntroOpen) { if (!e.repeat) closeBossIntro(); return; }
-      if (!run.charging && run.dropsLeft > 0) run.charging = true;
+      if (!e.repeat) chargeStart('Space');
     }
   });
   window.addEventListener('keyup', e => {
@@ -21122,12 +21167,7 @@
     }
     if (e.code === 'Space' && run && run.charging) {
       e.preventDefault();
-      run.charging = false;
-      const pwr = Math.max(0.22, run.plungerPull);
-      run.plungerPull = 0;
-      run.plungerDir = 1;
-      autoFireNote(pwr);
-      launchFromPlunger(pwr);
+      chargeEnd('Space');
     }
   });
 

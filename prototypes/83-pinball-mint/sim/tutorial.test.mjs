@@ -20,7 +20,10 @@ const fresh = () => {
   api.launchFromPlunger(0.6);
   ok(api.run.coachAwaitLand, '發射後先收起提示，等珠子落袋');
   for (let i = 0; i < 120 * 60 && api.run.balls.length; i++) api.stepPhysics(1 / 120);
-  ok(api.run.coachStep === 2, '第一珠落袋後教裝零件');
+  ok(api.run.coachStep === 1 && api.run.coachFree, '第一珠落袋後繼續打：第一波不教零件');
+  api.run.cash = 5000; api.run.dropsLeft = 1; api.launchFromPlunger(0.6);
+  for (let i = 0; i < 120 * 60 && api.run.wave === 0; i++) api.stepPhysics(1 / 120);
+  ok(api.run.wave === 1 && api.run.coachStep === 2, '第一波打完才教裝零件');
 
   api.coachGo(2);
   const peg = api.run.pegs.find(p => p.type === 'empty');

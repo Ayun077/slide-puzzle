@@ -5597,6 +5597,10 @@ html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { displa
 
 /* ---- 2026-12-18 健檢：第一局只留發射鈕、連發開關 ---- */
 .game-view.coach-launch .drawer-left { visibility: hidden; }
+.game-view.first-stage #wrenchBtn, .game-view.first-stage .auto-fire-btn { display: none !important; }
+/* 上次的力道：量表上一道金線，輕點就照這個打 */
+.plunger-meter { position: relative; }
+.plunger-btn.has-last .plunger-meter::before { content: ''; position: absolute; left: -3px; right: -3px; bottom: calc(var(--last) - 1px); height: 3px; z-index: 2; background: #fde047; box-shadow: 0 0 0 1px #160e0a; pointer-events: none; }
 .mech-drawer { position: relative; }
 .auto-fire-btn {
   position: absolute; right: 2px; top: -30px; z-index: 3;
