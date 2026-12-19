@@ -2347,6 +2347,7 @@
     for (const s of segments) {
       if (isNew(s)) lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-grow kekkai-grow-flash' }));
     }
+    if (meta.look.thread === 'sumi_paw') drawThreadPaws(lineGroup, segments, isNew);
     prevSegKeys = curKeys;
     // Corner nodes on active vertices
     const cornerPts = [];
@@ -3875,6 +3876,7 @@
         meta.endless.fuStat.fail = (meta.endless.fuStat.fail || 0) + 1;
         updateFailOverlayText();
         failOverlay.classList.add('open');
+        showFailTails();
       } else if (out.kind === 'guard') showHintToast(`搭檔擋下了：「${res.failReason}」（不算失誤）`);
       else if (out.kind === 'free') showHintToast(`試印：「${res.failReason}」（這次不扣靈火）`);
       else if (out.kind === 'saved') showHintToast(`借命：「${res.failReason}」（留住最後 1 盞靈火）`);
@@ -5113,7 +5115,7 @@
     deck.className = `rec-deck${muted ? '' : ' is-playing'}`;
     const art = document.createElement('div');
     art.className = 'rec-art';
-    art.innerHTML = '<span class="rec-vinyl"></span>';
+    art.innerHTML = `<span class="rec-vinyl${sel.id === 'bg_home' ? ' is-scratched' : ''}"></span>`;
     art.appendChild(recordCover(sel));
     const info = document.createElement('div');
     info.className = 'rec-info';
@@ -5195,6 +5197,7 @@
     const grid = document.createElement('div');
     grid.className = 'look-grid';
     grid.dataset.kind = lookKind;
+    const napDef = catNapDef(lookKind);
     defs.forEach((def) => {
       const owned = meta.look.owned.includes(def.id) || (def.cost === 0 && !def.unlock);
       const on = meta.look[lookKind] === def.id;
@@ -5211,7 +5214,9 @@
       if (on) tag.textContent = '✓';
       else if (!owned) tag.innerHTML = def.unlock ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="5.5" width="8" height="5.5" fill="currentColor"/></svg>' : magatamaHtml(def.cost, 'sm');
       b.append(ic, tag);
+      if (def === napDef) putCatNap(b);
       b.addEventListener('click', () => {
+        if (b.classList.contains('is-napped')) { wakeCatNap(b, def); return; }
         shopTry = { ...(shopTry || {}), [lookKind]: def.id };
         renderShrineModal();
         if (lookKind === 'fx') playSealFx(shopPreview, def.id);
@@ -5960,6 +5965,7 @@
 
   // 主頁的「下一件委託」卡：沒封印過的妖怪只給剪影，全部結案就請出玉藻前
   function updateHomeCase(idx) {
+    updateCaseTraces(idx);
     const sealed = getSealedYokaiIds();
     const lvl = idx === -1 ? null : LEVELS[idx];
     if (!lvl) {
@@ -7950,6 +7956,7 @@
   function scheduleHomeCatReact(react) {
     clearTimeout(homeCatReactTimer);
     const acts = [];
+    if (lateSnackDue()) acts.push('snack');
     if (react) {
       if (react.flawless) acts.push('hop');
       else if (react.struggled) acts.push('come');
@@ -7965,7 +7972,7 @@
         homeCatReactTimer = setTimeout(() => runFrom(i), 700); // 正在跳，落地再做
       }
     };
-    homeCatReactTimer = setTimeout(() => runFrom(0), 450);
+    homeCatReactTimer = setTimeout(() => runFrom(0), acts[0] === 'snack' ? 0 : 450);
   }
 
   function maybeCatPointReminder(tries = 0) {
@@ -8660,6 +8667,7 @@
     el.type = 'button';
     el.className = `zk-y${unlocked ? '' : ' lock'}`;
     el.innerHTML = `${y.img ? `<img src="${y.img}" alt="${unlocked ? '' : '未封印妖怪'}" />` : ''}<span>${unlocked ? y.name : '？？？'}</span>${unlocked ? `<i class="zk-y-seal${flawlessIds.has(y.id) ? ' gold' : ''}">封</i>` : ''}`;
+    if (unlocked && PAW_COMPLAINTS[y.id]) el.insertAdjacentHTML('beforeend', '<img class="egg-print-mini" src="assets/ink/egg_print.webp" alt="" />');
     el.addEventListener('click', () => {
       showYokaiDetail(y, unlocked, flawlessIds);
       yokaiDetailBox.scrollTop = 0;
@@ -8793,6 +8801,7 @@
     head.innerHTML = `${y.img ? `<img${unlocked ? '' : ' class="lock"'} src="${y.img}" alt="" />` : '<i></i>'}<strong>${unlocked ? `【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）` : '？？？'}</strong><button type="button" class="zk-sheet-x" aria-label="關閉">✕</button>`;
     head.querySelector('.zk-sheet-x').addEventListener('click', () => yokaiDetailBox.classList.add('hidden'));
     yokaiDetailBox.prepend(head);
+    if (unlocked) addPawComplaint(head, y);
     const huntBtn = document.createElement('button');
     huntBtn.type = 'button';
     huntBtn.className = 'primary-btn zukan-hunt-btn';
@@ -9572,6 +9581,43 @@
         });
         return true;
       }
+      if (kind === 'snack') {
+        // 凌晨：正在偷吃，被看到就僵住，然後裝沒事
+        if (document.readyState !== 'complete') return false; // 等畫面載完再演，不然玩家看不到
+        EGG_NOW.delete('snack');
+        clearHold();
+        pendingAction = null;
+        platform = 'ground';
+        x = clampX(m.maxX * 0.46);
+        y = 0;
+        dir = 1;
+        const food = document.createElement('img');
+        food.className = 'egg-snack';
+        food.src = 'assets/sumi_icons/dango.png';
+        food.alt = '';
+        homeCaseCat.appendChild(food);
+        if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
+        meta.cat.snackSeen = getTodayKey();
+        saveMeta();
+        goHold({
+          pose: 'crouch',
+          ms: 2800,
+          cls: 'is-snacking',
+          onEnd: () => { if (state !== 'hold') return; setTimeout(() => { if (!homeCaseCat.classList.contains('is-caught')) food.remove(); }, 60); },
+          next: () => goHold({
+            pose: 'idle',
+            ms: 3000,
+            cls: 'is-caught',
+            onStart: () => { setSumimaruMood('shock', 3000, 'home'); setSumimaruGaze(null, 0); if (Audio.playMew) Audio.playMew('head'); },
+            onEnd: () => food.remove(),
+            next: () => {
+              showHomeCatLine('「……這是在試毒。」');
+              if (opts.next) opts.next();
+            }
+          }, performance.now())
+        }, performance.now());
+        return true;
+      }
       if (kind === 'come') {
         // 卡很久才解開：跑到正中間（離你最近）蹭一蹭、呼嚕
         arcThen(clampX(m.maxX * 0.5), 0, 'ground', 36, 0.5, {
@@ -9972,6 +10018,217 @@
     applyTransform();
     requestAnimationFrame(step);
   }
+
+  // =========================================================
+  // 墨丸的痕跡（彩蛋）：盤邊的貓掌、失敗時的尾巴、書頁爪印、咬過的委託書、
+  // 壓著商品睡、唱片跳針、夜巡牆上的影子、凌晨偷吃。?egg=paw,shadow,skip,snack 可以馬上看
+  // =========================================================
+  const EGG_NOW = new Set((new URLSearchParams(location.search).get('egg') || '').split(',').filter(Boolean));
+  const eggReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // 墨跡線：紅線外側偶爾留一枚爪印（位置由線段座標決定，重畫時不會亂跳）；結案時多幾枚
+  function drawThreadPaws(group, segments, isNew) {
+    const lvl = activeLevel;
+    segments.forEach((s) => {
+      const flat = s.y1 === s.y2;
+      const c = Math.round((Math.min(s.x1, s.x2) - PAD) / CELL);
+      const row = Math.round((Math.min(s.y1, s.y2) - PAD) / CELL);
+      const h = (c * 31 + row * 17 + (flat ? 7 : 0)) % 11;
+      if (!(h < (isWon ? 5 : 2))) return;
+      const inAfter = row < lvl.rows && c < lvl.cols && grid[row][c] === 1; // 線的下／右邊是不是圈內
+      const side = inAfter ? -1 : 1;
+      const mx = (s.x1 + s.x2) / 2 + (flat ? (h - 1) * 7 : side * 10);
+      const my = (s.y1 + s.y2) / 2 + (flat ? side * 10 : (h - 1) * 7);
+      const deg = (flat ? 90 : 0) + (h % 2 ? 14 : -12);
+      group.appendChild(createSvgEl('path', {
+        d: 'M0 -1.2C3 -1.2 5 1.6 4.2 4C3.4 6 1.4 4.8 0 4.8C-1.4 4.8 -3.4 6 -4.2 4C-5 1.6 -3 -1.2 0 -1.2ZM-6.8 -1.6a1.7 2.3 -20 1 0 .1 0ZM-2.6 -5.6a1.8 2.5 -6 1 0 .1 0ZM2.6 -5.6a1.8 2.5 6 1 0 .1 0ZM6.8 -1.6a1.7 2.3 20 1 0 .1 0Z',
+        transform: `translate(${mx} ${my}) rotate(${deg})`,
+        class: `thread-paw${isNew(s) ? ' is-new' : ''}`
+      }));
+    });
+  }
+
+  // 失敗畫面：卡片後面露出兩條尾巴，點了才探頭
+  const failTails = document.createElement('button');
+  failTails.type = 'button';
+  failTails.className = 'egg-hide';
+  failTails.setAttribute('aria-label', '兩條尾巴');
+  failTails.innerHTML = '<img class="egg-hide-tails" src="assets/sumi_sprites/tails_default.webp" alt="" /><img class="egg-hide-head" src="assets/sumi_sprites/head_peek.webp" alt="" />';
+  failOverlay.prepend(failTails);
+  let failPeekTimer = null;
+  function placeFailTails() {
+    const card = failOverlay.querySelector('.fail-card');
+    failTails.style.left = `${card.offsetLeft + card.offsetWidth - 128}px`;
+    failTails.style.top = `${card.offsetTop - 84}px`;
+  }
+  function showFailTails() {
+    clearTimeout(failPeekTimer);
+    failTails.classList.remove('is-peek');
+    placeFailTails();
+  }
+  window.addEventListener('resize', () => { if (failOverlay.classList.contains('open')) placeFailTails(); });
+  failTails.addEventListener('click', () => {
+    if (failTails.classList.contains('is-peek')) return;
+    failTails.classList.add('is-peek');
+    Audio.playMew('head');
+    clearTimeout(failPeekTimer);
+    failPeekTimer = setTimeout(() => failTails.classList.remove('is-peek'), 2200);
+  });
+
+  // 圖鑑：被踩過的那幾頁，點爪印妖怪會抱怨
+  const PAW_COMPLAINTS = {
+    nopperabo: '「臉上好不容易有個東西了，先別擦。」',
+    kappa: '「那隻貓一腳踩進我的盤子，水都灑了！」',
+    nurikabe: '「牆上不准蓋印！……算了，反正擦不到。」',
+    ungaikyo: '「鏡面多了一枚爪印，現在照誰都像貓。」',
+    kyorinrin: '「這可是古籍！牠踩完就走，連頭都沒回！」',
+    shirouneri: '「別拿我擦腳，我又不是抹布……好吧，我是。」',
+    gashadokuro: '「牠從我的頭骨走到腳趾，還順便磨了爪子。」',
+    yukionna: '「雪地上一排爪印，牠說是我自己畫的。」',
+    tamamo: '「本宮的尾巴不是踏墊。叫那隻貓過來道歉。」',
+    kitsunebi: '「牠踩滅了一朵，還說是風吹的。」'
+  };
+  function addPawComplaint(head, y) {
+    const line = PAW_COMPLAINTS[y.id];
+    if (!line) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'egg-print';
+    b.setAttribute('aria-label', '墨水爪印');
+    b.innerHTML = '<img src="assets/ink/egg_print.webp" alt="" />';
+    b.addEventListener('click', () => {
+      if (yokaiDetailBox.querySelector('.egg-complain')) return;
+      const p = document.createElement('p');
+      p.className = 'egg-complain';
+      p.textContent = line;
+      head.after(p);
+      Audio.playMew('tail');
+    });
+    head.appendChild(b);
+  }
+
+  // 委託書：有幾張被咬過角，有幾張沾著貓毛（同一話固定，不會每次開都不一樣）
+  function updateCaseTraces(idx) {
+    homeStartBtn.classList.toggle('is-bitten', idx > 0 && idx % 3 === 0);
+    homeStartBtn.classList.toggle('is-furry', idx > 0 && idx % 5 === 2);
+  }
+
+  // 事務所：每天挑一件外觀商品壓著睡，戳醒才看得到下面的東西
+  const dayHash = () => [...getTodayKey()].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  function catNapDef(kind) {
+    if (meta.cat && meta.cat.napWoken === getTodayKey()) return null;
+    const pool = SHOP_SECTIONS.look.flatMap(([k]) => LOOK_KINDS[k].defs
+      .filter((d) => d.cost > 0 && !meta.look.owned.includes(d.id)).map((d) => ({ k, d })));
+    // 一進事務所就看得到的那一類優先
+    const first = pool.filter((p) => p.k === SHOP_SECTIONS.look[0][0]);
+    const list = first.length ? first : pool;
+    if (!list.length) return null;
+    const hit = list[dayHash() % list.length];
+    return hit.k === kind ? hit.d : null;
+  }
+  function putCatNap(tile) {
+    tile.classList.add('is-napped');
+    tile.setAttribute('aria-label', '墨丸睡在上面');
+    const nap = document.createElement('span');
+    nap.className = 'egg-nap';
+    nap.style.backgroundImage = `url("assets/sumi_sprites/poses_${meta.look.catAcc || 'acc_none'}.webp")`;
+    tile.appendChild(nap);
+  }
+  function wakeCatNap(tile, def) {
+    const nap = tile.querySelector('.egg-nap');
+    if (!nap || nap.classList.contains('is-woken')) return;
+    nap.classList.add('is-woken');
+    Audio.playMew('belly');
+    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
+    meta.cat.napWoken = getTodayKey();
+    saveMeta();
+    setTimeout(() => {
+      tile.classList.remove('is-napped');
+      tile.setAttribute('aria-label', def.name);
+      nap.remove();
+    }, eggReduced() ? 0 : 620);
+  }
+
+  // 凌晨零點到五點第一次回主頁：撞見墨丸在偷吃
+  function lateSnackDue() {
+    if (eggReduced() || homeCoachActive()) return false;
+    if (EGG_NOW.has('snack')) return true;
+    return new Date().getHours() < 5 && clearedSet.size > 0 && !(meta.cat && meta.cat.snackSeen === getTodayKey());
+  }
+
+  // 盤邊的貓掌、牆上的影子、唱片跳針：每秒看一次該不該出現
+  const PAW_WAIT = 35000; // 想這麼久沒動才伸手，同一關每次多等一倍
+  let stageTouchAt = performance.now();
+  let eggStage = null;
+  let pawCount = 0;
+  let shadowAt = 0;
+  let recordSkipped = false;
+  const SCRATCH_AT = 42; // 「事務所的夜」被抓壞的那一段（秒）
+  function dropBoardPaw() {
+    const el = boardWrap.querySelector('.egg-paw');
+    if (el) el.remove();
+  }
+  function showBoardPaw() {
+    const wr = boardWrap.getBoundingClientRect();
+    const br = boardSvg.getBoundingClientRect();
+    const side = ['left', 'right', 'bottom'][Math.floor(Math.random() * 3)];
+    const el = document.createElement('span');
+    el.className = `egg-paw from-${side}`;
+    el.setAttribute('aria-hidden', 'true');
+    el.style.left = `${br.left - wr.left}px`;
+    el.style.top = `${br.top - wr.top}px`;
+    el.style.width = `${br.width}px`;
+    el.style.height = `${br.height}px`;
+    el.style.setProperty('--at', `${25 + Math.random() * 50}%`);
+    el.innerHTML = '<i><img src="assets/ink/egg_paw.webp" alt="" /></i>';
+    el.addEventListener('animationend', (e) => { if (e.target.tagName === 'I') el.remove(); });
+    boardWrap.appendChild(el);
+  }
+  function showNightShadow() {
+    const el = document.createElement('span');
+    el.className = `egg-shadow${Math.random() < 0.5 ? ' to-right' : ''}`;
+    el.setAttribute('aria-hidden', 'true');
+    el.addEventListener('animationend', () => el.remove());
+    appShell.appendChild(el);
+  }
+  ['pointerdown', 'keydown'].forEach((t) => appShell.addEventListener(t, () => { stageTouchAt = performance.now(); dropBoardPaw(); }, true));
+  setInterval(() => {
+    if (document.hidden) { stageTouchAt = performance.now(); return; }
+    const now = performance.now();
+    const covered = appearCardActive || !!document.querySelector('.overlay.open');
+    const onStage = !appShell.classList.contains('hidden');
+    if (onStage && eggStage !== activeLevel) {
+      eggStage = activeLevel;
+      pawCount = 0;
+      stageTouchAt = now;
+      dropBoardPaw();
+      // 第 4 夜起，大約三夜見一次
+      shadowAt = isEndlessMode && (EGG_NOW.has('shadow') || (endlessRun.stage >= 4 && Math.random() < 0.35))
+        ? now + (EGG_NOW.has('shadow') ? 2500 : 12000 + Math.random() * 25000) : 0;
+    }
+    if (covered || eggReduced()) { if (covered) stageTouchAt = now; return; }
+    if (onStage && !isWon) {
+      if (shadowAt && now >= shadowAt) { shadowAt = 0; showNightShadow(); }
+      const wait = EGG_NOW.has('paw') ? 3000 : PAW_WAIT * (pawCount + 1);
+      if (!isDrill() && !coachLv && pawCount < 3 && now - stageTouchAt > wait) {
+        pawCount++;
+        stageTouchAt = now;
+        showBoardPaw();
+      }
+      return;
+    }
+    if (!onStage && !recordSkipped && Audio.currentTrack === 'home') {
+      const t = Audio.bgmTime();
+      if (t < 0 || !((t >= SCRATCH_AT && t < SCRATCH_AT + 2) || (EGG_NOW.has('skip') && t > 2))) return;
+      recordSkipped = true;
+      const g = document.getElementById('homeGramophone');
+      if (g) g.classList.add('is-skipping');
+      Audio.skipNeedle(() => {
+        if (g) g.classList.remove('is-skipping');
+        Audio.playMew('tail');
+      });
+    }
+  }, 1000);
 
   // Initialize
   initTheme();
