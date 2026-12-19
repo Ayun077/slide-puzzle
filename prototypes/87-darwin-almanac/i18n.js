@@ -300,7 +300,7 @@
       en: {
         location: "USA · Self-Serve Gas Station",
         tarot: {
-          prophecy: "\"People relax most when they are almost home.\"",
+          prophecy: "\"The nearer to home, the more readily we forgive our own carelessness.\"",
           upright: "Restraint Saves",
           reversed: "Fiery Imbalance"
         },
@@ -365,7 +365,7 @@
       ja: {
         location: "アメリカ・セルフ給油所",
         tarot: {
-          prophecy: "「家が近づくと、人はふっと気を抜く。」",
+          prophecy: "「家が近づくほど、人は己の気まぐれを許してしまう。」",
           upright: "節度ある生還",
           reversed: "火気失衡"
         },
@@ -432,7 +432,7 @@
       en: {
         location: "Canada · Toronto",
         tarot: {
-          prophecy: "\"You have told this story many times. One more demonstration can't hurt.\"",
+          prophecy: "\"A truth told too often is no longer heard, even by its teller.\"",
           upright: "Measured Test",
           reversed: "Blind Hubris"
         },
@@ -481,7 +481,7 @@
       ja: {
         location: "カナダ・トロント",
         tarot: {
-          prophecy: "「何度も話してきたこと。もう一度見せてもいい。」",
+          prophecy: "「語りすぎた真実は、語る者の耳にさえ届かなくなる。」",
           upright: "控えめな実演",
           reversed: "盲信の転落"
         },
@@ -532,7 +532,7 @@
       en: {
         location: "California, USA · San Pedro",
         tarot: {
-          prophecy: "\"A dream kept long enough starts looking for a free weekend.\"",
+          prophecy: "\"A wish made in youth never learns to choose its moment.\"",
           upright: "Backyard Beers",
           reversed: "Runaway Ascent"
         },
@@ -596,7 +596,7 @@
       ja: {
         location: "アメリカ・カリフォルニア州",
         tarot: {
-          prophecy: "「温めすぎた夢は、空いた週末を探しはじめる。」",
+          prophecy: "「幼い日の願いは、大人になってからの時機を選ばない。」",
           upright: "地上の晩酌",
           reversed: "制御不能の上昇"
         },
@@ -662,7 +662,7 @@
       en: {
         location: "USA · Pittsburgh Bank",
         tarot: {
-          prophecy: "\"Some ideas look better the longer you think about them.\"",
+          prophecy: "\"He who believes himself cloaked in invisibility walks straight into the spotlight.\"",
           upright: "See Through Illusion",
           reversed: "Self-Deception"
         },
@@ -711,7 +711,7 @@
       ja: {
         location: "アメリカ・ピッツバーグ銀行",
         tarot: {
-          prophecy: "「考えれば考えるほど、うまくいく気がしてくる。」",
+          prophecy: "「透明マントを纏ったと信じる者ほど、真っ先に光の中へ歩み出る。」",
           upright: "幻想を見抜く",
           reversed: "自己欺瞞の盲信"
         },
@@ -762,7 +762,7 @@
       en: {
         location: "Arizona · Sonoran Desert",
         tarot: {
-          prophecy: "\"Nobody around. A fine time for a little practice.\"",
+          prophecy: "\"Freedom that no one watches is easily mistaken for skill.\"",
           upright: "Switch Targets",
           reversed: "Giant's Retaliation"
         },
@@ -811,7 +811,7 @@
       ja: {
         location: "アリゾナ州・砂漠",
         tarot: {
-          prophecy: "「誰もいない。腕試しにはちょうどいい。」",
+          prophecy: "「誰にも見張られぬ自由は、たやすく腕前と取り違えられる。」",
           upright: "別の的へ",
           reversed: "挑発の報い"
         },
@@ -862,7 +862,7 @@
       en: {
         location: "Ohio, USA · Driveway",
         tarot: {
-          prophecy: "\"Do it yourself, and whatever you save is yours.\"",
+          prophecy: "\"The surest hands are often those that have yet to slip.\"",
           upright: "Solid Support",
           reversed: "Cheap Collapse"
         },
@@ -919,7 +919,7 @@
       ja: {
         location: "アメリカ・オハイオ州・車道",
         tarot: {
-          prophecy: "「自分でやれば、浮いた分はまるごと儲け。」",
+          prophecy: "「腕に最も自信があるのは、まだしくじったことのない者だ。」",
           upright: "堅実な支え",
           reversed: "安物買いの崩落"
         },
@@ -978,7 +978,7 @@
       en: {
         location: "Iraq · Baghdad",
         tarot: {
-          prophecy: "\"Save the small change and get on with the big plan.\"",
+          prophecy: "\"Those who plan for everything fall to what they thought beneath counting.\"",
           upright: "Delay Opening",
           reversed: "Return to Sender"
         },
@@ -1027,7 +1027,7 @@
       ja: {
         location: "イラク・バグダッド",
         tarot: {
-          prophecy: "「小銭は惜しみ、大事を進める。」",
+          prophecy: "「大局を読み切る者は、数えるまでもないと侮ったものに敗れる。」",
           upright: "開封保留",
           reversed: "自業自得の返送"
         },
@@ -1078,7 +1078,7 @@
       en: {
         location: "Minnesota · Frozen Lake",
         tarot: {
-          prophecy: "\"With a good companion beside you, everything goes smoothly.\"",
+          prophecy: "\"Moonlight on winter ice reflects loyalty—and tales hard to tell from truth.\"",
           upright: "Lazy Patience",
           reversed: "Absurd Folklore"
         },
@@ -1127,7 +1127,7 @@
       ja: {
         location: "ミネソタ州・凍った湖",
         tarot: {
-          prophecy: "「よい相棒がいれば、何をしてもうまくいく。」",
+          prophecy: "「寒夜の月影は忠誠を映し、真偽定かならぬ波紋をも映し出す。」",
           upright: "のんびり待機",
           reversed: "奇想天外な噂話"
         },

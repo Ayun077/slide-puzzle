@@ -10,7 +10,7 @@
       en: {
         location: "Home · Pitch-Black Kitchen",
         tarot: {
-          prophecy: "\"You won't sleep tonight until you know.\"",
+          prophecy: "\"Those in a hurry for an answer seldom choose how they ask.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -70,7 +70,7 @@
       ja: {
         location: "自宅・真っ暗なキッチン",
         tarot: {
-          prophecy: "「はっきりさせないと、今夜は眠れない。」",
+          prophecy: "「答えを急ぐ者は、問い方を選ばない。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -133,7 +133,7 @@
       en: {
         location: "USA · Fourth of July Party",
         tarot: {
-          prophecy: "\"The mood is perfect. All it needs is someone to remember.\"",
+          prophecy: "\"Applause never asks if you can afford it, only if you dare.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -193,7 +193,7 @@
       ja: {
         location: "アメリカ・独立記念日のパーティー",
         tarot: {
-          prophecy: "「場は最高。あとは皆の記憶に残る人だけ。」",
+          prophecy: "「喝采は払えるかとは問わない。やれるかとだけ問う。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -256,7 +256,7 @@
       en: {
         location: "Suburbs · Scrap Metal Shed",
         tarot: {
-          prophecy: "\"What others throw away, you see as supplies.\"",
+          prophecy: "\"The thrifty believe everything still owes them a little use.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -322,7 +322,7 @@
       ja: {
         location: "郊外・廃金属作業小屋",
         tarot: {
-          prophecy: "「人が捨てたものも、あなたには材料に見える。」",
+          prophecy: "「やりくり上手は、万物にまだ使い道の貸しがあると信じている。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -391,7 +391,7 @@
       en: {
         location: "Office · Breakroom",
         tarot: {
-          prophecy: "\"Lunch is only an hour. Every minute counts.\"",
+          prophecy: "\"Moments saved have a way of choosing their own day to collect.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -451,7 +451,7 @@
       ja: {
         location: "オフィス・給湯室",
         tarot: {
-          prophecy: "「昼休みは一時間。一分でも惜しい。」",
+          prophecy: "「浮かせたひとときは、自ら日を選んで取り立てに来る。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -514,7 +514,7 @@
       en: {
         location: "Suburbs · Camping BBQ Pit",
         tarot: {
-          prophecy: "\"The guests are here, and they are all waiting on you.\"",
+          prophecy: "\"When hospitality grows impatient, even good sense gets in its way.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -574,7 +574,7 @@
       ja: {
         location: "郊外・キャンプ場BBQエリア",
         tarot: {
-          prophecy: "「客は揃った。あとはあなた待ち。」",
+          prophecy: "「もてなしの心も急けば、分別さえ邪魔に思えてくる。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -637,7 +637,7 @@
       en: {
         location: "USA · Suburban Backyard Lot",
         tarot: {
-          prophecy: "\"A dull afternoon is perfect for a small experiment.\"",
+          prophecy: "\"Boredom is the hardest-working teacher, though it never marks the homework.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -697,7 +697,7 @@
       ja: {
         location: "アメリカ・郊外の空き地",
         tarot: {
-          prophecy: "「退屈な午後は、小さな実験にぴったり。」",
+          prophecy: "「退屈は最も勤勉な教師だ。ただし、宿題の答え合わせはしない。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -760,7 +760,7 @@
       en: {
         location: "Apartment · Home Bathroom",
         tarot: {
-          prophecy: "\"It has been a long day. This hour belongs to you.\"",
+          prophecy: "\"Those who most long to be alone bring the whole world in with them.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -820,7 +820,7 @@
       ja: {
         location: "マンション・自宅の浴室",
         tarot: {
-          prophecy: "「長い一日だった。この時間だけは邪魔されたくない。」",
+          prophecy: "「独りになりたい者ほど、世界を丸ごと連れて入ってくる。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -883,7 +883,7 @@
       en: {
         location: "USA · New Year's Eve Lot",
         tarot: {
-          prophecy: "\"The countdown is about to start, and everyone is waiting for you.\"",
+          prophecy: "\"With the celebration near, no one has patience for small things.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -943,7 +943,7 @@
       ja: {
         location: "アメリカ・年越し花火の空き地",
         tarot: {
-          prophecy: "「カウントダウンはもうすぐ。皆があなたを待っている。」",
+          prophecy: "「祝いの時が近づくと、人は小さなことに構わなくなる。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1006,7 +1006,7 @@
       en: {
         location: "Northern USA · Freezing Garage",
         tarot: {
-          prophecy: "\"Others are waiting for morning. You already have a plan.\"",
+          prophecy: "\"Having avoided the mistake everyone names, we take all the rest for wisdom.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1066,7 +1066,7 @@
       ja: {
         location: "アメリカ北部・極寒のガレージ",
         tarot: {
-          prophecy: "「皆が朝を待つ間に、あなたはもう手を思いついた。」",
+          prophecy: "「皆の言う過ちを避けただけで、残りはすべて正しいと思い込む。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1129,7 +1129,7 @@
       en: {
         location: "Europe · Basement Storage Room",
         tarot: {
-          prophecy: "\"You are only going down to fetch something. Back in a minute.\"",
+          prophecy: "\"'It will only take a second' is the most repeated promise in the world.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1189,7 +1189,7 @@
       ja: {
         location: "ヨーロッパ・地下倉庫",
         tarot: {
-          prophecy: "「ちょっと取りに下りるだけ。すぐ戻る。」",
+          prophecy: "「『すぐ済む』とは、この世で最も繰り返された約束である。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1252,7 +1252,7 @@
       en: {
         location: "Suburbs · Dawn Creek",
         tarot: {
-          prophecy: "\"No one is here yet. Take a little extra home.\"",
+          prophecy: "\"Those who want the whole river choose the hour when no one is there.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1312,7 +1312,7 @@
       ja: {
         location: "郊外・夜明けの渓流",
         tarot: {
-          prophecy: "「誰も来ないうちに、少し多めに持ち帰ろう。」",
+          prophecy: "「川を独り占めしたい者は、誰もいない刻を選ぶ。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1375,7 +1375,7 @@
       en: {
         location: "Arctic Highway · -20°C",
         tarot: {
-          prophecy: "\"Why wait for help when you can start on your own?\"",
+          prophecy: "\"Hardship teaches self-reliance, but never what should come first.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1435,7 +1435,7 @@
       ja: {
         location: "極寒のハイウェイ・氷点下20度",
         tarot: {
-          prophecy: "「助けを待つより、自分で動いたほうが早い。」",
+          prophecy: "「窮地は自立を教えるが、順序までは教えてくれない。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1498,7 +1498,7 @@
       en: {
         location: "Open Golf Course · 18th Hole",
         tarot: {
-          prophecy: "\"One more hole, and you get to brag all year.\"",
+          prophecy: "\"A victory one step away holds us longer than victory itself.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1558,7 +1558,7 @@
       ja: {
         location: "開けたゴルフ場・最終ホール",
         tarot: {
-          prophecy: "「あと一ホールで、一年中自慢できる。」",
+          prophecy: "「あと一歩の勝利は、勝利そのものより人を引き留める。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1621,7 +1621,7 @@
       en: {
         location: "Europe · Country Garage Straightaway",
         tarot: {
-          prophecy: "\"What you built yourself, you should try yourself.\"",
+          prophecy: "\"Every maker believes the work will never betray the hand.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1681,7 +1681,7 @@
       ja: {
         location: "ヨーロッパ・田舎ガレージ前の直線道路",
         tarot: {
-          prophecy: "「自分で作ったものは、自分で試したい。」",
+          prophecy: "「作り手は皆、作品が己の手を裏切るはずはないと信じている。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },

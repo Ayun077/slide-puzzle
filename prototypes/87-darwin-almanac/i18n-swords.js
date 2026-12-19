@@ -5,7 +5,7 @@
       en: {
         location: "Suburban Roadside",
         tarot: {
-          prophecy: "\"A small problem like this doesn't need a repairman.\"",
+          prophecy: "\"Those impatient with small things take whichever answer is nearest to hand.\"",
           upright: "Prudent Avoidance",
           reversed: "Misplaced Edge"
         },
@@ -71,7 +71,7 @@
       ja: {
         location: "郊外・路肩",
         tarot: {
-          prophecy: "「このくらいの故障で、人を呼ぶまでもない。」",
+          prophecy: "「小事に苛立つ者は、最も手近な答えを選ぶ。」",
           upright: "慎重な回避",
           reversed: "錯置された刃"
         },
@@ -139,7 +139,7 @@
       en: {
         location: "House · Front Yard",
         tarot: {
-          prophecy: "\"Every other yard on the street is done. Only yours is left.\"",
+          prophecy: "\"Comparison is an unseen ruler: it measures others and hurries us.\"",
           upright: "Prudent Avoidance",
           reversed: "Unbalanced Blade"
         },
@@ -205,7 +205,7 @@
       ja: {
         location: "住宅・前庭",
         tarot: {
-          prophecy: "「近所の庭はもう片づいた。残るはあなたの家だけ。」",
+          prophecy: "「比べる心は見えない物差し。他人を測り、己を急かす。」",
           upright: "慎重な回避",
           reversed: "均衡を失った刃"
         },
@@ -273,7 +273,7 @@
       en: {
         location: "Mountains · Sightseeing Train",
         tarot: {
-          prophecy: "\"They say the best view is just around this bend.\"",
+          prophecy: "\"The finest view is always said to be around the next bend.\"",
           upright: "Prudent Avoidance",
           reversed: "Severed in the Wind"
         },
@@ -339,7 +339,7 @@
       ja: {
         location: "山間・観光列車",
         tarot: {
-          prophecy: "「このカーブの先が、一番の絶景らしい。」",
+          prophecy: "「最も美しい景色は、いつも次の角にあると語られる。」",
           upright: "慎重な回避",
           reversed: "逆風の一閃"
         },
@@ -407,7 +407,7 @@
       en: {
         location: "Office Building · Elevator",
         tarot: {
-          prophecy: "\"Hurry now, and you might still make it.\"",
+          prophecy: "\"Those afraid of being late feel that time is chasing them alone.\"",
           upright: "Prudent Avoidance",
           reversed: "Stalled Trap"
         },
@@ -473,7 +473,7 @@
       ja: {
         location: "オフィスビル・エレベーター",
         tarot: {
-          prophecy: "「今から急げば、まだ間に合うはず。」",
+          prophecy: "「遅刻を恐れる者は、時が己だけを追っていると思う。」",
           upright: "慎重な回避",
           reversed: "停滞の罠"
         },
@@ -541,7 +541,7 @@
       en: {
         location: "Airport · Apron",
         tarot: {
-          prophecy: "\"Do a job long enough, and it feels like your own living room.\"",
+          prophecy: "\"Familiarity is the quietest blindfold, tied tighter every year.\"",
           upright: "Prudent Avoidance",
           reversed: "Invisible Vortex"
         },
@@ -607,7 +607,7 @@
       ja: {
         location: "空港・駐機場",
         tarot: {
-          prophecy: "「長く働けば、どこも自分の家のように思えてくる。」",
+          prophecy: "「慣れは最も静かな目隠し。年月とともに、きつく結ばれていく。」",
           upright: "慎重な回避",
           reversed: "見えざる渦"
         },
@@ -675,7 +675,7 @@
       en: {
         location: "Private Garden",
         tarot: {
-          prophecy: "\"Why pay someone for a job this small?\"",
+          prophecy: "\"Those who count every cost seldom count themselves.\"",
           upright: "Prudent Avoidance",
           reversed: "Cutting Off Retreat"
         },
@@ -741,7 +741,7 @@
       ja: {
         location: "個人の庭",
         tarot: {
-          prophecy: "「この程度のことに、人を雇うのはもったいない。」",
+          prophecy: "「細かく算盤をはじく者ほど、己を勘定に入れ忘れる。」",
           upright: "慎重な回避",
           reversed: "退路の遮断"
         },
@@ -809,7 +809,7 @@
       en: {
         location: "Repair Shop · Back Lot",
         tarot: {
-          prophecy: "\"Your friends laughed, so it must be a good idea.\"",
+          prophecy: "\"What laughter does best is help an idea onto its throne.\"",
           upright: "Prudent Avoidance",
           reversed: "Hidden Powder"
         },
@@ -875,7 +875,7 @@
       ja: {
         location: "整備工場・空き地",
         tarot: {
-          prophecy: "「仲間が笑った。きっといい思いつきだ。」",
+          prophecy: "「笑い声の得意技は、ただの思いつきを玉座に座らせること。」",
           upright: "慎重な回避",
           reversed: "秘められた火薬"
         },
@@ -943,7 +943,7 @@
       en: {
         location: "Elevated Railway",
         tarot: {
-          prophecy: "\"To get views, film what nobody else has filmed.\"",
+          prophecy: "\"Those who want to be seen by all often see only themselves.\"",
           upright: "Prudent Avoidance",
           reversed: "No Escape Overhead"
         },
@@ -1009,7 +1009,7 @@
       ja: {
         location: "高架鉄道",
         tarot: {
-          prophecy: "「再生されたいなら、誰も撮っていないものを撮る。」",
+          prophecy: "「皆に見られたい者の目には、たいてい己しか映っていない。」",
           upright: "慎重な回避",
           reversed: "逃げ場なき天網"
         },
@@ -1077,7 +1077,7 @@
       en: {
         location: "Logging Yard",
         tarot: {
-          prophecy: "\"One last thing before quitting time, then home.\"",
+          prophecy: "\"The least patient hour of the day belongs to its last task.\"",
           upright: "Prudent Avoidance",
           reversed: "Bitten Back"
         },
@@ -1143,7 +1143,7 @@
       ja: {
         location: "伐採場・空き地",
         tarot: {
-          prophecy: "「終業前にあと一つ。それで家に帰れる。」",
+          prophecy: "「一日のうちで最も辛抱が足りないのは、いつも最後の仕事だ。」",
           upright: "慎重な回避",
           reversed: "牙の逆襲"
         },
@@ -1211,7 +1211,7 @@
       en: {
         location: "Outdoor Range",
         tarot: {
-          prophecy: "\"You are on form today. One more, then home.\"",
+          prophecy: "\"On a good day, people take even luck for a skill.\"",
           upright: "Prudent Avoidance",
           reversed: "Two Seconds Late"
         },
@@ -1277,7 +1277,7 @@
       ja: {
         location: "屋外射撃場",
         tarot: {
-          prophecy: "「今日は調子がいい。あと一発で帰ろう。」",
+          prophecy: "「調子のよい日は、運さえも腕のうちに思えてくる。」",
           upright: "慎重な回避",
           reversed: "遅れてきた一点"
         },
@@ -1345,7 +1345,7 @@
       en: {
         location: "College Dorm · Third Floor",
         tarot: {
-          prophecy: "\"You wondered about it as a kid. Now you can finally try.\"",
+          prophecy: "\"A question left over from childhood never cares how old you are.\"",
           upright: "Prudent Avoidance",
           reversed: "Blind Faith in Air"
         },
@@ -1411,7 +1411,7 @@
       ja: {
         location: "大学寮・三階",
         tarot: {
-          prophecy: "「子どもの頃に思ったことを、ようやく試せる。」",
+          prophecy: "「幼い日に残した問いは、あなたの歳など気にかけない。」",
           upright: "慎重な回避",
           reversed: "気流への盲信"
         },
@@ -1479,7 +1479,7 @@
       en: {
         location: "Mountain Road",
         tarot: {
-          prophecy: "\"You have done this road hundreds of times. You know it by heart.\"",
+          prophecy: "\"The road traveled a thousand times knows best how to put you at ease.\"",
           upright: "Prudent Avoidance",
           reversed: "Unbridled Speed"
         },
@@ -1545,7 +1545,7 @@
       ja: {
         location: "山あいの県道",
         tarot: {
-          prophecy: "「何百回も走った道。知り尽くしている。」",
+          prophecy: "「幾百回も通った道ほど、人を安心させるのがうまい。」",
           upright: "慎重な回避",
           reversed: "手綱なき暴走"
         },
@@ -1613,7 +1613,7 @@
       en: {
         location: "Biotech Lab",
         tarot: {
-          prophecy: "\"Everyone is waiting on the results. Every minute helps.\"",
+          prophecy: "\"The one everybody waits for is the first to forget how to wait.\"",
           upright: "Prudent Avoidance",
           reversed: "Shattered Containment"
         },
@@ -1679,7 +1679,7 @@
       ja: {
         location: "バイオ研究室",
         tarot: {
-          prophecy: "「皆が結果を待っている。一分でも早いほうがいい。」",
+          prophecy: "「皆に待たれる者が真っ先に失うのは、待つ力である。」",
           upright: "慎重な回避",
           reversed: "破殻の怒り"
         },
@@ -1747,7 +1747,7 @@
       en: {
         location: "Countryside · Launch Field",
         tarot: {
-          prophecy: "\"When you come to help, you want to look dependable.\"",
+          prophecy: "\"Those eager to be leaned on forget to ask what they lean on.\"",
           upright: "Prudent Avoidance",
           reversed: "Carried by the Wind"
         },
@@ -1813,7 +1813,7 @@
       ja: {
         location: "郊外・離陸場",
         tarot: {
-          prophecy: "「手伝うからには、頼もしいところを見せたい。」",
+          prophecy: "「頼られたいと急ぐ者は、己が何に頼っているかを問い忘れる。」",
           upright: "慎重な回避",
           reversed: "逆風への反撃"
         },
