@@ -945,6 +945,7 @@
       gift: ['爺爺的麵碗', '祖父のどんぶり', "Grandpa's Bowl"],
       hit: ['響了！', '鳴った！', 'Ring!'], near: ['再一次就好！', 'あと一回！', 'One more!'], win: ['來，吃麵！', 'ほら、食べな！', 'Eat up!'], lose: ['麵都涼了…', '麺が冷めた…', 'Gone cold...'],
       hub: {
+        bye: ['「湯快滾乾了，我先回攤子。下次再聊！」', '「鍋が煮詰まる。屋台に戻るよ。またな！」', '"My broth is boiling down. Back to the cart!"'],
         near: ['「{w}第 {n} 關只差一點點！先吃碗麵再去打。」', '「{w}第{n}台、あと少しだったな！まず麺を食べな。」', '"Stage {n} was so close! Eat first, then go back."'],
         lose: ['「{w}第 {n} 關不好打吧？坐下來休息一下。」', '「{w}第{n}台は手ごわいだろ？少し休んでいきな。」', '"Stage {n} is tough, huh? Sit down a while."'],
         win: ['「聽說你{w}打過第 {n} 關了？這碗麵我請！」', '「{w}第{n}台を抜けたって？この一杯はおごりだ！」', '"You beat stage {n}? This bowl\'s on me!"'],
@@ -973,6 +974,7 @@
       gift: ['爺爺送的彈珠', '祖父がくれた玉', "Grandpa's Marble"],
       hit: ['打到了！', '当たった！', 'You hit it!'], near: ['在那裡！', 'あそこ！', 'Over there!'], win: ['打到了！', '当たった！', 'You hit it!'], lose: ['被牠跑了…', '逃げられた…', 'It got away...'],
       hub: {
+        bye: ['「媽媽叫我回家吃飯了，明天見！」', '「ごはんだって呼ばれた。また明日！」', '"Mom\'s calling me for dinner. See you!"'],
         near: ['「{w}第 {n} 關就差一點點，好可惜喔！」', '「{w}第{n}台、あとちょっとだったのに！」', '"You almost had stage {n}! So close!"'],
         lose: ['「第 {n} 關是不是很難？我長大也要打打看！」', '「第{n}台って難しいの？大きくなったらやってみたい！」', '"Is stage {n} hard? I\'ll try it when I grow up!"'],
         win: ['「你{w}打過第 {n} 關了對不對？好厲害！」', '「{w}第{n}台をクリアしたんでしょ？すごい！」', '"You beat stage {n}, right? Awesome!"'],
@@ -1001,6 +1003,7 @@
       gift: ['爺爺的帽子', '祖父の帽子', "Grandpa's Hat"],
       hit: ['哼，還早呢', 'ふん、まだまだ', 'Not yet!'], near: ['等、等一下…', 'ま、待て…', 'W-wait...'], win: ['可惡，輸了！', 'くそ、負けた！', 'Argh, I lost!'], lose: ['哈哈，我贏了', 'はは、俺の勝ち', 'Ha! I win!'],
       hub: {
+        bye: ['「我去別家碰碰運氣，回頭再跟你賭。」', '「よその店で運試しだ。また賭けようぜ。」', '"Off to try my luck elsewhere. We\'ll bet again."'],
         near: ['「{w}第 {n} 關就差那一點，換成我早就過了。」', '「{w}第{n}台、惜しかったな。俺なら抜けてたぞ。」', '"So close on stage {n}. I\'d have cleared it."'],
         lose: ['「{w}第 {n} 關輸了吧？要不要我教你兩招？」', '「{w}第{n}台で負けたろ？コツを教えてやろうか。」', '"Lost on stage {n}, eh? Want a few pointers?"'],
         win: ['「第 {n} 關被你打過了？哼，算你有兩下子。」', '「第{n}台を抜けたって？ふん、なかなかやるな。」', '"You cleared stage {n}? Hmph. Not bad."'],
@@ -1029,6 +1032,7 @@
       gift: ['爺爺的小鐵鎚', '祖父の金づち', "Grandpa's Hammer"],
       hit: ['好好聽！', 'いい音！', 'Lovely!'], near: ['再一次！', 'もう一度！', 'Once more!'], win: ['叮噹！出發！', 'チン！出発！', 'Ding! Off we go!'], lose: ['啊，要開車了', 'あ、発車です', 'Oh, time to go'],
       hub: {
+        bye: ['「火車要開了，我先走一步。」', '「発車の時間です。お先に失礼します。」', '"My train is leaving. I have to go."'],
         near: ['「{w}第 {n} 關只差一站就到了，再搭一次吧。」', '「{w}第{n}台、あと一駅でしたね。もう一度どうぞ。」', '"Stage {n} was just one stop away. Ride again?"'],
         lose: ['「第 {n} 關沒過也沒關係，下一班車還會來。」', '「第{n}台が駄目でも大丈夫。次の汽車が来ますよ。」', '"Missed stage {n}? There\'s always another train."'],
         win: ['「第 {n} 關，順利到站！恭喜你。」', '「第{n}台、無事到着！おめでとうございます。」', '"Stage {n}, right on time! Congratulations."'],
@@ -2558,7 +2562,7 @@
     { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    desc: '一顆珠每撞 5 下，+$25', descJa: '1玉が5回衝突するたび、即座に +$25 現金獲得。', descEn: '+$25 cash every 5 hits on a single ball.' },
     { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   desc: '正中央倍率 +2', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
     { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     desc: '達摩甕、銅鑼少撞 1 下就發動', descJa: '達磨の甕と開運ドラの必要衝突回数が各-1回。', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
-    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給 12% 現金', descJa: '各波クリア精算時、所持現金の +12% 利息を付与。', descEn: 'Gain +12% cash interest at wave clear.' },
+    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給帳單的 15%（無盡最多 $1,500）', descJa: '波クリアで、請求額の15%をもらう（無尽は最大 $1,500）', descEn: 'Wave clear: gain 15% of the bill (Endless: max $1,500)' },
     { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   desc: '風車分出來的珠子，各多值 $3', descJa: '六枚風車で分裂時、両方の玉価値が各 +$3。', descEn: 'Pinwheel splits add +$3 value to both balls.' },
     { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   desc: '兩邊的袋子至少 x4，不會被封', descJa: '左右端の袋の基礎倍率が最低 x4、封鎖を無効化。', descEn: 'Edge pockets are at least x4 & immune to locks.' },
     { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   desc: '撞到細銅釘多 $5', descJa: '盤面の全小銅釘が衝突ごとに追加 +$5 現金。', descEn: 'All fine brass pins grant +$5 cash per hit.' },
@@ -12628,7 +12632,7 @@
     maneki:        [null, ['每 5 擊改為 +$50 現金', '5ヒット毎に +$50 現金', '+$50 cash every 5 hits'], ['每 5 擊改為 +$85 現金', '5ヒット毎に +$85 現金', '+$85 cash every 5 hits']],
     fuku_mallet:   [null, ['中央大當袋改為額外 +4', '中央大当り枠が +4 に増加', 'Center jackpot slot +4'], ['中央大當袋改為額外 +7', '中央大当り枠が +7 に増加', 'Center jackpot slot +7']],
     daruma_eye:    [null, ['達摩甕與銅鑼所需次數再 -1（最低1/2）', '達磨と銅鑼の必要回数 -1（最小1/2）', 'Daruma & Gong hits needed -1 (min 1/2)'], ['達摩甕與銅鑼爆發賞金與加成 ×1.5', '達磨と銅鑼の報酬と強化 ×1.5', 'Daruma & Gong burst bonus ×1.5']],
-    koban_pouch:   [null, ['過波利息升至 +20%（上限 $1,600）', '波クリア利息 +20%（上限 $1,600）', 'Wave interest +20% (cap $1,600)'], ['過波利息升至 +30%（上限 $3,000）', '波クリア利息 +30%（上限 $3,000）', 'Wave interest +30% (cap $3,000)']],
+    koban_pouch:   [null, ['過波多給帳單的 25%（無盡最多 $2,500）', '波クリアで、請求額の25%をもらう（無尽は最大 $2,500）', 'Wave clear: gain 25% of the bill (Endless: max $2,500)'], ['過波多給帳單的 35%（無盡最多 $3,500）', '波クリアで、請求額の35%をもらう（無尽は最大 $3,500）', 'Wave clear: gain 35% of the bill (Endless: max $3,500)']],
     kazaguruma:    [null, ['風車分裂加成改為 +$6', '風車分裂強化が +$6 に上昇', 'Split bonus +$6'], ['風車分裂加成改為 +$11', '風車分裂強化が +$11 に上昇', 'Split bonus +$11']],
     kitsune_mask:  [null, ['左右邊角袋基礎倍率至少 x6', '左右端ポケットの基礎倍率 最低 x6', 'Edge pockets min base x6'], ['左右邊角袋基礎倍率至少 x9', '左右端ポケットの基礎倍率 最低 x9', 'Edge pockets min base x9']],
     brass_polish:  [null, ['全場細銅釘每次額外 +$11 現金', '全ての小銅釘ヒット毎に +$11', 'All fine pins +$11 cash per hit'], ['全場細銅釘每次額外 +$18 現金', '全ての小銅釘ヒット毎に +$18', 'All fine pins +$18 cash per hit']],
@@ -17386,6 +17390,7 @@
   // ===================== 線上對戰區塊結束 =====================
 
 
+  const kobanPouchRate = lv => [0, 0.15, 0.25, 0.35][lv] || 0;
   function checkWaveAdvance() {
     if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
     if (run.vs) { versusRoundEnd(); return; }
@@ -17410,10 +17415,11 @@
 
     // End-of-wave interest & golden ticket bonus
     const kobanLv = relicLv('koban_pouch');
-    const rate = kobanLv === 3 ? 0.30 : kobanLv === 2 ? 0.20 : kobanLv === 1 ? 0.12 : 0;
-    const cap = kobanLv === 3 ? 3000 : kobanLv === 2 ? 1600 : 800;
+    // 跟著帳單算（2026-12-19 使用者回報固定上限 $1,600 太低）：後期帳單十幾萬，固定金額等於沒效果
+    const rate = kobanPouchRate(kobanLv);
     if (rate > 0) {
-      const interest = Math.min(cap, Math.round(run.cash * rate));
+      // 無盡的帳單每波只漲五成多，照比例給會永遠打不完：約第 9 波起固定
+      const interest = Math.round((run.mode === 'endless' ? Math.min(waveBill, 10000) : waveBill) * rate);
       if (interest > 0) {
         addRunCash(interest);
         addPopup(CHUTE_X / 2, 160, `${L('生息','利息','INT')} +$${interest}`, '#1c5e48');
@@ -18011,8 +18017,24 @@
     return L(...h[kinds[i % kinds.length]]).replace('{w}', w).replace('{n}', r ? r.s + 1 : '');
   }
   const patronGuests = () => PATRON_IDS.filter(id => patronSt(id).n > 0);
+  // 客人會來來去去：打完一局或過一個小時就換一批，可能沒人、一位或兩位；聊完的先走
+  const guestKey = () => `${save.lastRun ? save.lastRun.t : 0}|${Math.floor(Date.now() / 36e5)}`;
+  function patronHere() {
+    const met = patronGuests(), key = guestKey();
+    let h = 2166136261;
+    for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0;
+    const roll = h % 100, n = Math.min(met.length, roll < 40 ? 0 : roll < 85 ? 1 : 2), at = Math.floor(h / 100) % (met.length || 1);
+    const gone = save.guestGone && save.guestGone.k === key ? save.guestGone.ids : [];
+    return met.map((_, i) => met[(at + i) % met.length]).slice(0, n).filter(id => !gone.includes(id));
+  }
+  function patronLeave(id) {
+    const k = guestKey(), g = save.guestGone;
+    save.guestGone = { k, ids: (g && g.k === k ? g.ids : []).concat(id) };
+    persist();
+  }
   function patronHubHtml() {
-    const ids = patronGuests();
+    const ids = patronHere();
     return ids.length ? `<div class="hub-guests">${ids.map(id => `<button type="button" data-guest="${id}" aria-label="${escHtml(patronName(id))}"><canvas width="150" height="180"></canvas>${patronGifted(id) ? '<canvas class="gg" width="72" height="72"></canvas>' : ''}</button>`).join('')}</div><p class="guest-say hidden"></p>` : '';
   }
   function patronHubMount(hero) {
@@ -18022,7 +18044,12 @@
     hero.appendChild(say); // 放在窗框外面，才不會被切掉
     const talk = id => {
       hubTalk = hubTalk.id === id ? { id, i: hubTalk.i + 1 } : { id, i: 0 };
-      say.innerHTML = `<b>${escHtml(patronName(id))}</b>${escHtml(patronHubLine(id, hubTalk.i))}`;
+      const bye = hubTalk.i >= (save.lastRun ? 2 : 1) + (patronGifted(id) ? 1 : 0); // 該聊的都聊完了
+      say.innerHTML = `<b>${escHtml(patronName(id))}</b>${escHtml(bye ? L(...PATRONS[id].hub.bye) : patronHubLine(id, hubTalk.i))}`;
+      if (bye) {
+        patronLeave(id);
+        guests().forEach(b => { if (b.dataset.guest === id) { b.disabled = true; setTimeout(() => b.classList.add('leave'), 1500); setTimeout(() => b.remove(), 2300); } });
+      }
       say.classList.remove('hidden', 'pop');
       const h = vista.offsetHeight; // 風景窗夠高就浮在客人頭上，太矮就放到窗子下面
       say.style.top = `${vista.offsetTop + (h < 140 ? h + 4 : h - 56 - say.offsetHeight)}px`;
@@ -18039,9 +18066,9 @@
     });
     if (hubGreet) { // 剛打完一局回到店裡：有一位主動搭話
       hubGreet = false;
-      const ids = patronGuests(), id = ids[Math.floor(Math.random() * ids.length)];
+      const ids = patronHere(), id = ids[Math.floor(Math.random() * ids.length)];
       hubTalk = { id: '', i: 0 };
-      setTimeout(() => { if (!run && hero.isConnected && !storyOpen) talk(id); }, 900);
+      if (id) setTimeout(() => { if (!run && hero.isConnected && !storyOpen) talk(id); }, 900);
     }
   }
 
@@ -22010,7 +22037,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, openParlorEvent, openPatron, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
