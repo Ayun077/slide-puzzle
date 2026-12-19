@@ -36,7 +36,7 @@
 
   // 古社修繕：只留「獎勵實力」的永久升級，不再賣「讓謎題變簡單」的東西
   const SHRINE_DEFS = [
-    { id: 'stele', name: '百鬼奉納碑', desc: '一次封好（沒有發動失敗、沒用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] },
+    { id: 'stele', name: '百鬼奉納碑', desc: '每一話第一次封好（沒有發動失敗、沒用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] },
     { id: 'shoin', name: '社務所書庫', desc: '百鬼圖鑑「外傳」的閱讀費每級 −20 勾玉，滿級後免費看。', costs: [120, 260, 420] },
     { id: 'kura', name: '紅線蔵', desc: '道具的持有上限每級 +1（續命符、身代紙人、照膽鏡、淨鹽都算）。', costs: [140, 300, 480] },
     { id: 'ema', name: '繪馬掛', desc: '每日急件「重蓋朱印」的費用每級 −20 勾玉，滿級後免費重蓋。', costs: [110, 240, 400] }
@@ -4302,7 +4302,7 @@
     const flawlessBonus = FLAWLESS_BONUS + 25 * (meta.shrine.stele || 0);
 
     // 勾玉獎勵：章節關首次通關 100、重玩 10；每日急件當天首次 100＋朱印×50（150～250）、再玩不給。
-    // 無傷獎勵只在有拿到基本獎勵時加，避免重玩刷勾玉。
+    // 無傷獎勵只給一次：主線每一話第一次無傷、圖鑑委託那隻妖怪第一次拿到金印。
     let base = 0;
     let firstStoryClear = false; // 主線第一次結案
     let dailyBonus = false;
@@ -4396,8 +4396,9 @@
       base = isFirstClear ? 100 : 10;
     }
     // 每日急件的 3 枚朱印已經代表無傷，不另加無傷獎勵
-    const gotFlawless = flawless && base > 0 && !isDailyMode && !isEndlessMode;
-    if (gotFlawless) base += flawlessBonus;
+    const gotFlawless = flawless && !isDailyMode && !isEndlessMode;
+    const flawlessPaid = isCatalogMode ? getFlawlessYokaiIds().has(catalogYokaiId) : meta.flawless.includes(lvl.id);
+    if (gotFlawless && !flawlessPaid) base += flawlessBonus;
     // 墨丸零食加持：過關勾玉 +30% 並消耗一次加持
     const catBuff = meta.cat && meta.cat.buff;
     let snackBonus = 0;
