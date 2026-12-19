@@ -6734,7 +6734,7 @@
     const secret = secrets[Math.floor(Math.random() * secrets.length)].t;
     const msg = lvUp ? `【羈絆升至 Lv.${lvUp.lv} ${lvUp.title}！】${secret}` : secret;
     if (fromShop) {
-      showHintToast(`餵食${snack.name}（${snack.buffName}）— 墨丸：${secret}`);
+      showHintToast(msg);
     } else {
       showHomeCatLine(msg);
       spawnCatFloatIcon('✦', homeCaseCat);
@@ -9872,7 +9872,7 @@
         const bw = homeCatBubble.offsetWidth || 180;
         const bh = homeCatBubble.offsetHeight || 48;
         const headCenterX = x + cw * (dir === 1 ? 0.38 : 0.62);
-        const catTopFromBottom = -y + ch * (y > 14 ? 0.82 : 1);
+        const catTopFromBottom = -y + ch;
         let bLeft;
         let bBottom;
         if (y > 14) {
