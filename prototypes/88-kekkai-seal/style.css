@@ -1394,7 +1394,6 @@ body.purified-mode .altar-backdrop {
 .level-item-lore { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
 .cleared-tag { font-size: 11px; color: var(--gold); font-weight: 700; }
 
-
 /* =========================================================
    2026-12-05：解鎖、無盡委託、紅線生長與蓋印演出
    ========================================================= */
@@ -1494,7 +1493,6 @@ body.purified-mode .altar-backdrop {
   font-weight: 700;
   letter-spacing: 0.2em;
 }
-
 
 @keyframes stampIn {
   0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
@@ -2679,7 +2677,6 @@ body { --thread: var(--vermilion); }
 .stamp-reward-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
 .stamp-go-btn { width: 100%; margin-top: 10px; height: 42px; }
 .stamp-go-btn.hidden { display: none; }
-
 
 /* =========================================================
    Organic Craft Polish: Breaking Boxy / Grid-Like Edges
@@ -4268,7 +4265,6 @@ html[data-lang="en"] .washi-tab { font-size: 12.5px; }
 /* 彈窗開著時背景不捲動 */
 body:has(.overlay.open) { overflow: hidden; }
 
-
 /* =========================================================
    2026-12-07: Magatama SVG, Checklist, Rule Diagrams, Tutorial
    ========================================================= */
@@ -4498,7 +4494,6 @@ body.light-theme .seal-chk.ok {
   margin-top: 6px;
 }
 
-
 /* =========================================================
    2026-12-07 Phase 2: Tail Sway, Walk Rig, Rank Popover, Story Archive
    ========================================================= */
@@ -4515,15 +4510,7 @@ button.home-rank-badge {
   padding-top: 2px;
   padding-bottom: 2px;
 }
-.home-rank-badge .rank-tag {
-  font-size: 9.5px;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: rgba(233, 196, 106, 0.16);
-  border: 1px solid rgba(233, 196, 106, 0.45);
-  color: var(--gold);
-  letter-spacing: 0.04em;
-}
+
 .home-rank-popover {
   position: absolute;
   top: calc(100% + 8px);
@@ -4679,7 +4666,6 @@ button.home-rank-badge {
   cursor: default;
 }
 
-
 /* =========================================================
    2026-12-07: Borderless Magatama, Handcrafted Ema Plaques & Shop Item Icons
    ========================================================= */
@@ -4787,7 +4773,6 @@ button.home-rank-badge {
   display: block;
 }
 
-
 /* =========================================================
    2026-12-07: Sumimaru Integrated Into Story VN Scene
    ========================================================= */
@@ -4884,7 +4869,6 @@ button.home-rank-badge {
   --cat-dir: 1;
   --cat-filter: brightness(0.76) contrast(1.08) saturate(0.84) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78));
 }
-
 
 /* =========================================================
    2026-12-07: Streamlined Gameplay Layout & Compact Hint Button
@@ -5014,7 +4998,6 @@ button.home-rank-badge {
   line-height: 1.1;
 }
 
-
 /* =========================================================
    2026-12-07: Zero-Ghosting Instant Pose Swap + Soft Squash Settle
    ========================================================= */
@@ -5030,7 +5013,6 @@ button.home-rank-badge {
   55% { transform: scale(0.985, 1.015); }
   100% { transform: scale(1, 1); }
 }
-
 
 /* =========================================================
    2026-12-07: Cohesive Lacquer, Gold & Washi Polish for Zukan & Stamp Book
@@ -5213,7 +5195,6 @@ button.home-rank-badge {
     0 4px 0 #6e121a,
     0 8px 18px rgba(110, 18, 26, 0.32);
 }
-
 
 /* =========================================================
    2026-12-08：百鬼圖鑑改「書櫃繪卷」、御朱印帳改「檯燈帳簿」
@@ -5607,7 +5588,6 @@ html[data-lang="en"] #homeModeRow .fb-name { font-size: 14px; letter-spacing: 0;
 }
 .shelf-tabbar .home-tab-plank { top: 44px; }
 @media (max-height: 700px) { .shelf-tabbar .home-tab-plank { top: 37px; } }
-
 
 /* =========================================================
    2026-12-08: Chapter 5 (Harbor) & Chapter 6 (Mountain) Scenes
@@ -6159,7 +6139,6 @@ html[data-lang="ja"] .home-next-title {
 .home-next-meta { flex-wrap: wrap; row-gap: 3px; }
 html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
 
-
 /* =========================================================
    墨丸設定擴充・裝扮疊層／事務所擺設／羈絆餵食／貓爪拍印／圖鑑備註
    ========================================================= */
@@ -6250,63 +6229,11 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
 }
 
 /* 首頁左下角墨丸羈絆與餵食托盤 */
-.home-cat-tray {
-  position: relative;
-  flex-basis: 100%;
-  z-index: 25;
-}
-.cat-bond-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(233, 196, 106, 0.45);
-  background: rgba(16, 20, 34, 0.78);
-  color: #f3e6c8;
-  font-size: 11px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-}
+
 .cat-buff-dot {
   color: #7ef6df;
   font-size: 12px;
   animation: nekoFirePulse 1.8s ease-in-out infinite;
-}
-.cfp-daily { margin: 5px 0 2px; font-size: 10.5px; line-height: 1.5; color: #cdb58a; }
-.cat-feed-pop {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  width: 224px;
-  padding: 10px 11px;
-  border-radius: 8px;
-  border: 1.5px solid #c79e63;
-  background: linear-gradient(180deg, #2c1f15, #1b130d);
-  color: #f3e6c8;
-  box-shadow: inset 0 0 0 3px #1a110b, inset 0 0 0 4px rgba(240, 201, 122, 0.22), 0 10px 26px rgba(0, 0, 0, 0.6);
-  font-size: 12px;
-}
-.cfp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12px; color: #f6e7c4; }
-.cfp-head span { font-size: 11px; color: #e9c46a; }
-.cfp-bar { height: 5px; border-radius: 999px; background: rgba(255, 240, 210, 0.14); overflow: hidden; margin-bottom: 7px; }
-.cfp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e9c46a, #c84b36); border-radius: 999px; }
-.cfp-buff { font-size: 11px; font-weight: 700; color: #7ef6df; background: rgba(56, 178, 155, 0.18); padding: 3px 7px; border-radius: 6px; margin-bottom: 7px; }
-.cfp-snacks { display: flex; flex-direction: column; gap: 5px; }
-.cfp-btn {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-  width: 100%; padding: 6px 8px; border-radius: 7px;
-  border: 1px solid rgba(240, 201, 122, 0.35); background: rgba(255, 240, 210, 0.08);
-  color: #f6e7c4; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
-}
-.cfp-btn small { font-size: 10px; font-weight: 400; color: #d6c2a2; }
-.cfp-empty { font-size: 11px; line-height: 1.45; color: #d6c2a2; padding: 4px 0; }
-.cfp-shop-go {
-  margin-top: 7px; width: 100%; padding: 5px 8px; border-radius: 6px;
-  border: 1px dashed rgba(240, 201, 122, 0.55); background: transparent;
-  color: #f0c97a; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
 }
 
 /* 摸貓／餵食浮出小圖示 */
@@ -6472,7 +6399,6 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
   #shopTabs .washi-tab { font-size: 13px; letter-spacing: 0.04em; }
 }
 
-
 /* =========================================================
    紅線事務所：提案 C・夜祭屋台・暖簾燈火市集 UI + 試穿瞳孔顯影
    ========================================================= */
@@ -6622,7 +6548,6 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
   border-color: #c83c32;
   color: #fff;
 }
-
 
 /* 七十年前・妖貓原貌：閉眼眼瞼改為玄墨靛藍＋淡青妖氣光暈 */
 [data-sumimaru-rig][data-acc="acc_nekomata"] .sumi-blink-g ellipse {
@@ -8050,7 +7975,7 @@ html[data-lang="en"] #stampOverlay .ledger-month .month-head { font-size: 7.5px;
    稱號／餵食／留聲機／道具袋小面板、教學、劇情對話框、盤面提示、模擬購買
    ========================================================= */
 #nightOverlay, #cloudOverlay, #victoryOverlay, #failOverlay, #lampOverlay, #dawnOverlay, #storyOverlay,
-.yokai-appear-card, .home-rank-popover, .cat-feed-pop, .home-record-pop, .item-pop, .tutorial-coach, .hint-toast, .ad-sim-card {
+.yokai-appear-card, .home-rank-popover, .home-record-pop, .item-pop, .tutorial-coach, .hint-toast, .ad-sim-card {
   --inkk: #17100d;
   --lt-ink2: #55432f;
   --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
@@ -8088,8 +8013,7 @@ html[data-lang="en"] #stampOverlay .ledger-month .month-head { font-size: 7.5px;
 .letter-card .lore-box, .letter-card .aftermath-box, .letter-card .keep-box, .letter-card .unlock-box, .letter-card .dawn-gain, .letter-card .gain-row span,
 #nightOverlay .nr-route, #nightOverlay .nr-st, #nightOverlay .nr-rw div,
 .cloud-notice, .cloud-slot,
-.home-rank-popover, .cat-feed-pop, .home-record-pop, .item-pop,
-.cfp-btn, .cfp-shop-go, .hrp-rec, .hrp-shop, .ip-row,
+.home-rank-popover, .home-record-pop, .item-pop, .hrp-rec, .hrp-shop, .ip-row,
 .yokai-appear-card, .app-shell .tutorial-coach, .tut-next-btn,
 .app-shell .hint-toast, .ad-sim-btn,
 #storyOverlay .vn-box[data-kind], #storyOverlay .vn-next {
@@ -8171,23 +8095,21 @@ html[data-lang="en"] #stampOverlay .ledger-month .month-head { font-size: 7.5px;
 #cloudOverlay .modal-actions > button { min-height: 48px; height: auto; padding: 4px 8px; font-size: 16px; line-height: 1.25; }
 
 /* 小面板 */
-.home-rank-popover, .cat-feed-pop, .home-record-pop, .item-pop { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: var(--inkk); }
-.rank-pop-title, .cfp-head, .hrp-head, .ip-head { color: var(--inkk); font-family: var(--hand); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
-.cfp-head span, .hrp-head span { color: #a52a22; font-weight: 700; white-space: nowrap; }
-.rank-pop-desc, .cfp-daily, .cfp-empty, .hrp-note, .ip-note { color: #55432f; font-size: 11.5px; }
+.home-rank-popover, .home-record-pop, .item-pop { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: var(--inkk); }
+.rank-pop-title, .hrp-head, .ip-head { color: var(--inkk); font-family: var(--hand); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
+.hrp-head span { color: #a52a22; font-weight: 700; white-space: nowrap; }
+.rank-pop-desc, .hrp-note, .ip-note { color: #55432f; font-size: 11.5px; }
 .rank-tier { border-radius: 0; color: #43331f; font-size: 12.5px; }
 .rank-tier.cur { background: #c83c32; color: #fff6e6; }
-.cfp-bar { height: 11px; border: 2px solid var(--inkk); border-radius: 0; background: #fffaf0; }
-.cfp-bar i { border-radius: 0; background: #c83c32; }
-.cfp-buff { border-radius: 0; background: #39507f; color: #fff6e6; }
-.cfp-btn, .hrp-rec, .ip-row { background: #fffaf0; color: var(--inkk); }
-.cfp-btn small, .ip-name small { color: #55432f; }
+
+.hrp-rec, .ip-row { background: #fffaf0; color: var(--inkk); }
+.ip-name small { color: #55432f; }
 .hrp-rec em, .ip-n { color: #a52a22; font-weight: 700; }
 .hrp-rec.is-on { background: #ffe3d2; }
 .ip-row { margin-bottom: 4px; padding: 4px 7px; }
 .ip-row.is-off { opacity: 1; background: #e3d2ae; }
 .ip-row.is-off .ip-name, .ip-row.is-off .ip-n, .ip-row.is-off small { color: #7a6750; }
-.cfp-shop-go, .hrp-shop { min-height: 40px; background: #8c5f37; color: #faf1d8; font-family: var(--hand); font-size: 14px; }
+.hrp-shop { min-height: 40px; background: #8c5f37; color: #faf1d8; font-family: var(--hand); font-size: 14px; }
 
 /* 妖怪現身 */
 .yokai-appear-card { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: var(--inkk); }
@@ -8215,9 +8137,9 @@ html[data-lang="en"] #stampOverlay .ledger-month .month-head { font-size: 7.5px;
 .ad-sim-card .ad-sim-title { font-family: var(--hand); font-size: 19px; }
 .ad-sim-card .ad-sim-note { color: #55432f; font-size: 12px; }
 .ad-sim-bar { height: 11px; border: 2px solid #17100d; background: #fffaf0; }
-.rank-pop-title, .cfp-head { font-size: 14px; letter-spacing: 0; line-height: 1.35; }
+.rank-pop-title { font-size: 14px; letter-spacing: 0; line-height: 1.35; }
 .home-rank-popover { width: 268px; }
-.cat-feed-pop { width: 246px; }
+
 /* 彈窗第一次打開時框線圖要已經在手上，先在背景載好 */
 html::before {
   content: url(assets/ink/frame_lt.webp?v=3) url(assets/ink/wall_lt.webp?v=3) url(assets/ink/plank_lt.webp?v=3) url(assets/ink/paper_lt.webp?v=3) url(assets/ink/line.webp);
@@ -8232,7 +8154,7 @@ html::before {
 html[data-lang="en"] :is(#nightOverlay, #cloudOverlay, .letter-card) :is(h2, .primary-btn, .secondary-btn, .lore-box-label, .aftermath-label) { letter-spacing: 0; }
 html[data-lang="en"] .letter-card :is(.primary-btn, .secondary-btn) { font-size: 15px !important; }
 html[data-lang="en"] #cloudOverlay :is(.primary-btn, .secondary-btn) { font-size: 15px; }
-html[data-lang="en"] :is(.cfp-shop-go, .hrp-shop) { font-size: 12.5px; letter-spacing: 0; line-height: 1.2; }
+html[data-lang="en"] .hrp-shop { font-size: 12.5px; letter-spacing: 0; line-height: 1.2; }
 html[data-lang="en"] #cloudOverlay .modal-header h2 { font-size: 19px; white-space: nowrap; }
 html[data-lang="ja"] #cloudOverlay .modal-header h2 { font-size: 17px; letter-spacing: 0; white-space: nowrap; }
 html[data-lang="ja"] :is(.letter-card, #cloudOverlay) :is(.primary-btn, .secondary-btn) { font-size: 14.5px !important; letter-spacing: 0; }
@@ -8412,7 +8334,7 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-l
 .home-coach-head button { margin: -6px -8px -4px 0; padding: 10px 10px; border: 0; background: none; color: #55432f; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 .has-home-coach .home-cat-bubble { background: #121826; }
 .home-cat.coach-glow { animation: coachCatGlow 1.2s ease-in-out infinite; }
-.cat-bond-pill.coach-glow { animation: coachPillGlow 1.2s ease-in-out infinite; }
+
 @keyframes coachCatGlow {
   0%, 100% { filter: drop-shadow(0 0 2px #ffd875); }
   50% { filter: drop-shadow(0 0 5px #ffd875) drop-shadow(0 0 10px #ffd875); }
@@ -8508,15 +8430,15 @@ html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 17px
 .home-gramophone svg { position: absolute; inset: 0; }
 /* 稱號、羈絆、墨丸對話：跟勾玉牌同一種墨框 */
 .home-rank-badge, button.home-rank-badge { border-left: 0; padding-left: 0; font-size: 15px; }
-.home-rank-badge .rank-tag { padding: 1px 5px; border: 2px solid var(--inkk); border-radius: 0; background: #c83c32; color: #fff6e6; font-size: 11px; }
-.cat-bond-pill, .home-cat-bubble {
+
+.home-cat-bubble {
   border: 4px solid transparent;
   border-image: url(assets/ink/line.webp) 20 / 4px stretch;
   border-radius: 0;
   background: #2d3459 padding-box;
   backdrop-filter: none;
 }
-.cat-bond-pill { padding: 3px 8px; font-family: var(--hand); font-size: 13px; }
+
 .home-cat-bubble, .has-home-coach .home-cat-bubble { background: #faf1d8 padding-box; color: #17100d; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4); }
 .home-cat-bubble::after { display: none; content: none; }
 /* 主頁兩張札 */
@@ -8572,7 +8494,7 @@ html[data-lang="ja"] #homeModeRow .fb-stamp:not(.inked) { right: 14px; width: au
 .rank-help { position: relative; width: 26px; height: 26px; padding: 0; border: 2px solid var(--inkk); background: #d9a53c; color: var(--inkk); font: 700 14px/1 var(--hand); cursor: pointer; }
 .rank-help::after { content: ''; position: absolute; inset: -9px; }
 .rank-how { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-bottom: 6px; padding: 5px 7px; border: 1.5px dashed var(--inkk); font-size: 12.5px; }
-.rank-how.hidden { display: none; }
+
 .rank-how b { color: #b8232c; }
 .rank-tier { font: 700 15px var(--hand); padding: 4px 7px; }
 /* =========================================================
@@ -8706,16 +8628,11 @@ html[data-lang="en"] .cat-cols .decor-h { min-height: 0; }
 .home-screen .home-rank-group::before { left: 14px; }
 .home-screen .home-rank-group::after { right: 14px; }
 .home-screen .home-rank-badge, .home-screen button.home-rank-badge { min-height: 32px; padding: 0; color: #17100d; font-size: 16px; text-shadow: none; }
-.home-screen .home-rank-badge .rank-tag { display: none; }
+
 .home-screen .home-magatama-pill { padding: 0 0 0 9px; border: 0; border-left: 2px solid rgba(23, 16, 13, 0.3); border-image: none; background: none; color: #17100d; box-shadow: none; font-family: var(--hand); font-size: 17px; font-weight: 700; }
-.home-stage .home-cat-tray { position: absolute; left: 34px; bottom: -6px; z-index: 3; }
-.home-stage .home-cat-tray:has(#catFeedPop:not(.hidden)) { z-index: 30; }
-.home-stage:has(#catFeedPop:not(.hidden)) { z-index: 40; }
-.home-stage .cat-bond-pill { gap: 4px; padding: 0 6px; line-height: 1.3; background: #f1ead8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box; color: #17100d; font-size: 14px; white-space: nowrap; }
-.home-stage .cat-bond-pill b { color: #a52a22; }
-.home-stage .cat-bond-pill::before { content: ''; position: absolute; inset: -8px -6px; } /* 放大點擊範圍 */
+
 .home-stage .cat-buff-dot { color: #12806c; }
-.home-stage .cat-feed-pop { top: auto; bottom: calc(100% + 6px); left: -22px; }
+
 html[data-lang="en"] .home-screen button.home-rank-badge { font-size: 14px; line-height: 1.1; white-space: normal; text-align: left; }
 #shrineOverlay .shop-cat-preview { flex: none; }
 #shrineOverlay .scm-row b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -9578,49 +9495,6 @@ html, body {
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
 }
-.omikuji-card {
-  max-width: 320px;
-  text-align: center;
-}
-.omikuji-body {
-  padding: 10px 6px 14px;
-}
-.omikuji-rank {
-  display: inline-block;
-  padding: 6px 20px;
-  margin-bottom: 10px;
-  border: 2px solid #b8232c;
-  border-radius: 6px;
-  color: #b8232c;
-  background: rgba(184, 35, 44, 0.08);
-  font-family: var(--serif);
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-}
-.omikuji-poem {
-  margin: 0 0 10px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #3a2a1a;
-}
-.omikuji-reward {
-  padding: 7px 10px;
-  margin-bottom: 10px;
-  border-radius: 8px;
-  background: rgba(184, 35, 44, 0.1);
-  color: #8f1d24;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-.omikuji-cat {
-  margin: 0;
-  font-size: 12.5px;
-  color: #5c4938;
-}
-.omikuji-ok-btn {
-  width: 100%;
-}
 
 /* 7. Board Sumimaru Eager & Celebrate */
 .board-sumimaru.sumi-eager {
@@ -9720,17 +9594,6 @@ html, body {
   color: #fff6dc;
   font-size: 12px;
   text-align: center;
-}
-
-/* 7. Bond Attitude Line */
-.cfp-mood {
-  margin: 6px 0 4px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(233, 196, 106, 0.12);
-  color: #ffe29a;
-  font-size: 11px;
-  line-height: 1.4;
 }
 
 /* =========================================================
@@ -9907,22 +9770,6 @@ html[data-lang="en"] .home-trophies .trophy-cap { writing-mode: horizontal-tb; w
   .home-trophy-btn, .home-trophy-btn.is-swing { animation: none; }
 }
 
-/* 御神籤彈窗：方角墨框，不用圓角色塊 */
-.omikuji-rank {
-  border: 3px solid transparent;
-  border-image: url(assets/ink/line_red.webp) 20 / 3px stretch;
-  border-radius: 0;
-  background: transparent;
-  color: #a52a22;
-}
-.omikuji-reward {
-  border-radius: 0;
-  border-top: 1.5px dashed rgba(23, 16, 13, 0.35);
-  border-bottom: 1.5px dashed rgba(23, 16, 13, 0.35);
-  background: transparent;
-  color: #a52a22;
-}
-
 /* 設定裡的墨丸稱呼：亮紙面上的輸入格 */
 .name-input {
   border: 2px solid var(--inkk, #07080f);
@@ -9934,57 +9781,7 @@ html[data-lang="en"] .home-trophies .trophy-cap { writing-mode: horizontal-tb; w
 }
 .name-input::placeholder { color: rgba(23, 16, 13, 0.4); }
 
-/* 羈絆面板的態度：亮紙面上看得清楚 */
-.cfp-mood {
-  border-radius: 0;
-  border-left: 3px solid #c83c32;
-  background: rgba(23, 16, 13, 0.06);
-  color: #4a3626;
-}
-
-/* 御神籤彈窗：跟雲端存檔同一套明亮線稿（木框＋木板標題＋和紙內頁） */
 #omikujiOverlay { padding: 8px; }
-#omikujiOverlay .omikuji-card {
-  --inkk: #17100d;
-  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
-  width: min(320px, 92vw);
-  max-height: none;
-  height: auto;
-  border: 13px solid transparent;
-  border-image: url(assets/ink/frame_lt.webp?v=3) 30 / 13px stretch;
-  border-radius: 0;
-  background: #976a40 url(assets/ink/wall_lt.webp?v=3) 50% 0 / cover padding-box;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-}
-#omikujiOverlay .modal-header { border: 0; border-radius: 0; background: #8c5f37 url(assets/ink/plank_lt.webp?v=3) 50% 50% / 100% 100%; box-shadow: none; }
-#omikujiOverlay .modal-header::after { display: none; }
-#omikujiOverlay .modal-header h2 { font-family: var(--hand); font-size: 21px; font-weight: 700; color: #faf1d8; text-shadow: none; }
-#omikujiOverlay .seal-close,
-#omikujiOverlay .omikuji-body,
-#omikujiOverlay .omikuji-ok-btn {
-  border: 5px solid transparent !important;
-  border-image: url(assets/ink/line.webp) 20 / 5px stretch !important;
-  border-radius: 0 !important;
-  background-clip: padding-box !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-}
-#omikujiOverlay .seal-close { background: #c83c32 padding-box !important; transform: rotate(3deg); }
-#omikujiOverlay .omikuji-body { margin: 12px 10px 0; padding: 14px 10px 12px; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box !important; }
-#omikujiOverlay .omikuji-rank { font-family: var(--hand); }
-#omikujiOverlay .omikuji-poem { font-family: var(--hand); font-size: 15px; color: var(--inkk); }
-#omikujiOverlay .omikuji-cat { color: #55432f; }
-#omikujiOverlay .omikuji-ok-btn {
-  width: calc(100% - 20px);
-  min-height: 46px;
-  margin: 10px;
-  background: #c83c32 padding-box !important;
-  color: #fff6e6 !important;
-  font-family: var(--hand);
-  font-size: 16px;
-  font-weight: 700;
-}
-#omikujiOverlay .omikuji-ok-btn::before, #omikujiOverlay .omikuji-ok-btn::after { display: none; }
 
 /* 指路：跟道具鈕同一種金底墨字；指路圈用暖金虛線，不用青色 */
 .tool-chip.guide-chip { color: var(--inkk, #07080f); }
@@ -10259,7 +10056,7 @@ html:not([data-lang="en"]):not([data-lang="ja"]) .home-perch .home-omikuji-btn {
 .home-perch .home-cat-gift { left: auto; right: 78px; bottom: 0; width: 40px; height: 36px; padding: 0; border: 0; border-image: none; background: none; }
 .home-perch .home-cat-gift svg { display: block; width: 100%; height: 100%; }
 .home-perch .home-cat-gift::after { content: ''; position: absolute; inset: -6px -4px; } /* 放大點擊範圍 */
-.home-stage .home-cat-tray { left: 2px; bottom: 2px; }
+
 #homeModeRow .fb-stamp:not(.inked) { background: #faf1d8; }
 @media (max-height: 700px) {
   .home-counter .home-gramophone { width: 58px; }
@@ -10385,3 +10182,59 @@ html[data-lang="en"] #homeModeRow .daily-btn { height: 82px; }
 }
 .cat-replies button:first-child { background: #c83c32; color: #fff6e6; }
 .cat-replies button:focus-visible { outline: 3px solid #f2c14e; }
+
+/* =========================================================
+   2026-12-20：抽籤只留一張籤與圖示獎勵；墨丸併進左上稱號面板
+   ========================================================= */
+#omikujiOverlay { padding: 8px; }
+#omikujiOverlay .omikuji-card {
+  --inkk: #17100d;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; width: 268px; max-height: none; height: auto; padding: 16px 12px 12px;
+  border: 13px solid transparent; border-image: url(assets/ink/frame_lt.webp?v=3) 30 / 13px stretch; border-radius: 0;
+  background: #976a40 url(assets/ink/wall_lt.webp?v=3) 50% 0 / cover padding-box; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+.omikuji-slip { display: grid; place-items: center; width: 112px; height: 224px; padding-top: 30px; background: url(assets/ink/tag.webp) 0 0 / 100% 100%; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.45)); transform-origin: 50% 0; }
+.overlay.open .omikuji-slip { animation: omikujiDrop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes omikujiDrop { from { transform: translateY(-40px) rotate(-7deg); opacity: 0; } }
+.omikuji-rank { color: #a52a22; font: 700 60px/1.12 "LXGW WenKai TC", "DFKai-SB", var(--font-serif); writing-mode: vertical-rl; white-space: nowrap; }
+html[data-lang="en"] .omikuji-rank { font-size: 22px; }
+.omikuji-reward { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 8px 6px; border: 2.5px solid #17100d; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: #17100d; font: 700 18px/1.3 var(--hand); }
+.omikuji-reward span { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.omikuji-reward em { font-style: normal; }
+.omikuji-reward b { color: #a52a22; }
+.omikuji-reward svg { width: 22px; height: 22px; }
+.omikuji-reward img { width: 26px; height: 28px; }
+#omikujiOverlay .omikuji-ok-btn {
+  width: 100%; min-height: 48px; margin: 0; border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; border-radius: 0;
+  background: #c83c32 padding-box; box-shadow: none; color: #fff6e6; font: 700 18px var(--hand); text-shadow: none;
+}
+#omikujiOverlay .omikuji-ok-btn::before, #omikujiOverlay .omikuji-ok-btn::after { display: none; }
+
+.rank-cat { position: relative; flex: none; width: 26px; height: 28px; }
+.rank-cat img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.home-screen .rank-cat .cat-buff-dot { position: absolute; right: -5px; top: -6px; color: #12806c; font-size: 14px; font-style: normal; line-height: 1; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+.home-rank-badge.coach-glow { animation: coachPillGlow 1.2s ease-in-out infinite; }
+.rank-more.hidden, .rank-snacks.hidden, .cat-buff-dot.hidden { display: none; }
+.home-rank-popover { width: 262px; }
+.rank-prog { margin: 0; }
+.rank-prog > img, .rank-cat-row > img { flex: none; width: 34px; height: 36px; object-fit: contain; }
+.rank-more { margin: 8px 0 0; }
+.rank-more .rank-how { margin-bottom: 6px; }
+.rank-cat-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed rgba(23, 16, 13, 0.4); }
+.rank-cat-main { flex: 1; min-width: 0; }
+.rank-cat-main .rank-bar { display: block; }
+.rank-cat-t { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 2px; font: 700 15px/1.2 var(--hand); }
+.rank-cat-t span { white-space: nowrap; }
+.rank-buff { display: flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 8px; background: #39507f; color: #fff6e6; font: 700 13px/1.3 var(--hand); }
+.rank-buff i { font-style: normal; }
+.rank-snacks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.rank-snack { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 2px 4px; border: 2.5px solid #17100d; border-radius: 0; background: #e3d2ae; color: #17100d; font: 700 15px var(--hand); cursor: pointer; }
+.rank-snack.is-owned { background: #c83c32; color: #fff6e6; }
+.rank-snack > img { width: 34px; height: 34px; object-fit: contain; }
+.rank-snack > span { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.rank-snack em { font-style: normal; }
+.rank-snack .magatama-val { color: inherit; }
+.rank-snack:focus-visible { outline: 3px solid #f2c14e; }
+.cat-pet-float.is-gain { display: flex; align-items: center; gap: 4px; color: #fff3c4; font: 700 26px var(--hand); white-space: nowrap; animation-duration: 1.8s; }
+.cat-pet-float.is-gain svg { width: 26px; height: 26px; }
+@media (prefers-reduced-motion: reduce) { .overlay.open .omikuji-slip { animation: none; } }

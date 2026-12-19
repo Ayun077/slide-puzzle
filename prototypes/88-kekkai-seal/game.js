@@ -270,17 +270,12 @@
   const homeOmikujiBtn = document.getElementById('homeOmikujiBtn');
   const omikujiOverlay = document.getElementById('omikujiOverlay');
   const omikujiRank = document.getElementById('omikujiRank');
-  const omikujiPoem = document.getElementById('omikujiPoem');
   const omikujiReward = document.getElementById('omikujiReward');
-  const omikujiCat = document.getElementById('omikujiCat');
-  const closeOmikujiBtn = document.getElementById('closeOmikujiBtn');
   const omikujiOkBtn = document.getElementById('omikujiOkBtn');
   const guideBtn = document.getElementById('guideBtn');
   const playerNameInput = document.getElementById('playerNameInput');
   const savePlayerNameBtn = document.getElementById('savePlayerNameBtn');
-  const homeCatTray = document.getElementById('homeCatTray');
-  const catBondPill = document.getElementById('catBondPill');
-  const catFeedPop = document.getElementById('catFeedPop');
+  const catBuffDot = document.getElementById('catBuffDot');
   const homeCaseTitle = document.getElementById('homeCaseTitle');
   const homeCaseProg = document.getElementById('homeCaseProg');
   const homeNextGoal = document.getElementById('homeNextGoal');
@@ -6190,32 +6185,60 @@
     const bestNight = meta.endless.best || 0;
     const score = sealed * 2 + shrineLv * 2 + Math.floor(bestNight / 3);
     const cur = getRankTitle();
-    // 只留進度條與位階表；分數怎麼來收進「？」
     const next = RANK_TIERS.find((t) => t.score > score);
     const pct = next ? Math.round((score / next.score) * 100) : 100;
+    const info = getCatBondInfo();
+    const today = getCatBondToday();
+    const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
+    // 平常只有兩條進度與點心；算分、位階表、今日上限都收進「？」
     homeRankPopover.innerHTML = `
-      <div class="rank-prog"><span class="rank-bar"><i style="width:${pct}%"></i></span><b>${next ? `${score}／${next.score}` : score}</b><button class="rank-help" type="button" aria-label="分數怎麼來" aria-expanded="false">？</button></div>
-      <div class="rank-how hidden"><span>封印一隻妖怪</span><b>+2</b><span>古社修繕一級</span><b>+2</b><span>夜巡最高每 3 夜</span><b>+1</b></div>
-      ${RANK_TIERS.map((t) => `<div class="rank-tier${t.title === cur ? ' cur' : ''}"><span>${t.title}</span><span>${t.score}</span></div>`).join('')}`;
-    const help = homeRankPopover.querySelector('.rank-help');
-    help.addEventListener('click', () => {
-      const closed = homeRankPopover.querySelector('.rank-how').classList.toggle('hidden');
-      help.setAttribute('aria-expanded', String(!closed));
+      <div class="rank-prog"><img src="assets/ink/ic_stamp.webp" alt="" /><span class="rank-bar"><i style="width:${pct}%"></i></span><b>${next ? `${score}／${next.score}` : score}</b><button class="rank-help" type="button" aria-label="分數怎麼來" aria-expanded="${rankHelpOpen}">？</button></div>
+      <div class="rank-more${rankHelpOpen ? '' : ' hidden'}">
+        <div class="rank-how"><span>封印一隻妖怪</span><b>+2</b><span>古社修繕一級</span><b>+2</b><span>夜巡最高每 3 夜</span><b>+1</b></div>
+        ${RANK_TIERS.map((t) => `<div class="rank-tier${t.title === cur ? ' cur' : ''}"><span>${t.title}</span><span>${t.score}</span></div>`).join('')}
+      </div>
+      <div class="rank-cat-row">
+        <img src="assets/sumi_sprites/head_peek.webp" alt="墨丸" />
+        <div class="rank-cat-main">
+          <div class="rank-cat-t"><b>${info.title}</b><span>${info.nextMin ? `${info.bond}／${info.nextMin}` : 'MAX'}</span></div>
+          <span class="rank-bar"><i style="width:${info.pct}%"></i></span>
+        </div>
+      </div>
+      ${info.nextMin ? `<div class="rank-more rank-how${rankHelpOpen ? '' : ' hidden'}"><span>今天摸墨丸</span><b>${today.pet}／${CAT_BOND_DAILY.pet}</b><span>今天餵點心</span><b>${today.feed}／${CAT_BOND_DAILY.feed}</b><span>今天的委託</span><b>${today.play}／${CAT_BOND_DAILY.play}</b></div>` : ''}
+      ${buff ? `<div class="rank-buff"><i>✦</i><span>${buff.name}</span></div>` : ''}
+      <div class="rank-snacks${rankHelpOpen ? ' hidden' : ''}">${CAT_SNACKS.map((s) => {
+        const n = meta.items[s.id] || 0;
+        return `<button type="button" class="rank-snack${n ? ' is-owned' : ''}" data-snack="${s.id}" aria-label="${s.name}">${SUMI_SNACK_SVGS[s.id]}<span>${n ? `<em>餵</em><b>×${n}</b>` : magatamaHtml(s.cost)}</span></button>`;
+      }).join('')}</div>`;
+  }
+  let rankHelpOpen = false;
+  if (homeRankPopover) {
+    homeRankPopover.addEventListener('click', (e) => {
+      e.stopPropagation(); // 重畫後按鈕已不在面板裡，別讓外面誤判成點到別處
+      if (e.target.closest('.rank-help')) {
+        rankHelpOpen = !rankHelpOpen;
+        renderRankPopover();
+        return;
+      }
+      const btn = e.target.closest('[data-snack]');
+      if (!btn) return;
+      setActivePopover(null); // 收起面板，才看得到墨丸的反應
+      if (meta.items[btn.dataset.snack] > 0) { feedSumimaru(btn.dataset.snack); return; }
+      // 沒有存貨：帶去商店的墨丸分頁
+      shopTab = 'sumimaru';
+      shopTry = null;
+      renderShrineModal();
+      shrineOverlay.classList.add('open');
     });
   }
-  // 主頁浮動視窗互斥控制（稱號／留聲機／設定／餵食墨丸）
+  // 主頁浮動視窗互斥控制（稱號與墨丸／留聲機／設定）
   let activePopover = null;
   function setActivePopover(id) {
     activePopover = id || null;
     if (homeRankPopover) {
       const open = activePopover === 'rank';
-      if (open) renderRankPopover();
+      if (open) { rankHelpOpen = false; renderRankPopover(); }
       homeRankPopover.classList.toggle('hidden', !open);
-    }
-    if (catFeedPop) {
-      const open = activePopover === 'catFeed';
-      if (open) renderCatFeedPop();
-      catFeedPop.classList.toggle('hidden', !open);
     }
     const recPop = document.getElementById('homeRecordPop');
     if (recPop) {
@@ -6234,7 +6257,7 @@
     if (!activePopover) return;
     const recPop = document.getElementById('homeRecordPop');
     const gramBtn = document.getElementById('homeGramophone');
-    const inAny = [homeRankPopover, homeRankTitle, catFeedPop, catBondPill, recPop, gramBtn, homeSettings, homeGearBtn]
+    const inAny = [homeRankPopover, homeRankTitle, recPop, gramBtn, homeSettings, homeGearBtn]
       .some((el) => el && el.contains(e.target));
     if (!inAny) setActivePopover(null);
   });
@@ -6242,6 +6265,7 @@
   if (homeRankTitle && homeRankPopover) {
     homeRankTitle.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (homeCoachActive() && homeCoachStep === 1) endHomeCoach();
       setActivePopover(activePopover === 'rank' ? null : 'rank');
     });
   }
@@ -6403,11 +6427,11 @@
       const bonus = 12 + Math.floor(Math.random() * 9);
       meta.magatama += bonus;
       saveMeta();
+      spawnCatFloatIcon(`${MAGATAMA_SVG}+${bonus}`, homeCatGift, 'is-gain'); // 包袱收起來之前先量位置
       updateHomeUI();
       if (Audio && Audio.playHint) Audio.playHint();
       setSumimaruMood('happy', 1200, 'home');
-      spawnCatFloatIcon('+✦', homeCatGift);
-      showHomeCatLine(`「哼，剛才在巷口撿到這幾顆勾玉（+${bonus}），拿去買罐頭……不對，拿去充公用！」`);
+      showHomeCatLine('「巷口撿的。收著。」');
     });
   }
 
@@ -6515,38 +6539,23 @@
   }
 
   // ---------- 6. 每日百鬼御神籤 ----------
+  // 籤上只有大字，獎勵用圖示加數字
   const OMIKUJI_POOL = [
-    {
-      rank: '大吉', buff: 'magaBoost', magatama: 15,
-      poem: '月朗風清，紅線一牽即合。',
-      reward: '即時獲得 勾玉 +15｜今日首場結案勾玉 +25%',
-      cat: '「大吉！快摸摸本貓的肉球沾沾喜氣！」'
-    },
-    {
-      rank: '中吉', buff: 'extraHint', magatama: 10,
-      poem: '紙燈引路，迷霧自散三分。',
-      reward: '即時獲得 勾玉 +10｜今日免費多 1 次天眼通',
-      cat: '「中吉也不錯，今天解謎手感應該挺順喔。」'
-    },
-    {
-      rank: '吉', buff: 'extraHint', magatama: 8,
-      poem: '夜巡平穩，按步就班自能收妖。',
-      reward: '即時獲得 勾玉 +8｜今日免費多 1 次天眼通',
-      cat: '「平平安安就是吉，慢慢推別心急。」'
-    },
-    {
-      rank: '小吉', buff: 'bond', magatama: 8, bond: 2,
-      poem: '微風拂鈴，小妖皆躲在暗處打盹。',
-      reward: '即時獲得 勾玉 +8｜墨丸羈絆 +2',
-      cat: '「小吉的話……剛好適合多摸本貓兩下！」'
-    },
-    {
-      rank: '凶', buff: 'shio', magatama: 0, shio: 1,
-      poem: '黑霧壓簷，行夜當慎防偽符。',
-      reward: '獲得 淨鹽 ×1（驅邪壓驚）',
-      cat: '「抽到凶了！別怕，本貓多塞你一包淨鹽壓壓驚。」'
-    }
+    { rank: '大吉', buff: 'magaBoost', magatama: 15 },
+    { rank: '中吉', buff: 'extraHint', magatama: 10 },
+    { rank: '吉', buff: 'extraHint', magatama: 8 },
+    { rank: '小吉', buff: 'bond', magatama: 8, bond: 2 },
+    { rank: '凶', buff: 'shio', magatama: 0, shio: 1 }
   ];
+  function omikujiRewardHtml(pick) {
+    const out = [];
+    if (pick.magatama) out.push(`${MAGATAMA_SVG}<b>+${pick.magatama}</b>`);
+    if (pick.buff === 'magaBoost') out.push(`<em>今日首場</em>${MAGATAMA_SVG}<b>+25%</b>`);
+    if (pick.buff === 'extraHint') out.push('<em>天眼通</em><b>+1</b>');
+    if (pick.bond) out.push(`<img src="assets/sumi_sprites/head_peek.webp" alt="羈絆" /><b>+${pick.bond}</b>`);
+    if (pick.shio) out.push(`<em>淨鹽</em><b>+${pick.shio}</b>`);
+    return out.map((x) => `<span>${x}</span>`).join('');
+  }
 
   function updateHomeOmikujiBtn() {
     if (!homeOmikujiBtn) return;
@@ -6568,13 +6577,10 @@
       updateHomeUI();
       if (Audio && Audio.playHint) Audio.playHint();
       if (omikujiRank) omikujiRank.textContent = pick.rank;
-      if (omikujiPoem) omikujiPoem.textContent = pick.poem;
-      if (omikujiReward) omikujiReward.textContent = pick.reward;
-      if (omikujiCat) omikujiCat.textContent = personalizeCatText(pick.cat);
+      if (omikujiReward) omikujiReward.innerHTML = omikujiRewardHtml(pick);
       if (omikujiOverlay) omikujiOverlay.classList.add('open');
     });
   }
-  if (closeOmikujiBtn) closeOmikujiBtn.addEventListener('click', () => omikujiOverlay && omikujiOverlay.classList.remove('open'));
   if (omikujiOkBtn) omikujiOkBtn.addEventListener('click', () => omikujiOverlay && omikujiOverlay.classList.remove('open'));
   if (omikujiOverlay) omikujiOverlay.addEventListener('click', (e) => { if (e.target === omikujiOverlay) omikujiOverlay.classList.remove('open'); });
 
@@ -6696,44 +6702,23 @@
     showHomeCatLine(pool[homeCatCursor]);
   }
 
-  function spawnCatFloatIcon(txt, targetEl) {
+  function spawnCatFloatIcon(html, targetEl, cls = '') {
     const stage = homeCaseCat && homeCaseCat.parentElement;
     if (!stage || !targetEl) return;
     const sr = stage.getBoundingClientRect();
     const tr = targetEl.getBoundingClientRect();
     const el = document.createElement('span');
-    el.className = 'cat-pet-float';
-    el.textContent = txt;
+    el.className = `cat-pet-float ${cls}`;
+    el.innerHTML = html;
     el.style.left = `${(tr.left - sr.left + tr.width * 0.5).toFixed(1)}px`;
     el.style.top = `${(tr.top - sr.top + 8).toFixed(1)}px`;
     stage.appendChild(el);
-    setTimeout(() => el.remove(), 950);
+    setTimeout(() => el.remove(), cls ? 1900 : 950);
   }
 
   function updateCatTrayUI() {
-    if (!catBondPill) return;
-    const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
-    catBondPill.innerHTML = `<span>墨丸</span>${buff ? `<span class="cat-buff-dot" title="${buff.name}">✦</span>` : ''}`;
-  }
-
-  function renderCatFeedPop() {
-    if (!catFeedPop) return;
-    const info = getCatBondInfo();
-    const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
-    const today = getCatBondToday();
-    const ownedSnacks = CAT_SNACKS.filter((s) => (meta.items[s.id] || 0) > 0);
-    catFeedPop.innerHTML = `
-      <div class="cfp-head"><b>墨丸羈絆 Lv.${info.lv}・${info.title}</b><span>${info.nextMin ? `${info.bond}/${info.nextMin}` : 'MAX'}</span></div>
-      <div class="cfp-bar"><i style="width:${info.pct}%"></i></div>
-      <div class="cfp-mood">${info.lv >= 5 ? '✦ 態度：完全信任（連尾巴都能輕摸）' : (info.lv >= 3 ? '✦ 態度：卸下心防（摸頭會呼嚕、肚皮不咬人）' : '✦ 態度：嘴硬傲嬌（升至 Lv.3 會開始呼嚕）')}</div>
-      ${info.nextMin ? `<div class="cfp-daily">今日：撫摸 ${today.pet}/${CAT_BOND_DAILY.pet}・零食 ${today.feed}/${CAT_BOND_DAILY.feed}・委託 ${today.play}/${CAT_BOND_DAILY.play}</div>` : ''}
-      ${buff ? `<div class="cfp-buff">✦ 加持中：${buff.name}</div>` : ''}
-      <div class="cfp-snacks">
-        ${ownedSnacks.length
-          ? ownedSnacks.map((s) => `<button type="button" class="cfp-btn" data-feed-snack="${s.id}"><span>${s.name} ×${meta.items[s.id]}</span><small>${s.buffName}</small></button>`).join('')
-          : '<div class="cfp-empty">背包裡沒有零食了，去事務所「墨丸」分頁買一點吧！</div>'}
-      </div>
-      <button type="button" class="cfp-shop-go" id="cfpGoShopBtn">前往墨丸商店 →</button>`;
+    if (!catBuffDot) return;
+    catBuffDot.classList.toggle('hidden', !(meta.cat && meta.cat.buff && meta.cat.buff.left > 0));
   }
 
   function feedSumimaru(snackId, fromShop = false) {
@@ -6757,7 +6742,6 @@
       triggerHomeCatPokeJump();
     }
     updateCatTrayUI();
-    renderCatFeedPop();
     return true;
   }
 
@@ -6786,10 +6770,10 @@
     homeCoach.classList.toggle('hidden', !on);
     homeScreen.classList.toggle('has-home-coach', on);
     homeCaseCat.classList.toggle('coach-glow', on && homeCoachStep === 0);
-    catBondPill.classList.toggle('coach-glow', on && homeCoachStep === 1);
+    homeRankTitle.classList.toggle('coach-glow', on && homeCoachStep === 1);
     if (on) homeCoachMsg.textContent = homeCoachStep === 0
       ? '點我一下看看。摸頭、戳肚子、碰尾巴，反應都不一樣。'
-      : '摸我、餵我零食，羈絆就會升級。點我腳邊發亮的名牌看看。';
+      : '摸我、餵我零食，羈絆就會升級。點左上發亮的名牌看看。';
   }
   function endHomeCoach() {
     homeCoachStep = 0;
@@ -6807,29 +6791,6 @@
     document.getElementById('homeCoachSkip').addEventListener('click', (e) => {
       e.stopPropagation();
       endHomeCoach();
-    });
-  }
-
-  if (catBondPill && catFeedPop) {
-    catBondPill.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (homeCoachActive() && homeCoachStep === 1) endHomeCoach();
-      setActivePopover(activePopover === 'catFeed' ? null : 'catFeed');
-    });
-    catFeedPop.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const feedBtn = e.target.closest('[data-feed-snack]');
-      if (feedBtn) {
-        feedSumimaru(feedBtn.dataset.feedSnack, false);
-        return;
-      }
-      if (e.target.closest('#cfpGoShopBtn')) {
-        setActivePopover(null);
-        shopTab = 'sumimaru';
-        shopTry = null;
-        renderShrineModal();
-        shrineOverlay.classList.add('open');
-      }
     });
   }
 
@@ -9170,7 +9131,7 @@
       let stageTeasing = false;
       let lastHeadPetAt = 0;
       homeStageEl.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button, .home-record-pop, .cat-feed-pop')) return;
+        if (e.target.closest('button, .home-record-pop')) return;
         stageTeasing = true;
         setSumimaruMood('curious', 1600, 'home');
       }, { passive: true });
@@ -9936,7 +9897,6 @@
       if (homeCoach && !homeCoach.classList.contains('hidden')) {
         homeCoach.classList.toggle('align-right', x + cw * 0.5 < sw * 0.5);
       }
-      // 名牌固定釘在左下層板邊，不跟著墨丸跑（2026-12-18）
     }
 
     function step(now) {
