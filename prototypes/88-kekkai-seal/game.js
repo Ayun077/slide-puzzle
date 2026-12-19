@@ -1398,7 +1398,7 @@
     stageSubtitle.classList.toggle('hidden', !showSubtitle);
 
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
-      catDialogueText.textContent = lvl.catLine;
+      catDialogueText.textContent = catSpeech(lvl.catLine);
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
     } else if (isEndlessMode && endlessRun && endlessRun.partner && endlessRun.partner.id === 'nekomata' && !endlessRun.night.odd && !endlessRun.night.grid) {
@@ -1406,27 +1406,27 @@
         '貓又：「哥哥，今晚的燈給我點。」／墨丸：「走慢點，會滑。……本貓是說燈。」',
         '貓又：「哥哥，左邊巷子有味道。」／墨丸：「本貓早就聞到了。……妳跟緊。」'
       ];
-      catDialogueText.textContent = banter[endlessRun.stage % banter.length];
+      catDialogueText.textContent = catSpeech(banter[endlessRun.stage % banter.length]);
       catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (isEndlessMode && endlessRun.night.odd && !endlessRun.night.grid) {
       const odd = Night.ODD_BY_ID[endlessRun.night.odd];
-      catDialogueText.textContent = `「${odd.name}：${odd.desc}。」`;
+      catDialogueText.textContent = catSpeech(`「${odd.name}：${odd.desc}。」`);
       catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (isBlindCast() && !seenFlag(BLIND_SEEN_KEY)) {
       setFlag(BLIND_SEEN_KEY);
-      catDialogueText.textContent = '「這裡沒人先幫你對答案，按下『結界發動』才知道對不對。按之前自己數一遍。」';
+      catDialogueText.textContent = catSpeech('「這裡沒人先幫你對答案，按下『結界發動』才知道對不對。按之前自己數一遍。」');
       catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (isDailyMode && meta.daily.lastDate !== getTodayKey() && !localStorage.getItem(SEAL_SEEN_KEY)) {
       // 第一次玩計分版每日急件：說明朱印怎麼算
       localStorage.setItem(SEAL_SEEN_KEY, '1');
-      catDialogueText.textContent = '「每日急件改成蓋朱印了。發動失敗、用天眼通都算一次失誤：零失誤三枚，兩次以內兩枚，再多就一枚。只算今天第一次封印，退出重來也照樣記帳喔。」';
+      catDialogueText.textContent = catSpeech('「每日急件改成蓋朱印了。發動失敗、用天眼通都算一次失誤：零失誤三枚，兩次以內兩枚，再多就一枚。只算今天第一次封印，退出重來也照樣記帳喔。」');
       catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (!isDailyMode && !isEndlessMode && !isDrill() && ((lvl.chapter === 4) || (lvl.yokai && ['kasa', 'mokugyo', 'kotofurunushi', 'ungaikyo', 'chochin', 'bakezori', 'kameosa'].includes(lvl.yokai.id)))) {
       const eraLines = [
         '「七十年前連這東西都還算新的，現在怎麼全變成付喪神了……」',
         '「老物件住久了就會長出脾氣，這點倒是七十年都沒變。」'
       ];
-      catDialogueText.textContent = eraLines[(lvl.id || 0) % eraLines.length];
+      catDialogueText.textContent = catSpeech(eraLines[(lvl.id || 0) % eraLines.length]);
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
     } else {
@@ -3893,7 +3893,7 @@
           : '「連錯兩次了吧？看符紙下面的小點：空的是還缺線，紅的是太多。」',
         '「卡住的話就用『天眼通』嘛，本貓才不會笑你。」'
       ];
-      catDialogueText.textContent = comfort[(missCount - 2) % comfort.length];
+      catDialogueText.textContent = catSpeech(comfort[(missCount - 2) % comfort.length]);
       catDialogueBar.classList.remove('hidden', 'collapsed');
     }
   });
@@ -4264,7 +4264,10 @@
     const other = target === globalToast ? hintToast : globalToast;
     if (other) other.classList.remove('visible');
     if (target) {
-      target.textContent = finalMsg;
+      // 墨丸的話：泡泡後面探出牠的頭；系統提示維持和紙條
+      const byCat = /^墨丸：|^「[^「」]*」$/.test(finalMsg);
+      target.classList.toggle('is-cat', byCat);
+      target.textContent = byCat ? catSpeech(finalMsg) : finalMsg;
       target.classList.add('visible');
     }
     if (hintTimer) clearTimeout(hintTimer);
@@ -4494,7 +4497,7 @@
     if (shareDailyBtn) shareDailyBtn.classList.toggle('hidden', !isDailyMode);
 
     if (lvl.catWinLine && !isDailyMode && !isEndlessMode) {
-      catDialogueText.textContent = lvl.catWinLine;
+      catDialogueText.textContent = catSpeech(lvl.catWinLine);
       catDialogueBar.classList.remove('hidden', 'collapsed');
     }
 
@@ -4577,19 +4580,19 @@
     boardWrap.querySelectorAll('.board-cat-say').forEach((n) => n.remove());
     const el = document.createElement('div');
     el.className = 'board-cat-say';
-    el.textContent = text.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
+    el.textContent = catSpeech(text);
     boardWrap.appendChild(el);
     // 泡泡尖角對準墨丸頭頂；左右夾在盤面內
     const bw = el.offsetWidth;
     const bh = el.offsetHeight;
     const cx = sp.x - wr.left;
     const left = Math.max(4, Math.min(wr.width - bw - 4, cx - bw / 2));
-    let top = sp.y - wr.top - bh - 10;
+    let top = sp.y - wr.top - bh - 13;
     const below = top < 2;
     if (below) top = sp.y - wr.top + CELL * ctm.a * 0.8;
     el.style.left = `${left.toFixed(1)}px`;
     el.style.top = `${top.toFixed(1)}px`;
-    el.style.setProperty('--tail-x', `${Math.max(14, Math.min(bw - 14, cx - left)).toFixed(1)}px`);
+    el.style.setProperty('--tail-x', `${Math.max(36, Math.min(bw - 36, cx - left)).toFixed(1)}px`);
     el.classList.toggle('below', below);
     const catG = boardSvg.querySelector('.board-sumimaru');
     if (catG) {
@@ -6326,11 +6329,23 @@
 
   let homeCatBubbleTimer = null;
   let homeCatLineAt = 0; // 上一次開口的時間
+  /** 墨丸說的話放進泡泡：先翻譯，再拿掉整句外面的引號，標點後可以換行 */
+  function catSpeech(line) {
+    if (!line) return '';
+    let said = window.KekkaiI18n ? window.KekkaiI18n.tr(line) || line : line;
+    said = said.replace(/^(墨丸：|Sumimaru: )/, '');
+    // 整句包在一對引號裡才拿掉；裡面還有「妖術名」之類的引號就照留
+    const raw = line.replace(/^墨丸：/, '');
+    let depth = 0;
+    const wrapped = raw[0] === '「' && [...raw].findIndex((ch) => (depth += ch === '「' ? 1 : ch === '」' ? -1 : 0) === 0) === [...raw].length - 1;
+    if (wrapped && /^[「\x22]/.test(said) && /[」\x22]$/.test(said)) said = said.slice(1, -1);
+    return said.replace(/([，。！？、…」])(?=[^，。！？、…」：）])/g, '$1\u200b');
+  }
+
   /** replies：[{ t: 玩家的回話, then: 墨丸接的話或要做的事 }]，最多兩個 */
   function showHomeCatLine(line, replies = null) {
     if (!homeCatBubble || !line) return;
-    const personalized = personalizeCatText(line);
-    homeCatBubble.textContent = personalized.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
+    homeCatBubble.textContent = catSpeech(personalizeCatText(line));
     homeCatBubble.classList.toggle('has-replies', !!replies);
     if (replies) {
       const row = document.createElement('span');
@@ -7354,7 +7369,6 @@
         pet.lastMoveAt = now;
         try { homeCaseCat.setPointerCapture(e.pointerId); } catch (err) { /* 沒有就算了 */ }
         setSumimaruMood('happy', 0, 'home');
-        if (Audio.startPurr) Audio.startPurr();
         if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
         meta.cat.pets = (meta.cat.pets || 0) + 1;
         addCatBond(1, 'pet');
@@ -7380,7 +7394,6 @@
       pet = null;
       if (!p.on) return;
       suppressCatClickUntil = performance.now() + 450;
-      if (Audio.stopPurr) Audio.stopPurr();
       setSumimaruMood(p.settled ? null : 'happy', p.settled ? 0 : 700, 'home');
       homeCatPet('end');
     };
@@ -9644,10 +9657,8 @@
           cls: 'is-rubbing',
           onStart: () => {
             setSumimaruMood('happy', 2600, 'home');
-            if (Audio.startPurr) Audio.startPurr();
-            triggerHaptic([8, 70, 8, 70, 8, 70, 8]);
+                triggerHaptic([8, 70, 8, 70, 8, 70, 8]);
           },
-          onEnd: () => { if (Audio.stopPurr) Audio.stopPurr(); },
           next: opts.next
         });
         return true;
@@ -9873,12 +9884,14 @@
         const bh = homeCatBubble.offsetHeight || 48;
         const headCenterX = x + cw * (dir === 1 ? 0.38 : 0.62);
         const catTopFromBottom = -y + ch;
+        const aside = y <= 14 && catTopFromBottom + bh + 34 > sh; // 上面放不下，改放身旁（沒有尖角）
+        homeCatBubble.classList.toggle('is-aside', aside);
         let bLeft;
         let bBottom;
         if (y > 14) {
           bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
-          bBottom = catTopFromBottom + 6;
-        } else if (catTopFromBottom + bh + 10 > sh) {
+          bBottom = catTopFromBottom + 16;
+        } else if (aside) {
           // 若在上方會頂出舞台（遮到標題），改放墨丸身旁
           const placeLeft = x + cw * 0.5 > sw * 0.5;
           bLeft = placeLeft
@@ -9887,9 +9900,9 @@
           bBottom = Math.max(10, Math.min(sh - bh - 4, catTopFromBottom - bh * 0.65));
         } else {
           bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
-          bBottom = Math.max(4, Math.min(sh - bh - 4, catTopFromBottom + 6));
+          bBottom = Math.max(4, Math.min(sh - bh - 4, catTopFromBottom + 16));
         }
-        const tailX = Math.max(18, Math.min(bw - 18, headCenterX - bLeft));
+        const tailX = Math.max(38, Math.min(bw - 38, headCenterX - bLeft));
         homeCatBubble.style.left = `${bLeft.toFixed(1)}px`;
         homeCatBubble.style.bottom = `${bBottom.toFixed(1)}px`;
         homeCatBubble.style.setProperty('--tail-x', `${tailX.toFixed(1)}px`);

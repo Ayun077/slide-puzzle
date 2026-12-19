@@ -383,41 +383,6 @@
       P.play(ctx, this.sfxGain, zone || 'head');
     }
 
-    /** 滑動撫摸墨丸：呼嚕聲在 purr-sfx.js，startPurr／stopPurr 成對使用 */
-    startPurr() {
-      const ctx = this.ensureContext();
-      const P = typeof window !== 'undefined' ? window.KekkaiPurrSfx : null;
-      if (!ctx || !P || this._purr) return;
-      if (!this._purrBuf) {
-        const data = P.render(ctx.sampleRate);
-        this._purrBuf = ctx.createBuffer(1, data.length, ctx.sampleRate);
-        this._purrBuf.getChannelData(0).set(data);
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = this._purrBuf;
-      src.loop = true;
-      const out = ctx.createGain();
-      const now = ctx.currentTime;
-      out.gain.setValueAtTime(0.0001, now);
-      out.gain.exponentialRampToValueAtTime(0.32, now + 0.3);
-      src.connect(out).connect(this.sfxGain);
-      src.start(now);
-      this._purr = { src, out };
-    }
-
-    stopPurr() {
-      const p = this._purr;
-      if (!p) return;
-      this._purr = null;
-      const ctx = this.ctx;
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      p.out.gain.cancelScheduledValues(now);
-      p.out.gain.setValueAtTime(Math.max(0.0001, p.out.gain.value), now);
-      p.out.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
-      p.src.stop(now + 0.32);
-    }
-
     /** Low muted taiko thud */
     playError() {
       const ctx = this.ensureContext();
