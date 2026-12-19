@@ -904,6 +904,9 @@ const TarotArt = (() => {
 
   function getCardArtSVG(caseId) {
     const wood = window.WoodcutArt;
+    // 有第一段版畫的案子，牌面就用那張：只畫動手前的樣子，不會先洩漏結局
+    const scene = wood && wood.render(caseId, "step1", { tall: true });
+    if (scene) return scene;
     const own = wood && wood.renderCard(caseId);
     if (own) return own;
     const fn = ART_MAP[caseId];
