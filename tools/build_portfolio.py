@@ -118,6 +118,7 @@ def main() -> None:
         "./prototypes/87-darwin-almanac/": "./games/darwin-codex/",
         "./prototypes/88-kekkai-seal/": "./games/kekkai-seal/",
         "./prototypes/block-camp-play/": "./games/block-camp/",
+        "./prototypes/shared/": "./games/shared/",
     }
     for old, new in replacements.items():
         html = html.replace(old, new)
