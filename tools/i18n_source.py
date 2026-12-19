@@ -1709,7 +1709,7 @@ T = {
     "「%s」全區完成！": ("\"%s\" cleared!", "「%s」制覇！", "¡«%s» completada!"),
     "出發去露營！": ("Off to camp!", "キャンプに出発！", "¡A acampar!"),
     "你背著帳篷，來到山腳下的營地。\n營地旁有一間空蕩蕩的小木屋，就當作這趟旅程的基地吧。": ("You hike to a campsite at the foot of the mountain, tent on your back.\nThere's an empty little cabin next to it. It'll be your base for the trip.", "テントを背負って、山のふもとのキャンプ場にやってきました。\nそばにはからっぽの小さな小屋。ここを旅の拠点にしよう。", "Llegas con la tienda a la espalda a un campamento al pie de la montaña.\nAl lado hay una cabaña vacía: será tu base durante el viaje."),
-    "營地四周散落著神奇的木頭方塊。\n把它們一塊塊拆開，就會拼出藏在裡面的像素畫，還能換到金幣和露營用品。\n拆完一區，就沿著地圖往下一個營地出發！": ("Magic wooden blocks are scattered around the camp.\nTake them apart one by one to reveal the pixel picture inside, and earn coins and camping gear.\nClear an area, then follow the map to the next camp!", "キャンプ場のまわりには不思議な木のブロックが散らばっています。\nひとつずつ外すと中にかくれたドット絵があらわれ、コインやキャンプ道具ももらえます。\nエリアをクリアしたら、地図をたどって次のキャンプ場へ出発！", "Alrededor del campamento hay bloques de madera mágicos.\nDesármalos uno a uno para descubrir el dibujo pixelado que esconden y gana monedas y equipo de acampada.\n¡Completa una zona y sigue el mapa hasta el siguiente campamento!"),
+    "營地四周散落著神奇的木頭方塊，\n聽說是一位愛露營的木匠刻的。\n把它們一塊塊拆開，就會拼出藏在裡面的像素畫，還能換到金幣和露營用品。\n拆完一區，就沿著地圖往下一個營地出發！": ("Magic wooden blocks are scattered around the camp.\nThey say a carpenter who loves camping carved them.\nTake them apart one by one to reveal the pixel picture inside, and earn coins and camping gear.\nClear an area, then follow the map to the next camp!", "キャンプ場のまわりには不思議な木のブロックが散らばっています。\nキャンプ好きの木工さんが彫ったらしい。\nひとつずつ外すと中にかくれたドット絵があらわれ、コインやキャンプ道具ももらえます。\nエリアをクリアしたら、地図をたどって次のキャンプ場へ出発！", "Alrededor del campamento hay bloques de madera mágicos.\nDicen que los talló un carpintero que adora acampar.\nDesármalos uno a uno para descubrir el dibujo pixelado que esconden y gana monedas y equipo de acampada.\n¡Completa una zona y sigue el mapa hasta el siguiente campamento!"),
     "我的營地 ›": ("My camp ›", "マイキャンプ ›", "Mi campamento ›"),
     "回營地": ("Back to camp", "キャンプへ", "Al campamento"),
     "採收 %d": ("Harvest %d", "収穫 %d", "Cosechar %d"),
@@ -2038,6 +2038,23 @@ T = {
     "營地的小東西熟了，今日訪客也在門口等你喔！": ("Camp harvest is ready and today's visitor is waiting at the gate!", "キャンプの収穫ができて、今日の訪問者が待ってるよ！", "¡La cosecha está lista y el visitante de hoy te espera!"),
     "這關有點難，送你免費提示一次，頭目倒數也多 2 秒！": ("Tricky level! Here's 1 free hint and +2s on the boss timer!", "ちょっと難しいね！ヒント1回とボス時間+2秒プレゼント！", "Nivel difícil: ¡1 pista gratis y +2 s al reloj del jefe!"),
     "新手禮包 50% OFF・含移除廣告": ("Starter Pack 50% OFF · No Ads", "初心者パック 50% OFF・広告なし", "Pack inicio 50% OFF · Sin anuncios"),
+    # ---------- 森林木匠（2026-12-19） ----------
+    "森林木匠": ("Forest Carpenter", "森の木工さん", "Carpintero del bosque"),
+    "蘋果是我刻的第一塊。\n有點歪，別笑。": ("The apple was my first carving.\nA bit crooked. Don't laugh.", "リンゴは最初に彫ったんだ。\n曲がってるけど、笑わないでね。", "La manzana fue mi primera talla.\nEstá torcida, no te rías."),
+    "刺蝟說不像牠。\n刻了三次還是不像。": ("Hedgehog says it isn't him.\nThree tries, still no good.", "ハリネズミが「似てない」って。\n3回彫っても似てなかった。", "El erizo dice que no se parece.\nTres intentos, y nada."),
+    "今天什麼都沒刻，\n吃了三支冰棒。": ("Carved nothing today.\nAte three ice pops.", "今日は何も彫らずに、\nアイスを3本食べた。", "Hoy no tallé nada.\nMe comí tres polos."),
+    "山上好冷。\n營火留給你，記得添柴。": ("It's cold up here.\nThe fire's yours. Add wood!", "山の上は寒いね。\n焚き火はあげる。薪を足してね。", "Qué frío hace aquí arriba.\nTe dejo el fuego. ¡Échale leña!"),
+    "你真的走到這裡啦！\n轉過頭來。": ("You really made it here!\nNow turn around.", "本当にここまで来たんだね！\nうしろを見てごらん。", "¡De verdad has llegado!\nAhora date la vuelta."),
+    "這一路我刻了好多東西，\n就差這一幅。": ("I've carved so much along the way.\nThis is the last one.", "ここまでたくさん彫ったけど、\nあとはこの一枚だけ。", "He tallado mucho por el camino.\nSolo me faltaba esta."),
+    "坐吧，水快開了。": ("Have a seat. The water's almost ready.", "座って。もうすぐお湯がわくよ。", "Siéntate, el agua está casi lista."),
+    "木匠的方塊": ("Carpenter's Block", "木工さんのブロック", "Bloque del carpintero"),
+    "刻的是你的營地": ("A carving of your camp", "きみのキャンプが彫ってある", "Tu campamento, tallado"),
+    "下一站：%s": ("Next stop: %s", "次は：%s", "Próxima parada: %s"),
+    "轉過頭": ("Turn around", "ふり返る", "Darse la vuelta"),
+    "擺到營地": ("Place it in camp", "キャンプに飾る", "Ponerlo en el campamento"),
+    "商店可以領養新夥伴": ("New pals to adopt in the shop", "ショップで新しいなかまを迎えよう", "Nuevos amigos para adoptar en la tienda"),
+    "繼續往前走": ("Keep walking", "先へ進む", "Seguir adelante"),
+    "主線走完才拿得到": ("Finish the main trail", "メインクリアで入手", "Completa la ruta principal"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

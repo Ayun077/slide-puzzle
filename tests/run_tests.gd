@@ -102,6 +102,7 @@ func _init() -> void:
 	_run("關卡排行：用時減連消加分、只列前 10 名", _test_chain_rank)
 	_run("手遊邏輯健檢：原子存檔、托盤旗標、訪客、無限續玩", _test_mobile_audit)
 	_run("成長與手感升級：連勝保底、評分引導、推播、自動收尾、首購提示", _test_growth_polish)
+	_run("森林木匠：木牌、結局、方塊擺飾、翻譯", _test_carpenter)
 	_run("試玩回饋 12-17：托盤提示、斷行、星星獎勵、家具小圖", _test_playtest_1217)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -2792,6 +2793,59 @@ func _gd_files(dir: String, out: Array[String]) -> void:
 			out.append(dir.path_join(f))
 	for sub in DirAccess.get_directories_at(dir):
 		_gd_files(dir.path_join(sub), out)
+
+
+## 2026-12-19：森林木匠（每個主題一張木牌、最後一區接結局、送營地擺飾）
+func _test_carpenter() -> void:
+	var CP = load("res://scripts/core/carpenter.gd")
+	var TH = load("res://scripts/core/themes.gd")
+	var CI = load("res://scripts/core/cabin_items.gd")
+	var ids := []
+	var two := true
+	for t in TH.count():
+		var id := String(TH.info(t)["id"])
+		ids.append(id)
+		two = two and CP.SIGNS.has(id) and String(CP.SIGNS.get(id, "")).split("\n").size() == 2
+	check(two, "每個主題都有木牌、剛好兩句")
+	check(CP.pending([], ids, [false, false, false, false, false]) == -1, "還沒全區完成不跳木牌")
+	check(CP.pending([], ids, [true, false, false, false, false]) == 0, "第一區完成看第一張木牌")
+	check(CP.pending(["region_town"], ids, [true, false, false, false, false]) == -1, "看過的木牌不再跳")
+	var all := ids.map(func(i: String) -> String: return "region_" + i)
+	var done := [true, true, true, true, true]
+	check(CP.pending(all, ids, done) == 4, "改版前就全破的存檔補看最後一張木牌和結局")
+	var s := SaveStore.new()
+	s.data["seen_intro"].append_array(all)
+	CP.finish(s)
+	CP.finish(s)
+	check(s.owns("carpenter_block") and s.data["cabin"].count("carpenter_block") == 1, "結局送一個木匠的方塊，不會重複")
+	check(CP.pending(s.data["seen_intro"], ids, done) == -1, "看過結局就不再跳")
+	# 每區最後一關過關後直接帶去看木牌，不會被「下一關」跳過
+	var s2 := SaveStore.new()
+	for lv in range(1, 20):
+		s2.mark_cleared("a", lv, 3)
+	check(not CP.due_after(s2, 19) and not CP.due_after(s2, 20), "整區還沒過完不帶去看木牌")
+	s2.mark_cleared("a", 20, 3)
+	check(CP.due_after(s2, 20) and not CP.due_after(s2, 19), "第 20 關過了就帶去看木牌")
+	s2.data["seen_intro"].append("region_town")
+	check(not CP.due_after(s2, 20), "看過木牌，重玩第 20 關照常是下一關")
+	for lv in range(21, 101):
+		s2.mark_cleared("a", lv, 3)
+	s2.data["seen_intro"].append("region_castle")
+	check(CP.due_after(s2, 100), "第 100 關過了、還沒看結局就帶去看")
+	CP.finish(s2)
+	check(not CP.due_after(s2, 100), "看過結局不再帶去")
+	var it: Dictionary = CI.find("carpenter_block")
+	check(String(it["area"]) == "out" and CI.source(it) == "story" and load("res://scripts/ui/pixel_deco.gd").has("carpenter_block"), "方塊是營地擺飾、不能用金幣買、有像素圖")
+	var texts: Array = [CP.NAME, CP.ENDING_GIFT, CP.ENDING_GIFT_DESC, "下一站：%s", "轉過頭", "擺到營地", "商店可以領養新夥伴", "繼續往前走", "主線走完才拿得到"]
+	texts.append_array(CP.SIGNS.values())
+	texts.append_array(CP.ENDING)
+	for lang in ["en", "ja", "es", "cn", "ko"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
+		var bad := []
+		for x in texts:
+			if not d.has(x) or String(x).count("\n") != String(d.get(x, "")).count("\n"):
+				bad.append(String(x).left(10))
+		check(bad.is_empty(), "%s 木匠的字都有翻、行數一樣（缺：%s）" % [lang, ", ".join(bad)])
 
 
 ## 2026-11-26：開場故事三頁、解鎖新功能說明卡（主選單）

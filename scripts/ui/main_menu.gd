@@ -31,6 +31,7 @@ const AdventurePages = preload("res://scripts/ui/adventure_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
 const HomeStyle = preload("res://scripts/ui/home_style.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
+const Carpenter = preload("res://scripts/core/carpenter.gd")
 const CloudSave = preload("res://scripts/core/cloud_save.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Onboarding = preload("res://scripts/core/onboarding.gd")
@@ -866,7 +867,7 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	# 傳說家具不能用金幣買：寫出從哪裡拿（以前祭典家具會顯示「0 金幣」按了沒反應）
 	var src := CabinItems.source(it)
 	var fish_only := src != ""
-	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證獎勵", "code": "兌換碼限定", "iap": "贊助包限定"}
+	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證獎勵", "code": "兌換碼限定", "iap": "贊助包限定", "story": "主線走完才拿得到"}
 	var btxt := tr("已擺放") if owned else ((tr(String(how[src])) if fish_only else ""))
 	var b := Ui.button(btxt, Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can and not fish_only else Ui.PANEL))
 	if not owned and not fish_only:  # 2026-12-08：價格用金幣圖示＋數字，不寫「金幣／monedas」
@@ -2882,31 +2883,68 @@ func show_map(mode: String = "") -> void:
 		scroll.scroll_vertical = int(maxf(0.0, focus_y - 300.0))
 
 
-## 剛全區完成的區域：在地圖上跳一次獎勵說明（存檔 seen_intro "region_<id>"）
+## 剛全區完成的區域：看一次森林木匠的木牌（含這一區的獎勵，存檔 seen_intro "region_<id>"）；最後一區的木牌後面接結局
 func _region_reward_popup(wm: Control) -> void:
 	if not SaveData.enabled or is_instance_valid(_dialog):
 		return
-	var st = SaveData.store
+	var ids := []
+	var done := []
 	for t in Themes.count():
-		var key := "region_" + String(Themes.info(t)["id"])
-		if key in st.data["seen_intro"] or not wm.region_done(t):
-			continue
-		st.data["seen_intro"].append(key)
-		SaveData.save_data()
-		var rw: Dictionary = wm.rewards(t)
-		var names := []
-		for b in rw["pets"]:
-			names.append(tr(String(b["name"])))
-		var body := tr("頭目夥伴可以在商店領養：%s") % "、".join(names)
-		for area in rw["scenes"]:
-			body += "
-" + tr("小木屋新風景：%s") % tr(wm._scene_name(String(area)))
-		if t + 1 < Themes.count():
-			body += "
-" + tr("下一區「%s」開放了！") % tr(String(Themes.info(t + 1)["name"]))
-		Sfx.play("win")
-		_dialog = Ui.overlay(self, tr("「%s」全區完成！") % tr(String(Themes.info(t)["name"])), body, Ui.ACCENT, [[tr("知道了"), _close_dialog, Ui.ACCENT]])
+		ids.append(Themes.info(t)["id"])
+		done.append(wm.region_done(t))
+	var seen: Array = SaveData.store.data["seen_intro"]
+	var t := Carpenter.pending(seen, ids, done)
+	if t < 0:
 		return
+	if not ("region_" + String(ids[t])) in seen:
+		seen.append("region_" + String(ids[t]))
+		SaveData.save_data()
+	_carpenter_sign(t, wm.rewards(t))
+
+
+func _carpenter_sign(t: int, rw: Dictionary) -> void:
+	Sfx.play("win")
+	var last := t == Themes.count() - 1
+	var sc := _carpenter_scene("sign")
+	sc.theme_id = String(Themes.info(t)["id"])
+	sc.title = tr("「%s」全區完成！") % tr(String(Themes.info(t)["name"]))
+	sc.next_text = tr("轉過頭") if last else tr("下一站：%s") % tr(String(Themes.info(t + 1)["name"]))
+	for b in rw["pets"]:
+		sc.pets.append(String(b["kind"]))
+	var views := []
+	for area in rw["scenes"]:
+		views.append(tr(load("res://scripts/ui/world_map.gd")._scene_name(String(area))))
+	if not views.is_empty():
+		sc.notes.append(tr("小木屋新風景：%s") % "、".join(views))
+	sc.done.connect(func() -> void:
+		_close_dialog()
+		if last:
+			_carpenter_ending()
+		else:
+			_map_region = t + 1
+			show_map())
+	add_child(sc)
+	_dialog = sc
+
+
+func _carpenter_ending() -> void:
+	var sc := _carpenter_scene("ending")
+	sc.next_text = tr("擺到營地")
+	sc.done.connect(func() -> void:
+		Carpenter.finish(SaveData.store)
+		SaveData.save_data()
+		Sfx.play("win")
+		_close_dialog()
+		show_cabin("out"))
+	add_child(sc)
+	_dialog = sc
+
+
+func _carpenter_scene(kind: String) -> Control:
+	var sc: Control = load("res://scripts/ui/carpenter_scene.gd").new()
+	sc.mode = kind
+	sc.look = forest.my_look()
+	return sc
 
 
 func _map_tab(mode: String) -> void:

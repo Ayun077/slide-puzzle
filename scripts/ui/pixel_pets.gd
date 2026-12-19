@@ -299,6 +299,35 @@ const DRAGON := [
 	".....BB...BB......",
 ]
 
+## 2026-12-19 森林木匠：戴草帽、穿綠圍裙的熊（坐姿，正面）
+const BEAR := [
+	"..........YYYYYY..........",
+	"...BBB...YYYYYYYY...BBB...",
+	"..BBPPB..YYYYYYYY..BPPBB..",
+	"..BBPPB.RRRRRRRRRR.BPPBB..",
+	"..BBBYYYRRRRRRRRRRYYYBBB..",
+	".YYYYYYYYYYYYYYYYYYYYYYYY.",
+	"...yyyyyyyyyyyyyyyyyyyy...",
+	"...BBBBBBBBBBBBBBBBBBBB...",
+	"...BBBBwEBBBBBBBBwEBBBB...",
+	"...BBBBeeBBBBBBBBeeBBBB...",
+	"...BBCCBBLLLLLLLLBBCCBB...",
+	"...BBBBBLLLDDDDLLLBBBBB...",
+	"....BBBBLLLLDDLLLLBBBB....",
+	".....BBBBLLDLLDLLBBBB.....",
+	"......BBBBLLDDLLBBBB......",
+	"....bBBBGGBBBBBBGGBBBb....",
+	"...BBBBBGGGGGGGGGGBBBBB...",
+	"..BBBBBBGGGGGGGGGGBBBBBB..",
+	"..BBBbBBGGGGGGGGGGBBbBBB..",
+	"..BBBbBBGGGGGGGGGGBBbBBB..",
+	"..BBBBBBGGGGGGGGGGBBBBBB..",
+	"..bBBBBBGGGGGGGGGGBBBBBb..",
+	".BBBBBBBggggggggggBBBBBBB.",
+	"BLLLBBBBBBbbbbbbBBBBBBLLLB",
+	"BLLLBBBBB........BBBBBLLLB",
+	".BBBBBB............BBBBBB.",
+]
 const KINDS := {
 	"fox": {"rows": FOX, "step": FOX_STEP, "pal": {"B": "#ec8a3f", "b": "#c66a2c", "L": "#fff6ea", "P": "#f29a9a"}},
 	"rabbit": {"rows": RABBIT, "pal": {"B": "#f3ece0", "b": "#d9cfc0", "L": "#ffffff", "P": "#f4a6b8"}, "hop": true},
@@ -330,6 +359,7 @@ const KINDS := {
 	"bat": {"rows": BAT, "pal": {"B": "#6a5a8a", "b": "#4a3e66", "P": "#f29ab0", "E": "#ffd84a", "W": "#ffffff"}},
 	"deer": {"rows": DEER, "step": DEER_STEP, "pal": {"B": "#c08a56", "L": "#f6e2c4", "N": "#e8d4a0", "W": "#fff6d0"}},
 	"penguin": {"rows": PENGUIN, "pal": {"B": "#3f4660", "b": "#2a2f44", "W": "#fbfaf6"}},
+	"bear": {"rows": BEAR, "pal": {"B": "#a86c3e", "b": "#7d4c29", "L": "#f0cfa0", "P": "#e0a080", "Y": "#f5d67a", "y": "#c99a45", "R": "#c8483c", "G": "#5b9a62", "g": "#437a4c"}},
 	"dragon": {"rows": DRAGON, "pal": {"B": "#4fb06a", "b": "#9b6bd6", "L": "#f5d98a", "P": "#f29a9a"}},
 }
 

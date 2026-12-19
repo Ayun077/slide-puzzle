@@ -760,5 +760,7 @@ func _festival() -> void:
 		PS.put(img, "wishing_well", int(w * 0.645), int(h * 0.96), false, INK)
 	if _has("code_motorbike"):
 		PS.put(img, "motorbike", int(w * 0.385), int(h * 0.82), false, INK)
+	if _has("carpenter_block"):
+		PS.put(img, "carpenter_block", int(w * 0.24), int(h * 0.95), false, INK)
 	if _has("code_stone_grandpa"):
 		PS.put(img, "stone_grandpa", int(w * 0.53), int(h * 0.76), false, INK)

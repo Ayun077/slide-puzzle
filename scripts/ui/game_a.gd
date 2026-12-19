@@ -2256,7 +2256,9 @@ func _check_end() -> void:
 			if _coins > 0 and AdManager.can_offer_rewarded() and AdRules.level_offer_ok(level_no, _ad_due):
 				btns.append([AdRules.ad_label(tr("看廣告，金幣 ×2")), _double_coins, Ui.PANEL])  # 跟「重來／選關」同樣式，不搶眼
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
-			if level_no < LevelLib.count(proto):
+			if proto == "a" and load("res://scripts/core/carpenter.gd").due_after(SaveData.store, level_no):
+				btns.append([tr("繼續往前走"), _to_menu, Ui.ACCENT])  # 整區剛走完：回地圖看木匠的木牌，最後一區接結局（2026-12-19）
+			elif level_no < LevelLib.count(proto):
 				btns.append([tr("下一關"), _next, Ui.ACCENT])
 			# 2026-12-01 開發者同意：過關後只想「繼續玩」或「看看營地」→ 主線關卡的「選關」換成「回營地」（重來放最後）
 			if proto == "a" and Unlocks.is_open(SaveData.store, "cabin"):

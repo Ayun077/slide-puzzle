@@ -73,6 +73,8 @@ const ITEMS := [
 	# 兌換碼限定（code = true，2026-11-25）：兌換之前家具清單不顯示
 	{"id": "code_motorbike", "name": "打檔機車", "price": 0, "area": "out", "code": true},
 	{"id": "code_stone_grandpa", "name": "石頭爺爺", "price": 0, "area": "out", "code": true},
+	# 主線走完，森林木匠送的（story = true，2026-12-19）
+	{"id": "carpenter_block", "name": "木匠的方塊", "price": 0, "area": "out", "story": true},
 	# 開發者贊助包限定（iap = true，2026-11-26）：買之前家具清單不顯示
 	{"id": "dev_statue", "name": "開發者感謝雕像", "price": 0, "area": "in", "iap": true},
 ]
@@ -105,7 +107,7 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 
-## 拿不到金幣價格的家具從哪裡來：fish 釣魚、fest 祭典、exp 森林探險、pass 通行證、code 兌換碼、iap 贊助包；可以用金幣買的回傳 ""
+## 拿不到金幣價格的家具從哪裡來：fish 釣魚、fest 祭典、exp 森林探險、pass 通行證、code 兌換碼、iap 贊助包、story 主線走完；可以用金幣買的回傳 ""
 static func source(it: Dictionary) -> String:
 	if bool(it.get("code", false)):
 		return "code"
@@ -119,6 +121,8 @@ static func source(it: Dictionary) -> String:
 		return "exp"
 	if bool(it.get("pass", false)):
 		return "pass"
+	if bool(it.get("story", false)):
+		return "story"
 	return ""
 
 
