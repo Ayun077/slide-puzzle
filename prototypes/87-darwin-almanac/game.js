@@ -437,11 +437,7 @@ function applyI18nUI() {
     dom.endingHomeBtn.innerHTML = `${ic} ${I18N.t("endingNextBtn")}`;
   }
 
-  const histHead = document.querySelector(".history-box-head > span:first-child");
-  if (histHead) {
-    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("scroll") : "";
-    histHead.innerHTML = `${ic} ${I18N.t("historyBoxTitle")}`;
-  }
+  renderHistoryHead();
   if (dom.resetProgressBtn) dom.resetProgressBtn.textContent = I18N.t("resetProgress");
   if (dom.suitTabs) {
     dom.suitTabs.querySelectorAll("[data-suit]").forEach((btn) => {
@@ -1152,7 +1148,8 @@ function showNineEnding(fresh = false) {
   }
   state.currentEndingId = won ? realId : null;
 
-  const cat = won ? "winner" : "honorable";
+  const legend = won && real.category === "legend";
+  const cat = won ? (legend ? "legend" : "winner") : "honorable";
   SoundFX.playStamp(cat);
   dom.endingIdLabel.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}　${nine.place}`;
   dom.newUnlockPill.classList.toggle("hidden", !isNew);
@@ -1162,7 +1159,7 @@ function showNineEnding(fresh = false) {
   dom.endingPlate.classList.remove("is-card");
   dom.endingPlate.innerHTML = WoodcutArt.render(caseId, won ? "end" : "step2", { tall: true }) || "";
   dom.endingStamp.className = `rubber-stamp cat-${cat}`;
-  dom.endingStamp.textContent = won ? "正式得主" : "落選";
+  dom.endingStamp.textContent = won ? (legend ? "都市傳說" : "正式得主") : "落選";
   dom.endingTitle.textContent = ending.title;
   dom.endingOutcome.textContent = ending.text;
 
@@ -1178,6 +1175,7 @@ function showNineEnding(fresh = false) {
     dom.historyScience.textContent = history.science;
   }
   dom.historyBox.open = false;
+  renderHistoryHead();
   setNineEndingUI(!won);
   dom.endingUndoBtn.classList.add("hidden");
 
@@ -1186,6 +1184,16 @@ function showNineEnding(fresh = false) {
   dom.endingDossierCard.classList.add("is-stamping");
   dom.endingView.scrollTop = 0;
   switchView("ending");
+}
+
+// 「事件檔案」標題帶來源標籤；還沒查過來源的案子沿用「改編」
+function renderHistoryHead() {
+  const head = document.querySelector(".history-box-head > span:first-child");
+  if (!head || typeof I18N === "undefined") return;
+  const ending = ENDINGS[state.currentEndingId];
+  const source = ending && CASE_SOURCES[ending.caseId];
+  const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("scroll") : "";
+  head.innerHTML = `${ic} ${source ? I18N.t("historyBoxName") + I18N.t(`source_${source}`) : I18N.t("historyBoxTitle")}`;
 }
 
 // 還沒 2／2：史料與分享圖都會講出真相，先收起來
@@ -1276,6 +1284,7 @@ function showEnding(endingId) {
 
   dom.endingOutcome.textContent = ending.outcome;
 
+  renderHistoryHead();
   dom.historyYear.textContent = ending.history.location;
   dom.historyFact.textContent = ending.history.fact;
   dom.historyScience.textContent = ending.history.science;

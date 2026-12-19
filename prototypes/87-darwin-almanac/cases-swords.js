@@ -56,6 +56,7 @@ const SWORDS_ENDINGS = {
   E160: {
     id: "E160",
     tier: "reversed",
+    category: "legend",
     title: "逆位・空中的三千轉鋼刃",
     subtitle: "省下三千塊",
     cause: "將未熄火的輪式割草機抬至胸口高度橫向揮動。",

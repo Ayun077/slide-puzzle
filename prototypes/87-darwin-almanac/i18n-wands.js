@@ -52,7 +52,7 @@
               label: "100% Historical Sync",
               note: "You made the exact same call as the real-life subjects: checking a gas leak with a lighter."
             },
-            fact: "Real-world archives repeatedly record people running a lit lighter along gas pipes to see where a little flame pops up.",
+            fact: "News reports describe lighters igniting gas that had already filled a house; tracing the pipe with a flame is our adaptation.",
             science: "Gas Diffusion: In a still kitchen, gas pools low or inside cabinets. Testing for leaks with an open flame is lighting a match inside a powder keg."
           },
           "#73": {
@@ -112,7 +112,7 @@
               label: "歴史シンクロ率 100%",
               note: "実在の事例と同じ決断――ライターでガス漏れを確認した。"
             },
-            fact: "過去のアーカイブには「ガス管に沿ってライターの火を動かし、どこから小さな炎が出るか探した」実例が何度も記録されている。",
+            fact: "報道で見つかるのは、ガスが充満した家でライターを点けて爆発した例。「火で漏れを探す」部分は脚色。",
             science: "気体拡散：無風の台所ではガスが低い場所や戸棚内に滞留し、裸火での点検は火薬庫で点火するに等しい。"
           },
           "#73": {
@@ -175,7 +175,7 @@
               label: "100% Historical Sync",
               note: "You reenacted the exact move from the 2015 Maine party incident."
             },
-            fact: "A 22-year-old man drinking at a July 4th party in Maine lit a reloadable mortar tube on top of his head to entertain friends and died instantly from massive head trauma.",
+            fact: "At a July 4th party in Maine, a 22-year-old man who had been drinking put a mortar tube on his head. The firework went off and killed him instantly.",
             science: "Recoil & Blast Pressure: Expanding propellant gases inside the tube simultaneously hurl the shell upward and hammer the base downward."
           },
           "#76": {
@@ -235,7 +235,7 @@
               label: "歴史シンクロ率 100%",
               note: "2015年メイン州のパーティー当事者と完全に同じ行動をとった。"
             },
-            fact: "2015年7月4日、米国メイン州で飲酒中の22歳男性が仲間を笑わせようと大型打ち上げ花火の筒を頭頂に乗せて点火し、即死した。",
+            fact: "独立記念日のパーティーで飲酒した22歳の男性が打ち上げ花火の筒を頭に乗せ、爆発して即死した。",
             science: "反動と爆圧：筒内で瞬間膨張した高圧ガスは、玉を上へ飛ばすと同時に筒底を強烈に下へ叩き落とす。"
           },
           "#76": {
@@ -925,7 +925,7 @@
               label: "100% Historical Sync",
               note: "You made the exact mistake of real-world cases: pocketing a recently lit dud."
             },
-            fact: "Real records document people pocketing a firework they thought had fizzled out, only for the smoldering fuse to ignite the charge inside their pants.",
+            fact: "One report describes a man burned when sparks set off fireworks in his pocket; pocketing a supposed dud is our adaptation.",
             science: "Re-ignition: No visible flame doesn't mean the fuse is dead; an enclosed, warm pocket insulates and feeds the ember."
           },
           "#94": {
@@ -985,7 +985,7 @@
               label: "歴史シンクロ率 100%",
               note: "実在の事例と完全に同じ行動――点けたばかりで鳴らない花火をポケットに入れた。"
             },
-            fact: "点火した花火が消えたと思い込み、後で点けようとズボンのポケットにしまって爆発させた実例が記録されている。",
+            fact: "報道にあるのは、火花がポケットの花火に引火して火傷した例。「消えたと思ってしまった」部分は脚色。",
             science: "再燃：外から火が見えなくても消火したとは限らず、衣類のポケットの密閉と摩擦がむしろ保温・助燃環境を作ってしまう。"
           },
           "#94": {
@@ -1048,7 +1048,7 @@
               label: "100% Historical Sync",
               note: "You fell for the same winter myth as real drivers: 'flameless' means safe."
             },
-            fact: "Winter archives record drivers who knew not to use a lighter on frozen fuel lines, yet mistakenly believed an electric hairdryer had no ignition source.",
+            fact: "We found no matching report. A hairdryer shows no flame, but its heating coil runs hot enough to ignite fuel vapor.",
             science: "Electrical Ignition: Hairdryer coils reach hundreds of degrees Celsius while motor brushes spit sparks—more than enough to ignite gas vapor."
           },
           "#97": {
@@ -1108,7 +1108,7 @@
               label: "歴史シンクロ率 100%",
               note: "実在のオーナーと同じ誤算――ドライヤーなら裸火がないから安全と思い込んだ。"
             },
-            fact: "冬の事例では、凍結した燃料管にライターは厳禁と知りつつ「コンセント式のドライヤーなら火が出ない」と誤解して火災を起こすケースが多い。",
+            fact: "該当する報道は見つからなかった。ドライヤーに炎は見えないが、内部の電熱線は燃料蒸気に火をつけるほど熱い。",
             science: "電気機器の着火源：ドライヤー内部の電熱コイルは数百度に達し、モーター回転時にブラシ火花も飛ぶため、油気を容易に引火させる。"
           },
           "#97": {
@@ -1171,7 +1171,7 @@
               label: "100% Historical Sync",
               note: "You made the exact call of real-world cases: lighting a flame to see in a paint room."
             },
-            fact: "Real archives document homeowners and workers entering dark basements packed with paint and thinner, striking a match or lighter rather than fetching a torch.",
+            fact: "On record: solvent vapor in a basement reached a water heater's pilot light and ignited. Striking a lighter to see is our adaptation.",
             science: "Confined Flash Explosion: Unventilated thinner and spray-can fumes accumulate until a single spark triggers a catastrophic blast."
           },
           "#100": {
@@ -1231,7 +1231,7 @@
               label: "歴史シンクロ率 100%",
               note: "実在の事例と同じ決断――密閉された塗料倉庫で照明代わりに火を点けた。"
             },
-            fact: "塗料やシンナーが詰まった暗い地下室で探し物をする際、懐中電灯を取りに戻るのが面倒でライターやマッチを点けて爆発させた実例がある。",
+            fact: "記録にあるのは、地下室の溶剤蒸気が給湯器の種火に引火した事故。「ライターで照らした」部分は脚色。",
             science: "密閉空間爆燃：換気の悪い空間に溜まった溶剤蒸気は、裸火に触れると壊滅的な閃爆を引き起こす。"
           },
           "#100": {
@@ -1417,7 +1417,7 @@
               label: "100% Historical Sync",
               note: "You made the exact fatal call of real winter drivers: building a fire under the fuel tank."
             },
-            fact: "The Darwin archives record multiple drivers who lit fires directly under frozen fuel tanks or diesel lines to thaw them, detonating their vehicles.",
+            fact: "We found no matching report. Light a fire under a car and only a thin sheet of metal separates it from the fuel vapor.",
             science: "Thermal Rupture: Metal tanks conduct heat fast; even if liquid fuel is slushy, the headspace is packed with explosive vapor."
           },
           "#106": {
@@ -1477,7 +1477,7 @@
               label: "歴史シンクロ率 100%",
               note: "実在のドライバーと同じ決断――燃料タンクの下で予熱の火を焚いた。"
             },
-            fact: "ダーウィン・アーカイブには、凍った燃料タンクや軽油管を溶かそうとして車の下で焚き火をし、車両を爆発させた寒波事例が複数収録されている。",
+            fact: "該当する報道は見つからなかった。車の下で火を焚けば、炎と燃料蒸気を隔てるのは薄い鉄板一枚だけ。",
             science: "熱膨張爆発：金属タンクは熱伝導が速く、内部の液体が凍結・高粘度化していても上部空間は高濃度の可燃蒸気で満たされており、加熱即爆発となる。"
           },
           "#106": {
@@ -1663,7 +1663,7 @@
               label: "100% Historical Sync",
               note: "You made the same call as the real-life tinkerer: test-riding without upgrading brakes."
             },
-            fact: "A Darwin Honorable Mention records a man who strapped jet thrusters to a stock bicycle rack, accelerated out of control, and slammed into a wall.",
+            fact: "One report describes a man hurt riding a homemade rocket bike off a roof; failing to brake before a wall is our adaptation.",
             science: "Structural & Braking Mismatch: Ordinary bicycle frame resonance limits and tire grip are nowhere near jet-propulsion speeds."
           },
           "#112": {
@@ -1723,7 +1723,7 @@
               label: "歴史シンクロ率 100%",
               note: "実在の発明家と同じ選択――ブレーキを強化せずそのまま公道テストに出た。"
             },
-            fact: "ダーウィン賞名誉ノミネート事例では、自転車の荷台にジェット推進器を括り付けて試走した男性が加速後に止まれず壁に激突し重傷を負った。",
+            fact: "報道にあるのは、自作ロケット自転車で屋根から飛び出して負傷した例。「止まれず壁に激突」部分は脚色。",
             science: "構造と制動の破綻：一般自転車のフレーム共振限界とタイヤのグリップ力はジェット推進速度に全く耐えられない。"
           },
           "#112": {
