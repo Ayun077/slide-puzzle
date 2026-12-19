@@ -18,7 +18,7 @@ check(Math.max(...all.map(p => p.stageId)) <= 24, '全部名物第 25 關前就�
 check(new Set(all.map(p => p.stageId)).size === all.length, '一關最多一件');
 check(!a.hasArtifactHalf('imperial') && !load(0, { artifacts: ['art_ezochi'] }).hasArtifactHalf('imperial'), '一件還沒有加成');
 check(load(0, { artifacts: ['art_ezochi', 'art_shitamachi'] }).hasArtifactHalf('imperial'), '兩件先給第一項加成');
-const b = load(26, { artifacts: ['art_ezochi'], bestScores: { 18: 99999, 21: 100, 24: 160000 } });
+const b = load(26, { artifacts: ['art_ezochi'], bestScores: { 18: 9e6, 21: 100, 24: 9e6 } });
 check(b.save.artifacts.includes('art_shitamachi') && b.save.artifacts.includes('art_ginza'), '早就打過又夠分的關，名物補給');
 check(!b.save.artifacts.includes('art_asakusa'), '分數不夠的不補');
 process.exit(fail ? 1 : 0);

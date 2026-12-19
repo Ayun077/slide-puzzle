@@ -1300,6 +1300,18 @@ html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-si
   pointer-events: auto;
 }
 .tour-overlay.hidden { display: none; }
+/* 動手做的遮罩：點擊穿過去，只有「略過」接得到；提示改由卡片講，場上的木牌先收起來 */
+.tour-overlay.hands-on { z-index: 940; pointer-events: none; }
+.tour-overlay.hands-on .coach-mini-btn { pointer-events: auto; }
+.tour-overlay.hands-on .tour-spotlight { animation: handsOnPulse 1.1s ease-in-out infinite; }
+.tour-overlay.hands-on .tour-title { margin-bottom: 0; }
+.tour-overlay.hands-on .tour-body { margin: 5px 0 0; }
+.tour-body:empty { display: none; }
+.tour-top .coach-mini-btn.hidden { display: none; }
+.tour-top:has(.tour-tag:empty):has(.coach-mini-btn.hidden) { display: none; }
+.coach-masking .coach-banner { visibility: hidden; }
+@keyframes handsOnPulse { 50% { border-color: #fff6cf; outline: 4px solid rgba(253, 224, 71, 0.75); } }
+@media (prefers-reduced-motion: reduce) { .tour-overlay.hands-on .tour-spotlight { animation: none; } }
 .tour-spotlight {
   position: fixed;
   border-radius: 8px;

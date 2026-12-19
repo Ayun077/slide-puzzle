@@ -1,0 +1,22 @@
+// 遮罩導覽：文字齊全、舊存檔不會被一次轟炸、每個目標都真的存在
+// 用法：node sim/tour.test.mjs
+import { readFileSync } from 'node:fs';
+import { loadShowaHeadless } from './headless.mjs';
+const R = new URL('../', import.meta.url);
+const GAME = readFileSync(new URL('game.js', R), 'utf8'), HTML = readFileSync(new URL('index.html', R), 'utf8');
+const load = n => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: n > 0, playerName: 't', gems: 100, storySeen: { prologue: 1 }, clearedStages: [...Array(n).keys()] } });
+let bad = 0;
+const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
+const a = load(0);
+a.startStage(0, 'campaign', true);
+const all = a.HUB_TOURS.concat(a.RUN_TOURS), steps = all.flatMap(t => t.steps());
+ok(new Set(all.map(t => t.id)).size === all.length, '每段的代號不重複');
+ok(steps.every(s => s.title && s.title.length <= 18 && s.body.split('\n').every(x => x.length <= 24)), '標題 18 字內、說明一行 24 字內');
+ok(all.every(t => t.steps().length <= 4), '一段最多四步');
+ok(steps.every(s => (s.target.match(/[#.][\w-]+|data-\w+/g) || []).every(x => (GAME + HTML).replace(`target: '${s.target}'`, '').includes(x.replace(/^[#.]/, '').replace('data-mode', 'dataset.mode')))), '每個要亮的地方都存在');
+a.tourMigrate();
+ok(load(0).save.tours.length === 0, '新玩家全部都會講');
+const old = load(15);
+ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.includes('home') && !old.save.tours.includes('upgrades'), '舊存檔：基本操作不重教，各分頁還是會講一次');
+for (const s of a.ARTIFACT_SETS) for (const p of s.pieces) { const b = a.STAGES[p.stageId].bills.at(-1); ok(p.minScore > b * 1.25 && p.minScore < b * 1.45, `${p.name}：帳單 ${b} → 要 ${p.minScore}`); }
+process.exit(bad ? 1 : 0);
