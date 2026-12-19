@@ -119,6 +119,7 @@
 
   const guideModal = document.getElementById('guideModal');
   const guideCards = document.getElementById('guideCards');
+  const tourReplayBtn = document.getElementById('tourReplayBtn');
   const startPracticeBtn = document.getElementById('startPracticeBtn');
   const closeGuideBtn = document.getElementById('closeGuideBtn');
 
@@ -499,7 +500,7 @@
     '換':'换','救':'救','溝':'沟','重':'重','微':'微','調':'调','搖':'摇','帶':'带','築':'筑','地':'地'
   };
   // 上表沒列到的字（'繁簡繁簡…' 成對排列）；缺字會讓簡中畫面繁簡混雜
-  '惡恶撈捞癢痒謝谢蔥葱飯饭魚鱼鰻鳗噹当膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉嚇吓捨舍爐炉轎轿'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
+  '湊凑惡恶撈捞癢痒謝谢蔥葱飯饭魚鱼鰻鳗噹当膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉嚇吓捨舍爐炉轎轿'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
   function toHans(str) {
     return String(str).replace(/./g, ch => HANS_MAP[ch] || ch);
   }
@@ -2687,6 +2688,8 @@
     for (let i = 0; i < n; i++) { const k = keys[Math.floor(Math.random() * keys.length)]; inv[k] = (inv[k] || 0) + 1; }
   }
 
+  // 取得金額 minScore 不寫死：跟著那一關最後一波帳單走（見 ARTIFACT_OVER），改帳單時自動跟上
+  const ARTIFACT_OVER = 1.3;
   const ARTIFACT_SETS = [
     {
       id: 'folk',
@@ -2695,8 +2698,8 @@
       bonusDescJa: '玉の初値 +3・地域からくり現金 +20%',
       bonusDescEn: 'Permanent +3 ball value & +20% gimmick cash',
       pieces: [
-        { id: 'art_sakurajima',  stageId: 1,  minScore: 3400,  name: '櫻島熔岩印', nameJa: '桜島溶岩印',   nameEn: 'Sakurajima Seal' },
-        { id: 'art_itsukushima', stageId: 6,  minScore: 6200,  name: '嚴島朱漆鈴', nameJa: '厳島朱塗鈴',   nameEn: 'Itsukushima Bell' }
+        { id: 'art_sakurajima',  stageId: 1, name: '櫻島熔岩印', nameJa: '桜島溶岩印',   nameEn: 'Sakurajima Seal' },
+        { id: 'art_itsukushima', stageId: 6, name: '嚴島朱漆鈴', nameJa: '厳島朱塗鈴',   nameEn: 'Itsukushima Bell' }
       ]
     },
     {
@@ -2706,9 +2709,9 @@
       bonusDescJa: '毎局開幕釘抜き +1・大当り花弁 +1層',
       bonusDescEn: '+1 starting pull & +1 opening Tulip petal',
       pieces: [
-        { id: 'art_naruto',      stageId: 4,  minScore: 5000,  name: '鳴門漩渦貝', nameJa: '鳴門渦潮貝',   nameEn: 'Naruto Spiral Shell' },
-        { id: 'art_gion',        stageId: 10, minScore: 9000,  name: '祇園金箔扇', nameJa: '祇園金箔扇',   nameEn: 'Gion Gold Fan' },
-        { id: 'art_hakone',      stageId: 14, minScore: 18500, name: '箱根寄木箱', nameJa: '箱根寄木小箱', nameEn: 'Hakone Parquet Box' }
+        { id: 'art_naruto',      stageId: 4, name: '鳴門漩渦貝', nameJa: '鳴門渦潮貝',   nameEn: 'Naruto Spiral Shell' },
+        { id: 'art_gion',        stageId: 10, name: '祇園金箔扇', nameJa: '祇園金箔扇',   nameEn: 'Gion Gold Fan' },
+        { id: 'art_hakone',      stageId: 14, name: '箱根寄木箱', nameJa: '箱根寄木小箱', nameEn: 'Hakone Parquet Box' }
       ]
     },
     {
@@ -2718,10 +2721,10 @@
       bonusDescJa: '各波初回引き直し無料・クリア金塊 +15%',
       bonusDescEn: '1st draft reroll/wave free & +15% stage ingots',
       pieces: [
-        { id: 'art_ezochi',      stageId: 15, minScore: 14500, name: '蝦夷冰結晶', nameJa: '蝦夷氷晶',     nameEn: 'Ezo Ice Prism' },
-        { id: 'art_shitamachi',  stageId: 18, minScore: 17000, name: '下町懷中錶', nameJa: '下町懐中時計', nameEn: 'Shitamachi Pocket Watch' },
-        { id: 'art_asakusa',     stageId: 21, minScore: 31000, name: '淺草雷門燈', nameJa: '浅草雷門提灯', nameEn: 'Asakusa Lantern' },
-        { id: 'art_ginza',       stageId: 24, minScore: 45000, name: '銀座純金幣', nameJa: '銀座純金貨',   nameEn: 'Ginza Gold Sovereign' }
+        { id: 'art_ezochi',      stageId: 15, name: '蝦夷冰結晶', nameJa: '蝦夷氷晶',     nameEn: 'Ezo Ice Prism' },
+        { id: 'art_shitamachi',  stageId: 18, name: '下町懷中錶', nameJa: '下町懐中時計', nameEn: 'Shitamachi Pocket Watch' },
+        { id: 'art_asakusa',     stageId: 21, name: '淺草雷門燈', nameJa: '浅草雷門提灯', nameEn: 'Asakusa Lantern' },
+        { id: 'art_ginza',       stageId: 24, name: '銀座純金幣', nameJa: '銀座純金貨',   nameEn: 'Ginza Gold Sovereign' }
       ]
     }
   ];
@@ -3745,6 +3748,11 @@
     if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) / 50) * 50);
     if (STAGE_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = STAGE_BILLS[st.id].slice();
   });
+  // 名物：要比過關多賺三成，取兩位有效數字（無條件進位）
+  ARTIFACT_SETS.forEach(s => s.pieces.forEach(p => {
+    const v = STAGES.find(st => st.id === p.stageId).bills.slice(-1)[0] * ARTIFACT_OVER, u = 10 ** (Math.floor(Math.log10(v)) - 1);
+    p.minScore = Math.ceil(v / u - 1e-9) * u;
+  }));
 
   function isChapterUnlocked(chIdx) {
     if (chIdx <= 0) return true;
@@ -3913,15 +3921,18 @@
     const soul = f || !featureOn('soul') ? null : Object.keys(SOULS).find(id => soulOwned(id) && !(save.soulSeen || []).includes(id));
     const login = loginBonusDue();
     const review = reviewDue();
-    if (!f && !soul && !login && !review) return;
+    const tour = hubTourDue();
+    if (!f && !soul && !login && !review && !tour) return;
     if (run || hubView.classList.contains('hidden')) return;
     // 有別的視窗（新國解禁、劇情、結算）開著就等它關掉再跳
-    if (storyOpen || document.querySelector('.modal:not(.hidden)')) {
+    if (storyOpen || tourOpen() || document.querySelector('.modal:not(.hidden)')) {
       if (featureRetry++ < 60) setTimeout(featureAnnounce, 800);
       return;
     }
     featureRetry = 0;
+    if (tour && tour.id === 'home') { startHubTour(tour); return; } // 第一次回店面：先講主線怎麼走
     if (login) { openLoginBonus(); return; } // 先蓋章，蓋完回主頁再跳新功能卡
+    if (tour && !f && !soul) { startHubTour(tour); return; }
     if (review && !f && !soul) { askReview(); return; } // 評分排最後，不跟新功能卡搶
     if (soul) {
       save.soulSeen = [...(save.soulSeen || []), soul];
@@ -6747,7 +6758,7 @@
     if (guideModal) {
       const h = guideModal.querySelector('h2');
       if (h) h.textContent = L('怎麼玩', '遊び方', 'How to Play');
-      if (startPracticeBtn) startPracticeBtn.textContent = L('到第壹關練習', '第1台で練習', 'Practice Stage 1');
+      if (startPracticeBtn) startPracticeBtn.textContent = L('去練習', '練習する', 'Practice');
       if (closeGuideBtn) closeGuideBtn.textContent = L('關閉', '閉じる', 'Close');
     }
     if (closeMusicBtn) closeMusicBtn.textContent = L('關閉', '閉じる', 'Close');
@@ -6816,6 +6827,7 @@
 
   function renderHub() {
     featureMigrate();
+    tourMigrate();
     setTimeout(() => { if (!run && !hubView.classList.contains('hidden')) patronFinale(() => { if (!run) featureAnnounce(); }); }, 700);
     stopParlorDemo();
     ensureDailyFresh();
@@ -7320,7 +7332,7 @@
                 ${bi ? `<dt>${T(bi, 'tag')}</dt><dd>${T(bi, 'desc')}</dd>` : ''}
                 <dt>${L('帳單', '請求', 'Bills')}</dt><dd>${st.bills.map(b => `$${b}`).join(' → ')}</dd>
                 <dt>${L('獎金', '賞金', 'Reward')}</dt><dd><i class="pu ingot"></i>${cleared ? repeatEst : st.reward}</dd>
-                ${artDrop ? `<dt>${L('名物', '名物', 'Keepsake')}</dt><dd>${T(artDrop.piece, 'name')} ${hasArt ? '✓' : `$${artDrop.piece.minScore}`}</dd>` : ''}
+                ${artDrop ? `<dt>${L('名物', '名物', 'Keepsake')}</dt><dd>${T(artDrop.piece, 'name')} ${hasArt ? '✓' : `$${artDrop.piece.minScore.toLocaleString('en-US')}`}</dd>` : ''}
               </dl>
           `;
           drawStageMiniSchematic(card.querySelector('.mini-board-cv'), st, tObj);
@@ -8370,6 +8382,7 @@
     tiles.forEach(t => {
       const el = document.createElement('button');
       el.type = 'button';
+      el.dataset.mode = t.icon;
       el.className = `mode-plaque${t.dim ? ' dim' : ''}${t.wide ? ' wide' : ''}`;
       el.innerHTML = `<canvas width="144" height="144"></canvas>
         <b>${escHtml(t.title)}</b><small>${t.tagHtml ? (t.tag || '') : escHtml(t.tag || '')}</small>
@@ -9285,7 +9298,7 @@
   function maybeShowRateCard() {
     if (!walletOn() || (save.shopSeen && save.shopSeen.rate)) return;
     setTimeout(() => {
-      if (activeTab !== 'shop' || hubView.classList.contains('hidden') || (save.shopSeen && save.shopSeen.rate) || document.querySelector('.modal:not(.hidden)')) return;
+      if (activeTab !== 'shop' || hubView.classList.contains('hidden') || (save.shopSeen && save.shopSeen.rate) || tourOpen() || hubTourDue() || document.querySelector('.modal:not(.hidden)')) return; // 遮罩導覽先講，這張等下次進商店
       save.shopSeen = { ...(save.shopSeen || {}), rate: 1 };
       persist();
       openDemoPaper({
@@ -11331,12 +11344,14 @@
   }
 
   let tourStepIdx = 0;
+  const currentTourSteps = () => (tourSet ? tourSet.steps : getTourSteps());
   function getTourSteps() {
     const next = L('下一步', '次へ', 'Next');
     return [
-      { target: '.mech-hud', title: L('賺到這個數字就過關', 'この金額に届けばクリア', 'Reach this number to win'), body: L('{cash} 現在的錢\n{goal} 這一波要賺到', '{cash} 今の売上\n{goal} この波の目標', '{cash} your cash\n{goal} this wave\'s target'), btn: next },
+      { target: '.odo-panel', title: L('賺到這個數字就過關', 'この金額に届けばクリア', 'Reach this number to win'), body: L('{cash} 現在的錢\n{goal} 這一波要賺到', '{cash} 今の売上\n{goal} この波の目標', '{cash} your cash\n{goal} this wave\'s target'), btn: next },
       { target: '.drawer-left', title: L('選零件，點盤面的孔', '部品を選んで、穴を押す', 'Pick a part, tap a hole'), body: L('同款疊上去會升星，最高 ★3\n{pull} 可以拆回來', '同じ部品を重ねると★アップ（最大★3）\n{pull} で取り外せる', 'Stack the same part for stars, max ★3\n{pull} takes a part back'), btn: next },
       playOn('nudge') ? { target: '#nudgeDeck', title: L('珠子掉歪時，拍一下', '玉がそれたら、台を叩く', 'Ball drifting? Nudge it'), body: L('拍一下 -10%，再拍 -30%\n拍第 3 下，機台會故障', '1回で -10%、2回目は -30%\n3回目で台が故障', 'First nudge -10%, second -30%\nThe third one tilts the table'), btn: next } : null,
+      run && !run.vs ? { target: '#autoFireBtn', title: L('連發：自動接著打', '連射：続けて自動で打つ', 'Auto: keeps firing for you'), body: L('旁邊的 1.5× 是加速', '隣の 1.5× は倍速', '1.5x next to it speeds things up'), btn: next } : null,
       shoutOn() ? { target: '#vsShoutBtn', title: L('跟對手喊話', '相手に声をかける', 'Shout at your rival'), body: L('挑一句，對手會看到自己的語言', '選んだ言葉は、相手の言語で届く', 'They see it in their own language'), btn: next } : null,
       { target: '#plungerBtn', title: L('按住，放開就發射', '長押しして、離すと発射', 'Hold, then release'), body: L('按越久，打越遠', '長く押すほど遠くへ', 'Hold longer to shoot farther'), btn: L('開打！', '打つ！', 'Play!') }
     ].filter(Boolean);
@@ -11344,12 +11359,20 @@
 
   function positionTourElements(targetSel) {
     if (!tourOverlay || !tourSpotlight || !tourCard) return;
+    const el = targetSel ? document.querySelector(targetSel) : null;
+    let r = el && el.getBoundingClientRect();
+    if (r && hubContent.contains(el)) { // 主頁內容會捲動：只亮看得到的那一段
+      const b = hubContent.getBoundingClientRect(), top = Math.max(r.top, b.top), bottom = Math.min(r.bottom, b.bottom);
+      r = { left: r.left, top, width: r.width, height: Math.max(0, bottom - top) };
+    }
+    placeTour(r, tourSpotlight, tourCard);
+  }
+  function placeTour(r, tourSpotlight, tourCard) {
     const vw = window.innerWidth || 390;
     const vh = window.innerHeight || 720;
     const cardW = tourCard.offsetWidth || Math.min(340, vw - 24);
     const cardH = tourCard.offsetHeight || 190;
-    const targetEl = targetSel ? document.querySelector(targetSel) : null;
-    if (!targetEl) {
+    if (!r) {
       tourSpotlight.classList.add('backdrop-only');
       tourSpotlight.style.left = `${Math.round(vw / 2)}px`;
       tourSpotlight.style.top = `${Math.round(vh / 2)}px`;
@@ -11360,7 +11383,6 @@
       tourCard.classList.remove('below', 'above');
       return;
     }
-    const r = targetEl.getBoundingClientRect();
     const pad = 6;
     const sx = Math.max(4, r.left - pad);
     const sy = Math.max(4, r.top - pad);
@@ -11372,7 +11394,7 @@
     tourSpotlight.style.width = `${Math.round(sw)}px`;
     tourSpotlight.style.height = `${Math.round(sh)}px`;
 
-    const placeBelow = r.top < vh * 0.52;
+    const placeBelow = vh - (sy + sh) >= sy; // 哪邊空間大就放哪邊
     let cy = placeBelow ? (sy + sh + 20) : (sy - cardH - 20);
     cy = Math.max(12, Math.min(vh - cardH - 12, cy));
     let cx = r.left + r.width / 2 - cardW / 2;
@@ -11386,17 +11408,20 @@
   }
 
   function renderTourStep() {
-    const steps = getTourSteps();
+    const steps = currentTourSteps();
     const st = steps[tourStepIdx] || steps[0];
-    if (tourStepTag) tourStepTag.textContent = `${tourStepIdx + 1} / ${steps.length}`;
+    if (tourStepTag) tourStepTag.textContent = steps.length > 1 ? `${tourStepIdx + 1} / ${steps.length}` : '';
     if (tourTitle) tourTitle.textContent = st.title;
     setTips(tourBody, st.body);
     renderCoachExtra(tourExtra, st.extra || '');
     if (tourSkipBtn) tourSkipBtn.textContent = L('略過', 'スキップ', 'Skip');
+    if (tourSkipBtn) tourSkipBtn.classList.toggle('hidden', steps.length < 2);
     if (tourNextBtn) tourNextBtn.textContent = st.btn;
     if (tourDots) {
       tourDots.innerHTML = steps.map((_, i) => `<span class="tour-dot ${i === tourStepIdx ? 'active' : ''}"></span>`).join('');
     }
+    const tEl = document.querySelector(st.target);
+    if (tEl && hubContent.contains(tEl)) tEl.scrollIntoView({ block: 'nearest' });
     positionTourElements(st.target);
   }
 
@@ -11411,6 +11436,13 @@
   function closeSpotlightTour(markDone = true) {
     if (!tourOverlay) return;
     tourOverlay.classList.add('hidden');
+    const done = tourSet;
+    tourSet = null;
+    if (done) {
+      updateCoachUI();
+      if (done.onDone) done.onDone();
+      return;
+    }
     if (markDone) {
       save.tutorialDone = true;
       persist();
@@ -11420,7 +11452,8 @@
 
   if (tourSkipBtn) tourSkipBtn.addEventListener('click', () => closeSpotlightTour(true));
   if (tourNextBtn) tourNextBtn.addEventListener('click', () => {
-    const steps = getTourSteps();
+    const steps = currentTourSteps();
+    sfxWoodThud();
     if (tourStepIdx < steps.length - 1) {
       tourStepIdx += 1;
       renderTourStep();
@@ -11431,7 +11464,7 @@
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('resize', () => {
       if (tourOverlay && !tourOverlay.classList.contains('hidden')) {
-        const st = getTourSteps()[tourStepIdx];
+        const st = currentTourSteps()[tourStepIdx];
         if (st) positionTourElements(st.target);
       }
     });
@@ -11853,6 +11886,192 @@
   function coachStarred() {
     if (run && (run.coachStep === 2 || run.coachStep === 3)) coachGo(4);
   }
+
+  // ---- 遮罩導覽：整個畫面變暗，只亮要講的那一塊。每段只播一次，記在 save.tours ----
+  // 主頁與各分頁第一次打開各講一次；說明「？」裡的「看導覽」隨時可重看。測試網址加 ?tour=1 會全部重播
+  let tourSet = null; // 正在播的那一段 { steps, onDone }；null 時是對戰／「看畫面導覽」的整套
+  const tourOpen = () => !!(tourOverlay && !tourOverlay.classList.contains('hidden'));
+  const onHome = () => activeTab === 'stages' && hubStageView === 'parlor';
+  const onRegion = () => activeTab === 'stages' && hubStageView === 'region';
+  const HUB_TOURS = [
+    { id: 'home', when: onHome, steps: () => [
+      { target: '#parlorVista', title: L('三關一區，一路打到帝都', '3台で1地域、帝都を目指そう', 'Three stages a region, all the way to Teito'), body: L('共十區三十關\n點風景，看日本地圖', '全10地域・30台\n景色を押すと日本地図', '10 regions, 30 stages\nTap the view for the map') },
+      { target: '#parlorPlayBtn', title: L('主線按這裡打', 'ストーリーはここから', 'Play the main story here'), body: L('過了這一關，下一關就開放\n入場付金錠，過關會拿獎金', 'クリアすると次の台が開く\n入場に金塊、クリアで賞金', 'Clear it to open the next stage\nPay ingots to enter, win a prize') },
+      { target: '#parlorRegionBtn', title: L('想重打，來這裡選關', 'もう一度打つなら、ここから', 'Replay any stage from here'), body: L('金錠不夠時，第 1 關免費入場', '金塊が足りない時、第1台は無料', 'Out of ingots? Stage 1 is free') },
+      { target: '#parlorKsItem', title: L('過關時賺夠錢，名物帶回家', '稼いでクリアすると、名物を持ち帰れる', 'Earn enough on a clear to take a keepsake'), body: L('湊齊一套，加成一直有效', '一式そろうと、効果がずっと続く', 'A full set gives a permanent bonus') }
+    ] },
+    { id: 'codex', when: () => onHome() && (save.clearedStages || []).length >= 2, steps: () => [
+      { target: '.b-tab[data-tab="codex"]', title: L('手帖開放了', '手帖が開いた', 'Your notebook is open'), body: L('每天三張懸賞，做到就領金錠', '毎日3枚の懸賞、達成で金塊', 'Three bounties a day, paid in ingots') }
+    ] },
+    { id: 'kit', when: () => onHome() && mainCharmsWorn().length > 0, steps: () => [
+      { target: '.home-kit', title: L('御守：帶進場，整局有效', 'お守り：持ち込むと、ずっと効く', 'Charms work for the whole run'), body: L('點一列，看現在帶了哪些', '列を押すと、今の中身が見える', 'Tap a row to see what you carry') }
+    ] },
+    { id: 'region', when: onRegion, steps: () => [
+      { target: '.region-nav-bar', title: L('左右箭頭，換地區', '左右の矢印で地域を替える', 'Arrows switch regions'), body: '' },
+      { target: '.stage-tix:not(.boss)', title: L('由上往下，一關一關打', '上から順番に打っていく', 'Play from top to bottom'), body: L('點票根，看每一波帳單和名物', '券を押すと、請求額と名物が見える', 'Tap a ticket for its bills and keepsake') },
+      { target: '.stage-tix.boss', title: L('第三關是首領', '3台目はボス', 'The third stage is the boss'), body: L('打倒首領，就能去下一區', '倒すと、次の地域へ', 'Beat it to reach the next region') }
+    ] },
+    { id: 'double', when: () => onRegion() && featureOn('double'), steps: () => [
+      { target: '.tix-seals', title: L('打過的關，可以加倍帳單', 'クリア済みの台は、倍の請求に挑める', 'Raise the bills on cleared stages'), body: L('過了就蓋一個朱印\n一區三關都蓋到「極」，送地區御守', 'クリアで朱印を1つ\n3台すべて「極」で地域のお守り', 'Each win stamps a red seal\nMax all three for a region charm') }
+    ] },
+    { id: 'upgrades', when: () => activeTab === 'shop' && shopView === 'upgrades', steps: () => [
+      { target: '.gwall-board', title: L('挑一顆齒輪', '歯車を1つ選ぶ', 'Pick a gear'), body: '' },
+      { target: '.gwall-plate', title: L('花金錠改造，以後每局都有效', '金塊で改造。次からずっと効く', 'Spend ingots. It lasts for every run'), body: L('卡關時，先來這裡變強', '詰まったら、まずここで強化', 'Stuck on a stage? Come here first') }
+    ] },
+    { id: 'marbles', when: () => activeTab === 'shop' && shopView === 'marbles', steps: () => [
+      { target: '.mbox-tray', title: L('點一顆，看它的打法', '玉を押すと、打ち方が見える', 'Tap a marble to see its style'), body: '' },
+      { target: '.mbox-acts', title: L('買下來，換上就能用', '買って、付け替えるだけ', 'Buy it, then equip it'), body: L('同一顆可以再磨，越磨越強', '磨くほど強くなる', 'Polish it to make it stronger') }
+    ] },
+    { id: 'soul', when: () => activeTab === 'shop' && shopView === 'marbles' && featureOn('soul'), steps: () => [
+      { target: '.soul-strip', title: L('魂裝在這裡', '魂はここに入れる', 'Souls go here'), body: L('磨滿、用 10 局，那顆珠就會給魂', '磨き切って10回使うと、魂が宿る', 'Max a marble and play it 10 times') }
+    ] },
+    { id: 'quests', when: () => activeTab === 'codex' && codexView === 'quests', steps: () => [
+      { target: '.bounty-board', title: L('今日懸賞，做到就領', '今日の懸賞、達成で受け取る', 'Today\'s bounties'), body: L('明天換三張新的', '明日、新しい3枚に替わる', 'Three new ones tomorrow') },
+      { target: '.sub-filter-bar', title: L('成就、名物、圖鑑也在這', '実績・名物・図鑑もここ', 'Feats, keepsakes and the index'), body: L('有紅點，就是有東西可以領', '赤い点は、受け取れる合図', 'A red dot means a reward is waiting') }
+    ] },
+    { id: 'keepsake', when: () => activeTab === 'codex' && codexView === 'keepsake', steps: () => [
+      { target: '#keepsakeShowcaseBanner', title: L('下一件要拿的名物', '次に狙う名物', 'Your next keepsake'), body: L('那一關賺到這個數字再過關，就帶回家', 'その台でこの額を稼いでクリアすると獲得', 'Clear that stage with this much cash') },
+      { target: '.ks-shelf', title: L('一架湊齊，加成一直有效', '一段そろうと、効果がずっと続く', 'Fill a shelf for a permanent bonus'), body: '' }
+    ] },
+    { id: 'challenge', when: () => activeTab === 'stages' && hubStageView === 'challenge', steps: () => [
+      { target: '[data-mode="daily"]', title: L('每日番付：每天一張新台', '本日の番付：毎日ちがう台', 'Daily Board: new every day'), body: L('第一次過關，有額外獎金', '初クリアで、ボーナス賞金', 'First clear pays a bonus') }
+    ] },
+    { id: 'weekly', when: () => activeTab === 'stages' && hubStageView === 'challenge' && featureOn('challenge'), steps: () => [
+      { target: '[data-mode="weekly"]', title: L('本週名台：大家打同一張', '今週の名台：全員が同じ台', 'Weekly: everyone plays one board'), body: L('條件都一樣，比誰賺得多', '条件は同じ。稼いだ額で勝負', 'Same setup for all. Most cash wins') },
+      { target: '[data-mode="endless"]', title: L('無盡千本：打到付不出帳單', '無尽千本：払えなくなるまで', 'Endless: play until you can\'t pay'), body: '' }
+    ] },
+    { id: 'versus', when: () => activeTab === 'stages' && hubStageView === 'versus', steps: () => [
+      { target: '.mode-plaque', title: L('先跟店內師傅練習', 'まず店の師匠と練習', 'Practice with the shop master first'), body: L('兩個人輪流裝零件，搶同一張台', '交互に部品を置き、一台を奪い合う', 'Take turns placing parts on one board') },
+      { target: '.omamori-bag', title: L('對戰御守，開打前先挑好', '対戦のお守りは、始める前に選ぶ', 'Choose versus charms before you play'), body: '' }
+    ] },
+    { id: 'rank', when: () => activeTab === 'rank', steps: () => [
+      { target: '.rank-switch', title: L('三種排行，點這裡換', '3つの番付を切り替え', 'Three rankings, switch here'), body: '' }
+    ] }
+  ];
+  // 局內：第一次遇到才講，一波最多一段；珠子在滾、印章或告示還在時都先等
+  const RUN_TOURS = [
+    { id: 'bill', when: r => r.coachStep === 1 && !r.coachAwaitLand, steps: () => [
+      { target: '.odo-panel', title: L('賺到帳單的數字，就過這一波', '請求額まで稼げば、この波はクリア', 'Earn the bill to beat the wave'), body: L(`{cash} 現在的錢\n{goal} 這一波的帳單\n${run.stage.bills.length} 波都付清，就過關`, `{cash} 今の売上\n{goal} この波の請求額\n${run.stage.bills.length}波すべて払えばクリア`, `{cash} your cash\n{goal} this wave's bill\nPay all ${run.stage.bills.length} waves to clear`) }
+    ] },
+    { id: 'draft', draft: true, when: () => true, steps: () => [
+      { target: '#draftChoices', title: L('過波了，挑一張帶走', '波クリア！1枚もらおう', 'Wave cleared! Take one'), body: L('零件會放進下面的零件欄', '部品は下の部品欄に入る', 'Parts go to your tray below') }
+    ] },
+    { id: 'wave', when: r => !r.coachStep && r.wave >= 1, steps: () => [
+      { target: '.odo-panel', title: L('帳單變高了，錢不會歸零', '請求は上がる。でも売上は残る', 'Higher bill, but you keep your cash'), body: L('接著往上賺，先把新零件裝上去', '続けて稼ごう。まず新しい部品を付ける', 'Keep earning. Place your new part first') }
+    ] },
+    { id: 'nudge', when: r => r.stage.id >= 1 && playOn('nudge'), steps: () => [
+      { target: '#nudgeRightBtn', title: L('珠子掉歪時，拍這條邊', '玉がそれたら、この縁を叩く', 'Ball drifting? Hit this rail'), body: L('左右各一條\n拍一下 -10%，再拍 -30%\n拍第 3 下，機台會故障', '左右に1本ずつ\n1回で -10%、2回目は -30%\n3回目で台が故障', 'One on each side\nFirst nudge -10%, second -30%\nThe third one tilts the machine') }
+    ] },
+    { id: 'boss', when: r => !!currentBoss(), steps: () => [
+      { target: '#bossTag', title: L('首領關：多一條規則', 'ボスの台：ルールが1つ増える', 'Boss stage: one extra rule'), body: L('點牌子看規則\n打倒首領，就能去下一區', '札を押すとルールが見える\n倒すと、次の地域へ', 'Tap the tag to read it\nBeat it to reach the next region') }
+    ] },
+    { id: 'fast', when: r => r.stage.id >= 1 && r.wave >= 1, steps: () => [
+      { target: '#speedToggleBtn', title: L('嫌慢，就開 1.5 倍速', '遅いと感じたら 1.5倍速', 'Too slow? Try 1.5x speed'), body: '' },
+      { target: '#autoFireBtn', title: L('連發：自動接著打', '連射：続けて自動で打つ', 'Auto: keeps firing for you'), body: L('照你上一發的力道\n再按一下就停', '前の一発と同じ強さ\nもう一度押すと止まる', 'Uses your last shot\'s power\nTap again to stop') }
+    ] },
+    { id: 'gimmick', when: r => r.stage.id >= 1 && r.wave >= 2, steps: () => [
+      { target: '#gimmickTag', title: L('每一區，都有自己的機關', '地域ごとに、からくりがある', 'Each region has its own gimmick'), body: L('點牌子，看這區的規則', '札を押すと、ルールが見える', 'Tap the tag to read the rule') }
+    ] },
+    { id: 'relic', when: r => r.relics.length > 0, steps: () => [
+      { target: '#relicStrip', title: L('小物在這裡，整局有效', '縁起物はここ。この回ずっと効く', 'Relics sit here and last all run'), body: L('點一下，看效果', '押すと、効果が見える', 'Tap one to see what it does') }
+    ] }
+  ];
+  const tourSeen = id => !!(save.tours && save.tours.includes(id));
+  function tourMark(id) { if (!tourSeen(id)) { save.tours.push(id); persist(); } }
+  // 舊存檔：打過 4 關以上的，基本操作不用再教；各分頁第一次打開還是會講
+  function tourMigrate() {
+    if (Array.isArray(save.tours)) return;
+    const n = (save.clearedStages || []).length;
+    save.tours = FULL_TEST ? HUB_TOURS.concat(RUN_TOURS).map(t => t.id) : n >= 4 ? ['home', 'codex', 'region', ...RUN_TOURS.map(t => t.id)] : [];
+  }
+  // 畫面上找得到、看得見的才講
+  const tourVisible = st => { const el = document.querySelector(st.target), r = el && el.getBoundingClientRect(); return !!(r && r.width > 4 && r.height > 4); };
+  function startTour(steps, onDone) {
+    const list = steps.filter(tourVisible);
+    if (!tourOverlay || !list.length) return false;
+    tourSet = { steps: list.map((s, i) => ({ ...s, btn: i < list.length - 1 ? L('下一步', '次へ', 'Next') : L('知道了', 'わかった', 'Got it') })), onDone };
+    openSpotlightTour();
+    return true;
+  }
+  const hubTourDue = () => (save.tutorialDone && !run ? HUB_TOURS.find(t => !tourSeen(t.id) && t.when() && t.steps().some(tourVisible)) : null);
+  function startHubTour(t) { tourMark(t.id); startTour(t.steps(), () => featureAnnounce()); }
+  function replayPageTour() { startTour(HUB_TOURS.filter(t => t.when()).flatMap(t => t.steps())); }
+  let runTourCalm = 0; // 連續幾次檢查盤面都是靜的：帳單印章會晚一點才蓋，等它蓋完再講
+  function runTourTick() {
+    const calm = runTourCalm;
+    runTourCalm = 0;
+    if (!run || run.vs || run.mode !== 'campaign' || run.gameOver || storyOpen || bossIntroOpen || gameView.classList.contains('hidden')) return;
+    const drafting = !draftModal.classList.contains('hidden');
+    if ([...document.querySelectorAll('.modal:not(.hidden)')].some(m => m !== draftModal)) return;
+    if (!drafting && (run.inDraft || run.balls.length || run.charging || run.tourWave === run.wave
+      || !regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden'))) return;
+    runTourCalm = calm + 1;
+    if (runTourCalm < 4) return;
+    const t = RUN_TOURS.find(x => !!x.draft === drafting && !tourSeen(x.id) && x.when(run) && x.steps().some(tourVisible));
+    if (!t) return;
+    if (!drafting) run.tourWave = run.wave;
+    tourMark(t.id);
+    startTour(t.steps());
+  }
+
+  // ---- 動手做的遮罩：只亮要按的地方，按得到；做到了自動換下一步（第一關三步、注連連動）----
+  const coachMask = document.getElementById('coachMask');
+  const cmEl = id => document.getElementById(id);
+  let coachMaskKey = '';
+  function pegsRect(list) { // 盤面座標換成螢幕座標
+    const r = canvas.getBoundingClientRect(), kx = r.width / canvas.width, ky = r.height / H, pad = 12;
+    const x0 = Math.min(...list.map(p => p.x - p.r)) - pad, x1 = Math.max(...list.map(p => p.x + p.r)) + pad;
+    const y0 = Math.min(...list.map(p => p.y - p.r)) - pad, y1 = Math.max(...list.map(p => p.y + p.r)) + pad;
+    return { left: r.left + (x0 + canvas.width - W) * kx, top: r.top + y0 * ky, width: (x1 - x0) * kx, height: (y1 - y0) * ky };
+  }
+  function coachMaskStep() {
+    if (!run || run.vs || run.gameOver || run.charging || run.balls.length || gameView.classList.contains('hidden') || storyOpen || bossIntroOpen || soloPaused()) return null;
+    if (!regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)')) return null;
+    const tag = `${Math.min(run.coachStep, COACH_LAST)}/${COACH_LAST}`;
+    if (run.coachStep === 1) {
+      if (run.coachAwaitLand || !tourSeen('bill')) return null;
+      return { tag, rect: plungerBtn.getBoundingClientRect(), title: L('按住，放開就發射', '長押しして、離すと発射', 'Hold, then release'), body: L('按越久，打越遠', '長く押すほど遠くへ', 'Hold longer to shoot farther') };
+    }
+    if (run.coachStep === 2) {
+      const hole = run.pegs.find(p => p.type === 'empty') || run.pegs.find(p => p.type === 'basic');
+      if (run.coachPicked && hole && (run.inventory[run.selectedPeg] || 0) > 0) return { tag, rect: pegsRect([hole]), title: L('點發亮的孔，裝上去', '光る穴を押して付ける', 'Tap the lit hole to place it'), body: '' };
+      return { tag, rect: pegShop.getBoundingClientRect(), title: L('先選一個零件', 'まず部品を選ぶ', 'Pick a part first'), body: '' };
+    }
+    if (run.coachStep === 3) {
+      const p = coachStarPeg();
+      return p && { tag, rect: pegsRect([p]), title: L('同款再點一次，升星更強', '同じ部品をもう一度。★が上がる', 'Tap again with the same part to add a star'), body: '' };
+    }
+    const le = run.lesson;
+    if (le && le.id === 'link' && !le.until && le.holes) {
+      const left = le.holes.map(id => run.pegs.find(p => p.id === id)).filter(p => p && !linkable(p)), f = FEATURES.find(x => x.id === 'link');
+      if (left.length) return { tag: L(f.zh[0], f.ja[0], f.en[0]), rect: pegsRect(left), title: LESSONS.link.text(run), body: '' };
+    }
+    return null;
+  }
+  function coachMaskSync() {
+    if (!coachMask) return;
+    const st = coachMaskStep();
+    coachMask.classList.toggle('hidden', !st);
+    gameView.classList.toggle('coach-masking', !!st || !!(run && run.coachStep));
+    if (!st) { coachMaskKey = ''; return; }
+    const key = st.tag + st.title;
+    if (key !== coachMaskKey) {
+      coachMaskKey = key;
+      cmEl('coachMaskTag').textContent = st.tag;
+      cmEl('coachMaskTitle').textContent = st.title;
+      cmEl('coachMaskBody').textContent = st.body;
+      cmEl('coachMaskSkip').textContent = L('略過', 'スキップ', 'Skip');
+    }
+    placeTour(st.rect, cmEl('coachMaskSpot'), cmEl('coachMaskCard'));
+  }
+  if (coachMask) {
+    cmEl('coachMaskSkip').addEventListener('click', () => coachSkipBtn.click());
+    pegShop.addEventListener('pointerdown', () => { if (run && run.coachStep === 2) run.coachPicked = true; }, true);
+  }
+  setInterval(() => {
+    coachMaskSync();
+    if (tourOpen()) { const st = currentTourSteps()[tourStepIdx]; if (st) positionTourElements(st.target); } else runTourTick();
+  }, 300);
 
   function updateCoachUI() {
     // 第一局第一步只教發射：零件欄、升星、拔釘先藏起來，教到裝零件才出現
@@ -18801,7 +19020,7 @@
   // ---- 新功能的第一局教學：一次一項，做到了就過，不用按下一步 ----
   // 需要零件的會送；跳過或做完都記進 save.lessonDone，不再出現
   const LESSONS = {
-    nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) ? L('按圓鈕，把珠子震過去', '丸ボタンで玉を動かす', 'Hit a round button to shove it') : r.lesson.shots ? L('再打一顆，邊滾邊拍', 'もう1球。転がる間に叩く', 'Shoot again, then nudge') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍一下，這顆珠少賺 10%', '1回叩くと、この玉は 10% 減', 'Each nudge costs this ball 10%') },
+    nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) ? L('拍左右的漆邊，把珠子震過去', '左右の縁を叩いて、玉を動かす', 'Hit a side rail to shove it') : r.lesson.shots ? L('再打一顆，邊滾邊拍', 'もう1球。転がる間に叩く', 'Shoot again, then nudge') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍一下，這顆珠少賺 10%', '1回叩くと、この玉は 10% 減', 'Each nudge costs this ball 10%') },
     link: {
       start(r) {
         const g = partFor('gold'); r.inventory[g] = Math.max(1, r.inventory[g] || 0); r.inventory.abacus = Math.max(1, r.inventory.abacus || 0); r.selectedPeg = g;
@@ -20495,49 +20714,11 @@
     ctx.restore();
   }
 
-  function drawCoachCallout(c, x, y, r, label, above = true) {
-    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
-    c.save();
-    c.strokeStyle = '#fde047';
-    c.lineWidth = 3;
-    c.setLineDash([6, 4]);
-    c.beginPath();
-    c.arc(x, y, r + 6 + pulse * 5, 0, Math.PI * 2);
-    c.stroke();
-    c.setLineDash([]);
-
-    if (!label) { c.restore(); return; }
-    const ly = above ? y - r - 28 : y + r + 28;
-    const lx = Math.max(95, Math.min(CHUTE_X - 95, x));
-    c.font = '900 13px "Noto Sans TC", sans-serif';
-    const tw = c.measureText(label).width + 16;
-    c.fillStyle = 'rgba(34, 18, 10, 0.92)';
-    c.strokeStyle = '#f0d078';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.roundRect(lx - tw / 2, ly - 13, tw, 26, 4);
-    c.fill(); c.stroke();
-    c.fillStyle = '#fde047';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(label, lx, ly + 1);
-    c.restore();
-  }
 
   function drawCoachOverlay(c) {
     lessonTick();
+    coachMaskSync();
     drawLesson(c);
-    if (!run || !run.coachStep) return;
-    if (run.coachStep === 1) {
-      if (run.coachAwaitLand) return;
-      drawCoachCallout(c, 557, 635, 20, L('拉桿蓄力發射!', '長押しで発射!', 'Hold & Launch!'), true);
-    } else if (run.coachStep === 2) {
-      const target = run.pegs.find(p => p.type === 'empty') || run.pegs.find(p => p.type === 'basic');
-      if (target && (run.inventory[run.selectedPeg] || 0) > 0) drawCoachCallout(c, target.x, target.y, target.r, L('點這裡裝上!', 'ここに設置!', 'Tap Here!'), false);
-    } else if (run.coachStep === 3) {
-      const target = coachStarPeg();
-      if (target) drawCoachCallout(c, target.x, target.y, target.r, L('再點一次升星!', 'もう一度押して★上げ!', 'Tap Again!'), false);
-    }
   }
 
   // 單機打到一半自己打開的視窗（說明、設定、點唱機、畫面導覽）：開著時盤面停住，珠子不會趁看說明時掉光
@@ -21102,7 +21283,9 @@
     const hasLink = featureOn('link');
     if (guideTab === 'link' && !hasLink) guideTab = 'play';
     // 打到一半開的說明：不放「去練習」免得這局不見，改成「看畫面導覽」
-    startPracticeBtn.textContent = run ? L('看畫面導覽', '画面ガイド', 'Screen tour') : L('到第壹關練習', '第1台で練習', 'Practice Stage 1');
+    tourReplayBtn.classList.toggle('hidden', !!run || !HUB_TOURS.some(t => t.when()));
+    tourReplayBtn.textContent = L('看導覽', 'ガイド', 'Tour');
+    startPracticeBtn.textContent = run ? L('看畫面導覽', '画面ガイド', 'Screen tour') : L('去練習', '練習する', 'Practice');
     [['play', L('玩法', '遊び方', 'Basics')], ['parts', L('零件', '部品', 'Parts')], ...(hasLink ? [['link', L('連動', '連動', 'Relay')]] : [])].forEach(([id, label]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = label; b.className = id === guideTab ? 'on' : '';
@@ -21168,6 +21351,7 @@
     guideModal.classList.remove('hidden');
     renderGuideCards();
   });
+  tourReplayBtn.addEventListener('click', () => { guideModal.classList.add('hidden'); sfxWoodThud(); replayPageTour(); });
   startPracticeBtn.addEventListener('click', () => {
     guideModal.classList.add('hidden');
     if (run && !gameView.classList.contains('hidden')) { openSpotlightTour(); return; }
@@ -21727,6 +21911,7 @@
     document.body.appendChild(tag);
   }
   if (FULL_TEST) fillFullSave();
+  if (/[?&]tour=1(&|$)/.test(location.search || '')) save.tours = []; // 測試：遮罩導覽全部重播
   initBgmSource();
   renderHub();
   syncBgmLoop();
@@ -21783,7 +21968,7 @@
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
-      coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
+      coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, openParlorEvent, openPatron, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
