@@ -3786,13 +3786,14 @@
   };
   // 2026-12-17 使用者定的難度：沒儲值的玩家要多試幾次才過（約三成），帶兩個儲值回饋零件一兩次就過，每一關都照這樣
   // 逐關用走到那裡買得起的養成各量 50 局，再照使用者實績（機器人的 3.4～9.7 倍）換算。改零件、彈珠、齒輪強度後要重量。第 1～12、17 關沿用舊算法
+  // 2026-12-19 使用者實測第 27 關賺到帳單 3 倍（機器人的 16 倍）：第 24～30 關重訂，換算倍數改 11 倍（第 27 關 13、第 30 關 10）。工具 sim/bill-fit.bench.mjs
   const STAGE_BILLS = {
     12: [4100, 14300, 71400, 148000, 215000], 13: [4600, 14600, 60500, 107000, 165000], 14: [4600, 13600, 65300, 141000, 214000],
     15: [4600, 17800, 89000, 214000, 346000], 17: [7500, 24100, 120000, 238000, 415000], 18: [4050, 19900, 99400, 226000, 378000],
     19: [5450, 41000, 205000, 427000, 684000], 20: [5400, 38000, 190000, 382000, 583000], 21: [4200, 17600, 87800, 184000, 277000],
-    22: [6300, 20200, 93500, 198000, 322000], 23: [11000, 37800, 169000, 349000, 554000], 24: [6400, 69000, 345000, 690000, 1000000],
-    25: [8850, 117000, 584000, 1160000, 1730000], 26: [6800, 108000, 542000, 1070000, 1660000], 27: [6400, 133000, 663000, 1290000, 1880000],
-    28: [17100, 277000, 1390000, 2720000, 4470000], 29: [31300, 216000, 1080000, 2270000, 3930000]
+    22: [6300, 20200, 93500, 198000, 322000], 23: [11000, 53000, 253000, 524000, 831000], 24: [23400, 195000, 974000, 1900000, 2870000],
+    25: [30700, 256000, 1280000, 2460000, 3860000], 26: [33700, 281000, 1400000, 2770000, 4520000], 27: [31600, 263000, 1320000, 2560000, 4090000],
+    28: [63500, 529000, 2650000, 4930000, 7880000], 29: [49100, 409000, 2050000, 4340000, 7060000]
   };
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
@@ -12551,9 +12552,11 @@
     });
   }
 
-  function addRunCash(amount) {
+  // cap：一筆最多進多少。照帳單比例給的獎金傳 BILL_CASH，不然後段關卡會被截掉、跟字條寫的不一樣
+  const BILL_CASH = 99999999;
+  function addRunCash(amount, cap = 500000) {
     if (!run || !Number.isFinite(amount) || amount <= 0) return;
-    const safeAmt = Math.min(500000, Math.round(amount));
+    const safeAmt = Math.min(cap, Math.round(amount));
     run.cash = Math.min(99999999, run.cash + safeAmt);
     if (run.vs) {
       const o = run.vs.ctx === 1 ? 1 : 0;
@@ -12868,7 +12871,7 @@
         run.dropsLeft += 2;
       } else if (pk.kind === 'wild_golden_rain') {
         const rainCash = Math.max(40, Math.round(currentWaveBill() * 0.22));
-        addRunCash(rainCash);
+        addRunCash(rainCash, BILL_CASH);
         run.extraLuckyNextWave = (run.extraLuckyNextWave || 0) + 1;
       } else if (pk.kind === 'wild_overclock') {
         const modded = run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && pg.type !== 'plank' && (pg.level || 1) < 3);
@@ -17464,7 +17467,7 @@
     if (surplus > 0 && !run.week && run.wave + 1 < (run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length))) {
       const overkillBonus = Math.min(Math.round(waveBill * 0.35), Math.round(surplus * 0.15));
       if (overkillBonus >= 10) {
-        addRunCash(overkillBonus);
+        addRunCash(overkillBonus, BILL_CASH);
         addPopup(CHUTE_X / 2, 132, `${L('超額紅利','超過ボーナス','OVERKILL')} +$${overkillBonus}`, '#d48d1d');
       }
     }
@@ -17477,14 +17480,14 @@
       // 無盡的帳單每波只漲五成多，照比例給會永遠打不完：約第 9 波起固定
       const interest = Math.round((run.mode === 'endless' ? Math.min(waveBill, 10000) : waveBill) * rate);
       if (interest > 0) {
-        addRunCash(interest);
+        addRunCash(interest, BILL_CASH);
         addPopup(CHUTE_X / 2, 160, `${L('生息','利息','INT')} +$${interest}`, '#1c5e48');
       }
     }
     const gtLv = relicLv('golden_ticket');
     if (gtLv >= 2) {
       const gtCash = gtLv >= 3 ? 250 : 120;
-      addRunCash(gtCash);
+      addRunCash(gtCash, BILL_CASH);
       addPopup(CHUTE_X / 2, 188, `${L('特等券','特等券','VIP')} +$${gtCash}`, '#a82b24');
     }
 
@@ -17682,7 +17685,7 @@
         accept: L('借他', '貸す', 'Lend it'),
         can: () => run.pegs.some(p => modPeg(p) && (p.level || 1) >= 2),
         apply: () => {
-          addRunCash(Math.round(currentWaveBill() * 0.25));
+          addRunCash(Math.round(currentWaveBill() * 0.25), BILL_CASH);
           const p = anyOf(run.pegs.filter(q => modPeg(q) && (q.level || 1) >= 2)), was = p.level;
           setStar(p, was - 1);
           return { label: partNames([p.type]), big: `★${was} → ★${was - 1}` };
@@ -17754,7 +17757,7 @@
         can: () => run.cash >= 120,
         apply: () => {
           const bet = Math.round(run.cash * 0.5), win = Math.random() < 0.5;
-          if (win) addRunCash(bet); else run.cash = Math.max(0, run.cash - bet);
+          if (win) addRunCash(bet, BILL_CASH); else run.cash = Math.max(0, run.cash - bet);
           return { title: win ? L('猜中了！', '当たり！', 'You got it!') : L('猜錯了', 'はずれ…', 'Wrong'), label: cashL, big: `${win ? '+' : '−'}$${bet.toLocaleString()}`, bad: !win };
         }
       },
@@ -17818,7 +17821,7 @@
               run.relics = (run.relics || []).filter(x => x !== rid);
             }
           }
-          addRunCash(Math.round(currentWaveBill() * 0.45));
+          addRunCash(Math.round(currentWaveBill() * 0.45), BILL_CASH);
           const targets = run.pegs.filter(p => modPeg(p) && (p.level || 1) < 3);
           if (targets.length) {
             const p = targets[Math.floor(Math.random() * targets.length)];
@@ -18008,7 +18011,7 @@
         if (p) { p.level = 2; p.spinVel = 16; t = `${T(PARTS[p.type], 'name')} ★2`; run.rings.push({ x: p.x, y: p.y, r: 16, maxR: 90, color: '#fde047', life: 1 }); }
         else { const pk = partFor('gold'); run.inventory[pk] = (run.inventory[pk] || 0) + 1; t = `${T(PARTS[pk], 'name')} +1`; renderPartDrawer(); } // 打到一半全升上去了：改送一個零件
       } else if (d.id === 'broker') { run.cash -= d.cash; t = L(`付清 −$${d.cash.toLocaleString()}`, `支払い −$${d.cash.toLocaleString()}`, `PAID −$${d.cash.toLocaleString()}`); }
-      else { addRunCash(d.cash); t = `+$${d.cash.toLocaleString()}`; }
+      else { addRunCash(d.cash, BILL_CASH); t = `+$${d.cash.toLocaleString()}`; }
       addPopup(CHUTE_X / 2, 200, t, '#a82b24');
       sfxChinJara();
       triggerHaptic([18, 24, 40]);
