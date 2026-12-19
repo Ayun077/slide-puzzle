@@ -8016,7 +8016,7 @@ html[data-lang="en"] #stampOverlay .ledger-month .month-head { font-size: 7.5px;
 .cloud-notice, .cloud-slot,
 .home-rank-popover, .home-record-pop, .item-pop, .hrp-rec, .hrp-shop, .ip-row,
 .yokai-appear-card, .app-shell .tutorial-coach, .tut-next-btn,
-.app-shell .hint-toast, .ad-sim-btn,
+.app-shell .hint-toast:not(.is-cat), .ad-sim-btn,
 #storyOverlay .vn-box[data-kind], #storyOverlay .vn-next {
   border: 5px solid transparent !important;
   border-image: url(assets/ink/line.webp) 20 / 5px stretch !important;
@@ -10241,3 +10241,48 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 .cat-pet-float.is-gain { display: flex; align-items: center; gap: 4px; color: #fff3c4; font: 700 26px var(--hand); white-space: nowrap; animation-duration: 1.8s; }
 .cat-pet-float.is-gain svg { width: 26px; height: 26px; }
 @media (prefers-reduced-motion: reduce) { .overlay.open .omikuji-slip { animation: none; } }
+
+/* =========================================================
+   2026-12-20：墨丸專用對話框——手繪圓泡泡＋貓耳＋指向牠的尖角
+   牠不在旁邊時（提示條）改成頭從泡泡後面探出來
+   ========================================================= */
+.home-cat-bubble, .has-home-coach .home-cat-bubble, .board-cat-say, .home-coach, .global-toast.is-cat, .app-shell .hint-toast.is-cat {
+  --cat-hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  padding: 0 4px;
+  border: 17px solid transparent;
+  border-image: url(assets/ink/cat_bubble.webp) 46 fill / 23px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #17100d;
+  font: 700 15px/1.4 var(--cat-hand);
+  text-align: left;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45));
+}
+.home-cat-bubble { max-width: min(78%, 270px); }
+.home-cat-bubble::before, .board-cat-say::before, .home-coach::before {
+  content: ''; position: absolute; left: calc(var(--tail-x, 46px) - 47px); top: -35px; width: 60px; height: 20px;
+  background: url(assets/ink/cat_ears.webp) 0 0 / 100% 100% no-repeat;
+}
+.home-cat-bubble::after, .board-cat-say::after {
+  content: ''; display: block; position: absolute; left: calc(var(--tail-x, 46px) - 29px); right: auto; top: auto; bottom: -33px; width: 24px; height: 19px;
+  border: 0; background: url(assets/ink/cat_bubble_tip.webp) 0 0 / 100% 100% no-repeat; transform: none;
+}
+.home-cat-bubble.is-aside::after { display: none; }
+.board-cat-say.below::before { display: none; }
+.board-cat-say.below::after { top: -33px; bottom: auto; transform: scaleY(-1); }
+.home-coach::before { left: 10px; }
+.global-toast.is-cat, .app-shell .hint-toast.is-cat { padding: 0 4px 0 58px; min-height: 66px; display: flex; align-items: center; font-size: 16px; }
+.global-toast.is-cat::before, .app-shell .hint-toast.is-cat::before {
+  content: ''; position: absolute; left: -10px; top: -24px; width: 64px; height: 70px;
+  background: url(assets/sumi_sprites/head_peek.webp) 0 0 / 100% 100% no-repeat;
+}
+.app-shell .hint-toast.is-cat { font-size: 14px; }
+@media (max-height: 700px) { .app-shell .hint-toast.is-cat { font-size: 12.5px; } }
+.app-shell .stage-toast-slot .hint-toast.is-cat { top: -18px; }
+/* 關卡上方的台詞條：同一種泡泡，頭像就夠了，不再掛名牌 */
+.app-shell .cat-dialogue-bar {
+  border: 8px solid transparent; border-image: url(assets/ink/cat_bubble.webp) 46 fill / 21px stretch; border-radius: 0; background: none; box-shadow: none; padding: 4px 8px;
+}
+.app-shell .cat-dialogue-bar .cat-badge { display: none; }
+.app-shell .cat-dialogue-text { font: 700 14px/1.4 "LXGW WenKai TC", "DFKai-SB", var(--font-serif); }
