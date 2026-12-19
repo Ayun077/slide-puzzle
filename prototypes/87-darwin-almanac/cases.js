@@ -754,7 +754,7 @@ const CASES = [
     tarot: {
       roman: "XIV",
       name: "節制",
-      prophecy: "「快要到家的時候，人總是特別放鬆。」",
+      prophecy: "「離家越近，人越肯原諒自己的隨意。」",
       upright: "知止得免",
       reversed: "火氣失衡",
     },
@@ -850,7 +850,7 @@ const CASES = [
     tarot: {
       roman: "XVI",
       name: "高塔",
-      prophecy: "「說過很多次的話，再示範一次也無妨。」",
+      prophecy: "「說過太多次的真話，連說的人都不再聽了。」",
       upright: "借力試探",
       reversed: "盲信崩落",
     },
@@ -927,7 +927,7 @@ const CASES = [
     tarot: {
       roman: "0",
       name: "愚者",
-      prophecy: "「夢想放久了，總會想找個週末試試。」",
+      prophecy: "「年少時許下的願，最不懂得挑選長大後的時機。」",
       upright: "地上暢飲",
       reversed: "魯莽失控",
     },
@@ -1031,7 +1031,7 @@ const CASES = [
     tarot: {
       roman: "I",
       name: "魔術師",
-      prophecy: "「有些點子，越想越覺得沒問題。」",
+      prophecy: "「深信自己披上隱身衣的人，往往最先走入光中。」",
       upright: "看破幻象",
       reversed: "自欺盲從",
     },
@@ -1108,7 +1108,7 @@ const CASES = [
     tarot: {
       roman: "XIX",
       name: "太陽",
-      prophecy: "「四下無人，正好練練手。」",
+      prophecy: "「無人看管的自由，最容易被當成本領。」",
       upright: "轉向他靶",
       reversed: "挑釁反噬",
     },
@@ -1185,7 +1185,7 @@ const CASES = [
     tarot: {
       roman: "VII",
       name: "戰車",
-      prophecy: "「自己動手，省下來的都是賺到的。」",
+      prophecy: "「對自己手藝最有把握的，常是還沒出過錯的人。」",
       upright: "穩固行事",
       reversed: "貪省傾覆",
     },
@@ -1269,7 +1269,7 @@ const CASES = [
     tarot: {
       roman: "IX",
       name: "隱者",
-      prophecy: "「小錢能省就省，大事才不會耽誤。」",
+      prophecy: "「算盡大局的人，總敗在不屑細算的地方。」",
       upright: "延後拆封",
       reversed: "自食其果",
     },
@@ -1346,7 +1346,7 @@ const CASES = [
     tarot: {
       roman: "XVIII",
       name: "月亮",
-      prophecy: "「有好夥伴在身邊，做什麼都順手。」",
+      prophecy: "「寒夜的月影映出忠誠，也映出真假難辨的波瀾。」",
       upright: "順勢偷懶",
       reversed: "荒誕傳聞",
     },

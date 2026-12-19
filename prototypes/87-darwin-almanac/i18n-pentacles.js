@@ -5,7 +5,7 @@
       en: {
         location: "Open Country Outside Town",
         tarot: {
-          prophecy: "\"Something valuable, just sitting there with nobody watching.\"",
+          prophecy: "\"Wealth left unguarded is really standing guard over the heart.\"",
           upright: "Prudent Survival",
           reversed: "Greedy Electroshock"
         },
@@ -65,7 +65,7 @@
       ja: {
         location: "郊外の荒れ地",
         tarot: {
-          prophecy: "「金目のものが、誰にも見張られず置いてある。」",
+          prophecy: "「見張りのいない富は、実は人の心を見張っている。」",
           upright: "慎重回避",
           reversed: "強欲感電"
         },
@@ -127,7 +127,7 @@
       en: {
         location: "Late-Night Corner · Convenience Store",
         tarot: {
-          prophecy: "\"After all that planning, tonight has to be quick.\"",
+          prophecy: "\"The longer the plan, the harder it is to admit something is missing.\"",
           upright: "Prudent Survival",
           reversed: "Runaway Pendulum"
         },
@@ -187,7 +187,7 @@
       ja: {
         location: "深夜の街角・コンビニ",
         tarot: {
-          prophecy: "「長く準備してきた。今夜は手早く済ませたい。」",
+          prophecy: "「長く練った計画ほど、抜けがあるとは認めたくない。」",
           upright: "慎重回避",
           reversed: "暴走鉄球"
         },
@@ -249,7 +249,7 @@
       en: {
         location: "Apartment · Carport",
         tarot: {
-          prophecy: "\"The cheap way is often the quick way too.\"",
+          prophecy: "\"Cheapness and shortcuts are old friends. Invite one, and the other shows up.\"",
           upright: "Prudent Survival",
           reversed: "Motor Spark Ignition"
         },
@@ -309,7 +309,7 @@
       ja: {
         location: "アパート・駐車場",
         tarot: {
-          prophecy: "「安い方法は、たいてい一番早い方法でもある。」",
+          prophecy: "「安さと近道は古い友。片方を招けば、もう片方も勝手に来る。」",
           upright: "慎重回避",
           reversed: "火花引火"
         },
@@ -371,7 +371,7 @@
       en: {
         location: "Home · Driveway",
         tarot: {
-          prophecy: "\"Fix it yourself a few times, and it stops seeming hard.\"",
+          prophecy: "\"Luck that has worked a few times likes to call itself experience.\"",
           upright: "Prudent Survival",
           reversed: "Single-Arm Support"
         },
@@ -431,7 +431,7 @@
       ja: {
         location: "自宅・車道",
         tarot: {
-          prophecy: "「何度か自分で直せば、難しいとは思わなくなる。」",
+          prophecy: "「何度か続いた幸運は、経験と名乗りたがる。」",
           upright: "慎重回避",
           reversed: "一本足支え"
         },
@@ -493,7 +493,7 @@
       en: {
         location: "Intercity Railway · Freight Yard",
         tarot: {
-          prophecy: "\"Why pay, if you can get there for free?\"",
+          prophecy: "\"The price we refuse to pay, fate quietly puts on our tab.\"",
           upright: "Prudent Survival",
           reversed: "Invisible Sky Net"
         },
@@ -553,7 +553,7 @@
       ja: {
         location: "都市間鉄道・貨物駅",
         tarot: {
-          prophecy: "「タダで行けるなら、なぜ金を払うのか。」",
+          prophecy: "「払い惜しんだ代価は、運命がそっと帳面につけておく。」",
           upright: "慎重回避",
           reversed: "無形の電網"
         },
@@ -615,7 +615,7 @@
       en: {
         location: "American Diner · Rooftop",
         tarot: {
-          prophecy: "\"At this hour, there is nobody inside.\"",
+          prophecy: "\"An empty house is the best host. It makes every intruder feel at home.\"",
           upright: "Prudent Survival",
           reversed: "Narrow Gate Lockout"
         },
@@ -675,7 +675,7 @@
       ja: {
         location: "アメリカンダイナー・屋上",
         tarot: {
-          prophecy: "「この時間なら、中には誰もいない。」",
+          prophecy: "「無人の家ほど客あしらいがよい。忍び込む者を主人の気にさせる。」",
           upright: "慎重回避",
           reversed: "狭門自縛"
         },
@@ -737,7 +737,7 @@
       en: {
         location: "Expressway · On-Ramp",
         tarot: {
-          prophecy: "\"It is only a few kilometers. No need to fuss.\"",
+          prophecy: "\"The shorter the road, the fewer who prepare for it.\"",
           upright: "Prudent Survival",
           reversed: "Penny-Wise Airlift"
         },
@@ -803,7 +803,7 @@
       ja: {
         location: "高速道路・進入路",
         tarot: {
-          prophecy: "「ほんの数キロ。そこまで気にしなくていい。」",
+          prophecy: "「短い道ほど、備えをする者は少ない。」",
           upright: "慎重回避",
           reversed: "小銭の代償"
         },
@@ -871,7 +871,7 @@
       en: {
         location: "Old Harbor Channel",
         tarot: {
-          prophecy: "\"Luck is with you today. Get it home early.\"",
+          prophecy: "\"What good luck loves to test is when you will say 'enough.'\"",
           upright: "Prudent Survival",
           reversed: "Overloaded Hull"
         },
@@ -931,7 +931,7 @@
       ja: {
         location: "旧港の水路",
         tarot: {
-          prophecy: "「今日はついている。早いうちに持ち帰ろう。」",
+          prophecy: "「幸運が試したがるのは、人がいつ『十分だ』と言えるかである。」",
           upright: "慎重回避",
           reversed: "過積載沈没"
         },
@@ -993,7 +993,7 @@
       en: {
         location: "Abandoned Chemical Plant",
         tarot: {
-          prophecy: "\"You came all this way. You can't leave with nothing.\"",
+          prophecy: "\"'We've come this far' has made the choice for so many.\"",
           upright: "Prudent Survival",
           reversed: "Sealed Poison"
         },
@@ -1053,7 +1053,7 @@
       ja: {
         location: "廃化学工場",
         tarot: {
-          prophecy: "「ここまで来て、手ぶらでは帰れない。」",
+          prophecy: "「『せっかく来たのだから』が、どれほどの人の代わりに決めてきたことか。」",
           upright: "慎重回避",
           reversed: "封じられた毒"
         },
@@ -1115,7 +1115,7 @@
       en: {
         location: "Self-Service Gas Station",
         tarot: {
-          prophecy: "\"After a line this long, you had better make it worth it.\"",
+          prophecy: "\"Those who wait too long for a bargain want the waiting paid back too.\"",
           upright: "Prudent Survival",
           reversed: "Flame in a Grocery Bag"
         },
@@ -1175,7 +1175,7 @@
       ja: {
         location: "セルフ給油所",
         tarot: {
-          prophecy: "「これだけ並んだのだから、元は取りたい。」",
+          prophecy: "「わずかな得のために待ちすぎた者は、待った分まで取り返したがる。」",
           upright: "慎重回避",
           reversed: "薄袋の火種"
         },
@@ -1237,7 +1237,7 @@
       en: {
         location: "Suburbs · Commuter Train",
         tarot: {
-          prophecy: "\"One more stop and you are off. No one will notice.\"",
+          prophecy: "\"A debt once dodged teaches you to dodge again.\"",
           upright: "Prudent Survival",
           reversed: "Hasty Bailout"
         },
@@ -1297,7 +1297,7 @@
       ja: {
         location: "郊外・快速列車",
         tarot: {
-          prophecy: "「あと一駅で降りる。きっと見つからない。」",
+          prophecy: "「一度逃れた勘定は、もう一度逃れることを教える。」",
           upright: "慎重回避",
           reversed: "無謀飛び降り"
         },
@@ -1359,7 +1359,7 @@
       en: {
         location: "Bay · Beach",
         tarot: {
-          prophecy: "\"With the money you save, you can get another ice cream.\"",
+          prophecy: "\"The pride of saving a little is always worth more than the little saved.\"",
           upright: "Prudent Survival",
           reversed: "Tide-Blind Greed"
         },
@@ -1419,7 +1419,7 @@
       ja: {
         location: "湾・砂浜",
         tarot: {
-          prophecy: "「浮いたお金で、アイスをもう一つ食べられる。」",
+          prophecy: "「小銭を浮かせた得意は、いつもその小銭より高くつく。」",
           upright: "慎重回避",
           reversed: "潮忘れの欲"
         },
@@ -1481,7 +1481,7 @@
       en: {
         location: "House · Bedroom",
         tarot: {
-          prophecy: "\"What could be inside? You have wondered all night.\"",
+          prophecy: "\"The tighter a thing is locked, the more we believe it is worth it.\"",
           upright: "Prudent Survival",
           reversed: "Pillow-Side Treasure Hunt"
         },
@@ -1541,7 +1541,7 @@
       ja: {
         location: "民家・寝室",
         tarot: {
-          prophecy: "「中に何があるのか、一晩中考えていた。」",
+          prophecy: "「固く閉ざされたものほど、人はその値打ちを信じてしまう。」",
           upright: "慎重回避",
           reversed: "枕元の宝探し"
         },
@@ -1603,7 +1603,7 @@
       en: {
         location: "Eastern Europe · Farmyard",
         tarot: {
-          prophecy: "\"Dig a field your whole life, and something good turns up.\"",
+          prophecy: "\"Those who wait all their lives for luck see it in everything.\"",
           upright: "Prudent Survival",
           reversed: "Plowed-Up Thunder"
         },
@@ -1663,7 +1663,7 @@
       ja: {
         location: "東欧・農家の庭",
         tarot: {
-          prophecy: "「一生畑を掘っていれば、いいものも出てくる。」",
+          prophecy: "「一生幸運を待ち続けた者には、何を見ても幸運に見える。」",
           upright: "慎重回避",
           reversed: "耕起の雷鳴"
         },

@@ -5,7 +5,7 @@
       en: {
         location: "Zoo · Big Cat Area",
         tarot: {
-          prophecy: "\"You came all this way. Of course you want a better look.\"",
+          prophecy: "\"Those allowed only to look often take the distance for someone else's fear.\"",
           upright: "Prudent Evasion",
           reversed: "Overflowing Hubris"
         },
@@ -71,7 +71,7 @@
       ja: {
         location: "動物園・猛獣エリア",
         tarot: {
-          prophecy: "「せっかく来たのだから、もっとよく見たい。」",
+          prophecy: "「遠くから見るだけを許された者は、その距離を他人の臆病と思う。」",
           upright: "慎重な回避",
           reversed: "溢れる慢心"
         },
@@ -139,7 +139,7 @@
       en: {
         location: "Southern Wetlands · Riverside",
         tarot: {
-          prophecy: "\"In heat like this, anyone would look for somewhere cool.\"",
+          prophecy: "\"When the heat bears down, rules are the first thing people take off.\"",
           upright: "Prudent Evasion",
           reversed: "Murky Reflection"
         },
@@ -205,7 +205,7 @@
       ja: {
         location: "南部の湿地・川辺",
         tarot: {
-          prophecy: "「この暑さでは、誰だって涼みたくなる。」",
+          prophecy: "「暑さに負けたとき、人が真っ先に脱ぐのは決まりごとだ。」",
           upright: "慎重な回避",
           reversed: "濁水の虚像"
         },
@@ -273,7 +273,7 @@
       en: {
         location: "Desert · Campsite",
         tarot: {
-          prophecy: "\"The phones are out. You have to give them something.\"",
+          prophecy: "\"When applause keeps the beat for you, it drowns out a far older rhythm.\"",
           upright: "Prudent Evasion",
           reversed: "Reckless Revelry"
         },
@@ -339,7 +339,7 @@
       ja: {
         location: "砂漠・キャンプ地",
         tarot: {
-          prophecy: "「皆がスマホを構えた。何か見せないと。」",
+          prophecy: "「喝采が拍子をとるとき、別のリズムは聞こえなくなる。」",
           upright: "慎重な回避",
           reversed: "狂騒の失度"
         },
@@ -407,7 +407,7 @@
       en: {
         location: "Outskirts · Single Track",
         tarot: {
-          prophecy: "\"The drinks are down, and the words are already out.\"",
+          prophecy: "\"Boasts made by the drink must be honored by the sober.\"",
           upright: "Prudent Evasion",
           reversed: "Blind Provocation"
         },
@@ -473,7 +473,7 @@
       ja: {
         location: "郊外・単線の線路",
         tarot: {
-          prophecy: "「酒は飲んだ。言葉ももう口にした。」",
+          prophecy: "「酒が吐いた大言は、しらふの者が払うことになる。」",
           upright: "慎重な回避",
           reversed: "盲目の挑発"
         },
@@ -541,7 +541,7 @@
       en: {
         location: "Mountain Valley",
         tarot: {
-          prophecy: "\"All that mountain trail was for this moment.\"",
+          prophecy: "\"Those who travel far for one moment believe the moment owes them something.\"",
           upright: "Prudent Evasion",
           reversed: "Unmeasured Depth"
         },
@@ -607,7 +607,7 @@
       ja: {
         location: "山あいの渓谷",
         tarot: {
-          prophecy: "「長い山道を歩いたのは、この瞬間のため。」",
+          prophecy: "「一瞬のために遠くまで来た者は、その一瞬に貸しがあると思い込む。」",
           upright: "慎重な回避",
           reversed: "未測の深淵"
         },
@@ -675,7 +675,7 @@
       en: {
         location: "Apartment · Fourth-Floor Balcony",
         tarot: {
-          prophecy: "\"Summer is short. It would be a waste not to play.\"",
+          prophecy: "\"What the grown most wish to prove is that they never grew up.\"",
           upright: "Prudent Evasion",
           reversed: "Misplaced Nostalgia"
         },
@@ -741,7 +741,7 @@
       ja: {
         location: "アパート・四階ベランダ",
         tarot: {
-          prophecy: "「夏は短い。遊ばなければ損をする。」",
+          prophecy: "「大人が何より証明したいのは、まだ大人になっていないことだ。」",
           upright: "慎重な回避",
           reversed: "童心の錯置"
         },
@@ -809,7 +809,7 @@
       en: {
         location: "Old Alley",
         tarot: {
-          prophecy: "\"If you can still see it, it can still be saved.\"",
+          prophecy: "\"Only after losing a thing will people bend down for it.\"",
           upright: "Prudent Evasion",
           reversed: "Phantom in the Mist"
         },
@@ -875,7 +875,7 @@
       ja: {
         location: "古い路地",
         tarot: {
-          prophecy: "「まだ見えるなら、まだ間に合う。」",
+          prophecy: "「人は失ってはじめて、一つのもののために身をかがめる。」",
           upright: "慎重な回避",
           reversed: "霧中の幻影"
         },
@@ -943,7 +943,7 @@
       en: {
         location: "Home Garage",
         tarot: {
-          prophecy: "\"After a whole afternoon of work, you have earned a break.\"",
+          prophecy: "\"Weariness is the kindest gatekeeper. It lets everything through.\"",
           upright: "Prudent Evasion",
           reversed: "Deceptive Nectar"
         },
@@ -1009,7 +1009,7 @@
       ja: {
         location: "自宅のガレージ",
         tarot: {
-          prophecy: "「午後ずっと働いた。少し休んでもいい。」",
+          prophecy: "「疲れは最も寛大な門番だ。何でも通してしまう。」",
           upright: "慎重な回避",
           reversed: "偽りの甘露"
         },
@@ -1077,7 +1077,7 @@
       en: {
         location: "Neighborhood · Sloped Driveway",
         tarot: {
-          prophecy: "\"If it is yours, you look after it yourself.\"",
+          prophecy: "\"Those who own too fiercely can't tell who belongs to whom.\"",
           upright: "Prudent Evasion",
           reversed: "Vain Hubris"
         },
@@ -1143,7 +1143,7 @@
       ja: {
         location: "住宅地・坂の車道",
         tarot: {
-          prophecy: "「自分のものは、自分で守るものだ。」",
+          prophecy: "「強く持ちすぎる者は、どちらがどちらのものか分からなくなる。」",
           upright: "慎重な回避",
           reversed: "虚妄の自負"
         },
@@ -1211,7 +1211,7 @@
       en: {
         location: "East Coast · Breakwater",
         tarot: {
-          prophecy: "\"You don't see this every day. Get a picture.\"",
+          prophecy: "\"Those who would take grandeur home never feel they stand close enough.\"",
           upright: "Prudent Evasion",
           reversed: "Overflowing Surge"
         },
@@ -1277,7 +1277,7 @@
       ja: {
         location: "東海岸・防波堤",
         tarot: {
-          prophecy: "「めったにない光景だ。一枚は撮っておきたい。」",
+          prophecy: "「壮観を持ち帰りたい者は、いつも近さが足りないと嘆く。」",
           upright: "慎重な回避",
           reversed: "満溢と決壊"
         },
@@ -1345,7 +1345,7 @@
       en: {
         location: "High Mountain Icefield",
         tarot: {
-          prophecy: "\"It looks close. It shouldn't take long.\"",
+          prophecy: "\"If the distance looks short, the heart has likely gone ahead.\"",
           upright: "Prudent Evasion",
           reversed: "Naive Trust"
         },
@@ -1411,7 +1411,7 @@
       ja: {
         location: "高山の氷原",
         tarot: {
-          prophecy: "「近くに見える。そう長くはかからないはず。」",
+          prophecy: "「遠くが近く見えるなら、心がもう先に着いているのだ。」",
           upright: "慎重な回避",
           reversed: "無垢な誤信"
         },
@@ -1479,7 +1479,7 @@
       en: {
         location: "National Park · Grassland",
         tarot: {
-          prophecy: "\"A good photo starts with the right background.\"",
+          prophecy: "\"Those in a hurry to prove they were here were seldom really here.\"",
           upright: "Prudent Evasion",
           reversed: "Romantic Charge"
         },
@@ -1545,7 +1545,7 @@
       ja: {
         location: "国立公園・草原",
         tarot: {
-          prophecy: "「いい写真は、背景選びで決まる。」",
+          prophecy: "「来た証を急ぐ者は、本当にはそこに来ていない。」",
           upright: "慎重な回避",
           reversed: "無謀な突進"
         },
@@ -1613,7 +1613,7 @@
       en: {
         location: "Northern Town · Riverbank",
         tarot: {
-          prophecy: "\"You said you would. Backing out now would look bad.\"",
+          prophecy: "\"Once pride is on the table, no one remembers what the bet was.\"",
           upright: "Prudent Evasion",
           reversed: "Swallowed by Frost"
         },
@@ -1679,7 +1679,7 @@
       ja: {
         location: "北の町・川岸",
         tarot: {
-          prophecy: "「やると言った以上、今さら引けない。」",
+          prophecy: "「面子が卓に載れば、何を賭けたのかは誰も覚えていない。」",
           upright: "慎重な回避",
           reversed: "寒淵の呑込"
         },
@@ -1747,7 +1747,7 @@
       en: {
         location: "California Lake",
         tarot: {
-          prophecy: "\"Fine weather for a quiet afternoon alone.\"",
+          prophecy: "\"Those who seek peace alone assume that peace is waiting for them.\"",
           upright: "Prudent Evasion",
           reversed: "Absurd Deluge"
         },
@@ -1813,7 +1813,7 @@
       ja: {
         location: "カリフォルニアの湖",
         tarot: {
-          prophecy: "「珍しくいい天気。静かに過ごす午後に向いている。」",
+          prophecy: "「独り静けさを求める者は、静けさも己を待っていると思う。」",
           upright: "慎重な回避",
           reversed: "荒唐無稽な水禍"
         },
