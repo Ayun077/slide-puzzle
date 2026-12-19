@@ -344,7 +344,7 @@ html[lang] .tray-roster .clients-lbl { font-size: 15px; }
 .letter-goal b { font-size: 28px; }
 
 /* ---------- 魔物之間的牽連（2026-12-19） ---------- */
-.card[data-tone="link"] { background: radial-gradient(circle at 50% 34%, var(--sun) 0 26%, rgba(255,225,0,0) 48%), repeating-conic-gradient(from 0deg at 50% 34%, #111 0 1deg, var(--sun) 1deg 5deg, #111 5deg 5.5deg, var(--sun) 5.5deg 10deg); }
+.card[data-tone="link"] { background: radial-gradient(circle at 50% 34%, var(--sun) 0 26%, rgba(255,225,0,0) 48%), repeating-conic-gradient(from 0deg at 50% 34%, #111 0 1deg, var(--sun) 1deg 5deg, #111 5deg 5.5deg, var(--sun) 5.5deg 10deg) !important; }
 .card[data-tone="link"] .card-after { background: #fff; }
 .prev.cause { display: flex; align-items: center; gap: 8px; align-self: stretch; padding: 4px 10px 4px 4px; text-align: left; border-width: 3px; }
 .prev.cause.hidden { display: none; }
@@ -375,3 +375,30 @@ html[lang] .tray-roster .clients-lbl { font-size: 15px; }
 .card[data-tone="link"]:has(.card-after:not(.hidden)) .text { padding: 10px 14px 8px; line-height: 1.35; }
 html:not([lang^="zh"]) .card[data-tone="link"]:has(.card-after:not(.hidden)) .text { padding: 12px 14px 10px; font-size: 13.5px; line-height: 1.35; }
 html:not([lang^="zh"]) .card[data-tone="link"] .after-story { font-size: 15px; line-height: 1.35; }
+
+/* ---------- 交情：點名冊請牠幫忙、下班後聊天（2026-12-19） ---------- */
+.tray-roster { position: relative; }
+.desk-tray { position: relative; }
+.pal-box { position: absolute; left: 8px; right: 8px; bottom: calc(100% - 30px); z-index: 40; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 4px solid #111; background: #fff; color: #111; }
+.pal-box.hidden { display: none; }
+.pal-box > i { flex: none; width: 72px; height: 72px; border: 3px solid #111; background: var(--sun); }
+.pal-box > i svg { display: block; width: 100%; height: 100%; }
+.pal-box > div { flex: 1; min-width: 0; }
+.pal-box b { font-size: 16px; font-weight: 900; }
+.pal-box p { margin: 2px 0 8px; font-size: 15px; font-weight: 700; }
+.pal-box small { font-size: 14px; font-weight: 700; color: #666; }
+.pal-box .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; margin: 0; }
+.pal-box .btn b { font-size: 17px; }
+.pal-box .btn .fx { display: flex; gap: 6px; }
+.pal-box .btn .fx-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 99px; background: #fff; color: #111; font-weight: 900; }
+.pal-box .btn .fx-ico { width: 20px; height: 20px; flex: none; }
+.client.fond { box-shadow: 0 0 0 2px var(--bad); }
+.card[data-tone="chat"] { background: radial-gradient(circle at 50% 30%, var(--sun) 0 118px, transparent 119px), #111 !important; }
+.card[data-tone="chat"] .card-after { background: #fff; }
+.avatar { cursor: pointer; }
+.avatar.poke-hop { animation: toyBounce .3s cubic-bezier(.3, 1.6, .5, 1); }
+.stamp .st-fan, .pv-stamp .st-fan { display: inline-block; width: 1.5em; height: 1.5em; margin: -.3em .2em -.35em 0; vertical-align: middle; border-radius: 50%; background: #fff; }
+.st-fan svg { display: block; width: 100%; height: 100%; }
+.of-me { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.of-me li { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border: 2px solid #111; background: #fff; font-size: 15px; font-weight: 700; }
+.of-me svg { flex: none; width: 34px; height: 34px; }

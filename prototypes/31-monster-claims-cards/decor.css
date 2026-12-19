@@ -2,10 +2,10 @@
 .sw svg, .lamp-slot svg { filter: saturate(.72); }
 
 /* ---------- 印泥（只管顏色） ---------- */
-html[data-d-ink="i_faded"] :is(.stamp, .pv-stamp) { color: #a98480 !important; }
-html[data-d-ink="i_gold"] :is(.stamp, .pv-stamp) { color: #a67c1e !important; }
-html[data-d-ink="i_glow"] :is(.stamp, .pv-stamp) { color: #1f9d68 !important; }
-html[data-d-ink="i_holly"] :is(.stamp, .pv-stamp) { color: #b3202c !important; border-color: #2f7a4b !important; }
+html[data-d-stamp="i_faded"] :is(.stamp, .pv-stamp) { color: #a98480 !important; }
+html[data-d-stamp="i_gold"] :is(.stamp, .pv-stamp) { color: #a67c1e !important; }
+html[data-d-stamp="i_glow"] :is(.stamp, .pv-stamp) { color: #1f9d68 !important; }
+html[data-d-stamp="i_holly"] :is(.stamp, .pv-stamp) { color: #b3202c !important; border-color: #2f7a4b !important; }
 
 /* ---------- 印章款式（只管形狀） ---------- */
 html[data-d-stamp="s_round"] :is(.stamp, .pv-stamp, .ghost-stamp) { border-radius: 999px; padding: .35em .8em; }
@@ -64,3 +64,7 @@ html[data-d-lamp="l_crystal"] .lamp-slot { --glow: 226, 232, 240; }
 .of-pv { border-width: 4px; }
 .pv-text { border-width: 4px; font-weight: 900; border-radius: 22px; }
 html[data-d-stamp="s_spring"] :is(.stamp, .pv-stamp) { box-shadow: none; outline: 0; }
+/* 商品右下角：喜歡它的魔物 */
+.sw { position: relative; }
+.sw u { position: absolute; right: -10px; bottom: -6px; width: 34px; height: 34px; border: 2px solid #111; border-radius: 50%; background: #fff; overflow: hidden; text-decoration: none; }
+.sw u svg { filter: none; }
