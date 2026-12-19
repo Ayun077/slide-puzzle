@@ -107,5 +107,66 @@ window.DESK_LINKS = [
   { id: 'sameClient', on: ['hero.insure.R'], who: 'mimic', by: 'hero', mood: 'nervous',
     text: '「勇者也是保戶了？他昨天還來撬我的蓋子。這樣算誰要賠誰？」',
     left: { label: '叫勇者來道歉', fx: { c: 1, t: 1 }, like: ['mimic'], after: '他道歉了，手還卡在咪咪嘴裡。公會的朋友全趕來幫忙拔。' },
-    right: { label: '賠你一個新鎖', fx: { g: -2, c: 1 }, like: ['mimic'], after: '新鎖很好。勇者下次來的時候，先敲了門。' } }
+    right: { label: '賠你一個新鎖', fx: { g: -2, c: 1 }, like: ['mimic'], after: '新鎖很好。勇者下次來的時候，先敲了門。' } },
+
+  // ---- 2026-12-19 第二批：把原本「沒有下文」的決定也接上 ----
+  { id: 'cement', on: ['slime.start.L'], who: 'trapper', by: 'slime', mood: 'angry',
+    text: '「史萊姆家灌的水泥，流進我三個陷阱裡，全部變成平地。勇者在上面溜滑板，還比讚。」',
+    left: { label: '叫史萊姆來挖開', fx: { c: -1, t: -1 }, like: ['trapper'], hate: ['slime'], after: '史萊姆一家用身體慢慢磨，磨了一夜。洞是挖開了，牠們也瘦了一圈。' },
+    right: { label: '賠三個新陷阱', fx: { g: -1, c: 1 }, like: ['trapper'], after: '新陷阱挖在水泥旁邊。溜滑板的勇者一個接一個滑了進去。' } },
+
+  { id: 'onlyOne', on: ['slime.split.L'], who: 'fireslime', by: 'slime', mood: 'sad',
+    text: '「史萊姆家八個人分一份錢，吵了整晚。老三離家出走，現在住我家。我家很熱，牠一直變小。」',
+    left: { label: '勸老三回家', fx: { c: 1, t: 1 }, like: ['slime', 'fireslime'], after: '你抱著老三走回去。全家都在門口等，勇者也趁沒人看門的時候逛了一圈。' },
+    right: { label: '買冰塊給老三', fx: { g: -1, c: 1 }, like: ['fireslime'], after: '老三住得很舒服，決定再住一個月。火焰史萊姆開始感冒了。' } },
+
+  { id: 'dragonList', on: ['dragon.start.L'], who: 'mirror', by: 'dragon', mood: 'nervous',
+    text: '「巴洛斯每天來問我，全城最小氣的是誰。我不能說謊，所以答了你。牠問了五次，很開心。」',
+    left: { label: '請你改口', fx: { c: -1 }, hate: ['mirror'], after: '魔鏡說辦不到，牠一輩子只會說實話。牠現在連你的黑眼圈也一起講。' },
+    right: { label: '送巴洛斯一枚金幣', fx: { g: -1, c: 1 }, like: ['dragon', 'mirror'], after: '隔天巴洛斯又來問。魔鏡說，現在最小氣的是會計。' } },
+
+  { id: 'noBarrel', on: ['tavern.start.L'], who: 'goblin', by: 'tavern', mood: 'sad',
+    text: '「酒館把角落的酒桶搬走了。我都靠那些酒桶認路，現在從廁所出來就不知道在哪裡。」',
+    left: { label: '請酒館搬回來', fx: { c: 1, t: 1 }, like: ['goblin'], hate: ['tavern'], after: '酒桶回來了，哥布林也回來了。勇者看到角落有桶子，又開始試喝。' },
+    right: { label: '在地上畫箭頭', fx: { g: -1, t: -1 }, like: ['goblin'], after: '哥布林順利找到座位。勇者跟著箭頭走，一路走進廁所。' } },
+
+  { id: 'sunscreen', on: ['vampire.start.L'], who: 'ghost', by: 'vampire', mood: 'nervous',
+    text: '「伯爵躲進我住的衣櫃裡，全身塗滿防曬油。我的床單現在都是椰子味。」',
+    left: { label: '請伯爵搬出去', fx: { c: -1, t: -1 }, like: ['ghost'], hate: ['vampire'], after: '伯爵改在走廊上撐傘。勇者被一個全身發亮的人影嚇得往回跑。' },
+    right: { label: '賠你新床單', fx: { g: -1, c: 1 }, like: ['ghost', 'vampire'], after: '幽靈小姐選了花的。伯爵問能不能也買一條，他想當窗簾。' } },
+
+  { id: 'stillBad', on: ['vampire.garlic.L'], who: 'boss', by: 'vampire', mood: 'angry',
+    text: '「伯爵的護城河沒人清，風把蒜味吹進我的王座廳。本將軍沒有鼻子，都聞得到。」',
+    left: { label: '派小兵去清', fx: { c: 1, t: 1 }, like: ['boss', 'vampire'], hate: ['skeleton'], after: '小兵清了一整天，骨頭縫裡都是蒜。門口沒人站崗，勇者逛了進來。' },
+    right: { label: '買香草來蓋味道', fx: { g: -1, c: 1 }, like: ['boss'], after: '現在王座廳聞起來像一鍋湯。有三位客人進來問今天有沒有位子。' } },
+
+  { id: 'freshWall', on: ['treant.start.R'], who: 'gargoyle', by: 'treant', mood: 'stern',
+    text: '「你把老橡刨乾淨了。勇者沒地方刻字，改刻在我腳上。昨晚我沒動，忍了四個字。」',
+    left: { label: '下次你可以動', fx: { c: 1, t: -1 }, hate: ['treant'], after: '石像鬼轉頭看了那個勇者一眼。對方丟下刻刀跑了，老橡說早知道牠也動一下。' },
+    right: { label: '賠你磨腳', fx: { g: -1, c: 1 }, like: ['gargoyle'], after: '石像鬼的腳現在全城最亮。經過的魔物都會停下來照一照。' } },
+
+  { id: 'coldDesk', on: ['ghost.start.L'], who: 'treant', by: 'ghost', mood: 'sad',
+    text: '「幽靈小姐沒地方住，晚上在我的樹枝上哭。我的葉子掉了一半，鳥也都失眠了。」',
+    left: { label: '請她小聲一點', fx: { c: -1, t: -1 }, hate: ['ghost'], after: '她改成用氣音哭。勇者半夜聽到，說這座森林不能走。' },
+    right: { label: '幫她蓋間樹屋', fx: { g: -1, c: 1 }, like: ['ghost', 'treant'], after: '幽靈小姐搬進樹屋。她其實不需要門，但老橡還是幫她做了一扇。' } },
+
+  { id: 'noMoreLift', on: ['trapper.start.R'], who: 'dragon', by: 'trapper', mood: 'angry',
+    text: '「洞填平以後，勇者改走我的門口。他們在我的金山上吃便當，飯粒掉進金幣裡了。」',
+    left: { label: '請你噴個火', fx: { c: 1, t: 1 }, like: ['dragon'], after: '便當熱了。勇者很感動，回去跟大家說這裡服務很好。' },
+    right: { label: '付清潔費', fx: { g: -1, t: -1 }, like: ['dragon'], after: '巴洛斯自己一枚一枚擦。勇者看牠擦得那麼認真，不好意思再來。' } },
+
+  { id: 'fatMirror', on: ['mirror.start.L'], who: 'slime', by: 'mirror', mood: 'sad',
+    text: '「魔鏡把每個人都照胖十公斤。老三看完就不吃飯了。牠本來就只有一公斤。」',
+    left: { label: '叫魔鏡照回來', fx: { c: 1, t: 1 }, like: ['slime'], hate: ['mirror'], after: '老三吃了兩碗。勇者照完也覺得自己瘦了，又有精神出門打怪。' },
+    right: { label: '請老三吃點心', fx: { g: -1, c: 1 }, like: ['slime'], after: '老三吃完長了半公斤，全家很高興。牠再去照鏡子，說鏡子很準。' } },
+
+  { id: 'pigeonHat', on: ['gargoyle.start.L'], who: 'skeleton', by: 'gargoyle', mood: 'nervous',
+    text: '「石像鬼動了一下，鴿子全嚇到我們這裡來。現在我的肋骨裡住了兩隻，我不敢彎腰。」',
+    left: { label: '請石像鬼帶回去', fx: { c: -1, t: -1 }, like: ['skeleton'], hate: ['gargoyle'], after: '石像鬼頂著三個巢回到屋頂，臉色很難看。勇者以為那是新的警報器。' },
+    right: { label: '買鳥屋', fx: { g: -1, c: 1 }, like: ['skeleton', 'gargoyle'], after: '鴿子搬進鳥屋。小兵說肋骨空空的，有點不習慣。' } },
+
+  { id: 'lanternBill', on: ['goblin.map.L'], who: 'fireslime', by: 'goblin', mood: 'happy',
+    text: '「哥布林提燈籠迷路，燈油用完了，就把我裝進燈籠裡。我昨天看到好多地方！可以領加班費嗎？」',
+    left: { label: '這不算上班', fx: { c: -1 }, hate: ['fireslime'], after: '火焰史萊姆說好，然後在燈籠裡睡著了。哥布林在黑暗中繞到天亮。' },
+    right: { label: '給你加班費', fx: { g: -1, c: 1, t: -1 }, like: ['fireslime', 'goblin'], after: '牠們每晚一起巡邏。勇者看到一團火在走廊上亂晃，以為有三十個守衛。' } }
 ];

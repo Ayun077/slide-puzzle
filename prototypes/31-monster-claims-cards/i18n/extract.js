@@ -10,8 +10,9 @@ require(path.join(dir, 'office.js'));
 require(path.join(dir, 'comics.js'));
 require(path.join(dir, 'story.js'));
 require(path.join(dir, 'links.js'));
+require(path.join(dir, 'friends.js'));
 const HAS_CJK = /[㐀-鿿]/;
-const KEEP = new Set(['id', 'who', 'whoKey', 'key', 'next', 'set', 'learn', 'need', 'unlock', 'pic', 'glyph', 'color', 'kind', 'pool', 'k', 'icon', 'noVerify', 'cond']);
+const KEEP = new Set(['id', 'fan', 'who', 'whoKey', 'key', 'next', 'set', 'learn', 'need', 'unlock', 'pic', 'glyph', 'color', 'kind', 'pool', 'k', 'icon', 'noVerify', 'cond']);
 const out = [];
 const add = s => { if (s && HAS_CJK.test(s) && !out.includes(s)) out.push(s); };
 const walk = (o, k) => {
@@ -25,6 +26,7 @@ walk(window.DESK_OFFICE);
 walk(window.DESK_COMICS);
 walk(window.DESK_STORY);
 walk(window.DESK_LINKS);
+walk(window.DESK_FRIENDS);
 // game.js：程式裡所有含中文的單引號字串（註解、語言名稱、蓋章判斷用的正規式除外）
 const game = fs.readFileSync(path.join(dir, 'game.js'), 'utf8')
   .split('\n').filter(l => !/^\s*\/\//.test(l) && !/LANGS = |\.test\(label\)/.test(l)).join('\n');
