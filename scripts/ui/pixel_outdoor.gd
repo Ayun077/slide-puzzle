@@ -762,5 +762,7 @@ func _festival() -> void:
 		PS.put(img, "motorbike", int(w * 0.385), int(h * 0.82), false, INK)
 	if _has("carpenter_block"):
 		PS.put(img, "carpenter_block", int(w * 0.24), int(h * 0.95), false, INK)
+	if int(o.get("carvings", 0)) > 0:
+		load("res://scripts/ui/carved_block.gd").paint(img, int(o["carvings"]), int(w * 0.24), int(h * 0.98))
 	if _has("code_stone_grandpa"):
 		PS.put(img, "stone_grandpa", int(w * 0.53), int(h * 0.76), false, INK)

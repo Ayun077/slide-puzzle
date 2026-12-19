@@ -58,7 +58,7 @@ func _wander_state() -> Array:
 
 
 func _draw() -> void:
-	var s := minf(size.x, size.y) * 0.36
+	var s := minf(size.x, size.y) * (0.28 if kind == "bear" else 0.36)  # 木匠的圖比其他動物大一半，縮小才不會頂到框
 	var ws := _wander_state()
 	var foot := Vector2(size.x * 0.5 + roundf(float(ws[0])), size.y * 0.94)
 	Critters.draw(self, kind, foot, s, _t, float(ws[1]), walk or bool(ws[2]))

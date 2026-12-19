@@ -45,6 +45,7 @@ var music_on := true             # 音樂開著時人物會不時跳舞
 var growth: Array = []           # 屋外營地：過關長出來的小東西（CampGrowth.list，2026-12-01）
 var growth_new: Array = []       # 這次才第一次看到的（關卡編號），閃幾秒
 var growth_ripe: Array = []      # 今天熟了可以採收的（關卡編號），頭上冒小泡泡
+var carvings := 0                # 木匠來訪送的小方塊有幾塊（visitors.gd blocks，2026-12-19）
 var landmarks: Array = []        # 已經蓋好的主題地標（主題編號，CampGrowth.LANDMARKS）
 var camp_tap := false            # 自己的屋外營地：點熟的東西採收、點池塘／營火／信箱、點小木屋進屋內
 var camp_tap_any := false        # 主頁橫幅：沒點到東西也發 "camp"（2026-12-02 開發者：只有點小木屋進屋內，其他地方能採收）
@@ -1277,7 +1278,7 @@ func _out_opts(items: Array) -> Dictionary:
 		pal["top"] = Color("#6b6fb3")
 		pal["bottom"] = Color("#f6b48a")
 	return {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
-		"night": late or evening or cabin_theme in NIGHT_THEMES, "dark": late, "weather": _weather(), "season": season, "owned": items, "growth": growth, "landmarks": landmarks}
+		"night": late or evening or cabin_theme in NIGHT_THEMES, "dark": late, "weather": _weather(), "season": season, "owned": items, "growth": growth, "landmarks": landmarks, "carvings": carvings}
 
 
 ## 現在是不是晚上（19:00～隔天 6:00）
@@ -1288,7 +1289,7 @@ static func late_night() -> bool:
 
 ## 長出來的東西換了才重畫背景
 func _growth_key() -> int:
-	var k := growth.size() * 7 + landmarks.size()
+	var k := growth.size() * 7 + landmarks.size() + carvings * 1009
 	for it: Dictionary in growth:
 		k = (k * 31 + int(it["level"])) % 1000003
 	return k

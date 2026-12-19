@@ -15,7 +15,13 @@ const SIGNS := {
 	"harbor": "今天什麼都沒刻，\n吃了三支冰棒。",
 	"lake": "山上好冷。\n營火留給你，記得添柴。",
 	"castle": "你真的走到這裡啦！\n轉過頭來。",
+	"summit": "帽子差點飛走。\n坐一下再下山吧。",  # 森林探險第一次登頂
 }
+
+const SUMMIT_KEY := "carpenter_summit"
+const BOTTLE_KEY := "carpenter_bottle"
+## 瓶中信裡的紙條
+const BOTTLE := "冰棒棍不要丟海裡。\n我有撿回來。"
 
 ## 結局：每點一下換下一句，最後一頁給方塊
 const ENDING := [
@@ -46,6 +52,16 @@ static func due_after(store, level: int) -> bool:
 			return false
 	var seen: Array = store.data["seen_intro"]
 	return not ("region_" + String(Themes.info(t)["id"])) in seen or (t == Themes.count() - 1 and not END_KEY in seen)
+
+
+## 森林探險登頂過、山頂的木牌還沒看（改版前就登頂的，下次打開探險補看）
+static func summit_due(store) -> bool:
+	return int(store.data["expedition"].get("best", 0)) >= 15 and not SUMMIT_KEY in store.data["seen_intro"]
+
+
+## 有瓶中信、還沒讀過裡面的紙條
+static func bottle_due(store) -> bool:
+	return store.owns("bottle") and not BOTTLE_KEY in store.data["seen_intro"]
 
 
 ## 結局看完：記下來、送方塊（只送一次）

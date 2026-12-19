@@ -807,6 +807,14 @@ static func _fit_overlay(parent: Control, panel: PanelContainer, v: VBoxContaine
 		if c is Button:
 			c.custom_minimum_size.y = 70
 	panel.reset_size()
+	# 還是太高（外文折行多）：整張等比縮小，最下面的按鈕才不會被切掉（2026-12-19）
+	await parent.get_tree().process_frame
+	if not is_instance_valid(panel) or panel.size.y <= parent.size.y - 24.0:
+		return
+	var center: Control = panel.get_parent()
+	center.pivot_offset = Vector2(center.size.x * 0.5, 0)
+	center.scale = Vector2.ONE * ((parent.size.y - 24.0) / panel.size.y)
+	center.position.y = 12.0
 
 
 ## 新貼紙通知（依序顯示）

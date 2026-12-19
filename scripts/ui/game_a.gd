@@ -2212,6 +2212,7 @@ func _check_end() -> void:
 		var first_perfect := false
 		var prev_stars_shown := 0  # 這次過關前這關的星數（0 = 第一次過這關）
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
+		var region_end := false  # 整區剛走完，接著要看木匠的木牌：卡片內容多，按鈕和提示少放一點
 		var newly: Array[String] = []
 		var star_gold := 0  # 這次過關拿到的星星獎勵
 		var grown := ""  # 第一次過主線這關：營地長出的東西（2026-12-01）
@@ -2256,14 +2257,16 @@ func _check_end() -> void:
 			if _coins > 0 and AdManager.can_offer_rewarded() and AdRules.level_offer_ok(level_no, _ad_due):
 				btns.append([AdRules.ad_label(tr("看廣告，金幣 ×2")), _double_coins, Ui.PANEL])  # 跟「重來／選關」同樣式，不搶眼
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
-			if proto == "a" and load("res://scripts/core/carpenter.gd").due_after(SaveData.store, level_no):
+			region_end = proto == "a" and load("res://scripts/core/carpenter.gd").due_after(SaveData.store, level_no)
+			if region_end:
 				btns.append([tr("繼續往前走"), _to_menu, Ui.ACCENT])  # 整區剛走完：回地圖看木匠的木牌，最後一區接結局（2026-12-19）
 			elif level_no < LevelLib.count(proto):
 				btns.append([tr("下一關"), _next, Ui.ACCENT])
 			# 2026-12-01 開發者同意：過關後只想「繼續玩」或「看看營地」→ 主線關卡的「選關」換成「回營地」（重來放最後）
 			if proto == "a" and Unlocks.is_open(SaveData.store, "cabin"):
 				btns.append([tr("回營地"), _to_camp])
-				btns.append([tr("重來"), request_start])
+				if not region_end:
+					btns.append([tr("重來"), request_start])
 			else:
 				btns.append([tr("重來"), request_start])
 				btns.append([tr("選關"), _to_menu])
@@ -2271,7 +2274,7 @@ func _check_end() -> void:
 		var title := tr("過關！")
 		if level.has("picture"):
 			var rows: Array = level["picture"]["rows"]
-			var px := floorf((280.0 if grown == "" and newly.is_empty() else 220.0) / maxf(rows.size(), String(rows[0]).length()))  # 有新東西要說時畫小一點，整張卡才放得下
+			var px := floorf(((280.0 if grown == "" and newly.is_empty() else 220.0) - (0.0 if _boss.is_empty() else 40.0)) / maxf(rows.size(), String(rows[0]).length()))  # 有新東西要說時畫小一點，整張卡才放得下
 			pic = PictureView.make(rows, px)
 			pic.framed = true
 			pic.reveal = 0.0
@@ -2363,9 +2366,11 @@ func _check_end() -> void:
 				body += "\n" + tr("打倒小頭目：+%d 金幣") % boss_bonus
 			else:
 				body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
-		if board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
+		if not region_end and board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
 			body += "\n" + tr("沒撞牆！連擊 ×%d（連續消除，中間最多隔 %d 下）就有三顆星") % [ABoard.STAR_STREAK, ABoard.STREAK_GAP]
 		body += _report_text()
+		if String(_boss.get("lose", "")) != "":  # 頭目認輸的一句話（2026-12-19）
+			body = "「%s」\n" % tr(String(_boss["lose"])) + body
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
 		_celebrate(not pre_win_played)

@@ -86,6 +86,7 @@ func show() -> void:
 			_start_relic_dialog(run["offer"])
 	else:
 		_start_sheet(run)
+		_summit_sign()
 	m.help_once.call_deferred("expedition")  # 第一次打開跳說明卡（2026-11-30）
 
 
@@ -245,6 +246,23 @@ func _text(s: String, fs: int, col: Color = PixelUi.INK, wrap := true) -> Label:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
+
+
+## 第一次登頂：木匠留在山頂的木牌（2026-12-19）
+func _summit_sign() -> void:
+	const Carpenter = preload("res://scripts/core/carpenter.gd")
+	if not SaveData.enabled or not Carpenter.summit_due(SaveData.store):
+		return
+	SaveData.store.data["seen_intro"].append(Carpenter.SUMMIT_KEY)
+	SaveData.save_data()
+	_close()
+	var sc: Control = load("res://scripts/ui/carpenter_scene.gd").new()
+	sc.theme_id = "summit"
+	sc.title = tr("登頂成功！")
+	sc.next_text = tr("下山")
+	sc.done.connect(_close)
+	m.add_child(sc)
+	_dlg = sc
 
 
 # ---------------- 出發前 ----------------

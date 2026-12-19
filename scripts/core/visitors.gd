@@ -6,6 +6,7 @@ extends RefCounted
 const Cooking = preload("res://scripts/core/cooking.gd")
 const CampGrowth = preload("res://scripts/core/camp_growth.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
+const Carpenter = preload("res://scripts/core/carpenter.gd")
 
 const VISITORS := [
 	{"id": "fox", "name": "狐狸小橘"},
@@ -23,32 +24,55 @@ const FISH_ASK := ["crucian", "shrimp", "trout", "crab", "catfish", "carp"]
 const REWARD_GOLD := 150
 const REWARD := {"fish": 150, "any_fish": 120, "mat": 150, "dish": 250}
 
-## 每位訪客三封信，依收到的順序輪流
+## 看完結局後，森林木匠隔幾天會來一次（2026-12-19）；每完成一次委託多一塊小方塊，排在營地前面
+const BEAR := "bear"
+const BEAR_EVERY := 5
+
+## 每位訪客五封信（後兩封提到木匠），照 ORDER 的順序給；都收過了再從頭輪
+const ORDER := [0, 3, 1, 4, 2]
 const LETTERS := {
+	"bear": [
+		"上次一起喝的那杯茶，真好喝。這顆蘋果是新刻的，沒有歪。",
+		"第四次刻刺蝟。牠看了很久，說：有一點像了。",
+		"海邊那三支冰棒棍，我拿來做成小船了。",
+		"昨晚風好大，夢到帳篷飛起來。醒來趕快刻下來。",
+		"草帽洗了，還沒乾。先刻一頂，假裝戴著。",
+		"想了很久，最想刻的還是你。鼻子有點大，別笑。",
+	],
 	"fox": [
 		"謝謝你！我把那張畫掛在洞口，路過的鹿都停下來看。下次我帶森林裡最甜的莓果來。",
 		"昨晚我在你的營火邊睡著了，好溫暖。尾巴好像沾到一點煙味，不過我很喜歡。",
 		"我在河邊撿到一顆圓圓的石頭，像你拆出來的方塊。送你，放在窗台上吧！",
+		"有隻戴草帽的熊說要刻我的尾巴。刻了一下午，刻成一條圍巾。",
+		"路上有一排木屑，我跟著走過去，看到木匠在睡午覺，草帽蓋在臉上。",
 	],
 	"squirrel": [
 		"橡實藏好了！可是我忘記藏在哪裡……沒關係，春天會長出小樹。謝謝你幫忙！",
 		"你的小屋屋頂很適合曬松果，我可以借用一下下嗎？我會付金幣當租金的。",
 		"我數了數，冬天要存 300 顆橡實。現在 287 顆，差一點點！一起加油喔。",
+		"木匠拿一塊方塊，跟我換三顆橡實。我算了好幾次，好像是我賺到。",
+		"樹洞裡多了一顆好大的橡實！咬下去才發現，是木匠刻的。",
 	],
 	"owl": [
 		"夜裡我看見你的窗戶還亮著，在拆很難的那張圖吧？記得早點睡，明天還有新的委託。",
 		"我在書上讀到，很久以前的人也用小方塊拼成圖。你做的事，其實很古老也很美。",
 		"星星今晚特別多。我替你數了：三顆最亮的，就像你拿到的三顆星。",
+		"半夜聽到敲敲打打的聲音，原來是木匠。牠說月亮太亮，捨不得睡。",
+		"木匠問我方塊要刻多大。我說，能放進口袋就好。牠沒有口袋，想了很久。",
 	],
 	"rabbit": [
 		"跳跳跳！你拆圖的速度好快，我的耳朵都跟不上。謝謝你，胡蘿蔔放在門口囉。",
 		"下雨天我躲在你的屋簷下，聽雨滴打在木頭上，像在彈琴。",
 		"我學會用三片葉子編花圈了，就像三個同色會消掉一樣！送你一個。",
+		"木匠送我一根胡蘿蔔！我聞了三次，才確定是木頭。",
+		"我幫木匠試方塊！排一塊沒事，排兩塊沒事，排到第三塊……全部不見了！",
 	],
 	"hedgehog": [
 		"我慢慢走過來，路上滾成球好幾次，總算到了！委託完成，真是太感謝你。",
 		"秋天的落葉好軟，我在你的院子裡睡了一個午覺，希望你不介意。",
 		"我的刺不會扎人喔，只是看起來凶。就像難的關卡，靜下心來就拆得開。",
+		"有隻熊盯著我刻了一下午，刻出來像顆栗子。",
+		"木匠又刻了我一次。這次像松果。牠說有進步。",
 	],
 }
 
@@ -95,6 +119,8 @@ static func today(store, date: String) -> Dictionary:
 		return st["t"]
 	var r := _rng(date)
 	var v: Dictionary = VISITORS[r.randi_range(0, VISITORS.size() - 1)]
+	if bear_comes(store, date):
+		v = {"id": BEAR, "name": Carpenter.NAME}
 	var opts := ["mat"]
 	if store.owns("pond"):
 		opts.append_array(["fish", "any_fish"])
@@ -198,12 +224,11 @@ static func claim(store, date: String) -> Dictionary:
 	st["claimed"] = true
 	var t := today(store, date)
 	var v := String(t["visitor"])
-	var k := 0
-	for l in st["letters"]:
-		if String(l["v"]) == v:
-			k += 1
+	var had := blocks(store)
 	var gold := reward_gold(t)
-	var letter := {"v": v, "k": k % 3, "date": date, "f": int(t["fact"]), "g": gold}
+	var letter := {"v": v, "k": next_letter(store, v), "date": date, "g": gold}
+	if v != BEAR:
+		letter["f"] = int(t["fact"])
 	st["letters"].append(letter)
 	st["unread"] = int(st["unread"]) + 1
 	store.add_gold(gold)
@@ -212,7 +237,44 @@ static func claim(store, date: String) -> Dictionary:
 	if st["letters"].size() % 7 == 0:
 		gift = "carved_bird"
 		store.data["bag"][gift] = int(store.data["bag"].get(gift, 0)) + 1
-	return {"gold": gold, "letter": letter, "gift": gift}
+	return {"gold": gold, "letter": letter, "gift": gift, "block": blocks(store) > had}
+
+
+## 這位訪客下一封信：收過最少次的那封
+static func next_letter(store, v: String) -> int:
+	var n: int = LETTERS[v].size()
+	var got := []
+	got.resize(n)
+	got.fill(0)
+	for l in store.data["visitors"]["letters"]:
+		if String(l["v"]) == v and int(l["k"]) < n:
+			got[int(l["k"])] += 1
+	var best := 0 if v == BEAR else int(ORDER[0])
+	for i in n:
+		var k := i if v == BEAR else int(ORDER[i])
+		if got[k] < got[best]:
+			best = k
+	return best
+
+
+## 今天換木匠來嗎：看過結局，而且離牠上次的委託至少 BEAR_EVERY 天（沒完成委託，牠隔天還會來）
+static func bear_comes(store, date: String) -> bool:
+	if not Carpenter.END_KEY in store.data["seen_intro"]:
+		return false
+	var day := Time.get_unix_time_from_datetime_string(date + "T00:00:00") / 86400
+	for l in store.data["visitors"]["letters"]:
+		if String(l["v"]) == BEAR and absi(day - Time.get_unix_time_from_datetime_string(String(l["date"]) + "T00:00:00") / 86400) < BEAR_EVERY:
+			return false
+	return true
+
+
+## 木匠送了幾塊小方塊（0～6；第幾塊就是第幾封信）
+static func blocks(store) -> int:
+	var got := {}
+	for l in store.data["visitors"]["letters"]:
+		if String(l["v"]) == BEAR:
+			got[int(l["k"])] = true
+	return got.size()
 
 
 static func letter_text(letter: Dictionary) -> String:
@@ -220,6 +282,8 @@ static func letter_text(letter: Dictionary) -> String:
 
 
 static func visitor_name(id: String) -> String:
+	if id == BEAR:
+		return Carpenter.NAME
 	for v in VISITORS:
 		if v["id"] == id:
 			return String(v["name"])

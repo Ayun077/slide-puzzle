@@ -61,6 +61,7 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 		if area == "out":  # 過關長出來的小東西、主題區地標（2026-12-01）
 			v.growth = CampGrowth.list(SaveData.store.data["cleared"]["a"])
 			v.landmarks = CampGrowth.landmarks(SaveData.store.data["cleared"]["a"])
+			v.carvings = Visitors.blocks(SaveData.store)
 	if bool(SaveData.store.data["settings"].get("seasons", true)):
 		v.season = Seasons.season_of(SaveData.today())
 		v.weather = Seasons.weather_of(SaveData.today())
@@ -134,15 +135,16 @@ func home_banner(h: float = 200.0) -> Control:
 	cv.kind = String(t["visitor"])
 	# 動物要比人物小（2026-11-23 開發者：動物比人大很怪）：人物約 80px 高，訪客約 40px
 	# 2026-11-23 動物統一放大 1.5 倍：64 → 96，腳底位置不變
-	cv.position = Vector2(220, 96) * k - vb.position
-	cv.size = Vector2(96, 96) * k
+	var cs := 70.0 if cv.kind == Visitors.BEAR else 96.0  # 木匠縮小一點，才不會擋住整個營地
+	cv.position = Vector2(268 - cs * 0.5, 192 - cs) * k - vb.position
+	cv.size = Vector2(cs, cs) * k
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(cv)
 	# 2026-12-02 開發者：「有委託！」的文字框太顯眼→ 文字框換成頭上的像素泡泡（問號＝有委託、禮物＝謝禮準備好了），跟營地採收泡泡同一種
 	# 「小松鼠定格在那很怪」→ 訪客會左右走幾步、停下來東張西望
 	cv.bubble = "ask" if not bool(vs["done"]) else ("gift" if not bool(vs["claimed"]) else "heart")
 	cv.bubble_dot = not leaving and ((bool(vs["done"]) and not bool(vs["claimed"])) or Visitors.can_deliver(st, today()))
-	cv.wander = 22.0 * k
+	cv.wander = 22.0 * k if cv.kind != Visitors.BEAR else 0.0  # 木匠坐著
 	if leaving:
 		cv.bubble = "heart"
 		cv.wander = 0.0
@@ -150,8 +152,12 @@ func home_banner(h: float = 200.0) -> Control:
 		_leave_anim = func() -> void:
 			if not is_instance_valid(cv):
 				return
-			cv.walk = true
 			var tw := cv.create_tween()
+			if cv.kind == Visitors.BEAR:  # 木匠是坐姿，不滑出去，慢慢淡出
+				tw.tween_property(cv, "modulate:a", 0.0, 0.9).set_delay(0.8)
+				tw.tween_callback(vb.queue_free)
+				return
+			cv.walk = true
 			tw.tween_interval(0.5)
 			tw.tween_property(cv, "bubble_a", 0.0, 0.5)
 			tw.parallel().tween_property(cv, "position:x", 900.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -415,7 +421,7 @@ func _claim_visitor() -> void:
 	_visitor_leaving = true
 	m.show_main()
 	# 信關掉之後，主頁的訪客走出畫面（有廣告時先問要不要看廣告讓委託金幣 ×2）
-	_show_letter(r["letter"], true, func() -> void:
+	_show_letter(r["letter"], bool(r["block"]), true, func() -> void:
 		if AdManager.can_offer_rewarded() and Visitors.can_ad_double(SaveData.store, today()):
 			_visitor_ad_dialog(int(r["gold"]))
 		if _leave_anim.is_valid():
@@ -441,14 +447,26 @@ func _watch_visitor_ad() -> void:
 			Ui.toast(m, tr("再得 %d 金幣！") % g))
 
 
-func _show_letter(letter: Dictionary, fresh: bool, on_close: Callable = Callable()) -> void:
+func _show_letter(letter: Dictionary, new_block: bool, fresh: bool, on_close: Callable = Callable()) -> void:
 	var extra: Control = load("res://scripts/ui/critter_view.gd").new()
 	extra.kind = String(letter["v"])
 	extra.custom_minimum_size = Vector2(300, 150)
+	if extra.kind == Visitors.BEAR:  # 木匠旁邊放這次刻的小方塊
+		extra.custom_minimum_size.x = 160
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 20)
+		row.add_child(extra)
+		var cb: Control = load("res://scripts/ui/carved_block.gd").new()
+		cb.k = int(letter["k"])
+		cb.custom_minimum_size = Vector2(126, 150)
+		row.add_child(cb)
+		extra = row
 	var fact := ""
 	if letter.has("f"):
 		fact = "\n\n" + tr("附記：") + tr(Visitors.fact_text(int(letter["f"])))
 	var body := tr(Visitors.letter_text(letter)) + fact + "\n\n" + tr("—— %s　%s") % [tr(Visitors.visitor_name(String(letter["v"]))), String(letter["date"])]
+	if new_block:
+		body += "\n" + tr("木匠的小方塊 %d／6") % Visitors.blocks(SaveData.store) + "　" + tr("擺到營地了")
 	if fresh:
 		body += "\n" + tr("+%d 金幣") % int(letter.get("g", Visitors.REWARD_GOLD))
 	_close()
@@ -477,7 +495,7 @@ func _letter_rows(v: VBoxContainer) -> void:
 	for i in range(letters.size() - 1, -1, -1):
 		var l: Dictionary = letters[i]
 		var b := Ui.button("", Vector2(0, 110), Color("#fff6e6"))
-		b.pressed.connect(_show_letter.bind(l, false))
+		b.pressed.connect(_show_letter.bind(l, false, false))
 		var h := HBoxContainer.new()
 		h.set_anchors_preset(Control.PRESET_FULL_RECT)
 		h.offset_left = 12
@@ -929,8 +947,25 @@ func _cast_with(bait: String) -> void:
 	var g: Control = load("res://scripts/ui/fishing_game.gd").new()
 	g.bait = bait
 	g.date = today()
-	g.finished.connect(func(): m.back_from_camp(""))
+	g.finished.connect(func():
+		m.back_from_camp("")
+		_bottle_note())
 	m.add_child(g)
+
+
+## 瓶中信裡的紙條：釣到後讀一次（以前就釣到的，下次釣完魚補看，2026-12-19）
+func _bottle_note() -> void:
+	const Carpenter = preload("res://scripts/core/carpenter.gd")
+	if not Carpenter.bottle_due(SaveData.store):
+		return
+	SaveData.store.data["seen_intro"].append(Carpenter.BOTTLE_KEY)
+	SaveData.save_data()
+	_close()
+	var sprites = load("res://scripts/ui/pixel_sprites.gd")
+	var pic := Control.new()
+	pic.custom_minimum_size = Vector2(sprites.size_of("bottle") + Vector2i(2, 2)) * 10.0
+	pic.draw.connect(func() -> void: sprites.draw(pic, "bottle", Vector2(10, 10), 10.0, false, {}, Color("#3a2414")))
+	_dlg = Ui.overlay(m, tr("瓶中信"), tr(Carpenter.BOTTLE) + "\n\n—— " + tr(Carpenter.NAME), Ui.TEXT, [[tr("知道了"), _close, Ui.ACCENT]], pic)
 
 
 # ---------- 兌換碼 ----------

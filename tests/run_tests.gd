@@ -2834,11 +2834,63 @@ func _test_carpenter() -> void:
 	check(CP.due_after(s2, 100), "第 100 關過了、還沒看結局就帶去看")
 	CP.finish(s2)
 	check(not CP.due_after(s2, 100), "看過結局不再帶去")
+	# 第二批：信、頭目認輸、瓶中信、山頂、結局後來訪（2026-12-19）
+	var V = load("res://scripts/core/visitors.gd")
+	var CBoss = load("res://scripts/core/chapter_boss.gd")
+	var v5 := SaveStore.new()
+	var order := []
+	for i in 7:
+		order.append(V.next_letter(v5, "fox"))
+		v5.data["visitors"]["letters"].append({"v": "fox", "k": order[-1], "date": "2026-12-%02d" % (i + 1)})
+	check(order == [0, 3, 1, 4, 2, 0, 3], "每隻動物五封信都收過才重複")
+	var v3 := SaveStore.new()
+	for k in 3:
+		v3.data["visitors"]["letters"].append({"v": "owl", "k": k, "date": "2026-12-01"})
+	check(V.next_letter(v3, "owl") == 3, "舊存檔收過三封：接著收木匠的新信")
+	check(V.today(SaveStore.new(), "2027-01-01")["visitor"] != V.BEAR, "沒看結局木匠不會來")
+	var vb := SaveStore.new()
+	CP.finish(vb)
+	var came := []
+	var fresh := 0
+	var dup := false
+	for i in 60:
+		var day := Time.get_date_string_from_unix_time(1798761600 + i * 86400)  # 2027-01-01 起
+		var t: Dictionary = V.today(vb, day)
+		vb.data["bag"][String(t["arg"])] = 9
+		V.deliver(vb, day)
+		var r: Dictionary = V.claim(vb, day)
+		if String(t["visitor"]) == V.BEAR:
+			came.append(i)
+			fresh += 1 if bool(r["block"]) else 0
+			check(not r["letter"].has("f") and V.letter_text(r["letter"]) != "", "木匠的信有內容、不附小知識")
+		elif bool(r["block"]):
+			dup = true
+	check(came.slice(0, 4) == [0, 5, 10, 15], "看完結局就來，之後每 5 天一次（%s）" % str(came.slice(0, 4)))
+	check(fresh == 6 and not dup and V.blocks(vb) == 6 and load("res://scripts/ui/carved_block.gd").MOTIFS.size() == 6 and V.LETTERS[V.BEAR].size() == 6, "六塊小方塊各拿一次，之後不再重複送")
+	var wait := SaveStore.new()
+	CP.finish(wait)
+	check(V.today(wait, "2027-01-01")["visitor"] == V.BEAR and V.today(wait, "2027-01-02")["visitor"] == V.BEAR, "沒完成木匠的委託，牠隔天還會來")
+	var lose := {}
+	for lv in range(5, 101, 5):
+		lose[String(CBoss.of("a", lv).get("lose", ""))] = true
+	check(lose.size() == 20 and not lose.has(""), "20 隻頭目各有一句認輸的話")
+	var sm := SaveStore.new()
+	sm.data["cabin"].erase("bottle")
+	check(not CP.summit_due(sm) and not CP.bottle_due(sm), "沒登頂、沒釣到瓶中信：不跳")
+	sm.data["expedition"]["best"] = load("res://scripts/core/expedition.gd").FLOORS
+	sm.data["cabin"].append("bottle")
+	check(CP.summit_due(sm) and CP.bottle_due(sm), "登頂過、有瓶中信：跳一次")
+	sm.data["seen_intro"].append_array([CP.SUMMIT_KEY, CP.BOTTLE_KEY])
+	check(not CP.summit_due(sm) and not CP.bottle_due(sm), "看過就不再跳")
 	var it: Dictionary = CI.find("carpenter_block")
 	check(String(it["area"]) == "out" and CI.source(it) == "story" and load("res://scripts/ui/pixel_deco.gd").has("carpenter_block"), "方塊是營地擺飾、不能用金幣買、有像素圖")
 	var texts: Array = [CP.NAME, CP.ENDING_GIFT, CP.ENDING_GIFT_DESC, "下一站：%s", "轉過頭", "擺到營地", "商店可以領養新夥伴", "繼續往前走", "主線走完才拿得到"]
 	texts.append_array(CP.SIGNS.values())
 	texts.append_array(CP.ENDING)
+	texts.append_array([CP.BOTTLE, "下山", "木匠的小方塊 %d／6", "擺到營地了"])
+	texts.append_array(lose.keys())
+	for who in V.LETTERS:
+		texts.append_array(V.LETTERS[who])
 	for lang in ["en", "ja", "es", "cn", "ko"]:
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
 		var bad := []

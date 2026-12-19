@@ -137,6 +137,8 @@ func _sign_bg(img: Image, p: PixelOutdoor) -> void:
 		"lake":
 			pal.merge({"top": Color("#7fa8d8"), "bottom": Color("#eef4fa"), "hill1": Color("#8fb0a0"), "hill2": Color("#6f9a80"), "pine": Color("#47705a"),
 				"grass": Color("#86b878"), "grass2": Color("#7aac6e"), "tuft": Color("#578a52")}, true)
+		"summit":
+			pal.merge({"top": Color("#4f93dc"), "bottom": Color("#d8eefc"), "grass": Color("#e9f0f6"), "grass2": Color("#dde7f0"), "tuft": Color("#b9c8d8")}, true)
 		"castle":
 			pal = {"top": Color("#161a44"), "bottom": Color("#6a5aa0"), "hill1": Color("#3a3a6c"), "hill2": Color("#2e305c"), "pine": Color("#22264a"),
 				"grass": Color("#3f6658"), "grass2": Color("#385c50"), "tuft": Color("#2c4c42")}
@@ -152,11 +154,14 @@ func _sign_bg(img: Image, p: PixelOutdoor) -> void:
 		PS.blit(img, "cloud", int(_gw * 0.4), int(_gh * 0.035), true)
 	if theme_id == "lake":
 		_peaks(img, p.hz)
+	elif theme_id == "summit":
+		_peaks(img, p.hz + 2, 1.7)
+		_cloud_sea(img, p.hz)
 	if theme_id == "harbor":
 		_sea(img, p.hz)
 		for bx: int in [int(_gw * 0.36), int(_gw * 0.62)]:
 			_sailboat(img, bx, p.hz - 8)
-	elif theme_id != "lake":
+	elif not theme_id in ["lake", "summit"]:
 		p._hills(pal)
 	match theme_id:
 		"town":
@@ -178,23 +183,39 @@ func _sign_bg(img: Image, p: PixelOutdoor) -> void:
 				for x in _gw:
 					var c := Color("#5c9cc8") if y > p.hz + 1 else Color("#a8d0e6")
 					img.set_pixel(x, y, Color("#8cc0de") if (y * 7 + x) % 23 < 4 and y % 3 == 0 else c)
+		"summit":
+			pass
 		_:
 			_trail(img, p.hz)
 
 
-func _peaks(img: Image, hz: int) -> void:
+func _peaks(img: Image, hz: int, wide := 1.0) -> void:
 	# 木牌底下只露出一小段，山畫矮一點，雪頂才看得到
 	for m: Array in [[0.32, 20, 17], [0.7, 22, 18], [0.08, 26, 25], [0.5, 26, 21], [0.93, 28, 27]]:
 		var cx := int(_gw * float(m[0]))
 		var hh := int(m[2])
 		for i in hh:
-			var hw := int(float(i) / hh * int(m[1]))
+			var hw := int(float(i) / hh * int(m[1]) * wide)
 			var snow := i < hh * 0.4 + (i * 5 + hw) % 3
 			for dx in range(-hw, hw + 1):
 				var x := cx + dx
 				if x >= 0 and x < _gw:
 					var lit := dx < hw * 0.15
 					img.set_pixel(x, hz - hh + i, (Color("#fbfdff") if lit else Color("#cddbea")) if snow else (Color("#8c9ab0") if lit else Color("#74839b")))
+
+
+## 雲海：山頂往下看，只剩遠山的尖端露出來
+func _cloud_sea(img: Image, hz: int) -> void:
+	for row in 3:
+		var base := hz + row * 4
+		var col: Color = [Color("#d3e2f0"), Color("#e6eff7"), Color("#fbfdff")][row]
+		for i in range(-1, _gw / 13 + 2):
+			var r := 5 + (i * 7 + row * 5 + 14) % 4
+			var cx := i * 13 + row * 5
+			for y in range(-r, 12):
+				var hw := int(sqrt(float(r * r - y * y))) + 2 if y < 0 else 9
+				for x in range(maxi(0, cx - hw), mini(_gw, cx + hw + 1)):
+					img.set_pixel(x, base + y, col)
 
 
 ## 海：一排排錯開的短浪
@@ -345,6 +366,15 @@ func _draw_prop(sx: int) -> void:
 				_rc(sx + w.x, _ground - 1 + w.y, 8, 7, INK)
 				_rc(sx + w.x + 1, _ground + w.y, 6, 5, Color("#b87c48"))
 				_rc(sx + w.x + 2, _ground + 1 + w.y, 4, 3, Color("#ecc48e"))
+		"summit":  # 給你坐的木頭，草帽用石頭壓著
+			_log(sx - 24, _ground - 3, 48)
+			_rc(sx - 9, _ground - 5, 20, 4, INK)
+			_rc(sx - 8, _ground - 4, 18, 2, Color("#f5d67a"))
+			_rc(sx - 5, _ground - 10, 12, 6, INK)
+			_rc(sx - 4, _ground - 9, 10, 3, Color("#f5d67a"))
+			_rc(sx - 4, _ground - 6, 10, 2, Color("#c8483c"))
+			_rc(sx - 2, _ground - 15, 6, 6, INK)
+			_rc(sx - 1, _ground - 14, 4, 4, Color("#9aa7b5"))
 		"castle":  # 熊腳印一路走到你背後
 			for k in 5:
 				var y := _ground - 26 + k * 12
