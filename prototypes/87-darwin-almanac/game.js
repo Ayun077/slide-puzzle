@@ -1126,7 +1126,6 @@ function pickNine(optionIndex, btn) {
 const NINE_NOTES = [
   "你和當年的得主，想的完全不一樣。",
   "有一步，你和當年的得主想的一樣。",
-  "兩步都一樣。九種走法，你選了得主的那一種。",
 ];
 
 function showNineEnding(fresh = false) {
@@ -1134,10 +1133,11 @@ function showNineEnding(fresh = false) {
   const nine = NINE_CASES[caseId];
   const rawCase = getCaseById(caseId);
   const caseObj = viewCase(rawCase);
-  const ending = nine.endings[path[0]][path[1]];
   const hits = path.filter((p, i) => p === nine.truth[i]).length;
   const won = hits === 2;
   const realId = rawCase.endingIds[0];
+  const real = ENDINGS[realId];
+  const ending = won ? { title: real.title, text: real.outcome } : nine.endings[path[0]][path[1]];
 
   if (fresh) {
     state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
@@ -1169,10 +1169,10 @@ function showNineEnding(fresh = false) {
   // 只報總數，不說是哪一步
   dom.syncBanner.className = `sync-banner sync-${won ? "match" : hits ? "safer" : "worse"}`;
   dom.syncLabel.textContent = `${hits}／2`;
-  dom.syncNote.textContent = NINE_NOTES[hits];
+  dom.syncNote.textContent = won ? closingLine(real) : NINE_NOTES[hits];
 
   if (won) {
-    const { history } = ENDINGS[realId];
+    const { history } = real;
     dom.historyYear.textContent = history.location;
     dom.historyFact.textContent = history.fact;
     dom.historyScience.textContent = history.science;
