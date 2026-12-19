@@ -10345,3 +10345,43 @@ html:not([data-lang="en"]):not([data-lang="ja"]) .home-perch .home-omikuji-btn {
   .egg-hide-tails, .egg-nap, .thread-paw.is-new { animation: none; }
   .egg-hide img { transition: none; }
 }
+
+/* 每日急件：一張貼滿的告示，左邊紅條直書，今天的妖怪都站上來；蓋過印才出現朱印 */
+#homeModeRow .fuda-btn, #homeModeRow .fuda-btn:hover { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; padding: 5px 6px 5px 5px; }
+#homeModeRow .fuda-btn::before { right: 0; bottom: 4px; transform: none; }
+#homeModeRow .fuda-btn .fb-tag {
+  position: relative; display: grid; place-items: center; flex: none; width: 25px; height: auto; margin: 0 0 4px; padding: 0;
+  border: 0; background: #c83c32; color: #fff6e6; font-size: 14px; line-height: 1; letter-spacing: 0.06em; writing-mode: vertical-rl; white-space: nowrap;
+}
+.fb-yks { position: relative; z-index: 1; display: flex; flex: 1; min-width: 0; align-items: flex-end; justify-content: center; padding: 0 2px 5px 4px; }
+.fb-yk { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; }
+.fb-yk img { display: block; width: 100%; height: 53px; object-fit: contain; object-position: 50% 100%; }
+.fb-yk span { max-width: 100%; overflow: hidden; color: #17100d; font: 700 13px/1.2 var(--hand); white-space: nowrap; text-overflow: ellipsis; }
+#homeModeRow .fuda-btn .fb-stamp, html[data-lang] #homeModeRow .fuda-btn .fb-stamp {
+  right: calc(50% - 38px); top: 9px; width: 46px; height: 46px; border: 3px solid #b8232c; background: none; font: 700 15px var(--hand); transform: rotate(-9deg);
+}
+#homeModeRow .fuda-btn .fb-stamp.hidden { display: none; }
+html[data-lang] #homeModeRow .fuda-btn .fb-stamp.inked { border: 0; transform: none; }
+#homeModeRow .fuda-btn .fb-stamp .stamp-swatch { width: 44px; height: 44px; font-size: 22px; }
+#homeModeRow .fuda-btn.is-done .fb-yk img { opacity: 0.45; filter: grayscale(0.6); }
+html[data-lang="en"] .fb-yk { flex: 1 1 auto; }
+html[data-lang="en"] .fb-yk span { font-size: 10.5px; letter-spacing: -0.02em; }
+html[data-lang="ja"] .fb-yk span { font-size: 11.5px; }
+html[data-lang="en"] #homeModeRow .fuda-btn .fb-tag { font-size: 12.5px; }
+html[data-lang="en"] #homeModeRow .daily-btn { height: 82px; }
+@media (max-height: 700px) {
+  .fb-yk img { height: 46px; }
+  #homeModeRow .fuda-btn .fb-tag { font-size: 13px; letter-spacing: 0; }
+  html[data-lang="en"] #homeModeRow .daily-btn { height: 74px; }
+  html[data-lang="en"] #homeModeRow .fuda-btn .fb-tag, html[data-lang="ja"] #homeModeRow .fuda-btn .fb-tag { font-size: 11px; }
+}
+
+/* 墨丸的問話：泡泡下面兩個回答 */
+.home-cat-bubble.has-replies:not(.is-faded) { pointer-events: auto; }
+.cat-replies { display: flex; gap: 6px; margin-top: 6px; }
+.cat-replies button {
+  flex: 1 1 auto; min-height: 38px; padding: 4px 12px; border: 2.5px solid #17100d; border-radius: 0; background: #fffaf0; color: #17100d;
+  font: 700 14px var(--hand); white-space: nowrap; cursor: pointer;
+}
+.cat-replies button:first-child { background: #c83c32; color: #fff6e6; }
+.cat-replies button:focus-visible { outline: 3px solid #f2c14e; }

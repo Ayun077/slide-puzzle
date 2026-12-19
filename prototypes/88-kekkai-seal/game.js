@@ -244,11 +244,10 @@
   const homeStartBtn = document.getElementById('homeStartBtn');
   const homeStartVerb = document.getElementById('homeStartVerb');
   const homeDailyBtn = document.getElementById('homeDailyBtn');
-  const homeDailyLabel = document.getElementById('homeDailyLabel');
+  const homeDailyYokai = document.getElementById('homeDailyYokai');
   const homeEndlessBtn = document.getElementById('homeEndlessBtn');
   const homeEndlessLabel = document.getElementById('homeEndlessLabel');
   const homeDailyStamp = document.getElementById('homeDailyStamp');
-  const homeDailyImg = document.getElementById('homeDailyImg');
   const homeEndlessLamps = document.getElementById('homeEndlessLamps');
   const homeShrineBtn = document.getElementById('homeShrineBtn');
   const homeZukanBtn = document.getElementById('homeZukanBtn');
@@ -1409,8 +1408,8 @@
       catDialogueBar.classList.add('collapsed');
     } else if (isEndlessMode && endlessRun && endlessRun.partner && endlessRun.partner.id === 'nekomata' && !endlessRun.night.odd && !endlessRun.night.grid) {
       const banter = [
-        '貓又：「別跟太緊啊黑貓，今晚的燈歸我點。」／墨丸：「誰跟妳一樣毛躁！別拖本貓後腿！」',
-        '墨丸：「喂，雙尾的前輩，這條巷子的妖氣往左飄喔。」／貓又：「用不著你提醒，小鬼。」'
+        '貓又：「哥哥，今晚的燈給我點。」／墨丸：「走慢點，會滑。……本貓是說燈。」',
+        '貓又：「哥哥，左邊巷子有味道。」／墨丸：「本貓早就聞到了。……妳跟緊。」'
       ];
       catDialogueText.textContent = banter[endlessRun.stage % banter.length];
       catDialogueBar.classList.remove('hidden', 'collapsed');
@@ -1739,7 +1738,6 @@
     appShell.classList.toggle('loop-resonant', hasEdges && singleLoop);
     appShell.classList.toggle('seal-ready-board', isSealReadyNow);
     if (isSealReadyNow && !wasSealReady && rippleCell) {
-      if (Audio && Audio.playSealReady) Audio.playSealReady();
       triggerHaptic([12, 24, 14]);
     }
     wasSealReady = isSealReadyNow;
@@ -2045,7 +2043,6 @@
     if (freshStamps > 0 && rippleCell && !isWon && !blind) {
       if (Date.now() - talismanComboAt > 2600) talismanCombo = 0;
       talismanComboAt = Date.now();
-      if (Audio && Audio.playTalismanChime) Audio.playTalismanChime(talismanCombo);
       spawnTalismanRipple(freshClueCoords, talismanCombo + 1);
       if (talismanCombo >= 2) triggerHaptic([12, 20, 14]);
       talismanCombo = Math.min(6, talismanCombo + 1);
@@ -4566,6 +4563,12 @@
 
   function showBoardCatSay(lvl, flawless) {
     if (!isWon || activeLevel !== lvl) return;
+    boardCatSay(lvl, pickOne(flawless ? BOARD_CAT_WIN_LINES.flawless
+      : (missCount + hintsUsed >= 3 ? BOARD_CAT_WIN_LINES.shaky : BOARD_CAT_WIN_LINES.normal)));
+  }
+
+  /** 盤面上的墨丸頭上冒一句話 */
+  function boardCatSay(lvl, text) {
     const first = (lvl.cats || [])[0];
     if (!first || !boardSvg.getScreenCTM) return;
     const ctm = boardSvg.getScreenCTM();
@@ -4575,12 +4578,10 @@
     pt.y = PAD + first[0] * CELL + 6;
     const sp = pt.matrixTransform(ctm);
     const wr = boardWrap.getBoundingClientRect();
-    const pool = flawless ? BOARD_CAT_WIN_LINES.flawless
-      : (missCount + hintsUsed >= 3 ? BOARD_CAT_WIN_LINES.shaky : BOARD_CAT_WIN_LINES.normal);
     boardWrap.querySelectorAll('.board-cat-say').forEach((n) => n.remove());
     const el = document.createElement('div');
     el.className = 'board-cat-say';
-    el.textContent = pool[Math.floor(Math.random() * pool.length)].replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
+    el.textContent = text.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
     boardWrap.appendChild(el);
     // 泡泡尖角對準墨丸頭頂；左右夾在盤面內
     const bw = el.offsetWidth;
@@ -5912,10 +5913,20 @@
     const dailyLvl = getDailyData().level;
     const dailyDone = meta.daily.lastDate === getTodayKey();
     const dailyYokai = dailyLvl ? Solver.yokaiViews(dailyLvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean) : [];
-    homeDailyLabel.textContent = dailyYokai.length ? dailyYokai.map((y) => y.name).join('＆') : '今日委託';
-    const withImg = dailyYokai.find((y) => y.img);
-    homeDailyImg.classList.toggle('hidden', !withImg);
-    if (withImg) homeDailyImg.src = withImg.img;
+    homeDailyYokai.replaceChildren(...dailyYokai.map((y) => {
+      const fig = document.createElement('span');
+      fig.className = 'fb-yk';
+      if (y.img) {
+        const im = document.createElement('img');
+        im.src = y.img;
+        im.alt = '';
+        fig.appendChild(im);
+      }
+      const nm = document.createElement('span');
+      nm.textContent = y.name;
+      fig.appendChild(nm);
+      return fig;
+    }));
     const seals = dailyDone ? (meta.daily.seals || 0) : 0;
     homeDailyStamp.replaceChildren();
     homeDailyStamp.className = 'fb-stamp';
@@ -5927,8 +5938,9 @@
       homeDailyStamp.classList.add('inked');
       homeDailyStamp.appendChild(sw);
     } else {
-      homeDailyStamp.textContent = dailyDone ? '結案' : '未蓋';
+      homeDailyStamp.textContent = dailyDone ? '結案' : '';
     }
+    homeDailyStamp.classList.toggle('hidden', !dailyDone);
     homeDailyBtn.classList.toggle('is-done', dailyDone);
   }
 
@@ -6000,14 +6012,13 @@
 
   const HOME_CAT_LINES = {
     1: [
-      '「別盯著電鐵地圖發呆了，快點接案出門！」',
+      '「月台那邊又傳訊來了。快點。」',
       '「記住，別手滑把本貓也封進紅線裡。」',
       '「地下月台又在響了……今晚有得忙囉。」'
     ],
     2: [
       '「外面還在下雨，本貓才不想濕著爪子參拜呢。」',
       '「下雨天毛都塌了，快點封完回家。」',
-      '「雨聲好吵……本貓先縮著打個盹，出門再叫我。」',
       '「朧月神社的鐘聲不太對勁……小心點。」',
       '「小鈴的簡訊看完了嗎？看完了就出發！」'
     ],
@@ -6021,44 +6032,47 @@
       '「那些從書裡逃出來的傢伙，全衝著我來的。」',
       '「紅線拉好了嗎？本貓可不打算回書裡。」'
     ],
-    7: [
-      '「海霧裡滿滿的鬼酒味……霧港古宅肯定藏著大家伙。」',
-      '「走廊上的木屐聲聽起來不大，別忘了留格福氣給他。」',
-      '「浪聲這麼重，紅線可別被海風吹偏了喔。」'
-    ],
-    10: [
-      '「大江山的山風好冷……最後幾把鎖都在前頭了。」',
-      '「聽到旋風聲了嗎？鐮鼬就躲在山道轉角等我們呢。」',
-      '「天快亮了，主人，一起把卷十最後的妖氣收乾淨吧！」'
-    ],
-    any: [
-      '「委託機又在吐紙條了，主人，該出門了。」',
-      '「這一卷還有幾頁是空的，今晚補上幾隻吧。」',
-      '「紅線帶了嗎？本貓的罐頭錢全靠你了。」',
-      '「街角那個發光的鐵盒子……七十年前哪有自動販賣機這種東西啊。」',
-      '「主人一直滑的那塊玻璃板是什麼？比《百鬼錄》還會吸人眼神耶。」',
-      '「地鐵閘門嘟一聲就放人過了，以前要進結界還得對暗號呢。」'
-    ],
-    cleared: [
-      '「百鬼錄都封好了！順便去每日急件賺點勾玉吧？」',
-      '「今天的罐頭加倍了嗎？沒有的話去打無盡委託！」',
-      '「紅線當鎖這招真不賴……本貓勉強誇你一句。」'
-    ],
     5: [
-      '「老宅木板縫裡全是黒霧味，踩起來黏黏的真噁心。」',
+      '「老宅木板縫裡全是黑霧味，踩起來黏黏的真噁心。」',
       '「那些躲在澡堂跟走廊裡的傢伙，本貓一聞就找得到。」'
     ],
     6: [
       '「北山冷死了！紅繩拿穩一點，本貓尾巴都快結霜了。」',
       '「山野精怪比城裡野蠻得多，別跟牠們客氣。」'
     ],
+    7: [
+      '「海霧裡滿滿的鬼酒味……霧港古宅肯定藏著大家伙。」',
+      '「木屐聲停在門口了。……你去開。」',
+      '「浪聲這麼重，紅線可別被海風吹偏了喔。」'
+    ],
     8: [
       '「枯井底下的怨氣衝得本貓鼻頭發酸……快點淨化完回去吧。」',
       '「就算以前住同一本書裡，變成惡鬼的傢伙也得乖乖入畫。」'
     ],
     9: [
-      '「前面那個雙尾的傢伙……哼，別把本貓跟野貓又混為一談！」',
-      '「白澤老頭的眼睛真討厭，好像什麼都看穿了一樣。」'
+      '「剛才那個雙尾的影子……沒什麼。走了。」',
+      '「溪谷裡的傢伙都醒了。跟緊一點。」'
+    ],
+    '9b': [
+      '「她說先回書裡等。……那就早點收工。」',
+      '「八個頭的就在潭底。別往下看。」'
+    ],
+    10: [
+      '「大江山的山風好冷……最後幾把鎖都在前頭了。」',
+      '「鳥居後面那團光，不是天亮。」',
+      '「天快亮了，主人，一起把卷十最後的妖氣收乾淨吧！」'
+    ],
+    any: [
+      '「街角那個發光的鐵盒子……七十年前哪有自動販賣機這種東西啊。」',
+      '「主人一直滑的那塊玻璃板是什麼？比《百鬼錄》還會吸人眼神耶。」',
+      '「地鐵閘門嘟一聲就放人過了，以前要進結界還得對暗號呢。」',
+      '「桌上那枝筆不是本貓推下去的。它自己滾的。」',
+      '「剛才那聲？沒有聲音。你聽錯了。」'
+    ],
+    cleared: [
+      '「一百隻都在書裡了。……半夜好吵。」',
+      '「別以為封完就放假。街上還有急件。」',
+      '「書不用鑰匙了。本貓留著，是因為你的桌子比較大。」'
     ],
     petHead: [
       '「呼嚕……才、才沒有覺得很舒服！」',
@@ -6086,8 +6100,7 @@
     ],
     petTail: [
       '「不准扯項圈跟雙尾！這顆金鈴可是……總之不能碰！」',
-      '「七十年前老宮司也沒這麼沒禮貌地抓本貓尾巴！」',
-      '「雙尾可是『第二把鑰匙』的證明……才不是給你當毛線球玩的！」',
+      '「這兩條尾巴不是給你當毛線球玩的！」',
       '「（鈴鐺輕輕叮了一聲）……剛才那是風吹的，才不是本貓害羞！」'
     ],
     petTailLv5: [
@@ -6095,7 +6108,7 @@
       '「這顆金鈴跟雙尾，交給你守著的話……本貓很放心。」'
     ],
     bondHigh: [
-      '「……等百鬼錄全數歸位以後，本貓應該也不用回去睡大覺了吧？」',
+      '「你剛才在看本貓？……看久一點也行。」',
       '「這間紅線事務所雖然破破舊舊的，但待在你旁邊還算不壞。」',
       '「七十年前我以為人類都只會使喚式神……算了，你勉強算例外。」'
     ],
@@ -6103,7 +6116,7 @@
       furn_kotatsu: ['「暖桌裡面的空間歸本貓，你只准把腳伸進來半隻！」', '「呼……被爐才是人間最偉大的結界，誰都別想叫我出來。」'],
       furn_mokugyo: ['「叩、叩、叩！抓木魚比念經有效多了，對吧？」', '「新磨好的爪子，等會連大妖的紙邊都能劃破喔。」'],
       furn_kappa: ['「借河童那一頁來涼一下下巴，他才不會介意呢。」', '「冰冰涼涼的剛剛好……別吵，本貓在冥想。」'],
-      furn_teaser: ['「我才不會上那種幼稚紙垂的當……（猛撲）……剛才那是測試反應速度！」', '「晃這麼快幹嘛啦！再晃一次本貓就咬斷它喔！」', '「哼，這種紙片本貓閉著眼睛都抓得到……喂，別往左邊晃，那邊是書櫃！」', '「這才不是玩！是在練習抓逃走的妖怪紙垂，懂不懂？」', '「……再一次。就一次。本貓剛剛只是腳滑。」']
+      furn_teaser: ['「我才不會上那種幼稚紙垂的當……（猛撲）……剛才那是測試反應速度！」', '「晃這麼快幹嘛啦！再晃一次本貓就咬斷它喔！」', '「哼，這種紙片本貓閉著眼睛都抓得到……喂，別往右邊晃，那邊是留聲機！」', '「這才不是玩！是在練習抓逃走的妖怪紙垂，懂不懂？」', '「……再一次。就一次。本貓剛剛只是腳滑。」']
     },
     // 短時間連戳太多次：墨丸生氣跳開，一陣子不給摸
     annoyed: [
@@ -6131,18 +6144,20 @@
       '「有空戳本貓，不如快點去把那隻妖怪收進書裡！」'
     ]
   };
+  // after：過了第幾話才說得出口（先講會破梗）
   const SUMIMARU_SNACK_SECRETS = [
-    '「其實『墨丸』這名字，是七十年前我剛被拉出《百鬼錄》、身上沾滿沒乾的墨汁時老宮司隨口取的。超土對吧……」',
-    '「脖子這顆金鈴平常不會響喔！只有大妖靠近，或者本貓……不小心講真話害羞時才會叮一聲。」',
-    '「盤面上多出來的『避』格紙貓是我剪的啦。有時候不小心剪歪耳朵，你可不准笑出來！」',
-    '「其實我超討厭下雨，可是每次你撐傘走夜路的時候，躲在你大衣領子裡還滿暖和的。」',
-    '「每次打開河童那一頁都很涼，夏天我最喜歡把下巴擱在上面睡午覺。河童本人？大概不敢有意見吧。」',
-    '「上個月座敷童子偷偷跑出來跟我搶暖桌位子，結果兩隻一起睡著，害你找了半天。」',
-    '「青行燈講到第九十九個故事時，我差點嘴快接了第一百個……幸好你手快把我的嘴捂住了！」',
-    '「有一次跟卷九的貓又碰面，我們用貓語吵了整整三分鐘。才沒有承認我是牠失散的遠親呢！」',
-    '「你別看我平常嘴硬，每次你在盤面上連錯兩次的時候，我比誰都還急著想幫你指路。」',
-    '「老宮司當年把第二把鑰匙藏在我身上時說：『小黑貓，等下一個肯替妖怪收尾的人出現再醒來吧。』……應該就是你吧。」'
+    { after: 2, t: '「盤面上多出來的『避』格紙貓是我剪的啦。有時候不小心剪歪耳朵，你可不准笑出來！」' },
+    { after: 0, t: '「其實我超討厭下雨，可是每次你撐傘走夜路的時候，躲在你大衣領子裡還滿暖和的。」' },
+    { after: 0, t: '「你別看我平常嘴硬，每次你在盤面上連錯兩次的時候，我比誰都還急著想幫你指路。」' },
+    { after: 7, t: '「青行燈講到第九十九個故事時，我差點嘴快接了第一百個……幸好你手快把我的嘴捂住了！」' },
+    { after: 10, t: '「脖子這顆金鈴平常不會響喔！只有大妖靠近，或者本貓……不小心講真話害羞時才會叮一聲。」' },
+    { after: 17, t: '「每次打開河童那一頁都很涼，夏天我最喜歡把下巴擱在上面睡午覺。河童本人？大概不敢有意見吧。」' },
+    { after: 31, t: '「其實『墨丸』這名字，是七十年前我剛被拉出《百鬼錄》、身上沾滿沒乾的墨汁時老宮司隨口取的。超土對吧……」' },
+    { after: 48, t: '「上個月座敷童子偷偷跑出來跟我搶暖桌位子，結果兩隻一起睡著，害你找了半天。」' },
+    { after: 87, t: '「貓又那一頁，本貓偶爾會翻一下。……怕書頁黏住而已。」' },
+    { after: 100, t: '「老宮司當年把第二把鑰匙藏在我身上時說：『小黑貓，等下一個肯替妖怪收尾的人出現再醒來吧。』……應該就是你吧。」' }
   ];
+  const passedEp = (n) => n === 0 || (LEVELS[n - 1] && clearedSet.has(LEVELS[n - 1].id));
   let homeCatCursor = 0;
 
   function pickStageBgm(lvl) {
@@ -6247,7 +6262,7 @@
       if (homeCaseCat && homeCaseCat.matches('.is-beckon, .is-rubbing, .is-petted, .is-gazing')) { resetHomeIdleTimer(); return; } // 正在提醒或被摸，不打瞌睡
       isCatDozing = true;
       if (homeCaseCat) homeCaseCat.classList.add('is-dozing');
-    }, 8000);
+    }, 90000); // 一分半沒人理才打瞌睡
   }
 
   function wakeHomeCat(showLine = false) {
@@ -6285,10 +6300,39 @@
   }
 
   let homeCatBubbleTimer = null;
-  function showHomeCatLine(line) {
+  let homeCatLineAt = 0; // 上一次開口的時間
+  /** replies：[{ t: 玩家的回話, then: 墨丸接的話或要做的事 }]，最多兩個 */
+  function showHomeCatLine(line, replies = null) {
     if (!homeCatBubble || !line) return;
     const personalized = personalizeCatText(line);
     homeCatBubble.textContent = personalized.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
+    homeCatBubble.classList.toggle('has-replies', !!replies);
+    if (replies) {
+      const row = document.createElement('span');
+      row.className = 'cat-replies';
+      replies.forEach((rep) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = rep.t;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (homeCatBubble.classList.contains('is-faded')) return;
+          Audio.ensureContext();
+          if (Audio.playSafe) Audio.playSafe();
+          homeCatEndHold();
+          if (typeof rep.then === 'function') {
+            homeCatBubble.classList.add('is-faded');
+            rep.then();
+          } else {
+            setSumimaruMood(rep.mood || 'happy', 1000, 'home');
+            showHomeCatLine(rep.then);
+          }
+        });
+        row.appendChild(b);
+      });
+      homeCatBubble.appendChild(row);
+    }
+    homeCatLineAt = performance.now();
     homeCatBubble.classList.remove('hidden', 'is-faded');
     homeCatBubble.classList.remove('pop');
     void homeCatBubble.offsetWidth;
@@ -6296,7 +6340,7 @@
     clearTimeout(homeCatBubbleTimer);
     homeCatBubbleTimer = setTimeout(() => {
       homeCatBubble.classList.add('is-faded');
-    }, 8000);
+    }, replies ? 14000 : 8000);
   }
 
   const CAT_ACC_LINES = {
@@ -6336,10 +6380,11 @@
 
   function getTimeGreetingLine(d = new Date()) {
     const h = d.getHours();
-    if (h >= 0 && h <= 4) return '「都凌晨了還在巡夜啊？主人真勤勞……等下分你一半柴魚片好了。」';
-    if (h >= 5 && h <= 16) return '「還沒到午夜怎麼就叫醒本貓？……算了，白天也有白天要擦的櫃子嘛。」';
-    if (h >= 17 && h <= 19) return '「傍晚的風起囉，紅線跟符紙點一點，準備開張吧。」';
-    return '「午夜事務所開門了。今晚的第一聲鈴響會是哪隻妖怪呢？」';
+    if (h >= 0 && h <= 4) return '「都這個時間了。……坐吧，本貓也還沒睡。」';
+    if (h >= 5 && h <= 10) return '「早。紅線幫你理好了。……順手而已。」';
+    if (h >= 11 && h <= 16) return '「白天妖怪少。正好把欠的補一補。」';
+    if (h >= 17 && h <= 19) return '「天快黑了。紅線跟符紙點一點。」';
+    return '「開門了。今晚先接哪一張？」';
   }
 
   function updateHomeCatGift() {
@@ -6427,7 +6472,7 @@
     },
     {
       ch: 1, id: 'ticket', label: '末班車舊車票',
-      line: '「卷一的末班車車票，被你釘在牆上當紀念了。那晚月台冷得要命呢。」',
+      line: '「末班車的車票。那晚月台冷得要命……別弄丟。」',
       svg: '<svg viewBox="0 0 32 36"><path d="M16 2v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 8h22v24H5z" fill="#efe3c2" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-4 16 20)"/><g transform="rotate(-4 16 20)"><path d="M5 13h22" stroke="#b3262b" stroke-width="2.4"/><circle cx="16" cy="10.5" r="1.3" fill="#17100d"/><path d="M9 18h14M9 22h10M9 26h12" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4" fill="none"/><circle cx="22" cy="27" r="2.2" fill="none" stroke="#b3262b" stroke-width="1.4"/></g></svg>'
     },
     {
@@ -6584,7 +6629,7 @@
         const mem = lastStageMemory;
         lastStageMemory = null;
         if (mem.nekomataPartner) {
-          showHomeCatLine('「剛剛跟那隻野貓又一起夜巡……哼，才沒有承認她接招接得還不錯呢！」');
+          showHomeCatLine('「她剛才接得不錯。……別跟她說是本貓講的。」');
           return;
         }
         if (mem.circledSumimaru) {
@@ -6639,10 +6684,11 @@
         showHomeCatLine(line);
         return;
       }
-      if (bondLv >= 3 && Math.random() < 0.35) {
+      if (bondLv >= 3 && passedEp(30) && Math.random() < 0.3) {
         pool = HOME_CAT_LINES.bondHigh;
       } else {
-        pool = HOME_CAT_LINES[chKey] || HOME_CAT_LINES.any;
+        pool = Math.random() < 0.25 ? HOME_CAT_LINES.any
+          : HOME_CAT_LINES[chKey === '9' && passedEp(87) ? '9b' : chKey] || HOME_CAT_LINES.any;
       }
     }
     homeCatCursor = (homeCatCursor + 1) % pool.length;
@@ -6698,7 +6744,8 @@
     meta.cat.buff = { type: snack.buffType, left: 1, name: snack.buffName };
     const lvUp = addCatBond(snack.bond, 'feed');
     Audio.playVictory ? Audio.playHint() : null;
-    const secret = SUMIMARU_SNACK_SECRETS[Math.floor(Math.random() * SUMIMARU_SNACK_SECRETS.length)];
+    const secrets = SUMIMARU_SNACK_SECRETS.filter((x) => passedEp(x.after));
+    const secret = secrets[Math.floor(Math.random() * secrets.length)].t;
     const msg = lvUp ? `【羈絆升至 Lv.${lvUp.lv} ${lvUp.title}！】${secret}` : secret;
     if (fromShop) {
       showHintToast(`餵食${snack.name}（${snack.buffName}）— 墨丸：${secret}`);
@@ -7013,7 +7060,7 @@
 
       if (furnId === 'furn_teaser') {
         const cx = Math.max(fw * 0.25, Math.min(sw - fw * 0.25, ptrStageX + fw * 0.30));
-        const cy = Math.max(fh * 0.25, Math.min(sh - fh * 0.25, ptrStageY - fh * 0.32));
+        const cy = Math.max(fh * 0.25, Math.min(sh + homeCatDepth() - fh * 0.25, ptrStageY - fh * 0.32));
         furnDrag.curX = cx;
         furnDrag.curY = cy;
         homeCatFurniture.style.left = `${cx.toFixed(1)}px`;
@@ -8046,7 +8093,7 @@
   homeEndlessBtn.addEventListener('click', () => {
     Audio.ensureContext();
     if (!nightUnlocked()) {
-      showHomeCatLine('無盡委託是給正式結界師的，先過完卷一！');
+      showHomeCatLine('「夜巡？先把卷一收完再說。」');
       return;
     }
     openNightPanel();
@@ -8314,7 +8361,7 @@
     addStat('連續天數', String(getActiveStreak()));
     addStat('累計朱印', String(meta.daily.sealTotal || 0));
     addStat('三印滿點', String(meta.daily.perfectDays || 0));
-    addStat('無盡最高夜', String(meta.endless.best || 0));
+    addStat('夜巡最高夜', String(meta.endless.best || 0));
     addStat('天亮次數', String(meta.endless.dawns || 0));
 
     const md = (k) => `${Number(k.slice(5, 7))}/${Number(k.slice(8))}`;
@@ -8687,7 +8734,7 @@
     tamamo: '「九條尾巴了不起喔？本貓兩條尾巴照樣能鎖住整本書！」',
     zashiki: '「半夜常偷跑出來跟本貓搶暖桌位子，看在點心的份上讓牠半格。」',
     yukionna: '「冷氣開太強了吧！靠近那一頁鬍鬚都要結霜了。」',
-    nekomata: '「少套近乎！本貓現在是領薪水的正牌式神，才跟野貓又不同路。」',
+    nekomata: '「縮那麼遠幹嘛。……位子留著了，過來。」',
     kyorinrin: '「滿腦子只想把我塞回舊紙堆的傢伙，看到牠我毛就豎起來。」',
     shuten: '「大江山酒氣衝天，害本貓聞了差點打噴嚏。」',
     ibaraki: '「脾氣比本貓還暴躁，幸好紅線夠結實。」',
@@ -9282,6 +9329,7 @@
   let isHomeCatAsleep = () => false;
   let isHomeCatOnBottomOrLower = () => false;
   let attractHomeCatToTeaser = () => false;
+  let homeCatDepth = () => 0; // 最下面那層板比窗台那一區低多少
   function initHomeCatRoam() {
     if (!homeCaseCat) return;
     const stage = homeCaseCat.parentElement;
@@ -9359,7 +9407,7 @@
     // 櫃子的三層板：墨丸站在板子上。spots＝停下來的位置（占寬度的比例），都挑沒有字的地方
     const SHELVES = {
       shelf_case: { el: document.getElementById('cabPlankCase'), spots: [0.6] },
-      shelf_mode: { el: document.getElementById('cabPlankMode'), spots: [0.43, 0.88] },
+      shelf_mode: { el: document.getElementById('cabPlankMode'), spots: [0.47, 0.88] },
       shelf_tabs: { el: document.getElementById('cabPlankTabs'), spots: [0.04, 0.33, 0.67, 0.96] }
     };
     const FLOORS = ['ground', 'shelf_case', 'shelf_mode', 'shelf_tabs']; // 由上到下
@@ -9439,21 +9487,21 @@
         const r = Math.random();
         // 委託書那層不久留也不睡，別擋著主按鈕
         if (platform !== 'shelf_case') {
-          if (r < 0.2 && lastCozy !== 'sleep') {
+          if (r < 0.04 && lastCozy !== 'sleep') {
             lastCozy = 'sleep';
             state = 'settle';
             setPose('crouch');
             stateEndAt = now + 420;
             return;
           }
-          if (r < 0.3 && lastCozy !== 'stretch') {
+          if (r < 0.16 && lastCozy !== 'stretch') {
             lastCozy = 'stretch';
             state = 'stretch';
             setPose('stretch');
             stateEndAt = now + 2200 + Math.random() * 600;
             return;
           }
-          if (r < 0.62 && strollOnFloor()) return;
+          if (r < 0.6 && strollOnFloor()) return;
         }
         hopFloor(now, Math.random() < 0.6 ? -1 : 1);
         return;
@@ -9461,14 +9509,14 @@
 
       if (platform === 'left_perch' || platform === 'right_perch') {
         const r = Math.random();
-        if (r < 0.45) {
+        if (r < 0.08 && lastCozy !== 'sleep') {
           lastCozy = 'sleep';
           state = 'settle';
           setPose('crouch');
           stateEndAt = now + 420;
           return;
         }
-        if (r < 0.57 && lastCozy !== 'stretch') {
+        if (r < 0.26 && lastCozy !== 'stretch') {
           lastCozy = 'stretch';
           state = 'stretch';
           setPose('stretch');
@@ -9502,12 +9550,12 @@
         state = 'stretch';
         setPose('stretch');
         stateEndAt = now + 2400 + Math.random() * 700;
-      } else if (r < (isRainyCh ? 0.46 : 0.34)) {
+      } else if (r < (isRainyCh ? 0.2 : 0.16) && lastCozy !== 'sleep') {
         lastCozy = 'sleep';
         state = 'settle';
         setPose('crouch');
         stateEndAt = now + 420;
-      } else if (r < 0.56 && strollOnFloor()) {
+      } else if (r < 0.5 && strollOnFloor()) {
         // 在櫃頂散步
       } else if (r < 0.8) {
         hopFloor(now, 1);
@@ -9581,6 +9629,14 @@
         });
         return true;
       }
+      if (kind === 'talk') {
+        // 有話要說：在櫃子裡就先跳上來（泡泡才不會蓋住按鈕），睡著就醒
+        if (state === 'hold') return false;
+        const h = { pose: 'idle', ms: opts.ms, cls: 'is-talking', onStart: opts.say };
+        if (SHELVES[platform]) arcThen(spotX('ground'), 0, 'ground', 52, 0.64, h);
+        else { clearHold(); pendingAction = null; goHold(h, performance.now()); }
+        return true;
+      }
       if (kind === 'snack') {
         // 凌晨：正在偷吃，被看到就僵住，然後裝沒事
         if (document.readyState !== 'complete') return false; // 等畫面載完再演，不然玩家看不到
@@ -9652,7 +9708,7 @@
         return true;
       }
       if (kind === 'point' && opts.el) {
-        // 提醒：跳到那個按鈕／卡片上（未蓋印→趴在上面；有獎勵→在旁邊甩尾巴），點牠直接帶過去
+        // 提醒：跳到那個按鈕／卡片上（坐在前面甩尾巴），點牠直接帶過去
         const el = opts.el;
         const er = el.getBoundingClientRect();
         const lowerKey = el === homeDailyBtn ? 'shelf_mode' : 'shelf_tabs';
@@ -9665,7 +9721,7 @@
         const ms = opts.ms || 16000;
         const onTap = () => homeCatEndHold();
         arcThen(pos.toX, pos.toY, lowerKey, 52, 0.64, {
-          pose: opts.lie ? 'sleep' : 'idle',
+          pose: 'idle',
           ms,
           cls: opts.lie ? 'is-beckon-lie' : 'is-beckon',
           beckon: el,
@@ -9745,11 +9801,13 @@
     isHomeCatAsleep = () => state === 'sleep' || state === 'settle';
     isHomeCatOnBottomOrLower = () => !!SHELVES[platform];
 
+    homeCatDepth = () => Math.max(0, ...Object.keys(SHELVES).map((k) => shelfY(k) || 0));
     let lastTeaserPounceAt = 0;
     attractHomeCatToTeaser = (tipX, tipBottom, speed) => {
       const now = performance.now();
       const m = getMetrics();
       const catCenterX = x + m.cw * 0.5;
+      if (state === 'hold') homeCatEndHold(); // 坐著等人也忍不住
       if (state === 'sleep' || state === 'settle') {
         state = 'idle';
         setPose('idle');
@@ -9760,7 +9818,13 @@
         if ((now - lastTeaserPounceAt >= 1350) && (speed > 180 || Math.hypot(tipX - catCenterX, tipBottom - (-y + 42)) < 145)) {
           lastTeaserPounceAt = now;
           let target;
-          if (perchLeftEl && perchLeftEl.offsetWidth > 0 && tipX >= perchLeftEl.offsetLeft - 14 && tipX <= perchLeftEl.offsetLeft + perchLeftEl.offsetWidth + 14 && tipBottom > Math.abs(m.leftTopY) * 0.55) {
+          if (tipBottom < -8) {
+            // 揮到櫃子裡：撲到逗貓棒下面最近的那層板
+            const floors = Object.keys(SHELVES).map((k) => [k, shelfY(k)]).filter((f) => f[1] !== null);
+            const hit = floors.find((f) => f[1] >= -tipBottom - 6) || floors[floors.length - 1];
+            if (!hit) return false;
+            target = { toX: Math.max(0, Math.min(m.maxX, tipX - m.cw * 0.5)), toY: hit[1], nextPlatform: hit[0], apexExtra: 36 };
+          } else if (perchLeftEl && perchLeftEl.offsetWidth > 0 && tipX >= perchLeftEl.offsetLeft - 14 && tipX <= perchLeftEl.offsetLeft + perchLeftEl.offsetWidth + 14 && tipBottom > Math.abs(m.leftTopY) * 0.55) {
             target = { toX: m.leftLandX, toY: m.leftTopY, nextPlatform: 'left_perch', apexExtra: 42 };
           } else if (perchRightEl && perchRightEl.offsetWidth > 0 && tipX >= perchRightEl.offsetLeft - 14 && tipX <= perchRightEl.offsetLeft + perchRightEl.offsetWidth + 14 && tipBottom > Math.abs(m.rightTopY) * 0.55) {
             target = { toX: m.rightLandX, toY: m.rightTopY, nextPlatform: 'right_perch', apexExtra: 44 };
@@ -9925,7 +9989,7 @@
           if (now >= stateEndAt) {
             state = 'sleep';
             setPose('sleep');
-            stateEndAt = now + 9000 + Math.random() * 5000;
+            stateEndAt = now + 6000 + Math.random() * 3000;
           }
         } else if (state === 'stretch' || state === 'sleep') {
           setPose(state);
@@ -10157,6 +10221,13 @@
   }
 
   // 盤邊的貓掌、牆上的影子、唱片跳針：每秒看一次該不該出現
+  const BOARD_IDLE_LINES = [
+    '「睡著了？本貓說你。」',
+    '「想這麼久，毛都舔完一輪了。」',
+    '「不急。……本貓只是看看你還在不在。」',
+    '「盯著牠看，牠不會自己走進來。」'
+  ];
+  let boardSaid = false;
   const PAW_WAIT = 35000; // 想這麼久沒動才伸手，同一關每次多等一倍
   let stageTouchAt = performance.now();
   let eggStage = null;
@@ -10191,7 +10262,7 @@
     el.addEventListener('animationend', () => el.remove());
     appShell.appendChild(el);
   }
-  ['pointerdown', 'keydown'].forEach((t) => appShell.addEventListener(t, () => { stageTouchAt = performance.now(); dropBoardPaw(); }, true));
+  ['pointerdown', 'keydown'].forEach((t) => appShell.addEventListener(t, () => { stageTouchAt = performance.now(); dropBoardPaw(); if (!isWon) boardWrap.querySelectorAll('.board-cat-say').forEach((n) => n.remove()); }, true));
   setInterval(() => {
     if (document.hidden) { stageTouchAt = performance.now(); return; }
     const now = performance.now();
@@ -10200,6 +10271,7 @@
     if (onStage && eggStage !== activeLevel) {
       eggStage = activeLevel;
       pawCount = 0;
+      boardSaid = false;
       stageTouchAt = now;
       dropBoardPaw();
       // 第 4 夜起，大約三夜見一次
@@ -10209,6 +10281,10 @@
     if (covered || eggReduced()) { if (covered) stageTouchAt = now; return; }
     if (onStage && !isWon) {
       if (shadowAt && now >= shadowAt) { shadowAt = 0; showNightShadow(); }
+      if (!boardSaid && !isDrill() && !coachLv && now - stageTouchAt > (TALK_FAST ? 2000 : 18000)) {
+        boardSaid = true;
+        boardCatSay(activeLevel, pickOne(BOARD_IDLE_LINES));
+      }
       const wait = EGG_NOW.has('paw') ? 3000 : PAW_WAIT * (pawCount + 1);
       if (!isDrill() && !coachLv && pawCount < 3 && now - stageTouchAt > wait) {
         pawCount++;
@@ -10228,6 +10304,77 @@
         Audio.playMew('tail');
       });
     }
+  }, 1000);
+
+  // =========================================================
+  // 墨丸主動開口：催你辦事、找你聊天；可以回話。?talk=1 兩秒就開口一次
+  // =========================================================
+  const CAT_CHATS = [
+    { q: '「這間事務所，誰最可靠？」', a: [['你', '「……還用你說。」'], ['河童', '「牠頭上那盤水，今晚會翻。」', 'shock']] },
+    { q: '「你身上有魚味。」', a: [['剛吃完', '「沒留給本貓。記下了。」', 'shock'], ['沒有啊', '「……那是本貓。」']] },
+    { q: '「墨水瓶倒了。不是本貓。」', a: [['是你吧', '「你有證據嗎。」'], ['我來擦', '「……左邊也有一點。」']] },
+    { q: '「手伸出來。」', a: [['好', '「（把下巴放上來）……借放一下。」'], ['幹嘛', '「沒事。你錯過了。」', 'shock']] },
+    { q: '「累了就說。」', a: [['有點', '「那就坐著。妖怪又不會跑……會，但沒關係。」'], ['不累', '「嗯。本貓也不累。」']] },
+    { q: '「你覺得本貓胖嗎？」', a: [['不胖', '「眼光不錯。」'], ['有一點', '「這是毛。」', 'shock']] },
+    { q: '「剛才櫃子上是不是少了什麼？」', a: [['沒有', '「對，沒有。」'], ['少了糰子', '「……老鼠。這裡有老鼠。」', 'shock']] },
+    { q: '「今天過得怎樣？」', a: [['還不錯', '「嗯。看得出來。」'], ['不太好', '「……過來，肚子借你摸三下。」']] }
+  ];
+  const CAT_NAG_LATER = ['「……隨你。本貓盯著。」', '「你昨天也這麼說。」', '「好啊。本貓去舔毛。」'];
+  const catSaid = new Set();
+  let catTalkCount = 0;
+  let lastHomeTouchAt = performance.now();
+  const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+
+  /** 現在真的有事可催的，依急迫程度排；催過的這次不再催 */
+  function catNags() {
+    const out = [];
+    const add = (id, q, go, then) => { if (!catSaid.has(id)) out.push({ id, q, go, then }); };
+    const run = meta.endless.run;
+    const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
+    if (homeZukanBtn.classList.contains('has-claim')) add('claim', '「圖鑑有勾玉沒領。放著會長灰塵。」', '去領', () => homeZukanBtn.click());
+    if (dailyUnlocked() && weekClaimable()) add('week', '「這週的朱印集滿了。去領。」', '去領', () => homeStampBtn.click());
+    if (nightUnlocked() && run && run.phase !== 'dead') add('run', '「夜巡走到一半。燈還亮著。」', '回去巡', () => homeEndlessBtn.click());
+    if (dailyUnlocked() && meta.daily.lastDate !== getTodayKey()) add('daily', '「今天的急件還沒蓋印。」', '去蓋', () => homeDailyBtn.click());
+    if (nextIdx !== -1) {
+      const left = LEVELS.filter((l) => l.chapter === LEVELS[nextIdx].chapter && !clearedSet.has(l.id)).length;
+      add('case', left <= 3 ? `「這一卷只剩 ${left} 張。一口氣收掉。」` : pickOne(['「委託書攤在那裡很久了。」', '「坐著妖怪不會自己進書裡。」', '「走不走？本貓紅線都叼好了。」']), '走吧', () => homeStartBtn.click());
+    }
+    if (homeOmikujiBtn && !homeOmikujiBtn.classList.contains('hidden')) add('omikuji', '「籤還沒抽。本貓先說，凶也不准賴帳。」', '抽一支', () => homeOmikujiBtn.click());
+    const snack = CAT_SNACKS.find((x) => (meta.items[x.id] || 0) > 0);
+    if (snack) add('snack', '「櫃子裡有點心。……本貓只是說有。」', '給你', () => feedSumimaru(snack.id));
+    if (nightUnlocked() && !run && !NIGHT_LAMPS.every((n) => todayPaid()[n - 1])) add('night', '「今晚的燈還沒點完。」', '去夜巡', () => homeEndlessBtn.click());
+    return out;
+  }
+
+  function catSpeak() {
+    const nags = catNags();
+    const chats = CAT_CHATS.filter((c) => !catSaid.has(c.q));
+    // 催一句、聊一句輪流；都說完了就隨口講章節的事
+    const nag = (catTalkCount % 2 === 0 || !chats.length) ? nags[0] : null;
+    const chat = nag ? null : (chats.length ? pickOne(chats) : null);
+    if (nag) {
+      catSaid.add(nag.id);
+      showHomeCatLine(nag.q, [{ t: nag.go, then: nag.then }, { t: '等等', then: pickOne(CAT_NAG_LATER) }]);
+    } else if (chat) {
+      catSaid.add(chat.q);
+      setSumimaruMood('curious', 1400, 'home');
+      showHomeCatLine(chat.q, chat.a.map(([t, then, mood]) => ({ t, then, mood })));
+    } else updateHomeCatBubble(false);
+    if (Audio.playMew && catTalkCount === 0) Audio.playMew('head');
+    catTalkCount++;
+  }
+
+  const TALK_FAST = new URLSearchParams(location.search).has('talk');
+  homeScreen.addEventListener('pointerdown', () => { lastHomeTouchAt = performance.now(); }, true);
+  setInterval(() => {
+    const now = performance.now();
+    if (document.hidden || homeScreen.classList.contains('hidden')) { lastHomeTouchAt = now; return; }
+    if (homeCoachActive() || furnDrag.active || activePopover || isCatDozing) return;
+    if (clearedSet.size === 0 || document.querySelector('.overlay.open')) return;
+    if (now - lastHomeTouchAt > 90000) return; // 人不在就不自言自語
+    const faded = homeCatBubble.classList.contains('is-faded') || homeCatBubble.classList.contains('hidden');
+    if (!faded || now - homeCatLineAt < (TALK_FAST ? 2000 : catTalkCount === 0 ? 11000 : 20000)) return;
+    if (!homeCatPerform('talk', { ms: 14000, say: catSpeak }) && eggReduced()) catSpeak();
   }, 1000);
 
   // Initialize

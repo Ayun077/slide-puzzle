@@ -472,74 +472,14 @@
     }
 
     /**
-     * Pentatonic Yo-scale talisman stamp chime (D5, E5, G5, A5, B5, D6, E6)
-     */
-    playTalismanChime(comboIdx = 0) {
-      const ctx = this.ensureContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const scale = [587.33, 659.25, 783.99, 880.0, 987.77, 1174.66, 1318.51];
-      const idx = Math.max(0, Math.min(scale.length - 1, comboIdx));
-      const freq = scale[idx];
-
-      const osc = ctx.createOscillator();
-      const harm = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const hGain = ctx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      harm.type = 'sine';
-      harm.frequency.setValueAtTime(freq * 2, now);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-
-      hGain.gain.setValueAtTime(0.001, now);
-      hGain.gain.linearRampToValueAtTime(0.032, now + 0.008);
-      hGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.22);
-
-      osc.connect(gain).connect(this.sfxGain);
-      harm.connect(hGain).connect(this.sfxGain);
-      osc.start(now);
-      harm.start(now);
-      osc.stop(now + 0.34);
-      harm.stop(now + 0.24);
-    }
-
-    /**
-     * Subtle resonant bell chord when all conditions are ready to cast
-     */
-    playSealReady() {
-      const ctx = this.ensureContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [587.33, 880.0].forEach((freq, i) => {
-        const t = now + i * 0.045;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.065, t + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.38);
-        osc.connect(gain).connect(this.sfxGain);
-        osc.start(t);
-        osc.stop(t + 0.4);
-      });
-    }
-
-    /**
-     * Layered Kagura bell shimmer + Japanese Yo-scale pentatonic chime arpeggio
-     * (D5, E5, G5, A5, B5, D6)
+     * 過關：神樂鈴搖兩下（不放音階）
      */
     playVictory() {
       const ctx = this.ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
 
-      // 1. Kagura bell metallic shimmer (two shakes)
+      // Kagura bell metallic shimmer (two shakes)
       [0, 0.16].forEach((offset) => {
         const t = now + offset;
         // High metallic harmonics
@@ -574,22 +514,6 @@
         nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
         noise.connect(filter).connect(nGain).connect(this.sfxGain);
         noise.start(t);
-      });
-
-      // 2. Yo-scale pentatonic chime arpeggio: D5, E5, G5, A5, B5, D6
-      const notes = [587.33, 659.25, 783.99, 880.0, 987.77, 1174.66];
-      notes.forEach((freq, i) => {
-        const t = now + 0.12 + i * 0.075;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.1, t + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
-        osc.connect(gain).connect(this.sfxGain);
-        osc.start(t);
-        osc.stop(t + 0.56);
       });
     }
   }

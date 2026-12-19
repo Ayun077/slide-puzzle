@@ -279,7 +279,7 @@
     const level = Generator.generatePuzzle(rng, cfg);
     level.id = `endless-${runSeed}-${stage}`;
     level.chapter = 0;
-    level.chapterTitle = '無盡委託';
+    level.chapterTitle = '夜巡';
     level.title = `第 ${stage} 夜・${DAILY_TITLES[Math.floor(rng() * DAILY_TITLES.length)]}`;
     level.subtitle = describeRules(level);
     level.lore = DAILY_LORES[Math.floor(rng() * DAILY_LORES.length)];

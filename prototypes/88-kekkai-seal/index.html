@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=157" />
+  <link rel="stylesheet" href="style.css?v=158" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -189,9 +189,8 @@
         <!-- 每日急件：白紙御札，放今天的妖怪與當日朱印 -->
         <button class="daily-btn fuda-btn" id="homeDailyBtn" type="button">
           <span class="fb-tag">每日急件</span>
-          <span class="fb-name" id="homeDailyLabel">今日委託</span>
-          <span class="fb-stamp" id="homeDailyStamp">未蓋</span>
-          <img class="fb-img" id="homeDailyImg" src="assets/chochin.png" alt="" />
+          <span class="fb-yks" id="homeDailyYokai"></span>
+          <span class="fb-stamp hidden" id="homeDailyStamp"></span>
         </button>
         <!-- 夜巡：夜空札，三盞今日的燈 -->
         <button class="daily-btn endless-btn night-btn" id="homeEndlessBtn" type="button">
@@ -747,7 +746,7 @@
             <div class="rule-icon-box rule-icon-seal" aria-hidden="true">術</div>
             <div>
               <div class="rule-item-title">妖術</div>
-              <div class="rule-item-desc" data-i18n>有些妖怪會多加一條規矩，寫在盤面上方，點一下看完整說明。每日急件與無盡委託可能一次出現兩隻妖怪，兩條規矩都要做到。</div>
+              <div class="rule-item-desc" data-i18n>有些妖怪會多加一條規矩，寫在盤面上方，點一下看完整說明。每日急件與夜巡可能一次出現兩隻妖怪，兩條規矩都要做到。</div>
             </div>
           </div>
         </div>
@@ -835,21 +834,21 @@
 
   <div class="global-toast" id="globalToast" aria-live="polite"></div>
 
-  <script src="levels.js?v=38"></script>
+  <script src="levels.js?v=39"></script>
   <script src="gaiden.js?v=18"></script>
   <script src="clients.js?v=1"></script>
   <script src="solver.js?v=31"></script>
   <script src="generator.js?v=25"></script>
-  <script src="daily.js?v=21"></script>
+  <script src="daily.js?v=22"></script>
   <script src="night.js?v=2"></script>
   <script src="night-art.js?v=3"></script>
   <script src="poke-sfx.js?v=2"></script>
-  <script src="audio.js?v=22"></script>
+  <script src="audio.js?v=23"></script>
   <script src="platform.js?v=5"></script>
-  <script src="game.js?v=164"></script>
+  <script src="game.js?v=165"></script>
   <script src="cloud.js?v=3"></script>
-  <script src="i18n/en.js?v=93"></script>
-  <script src="i18n/ja.js?v=92"></script>
+  <script src="i18n/en.js?v=94"></script>
+  <script src="i18n/ja.js?v=93"></script>
   <script src="i18n/i18n.js?v=7"></script>
 </body>
 </html>
