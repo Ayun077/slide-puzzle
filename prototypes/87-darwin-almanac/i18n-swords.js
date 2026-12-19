@@ -3,9 +3,9 @@
   var DATA = {
     "s01_gun_hammer": {
       en: {
-        location: "Suburban Shoulder / Flat Tire",
+        location: "Suburban Roadside",
         tarot: {
-          prophecy: "\"Those who treat a blade like a club often forget there is still a spark sleeping inside.\"",
+          prophecy: "\"A small problem like this doesn't need a repairman.\"",
           upright: "Prudent Avoidance",
           reversed: "Misplaced Edge"
         },
@@ -69,9 +69,9 @@
         }
       },
       ja: {
-        location: "郊外の路肩・パンクした車輪の横",
+        location: "郊外・路肩",
         tarot: {
-          prophecy: "「刃物を鈍器として扱う者は、その中にまだ火種が眠っていることを忘れがちだ。」",
+          prophecy: "「このくらいの故障で、人を呼ぶまでもない。」",
           upright: "慎重な回避",
           reversed: "錯置された刃"
         },
@@ -137,9 +137,9 @@
     },
     "s02_mower_hedge": {
       en: {
-        location: "Front Yard / Tall Shrub Hedge",
+        location: "House · Front Yard",
         tarot: {
-          prophecy: "\"Twin blades lifted off the earth grow restless, seeking the nearest pivot—usually you.\"",
+          prophecy: "\"Every other yard on the street is done. Only yours is left.\"",
           upright: "Prudent Avoidance",
           reversed: "Unbalanced Blade"
         },
@@ -203,9 +203,9 @@
         }
       },
       ja: {
-        location: "自宅の前庭・背の高い生垣",
+        location: "住宅・前庭",
         tarot: {
-          prophecy: "「地面を離れた双刃は大人しくしていない。最も近い支点を探し始める。」",
+          prophecy: "「近所の庭はもう片づいた。残るはあなたの家だけ。」",
           upright: "慎重な回避",
           reversed: "均衡を失った刃"
         },
@@ -271,9 +271,9 @@
     },
     "s03_train_head_out": {
       en: {
-        location: "Mountain Railway / Express Scenic Train",
+        location: "Mountains · Sightseeing Train",
         tarot: {
-          prophecy: "\"He who hands his eyes to the wind always misses the steel waiting beside his ear.\"",
+          prophecy: "\"They say the best view is just around this bend.\"",
           upright: "Prudent Avoidance",
           reversed: "Severed in the Wind"
         },
@@ -337,9 +337,9 @@
         }
       },
       ja: {
-        location: "山岳鉄道・高速観光列車",
+        location: "山間・観光列車",
         tarot: {
-          prophecy: "「風に視線を委ねる者は、耳元に迫る鉄の気配をいつも見落とす。」",
+          prophecy: "「このカーブの先が、一番の絶景らしい。」",
           upright: "慎重な回避",
           reversed: "逆風の一閃"
         },
@@ -405,9 +405,9 @@
     },
     "s04_elevator_crawl": {
       en: {
-        location: "Office Tower / Shaft Between Floors 5 & 6",
+        location: "Office Building · Elevator",
         tarot: {
-          prophecy: "\"A beast that looks asleep may only be catching its breath before the next lunge.\"",
+          prophecy: "\"Hurry now, and you might still make it.\"",
           upright: "Prudent Avoidance",
           reversed: "Stalled Trap"
         },
@@ -471,9 +471,9 @@
         }
       },
       ja: {
-        location: "オフィスビル・5階と6階の間の昇降路",
+        location: "オフィスビル・エレベーター",
         tarot: {
-          prophecy: "「静止して見える巨獣も、ただ次の跳躍のために息を吸い直しているだけかもしれない。」",
+          prophecy: "「今から急げば、まだ間に合うはず。」",
           upright: "慎重な回避",
           reversed: "停滞の罠"
         },
@@ -539,9 +539,9 @@
     },
     "s05_jet_intake_hat": {
       en: {
-        location: "Airfield Apron / Jet Safety Red Line",
+        location: "Airport · Apron",
         tarot: {
-          prophecy: "\"Once invisible wind coils into a vortex, it no longer tells feathers from bone.\"",
+          prophecy: "\"Do a job long enough, and it feels like your own living room.\"",
           upright: "Prudent Avoidance",
           reversed: "Invisible Vortex"
         },
@@ -605,9 +605,9 @@
         }
       },
       ja: {
-        location: "軍民共用空港・駐機場安全レッドライン",
+        location: "空港・駐機場",
         tarot: {
-          prophecy: "「目に見えぬ風も一度渦を巻けば、羽毛と骨肉の区別をつけなくなる。」",
+          prophecy: "「長く働けば、どこも自分の家のように思えてくる。」",
           upright: "慎重な回避",
           reversed: "見えざる渦"
         },
@@ -673,9 +673,9 @@
     },
     "s06_saw_own_branch": {
       en: {
-        location: "Backyard / Six-Meter-Tall Old Oak",
+        location: "Private Garden",
         tarot: {
-          prophecy: "\"Before you sever your link to the root, check which side of the cut you are sitting on.\"",
+          prophecy: "\"Why pay someone for a job this small?\"",
           upright: "Prudent Avoidance",
           reversed: "Cutting Off Retreat"
         },
@@ -739,9 +739,9 @@
         }
       },
       ja: {
-        location: "民家の庭・高さ6メートルの古い樫の木",
+        location: "個人の庭",
         tarot: {
-          prophecy: "「根との繋がりを断ち切る前に、自分が線のどちら側に立っているか確かめよ。」",
+          prophecy: "「この程度のことに、人を雇うのはもったいない。」",
           upright: "慎重な回避",
           reversed: "退路の遮断"
         },
@@ -807,9 +807,9 @@
     },
     "s07_airbag_seat": {
       en: {
-        location: "Auto Shop Lot / Scrap Parts Corner",
+        location: "Repair Shop · Back Lot",
         tarot: {
-          prophecy: "\"Treating an explosive built to save you as a toy is just lighting your own fuse.\"",
+          prophecy: "\"Your friends laughed, so it must be a good idea.\"",
           upright: "Prudent Avoidance",
           reversed: "Hidden Powder"
         },
@@ -873,9 +873,9 @@
         }
       },
       ja: {
-        location: "自動車整備工場の空き地・廃車部品置き場",
+        location: "整備工場・空き地",
         tarot: {
-          prophecy: "「身を守るための爆薬を玩具にするとき、それは自ら導火線に火をつけるに等しい。」",
+          prophecy: "「仲間が笑った。きっといい思いつきだ。」",
           upright: "慎重な回避",
           reversed: "秘められた火薬"
         },
@@ -941,9 +941,9 @@
     },
     "s09_train_surfing": {
       en: {
-        location: "Elevated Rail / Express Train Roof",
+        location: "Elevated Railway",
         tarot: {
-          prophecy: "\"Not seeing a ceiling above you does not mean the sky hasn't hung a low doorframe.\"",
+          prophecy: "\"To get views, film what nobody else has filmed.\"",
           upright: "Prudent Avoidance",
           reversed: "No Escape Overhead"
         },
@@ -1007,9 +1007,9 @@
         }
       },
       ja: {
-        location: "高架鉄道・高速列車の屋根上",
+        location: "高架鉄道",
         tarot: {
-          prophecy: "「頭上の境界が見えないからといって、空が低い鴨居を設けていないわけではない。」",
+          prophecy: "「再生されたいなら、誰も撮っていないものを撮る。」",
           upright: "慎重な回避",
           reversed: "逃げ場なき天網"
         },
@@ -1075,9 +1075,9 @@
     },
     "s10_woodchipper_bar": {
       en: {
-        location: "Logging Yard / Heavy Diesel Woodchipper",
+        location: "Logging Yard",
         tarot: {
-          prophecy: "\"Anything poked into a toothed throat becomes the handle that drags you in.\"",
+          prophecy: "\"One last thing before quitting time, then home.\"",
           upright: "Prudent Avoidance",
           reversed: "Bitten Back"
         },
@@ -1141,9 +1141,9 @@
         }
       },
       ja: {
-        location: "伐採現場の空き地・大型ディーゼル粉砕機",
+        location: "伐採場・空き地",
         tarot: {
-          prophecy: "「鋭い牙の喉に差し込まれたものは何であれ、お前を引きずり込む取っ手に変わる。」",
+          prophecy: "「終業前にあと一つ。それで家に帰れる。」",
           upright: "慎重な回避",
           reversed: "牙の逆襲"
         },
@@ -1209,9 +1209,9 @@
     },
     "s12_barrel_peek": {
       en: {
-        location: "Outdoor Shooting Range / Firing Line",
+        location: "Outdoor Range",
         tarot: {
-          prophecy: "\"The longest two seconds on earth exist solely to test how you judge silence.\"",
+          prophecy: "\"You are on form today. One more, then home.\"",
           upright: "Prudent Avoidance",
           reversed: "Two Seconds Late"
         },
@@ -1275,9 +1275,9 @@
         }
       },
       ja: {
-        location: "屋外射撃場・射撃ライン",
+        location: "屋外射撃場",
         tarot: {
-          prophecy: "「最も長い二秒間は、お前が静寂をどう見誤るかを試すために用意されている。」",
+          prophecy: "「今日は調子がいい。あと一発で帰ろう。」",
           upright: "慎重な回避",
           reversed: "遅れてきた一点"
         },
@@ -1343,9 +1343,9 @@
     },
     "s13_umbrella_jump": {
       en: {
-        location: "3rd-Floor Dorm Window / Courtyard Lawn",
+        location: "College Dorm · Third Floor",
         tarot: {
-          prophecy: "\"The romance of riding the wind belongs to feathers, not nylon and thin aluminum ribs.\"",
+          prophecy: "\"You wondered about it as a kid. Now you can finally try.\"",
           upright: "Prudent Avoidance",
           reversed: "Blind Faith in Air"
         },
@@ -1409,9 +1409,9 @@
         }
       },
       ja: {
-        location: "大学寮3階・窓枠と中庭の芝生",
+        location: "大学寮・三階",
         tarot: {
-          prophecy: "「風に乗って飛ぶロマンは鳥の羽のものだ、布地と細いアルミ骨のものではない。」",
+          prophecy: "「子どもの頃に思ったことを、ようやく試せる。」",
           upright: "慎重な回避",
           reversed: "気流への盲信"
         },
@@ -1477,9 +1477,9 @@
     },
     "s14_nohands_moto": {
       en: {
-        location: "Mountain Highway / Downhill Guardrail",
+        location: "Mountain Road",
         tarot: {
-          prophecy: "\"The rider who drops the reins looks freest—until the front tire meets its first pebble.\"",
+          prophecy: "\"You have done this road hundreds of times. You know it by heart.\"",
           upright: "Prudent Avoidance",
           reversed: "Unbridled Speed"
         },
@@ -1543,9 +1543,9 @@
         }
       },
       ja: {
-        location: "山間部の県道・直線下り坂のガードレール",
+        location: "山あいの県道",
         tarot: {
-          prophecy: "「手綱を放した騎士は最も自由に見えるが、それは前輪が最初の小石に出会うまでだ。」",
+          prophecy: "「何百回も走った道。知り尽くしている。」",
           upright: "慎重な回避",
           reversed: "手綱なき暴走"
         },
@@ -1611,9 +1611,9 @@
     },
     "s17_centrifuge_lid": {
       en: {
-        location: "Biotech Lab / High-Speed Centrifuge Room",
+        location: "Biotech Lab",
         tarot: {
-          prophecy: "\"Those too impatient to wait for a storm to pass often pry open the very door holding it in.\"",
+          prophecy: "\"Everyone is waiting on the results. Every minute helps.\"",
           upright: "Prudent Avoidance",
           reversed: "Shattered Containment"
         },
@@ -1677,9 +1677,9 @@
         }
       },
       ja: {
-        location: "バイオ研究室・高速遠心分離機室",
+        location: "バイオ研究室",
         tarot: {
-          prophecy: "「嵐が収まるのを待てぬ者は、しばしばその嵐を閉じ込めていた扉ごとこじ開けてしまう。」",
+          prophecy: "「皆が結果を待っている。一分でも早いほうがいい。」",
           upright: "慎重な回避",
           reversed: "破殻の怒り"
         },
@@ -1745,9 +1745,9 @@
     },
     "s20_balloon_wrist": {
       en: {
-        location: "Open Meadow / Hot Air Balloon Launch",
+        location: "Countryside · Launch Field",
         tarot: {
-          prophecy: "\"Whoever thinks their body weight can anchor a storm soon becomes the storm's pendulum.\"",
+          prophecy: "\"When you come to help, you want to look dependable.\"",
           upright: "Prudent Avoidance",
           reversed: "Carried by the Wind"
         },
@@ -1811,9 +1811,9 @@
         }
       },
       ja: {
-        location: "郊外の草原・熱気球離陸場",
+        location: "郊外・離陸場",
         tarot: {
-          prophecy: "「自分の体重で嵐を引き留められると思う者は、やがて嵐の振り子になる。」",
+          prophecy: "「手伝うからには、頼もしいところを見せたい。」",
           upright: "慎重な回避",
           reversed: "逆風への反撃"
         },

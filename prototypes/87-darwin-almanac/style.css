@@ -3058,3 +3058,22 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 
 /* 九種走法：沒全中時收起分享與史料，剩兩顆按鈕平分 */
 #endingView .ending-sub-actions.is-two { grid-template-columns: repeat(2, 1fr); }
+
+/* 2026-12-19 手機熱區：小按鈕點得到的範圍補到 44px */
+.top-actions .pill-btn { overflow: visible; } /* 原本 hidden 會把 ::after 的熱區剪掉 */
+.icon-btn::after { left: -10px; right: -10px; }
+.intro-back-link { padding: 15px 10px; }
+.suit-tab { min-height: 44px; }
+.is-full .play-controls .ctrl-btn, #endingView .history-box-head { min-height: 44px; }
+.intro-disclaimer summary { padding: 15px 0; margin: -12px 0; }
+.lang-btn::after { left: -1px; right: -1px; }
+.lang-switch .lang-btn:first-child::after { left: -6px; }
+.lang-switch .lang-btn:last-child::after { right: -4px; }
+.intro-lang-bar .lang-btn { min-width: 44px; min-height: 28px; }
+@media (min-width: 360px) { .top-actions .lang-btn { min-width: 32px; } }
+#endingView .history-box { padding: 0; }
+/* 矮手機：事件檔案標題列縮一點，熱區用 ::after 補回 44px */
+@media (max-height: 700px) {
+  #endingView .history-box-head { position: relative; min-height: 36px; }
+  #endingView .history-box-head::after { content: ""; position: absolute; inset: -6px 0 -2px; }
+}

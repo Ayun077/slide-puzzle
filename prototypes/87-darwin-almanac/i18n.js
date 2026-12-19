@@ -70,6 +70,11 @@
       playRestartBtn: "重玩本案",
       playHomeBtn: "重新抽牌",
       historyBoxTitle: "事件檔案・改編",
+      historyBoxName: "事件檔案・",
+      source_report: "有報導",
+      source_similar: "類似事故改編",
+      source_legend: "都市傳說",
+      source_none: "查無出處",
       cat_safe: "安全結案",
       cat_winner: "正式得主",
       cat_honorable: "榮譽提名",
@@ -133,6 +138,11 @@
       playRestartBtn: "Restart",
       playHomeBtn: "Redraw",
       historyBoxTitle: "Case File · Adapted",
+      historyBoxName: "Case File · ",
+      source_report: "Reported",
+      source_similar: "Based on similar cases",
+      source_legend: "Urban legend",
+      source_none: "No source found",
       cat_safe: "Safe Survival",
       cat_winner: "Darwin Winner",
       cat_honorable: "Honorable Mention",
@@ -196,6 +206,11 @@
       playRestartBtn: "やり直す",
       playHomeBtn: "引き直す",
       historyBoxTitle: "事件ファイル・脚色あり",
+      historyBoxName: "事件ファイル・",
+      source_report: "報道あり",
+      source_similar: "類似事故を脚色",
+      source_legend: "都市伝説",
+      source_none: "出典不明",
       cat_safe: "無事生還",
       cat_winner: "正式受賞者",
       cat_honorable: "特別賞",
@@ -285,7 +300,7 @@
       en: {
         location: "USA · Self-Serve Gas Station",
         tarot: {
-          prophecy: "\"A faint spark in the dark is often harder to temper than pitch blackness.\"",
+          prophecy: "\"People relax most when they are almost home.\"",
           upright: "Restraint Saves",
           reversed: "Fiery Imbalance"
         },
@@ -350,7 +365,7 @@
       ja: {
         location: "アメリカ・セルフ給油所",
         tarot: {
-          prophecy: "「闇夜の微かな光は、漆黒よりも制御しがたい。」",
+          prophecy: "「家が近づくと、人はふっと気を抜く。」",
           upright: "節度ある生還",
           reversed: "火気失衡"
         },
@@ -417,7 +432,7 @@
       en: {
         location: "Canada · Toronto",
         tarot: {
-          prophecy: "\"At the height of applause, a hairline flaw quietly awakens.\"",
+          prophecy: "\"You have told this story many times. One more demonstration can't hurt.\"",
           upright: "Measured Test",
           reversed: "Blind Hubris"
         },
@@ -466,7 +481,7 @@
       ja: {
         location: "カナダ・トロント",
         tarot: {
-          prophecy: "「喝采の絶頂で、わずかな亀裂が静かに目を覚ます。」",
+          prophecy: "「何度も話してきたこと。もう一度見せてもいい。」",
           upright: "控えめな実演",
           reversed: "盲信の転落"
         },
@@ -517,7 +532,7 @@
       en: {
         location: "California, USA · San Pedro",
         tarot: {
-          prophecy: "\"Thoughts drifting on the breeze often forget the way home above the clouds.\"",
+          prophecy: "\"A dream kept long enough starts looking for a free weekend.\"",
           upright: "Backyard Beers",
           reversed: "Runaway Ascent"
         },
@@ -581,7 +596,7 @@
       ja: {
         location: "アメリカ・カリフォルニア州",
         tarot: {
-          prophecy: "「風に浮かぶ思いつきは、雲の向こうで帰り道を忘れる。」",
+          prophecy: "「温めすぎた夢は、空いた週末を探しはじめる。」",
           upright: "地上の晩酌",
           reversed: "制御不能の上昇"
         },
@@ -647,7 +662,7 @@
       en: {
         location: "USA · Pittsburgh Bank",
         tarot: {
-          prophecy: "\"He who believes himself cloaked in invisibility walks straight into the spotlight.\"",
+          prophecy: "\"Some ideas look better the longer you think about them.\"",
           upright: "See Through Illusion",
           reversed: "Self-Deception"
         },
@@ -696,7 +711,7 @@
       ja: {
         location: "アメリカ・ピッツバーグ銀行",
         tarot: {
-          prophecy: "「透明マントを纏ったと信じる者ほど、真っ先に光の中へ歩み出る。」",
+          prophecy: "「考えれば考えるほど、うまくいく気がしてくる。」",
           upright: "幻想を見抜く",
           reversed: "自己欺瞞の盲信"
         },
@@ -747,7 +762,7 @@
       en: {
         location: "Arizona · Sonoran Desert",
         tarot: {
-          prophecy: "\"Beneath an unforgiving sun, those who provoke sleeping giants bear their weight.\"",
+          prophecy: "\"Nobody around. A fine time for a little practice.\"",
           upright: "Switch Targets",
           reversed: "Giant's Retaliation"
         },
@@ -796,7 +811,7 @@
       ja: {
         location: "アリゾナ州・砂漠",
         tarot: {
-          prophecy: "「遮るもののない陽の下で巨影を怒らせる者は、その重みを受ける。」",
+          prophecy: "「誰もいない。腕試しにはちょうどいい。」",
           upright: "別の的へ",
           reversed: "挑発の報い"
         },
@@ -847,7 +862,7 @@
       en: {
         location: "Ohio, USA · Driveway",
         tarot: {
-          prophecy: "\"In your haste to roll ahead, the support beneath you quietly gives way.\"",
+          prophecy: "\"Do it yourself, and whatever you save is yours.\"",
           upright: "Solid Support",
           reversed: "Cheap Collapse"
         },
@@ -904,7 +919,7 @@
       ja: {
         location: "アメリカ・オハイオ州・車道",
         tarot: {
-          prophecy: "「先へ進もうと急ぐとき、足元の支えは静かにバランスを失う。」",
+          prophecy: "「自分でやれば、浮いた分はまるごと儲け。」",
           upright: "堅実な支え",
           reversed: "安物買いの崩落"
         },
@@ -963,7 +978,7 @@
       en: {
         location: "Iraq · Baghdad",
         tarot: {
-          prophecy: "\"A shadow mailed afar returns home through the smallest gap.\"",
+          prophecy: "\"Save the small change and get on with the big plan.\"",
           upright: "Delay Opening",
           reversed: "Return to Sender"
         },
@@ -1012,7 +1027,7 @@
       ja: {
         location: "イラク・バグダッド",
         tarot: {
-          prophecy: "「遠くへ送った影は、わずかな隙間を辿って必ず戻ってくる。」",
+          prophecy: "「小銭は惜しみ、大事を進める。」",
           upright: "開封保留",
           reversed: "自業自得の返送"
         },
@@ -1063,7 +1078,7 @@
       en: {
         location: "Minnesota · Frozen Lake",
         tarot: {
-          prophecy: "\"Moonlight on winter ice reflects loyalty—and tales hard to tell from truth.\"",
+          prophecy: "\"With a good companion beside you, everything goes smoothly.\"",
           upright: "Lazy Patience",
           reversed: "Absurd Folklore"
         },
@@ -1112,7 +1127,7 @@
       ja: {
         location: "ミネソタ州・凍った湖",
         tarot: {
-          prophecy: "「寒夜の月影は忠誠を映し、真偽定かならぬ波紋をも映し出す。」",
+          prophecy: "「よい相棒がいれば、何をしてもうまくいく。」",
           upright: "のんびり待機",
           reversed: "奇想天外な噂話"
         },

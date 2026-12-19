@@ -1,0 +1,56 @@
+/**
+ * 每案來源（2026-12-19 逐案查過英文報導與官方報告）。結局的「事件檔案」標題會顯示這個標籤。
+ * report  有報導：行為與結果都對得上的報導
+ * similar 類似事故改編：找得到同類事故，但人、事、時、地或結果不同
+ * legend  都市傳說：查證網站認定是流傳的故事
+ * none    查無出處：沒找到對應的報導
+ * 沒列在這裡的案子還沒查，沿用「改編」。查無出處的不可以改標有報導，也不要寫「真實案例」。
+ */
+const CASE_SOURCES = {
+  w02_head_firework: "report", // 美國國慶派對；當事人可查，畫面與註解都不寫年齡、城市
+  w08_bbq_gasoline: "report", // 2018 英國死因調查（Daily Mirror）；猶他 American Fork 澆炭火燒傷（KSL）
+  w10_bathtub_charger: "report", // 2017 倫敦、2025 都柏林死因調查（RTÉ、Irish Times）
+  w15_electric_fishing: "report", // 自製電魚器觸電，Practical Fishkeeping；2025 台中后里（Focus Taiwan）
+
+  s05_jet_intake_hat: "similar", // 2006-01 El Paso，NTSB DFW06FA056；撿帽子只有論壇說法
+  c01_zoo_fence: "similar", // 2024 印度 Tirupati
+  c02_alligator_swim: "similar", // 2015 德州 Orange
+  c03_rattlesnake_selfie: "similar", // 2017 佛州（生還）；2025 田納西拿起毒蛇後死亡
+  c04_train_chicken: "similar", // 2013 喬治亞州 Rome
+  c05_shallow_dive: "similar", // 2023 德州 Lake Gladewater
+  c06_balcony_pool: "similar", // 2013 檀香山，四樓跳池
+  c07_septic_phone: "similar", // 2014 中國新鄉、2022 奈及利亞 Kano
+  c08_antifreeze_drink: "similar", // 2023 中國駐馬店（China Daily）
+  c09_stop_rolling_car: "similar", // 2011 紐西蘭 Kelso 死因調查
+  c10_typhoon_wave: "similar", // 2014 沖繩，颱風巴蓬
+  c11_glacier_crevasse: "similar", // 2022 阿拉斯加 Mount Hunter
+  c12_bison_selfie: "similar", // 2015 黃石公園（輕傷，CDC MMWR）
+  c13_winter_river_bet: "similar", // 佛州酒後打賭游運河溺斃（非冬季）
+  s03_train_head_out: "similar", // 2016 倫敦 Balham，RAIB 09/2017
+  s04_elevator_crawl: "similar", // 紐約布魯克林，CBS New York
+  s07_airbag_seat: "similar", // 坐氣囊惡作劇受傷的案例，沒有死亡報導
+  s09_train_surfing: "similar", // 2023 紐約 J 線
+  s10_woodchipper_bar: "similar", // OSHA：用鋼索疏通被捲入
+  s13_umbrella_jump: "similar", // 2017 蘇州，孩童撐傘跳樓（生還）
+  s14_nohands_moto: "similar", // 華盛頓州 Tacoma 放手騎車撞護欄
+  s20_balloon_wrist: "similar", // 2025 印度 Rajasthan
+  w01_gas_leak: "similar", // 漏氣屋內點打火機爆炸，多起
+  w04_uxo_anvil: "similar", // 2008 奧克拉荷馬 Arkoma 切彈殼取銅
+  w05_microwave_can: "similar", // 2004 華盛頓州 Kent，熔岩燈放爐上加熱
+  w09_dry_ice_bottle: "similar", // 加州多起，撿起瓶子時爆開受傷
+  w11_pocket_firework: "similar", // 科羅拉多泉，口袋煙火被火花引燃
+  w13_paint_room: "similar", // 2004 密西根，地下室溶劑蒸氣被母火引燃（FACE）
+  w17_storm_golf: "similar", // 2025 紐澤西 Ballyowen
+  w18_jet_bike: "similar", // 明尼蘇達 Willmar，自製火箭腳踏車衝下屋頂受傷
+  p07_roof_sofa: "similar", // 北卡 Burlington，伸手壓床墊摔出車外（受傷）
+
+  c15_scuba_tree: "legend", // Snopes「Corpus Crispy」
+  s02_mower_hedge: "legend", // Snopes；1978 年法學期刊已說無法證實
+
+  s01_gun_hammer: "none",
+  s06_saw_own_branch: "none",
+  s12_barrel_peek: "none", // 只有論壇說法
+  s17_centrifuge_lid: "none",
+  w12_hairdryer_fuel: "none",
+  w16_frozen_tank: "none",
+};

@@ -5,7 +5,7 @@
       en: {
         location: "Eastern Europe · Mountain Summit",
         tarot: {
-          prophecy: "\"Those who whisper petitions to storm clouds are rarely ready for the sky's reply.\"",
+          prophecy: "\"The more you want to ask, the closer you want to stand.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -65,7 +65,7 @@
       ja: {
         location: "東欧・山頂の高台",
         tarot: {
-          prophecy: "「黒雲に囁きかける者は、蒼穹の返答に耐えられるとは限らない。」",
+          prophecy: "「尋ねたいことが多いほど、近くへ寄りたくなる。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -128,7 +128,7 @@
       en: {
         location: "Europe · Danube River Basin",
         tarot: {
-          prophecy: "\"The bounty offered by deep waters is sometimes harder to release than pride on the shore.\"",
+          prophecy: "\"After waiting all day, no one wants to go home empty-handed.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -188,7 +188,7 @@
       ja: {
         location: "ヨーロッパ・ドナウ川流域",
         tarot: {
-          prophecy: "「深淵が差し出す豊穣は、岸辺の執着よりも手放しがたいことがある。」",
+          prophecy: "「一日待った人ほど、手ぶらでは帰りたくない。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -251,7 +251,7 @@
       en: {
         location: "USA · Backyard Patio",
         tarot: {
-          prophecy: "\"Boasting of crown and armor before a crowd usually tests where the seams give way.\"",
+          prophecy: "\"A new thing is only half yours until everyone has seen it.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -311,7 +311,7 @@
       ja: {
         location: "アメリカ・自宅の裏庭",
         tarot: {
-          prophecy: "「衆目の前で王冠と鎧を誇示する者は、まずその限界を試される。」",
+          prophecy: "「新しいものは、みんなに見せたくなる。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -374,7 +374,7 @@
       en: {
         location: "Africa / South Asia · Village Square",
         tarot: {
-          prophecy: "\"Once a vow is hoisted onto a public altar, stepping back becomes the hardest ritual of all.\"",
+          prophecy: "\"When everyone is nodding, it is hard to be the first to shake your head.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -434,7 +434,7 @@
       ja: {
         location: "アフリカ／南アジア・村の広場",
         tarot: {
-          prophecy: "「衆人によって祭壇へ押し上げられた誓いは、一歩引くことこそが最も難しい儀式となる。」",
+          prophecy: "「皆がうなずく中で、最初に首を振るのは難しい。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -497,7 +497,7 @@
       en: {
         location: "UK · Sloped Apartment Roof",
         tarot: {
-          prophecy: "\"Intoxicated by starlight and dizzying intimacy, they forgot the silent dew.\"",
+          prophecy: "\"A perfect night makes everyone lean a little closer.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -557,7 +557,7 @@
       ja: {
         location: "イギリス・アパートの傾斜屋根",
         tarot: {
-          prophecy: "「星夜と高所の親密さに酔いしれ、音もなく降りる夜露を忘れた。」",
+          prophecy: "「よい夜は、人をもう少し近づける。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -620,7 +620,7 @@
       en: {
         location: "After a Storm · Suburban Road",
         tarot: {
-          prophecy: "\"An unseen current resting across the road has never surrendered its teeth.\"",
+          prophecy: "\"To someone hurrying home, everything is just in the way.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -680,7 +680,7 @@
       ja: {
         location: "嵐の後・郊外の道路",
         tarot: {
-          prophecy: "「道半ばで眠っているように見える暗流は、その牙を収めたことなどない。」",
+          prophecy: "「家路を急ぐ人には、何もかもが邪魔に見える。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -743,7 +743,7 @@
       en: {
         location: "USA · Houston Apartment",
         tarot: {
-          prophecy: "\"You think the wheel is still spinning, yet the pointer stopped at certainty long ago.\"",
+          prophecy: "\"Your friends are watching. This is no time to back out.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -803,7 +803,7 @@
       ja: {
         location: "アメリカ・ヒューストンのアパート",
         tarot: {
-          prophecy: "「盤はまだ回っていると思わせながら、針はとうに確定の目へ止まっている。」",
+          prophecy: "「仲間が見ている。この回だけは降りられない。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -866,7 +866,7 @@
       en: {
         location: "USA · Garage Workbench",
         tarot: {
-          prophecy: "\"Years may coat a relic in thick dust, yet never declare the sleeper extinguished.\"",
+          prophecy: "\"The quickest way to end an argument is to prove it on the spot.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -926,7 +926,7 @@
       ja: {
         location: "アメリカ・ガレージの作業台",
         tarot: {
-          prophecy: "「歳月がどれほど厚く埃を積もらせようと、眠れる者の消滅を宣告したことはない。」",
+          prophecy: "「黙らせるなら、その場で証明するのが一番早い。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -989,7 +989,7 @@
       en: {
         location: "USA · Virginia Iron Bridge",
         tarot: {
-          prophecy: "\"The margin looks exact before the leap, yet wind always steals an inch.\"",
+          prophecy: "\"The one who wants to fly has even brought the materials.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -1049,7 +1049,7 @@
       ja: {
         location: "アメリカ・バージニア州の鉄橋",
         tarot: {
-          prophecy: "「目の前の寸法はちょうど良く見えても、風の中の余裕は常に一線足りない。」",
+          prophecy: "「飛びたい人は、材料まで自分で揃えてきた。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -1112,7 +1112,7 @@
       en: {
         location: "USA · Skies Over North Carolina",
         tarot: {
-          prophecy: "\"When your gaze is fixed on others taking flight, your own wings are easiest to leave behind.\"",
+          prophecy: "\"Someone else is the star today. You just have to get the shot.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -1172,7 +1172,7 @@
       ja: {
         location: "アメリカ・ノースカロライナ州上空",
         tarot: {
-          prophecy: "「他者の飛翔を見つめるあまり、自らの翼を置き忘れることがある。」",
+          prophecy: "「今日の主役は別の人。あなたは撮るだけでいい。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -1235,7 +1235,7 @@
       en: {
         location: "USA · Dormitory Hallway",
         tarot: {
-          prophecy: "\"A tiny pinch of spite is enough to wake a shadow far heavier than you think.\"",
+          prophecy: "\"It is right there in front of you. How could you just walk away?\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -1295,7 +1295,7 @@
       ja: {
         location: "アメリカ・学生寮の廊下",
         tarot: {
-          prophecy: "「わずかな未練が、想像よりもはるかに重い影を呼び覚ます。」",
+          prophecy: "「目の前にあるのに、手ぶらで帰れるものか。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -1358,7 +1358,7 @@
       en: {
         location: "Coastal Scenic Cliff",
         tarot: {
-          prophecy: "\"Chasing distant embers and twilight, every backward step draws nearer to the void.\"",
+          prophecy: "\"An evening this beautiful deserves to be kept.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -1418,7 +1418,7 @@
       ja: {
         location: "海岸の観光断崖",
         tarot: {
-          prophecy: "「遠くの星火と残照を追うとき、一歩後ろへ退くごとに虚空へと近づく。」",
+          prophecy: "「こんなに美しい夕暮れ、残さないのは惜しい。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -1481,7 +1481,7 @@
       en: {
         location: "Eastern Europe · Abandoned Factory",
         tarot: {
-          prophecy: "\"Before you claim the very last scrap of gain, the judgment overhead has already set.\"",
+          prophecy: "\"If it is worth anything, someone will take it first.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -1541,7 +1541,7 @@
       ja: {
         location: "東欧・廃工場",
         tarot: {
-          prophecy: "「最後のひと欠片の望みを奪い取る前に、頭上の裁きはすでに形を成している。」",
+          prophecy: "「価値のあるものは、いつも誰かが先に持っていく。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
@@ -1604,7 +1604,7 @@
       en: {
         location: "USA · Arizona Desert Highway",
         tarot: {
-          prophecy: "\"An endless horizon opens ahead, yet no one left a brake for this sprint.\"",
+          prophecy: "\"Give people enough road, and their plans grow to fill it.\"",
           upright: "Prudent Restraint",
           reversed: "Reversed · Infamy"
         },
@@ -1664,7 +1664,7 @@
       ja: {
         location: "アメリカ・アリゾナ州の砂漠道路",
         tarot: {
-          prophecy: "「目の前に果てしない彼方が開けていても、この疾走にブレーキを残した者はいない。」",
+          prophecy: "「道が長ければ、気も大きくなる。」",
           upright: "慎重回避",
           reversed: "逆位置・名を残す"
         },
