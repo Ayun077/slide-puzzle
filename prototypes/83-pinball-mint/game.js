@@ -6816,22 +6816,6 @@
 
   function renderHub() {
     featureMigrate();
-    // 序章等打完第一關回到店面才播：開場先讓玩家直接進台打出第一顆珠
-    if (save.tutorialDone && !(save.storySeen && save.storySeen.prologue) && !storyOpen) {
-      save.storySeen = { ...(save.storySeen || {}), prologue: 1 };
-      persist();
-      setTimeout(() => {
-        if (!run && !hubView.classList.contains('hidden') && !storyOpen) {
-          playStory({
-            bg: 7,
-            badge: L('序章', '序章', 'PROLOGUE'),
-            title: L('爺爺的店', '祖父の請求書', "Grandpa's Bill"),
-            lines: storyLines(STORY_PROLOGUE),
-            endHint: L('點一下回到店面', 'タップで店頭へ', 'Tap to enter the parlor')
-          });
-        }
-      }, 250);
-    }
     setTimeout(() => { if (!run && !hubView.classList.contains('hidden')) patronFinale(() => { if (!run) featureAnnounce(); }); }, 700);
     stopParlorDemo();
     ensureDailyFresh();
@@ -21750,8 +21734,26 @@
     persist();
     setTimeout(() => alert(L('偵測到本機存檔異常或遭竄改，金錠已自動重設為初始值 60 錠。', 'セーブデータの異常を検出したため、金錠を初期値60にリセットしました。', 'Save data anomaly detected. Ingots have been reset to 60.')), 250);
   }
-  // 第一次開遊戲：直接進第一關（10 秒內打出第一顆珠）；打完回到店面再播序章交代故事
-  if (!save.tutorialDone) startStage(0, 'campaign', true);
+  // 第一次開遊戲：先把序章播完（交代清楚為什麼要打），玩家點完才進第一關與場上導覽。
+  // 以前是先開第一關再疊上序章，導覽和劇情會互相蓋住，開場像是莫名其妙跳出一個人。
+  if (!save.tutorialDone) {
+    const beginFirstStage = () => startStage(0, 'campaign', true);
+    if (!(save.storySeen && save.storySeen.prologue)) {
+      playStory({
+        bg: 7,
+        badge: L('序章', '序章', 'PROLOGUE'),
+        title: L('爺爺的店', '祖父の請求書', "Grandpa's Bill"),
+        lines: storyLines(STORY_PROLOGUE),
+        endHint: L('點一下進第壹關', 'タップで第一台へ', 'Tap to start stage 1')
+      }, () => {
+        save.storySeen = { ...(save.storySeen || {}), prologue: 1 };
+        persist();
+        beginFirstStage();
+      });
+    } else {
+      beginFirstStage();
+    }
+  }
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
       starterSwapReady, swapStarterParts, stepPayoff, moveLuckyPegs, ladderTierHtml,
