@@ -89,19 +89,8 @@ def build() -> None:
 
 
 def home() -> None:
-    """首頁放工作室官網；原稿在 build/studio-home（官網自己的儲存庫），只把網址換成這裡的。"""
-    src = bp.ROOT / "build" / "studio-home"
-    for f in src.iterdir():
-        if f.name == ".git":
-            continue
-        if f.is_dir():
-            shutil.copytree(f, OUT / f.name, dirs_exist_ok=True)
-        else:
-            shutil.copy2(f, OUT / f.name)
-    page = OUT / "index.html"
-    html = page.read_text(encoding="utf-8")
-    old = html.split('rel="canonical" href="')[1].split('"')[0]
-    page.write_text(html.replace(old, SITE), encoding="utf-8", newline="\n")
+    """首頁放工作室官網（原稿在 prototypes/studio-home/）。"""
+    shutil.copytree(bp.ROOT / "prototypes" / "studio-home", OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.import"))
     print("已更新首頁")
 
 
