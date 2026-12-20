@@ -236,7 +236,8 @@
       unlockedThemes: ['showa'],
       equippedTheme: 'showa',
       unlockedRecords: ['parlour_funk'],
-      equippedRecord: 'parlour_funk',
+      equippedRecord: 'auto',
+      chapterBgmMigrated: true,
       vsCos: { owned: [], equip: [] },
       upgrades: {
         wrenchUses: 0, tulipBoost: 0, nudgeCap: 0, edgeSpring: 0,
@@ -325,6 +326,12 @@
           if (!p.flowBgmMigrated) {
             merged.settings.bgm = true;
             merged.flowBgmMigrated = true;
+          }
+          if (!p.chapterBgmMigrated) {
+            merged.chapterBgmMigrated = true;
+            if ((!merged.equippedRecord || merged.equippedRecord === 'parlour_funk') && (merged.unlockedRecords || []).length <= 1) {
+              merged.equippedRecord = 'auto';
+            }
           }
           // 有 V9 標記的存檔一定是新關號：V7、V8 不能再搬一次（新存檔以前沒帶這兩個標記，第二次開遊戲進度會錯位）
           if (!p.stagesV7Migrated && !p.stagesV9Migrated) {
@@ -1334,18 +1341,30 @@
   let bgmNextTime = 0;
   let bgmMasterNode = null;
 
+  // 章節對應預設背景音樂（'auto' 模式會隨章節與末波切換）
+  const CHAPTER_BGM = [
+    'parlour_funk',  // 壹·九州
+    'shonan_aor',    // 貳·四國
+    'ginza_bossa',   // 參·瀨戶
+    'kyoto_matsuri', // 肆·京阪
+    'hakone_lounge', // 伍·箱根
+    'kamogawa_rain', // 陸·蝦夷
+    'shibuya_soul',  // 柒·下町
+    'asakusa_swing', // 捌·淺草
+    'neon_citypop',  // 玖·銀座
+    'teito_boss'     // 拾·帝都
+  ];
+  let currentBgmId = null;
+  let bgmFadeRaf = null;
+  const BGM_SWITCH_MS = 900;
+
   // 曲目由 initBgmSource() 依唱片指定；先不給網址，免得預設曲剛開始下載就被換掉（Network 會出現 ERR_ABORTED）
   const bgmDecks = [new Audio(), new Audio()];
-  bgmDecks.forEach(d => { d.preload = 'auto'; });
   let bgmActiveIdx = 0;
   let bgmCrossfading = false;
-  let bgmFadeStart = 0;
-  const BGM_XFADE_SEC = 4.2;
-  const BGM_TRIM_START = 0.02;
-  const BGM_TRIM_END = 5.0;
   bgmDecks.forEach(d => {
     d.preload = 'auto';
-    d.loop = false;
+    d.loop = true;
     d.volume = ((save.settings.bgmVol ?? 80) / 100) * 0.48;
   });
   let bgmSourceMode = 'checking'; // 'custom' | 'file' | 'synth'
@@ -1668,8 +1687,38 @@
     }
   }
 
+  function resolveContextRecord() {
+    if (previewRecordId) return RECORDS.find(r => r.id === previewRecordId) || RECORDS[0];
+    if (save.equippedRecord && save.equippedRecord !== 'auto') {
+      return RECORDS.find(r => r.id === save.equippedRecord) || RECORDS[0];
+    }
+    let targetId = 'parlour_funk';
+    if (run && !run.gameOver && run.stage) {
+      const bills = (typeof activeBills === 'function') ? activeBills() : (run.stage.bills || []);
+      const isLastWave = Array.isArray(bills) && bills.length > 0 && run.wave >= bills.length - 1;
+      if (isLastWave || run.mode === 'challenge') {
+        targetId = 'teito_boss';
+      } else {
+        targetId = CHAPTER_BGM[(run.stage.ch || 0) % CHAPTER_BGM.length];
+      }
+    } else {
+      const ch = (typeof parlorDisplayCh === 'number' && parlorDisplayCh !== null) ? parlorDisplayCh : 0;
+      targetId = CHAPTER_BGM[((ch % CHAPTER_BGM.length) + CHAPTER_BGM.length) % CHAPTER_BGM.length];
+    }
+    return RECORDS.find(r => r.id === targetId) || RECORDS[0];
+  }
+
   function activeRecord() {
-    return RECORDS.find(r => r.id === (previewRecordId || save.equippedRecord)) || RECORDS[0];
+    return resolveContextRecord();
+  }
+
+  function syncContextBgm() {
+    if (previewRecordId) return;
+    if (save.equippedRecord && save.equippedRecord !== 'auto') return;
+    const rec = resolveContextRecord();
+    if (rec && rec.id !== currentBgmId) {
+      switchBgmTo(rec.id, BGM_SWITCH_MS);
+    }
   }
 
   function stopRecordPreview(rerender = false) {
@@ -1757,20 +1806,9 @@
     deck.addEventListener('ended', () => {
       if (idx !== bgmActiveIdx) return;
       if ((save.settings.bgm || previewRecordId) && !bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom')) {
-        if (bgmCrossfading) {
-          const nxt = bgmDecks[1 - bgmActiveIdx];
-          deck.pause();
-          deck.currentTime = 0;
-          deck.volume = 0;
-          bgmActiveIdx = 1 - bgmActiveIdx;
-          bgmCrossfading = false;
-          nxt.volume = bgmTargetVol();
-          if (nxt.paused) nxt.play().catch(() => {});
-        } else {
-          deck.currentTime = BGM_TRIM_START;
-          deck.volume = bgmTargetVol();
-          deck.play().catch(() => {});
-        }
+        deck.currentTime = 0;
+        deck.volume = bgmTargetVol();
+        deck.play().catch(() => {});
       }
     });
     deck.addEventListener('error', () => {
@@ -1788,43 +1826,68 @@
     });
   });
 
-  setInterval(() => {
-    if (!(save.settings.bgm || previewRecordId)) return;
-    if (bgmSynthOnly()) return;
-    if (bgmSourceMode !== 'file' && bgmSourceMode !== 'custom') return;
-    const cur = bgmDecks[bgmActiveIdx];
-    const nxt = bgmDecks[1 - bgmActiveIdx];
-    if (!cur || !Number.isFinite(cur.duration) || cur.duration <= 8) return;
-    if (!bgmCrossfading && cur.ended) {
-      cur.currentTime = BGM_TRIM_START;
-      cur.volume = bgmTargetVol();
-      cur.play().catch(() => {});
+  function switchBgmTo(recId, fadeMs = BGM_SWITCH_MS) {
+    if (currentBgmId === recId && (bgmSourceMode === 'file' || bgmSourceMode === 'checking')) return;
+    currentBgmId = recId;
+    if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
+    if (bgmSynthOnly()) {
+      bgmSourceMode = 'synth';
+      bgmCrossfading = false;
+      updateMusicModalStatus();
+      if (save.settings.bgm) syncBgmLoop();
       return;
     }
-    if (cur.paused) return;
-
-    if (!bgmCrossfading && cur.currentTime >= cur.duration - BGM_TRIM_END) {
-      bgmCrossfading = true;
-      bgmFadeStart = performance.now();
-      nxt.currentTime = BGM_TRIM_START;
-      nxt.volume = 0;
-      nxt.play().catch(() => { bgmCrossfading = false; });
-    }
-    if (bgmCrossfading) {
-      const t = Math.min(1, (performance.now() - bgmFadeStart) / (BGM_XFADE_SEC * 1000));
-      const tv = bgmTargetVol();
-      cur.volume = Math.max(0, Math.cos(t * Math.PI * 0.5) * tv);
-      nxt.volume = Math.min(tv, Math.sin(t * Math.PI * 0.5) * tv);
-      if (t >= 1) {
-        cur.pause();
-        cur.currentTime = 0;
-        cur.volume = 0;
-        bgmActiveIdx = 1 - bgmActiveIdx;
-        bgmCrossfading = false;
-        nxt.volume = tv;
+    const oldIdx = bgmActiveIdx;
+    const newIdx = 1 - oldIdx;
+    const oldDeck = bgmDecks[oldIdx];
+    const newDeck = bgmDecks[newIdx];
+    const url = `./bgm_${recId}.mp3?v=15`;
+    bgmSourceMode = 'file';
+    if (!(save.settings.bgm || previewRecordId) || cgMuted || cgAdActive || oldDeck.paused) {
+      oldDeck.pause();
+      oldDeck.volume = 0;
+      newDeck.src = url;
+      newDeck.loop = true;
+      newDeck.currentTime = 0;
+      newDeck.volume = bgmTargetVol();
+      newDeck.load();
+      bgmActiveIdx = newIdx;
+      bgmCrossfading = false;
+      if ((save.settings.bgm || previewRecordId) && !cgMuted && !cgAdActive) {
+        newDeck.play().catch(() => {});
       }
+      updateMusicModalStatus();
+      return;
     }
-  }, 50);
+    newDeck.src = url;
+    newDeck.loop = true;
+    newDeck.currentTime = 0;
+    newDeck.volume = 0;
+    newDeck.load();
+    bgmActiveIdx = newIdx;
+    bgmCrossfading = true;
+    const startTs = performance.now();
+    const startOldVol = oldDeck.volume;
+    newDeck.play().catch(() => {});
+    const step = () => {
+      const t = Math.min(1, (performance.now() - startTs) / Math.max(120, fadeMs));
+      const tv = bgmTargetVol();
+      oldDeck.volume = Math.max(0, startOldVol * Math.cos(t * Math.PI * 0.5));
+      newDeck.volume = Math.min(tv, tv * Math.sin(t * Math.PI * 0.5));
+      if (t < 1 && bgmActiveIdx === newIdx) {
+        bgmFadeRaf = requestAnimationFrame(step);
+      } else {
+        oldDeck.pause();
+        oldDeck.currentTime = 0;
+        oldDeck.volume = 0;
+        newDeck.volume = bgmTargetVol();
+        bgmCrossfading = false;
+        bgmFadeRaf = null;
+      }
+    };
+    bgmFadeRaf = requestAnimationFrame(step);
+    updateMusicModalStatus();
+  }
 
   function updateMusicModalStatus() {
     if (musicModal && !musicModal.classList.contains('hidden') && typeof renderJukeboxList === 'function') {
@@ -1834,10 +1897,12 @@
 
   async function initBgmSource() {
     const rec = activeRecord();
+    currentBgmId = rec.id;
     bgmTriedShowaFallback = false;
     bgmCrossfading = false;
+    if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
     bgmActiveIdx = 0;
-    bgmDecks.forEach(d => { d.pause(); d.currentTime = 0; });
+    bgmDecks.forEach(d => { d.pause(); d.currentTime = 0; d.loop = true; });
     if (bgmCustomUrl) { URL.revokeObjectURL(bgmCustomUrl); bgmCustomUrl = null; }
     if (bgmSynthOnly()) {
       // 並存模式：連唱片都不用載（省流量），直接走合成配樂
@@ -1850,11 +1915,13 @@
     if (customBlob) {
       bgmCustomUrl = URL.createObjectURL(customBlob);
       bgmSourceMode = 'custom';
-      bgmDecks.forEach(d => { d.src = bgmCustomUrl; d.load(); });
+      bgmDecks[0].src = bgmCustomUrl;
+      bgmDecks[0].load();
     } else {
       bgmSourceMode = 'checking';
-      const url = `./bgm_${rec.id}.mp3?v=14`;
-      bgmDecks.forEach(d => { d.src = url; d.load(); });
+      const url = `./bgm_${rec.id}.mp3?v=15`;
+      bgmDecks[0].src = url;
+      bgmDecks[0].load();
     }
     applyBgmDeckVolumes();
     updateMusicModalStatus();
@@ -2178,16 +2245,18 @@
 
   function updateSignboardVinyl() {
     if (!signVinylBtn || !signVinylCv) return;
-    const rec = RECORDS.find(r => r.id === save.equippedRecord) || RECORDS[0];
+    const isAuto = save.equippedRecord === 'auto';
+    const rec = resolveContextRecord();
     if (rec) {
       const vc = signVinylCv.getContext('2d');
       vc.clearRect(0, 0, signVinylCv.width, signVinylCv.height);
       drawVinylRecord(vc, rec, 28, 28, 26);
-      signVinylBtn.title = `${L(rec.name, rec.ja, rec.en)} — ${L('點擊更換昭和黑膠曲目', 'クリックで昭和レコードを変更', 'Click to change Showa Vinyl')}`;
+      const label = isAuto ? `${L('自動配樂', '自動選曲', 'Auto BGM')} · ${L(rec.name, rec.ja, rec.en)}` : L(rec.name, rec.ja, rec.en);
+      signVinylBtn.title = `${label} — ${L('點擊更換昭和黑膠曲目', 'クリックで昭和レコードを変更', 'Click to change Showa Vinyl')}`;
     }
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
     const tag = document.getElementById('signVinylTag');
-    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
+    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(isAuto ? L('自動配樂', '自動選曲', 'Auto BGM') : L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
     if (tag) tag.textContent = L('換曲', '選曲', 'Music');
     // 還沒開過點唱機、也沒買過唱片的人，唱盤上點一顆紅點
     signVinylBtn.classList.toggle('has-new', !(save.shopSeen && save.shopSeen.juke) && (save.unlockedRecords || []).length < 2);
@@ -6908,6 +6977,7 @@
       delete document.body.dataset.chapter;
     }
     hubView.classList.remove('hidden');
+    syncContextBgm();
     gameView.classList.add('hidden');
     draftModal.classList.add('hidden');
     endModal.classList.add('hidden');
@@ -7124,12 +7194,14 @@
             const nextIdx = (curIdx - 1 + unlockedChapters.length) % unlockedChapters.length;
             parlorDisplayCh = unlockedChapters[nextIdx];
             sfxWoodThud();
+            syncContextBgm();
             renderHub();
           });
           hero.querySelector('#parlorNextChBtn').addEventListener('click', () => {
             const nextIdx = (curIdx + 1) % unlockedChapters.length;
             parlorDisplayCh = unlockedChapters[nextIdx];
             sfxWoodThud();
+            syncContextBgm();
             renderHub();
           });
         }
@@ -10869,6 +10941,7 @@
     renderPartDrawer();
     updatePlayHUD();
     updateCoachUI();
+    syncContextBgm();
     cgGameplayStart();
     closeBossIntro(false);
   }
@@ -11061,6 +11134,7 @@
     renderPartDrawer();
     updatePlayHUD();
     updateCoachUI();
+    syncContextBgm();
     cgGameplayStart();
     closeBossIntro(false);
     lessonStart();
@@ -13148,6 +13222,11 @@
       if (run.cash > prevBest) save.bestScores[run.stage.id] = Math.round(run.cash);
       firstClear = won && !alreadyCleared;
       if (won && !alreadyCleared) save.clearedStages.push(run.stage.id);
+      if (won && run.mode === 'campaign' && (run.stage.ch || 0) < CAMPAIGN_CHAPTERS) {
+        const chBgmId = CHAPTER_BGM[(run.stage.ch || 0) % CHAPTER_BGM.length];
+        if (!Array.isArray(save.unlockedRecords)) save.unlockedRecords = ['parlour_funk'];
+        if (!save.unlockedRecords.includes(chBgmId)) save.unlockedRecords.push(chBgmId);
+      }
       if (firstClear && (run.stage.ch || 0) < CAMPAIGN_CHAPTERS) {
         const amt = grantRegionConquest(run.stage.ch || 0);
         if (amt >= 0) conquerInfo = { ch: run.stage.ch || 0, amt };
@@ -17494,6 +17573,7 @@
     save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
     save.stats.waves = (save.stats.waves || 0) + 1;
     run.wave += 1;
+    syncContextBgm();
 
     const maxWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
     if (run.wave >= maxWaves) {
@@ -21569,6 +21649,22 @@
   function buildJukeShelf() {
     jukeBuilt = save.settings.lang;
     jukeboxList.innerHTML = '';
+    const autoBtn = document.createElement('button');
+    autoBtn.type = 'button';
+    autoBtn.id = 'jukeAutoBtn';
+    autoBtn.className = 'btn';
+    autoBtn.style.cssText = 'grid-column:1/-1;width:100%;margin-bottom:8px;padding:10px 12px;font-size:13px;font-weight:700;border-radius:10px;';
+    autoBtn.addEventListener('click', () => {
+      previewRecordId = null;
+      save.equippedRecord = 'auto';
+      save.settings.bgm = true;
+      persist();
+      updateAudioButtons();
+      syncContextBgm();
+      if (!run) renderHub();
+      renderJukeboxList();
+    });
+    jukeboxList.appendChild(autoBtn);
     RECORDS.forEach(rec => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'sleeve'; b.dataset.rec = rec.id;
@@ -21655,6 +21751,15 @@
     jukeboxBgmToggle.innerHTML = `<i class="${on ? 'ja-stop' : 'ja-play'}"></i>`;
     jukeboxBgmToggle.setAttribute('aria-label', pw);
     plat.setAttribute('aria-label', pw);
+
+    const autoBtn = $('jukeAutoBtn');
+    if (autoBtn) {
+      const isAuto = save.equippedRecord === 'auto';
+      autoBtn.classList.toggle('primary', isAuto);
+      autoBtn.textContent = isAuto
+        ? L(`✓ 隨章節自動配樂（目前：${rec.name}）`, `✓ 章ごと自動選曲（現在：${rec.ja}）`, `✓ Auto Chapter BGM (${rec.en})`)
+        : L('切換為：隨章節自動配樂', '章ごと自動選曲に切替', 'Switch to Auto Chapter BGM');
+    }
 
     jukeboxList.querySelectorAll('.sleeve').forEach(b => {
       const r = RECORDS.find(q => q.id === b.dataset.rec), mine = owned.includes(r.id), eq = save.equippedRecord === r.id;
