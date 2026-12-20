@@ -23,6 +23,7 @@ func open() -> Control:
 	var cur := Records.current(st)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)
+	list.add_child(_in_game_toggle_row())
 	var playing_card: Control = _row("", cur == "")
 	list.add_child(playing_card)
 	for r in Records.all():
@@ -37,7 +38,8 @@ func open() -> Control:
 	scroll.custom_minimum_size = Vector2(580, maxf(360.0, vh - 560.0))
 	scroll.add_child(list)
 	var got: Array = Records.owned(st)
-	_root = Ui.overlay(_parent, tr("音樂盒"), tr("已收集 %d / %d 張唱片。選一張，主頁和小木屋就會播這首") % [got.size(), Records.all().size()],
+	var sub_msg := tr("已收集 %d / %d 張唱片。選一張，主頁和小木屋就會播這首；關卡預設依章節與頭目自動配樂") % [got.size(), Records.all().size()]
+	_root = Ui.overlay(_parent, tr("音樂盒"), sub_msg,
 		Ui.ACCENT, [[tr("關閉"), close]], scroll)
 	_root.set_meta("record_box", self)  # 視窗還在時留住這個物件（按鈕連到這裡的方法）
 	# 點視窗外面（暗色背景）也能關
@@ -77,6 +79,39 @@ func _pick(id: String) -> void:
 func _reopen() -> void:
 	var again = load("res://scripts/ui/record_box.gd").new(_parent)
 	again.open()
+
+
+func _toggle_in_game() -> void:
+	Sfx.set_record_in_game(not Sfx.record_in_game())
+	Sfx.play("button")
+	close()
+	_reopen()
+
+
+func _in_game_toggle_row() -> Control:
+	var on := Sfx.record_in_game()
+	var card := PanelContainer.new()
+	var cs := Ui.card_style(Color("#eef6e8") if on else Ui.BG2, 16)
+	cs.set_content_margin_all(10)
+	card.add_theme_stylebox_override("panel", cs)
+	card.custom_minimum_size = Vector2(560, 0)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	card.add_child(h)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 2)
+	h.add_child(v)
+	v.add_child(Ui.label(tr("關卡中也播所選唱片"), 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var sl := Ui.label(tr("開啟後關卡改播目前選的唱片；關閉時依章節與頭目自動配樂"), 16, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(sl)
+	var b := Ui.button(tr("開") if on else tr("關"), Vector2(110, 56), Ui.GOOD if on else Ui.PANEL)
+	b.add_theme_font_size_override("font_size", 20)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(_toggle_in_game)
+	h.add_child(b)
+	return card
 
 
 ## 一張唱片一列：圖示（稀有度邊框）＋名稱、稀有度、說明＋按鈕。id = "" 是原本的音樂

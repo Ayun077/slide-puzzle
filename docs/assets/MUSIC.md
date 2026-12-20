@@ -62,6 +62,25 @@
   結尾 3 秒和開頭 3 秒等功率交叉淡化（從第 3 秒開始存），輸出 OGG Vorbis q5，每首約 2.7～3.3 MB
 - 輸出音訊帶有 Google SynthID 浮水印
 
+## 2026-12-20 音質升級與主力曲重製（共 19 首）
+
+- **重製／新增 8 首**（Google Flow Music，同帳號 PLUS 方案，下載為 MP3，以 `master_bgm.py` 裁切頭尾、烘焙 3 秒等功率無縫循環、兩階段 `loudnorm` 對齊 `-18 LUFS`）：
+
+| 檔案 | 用途 | Flow Music 曲名與連結 |
+|---|---|---|
+| `audio/music/menu.ogg.bin` | 主畫面、小木屋預設 | Wooden Cabin Theme（/song/8ceed306-2e7a-4026-99cc-35cac3d6dddb） |
+| `audio/music/game.ogg.bin` | 主線第 1 章／一般解題預設 | Forest Camp（/song/3aaca767-9254-47ad-8d86-8b14ec59946e） |
+| `audio/music/daily.ogg.bin` | 每日挑戰 | Daily Quest（/song/1a35f9b0-6a5a-4e62-a333-f18ceb5f34dd） |
+| `audio/music/boss.ogg.bin` | 章末頭目、小頭目、森林探險頭目層（新增） | Mischief Match（/song/ce9401b1-1b90-4c1e-a69f-332d2780fa6c） |
+| `audio/music/rec_dawn.ogg.bin` | 唱片「森林的早晨」＋主線第 2 章 | Forest Dawn（/song/8c6afacb-60ca-4bcc-9fe6-527b1b6b73f3） |
+| `audio/music/rec_brook.ogg.bin` | 唱片「小溪散步」＋主線第 3 章 | Forest Brook（/song/3da8731a-7abc-486e-9b6b-39339dacf4bc） |
+| `audio/music/rec_teatime.ogg.bin` | 唱片「午後茶會」＋主線第 4 章 | Cafe des Bois（/song/b477328f-3fe1-4e0d-83e1-aaa5964ec7bd） |
+| `audio/music/rec_firefly.ogg.bin` | 唱片「螢火蟲」＋主線第 5 章 | Enchanted Waters（/song/cbf54146-5ffd-4760-80e6-2b76e6e40a50） |
+
+- **Session 連結**：`Block Camp Music Upgrade 2026`（https://www.flowmusic.app/session/82053468-7c0d-4a57-bf5e-8d5b2ea97f00?side=1）
+- **其餘 11 張唱片**（`rec_aurora`, `rec_campfire`, `rec_festival`, `rec_harvest`, `rec_lullaby`, `rec_peak`, `rec_picnic`, `rec_raindrop`, `rec_snow`, `rec_starry`, `rec_summit`）：自 git 歷史 `60801ae4` 回復原本高音質 OGG q5 檔，統一重做 3 秒等功率無縫循環與 `-18 LUFS` 響度對齊。
+- **編碼格式**：全部 19 首 OGG Vorbis，44.1 kHz 立體聲、`-map_metadata -1`，並控制在網頁版載入總量 30 MB 以內（`tests/run_tests.gd` 驗證）。
+
 ## 其他音效
 
 按鈕、點擊、滑出、推動、撞牆、三消、過關、失敗音效全部由 `scripts/autoload/Sfx.gd` 程式即時合成，沒有外部素材。

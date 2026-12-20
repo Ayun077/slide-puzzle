@@ -20,6 +20,8 @@ var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
+var _music_alt: AudioStreamPlayer
+var _music_tween: Tween
 var _music_path := ""
 var _rng := RandomNumberGenerator.new()
 
@@ -31,8 +33,11 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 	_music = AudioStreamPlayer.new()
-	_music.volume_db = -8.0
+	_music.volume_db = MUSIC_BASE_DB
 	add_child(_music)
+	_music_alt = AudioStreamPlayer.new()
+	_music_alt.volume_db = -80.0
+	add_child(_music_alt)
 	apply_volume()
 	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
 	_streams["tap"] = _make(0.06, func(t): return _env(t, 0.002, 0.05) * (0.7 * sin(TAU * 880.0 * t * (1.0 - t * 2.0)) + 0.3 * _noise()))
@@ -173,43 +178,106 @@ func play(name: String, pitch: float = 1.0) -> void:
 	p.play()
 
 
-## 播放背景音樂：name = "menu" / "game" / "daily"，檔案 res://audio/music/<name>.ogg.bin（2026-11-26 起全部壓成 64 kbps OGG；舊的 .mp3.bin 也讀得到）
-## （副檔名 .bin 讓 Godot 不匯入，直接讀原始 MP3；匯出時由 include_filter 帶進去）。
-## 同一首正在播就不重來；檔案不存在或設定關閉時安靜停止。
+## 播放背景音樂：name = "menu" / "game" / "daily" / "boss" / "rec_*"，檔案 res://audio/music/<name>.ogg.bin
+## （副檔名 .bin 讓 Godot 不匯入，直接讀原始音檔；匯出時由 include_filter 帶進去）。
+## 同一首正在播就不重來；切歌時做平滑淡入淡出。檔案不存在時安全退回 "game"。
 func play_music(name: String) -> void:
 	_music_path = name
 	if not bool(SaveData.store.data["settings"].get("music", true)):
-		_music.stop()
+		_stop_music_all()
 		return
-	# 音樂盒放了唱片：主頁與小木屋（主選單的 "menu"）改播那張；關卡裡照舊（2026-11-24）
-	# 唱片有正式音樂檔就播檔案，還沒有就播合成小曲
-	var rec := Records.current(SaveData.store) if name == "menu" else ""
+	var rec := ""
+	if name == "menu":
+		rec = Records.current(SaveData.store)
+	elif record_in_game():
+		rec = Records.current(SaveData.store)
 	if rec != "":
 		name = rec if Records.music_file(rec) != "" else Records.tune_of(rec)
 	_preview_id += 1
 	if _music.playing and _music.get_meta("track", "") == name:
 		return
 	if rec != "" and name == rec:
-		_music.stream = _file_stream(Records.music_file(rec))
-		_music.set_meta("track", name)
-		_music.play()
+		_crossfade_to(_file_stream(Records.music_file(rec)), name)
 		return
 	if name in TUNES:
 		_music.set_meta("track", name)
 		_with_tune(name, func(s: AudioStreamWAV) -> void:
 			if _music.get_meta("track", "") == name:  # 合成好的時候還是要播這首（沒有被換掉）
-				_music.stream = s
-				_music.play())
+				_crossfade_to(s, name))
 		return
+	var path := _music_file_path(name)
+	if path == "" and name != "game":
+		path = _music_file_path("game")
+		if path != "":
+			name = "game"
+	if path == "":
+		_stop_music_all()
+		return
+	if _music.playing and _music.get_meta("track", "") == name:
+		return
+	_crossfade_to(_file_stream(path), name)
+
+
+func _music_file_path(name: String) -> String:
 	var path := "res://audio/music/%s.ogg.bin" % name
-	if not FileAccess.file_exists(path):
-		path = "res://audio/music/%s.mp3.bin" % name
-	if not FileAccess.file_exists(path):
-		_music.stop()
+	if FileAccess.file_exists(path):
+		return path
+	path = "res://audio/music/%s.mp3.bin" % name
+	if FileAccess.file_exists(path):
+		return path
+	return ""
+
+
+func _stop_music_all() -> void:
+	if _music_tween and _music_tween.is_valid():
+		_music_tween.kill()
+	_music.stop()
+	if _music_alt:
+		_music_alt.stop()
+
+
+func _crossfade_to(stream: AudioStream, track_key: String, dur: float = 0.8) -> void:
+	var target_db := _target_music_db()
+	if _music_tween and _music_tween.is_valid():
+		_music_tween.kill()
+	if not is_inside_tree():
+		_music.stream = stream
+		_music.set_meta("track", track_key)
+		_music.volume_db = target_db
+		_music.play()
 		return
-	_music.stream = _file_stream(path)
-	_music.set_meta("track", name)
-	_music.play()
+	var had_prev := _music.playing and _music.stream != null
+	if had_prev and _music_alt:
+		var old_p := _music
+		_music = _music_alt
+		_music_alt = old_p
+		_music.stream = stream
+		_music.set_meta("track", track_key)
+		_music.volume_db = -40.0
+		_music.play()
+		_music_tween = create_tween().set_parallel(true)
+		_music_tween.tween_property(_music, "volume_db", target_db, dur)
+		_music_tween.tween_property(_music_alt, "volume_db", -45.0, dur)
+		_music_tween.chain().tween_callback(func():
+			if is_instance_valid(_music_alt):
+				_music_alt.stop())
+	else:
+		_music.stream = stream
+		_music.set_meta("track", track_key)
+		_music.volume_db = -40.0
+		_music.play()
+		_music_tween = create_tween()
+		_music_tween.tween_property(_music, "volume_db", target_db, 0.35)
+
+
+func record_in_game() -> bool:
+	return bool(SaveData.store.data["settings"].get("record_in_game", false))
+
+
+func set_record_in_game(v: bool) -> void:
+	SaveData.store.data["settings"]["record_in_game"] = v
+	SaveData.save_data()
+	restart_music()
 
 
 ## 讀原始音樂檔（.mp3.bin / .ogg.bin），設成循環播放
@@ -396,11 +464,16 @@ static func vol_db(v: int) -> float:
 	return -80.0 if v <= 0 else linear_to_db(v / 100.0)
 
 
+func _target_music_db() -> float:
+	var st: Dictionary = SaveData.store.data["settings"]
+	return MUSIC_BASE_DB + vol_db(int(st.get("music_vol", 80)))
+
+
 func apply_volume() -> void:
 	var st: Dictionary = SaveData.store.data["settings"]
 	for p in _players:
 		p.volume_db = vol_db(int(st.get("sfx_vol", 100)))
-	_music.volume_db = MUSIC_BASE_DB + vol_db(int(st.get("music_vol", 80)))
+	_music.volume_db = _target_music_db()
 
 
 func set_volume(key: String, v: int) -> void:
