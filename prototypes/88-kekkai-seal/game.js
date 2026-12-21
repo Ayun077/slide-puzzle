@@ -270,10 +270,15 @@
   const homeCatBellBtn = document.getElementById('homeCatBellBtn');
   const catGiftOverlay = document.getElementById('catGiftOverlay');
   const catGiftPlace = document.getElementById('catGiftPlace');
+  const catGiftArt = document.getElementById('catGiftArt');
   const catGiftBody = document.getElementById('catGiftBody');
   const catGiftReward = document.getElementById('catGiftReward');
   const catGiftSpots = document.getElementById('catGiftSpots');
   const catGiftOkBtn = document.getElementById('catGiftOkBtn');
+  const catDiaryOverlay = document.getElementById('catDiaryOverlay');
+  const catDiaryCount = document.getElementById('catDiaryCount');
+  const catDiaryList = document.getElementById('catDiaryList');
+  const catDiaryCloseBtn = document.getElementById('catDiaryCloseBtn');
   const homeTrophies = document.getElementById('homeTrophies');
   const homeOmikujiBtn = document.getElementById('homeOmikujiBtn');
   const omikujiOverlay = document.getElementById('omikujiOverlay');
@@ -4757,7 +4762,7 @@
       'victoryOverlay', 'failOverlay', 'rulesOverlay', 'levelsOverlay',
       'shrineOverlay', 'stampOverlay', 'nightOverlay', 'nightHowOverlay',
       'partnerOverlay', 'fuBookOverlay', 'lampOverlay', 'dawnOverlay',
-      'fuOverlay', 'forkOverlay', 'omikujiOverlay', 'catGiftOverlay'
+      'fuOverlay', 'forkOverlay', 'omikujiOverlay', 'catGiftOverlay', 'catDiaryOverlay'
     ];
     ids.forEach((id) => {
       const el = document.getElementById(id);
@@ -6221,7 +6226,8 @@
       <div class="rank-snacks${rankHelpOpen ? ' hidden' : ''}">${CAT_SNACKS.map((s) => {
         const n = meta.items[s.id] || 0;
         return `<button type="button" class="rank-snack${n ? ' is-owned' : ''}" data-snack="${s.id}" aria-label="${s.name}">${SUMI_SNACK_SVGS[s.id]}<span>${n ? `<em>餵</em><b>×${n}</b>` : magatamaHtml(s.cost)}</span></button>`;
-      }).join('')}</div>`;
+      }).join('')}</div>
+      <button type="button" class="rank-diary-btn${rankHelpOpen ? ' hidden' : ''}" data-open-diary="1"><img src="assets/ink/ic_book.webp" alt="" /><span>街角小記</span><b>${(meta.cat && Array.isArray(meta.cat.diary) ? meta.cat.diary.length : 0)}／12</b></button>`;
   }
   let rankHelpOpen = false;
   if (homeRankPopover) {
@@ -6230,6 +6236,11 @@
       if (e.target.closest('.rank-help')) {
         rankHelpOpen = !rankHelpOpen;
         renderRankPopover();
+        return;
+      }
+      if (e.target.closest('[data-open-diary]')) {
+        setActivePopover(null);
+        openCatDiary();
         return;
       }
       const btn = e.target.closest('[data-snack]');
@@ -6308,7 +6319,9 @@
       isCatDozing = false;
       if (homeCaseCat) homeCaseCat.classList.remove('is-dozing');
       if (showLine) {
-        const line = HOME_CAT_LINES.wake[Math.floor(Math.random() * HOME_CAT_LINES.wake.length)];
+        const line = (getCatCircadian() === 'day' && Math.random() < 0.5)
+          ? '「……白天太陽刺眼，吵醒本貓幹嘛。」'
+          : HOME_CAT_LINES.wake[Math.floor(Math.random() * HOME_CAT_LINES.wake.length)];
         showHomeCatLine(line);
       }
     }
@@ -6437,6 +6450,47 @@
   }
 
   const CAT_EGG_NOW = new Set((new URLSearchParams(location.search).get('egg') || '').split(',').filter(Boolean));
+  function getCatCircadian(h = new Date().getHours()) {
+    if (h >= 6 && h <= 16) return 'day';
+    if (h >= 17 && h <= 19) return 'dusk';
+    if (h >= 23 || h <= 4) return 'late';
+    return 'evening';
+  }
+  const CAT_PREF_QUESTIONS = [
+    { key: 'taste', q: '「順口問一句，你吃甜的還是鹹的？」', a: [['甜的', 'sweet', '「哦，記下了。下次路過糰子攤本貓會順便看一眼。」'], ['鹹的', 'savory', '「行吧，跟本貓吃柴魚乾差不多。」']] },
+    { key: 'rain', q: '「下雨天你喜歡出門還是窩在家？」', a: [['窩在家', 'home', '「算你懂。毛淋濕麻煩死了。」'], ['出門', 'out', '「……人類真是奇怪。記得撐傘啊。」', 'shock']] },
+    { key: 'night', q: '「你平常都這麼晚睡嗎？」', a: [['常熬夜', 'owl', '「剛好。本貓半夜精神最好，以後一起守夜。」'], ['偶爾啦', 'early', '「那就快封完這張去睡。別害本貓陪你打哈欠。」']] },
+    { key: 'warm', q: '「天冷的時候，你靠暖爐還是裹棉被？」', a: [['靠暖爐', 'heater', '「好，暖桌左邊先幫你留半個位子。」'], ['裹棉被', 'quilt', '「……棉被角歸本貓，這點沒得商量。」']] },
+    { key: 'tea', q: '「晚上辦案，你配熱茶還是冰飲？」', a: [['熱茶', 'hot', '「嗯，茶杯別放太靠桌邊，本貓不敢保證不碰倒。」'], ['冰飲', 'cold', '「半夜喝冰的……算了，肚子痛本貓不負責喔。」', 'shock']] },
+    { key: 'walk', q: '「要出門透氣的話，你選高處還是小巷？」', a: [['高處', 'high', '「眼光不錯，屋簷吹風最舒服了。」'], ['小巷', 'alley', '「小巷裡藏的有趣東西確實比較多。」']] }
+  ];
+  const CAT_PREF_RECALLS = {
+    taste: {
+      sweet: '「剛才路過點心攤，記得你愛吃甜的就多看了一眼。……才不是想吃。」',
+      savory: '「記得你愛吃鹹的，今晚要不要順便煮鍋柴魚湯？」'
+    },
+    rain: {
+      home: '「你不是說下雨最愛窩在家嗎？正好，今晚別出門了。」',
+      out: '「外面起風了，你那種愛亂跑的個性可別淋著回來。」'
+    },
+    night: {
+      owl: '「就知道你這時間還沒睡。……坐吧，本貓剛好也醒著。」',
+      early: '「別拖太晚啊，你之前說不常熬夜的。」'
+    },
+    warm: {
+      heater: '「暖爐旁最舒服的位子本貓先幫你暖好了。……分你一半。」',
+      quilt: '「你說過愛裹棉被嘛。等會結案了，被角借本貓踩一下。」'
+    },
+    tea: {
+      hot: '「要泡熱茶的話順便幫本貓倒碗溫水，謝啦。」',
+      cold: '「又喝冰的？你這人類腸胃倒挺硬朗的嘛。」'
+    },
+    walk: {
+      high: '「剛才在屋簷吹風，想到你也喜歡高處，視野真的不錯。」',
+      alley: '「巷子裡安安靜靜的，難怪你愛往那邊晃。」'
+    }
+  };
+  let catPrefAskedThisVisit = false;
   const CAT_PATROL_LABEL = { eave: '屋簷', fish: '魚街', shrine: '神社' };
   const CAT_PATROL_NOTES = {
     eave: {
@@ -6471,9 +6525,41 @@
     }
   };
   let pendingCatGiftBonus = 0;
+  let pendingCatGiftId = '';
   let isCatAway = false;
   let catAwayChecked = false;
   let catHuffClassTimer = null;
+
+  function renderCatDiary() {
+    if (!catDiaryList || !catDiaryCount) return;
+    const owned = (meta.cat && Array.isArray(meta.cat.diary)) ? meta.cat.diary : [];
+    const list = CAT_EGG_NOW.has('diary') && !owned.length ? ['eave_catnip_0', 'fish_catnip_0', 'shrine_dango_0'] : owned;
+    catDiaryCount.textContent = `${list.length}／12`;
+    if (!list.length) {
+      catDiaryList.innerHTML = `<div class="cat-diary-empty">${window.KekkaiI18n ? window.KekkaiI18n.tr('還沒收過墨丸的巡街見聞。點櫃頂的紅包袱看看牠去了哪裡。') : '還沒收過墨丸的巡街見聞。點櫃頂的紅包袱看看牠去了哪裡。'}</div>`;
+      return;
+    }
+    const items = [];
+    list.slice().reverse().forEach((id) => {
+      const [spot, snack, idxStr] = id.split('_');
+      const idx = Number(idxStr) || 0;
+      const note = CAT_PATROL_NOTES[spot] && CAT_PATROL_NOTES[spot][snack] && CAT_PATROL_NOTES[spot][snack][idx];
+      if (!note) return;
+      const lbl = CAT_PATROL_LABEL[spot] || '屋簷';
+      const trLbl = window.KekkaiI18n ? window.KekkaiI18n.tr(lbl) : lbl;
+      const trNote = window.KekkaiI18n ? window.KekkaiI18n.tr(note) : note;
+      items.push(`<div class="cat-diary-item"><div class="cat-diary-top"><img class="cat-diary-thumb" src="assets/ink/patrol_${spot}.webp" alt="" /><span class="cat-diary-tag">${trLbl}</span></div><p class="cat-diary-txt">${trNote}</p></div>`);
+    });
+    catDiaryList.innerHTML = items.join('');
+  }
+
+  function openCatDiary() {
+    if (!catDiaryOverlay) return;
+    renderCatDiary();
+    catDiaryOverlay.classList.add('open');
+  }
+  if (catDiaryCloseBtn) catDiaryCloseBtn.addEventListener('click', () => catDiaryOverlay && catDiaryOverlay.classList.remove('open'));
+  if (catDiaryOverlay) catDiaryOverlay.addEventListener('click', (e) => { if (e.target === catDiaryOverlay) catDiaryOverlay.classList.remove('open'); });
 
   function syncCatGiftSpotButtons() {
     if (!catGiftSpots) return;
@@ -6496,7 +6582,8 @@
       catAwayChecked = true;
       const last = meta.cat.lastHomeAt || 0;
       const awayLong = last > 0 && Date.now() - last >= 20 * 60 * 1000;
-      if (CAT_EGG_NOW.has('away') || (clearedSet.size >= 2 && !homeCoachActive() && awayLong && Math.random() < 0.22)) {
+      const awayChance = getCatCircadian() === 'dusk' ? 0.38 : 0.22;
+      if (CAT_EGG_NOW.has('away') || (clearedSet.size >= 2 && !homeCoachActive() && awayLong && Math.random() < awayChance)) {
         isCatAway = true;
       }
     }
@@ -6533,10 +6620,13 @@
       const spot = meta.cat.patrolSpot || 'eave';
       const snack = meta.cat.favSnack || 'catnip';
       const notes = (CAT_PATROL_NOTES[spot] && CAT_PATROL_NOTES[spot][snack]) || CAT_PATROL_NOTES.eave.catnip;
+      const idx = Math.floor(Math.random() * notes.length);
+      pendingCatGiftId = `${spot}_${snack}_${idx}`;
       pendingCatGiftBonus = 12 + Math.floor(Math.random() * 9);
       if (catGiftOverlay && catGiftBody && catGiftReward) {
-        if (catGiftPlace) catGiftPlace.textContent = CAT_PATROL_LABEL[spot] || '屋簷';
-        catGiftBody.textContent = notes[Math.floor(Math.random() * notes.length)];
+        if (catGiftPlace) catGiftPlace.textContent = window.KekkaiI18n ? window.KekkaiI18n.tr(CAT_PATROL_LABEL[spot] || '屋簷') : (CAT_PATROL_LABEL[spot] || '屋簷');
+        if (catGiftArt) catGiftArt.src = `assets/ink/patrol_${spot}.webp`;
+        catGiftBody.textContent = window.KekkaiI18n ? window.KekkaiI18n.tr(notes[idx]) : notes[idx];
         catGiftReward.innerHTML = `<span>${MAGATAMA_SVG}<b>+${pendingCatGiftBonus}</b></span><span><img src="assets/sumi_sprites/head_peek.webp" alt="" /><b>+1</b></span>`;
         syncCatGiftSpotButtons();
         catGiftOverlay.classList.add('open');
@@ -6555,6 +6645,11 @@
     const bonus = pendingCatGiftBonus || (12 + Math.floor(Math.random() * 9));
     pendingCatGiftBonus = 0;
     meta.cat.giftDate = getTodayKey();
+    if (pendingCatGiftId) {
+      if (!Array.isArray(meta.cat.diary)) meta.cat.diary = [];
+      if (!meta.cat.diary.includes(pendingCatGiftId)) meta.cat.diary.push(pendingCatGiftId);
+      pendingCatGiftId = '';
+    }
     meta.magatama += bonus;
     addCatBond(1, 'play');
     saveMeta();
@@ -6834,6 +6929,12 @@
             ? '「用金箔剪的紙貓就是氣派，連妖怪看了都愣一下。」'
             : '「黑紙剪的式神跟我長得最像，出門別認錯本尊了。」');
         showHomeCatLine(line);
+        return;
+      }
+      const savedPrefs = meta.cat && meta.cat.prefs ? Object.entries(meta.cat.prefs).filter(([k, v]) => CAT_PREF_RECALLS[k] && CAT_PREF_RECALLS[k][v]) : [];
+      if (savedPrefs.length && Math.random() < 0.22) {
+        const [pk, pv] = savedPrefs[Math.floor(Math.random() * savedPrefs.length)];
+        showHomeCatLine(CAT_PREF_RECALLS[pk][pv]);
         return;
       }
       if (bondLv >= 3 && passedEp(30) && Math.random() < 0.3) {
@@ -10101,7 +10202,8 @@
           if (now >= stateEndAt) {
             state = 'sleep';
             setPose('sleep');
-            stateEndAt = now + 6000 + Math.random() * 3000;
+            const circ = getCatCircadian();
+            stateEndAt = now + (circ === 'day' ? 9500 + Math.random() * 4000 : circ === 'late' ? 3500 + Math.random() * 2000 : 6000 + Math.random() * 3000);
           }
         } else if (state === 'stretch' || state === 'sleep') {
           setPose(state);
@@ -10460,13 +10562,30 @@
 
   function catSpeak() {
     const nags = catNags();
+    const prefs = (meta.cat && meta.cat.prefs) || {};
+    const askPref = !catPrefAskedThisVisit ? CAT_PREF_QUESTIONS.find((q) => !prefs[q.key]) : null;
     const chats = CAT_CHATS.filter((c) => !catSaid.has(c.q));
     // 催一句、聊一句輪流；都說完了就隨口講章節的事
-    const nag = (catTalkCount % 2 === 0 || !chats.length) ? nags[0] : null;
+    const nag = (catTalkCount % 2 === 0 || (!chats.length && !askPref)) ? nags[0] : null;
     const chat = nag ? null : (chats.length ? pickOne(chats) : null);
     if (nag) {
       catSaid.add(nag.id);
       showHomeCatLine(nag.q, [{ t: nag.go, then: nag.then }, { t: '等等', then: pickOne(CAT_NAG_LATER) }]);
+    } else if (askPref) {
+      catPrefAskedThisVisit = true;
+      setSumimaruMood('curious', 1400, 'home');
+      showHomeCatLine(askPref.q, askPref.a.map(([t, val, then, mood]) => ({
+        t,
+        then: () => {
+          if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
+          if (!meta.cat.prefs) meta.cat.prefs = {};
+          meta.cat.prefs[askPref.key] = val;
+          addCatBond(1, 'play');
+          saveMeta();
+          setSumimaruMood(mood || 'happy', 1000, 'home');
+          showHomeCatLine(then);
+        }
+      })));
     } else if (chat) {
       catSaid.add(chat.q);
       setSumimaruMood('curious', 1400, 'home');
@@ -10485,7 +10604,8 @@
     if (clearedSet.size === 0 || document.querySelector('.overlay.open')) return;
     if (now - lastHomeTouchAt > 90000) return; // 人不在就不自言自語
     const faded = homeCatBubble.classList.contains('is-faded') || homeCatBubble.classList.contains('hidden');
-    if (!faded || now - homeCatLineAt < (TALK_FAST ? 2000 : catTalkCount === 0 ? 11000 : 20000)) return;
+    const talkGap = TALK_FAST ? 2000 : (catTalkCount === 0 ? 11000 : (getCatCircadian() === 'late' ? 15000 : 20000));
+    if (!faded || now - homeCatLineAt < talkGap) return;
     if (!homeCatPerform('talk', { ms: 14000, say: catSpeak }) && eggReduced()) catSpeak();
   }, 1000);
 
