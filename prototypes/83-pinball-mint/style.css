@@ -3775,57 +3775,55 @@ html[data-lang="en"] .kx-sign h3 { font-size: 18px; letter-spacing: 0; }
 .jukebox-ingot { width: 15px; height: 9px; background: linear-gradient(180deg, #fff3cf, #e0b64a 55%, #a8782a); border: 1px solid #5a3a12; border-radius: 2px 2px 3px 3px; clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
 .ja-play { width: 0; height: 0; margin-left: 3px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
 .ja-stop { width: 11px; height: 11px; background: currentColor; border-radius: 1px; }
-.juke { position: relative; }
-.juke-purse { position: absolute; top: 34px; right: 10px; display: flex; align-items: center; gap: 5px; color: #f0d078; font-size: 17px; font-weight: 900; }
-.juke .draft-sign { margin-bottom: 14px; }
-.juke-deck { padding: 12px 12px 10px; text-align: left; background: var(--wood-back) center / 160px; border: 2px solid #160e0a; border-radius: 6px; box-shadow: inset 0 0 0 2px #8c621d, inset 0 0 26px rgba(0, 0, 0, 0.5), 0 5px 0 #160e0a; }
-.juke-top { position: relative; display: flex; align-items: center; gap: 30px; }
-.juke-platter { position: relative; flex: none; width: 156px; height: 156px; padding: 0; border: 0; border-radius: 50%; background: #160e0a; box-shadow: 0 0 0 4px #c9973b, 0 0 0 6px #160e0a, 0 8px 12px 4px rgba(0, 0, 0, 0.5); cursor: pointer; }
+/* 黑膠點唱機：整台是一台直立點唱機。上半拱形玻璃窗裡放唱盤，下半是兩排選曲條，投幣口放金錠 */
+#musicModal.show-modal { background: #120a06; }
+.juke { position: relative; display: flex; flex-direction: column; padding: 26px 14px 14px; background: var(--wood-back) center / 160px; border: 3px solid #160e0a; border-radius: 170px 170px 8px 8px; box-shadow: inset 0 0 0 3px #5a3a12, inset 0 0 0 5px #160e0a, 0 6px 0 #160e0a; }
+.juke > * { flex: none; }
+.juke .draft-sign { align-self: center; margin: 8px auto 10px; }
+.juke-deck { order: 1; padding: 10px 10px 8px; text-align: left; background: #1b120c; border: 3px solid #160e0a; border-radius: 90px 90px 4px 4px; box-shadow: inset 0 0 0 2px #e6d3ab, inset 0 0 0 5px #160e0a; }
+.juke-top { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 8px; }
+.juke-platter { position: relative; flex: none; width: 120px; height: 120px; padding: 0; border: 0; border-radius: 50%; background: #160e0a; box-shadow: 0 0 0 4px #c9973b, 0 0 0 6px #160e0a, 0 8px 12px 4px rgba(0, 0, 0, 0.5); cursor: pointer; }
 .juke-platter::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; pointer-events: none; background: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 244, 214, 0.2) 13%, transparent 19% 58%, rgba(255, 244, 214, 0.16) 63%, transparent 69%); }
 .juke-disc { position: absolute; inset: 4px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: repeating-radial-gradient(circle, #1b1613 0 2.5px, #37302a 3px 3.6px); animation: vinylSpin 2.6s linear infinite paused; }
 .juke-deck.on .juke-disc { animation-play-state: running; }
-.juke-disc b { position: relative; display: flex; align-items: flex-start; justify-content: center; width: 62px; height: 62px; padding-top: 8px; border-radius: 50%; font-size: 15px; line-height: 1; letter-spacing: 0.04em; color: var(--ring); background: var(--lab); box-shadow: inset 0 0 0 2px var(--ring), 0 0 0 3px #120d0a; }
-.juke-disc b::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #f3e6cb; box-shadow: 0 0 0 2px #160e0a; }
-html[data-lang="en"] .juke-disc b { padding-top: 13px; font-size: 12px; letter-spacing: 0; }
+.juke-disc b { position: relative; display: flex; align-items: flex-start; justify-content: center; width: 50px; height: 50px; padding-top: 7px; border-radius: 50%; font-size: 12px; line-height: 1; letter-spacing: 0.04em; color: var(--ring); background: var(--lab); box-shadow: inset 0 0 0 2px var(--ring), 0 0 0 3px #120d0a; }
+.juke-disc b::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #f3e6cb; box-shadow: 0 0 0 2px #160e0a; }
+html[data-lang="en"] .juke-disc b { padding-top: 11px; font-size: 10px; letter-spacing: 0; }
 .juke-platter.drop { animation: jukeDrop 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
 @keyframes jukeDrop { from { transform: translateY(22px) scale(0.86); opacity: 0.2; } }
-/* 唱臂：軸心在唱盤右上，播放時擺到唱片上 */
-.juke-arm { position: absolute; left: 166px; top: 12px; width: 7px; height: 104px; margin-left: -3px; transform-origin: 50% 8px; transform: rotate(2deg); transition: transform 0.45s ease-out; background: linear-gradient(90deg, #8f887c, #fffaf0 45%, #7d766a); border: 1.5px solid #160e0a; border-radius: 4px; filter: drop-shadow(3px 4px 2px rgba(0, 0, 0, 0.5)); pointer-events: none; }
+.juke-arm { position: absolute; left: calc(50% + 68px); top: 10px; width: 7px; height: 82px; margin-left: -3px; transform-origin: 50% 8px; transform: rotate(2deg); transition: transform 0.45s ease-out; background: linear-gradient(90deg, #8f887c, #fffaf0 45%, #7d766a); border: 1.5px solid #160e0a; border-radius: 4px; filter: drop-shadow(3px 4px 2px rgba(0, 0, 0, 0.5)); pointer-events: none; }
 .juke-arm::before { content: ''; position: absolute; left: 50%; top: -5px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: radial-gradient(circle, #f0d078 0 28%, #8c621d 32% 60%, #c9973b 64%); border: 2px solid #160e0a; box-sizing: border-box; }
 .juke-arm::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 22px; margin-left: -7px; border-radius: 3px; background: #b8332a; border: 2px solid #160e0a; box-sizing: border-box; }
 .juke-deck.on .juke-arm { transform: rotate(27deg); }
-.juke-info { flex: 1; min-width: 0; color: #f7ebd2; overflow-wrap: anywhere; }
-.juke-info small { display: block; font-size: 14px; font-weight: 800; color: #f0d078; }
-.juke-info strong { display: block; margin: 3px 0 7px; font-size: 22px; font-weight: 900; line-height: 1.2; }
-.juke-info span { display: block; font-size: 14px; font-weight: 700; line-height: 1.4; color: #d8c19a; }
-html[data-lang="en"] .juke-info strong, html[data-lang="ja"] .juke-info strong { font-size: 18px; }
-html[data-lang="ja"] .juke-info span { font-size: 12px; }
-.juke-ctrl { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: #f0d078; }
+.juke-info { width: 100%; text-align: center; color: #f7ebd2; overflow-wrap: anywhere; }
+.juke-info small, .juke-info strong { display: inline; font-size: 16px; font-weight: 900; line-height: 1.3; }
+.juke-info small { color: #f0d078; }
+.juke-info small::after { content: '・'; }
+.juke-ctrl { display: flex; align-items: center; gap: 12px; margin-top: 8px; color: #f0d078; }
 .juke-ctrl .showa-range { flex: 1; min-width: 0; }
-.juke-ctrl strong { width: 28px; text-align: right; font-size: 16px; }
 .juke-play { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; color: #2a150a; background: #f0d078; border: 2px solid #160e0a; border-radius: 50%; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
 .juke-play:active { transform: translateY(2px); box-shadow: 0 1px 0 #160e0a; }
-.juke-mix { margin: 12px 0 0; font-size: 13px; font-weight: 800; color: #f0d078; }
-.juke-shelf { margin-top: 18px; padding: 0 8px; background: var(--wood-back) center / 160px; border: 2px solid #160e0a; border-radius: 6px; box-shadow: inset 0 0 0 2px #8c621d, 0 5px 0 #160e0a; }
-.juke-sleeves { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 6px; }
-/* 每一列底下一條層板 */
-.sleeve { position: relative; padding: 20px 0 11px; border: 0; background: linear-gradient(0deg, #160e0a 0 2px, #c08a45 2px 9px, #160e0a 9px 11px, transparent 11px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sleeve::before, .sleeve::after { content: ''; position: absolute; bottom: 0; width: 8px; height: 11px; background: inherit; }
-.sleeve::before { left: -8px; } .sleeve::after { right: -8px; }
-.sleeve-disc { position: absolute; left: 8%; width: 84%; top: 24px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--ring) 0 7%, var(--lab) 8% 34%, #1b1613 35%); box-shadow: inset 0 0 0 1px #4a4038; transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
-.sleeve.out .sleeve-disc { transform: translateY(-17px); }
-.sleeve-face { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border: 2px solid #160e0a; border-radius: 2px; box-shadow: 2px 0 0 rgba(0, 0, 0, 0.35); }
-.sleeve-face canvas { display: block; width: 100%; height: 100%; }
-.sleeve-face em { font-family: var(--font-display); position: absolute; left: 0; top: 0; bottom: 0; width: 27%; padding-top: 4px; font-style: normal; font-size: 13px; font-weight: 900; line-height: 1; writing-mode: vertical-rl; display: flex; align-items: center; color: #2a150a; background: #f7ebd2; border-right: 1.5px solid #160e0a; }
-html[data-lang="en"] .sleeve-face em { display: none; }
+.juke-mix { order: 2; margin: 10px 0 0; font-size: 13px; font-weight: 800; color: #f0d078; }
+.juke-shelf { order: 3; margin-top: 12px; padding: 8px; background: #e6d3ab; border: 3px solid #160e0a; border-radius: 3px; box-shadow: inset 0 0 0 2px #fff3dc, 0 4px 0 #160e0a; }
+/* 投幣口：選曲條下方右邊 */
+.juke-purse { order: 4; align-self: flex-end; display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 3px 10px; color: #f0d078; font-size: 15px; font-weight: 900; background: #160e0a; border: 2px solid #5a3a12; border-radius: 3px; }
+.juke .show-actions { order: 5; margin-top: 12px; }
+.juke-sleeves { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 5px 8px; }
+.sleeve { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sleeve-face { position: relative; display: flex; align-items: center; height: 35px; overflow: hidden; background: #fff3dc; border: 1.5px solid #160e0a; border-radius: 2px; box-shadow: 0 2px 0 #160e0a; }
+.sleeve-face canvas { display: block; flex: none; width: 31px; height: 31px; margin-left: 1px; border-right: 1.5px solid #160e0a; }
+.sleeve-face em { font-family: var(--font-display); flex: 1; min-width: 0; padding-left: 8px; overflow: hidden; text-align: left; font-style: normal; font-size: 17px; font-weight: 900; line-height: 1; letter-spacing: 0.1em; white-space: nowrap; color: #2a150a; }
+html[data-lang="en"] .sleeve-face em { padding-left: 6px; font-size: 12px; letter-spacing: 0; }
+.sleeve:not(.own) .sleeve-face { background: #d9c49a; }
 .sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.75) brightness(0.8); }
-.sleeve.out .sleeve-face { box-shadow: 0 0 0 2px #f0d078, 0 0 12px rgba(240, 208, 120, 0.7); }
+.sleeve.out .sleeve-face { background: #f0d078; box-shadow: 0 0 0 2px #160e0a; transform: translateY(2px); }
 .sleeve.out .sleeve-face canvas { filter: none; }
-.sleeve u { font-family: var(--font-display); position: absolute; right: -2px; bottom: 8px; display: flex; align-items: center; gap: 3px; padding: 2px 5px; text-decoration: none; font-size: 13px; font-weight: 900; line-height: 1.15; color: #2a150a; background: #f0d078; border: 1.5px solid #160e0a; border-radius: 3px; white-space: nowrap; }
+.sleeve u { font-family: var(--font-display); flex: none; display: flex; align-items: center; gap: 3px; margin-right: 5px; text-decoration: none; font-size: 12px; font-weight: 900; line-height: 1; color: #2a150a; white-space: nowrap; }
 .sleeve u .jukebox-ingot { width: 12px; height: 7px; }
-.sleeve u.now { color: #fff3dc; background: #b8332a; font-size: 12px; }
+/* 正在放的那一條：亮一顆紅燈 */
+.sleeve u.now { width: 14px; height: 14px; margin-right: 6px; font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
 .sleeve u.hidden { display: none; }
-@media (max-height: 640px) { .juke-platter { width: 128px; height: 128px; } .juke-arm { left: 138px; height: 88px; } .juke-deck { padding: 9px 10px 8px; } .juke-ctrl { margin-top: 10px; } .juke-shelf { margin-top: 13px; } .sleeve { padding-top: 17px; } .sleeve.out .sleeve-disc { transform: translateY(-14px); } .juke-purse { top: 25px; } .juke-info strong { font-size: 19px; } }
+@media (max-height: 640px) { .juke { padding: 16px 12px 10px; } .juke .draft-sign { margin: 4px auto 8px; } .juke-top { padding-top: 6px; gap: 4px; } .juke-platter { width: 92px; height: 92px; } .juke-disc b { width: 40px; height: 40px; padding-top: 5px; font-size: 10px; } .juke-arm { left: calc(50% + 54px); top: 8px; height: 64px; } .juke-ctrl { margin-top: 6px; } .juke-shelf { margin-top: 10px; padding: 6px; } .juke-sleeves { gap: 4px 6px; } .sleeve-face { height: 30px; } .sleeve-face canvas { width: 26px; height: 26px; } .sleeve-face em { font-size: 15px; } .juke-purse { position: absolute; left: 12px; bottom: 10px; height: 48px; margin: 0; padding: 3px 6px; gap: 4px; font-size: 13px; } .juke .show-actions { gap: 8px; margin: 10px 0 0 92px; } .juke .show-btn { padding: 0 6px; font-size: 15px; white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { .juke-disc, .juke-platter.drop { animation: none; } }
 
 /* ===== 御用金錢架（2026-12-15 二版）：六樣器物排在層板上，標示全部對齊 ===== */

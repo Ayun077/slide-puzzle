@@ -21663,7 +21663,7 @@
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'sleeve'; b.dataset.rec = rec.id;
       b.style.setProperty('--lab', rec.labelCol); b.style.setProperty('--ring', rec.ringCol);
-      b.innerHTML = `<i class="sleeve-disc"></i><span class="sleeve-face"><canvas width="216" height="216"></canvas><em>${escHtml(L(...SLEEVE[rec.id][0]))}</em></span><u></u>`;
+      b.innerHTML = `<span class="sleeve-face"><canvas width="216" height="216"></canvas><em>${escHtml(L(...SLEEVE[rec.id][0]))}</em><u></u></span>`;
       const c = b.querySelector('canvas').getContext('2d');
       c.scale(2.16, 2.16);
       drawSleeveArt(c, rec.id);
@@ -21724,7 +21724,7 @@
     jukeboxGemsVal.textContent = save.gems;
     jukeboxVolRange.value = String(vol);
     jukeboxVolRange.setAttribute('aria-label', L('音量', '音量', 'Volume'));
-    jukeboxVolVal.textContent = vol;
+    if (jukeboxVolVal) jukeboxVolVal.textContent = vol;
     // 並存模式會把唱片靜音，先說一聲，免得玩家以為壞掉
     const mix = $('jukeMix');
     mix.classList.toggle('hidden', !(save.settings.mixAudio && !audioSessionSupported()));
@@ -21740,14 +21740,16 @@
     plat.style.setProperty('--lab', rec.labelCol); plat.style.setProperty('--ring', rec.ringCol);
     $('jukeLabel').textContent = L(...SLEEVE[rec.id][0]);
     const [place, tune] = jukeName(rec);
-    $('jukeInfo').innerHTML = `${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>${L(...SLEEVE[rec.id][1]).split(/・|, /).map(s => `<span>${escHtml(s)}</span>`).join('')}`;
+    $('jukeInfo').innerHTML = `${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>`;
     const pw = L(on ? '停止' : '播放', on ? '停止' : '再生', on ? 'Stop' : 'Play');
     jukeboxBgmToggle.innerHTML = `<i class="${on ? 'ja-stop' : 'ja-play'}"></i>`;
     jukeboxBgmToggle.setAttribute('aria-label', pw);
     plat.setAttribute('aria-label', pw);
 
+    // 紅燈亮在「平常會放的那張」：自動配樂時就是這一章輪到的唱片（試聽中先不亮）
+    const eqId = save.equippedRecord && save.equippedRecord !== 'auto' ? save.equippedRecord : (previewRecordId ? '' : rec.id);
     jukeboxList.querySelectorAll('.sleeve').forEach(b => {
-      const r = RECORDS.find(q => q.id === b.dataset.rec), mine = owned.includes(r.id), eq = save.equippedRecord === r.id;
+      const r = RECORDS.find(q => q.id === b.dataset.rec), mine = owned.includes(r.id), eq = eqId === r.id;
       b.classList.toggle('out', r.id === rec.id);
       b.classList.toggle('own', mine);
       const tag = b.querySelector('u');
@@ -21759,6 +21761,7 @@
     const buy = $('jukeBuy'), lack = rec.price - save.gems;
     buy.disabled = has || lack > 0;
     buy.classList.toggle('worn', has);
+    buy.classList.toggle('hidden', has);
     buy.innerHTML = has ? L('使用中', '使用中', 'In use')
       : `${lack > 0 ? L('還差', 'あと', 'Need') : L('買下', '購入', 'Buy')}<span class="cost"><i class="jukebox-ingot"></i>${lack > 0 ? lack : rec.price}</span>`;
     closeMusicBtn.textContent = L('返回', '戻る', 'Back');
@@ -21779,7 +21782,7 @@
   if (jukeboxVolRange) {
     jukeboxVolRange.addEventListener('input', () => {
       save.settings.bgmVol = Number(jukeboxVolRange.value);
-      jukeboxVolVal.textContent = save.settings.bgmVol;
+      if (jukeboxVolVal) jukeboxVolVal.textContent = save.settings.bgmVol;
       if (bgmVolRange) bgmVolRange.value = String(save.settings.bgmVol);
       if (bgmVolVal) syncKnobs();
       applyBgmDeckVolumes();

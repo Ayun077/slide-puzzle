@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>昭和遊技場：黑膠點唱機改版比較</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 14px 24px; background: #160e09; color: #f3e6cb; font-family: "Noto Serif TC", "Microsoft JhengHei", serif; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; border-bottom: 1.5px solid #5c3419; padding-bottom: 8px; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: 18px; color: #f5dc8c; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button { font: inherit; font-size: 14px; font-weight: 900; padding: 6px 12px; color: #2a1a10; background: #e6d3ab; border: 2px solid #160e0a; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+  .tabs button.on { color: #fff3dc; background: #b8332a; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, 390px); justify-content: center; gap: 18px; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .col h2 { margin: 0; font-size: 16px; color: #f5dc8c; }
+  .col ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; color: #d5c199; min-height: 76px; }
+  .phone { width: 390px; height: 740px; border: 3px solid #5c3419; border-radius: 12px; overflow: hidden; background: #000; }
+  .phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .reload { font: inherit; font-size: 12px; align-self: flex-start; padding: 2px 8px; background: #3a2417; color: #f3e6cb; border: 1px solid #6b472c; cursor: pointer; }
+  @media (max-width: 860px) {
+    .cols { grid-template-columns: 390px; }
+    .col:not(.show) { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>黑膠點唱機：八種並排（每格都能點、能試聽）</h1>
+  <div class="tabs" id="tabs"></div>
+</header>
+<div class="cols" id="cols"></div>
+
+<script>
+// 用真的遊戲（?full=1 測試存檔）載入，再把各方案的樣式套進去，所以每一格都是能玩的。
+// 為了看得到「還沒買」的樣子，開這頁時先把測試存檔的唱片收回幾張，離開時還原。
+const KEY = 'pinball_mint_showa_fulltest';
+const DEMO_OWNED = ['parlour_funk', 'asakusa_swing', 'ginza_bossa', 'shonan_aor', 'hakone_lounge'];
+let restore = null;
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) {
+    const s = JSON.parse(raw);
+    restore = { rec: s.unlockedRecords, eq: s.equippedRecord };
+    s.unlockedRecords = DEMO_OWNED.slice();
+    s.equippedRecord = 'parlour_funk';
+    delete s._sig;
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }
+} catch (_) {}
+addEventListener('pagehide', () => {
+  if (!restore) return;
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    s.unlockedRecords = restore.rec; s.equippedRecord = restore.eq; delete s._sig;
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch (_) {}
+});
+
+// ---- 共用小修：所有新方案都有 ----
+const BASE = `
+/* 背景整片蓋住，不再透出大廳的字 */
+#musicModal.show-modal { background: #120a06; }
+/* 樂器名拿掉，只留地名＋曲名 */
+.juke-info span { display: none; }
+.juke-info strong { margin-bottom: 0; }
+/* 音量數字拿掉，滑桿本身就看得出來 */
+#jukeboxVolVal { display: none; }
+/* 已經在用的唱片：底下不再放一顆按不了的「使用中」 */
+#jukeBuy.worn { display: none; }
+/* 選中的封套不再發光，改成一圈紙色邊 */
+.sleeve.out .sleeve-face { box-shadow: 0 0 0 2px #fff3dc, 2px 0 0 rgba(0, 0, 0, 0.35); }
+`;
+
+const VARIANTS = [
+  {
+    id: 'now', name: '現行',
+    notes: ['目前線上的樣子（拿掉自動配樂按鈕後）。', '大廳的字會從背景透出來、樂器名三行、價格牌壓在封套上、「使用中」出現兩次。'],
+    css: ''
+  },
+  {
+    id: 'a', name: 'A 小修',
+    notes: ['背景蓋滿、拿掉樂器名與音量數字。', '價格改成掛在封套下緣的小紙札，不壓圖。', '使用中只剩封套角落一枚朱印；底部按鈕只在要買時出現。'],
+    css: BASE + `
+.sleeve u { left: 50%; right: auto; bottom: -3px; transform: translateX(-50%) rotate(-3deg); padding: 1px 4px; font-size: 11px; border-radius: 1px; background: #f3e6cb; box-shadow: 0 2px 0 #160e0a; z-index: 2; }
+.sleeve u::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1.5px; height: 6px; background: #b8332a; }
+.sleeve u.now { left: 4px; right: auto; top: auto; bottom: 15px; width: 15px; height: 15px; padding: 0; transform: rotate(-8deg); font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+.sleeve u.now::before { display: none; }
+.sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.55) brightness(0.62); }
+`
+  },
+  {
+    id: 'b', name: 'B 大唱盤＋一排唱片',
+    notes: ['唱盤放大置中，曲名寫在唱盤下面。', '唱片收成一排，左右滑；畫面下半不再空一大塊。', '其他同 A。'],
+    css: BASE + `
+.juke-top { flex-direction: column; gap: 10px; }
+.juke-platter { width: 196px; height: 196px; margin: 0 auto; }
+.juke-disc b { width: 78px; height: 78px; padding-top: 12px; font-size: 18px; }
+.juke-arm { left: calc(50% + 104px); top: 10px; height: 128px; }
+.juke-info { text-align: center; }
+.juke-info small, .juke-info strong { display: inline; }
+.juke-info small::after { content: '・'; }
+.juke-info strong { font-size: 20px; }
+.juke-shelf { padding: 0; }
+.juke-sleeves { display: flex; gap: 0 8px; overflow-x: auto; padding: 0 10px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.juke-sleeves::-webkit-scrollbar { display: none; }
+.sleeve { flex: 0 0 76px; scroll-snap-align: start; }
+.sleeve u { left: 50%; right: auto; bottom: -3px; transform: translateX(-50%) rotate(-3deg); padding: 1px 4px; font-size: 11px; border-radius: 1px; background: #f3e6cb; box-shadow: 0 2px 0 #160e0a; z-index: 2; }
+.sleeve u.now { left: 4px; right: auto; top: auto; bottom: 15px; width: 15px; height: 15px; padding: 0; transform: rotate(-8deg); font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+.sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.55) brightness(0.62); }
+`
+  },
+  {
+    id: 'c', name: 'C 唱片帶（帯）',
+    notes: ['照昭和唱片行的樣子：沒買的唱片套著朱紅色直條「帯」，上面直接寫價錢。', '買了就拆掉帯，露出地名白條。', '不用另外的價格牌；其他同 A。'],
+    css: BASE + `
+.sleeve:not(.own) .sleeve-face em { display: none; }
+.sleeve u:not(.now):not(.hidden) { left: 2px; right: auto; top: 22px; bottom: 13px; width: calc(27% - 1px); padding: 5px 0 0; flex-direction: row; justify-content: flex-start; align-items: center; gap: 3px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: -0.18em; line-height: 1; font-size: 11px; color: #fff3dc; background: #b8332a; border: 0; border-right: 1.5px solid #160e0a; border-radius: 0; }
+.sleeve u:not(.now):not(.hidden) .jukebox-ingot { width: 10px; height: 6px; }
+.sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.85) brightness(0.85); }
+.sleeve u.now { left: 4px; right: auto; top: auto; bottom: 15px; width: 15px; height: 15px; padding: 0; transform: rotate(-8deg); font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+`
+  },
+  {
+    id: 'd', name: 'D 重做：挖唱片箱',
+    notes: ['整頁換成唱片行：上面是櫃檯上的唱盤，下面是一個立著放唱片的木箱。', '一次看一張大封套，左右滑或按 ‹ › 翻片；點後面露出的唱片直接翻到那張。', '點前面那張就播（沒買的是試聽），價錢是封套角落的圓貼紙。'],
+    css: BASE + `
+.juke-top { gap: 16px; }
+.juke-platter { width: 118px; height: 118px; }
+.juke-disc b { width: 48px; height: 48px; padding-top: 7px; font-size: 12px; }
+.juke-arm { left: 126px; top: 4px; height: 82px; }
+.juke-info strong { font-size: 20px; }
+.juke-ctrl { margin-top: 10px; }
+#jukeShelf.juke-shelf { position: relative; height: 292px; margin-top: 16px; padding: 0; overflow: hidden; background: #24150d; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 2px #8c621d, inset 0 14px 24px rgba(0, 0, 0, 0.6), 0 5px 0 #160e0a; }
+#jukeShelf::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 20; pointer-events: none; background: var(--wood-back) center / 160px; border-top: 2px solid #160e0a; box-shadow: inset 0 2px 0 #8c621d; }
+.juke-sleeves { display: block; position: absolute; inset: 0; }
+.sleeve { position: absolute; left: 50%; bottom: 22px; width: 192px; margin-left: -96px; padding: 0; background: none; transform-origin: 50% 100%; transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1), opacity 0.25s; transform: translateY(calc(var(--k) * -24px)) scale(calc(1 - var(--k) * 0.07)); z-index: calc(10 - var(--k)); }
+.sleeve::before, .sleeve::after, .sleeve .sleeve-disc { display: none; }
+.sleeve[data-k="1"] .sleeve-face canvas { filter: brightness(0.7); }
+.sleeve[data-k="2"] .sleeve-face canvas { filter: brightness(0.5); }
+.sleeve[data-k="3"] .sleeve-face canvas { filter: brightness(0.35); }
+.sleeve[data-k="x"] { opacity: 0; pointer-events: none; transform: translateY(-110px) scale(0.7); z-index: 0; }
+.sleeve[data-k="gone"] { opacity: 0; pointer-events: none; transform: translateY(70px) rotate(-5deg); z-index: 15; }
+.sleeve-face { border-width: 3px; }
+.sleeve-face em { font-size: 22px; padding-top: 10px; }
+.sleeve.out .sleeve-face { box-shadow: 2px 0 0 rgba(0, 0, 0, 0.35); }
+.sleeve:not(.own) .sleeve-face canvas { filter: none; }
+.sleeve:not(.own)[data-k="1"] .sleeve-face canvas { filter: brightness(0.7); }
+.sleeve u:not(.now):not(.hidden) { left: auto; right: 10px; top: 10px; bottom: auto; width: 62px; height: 62px; padding: 0; justify-content: center; flex-direction: column; gap: 2px; font-size: 19px; border: 2px solid #160e0a; border-radius: 50%; background: #f0d078; transform: rotate(-12deg); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+.sleeve u:not(.now):not(.hidden) .jukebox-ingot { width: 16px; height: 9px; }
+.sleeve u.now { left: 9px; right: auto; top: auto; bottom: 30px; width: 30px; height: 30px; padding: 0; font-size: 0; transform: rotate(-10deg); border-radius: 50%; background: #b8332a; border: 2px solid #fff3dc; box-shadow: 0 0 0 2px #160e0a; z-index: 3; }
+.crate-nav { position: absolute; bottom: 8px; z-index: 21; width: 44px; height: 34px; padding: 0; font: 900 22px/1 serif; color: #2a150a; background: #e6d3ab; border: 2px solid #160e0a; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+.crate-nav:active { transform: translateY(2px); box-shadow: 0 1px 0 #160e0a; }
+.crate-nav.l { left: 10px; } .crate-nav.r { right: 10px; }
+.crate-dots { position: absolute; left: 62px; right: 62px; bottom: 21px; z-index: 21; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+.crate-dots i { width: 8px; height: 8px; border-radius: 50%; background: #3b2114; box-shadow: 0 0 0 1.5px #160e0a; }
+.crate-dots i.own { background: #8c621d; }
+.crate-dots i.on { background: #fff3dc; }
+`,
+    js(w, d) {
+      const list = d.getElementById('jukeboxList'), shelf = d.getElementById('jukeShelf');
+      const all = () => [...list.querySelectorAll('.sleeve')];
+      let front = Math.max(0, all().findIndex(s => s.classList.contains('out')));
+      const dots = d.createElement('div'); dots.className = 'crate-dots';
+      const mk = (cls, txt, step) => {
+        const b = d.createElement('button'); b.type = 'button'; b.className = 'crate-nav ' + cls; b.textContent = txt;
+        b.addEventListener('click', () => flip(step)); shelf.appendChild(b);
+      };
+      mk('l', '‹', -1); mk('r', '›', 1); shelf.appendChild(dots);
+      function lay() {
+        const ss = all(), n = ss.length;
+        ss.forEach((s, i) => {
+          const k = (i - front + n) % n;
+          s.style.setProperty('--k', Math.min(k, 3));
+          s.dataset.k = k <= 3 ? k : (k === n - 1 ? 'gone' : 'x');
+        });
+        dots.innerHTML = ss.map((s, i) => `<i class="${i === front ? 'on' : ''} ${s.classList.contains('own') ? 'own' : ''}"></i>`).join('');
+      }
+      function flip(step) { const n = all().length; front = (front + step + n) % n; lay(); }
+      let x0 = null, swiped = false;
+      list.addEventListener('pointerdown', e => { x0 = e.clientX; swiped = false; });
+      list.addEventListener('pointerup', e => {
+        if (x0 == null) return;
+        const dx = e.clientX - x0; x0 = null;
+        if (Math.abs(dx) > 35) { swiped = true; flip(dx < 0 ? 1 : -1); }
+      });
+      // 點後面露出的唱片：先翻到那張，不直接播
+      list.addEventListener('click', e => {
+        const s = e.target.closest('.sleeve');
+        if (swiped) { swiped = false; e.stopPropagation(); return; }
+        if (s && s.dataset.k !== '0') { e.stopPropagation(); front = all().indexOf(s); lay(); }
+      }, true);
+      // 遊戲重畫架子時（買下、換片）把圓點的「已擁有」也跟著更新
+      new w.MutationObserver(() => { if (all().length) lay(); }).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      lay();
+    }
+  },
+  {
+    id: 'e', name: 'E 點唱機選曲條',
+    notes: ['整台做成喫茶店的直立點唱機：上半是拱形玻璃窗裡的唱盤。', '下半是點唱機的選曲條：小封套＋地名，兩排各五條，一眼看完。', '沒買的條子右邊寫價錢；正在放的那條亮一顆紅燈。'],
+    css: BASE + `
+#musicModal .show-tray.juke { padding: 26px 14px 14px; background: var(--wood-back) center / 160px; border: 3px solid #160e0a; border-radius: 170px 170px 8px 8px; box-shadow: inset 0 0 0 3px #5a3a12, inset 0 0 0 5px #160e0a, 0 6px 0 #160e0a; }
+.juke .draft-sign { margin: 8px auto 10px; }
+.juke-purse { top: 66px; right: 26px; font-size: 14px; }
+.juke-deck { padding: 10px 10px 8px; background: #1b120c; border: 3px solid #160e0a; border-radius: 90px 90px 4px 4px; box-shadow: inset 0 0 0 2px #e6d3ab, inset 0 0 0 5px #160e0a; }
+.juke-top { flex-direction: column; gap: 6px; padding-top: 14px; }
+.juke-platter { width: 132px; height: 132px; margin: 0 auto; }
+.juke-disc b { width: 54px; height: 54px; font-size: 13px; }
+.juke-arm { left: calc(50% + 74px); top: 16px; height: 90px; }
+.juke-info { text-align: center; }
+.juke-info small, .juke-info strong { display: inline; font-size: 16px; }
+.juke-info small::after { content: '・'; }
+.juke-ctrl { margin-top: 8px; }
+#jukeShelf.juke-shelf { margin-top: 12px; padding: 8px; background: #e6d3ab; border: 3px solid #160e0a; border-radius: 3px; box-shadow: inset 0 0 0 2px #fff3dc, 0 4px 0 #160e0a; }
+.juke-sleeves { grid-template-columns: 1fr 1fr; gap: 5px 8px; grid-auto-flow: column; grid-template-rows: repeat(5, auto); }
+.sleeve { padding: 0; background: none; }
+.sleeve::before, .sleeve::after, .sleeve .sleeve-disc { display: none; }
+.sleeve-face { display: flex; align-items: center; aspect-ratio: auto; height: 38px; background: #fff3dc; border: 1.5px solid #160e0a; border-radius: 2px; box-shadow: 0 2px 0 #160e0a; }
+.sleeve-face canvas { width: 34px; height: 34px; margin-left: 1px; border-right: 1.5px solid #160e0a; }
+.sleeve-face em { position: static; width: auto; flex: 1; height: auto; padding: 0 0 0 8px; writing-mode: horizontal-tb; font-size: 17px; letter-spacing: 0.1em; background: none; border: 0; }
+.sleeve.out .sleeve-face { background: #f0d078; box-shadow: 0 0 0 2px #160e0a; transform: translateY(2px); }
+.sleeve:not(.own) .sleeve-face { background: #d9c49a; }
+.sleeve u { right: 5px; bottom: auto; top: 50%; transform: translateY(-50%); padding: 1px 4px; font-size: 12px; background: none; border: 0; }
+.sleeve u.now { left: auto; right: 4px; top: 50%; bottom: auto; width: 14px; height: 14px; margin-top: -7px; padding: 0; font-size: 0; transform: none; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+`
+  },
+  {
+    id: 'f', name: 'F 唱片牆＋底部唱盤',
+    notes: ['反過來：唱片封套放大，像唱片行牆面一樣三張一排，可以往下捲。', '唱盤縮成底部一條「正在放」：小唱盤、曲名、停止鍵、音量。', '封套大，圖案看得清楚；價錢掛在封套下緣。'],
+    css: BASE + `
+#musicModal .show-tray.juke { display: flex; flex-direction: column; height: 100%; }
+.juke .draft-sign { margin-bottom: 10px; flex: none; align-self: center; }
+#jukeShelf.juke-shelf { order: 1; flex: 1; min-height: 0; margin-top: 0; padding: 6px 12px 0; overflow-y: auto; scrollbar-width: none; }
+.juke-sleeves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.sleeve { padding-top: 14px; }
+.sleeve::before { left: -12px; width: 12px; } .sleeve::after { right: -12px; width: 12px; }
+.sleeve .sleeve-disc { display: none; }
+.sleeve-face em { font-size: 16px; }
+.sleeve u { left: 50%; right: auto; bottom: -3px; transform: translateX(-50%) rotate(-3deg); padding: 1px 5px; font-size: 13px; border-radius: 1px; background: #f3e6cb; box-shadow: 0 2px 0 #160e0a; z-index: 2; }
+.sleeve u.now { left: auto; right: 5px; top: 19px; bottom: auto; width: 20px; height: 20px; padding: 0; transform: rotate(-8deg); font-size: 0; border-radius: 50%; background: #b8332a; border: 2px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+.sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.55) brightness(0.62); }
+#jukeDeck { order: 2; flex: none; margin-top: 12px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 12px; }
+.juke-top { display: contents; }
+.juke-platter { grid-row: 1 / 3; width: 74px; height: 74px; }
+.juke-disc b { width: 30px; height: 30px; padding: 0; font-size: 0; }
+.juke-arm { display: none; }
+.juke-info { grid-column: 2; }
+.juke-info small { font-size: 12px; }
+.juke-info strong { font-size: 17px; margin: 0; }
+.juke-ctrl { display: contents; }
+.juke-play { grid-column: 3; grid-row: 1; }
+.juke-ctrl .showa-range { grid-column: 2 / 4; grid-row: 2; }
+#jukeMix { order: 3; }
+#musicModal .show-actions { order: 4; flex: none; margin-top: 12px; }
+`
+  },
+  {
+    id: 'g', name: 'G 裸片架',
+    notes: ['不用封套，直接把黑膠唱片一張張擺在木架上，四張一排。', '唱片中間的圓標寫地名；買了的是黑膠，沒買的還套在中間挖洞的牛皮紙袋裡、蓋著價錢。', '點唱片它會稍微抬起來，唱盤換上同一張。'],
+    css: BASE + `
+#jukeShelf.juke-shelf { padding: 0 12px; margin-top: 12px; }
+.juke-platter { width: 128px; height: 128px; }
+.juke-arm { left: 138px; height: 88px; }
+.juke-disc b { width: 52px; height: 52px; font-size: 13px; }
+.juke-sleeves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10px; }
+.sleeve { padding: 10px 0 11px; }
+.sleeve::before { left: -10px; width: 10px; } .sleeve::after { right: -10px; width: 10px; }
+.sleeve .sleeve-disc { display: none; }
+.sleeve-face { border-radius: 50%; border: 2px solid #160e0a; background: repeating-radial-gradient(circle, #1b1613 0 2px, #37302a 2.5px 3.2px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); transition: transform 0.25s; }
+.sleeve-face canvas { display: none; }
+.sleeve-face em { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; transform: translate(-50%, -50%); padding: 0; justify-content: center; writing-mode: horizontal-tb; font-size: 13px; letter-spacing: 0; color: var(--ring); background: var(--lab); border: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ring), 0 0 0 2px #120d0a; }
+html[data-lang="en"] .sleeve-face em { display: flex; font-size: 0; }
+.sleeve:not(.own) .sleeve-face { border-radius: 2px; background: radial-gradient(circle, transparent 0 25%, #160e0a 25.5% 27%, #c9a46a 27.5%); }
+.sleeve:not(.own) .sleeve-face em { opacity: 0.85; }
+.sleeve.out .sleeve-face { transform: translateY(-8px); box-shadow: 0 0 0 2px #fff3dc, 0 7px 0 rgba(0, 0, 0, 0.45); }
+.sleeve:not(.own).out .sleeve-face { border-radius: 2px; }
+.sleeve u { left: 50%; right: auto; bottom: 1px; transform: translateX(-50%) rotate(-3deg); padding: 1px 4px; font-size: 12px; border-radius: 1px; background: #f3e6cb; box-shadow: 0 2px 0 #160e0a; z-index: 2; }
+.sleeve u.now { left: auto; right: 0; top: 12px; bottom: auto; width: 15px; height: 15px; padding: 0; transform: none; font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+`
+  }
+];
+
+const cols = document.getElementById('cols'), tabs = document.getElementById('tabs');
+const frames = [];
+let active = null;
+
+function pauseOthers(win) {
+  frames.forEach(f => {
+    const w = f.contentWindow;
+    if (!w || w === win || !w.__media) return;
+    w.__media.forEach(m => { try { m.pause(); } catch (_) {} });
+  });
+}
+
+function setup(f, v) {
+  const w = f.contentWindow, d = f.contentDocument;
+  if (!w || !d) return;
+  // 一次只讓一格出聲：點哪一格，其他格的唱片就停
+  w.__media = new Set();
+  const play = w.HTMLMediaElement.prototype.play;
+  w.HTMLMediaElement.prototype.play = function () { w.__media.add(this); return play.call(this); };
+  w.addEventListener('pointerdown', () => pauseOthers(w), true);
+  const st = d.createElement('style'); st.textContent = v.css; d.head.appendChild(st);
+  let tries = 0;
+  const open = () => {
+    const btn = d.getElementById('signVinylBtn') || d.getElementById('musicMenuBtn');
+    if (btn && d.getElementById('musicModal')) { btn.click(); if (v.js) setTimeout(() => v.js(w, d), 300); return; }
+    if (++tries < 40) setTimeout(open, 150);
+  };
+  setTimeout(open, 600);
+}
+
+VARIANTS.forEach((v, i) => {
+  const col = document.createElement('div');
+  col.className = 'col' + (i === 5 ? ' show' : '');
+  col.dataset.v = v.id;
+  col.innerHTML = `<h2>${v.name}</h2><ul>${v.notes.map(n => `<li>${n}</li>`).join('')}</ul><div class="phone"><iframe title="${v.name}"></iframe></div><button class="reload" type="button">重新載入這格</button>`;
+  const f = col.querySelector('iframe');
+  f.addEventListener('load', () => setup(f, v));
+  const load = () => { f.src = `../index.html?full=1&cb=${Date.now()}`; };
+  col.querySelector('.reload').addEventListener('click', load);
+  setTimeout(load, i * 400);
+  frames.push(f);
+  cols.appendChild(col);
+
+  const t = document.createElement('button');
+  t.type = 'button'; t.textContent = v.name; t.className = i === 5 ? 'on' : '';
+  t.addEventListener('click', () => {
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
+    cols.querySelectorAll('.col').forEach(c => c.classList.toggle('show', c === col));
+    col.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  });
+  tabs.appendChild(t);
+});
+</script>
+</body>
+</html>
