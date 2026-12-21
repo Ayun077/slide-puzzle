@@ -2213,14 +2213,24 @@
     }
   }
 
-  // 切到別的分頁／App 退到背景：音樂與合成音停下，回來再接著播
+  // 切到別的分頁、退到背景或關螢幕：MP3 唱片照常播（瀏覽器與鎖屏的媒體控制可以停）；
+  // 合成配樂靠計時器排音，背景會被節流成亂拍，所以停下；音效用的 AudioContext 也先暫停
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       runKeep();
       cloudSavePush(false);
       if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
-      bgmCrossfading = false;
-      bgmDecks.forEach(d => d.pause());
+      // 背景沒有 requestAnimationFrame，淡入淡出做到一半直接收尾，免得兩張唱片疊著響
+      if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
+      if (bgmCrossfading) {
+        const old = bgmDecks[1 - bgmActiveIdx];
+        old.pause(); old.currentTime = 0;
+        bgmCrossfading = false;
+        applyBgmDeckVolumes();
+      }
+      const keepFile = !bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom')
+        && (save.settings.bgm || !!previewRecordId) && !cgMuted && !cgAdActive;
+      if (!keepFile) bgmDecks.forEach(d => d.pause());
       if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
     } else {
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
@@ -21649,22 +21659,6 @@
   function buildJukeShelf() {
     jukeBuilt = save.settings.lang;
     jukeboxList.innerHTML = '';
-    const autoBtn = document.createElement('button');
-    autoBtn.type = 'button';
-    autoBtn.id = 'jukeAutoBtn';
-    autoBtn.className = 'btn';
-    autoBtn.style.cssText = 'grid-column:1/-1;width:100%;margin-bottom:8px;padding:10px 12px;font-size:13px;font-weight:700;border-radius:10px;';
-    autoBtn.addEventListener('click', () => {
-      previewRecordId = null;
-      save.equippedRecord = 'auto';
-      save.settings.bgm = true;
-      persist();
-      updateAudioButtons();
-      syncContextBgm();
-      if (!run) renderHub();
-      renderJukeboxList();
-    });
-    jukeboxList.appendChild(autoBtn);
     RECORDS.forEach(rec => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'sleeve'; b.dataset.rec = rec.id;
@@ -21751,15 +21745,6 @@
     jukeboxBgmToggle.innerHTML = `<i class="${on ? 'ja-stop' : 'ja-play'}"></i>`;
     jukeboxBgmToggle.setAttribute('aria-label', pw);
     plat.setAttribute('aria-label', pw);
-
-    const autoBtn = $('jukeAutoBtn');
-    if (autoBtn) {
-      const isAuto = save.equippedRecord === 'auto';
-      autoBtn.classList.toggle('primary', isAuto);
-      autoBtn.textContent = isAuto
-        ? L(`✓ 隨章節自動配樂（目前：${rec.name}）`, `✓ 章ごと自動選曲（現在：${rec.ja}）`, `✓ Auto Chapter BGM (${rec.en})`)
-        : L('切換為：隨章節自動配樂', '章ごと自動選曲に切替', 'Switch to Auto Chapter BGM');
-    }
 
     jukeboxList.querySelectorAll('.sleeve').forEach(b => {
       const r = RECORDS.find(q => q.id === b.dataset.rec), mine = owned.includes(r.id), eq = save.equippedRecord === r.id;
