@@ -266,6 +266,14 @@
   const homeCatBubble = document.getElementById('homeCatBubble');
   const homeCatFurniture = document.getElementById('homeCatFurniture');
   const homeCatGift = document.getElementById('homeCatGift');
+  const homeCatAway = document.getElementById('homeCatAway');
+  const homeCatBellBtn = document.getElementById('homeCatBellBtn');
+  const catGiftOverlay = document.getElementById('catGiftOverlay');
+  const catGiftPlace = document.getElementById('catGiftPlace');
+  const catGiftBody = document.getElementById('catGiftBody');
+  const catGiftReward = document.getElementById('catGiftReward');
+  const catGiftSpots = document.getElementById('catGiftSpots');
+  const catGiftOkBtn = document.getElementById('catGiftOkBtn');
   const homeTrophies = document.getElementById('homeTrophies');
   const homeOmikujiBtn = document.getElementById('homeOmikujiBtn');
   const omikujiOverlay = document.getElementById('omikujiOverlay');
@@ -4749,7 +4757,7 @@
       'victoryOverlay', 'failOverlay', 'rulesOverlay', 'levelsOverlay',
       'shrineOverlay', 'stampOverlay', 'nightOverlay', 'nightHowOverlay',
       'partnerOverlay', 'fuBookOverlay', 'lampOverlay', 'dawnOverlay',
-      'fuOverlay', 'forkOverlay', 'omikujiOverlay'
+      'fuOverlay', 'forkOverlay', 'omikujiOverlay', 'catGiftOverlay'
     ];
     ids.forEach((id) => {
       const el = document.getElementById(id);
@@ -5874,6 +5882,7 @@
     updateCatTrayUI();
     updateHomeCoach();
     updateHomeCatGift();
+    updateHomeCatAway();
     renderHomeTrophies();
     updateHomeOmikujiBtn();
     if (homeCaseCat) homeCaseCat.classList.toggle('second-key-glow', clearedSet.size >= 30 || !!(meta.endless && meta.endless.run));
@@ -6344,7 +6353,7 @@
 
   /** replies：[{ t: 玩家的回話, then: 墨丸接的話或要做的事 }]，最多兩個 */
   function showHomeCatLine(line, replies = null) {
-    if (!homeCatBubble || !line) return;
+    if (!homeCatBubble || !line || isCatAway) return;
     homeCatBubble.textContent = catSpeech(personalizeCatText(line));
     homeCatBubble.classList.toggle('has-replies', !!replies);
     if (replies) {
@@ -6427,28 +6436,149 @@
     return '「開門了。今晚先接哪一張？」';
   }
 
+  const CAT_EGG_NOW = new Set((new URLSearchParams(location.search).get('egg') || '').split(',').filter(Boolean));
+  const CAT_PATROL_LABEL = { eave: '屋簷', fish: '魚街', shrine: '神社' };
+  const CAT_PATROL_NOTES = {
+    eave: {
+      dango: [
+        '「雨棚上暖烘烘的，本貓順手巡了一圈。樓下有人掉了半顆糰子，聞起來還行，但本貓很有骨氣沒吃喔！」',
+        '「沿著瓦片走了半條街，順手把鬆掉的瓦片踩回去了。對了，屋簷角落撿到這點勾玉。」'
+      ],
+      catnip: [
+        '「剛才在轉角撞見一隻紙傘歪掉的小妖，借牠的頭蹭了兩下。風裡飄著貓草味，順便帶回來給你看看。」',
+        '「今晚屋頂的風很舒服，本貓多待了一會兒。別誤會，是在替你盯著巷口！」'
+      ]
+    },
+    fish: {
+      dango: [
+        '「魚攤剛收攤，老闆娘多塞了一小塊油紙給我。別問本貓怎麼跟她混熟的，這是式神的機密。」',
+        '「魚街後面那隻三花今天又想搶本貓的地盤，三兩下就瞪跑了。順便叼回這個。」'
+      ],
+      catnip: [
+        '「巷口多了一個尺寸剛好的紙箱！本貓試躺了十分鐘確定很穩……下次記得買罐頭慰勞巡街。」',
+        '「魚街水溝蓋暖暖的，本貓順道幫你聽了半個鐘頭的八卦。勾玉收好，別掉了。」'
+      ]
+    },
+    shrine: {
+      dango: [
+        '「石階上有月亮照下來，本貓坐在燈籠影子裡看飛蛾撞燈。順手把這東西撥回來了。」',
+        '「鳥居底下今天沒下雨，乾乾爽爽的很好睡……咳，我是說很適合守夜。」'
+      ],
+      catnip: [
+        '「鳥居旁長了一叢野草，本貓咬了一口發現不是你那種……總之快點給我真的貓草啦！」',
+        '「剛才在神社石階跟一隻紙燈籠打了照面，牠嚇得往回飄。本貓威風吧？」'
+      ]
+    }
+  };
+  let pendingCatGiftBonus = 0;
+  let isCatAway = false;
+  let catAwayChecked = false;
+  let catHuffClassTimer = null;
+
+  function syncCatGiftSpotButtons() {
+    if (!catGiftSpots) return;
+    const spot = (meta.cat && meta.cat.patrolSpot) || 'eave';
+    catGiftSpots.querySelectorAll('[data-patrol]').forEach((btn) => {
+      btn.classList.toggle('is-on', btn.dataset.patrol === spot);
+    });
+  }
+
   function updateHomeCatGift() {
     if (!homeCatGift) return;
-    const show = !meta.cat || meta.cat.giftDate !== getTodayKey();
+    const show = !meta.cat || meta.cat.giftDate !== getTodayKey() || CAT_EGG_NOW.has('gift');
     homeCatGift.classList.toggle('hidden', !show);
+  }
+
+  function updateHomeCatAway() {
+    if (!homeCaseCat || !homeCatAway) return;
+    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
+    if (!catAwayChecked) {
+      catAwayChecked = true;
+      const last = meta.cat.lastHomeAt || 0;
+      const awayLong = last > 0 && Date.now() - last >= 20 * 60 * 1000;
+      if (CAT_EGG_NOW.has('away') || (clearedSet.size >= 2 && !homeCoachActive() && awayLong && Math.random() < 0.22)) {
+        isCatAway = true;
+      }
+    }
+    meta.cat.lastHomeAt = Date.now();
+    homeCaseCat.classList.toggle('is-away', isCatAway);
+    homeCatAway.classList.toggle('hidden', !isCatAway);
+    if (isCatAway && homeCatBubble) homeCatBubble.classList.add('hidden');
+  }
+
+  if (homeCatBellBtn) {
+    homeCatBellBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isCatAway) return;
+      isCatAway = false;
+      if (homeCaseCat) {
+        homeCaseCat.classList.remove('is-away');
+        homeCaseCat.classList.remove('hop', 'tilt', 'puff');
+        void homeCaseCat.offsetWidth;
+        homeCaseCat.classList.add('hop');
+      }
+      if (homeCatAway) homeCatAway.classList.add('hidden');
+      if (Audio && Audio.playHint) Audio.playHint();
+      if (Audio && Audio.playMew) Audio.playMew('head');
+      setSumimaruMood('curious', 1200, 'home');
+      showHomeCatLine('「……叫什麼叫，本貓本來就打算回來了。」');
+    });
   }
 
   if (homeCatGift) {
     homeCatGift.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
-      if (meta.cat.giftDate === getTodayKey()) return;
-      meta.cat.giftDate = getTodayKey();
-      const bonus = 12 + Math.floor(Math.random() * 9);
-      meta.magatama += bonus;
-      saveMeta();
-      spawnCatFloatIcon(`${MAGATAMA_SVG}+${bonus}`, homeCatGift, 'is-gain'); // 包袱收起來之前先量位置
-      updateHomeUI();
-      if (Audio && Audio.playHint) Audio.playHint();
-      setSumimaruMood('happy', 1200, 'home');
-      showHomeCatLine('「巷口撿的。收著。」');
+      if (meta.cat.giftDate === getTodayKey() && !CAT_EGG_NOW.has('gift')) return;
+      const spot = meta.cat.patrolSpot || 'eave';
+      const snack = meta.cat.favSnack || 'catnip';
+      const notes = (CAT_PATROL_NOTES[spot] && CAT_PATROL_NOTES[spot][snack]) || CAT_PATROL_NOTES.eave.catnip;
+      pendingCatGiftBonus = 12 + Math.floor(Math.random() * 9);
+      if (catGiftOverlay && catGiftBody && catGiftReward) {
+        if (catGiftPlace) catGiftPlace.textContent = CAT_PATROL_LABEL[spot] || '屋簷';
+        catGiftBody.textContent = notes[Math.floor(Math.random() * notes.length)];
+        catGiftReward.innerHTML = `<span>${MAGATAMA_SVG}<b>+${pendingCatGiftBonus}</b></span><span><img src="assets/sumi_sprites/head_peek.webp" alt="" /><b>+1</b></span>`;
+        syncCatGiftSpotButtons();
+        catGiftOverlay.classList.add('open');
+      } else {
+        claimCatGift();
+      }
     });
   }
+
+  function claimCatGift() {
+    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
+    if (meta.cat.giftDate === getTodayKey() && !CAT_EGG_NOW.has('gift')) {
+      if (catGiftOverlay) catGiftOverlay.classList.remove('open');
+      return;
+    }
+    const bonus = pendingCatGiftBonus || (12 + Math.floor(Math.random() * 9));
+    pendingCatGiftBonus = 0;
+    meta.cat.giftDate = getTodayKey();
+    meta.magatama += bonus;
+    addCatBond(1, 'play');
+    saveMeta();
+    if (catGiftOverlay) catGiftOverlay.classList.remove('open');
+    spawnCatFloatIcon(`${MAGATAMA_SVG}+${bonus}`, homeCatGift, 'is-gain'); // 包袱收起來之前先量位置
+    updateHomeUI();
+    if (Audio && Audio.playHint) Audio.playHint();
+    setSumimaruMood('happy', 1200, 'home');
+    showHomeCatLine('「巷口撿的。收著。」');
+  }
+
+  if (catGiftSpots) {
+    catGiftSpots.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-patrol]');
+      if (!btn) return;
+      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
+      meta.cat.patrolSpot = btn.dataset.patrol;
+      saveMeta();
+      syncCatGiftSpotButtons();
+      if (Audio && Audio.playSafe) Audio.playSafe();
+    });
+  }
+  if (catGiftOkBtn) catGiftOkBtn.addEventListener('click', claimCatGift);
+  if (catGiftOverlay) catGiftOverlay.addEventListener('click', (e) => { if (e.target === catGiftOverlay) claimCatGift(); });
 
   // ---------- 3. 墨丸指路（免費邏輯提示） ----------
   function findGuideClue(lvl) {
@@ -6742,6 +6872,7 @@
     meta.items[snackId] -= 1;
     if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
     meta.cat.fed = (meta.cat.fed || 0) + 1;
+    meta.cat.favSnack = snackId;
     meta.cat.buff = { type: snack.buffType, left: 1, name: snack.buffName };
     const lvUp = addCatBond(snack.bond, 'feed');
     Audio.playVictory ? Audio.playHint() : null;
@@ -7299,6 +7430,11 @@
         catPokeTimes = [];
         catHuffUntil = pokeNow + CAT_HUFF_MS;
         lastCatPokeAt = pokeNow;
+        homeCaseCat.classList.add('is-huffing');
+        clearTimeout(catHuffClassTimer);
+        catHuffClassTimer = setTimeout(() => {
+          if (performance.now() >= catHuffUntil) homeCaseCat.classList.remove('is-huffing');
+        }, CAT_HUFF_MS);
         homeCaseCat.classList.remove('tilt', 'puff', 'hop');
         void homeCaseCat.offsetWidth;
         homeCaseCat.classList.add('puff');
@@ -9169,20 +9305,22 @@
     let blinkTimer = null;
     function doBlink(allowDouble) {
       if (document.hidden) return;
+      const slow = allowDouble && getCatBondInfo().lv >= 2 && Math.random() < 0.35;
       const targets = document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
       targets.forEach((el) => {
         if (el.classList.contains('hidden')) return;
         if (el.classList.contains('mood-happy') || el.classList.contains('mood-shock') || el.classList.contains('mood-annoyed')) return;
+        if (slow) el.classList.add('is-slow-blink');
         el.classList.add('is-blinking');
       });
       setTimeout(() => {
-        document.querySelectorAll('.is-blinking').forEach((el) => {
-          el.classList.remove('is-blinking');
+        document.querySelectorAll('.is-blinking, .is-slow-blink').forEach((el) => {
+          el.classList.remove('is-blinking', 'is-slow-blink');
         });
-        if (allowDouble && Math.random() < 0.18) {
+        if (!slow && allowDouble && Math.random() < 0.18) {
           setTimeout(() => doBlink(false), 130);
         }
-      }, 130);
+      }, slow ? 420 : 130);
     }
 
     function scheduleNextBlink() {
