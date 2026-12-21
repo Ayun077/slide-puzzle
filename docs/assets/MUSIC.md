@@ -62,6 +62,40 @@
   結尾 3 秒和開頭 3 秒等功率交叉淡化（從第 3 秒開始存），輸出 OGG Vorbis q5，每首約 2.7～3.3 MB
 - 輸出音訊帶有 Google SynthID 浮水印
 
+## 2026-12-20 音質升級與主力曲重製（共 19 首）
+
+- **重製／新增 8 首**（Google Flow Music，同帳號 PLUS 方案，下載為 MP3，以 `master_bgm.py` 裁切頭尾、烘焙 3 秒等功率無縫循環、兩階段 `loudnorm` 對齊 `-18 LUFS`）：
+
+| 檔案 | 用途 | Flow Music 曲名與連結 |
+|---|---|---|
+| `audio/music/menu.ogg.bin` | 主畫面、小木屋預設 | Wooden Cabin Theme（/song/8ceed306-2e7a-4026-99cc-35cac3d6dddb） |
+| `audio/music/game.ogg.bin` | 主線第 1 章／一般解題預設 | Forest Camp（/song/3aaca767-9254-47ad-8d86-8b14ec59946e） |
+| `audio/music/daily.ogg.bin` | 每日挑戰 | Daily Quest（/song/1a35f9b0-6a5a-4e62-a333-f18ceb5f34dd） |
+| `audio/music/boss.ogg.bin` | 章末頭目、小頭目、森林探險頭目層（新增） | Mischief Match（/song/ce9401b1-1b90-4c1e-a69f-332d2780fa6c） |
+| `audio/music/rec_dawn.ogg.bin` | 唱片「森林的早晨」＋主線第 2 章 | Forest Dawn（/song/8c6afacb-60ca-4bcc-9fe6-527b1b6b73f3） |
+| `audio/music/rec_brook.ogg.bin` | 唱片「小溪散步」＋主線第 3 章 | Forest Brook（/song/3da8731a-7abc-486e-9b6b-39339dacf4bc） |
+| `audio/music/rec_teatime.ogg.bin` | 唱片「午後茶會」＋主線第 4 章 | Cafe des Bois（/song/b477328f-3fe1-4e0d-83e1-aaa5964ec7bd） |
+| `audio/music/rec_firefly.ogg.bin` | 唱片「螢火蟲」＋主線第 5 章 | Enchanted Waters（/song/cbf54146-5ffd-4760-80e6-2b76e6e40a50） |
+
+- **Session 連結**：`Block Camp Music Upgrade 2026`（https://www.flowmusic.app/session/82053468-7c0d-4a57-bf5e-8d5b2ea97f00?side=1）
+- **音樂盒剩餘 11 張唱片全部重製**（2026-12-20，同帳號 PLUS 方案，Session `Block Camp Music Box 11 Upgrade`：https://www.flowmusic.app/session/a1de2df5-52dc-4fac-9703-e10b7f114cc7?side=1）：
+
+| 檔案 | 唱片與用途 | Flow Music 曲名與連結 |
+|---|---|---|
+| `audio/music/rec_lullaby.ogg.bin` | 木屋搖籃曲（一開始就有） | Cabin Lullaby（/song/34827c28-c673-4516-b53b-66d840e16feb） |
+| `audio/music/rec_campfire.ogg.bin` | 營火之歌（商店／營火之夜） | Campfire Glow（/song/51481102-75e8-4bbd-8547-13e1751daa4e） |
+| `audio/music/rec_raindrop.ogg.bin` | 雨滴（釣魚稀有） | Raindrop Cabin（/song/baa0c0d0-627b-4ea2-be6a-8998cd3f0551） |
+| `audio/music/rec_picnic.ogg.bin` | 野餐日（商店） | Sunny Meadow（/song/17b2404e-c466-467a-b8b3-62fe6c0bba1f） |
+| `audio/music/rec_snow.ogg.bin` | 初雪（商店／主線第 6 章） | Winter Tale（/song/49e6c502-4516-496e-bd1d-c2d0b18455a9） |
+| `audio/music/rec_starry.ogg.bin` | 星空下（釣魚稀有） | Stargazer（/song/75ed7879-9f4b-4ee3-bc4d-0239d78ffbc2） |
+| `audio/music/rec_summit.ogg.bin` | 山頂的風（探險 10 層／探險 1～10 層） | Mountain Trail（/song/15f05318-7f48-425f-9f91-4203ec7f5f5b） |
+| `audio/music/rec_harvest.ogg.bin` | 豐收舞曲（商店） | Harvest Reel（/song/2854bfb7-e9f8-4953-8bde-68f7ad72d4e3） |
+| `audio/music/rec_peak.ogg.bin` | 雲上的山頂（探險 15 層／探險 11～15 層） | Summit Horizon（/song/7fb714ff-1ba3-42e9-916c-2c7f316686ae） |
+| `audio/music/rec_festival.ogg.bin` | 祭典之夜（祭典全通／季節祭典） | Festival Lanterns（/song/d1359c06-a805-4a89-bbcb-e453c8d0a021） |
+| `audio/music/rec_aurora.ogg.bin` | 極光（集滿貼紙／主線第 7 章） | Aurora Borealis（/song/6066907b-2b0a-4add-a287-f6c8d3c9f3c6） |
+
+- **編碼格式**：全部 19 首 OGG Vorbis `-q:a 2`，44.1 kHz 立體聲、`-map_metadata -1`，3 秒等功率無縫循環、`-18 LUFS` 響度對齊，並控制在網頁版載入總量 30 MB 以內（`tests/run_tests.gd` 驗證）。
+
 ## 其他音效
 
 按鈕、點擊、滑出、推動、撞牆、三消、過關、失敗音效全部由 `scripts/autoload/Sfx.gd` 程式即時合成，沒有外部素材。

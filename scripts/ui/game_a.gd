@@ -172,9 +172,27 @@ func _ready() -> void:
 			level["goal"] = Goals.make(gm, level)
 	_vp = get_viewport_rect().size
 	palette = _palette_of(level)
-	Sfx.play_music("daily" if is_daily else "game")
+	Sfx.play_music(_stage_music())
 	_build()
 	request_start()
+
+
+func _stage_music() -> String:
+	if ChapterBoss.is_boss(proto, level_no) or (is_tower and bool(Session.tower.get("boss", false))):
+		return "boss"
+	if is_daily:
+		return "daily"
+	if is_fest:
+		return "rec_festival"
+	if is_night:
+		return "rec_campfire"
+	if is_tower:
+		return "rec_peak" if int(Session.tower.get("floor", 1)) >= 11 else "rec_summit"
+	if proto == "a" and level_no > 0:
+		var ch := (level_no - 1) / 10
+		const CHAPTER_TRACKS := ["game", "rec_dawn", "rec_brook", "rec_teatime", "rec_firefly", "rec_snow", "rec_aurora"]
+		return String(CHAPTER_TRACKS[ch % CHAPTER_TRACKS.size()])
+	return "game"
 
 
 static func _palette_of(d: Dictionary) -> Array[Color]:
