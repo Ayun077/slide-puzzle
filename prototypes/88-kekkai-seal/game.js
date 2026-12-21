@@ -6440,6 +6440,37 @@
     return phase >= 0.45 && phase <= 0.55;
   }
 
+  const CAT_HOLIDAY_LINES = {
+    '01-01': '「新年到了？嗯，本貓的新年願望是罐頭加倍。紅線也別鬆了。」',
+    '02-14': '「街上都是巧克力味……本貓不能吃，你少在事務所炫耀。」',
+    '02-22': '「今天是什麼日子？不用本貓提醒吧？點心拿來，摸頭免費加三下。」',
+    '07-07': '「今晚抬頭看天上的人特別多。……本貓在看有沒有妖怪混在紙籤裡。」',
+    '10-31': '「今晚街上一堆人類打扮成妖怪……吵死了，害本貓差點誤封。」',
+    '12-21': '「今晚最長，正好適合窩在暖桌裡守夜。……湯圓分本貓聞一下就好。」',
+    '12-22': '「今晚最長，正好適合窩在暖桌裡守夜。……湯圓分本貓聞一下就好。」',
+    '12-24': '「屋頂上剛才好像有鈴鐺聲飛過去？……算了，只要沒掉進煙囪就不關本貓的事。」',
+    '12-25': '「屋頂上剛才好像有鈴鐺聲飛過去？……算了，只要沒掉進煙囪就不關本貓的事。」',
+    '12-31': '「今年最後一夜了。多虧你手腳還算俐落，明年也繼續罩著本貓吧。」'
+  };
+  const CAT_LUNAR_NY = new Set(['2026-02-16', '2026-02-17', '2027-02-05', '2027-02-06', '2028-01-25', '2028-01-26', '2029-02-12', '2029-02-13', '2030-02-02', '2030-02-03']);
+  const CAT_MID_AUTUMN = new Set(['2026-09-25', '2027-09-15', '2028-10-03', '2029-09-22', '2030-09-12']);
+
+  function getHolidayGreetingLine(d = new Date()) {
+    const q = new URLSearchParams(location.search).get('holiday');
+    if (q) {
+      if (q === 'lny') return '「外面鞭炮聲吵死貓了……你靠過來點，本貓才不是怕吵。」';
+      if (q === 'moon') return '「今晚月亮圓得太犯規了。月餅別掉了，本貓幫你盯著窗外。」';
+      if (CAT_HOLIDAY_LINES[q]) return CAT_HOLIDAY_LINES[q];
+    }
+    const y = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const ymd = `${y}-${mm}-${dd}`;
+    if (CAT_LUNAR_NY.has(ymd)) return '「外面鞭炮聲吵死貓了……你靠過來點，本貓才不是怕吵。」';
+    if (CAT_MID_AUTUMN.has(ymd)) return '「今晚月亮圓得太犯規了。月餅別掉了，本貓幫你盯著窗外。」';
+    return CAT_HOLIDAY_LINES[`${mm}-${dd}`] || '';
+  }
+
   function getTimeGreetingLine(d = new Date()) {
     const h = d.getHours();
     if (h >= 0 && h <= 4) return '「都這個時間了。……坐吧，本貓也還沒睡。」';
@@ -6904,7 +6935,7 @@
       }
       if (!timeGreetingShown) {
         timeGreetingShown = true;
-        showHomeCatLine(getTimeGreetingLine());
+        showHomeCatLine(getHolidayGreetingLine() || getTimeGreetingLine());
         return;
       }
       const now = new Date();
