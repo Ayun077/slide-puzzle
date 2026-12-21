@@ -10286,3 +10286,75 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 }
 .app-shell .cat-dialogue-bar .cat-badge { display: none; }
 .app-shell .cat-dialogue-text { font: 700 14px/1.4 "LXGW WenKai TC", "DFKai-SB", var(--font-serif); }
+
+/* 墨丸生活感：巡街見聞包袱、出門金鈴、慢眨眼、生氣急甩尾 */
+.home-cat.is-away { display: none; }
+.home-cat.is-huffing .sumi-tails-wrap { animation-duration: 0.55s; }
+.sumimaru-rig.is-slow-blink .sumi-blink-g { opacity: 1; transition: opacity 200ms ease-in-out; }
+.home-cat-away { position: absolute; inset: 0; pointer-events: none; z-index: 11; }
+.home-cat-away.hidden { display: none; }
+.home-away-paw { position: absolute; width: 22px; height: 22px; opacity: 0.82; pointer-events: none; }
+.home-away-bell {
+  position: absolute; left: 50%; top: calc(var(--sill) + 18px); margin-left: -26px;
+  width: 52px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: 50% 8px; animation: homeBellSwing 2.2s ease-in-out infinite;
+}
+.home-away-bell svg { width: 40px; height: 40px; filter: drop-shadow(0 3px 0 #07080f); }
+.home-away-bell span {
+  font-family: "LXGW WenKai TC", "DFKai-SB", var(--font-serif); font-size: 11px; font-weight: 700;
+  color: #f3ecda; background: rgba(20, 14, 10, 0.86); border: 2px solid #07080f;
+  padding: 1px 6px; margin-top: -2px; white-space: nowrap;
+}
+@keyframes homeBellSwing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { .home-away-bell { animation: none; } }
+
+#catGiftOverlay .cat-gift-card {
+  --inkk: #17100d; --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 296px; max-width: calc(100vw - 28px);
+  max-height: none; height: auto; padding: 14px 12px 12px;
+  border: 13px solid transparent; border-image: url(assets/ink/frame_lt.webp?v=3) 30 / 13px stretch; border-radius: 0;
+  background: #976a40 url(assets/ink/wall_lt.webp?v=3) 50% 0 / cover padding-box; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  color: #17100d;
+}
+.cat-gift-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 2px 6px; border-bottom: 2.5px solid rgba(23, 16, 13, 0.3); font-family: var(--hand);
+}
+.cat-gift-head b { font-size: 17px; color: #fff6e6; text-shadow: 0 1px 0 #17100d; }
+.cat-gift-head span {
+  font-size: 12px; font-weight: 700; color: #17100d; background: #faf1d8;
+  border: 2px solid #17100d; padding: 1px 8px; white-space: nowrap;
+}
+.cat-gift-body {
+  margin: 0; padding: 10px; border: 2.5px solid #17100d;
+  background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px;
+  color: #17100d; font: 700 14px/1.6 var(--hand);
+}
+.cat-gift-reward {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 6px 8px; border: 2.5px solid #17100d;
+  background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px;
+  color: #17100d; font: 700 16px/1.2 var(--hand);
+}
+.cat-gift-reward span { display: inline-flex; align-items: center; gap: 4px; }
+.cat-gift-reward b { color: #a52a22; }
+.cat-gift-reward svg { width: 20px; height: 20px; }
+.cat-gift-reward img { width: 22px; height: 24px; object-fit: contain; }
+.cat-gift-spots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cat-gift-ema {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 4px 5px; background: #e9d6b2; border: 2.5px solid #17100d; box-shadow: 0 2px 0 #17100d;
+  color: #17100d; font: 700 12px/1.1 var(--hand); cursor: pointer;
+}
+.cat-gift-ema svg { width: 28px; height: 24px; display: block; }
+.cat-gift-ema.is-on { background: #fff6e0; border-color: #b3262b; box-shadow: 0 0 0 1.5px #17100d, 0 2px 0 #17100d; }
+.cat-gift-ema.is-on::after {
+  content: ""; position: absolute; right: -4px; top: -4px; width: 10px; height: 10px;
+  border-radius: 50%; background: #b3262b; border: 2px solid #17100d;
+}
+#catGiftOverlay .cat-gift-ok-btn {
+  width: 100%; min-height: 46px; margin: 0; border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; border-radius: 0;
+  background: #c83c32 padding-box; box-shadow: none; color: #fff6e6; font: 700 18px var(--hand); text-shadow: none;
+}
+#catGiftOverlay .cat-gift-ok-btn::before, #catGiftOverlay .cat-gift-ok-btn::after { display: none; }
