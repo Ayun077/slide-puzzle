@@ -27,7 +27,7 @@
 </head>
 <body>
 <header>
-  <h1>黑膠點唱機：四種並排（每格都能點、能試聽）</h1>
+  <h1>黑膠點唱機：五種並排（每格都能點、能試聽）</h1>
   <div class="tabs" id="tabs"></div>
 </header>
 <div class="cols" id="cols"></div>
@@ -69,6 +69,8 @@ const BASE = `
 #jukeboxVolVal { display: none; }
 /* 已經在用的唱片：底下不再放一顆按不了的「使用中」 */
 #jukeBuy.worn { display: none; }
+/* 選中的封套不再發光，改成一圈紙色邊 */
+.sleeve.out .sleeve-face { box-shadow: 0 0 0 2px #fff3dc, 2px 0 0 rgba(0, 0, 0, 0.35); }
 `;
 
 const VARIANTS = [
@@ -119,6 +121,80 @@ const VARIANTS = [
 .sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.85) brightness(0.85); }
 .sleeve u.now { left: 4px; right: auto; top: auto; bottom: 15px; width: 15px; height: 15px; padding: 0; transform: rotate(-8deg); font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
 `
+  },
+  {
+    id: 'd', name: 'D 重做：挖唱片箱',
+    notes: ['整頁換成唱片行：上面是櫃檯上的唱盤，下面是一個立著放唱片的木箱。', '一次看一張大封套，左右滑或按 ‹ › 翻片；點後面露出的唱片直接翻到那張。', '點前面那張就播（沒買的是試聽），價錢是封套角落的圓貼紙。'],
+    css: BASE + `
+.juke-top { gap: 16px; }
+.juke-platter { width: 118px; height: 118px; }
+.juke-disc b { width: 48px; height: 48px; padding-top: 7px; font-size: 12px; }
+.juke-arm { left: 126px; top: 4px; height: 82px; }
+.juke-info strong { font-size: 20px; }
+.juke-ctrl { margin-top: 10px; }
+#jukeShelf.juke-shelf { position: relative; height: 292px; margin-top: 16px; padding: 0; overflow: hidden; background: #24150d; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 2px #8c621d, inset 0 14px 24px rgba(0, 0, 0, 0.6), 0 5px 0 #160e0a; }
+#jukeShelf::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 20; pointer-events: none; background: var(--wood-back) center / 160px; border-top: 2px solid #160e0a; box-shadow: inset 0 2px 0 #8c621d; }
+.juke-sleeves { display: block; position: absolute; inset: 0; }
+.sleeve { position: absolute; left: 50%; bottom: 22px; width: 192px; margin-left: -96px; padding: 0; background: none; transform-origin: 50% 100%; transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1), opacity 0.25s; transform: translateY(calc(var(--k) * -24px)) scale(calc(1 - var(--k) * 0.07)); z-index: calc(10 - var(--k)); }
+.sleeve::before, .sleeve::after, .sleeve .sleeve-disc { display: none; }
+.sleeve[data-k="1"] .sleeve-face canvas { filter: brightness(0.7); }
+.sleeve[data-k="2"] .sleeve-face canvas { filter: brightness(0.5); }
+.sleeve[data-k="3"] .sleeve-face canvas { filter: brightness(0.35); }
+.sleeve[data-k="x"] { opacity: 0; pointer-events: none; transform: translateY(-110px) scale(0.7); z-index: 0; }
+.sleeve[data-k="gone"] { opacity: 0; pointer-events: none; transform: translateY(70px) rotate(-5deg); z-index: 15; }
+.sleeve-face { border-width: 3px; }
+.sleeve-face em { font-size: 22px; padding-top: 10px; }
+.sleeve.out .sleeve-face { box-shadow: 2px 0 0 rgba(0, 0, 0, 0.35); }
+.sleeve:not(.own) .sleeve-face canvas { filter: none; }
+.sleeve:not(.own)[data-k="1"] .sleeve-face canvas { filter: brightness(0.7); }
+.sleeve u:not(.now):not(.hidden) { left: auto; right: 10px; top: 10px; bottom: auto; width: 62px; height: 62px; padding: 0; justify-content: center; flex-direction: column; gap: 2px; font-size: 19px; border: 2px solid #160e0a; border-radius: 50%; background: #f0d078; transform: rotate(-12deg); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+.sleeve u:not(.now):not(.hidden) .jukebox-ingot { width: 16px; height: 9px; }
+.sleeve u.now { left: 9px; right: auto; top: auto; bottom: 30px; width: 30px; height: 30px; padding: 0; font-size: 0; transform: rotate(-10deg); border-radius: 50%; background: #b8332a; border: 2px solid #fff3dc; box-shadow: 0 0 0 2px #160e0a; z-index: 3; }
+.crate-nav { position: absolute; bottom: 8px; z-index: 21; width: 44px; height: 34px; padding: 0; font: 900 22px/1 serif; color: #2a150a; background: #e6d3ab; border: 2px solid #160e0a; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+.crate-nav:active { transform: translateY(2px); box-shadow: 0 1px 0 #160e0a; }
+.crate-nav.l { left: 10px; } .crate-nav.r { right: 10px; }
+.crate-dots { position: absolute; left: 62px; right: 62px; bottom: 21px; z-index: 21; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+.crate-dots i { width: 8px; height: 8px; border-radius: 50%; background: #3b2114; box-shadow: 0 0 0 1.5px #160e0a; }
+.crate-dots i.own { background: #8c621d; }
+.crate-dots i.on { background: #fff3dc; }
+`,
+    js(w, d) {
+      const list = d.getElementById('jukeboxList'), shelf = d.getElementById('jukeShelf');
+      const all = () => [...list.querySelectorAll('.sleeve')];
+      let front = Math.max(0, all().findIndex(s => s.classList.contains('out')));
+      const dots = d.createElement('div'); dots.className = 'crate-dots';
+      const mk = (cls, txt, step) => {
+        const b = d.createElement('button'); b.type = 'button'; b.className = 'crate-nav ' + cls; b.textContent = txt;
+        b.addEventListener('click', () => flip(step)); shelf.appendChild(b);
+      };
+      mk('l', '‹', -1); mk('r', '›', 1); shelf.appendChild(dots);
+      function lay() {
+        const ss = all(), n = ss.length;
+        ss.forEach((s, i) => {
+          const k = (i - front + n) % n;
+          s.style.setProperty('--k', Math.min(k, 3));
+          s.dataset.k = k <= 3 ? k : (k === n - 1 ? 'gone' : 'x');
+        });
+        dots.innerHTML = ss.map((s, i) => `<i class="${i === front ? 'on' : ''} ${s.classList.contains('own') ? 'own' : ''}"></i>`).join('');
+      }
+      function flip(step) { const n = all().length; front = (front + step + n) % n; lay(); }
+      let x0 = null, swiped = false;
+      list.addEventListener('pointerdown', e => { x0 = e.clientX; swiped = false; });
+      list.addEventListener('pointerup', e => {
+        if (x0 == null) return;
+        const dx = e.clientX - x0; x0 = null;
+        if (Math.abs(dx) > 35) { swiped = true; flip(dx < 0 ? 1 : -1); }
+      });
+      // 點後面露出的唱片：先翻到那張，不直接播
+      list.addEventListener('click', e => {
+        const s = e.target.closest('.sleeve');
+        if (swiped) { swiped = false; e.stopPropagation(); return; }
+        if (s && s.dataset.k !== '0') { e.stopPropagation(); front = all().indexOf(s); lay(); }
+      }, true);
+      // 遊戲重畫架子時（買下、換片）把圓點的「已擁有」也跟著更新
+      new w.MutationObserver(() => { if (all().length) lay(); }).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      lay();
+    }
   }
 ];
 
@@ -146,7 +222,7 @@ function setup(f, v) {
   let tries = 0;
   const open = () => {
     const btn = d.getElementById('signVinylBtn') || d.getElementById('musicMenuBtn');
-    if (btn && d.getElementById('musicModal')) { btn.click(); return; }
+    if (btn && d.getElementById('musicModal')) { btn.click(); if (v.js) setTimeout(() => v.js(w, d), 300); return; }
     if (++tries < 40) setTimeout(open, 150);
   };
   setTimeout(open, 600);
@@ -154,7 +230,7 @@ function setup(f, v) {
 
 VARIANTS.forEach((v, i) => {
   const col = document.createElement('div');
-  col.className = 'col' + (i === 1 ? ' show' : '');
+  col.className = 'col' + (i === 4 ? ' show' : '');
   col.dataset.v = v.id;
   col.innerHTML = `<h2>${v.name}</h2><ul>${v.notes.map(n => `<li>${n}</li>`).join('')}</ul><div class="phone"><iframe title="${v.name}"></iframe></div><button class="reload" type="button">重新載入這格</button>`;
   const f = col.querySelector('iframe');
@@ -166,7 +242,7 @@ VARIANTS.forEach((v, i) => {
   cols.appendChild(col);
 
   const t = document.createElement('button');
-  t.type = 'button'; t.textContent = v.name; t.className = i === 1 ? 'on' : '';
+  t.type = 'button'; t.textContent = v.name; t.className = i === 4 ? 'on' : '';
   t.addEventListener('click', () => {
     tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
     cols.querySelectorAll('.col').forEach(c => c.classList.toggle('show', c === col));
