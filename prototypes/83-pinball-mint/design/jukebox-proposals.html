@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>昭和遊技場：黑膠點唱機改版比較</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 14px 24px; background: #160e09; color: #f3e6cb; font-family: "Noto Serif TC", "Microsoft JhengHei", serif; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; border-bottom: 1.5px solid #5c3419; padding-bottom: 8px; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: 18px; color: #f5dc8c; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button { font: inherit; font-size: 14px; font-weight: 900; padding: 6px 12px; color: #2a1a10; background: #e6d3ab; border: 2px solid #160e0a; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+  .tabs button.on { color: #fff3dc; background: #b8332a; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, 390px); justify-content: center; gap: 18px; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .col h2 { margin: 0; font-size: 16px; color: #f5dc8c; }
+  .col ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; color: #d5c199; min-height: 76px; }
+  .phone { width: 390px; height: 740px; border: 3px solid #5c3419; border-radius: 12px; overflow: hidden; background: #000; }
+  .phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .reload { font: inherit; font-size: 12px; align-self: flex-start; padding: 2px 8px; background: #3a2417; color: #f3e6cb; border: 1px solid #6b472c; cursor: pointer; }
+  @media (max-width: 860px) {
+    .cols { grid-template-columns: 390px; }
+    .col:not(.show) { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>黑膠點唱機：四種並排（每格都能點、能試聽）</h1>
+  <div class="tabs" id="tabs"></div>
+</header>
+<div class="cols" id="cols"></div>
+
+<script>
+// 用真的遊戲（?full=1 測試存檔）載入，再把各方案的樣式套進去，所以每一格都是能玩的。
+// 為了看得到「還沒買」的樣子，開這頁時先把測試存檔的唱片收回幾張，離開時還原。
+const KEY = 'pinball_mint_showa_fulltest';
+const DEMO_OWNED = ['parlour_funk', 'asakusa_swing', 'ginza_bossa', 'shonan_aor', 'hakone_lounge'];
+let restore = null;
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) {
+    const s = JSON.parse(raw);
+    restore = { rec: s.unlockedRecords, eq: s.equippedRecord };
+    s.unlockedRecords = DEMO_OWNED.slice();
+    s.equippedRecord = 'parlour_funk';
+    delete s._sig;
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }
+} catch (_) {}
+addEventListener('pagehide', () => {
+  if (!restore) return;
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    s.unlockedRecords = restore.rec; s.equippedRecord = restore.eq; delete s._sig;
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch (_) {}
+});
+
+// ---- 共用小修：所有新方案都有 ----
+const BASE = `
+/* 背景整片蓋住，不再透出大廳的字 */
+#musicModal.show-modal { background: #120a06; }
+/* 樂器名拿掉，只留地名＋曲名 */
+.juke-info span { display: none; }
+.juke-info strong { margin-bottom: 0; }
+/* 音量數字拿掉，滑桿本身就看得出來 */
+#jukeboxVolVal { display: none; }
+/* 已經在用的唱片：底下不再放一顆按不了的「使用中」 */
+#jukeBuy.worn { display: none; }
+`;
+
+const VARIANTS = [
+  {
+    id: 'now', name: '現行',
+    notes: ['目前線上的樣子（拿掉自動配樂按鈕後）。', '大廳的字會從背景透出來、樂器名三行、價格牌壓在封套上、「使用中」出現兩次。'],
+    css: ''
+  },
+  {
+    id: 'a', name: 'A 小修',
+    notes: ['背景蓋滿、拿掉樂器名與音量數字。', '價格改成掛在封套下緣的小紙札，不壓圖。', '使用中只剩封套角落一枚朱印；底部按鈕只在要買時出現。'],
+    css: BASE + `
+.sleeve u { left: 50%; right: auto; bottom: -3px; transform: translateX(-50%) rotate(-3deg); padding: 1px 4px; font-size: 11px; border-radius: 1px; background: #f3e6cb; box-shadow: 0 2px 0 #160e0a; z-index: 2; }
+.sleeve u::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1.5px; height: 6px; background: #b8332a; }
+.sleeve u.now { left: 4px; right: auto; top: auto; bottom: 15px; width: 15px; height: 15px; padding: 0; transform: rotate(-8deg); font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+.sleeve u.now::before { display: none; }
+.sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.55) brightness(0.62); }
+`
+  },
+  {
+    id: 'b', name: 'B 大唱盤＋一排唱片',
+    notes: ['唱盤放大置中，曲名寫在唱盤下面。', '唱片收成一排，左右滑；畫面下半不再空一大塊。', '其他同 A。'],
+    css: BASE + `
+.juke-top { flex-direction: column; gap: 10px; }
+.juke-platter { width: 196px; height: 196px; margin: 0 auto; }
+.juke-disc b { width: 78px; height: 78px; padding-top: 12px; font-size: 18px; }
+.juke-arm { left: calc(50% + 104px); top: 10px; height: 128px; }
+.juke-info { text-align: center; }
+.juke-info small, .juke-info strong { display: inline; }
+.juke-info small::after { content: '・'; }
+.juke-info strong { font-size: 20px; }
+.juke-shelf { padding: 0; }
+.juke-sleeves { display: flex; gap: 0 8px; overflow-x: auto; padding: 0 10px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.juke-sleeves::-webkit-scrollbar { display: none; }
+.sleeve { flex: 0 0 76px; scroll-snap-align: start; }
+.sleeve u { left: 50%; right: auto; bottom: -3px; transform: translateX(-50%) rotate(-3deg); padding: 1px 4px; font-size: 11px; border-radius: 1px; background: #f3e6cb; box-shadow: 0 2px 0 #160e0a; z-index: 2; }
+.sleeve u.now { left: 4px; right: auto; top: auto; bottom: 15px; width: 15px; height: 15px; padding: 0; transform: rotate(-8deg); font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+.sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.55) brightness(0.62); }
+`
+  },
+  {
+    id: 'c', name: 'C 唱片帶（帯）',
+    notes: ['照昭和唱片行的樣子：沒買的唱片套著朱紅色直條「帯」，上面直接寫價錢。', '買了就拆掉帯，露出地名白條。', '不用另外的價格牌；其他同 A。'],
+    css: BASE + `
+.sleeve:not(.own) .sleeve-face em { display: none; }
+.sleeve u:not(.now):not(.hidden) { left: 2px; right: auto; top: 22px; bottom: 13px; width: calc(27% - 1px); padding: 5px 0 0; flex-direction: row; justify-content: flex-start; align-items: center; gap: 3px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: -0.18em; line-height: 1; font-size: 11px; color: #fff3dc; background: #b8332a; border: 0; border-right: 1.5px solid #160e0a; border-radius: 0; }
+.sleeve u:not(.now):not(.hidden) .jukebox-ingot { width: 10px; height: 6px; }
+.sleeve:not(.own) .sleeve-face canvas { filter: saturate(0.85) brightness(0.85); }
+.sleeve u.now { left: 4px; right: auto; top: auto; bottom: 15px; width: 15px; height: 15px; padding: 0; transform: rotate(-8deg); font-size: 0; border-radius: 50%; background: #b8332a; border: 1.5px solid #fff3dc; box-shadow: 0 0 0 1.5px #160e0a; }
+`
+  }
+];
+
+const cols = document.getElementById('cols'), tabs = document.getElementById('tabs');
+const frames = [];
+let active = null;
+
+function pauseOthers(win) {
+  frames.forEach(f => {
+    const w = f.contentWindow;
+    if (!w || w === win || !w.__media) return;
+    w.__media.forEach(m => { try { m.pause(); } catch (_) {} });
+  });
+}
+
+function setup(f, v) {
+  const w = f.contentWindow, d = f.contentDocument;
+  if (!w || !d) return;
+  // 一次只讓一格出聲：點哪一格，其他格的唱片就停
+  w.__media = new Set();
+  const play = w.HTMLMediaElement.prototype.play;
+  w.HTMLMediaElement.prototype.play = function () { w.__media.add(this); return play.call(this); };
+  w.addEventListener('pointerdown', () => pauseOthers(w), true);
+  const st = d.createElement('style'); st.textContent = v.css; d.head.appendChild(st);
+  let tries = 0;
+  const open = () => {
+    const btn = d.getElementById('signVinylBtn') || d.getElementById('musicMenuBtn');
+    if (btn && d.getElementById('musicModal')) { btn.click(); return; }
+    if (++tries < 40) setTimeout(open, 150);
+  };
+  setTimeout(open, 600);
+}
+
+VARIANTS.forEach((v, i) => {
+  const col = document.createElement('div');
+  col.className = 'col' + (i === 1 ? ' show' : '');
+  col.dataset.v = v.id;
+  col.innerHTML = `<h2>${v.name}</h2><ul>${v.notes.map(n => `<li>${n}</li>`).join('')}</ul><div class="phone"><iframe title="${v.name}"></iframe></div><button class="reload" type="button">重新載入這格</button>`;
+  const f = col.querySelector('iframe');
+  f.addEventListener('load', () => setup(f, v));
+  const load = () => { f.src = `../index.html?full=1&cb=${Date.now()}`; };
+  col.querySelector('.reload').addEventListener('click', load);
+  setTimeout(load, i * 400);
+  frames.push(f);
+  cols.appendChild(col);
+
+  const t = document.createElement('button');
+  t.type = 'button'; t.textContent = v.name; t.className = i === 1 ? 'on' : '';
+  t.addEventListener('click', () => {
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
+    cols.querySelectorAll('.col').forEach(c => c.classList.toggle('show', c === col));
+    col.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  });
+  tabs.appendChild(t);
+});
+</script>
+</body>
+</html>
