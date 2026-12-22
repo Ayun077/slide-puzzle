@@ -2640,7 +2640,7 @@ function showCard() {
       afterEl.innerHTML = `<span class="onboard-tip">${T('【新人提示】牠在鑽漏洞！試著按下方藍色「依條款」印章直接打臉，還能賺現金 +1！')}</span>`;
       afterEl.classList.remove('hidden');
     } else if (item.kind === 'fraud') {
-      afterEl.innerHTML = `<span class="onboard-tip">${T('【新人提示】先掃一眼上方「保戶名冊」——這隻魔物不在名單裡！點右上角「查無保戶」抓詐保拿獎金！')}</span>`;
+      afterEl.innerHTML = `<span class="onboard-tip">${T('【新人提示】先掃一眼下面的「保戶名冊」——這隻魔物不在名單裡！點右上角「查無保戶」抓詐保拿獎金！')}</span>`;
       afterEl.classList.remove('hidden');
     }
   }
@@ -3008,7 +3008,7 @@ function choose(side, stampPt = null) {
         fraudNote = `<span class="cont">${T('（放跑了無保單詐保者！街坊傳開，勇者 +1！）')}</span>`;
       } else if (side === 'right') {
         opt.fx = { g: Math.min(opt.fx.g || 0, -3) }; // 沒保單也不會變成保戶； 白賠詐保重傷金庫
-        fraudNote = `<span class="cont">${item.imp ? T('（事後對帳：來的是冒名的！這筆白賠了！）') : T('（事後對帳：上方保戶名冊根本沒有牠！這筆白賠了！）')}</span>`;
+        fraudNote = `<span class="cont">${item.imp ? T('（事後對帳：來的是冒名的！這筆白賠了！）') : T('（事後對帳：下面的名冊根本沒有牠！這筆白賠了！）')}</span>`;
       }
     }
 
