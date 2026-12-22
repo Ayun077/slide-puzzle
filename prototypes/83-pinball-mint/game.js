@@ -7016,7 +7016,25 @@
     };
   }
 
+  // 放上架的手感：主角從上方落下、輕輕頓一下；換頁時內容跟著落定。系統設了減少動態就不動
+  const stillMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function setDown(el) {
+    if (!el || !el.animate || stillMotion()) return;
+    el.animate([{ transform: 'translateY(-16px) rotate(-4deg)', opacity: 0.3 }, { transform: 'translateY(0) rotate(1.5deg)', opacity: 1, offset: 0.55 }, { transform: 'translateY(-3px) rotate(0)', offset: 0.75 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  }
+  let hubSeen = '';
+  function hubEnter() {
+    const key = [activeTab, activeTab === 'shop' ? shopView : activeTab === 'codex' ? codexView : activeTab === 'stages' ? hubStageView : ''].join();
+    if (key === hubSeen) return;
+    const first = !hubSeen;
+    hubSeen = key;
+    if (first || run || stillMotion() || hubView.classList.contains('hidden')) return;
+    [...hubContent.children].forEach(el => {
+      if (el.animate && !el.classList.contains('sub-filter-bar')) el.animate([{ transform: 'translateY(-9px)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    });
+  }
   function renderHub() {
+    Promise.resolve().then(hubEnter); // 內容畫完、上螢幕之前才起步，不會先閃一格
     featureMigrate();
     tourMigrate();
     setTimeout(() => { if (!run && !titleUp && !norenBusy && !hubView.classList.contains('hidden')) patronFinale(() => { if (!run) featureAnnounce(); }); }, 700);
@@ -7669,7 +7687,7 @@
           b.setAttribute('aria-label', got ? T(p, 'name') : `${T(p, 'name')}（${stageNo(p)}）`);
           b.innerHTML = '<canvas width="224" height="224"></canvas>';
           paintPiece(b.querySelector('canvas'), p);
-          b.addEventListener('click', () => { sfxWoodThud(); showPiece(p); });
+          b.addEventListener('click', () => { sfxWoodThud(); showPiece(p); setDown(head.querySelector('canvas')); });
           cells[p.id] = b;
           row.appendChild(b);
         });
@@ -7859,7 +7877,7 @@
         b.setAttribute('aria-label', it.own ? it.name : `${it.name}（${L('還沒拿到', '未入手', 'Locked')}）`);
         b.innerHTML = '<canvas></canvas>';
         paint(b.querySelector('canvas'), it);
-        b.addEventListener('click', () => { sfxWoodThud(); show(i); });
+        b.addEventListener('click', () => { sfxWoodThud(); show(i); setDown(hero.querySelector('canvas')); });
         rack.lastElementChild.appendChild(b);
       });
       show(Math.min(bookSel, items.length - 1));
@@ -10195,7 +10213,7 @@
         if (upgSel === u.id) return;
         upgSel = u.id; plate.classList.remove('show-detail');
         ups.forEach(x => cells[x.id].classList.toggle('sel', x.id === upgSel));
-        paintPlate(); sfxGearTick(); spin(1, 320);
+        paintPlate(); sfxGearTick(); spin(1, 320); setDown(plate.querySelector('.ico'));
       });
       board.appendChild(b);
       paintCell(u, i);
@@ -16853,7 +16871,7 @@
       else pic.innerHTML = vsTitleHtmlOf(it) || `<em class="look-none">${escHtml(L(it.zh, it.ja, it.en))}</em>`;
       b.appendChild(pic);
       b.insertAdjacentHTML('beforeend', `<u>${on ? L('使用中', '使用中', 'In use') : own ? L('已有', '所持', 'Owned') : it.price != null ? `${coin}${it.price.toLocaleString()}` : uiIcon('lock')}</u>`);
-      b.addEventListener('click', () => { lookSel[cat] = it.id; renderVsShop(); });
+      b.addEventListener('click', () => { lookSel[cat] = it.id; renderVsShop(); setDown(vsShopEl.querySelector('.look-stage').firstElementChild); });
       tray.appendChild(b);
     });
     if (walletOn() && walletTest()) {
@@ -22566,7 +22584,7 @@
     authLoad();
     const linked = authLinked();
     b.classList.toggle('linked', linked);
-    b.innerHTML = `${uiIcon('lock')}<b>${linked ? L('Google 已綁定', 'Google 連携済', 'Linked') : L('訪客', 'ゲスト', 'Guest')}</b><em>${linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google')}</em>`;
+    b.innerHTML = `${uiIcon('lock')}<b>${linked ? L('已綁定', '連携済み', 'Linked') : L('訪客', 'ゲスト', 'Guest')}</b><em>${linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google')}</em>`;
   }
   document.getElementById('accountBtn').addEventListener('click', () => { settingsModal.classList.add('hidden'); openAccountSheet(); });
   langPills.forEach(p => {
