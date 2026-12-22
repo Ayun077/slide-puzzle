@@ -1,6 +1,7 @@
 // 新手會卡在哪一波：真帳單、輸了就停。casual＝力道與裝孔都隨機；aim＝會瞄準、會挑零件；typ＝改造與彈珠照首通獎金買得起的給
 // 用法：node sim/novice.bench.mjs <關id,..> <局數> <casual|aim> <none|typ> [另一份 game.js]
 // DIV=2：當作真人比機器人多賺 2 倍（帳單除以 2）；FIT='{"4":[..每波要多少比例過]}'：逐波反推帳單，只降不升
+// UPS='{"extraDrops":1,…}'：指定改造等級。typ 第 7 關後固定 2 項，量第 24 關以後要自己給（每關輸 2 次的人約 7～8 級）
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const R = new URL('../', import.meta.url);
@@ -14,7 +15,7 @@ const C = mode === 'casual', rank = { senryo: 9, raiko: 9, mult: 8, split: 8, go
 const typ = id => ({ ups: id < 4 ? {} : id < 8 ? { extraDrops: 1 } : { extraDrops: 1, nudgeCap: 1 }, mar: id >= 6 ? 'taichi' : 'brass' });
 for (const id of ids) {
   const g = gear === 'typ' ? typ(id) : { ups: {}, mar: 'brass' };
-  const ups = { wrenchUses: 0, tulipBoost: 0, nudgeCap: 0, edgeSpring: 0, starForge: 0, draftSlots: 0, extraDrops: 0, startRelic: 0, linkReach: 0, tulipOpening: 0, doubleDraft: 0, lossRefund: 0, ...g.ups };
+  const ups = { wrenchUses: 0, tulipBoost: 0, nudgeCap: 0, edgeSpring: 0, starForge: 0, draftSlots: 0, extraDrops: 0, startRelic: 0, linkReach: 0, tulipOpening: 0, doubleDraft: 0, lossRefund: 0, ...g.ups, ...JSON.parse(process.env.UPS || '{}') };
   const base = [...Array(id).keys()];
   const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: id > 0, playerName: 't', gems: 9e5, upgrades: ups, clearedStages: base.slice(), unlockedMarbles: ['brass', 'taichi'], equippedMarble: g.mar, storySeen: { prologue: 1 } } });
   if (process.env.ECO) { const s = api.STAGES[id]; console.log(id + 1, s.name, JSON.stringify(s.bills), '獎', s.reward, '票', api.stageEntryFee(s)); continue; }
