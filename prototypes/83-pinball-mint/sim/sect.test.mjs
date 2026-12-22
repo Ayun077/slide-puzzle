@@ -80,7 +80,7 @@ function hit(type, n, mode = 'campaign', before = () => {}) {
 }
 { // 沒選派給兩條路；挑了就認定，補缺的，偶爾有別派可以轉行
   let r = go(10), two = true;
-  for (let i = 0; i < 200; i++) { const w = a.buildDraftPicks().map(x => x.road).filter(Boolean); if (w.length !== 2 || w[0] === w[1]) two = false; }
+  for (let i = 0; i < 20000; i++) { const w = a.buildDraftPicks().map(x => x.road).filter(Boolean); if (w.length !== 2 || w[0] === w[1]) two = false; }
   ok(two, '還沒選派：每次給兩條不同的路');
   a.applyDraftPick({ kind: 'part', key: 'saisen', amt: 3, road: 'saisen' });
   let mine = true, other = 0, lack = 0;
