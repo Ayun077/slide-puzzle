@@ -5721,3 +5721,9 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 .title-tip.hidden { display: none; }
 @keyframes titleTip { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .title-tip { animation: none; } .end-debt.paid b::after { transition: none; } }
+
+/* 湊同款的格子；內容太長的視窗，按鈕釘在底下 */
+.relic-chip.sect { display: inline-flex; align-items: center; gap: 1px; width: auto; padding: 0 6px 0 2px; font-size: 14px; font-weight: 900; color: #241912; background: #f0c649; border: 2px solid #160e0a; border-radius: 4px; }
+.relic-chip.sect canvas { width: 24px; height: 24px; }
+.show-tray.overfull > .show-actions { position: sticky; bottom: -10px; z-index: 3; margin-left: -8px; margin-right: -8px; padding: 10px 8px; background: #120a06; }
+.game-view .tray-left:has(.sect) { min-width: 54px; }
