@@ -43,6 +43,8 @@ var _g_pos: Array[Vector2i] = []
 var nodes := 0
 var aborted := false
 var _limit := 2000000
+var _deadline := 0  # 毫秒時刻（hint_from 用）
+var _rng := RandomNumberGenerator.new()
 var _dead := {}   # 暫存區編碼 -> {位元集合: true}
 var _memo := {}   # 暫存區編碼 -> {位元集合: 可勝?}
 var _memo_size := 0
@@ -261,6 +263,83 @@ func solve_from(board: ABoard, limit: int = 300000) -> Dictionary:
 	var buf: Array[int] = board.buffer.duplicate()
 	var ok := _dfs(board.alive, buf)
 	return {"solvable": ok, "aborted": aborted and not ok, "nodes": nodes, "solution": _path.duplicate() if ok else []}
+
+
+## 遊戲裡按「提示」用（2026-12-23）：整盤搜尋有些關要算好幾秒到幾十秒，畫面會卡住，所以分兩段、有時間上限：
+## 1. known 裡的解法（上一次提示、關卡內建）從目前盤面還走得通就直接用
+## 2. 沒有才搜尋：先消的先走、其餘隨機，走不通就換個開頭重來（一條路走到底很容易困在死路裡）；時間到就回報 aborted
+func hint_from(board: ABoard, known: Array = [], budget_ms: int = 1000) -> Dictionary:
+	_copy(board)
+	var t0 := Time.get_ticks_msec()
+	for sol: Array in known:
+		var got := _follow(sol, board.alive, board.buffer)
+		if not got.is_empty():
+			return {"solvable": true, "aborted": false, "solution": got}
+	_rng.seed = board.alive
+	_dead = {}
+	nodes = 0
+	_deadline = t0 + budget_ms
+	var ok := false
+	var spare := 60
+	while not ok:
+		_path = []
+		aborted = false
+		_limit = nodes + spare
+		spare = mini(spare + 20, 1500)
+		ok = _dfs_luck(board.alive, board.buffer)
+		if not ok and (not aborted or Time.get_ticks_msec() > _deadline):
+			break  # 全部找過了（真的無解），或時間到
+	_deadline = 0
+	return {"solvable": ok, "aborted": aborted and not ok, "solution": _path.duplicate() if ok else []}
+
+
+## 和 _dfs 一樣找解，但同樣好的步驟隨機挑、步數用完就換個開頭重來；走過的死路（_dead）一直記著
+func _dfs_luck(mask: int, buf: Array[int]) -> bool:
+	if mask == 0:
+		return buf.is_empty()
+	var code := _code(buf)
+	if not _dead.has(code):
+		_dead[code] = {}
+	if _dead[code].has(mask):
+		return false
+	nodes += 1
+	if nodes > _limit or Time.get_ticks_msec() > _deadline:
+		aborted = true
+		return false
+	var removed := n - ABoard.popcount(mask)
+	var moves := []
+	for i in n:
+		if can_go(i, mask, removed):
+			moves.append([float(_rank(buf, i, removed)) + _rng.randf() * 1.4, i])
+	moves.sort()
+	for k in range(moves.size() - 1, -1, -1):
+		var mv := _move(int(moves[k][1]), mask, buf)
+		if mv.is_empty():
+			continue
+		_path.append(int(moves[k][1]))
+		if _dfs_luck(mv[0], mv[1]):
+			return true
+		_path.pop_back()
+		if aborted:
+			return false
+	_dead[code][mask] = true
+	return false
+
+
+## 照 sol 的順序走（已經滑出的跳過）；走得完而且托盤消光就回傳剩下的步驟，否則空陣列
+func _follow(sol: Array, mask: int, buf: Array[int]) -> Array:
+	var out := []
+	for v in sol:
+		var i := int(v)
+		if (mask & (1 << i)) == 0:
+			continue
+		var mv := _move(i, mask, buf)
+		if mv.is_empty():
+			return []
+		out.append(i)
+		mask = mv[0]
+		buf = mv[1]
+	return out if mask == 0 and buf.is_empty() else []
 
 
 ## 窮舉所有可到達狀態，計算陷阱數（還沒輸、但已經不可能贏的狀態）

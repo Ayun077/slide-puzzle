@@ -622,13 +622,31 @@ func _teach_item(force := "") -> void:
 		if key == "" or SaveData.item_count(key) <= 0 or not _tip_once("tip_item_" + key):
 			return
 	_tip(tr(ITEM_LESSON[key]), 4.5)
-	var b: Button = {"hint": _hint_btn, "undo": _undo_btn, "slot": _slot_btn}[key]
+	_blink({"hint": _hint_btn, "undo": _undo_btn, "slot": _slot_btn}[key])
+
+
+func _blink(b: Button) -> void:
 	b.pivot_offset = b.size * 0.5
 	var tw := b.create_tween().set_loops(5)
 	tw.tween_property(b, "scale", Vector2(1.08, 1.08), 0.4).set_trans(Tween.TRANS_SINE)
 	tw.parallel().tween_property(b, "modulate", Color(1.0, 0.86, 0.45), 0.4)
 	tw.tween_property(b, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE)
 	tw.parallel().tween_property(b, "modulate", Color.WHITE, 0.45)
+
+
+## 一塊都滑不出去了（重力關最後兩塊面對面就會這樣）：直接說要撤銷，不讓玩家一直撞牆扣愛心（2026-12-23）
+var _dead_told := -1
+
+func _tell_dead_end() -> void:
+	if is_endless or is_push or is_daily or _overlay or _flights > 0 or board.remaining() == 0 or _dead_told == board.remaining():
+		return
+	for i in board.block_count():
+		if board.tap_ok(i):
+			_dead_told = -1
+			return
+	_dead_told = board.remaining()
+	_tip(tr("沒有方塊動得了，撤銷幾步吧。"), 5.0)
+	_blink(_undo_btn)
 
 
 const ITEM_LESSON := {
@@ -1549,13 +1567,15 @@ func _on_hint_pressed() -> void:
 
 
 ## 提示：解題器從目前局面找解，亮出下一步該點的方塊。已經無解時建議撤銷（不扣道具）
+var _hint_sol: Array = []  # 上一次提示算出的整條解法：照著走的話下一次直接接著用
+
 func _do_hint() -> void:
 	var r: Dictionary
 	if is_push:
 		r = PSolver.new().solve(pboard, 3000)
 	else:
 		# 串滑出只是多了新走法，舊解題器（只會單塊滑出）找到的解照樣成立；連鎖會自動動到別的方塊，才要用認得新規則的搜尋
-		r = FlagSolver.new().solve_from(board, 40000) if board.chain_react > 0 else ASolver.new().solve_from(board, 300000)
+		r = FlagSolver.new().solve_from(board, 40000) if board.chain_react > 0 else ASolver.new().hint_from(board, [_hint_sol, level.get("solution", [])])
 	if r["solvable"]:
 		_idle_t = 0.0
 		view.nudge_block = -1
@@ -1563,9 +1583,10 @@ func _do_hint() -> void:
 			return
 		_items_used += 1
 		view.hint_block = int(r["solution"][0])
+		_hint_sol = r["solution"]
 		_tip(tr("試試看亮起來的這一塊"))
 	elif r["aborted"]:
-		_tip(tr("這個局面太複雜，提示算不出來（沒有扣道具）"))
+		_tip(tr("算不出下一步，撤銷幾步再試試（沒有扣道具）"))
 	else:
 		_tip(tr("目前的局面已經無解，建議撤銷幾步（沒有扣道具）"))
 	_refresh()
@@ -2211,7 +2232,10 @@ func _first_clear_fx(col: Color) -> void:
 const BRIEF_LEVELS := 5  # 前幾關用精簡過關卡
 
 func _check_end() -> void:
-	if board.state == ABoard.State.PLAYING or _overlay or _ending or _flights > 0:
+	if board.state == ABoard.State.PLAYING:
+		_tell_dead_end()
+		return
+	if _overlay or _ending or _flights > 0:
 		return
 	if not _tracked_end and not is_custom:  # 數據紀錄（2026-11-28）：哪一關過關／失敗、花多久
 		_tracked_end = true
@@ -2370,18 +2394,6 @@ func _check_end() -> void:
 			pl.pivot_offset = Vector2(300, 16)
 			pl.scale = Vector2(0.6, 0.6)
 			pt.tween_property(pl, "scale", Vector2.ONE, 0.35).set_delay(1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			# 2026-12-08：最快完美通關排行從選關卡片搬到這裡（完美過關後才有成績可比）
-			if not is_custom and proto in ["a", "h"]:
-				var rb := Ui.button(tr("查看排行榜"), Vector2(260, 56), Ui.PANEL)
-				rb.add_theme_font_size_override("font_size", 22)
-				rb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-				rb.pressed.connect(_to_level_rank)
-				extra.add_child(rb)
-		elif not is_custom:
-			var hl := Ui.label(tr("托盤還剩 %d 塊・全部消光就是完美過關（+100 分）！") % board.buffer.size(), 18, Ui.DIM)
-			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			hl.custom_minimum_size.x = 480
-			extra.add_child(hl)
 		# 2026-12-06 檢查：過關面板原本 6～8 行字堆在一起 → 營地的新東西（最有感的獎勵）放大放在星星下面，
 		# 分數、撞牆、用時、金幣收成兩行小字
 		var news: Array[String] = []
@@ -2393,6 +2405,7 @@ func _check_end() -> void:
 			news.append(tr("拿到新種子：%s！") % tr(String(new_seed["name"])))
 		if _garden_line(garden_news) != "":
 			news.append(_garden_line(garden_news))
+		var all_news := news.duplicate()
 		if not newly.is_empty():
 			var unames: Array[String] = []
 			for uk in newly:
@@ -2400,8 +2413,9 @@ func _check_end() -> void:
 			news.append(tr("解鎖新功能：%s！") % "、".join(unames))
 			if brief:
 				news = [news[-1]]  # 一次只說一件，新功能最優先
-		if brief and news.size() > 1:
-			news = [news[0]]
+		var cap := 1 if brief else 2  # 卡片上最多說兩件，其餘收進「成績」（2026-12-23）
+		if news.size() > cap:
+			news = news.slice(-cap)  # 越後面越重要：地標、種子、收成、新功能
 		if not news.is_empty():
 			var nl := Ui.label("\n".join(news), 26, Ui.GOOD)
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2446,9 +2460,29 @@ func _check_end() -> void:
 		if not region_end and board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
 			body += "\n" + tr("沒撞牆！連擊 ×%d（連續消除，中間最多隔 %d 下）就有三顆星") % [ABoard.STAR_STREAK, ABoard.STREAK_GAP]
 		body += _report_text()
-		if brief:
+		# 2026-12-23：第 6 關起也只留圖、星星、金幣、新東西；分數、用時、加分明細收進「成績」
+		if not brief and not is_custom:
+			if not perfect:
+				body += "\n" + tr("托盤還剩 %d 塊・全部消光就是完美過關（+100 分）！") % board.buffer.size()
+			var detail := body
+			if all_news.size() > news.size():
+				detail = "\n".join(all_news) + "\n" + detail
+			var small := HBoxContainer.new()
+			small.alignment = BoxContainer.ALIGNMENT_CENTER
+			small.add_theme_constant_override("separation", 12)
+			for sp: Array in ([[tr("查看排行榜"), _to_level_rank]] if perfect and proto in ["a", "h"] else []) + [[tr("成績"), _show_detail.bind(detail)]]:
+				var sb := Ui.button(String(sp[0]), Vector2(220, 56), Ui.PANEL)
+				sb.add_theme_font_size_override("font_size", 22)
+				sb.pressed.connect(sp[1])
+				small.add_child(sb)
+			extra.add_child(small)
+		if not is_custom:
 			var gold := _coins + star_gold + boss_bonus
-			body = "" if gold > 0 else tr("這關的金幣已經領過了")
+			body = "" if gold > 0 or not brief else tr("這關的金幣已經領過了")
+			if not brief and new_best and prev_stars_shown > 0:
+				body = tr("%s 分") % Scoring.comma(score) + tr("　") + tr("新紀錄！")
+			if not brief and not region_end and board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
+				body = (body + "\n" + tr("連擊 ×%d 就有三顆星") % ABoard.STAR_STREAK).strip_edges()
 			if gold > 0:
 				var cr := HBoxContainer.new()
 				cr.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2510,6 +2544,12 @@ func _check_end() -> void:
 			why += "\n" + tr("主線連續過 %d 關要沒了，用道具就能保住！") % ws_now
 		_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns)
 		Sfx.play("lose")
+
+
+## 過關卡的「成績」：分數怎麼來、用時、撞牆、各種加分（疊在過關卡上面，關掉就回去）
+func _show_detail(text: String) -> void:
+	var box: Array = []
+	box.append(Ui.overlay(self, tr("成績"), text, Ui.ACCENT, [[tr("知道了"), func() -> void: box[0].queue_free(), Ui.ACCENT]]))
 
 
 ## 結算時菜圃的一句話（沒有長就空的）

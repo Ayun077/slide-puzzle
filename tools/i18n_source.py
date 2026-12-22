@@ -203,7 +203,7 @@ T = {
     "剩餘方塊 %d　·　托盤 %d / %d　·　用時 %s": ("Blocks %d · Tray %d / %d · Time %s", "残り%d個・トレイ %d / %d・%s", "Bloques %d · Bandeja %d / %d · Tiempo %s"),
     "　·　今日剩 %d 次": (" · %d tries left today", "・今日あと%d回", " · %d intentos hoy"),
     "試試看亮起來的這一塊": ("Try the glowing block", "光っているブロックを試してみて", "Prueba el bloque iluminado"),
-    "這個局面太複雜，提示算不出來（沒有扣道具）": ("Too complex to find a hint (item not used)", "複雑すぎてヒントを計算できません（アイテムは消費していません）", "Demasiado complejo para una pista (no se gastó el objeto)"),
+    "算不出下一步，撤銷幾步再試試（沒有扣道具）": ("No hint found. Undo a few moves and try again (item not used)", "次の一手が見つかりません。数手戻して試してください（アイテムは消費していません）", "No hay pista. Deshaz unos pasos y prueba otra vez (no se gastó el objeto)"),
     "目前的局面已經無解，建議撤銷幾步（沒有扣道具）": ("No solution from here. Try undoing a few moves (item not used).", "この状態からはクリアできません。何手か戻してみて（アイテムは消費していません）", "Ya no hay solución. Prueba a deshacer algunos movimientos (no se gastó el objeto)."),
     "這次挑戰托盤變成 %d 格": ("The tray has %d slots for this try", "今回はトレイが%d枠になりました", "La bandeja tiene %d huecos en este intento"),
     "托盤　·　由左往右排，連續 3 個同色才消": ("Tray · fills left to right; 3 in a row of one color clear", "トレイ・左から並び、同じ色が3つ連続で消える", "Bandeja · se llena de izquierda a derecha; 3 seguidos del mismo color desaparecen"),
@@ -2175,6 +2175,10 @@ T = {
     "我釣到一條好大的魚。我們對看了很久，最後我放牠走了。": ("I caught a huge fish. We stared at each other for a long time, then I let it go.", "とても大きな魚が釣れた。長いこと見つめ合って、にがしてあげた。", "Pesqué un pez enorme. Nos miramos un buen rato y al final lo solté."),
     "地圖乾了，原來我一直划錯方向，難怪越划越遠。": ("The map dried. I had been rowing the wrong way all along. No wonder it got farther!", "地図がかわいた。ずっと逆にこいでいたらしい。遠くなるわけだ。", "El mapa se secó. Remaba en dirección contraria, por eso estaba cada vez más lejos."),
     "我到家了。那隻海鷗也跟來了，現在住在我家屋頂。": ("I'm home. That seagull came along too. It lives on my roof now.", "家に着いた。あのカモメもついてきて、今はうちの屋根に住んでいる。", "Ya estoy en casa. La gaviota también vino y ahora vive en mi tejado."),
+    "獲得 %d 張貼紙！": ("You got %d stickers!", "シールを %d 枚ゲット！", "¡Conseguiste %d pegatinas!"),
+    "成績": ("Score", "成績", "Resultado"),
+    "連擊 ×%d 就有三顆星": ("Combo ×%d earns the third star", "コンボ ×%d で星3つ", "Combo ×%d para la tercera estrella"),
+    "沒有方塊動得了，撤銷幾步吧。": ("No block can move. Undo a few steps.", "動けるブロックがありません。何手か戻しましょう。", "Ningún bloque puede moverse. Deshaz unos pasos."),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

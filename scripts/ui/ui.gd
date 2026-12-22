@@ -839,23 +839,39 @@ static func sticker_row(ids: Array, fs: int = 26, color: Color = Color("#fff6e6"
 			names.append(String(TranslationServer.translate(a["name"])))
 	if known.is_empty():
 		return null
+	if known.size() > 2:  # 三張以上：圖排一排（放不下就換行），下面只寫張數，不然字會被擠成直的一長條（2026-12-23）
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 6)
+		var flow := HFlowContainer.new()
+		flow.alignment = FlowContainer.ALIGNMENT_CENTER
+		flow.custom_minimum_size.x = 480
+		flow.add_theme_constant_override("h_separation", 10)
+		for sid in known:
+			flow.add_child(_sticker_art(sid))
+		col.add_child(flow)
+		col.add_child(label(String(TranslationServer.translate("獲得 %d 張貼紙！")) % known.size(), fs, color))
+		return col
 	var v := HBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 12)
 	for sid in known:
-		var art := Control.new()
-		art.custom_minimum_size = Vector2(58, 54)
-		art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		art.draw.connect(func(): load("res://scripts/ui/pixel_stickers.gd").draw(art, sid, Rect2(Vector2.ZERO, art.size), false, -6.0))
-		v.add_child(art)
+		v.add_child(_sticker_art(sid))
 	var l := label(no_orphan(String(TranslationServer.translate("獲得貼紙「%s」！")) % "、".join(names)), fs, color)
 	if known.size() > 1:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 508 - known.size() * 70
 	v.add_child(l)
 	return v
+
+
+static func _sticker_art(sid: String) -> Control:
+	var art := Control.new()
+	art.custom_minimum_size = Vector2(58, 54)
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.draw.connect(func(): load("res://scripts/ui/pixel_stickers.gd").draw(art, sid, Rect2(Vector2.ZERO, art.size), false, -6.0))
+	return art
 
 
 ## 拿到貼紙：貼在畫面最上面，從小彈大（不蓋住畫面中間的內容與按鈕）

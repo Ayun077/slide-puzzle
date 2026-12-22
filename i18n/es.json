@@ -185,7 +185,7 @@
  "剩餘方塊 %d　·　托盤 %d / %d　·　用時 %s": "Bloques %d · Bandeja %d / %d · Tiempo %s",
  "　·　今日剩 %d 次": " · %d intentos hoy",
  "試試看亮起來的這一塊": "Prueba el bloque iluminado",
- "這個局面太複雜，提示算不出來（沒有扣道具）": "Demasiado complejo para una pista (no se gastó el objeto)",
+ "算不出下一步，撤銷幾步再試試（沒有扣道具）": "No hay pista. Deshaz unos pasos y prueba otra vez (no se gastó el objeto)",
  "目前的局面已經無解，建議撤銷幾步（沒有扣道具）": "Ya no hay solución. Prueba a deshacer algunos movimientos (no se gastó el objeto).",
  "這次挑戰托盤變成 %d 格": "La bandeja tiene %d huecos en este intento",
  "托盤　·　由左往右排，連續 3 個同色才消": "Bandeja · se llena de izquierda a derecha; 3 seguidos del mismo color desaparecen",
@@ -2092,5 +2092,9 @@
  "船底破了一個洞，我拿襪子塞住了。現在只剩一隻襪子。": "La barca tenía un agujero y lo tapé con un calcetín. Ya solo me queda uno.",
  "我釣到一條好大的魚。我們對看了很久，最後我放牠走了。": "Pesqué un pez enorme. Nos miramos un buen rato y al final lo solté.",
  "地圖乾了，原來我一直划錯方向，難怪越划越遠。": "El mapa se secó. Remaba en dirección contraria, por eso estaba cada vez más lejos.",
- "我到家了。那隻海鷗也跟來了，現在住在我家屋頂。": "Ya estoy en casa. La gaviota también vino y ahora vive en mi tejado."
+ "我到家了。那隻海鷗也跟來了，現在住在我家屋頂。": "Ya estoy en casa. La gaviota también vino y ahora vive en mi tejado.",
+ "獲得 %d 張貼紙！": "¡Conseguiste %d pegatinas!",
+ "成績": "Resultado",
+ "連擊 ×%d 就有三顆星": "Combo ×%d para la tercera estrella",
+ "沒有方塊動得了，撤銷幾步吧。": "Ningún bloque puede moverse. Deshaz unos pasos."
 }

@@ -185,7 +185,7 @@
  "剩餘方塊 %d　·　托盤 %d / %d　·　用時 %s": "Blocks %d · Tray %d / %d · Time %s",
  "　·　今日剩 %d 次": " · %d tries left today",
  "試試看亮起來的這一塊": "Try the glowing block",
- "這個局面太複雜，提示算不出來（沒有扣道具）": "Too complex to find a hint (item not used)",
+ "算不出下一步，撤銷幾步再試試（沒有扣道具）": "No hint found. Undo a few moves and try again (item not used)",
  "目前的局面已經無解，建議撤銷幾步（沒有扣道具）": "No solution from here. Try undoing a few moves (item not used).",
  "這次挑戰托盤變成 %d 格": "The tray has %d slots for this try",
  "托盤　·　由左往右排，連續 3 個同色才消": "Tray · fills left to right; 3 in a row of one color clear",
@@ -2092,5 +2092,9 @@
  "船底破了一個洞，我拿襪子塞住了。現在只剩一隻襪子。": "The boat got a hole, so I plugged it with a sock. Now I have one sock left.",
  "我釣到一條好大的魚。我們對看了很久，最後我放牠走了。": "I caught a huge fish. We stared at each other for a long time, then I let it go.",
  "地圖乾了，原來我一直划錯方向，難怪越划越遠。": "The map dried. I had been rowing the wrong way all along. No wonder it got farther!",
- "我到家了。那隻海鷗也跟來了，現在住在我家屋頂。": "I'm home. That seagull came along too. It lives on my roof now."
+ "我到家了。那隻海鷗也跟來了，現在住在我家屋頂。": "I'm home. That seagull came along too. It lives on my roof now.",
+ "獲得 %d 張貼紙！": "You got %d stickers!",
+ "成績": "Score",
+ "連擊 ×%d 就有三顆星": "Combo ×%d earns the third star",
+ "沒有方塊動得了，撤銷幾步吧。": "No block can move. Undo a few steps."
 }

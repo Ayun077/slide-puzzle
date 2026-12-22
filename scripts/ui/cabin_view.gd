@@ -206,6 +206,17 @@ func item_rect(id: String) -> Rect2:
 	return Rect2(Vector2(size.x * float(s[0]) - sz.x * 0.5, size.y * float(s[1]) - sz.y) + _off(id) * size, sz)
 
 
+## 人和寵物左右走動的範圍（畫面寬度比例）：有池塘時只走池塘左邊或右邊較寬的那一側，不踩到水面（2026-12-23）
+func walk_range(from: float, to: float, y0: float, y1: float) -> Vector2:
+	var r := item_rect("pond")
+	if r.size.x <= 0.0 or r.end.y < y0 or r.position.y > y1:
+		return Vector2(from, to)
+	var left := Vector2(from, minf(to, r.position.x / size.x - 0.03))
+	var right := Vector2(maxf(from, r.end.x / size.x + 0.03), to)
+	var best := left if left.y - left.x >= right.y - right.x else right
+	return best if best.y - best.x > 0.08 else Vector2(from, to)
+
+
 ## 點到哪件家具：重疊時選離中心最近的那件（照家具大小算比例，長長的籬笆不會搶走帳篷）
 func item_at(pos: Vector2) -> String:
 	var best := ""
@@ -3618,6 +3629,7 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 	var Critters = load("res://scripts/ui/critters.gd")
 	var w := size.x
 	var glow := cabin_theme in NIGHT_THEMES
+	var wr := walk_range(0.12, 0.88, y0, y1)
 	for i in pets.size():
 		var id := String(pets[i])
 		if not PET_KIND.has(id):
@@ -3631,12 +3643,12 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 			continue
 		var sp := 0.25 + i * 0.07
 		var ph := _t * sp + i * 1.9
-		var x := w * (0.5 + 0.38 * sin(ph))
+		var x := w * ((wr.x + wr.y) * 0.5 + (wr.y - wr.x) * 0.5 * sin(ph))
 		var vx := cos(ph)
 		var face := 1.0 if vx >= 0.0 else -1.0
 		var moving := absf(vx) > 0.25 and fmod(_t + i * 3.0, 11.0) < 8.0
 		if not moving:
-			x = w * (0.5 + 0.38 * sin(ph))
+			x = w * ((wr.x + wr.y) * 0.5 + (wr.y - wr.x) * 0.5 * sin(ph))
 		var y := lerpf(y0, y1, 0.5 + 0.5 * sin(i * 2.3))
 		var hop := 0.0
 		if _pet_hop.has(id):
@@ -3954,7 +3966,8 @@ func _draw_people(y0: float, y1: float, s: float) -> void:
 	var w := size.x
 	var sz := s * person_scale
 	var dancing := music_on and _in_window(_t + 3.0, DANCE_EVERY, DANCE_FROM, DANCE_LEN)
-	var span := maxf(10.0, w * (walk_to - walk_from))
+	var wr := walk_range(walk_from, walk_to, y0, y1)
+	var span := maxf(10.0, w * (wr.y - wr.x))
 	var drawn := []
 	for i in people.size():
 		# 2026-11-23 改：走路速度固定、腳步跟著走過的距離、跳舞和停下來時原地不動（原本會邊跳邊滑）
@@ -3964,7 +3977,7 @@ func _draw_people(y0: float, y1: float, s: float) -> void:
 		var speed := sz * (1.6 + 0.25 * float(i % 3))  # 每秒走幾個頭寬
 		var d := moved_t * speed + i * 137.0
 		var m := fmod(d, span * 2.0)
-		var x := w * walk_from + (m if m < span else span * 2.0 - m)
+		var x := w * wr.x + (m if m < span else span * 2.0 - m)
 		var face := 1.0 if m < span else -1.0
 		var lane := float(i % 3) / 2.0 if people.size() > 1 else 0.5  # 前中後三排
 		var y := lerpf(y0, y1, lane)
