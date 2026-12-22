@@ -45,7 +45,7 @@
 			2,
 			3,
 			7,
-			5
+			7
 		],
 		[
 			2,
@@ -424,7 +424,7 @@
 		"target_greedy": 0.17,
 		"greedy_win_rate": 0.005,
 		"target_smart": 0.5,
-		"smart_win_rate": 0.457,
+		"smart_win_rate": 0.853,
 		"random_win_rate": 0.0,
 		"avg_choices": 7.5,
 		"traps": 49161,
