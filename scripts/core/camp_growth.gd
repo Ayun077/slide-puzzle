@@ -31,7 +31,35 @@ const Y_MAX := 0.97
 const HOUSE_X := 0.42
 const HOUSE_Y := 0.70
 
+## 帳篷和天幕、營火和椅子、池塘：小東西不長在這裡（2026-12-22，原本會從帳篷底下冒出來）
+const KEEP := [Rect2(0.36, 0.0, 0.59, 0.77), Rect2(0.385, 0.76, 0.33, 0.17), Rect2(0.68, 0.77, 0.3, 0.17)]
+## 空地上同時看得到幾樣小的、幾棵大的（門口小路那 12 樣另外算）；過更多關，新的換掉舊的
+const SHOW_SMALL := 8
+const SHOW_BIG := 4
+
 static var _spots: Array = []
+
+
+## 要畫出來的：門口小路、最近長的幾樣，加上今天熟了可以採的
+static func shown(items: Array, ripe_levels: Array) -> Array:
+	var keep := {}
+	var lv := []
+	for it: Dictionary in items:
+		lv.append(int(it["level"]))
+	lv.sort()
+	lv.reverse()
+	var small := 0
+	var big := 0
+	for n: int in lv:
+		if path_slot(n) >= 0 or n in ripe_levels:
+			keep[n] = true
+		elif is_big(n):
+			big += 1
+			keep[n] = big <= SHOW_BIG
+		else:
+			small += 1
+			keep[n] = small <= SHOW_SMALL
+	return items.filter(func(it: Dictionary) -> bool: return keep[int(it["level"])])
 
 
 static func is_big(level: int) -> bool:
@@ -83,15 +111,18 @@ static func spot(level: int) -> Vector2:
 		r.seed = n * 104729 + 7
 		var best := Vector2.ZERO
 		var best_d := -1.0
-		for _k in 10:
-			var p := Vector2(r.randf_range(0.03, 0.97), r.randf_range(Y_MIN, Y_MAX))
+		for _k in 60:
+			# 頭目關的大樹站在後排籬笆邊（會被帳篷擋住下半，像在遠處），小的長在空草地
+			var p := Vector2(r.randf_range(0.03, 0.97), r.randf_range(Y_MIN, Y_MIN + 0.02 if is_big(n) else Y_MAX))
+			if not is_big(n) and KEEP.any(func(k: Rect2) -> bool: return k.has_point(p)):
+				continue
 			if p.x < HOUSE_X and p.y < HOUSE_Y:
 				continue
 			if _on_path(p):
 				continue
 			var d := 9.0
-			# 只跟最近的 30 個比，後面的關卡才能慢慢填滿空隙
-			for i in range(maxi(0, _spots.size() - 30), _spots.size()):
+			# 只跟最近的 10 個比（畫面上同時只看得到這麼多）
+			for i in range(maxi(0, _spots.size() - 10), _spots.size()):
 				var q: Vector2 = _spots[i]
 				d = minf(d, Vector2((p.x - q.x) * 1.6, p.y - q.y).length())
 			if d > best_d:

@@ -112,6 +112,9 @@ func _init() -> void:
 
 
 func _run(name: String, f: Callable) -> void:
+	for a in OS.get_cmdline_user_args():  # 只跑名稱有這幾個字的組：-- --only=小菜圃,家具
+		if a.begins_with("--only=") and not Array(a.substr(7).split(",")).any(func(k: String) -> bool: return name.contains(k)):
+			return
 	_group = name
 	var before := _fails
 	var t := Time.get_ticks_msec()
@@ -959,6 +962,28 @@ func _test_scale() -> void:
 func _test_layout() -> void:
 	var ls := SaveStore.new()
 	check(ls.data["layout"] is Dictionary and ls.data["layout"].is_empty(), "新存檔有空的家具擺放")
+	# 收起來（2026-12-22）：營地自動擺出來的收藏有上限，買的一定擺，玩家決定過的照玩家的
+	var CIs = load("res://scripts/core/cabin_items.gd")
+	check(ls.data["stow"] is Dictionary and ls.data["stow"].is_empty(), "新存檔沒有收起來的家具")
+	var os = SaveStore.new()
+	os.data["layout"] = {"in": {"musicbox": [0.1, 0.0], "bed": [0.1, 0.0]}}
+	var od: Dictionary = os.data.duplicate(true)
+	od.erase("stow")
+	os.from_json(JSON.stringify(od))
+	var once: Dictionary = os.data["layout"]["in"].duplicate(true)
+	os.from_json(os.to_json())
+	check(is_equal_approx(once["musicbox"][0], 0.03) and is_equal_approx(once["bed"][0], 0.1) and is_equal_approx(os.data["layout"]["in"]["musicbox"][0], 0.03), "舊存檔搬過的家具留在原地，只換算一次")
+	var all_out: Array = CIs.in_area("out").map(func(i: Dictionary) -> String: return i["id"])
+	var legends: Array = all_out.filter(func(i: String) -> bool: return CIs.is_legend(i))
+	var sh1: Array = CIs.shown(all_out, {})
+	check(sh1.filter(func(i: String) -> bool: return CIs.is_legend(i)) == legends.slice(-4), "營地只自動擺最近拿到的 4 件收藏")
+	check(all_out.all(func(i: String) -> bool: return CIs.is_legend(i) or i in sh1), "買的家具一定擺出來")
+	var first := String(legends[0])
+	var sh2: Array = CIs.shown(all_out, {first: false, "tent": true})
+	check(first in sh2 and not "tent" in sh2 and sh2.filter(func(i: String) -> bool: return CIs.is_legend(i)).size() == 4, "自己擺出來的一定在、收起來的不在")
+	var CGs = load("res://scripts/core/camp_growth.gd")
+	var gl: Array = CGs.shown(CGs.list(range(1, 101)), [33])
+	check(gl.size() == CGs.PATH_SLOTS + CGs.SHOW_SMALL + CGs.SHOW_BIG + 1 and gl.any(func(i: Dictionary) -> bool: return i["level"] == 33), "長出來的東西有上限，今天熟的一定看得到（%d）" % gl.size())
 	ls.data["layout"] = {"in": {"bed": [0.1, -0.2]}}
 	var ls2 := SaveStore.new()
 	check(ls2.from_json(ls.to_json()) and is_equal_approx(float(ls2.data["layout"]["in"]["bed"][1]), -0.2), "家具擺放會存檔")
@@ -4114,7 +4139,7 @@ func _test_garden() -> void:
 		check(PXI.SPRITES.has(String(r["id"])), "料理有像素圖 " + String(r["id"]))
 		for mt in r["mat"]:
 			used_in[mt] = true
-	check(["crop_strawberry", "crop_corn", "crop_pumpkin", "crop_cabbage"].all(func(k: String) -> bool: return used_in.has(k)), "草莓、玉米、南瓜、高麗菜各有料理")
+	check(G.CROPS.all(func(c: Dictionary) -> bool: return used_in.has(c["id"])), "每種作物都有料理")
 	# 作物當魚餌：一定看得到指定的魚、用掉一個作物和一次免費竿數
 	var lure_ok := true
 	for d in range(1, 29):

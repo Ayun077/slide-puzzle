@@ -17,6 +17,7 @@ const DRAWN := ["resin", "spruce", "edelweiss", "star_sand", "specimen_goldfish"
 	"pinecone", "wild_berry", "wild_mushroom", "feather", "honey", "amber",
 	"dish_mushroom_soup", "dish_honey_fish", "dish_berry_tart", "dish_feast",
 	"crop_carrot", "crop_tomato", "crop_potato", "crop_strawberry", "crop_corn", "crop_pumpkin", "crop_cabbage", "dish_veg_soup", "dish_tomato_fish",
+	"dish_sunflower_fish", "dish_pepper_roast", "dish_melon_ice", "dish_pineapple_cake", "dish_berry_jam", "dish_eggplant_stew", "dish_grape_juice", "dish_star_platter",
 	"crop_sunflower", "crop_watermelon", "crop_pineapple", "crop_pepper", "crop_blueberry", "crop_eggplant", "crop_grape", "crop_starfruit", "dish_berry_pancake", "dish_corn_soup", "dish_pumpkin_pie", "dish_cabbage_roll"]
 
 ## 稀有度的邊框顏色：一般（木色）、稀有（藍）、珍貴（紫）、傳說（金）

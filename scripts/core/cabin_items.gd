@@ -137,3 +137,32 @@ static func in_area(area: String) -> Array:
 		if String(it.get("area", "in")) == area:
 			out.append(it)
 	return out
+
+
+## 每個空間自動擺出來的收藏（釣魚、祭典、探險、通行證…拿到的）最多幾件；更早拿到的先收起來。
+## 2026-12-22 開發者：「擺滿是否會過於擁擠或雜亂，該如何改善」。用金幣買的不算，一定擺出來
+const SHOW_MAX := {"out": 4}
+
+
+## 要擺出來的家具。owned 是照拿到的先後排的；stow：玩家自己決定過的 {id: true 收起來／false 擺出來}
+static func shown(owned: Array, stow: Dictionary) -> Array:
+	var room := SHOW_MAX.duplicate()
+	for id: Variant in owned:
+		if stow.get(id) == false and is_legend(String(id)):
+			var a := String(find(String(id)).get("area", "in"))
+			if room.has(a):
+				room[a] = int(room[a]) - 1
+	var out := []
+	for i in range(owned.size() - 1, -1, -1):  # 從最近拿到的開始排
+		var id := String(owned[i])
+		if stow.has(id):
+			if not bool(stow[id]):
+				out.push_front(owned[i])
+			continue
+		var a := String(find(id).get("area", "in"))
+		if room.has(a) and is_legend(id):
+			if int(room[a]) <= 0:
+				continue
+			room[a] = int(room[a]) - 1
+		out.push_front(owned[i])
+	return out

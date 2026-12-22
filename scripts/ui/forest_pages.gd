@@ -58,8 +58,9 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 		if not lay.get(area) is Dictionary:
 			lay[area] = {}
 		v.layout = lay[area]
+		v.owned = CabinItems.shown(cabin, SaveData.store.data["stow"])
 		if area == "out":  # 過關長出來的小東西、主題區地標（2026-12-01）
-			v.growth = CampGrowth.list(SaveData.store.data["cleared"]["a"])
+			v.growth = CampGrowth.shown(CampGrowth.list(SaveData.store.data["cleared"]["a"]), CampGrowth.ripe(SaveData.store, SaveData.today()))
 			v.landmarks = CampGrowth.landmarks(SaveData.store.data["cleared"]["a"])
 			v.carvings = Visitors.blocks(SaveData.store)
 	if bool(SaveData.store.data["settings"].get("seasons", true)):

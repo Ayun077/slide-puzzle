@@ -97,10 +97,10 @@ func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
-## 音樂盒在畫面上的範圍（和 _draw_inside、PixelIndoor 擺的位置一樣：w × 0.77、地板線 + h × 0.33）
+## 音樂盒在畫面上的範圍（和 _draw_inside、PixelIndoor 擺的位置一樣：w × 0.84、地板線 + h × 0.33）
 func musicbox_rect() -> Rect2:
 	var s := size.y * 0.07
-	var base := Vector2(size.x * 0.77, size.y * 0.62 + size.y * 0.33) + _off("musicbox") * size
+	var base := Vector2(size.x * 0.84, size.y * 0.62 + size.y * 0.33) + _off("musicbox") * size
 	return Rect2(base + Vector2(-s * 1.3, -s * 1.9), Vector2(s * 2.9, s * 2.2))
 
 
@@ -376,7 +376,7 @@ func _draw_inside() -> void:
 		if _has("fireplace"):
 			_glow(Vector2(w * 0.49, fy - h * 0.06), h * 0.22, Color("#ffb347"))
 	if _has("musicbox"):
-		_musicbox(Vector2(w * 0.77, fy + h * 0.33), h * 0.07)
+		_musicbox(Vector2(w * 0.84, fy + h * 0.33), h * 0.07)
 	if _has("bottle"):
 		_bottle(Vector2(w * 0.63, fy + h * 0.35), h * 0.06)
 	if _has("fish_trophy"):
@@ -1561,7 +1561,7 @@ func _edit_input(event: InputEvent) -> void:
 			layout_edited.emit()
 		return
 	var mm := event as InputEventMouseMotion
-	if mm and _drag_from.x >= 0.0 and edit_item != "" and size.x > 0.0:
+	if mm and _drag_from.x >= 0.0 and edit_item != "" and size.x > 0.0 and can_move(edit_item):
 		accept_event()
 		var o := _clamp_off(edit_item, _drag_off + (mm.position - _drag_from) / size)
 		if o == Vector2.ZERO:
@@ -1582,21 +1582,25 @@ static var _solo_frame := -1
 static var _solo_painted := 0
 
 
-func _solo_paint(ar: String, items: Array) -> Array:
-	var img := Image.create(SOLO_W, SOLO_H, false, Image.FORMAT_RGBA8)
+const ICON_W := 166  # 小圖照遊戲裡營地的格子大小畫（跟房間的比例一樣）
+const ICON_H := 90
+
+
+func _solo_paint(ar: String, items: Array, mask: bool = false) -> Array:
+	var img := Image.create(ICON_W if mask else SOLO_W, ICON_H if mask else SOLO_H, false, Image.FORMAT_RGBA8)
 	var an: Dictionary
 	match ar:
 		"in":
-			an = PixelIndoor.new().paint(img, {"theme": "", "owned": items, "night": false, "season": season, "weather": "", "no_fx": true,
+			an = PixelIndoor.new().paint(img, {"theme": "", "owned": items, "night": false, "season": season, "weather": "", "no_fx": true, "mask": mask,
 				"sky": [Color("#9fd3f0"), Color("#e6f6fb")], "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
 				"curtain": Color("#e8735a"), "quilt": [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")],
 				"rug": [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")], "cushion": Color("#e89ab8")})
 		"out":
 			an = PixelOutdoor.new().paint(img, {"pal": _pal(), "theme": "", "look": _look(), "snowy": _is_snowy(), "night": false,
-				"weather": "", "season": season, "owned": items, "no_fx": true})
+				"weather": "", "season": season, "owned": items, "no_fx": true, "mask": mask})
 		_:
 			an = PixelAreas.new().paint_area(img, ar, {"pal": _pal(), "theme": "", "look": _look(), "snowy": _is_snowy(), "night": false,
-				"weather": "", "season": season, "owned": items, "no_fx": true})
+				"weather": "", "season": season, "owned": items, "no_fx": true, "mask": mask})
 	return [img, an]
 
 
@@ -1642,7 +1646,7 @@ func _solo_data(ar: String) -> Dictionary:
 	var box := Rect2i()
 	if x1 >= 0:
 		box = Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
-	var icon := _solo_icon(a, b, box)
+	var icon := _solo_icon(_solo_paint(ar, [solo], true)[0])
 	# 會動的部分（搖椅、小鳥、旗子、吊床、划艇、火、鐘擺…）不在圖裡，用新多出來的錨點補
 	var ba: Dictionary = base[1]
 	var wa: Dictionary = with[1]
@@ -1665,45 +1669,38 @@ func _solo_data(ar: String) -> Dictionary:
 	return d
 
 
-## 去背的家具小圖（2026-11-25 開發者：家具清單和物品圖鑑「很多家具都沒有」像素化——原本裁的是整個房間，
-## 牆和地板佔了大半、小家具只剩一點點）：只留下和空房間顏色差很多的格子（燈光、陰影這種淡淡的變化不算），描一圈深色外框
+## 去背的家具小圖（2026-11-25 開發者：家具清單和物品圖鑑「很多家具都沒有」像素化）
+## 2026-12-22：原本拿「有家具」和「空房間」比顏色，顏色跟牆、地板接近的地方就破洞，又多描一圈變成一團黑
+## → 改成在透明底上只畫這件家具（畫法的 mask），輪廓本來就深的地方不再描第二圈
 const ICON_MAX_PX := 4   # 家具小圖每個像素最多放大幾倍（統一粗細）
-const ICON_DIFF := 90     # 三個顏色通道差的總和超過這個才算家具本身
-const ICON_MIN := 24      # 家具本身的格子太少（主要是會動的部分，例如搖椅、小鳥）就還是用房間裁切
+const ICON_MIN := 24      # 家具本身的格子太少（主要是會動的部分，例如吊床）就還是用房間裁切
 const ICON_LINE := Color("#3a2414")
 
 
-func _solo_icon(a: PackedByteArray, b: PackedByteArray, box: Rect2i) -> Dictionary:
-	if box.size == Vector2i.ZERO:
+func _solo_icon(src: Image) -> Dictionary:
+	var used := src.get_used_rect()
+	if used.size == Vector2i.ZERO:
 		return {}
-	var bw := box.size.x + 2
-	var bh := box.size.y + 2
-	var img := Image.create(bw, bh, false, Image.FORMAT_RGBA8)
-	var n := 0
-	for y in box.size.y:
-		for x in box.size.x:
-			var i := ((box.position.y + y) * SOLO_W + box.position.x + x) * 4
-			var diff := absi(a[i] - b[i]) + absi(a[i + 1] - b[i + 1]) + absi(a[i + 2] - b[i + 2])
-			if diff > ICON_DIFF:
-				img.set_pixel(x + 1, y + 1, Color8(b[i], b[i + 1], b[i + 2]))
-				n += 1
-	if n < ICON_MIN:
-		return {"n": n}
-	# 裁到只剩家具，外圍留 1 格描邊
-	var used := img.get_used_rect()
 	var tight := Image.create(used.size.x + 2, used.size.y + 2, false, Image.FORMAT_RGBA8)
-	tight.blit_rect(img, used, Vector2i(1, 1))
+	tight.blit_rect(src, used, Vector2i(1, 1))
 	var out := tight.duplicate() as Image
+	var n := 0
 	for y in tight.get_height():
 		for x in tight.get_width():
 			if tight.get_pixel(x, y).a > 0.5:
+				n += 1
 				continue
 			for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var nx := x + dv.x
-				var ny := y + dv.y
-				if nx >= 0 and ny >= 0 and nx < tight.get_width() and ny < tight.get_height() and tight.get_pixel(nx, ny).a > 0.5:
+				var q := Vector2i(x, y) + dv
+				if q.x < 0 or q.y < 0 or q.x >= tight.get_width() or q.y >= tight.get_height():
+					continue
+				var c := tight.get_pixelv(q)
+				if c.a > 0.5 and c.get_luminance() > 0.3:
 					out.set_pixel(x, y, ICON_LINE)
 					break
+	if n < ICON_MIN:
+		return {"n": n}
+	out = out.get_region(out.get_used_rect())
 	return {"n": n, "tex": ImageTexture.create_from_image(out), "size": out.get_size()}
 
 
@@ -3501,7 +3498,7 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 		if kind in OWL_KINDS:
 			# 貓頭鷹停在書櫃／大樹上，偶爾飛一圈
 			var fly := fmod(_t + i * 4.0, 14.0) < 2.0
-			var perch := Vector2(w * 0.1, size.y * 0.18) if where == "in" else Vector2(w * 0.87, size.y * 0.42)
+			var perch := Vector2(w * 0.12, size.y * 0.47) if where == "in" else Vector2(w * 0.92, size.y * 0.3)
 			if not where in ["in", "out"]:
 				perch = Vector2(w * 0.82, y)  # 擴建與風景：站在地上
 			dp = perch + Vector2(0, hop)

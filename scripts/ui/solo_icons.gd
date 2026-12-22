@@ -4,7 +4,7 @@ extends RefCounted
 ## 改了家具畫法要重跑那支工具（測試會檢查）。「相框」掛的是玩家自己的圖，不在圖集裡
 const PNG := "res://assets/icon/solo_icons.png"
 const CFG := "res://config/solo_icons.cfg"
-const SOURCES := ["pixel_indoor", "pixel_outdoor", "pixel_areas", "pixel_sprites", "pixel_growth", "frame_skin"]
+const SOURCES := ["pixel_indoor", "pixel_outdoor", "pixel_areas", "pixel_sprites", "pixel_deco", "pixel_growth", "frame_skin"]
 static var disabled := false
 static var _baked: Variant = null
 

@@ -374,7 +374,7 @@ func _start_layout() -> void:
 func _layout_panel(body: VBoxContainer, room: Control) -> void:
 	var st = SaveData.store
 	var lay: Dictionary = room.layout
-	var hl := Ui.label(tr("擺放家具：先選一件，再在上面的畫面拖動") if _edit_item == "" else tr("拖動上面的畫面，把「%s」移到想放的地方") % tr(String(CabinItems.find(_edit_item)["name"])), 22, Ui.TEXT)
+	var hl := Ui.label(tr("擺放家具：先選一件，再在上面的畫面拖動") if _edit_item == "" or not _edit_item in room.owned else tr("拖動上面的畫面，把「%s」移到想放的地方") % tr(String(CabinItems.find(_edit_item)["name"])), 22, Ui.TEXT)
 	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(hl)
 	var row := HBoxContainer.new()
@@ -400,7 +400,16 @@ func _layout_panel(body: VBoxContainer, room: Control) -> void:
 		lay.clear()
 		SaveData.save_data()
 		show_cabin(_cabin_area))
-	for b: Button in [done, one, all]:
+	# 收起來／擺出來（2026-12-22 開發者：擺滿太擠）
+	var hidden: bool = _edit_item != "" and not _edit_item in room.owned
+	var stow := Ui.button(tr("擺出來") if hidden else tr("收起來"), Vector2(0, 60), Ui.PANEL)
+	stow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stow.disabled = _edit_item == ""
+	stow.pressed.connect(func() -> void:
+		st.data["stow"][_edit_item] = not hidden
+		SaveData.save_data()
+		show_cabin(_cabin_area))
+	for b: Button in [done, stow, one, all]:
 		b.add_theme_font_size_override("font_size", 20)
 		Ui.fit_button(b)
 		row.add_child(b)
@@ -416,18 +425,19 @@ func _layout_panel(body: VBoxContainer, room: Control) -> void:
 		var nm := tr(String(it["name"]))
 		# 移動過的家具：按鈕換成淡橘色
 		var b := Ui.button(nm, Vector2(0, 56), Ui.ACCENT if id == _edit_item else (Color("#f6e3c0") if lay.has(id) else Ui.PANEL))
+		if not id in room.owned:
+			b.modulate = Color(1, 1, 1, 0.45)  # 收起來的
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 18)
 		Ui.fit_button(b)
 		b.pressed.connect(func() -> void:
-			if not room.can_move(id):
+			if id in room.owned and not room.can_move(id):
 				Ui.toast(self, tr("這件家具不能移動"))
-				return
 			_edit_item = id
 			show_cabin(_cabin_area))
 		grid.add_child(b)
 	body.add_child(grid)
-	var note := Ui.label(tr("移動過的家具會疊在其他家具前面。"), 18, Ui.DIM)
+	var note := Ui.label(tr("淡色的是收起來的家具。"), 18, Ui.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(note)
 
@@ -890,7 +900,8 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	var src := CabinItems.source(it)
 	var fish_only := src != ""
 	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證獎勵", "code": "兌換碼限定", "iap": "贊助包限定", "story": "主線走完才拿得到"}
-	var btxt := tr("已擺放") if owned else ((tr(String(how[src])) if fish_only else ""))
+	var out_now: bool = String(it["id"]) in CabinItems.shown(SaveData.store.data["cabin"], SaveData.store.data["stow"])
+	var btxt := tr("已擺放" if out_now else "已擁有") if owned else ((tr(String(how[src])) if fish_only else ""))
 	var b := Ui.button(btxt, Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can and not fish_only else Ui.PANEL))
 	if not owned and not fish_only:  # 2026-12-08：價格用金幣圖示＋數字，不寫「金幣／monedas」
 		b.add_child(Ui.price_tag(price, 22, Ui.ink_for(Ui.ACCENT) if can else Ui.DIM))
