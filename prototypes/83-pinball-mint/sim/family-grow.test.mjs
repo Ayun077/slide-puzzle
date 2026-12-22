@@ -57,9 +57,10 @@ function land(chainN) {
   Object.assign(bl, { inPlay: true, x: 278, y: 715, vx: 0, vy: 200, val: 1000, chainN });
   for (let i = 0; i < 300 && run.balls.length; i++) chApi.stepPhysics(1 / 120);
 }
-run.chainShow = null; run.chainShows = 0; run.chainBestWave = -1;
-land(4); ok(!run.chainShow, '4 連鎖不演');
-land(5); ok(run.chainShow && run.chainShow.n === 5, '5 連鎖開始演');
+run.chainShows = 0; run.chainBestWave = -1;
+const chainOnSum = n => { run.landSums = []; land(n); return run.landSums[0].chain; };
+ok(chainOnSum(4) === 0 && run.chainShows === 0, '4 連鎖不演');
+ok(chainOnSum(5) === 5 && run.chainShows === 1, '5 連鎖寫在落袋大數字上');
 land(8); ok(run.chainShows === 1, '同一波沒刷新最高分就不再演');
 
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');

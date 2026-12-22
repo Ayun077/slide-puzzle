@@ -10875,7 +10875,7 @@
   // 場上沒有珠子時存：每顆珠落袋後、過波時、挑補給時、開局時。存在另一個 key，跟主存檔分開。
   // 補給抽到什麼一起存，重開 App 不會換一批；無盡與名台有排名，珠子一發射就算用掉
   const RUN_KEY = `${SAVE_KEY}_run`, RUN_SNAP_V = 1;
-  const RUN_SKIP = new Set(['stage', 'theme', 'week', 'simRng', 'lesson', 'boardEv', 'offer', 'balls', 'particles', 'coins', 'pillars', 'lands', 'slams', 'rings', 'popups', 'chainShow']);
+  const RUN_SKIP = new Set(['stage', 'theme', 'week', 'simRng', 'lesson', 'boardEv', 'offer', 'balls', 'particles', 'coins', 'pillars', 'lands', 'slams', 'rings', 'popups', 'chainShow', 'landSums', 'bestShow']);
   let draftResume = null; // 續局時要擺回去的那一批補給
   function runSnapSig(body) {
     let h = 2166136261;
@@ -12546,14 +12546,51 @@
   }
 
   // 袋口閃光＋跳出來的大字金額。tier：0 落空、1 一般袋、2 高倍袋、3 中央大當
-  function spawnLanding(slotIdx, earned, mult, saved) {
+  // info：{ val 珠子累積的幣值, n 連鎖數 }
+  function spawnLanding(slotIdx, earned, mult, saved, info = {}) {
     const tier = earned <= 0 ? 0 : slotIdx === 2 ? 3 : mult >= 5 ? 2 : 1;
-    run.lands.push({ slot: slotIdx, earned, mult, tier, saved: !!saved, t: 0, dur: tier === 3 ? 1.35 : 0.95 });
+    run.lands.push({ slot: slotIdx, tier, t: 0, dur: 0.6 });
     if (run.lands.length > 8) run.lands.shift();
+    addLandSum(slotIdx, earned, mult, saved, tier, info);
+  }
+  // 畫面上同時只留一個大數字（對戰一人一個）：前一個還在時又有珠子落袋，就加進同一個數字
+  const LAND_MERGE = 3; // 連發時最多併這麼多秒，之後換新的一筆
+  function addLandSum(slotIdx, earned, mult, saved, tier, info) {
+    const sums = run.landSums || (run.landSums = []), owner = run.vs && run.vs.ctx === 1 ? 1 : 0;
+    const i = sums.findIndex(s => s.owner === owner), old = sums[i];
+    if (old && old.tier > 0 && tier === 0) return; // 落空不蓋掉正在跳的錢
+    const chain = info.n >= CHAIN_MIN ? info.n : 0, dur = tier === 3 || chain ? 1.4 : 1;
+    if (old && old.tier > 0 && old.age < LAND_MERGE) {
+      old.from = landShown(old);
+      old.total += earned;
+      old.n += 1;
+      if (earned > old.top) { old.top = earned; old.slot = slotIdx; }
+      old.tier = Math.max(old.tier, tier);
+      old.saved = old.saved || saved;
+      old.t = 0;
+      old.dur = Math.max(old.dur, dur);
+      return;
+    }
+    if (i >= 0) sums.splice(i, 1);
+    // 袋口倍率之外的加成（熊手、研磨…）合成一個倍數，算式才對得起來
+    const val = Math.round(info.val || 0), extra = val > 0 && mult > 0 ? earned / (val * mult) : 1;
+    sums.push({ owner, slot: slotIdx, total: earned, top: earned, from: 0, n: 1, tier, saved: !!saved, chain, val, mult, extra, t: 0, age: 0, dur });
+  }
+  function landShown(s) {
+    const k = Math.min(1, s.t / 0.3);
+    return Math.round(s.from + (s.total - s.from) * (1 - Math.pow(1 - k, 3)));
+  }
+  function landNote(s) {
+    if (s.n > 1) return L(`${s.n} 顆`, `${s.n}玉`, `${s.n} balls`);
+    if (!s.val || !s.mult) return '';
+    const ex = Math.abs(s.extra - 1) >= 0.05 ? ` ×${Math.round(s.extra * 10) / 10}` : '';
+    return `${s.chain ? `${s.chain}${L('連鎖', '連鎖', ' chain')}　` : ''}$${s.val.toLocaleString('en-US')} ×${s.mult}${ex}`;
   }
 
   function stepLandings(dt) {
     run.lands = run.lands.filter(l => { l.t += dt; return l.t < l.dur; });
+    if (run.landSums) run.landSums = run.landSums.filter(s => { s.t += dt; s.age += dt; return s.t < s.dur; });
+    if (run.bestShow) { run.bestShow.t += dt; if (run.bestShow.t >= BEST_SHOW) run.bestShow = null; }
     run.slams = run.slams.filter(s => { s.life -= dt * 4.5; return s.life > 0; });
   }
 
@@ -12582,33 +12619,137 @@
     });
   }
 
-  // 大字金額：先放大彈出再上飄，大當再加一行「大當」
+  // 大字金額：上面一行小字是算式（幣值 ×袋口），下面滾到總額；大當再加一行「大當」。
+  // 落袋時冒出來的加成小字（熊手 x2、霓虹…）往上疊成一排，不壓在數字上
   function drawLandingText(c) {
     const slotW = (CHUTE_X - 22) / 5;
-    run.lands.forEach((l, i) => {
-      const p = l.t / l.dur;
-      const pop = l.t < 0.12 ? 0.5 + (l.t / 0.12) * 0.75 : l.t < 0.22 ? 1.25 - ((l.t - 0.12) / 0.1) * 0.25 : 1;
-      const size = [20, 28, 36, 46][l.tier];
-      const txt = l.tier === 0 ? L('落空', 'はずれ', 'MISS') : `+$${l.earned.toLocaleString('en-US')}`;
+    (run.landSums || []).forEach(s => {
+      const p = s.t / s.dur;
+      const pop = s.t < 0.1 ? 0.7 + (s.t / 0.1) * 0.5 : s.t < 0.2 ? 1.2 - ((s.t - 0.1) / 0.1) * 0.2 : 1;
+      const size = [20, 30, 38, 48][s.tier];
+      const serif = n => `900 ${n}px "Noto Serif TC", serif`;
+      const final = `+$${s.total.toLocaleString('en-US')}`;
       c.save();
-      c.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
-      c.font = `900 ${size}px "Noto Serif TC", serif`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.lineJoin = 'round';
-      const half = c.measureText(txt).width / 2 + 8;
-      const x = Math.max(24 + half, Math.min(CHUTE_X - 4 - half, 22 + (l.slot + 0.5) * slotW));
-      const y = H - 128 - (i % 3) * 8 - p * 34;
-      c.translate(x, y);
-      c.scale(pop, pop);
+      c.globalAlpha = p > 0.8 ? (1 - p) / 0.2 : 1;
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
       const line = (t, dy, fill, edge, lw) => { c.lineWidth = lw; c.strokeStyle = edge; c.strokeText(t, 0, dy); c.fillStyle = fill; c.fillText(t, 0, dy); };
-      if (l.tier === 0) line(txt, 0, '#8c7a66', '#fbf5e6', 5);
-      else if (l.tier === 1) line(txt, 0, '#ffe27a', '#3a1a0c', 7);
-      else line(txt, 0, '#ffe27a', '#a82b24', 9);
-      if (l.tier === 3) { c.font = `900 27px "Noto Serif TC", serif`; line(l.saved ? L('拍進大當！', '叩いて大当り！', 'NUDGED IN!') : L('大當！', '大当り！', 'JACKPOT!'), -42, '#fff8ea', '#a82b24', 8); }
-      else if (l.saved && l.tier > 0) { c.font = `900 17px "Noto Serif TC", serif`; line(L('拍得好', 'ナイス叩き', 'Nice nudge'), -size * 0.5 - 14, '#fff8ea', '#3a1a0c', 5); }
+      const note = s.tier > 0 ? landNote(s) : '';
+      const head = s.tier === 0 ? '' : s.tier === 3 ? (s.saved ? L('拍進大當！', '叩いて大当り！', 'NUDGED IN!') : L('大當！', '大当り！', 'JACKPOT!')) : s.saved ? L('拍得好', 'ナイス叩き', 'Nice nudge') : '';
+      c.font = serif(size);
+      let half = c.measureText(final).width / 2;
+      c.font = serif(18);
+      half = Math.max(half, c.measureText(note).width / 2) + 10;
+      const x = Math.max(24 + half, Math.min(CHUTE_X - 4 - half, 22 + (s.slot + 0.5) * slotW));
+      const y = H - 128 - s.owner * 96;
+      c.translate(x, y);
+      let top = -size * 0.5 - 6;
+      if (note) { c.font = serif(18); line(note, top - 9, '#fff8ea', '#3a1a0c', 5); top -= 22; }
+      if (head) { const hs = s.tier === 3 ? 27 : 17; c.font = serif(hs); line(head, top - hs * 0.6, '#fff8ea', s.tier === 3 ? '#a82b24' : '#3a1a0c', s.tier === 3 ? 8 : 5); top -= hs + 5; }
+      c.save();
+      c.scale(pop, pop);
+      c.font = serif(size);
+      if (s.tier === 0) line(L('落空', 'はずれ', 'MISS'), 0, '#8c7a66', '#fbf5e6', 5);
+      else line(`+$${landShown(s).toLocaleString('en-US')}`, 0, '#ffe27a', s.tier === 1 ? '#3a1a0c' : '#a82b24', s.tier === 1 ? 7 : 9);
+      c.restore();
+      c.font = serif(15);
+      run.popups.filter((pp, i, all) => pp.landed === s && !all.slice(i + 1).some(q => q.landed === s && q.text === pp.text)).slice(-2).forEach((pp, i) => {
+        c.globalAlpha = Math.min(1, pp.life / 18);
+        line(pp.text, top - 9 - i * 18, pp.color, '#fbf5e6', 3.5);
+      });
       c.restore();
     });
+  }
+  // 哪些飄字會壓到大數字：第一次撞上就記住，之後都跟著數字那一疊走
+  function popupUnderSum(pp) {
+    if (pp.landed) return (run.landSums || []).includes(pp.landed);
+    const s = (run.landSums || []).find(q => q.tier > 0 && pp.y > H - 215 - q.owner * 96 && pp.y < H - 95 - q.owner * 96);
+    if (!s) return false;
+    pp.landed = s;
+    return true;
+  }
+
+  // ---- 每個零件這一波賺了多少 ----
+  // 只記帳，不影響錢、機率與物理。珠子身上的加值記在 b.src（零件 id → 幣值），落袋時照比例換成錢；
+  // 當場給的現金直接算；賽錢箱等開箱才算；土俵算它多給的袋口倍率；風車分出來的珠子整顆算風車的
+  const BEST_SHOW = 1.3;
+  function payMark(p) {
+    if (run.vs || !isModPeg(p) || p.type === 'plank') return null;
+    return { cash: run.cash, pot: run.saisenPot || 0, v: run.balls.map(o => o.val) };
+  }
+  function payAdd(id, type, amt) {
+    if (!(amt > 0)) return;
+    if (!run.pegPay || run.pegPay.wave !== run.wave) run.pegPay = { wave: run.wave, by: {} };
+    const by = run.pegPay.by;
+    if (!by[id] || by[id].type !== type) by[id] = { type, sum: 0 };
+    by[id].sum += amt;
+  }
+  function payCredit(mk, b, p) {
+    if (!mk) return;
+    payAdd(p.id, p.type, run.cash - mk.cash);
+    const pot = (run.saisenPot || 0) - mk.pot;
+    if (pot > 0) { const by = run.potBy || (run.potBy = {}); by[p.id] = (by[p.id] || 0) + pot; }
+    run.balls.forEach((o, i) => {
+      if (i >= mk.v.length) { o.src = { [p.id]: o.val }; return; }
+      const d = o.val - mk.v[i];
+      if (d > 0) { const src = o.src || (o.src = {}); src[p.id] = (src[p.id] || 0) + d; }
+      else if (d < 0 && o.src) for (const k in o.src) o.src[k] *= o.val / mk.v[i];
+    });
+    if (p.type === 'dohyo') b.dohyoId = p.id;
+    if (p.type === 'recycle') b.recycleId = p.id;
+  }
+  function payPeg(id, amt) {
+    const p = run.pegs.find(q => q.id === Number(id));
+    if (p && isModPeg(p)) payAdd(p.id, p.type, amt);
+  }
+  function payPot(pot) {
+    const by = run.potBy || {}, sum = Object.values(by).reduce((a, v) => a + v, 0);
+    if (sum > 0) for (const id in by) payPeg(id, pot * by[id] / sum);
+    run.potBy = {};
+  }
+  function payLand(b, earned, mult, dohyoAdd) {
+    if (run.vs || earned <= 0) return;
+    const ring = b.dohyoId !== undefined && dohyoAdd > 0 && mult > 0 ? earned * Math.min(1, dohyoAdd / mult) : 0;
+    if (ring) payPeg(b.dohyoId, ring);
+    const src = b.src || {}, all = Math.max(b.val, Object.values(src).reduce((a, v) => a + v, 0));
+    for (const id in src) payPeg(id, (earned - ring) * src[id] / all);
+  }
+  function payBest() {
+    if (run.vs || !run.pegPay || run.pegPay.wave !== run.wave) return null;
+    let best = null;
+    run.pegs.forEach(p => {
+      const e = run.pegPay.by[p.id];
+      if (e && e.type === p.type && !p.pulled && Math.round(e.sum) > 0 && (!best || e.sum > best.sum)) best = { id: p.id, sum: e.sum };
+    });
+    return best && { id: best.id, sum: Math.round(best.sum) };
+  }
+  // 波末：盤面壓暗，只留賺最多的那個零件亮著，旁邊掛一張紙札寫金額
+  function drawBestPart(c) {
+    const sh = run.bestShow;
+    if (!sh || sh.t < 0) return;
+    const p = run.pegs.find(q => q.id === sh.id);
+    if (!p) return;
+    const a = Math.min(1, sh.t / 0.12, (BEST_SHOW - sh.t) / 0.15);
+    const k = Math.min(1, sh.t / 0.18), R = 34 + (1 - k) * 60;
+    c.save();
+    c.globalAlpha = Math.max(0, a);
+    c.fillStyle = 'rgba(26, 18, 12, 0.62)';
+    c.beginPath(); c.rect(0, 0, W, H); c.arc(p.x, p.y, R, 0, Math.PI * 2, true); c.fill();
+    c.strokeStyle = '#a82b24'; c.lineWidth = 5;
+    c.beginPath(); c.arc(p.x, p.y, R, 0, Math.PI * 2); c.stroke();
+    const label = L('最賺', '稼ぎ頭', 'TOP'), money = `+$${sh.sum.toLocaleString('en-US')}`;
+    c.textBaseline = 'middle'; c.textAlign = 'center';
+    c.font = '900 17px "Noto Serif TC", serif';
+    const lw = c.measureText(label).width + 18;
+    c.font = '900 28px "Noto Serif TC", serif';
+    const mw = c.measureText(money).width + 24, w = lw + mw, h = 44;
+    const x = Math.max(28, Math.min(CHUTE_X - 6 - w, p.x - w / 2)), y = p.y > 150 ? p.y - 48 - h : p.y + 48;
+    c.fillStyle = '#f7ecd2'; c.fillRect(x, y, w, h);
+    c.fillStyle = '#a82b24'; c.fillRect(x, y, lw, h);
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(x, y, w, h);
+    c.fillStyle = '#a82b24'; c.fillText(money, x + lw + mw / 2, y + h / 2 + 1);
+    c.fillStyle = '#fff8ea'; c.font = '900 17px "Noto Serif TC", serif';
+    c.fillText(label, x + lw / 2, y + h / 2 + 1);
+    c.restore();
   }
 
   // 拍台那一側的衝擊線
@@ -18313,12 +18454,14 @@
           b.combos += 1;
           p.flash = 10;
           const tm = goldMul(p, p.level === 3 ? (brA(p) ? 2.35 : 2.0) : p.level === 2 ? 1.7 : 1.45);
+          const mk = payMark(p);
           if (!soloExtras() || mulOnce(b, p)) {
             b.val = Math.min(9999, Math.round(b.val * tm));
             addPopup(p.x, p.y, `${L('鳥居', '鳥居', 'TORII')} x${tm}`, '#a82b24');
           }
           sfxBrassPin(b.combos + 4);
           partLink(b, p);
+          payCredit(mk, b, p);
           updatePlayHUD();
         }
         continue;
@@ -18478,6 +18621,7 @@
             b.vx += (simRand() < 0.5 ? -1 : 1) * 70;
             addPopup(p.x, p.y - 16, L('歪釘 +20', '曲がり釘 +20', 'Crooked +20'), '#a82b24');
           }
+          const mk = payMark(p); // 從這裡到 partLink 之間多出來的，都算這個零件賺的
           if (p.type === 'pin') {
             const bpLv = relicLv('brass_polish');
             const bpAdd = bpLv === 3 ? 18 : bpLv === 2 ? 11 : bpLv === 1 ? 5 : 0;
@@ -18666,6 +18810,7 @@
             sfxPinwheel();
           }
           partLink(b, p);
+          payCredit(mk, b, p);
           updatePlayHUD();
         }
       }
@@ -18879,8 +19024,8 @@
     h[p.id] = (h[p.id] || 0) + 1;
     return true;
   }
-  // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上才演，而且要刷新這一波的最高分，免得每顆都演很拖
-  const CHAIN_MIN = 5, CHAIN_SHOW = 1.5;
+  // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上，連鎖數寫在落袋大數字的算式前面（不另外跳橫幅，免得同一筆錢出現兩次）
+  const CHAIN_MIN = 5;
   function chainHit(b) {
     b.chainN = (b.chainN || 0) + 1;
     if (b.chainN !== CHAIN_MIN || run.chainSlowWave === run.wave) return;
@@ -18894,7 +19039,6 @@
     if (earned <= run.chainBest) return false;
     run.chainBest = earned;
     run.chainShows = (run.chainShows || 0) + 1;
-    run.chainShow = { n: b.chainN, val: Math.round(val), total: earned, t0: performance.now() };
     return true;
   }
   function drawChain(c) {
@@ -18908,25 +19052,6 @@
       const tx = `${b.chainN}${L('連鎖', '連鎖', ' chain')}`;
       c.strokeText(tx, b.x, b.y - b.r - 14); c.fillText(tx, b.x, b.y - b.r - 14);
     });
-    const sh = run.chainShow;
-    if (sh) {
-      const t = (performance.now() - sh.t0) / 1000;
-      if (t >= CHAIN_SHOW) run.chainShow = null;
-      else {
-        // 黑底金字橫幅：先報連鎖數與幣值，數字滾到最後的總額再彈一下
-        const k = Math.min(1, t / 0.8), roll = 1 - Math.pow(1 - k, 3);
-        const pop = t > 0.8 ? 1 + 0.25 * Math.max(0, 1 - (t - 0.8) / 0.2) : 1;
-        c.globalAlpha = Math.min(1, t / 0.12, (CHAIN_SHOW - t) / 0.25);
-        c.translate(CHUTE_X / 2, 262);
-        c.fillStyle = 'rgba(26, 18, 12, 0.88)'; c.fillRect(-150, -42, 300, 84);
-        c.strokeStyle = '#c9973b'; c.lineWidth = 2; c.strokeRect(-145, -37, 290, 74);
-        c.fillStyle = '#f3e6cb'; c.font = '700 15px "Noto Serif TC", serif';
-        c.fillText(`${sh.n}${L('連鎖', '連鎖', ' CHAIN')}・${L('幣值', '玉価値', 'value')} $${sh.val}`, 0, -19);
-        c.scale(pop, pop);
-        c.fillStyle = '#fde047'; c.font = '900 32px "Noto Serif TC", serif';
-        c.fillText(`+$${Math.round(sh.total * roll)}`, 0, 13);
-      }
-    }
     c.restore();
   }
 
@@ -19807,8 +19932,10 @@
             const pot = run.saisenPot;
             run.saisenPot = 0;
             addRunCash(pot);
+            if (!run.vs) payPot(pot);
             addPopup(b.x, H - 132, `${L('賽錢箱 +$', '賽銭箱 +$', 'OFFERING +$')}${pot}`, '#a82b24');
           }
+          let dohyoAdd = 0;
           if (slotIdx === 2) {
             run.jackpotsHit += 1;
             if (!run.vs) dayTick('centers');
@@ -19816,6 +19943,7 @@
             if (b.dohyoLv) { // 土俵推過的珠子進中央：倍率再加
               const dAdd = (b.dohyoLv === 3 ? 10 : b.dohyoLv === 2 ? 7 : 5) + (b.dohyoA ? 3 : 0);
               mult += dAdd;
+              dohyoAdd = dAdd;
               addPopup(b.x, H - 118, `${L('土俵', '土俵', 'SUMO')} +x${dAdd}`, '#5c3419');
             }
             const njAdd = b.nudgeT > 0 && soloExtras() ? NUDGE_JP[upg('nudgeCap')] || 0 : 0;
@@ -19854,6 +19982,10 @@
             b.recycleUsed = (b.recycleUsed || 0) + 1;
             b.hasRecycle = b.recycleLeft > 0;
             b.val = Math.min(9999, b.val + addB);
+            if (b.recycleId !== undefined && !run.vs) { // 返魂彈簧救回來的：還沒算給別的零件的幣值都算它的
+              const src = b.src || (b.src = {}), used = Object.values(src).reduce((a, v) => a + v, 0);
+              src[b.recycleId] = (src[b.recycleId] || 0) + Math.max(addB, b.val - used);
+            }
             b.inPlay = false;
             b.chuteDist = 0;
             b.launchPower = 0.45 + simRand() * 0.35;
@@ -19921,6 +20053,7 @@
           if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
           const vsHad = run.vs ? run.vs.roundCash[run.vs.ctx] : 0;
           addRunCash(earned);
+          payLand(b, earned, mult, dohyoAdd);
           if (run.vs) vsReviewMoney(run.vs.ctx, 'pocket', run.vs.roundCash[run.vs.ctx] - vsHad);
           // 惠比壽釣針：補中央大當與兩側邊袋之間那兩個沒人要的袋
           if (hasRelic('ebisu_hook') && (slotIdx === 1 || slotIdx === 3)) {
@@ -19944,7 +20077,7 @@
             sfxBrassPin(6);
           }
           if (!run.vs) (run.pockets || (run.pockets = [0, 0, 0, 0, 0]))[slotIdx] += 1;
-          spawnLanding(slotIdx, earned, mult, b.nudged && slotIdx >= 1 && slotIdx <= 3);
+          spawnLanding(slotIdx, earned, mult, b.nudged && slotIdx >= 1 && slotIdx <= 3, { val: b.val, n: run.vs ? 0 : b.chainN || 0 });
           spawnSpark(b.x, H - 48, '#c9973b', 10);
           if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
           run.balls.splice(i, 1);
@@ -19956,7 +20089,11 @@
           }
           updatePlayHUD();
           // 這一波最後一顆：先讓落袋特效演完再跳過波補給（以前同一刻就跳出來，把特效整個蓋掉）
-          if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) run.waveHold = chained ? CHAIN_SHOW + 0.1 : slotIdx === 2 || (run.patron && run.patron.done) ? 1.15 : 0.85;
+          if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) {
+            run.waveHold = chained || slotIdx === 2 || (run.patron && run.patron.done) ? 1.15 : 0.85;
+            const best = payBest(); // 落袋數字演完，再亮出這一波最賺的零件
+            if (best) { run.bestShow = { ...best, t: -run.waveHold }; run.waveHold += BEST_SHOW; }
+          }
           else checkWaveAdvance();
           if (run && !run.inDraft) runKeep();
         }
@@ -20827,6 +20964,7 @@
     const popFrom = run.popups.length - 26; // 多球時一次會冒六七十個字，又擠又慢：只畫最新的，久留的提示照畫
     run.popups.forEach((pp, i) => {
       if (i < popFrom && pp.life <= 36) return;
+      if (popupUnderSum(pp)) return; // 會壓到落袋大數字的，改由 drawLandingText 往上疊
       ctx.save();
       ctx.globalAlpha = Math.min(1, pp.life / 18);
       ctx.font = '900 15px "Noto Serif TC", serif';
@@ -20843,6 +20981,7 @@
     drawLandingText(ctx);
     drawChain(ctx);
     drawPayoff(ctx);
+    drawBestPart(ctx);
     if (run.vs) drawVsShow(ctx);
 
     // Live On-Board Combo Stamp
@@ -22189,6 +22328,7 @@
       get authSession() { return authSession; },
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
+      payBest, spawnLanding, landShown, landNote,
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
