@@ -1737,7 +1737,7 @@
     const evalRes = evaluateBoard();
     const { H, V, adj, hasEdges, singleLoop, loopIssue, enclosedCells, enclosedCats, trappedCats, solved, spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken, talismanOk, talismanTotal, statusText, statusClass } = evalRes;
     statusPill.textContent = statusText;
-    statusPill.className = `status-pill ${statusClass}`;
+    statusPill.className = `status-pill ${statusClass}${isBlindCast() ? '' : ' is-dup'}`; // 有下面那排進度時就不重複
     const castOk = !isWon && (!isDrill() || drillGoalMet());
     castBtn.classList.toggle('loop-ready', hasEdges && singleLoop && castOk);
     const blind = isBlindCast();
@@ -5890,7 +5890,6 @@
     updateHomeCatAway();
     renderHomeTrophies();
     updateHomeOmikujiBtn();
-    if (homeCaseCat) homeCaseCat.classList.toggle('second-key-glow', clearedSet.size >= 30 || !!(meta.endless && meta.endless.run));
     renderHomeFurniture();
     syncSumimaruAccessories();
     homeZukanBtn.classList.toggle('has-claim', anyChapterClaimable());
@@ -6364,10 +6363,36 @@
     return said.replace(/([，。！？、…」])(?=[^，。！？、…」：）])/g, '$1\u200b');
   }
 
+  /** 泡泡一次最多兩行：長台詞照句子拆成幾頁 */
+  function catPages(said) {
+    const latin = window.KekkaiI18n && window.KekkaiI18n.lang === 'en';
+    const parts = said.match(latin ? /.+?[.!?…]+[\x22”]?(?:\s+|$)|.+$/g : /[^。！？]+[。！？\u200b]*(?:……)?\u200b?|[。！？…\u200b]+/g) || [said];
+    const pages = [];
+    parts.forEach((s) => {
+      const last = pages.length - 1;
+      if (last >= 0 && (pages[last] + s).replace(/\u200b/g, '').length <= (latin ? 44 : 22)) pages[last] += s;
+      else pages.push(s);
+    });
+    return pages;
+  }
+  const CAT_PAGE_MS = 2800;
+  let homeCatPageTimer = null;
+
   /** replies：[{ t: 玩家的回話, then: 墨丸接的話或要做的事 }]，最多兩個 */
   function showHomeCatLine(line, replies = null) {
     if (!homeCatBubble || !line || isCatAway) return;
-    homeCatBubble.textContent = catSpeech(personalizeCatText(line));
+    if (!window.KekkaiI18n && document.readyState === 'loading') { // 翻譯檔排在後面載入，開場第一句要等它
+      document.addEventListener('DOMContentLoaded', () => showHomeCatLine(line, replies), { once: true });
+      return;
+    }
+    const said = catSpeech(personalizeCatText(line));
+    const pages = replies ? [said] : catPages(said);
+    const turnPage = (i) => {
+      homeCatBubble.textContent = pages[i];
+      if (pages[i + 1]) homeCatPageTimer = setTimeout(() => turnPage(i + 1), CAT_PAGE_MS);
+    };
+    clearTimeout(homeCatPageTimer);
+    turnPage(0);
     homeCatBubble.classList.toggle('has-replies', !!replies);
     if (replies) {
       const row = document.createElement('span');
@@ -6402,7 +6427,7 @@
     clearTimeout(homeCatBubbleTimer);
     homeCatBubbleTimer = setTimeout(() => {
       homeCatBubble.classList.add('is-faded');
-    }, replies ? 14000 : 8000);
+    }, replies ? 14000 : Math.max(8000, pages.length * CAT_PAGE_MS + 2500));
   }
 
   const CAT_ACC_LINES = {
@@ -6555,37 +6580,53 @@
       ]
     }
   };
+  const CAT_GIFT_LINES = { eave: '「屋簷上撿的。收著。」', fish: '「魚街撿的。收著。」', shrine: '「神社撿的。收著。」' };
   let pendingCatGiftBonus = 0;
   let pendingCatGiftId = '';
   let isCatAway = false;
+  let catBackTimer = null;
+  const CAT_BACK_MS = 5000; // 出門後多久自己回來
   let catAwayChecked = false;
   let catHuffClassTimer = null;
 
+  let catDiaryPick = '';
+  /** 十二格：收到的放插畫，沒收到的放要餵的點心；點一格在下面看內容 */
   function renderCatDiary() {
     if (!catDiaryList || !catDiaryCount) return;
-    const owned = (meta.cat && Array.isArray(meta.cat.diary)) ? meta.cat.diary : [];
-    const list = CAT_EGG_NOW.has('diary') && !owned.length ? ['eave_catnip_0', 'fish_catnip_0', 'shrine_dango_0'] : owned;
-    catDiaryCount.textContent = `${list.length}／12`;
-    if (!list.length) {
-      catDiaryList.innerHTML = `<div class="cat-diary-empty">${window.KekkaiI18n ? window.KekkaiI18n.tr('還沒收過墨丸的巡街見聞。點櫃頂的紅包袱看看牠去了哪裡。') : '還沒收過墨丸的巡街見聞。點櫃頂的紅包袱看看牠去了哪裡。'}</div>`;
-      return;
-    }
-    const items = [];
-    list.slice().reverse().forEach((id) => {
-      const [spot, snack, idxStr] = id.split('_');
-      const idx = Number(idxStr) || 0;
-      const note = CAT_PATROL_NOTES[spot] && CAT_PATROL_NOTES[spot][snack] && CAT_PATROL_NOTES[spot][snack][idx];
-      if (!note) return;
-      const lbl = CAT_PATROL_LABEL[spot] || '屋簷';
-      const trLbl = window.KekkaiI18n ? window.KekkaiI18n.tr(lbl) : lbl;
-      const trNote = window.KekkaiI18n ? window.KekkaiI18n.tr(note) : note;
-      items.push(`<div class="cat-diary-item"><div class="cat-diary-top"><img class="cat-diary-thumb" src="assets/ink/patrol_${spot}.webp" alt="" /><span class="cat-diary-tag">${trLbl}</span></div><p class="cat-diary-txt">${trNote}</p></div>`);
+    const tr = (t) => (window.KekkaiI18n ? window.KekkaiI18n.tr(t) || t : t);
+    const saved = (meta.cat && Array.isArray(meta.cat.diary)) ? meta.cat.diary : [];
+    const owned = CAT_EGG_NOW.has('diary') && !saved.length ? ['eave_catnip_0', 'fish_catnip_0', 'shrine_dango_0'] : saved;
+    const pick = catDiaryPick || owned[owned.length - 1] || 'eave_dango_0';
+    catDiaryCount.textContent = `${owned.length}／12`;
+    const rows = Object.keys(CAT_PATROL_NOTES).map((spot) => {
+      const cells = CAT_SNACKS.flatMap((snack) => CAT_PATROL_NOTES[spot][snack.id].map((_, i) => {
+        const id = `${spot}_${snack.id}_${i}`;
+        const has = owned.includes(id);
+        return `<button type="button" class="cat-diary-cell${id === pick ? ' is-on' : ''}" data-note="${id}" aria-label="${tr(CAT_PATROL_LABEL[spot])}">${has
+          ? `<img class="is-pic" src="assets/ink/patrol_${spot}.webp" alt="" />`
+          : `<img src="assets/sumi_icons/${snack.id}.png" alt="" />`}</button>`;
+      })).join('');
+      return `<div class="cat-diary-row"><span>${tr(CAT_PATROL_LABEL[spot])}</span>${cells}</div>`;
+    }).join('');
+    const [spot, snackId, idx] = pick.split('_');
+    const snackName = CAT_SNACKS.find((x) => x.id === snackId).name;
+    const note = owned.includes(pick) ? CAT_PATROL_NOTES[spot][snackId][Number(idx)] : `餵${snackName}，再讓墨丸去${CAT_PATROL_LABEL[spot]}。`;
+    catDiaryList.innerHTML = `${rows}<p class="cat-diary-txt"></p>`;
+    catDiaryList.querySelector('.cat-diary-txt').textContent = tr(note);
+  }
+  if (catDiaryList) {
+    catDiaryList.addEventListener('click', (e) => {
+      const cell = e.target.closest('[data-note]');
+      if (!cell) return;
+      catDiaryPick = cell.dataset.note;
+      renderCatDiary();
+      if (Audio && Audio.playSafe) Audio.playSafe();
     });
-    catDiaryList.innerHTML = items.join('');
   }
 
   function openCatDiary() {
     if (!catDiaryOverlay) return;
+    catDiaryPick = '';
     renderCatDiary();
     catDiaryOverlay.classList.add('open');
   }
@@ -6602,7 +6643,7 @@
 
   function updateHomeCatGift() {
     if (!homeCatGift) return;
-    const show = !meta.cat || meta.cat.giftDate !== getTodayKey() || CAT_EGG_NOW.has('gift');
+    const show = !isCatAway && !homeCaseCat.querySelector('.cat-carry') && (!meta.cat || meta.cat.giftDate !== getTodayKey() || CAT_EGG_NOW.has('gift'));
     homeCatGift.classList.toggle('hidden', !show);
   }
 
@@ -6621,25 +6662,47 @@
     meta.cat.lastHomeAt = Date.now();
     homeCaseCat.classList.toggle('is-away', isCatAway);
     homeCatAway.classList.toggle('hidden', !isCatAway);
-    if (isCatAway && homeCatBubble) homeCatBubble.classList.add('hidden');
+    if (isCatAway) {
+      if (homeCatBubble) homeCatBubble.classList.add('hidden');
+      updateHomeCatGift(); // 包袱在牠嘴上，櫃頂先不放
+      if (!catBackTimer) catBackTimer = setTimeout(() => catComeBack(false), CAT_BACK_MS);
+    }
+  }
+
+  /** 墨丸回來：有包袱就叼著，跳上櫃頂才開口。rung＝被搖鈴叫回來 */
+  function catComeBack(rung) {
+    clearTimeout(catBackTimer);
+    catBackTimer = null;
+    if (!isCatAway || !homeCaseCat) return;
+    isCatAway = false;
+    homeCaseCat.classList.remove('is-away', 'hop', 'tilt', 'puff');
+    if (homeCatAway) homeCatAway.classList.add('hidden');
+    const hasGift = !!homeCatGift && meta.cat.giftDate !== getTodayKey();
+    if (hasGift) {
+      const carry = document.createElement('span');
+      carry.className = 'cat-carry';
+      carry.appendChild(homeCatGift.querySelector('svg').cloneNode(true));
+      homeCaseCat.appendChild(carry);
+      setTimeout(() => { carry.remove(); updateHomeCatGift(); }, 3200);
+    }
+    if (homeScreen.classList.contains('hidden')) return; // 已經進關卡，安靜回來就好
+    if (rung && Audio && Audio.playHint) Audio.playHint();
+    if (rung && Audio && Audio.playMew) Audio.playMew('head');
+    setSumimaruMood('curious', 1200, 'home');
+    const say = () => showHomeCatLine(rung ? '「……叫什麼叫，本貓本來就打算回來了。」' : hasGift ? '「回來了。這個給你。」' : '「回來了。」');
+    // 正在跳就等落地；一直等不到就原地說
+    const land = (tries) => {
+      homeCatEndHold();
+      if (homeCatPerform('talk', { ms: 5000, say })) return;
+      if (tries > 0) setTimeout(() => land(tries - 1), 300); else say();
+    };
+    land(8);
   }
 
   if (homeCatBellBtn) {
     homeCatBellBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (!isCatAway) return;
-      isCatAway = false;
-      if (homeCaseCat) {
-        homeCaseCat.classList.remove('is-away');
-        homeCaseCat.classList.remove('hop', 'tilt', 'puff');
-        void homeCaseCat.offsetWidth;
-        homeCaseCat.classList.add('hop');
-      }
-      if (homeCatAway) homeCatAway.classList.add('hidden');
-      if (Audio && Audio.playHint) Audio.playHint();
-      if (Audio && Audio.playMew) Audio.playMew('head');
-      setSumimaruMood('curious', 1200, 'home');
-      showHomeCatLine('「……叫什麼叫，本貓本來就打算回來了。」');
+      catComeBack(true);
     });
   }
 
@@ -6651,7 +6714,10 @@
       const spot = meta.cat.patrolSpot || 'eave';
       const snack = meta.cat.favSnack || 'catnip';
       const notes = (CAT_PATROL_NOTES[spot] && CAT_PATROL_NOTES[spot][snack]) || CAT_PATROL_NOTES.eave.catnip;
-      const idx = Math.floor(Math.random() * notes.length);
+      // 沒收過的見聞先給
+      const got = Array.isArray(meta.cat.diary) ? meta.cat.diary : [];
+      const fresh = notes.map((_, i) => i).filter((i) => !got.includes(`${spot}_${snack}_${i}`));
+      const idx = fresh.length ? pickOne(fresh) : Math.floor(Math.random() * notes.length);
       pendingCatGiftId = `${spot}_${snack}_${idx}`;
       pendingCatGiftBonus = 12 + Math.floor(Math.random() * 9);
       if (catGiftOverlay && catGiftBody && catGiftReward) {
@@ -6676,6 +6742,7 @@
     const bonus = pendingCatGiftBonus || (12 + Math.floor(Math.random() * 9));
     pendingCatGiftBonus = 0;
     meta.cat.giftDate = getTodayKey();
+    const giftSpot = pendingCatGiftId.split('_')[0];
     if (pendingCatGiftId) {
       if (!Array.isArray(meta.cat.diary)) meta.cat.diary = [];
       if (!meta.cat.diary.includes(pendingCatGiftId)) meta.cat.diary.push(pendingCatGiftId);
@@ -6689,7 +6756,7 @@
     updateHomeUI();
     if (Audio && Audio.playHint) Audio.playHint();
     setSumimaruMood('happy', 1200, 'home');
-    showHomeCatLine('「巷口撿的。收著。」');
+    showHomeCatLine(CAT_GIFT_LINES[giftSpot] || CAT_GIFT_LINES.eave);
   }
 
   if (catGiftSpots) {
@@ -6935,7 +7002,10 @@
       }
       if (!timeGreetingShown) {
         timeGreetingShown = true;
-        showHomeCatLine(getHolidayGreetingLine() || getTimeGreetingLine());
+        const holiday = getHolidayGreetingLine();
+        const hour = new Date().getHours();
+        // 「今晚…」的節日台詞只在晚上說
+        showHomeCatLine(holiday && (!holiday.includes('今晚') || hour >= 17 || hour <= 4) ? holiday : getTimeGreetingLine());
         return;
       }
       const now = new Date();
@@ -9875,10 +9945,10 @@
         return true;
       }
       if (kind === 'talk') {
-        // 有話要說：在櫃子裡就先跳上來（泡泡才不會蓋住按鈕），睡著就醒
+        // 有話要說：先跳到櫃頂左邊（泡泡放右邊牆面，不蓋按鈕、妖怪和籤），睡著就醒
         if (state === 'hold') return false;
         const h = { pose: 'idle', ms: opts.ms, cls: 'is-talking', onStart: opts.say };
-        if (SHELVES[platform]) arcThen(spotX('ground'), 0, 'ground', 52, 0.64, h);
+        if (platform !== 'ground' || x > m.sw * 0.12) arcThen(spotX('ground', 0.13), 0, 'ground', 52, 0.64, h);
         else { clearHold(); pendingAction = null; goHold(h, performance.now()); }
         return true;
       }
@@ -9957,9 +10027,9 @@
         const lowerKey = el === homeDailyBtn ? 'shelf_mode' : 'shelf_tabs';
         const toY = shelfY(lowerKey);
         if (toY === null) return false;
-        // 急件：趴在今天那隻妖怪前面；抽屜：坐在圖示左邊
+        // 急件：趴在今天那隻妖怪前面；抽屜：坐在圖示右邊的空位
         const ratio = el === homeDailyBtn ? SHELVES.shelf_mode.spots[0]
-          : (er.left + er.width * 0.12 - stage.getBoundingClientRect().left) / m.sw;
+          : (er.right + 2 - stage.getBoundingClientRect().left) / m.sw;
         const pos = { toX: spotX(lowerKey, ratio), toY };
         const ms = opts.ms || 16000;
         const onTap = () => homeCatEndHold();
@@ -10154,7 +10224,7 @@
         const bh = homeCatBubble.offsetHeight || 48;
         const headCenterX = x + cw * (dir === 1 ? 0.38 : 0.62);
         const catTopFromBottom = -y + ch;
-        const aside = y <= 14 && catTopFromBottom + bh + 34 > sh; // 上面放不下，改放身旁（沒有尖角）
+        const aside = y <= 14; // 在櫃頂以上：放身旁的牆面，才不會蓋住月亮窗裡的妖怪
         homeCatBubble.classList.toggle('is-aside', aside);
         let bLeft;
         let bBottom;
@@ -10162,12 +10232,12 @@
           bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
           bBottom = catTopFromBottom + 16;
         } else if (aside) {
-          // 若在上方會頂出舞台（遮到標題），改放墨丸身旁
           const placeLeft = x + cw * 0.5 > sw * 0.5;
+          homeCatBubble.classList.toggle('on-left', placeLeft);
           bLeft = placeLeft
-            ? Math.max(6, x - bw - 8)
-            : Math.min(sw - bw - 6, x + cw + 8);
-          bBottom = Math.max(10, Math.min(sh - bh - 4, catTopFromBottom - bh * 0.65));
+            ? Math.max(6, x - bw - 14)
+            : Math.min(sw - bw - 6, x + cw + 14);
+          bBottom = Math.max(4, Math.min(sh - bh - 4, (homeCatBubble.classList.contains('has-replies') || window.innerHeight <= 700 ? 4 : 36) - Math.min(0, y)));
         } else {
           bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
           bBottom = Math.max(4, Math.min(sh - bh - 4, catTopFromBottom + 16));
@@ -10576,8 +10646,10 @@
     const add = (id, q, go, then) => { if (!catSaid.has(id)) out.push({ id, q, go, then }); };
     const run = meta.endless.run;
     const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
-    if (homeZukanBtn.classList.contains('has-claim')) add('claim', '「圖鑑有勾玉沒領。放著會長灰塵。」', '去領', () => homeZukanBtn.click());
-    if (dailyUnlocked() && weekClaimable()) add('week', '「這週的朱印集滿了。去領。」', '去領', () => homeStampBtn.click());
+    // 已經坐過去提醒的，就不再用嘴催同一件事
+    const pointed = (btn) => Object.keys(catPointShown).some((k) => k.endsWith(`:${btn.id}:claim`));
+    if (homeZukanBtn.classList.contains('has-claim') && !pointed(homeZukanBtn)) add('claim', '「圖鑑有勾玉沒領。放著會長灰塵。」', '去領', () => homeZukanBtn.click());
+    if (dailyUnlocked() && weekClaimable() && !pointed(homeStampBtn)) add('week', '「這週的朱印集滿了。去領。」', '去領', () => homeStampBtn.click());
     if (nightUnlocked() && run && run.phase !== 'dead') add('run', '「夜巡走到一半。燈還亮著。」', '回去巡', () => homeEndlessBtn.click());
     if (dailyUnlocked() && meta.daily.lastDate !== getTodayKey()) add('daily', '「今天的急件還沒蓋印。」', '去蓋', () => homeDailyBtn.click());
     if (nextIdx !== -1) {
