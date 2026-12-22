@@ -5673,3 +5673,47 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 @media (max-width: 380px) { .hub-guests { right: 54px; } .hub-guests button { width: 36px; height: 43px; margin-left: -9px; } }
 @keyframes guestPop { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .patron-seat.talk canvas, .guest-say.pop { animation: none; } }
+
+/* ===== 過關結算：錢包、劃債、下一關（2026-12-22） ===== */
+.end-purse { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; align-items: center; gap: 6px; padding: 4px 10px; color: #f0d078; font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; background: #160e0a; border: 2px solid #5a3a12; border-radius: 3px; }
+.end-purse canvas { width: 26px; height: 18px; }
+.end-purse.ingot-hit { animation: ingotHit 0.32s ease-out; }
+.end-debt { display: flex; align-items: baseline; gap: 8px; margin: 2px 12px 0; font-size: 16px; font-weight: 900; color: #6b5139; }
+.end-debt.hidden { display: none; }
+.end-debt b { position: relative; font-size: 22px; color: #241912; font-variant-numeric: tabular-nums; }
+.end-debt b::after { content: ''; position: absolute; left: -5px; right: -5px; top: 50%; height: 4px; background: #a5332a; transform: rotate(-4deg) scaleX(0); transform-origin: left center; }
+.end-debt.paid b { color: #8a7560; }
+.end-debt.paid b::after { transform: rotate(-4deg) scaleX(1); transition: transform 0.22s cubic-bezier(0.3, 0.9, 0.4, 1); }
+.end-debt em { margin-left: auto; font-style: normal; }
+.end-debt.paid em { color: #a5332a; }
+#endFeat.fresh { cursor: pointer; }
+.show-tray.tight { padding-top: 10px; }
+.show-tray.tight .draft-sign { margin-bottom: 12px; }
+.show-tray.tight .end-scene { aspect-ratio: 800 / 190; }
+.show-tray.tight .show-actions { gap: 8px; margin-top: 11px; }
+.show-tray.tight .show-btn { min-height: 44px; }
+.show-tray.tighter .end-say { display: none; }
+@media (max-width: 370px) { .end-purse { top: 7px; right: 7px; padding: 2px 7px; font-size: 14px; } .end-purse canvas { width: 20px; height: 14px; } }
+
+/* ===== 暖簾轉場 ===== */
+.noren-wipe { position: fixed; inset: 0; z-index: 990; overflow: hidden; }
+.noren-wipe.hidden { display: none; }
+.nw-half { position: absolute; top: 0; bottom: 0; width: 50.2%; display: flex; background: #a82b24; border-bottom: 10px solid #160e0a; transform: scaleX(0); transition: transform 0.3s cubic-bezier(0.5, 0, 0.7, 1); }
+.nw-half.l { left: 0; transform-origin: left center; }
+.nw-half.r { right: 0; transform-origin: right center; }
+.nw-half i { flex: 1; border-right: 3px solid #160e0a; }
+.nw-half.r i:last-of-type { border-right: 0; }
+.nw-half b { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: min(34vw, 170px); font-weight: 900; line-height: 1; color: #f7ebd2; }
+.nw-rod { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: #6e3f24; border-bottom: 3px solid #160e0a; }
+.noren-wipe.shut .nw-half { transform: scaleX(1); }
+.noren-wipe.still .nw-half { transition: none; }
+.noren-wipe.open .nw-half { transition: transform 0.38s cubic-bezier(0.3, 0, 0.3, 1); }
+
+/* ===== 開場店門口 ===== */
+.title-screen { position: fixed; inset: 0; z-index: 980; display: flex; justify-content: center; width: 100%; padding: 0; background: #17110d; border: 0; border-radius: 0; cursor: pointer; }
+.title-screen.hidden { display: none; }
+.title-screen canvas { width: 100%; height: 100%; object-fit: contain; }
+.title-tip { position: absolute; left: 0; right: 0; bottom: calc(5% + env(safe-area-inset-bottom, 0px)); text-align: center; font-family: var(--font-display); font-size: 21px; font-weight: 900; color: #f7ebd2; animation: titleTip 1.6s ease-in-out infinite; }
+.title-tip.hidden { display: none; }
+@keyframes titleTip { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .title-tip { animation: none; } .end-debt.paid b::after { transition: none; } }
