@@ -12685,7 +12685,15 @@
   // ---- 動手做的遮罩：只亮要按的地方，按得到；做到了自動換下一步（第一關三步、注連連動）----
   const coachMask = document.getElementById('coachMask');
   const cmEl = id => document.getElementById(id);
-  let coachMaskKey = '';
+  let coachMaskKey = '', coachPartKey = '', coachPartT = 0;
+  function coachPartDemo(k) {
+    if (k && k === coachPartKey) { if (performance.now() - coachPartT > 2200) tourMark(`part:${k}`); return; } // 演完一輪才算講過，之後不再掛紙條
+    if (k === coachPartKey) return;
+    coachPartKey = k; coachPartT = performance.now();
+    const box = cmEl('coachMaskPart');
+    box.innerHTML = k ? `<canvas class="part-demo" width="264" height="176"></canvas><span><b>${escHtml(T(PARTS[k], 'name'))}</b><small>${escHtml(L(...PART_SHORT[k]))}</small></span>` : '';
+    if (k) playTipDemo((c, t) => drawPartDemo(c, k, t), box.querySelector('.part-demo'));
+  }
   function pegsRect(list) { // 盤面座標換成螢幕座標
     const r = canvas.getBoundingClientRect(), kx = r.width / canvas.width, ky = r.height / H, pad = 12;
     const x0 = Math.min(...list.map(p => p.x - p.r)) - pad, x1 = Math.max(...list.map(p => p.x + p.r)) + pad;
@@ -12703,8 +12711,9 @@
     if (run.coachStep === 2) {
       if (!tourSeen('wave')) return null; // 先講帳單變高，再教裝零件
       const hole = run.pegs.find(p => p.type === 'empty') || run.pegs.find(p => p.type === 'basic');
-      if (run.coachPicked && hole && (run.inventory[run.selectedPeg] || 0) > 0) return { tag, rect: pegsRect([hole]), title: L('點發亮的孔，裝上去', '光る穴を押して付ける', 'Tap the lit hole to place it'), body: '' };
-      return { tag, rect: pegShop.getBoundingClientRect(), title: L('先選一個零件', 'まず部品を選ぶ', 'Pick a part first'), body: '' };
+      const part = PARTS[run.selectedPeg] && (run.inventory[run.selectedPeg] || 0) > 0 ? run.selectedPeg : ''; // 卡片裡演選到的那一種，點別的就換
+      if (run.coachPicked && hole && (run.inventory[run.selectedPeg] || 0) > 0) return { tag, rect: pegsRect([hole]), title: L('點發亮的孔，裝上去', '光る穴を押して付ける', 'Tap the lit hole to place it'), body: '', part };
+      return { tag, rect: pegShop.getBoundingClientRect(), title: L('先選一個零件', 'まず部品を選ぶ', 'Pick a part first'), body: '', part };
     }
     if (run.coachStep === 3) {
       const p = coachStarPeg();
@@ -12724,6 +12733,7 @@
     const st = coachMaskStep();
     coachMask.classList.toggle('hidden', !st);
     gameView.classList.toggle('coach-masking', !!st || !!(run && run.coachStep));
+    coachPartDemo((st && st.part) || '');
     if (!st) { coachMaskKey = ''; return; }
     const key = st.tag + st.title;
     if (key !== coachMaskKey) {
@@ -13289,6 +13299,29 @@
     });
   }
 
+  // 新手第一波：盤面上先裝好的零件，第一次被撞到就在旁邊掛一張小紙籤講它做什麼。每種一次，不擋操作
+  const HIT_SAY_LIFE = 170;
+  function firstHitSay(p) {
+    const k = p.type, sh = PART_SHORT[k], said = run.hitSaid || (run.hitSaid = []);
+    if (!sh || said.includes(k)) return;
+    said.push(k);
+    run.popups.forEach(pp => { if (pp.hold) pp.life = Math.min(pp.life, 12); }); // 一次只留一張
+    run.popups.push({ x: p.x, y: p.y + 46, vx: 0, hold: 1, text: `${T(PARTS[k], 'name')} ${L(...sh)}`, color: '#241912', life: HIT_SAY_LIFE });
+  }
+  function drawHitSay(ctx, pp) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, pp.life / 18);
+    ctx.font = '900 21px "Noto Serif TC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const w = ctx.measureText(pp.text).width + 22, x = Math.max(w / 2 + 26, Math.min(CHUTE_X - w / 2 - 8, pp.x));
+    ctx.fillStyle = '#f7ebd2'; ctx.strokeStyle = '#160e0a'; ctx.lineWidth = 2;
+    ctx.fillRect(x - w / 2, pp.y - 17, w, 34);
+    ctx.strokeRect(x - w / 2, pp.y - 17, w, 34);
+    ctx.fillStyle = pp.color;
+    ctx.fillText(pp.text, x, pp.y + 1);
+    ctx.restore();
+  }
   function addPopup(x, y, text, color) {
     run.popups.push({
       x, y: y - 24,
@@ -19151,6 +19184,7 @@
 
           p.flash = 10;
           if (p.type === 'split') p.spinVel = 15;
+          if (run.coachStep === 1 && !run.vs) firstHitSay(p);
           b.combos += 1;
           if (b.combos === 10 || b.combos === 15 || b.combos === 20) {
             run.slowMoTimer = Math.max(run.slowMoTimer || 0, 0.24);
@@ -20841,7 +20875,7 @@
     run.particles = run.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
     run.coins = run.coins.filter(cn => { cn.vy += 760 * dt; cn.x += cn.vx * dt; cn.y += cn.vy * dt; cn.rot += cn.rotV * dt; cn.life -= dt; return cn.life > 0; });
     run.pillars = run.pillars.filter(pl => { pl.life -= dt * 1.9; return pl.life > 0; });
-    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
+    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; if (!pp.hold) pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
     stepLandings(dt);
     if (run.shake > 0) run.shake = Math.max(0, run.shake - 0.5);
   }
@@ -21689,6 +21723,7 @@
 
     const popFrom = run.popups.length - 26; // 多球時一次會冒六七十個字，又擠又慢：只畫最新的，久留的提示照畫
     run.popups.forEach((pp, i) => {
+      if (pp.hold) return; // 紙籤最後畫，數字才不會壓在上面
       if (i < popFrom && pp.life <= 36) return;
       if (popupUnderSum(pp)) return; // 會壓到落袋大數字的，改由 drawLandingText 往上疊
       ctx.save();
@@ -21703,6 +21738,7 @@
       ctx.restore();
     });
 
+    run.popups.forEach(pp => { if (pp.hold) drawHitSay(ctx, pp); });
     if (!run.vs) { drawMoveLes(ctx); }
     drawSlams(ctx);
     drawLandingText(ctx);
