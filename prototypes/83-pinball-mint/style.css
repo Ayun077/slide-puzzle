@@ -4122,13 +4122,6 @@ html[data-lang="en"] .radio-grille h2 { letter-spacing: 0.03em; text-indent: 0; 
   .radio-dial { height: 58px; margin-top: 10px; } .radio-dial .lang-pill { padding-top: 15px; } .radio-knobs { margin-top: 9px; } .radio-switches { margin-top: 1px; padding-top: 6px; }
   .radio-slips { margin-top: 21px; gap: 7px; } .radio-slip { min-height: 44px; } .radio-tray .show-actions { margin-top: 12px; } .radio-tray .show-btn { min-height: 44px; }
 }
-@media (max-height: 640px) { /* 很矮的手機：名札與帳號並排 */
-  .radio-slips:has(#accountBtn:not(.hidden)) { grid-template-columns: 1fr 1fr; }
-  .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { gap: 8px; padding: 0 9px; }
-  #musicMenuBtn { grid-column: 1 / -1; }
-  .radio-slips:has(#accountBtn:not(.hidden)) #openNameFromSetBtn em, #accountBtn:not(.linked) b, #accountBtn.linked em { display: none; }
-  .radio-slip b { font-size: 15px; }
-}
 @media (prefers-reduced-motion: reduce) { .dial-needle, .lever i::after { transition: none; } }
 
 /* ===== 排行：番付（v176） =====
@@ -5825,3 +5818,25 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 @media (max-height: 739px) { .game-view .tray-strip.own-row .tray-left { min-width: 68px; } .game-view .tray-strip.own-row .nudge-name { display: none; } }
 @media (max-width: 400px) { .tix-seals { gap: 4px; } html[data-lang="en"] .tix-seals i { width: 27px; height: 27px; font-size: 14px; } }
 @media (max-width: 375px) { .tix-row { grid-template-columns: 78px minmax(0, 1fr) 76px; } .tix-row::before, .tix-row::after { right: 69px; } }
+
+/* ===== 盤面放大、設定收成一台收音機（v271，2026-12-22）===== */
+@media (max-width: 480px) {
+  .parlor-stage:has(#gameView:not(.hidden)) { padding-left: 3px; padding-right: 3px; }
+  .parlor-stage:has(#gameView:not(.hidden)) .cabinet { padding-left: 3px; padding-right: 3px; }
+  .game-view .playfield-bezel { gap: 1px; } .game-view .playfield-bezel #mintCanvas { max-width: calc(100% - 28px); }
+  .game-view .nudge-btn, .game-view .nudge-btn.live, .game-view .nudge-btn.aim, .game-view .nudge-btn:disabled { width: 13px; }
+  .game-view .nudge-btn::after { width: 28px; } .game-view .nudge-btn.left::after { left: -9px; } .game-view .nudge-btn.right::after { right: -9px; }
+  .game-view .mech-hud, .game-view .mech-drawer, .game-view .tray-strip { margin-left: 6px; margin-right: 6px; }
+}
+/* 三顆琴鍵：換曲、改名、帳號；最底下是清空存檔與完成 */
+.radio-slips, .radio-slips:has(#accountBtn:not(.hidden)) { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: 11px; border: 2px solid #160e0a; border-radius: 4px; background: #160e0a; overflow: hidden; }
+.radio-slip, .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { flex-direction: column; justify-content: center; gap: 1px; min-height: 76px; padding: 6px 4px 9px; text-align: center; background: #f0dfba; border: 0; border-radius: 0 0 4px 4px; box-shadow: inset 0 -5px 0 #c9ad78; }
+.radio-slip + .radio-slip { margin-left: 2px; } #musicMenuBtn { grid-column: auto; }
+.radio-slip:active { transform: none; background: #e3cd9f; box-shadow: inset 0 4px 0 #a98c5a; }
+.radio-slip b { flex: none; max-width: 100%; font-size: 14px; line-height: 1.25; } .radio-slip em { font-size: 14px; line-height: 1.25; }
+.radio .show-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin-top: 12px; padding: 0; }
+.radio .show-actions .show-btn { min-height: 44px; min-width: 0; margin: 0; }
+.radio #resetSaveBtn:not(.armed) { padding: 0 10px; font-size: 14px; color: #d9bd8c; background: none; border-color: transparent; box-shadow: none; }
+@media (max-height: 690px) { .radio-slip, .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { min-height: 66px; padding: 4px 3px 8px; } .radio-slips { margin-top: 8px; } .radio .show-actions { margin-top: 9px; } }
+@media (max-width: 480px) and (max-height: 739px) { .game-view:not(.vs-mode) .playfield-bezel { box-sizing: border-box; padding-bottom: 14px; } }
+#accountBtn em { font-size: 12.5px; white-space: nowrap; letter-spacing: 0; }
