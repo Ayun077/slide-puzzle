@@ -21,6 +21,7 @@ const rank = { mult: 9, split: 8, gold: 7, omikuji: 7, abacus: 6, gong: 6, torii
 api.DRAFT = (picks, run, grant, bill) => {
   const sc = p => p.kind === 'relic' ? 8 : p.kind === 'part' ? rank[p.key] : p.kind === 'passive_pins' ? 6 : 7;
   const p = picks.sort((a, b) => sc(b) - sc(a))[0];
+  if (p.road) run.sect = p.road; // 挑了流派牌就認定，跟遊戲一致
   if (p.kind === 'part') run.inventory[p.key] += p.amt;
   else if (p.kind === 'relic') grant(p.relic.id);
   else if (p.kind === 'passive_pins') run.basicBonus += 4;
