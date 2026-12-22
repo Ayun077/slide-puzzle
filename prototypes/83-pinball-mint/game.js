@@ -10849,7 +10849,7 @@
   const SECT_HOW = {
     split: [['珠子變多', '玉を増やす', 'More balls'], ['分出來的珠子，再撞別的風車就加錢', '分かれた玉が、別の風車に当たると増える', 'Split balls gain value on other pinwheels'], ['每顆分珠', '分かれた玉ごと', 'Per split ball']],
     mult: [['倍率疊高', '倍率を重ねる', 'Stack multipliers'], ['同一顆珠多撞幾面，倍率一路乘上去', '同じ玉が当たるほど、倍率がかけ算', 'Each drum one ball hits multiplies again'], ['一顆珠撞滿', '1玉で全部当てると', 'One ball hits all']],
-    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['每下先存著，有珠進正中央，乘倍率全領', '貯めた分を、中央に入れば倍率ごと受取', 'A center ball pays the bank times the slot'], ['每撞一下存', '1回で貯まる', 'Banked per hit']],
+    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['每下先存著，有珠進正中央，乘倍率全領。沒領到，下一波還留三成', '貯めて、中央に入れば倍率ごと受取。残りは3割、次の波へ', 'A center ball pays the bank times the slot. 30% carries over'], ['每撞一下存', '1回で貯まる', 'Banked per hit']],
     lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['撞一盞，全部提燈一起變亮，越亮給越多', '1つ当てると、全部明るくなり稼ぎも増える', 'Hit one and all heat up. Hotter pays more'], ['撞一下，全部合計多給', '1回で、合計の上がり幅', 'Total raise per hit']],
     omikuji: [['拚大吉', '大吉ねらい', 'Chase great luck'], ['裝 2 支就抽不到凶，越多支越容易大吉', '2本で凶が消え、増やすほど大吉が出る', 'Two remove bad luck. More means more great luck'], ['大吉機率', '大吉の確率', 'Great luck odds']],
     gong: [['全場加值', '全玉を強く', 'Boost every ball'], ['敲響一次，場上每顆珠都加錢，珠子越多越賺', '鳴らすと全玉が増額。玉が多いほど得', 'One ring boosts every ball in play'], ['敲響一次', '1回鳴らすと', 'Per ring']]
@@ -13274,14 +13274,30 @@
     const all = Object.keys(SECTS).map(id => ({ id, n: sectScore(id) })), top = Math.max(...all.map(x => x.n)), best = all.filter(x => x.n === top);
     return { id: best[Math.floor(Math.random() * best.length)].id, n: top };
   }
-  function sectCard(parts, relics) {
-    const lead = sectLead(), s = SECTS[lead.id], roll = Math.random();
+  // 一張流派牌。已經走這派：核心不到 2 個先補核心，夠了就多半補還沒有的搭配；road 記在卡上，挑了就認定那一派
+  function sectCard(id, parts, relics) {
+    const s = SECTS[id], roll = Math.random(), score = sectScore(id);
     const pick = list => list[Math.floor(Math.random() * list.length)];
+    const own = k => (run.inventory[k] || 0) + run.pegs.reduce((a, p) => a + (p.type === k ? p.level || 1 : 0), 0);
     const core = parts.filter(x => s.core.includes(x.key)), mate = parts.filter(x => s.mate.includes(x.key)), rel = relics.filter(x => s.relic.includes(x.relic.id));
-    const list = roll < 0.55 ? core : roll < 0.8 || !rel.length ? mate : rel;
+    const lack = [...mate.filter(x => !own(x.key)), ...rel.filter(x => !relicLv(x.relic.id))];
+    const few = s.core.reduce((a, k) => a + own(k), 0) < 2;
+    const list = roll < (few ? 0.8 : 0.35) ? core : lack.length ? lack : [...mate, ...rel];
     const card = pick(list.length ? list : core);
-    if (card && lead.n > 0) card.sect = lead.id;
+    if (!card) return null;
+    card.road = id;
+    if (score > 0) card.sect = id;
     return card;
+  }
+  // 這次補給的流派牌：還沒選派給兩條不同的路；選了就固定一張，三成機會多一張別派的（可以轉行）
+  const SECT_SWITCH = 0.3;
+  function sectCards(parts, relics) {
+    const mine = SECTS[run.sect] ? run.sect : sectLead().id, out = [sectCard(mine, parts, relics)];
+    if (!SECTS[run.sect] || Math.random() < SECT_SWITCH) {
+      const others = Object.keys(SECTS).filter(x => x !== mine), id = others[Math.floor(Math.random() * others.length)];
+      out.push(sectCard(id, parts.filter(x => x !== out[0]), relics.filter(x => x !== out[0])));
+    }
+    return out.filter(Boolean);
   }
 
   function buildDraftPicks() {
@@ -13321,10 +13337,9 @@
     const count = (hasRelic('golden_ticket') || (upNow().draftSlots || 0) >= 1) ? 4 : 3;
     if (!featureOn('relics')) { unownedRelics.length = 0; upgradeRelics.length = 0; }
     const picks = [];
-    const sect = soloExtras() && !basicOnly ? sectCard(partPool, [...upgradeRelics, ...unownedRelics]) : null;
-    if (sect) picks.push(sect);
-    if (sect && sect.kind === 'relic') {
-      // 相配的就是小物：不再多出一張小物
+    if (soloExtras() && !basicOnly) picks.push(...sectCards(partPool, [...upgradeRelics, ...unownedRelics]));
+    if (picks.some(x => x.kind === 'relic') || picks.length >= count - 1) {
+      // 流派牌已經有小物、或已經佔兩張：不再固定多出一張小物，至少留一張給全隨機
     } else if (upgradeRelics.length > 0 && (unownedRelics.length === 0 || Math.random() < 0.45)) {
       picks.push(upgradeRelics[Math.floor(Math.random() * upgradeRelics.length)]);
     } else if (unownedRelics.length > 0) {
@@ -13452,6 +13467,7 @@
 
   // 拿一張補給。金札份量加倍：零件的 amt 已經乘好，其他種類做兩次
   function applyDraftPick(pk) {
+    if (pk.road) run.sect = pk.road;
     for (let n = pk.gold && pk.kind !== 'part' ? 2 : 1; n > 0; n--) {
       if (pk.kind === 'part') {
         run.inventory[pk.key] = (run.inventory[pk.key] || 0) + (pk.amt || 2);
@@ -18187,7 +18203,9 @@
     run.wrenchLeft = 1 + (run.week ? upNow().wrenchUses || 0 : 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
     if (run.week) run.pegs.forEach(p => { if (p.pulled) p.pulled = false; }); // 名台盤面固定：照舊過波復原
     // 單機：拔掉的細釘和裝在那裡的零件整局都留著，額度也是整局一次、過波不再給（2026-12-17 使用者指定；每波都給的話第 5 波會多 10 個孔，帳單擋不住）
-    run.saisenPot = run.pegs.some(q => q.type === 'saisen' && brB(q)) ? Math.floor((run.saisenPot || 0) / 2) : 0;
+    // 賽錢箱：單機沒領到的留三成到下一波（以前每波歸零，沒進中央就白存，倍率再高也沒用；全留又比別派強太多），★3 乙全留。名台照舊歸零、乙留一半
+    const potKeep = run.pegs.some(q => q.type === 'saisen' && brB(q));
+    run.saisenPot = Math.floor((run.saisenPot || 0) * (soloExtras() ? (potKeep ? 1 : 0.3) : potKeep ? 0.5 : 0));
     run.boardEv = null;
     run.kobanBuff = 0;
     run.nudgesLeft = !playOn('nudge') ? 0 : 2 + (mainCharmVal('rg_bell') || 0) + (upNow().nudgeCap || 0) + relicLv('oni_gawara') + ((run.week && run.week.rule.nudges) || 0);
@@ -19286,7 +19304,7 @@
     omikuji: { a: [['大大吉', '大大吉', 'Super Luck'], ['大吉 ×1.6→×1.9', '大吉 ×1.6→×1.9', 'Best luck ×1.6 → ×1.9']],
       b: [['避凶', '厄除け', 'Warded'], ['不會抽到凶', '凶が出ない', 'No bad luck']] },
     saisen: { a: [['大賽錢', '大賽銭', 'Great Offering'], ['存款 ×1.35', '貯金 ×1.35', 'Savings ×1.35']],
-      b: [['積德', '徳積み', 'Good Deeds'], ['過波留一半', '次の波に半分残る', 'Half carries over']] },
+      b: [['積德', '徳積み', 'Good Deeds'], ['過波時，存款全部留著', '次の波に全額残る', 'All savings carry over']] },
     dohyo: { a: [['大關', '大関', 'Ozeki'], ['大當倍率再 +3', '大当り倍率 さらに+3', 'Jackpot +3 more']],
       b: [['押出', '押し出し', 'Push Out'], ['推的時候幣值 +$30', '押すとき +$30', '+$30 on push']] }
   };
@@ -19308,7 +19326,7 @@
     wrap.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     const row = wrap.querySelector('.bench-row');
     ['a', 'b'].forEach(k => {
-      const [name, fx] = bd[k].map(x => L(...x));
+      const [name, fx] = bd[k].map(x => L(...x)).map((x, i) => (i && k === 'b' && !soloExtras() && peg.type === 'saisen' ? L('過波留一半', '次の波に半分残る', 'Half carries over') : x));
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `bench-part bench-${k}`;
