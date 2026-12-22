@@ -2235,6 +2235,7 @@ func _check_end() -> void:
 		var newly: Array[String] = []
 		var star_gold := 0  # 這次過關拿到的星星獎勵
 		var garden_news := {"grew": false, "ripe": []}  # 菜圃長一階（2026-12-22）
+		var new_seed := {}  # 第一次打倒這關的頭目拿到的種子
 		var grown := ""  # 第一次過主線這關：營地長出的東西（2026-12-01）
 		var landmark := -1  # 這關剛好讓一整區全過：營地蓋好的地標（主題編號）
 		if is_custom:
@@ -2244,6 +2245,7 @@ func _check_end() -> void:
 			var prev_cleared := Unlocks.cleared_count(SaveData.store)
 			var first_clear := not SaveData.is_cleared(proto, level_no)
 			if first_clear and proto == "a" and not (is_daily or is_endless or is_night or is_tower or is_fest):
+				new_seed = Garden.seed_of(level_no)
 				grown = CampGrowth.name_of(CampGrowth.kind_of(level_no))
 				landmark = CampGrowth.landmark_from_clear(SaveData.store.data["cleared"]["a"], level_no)
 			var prev_stars := SaveData.store.stars(proto, level_no)  # 通行證只給新拿到的星星（2026-11-27）
@@ -2345,10 +2347,10 @@ func _check_end() -> void:
 			news.append(tr("營地長出了「%s」！") % tr(grown))
 		if landmark >= 0:
 			news.append(tr("一整區都過了！營地蓋好了「%s」") % tr(String(CampGrowth.LANDMARKS[landmark]["name"])))
-		if not (garden_news["ripe"] as Array).is_empty():
-			news.append(tr("菜圃的%s可以收成了！") % "、".join((garden_news["ripe"] as Array).map(func(c: String) -> String: return tr(String(Garden.find(c)["name"])))))
-		elif bool(garden_news["grew"]):
-			news.append(tr("菜圃長高了一階"))
+		if not new_seed.is_empty():
+			news.append(tr("拿到新種子：%s！") % tr(String(new_seed["name"])))
+		if _garden_line(garden_news) != "":
+			news.append(_garden_line(garden_news))
 		if not newly.is_empty():
 			var unames: Array[String] = []
 			for uk in newly:
@@ -2444,6 +2446,13 @@ func _check_end() -> void:
 		Sfx.play("lose")
 
 
+## 結算時菜圃的一句話（沒有長就空的）
+func _garden_line(g: Dictionary) -> String:
+	if not (g["ripe"] as Array).is_empty():
+		return tr("菜圃的%s可以收成了！") % "、".join((g["ripe"] as Array).map(func(c: String) -> String: return tr(String(Garden.find(c)["name"]))))
+	return tr("菜圃長高了一階") if bool(g["grew"]) else ""
+
+
 ## 每日挑戰過關：第一次完成的成績記錄並上傳（時間不合理就不上傳），顯示分數、名次、連續天數
 func _daily_win() -> void:
 	var date := String(Session.daily["date"])
@@ -2467,9 +2476,12 @@ func _daily_win() -> void:
 		if rec["reward"]:
 			lines.append(tr("連續 %d 天獎勵：撤銷、提示、托盤 +1 各 1 個！") % rec["streak"])
 		# 2026-11-25：今日好運＋月曆集章（讓每日挑戰有非玩不可的理由）
+		var gl := _garden_line(Garden.on_clear(SaveData.store))  # 每日挑戰也讓菜圃長一階；練習不算（2026-12-22）
 		var got_stamps: Array = DailyBonus.on_complete(SaveData.store, date, SaveData.today())
 		SaveData.save_data()
 		lines.append(tr("今日好運：森林探險多出發 %d 次、釣魚多 %d 竿") % [DailyBonus.LUCK_EXP, DailyBonus.LUCK_FISH])
+		if gl != "":
+			lines.append(gl)
 		lines.append(tr("本月集章 %d 個") % DailyBonus.stamps(SaveData.store, date))
 		for gs in got_stamps:
 			lines.append(tr("集滿 %d 個章：%s") % [int(gs[0]), DailyBonus.reward_text(gs[1])])

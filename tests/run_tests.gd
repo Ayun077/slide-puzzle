@@ -4084,8 +4084,60 @@ func _test_garden() -> void:
 	check(G.is_open(st) and not G.used(st), "過 3 關開菜圃；還沒打開過不算用過")
 	check(G.ripe_count(st) == 1, "第一次打開就有一塊熟的胡蘿蔔")
 	check(int(G.harvest(st, 0)["n"]) == 2 and CK.count(st, "crop_carrot") == 2 and G.harvest(st, 0).is_empty(), "收成進背包、不能重複收")
-	check(not G.plant(st, 0, "crop_corn", "winter") and G.plant(st, 0, "crop_corn", "summer"), "季節種子只有當季能種")
-	check(not G.plant(st, 0, "crop_carrot", "summer") and not G.plant(st, 9, "crop_carrot", "summer"), "種了的地、不存在的地不能種")
+	check(not G.plant(st, 0, "crop_corn") and G.seeds(st).size() == 3 and G.shelves(st) == 2, "一開始三種種子；看得到下一區但不能種")
+	st.mark_cleared("a", 30, 3)
+	check(G.plant(st, 0, "crop_corn") and G.seeds(st).size() == 4 and G.shelves(st) == 2, "打倒第 30 關頭目拿到玉米")
+	check(not G.plant(st, 0, "crop_carrot") and not G.plant(st, 9, "crop_carrot"), "種了的地、不存在的地不能種")
+	# 2026-12-22：第二區起每區三種，分別是那一區的第 5、10、15 關頭目
+	const CB = preload("res://scripts/core/chapter_boss.gd")
+	const TH = preload("res://scripts/core/themes.gd")
+	const FI = preload("res://scripts/core/fishing.gd")
+	const PXI = preload("res://scripts/ui/pixel_items.gd")
+	const GA = preload("res://scripts/ui/garden_art.gd")
+	var seeds_ok: bool = G.CROPS.size() == TH.count() * 3
+	var art_ok := true
+	var fish_ids := {}
+	for i in G.CROPS.size():
+		var c: Dictionary = G.CROPS[i]
+		var cid := String(c["id"])
+		if i >= 3:
+			seeds_ok = seeds_ok and CB.is_boss("a", int(c["boss"])) and int(c["boss"]) == TH.first_level(i / 3) + 4 + (i % 3) * 5 and G.seed_of(int(c["boss"]))["id"] == cid
+		else:
+			seeds_ok = seeds_ok and not c.has("boss")
+		art_ok = art_ok and PXI.SPRITES.has(cid) and GA.ART.has(cid + "_2") and GA.ART.has(cid + "_3")
+		fish_ids[String(c["fish"])] = not FI.find(String(c["fish"])).is_empty()
+	check(seeds_ok, "每區三種作物，第二區起由第 5、10、15 關頭目解鎖")
+	check(art_ok, "每種作物都有物品圖和兩張植株圖")
+	check(fish_ids.size() == G.CROPS.size() and not fish_ids.values().has(false), "每種作物引來不同的魚")
+	var used_in := {}
+	for r in CK.RECIPES:
+		check(PXI.SPRITES.has(String(r["id"])), "料理有像素圖 " + String(r["id"]))
+		for mt in r["mat"]:
+			used_in[mt] = true
+	check(["crop_strawberry", "crop_corn", "crop_pumpkin", "crop_cabbage"].all(func(k: String) -> bool: return used_in.has(k)), "草莓、玉米、南瓜、高麗菜各有料理")
+	# 作物當魚餌：一定看得到指定的魚、用掉一個作物和一次免費竿數
+	var lure_ok := true
+	for d in range(1, 29):
+		for spot in FI.SPOTS:
+			for c in G.CROPS:
+				var lf: Dictionary = FI.lure_fish(String(c["id"]), spot)
+				var tri: Array = FI.shadows("2026-05-%02d" % d, 1, false, String(c["id"]), spot).map(func(x: Dictionary) -> String: return String(x["id"]))
+				lure_ok = lure_ok and tri.size() == 3 and (lf.is_empty() or String(lf["id"]) in tri) and tri.count(tri[0]) == 1 and tri[1] != tri[2]
+	check(lure_ok, "用作物當魚餌，三個魚影裡一定有指定的魚")
+	check(FI.lure_fish("crop_blueberry", "pond").is_empty() and FI.lure_fish("crop_blueberry", "lake")["id"] == "rainbow", "虹鱒只在湖邊引得來")
+	var ls := SaveStore.new()
+	ls.data["bag"]["crop_strawberry"] = 9
+	ls.data["bag"]["crop_blueberry"] = 1
+	var ld := "2026-12-22"
+	check(FI.lures(ls, "pond") == ["crop_strawberry"], "只列出這裡用得上的作物")
+	var lslot: int = FI.shadows(ld, 0, false, "crop_strawberry").map(func(x: Dictionary) -> String: return String(x["id"])).find("sakura_trout")
+	check(FI.cast(ls, ld, true, "crop_strawberry", "pond", lslot).get("id", "") == "sakura_trout" and FI.left(ls, ld) == FI.PER_DAY - 1 and int(ls.data["bag"]["crop_strawberry"]) == 8, "冬天用草莓釣到櫻鱒，用掉一個作物和一竿")
+	while FI.left(ls, ld) > 0:
+		FI.cast(ls, ld, false, "crop_strawberry")
+	check(FI.cast(ls, ld, true, "crop_strawberry").is_empty() and int(ls.data["bag"]["crop_strawberry"]) == 4, "次數用完，作物不能多釣、也不會被扣")
+	var gsrc := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
+	var dw := gsrc.substr(gsrc.find("func _daily_win"), 2500)
+	check(dw.find("Garden.on_clear") > dw.find("if rec[\"first\"]") and dw.find("Garden.on_clear") < dw.find("	else:\n		var best"), "第一次完成每日挑戰菜圃會長，練習不算")
 	for k in 4:
 		G.on_clear(st)
 	check(G.harvest(st, 0).is_empty() and G.on_clear(st)["ripe"] == ["crop_corn"], "玉米過 5 關才熟")
@@ -4093,7 +4145,7 @@ func _test_garden() -> void:
 	rt.from_json(st.to_json())
 	check(G.ripe_count(rt) == 1 and int(rt.data["garden"]["harvests"]) == 1, "菜圃存檔往返")
 	G.harvest(st, 0)
-	G.plant(st, 1, "crop_carrot", "spring")
+	G.plant(st, 1, "crop_carrot")
 	G.on_clear(st)
 	G.on_clear(st)
 	check(bool(G.harvest(st, 1)["worm"]) and CK.count(st, "bait_common") == 1, "第 3 次收成挖到蚯蚓")

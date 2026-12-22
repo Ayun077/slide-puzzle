@@ -2047,6 +2047,21 @@
  "點一個魚影，把線拋過去": "Tap a shadow to cast there",
  "不釣了": "Leave",
  "點魚影拋竿，浮標沉下去就拉。": "Tap a shadow to cast, then pull when the bobber sinks.",
- "點空地，再挑一包種子種下去。\n每過一關，種下去的都會長一階；木牌的格子全亮就熟了，點一下收成。\n不用澆水，放著也不會壞掉。\n收成可以煮料理、交給訪客。": "Tap an empty bed, then pick a seed packet.\nEach level you clear grows every plant one step. When all the lights on the sign are on, tap to harvest.\nNo watering, and nothing ever spoils.\nCook the crops or give them to visitors.",
- "每天可以免費釣 5 次。\n水裡有三個魚影，點一個拋竿；影子越大魚越大，不會動的可能是雜物，也可能是寶物。\n船屋和湖邊有只在那裡出現的魚。\n浮標沉下去時拉竿，再在指針停在綠色區域時收線。\n越稀有的魚，綠色區域越窄；還有只能用釣的稀有家具。": "You can fish 5 times a day for free.\nThree shadows swim in the water; tap one to cast. Bigger shadows are bigger fish. One that never moves may be junk, or treasure.\nThe boathouse and the lakeside have fish found nowhere else.\nPull when the bobber sinks, then reel in when the marker is in the green zone.\nRarer fish have a narrower green zone. Some rare furniture can only be fished up."
+ "點空地，再挑一包種子種下去。\n每過一關，種下去的都會長一階，每日挑戰也算；木牌的格子全亮就熟了，點一下收成。\n不用澆水，放著也不會壞掉。\n收成可以煮料理、交給訪客，也能當魚餌引來某種魚。\n從第二區起，打倒頭目會拿到新種子。": "Tap an empty bed, then pick a seed packet.\nEach level you clear grows every plant one step, and the Daily Challenge counts too. When all the lights on the sign are on, tap to harvest.\nNo watering, and nothing ever spoils.\nCook the crops, give them to visitors, or use them as bait for a certain fish.\nFrom the second region on, beating a boss earns new seeds.",
+ "每天可以免費釣 5 次。\n水裡有三個魚影，點一個拋竿；影子越大魚越大，不會動的可能是雜物，也可能是寶物。\n船屋和湖邊有只在那裡出現的魚。\n浮標沉下去時拉竿，再在指針停在綠色區域時收線。\n越稀有的魚，綠色區域越窄；還有只能用釣的稀有家具。": "You can fish 5 times a day for free.\nThree shadows swim in the water; tap one to cast. Bigger shadows are bigger fish. One that never moves may be junk, or treasure.\nThe boathouse and the lakeside have fish found nowhere else.\nPull when the bobber sinks, then reel in when the marker is in the green zone.\nRarer fish have a narrower green zone. Some rare furniture can only be fished up.",
+ "向日葵": "Sunflower",
+ "甜椒": "Bell pepper",
+ "鳳梨": "Pineapple",
+ "藍莓": "Blueberry",
+ "茄子": "Eggplant",
+ "葡萄": "Grapes",
+ "楊桃": "Star fruit",
+ "草莓鬆餅": "Strawberry pancakes",
+ "玉米濃湯": "Corn soup",
+ "高麗菜魚捲": "Cabbage fish roll",
+ "南瓜派": "Pumpkin pie",
+ "用作物引來一種魚": "Use a crop to lure a fish",
+ "拿去煮料理、交給訪客、當魚餌": "Cook it, give it to visitors, or use it as bait",
+ "第二區起，打倒頭目拿新種子": "From region 2, bosses give new seeds",
+ "拿到新種子：%s！": "New seeds: %s!"
 }

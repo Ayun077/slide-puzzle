@@ -1,10 +1,11 @@
 extends RefCounted
-## 菜圃頁（2026-12-22 試玩版）：上面是三塊地，下面是四包種子和手上的作物。
+## 菜圃頁（2026-12-22 試玩版）：上面是三塊地，下面是種子架：一區三包，左右翻；還沒拿到的只看得到影子和第幾關。
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Garden = preload("res://scripts/core/garden.gd")
 const GardenView = preload("res://scripts/ui/garden_view.gd")
 const SeedPacket = preload("res://scripts/ui/seed_packet.gd")
+const Themes = preload("res://scripts/core/themes.gd")
 const PageDeco = preload("res://scripts/ui/page_deco.gd")
 const ForestPages = preload("res://scripts/ui/forest_pages.gd")
 
@@ -13,7 +14,7 @@ const LevelLib = preload("res://scripts/core/level_library.gd")
 var m: Node
 var view: Control
 var _seeds: HBoxContainer
-var _bag: HBoxContainer
+var _shelf := -1  # 翻到第幾區
 
 
 func _init(menu: Node) -> void:
@@ -51,11 +52,9 @@ func show() -> void:
 	_seeds = HBoxContainer.new()
 	_seeds.add_theme_constant_override("separation", 12)
 	m._content.add_child(_seeds)
-	_bag = HBoxContainer.new()
-	_bag.alignment = BoxContainer.ALIGNMENT_CENTER
-	_bag.custom_minimum_size = Vector2(0, 52)
-	_bag.add_theme_constant_override("separation", 20)
-	m._content.add_child(_bag)
+	for i in Garden.CROPS.size():  # 先翻到最新拿到種子的那一區
+		if Garden.unlocked(st, Garden.CROPS[i]):
+			_shelf = i / Garden.PER_REGION
 	var acts := HBoxContainer.new()
 	acts.add_theme_constant_override("separation", 12)
 	for spec in [[m.tr("今日委託"), m.forest.show_request, Ui.PANEL], [m.tr("去過關"), _next_level, Ui.ACCENT]]:
@@ -75,7 +74,8 @@ func _rules() -> void:
 	m.rule_sheet(m.tr("菜圃"), [
 		["leaf", m.tr("種下去，每過一關長一階")],
 		[PageDeco._icon("crop_carrot", 40.0), m.tr("木牌全亮就能收成，放著不會壞")],
-		["pot", m.tr("拿去煮料理、交給訪客")],
+		["pot", m.tr("拿去煮料理、交給訪客、當魚餌")],
+		[PageDeco._icon("crop_strawberry", 40.0), m.tr("第二區起，打倒頭目拿新種子")],
 		[PageDeco._icon("bait_common", 40.0), m.tr("每收成 3 次挖到一條蚯蚓")],
 	])
 
@@ -86,24 +86,33 @@ func refresh() -> void:
 	if view.selected < 0 or String(Garden.plots(st)[view.selected]["crop"]) != "":
 		view.selected = free
 	view.plots = Garden.plots(st)
-	for c in _seeds.get_children() + _bag.get_children():
+	for c in _seeds.get_children():
 		c.queue_free()
-	for c in Garden.seeds(Garden.season(SaveData.today())):
+	_seeds.add_child(_turn("‹", -1))
+	for c in Garden.region(_shelf):
 		var p: Control = SeedPacket.new()
 		p.crop = c
-		p.title = m.tr(String(c["name"]))
-		p.disabled = free < 0
+		p.locked = not Garden.unlocked(st, c)
+		p.title = m.tr("第 %d 關") % int(c["boss"]) if p.locked else m.tr(String(c["name"]))
+		p.band = Color(String(Themes.info(_shelf)["color"]))
+		p.have = int(st.data["bag"].get(c["id"], 0))
+		p.disabled = free < 0 or p.locked
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.pressed.connect(_plant.bind(String(c["id"])))
 		_seeds.add_child(p)
-	for c in Garden.CROPS:
-		var n := int(st.data["bag"].get(c["id"], 0))
-		if n > 0:
-			var h := HBoxContainer.new()
-			h.add_theme_constant_override("separation", 2)
-			h.add_child(PageDeco._icon(String(c["id"]), 48.0))
-			h.add_child(Ui.label("×%d" % n, 22, Ui.TEXT))
-			_bag.add_child(h)
+	_seeds.add_child(_turn("›", 1))
+
+
+## 翻到前一區、後一區的種子
+func _turn(text: String, d: int) -> Button:
+	var b := Ui.button(text, Vector2(52, 100))
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.disabled = _shelf + d < 0 or _shelf + d >= Garden.shelves(SaveData.store)
+	b.pressed.connect(func() -> void:
+		_shelf += d
+		Sfx.play("tap")
+		refresh())
+	return b
 
 
 func _tap(i: int) -> void:
@@ -126,7 +135,7 @@ func _tap(i: int) -> void:
 
 func _plant(id: String) -> void:
 	var i: int = view.selected
-	if not Garden.plant(SaveData.store, i, id, Garden.season(SaveData.today())):
+	if not Garden.plant(SaveData.store, i, id):
 		return
 	SaveData.save_data()
 	Sfx.play("tap")
@@ -157,7 +166,7 @@ func _trial_bar() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	h.add_child(Ui.label(m.tr("試玩"), 20, Ui.DIM))
-	for spec in [[m.tr("當作過一關"), _fake_clear], [m.tr("換季節"), _next_season], [m.tr("重來"), _reset]]:
+	for spec in [[m.tr("當作過一關"), _fake_clear], [m.tr("下一種種子"), _next_seed], [m.tr("重來"), _reset]]:
 		var b := Ui.button(spec[0], Vector2(0, 56))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 20)
@@ -173,9 +182,9 @@ func _fake_clear() -> void:
 	refresh()
 
 
-func _next_season() -> void:
-	var all := ["spring", "summer", "autumn", "winter"]
-	Garden.trial_season = all[(all.find(Garden.season(SaveData.today())) + 1) % 4]
+func _next_seed() -> void:
+	Garden.trial_next(SaveData.store)
+	SaveData.save_data()
 	show()
 
 

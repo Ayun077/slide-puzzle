@@ -15,6 +15,10 @@ const RECIPES := [
 	# 2026-12-22 小菜圃的料理
 	{"id": "dish_veg_soup", "name": "蔬菜濃湯", "fish": 0, "mat": {"crop_carrot": 1, "crop_potato": 2}, "price": 90},
 	{"id": "dish_tomato_fish", "name": "番茄燉魚", "fish": 1, "mat": {"crop_tomato": 2}, "price": 110},
+	{"id": "dish_berry_pancake", "name": "草莓鬆餅", "fish": 0, "mat": {"crop_strawberry": 3}, "price": 130},
+	{"id": "dish_corn_soup", "name": "玉米濃湯", "fish": 0, "mat": {"crop_corn": 2, "crop_potato": 1}, "price": 140},
+	{"id": "dish_cabbage_roll", "name": "高麗菜魚捲", "fish": 1, "mat": {"crop_cabbage": 2}, "price": 160},
+	{"id": "dish_pumpkin_pie", "name": "南瓜派", "fish": 0, "mat": {"crop_pumpkin": 3}, "price": 170},
 	{"id": "dish_berry_tart", "name": "野莓松果塔", "fish": 0, "mat": {"wild_berry": 2, "pinecone": 1}, "price": 90},
 	{"id": "dish_mushroom_soup", "name": "蘑菇魚湯", "fish": 1, "mat": {"wild_mushroom": 1}, "price": 120},
 	{"id": "dish_pie", "name": "柴烤魚派", "fish": 3, "mat": {"spruce": 1}, "price": 150},

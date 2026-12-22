@@ -33,18 +33,30 @@ func _ready() -> void:
 	await _wait(14)
 	await _save(sv, out + "/g2.png", 1)
 	var i := 3
-	for s in ["spring", "summer", "autumn", "winter"]:
-		Garden.trial_season = s
+	for t in [1, 2, 3, 4]:  # 每一區的三種：先半大，再全熟
+		Garden.trial_season = ["spring", "summer", "autumn", "winter"][t - 1]
 		var ps: Array = Garden.plots(SaveData.store)
-		var ids := Garden.seeds(s).map(func(c): return String(c["id"]))
-		ps[0] = {"crop": ids[3], "grow": 5, "shown": 5}
-		ps[1] = {"crop": ids[i % 3], "grow": 9, "shown": 9}
-		ps[2] = {"crop": ids[3], "grow": [0, 1, 4, 4][i - 3], "shown": 9}
+		for k in 3 if t < 4 else 2:
+			Garden.trial_next(SaveData.store)
+		for k in 3:
+			var c: Dictionary = Garden.region(t)[k]
+			ps[k] = {"crop": c["id"], "grow": int(c["need"]) - 1, "shown": 9}
+			SaveData.store.data["bag"][c["id"]] = 3 + k
+		menu.show_cabin("garden")
+		await _save(sv, "%s/h%d.png" % [out, i])
+		for k in 3:
+			ps[k]["grow"] = 9
 		menu.show_cabin("garden")
 		await _save(sv, "%s/g%d.png" % [out, i])
 		i += 1
 	menu.forest.show_request()
 	await _save(sv, out + "/g7.png")
+	menu.show_cabin("out")
+	await _wait(5)
+	menu.forest.start_fishing("lake")
+	await _save(sv, out + "/g10.png")
+	menu.forest._cast_with("crop_blueberry")
+	await _save(sv, out + "/g11.png")
 	menu.show_cabin("out")
 	await _save(sv, out + "/g8.png")
 	menu.queue_free()
@@ -52,7 +64,8 @@ func _ready() -> void:
 	Garden.plots(SaveData.store)[0] = {"crop": "crop_carrot", "grow": 1, "shown": 1}
 	var S = load("res://scripts/core/session.gd")
 	S.proto = "a"
-	S.level = 11
+	S.level = 25
+	SaveData.store.data["cleared"]["a"] = range(1, 25)
 	var g: Node = load("res://scenes/game_a.tscn").instantiate()
 	sv.add_child(g)
 	await get_tree().create_timer(1.5).timeout

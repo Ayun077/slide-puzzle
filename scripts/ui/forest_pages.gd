@@ -900,7 +900,7 @@ func start_fishing(spot: String = "pond") -> void:
 	var has_bait := false
 	for b in Fishing.BAITS:
 		has_bait = has_bait or Fishing.bait_count(SaveData.store, b) > 0
-	if has_bait:
+	if has_bait or (Fishing.left(SaveData.store, today()) > 0 and not Fishing.lures(SaveData.store, spot).is_empty()):
 		_bait_dialog()
 		return
 	if Fishing.left(SaveData.store, today()) <= 0:
@@ -953,8 +953,45 @@ func _bait_dialog() -> void:
 		var bb := Ui.button(tr("%s ×%d") % [tr(String(Fishing.BAITS[b]["name"])), n], Vector2(480, 70), col)
 		bb.pressed.connect(_cast_with.bind(String(b)))
 		v.add_child(bb)
+	var body := tr("越稀有的魚餌，越容易釣到大魚和稀有家具") if v.get_child_count() > 1 else ""
+	var lures: Array = Fishing.lures(SaveData.store, _spot) if left > 0 else []
+	if not lures.is_empty():
+		v.add_child(Ui.label(tr("用作物引來一種魚"), 20, Ui.DIM))
+		var g := GridContainer.new()
+		g.columns = 2
+		g.add_theme_constant_override("h_separation", 10)
+		g.add_theme_constant_override("v_separation", 8)
+		for id in lures:
+			g.add_child(_lure_button(String(id), Fishing.lure_fish(id, _spot), Fishing.bait_count(SaveData.store, id)))
+		v.add_child(g)
 	_close()
-	_dlg = Ui.overlay(m, tr("要用魚餌嗎？"), tr("越稀有的魚餌，越容易釣到大魚和稀有家具"), Ui.ACCENT, [[tr("取消"), _close]], v)
+	_dlg = Ui.overlay(m, tr("要用魚餌嗎？"), body, Ui.ACCENT, [[tr("取消"), _close]], v)
+
+
+## 一格：作物 ×幾個 → 引來的魚
+func _lure_button(id: String, fish: Dictionary, n: int) -> Button:
+	const PageDeco = preload("res://scripts/ui/page_deco.gd")
+	var b := Ui.button("", Vector2(235, 62), Ui.PANEL)
+	var h := HBoxContainer.new()
+	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 10
+	h.offset_right = -10
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 4)
+	h.add_child(PageDeco._icon(id, 44.0))
+	h.add_child(Ui.label("×%d →" % n, 18, Ui.DIM))
+	h.add_child(PageDeco._icon(String(fish["id"]), 44.0))
+	var l := Ui.label(tr(String(fish["name"])), 18, Ui.TEXT)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	Ui.fit_clip(l, 11)
+	h.add_child(l)
+	for c in h.get_children():
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(h)
+	b.pressed.connect(_cast_with.bind(id))
+	return b
 
 
 func _cast_with(bait: String) -> void:

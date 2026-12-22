@@ -163,7 +163,9 @@ static func today(store, date: String) -> Dictionary:
 			arg = String(m[0])
 			need = int(m[1])
 		"crop":
-			arg = String(Garden.CROPS[r.randi_range(0, 2)]["id"])  # 整年都種得到的三種
+			# 長得快的三種，加上手上已經有的：不會叫玩家當天從頭種一種很慢的
+			var crops: Array = Garden.CROPS.filter(func(c: Dictionary) -> bool: return not c.has("boss") or Cooking.count(store, String(c["id"])) >= 2)
+			arg = String(crops[r.randi_range(0, crops.size() - 1)]["id"])
 			need = 2
 		"dish":
 			var dishes := ["dish_skewer", "dish_smoked"]
@@ -177,6 +179,11 @@ static func today(store, date: String) -> Dictionary:
 				dishes.append("dish_honey_fish")
 			if best >= 11:
 				dishes.append_array(["dish_soup", "dish_feast"])
+			if Garden.used(store):
+				for rec in Cooking.RECIPES:
+					var mats: Array = rec["mat"].keys()
+					if not mats.is_empty() and mats.all(func(k: String) -> bool: return Garden.unlocked(store, Garden.find(k))):
+						dishes.append(String(rec["id"]))
 			arg = dishes[r.randi_range(0, dishes.size() - 1)]
 	var fr := RandomNumberGenerator.new()
 	fr.seed = hash(date + "|fact")  # 另外的種子：加了小知識不會改變原本的訪客與委託

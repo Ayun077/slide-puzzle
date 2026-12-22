@@ -2047,6 +2047,21 @@
  "點一個魚影，把線拋過去": "Toca una sombra para lanzar",
  "不釣了": "Salir",
  "點魚影拋竿，浮標沉下去就拉。": "Toca una sombra y tira cuando el flotador se hunda.",
- "點空地，再挑一包種子種下去。\n每過一關，種下去的都會長一階；木牌的格子全亮就熟了，點一下收成。\n不用澆水，放著也不會壞掉。\n收成可以煮料理、交給訪客。": "Toca un bancal vacío y elige un sobre de semillas.\nCada nivel superado hace crecer todas las plantas un paso. Cuando el cartel esté todo encendido, toca para cosechar.\nNo hace falta regar y nada se estropea.\nCocina la cosecha o dásela a los visitantes.",
- "每天可以免費釣 5 次。\n水裡有三個魚影，點一個拋竿；影子越大魚越大，不會動的可能是雜物，也可能是寶物。\n船屋和湖邊有只在那裡出現的魚。\n浮標沉下去時拉竿，再在指針停在綠色區域時收線。\n越稀有的魚，綠色區域越窄；還有只能用釣的稀有家具。": "Puedes pescar 5 veces al día gratis.\nHay tres sombras en el agua; toca una para lanzar. Cuanto más grande la sombra, más grande el pez. Si no se mueve, puede ser basura o un tesoro.\nLa casa flotante y la orilla del lago tienen peces únicos.\nTira cuando el flotador se hunda y recoge cuando la aguja esté en la zona verde.\nLos peces raros tienen una zona verde más estrecha. Algunos muebles raros solo se consiguen pescando."
+ "點空地，再挑一包種子種下去。\n每過一關，種下去的都會長一階，每日挑戰也算；木牌的格子全亮就熟了，點一下收成。\n不用澆水，放著也不會壞掉。\n收成可以煮料理、交給訪客，也能當魚餌引來某種魚。\n從第二區起，打倒頭目會拿到新種子。": "Toca un bancal vacío y elige un sobre de semillas.\nCada nivel superado hace crecer todas las plantas un paso, y el desafío diario también cuenta. Cuando el cartel esté todo encendido, toca para cosechar.\nNo hace falta regar y nada se estropea.\nCocina la cosecha, dásela a los visitantes o úsala como cebo para cierto pez.\nDesde la segunda región, vencer a un jefe da semillas nuevas.",
+ "每天可以免費釣 5 次。\n水裡有三個魚影，點一個拋竿；影子越大魚越大，不會動的可能是雜物，也可能是寶物。\n船屋和湖邊有只在那裡出現的魚。\n浮標沉下去時拉竿，再在指針停在綠色區域時收線。\n越稀有的魚，綠色區域越窄；還有只能用釣的稀有家具。": "Puedes pescar 5 veces al día gratis.\nHay tres sombras en el agua; toca una para lanzar. Cuanto más grande la sombra, más grande el pez. Si no se mueve, puede ser basura o un tesoro.\nLa casa flotante y la orilla del lago tienen peces únicos.\nTira cuando el flotador se hunda y recoge cuando la aguja esté en la zona verde.\nLos peces raros tienen una zona verde más estrecha. Algunos muebles raros solo se consiguen pescando.",
+ "向日葵": "Girasol",
+ "甜椒": "Pimiento",
+ "鳳梨": "Piña",
+ "藍莓": "Arándano",
+ "茄子": "Berenjena",
+ "葡萄": "Uvas",
+ "楊桃": "Carambola",
+ "草莓鬆餅": "Tortitas con fresas",
+ "玉米濃湯": "Sopa de maíz",
+ "高麗菜魚捲": "Rollito de repollo y pescado",
+ "南瓜派": "Tarta de calabaza",
+ "用作物引來一種魚": "Usa un cultivo para atraer un pez",
+ "拿去煮料理、交給訪客、當魚餌": "Cocínalo, regálalo o úsalo de cebo",
+ "第二區起，打倒頭目拿新種子": "Desde la región 2, los jefes dan semillas",
+ "拿到新種子：%s！": "¡Semillas nuevas: %s!"
 }

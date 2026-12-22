@@ -5,6 +5,7 @@ extends RefCounted
 
 const PER_DAY := 5
 const Records = preload("res://scripts/core/records.gd")
+const Garden = preload("res://scripts/core/garden.gd")
 
 ## zone：時機條綠色區域的寬度（2026-11-23 開發者要求：越稀有越窄）；speed：指針速度
 ## junk = 黃金魚餌不會釣到的雜物（2026-11-25 開發者：「釣魚種類太少」→ 加鯽魚、溪蝦、空罐子、毛蟹、鯰魚、錦鯉＋四季限定魚）
@@ -166,6 +167,9 @@ static func _draw(r: RandomNumberGenerator, pool: Array, bait: String) -> Dictio
 ## 這一竿看得到的三個魚影。一個照原本的機率抽（稀有的機率不變），另外兩個是普通的，三個不重複
 static func shadows(date: String, n: int, salmon: bool = false, bait: String = "", spot: String = "pond") -> Array:
 	var out := [pick(date, n, salmon, bait, spot)]
+	var lured := lure_fish(bait, spot)
+	if not lured.is_empty() and lured["id"] != out[0]["id"]:
+		out.append(lured)
 	var r := rng(_key(date, spot) + "|shadow", n)
 	while out.size() < SHADOWS:
 		var rest := _pool(date, salmon, spot).filter(func(c: Dictionary) -> bool: return not c["id"] in RARE_IDS and not c in out)
@@ -178,6 +182,29 @@ static func shadows(date: String, n: int, salmon: bool = false, bait: String = "
 	return out
 
 
+## 作物當魚餌（2026-12-22 開發者同意）：三個魚影裡一定有一條是牠引來的魚。
+## 用掉一個作物＋今天的一次免費竿數（不另外送竿數，免得過關就能一直刷金幣）。四季限定魚不是當季也引得來。
+static func is_lure(bait: String) -> bool:
+	return Garden.is_crop(bait)
+
+
+## 這個作物在這裡引得來哪種魚；那種魚不住這裡回傳 {}
+static func lure_fish(bait: String, spot: String) -> Dictionary:
+	if not is_lure(bait):
+		return {}
+	var id := String(Garden.find(bait).get("fish", ""))
+	for s in SPOT_FISH:
+		if s != spot and SPOT_FISH[s].any(func(c: Dictionary) -> bool: return c["id"] == id):
+			return {}
+	return find(id)
+
+
+## 背包裡、這裡用得上的作物
+static func lures(store, spot: String) -> Array:
+	return Garden.CROPS.map(func(c: Dictionary) -> String: return String(c["id"])).filter(
+		func(id: String) -> bool: return bait_count(store, id) > 0 and not lure_fish(id, spot).is_empty())
+
+
 ## 影子的大小：0 小、1 中、2 大
 static func shadow_size(id: String) -> int:
 	if id in SMALL:
@@ -188,8 +215,16 @@ static func shadow_size(id: String) -> int:
 ## slot = 選了第幾個魚影（-1 = 沒有魚影，照原本的抽法）
 static func hooked(date: String, n: int, salmon: bool, bait: String, spot: String, slot: int) -> Dictionary:
 	if slot < 0:
+		if not lure_fish(bait, spot).is_empty():
+			return lure_fish(bait, spot)
 		return pick(date, n, salmon, bait, spot)
 	return shadows(date, n, salmon, bait, spot)[clampi(slot, 0, SHADOWS - 1)]
+
+
+static func _use(store, id: String) -> void:
+	store.data["bag"][id] = bait_count(store, id) - 1
+	if int(store.data["bag"][id]) <= 0:
+		store.data["bag"].erase(id)
 
 
 static func bait_count(store, bait: String) -> int:
@@ -218,14 +253,17 @@ static func cast_params(date: String, n: int, salmon: bool = false, bait: String
 static func cast(store, date: String, success: bool, bait: String = "", spot: String = "pond", slot: int = -1) -> Dictionary:
 	var f := state(store, date)
 	var n := int(f["count"])
-	if bait != "":
+	if is_lure(bait):
+		if bait_count(store, bait) <= 0 or left(store, date) <= 0 or lure_fish(bait, spot).is_empty():
+			return {}
+		_use(store, bait)
+		f["count"] = n + 1
+	elif bait != "":
 		if not BAITS.has(bait) or bait_count(store, bait) <= 0:
 			return {}
 		n = bait_index(store, date)
 		f["bait_used"] = int(f.get("bait_used", 0)) + 1
-		store.data["bag"][bait] = bait_count(store, bait) - 1
-		if int(store.data["bag"][bait]) <= 0:
-			store.data["bag"].erase(bait)
+		_use(store, bait)
 	else:
 		if left(store, date) <= 0:  # 今日好運、看廣告多的竿數也算（2026-12-22 修：原本第 6 竿起什麼都釣不到、次數也不扣）
 			return {}

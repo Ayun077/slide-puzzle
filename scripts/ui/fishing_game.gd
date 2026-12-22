@@ -93,7 +93,7 @@ func _ready() -> void:
 
 ## 這是今天的第幾竿（抽魚的種子）
 func _cast_no() -> int:
-	return Fishing.bait_index(SaveData.store, date) if bait != "" else int(Fishing.state(SaveData.store, date)["count"])
+	return Fishing.bait_index(SaveData.store, date) if Fishing.BAITS.has(bait) else int(Fishing.state(SaveData.store, date)["count"])
 
 
 func _scene_input(e: InputEvent) -> void:
@@ -499,6 +499,9 @@ func _draw_scene_px() -> void:
 					at += Vector2(sin(_t * 6.0) * 2.0, cos(_t * 5.0))
 			if alpha > 0.0:
 				_shadow_px(c, at, Fishing.shadow_size(id), fdir, still, alpha)
+			if id == String(Fishing.lure_fish(bait, spot).get("id", "")) and _state == "choose":  # 作物引來的那條：影子上面漂著那個作物
+				var ip := Vector2i(int(at.x) - 9, int(at.y) - 20 + int(round(sin(_swim * 3.0))))
+				c.draw_texture_rect(PixelItems.texture(bait, false), Rect2(Vector2(ip) * PX_U, Vector2(18, 18) * PX_U), false)
 			if id == "rare" and alpha > 0.0 and fmod(_swim, 2.4) < 0.35:  # 寶物偶爾閃一下
 				_sprite(c, STAR, int(at.x) + 3, int(at.y) - 5, {"Y": Color("#ffe27a"), "W": Color.WHITE})
 	elif _state in ["wait", "bite", "reel"]:
