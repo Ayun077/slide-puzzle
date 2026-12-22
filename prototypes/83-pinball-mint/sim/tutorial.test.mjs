@@ -21,6 +21,12 @@ const fresh = () => {
   ok(api.run.coachAwaitLand, '發射後先收起提示，等珠子落袋');
   for (let i = 0; i < 120 * 60 && api.run.balls.length; i++) api.stepPhysics(1 / 120);
   ok(api.run.coachStep === 1 && api.run.coachFree, '第一珠落袋後繼續打：第一波不教零件');
+  const seen = [];
+  for (let n = 0; n < 60 && (api.run.hitSaid || []).length < 2; n++) {
+    api.run.dropsLeft = 9; api.launchFromPlunger(0.3 + (n % 7) * 0.1);
+    for (let i = 0; i < 120 * 40 && api.run.balls.length; i++) { api.stepPhysics(1 / 120); api.run.popups.filter(p => p.hold && !seen.includes(p)).forEach(p => seen.push(p)); }
+  }
+  ok(seen.length === 2 && new Set(seen.map(p => p.text)).size === 2, `第一波撞到風車、小判砧各講一次效果：${seen.map(p => p.text).join('、')}`);
   api.run.cash = 5000; api.run.dropsLeft = 1; api.launchFromPlunger(0.6);
   for (let i = 0; i < 120 * 60 && api.run.wave === 0; i++) api.stepPhysics(1 / 120);
   ok(api.run.wave === 1 && api.run.coachStep === 2, '第一波打完才教裝零件');
@@ -53,6 +59,8 @@ const fresh = () => {
 {
   const api = fresh();
   api.run.coachStep = 0;
+  for (let n = 0; n < 6; n++) { api.run.dropsLeft = 9; api.launchFromPlunger(0.3 + n * 0.1); for (let i = 0; i < 120 * 40 && api.run.balls.length; i++) api.stepPhysics(1 / 120); }
+  ok(!api.run.hitSaid, '略過手習後，撞到零件不掛紙籤');
   const peg = api.run.pegs.find(p => p.type === 'empty');
   peg.type = 'gold';
   api.coachPlaced(peg);
