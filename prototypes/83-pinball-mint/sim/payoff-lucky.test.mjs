@@ -13,7 +13,6 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
 const load = () => loadShowaHeadless(GAME, HTML, {
   save: { tutorialDone: true, playerName: 'test', gems: 9999, clearedStages: [0, 1, 2, 3, 4, 5] }
 });
-const DT = 1 / 60;
 
 // ---- 還清演出 ----
 {
@@ -22,33 +21,21 @@ const DT = 1 / 60;
   const run = api.run;
   const bill = api.currentWaveBill();
   run.cash = bill - 10;
-  check(api.stepPayoff(DT) === 1 && !run.payShow, '沒有珠子快落袋時不放慢');
-  const ball = { inPlay: true, x: 279, y: 640, vy: 300, val: 500 };
-  run.balls.push(ball);
-  let t = 0;
-  while (api.stepPayoff(DT) < 1 && t < 5) t += DT;
-  check(t > 0.3 && t <= 0.46, `快還清時放慢 ${t.toFixed(2)} 秒（上限 0.45）`);
-  check(api.stepPayoff(DT) === 1, '同一波不會放慢第二次');
+  run.balls.push({ inPlay: true, x: 279, y: 640, vy: 300, val: 500 });
+  api.stepPayoff();
+  check(!run.payShow, '錢還不夠時不蓋印');
   run.cash = bill;
-  api.stepPayoff(DT);
+  api.stepPayoff();
   check(!!run.payShow, '還清那一刻蓋大印');
   run.payShow = null;
   run.cash = bill * 2;
-  api.stepPayoff(DT);
+  api.stepPayoff();
   check(!run.payShow, '同一波只蓋一次');
   run.wave += 1;
   run.cash = api.currentWaveBill() + 1;
-  api.stepPayoff(DT);
+  api.stepPayoff();
   check(!run.payShow, '新的一波開始時錢已經夠，不演');
 }
-{
-  const api = load();
-  api.startStage(3, 'campaign');
-  api.run.cash = 0;
-  api.run.balls.push({ inPlay: true, x: 279, y: 640, vy: 300, val: 1 });
-  check(api.stepPayoff(DT) === 1, '差很多時不放慢');
-}
-
 // ---- 幸運釘換位 ----
 {
   const api = load();
