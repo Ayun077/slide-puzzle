@@ -3,6 +3,7 @@ extends "res://scripts/ui/pixel_outdoor.gd"
 ## 沿用屋外的天空、太陽、月亮、星星、雲；會動的東西（星星閃、搖椅、吊床、小鳥、旗子、小船、鴨子、
 ## 燈塔的光、雲海、水波、海鷗）由 CabinView 每格另外畫，這裡只回傳它們的位置。
 
+const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const WOOD_L := Color("#d9a066")
 const WOOD := Color("#b87c48")
 const WOOD_D := Color("#8b5a34")
@@ -40,6 +41,36 @@ var _mute := false  # 小圖去背：家具之後才畫的背景（樹屋的小�
 func _pp(x: int, y: int, c: Color) -> void:
 	if not _mute:
 		super._pp(x, y, c)
+
+
+## 從小木屋、營地搬過來的收藏（2026-12-22）：每件的圖
+const GUEST_ART := {
+	"bottle": "bottle", "fish_trophy": "fish_trophy", "anchor": "anchor", "fest_sakura_lantern": "stone_lantern",
+	"fest_sakura_bonsai": "bonsai", "fest_goldfish_lantern": "goldfish_lantern", "fest_summer_fan": "summer_fan",
+	"fest_scarecrow": "scarecrow", "fest_harvest_basket": "harvest_basket", "fest_snow_lantern": "snow_lantern",
+	"fest_snowglobe": "snowglobe", "exp_mushroom_lamp": "mushroom_lamp", "exp_star_hourglass": "star_hourglass",
+	"exp_owl_totem": "owl_totem", "pass_aurora_jar": "aurora_jar", "pass_wishing_well": "wishing_well",
+	"pass_moon_chime": "moon_chime", "pass_fox_statue": "fox_statue", "pass_windmill": "windmill",
+	"code_motorbike": "motorbike", "code_stone_grandpa": "stone_grandpa", "carpenter_block": "carpenter_block",
+	"dev_statue": "dev_statue",
+}
+
+
+func _guests(area: String) -> void:
+	var spots: Array = CabinItems.ROOM_SPOTS[area]
+	var list := []
+	for id: String in o.get("guests", {}):
+		if _has(id) and GUEST_ART.has(id) and int(o["guests"][id]) < spots.size():
+			list.append([spots[int(o["guests"][id])], String(GUEST_ART[id])])
+	list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0][1]) < float(b[0][1]))
+	for g: Array in list:
+		var sz := PS.size_of(g[1])
+		var y := int(h * float(g[0][1]))
+		if g[0].size() > 2:
+			y += sz.y >> 1
+		else:
+			_shade(int(w * float(g[0][0])), y, sz.x >> 1, 1, 0.2)
+		PS.put(img, g[1], int(w * float(g[0][0])), y, false, INK)
 
 
 ## 小圖去背：背景畫完、家具還沒畫的時候整張清成透明
@@ -348,6 +379,7 @@ func _attic() -> void:
 		anchors["rock"] = Vector2i(int(w * 0.78), int(fy + h * 0.12))
 		if o.get("mask", false):
 			PS.put(img, "rocking_chair", int(w * 0.78), int(fy + h * 0.12), false, INK)
+	_guests("attic")
 
 
 # ================= 樹屋 =================
@@ -549,6 +581,12 @@ func _boathouse() -> void:
 		_pp(x, wy - 1, WOOD if not seam else WOOD_D)
 		_pp(x, wy, INK)
 	_wipe()
+	var inside := false
+	for id: String in o.get("guests", {}):
+		inside = inside or (_has(id) and int(o["guests"][id]) in [3, 4, 5])
+	if inside:  # 船屋裡有收藏：鋪一塊木板給它們站
+		_box(dr.position.x + 1, wy - 3, dr.size.x - 2, 4, WOOD)
+	_guests("boat")
 	if _has("rodrack"):
 		PS.put(img, "rodrack", int(w * 0.15), wy - 3, false, INK)
 	var lamp := Vector2i(-1, -1)

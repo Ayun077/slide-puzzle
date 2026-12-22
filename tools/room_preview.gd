@@ -27,6 +27,14 @@ func _ready() -> void:
 				var lv := range(1, 41 if kind == "buy" else 101)
 				v.growth = Growth.shown(Growth.list(lv), [])
 				v.landmarks = [0, 1] if kind == "buy" else [0, 1, 2, 3, 4]
+			if kind == "all" and CI.ROOM_SPOTS.has(area):
+				var st = load("res://scripts/core/save_store.gd").new()
+				for it in CI.ITEMS:
+					if CI.is_legend(it["id"]):
+						st.data["cabin"].append(it["id"])
+						if CI.move_to(st, it["id"], area):
+							v.guests[it["id"]] = st.data["moved"][it["id"]][1]
+							v.owned.append(it["id"])
 			await _shot(v, "%s/room_%s_%s.png" % [out, area, kind], Vector2i(664, 360))
 	get_tree().quit()
 

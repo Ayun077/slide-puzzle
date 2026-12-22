@@ -64,6 +64,7 @@ static func defaults() -> Dictionary:
 		"ads": {"count": 0},                                                           # 插頁廣告計數（ad_rules.gd）
 		"found": [],                                                                   # 物品圖鑑：拿過的背包物品與家具 id（賣掉仍算收集過）
 		"stow": {},                                                                    # 收起來的家具：{家具 id: true 收著／false 一定擺出來}（2026-12-22）
+		"moved": {},                                                                   # 搬到閣樓／船屋的收藏：{家具 id: [空間, 第幾格]}（2026-12-22）
 		"layout": {},                                                                  # 家具自由擺放：空間 → {家具 id: [x, y] 位移（畫面寬高比例）}（2026-11-25）
 		"harvest": {"date": "", "taken": []},                                         # 營地今天已經採收的關卡（camp_growth.gd，2026-12-01）
 		"garden": {"plots": [], "harvests": 0},                                        # 小菜圃（garden.gd，2026-12-22）
@@ -388,6 +389,8 @@ func from_json(text: String) -> bool:
 		base["avatar"] = {}
 	if not base["bag"] is Dictionary:
 		base["bag"] = {}
+	if not base.get("moved") is Dictionary:
+		base["moved"] = {}
 	if not base.get("stow") is Dictionary:
 		base["stow"] = {}
 	if not base.get("layout") is Dictionary:

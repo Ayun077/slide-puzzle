@@ -981,6 +981,30 @@ func _test_layout() -> void:
 	var first := String(legends[0])
 	var sh2: Array = CIs.shown(all_out, {first: false, "tent": true})
 	check(first in sh2 and not "tent" in sh2 and sh2.filter(func(i: String) -> bool: return CIs.is_legend(i)).size() == 4, "自己擺出來的一定在、收起來的不在")
+	# 收藏搬到閣樓、船屋（2026-12-22）
+	var PA = load("res://scripts/ui/pixel_areas.gd")
+	var PSp = load("res://scripts/ui/pixel_sprites.gd")
+	var all_leg: Array = CIs.ITEMS.map(func(i: Dictionary) -> String: return i["id"]).filter(func(i: String) -> bool: return CIs.is_legend(i))
+	check(all_leg.all(func(i: String) -> bool: return PA.GUEST_ART.has(i) and PSp.rows(PA.GUEST_ART[i]).size() > 0), "每件收藏搬到閣樓、船屋都有圖")
+	var mv = SaveStore.new()
+	mv.data["cabin"].append_array(all_leg)
+	check(CIs.move_to(mv, "anchor", "boat") and not CIs.move_to(mv, "tent", "boat") and not CIs.move_to(mv, "anchor", "tree"), "收藏可以搬去船屋；一般家具不行")
+	var in_boat: Array = CIs.shown(mv.data["cabin"], {}, mv.data["moved"], "boat")
+	var in_out: Array = CIs.shown(mv.data["cabin"], {}, mv.data["moved"], "out")
+	check(not "fest_scarecrow" in in_boat, "沒搬過來的收藏不算擺在船屋")
+	check("anchor" in in_boat and not "anchor" in in_out, "搬走的收藏只在新的空間出現")
+	var n_moved := 0
+	for i: String in all_leg:
+		n_moved += 1 if CIs.move_to(mv, i, "attic") else 0
+	check(n_moved == CIs.ROOM_SPOTS["attic"].size(), "閣樓放滿就不能再搬（%d 件）" % n_moved)
+	var used_spots: Array = mv.data["moved"].values().map(func(v: Array) -> String: return str(v))
+	check(used_spots.all(func(v: String) -> bool: return used_spots.count(v) == 1), "每件收藏各佔一格")
+	mv.data["layout"]["attic"] = {all_leg[0]: [0.1, 0.0]}
+	CIs.move_home(mv, all_leg[0])
+	check(not mv.data["moved"].has(all_leg[0]) and mv.data["layout"]["attic"].is_empty(), "搬回去後原本的空間又有、拖過的位移清掉")
+	var mv2 = SaveStore.new()
+	mv2.from_json(mv.to_json())
+	check(mv2.data["moved"] == mv.data["moved"], "搬到哪裡會存檔")
 	var CGs = load("res://scripts/core/camp_growth.gd")
 	var gl: Array = CGs.shown(CGs.list(range(1, 101)), [33])
 	check(gl.size() == CGs.PATH_SLOTS + CGs.SHOW_SMALL + CGs.SHOW_BIG + 1 and gl.any(func(i: Dictionary) -> bool: return i["level"] == 33), "長出來的東西有上限，今天熟的一定看得到（%d）" % gl.size())

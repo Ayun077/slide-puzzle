@@ -67,6 +67,7 @@ var _ianch := {}
 ## 家具自由擺放（2026-11-25 開發者：「家具自由擺放」；只有像素模式）：
 ## layout = 這個空間裡移動過的家具 {id: [x, y]}（位移，畫面寬高比例）。移動過的家具（和正在搬的 edit_item）
 ## 不畫進背景，改成各自一張圖層（只有這件家具的房間 − 空房間）疊在最上面、照位移畫。
+var guests := {}  # 搬進閣樓／船屋的收藏：{家具 id: 第幾格}（2026-12-22）
 var layout := {}
 var edit_mode := false           # 擺放模式：在畫面上拖動 edit_item
 var edit_item := ""
@@ -310,7 +311,7 @@ func _glow(c: Vector2, r: float, col: Color) -> void:
 
 
 func _count_area(a: String) -> int:
-	var n := 0
+	var n := guests.size()
 	for it in CabinItems.in_area(a):
 		if _has(String(it["id"])):
 			n += 1
@@ -1110,7 +1111,7 @@ func _draw_area_pixel(a: String) -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var fl := _floating()
-	var key := "%s|%d|%d|%d|%s|%s|%s|%s|F%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl)]
+	var key := "%s|%d|%d|%d|%s|%s|%s|%s|F%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids) + str(guests), ",".join(fl)]
 	if (key != _akey or _atex == null) and _bg_cache.has("area|" + key):
 		_akey = key
 		_atex = _bg_cache["area|" + key][0]
@@ -1385,7 +1386,7 @@ func _pixel_growth_fx(px: int, gw: int, gh: int) -> void:
 
 func _area_opts(items: Array) -> Dictionary:
 	return {"pal": _pal(), "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
-		"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items}
+		"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items, "guests": guests}
 
 
 func _paint_full(ar: String, items: Array, gw: int, gh: int) -> Array:
@@ -1436,7 +1437,7 @@ func _without(fl: Array) -> Array:
 ## 一件家具的圖層：{tex, box（格子範圍）, anch（這件家具多出來的會動部分的錨點）}；畫不出來回傳 {}
 func _layer(ar: String, id: String, gw: int, gh: int) -> Dictionary:
 	var ctx := "%s|%d|%d|%s|%s|%s|%s|%s|%d|%s" % [ar, gw, gh, cabin_theme, season, _weather(), frame_style, str(sets), frame_rows.hash(), _has("lanterns")]
-	var key := id + "|" + ctx
+	var key := "%s@%s|%s" % [id, guests.get(id, ""), ctx]
 	if _layer_cache.has(key):
 		return _layer_cache[key]
 	if _layer_cache.size() > 80:

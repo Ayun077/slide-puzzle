@@ -145,7 +145,10 @@ const SHOW_MAX := {"out": 4}
 
 
 ## 要擺出來的家具。owned 是照拿到的先後排的；stow：玩家自己決定過的 {id: true 收起來／false 擺出來}
-static func shown(owned: Array, stow: Dictionary) -> Array:
+## moved、area：搬到閣樓／船屋的收藏只在那裡出現，原本的空間不擺、也不佔名額
+static func shown(all: Array, stow: Dictionary, moved: Dictionary = {}, area: String = "") -> Array:
+	var owned := all.filter(func(id: Variant) -> bool: return not moved.has(id))
+	var guests := all.filter(func(id: Variant) -> bool: return moved.has(id) and String(moved[id][0]) == area)
 	var room := SHOW_MAX.duplicate()
 	for id: Variant in owned:
 		if stow.get(id) == false and is_legend(String(id)):
@@ -165,4 +168,51 @@ static func shown(owned: Array, stow: Dictionary) -> Array:
 				continue
 			room[a] = int(room[a]) - 1
 		out.push_front(owned[i])
-	return out
+	if ROOM_SPOTS.has(area):  # 閣樓、船屋：沒搬過來的收藏不算擺在這裡
+		out = out.filter(func(id: Variant) -> bool: return not is_legend(String(id)))
+	return out + guests
+
+
+## 收藏可以搬去的空間和每一格的位置（畫面寬高比例，腳底；w = 掛牆上的中心點）。搬過去之後還可以自己拖
+const ROOM_SPOTS := {
+	"attic": [
+		[0.34, 0.75], [0.64, 0.75], [0.92, 0.76], [0.3, 0.97], [0.6, 0.97], [0.9, 0.97],
+		[0.35, 0.5, "w"], [0.67, 0.5, "w"], [0.84, 0.5, "w"],
+	],
+	"boat": [
+		[0.27, 0.587], [0.37, 0.587], [0.455, 0.587], [0.655, 0.6], [0.74, 0.6], [0.825, 0.6],
+		[0.905, 0.33, "w"], [0.905, 0.51, "w"],
+	],
+}
+const ON_WALL := ["fish_trophy", "fest_summer_fan", "pass_moon_chime"]
+
+
+static func can_visit(id: String, area: String) -> bool:
+	return ROOM_SPOTS.has(area) and is_legend(id)
+
+
+## 把收藏搬到閣樓／船屋的第一個空格；滿了回傳 false
+static func move_to(store, id: String, area: String) -> bool:
+	if not can_visit(id, area) or not store.owns(id):
+		return false
+	var moved: Dictionary = store.data["moved"]
+	var used := []
+	for k: Variant in moved:
+		if k != id and String(moved[k][0]) == area and store.owns(String(k)):
+			used.append(int(moved[k][1]))
+	var spots: Array = ROOM_SPOTS[area]
+	for i in spots.size():
+		if (spots[i].size() > 2) == (id in ON_WALL) and not i in used:
+			moved[id] = [area, i]
+			return true
+	return false
+
+
+## 搬回原本的空間（在閣樓／船屋拖過的位移一起清掉）
+static func move_home(store, id: String) -> void:
+	var moved: Dictionary = store.data["moved"]
+	if moved.has(id):
+		var lay: Variant = store.data["layout"].get(String(moved[id][0]))
+		if lay is Dictionary:
+			lay.erase(id)
+		moved.erase(id)
