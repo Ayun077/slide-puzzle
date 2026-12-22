@@ -527,7 +527,7 @@
     { zh: '參·瀨戶', ja: '三·瀬戸', en: '3.Seto' },
     { zh: '肆·京阪', ja: '四·京阪', en: '4.Kansai' },
     { zh: '伍·箱根', ja: '五·箱根', en: '5.Hakone' },
-    { zh: '陸·蝦夷', ja: '六·蝦夷', en: '6.Ezo' },
+    { zh: '陸·北海道', ja: '六·北海道', en: '6.Hokkaido' },
     { zh: '柒·下町', ja: '七·下町', en: '7.Alley' },
     { zh: '捌·淺草', ja: '八·浅草', en: '8.Asakusa' },
     { zh: '玖·銀座', ja: '九·銀座', en: '9.Ginza' },
@@ -1174,7 +1174,7 @@
     { zh: '瀨戶安藝・嚴島海上大鳥居', ja: '瀬戸安芸・厳島海上大鳥居', en: 'Seto Miyajima Torii', subZh: '碧海朱鳥居與迴廊石燈籠', subJa: '瀬戸の海に浮かぶ朱の大鳥居', subEn: 'Floating vermilion Torii at sunset' },
     { zh: '京阪花街・鴨川與道頓堀', ja: '京阪花街・鴨川と道頓堀', en: 'Kyoto Gion & Osaka Canal', subZh: '鴨川夜櫻、八坂塔與浪速燈火', subJa: '鴨川夜桜・八坂の塔と道頓堀', subEn: 'Kamogawa sakura & Dotonbori lanterns' },
     { zh: '箱根湯本・紅葉登山鐵橋', ja: '箱根湯本・紅葉登山鉄橋', en: 'Hakone Autumn Gorge', subZh: '溫泉木造旅館、赤色鐵橋與楓紅富士', subJa: '湯本温泉宿と赤い鉄橋・紅葉富士', subEn: 'Hot-spring ryokan & red gorge bridge' },
-    { zh: '蝦夷小樽・雪燈運河倉庫', ja: '蝦夷小樽・雪燈運河倉庫', en: 'Hokkaido Otaru Snow Canal', subZh: '冬夜赤煉瓦倉庫與煤氣燈雪景', subJa: '小樽運河の雪夜とガス灯', subEn: 'Snowy brick warehouses & gaslamps' },
+    { zh: '北海道小樽・雪燈運河倉庫', ja: '北海道小樽・雪燈運河倉庫', en: 'Hokkaido Otaru Snow Canal', subZh: '冬夜赤煉瓦倉庫與煤氣燈雪景', subJa: '小樽運河の雪夜とガス灯', subEn: 'Snowy brick warehouses & gaslamps' },
     { zh: '東京下町・夕焼け横丁', ja: '東京下町・夕焼け横丁', en: 'Shitamachi Sunset Alley', subZh: '夕照富士山與木造駄菓子屋街', subJa: '夕暮れの富士と木造駄菓子屋通り', subEn: 'Mt. Fuji dusk & dagashiya roofs' },
     { zh: '淺草仲見世・雷門宵祭', ja: '浅草仲見世・雷門宵祭', en: 'Asakusa Lantern Festival', subZh: '五重塔夜色與隅田川煙火', subJa: '五重塔の夜と隅田川花火', subEn: 'Five-story pagoda & Sumida fireworks' },
     { zh: '銀座四丁目・昭和モダン夜曲', ja: '銀座四丁目・昭和モダン', en: 'Ginza Modern Nocturne', subZh: '和光時計台、都電與柳樹霓虹', subJa: '時計台・都電・柳並木のネオン', subEn: 'Clocktower, streetcar & willow neon' },
@@ -1349,7 +1349,7 @@
     'shonan_aor',    // 參·瀨戶：海邊
     'kamogawa_rain', // 肆·京阪：鴨川在京都
     'hakone_lounge', // 伍·箱根
-    'ginza_bossa',   // 陸·蝦夷：雪夜裡的純喫茶
+    'ginza_bossa',   // 陸·北海道：雪夜裡的純喫茶
     'shibuya_soul',  // 柒·下町
     'asakusa_swing', // 捌·淺草
     'neon_citypop',  // 玖·銀座
@@ -2723,7 +2723,7 @@
     ['sakura', 'jade'],     // 2: 瀨戶 (鳥居花瓣/全袋)
     ['koban', 'lucky7'],    // 3: 京阪 (零件印鈔/太鼓連擊)
     ['iron', 'amber'],      // 4: 箱根 (重壓破關所/細釘養球)
-    ['iron', 'glass'],      // 5: 蝦夷 (免疫吹雪/高彈)
+    ['iron', 'glass'],      // 5: 北海道 (免疫吹雪/高彈)
     ['amber', 'koban'],     // 6: 下町 (沙漏密釘/零件印鈔)
     ['lucky7', 'taichi'],   // 7: 淺草 (7連爆燈/雙珠)
     ['iron', 'sakura'],     // 8: 銀座 (破黑市風/花瓣霓虹)
@@ -2859,7 +2859,7 @@
       bonusDescJa: '各波初回引き直し無料・クリア金塊 +15%',
       bonusDescEn: '1st draft reroll/wave free & +15% stage ingots',
       pieces: [
-        { id: 'art_ezochi',      stageId: 15, name: '蝦夷冰結晶', nameJa: '蝦夷氷晶',     nameEn: 'Ezo Ice Prism' },
+        { id: 'art_ezochi',      stageId: 15, name: '小樽冰結晶', nameJa: '小樽氷晶',     nameEn: 'Otaru Ice Prism' },
         { id: 'art_shitamachi',  stageId: 18, name: '下町懷中錶', nameJa: '下町懐中時計', nameEn: 'Shitamachi Pocket Watch' },
         { id: 'art_asakusa',     stageId: 21, name: '淺草雷門燈', nameJa: '浅草雷門提灯', nameEn: 'Asakusa Lantern' },
         { id: 'art_ginza',       stageId: 24, name: '銀座純金幣', nameJa: '銀座純金貨',   nameEn: 'Ginza Gold Sovereign' }
@@ -3587,7 +3587,7 @@
         ], this.walls);
       }
     },
-    // Chapter 5: 蝦夷 (北海道)
+    // Chapter 5: 北海道
     {
       id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [2600, 7420, 15750], reward: 800,
       slots: [2, 4, 10, 4, 2], walls: [[155, 225, 155, 355], [401, 225, 401, 355]],
@@ -3835,7 +3835,7 @@
   // 逐關校準（sim/stage-expert.bench.mjs taichi:3、改造全滿）：讓「會打的機器人」最後一波營收÷帳單
   // 前段地區另設上限（四國 1.2、瀨戶 1.5、京阪 1.8、之後 2），免得新手配備打不過；
   // 使用者手打約是機器人的 2.5～3 倍，所以這份機器人量不到 1 的關卡實際上還是過得了
-  // 落在 四國 1.8 → 瀨戶 1.4 → 京阪 1.15 → 箱根 1.0 → 蝦夷 0.9 → 下町 0.8 → 淺草 0.75 → 銀座 0.7 → 帝都 0.65
+  // 落在 四國 1.8 → 瀨戶 1.4 → 京阪 1.15 → 箱根 1.0 → 北海道 0.9 → 下町 0.8 → 淺草 0.75 → 銀座 0.7 → 帝都 0.65
   const STAGE_BILL_FIT = [1,1,1,1.2,1.2,1.2,1.5,1.5,1.5,1.27,1.8,1.8,2.2,1.7,2.2,1.73,2.2,2.2,1.45,2.0,2.2,0.99,1.85,1.7,1.35,1.37,1.33,0.65,1.62,2.0];
   function chBillScale(ch, id) { return STAGE_BILL_FIT[id] || 1; }
   // 各波帳單的鬆緊（2026-12-15 使用者：繩子多才有爽感，規則不動，改把後面幾波的帳單拉高）
@@ -3909,7 +3909,7 @@
     return save.clearedStages.includes(st.id) || save.clearedStages.includes(st.id - 1);
   }
 
-  const CHAPTERS = ['壹·九州', '貳·四國', '參·瀨戶', '肆·京阪', '伍·箱根', '陸·蝦夷', '柒·下町', '捌·淺草', '玖·銀座', '拾·帝都', '挑戰'];
+  const CHAPTERS = ['壹·九州', '貳·四國', '參·瀨戶', '肆·京阪', '伍·箱根', '陸·北海道', '柒·下町', '捌·淺草', '玖·銀座', '拾·帝都', '挑戰'];
 
   // ---------- Daily Quests & Achievements ----------
   // 每天三張：一張一定是「照常玩就會完成」的（easy），兩張從其他種類抽；只抽已經開放的功能。
@@ -4515,7 +4515,7 @@
   const REGION_CONQUER_REWARD = [70, 110, 130, 160, 190, 220, 250, 280, 320, 360];
   const REGION_CONQUER_LEGACY_ACH = { 0: 'ach_ch1', 1: 'ach_shikoku', 3: 'ach_gion' };
   const REGION_SHORT = [['九州', '九州', 'Kyushu'], ['四國', '四国', 'Shikoku'], ['瀨戶', '瀬戸', 'Seto'], ['京阪', '京阪', 'Kansai'], ['箱根', '箱根', 'Hakone'],
-    ['蝦夷', '蝦夷', 'Ezo'], ['下町', '下町', 'Alley'], ['淺草', '浅草', 'Asakusa'], ['銀座', '銀座', 'Ginza'], ['帝都', '帝都', 'Teito']];
+    ['小樽', '小樽', 'Otaru'], ['下町', '下町', 'Alley'], ['淺草', '浅草', 'Asakusa'], ['銀座', '銀座', 'Ginza'], ['帝都', '帝都', 'Teito']];
   function regionShort(ch) { const r = REGION_SHORT[ch] || REGION_SHORT[0]; return L(r[0], r[1], r[2]); }
   function nextRegionTarget() { for (let c = 0; c < CAMPAIGN_CHAPTERS; c++) if (!regionConquered(c)) return c; return -1; }
   function regionConquered(ch) {
@@ -4710,7 +4710,7 @@
       c.beginPath(); c.moveTo(22, 635); c.lineTo(180, 505); c.lineTo(240, 490); c.lineTo(310, 515); c.lineTo(CHUTE_X, 635); c.closePath(); c.fill(); c.stroke();
       c.beginPath(); c.arc(240, 460, 26, Math.PI, 0); c.stroke();
     } else if (ch === 8) {
-      // Chapter 9 (蝦夷北海道): Otaru brick warehouses + snow-capped mountains
+      // Chapter 9 (北海道): Otaru brick warehouses + snow-capped mountains
       c.fillRect(48, 540, 110, 100); c.strokeRect(48, 540, 110, 100);
       c.fillRect(390, 550, 110, 90); c.strokeRect(390, 550, 110, 90);
       c.beginPath(); c.moveTo(160, 580); c.lineTo(cx, 455); c.lineTo(390, 580); c.stroke();
@@ -4729,7 +4729,7 @@
     }
 
     // District watermark seal in bottom-left playfield
-    const seals = ['九州', '四國', '瀨戶', '京阪', '箱根', '蝦夷', '下町', '淺草', '銀座', '帝都'];
+    const seals = ['九州', '四國', '瀨戶', '京阪', '箱根', '小樽', '下町', '淺草', '銀座', '帝都'];
     c.fillStyle = accentCol;
     c.font = '900 22px "Shippori Mincho B1", "Noto Serif TC", serif';
     c.textAlign = 'left';
@@ -6447,7 +6447,7 @@
       },
       {
         ch: 5, lx: 666, ly: 134, bbox: [560, 40, 224, 180],
-        shortZh: '蝦夷', shortJa: '蝦夷', shortEn: 'Ezo',
+        shortZh: '小樽', shortJa: '小樽', shortEn: 'Otaru',
         numZh: '陸', numJa: '六', numEn: '6',
         paths: [
           'M 564,172 L 578,136 L 608,108 L 628,44 L 664,58 L 716,84 L 774,98 L 764,132 L 778,158 L 744,176 L 710,174 L 680,214 L 644,188 L 604,176 L 580,192 Z'
@@ -20133,7 +20133,7 @@
             }
           }
         } else if (rCh === 5) {
-          // 蝦夷: 北國冰稜鏡
+          // 北海道: 北國冰稜鏡
           const prisms = [[192, 335], [364, 335]];
           prisms.forEach(([px, py], pIdx) => {
             if (run.gimmick.cd <= 0 && !b.gimmickUsed && run.balls.length < 22 && Math.hypot(b.x - px, b.y - py) < 20 + b.r) {
@@ -20756,7 +20756,7 @@
         });
       });
     } else if (ch === 5) {
-      // 蝦夷: 北國冰稜鏡
+      // 北海道: 北國冰稜鏡
       [[192, 335], [364, 335]].forEach(([px, py], idx) => {
         const fl = gm.prismFlash[idx] || 0;
         c.save();
