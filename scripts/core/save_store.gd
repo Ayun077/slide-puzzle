@@ -63,9 +63,12 @@ static func defaults() -> Dictionary:
 		"friends": [],                                                                 # 拜訪過的朋友 [{name, look, date}]（最多 6 位）
 		"ads": {"count": 0},                                                           # 插頁廣告計數（ad_rules.gd）
 		"found": [],                                                                   # 物品圖鑑：拿過的背包物品與家具 id（賣掉仍算收集過）
+		"stow": {},                                                                    # 收起來的家具：{家具 id: true 收著／false 一定擺出來}（2026-12-22）
+		"moved": {},                                                                   # 搬到閣樓／船屋的收藏：{家具 id: [空間, 第幾格]}（2026-12-22）
 		"layout": {},                                                                  # 家具自由擺放：空間 → {家具 id: [x, y] 位移（畫面寬高比例）}（2026-11-25）
 		"harvest": {"date": "", "taken": []},                                         # 營地今天已經採收的關卡（camp_growth.gd，2026-12-01）
 		"garden": {"plots": [], "harvests": 0},                                        # 小菜圃（garden.gd，2026-12-22）
+		"wonder": {"date": "", "done": [], "letters": 0},                              # 每天一次的家具小驚喜（daily_wonder.gd，2026-12-22）
 		"growth_seen": [],                                                             # 營地裡已經看過長出來的主線關卡（camp_growth.gd，2026-12-01）
 		"perfect": [],                                                                 # 完美過關（盤面清空時暫存區也消光）的關卡 "a:12"（2026-11-25）
 		"perfect_ms": {},                                                              # 每關第一次完美過關的耗時（毫秒）"a:12" → ms；選關排行榜用（2026-11-27）
@@ -75,7 +78,7 @@ static func defaults() -> Dictionary:
 
 
 ## 字典欄位：舊存檔缺少的子欄位補上預設值
-const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads", "endless", "pity", "review", "garden"]
+const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads", "endless", "pity", "review", "garden", "wonder"]
 
 
 # ---------- 每日挑戰次數：同一關一天只能挑戰 DAILY_ATTEMPTS 次（看廣告可 +1） ----------
@@ -329,6 +332,19 @@ func to_json() -> String:
 	return JSON.stringify(data)
 
 
+## 家具預設位置重排前後差多少（舊位置 − 新位置，畫面寬高比例）
+const MOVED_BASE := {
+	"fest_summer_fan": [0.105, -0.07], "fish_trophy": [-0.395, -0.29], "chair": [-0.04, 0.05], "bottle": [0.48, 0.56],
+	"exp_star_hourglass": [0.265, 0.58], "fest_snowglobe": [0.795, 0.5], "fest_harvest_basket": [-0.24, 0.31],
+	"plant": [-0.025, -0.02], "musicbox": [-0.07, 0.0], "exp_mushroom_lamp": [0.17, 0.0], "fest_sakura_bonsai": [0.14, -0.01],
+	"tree": [-0.05, 0.0], "fest_scarecrow": [-0.135, 0.07], "exp_owl_totem": [0.33, 0.02], "fest_goldfish_lantern": [0.06, -0.03],
+	"camp_lantern": [-0.51, -0.035], "logs": [-0.095, 0.005], "cooler": [-0.12, 0.0], "code_motorbike": [0.215, 0.02],
+	"pass_windmill": [0.01, -0.07], "pass_fox_statue": [0.375, -0.13], "fest_sakura_lantern": [-0.305, -0.26],
+	"pass_wishing_well": [0.59, -0.025], "anchor": [-0.6, -0.015], "code_stone_grandpa": [0.07, -0.235],
+	"fest_snow_lantern": [-0.06, -0.005], "carpenter_block": [0.075, -0.02],
+}
+
+
 func from_json(text: String) -> bool:
 	var d = JSON.parse_string(text)
 	if not d is Dictionary:
@@ -374,8 +390,20 @@ func from_json(text: String) -> bool:
 		base["avatar"] = {}
 	if not base["bag"] is Dictionary:
 		base["bag"] = {}
+	if not base.get("moved") is Dictionary:
+		base["moved"] = {}
+	if not base.get("stow") is Dictionary:
+		base["stow"] = {}
 	if not base.get("layout") is Dictionary:
 		base["layout"] = {}
+	if not d.has("stow"):  # 2026-12-22 家具預設位置重排：玩家搬過的補回位移差，留在原本擺的地方
+		for a in base["layout"]:
+			var lay: Variant = base["layout"][a]
+			if not lay is Dictionary:
+				continue
+			for id in lay:
+				if MOVED_BASE.has(id) and lay[id] is Array and lay[id].size() >= 2:
+					lay[id] = [snappedf(float(lay[id][0]) + float(MOVED_BASE[id][0]), 0.0001), snappedf(float(lay[id][1]) + float(MOVED_BASE[id][1]), 0.0001)]
 	# 買過橘貓室友、柴犬鄰居的舊存檔：換成會走動的寵物（2026-11-23）
 	var CI = load("res://scripts/core/cabin_items.gd")
 	for old_id in CI.MOVED_TO_PETS:

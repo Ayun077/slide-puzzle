@@ -11,10 +11,39 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const WIDTH := 512
 
 
+## 小圖只截一段、或整件會動的家具：照營地裡實際畫的位置
+func _wide_spots(spots: Dictionary) -> void:
+	var v: Control = CabinView.new()
+	var gw: int = CabinView.ICON_W
+	var gh: int = CabinView.ICON_H
+	for e: Array in [["out", "fence"], ["out", "lanterns"], ["tree", "flag"]]:
+		v.area = e[0]
+		v.owned = [e[1]]
+		var b: Rect2i = v._layer(e[0], e[1], gw, gh)["box"]
+		if e[1] == "flag":  # 旗桿只有一格寬，加上右邊飄的旗面
+			b.size.x = 9
+		spots[e[1]] = [snappedf((b.position.x + b.size.x * 0.5) / gw, 0.001), snappedf(float(b.end.y) / gh, 0.001), b.size.x, b.size.y]
+	v.owned = ["hammock"]
+	var an: Dictionary = v._paint_full("tree", ["hammock"], gw, gh)[1]
+	var a: Vector2i = an["ham_a"]
+	var z: Vector2i = an["ham_b"]
+	spots["hammock"] = [snappedf((a.x + z.x) * 0.5 / gw, 0.001), snappedf((maxi(a.y, z.y) + gh * 0.1) / gh, 0.001), z.x - a.x, int(gh * 0.12)]
+	v.free()
+
+
 func _ready() -> void:
 	SoloIcons.disabled = true
 	var list := []  # [id, Image]
 	var live := []
+	var spots := {}
+	for it in CabinItems.ITEMS:
+		var sv: Control = CabinView.new()
+		sv.frame_rows = APictures.PICTURES[0]["rows"]
+		var b: Rect2i = (sv._solo_paint(String(it.get("area", "in")), [it["id"]], true)[0] as Image).get_used_rect()
+		if b.size.x > 3 and b.size.y > 3:
+			spots[it["id"]] = [snappedf((b.position.x + b.size.x * 0.5) / CabinView.ICON_W, 0.001), snappedf(float(b.end.y) / CabinView.ICON_H, 0.001), b.size.x, b.size.y]
+		sv.free()
+	_wide_spots(spots)
 	for it in CabinItems.ITEMS:
 		var id := String(it["id"])
 		if id == "frame":
@@ -38,6 +67,8 @@ func _ready() -> void:
 	list.sort_custom(func(a: Array, b: Array) -> bool: return a[1].get_height() > b[1].get_height())
 	var cfg := ConfigFile.new()
 	cfg.set_value("source", "hash", SoloIcons.source_hash())
+	for k: String in spots:
+		cfg.set_value("spots", k, spots[k])
 	var x := 0
 	var y := 0
 	var row := 0

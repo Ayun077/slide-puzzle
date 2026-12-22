@@ -16,6 +16,7 @@ const Ui = preload("res://scripts/ui/ui.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const PixelGrowth = preload("res://scripts/ui/pixel_growth.gd")
+const React = preload("res://scripts/ui/furniture_react.gd")
 
 const PX_INK := Color("#3a2414")      # 像素模式的描邊
 const INK := Color("#5a3b22")          # 描邊
@@ -67,6 +68,7 @@ var _ianch := {}
 ## 家具自由擺放（2026-11-25 開發者：「家具自由擺放」；只有像素模式）：
 ## layout = 這個空間裡移動過的家具 {id: [x, y]}（位移，畫面寬高比例）。移動過的家具（和正在搬的 edit_item）
 ## 不畫進背景，改成各自一張圖層（只有這件家具的房間 − 空房間）疊在最上面、照位移畫。
+var guests := {}  # 搬進閣樓／船屋的收藏：{家具 id: 第幾格}（2026-12-22）
 var layout := {}
 var edit_mode := false           # 擺放模式：在畫面上拖動 edit_item
 var edit_item := ""
@@ -83,6 +85,13 @@ var _aanch := {}
 static var _bg_cache := {}
 var _pet_rects := {}             # 寵物點擊區 id -> Rect2
 var _pet_hop := {}               # 寵物彈跳時刻 id -> float
+## 點家具（2026-12-22）：tap_items = 可以點；wonders = 今天還有小驚喜的家具（頭上一顆星星）；own = 自己的營地（記得哪盞燈關了）
+var tap_items := false
+var own := false
+var wonders: Array = []
+signal wonder_tapped(id: String)
+static var lights_off := {}      # 關掉的燈 {家具 id: true}，重開遊戲會再亮
+var _react := {}                 # 反應中的家具 id → 開始時刻
 var _tap_fx: Array = []          # 互動愛心／火星特效 [{kind, pos, t0, vx, vy}]
 
 
@@ -97,10 +106,10 @@ func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
-## 音樂盒在畫面上的範圍（和 _draw_inside、PixelIndoor 擺的位置一樣：w × 0.77、地板線 + h × 0.33）
+## 音樂盒在畫面上的範圍（和 _draw_inside、PixelIndoor 擺的位置一樣：w × 0.84、地板線 + h × 0.33）
 func musicbox_rect() -> Rect2:
 	var s := size.y * 0.07
-	var base := Vector2(size.x * 0.77, size.y * 0.62 + size.y * 0.33) + _off("musicbox") * size
+	var base := Vector2(size.x * 0.84, size.y * 0.62 + size.y * 0.33) + _off("musicbox") * size
 	return Rect2(base + Vector2(-s * 1.3, -s * 1.9), Vector2(s * 2.9, s * 2.2))
 
 
@@ -123,7 +132,7 @@ func _gui_input(event: InputEvent) -> void:
 					return
 				var moved2 := _press_at.distance_to(mb2.position) >= 24.0
 				_press_at = Vector2(-1, -1)
-				if not moved2 and _hit_pet(mb2.position) != "":
+				if not moved2 and (_hit_pet(mb2.position) != "" or _tap_item(mb2.position)):
 					accept_event()
 		return
 	var mb := event as InputEventMouseButton
@@ -141,7 +150,7 @@ func _gui_input(event: InputEvent) -> void:
 		while top.get_parent() is Control:
 			top = top.get_parent() as Control
 		load("res://scripts/ui/record_box.gd").new(top).open()
-	elif not moved_in and _hit_pet(mb.position) != "":
+	elif not moved_in and (_hit_pet(mb.position) != "" or _tap_item(mb.position)):
 		accept_event()
 
 
@@ -160,6 +169,9 @@ func _camp_input(event: InputEvent) -> void:
 	if not what.begins_with("harvest:") and _hit_pet(mb.position) != "":
 		accept_event()
 		return
+	if what in ["", "house"] and _tap_item(mb.position):  # 小木屋前面的家具優先
+		accept_event()
+		return
 	if what == "campfire":
 		_spawn_fx("spark", mb.position, 6)
 		_play_sfx("tap", 0.7)
@@ -175,8 +187,117 @@ func _camp_input(event: InputEvent) -> void:
 		camp_tapped.emit(what)
 
 
+## owned 是所有空間的家具：這件是不是擺在目前這個空間
+func here(id: String) -> bool:
+	return id in owned and (guests.has(id) or String(CabinItems.find(id).get("area", "in")) == area)
+
+
+## 家具在畫面上的範圍；不知道的回傳空的
+func item_rect(id: String) -> Rect2:
+	var px := float(_px_unit())
+	var s: Array = SoloIcons.spot(id) if here(id) else []
+	if guests.has(id):
+		var g: Array = CabinItems.ROOM_SPOTS[area][int(guests[id])]
+		var gs := PixelSprites.size_of(PixelAreas.GUEST_ART[id])
+		s = [g[0], float(g[1]) + (gs.y * 0.5 * px / size.y if g.size() > 2 else 0.0), gs.x, gs.y]
+	if s.is_empty():
+		return Rect2()
+	var sz := Vector2(s[2], s[3]) * px
+	return Rect2(Vector2(size.x * float(s[0]) - sz.x * 0.5, size.y * float(s[1]) - sz.y) + _off(id) * size, sz)
+
+
+## 點到哪件家具：重疊時選離中心最近的那件（照家具大小算比例，長長的籬笆不會搶走帳篷）
+func item_at(pos: Vector2) -> String:
+	var best := ""
+	var near := 1e9
+	for id: Variant in owned:
+		var r := item_rect(String(id))
+		if r.size.x <= 0.0 or not r.grow(6.0).has_point(pos):
+			continue
+		var d := ((pos - r.get_center()) / r.size).length()
+		if d < near:
+			near = d
+			best = String(id)
+	return best
+
+
+func _tap_item(pos: Vector2) -> bool:
+	if not tap_items or not PixelPerson.enabled:
+		return false
+	var id := item_at(pos)
+	if id == "" or not React.REACT.has(id):
+		return false
+	react(id)
+	if id in wonders:
+		wonders.erase(id)
+		wonder_tapped.emit(id)
+	return true
+
+
+## 一件家具的反應：動一下、冒東西、一個聲音
+func react(id: String) -> void:
+	var e: Array = React.REACT[id]
+	var r := item_rect(id)
+	var top := Vector2(r.get_center().x, r.position.y + r.size.y * 0.3)
+	if e[0] == "light":
+		if lights_off.has(id):
+			lights_off.erase(id)
+			_spawn_fx(e[1], top, 4)
+		else:
+			lights_off[id] = true
+	else:
+		_react[id] = _t
+		_spawn_fx(e[1], top, 5)
+	var n := 3 if id == "clock" else 1  # 咕咕鐘叫三聲
+	for k in n:
+		if k == 0:
+			_react_sound(e)
+		else:
+			get_tree().create_timer(0.22 * k).timeout.connect(_react_sound.bind(e))
+	queue_redraw()
+
+
+func _react_sound(e: Array) -> void:
+	var sfx := get_node_or_null("/root/Sfx")
+	if sfx and e[2] in React.VOICES:
+		sfx.call("tone", e[2], e[3])
+	else:
+		_play_sfx(e[2], e[3])
+
+
+func _reacting(id: String) -> bool:
+	return _react.has(id)
+
+
+## 小鳥探頭、流星；今天還有驚喜的家具頭上一顆一閃一閃的星星
+func _draw_item_fx() -> void:
+	var px := float(_px_unit())
+	if _reacting("clock"):
+		var c := item_rect("clock")
+		PixelSprites.draw_at(self, "bird", Vector2(c.get_center().x, c.position.y + 2 * px), px, false, {}, PX_INK)
+	if _reacting("telescope"):
+		var a := (_t - float(_react["telescope"])) / React.DUR
+		for k in 6:
+			var q := a - k * 0.05
+			if q > 0.0 and q < 1.0:
+				var at := (Vector2(lerpf(0.41, 0.57, q), lerpf(0.12, 0.26, q)) * size / px).floor() * px
+				draw_rect(Rect2(at, Vector2(px, px)), Color(1, 1, 0.8, 1.0 - k * 0.15))
+	for id: Variant in wonders:
+		var r := item_rect(String(id))
+		if r.size.x <= 0.0:
+			continue
+		var c := (Vector2(r.get_center().x, r.position.y - 5 * px) / px).floor() * px
+		var big := sin(_t * 4.0) > 0.0
+		for d: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)] + ([Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)] if big else []):
+			draw_rect(Rect2(c + d * px, Vector2(px, px)), Color("#fff3b0") if d == Vector2.ZERO else Color("#f5c84c"))
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	for id: String in _react.keys():
+		if _t - float(_react[id]) > React.DUR:
+			_react.erase(id)
+			queue_redraw()
 	# 捲到畫面外、或被隱藏時不重畫（清單裡常有十幾張預覽，只有看得到的幾張需要動）
 	if not is_visible_in_tree():
 		return
@@ -188,7 +309,7 @@ func _process(delta: float) -> void:
 		if _since_draw < 1.0 / anim_fps:
 			return
 		_since_draw = 0.0
-	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_") or (solo != "" and PixelPerson.enabled) or not _tap_fx.is_empty() or not _pet_hop.is_empty():
+	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_") or (solo != "" and PixelPerson.enabled) or not _tap_fx.is_empty() or not _pet_hop.is_empty() or not _react.is_empty() or not wonders.is_empty():
 		queue_redraw()  # 煙囪的煙一直在飄
 		return
 	for id in ANIMATED:
@@ -212,6 +333,8 @@ func _draw() -> void:
 	else:
 		_draw_inside()
 	if solo == "":
+		if PixelPerson.enabled:
+			_draw_item_fx()
 		_draw_tap_fx()
 
 
@@ -257,7 +380,12 @@ func _draw_tap_fx() -> void:
 			draw_rect(Rect2(pos + Vector2(-4, 0), Vector2(8, 5)), hc)
 			draw_rect(Rect2(pos + Vector2(-2, 4), Vector2(4, 3)), hc)
 		else:
-			var sc := Color(1.0, 0.78, 0.32, a)
+			var sc := Color(React.COLORS.get(String(p["kind"]), "#ffc752"))
+			sc.a = a
+			if String(p["kind"]) in ["leaf", "petal", "snow", "feather", "page", "drop"]:  # 往下飄
+				pos.y += 90.0 * age * age
+			if String(p["kind"]) == "note":  # 音符：一點一豎
+				draw_rect(Rect2(pos + Vector2(3, -13), Vector2(3, 13)), sc)
 			draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), sc)
 	_tap_fx = keep
 
@@ -310,7 +438,7 @@ func _glow(c: Vector2, r: float, col: Color) -> void:
 
 
 func _count_area(a: String) -> int:
-	var n := 0
+	var n := guests.size()
 	for it in CabinItems.in_area(a):
 		if _has(String(it["id"])):
 			n += 1
@@ -376,7 +504,7 @@ func _draw_inside() -> void:
 		if _has("fireplace"):
 			_glow(Vector2(w * 0.49, fy - h * 0.06), h * 0.22, Color("#ffb347"))
 	if _has("musicbox"):
-		_musicbox(Vector2(w * 0.77, fy + h * 0.33), h * 0.07)
+		_musicbox(Vector2(w * 0.84, fy + h * 0.33), h * 0.07)
 	if _has("bottle"):
 		_bottle(Vector2(w * 0.63, fy + h * 0.35), h * 0.06)
 	if _has("fish_trophy"):
@@ -1110,7 +1238,7 @@ func _draw_area_pixel(a: String) -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var fl := _floating()
-	var key := "%s|%d|%d|%d|%s|%s|%s|%s|F%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl)]
+	var key := "%s|%d|%d|%d|%s|%s|%s|%s|F%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids) + str(guests), ",".join(fl)]
 	if (key != _akey or _atex == null) and _bg_cache.has("area|" + key):
 		_akey = key
 		_atex = _bg_cache["area|" + key][0]
@@ -1213,20 +1341,20 @@ func _pixel_area_dyn(a: String, an: Dictionary, px: int, gw: int, gh: int) -> vo
 			_pixel_window_fx(an["sky"], px)
 			if an.has("rock"):
 				var rp: Vector2i = an["rock"]
-				PixelSprites.draw_at(self, "rocking_chair", Vector2((rp.x + roundi(sin(_t * 1.6) * 1.2)) * fp, rp.y * fp), fp, false, {}, PX_INK)
+				PixelSprites.draw_at(self, "rocking_chair", Vector2((rp.x + roundi(sin(_t * (9.0 if _reacting("rocking") else 1.6)) * (2.5 if _reacting("rocking") else 1.2))) * fp, rp.y * fp), fp, false, {}, PX_INK)
 		"tree":
 			if an.has("ham_a"):
 				_pixel_hammock(an["ham_a"], an["ham_b"], gh, fp)
 			if an.has("bird"):
 				var bp: Vector2i = an["bird"]
-				var hop := 1 if fmod(_t, 3.0) < 0.3 else 0
+				var hop := 1 if fmod(_t, 3.0) < 0.3 else (int(_t * 10.0) % 3 if _reacting("birdhouse") else 0)
 				PixelSprites.draw_at(self, "bird", Vector2(bp.x * fp, (bp.y - hop) * fp), fp, fmod(_t, 7.0) > 5.0, {}, PX_INK)
 			if an.has("flag"):
 				_pixel_flag(an["flag"], fp, 8, 5, true)
 		"boat":
 			if an.has("rowboat"):
 				var rb: Vector2i = an["rowboat"]
-				PixelSprites.draw_at(self, "rowboat", Vector2(rb.x * fp, (rb.y + roundi(sin(_t * 1.5))) * fp), fp, false, {}, PX_INK)
+				PixelSprites.draw_at(self, "rowboat", Vector2(rb.x * fp, (rb.y + roundi(sin(_t * (12.0 if _reacting("rowboat") else 1.5)))) * fp), fp, false, {}, PX_INK)
 		"lake":
 			for k in 3:
 				var dx := roundi(fmod(_t * 2.5 * (1.0 + k * 0.2) + k * 45.0, float(gw + 24))) - 12
@@ -1385,7 +1513,7 @@ func _pixel_growth_fx(px: int, gw: int, gh: int) -> void:
 
 func _area_opts(items: Array) -> Dictionary:
 	return {"pal": _pal(), "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
-		"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items}
+		"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items, "guests": guests}
 
 
 func _paint_full(ar: String, items: Array, gw: int, gh: int) -> Array:
@@ -1419,6 +1547,13 @@ func _floating() -> Array:
 			out.append(String(id))
 	if edit_mode and edit_item != "" and edit_item in owned and not edit_item in out:
 		out.append(edit_item)
+	if own and not edit_mode:
+		for id: String in _react:
+			if React.REACT[id][0] != "" and here(id) and not id in out:
+				out.append(id)
+		for id: String in lights_off:
+			if here(id) and not id in out:
+				out.append(id)
 	out.sort()
 	return out
 
@@ -1436,7 +1571,7 @@ func _without(fl: Array) -> Array:
 ## 一件家具的圖層：{tex, box（格子範圍）, anch（這件家具多出來的會動部分的錨點）}；畫不出來回傳 {}
 func _layer(ar: String, id: String, gw: int, gh: int) -> Dictionary:
 	var ctx := "%s|%d|%d|%s|%s|%s|%s|%s|%d|%s" % [ar, gw, gh, cabin_theme, season, _weather(), frame_style, str(sets), frame_rows.hash(), _has("lanterns")]
-	var key := id + "|" + ctx
+	var key := "%s@%s|%s" % [id, guests.get(id, ""), ctx]
 	if _layer_cache.has(key):
 		return _layer_cache[key]
 	if _layer_cache.size() > 80:
@@ -1500,6 +1635,23 @@ func _draw_floating(ar: String, fl: Array, px: int, gw: int, gh: int, anch: Dict
 		var o: Vector2i = e[1]
 		var box: Rect2i = L["box"]
 		var r := Rect2(Vector2(box.position + o) * px, Vector2(box.size) * px)
+		if own and not edit_mode:
+			if e[2] == "lanterns" and lights_off.has("lanterns"):  # 串燈橫跨整個營地，小圖只有一段
+				draw_texture_rect(L["tex"], r, false, Color(0.62, 0.58, 0.68))
+				continue
+			if lights_off.has(e[2]):  # 關燈：只畫燈本身，暗一點，沒有光
+				var ic: Dictionary = SoloIcons.baked(e[2])
+				var ir := item_rect(e[2])
+				if not ic.is_empty():
+					var isz := Vector2(ic["size"]) * px
+					var ip := (Vector2(ir.get_center().x - isz.x * 0.5, ir.end.y - isz.y) / px).round() * px
+					draw_texture_rect_region(ic["tex"], Rect2(ip, isz), ic["rect"], Color(0.62, 0.58, 0.68))
+				continue
+			if _react.has(e[2]):
+				var ps: Array = React.pose(React.REACT[e[2]][0], _t - float(_react[e[2]]))
+				r.position += Vector2(ps[0]) * px
+				if ps[1]:
+					r = Rect2(r.position, Vector2(-r.size.x, r.size.y))
 		draw_texture_rect(L["tex"], r, false)
 		if edit_mode and String(e[2]) == edit_item:
 			_edit_frame(r.grow(px))
@@ -1561,7 +1713,7 @@ func _edit_input(event: InputEvent) -> void:
 			layout_edited.emit()
 		return
 	var mm := event as InputEventMouseMotion
-	if mm and _drag_from.x >= 0.0 and edit_item != "" and size.x > 0.0:
+	if mm and _drag_from.x >= 0.0 and edit_item != "" and size.x > 0.0 and can_move(edit_item):
 		accept_event()
 		var o := _clamp_off(edit_item, _drag_off + (mm.position - _drag_from) / size)
 		if o == Vector2.ZERO:
@@ -1582,21 +1734,25 @@ static var _solo_frame := -1
 static var _solo_painted := 0
 
 
-func _solo_paint(ar: String, items: Array) -> Array:
-	var img := Image.create(SOLO_W, SOLO_H, false, Image.FORMAT_RGBA8)
+const ICON_W := 166  # 小圖照遊戲裡營地的格子大小畫（跟房間的比例一樣）
+const ICON_H := 90
+
+
+func _solo_paint(ar: String, items: Array, mask: bool = false) -> Array:
+	var img := Image.create(ICON_W if mask else SOLO_W, ICON_H if mask else SOLO_H, false, Image.FORMAT_RGBA8)
 	var an: Dictionary
 	match ar:
 		"in":
-			an = PixelIndoor.new().paint(img, {"theme": "", "owned": items, "night": false, "season": season, "weather": "", "no_fx": true,
+			an = PixelIndoor.new().paint(img, {"theme": "", "owned": items, "night": false, "season": season, "weather": "", "no_fx": true, "mask": mask,
 				"sky": [Color("#9fd3f0"), Color("#e6f6fb")], "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
 				"curtain": Color("#e8735a"), "quilt": [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")],
 				"rug": [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")], "cushion": Color("#e89ab8")})
 		"out":
 			an = PixelOutdoor.new().paint(img, {"pal": _pal(), "theme": "", "look": _look(), "snowy": _is_snowy(), "night": false,
-				"weather": "", "season": season, "owned": items, "no_fx": true})
+				"weather": "", "season": season, "owned": items, "no_fx": true, "mask": mask})
 		_:
 			an = PixelAreas.new().paint_area(img, ar, {"pal": _pal(), "theme": "", "look": _look(), "snowy": _is_snowy(), "night": false,
-				"weather": "", "season": season, "owned": items, "no_fx": true})
+				"weather": "", "season": season, "owned": items, "no_fx": true, "mask": mask})
 	return [img, an]
 
 
@@ -1642,7 +1798,7 @@ func _solo_data(ar: String) -> Dictionary:
 	var box := Rect2i()
 	if x1 >= 0:
 		box = Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
-	var icon := _solo_icon(a, b, box)
+	var icon := _solo_icon(_solo_paint(ar, [solo], true)[0])
 	# 會動的部分（搖椅、小鳥、旗子、吊床、划艇、火、鐘擺…）不在圖裡，用新多出來的錨點補
 	var ba: Dictionary = base[1]
 	var wa: Dictionary = with[1]
@@ -1665,45 +1821,38 @@ func _solo_data(ar: String) -> Dictionary:
 	return d
 
 
-## 去背的家具小圖（2026-11-25 開發者：家具清單和物品圖鑑「很多家具都沒有」像素化——原本裁的是整個房間，
-## 牆和地板佔了大半、小家具只剩一點點）：只留下和空房間顏色差很多的格子（燈光、陰影這種淡淡的變化不算），描一圈深色外框
+## 去背的家具小圖（2026-11-25 開發者：家具清單和物品圖鑑「很多家具都沒有」像素化）
+## 2026-12-22：原本拿「有家具」和「空房間」比顏色，顏色跟牆、地板接近的地方就破洞，又多描一圈變成一團黑
+## → 改成在透明底上只畫這件家具（畫法的 mask），輪廓本來就深的地方不再描第二圈
 const ICON_MAX_PX := 4   # 家具小圖每個像素最多放大幾倍（統一粗細）
-const ICON_DIFF := 90     # 三個顏色通道差的總和超過這個才算家具本身
-const ICON_MIN := 24      # 家具本身的格子太少（主要是會動的部分，例如搖椅、小鳥）就還是用房間裁切
+const ICON_MIN := 24      # 家具本身的格子太少（主要是會動的部分，例如吊床）就還是用房間裁切
 const ICON_LINE := Color("#3a2414")
 
 
-func _solo_icon(a: PackedByteArray, b: PackedByteArray, box: Rect2i) -> Dictionary:
-	if box.size == Vector2i.ZERO:
+func _solo_icon(src: Image) -> Dictionary:
+	var used := src.get_used_rect()
+	if used.size == Vector2i.ZERO:
 		return {}
-	var bw := box.size.x + 2
-	var bh := box.size.y + 2
-	var img := Image.create(bw, bh, false, Image.FORMAT_RGBA8)
-	var n := 0
-	for y in box.size.y:
-		for x in box.size.x:
-			var i := ((box.position.y + y) * SOLO_W + box.position.x + x) * 4
-			var diff := absi(a[i] - b[i]) + absi(a[i + 1] - b[i + 1]) + absi(a[i + 2] - b[i + 2])
-			if diff > ICON_DIFF:
-				img.set_pixel(x + 1, y + 1, Color8(b[i], b[i + 1], b[i + 2]))
-				n += 1
-	if n < ICON_MIN:
-		return {"n": n}
-	# 裁到只剩家具，外圍留 1 格描邊
-	var used := img.get_used_rect()
 	var tight := Image.create(used.size.x + 2, used.size.y + 2, false, Image.FORMAT_RGBA8)
-	tight.blit_rect(img, used, Vector2i(1, 1))
+	tight.blit_rect(src, used, Vector2i(1, 1))
 	var out := tight.duplicate() as Image
+	var n := 0
 	for y in tight.get_height():
 		for x in tight.get_width():
 			if tight.get_pixel(x, y).a > 0.5:
+				n += 1
 				continue
 			for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var nx := x + dv.x
-				var ny := y + dv.y
-				if nx >= 0 and ny >= 0 and nx < tight.get_width() and ny < tight.get_height() and tight.get_pixel(nx, ny).a > 0.5:
+				var q := Vector2i(x, y) + dv
+				if q.x < 0 or q.y < 0 or q.x >= tight.get_width() or q.y >= tight.get_height():
+					continue
+				var c := tight.get_pixelv(q)
+				if c.a > 0.5 and c.get_luminance() > 0.3:
 					out.set_pixel(x, y, ICON_LINE)
 					break
+	if n < ICON_MIN:
+		return {"n": n}
+	out = out.get_region(out.get_used_rect())
 	return {"n": n, "tex": ImageTexture.create_from_image(out), "size": out.get_size()}
 
 
@@ -3501,7 +3650,7 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 		if kind in OWL_KINDS:
 			# 貓頭鷹停在書櫃／大樹上，偶爾飛一圈
 			var fly := fmod(_t + i * 4.0, 14.0) < 2.0
-			var perch := Vector2(w * 0.1, size.y * 0.18) if where == "in" else Vector2(w * 0.87, size.y * 0.42)
+			var perch := Vector2(w * 0.12, size.y * 0.47) if where == "in" else Vector2(w * 0.92, size.y * 0.3)
 			if not where in ["in", "out"]:
 				perch = Vector2(w * 0.82, y)  # 擴建與風景：站在地上
 			dp = perch + Vector2(0, hop)

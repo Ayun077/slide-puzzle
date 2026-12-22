@@ -4,9 +4,10 @@ extends RefCounted
 ## 改了家具畫法要重跑那支工具（測試會檢查）。「相框」掛的是玩家自己的圖，不在圖集裡
 const PNG := "res://assets/icon/solo_icons.png"
 const CFG := "res://config/solo_icons.cfg"
-const SOURCES := ["pixel_indoor", "pixel_outdoor", "pixel_areas", "pixel_sprites", "pixel_growth", "frame_skin"]
+const SOURCES := ["pixel_indoor", "pixel_outdoor", "pixel_areas", "pixel_sprites", "pixel_deco", "pixel_growth", "frame_skin"]
 static var disabled := false
 static var _baked: Variant = null
+static var _spots := {}
 
 
 static func source_hash() -> String:
@@ -14,6 +15,16 @@ static func source_hash() -> String:
 	for f: String in SOURCES:
 		all += FileAccess.get_file_as_string("res://scripts/ui/%s.gd" % f).replace("\r", "")
 	return all.md5_text()
+
+
+## 家具在自己空間裡的位置（點擊用）：[中心 x 比例, 腳底 y 比例, 寬（格）, 高（格）]；沒有回傳 []
+static func spot(id: String) -> Array:
+	if _spots.is_empty():
+		var cfg := ConfigFile.new()
+		if cfg.load(CFG) == OK and cfg.has_section("spots"):
+			for k in cfg.get_section_keys("spots"):
+				_spots[k] = cfg.get_value("spots", k)
+	return _spots.get(id, [])
 
 
 ## {tex, rect, size}；圖集裡沒有這件回傳空字典

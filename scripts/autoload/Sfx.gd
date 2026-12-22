@@ -234,6 +234,14 @@ func _play_raw(name: String, pitch: float) -> AudioStreamPlayer:
 	return p
 
 
+## 點家具：用現成音色敲一聲（只合成這一段，第一次點才做）
+func tone(style: String, pitch: float = 1.0) -> void:
+	var k := "tone_" + style
+	if not _streams.has(k):
+		_streams[k] = _make(float(_LEN[style]), func(t: float) -> float: return _voice(style, t, 523.25))
+	play(k, pitch)
+
+
 func play(name: String, pitch: float = 1.0) -> void:
 	if _bg_muted or not _streams.has(name) or not bool(SaveData.store.data["settings"].get("sound", true)):
 		return

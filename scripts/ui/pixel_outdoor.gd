@@ -62,8 +62,11 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	_ground(pal)
 	PixelGrowth.paint_landmarks(img, o.get("landmarks", []), hz, bool(o.get("snowy", false)))  # 主題區全過的地標（2026-12-01），站在籬笆後面
 	PixelGrowth.paint(img, o.get("growth", []), bool(o.get("snowy", false)))  # 過關長出來的小東西（2026-12-01），在家具底下
+	var mask := bool(o.get("mask", false))  # 只畫家具、背景透明（小圖去背用，2026-12-22）
+	if mask:
+		img.fill(Color(0, 0, 0, 0))
 	if _has("fence"):
-		_fence(int(w * 0.34), w, hz + int(h * 0.06))
+		_fence(int(w * 0.34), int(w * 0.34) + 38 if mask else w, hz + int(h * 0.06))
 	match theme:
 		"sakura":
 			PS.put(img, "tree", int(w * 0.42), hz + int(h * 0.06), false, INK, {"G": Color("#f7c6d9"), "g": Color("#e89ab8"), "H": Color("#fde4ee"), "R": Color("#e89ab8")})
@@ -72,48 +75,22 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		"mushroom":
 			_glow_mushroom(int(w * 0.42), hz + int(h * 0.06), maxi(8, int(h * 0.2)), Color("#7fd6e8"))
 	if _has("tree"):
-		_tree(int(w * 0.87), hz + int(h * 0.12))
-	_house(maxi(3, int(w * 0.03) + 2), int(h * 0.62))
+		_tree(int(w * 0.92), hz + int(h * 0.12))
+	if not mask:
+		_house(maxi(3, int(w * 0.03) + 2), int(h * 0.62))
 	if _has("lanterns"):
-		_lanterns(Vector2i(int(w * 0.32), int(h * 0.3)), Vector2i(int(w * 0.84) if _has("tree") else w - 1, int(h * 0.3)), maxi(3, int(h * 0.07)))
-	if _has("tent"):
-		# 2026-12-13 開發者：「露營元素偏少」→ 帳篷放大成主角，往前站一點
-		var sz := PS.size_of("tent_big")
-		PS.blit(img, "tent_big", int(w * 0.56) - (sz.x >> 1), _tent_y() - sz.y, false, INK)
-		lights.append([Vector2i(int(w * 0.56), _tent_y() - 5), maxi(16, int(h * 0.2)), Color("#ffc46b"), 0.65])
-	_camp_gear()
+		_lanterns(Vector2i(int(w * 0.32), int(h * 0.3)), Vector2i(int(w * 0.32) + 44 if mask else (int(w * 0.84) if _has("tree") else w - 1), int(h * 0.3)), 4 if mask else maxi(3, int(h * 0.07)))
 	if _has("flowers"):
 		_flowers(int(w * 0.02), hz + int(h * 0.1), int(w * 0.14), maxi(3, int(h * 0.08)))
-	if _has("mailbox"):
-		var sz := PS.size_of("mailbox")
-		PS.blit(img, "mailbox", int(w * 0.3) - (sz.x >> 1), hz + int(h * 0.2) - sz.y, false, INK)
 	if _has("pond"):
 		_pond(int(w * 0.83), int(h * 0.87), int(w * 0.13), maxi(3, int(h * 0.08)))
-	if _has("logs"):
-		var sz := PS.size_of("logs")
-		PS.blit(img, "logs", int(w * 0.36) - (sz.x >> 1), int(h * 0.9) - sz.y, false, INK)
-	if _has("campfire"):
-		var sz := PS.size_of("firepit")
-		var cx := int(w * 0.56)
-		var fy := int(h * 0.88)
-		PS.blit(img, "firepit", cx - (sz.x >> 1), fy - sz.y, false, INK)
-		anchors["fire"] = Vector2i(cx, fy - 3)
-		lights.append([Vector2i(cx, fy - 5), maxi(14, int(h * 0.2)), Color("#ffa64d"), 0.6])
-	if _has("smores"):  # 插在營火旁、棉花糖伸到火上（商店小圖單獨畫也要畫得出來，所以不放在營火裡面）
-		PS.blit(img, "smores", int(w * 0.56) + 3, int(h * 0.88) - 12, false, INK)
-	if _has("camp_chair"):
-		var sz := PS.size_of("camp_chair")
-		PS.blit(img, "camp_chair", int(w * 0.67) - (sz.x >> 1), int(h * 0.9) - sz.y, true, INK)
-	if _has("cooler"):
-		var sz := PS.size_of("cooler")
-		PS.blit(img, "cooler", int(w * 0.48) - (sz.x >> 1), int(h * 0.99) - sz.y, false, INK)
+	_gear()
 	if theme == "desert":
 		var cs := PS.size_of("cactus")
 		PS.blit(img, "cactus", int(w * 0.47) - (cs.x >> 1), int(h * 0.93) - cs.y, false, Color("#2f5a2a"))
 		var ps := PS.size_of("palm")
 		PS.blit(img, "palm", int(w * 0.9) - (ps.x >> 1), int(h * 0.95) - ps.y, false, Color("#2f4a24"))
 	_theme_outside(theme)
-	_festival()
 	_night_lights()
 	anchors["hz"] = hz
 	return anchors
@@ -124,31 +101,62 @@ func _tent_y() -> int:
 	return hz + int(h * 0.19)
 
 
-## 帳篷旁的露營裝備：天幕在右邊、營燈在左邊、睡袋鋪在門口（2026-12-02）
-func _camp_gear() -> void:
+## 站在草地上的家具：[id, 圖, 腳底 x, 腳底 y, 左右翻]。2026-12-22 開發者：「擺滿是否過於擁擠或雜亂」
+## → 帳篷和營火當主角、前面留空；高的收藏靠後排、矮的靠邊。不管清單順序，一律照腳底由遠到近畫，前後才不會顛倒
+func _gear() -> void:
 	var tx := int(w * 0.56)
 	var ty := _tent_y()
-	if _has("tarp"):
-		var sz := PS.size_of("tarp_big")
-		PS.blit(img, "tarp_big", tx + 22, ty + 1 - sz.y, false, INK)
-	if _has("camp_lantern"):
-		var sz := PS.size_of("camp_lantern")
-		var lx := tx - 24
-		PS.blit(img, "camp_lantern", lx - (sz.x >> 1), ty + 1 - sz.y, false, INK)
-		lights.append([Vector2i(lx, ty + 1 - sz.y + 4), maxi(10, int(h * 0.13)), Color("#ffe27a"), 0.6])
-	if _has("sleeping_bag"):
-		var sz := PS.size_of("sleeping_bag")
-		PS.blit(img, "sleeping_bag", tx - sz.x - 7, ty + 3, false, INK)
-	# 2026-12-13：折疊桌在天幕底下、背包靠著帳篷右腳、路牌立在小路旁
-	if _has("camp_table"):
-		var sz := PS.size_of("camp_table")
-		PS.blit(img, "camp_table", tx + 32, ty + 3 - sz.y, false, INK)
-	if _has("backpack"):
-		var sz := PS.size_of("backpack")
-		PS.blit(img, "backpack", tx + 17, ty + 5 - sz.y, false, INK)
-	if _has("camp_sign"):
-		var sz := PS.size_of("camp_sign")
-		PS.blit(img, "camp_sign", int(w * 0.385) - (sz.x >> 1), hz + int(h * 0.26) - sz.y, false, INK)
+	var fire := int(h * 0.88)
+	var list := [
+		["fest_scarecrow", "scarecrow", int(w * 0.355), hz + int(h * 0.1), false],
+		["exp_owl_totem", "owl_totem", int(w * 0.44), hz + int(h * 0.1), false],
+		["fest_goldfish_lantern", "goldfish_lantern", int(w * 0.68), hz + int(h * 0.09), false],
+		["tent", "tent_big", tx, ty, false],
+		["mailbox", "mailbox", int(w * 0.3), hz + int(h * 0.2), false],
+		["tarp", "tarp_big", tx + 40, ty + 1, false],
+		["camp_table", "camp_table", tx + 40, ty + 3, false],
+		["backpack", "backpack", tx + 22, ty + 5, false],
+		["camp_lantern", "camp_lantern", tx + 61, ty + 4, false],
+		["sleeping_bag", "sleeping_bag", tx - 15, ty + 7, false],
+		["camp_sign", "camp_sign", int(w * 0.385), hz + int(h * 0.25), false],
+		["logs", "log_bench", int(w * 0.455), int(h * 0.895), false],
+		["campfire", "firepit", tx, fire, false],
+		["camp_chair", "camp_chair", int(w * 0.67), int(h * 0.9), true],
+		["cooler", "cooler", int(w * 0.6), int(h * 0.99), false],
+		["code_motorbike", "motorbike", int(w * 0.17), int(h * 0.8), false],
+		["pass_windmill", "windmill", int(w * 0.95), int(h * 0.76), false],
+		["pass_fox_statue", "fox_statue", int(w * 0.045), int(h * 0.82), false],
+		["fest_sakura_lantern", "stone_lantern", int(w * 0.965), int(h * 0.98), false],
+		["pass_wishing_well", "wishing_well", int(w * 0.055), int(h * 0.985), false],
+		["anchor", "anchor", int(w * 0.7), int(h * 0.985), false],
+		["code_stone_grandpa", "stone_grandpa", int(w * 0.38), int(h * 0.995), false],
+		["fest_snow_lantern", "snow_lantern", int(w * 0.53), int(h * 0.995), false],
+		["carpenter_block", "carpenter_block", int(w * 0.165), int(h * 0.97), false],
+	]
+	var show := []
+	for i in list.size():
+		if _has(String(list[i][0])):
+			show.append(list[i] + [i])
+	show.sort_custom(func(a: Array, b: Array) -> bool: return a[3] < b[3] or (a[3] == b[3] and a[5] < b[5]))
+	for g: Array in show:
+		var top: int = g[3] - PS.size_of(g[1]).y
+		PS.put(img, g[1], g[2], g[3], g[4], INK)
+		match String(g[0]):
+			"tent":
+				lights.append([Vector2i(tx, ty - 5), maxi(16, int(h * 0.2)), Color("#ffc46b"), 0.65])
+			"camp_lantern":
+				lights.append([Vector2i(g[2], top + 4), maxi(10, int(h * 0.13)), Color("#ffe27a"), 0.6])
+			"campfire":
+				anchors["fire"] = Vector2i(tx, fire - 3)
+				lights.append([Vector2i(tx, fire - 5), maxi(14, int(h * 0.2)), Color("#ffa64d"), 0.6])
+				if bool(o.get("mask", false)):
+					PS.put(img, "fire", tx, fire - 3, false, INK)
+			"fest_sakura_lantern", "fest_snow_lantern":
+				lights.append([Vector2i(g[2], top + 6), 9, Color("#ffe9a8"), 0.5])
+	if _has("smores"):  # 插在營火旁、棉花糖伸到火上
+		PS.blit(img, "smores", tx + 3, fire - 12, false, INK)
+	if int(o.get("carvings", 0)) > 0:
+		load("res://scripts/ui/carved_block.gd").paint(img, int(o["carvings"]), int(w * 0.165), int(h * 0.985))
 
 
 ## 晚上：整片調暗成夜色（真的晚上才調，傍晚不調），再把燈、營火、窗戶的光暈疊上去；大顆的星星交給 CabinView 閃
@@ -521,8 +529,8 @@ func _tree(fx: int, fy: int) -> void:
 		rc = {"G": Color("#3f8a52"), "g": Color("#2c6a3e"), "H": Color("#56a06a")}
 	if bool(o.get("snowy", false)):
 		rc["H"] = SNOW
-	var sz := PS.size_of("tree")
-	PS.blit(img, "tree", fx - (sz.x >> 1), fy - sz.y, false, INK, rc)
+	var sz := PS.size_of("oak")
+	PS.blit(img, "oak", fx - (sz.x >> 1), fy - sz.y, false, INK, rc)
 
 
 func _lanterns(a: Vector2i, b: Vector2i, sag: int) -> void:
@@ -735,34 +743,3 @@ func _beach_umbrella(bx: int, by: int, hh: int) -> void:
 				if y == 0:
 					c = c.darkened(0.2)
 			_pp(bx + x, top + r + y, c)
-
-
-## 節慶家具（屋外）
-func _festival() -> void:
-	if _has("anchor"):
-		PS.put(img, "anchor", int(w * 0.1), int(h * 0.97), false, Color("#e8eef4"))
-	if _has("fest_scarecrow"):
-		PS.put(img, "scarecrow", int(w * 0.22), hz + int(h * 0.17), false, INK)
-	if _has("fest_sakura_lantern"):
-		PS.put(img, "stone_lantern", int(w * 0.66), hz + int(h * 0.2), false, INK, {"L": Color("#f7b6cc")})
-	if _has("fest_goldfish_lantern"):
-		var gs := PS.size_of("goldfish_lantern")
-		PS.blit(img, "goldfish_lantern", int(w * 0.74) - (gs.x >> 1), hz + int(h * 0.06) - gs.y, false, INK)
-	if _has("fest_snow_lantern"):
-		PS.put(img, "snow_lantern", int(w * 0.47), int(h * 0.99), false, INK)
-	if _has("exp_owl_totem"):
-		PS.put(img, "owl_totem", int(w * 0.77), hz + int(h * 0.12), false, INK)
-	if _has("pass_windmill"):
-		PS.put(img, "windmill", int(w * 0.96), hz + int(h * 0.17), false, INK)
-	if _has("pass_fox_statue"):
-		PS.put(img, "fox_statue", int(w * 0.42), int(h * 0.69), false, INK)
-	if _has("pass_wishing_well"):
-		PS.put(img, "wishing_well", int(w * 0.645), int(h * 0.96), false, INK)
-	if _has("code_motorbike"):
-		PS.put(img, "motorbike", int(w * 0.385), int(h * 0.82), false, INK)
-	if _has("carpenter_block"):
-		PS.put(img, "carpenter_block", int(w * 0.24), int(h * 0.95), false, INK)
-	if int(o.get("carvings", 0)) > 0:
-		load("res://scripts/ui/carved_block.gd").paint(img, int(o["carvings"]), int(w * 0.24), int(h * 0.98))
-	if _has("code_stone_grandpa"):
-		PS.put(img, "stone_grandpa", int(w * 0.53), int(h * 0.76), false, INK)
