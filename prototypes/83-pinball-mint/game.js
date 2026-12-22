@@ -1343,13 +1343,13 @@
   let bgmMasterNode = null;
 
   // 章節對應預設背景音樂（'auto' 模式會隨章節與末波切換）
-  const CHAPTER_BGM = [
-    'parlour_funk',  // 壹·九州
-    'shonan_aor',    // 貳·四國
-    'ginza_bossa',   // 參·瀨戶
-    'kyoto_matsuri', // 肆·京阪
+  const CHAPTER_BGM = [ // 曲名的地方盡量對上地區；沒有本地曲子的，用氣氛接近的
+    'parlour_funk',  // 壹·九州：招牌曲，開場第一首
+    'kyoto_matsuri', // 貳·四國：祭典
+    'shonan_aor',    // 參·瀨戶：海邊
+    'kamogawa_rain', // 肆·京阪：鴨川在京都
     'hakone_lounge', // 伍·箱根
-    'kamogawa_rain', // 陸·蝦夷
+    'ginza_bossa',   // 陸·蝦夷：雪夜裡的純喫茶
     'shibuya_soul',  // 柒·下町
     'asakusa_swing', // 捌·淺草
     'neon_citypop',  // 玖·銀座
@@ -10735,7 +10735,7 @@
 
   // 點小物／御守：盤面上方掛出一張小紙條，再點一下或 4 秒後收起
   let perkTipTimer = 0;
-  function showPerkTip(pic, name, say, from) {
+  function showPerkTip(pic, name, say, from, ms = 4000) {
     let el = document.getElementById('perkTip');
     if (!el) {
       el = document.createElement('button');
@@ -10749,7 +10749,53 @@
     el.innerHTML = `<span class="perk-pic">${pic}</span><span><b>${escHtml(name)}</b><small>${escHtml(say)}</small></span>`;
     el.classList.remove('hidden');
     sfxWoodThud();
-    perkTipTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+    perkTipTimer = setTimeout(() => el.classList.add('hidden'), ms);
+  }
+
+  // ---- 新零件介紹：第一次拿到某種零件，盤面上方掛一張紙條演一次它做什麼，不用按就會收 ----
+  const partIsNew = k => (save.clearedStages || []).length <= MOVE_CLEARS && !tourSeen(`part:${k}`);
+  const PART_INTRO_MS = 6500;
+  let partIntroUntil = 0, partIntroCalm = 0; // 帳單印章收起來再掛，兩張不要疊在一起
+  function partIntroTick() {
+    const calm = partIntroCalm;
+    partIntroCalm = 0;
+    if (!run || run.vs || run.gameOver || run.coachStep || run.lesson || run.charging || run.inDraft || run.balls.length || storyOpen || bossIntroOpen || tourOpen()) return false;
+    if (gameView.classList.contains('hidden') || (run.moveLes && !run.moveLes.done) || document.querySelector('.modal:not(.hidden)')) return false;
+    if (!regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden')) return false;
+    if (performance.now() < partIntroUntil) return true;
+    const sel = run.selectedPeg, k = [sel, ...Object.keys(run.inventory)].find(x => PARTS[x] && run.inventory[x] > 0 && partIsNew(x)); // 剛挑的那種先講
+    if (!k) return false;
+    partIntroCalm = calm + 1;
+    if (partIntroCalm < 9) return true;
+    tourMark(`part:${k}`);
+    partIntroUntil = performance.now() + PART_INTRO_MS + 400;
+    showPerkTip('<canvas class="part-demo" width="264" height="176"></canvas>', T(PARTS[k], 'name'), L(...PART_SHORT[k]), `part:${k}`, PART_INTRO_MS);
+    const cv = document.querySelector('#perkTip .part-demo'), t0 = performance.now();
+    const tick = now => {
+      if (!cv.isConnected || !cv.offsetWidth) return;
+      const c = cv.getContext('2d');
+      c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 132, 88);
+      drawPartDemo(c, k, Math.max(0, now - t0) / 1000 % 2.2);
+      requestAnimationFrame(tick);
+    };
+    if (cv) requestAnimationFrame(tick);
+    return true;
+  }
+  function partIntroHide() { partIntroUntil = 0; const el = document.getElementById('perkTip'); if (el && String(el.from).startsWith('part:')) el.classList.add('hidden'); }
+  // 珠子落下、撞到零件、照它的效果走（畫面 132x88，2.2 秒一輪）
+  function drawPartDemo(c, k, t) {
+    const X = 66, Y = 54, HIT = 0.6, u = Math.max(0, t - HIT), hit = u > 0, base = GIFT_PART_BASE[k] || k;
+    const go = (vx, vy, g = 210) => [X + vx * u, Y - 25 + vy * u + g * u * u / 2];
+    const ball = (x, y) => { if (y < 100) fdBall(c, x, y, 7); };
+    drawShowaPeg(c, k, X, Y, 17, THEMES[0], hit && u < 0.2 ? 6 : 0, base === 'split' || base === 'fan' ? t * 5 : 0, false, 1);
+    if (!hit) { const q = t / HIT; ball(base === 'magnet' ? 20 + 46 * q * q : X, -8 + (Y - 17) * q * q); return; }
+    if (base === 'split') { ball(...go(-48, -70)); ball(...go(48, -70)); }
+    else if (base === 'fan') ball(X, Y - 25 - 90 * u);
+    else if (base === 'torii') ball(X, Y - 25 + 90 * u);
+    else if (base === 'dohyo' || base === 'plank') ball(...go(75, -15));
+    else ball(...go(base === 'mult' ? 40 : 26, base === 'mult' ? -110 : -75));
+    const word = L(...DRAFT_FACE[k][0]);
+    if (u < 1.3) fdText(c, word, base === 'fan' ? 100 : 34, 26 - Math.min(8, u * 40), word.length > 4 ? 15 : 19);
   }
 
   // 大顆升星鈕：選中的零件在盤面上剛好有一個能升，就直接升那一個，不用再去點盤面
@@ -10890,7 +10936,7 @@
   // 場上沒有珠子時存：每顆珠落袋後、過波時、挑補給時、開局時。存在另一個 key，跟主存檔分開。
   // 補給抽到什麼一起存，重開 App 不會換一批；無盡與名台有排名，珠子一發射就算用掉
   const RUN_KEY = `${SAVE_KEY}_run`, RUN_SNAP_V = 1;
-  const RUN_SKIP = new Set(['stage', 'theme', 'week', 'simRng', 'lesson', 'boardEv', 'offer', 'balls', 'particles', 'coins', 'pillars', 'lands', 'slams', 'rings', 'popups', 'chainShow', 'landSums', 'bestShow']);
+  const RUN_SKIP = new Set(['stage', 'theme', 'week', 'simRng', 'lesson', 'boardEv', 'offer', 'balls', 'particles', 'coins', 'pillars', 'lands', 'slams', 'rings', 'popups', 'chainShow', 'landSums', 'bestShow', 'near', 'moveLes']);
   let draftResume = null; // 續局時要擺回去的那一批補給
   function runSnapSig(body) {
     let h = 2166136261;
@@ -12250,7 +12296,7 @@
       { target: '.rank-switch', title: L('三種排行，點這裡換', '3つの番付を切り替え', 'Three rankings, switch here'), body: '' }
     ] }
   ];
-  // 局內：第一次遇到才講，一波最多一段；珠子在滾、印章或告示還在時都先等
+  // 局內：用得到的那一刻才講（例：連按好幾次拉桿才教輕點），一波最多一段；拔零件由「換孔練習」教，機關由進場告示講；珠子在滾、印章或告示還在時都先等
   const RUN_TOURS = [
     { id: 'bill', when: r => r.coachStep === 1 && !r.coachAwaitLand, steps: () => [
       { target: '.odo-panel', title: L('賺到帳單的數字，就過這一波', '請求額まで稼げば、この波はクリア', 'Earn the bill to beat the wave'), body: L(`{cash} 現在的錢\n{goal} 這一波的帳單\n${run.stage.bills.length} 波都付清，就過關`, `{cash} 今の売上\n{goal} この波の請求額\n${run.stage.bills.length}波すべて払えばクリア`, `{cash} your cash\n{goal} this wave's bill\nPay all ${run.stage.bills.length} waves to clear`) }
@@ -12264,18 +12310,12 @@
     { id: 'boss', when: r => !!currentBoss(), steps: () => [
       { target: '#bossTag', title: L('首領關：多一條規則', 'ボスの台：ルールが1つ増える', 'Boss stage: one extra rule'), body: L('點牌子看規則\n打倒首領，就能去下一區', '札を押すとルールが見える\n倒すと、次の地域へ', 'Tap the tag to read it\nBeat it to reach the next region') }
     ] },
-    { id: 'tap', when: r => r.stage.id >= 1 || r.wave >= 2, steps: () => [
+    { id: 'tap', when: r => (r.handShots || 0) >= 6, steps: () => [
       { target: '#plungerBtn', title: L('輕點一下，照上次的力道打', '軽く押すと、前と同じ強さ', 'Tap to repeat your last shot'), body: L('想換力道，再按住調', '強さを変える時は長押し', 'Hold to change the power') }
     ] },
-    { id: 'pull', when: r => r.stage.id >= 1 && r.wrenchLeft > 0 && r.pegs.some(isModPeg), steps: () => [
-      { target: '#wrenchBtn', title: L('裝錯了？拔下來換位置', '付け間違えたら、外して付け直す', 'Wrong spot? Pull it and move it'), body: L('拆下來的零件會還你', '外した部品は戻ってくる', 'You get the part back') }
-    ] },
-    { id: 'fast', when: r => r.stage.id >= 1 && r.wave >= 1, steps: () => [
+    { id: 'fast', when: r => r.stage.id >= 1 && (r.tapShots || 0) >= 5, steps: () => [
       { target: '#speedToggleBtn', title: L('嫌慢，就開 1.5 倍速', '遅いと感じたら 1.5倍速', 'Too slow? Try 1.5x speed'), body: '' },
       { target: '#autoFireBtn', title: L('連發：自動接著打', '連射：続けて自動で打つ', 'Auto: keeps firing for you'), body: L('照你上一發的力道\n再按一下就停', '前の一発と同じ強さ\nもう一度押すと止まる', 'Uses your last shot\'s power\nTap again to stop') }
-    ] },
-    { id: 'gimmick', when: r => r.stage.id >= 1 && r.wave >= 2, steps: () => [
-      { target: '#gimmickTag', title: L('每一區，都有自己的機關', '地域ごとに、からくりがある', 'Each region has its own gimmick'), body: L('點牌子，看這區的規則', '札を押すと、ルールが見える', 'Tap the tag to read the rule') }
     ] },
     { id: 'relic', when: r => r.relics.length > 0, steps: () => [
       { target: '#relicStrip', title: L('小物在這裡，整局有效', '縁起物はここ。この回ずっと効く', 'Relics sit here and last all run'), body: L('點一下，看效果', '押すと、効果が見える', 'Tap one to see what it does') }
@@ -12312,6 +12352,7 @@
       || !regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden'))) return;
     runTourCalm = calm + 1;
     if (runTourCalm < 4) return;
+    if (!drafting && (run.moveLes || moveLesStart())) return;
     const t = RUN_TOURS.find(x => !!x.draft === drafting && !tourSeen(x.id) && x.when(run) && x.steps().some(tourVisible));
     if (!t) return;
     if (!drafting) run.tourWave = run.wave;
@@ -12347,6 +12388,8 @@
       const p = coachStarPeg();
       return p && { tag, rect: pegsRect([p]), title: L('同款再點一次，升星更強', '同じ部品をもう一度。★が上がる', 'Tap again with the same part to add a star'), body: '' };
     }
+    const mv = moveLesStep();
+    if (mv) return { tag: L('換個孔', '穴を替える', 'Move it'), rect: mv.at ? pegsRect([mv.at]) : wrenchBtn.getBoundingClientRect(), title: mv.title, body: mv.body || '' };
     const le = run.lesson;
     if (le && le.id === 'link' && !le.until && le.holes) {
       const left = le.holes.map(id => run.pegs.find(p => p.id === id)).filter(p => p && !linkable(p)), f = FEATURES.find(x => x.id === 'link');
@@ -12376,7 +12419,7 @@
   }
   setInterval(() => {
     coachMaskSync();
-    if (tourOpen()) { const st = currentTourSteps()[tourStepIdx]; if (st) positionTourElements(st.target); } else runTourTick();
+    if (tourOpen()) { const st = currentTourSteps()[tourStepIdx]; if (st) positionTourElements(st.target); } else if (!partIntroTick()) runTourTick();
   }, 300);
 
   function updateCoachUI() {
@@ -12877,7 +12920,8 @@
     c.beginPath(); c.rect(0, 0, W, H); c.arc(p.x, p.y, R, 0, Math.PI * 2, true); c.fill();
     c.strokeStyle = '#a82b24'; c.lineWidth = 5;
     c.beginPath(); c.arc(p.x, p.y, R, 0, Math.PI * 2); c.stroke();
-    const label = L('最賺', '稼ぎ頭', 'TOP'), money = `+$${sh.sum.toLocaleString('en-US')}`;
+    const moved = sh.was !== undefined, usd = n => `$${n.toLocaleString('en-US')}`;
+    const label = moved ? L('換孔', '移動後', 'MOVED') : L('最賺', '稼ぎ頭', 'TOP'), money = moved ? `${usd(sh.was)} → ${usd(sh.sum)}` : `+${usd(sh.sum)}`;
     c.textBaseline = 'middle'; c.textAlign = 'center';
     c.font = '900 17px "Noto Serif TC", serif';
     const lw = c.measureText(label).width + 18;
@@ -12959,6 +13003,7 @@
 
   function launchFromPlunger(power, owner = 0, valMult = 1) {
     if (!run || run.gameOver || run.dropsLeft <= 0 || !draftModal.classList.contains('hidden')) return;
+    partIntroHide();
     maybeSpawnBoardEv();
     const kobanAdd = (!run.vs && run.kobanBuff) || 0;
     if (run.vs) {
@@ -13285,7 +13330,7 @@
       const [big, small] = draftFace(pk);
       const up = pk.kind === 'relic' ? relicLv(pk.relic.id) : 0;
       const name = pk.kind === 'part' ? T(PARTS[pk.key], 'name') : pk.kind === 'relic' ? T(pk.relic, 'name') : pk.title;
-      const tag = pk.kind === 'part' ? (pk.amt > 1 ? `×${pk.amt}` : '') : pk.kind === 'relic' ? (up || pk.gold ? `Lv.${up + (pk.gold ? 2 : 1)}` : L('小物', '縁起物', 'Relic')) : '';
+      const tag = pk.kind === 'part' ? `${partIsNew(pk.key) ? L('新 ', '新 ', 'NEW ') : ''}${pk.amt > 1 ? `×${pk.amt}` : ''}`.trim() : pk.kind === 'relic' ? (up || pk.gold ? `Lv.${up + (pk.gold ? 2 : 1)}` : L('小物', '縁起物', 'Relic')) : '';
       const txt = document.createElement('div');
       txt.className = 'draft-txt';
       txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${small}</span>`;
@@ -19566,6 +19611,76 @@
     run.lesson.until = performance.now() + 2600;
     lessonMark(id);
   }
+  // ---- 換孔練習：上一波有零件幾乎沒被撞到，就帶玩家把它拔下來，裝到珠子常走的孔，波末看賺多少 ----
+  // 教的是「裝哪裡比較賺」，順便教拔釘；只練一次，拔釘次數還給玩家
+  const MOVE_NEAR = 16, MOVE_CLEARS = 9; // 打過這麼多關的老手不用教
+  function moveLesTrack() {
+    if (run.vs || run.mode !== 'campaign' || run.stage.id < 1 || tourSeen('move') || !run.balls.some(b => b.inPlay)) return; // 沒珠子時不動：上一波的紀錄要留到開講
+    if (!run.near || run.near.wave !== run.wave) run.near = { wave: run.wave, by: {} };
+    const by = run.near.by;
+    run.balls.forEach(b => {
+      if (!b.inPlay) return;
+      const p = run.pegs.find(q => q.type !== 'pin' && Math.hypot(q.x - b.x, q.y - b.y) < q.r + b.r + MOVE_NEAR);
+      if (p && b.nearId !== p.id) by[p.id] = (by[p.id] || 0) + 1;
+      b.nearId = p ? p.id : null;
+    });
+  }
+  function moveLesPlan() {
+    if (!run || run.mode !== 'campaign' || run.stage.id < 1 || run.wave < 1 || run.lesson || run.wrenchLeft < 1 || tourSeen('move')) return null;
+    if ((save.clearedStages || []).length > MOVE_CLEARS || !run.near || run.near.wave !== run.wave - 1) return null;
+    const near = run.near.by, n = p => near[p.id] || 0;
+    const pay = run.pegPay && run.pegPay.wave === run.wave - 1 ? run.pegPay.by : {};
+    const sum = p => (pay[p.id] && pay[p.id].type === p.type ? Math.round(pay[p.id].sum) : 0);
+    const from = run.pegs.filter(p => isModPeg(p) && p.type !== 'plank' && !p.pinSpot && (p.level || 1) === 1 && p.placedWave < run.wave).sort((a, b) => n(a) - n(b) || sum(a) - sum(b))[0];
+    const to = run.pegs.filter(p => p.type === 'empty' && !p.pulled).sort((a, b) => n(b) - n(a))[0];
+    return from && to && n(to) >= 3 && n(to) >= n(from) * 2 + 2 ? { from: from.id, to: to.id, type: from.type, was: sum(from), hits: n(from), near: n(to) } : null;
+  }
+  function moveLesStart() {
+    const m = moveLesPlan();
+    if (!m) return false;
+    run.moveLes = m;
+    run.tourWave = run.wave;
+    tourMark('move');
+    return true;
+  }
+  function moveLesStep() {
+    const m = run && run.moveLes;
+    if (!m || m.done) return null;
+    const from = run.pegs.find(p => p.id === m.from), to = run.pegs.find(p => p.id === m.to);
+    if (to.type === m.type) { // 裝好了：拔釘次數還他，等波末看結果
+      m.done = true; m.wave = run.wave; run.wrenchLeft += 1;
+      renderPartDrawer(); updatePlayHUD();
+      return null;
+    }
+    const pulled = from.type !== m.type;
+    if (to.type !== 'empty' || (pulled && !(run.inventory[m.type] > 0))) { run.moveLes = null; return null; } // 自己裝去別的地方：不勉強
+    if (pulled) { if (run.selectedPeg !== m.type) { run.selectedPeg = m.type; renderPartDrawer(); } return { at: to, title: L('珠子常走這裡，裝上去', '玉がよく通る穴。ここに付ける', 'Balls pass here a lot. Place it') }; }
+    return run.wrenchMode ? { at: from, title: L('點它，拔下來', '押して、外す', 'Tap it to pull it out') }
+      : { at: null, title: L('有個零件，珠子很少撞到', '玉があまり当たらない部品がある', 'One part rarely gets hit'), body: L('按這裡，把它拔下來', 'ここを押して、外す', 'Tap here to pull it out') };
+  }
+  function moveLesResult() { // 波末：換了孔有變多才拿出來比
+    const m = run.moveLes;
+    if (!m || !m.done || m.wave !== run.wave) return null;
+    run.moveLes = null;
+    const e = run.pegPay && run.pegPay.wave === run.wave && run.pegPay.by[m.to], sum = e ? Math.round(e.sum) : 0;
+    return sum > m.was ? { id: m.to, sum, was: m.was } : null;
+  }
+  // 練習時，兩個孔各掛一張小紙札：上一波有幾顆珠子經過
+  function drawMoveLes(c) {
+    const m = run.moveLes;
+    if (!m || m.done || run.balls.length) return;
+    [[m.from, m.hits], [m.to, m.near]].forEach(([id, n], i) => {
+      const p = run.pegs.find(q => q.id === id), t = L(`${n} 顆`, `${n}玉`, n === 1 ? '1 ball' : `${n} balls`);
+      c.save();
+      if (i) { c.fillStyle = 'rgba(253,224,71,0.55)'; c.strokeStyle = '#a82b24'; c.lineWidth = 3.5; c.beginPath(); c.arc(p.x, p.y, p.r + 9 + Math.sin(performance.now() * 0.007) * 3, 0, Math.PI * 2); c.fill(); c.stroke(); }
+      c.font = canvasFont(900, 20); c.textAlign = 'center'; c.textBaseline = 'middle';
+      const w = c.measureText(t).width + 18, x = Math.max(30 + w / 2, Math.min(CHUTE_X - 10 - w / 2, p.x)), y = p.y - p.r - 30;
+      c.fillStyle = i ? '#a82b24' : '#f7ecd2'; c.strokeStyle = INK; c.lineWidth = 2.5;
+      c.fillRect(x - w / 2, y - 15, w, 30); c.strokeRect(x - w / 2, y - 15, w, 30);
+      c.fillStyle = i ? '#fff8ea' : '#241912'; c.fillText(t, x, y + 1);
+      c.restore();
+    });
+  }
   function lessonEnd() {
     run.lesson = null;
     coachBanner.classList.add('hidden');
@@ -20278,7 +20393,7 @@
           // 這一波最後一顆：先讓落袋特效演完再跳過波補給（以前同一刻就跳出來，把特效整個蓋掉）
           if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) {
             run.waveHold = chained || slotIdx === 2 || (run.patron && run.patron.done) ? 1.15 : 0.85;
-            const best = payBest(); // 落袋數字演完，再亮出這一波最賺的零件
+            const best = moveLesResult() || payBest(); // 落袋數字演完，再亮出這一波最賺的零件
             if (best) { run.bestShow = { ...best, t: -run.waveHold }; run.waveHold += BEST_SHOW; }
           }
           else checkWaveAdvance();
@@ -20293,6 +20408,7 @@
   // 只影響畫面的逐幀更新（拖尾、閃光、粒子、飄字、震動）
   function stepVisuals(dt) {
     if (!run) return;
+    moveLesTrack();
     run.balls.forEach(b => { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 8) b.trail.shift(); });
     run.pegs.forEach(p => {
       if (p.flash > 0) p.flash -= 1;
@@ -21164,7 +21280,7 @@
       ctx.restore();
     });
 
-    if (!run.vs) drawNudgeHand(ctx);
+    if (!run.vs) { drawNudgeHand(ctx); drawMoveLes(ctx); }
     drawSlams(ctx);
     drawLandingText(ctx);
     drawChain(ctx);
@@ -21571,6 +21687,7 @@
     peg.charge = 0;
     peg.spin = 0;
     peg.spinVel = 12;
+    peg.placedWave = run.wave;
     run.inventory[run.selectedPeg] -= 1;
     coachPlaced(peg);
     lessonNextPart();
@@ -21597,7 +21714,8 @@
     run.plungerPull = 0;
     run.plungerDir = 1;
     if (cancel) return; // 系統手勢搶走觸控：收回，不要射
-    if (tap) { launchFromPlunger(samePower(run.autoPwr || autoLastPwr)); run.autoWave = run.wave; run.autoT = 0; return; }
+    if (tap) { run.tapShots = (run.tapShots || 0) + 1; launchFromPlunger(samePower(run.autoPwr || autoLastPwr)); run.autoWave = run.wave; run.autoT = 0; return; }
+    run.handShots = (run.handShots || 0) + 1;
     autoFireNote(pull);
     launchFromPlunger(pull);
   }
@@ -21714,6 +21832,7 @@
 
   coachSkipBtn.addEventListener('click', () => {
     if (!run) return;
+    if (run.moveLes && !run.moveLes.done) { run.moveLes = null; run.wrenchMode = false; renderPartDrawer(); return; }
     if (run.lesson && !run.coachStep) { lessonMark(run.lesson.id); lessonEnd(); return; }
     run.coachStep = 0;
     save.tutorialDone = true;
@@ -21826,7 +21945,7 @@
     if (guideTab === 'play') {
       const pages = guidePages(), p = pages[Math.min(guideIdx, pages.length - 1)];
       paper.className = 'show-paper demo-paper';
-      paper.innerHTML = `${p.name ? `<em class="draft-tag">${escHtml(p.name)}</em>` : ''}<canvas class="demo-cv" width="600" height="340"></canvas><p class="demo-say">${escHtml(p.say)}</p>${p.id === 'nudge' ? nudgeCostHtml() : p.id === 'close' ? cashBonusHtml() : ''}`;
+      paper.innerHTML = `${p.name ? `<em class="draft-tag">${escHtml(p.name)}</em>` : ''}<canvas class="demo-cv" width="600" height="340"></canvas><p class="demo-say">${escHtml(p.say)}</p>${p.id === 'close' ? cashBonusHtml() : ''}`;
       let sx = null;
       paper.addEventListener('pointerdown', e => { sx = e.clientX; });
       paper.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 36) guideTurn(e.clientX < sx ? 1 : -1); sx = null; });
@@ -22502,7 +22621,7 @@
   });
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
-      starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, moveLuckyPegs, ladderTierHtml,
+      starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, BILL_TIERS, billTierCan, billTierReward, stageSeal, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
