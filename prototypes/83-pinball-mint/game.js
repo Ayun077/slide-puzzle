@@ -3879,7 +3879,15 @@
   };
   // 第一波另外訂（2026-12-23 使用者：「第一波普遍太難，此時零件還很少」）：手上只有開局三四個零件，技術拉不開差距，不能套後段的換算倍數，也不吃 BILL_LIFT
   // 取「隨手打」（力道、裝孔都隨機）第一波營收的後段班再打七五折，約八成五過；只降不升，第 2 波起不動。量測 sim/first-wave.bench.mjs
-  const FIRST_BILLS = [280, 470, 320, 500, 500, 1100, 700, 1350, 1050, 2000, 1550, 2150, 2000, 2050, 2050, 3500, 3200, 3800, 2600, 3200, 3100, 3100, 2500, 4700, 3600, 9700, 9800, 9600, 12400, 16000];
+  // 第 2、3 波也另外訂（2026-12-23 使用者：「第二波也太陡，幫我調順一點」「基本上難度是上在4、5波的」）：第 2 波＝一般打法約八成過，第 3 波＝第 2、4 波的幾何中間（後段關另設上限），第 4、5 波不動
+  // 量測 WAVES=3 node sim/bill-drift.bench.mjs
+  const EARLY_BILLS = [
+    [280, 850, 1650], [470, 1200, 2480], [320, 840, 1520], [500, 2500, 5700], [500, 1900, 5900], [1100, 3500, 11000],
+    [700, 6120, 20000], [1350, 5500, 23000], [1050, 6800, 19000], [2000, 8300, 22000], [1550, 7900, 23000], [2150, 7300, 23000],
+    [2000, 12000, 53000], [2050, 11000, 43000], [2050, 11000, 49000], [3500, 19000, 79000], [3200, 13000, 39000], [3800, 17000, 79000],
+    [2600, 14000, 75000], [3200, 25000, 130000], [3100, 23000, 120000], [3100, 23000, 82000], [2500, 16000, 71000], [4700, 25000, 140000],
+    [3600, 15000, 130000], [9700, 18000, 210000], [9800, 16000, 170000], [9600, 26000, 290000], [12400, 22000, 210000], [16000, 29000, 310000]
+  ];
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
     if (st.id !== 0 && (st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
@@ -3892,7 +3900,7 @@
     if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) / 50) * 50);
     if (STAGE_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = STAGE_BILLS[st.id].slice();
     if (st.id > 1 && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = st.bills.map((b, w) => { const v = b * BILL_LIFT[st.ch || 0] * (w || !st.ch ? 1 : 0.9), u = 10 ** Math.max(1, Math.floor(Math.log10(v)) - 2); return Math.round(v / u) * u; });
-    if (FIRST_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills[0] = Math.min(st.bills[0], FIRST_BILLS[st.id]); // 一定放最後，前面的倍率都不該乘到第一波
+    if (EARLY_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) EARLY_BILLS[st.id].forEach((b, w) => { st.bills[w] = Math.min(st.bills[w], b); }); // 一定放最後，前面的倍率都不該乘到前三波
   });
   // 名物：要比過關多賺三成，取兩位有效數字（無條件進位）
   ARTIFACT_SETS.forEach(s => s.pieces.forEach(p => {
