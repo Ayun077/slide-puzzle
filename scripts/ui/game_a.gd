@@ -595,15 +595,47 @@ func start() -> void:
 		else:
 			_wait_tap = true  # 一般關不倒數：點第一塊方塊才開始計時，排行榜的用時算法不變
 	_refresh()
-	# B. 第 2 關開始介紹三個道具（2026-11-30 開發者：「引導太少」）
-	if proto == "a" and level_no == 2 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and _tip_once("tip_items"):
-		_tip(tr("撤銷：退回一步　提示：點亮下一步　托盤 +1：多 1 格"), 5.0)
+	_teach_item()
 	if not board.goal.is_empty() and _overlay == null:
 		_tip(_goal_text(), 2.4)
 	if not _boss.is_empty():
 		var sk := String(_boss.get("skill", ""))
 		_tip(tr("頭目登場！%s：「%s」") % [tr(String(_boss["name"])), tr(String(_boss["line"]))] + ("
 " + tr("頭目技能：%s") % tr(sk) if sk != "" else ""), 3.0)
+
+
+## 道具一次只教一個，用得上時才講，該按的那顆會閃（2026-12-23；原本第 2 關一句話塞三種道具）：
+## 第 2 關開場教提示；第 3 關第一塊滑出後教撤銷；第 4 關起、托盤第一次快滿時教托盤 +1
+func _teach_item(force := "") -> void:
+	var key := force
+	if key == "":
+		if proto != "a" or is_custom or is_daily or is_tower or is_night or is_fest or is_endless or is_push or not _boss.is_empty():
+			return
+		if _overlay != null or board.state != ABoard.State.PLAYING or "tip_items" in SaveData.store.data["seen_intro"]:
+			return  # tip_items：看過舊版那句的玩家不用再教
+		if level_no == 2 and board.buffer.is_empty():
+			key = "hint"
+		elif level_no == 3 and board.can_undo():
+			key = "undo"
+		elif level_no >= 4 and not board.slot_expanded and board.buffer.size() >= board.capacity - 2:
+			key = "slot"
+		if key == "" or SaveData.item_count(key) <= 0 or not _tip_once("tip_item_" + key):
+			return
+	_tip(tr(ITEM_LESSON[key]), 4.5)
+	var b: Button = {"hint": _hint_btn, "undo": _undo_btn, "slot": _slot_btn}[key]
+	b.pivot_offset = b.size * 0.5
+	var tw := b.create_tween().set_loops(5)
+	tw.tween_property(b, "scale", Vector2(1.08, 1.08), 0.4).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(b, "modulate", Color(1.0, 0.86, 0.45), 0.4)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(b, "modulate", Color.WHITE, 0.45)
+
+
+const ITEM_LESSON := {
+	"hint": "卡住了？按燈泡，會亮出下一步。",
+	"undo": "點錯了？按左邊的箭頭，退回一步。",
+	"slot": "托盤快滿了？按加號，多一格。",
+}
 
 
 func _update_slot_size() -> void:
@@ -1326,6 +1358,8 @@ func _after_exit(res: Dictionary, any_clear: bool) -> void:
 		_combo_pop(combo_txt)
 		if _ftue_step < 0 and _tip_once("tip_combo"):  # 第一次連擊：講一次規則（2026-12-18）
 			_tip(_combo_rule(), 3.6)
+	else:
+		_teach_item()
 
 
 func _combo_rule() -> String:

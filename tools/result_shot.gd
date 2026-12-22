@@ -25,6 +25,20 @@ func _ready() -> void:
 	for k: String in load("res://scripts/ui/game_a.gd").INTROS:
 		SaveData.store.data["seen_intro"].append(k)
 	SaveData.store.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask"])
+	if "--items" in OS.get_cmdline_user_args():  # 道具教學三句（2026-12-23）
+		for it: Array in [[2, "hint"], [3, "undo"], [4, "slot"]]:
+			var gi: Node = await _open("res://scenes/game_a.tscn", int(it[0]))
+			if gi._overlay:
+				gi._close_overlay()
+			if it[1] != "hint":
+				for b in (gi.level["solution"] as Array).slice(0, 1 if it[1] == "undo" else 2):
+					gi.view.tapped.emit(int(b))
+					await _wait(0.7)
+			gi._teach_item(String(it[1]))
+			await _wait(0.42)
+			await _shot("%s_item_%s" % [lang, it[1]])
+		get_tree().quit()
+		return
 	for lv: int in lvs:
 		var g: Node = await _open("res://scenes/game_a.tscn", lv)
 		if g._overlay:
