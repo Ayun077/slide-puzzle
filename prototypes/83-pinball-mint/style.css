@@ -5347,6 +5347,7 @@ html[data-lang="en"] .star-up-btn { font-size: 14px; }
 .perk-tip { position: absolute; z-index: 12; top: 8px; left: 8px; right: 8px; display: flex; align-items: center; gap: 11px; padding: 9px 13px; font-family: inherit; text-align: left; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #d9ae55, 0 4px 0 #160e0a; cursor: pointer; }
 .perk-tip.hidden { display: none; }
 .perk-pic { flex: 0 0 auto; display: grid; place-items: center; }
+.perk-pic .part-demo { width: 132px; height: 88px; background: #ecd9b0; border: 1.5px solid #241912; border-radius: 3px; }
 .perk-pic .charm-ico, .perk-pic .ui-ico { width: 42px; height: 42px; margin: 0; }
 .perk-tip b { display: block; font-family: var(--font-display); font-size: 18px; font-weight: 900; color: #a5332a; }
 .perk-tip small { display: block; margin-top: 1px; font-size: 15px; font-weight: 700; line-height: 1.35; }
