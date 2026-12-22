@@ -3940,6 +3940,14 @@
     const open = QUESTS.filter(q => (!q.need || featureOn(q.need)) && (!q.marble || own.length));
     return { date: today, ids: deck(open.filter(q => q.easy)).slice(0, 1).concat(deck(open.filter(q => !q.easy)).slice(0, 2)), mb: own.length ? own[Math.floor(rng() * own.length)].id : '' };
   }
+  // 懸賞海報用哪張版畫：對得上題目的固定一張，其他從十區風景輪著貼；同一天三張不重複，不放會破梗的劇情圖
+  const BOUNTY_SCENE = { q_balls: 41, q_cash: 4, q_waves: 17, q_clear: 20, q_merge: 43, q_center: 7, q_star: 3, q_lucky: 44, q_branch: 43, q_event: 45, q_link: 12, q_versus: 13 };
+  function bountyScenes(quests) {
+    const day = Math.floor(Date.now() / 86400000), used = [], out = {};
+    quests.forEach(q => { const n = BOUNTY_SCENE[q.id]; if (n && !used.includes(n)) { used.push(n); out[q.id] = n; } });
+    quests.forEach((q, i) => { let n = out[q.id], k = day + i; while (!n) { const t = 10 + k++ % 10; if (!used.includes(t)) { n = t; used.push(t); } } out[q.id] = n; });
+    return out;
+  }
   function getDailyQuests() {
     const today = getTodayKey();
     let d = save.dailyQ;
@@ -4177,6 +4185,8 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) notifySchedule(); else notifyClear(); });
 
   // 木招牌用的木紋
+  // 整頁木牆：劇情、選關、挑戰、天下一番的內容區直接鋪木紋（樣式見 style.css「整頁木牆」）
+  function setWall() { if (!hubContent.style.getPropertyValue('--wood-back')) hubContent.style.setProperty('--wood-back', `url(${woodTexture('back')})`); }
   function setWood(el) { if (el && !el.style.getPropertyValue('--wood')) el.style.setProperty('--wood', `url(${woodTexture('light')})`); }
   // 在畫布上循環播一段示範動畫（同時只播一段）；畫布離開畫面就自己停
   let featDemoRaf = 0;
@@ -5913,27 +5923,51 @@
       c.fillRect(0, 0, cw, ch);
     }
 
-    // Soft cream veil so board schematic stays crisp over Shin-hanga art
-    c.fillStyle = 'rgba(246, 236, 214, 0.50)';
+    // 風景是主角：只蓋很淡的一層，釘子與牆照畫面大小等比放大
+    c.fillStyle = 'rgba(246, 236, 214, 0.16)';
     c.fillRect(0, 0, cw, ch);
 
-    const sx = cw / CHUTE_X;
+    const k = cw / 96, sx = cw / CHUTE_X;
     const sy = ch / H;
     c.strokeStyle = th.rail;
-    c.lineWidth = 2;
+    c.lineWidth = 2 * k;
     st.walls.forEach(([x1, y1, x2, y2]) => {
       c.beginPath(); c.moveTo(x1 * sx, y1 * sy); c.lineTo(x2 * sx, y2 * sy); c.stroke();
     });
     c.fillStyle = '#a82b24';
     st.movers.forEach(mv => {
-      c.fillRect((mv.x - mv.w / 2) * sx, (mv.y - mv.h / 2) * sy, mv.w * sx, Math.max(3, mv.h * sy));
+      c.fillRect((mv.x - mv.w / 2) * sx, (mv.y - mv.h / 2) * sy, mv.w * sx, Math.max(3 * k, mv.h * sy));
     });
     addSteamPins(st.buildPegs(), st).forEach(p => {
-      c.fillStyle = p.type === 'pin' ? '#8c621d' : p.type === 'basic' ? th.pegBasic : 'rgba(36, 25, 18, 0.34)';
-      c.beginPath(); c.arc(p.x * sx, p.y * sy, p.type === 'pin' ? 1.1 : 2.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = p.type === 'pin' ? '#f0d078' : p.type === 'basic' ? th.pegBasic : 'rgba(36, 25, 18, 0.34)';
+      c.beginPath(); c.arc(p.x * sx, p.y * sy, p.type === 'pin' ? 1.1 * k : 2.2 * k, 0, Math.PI * 2); c.fill();
     });
   }
 
+  // 小物列放不下就只排放得下的整顆，最後一格寫還有幾個，點了換下一批（原本會切掉半顆）
+  function fitRelics(from) {
+    const old = relicStrip.querySelector('.relic-more');
+    if (old) old.remove();
+    const chips = [...relicStrip.children];
+    chips.forEach(c => { c.style.display = ''; });
+    const row = relicStrip.closest('.tray-strip');
+    if (!row || !relicStrip.clientWidth) return;
+    if (from === 0) row.classList.remove('own-row');
+    if (relicStrip.scrollWidth <= relicStrip.clientWidth + 1) return;
+    row.classList.add('own-row'); // 高螢幕有空位：小物自己一排
+    const room = relicStrip.clientWidth;
+    if (relicStrip.scrollWidth <= room + 1) return;
+    const gap = 7, wide = chips.map(c => c.offsetWidth + gap), left = room - 32;
+    let end = from, used = 0;
+    while (end < chips.length && (end === from || used + wide[end] - gap <= left - gap)) used += wide[end++];
+    chips.forEach((c, i) => { if (i < from || i >= end) c.style.display = 'none'; });
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'relic-chip relic-more';
+    more.textContent = `+${chips.length - (end - from)}`;
+    more.setAttribute('aria-label', L('看其他小物', '他の縁起物を見る', 'More relics'));
+    more.addEventListener('click', () => { sfxWoodThud(); fitRelics(end >= chips.length ? 0 : end); });
+    relicStrip.appendChild(more);
+  }
   function renderDrums(container, value, minDigits = 4) {
     const str = String(Math.max(0, Math.round(value))).padStart(minDigits, '0');
     if (container.dataset.drumVal === str) return;
@@ -5960,6 +5994,9 @@
   let shopView = 'marbles';
   let marbleSel = null, upgSel = null; // 彈珠盒、齒輪牆目前點著哪一個
   function defaultShopView() { return featureOn('upgrades') ? 'upgrades' : 'marbles'; }
+  let ksSel = ''; // 名物架上選到哪一件；空的就先給看下一件要拿的
+  const KS_GROUND = ['#c4572c', '#6b2a4d', '#1f6b6b', '#4b2d73', '#2f6b57', '#2b5a80', '#a8561f', '#2b3f75', '#1f5c4a', '#8e2620']; // 十區的底色
+  let bookKind = 'relic', bookSel = 0; // 圖鑑現在看御守還是小物、選到第幾個
   let codexView = 'quests'; // 手帖分頁：'quests' 懸賞 | 'ach' 成就 | 'keepsake' 名物 | 'book' 圖鑑（御守＋小物）
   let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
   let parlorDisplayCh = null;
@@ -6979,7 +7016,25 @@
     };
   }
 
+  // 放上架的手感：主角從上方落下、輕輕頓一下；換頁時內容跟著落定。系統設了減少動態就不動
+  const stillMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function setDown(el) {
+    if (!el || !el.animate || stillMotion()) return;
+    el.animate([{ transform: 'translateY(-16px) rotate(-4deg)', opacity: 0.3 }, { transform: 'translateY(0) rotate(1.5deg)', opacity: 1, offset: 0.55 }, { transform: 'translateY(-3px) rotate(0)', offset: 0.75 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  }
+  let hubSeen = '';
+  function hubEnter() {
+    const key = [activeTab, activeTab === 'shop' ? shopView : activeTab === 'codex' ? codexView : activeTab === 'stages' ? hubStageView : ''].join();
+    if (key === hubSeen) return;
+    const first = !hubSeen;
+    hubSeen = key;
+    if (first || run || stillMotion() || hubView.classList.contains('hidden')) return;
+    [...hubContent.children].forEach(el => {
+      if (el.animate && !el.classList.contains('sub-filter-bar')) el.animate([{ transform: 'translateY(-9px)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    });
+  }
   function renderHub() {
+    Promise.resolve().then(hubEnter); // 內容畫完、上螢幕之前才起步，不會先閃一格
     featureMigrate();
     tourMigrate();
     setTimeout(() => { if (!run && !titleUp && !norenBusy && !hubView.classList.contains('hidden')) patronFinale(() => { if (!run) featureAnnounce(); }); }, 700);
@@ -7429,6 +7484,7 @@
         }
 
         const rack = document.createElement('div');
+        setWall();
         rack.className = 'stage-rack full-span-card';
         rack.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
         hubContent.appendChild(rack);
@@ -7450,7 +7506,7 @@
           // 平常只看得到：縮圖、關名、最高分、名物圖示、開始鈕；其餘點卡片才展開
           card.innerHTML = `
             <div class="tix-row">
-              <span class="tix-pic"><canvas class="mini-board-cv" width="64" height="82"></canvas>${cleared ? `<em>${L('完納', '完納', 'PAID')}</em>` : ''}</span>
+              <span class="tix-pic"><canvas class="mini-board-cv" width="288" height="384"></canvas>${cleared ? `<em>${L('完納', '完納', 'PAID')}</em>` : ''}</span>
               <div class="stage-main">
                 <h3>${stRest.length ? `<b class="stage-no">${stNo}</b>${stRest.join(' · ')}` : stNo}</h3>
                 <div class="stage-chips">
@@ -7496,7 +7552,7 @@
           const done = !storyFresh('chairs'), card = document.createElement('div');
           card.className = `stage-tix boss${done ? ' cleared' : ' next'}`;
           card.innerHTML = `<div class="tix-row">
-              <span class="tix-pic"><canvas class="mini-board-cv" width="64" height="82"></canvas>${done ? `<em>${L('了', '了', 'DONE')}</em>` : ''}</span>
+              <span class="tix-pic"><canvas class="mini-board-cv" width="288" height="384"></canvas>${done ? `<em>${L('了', '了', 'DONE')}</em>` : ''}</span>
               <div class="stage-main"><h3><b class="stage-no">${L('終', '終', 'Fin')}</b>${L('兩張椅子', '二つの椅子', 'Two Chairs')}</h3>
                 <div class="stage-chips"><span>${L('跟社長打三回合', '社長と三回勝負', 'Three rounds with the President')}</span></div></div>
               <button class="stage-go"><b>${L('入座', '着席', 'Sit')}</b><small>${L('免費', '無料', 'Free')}</small></button>
@@ -7511,10 +7567,10 @@
     }
     if (activeTab === 'shop') {
       const sBar = document.createElement('div');
-      sBar.className = 'sub-filter-bar shop-sub-bar';
+      sBar.className = 'sub-filter-bar codex-tabs shop-sub-bar';
       [
         { id: 'upgrades', label: L('齒輪改造', '歯車改造', 'Upgrades') },
-        { id: 'marbles', label: L('彈珠收藏', '玉コレクション', 'Marbles') },
+        { id: 'marbles', label: L('彈珠收藏', '玉', 'Marbles') },
         { id: 'cosmetics', label: L('對戰外觀', '対戦装飾', 'Looks') },
         { id: 'store', label: walletOn() ? L('御用金兌換', '御用金両替', 'Koban') : L('金錠兌換', '金塊両替', 'Ingots') }
       ].forEach(o => {
@@ -7522,7 +7578,7 @@
         const locked = o.id !== 'store' && !tabUnlocked[o.id];
         const b = document.createElement('button');
         b.className = `sub-pill ${shopView === o.id ? 'active' : ''}${locked ? ' locked' : ''}`;
-        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot' }[o.id])}<span>${escHtml(locked ? `${o.label}（${featureWhere(o.id)}）` : o.label)}</span>`;
+        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot' }[o.id])}<span>${escHtml(o.label)}</span>${locked ? `<small>${escHtml(featureWhere(o.id))}</small>` : ''}`;
         b.addEventListener('click', () => {
           if (locked) { sfxWoodThud(); walletToast(L(`${featureWhere(o.id)}後開放`, `${featureWhere(o.id)}で開放`, `${featureWhere(o.id)} to unlock`)); return; }
           if (shopView !== o.id) { shopView = o.id; sfxWoodThud(); renderHub(); }
@@ -7554,7 +7610,7 @@
       hubContent.appendChild(buildGearWall());
     } else if (activeTab === 'codex') {
       const cBar = document.createElement('div');
-      cBar.className = 'sub-filter-bar';
+      cBar.className = 'sub-filter-bar codex-tabs';
       // 四格：懸賞（每天領的）、成就、名物、圖鑑（御守＋小物）；有東西可領的亮紅點
       const questReady = getDailyQuests().some(q => (save.dailyStats[q.key] || 0) >= q.target && !save.claimedDailyQuests.includes(q.id)) || weekStampReady();
       [
@@ -7578,41 +7634,36 @@
         return d;
       };
       if (codexView === 'keepsake') {
-      // 名物陳列棚：上面是下一件要拿的，下面三個木架，一架一套
+      // 名物陳列棚：上面一個大的（沒拿到的放那一區的版畫、門檻和出發鈕），下面三層架子，一層一套，點哪個換哪個
       const owned = save.artifacts || [];
       const pieces = ARTIFACT_SETS.flatMap(x => x.pieces).sort((a, b) => a.stageId - b.stageId);
       const stageNo = p => L(`第 ${p.stageId + 1} 關`, `第${p.stageId + 1}台`, `Stage ${p.stageId + 1}`);
       const money = p => `$${p.minScore.toLocaleString('en-US')}`;
       const goPiece = p => { const st = STAGES[p.stageId]; activeTab = 'stages'; activeChapter = st.ch || 0; hubStageView = 'region'; sfxWoodThud(); renderHub(); };
-      const paintPiece = (cv, p, got) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawKeepsakeIcon(c, p.id, cv.width / 2, cv.height / 2, cv.width * 0.4, got); };
-      const openPiece = p => {
-        const got = owned.includes(p.id), open = isStageUnlocked(STAGES[p.stageId]);
-        openModeSheet({
-          title: T(p, 'name'), badge: got ? L('已收藏', '所持済', 'Owned') : stageNo(p), jade: got,
-          draw: cv => paintPiece(cv, p, got),
-          sheet: () => ({
-            story: got && ARTIFACT_LORE[p.id] ? T(ARTIFACT_LORE[p.id], 'zh') : '',
-            info: got ? [] : [L(`一局賺到 <b>${money(p)}</b> 就帶回家`, `1回で <b>${money(p)}</b> 稼げば持ち帰り`, `Earn <b>${money(p)}</b> in one run to take it home`)],
-            buttons: got ? [] : [{ label: open ? L(`去${stageNo(p)}`, `${stageNo(p)}へ`, `Go to ${stageNo(p)}`) : L('還沒開放', '未開放', 'Locked'), disabled: !open, onClick: () => goPiece(p) }]
-          })
-        });
-      };
+      const paintPiece = (cv, p) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawKeepsakeIcon(c, p.id, cv.width / 2, cv.height / 2, cv.width * 0.42, true); cv.classList.toggle('shade', !owned.includes(p.id)); };
       const nextP = pieces.find(p => !owned.includes(p.id));
-      const head = document.createElement('div');
+      const head = document.createElement('div'), cells = {};
       head.id = 'keepsakeShowcaseBanner';
-      head.className = `ks-next full-span-card${nextP ? '' : ' all'}`;
-      head.innerHTML = nextP
-        ? `<canvas width="216" height="216"></canvas><div class="ks-next-txt"><small>${L('下一件', '次の一品', 'Next')}・${stageNo(nextP)}</small><b>${escHtml(T(nextP, 'name'))}</b><em>${money(nextP)}</em></div>`
-        : `<div class="ks-next-txt"><b>${L('九件收齊', '九品そろい踏み', 'All nine collected')}</b></div>`;
-      if (nextP) {
-        paintPiece(head.querySelector('canvas'), nextP, false);
-        if (isStageUnlocked(STAGES[nextP.stageId])) {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'show-btn ks-go'; b.textContent = L('出發', '行く', 'Go');
-          b.addEventListener('click', () => goPiece(nextP));
-          head.appendChild(b);
+      head.setAttribute('aria-live', 'polite');
+      const showPiece = p => {
+        const got = owned.includes(p.id), st = STAGES[p.stageId], ch = st.ch || 0;
+        ksSel = p.id;
+        head.className = `ks-hero full-span-card${got ? ' got' : ''}`;
+        head.style.background = KS_GROUND[ch % KS_GROUND.length];
+        head.innerHTML = `<canvas width="480" height="480"></canvas><div><small>${got ? regionShort(ch) : `${p === nextP ? `${L('下一件', '次の一品', 'Next')}・` : ''}${stageNo(p)}`}</small><b>${escHtml(T(p, 'name'))}</b>${got
+          ? (ARTIFACT_LORE[p.id] ? `<p>${escHtml(T(ARTIFACT_LORE[p.id], 'zh'))}</p>` : '')
+          : `<p>${L('一局賺到', '1回で稼ぐ', 'Earn in one run')}</p><em>${money(p)}</em>`}</div>`;
+        const cv = head.querySelector('canvas');
+        if (got) paintPiece(cv, p); else if (window.drawStoryScene) window.drawStoryScene(cv, 10 + ch % 10, save.settings.lang);
+        if (!got) {
+          const open = isStageUnlocked(st), b = document.createElement('button');
+          b.type = 'button'; b.className = 'show-btn ks-go'; b.disabled = !open;
+          b.textContent = open ? L('出發', '行く', 'Go') : L('還沒開放', '未開放', 'Locked');
+          b.addEventListener('click', () => goPiece(p));
+          head.lastElementChild.appendChild(b);
         }
-      }
+        Object.keys(cells).forEach(id => cells[id].classList.toggle('on', id === p.id));
+      };
       hubContent.appendChild(head);
       const cab = document.createElement('div');
       cab.className = 'ks-cab full-span-card';
@@ -7624,7 +7675,8 @@
         const n = setObj.pieces.filter(p => owned.includes(p.id)).length;
         const shelf = document.createElement('section');
         shelf.className = `ks-shelf${done ? ' done' : ''}`;
-        shelf.innerHTML = `<header><b>${escHtml(T(setObj, 'name'))}</b>${done ? `<em>${L('發動中', '発動中', 'ACTIVE')}</em>` : ''}<span>${n}/${setObj.pieces.length}</span></header><div class="ks-row" style="--ks-n:${setObj.pieces.length}"></div><div class="ks-plank"></div>
+        shelf.innerHTML = `<div class="ks-row"></div>
+          <div class="ks-plank"><b>${escHtml(T(setObj, 'name'))}</b>${done ? `<em>${L('發動中', '発動中', 'ACTIVE')}</em>` : `<span>${n}/${setObj.pieces.length}</span>`}</div>
           <footer>${T(setObj, 'bonusDesc').split(/\s*[·・&]\s*/).map((x, k) => `<span class="${done || (k === 0 && setObj.half && n >= setObj.half) ? 'on' : ''}">${setObj.half && k === 0 ? `<i>${L(`${setObj.half} 件`, `${setObj.half}点`, `${setObj.half} pcs`)}</i>` : ''}${escHtml(x)}</span>`).join('')}</footer>`;
         const row = shelf.querySelector('.ks-row');
         setObj.pieces.forEach(p => {
@@ -7632,17 +7684,20 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.className = `ks-item${got ? ' owned' : ''}`;
-          b.innerHTML = `<canvas width="192" height="192"></canvas><span>${got ? escHtml(T(p, 'name')) : stageNo(p)}</span>`;
-          paintPiece(b.querySelector('canvas'), p, got);
-          b.addEventListener('click', () => { sfxWoodThud(); openPiece(p); });
+          b.setAttribute('aria-label', got ? T(p, 'name') : `${T(p, 'name')}（${stageNo(p)}）`);
+          b.innerHTML = '<canvas width="224" height="224"></canvas>';
+          paintPiece(b.querySelector('canvas'), p);
+          b.addEventListener('click', () => { sfxWoodThud(); showPiece(p); setDown(head.querySelector('canvas')); });
+          cells[p.id] = b;
           row.appendChild(b);
         });
         cab.appendChild(shelf);
       });
+      showPiece(pieces.find(p => p.id === ksSel) || nextP || pieces[0]);
       }
 
       if (codexView === 'quests') {
-      // ---- 本日懸賞：木板上貼三張懸賞札 ----
+      // ---- 本日懸賞：木牆上釘三張版畫海報，賞金最高的那張最大 ----
       const quests = getDailyQuests();
       const qState = q => {
         const cur = Math.min(q.target, save.dailyStats[q.key] || 0);
@@ -7654,7 +7709,6 @@
       const board = document.createElement('div');
       board.className = 'bounty-board full-span-card';
       board.style.setProperty('--beam', `url(${woodTexture('back')})`);
-      board.appendChild(woodHead(L('今日懸賞', '本日の懸賞', 'Today\'s Bounties'), L(`${hh} 時 ${mm} 分後換新`, `あと ${hh}時間${mm}分`, `${hh}h ${mm}m left`), 'hang'));
       const slips = document.createElement('div');
       slips.className = 'bounty-slips';
       const claimQuest = q => {
@@ -7665,30 +7719,45 @@
         save.stats.quests = (save.stats.quests || 0) + 1;
         persist(); sfxChinJara(); renderHub();
       };
-      quests.forEach(q => {
+      const big = quests.reduce((a, q) => (q.reward > a.reward ? q : a), quests[0]), arts = bountyScenes(quests);
+      quests.slice().sort((a, b) => (b === big) - (a === big)).forEach(q => {
         const { cur, done, claimed } = qState(q);
         const slip = document.createElement(done && !claimed ? 'button' : 'div');
         if (done && !claimed) { slip.type = 'button'; slip.addEventListener('click', () => claimQuest(q)); }
-        slip.className = `bounty-slip ${claimed ? 'claimed' : done ? 'ready' : ''}`;
+        slip.className = `bounty-slip ${q === big ? 'big ' : ''}${claimed ? 'claimed' : done ? 'ready' : ''}`;
         slip.title = L(...q.tip);
-        slip.innerHTML = `<span class="bounty-art">${q.mb ? '<canvas class="bounty-mb" width="144" height="144"></canvas>' : uiIcon(q.icon)}</span><strong>${escHtml(L(...q.what))}</strong><b>${L(...q.goal)}</b>
-          <i class="bounty-bar"><u style="width:${Math.round(cur / q.target * 100)}%"></u><span>${q.target >= 1000 ? `$${cur.toLocaleString('en-US')}` : `${cur} / ${q.target}`}</span></i>
-          <em>${done && !claimed ? `${L('領', '受取', 'Claim')} ` : ''}<canvas width="96" height="66"></canvas>+${q.reward}</em>${claimed ? `<span class="bounty-stamp">${L('領訖', '受取済', 'PAID')}</span>` : ''}`;
-        if (q.mb) { const mc = slip.querySelector('.bounty-mb').getContext('2d'); mc.scale(3, 3); drawMarbleShowa(mc, q.mb, 24, 24, 20, false); }
+        const goal = q.target >= 1000 ? `$${cur.toLocaleString('en-US')} / $${q.target.toLocaleString('en-US')}` : `${cur} / ${q.target}`;
+        slip.innerHTML = `<span class="bounty-art"></span><span class="bounty-text"><strong>${escHtml(L(...q.what))}</strong><b>${done && !claimed ? L('點一下領', 'タップで受取', 'Tap to claim') : goal}</b>
+          <em><canvas width="96" height="66"></canvas>+${q.reward}</em></span>${claimed ? `<span class="bounty-stamp">${L('領訖', '受取済', 'PAID')}</span>` : ''}`;
+        const art = document.createElement('canvas');
+        if (q.mb) { // 指定彈珠的那張：把那顆珠畫大
+          art.width = art.height = 300;
+          const mc = art.getContext('2d');
+          mc.fillStyle = '#f0e6cf'; mc.fillRect(0, 0, 300, 300);
+          mc.fillStyle = '#1d4a5e'; mc.beginPath(); mc.arc(150, 150, 132, 0, Math.PI * 2); mc.fill();
+          mc.scale(4, 4); drawMarbleShowa(mc, q.mb, 37.5, 37.5, 22, false);
+        } else if (window.drawStoryScene) window.drawStoryScene(art, arts[q.id], save.settings.lang);
+        slip.querySelector('.bounty-art').appendChild(art);
         const ic = slip.querySelector('em canvas').getContext('2d');
         ic.scale(3, 3); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round';
         drawIngotBar(ic, 16, 19, 28);
         slips.appendChild(slip);
       });
+      const leftTag = document.createElement('span');
+      leftTag.className = 'bounty-left';
+      leftTag.textContent = L(`${hh} 時 ${mm} 分後換新`, `あと ${hh}時間${mm}分`, `New in ${hh}h ${mm}m`);
+      slips.appendChild(leftTag);
       board.appendChild(slips);
       { // 同一塊木板下緣：本週蓋章
         const w = weekStamp(), ready = weekStampReady(), n = Math.min(WEEK_STAMP_N, w.days.length);
         const strip = document.createElement(ready ? 'button' : 'div');
         strip.className = `week-strip${ready ? ' ready' : ''}${w.got ? ' got' : ''}`;
-        strip.innerHTML = `<b>${L('本週蓋章', '今週の判子', 'This week')}</b>
+        strip.innerHTML = `<span class="week-art"></span><span class="week-text"><b>${L('本週蓋章', '今週の判子', 'This week')}</b>
           <span class="week-dots" role="img" aria-label="${L(`蓋了 ${n} 枚，共 ${WEEK_STAMP_N} 枚`, `${WEEK_STAMP_N}個中${n}個`, `${n} of ${WEEK_STAMP_N} stamps`)}">${Array.from({ length: WEEK_STAMP_N }, (_, i) => `<i${i < n ? ' class="on"' : ''}>${i < n ? L('印', '印', '✓') : i + 1}</i>`).join('')}</span>
-          <em>${w.got ? L('領訖', '受取済', 'PAID') : `${ready ? `${L('領', '受取', 'Claim')} ` : ''}<i class="pu ingot"></i>+${weekStampReward()}`}</em>
-          <small>${L('每天打完一局蓋 1 枚', '1日1回遊ぶと 1 個', 'Finish one run a day for a stamp')}</small>`;
+          <span class="week-foot"><em>${w.got ? L('領訖', '受取済', 'PAID') : `${ready ? `${L('領', '受取', 'Claim')} ` : ''}<i class="pu ingot"></i>+${weekStampReward()}`}</em><small>${L('每天打一局', '1日1回', '1 run a day')}</small></span></span>`;
+        const bowl = document.createElement('canvas');
+        if (window.drawStoryScene) window.drawStoryScene(bowl, 40, save.settings.lang);
+        strip.querySelector('.week-art').appendChild(bowl);
         if (ready) { strip.type = 'button'; strip.addEventListener('click', () => { if (weekStampClaim()) { sfxChinJara(); renderHub(); } }); }
         board.appendChild(strip);
       }
@@ -7698,8 +7767,8 @@
       }
 
       if (codexView === 'ach') {
-      // ---- 成就：上面三張最接近的，下面一面木札牆 ----
-      const achHead = woodHead(L('成就', '実績', 'Achievements'), `${ACH_CHAINS.reduce((a, c) => a + achClaimedN(c), 0)} / ${ACH_TOTAL}`);
+      // ---- 成就：整頁一面木札牆，能領的木札翻成朱紅，點了直接領 ----
+      const achHead = woodHead('', `${ACH_CHAINS.reduce((a, c) => a + achClaimedN(c), 0)} / ${ACH_TOTAL}`);
       if (achReadyN() >= 2) {
         const all = document.createElement('button');
         all.type = 'button'; all.className = 'seal-all';
@@ -7710,30 +7779,16 @@
           persist(); sfxChinJara(); renderHub();
           walletToast(L(`成就 +${n.toLocaleString()} 錠`, `実績 +${n.toLocaleString()} 金塊`, `Achievements +${n.toLocaleString()} ingots`));
         });
-        achHead.insertBefore(all, achHead.lastElementChild);
+        achHead.appendChild(all);
       }
       hubContent.appendChild(achHead);
       const achIcon = c => (c.glyph ? `<span>${c.glyph}</span>` : uiIcon(c.icon));
+      setWall();
       const achName = (c, n) => L(...c.t(c.money ? n : n.toLocaleString('en-US')));
       const achBar = (c, s) => `<span class="ach-bar"><u style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></u><i>${c.money ? '$' : ''}${achNum(Math.min(s.cur, s.goal))} / ${achNum(s.goal)}</i></span>`;
       const achTake = c => { if (achClaim(c)) { persist(); sfxChinJara(); renderHub(); } };
       const states = ACH_CHAINS.map(c => ({ c, s: achState(c) }));
-      // 上面三張：可以領的優先，再來是最接近達成的
-      const near = states.filter(x => !x.s.done).sort((x, y) => (y.s.ready > 0) - (x.s.ready > 0) || y.s.cur / y.s.goal - x.s.cur / x.s.goal).slice(0, 3);
-      if (near.length) {
-        const list = document.createElement('div');
-        list.className = 'ach-near full-span-card';
-        near.forEach(({ c, s }) => {
-          const ready = s.ready > 0, row = document.createElement('button');
-          row.type = 'button';
-          row.className = `ach-slip${ready ? ' ready' : ''}`;
-          row.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><span class="ach-mid"><b>${achName(c, s.goal)}</b>${ready ? '' : achBar(c, s)}</span><em>${ready ? `<small>${L('領取', '受取', 'Claim')}</small>` : ''}+${s.reward}</em>`;
-          row.addEventListener('click', () => { if (ready) achTake(c); else openAch(c); });
-          list.appendChild(row);
-        });
-        hubContent.appendChild(list);
-      }
-      // 下面是木札牆：沒拿過＝空掛勾，拿過＝素木，過半＝朱漆，全拿＝黑漆金字。點一塊看每一級
+      // 沒拿過＝空掛勾，拿過＝素木，過半＝紺漆，全拿＝黑漆金字，能領＝朱紅寫著獎勵。底下一條是離下一級多遠；點一塊看每一級
       const openAch = c => {
         const s = achState(c), old = document.getElementById('featModal');
         if (old) old.remove();
@@ -7765,10 +7820,10 @@
         ids.forEach(id => {
           const { c, s } = states.find(x => x.c.id === id), got = achClaimedN(c), b = document.createElement('button');
           b.type = 'button';
-          b.className = `ach-fuda ${s.done ? 'full' : got * 2 >= c.tiers.length ? 'half' : got ? 'some' : 'none'}${s.ready ? ' has-dot' : ''}`;
-          b.setAttribute('aria-label', `${L(...ACH_TAG[id])} ${got} / ${c.tiers.length}`);
-          b.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><b>${L(...ACH_TAG[id])}</b>`;
-          b.addEventListener('click', () => { sfxWoodThud(); openAch(c); });
+          b.className = `ach-fuda ${s.done ? 'full' : got * 2 >= c.tiers.length ? 'half' : got ? 'some' : 'none'}${s.ready ? ' ready' : ''}`;
+          b.setAttribute('aria-label', `${L(...ACH_TAG[id])} ${got} / ${c.tiers.length}${s.ready ? ` ${L('領取', '受取', 'Claim')} +${s.reward}` : ''}`);
+          b.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><b>${L(...ACH_TAG[id])}</b>${s.ready ? `<em>+${s.reward}</em>` : s.done ? '' : `<u><i style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></i></u>`}`;
+          b.addEventListener('click', () => { if (s.ready) { achTake(c); return; } sfxWoodThud(); openAch(c); });
           rack.appendChild(b);
         });
         wall.appendChild(rack);
@@ -7778,61 +7833,56 @@
       }
 
       if (codexView === 'book') {
-      // ---- 圖鑑：上面主線御守（沒拿到的掛鎖），下面局內小物 ----
-      const mcIds = Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)), mcOwn = mainCharmsOwned().concat(regionCharmsOwned());
-      hubContent.appendChild(woodHead(L('主線御守', 'ステージ御守', 'Stage Charms'), `${mcIds.filter(id => mcOwn.includes(id)).length} / ${mcIds.length}`));
-      const mcGrid = document.createElement('div');
-      mcGrid.className = 'relic-book main-charm-book full-span-card';
-      mcIds.forEach(id => {
-        const ch = charmDef(id), own = mcOwn.includes(id), name = L(ch.zh, ch.ja, ch.en);
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `relic-cell ${own ? 'main-charm' : 'unseen'}`;
-        cell.setAttribute('aria-label', own ? name : `${name}（${L('還沒拿到', '未入手', 'Locked')}）`);
-        cell.innerHTML = own ? '<canvas class="relic-art" width="144" height="144"></canvas>' : uiIcon('lock');
-        const art = cell.querySelector('canvas');
-        if (art) drawRelicIcon(art.getContext('2d'), id, 72, 72, 56);
-        cell.addEventListener('click', () => {
-          sfxWoodThud();
-          openDemoPaper({
-            title: name,
-            tag: own ? '' : REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift'),
-            demo: dc => { if (own) drawRelicIcon(dc, id, 150, 85, 62); else dc.drawImage(uiIconCanvas('lock', '#8a6d4b'), 100, 35, 100, 100); },
-            say: L(...ch.desc(ch.val)),
-            buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
-          });
+      // ---- 圖鑑：上面一個大的寫名字和效果，下面掛一整架，點哪個換哪個 ----
+      const mcOwn = mainCharmsOwned().concat(regionCharmsOwned()), found = save.discoveredRelics;
+      const items = bookKind === 'charm'
+        ? Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)).map(id => {
+          const ch = charmDef(id), own = mcOwn.includes(id);
+          const how = REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift');
+          return { id, own, name: L(ch.zh, ch.ja, ch.en), say: L(...ch.desc(ch.val)), how: own ? '' : how };
+        })
+        : RELICS.slice().sort((x, y) => found.includes(y.id) - found.includes(x.id)).map(rel => {
+          const own = found.includes(rel.id), shut = !own && !relicUnlocked(rel);
+          return { id: rel.id, own, name: own || shut ? T(rel, 'name') : L('？', '？', '?'), say: own ? T(rel, 'desc') : '',
+            how: own ? '' : shut ? L(`無盡打到第 ${rel.unlockWave} 波開放`, `無尽 ${rel.unlockWave} 波で開放`, `Reach wave ${rel.unlockWave} in Endless`) : L('過波時挑挑看', '波クリアで選んでみよう', 'Look for it after a wave') };
         });
-        mcGrid.appendChild(cell);
+      const paint = (cv, it) => { cv.width = cv.height = 240; drawRelicIcon(cv.getContext('2d'), it.id, 120, 120, 108); if (!it.own) cv.classList.add('shade'); };
+      const book = document.createElement('div');
+      book.className = 'charm-book full-span-card';
+      book.style.setProperty('--beam', `url(${woodTexture('back')})`);
+      const hero = document.createElement('div'), sw = document.createElement('div'), rack = document.createElement('div');
+      hero.className = 'charm-hero'; hero.setAttribute('aria-live', 'polite');
+      const show = i => {
+        const it = items[i];
+        bookSel = i;
+        hero.style.background = it.own ? CHARM_BG[it.id] || SIL.red : '#3a2a20';
+        hero.innerHTML = `<canvas></canvas><div><b>${escHtml(it.name)}</b>${it.say ? `<p>${escHtml(it.say)}</p>` : ''}${it.how ? `<em>${escHtml(it.how)}</em>` : ''}</div>`;
+        paint(hero.querySelector('canvas'), it);
+        [...rack.querySelectorAll('button')].forEach((b, k) => b.classList.toggle('on', k === i));
+      };
+      sw.className = 'charm-switch'; setWood(sw);
+      [['charm', L('御守', '御守', 'Charms'), mcOwn.length, Object.keys(MAIN_CHARMS).length + Object.keys(REGION_CHARMS).length], ['relic', L('小物', '縁起物', 'Relics'), found.length, RELICS.length]].forEach(([k, t, n, all]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = bookKind === k ? 'on' : ''; b.setAttribute('aria-pressed', String(bookKind === k));
+        b.innerHTML = `${t}<small>${n} / ${all}</small>`;
+        b.addEventListener('click', () => { if (bookKind !== k) { bookKind = k; bookSel = 0; sfxWoodThud(); renderHub(); } });
+        sw.appendChild(b);
       });
-      hubContent.appendChild(mcGrid);
-
-      // ---- 御守圖鑑：只排圖，點了才看名字和效果 ----
-      hubContent.appendChild(woodHead(L('小物', '縁起物', 'Relics'), `${save.discoveredRelics.length} / ${RELICS.length}`));
-      const relicGrid = document.createElement('div');
-      relicGrid.className = 'relic-book full-span-card';
-      const relicOrder = r => (save.discoveredRelics.includes(r.id) ? 0 : 1);
-      RELICS.slice().sort((x, y) => relicOrder(x) - relicOrder(y)).forEach(rel => {
-        const seen = save.discoveredRelics.includes(rel.id);
-        const shut = !seen && !relicUnlocked(rel); // 要打無盡才開的：掛鎖
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `relic-cell ${seen ? '' : 'unseen'}`;
-        cell.setAttribute('aria-label', seen || shut ? T(rel, 'name') : L('還沒拿過', '未入手', 'Not found yet'));
-        cell.innerHTML = seen ? `<canvas class="relic-art" width="144" height="144"></canvas>` : shut ? uiIcon('lock') : '<span>？</span>';
-        const art = cell.querySelector('canvas');
-        if (art) drawRelicIcon(art.getContext('2d'), rel.id, 72, 72, 56);
-        cell.addEventListener('click', () => {
-          sfxWoodThud();
-          openDemoPaper({
-            title: seen || shut ? T(rel, 'name') : L('還沒拿過', '未入手', 'Not Found Yet'),
-            demo: dc => { if (seen) drawRelicSeal(dc, rel, 150, 85, 62); else dc.drawImage(uiIconCanvas(shut ? 'lock' : 'help', '#8a6d4b'), 100, 35, 100, 100); },
-            say: seen ? T(rel, 'desc') : shut ? L(`無盡打到第 ${rel.unlockWave} 波開放`, `無尽 ${rel.unlockWave} 波で開放`, `Reach wave ${rel.unlockWave} in Endless`) : L('過波時挑挑看', '波クリアで選んでみよう', 'Look for it after a wave'),
-            buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
-          });
-        });
-        relicGrid.appendChild(cell);
+      const per = bookKind === 'charm' ? 5 : 6;
+      rack.className = `charm-rack${bookKind === 'charm' ? ' few' : ''}`;
+      items.forEach((it, i) => {
+        if (i % per === 0) { const bar = document.createElement('div'); bar.className = 'charm-bar'; rack.appendChild(bar); }
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', it.own ? it.name : `${it.name}（${L('還沒拿到', '未入手', 'Locked')}）`);
+        b.innerHTML = '<canvas></canvas>';
+        paint(b.querySelector('canvas'), it);
+        b.addEventListener('click', () => { sfxWoodThud(); show(i); setDown(hero.querySelector('canvas')); });
+        rack.lastElementChild.appendChild(b);
       });
-      hubContent.appendChild(relicGrid);
+      show(Math.min(bookSel, items.length - 1));
+      book.appendChild(hero); book.appendChild(sw); book.appendChild(rack);
+      hubContent.appendChild(book);
       }
     }
     updateSidePanels();
@@ -7903,6 +7953,7 @@
       sBanner.innerHTML = `<h3>${L('老店復興', '老舗復興', 'The Parlor Revived')}</h3><small>${openCnt}/${infos.length}</small>`;
       hubContent.appendChild(sBanner);
       const reel = document.createElement('div');
+      setWall();
       reel.className = 'kami-rack full-span-card';
       reel.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
       infos.forEach(x => {
@@ -8554,6 +8605,7 @@
   // 模式入口：一面木架，每個模式掛一塊木牌
   function appendModeTiles(tiles) {
     const rack = document.createElement('div');
+    setWall();
     rack.className = 'mode-rack full-span-card';
     setWood(rack);
     rack.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
@@ -9934,6 +9986,12 @@
   }
 
   // ===== 彈珠盒（2026-12-15）：一格一顆珠的木盒，點珠子滾到上面的絨布墊 =====
+  // 主角後面那塊色布：四個固定顏色裡挑離彈珠本色最遠的，珠子才跳得出來
+  function heroGround(col) {
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = /^#[0-9a-f]{6}/i.test(col || '') ? rgb(col) : [128, 128, 128];
+    const far = h => rgb(h).reduce((t, v, i) => t + (v - a[i]) ** 2, 0);
+    return ['#8e2620', '#1d3a63', '#1f5c49', '#4b2d73'].reduce((x, y) => (far(y) > far(x) ? y : x));
+  }
   function buildMarbleBox() {
     const list = MARBLES.concat(GIFT_MARBLES).filter(m => featureOn('marbles') || m.id === 'brass' || m.id === 'glass' || save.unlockedMarbles.includes(m.id));
     const box = document.createElement('section');
@@ -9955,7 +10013,7 @@
         [L('落袋', '入賞', 'Payout'), x => `x${Number((x.valMult * (x.mainPay || x.payMult || 1)).toFixed(2))}`]
       ].map(([k, f]) => [k, f(tm), f(nx || tm)]).filter(([, now, next]) => now !== next || (now !== '+$0' && now !== '+0'));
       stage.innerHTML = `
-        <div class="mbox-cushion"><canvas width="330" height="330"></canvas></div>
+        <div class="mbox-cushion" style="background:${heroGround(m.baseCol)}"><canvas width="480" height="480"></canvas></div>
         <div class="mbox-info">
           <div class="mbox-name"><h3>${escHtml(T(m, 'name'))}</h3><button type="button" class="marble-q" aria-label="${L('詳細數值', '詳しい数値', 'Details')}">?</button></div>
           ${marbleHook(m)}
@@ -9963,7 +10021,7 @@
         <div class="mbox-detail">${marbleTips(m)}<dl>${statRows.map(([k, now, next]) => `<dt>${k}</dt><dd>${now}${now === next ? '' : ` → <b>${next}</b>`}</dd>`).join('')}</dl>${nx ? `<small>${L('→ 再研磨一級（闖關用）', '→ 次の研磨（ステージ用）', '→ next polish (stages only)')}</small>` : ''}</div>
         <div class="mbox-acts"></div>`;
       const cv = stage.querySelector('canvas');
-      drawMarbleShowa(cv.getContext('2d'), m, 165, 165, 132);
+      drawMarbleShowa(cv.getContext('2d'), m, 240, 240, 200);
       if (roll && cv.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         cv.animate([{ transform: 'translateX(150%) rotate(400deg)' }, { transform: 'translateX(-7%) rotate(-18deg)', offset: 0.78 }, { transform: 'none' }], { duration: 430, easing: 'cubic-bezier(.2,.7,.3,1)' });
       }
@@ -10106,6 +10164,8 @@
     // 相鄰兩顆反向轉，轉整數齒停下來還是咬著
     const spin = (teeth, ms) => {
       if (still) return;
+      const lead = plate.querySelector('.gear');
+      if (lead && lead.animate) lead.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${teeth * 360 / GEAR_TEETH}deg)` }], { duration: ms, easing: 'cubic-bezier(.3,0,.25,1)' });
       ups.forEach((u, i) => {
         const cv = cells[u.id].querySelector('.gear');
         if (cv.animate) cv.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${(isOdd(i) ? -1 : 1) * teeth * 360 / GEAR_TEETH}deg)` }], { duration: ms, easing: 'cubic-bezier(.3,0,.25,1)' });
@@ -10121,9 +10181,11 @@
     const paintPlate = () => {
       const u = ups.find(x => x.id === upgSel), lv = lvOf(u), max = lv >= u.max, cost = upgradeCost(u, lv);
       const [lbl, val] = UPG_FX[u.id];
-      plate.innerHTML = `<div class="gwall-name"><h3>${escHtml(T(u, 'name'))}</h3><span class="gwall-dots">${dots(lv, u.max)}</span><button type="button" class="marble-q" aria-label="${L('說明', '説明', 'Details')}">?</button></div>
+      plate.innerHTML = `<div class="gwall-big"><canvas class="gear" width="480" height="480"></canvas><canvas class="ico" width="336" height="336"></canvas></div><div class="gwall-side"><div class="gwall-name"><h3>${escHtml(T(u, 'name'))}</h3><span class="gwall-dots">${dots(lv, u.max)}</span><button type="button" class="marble-q" aria-label="${L('說明', '説明', 'Details')}">?</button></div>
         <div class="gwall-row"><div class="gwall-fx"><small>${L(...lbl)}</small><b>${max ? val(lv) : `<s>${val(lv)}</s><i>➜</i>${val(lv + 1)}`}</b></div></div>
-        <p class="gwall-desc">${escHtml(T(u, 'desc'))}</p>`;
+        <p class="gwall-desc">${escHtml(T(u, 'desc'))}</p></div>`;
+      drawWallGear(plate.querySelector('.gear'), max ? 'max' : lv ? 'on' : 'off', false);
+      drawUpgradeIcon(plate.querySelector('.ico'), u.id);
       plate.querySelector('.marble-q').addEventListener('click', () => plate.classList.toggle('show-detail'));
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = `show-btn${max ? ' worn' : ''}`;
@@ -10151,7 +10213,7 @@
         if (upgSel === u.id) return;
         upgSel = u.id; plate.classList.remove('show-detail');
         ups.forEach(x => cells[x.id].classList.toggle('sel', x.id === upgSel));
-        paintPlate(); sfxGearTick(); spin(1, 320);
+        paintPlate(); sfxGearTick(); spin(1, 320); setDown(plate.querySelector('.ico'));
       });
       board.appendChild(b);
       paintCell(u, i);
@@ -12786,6 +12848,7 @@
         chip.addEventListener('click', () => showPerkTip(uiIcon('marble'), chip.title, L(`撞到銅釘多 $${run.basicBonus}`, `銅釘に当たると +$${run.basicBonus}`, `+$${run.basicBonus} per brass pin`), chip));
         relicStrip.appendChild(chip);
       }
+      requestAnimationFrame(() => fitRelics(0));
     }
 
     const rackKey = `${run.dropsLeft}|${run.marble.id}`;
@@ -16808,7 +16871,7 @@
       else pic.innerHTML = vsTitleHtmlOf(it) || `<em class="look-none">${escHtml(L(it.zh, it.ja, it.en))}</em>`;
       b.appendChild(pic);
       b.insertAdjacentHTML('beforeend', `<u>${on ? L('使用中', '使用中', 'In use') : own ? L('已有', '所持', 'Owned') : it.price != null ? `${coin}${it.price.toLocaleString()}` : uiIcon('lock')}</u>`);
-      b.addEventListener('click', () => { lookSel[cat] = it.id; renderVsShop(); });
+      b.addEventListener('click', () => { lookSel[cat] = it.id; renderVsShop(); setDown(vsShopEl.querySelector('.look-stage').firstElementChild); });
       tray.appendChild(b);
     });
     if (walletOn() && walletTest()) {
@@ -22521,7 +22584,7 @@
     authLoad();
     const linked = authLinked();
     b.classList.toggle('linked', linked);
-    b.innerHTML = `${uiIcon('lock')}<b>${linked ? L('Google 已綁定', 'Google 連携済', 'Linked') : L('訪客', 'ゲスト', 'Guest')}</b><em>${linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google')}</em>`;
+    b.innerHTML = `${uiIcon('lock')}<b>${linked ? L('已綁定', '連携済み', 'Linked') : L('訪客', 'ゲスト', 'Guest')}</b><em>${linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google')}</em>`;
   }
   document.getElementById('accountBtn').addEventListener('click', () => { settingsModal.classList.add('hidden'); openAccountSheet(); });
   langPills.forEach(p => {
