@@ -3551,7 +3551,7 @@ function renderTop() {
   const cl = state.learned.size
     ? T('法務藍章：這週剩 {0} 次，已學 {1} 條', state.clauseLeft, state.learned.size)
     : T('法務藍章：尚未學會任何條款');
-  $('termLine').textContent = state.term >= 2 && !state.daily ? `${T('第 {0} 任', state.term)}：${TERMS.RULES.filter(x => state.term >= x.from).map(x => x.name).join('、')}` : '';
+  $('termLine').textContent = state.term >= 2 && !state.daily ? `${T('第 {0} 任', state.term)}：${(state.deal || []).map(id => ruleOf(id).name).join('、')}` : '';
   $('activeClause').textContent = dirOnly(cl);
   $('leftToday').textContent = T('今天還有 {0} 件', state.queue.length);
 }

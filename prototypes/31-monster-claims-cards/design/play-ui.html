@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>遊玩介面比較</title>
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: #2b2b2b; color: #fff; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center; padding: 8px 10px; background: #111; }
+nav div { display: flex; flex-wrap: wrap; gap: 5px; }
+button { padding: 7px 13px; border: 2px solid #fff; border-radius: 0; background: #111; color: #fff; font: 900 15px/1.2 inherit; font-family: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: #ffe100; border-color: #ffe100; color: #111; }
+#jump button { border-color: #777; font-weight: 700; }
+button:focus-visible { outline: 3px solid #6bb5ff; outline-offset: 2px; }
+main { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; padding: 10px; }
+iframe { height: 100%; max-height: 900px; aspect-ratio: 390 / 844; max-width: 100%; border: 0; background: #fff; }
+@media (max-width: 500px) { main { padding: 0; } iframe { width: 100%; aspect-ratio: auto; max-height: none; } button { padding: 6px 9px; font-size: 13px; } nav { padding: 5px; } }
+</style></head><body>
+<nav>
+  <div id="pick"><button data-ui="now">現在</button><button data-ui="a">A 滿版</button><button data-ui="b">B 櫃檯</button><button data-ui="c">C 分格</button></div>
+  <div id="jump"><button data-j="claim">一般</button><button data-j="clause">藍章</button><button data-j="fraud">騙子</button><button data-j="rush">雙人</button><button data-j="after">蓋完章</button><button data-j="gate">第二週</button></div>
+</nav>
+<main><iframe id="game" title="遊戲"></iframe></main>
+<script>
+// 用真的遊戲來比：抓 index.html 塞進 iframe，存檔換成暫存的，不會動到你的進度
+const root = new URL('../', location.href).href, q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
+let ui = q.get('ui') || 'b';
+const shim = `<base href="${root}"><script>
+(() => { const m = new Map(Object.entries({ 'monsterDesk.endings': '["peace"]', 'monsterDesk.prologue': '1', 'monsterDesk.onboarded': '1',
+  'monsterDesk.office': JSON.stringify({ xp: 10, cash: 50, runs: 4, who: {}, story: { v: 2, seen: 6, done: 6, no: 0, end: true } }) }));
+  ['claim','result','fraud','fake','stamp','gate','link','chat','help','rush','aid'].forEach(k => m.set('monsterDesk.coach.' + k, '1'));
+  Object.defineProperty(window, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) } });
+  const U = URLSearchParams; window.URLSearchParams = class extends U { constructor(x) { super(x || 'debug=1&lang=${q.get('lang') || 'zh-Hant'}'); } };
+})();<\/script>`;
+const frame = $('#game'), win = () => frame.contentWindow;
+const paint = () => {
+  document.querySelectorAll('[data-ui]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ui === ui));
+  if (win().document.documentElement) { win().document.documentElement.dataset.ui = ui; win().dispatchEvent(new Event('resize')); }
+};
+(async () => {
+  const get = async p => (await fetch(p, { cache: 'no-store' })).text();
+  let [html, js] = await Promise.all([get(root + 'index.html'), get(root + 'game.js')]);
+  js = js.replace('window.__desk = {', 'window.__desk = { portrait, LANG, ARCS, FRAUDS, RUSHES, CHATS, renderTop,');
+  html = html.replace('<head>', () => '<head>' + shim)
+    .replace('</head>', () => `<link rel="stylesheet" href="design/play-ui.css?x=${Date.now()}"></head>`)
+    .replace(/<script src="\.\/game\.js[^>]*><\/script>/, () => `<script>${js.replace(/<\/script/g, '<\\/script')}<\/script><script src="design/play-ui.js?x=${Date.now()}"><\/script>`);
+  frame.srcdoc = html;
+  frame.onload = () => { paint(); win().UI.start().then(() => { if (q.get('j')) win().UI.jump(q.get('j')); window.ready = true; }); };
+})();
+$('#pick').onclick = e => { if (e.target.dataset.ui) { ui = e.target.dataset.ui; paint(); } };
+$('#jump').onclick = e => { if (e.target.dataset.j) win().UI.jump(e.target.dataset.j); };
+</script></body></html>
