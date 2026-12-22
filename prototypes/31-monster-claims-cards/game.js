@@ -1056,7 +1056,7 @@ function todayMail() {
 }
 const MAIL_CHECK = {
   m_fraud: s => s.fraudsCaught >= 2,
-  m_clause: s => s.clauseUsedTotal >= 3,
+  m_clause: s => s.clauseUsedTotal >= 1,
   m_survive: (s, k) => !k.startsWith('fired'),
   m_clients: s => s.m.c >= 8,
   m_calm: (s, k) => !k.startsWith('fired') && s.m.t <= 3,
