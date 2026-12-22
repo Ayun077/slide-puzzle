@@ -4185,6 +4185,8 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) notifySchedule(); else notifyClear(); });
 
   // 木招牌用的木紋
+  // 整頁木牆：劇情、選關、挑戰、天下一番的內容區直接鋪木紋（樣式見 style.css「整頁木牆」）
+  function setWall() { if (!hubContent.style.getPropertyValue('--wood-back')) hubContent.style.setProperty('--wood-back', `url(${woodTexture('back')})`); }
   function setWood(el) { if (el && !el.style.getPropertyValue('--wood')) el.style.setProperty('--wood', `url(${woodTexture('light')})`); }
   // 在畫布上循環播一段示範動畫（同時只播一段）；畫布離開畫面就自己停
   let featDemoRaf = 0;
@@ -5921,27 +5923,51 @@
       c.fillRect(0, 0, cw, ch);
     }
 
-    // Soft cream veil so board schematic stays crisp over Shin-hanga art
-    c.fillStyle = 'rgba(246, 236, 214, 0.50)';
+    // 風景是主角：只蓋很淡的一層，釘子與牆照畫面大小等比放大
+    c.fillStyle = 'rgba(246, 236, 214, 0.16)';
     c.fillRect(0, 0, cw, ch);
 
-    const sx = cw / CHUTE_X;
+    const k = cw / 96, sx = cw / CHUTE_X;
     const sy = ch / H;
     c.strokeStyle = th.rail;
-    c.lineWidth = 2;
+    c.lineWidth = 2 * k;
     st.walls.forEach(([x1, y1, x2, y2]) => {
       c.beginPath(); c.moveTo(x1 * sx, y1 * sy); c.lineTo(x2 * sx, y2 * sy); c.stroke();
     });
     c.fillStyle = '#a82b24';
     st.movers.forEach(mv => {
-      c.fillRect((mv.x - mv.w / 2) * sx, (mv.y - mv.h / 2) * sy, mv.w * sx, Math.max(3, mv.h * sy));
+      c.fillRect((mv.x - mv.w / 2) * sx, (mv.y - mv.h / 2) * sy, mv.w * sx, Math.max(3 * k, mv.h * sy));
     });
     addSteamPins(st.buildPegs(), st).forEach(p => {
-      c.fillStyle = p.type === 'pin' ? '#8c621d' : p.type === 'basic' ? th.pegBasic : 'rgba(36, 25, 18, 0.34)';
-      c.beginPath(); c.arc(p.x * sx, p.y * sy, p.type === 'pin' ? 1.1 : 2.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = p.type === 'pin' ? '#f0d078' : p.type === 'basic' ? th.pegBasic : 'rgba(36, 25, 18, 0.34)';
+      c.beginPath(); c.arc(p.x * sx, p.y * sy, p.type === 'pin' ? 1.1 * k : 2.2 * k, 0, Math.PI * 2); c.fill();
     });
   }
 
+  // 小物列放不下就只排放得下的整顆，最後一格寫還有幾個，點了換下一批（原本會切掉半顆）
+  function fitRelics(from) {
+    const old = relicStrip.querySelector('.relic-more');
+    if (old) old.remove();
+    const chips = [...relicStrip.children];
+    chips.forEach(c => { c.style.display = ''; });
+    const row = relicStrip.closest('.tray-strip');
+    if (!row || !relicStrip.clientWidth) return;
+    if (from === 0) row.classList.remove('own-row');
+    if (relicStrip.scrollWidth <= relicStrip.clientWidth + 1) return;
+    row.classList.add('own-row'); // 高螢幕有空位：小物自己一排
+    const room = relicStrip.clientWidth;
+    if (relicStrip.scrollWidth <= room + 1) return;
+    const gap = 7, wide = chips.map(c => c.offsetWidth + gap), left = room - 32;
+    let end = from, used = 0;
+    while (end < chips.length && (end === from || used + wide[end] - gap <= left - gap)) used += wide[end++];
+    chips.forEach((c, i) => { if (i < from || i >= end) c.style.display = 'none'; });
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'relic-chip relic-more';
+    more.textContent = `+${chips.length - (end - from)}`;
+    more.setAttribute('aria-label', L('看其他小物', '他の縁起物を見る', 'More relics'));
+    more.addEventListener('click', () => { sfxWoodThud(); fitRelics(end >= chips.length ? 0 : end); });
+    relicStrip.appendChild(more);
+  }
   function renderDrums(container, value, minDigits = 4) {
     const str = String(Math.max(0, Math.round(value))).padStart(minDigits, '0');
     if (container.dataset.drumVal === str) return;
@@ -7440,6 +7466,7 @@
         }
 
         const rack = document.createElement('div');
+        setWall();
         rack.className = 'stage-rack full-span-card';
         rack.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
         hubContent.appendChild(rack);
@@ -7461,7 +7488,7 @@
           // 平常只看得到：縮圖、關名、最高分、名物圖示、開始鈕；其餘點卡片才展開
           card.innerHTML = `
             <div class="tix-row">
-              <span class="tix-pic"><canvas class="mini-board-cv" width="64" height="82"></canvas>${cleared ? `<em>${L('完納', '完納', 'PAID')}</em>` : ''}</span>
+              <span class="tix-pic"><canvas class="mini-board-cv" width="288" height="384"></canvas>${cleared ? `<em>${L('完納', '完納', 'PAID')}</em>` : ''}</span>
               <div class="stage-main">
                 <h3>${stRest.length ? `<b class="stage-no">${stNo}</b>${stRest.join(' · ')}` : stNo}</h3>
                 <div class="stage-chips">
@@ -7507,7 +7534,7 @@
           const done = !storyFresh('chairs'), card = document.createElement('div');
           card.className = `stage-tix boss${done ? ' cleared' : ' next'}`;
           card.innerHTML = `<div class="tix-row">
-              <span class="tix-pic"><canvas class="mini-board-cv" width="64" height="82"></canvas>${done ? `<em>${L('了', '了', 'DONE')}</em>` : ''}</span>
+              <span class="tix-pic"><canvas class="mini-board-cv" width="288" height="384"></canvas>${done ? `<em>${L('了', '了', 'DONE')}</em>` : ''}</span>
               <div class="stage-main"><h3><b class="stage-no">${L('終', '終', 'Fin')}</b>${L('兩張椅子', '二つの椅子', 'Two Chairs')}</h3>
                 <div class="stage-chips"><span>${L('跟社長打三回合', '社長と三回勝負', 'Three rounds with the President')}</span></div></div>
               <button class="stage-go"><b>${L('入座', '着席', 'Sit')}</b><small>${L('免費', '無料', 'Free')}</small></button>
@@ -7722,8 +7749,8 @@
       }
 
       if (codexView === 'ach') {
-      // ---- 成就：上面三張最接近的，下面一面木札牆 ----
-      const achHead = woodHead(L('成就', '実績', 'Achievements'), `${ACH_CHAINS.reduce((a, c) => a + achClaimedN(c), 0)} / ${ACH_TOTAL}`);
+      // ---- 成就：整頁一面木札牆，能領的木札翻成朱紅，點了直接領 ----
+      const achHead = woodHead('', `${ACH_CHAINS.reduce((a, c) => a + achClaimedN(c), 0)} / ${ACH_TOTAL}`);
       if (achReadyN() >= 2) {
         const all = document.createElement('button');
         all.type = 'button'; all.className = 'seal-all';
@@ -7734,30 +7761,16 @@
           persist(); sfxChinJara(); renderHub();
           walletToast(L(`成就 +${n.toLocaleString()} 錠`, `実績 +${n.toLocaleString()} 金塊`, `Achievements +${n.toLocaleString()} ingots`));
         });
-        achHead.insertBefore(all, achHead.lastElementChild);
+        achHead.appendChild(all);
       }
       hubContent.appendChild(achHead);
       const achIcon = c => (c.glyph ? `<span>${c.glyph}</span>` : uiIcon(c.icon));
+      setWall();
       const achName = (c, n) => L(...c.t(c.money ? n : n.toLocaleString('en-US')));
       const achBar = (c, s) => `<span class="ach-bar"><u style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></u><i>${c.money ? '$' : ''}${achNum(Math.min(s.cur, s.goal))} / ${achNum(s.goal)}</i></span>`;
       const achTake = c => { if (achClaim(c)) { persist(); sfxChinJara(); renderHub(); } };
       const states = ACH_CHAINS.map(c => ({ c, s: achState(c) }));
-      // 上面三張：可以領的優先，再來是最接近達成的
-      const near = states.filter(x => !x.s.done).sort((x, y) => (y.s.ready > 0) - (x.s.ready > 0) || y.s.cur / y.s.goal - x.s.cur / x.s.goal).slice(0, 3);
-      if (near.length) {
-        const list = document.createElement('div');
-        list.className = 'ach-near full-span-card';
-        near.forEach(({ c, s }) => {
-          const ready = s.ready > 0, row = document.createElement('button');
-          row.type = 'button';
-          row.className = `ach-slip${ready ? ' ready' : ''}`;
-          row.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><span class="ach-mid"><b>${achName(c, s.goal)}</b>${ready ? '' : achBar(c, s)}</span><em>${ready ? `<small>${L('領取', '受取', 'Claim')}</small>` : ''}+${s.reward}</em>`;
-          row.addEventListener('click', () => { if (ready) achTake(c); else openAch(c); });
-          list.appendChild(row);
-        });
-        hubContent.appendChild(list);
-      }
-      // 下面是木札牆：沒拿過＝空掛勾，拿過＝素木，過半＝朱漆，全拿＝黑漆金字。點一塊看每一級
+      // 沒拿過＝空掛勾，拿過＝素木，過半＝紺漆，全拿＝黑漆金字，能領＝朱紅寫著獎勵。底下一條是離下一級多遠；點一塊看每一級
       const openAch = c => {
         const s = achState(c), old = document.getElementById('featModal');
         if (old) old.remove();
@@ -7789,10 +7802,10 @@
         ids.forEach(id => {
           const { c, s } = states.find(x => x.c.id === id), got = achClaimedN(c), b = document.createElement('button');
           b.type = 'button';
-          b.className = `ach-fuda ${s.done ? 'full' : got * 2 >= c.tiers.length ? 'half' : got ? 'some' : 'none'}${s.ready ? ' has-dot' : ''}`;
-          b.setAttribute('aria-label', `${L(...ACH_TAG[id])} ${got} / ${c.tiers.length}`);
-          b.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><b>${L(...ACH_TAG[id])}</b>`;
-          b.addEventListener('click', () => { sfxWoodThud(); openAch(c); });
+          b.className = `ach-fuda ${s.done ? 'full' : got * 2 >= c.tiers.length ? 'half' : got ? 'some' : 'none'}${s.ready ? ' ready' : ''}`;
+          b.setAttribute('aria-label', `${L(...ACH_TAG[id])} ${got} / ${c.tiers.length}${s.ready ? ` ${L('領取', '受取', 'Claim')} +${s.reward}` : ''}`);
+          b.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><b>${L(...ACH_TAG[id])}</b>${s.ready ? `<em>+${s.reward}</em>` : s.done ? '' : `<u><i style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></i></u>`}`;
+          b.addEventListener('click', () => { if (s.ready) { achTake(c); return; } sfxWoodThud(); openAch(c); });
           rack.appendChild(b);
         });
         wall.appendChild(rack);
@@ -7922,6 +7935,7 @@
       sBanner.innerHTML = `<h3>${L('老店復興', '老舗復興', 'The Parlor Revived')}</h3><small>${openCnt}/${infos.length}</small>`;
       hubContent.appendChild(sBanner);
       const reel = document.createElement('div');
+      setWall();
       reel.className = 'kami-rack full-span-card';
       reel.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
       infos.forEach(x => {
@@ -8573,6 +8587,7 @@
   // 模式入口：一面木架，每個模式掛一塊木牌
   function appendModeTiles(tiles) {
     const rack = document.createElement('div');
+    setWall();
     rack.className = 'mode-rack full-span-card';
     setWood(rack);
     rack.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
@@ -12815,6 +12830,7 @@
         chip.addEventListener('click', () => showPerkTip(uiIcon('marble'), chip.title, L(`撞到銅釘多 $${run.basicBonus}`, `銅釘に当たると +$${run.basicBonus}`, `+$${run.basicBonus} per brass pin`), chip));
         relicStrip.appendChild(chip);
       }
+      requestAnimationFrame(() => fitRelics(0));
     }
 
     const rackKey = `${run.dropsLeft}|${run.marble.id}`;
