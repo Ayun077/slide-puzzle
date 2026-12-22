@@ -1,0 +1,87 @@
+/* 遊玩畫面「分格」（2026-12-22 選定）：整頁是一頁漫畫，大格是上門的魔物，下面兩格就是兩個選項。最後載入 */
+#frame { height: var(--fh, 800px); }
+html .app { padding: 9px; gap: 7px; background: #fff; }
+html .stage { gap: 7px; overflow: visible; isolation: isolate; z-index: 1; }
+html .shutter { margin-top: -160px; height: calc(100% + 160px); }
+
+/* 上方：星期、三個數字 */
+html .hud-top { position: relative; z-index: 5; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html .hud-row1 { gap: 7px; margin-bottom: 7px; }
+html .cal { height: 32px; border: 0; }
+html .cal .wk { padding-left: 2px; background: none; color: #111; }
+html .cal .wd { border: 0; }
+html .cal .wd.done { background: none; }
+html .cal .wd.today { background: #111; color: #fff; transform: skewX(-8deg); }
+html .gear-btn { height: 32px; border: 0; background: none; }
+html .app .hud-meters { gap: 0; padding: 0 0 8px; background: #111; clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
+html .app .hud-meters .meter { grid-template-columns: 36px auto 1fr; padding: 7px 10px 6px; border: 0; background: none; color: #fff; }
+html .app .hud-meters .meter.danger { background: var(--bad); }
+html .app .hud-meters .meter .icon { width: 36px; height: 36px; padding: 4px; border-radius: 50%; background: #fff; }
+html .app .hud-meters .meter .icon svg { width: 28px; height: 28px; }
+html .app .hud-meters .meter .name b, html .app .hud-meters .meter .name .lbl, html .app .hud-meters .meter.danger .name b { color: #fff !important; }
+html .app .hud-meters .meter .name b { font-size: 31px; }
+html .app .hud-meters .meter .name .cap { color: #bbb; }
+html .app .hud-meters .meter.danger .name .cap { color: #fff; }
+html .app .hud-meters .meter :is(.bar, .effect) { display: none; }
+html .gate-bar { padding: 4px 2px; border: 0; }
+
+/* 大格：集中線畫在斜邊的格子裡，外圈黑線是另一層 */
+html .app .card { --cut: 162px; --p: #fff; flex: 1 1 0; min-height: 0; padding: 0; gap: 0; border: 0; background: none !important; overflow: visible; }
+html .app .card::before, html .app .card::after { content: ''; display: block; position: absolute; z-index: -1; width: auto; height: auto; border: 0; border-radius: 0; opacity: 1; transform: none; box-shadow: none; clip-path: polygon(0 13px, 100% 0, 100% 100%, 0 calc(100% - 16px)); }
+html .app .card::before { inset: -14px 0 var(--cut); background: #111; }
+html .app .card::after { inset: -9px 4px calc(var(--cut) + 5px); background: radial-gradient(circle at 50% 38%, var(--p) 0 30%, transparent 50%), repeating-conic-gradient(from 0deg at 50% 38%, #111 0 1deg, var(--p) 1deg 4.2deg, #111 4.2deg 4.7deg, var(--p) 4.7deg 9deg); }
+html .app .card:is([data-tone="event"], [data-tone="rare"], [data-tone="mate"], [data-tone="story"], [data-tone="link"]) { --p: var(--sun); }
+html .app .card:is([data-tone="raid"], [data-tone="rush"], [data-tone="siege"], [data-tone="finale"])::after { background: radial-gradient(circle at 50% 38%, #fff 0 28%, transparent 48%), repeating-conic-gradient(from 0deg at 50% 38%, var(--bad) 0 4deg, #fff 4deg 9deg); }
+html .app .card[data-tone="chat"]::after { background: radial-gradient(circle at 50% 38%, var(--sun) 0 150px, transparent 151px), #111; }
+html .app .card.vip-card::before { background: #c99700; }
+html .app .form-head { margin: 0; padding-top: 0; }
+html .app .form-head .no { margin: 6px 10px 0 0; }
+html .app .kind-tag { margin: 6px 0 0 8px; }
+html .app .verify-btn { top: 54px; right: 10px; }
+html .app .avatar { flex: 1 1 220px; width: 380px; max-width: 100%; max-height: 440px; margin-top: 16px; }
+html .app .who { padding: 4px 18px; font-size: 21px; }
+html .app .text { width: calc(100% - 20px); margin: 0 auto 40px; font-size: 21px; line-height: 1.45; }
+html .app .card:has(.clause-action:not(.hidden)) .text { margin-bottom: 34px; }
+html .app .prev { width: calc(100% - 20px); margin: 8px auto; }
+html .app .rush-dual { padding: 0 10px; }
+html .app .rush-pane .rush-txt { font-size: 17px; }
+html .app .rush-pane .rush-av { max-height: 230px; }
+
+/* 藍章：全遊戲只有它是藍的 */
+html .app .clause-action { width: 100%; min-height: 50px; margin-top: -22px; border: 0; background: #1f55c4; color: #fff; font-size: 17px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 90%); }
+html .app .clause-action:disabled { background: #d5d5d5; color: #555; opacity: 1; }
+html .app .clause-action > svg { display: none; }
+.clause-tag { flex: none; display: inline-block; margin-right: 7px; padding: 0 7px; border: 2px solid #fff; transform: rotate(-3deg); font-weight: 900; white-space: nowrap; }
+
+/* 兩個選項格：臉是牠會有的反應 */
+html .app .card .action-area { margin: 0; padding: 0; border: 0; background: none; gap: 7px; }
+html .app .choices { gap: 0; }
+html .app .choice { display: flex; flex-direction: column; justify-content: flex-end; min-height: 180px; height: 180px; margin: 0; padding: 0 12px 11px; border: 0; font-size: 20px; overflow: hidden; }
+html .app .choice.left { margin-right: -9px; padding-right: 26px; clip-path: polygon(0 0, 100% 14px, 88% 100%, 0 100%); }
+html .app .choice.right { margin-left: -9px; padding-left: 26px; clip-path: polygon(12% 14px, 100% 26px, 100% 100%, 0 100%); }
+html .app .choice:not(:has(.choice-face)) { justify-content: center; }
+.choice-face { flex: 1; min-height: 0; margin: 12px 0 -4px; }
+.choice-face svg { display: block; width: 88px; height: 100%; max-height: 88px; margin: auto; }
+
+/* 蓋完章：台詞換成結果，圖不變 */
+html .app .card:has(.card-after:not(.hidden)) { --cut: 20px; }
+html .app .card:has(.card-after:not(.hidden)) .text { display: none; }
+html .app .card:has(.card-after:not(.hidden)) .who { margin-bottom: 10px; }
+html .app .card-after { flex: none; width: 100%; margin: -6px 0 0; border-width: 4px; background: #fff; font-size: 18px; }
+html .app .next-btn { min-height: 78px; border: 0; font-size: 24px; clip-path: polygon(0 10px, 100% 0, 100% 100%, 0 100%); }
+html .app .aid-btn { min-height: 60px; background: #111; color: #fff; font-size: 19px; clip-path: none; }
+
+/* 名冊 */
+html .app .desk-tray { margin: 0; padding: 0; border: 0; }
+html .app .tray-drawer { left: 0; right: 0; }
+html .app .clients-row { align-items: center; }
+html .app .tray-roster .clients-lbl { display: none; }
+html .app .tray-roster .clients { grid-column: 1; grid-row: 1; }
+html .app .tray-roster .client { flex-basis: 40px; }
+html .app .desk-tray { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; align-items: center; }
+html .app .desk-tray > :is(.pal-box, .desk-guide) { grid-column: 1 / 3; }
+html .app .tray-drawer-btn { width: auto; margin: 0; padding: 4px 9px; min-height: 30px; }
+html .app #traySummary { display: none; }
+
+/* 劇情漫畫的格子照原比例，畫面拉高時整頁置中，不然圖會被裁邊 */
+.prologue { grid-template-rows: minmax(0, 738px) auto; align-content: center; }

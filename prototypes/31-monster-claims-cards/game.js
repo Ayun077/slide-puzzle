@@ -2586,9 +2586,17 @@ function showCard() {
   const left = effective(card, 'left');
   const right = effective(card, 'right');
   closePal();
+  // 選項格上畫牠聽到之後的臉；不是魔物來申請的卡就不畫
+  const canFace = (item.kind === 'arc' ? item.arc.pool === 'claim' : ['raid', 'fraud', 'loop', 'link', 'hook'].includes(item.kind)) && !!portrait(card.whoKey, 'happy');
+  const face = (opt, mood) => {
+    if (!canFace) return '';
+    if ((opt.hate || []).includes(card.whoKey) || opt.fx.c < 0) mood = 'angry';
+    else if ((opt.like || []).includes(card.whoKey) || opt.fx.c > 0) mood = 'happy';
+    return `<i class="choice-face">${portrait(card.whoKey, mood)}</i>`;
+  };
   const hideFx = item.kind === 'chat' || (item.kind === 'finale' && !finStep(item));
-  $('leftBtn').innerHTML = `<span class="lbl">← ${left.label}</span>${hideFx ? '' : `<span class="fx">${fxText(left.fx, left)}</span>`}`;
-  $('rightBtn').innerHTML = `<span class="lbl">${right.label} →</span>${hideFx ? '' : `<span class="fx">${fxText(right.fx, right)}</span>`}`;
+  $('leftBtn').innerHTML = `${face(left, 'angry')}<span class="lbl">← ${left.label}</span>${hideFx ? '' : `<span class="fx">${fxText(left.fx, left)}</span>`}`;
+  $('rightBtn').innerHTML = `${face(right, 'happy')}<span class="lbl">${right.label} →</span>${hideFx ? '' : `<span class="fx">${fxText(right.fx, right)}</span>`}`;
 
   const internOk = (state.internLeft || 0) > 0 && ['arc', 'raid', 'fraud', 'rare'].includes(item.kind) && !(state.isFirstRun && state.week === 1);
   $('internBtn').classList.toggle('hidden', !internOk);
@@ -2599,7 +2607,7 @@ function showCard() {
   $('clauseBtn').disabled = !hasClause;
   if (hasClause) {
     const sore = CLIENT_POOL.includes(card.whoKey) ? `<i class="clause-sore">${portrait(card.whoKey, 'angry', 'stamp_lite')}</i>` : '';
-    $('clauseBtnTxt').innerHTML = `${card.clause.label} <span class="clause-gain"><svg class="fx-ico"><use href="#i-gold"/></svg>↑</span>${sore}<b class="clause-left">${T('剩 {0} 次', state.clauseLeft)}</b>`;
+    $('clauseBtnTxt').innerHTML = `<em class="clause-tag">${T('藍章')}</em>${card.clause.label} <span class="clause-gain"><svg class="fx-ico"><use href="#i-gold"/></svg>↑</span>${sore}<b class="clause-left">${T('剩 {0} 次', state.clauseLeft)}</b>`;
   } else if (cs) $('clauseBtnTxt').textContent = cs === 'ban' ? T('「{0}」這一任沒用了', CLAUSES[card.clause.key].name) : T('這週的藍章用完了');
 
   $('leftBtn').disabled = false;
@@ -3551,7 +3559,7 @@ function renderTop() {
   const cl = state.learned.size
     ? T('法務藍章：這週剩 {0} 次，已學 {1} 條', state.clauseLeft, state.learned.size)
     : T('法務藍章：尚未學會任何條款');
-  $('termLine').textContent = state.term >= 2 && !state.daily ? `${T('第 {0} 任', state.term)}：${TERMS.RULES.filter(x => state.term >= x.from).map(x => x.name).join('、')}` : '';
+  $('termLine').textContent = state.term >= 2 && !state.daily ? `${T('第 {0} 任', state.term)}：${(state.deal || []).map(id => ruleOf(id).name).join('、')}` : '';
   $('activeClause').textContent = dirOnly(cl);
   $('leftToday').textContent = T('今天還有 {0} 件', state.queue.length);
 }
@@ -4649,6 +4657,7 @@ if (new URLSearchParams(location.search).has('debug')) {
 function fitFrame() {
   const s = Math.min(innerWidth / 450, innerHeight / 800);
   document.documentElement.style.setProperty('--s', s);
+  document.documentElement.style.setProperty('--fh', `${Math.min(980, innerHeight / s)}px`);  // 直長的手機把畫面拉高，不留白邊
 }
 addEventListener('resize', fitFrame);
 fitFrame();
