@@ -5640,17 +5640,9 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 .sect-mates span { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .sect-mates em { font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.2; }
 /* ---- 成就：三張紙札＋木札牆 ---- */
-.ach-near { display: grid; gap: 7px; }
-.ach-slip { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 3px 12px 3px 8px; font-family: inherit; text-align: left; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 3px; cursor: pointer; }
 .ach-ico { display: grid; place-items: center; }
 .ach-ico .ui-ico { width: 34px; height: 34px; }
 .ach-ico span { font-size: 22px; font-weight: 900; line-height: 34px; white-space: nowrap; }
-.ach-mid { display: grid; gap: 4px; min-width: 0; }
-.ach-mid b { font-size: 17px; font-weight: 900; line-height: 1.2; }
-.ach-slip em { min-width: 48px; font-size: 18px; font-style: normal; font-weight: 900; text-align: right; color: #8c621d; }
-.ach-slip em small { display: block; font-size: 13px; line-height: 1.1; }
-.ach-slip.ready { color: #fff3dc; background: #c8342b; }
-.ach-slip.ready em { text-align: center; color: #fff3dc; }
 .ach-bar { position: relative; display: block; height: 18px; overflow: hidden; background: #dcc596; border: 1.5px solid #241912; border-radius: 2px; }
 .ach-bar u { position: absolute; inset: 0 auto 0 0; background: #eeb54a; }
 .ach-bar i { position: relative; display: block; font-size: 13px; font-style: normal; font-weight: 900; line-height: 15px; text-align: center; color: #241912; }
@@ -5665,7 +5657,6 @@ html:not([data-lang^="zh"]) .ach-fuda b { font-size: 12px; }
 .ach-fuda.some { color: #2a150a; background: #d9b27a; }
 .ach-fuda.half { color: #fff3dc; background: #a5332a; }
 .ach-fuda.full { color: #f0c649; background: #160e0a; border-color: #c9973b; }
-.ach-fuda.has-dot::after { content: ''; position: absolute; right: -5px; top: -5px; width: 13px; height: 13px; background: #c8342b; border: 2px solid #fff3dc; border-radius: 50%; }
 .ach-sheet { padding: 12px 12px 6px; }
 .ach-sheet ol { margin: 6px 0 0; padding: 0; list-style: none; }
 .ach-sheet li { display: flex; align-items: center; justify-content: space-between; min-height: 42px; font-size: 17px; font-weight: 900; border-top: 1px solid #cdb283; }
@@ -5805,3 +5796,32 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 #hubContent > .codex-tabs .sub-pill.locked { padding: 3px 2px; font-size: 12px; line-height: 1.2; white-space: normal; color: #9a8564; }
 #hubContent > .shop-sub-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .shop-sub-bar .sub-pill { min-width: 0; padding-left: 1px; padding-right: 1px; } .shop-sub-bar .sub-pill.active { font-size: 16px; }
 .shop-sub-bar .sub-pill small { display: block; font-size: 11px; white-space: nowrap; }
+
+/* ===== 整頁木牆：成就、劇情、選關、挑戰、天下一番（2026-12-22）===== */
+#hubContent:has(> .kami-rack, > .mode-rack, > .stage-rack, > .ach-wall) { background: var(--wood-back), #4a2614; box-shadow: none; padding: 0; gap: 0; }
+#hubContent > .kami-rack, #hubContent > .mode-rack, #hubContent > .stage-rack, #hubContent > .ach-wall { background: none; border: 0; border-radius: 0; box-shadow: none; }
+#hubContent:has(> .codex-tabs) > .ach-wall { margin-left: 0; margin-right: 0; }
+#hubContent:has(> .mode-rack, > .stage-rack) > .sub-filter-bar { margin: 0; padding: 6px 8px; background: #241912; border: 0; border-radius: 0; box-shadow: none; }
+#hubContent:has(> .mode-rack, > .stage-rack) > .sub-filter-bar .sub-pill { color: #f0d8ac; background: none; border-color: transparent; box-shadow: none; }
+#hubContent:has(> .mode-rack, > .stage-rack) > .chapter-vista-card { margin: 0; padding: 0; border: solid #160e0a; border-width: 0 0 3px; border-radius: 0; box-shadow: none; }
+#hubContent:has(> .mode-rack, > .stage-rack) > .chapter-vista-card > .vista-inner { height: 150px; border: 0; border-radius: 0; }
+#hubContent:has(> .stage-rack) > .chapter-vista-card > .vista-inner { height: 112px; }
+#hubContent:has(> .stage-rack) > .quick-marble-bar { background: none; border: 0; border-radius: 0; box-shadow: none; }
+#hubContent:has(> .mode-rack) > .omamori-bag { margin: 4px 8px 10px; }
+#hubContent:has(> .kami-rack) > .codex-head { margin: 10px 10px 0; } #hubContent:has(> .kami-rack, > .ach-wall) > .codex-head small { color: #f0d078; }
+#hubContent:has(> .ach-wall) > .codex-head { margin: 10px 8px 0; }
+.ach-wall { padding: 2px 8px 14px; } .ach-fuda { min-height: 88px; justify-content: flex-start; padding-top: 11px; }
+.ach-fuda.half { background: #1d3a63; }
+.ach-fuda.ready { color: #fff3dc; background: #c8342b; border-color: #160e0a; } .ach-fuda em { font-size: 15px; font-style: normal; font-weight: 900; line-height: 1; color: #ffd766; }
+.ach-fuda u { position: absolute; left: 7px; right: 7px; bottom: 7px; height: 5px; background: rgba(22, 14, 10, 0.55); } .ach-fuda u i { display: block; height: 100%; background: #eeb54a; }
+
+.tix-row { grid-template-columns: 96px minmax(0, 1fr) 80px; padding-left: 0; min-height: 118px; } .tix-row::before, .tix-row::after { right: 73px; }
+.tix-pic { align-self: stretch; border-right: 2px solid #160e0a; }
+.stages-layout .tix-pic .mini-board-cv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tix-pic em, html[data-lang="en"] .tix-pic em { left: auto; right: 4px; top: auto; bottom: 5px; padding: 0 4px 1px; font-size: 13px; border-width: 1.5px; transform: rotate(-7deg); }
+.game-view .relic-more { flex: 0 0 auto; min-width: 28px; font-family: inherit; font-weight: 900; }
+@media (min-height: 740px) { .game-view .tray-strip.own-row { flex-wrap: wrap; row-gap: 7px; } .game-view .tray-strip.own-row .tray-left { flex: 1 0 100%; } .game-view .tray-strip.own-row .relic-strip { flex: 1; } }
+#hubContent > .codex-head h3:empty { display: none; } #hubContent:has(> .ach-wall) > .codex-head { min-height: 34px; } .codex-head small, .seal-all { white-space: nowrap; }
+@media (max-height: 739px) { .game-view .tray-strip.own-row .tray-left { min-width: 68px; } .game-view .tray-strip.own-row .nudge-name { display: none; } }
+@media (max-width: 400px) { .tix-seals { gap: 4px; } html[data-lang="en"] .tix-seals i { width: 27px; height: 27px; font-size: 14px; } }
+@media (max-width: 375px) { .tix-row { grid-template-columns: 78px minmax(0, 1fr) 76px; } .tix-row::before, .tix-row::after { right: 69px; } }
