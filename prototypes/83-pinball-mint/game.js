@@ -3877,6 +3877,9 @@
     25: [30700, 256000, 1280000, 2460000, 3860000], 26: [33700, 281000, 1400000, 2770000, 4520000], 27: [31600, 263000, 1320000, 2560000, 4090000],
     28: [63500, 529000, 2650000, 4930000, 7880000], 29: [49100, 409000, 2050000, 4340000, 7060000]
   };
+  // 第一波另外訂（2026-12-23 使用者：「第一波普遍太難，此時零件還很少」）：手上只有開局三四個零件，技術拉不開差距，不能套後段的換算倍數，也不吃 BILL_LIFT
+  // 取「隨手打」（力道、裝孔都隨機）第一波營收的後段班再打七五折，約八成五過；只降不升，第 2 波起不動。量測 sim/first-wave.bench.mjs
+  const FIRST_BILLS = [280, 470, 320, 500, 500, 1100, 700, 1350, 1050, 2000, 1550, 2150, 2000, 2050, 2050, 3500, 3200, 3800, 2600, 3200, 3100, 3100, 2500, 4700, 3600, 9700, 9800, 9600, 12400, 16000];
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
     if (st.id !== 0 && (st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
@@ -3889,6 +3892,7 @@
     if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) / 50) * 50);
     if (STAGE_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = STAGE_BILLS[st.id].slice();
     if (st.id > 1 && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = st.bills.map((b, w) => { const v = b * BILL_LIFT[st.ch || 0] * (w || !st.ch ? 1 : 0.9), u = 10 ** Math.max(1, Math.floor(Math.log10(v)) - 2); return Math.round(v / u) * u; });
+    if (FIRST_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills[0] = Math.min(st.bills[0], FIRST_BILLS[st.id]); // 一定放最後，前面的倍率都不該乘到第一波
   });
   // 名物：要比過關多賺三成，取兩位有效數字（無條件進位）
   ARTIFACT_SETS.forEach(s => s.pieces.forEach(p => {

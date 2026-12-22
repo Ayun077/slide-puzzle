@@ -13,7 +13,11 @@ const steep = st => st.bills.at(-1) / st.bills[0];
 ok(S.slice(6, 9).every(st => steep(st) > 50), `瀨戶末波是首波的 ${S.slice(6, 9).map(s => Math.round(steep(s)))} 倍`);
 ok(S.slice(4, 6).every(st => steep(st) > 30), `四國後兩關末波是首波的 ${S.slice(4, 6).map(s => Math.round(steep(s)))} 倍`);
 
-ok(steep(S[3]) < 25, `第 4 關連動還沒開放，不拉高（${Math.round(steep(S[3]))} 倍）`);
+const late = st => st.bills.at(-1) / st.bills[1]; // 首波另外訂得很鬆，後段陡不陡改跟第二波比
+ok(late(S[3]) < 8 && late(S[3]) < late(S[4]), `第 4 關連動還沒開放，後段不拉高（末波是第二波的 ${late(S[3]).toFixed(1)} 倍，第 5 關 ${late(S[4]).toFixed(1)} 倍）`);
+const FIRST_MAX = [280, 470, 320, 500, 500, 1100, 700, 1350, 1050, 2000, 1550, 2150, 2000, 2050, 2050, 3500, 3200, 3800, 2600, 3200, 3100, 3100, 2500, 4700, 3600, 9700, 9800, 9600, 12400, 16000];
+const hard = S.filter((st, i) => st.bills[0] > FIRST_MAX[i]);
+ok(!hard.length, `第一波零件少，帳單不超過隨手打過得了的數字${hard.map(s => ` ✗${s.id + 1}`)}`);
 
 ok(S[29].bills[4] === 9180000 && S[16].bills[4] === 196000 && S.slice(24).every(st => st.bills[4] >= 2.8e6), `第 25～30 關末波都在 280 萬以上，第 30 關 ${S[29].bills.join('/')}`);
 
