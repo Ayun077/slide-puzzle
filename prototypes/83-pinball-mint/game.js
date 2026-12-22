@@ -167,6 +167,7 @@
   // 結算拿到的金錠：回番付工坊時從結算框位置飛進右上金錠計數器（只是畫面效果，入帳早就完成）
   let pendingIngotFly = null;
   const modalRetryBtn = document.getElementById('modalRetryBtn');
+  const modalNextBtn = document.getElementById('modalNextBtn');
   const modalReviveAdBtn = document.getElementById('modalReviveAdBtn');
   const modalDoubleAdBtn = document.getElementById('modalDoubleAdBtn');
 
@@ -1645,7 +1646,7 @@
       sheet: () => ({
         lead: L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`),
         buttons: [
-          { label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), onClick: () => startStage(0, 'campaign') },
+          { label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), onClick: () => enterStage(0, 'campaign') },
           { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }
         ]
       })
@@ -1657,7 +1658,7 @@
       title: L('看廣告拿金錠', '広告で金塊', 'Watch & Earn'), tag: `+${n}`,
       say: need ? L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`) : L(`今天還有 ${left} 次`, `今日はあと ${left} 回`, `${left} left today`),
       demo: (c, s) => { c.fillStyle = '#f0dcb0'; c.fillRect(0, 0, 300, 170); c.translate(60, 13); c.scale(1.5, 1.5); drawAdTv(c, s, left); },
-      buttons: (need ? [[L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), 'ghost', () => startStage(0, 'campaign')]] : [[L('去商店', '商店へ', 'Shop'), 'ghost', () => goShop()]])
+      buttons: (need ? [[L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), 'ghost', () => enterStage(0, 'campaign')]] : [[L('去商店', '商店へ', 'Shop'), 'ghost', () => goShop()]])
         .concat([[L('看廣告', '広告を見る', 'Watch'), '', adTvWatch]], need ? [[L('先不要', 'やめる', 'Not now'), 'ghost wide', () => {}]] : [])
     });
   }
@@ -4216,11 +4217,13 @@
     playDemo(w.querySelector('canvas'), o.demo);
   }
   // 新功能示範卡。info＝打到一半點「？」看說明：只有一個關閉鈕
-  function openFeatureCard(f, info) {
+  // next＝按「下一關」途中先教一下，看完接著進關
+  function openFeatureCard(f, info, next) {
     openDemoPaper({
       title: L(f.zh[0], f.ja[0], f.en[0]), tag: info ? '' : L('新開放', '新開放', 'NEW'),
       say: L(f.zh[1], f.ja[1], f.en[1]), extra: f.id === 'nudge' ? nudgeCostHtml() : '', demo: FEAT_DEMO[f.id],
       buttons: info ? [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
+        : next ? [[L('去試試', '試しに行く', 'Try it'), '', next]]
         : [[L('等一下', 'あとで', 'Later'), 'ghost', () => renderHub()],
           [f.go ? L('去看看', '見に行く', 'Take me there') : L('去試試', '試しに行く', 'Try it'), '', () => featureGo(f.go || 'play')]]
     });
@@ -6972,7 +6975,7 @@
   function renderHub() {
     featureMigrate();
     tourMigrate();
-    setTimeout(() => { if (!run && !hubView.classList.contains('hidden')) patronFinale(() => { if (!run) featureAnnounce(); }); }, 700);
+    setTimeout(() => { if (!run && !titleUp && !norenBusy && !hubView.classList.contains('hidden')) patronFinale(() => { if (!run) featureAnnounce(); }); }, 700);
     stopParlorDemo();
     ensureDailyFresh();
     if (previewRecordId && musicModal.classList.contains('hidden')) {
@@ -7226,7 +7229,7 @@
         }
         hero.querySelector('#parlorPlayBtn').addEventListener('click', () => {
           if (chairsNext) { sfxWoodThud(); startChairs(); return; }
-          startStage(canAffordNext ? displayStage.id : 0, 'campaign');
+          enterStage(canAffordNext ? displayStage.id : 0, 'campaign');
         });
         hero.querySelector('#parlorRegionBtn').addEventListener('click', () => {
           activeChapter = displayCh;
@@ -7235,7 +7238,7 @@
           renderHub();
         });
         const resumeBtn = hero.querySelector('#parlorResumeBtn');
-        if (resumeBtn) resumeBtn.addEventListener('click', () => { sfxWoodThud(); resumeRun(); });
+        if (resumeBtn) resumeBtn.addEventListener('click', () => { norenWipe(() => resumeRun()); });
         const farmBtn = hero.querySelector('#parlorFarmBtn');
         if (farmBtn) farmBtn.addEventListener('click', () => { activeTab = 'codex'; codexView = 'quests'; sfxWoodThud(); renderHub(); });
         // 整張店面圖就是地圖入口；左右換區的箭頭、機關說明各做各的事
@@ -7494,7 +7497,7 @@
             if (!canAfford) {
               openGemShort(fee - save.gems); return;
             }
-            startStage(st.id, 'campaign');
+            enterStage(st.id, 'campaign');
           });
           if (artDrop) card.querySelector('.ks').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); openKeepsakeCard(artDrop, tabUnlocked.codex); });
           card.addEventListener('click', () => card.classList.toggle('expanded'));
@@ -8267,7 +8270,7 @@
       rows: rows.map(r => ({ ...r, val: rankMoney(r.cash) })),
       gap: (r, who) => diff(r) ? rankGapText(diff(r), who) : rankTieText(who),
       lead: r => { const who = `<u>${escHtml(r.name)}</u>`; return diff(r) ? rankLeadText(diff(r), who) : rankTieText(who); },
-      play: () => { sfxWoodThud(); startStage(wk.stage.id, 'weekly'); },
+      play: () => enterStage(wk.stage.id, 'weekly'),
       retry: () => { weekRank.stale = true; renderHub(); }
     });
   }
@@ -8657,7 +8660,7 @@
     modeSheetEl.querySelectorAll('.tier-row:not([disabled])').forEach(b => b.addEventListener('click', () => {
       if (save.gems < fee) { const need = fee - save.gems; closeModeSheet(); openGemShort(need); return; }
       closeModeSheet();
-      startStage(st.id, 'campaign', false, { tier: Number(b.dataset.tier) });
+      enterStage(st.id, 'campaign', false, { tier: Number(b.dataset.tier) });
     }));
   }
 
@@ -8796,7 +8799,7 @@
             goals: wk.tiers.map((t, i) => `<span class="${i < ws.got ? 'done' : ''}"><b>$${t.toLocaleString()}</b><small>${i < ws.got ? L('已領', '受取済', 'Claimed') : `<i class="pu ingot"></i>+${WEEK_REWARDS[i]}`}</small></span>`).join(''),
             rules: L('打五波比總營收・免費不限次\n人人同盤同珠，自己的強化不算\n週一換台・前 10 名有頭銜', '5波の合計売上・無料で何度でも\n全員同じ盤と玉、自分の強化は無効\n月曜更新・上位10名に称号', 'Five waves, total cash · free, unlimited\nSame board and marble for all; your boosts are off\nNew table Monday · top 10 get titles'),
             buttons: [
-              { label: L('開打', '挑戦する', 'Play'), onClick: () => startStage(wk.stage.id, 'weekly') },
+              { label: L('開打', '挑戦する', 'Play'), onClick: () => enterStage(wk.stage.id, 'weekly') },
               { label: L('看排行', '番付を見る', 'Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'weekly'; renderHub(); } }
             ]
           })
@@ -8814,7 +8817,7 @@
             ],
             relics: dc.relics,
             rules: L('每天換盤面、彈珠和小物\n第一次過關 +140 金錠\n可以重打刷最高分', '毎日、盤面・玉・縁起物が変わる\n初回クリアで金塊 +140\n何度でも最高点に挑戦可', 'New board, marble and relics daily\nFirst clear: +140 ingots\nReplay for a high score'),
-            buttons: [{ label: dailyDone ? L('再打一次', '再挑戦', 'Play Again') : L('開始挑戰', '挑戦する', 'Play Daily'), onClick: () => startStage(dc.stage.id, 'daily') }]
+            buttons: [{ label: dailyDone ? L('再打一次', '再挑戦', 'Play Again') : L('開始挑戰', '挑戦する', 'Play Daily'), onClick: () => enterStage(dc.stage.id, 'daily') }]
           })
         },
         featureOn('challenge') && {
@@ -8828,8 +8831,8 @@
             ].concat(RELICS.filter(r => !relicUnlocked(r)).map(r => [L(`第 ${r.unlockWave} 波`, `${r.unlockWave}波`, `Wave ${r.unlockWave}`), L(`拿到「${r.name}」`, `「${r.nameJa}」解放`, `Unlocks ${r.nameEn}`)])),
             rules: L('無限波次：每 3 波換盤面並加贈小物，每 4 波出現首領詞綴。', '無限ウェーブ：3波ごとに盤面変更と縁起物、4波ごとにボス規則。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
             buttons: eCan
-              ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => startStage(0, 'endless') }]
-              : [{ label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), sub: L(`還差 ${eFee - save.gems} 錠`, `あと ${eFee - save.gems}`, `${eFee - save.gems} short`), onClick: () => startStage(0, 'campaign') }, { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }]
+              ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => enterStage(0, 'endless') }]
+              : [{ label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), sub: L(`還差 ${eFee - save.gems} 錠`, `あと ${eFee - save.gems}`, `${eFee - save.gems} short`), onClick: () => enterStage(0, 'campaign') }, { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }]
           })
         }
       ].filter(Boolean));
@@ -8873,7 +8876,7 @@
             sub: vsBotUnlocked(k) ? `${L(...VS_BOT_TRAIT[k])}・${L(`勝 ${bw[k] || 0}`, `${bw[k] || 0}勝`, `${bw[k] || 0}W`)}` : L('先贏名人', '名人に1勝', 'Beat Master'),
             cls: k === 'skilled' ? 'primary' : 'secondary',
             disabled: !vsBotUnlocked(k),
-            onClick: () => startVersus(null, null, k, [vsMyLoadout(), []], [vsMySouls(), {}])
+            onClick: () => norenWipe(() => startVersus(null, null, k, [vsMyLoadout(), []], [vsMySouls(), {}]))
           }))
         })
       },
@@ -8884,7 +8887,7 @@
           lead: L('各按自己那邊的拉桿', '自分の側のレバーを引く', 'Each pulls their own lever'),
           html: vsFlow,
           rules: vsRules + L('\n鍵盤：紅 F／藍 J', '\nキーボード：赤F／青J', '\nKeyboard: Red F / Blue J'),
-          buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => startVersus(null, null, null, null, [vsMySouls(), vsMySouls()]) }]
+          buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => norenWipe(() => startVersus(null, null, null, null, [vsMySouls(), vsMySouls()])) }]
         })
       },
       {
@@ -8896,7 +8899,7 @@
           html: vsFlow,
           rules: vsRules,
           buttons: [netOk && !ladderCanPayFee()
-            ? { label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), sub: L(`入場費還差 ${ladderMyFee() - save.gems} 錠`, `入場料あと ${ladderMyFee() - save.gems}`, `${ladderMyFee() - save.gems} short for entry`), onClick: () => startStage(0, 'campaign') }
+            ? { label: L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), sub: L(`入場費還差 ${ladderMyFee() - save.gems} 錠`, `入場料あと ${ladderMyFee() - save.gems}`, `${ladderMyFee() - save.gems} short for entry`), onClick: () => enterStage(0, 'campaign') }
             : netOk
             ? { label: L('找對手', '相手を探す', 'Find a rival'), sub: ladderMyFee() ? (ladderFeeByKoban(ladderMyFee()) ? L(`排位入場費 ${feeInKoban(ladderMyFee())} 御用金`, `入場料 御用金 ${feeInKoban(ladderMyFee())}`, `Entry fee ${feeInKoban(ladderMyFee())} Koban`) : L(`排位入場費 ${ladderMyFee()} 錠`, `入場料 ${ladderMyFee()}`, `Entry fee ${ladderMyFee()}`)) : '', onClick: () => seekStart() }
             : { label: L('連線伺服器尚未設定', 'サーバー未設定', 'Server not configured'), disabled: true, cls: 'secondary' }]
@@ -10473,7 +10476,7 @@
 
   /** 記下這局要飛的金錠：要在結算框還開著時量位置 */
   function queueIngotFly() {
-    if (!run || !(run.lastReward > 0 || run.conquerBonus > 0)) return;
+    if (!run || run.flown || !(run.lastReward > 0 || run.conquerBonus > 0)) return; // 已經在結算框飛過了
     const amount = run.lastReward + (run.doubledReward ? run.adBonus : 0) + (run.conquerBonus || 0);
     const r = endGemReward.getBoundingClientRect();
     const x = r.width ? r.left + r.width / 2 : window.innerWidth / 2;
@@ -10482,20 +10485,21 @@
   }
 
   /** 金錠一顆顆從 (x,y) 噴開再飛進計數器；每到一顆數字往上跳、計數器彈一下，最後一顆補齊實際持有數 */
-  function playIngotFly({ amount, x, y }) {
+  // 預設飛進主頁的計數器；結算框傳自己的錢包（icon、num、box）
+  function playIngotFly({ amount, x, y, icon = ingotIcon, num = hubGemsEl, box = hubIngotBox }) {
     const finalVal = save.gems;
     const startVal = Math.max(0, finalVal - amount);
-    const target = (ingotIcon && ingotIcon.getBoundingClientRect()) || (hubIngotBox && hubIngotBox.getBoundingClientRect());
+    const target = (icon && icon.getBoundingClientRect()) || (box && box.getBoundingClientRect());
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!target || !target.width || hubView.classList.contains('hidden') || reduce || !document.body.animate) {
-      hubGemsEl.textContent = finalVal;
+    if (!target || !target.width || (num === hubGemsEl && hubView.classList.contains('hidden')) || reduce || !document.body.animate) {
+      num.textContent = finalVal;
       return;
     }
     const tx = target.left + target.width / 2;
     const ty = target.top + target.height / 2;
     const count = Math.max(4, Math.min(12, Math.ceil(amount / 15)));
     let src = '';
-    try { src = ingotIcon.toDataURL(); } catch (_) { src = ''; }
+    try { src = icon.toDataURL(); } catch (_) { src = ''; }
     const layer = document.createElement('div');
     layer.className = 'ingot-fly-layer';
     document.body.appendChild(layer);
@@ -10521,16 +10525,16 @@
       anim.onfinish = () => {
         el.remove();
         landed += 1;
-        hubGemsEl.textContent = landed >= count ? finalVal : startVal + Math.round(amount * landed / count);
-        if (hubIngotBox) {
-          hubIngotBox.classList.remove('ingot-hit');
-          void hubIngotBox.offsetWidth;
-          hubIngotBox.classList.add('ingot-hit');
+        num.textContent = landed >= count ? finalVal : startVal + Math.round(amount * landed / count);
+        if (box) {
+          box.classList.remove('ingot-hit');
+          void box.offsetWidth;
+          box.classList.add('ingot-hit');
         }
         if (landed >= count) {
           sfxChinJara();
           layer.remove();
-          setTimeout(() => { if (hubIngotBox) hubIngotBox.classList.remove('ingot-hit'); }, 400);
+          setTimeout(() => { if (box) box.classList.remove('ingot-hit'); }, 400);
         } else {
           sfxBrassPin(landed * 3);
         }
@@ -11170,6 +11174,142 @@
       if (mutNew && !run.lesson) showBoardRuleBanner(4500);
       showBillStamp(400);
     }
+  }
+
+  // ---- 暖簾轉場：兩片布從左右拉上，換好畫面再拉開 ----
+  // shut：一開始就是拉上的（劇情剛播完，底下不該先閃一下主頁）
+  const NOREN_SHUT = 300, NOREN_HOLD = 130, NOREN_OPEN = 380;
+  const norenEl = document.getElementById('norenWipe');
+  let norenBusy = false;
+  const lessMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function norenWipe(fn, shut = false) {
+    if (globalThis.__SHOWA_HEADLESS || !norenEl || lessMotion()) { fn(); return; }
+    if (norenBusy) return; // 連點兩下只算一次
+    norenBusy = true;
+    norenEl.classList.remove('hidden', 'shut', 'open', 'still');
+    if (shut) norenEl.classList.add('still');
+    void norenEl.offsetWidth;
+    norenEl.classList.add('shut');
+    if (!shut) sfxWoodThud();
+    setTimeout(() => {
+      try { fn(); } finally {
+        setTimeout(() => {
+          norenEl.classList.remove('still');
+          void norenEl.offsetWidth;
+          norenEl.classList.add('open');
+          norenEl.classList.remove('shut');
+          norenBusy = false;
+          setTimeout(() => { if (!norenBusy) norenEl.classList.add('hidden'); }, NOREN_OPEN + 20);
+        }, NOREN_HOLD);
+      }
+    }, shut ? 0 : NOREN_SHUT);
+  }
+  // 從店裡走到盤面：一律先拉暖簾。線上對戰要跟對手同步，不走這裡
+  const enterStage = (...a) => norenWipe(() => startStage(...a));
+
+  // ---- 開場：打烊的店門口，點一下開燈，暖簾拉開就進店 ----
+  let titleUp = false;
+  function drawTitleShop(c, w, h, lit) {
+    const on = (from, len = 0.12) => Math.max(0, Math.min(1, (lit - from) / len));
+    const box = (x, y, bw, bh, col) => { c.fillStyle = col; c.fillRect(x, y, bw, bh); };
+    const K = '#17110d', CREAM = '#f3e6cb', RED = '#a82b24', mid = w / 2;
+    const base = h * 0.86, roof = h * 0.3; // 地面、屋簷
+    box(0, 0, w, h, '#1d3054');
+    c.fillStyle = CREAM; c.beginPath(); c.arc(w * 0.78, h * 0.13, 30, 0, Math.PI * 2); c.fill();
+    [[0.1, 0.07], [0.22, 0.17], [0.36, 0.05], [0.5, 0.13], [0.62, 0.06], [0.92, 0.2], [0.07, 0.24]].forEach(([x, y]) => { c.beginPath(); c.arc(w * x, h * y, 1.6, 0, Math.PI * 2); c.fill(); });
+    // 屋頂與牆
+    c.fillStyle = K; c.beginPath(); c.moveTo(-10, roof); c.lineTo(34, roof - 58); c.lineTo(w - 34, roof - 58); c.lineTo(w + 10, roof); c.closePath(); c.fill();
+    c.strokeStyle = CREAM; c.lineWidth = 2; c.beginPath(); c.moveTo(0, roof - 5); c.lineTo(w, roof - 5); c.stroke();
+    box(12, roof, w - 24, base - roof, '#241912');
+    box(0, base, w, h - base, K);
+    // 招牌
+    const sy = roof + 20, sh = 84, sx = 28, sw = w - 56;
+    box(sx - 5, sy - 5, sw + 10, sh + 10, K);
+    box(sx, sy, sw, sh, on(0.42) >= 1 ? '#d9a557' : '#4a3422');
+    c.fillStyle = on(0.42) >= 1 ? '#241912' : '#120c08'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const name = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR');
+    c.font = canvasFont(900, L(46, 46, 33)); c.fillText(name, mid, sy + sh / 2 + 2);
+    // 燈泡：從左到右一顆顆亮
+    const n = 13;
+    for (let i = 0; i < n; i++) {
+      const x = sx + 10 + (sw - 20) * i / (n - 1), up = lit > 0.04 + i * 0.026;
+      [sy - 5, sy + sh + 5].forEach(y => { c.fillStyle = up ? '#ffe27a' : '#5b4a35'; c.strokeStyle = K; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 5.5, 0, Math.PI * 2); c.fill(); c.stroke(); });
+    }
+    // 格子窗與門
+    const top = sy + sh + 34, wh = base - top - 34, winLit = on(0.62) >= 1, doorW = 128;
+    [[26, mid - doorW / 2 - 16 - 26], [mid + doorW / 2 + 16, w - 26 - (mid + doorW / 2 + 16)]].forEach(([x, ww]) => {
+      box(x - 4, top - 4, ww + 8, wh + 8, K);
+      box(x, top, ww, wh, winLit ? '#f0cf83' : '#30271f');
+      c.strokeStyle = K; c.lineWidth = 3;
+      for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x + ww * i / 4, top); c.lineTo(x + ww * i / 4, top + wh); c.stroke(); }
+      for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(x, top + wh * i / 5); c.lineTo(x + ww, top + wh * i / 5); c.stroke(); }
+    });
+    const dx = mid - doorW / 2;
+    box(dx - 5, top - 4, doorW + 10, base - top + 4, K);
+    box(dx, top, doorW, base - top, winLit ? '#f7e3ae' : '#1f1812');
+    const nh = Math.min(92, (base - top) * 0.45);
+    for (let i = 0; i < 4; i++) box(dx + i * doorW / 4 + 1, top, doorW / 4 - 2, nh, winLit ? RED : '#4d1f1b');
+    box(dx - 8, top - 5, doorW + 16, 6, winLit ? '#c9973b' : '#5b4a35');
+    // 兩盞燈籠
+    [[mid - doorW / 2 - 9, 0.46], [mid + doorW / 2 + 9, 0.54]].forEach(([x, at]) => {
+      const up = on(at) >= 1, y = top + 62;
+      c.strokeStyle = K; c.lineWidth = 3; c.beginPath(); c.moveTo(x, top - 4); c.lineTo(x, y - 34); c.stroke();
+      c.fillStyle = up ? '#d63d2e' : '#4d1f1b'; c.beginPath(); c.ellipse(x, y, 22, 32, 0, 0, Math.PI * 2); c.fill(); c.lineWidth = 2.5; c.stroke();
+      c.strokeStyle = up ? '#f7d9a8' : '#2e1411'; c.lineWidth = 1.5;
+      [-16, -5, 6, 17].forEach(d => { const rx = 22 * Math.sqrt(1 - (d / 32) ** 2); c.beginPath(); c.ellipse(x, y + d, rx, 3, 0, 0, Math.PI); c.stroke(); });
+      box(x - 10, y - 36, 20, 6, K); box(x - 10, y + 30, 20, 6, K);
+    });
+  }
+  function openTitle(next) {
+    const el = document.getElementById('titleScreen'), cv = document.getElementById('titleCv');
+    // 從 Google 登入導回來的人已經在玩了，不再擋一次
+    const back = /[?&#](code|access_token|error)=/.test((location.search || '') + (location.hash || ''));
+    if (globalThis.__SHOWA_HEADLESS || !el || !cv || back) { next(); return; }
+    titleUp = true;
+    let t0 = 0, done = false, raf = 0;
+    const tip = document.getElementById('titleTip');
+    tip.textContent = L('點一下開燈', 'タップで灯りをつける', 'Tap to light up');
+    el.setAttribute('aria-label', tip.textContent);
+    const paint = lit => {
+      const bw = el.clientWidth, bh = el.clientHeight, w = 390, h = Math.max(560, w * bh / Math.max(1, bw)), k = 2;
+      if (cv.width !== w * k || cv.height !== Math.round(h * k)) { cv.width = w * k; cv.height = Math.round(h * k); }
+      const c = cv.getContext('2d');
+      c.setTransform(k, 0, 0, k, 0, 0);
+      drawTitleShop(c, w, h, lit);
+    };
+    el.classList.remove('hidden');
+    paint(0);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (titleUp && !t0) paint(0); });
+    const resize = () => { if (titleUp && !t0) paint(0); };
+    window.addEventListener('resize', resize);
+    const leave = () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      norenWipe(() => {
+        el.classList.add('hidden');
+        titleUp = false;
+        window.removeEventListener('resize', resize);
+        next();
+      });
+    };
+    let sounded = 0;
+    const step = now => {
+      const lit = lessMotion() ? 1 : Math.max(0, Math.min(1, (now - t0) / 1000));
+      paint(lit);
+      if (!sounded && lit >= 0.42) { sounded = 1; sfxWoodThud(); }
+      if (sounded === 1 && lit >= 0.74) { sounded = 2; sfxChinJara(); }
+      if (lit < 1) raf = requestAnimationFrame(step);
+      else setTimeout(leave, 260);
+    };
+    el.addEventListener('click', () => {
+      if (t0) { leave(); return; } // 亮燈途中再點一下就直接進店
+      t0 = performance.now();
+      tip.classList.add('hidden');
+      sfxWoodThud();
+      raf = requestAnimationFrame(step);
+    });
+    try { el.focus({ preventScroll: true }); } catch (_) {}
   }
 
   // 劇情過場：全螢幕地區遠景＋底部對話框，逐字顯示，點一下換下一句
@@ -12546,16 +12686,16 @@
   }
 
   // 袋口閃光＋跳出來的大字金額。tier：0 落空、1 一般袋、2 高倍袋、3 中央大當
-  // info：{ val 珠子累積的幣值, n 連鎖數 }
+  // info：{ n 連鎖數 }
   function spawnLanding(slotIdx, earned, mult, saved, info = {}) {
     const tier = earned <= 0 ? 0 : slotIdx === 2 ? 3 : mult >= 5 ? 2 : 1;
     run.lands.push({ slot: slotIdx, tier, t: 0, dur: 0.6 });
     if (run.lands.length > 8) run.lands.shift();
-    addLandSum(slotIdx, earned, mult, saved, tier, info);
+    addLandSum(slotIdx, earned, saved, tier, info);
   }
   // 畫面上同時只留一個大數字（對戰一人一個）：前一個還在時又有珠子落袋，就加進同一個數字
   const LAND_MERGE = 3; // 連發時最多併這麼多秒，之後換新的一筆
-  function addLandSum(slotIdx, earned, mult, saved, tier, info) {
+  function addLandSum(slotIdx, earned, saved, tier, info) {
     const sums = run.landSums || (run.landSums = []), owner = run.vs && run.vs.ctx === 1 ? 1 : 0;
     const i = sums.findIndex(s => s.owner === owner), old = sums[i];
     if (old && old.tier > 0 && tier === 0) return; // 落空不蓋掉正在跳的錢
@@ -12563,7 +12703,7 @@
     if (old && old.tier > 0 && old.age < LAND_MERGE) {
       old.from = landShown(old);
       old.total += earned;
-      old.n += 1;
+      if (chain > old.chain) old.chain = chain;
       if (earned > old.top) { old.top = earned; old.slot = slotIdx; }
       old.tier = Math.max(old.tier, tier);
       old.saved = old.saved || saved;
@@ -12572,20 +12712,13 @@
       return;
     }
     if (i >= 0) sums.splice(i, 1);
-    // 袋口倍率之外的加成（熊手、研磨…）合成一個倍數，算式才對得起來
-    const val = Math.round(info.val || 0), extra = val > 0 && mult > 0 ? earned / (val * mult) : 1;
-    sums.push({ owner, slot: slotIdx, total: earned, top: earned, from: 0, n: 1, tier, saved: !!saved, chain, val, mult, extra, t: 0, age: 0, dur });
+    sums.push({ owner, slot: slotIdx, total: earned, top: earned, from: 0, tier, saved: !!saved, chain, t: 0, age: 0, dur });
   }
   function landShown(s) {
     const k = Math.min(1, s.t / 0.3);
     return Math.round(s.from + (s.total - s.from) * (1 - Math.pow(1 - k, 3)));
   }
-  function landNote(s) {
-    if (s.n > 1) return L(`${s.n} 顆`, `${s.n}玉`, `${s.n} balls`);
-    if (!s.val || !s.mult) return '';
-    const ex = Math.abs(s.extra - 1) >= 0.05 ? ` ×${Math.round(s.extra * 10) / 10}` : '';
-    return `${s.chain ? `${s.chain}${L('連鎖', '連鎖', ' chain')}　` : ''}$${s.val.toLocaleString('en-US')} ×${s.mult}${ex}`;
-  }
+  const landNote = s => s.chain ? `${s.chain}${L('連鎖', '連鎖', ' chain')}` : '';
 
   function stepLandings(dt) {
     run.lands = run.lands.filter(l => { l.t += dt; return l.t < l.dur; });
@@ -12619,7 +12752,7 @@
     });
   }
 
-  // 大字金額：上面一行小字是算式（幣值 ×袋口），下面滾到總額；大當再加一行「大當」。
+  // 大字金額：滾到總額；有連鎖就在上面寫連鎖數，大當再加一行「大當」。不寫算式（使用者指定）。
   // 落袋時冒出來的加成小字（熊手 x2、霓虹…）往上疊成一排，不壓在數字上
   function drawLandingText(c) {
     const slotW = (CHUTE_X - 22) / 5;
@@ -13320,7 +13453,7 @@
     }
     let reward = 0;
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
-    let firstClear = false;
+    let firstClear = false, debt = null;
     let dailyFirst = false;
     let conquerInfo = null;
     let sealInfo = null;
@@ -13373,6 +13506,10 @@
       if (run.cash > prevBest) save.bestScores[run.stage.id] = Math.round(run.cash);
       firstClear = won && !alreadyCleared;
       if (won && !alreadyCleared) save.clearedStages.push(run.stage.id);
+      if (firstClear && (run.stage.ch || 0) < CAMPAIGN_CHAPTERS) { // 一關一筆債，第一次過關才劃掉
+        const main = STAGES.filter(st => (st.ch || 0) < CAMPAIGN_CHAPTERS);
+        debt = { amt: run.stage.bills[run.stage.bills.length - 1], left: main.filter(st => !save.clearedStages.includes(st.id)).length };
+      }
       if (won && run.mode === 'campaign' && (run.stage.ch || 0) < CAMPAIGN_CHAPTERS) {
         const chBgmId = CHAPTER_BGM[(run.stage.ch || 0) % CHAPTER_BGM.length];
         if (!Array.isArray(save.unlockedRecords)) save.unlockedRecords = ['parlour_funk'];
@@ -13514,6 +13651,7 @@
       tone = 'lose';
       note = failTip();
     }
+    if (debt && !isCampaignFinale) note = ''; // 劃債那一行就夠了
     if (run.unlockedRelic) note = L(`新小物「${run.unlockedRelic.name}」`, `新しい縁起物「${run.unlockedRelic.nameJa}」`, `New relic: ${run.unlockedRelic.nameEn}`) + (note ? `\n${note}` : '');
     setWood(endModal);
     endModal.classList.remove('win', 'mid', 'lose');
@@ -13536,11 +13674,25 @@
     const icv = document.getElementById('endIngotCv'), ic = icv && icv.getContext('2d');
     if (ic) { ic.setTransform(3, 0, 0, 3, 0, 0); ic.clearRect(0, 0, 32, 22); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round'; drawIngotBar(ic, 16, 19, 28); }
     endGemReward.textContent = `+${reward}`;
+    const debtEl = document.getElementById('endDebt');
+    debtEl.classList.toggle('hidden', !debt);
+    debtEl.classList.remove('paid');
+    debtEl.innerHTML = debt ? `<span>${L('欠帳', '借金', 'Debt')}</span><b>${money(debt.amt)}</b><em>${debtLeftText(debt.left + 1)}</em>` : '';
+    { // 錢包先寫入帳前的數字，等金錠飛進來再往上跳
+      const pcv = document.getElementById('endPurseCv'), pc = pcv && pcv.getContext('2d');
+      if (pc) { pc.setTransform(3, 0, 0, 3, 0, 0); pc.clearRect(0, 0, 32, 22); pc.strokeStyle = '#241912'; pc.lineWidth = 1.2; pc.lineJoin = 'round'; drawIngotBar(pc, 16, 19, 28); }
+      document.getElementById('endPurseNum').textContent = Math.max(0, save.gems - reward - run.conquerBonus);
+    }
+    const nextSt = won ? nextStageOf(run) : null, nextFee = nextSt ? stageEntryFee(nextSt) : 0;
+    modalNextBtn.classList.toggle('hidden', !nextSt);
+    modalDoubleAdBtn.classList.toggle('gold', !!nextSt); // 朱紅只留給下一關
+    modalNextBtn.innerHTML = nextSt ? `${L('下一關', '次の台へ', 'Next stage')}${nextFee ? `<span class="cost"><i class="pu ingot"></i>${nextFee}</span>` : ''}` : '';
+    document.getElementById('endActions').classList.toggle('stack', !!nextSt);
     document.getElementById('endGemNote').textContent = !won && run.entryFee > 0 && reward > 0 ? L('退還門票', '入場料返還', 'fee refund') : cashUp.rate ? L(`營收加成 ${cashUp.rate * 100}%`, `売上ボーナス ${cashUp.rate * 100}%`, `${cashUp.rate * 100}% earnings bonus`) : '';
     const passEl = document.getElementById('endPassGain');
     passEl.classList.toggle('hidden', !passPts);
     passEl.innerHTML = passPts ? `${uiIcon('pass')}<strong>+${passPts}</strong>` : '';
-    modalHubBtn.classList.toggle('ghost', tone === 'lose');
+    modalHubBtn.classList.toggle('ghost', tone === 'lose' || !!nextSt);
     modalRetryBtn.classList.toggle('ghost', tone !== 'lose');
     run.lastReward = reward;
     run.adFullRefund = !won && run.mode === 'campaign' && run.entryFee > 0;
@@ -13558,6 +13710,14 @@
       modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && run.adBonus > 0 && !run.doubledReward));
     }
     endModal.classList.remove('hidden');
+    const ended = run;
+    { // 放不下就先縮間距，還不夠才收掉口白，按鈕一定要看得到
+      const tray = endModal.querySelector('.show-tray');
+      tray.classList.remove('tight', 'tighter');
+      const over = () => tray.scrollHeight > tray.clientHeight + 1;
+      if (over()) tray.classList.add('tight');
+      if (over()) tray.classList.add('tighter');
+    }
     // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都社長台再接結局
     if (defeatStory) {
       const dch = run.stage.ch || 0, plotKey = `after${dch}`, fresh = storyFresh(plotKey);
@@ -13569,10 +13729,44 @@
         badge: isCampaignFinale ? L('終章', '終章', 'FINALE') : L('首領敗陣', '大将撃破', 'BOSS DOWN'),
         title: isCampaignFinale ? L('老店復興', '老舗復興', 'The Parlor Revived') : stageTitle(run.stage),
         lines
-      }, conquerInfo ? playConquerStamp : null);
-    } else if (conquerInfo) {
-      setTimeout(playConquerStamp, 420);
+      }, () => { if (conquerInfo) playConquerStamp(); endFinale(ended, debt); });
+    } else {
+      if (conquerInfo) setTimeout(playConquerStamp, 420);
+      endFinale(ended, debt);
     }
+  }
+
+  // 過關後的下一關：主線、開放了、付得起入場費才有
+  function nextStageOf(r) {
+    if (!r || r.mode !== 'campaign' || !r.gameOver) return null;
+    const st = STAGES[r.stage.id + 1];
+    return st && (st.ch || 0) < CAMPAIGN_CHAPTERS && save.clearedStages.includes(r.stage.id) && isStageUnlocked(st) && save.gems >= stageEntryFee(st) ? st : null;
+  }
+  // 結算的收尾：先把這筆債劃掉，再讓金錠飛進錢包
+  function endFinale(r, debt) {
+    const here = () => run === r && r.gameOver && !endModal.classList.contains('hidden');
+    setTimeout(() => {
+      if (!here()) return;
+      const el = document.getElementById('endDebt');
+      if (debt) {
+        el.classList.add('paid');
+        el.querySelector('em').textContent = debtLeftText(debt.left);
+        sfxWoodThud();
+        triggerHaptic(30);
+      }
+      setTimeout(() => {
+        if (!here() || r.flown) return;
+        const amount = (r.lastReward || 0) + (r.doubledReward ? r.adBonus : 0) + (r.conquerBonus || 0);
+        if (!(amount > 0)) return;
+        r.flown = true;
+        flyToEndPurse(amount);
+      }, debt ? 520 : 0);
+    }, 780);
+  }
+  function debtLeftText(n) { return n > 0 ? L(`還剩 ${n} 筆`, `残り ${n} 件`, `${n} left`) : L('全部還清', '完済', 'All paid'); }
+  function flyToEndPurse(amount) {
+    const g = endGemReward.getBoundingClientRect(), num = document.getElementById('endPurseNum');
+    playIngotFly({ amount, x: g.left + g.width / 2, y: g.top + g.height / 2, icon: document.getElementById('endPurseCv'), num, box: num.parentElement });
   }
 
   const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
@@ -19024,7 +19218,7 @@
     h[p.id] = (h[p.id] || 0) + 1;
     return true;
   }
-  // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上，連鎖數寫在落袋大數字的算式前面（不另外跳橫幅，免得同一筆錢出現兩次）
+  // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上，連鎖數寫在落袋大數字上面（不另外跳橫幅，免得同一筆錢出現兩次）
   const CHAIN_MIN = 5;
   function chainHit(b) {
     b.chainN = (b.chainN || 0) + 1;
@@ -20077,7 +20271,7 @@
             sfxBrassPin(6);
           }
           if (!run.vs) (run.pockets || (run.pockets = [0, 0, 0, 0, 0]))[slotIdx] += 1;
-          spawnLanding(slotIdx, earned, mult, b.nudged && slotIdx >= 1 && slotIdx <= 3, { val: b.val, n: run.vs ? 0 : b.chainN || 0 });
+          spawnLanding(slotIdx, earned, mult, b.nudged && slotIdx >= 1 && slotIdx <= 3, { n: run.vs ? 0 : b.chainN || 0 });
           spawnSpark(b.x, H - 48, '#c9973b', 10);
           if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
           run.balls.splice(i, 1);
@@ -22080,7 +22274,7 @@
     run.vs.ladderDone = claim.matchId;
     ladderReportRetry(claim.matchId, claim.me, claim.opp, claim.opp, 3);
   }, true);
-  backToHubBtn.addEventListener('click', () => {
+  const leaveBoard = () => {
     cgGameplayStop();
     hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
     if (hubStageView === 'parlor') parlorDisplayCh = null;
@@ -22095,7 +22289,9 @@
     vsMarbleEl.classList.add('hidden');
     if (net) netLeave(true);
     renderHub();
-  });
+  };
+  // 玩家自己按的才拉暖簾；程式代按（斷線、換帳號）和對戰要馬上離開
+  backToHubBtn.addEventListener('click', e => { if (e.isTrusted && run && !run.vs && !net) norenWipe(leaveBoard); else leaveBoard(); });
   function runWithMidgameAd(fn) {
     cgRunsSinceMidgame += 1;
     if (cgAdsAvailable && cgRunsSinceMidgame % 2 === 0) {
@@ -22147,6 +22343,7 @@
         save.gems += run.adBonus;
         persist();
         endGemReward.textContent = `+${run.lastReward + run.adBonus}`;
+        if (run.flown) flyToEndPurse(run.adBonus);
         modalDoubleAdBtn.textContent = run.adFullRefund ? L('已全額退票!', '全額返金済!', 'Fully Refunded!') : L('已領取雙倍!', '2倍受取済!', '2x Claimed!');
         sfxChinJara();
       }, (err) => {
@@ -22169,10 +22366,35 @@
     queueIngotFly();
     logFlush();
     runWithMidgameAd(() => {
-      hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
-      if (hubStageView === 'parlor') parlorDisplayCh = null;
-      run = null;
-      renderHub();
+      norenWipe(() => {
+        hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
+        if (hubStageView === 'parlor') parlorDisplayCh = null;
+        run = null;
+        renderHub();
+      });
+    });
+  });
+  // 剛開放的功能：點那一條直接回店裡看
+  document.getElementById('endFeat').addEventListener('click', e => { if (e.currentTarget.classList.contains('fresh')) modalHubBtn.click(); });
+  modalNextBtn.addEventListener('click', () => {
+    const st = nextStageOf(run);
+    if (!st) return;
+    // 剛開放、在盤面上用的功能（拍台、注連連動…）先看示範再進關；要去店裡看的留到回主頁再跳
+    const f = FEATURES.find(x => !x.go && !save.featSeen.includes(x.id) && featureMet(x));
+    if (f) {
+      save.featSeen.push(f.id);
+      persist();
+      openFeatureCard(f, false, () => modalNextBtn.click());
+      return;
+    }
+    logFlush();
+    runWithMidgameAd(() => {
+      const ch = st.ch || 0, seen = save.seenUnlockedChapters || (save.seenUnlockedChapters = [0]);
+      if (seen.includes(ch)) { enterStage(st.id, 'campaign'); return; }
+      // 走到新的一區：旅途劇情照播，播完直接開打（以前只有回主頁才播）
+      seen.push(ch);
+      persist();
+      playChapterStory(ch, () => norenWipe(() => startStage(st.id, 'campaign'), true));
     });
   });
   restartStageBtn.addEventListener('click', () => {
@@ -22282,8 +22504,9 @@
   }
   // 第一次開遊戲：先把序章播完（交代清楚為什麼要打），玩家點完才進第一關與場上導覽。
   // 以前是先開第一關再疊上序章，導覽和劇情會互相蓋住，開場像是莫名其妙跳出一個人。
+  openTitle(() => {
   if (!save.tutorialDone) {
-    const beginFirstStage = () => startStage(0, 'campaign', true);
+    const beginFirstStage = () => norenWipe(() => startStage(0, 'campaign', true), true);
     if (!(save.storySeen && save.storySeen.prologue)) {
       playStory({
         bg: 7,
@@ -22299,7 +22522,8 @@
     } else {
       beginFirstStage();
     }
-  }
+  } else if (!run) renderHub(); // 開場時先壓著的簽到、新功能卡，進店後再跳
+  });
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
       starterSwapReady, swapStarterParts, stepPayoff, moveLuckyPegs, ladderTierHtml,

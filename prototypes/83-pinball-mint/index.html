@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=185" />
+  <link rel="stylesheet" href="./style.css?v=186" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -337,6 +337,7 @@
 
       <!-- 結算：木招牌＋帳單紙札 -->
       <div id="endModal" class="modal show-modal hidden">
+        <div class="end-purse"><canvas id="endPurseCv" width="96" height="66"></canvas><b id="endPurseNum">0</b></div>
         <div class="show-tray">
           <h2 id="endTitle" class="draft-sign">過關！</h2>
           <div class="show-paper end-paper">
@@ -344,6 +345,7 @@
             <div id="endSeal" class="end-stamp">完納</div>
             <div id="endCap" class="end-cap"></div>
             <div id="endCash" class="end-cash"></div>
+            <div id="endDebt" class="end-debt hidden"></div>
             <div id="endBar" class="end-bar hidden"><i></i><span></span></div>
             <p id="endDesc"></p>
             <div class="end-gains">
@@ -358,7 +360,8 @@
             <button id="modalReviveAdBtn" class="show-btn hidden" type="button">看廣告復活 (+2 彈珠)</button>
             <button id="modalDoubleAdBtn" class="show-btn hidden" type="button">看廣告金錠 ×2</button>
           </div>
-          <div class="show-actions">
+          <div id="endActions" class="show-actions">
+            <button id="modalNextBtn" class="show-btn hidden" type="button"></button>
             <button id="modalRetryBtn" class="show-btn ghost" type="button">再打一局</button>
             <button id="modalHubBtn" class="show-btn" type="button">回主頁</button>
           </div>
@@ -526,9 +529,14 @@
     </div>
   </div>
 
+  <!-- 開場：打烊的店門口 -->
+  <button id="titleScreen" class="title-screen hidden" type="button"><canvas id="titleCv"></canvas><span id="titleTip" class="title-tip"></span></button>
+  <!-- 暖簾轉場 -->
+  <div id="norenWipe" class="noren-wipe hidden" aria-hidden="true"><div class="nw-half l"><i></i><i></i><b>昭</b></div><div class="nw-half r"><i></i><i></i><b>和</b></div><div class="nw-rod"></div></div>
+
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=4"></script>
   <script src="./story-art.js?v=6"></script>
-  <script src="./game.js?v=258"></script>
+  <script src="./game.js?v=259"></script>
 </body>
 </html>
