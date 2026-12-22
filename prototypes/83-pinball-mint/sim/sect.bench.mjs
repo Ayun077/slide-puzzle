@@ -1,4 +1,4 @@
-// 三派（風車分珠、太鼓倍率、賽錢箱搶中央）強度比較：同一個會打的玩家打完整局，只差補給挑哪一派
+// 流派強度比較：同一個會打的玩家打完整局，只差補給挑哪一派
 // 用法：node sim/sect.bench.mjs <關,..> <每派局數> [另一份 game.js] ；環境變數 SET='MUL_STEP=0.3,POT_SHARE=0.5' 覆寫常數
 // 印出整局賺的錢（中位數）與「湊到幾個本派零件」。一成內是雜訊
 import { readFileSync } from 'node:fs';
@@ -13,6 +13,9 @@ const S = {
   風車: [['split'], ['gold', 'abacus'], ['kazaguruma', 'maneki', 'koi_nobori']],
   太鼓: [['mult'], ['torii', 'gold'], ['heavy_anvil', 'hikeshi_matoi']],
   賽錢: [['saisen'], ['dohyo', 'magnet'], ['tulip_spring', 'fuku_mallet', 'oni_gawara']],
+  提燈: [['lantern'], ['fan', 'magnet'], ['kiwami_seal', 'tengu_uchiwa']],
+  神籤: [['omikuji'], ['recycle', 'torii'], ['lucky_dice', 'kadomatsu']],
+  銅鑼: [['gong'], ['piggy', 'split'], ['daruma_eye', 'tanuki_drum']],
   隨便: null
 };
 const gen = { mult: 7, split: 7, gold: 6, abacus: 5, fan: 5, torii: 5, omikuji: 5, gong: 5 };

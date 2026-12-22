@@ -2645,16 +2645,16 @@
     piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆出 $90', descJa: '3回衝突で賞金爆発＆大当り花弁を開放', descEn: '3 hits burst cash & open center tulip' },
     magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '把珠子吸過來，擦過就給錢', descJa: '付近の玉を引き寄せ接触で小銭獲得', descEn: 'Pulls nearby balls & grants cash on graze' },
     recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '掉進最差的袋子，免費重打', descJa: '返魂印を付与し、最低倍率／封鎖袋で無料再発射（星で強化）', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
-    gong:    { id: 'gong',    name: '開運銅鑼', nameJa: '開運ドラ',     nameEn: 'Lucky Gong',    short: '全體+15', desc: '撞 4 次，場上的珠都多值 $15', descJa: '4回衝突でドラを鳴らし全玉の価値を大幅強化', descEn: '4 hits ring gong, boosting all active balls' },
+    gong:    { id: 'gong',    name: '開運銅鑼', nameJa: '開運ドラ',     nameEn: 'Lucky Gong',    short: '全體+15', desc: '撞 4 次，場上的珠都多值 $15。銅鑼越多，加越多', descJa: '4回衝突でドラを鳴らし全玉の価値を大幅強化', descEn: '4 hits ring gong, boosting all active balls' },
     abacus:  { id: 'abacus',  name: '算盤珠夾', nameJa: 'そろばん釘',   nameEn: 'Abacus Pin',    short: '連擊計價', desc: '撞越多下，加越多錢', descJa: '玉の連鎖数に応じ1打 +$4 を加算', descEn: 'Adds +$4 value per ball combo count' },
     fan:     { id: 'fan',     name: '招財團扇', nameJa: '招財うちわ',   nameEn: 'Fortune Fan',   short: '上升氣流', desc: '把珠子吹回上面，多值 $20', descJa: '玉を上へ吹き上げ再挑戦、玉価値 +$20', descEn: 'Blows ball upward +$20 value' },
     plank:   { id: 'plank',   name: '導板',     nameJa: '導き板',       nameEn: 'Guide Plank',   short: '改道',    desc: '把珠子導向另一邊，不加錢。再點一次可翻轉', descJa: '玉を反対側へ流す（加算なし）。もう一度タップで反転', descEn: 'A slanted plank that steers balls; adds no value. Tap a placed plank again to flip it' },
     // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
     torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉は跳ね返らず通り抜け、玉価値 x1.45（★2 x1.7・★3 x2）、1玉1回', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
-    omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
+    omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
     saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '撞一下存 $40，箱子越多存越多。有珠進正中央就乘上倍率全領', descJa: '当たるたびに $40 を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る', descEn: 'Banks $40 a hit, more with more boxes. A center ball pays it all times the slot' },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
-    lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給的錢越多', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
+    lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給的錢越多。提燈會一起變亮', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
   };
 
   // 六葉風車「順風」：分裂過的珠子再撞別的風車，幣值加多少（會乘星數倍率）
@@ -2891,7 +2891,6 @@
     return null;
   }
 
-  let pendingLoanerMarbleId = null;
 
   const MARBLES = [
     { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        hook: '改裝高手', hookJa: '改造職人', hookEn: 'Part Master', chips: [['每件幣值', '部品ごと価値', 'Value per part', '+2']], stat: '每波拔釘 +1 · 每裝 1 個零件，初值 +2', statJa: '各波の釘抜き +1・部品1個ごとに初値 +2', statEn: '+1 pull per wave · +2 base value per part' },
@@ -4558,6 +4557,19 @@
     { id: 'bots',    icon: 'bot',     now: () => achSum(save.vsBotWins), t: n => [`贏師傅 ${n} 次`, `師匠に${n}勝`, `Beat masters ${n}`], tiers: [[1, 30], [5, 80], [20, 200]] },
     { id: 'online',  icon: 'online',  now: () => (save.ladder || {}).wins, t: n => [`線上 ${n} 勝`, `オンライン${n}勝`, `${n} online wins`], tiers: [[1, 40], [10, 120], [50, 300], [100, 500]] },
     { id: 'conquer', icon: 'challenge', now: () => (save.conqueredRegions || []).length, t: n => [`制霸 ${n} 區`, `${n}地区制覇`, `${n} regions won`], tiers: [[1, 40], [3, 100], [6, 200], [10, 400]] }
+  ];
+  // 木札上的短名、四排怎麼分
+  const ACH_TAG = {
+    stage: ['過關', 'クリア', 'Stages'], conquer: ['制霸', '制覇', 'Regions'], boss: ['社長', '社長', 'Boss'], waves: ['過波', '波', 'Waves'], endless: ['無盡', '無尽', 'Endless'],
+    cash: ['賺錢', '売上', 'Cash'], jackpot: ['大當', '大当り', 'Jackpot'], star3: ['三星', '三つ星', '3 Stars'], link: ['連動', '連動', 'Relay'], balls: ['打珠', '玉打ち', 'Balls'],
+    relicrun: ['小物', '縁起物', 'Relics'], relics: ['圖鑑', '図鑑', 'Index'], marbles: ['彈珠', '玉', 'Marbles'], keeps: ['名物', '名物', 'Finds'], polish: ['研磨', '研磨', 'Polish'],
+    gear: ['改造', '改造', 'Gears'], quests: ['懸賞', '懸賞', 'Bounty'], daily: ['番付', '番付', 'Daily'], bots: ['師傅', '師匠', 'Masters'], online: ['線上', '対戦', 'Online']
+  };
+  const ACH_RACKS = [
+    [['闖關', '道中', 'Journey'], ['stage', 'conquer', 'boss', 'waves', 'endless']],
+    [['手藝', '腕前', 'Skill'], ['cash', 'jackpot', 'star3', 'link', 'balls']],
+    [['收藏', '収集', 'Collection'], ['relicrun', 'relics', 'marbles', 'keeps', 'polish']],
+    [['每天來', '日々', 'Regular'], ['gear', 'quests', 'daily', 'bots', 'online']]
   ];
   const ACH_TOTAL = ACH_CHAINS.reduce((a, c) => a + c.tiers.length, 0);
   function achNum(n) { return n >= 1e6 ? L(`${n / 1e4} 萬`, `${n / 1e4}万`, `${n / 1e6}M`) : n >= 1e4 ? L(`${Math.floor(n / 1e3) / 10} 萬`, `${Math.floor(n / 1e3) / 10}万`, `${Math.floor(n / 1e3)}K`) : Math.floor(n).toLocaleString('en-US'); }
@@ -7367,13 +7379,13 @@
         bar.appendChild(nextBtn);
         hubContent.appendChild(bar);
 
-        // Quick-Marble Bar + Regional Affinity Badge + Shopkeeper Loaner Marble
+        // Quick-Marble Bar + Regional Affinity Badge
         const qmBar = document.createElement('div');
         qmBar.className = 'quick-marble-bar';
         qmBar.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
         const ownedMarbles = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
         ownedMarbles.forEach(m => {
-          const isActive = !pendingLoanerMarbleId && save.equippedMarble === m.id;
+          const isActive = save.equippedMarble === m.id;
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = `qm-chip ${isActive ? 'active' : ''}`;
@@ -7382,7 +7394,6 @@
           { const c = chip.querySelector('canvas').getContext('2d'); c.scale(6, 6); drawMarbleShowa(c, m, 9, 9, 7); }
           chip.addEventListener('click', () => {
             if (isActive) { sfxWoodThud(); openMarbleCard(m); return; } // 正在用的再點一下：看屬性
-            pendingLoanerMarbleId = null;
             save.equippedMarble = m.id;
             persist();
             sfxWoodThud();
@@ -7390,23 +7401,6 @@
           });
           qmBar.appendChild(chip);
         });
-        const loanCandidate = MARBLES.find(m => !save.unlockedMarbles.includes(m.id));
-        if (loanCandidate) {
-          const loanOn = pendingLoanerMarbleId === loanCandidate.id;
-          const lChip = document.createElement('button');
-          lChip.type = 'button';
-          lChip.className = `qm-chip loaner ${loanOn ? 'active' : ''}`;
-          lChip.innerHTML = `<canvas width="108" height="108"></canvas><span>${loanOn ? T(loanCandidate, 'name') : L('借', '借', 'Loan')}</span>`;
-          lChip.setAttribute('aria-label', `${L('店主借珠', '貸出玉', 'Loan')} ${T(loanCandidate, 'name')}`);
-          { const c = lChip.querySelector('canvas').getContext('2d'); c.scale(6, 6); drawMarbleShowa(c, loanCandidate, 9, 9, 7); }
-          lChip.addEventListener('click', () => {
-            if (loanOn) { sfxWoodThud(); openMarbleCard(loanCandidate, [{ label: L('不借了', '返す', 'Return it'), cls: 'secondary', onClick: () => { pendingLoanerMarbleId = null; renderHub(); } }]); return; }
-            pendingLoanerMarbleId = loanCandidate.id;
-            sfxChinJara();
-            renderHub();
-          });
-          qmBar.appendChild(lChip);
-        }
         hubContent.appendChild(qmBar);
 
         const gmInfo = REGION_GIMMICKS[activeChapter] || REGION_GIMMICKS[0];
@@ -7704,7 +7698,7 @@
       }
 
       if (codexView === 'ach') {
-      // ---- 成就：一頁朱印。可領的排前面、點印就領，領完換下一級 ----
+      // ---- 成就：上面三張最接近的，下面一面木札牆 ----
       const achHead = woodHead(L('成就', '実績', 'Achievements'), `${ACH_CHAINS.reduce((a, c) => a + achClaimedN(c), 0)} / ${ACH_TOTAL}`);
       if (achReadyN() >= 2) {
         const all = document.createElement('button');
@@ -7719,28 +7713,67 @@
         achHead.insertBefore(all, achHead.lastElementChild);
       }
       hubContent.appendChild(achHead);
-      const achGrid = document.createElement('div');
-      achGrid.className = 'seal-book full-span-card';
-      const achOrder = s => (s.ready ? 0 : s.done ? 2 : 1);
-      ACH_CHAINS.map(c => ({ c, s: achState(c) })).sort((x, y) => achOrder(x.s) - achOrder(y.s)).forEach(({ c, s }) => {
-        const ready = s.ready > 0;
-        const cell = document.createElement(ready ? 'button' : 'div');
-        cell.className = `seal-cell ${s.done ? 'claimed' : ready ? 'ready' : 'locked'}`;
-        const prog = `${c.money ? '$' : ''}${achNum(Math.min(s.cur, s.goal))} / ${achNum(s.goal)}`;
-        cell.title = prog;
-        const got = achClaimedN(c);
-        cell.innerHTML = `<span class="seal-ring">${c.glyph ? `<span>${c.glyph}</span>` : uiIcon(c.icon)}</span>
-          <span class="seal-pips">${c.tiers.length > 1 ? c.tiers.map((_, k) => `<i${k < got ? ' class="on"' : ''}></i>`).join('') : ''}</span>
-          <b>${L(...c.t(c.money ? s.goal : s.goal.toLocaleString('en-US')))}</b>
-          ${s.done || ready ? '' : `<span class="seal-bar"><u style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></u><span>${c.money || s.goal >= 300 ? achNum(s.cur) : `${s.cur}/${s.goal}`}</span></span>`}
-          <em>${s.done ? '✓' : `${ready ? `${L('領', '受取', 'Get')} ` : ''}+${s.reward}`}</em>`;
-        if (ready) {
-          cell.type = 'button';
-          cell.addEventListener('click', () => { if (achClaim(c)) { persist(); sfxChinJara(); renderHub(); } });
-        }
-        achGrid.appendChild(cell);
+      const achIcon = c => (c.glyph ? `<span>${c.glyph}</span>` : uiIcon(c.icon));
+      const achName = (c, n) => L(...c.t(c.money ? n : n.toLocaleString('en-US')));
+      const achBar = (c, s) => `<span class="ach-bar"><u style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></u><i>${c.money ? '$' : ''}${achNum(Math.min(s.cur, s.goal))} / ${achNum(s.goal)}</i></span>`;
+      const achTake = c => { if (achClaim(c)) { persist(); sfxChinJara(); renderHub(); } };
+      const states = ACH_CHAINS.map(c => ({ c, s: achState(c) }));
+      // 上面三張：可以領的優先，再來是最接近達成的
+      const near = states.filter(x => !x.s.done).sort((x, y) => (y.s.ready > 0) - (x.s.ready > 0) || y.s.cur / y.s.goal - x.s.cur / x.s.goal).slice(0, 3);
+      if (near.length) {
+        const list = document.createElement('div');
+        list.className = 'ach-near full-span-card';
+        near.forEach(({ c, s }) => {
+          const ready = s.ready > 0, row = document.createElement('button');
+          row.type = 'button';
+          row.className = `ach-slip${ready ? ' ready' : ''}`;
+          row.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><span class="ach-mid"><b>${achName(c, s.goal)}</b>${ready ? '' : achBar(c, s)}</span><em>${ready ? `<small>${L('領取', '受取', 'Claim')}</small>` : ''}+${s.reward}</em>`;
+          row.addEventListener('click', () => { if (ready) achTake(c); else openAch(c); });
+          list.appendChild(row);
+        });
+        hubContent.appendChild(list);
+      }
+      // 下面是木札牆：沒拿過＝空掛勾，拿過＝素木，過半＝朱漆，全拿＝黑漆金字。點一塊看每一級
+      const openAch = c => {
+        const s = achState(c), old = document.getElementById('featModal');
+        if (old) old.remove();
+        const w = document.createElement('div');
+        w.id = 'featModal';
+        w.className = 'modal show-modal feat-modal';
+        w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${escHtml(L(...ACH_TAG[c.id]))}</h2>
+          <div class="show-paper ach-sheet">${s.done ? '' : achBar(c, s)}<ol>${c.tiers.map((t, i) => {
+            const got = save.claimedAch.includes(achTierId(c, i));
+            return `<li class="${got ? 'got' : s.cur >= t[0] ? 'ready' : ''}"><b>${achName(c, t[0])}</b><em>${got ? '✓' : `+${t[1]}`}</em></li>`;
+          }).join('')}</ol></div>
+          <div class="show-actions"><button type="button" class="show-btn">${s.ready ? L('領取', '受取', 'Claim') : L('知道了', 'わかった', 'Got it')}</button></div></div>`;
+        setWood(w);
+        w.querySelector('.show-btn').addEventListener('click', () => {
+          w.remove();
+          if (!s.ready) { sfxWoodThud(); return; }
+          while (achClaim(c)) { /* 這一塊能領的一次領完 */ }
+          persist(); sfxChinJara(); renderHub();
+        });
+        (eventModal.parentNode || document.body).appendChild(w);
+      };
+      const wall = document.createElement('div');
+      wall.className = 'ach-wall full-span-card';
+      wall.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+      ACH_RACKS.forEach(([name, ids]) => {
+        wall.insertAdjacentHTML('beforeend', `<h4>${L(...name)}</h4>`);
+        const rack = document.createElement('div');
+        rack.className = 'ach-rack';
+        ids.forEach(id => {
+          const { c, s } = states.find(x => x.c.id === id), got = achClaimedN(c), b = document.createElement('button');
+          b.type = 'button';
+          b.className = `ach-fuda ${s.done ? 'full' : got * 2 >= c.tiers.length ? 'half' : got ? 'some' : 'none'}${s.ready ? ' has-dot' : ''}`;
+          b.setAttribute('aria-label', `${L(...ACH_TAG[id])} ${got} / ${c.tiers.length}`);
+          b.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><b>${L(...ACH_TAG[id])}</b>`;
+          b.addEventListener('click', () => { sfxWoodThud(); openAch(c); });
+          rack.appendChild(b);
+        });
+        wall.appendChild(rack);
       });
-      hubContent.appendChild(achGrid);
+      hubContent.appendChild(wall);
 
       }
 
@@ -10735,24 +10768,26 @@
 
   // 點小物／御守：盤面上方掛出一張小紙條，再點一下或 4 秒後收起
   let perkTipTimer = 0;
+  const perkTipHide = el => { el.classList.add('hidden'); gameView.classList.remove('part-tip-on'); };
   function showPerkTip(pic, name, say, from, ms = 4000) {
     let el = document.getElementById('perkTip');
     if (!el) {
       el = document.createElement('button');
       el.type = 'button'; el.id = 'perkTip'; el.className = 'perk-tip hidden';
-      el.addEventListener('click', () => el.classList.add('hidden'));
+      el.addEventListener('click', () => perkTipHide(el));
       document.getElementById('playfieldBezel').appendChild(el);
     }
     clearTimeout(perkTipTimer);
-    if (el.from === from && !el.classList.contains('hidden')) { el.classList.add('hidden'); return; }
+    if (el.from === from && !el.classList.contains('hidden')) { perkTipHide(el); return; }
     el.from = from;
+    gameView.classList.toggle('part-tip-on', /^part:/.test(String(from))); // 紙條在講時，零件列那行先不重複同一句
     el.innerHTML = `<span class="perk-pic">${pic}</span><span><b>${escHtml(name)}</b><small>${escHtml(say)}</small></span>`;
     el.classList.remove('hidden');
     sfxWoodThud();
-    perkTipTimer = setTimeout(() => el.classList.add('hidden'), ms);
+    perkTipTimer = setTimeout(() => perkTipHide(el), ms);
   }
 
-  // ---- 新零件介紹：第一次拿到某種零件，盤面上方掛一張紙條演一次它做什麼，不用按就會收 ----
+  // ---- 新零件介紹：每種只講一次。補給卡挑來的卡面就講過了，其他方式（開局、福袋、事件）第一次拿到才盤面上方掛一張紙條演一次它做什麼，不用按就會收 ----
   const partIsNew = k => (save.clearedStages || []).length <= MOVE_CLEARS && !tourSeen(`part:${k}`);
   const PART_INTRO_MS = 6500;
   let partIntroUntil = 0, partIntroCalm = 0; // 帳單印章收起來再掛，兩張不要疊在一起
@@ -10764,7 +10799,7 @@
     if (!regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden')) return false;
     if (performance.now() < partIntroUntil) return true;
     const sel = run.selectedPeg, k = [sel, ...Object.keys(run.inventory)].find(x => PARTS[x] && run.inventory[x] > 0 && partIsNew(x)); // 剛挑的那種先講
-    const sect = k ? null : sectOn().find(x => !tourSeen(`sect:${x}`)); // 同款剛湊到 2 個：馬上演一次有什麼用
+    const sect = k || (save.tours || []).some(x => /^sect:/.test(x)) ? null : sectOn()[0]; // 第一次湊成流派：演一次。之後的流派點格子看，不再自己跳出來
     if (!k && !sect) return false;
     partIntroCalm = calm + 1;
     if (partIntroCalm < (k ? 9 : 3)) return true;
@@ -10780,32 +10815,53 @@
     playTipDemo((c, t) => drawPartDemo(c, k, t));
     return true;
   }
-  function playTipDemo(draw) {
-    const cv = document.querySelector('#perkTip .part-demo'), t0 = performance.now();
+  function playTipDemo(draw, cv = document.querySelector('#perkTip .part-demo'), speed = 1) {
+    const t0 = performance.now();
     const tick = now => {
       if (!cv.isConnected || !cv.offsetWidth) return;
       const c = cv.getContext('2d');
       c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 132, 88);
-      draw(c, Math.max(0, now - t0) / 1000 % 2.2);
+      draw(c, Math.max(0, now - t0) / 1000 * speed % 2.2);
       requestAnimationFrame(tick);
     };
     if (cv) requestAnimationFrame(tick);
   }
   // ---- 湊同款：盤面上同一派的核心裝到 2 個，小物列最前面就多一格「圖＋幾個」，點了演給你看 ----
-  const SECT_SAY = {
-    split: ['分出來的珠子，撞別的風車再 +$18', '分かれた玉が別の風車で +$18', 'Split balls gain +$18 on other pinwheels'],
-    mult: ['同一顆珠，撞越多面，乘越多', '同じ玉が多く当たるほど倍率アップ', 'More drums per ball, bigger multiplier'],
-    saisen: ['箱子越多，每下存越多；進正中央乘倍率領', '箱が多いほど貯まる。中央で倍率ごと受取', 'More boxes bank more. Center pays × slot']
+  // 流派說明：[怎麼賺, 一句話, 數字代表什麼]，三語
+  const SECT_HOW = {
+    split: [['珠子變多', '玉を増やす', 'More balls'], ['分出來的珠子，再撞別的風車就加錢', '分かれた玉が、別の風車に当たると増える', 'Split balls gain value on other pinwheels'], ['每顆分珠', '分かれた玉ごと', 'Per split ball']],
+    mult: [['倍率疊高', '倍率を重ねる', 'Stack multipliers'], ['同一顆珠多撞幾面，倍率一路乘上去', '同じ玉が当たるほど、倍率がかけ算', 'Each drum one ball hits multiplies again'], ['一顆珠撞滿', '1玉で全部当てると', 'One ball hits all']],
+    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['每下先存著，有珠進正中央，乘倍率全領', '貯めた分を、中央に入れば倍率ごと受取', 'A center ball pays the bank times the slot'], ['每撞一下存', '1回で貯まる', 'Banked per hit']],
+    lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['撞一盞，全部提燈一起變亮，越亮給越多', '1つ当てると、全部明るくなり稼ぎも増える', 'Hit one and all heat up. Hotter pays more'], ['撞一下，全部合計多給', '1回で、合計の上がり幅', 'Total raise per hit']],
+    omikuji: [['拚大吉', '大吉ねらい', 'Chase great luck'], ['裝 2 支就抽不到凶，越多支越容易大吉', '2本で凶が消え、増やすほど大吉が出る', 'Two remove bad luck. More means more great luck'], ['大吉機率', '大吉の確率', 'Great luck odds']],
+    gong: [['全場加值', '全玉を強く', 'Boost every ball'], ['敲響一次，場上每顆珠都加錢，珠子越多越賺', '鳴らすと全玉が増額。玉が多いほど得', 'One ring boosts every ball in play'], ['敲響一次', '1回鳴らすと', 'Per ring']]
   };
+  const SECT_SAY = Object.fromEntries(Object.keys(SECT_HOW).map(id => [id, SECT_HOW[id][1]]));
+  // 盤面裝 n 個時的數字（★1）。說明頁、補給卡共用，改平衡時跟著常數走
+  function sectNum(id, n) {
+    if (id === 'split') return n < 2 ? '1→2' : `+$${PINWHEEL_WIND * (n - 1)}`;
+    if (id === 'mult') { let v = 1; for (let i = 0; i < n; i++) v *= 1.45 + MUL_STEP * i; return `x${n < 2 ? v : v.toFixed(1)}`; }
+    if (id === 'saisen') return `$${40 * n}`;
+    if (id === 'lantern') return `+$${6 * n}`;
+    if (id === 'omikuji') return `${Math.round((0.3 + OMI_STEP * (n - 1)) * 100)}%`;
+    return `+$${15 * n}`;
+  }
   const sectPegs = id => run.pegs.filter(p => SECTS[id].core.includes(p.type) || (id === 'mult' && p.type === 'torii')).length;
   const sectOn = () => (soloExtras() ? Object.keys(SECTS).filter(id => run.pegs.some(p => SECTS[id].core.includes(p.type)) && sectPegs(id) >= 2) : []);
   const sectIcon = id => run.pegs.find(p => SECTS[id].core.includes(p.type)).type;
+  // 翻到說明的「流派」頁。補給卡的牌子、小物列的格子都走這裡
+  function openSectPage(id) {
+    guideTab = 'sect'; guideSect = id;
+    sfxWoodThud();
+    guideModal.classList.remove('hidden');
+    renderGuideCards();
+  }
   function showSectTip(id, from, ms) {
     const k = sectIcon(id);
     showPerkTip('<canvas class="part-demo" width="264" height="176"></canvas>', `${T(PARTS[k], 'name')} ×${sectPegs(id)}`, L(...SECT_SAY[id]), from, ms);
     playTipDemo((c, t) => drawSectDemo(c, id, k, t));
   }
-  // 三派的小動畫（畫面 132x88，2.2 秒一輪）
+  // 流派的小動畫（畫面 132x88，2.2 秒一輪）
   function drawSectDemo(c, id, k, t) {
     const peg = (x, y, hit) => drawShowaPeg(c, k, x, y, 14, THEMES[0], hit ? 6 : 0, id === 'split' ? t * 5 : 0, false, 1);
     const near = (a, b) => t > a && t < b, ball = pts => { if (t <= pts[pts.length - 1][0]) fdBall(c, ...fdPath(t, pts, 14), 6); };
@@ -10818,16 +10874,19 @@
       if (t > 1.4) fdText(c, '$160×5', 44, 73, 18);
       return;
     }
-    peg(30, 40, near(0.45, 0.65)); peg(98, 58, near(1.0, 1.2));
+    const both = id === 'lantern' && (near(0.45, 0.65) || near(1.0, 1.2)); // 撞一盞，兩盞一起亮
+    peg(30, 40, both || near(0.45, 0.65)); peg(98, 58, both || near(1.0, 1.2));
     if (t < 0.45) ball([[0, 30, -8], [0.45, 30, 20]]);
     else {
       ball([[0.45, 30, 20], [1.0, 96, 38], [1.8, 126, 96]]);
       if (id === 'split') ball([[0.45, 30, 20], [1.2, 4, 96]]);
     }
-    if (near(0.45, 1.0)) fdText(c, id === 'split' ? '1→2' : 'x1.45', 34, 14, 16);
-    if (t > 1.0) fdText(c, id === 'split' ? '+$18' : 'x1.55', 98, 22, id === 'split' ? 18 : 20);
+    if (id === 'gong') fdBall(c, 58, 74, 6); // 場上另一顆珠：沒撞到也加錢
+    const [w1, w2] = { split: ['1→2', '+$18'], mult: ['x1.45', 'x1.55'], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
+    if (near(0.45, 1.0)) fdText(c, w1, 34, 14, 16);
+    if (t > 1.0) { fdText(c, w2, 98, 22, 19); if (id === 'gong') fdText(c, w2, 34, 80, 15); }
   }
-  function partIntroHide() { partIntroUntil = 0; const el = document.getElementById('perkTip'); if (el && /^(part|sect):/.test(String(el.from))) el.classList.add('hidden'); }
+  function partIntroHide() { partIntroUntil = 0; const el = document.getElementById('perkTip'); if (el && /^(part|sect):/.test(String(el.from))) perkTipHide(el); }
   // 珠子落下、撞到零件、照它的效果走（畫面 132x88，2.2 秒一輪）
   function drawPartDemo(c, k, t) {
     const X = 66, Y = 54, HIT = 0.6, u = Math.max(0, t - HIT), hit = u > 0, base = GIFT_PART_BASE[k] || k;
@@ -11070,12 +11129,7 @@
     let stage = stageId === CHAIRS_ID ? CHAIRS_STAGE : STAGES[stageId];
     let marble = marbleById(save.equippedMarble) || MARBLES[0];
     if (mode === 'versus') marble = MARBLES[0];
-    let isLoaner = false, dayBills = null;
-    if (pendingLoanerMarbleId && mode !== 'daily' && mode !== 'weekly' && mode !== 'versus') {
-      const lm = MARBLES.find(m => m.id === pendingLoanerMarbleId);
-      if (lm) { marble = lm; isLoaner = true; }
-      pendingLoanerMarbleId = null;
-    }
+    let dayBills = null;
     if (mode === 'campaign') marble = tunedMarble(marble); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
@@ -11214,8 +11268,7 @@
       eventEdgeZero: false,
       eventBaseValBonus: 0,
       eventsSeen: 0,
-      isLoanerMarble: isLoaner,
-      useMarble: !isLoaner && mode !== 'versus' && marble.id === save.equippedMarble ? marble.id : '', // 打完這局算用過一次（借來的不算）
+      useMarble: mode !== 'versus' && marble.id === save.equippedMarble ? marble.id : '', // 打完這局算用過一次
       gameOver: false
     };
     { const gp = run.pegs.find(p => p.gold); if (gp) addPopup(gp.x, gp.y - 24, L("金孔：零件效果 ×1.5", "金穴：部品効果 ×1.5", "Gold socket: parts ×1.5"), "#8a5a12"); }
@@ -12351,7 +12404,7 @@
       { target: '#draftChoices', title: L('過波了，挑一張帶走', '波クリア！1枚もらおう', 'Wave cleared! Take one'), body: L('零件會放進下面的零件欄', '部品は下の部品欄に入る', 'Parts go to your tray below') }
     ] },
     { id: 'sect2', draft: true, when: r => (r.offer || []).some(p => p.sect), steps: () => [
-      { target: '.draft-sect', title: L('這張配你手上的零件', '今の部品と相性がいい札', 'This one fits your parts'), body: L('同款裝越多，效果越強', '同じ部品を増やすほど強くなる', 'More of the same part, stronger effect') }
+      { target: '.draft-sect', title: L('這張配你手上的零件', '今の部品と相性がいい札', 'This one fits your parts'), body: L('點牌子，看怎麼湊', '札を押すと、そろえ方が見える', 'Tap the tag to see the build') }
     ] },
     { id: 'wave', when: r => r.coachStep !== 3 && !r.coachPicked && r.wave >= 1, steps: () => [
       { target: '.odo-panel', title: L('帳單變高了，錢不會歸零', '請求は上がる。でも売上は残る', 'Higher bill, but you keep your cash'), body: L('接著往上賺，先把新零件裝上去', '続けて稼ごう。まず新しい部品を付ける', 'Keep earning. Place your new part first') }
@@ -12700,7 +12753,7 @@
         const c = chip.querySelector('canvas').getContext('2d');
         c.scale(1.5, 1.5); drawShowaPeg(c, k, 22, 22, 16, run.theme, 0, 0.3, false, 1);
         chip.title = `${T(PARTS[k], 'name')}：${L(...SECT_SAY[id])}`;
-        chip.addEventListener('click', () => showSectTip(id, chip, PART_INTRO_MS));
+        chip.addEventListener('click', () => openSectPage(id));
         relicStrip.appendChild(chip);
       });
       run.mainCharms.forEach(id => {
@@ -12944,7 +12997,7 @@
     const p = run.pegs.find(q => q.id === Number(id));
     if (p && isModPeg(p)) payAdd(p.id, p.type, amt);
   }
-  const saisenBoxes = () => (soloExtras() ? Math.max(1, run.pegs.filter(q => q.type === 'saisen').length) : 1);
+  const saisenBoxes = () => sameParts('saisen');
   const POT_SHARE = 1; // 賽錢箱派：存的錢乘上袋口倍率的幾成
   function payPot(pot) {
     const by = run.potBy || {}, sum = Object.values(by).reduce((a, v) => a + v, 0);
@@ -13182,13 +13235,16 @@
     tengu_uchiwa:  [null, ['每次拍台改為 +$30 現金', '台揺らしごとに +$30 現金', '+$30 cash per nudge'], ['每次拍台改為 +$55 現金', '台揺らしごとに +$55 現金', '+$55 cash per nudge']]
   };
 
-  // ---- 三派（2026-12-22 使用者）：風車分珠、太鼓倍率、賽錢箱搶中央。只在單機（名台全員同規則，不動）----
+  // ---- 流派（2026-12-22 使用者）：風車分珠、太鼓倍率、賽錢箱搶中央、提燈蓄熱、神籤拚大吉、銅鑼全場。只在單機（名台全員同規則，不動）----
   // 每次補給留一張跟手上零件相配的，才湊得起來；核心各有一個「越多越強」的規則
-  const SECT_NAME = { split: ['配風車', '風車向き', 'Fits Pinwheel'], mult: ['配太鼓', '太鼓向き', 'Fits Drum'], saisen: ['配賽錢箱', '賽銭箱向き', 'Fits Box'] };
+  const SECT_NAME = { split: ['配風車', '風車向き', 'Fits Pinwheel'], mult: ['配太鼓', '太鼓向き', 'Fits Drum'], saisen: ['配賽錢箱', '賽銭箱向き', 'Fits Box'], lantern: ['配提燈', '提灯向き', 'Fits Lantern'], omikuji: ['配神籤', 'おみくじ向き', 'Fits Omikuji'], gong: ['配銅鑼', 'ドラ向き', 'Fits Gong'] };
   const SECTS = {
     split: { core: ['split'], mate: ['abacus', 'gold', 'senryo'], relic: ['kazaguruma', 'maneki', 'koi_nobori'] },
     mult: { core: ['mult', 'raiko'], mate: ['torii', 'gold', 'senryo'], relic: ['heavy_anvil', 'hikeshi_matoi'] },
-    saisen: { core: ['saisen'], mate: ['dohyo', 'magnet'], relic: ['tulip_spring', 'fuku_mallet', 'oni_gawara'] }
+    saisen: { core: ['saisen'], mate: ['dohyo', 'magnet'], relic: ['tulip_spring', 'fuku_mallet', 'oni_gawara'] },
+    lantern: { core: ['lantern'], mate: ['fan', 'magnet'], relic: ['kiwami_seal', 'tengu_uchiwa'] },
+    omikuji: { core: ['omikuji'], mate: ['recycle', 'torii'], relic: ['lucky_dice', 'kadomatsu'] },
+    gong: { core: ['gong'], mate: ['piggy', 'split'], relic: ['daruma_eye', 'tanuki_drum'] }
   };
   // 手上（零件欄＋盤面）這一派有多少：核心算 2、專屬搭檔與小物算 1；小判砧兩派都用，不算
   function sectScore(id) {
@@ -13335,6 +13391,9 @@
     if (n < 2) return '';
     if (pk.sect === 'saisen') return L(`裝到 ${n} 箱，每下 $${40 * n}`, `${n}箱で毎回 $${40 * n}`, `${n} boxes: $${40 * n} a hit`);
     if (pk.sect === 'mult') { const v = ((pk.key === 'raiko' ? 1.9 : 1.45) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, ''); return L(`連撞第 ${n} 面 x${v}`, `${n}面目は x${v}`, `drum ${n}: x${v}`); }
+    if (pk.sect === 'lantern') return L(`撞一下，${n} 盞都變亮`, `1回で${n}灯とも明るく`, `one hit lights ${n}`);
+    if (pk.sect === 'omikuji') return L(`沒有凶，大吉 ${sectNum('omikuji', n)}`, `凶なし・大吉 ${sectNum('omikuji', n)}`, `no bad, ${sectNum('omikuji', n)} great`);
+    if (pk.sect === 'gong') return L(`敲響一次，全場 +$${15 * n}`, `1回で全玉 +$${15 * n}`, `each ring: all +$${15 * n}`);
     return L('分出的珠再撞 +$18', '分かれた玉に +$18', 'split balls +$18');
   }
   function draftFace(pk) {
@@ -13379,6 +13438,7 @@
       if (pk.kind === 'part') {
         run.inventory[pk.key] = (run.inventory[pk.key] || 0) + (pk.amt || 2);
         run.selectedPeg = pk.key;
+        tourMark(`part:${pk.key}`); // 卡面已經講過它做什麼，不再掛紙條重講一次
       } else if (pk.kind === 'relic') {
         grantRelic(pk.relic.id);
         dayTick('relics');
@@ -13443,7 +13503,7 @@
       txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${small}</span>`;
       if (tag) { const tg = document.createElement('em'); tg.className = 'draft-tag'; tg.textContent = tag; btn.appendChild(tg); }
       if (pk.gold) { const gd = document.createElement('i'); gd.className = 'draft-gold'; gd.textContent = L('雙倍', '2倍', '×2'); btn.appendChild(gd); }
-      if (pk.sect) { const sc = document.createElement('i'); sc.className = 'draft-sect'; sc.textContent = L(...SECT_NAME[pk.sect]); btn.appendChild(sc); }
+      if (pk.sect) { const sc = document.createElement('i'); sc.className = 'draft-sect'; sc.innerHTML = `${escHtml(L(...SECT_NAME[pk.sect]))}<u>?</u>`; sc.addEventListener('click', e => { e.stopPropagation(); openSectPage(pk.sect); }); btn.appendChild(sc); }
       btn.appendChild(cv);
       btn.appendChild(txt);
       btn.addEventListener('click', () => {
@@ -19052,7 +19112,7 @@
             const req = Math.max(1, (deLv >= 2 ? 2 : deLv === 1 ? 3 : 4) - (brB(p) ? 1 : 0));
             if (p.hits >= req) {
               p.hits = 0;
-              const boost = Math.round(15 * starMul / partShare(b) * (deLv >= 3 ? 1.5 : 1));
+              const boost = Math.round(15 * sameParts('gong') * starMul / partShare(b) * (deLv >= 3 ? 1.5 : 1));
               run.balls.forEach(ob => { ob.val = Math.min(9999, ob.val + Math.round(boost * partShare(ob))); });
               run.shake = 6;
               addPopup(p.x, p.y, `${L('銅鑼+', '銅鑼+', 'GONG+')}${boost}`, '#a82b24');
@@ -19089,13 +19149,13 @@
             sfxPinwheel();
           } else if (p.type === 'omikuji') {
             const roll = simRand();
-            const great = p.level === 3 ? 0.42 : p.level === 2 ? 0.36 : 0.30;
+            const lots = sameParts('omikuji'), great = (p.level === 3 ? 0.42 : p.level === 2 ? 0.36 : 0.30) + OMI_STEP * (lots - 1);
             if (roll < great && (!soloExtras() || mulOnce(b, p))) {
               const gm2 = brA(p) ? 1.9 : 1.6;
               b.val = Math.min(9999, Math.round(b.val * gm2));
               addPopup(p.x, p.y, `${L('大吉', '大吉', 'GREAT')} x${gm2}`, '#a82b24');
               sfxChinJara();
-            } else if (roll < 0.85 || brB(p)) {
+            } else if (roll < 0.85 || brB(p) || lots > 1) {
               const add = Math.round(25 * starMul);
               b.val = Math.min(9999, b.val + add);
               addPopup(p.x, p.y, `${L('吉', '吉', 'GOOD')} +${add}`, '#1c5e48');
@@ -19123,7 +19183,7 @@
             sfxWoodThud();
           } else if (p.type === 'lantern') {
             const gain = Math.round((12 + p.charge) * starMul);
-            p.charge = Math.min(brB(p) ? 150 : 90, p.charge + 6);
+            (soloExtras() ? run.pegs.filter(q => q.type === 'lantern') : [p]).forEach(q => { q.charge = Math.min(brB(q) ? 150 : 90, (q.charge || 0) + 6); }); // 提燈流：一盞撞到，全部一起變亮
             addRunCash(gain);
             addPopup(p.x, p.y, `${L('點燈+$', '点灯+$', 'LANTERN+$')}${gain}`, '#c8342b');
             sfxBrassPin(b.combos + 1);
@@ -19384,6 +19444,9 @@
   }
   // 太鼓派：同一顆珠子撞過的倍率零件（太鼓、雷神太鼓、朱鳥居）越多種孔，下一面加得越多
   const MUL_STEP = 0.1;
+  // 盤面上同款有幾個（單機；對戰、名台一律當 1 個）。神籤多一支，大吉機率多 OMI_STEP，而且沒有凶
+  const OMI_STEP = 0.08;
+  const sameParts = k => (soloExtras() ? Math.max(1, run.pegs.filter(q => q.type === k).length) : 1);
   const mulStep = (b, v) => (soloExtras() ? Math.round((v + MUL_STEP * Math.max(0, Object.keys(b.mulHits || {}).length - 1)) * 100) / 100 : v);
   // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上，連鎖數寫在落袋大數字上面（不另外跳橫幅，免得同一筆錢出現兩次）
   const CHAIN_MIN = 5;
@@ -19691,7 +19754,7 @@
   // ---- 新功能的第一局教學：一次一項，做到了就過，不用按下一步 ----
   // 需要零件的會送；跳過或做完都記進 save.lessonDone，不再出現
   const LESSONS = {
-    nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) || r.lesson.shots ? L('手亮起來，點一下盤面', '手が光ったら、盤面をタップ', 'Hand lights up? Tap the board') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍得好！中央賺最多', 'ナイス叩き！中央が一番稼げる', 'Nice! The center pays most') },
+    nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) || r.lesson.shots ? L('兩邊亮起來，點一下盤面', '両側が光ったら、盤面をタップ', 'Sides light up? Tap the board') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍得好！中央賺最多', 'ナイス叩き！中央が一番稼げる', 'Nice! The center pays most') },
     link: {
       start(r) {
         const g = partFor('gold'); r.inventory[g] = Math.max(1, r.inventory[g] || 0); r.inventory.abacus = Math.max(1, r.inventory.abacus || 0); r.selectedPeg = g;
@@ -21394,7 +21457,7 @@
       ctx.restore();
     });
 
-    if (!run.vs) { drawNudgeHand(ctx); drawMoveLes(ctx); }
+    if (!run.vs) { drawMoveLes(ctx); }
     drawSlams(ctx);
     drawLandingText(ctx);
     drawChain(ctx);
@@ -21632,7 +21695,7 @@
   });
   // 中間的「拍台 ?」：點一下看這是什麼
   if (nudgeCountVal) nudgeCountVal.addEventListener('click', () => { if (run && !run.vs) { sfxWoodThud(); openFeatureCard(FEATURES.find(f => f.id === 'nudge'), true); } });
-  // 有值錢的珠子在場上：兩側漆條發亮，珠子旁邊畫一隻手（drawNudgeHand）
+  // 有值錢的珠子在場上：兩側漆條發亮（以前珠子旁邊還有個金色圓盤，被看成小判，拿掉了）
   function updateNudgeHint() {
     if (!nudgeLeftBtn || run.vs) return;
     const live = (run.nudgesLeft || 0) > 0 && !run.gameOver && run.balls.some(b => b.inPlay && !b.nudged);
@@ -21640,16 +21703,6 @@
     if (run.nudgeHintKey === key) return;
     run.nudgeHintKey = key;
     [nudgeLeftBtn, nudgeRightBtn].forEach(btn => { btn.classList.toggle('live', live); btn.classList.toggle('aim', aim); });
-  }
-  function drawNudgeHand(c) {
-    const b = nudgeAim();
-    if (!b) return;
-    const dir = b.x < (22 + CHUTE_X) / 2 ? 1 : -1, x = b.x - dir * (b.r + 24 - 3 * Math.sin(performance.now() / 45));
-    c.save();
-    c.fillStyle = '#f0c649'; c.strokeStyle = '#1a120c'; c.lineWidth = 2.5;
-    c.beginPath(); c.arc(x, b.y, 17, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.drawImage(uiIconCanvas(dir < 0 ? 'nudgeL' : 'nudgeR', '#a82b24'), x - 12, b.y - 12, 24, 24);
-    c.restore();
   }
   window.addEventListener('keydown', e => {
     if (!run || gameView.classList.contains('hidden')) return;
@@ -22067,7 +22120,7 @@
   });
 
   // 怎麼玩：「玩法」一張一張翻（基本＋已開放的功能），「零件」點圖看效果
-  let guideTab = 'play', guideIdx = 0, guidePart = 'gold';
+  let guideTab = 'play', guideIdx = 0, guidePart = 'gold', guideSect = 'split';
   function guidePages() {
     return BASIC_PAGES.filter(p => (p[0] !== 'shout' || featureOn('versus')) && (p[0] !== 'patron' || featureOn('twists'))).map(p => ({ id: p[0], say: L(p[1], p[2], p[3]), demo: BASIC_DEMO[p[0]] }))
       .concat(FEATURES.filter(f => featureOn(f.id)).map(f => ({ id: f.id, name: L(f.zh[0], f.ja[0], f.en[0]), say: L(f.zh[1], f.ja[1], f.en[1]), demo: FEAT_DEMO[f.id] })));
@@ -22088,7 +22141,7 @@
     tourReplayBtn.classList.toggle('hidden', !!run || !HUB_TOURS.some(t => t.when()));
     tourReplayBtn.textContent = L('看導覽', 'ガイド', 'Tour');
     startPracticeBtn.textContent = run ? L('看畫面導覽', '画面ガイド', 'Screen tour') : L('去練習', '練習する', 'Practice');
-    [['play', L('玩法', '遊び方', 'Basics')], ['parts', L('零件', '部品', 'Parts')], ...(hasLink ? [['link', L('連動', '連動', 'Relay')]] : [])].forEach(([id, label]) => {
+    [['play', L('玩法', '遊び方', 'Basics')], ['parts', L('零件', '部品', 'Parts')], ['sect', L('流派', '流派', 'Builds')], ...(hasLink ? [['link', L('連動', '連動', 'Relay')]] : [])].forEach(([id, label]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = label; b.className = id === guideTab ? 'on' : '';
       b.addEventListener('click', () => { guideTab = id; sfxWoodThud(); renderGuideCards(); });
@@ -22121,6 +22174,35 @@
     }
     const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const pic = (k, px) => { const cv = document.createElement('canvas'); cv.width = cv.height = px * 3; const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, px / 2, px / 2, px * 0.34, th, 2, 0.3, false, 1); return cv; };
+    if (guideTab === 'sect') {
+      const id = guideSect, how = SECT_HOW[id], s = SECTS[id], core = s.core[0], now = run && soloExtras() ? sectPegs(id) : 0;
+      paper.className = 'show-paper part-paper sect-paper';
+      const row = document.createElement('div'); row.className = 'sect-tabs';
+      Object.keys(SECTS).forEach(x => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = x === id ? 'on' : ''; b.setAttribute('aria-label', L(...SECT_HOW[x][0]));
+        b.appendChild(pic(SECTS[x].core[0], 40));
+        b.addEventListener('click', () => { guideSect = x; sfxWoodThud(); renderGuideCards(); });
+        row.appendChild(b);
+      });
+      paper.appendChild(row);
+      paper.insertAdjacentHTML('beforeend', `<div class="part-top"><canvas class="part-demo" width="264" height="176"></canvas><div><strong>${escHtml(T(PARTS[core], 'name'))}</strong><b>${escHtml(L(...how[0]))}</b></div></div>
+        <p class="sect-say">${escHtml(L(...how[1]))}</p>
+        <div class="sect-nums"><small>${escHtml(L(...how[2]))}</small>${[1, 2, 3].map(n => `<span class="${Math.min(3, now) === n ? 'on' : ''}"><i>${L(`裝 ${n} 個`, `${n}個`, `×${n}`)}</i><b>${sectNum(id, n)}</b></span>`).join('')}</div>
+        <div class="sect-mates"><small>${L('一起挑', '一緒に選ぶ', 'Pick with')}</small></div>`);
+      const mates = paper.querySelector('.sect-mates');
+      s.mate.filter(k => k !== 'senryo').map(k => [pic(k, 40), T(PARTS[k], 'name')]).concat(s.relic.map(k => {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 120;
+        drawRelicIcon(cv.getContext('2d'), k, 60, 60, 46);
+        return [cv, T(RELICS.find(x => x.id === k), 'name')];
+      })).slice(0, 4).forEach(([cv, name]) => {
+        const f = document.createElement('span');
+        f.appendChild(cv); f.insertAdjacentHTML('beforeend', `<em>${escHtml(name)}</em>`);
+        mates.appendChild(f);
+      });
+      playTipDemo((c, t) => drawSectDemo(c, id, core, t), paper.querySelector('.part-demo'), 0.6);
+      return;
+    }
     paper.className = 'show-paper part-paper';
     const top = document.createElement('div'); top.className = 'part-top';
     top.appendChild(pic(guidePart, 84));
@@ -22806,7 +22888,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, sectOn, sectPegs, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
