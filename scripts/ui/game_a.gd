@@ -2174,6 +2174,8 @@ func _first_clear_fx(col: Color) -> void:
 
 # ---------- 結束 ----------
 
+const BRIEF_LEVELS := 5  # 前幾關用精簡過關卡
+
 func _check_end() -> void:
 	if board.state == ABoard.State.PLAYING or _overlay or _ending or _flights > 0:
 		return
@@ -2232,6 +2234,7 @@ func _check_end() -> void:
 		var prev_stars_shown := 0  # 這次過關前這關的星數（0 = 第一次過這關）
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		var region_end := false  # 整區剛走完，接著要看木匠的木牌：卡片內容多，按鈕和提示少放一點
+		var brief := false  # 前幾關的精簡過關卡：圖、星星、金幣，加一項新東西（2026-12-23）
 		var newly: Array[String] = []
 		var star_gold := 0  # 這次過關拿到的星星獎勵
 		var garden_news := {"grew": false, "ripe": []}  # 菜圃長一階（2026-12-22）
@@ -2246,13 +2249,16 @@ func _check_end() -> void:
 			var first_clear := not SaveData.is_cleared(proto, level_no)
 			if first_clear and proto == "a" and not (is_daily or is_endless or is_night or is_tower or is_fest):
 				new_seed = Garden.seed_of(level_no)
-				grown = CampGrowth.name_of(CampGrowth.kind_of(level_no))
+				# 門口左右對稱，連著兩關會長同一種 → 只在換一種時說，不然看起來像重複（2026-12-23）
+				if level_no == 1 or CampGrowth.kind_of(level_no) != CampGrowth.kind_of(level_no - 1):
+					grown = CampGrowth.name_of(CampGrowth.kind_of(level_no))
 				landmark = CampGrowth.landmark_from_clear(SaveData.store.data["cleared"]["a"], level_no)
 			var prev_stars := SaveData.store.stars(proto, level_no)  # 通行證只給新拿到的星星（2026-11-27）
 			prev_stars_shown = prev_stars
 			SaveData.mark_cleared(proto, level_no, stars)
 			garden_news = Garden.on_clear(SaveData.store)
 			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
+			brief = proto == "a" and level_no <= BRIEF_LEVELS and Unlocks.cleared_count(SaveData.store) <= BRIEF_LEVELS and not (is_daily or is_endless or is_night or is_tower or is_fest)
 			if perfect:
 				first_perfect = SaveData.store.mark_perfect(proto, level_no)
 				# 選關排行榜：只記第一次完美過關的耗時（2026-11-27）
@@ -2316,7 +2322,9 @@ func _check_end() -> void:
 		var sc := CenterContainer.new()
 		sc.add_child(star_row)
 		extra.add_child(sc)
-		if perfect:
+		if brief:
+			pass  # 完美字樣、排行榜、托盤提示先不出現
+		elif perfect:
 			# 2026-12-03 開發者：「重複通關幾次都會顯示完美通關第一次？」— 原本每一關第一次完美都寫「第一次！」，
 			# 連著完美過好幾關就像每次都說第一次 → 只有「之前過過這關、這次才第一次完美」才寫「這關第一次完美！」
 			var pl := Ui.label(tr("★ 完美過關 ★") + ("　" + tr("這關第一次完美！") if first_perfect and prev_stars_shown > 0 else ""), 26, Color("#b8860b"))
@@ -2356,13 +2364,21 @@ func _check_end() -> void:
 			for uk in newly:
 				unames.append(tr(String(Unlocks.NAMES.get(uk, uk))))
 			news.append(tr("解鎖新功能：%s！") % "、".join(unames))
+			if brief:
+				news = [news[-1]]  # 一次只說一件，新功能最優先
+		if brief and news.size() > 1:
+			news = [news[0]]
 		if not news.is_empty():
 			var nl := Ui.label("\n".join(news), 26, Ui.GOOD)
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nl.custom_minimum_size.x = 480
 			extra.add_child(nl)
 		# 2026-12-17：拿到的貼紙直接列在結算卡裡，不再跳出來蓋住像素畫和「查看排行榜」
-		var srow := Ui.sticker_row(SaveData.check_stickers(), 22, Ui.GOOD)
+		var got_stickers: Array = SaveData.check_stickers()
+		if brief:
+			Session.held_stickers.append_array(got_stickers)  # 先收著，回主頁或營地再貼出來
+			got_stickers = []
+		var srow := Ui.sticker_row(got_stickers, 22, Ui.GOOD)
 		if srow:
 			extra.add_child(srow)
 		var body := tr("%s 分") % Scoring.comma(score)
@@ -2396,8 +2412,24 @@ func _check_end() -> void:
 		if not region_end and board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
 			body += "\n" + tr("沒撞牆！連擊 ×%d（連續消除，中間最多隔 %d 下）就有三顆星") % [ABoard.STAR_STREAK, ABoard.STREAK_GAP]
 		body += _report_text()
+		if brief:
+			var gold := _coins + star_gold + boss_bonus
+			body = "" if gold > 0 else tr("這關的金幣已經領過了")
+			if gold > 0:
+				var cr := HBoxContainer.new()
+				cr.alignment = BoxContainer.ALIGNMENT_CENTER
+				cr.add_theme_constant_override("separation", 10)
+				var ic := TextureRect.new()
+				ic.texture = PixelUi.icon_scaled("coin", 40)
+				ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+				cr.add_child(ic)
+				cr.add_child(Ui.label("+%s" % Scoring.comma(gold), 38, Color("#b8860b")))
+				extra.add_child(cr)
+				extra.move_child(cr, sc.get_index() + 1)
 		if String(_boss.get("lose", "")) != "":  # 頭目認輸的一句話（2026-12-19）
 			body = "「%s」\n" % tr(String(_boss["lose"])) + body
+			body = body.strip_edges()
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
 		_celebrate(not pre_win_played)

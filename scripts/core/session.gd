@@ -16,3 +16,4 @@ static var night := {}        # 非空 = 正在玩營火夜晚關卡 {key, level
 ## 2026-11-25：主選單和關卡畫面的場景一直留著（不然每次換畫面都要重新載入、編譯程式，進關卡卡 0.7 秒）
 static var kept_scenes := {}
 static var ask_review := false  # 過關觸發高光時，回主頁彈出星星鼓勵引導
+static var held_stickers: Array = []  # 前幾關過關卡不列貼紙，回主頁或營地再貼出來（2026-12-23）

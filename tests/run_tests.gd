@@ -4137,6 +4137,18 @@ func _test_growth_polish() -> void:
 	]})
 	check(ab_lock.auto_finish_order().is_empty(), "有鎖鑰特殊方塊時不觸發自動收尾")
 
+	# 2026-12-23：試算的副本漏抄盤面格子，串滑出時會無限迴圈（第 2 關就卡死）
+	var ab_wall := ABoard.new()
+	ab_wall.train_exit = true
+	ab_wall.load_level({"width": 3, "height": 2, "colors": 3, "blocks": [
+		[0, 0, 0, 1], [1, 0, 0, 1], [2, 0, 0, 1],
+	]})
+	var auto_wall: Array[int] = ab_wall.auto_finish_order()
+	for wb in auto_wall:
+		if ab_wall.is_alive(wb):
+			ab_wall.tap(wb)
+	check(not auto_wall.is_empty() and ab_wall.state == ABoard.State.WON, "一整串同色方塊也能自動收尾，照順序點真的會清空")
+
 	# 5. 第一次存夠金幣買家具提示
 	var st_buy := SaveStore.new()
 	st_buy.mark_cleared("a", 1, 3)

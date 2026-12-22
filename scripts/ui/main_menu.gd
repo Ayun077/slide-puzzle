@@ -170,6 +170,9 @@ func _ready() -> void:
 			show_select(p)
 	else:
 		show_main()
+	if not Session.held_stickers.is_empty():  # 前幾關過關卡先收著的貼紙，現在貼出來
+		Ui.announce_stickers(self, Session.held_stickers)
+		Session.held_stickers = []
 	Account.changed.connect(_refresh_account_box)
 	Account.sign_in_result.connect(_on_sign_in_result)
 	Account.cloud_waiting.connect(_on_cloud_waiting)

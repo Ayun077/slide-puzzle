@@ -778,6 +778,7 @@ func auto_finish_order() -> Array[int]:
 	sim.num_colors = num_colors
 	sim.buffer_rule = buffer_rule
 	sim.pos = pos.duplicate()
+	sim._grid = _grid.duplicate()  # 2026-12-23：漏了這行，試算時找不到擋路的方塊，串滑出會無限迴圈、遊戲卡死（第 2 關就會）
 	sim.color = color.duplicate()
 	sim.dir = dir.duplicate()
 	sim.kind = kind.duplicate()
