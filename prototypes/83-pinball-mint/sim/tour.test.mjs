@@ -19,4 +19,15 @@ ok(load(0).save.tours.length === 0, '新玩家全部都會講');
 const old = load(15);
 ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.includes('home') && !old.save.tours.includes('upgrades'), '舊存檔：基本操作不重教，各分頁還是會講一次');
 for (const s of a.ARTIFACT_SETS) for (const p of s.pieces) { const b = a.STAGES[p.stageId].bills.at(-1); ok(p.minScore > b * 1.25 && p.minScore < b * 1.45, `${p.name}：帳單 ${b} → 要 ${p.minScore}`); }
+{ // 簽到不接在第一次的主頁導覽後面（2026-12-23）
+  const one = load(1), today = one.getTodayKey();
+  ok(one.loginBonusDue(), '隔天再來（或舊存檔）只過第 1 關，照樣簽到');
+  one.save.homeDay = today;
+  ok(!one.loginBonusDue(), '第一次回店面當天，過第 1 關先不跳簽到');
+  one.save.clearedStages = [0, 1];
+  ok(one.loginBonusDue(), '過第 2 關就可以簽到');
+  one.save.login = { d: today, n: 1 };
+  ok(!one.loginBonusDue(), '今天蓋過就不再跳');
+}
+ok(a.STORY_PROLOGUE.length <= 4 && a.STORY_PROLOGUE.every(l => l.zh && l.ja && l.en && l.zh.replace(/[「」]/g, '').length <= 32), '序章最多 4 頁、每頁 32 字內、三語齊全');
 process.exit(bad ? 1 : 0);
