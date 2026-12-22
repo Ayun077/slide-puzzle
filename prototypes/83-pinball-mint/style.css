@@ -1300,6 +1300,11 @@ html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-si
 .tour-overlay.hands-on .tour-title { margin-bottom: 0; }
 .tour-overlay.hands-on .tour-body { margin: 5px 0 0; }
 .tour-body:empty { display: none; }
+.cm-part { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.cm-part:empty { display: none; }
+.cm-part .part-demo { flex: none; width: 132px; height: 88px; background: #ecd9b0; border: 1.5px solid #241912; border-radius: 3px; }
+.cm-part b { display: block; font-family: var(--font-display); font-size: 18px; font-weight: 900; color: #a5332a; }
+.cm-part small { display: block; margin-top: 1px; font-size: 15px; font-weight: 700; line-height: 1.35; color: #241912; }
 .tour-top .coach-mini-btn.hidden { display: none; }
 .tour-top:has(.tour-tag:empty):has(.coach-mini-btn.hidden) { display: none; }
 .coach-masking .coach-banner { visibility: hidden; }
