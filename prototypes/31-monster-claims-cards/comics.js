@@ -43,7 +43,7 @@ const { K, Y, R, L, svg, wide, half, big, coin, burst, speed, floor, you, back, 
 // ---------- 開場：魔王為什麼雇用你 ----------
 const prologue = [
   { grid: 'g3', panels: [
-    { bg: 'red', cap: '勇者每天來魔王城練功。', art: at => svg(430, 230,
+    { bg: 'red', cap: '勇者每天來城外的地城練功。', art: at => svg(430, 230,
       `${speed(150, 250, [70, 100, 160, 190])}${at('hero', 'happy', -6, 46, 190)}${burst(232, 138, 1.5)}${at('slime', 'shock', 262, 30, 104)}${at('mimic', 'sad', 312, 112, 116)}`) },
     { bg: 'sun', say: [{ t: '我家又被拆了！', at: 'tl' }, { t: '好好好，我來想辦法。', at: 'br' }], art: at => svg(430, 230,
       `${at('skeleton', 'angry', 78, 66, 92)}${at('mimic', 'angry', -2, 112, 114)}${at('slime', 'sad', 98, 136, 92)}${at('king', 'nervous', 236, 4, 170)}`) },
