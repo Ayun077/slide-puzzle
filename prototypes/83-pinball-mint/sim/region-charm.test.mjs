@@ -30,8 +30,8 @@ ok(only('rg_ferry').currentWaveBill() === Math.round(bill * 0.95), `渡船牌：
   ok(y === x + 1, `花簪：開局花瓣 ${x} → ${y}`);
 }
 {
-  const nudgeLoss = id => { const api = only(id); api.launchFromPlunger(0.6); for (let i = 0; i < 90; i++) api.stepPhysics(1 / 60); const b = api.run.balls[0]; b.inPlay = true; const r = []; for (let k = 0; k < 2; k++) { b.val = 1000; b.nudgeN = 0; api.run.nudgeCd = 0; api.nudgeCabinet(1); r.push(b.val); } return r.join(); };
-  ok(nudgeLoss('') === '900,900' && nudgeLoss('rg_bell') === '1000,900', `遍路鈴：第一次不扣、第二次照扣（${nudgeLoss('rg_bell')}）`);
+  const a = only('').run.nudgesLeft, b = only('rg_bell').run.nudgesLeft;
+  ok(b === a + 1, `遍路鈴：每波拍台 ${a} → ${b}`);
 }
 {
   const api = only('rg_lava'), flags = []; api.run.dropsLeft = 3;
