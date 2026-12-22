@@ -60,17 +60,45 @@ const ROTATOR := [
 	".KWWWWWK.",
 	"..KKKKK..",
 ]
+## 炸彈（2026-12-23 放大：原本數字太小，手機上看不出還剩幾步）：一位數用小的、兩位數用寬的
 const BOMB := [
-	".......S..",
-	"......K...",
-	"...KKKK...",
-	"..KBBBBK..",
-	".KBWBBBBK.",
-	".KBBBBBBK.",
-	".KBBBBBBK.",
-	".KBBBBBBK.",
-	"..KBBBBK..",
-	"...KKKK...",
+	"......S..",
+	".....K...",
+	"..KKKKK..",
+	".KBBBBBK.",
+	"KBBBBBBBK",
+	"KBBBBBBBK",
+	"KBBBBBBBK",
+	"KBBBBBBBK",
+	"KBBBBBBBK",
+	".KBBBBBK.",
+	"..KKKKK..",
+]
+const BOMB_WIDE := [
+	".......S...",
+	"......K....",
+	"..KKKKKKK..",
+	".KBBBBBBBK.",
+	"KBBBBBBBBBK",
+	"KBBBBBBBBBK",
+	"KBBBBBBBBBK",
+	"KBBBBBBBBBK",
+	"KBBBBBBBBBK",
+	".KBBBBBBBK.",
+	"..KKKKKKK..",
+]
+## 炸彈上的數字：3×5 格，跟方塊用同樣大小的像素格
+const DIGITS := [
+	["###", "#.#", "#.#", "#.#", "###"],
+	[".#.", "##.", ".#.", ".#.", "###"],
+	["###", "..#", "###", "#..", "###"],
+	["###", "..#", "###", "..#", "###"],
+	["#.#", "#.#", "###", "..#", "..#"],
+	["###", "#..", "###", "..#", "###"],
+	["###", "#..", "###", "#.#", "###"],
+	["###", "..#", "..#", ".#.", ".#."],
+	["###", "#.#", "###", "#.#", "###"],
+	["###", "#.#", "###", "..#", "###"],
 ]
 const DROP := [
 	"..K..",
@@ -451,13 +479,12 @@ static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int, pal: Array[C
 		ABoard.Kind.BOMB:
 			var left := b.fuse_left(i)
 			var body := Color("#c8402e") if left <= 2 else Color("#2e2620")
-			var bo := o + Vector2(-2, -3) * px
-			_grid(ci, BOMB, bo, px, {"K": INK, "B": body, "W": Color(1, 1, 1, 0.45), "S": Color("#ffcf4a")})
-			var f: Font = load("res://scripts/ui/ui.gd").font()
-			var txt := str(maxi(0, left))
-			var fs := maxi(12, int(floorf(px * 5.0 / 12.0)) * 12)   # 像素字只有 12 的倍數才方正
-			var ctr := bo + Vector2(5, 6) * px
-			ci.draw_string(f, Vector2(ctr.x - px * 4, ctr.y + fs * 0.36), txt, HORIZONTAL_ALIGNMENT_CENTER, px * 8, fs, Color(1, 1, 1))
+			var txt := str(clampi(left, 0, 99))
+			var wide := txt.length() > 1
+			var bo := o + Vector2(-4 if wide else -3, -5) * px
+			_grid(ci, BOMB_WIDE if wide else BOMB, bo, px, {"K": INK, "B": body, "S": Color("#ffcf4a")})
+			for n in txt.length():
+				_grid(ci, DIGITS[int(txt[n])], bo + Vector2((2 if wide else 3) + n * 4, 4) * px, px, {"#": Color.WHITE})
 		ABoard.Kind.CHAMELEON:
 			var nxt := (b.current_color(i) + 1) % b.num_colors
 			var col2: Color = pal[nxt % pal.size()] if not pal.is_empty() else Color.WHITE
