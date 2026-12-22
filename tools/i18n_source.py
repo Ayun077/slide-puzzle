@@ -2099,6 +2099,82 @@ T = {
     "下山": ("Head down", "山を下りる", "Bajar"),
     "木匠的小方塊 %d／6": ("Carpenter's little blocks %d/6", "木工さんの小さなブロック %d／6", "Bloquecitos del carpintero %d/6"),
     "擺到營地了": ("Placed in your camp", "キャンプに飾ったよ", "Ya está en tu campamento"),
+    "菜圃": ("Garden", "はたけ", "Huerto"),
+    "菜圃作物": ("Garden crops", "はたけの作物", "Cultivos del huerto"),
+    "胡蘿蔔": ("Carrot", "にんじん", "Zanahoria"),
+    "番茄": ("Tomato", "トマト", "Tomate"),
+    "馬鈴薯": ("Potato", "じゃがいも", "Patata"),
+    "玉米": ("Corn", "とうもろこし", "Maíz"),
+    "南瓜": ("Pumpkin", "かぼちゃ", "Calabaza"),
+    "高麗菜": ("Cabbage", "キャベツ", "Repollo"),
+    "蔬菜濃湯": ("Vegetable soup", "やさいのスープ", "Sopa de verduras"),
+    "番茄燉魚": ("Tomato fish stew", "魚のトマト煮", "Guiso de pescado con tomate"),
+    "想要%s ×%d（菜圃種得到）": ("Wants %s ×%d (grow it in the garden)", "%s ×%dがほしい（はたけでとれる）", "Quiere %s ×%d (del huerto)"),
+    "還差 %d 個，菜圃種得到": ("%d more needed. Grow them in the garden", "あと%d個。はたけでとれる", "Faltan %d. Cultívalos en el huerto"),
+    "煮這道還差「%s」，菜圃種得到": ("You still need \"%s\". Grow it in the garden", "「%s」がたりない。はたけでとれる", "Falta \"%s\". Cultívalo en el huerto"),
+    "去菜圃": ("Go to garden", "はたけへ", "Ir al huerto"),
+    "作物：菜圃種的": ("Crops: from the garden", "作物：はたけで育てる", "Cultivos: del huerto"),
+    "菜圃的%s可以收成了！": ("Ready to harvest: %s!", "はたけの%sが食べごろ！", "¡Listo para cosechar: %s!"),
+    "菜圃長高了一階": ("Your garden grew a little", "はたけが少し育った", "Tu huerto creció un poco"),
+    "種下去，每過一關長一階": ("Plant it. Each level cleared grows it one step", "植えると、1面クリアごとに育つ", "Siembra: crece un paso por nivel superado"),
+    "種下去，每過一關長一階。": ("Plant it. Each level cleared grows it one step.", "植えると、1面クリアごとに育つ。", "Siembra: crece un paso por nivel superado."),
+    "木牌全亮就能收成，放著不會壞": ("All lights on: harvest. It never spoils", "ふだがぜんぶ光ったら収穫。くさらない", "Con todo encendido, cosecha. No se estropea"),
+    "拿去煮料理、交給訪客": ("Cook it or give it to visitors", "料理に使ったり、お客さんにあげたり", "Cocínalo o dáselo a los visitantes"),
+    "每收成 3 次挖到一條蚯蚓": ("Every 3 harvests you dig up a worm", "3回収穫するとミミズが1匹", "Cada 3 cosechas sale una lombriz"),
+    "去過關": ("Play a level", "ステージへ", "Jugar un nivel"),
+    "再過 %d 關就能收成": ("Ready in %d more levels", "あと%d面で収穫", "Listo en %d niveles más"),
+    "挖到一條蚯蚓！": ("You dug up a worm!", "ミミズを見つけた！", "¡Encontraste una lombriz!"),
+    "銀魚": ("Icefish", "シラウオ", "Pez de hielo"),
+    "狗魚": ("Pike", "カワカマス", "Lucio"),
+    "太陽魚": ("Sunfish", "サンフィッシュ", "Pez sol"),
+    "虹鱒": ("Rainbow trout", "ニジマス", "Trucha arcoíris"),
+    "點一個魚影，把線拋過去": ("Tap a shadow to cast there", "魚の影をタップしてなげる", "Toca una sombra para lanzar"),
+    "不釣了": ("Leave", "やめる", "Salir"),
+    "點魚影拋竿，浮標沉下去就拉。": ("Tap a shadow to cast, then pull when the bobber sinks.", "影をタップしてなげ、ウキが沈んだら引く。", "Toca una sombra y tira cuando el flotador se hunda."),
+    "點空地，再挑一包種子種下去。\n每過一關，種下去的都會長一階，每日挑戰也算；木牌的格子全亮就熟了，點一下收成。\n不用澆水，放著也不會壞掉。\n收成可以煮料理、交給訪客，也能當魚餌引來某種魚。\n從第二區起，打倒頭目會拿到新種子。": ("Tap an empty bed, then pick a seed packet.\nEach level you clear grows every plant one step, and the Daily Challenge counts too. When all the lights on the sign are on, tap to harvest.\nNo watering, and nothing ever spoils.\nCook the crops, give them to visitors, or use them as bait for a certain fish.\nFrom the second region on, beating a boss earns new seeds.", "空いた畑をタップして、種の袋を選ぶ。\n1面クリアするたびに、ぜんぶの作物が育つ。デイリーチャレンジもかぞえる。ふだがぜんぶ光ったら、タップして収穫。\n水やりはいらないし、くさることもない。\n作物は料理に使ったり、お客さんにあげたり、エサにして決まった魚をよんだりできる。\n2つ目のエリアからは、ボスをたおすと新しい種がもらえる。", "Toca un bancal vacío y elige un sobre de semillas.\nCada nivel superado hace crecer todas las plantas un paso, y el desafío diario también cuenta. Cuando el cartel esté todo encendido, toca para cosechar.\nNo hace falta regar y nada se estropea.\nCocina la cosecha, dásela a los visitantes o úsala como cebo para cierto pez.\nDesde la segunda región, vencer a un jefe da semillas nuevas."),
+    "每天可以免費釣 5 次。\n水裡有三個魚影，點一個拋竿；影子越大魚越大，不會動的可能是雜物，也可能是寶物。\n船屋和湖邊有只在那裡出現的魚。\n浮標沉下去時拉竿，再在指針停在綠色區域時收線。\n越稀有的魚，綠色區域越窄；還有只能用釣的稀有家具。": ("You can fish 5 times a day for free.\nThree shadows swim in the water; tap one to cast. Bigger shadows are bigger fish. One that never moves may be junk, or treasure.\nThe boathouse and the lakeside have fish found nowhere else.\nPull when the bobber sinks, then reel in when the marker is in the green zone.\nRarer fish have a narrower green zone. Some rare furniture can only be fished up.", "1日5回まで無料で釣れる。\n水の中に影が3つ。タップしてなげよう。大きい影ほど大きい魚。動かない影は、ガラクタかもしれないし、宝物かもしれない。\n船の家と湖のほとりには、そこにしかいない魚がいる。\nウキが沈んだら引いて、針が緑のところに来たら巻く。\nめずらしい魚ほど緑がせまい。釣りでしか手に入らない家具もある。", "Puedes pescar 5 veces al día gratis.\nHay tres sombras en el agua; toca una para lanzar. Cuanto más grande la sombra, más grande el pez. Si no se mueve, puede ser basura o un tesoro.\nLa casa flotante y la orilla del lago tienen peces únicos.\nTira cuando el flotador se hunda y recoge cuando la aguja esté en la zona verde.\nLos peces raros tienen una zona verde más estrecha. Algunos muebles raros solo se consiguen pescando."),
+    "向日葵": ("Sunflower", "ひまわり", "Girasol"),
+    "甜椒": ("Bell pepper", "パプリカ", "Pimiento"),
+    "鳳梨": ("Pineapple", "パイナップル", "Piña"),
+    "藍莓": ("Blueberry", "ブルーベリー", "Arándano"),
+    "茄子": ("Eggplant", "なす", "Berenjena"),
+    "葡萄": ("Grapes", "ぶどう", "Uvas"),
+    "楊桃": ("Star fruit", "スターフルーツ", "Carambola"),
+    "草莓鬆餅": ("Strawberry pancakes", "いちごのパンケーキ", "Tortitas con fresas"),
+    "玉米濃湯": ("Corn soup", "コーンスープ", "Sopa de maíz"),
+    "高麗菜魚捲": ("Cabbage fish roll", "魚のロールキャベツ", "Rollito de repollo y pescado"),
+    "南瓜派": ("Pumpkin pie", "パンプキンパイ", "Tarta de calabaza"),
+    "用作物引來一種魚": ("Use a crop to lure a fish", "作物で決まった魚をよぶ", "Usa un cultivo para atraer un pez"),
+    "拿去煮料理、交給訪客、當魚餌": ("Cook it, give it to visitors, or use it as bait", "料理に、お客さんに、魚のエサに", "Cocínalo, regálalo o úsalo de cebo"),
+    "第二區起，打倒頭目拿新種子": ("From region 2, bosses give new seeds", "2つ目のエリアから、ボスが新しい種をくれる", "Desde la región 2, los jefes dan semillas"),
+    "拿到新種子：%s！": ("New seeds: %s!", "新しい種：%s！", "¡Semillas nuevas: %s!"),
+    "葵花籽烤魚": ("Sunflower seed fish", "ひまわりの種焼き魚", "Pescado con pipas"),
+    "甜椒烤蔬菜": ("Roasted peppers", "パプリカの野菜焼き", "Pimientos asados"),
+    "西瓜冰沙": ("Watermelon slush", "すいかのフローズン", "Granizado de sandía"),
+    "鳳梨酥": ("Pineapple cake", "パイナップルケーキ", "Pastelito de piña"),
+    "藍莓果醬": ("Blueberry jam", "ブルーベリージャム", "Mermelada de arándano"),
+    "番茄燉茄子": ("Tomato eggplant stew", "なすのトマト煮", "Guiso de berenjena"),
+    "葡萄汁": ("Grape juice", "ぶどうジュース", "Zumo de uva"),
+    "星星水果盤": ("Star fruit platter", "星のフルーツ皿", "Fuente de frutas estrella"),
+    "收起來": ("Put away", "しまう", "Guardar"),
+    "擺出來": ("Put out", "かざる", "Sacar"),
+    "淡色的是收起來的家具。": ("Faded items are put away.", "うすい色はしまった家具です。", "Los tenues están guardados."),
+    "搬回去": ("Send back", "もどす", "Devolver"),
+    "這裡放滿了": ("No room left here", "ここはいっぱいです", "No queda sitio aquí"),
+    "淡色的收藏可以搬過來。": ("Faded collectibles can move here.", "うすい色の品はここに運べます。", "Los tenues se pueden traer aquí."),
+    "點點看家具，每件都有反應！": ("Tap the furniture. Everything reacts!", "家具をタップしてみて。どれも動くよ！", "¡Toca los muebles, todos reaccionan!"),
+    "有星星的家具，每天有小驚喜": ("Furniture with a star has a small daily surprise", "星つきの家具には、毎日小さなごほうび", "Los muebles con estrella dan una sorpresa diaria"),
+    "收下": ("Take it", "受け取る", "Aceptar"),
+    "看到流星了！金幣 +%d": ("A shooting star! Coins +%d", "流れ星だ！コイン +%d", "¡Una estrella fugaz! Monedas +%d"),
+    "許願井送你金幣 +%d": ("The wishing well gave you coins +%d", "願いの井戸からコイン +%d", "El pozo te da monedas +%d"),
+    "我划船出門旅行，第二天就把地圖弄濕了。": ("I set off on a boat trip. By day two my map was soaked.", "ボートで旅に出たら、二日目に地図をぬらしてしまった。", "Salí de viaje en barca y al segundo día mojé el mapa."),
+    "有隻海鷗偷吃我的麵包。我追了半小時，牠又飛回來吃第二塊。": ("A seagull stole my bread. I chased it for half an hour, then it came back for a second piece.", "カモメにパンを取られた。三十分追いかけたら、もどってきて二つ目も食べた。", "Una gaviota me robó el pan. La perseguí media hora y volvió a por otro trozo."),
+    "今天下了一整天的雨。我拿鍋子接水，煮了一碗很淡的湯。": ("It rained all day. I caught water in a pot and made a very thin soup.", "一日中雨だった。なべに水をためて、うすいスープを作った。", "Llovió todo el día. Junté agua en una olla e hice una sopa muy sosa."),
+    "晚上看到岸邊有營火，不知道是不是你的。看起來好暖。": ("I saw a campfire on the shore tonight. Was it yours? It looked so warm.", "夜、岸にたき火が見えた。きみのかな。とても暖かそうだった。", "Anoche vi una fogata en la orilla. ¿Era tuya? Parecía muy cálida."),
+    "船底破了一個洞，我拿襪子塞住了。現在只剩一隻襪子。": ("The boat got a hole, so I plugged it with a sock. Now I have one sock left.", "船の底に穴があいたので、くつ下でふさいだ。くつ下はあと一つ。", "La barca tenía un agujero y lo tapé con un calcetín. Ya solo me queda uno."),
+    "我釣到一條好大的魚。我們對看了很久，最後我放牠走了。": ("I caught a huge fish. We stared at each other for a long time, then I let it go.", "とても大きな魚が釣れた。長いこと見つめ合って、にがしてあげた。", "Pesqué un pez enorme. Nos miramos un buen rato y al final lo solté."),
+    "地圖乾了，原來我一直划錯方向，難怪越划越遠。": ("The map dried. I had been rowing the wrong way all along. No wonder it got farther!", "地図がかわいた。ずっと逆にこいでいたらしい。遠くなるわけだ。", "El mapa se secó. Remaba en dirección contraria, por eso estaba cada vez más lejos."),
+    "我到家了。那隻海鷗也跟來了，現在住在我家屋頂。": ("I'm home. That seagull came along too. It lives on my roof now.", "家に着いた。あのカモメもついてきて、今はうちの屋根に住んでいる。", "Ya estoy en casa. La gaviota también vino y ahora vive en mi tejado."),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
@@ -2106,6 +2182,11 @@ LANGS = {"en": 0, "ja": 1, "es": 2}
 if __name__ == "__main__":
     out = pathlib.Path(__file__).resolve().parent.parent / "i18n"
     out.mkdir(exist_ok=True)
+    # 2026-12-23：有人把新句子只寫進 json、沒寫進這裡，重產就會被刪掉 → 先檢查，確定要刪才加 --prune
+    if (out / "en.json").exists() and "--prune" not in sys.argv:
+        gone = [k for k in json.loads((out / "en.json").read_text(encoding="utf-8")) if k not in T]
+        if gone:
+            sys.exit("停止：這 %d 句只在 i18n/*.json、不在這個檔，重產會被刪掉。補進來，或確定不要就加 --prune：\n%s" % (len(gone), "\n".join(repr(k) for k in gone)))
     for code, idx in LANGS.items():
         data = {k: v[idx] for k, v in T.items()}
         (out / f"{code}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -2124,7 +2205,20 @@ if __name__ == "__main__":
         print("沒有安裝 OpenCC，略過簡體中文（i18n/cn.json 維持原樣）")
     else:
         cc = OpenCC("tw2sp")
-        fix = {}  # 自動轉換不理想的詞可以在這裡手動指定：繁中原文 → 簡中
+        fix = {  # 自動轉換不理想的詞（或簡中字型缺字）在這裡手動指定：繁中原文 → 簡中
+            "高麗菜": "卷心菜",
+            "蔬菜濃湯": "蔬菜汤",
+            "番茄燉魚": "番茄煮鱼",
+            "點一個魚影，把線拋過去": "点一个鱼影下竿",
+            "點魚影拋竿，浮標沉下去就拉。": "点鱼影下竿，浮标沉下去就拉。",
+            "每天可以免費釣 5 次。\n水裡有三個魚影，點一個拋竿；影子越大魚越大，不會動的可能是雜物，也可能是寶物。\n船屋和湖邊有只在那裡出現的魚。\n浮標沉下去時拉竿，再在指針停在綠色區域時收線。\n越稀有的魚，綠色區域越窄；還有只能用釣的稀有家具。": "每天可以免费钓 5 次。\n水里有三个鱼影，点一个下竿；影子越大鱼越大，不会动的可能是杂物，也可能是宝物。\n船屋和湖边有只在那里出现的鱼。\n浮标沉下去时拉竿，再在指针停在绿色区域时收线。\n越稀有的鱼，绿色区域越窄；还有只能用钓的稀有家具。",
+            "鳳梨": "菠萝",
+            "玉米濃湯": "玉米汤",
+            "高麗菜魚捲": "卷心菜鱼卷",
+            "番茄燉茄子": "番茄煮茄子",
+            "有隻海鷗偷吃我的麵包。我追了半小時，牠又飛回來吃第二塊。": "有只海鸥偷吃我的面包。我追了半小时，它又飞回来吃第二块。",
+            "我釣到一條好大的魚。我們對看了很久，最後我放牠走了。": "我钓到一条好大的鱼。我们对看了很久，最后我放它走了。",
+        }
         data = {k: fix.get(k, cc.convert(k)) for k in T}
         (out / "cn.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"已產生簡體中文 {len(data)} 個字串")
