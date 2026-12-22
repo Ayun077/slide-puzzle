@@ -1,4 +1,4 @@
-// 三派：補給固定留一張相配的、核心越多越強、名台不受影響
+// 流派：補給固定留一張相配的、核心越多越強、名台不受影響
 // 用法：node sim/sect.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -53,6 +53,39 @@ ok(wk[1] === 0 && wk[0] < 250, `名台：照舊只領原額（$${wk[0]}）`);
   ok(/1\.65/.test(a.draftFace({ kind: 'part', key: 'mult', sect: 'mult' })[1]), '太鼓卡寫出第 3 面 x1.65');
   const any = new Proxy(() => any, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : any), set: () => true, apply: () => any });
   for (const id in a.SECTS) for (const t of [0.2, 0.5, 1.1, 1.6, 2]) a.drawSectDemo(any, id, a.SECTS[id].core[0], t);
+}
+// 新三派：提燈一起亮、兩支神籤沒有凶、銅鑼越多全場加越多；名台照舊
+function hit(type, n, mode = 'campaign', before = () => {}) {
+  const r = go(10, mode), e = r.pegs.filter(p => p.type === 'empty').slice(0, n);
+  e.forEach(p => { p.type = type; p.level = 1; p.hits = 0; p.charge = 0; });
+  before(e);
+  r.dropsLeft = 5; r.balls = []; a.launchFromPlunger(0.6);
+  const b = r.balls[0], p = e[0];
+  r.balls.length = 1;
+  Object.assign(b, { inPlay: true, x: p.x, y: p.y - p.r - b.r + 2, vx: 0, vy: 60, val: 100 });
+  a.stepPhysics(1 / 120);
+  return { e, b, hit: !!(b.pegHits && b.pegHits[p.id]) };
+}
+{
+  const l = hit('lantern', 3), lw = hit('lantern', 3, 'weekly');
+  ok(l.hit && l.e.every(p => p.charge === 6), '提燈：撞一盞，三盞一起變亮');
+  ok(lw.hit && lw.e.filter(p => p.charge > 0).length === 1, '名台：只亮撞到的那盞');
+  const one = hit('gong', 1, 'campaign', e => { e[0].hits = 3; }), three = hit('gong', 3, 'campaign', e => { e[0].hits = 3; }), gw = hit('gong', 3, 'weekly', e => { e[0].hits = 3; });
+  ok(one.b.val === 115 && three.b.val === 145 && gw.b.val === 115, `銅鑼：1 面 +15、3 面 +45、名台照舊 +15（${one.b.val}、${three.b.val}、${gw.b.val}）`);
+  let bad1 = 0, bad2 = 0;
+  for (let i = 0; i < 80; i++) { if (hit('omikuji', 1).b.val < 100) bad1++; if (hit('omikuji', 2).b.val < 100) bad2++; }
+  ok(bad1 > 0 && bad2 === 0, `神籤：1 支會抽到凶（80 次 ${bad1} 次），2 支不會`);
+  ok(a.sectNum('mult', 3) === 'x3.7' && a.sectNum('omikuji', 2) === '38%' && a.sectNum('gong', 3) === '+$45', '說明頁的數字跟規則一致');
+  ok(Object.keys(a.SECTS).every(id => a.SECT_HOW[id] && a.SECT_NAME[id]), '每一派都有說明和牌子');
+}
+{ // 補給卡挑來的零件不再掛紙條重講
+  a.save.clearedStages = [0, 1]; a.save.tours = [];
+  go(1);
+  const before = a.partIsNew('fan');
+  a.applyDraftPick({ kind: 'part', key: 'fan', amt: 2 });
+  ok(before && !a.partIsNew('fan') && a.partIsNew('gong'), '補給卡挑過的算介紹過，不再掛紙條；沒拿過的照舊');
+  a.save.clearedStages = [...Array(29).keys()];
+  ok(!/pendingLoaner/.test(readFileSync(new URL('game.js', R), 'utf8')), '借珠已拿掉');
 }
 go(0, 'weekly');
 ok(a.run.week && a.buildDraftPicks().every(p => !p.sect) && a.mulStep({ mulHits: { 1: 1, 2: 1 } }, 1.45) === 1.45, '名台：沒有掛牌、太鼓不加成');

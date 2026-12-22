@@ -15,6 +15,7 @@ const load = (n, extra = {}) => loadShowaHeadless(GAME, HTML, { save: { tutorial
 const a = load(0);
 console.log(`   ${a.ACH_CHAINS.length} 種、共 ${a.ACH_TOTAL} 級、總金錠 ${a.ACH_CHAINS.reduce((s, c) => s + c.tiers.reduce((x, t) => x + t[1], 0), 0)}`);
 check(a.ACH_CHAINS.length === 20, '20 種成就');
+check(a.ACH_RACKS.flatMap(r => r[1]).sort().join() === a.ACH_CHAINS.map(c => c.id).sort().join() && a.ACH_CHAINS.every(c => a.ACH_TAG[c.id]), '木札牆：每種成就剛好掛一塊');
 check(a.ACH_CHAINS.every(c => c.tiers.every((t, i) => !i || (t[0] > c.tiers[i - 1][0] && t[1] > c.tiers[i - 1][1]))), '每種的目標與金錠都越後面越高');
 const ids = a.ACH_CHAINS.flatMap(c => c.tiers.map(t => t[2] || `${c.id}:${t[0]}`));
 check(new Set(ids).size === ids.length, '每一級的 id 不重複');
