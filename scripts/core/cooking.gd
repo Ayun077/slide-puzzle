@@ -6,7 +6,7 @@ extends RefCounted
 const Fishing = preload("res://scripts/core/fishing.gd")
 
 ## 可以當食材的魚（小魚、雜物、金魚、錦鯉、鮭魚不算：金魚和鮭魚做成標本，錦鯉太漂亮捨不得吃）
-const FISH := ["crucian", "shrimp", "trout", "crab", "catfish", "carp", "sakura_trout", "ayu", "bass", "smelt"]
+const FISH := ["crucian", "shrimp", "trout", "crab", "catfish", "carp", "sakura_trout", "ayu", "bass", "smelt", "icefish", "sunfish", "pike", "rainbow"]
 
 ## price 只用來決定稀有度（料理不能交易）
 const RECIPES := [

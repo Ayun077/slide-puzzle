@@ -1266,6 +1266,34 @@ func _test_fishing_night() -> void:
 		for k in F.PER_DAY:
 			season_seen[String(F.pick(dd2, k)["id"])] = true
 	check(season_seen.has("sakura_trout") or season_seen.has("smelt"), "季節魚真的釣得到")
+	# 2026-12-22 地點與魚影
+	var spot_seen := {"pond": {}, "boat": {}, "lake": {}}
+	var shadow_ok := true
+	var rare_shadow := 0
+	var rare_pick := 0
+	for day in 120:
+		var dd3 := "2027-%02d-%02d" % [day / 28 + 1, day % 28 + 1]
+		for k in F.PER_DAY:
+			for sp3 in F.SPOTS:
+				var trio := F.shadows(dd3, k, false, "", sp3)
+				var ids := {}
+				for c in trio:
+					ids[String(c["id"])] = true
+					spot_seen[sp3][String(c["id"])] = true
+				shadow_ok = shadow_ok and ids.size() == F.SHADOWS and ids.has(String(F.pick(dd3, k, false, "", sp3)["id"]))
+				rare_shadow += int(ids.has("rare"))
+				rare_pick += int(F.pick(dd3, k, false, "", sp3)["id"] == "rare")
+	check(shadow_ok, "三個魚影不重複，其中一個是原本會抽到的")
+	check(rare_shadow == rare_pick, "有魚影之後，稀有家具出現的機率沒有變")
+	check(spot_seen["boat"].has("pike") and spot_seen["boat"].has("icefish") and spot_seen["lake"].has("rainbow") and spot_seen["lake"].has("sunfish"), "船屋、湖邊有自己的魚")
+	check(not spot_seen["pond"].has("pike") and not spot_seen["pond"].has("rainbow") and not spot_seen["lake"].has("pike") and not spot_seen["boat"].has("rainbow"), "只在那個地點出現")
+	var pick_ok := true
+	for slot in F.SHADOWS:
+		var ss := SaveStore.new()
+		var want3: Dictionary = F.shadows("2026-10-02", 0, false, "", "lake")[slot]
+		var got3 := F.cast(ss, "2026-10-02", true, "", "lake", slot)
+		pick_ok = pick_ok and (want3["id"] == got3["id"] or want3["id"] == "rare") and is_equal_approx(float(F.cast_params("2026-10-02", 0, false, "", "lake", slot)["width"]), float(want3["zone"]))
+	check(pick_ok, "選哪個魚影就釣到哪條")
 	check(N.is_night(18) and N.is_night(2) and not N.is_night(12) and not N.is_night(6), "晚上 6 點～早上 6 點開放")
 	check(N.night_key("2026-11-24", 2) == "2026-11-23" and N.night_key("2026-11-23", 20) == "2026-11-23", "凌晨算前一晚")
 	check(N.pick_level("2026-11-23", []) == 0 and N.pick_level("2026-11-23", [3, 1, 2]) == N.pick_level("2026-11-23", [1, 2, 3]), "從已過關卡挑，順序不影響")

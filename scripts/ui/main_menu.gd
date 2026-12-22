@@ -566,7 +566,7 @@ func show_cabin(area: String = "") -> void:
 			act_specs.append([nl, forest.start_night, Ui.PANEL])
 	if _cabin_area in ["out", "boat", "lake"] and (st.owns("pond") or _cabin_area != "out"):
 		var Fishing = load("res://scripts/core/fishing.gd")
-		act_specs.append([tr("釣魚 %d") % Fishing.left(st, SaveData.today()), forest.start_fishing, Ui.PANEL])
+		act_specs.append([tr("釣魚 %d") % Fishing.left(st, SaveData.today()), forest.start_fishing.bind("pond" if _cabin_area == "out" else _cabin_area), Ui.PANEL])
 	if st.owns("musicbox"):
 		act_specs.append([tr("音樂盒"), forest.show_music, Ui.PANEL])
 	act_specs.append([tr("拍照"), func(): forest.take_photo(_room), Ui.PANEL])

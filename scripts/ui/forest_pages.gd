@@ -888,8 +888,13 @@ func show_music() -> void:
 
 # ---------- 釣魚 ----------
 
-func start_fishing() -> void:
-	if m.help_gate("fishing", start_fishing):  # 第一次釣魚先看說明，按「知道了」才開始（2026-11-30）
+## 在哪裡釣：營地的池塘、船屋、湖邊（各有自己的魚）
+var _spot := "pond"
+
+
+func start_fishing(spot: String = "pond") -> void:
+	_spot = spot
+	if m.help_gate("fishing", start_fishing.bind(spot)):  # 第一次釣魚先看說明，按「知道了」才開始（2026-11-30）
 		return
 	var Fishing = load("res://scripts/core/fishing.gd")
 	var has_bait := false
@@ -923,7 +928,7 @@ func _watch_fish_ad() -> void:
 		if load("res://scripts/core/ad_rules.gd").use_bonus(SaveData.store, today(), "fish"):
 			SaveData.save_data()
 			Ui.toast(m, tr("多了 %d 次釣魚機會！") % int(load("res://scripts/core/ad_rules.gd").FISH_BONUS))
-			start_fishing())
+			start_fishing(_spot))
 
 
 ## 有魚餌時先選：用免費次數，或用哪一種魚餌（越稀有越容易釣到好東西）
@@ -956,6 +961,7 @@ func _cast_with(bait: String) -> void:
 	_close()
 	var g: Control = load("res://scripts/ui/fishing_game.gd").new()
 	g.bait = bait
+	g.spot = _spot
 	g.date = today()
 	g.finished.connect(func():
 		m.back_from_camp("")

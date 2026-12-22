@@ -1,6 +1,7 @@
 extends Control
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
 ## 釣魚小遊戲（全螢幕遮罩）：
+## 0. 水裡有三個魚影，點一個把線拋過去（2026-12-22；大小看得出來，不會動的是雜物或寶物）
 ## 1. 拋竿後等浮標下沉（咬鉤）→ 2. 時機條上的指針來回跑，停在綠色區域時按「收線」→ 3. 看釣到什麼。
 ## 咬鉤後 1.2 秒內沒按就跑掉；釣到什麼由 Fishing.cast（日期＋第幾竿當種子）決定。
 
@@ -11,6 +12,10 @@ const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 signal finished
 
 var date := ""
+var spot := "pond"  # 在哪裡釣：pond / boat / lake
+var _slot := -1     # 選了第幾個魚影
+var _shadows: Array = []
+var _bob_at := Vector2i(-1, -1)  # 浮標落在選到的魚影旁邊
 var bait := ""  # 空字串 = 用今天的免費次數
 ## 森林探險的「溪邊」小遊戲（2026-11-24）：不用今天的次數、不給金幣和魚，改成依釣到的東西給果子（reward）。
 ## 此時 date 放的是這一趟地圖的種子＋層數
@@ -18,7 +23,7 @@ var expedition := false
 var reward := 0
 const EXP_BERRIES := {"minnow": 2, "boot": 1, "trout": 3, "carp": 4, "goldfish": 6, "rare": 5, "salmon": 5}
 var _params := {}
-var _state := "wait"    # wait / bite / reel / done
+var _state := "wait"    # choose / wait / bite / reel / done
 var _t := 0.0
 var _bite_t := 0.0
 var _marker := 0.0
@@ -76,12 +81,79 @@ func _ready() -> void:
 	if expedition:
 		_params = Fishing.cast_params(date, 0)
 		return
-	var n := Fishing.bait_index(SaveData.store, date) if bait != "" else int(Fishing.state(SaveData.store, date)["count"])
-	_params = Fishing.cast_params(date, n, Fishing.has_salmon(SaveData.store), bait)
+	if PixelUi.on():
+		_state = "choose"
+		_shadows = Fishing.shadows(date, _cast_no(), Fishing.has_salmon(SaveData.store), bait, spot)
+		_msg.text = tr("點一個魚影，把線拋過去")
+		_btn.text = tr("不釣了")
+		_scene.gui_input.connect(_scene_input)
+		return
+	_params = Fishing.cast_params(date, _cast_no(), Fishing.has_salmon(SaveData.store), bait, spot)
+
+
+## 這是今天的第幾竿（抽魚的種子）
+func _cast_no() -> int:
+	return Fishing.bait_index(SaveData.store, date) if bait != "" else int(Fishing.state(SaveData.store, date)["count"])
+
+
+func _scene_input(e: InputEvent) -> void:
+	if _state != "choose" or not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var best := -1
+	var near := 26.0
+	for k in _shadows.size():
+		var d: float = (_shadow_pos(k) - e.position / PX_U).length()
+		if d < near:
+			near = d
+			best = k
+	if best >= 0:
+		choose(best)
+
+
+## 選好魚影：浮標落在牠前面，開始等牠咬
+func choose(k: int) -> void:
+	_bob_at = Vector2i(_shadow_pos(k)) + Vector2i(-6, -7)
+	_slot = k
+	_params = Fishing.cast_params(date, _cast_no(), Fishing.has_salmon(SaveData.store), bait, spot, k)
+	_state = "wait"
+	_t = 0.0
+	_msg.text = tr("等浮標沉下去……")
+	_btn.text = tr("拉竿！")
+	Sfx.play("fish_splash")
+
+
+## 三個魚影各在水裡的一塊地方來回游（格子座標）；雜物和寶物不會動
+func _shadow_pos(k: int) -> Vector2:
+	var gw := _scene.size.x / PX_U
+	var gh := _scene.size.y / PX_U
+	var home: Vector2 = [Vector2(0.56, 0.5), Vector2(0.82, 0.41), Vector2(0.7, 0.7)][k] * Vector2(gw, gh)
+	if String(_shadows[k]["id"]) in Fishing.STILL:
+		return home
+	var ph := _swim * (0.5 + k * 0.13) + k * 2.1
+	return home + Vector2(sin(ph) * gw * 0.08, sin(ph * 2.0) * gh * 0.02)
+
+
+var _swim := 0.0
+
+
+## 一條魚影：size 0 小、1 中、2 大；still = 不會動的東西（沒有尾巴）
+func _shadow_px(c: Control, at: Vector2, size: int, dir: float, still: bool, alpha: float = 1.0) -> void:
+	var col := Color(0.08, 0.2, 0.32, 0.42 * alpha)
+	var half: int = [5, 8, 13][size]
+	var tall: int = [1, 2, 3][size]
+	for ry in range(-tall, tall + 1):
+		var hw := half - (0 if still and absi(ry) < tall else int(half * 0.62 * ry * ry / float(tall * tall)))
+		_cell(c, at.x - hw, at.y + ry, hw * 2 + 1, 1, col)
+	if not still:
+		var wag := int(round(sin(_swim * 7.0)))
+		var tx := at.x - dir * (half - 1)
+		for k in range(1, tall + 2):
+			_cell(c, tx - dir * k, at.y - k + wag, 1, k * 2 + 1, col)
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_swim += delta
 	match _state:
 		"wait":
 			if _t >= float(_params["wait"]):
@@ -102,6 +174,9 @@ func _process(delta: float) -> void:
 
 func _on_press() -> void:
 	match _state:
+		"choose":  # 還沒拋竿，不算次數
+			finished.emit()
+			queue_free()
 		"wait":
 			_finish(false, tr("太早拉竿，魚被嚇跑了"))
 		"bite":
@@ -139,7 +214,7 @@ func _finish(success: bool, why: String) -> void:
 		Sfx.play("fish_splash")
 		Sfx.play("win")
 		return
-	var r := Fishing.cast(SaveData.store, date, success, bait)
+	var r := Fishing.cast(SaveData.store, date, success, bait, spot, _slot)
 	SaveData.save_data()
 	_btn.text = tr("好")
 	_btn.remove_theme_color_override("font_color")
@@ -249,7 +324,8 @@ static func _layout(gw: int, gh: int) -> Dictionary:
 	}
 
 
-static func _bg_img(w: int, h: int) -> Image:
+## 三個地點同一片湖水：池塘有睡蓮和蘆葦，船屋對面停一條小船，湖邊看得到高高的雪山
+static func _bg_img(w: int, h: int, spot: String = "pond") -> Image:
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var bayer := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 	var L := _layout(w, h)
@@ -284,6 +360,14 @@ static func _bg_img(w: int, h: int) -> Image:
 			var hw := cl.z - absi(y + 1) * 2
 			for x in range(-hw, hw + 1):
 				put.call(cl.x + x, cl.y + y, Color.WHITE if y < 1 else Color("#d4ecf7"))
+	if spot == "lake":  # 湖邊：後面一座大雪山
+		var peak := Vector2i(int(w * 0.44), maxi(4, wy - 46))
+		for y in range(peak.y, wy):
+			var hw := int((y - peak.y) * 1.15) + (y * 7 % 3)
+			for xx in range(peak.x - hw, peak.x + hw + 1):
+				var snow := y - peak.y < 13 + (xx * 5 % 7)
+				var lit := xx < peak.x + (y * 3 % 5)
+				put.call(xx, y, (Color("#f7fbfd") if lit else Color("#cfe0ea")) if snow else (Color("#8fb0c2") if lit else Color("#7897ac")))
 	# 遠山兩層
 	for layer in 2:
 		var col: Color = Color("#a9cfd6") if layer == 0 else Color("#86b8b0")
@@ -317,7 +401,7 @@ static func _bg_img(w: int, h: int) -> Image:
 		put.call(xx, wy, Color("#cdebf6"))  # 水平線亮線
 	# 睡蓮（右邊水面），一朵粉紅花
 	var lily_pal := {"G": Color("#5fa046"), "g": Color("#3f7a34")}
-	for lp: Vector2i in [Vector2i(int(w * 0.80), int(h * 0.50)), Vector2i(int(w * 0.90), int(h * 0.62)), Vector2i(int(w * 0.70), int(h * 0.80))]:
+	for lp: Vector2i in ([Vector2i(int(w * 0.80), int(h * 0.50)), Vector2i(int(w * 0.90), int(h * 0.62)), Vector2i(int(w * 0.70), int(h * 0.80))] if spot == "pond" else []):
 		for ry in LILY.size():
 			var row: String = LILY[ry]
 			for rx in row.length():
@@ -325,10 +409,10 @@ static func _bg_img(w: int, h: int) -> Image:
 					put.call(lp.x + rx - 5, lp.y + ry - 3, lily_pal[row[rx]])
 		for rx in range(-4, 5):
 			put.call(lp.x + rx, lp.y + 3, Color("#2a5f7d"))  # 葉子下面的影子
-	for p: Vector2i in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+	for p: Vector2i in ([Vector2i(0, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)] if spot == "pond" else []):
 		put.call(int(w * 0.80) + 1 + p.x, int(h * 0.50) - 1 + p.y, Color("#f6a5c0") if p != Vector2i.ZERO else Color("#ffe27a"))
 	# 蘆葦（右下角）：細長的桿子、咖啡色的頂
-	for k in 9:
+	for k in (9 if spot == "pond" else 0):
 		var rx := w - 3 - k * 2 - (k * 3 % 2)
 		var top := h - 22 - (k * 7 % 12)
 		for y in range(top, h):
@@ -337,6 +421,14 @@ static func _bg_img(w: int, h: int) -> Image:
 			for y in range(top - 4, top):
 				put.call(rx, y, Color("#8a5a33"))
 				put.call(rx + 1, y, Color("#6e4529"))
+	if spot == "boat":  # 船屋：遠一點停著一條小木船
+		var bx := int(w * 0.16)
+		var by := wy + 15
+		for y in 6:
+			for xx in range(bx - 13 + y, bx + 14 - y):
+				put.call(xx, by + y, ink if y == 5 or xx == bx - 13 + y or xx == bx + 13 - y else (Color("#e0b47a") if y == 0 else Color("#b0713f") if y < 3 else Color("#8a5530")))
+		for xx in range(bx - 12, bx + 13):
+			put.call(xx, by + 6, Color("#3a7ba3"))
 	# 木頭碼頭（左下）：桌面亮邊、正面木板接縫、木樁插進水裡（水下那段比較暗）
 	var deck: int = L["deck"]
 	var de: int = L["dock_end"]
@@ -365,12 +457,14 @@ func _draw_scene_px() -> void:
 	var gh := int(c.size.y / PX_U)
 	if gw < 8 or gh < 8:
 		return
-	var key := "%d|%d" % [gw, gh]
+	var key := "%d|%d|%s" % [gw, gh, spot]
 	if not _bg_tex.has(key):
-		_bg_tex[key] = ImageTexture.create_from_image(_bg_img(gw, gh))
+		_bg_tex[key] = ImageTexture.create_from_image(_bg_img(gw, gh, spot))
 	c.draw_texture_rect(_bg_tex[key], Rect2(0, 0, gw * PX_U, gh * PX_U), false)
 	var L := _layout(gw, gh)
 	var wy: int = L["wy"]
+	if _bob_at.x >= 0:
+		L["bob"] = _bob_at
 	var ink := PixelUi.INK
 	# 水面反光：一小段一小段往右飄
 	for k in 12:
@@ -386,8 +480,28 @@ func _draw_scene_px() -> void:
 		bite_dip = 2 + int(round(sin(_bite_t * 30.0)))
 	elif _state == "reel":
 		bite_dip = 3
-	# 魚影：等待時從右下慢慢游向浮標，咬鉤／收線時在浮標下面打轉
-	if _state in ["wait", "bite", "reel"]:
+	# 魚影：先讓玩家選；選到的游向浮標、其他兩個散開
+	if not _shadows.is_empty() and _state in ["choose", "wait", "bite", "reel"]:
+		for k in _shadows.size():
+			var id := String(_shadows[k]["id"])
+			var still := id in Fishing.STILL
+			var at := _shadow_pos(k)
+			var fdir := 1.0 if cos(_swim * (0.5 + k * 0.13) + k * 2.1) >= 0.0 else -1.0
+			var alpha := 1.0
+			if _slot >= 0 and k != _slot:
+				alpha = clampf(1.0 - _t / 0.8, 0.0, 1.0) if _state == "wait" else 0.0
+				at.x += (1.0 - alpha) * 14.0
+			elif _slot >= 0:
+				var near := smoothstep(0.0, 1.0, clampf(_t / maxf(0.1, float(_params["wait"])), 0.0, 1.0)) if _state == "wait" else 1.0
+				at = at.lerp(Vector2(bob.x + (0 if still else 5), bob.y + 7), near)
+				fdir = -1.0
+				if _state != "wait":
+					at += Vector2(sin(_t * 6.0) * 2.0, cos(_t * 5.0))
+			if alpha > 0.0:
+				_shadow_px(c, at, Fishing.shadow_size(id), fdir, still, alpha)
+			if id == "rare" and alpha > 0.0 and fmod(_swim, 2.4) < 0.35:  # 寶物偶爾閃一下
+				_sprite(c, STAR, int(at.x) + 3, int(at.y) - 5, {"Y": Color("#ffe27a"), "W": Color.WHITE})
+	elif _state in ["wait", "bite", "reel"]:
 		var p := clampf(_t / maxf(0.1, float(_params.get("wait", 3.0))), 0.0, 1.0) if _state == "wait" else 1.0
 		p = p * p * (3.0 - 2.0 * p)
 		var start := Vector2(gw * 0.94, gh * 0.86)
@@ -421,7 +535,7 @@ func _draw_scene_px() -> void:
 	var hooked := _state == "done" and _caught != ""
 	if hooked:
 		_draw_catch_px(c, gw, gh, L, tip)
-	else:
+	elif _state != "choose":
 		var bc := Vector2i(bob.x, bob.y + bite_dip)
 		_cell_line(c, tip, Vector2i(bc.x, bc.y - 3), 1, Color(1, 1, 1, 0.85))
 		var pal := {"K": ink, "W": Color("#fffaf0"), "R": Color("#e5484d")}
@@ -604,9 +718,9 @@ const CATCH_PX := 8.0  # 預設戰利品放大倍數（實務依魚種大小分�
 
 
 static func _catch_px(id: String) -> float:
-	if id in ["minnow", "shrimp", "can", "smelt"]:
+	if id in ["minnow", "shrimp", "can", "smelt", "icefish"]:
 		return 6.0
-	if id in ["catfish", "carp", "salmon", "sakura_trout", "bass"]:
+	if id in ["catfish", "carp", "salmon", "sakura_trout", "bass", "pike", "rainbow"]:
 		return 10.0
 	if id in ["koi", "rare"]:
 		return 12.0

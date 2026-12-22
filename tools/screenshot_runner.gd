@@ -428,6 +428,7 @@ func _run_forest() -> void:
 	for ch in menu.get_children():
 		if ch.get_script() == preload("res://scripts/ui/fishing_game.gd"):
 			fg = ch
+	fg.choose(0)
 	fg._state = "reel"
 	await _frames(10)
 	await _shot("g2_fishing_reel")

@@ -7,10 +7,11 @@ const Ui = preload("res://scripts/ui/ui.gd")
 
 const FISH_COL := {"minnow": "#a0a8b3", "salmon": "#f08a6a", "trout": "#8dbf5a", "carp": "#c98a45", "goldfish": "#f2b13a",
 	"crucian": "#b8b08a", "shrimp": "#f0a080", "can": "#c3ccd4", "crab": "#c9622f", "catfish": "#6f6a5e", "koi": "#f4ece0",
-	"sakura_trout": "#f2a7c3", "ayu": "#b8b07a", "bass": "#9aa88a", "smelt": "#cfd8e0"}
+	"sakura_trout": "#f2a7c3", "ayu": "#b8b07a", "bass": "#9aa88a", "smelt": "#cfd8e0",
+	"icefish": "#dbe6ec", "pike": "#7d8f4e", "sunfish": "#4f9ab8", "rainbow": "#9fb4a8"}
 const DRAWN := ["resin", "spruce", "edelweiss", "star_sand", "specimen_goldfish", "specimen_salmon", "carved_bird",
 	"bait_common", "bait_rare", "bait_gold", "minnow", "trout", "carp", "goldfish", "salmon", "boot", "sound",
-	"crucian", "shrimp", "can", "crab", "catfish", "koi", "sakura_trout", "ayu", "bass", "smelt",
+	"crucian", "shrimp", "can", "crab", "catfish", "koi", "sakura_trout", "ayu", "bass", "smelt", "icefish", "pike", "sunfish", "rainbow",
 	"dish_skewer", "dish_smoked", "dish_soup", "dish_pie",
 	# 2026-11-25 新素材與料理：只有像素圖（一般介面也畫像素圖，見 _draw 的最後）
 	"pinecone", "wild_berry", "wild_mushroom", "feather", "honey", "amber",

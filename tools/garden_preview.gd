@@ -15,6 +15,9 @@ func _ready() -> void:
 		if a.begins_with("--out="):
 			out = a.substr(6)
 	SaveData.start_garden_trial_save()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lang="):
+			I18n.set_language(a.substr(7), false)
 	var sv := SubViewport.new()
 	sv.size = Vector2i(720, 1280)
 	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
