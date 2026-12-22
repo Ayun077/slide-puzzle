@@ -82,3 +82,6 @@ html .app .desk-tray { display: grid; grid-template-columns: minmax(0, 1fr) auto
 html .app .desk-tray > :is(.pal-box, .desk-guide) { grid-column: 1 / 3; }
 html .app .tray-drawer-btn { width: auto; margin: 0; padding: 4px 9px; min-height: 30px; }
 html .app #traySummary { display: none; }
+
+/* 劇情漫畫的格子照原比例，畫面拉高時整頁置中，不然圖會被裁邊 */
+.prologue { grid-template-rows: minmax(0, 738px) auto; align-content: center; }
