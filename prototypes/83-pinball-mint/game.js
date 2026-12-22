@@ -5968,6 +5968,8 @@
   let shopView = 'marbles';
   let marbleSel = null, upgSel = null; // 彈珠盒、齒輪牆目前點著哪一個
   function defaultShopView() { return featureOn('upgrades') ? 'upgrades' : 'marbles'; }
+  let ksSel = ''; // 名物架上選到哪一件；空的就先給看下一件要拿的
+  const KS_GROUND = ['#c4572c', '#6b2a4d', '#1f6b6b', '#4b2d73', '#2f6b57', '#2b5a80', '#a8561f', '#2b3f75', '#1f5c4a', '#8e2620']; // 十區的底色
   let bookKind = 'relic', bookSel = 0; // 圖鑑現在看御守還是小物、選到第幾個
   let codexView = 'quests'; // 手帖分頁：'quests' 懸賞 | 'ach' 成就 | 'keepsake' 名物 | 'book' 圖鑑（御守＋小物）
   let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
@@ -7520,10 +7522,10 @@
     }
     if (activeTab === 'shop') {
       const sBar = document.createElement('div');
-      sBar.className = 'sub-filter-bar shop-sub-bar';
+      sBar.className = 'sub-filter-bar codex-tabs shop-sub-bar';
       [
         { id: 'upgrades', label: L('齒輪改造', '歯車改造', 'Upgrades') },
-        { id: 'marbles', label: L('彈珠收藏', '玉コレクション', 'Marbles') },
+        { id: 'marbles', label: L('彈珠收藏', '玉', 'Marbles') },
         { id: 'cosmetics', label: L('對戰外觀', '対戦装飾', 'Looks') },
         { id: 'store', label: walletOn() ? L('御用金兌換', '御用金両替', 'Koban') : L('金錠兌換', '金塊両替', 'Ingots') }
       ].forEach(o => {
@@ -7531,7 +7533,7 @@
         const locked = o.id !== 'store' && !tabUnlocked[o.id];
         const b = document.createElement('button');
         b.className = `sub-pill ${shopView === o.id ? 'active' : ''}${locked ? ' locked' : ''}`;
-        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot' }[o.id])}<span>${escHtml(locked ? `${o.label}（${featureWhere(o.id)}）` : o.label)}</span>`;
+        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot' }[o.id])}<span>${escHtml(o.label)}</span>${locked ? `<small>${escHtml(featureWhere(o.id))}</small>` : ''}`;
         b.addEventListener('click', () => {
           if (locked) { sfxWoodThud(); walletToast(L(`${featureWhere(o.id)}後開放`, `${featureWhere(o.id)}で開放`, `${featureWhere(o.id)} to unlock`)); return; }
           if (shopView !== o.id) { shopView = o.id; sfxWoodThud(); renderHub(); }
@@ -7587,41 +7589,36 @@
         return d;
       };
       if (codexView === 'keepsake') {
-      // 名物陳列棚：上面是下一件要拿的，下面三個木架，一架一套
+      // 名物陳列棚：上面一個大的（沒拿到的放那一區的版畫、門檻和出發鈕），下面三層架子，一層一套，點哪個換哪個
       const owned = save.artifacts || [];
       const pieces = ARTIFACT_SETS.flatMap(x => x.pieces).sort((a, b) => a.stageId - b.stageId);
       const stageNo = p => L(`第 ${p.stageId + 1} 關`, `第${p.stageId + 1}台`, `Stage ${p.stageId + 1}`);
       const money = p => `$${p.minScore.toLocaleString('en-US')}`;
       const goPiece = p => { const st = STAGES[p.stageId]; activeTab = 'stages'; activeChapter = st.ch || 0; hubStageView = 'region'; sfxWoodThud(); renderHub(); };
-      const paintPiece = (cv, p, got) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawKeepsakeIcon(c, p.id, cv.width / 2, cv.height / 2, cv.width * 0.4, got); };
-      const openPiece = p => {
-        const got = owned.includes(p.id), open = isStageUnlocked(STAGES[p.stageId]);
-        openModeSheet({
-          title: T(p, 'name'), badge: got ? L('已收藏', '所持済', 'Owned') : stageNo(p), jade: got,
-          draw: cv => paintPiece(cv, p, got),
-          sheet: () => ({
-            story: got && ARTIFACT_LORE[p.id] ? T(ARTIFACT_LORE[p.id], 'zh') : '',
-            info: got ? [] : [L(`一局賺到 <b>${money(p)}</b> 就帶回家`, `1回で <b>${money(p)}</b> 稼げば持ち帰り`, `Earn <b>${money(p)}</b> in one run to take it home`)],
-            buttons: got ? [] : [{ label: open ? L(`去${stageNo(p)}`, `${stageNo(p)}へ`, `Go to ${stageNo(p)}`) : L('還沒開放', '未開放', 'Locked'), disabled: !open, onClick: () => goPiece(p) }]
-          })
-        });
-      };
+      const paintPiece = (cv, p) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawKeepsakeIcon(c, p.id, cv.width / 2, cv.height / 2, cv.width * 0.42, true); cv.classList.toggle('shade', !owned.includes(p.id)); };
       const nextP = pieces.find(p => !owned.includes(p.id));
-      const head = document.createElement('div');
+      const head = document.createElement('div'), cells = {};
       head.id = 'keepsakeShowcaseBanner';
-      head.className = `ks-next full-span-card${nextP ? '' : ' all'}`;
-      head.innerHTML = nextP
-        ? `<canvas width="216" height="216"></canvas><div class="ks-next-txt"><small>${L('下一件', '次の一品', 'Next')}・${stageNo(nextP)}</small><b>${escHtml(T(nextP, 'name'))}</b><em>${money(nextP)}</em></div>`
-        : `<div class="ks-next-txt"><b>${L('九件收齊', '九品そろい踏み', 'All nine collected')}</b></div>`;
-      if (nextP) {
-        paintPiece(head.querySelector('canvas'), nextP, false);
-        if (isStageUnlocked(STAGES[nextP.stageId])) {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'show-btn ks-go'; b.textContent = L('出發', '行く', 'Go');
-          b.addEventListener('click', () => goPiece(nextP));
-          head.appendChild(b);
+      head.setAttribute('aria-live', 'polite');
+      const showPiece = p => {
+        const got = owned.includes(p.id), st = STAGES[p.stageId], ch = st.ch || 0;
+        ksSel = p.id;
+        head.className = `ks-hero full-span-card${got ? ' got' : ''}`;
+        head.style.background = KS_GROUND[ch % KS_GROUND.length];
+        head.innerHTML = `<canvas width="480" height="480"></canvas><div><small>${got ? regionShort(ch) : `${p === nextP ? `${L('下一件', '次の一品', 'Next')}・` : ''}${stageNo(p)}`}</small><b>${escHtml(T(p, 'name'))}</b>${got
+          ? (ARTIFACT_LORE[p.id] ? `<p>${escHtml(T(ARTIFACT_LORE[p.id], 'zh'))}</p>` : '')
+          : `<p>${L('一局賺到', '1回で稼ぐ', 'Earn in one run')}</p><em>${money(p)}</em>`}</div>`;
+        const cv = head.querySelector('canvas');
+        if (got) paintPiece(cv, p); else if (window.drawStoryScene) window.drawStoryScene(cv, 10 + ch % 10, save.settings.lang);
+        if (!got) {
+          const open = isStageUnlocked(st), b = document.createElement('button');
+          b.type = 'button'; b.className = 'show-btn ks-go'; b.disabled = !open;
+          b.textContent = open ? L('出發', '行く', 'Go') : L('還沒開放', '未開放', 'Locked');
+          b.addEventListener('click', () => goPiece(p));
+          head.lastElementChild.appendChild(b);
         }
-      }
+        Object.keys(cells).forEach(id => cells[id].classList.toggle('on', id === p.id));
+      };
       hubContent.appendChild(head);
       const cab = document.createElement('div');
       cab.className = 'ks-cab full-span-card';
@@ -7633,7 +7630,8 @@
         const n = setObj.pieces.filter(p => owned.includes(p.id)).length;
         const shelf = document.createElement('section');
         shelf.className = `ks-shelf${done ? ' done' : ''}`;
-        shelf.innerHTML = `<header><b>${escHtml(T(setObj, 'name'))}</b>${done ? `<em>${L('發動中', '発動中', 'ACTIVE')}</em>` : ''}<span>${n}/${setObj.pieces.length}</span></header><div class="ks-row" style="--ks-n:${setObj.pieces.length}"></div><div class="ks-plank"></div>
+        shelf.innerHTML = `<div class="ks-row"></div>
+          <div class="ks-plank"><b>${escHtml(T(setObj, 'name'))}</b>${done ? `<em>${L('發動中', '発動中', 'ACTIVE')}</em>` : `<span>${n}/${setObj.pieces.length}</span>`}</div>
           <footer>${T(setObj, 'bonusDesc').split(/\s*[·・&]\s*/).map((x, k) => `<span class="${done || (k === 0 && setObj.half && n >= setObj.half) ? 'on' : ''}">${setObj.half && k === 0 ? `<i>${L(`${setObj.half} 件`, `${setObj.half}点`, `${setObj.half} pcs`)}</i>` : ''}${escHtml(x)}</span>`).join('')}</footer>`;
         const row = shelf.querySelector('.ks-row');
         setObj.pieces.forEach(p => {
@@ -7641,13 +7639,16 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.className = `ks-item${got ? ' owned' : ''}`;
-          b.innerHTML = `<canvas width="192" height="192"></canvas><span>${got ? escHtml(T(p, 'name')) : stageNo(p)}</span>`;
-          paintPiece(b.querySelector('canvas'), p, got);
-          b.addEventListener('click', () => { sfxWoodThud(); openPiece(p); });
+          b.setAttribute('aria-label', got ? T(p, 'name') : `${T(p, 'name')}（${stageNo(p)}）`);
+          b.innerHTML = '<canvas width="224" height="224"></canvas>';
+          paintPiece(b.querySelector('canvas'), p);
+          b.addEventListener('click', () => { sfxWoodThud(); showPiece(p); });
+          cells[p.id] = b;
           row.appendChild(b);
         });
         cab.appendChild(shelf);
       });
+      showPiece(pieces.find(p => p.id === ksSel) || nextP || pieces[0]);
       }
 
       if (codexView === 'quests') {
@@ -9952,6 +9953,12 @@
   }
 
   // ===== 彈珠盒（2026-12-15）：一格一顆珠的木盒，點珠子滾到上面的絨布墊 =====
+  // 主角後面那塊色布：四個固定顏色裡挑離彈珠本色最遠的，珠子才跳得出來
+  function heroGround(col) {
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = /^#[0-9a-f]{6}/i.test(col || '') ? rgb(col) : [128, 128, 128];
+    const far = h => rgb(h).reduce((t, v, i) => t + (v - a[i]) ** 2, 0);
+    return ['#8e2620', '#1d3a63', '#1f5c49', '#4b2d73'].reduce((x, y) => (far(y) > far(x) ? y : x));
+  }
   function buildMarbleBox() {
     const list = MARBLES.concat(GIFT_MARBLES).filter(m => featureOn('marbles') || m.id === 'brass' || m.id === 'glass' || save.unlockedMarbles.includes(m.id));
     const box = document.createElement('section');
@@ -9973,7 +9980,7 @@
         [L('落袋', '入賞', 'Payout'), x => `x${Number((x.valMult * (x.mainPay || x.payMult || 1)).toFixed(2))}`]
       ].map(([k, f]) => [k, f(tm), f(nx || tm)]).filter(([, now, next]) => now !== next || (now !== '+$0' && now !== '+0'));
       stage.innerHTML = `
-        <div class="mbox-cushion"><canvas width="330" height="330"></canvas></div>
+        <div class="mbox-cushion" style="background:${heroGround(m.baseCol)}"><canvas width="480" height="480"></canvas></div>
         <div class="mbox-info">
           <div class="mbox-name"><h3>${escHtml(T(m, 'name'))}</h3><button type="button" class="marble-q" aria-label="${L('詳細數值', '詳しい数値', 'Details')}">?</button></div>
           ${marbleHook(m)}
@@ -9981,7 +9988,7 @@
         <div class="mbox-detail">${marbleTips(m)}<dl>${statRows.map(([k, now, next]) => `<dt>${k}</dt><dd>${now}${now === next ? '' : ` → <b>${next}</b>`}</dd>`).join('')}</dl>${nx ? `<small>${L('→ 再研磨一級（闖關用）', '→ 次の研磨（ステージ用）', '→ next polish (stages only)')}</small>` : ''}</div>
         <div class="mbox-acts"></div>`;
       const cv = stage.querySelector('canvas');
-      drawMarbleShowa(cv.getContext('2d'), m, 165, 165, 132);
+      drawMarbleShowa(cv.getContext('2d'), m, 240, 240, 200);
       if (roll && cv.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         cv.animate([{ transform: 'translateX(150%) rotate(400deg)' }, { transform: 'translateX(-7%) rotate(-18deg)', offset: 0.78 }, { transform: 'none' }], { duration: 430, easing: 'cubic-bezier(.2,.7,.3,1)' });
       }
@@ -10124,6 +10131,8 @@
     // 相鄰兩顆反向轉，轉整數齒停下來還是咬著
     const spin = (teeth, ms) => {
       if (still) return;
+      const lead = plate.querySelector('.gear');
+      if (lead && lead.animate) lead.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${teeth * 360 / GEAR_TEETH}deg)` }], { duration: ms, easing: 'cubic-bezier(.3,0,.25,1)' });
       ups.forEach((u, i) => {
         const cv = cells[u.id].querySelector('.gear');
         if (cv.animate) cv.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${(isOdd(i) ? -1 : 1) * teeth * 360 / GEAR_TEETH}deg)` }], { duration: ms, easing: 'cubic-bezier(.3,0,.25,1)' });
@@ -10139,9 +10148,11 @@
     const paintPlate = () => {
       const u = ups.find(x => x.id === upgSel), lv = lvOf(u), max = lv >= u.max, cost = upgradeCost(u, lv);
       const [lbl, val] = UPG_FX[u.id];
-      plate.innerHTML = `<div class="gwall-name"><h3>${escHtml(T(u, 'name'))}</h3><span class="gwall-dots">${dots(lv, u.max)}</span><button type="button" class="marble-q" aria-label="${L('說明', '説明', 'Details')}">?</button></div>
+      plate.innerHTML = `<div class="gwall-big"><canvas class="gear" width="480" height="480"></canvas><canvas class="ico" width="336" height="336"></canvas></div><div class="gwall-side"><div class="gwall-name"><h3>${escHtml(T(u, 'name'))}</h3><span class="gwall-dots">${dots(lv, u.max)}</span><button type="button" class="marble-q" aria-label="${L('說明', '説明', 'Details')}">?</button></div>
         <div class="gwall-row"><div class="gwall-fx"><small>${L(...lbl)}</small><b>${max ? val(lv) : `<s>${val(lv)}</s><i>➜</i>${val(lv + 1)}`}</b></div></div>
-        <p class="gwall-desc">${escHtml(T(u, 'desc'))}</p>`;
+        <p class="gwall-desc">${escHtml(T(u, 'desc'))}</p></div>`;
+      drawWallGear(plate.querySelector('.gear'), max ? 'max' : lv ? 'on' : 'off', false);
+      drawUpgradeIcon(plate.querySelector('.ico'), u.id);
       plate.querySelector('.marble-q').addEventListener('click', () => plate.classList.toggle('show-detail'));
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = `show-btn${max ? ' worn' : ''}`;
