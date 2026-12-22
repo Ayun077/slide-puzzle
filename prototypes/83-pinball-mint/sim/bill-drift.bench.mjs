@@ -1,5 +1,5 @@
 // 改了玩法之後帳單跟不跟得上：同一個機器人打不同版本，比每一波累計賺多少
-// 用法：node sim/bill-drift.bench.mjs <關id,..> <局數> [另一份 game.js] ；PICK=any 不跟流派牌（預設跟）；NONUDGE=1 不拍台
+// 用法：node sim/bill-drift.bench.mjs <關id,..> <局數> [另一份 game.js] ；PICK=any 不跟流派牌（預設跟）；NONUDGE=1 不拍台；WAVES=3 只打前三波（快很多）
 // 會看打擊熱區擺零件、珠子值錢才拍台；改造程度隨關卡變高。事件與今日規則關掉，減少雜訊
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -33,7 +33,7 @@ for (const id of ids) {
     api.save.gems = 9e5; api.startStage(id, 'campaign'); run = api.run; run.mutator = null; run.lesson = null; run.eventsSeen = 99;
     B = run.stage.bills.slice(); run.stage = { ...run.stage, bills: B.map(() => 1) };
     const out = [];
-    for (let g = 0; g < 200 && !run.gameOver; g++) {
+    for (let g = 0; g < 200 && !run.gameOver && run.wave < (+process.env.WAVES || 99); g++) {
       for (const k in run.inventory) while (k !== 'plank' && run.inventory[k] > 0) {
         const free = run.pegs.filter(p => p.type === 'empty').sort(by)[0], same = run.pegs.filter(p => p.type === k && (p.level || 1) < 3).sort(by)[0];
         if (free) { free.type = k; free.level = 1; free.hits = 0; free.charge = 0; } else if (same) same.level = (same.level || 1) + 1; else break;
