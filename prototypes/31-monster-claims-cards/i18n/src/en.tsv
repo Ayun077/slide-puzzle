@@ -3008,3 +3008,97 @@
 3007	Sign contract {0}
 3008	Contract
 3009	Sign
+3010	The Heroes meter blew past the limit, so the big attack came early. They hit the insurance office on the way and opened every filing cabinet to have a look.
+3011	"On the anniversary itself, a party of heroes really did sneak into the throne room. Pay up, per your policy. ...They ate the whole banquet too. Include that."
+3012	Wall Repair Fund Short — Fired on the Spot
+3013	On Friday the wall repair money falls short. The holes stay open, and next week there will be a pile of houses to pay for. The Demon King takes your stamp without blinking and hands the desk to a Mimic.
+3014	You survived all five days under brutal daily rules and paid the wall repair money on time! The Demon King nods in approval and carves your name onto today's Honor Board.
+3015	Heroes train in the dungeons outside the castle every day.
+3016	The clause "{0}" stops working, and a monster will use it against you.
+3017	One more blue stamp each week.
+3018	A name on the list may still be a fake. Check the form for marks.
+3019	Catching a cheat pays more.
+3020	At closing on Wednesday, monsters still upset with you leave.
+3021	Two monsters already owe you a favor on day one.
+3022	The gate starts out stronger.
+3023	Bigger cracks in the wall
+3024	Wall repairs cost more.
+3025	You start with more clients.
+3026	The heroes march at night
+3027	They also advance on Tuesday night of week 1.
+3028	You start with more cash.
+3029	Clients get picky
+3030	In week 2, choices that lose clients lose even more.
+3031	More premiums every day.
+3032	Labor costs go up
+3033	In week 2, choices that cost cash cost more.
+3034	Every Monday, the heroes fall back a little.
+3035	"You didn't pay me last time. I chewed on key rings all weekend and I'm still mad."
+3036	"You turned us down last time, so we held a family meeting. All eight voted to come back."
+3037	"I thought about last time all weekend. I thought so hard my head came off. I just put it back."
+3038	"You said no last time. Your name is on page one of my little book. I drew a picture, too."
+3039	"You didn't pay last time, so we named that day's brew 'The Claims Desk.' It's very bitter."
+3040	"After you refused me, I tossed and turned in my coffin for two days. Coffins are narrow, you know."
+3041	"I still remember last time. Trees keep everything, ring by ring, inside."
+3042	"After last time, I sat in your house for a while over the weekend. You didn't notice. That hurt more."
+3043	"You didn't pay last time. I got so mad I dug another hole. Then I fell in."
+3044	"You refused me, so I glared at your roof for two days. Even the pigeons stayed away."
+3045	"You didn't pay last time. I thought about it at home. Even storing things feels gloomy now."
+3046	"I was so mad after last time that I fell apart. I walked here today one piece at a time."
+3047	"Since you refused me, everyone looks crooked in my glass. Want to see for yourself?"
+3048	"I had calmed down about last time. Then I kept thinking, got hotter, and burned another pillow."
+3049	"You didn't pay me last time. I set out to find you that same day. I just got here."
+3050	"You paid me last time, and my lid opens so smoothly now. I'd like to spit something up for you. Don't be grossed out."
+3051	"You really helped us last time. The whole family is free today. Need a hand?"
+3052	"You helped me last time. Today I'll stand guard at the gate for you."
+3053	"You were good to me last time. I brought a few coins. It's a loan. They're numbered."
+3054	"Thanks for last time. We're packed today. Want us to put in a good word for you?"
+3055	"You were most kind last time. A friend of mine wants a policy too. He can only come at night. Is that all right?"
+3056	"You helped me last time, and I've grown new leaves. I could stretch a root across that path."
+3057	"Thank you for last time. You look tired. Shall I sit in for you? The chair won't get warm."
+3058	"I never forgot how you helped me. I brought my shovel. Tell me where to dig."
+3059	"Thank you for last time. I'm not going anywhere today. I can watch the gate for you."
+3060	"Last time you treated me like a customer, not a box. I dug around at the bottom. I think I have something for you."
+3061	"Thanks to you, my bones are all back in place. I'm off today, so I can watch the desk."
+3062	"You took good care of me last time. Whoever looks in me today will hear nice things about you."
+3063	"You didn't mind that I was hot last time. I know where the heroes keep their map. Want me to go sneeze on it?"
+3064	"Thanks for last time. The one behind me wants the manager, right? I can show the way. I'm great at that."
+3065	The rules haven't changed
+3066	{0} nods and writes this one down too, pressing harder than last time.
+3067	My mistake last time. Here
+3068	{0} makes up with you on the spot, then looks back once from the door.
+3069	No need. Just remember me
+3070	{0} agrees to save the favor for later.
+3071	Guild Clerk
+3072	Used to schedule the heroes and knows which days they slack off: Heroes −2. Monsters don't quite trust you: Clients −1.
+3073	Pawnshop Apprentice
+3074	Has some savings: Cash +2. You're holding a hero's family sword: Heroes +1.
+3075	Locksmith
+3076	Can fix Mimic locks, so they bring friends to sign up: Clients +2. Tools are expensive: Cash −2.
+3077	Scrivener
+3078	Has read many contracts and starts with 1 extra clause. The heroes still owe you a fee: Heroes +1.
+3079	Creative bookkeeping: Friday wall repairs cost less.
+3080	[Broadcast] Beginner Village news: the guild is gathering heroes for an all-out attack on the Demon Castle in two weeks.
+3081	{0} is still upset.
+3082	{0} remembers your help.
+3083	First in line at your next shift.
+3084	Give 1 Hardship coin
+3085	{0} takes the coin and stays insured.
+3086	No wall repairs this week. Spend it on the gate.
+3087	Wall repairs: {0}G due Friday
+3088	★ Week {0} wall repairs paid ({1}G)! The holes are patched, so fewer houses to pay for next week: Cash +3G
+3089	Last time, you told {0}
+3090	From last time
+3091	Cash, clients and heroes change as soon as you stamp. Wall repairs are due Friday, so save up!
+3092	The rules say no, but you can give a Hardship coin so they stay insured. Once per run.
+3093	Hardship Fund
+3094	Usable once per run from now on.
+3095	Friday's wall repairs are covered!
+3096	At closing on Friday you owe {0}G for wall repairs. Fall short and you're fired. Hitting zero any day also gets you fired.
+3097	Some paths are still untried
+3098	Paths taken
+3099	Not tried yet
+3100	Come first next time
+3101	Pick one to sign
+3102	The heroes attack in two weeks
+3103	Wall repairs due Friday
