@@ -30,6 +30,7 @@ for (const id of ids) {
     const sc = p => p.kind === 'relic' ? 7.5 : p.kind === 'part' ? rank[{ senryo: 'gold', raiko: 'mult' }[p.key] || p.key] : 6;
     const sv = p => sc(p) * (p.gold ? 2 : 1) * (p.kind === 'part' && p.key !== 'plank' ? 1.5 : 1);
     for (const p of picks.slice().sort((a, b) => sv(b) - sv(a)).slice(0, run.wave <= (ups.doubleDraft || 0) ? 2 : 1)) {
+    if (p.road) run.sect = p.road; // 挑了流派牌就認定，跟遊戲一致
     if (p.kind === 'part') run.inventory[p.key] += p.amt;
     else if (p.kind === 'relic') grant(p.relic.id);
     else if (p.kind === 'passive_pins') run.basicBonus += 4;

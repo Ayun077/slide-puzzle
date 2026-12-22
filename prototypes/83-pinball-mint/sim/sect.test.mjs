@@ -78,6 +78,24 @@ function hit(type, n, mode = 'campaign', before = () => {}) {
   ok(a.sectNum('mult', 3) === 'x3.7' && a.sectNum('omikuji', 2) === '38%' && a.sectNum('gong', 3) === '+$45', '說明頁的數字跟規則一致');
   ok(Object.keys(a.SECTS).every(id => a.SECT_HOW[id] && a.SECT_NAME[id]), '每一派都有說明和牌子');
 }
+{ // 沒選派給兩條路；挑了就認定，補缺的，偶爾有別派可以轉行
+  let r = go(10), two = true;
+  for (let i = 0; i < 200; i++) { const w = a.buildDraftPicks().map(x => x.road).filter(Boolean); if (w.length !== 2 || w[0] === w[1]) two = false; }
+  ok(two, '還沒選派：每次給兩條不同的路');
+  a.applyDraftPick({ kind: 'part', key: 'saisen', amt: 3, road: 'saisen' });
+  let mine = true, other = 0, lack = 0;
+  for (let i = 0; i < 400; i++) {
+    const p = a.buildDraftPicks(), w = p.filter(x => x.road);
+    if (w.filter(x => x.road === 'saisen').length !== 1 || p.every(x => x.road)) mine = false;
+    if (w.length > 1) other++;
+    if (w[0].key !== 'saisen') lack++;
+  }
+  ok(mine, '選了賽錢箱：每次剛好一張賽錢箱的牌，而且至少一張全隨機');
+  ok(other > 80 && other < 165, `400 次有 ${other} 次出現別派的牌`);
+  ok(lack > 200, `核心夠了：400 次有 ${lack} 次改補搭配`);
+  const keep = mode => { const q = go(10, mode); q.saisenPot = 100; q.cash = 9e6; q.dropsLeft = 0; q.balls = []; a.checkWaveAdvance(); return q.saisenPot; };
+  ok(keep('campaign') === 30 && keep('weekly') === 0, '賽錢箱過波：單機留三成、名台照舊歸零');
+}
 { // 補給卡挑來的零件不再掛紙條重講
   a.save.clearedStages = [0, 1]; a.save.tours = [];
   go(1);

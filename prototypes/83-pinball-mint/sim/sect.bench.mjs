@@ -18,6 +18,7 @@ const S = {
   銅鑼: [['gong'], ['piggy', 'split'], ['daruma_eye', 'tanuki_drum']],
   隨便: null
 };
+for (const k in S) if (process.env.ONLY && !process.env.ONLY.split(',').includes(k)) delete S[k]; // ONLY='賽錢,隨便' 只跑這幾派
 const gen = { mult: 7, split: 7, gold: 6, abacus: 5, fan: 5, torii: 5, omikuji: 5, gong: 5 };
 function score(p, s) {
   const k = p.kind === 'part' ? p.key : p.kind === 'relic' ? p.relic.id : '';
@@ -43,7 +44,7 @@ for (const id of ids) {
   for (let k = 0; k < 60; k++) { run.dropsLeft = 50; run.nudgesLeft = 0; api.launchFromPlunger(0.25 + Math.random() * 0.75); const b = run.balls[0]; for (let t = 0; run.balls.length && t < 1500; t++) api.stepPhysics(1 / 60); for (const p in b.pegHits) h[p] = (h[p] || 0) + b.pegHits[p]; run.balls.length = 0; }
   const by = (a, b) => (h[b.id] || 0) - (h[a.id] || 0);
   for (const name in S) for (let n = 0; n < N; n++) {
-    api.DRAFT = (picks, r) => { const p = picks.sort((a, b) => score(b, S[name]) - score(a, S[name]))[0]; if (p.kind === 'part') r.inventory[p.key] = (r.inventory[p.key] || 0) + p.amt; else if (p.kind === 'relic') api.grantRelic(p.relic.id); };
+    api.DRAFT = (picks, r) => { const p = picks.sort((a, b) => score(b, S[name]) - score(a, S[name]))[0]; if (p.road) r.sect = p.road; if (p.kind === 'part') r.inventory[p.key] = (r.inventory[p.key] || 0) + p.amt; else if (p.kind === 'relic') api.grantRelic(p.relic.id); };
     api.save.gems = 9e6; api.startStage(id, 'campaign'); run = api.run;
     run.mutator = null;
     run.stage = { ...run.stage, bills: run.stage.bills.map(() => 1) };
