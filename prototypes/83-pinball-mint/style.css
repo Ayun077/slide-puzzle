@@ -5840,3 +5840,44 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 @media (max-height: 690px) { .radio-slip, .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { min-height: 66px; padding: 4px 3px 8px; } .radio-slips { margin-top: 8px; } .radio .show-actions { margin-top: 9px; } }
 @media (max-width: 480px) and (max-height: 739px) { .game-view:not(.vs-mode) .playfield-bezel { box-sizing: border-box; padding-bottom: 14px; } }
 #accountBtn em { font-size: 12.5px; white-space: nowrap; letter-spacing: 0; }
+
+/* ===== 補給、結算滿版（v272，2026-12-22，照懸賞／圖鑑的做法）===== */
+#draftModal:not(.peek), #endModal { padding: 0; background: var(--wood-back), #4a2614; }
+#draftModal:not(.peek) .draft-tray { box-sizing: border-box; display: flex; flex-direction: column; max-width: 480px; height: 100%; padding: 20px 0 0; }
+#draftModal:not(.peek) .draft-sign { flex: none; align-self: center; margin-bottom: 14px; } #draftModal:not(.peek) #draftDesc { flex: none; margin: -4px 10px 10px; color: #fff3dc; }
+#draftModal:not(.peek) .draft-choices { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 10px; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 0 12px 6px; }
+#draftModal:not(.peek) .draft-choices.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#draftModal:not(.peek) .draft-card { min-height: 0; padding: 0; overflow: hidden; max-height: 320px; }
+#draftModal:not(.peek) .draft-card > canvas { flex: 1 1 0; min-height: 60px; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; background: var(--tone); border-radius: 0; }
+#draftModal:not(.peek) .draft-txt { flex: none; min-height: 0; padding: 0 4px 9px; } #draftModal:not(.peek) .draft-txt strong { margin: 0 -4px; padding: 5px 0; font-size: 17px; }
+#draftModal:not(.peek) .draft-txt > b { margin-top: 5px; font-size: 27px; } #draftModal:not(.peek) .draft-txt > span:not(.fam-row) { margin: 3px 0 0; padding: 0; font-size: 14px; line-height: 1.35; }
+#draftModal:not(.peek) .draft-choices:not(.four) .draft-card { display: grid; grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); max-height: 210px; }
+#draftModal:not(.peek) .draft-choices:not(.four) .draft-card > canvas { height: 100%; } #draftModal:not(.peek) .draft-choices:not(.four) .draft-txt { justify-content: center; padding: 8px 8px 8px; }
+#draftModal:not(.peek) .draft-choices:not(.four) .draft-txt strong { align-self: auto; margin: 0; padding: 0; font-size: 20px; color: #241912; background: none; }
+#draftModal:not(.peek) .draft-tag { top: 6px; right: 6px; } #draftModal:not(.peek) .draft-choices:not(.four) .draft-tag { right: auto; left: 6px; } #draftModal:not(.peek) .draft-gold { top: 6px; left: 6px; } #draftModal:not(.peek) .draft-choices:not(.four) .draft-gold { left: auto; right: 6px; }
+#draftModal:not(.peek) .draft-sect { left: 0; right: 0; bottom: 0; transform: none; padding: 3px 0 4px; font-size: 14px; border: 0; border-radius: 0; }
+#draftModal:not(.peek) .draft-card:has(.draft-sect) .draft-txt { padding-bottom: 34px; } #draftModal:not(.peek) .draft-choices:not(.four) .draft-sect { left: 42%; }
+#draftModal:not(.peek) .draft-close { flex: none; margin-top: 6px; } #draftModal:not(.peek) .draft-footer { flex: none; flex-wrap: nowrap; justify-content: space-between; margin-top: 8px; padding: 9px 12px 11px; background: #241912; border-top: 3px solid #160e0a; } #draftModal:not(.peek) .draft-reroll { padding: 0 12px; }
+
+#endModal .show-tray { box-sizing: border-box; display: flex; flex-direction: column; max-width: 480px; height: 100%; padding: 0 0 14px; }
+#endModal .draft-sign { position: absolute; z-index: 3; top: 18px; left: 14px; margin: 0; }
+#endModal .end-paper { flex: 1 1 auto; display: flex; flex-direction: column; position: relative; width: 100%; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+#endModal .end-scene { background: center / cover; flex: 1 1 0; min-height: 190px; height: 0; aspect-ratio: auto; border-radius: 0; border-bottom: 4px solid #160e0a; }
+#endModal .end-slip { flex: none; position: relative; z-index: 1; margin: -30px 14px 0; padding: 4px 4px 14px; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 3px; box-shadow: 0 5px 0 #160e0a; }
+#endModal .end-stamp { z-index: 2; top: -48px; right: 12px; } #endModal .end-cash { font-size: 48px; }
+#endModal .show-actions { flex: none; margin: 14px 14px 0; } #endModal .show-actions.ads { margin-top: auto; padding-top: 14px; } #endModal .show-actions.ads:not(:has(.show-btn:not(.hidden))) + .show-actions { margin-top: auto; padding-top: 14px; }
+#endModal .show-tray.tight .end-scene { min-height: 150px; } #endModal .show-tray.tighter .end-scene { min-height: 110px; }
+@media (max-width: 400px) { html:is([data-lang="en"], [data-lang="ja"]) #draftModal:not(.peek) .draft-reroll { padding: 0 8px; gap: 5px; font-size: 13.5px; } html:is([data-lang="en"], [data-lang="ja"]) #draftModal:not(.peek) .draft-footer { gap: 6px; padding-left: 8px; padding-right: 8px; } }
+/* 流派配方：補給畫面一條、小物列一格、點開一張紙 */
+.draft-recipe { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0 12px 10px; padding: 5px 8px; font-family: var(--font-display); color: #fff3dc; background: #1f4752; border: 2px solid #160e0a; border-radius: 3px; cursor: pointer; }
+.draft-recipe.hidden { display: none; } .draft-recipe b { margin-right: 3px; font-size: 16px; font-weight: 900; white-space: nowrap; }
+.sect-slot { position: relative; flex: 0 1 34px; min-width: 0; } .sect-slot canvas { display: block; width: 100%; height: auto; } .sect-slot:not(.has) canvas { filter: grayscale(1) brightness(0.62); opacity: 0.6; } .sect-slot.cut { margin-left: 7px; }
+.draft-recipe .sect-slot.offer { outline: 2px solid #f0c649; outline-offset: 0; } .draft-recipe .sect-slot.offer canvas { filter: none; opacity: 1; }
+#draftModal:not(.peek) .draft-recipe { flex: none; } #draftModal.peek .draft-recipe { margin: 0 0 9px; padding: 2px 6px; } #draftModal.peek .draft-recipe .sect-slot { flex-basis: 27px; } #draftModal.peek .draft-recipe b { font-size: 14px; } #draftModal.peek .draft-choices:has(.draft-sect) { margin-bottom: 20px; }
+#draftModal.peek:has(.draft-recipe:not(.hidden)) { background: linear-gradient(0deg, rgba(14, 8, 5, 0.96) 0 192px, transparent 232px); }
+.sect-pips { display: inline-flex; gap: 2px; margin-left: 2px; } .sect-pips i { width: 8px; height: 8px; background: #b99a45; border: 1.5px solid #160e0a; border-radius: 50%; } .sect-pips i.on { background: #a5332a; }
+.part-key.fits::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: 2px; height: 4px; background: #1f8a86; pointer-events: none; }
+.recipe-paper { padding: 14px 10px 12px; } .recipe-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 6px; }
+.recipe-grid .sect-slot { flex: 0 0 72px; margin: 0; padding: 0 4px; box-sizing: border-box; } .recipe-grid .sect-slot small { display: block; margin-top: 2px; font-size: 13px; font-weight: 900; line-height: 1.2; } .recipe-grid .sect-slot:not(.has) small { color: #8a7254; }
+.recipe-grid .sect-slot em { position: absolute; top: 0; right: 4px; padding: 0 5px 1px; font-size: 12px; font-style: normal; font-weight: 900; color: #fff3dc; background: #a5332a; }
+.recipe-paper p, .recipe-grid small { text-wrap: balance; } .recipe-paper p { margin: 12px 4px 0; padding-top: 10px; font-size: 15.5px; font-weight: 700; line-height: 1.45; border-top: 2px dashed #cdb07a; } .recipe-num { margin-top: 7px; font-size: 22px; font-weight: 900; } .recipe-num small { margin-right: 9px; font-size: 14px; color: #6b5139; } .recipe-num s { text-decoration: none; color: #8a7254; } .recipe-num b { font-size: 28px; color: #a5332a; }

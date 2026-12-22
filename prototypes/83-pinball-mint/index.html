@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=194" />
+  <link rel="stylesheet" href="./style.css?v=195" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -325,6 +325,7 @@
         <div class="draft-tray">
           <h2 class="draft-sign">過波！挑一張</h2>
           <p id="draftDesc" class="hidden"></p>
+          <button id="draftRecipe" class="draft-recipe hidden" type="button"></button>
           <div id="draftChoices" class="draft-choices"></div>
           <div class="draft-footer">
             <span id="draftCash" class="draft-cash"></span>
@@ -341,7 +342,8 @@
         <div class="show-tray">
           <h2 id="endTitle" class="draft-sign">過關！</h2>
           <div class="show-paper end-paper">
-            <img id="endScene" class="end-scene" alt="" />
+            <canvas id="endScene" class="end-scene" width="720" height="720" aria-hidden="true"></canvas>
+            <div class="end-slip">
             <div id="endSeal" class="end-stamp">完納</div>
             <div id="endCap" class="end-cap"></div>
             <div id="endCash" class="end-cash"></div>
@@ -355,6 +357,7 @@
             <div id="endArtifactBox" class="end-line hidden"></div>
             <div id="endSay" class="end-say hidden"></div>
             <div id="endFeat" class="end-line hidden"></div>
+            </div>
           </div>
           <div class="show-actions ads">
             <button id="modalReviveAdBtn" class="show-btn hidden" type="button">看廣告復活 (+2 彈珠)</button>
@@ -537,6 +540,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=4"></script>
   <script src="./story-art.js?v=6"></script>
-  <script src="./game.js?v=271"></script>
+  <script src="./game.js?v=272"></script>
 </body>
 </html>

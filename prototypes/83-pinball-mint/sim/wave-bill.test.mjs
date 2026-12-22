@@ -15,7 +15,7 @@ ok(S.slice(4, 6).every(st => steep(st) > 30), `四國後兩關末波是首波的
 
 ok(steep(S[3]) < 25, `第 4 關連動還沒開放，不拉高（${Math.round(steep(S[3]))} 倍）`);
 
-ok(S[29].bills[4] === 7060000 && S[16].bills[4] === 126250 && S.slice(24).every(st => st.bills[4] >= 2.8e6), `第 25～30 關末波都在 280 萬以上，第 30 關 ${S[29].bills.join('/')}`);
+ok(S[29].bills[4] === 9180000 && S[16].bills[4] === 196000 && S.slice(24).every(st => st.bills[4] >= 2.8e6), `第 25～30 關末波都在 280 萬以上，第 30 關 ${S[29].bills.join('/')}`);
 
 // 一顆珠連撞一整排，每條繩都要算數
 api.startStage(6, 'campaign');
