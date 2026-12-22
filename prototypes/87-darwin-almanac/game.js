@@ -525,7 +525,7 @@ function renderHome(reshuffle = false) {
   dom.drawFan.innerHTML = "";
   dom.prophecyPlaceholder.classList.remove("hidden");
   dom.prophecyContent.classList.add("hidden");
-  dom.drawPrompt.textContent = "憑直覺抽取一張命運牌";
+  dom.drawPrompt.textContent = typeof I18N !== "undefined" ? I18N.t("drawPrompt") : "憑直覺抽取一張命運牌";
 
   state.drawnCaseIds.forEach((caseId) => {
     const rawC = getCaseById(caseId);
