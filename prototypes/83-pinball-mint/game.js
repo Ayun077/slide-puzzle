@@ -3940,6 +3940,14 @@
     const open = QUESTS.filter(q => (!q.need || featureOn(q.need)) && (!q.marble || own.length));
     return { date: today, ids: deck(open.filter(q => q.easy)).slice(0, 1).concat(deck(open.filter(q => !q.easy)).slice(0, 2)), mb: own.length ? own[Math.floor(rng() * own.length)].id : '' };
   }
+  // 懸賞海報用哪張版畫：對得上題目的固定一張，其他從十區風景輪著貼；同一天三張不重複，不放會破梗的劇情圖
+  const BOUNTY_SCENE = { q_balls: 41, q_cash: 4, q_waves: 17, q_clear: 20, q_merge: 43, q_center: 7, q_star: 3, q_lucky: 44, q_branch: 43, q_event: 45, q_link: 12, q_versus: 13 };
+  function bountyScenes(quests) {
+    const day = Math.floor(Date.now() / 86400000), used = [], out = {};
+    quests.forEach(q => { const n = BOUNTY_SCENE[q.id]; if (n && !used.includes(n)) { used.push(n); out[q.id] = n; } });
+    quests.forEach((q, i) => { let n = out[q.id], k = day + i; while (!n) { const t = 10 + k++ % 10; if (!used.includes(t)) { n = t; used.push(t); } } out[q.id] = n; });
+    return out;
+  }
   function getDailyQuests() {
     const today = getTodayKey();
     let d = save.dailyQ;
@@ -5960,6 +5968,7 @@
   let shopView = 'marbles';
   let marbleSel = null, upgSel = null; // 彈珠盒、齒輪牆目前點著哪一個
   function defaultShopView() { return featureOn('upgrades') ? 'upgrades' : 'marbles'; }
+  let bookKind = 'relic', bookSel = 0; // 圖鑑現在看御守還是小物、選到第幾個
   let codexView = 'quests'; // 手帖分頁：'quests' 懸賞 | 'ach' 成就 | 'keepsake' 名物 | 'book' 圖鑑（御守＋小物）
   let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
   let parlorDisplayCh = null;
@@ -7554,7 +7563,7 @@
       hubContent.appendChild(buildGearWall());
     } else if (activeTab === 'codex') {
       const cBar = document.createElement('div');
-      cBar.className = 'sub-filter-bar';
+      cBar.className = 'sub-filter-bar codex-tabs';
       // 四格：懸賞（每天領的）、成就、名物、圖鑑（御守＋小物）；有東西可領的亮紅點
       const questReady = getDailyQuests().some(q => (save.dailyStats[q.key] || 0) >= q.target && !save.claimedDailyQuests.includes(q.id)) || weekStampReady();
       [
@@ -7642,7 +7651,7 @@
       }
 
       if (codexView === 'quests') {
-      // ---- 本日懸賞：木板上貼三張懸賞札 ----
+      // ---- 本日懸賞：木牆上釘三張版畫海報，賞金最高的那張最大 ----
       const quests = getDailyQuests();
       const qState = q => {
         const cur = Math.min(q.target, save.dailyStats[q.key] || 0);
@@ -7654,7 +7663,6 @@
       const board = document.createElement('div');
       board.className = 'bounty-board full-span-card';
       board.style.setProperty('--beam', `url(${woodTexture('back')})`);
-      board.appendChild(woodHead(L('今日懸賞', '本日の懸賞', 'Today\'s Bounties'), L(`${hh} 時 ${mm} 分後換新`, `あと ${hh}時間${mm}分`, `${hh}h ${mm}m left`), 'hang'));
       const slips = document.createElement('div');
       slips.className = 'bounty-slips';
       const claimQuest = q => {
@@ -7665,30 +7673,45 @@
         save.stats.quests = (save.stats.quests || 0) + 1;
         persist(); sfxChinJara(); renderHub();
       };
-      quests.forEach(q => {
+      const big = quests.reduce((a, q) => (q.reward > a.reward ? q : a), quests[0]), arts = bountyScenes(quests);
+      quests.slice().sort((a, b) => (b === big) - (a === big)).forEach(q => {
         const { cur, done, claimed } = qState(q);
         const slip = document.createElement(done && !claimed ? 'button' : 'div');
         if (done && !claimed) { slip.type = 'button'; slip.addEventListener('click', () => claimQuest(q)); }
-        slip.className = `bounty-slip ${claimed ? 'claimed' : done ? 'ready' : ''}`;
+        slip.className = `bounty-slip ${q === big ? 'big ' : ''}${claimed ? 'claimed' : done ? 'ready' : ''}`;
         slip.title = L(...q.tip);
-        slip.innerHTML = `<span class="bounty-art">${q.mb ? '<canvas class="bounty-mb" width="144" height="144"></canvas>' : uiIcon(q.icon)}</span><strong>${escHtml(L(...q.what))}</strong><b>${L(...q.goal)}</b>
-          <i class="bounty-bar"><u style="width:${Math.round(cur / q.target * 100)}%"></u><span>${q.target >= 1000 ? `$${cur.toLocaleString('en-US')}` : `${cur} / ${q.target}`}</span></i>
-          <em>${done && !claimed ? `${L('領', '受取', 'Claim')} ` : ''}<canvas width="96" height="66"></canvas>+${q.reward}</em>${claimed ? `<span class="bounty-stamp">${L('領訖', '受取済', 'PAID')}</span>` : ''}`;
-        if (q.mb) { const mc = slip.querySelector('.bounty-mb').getContext('2d'); mc.scale(3, 3); drawMarbleShowa(mc, q.mb, 24, 24, 20, false); }
+        const goal = q.target >= 1000 ? `$${cur.toLocaleString('en-US')} / $${q.target.toLocaleString('en-US')}` : `${cur} / ${q.target}`;
+        slip.innerHTML = `<span class="bounty-art"></span><span class="bounty-text"><strong>${escHtml(L(...q.what))}</strong><b>${done && !claimed ? L('點一下領', 'タップで受取', 'Tap to claim') : goal}</b>
+          <em><canvas width="96" height="66"></canvas>+${q.reward}</em></span>${claimed ? `<span class="bounty-stamp">${L('領訖', '受取済', 'PAID')}</span>` : ''}`;
+        const art = document.createElement('canvas');
+        if (q.mb) { // 指定彈珠的那張：把那顆珠畫大
+          art.width = art.height = 300;
+          const mc = art.getContext('2d');
+          mc.fillStyle = '#f0e6cf'; mc.fillRect(0, 0, 300, 300);
+          mc.fillStyle = '#1d4a5e'; mc.beginPath(); mc.arc(150, 150, 132, 0, Math.PI * 2); mc.fill();
+          mc.scale(4, 4); drawMarbleShowa(mc, q.mb, 37.5, 37.5, 22, false);
+        } else if (window.drawStoryScene) window.drawStoryScene(art, arts[q.id], save.settings.lang);
+        slip.querySelector('.bounty-art').appendChild(art);
         const ic = slip.querySelector('em canvas').getContext('2d');
         ic.scale(3, 3); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round';
         drawIngotBar(ic, 16, 19, 28);
         slips.appendChild(slip);
       });
+      const leftTag = document.createElement('span');
+      leftTag.className = 'bounty-left';
+      leftTag.textContent = L(`${hh} 時 ${mm} 分後換新`, `あと ${hh}時間${mm}分`, `New in ${hh}h ${mm}m`);
+      slips.appendChild(leftTag);
       board.appendChild(slips);
       { // 同一塊木板下緣：本週蓋章
         const w = weekStamp(), ready = weekStampReady(), n = Math.min(WEEK_STAMP_N, w.days.length);
         const strip = document.createElement(ready ? 'button' : 'div');
         strip.className = `week-strip${ready ? ' ready' : ''}${w.got ? ' got' : ''}`;
-        strip.innerHTML = `<b>${L('本週蓋章', '今週の判子', 'This week')}</b>
+        strip.innerHTML = `<span class="week-art"></span><span class="week-text"><b>${L('本週蓋章', '今週の判子', 'This week')}</b>
           <span class="week-dots" role="img" aria-label="${L(`蓋了 ${n} 枚，共 ${WEEK_STAMP_N} 枚`, `${WEEK_STAMP_N}個中${n}個`, `${n} of ${WEEK_STAMP_N} stamps`)}">${Array.from({ length: WEEK_STAMP_N }, (_, i) => `<i${i < n ? ' class="on"' : ''}>${i < n ? L('印', '印', '✓') : i + 1}</i>`).join('')}</span>
-          <em>${w.got ? L('領訖', '受取済', 'PAID') : `${ready ? `${L('領', '受取', 'Claim')} ` : ''}<i class="pu ingot"></i>+${weekStampReward()}`}</em>
-          <small>${L('每天打完一局蓋 1 枚', '1日1回遊ぶと 1 個', 'Finish one run a day for a stamp')}</small>`;
+          <span class="week-foot"><em>${w.got ? L('領訖', '受取済', 'PAID') : `${ready ? `${L('領', '受取', 'Claim')} ` : ''}<i class="pu ingot"></i>+${weekStampReward()}`}</em><small>${L('每天打一局', '1日1回', '1 run a day')}</small></span></span>`;
+        const bowl = document.createElement('canvas');
+        if (window.drawStoryScene) window.drawStoryScene(bowl, 40, save.settings.lang);
+        strip.querySelector('.week-art').appendChild(bowl);
         if (ready) { strip.type = 'button'; strip.addEventListener('click', () => { if (weekStampClaim()) { sfxChinJara(); renderHub(); } }); }
         board.appendChild(strip);
       }
@@ -7778,61 +7801,56 @@
       }
 
       if (codexView === 'book') {
-      // ---- 圖鑑：上面主線御守（沒拿到的掛鎖），下面局內小物 ----
-      const mcIds = Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)), mcOwn = mainCharmsOwned().concat(regionCharmsOwned());
-      hubContent.appendChild(woodHead(L('主線御守', 'ステージ御守', 'Stage Charms'), `${mcIds.filter(id => mcOwn.includes(id)).length} / ${mcIds.length}`));
-      const mcGrid = document.createElement('div');
-      mcGrid.className = 'relic-book main-charm-book full-span-card';
-      mcIds.forEach(id => {
-        const ch = charmDef(id), own = mcOwn.includes(id), name = L(ch.zh, ch.ja, ch.en);
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `relic-cell ${own ? 'main-charm' : 'unseen'}`;
-        cell.setAttribute('aria-label', own ? name : `${name}（${L('還沒拿到', '未入手', 'Locked')}）`);
-        cell.innerHTML = own ? '<canvas class="relic-art" width="144" height="144"></canvas>' : uiIcon('lock');
-        const art = cell.querySelector('canvas');
-        if (art) drawRelicIcon(art.getContext('2d'), id, 72, 72, 56);
-        cell.addEventListener('click', () => {
-          sfxWoodThud();
-          openDemoPaper({
-            title: name,
-            tag: own ? '' : REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift'),
-            demo: dc => { if (own) drawRelicIcon(dc, id, 150, 85, 62); else dc.drawImage(uiIconCanvas('lock', '#8a6d4b'), 100, 35, 100, 100); },
-            say: L(...ch.desc(ch.val)),
-            buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
-          });
+      // ---- 圖鑑：上面一個大的寫名字和效果，下面掛一整架，點哪個換哪個 ----
+      const mcOwn = mainCharmsOwned().concat(regionCharmsOwned()), found = save.discoveredRelics;
+      const items = bookKind === 'charm'
+        ? Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)).map(id => {
+          const ch = charmDef(id), own = mcOwn.includes(id);
+          const how = REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift');
+          return { id, own, name: L(ch.zh, ch.ja, ch.en), say: L(...ch.desc(ch.val)), how: own ? '' : how };
+        })
+        : RELICS.slice().sort((x, y) => found.includes(y.id) - found.includes(x.id)).map(rel => {
+          const own = found.includes(rel.id), shut = !own && !relicUnlocked(rel);
+          return { id: rel.id, own, name: own || shut ? T(rel, 'name') : L('？', '？', '?'), say: own ? T(rel, 'desc') : '',
+            how: own ? '' : shut ? L(`無盡打到第 ${rel.unlockWave} 波開放`, `無尽 ${rel.unlockWave} 波で開放`, `Reach wave ${rel.unlockWave} in Endless`) : L('過波時挑挑看', '波クリアで選んでみよう', 'Look for it after a wave') };
         });
-        mcGrid.appendChild(cell);
+      const paint = (cv, it) => { cv.width = cv.height = 240; drawRelicIcon(cv.getContext('2d'), it.id, 120, 120, 108); if (!it.own) cv.classList.add('shade'); };
+      const book = document.createElement('div');
+      book.className = 'charm-book full-span-card';
+      book.style.setProperty('--beam', `url(${woodTexture('back')})`);
+      const hero = document.createElement('div'), sw = document.createElement('div'), rack = document.createElement('div');
+      hero.className = 'charm-hero'; hero.setAttribute('aria-live', 'polite');
+      const show = i => {
+        const it = items[i];
+        bookSel = i;
+        hero.style.background = it.own ? CHARM_BG[it.id] || SIL.red : '#3a2a20';
+        hero.innerHTML = `<canvas></canvas><div><b>${escHtml(it.name)}</b>${it.say ? `<p>${escHtml(it.say)}</p>` : ''}${it.how ? `<em>${escHtml(it.how)}</em>` : ''}</div>`;
+        paint(hero.querySelector('canvas'), it);
+        [...rack.querySelectorAll('button')].forEach((b, k) => b.classList.toggle('on', k === i));
+      };
+      sw.className = 'charm-switch'; setWood(sw);
+      [['charm', L('御守', '御守', 'Charms'), mcOwn.length, Object.keys(MAIN_CHARMS).length + Object.keys(REGION_CHARMS).length], ['relic', L('小物', '縁起物', 'Relics'), found.length, RELICS.length]].forEach(([k, t, n, all]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = bookKind === k ? 'on' : ''; b.setAttribute('aria-pressed', String(bookKind === k));
+        b.innerHTML = `${t}<small>${n} / ${all}</small>`;
+        b.addEventListener('click', () => { if (bookKind !== k) { bookKind = k; bookSel = 0; sfxWoodThud(); renderHub(); } });
+        sw.appendChild(b);
       });
-      hubContent.appendChild(mcGrid);
-
-      // ---- 御守圖鑑：只排圖，點了才看名字和效果 ----
-      hubContent.appendChild(woodHead(L('小物', '縁起物', 'Relics'), `${save.discoveredRelics.length} / ${RELICS.length}`));
-      const relicGrid = document.createElement('div');
-      relicGrid.className = 'relic-book full-span-card';
-      const relicOrder = r => (save.discoveredRelics.includes(r.id) ? 0 : 1);
-      RELICS.slice().sort((x, y) => relicOrder(x) - relicOrder(y)).forEach(rel => {
-        const seen = save.discoveredRelics.includes(rel.id);
-        const shut = !seen && !relicUnlocked(rel); // 要打無盡才開的：掛鎖
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `relic-cell ${seen ? '' : 'unseen'}`;
-        cell.setAttribute('aria-label', seen || shut ? T(rel, 'name') : L('還沒拿過', '未入手', 'Not found yet'));
-        cell.innerHTML = seen ? `<canvas class="relic-art" width="144" height="144"></canvas>` : shut ? uiIcon('lock') : '<span>？</span>';
-        const art = cell.querySelector('canvas');
-        if (art) drawRelicIcon(art.getContext('2d'), rel.id, 72, 72, 56);
-        cell.addEventListener('click', () => {
-          sfxWoodThud();
-          openDemoPaper({
-            title: seen || shut ? T(rel, 'name') : L('還沒拿過', '未入手', 'Not Found Yet'),
-            demo: dc => { if (seen) drawRelicSeal(dc, rel, 150, 85, 62); else dc.drawImage(uiIconCanvas(shut ? 'lock' : 'help', '#8a6d4b'), 100, 35, 100, 100); },
-            say: seen ? T(rel, 'desc') : shut ? L(`無盡打到第 ${rel.unlockWave} 波開放`, `無尽 ${rel.unlockWave} 波で開放`, `Reach wave ${rel.unlockWave} in Endless`) : L('過波時挑挑看', '波クリアで選んでみよう', 'Look for it after a wave'),
-            buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
-          });
-        });
-        relicGrid.appendChild(cell);
+      const per = bookKind === 'charm' ? 5 : 6;
+      rack.className = `charm-rack${bookKind === 'charm' ? ' few' : ''}`;
+      items.forEach((it, i) => {
+        if (i % per === 0) { const bar = document.createElement('div'); bar.className = 'charm-bar'; rack.appendChild(bar); }
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', it.own ? it.name : `${it.name}（${L('還沒拿到', '未入手', 'Locked')}）`);
+        b.innerHTML = '<canvas></canvas>';
+        paint(b.querySelector('canvas'), it);
+        b.addEventListener('click', () => { sfxWoodThud(); show(i); });
+        rack.lastElementChild.appendChild(b);
       });
-      hubContent.appendChild(relicGrid);
+      show(Math.min(bookSel, items.length - 1));
+      book.appendChild(hero); book.appendChild(sw); book.appendChild(rack);
+      hubContent.appendChild(book);
       }
     }
     updateSidePanels();
