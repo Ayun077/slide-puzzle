@@ -13519,7 +13519,7 @@
     const lack = [...mate.filter(x => !own(x.key)), ...rel.filter(x => !relicLv(x.relic.id))];
     const few = s.core.reduce((a, k) => a + own(k), 0) < 2;
     const list = roll < (few ? 0.8 : 0.35) ? core : lack.length ? lack : [...mate, ...rel];
-    const card = pick(list.length ? list : core);
+    const card = pick(list.length ? list : core.length ? core : [...mate, ...rel]); // 核心剛好被另一條路拿去當搭配（風車配銅鑼）：改給同派的搭配，不要少一條路
     if (!card) return null;
     card.road = id;
     if (score > 0) card.sect = id;
