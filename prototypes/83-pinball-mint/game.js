@@ -1842,7 +1842,7 @@
     const newIdx = 1 - oldIdx;
     const oldDeck = bgmDecks[oldIdx];
     const newDeck = bgmDecks[newIdx];
-    const url = `./bgm_${recId}.mp3?v=15`;
+    const url = `./bgm_${recId}.mp3?v=16`;
     bgmSourceMode = 'file';
     if (!(save.settings.bgm || previewRecordId) || cgMuted || cgAdActive || oldDeck.paused) {
       oldDeck.pause();
@@ -1920,7 +1920,7 @@
       bgmDecks[0].load();
     } else {
       bgmSourceMode = 'checking';
-      const url = `./bgm_${rec.id}.mp3?v=15`;
+      const url = `./bgm_${rec.id}.mp3?v=16`;
       bgmDecks[0].src = url;
       bgmDecks[0].load();
     }
