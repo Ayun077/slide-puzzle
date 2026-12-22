@@ -920,7 +920,7 @@ function renderPlayNode() {
   if (dom.playView) dom.playView.scrollTop = 0;
   requestAnimationFrame(fitPlayView);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlayView);
-  const noUndo = isGuessCase(rawCase);
+  const noUndo = Boolean(nine) || isGuessCase(rawCase); // 九種走法沒有退回；沒擋的話 13 案會留一顆按不動的灰按鈕
   dom.undoBtn.disabled = noUndo || state.history.length === 0;
   dom.undoBtn.classList.toggle("hidden", noUndo);
   dom.restartCaseBtn.disabled = false;

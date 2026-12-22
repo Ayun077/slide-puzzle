@@ -93,7 +93,8 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
     `彈珠數照公定改造（${run.dropsLeft} = 5 + ${U.extraDrops}${wk.rule.drops ? ` + ${wk.rule.drops}` : ''}）`);
   check(run.nudgesLeft === 2 + U.nudgeCap + (wk.rule.nudges || 0),
     `拍台次數照公定改造（${run.nudgesLeft}）`);
-  check(run.wrenchLeft === 1 + U.wrenchUses, `拔釘次數照公定改造（${run.wrenchLeft}）`);
+  // 本週指定彈珠是開元方孔錢時，彈珠本身多給 1 次拔釘（人人相同）
+  check(run.wrenchLeft === 1 + U.wrenchUses + (wk.marble.id === 'brass' ? 1 : 0), `拔釘次數照公定改造（${run.wrenchLeft}）`);
   check((run.relics || []).length === 2, `開局只有本週指定的 2 個御守（${(run.relics || []).length} 個）`);
   check(!run.inventory.senryo && !run.inventory.raiko, '回饋限定零件不帶進來');
   check(run.inventory.split === 2 && run.inventory.gold === 1 && run.inventory.mult === 1, '開局零件全員一樣');
