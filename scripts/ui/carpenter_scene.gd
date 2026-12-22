@@ -12,36 +12,11 @@ const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
 const Critters = preload("res://scripts/ui/critters.gd")
 const CampFire = preload("res://scripts/ui/camp_fire.gd")
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
+const Wood = preload("res://scripts/ui/pixel_woodcraft.gd")
 
 const U := 5
 const INK := Color("#3a2414")
 const WOOD := Color("#c98f55")
-const WOOD_L := Color("#e0ad74")
-const WOOD_D := Color("#9a6638")
-const APPLE := ["...NG.", "...NGG", ".RRNR.", "RRRRRR", "RRRRRR", ".RRRR.", "..RR.."]
-## 三次都刻不像的刺蝟
-const HOGS := [
-	["..N.N...", ".NNNNN..", "NNNNNEE.", "NNNNEKEK", "NNNNEEE.", ".E..E..."],
-	[".N.N.N..", "NNNNNN..", "NNNNNNE.", "NNNNNKEE", "NNNNNEEK", "..E.E..."],
-	["N.N.N.N.", "NNNNNNN.", "NNNNNEEE", "NNNNEKEK", "NNNNNEEE", ".EE..EE."],
-]
-## 木匠刻的最後一幅：帳篷、營火、小木屋
-const CAMP := [
-	"..............YY",
-	"..RRRRR.......YY",
-	".RRRRRRR........",
-	"RRRRRRRRR...O...",
-	".TTTTTTT...OOO..",
-	".TYYTDDT..OOKOO.",
-	".TYYTDDT.OOKKKOO",
-	".TTTTDDT.OOKKKOO",
-	"GGGGGGGGGGGGGGGG",
-	"GGGGGFYGGGGGGGGG",
-	"GGGGFYYFGGGGGGGG",
-	"GGGGTTTTGGGGGGGG",
-]
-const COLS := {"N": "#6e4529", "G": "#5baa5a", "R": "#e5484d", "O": "#e8803a", "K": "#5a3b22", "T": "#a8763f",
-	"D": "#6e4529", "Y": "#ffe27a", "F": "#f5a03a", "E": "#e9b98a"}
 
 var mode := "sign"
 var theme_id := "town"
@@ -54,6 +29,7 @@ var page := 0
 var _t := 0.0
 var _frame := -1
 var _bg: ImageTexture
+var _gift: ImageTexture   # 最後那塊「刻著你的營地」的方塊
 var _gw := 144
 var _gh := 256
 var _ground := 0          # 角色腳踩的那一列（格）
@@ -119,7 +95,9 @@ func _rebuild() -> void:
 		PS.blit(img, "tent_big", int(_gw * 0.2) - (PS.size_of("tent_big").x >> 1), p.hz + 9 - PS.size_of("tent_big").y, false, INK)
 		p.lights = [[Vector2i(_gw >> 1, _ground - 2), 62, Color("#ffa64d"), 0.75]]
 		p._light_up(true)
+		_ending_props(img)  # 火光染色之後才畫，水壺才不會變成橘色
 		_stars = p.anchors.get("stars", [])
+		_gift = _gift_tex()
 	_bg = ImageTexture.create_from_image(img)
 	_build_text()
 	queue_redraw()
@@ -187,6 +165,7 @@ func _sign_bg(img: Image, p: PixelOutdoor) -> void:
 			pass
 		_:
 			_trail(img, p.hz)
+	_sign(img, pal["tuft"])
 
 
 func _peaks(img: Image, hz: int, wide := 1.0) -> void:
@@ -307,7 +286,8 @@ func _draw() -> void:
 	draw_texture_rect(_bg, Rect2(0, 0, _gw * U, _gh * U), false)
 	if mode == "sign":
 		_twinkle()
-		_draw_sign()
+		if theme_id == "lake":  # 留給你的營火
+			_draw_fire(_board_rect().get_center().x, 12)
 	else:
 		_draw_ending()
 
@@ -318,93 +298,69 @@ func _board_rect() -> Rect2i:
 	return Rect2i((_gw - bw) >> 1, int(_gh * 0.19), bw, 62)
 
 
-func _draw_sign() -> void:
+func _sign(img: Image, tuft: Color) -> void:
 	var b := _board_rect()
-	for x: int in [b.position.x + 16, b.end.x - 22]:
-		_rc(x - 1, b.position.y - 6, 8, _ground + 7 - b.position.y, INK)
-		_rc(x, b.position.y - 5, 6, _ground + 5 - b.position.y, WOOD_D)
-		_rc(x, b.position.y - 5, 2, _ground + 5 - b.position.y, WOOD)
+	for x: int in [b.position.x + 16, b.end.x - 23]:
+		Wood.post(img, x, b.position.y - 6, _ground + 11 - b.position.y, x, tuft)
 	for i in 3:
-		var y := b.position.y + i * 21
-		var dx: int = [0, 2, -1][i]
-		_rc(b.position.x + dx - 1, y - 1, b.size.x + 2, 22, INK)
-		_rc(b.position.x + dx, y, b.size.x, 20, WOOD_L)
-		_rc(b.position.x + dx, y + 17, b.size.x, 3, WOOD)
-		for k in 5:  # 木紋
-			_rc(b.position.x + dx + 5 + (k * 29 + i * 13) % (b.size.x - 20), y + 3 + (k * 5) % 13, 8 + k % 3 * 3, 1, Color("#d49c62"))
-		for nx: int in [b.position.x + dx + 3, b.end.x + dx - 5]:
-			_rc(nx, y + 8, 2, 2, Color("#6b6f78"))
-	_paw(b.end.x - 17, b.end.y - 14, Color("#8b5a34"))  # 木匠的簽名
-	_draw_prop(b.position.x + (b.size.x >> 1))
+		Wood.plank(img, b.position.x + int([0, 2, -1][i]), b.position.y + i * 21, b.size.x, 20, 11 + i)
+	for x: int in [b.position.x + 16, b.end.x - 23]:  # 木板落在柱子上的影子
+		img.fill_rect(Rect2i(x, b.position.y + 63, 7, 2), Wood.BARK_D)
+	Wood.paw(img, b.end.x - 25, b.end.y - 15, Color("#8b5a34"))  # 木匠的簽名
+	_sign_prop(img, b.position.x + (b.size.x >> 1), tuft)
+	_stars = _stars.filter(func(s: Vector2i) -> bool: return not b.grow(4).has_point(s))
 
 
 ## 木牌前面的東西，對應牌子上的話
-func _draw_prop(sx: int) -> void:
+func _sign_prop(img: Image, sx: int, tuft: Color) -> void:
+	var g := _ground - 2
 	match theme_id:
 		"town":  # 刻歪的蘋果
-			_stump(sx, 32)
-			_wood_block(sx - 12, _ground - 25, 24, 22)
-			_pic(APPLE, sx - 8, _ground - 22, 2, 2)
+			Wood.stump(img, sx, g - 4, 34, 13, tuft)
+			Wood.carved(img, Wood.APPLE, sx - 13, g - 24, 26, 23, 3, 4)
 		"garden":  # 刻了三次的刺蝟
-			_stump(sx, 76)
+			Wood.log_h(img, sx - 40, g - 2, 80, 11)
 			for i in 3:
-				_wood_block(sx - 35 + i * 24, _ground - 21, 22, 18)
-				_pic(HOGS[i], sx - 32 + i * 24, _ground - 18, 2)
+				Wood.carved(img, Wood.HOGS[i], sx - 36 + i * 24, g - 20 + i % 2, 23, 19, 5 + i)
 		"harbor":  # 三支吃完的冰棒
-			_stump(sx, 44)
+			Wood.stump(img, sx, g - 4, 46, 13, tuft)
 			for i in 3:
-				var x := sx - 14 + i * 12
-				_rc(x - 1, _ground - 18, 6, 17, INK)
-				_rc(x, _ground - 17, 4, 15, Color("#f0d3a2"))
-				_rc(x + 3, _ground - 17, 1, 15, Color("#d4ad74"))
-				_rc(x, _ground - 17, 4, 3, Color(String(["#f48fb1", "#8fd3f4", "#f5c84c"][i])))
-		"lake":  # 留給你的營火和木柴
-			var fs := PS.size_of("firepit")
-			PS.draw(self, "firepit", Vector2((sx - (fs.x >> 1)) * U, (_ground + 6 - fs.y) * U), U, false, {}, INK)
-			CampFire.draw_flame(self, Vector2i(sx, _ground + 2), U, _t, 5, 12)
-			for w: Vector2i in [Vector2i(17, 0), Vector2i(25, 0), Vector2i(21, -6)]:
-				_rc(sx + w.x, _ground - 1 + w.y, 8, 7, INK)
-				_rc(sx + w.x + 1, _ground + w.y, 6, 5, Color("#b87c48"))
-				_rc(sx + w.x + 2, _ground + 1 + w.y, 4, 3, Color("#ecc48e"))
+				Wood.ice_stick(img, sx - 15 + i * 12, g - 18 + int([1, -1, 2][i]), 18 - int([1, -1, 2][i]), Color(String(["#f48fb1", "#8fd3f4", "#f5c84c"][i])))
+		"lake":  # 留給你的木柴（營火會動，在 _draw 畫）
+			for w: Vector2i in [Vector2i(18, 0), Vector2i(27, 0), Vector2i(22, -8)]:
+				Wood.sprite(img, Wood.FIREWOOD, sx + w.x, _ground - 2 + w.y, true)
 		"summit":  # 給你坐的木頭，草帽用石頭壓著
-			_log(sx - 24, _ground - 3, 48)
-			_rc(sx - 9, _ground - 5, 20, 4, INK)
-			_rc(sx - 8, _ground - 4, 18, 2, Color("#f5d67a"))
-			_rc(sx - 5, _ground - 10, 12, 6, INK)
-			_rc(sx - 4, _ground - 9, 10, 3, Color("#f5d67a"))
-			_rc(sx - 4, _ground - 6, 10, 2, Color("#c8483c"))
-			_rc(sx - 2, _ground - 15, 6, 6, INK)
-			_rc(sx - 1, _ground - 14, 4, 4, Color("#9aa7b5"))
+			Wood.log_h(img, sx - 26, g - 1, 52, 11, false)
+			Wood.sprite(img, Wood.HAT, sx - 10, g - 8, true)
+			Wood.sprite(img, Wood.STONE, sx - 3, g - 12, true)
 		"castle":  # 熊腳印一路走到你背後
 			for k in 5:
-				var y := _ground - 26 + k * 12
-				_paw(sx + (-7 if k % 2 == 0 else 3) + k, y, Color("#a98a5c"))
+				Wood.paw(img, sx + (-8 if k % 2 == 0 else 4) + k, _ground - 28 + k * 12, Color("#a98a5c"))
 
 
-func _stump(sx: int, w: int) -> void:
-	var x := sx - (w >> 1)
-	_rc(x, _ground - 4, w, 14, INK)
-	_rc(x + 1, _ground - 3, w - 2, 12, Color("#8b5a34"))
-	_rc(x + 1, _ground - 3, w - 2, 4, Color("#ecc48e"))
-	_rc(x + 7, _ground - 2, w - 14, 1, Color("#c99a5c"))
-	for k in range(4, w - 3, 7):
-		_rc(x + k, _ground + 3, 1, 5, Color("#6e4529"))
+## 結局的木頭椅子、掛水壺的架子
+func _ending_props(img: Image) -> void:
+	var mx := _gw >> 1
+	Wood.log_h(img, mx - 58, _ground - 7, 36, 10)
+	Wood.log_h(img, mx + 25, _ground - 4, 34, 10)
+	for x: int in [mx - 15, mx + 13]:  # 兩根叉開的樹枝，上面架一根橫的
+		for y in range(_ground - 30, _ground + 5):
+			for dx in range(-1, 4):
+				img.set_pixel(x + dx, y, INK if dx in [-1, 3] else (Wood.BARK_L if dx == 0 else (Wood.BARK_D if (y * 3 + x) % 7 < 3 else Wood.BARK)))
+	for x in range(mx - 19, mx + 21):
+		var y := _ground - 27 + (1 if x > mx + 4 else 0)
+		for dy in range(-1, 4):
+			img.set_pixel(x, y + dy, INK if dy in [-1, 3] or x in [mx - 19, mx + 20] else (Wood.BARK_L if dy == 0 else (Wood.BARK_D if (x * 5 + dy) % 9 < 3 else Wood.BARK)))
+	for y in range(_ground - 24, _ground - 20):
+		img.set_pixel(mx, y, INK)
+	Wood.sprite(img, Wood.KETTLE, mx - 6, _ground - 20, true)
 
 
-## 刻在方塊上的圖：c = 一顆圖案幾格、skew = 每幾列往右歪一格（0 = 不歪）
-func _pic(rows: Array, x0: int, y0: int, c: int, skew := 0) -> void:
-	for y in rows.size():
-		for x in String(rows[y]).length():
-			var ch: String = rows[y][x]
-			if ch != ".":
-				_rc(x0 + x * c + (y / skew if skew > 0 else 0), y0 + y * c, c, c, Color(String(COLS[ch])))
-
-
-func _paw(x: int, y: int, c: Color) -> void:
-	_rc(x + 1, y + 5, 8, 4, c)
-	_rc(x + 2, y + 4, 6, 6, c)
-	for k in 4:
-		_rc(x + k * 3 - 1, y + (2 if k in [0, 3] else 0), 2, 3, c)
+## 會動的營火
+func _draw_fire(sx: int, big: int) -> void:
+	var fs := PS.size_of("firepit")
+	PS.draw(self, "firepit", Vector2((sx - (fs.x >> 1)) * U, (_ground + 6 - fs.y) * U), U, false, {}, INK)
+	CampFire.draw_flame(self, Vector2i(sx, _ground + 2), U, _t, 5, big)
 
 
 func _twinkle() -> void:
@@ -426,41 +382,20 @@ func _wood_block(x: int, y: int, w: int, h: int) -> void:
 func _draw_ending() -> void:
 	_twinkle()
 	var mx := _gw >> 1
-	_log(mx - 58, _ground - 7, 36)
-	_log(mx + 25, _ground - 4, 34)
 	_draw_bear(mx - 40)
 	var fp := PixelPerson.force_px
 	PixelPerson.force_px = U
 	Critters.person(self, Vector2((mx + 42) * U, (_ground + 4) * U), 40.0, _t, -1.0, false, false, look)
 	PixelPerson.force_px = fp
-	# 營火＋吊著的水壺
-	var fs := PS.size_of("firepit")
-	_rc(mx - 14, _ground - 25, 2, 30, INK)
-	_rc(mx + 12, _ground - 25, 2, 30, INK)
-	_rc(mx - 15, _ground - 26, 30, 2, Color("#8b5a34"))
-	PS.draw(self, "firepit", Vector2((mx - (fs.x >> 1)) * U, (_ground + 6 - fs.y) * U), U, false, {}, INK)
-	CampFire.draw_flame(self, Vector2i(mx, _ground + 2), U, _t, 5, 10)
-	_rc(mx, _ground - 24, 1, 5, INK)
-	_rc(mx - 5, _ground - 20, 11, 9, INK)
-	_rc(mx - 4, _ground - 19, 9, 7, Color("#8fa3b5"))
-	_rc(mx - 4, _ground - 19, 3, 6, Color("#c4d2de"))
-	_rc(mx + 5, _ground - 18, 3, 2, INK)
+	_draw_fire(mx, 10)
 	for k in 3:  # 水快開了
 		var ph := fmod(_t * 0.45 + k * 0.33, 1.0)
-		_rc(mx + 6 + roundi(sin(ph * 6.0 + k) * 1.5), _ground - 20 - int(ph * 16.0), 2, 2, Color(1, 1, 1, 0.5 * (1.0 - ph)))
+		_rc(mx + 7 + roundi(sin(ph * 6.0 + k) * 1.5), _ground - 17 - int(ph * 16.0), 2, 2, Color(1, 1, 1, 0.5 * (1.0 - ph)))
 	for k in 5:  # 火星
 		var ph := fmod(_t * (0.5 + k * 0.06) + k * 0.31, 1.0)
 		_rc(mx + roundi(sin(k * 2.4 + ph * 4.0) * (4.0 + ph * 8.0)), _ground - 8 - int(ph * 40.0), 1, 1, Color(1.0, 0.75, 0.3, 1.0 - ph))
 	if page >= Carpenter.ENDING.size():
 		_draw_gift()
-
-
-func _log(x: int, y: int, w: int) -> void:
-	_rc(x, y, w, 10, INK)
-	_rc(x + 1, y + 1, w - 2, 8, Color("#8b5a34"))
-	_rc(x + 1, y + 1, w - 2, 2, Color("#b87c48"))
-	_rc(x + 1, y + 1, 5, 8, Color("#ecc48e"))
-	_rc(x + 3, y + 3, 1, 4, Color("#c99a5c"))
 
 
 ## 坐著刻方塊：右手的小刀來回動，木屑往下掉
@@ -484,25 +419,42 @@ func _draw_bear(x: int) -> void:
 		_rc(x + 1 + k * 2, foot - 5 + int(ph * 5.0), 1, 1, Color(0.94, 0.83, 0.64, 1.0 - ph * 0.6))
 
 
-## 最後一頁：木匠刻好的方塊（大圖）
+## 最後一頁：木匠刻好的方塊（大圖），刻的是小木屋、帳篷和營火，跟真的營地同一套圖
+func _gift_tex() -> ImageTexture:
+	var pic := Image.create(84, 60, false, Image.FORMAT_RGBA8)
+	var pal := {"top": Color("#2c4a86"), "bottom": Color("#86a8d8"), "hill1": Color("#5c86a0"), "hill2": Color("#4a7488"), "pine": Color("#365a68"),
+		"grass": Color("#6aae5c"), "grass2": Color("#60a254"), "tuft": Color("#48843e")}
+	var p := PixelOutdoor.new()
+	p.img = pic
+	p.w = 84
+	p.h = 60
+	p.hz = 34
+	p.anchors = {}
+	p.lights = []
+	p.o = {"pal": pal}
+	p._sky(pal["top"], pal["bottom"])
+	p._moon(74, 9, 5, pal["top"])
+	p._hills(pal)
+	p._ground(pal)
+	p._house(4, 42)
+	PS.put(pic, "tent", 66, 45, false, INK)
+	PS.put(pic, "flame", 53, 52, false, INK)
+	PS.put(pic, "campfire", 53, 55, false, INK)
+	var img := Image.create(96, 73, false, Image.FORMAT_RGBA8)
+	Wood.block(img, 0, 0, 96, 73, 9)
+	img.fill_rect(Rect2i(5, 5, 86, 62), Wood.BARK)
+	img.blit_rect(pic, Rect2i(0, 0, 84, 60), Vector2i(6, 6))
+	return ImageTexture.create_from_image(img)
+
+
 func _draw_gift() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.07, 0.16, 0.86))
-	var c := 5  # 一顆圖案像素 = 5 格
-	var w := 16 * c + 10
-	var h := CAMP.size() * c + 12
-	var x := (_gw - w) >> 1
+	var x := (_gw - 96) >> 1
 	var y := int(_gh * 0.25)
 	for k in 10:  # 背後慢慢轉的光點
 		var a := k * TAU / 10.0 + _t * 0.15
-		_rc(roundf(_gw * 0.5 + cos(a) * 60.0), roundf(y + h * 0.5 + sin(a) * 50.0), 2, 2, Color("#ffe27a", 0.45 + 0.4 * sin(_t * 2.0 + k)))
-	_wood_block(x, y, w, h)
-	_rc(x + 4, y + 4, 16 * c + 2, CAMP.size() * c + 2, WOOD_D)
-	_rc(x + 5, y + 5, 16 * c, CAMP.size() * c, Color("#3d5a8a"))
-	for yy in CAMP.size():
-		for xx in 16:
-			var ch: String = CAMP[yy][xx]
-			if ch != ".":
-				_rc(x + 5 + xx * c, y + 5 + yy * c, c, c, Color(String(COLS[ch])))
+		_rc(roundf(_gw * 0.5 + cos(a) * 62.0), roundf(y + 36.0 + sin(a) * 50.0), 2, 2, Color("#ffe27a", 0.45 + 0.4 * sin(_t * 2.0 + k)))
+	draw_texture_rect(_gift, Rect2(x * U, y * U, 96 * U, 73 * U), false)
 
 
 # ---------- 文字 ----------
