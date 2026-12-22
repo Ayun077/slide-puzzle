@@ -10375,3 +10375,17 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 /* 進度只留工具列那一份 */
 .status-pill.is-dup { visibility: hidden; height: 0; min-height: 0; margin: 0; padding: 0; }
 .altar-title-left { justify-content: center; }
+
+/* =========================================================
+   2026-12-23：新手前 10 分鐘
+   ========================================================= */
+/* 教學框佔自己的位置，把盤面往下推，不再蓋住第一排；最小高度固定，換句子時盤面不會跳 */
+.app-shell.has-coach .stage-banner-slot { flex: 0 0 auto; height: auto; min-height: 106px; }
+.app-shell.has-coach .stage-banner-slot .tutorial-coach { position: relative; margin: 0; }
+/* 墨丸台詞收合時留兩行，提示的重點才看得到 */
+.app-shell .cat-dialogue-bar.collapsed .cat-dialogue-text { -webkit-line-clamp: 2; }
+@media (max-height: 700px) {
+  .app-shell .cat-dialogue-bar.collapsed .cat-dialogue-text { font-size: 12.5px; line-height: 1.3; }
+}
+/* 主頁教學出現時，墨丸的閒聊泡泡先讓位 */
+.has-home-coach .home-cat-bubble { visibility: hidden; }
