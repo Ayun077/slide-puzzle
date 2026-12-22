@@ -620,6 +620,7 @@
     ],
     [
       { zh: '「博多的老闆打電話來，說你幫他把債還清了，真厲害。」', ja: '「博多から電話があったよ。借金を返してくれたって。」', en: '"Hakata called. They said you cleared their debt."' },
+      { zh: '「十家店的台子都是你爺爺做的。他那麼省，怎麼會欠這麼多錢？」', ja: '「十軒の台は、みんなお爺さんが作ったの。あんなに質素な人が、なぜ借金を？」', en: '"Your grandpa built the boards in all ten shops. He was so thrifty. Why the debt?"' },
       { zh: '「我們這裡風很大，珠子會被吹歪，你慢慢打沒關係。」', ja: '「この台は風が強くて玉が流れる。ゆっくりおやり。」', en: '"It\'s windy here and the ball drifts. Take your time."' }
     ],
     [
@@ -833,15 +834,12 @@
   // 劇情主線（2026-12-15 重寫，使用者：「劇情仍然相當奇怪」）。一條規則貫穿全部，改台詞前先對這三句：
   // 帝都是債主、十家店都欠錢；在那家的台上賺夠就還清；十台都是爺爺做的，首領都是帝都派來收錢的人。
   // 每句 32 字內，像熟人在跟你說話：講清楚是誰、什麼東西（別只寫「他」「這台」「這句話」），不寫格言（「帳單是一台一台打平的」這種句子被使用者退過）。
+  // 序章 4 頁（2026-12-23 從 8 頁縮短）：一頁一件事，先讓人打到珠子。「台子都是爺爺做的、他怎麼會欠債」改由第二區女將問（CHAPTER_TALK[1]）
   const STORY_PROLOGUE = [
-    { scene: 1, bg: 7, zh: '三個月前，爺爺過世了。他把淺草的彈珠店留給你，也留下一大筆債。', ja: '祖父が遺したのは、浅草の遊技場と、返しきれない請求書だった。', en: 'Grandpa left you his Asakusa parlor, and a bill you cannot pay.' },
-    { scene: 2, bg: 7, zh: '債主是一間叫帝都造幣社的公司。半年內沒有還清，店就會變成他們的。', ja: '貸し主は帝都造幣社。半年で返せなければ、店は彼らのものになる。', en: 'The lender is the Imperial Mint. Six months, or they take the shop.' },
-    { scene: 3, bg: 7, zh: '可是爺爺一輩子省吃儉用，連新衣服都捨不得買，怎麼會欠這麼多錢？', ja: 'けれど祖父は、ずっと質素に暮らしていた。なぜ、こんな借金を？', en: 'But Grandpa never wasted a coin. How did he owe so much?' },
-    { scene: 6, bg: 7, zh: '你去打聽，才知道很多老店也欠這間公司錢。店一家一家倒，現在全國只剩十家。', ja: '同じ借金を抱え、まだ開いている老舗は全国で十軒だけ。', en: 'Across Japan, only ten old shops with the same debt are still open.' },
-    { scene: 3, bg: 7, zh: '更奇怪的是，這十家店裡的彈珠台，全部都是爺爺親手做的。', ja: '十軒の台はどれも、祖父が自分の手で釘を打ったもの。', en: 'Grandpa set the pins on every one of their boards by hand.' },
-    { scene: 7, bg: 7, zh: '只要在店裡的彈珠台上賺到夠多的錢，就能幫那家店還債。', ja: 'その店の台で請求分を稼げば、その店の借金は消える。', en: 'Earn the bill on a shop\'s board, and that shop\'s debt is paid.' },
-    { scene: 23, bg: 0, zh: '你想幫這些老店，也想知道爺爺為什麼欠債，所以決定一家一家去找。第一站是博多。', ja: '十軒を、一軒ずつ。最初は博多。', en: 'Ten shops, one at a time. First stop: Hakata.' },
-    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你就是老師傅的孫子吧？我常聽他提到你。來，先打一場給我看看。」', ja: '「あの人の孫か。よし、一台打ってみせな。」', en: '"You\'re his grandkid? Good. Show me a board."' }
+    { scene: 1, bg: 7, zh: '三個月前爺爺過世了，留給你淺草的彈珠店，還有一大筆債。', ja: '祖父が遺したのは、浅草の遊技場と、大きな借金だった。', en: 'Grandpa left you his Asakusa parlor, and a huge debt.' },
+    { scene: 2, bg: 7, zh: '債主是帝都造幣社。半年內沒有還清，店就會變成他們的。', ja: '貸し主は帝都造幣社。半年で返せなければ、店は彼らのものになる。', en: 'The lender is the Imperial Mint. Six months, or they take the shop.' },
+    { scene: 6, bg: 7, zh: '全國只剩十家老店，都欠他們錢。你決定一家一家還清，先去博多。', ja: '残った老舗は全国で十軒。どこも同じ借金がある。一軒ずつ返していこう。最初は博多。', en: 'Only ten old shops are left, and all of them owe the Mint. You set out to pay off each one. First stop: Hakata.' },
+    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你是老師傅的孫子吧？只要在我這台上賺夠錢，我們店的債就能還清。」', ja: '「あの人の孫か。この台で請求分を稼いでくれりゃ、うちの借金は消えるんだ。」', en: '"You\'re his grandkid? Earn enough on my board and our debt is paid."' }
   ];
   const STORY_EPILOGUE = [
     { bg: 9, zh: '十家店的債全部都還清了，再也沒有人要關門。', ja: '十軒の借金は、すべて返し終えた。', en: 'All ten debts are paid.' },
@@ -4093,7 +4091,7 @@
       return;
     }
     featureRetry = 0;
-    if (tour && tour.id === 'home') { startHubTour(tour); return; } // 第一次回店面：先講主線怎麼走
+    if (tour && tour.id === 'home') { save.homeDay = getTodayKey(); startHubTour(tour); return; } // 第一次回店面：先講主線怎麼走
     if (login) { openLoginBonus(); return; } // 先蓋章，蓋完回主頁再跳新功能卡
     if (tour && !f && !soul) { startHubTour(tour); return; }
     if (review && !f && !soul) { askReview(); return; } // 評分排最後，不跟新功能卡搶
@@ -4110,7 +4108,9 @@
   // ---- 皆勤札：每天第一次回店面蓋一個章，7 天一輪；漏掉的天不歸零，只是慢一點集滿 ----
   const LOGIN_GIFTS = [30, 40, 50, 60, 80, 100, 200];
   function loginBonusDue() {
-    if (!save.tutorialDone || !(save.clearedStages || []).length || FULL_TEST) return false;
+    const n = (save.clearedStages || []).length;
+    if (!save.tutorialDone || !n || FULL_TEST) return false;
+    if (n < 2 && save.homeDay === getTodayKey()) return false; // 第一次回店面當天剛聽完導覽，簽到等過第 2 關或隔天再說
     return !(save.login && save.login.d === getTodayKey());
   }
   function drawLoginCard(c, t, idx) {
@@ -23104,7 +23104,7 @@
   });
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
-      starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
+      loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, BILL_TIERS, billTierCan, billTierReward, stageSeal, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
