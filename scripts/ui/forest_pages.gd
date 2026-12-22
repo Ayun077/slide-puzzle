@@ -58,6 +58,7 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 		if not lay.get(area) is Dictionary:
 			lay[area] = {}
 		v.layout = lay[area]
+		v.own = true
 		v.owned = CabinItems.shown(cabin, SaveData.store.data["stow"], SaveData.store.data["moved"], area)
 		for id: String in SaveData.store.data["moved"]:
 			if String(SaveData.store.data["moved"][id][0]) == area:

@@ -68,6 +68,7 @@ static func defaults() -> Dictionary:
 		"layout": {},                                                                  # 家具自由擺放：空間 → {家具 id: [x, y] 位移（畫面寬高比例）}（2026-11-25）
 		"harvest": {"date": "", "taken": []},                                         # 營地今天已經採收的關卡（camp_growth.gd，2026-12-01）
 		"garden": {"plots": [], "harvests": 0},                                        # 小菜圃（garden.gd，2026-12-22）
+		"wonder": {"date": "", "done": [], "letters": 0},                              # 每天一次的家具小驚喜（daily_wonder.gd，2026-12-22）
 		"growth_seen": [],                                                             # 營地裡已經看過長出來的主線關卡（camp_growth.gd，2026-12-01）
 		"perfect": [],                                                                 # 完美過關（盤面清空時暫存區也消光）的關卡 "a:12"（2026-11-25）
 		"perfect_ms": {},                                                              # 每關第一次完美過關的耗時（毫秒）"a:12" → ms；選關排行榜用（2026-11-27）
@@ -77,7 +78,7 @@ static func defaults() -> Dictionary:
 
 
 ## 字典欄位：舊存檔缺少的子欄位補上預設值
-const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads", "endless", "pity", "review", "garden"]
+const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads", "endless", "pity", "review", "garden", "wonder"]
 
 
 # ---------- 每日挑戰次數：同一關一天只能挑戰 DAILY_ATTEMPTS 次（看廣告可 +1） ----------

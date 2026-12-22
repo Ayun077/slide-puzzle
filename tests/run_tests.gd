@@ -981,6 +981,36 @@ func _test_layout() -> void:
 	var first := String(legends[0])
 	var sh2: Array = CIs.shown(all_out, {first: false, "tent": true})
 	check(first in sh2 and not "tent" in sh2 and sh2.filter(func(i: String) -> bool: return CIs.is_legend(i)).size() == 4, "自己擺出來的一定在、收起來的不在")
+	# 點家具有反應、每天小驚喜（2026-12-22）
+	var RE = load("res://scripts/ui/furniture_react.gd")
+	var SI = load("res://scripts/ui/solo_icons.gd")
+	for i: Dictionary in CIs.ITEMS:
+		var sp: Array = SI.spot(i["id"])
+		check(RE.REACT.has(i["id"]) and sp.size() == 4 and float(sp[0]) > 0.0 and float(sp[0]) < 1.0 and float(sp[1]) > 0.0 and float(sp[1]) <= 1.0, "%s 點得到、有反應" % i["name"])
+	var tv = load("res://scripts/ui/cabin_view.gd").new()
+	tv.size = Vector2(664, 352)
+	tv.owned = CIs.ITEMS.map(func(i: Dictionary) -> String: return i["id"])
+	for a: String in ["in", "out", "attic", "tree", "boat"]:
+		tv.area = a
+		var wrong := []
+		for i: Dictionary in CIs.ITEMS:
+			if (tv.item_rect(i["id"]).size.x > 0.0) != (i["area"] == a) or (i["area"] == a and tv.item_at(tv.item_rect(i["id"]).get_center()) != i["id"]):
+				wrong.append(i["id"])
+		check(wrong.is_empty(), "%s 每件都點得到自己、點不到別的空間的家具 %s" % [a, wrong])
+	tv.free()
+	var DW = load("res://scripts/core/daily_wonder.gd")
+	var ws = SaveStore.new()
+	check(DW.ready(ws, "2026-12-22").is_empty() and DW.claim(ws, "2026-12-22", "bottle").is_empty(), "沒有家具就沒有驚喜")
+	ws.data["cabin"].append_array(DW.IDS)
+	var wg := int(ws.data["gold"])
+	var w1: Dictionary = DW.claim(ws, "2026-12-22", "pass_wishing_well")
+	check(int(w1["gold"]) >= 20 and int(w1["gold"]) <= 50 and int(ws.data["gold"]) == wg + int(w1["gold"]), "許願井給一點金幣")
+	check(DW.claim(ws, "2026-12-22", "pass_wishing_well").is_empty(), "許願井一天一次")
+	check(String(DW.claim(ws, "2026-12-22", "bottle")["note"]) == DW.NOTES[0] and int(ws.data["bag"]["bait_common"]) == 1, "瓶中信：第一張紙條和一個魚餌")
+	var ws2 = SaveStore.new()
+	ws2.from_json(ws.to_json())
+	check(DW.ready(ws2, "2026-12-22") == ["telescope"] and DW.ready(ws2, "2026-12-23").size() == 3, "領過的會存檔，隔天又有")
+	check(String(DW.claim(ws2, "2026-12-23", "bottle")["note"]) == DW.NOTES[1], "隔天漂來下一張紙條")
 	# 收藏搬到閣樓、船屋（2026-12-22）
 	var PA = load("res://scripts/ui/pixel_areas.gd")
 	var PSp = load("res://scripts/ui/pixel_sprites.gd")

@@ -12,6 +12,7 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const SeasonPass = preload("res://scripts/core/season_pass.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
+const Wonder = preload("res://scripts/core/daily_wonder.gd")
 const StarRow = preload("res://scripts/ui/star_row.gd")
 const StorePage = preload("res://scripts/ui/store_page.gd")
 const Products = preload("res://scripts/core/products.gd")
@@ -327,7 +328,9 @@ func _coin_badge(with_stars: bool = false) -> Control:
 	ic.kind = "coin"
 	ic.custom_minimum_size = Vector2(36, 36)
 	box.add_child(ic)
-	box.add_child(Ui.label(Scoring.comma(SaveData.store.gold()), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var gl := Ui.label(Scoring.comma(SaveData.store.gold()), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	gl.set_meta("gold_badge", true)
+	box.add_child(gl)
 	return box
 
 
@@ -544,6 +547,14 @@ func show_cabin(area: String = "") -> void:
 		room.growth_ripe = CampGrowth.ripe(st, SaveData.today())
 		room.camp_tap = true
 		room.camp_tapped.connect(_on_camp_tap)
+	room.tap_items = not _cabin_edit
+	if not _cabin_edit:
+		room.wonders = Wonder.ready(st, SaveData.today())
+		room.wonder_tapped.connect(_on_wonder)
+		if PixelUi.on() and not "tap_items_tip" in st.data["seen_intro"] and "help_cabin" in st.data["seen_intro"]:
+			st.data["seen_intro"].append("tap_items_tip")
+			SaveData.save_data()
+			Ui.toast(self, tr("點點看家具，每件都有反應！"), 2.5)
 	room.frame_rows = _latest_picture()
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
@@ -721,7 +732,24 @@ func _camp_rules() -> void:
 		["flower", tr("過關，營地就會長出東西")],
 		["leaf", tr("冒泡泡的點一下就能採收")],
 		["coin", tr("第一次過關拿金幣，用來買家具")],
+		["star", tr("有星星的家具，每天有小驚喜")],
 	])
+
+
+## 每天一次的小驚喜：許願井、望遠鏡給一點金幣，瓶中信讀一張紙條
+func _on_wonder(id: String) -> void:
+	var got: Dictionary = Wonder.claim(SaveData.store, SaveData.today(), id)
+	if got.is_empty():
+		return
+	SaveData.save_data()
+	if got.has("note"):
+		var dlg := [null]
+		dlg[0] = Ui.overlay(self, tr("瓶中信"), tr(String(got["note"])) + "\n\n" + tr("蚯蚓魚餌") + " +1", Ui.TEXT, [[tr("收下"), func() -> void: dlg[0].queue_free(), Ui.ACCENT]])
+		return
+	Ui.toast(self, (tr("看到流星了！金幣 +%d") if id == "telescope" else tr("許願井送你金幣 +%d")) % int(got["gold"]))
+	for l: Label in find_children("*", "Label", true, false):
+		if l.has_meta("gold_badge"):
+			l.text = Scoring.comma(SaveData.store.gold())
 
 
 func _on_camp_tap(what: String) -> void:
