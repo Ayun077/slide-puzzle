@@ -5,6 +5,7 @@ extends RefCounted
 
 const Cooking = preload("res://scripts/core/cooking.gd")
 const CampGrowth = preload("res://scripts/core/camp_growth.gd")
+const Garden = preload("res://scripts/core/garden.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Carpenter = preload("res://scripts/core/carpenter.gd")
 
@@ -19,10 +20,10 @@ const VISITORS := [
 ## 委託（2026-11-25 開發者：「訪客委託改成要東西」，不再是「再拆一盤方塊」）：
 ## fish = 指定的魚、any_fish = 幾條任何食材魚、mat = 森林探險的素材、dish = 營火料理
 ## 只會要玩家拿得到的東西：有小池塘才會要魚、有營火＋小池塘才會要料理、素材看探險走到第幾層
-const TASKS := ["fish", "any_fish", "mat", "dish"]
+const TASKS := ["fish", "any_fish", "mat", "dish", "crop"]
 const FISH_ASK := ["crucian", "shrimp", "trout", "crab", "catfish", "carp"]
 const REWARD_GOLD := 150
-const REWARD := {"fish": 150, "any_fish": 120, "mat": 150, "dish": 250}
+const REWARD := {"fish": 150, "any_fish": 120, "mat": 150, "dish": 250, "crop": 150}
 
 ## 看完結局後，森林木匠隔幾天會來一次（2026-12-19）；每完成一次委託多一塊小方塊，排在營地前面
 const BEAR := "bear"
@@ -126,6 +127,8 @@ static func today(store, date: String) -> Dictionary:
 		opts.append_array(["fish", "any_fish"])
 		if store.owns("campfire"):
 			opts.append("dish")
+	if Garden.used(store):  # 種過菜的人才會被要作物（2026-12-22）
+		opts.append("crop")
 	var task: String = opts[r.randi_range(0, opts.size() - 1)]
 	var best := int(store.data["expedition"].get("best", 0))
 	var arg := ""
@@ -159,6 +162,9 @@ static func today(store, date: String) -> Dictionary:
 			var m: Array = mats[r.randi_range(0, mats.size() - 1)]
 			arg = String(m[0])
 			need = int(m[1])
+		"crop":
+			arg = String(Garden.CROPS[r.randi_range(0, 2)]["id"])  # 整年都種得到的三種
+			need = 2
 		"dish":
 			var dishes := ["dish_skewer", "dish_smoked"]
 			if best >= 1:

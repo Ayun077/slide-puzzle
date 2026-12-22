@@ -482,7 +482,7 @@ func request_sections(v: VBoxContainer) -> void:
 		v.add_child(mrow)
 	var food := []
 	for id in st.data["bag"]:
-		if Cooking.is_fish(String(id)) or Cooking.is_dish(String(id)):
+		if Cooking.is_fish(String(id)) or Cooking.is_dish(String(id)) or String(id).begins_with("crop_"):
 			food.append(String(id))
 	_food_section(v, food)
 

@@ -14,7 +14,8 @@ const DRAWN := ["resin", "spruce", "edelweiss", "star_sand", "specimen_goldfish"
 	"dish_skewer", "dish_smoked", "dish_soup", "dish_pie",
 	# 2026-11-25 新素材與料理：只有像素圖（一般介面也畫像素圖，見 _draw 的最後）
 	"pinecone", "wild_berry", "wild_mushroom", "feather", "honey", "amber",
-	"dish_mushroom_soup", "dish_honey_fish", "dish_berry_tart", "dish_feast"]
+	"dish_mushroom_soup", "dish_honey_fish", "dish_berry_tart", "dish_feast",
+	"crop_carrot", "crop_tomato", "crop_potato", "crop_strawberry", "crop_corn", "crop_pumpkin", "crop_cabbage", "dish_veg_soup", "dish_tomato_fish"]
 
 ## 稀有度的邊框顏色：一般（木色）、稀有（藍）、珍貴（紫）、傳說（金）
 const RARITY_COL := [Color("#c9b593"), Color("#4f8fd6"), Color("#9b6bd6"), Color("#e8a72c")]

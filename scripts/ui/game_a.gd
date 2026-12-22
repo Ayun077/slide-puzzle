@@ -29,6 +29,7 @@ const PixelBoard = preload("res://scripts/ui/pixel_board.gd")
 const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const CabinPerks = preload("res://scripts/core/cabin_perks.gd")
 const Goals = preload("res://scripts/core/goals.gd")
+const Garden = preload("res://scripts/core/garden.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const StarRewards = preload("res://scripts/core/star_rewards.gd")
 const CampGrowth = preload("res://scripts/core/camp_growth.gd")
@@ -2233,6 +2234,7 @@ func _check_end() -> void:
 		var region_end := false  # 整區剛走完，接著要看木匠的木牌：卡片內容多，按鈕和提示少放一點
 		var newly: Array[String] = []
 		var star_gold := 0  # 這次過關拿到的星星獎勵
+		var garden_news := {"grew": false, "ripe": []}  # 菜圃長一階（2026-12-22）
 		var grown := ""  # 第一次過主線這關：營地長出的東西（2026-12-01）
 		var landmark := -1  # 這關剛好讓一整區全過：營地蓋好的地標（主題編號）
 		if is_custom:
@@ -2247,6 +2249,7 @@ func _check_end() -> void:
 			var prev_stars := SaveData.store.stars(proto, level_no)  # 通行證只給新拿到的星星（2026-11-27）
 			prev_stars_shown = prev_stars
 			SaveData.mark_cleared(proto, level_no, stars)
+			garden_news = Garden.on_clear(SaveData.store)
 			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
 			if perfect:
 				first_perfect = SaveData.store.mark_perfect(proto, level_no)
@@ -2342,6 +2345,10 @@ func _check_end() -> void:
 			news.append(tr("營地長出了「%s」！") % tr(grown))
 		if landmark >= 0:
 			news.append(tr("一整區都過了！營地蓋好了「%s」") % tr(String(CampGrowth.LANDMARKS[landmark]["name"])))
+		if not (garden_news["ripe"] as Array).is_empty():
+			news.append(tr("菜圃的%s可以收成了！") % "、".join((garden_news["ripe"] as Array).map(func(c: String) -> String: return tr(String(Garden.find(c)["name"])))))
+		elif bool(garden_news["grew"]):
+			news.append(tr("菜圃長高了一階"))
 		if not newly.is_empty():
 			var unames: Array[String] = []
 			for uk in newly:

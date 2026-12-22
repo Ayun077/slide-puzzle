@@ -3,6 +3,8 @@ extends Node
 
 const SaveStore = preload("res://scripts/core/save_store.gd")
 const PATH := "user://save.json"
+const Garden = preload("res://scripts/core/garden.gd")
+var save_path := PATH  # 菜圃試玩版用另外一份
 const DAILY_ATTEMPTS := SaveStore.DAILY_ATTEMPTS
 const DAILY_TRIES := SaveStore.DAILY_TRIES
 
@@ -13,7 +15,10 @@ var test_unlock := false
 
 
 func _ready() -> void:
-	store.load_from(PATH)
+	_start_garden_trial()
+	store.load_from(save_path)
+	if Garden.trial and store.data["cleared"]["a"].is_empty():
+		start_garden_trial_save()
 	test_unlock = "--test-unlock" in OS.get_cmdline_user_args()
 	if OS.has_feature("web"):
 		var q = JavaScriptBridge.eval("window.location.search", true)
@@ -26,6 +31,26 @@ func _ready() -> void:
 	set_process(false)
 	if _portal() and not _cloud_sync(false):
 		set_process(true)
+
+
+## 試玩版的開場存檔：貼紙、星星獎勵先發完，過關結算卡才不會一次補發一大串
+func start_garden_trial_save() -> void:
+	store = SaveStore.new()
+	Garden.trial_setup(store, today())
+	check_stickers()
+	load("res://scripts/core/star_rewards.gd").grant(store)
+	store.data["gold"] = 500
+	save_data()
+
+
+## 菜圃試玩版（2026-12-22）：網址有 ?garden=1 才開，存檔和正式的分開
+func _start_garden_trial() -> void:
+	Garden.trial = "--garden-trial" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		var q = JavaScriptBridge.eval("window.location.search", true)
+		Garden.trial = Garden.trial or (q is String and "garden=1" in q)
+	if Garden.trial:
+		save_path = "user://garden_trial.json"
 
 
 ## 連消改版試玩旗標：串滑出、連鎖、連擊都已是正式規則，舊存檔留下的旗標一律不再讀（留著函式是為了 ?combo=0 清掉）
@@ -61,7 +86,7 @@ func _cloud_sync(late: bool) -> bool:
 	var cloud = sdk.loadSave()
 	if PortalSave.decide(cloud) == "adopt":
 		if store.from_json(String(cloud)):
-			store.save_to(PATH)
+			store.save_to(save_path)
 			if late and get_tree().current_scene:
 				get_tree().reload_current_scene.call_deferred()
 			return true
@@ -85,7 +110,7 @@ func mode_unlocked(mode: String, total: int) -> bool:
 
 func save_data() -> void:
 	if enabled:
-		store.save_to(PATH)
+		store.save_to(save_path)
 		if _portal() and not is_processing():  # 還在等 SDK 時先不推，免得蓋掉雲端的進度
 			var sdk := _sdk()
 			if sdk:

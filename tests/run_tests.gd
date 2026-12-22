@@ -102,6 +102,7 @@ func _init() -> void:
 	_run("關卡排行：用時減連消加分、只列前 10 名", _test_chain_rank)
 	_run("手遊邏輯健檢：原子存檔、托盤旗標、訪客、無限續玩", _test_mobile_audit)
 	_run("成長與手感升級：連勝保底、評分引導、推播、自動收尾、首購提示", _test_growth_polish)
+	_run("小菜圃：種下、過關長大、收成、料理、訪客、存檔", _test_garden)
 	_run("森林木匠：木牌、結局、方塊擺飾、翻譯", _test_carpenter)
 	_run("試玩回饋 12-17：托盤提示、斷行、星星獎勵、家具小圖", _test_playtest_1217)
 	print("")
@@ -1055,7 +1056,7 @@ func _test_visitors() -> void:
 		check(String(t["task"]) in V.TASKS and V.LETTERS.has(String(t["visitor"])), "委託與訪客都在名單裡")
 		if String(t["task"]) == "dish" and not String(t["arg"]) in ["dish_skewer", "dish_smoked"]:
 			only_near = false
-	check(kinds.size() == V.TASKS.size(), "四種委託（指定的魚、幾條魚、素材、料理）都會出現")
+	check(kinds.size() == V.TASKS.size() - 1 and not kinds.has("crop"), "沒種過菜：四種委託（指定的魚、幾條魚、素材、料理）都會出現")
 	check(only_near, "探險還沒走遠：料理只會要烤魚串、松脂燻魚")
 	# 白天買了小池塘，已經接下的委託不會變
 	var s3 := SaveStore.new()
@@ -4038,3 +4039,36 @@ func _test_growth_polish() -> void:
 	check(SP.XP_STAR == 10 and SP.XP_DAILY == 40 and SP.XP_VISITOR == 80, "通行證經驗已調順")
 	var mm_src := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
 	check("_start_ftue_level.call_deferred()" in mm_src, "新手進場直接開第 1 關")
+
+
+func _test_garden() -> void:
+	var G = load("res://scripts/core/garden.gd")
+	var CK = load("res://scripts/core/cooking.gd")
+	var VI = load("res://scripts/core/visitors.gd")
+	var st := SaveStore.new()
+	check(not G.is_open(st) and not bool(G.on_clear(st)["grew"]), "過 3 關才開菜圃")
+	for lv in range(1, 4):
+		st.mark_cleared("a", lv, 3)
+	check(G.is_open(st) and not G.used(st), "過 3 關開菜圃；還沒打開過不算用過")
+	check(G.ripe_count(st) == 1, "第一次打開就有一塊熟的胡蘿蔔")
+	check(int(G.harvest(st, 0)["n"]) == 2 and CK.count(st, "crop_carrot") == 2 and G.harvest(st, 0).is_empty(), "收成進背包、不能重複收")
+	check(not G.plant(st, 0, "crop_corn", "winter") and G.plant(st, 0, "crop_corn", "summer"), "季節種子只有當季能種")
+	check(not G.plant(st, 0, "crop_carrot", "summer") and not G.plant(st, 9, "crop_carrot", "summer"), "種了的地、不存在的地不能種")
+	for k in 4:
+		G.on_clear(st)
+	check(G.harvest(st, 0).is_empty() and G.on_clear(st)["ripe"] == ["crop_corn"], "玉米過 5 關才熟")
+	var rt := SaveStore.new()
+	rt.from_json(st.to_json())
+	check(G.ripe_count(rt) == 1 and int(rt.data["garden"]["harvests"]) == 1, "菜圃存檔往返")
+	G.harvest(st, 0)
+	G.plant(st, 1, "crop_carrot", "spring")
+	G.on_clear(st)
+	G.on_clear(st)
+	check(bool(G.harvest(st, 1)["worm"]) and CK.count(st, "bait_common") == 1, "第 3 次收成挖到蚯蚓")
+	st.data["bag"]["crop_potato"] = 2
+	check(CK.cook(st, "dish_veg_soup") and CK.count(st, "crop_potato") == 0 and CK.count(st, "crop_carrot") == 3, "用作物煮料理")
+	var asked := false
+	for d in range(1, 29):
+		var t: Dictionary = VI.today(st, "2026-02-%02d" % d)
+		asked = asked or String(t["task"]) == "crop"
+	check(asked, "種過菜之後訪客會來要作物")

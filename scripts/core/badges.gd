@@ -77,12 +77,18 @@ static func gallery_claimable(store) -> bool:
 	return false
 
 
+## 菜圃有熟的（打開過菜圃才算）
+static func garden_ripe(store) -> bool:
+	var G = load("res://scripts/core/garden.gd")
+	return G.used(store) and G.ripe_count(store) > 0
+
+
 static func home(store, date: String) -> Dictionary:
 	var vs := Visitors.state(store, date)
 	var v_ready := Unlocks.is_open(store, "cabin") and not bool(vs["claimed"]) and (bool(vs["done"]) or Visitors.can_deliver(store, date))
 	return {
 		"pass": Unlocks.is_open(store, "pass") and pass_claimable(store, date),
-		"cabin": Unlocks.is_open(store, "cabin") and cabin_ready(store, date),
+		"cabin": Unlocks.is_open(store, "cabin") and (cabin_ready(store, date) or garden_ripe(store)),
 		"gallery": Unlocks.is_open(store, "gallery") and gallery_claimable(store),
 		"visitor": v_ready,
 	}

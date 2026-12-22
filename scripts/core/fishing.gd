@@ -164,7 +164,7 @@ static func cast(store, date: String, success: bool, bait: String = "") -> Dicti
 		if int(store.data["bag"][bait]) <= 0:
 			store.data["bag"].erase(bait)
 	else:
-		if n >= PER_DAY:
+		if left(store, date) <= 0:  # 今日好運、看廣告多的竿數也算（2026-12-22 修：原本第 6 竿起什麼都釣不到、次數也不扣）
 			return {}
 		f["count"] = n + 1
 	if not success:

@@ -23,6 +23,7 @@ static func groups() -> Array:
 		{"title": "稀有素材與禮物", "kind": "bag", "ids": Market.ITEMS.keys()},
 		{"title": "魚餌", "kind": "bag", "ids": Fishing.BAITS.keys()},
 		{"title": "釣到的魚", "kind": "fish", "ids": fish},
+		{"title": "菜圃作物", "kind": "bag", "ids": load("res://scripts/core/garden.gd").CROPS.map(func(c: Dictionary) -> String: return String(c["id"]))},
 		{"title": "營火料理", "kind": "bag", "ids": dishes},
 		{"title": "小木屋家具", "kind": "furniture", "ids": furniture},
 	]
@@ -92,7 +93,7 @@ static func rarity(kind: String, id: String) -> int:
 
 ## 只有 id 時猜種類（取得物品的畫面用）
 static func kind_of(id: String) -> String:
-	if Market.ITEMS.has(id) or Fishing.BAITS.has(id) or id.begins_with("dish_"):
+	if Market.ITEMS.has(id) or Fishing.BAITS.has(id) or id.begins_with("dish_") or id.begins_with("crop_"):
 		return "bag"
 	if not Fishing.find(id).is_empty():
 		return "fish"

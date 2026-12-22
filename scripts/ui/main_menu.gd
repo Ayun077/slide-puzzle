@@ -33,6 +33,7 @@ const HomeStyle = preload("res://scripts/ui/home_style.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 const Carpenter = preload("res://scripts/core/carpenter.gd")
 const CloudSave = preload("res://scripts/core/cloud_save.gd")
+const Garden = preload("res://scripts/core/garden.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Onboarding = preload("res://scripts/core/onboarding.gd")
 const WelcomeGift = preload("res://scripts/core/welcome_gift.gd")
@@ -133,7 +134,10 @@ func _ready() -> void:
 	_margin = margin
 	_build_tabs(int(ins.y))
 	_prewarm_daily()  # 每日挑戰關卡先在背景產生，點進去才不會卡
-	if Session.open_select != "":
+	if Garden.trial and Session.open_select in ["", "cabin"]:  # 試玩版直接看菜圃
+		Session.open_select = ""
+		show_cabin("garden")
+	elif Session.open_select != "":
 		var p := Session.open_select
 		Session.open_select = ""
 		if p == "tower":
@@ -340,6 +344,7 @@ func _star_rules() -> void:
 
 # ---------- 小木屋 ----------
 
+var _garden_page: RefCounted
 var _cabin_area := "out"  # 2026-12-02：營地頁先看屋外（帳篷、營火）
 var camp_from_home := false  # 從主頁橫幅直接點池塘／營火／信箱：用完回主頁，不要跑進營地頁（2026-12-02）
 var _room: Control  # 目前小木屋畫面（拍照用）
@@ -427,7 +432,47 @@ func _layout_panel(body: VBoxContainer, room: Control) -> void:
 	body.add_child(note)
 
 
+## 營地的空間分頁（營地、小木屋、菜圃…）
+func _area_tabs() -> void:
+	# 空間切換：屋內、屋外、擴建（閣樓／樹屋／船屋）、章節風景（湖邊／山頂／碼頭）
+	var tabs := GridContainer.new()
+	tabs.columns = 4
+	tabs.add_theme_constant_override("h_separation", 8)
+	tabs.add_theme_constant_override("v_separation", 8)
+	# 2026-12-08 開發者：「營地頁太擠」→ 還沒開的空間只露出下一個（其他等開了再出現），一排就放得下
+	var shown_locked := 0
+	var tab_n := 0
+	for spec in _cabin_areas():
+		var open := _area_open(spec[0])
+		if not open:
+			shown_locked += 1
+			if shown_locked > 1:
+				continue
+		tab_n += 1
+		var label: String = Ui.short(spec[1])  # 「湖邊船屋」這類長名稱分頁上用短版
+		if spec[0] == "garden" and Garden.ripe_count(SaveData.store) > 0 and _cabin_area != "garden":
+			label += " !"
+		var tb := Ui.button(label, Vector2(0, 54), Ui.ACCENT if _cabin_area == spec[0] else (Ui.PANEL if open else Ui.BG2))
+		if not open:
+			tb.icon = PixelUi.icon_scaled("lock", 24)  # 鎖頭圖示（原本的鎖頭表情符號在網頁版顯示不出來）
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.add_theme_font_size_override("font_size", 19)
+		Ui.fit_button(tb, 14, true)  # 英文「Lakeside boathouse」這類長名稱不要把整頁撐寬
+		tb.pressed.connect(_cabin_tab.bind(spec[0]))
+		tabs.add_child(tb)
+	tabs.columns = clampi(tab_n, 1, 4) if tab_n <= 4 else ceili(tab_n / 2.0)
+	_content.add_child(tabs)
+
+
 func show_cabin(area: String = "") -> void:
+	if area == "garden" and Garden.is_open(SaveData.store):
+		_cabin_edit = false
+		_cabin_area = "garden"
+		_garden_page = load("res://scripts/ui/garden_page.gd").new(self)
+		_garden_page.show()
+		return
+	if area == "" and _cabin_area == "garden":
+		_cabin_area = "out"
 	camp_from_home = false
 	help_once.call_deferred("cabin")  # 第一次打開跳說明卡（2026-11-30）
 	if Badges.cabin_first_buy(SaveData.store):
@@ -457,32 +502,7 @@ func show_cabin(area: String = "") -> void:
 	top.add_child(_coin_badge())
 	_content.add_child(top)
 	add_ask(_camp_rules)
-	# 空間切換：屋內、屋外、擴建（閣樓／樹屋／船屋）、章節風景（湖邊／山頂／碼頭）
-	var tabs := GridContainer.new()
-	tabs.columns = 4
-	tabs.add_theme_constant_override("h_separation", 8)
-	tabs.add_theme_constant_override("v_separation", 8)
-	# 2026-12-08 開發者：「營地頁太擠」→ 還沒開的空間只露出下一個（其他等開了再出現），一排就放得下
-	var shown_locked := 0
-	var tab_n := 0
-	for spec in _cabin_areas():
-		var open := _area_open(spec[0])
-		if not open:
-			shown_locked += 1
-			if shown_locked > 1:
-				continue
-		tab_n += 1
-		var label: String = Ui.short(spec[1])  # 「湖邊船屋」這類長名稱分頁上用短版
-		var tb := Ui.button(label, Vector2(0, 54), Ui.ACCENT if _cabin_area == spec[0] else (Ui.PANEL if open else Ui.BG2))
-		if not open:
-			tb.icon = PixelUi.icon_scaled("lock", 24)  # 鎖頭圖示（原本的鎖頭表情符號在網頁版顯示不出來）
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.add_theme_font_size_override("font_size", 19)
-		Ui.fit_button(tb, 14, true)  # 英文「Lakeside boathouse」這類長名稱不要把整頁撐寬
-		tb.pressed.connect(_cabin_tab.bind(spec[0]))
-		tabs.add_child(tb)
-	tabs.columns = clampi(tab_n, 1, 4) if tab_n <= 4 else ceili(tab_n / 2.0)
-	_content.add_child(tabs)
+	_area_tabs()
 	var room: Control = CabinView.new()
 	_room = room
 	room.custom_minimum_size = Vector2(0, 360)
@@ -625,6 +645,8 @@ func show_cabin(area: String = "") -> void:
 ## 小木屋的所有空間：[id, 名稱]
 func _cabin_areas() -> Array:
 	var out := [["out", "營地"], ["in", "小木屋"]]
+	if Garden.is_open(SaveData.store):
+		out.append(["garden", "菜圃"])
 	for e in Products.EXPANSIONS:
 		out.append([e["area"], e["name"]])
 	out.append_array([["lake", "湖邊"], ["peak", "山頂"], ["pier", "碼頭"]])

@@ -34,6 +34,8 @@ static func name_of(id: String) -> String:
 		return String(fishing.BAITS.get(id, {}).get("name", id))
 	if id.begins_with("dish_"):
 		return load("res://scripts/core/cooking.gd").name_of(id)
+	if id.begins_with("crop_"):
+		return String(load("res://scripts/core/garden.gd").find(id).get("name", id))
 	# 2026-11-25：釣到的魚（金魚、鮭魚…）放在背包時也要顯示中文名字，不是 goldfish
 	var fd: Dictionary = fishing.find(id)
 	if not fd.is_empty():

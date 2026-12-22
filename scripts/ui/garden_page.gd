@@ -1,0 +1,185 @@
+extends RefCounted
+## 菜圃頁（2026-12-22 試玩版）：上面是三塊地，下面是四包種子和手上的作物。
+
+const Ui = preload("res://scripts/ui/ui.gd")
+const Garden = preload("res://scripts/core/garden.gd")
+const GardenView = preload("res://scripts/ui/garden_view.gd")
+const SeedPacket = preload("res://scripts/ui/seed_packet.gd")
+const PageDeco = preload("res://scripts/ui/page_deco.gd")
+const ForestPages = preload("res://scripts/ui/forest_pages.gd")
+
+const LevelLib = preload("res://scripts/core/level_library.gd")
+
+var m: Node
+var view: Control
+var _seeds: HBoxContainer
+var _bag: HBoxContainer
+
+
+func _init(menu: Node) -> void:
+	m = menu
+
+
+func show() -> void:
+	m.camp_from_home = false
+	m._clear()
+	m._show_tabs("camp")
+	m._content.add_theme_constant_override("separation", 14)
+	var top := HBoxContainer.new()
+	var back := Ui.button(m.tr("‹ 返回"), Vector2(150, 76))
+	back.pressed.connect(m.show_main)
+	top.add_child(back)
+	var t := Ui.label(m.tr("菜圃"), 34)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	m._content.add_child(top)
+	m.add_ask(_rules)
+	m._area_tabs()
+	var st = SaveData.store
+	view = GardenView.new()
+	view.custom_minimum_size = Vector2(0, 432)
+	view.season = Garden.season(SaveData.today())
+	view.look = ForestPages.my_look()
+	view.plots = Garden.plots(st)
+	view.plot_tapped.connect(_tap)
+	var frame := PanelContainer.new()
+	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
+	fs.set_content_margin_all(8)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.add_child(view)
+	m._content.add_child(frame)
+	_seeds = HBoxContainer.new()
+	_seeds.add_theme_constant_override("separation", 12)
+	m._content.add_child(_seeds)
+	_bag = HBoxContainer.new()
+	_bag.alignment = BoxContainer.ALIGNMENT_CENTER
+	_bag.custom_minimum_size = Vector2(0, 52)
+	_bag.add_theme_constant_override("separation", 20)
+	m._content.add_child(_bag)
+	var acts := HBoxContainer.new()
+	acts.add_theme_constant_override("separation", 12)
+	for spec in [[m.tr("今日委託"), m.forest.show_request, Ui.PANEL], [m.tr("去過關"), _next_level, Ui.ACCENT]]:
+		var b := Ui.button(spec[0], Vector2(0, 84), spec[2])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(spec[1])
+		acts.add_child(b)
+	m._content.add_child(acts)
+	if Garden.trial:
+		_trial_bar()
+	_play_grown()
+	refresh()
+	m.help_once.call_deferred("garden")
+
+
+func _rules() -> void:
+	m.rule_sheet(m.tr("菜圃"), [
+		["leaf", m.tr("種下去，每過一關長一階")],
+		[PageDeco._icon("crop_carrot", 40.0), m.tr("木牌全亮就能收成，放著不會壞")],
+		["pot", m.tr("拿去煮料理、交給訪客")],
+		[PageDeco._icon("bait_common", 40.0), m.tr("每收成 3 次挖到一條蚯蚓")],
+	])
+
+
+func refresh() -> void:
+	var st = SaveData.store
+	var free := Garden.first_empty(st)
+	if view.selected < 0 or String(Garden.plots(st)[view.selected]["crop"]) != "":
+		view.selected = free
+	view.plots = Garden.plots(st)
+	for c in _seeds.get_children() + _bag.get_children():
+		c.queue_free()
+	for c in Garden.seeds(Garden.season(SaveData.today())):
+		var p: Control = SeedPacket.new()
+		p.crop = c
+		p.title = m.tr(String(c["name"]))
+		p.disabled = free < 0
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.pressed.connect(_plant.bind(String(c["id"])))
+		_seeds.add_child(p)
+	for c in Garden.CROPS:
+		var n := int(st.data["bag"].get(c["id"], 0))
+		if n > 0:
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", 2)
+			h.add_child(PageDeco._icon(String(c["id"]), 48.0))
+			h.add_child(Ui.label("×%d" % n, 22, Ui.TEXT))
+			_bag.add_child(h)
+
+
+func _tap(i: int) -> void:
+	var p: Dictionary = Garden.plots(SaveData.store)[i]
+	if String(p["crop"]) == "":
+		view.selected = i
+		return
+	if not Garden.is_ripe(p):
+		Ui.toast(m, m.tr("再過 %d 關就能收成") % (int(Garden.find(String(p["crop"]))["need"]) - int(p["grow"])), 1.4)
+		return
+	var r := Garden.harvest(SaveData.store, i)
+	SaveData.save_data()
+	Sfx.play("win")
+	view.play_harvest(i, String(r["id"]))
+	view.selected = i
+	refresh()
+	if bool(r["worm"]):
+		Ui.toast(m, m.tr("挖到一條蚯蚓！"), 1.8)
+
+
+func _plant(id: String) -> void:
+	var i: int = view.selected
+	if not Garden.plant(SaveData.store, i, id, Garden.season(SaveData.today())):
+		return
+	SaveData.save_data()
+	Sfx.play("tap")
+	view.play_sow(i)
+	refresh()
+
+
+func _play_grown() -> void:
+	var g := Garden.take_grown(SaveData.store)
+	if not g.is_empty():
+		view.play_grow(g)
+		SaveData.save_data()
+
+
+## 主線下一個還沒過的關；全過了就重玩最後一關
+func _next_level() -> void:
+	var n: int = LevelLib.count("a")
+	for lv in range(1, n + 1):
+		if not SaveData.is_cleared("a", lv):
+			m._start("a", lv)
+			return
+	m._start("a", n)
+
+
+# ---------- 試玩專用 ----------
+
+func _trial_bar() -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	h.add_child(Ui.label(m.tr("試玩"), 20, Ui.DIM))
+	for spec in [[m.tr("當作過一關"), _fake_clear], [m.tr("換季節"), _next_season], [m.tr("重來"), _reset]]:
+		var b := Ui.button(spec[0], Vector2(0, 56))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(spec[1])
+		h.add_child(b)
+	m._content.add_child(h)
+
+
+func _fake_clear() -> void:
+	Garden.on_clear(SaveData.store)
+	SaveData.save_data()
+	_play_grown()
+	refresh()
+
+
+func _next_season() -> void:
+	var all := ["spring", "summer", "autumn", "winter"]
+	Garden.trial_season = all[(all.find(Garden.season(SaveData.today())) + 1) % 4]
+	show()
+
+
+func _reset() -> void:
+	Garden.trial_season = ""
+	SaveData.start_garden_trial_save()
+	show()

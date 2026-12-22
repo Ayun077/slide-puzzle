@@ -244,6 +244,8 @@ func task_text(t: Dictionary) -> String:
 			return tr("想要%s ×%d（森林探險過關拿得到）") % [tr(Market.name_of(arg)), n]
 		"dish":
 			return tr("想吃一份「%s」（在營地的營火煮）") % tr(Cooking.name_of(arg))
+		"crop":
+			return tr("想要%s ×%d（菜圃種得到）") % [tr(Market.name_of(arg)), n]
 	return ""
 
 
@@ -282,6 +284,7 @@ func _request_rules() -> void:
 		["stamp", tr("每天一位訪客，想要一樣東西")],
 		[PageDeco._icon("crucian", 40.0), tr("魚：到小池塘釣")],
 		["leaf", tr("素材：營地採收、森林探險")],
+		[PageDeco._icon("crop_carrot", 40.0), tr("作物：菜圃種的")],
 		["fire", tr("料理：食材夠了就能煮")],
 		["coin", tr("魚和料理不能賣")],
 	])
@@ -309,6 +312,8 @@ func request_gap(t: Dictionary) -> String:
 	match String(t["task"]):
 		"fish", "any_fish":
 			return tr("還差 %d 條，到小池塘釣") % lack
+		"crop":
+			return tr("還差 %d 個，菜圃種得到") % lack
 		"mat":
 			return tr("還差 %d 個，營地採收或森林探險會撿到") % lack
 		"dish":
@@ -317,6 +322,8 @@ func request_gap(t: Dictionary) -> String:
 			var miss := Cooking.missing(st, arg)
 			if miss == "fish":
 				return tr("煮這道還差魚，到小池塘釣")
+			if miss.begins_with("crop_"):
+				return tr("煮這道還差「%s」，菜圃種得到") % tr(Market.name_of(miss))
 			if miss != "":
 				return tr("煮這道還差「%s」，營地採收或森林探險會撿到") % tr(Market.name_of(miss))
 	return ""
@@ -381,6 +388,9 @@ func show_request() -> void:
 			if st.owns("pond") and (String(t["task"]) in ["fish", "any_fish"] or (String(t["task"]) == "dish" and Cooking.can_use(st) and Cooking.missing(st, String(t["arg"])) == "fish")):
 				act_text = tr("去釣魚")
 				act_cb = start_fishing
+			elif String(t["task"]) == "crop":
+				act_text = tr("去菜圃")
+				act_cb = m.show_cabin.bind("garden")
 	if note != "":
 		var nl := Ui.label(note, 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

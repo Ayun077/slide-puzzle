@@ -12,6 +12,9 @@ const FISH := ["crucian", "shrimp", "trout", "crab", "catfish", "carp", "sakura_
 const RECIPES := [
 	{"id": "dish_skewer", "name": "烤魚串", "fish": 2, "mat": {}, "price": 60},
 	{"id": "dish_smoked", "name": "松脂燻魚", "fish": 1, "mat": {"resin": 1}, "price": 80},
+	# 2026-12-22 小菜圃的料理
+	{"id": "dish_veg_soup", "name": "蔬菜濃湯", "fish": 0, "mat": {"crop_carrot": 1, "crop_potato": 2}, "price": 90},
+	{"id": "dish_tomato_fish", "name": "番茄燉魚", "fish": 1, "mat": {"crop_tomato": 2}, "price": 110},
 	{"id": "dish_berry_tart", "name": "野莓松果塔", "fish": 0, "mat": {"wild_berry": 2, "pinecone": 1}, "price": 90},
 	{"id": "dish_mushroom_soup", "name": "蘑菇魚湯", "fish": 1, "mat": {"wild_mushroom": 1}, "price": 120},
 	{"id": "dish_pie", "name": "柴烤魚派", "fish": 3, "mat": {"spruce": 1}, "price": 150},
