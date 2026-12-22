@@ -2641,7 +2641,7 @@
   const PARTS = {
     gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '撞一下，珠子多值 $18', descJa: '衝突ごとに玉価値 +$18（星数で倍率上昇）', descEn: '+$18 ball value per hit (scales with stars)' },
     split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に（★3は3玉）、1玉1回。分裂後の玉は部品の加算が6割に', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 60% from parts' },
-    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  short: 'x1.45',  desc: '彈飛珠子，價值 x1.45', descJa: '玉を弾き返し玉価値を乗算（星数で強化）、同じ太鼓は1玉1回', descEn: 'Bounces & multiplies ball value (stars help), once per ball per drum' },
+    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  short: 'x1.45',  desc: '彈飛珠子，價值 x1.45。同一顆珠撞到第 2 面起，每面再多 0.1', descJa: '玉を弾き返し玉価値 x1.45。同じ玉が2面目以降に当たるごとに +0.1、同じ太鼓は1玉1回', descEn: 'Bounces the ball, value x1.45. Each extra drum the same ball hits adds +0.1' },
     piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆出 $90', descJa: '3回衝突で賞金爆発＆大当り花弁を開放', descEn: '3 hits burst cash & open center tulip' },
     magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '把珠子吸過來，擦過就給錢', descJa: '付近の玉を引き寄せ接触で小銭獲得', descEn: 'Pulls nearby balls & grants cash on graze' },
     recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '掉進最差的袋子，免費重打', descJa: '返魂印を付与し、最低倍率／封鎖袋で無料再発射（星で強化）', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
@@ -2652,7 +2652,7 @@
     // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
     torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉は跳ね返らず通り抜け、玉価値 x1.45（★2 x1.7・★3 x2）、1玉1回', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
     omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
-    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '撞一下存 $40，有珠進正中央就全領', descJa: '当たるたびに $40 を貯め、中央大当りで一気に払い出し。波を越すと没収', descEn: 'Each hit banks $40; a center jackpot pays it all out. Unclaimed money is lost at wave end' },
+    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '撞一下存 $40，箱子越多存越多。有珠進正中央就乘上倍率全領', descJa: '当たるたびに $40 を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る', descEn: 'Banks $40 a hit, more with more boxes. A center ball pays it all times the slot' },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給的錢越多', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
   };
@@ -2684,7 +2684,7 @@
     piggy: ['撞 3 次 +$90', '3回で +$90', '3 hits: +$90'], magnet: ['吸珠子', '玉を吸う', 'Pulls balls'], recycle: ['救回一次', '1回やり直し', 'One free retry'],
     gong: ['撞 4 次，全部 +$15', '4回で全玉 +$15', '4 hits: all +$15'], abacus: ['越撞越多', '当たるほど増える', 'More per hit'], fan: ['吹回上面 +$20', '上へ戻す +$20', 'Blows up, +$20'],
     plank: ['改方向', '向きを変える', 'Redirects'], torii: ['穿過 x1.45', 'くぐると x1.45', 'Pass: x1.45'], omikuji: ['抽籤', 'くじ引き', 'Draws luck'],
-    saisen: ['存錢，中央開箱', '貯めて中央で開く', 'Banks cash'], dohyo: ['推向中央', '真ん中へ押す', 'Shoves to center'], lantern: ['越撞越亮', '当たるほど明るい', 'Heats up'],
+    saisen: ['存錢，進中央乘倍率領', '貯めて、中央で倍率ごと', 'Bank it, center multiplies'], dohyo: ['推向中央', '真ん中へ押す', 'Shoves to center'], lantern: ['越撞越亮', '当たるほど明るい', 'Heats up'],
     senryo: ['+$45', '+$45', '+$45'], raiko: ['價值 x1.9', '価値 x1.9', 'Value x1.9']
   };
   const GIFT_PART_BASE = { senryo: 'gold', raiko: 'mult' };
@@ -12304,6 +12304,9 @@
     { id: 'draft', draft: true, when: () => true, steps: () => [
       { target: '#draftChoices', title: L('過波了，挑一張帶走', '波クリア！1枚もらおう', 'Wave cleared! Take one'), body: L('零件會放進下面的零件欄', '部品は下の部品欄に入る', 'Parts go to your tray below') }
     ] },
+    { id: 'sect', draft: true, when: r => (r.offer || []).some(p => p.sect), steps: () => [
+      { target: '.draft-sect', title: L('同一派湊越多，越賺', '同じ流派を集めるほど稼げる', 'Stack one style to earn more'), body: L('掛牌的這張，跟你的零件相配', '札付きは、今の部品と相性がいい', 'Tagged card fits your parts') }
+    ] },
     { id: 'wave', when: r => r.coachStep !== 3 && !r.coachPicked && r.wave >= 1, steps: () => [
       { target: '.odo-panel', title: L('帳單變高了，錢不會歸零', '請求は上がる。でも売上は残る', 'Higher bill, but you keep your cash'), body: L('接著往上賺，先把新零件裝上去', '続けて稼ごう。まず新しい部品を付ける', 'Keep earning. Place your new part first') }
     ] },
@@ -12885,6 +12888,8 @@
     const p = run.pegs.find(q => q.id === Number(id));
     if (p && isModPeg(p)) payAdd(p.id, p.type, amt);
   }
+  const saisenBoxes = () => (soloExtras() ? Math.max(1, run.pegs.filter(q => q.type === 'saisen').length) : 1);
+  const POT_SHARE = 1; // 賽錢箱派：存的錢乘上袋口倍率的幾成
   function payPot(pot) {
     const by = run.potBy || {}, sum = Object.values(by).reduce((a, v) => a + v, 0);
     if (sum > 0) for (const id in by) payPeg(id, pot * by[id] / sum);
@@ -13121,6 +13126,34 @@
     tengu_uchiwa:  [null, ['每次拍台改為 +$30 現金', '台揺らしごとに +$30 現金', '+$30 cash per nudge'], ['每次拍台改為 +$55 現金', '台揺らしごとに +$55 現金', '+$55 cash per nudge']]
   };
 
+  // ---- 三派（2026-12-22 使用者）：風車分珠、太鼓倍率、賽錢箱搶中央。只在單機（名台全員同規則，不動）----
+  // 每次補給留一張跟手上零件相配的，才湊得起來；核心各有一個「越多越強」的規則
+  const SECT_NAME = { split: ['風車派', '風車流', 'Pinwheel'], mult: ['太鼓派', '太鼓流', 'Taiko'], saisen: ['賽錢派', '賽銭流', 'Offering'] };
+  const SECTS = {
+    split: { core: ['split'], mate: ['abacus', 'gold', 'senryo'], relic: ['kazaguruma', 'maneki', 'koi_nobori'] },
+    mult: { core: ['mult', 'raiko'], mate: ['torii', 'gold', 'senryo'], relic: ['heavy_anvil', 'hikeshi_matoi'] },
+    saisen: { core: ['saisen'], mate: ['dohyo', 'magnet'], relic: ['tulip_spring', 'fuku_mallet', 'oni_gawara'] }
+  };
+  // 手上（零件欄＋盤面）這一派有多少：核心算 2、專屬搭檔與小物算 1；小判砧兩派都用，不算
+  function sectScore(id) {
+    const s = SECTS[id], n = k => (run.inventory[k] || 0) + run.pegs.reduce((a, p) => a + (p.type === k ? p.level || 1 : 0), 0);
+    return s.core.reduce((a, k) => a + n(k) * 2, 0) + n(s.mate[0]) + s.relic.filter(k => relicLv(k) > 0).length;
+  }
+  // 目前最像哪一派；一樣多就隨機，什麼都沒有也隨機給一條路
+  function sectLead() {
+    const all = Object.keys(SECTS).map(id => ({ id, n: sectScore(id) })), top = Math.max(...all.map(x => x.n)), best = all.filter(x => x.n === top);
+    return { id: best[Math.floor(Math.random() * best.length)].id, n: top };
+  }
+  function sectCard(parts, relics) {
+    const lead = sectLead(), s = SECTS[lead.id], roll = Math.random();
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    const core = parts.filter(x => s.core.includes(x.key)), mate = parts.filter(x => s.mate.includes(x.key)), rel = relics.filter(x => s.relic.includes(x.relic.id));
+    const list = roll < 0.55 ? core : roll < 0.8 || !rel.length ? mate : rel;
+    const card = pick(list.length ? list : core);
+    if (card && lead.n > 0) card.sect = lead.id;
+    return card;
+  }
+
   function buildDraftPicks() {
     const partAmt = (run && run.mode === 'campaign' && (run.stage.ch || 0) >= 3) ? 3 : 2;
     // 導板一次只給 1 片：它會佔掉一個釘孔，多了反而把盤面塞滿
@@ -13158,7 +13191,11 @@
     const count = (hasRelic('golden_ticket') || (upNow().draftSlots || 0) >= 1) ? 4 : 3;
     if (!featureOn('relics')) { unownedRelics.length = 0; upgradeRelics.length = 0; }
     const picks = [];
-    if (upgradeRelics.length > 0 && (unownedRelics.length === 0 || Math.random() < 0.45)) {
+    const sect = soloExtras() && !basicOnly ? sectCard(partPool, [...upgradeRelics, ...unownedRelics]) : null;
+    if (sect) picks.push(sect);
+    if (sect && sect.kind === 'relic') {
+      // 相配的就是小物：不再多出一張小物
+    } else if (upgradeRelics.length > 0 && (unownedRelics.length === 0 || Math.random() < 0.45)) {
       picks.push(upgradeRelics[Math.floor(Math.random() * upgradeRelics.length)]);
     } else if (unownedRelics.length > 0) {
       picks.push(unownedRelics[Math.floor(Math.random() * unownedRelics.length)]);
@@ -13172,7 +13209,7 @@
     const have = k => !onlyGift(k) && ((run && run.inventory && run.inventory[k] > 0) || (run && run.pegs && run.pegs.some(p => p.type === k)));
     const fresh = partPool.filter(x => !have(x.key)).sort(() => Math.random() - 0.5);
     const owned = partPool.filter(x => have(x.key)).sort(() => Math.random() - 0.5);
-    const partFirst = [...fresh, ...owned];
+    const partFirst = [...fresh, ...owned].filter(x => !picks.includes(x));
     while (picks.length < count && picks.filter(x => x.kind === 'part').length < 2 && partFirst.length) picks.push(partFirst.shift());
     const restPool = [...partPool, ...passives, ...upgradeRelics, ...unownedRelics]
       .filter(x => !picks.includes(x))
@@ -13208,9 +13245,9 @@
   const DRAFT_FACE = {
     gold: [['+$18', '+$18', '+$18'], ['每撞一下', '当たるたび', 'per hit']],
     senryo: [['+$45', '+$45', '+$45'], ['每撞一下', '当たるたび', 'per hit']],
-    raiko: [['×1.9', '×1.9', '×1.9'], ['彈飛珠子', '玉を弾く', 'bounces balls']],
+    raiko: [['×1.9', '×1.9', '×1.9'], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']],
     split: [['1→2', '1→2', '1→2'], ['一顆變兩顆', '玉が2つに', 'ball splits']],
-    mult: [['×1.45', '×1.45', '×1.45'], ['彈飛珠子', '玉を弾く', 'bounces balls']],
+    mult: [['×1.45', '×1.45', '×1.45'], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']],
     piggy: [['+$90', '+$90', '+$90'], ['撞滿 3 次', '3回当てる', 'after 3 hits']],
     magnet: [['吸珠子', '吸い寄せ', 'Pull'], ['擦過就給錢', '触れると小銭', 'cash on graze']],
     recycle: [['重打', '再発射', 'Retry'], ['掉進最差的袋子時', '最低の袋に落ちたら', 'from worst pocket']],
@@ -13220,7 +13257,7 @@
     plank: [['改道', '改道', 'Turn'], ['再點一次可翻轉', 'もう一度で反転', 'tap to flip']],
     torii: [['×1.45', '×1.45', '×1.45'], ['珠子穿過去', '玉がくぐる', 'pass through']],
     omikuji: [['×1.6', '×1.6', '×1.6'], ['大吉才有，小心凶', '大吉のとき。凶に注意', 'if lucky']],
-    saisen: [['+$40', '+$40', '+$40'], ['先存著，進中央全領', '貯めて中央で受取', 'banked, center pays']],
+    saisen: [['+$40', '+$40', '+$40'], ['進中央，乘倍率全領', '中央で倍率ごと', 'center × slot']],
     dohyo: [['+5 倍', '+5倍', '+x5'], ['推進正中央', '中央へ押し出す', 'shoved to center']],
     lantern: [['蓄熱', '蓄熱', 'Heat'], ['越撞越亮，越給錢', '当たるほど稼ぐ', 'more per hit']],
     passive_pins: [['+$4', '+$4', '+$4'], ['每撞一次銅釘', '銅釘に当たるたび', 'per brass pin']],
@@ -13238,6 +13275,8 @@
     if (pk.kind === 'wild_golden_rain') return [`+$${Math.max(40, Math.round(currentWaveBill() * 0.22)) * (pk.gold ? 2 : 1)}`, L('馬上入袋', '即受取', 'right now')];
     const g = pk.gold && DRAFT_FACE_GOLD[pk.kind];
     if (g) return [L(...g[0]), L(...g[1])];
+    if (run && run.week && pk.key === 'saisen') return ['+$40', L('先存著，進中央全領', '貯めて中央で受取', 'banked, center pays')]; // 名台沒有三派規則
+    if (run && run.week && pk.key === 'mult') return ['×1.45', L('彈飛珠子', '玉を弾く', 'bounces balls')];
     const f = DRAFT_FACE[pk.kind === 'part' ? pk.key : pk.kind];
     return f ? [L(...f[0]), L(...f[1])] : ['', pk.desc];
   }
@@ -13336,6 +13375,7 @@
       txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${small}</span>`;
       if (tag) { const tg = document.createElement('em'); tg.className = 'draft-tag'; tg.textContent = tag; btn.appendChild(tg); }
       if (pk.gold) { const gd = document.createElement('i'); gd.className = 'draft-gold'; gd.textContent = L('雙倍', '2倍', '×2'); btn.appendChild(gd); }
+      if (pk.sect) { const sc = document.createElement('i'); sc.className = 'draft-sect'; sc.textContent = L(...SECT_NAME[pk.sect]); btn.appendChild(sc); }
       btn.appendChild(cv);
       btn.appendChild(txt);
       btn.addEventListener('click', () => {
@@ -18701,8 +18741,9 @@
           const tm = goldMul(p, p.level === 3 ? (brA(p) ? 2.35 : 2.0) : p.level === 2 ? 1.7 : 1.45);
           const mk = payMark(p);
           if (!soloExtras() || mulOnce(b, p)) {
-            b.val = Math.min(9999, Math.round(b.val * tm));
-            addPopup(p.x, p.y, `${L('鳥居', '鳥居', 'TORII')} x${tm}`, '#a82b24');
+            const mv = mulStep(b, tm);
+            b.val = Math.min(9999, Math.round(b.val * mv));
+            addPopup(p.x, p.y, `${L('鳥居', '鳥居', 'TORII')} x${mv}`, '#a82b24');
           }
           sfxBrassPin(b.combos + 4);
           partLink(b, p);
@@ -18893,8 +18934,9 @@
           } else if (p.type === 'raiko') {
             const multVal = goldMul(p, p.level === 3 ? (brA(p) ? 3.2 : 2.8) : p.level === 2 ? 2.3 : 1.9);
             if (!soloExtras() || mulOnce(b, p)) {
-              b.val = Math.min(9999, Math.round(b.val * multVal));
-              addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
+              const mv = mulStep(b, multVal);
+              b.val = Math.min(9999, Math.round(b.val * mv));
+              addPopup(p.x, p.y, `x${mv}`, '#a82b24');
             }
             sfxWoodThud();
           } else if (p.type === 'gold') {
@@ -18907,8 +18949,9 @@
             const multVal = goldMul(p, p.level === 3 ? (brA(p) ? 2.5 : 2.1) : p.level === 2 ? 1.75 : 1.45);
             // 單機：同一面太鼓對同一顆珠只倍乘一次，之後只彈飛（以前最多連乘 3 次，★3 一面就 x9）；★3 乙「遠鳴」可 2 次
             if (soloExtras() ? mulOnce(b, p) : run.vs || hitCount === 0 || (brB(p) && hitCount === 1)) {
-              b.val = Math.min(9999, Math.round(b.val * multVal));
-              addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
+              const mv = mulStep(b, multVal);
+              b.val = Math.min(9999, Math.round(b.val * mv));
+              addPopup(p.x, p.y, `x${mv}`, '#a82b24');
             }
             sfxWoodThud();
           } else if (p.type === 'magnet') {
@@ -18995,7 +19038,7 @@
               sfxWoodThud();
             }
           } else if (p.type === 'saisen') {
-            const dep = Math.round(40 * starMul);
+            const dep = Math.round(40 * starMul * saisenBoxes()); // 賽錢箱派：盤面上有幾個箱子，每下就存幾倍
             run.saisenPot = (run.saisenPot || 0) + dep;
             addPopup(p.x, p.y, `${L('存', '貯', 'BANK')} +$${dep}`, '#5c3419');
             sfxBrassPin(b.combos + 1);
@@ -19271,6 +19314,9 @@
     h[p.id] = (h[p.id] || 0) + 1;
     return true;
   }
+  // 太鼓派：同一顆珠子撞過的倍率零件（太鼓、雷神太鼓、朱鳥居）越多種孔，下一面加得越多
+  const MUL_STEP = 0.1;
+  const mulStep = (b, v) => (soloExtras() ? Math.round((v + MUL_STEP * Math.max(0, Object.keys(b.mulHits || {}).length - 1)) * 100) / 100 : v);
   // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上，連鎖數寫在落袋大數字上面（不另外跳橫幅，免得同一筆錢出現兩次）
   const CHAIN_MIN = 5;
   function chainHit(b) {
@@ -20230,13 +20276,6 @@
               addPopup(b.x, H - 96, L(`霓虹+x${neonAdd}`, `ネオン+x${neonAdd}`, `NEON+x${neonAdd}`), '#b02d6e');
             }
           }
-          if (slotIdx === 2 && run.saisenPot > 0) { // 賽錢箱：中央大當一次領出
-            const pot = run.saisenPot;
-            run.saisenPot = 0;
-            addRunCash(pot);
-            if (!run.vs) payPot(pot);
-            addPopup(b.x, H - 132, `${L('賽錢箱 +$', '賽銭箱 +$', 'OFFERING +$')}${pot}`, '#a82b24');
-          }
           let dohyoAdd = 0;
           if (slotIdx === 2) {
             run.jackpotsHit += 1;
@@ -20302,6 +20341,13 @@
             continue;
           }
 
+          if (slotIdx === 2 && run.saisenPot > 0) { // 賽錢箱：中央大當一次領出；單機連袋口倍率一起乘
+            const pot = Math.round(run.saisenPot * (soloExtras() ? Math.max(1, mult * POT_SHARE) : 1));
+            run.saisenPot = 0;
+            addRunCash(pot);
+            if (!run.vs) payPot(pot);
+            addPopup(b.x, H - 132, `${L('賽錢箱 +$', '賽銭箱 +$', 'OFFERING +$')}${pot}`, '#a82b24');
+          }
           let earned = Math.round(b.val * mult);
           if (run.mutator && run.mutator.id === 'heavy_tax') earned = Math.round(earned * 1.30);
           if (run.week && run.week.rule.pay) earned = Math.round(earned * run.week.rule.pay);
@@ -22651,7 +22697,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, SECTS, sectScore, sectLead, SECT_NAME, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

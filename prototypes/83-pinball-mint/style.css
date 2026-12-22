@@ -1225,6 +1225,9 @@ body[data-chapter="9"] {
 .draft-card.gold .draft-txt > span:not(.fam-row) { color: #3a2618; }
 .draft-card.gold .draft-txt > b { color: #8f1f18; }
 .draft-gold { position: absolute; z-index: 1; top: -11px; left: -5px; padding: 1px 7px; font-size: 13px; font-style: normal; font-weight: 900; line-height: 1.4; color: #fff3dc; background: #a82b24; border: 1.5px solid #160e0a; border-radius: 3px; }
+.draft-sect { position: absolute; z-index: 2; left: 50%; bottom: -17px; transform: translateX(-50%); padding: 1px 8px; font-size: 13px; font-style: normal; font-weight: 900; line-height: 1.4; white-space: nowrap; color: #fff3dc; background: #1f4752; border: 1.5px solid #160e0a; border-radius: 3px; }
+#draftModal.peek #draftChoices:has(.draft-sect) { margin-bottom: 16px; }
+#draftModal.peek .draft-sect { bottom: -16px; padding: 0 5px; font-size: 12px; }
 #draftModal.peek .draft-gold { top: -8px; left: -3px; font-size: 12px; padding: 0 5px; }
 #draftDesc:has(.draft-left) { margin-bottom: 24px; }
 .draft-choices:not(.picked) .draft-card.chosen { animation: none; pointer-events: none; }
