@@ -2613,6 +2613,10 @@ func _test_monetize_1126() -> void:
 	check(FI.left(s3, d) == 0 and FI.can_ad_bonus(s3, d), "釣魚次數用完可以看廣告")
 	check(AR.use_bonus(s3, d, "fish") and FI.left(s3, d) == AR.FISH_BONUS, "看廣告多釣 3 竿")
 	check(not AR.use_bonus(s3, d, "fish") and not FI.can_ad_bonus(s3, d), "釣魚廣告每天只能一次")
+	var extra_ok := true
+	for k in AR.FISH_BONUS:
+		extra_ok = extra_ok and not FI.cast(s3, d, true).is_empty()
+	check(extra_ok and FI.left(s3, d) == 0 and FI.cast(s3, d, true).is_empty(), "多出來的 3 竿真的釣得到、用完就沒了")
 	check(not AR.bonus_used(s3, "2026-12-04", "fish") and FI.left(s3, "2026-12-04") == FI.PER_DAY, "換日恢復")
 	check(not AR.use_bonus(s3, d, "coins"), "沒有的廣告種類不給")
 	# 森林探險第 3 趟
