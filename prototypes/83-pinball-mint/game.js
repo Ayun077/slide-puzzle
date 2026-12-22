@@ -13306,7 +13306,7 @@
     if (!sh || said.includes(k)) return;
     said.push(k);
     run.popups.forEach(pp => { if (pp.hold) pp.life = Math.min(pp.life, 12); }); // 一次只留一張
-    run.popups.push({ x: p.x, y: p.y + 46, vx: 0, hold: 1, text: `${T(PARTS[k], 'name')} ${L(...sh)}`, color: '#241912', life: HIT_SAY_LIFE });
+    run.popups.push({ x: p.x, y: p.y + 46, vx: 0, hold: 1, text: `${T(PARTS[k], 'name')}${L('：', '：', ': ')}${L(...sh)}`, color: '#241912', life: HIT_SAY_LIFE });
   }
   function drawHitSay(ctx, pp) {
     ctx.save();
