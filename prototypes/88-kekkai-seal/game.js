@@ -3683,7 +3683,10 @@
       case 'team':
         return { msg: '搭檔跟來了。點上面發光的頭像，就能用牠的本領。', spot: 'team' };
       case 'torii':
-        return { msg: '新東西：鳥居。紅線一定要走這條邊，所以鳥居兩側的格子，一個圈、一個不圈。鳥居在盤面最外緣的話，裡面那格一定要圈。', edges: lvl.fixedEdges };
+        // 分兩步講：先認得鳥居，再講兩側怎麼圈
+        return coachSub === 0
+          ? { msg: '新東西：鳥居。紅線一定要走這條邊。', edges: lvl.fixedEdges, next: '下一步' }
+          : { msg: '鳥居兩側的格子，一個圈、一個不圈。在盤面最外緣的，裡面那格一定要圈。', edges: lvl.fixedEdges };
       case 'water':
         return { msg: '新東西：水流。這條邊不能有紅線，所以兩側的格子要嘛都圈，要嘛都不圈。', edges: lvl.blockedEdges };
       case 'liar':
@@ -3743,7 +3746,7 @@
       if (!on(3, 3)) return { badge, msg: '右下角的 3 也在角落，同樣的道理。', rings: [[3, 3]] };
       return { badge, msg: '剩下的看符紙下面的小點：空心是還缺線，紅色是太多。最後把全部連成一塊。' };
     }
-    if (tipQueue.length) return { badge: '墨丸', ...tipState(tipQueue[0]), next: '知道了', tip: true };
+    if (tipQueue.length) return { badge: '墨丸', next: '知道了', ...tipState(tipQueue[0]), tip: true };
     return null;
   }
 
@@ -3796,11 +3799,13 @@
   function dismissTip() {
     const known = loadTips();
     known.add(tipQueue.shift());
+    coachSub = 0;
     try { localStorage.setItem(TIPS_SEEN_KEY, JSON.stringify([...known])); } catch {}
   }
 
   tutNextBtn.addEventListener('click', () => {
-    if (!isDrill() && !coachLv && tipQueue.length) dismissTip();
+    const moreTip = tipQueue[0] === 'torii' && coachSub === 0;
+    if (!isDrill() && !coachLv && tipQueue.length && !moreTip) dismissTip();
     else coachSub += 1;
     renderBoard();
   });
@@ -7098,6 +7103,7 @@
   const homeCoach = document.getElementById('homeCoach');
   const homeCoachMsg = document.getElementById('homeCoachMsg');
   let homeCoachStep = 0; // 0 摸墨丸、1 看羈絆
+  let homeCoachTimer = null;
 
   function homeCoachFlag() {
     try { return localStorage.getItem(HOME_CAT_COACH_KEY); } catch { return '1'; }
@@ -7125,15 +7131,19 @@
   }
   function endHomeCoach() {
     homeCoachStep = 0;
+    clearTimeout(homeCoachTimer);
     setFlag(HOME_CAT_COACH_KEY);
     updateHomeCoach();
   }
   /** 摸到墨丸了：讓牠先反應完，再講下一句 */
   function homeCoachPetted() {
-    if (homeCoachStep !== 0) return;
     homeCoachStep = 1;
     homeCaseCat.classList.remove('coach-glow');
-    setTimeout(updateHomeCoach, 1400);
+    // 教學和墨丸的反應是同一隻貓在說話，一次只出現一個泡泡
+    homeCoach.classList.add('hidden');
+    homeScreen.classList.remove('has-home-coach');
+    clearTimeout(homeCoachTimer);
+    homeCoachTimer = setTimeout(updateHomeCoach, 2600);
   }
   if (homeCoach) {
     document.getElementById('homeCoachSkip').addEventListener('click', (e) => {
