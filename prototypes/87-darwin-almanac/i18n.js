@@ -32,15 +32,8 @@
       closing_1: "在嘲弄的同時，《達爾文牌冊》禁不住額手稱慶——「自然選擇」理論終於在生活中得到實際的運用。",
       closing_2: "向這位「生命導論」初級班的退學生致敬。這組基因，不會進入下一個世紀。",
       closing_3: "他進化成功了。",
-      introPremise: "三個蠢選項，只有一個真的發生過。",
       introDarwinLabel: "關於這本牌冊",
       introDarwinBody: "牌冊收錄的案例改編自新聞報導、事故紀錄與網路流傳的荒誕軼聞，人物與細節經過戲劇化改寫；其中也混著幾則被當成真事轉傳的都市傳說——分辨真假，同樣是牌冊的一部分。",
-      rule1Title: "抽一張牌",
-      rule1Body: "每一張，都是真實留名的得主",
-      rule2Title: "三個蠢選項",
-      rule2Body: "只有一個，當年真的發生了",
-      rule3Title: "猜錯也得看完",
-      rule3Body: "當年的下場，一個細節都不會少",
       enterArchiveBtn: "翻開牌冊 →",
       introHint: "戴上耳機。有些聲音，聽過一次就夠了",
       introBackLink: "← 返回大廳",
@@ -104,15 +97,8 @@
       closing_1: "Even as it mocks, the Darwin Codex cannot help but rejoice: the theory of natural selection has finally been put to practical use.",
       closing_2: "A salute to this dropout of Intro to Life. These genes will not be attending the next century.",
       closing_3: "Evolution complete.",
-      introPremise: "Three dumb choices. Only one really happened.",
       introDarwinLabel: "ABOUT THIS CODEX",
       introDarwinBody: "Every case is adapted from news reports, accident records and absurd tales that spread online, with people and details dramatized. A few are urban legends long mistaken for fact—telling which is which is part of the codex.",
-      rule1Title: "Draw a Card",
-      rule1Body: "Every card is a real, recorded winner",
-      rule2Title: "Three Dumb Choices",
-      rule2Body: "Only one of them really happened",
-      rule3Title: "No Looking Away",
-      rule3Body: "Guess wrong and you still see exactly how it ended",
       enterArchiveBtn: "Open the Codex →",
       introHint: "Wear headphones. Some sounds you only need to hear once",
       introBackLink: "← Back to Lobby",
@@ -176,15 +162,8 @@
       closing_1: "嘲笑しながらも、『ダーウィン牌冊』は喜びを禁じ得ない——「自然選択」の理論が、ついに生活の中で実際に役立ったのだ。",
       closing_2: "「生命入門」初級クラスの中退者に敬礼。この遺伝子は、次の世紀には進まない。",
       closing_3: "進化、成功。",
-      introPremise: "愚かな三択。本当に起きたのは一つだけ。",
       introDarwinLabel: "この牌冊について",
       introDarwinBody: "収録された事例は、ニュース報道や事故記録、ネットで広まった奇妙な逸話を脚色したもので、人物や細部は再構成しています。中には実話として拡散した都市伝説も混ざっています——真偽を見抜くことも、この図鑑の一部です。",
-      rule1Title: "札を引く",
-      rule1Body: "どの札も、実在の受賞者",
-      rule2Title: "愚かな三択",
-      rule2Body: "本当に起きたのは一つだけ",
-      rule3Title: "外しても見届ける",
-      rule3Body: "当時の結末は、細部まで省かない",
       enterArchiveBtn: "牌冊を開く →",
       introHint: "ヘッドホン推奨。一度聞けば十分な音もある",
       introBackLink: "← ロビーへ戻る",
@@ -247,6 +226,19 @@
     swords: { zh: "寶劍", en: "Swords", ja: "ソード" },
     pentacles: { zh: "錢幣", en: "Pentacles", ja: "ペンタクル" }
   };
+
+  // 花色照當事人為什麼做分；牌冊的版名底下會寫
+  const SUIT_MOTIVES = {
+    wands: { zh: "急", en: "Haste", ja: "急" },
+    cups: { zh: "情", en: "Heart", ja: "情" },
+    swords: { zh: "理", en: "Logic", ja: "理" },
+    pentacles: { zh: "捨不得", en: "Can't let go", ja: "未練" }
+  };
+
+  function getSuitMotive(suit) {
+    const entry = SUIT_MOTIVES[suit];
+    return entry ? entry[currentLang] || entry.zh : "";
+  }
 
   const SUIT_SHORT_NAMES = {
     major: { zh: "大阿爾克那", en: "Major", ja: "大アルカナ" },
@@ -1299,9 +1291,7 @@
       ? Object.assign({}, caseObj.tarot, {
           name: getTarotName(caseObj),
           roman: getRank(caseObj.tarot.roman),
-          prophecy: (tr && tr.tarot && tr.tarot.prophecy) || caseObj.tarot.prophecy,
-          upright: (tr && tr.tarot && tr.tarot.upright) || caseObj.tarot.upright,
-          reversed: (tr && tr.tarot && tr.tarot.reversed) || caseObj.tarot.reversed
+          prophecy: (tr && tr.tarot && tr.tarot.prophecy) || caseObj.tarot.prophecy
         })
       : caseObj.tarot;
 
@@ -1377,6 +1367,7 @@
     t,
     getSuitName,
     getSuitShortName,
+    getSuitMotive,
     getTarotName,
     getRank,
     getArcanaTitle,

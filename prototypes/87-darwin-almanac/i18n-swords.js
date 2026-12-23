@@ -139,7 +139,7 @@
       en: {
         location: "House · Front Yard",
         tarot: {
-          prophecy: "\"Comparison is an unseen ruler: it measures others and hurries us.\"",
+          prophecy: "\"When the reasoning holds, no one bothers to ask twice.\"",
           upright: "Prudent Avoidance",
           reversed: "Unbalanced Blade"
         },
@@ -205,7 +205,7 @@
       ja: {
         location: "住宅・前庭",
         tarot: {
-          prophecy: "「比べる心は見えない物差し。他人を測り、己を急かす。」",
+          prophecy: "「理屈が通ると、人はもう一度問うのを面倒がる。」",
           upright: "慎重な回避",
           reversed: "均衡を失った刃"
         },
@@ -1479,7 +1479,7 @@
       en: {
         location: "Mountain Road",
         tarot: {
-          prophecy: "\"The road traveled a thousand times knows best how to put you at ease.\"",
+          prophecy: "\"Compete long enough and you forget where you were headed.\"",
           upright: "Prudent Avoidance",
           reversed: "Unbridled Speed"
         },
@@ -1545,7 +1545,7 @@
       ja: {
         location: "山あいの県道",
         tarot: {
-          prophecy: "「幾百回も通った道ほど、人を安心させるのがうまい。」",
+          prophecy: "「競り合いが長引くと、行き先さえ忘れてしまう。」",
           upright: "慎重な回避",
           reversed: "手綱なき暴走"
         },

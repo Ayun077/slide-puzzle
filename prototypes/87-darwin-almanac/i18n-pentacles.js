@@ -127,7 +127,7 @@
       en: {
         location: "Late-Night Corner · Convenience Store",
         tarot: {
-          prophecy: "\"The longer the plan, the harder it is to admit something is missing.\"",
+          prophecy: "\"Those who think only of getting it seldom think past having it.\"",
           upright: "Prudent Survival",
           reversed: "Runaway Pendulum"
         },
@@ -187,7 +187,7 @@
       ja: {
         location: "深夜の街角・コンビニ",
         tarot: {
-          prophecy: "「長く練った計画ほど、抜けがあるとは認めたくない。」",
+          prophecy: "「手に入れることばかり考える者は、その先を考えない。」",
           upright: "慎重回避",
           reversed: "暴走鉄球"
         },
@@ -737,7 +737,7 @@
       en: {
         location: "Expressway · On-Ramp",
         tarot: {
-          prophecy: "\"The shorter the road, the fewer who prepare for it.\"",
+          prophecy: "\"What comes free, we fear may be taken back.\"",
           upright: "Prudent Survival",
           reversed: "Penny-Wise Airlift"
         },
@@ -803,7 +803,7 @@
       ja: {
         location: "高速道路・進入路",
         tarot: {
-          prophecy: "「短い道ほど、備えをする者は少ない。」",
+          prophecy: "「ただで得たものほど、気が変わられるのが怖い。」",
           upright: "慎重回避",
           reversed: "小銭の代償"
         },
@@ -1603,7 +1603,7 @@
       en: {
         location: "Eastern Europe · Farmyard",
         tarot: {
-          prophecy: "\"Those who wait all their lives for luck see it in everything.\"",
+          prophecy: "\"What has long lain buried, we always take as left for us.\"",
           upright: "Prudent Survival",
           reversed: "Plowed-Up Thunder"
         },
@@ -1663,7 +1663,7 @@
       ja: {
         location: "東欧・農家の庭",
         tarot: {
-          prophecy: "「一生幸運を待ち続けた者には、何を見ても幸運に見える。」",
+          prophecy: "「長く埋もれていたものを、人は自分への贈り物だと思う。」",
           upright: "慎重回避",
           reversed: "耕起の雷鳴"
         },

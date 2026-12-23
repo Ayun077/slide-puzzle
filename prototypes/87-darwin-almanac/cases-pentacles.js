@@ -1,5 +1,5 @@
 // 錢幣・土（Pentacles）14 案與 42 個結局（E197 - E238）
-// 依附於 cases.js 的 CASES / ENDINGS / TAROT_DECK 之上
+// 依附於 cases.js 的 CASES / ENDINGS 之上；哪一案配哪張牌看 deck.js
 
 const PENTACLES_ENDINGS = {
   E197: {
@@ -441,7 +441,7 @@ const PENTACLES_CASES = [
   {
     id: "p01_copper_theft",
     category: "classic",
-    tarot: { num: 1, roman: "A", name: "錢幣王牌", suit: "pentacles", keyword: "貪財觸電" },
+    tarot: {},
     year: "2004",
     location: "郊區荒野",
     title: "夜霧裡的免費紅銅",
@@ -495,11 +495,11 @@ const PENTACLES_CASES = [
   {
     id: "p02_atm_drag",
     category: "classic",
-    tarot: { num: 2, roman: "II", name: "錢幣二", suit: "pentacles", keyword: "失控擺錘" },
+    tarot: {},
     year: "2011",
     location: "深夜街角・超商",
     title: "綁在車尾的半噸鋼鐵",
-    prophecy: "「計畫得越久的人，越捨不得承認漏了什麼。」",
+    prophecy: "「只想著怎麼拿到的人，很少想過拿到以後。」",
     meta: {
       "目標重量": "約 450 公斤自動提款機",
       "拖曳工具": "一般家用舊貨卡 + 鋼纜",
@@ -549,7 +549,7 @@ const PENTACLES_CASES = [
   {
     id: "p03_vacuum_gas",
     category: "classic",
-    tarot: { num: 3, roman: "III", name: "錢幣三", suit: "pentacles", keyword: "電火引燃" },
+    tarot: {},
     year: "2001",
     location: "公寓・車棚",
     title: "延長線接上的抽油幫浦",
@@ -603,7 +603,7 @@ const PENTACLES_CASES = [
   {
     id: "p20_tailor_coat",
     category: "classic",
-    tarot: { num: 8, roman: "VIII", name: "錢幣八", suit: "pentacles", keyword: "心血難捨" },
+    tarot: {},
     year: "1912",
     location: "歐洲・清晨的廣場",
     title: "裁縫的最後一件大衣",
@@ -657,7 +657,7 @@ const PENTACLES_CASES = [
   {
     id: "p05_train_roof_fare",
     category: "classic",
-    tarot: { num: 5, roman: "V", name: "錢幣五", suit: "pentacles", keyword: "無形天網" },
+    tarot: {},
     year: "2013",
     location: "城際鐵路・貨站",
     title: "省下幾百塊的免費車頂",
@@ -711,7 +711,7 @@ const PENTACLES_CASES = [
   {
     id: "p06_chimney_burglar",
     category: "classic",
-    tarot: { num: 6, roman: "VI", name: "錢幣六", suit: "pentacles", keyword: "窄門反鎖" },
+    tarot: {},
     year: "2007",
     location: "美式餐廳・屋頂",
     title: "滑進油煙漏斗的神偷",
@@ -765,11 +765,11 @@ const PENTACLES_CASES = [
   {
     id: "p07_roof_sofa",
     category: "classic",
-    tarot: { num: 7, roman: "VII", name: "錢幣七", suit: "pentacles", keyword: "微薄之省" },
+    tarot: {},
     year: "2012",
     location: "快速道路・引道",
     title: "伸手壓住的雙人皮沙發",
-    prophecy: "「越短的路，越少人肯為它準備。」",
+    prophecy: "「白白得來的東西，人最怕它反悔。」",
     meta: {
       "載運物件": "長 1.8 公尺雙人皮沙發",
       "固定方式": "無車頂架・僅靠兩人伸手壓住",
@@ -825,7 +825,7 @@ const PENTACLES_CASES = [
   {
     id: "p08_scrap_boat",
     category: "classic",
-    tarot: { num: 4, roman: "IV", name: "錢幣四", suit: "pentacles", keyword: "貪載沉舟" },
+    tarot: {},
     year: "2009",
     location: "舊港河道",
     title: "吃水線下的免費廢鐵",
@@ -879,7 +879,7 @@ const PENTACLES_CASES = [
   {
     id: "p10_tank_valve",
     category: "classic",
-    tarot: { num: 9, roman: "IX", name: "錢幣九", suit: "pentacles", keyword: "封存之毒" },
+    tarot: {},
     year: "2006",
     location: "荒廢化工廠",
     title: "閃著銅光的最後一顆閥門",
@@ -933,7 +933,7 @@ const PENTACLES_CASES = [
   {
     id: "p11_gas_bag",
     category: "classic",
-    tarot: { num: 10, roman: "X", name: "錢幣十", suit: "pentacles", keyword: "薄袋盛火" },
+    tarot: {},
     year: "2019",
     location: "自助加油站",
     title: "裝進超市提袋的廉價汽油",
@@ -987,7 +987,7 @@ const PENTACLES_CASES = [
   {
     id: "p13_train_jump_fare",
     category: "classic",
-    tarot: { num: 11, roman: "侍者", name: "錢幣侍者", suit: "pentacles", keyword: "急功棄車" },
+    tarot: {},
     year: "2010",
     location: "郊外・快鐵車廂",
     title: "查票員來臨前的八十時速",
@@ -1041,7 +1041,7 @@ const PENTACLES_CASES = [
   {
     id: "p14_tide_park",
     category: "classic",
-    tarot: { num: 12, roman: "騎士", name: "錢幣騎士", suit: "pentacles", keyword: "忘潮貪夜" },
+    tarot: {},
     year: "2014",
     location: "海灣・沙灘",
     title: "省下兩百元的沙灘車位",
@@ -1095,7 +1095,7 @@ const PENTACLES_CASES = [
   {
     id: "p16_safe_bed",
     category: "classic",
-    tarot: { num: 13, roman: "皇后", name: "錢幣皇后", suit: "pentacles", keyword: "枕畔尋寶" },
+    tarot: {},
     year: "1995",
     location: "民宅・臥室",
     title: "抬上軟床的舊鐵保險箱",
@@ -1149,11 +1149,11 @@ const PENTACLES_CASES = [
   {
     id: "p19_drill_shell",
     category: "classic",
-    tarot: { num: 14, roman: "國王", name: "錢幣國王", suit: "pentacles", keyword: "掘土驚雷" },
+    tarot: {},
     year: "2003",
     location: "東歐・農村院子",
     title: "田裡挖出的生鏽鐵罐",
-    prophecy: "「一輩子等著好運的人，見到什麼都像好運。」",
+    prophecy: "「埋了很久的東西，人總以為是留給自己的。」",
     meta: {
       "拾獲物品": "生鏽密封的圓柱形重鐵罐",
       "真實身分": "戰時遺留高爆未爆砲彈",
@@ -1204,9 +1204,3 @@ const PENTACLES_CASES = [
 
 Object.assign(ENDINGS, PENTACLES_ENDINGS);
 CASES.push(...PENTACLES_CASES);
-
-PENTACLES_CASES.forEach((c) => {
-  const num = c.tarot && typeof c.tarot.num === "number" ? c.tarot.num : -1;
-  const deckEntry = TAROT_DECK.find((entry) => entry.suit === "pentacles" && entry.num === num);
-  if (deckEntry) deckEntry.caseId = c.id;
-});
