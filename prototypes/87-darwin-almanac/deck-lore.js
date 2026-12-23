@@ -19,7 +19,7 @@ const Lore = (function () {
   }
   function maybeJump() {
     clearJumper();
-    if (!zh() || Run.active() || (test !== "jump" && (state.unlocked.size < 3 || Math.random() > 0.25))) return;
+    if (!zh() || !Run.fresh() || state.activeView !== "home" || (test !== "jump" && (state.unlocked.size < 3 || Math.random() > 0.25))) return;
     const id = unseen(state.drawnCaseIds);
     if (!id) return;
     const card = document.createElement("button");
@@ -30,6 +30,7 @@ const Lore = (function () {
     card.addEventListener("click", () => {
       state.drawnCaseIds[1] = id;
       state.drawFaces[id] = dealFace(id);
+      Run.replace(1, id, state.drawFaces[id]);
       renderHome(false);
       requestAnimationFrame(() => pickDrawCard(id));
     });

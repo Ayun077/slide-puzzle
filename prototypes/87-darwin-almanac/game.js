@@ -593,15 +593,17 @@ async function redrawCards() {
       return;
     }
   }
+  Run.redraw();
   renderHome(true);
   playDeal();
   Lore.maybeJump();
 }
 
 function renderHome(reshuffle = false) {
+  if (Run.showPending()) return;
   updateTopBadge();
   Lore.clearJumper();
-  if (reshuffle || state.drawnCaseIds.length !== 3) {
+  if (reshuffle || state.drawnCaseIds.length !== 3 || Run.over()) {
     pickThreeCases();
   }
 
@@ -1584,6 +1586,8 @@ function bindEvents() {
     state.heldBack = [];
     state.nineBest = {};
     state.uprights.clear();
+    Run.wipe();
+    state.drawnCaseIds = [];
     saveUprights();
     saveNineBest();
     saveProgress();
@@ -1630,6 +1634,7 @@ function bindEvents() {
       if (typeof I18N === "undefined") return;
       SoundFX.playClick();
       I18N.setLang(btn.dataset.lang);
+      if (I18N.getLang() === "zh") state.drawnCaseIds = []; // 切回中文：接回桌上那一局
       applyI18nUI();
       if (state.activeView === "intro") renderIntro();
       else if (state.activeView === "home" || ["reading", "edition"].includes(state.activeView)) renderHome(false); // 每日解牌和號外只有中文
