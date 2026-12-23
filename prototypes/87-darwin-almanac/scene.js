@@ -1855,39 +1855,6 @@ const SceneStage = (() => {
 
     switch (cid) {
       // === 權杖・火 (14) ===
-      case "w01_gas_leak":
-        ctx.fillStyle = "#101420";
-        ctx.strokeStyle = GOLD_SOFT;
-        ctx.fillRect(300, baseY - 68, 78, 68);
-        ctx.strokeRect(300, baseY - 68, 78, 68);
-        ctx.beginPath();
-        ctx.moveTo(339, baseY - 68);
-        ctx.lineTo(339, baseY);
-        ctx.arc(331, baseY - 34, 2, 0, Math.PI * 2);
-        ctx.arc(347, baseY - 34, 2, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = CRIMSON;
-        ctx.beginPath();
-        ctx.moveTo(300, baseY - 28);
-        ctx.quadraticCurveTo(282, baseY - 22, 276, baseY - 10);
-        ctx.stroke();
-        [274, 284].forEach((gx, gi) => {
-          ctx.beginPath();
-          ctx.arc(gx, baseY - 18 - gi * 8 + Math.sin(t * 4) * 2, 3, 0, Math.PI * 2);
-          ctx.stroke();
-        });
-        // 牆邊電燈開關與飄散瓦斯氣霧
-        ctx.strokeStyle = GOLD;
-        ctx.strokeRect(114, baseY - 58, 12, 18);
-        ctx.strokeRect(118, baseY - 52, 4, 6);
-        ctx.strokeStyle = "rgba(224, 82, 82, 0.48)";
-        [258, 272, 286].forEach((wx, wi) => {
-          ctx.beginPath();
-          ctx.moveTo(wx, baseY - 26);
-          ctx.quadraticCurveTo(wx + Math.sin(t * 3 + wi) * 6, baseY - 52, wx - 4, baseY - 76);
-          ctx.stroke();
-        });
-        break;
       case "w02_head_firework":
         ctx.strokeStyle = CRIMSON;
         ctx.fillRect(actorX - 5, baseY - 76, 10, 18);
@@ -1895,9 +1862,6 @@ const SceneStage = (() => {
         ctx.beginPath();
         ctx.arc(actorX, baseY - 82, 3 + Math.sin(t * 14) * 1.2, 0, Math.PI * 2);
         ctx.stroke();
-        break;
-      case "w04_uxo_anvil":
-        drawSceneProp("anvilBomb", baseY, t, actorX);
         break;
       case "w05_microwave_can":
         ctx.fillStyle = "#101420";

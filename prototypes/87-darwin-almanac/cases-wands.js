@@ -3,55 +3,6 @@
  */
 
 const WANDS_ENDINGS = {
-  // === 1. 權杖王牌 (W01)：點火檢查瓦斯漏氣 ===
-  E71: {
-    id: "#71",
-    caseId: "w01_gas_leak",
-    category: "safe",
-    orientationLabel: "正位・斷源通風",
-    title: "摸黑關閥開窗",
-    outcome: "你沒有摸黑跑車庫，也沒有掏打火機，而是把手機螢幕亮度拉到 100% 拿來照流理台，順手開窗關總閥。雖然弱光看得眼睛差點脫窗，至少整間廚房沒有飛上天。",
-    history: {
-      year: "多起真實案例",
-      location: "全球各地住宅廚房",
-      records: ["空氣中瓦斯濃度：已接近爆炸下限", "延誤時間：回車拿手電筒約 3 分鐘"],
-      fact: "聞到異味時最致命的衝動是「先開燈或點火看一眼」，其實任何電器開關火花都可能瞬間引爆。",
-      science: "物理／化學：液化石油氣或天然氣與空氣混合達 5%–15% 濃度時，極微弱的火花或明火即可引發空間閃爆。",
-    },
-    sync: { rate: 25, status: "diverge", label: "歷史分歧（安全結案）", note: "你忍住不便先開窗通風並去拿手電筒。" },
-  },
-  E72: {
-    id: "#72",
-    caseId: "w01_gas_leak",
-    category: "winner",
-    orientationLabel: "逆位・火星引爆",
-    title: "真的有在漏氣",
-    outcome: "打火機剛「喀嚓」擦出火星，廚房裡積聚的瓦斯瞬間化作火球，直接把整扇玻璃窗連人帶門震飛到院子裡。",
-    history: {
-      year: "多起真實案例（1995–2020）",
-      location: "全球多地住宅與地下室",
-      records: ["檢查目的：尋找瓦斯管線漏氣點", "省下動作：走回門口拿手電筒"],
-      fact: "報導裡常見的是屋裡已經漏氣，有人點了打火機而引爆；「拿火沿著管線找漏氣點」是改編。",
-      science: "氣體擴散：廚房無風時瓦斯會在低處或櫃內積聚，明火測試漏氣等於在炸藥桶裡點火。",
-    },
-    sync: { rate: 100, status: "match", label: "歷史同步率 100%", note: "你與真實案例當事人做出了相同的決定——點打火機檢查漏氣。" },
-  },
-  E73: {
-    id: "#73",
-    caseId: "w01_gas_leak",
-    category: "safe",
-    orientationLabel: "正位・及時縮手",
-    title: "聞到濃味立刻撤出",
-    outcome: "你在按下打火機前靈機一動收手，改舉手機往流理台下開閃光燈盲拍了一張，放大照片才驚覺橡膠軟管早就被老鼠啃裂了。",
-    history: {
-      year: "多起真實案例",
-      location: "住宅廚房",
-      records: ["關鍵警訊：濃烈乙硫醇臭味"],
-      fact: "瓦斯特意添加的臭味劑正是最後一道警報。",
-      science: "安全守則：聞到瓦斯味嚴禁任何明火與電器開關。",
-    },
-    sync: { rate: 40, status: "diverge", label: "歷史分歧（安全結案）", note: "你在按下打火機前即時停手。" },
-  },
 
   // === 2. 權杖二 (W02)：頭頂煙火點火慶祝 ===
   E74: {
@@ -103,55 +54,6 @@ const WANDS_ENDINGS = {
     sync: { rate: 35, status: "diverge", label: "歷史分歧（安全結案）", note: "你在引信點燃前放回了地面。" },
   },
 
-  // === 3. 權杖三 (W04)：把二戰未爆彈當鐵砧敲 ===
-  E77: {
-    id: "#77",
-    caseId: "w04_uxo_anvil",
-    category: "safe",
-    orientationLabel: "正位・放棄廢銅",
-    title: "原封不動報警回收",
-    outcome: "你笑著把鐵鎚遞給一直催你開切的工友說「見者有份，第一鎚讓你來」，工友瞬間笑不出來，兩人最後合力打電話請防爆組收走，雖然沒賺到外快但兩手都還在。",
-    history: {
-      year: "1999 年",
-      location: "東南亞／歐洲戰區遺址",
-      records: ["廢銅估價：約 NT$1,200", "砲彈口徑：105mm 舊式砲彈"],
-      fact: "戰後地區每年仍有大量拾荒者因試圖拆解未爆砲彈取銅而喪生。",
-      science: "火工品特性：撞擊底火與老化炸藥極易因機械震動與剪切熱引爆。",
-    },
-    sync: { rate: 25, status: "diverge", label: "歷史分歧（安全結案）", note: "你放棄拆銅賣錢，交給軍警處理。" },
-  },
-  E78: {
-    id: "#78",
-    caseId: "w04_uxo_anvil",
-    category: "winner",
-    orientationLabel: "逆位・火花四濺",
-    title: "那顆砲彈還會爆",
-    outcome: "砂輪機才噴出第一道火花，砲彈就炸了。整間工棚瞬間消失，銅殼一毛錢也沒賣到。",
-    history: {
-      year: "1999–2012 年",
-      location: "東南亞與東歐多起真實案例",
-      records: ["拆解動機：回收黃銅彈殼賣錢", "使用工具：電鋸／砂輪機／鐵鎚"],
-      fact: "多起真實紀錄顯示，當事人把撿來的二戰未爆砲彈當作鐵砧或在上面直接切割取銅，最終引爆彈體。",
-      science: "高溫與震動：砂輪機產生的數百度摩擦熱與撞擊衝波會直接觸發底火與主裝藥。",
-    },
-    sync: { rate: 100, status: "match", label: "歷史同步率 100%", note: "你與真實案例當事人做出了相同選擇——硬切拆解舊砲彈。" },
-  },
-  E79: {
-    id: "#79",
-    caseId: "w04_uxo_anvil",
-    category: "safe",
-    orientationLabel: "正位・見熱收手",
-    title: "發現彈體發燙立刻停止",
-    outcome: "你突然想到完整砲彈殼說不定比廢銅更值錢，趕緊拔掉砂輪機去查資料——結果查到那是貨真價實的 105mm 高爆未爆彈，嚇得你們立刻搬出門報警。",
-    history: {
-      year: "2000 年代",
-      location: "歐洲農村",
-      records: ["決定：停止拆解"],
-      fact: "辨識出完整引信結構後即時收手。",
-      science: "安全原則：不明軍事金屬物應視為高爆危險品。",
-    },
-    sync: { rate: 40, status: "diverge", label: "歷史分歧（安全結案）", note: "你在動手切割前即時收手。" },
-  },
 
   // === 4. 權杖四 (W05)：微波爐加熱密封罐／金屬瓶 ===
   E80: {
@@ -706,44 +608,6 @@ const WANDS_ENDINGS = {
 
 const WANDS_CASES = [
   {
-    id: "w01_gas_leak",
-    title: "點火檢查瓦斯漏氣",
-    year: "2000s",
-    location: "住宅・漆黑廚房",
-    tarot: { prophecy: "「急著要答案的人，很少挑選發問的方式。」" },
-    startNode: "w01_1",
-    endingIds: ["E71", "E72", "E73"],
-    nodes: {
-      w01_1: {
-        title: "深夜廚房裡的異味",
-        desc: "半夜跳電漆黑，流理台飄出濃濃瓦斯味。手電筒在車上得走 3 分鐘，口袋剛好有打火機。",
-        sceneHint: { bg: "workshop", caption: "停電漆黑廚房・空氣瀰漫瓦斯味" },
-        facts: [
-          { k: "異味強度", v: "濃重刺鼻（流理台下方）" },
-          { k: "取手電筒來回", v: "約 3 分鐘（需走至車庫）" },
-          { k: "手邊物品", v: "口袋打火機一只" },
-        ],
-        choices: [
-          { text: "急著找漏點也忍住，先摸黑開窗", meta: "不用走去車庫照樣看得見", next: "E71", actionHint: { type: "safe", caption: "忍住不便先開窗通風" } },
-          { text: "伸手摸進流理台找漏氣點", meta: "懶得跑車庫・就看一眼", next: "w01_2", tag: "靠近管線", actionHint: { type: "prepare", caption: "彎腰靠近流理台瓦斯管" } },
-        ],
-      },
-      w01_2: {
-        title: "黑暗中的瓦斯軟管",
-        desc: "櫃子裡伸手不見五指，漏氣的嘶嘶聲就在手邊。打火機只要點 2 秒照一下接頭，就知道是哪裡鬆了。",
-        sceneHint: { bg: "workshop", caption: "漆黑櫥櫃內・手邊只有一只打火機" },
-        facts: [
-          { k: "能見度", v: "0（完全漆黑）" },
-          { k: "漏氣聲位置", v: "距離手掌不到 30 公分" },
-        ],
-        choices: [
-          { text: "嫌麻煩也改用手機的閃光燈去照", next: "E73", actionHint: { type: "safe", caption: "收起打火機撤出廚房" } },
-          { text: "點 2 秒照接頭就熄掉", next: "E72", actionHint: { type: "blast", caption: "火花閃現瞬間引發氣爆" } },
-        ],
-      },
-    },
-  },
-  {
     id: "w02_head_firework",
     title: "頭頂煙火點火慶祝",
     year: "2015",
@@ -777,50 +641,6 @@ const WANDS_CASES = [
         choices: [
           { text: "掃興地把砲筒插回沙桶放地上", next: "E76", actionHint: { type: "safe", caption: "收手改用地面鐵桶點燃" } },
           { text: "向上發射的，點燃引信", next: "E75", actionHint: { type: "blast", caption: "巨大反作用力瞬間向下轟擊" } },
-        ],
-      },
-    },
-  },
-  {
-    id: "w04_uxo_anvil",
-    title: "把二戰未爆彈當鐵砧敲",
-    year: "1999",
-    location: "郊區・廢金屬工棚",
-    tarot: { prophecy: "「會過日子的人，總相信萬物都還欠自己一點用處。」" },
-    startNode: "w04_1",
-    endingIds: ["E77", "E78", "E79"],
-    nodes: {
-      w04_1: {
-        title: "撿到一顆砲彈",
-        ask: "想拿到銅殼，他第一步怎麼做？",
-        decoys: ["丟進火堆烤一烤，鐵鏽比較好剝", "往水泥地上摔，看它跟地板誰比較硬"],
-        truthLabel: "搬上工作台牢牢固定，安全第一",
-        desc: "一位廢鐵工人撿到生鏽的舊砲彈。外殼是黃銅，拆下來能賣三天工錢，而他正好缺錢繳房租。",
-        sceneHint: { bg: "workshop", caption: "廢鐵工棚・兩名工友圍觀 105mm 舊砲彈", crowd: 2, prop: "anvilBomb" },
-        facts: [
-          { k: "廢銅估計賣價", v: "約 NT$1,200（三天飯錢）" },
-          { k: "彈體年代", v: "超過 50 年・外殼鏽蝕" },
-          { k: "旁觀工友", v: "2 人在旁等待分紅" },
-        ],
-        choices: [
-          { text: "心裡發毛，把砲彈推給工友先敲", meta: "見者有份・喊最兇的先上", next: "E77", actionHint: { type: "safe", caption: "忍痛放棄廢銅通報軍警" } },
-          { text: "泡水幾十年變廢鐵，架上工作台", meta: "急需這筆工錢過日子", next: "w04_2", tag: "架上工作台", actionHint: { type: "prepare", caption: "將生鏽砲彈固定在工作台" } },
-        ],
-      },
-      w04_2: {
-        title: "收購站快關門了",
-        ask: "他用什麼方法取下銅殼？",
-        decoys: ["拿鐵鎚敲彈頭，敲輕一點就沒事", "用台鉗夾住彈頭，當成罐頭蓋轉開"],
-        truthLabel: "開砂輪機直接切，放幾十年早就過期了",
-        desc: "砲彈已經固定在工作台上，鏽也磨掉了。收購站再二十分鐘就關門，工友催他動作快。",
-        sceneHint: { bg: "workshop", caption: "廢鐵工棚・工友催你快切", crowd: 2, prop: "anvilBomb" },
-        facts: [
-          { k: "收購站關門", v: "剩 20 分鐘打烊" },
-          { k: "彈頭狀態", v: "金屬引信銅環結構完整" },
-        ],
-        choices: [
-          { text: "先拍序號查行情，三天工錢再等等", next: "E79", actionHint: { type: "safe", caption: "及時拔掉電源停止切割" } },
-          { text: "幾十年早受潮了，直接切開", next: "E78", actionHint: { type: "blast", caption: "砂輪機火花瞬間引爆彈體" } },
         ],
       },
     },

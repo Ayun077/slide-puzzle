@@ -239,6 +239,7 @@
   <script src="./cases-cups.js"></script>
   <script src="./cases-swords.js"></script>
   <script src="./cases-pentacles.js"></script>
+  <script src="./cases-history.js"></script>
   <script src="./deck.js"></script>
   <script src="./scene.js"></script>
   <script>
@@ -258,7 +259,7 @@
             else if (c.id.startsWith("w")) c.suit = "wands";
             else if (c.id.startsWith("c") && c.id !== "cinder_block" && c.id !== "cliff_selfie") c.suit = "cups";
             else if (c.id.startsWith("s") && c.id !== "storm_ritual" && c.id !== "starry_roof" && c.id !== "semiauto_roulette") c.suit = "swords";
-            else if (c.id.startsWith("p") && c.id !== "postage_due" && c.id !== "parachute_camera") c.suit = "pentacles";
+            else if (c.id.startsWith("p") && c.id !== "postage_due") c.suit = "pentacles";
             else c.suit = "major";
           }
           if (!c.nodes && c.steps) {
