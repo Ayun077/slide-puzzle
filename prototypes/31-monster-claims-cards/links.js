@@ -21,7 +21,7 @@ window.DESK_LINKS = [
 
   { id: 'bones', on: ['slime.split.R'], who: 'skeleton', by: 'slime', mood: 'smug',
     text: '「史萊姆分成八隻，就領八份。那我把骨頭拆開，一共兩百零六塊。請問要排哪個窗口？」',
-    left: { label: '拼回去再來', fx: { c: -1 }, hate: ['skeleton'], after: '牠拼了一個下午，最後多出一根，放在你桌上就走了。' },
+    left: { label: '拼回去再來', stamp: 'deny', fx: { c: -1 }, hate: ['skeleton'], after: '牠拼了一個下午，最後多出一根，放在你桌上就走了。' },
     right: { label: '算你兩份', fx: { g: -2, c: 1 }, like: ['skeleton'], after: '上半身領一份，下半身領一份。現在兩邊在吵房租誰付。' } },
 
   { id: 'throne', on: ['boss.start.R'], who: 'skeleton', by: 'boss', mood: 'nervous',
@@ -31,7 +31,7 @@ window.DESK_LINKS = [
 
   { id: 'mover', on: [], who: 'gargoyle', by: 'skeleton', mood: 'angry',
     text: '「小兵說搬個椅子就好，沒說要爬七層樓。我的翅膀扭到了，現在只能往左飛。」',
-    left: { label: '那是你們的約定', fx: { c: -1 }, hate: ['gargoyle'], after: '石像鬼往左飛了三圈，才離開你的窗口。' },
+    left: { label: '那是你們的約定', stamp: 'deny', fx: { c: -1 }, hate: ['gargoyle'], after: '石像鬼往左飛了三圈，才離開你的窗口。' },
     right: { label: '賠你看醫生', fx: { g: -1, t: -1 }, like: ['gargoyle'], after: '翅膀治好了。牠試飛的時候掉了幾塊石頭，剛好砸在一隊勇者前面。' } },
 
   { id: 'photoWall', on: ['boss.start.L'], who: 'mirror', by: 'boss', mood: 'angry',
@@ -46,7 +46,7 @@ window.DESK_LINKS = [
 
   { id: 'threeCoins', on: ['dragon.start.R'], who: 'mimic', by: 'dragon', mood: 'angry',
     text: '「你賠給巴洛斯的那三枚金幣，是公司寄放在我肚子裡的。有人先問過我嗎？」',
-    left: { label: '那是公司的錢', fx: { c: -1 }, hate: ['mimic'], after: '咪咪把蓋子關上，說以後公司寄放的東西，要拿請先敲門。' },
+    left: { label: '那是公司的錢', stamp: 'deny', fx: { c: -1 }, hate: ['mimic'], after: '咪咪把蓋子關上，說以後公司寄放的東西，要拿請先敲門。' },
     right: { label: '補三枚，跟你道歉', fx: { g: -2, c: 1 }, like: ['mimic'], after: '咪咪數了兩遍，把蓋子開了一條縫：「下次先問。」' } },
 
   { id: 'noise', on: ['tavern.start.R', 'tavern.promo.R'], who: 'boss', by: 'tavern', mood: 'sleepy',
@@ -167,6 +167,6 @@ window.DESK_LINKS = [
 
   { id: 'lanternBill', on: ['goblin.map.L'], who: 'fireslime', by: 'goblin', mood: 'happy',
     text: '「哥布林提燈籠迷路，燈油用完了，就把我裝進燈籠裡。我昨天看到好多地方！可以領加班費嗎？」',
-    left: { label: '這不算上班', fx: { c: -1 }, hate: ['fireslime'], after: '火焰史萊姆說好，然後在燈籠裡睡著了。哥布林在黑暗中繞到天亮。' },
+    left: { label: '這不算上班', stamp: 'deny', fx: { c: -1 }, hate: ['fireslime'], after: '火焰史萊姆說好，然後在燈籠裡睡著了。哥布林在黑暗中繞到天亮。' },
     right: { label: '給你加班費', fx: { g: -1, c: 1, t: -1 }, like: ['fireslime', 'goblin'], after: '牠們每晚一起巡邏。勇者看到一團火在走廊上亂晃，以為有三十個守衛。' } }
 ];

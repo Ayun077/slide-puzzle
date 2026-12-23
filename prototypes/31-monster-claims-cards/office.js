@@ -147,7 +147,7 @@ const HOLIDAYS = [
           left: { label: '把煙囪封死', fx: { g: -1, t: -1 }, after: '煙囪封死了，整座城堡的暖氣也跟著封死了。工程費自己付。', next: 'wish' },
           right: { label: '投保「煙囪入侵險」', fx: { g: -2, c: 1 }, after: '勇者沒來，聖誕老人來了，被骷髏衛兵當成入侵者扣在地牢。', next: 'wish' } },
         wish: { who: 'mom', mood: 'happy', text: '「我兒子每年都寫信給聖誕老人。今年他許願『勇者不要來』。保險公司能不能幫他實現？」',
-          left: { label: '這不在承保範圍', fx: { c: -1 }, after: '媽媽把信收回圍裙口袋：「那我自己織一件刀槍不入的毛衣給他。」保戶覺得窗口太冷淡，有一位退保。', next: null },
+          left: { label: '這不在承保範圍', stamp: 'deny', fx: { c: -1 }, after: '媽媽把信收回圍裙口袋：「那我自己織一件刀槍不入的毛衣給他。」保戶覺得窗口太冷淡，有一位退保。', next: null },
           right: { label: '全城加班站崗', fx: { g: -2, t: -2 }, after: '全城魔物輪班站崗到天亮。魔王醒來，在襪子裡找到一張「勇者 −2」的收據。', next: null } }
       } }
     ] },
@@ -160,7 +160,7 @@ const HOLIDAYS = [
           right: { label: '賠尊嚴修復費', fx: { g: -1, c: 1 }, learn: 'K3', after: '她用理賠金訂做了一件「我是真的」背心。小孩們說扮得很逼真。', next: 'house' },
           clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '幽靈小姐嘆了口氣，飄回走廊：「白紙黑字，連鬼都怕。」', next: 'house' } },
         house: { who: 'mayor', mood: 'nervous', text: '「新手村想辦鬼屋，想跟貴公司借幾位真的魔物當工作人員。萬一嚇壞冒險者，算誰的？」',
-          left: { label: '魔物不是道具', fx: { t: 1 }, after: '村長只好自己扮殭屍。冒險者覺得太無聊，決定去真的地城找刺激。', next: null },
+          left: { label: '魔物不是道具', stamp: 'deny', fx: { t: 1 }, after: '村長只好自己扮殭屍。冒險者覺得太無聊，決定去真的地城找刺激。', next: null },
           right: { label: '借，但要投保', fx: { g: 2, t: 1 }, after: '鬼屋大排長龍，三位冒險者嚇到當場轉職成牧師。保費入帳，但其他冒險者聽說地城更刺激。', next: null } }
       } },
       { id: 'hallowVamp', who: 'vampire', nodes: {
