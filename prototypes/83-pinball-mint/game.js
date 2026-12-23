@@ -12651,12 +12651,9 @@
     { id: 'draft', draft: true, when: () => true, steps: () => [
       { target: '#draftChoices', title: L('過波了，挑一張帶走', '波クリア！1枚もらおう', 'Wave cleared! Take one'), body: L('零件會放進下面的零件欄', '部品は下の部品欄に入る', 'Parts go to your tray below') }
     ] },
-    // 流派第一次出現：還沒選派、補給上掛著兩塊牌子時，釘師傅來講；老玩家（看過 sect2）不補講
+    // 流派第一次出現：還沒選派、補給上掛著兩塊牌子時，釘師傅來講；老玩家（存檔裡有舊提示 sect2 的紀錄）不補講
     { id: 'sect1', draft: true, when: r => !SECTS[r.sect] && !tourSeen('sect2') && (r.offer || []).some(p => sectTag(p)), steps: () => [
       { target: '#draftChoices', face: PATRONS.nail.face, who: patronName('nail'), title: L('「同一種零件多裝幾個，才會賺。」', '「同じ部品を集めると稼げるよ。」', '"Stack one kind of part. That\'s what pays."'), body: L('「有牌子的挑一張，之後我多留同一種給你。」', '「札付きを1枚選びな。次から同じ種類を回すよ。」', '"Pick one with a tag. I\'ll save you more like it."') }
-    ] },
-    { id: 'sect2', draft: true, when: r => !!SECTS[r.sect] && (r.offer || []).some(p => sectTag(p)), steps: () => [
-      { target: '.draft-sect', title: L('這張配你手上的零件', '今の部品と相性がいい札', 'This one fits your parts'), body: L('點牌子，看怎麼湊', '札を押すと、そろえ方が見える', 'Tap the tag to see the build') }
     ] },
     { id: 'wave', when: r => r.coachStep !== 3 && !r.coachPicked && r.wave >= 1, steps: () => [
       { target: '.odo-panel', title: L('帳單變高了，錢不會歸零', '請求は上がる。でも売上は残る', 'Higher bill, but you keep your cash'), body: L('接著往上賺，先把新零件裝上去', '続けて稼ごう。まず新しい部品を付ける', 'Keep earning. Place your new part first') }
