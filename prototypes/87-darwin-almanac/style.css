@@ -422,6 +422,7 @@ html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter
 /* 頁首、抽牌、牌冊、結局都在同一張木桌上 */
 .dossier-shell:not(.play-full) .top-bar,
 #homeView,
+#readingView,
 #almanacView,
 #endingView {
   background: #11131a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='430' height='860' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%2305060a' stroke-width='3' d='M104 0V860M218 0V860M326 0V860'/%3E%3Cpath stroke='%231b1e28' stroke-width='1.6' d='M30 0Q22 210 34 430T30 860M64 0Q74 180 60 420T64 860M136 0Q146 240 134 470T136 860M182 0Q172 200 186 440T182 860M250 0Q262 220 248 450T250 860M292 0Q284 190 296 430T292 860M356 0Q346 230 360 460T356 860M398 0Q408 200 394 440T398 860'/%3E%3C/svg%3E") center top / 430px 860px;
@@ -2538,16 +2539,86 @@ html:is([lang="en"], [lang="ja"]) .big-play { letter-spacing: 0.05em; text-inden
 #homeView:has(.daily-btn:not(.hidden)) .draw-fan:not(:has(.is-selected)) .draw-card { --drop: 52px; }
 /* 有日曆時整組牌往下讓，牌不貼到日曆；收牌的位置跟著往上補 */
 #homeView:has(.daily-btn:not(.hidden)) .draw-fan { margin-top: 68px; --pile: translate(-50%, -50%) translate(42cqw, calc(-50cqh - 27px)) rotate(6deg) scale(0.18); }
-.draw-fan.is-daily .draw-card:not(.is-selected) { --x: 0px; --y: 0px; --r: -2deg; --s: 0.94; }
 /* 只有一次機會：沒有重玩，主按鈕換成分享 */
-#dailyShareBtn { display: none; }
-.is-daily #dailyShareBtn { display: block; }
-.is-daily #restartCaseBtn, .is-daily .ending-sub-actions { display: none; }
-#endingView:is(.is-daily *) #endingHomeBtn { min-height: 44px; border: 0 !important; background: none; box-shadow: none; color: #c9bda3; font-size: 15px; }
-#endingView:is(.is-daily *) #endingHomeBtn::before, #endingView:is(.is-daily *) #endingHomeBtn::after { display: none; }
 
 /* 牌義小字：接在史料後面，前面掛牌名 */
 .card-meaning { margin-top: 8px; padding-top: 8px; border-top: 1px solid currentColor; font-size: 14px; line-height: 1.65; }
 .card-meaning:empty { display: none; }
 .card-meaning b { margin-right: 8px; color: var(--wc-vermilion); }
 @media (max-height: 600px) { .ending-sheet .sync-note { font-size: 13.5px; line-height: 1.45; } #endingView .ending-sheet .sync-banner.has-faces { grid-template-columns: 32px 1fr 32px; } }
+
+/* === 每日解牌（daily.js）：桌上一排三張牌，底下三個人 === */
+#readingView { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 4px 14px 8px; overflow-y: auto; font-family: var(--serif); color: var(--wc-paper); }
+#readingView.hidden { display: none; }
+#readingView button { font-family: inherit; cursor: pointer; }
+#readingView button:disabled { cursor: default; }
+.rd-cards { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rd-card { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: inherit; text-align: center; }
+.rd-card i { font-size: 14px; font-style: normal; line-height: 24px; color: var(--accent); }
+.rd-flip { position: relative; width: min(100%, 17dvh); aspect-ratio: 4 / 5; perspective: 600px; }
+.rd-flip > span { position: absolute; inset: 0; border: 2px solid var(--accent); background: #0b0e18; box-shadow: 3px 3px 0 #05060a; backface-visibility: hidden; transition: transform 0.45s ease; overflow: hidden; }
+.rd-flip svg { display: block; width: 100%; height: 100%; }
+.rd-back svg { transform: scale(1.12); }
+.rd-front { border-color: var(--wc-paper) !important; transform: rotateY(180deg); }
+.is-open .rd-back { transform: rotateY(-180deg); }
+.is-open .rd-front { transform: none; }
+.is-reversed .rd-front svg { rotate: 180deg; }
+.rd-card b { margin-top: 7px; font-size: 14.5px; line-height: 1.3; white-space: nowrap; }
+.rd-card em { min-height: 38px; font-size: 13.5px; font-style: normal; line-height: 1.4; color: #d9cfb8; text-wrap: balance; }
+.rd-card :is(b, em) { opacity: 0; transition: opacity 0.3s 0.25s; }
+.rd-card.is-open :is(b, em) { opacity: 1; }
+.is-solved .rd-card em { color: var(--wc-paper); font-weight: 600; }
+.rd-ask { flex: none; margin: 2px 0; font-size: 18px; font-weight: 700; text-align: center; letter-spacing: 0.06em; }
+.rd-people { flex: 1; display: grid; grid-template-rows: repeat(3, minmax(62px, 92px)); align-content: center; gap: 8px; }
+.rd-person { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 12px; padding: 0 10px 0 0; border: 2px solid #1b140e; background: var(--wc-paper); color: #1b140e; font-size: 15.5px; font-weight: 700; line-height: 1.45; text-align: left; box-shadow: 3px 3px 0 #05060a; text-wrap: balance; }
+.rd-person:not(:disabled):active { translate: 2px 2px; box-shadow: 1px 1px 0 #05060a; }
+.rd-person:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rd-people.is-waiting { opacity: 0.28; }
+.rd-people { transition: opacity 0.4s; }
+.rd-art { display: block; height: 100%; overflow: hidden; border-right: 2px solid #1b140e; background: var(--wc-paper); }
+.rd-art svg { display: block; width: 100%; height: 100%; transform: scale(1.25); transform-origin: 50% 100%; }
+.rd-result { position: relative; flex: none; height: clamp(120px, 29dvh, 230px); border: 3px solid var(--wc-paper); }
+.rd-result .rd-art { position: absolute; inset: 0; border: 0; }
+.rd-result .rd-art svg { transform: none; }
+#readingView .rubber-stamp { position: absolute; right: 8px; bottom: -10px; padding: 5px 12px; border: 3px solid var(--wc-vermilion); background: var(--wc-paper); color: var(--wc-vermilion); font-family: var(--serif); font-size: 22px; font-weight: 900; transform: rotate(-4deg); }
+#readingView .rubber-stamp.cat-winner { border-color: var(--wc-paper); background: var(--wc-vermilion); color: var(--wc-paper); }
+#endingView .ending-sub-actions, #endingView .ending-sub-actions.is-two { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.rd-who { flex: none; margin: 6px 0 0; font-size: 18px; font-weight: 700; text-align: center; }
+.rd-picked { flex: none; margin: 0; font-size: 14px; color: #c9bda3; text-align: center; }
+.rd-foot { flex: none; display: flex; justify-content: space-between; align-items: center; min-height: 40px; font-size: 14.5px; }
+.rd-foot button { min-height: 40px; padding: 0 4px; border: 0; background: none; color: #d9cfb8; font-size: 14.5px; }
+@media (max-height: 600px) { #readingView { gap: 4px; } .rd-result { height: 134px; } .rd-flip { width: min(100%, 15dvh); } .rd-people { grid-template-rows: repeat(3, 58px); gap: 6px; } .rd-person { grid-template-columns: 104px 1fr; font-size: 14.5px; } }
+@media (prefers-reduced-motion: reduce) { .rd-flip > span { transition: none; } }
+
+/* === 塔羅小地方（deck-lore.js） === */
+/* 跳牌：掉在桌面左下，歪著 */
+.jumper { position: absolute; z-index: 5; left: 26px; bottom: 26px; width: 74px; height: 104px; padding: 0; border: 2px solid var(--accent); background: #0b0e18; box-shadow: 3px 3px 0 #05060a; overflow: hidden; transform: rotate(-24deg); cursor: pointer; animation: jumperFall 0.7s cubic-bezier(0.3, 0.9, 0.5, 1) 0.55s backwards; }
+.jumper svg { display: block; width: 100%; height: 100%; transform: scale(1.12); }
+.jumper:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#homeView:has(.is-selected) .jumper { display: none; }
+@keyframes jumperFall { from { transform: translate(250px, -430px) rotate(150deg) scale(0.6); } 70% { transform: translate(-6px, 8px) rotate(-34deg); } to { transform: rotate(-24deg); } }
+/* 紙條 */
+.slip-veil { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(5, 6, 10, 0.78); }
+.slip-veil.hidden { display: none; }
+.slip { position: relative; width: min(290px, 84%); padding: 24px 20px 18px; background: var(--wc-paper); color: #1b140e; border: 2px solid #1b140e; outline: 1px solid #1b140e; outline-offset: -7px; box-shadow: 6px 6px 0 #05060a; text-align: center; font-family: var(--serif); transform: rotate(-0.8deg); }
+.slip-art { display: block; width: 104px; height: 130px; margin: 0 auto 12px; border: 2px solid #1b140e; overflow: hidden; }
+.slip-art i, .slip-art svg { display: block; width: 100%; height: 100%; }
+.slip-art .is-reversed { rotate: 180deg; }
+.slip h2 { font-size: 23px; font-weight: 900; }
+.slip p { margin: 8px 0 14px; font-size: 16px; line-height: 1.7; white-space: pre-line; text-wrap: balance; }
+.slip-x { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; color: #1b140e; font-size: 16px; cursor: pointer; }
+/* 數字頁：四張並排成兩列 */
+.uncut.is-number { grid-template-columns: repeat(2, 1fr); width: min(80cqw, (100cqh - 200px) / 1.25); }
+.is-number .cell-name { min-height: 26px; font-size: 15px; }
+.is-number .colophon { grid-column: 1 / -1; display: flex; flex-direction: row; justify-content: space-between; align-items: center; min-height: 104px; }
+.is-number .colophon { position: relative; }
+.is-number .colophon > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 10px; }
+.is-number .colophon p { display: flex; align-items: baseline; gap: 8px; margin: 0; white-space: nowrap; }
+.is-number .colophon b { font-size: 25px; }
+.is-number .colophon span { font-size: 14.5px; text-align: center; text-wrap: balance; }
+.num-step { position: absolute; top: 6px; width: 40px; height: 48px; border: 0; background: none; color: #1b140e; font-size: 18px; cursor: pointer; }
+.num-step:first-child { left: 5px; }
+.num-step:last-child { right: 5px; }
+/* 愚者之旅：走過的牌，牌名底下有一段紅路 */
+.is-walked .cell-name { box-shadow: inset 0 -4px 0 var(--wc-vermilion); }
+.journey-end { min-height: 40px; padding: 0 16px; border: 2px solid #1b140e; background: var(--wc-vermilion); color: var(--wc-paper); font-family: var(--serif); font-size: 17px; font-weight: 700; cursor: pointer; }

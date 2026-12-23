@@ -31,7 +31,6 @@ const state = {
   nineRun: false,
   ninePath: [],
   nineResult: null, // { caseId, path, face }
-  daily: null, // 正在玩每日一牌：{ date, caseId, face, path }（daily.js）
   nineFace: null, // 這一局是 "upright" 或 "reversed"；沒有正逆位的案子是 null
   drawFaces: {}, // 抽到的牌翻開是哪一面
   nineBest: {}, // { caseId: 0 | 1 | 2 }
@@ -480,6 +479,7 @@ function switchView(viewName) {
   dom.almanacView.classList.toggle("hidden", viewName !== "almanac");
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
+  document.getElementById("readingView").classList.toggle("hidden", viewName !== "reading");
   if (viewName !== "play") {
     setFullPlay(false);
     if (typeof SceneStage !== "undefined") {
@@ -584,22 +584,21 @@ async function redrawCards() {
     gatherAnims = null;
     // 收牌途中去翻牌冊了：不要把人拉回來，回到這頁時會重抽
     if (state.activeView !== "home") {
-      Daily.leave();
       state.drawnCaseIds = [];
       return;
     }
   }
   renderHome(true);
   playDeal();
+  Lore.maybeJump();
 }
 
 function renderHome(reshuffle = false) {
   updateTopBadge();
-  if (reshuffle) Daily.leave(); // 重抽就回到平常的三張
-  if (!state.daily && (reshuffle || state.drawnCaseIds.length !== 3)) {
+  Lore.clearJumper();
+  if (reshuffle || state.drawnCaseIds.length !== 3) {
     pickThreeCases();
   }
-  dom.drawFan.classList.toggle("is-daily", Boolean(state.daily));
 
   dom.drawFan.innerHTML = "";
   dom.prophecyContent.classList.add("hidden");
@@ -715,13 +714,16 @@ function selectSuit(suit) {
 // 牌冊＝未裁的版：一組花色印成一大張；收到的牌換成版畫，沒收到的是刻了花色的墨塊
 function renderAlmanacBook() {
   updateTopBadge();
+  const zh = I18N.getLang() === "zh";
+  if (!zh && state.almanacSuit === "numbers") state.almanacSuit = "major"; // 數字頁只有中文
   const suit = state.almanacSuit;
+  const isNumbers = suit === "numbers";
   const isMajor = suit === "major";
   const cards = getSuitCards(suit);
 
   dom.suitTabs.innerHTML = DECK_SUITS.map((s) =>
     `<button type="button" class="suit-tab ${s.key === suit ? "active" : ""}" data-suit="${s.key}" aria-pressed="${s.key === suit}">${I18N.getSuitShortName(s.key)}</button>`
-  ).join("");
+  ).join("") + (zh ? `<button type="button" class="suit-tab ${isNumbers ? "active" : ""}" data-suit="numbers" aria-pressed="${isNumbers}">數字</button>` : "");
   dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
     btn.addEventListener("click", () => selectSuit(btn.dataset.suit));
   });
@@ -740,13 +742,15 @@ function renderAlmanacBook() {
     return `<button type="button" class="cell ${isShown ? "is-got" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${caseObj.id}" aria-label="${fullName}"><span class="cell-art">${art}</span><span class="cell-name">${label}</span></button>`;
   }).join("");
 
-  dom.caseList.innerHTML = `<div class="uncut ${isMajor ? "is-major" : ""}">${cells}<div class="colophon"><b>${I18N.getSuitShortName(suit)}</b>${isMajor ? "" : `<em>${I18N.getSuitMotive(suit)}</em>`}<span>${collected}／${cards.length}</span></div></div>`;
+  dom.caseList.innerHTML = isNumbers ? Lore.numbersHtml() : `<div class="uncut ${isMajor ? "is-major" : ""}">${cells}<div class="colophon"><b>${I18N.getSuitShortName(suit)}</b>${isMajor ? "" : `<em>${I18N.getSuitMotive(suit)}</em>`}<span>${collected}／${cards.length}</span></div></div>`;
   dom.caseList.querySelectorAll(".cell").forEach((cell) => {
     cell.addEventListener("click", () => {
       SoundFX.playClick();
       openCaseModal(cell.dataset.id);
     });
   });
+  if (isNumbers) Lore.bindNumbers();
+  else Lore.paintJourney();
 
   switchView("almanac");
 }
@@ -768,7 +772,6 @@ function startCase(caseId, face) {
   state.nineRun = isNineCase(caseId);
   state.ninePath = [];
   state.nineResult = null;
-  if (state.daily && Daily.resume()) return;
 
   switchView("play");
   renderPlayNode();
@@ -946,7 +949,6 @@ function renderPlayNode() {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
     dom.backHomeBtn.innerHTML = `${ic} ${I18N.t("playHomeBtn")}`;
   }
-  if (state.daily) Daily.paintPlay();
 }
 
 function handleGuess(picked, clickedBtn, truth) {
@@ -1126,7 +1128,6 @@ function pickNine(optionIndex, btn) {
     if (state.ninePath !== path || state.activeView !== "play") return;
     state.isAnimating = false;
     path.push(optionIndex);
-    if (state.daily) Daily.savePath(path);
     if (path.length < 2) {
       state.currentNodeId = "step2";
       renderPlayNode();
@@ -1218,7 +1219,7 @@ function showNineEnding(fresh = false) {
   dom.historyBox.open = false;
   renderHistoryHead();
   setNineEndingUI(!won);
-  if (state.daily) Daily.paintEnding();
+  Lore.paintEnding();
   dom.endingUndoBtn.classList.add("hidden");
 
   dom.endingDossierCard.classList.remove("is-stamping");
@@ -1414,7 +1415,6 @@ function renderBigCard() {
   dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
     closeAlmanac();
-    Daily.leave();
     startCase(id, face);
   });
   // 有正逆位的牌：點左右小牌換面，大圖跟著轉
@@ -1543,6 +1543,7 @@ function bindEvents() {
     SoundFX.playClick();
     renderHome(true);
     playDeal();
+    Lore.maybeJump();
   });
 
   // Esc：先關圖鑑；牌冊翻頁畫面則回到抽牌
@@ -1615,10 +1616,9 @@ function bindEvents() {
       if (typeof I18N === "undefined") return;
       SoundFX.playClick();
       I18N.setLang(btn.dataset.lang);
-      if (I18N.getLang() !== "zh") Daily.leave(); // 每日一牌只有中文
       applyI18nUI();
       if (state.activeView === "intro") renderIntro();
-      else if (state.activeView === "home") renderHome(false);
+      else if (state.activeView === "home" || state.activeView === "reading") renderHome(false); // 每日解牌只有中文
       else if (state.activeView === "almanac") renderAlmanacBook();
       else if (state.activeView === "play") renderPlayNode();
       else if (state.activeView === "ending" && state.nineResult) showNineEnding();
@@ -1669,9 +1669,9 @@ function bindEvents() {
       const dx = e.changedTouches[0].clientX - touchStartX;
       if (Math.abs(dx) < 50) return;
       // 左右滑換花色
-      const at = DECK_SUITS.findIndex((s) => s.key === state.almanacSuit);
-      const next = DECK_SUITS[at + (dx < 0 ? 1 : -1)];
-      if (next) selectSuit(next.key);
+      const keys = [...dom.suitTabs.querySelectorAll(".suit-tab")].map((el) => el.dataset.suit);
+      const next = keys[keys.indexOf(state.almanacSuit) + (dx < 0 ? 1 : -1)];
+      if (next) selectSuit(next);
     }, { passive: true });
   }
 }

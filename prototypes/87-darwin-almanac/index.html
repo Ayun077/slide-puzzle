@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=40" />
+  <link rel="stylesheet" href="./style.css?v=41" />
 </head>
 <body>
   <div class="desk-bg">
@@ -103,7 +103,7 @@
 
       <!-- 1. 主頁：抽塔羅開局 -->
       <section class="view-section hidden" id="homeView">
-        <button class="daily-btn hidden" id="dailyBtn" type="button" aria-label="每日一牌"><span>今日</span><b></b><i>已猜</i></button>
+        <button class="daily-btn hidden" id="dailyBtn" type="button" aria-label="每日解牌"><span>解牌</span><b></b><i>已解</i></button>
         <button class="mini-shuffle-btn" id="reshuffleBtn" type="button"></button>
         <div class="draw-fan" id="drawFan">
           <!-- 由 game.js 動態渲染 3 張牌 -->
@@ -122,6 +122,9 @@
           </div>
         </div>
       </section>
+
+      <!-- 1.2 每日解牌（daily.js） -->
+      <section class="view-section hidden" id="readingView"></section>
 
       <!-- 1.5 圖鑑頁：3×4 翻頁牌冊（不滾動） -->
       <section class="view-section hidden" id="almanacView">
@@ -202,7 +205,6 @@
           </div>
 
           <div class="ending-actions">
-            <button class="primary-btn" id="dailyShareBtn" type="button"></button>
             <button class="primary-btn" id="endingHomeBtn" type="button"></button>
             <button class="secondary-btn" id="endingUndoBtn" type="button"></button>
             <div class="ending-sub-actions">
@@ -265,7 +267,8 @@
   <script src="./nine-history.js?v=4"></script>
   <script src="./nine-major.js?v=6"></script>
   <script src="./poster.js?v=2"></script>
-  <script src="./daily.js?v=1"></script>
-  <script src="./game.js?v=44"></script>
+  <script src="./daily.js?v=2"></script>
+  <script src="./game.js?v=45"></script>
+  <script src="./deck-lore.js?v=1"></script>
 </body>
 </html>
