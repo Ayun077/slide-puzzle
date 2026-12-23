@@ -31,6 +31,7 @@ const state = {
   nineRun: false,
   ninePath: [],
   nineResult: null, // { caseId, path, face }
+  daily: null, // 正在玩每日一牌：{ date, caseId, face, path }（daily.js）
   nineFace: null, // 這一局是 "upright" 或 "reversed"；沒有正逆位的案子是 null
   drawFaces: {}, // 抽到的牌翻開是哪一面
   nineBest: {}, // { caseId: 0 | 1 | 2 }
@@ -581,6 +582,7 @@ async function redrawCards() {
     gatherAnims = null;
     // 收牌途中去翻牌冊了：不要把人拉回來，回到這頁時會重抽
     if (state.activeView !== "home") {
+      Daily.leave();
       state.drawnCaseIds = [];
       return;
     }
@@ -591,9 +593,11 @@ async function redrawCards() {
 
 function renderHome(reshuffle = false) {
   updateTopBadge();
-  if (reshuffle || state.drawnCaseIds.length !== 3) {
+  if (reshuffle) Daily.leave(); // 重抽就回到平常的三張
+  if (!state.daily && (reshuffle || state.drawnCaseIds.length !== 3)) {
     pickThreeCases();
   }
+  dom.drawFan.classList.toggle("is-daily", Boolean(state.daily));
 
   dom.drawFan.innerHTML = "";
   dom.prophecyContent.classList.add("hidden");
@@ -651,6 +655,7 @@ function renderHome(reshuffle = false) {
     const selectedCase = getCaseById(state.selectedDrawCaseId);
     if (selectedCase) showProphecyForCase(selectedCase);
   }
+  Daily.paint();
 
   switchView("home");
 }
@@ -761,6 +766,7 @@ function startCase(caseId, face) {
   state.nineRun = isNineCase(caseId);
   state.ninePath = [];
   state.nineResult = null;
+  if (state.daily && Daily.resume()) return;
 
   switchView("play");
   renderPlayNode();
@@ -938,6 +944,7 @@ function renderPlayNode() {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
     dom.backHomeBtn.innerHTML = `${ic} ${I18N.t("playHomeBtn")}`;
   }
+  if (state.daily) Daily.paintPlay();
 }
 
 function handleGuess(picked, clickedBtn, truth) {
@@ -1117,6 +1124,7 @@ function pickNine(optionIndex, btn) {
     if (state.ninePath !== path || state.activeView !== "play") return;
     state.isAnimating = false;
     path.push(optionIndex);
+    if (state.daily) Daily.savePath(path);
     if (path.length < 2) {
       state.currentNodeId = "step2";
       renderPlayNode();
@@ -1201,6 +1209,7 @@ function showNineEnding(fresh = false) {
   dom.historyBox.open = false;
   renderHistoryHead();
   setNineEndingUI(!won);
+  if (state.daily) Daily.paintEnding();
   dom.endingUndoBtn.classList.add("hidden");
 
   dom.endingDossierCard.classList.remove("is-stamping");
@@ -1388,6 +1397,7 @@ function renderBigCard() {
   dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
     closeAlmanac();
+    Daily.leave();
     startCase(id, face);
   });
   // 有正逆位的牌：點左右小牌換面，大圖跟著轉
@@ -1588,6 +1598,7 @@ function bindEvents() {
       if (typeof I18N === "undefined") return;
       SoundFX.playClick();
       I18N.setLang(btn.dataset.lang);
+      if (I18N.getLang() !== "zh") Daily.leave(); // 每日一牌只有中文
       applyI18nUI();
       if (state.activeView === "intro") renderIntro();
       else if (state.activeView === "home") renderHome(false);

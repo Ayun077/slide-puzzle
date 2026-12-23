@@ -224,6 +224,7 @@
   }
 
   global.DarwinShareCard = {
+    SHARE_URL,
     renderCardCanvas,
     shareOrDownload
   };

@@ -2508,3 +2508,20 @@ html:is([lang="en"], [lang="ja"]) .big-play { letter-spacing: 0.05em; text-inden
 .big-records .cat-pill.cat-winner { background: var(--wc-vermilion); color: var(--wc-paper); }
 .almanac-foot { display: flex; justify-content: space-between; align-items: center; }
 .reset-btn { min-height: 44px; padding: 0 2px; border: 0; background: none; color: #a9a291; font-family: var(--serif); font-size: 13px; cursor: pointer; }
+
+/* === 每日一牌：桌角的撕頁日曆（daily.js） === */
+.daily-btn { position: absolute; z-index: 6; top: 12px; left: 16px; width: 52px; height: 62px; padding: 0; border: 2px solid #1b140e; border-radius: 0; background: #ede1c6; box-shadow: 2px 3px 0 #b8ab90, 4px 6px 0 #05060a; transform: rotate(-5deg); color: #1b140e; font-family: var(--serif); cursor: pointer; }
+.daily-btn span { display: block; height: 19px; background: #a32c1b; color: #f6ecd4; font-size: 13px; font-weight: 700; line-height: 19px; }
+.daily-btn b { display: block; font-size: 30px; font-weight: 700; line-height: 38px; }
+.daily-btn i { display: none; position: absolute; left: 4px; bottom: 1px; padding: 0 4px; border: 2px solid #a32c1b; background: #ede1c6; color: #a32c1b; font-size: 13px; font-style: normal; font-weight: 700; line-height: 15px; transform: rotate(-7deg); }
+.daily-btn.is-done i { display: block; }
+.daily-btn.is-done b { height: 38px; font-size: 20px; line-height: 20px; }
+.daily-btn:active { translate: 2px 2px; }
+.daily-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.draw-fan.is-daily .draw-card:not(.is-selected) { --x: 0px; --y: 0px; --r: -2deg; --s: 0.94; }
+/* 只有一次機會：沒有重玩，主按鈕換成分享 */
+#dailyShareBtn { display: none; }
+.is-daily #dailyShareBtn { display: block; }
+.is-daily #restartCaseBtn, .is-daily .ending-sub-actions { display: none; }
+#endingView:is(.is-daily *) #endingHomeBtn { min-height: 44px; border: 0 !important; background: none; box-shadow: none; color: #c9bda3; font-size: 15px; }
+#endingView:is(.is-daily *) #endingHomeBtn::before, #endingView:is(.is-daily *) #endingHomeBtn::after { display: none; }
