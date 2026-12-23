@@ -3,7 +3,7 @@
  */
 (function (global) {
   const K = global.WoodcutArt.kit;
-  const { PAPER, INK, RED, W, H, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, wind, burst, droppedPhone, rays, cardHatch, cardGround } = K;
+  const { PAPER, INK, RED, W, H, G, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, wind, burst, droppedPhone, rays, cardHatch, cardGround } = K;
   const rot = (a, x, y, s) => `<g transform="rotate(${a} ${x} ${y})">${s}</g>`;
   const poly = (pts, fill = INK, sw = 0, stroke = INK) => `<path d="${K.P(pts)}Z" fill="${fill}"${sw ? ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"` : ""}/>`;
   const rect = (x, y, w, h, fill = INK, sw = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${sw ? ` stroke="${INK}" stroke-width="${sw}"` : ""}/>`;
@@ -18,14 +18,14 @@
     let s = rect(x0, top, x1 - x0, bottom - top);
     let crest = `M${x0} ${top + 1}`;
     for (let x = x0; x < x1 - 8; x += 16) crest += ` q4 -7 8 0 t8 0`;
-    s += path(crest, "none", 3);
+    let waves = path(crest, "none", 3);
     for (let y = top + 8, j = 0; y < bottom - 3; y += 9, j++)
-      for (let x = x0 + 8 + (j % 2) * 13; x < x1 - 20; x += 27) s += path(`M${x} ${y} q4 -5 8 0 t8 0`, "none", 1.3, PAPER);
-    return s;
+      for (let x = x0 + 8 + (j % 2) * 13; x < x1 - 20; x += 27) waves += path(`M${x} ${y} q4 -5 8 0 t8 0`, "none", 1.3, PAPER);
+    return s + move("waves", waves, x0, top);
   }
   const splash = (x, y, k = 1) => [-60, -35, 35, 60, 0].map((a) => rot(a, x, y, line([[x, y - 8 * k], [x, y - 19 * k]], 3))).join("");
   function swimmer(x, y, flip = 1) {
-    return circ(x, y - 8, 8, INK) + line([[x - 5 * flip, y - 2], [x - 16 * flip, y - 14], [x - 4 * flip, y - 26]].map(([a, b]) => [2 * x - a, b]), 7) + splash(x - 22 * flip, y, 0.7);
+    return move("bob", circ(x, y - 8, 8, INK) + line([[x - 5 * flip, y - 2], [x - 16 * flip, y - 14], [x - 4 * flip, y - 26]].map(([a, b]) => [2 * x - a, b]), 7) + splash(x - 22 * flip, y, 0.7), x, y);
   }
   function pine(x, gy, h = 50, fill = INK) {
     const w = h * 0.34;
@@ -36,7 +36,7 @@
     let s = "";
     for (let i = 0; i < n; i++) { const x = (i * 73) % 350 + 8, y = (i * 41) % 100 + 12; s += line([[x, y], [x - 6, y + 14]], 1.3); }
     if (K.tall) for (let i = 0; i < n * 3; i++) { const x = (i * 73) % 350 + 8, y = K.SKY + ((i * 41) % 225); s += line([[x, y], [x - 7, y + 17]], 1.7); }
-    return s;
+    return move("rain", s);
   }
 
   // ---- 鱷魚 ----
@@ -53,7 +53,7 @@
     s += poly([[52, -12], [110, -12], [160, -1], [160, 4], [52, 6]]);
     for (let i = 0; i < 10; i++) s += poly([[58 + i * 9, -10 + i * 0.5], [62 + i * 9, -19 + i], [66 + i * 9, -10 + i * 0.5]]);
     for (let i = 0; i < 5; i++) s += line([[66 + i * 12, -6], [72 + i * 12, -4]], 1.3, PAPER);
-    return at(x, y, k, s);
+    return move("breathe", at(x, y, k, s), x, y);
   }
   const warn = (x, gy, tilt = -5) => rot(tilt, x, gy, line([[x, gy], [x, gy - 34]], 5) + rect(x - 21, gy - 62, 42, 30, RED, 2.5) + line([[x, gy - 56], [x, gy - 45]], 4, PAPER) + circ(x, gy - 38.5, 2.2, PAPER));
 
@@ -69,7 +69,7 @@
     s += path(strike ? "M2 -26 C-4 -60 -34 -30 -56 -44" : "M4 -27 C14 -44 -10 -38 -12 -48", "none", 8);
     s += poly([[h[0] + 10, h[1] - 6], [h[0] - 4, h[1] - 7], [h[0] - 14, h[1]], [h[0] - 4, h[1] + 6], [h[0] + 10, h[1] + 6]], INK, 2) + circ(h[0] - 1, h[1] - 2, 1.8, PAPER);
     s += line([[h[0] - 14, h[1]], [h[0] - 23, h[1]], [h[0] - 28, h[1] - 4]], 1.8, RED) + line([[h[0] - 23, h[1]], [h[0] - 28, h[1] + 4]], 1.8, RED);
-    return at(x, y, k, s);
+    return move("breathe", at(x, y, k, s), x, y);
   }
   const cactus = (x, gy = G) => line([[x, gy], [x, gy - 56]], 10) + line([[x, gy - 22], [x - 15, gy - 22], [x - 15, gy - 40]], 7) + line([[x, gy - 32], [x + 14, gy - 32], [x + 14, gy - 48]], 7) + line([[x + 1, gy - 4], [x + 1, gy - 52]], 1.2, PAPER);
   const tent = (x, gy = G) => poly([[x, gy], [x + 32, gy - 46], [x + 64, gy]]) + poly([[x + 24, gy], [x + 32, gy - 28], [x + 40, gy]], PAPER);

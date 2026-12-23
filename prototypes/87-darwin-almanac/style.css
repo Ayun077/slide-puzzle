@@ -1865,6 +1865,45 @@ html, body { overflow-x: hidden; }
 .woodcut-stage { display: none; position: absolute; inset: 0; background: #ede1c6; }
 .woodcut-stage svg { display: block; width: 100%; height: 100%; }
 .stage-frame.has-woodcut .woodcut-stage { display: block; }
+/* 版畫微動（2026-12-23）：一格一格跳，像翻版畫；結局不動，事情已經定了 */
+:is(.woodcut-stage, .big-art) .mv { animation: 3s steps(3) infinite alternate; }
+:is(.woodcut-stage, .big-art) .mv-sway { animation-name: mvSway; animation-duration: 1.5s; }
+:is(.woodcut-stage, .big-art) .mv-wave { animation-name: mvWave; animation-duration: 0.7s; }
+:is(.woodcut-stage, .big-art) .mv-flail { animation-name: mvWave; animation-duration: 0.35s; }
+:is(.woodcut-stage, .big-art) .mv-drift { animation-name: mvDrift; animation-duration: 12s; animation-timing-function: steps(24); }
+:is(.woodcut-stage, .big-art) .mv-beams { animation-name: mvBeams; animation-duration: 2.4s; animation-timing-function: steps(6); animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-swing { animation-name: mvSwing; animation-duration: 2.2s; animation-timing-function: steps(8); }
+:is(.woodcut-stage, .big-art) .mv-gust { animation-name: mvGust; animation-duration: 1.6s; animation-timing-function: steps(8); animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-waves { animation-name: mvWaves; animation-duration: 1.6s; animation-timing-function: steps(5); }
+:is(.woodcut-stage, .big-art) .mv-bob { animation-name: mvBob; animation-duration: 1.8s; animation-timing-function: steps(5); }
+:is(.woodcut-stage, .big-art) .mv-float { animation-name: mvBob; animation-duration: 1.4s; }
+:is(.woodcut-stage, .big-art) .mv-rain { animation-name: mvRain; animation-duration: 0.36s; animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-snow { animation-name: mvSnow; animation-duration: 2.4s; animation-timing-function: steps(8); }
+:is(.woodcut-stage, .big-art) .mv-flicker { animation-name: mvFlicker; animation-duration: 0.4s; }
+:is(.woodcut-stage, .big-art) .mv-rise { animation-name: mvRise; animation-duration: 1.4s; animation-timing-function: steps(5); }
+:is(.woodcut-stage, .big-art) .mv-wiggle { animation-name: mvWave; animation-duration: 0.8s; }
+:is(.woodcut-stage, .big-art) .mv-breathe { animation-name: mvBreathe; animation-duration: 1.6s; }
+:is(.woodcut-stage, .big-art) .mv-flap { animation-name: mvFlap; animation-duration: 0.9s; animation-timing-function: steps(4); }
+:is(.woodcut-stage, .big-art) .mv-curtain { animation-name: mvCurtain; animation-duration: 2.6s; animation-timing-function: steps(6); }
+:is(.woodcut-stage, .big-art) .mv-clock { animation-name: mvCrank; animation-duration: 24s; animation-timing-function: steps(24); animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-crank { animation-name: mvCrank; animation-duration: 1s; animation-timing-function: steps(8); animation-direction: normal; }
+@keyframes mvCurtain { from { transform: scaleX(0.94); } to { transform: scaleX(1.06); } }
+@keyframes mvSway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
+@keyframes mvWave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes mvDrift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@keyframes mvBeams { to { transform: rotate(18deg); } }
+@keyframes mvSwing { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
+@keyframes mvGust { from { transform: translateX(-12px); opacity: 1; } 75% { opacity: 1; } to { transform: translateX(22px); opacity: 0; } }
+@keyframes mvWaves { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes mvBob { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+@keyframes mvRain { from { transform: translate(3px, -7px); } to { transform: translate(-3px, 7px); } }
+@keyframes mvSnow { from { transform: translate(-4px, -4px); } to { transform: translate(4px, 4px); } }
+@keyframes mvFlicker { from { transform: scale(0.94, 0.9); } to { transform: scale(1.04, 1.1); } }
+@keyframes mvRise { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
+@keyframes mvBreathe { from { transform: none; } to { transform: scaleY(1.035); } }
+@keyframes mvFlap { from { transform: skewX(-4deg); } to { transform: skewX(5deg); } }
+@keyframes mvCrank { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { :is(.woodcut-stage, .big-art) .mv { animation: none; } }
 .stage-frame.has-woodcut #sceneCanvas { visibility: hidden; }
 .stage-frame.has-woodcut { border-color: #1b140e; background: #ede1c6; }
 .stage-frame.is-stamp .woodcut-stage { animation: woodcutStamp 0.5s ease-out; }

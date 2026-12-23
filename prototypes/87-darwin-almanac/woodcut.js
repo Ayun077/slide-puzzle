@@ -16,6 +16,11 @@
   const line = (pts, w = 2, c = INK) =>
     `<path d="${P(pts)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
+  // 會動的零件包這一層；動作寫在 style.css 的 .mv-*，只有題目畫面與牌冊放大牌會動
+  // ox、oy 是轉軸；delay 由位置算，同一畫面的東西才不會整齊劃一
+  const move = (name, inner, ox = 0, oy = 0) =>
+    `<g class="mv mv-${name}" style="transform-origin:${(+ox).toFixed(1)}px ${(+oy).toFixed(1)}px;animation-delay:-${(Math.abs(ox * 7 + oy * 3) % 60 / 10).toFixed(1)}s">${inner}</g>`;
+
   // ---- 背景 ----
   function skyHatch(top = 8, bottom = 112) {
     let s = "";
@@ -30,8 +35,8 @@
     return s;
   }
   const bigCloud = (x, y, k) =>
-    at(x, y, k, `<path d="M0 0 C-4 -12 10 -18 20 -13 C26 -28 50 -28 56 -15 C66 -24 86 -18 86 -7 C96 -8 102 -2 100 4 L4 4 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.2"/>` +
-      line([[18, -4], [44, -4]], 1.2) + line([[54, -8], [78, -8]], 1.2) + line([[30, -14], [46, -16]], 1.2));
+    move("drift", at(x, y, k, `<path d="M0 0 C-4 -12 10 -18 20 -13 C26 -28 50 -28 56 -15 C66 -24 86 -18 86 -7 C96 -8 102 -2 100 4 L4 4 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.2"/>` +
+      line([[18, -4], [44, -4]], 1.2) + line([[54, -8], [78, -8]], 1.2) + line([[30, -14], [46, -16]], 1.2)), x, y);
   function plankWall(top = 8, bottom = G) {
     if (kit.tall && top === 8) top = SKY;
     let s = `<rect x="8" y="${top}" width="${W - 16}" height="${bottom - top}" fill="${PAPER}"/>`;
@@ -50,11 +55,12 @@
       return big;
     }
     let s = `<circle cx="${cx}" cy="${cy}" r="${r + 24}" fill="${PAPER}"/>`;
+    let beams = "";
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2;
-      s += line([[cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)], [cx + Math.cos(a) * (r + 18), cy + Math.sin(a) * (r + 18)]], 2.2);
+      beams += line([[cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)], [cx + Math.cos(a) * (r + 18), cy + Math.sin(a) * (r + 18)]], 2.2);
     }
-    return s + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${RED}" stroke="${INK}" stroke-width="2"/>`;
+    return s + move("beams", beams, cx, cy) + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${RED}" stroke="${INK}" stroke-width="2"/>`;
   }
   function ground(path) {
     let s = `<path d="${path || `M8 ${G} L${W - 8} ${G} L${W - 8} ${H - 8} L8 ${H - 8} Z`}" fill="${INK}"/>`;
@@ -94,13 +100,18 @@
     pat: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-6, 0]], [[0, -26], [6, 0]], [[0, -44], [-6, -30]], [[0, -44], [10, -58], [18, -60]]] },
     lower: { head: [7, -48], limbs: [[[5, -40], [-2, -22]], [[-2, -22], [10, -15], [9, 0]], [[-2, -22], [-7, 0]], [[3, -36], [14, -27]], [[3, -36], [-8, -26]]] },
   };
+  // 只有空著的手會揮；拿東西的姿勢整個人一起微微晃，免得手跟道具分開
+  const WAVING = { urge: [4], pat: [4], panic: [3, 4] };
   function person(x, pose, opt = {}) {
     const p = POSES[pose] || POSES.stand;
     const f = opt.flip ? -1 : 1;
     const gy = opt.ground == null ? G : opt.ground;
     const T = (pt) => [x + pt[0] * f, gy + pt[1]];
     let s = "";
-    p.limbs.forEach((l) => (s += line(l.map(T), 7.5)));
+    p.limbs.forEach((l, i) => {
+      const limb = line(l.map(T), 7.5);
+      s += (WAVING[pose] || []).includes(i) ? move(pose === "panic" ? "flail" : "wave", limb, ...T(l[0])) : limb;
+    });
     const h = T(p.head);
     s += `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="${INK}"/>`;
     const t = p.limbs[0].map(T);
@@ -110,7 +121,7 @@
       const X = f > 0 ? x + px : x - px - pw;
       s += `<rect x="${X}" y="${gy + py}" width="${pw}" height="${ph}" rx="1.5" fill="${opt.phoneRed ? RED : PAPER}" stroke="${INK}" stroke-width="2"/>`;
     }
-    return s;
+    return move("sway", s, x, gy);
   }
 
   // ---- 道具 ----
@@ -140,7 +151,7 @@
       : line([[239, 118], [242, 120.4], [245, 118]], 1.4, PAPER);
     s += `<path d="M276 126 C296 120 318 120 330 128" fill="none" stroke="${PAPER}" stroke-width="1.4"/>`;
     s += `<path d="M282 132 C300 127 316 127 328 133" fill="none" stroke="${PAPER}" stroke-width="1.2"/>`;
-    return g(s);
+    return move("breathe", g(s), 300 + ox, G + oy);
   }
   function woodRail(x) {
     return line([[x, 112], [x, G]], 5) + line([[x + 26, 112], [x + 26, G]], 5) + line([[x - 6, 118], [x + 32, 118]], 5) + line([[x - 6, 128], [x + 32, 128]], 5);
@@ -165,8 +176,8 @@
       line([[x + 12, G - h + 3], [x + w - 12, G - h + 3]], 1, PAPER);
   }
   function lamp(x) {
-    return line([[x, kit.tall ? SKY : 8], [x, 30]], 1.5) + `<path d="M${x - 12} 40 L${x - 6} 30 L${x + 6} 30 L${x + 12} 40 Z" fill="${INK}"/>` +
-      line([[x - 18, 46], [x - 26, 54]], 1.2) + line([[x, 46], [x, 56]], 1.2) + line([[x + 18, 46], [x + 26, 54]], 1.2);
+    return move("swing", line([[x, kit.tall ? SKY : 8], [x, 30]], 1.5) + `<path d="M${x - 12} 40 L${x - 6} 30 L${x + 6} 30 L${x + 12} 40 Z" fill="${INK}"/>` +
+      line([[x - 18, 46], [x - 26, 54]], 1.2) + line([[x, 46], [x, 56]], 1.2) + line([[x + 18, 46], [x + 26, 54]], 1.2), x, kit.tall ? SKY : 8);
   }
   function battery(x) {
     return `<rect x="${x}" y="${G - 18}" width="26" height="18" fill="${INK}"/>` +
@@ -217,10 +228,10 @@
     return s;
   }
   function wind(y, x0, x1) {
-    return `<path d="M${x0} ${y} C${x0 + 20} ${y - 6} ${x1 - 30} ${y + 6} ${x1} ${y - 2}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` +
-      `<path d="M${x1} ${y - 2} c6 -2 6 -9 0 -9" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+    return move("gust", `<path d="M${x0} ${y} C${x0 + 20} ${y - 6} ${x1 - 30} ${y + 6} ${x1} ${y - 2}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<path d="M${x1} ${y - 2} c6 -2 6 -9 0 -9" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`, x0, y);
   }
-  const zz = (x, y) => `<text x="${x}" y="${y}" font-size="13" font-weight="700" fill="${INK}" font-family="Georgia,serif" font-style="italic">z z</text>`;
+  const zz = (x, y) => move("float", `<text x="${x}" y="${y}" font-size="13" font-weight="700" fill="${INK}" font-family="Georgia,serif" font-style="italic">z z</text>`, x, y);
 
   // ---- 各題畫面 ----
   const moatGround = `M8 ${G} L222 ${G} L228 152 L8 152 Z M240 152 L246 ${G} L${W - 8} ${G} L${W - 8} 152 Z`;
@@ -395,7 +406,7 @@
     Object.assign(SCENES, scenes);
     Object.assign(CARDS, cards);
   }
-  const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, cardHatch, cardGround, POSES };
+  const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, cardHatch, cardGround, POSES };
 
   global.WoodcutArt = { render, has, renderCard, inkify, register, kit };
 })(window);

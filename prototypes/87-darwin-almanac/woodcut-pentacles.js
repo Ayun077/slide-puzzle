@@ -4,7 +4,7 @@
  */
 (function (global) {
   const K = global.WoodcutArt.kit;
-  const { PAPER, INK, RED, W, H, G, line, skyHatch, sun, ground, person } = K;
+  const { move, PAPER, INK, RED, W, H, G, line, skyHatch, sun, ground, person } = K;
   const { rot, poly, rect, circ, path, mini } = K;
 
   // ---- 裁縫：鐵塔 ----
@@ -37,13 +37,14 @@
       path(`M${x - 7} ${gy - 48} L${x + 7} ${gy - 48} L${x + 12} ${gy - 28} L${x + 15} ${gy - 11} Q${x} ${gy - 6} ${x - 15} ${gy - 11} L${x - 12} ${gy - 28} Z`, RED, 2.4) +
       line([[x, gy - 46], [x, gy - 10]], 1.6) + line([[x - 6, gy - 32], [x - 9, gy - 13]], 1.2, PAPER) + line([[x + 6, gy - 32], [x + 9, gy - 13]], 1.2, PAPER);
   }
-  const tailor = (x, gy = G) => person(x, "stand", { ground: gy }) + coat(x, gy);
+  const tailor = (x, gy = G) => person(x, "stand", { ground: gy }) + move("flap", coat(x, gy), x, gy - 48);
   // 三腳架上的老攝影機，鏡頭朝右（flip 朝左）
-  function camera(x, flip, gy = G) {
+  function camera(x, flip, gy = G, rolling = false) {
     const f = flip ? -1 : 1;
     const X = (d) => x + d * f;
     return line([[x, gy - 40], [X(-11), gy]], 3) + line([[x, gy - 40], [X(11), gy]], 3) + line([[x, gy - 40], [x, gy]], 3) +
-      rect(x - 11, gy - 58, 22, 18) + rect(f > 0 ? x + 11 : x - 18, gy - 53, 7, 8, PAPER, 2) + circ(X(-3), gy - 49, 4, PAPER) + circ(X(-3), gy - 49, 1.6);
+      rect(x - 11, gy - 58, 22, 18) + rect(f > 0 ? x + 11 : x - 18, gy - 53, 7, 8, PAPER, 2) + circ(X(-3), gy - 49, 4, PAPER) + circ(X(-3), gy - 49, 1.6) +
+      (rolling ? move("crank", line([[X(-11), gy - 49], [X(-11), gy - 57]], 2.6) + circ(X(-11), gy - 58, 2.6), X(-11), gy - 49) : "");
   }
   // 靠在箱子旁的假人：沒有白線的布偶，關節用圓點
   function dummy(x, gy = G) {
@@ -75,7 +76,7 @@
       skyHatch() + sun(310, 24, 15) + tower(180) + ground() + camera(44) + person(20, "stand") + person(78, "phone").replace(/<rect[^>]*>/, "") +
       tailor(180) + person(222, "stand") + dummy(268) + rect(284, G - 20, 30, 20) + line([[288, G - 14], [310, G - 14]], 1.3, PAPER) + person(334, "stand"),
     "p20_tailor_coat:step2": () =>
-      skyHatch(8, 100) + sun(280, 20, 15) + rooftops() + deck() + camera(78, false, 112) + person(110, "stand", { ground: 112 }) + rail(130, 168, 112) + tailor(148, 112),
+      skyHatch(8, 100) + sun(280, 20, 15) + rooftops() + deck() + K.wind(8, 176, 236) + K.wind(74, 196, 262) + camera(78, false, 112, true) + person(110, "stand", { ground: 112 }) + rail(130, 168, 112) + tailor(148, 112),
     "p20_tailor_coat:end": () =>
       skyHatch(8, 100) + sun(300, 0, 15) + rooftops() + deck(128) + camera(70, false, 112) + mini(102, 112, 1, "panic") + rail(112, 126, 112) +
       // 裹成一團的大衣，紙片還在上面飄

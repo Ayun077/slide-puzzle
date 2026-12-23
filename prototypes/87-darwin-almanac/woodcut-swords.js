@@ -4,10 +4,10 @@
  */
 (function (global) {
   const K = global.WoodcutArt.kit;
-  const { PAPER, INK, RED, W, H, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, burst, droppedPhone, rays, cardHatch, cardGround } = K;
+  const { move, PAPER, INK, RED, W, H, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, burst, droppedPhone, rays, cardHatch, cardGround } = K;
   const { rot, poly, rect, circ, path, mini, pines, train, rails, moon, disc, grass, rotPerson } = K;
   const ring = (x, y, r, w = 2, c = PAPER) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
-  const swoosh = (pts) => pts.map(([x, y, l]) => line([[x, y], [x + l, y]], 1.8)).join("");
+  const swoosh = (pts) => move("gust", pts.map(([x, y, l]) => line([[x, y], [x + l, y]], 1.8)).join(""), pts[0][0], pts[0][1]);
 
   // ---- 零件 ----
   // 手槍：槍口朝左
@@ -56,7 +56,7 @@ const leaner = (x, y, far = false) => {
   }
   const wingTop = () => poly([[200, 8], [352, 8], [352, 40], [262, 36]]) + rect(286, 30, 26, 18);
   const cap = (x, y, k = 1) => at(x, y, k, path("M-11 0 Q-11 -12 0 -12 Q11 -12 11 0 L21 1 L20 4 L-11 4 Z", RED, 2.2));
-  const suck = () => [[150, 70], [132, 86], [146, 102], [126, 60], [120, 112]].map(([x, y]) => path(`M${x} ${y} q16 ${(84 - y) * 0.5} 42 ${(84 - y) * 0.5}`, "none", 1.7)).join("");
+  const suck = () => move("gust", [[150, 70], [132, 86], [146, 102], [126, 60], [120, 112]].map(([x, y]) => path(`M${x} ${y} q16 ${(84 - y) * 0.5} 42 ${(84 - y) * 0.5}`, "none", 1.7)).join(""), 140, 86);
 
   // 大樹：樹幹在左，橫枝往右
   function oak(cut) {
@@ -95,8 +95,8 @@ const leaner = (x, y, far = false) => {
   const spin = (x, gy = G, lid = 0) => rect(x - 40, gy - 48, 80, 48) + rect(x - 30, gy - 38, 26, 12, RED, 1.5) + [8, 18, 28].map((d) => circ(x + d, gy - 32, 3, PAPER)).join("") + [0, 1, 2].map((i) => line([[x - 30, gy - 18 + i * 6], [x + 30, gy - 18 + i * 6]], 1.4, PAPER)).join("") + rot(lid, x + 38, gy - 50, path(`M${x - 40} ${gy - 50} Q${x - 36} ${gy - 66} ${x} ${gy - 66} Q${x + 36} ${gy - 66} ${x + 40} ${gy - 50} Z`, INK, 2, PAPER));
   const shelf = (x, y) => rect(x, y, 70, 4) + [8, 24, 40, 54].map((d, i) => (i % 2 ? poly([[x + d - 6, y], [x + d, y - 16], [x + d + 6, y]]) : rect(x + d - 4, y - 14, 8, 14))).join("");
   const lab = () => (K.tall ? [-176, -60].map((y) => rect(0, y, 360, 5)).join("") + [[24, -2], [266, -2], [24, -74], [145, -74], [266, -74]].map(([x, y]) => shelf(x, y)).join("") + line([[190, K.SKY], [190, -34]], 1.8) + poly([[160, -18], [176, -36], [204, -36], [220, -18]]) + [[166, -10, 154, 2], [190, -10, 190, 4], [214, -10, 226, 2]].map(([a, b, c, d]) => line([[a, b], [c, d]], 1.6)).join("") : skyHatch(8, 44)) + floorBoards() + shelf(24, 56) + shelf(266, 56);
-  const balloon = (x, y, k = 1) => at(x, y, k, path("M-34 -44 Q-38 -92 0 -94 Q38 -92 34 -44 Q26 -18 9 -8 L-9 -8 Q-26 -18 -34 -44 Z", RED, 3) + path("M0 -94 Q-22 -60 -4 -8 M0 -94 Q22 -60 4 -8", "none", 2.4) + line([[-35, -52], [35, -52]], 2.4) + line([[-8, -8], [-8, 4]], 2) + line([[8, -8], [8, 4]], 2) + rect(-10, 4, 20, 13));
-  const cloud = (x, y) => path(`M${x} ${y} q4 -12 16 -8 q8 -10 18 0 q12 -2 12 8 Z`, PAPER, 2);
+  const balloon = (x, y, k = 1) => move("bob", at(x, y, k, path("M-34 -44 Q-38 -92 0 -94 Q38 -92 34 -44 Q26 -18 9 -8 L-9 -8 Q-26 -18 -34 -44 Z", RED, 3) + path("M0 -94 Q-22 -60 -4 -8 M0 -94 Q22 -60 4 -8", "none", 2.4) + line([[-35, -52], [35, -52]], 2.4) + line([[-8, -8], [-8, 4]], 2) + line([[8, -8], [8, 4]], 2) + rect(-10, 4, 20, 13)), x, y);
+  const cloud = (x, y) => move("drift", path(`M${x} ${y} q4 -12 16 -8 q8 -10 18 0 q12 -2 12 8 Z`, PAPER, 2), x, y);
   const night = (x = 300) => skyHatch(8, 100) + moon(x, 38);
 
   // 高架橋（朝左行駛，橋在左邊）
