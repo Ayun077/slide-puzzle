@@ -750,7 +750,7 @@ function renderAlmanacBook() {
     const fullName = I18N.getTarotName(arcana);
     // 小牌只寫牌階（花色在版名裡）；英文大牌省掉 The，格子才放得下
     const label = isMajor ? fullName.replace(/^The /, "") : rankText(arcana.roman, I18N.getLang() === "en");
-    const art = isShown ? TarotArt.getCardArtSVG(caseObj.id) : TarotArt.getUncutBlockSVG(suit, i, rankText(arcana.roman, true));
+    const art = isShown ? TarotArt.getCardArtSVG(caseObj.id) : TarotArt.getOriginalArt(suit, i, rankText(arcana.roman, true));
     return `<button type="button" class="cell ${isShown ? "is-got" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${caseObj.id}" aria-label="${fullName}"><span class="cell-art">${art}</span><span class="cell-name">${label}</span></button>`;
   }).join("");
 
@@ -1402,7 +1402,7 @@ function renderBigCard() {
   let face = faces ? dealFace(id) : null;
   const art = isShown
     ? TarotArt.getCardArtSVG(id)
-    : TarotArt.getUncutBlockSVG(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana), rankText(arcana.roman, true));
+    : TarotArt.getOriginalArt(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana), rankText(arcana.roman, true), true);
   // 還沒收到的結局只報數目：線索等於把答案寫出來
   const count = isNineCase(id) ? (got.length ? I18N.t("recordFact") : "") : I18N.t("recordCount", { n: got.length, m: listed.length });
   const records = got.map(([, raw]) => {
