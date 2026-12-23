@@ -27,6 +27,7 @@ ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.inclu
   ok(g.patronSay('nail')[0].startsWith('「又是我'), '聽過介紹：之後來店裡改說「又是我」');
   g.run.sect = 'split';
   ok(!T1.when(g.run), '已經選了派就不講');
+  ok(!g.RUN_TOURS.some(x => x.draft && x.when(g.run) && !['draft'].includes(x.id)), '選派之後的補給不再跳提示');
   g.run.sect = ''; g.save.tours.push('sect2');
   ok(!T1.when(g.run), '老玩家不補講');
   const z = load(0); z.startStage(0, 'campaign', true); z.run.offer = z.buildDraftPicks();
