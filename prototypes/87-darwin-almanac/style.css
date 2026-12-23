@@ -469,6 +469,7 @@ html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter
 
 /* 寫兩個 class 才壓得過後面的 .tarot-card */
 .tarot-card.draw-card {
+  --drop: 84px; /* 沒選牌時底下的寓意是空的，整組往下放到桌面正中；選了牌才上移 */
   --w: min(62cqw, 60cqh);
   --s: 0.74;
   position: absolute;
@@ -476,12 +477,13 @@ html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter
   top: 50%;
   width: var(--w);
   height: calc(var(--w) * 1.5);
-  transform: translate(-50%, -50%) translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s));
+  transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) + var(--drop))) rotate(var(--r)) scale(var(--s));
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s;
 }
 .draw-card:nth-child(1) { --x: -25cqw; --y: 2cqh; --r: -9deg; }
 .draw-card:nth-child(2) { --x: 1cqw; --y: -4cqh; --r: 2deg; }
 .draw-card:nth-child(3) { --x: 25cqw; --y: 4cqh; --r: 11deg; }
+.draw-fan:has(.is-selected) .draw-card { --drop: 0px; }
 .draw-card.is-selected { --x: 0px; --y: 1cqh; --r: -1deg; --s: 1; z-index: 3; }
 .draw-card.is-dimmed { --s: 0.6; --y: 30cqh; filter: brightness(0.62); }
 .draw-card.is-dimmed:nth-child(1),
@@ -524,6 +526,7 @@ html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter
   font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--text-main);
+  padding-top: 44px;
 }
 #homeView:has(.is-selected) .draw-prompt { visibility: hidden; }
 .prophecy-content { animation: homeFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
@@ -2509,15 +2512,22 @@ html:is([lang="en"], [lang="ja"]) .big-play { letter-spacing: 0.05em; text-inden
 .almanac-foot { display: flex; justify-content: space-between; align-items: center; }
 .reset-btn { min-height: 44px; padding: 0 2px; border: 0; background: none; color: #a9a291; font-family: var(--serif); font-size: 13px; cursor: pointer; }
 
-/* === 每日一牌：桌角的撕頁日曆（daily.js） === */
-.daily-btn { position: absolute; z-index: 6; top: 12px; left: 16px; width: 52px; height: 62px; padding: 0; border: 2px solid #1b140e; border-radius: 0; background: #ede1c6; box-shadow: 2px 3px 0 #b8ab90, 4px 6px 0 #05060a; transform: rotate(-5deg); color: #1b140e; font-family: var(--serif); cursor: pointer; }
-.daily-btn span { display: block; height: 19px; background: #a32c1b; color: #f6ecd4; font-size: 13px; font-weight: 700; line-height: 19px; }
-.daily-btn b { display: block; font-size: 30px; font-weight: 700; line-height: 38px; }
-.daily-btn i { display: none; position: absolute; left: 4px; bottom: 1px; padding: 0 4px; border: 2px solid #a32c1b; background: #ede1c6; color: #a32c1b; font-size: 13px; font-style: normal; font-weight: 700; line-height: 15px; transform: rotate(-7deg); }
+/* === 每日一牌：桌角的撕頁日曆，跟右上那疊牌同一套黑底金線（daily.js） === */
+.daily-btn { position: absolute; z-index: 6; top: 12px; left: 16px; width: 44px; height: 58px; padding: 0; border: 2px solid var(--accent); border-radius: 0; background: #161925; box-shadow: 2px 2px 0 #05060a, 3px 3px 0 #8d7741, 5px 5px 0 #05060a, 6px 6px 0 #8d7741; transform: rotate(-6deg); color: var(--accent); font-family: var(--serif); cursor: pointer; }
+/* 上緣兩個線圈 */
+.daily-btn::before, .daily-btn::after { content: ""; position: absolute; top: -6px; width: 4px; height: 9px; background: var(--accent); box-shadow: 0 0 0 2px #05060a; }
+.daily-btn::before { left: 9px; }
+.daily-btn::after { right: 9px; }
+.daily-btn span { display: block; margin: 0 4px; height: 21px; border-bottom: 1px solid var(--accent); font-size: 12px; font-weight: 700; line-height: 22px; }
+.daily-btn b { display: block; height: 32px; font-size: 25px; font-weight: 700; line-height: 31px; }
+.daily-btn i { display: none; position: absolute; left: 1px; right: 1px; bottom: 5px; padding: 0; background: var(--wc-vermilion); color: var(--wc-paper); font-size: 13px; font-style: normal; font-weight: 700; line-height: 20px; transform: rotate(-7deg); }
 .daily-btn.is-done i { display: block; }
-.daily-btn.is-done b { height: 38px; font-size: 20px; line-height: 20px; }
+.daily-btn.is-done b { opacity: 0.45; }
 .daily-btn:active { translate: 2px 2px; }
 .daily-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#homeView:has(.daily-btn:not(.hidden)) .draw-fan:not(:has(.is-selected)) .draw-card { --drop: 52px; }
+/* 有日曆時整組牌往下讓，牌不貼到日曆；收牌的位置跟著往上補 */
+#homeView:has(.daily-btn:not(.hidden)) .draw-fan { margin-top: 68px; --pile: translate(-50%, -50%) translate(42cqw, calc(-50cqh - 27px)) rotate(6deg) scale(0.18); }
 .draw-fan.is-daily .draw-card:not(.is-selected) { --x: 0px; --y: 0px; --r: -2deg; --s: 0.94; }
 /* 只有一次機會：沒有重玩，主按鈕換成分享 */
 #dailyShareBtn { display: none; }
