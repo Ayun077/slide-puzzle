@@ -22,7 +22,7 @@ const DECK_CASES = {
     "semiauto_roulette", // 命運之輪
     "postage_due", // 正義
     "bungee_stretch", // 倒吊人
-    "parachute_camera", // 死神
+    "x01_lawyer", // 死神
     "c08_antifreeze_drink", // 節制
     "vending_shake", // 惡魔
     "glass_window", // 高塔
@@ -33,7 +33,7 @@ const DECK_CASES = {
     "w17_storm_golf", // 世界
   ],
   wands: [
-    "w01_gas_leak", // 權杖王牌
+    "x03_channel", // 權杖王牌
     "c11_glacier_crevasse", // 權杖二
     "w09_dry_ice_bottle", // 權杖三
     "w08_bbq_gasoline", // 權杖四
@@ -67,7 +67,7 @@ const DECK_CASES = {
   swords: [
     "s01_gun_hammer", // 寶劍王牌
     "s05_jet_intake_hat", // 寶劍二
-    "anvil_grenade", // 寶劍三
+    "x02_general", // 寶劍三
     "w10_bathtub_charger", // 寶劍四
     "p02_atm_drag", // 寶劍五
     "p13_train_jump_fare", // 寶劍六
@@ -94,7 +94,7 @@ const DECK_CASES = {
     "w15_electric_fishing", // 錢幣侍者
     "p10_tank_valve", // 錢幣騎士
     "cinder_block", // 錢幣皇后
-    "w04_uxo_anvil", // 錢幣國王
+    "x04_king", // 錢幣國王
   ],
 };
 

@@ -82,10 +82,6 @@
   const roadDown = () => ground() + [30, 90, 150, 210, 270, 320].map((x) => line([[x, 146], [x + 26, 146]], 2, PAPER)).join("");
 
   const S = {
-    "w01_gas_leak:step1": () => dark(sink(206) + gas(258, 82) + person(110, "stand")),
-    "w01_gas_leak:step2": () => dark(sink(186, true) + gas(262, 82) + person(130, "stand")),
-    "w01_gas_leak:end": () => night(60) + ground() + home(130) + burst(176, 100, 56, 27, 13, RED) + burst(176, 100, 30, 15, 10, PAPER) + rot(28, 268, 78, rect(256, 56, 22, 42, INK)) + rot(-30, 90, 66, rect(78, 56, 24, 20, PAPER, 3)) + flying(300, 116, 0.8, 50),
-
     "w02_head_firework:step1": () => night() + ground() + beers(40) + person(100, "stand") + person(136, "urge") + tube(196, G) + person(252, "stand") + person(298, "stand", { flip: true }),
     "w02_head_firework:step2": () => night() + ground() + person(34, "phone") + person(64, "phone") + person(94, "phone") + person(176, "stand") + tube(212, G) + person(268, "phone", { flip: true }) + person(298, "phone", { flip: true }) + person(328, "phone", { flip: true }),
     "w02_head_firework:end": () => night(60) + spark(180, 56, 42, 16) + ground() + burst(180, 78, 30, 15, 11, PAPER) + person(180, "panic") + person(74, "panic") + person(110, "panic") + person(258, "panic") + person(296, "panic") + droppedPhone(228, G - 6, 70),

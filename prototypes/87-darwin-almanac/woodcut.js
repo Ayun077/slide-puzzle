@@ -235,14 +235,6 @@
       skyHatch() + sun(300, 40) + ground(moatGround) + `<rect x="222" y="${G}" width="24" height="12" fill="${INK}"/>` +
       woodRail(110) + mesh(196, 224) + lion() +
       person(40, "phone") + person(68, "phone") + person(168, "stand"),
-    // 權杖三：三天工錢的黃銅殼
-    "w04_uxo_anvil:w04_1": () =>
-      plankWall() + lamp(180) + floorBoards() + shell(128, G - 9, 48, 0) +
-      person(62, "crouch") + person(92, "crouch") + person(250, "crouch", { flip: true }),
-    // 權杖三：磨出來的序號
-    "w04_uxo_anvil:w04_2": () =>
-      plankWall() + lamp(180) + floorBoards() + bench(140, 120) + shell(156, G - 44, 52, 0) +
-      person(282, "stand") + person(50, "stand") + person(96, "urge"),
     // 寶劍七：宵夜賭局
     "s07_airbag_seat:step1": () =>
       plankWall() + lamp(200) + floorBoards() + battery(270) +
@@ -277,14 +269,6 @@
       woodRail(112) + mesh(176, 204) + lion(0, 0, true) +
       droppedPhone(86, G - 4, 78) + droppedPhone(216, G - 5, -80) +
       person(38, "panic") + person(70, "panic"),
-    "w04_uxo_anvil:end": () => {
-      let bits = "";
-      [[62, 40, 20, 26], [98, 24, -35, 22], [262, 26, 40, 24], [300, 48, -20, 28], [40, 84, 60, 18], [322, 88, 12, 20], [128, 18, 10, 14]].forEach(
-        ([x, y, a, l]) => (bits += `<rect x="${x - l / 2}" y="${y - 4}" width="${l}" height="8" fill="${INK}" transform="rotate(${a} ${x} ${y})"/>`)
-      );
-      return skyHatch(8, 112) + burst(180, 104, 92, 52, 18, PAPER, 0.1) + burst(180, 104, 74, 38, 16, RED) + burst(180, 106, 38, 18, 12, PAPER, 0.2) +
-        floorBoards() + `<rect x="0" y="${H - 8}" width="${W}" height="8" fill="${PAPER}"/>` + bits + line([[30, G], [38, 112]], 6) + line([[330, G], [320, 108]], 6) + line([[52, G], [56, 124]], 5) + line([[306, G], [304, 122]], 5);
-    },
     "s07_airbag_seat:end": () =>
       plankWall() + `<rect x="8" y="8" width="${W - 16}" height="20" fill="${INK}"/>` + line([[14, 23], [W - 14, 23]], 1.2, PAPER) +
       burst(220, 26, 34, 21, 12, PAPER, 0.26) + `<rect x="0" y="0" width="${W}" height="8" fill="${PAPER}"/>` +
@@ -351,14 +335,6 @@
         `<g stroke="${PAPER}" stroke-width="5">${at(-203, 26, 0.97, lion()).replace(/<(path|circle)([^>]*?) stroke="[^"]*" stroke-width="[^"]*"/g, "<$1$2")}</g>` +
         at(-203, 26, 0.97, lion()) + cardGround(160);
     },
-    // 立在工作台上的砲彈，像神像一樣發光
-    w04_uxo_anvil: () =>
-      rays(80, 84, 46, 92, 28) + `<circle cx="80" cy="84" r="43" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>` + cardGround(168) +
-      `<g transform="translate(80 146) rotate(-90)"><rect x="0" y="-19" width="66" height="38" fill="${RED}" stroke="${INK}" stroke-width="3"/>
-        <path d="M66 -19 C92 -17 108 -7 112 0 C108 7 92 17 66 19 Z" fill="${INK}"/><path d="M72 -11 C88 -10 97 -5 102 -2" fill="none" stroke="${PAPER}" stroke-width="1.8"/>
-        <line x1="9" y1="-19" x2="9" y2="19" stroke="${INK}" stroke-width="3"/><line x1="56" y1="-19" x2="56" y2="19" stroke="${INK}" stroke-width="3"/>
-        <line x1="16" y1="-10" x2="48" y2="-10" stroke="${PAPER}" stroke-width="2"/></g>` +
-      `<rect x="26" y="146" width="108" height="9" fill="${INK}"/>` + line([[36, 154], [36, 172]], 6) + line([[124, 154], [124, 172]], 6),
     // 氣囊放在墊子上，像王座，後面七把劍似的光芒
     s07_airbag_seat: () => {
       let swords = "";
@@ -374,9 +350,6 @@
       cardHatch(16, 120) + at(80, 50, 1.1, sun(0, 0)) + cardGround(164) + line([[12, 176], [148, 176]], 2, PAPER) +
       at(6, 10, 1.15, car(2, 134)) + at(44, 66, 1.15, sofa(0, 0, 64, -4)),
   };
-  // 九種走法一律用 step1／step2，這一案的舊節點名不同
-  SCENES["w04_uxo_anvil:step1"] = SCENES["w04_uxo_anvil:w04_1"];
-  SCENES["w04_uxo_anvil:step2"] = SCENES["w04_uxo_anvil:w04_2"];
 
   function renderCard(caseId) {
     return CARDS[caseId] ? cardFrame(CARDS[caseId]()) : null;
