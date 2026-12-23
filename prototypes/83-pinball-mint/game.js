@@ -20284,6 +20284,7 @@
       gm.drumFlash = Math.max(0, gm.drumFlash - dt * 2.5);
       gm.gateFlash = Math.max(0, gm.gateFlash - dt * 2.5);
       gm.vortexFlash = Math.max(0, gm.vortexFlash - dt * 2.5);
+      gm.neonFlash = Math.max(0, (gm.neonFlash || 0) - dt * 2.5);
       gm.ventFlash[0] = Math.max(0, gm.ventFlash[0] - dt * 2.5);
       gm.ventFlash[1] = Math.max(0, gm.ventFlash[1] - dt * 2.5);
       gm.fanFlash[0] = Math.max(0, gm.fanFlash[0] - dt * 2.5);
@@ -20698,6 +20699,8 @@
           if (run.gimmick && run.gimmick.ch === 8) {
             const neonIdx = Math.floor(gimmickClock(run) * 0.55) % 5;
             if (slotIdx === neonIdx) {
+              run.gimmick.neonFlash = 1;
+              run.gimmick.neonHit = slotIdx;
               const neonAdd = run.synergyActive ? 5 : 3;
               mult += neonAdd;
               if (run.synergyActive) run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
@@ -20976,6 +20979,17 @@
   const loopFade = u => Math.max(0, Math.min(1, u * 7, (1 - u) * 7));
   const loopAt = v => ((v % 1) + 1) % 1;
 
+  // 撞擊動畫的進度 0～1（沒在演＝1）：閃光旗標往上跳就重新開始。旗標本身 0.4 秒就歸零，演不完一朵浪花，所以另外計時
+  const gimmickHits = new WeakMap();
+  function gimmickHitU(gm, flash) {
+    let h = gimmickHits.get(gm);
+    if (!h) gimmickHits.set(gm, h = { last: 0, at: -1e9 });
+    const now = performance.now();
+    if (flash > h.last + 0.01) h.at = now;
+    h.last = flash;
+    return Math.min(1, (now - h.at) / 950);
+  }
+
   function drawRegionalGimmicks(c, r) {
     if (!r || !r.gimmick) return;
     const gm = r.gimmick;
@@ -21015,28 +21029,29 @@
         }
       });
     } else if (ch === 1) {
-      // 四國: 鳴門大渦潮
+      // 四國: 鳴門大渦潮（三道浪頭互相追著捲；撞到就轉三分之一圈、浪花往外甩）
+      const u = gimmickHitU(gm, gm.vortexFlash || 0), k = u < 1 ? Math.sin(u * Math.PI) : 0;
+      const foam = (x, y, rad, w) => { c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fillStyle = '#fff8ea'; c.fill(); c.strokeStyle = INK; c.lineWidth = w; c.stroke(); };
       c.translate(278, 392);
-      c.rotate(t * 0.45);
-      const fl = gm.vortexFlash || 0;
-      for (let ring = 3; ring >= 1; ring--) {
-        c.strokeStyle = ring === 1 ? '#fde047' : (fl > 0.1 ? '#5bc0eb' : 'rgba(31, 111, 139, 0.65)');
-        c.lineWidth = 2.5;
-        c.beginPath();
-        c.arc(0, 0, ring * 13, 0, Math.PI * 1.45);
-        c.stroke();
+      c.rotate(t * 0.22 + (u < 1 ? u * Math.PI * 2 / 3 : 0));
+      c.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        c.save();
+        c.rotate(i * Math.PI * 2 / 3);
+        c.translate(k * 9, 0);
+        c.beginPath(); c.moveTo(-6, 8); c.bezierCurveTo(14, 40, 60, 28, 60, -10); c.bezierCurveTo(60, -30, 42, -36, 32, -26); c.bezierCurveTo(44, -24, 46, -8, 34, 0); c.bezierCurveTo(22, 8, 8, 4, -6, 8); c.closePath();
+        c.fillStyle = '#1d5f80'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke();
+        c.strokeStyle = '#7cc0cf'; c.lineWidth = 2.6;
+        c.beginPath(); c.moveTo(12, 14); c.bezierCurveTo(32, 24, 52, 12, 52, -10); c.moveTo(16, 8); c.bezierCurveTo(32, 14, 46, 4, 46, -12); c.stroke();
+        [[58, -14, 5], [54, -25, 6], [45, -32, 6.5], [35, -30, 5.5], [30, -23, 4]].forEach(([x, y, rad]) => foam(x, y, rad + k * 2.5, 1.6));
+        [[26, -34, 2.4], [36, -42, 3], [50, -41, 2.2]].forEach(([x, y, rad]) => foam(x - k * 6, y - k * 14, rad, 1.1));
+        c.restore();
       }
-      // 中心螺旋與兩道白浪花
-      c.strokeStyle = '#1f6f8b'; c.lineWidth = 2.2;
+      foam(0, 0, 14 + k * 5, 2.2);
+      c.strokeStyle = '#1d5f80'; c.lineWidth = 2.6;
       c.beginPath();
-      for (let k = 0; k <= 40; k++) { const a = k * 0.3, rr = 1.5 + k * 0.22; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      for (let q = 0; q <= 34; q++) { const a = q * 0.32, rr = 1 + q * 0.29; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
       c.stroke();
-      c.fillStyle = '#fff8ea'; c.strokeStyle = '#1f6f8b'; c.lineWidth = 1.2;
-      [0, Math.PI].forEach(a0 => {
-        c.beginPath(); c.arc(Math.cos(a0) * 39, Math.sin(a0) * 39, 3.2, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.beginPath(); c.arc(Math.cos(a0 + 0.35) * 37, Math.sin(a0 + 0.35) * 37, 2.2, 0, Math.PI * 2); c.fill(); c.stroke();
-      });
-      c.rotate(-t * 0.45);
     } else if (ch === 2) {
       // 瀨戶: 嚴島潮汐門
       const gx = 278 + Math.sin(gimmickClock(r) * 0.45) * 110;
@@ -21122,6 +21137,7 @@
         c.save();
         c.translate(px, py);
         c.rotate(t * 0.25 + idx);
+        c.scale(1.6, 1.6); // 只放大圖，判定仍是半徑 20＋珠
         c.fillStyle = fl > 0.1 ? '#e0f7ff' : 'rgba(91, 192, 235, 0.42)';
         c.strokeStyle = '#2d7fa3';
         c.lineWidth = 2.5;
@@ -21134,6 +21150,35 @@
         c.beginPath(); c.moveTo(-3, -14); c.lineTo(-9, -4); c.lineTo(-6, -4); c.closePath(); c.fill();
         c.restore();
       });
+    } else if (ch === 8) {
+      // 銀座: 五個袋口外框的跑馬燈，輪到哪袋哪袋亮；落進亮的那袋噴一把星星
+      const slotW = (CHUTE_X - 22) / 5, clock = gimmickClock(r), on = Math.floor(clock * 0.55) % 5;
+      const u = gimmickHitU(gm, gm.neonFlash || 0), won = u < 1 ? gm.neonHit : -1;
+      for (let i = 0; i < 5; i++) {
+        const x = 22 + (i + 0.5) * slotW - 45, y = H - 68, bw = 90, bh = 47, live = i === on || i === won, pts = [];
+        c.fillStyle = live ? '#c2286e' : '#3a1a2a'; c.strokeStyle = INK; c.lineWidth = 2;
+        c.fillRect(x, y, bw, bh); c.strokeRect(x, y, bw, bh);
+        for (let q = 0; q <= 9; q++) pts.push([x + 3 + q * (bw - 6) / 9, y + 3]);
+        for (let q = 1; q <= 4; q++) { pts.push([x + bw - 3, y + 3 + q * (bh - 6) / 4]); pts.unshift([x + 3, y + 3 + q * (bh - 6) / 4]); }
+        pts.forEach(([a, b], q) => {
+          c.fillStyle = live && (i === won || (q + Math.floor(clock * 2.6)) % 3) ? '#ffe45c' : '#7a5a4a';
+          c.beginPath(); c.arc(a, b, 2.5, 0, Math.PI * 2); c.fill();
+        });
+      }
+      if (won >= 0) {
+        for (let q = 0; q < 9; q++) {
+          const a = -Math.PI * (0.08 + 0.84 * q / 8), rr = 20 + u * 78;
+          c.save();
+          c.globalAlpha = 1 - u * u;
+          c.translate(22 + (won + 0.5) * slotW + Math.cos(a) * rr, H - 80 + Math.sin(a) * rr + u * u * 30);
+          c.rotate(u * 4 + q);
+          c.beginPath();
+          for (let z = 0; z < 10; z++) { const sr = z % 2 ? 3 : 7, b = z * Math.PI / 5; c.lineTo(Math.cos(b) * sr, Math.sin(b) * sr); }
+          c.closePath();
+          c.fillStyle = q % 2 ? '#ffe45c' : '#ff9ccb'; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.3; c.stroke();
+          c.restore();
+        }
+      }
     } else if (ch === 6) {
       // 下町: 江戶祭太鼓
       const fl = gm.drumFlash || 0;
