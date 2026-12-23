@@ -94,53 +94,55 @@
   }
 
   // ---------------- 木魚 ----------------
-  // 短促的敲擊去推幾個共鳴腔（木頭的泛音不成整數倍、衰得很快）；design/mokugyo-sfx.html 可以試聽四種
+  // 木魚好認的是「空腔」：布槌軟軟碰上去、音高一開始往下掉一點、帶一點氣聲，木殼的脆響一下就沒了。
+  // 第一批（1~4 號：乾淨的泛音疊起來）開發者試聽後說不像，改成這一版；design/mokugyo-sfx.html 可以試聽
+  // f 空腔音高、q 餘音秒數、drop 音高下掉的比例、air 氣聲、shell 木殼脆響、soft 槌頭接觸秒數
   const KNOCK_KINDS = [
-    { name: '小木魚', f: 620, r: [1, 1.52, 2.44, 3.9], a: [1, 0.42, 0.2, 0.1], q: [0.05, 0.028, 0.014, 0.007], hit: 0.0016, noise: 0.25, wet: 0.2 },
-    { name: '大木魚', f: 300, r: [1, 1.62, 2.71, 4.3], a: [1, 0.5, 0.22, 0.1], q: [0.085, 0.045, 0.02, 0.009], hit: 0.0026, noise: 0.2, wet: 0.28 },
-    { name: '悶木頭', f: 205, r: [1, 1.83, 2.9], a: [1, 0.35, 0.12], q: [0.045, 0.022, 0.01], hit: 0.0042, noise: 0.35, wet: 0.12 },
-    { name: '爪子抓木魚', f: 430, r: [1, 1.57, 2.6, 4.1], a: [1, 0.45, 0.25, 0.14], q: [0.06, 0.03, 0.014, 0.007], hit: 0.0018, noise: 0.3, wet: 0.2, claw: 0.32 }
+    { no: 5, name: '寺裡的大木魚', f: 185, q: 0.075, drop: 0.16, air: 0.5, shell: 0.16, soft: 0.005, wet: 0.35 },
+    { no: 6, name: '桌上的木魚', f: 285, q: 0.055, drop: 0.14, air: 0.45, shell: 0.22, soft: 0.0035, wet: 0.22 },
+    { no: 7, name: '掌心小木魚', f: 470, q: 0.036, drop: 0.1, air: 0.35, shell: 0.25, soft: 0.0022, wet: 0.18 },
+    { no: 8, name: '布槌悶敲', f: 235, q: 0.042, drop: 0.2, air: 0.7, shell: 0.05, soft: 0.007, wet: 0.15 },
+    { no: 9, name: '硬槌脆敲', f: 330, q: 0.045, drop: 0.12, air: 0.3, shell: 0.6, soft: 0.0016, wet: 0.2 },
+    { no: 10, name: '裂了縫的老木魚', f: 250, q: 0.05, drop: 0.12, air: 1.1, shell: 0.35, soft: 0.003, wet: 0.25 }
   ];
   const KNOCK_PICK = 1; // 用第幾種（從 0 算）
+  /** 雜訊推一個共鳴腔，得到有音高感的氣聲／木殼聲 */
+  function ringNoise(n, sr, f, tau, len) {
+    const d = Math.exp(-1 / (tau * sr));
+    const b1 = 2 * d * Math.cos(TAU * f / sr);
+    const b2 = -d * d;
+    const out = new Float32Array(n);
+    let y1 = 0;
+    let y2 = 0;
+    for (let i = 0; i < n; i++) {
+      const y = (Math.random() * 2 - 1) * Math.exp(-i / (len * sr)) + b1 * y1 + b2 * y2;
+      y2 = y1;
+      y1 = y;
+      out[i] = y;
+    }
+    return normalize(out, 1);
+  }
   function genKnock(sr, kind) {
     const k = KNOCK_KINDS[kind === undefined ? KNOCK_PICK : kind];
-    const lead = k.claw ? 0.05 : 0; // 爪子先刮一下才敲到
-    const n = Math.floor(sr * (lead + 0.32));
-    const s0 = Math.floor(sr * lead);
-    const hitN = Math.max(2, Math.floor(sr * k.hit * rnd(0.9, 1.15)));
-    const lp = onePoleLP(k.f * 7, sr);
-    const ex = new Float32Array(n);
-    for (let i = 0; i < hitN * 3 && s0 + i < n; i++) {
-      const push = i < hitN ? Math.sin(Math.PI * i / hitN) : 0;
-      ex[s0 + i] = lp(push + (Math.random() * 2 - 1) * k.noise * Math.exp(-i / hitN));
-    }
-    const pitch = rnd(0.965, 1.035);
+    const n = Math.floor(sr * 0.34);
+    const f = k.f * rnd(0.97, 1.03);
     const x = new Float32Array(n);
-    k.r.forEach((r, j) => {
-      const w = TAU * k.f * r * pitch * rnd(0.994, 1.006) / sr;
-      const d = Math.exp(-1 / (k.q[j] * rnd(0.9, 1.1) * sr));
-      const b1 = 2 * d * Math.cos(w);
-      const b2 = -d * d;
-      const g = k.a[j] * rnd(0.8, 1.1) * Math.sin(w);
-      let y1 = 0;
-      let y2 = 0;
-      for (let i = s0; i < n; i++) {
-        const y = g * ex[i] + b1 * y1 + b2 * y2;
-        y2 = y1;
-        y1 = y;
-        x[i] += y;
-      }
-    });
-    normalize(x, 1);
-    if (k.claw) {
-      const hp = onePoleHP(1500, sr);
-      const lp2 = onePoleLP(4200, sr);
-      const len = Math.floor(sr * 0.085);
-      for (let i = 0; i < len; i++) {
-        const t = i / len;
-        const teeth = 0.45 + 0.55 * Math.abs(Math.sin(t * Math.PI * 9)); // 爪尖一格一格卡過木紋
-        x[i] += lp2(hp(Math.random() * 2 - 1)) * k.claw * Math.sin(Math.PI * t) * teeth;
-      }
+    const air = ringNoise(n, sr, f * 1.08, 0.006, 0.02); // 共鳴很寬，聽起來是「噗」不是音
+    const shells = [2.76, 4.35, 6.2].map((r, j) => ringNoise(n, sr, Math.min(f * r * rnd(0.97, 1.03), sr * 0.4), 0.007 / (j + 1), 0.0015));
+    const lp = onePoleLP(Math.min(9000, 14 / k.soft), sr); // 槌頭越軟，高音越少
+    let ph = 0;
+    let ph2 = 1.1;
+    for (let i = 0; i < n; i++) {
+      const s = i / sr;
+      const now = f * (1 + k.drop * Math.exp(-s / 0.011));
+      ph += TAU * now / sr;
+      ph2 += TAU * now * 1.47 / sr;
+      const rise = s < k.soft ? 0.5 - 0.5 * Math.cos(Math.PI * s / k.soft) : 1;
+      // 先快後慢的衰減，才有「叩」而不是「嘟」
+      const env = rise * (0.65 * Math.exp(-s / (k.q * 0.38)) + 0.35 * Math.exp(-s / k.q));
+      const cavity = Math.sin(ph) + 0.22 * Math.sin(ph2) * Math.exp(-s / 0.012);
+      const shell = shells[0][i] + 0.6 * shells[1][i] + 0.35 * shells[2][i];
+      x[i] = lp(Math.tanh(1.5 * (cavity * env + k.air * 0.55 * rise * air[i] + k.shell * shell)));
     }
     return normalize(addRoom(x, sr, k.wet), 1);
   }
@@ -152,7 +154,8 @@
   const api = {
     level: LEVEL,
     /** 產生一段音效（Float32Array，峰值 1） */
-    knockKinds: KNOCK_KINDS.map((k) => k.name),
+    knockKinds: KNOCK_KINDS,
+    knockPick: KNOCK_PICK,
     knockLevel: KNOCK_LEVEL,
     generateKnock: genKnock,
     generate(sr, zone) {
