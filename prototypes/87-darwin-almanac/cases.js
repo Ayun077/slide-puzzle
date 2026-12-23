@@ -14,7 +14,7 @@ const CATEGORY_META = {
 };
 
 const DECK_SUITS = [
-  { key: "major", label: "大阿爾克那", short: "大牌", target: 22 },
+  { key: "major", label: "大阿爾克那", short: "大阿爾克那", target: 22 },
   { key: "wands", label: "權杖・火", short: "權杖", target: 14 },
   { key: "cups", label: "聖杯・水", short: "聖杯", target: 14 },
   { key: "swords", label: "寶劍・風", short: "寶劍", target: 14 },

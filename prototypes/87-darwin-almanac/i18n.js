@@ -60,8 +60,6 @@
       reshuffleBtn: "洗牌",
       enterDrawnCaseBtn: "進入歷史現場 →",
       backToDrawBtn: "← 返回抽牌",
-      prevPageBtn: "上一頁",
-      nextPageBtn: "下一頁",
       playUndoBtn: "返回上一步",
       playRestartBtn: "重玩本案",
       playHomeBtn: "重新抽牌",
@@ -134,8 +132,6 @@
       reshuffleBtn: "Shuffle",
       enterDrawnCaseBtn: "Enter Scene →",
       backToDrawBtn: "← Draw",
-      prevPageBtn: "Previous page",
-      nextPageBtn: "Next page",
       playUndoBtn: "Step Back",
       playRestartBtn: "Restart",
       playHomeBtn: "Redraw",
@@ -208,8 +204,6 @@
       reshuffleBtn: "シャッフル",
       enterDrawnCaseBtn: "現場へ進む →",
       backToDrawBtn: "← 戻る",
-      prevPageBtn: "前のページ",
-      nextPageBtn: "次のページ",
       playUndoBtn: "1つ戻る",
       playRestartBtn: "やり直す",
       playHomeBtn: "引き直す",
@@ -255,7 +249,7 @@
   };
 
   const SUIT_SHORT_NAMES = {
-    major: { zh: "大牌", en: "Major", ja: "大アルカナ" },
+    major: { zh: "大阿爾克那", en: "Major", ja: "大アルカナ" },
     wands: { zh: "權杖", en: "Wands", ja: "杖" },
     cups: { zh: "聖杯", en: "Cups", ja: "杯" },
     swords: { zh: "寶劍", en: "Swords", ja: "剣" },

@@ -3,7 +3,6 @@
  */
 
 const STORAGE_KEY = "darwin_almanac_v1_unlocked";
-const PAGE_SIZE = 12; // 3×4 單頁不滾動牌冊
 // 猜題與九種走法的案件拿掉了收手路線，它的安全結局不再列入牌冊
 const isListedEnding = (e) => {
   if (!e) return false;
@@ -22,7 +21,6 @@ const state = {
   filter: "all",
   modalCaseId: null, // 若設定，圖鑑彈窗僅顯示該張大牌的結局與預言
   almanacSuit: "major",
-  page: 0,
   drawnCaseIds: [],
   selectedDrawCaseId: null,
   isAnimating: false,
@@ -64,9 +62,6 @@ const dom = {
   backToDrawBtn: document.getElementById("backToDrawBtn"),
   suitTabs: document.getElementById("suitTabs"),
   caseList: document.getElementById("caseList"),
-  prevPageBtn: document.getElementById("prevPageBtn"),
-  nextPageBtn: document.getElementById("nextPageBtn"),
-  pageIndicator: document.getElementById("pageIndicator"),
 
   almanacCountBadge: document.getElementById("almanacCountBadge"),
   filterAllBtn: document.getElementById("filterAllBtn"),
@@ -443,8 +438,6 @@ function applyI18nUI() {
   }
   if (dom.enterDrawnCaseBtn) dom.enterDrawnCaseBtn.textContent = I18N.t("enterDrawnCaseBtn");
   if (dom.backToDrawBtn) dom.backToDrawBtn.textContent = I18N.t("backToDrawBtn");
-  if (dom.prevPageBtn) dom.prevPageBtn.setAttribute("aria-label", I18N.t("prevPageBtn"));
-  if (dom.nextPageBtn) dom.nextPageBtn.setAttribute("aria-label", I18N.t("nextPageBtn"));
   if (dom.undoBtn) {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("undo") : "";
     dom.undoBtn.innerHTML = `${ic} ${I18N.t("playUndoBtn")}`;
@@ -695,67 +688,47 @@ function showProphecyForCase(rawCaseObj) {
 }
 
 // === 2. 圖鑑頁：3×4 翻頁 78 張牌冊 ===
+function selectSuit(suit) {
+  if (!suit || state.almanacSuit === suit) return;
+  SoundFX.playClick();
+  state.almanacSuit = suit;
+  renderAlmanacBook();
+}
+
+// 牌冊＝未裁的版：一組花色印成一大張；收到的牌換成版畫，沒收到的是刻了花色的墨塊
 function renderAlmanacBook() {
   updateTopBadge();
-  const suitCards = getSuitCards(state.almanacSuit);
-  const totalPages = Math.max(1, Math.ceil(suitCards.length / PAGE_SIZE));
-  state.page = Math.max(0, Math.min(state.page, totalPages - 1));
-  const startIdx = state.page * PAGE_SIZE;
-  const pageItems = suitCards.slice(startIdx, startIdx + PAGE_SIZE);
+  const suit = state.almanacSuit;
+  const isMajor = suit === "major";
+  const cards = getSuitCards(suit);
 
-  if (dom.suitTabs && typeof DECK_SUITS !== "undefined") {
-    dom.suitTabs.innerHTML = DECK_SUITS.map((s) => {
-      const cards = getSuitCards(s.key);
-      const unlocked = cards.filter((card) => {
-        const c = card.caseId ? getCaseById(card.caseId) : null;
-        return c && c.endingIds.some((id) => state.unlocked.has(id));
-      }).length;
-      const isActive = state.almanacSuit === s.key;
-      const suitShort = typeof I18N !== "undefined" ? I18N.getSuitShortName(s.key) : s.short;
-      return `<button type="button" class="suit-tab ${isActive ? "active" : ""}" data-suit="${s.key}"><span class="suit-tab-name">${suitShort}</span><span class="suit-tab-count">${unlocked}/${cards.length}</span></button>`;
-    }).join("");
+  dom.suitTabs.innerHTML = DECK_SUITS.map((s) =>
+    `<button type="button" class="suit-tab ${s.key === suit ? "active" : ""}" data-suit="${s.key}" aria-pressed="${s.key === suit}">${I18N.getSuitShortName(s.key)}</button>`
+  ).join("");
+  dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
+    btn.addEventListener("click", () => selectSuit(btn.dataset.suit));
+  });
 
-    dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (state.almanacSuit === btn.dataset.suit) return;
-        SoundFX.playClick();
-        state.almanacSuit = btn.dataset.suit;
-        state.page = 0;
-        renderAlmanacBook();
-      });
-    });
-  }
+  let collected = 0;
+  const cells = cards.map((arcana, i) => {
+    const caseObj = getCaseById(arcana.caseId);
+    const isUnlocked = caseObj.endingIds.some((id) => state.unlocked.has(id));
+    if (isUnlocked) collected += 1;
+    const faces = hasFaces(caseObj.id) ? getFaces(caseObj.id) : null;
+    const isShown = faces ? faces.upright || faces.reversed : isUnlocked;
+    const fullName = I18N.getTarotName(arcana);
+    // 小牌只寫牌階（花色在版名裡）；英文大牌省掉 The，格子才放得下
+    const label = isMajor ? fullName.replace(/^The /, "") : rankText(arcana.roman, I18N.getLang() === "en");
+    const art = isShown ? TarotArt.getCardArtSVG(caseObj.id) : TarotArt.getUncutBlockSVG(suit, i, rankText(arcana.roman, true));
+    return `<button type="button" class="cell ${isShown ? "is-got" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${caseObj.id}" aria-label="${fullName}"><span class="cell-art">${art}</span><span class="cell-name">${label}</span></button>`;
+  }).join("");
 
-  dom.pageIndicator.textContent = `${state.page + 1}／${totalPages}`;
-  dom.prevPageBtn.disabled = state.page <= 0;
-  dom.nextPageBtn.disabled = state.page >= totalPages - 1;
-  dom.caseList.innerHTML = "";
-
-  // 收到的牌貼在格子裡；還沒收到的只印著空框、編號和牌名
-  pageItems.forEach((arcana) => {
-    const rawC = arcana.caseId ? getCaseById(arcana.caseId) : null;
-    let cardName = typeof I18N !== "undefined" ? I18N.getTarotName(arcana) : arcana.name;
-    // 英日文牌名太長，索引籤已經寫了花色，小牌只留點數
-    if (arcana.suit !== "major" && typeof I18N !== "undefined") {
-      if (I18N.getLang() === "en") cardName = cardName.split(" of ")[0];
-      if (I18N.getLang() === "ja") cardName = cardName.split("の").pop();
-    }
-    const faces = rawC && hasFaces(rawC.id) ? getFaces(rawC.id) : null;
-    const isShown = Boolean(rawC) && (faces ? faces.upright || faces.reversed : rawC.endingIds.some((id) => state.unlocked.has(id)));
-
-    const slot = document.createElement("button");
-    slot.type = "button";
-    slot.className = `album-slot ${isShown ? "is-got" : ""} ${faces && faces.reversed ? "is-reversed" : ""}`;
-    slot.disabled = !rawC;
-    slot.innerHTML = `
-      <span class="album-art">${isShown ? TarotArt.getCardArtSVG(rawC.id) : `<span class="album-roman">${rankText(arcana.roman, true)}</span>`}</span>
-      <span class="album-name">${cardName}</span>
-    `;
-    slot.addEventListener("click", () => {
+  dom.caseList.innerHTML = `<div class="uncut ${isMajor ? "is-major" : ""}">${cells}<div class="colophon"><b>${I18N.getSuitShortName(suit)}</b><span>${collected}／${cards.length}</span></div></div>`;
+  dom.caseList.querySelectorAll(".cell").forEach((cell) => {
+    cell.addEventListener("click", () => {
       SoundFX.playClick();
-      openCaseModal(rawC.id);
+      openCaseModal(cell.dataset.id);
     });
-    dom.caseList.appendChild(slot);
   });
 
   switchView("almanac");
@@ -1669,25 +1642,6 @@ function bindEvents() {
     });
   }
 
-  if (dom.prevPageBtn) {
-    dom.prevPageBtn.addEventListener("click", () => {
-      if (state.page <= 0) return;
-      SoundFX.playClick();
-      state.page -= 1;
-      renderAlmanacBook();
-    });
-  }
-
-  if (dom.nextPageBtn) {
-    dom.nextPageBtn.addEventListener("click", () => {
-      const totalPages = Math.max(1, Math.ceil(getSuitCards(state.almanacSuit).length / PAGE_SIZE));
-      if (state.page >= totalPages - 1) return;
-      SoundFX.playClick();
-      state.page += 1;
-      renderAlmanacBook();
-    });
-  }
-
   if (dom.caseList) {
     let touchStartX = 0;
     dom.caseList.addEventListener("touchstart", (e) => {
@@ -1698,16 +1652,11 @@ function bindEvents() {
     dom.caseList.addEventListener("touchend", (e) => {
       if (!e.changedTouches || !e.changedTouches[0]) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
-      const totalPages = Math.max(1, Math.ceil(getSuitCards(state.almanacSuit).length / PAGE_SIZE));
-      if (dx < -50 && state.page < totalPages - 1) {
-        SoundFX.playClick();
-        state.page += 1;
-        renderAlmanacBook();
-      } else if (dx > 50 && state.page > 0) {
-        SoundFX.playClick();
-        state.page -= 1;
-        renderAlmanacBook();
-      }
+      if (Math.abs(dx) < 50) return;
+      // 左右滑換花色
+      const at = DECK_SUITS.findIndex((s) => s.key === state.almanacSuit);
+      const next = DECK_SUITS[at + (dx < 0 ? 1 : -1)];
+      if (next) selectSuit(next.key);
     }, { passive: true });
   }
 }
