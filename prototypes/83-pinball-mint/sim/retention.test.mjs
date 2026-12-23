@@ -84,6 +84,23 @@ ok(t1 !== t2, '連輸兩次不會講同一句');
 const f0 = load(1); f0.startStage(1, 'campaign');
 ok(f0.failTips().every(t => t.id !== 'link' && t.id !== 'gear'), '沒開放的功能不會提');
 
+{ // 前幾關打不過：帶去齒輪、彈珠頁
+  const g = load(2); g.startStage(2, 'campaign');
+  g.stuckNote(false);
+  ok(!g.featureOn('upgrades') && !g.stuckShops().length, '輸第 1 次：還沒開放的先不開');
+  g.stuckNote(false);
+  ok(g.featureOn('upgrades') && g.featureOn('marbles') && g.stuckShops().map(x => x.id).join() === 'upgrades,marbles', '同一關連輸 2 次：齒輪和彈珠提早開，結算有兩顆鈕');
+  ok(g.failTips().length && g.failTips().every(x => x.id !== 'gear'), '有鈕就不用文字再講一次，而且一定有一句建議');
+  g.stuckNote(true);
+  ok(g.featureOn('upgrades') && !g.save.stuck, '過關後不會又鎖回去');
+  const h = load(1); h.startStage(1, 'campaign'); h.stuckNote(false); h.run.stage = h.STAGES[2]; h.stuckNote(false);
+  ok(!h.save.shopEarly, '不同關各輸一次不算');
+  const k = load(12); k.startStage(12, 'campaign');
+  ok(!k.stuckShops().length, '後面的關卡不放這兩顆鈕');
+  k.startStage(0, 'endless');
+  ok(!k.stuckShops().length, '只有主線才放');
+}
+
 // ---- 每日番付 ----
 const d4 = load(4), d5 = load(5), d12 = load(12);
 ok(!d4.challengeOpen() && d5.challengeOpen() && !d5.featureOn('challenge') && d12.featureOn('challenge'), '過第 5 關開每日番付，第 12 關才開名台與無盡');
