@@ -118,10 +118,10 @@ const Run = (function () {
   function begin(id) {
     playing = active() && run && !played(id) && run.ids.includes(id) ? id : null;
   }
-  function record({ caseId, face, hits, won, survived, title, stamp }) {
+  function record({ caseId, face, hits, won, survived, title, text, stamp }) {
     if (playing !== caseId) return;
     const score = face === "upright" ? (survived ? 2 : 0) : hits;
-    run.done.push({ id: caseId, face, score, won, title, stamp });
+    run.done.push({ id: caseId, face, score, won, title, text, stamp });
     run.bottom = null;
     if (score === 2 && !finished()) {
       const id = Lore.unseen(run.ids);
@@ -167,18 +167,28 @@ const Run = (function () {
   const headline = (n) => (n === 0 ? "六步都沒中" : n === 6 ? "六步全中" : `六步中了${"零一兩三四五"[n]}步`);
   const cardLabel = (d) => `${TAROT_DECK.find((c) => c.caseId === d.id).name}・${d.face === "upright" ? "正位" : "逆位"}`;
   const dots = (n) => [0, 1].map((i) => `<i class="${i < n ? "is-hit" : ""}"></i>`).join("");
+  const art = (d) => WoodcutArt.render(d.id, d.won ? "end" : "step2", { tall: true }) || "";
+  const place = (d) => NINE_CASES[d.id].place;
+  const seal = () => `<b class="ed-seal ${total() < 4 ? "is-hollow" : ""}">${total() === 6 ? "全中" : total() === 0 ? "沒中" : `${"零一兩三四五"[total()]}步`}</b>`;
+  function frontPage(day) {
+    // 頭條給猜得最好的那一案；同分取最後解的
+    const lead = [...run.done].reverse().sort((a, b) => b.score - a.score)[0];
+    const rest = run.done.filter((d) => d !== lead);
+    return `<div class="edition"><header><b>達爾文號外</b><span>${day}　最佳 ${best()}／6</span></header>
+      <div class="ed-lead"><span class="ed-art">${art(lead)}</span>${seal()}</div>
+      <h2>${lead.title}</h2><small>${place(lead)}・${lead.stamp}</small><p class="ed-text">${lead.text}</p>
+      <div class="ed-cols">${rest.map((d) => `<article><span class="ed-art">${art(d)}</span><h3>${d.title}</h3><small>${place(d).split("・").pop()}・${d.stamp.replace("正式", "")}</small></article>`).join("")}</div></div>`;
+  }
   function showEdition() {
     const now = new Date();
     SoundFX.playStamp(total() >= 4 ? "winner" : "honorable");
     view.innerHTML = `
-      <div class="edition">
-        <header><b>號外</b><span>${now.getMonth() + 1} 月 ${now.getDate()} 日</span></header>
-        <h2>${headline(total())}</h2>
-        ${run.done.map((d) => `<article><span class="ed-art">${WoodcutArt.render(d.id, d.won ? "end" : "step2", { tall: true }) || ""}</span><div><small>${cardLabel(d)}</small><h3>${d.title}</h3><p>${d.stamp}<span class="ed-dots" role="img" aria-label="${d.score}／2">${dots(d.score)}</span></p></div></article>`).join("")}
-        <footer>最佳 ${best()}／6</footer>
-      </div>
-      <button type="button" class="primary-btn" data-act="again">再來一局</button>
-      <div class="rd-foot"><button type="button" data-act="almanac">牌冊</button><button type="button" data-act="share">分享</button></div>`;
+      ${frontPage(`${now.getMonth() + 1} 月 ${now.getDate()} 日`)}
+      <div class="ed-desk">
+        <button type="button" class="ed-book" data-act="almanac"><b>牌冊</b></button>
+        <button type="button" class="ed-again" data-act="again">${`<i>${TarotArt.getCardBackSVG("")}</i>`.repeat(3)}<b>再來一局</b></button>
+        <button type="button" class="ed-clip" data-act="share"><b>分享</b></button>
+      </div>`;
     view.scrollTop = 0;
     switchView("edition");
   }
@@ -198,7 +208,7 @@ const Run = (function () {
       renderHome(true);
       playDeal();
     } else if (el.dataset.act === "almanac") renderAlmanacBook();
-    else Daily.shareOut(shareText(), el);
+    else Daily.shareOut(shareText(), el.querySelector("b"));
   });
 
   return { active, adopt, begin, next, paintEnding, paintHome, paintProphecy, played, record, restore, shareText };

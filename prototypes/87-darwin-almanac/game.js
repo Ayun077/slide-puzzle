@@ -1227,7 +1227,7 @@ function showNineEnding(fresh = false) {
   renderHistoryHead();
   setNineEndingUI(!won);
   Lore.paintEnding();
-  if (fresh) Run.record({ caseId, face, hits, won, survived, title: ending.title, stamp: dom.endingStamp.textContent });
+  if (fresh) Run.record({ caseId, face, hits, won, survived, title: ending.title, text: ending.text, stamp: dom.endingStamp.textContent });
   Run.paintEnding();
   dom.endingUndoBtn.classList.add("hidden");
 
