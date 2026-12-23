@@ -28,7 +28,7 @@ def tone(im,W,H,small,mask=None,th=1.68,bl=1.06):
 # 小牌的裁切起點（0＝貼上緣，1＝貼下緣），順序是王牌、二～十、侍者、騎士、皇后、國王
 MINOR={'wands':[.15,.35,.3,.3,.6,.35,.6,.4,.5,.4,.3,.4,.45,.4],'cups':[.45,.1,.15,.75,.8,.5,.1,.6,.3,.35,.4,.35,.4,.4],
 'swords':[.12,.3,.3,.6,.5,.4,.3,.45,.35,.7,.3,.3,.3,.3],'pentacles':[.3,.3,.5,.4,.4,.3,.5,.5,.5,.5,.2,.3,.5,.4]}
-MTH={**{k:1.95 for k in 'wands09 wands11 wands13 wands14 cups06 cups11 swords02 swords05 swords06 swords07 swords09 swords11 swords14 pentacles05 pentacles07'.split()},'swords10':1.4,'wands12':1.4}
+MTH={**{k:1.95 for k in 'wands09 wands11 wands13 wands14 cups06 cups11 swords02 swords05 swords06 swords07 swords09 swords11 swords14 pentacles05 pentacles07'.split()},'swords10':1.4,'wands12':1.4,'wands14':2.5}
 MBL={'wands11':.94,'wands13':.94,'pentacles02':.94} # 天空掃描偏灰，藍色門檻放寬
 # 用法：大牌 python tarot-woodcut.py 0|1|2（分三份跑）；小牌 python tarot-woodcut.py wands
 if sys.argv[1] in MINOR:

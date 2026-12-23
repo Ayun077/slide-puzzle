@@ -135,7 +135,7 @@ const Run = (function () {
 
   function blockArt(id) {
     const card = TAROT_DECK.find((c) => c.caseId === id);
-    return TarotArt.getUncutBlockSVG(card.suit, getSuitCards(card.suit).indexOf(card), rankText(card.roman, true));
+    return TarotArt.getOriginalArt(card.suit, getSuitCards(card.suit).indexOf(card));
   }
 
   bottomBtn.addEventListener("click", () => {

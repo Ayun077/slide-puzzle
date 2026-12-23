@@ -22,15 +22,18 @@ const Lore = (function () {
     if (!zh() || !Run.fresh() || state.activeView !== "home" || (test !== "jump" && (state.unlocked.size < 3 || Math.random() > 0.25))) return;
     const id = unseen(state.drawnCaseIds);
     if (!id) return;
+    // 正面朝上落下，正逆位在這時就決定，看到的跟拿到的才一樣
+    const face = dealFace(id);
+    const info = TAROT_DECK.find((d) => d.caseId === id);
     const card = document.createElement("button");
     card.type = "button";
-    card.className = "jumper";
-    card.setAttribute("aria-label", "掉出來的牌");
-    card.innerHTML = TarotArt.getCardBackSVG("");
+    card.className = `jumper ${face === "reversed" ? "is-reversed" : ""}`;
+    card.setAttribute("aria-label", `掉出來的牌：${info.name}・${face === "reversed" ? "逆位" : "正位"}`);
+    card.innerHTML = TarotArt.getOriginalArt(info.suit, getSuitCards(info.suit).indexOf(info));
     card.addEventListener("click", () => {
       state.drawnCaseIds[1] = id;
-      state.drawFaces[id] = dealFace(id);
-      Run.replace(1, id, state.drawFaces[id]);
+      state.drawFaces[id] = face;
+      Run.replace(1, id, face);
       renderHome(false);
       requestAnimationFrame(() => pickDrawCard(id));
     });
@@ -79,7 +82,7 @@ const Lore = (function () {
     const i = getSuitCards(card.suit).indexOf(card);
     SoundFX.playCardFlip();
     openSlip({
-      art: `<i class="${face === "reversed" ? "is-reversed" : ""}">${TarotArt.getUncutBlockSVG(card.suit, i, rankText(card.roman, true))}</i>`,
+      art: `<i class="${face === "reversed" ? "is-reversed" : ""}">${TarotArt.getOriginalArt(card.suit, i)}</i>`,
       title: `${card.name}・${face === "reversed" ? "逆位" : "正位"}`,
       text: faceProphecy(c, face),
       action: "就玩這張",
