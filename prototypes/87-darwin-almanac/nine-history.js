@@ -5,7 +5,7 @@ Object.assign(NINE_CASES, {
     truth: [0, 0],
     upright: {
       prophecy: "放心不下的東西，交給別人保管。",
-      truthEnding: { title: "看懂了", text: "你示範了一次。這次大家都看懂了。" },
+      truthEnding: { title: "看懂了", text: "你隨手拿了一把，從口袋拔出來，扣下去。你拿到的是自己那把。這次大家都看懂了。" },
     },
     steps: {
       step1: {
@@ -27,10 +27,10 @@ Object.assign(NINE_CASES, {
       [
         null,
         { title: "再比一次", text: "你用手指比，同事說看不清楚。你拿起槍再比一次，拿的是自己那把。" },
-        { title: "換人", text: "同事學得很認真，槍口對著你。你說沒關係，扣下去看看。" },
+        { title: "換人", text: "同事學得很認真，槍口對著你。他拿的是還有子彈的那把。你說沒關係，扣下去看看。" },
       ],
       [
-        { title: "明天", text: "明天開庭前就會退掉。現在是今天晚上。" },
+        { title: "明天", text: "子彈要等明天開庭前才退。現在是今天晚上，你隨手拿到的，剛好是自己那把。" },
         { title: "第三遍", text: "你比到第三遍，同事還是不懂。你嘆了一口氣，拿起比較近的那把槍。" },
         { title: "入戲", text: "同事演死者，你在旁邊遞槍給他。他太入戲，接過去就扣了。" },
       ],
@@ -46,7 +46,7 @@ Object.assign(NINE_CASES, {
     truth: [0, 0],
     upright: {
       prophecy: "站在後面的將軍，才看得到明天。",
-      truthEnding: { title: "沒有笑", text: "你說完，士兵都笑了。遠處的人沒聽見，所以沒有笑。" },
+      truthEnding: { title: "沒有笑", text: "你走過去喬隊伍，笑他們太膽小，士兵都笑了。遠處的人沒聽見，所以又開了一槍。" },
     },
     steps: {
       step1: {
@@ -76,7 +76,7 @@ Object.assign(NINE_CASES, {
         { title: "第三圈", text: "你騎馬繞著大砲喊，大家都躲好了。繞到第三圈，對面也算好了。" },
       ],
       [
-        { title: "請你過去看", text: "副官排好了隊伍，請你過去看。你一路笑他剛才縮頭，自己沒有縮。" },
+        { title: "請你過去看", text: "副官排好了隊伍，請你過去看。你站在砲旁邊笑大家縮頭，只有你沒有縮。" },
         { title: "地圖反了", text: "副官把地圖拿反了，你走過去幫他轉正，順便解釋那個咻。講到一半，這次沒有咻。" },
         { title: "曬衣服", alive: true, text: "隊伍躲到砲後面排好了。你在後面看不到，以為他們跑了，派人找了一下午。" },
       ],
@@ -87,7 +87,7 @@ Object.assign(NINE_CASES, {
     truth: [0, 0],
     upright: {
       prophecy: "今天飛不成，天空也還在。",
-      truthEnding: { title: "很順", text: "起飛很順。上面那顆很輕，下面那盆火很熱。" },
+      truthEnding: { title: "很順", text: "起飛很順。上面那顆裝滿氫氣，下面放著一盆火。飛到一半，火碰到了上面那顆。" },
     },
     steps: {
       step1: {

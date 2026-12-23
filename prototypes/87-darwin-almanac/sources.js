@@ -33,6 +33,12 @@ const CASE_SOURCES = {
   p06_chimney_burglar: "similar", // 2021 紐澤西 Galloway，卡在餐廳屋頂抽風口（ABC7、6abc）
   p08_scrap_boat: "similar", // 2011 密蘇里 Niangua 河，超載翻船四死（Missourinet）；沒找到載廢鐵的
   p13_train_jump_fare: "similar", // 2005 巴基斯坦躲查票員（Dawn）；2019 埃及為躲罰款跳車（The National）
+  p02_atm_drag: "similar", // 美國多起用車拖提款機（田納西一件卡在車底，ATM Marketplace）；沒找到有人死亡
+  p03_vacuum_gas: "similar", // 2012 瑞典 Örnsköldsvik（The Local）；2022 威斯康辛 Janesville 燒傷（Firehouse）
+  p10_tank_valve: "similar", // 華盛頓州回收廠氯氣鋼瓶，一死（NIOSH、PubMed 29645284）；沒找到偷閥門的
+  p11_gas_bag: "similar", // 2018 華盛頓州 Moses Lake，後座垃圾桶裝油，點菸燒傷（Spokesman-Review、HeraldNet）
+  p14_tide_park: "similar", // 聖地牙哥 Mission Bay，睡在車裡被淹，平安（Fox News）
+  p16_safe_bed: "similar", // 佛蒙特，用切割火焰開舊保險箱，裡面的 M-80 爆炸，一死
   storm_ritual: "similar", // 2010 哥倫比亞，山頂祈禱遭雷擊，三死一百多傷（Colombia Reports）
   gas_station: "similar", // 2011 田納西，用打火機照溶劑桶（STI/SPFA 事故彙整）；用打火機看油箱的多半是燒傷
   downed_powerline: "similar", // 2025 匹茲堡，貨車被電線壓到，拿棍子去移（WVVA）

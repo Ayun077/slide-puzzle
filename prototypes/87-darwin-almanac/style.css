@@ -2380,6 +2380,11 @@ body {
 .ending-sheet .rubber-stamp:is(.cat-winner, .cat-legend) { background: var(--wc-vermilion) !important; color: var(--wc-paper); border-color: var(--wc-paper) !important; }
 .ending-sheet .ending-title { color: #1b140e; font-size: 31px; font-weight: 900; line-height: 1.25; margin: 8px 0 6px; }
 .ending-sheet .ending-outcome { color: #1b140e; font-size: 17px; line-height: 1.65; margin-bottom: 10px; text-wrap: pretty; }
+/* 玩家選的兩步：手寫筆記的樣子，前面是紅色的一、二 */
+.ending-sheet .ending-picks { list-style: none; counter-reset: pick; margin: 0 0 7px; padding: 0; color: #5b4a37; font-size: 15px; line-height: 1.55; }
+.ending-sheet .ending-picks:empty { display: none; }
+.ending-sheet .ending-picks li { counter-increment: pick; display: flex; gap: 8px; }
+.ending-sheet .ending-picks li::before { content: counter(pick, cjk-decimal); flex: none; color: var(--wc-vermilion); font-weight: 900; }
 .ending-sheet .sync-banner { margin: 0; padding: 8px 0 0; background: none; border: 0 !important; border-top: 1px solid #1b140e !important; box-shadow: none !important; text-align: center; }
 .ending-sheet .sync-banner:has(.sync-label:empty):has(.sync-note:empty):not(.has-faces) { display: none; }
 .ending-sheet .sync-label { color: #1b140e !important; }
@@ -2397,7 +2402,7 @@ body {
 #endingView .history-box { margin: 8px 0 0; padding: 0; border-top: 1px solid #1b140e !important; }
 .ending-sheet .history-box :is(summary, summary *, p) { color: #1b140e; }
 .ending-sheet details.history-box > summary .history-year::after { color: var(--wc-vermilion); }
-#endingView .ending-sheet:has(.history-box[open]) > :is(.ending-outcome, .sync-banner) { display: none; }
+#endingView .ending-sheet:has(.history-box[open]) > :is(.ending-picks, .ending-outcome, .sync-banner) { display: none; }
 #endingView .ending-actions { margin-top: auto; gap: 4px; }
 #endingView .ending-sub-actions .secondary-btn { padding: 0 2px; border: 0 !important; background: none; box-shadow: none; white-space: nowrap; font-size: 15px; }
 html[lang="en"] .ending-sheet .ending-title { font-size: 26px; }
@@ -2412,6 +2417,7 @@ html[lang="en"] .ending-sheet .ending-outcome { font-size: 15.5px; line-height: 
   .ending-sheet .ending-title, html[lang] .ending-sheet .ending-title { font-size: 24px; }
   .ending-sheet .ending-outcome { font-size: 15px; line-height: 1.5; margin-bottom: 6px; }
   .ending-sheet .sync-note { font-size: 14px; }
+  .ending-sheet .ending-picks { margin-bottom: 4px; font-size: 13.5px; line-height: 1.45; }
 }
 @media (max-height: 600px) { .ending-sheet .has-faces .face-art { width: 32px; height: 40px; margin: 0 auto; } .ending-sheet .has-faces .face-name { display: none; } #endingView .ending-sheet .ending-plate-wrap { flex-basis: 72px; margin-bottom: 8px; } }
 
