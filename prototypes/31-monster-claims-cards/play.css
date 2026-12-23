@@ -105,6 +105,4 @@ html .app #traySummary { display: none; }
 .peek { position: absolute; right: -30px; bottom: 4px; width: 104px; height: 104px; transform: rotate(-14deg); animation: peekIn .45s .7s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 .peek svg { display: block; width: 100%; height: 100%; }
 @keyframes peekIn { from { transform: translateX(110px) rotate(10deg); } }
-.peek.joy svg { animation: pokeHop .4s cubic-bezier(.3, 1.5, .5, 1) 2; transform-origin: 50% 100%; }
-.peek.duck svg { transform: translate(8px, 14px) scale(.9); transition: transform .18s; }
-@media (prefers-reduced-motion: reduce) { .poke-say, .avatar.poke-hop svg, .avatar.poke-shake svg, .peek, .peek.joy svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .poke-say, .avatar.poke-hop svg, .avatar.poke-shake svg, .peek { animation: none; } }

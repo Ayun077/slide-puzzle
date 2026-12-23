@@ -2957,7 +2957,7 @@ function choose(side, stampPt = null) {
   } else if (special) {
     opt = effective(card, side);
     if (item.kind === 'chat') { stampKind = opt.like ? 'ok' : 'neutral'; SFX.tick(); chatDone(item, side); (opt.like || []).forEach(k => bond(k, 1)); }
-    else { stampKind = stampCard(opt, null, stampPt); SFX.stamp(stampKind); peekReact(stampKind); }
+    else { stampKind = stampCard(opt, null, stampPt); SFX.stamp(stampKind); }
     const mood = item.kind === 'chat' ? (opt.like ? 'happy' : 'nervous') : reactMood(card, stampKind, opt.fx);
     if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
     changeMeters(opt.fx, null);
@@ -2993,7 +2993,6 @@ function choose(side, stampPt = null) {
       if (hasRelic('vipBell')) bonus.g += 1;
       opt = { fx: { ...bonus }, stamp: 'ok' };
       stampKind = stampCard({ stamp: 'ok' }, T('識破詐保！'), stampPt);
-      peekReact('fraud');
       SFX.stamp('fraud');
       const extraTag = item.vip ? T('・VIP加碼+1G') : '';
       storyHtml = item.imp ? T('「{0}本尊剛剛才來過。」對方的面具掉了，底下是別人。', WHO[card.whoKey].name) : card.caught || '';
@@ -3007,7 +3006,6 @@ function choose(side, stampPt = null) {
       const dm = state.dailyMod && state.dailyMod.fx;
       opt = { fx: { c: (dm && dm.misjudgeC) || -1 }, stamp: 'deny' };
       stampKind = stampCard({ stamp: 'deny' }, T('誤判客訴'));
-      peekReact('deny');
       SFX.stamp('deny');
       storyHtml = T('「我明明有保單！」對方氣得掏出保單拍在桌上，憤而退保。');
     }
@@ -3043,7 +3041,6 @@ function choose(side, stampPt = null) {
 
     stampKind = stampCard(opt, null, stampPt);
     SFX.stamp(stampKind);
-    peekReact(opt.viaClause ? 'clause' : stampKind !== 'neutral' ? stampKind : opt.fx.c < 0 ? 'deny' : opt.fx.c > 0 ? 'ok' : '');
     if (desk3d()) desk3d().flashLed(stampKind);
     if (item.kind === 'rush') {
       document.querySelectorAll('#rushDual .rush-pane').forEach(p => {
@@ -4457,7 +4454,7 @@ function pokeMonster() {
     if (back) el.innerHTML = back;
   }, 1800);
 }
-// 下一位從旁邊探頭，看你怎麼對待前一位。表情只看你做了什麼，不看牠是誰，免得洩漏牠是不是騙子
+// 下一位從旁邊探頭，只探頭、不對你的決定變臉
 function renderPeek() {
   const el = $('peek'), next = state.queue[1];
   el.className = 'peek hidden';
@@ -4465,18 +4462,8 @@ function renderPeek() {
   if (!next || ['rush', 'finale', 'siege'].includes(next.kind) || ['rush', 'finale', 'siege'].includes(state.queue[0].kind)) return;
   const who = next.kind === 'mate' ? (next.v === 'steal' ? 'accountant' : 'intern') : cardOf(next).whoKey;  // 同事卡的台詞會去看下一位，還沒輪到就算會繞圈
   if (!who || who === cardOf(state.queue[0]).whoKey) return;
-  el.dataset.who = who;
   el.innerHTML = avatarSvg(who) || '';
   el.classList.remove('hidden');
-}
-function peekReact(kind) {
-  const el = $('peek'), mood = { ok: 'happy', deny: 'nervous', clause: 'shock', fraud: 'shock' }[kind], no = state.formNo;
-  if (!mood || el.classList.contains('hidden')) return;
-  setTimeout(() => {
-    if (state.formNo !== no || el.classList.contains('hidden')) return;
-    el.innerHTML = avatarSvg(el.dataset.who, mood) || el.innerHTML;
-    el.classList.add(mood === 'happy' ? 'joy' : 'duck');
-  }, 380);
 }
 $('leftBtn').addEventListener('click', e => { e.stopPropagation(); choose('left', cardPointFromEvent(e)); });
 $('rightBtn').addEventListener('click', e => { e.stopPropagation(); choose('right', cardPointFromEvent(e)); });
