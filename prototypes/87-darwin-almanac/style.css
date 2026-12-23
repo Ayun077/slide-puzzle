@@ -640,6 +640,14 @@ body {
 
 /* === 主頁：抽牌（桌面版，2026-12-23 定案） ===
    三張牌疊在木桌上；點一張 → 移到中間放大、牌背圓環慢慢轉 → 翻開；另外兩張退到桌邊 */
+/* 頁首、抽牌、牌冊、結局都在同一張木桌上 */
+.dossier-shell:not(.play-full) .top-bar,
+#homeView,
+#almanacView,
+#endingView {
+  background: #11131a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='430' height='860' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%2305060a' stroke-width='3' d='M104 0V860M218 0V860M326 0V860'/%3E%3Cpath stroke='%231b1e28' stroke-width='1.6' d='M30 0Q22 210 34 430T30 860M64 0Q74 180 60 420T64 860M136 0Q146 240 134 470T136 860M182 0Q172 200 186 440T182 860M250 0Q262 220 248 450T250 860M292 0Q284 190 296 430T292 860M356 0Q346 230 360 460T356 860M398 0Q408 200 394 440T398 860'/%3E%3C/svg%3E") center top / 430px 860px;
+}
+
 #homeView {
   position: relative;
   flex: 1;
@@ -648,7 +656,6 @@ body {
   flex-direction: column;
   overflow: hidden;
   padding: 0 0 14px;
-  background: #11131a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='430' height='860' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%2305060a' stroke-width='3' d='M104 0V860M218 0V860M326 0V860'/%3E%3Cpath stroke='%231b1e28' stroke-width='1.6' d='M30 0Q22 210 34 430T30 860M64 0Q74 180 60 420T64 860M136 0Q146 240 134 470T136 860M182 0Q172 200 186 440T182 860M250 0Q262 220 248 450T250 860M292 0Q284 190 296 430T292 860M356 0Q346 230 360 460T356 860M398 0Q408 200 394 440T398 860'/%3E%3C/svg%3E") center top / 430px 860px;
 }
 
 /* 洗牌＝桌角的一疊牌 */
@@ -2764,16 +2771,6 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 .ending-plate-wrap .rubber-stamp.cat-honorable { background: #8a5a12; }
 .ending-title { font-size: 25px; line-height: 1.35; margin-bottom: 8px; text-wrap: balance; }
 .ending-outcome { font-size: 15px; line-height: 1.75; margin-bottom: 16px; }
-#endingView .sync-banner {
-  background: none;
-  border: 0 !important;
-  border-top: 1px solid var(--wc-line) !important;
-  border-bottom: 1px solid var(--wc-line) !important;
-  box-shadow: none !important;
-  padding: 11px 0;
-  margin-bottom: 16px;
-  text-align: center;
-}
 #endingView .sync-label {
   display: flex;
   align-items: center;
@@ -2793,7 +2790,7 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 #endingView .primary-btn { font-size: 17px; padding: 14px; }
 #endingView .ending-sub-actions { grid-template-columns: repeat(3, 1fr); }
 #endingView .ending-sub-actions .secondary-btn { min-height: 44px; font-size: 13px; }
-#endingView .history-box { border: 0 !important; box-shadow: none !important; background: none; margin: 12px 0 0; padding: 8px 0 0; }
+#endingView .history-box { border: 0 !important; box-shadow: none !important; background: none; }
 .history-science { border-top-style: solid; }
 #endingView .history-box-head > span:first-child { white-space: nowrap; flex: none; }
 #endingView .history-year { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2881,36 +2878,6 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .is-full .choice-row::after { animation: none !important; } }
 
-/* 結局頁一屏放完（2026-12-18）：拿掉外框，版畫吃掉剩下的高度；展開史料時換掉結果與成績，不往下長 */
-#endingView { display: flex; flex-direction: column; padding: 12px 18px 8px; overflow-x: hidden; scrollbar-width: none; }
-#endingView.hidden { display: none; }
-#endingView::-webkit-scrollbar { display: none; }
-#endingView .dossier-card {
-  flex: 1 0 auto; display: flex; flex-direction: column; padding: 0;
-  border: 0 !important; background: none; box-shadow: none !important;
-}
-#endingView .dossier-card > * { flex: none; }
-#endingView .ending-plate-wrap { flex: 1 0 84px; max-height: 300px; margin-bottom: 22px; }
-#endingView .ending-plate { position: absolute; inset: 0; }
-#endingView .ending-plate svg { width: 100%; height: 100%; }
-#endingView .ending-plate.is-card svg { width: auto; height: 100%; }
-#endingView .ending-actions { margin-top: auto; gap: 4px; }
-#endingView .sync-banner { margin-bottom: 14px; }
-#endingView .ending-sub-actions .secondary-btn { padding: 0 2px; border: 0 !important; background: none; box-shadow: none; white-space: nowrap; }
-#endingView .history-box { margin: 0; padding: 4px 0; }
-#endingView .history-box-head { min-height: 32px; }
-#endingView .dossier-card:has(.history-box[open]) > :is(.ending-outcome, .sync-banner) { display: none; }
-@media (max-height: 760px) {
-  #endingView { padding-top: 8px; padding-bottom: 2px; }
-  #endingView .ending-top { margin-bottom: 6px; }
-  #endingView .ending-title { font-size: 22px; line-height: 1.25; margin-bottom: 4px; }
-  #endingView .ending-outcome { font-size: 14.5px; line-height: 1.55; margin-bottom: 9px; }
-  #endingView .sync-banner { padding: 6px 0; margin-bottom: 8px; }
-  #endingView .sync-label { font-size: 16px; }
-  #endingView .sync-note { font-size: 14px; line-height: 1.45; }
-  #endingView .primary-btn { padding: 9px; }
-}
-
 /* 九種走法：沒全中時收起分享與史料，剩兩顆按鈕平分 */
 #endingView .ending-sub-actions.is-two { grid-template-columns: repeat(2, 1fr); }
 
@@ -2926,7 +2893,6 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 .lang-switch .lang-btn:last-child::after { right: -4px; }
 .intro-lang-bar .lang-btn { min-width: 44px; min-height: 28px; }
 @media (min-width: 360px) { .top-actions .lang-btn { min-width: 32px; } }
-#endingView .history-box { padding: 0; }
 /* 矮手機：事件檔案標題列縮一點，熱區用 ::after 補回 44px */
 @media (max-height: 700px) {
   #endingView .history-box-head { position: relative; min-height: 36px; }
@@ -2956,3 +2922,74 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 .tarot-card.is-reversed .tarot-front .tarot-art-box svg { transform: rotate(180deg); }
 @media (max-height: 760px) { .has-faces .face-mini, .has-faces .face-art { width: 42px; } .has-faces .face-art { height: 52px; } #endingView .sync-banner.has-faces { grid-template-columns: 42px 1fr 42px; } }
 @media (prefers-reduced-motion: reduce) { .face-mini.is-new .face-art { animation: none; } }
+
+/* === 結局頁：木刻號外（2026-12-23 定案） ===
+   整個結局印在一張舊報紙上，放在抽牌的那張桌子；一屏放完，版畫吃掉剩下的高度；展開史料時換掉結果與成績，不往下長 */
+#endingView { display: flex; flex-direction: column; padding: 12px 18px 8px; overflow-x: hidden; scrollbar-width: none; }
+#endingView.hidden { display: none; }
+#endingView::-webkit-scrollbar { display: none; }
+#endingView .dossier-card { flex: 1 0 auto; display: flex; flex-direction: column; padding: 0; border: 0 !important; background: none; box-shadow: none !important; }
+.ending-sheet {
+  flex: 1 0 auto; display: flex; flex-direction: column;
+  margin: 4px 2px 18px; padding: 12px 16px 10px;
+  background: var(--wc-paper); color: #1b140e;
+  transform: rotate(-0.7deg); box-shadow: 6px 7px 0 #05060a;
+}
+.ending-sheet > * { flex: none; }
+.ending-sheet .ending-top { justify-content: center; gap: 10px; margin: 0 0 10px; padding: 5px 0; border-top: 3px double #1b140e; border-bottom: 1px solid #1b140e; }
+.ending-sheet .ending-id { color: #1b140e; font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em; }
+.ending-sheet .new-unlock-pill { flex: none; background: var(--wc-vermilion); color: var(--wc-paper); }
+.ending-sheet .ending-plate-wrap { flex: 1 0 84px; max-height: 330px; margin-bottom: 12px; }
+.ending-sheet .ending-plate { position: absolute; inset: 0; border: 2px solid #1b140e; box-shadow: none; }
+.ending-sheet .ending-plate svg { width: 100%; height: 100%; }
+.ending-sheet .ending-plate.is-card svg { width: auto; height: 100%; }
+/* 印章：落選是空心紅印，得主是實心 */
+.ending-sheet .rubber-stamp { right: 6px; bottom: -8px; padding: 5px 12px; font-size: 22px; background: var(--wc-paper) !important; color: var(--wc-vermilion); border: 3px solid var(--wc-vermilion) !important; box-shadow: none; }
+.ending-sheet .rubber-stamp:is(.cat-winner, .cat-legend) { background: var(--wc-vermilion) !important; color: var(--wc-paper); border-color: var(--wc-paper) !important; }
+.ending-sheet .ending-title { color: #1b140e; font-size: 31px; font-weight: 900; line-height: 1.25; margin: 8px 0 6px; }
+.ending-sheet .ending-outcome { color: #1b140e; font-size: 17px; line-height: 1.65; margin-bottom: 10px; text-wrap: pretty; }
+.ending-sheet .sync-banner { margin: 0; padding: 8px 0 0; background: none; border: 0 !important; border-top: 1px solid #1b140e !important; box-shadow: none !important; text-align: center; }
+.ending-sheet .sync-banner:has(.sync-label:empty):has(.sync-note:empty):not(.has-faces) { display: none; }
+.ending-sheet .sync-label { color: #1b140e !important; }
+.ending-sheet .sync-label:empty { display: none !important; }
+.ending-sheet .sync-note { color: #5b4a37; font-size: 15px; }
+.ending-sheet .tally { border-color: #1b140e; }
+.ending-sheet .tally.is-hit { background: #1b140e; }
+.ending-sheet .tally.is-hit::after { border-color: var(--wc-paper); }
+.ending-sheet .tally.is-miss { border-color: var(--wc-vermilion); }
+.ending-sheet .tally.is-miss::before, .ending-sheet .tally.is-miss::after { background: var(--wc-vermilion); }
+.ending-sheet .has-faces .sync-note { grid-area: 1 / 2 / 3; align-self: center; }
+.ending-sheet .face-name, .ending-sheet .face-mini.is-got .face-name { color: #5b4a37; }
+.ending-sheet .face-art { border-color: #1b140e; }
+.ending-sheet .face-mini.is-got .face-art { border-color: var(--wc-vermilion); }
+#endingView .history-box { margin: 8px 0 0; padding: 0; border-top: 1px solid #1b140e !important; }
+.ending-sheet .history-box :is(summary, summary *, p) { color: #1b140e; }
+.ending-sheet details.history-box > summary .history-year::after { color: var(--wc-vermilion); }
+#endingView .ending-sheet:has(.history-box[open]) > :is(.ending-outcome, .sync-banner) { display: none; }
+#endingView .ending-actions { margin-top: auto; gap: 4px; }
+#endingView .ending-sub-actions .secondary-btn { padding: 0 2px; border: 0 !important; background: none; box-shadow: none; white-space: nowrap; font-size: 15px; }
+html[lang="en"] .ending-sheet .ending-title { font-size: 26px; }
+html[lang="en"] .ending-sheet .ending-outcome { font-size: 15.5px; line-height: 1.5; }
+@media (max-height: 760px) {
+  #endingView { padding-top: 8px; padding-bottom: 2px; }
+  #endingView .primary-btn { padding: 9px; }
+}
+@media (max-height: 700px) {
+  .ending-sheet { padding: 8px 14px 6px; margin-bottom: 14px; }
+  .ending-sheet .ending-top { margin-bottom: 7px; padding: 3px 0; }
+  .ending-sheet .ending-title, html[lang] .ending-sheet .ending-title { font-size: 24px; }
+  .ending-sheet .ending-outcome { font-size: 15px; line-height: 1.5; margin-bottom: 6px; }
+  .ending-sheet .sync-note { font-size: 14px; }
+}
+
+/* 頁首（2026-12-23）：沒有框，字直接放在木桌上；目前語言用紅線標。答題頁的紙籤版另外寫在 .play-full */
+.dossier-shell:not(.play-full) .top-bar { border-bottom: 0; }
+.dossier-shell:not(.play-full) .top-bar :is(.lang-switch, .pill-btn, .icon-btn) { border: 0 !important; background: none; box-shadow: none; }
+.dossier-shell:not(.play-full) .top-actions { gap: 12px; }
+.dossier-shell:not(.play-full) .top-bar .lang-switch { padding: 0; }
+.dossier-shell:not(.play-full) .top-bar .lang-btn { padding: 4px 5px; font-family: var(--serif); font-size: 13px; color: #a9a291; }
+.dossier-shell:not(.play-full) .top-bar .lang-btn.active { background: none; color: var(--wc-paper); box-shadow: inset 0 -2px 0 #c0402c; }
+.dossier-shell:not(.play-full) .top-bar .pill-btn { padding: 4px 0; font-family: var(--serif); font-size: 14px; color: var(--wc-paper); }
+.dossier-shell:not(.play-full) .top-bar .icon-btn { width: 24px; color: var(--wc-paper); }
+.dossier-shell:not(.play-full) .top-bar :is(.pill-btn, .icon-btn) svg { width: 17px; height: 17px; }
+html[lang="en"] .dossier-shell .top-bar .brand-title { font-size: 13.5px; letter-spacing: 0; }

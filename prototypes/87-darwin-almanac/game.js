@@ -1245,9 +1245,9 @@ function showNineEnding(fresh = false) {
   dom.endingTitle.textContent = ending.title;
   dom.endingOutcome.textContent = ending.text;
 
-  // 只報總數，不說是哪一步
+  // 底下那句話就是成績，只報總數、不說是哪一步；數字不另外寫
   dom.syncBanner.className = `sync-banner sync-${won ? "match" : hits ? "safer" : "worse"}`;
-  dom.syncLabel.textContent = `${hits}／2`;
+  dom.syncLabel.textContent = "";
   dom.syncNote.textContent = won ? closingLine(real) : NINE_NOTES[hits];
   clearFaces();
   if (faces) {

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=25" />
+  <link rel="stylesheet" href="./style.css?v=26" />
 </head>
 <body>
   <div class="desk-bg">
@@ -150,22 +150,33 @@
       <!-- 3. 結案證書與真實歷史檔案 -->
       <section class="view-section hidden" id="endingView">
         <div class="dossier-card" id="endingDossierCard">
-          <div class="ending-top">
-            <span class="ending-id" id="endingIdLabel"></span>
-            <span class="new-unlock-pill hidden" id="newUnlockPill"></span>
-          </div>
+          <div class="ending-sheet">
+            <div class="ending-top">
+              <span class="ending-id" id="endingIdLabel"></span>
+              <span class="new-unlock-pill hidden" id="newUnlockPill"></span>
+            </div>
 
-          <div class="ending-plate-wrap">
-            <div class="ending-plate" id="endingPlate"></div>
-            <div class="rubber-stamp" id="endingStamp"></div>
-          </div>
+            <div class="ending-plate-wrap">
+              <div class="ending-plate" id="endingPlate"></div>
+              <div class="rubber-stamp" id="endingStamp"></div>
+            </div>
 
-          <h2 class="ending-title" id="endingTitle"></h2>
-          <p class="ending-outcome" id="endingOutcome"></p>
+            <h2 class="ending-title" id="endingTitle"></h2>
+            <p class="ending-outcome" id="endingOutcome"></p>
 
-          <div class="sync-banner" id="syncBanner">
-            <div class="sync-label" id="syncLabel"></div>
-            <p class="sync-note" id="syncNote"></p>
+            <div class="sync-banner" id="syncBanner">
+              <div class="sync-label" id="syncLabel"></div>
+              <p class="sync-note" id="syncNote"></p>
+            </div>
+
+            <details class="history-box" id="historyBox">
+              <summary class="history-box-head">
+                <span></span>
+                <span class="history-year" id="historyYear"></span>
+              </summary>
+              <p class="history-fact" id="historyFact"></p>
+              <p class="history-science" id="historyScience"></p>
+            </details>
           </div>
 
           <div class="ending-actions">
@@ -177,15 +188,6 @@
               <button class="secondary-btn" id="endingShareBtn" type="button"></button>
             </div>
           </div>
-
-          <details class="history-box" id="historyBox">
-            <summary class="history-box-head">
-              <span></span>
-              <span class="history-year" id="historyYear"></span>
-            </summary>
-            <p class="history-fact" id="historyFact"></p>
-            <p class="history-science" id="historyScience"></p>
-          </details>
         </div>
       </section>
 
@@ -256,6 +258,6 @@
   <script src="./nine-swords.js?v=1"></script>
   <script src="./nine-others.js?v=3"></script>
   <script src="./nine-wands.js?v=2"></script>
-  <script src="./game.js?v=32"></script>
+  <script src="./game.js?v=33"></script>
 </body>
 </html>
