@@ -146,10 +146,12 @@ const Run = (function () {
     if (!mine) {
       if (plainHome !== null) homeLabel().innerHTML = plainHome;
       plainHome = null;
+      homeLabel().classList.remove("is-paper");
       return;
     }
     if (plainHome === null) plainHome = homeLabel().innerHTML;
-    homeLabel().textContent = finished() ? "看今天的號外" : `下一張　${run.done.length}／3`;
+    homeLabel().innerHTML = deckHtml(finished() ? "看今天的號外" : `下一張　${run.done.length}／3`);
+    homeLabel().classList.toggle("is-paper", finished());
   }
   // 結局頁主按鈕；不是這一局的案子就照平常
   function next() {
@@ -186,7 +188,7 @@ const Run = (function () {
       ${frontPage(`${now.getMonth() + 1} 月 ${now.getDate()} 日`)}
       <div class="ed-desk">
         <button type="button" class="ed-book" data-act="almanac"><b>牌冊</b></button>
-        <button type="button" class="ed-again" data-act="again">${`<i>${TarotArt.getCardBackSVG("")}</i>`.repeat(3)}<b>再來一局</b></button>
+        <button type="button" class="deck-btn" data-act="again">${deckHtml("再來一局")}</button>
         <button type="button" class="ed-clip" data-act="share"><b>分享</b></button>
       </div>`;
     view.scrollTop = 0;

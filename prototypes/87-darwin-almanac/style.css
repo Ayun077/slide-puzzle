@@ -2677,14 +2677,41 @@ html:is([lang="en"], [lang="ja"]) .big-play { letter-spacing: 0.05em; text-inden
 .ed-desk .ed-clip { background: var(--wc-paper); color: #1b140e; clip-path: polygon(0 0, 74% 0, 100% 20%, 100% 100%, 0 100%); transform: rotate(5deg); }
 .ed-clip::before { content: ""; position: absolute; top: 0; right: 0; width: 26%; height: 20%; background: #b9ab8a; clip-path: polygon(0 0, 100% 100%, 0 100%); }
 .ed-clip::after { content: ""; position: absolute; inset: 9px 7px 7px; border: solid #1b140e; border-width: 0 0 1px 1px; opacity: 0.5; }
-.ed-desk .ed-again { height: 98px; overflow: hidden; background: none; }
-.ed-again i { position: absolute; left: 50%; top: 12px; width: 92px; height: 138px; margin-left: -46px; border: 2px solid var(--accent); background: #0b0e18; box-shadow: 0 0 0 2px #05060a; overflow: hidden; transform-origin: 50% 130%; transition: transform 0.25s ease-out; }
-.ed-again i svg { display: block; width: 100%; height: 100%; }
-.ed-again i:nth-child(1) { transform: rotate(-14deg); }
-.ed-again i:nth-child(2) { transform: rotate(14deg); }
-.ed-again b { position: absolute; left: 50%; bottom: 14px; padding: 7px 18px 8px; border: 2px solid #1b140e; background: var(--wc-paper); color: #1b140e; font-size: 21px; font-weight: 900; line-height: 1.2; letter-spacing: 0.08em; white-space: nowrap; box-shadow: 3px 3px 0 #05060a; transform: translateX(-50%) rotate(-1.5deg); }
-.ed-again:is(:hover, :active) i:nth-child(1) { transform: translateY(-4px) rotate(-19deg); }
-.ed-again:is(:hover, :active) i:nth-child(2) { transform: translateY(-4px) rotate(19deg); }
-.ed-again:is(:hover, :active) i:nth-child(3) { transform: translateY(-8px); }
-@media (max-height: 600px) { .edition header { font-size: 12.5px; } .edition header b { font-size: 16px; } #editionView { padding-top: 6px; gap: 4px; } #editionView .edition { padding: 6px 12px 4px; } #editionView .edition h2 { margin: 5px 62px 0 0; font-size: 21px; } .ed-text { margin: 4px 0 6px; font-size: 14px; line-height: 1.45; } .ed-cols { padding: 6px 0 2px; } .ed-cols h3 { font-size: 15.5px; } .ed-seal { width: 72px; height: 72px; font-size: 25px; } .ed-lead { flex-basis: 84px; min-height: 84px; margin-top: 6px; } .ed-cols { gap: 14px; } .ed-cols .ed-art { height: 48px; } .ed-cols small { font-size: 12px; white-space: nowrap; } .ed-desk, .ed-desk .ed-again { height: 82px; } .ed-book, .ed-clip { height: 62px; } .ed-again b { font-size: 19px; bottom: 10px; } }
-@media (prefers-reduced-motion: reduce) { .is-run .tarot-front .tarot-inner { transition: none; } .run-bottom { animation: none; } .ed-again i { transition: none; } }
+.ed-desk .deck-btn { height: 98px; overflow: hidden; background: none; }
+.deck-btn i { position: absolute; left: 50%; top: 12px; width: 92px; height: 138px; margin-left: -46px; border: 2px solid var(--accent); background: #0b0e18; box-shadow: 0 0 0 2px #05060a; overflow: hidden; transform-origin: 50% 130%; transition: transform 0.25s ease-out; }
+.deck-btn i svg { display: block; width: 100%; height: 100%; }
+.deck-btn i:nth-child(1) { transform: rotate(-14deg); }
+.deck-btn i:nth-child(2) { transform: rotate(14deg); }
+.deck-btn b { position: absolute; left: 50%; bottom: 14px; padding: 7px 18px 8px; border: 2px solid #1b140e; background: var(--wc-paper); color: #1b140e; font-size: 21px; font-weight: 900; line-height: 1.2; letter-spacing: 0.08em; white-space: nowrap; box-shadow: 3px 3px 0 #05060a; transform: translateX(-50%) rotate(-1.5deg); }
+.deck-btn:is(:hover, :active) i:nth-child(1) { transform: translateY(-4px) rotate(-19deg); }
+.deck-btn:is(:hover, :active) i:nth-child(2) { transform: translateY(-4px) rotate(19deg); }
+.deck-btn:is(:hover, :active) i:nth-child(3) { transform: translateY(-8px); }
+@media (max-height: 600px) { .edition header { font-size: 12.5px; } .edition header b { font-size: 16px; } #editionView { padding-top: 6px; gap: 4px; } #editionView .edition { padding: 6px 12px 4px; } #editionView .edition h2 { margin: 5px 62px 0 0; font-size: 21px; } .ed-text { margin: 4px 0 6px; font-size: 14px; line-height: 1.45; } .ed-cols { padding: 6px 0 2px; } .ed-cols h3 { font-size: 15.5px; } .ed-seal { width: 72px; height: 72px; font-size: 25px; } .ed-lead { flex-basis: 84px; min-height: 84px; margin-top: 6px; } .ed-cols { gap: 14px; } .ed-cols .ed-art { height: 48px; } .ed-cols small { font-size: 12px; white-space: nowrap; } .ed-desk, .ed-desk .deck-btn { height: 82px; } .ed-book, .ed-clip { height: 62px; } .deck-btn b { font-size: 19px; bottom: 10px; } }
+@media (prefers-reduced-motion: reduce) { .is-run .tarot-front .tarot-inner { transition: none; } .run-bottom { animation: none; } .deck-btn i { transition: none; } }
+
+/* === 入場券：翻開牌之後進場用，按下去票根撕開 === */
+.ticket { display: flex; width: min(100%, 304px); height: 56px; margin: 0 auto; padding: 0; border: 0; background: none; color: #1b140e; font-family: var(--serif); cursor: pointer; transform: rotate(-1deg); filter: drop-shadow(3px 4px 0 #05060a); }
+.ticket span, .ticket i { position: relative; display: grid; place-content: center; height: 100%; background: var(--wc-paper); font-style: normal; font-weight: 900; }
+.ticket span { flex: 1; font-size: 21px; letter-spacing: 0.1em; -webkit-mask: radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px); mask: radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px); }
+.ticket span::before { content: ""; position: absolute; inset: 5px 9px 5px 14px; border: solid #1b140e; border-width: 2px 0; }
+.ticket i { width: 60px; font-size: 23px; background: var(--wc-vermilion); color: var(--wc-paper); border-left: 2px dashed var(--wc-paper); transform-origin: 0 100%; transition: transform 0.14s ease-out; -webkit-mask: radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px); mask: radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px); }
+.ticket:hover i { transform: translateX(3px) rotate(3deg); }
+.ticket:active i { transform: translateX(9px) rotate(11deg); }
+.ticket:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+html[lang="en"] .ticket span { font-size: 18px; }
+@media (max-height: 640px) { .ticket { height: 48px; } .ticket span { font-size: 19px; } }
+
+/* === 結局頁底下：牌從桌子前緣的木板後面抽出來 === */
+#endingView { padding-bottom: 0; }
+#endingView .ending-actions { gap: 0; }
+#endingView .deck-btn { position: relative; width: 236px; height: 66px; margin: 0 auto; padding: 0; border: 0; background: none; font-family: var(--serif); overflow: hidden; cursor: pointer; }
+#endingView .deck-btn b { bottom: 9px; }
+#endingView .deck-btn i { top: 9px; }
+#endingView .deck-btn:focus-visible b { outline: 2px solid var(--accent); outline-offset: 2px; }
+.deck-btn.is-paper i { border-color: #1b140e; background: var(--wc-paper); }
+.deck-btn.is-paper i svg { display: none; }
+.deck-btn.is-paper b { background: var(--wc-vermilion); color: var(--wc-paper); }
+#endingView .ending-sub-actions { position: relative; margin: 0 -18px; padding: 0 12px; border-top: 3px solid #4a3a2b; background: #211912; box-shadow: 0 -3px 0 #05060a; }
+#endingView .ending-sub-actions .secondary-btn { color: #e6dabd; }
+@media (max-height: 600px) { #endingView .deck-btn { height: 56px; } #endingView .deck-btn b { bottom: 6px; padding: 5px 16px 6px; font-size: 19px; } }
+@media (prefers-reduced-motion: reduce) { .ticket i { transition: none; } }
