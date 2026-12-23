@@ -746,7 +746,7 @@ const GOALS = L([
   { id: 'rich', text: '決戰那天，現金至少 7', check: s => s.m.g >= 7 },
   { id: 'clients', text: '決戰那天，保戶至少 8 位', check: s => s.m.c >= 8 },
   { id: 'calm', text: '決戰那天，勇者出動量不超過 3', check: s => s.m.t <= 3 },
-  { id: 'clauses', instant: true, text: '學會 2 條條款，或蓋 1 次藍章', check: s => s.learned.size >= 2 || s.clauseUsedTotal >= 1 },
+  { id: 'clauses', instant: true, text: '蓋 1 次藍章', check: s => s.clauseUsedTotal >= 1 },
   { id: 'frauds', instant: true, text: '識破至少 2 件無保單理賠', check: s => s.fraudsCaught >= 2 },
   { id: 'orders', instant: true, text: '達成至少 2 週的魔王指令', check: s => s.directivesDone >= 2 },
   { id: 'quiet', text: '整局的突襲理賠不超過 4 件', check: s => s.raidsSeen <= 4 },
@@ -1381,6 +1381,24 @@ document.addEventListener('click', e => {
 // office.hook：{ who, s（−1 生氣／1 記得你的好）, label 你當時的回答, lang }；結局時挑一位，下一局第一個上門，辦完就清掉
 const HOOKS = L(window.DESK_HOOKS || { SORE: {}, FOND: {} });
 function note1(who, s, label) { if (CLIENT_POOL.includes(who)) state.says[who] = { s, label, at: state.formNo }; }
+// 結局的後續（HOOKS.NEXT）：office.next 記結局，下一局開工就用掉，當作第一週的新聞，所以第二週自然沒了
+function nextNews(kind) {
+  const x = (HOOKS.NEXT || {})[kind];
+  return x ? { id: `next_${kind}`, kicker: T('上次的後續'), head: x.head, lede: '', body: Object.entries(x.fx).map(([k, v]) => `${HOOKS.NEXT_FX[k]} ${v > 0 ? '↑' : '↓'}`).join('・'), mod: x.fx, pics: [`${x.who}:${x.mood}`], bg: 'castle', cap: '' } : null;
+}
+const isNextNews = n => !!n && n.id.startsWith('next_');
+function takeNext() {
+  const o = loadOffice(), n = nextNews(o.next);
+  if (o.next) { o.next = null; saveOffice(); }
+  return n;
+}
+function leaveNext(kind) {
+  const x = (HOOKS.NEXT || {})[kind];
+  if (!x) return '';
+  loadOffice().next = kind;
+  saveOffice();
+  return `<div class="end-hook end-next">${portrait(x.who, x.mood)}<p><small>${T('下一局第一週')}</small><b>${x.head}</b>${nextNews(kind).body}</p></div>`;
+}
 function leaveHook() {
   const o = loadOffice(), last = o.hookLast || { s: 1 };
   const all = Object.entries(state.says).map(([who, x]) => ({ who, ...x })).filter(x => (x.s < 0 ? HOOKS.SORE : HOOKS.FOND)[x.who]).sort((a, b) => b.at - a.at);
@@ -1519,7 +1537,7 @@ function resumeActiveRun() {
   const rng = makeRng(String(Date.now()));
   const runArcs = raw.runArcIds.map(id => ARCS.find(a => a.id === id)).filter(Boolean);
   const goals = raw.goalIds.map(id => GOALS.find(g => g.id === id)).filter(Boolean);
-  const news = ALL_NEWS.find(n => n.id === raw.newsId) || WEEK_NEWS[0];
+  const news = ALL_NEWS.find(n => n.id === raw.newsId) || nextNews(String(raw.newsId || '').replace(/^next_/, '')) || WEEK_NEWS[0];
   const directive = DIRECTIVES.find(d => d.text === raw.dirText) || DIRECTIVES[0];
   const usedDirectives = (raw.usedDirTexts || []).map(t => DIRECTIVES.find(d => d.text === t)).filter(Boolean);
   const queue = (raw.queue || []).map(decodeQueueItem).filter(Boolean);
@@ -1587,14 +1605,14 @@ function clearToasts() {
   const el = $('toastBanner');
   if (el) { el.className = 'toast-banner hidden'; el.innerHTML = ''; }
 }
-function showToast(tag, title, sub = '', meta = false) {
-  toastQueue.push({ tag, title, sub: meta ? sub : dirOnly(sub) });
+function showToast(tag, title, sub = '', meta = false, ms = 1900) {
+  toastQueue.push({ tag, title, sub: meta ? sub : dirOnly(sub), ms });
   if (!toastTimer) pumpToast();
 }
 function pumpToast() {
   const el = $('toastBanner');
   if (!el || !toastQueue.length) { toastTimer = null; return; }
-  const { tag, title, sub } = toastQueue.shift();
+  const { tag, title, sub, ms } = toastQueue.shift();
   el.innerHTML = `<span class="tb-tag">${tag}</span><div class="tb-title">${title}</div>${sub ? `<div class="tb-sub">${sub}</div>` : ''}`;
   el.className = 'toast-banner';
   toastTimer = setTimeout(() => {
@@ -1603,7 +1621,7 @@ function pumpToast() {
       el.classList.add('hidden');
       pumpToast();
     }, 280);
-  }, 1900);
+  }, ms);
 }
 
 // ---------- 本局委託即時領獎 ----------
@@ -1994,7 +2012,8 @@ function startWeek() {
   bumpSeen('dir', [state.directive.text]);
   const availNews = WEEK_NEWS.filter(n => !state.usedNews.includes(n.id));
   const newsPool = sortLeastSeen(availNews.length ? availNews : WEEK_NEWS, n => n.id, 'news', state.rng);
-  state.news = newsPool[0];
+  const holNews = isNextNews(state.news) && state.holiday && (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).news;
+  state.news = holNews || newsPool[0];
   state.usedNews.push(state.news.id);
   bumpSeen('news', [state.news.id]);
   state.weekStart = { ...state.m };
@@ -2138,9 +2157,10 @@ function startFirstWeekColdOpen() {
   bumpSeen('dir', [state.directive.text]);
   const newsPool = sortLeastSeen(WEEK_NEWS.filter(n => !state.usedNews.includes(n.id)), n => n.id, 'news', state.rng);
   const holNews = state.holiday && (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).news;
-  state.news = holNews || newsPool[0];
+  const nx = state.isFirstRun ? null : takeNext();
+  state.news = nx || holNews || newsPool[0];
   state.usedNews.push(state.news.id);
-  bumpSeen('news', [state.news.id]);
+  if (!nx) bumpSeen('news', [state.news.id]);
   state.weekStart = { ...state.m };
   state.learnedThisWeek = 0;
   state.clauseUsedThisWeek = 0;
@@ -2170,6 +2190,7 @@ function startFirstWeekColdOpen() {
     setMusic('desk');
     renderRelics();
     startDay(true);
+    if (isNextNews(state.news)) showToast(state.news.kicker, state.news.head, `${state.news.body}<br>${T('只到這週五')}`, true, 3600);
     if (!state.isFirstRun) showToast(T('本週指令'), state.directive.text);
   };
   go();
@@ -3555,7 +3576,7 @@ function renderTop() {
   renderCalendar();
   renderMeterText();
   $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
-  $('newsMini').textContent = state.news ? T('本週新聞：{0}', state.news.body) : '';
+  $('newsMini').textContent = state.news ? (isNextNews(state.news) ? `${state.news.kicker}: ${state.news.body}` : T('本週新聞：{0}', state.news.body)) : '';
   const cl = state.learned.size
     ? T('法務藍章：這週剩 {0} 次，已學 {1} 條', state.clauseLeft, state.learned.size)
     : T('法務藍章：尚未學會任何條款');
@@ -3767,7 +3788,7 @@ function ending(kind, sub) {
   if (state.termDone) {
     $('endExtra').insertAdjacentHTML('afterbegin', `<div class="np-unlock">${T('做完第 {0} 任', state.term)}</div>`);
   }
-  if (!state.daily) $('endExtra').insertAdjacentHTML('afterbegin', leaveHook());
+  if (!state.daily) $('endExtra').insertAdjacentHTML('afterbegin', leaveNext(kind) + leaveHook());
   $('againBtn').textContent = chap ? T('看主線第 {0} 章', chap) : state.termDone ? T('續約第 {0} 任', termLog().n) : T('再上一次班');
   $('npStats').innerHTML = `<div>${sub}</div>
     <div>${METER_NAME.g} <b>${g}</b>・${METER_NAME.c} <b>${c}</b>・${METER_NAME.t} <b>${t}</b></div>
