@@ -425,7 +425,7 @@
     },
     glass_window: {
       en: {
-        location: "Canada · Toronto",
+        location: "Canada · Office Tower",
         tarot: {
           prophecy: "\"A truth told too often is no longer heard, even by its teller.\"",
           upright: "Measured Test",
@@ -453,7 +453,7 @@
           "#06": {
             title: "Safe, Boring Tour",
             outcome: "You calmly read the structural pressure ratings while students jot notes. Zero gasps, zero falls from 24 stories up.",
-            sync: { label: "Historical Divergence: Safe Exit", note: "Unlike Garry Hoy in 1993, you kept your body off the glass." },
+            sync: { label: "Historical Divergence: Safe Exit", note: "Unlike the real lawyer in 1993, you kept your body off the glass." },
             fact: "Ordinary tours stick to verbal specs—less dramatic, 100% survivable.",
             science: "Workplace Principle: Spec sheets exist so nobody tests curtain walls with their own ribs."
           },
@@ -461,20 +461,20 @@
             title: "Quit While Ahead",
             outcome: "Your first shoulder-charge bounces harmlessly off the pane. Even though 3 students missed it, you smile and move on to the next room.",
             sync: { label: "Historical Divergence: Timely Stop", note: "You stopped one charge earlier than the real 1993 victim." },
-            fact: "In 1993, Garry Hoy had actually bounced off the window before—stopping after one stunt would have kept it an office anecdote.",
+            fact: "In 1993, the lawyer had actually bounced off the window before—stopping after one stunt would have kept it an office anecdote.",
             science: "Material Fatigue: Passing one impact doesn't guarantee the frame survives a second."
           },
           "#08": {
             title: "Limit of the Frame",
             outcome: "You sprint and slam your shoulder into the glass again. Just as you promised, the pane never breaks—instead, the entire window frame pops out of its mullions, carrying you 24 floors down.",
-            sync: { label: "100% Historical Sync", note: "You repeated Garry Hoy's exact 1993 Toronto decision—charging a second time after surviving the first." },
-            fact: "38-year-old lawyer Garry Hoy threw himself against a 24th-floor window to impress visiting students; the glass stayed intact while the frame gave way.",
+            sync: { label: "100% Historical Sync", note: "You repeated the real 1993 decision—charging a second time after surviving the first." },
+            fact: "A Canadian lawyer threw himself against a 24th-floor window to impress visiting students; the glass stayed intact while the frame gave way.",
             science: "Structural Mechanics: Tempered glass resists distributed wind loads, not a 70 kg sprinting impact against the perimeter gasket."
           }
         }
       },
       ja: {
-        location: "カナダ・トロント",
+        location: "カナダ・オフィスビル",
         tarot: {
           prophecy: "「語りすぎた真実は、語る者の耳にさえ届かなくなる。」",
           upright: "控えめな実演",
@@ -516,7 +516,7 @@
           "#08": {
             title: "窓枠の限界",
             outcome: "助走をつけて再び肩から激突。宣言通りガラスは1ミリも割れなかった——代わりにアルミ枠ごとサッシから外れ、24階下へ墜落した。",
-            sync: { label: "歴史同期率 100%", note: "1993年トロントの当事者と全く同じ「2度目の体当たり」を選択した。" },
+            sync: { label: "歴史同期率 100%", note: "1993年の当事者と全く同じ「2度目の体当たり」を選択した。" },
             fact: "弁護士ギャリー・ホイはガラスが割れないことを証明しようとして枠ごと転落。ガラス自体は割れなかった。",
             science: "構造力学：強化ガラスは面荷重には強いが、枠際の衝撃荷重には弱い。"
           }
