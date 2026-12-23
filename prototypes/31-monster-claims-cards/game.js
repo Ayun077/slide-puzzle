@@ -839,6 +839,7 @@ const friends = () => Object.keys(state.bonds).filter(k => state.bonds[k] > 0 &&
 // 交情可以花：點名冊上有愛心的魔物，請牠幫一次忙。一天一次，用掉一份交情（決戰時就少一位來幫忙）
 const HELP = L((window.DESK_FRIENDS || {}).HELP || {});
 const CHATS = L((window.DESK_FRIENDS || {}).CHATS || []);
+const POKE = L((window.DESK_FRIENDS || {}).POKE || {});
 const SKIP_OK = ['arc', 'raid', 'fraud', 'rare', 'link'];
 function canHelp(k) {
   const h = HELP[k], it = state && state.queue[0];
@@ -2544,6 +2545,8 @@ function showCard() {
     }
   }
   renderQueueSilhouettes();
+  pokeEnd();
+  renderPeek();
 
   const prev = item.kind === 'arc' && state.arcs[item.arc.id].prev;
   $('cardPrev').classList.toggle('hidden', !prev && item.kind !== 'link');
@@ -2681,6 +2684,7 @@ function showCard() {
     else if (item.kind === 'chat') coach('chat');
     else if (!state.isFirstRun && state.clients.some(canHelp)) coach('help', state.clients.find(canHelp));
     else if (['arc', 'raid'].includes(item.kind) && CLIENT_POOL.includes(card.whoKey)) coach('claim', card);
+    if (!coachRun && !state.isFirstRun && POKE[card.whoKey] && !isRush) coach('poke');
   }, 650);
   if (item.kind === 'siege') {
     updateGuide(T('勇者破門了！撐過三波就能把他們趕出去：派保戶頂住，或花錢擋下來。'));
@@ -2726,6 +2730,7 @@ const COACH = {
     { on: '#cardPrev', t: T('你昨天的決定，影響到別的魔物了。') },
     { on: '.clients-row', t: T('名冊上有愛心的，記得你幫過牠；有驚嘆號的還在生氣。決戰那天，有愛心的會來幫忙。') }
   ],
+  poke: () => [{ on: '#cardAvatar', t: T('點一下魔物，牠會理你。') }],
   chat: () => [{ on: '#cardAvatar', t: T('下班後，魔物會來找你聊天。怎麼回答都可以，牠們會記得。') }],
   help: k => [{ on: '.clients-row', hit: k, t: T('{0}欠你一份情。點牠，可以請牠幫一次忙，一天一次。用掉以後，決戰就少一位來幫你。', WHO[k].name) }],
   aid: () => [{ on: '#aidBtn', t: T('規定不能賠，但可以補牠一枚急難金，牠就不退保。一局一次。') }],
@@ -2902,6 +2907,7 @@ function choose(side, stampPt = null) {
   if (side === 'clause' && clauseState(cardOf(item)) !== 'ok') return;
 
   endCoach();
+  pokeEnd();
   state.waitingNext = true;
   state.canAdvanceAt = performance.now() + 180;
   state.lastSide = side === 'left' ? 'left' : 'right';
@@ -2951,7 +2957,7 @@ function choose(side, stampPt = null) {
   } else if (special) {
     opt = effective(card, side);
     if (item.kind === 'chat') { stampKind = opt.like ? 'ok' : 'neutral'; SFX.tick(); chatDone(item, side); (opt.like || []).forEach(k => bond(k, 1)); }
-    else { stampKind = stampCard(opt, null, stampPt); SFX.stamp(stampKind); }
+    else { stampKind = stampCard(opt, null, stampPt); SFX.stamp(stampKind); peekReact(stampKind); }
     const mood = item.kind === 'chat' ? (opt.like ? 'happy' : 'nervous') : reactMood(card, stampKind, opt.fx);
     if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
     changeMeters(opt.fx, null);
@@ -2987,6 +2993,7 @@ function choose(side, stampPt = null) {
       if (hasRelic('vipBell')) bonus.g += 1;
       opt = { fx: { ...bonus }, stamp: 'ok' };
       stampKind = stampCard({ stamp: 'ok' }, T('識破詐保！'), stampPt);
+      peekReact('fraud');
       SFX.stamp('fraud');
       const extraTag = item.vip ? T('・VIP加碼+1G') : '';
       storyHtml = item.imp ? T('「{0}本尊剛剛才來過。」對方的面具掉了，底下是別人。', WHO[card.whoKey].name) : card.caught || '';
@@ -3000,6 +3007,7 @@ function choose(side, stampPt = null) {
       const dm = state.dailyMod && state.dailyMod.fx;
       opt = { fx: { c: (dm && dm.misjudgeC) || -1 }, stamp: 'deny' };
       stampKind = stampCard({ stamp: 'deny' }, T('誤判客訴'));
+      peekReact('deny');
       SFX.stamp('deny');
       storyHtml = T('「我明明有保單！」對方氣得掏出保單拍在桌上，憤而退保。');
     }
@@ -3035,6 +3043,7 @@ function choose(side, stampPt = null) {
 
     stampKind = stampCard(opt, null, stampPt);
     SFX.stamp(stampKind);
+    peekReact(opt.viaClause ? 'clause' : stampKind !== 'neutral' ? stampKind : opt.fx.c < 0 ? 'deny' : opt.fx.c > 0 ? 'ok' : '');
     if (desk3d()) desk3d().flashLed(stampKind);
     if (item.kind === 'rush') {
       document.querySelectorAll('#rushDual .rush-pane').forEach(p => {
@@ -4416,16 +4425,59 @@ if ($('clients')) {
 }
 $('palBox').addEventListener('click', e => { const b = e.target.closest('[data-help]'); if (b) useHelp(b.dataset.help); });
 document.addEventListener('click', e => { if (!e.target.closest('#palBox, .client')) closePal(); });
-// 戳一下窗口前的魔物：換個表情
-$('cardAvatar').addEventListener('click', () => {
-  if (!state || state.waitingNext || !state.queue[0]) return;
-  const who = cardOf(state.queue[0]).whoKey, el = $('cardAvatar'), now = state.formNo;
-  state.pokes = state.pokeNo === now ? state.pokes + 1 : 0;
-  state.pokeNo = now;
-  el.innerHTML = portrait(who, ['shock', 'angry', 'sad', 'happy'][state.pokes % 4]) || el.innerHTML;
-  el.classList.remove('poke-hop'); void el.offsetWidth; el.classList.add('poke-hop');
+// 點一下窗口前的魔物：動一下、變臉、回一句短話，過一會兒恢復；只好玩，不影響數值
+// 從 endDrag 呼叫：卡片拖曳會抓住指標，滑鼠的 click 傳不到魔物身上
+let pokeTimer = 0;
+function pokeEnd() {
+  clearTimeout(pokeTimer);
+  pokeTimer = 0;
+  $('pokeSay').classList.add('hidden');
+  $('cardAvatar').classList.remove('poke-hop', 'poke-shake');
+}
+function pokeMonster() {
+  const item = state && !state.over && !state.waitingNext && !state.sliding && state.queue[0];
+  if (!item || item.kind === 'rush') return;
+  const card = cardOf(item), who = card.whoKey, el = $('cardAvatar'), no = state.formNo, b = state.bonds[who] || 0;
+  state.pokes = state.pokeNo === no ? state.pokes + 1 : 0;
+  state.pokeNo = no;
+  const says = [...(b < 0 ? POKE.sore : b > 0 ? POKE.fond : []), ...(POKE[who] || [])];
+  const say = says[state.pokes % says.length], mood = b < 0 ? 'angry' : b > 0 ? 'happy' : ['shock', 'angry', 'nervous'][state.pokes % 3];
+  pokeEnd();
+  const svg = avatarSvg(who, mood);
+  if (svg) el.innerHTML = svg;
+  void el.offsetWidth;
+  el.classList.add(mood === 'angry' ? 'poke-shake' : 'poke-hop');
+  $('pokeSay').textContent = say;
+  $('pokeSay').classList.remove('hidden');
   SFX.tick();
-});
+  pokeTimer = setTimeout(() => {
+    pokeEnd();
+    if (state.formNo !== no || state.waitingNext) return;
+    const back = avatarSvg(who, card.mood);
+    if (back) el.innerHTML = back;
+  }, 1800);
+}
+// 下一位從旁邊探頭，看你怎麼對待前一位。表情只看你做了什麼，不看牠是誰，免得洩漏牠是不是騙子
+function renderPeek() {
+  const el = $('peek'), next = state.queue[1];
+  el.className = 'peek hidden';
+  el.innerHTML = '';
+  if (!next || ['rush', 'finale', 'siege'].includes(next.kind) || ['rush', 'finale', 'siege'].includes(state.queue[0].kind)) return;
+  const who = next.kind === 'mate' ? (next.v === 'steal' ? 'accountant' : 'intern') : cardOf(next).whoKey;  // 同事卡的台詞會去看下一位，還沒輪到就算會繞圈
+  if (!who || who === cardOf(state.queue[0]).whoKey) return;
+  el.dataset.who = who;
+  el.innerHTML = avatarSvg(who) || '';
+  el.classList.remove('hidden');
+}
+function peekReact(kind) {
+  const el = $('peek'), mood = { ok: 'happy', deny: 'nervous', clause: 'shock', fraud: 'shock' }[kind], no = state.formNo;
+  if (!mood || el.classList.contains('hidden')) return;
+  setTimeout(() => {
+    if (state.formNo !== no || el.classList.contains('hidden')) return;
+    el.innerHTML = avatarSvg(el.dataset.who, mood) || el.innerHTML;
+    el.classList.add(mood === 'happy' ? 'joy' : 'duck');
+  }, 380);
+}
 $('leftBtn').addEventListener('click', e => { e.stopPropagation(); choose('left', cardPointFromEvent(e)); });
 $('rightBtn').addEventListener('click', e => { e.stopPropagation(); choose('right', cardPointFromEvent(e)); });
 $('clauseBtn').addEventListener('click', e => { e.stopPropagation(); choose('clause', cardPointFromEvent(e)); });
@@ -4459,7 +4511,7 @@ if ($('reviveBtn')) $('reviveBtn').addEventListener('click', () => reviveRun());
   cardEl.addEventListener('pointerdown', e => {
     if (e.target.closest('button') || state.over && !state.waitingNext) return;
     if (!$('weekModal').classList.contains('hidden') || !$('introModal').classList.contains('hidden') || !$('relicModal').classList.contains('hidden')) return;
-    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0 };
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, poke: !!e.target.closest('#cardAvatar') };
     cardEl.setPointerCapture(e.pointerId);
     cardEl.classList.add('dragging');
   });
@@ -4490,7 +4542,7 @@ if ($('reviveBtn')) $('reviveBtn').addEventListener('click', () => reviveRun());
   });
   const endDrag = e => {
     if (!drag || e.pointerId !== drag.id) return;
-    const dx = drag.dx;
+    const dx = drag.dx, poke = drag.poke && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 10;
     drag = null;
     cardEl.classList.remove('dragging');
     cardEl.style.transform = '';
@@ -4501,6 +4553,7 @@ if ($('reviveBtn')) $('reviveBtn').addEventListener('click', () => reviveRun());
       return;
     }
     if (Math.abs(dx) >= 80) choose(dx < 0 ? 'left' : 'right');
+    else if (poke) pokeMonster();
   };
   cardEl.addEventListener('pointerup', endDrag);
   cardEl.addEventListener('pointercancel', endDrag);
