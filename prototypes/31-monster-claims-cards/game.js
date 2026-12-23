@@ -2612,9 +2612,11 @@ function showCard() {
   closePal();
   // 選項格上畫牠聽到之後的臉；不是魔物來申請的卡就不畫
   const canFace = (item.kind === 'arc' ? item.arc.pool === 'claim' : ['raid', 'fraud', 'loop', 'link', 'hook'].includes(item.kind)) && !!portrait(card.whoKey, 'happy');
+  const neutral = opt => (opt.stamp || stampOf(opt.label || '')) === 'neutral';
   const face = (opt, mood) => {
-    if (!canFace) return '';
-    if ((opt.hate || []).includes(card.whoKey) || opt.fx.c < 0) mood = 'angry';
+    if (!canFace || (neutral(left) && neutral(right))) return '';
+    if (neutral(opt)) mood = card.mood;
+    else if ((opt.hate || []).includes(card.whoKey) || opt.fx.c < 0) mood = 'angry';
     else if ((opt.like || []).includes(card.whoKey) || opt.fx.c > 0) mood = 'happy';
     return `<i class="choice-face">${portrait(card.whoKey, mood)}</i>`;
   };
@@ -2930,7 +2932,7 @@ function choose(side, stampPt = null) {
 
   const card = cardOf(item);
   if (item.kind === 'finale' && !finStep(item)) {
-    const mood = reactMood(card, stampCard(card[side]), {});
+    const mood = reactMood(card, stampCard(card[side]));
     if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
     SFX.stamp('ok');
     resolveFinaleText(side);
@@ -2958,7 +2960,7 @@ function choose(side, stampPt = null) {
     opt = effective(card, side);
     if (item.kind === 'chat') { stampKind = opt.like ? 'ok' : 'neutral'; SFX.tick(); chatDone(item, side); (opt.like || []).forEach(k => bond(k, 1)); }
     else { stampKind = stampCard(opt, null, stampPt); SFX.stamp(stampKind); }
-    const mood = item.kind === 'chat' ? (opt.like ? 'happy' : 'nervous') : reactMood(card, stampKind, opt.fx);
+    const mood = item.kind === 'chat' ? (opt.like ? 'happy' : card.mood) : reactMood(card, stampKind);
     if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
     changeMeters(opt.fx, null);
     if (opt.fx.g) SFX.coin(opt.fx.g);
@@ -3009,7 +3011,7 @@ function choose(side, stampPt = null) {
       SFX.stamp('deny');
       storyHtml = T('「我明明有保單！」對方氣得掏出保單拍在桌上，憤而退保。');
     }
-    const mood = reactMood(card, isFraud ? 'clause' : 'deny', opt.fx);
+    const mood = reactMood(card, isFraud ? 'clause' : 'deny');
     if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
     changeMeters(opt.fx, card.whoKey);
     if (opt.fx.g) SFX.coin(opt.fx.g);
@@ -3049,7 +3051,7 @@ function choose(side, stampPt = null) {
         p.classList.toggle('missed', !picked);
       });
     } else {
-      const mood = reactMood(card, stampKind, opt.fx);
+      const mood = reactMood(card, stampKind);
       if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
     }
     const isTalk = item.kind === 'link' || item.kind === 'hook';
@@ -3399,15 +3401,13 @@ function stampCard(opt, customText = null, point = null) {
   return kind;
 }
 
-function reactMood(card, kind, fx = {}) {
+function reactMood(card, kind) {
   const tough = ['angry', 'stern', 'smug'].includes(card.mood);
   if (card.whoKey === 'king') return { ok: 'smug', deny: 'angry', clause: 'stern' }[kind] || card.mood;
   if (kind === 'ok') return 'happy';
   if (kind === 'deny') return tough ? 'angry' : 'sad';
   if (kind === 'clause') return tough ? 'angry' : 'nervous';
-  if ((fx.c || 0) > 0) return 'happy';
-  if ((fx.c || 0) < 0) return tough ? 'angry' : 'sad';
-  return card.mood;
+  return card.mood;  // 中立選項不變臉
 }
 
 // ---------- 量表與投保魔物欄 ----------
