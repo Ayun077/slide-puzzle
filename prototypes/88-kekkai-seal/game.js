@@ -7481,6 +7481,7 @@
       if (furnDrag.suppressClick) return;
       const furnId = (meta && meta.look && meta.look.catFurn) || 'furn_none';
       if (furnId === 'furn_none') return;
+      if (homeCatFurnTap(furnId)) return;
       Audio.playHint();
       homeCatFurniture.classList.remove('is-active-furn');
       void homeCatFurniture.offsetWidth;
@@ -7603,6 +7604,7 @@
       e.stopPropagation();
       e.preventDefault();
       if (performance.now() < suppressCatClickUntil) return;
+      if (homeCatKotaTap()) return;
       const beckon = homeCatBeckonTarget();
       if (beckon) {
         homeCatEndHold();
@@ -9654,6 +9656,8 @@
   let isHomeCatAsleep = () => false;
   let isHomeCatOnBottomOrLower = () => false;
   let attractHomeCatToTeaser = () => false;
+  let homeCatFurnTap = () => false; // 點擺設：木魚叫牠來抓、暖桌叫牠鑽進去
+  let homeCatKotaTap = () => false; // 牠在暖桌裡時點牠：探頭／出來
   let homeCatDepth = () => 0; // 最下面那層板比窗台那一區低多少
   function initHomeCatRoam() {
     if (!homeCaseCat) return;
@@ -9702,6 +9706,8 @@
     let napOnFurn = false; // 睡在家具上，醒來要先跳下來
     let lastNow = performance.now();
     let afterLand = null; // 跳到定點後要做的事
+    let offSpot = false; // 站在窗台上，但不在平常坐的位置
+    let nextFurnAt = 0; // 下次自己去玩擺設最早的時間
     let hold = null; // 劇本動作：{ pose, ms, cls, onStart, onEnd, next, beckon }
 
     function getMetrics() {
@@ -9784,6 +9790,7 @@
     }
 
     function startArcJump(toX, toY, nextPlatform, apexExtra, dur) {
+      offSpot = false;
       arc = {
         startX: x,
         startY: y,
@@ -9811,6 +9818,7 @@
     /** 睡覺的位置：擺了涼枕或暖桌就睡那裡，沒有就睡櫃頂左邊 */
     function goNap(now) {
       const furn = meta.look.catFurn;
+      if (furn === 'furn_kotatsu' && Math.random() < 0.5 && enterKota()) return; // 一半睡桌上、一半鑽進去
       const lift = { furn_kappa: 0.5, furn_kotatsu: 0.6 }[furn];
       const m = getMetrics();
       let toX = spotX('ground', 0.13);
@@ -9848,6 +9856,10 @@
         setPose('idle');
         stateEndAt = now + 2200;
         return;
+      }
+
+      if ((FURN_FAST || (now >= nextFurnAt && Math.random() < (getCatCircadian() === 'day' ? 0.16 : 0.3))) && !homeCoachActive()) {
+        if (scratchMokugyo() || enterKota()) return;
       }
 
       if (SHELVES[platform]) {
@@ -9976,6 +9988,7 @@
     homeCatPerform = (kind, opts = {}) => {
       if (state === 'air' || state === 'crouch' || state === 'land') return false;
       if (homeScreen.classList.contains('hidden')) return false;
+      if ([hold, afterLand].some((h) => h && h.furnLeft !== undefined)) return false; // 正在玩擺設，提醒跟搭話等一下
       const m = getMetrics();
       const clampX = (v) => Math.max(0, Math.min(m.maxX, v));
       if (kind === 'hop') {
@@ -10115,6 +10128,7 @@
     homeCatPet = (phase) => {
       const now = performance.now();
       if (phase === 'start') {
+        if (hold && hold.kota) return false; // 在暖桌裡摸不到
         if (state === 'air' || state === 'crouch' || state === 'land') return false;
         const asleep = state === 'sleep' || state === 'settle';
         pendingAction = null;
@@ -10159,6 +10173,209 @@
     };
     isHomeCatAsleep = () => state === 'sleep' || state === 'settle';
     isHomeCatOnBottomOrLower = () => !!SHELVES[platform];
+
+    // ---------- 擺設互動：木魚、暖桌 ----------
+    const FURN_FAST = new URLSearchParams(location.search).has('furnact'); // 除錯：一直去玩擺設
+    function furnFree(id) {
+      return meta.look.catFurn === id && homeCatFurniture.offsetWidth > 0 && !furnDrag.active && !isCatAway
+        && !homeScreen.classList.contains('hidden')
+        && !['air', 'crouch', 'land', 'sleep', 'settle'].includes(state)
+        && !(napOnFurn && y < -2)
+        && !homeCatBubble.matches('.has-replies:not(.is-faded):not(.hidden)') // 正在等玩家回答
+        && !(hold && (hold.kota || hold.cls === 'is-petted' || hold.cls === 'is-scratching'));
+    }
+    /** 走過去（同一層）或跳過去，到了再做 h */
+    function goBeside(toX, toY, nextPlatform, h) {
+      if (platform === 'ground' && nextPlatform === 'ground') {
+        clearHold();
+        pendingAction = null;
+        if (Math.abs(toX - x) < 8) { x = toX; goHold(h, performance.now()); return; }
+        strollTo(toX);
+        afterLand = h;
+      } else {
+        arcThen(toX, toY, nextPlatform, 44, 0.54, h);
+      }
+    }
+    function replayClass(el, cls) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    // 木魚：前掌搭上去抓，叩叩叩三輪
+    function scratchMokugyo(called) {
+      if (!furnFree('furn_mokugyo')) return false;
+      const m = getMetrics();
+      const kx = homeCatFurniture.offsetLeft; // CSS 有 translateX(-50%)，所以這就是中心
+      const reach = homeCatFurniture.offsetWidth * 0.36;
+      const surf = getFurnPos('furn_mokugyo').surface;
+      const onPerch = surf === 'left_perch' || surf === 'right_perch';
+      // 平常站左邊；左邊沒位置才站右邊
+      const leftX = kx - reach - m.cw * 0.8;
+      const fromLeft = leftX >= -4;
+      const toX = Math.max(0, Math.min(m.maxX, fromLeft ? leftX : kx + reach - m.cw * 0.2));
+      const toY = onPerch ? (surf === 'left_perch' ? m.leftTopY : m.rightTopY) : 0;
+      let timers = [];
+      const tap = () => {
+        if (!document.querySelector('.overlay.open')) Audio.playKnock(!called);
+        replayClass(homeCaseCat, 'is-claw');
+        replayClass(homeCatFurniture, 'is-knocked');
+      };
+      nextFurnAt = performance.now() + 40000;
+      goBeside(toX, toY, onPerch ? surf : 'ground', {
+        pose: 'crouch',
+        ms: 3500,
+        cls: 'is-scratching',
+        furnLeft: kx,
+        onStart: () => {
+          dir = fromLeft ? -1 : 1;
+          homeCatBubble.classList.add('is-faded'); // 別擋住木魚
+          offSpot = onPerch;
+          [0, 1, 2].forEach((g) => [0, 1, 2].forEach((i) => timers.push(setTimeout(tap, 420 + g * 980 + i * 200))));
+        },
+        onEnd: () => {
+          timers.forEach(clearTimeout);
+          timers = [];
+          homeCaseCat.classList.remove('is-claw');
+        },
+        next: () => {
+          if (!called) return;
+          const pool = HOME_CAT_LINES.furn.furn_mokugyo;
+          showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
+        }
+      });
+      return true;
+    }
+
+    // 暖桌：從側邊鑽進去，只露兩條尾巴；點一下探頭，再點一下出來。
+    // 墨丸排在暖桌後面，被子邊線（L）以內的部分用 clip-path 切掉，所以每套裝扮都能用
+    function kotaX(k, p) { // p＝露在被子外面的比例
+      const cw = getMetrics().cw;
+      return k.side < 0 ? k.L - p * cw : k.L - (1 - p) * cw;
+    }
+    function kotaCut(prop, p) {
+      ['--kota-back', '--kota-front'].forEach((v) => homeCaseCat.style.removeProperty(v));
+      if (prop) homeCaseCat.style.setProperty(prop, `${((1 - p) * 100).toFixed(1)}%`);
+    }
+    function kotaPhase(k, phase) {
+      k.phase = phase;
+      k.t0 = performance.now();
+      homeCaseCat.dataset.kota = phase;
+      if (phase === 'tails') {
+        const cw = getMetrics().cw;
+        const base = k.kx + k.side * k.kw * 0.4;
+        dir = k.side;
+        x = k.side < 0 ? base - cw * 0.245 : base - cw * 0.755;
+        kotaCut(null);
+      } else if (phase === 'peek') {
+        dir = -k.side;
+      }
+      if (phase !== 'tails') replayClass(homeCatFurniture, 'is-rustle');
+    }
+    function enterKota() {
+      if (!furnFree('furn_kotatsu')) return false;
+      const m = getMetrics();
+      const kx = homeCatFurniture.offsetLeft;
+      const kw = homeCatFurniture.offsetWidth;
+      const side = kx - kw * 0.36 - m.cw * 0.97 >= -6 ? -1 : 1;
+      const k = { kx, kw, side, L: kx + side * kw * 0.36, phase: '', t0: 0 };
+      const day = getCatCircadian() === 'day';
+      const stay = (day ? 18000 : 10000) + Math.random() * (day ? 10000 : 5000);
+      nextFurnAt = performance.now() + 60000;
+      goBeside(kotaX(k, 0.97), 0, 'ground', {
+        pose: 'crouch',
+        ms: 600000,
+        cls: 'is-kota',
+        furnLeft: kx,
+        kota: k,
+        onStart: () => {
+          dir = side;
+          homeCatBubble.classList.add('is-faded');
+          k.until = performance.now() + stay;
+          kotaPhase(k, 'in');
+        },
+        onEnd: () => {
+          delete homeCaseCat.dataset.kota;
+          kotaCut(null);
+        },
+        tick: (now) => {
+          const t = now - k.t0;
+          if (k.phase === 'in') {
+            const p = 0.97 - 0.93 * Math.min(1, t / 620);
+            x = kotaX(k, p);
+            kotaCut('--kota-back', p);
+            if (t > 900) kotaPhase(k, 'tails');
+          } else if (k.phase === 'tails') {
+            if (now > k.until) { k.leaving = true; kotaPhase(k, 'peek'); }
+          } else if (k.phase === 'peek') {
+            const stayMs = k.leaving ? 900 : 3200;
+            const p = 0.5 * Math.max(0, Math.min(1, t / 260, (stayMs + 260 - t) / 260));
+            x = kotaX(k, k.leaving && t > 260 ? 0.5 : p);
+            kotaCut('--kota-front', k.leaving && t > 260 ? 0.5 : p);
+            if (t > stayMs && k.leaving) leaveKota();
+            else if (t > stayMs + 260) kotaPhase(k, 'tails');
+          }
+        }
+      });
+      return true;
+    }
+    /** 從暖桌跳出來，落在旁邊 */
+    function leaveKota() {
+      const k = hold.kota;
+      const m = getMetrics();
+      x = kotaX(k, 0.5);
+      const toX = Math.max(0, Math.min(m.maxX, kotaX(k, 1.12)));
+      clearHold();
+      replayClass(homeCatFurniture, 'is-rustle');
+      startArcJump(toX, 0, 'ground', 24, 0.42);
+    }
+    homeCatKotaTap = () => {
+      if (!(state === 'hold' && hold && hold.kota)) return false;
+      const k = hold.kota;
+      if (k.phase === 'tails') {
+        kotaPhase(k, 'peek');
+        k.until = Math.max(k.until, performance.now() + 7000);
+        if (Audio.playMew) Audio.playMew('head');
+        triggerHaptic(8);
+        const pool = HOME_CAT_LINES.furn.furn_kotatsu;
+        showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
+      } else if (k.phase === 'peek' && performance.now() - k.t0 > 300) {
+        if (Audio.playMew) Audio.playMew('tail');
+        leaveKota();
+      }
+      return true;
+    };
+
+    let knockTaps = [];
+    let callTimer = null;
+    /** 正在跳的話等落地再去 */
+    function callToFurn(go, tries = 4) {
+      clearTimeout(callTimer);
+      if (go() || tries <= 0 || !['air', 'crouch', 'land'].includes(state)) return;
+      callTimer = setTimeout(() => callToFurn(go, tries - 1), 250);
+    }
+    homeCatFurnTap = (id) => {
+      if (id === 'furn_mokugyo') {
+        const now = performance.now();
+        Audio.playKnock();
+        triggerHaptic(8);
+        replayClass(homeCatFurniture, 'is-knocked');
+        knockTaps = knockTaps.filter((t) => now - t < 3000).concat(now);
+        // 睡著時敲一下吵不醒，連敲三下才醒
+        if (isHomeCatAsleep() && knockTaps.length >= 3) { state = 'idle'; setPose('idle'); }
+        callToFurn(() => scratchMokugyo(true));
+        return true;
+      }
+      if (id === 'furn_kotatsu') {
+        if (homeCatKotaTap()) return true;
+        if (isHomeCatAsleep()) return false;
+        callToFurn(enterKota);
+        Audio.playHint();
+        replayClass(homeCatFurniture, 'is-rustle');
+        return true;
+      }
+      return false;
+    };
 
     homeCatDepth = () => Math.max(0, ...Object.keys(SHELVES).map((k) => shelfY(k) || 0));
     let lastTeaserPounceAt = 0;
@@ -10317,10 +10534,10 @@
           napOnFurn = false;
           setPose('idle');
           if (platform === 'left_perch') {
-            x = m.leftLandX;
+            if (!offSpot) x = m.leftLandX;
             y = m.leftTopY;
           } else if (platform === 'right_perch') {
-            x = m.rightLandX;
+            if (!offSpot) x = m.rightLandX;
             y = m.rightTopY;
           } else if (SHELVES[platform]) {
             const fy = shelfY(platform);
@@ -10343,6 +10560,14 @@
             x = walkTarget.toX;
             walkTarget = null;
             homeCaseCat.classList.remove('is-walking');
+            if (afterLand) {
+              const h = afterLand;
+              afterLand = null;
+              goHold(h, now);
+              applyTransform();
+              requestAnimationFrame(step);
+              return;
+            }
             state = napNext ? 'settle' : 'idle';
             stateEndAt = now + (napNext ? 420 : 1800 + Math.random() * 2000);
             napNext = false;
@@ -10377,7 +10602,13 @@
         } else if (state === 'hold' && hold) {
           setPose(hold.pose || 'idle');
           tilt = 0;
-          if (now >= stateEndAt) {
+          if (hold.furnLeft !== undefined && (isCatAway || homeCatFurniture.offsetLeft !== hold.furnLeft)) {
+            // 擺設被拖走或換掉了
+            if (hold.kota) leaveKota();
+            else homeCatEndHold();
+          } else if (hold.tick) {
+            hold.tick(now);
+          } else if (now >= stateEndAt) {
             const h = hold;
             clearHold();
             state = 'idle';

@@ -383,6 +383,14 @@
       P.play(ctx, this.sfxGain, zone || 'head');
     }
 
+    /** 木魚叩一聲。soft＝墨丸自己在抓：小聲一點，而且還沒開過聲音就不出聲 */
+    playKnock(soft) {
+      if (soft && (!this.ctx || this.ctx.state !== 'running')) return;
+      const ctx = this.ensureContext();
+      const P = typeof window !== 'undefined' ? window.KekkaiPokeSfx : null;
+      if (ctx && P) P.play(ctx, this.sfxGain, 'knock', soft ? 0.5 : 1);
+    }
+
     /** Low muted taiko thud */
     playError() {
       const ctx = this.ensureContext();

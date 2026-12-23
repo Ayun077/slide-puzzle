@@ -6206,6 +6206,45 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
 .home-cat-furniture[data-furn="furn_teaser"]:active:not(.is-dragging) { transform: translate(-50%, -50%) rotate(var(--teaser-tilt, 0deg)) scale(0.95); }
 .home-cat-furniture.is-active-furn { animation: furnBounce 0.45s ease-out; }
 .home-cat-furniture[data-furn="furn_teaser"].is-active-furn { animation: teaserSwing 0.9s ease-in-out; }
+/* 木魚被敲到晃一下、暖桌被子動一下 */
+.home-cat-furniture.is-knocked { transform-origin: 50% 100%; animation: furnKnock 0.19s ease-out; }
+.home-cat-furniture.is-rustle { transform-origin: 50% 100%; animation: furnRustle 0.6s ease-in-out; }
+@keyframes furnKnock {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  35% { transform: translateX(-50%) rotate(5deg); }
+  70% { transform: translateX(-50%) rotate(-2deg); }
+}
+@keyframes furnRustle {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  20%, 60% { transform: translateX(-50%) rotate(-2.5deg); }
+  40%, 80% { transform: translateX(-50%) rotate(2.5deg); }
+}
+/* 抓木魚：後腳站著，前掌搭上去一下一下扒 */
+.home-cat.is-scratching .sumimaru-rig { transform-origin: 78% 96%; transform: rotate(23deg); transition: transform 0.24s ease-out; animation: none; }
+.home-cat.is-scratching.is-claw .sumimaru-rig { animation: sumiClaw 0.19s ease-out; }
+@keyframes sumiClaw {
+  0%, 100% { transform: rotate(23deg); }
+  40% { transform: rotate(15deg); }
+}
+/* 鑽暖桌：排在暖桌後面，被子裡的部分切掉（--kota-* 由 game.js 算） */
+.home-cat.is-kota { z-index: 1; }
+.home-cat.is-kota .sumimaru-rig { animation: none; clip-path: inset(-10% var(--kota-front, -10%) -4% var(--kota-back, -10%)); }
+.home-cat.is-kota .cat-zzz { display: none; }
+.home-cat.is-kota[data-kota="tails"] .sumimaru-rig {
+  clip-path: inset(-10% -10% 58% 62%);
+  transform-origin: 75.5% 42%;
+  transform: translate(0, 46%) rotate(34deg);
+  animation: kotaTailsOut 0.32s ease-out, kotaTails 2.6s ease-in-out 0.32s infinite;
+}
+@keyframes kotaTailsOut {
+  from { transform: translate(-34%, 46%) rotate(34deg); }
+  to { transform: translate(0, 46%) rotate(34deg); }
+}
+@keyframes kotaTails {
+  0%, 100% { transform: translate(0, 46%) rotate(34deg); }
+  30% { transform: translate(0, 46%) rotate(50deg); }
+  65% { transform: translate(0, 46%) rotate(24deg); }
+}
 @keyframes furnBounce {
   0% { transform: translateX(-50%) scale(1); }
   40% { transform: translateX(-50%) scale(1.1) translateY(-4px); }

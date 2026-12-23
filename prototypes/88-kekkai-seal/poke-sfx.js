@@ -93,25 +93,82 @@
     return normalize(addRoom(x, sr, 0.3), 1);
   }
 
+  // ---------------- 木魚 ----------------
+  // 短促的敲擊去推幾個共鳴腔（木頭的泛音不成整數倍、衰得很快）；design/mokugyo-sfx.html 可以試聽四種
+  const KNOCK_KINDS = [
+    { name: '小木魚', f: 620, r: [1, 1.52, 2.44, 3.9], a: [1, 0.42, 0.2, 0.1], q: [0.05, 0.028, 0.014, 0.007], hit: 0.0016, noise: 0.25, wet: 0.2 },
+    { name: '大木魚', f: 300, r: [1, 1.62, 2.71, 4.3], a: [1, 0.5, 0.22, 0.1], q: [0.085, 0.045, 0.02, 0.009], hit: 0.0026, noise: 0.2, wet: 0.28 },
+    { name: '悶木頭', f: 205, r: [1, 1.83, 2.9], a: [1, 0.35, 0.12], q: [0.045, 0.022, 0.01], hit: 0.0042, noise: 0.35, wet: 0.12 },
+    { name: '爪子抓木魚', f: 430, r: [1, 1.57, 2.6, 4.1], a: [1, 0.45, 0.25, 0.14], q: [0.06, 0.03, 0.014, 0.007], hit: 0.0018, noise: 0.3, wet: 0.2, claw: 0.32 }
+  ];
+  const KNOCK_PICK = 1; // 用第幾種（從 0 算）
+  function genKnock(sr, kind) {
+    const k = KNOCK_KINDS[kind === undefined ? KNOCK_PICK : kind];
+    const lead = k.claw ? 0.05 : 0; // 爪子先刮一下才敲到
+    const n = Math.floor(sr * (lead + 0.32));
+    const s0 = Math.floor(sr * lead);
+    const hitN = Math.max(2, Math.floor(sr * k.hit * rnd(0.9, 1.15)));
+    const lp = onePoleLP(k.f * 7, sr);
+    const ex = new Float32Array(n);
+    for (let i = 0; i < hitN * 3 && s0 + i < n; i++) {
+      const push = i < hitN ? Math.sin(Math.PI * i / hitN) : 0;
+      ex[s0 + i] = lp(push + (Math.random() * 2 - 1) * k.noise * Math.exp(-i / hitN));
+    }
+    const pitch = rnd(0.965, 1.035);
+    const x = new Float32Array(n);
+    k.r.forEach((r, j) => {
+      const w = TAU * k.f * r * pitch * rnd(0.994, 1.006) / sr;
+      const d = Math.exp(-1 / (k.q[j] * rnd(0.9, 1.1) * sr));
+      const b1 = 2 * d * Math.cos(w);
+      const b2 = -d * d;
+      const g = k.a[j] * rnd(0.8, 1.1) * Math.sin(w);
+      let y1 = 0;
+      let y2 = 0;
+      for (let i = s0; i < n; i++) {
+        const y = g * ex[i] + b1 * y1 + b2 * y2;
+        y2 = y1;
+        y1 = y;
+        x[i] += y;
+      }
+    });
+    normalize(x, 1);
+    if (k.claw) {
+      const hp = onePoleHP(1500, sr);
+      const lp2 = onePoleLP(4200, sr);
+      const len = Math.floor(sr * 0.085);
+      for (let i = 0; i < len; i++) {
+        const t = i / len;
+        const teeth = 0.45 + 0.55 * Math.abs(Math.sin(t * Math.PI * 9)); // 爪尖一格一格卡過木紋
+        x[i] += lp2(hp(Math.random() * 2 - 1)) * k.claw * Math.sin(Math.PI * t) * teeth;
+      }
+    }
+    return normalize(addRoom(x, sr, k.wet), 1);
+  }
+
   // 播放音量（正規化到峰值 1 之後再乘）
   const LEVEL = 0.15;
+  const KNOCK_LEVEL = 0.34;
 
   const api = {
     level: LEVEL,
     /** 產生一段音效（Float32Array，峰值 1） */
+    knockKinds: KNOCK_KINDS.map((k) => k.name),
+    knockLevel: KNOCK_LEVEL,
+    generateKnock: genKnock,
     generate(sr, zone) {
+      if (zone === 'knock') return genKnock(sr);
       return genBell(sr, zone || 'head');
     },
     /** 預先算好下一次要播的波形：手機上現算一次要幾十毫秒，戳下去會慢半拍 */
     cache: {},
     warm(sr) {
-      ['head', 'belly', 'tail'].forEach((z, i) => {
+      ['head', 'belly', 'tail', 'knock'].forEach((z, i) => {
         const key = `${z}|${sr}`;
         if (!api.cache[key]) setTimeout(() => { if (!api.cache[key]) api.cache[key] = api.generate(sr, z); }, 40 * (i + 1));
       });
     },
     /** 在 Web Audio 上播放 */
-    play(ctx, out, zone) {
+    play(ctx, out, zone, vol = 1) {
       const z = zone || 'head';
       const sr = ctx.sampleRate;
       const key = `${z}|${sr}`;
@@ -124,7 +181,7 @@
       const src = ctx.createBufferSource();
       src.buffer = buf;
       const g = ctx.createGain();
-      g.gain.value = LEVEL;
+      g.gain.value = (z === 'knock' ? KNOCK_LEVEL : LEVEL) * vol;
       src.connect(g).connect(out);
       src.start();
     }
