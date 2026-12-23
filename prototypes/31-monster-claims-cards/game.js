@@ -2134,7 +2134,7 @@ function closeShutter(label, done) {
 }
 function renderQueueSilhouettes() {
   const rest = state.queue.slice(1);
-  $('queueCount').textContent = rest.length ? T('候診 {0}', rest.length) : T('無候診');
+  $('queueCount').textContent = T('排隊 {0}', rest.length);
   const box = $('queueSilhouettes');
   if (!rest.length) {
     box.innerHTML = `<span class="q-empty">${T('窗口外暫時無人排隊')}</span>`;
