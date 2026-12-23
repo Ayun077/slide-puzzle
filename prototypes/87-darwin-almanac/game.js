@@ -532,6 +532,7 @@ function renderHome(reshuffle = false) {
     if (!rawC) return;
     const c = viewCase(rawC);
     const roman = c.tarot ? c.tarot.roman : "?";
+    const backRank = rankText(rawC.tarot ? rawC.tarot.roman : "?", true);
     const isSelected = state.selectedDrawCaseId === c.id;
     const isDimmed = state.selectedDrawCaseId && !isSelected;
 
@@ -546,7 +547,7 @@ function renderHome(reshuffle = false) {
               <span class="tarot-status-dot"></span>
             </div>
             <div class="tarot-art-box">
-              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG(roman) : ""}
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG(backRank) : ""}
             </div>
             <div class="tarot-nameplate">
               <div class="tarot-year">${c.year}</div>
@@ -607,13 +608,21 @@ function updateDrawnCardsSelection() {
   });
 }
 
+function rankText(roman, short) {
+  return typeof I18N !== "undefined" ? I18N.getRank(roman, short) : roman;
+}
+
+function arcanaText(tarot, sep) {
+  return typeof I18N !== "undefined" ? I18N.getArcanaTitle(tarot, sep) : tarot.roman + (sep || " · ") + tarot.name;
+}
+
 function showProphecyForCase(rawCaseObj) {
   const caseObj = viewCase(rawCaseObj);
   dom.prophecyPlaceholder.classList.add("hidden");
   dom.prophecyContent.classList.remove("hidden");
   dom.drawPrompt.textContent = typeof I18N !== "undefined" ? I18N.t("drawPrompt") : "命運已翻開，點擊「進入歷史現場」開始抉擇";
 
-  dom.prophecyArcana.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
+  dom.prophecyArcana.textContent = `${arcanaText(caseObj.tarot)}`;
   dom.prophecyMeta.textContent = `${caseObj.year} · ${caseObj.location}`;
   dom.prophecyText.textContent = caseObj.tarot.prophecy || "";
 
@@ -668,7 +677,7 @@ function renderAlmanacBook() {
       slot.className = "tarot-slot-empty";
       const placeholderTitle = arcana.plannedTitle ? arcana.plannedTitle : "待收錄";
       slot.innerHTML = `
-        <span class="slot-roman">${arcana.roman}</span>
+        <span class="slot-roman">${rankText(arcana.roman)}</span>
         <span class="slot-label">${cardName}</span>
         <span class="slot-label" style="font-size:8px;opacity:0.72;padding:0 4px;">${placeholderTitle}</span>
       `;
@@ -688,11 +697,11 @@ function renderAlmanacBook() {
         <div class="tarot-face tarot-back">
           <div class="tarot-inner">
             <div class="tarot-top">
-              <span class="tarot-roman">${arcana.roman}</span>
+              <span class="tarot-roman">${rankText(arcana.roman)}</span>
               <span class="tarot-status-dot"></span>
             </div>
             <div class="tarot-art-box">
-              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG(arcana.roman) : ""}
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG(rankText(arcana.roman, true)) : ""}
             </div>
             <div class="tarot-nameplate">
               <div class="tarot-year">${cardName}</div>
@@ -704,7 +713,7 @@ function renderAlmanacBook() {
         <div class="tarot-face tarot-front">
           <div class="tarot-inner">
             <div class="tarot-top">
-              <span class="tarot-roman">${arcana.roman}</span>
+              <span class="tarot-roman">${rankText(arcana.roman)}</span>
               ${guessResultHtml(c.id, true) || `<span class="tarot-status-dot ${isComplete ? "complete" : "synced"}"></span>`}
             </div>
             <div class="tarot-art-box">
@@ -883,7 +892,7 @@ function renderPlayNode() {
   const node = nine ? nine.steps[state.currentNodeId] : caseObj.nodes[state.currentNodeId];
   if (!node) return;
 
-  dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
+  dom.playCaseBadge.textContent = `${arcanaText(caseObj.tarot)}`;
   dom.playCaseTitle.textContent = nine ? nine.place : `${caseObj.year} ${caseObj.location}`;
   const stepIds = Object.keys(nine ? nine.steps : caseObj.nodes);
   dom.playStepPill.textContent = `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
@@ -1151,7 +1160,7 @@ function showNineEnding(fresh = false) {
   const legend = won && real.category === "legend";
   const cat = won ? (legend ? "legend" : "winner") : "honorable";
   SoundFX.playStamp(cat);
-  dom.endingIdLabel.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}　${nine.place}`;
+  dom.endingIdLabel.textContent = `${arcanaText(caseObj.tarot)}　${nine.place}`;
   dom.newUnlockPill.classList.toggle("hidden", !isNew);
   dom.newUnlockPill.textContent = typeof I18N !== "undefined" ? I18N.t("newUnlock") : "新收錄";
 
@@ -1243,7 +1252,7 @@ function showEnding(endingId) {
   const catLabel = typeof I18N !== "undefined" ? I18N.t("cat_" + ending.category) : catInfo.label;
   SoundFX.playStamp(ending.category);
 
-  dom.endingIdLabel.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}　${yearText(caseObj)}`;
+  dom.endingIdLabel.textContent = `${arcanaText(caseObj.tarot)}　${yearText(caseObj)}`;
   dom.newUnlockPill.classList.toggle("hidden", !isNew);
   dom.newUnlockPill.textContent = typeof I18N !== "undefined" ? I18N.t("newUnlock") : "新收錄";
 
@@ -1328,7 +1337,7 @@ function renderAlmanacList() {
   const caseObjScope = rawScope ? viewCase(rawScope) : rawScope;
 
   if (caseObjScope) {
-    dom.almanacTitle.textContent = `${caseObjScope.tarot.roman} · ${caseObjScope.tarot.name}`;
+    dom.almanacTitle.textContent = `${arcanaText(caseObjScope.tarot)}`;
     dom.filterTabs.classList.add("hidden");
   } else {
     dom.almanacTitle.textContent = typeof I18N !== "undefined" ? I18N.t("almanacModalTitle") : "達爾文檔案圖鑑";
@@ -1386,7 +1395,7 @@ function renderAlmanacList() {
           : "";
       item.innerHTML = `
         <div class="almanac-item-top">
-          <span class="almanac-id">${ending.id} · ${caseObj ? `${caseObj.tarot.roman} ${caseObj.tarot.name}` : ""}</span>
+          <span class="almanac-id">${ending.id} · ${caseObj ? `${arcanaText(caseObj.tarot, " ")}` : ""}</span>
           <div class="almanac-pills">${syncBadge} <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catLabel}</span></div>
         </div>
         <h4>${ending.title}</h4>
