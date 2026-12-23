@@ -389,6 +389,11 @@ function updateTopBadge() {
 
 }
 
+// 從桌邊探出來的三張牌，上面橫一張紙籤
+function deckHtml(text) {
+  return `<i>${TarotArt.getCardBackSVG("")}</i>`.repeat(3) + `<b>${text}</b>`;
+}
+
 function applyI18nUI() {
   if (typeof I18N === "undefined") return;
   const lang = I18N.getLang();
@@ -435,7 +440,7 @@ function applyI18nUI() {
     dom.reshuffleBtn.title = I18N.t("reshuffleBtn");
     dom.reshuffleBtn.setAttribute("aria-label", I18N.t("reshuffleBtn"));
   }
-  if (dom.enterDrawnCaseBtn) dom.enterDrawnCaseBtn.textContent = I18N.t("enterDrawnCaseBtn");
+  if (dom.enterDrawnCaseBtn) dom.enterDrawnCaseBtn.innerHTML = `<span>${I18N.t("enterDrawnCaseBtn").replace(/\s*→$/, "")}</span><i aria-hidden="true">→</i>`;
   if (dom.backToDrawBtn) dom.backToDrawBtn.textContent = I18N.t("backToDrawBtn");
   if (dom.undoBtn) {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("undo") : "";
@@ -461,10 +466,7 @@ function applyI18nUI() {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("book") : "";
     dom.endingAlmanacBtn.innerHTML = `${ic} ${I18N.t("viewCodexBtn")}`;
   }
-  if (dom.endingHomeBtn) {
-    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
-    dom.endingHomeBtn.innerHTML = `${ic} ${I18N.t("endingNextBtn")}`;
-  }
+  if (dom.endingHomeBtn) dom.endingHomeBtn.innerHTML = deckHtml(I18N.t("endingNextBtn"));
 
   renderHistoryHead();
   if (dom.resetProgressBtn) dom.resetProgressBtn.textContent = I18N.t("resetProgress");
@@ -1292,6 +1294,7 @@ function showEnding(endingId) {
   state.nineResult = null;
   clearFaces();
   setNineEndingUI(false);
+  Lore.paintEnding();
 
   const isNew = !state.unlocked.has(endingId);
   if (isNew) {

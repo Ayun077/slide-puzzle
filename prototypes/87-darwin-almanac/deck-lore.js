@@ -64,7 +64,8 @@ const Lore = (function () {
   document.querySelector(".ending-sub-actions").appendChild(bottomBtn);
   let bottom = null; // { after: 哪一局, id, face }
   function paintEnding() {
-    bottomBtn.classList.toggle("hidden", !zh());
+    bottomBtn.classList.toggle("hidden", !zh() || !state.nineResult);
+    if (!state.nineResult) return;
     if (!bottom || bottom.after !== state.nineResult) {
       const id = unseen([state.nineResult.caseId]);
       bottom = { after: state.nineResult, id, face: dealFace(id) };
