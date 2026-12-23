@@ -3973,7 +3973,7 @@
         const m = marbleById(d.mb) || MARBLES[0];
         o.key = `clr_${m.id}`;
         o.mb = m;
-        o.what = [m.name, m.nameJa, m.nameEn];
+        o.what = [`帶${m.name}過關`, `${m.nameJa}でクリア`, `Win with ${m.nameEn}`];
         o.tip = [`帶「${m.name}」過一關`, `「${m.nameJa}」で 1 台クリア`, `Beat a stage with ${m.nameEn}`];
       }
       return o;
@@ -7961,7 +7961,7 @@
         const p = PATRONS[id], on = patronGifted(id), n = patronSt(id).n;
         return {
           scene: p.scene, bg: 7, num: L('客', '客', '★'), title: n ? patronName(id) : L('？？？', '？？？', '???'),
-          sub: on ? L(...p.gift) : L(`見過 ${n}／3 次`, `${n}／3回 会った`, `Met ${n}/3 times`), open: on, parts: [{ on, t: L('常客', '常連さん', 'Regular') }],
+          sub: on ? L(...p.gift) : L(`見過 ${n}／3 次`, `${n}／3回 会った`, `Met ${n}/3 times`), open: on, meet: true, parts: [{ on, t: L('常客', '常連さん', 'Regular') }],
           play: () => ({ badge: L('常客', '常連さん', 'REGULAR'), title: L(...p.gift), lines: patronEndLines(id) })
         };
       }));
@@ -7980,12 +7980,12 @@
         card.type = 'button';
         card.className = `kami-card${x.open ? '' : ' locked'}`;
         const boss = x.parts[1];
-        card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')">${x.open ? '' : uiIcon('lock')}${boss && boss.on ? `<i class="kami-done">${L('制霸', '制覇', 'Beaten')}</i>` : ''}</span><b>${x.title}</b>`;
+        card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')">${x.open ? '' : uiIcon('lock')}${boss && boss.on ? `<i class="kami-done">${L('制霸', '制覇', 'Beaten')}</i>` : ''}</span><b>${x.title}</b>${x.meet && !x.open ? `<small>${x.sub}</small>` : ''}`;
         // 縮圖跟劇情裡同一套剪影畫；畫不出來就留著原本的遠景圖
         const tc = document.createElement('canvas');
         if (window.drawStoryScene && window.drawStoryScene(tc, x.scene || 10 + x.bg, save.settings.lang)) card.querySelector('.story-thumb').prepend(tc);
         card.addEventListener('click', () => {
-          if (!x.open) { sfxLockClink(); return; }
+          if (!x.open) { sfxLockClink(); if (x.meet) walletToast(featureOn('twists') ? L('過波時會來找你，答應他 3 次就送你東西', '波クリア後に来ます。3回引き受けると贈り物', 'May visit after a wave. Help 3 times for a gift') : L('打過第 9 關，常客就會來', '第9台クリアで常連が来る', 'Clear stage 9 and regulars will visit')); return; }
           sfxWoodThud();
           if (x.go) { x.go(); return; }
           const o = x.play();
@@ -10814,7 +10814,8 @@
     pegShop.classList.toggle('dense-two-row', dense);
     const drawerEl = document.getElementById('mechDrawer');
     if (!drawerEl.dataset.wood) { drawerEl.dataset.wood = '1'; setWood(drawerEl); drawerEl.style.setProperty('--wood-back', `url(${woodTexture('back')})`); }
-    const mine = sectNow(), fits = k => !!mine && [...SECTS[mine].core, ...SECTS[mine].mate].includes(k); // 正在湊的那派用得到：底下一條藍綠
+    const mine = sectNow(), seals = soloExtras() && !firstStageRun(run.mode); // 每個零件蓋流派印；正在湊的那派整格框同色
+    const fits = k => !!mine && sectsOf(k).includes(mine);
     drawerEl.classList.toggle('no-parts', !visibleKeys.length); // 用完就收起整排空格，把位置讓給拔釘
     visibleKeys.forEach(k => {
       const pt = PARTS[k];
@@ -10825,7 +10826,8 @@
       btn.className = `part-key ${!run.wrenchMode && run.selectedPeg === k ? 'active' : ''} ${hasMate ? 'has-mate' : ''} ${fits(k) ? 'fits' : ''}`;
       btn.title = T(pt, 'name');
       btn.setAttribute('aria-label', `${T(pt, 'name')} ×${count}`);
-      btn.innerHTML = `<canvas width="132" height="132"></canvas><span class="part-count">${count}</span>`;
+      btn.innerHTML = `<canvas width="132" height="132"></canvas><span class="part-count">${count}</span>${seals ? sealHtml(sectsOf(k)) : ''}`;
+      if (fits(k)) btn.style.setProperty('--seal', SECT_SEAL[mine][3]);
       const pc = btn.querySelector('canvas').getContext('2d');
       pc.scale(3, 3); // 顯示約 42px，畫三倍大才清楚
       drawShowaPeg(pc, k, 22, 22, 16, run.theme, 2, 0.3, false, 1);
@@ -10973,7 +10975,8 @@
     if (!box) return;
     box.classList.toggle('hidden', !id);
     if (!id) return;
-    box.innerHTML = `<b>${escHtml(sectTitle(id))}</b>`;
+    box.innerHTML = `${sealHtml([id])}<b>${escHtml(sectTitle(id))}</b>`;
+    box.style.setProperty('--seal', SECT_SEAL[id][3]);
     box.setAttribute('aria-label', `${sectTitle(id)} ${L('配方', 'レシピ', 'recipe')}`);
     sectSlots(box, id, run.offer);
     box.onclick = () => openRecipe(id);
@@ -10985,7 +10988,7 @@
     const n = sectPegs(id), w = document.createElement('div');
     w.id = 'featModal';
     w.className = 'modal show-modal feat-modal';
-    w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${escHtml(sectTitle(id))}</h2><div class="show-paper recipe-paper"><div class="recipe-grid"></div>
+    w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${sealHtml([id])}${escHtml(sectTitle(id))}</h2><div class="show-paper recipe-paper"><div class="recipe-grid"></div>
       <p>${escHtml(L(...SECT_SAY[id]))}</p><div class="recipe-num"><small>${escHtml(L(...SECT_HOW[id][2]))}</small>${n ? `<s>${sectNum(id, n)}</s> → ` : ''}<b>${sectNum(id, n + 1)}</b></div></div>
       <div class="show-actions"><button type="button" class="show-btn ghost">${L('看其他流派', '他の流派', 'Other builds')}</button><button type="button" class="show-btn">${L('知道了', 'わかった', 'Got it')}</button></div></div>`;
     setWood(w);
@@ -12979,7 +12982,8 @@
       [...new Set([sectNow(), ...sectOn()])].filter(Boolean).forEach(id => {
         const chip = document.createElement('span'), k = sectIcon(id);
         chip.className = 'relic-chip sect';
-        chip.innerHTML = `<canvas width="66" height="66"></canvas>${id === sectNow() ? `<span class="sect-pips">${sectRecipe(id).filter(x => x.kind === 'core').map(x => `<i class="${x.has ? 'on' : ''}"></i>`).join('')}</span>` : `×${sectPegs(id)}`}`;
+        chip.style.setProperty('--seal', SECT_SEAL[id][3]);
+        chip.innerHTML = `${sealHtml([id])}<canvas width="66" height="66"></canvas>${id === sectNow() ? `<span class="sect-pips">${sectRecipe(id).filter(x => x.kind === 'core').map(x => `<i class="${x.has ? 'on' : ''}"></i>`).join('')}</span>` : `×${sectPegs(id)}`}`;
         const c = chip.querySelector('canvas').getContext('2d');
         c.scale(1.5, 1.5); drawShowaPeg(c, k, 22, 22, 16, run.theme, 0, 0.3, false, 1);
         chip.title = `${T(PARTS[k], 'name')}：${L(...SECT_SAY[id])}`;
@@ -13500,6 +13504,11 @@
     omikuji: { core: ['omikuji'], mate: ['recycle', 'torii'], relic: ['lucky_dice', 'kadomatsu'] },
     gong: { core: ['gong'], mate: ['piggy', 'split'], relic: ['daruma_eye', 'tanuki_drum'] }
   };
+  // 流派印：每派一個固定的字和顏色，零件列、補給卡、盤面、配方都蓋同一個；兩派都用得到就蓋兩個
+  const SECT_SEAL = { split: ['風', '風', 'P', '#1b6f6c'], mult: ['鼓', '鼓', 'D', '#a5282a'], saisen: ['箱', '箱', 'B', '#6d4a16'], lantern: ['燈', '灯', 'L', '#c4560f'], omikuji: ['籤', '籤', 'O', '#6a377c'], gong: ['鑼', '鑼', 'G', '#28498a'] };
+  const sectChar = id => L(SECT_SEAL[id][0], SECT_SEAL[id][1], SECT_SEAL[id][2]);
+  const sectsOf = (k, relic) => Object.keys(SECTS).filter(id => (relic ? SECTS[id].relic : [...SECTS[id].core, ...SECTS[id].mate]).includes(k)).sort((a, b) => SECTS[b].core.includes(k) - SECTS[a].core.includes(k));
+  const sealHtml = ids => `<span class="sect-seals" aria-hidden="true">${ids.map(id => `<i style="--seal:${SECT_SEAL[id][3]}">${escHtml(sectChar(id))}</i>`).join('')}</span>`;
   // 手上（零件欄＋盤面）這一派有多少：核心算 2、專屬搭檔與小物算 1；小判砧兩派都用，不算
   function sectScore(id) {
     const s = SECTS[id], n = k => (run.inventory[k] || 0) + run.pegs.reduce((a, p) => a + (p.type === k ? p.level || 1 : 0), 0);
@@ -13773,7 +13782,15 @@
       txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${small}</span>`;
       if (tag) { const tg = document.createElement('em'); tg.className = 'draft-tag'; tg.textContent = tag; btn.appendChild(tg); }
       if (pk.gold) { const gd = document.createElement('i'); gd.className = 'draft-gold'; gd.textContent = L('雙倍', '2倍', '×2'); btn.appendChild(gd); }
-      if (pk.sect) { const sc = document.createElement('i'); sc.className = 'draft-sect'; sc.innerHTML = `${escHtml(L(...SECT_NAME[pk.sect]))}<u>?</u>`; sc.addEventListener('click', e => { e.stopPropagation(); openSectPage(pk.sect); }); btn.appendChild(sc); }
+      const inSects = !soloExtras() || firstStageRun(run.mode) ? [] : pk.kind === 'part' ? sectsOf(pk.key) : pk.kind === 'relic' ? sectsOf(pk.relic.id, true) : [];
+      if (inSects.length) {
+        const to = pk.sect || inSects[0], sc = document.createElement('i');
+        sc.className = 'draft-sect';
+        sc.style.setProperty('--seal', SECT_SEAL[to][3]);
+        sc.innerHTML = `${sealHtml(inSects)}${pk.sect ? escHtml(L(...SECT_NAME[pk.sect])) : ''}<u>?</u>`;
+        sc.addEventListener('click', e => { e.stopPropagation(); openSectPage(to); });
+        btn.appendChild(sc);
+      }
       btn.appendChild(cv);
       btn.appendChild(txt);
       btn.addEventListener('click', () => {
@@ -21353,6 +21370,7 @@
     // Pegs & Dense Nail Forest
     const hasStock = (run.inventory[run.selectedPeg] || 0) > 0;
     const showHoles = hasStock && !run.wrenchMode && run.selectedPeg !== 'plank' && !run.balls.some(b => b.inPlay); // 珠子在跑的時候不閃，免得干擾看珠
+    const sealNow = !run.vs && !run.balls.length ? sectNow() : '';
     run.pegs.forEach(p => {
       if (p.pulled) {
         ctx.fillStyle = 'rgba(36, 25, 18, 0.45)';
@@ -21389,6 +21407,14 @@
         ctx.restore();
       }
       drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, showHoles, p.level || 1, p.dir || 1);
+      if (sealNow && isModPeg(p) && sectsOf(p.type).includes(sealNow)) { // 正在湊的那派：盤面零件右下角蓋印，珠子在跑時收起來
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x + p.r * 0.85, p.y + p.r * 0.85, 11, 0, Math.PI * 2);
+        ctx.fillStyle = SECT_SEAL[sealNow][3]; ctx.strokeStyle = '#fff3dc'; ctx.lineWidth = 1.6; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff3dc'; ctx.font = '900 15px "Noto Serif TC", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(sectChar(sealNow), p.x + p.r * 0.85, p.y + p.r * 0.85 + 0.5);
+        ctx.restore();
+      }
       if (p.level === 3 && p.branch && !run.vs) {
         // ★3 改裝分支小牌：甲朱紅、乙深綠
         ctx.save();
@@ -22464,6 +22490,7 @@
         const b = document.createElement('button');
         b.type = 'button'; b.className = x === id ? 'on' : ''; b.setAttribute('aria-label', L(...SECT_HOW[x][0]));
         b.appendChild(pic(SECTS[x].core[0], 40));
+        b.insertAdjacentHTML('beforeend', sealHtml([x]));
         b.addEventListener('click', () => { guideSect = x; sfxWoodThud(); renderGuideCards(); });
         row.appendChild(b);
       });
