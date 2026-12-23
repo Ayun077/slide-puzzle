@@ -5,7 +5,7 @@
   if (!svg || !intro) return;
   const pupils = svg.querySelectorAll(".dw-pupil");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const EYE = { x: 310 / 720, y: 386 / 960 }; // 兩眼中間在海報上的位置
+  const EYE = { x: 310 / 720, y: 366 / 930 }; // 兩眼中間在海報上的位置
   let lastPointer = 0;
 
   const awake = () => !document.hidden && !intro.classList.contains("hidden");

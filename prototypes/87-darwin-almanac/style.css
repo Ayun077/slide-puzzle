@@ -280,9 +280,9 @@ body {
 
 /* === 0. 首頁：滿版木刻海報 === */
 #introView { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #ede1c6; }
-/* 高手機：畫貼著黑底，空的留在上面；矮手機：從頭頂開始露，下面被黑底蓋住 */
-.cover-print { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: safe flex-end; }
-.cover-print svg { flex: none; display: block; width: 100%; aspect-ratio: 3 / 4; }
+/* 畫照剩下的高度縮放，鬍子尖一定露出來；底邊貼著黑底，空的留在上面 */
+.cover-print { container-type: size; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: safe flex-end; }
+.cover-print svg { flex: none; display: block; align-self: center; width: clamp(56cqw, 77.4cqh, 100cqw); aspect-ratio: 720 / 930; overflow: visible; }
 /* 達爾文會看人：眼珠、眨眼、挑眉、動鬍子，時機都在 poster.js */
 .dw-pupil { transition: transform 0.16s ease-out; }
 .dw-eye { transform-box: fill-box; transform-origin: 50% 60%; transition: transform 0.07s linear; }
@@ -319,6 +319,7 @@ html[lang="en"] .enter-band, html[lang="ja"] .enter-band { letter-spacing: 0.06e
 html[lang="en"] .intro-title, html[lang="ja"] .intro-title { font-size: 34px; letter-spacing: 0.02em; }
 html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter-spacing: 0; }
 @media (max-width: 340px) { .intro-title { font-size: 34px; } .intro-sub { font-size: 16px; } }
+@media (max-height: 700px) { .intro-band { padding-top: 8px; } .intro-title { font-size: 34px; } .intro-sub { margin-top: 0; font-size: 16px; } .intro-epigraph { margin-top: 4px; line-height: 1.5; } .intro-footer { margin-top: 8px; } .intro-enter-btn { height: 82px; margin-bottom: 0; } .enter-deck i { top: 3px; } }
 
 .brand-title {
   cursor: pointer;
