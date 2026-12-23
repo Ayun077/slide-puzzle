@@ -39,10 +39,10 @@ window.DESK_HOOKS = {
   // 結局的後續：只管下一局的第一週，週五過完就沒了（那一週的新聞換成它）
   // fx 沿用每週新聞的效果，一個好處配一個壞處；寫法看 NEXT_FX。每個結局都要有一筆
   NEXT: {
-    fired_g: { who: 'king', mood: 'sad', head: '魔王賣掉王座，補了金庫', fx: { upkeepExtra: -1, mondayT: 1 } },
+    fired_g: { who: 'king', mood: 'sad', head: '魔王賣掉王座補金庫，魔物怕公司倒', fx: { upkeepExtra: -1, denyExtra: 1 } },
     fired_c: { who: 'mimic', mood: 'angry', head: '退保的魔物回來了，這次看得很仔細', fx: { incomeBonus: 1, denyExtra: 1 } },
-    fired_t: { who: 'hero', mood: 'smug', head: '勇者翻過檔案櫃，記住了大家的地址', fx: { clauseBonus: 1, raidOffset: 1 } },
-    fired_quota: { who: 'king', mood: 'nervous', head: '城牆的洞先用木板釘住，比較省', fx: { upkeepExtra: -1, raidOffset: 1 } },
+    fired_t: { who: 'hero', mood: 'smug', head: '勇者翻過檔案櫃，記住了大家的地址', fx: { clauseBonus: 1, mondayT: 2 } },
+    fired_quota: { who: 'king', mood: 'nervous', head: '城牆的洞先用木板釘住，比較省', fx: { upkeepExtra: -1, mondayT: 3 } },
     peace: { who: 'hero', mood: 'nervous', head: '勇者忙著寫報告，公會派新人來代班', fx: { raidOffset: -2, mondayT: 1 } },
     client: { who: 'hero', mood: 'happy', head: '勇者來繳保費，還帶朋友來看城堡', fx: { incomeBonus: 1, mondayT: 1 } },
     shield: { who: 'boss', mood: 'stern', head: '勇者怕了人牆，守城的魔物開始挑剔', fx: { raidOffset: -2, denyExtra: 1 } },
