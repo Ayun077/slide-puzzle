@@ -285,270 +285,39 @@ body {
   display: none !important;
 }
 
-/* === 0. 遊戲介紹頁 === */
-@keyframes introFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-#introView {
-  position: relative;
-  isolation: isolate;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  padding: 12px 18px 18px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  animation: introFadeIn 0.45s ease;
-}
-
-#introView::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("./assets/darwin-cover-bg.webp") center 18% / cover no-repeat;
-  opacity: 0.36;
-  mix-blend-mode: screen;
-  filter: none;
-  z-index: -2;
-  pointer-events: none;
-}
-
-#introView::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(11, 13, 20, 0.32) 0%,
-    rgba(11, 13, 20, 0.22) 38%,
-    rgba(11, 13, 20, 0.68) 76%,
-    rgba(11, 13, 20, 0.9) 100%
-  );
-  z-index: -1;
-  pointer-events: none;
-}
-
-.intro-hero {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.intro-emblem {
-  width: 50px;
-  height: 50px;
-  margin-bottom: 2px;
-  filter: drop-shadow(0 0 12px rgba(231, 200, 115, 0.2));
-}
-
-.intro-latin {
-  font-family: var(--latin);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: rgba(214, 178, 94, 0.78);
-}
-
-.intro-title {
-  font-family: var(--serif);
-  font-size: clamp(24px, 7vw, 34px);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--text-main);
-  line-height: 1.18;
-  margin-top: 2px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-
-.intro-sub {
-  font-family: var(--serif);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  margin-top: 4px;
-  color: var(--accent);
-  line-height: 1.4;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-
-.intro-premise {
-  font-size: 13.5px;
-  line-height: 1.62;
-  color: var(--text-sub);
-  max-width: 336px;
-  margin-top: 6px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-
-.intro-darwin-quote {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 340px;
-  margin: 0;
-  padding: 8px 12px;
-  text-align: left;
-  background: rgba(11, 13, 20, 0.64);
-  border-left: 2px solid rgba(231, 200, 115, 0.58);
-  border-radius: 0 8px 8px 0;
-  backdrop-filter: blur(3px);
-}
-
-.intro-quote-label {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-  margin-bottom: 3px;
-}
-
-.intro-quote-body {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.54;
-  color: var(--text-muted);
-}
-
-.intro-rules {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 340px;
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  background: rgba(11, 13, 20, 0.45);
-  backdrop-filter: blur(2px);
-  border-top: 1px solid rgba(214, 178, 94, 0.18);
-  border-bottom: 1px solid rgba(214, 178, 94, 0.18);
-  border-radius: 8px;
-  padding: 9px 12px;
-  gap: 7px;
-}
-
-.intro-rule {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-sub);
-}
-
-.intro-rule-num {
-  font-family: var(--latin);
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.intro-rule strong {
-  color: var(--text-main);
-  font-weight: 700;
-  margin-right: 4px;
-}
-
-.intro-footer {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 310px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.intro-enter-btn {
-  width: 100%;
-  padding: 13px 20px;
-  font-size: 15.5px;
-  letter-spacing: 0.14em;
-}
-
-.intro-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.intro-back-link {
-  font-size: 12px;
-  color: var(--text-muted);
-  text-decoration: none;
-  opacity: 0.75;
-  margin-top: 2px;
-}
-
-.intro-back-link:hover {
-  color: var(--accent);
-  opacity: 1;
-}
+/* === 0. 首頁：滿版木刻海報 === */
+#introView { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #ede1c6; }
+/* 高手機：畫貼著黑底，空的留在上面；矮手機：從頭頂開始露，下面被黑底蓋住 */
+.cover-print { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: safe flex-end; }
+.cover-print::before { content: ""; flex: none; aspect-ratio: 3 / 4; background: url("./assets/darwin-poster.svg") 0 0 / 100% 100% no-repeat; }
+.intro-lang-bar { position: absolute; top: 6px; left: 8px; z-index: 1; }
+.intro-lang-bar .lang-switch { border: 0 !important; background: none; box-shadow: none; padding: 0; }
+.intro-lang-bar .lang-btn { min-width: 44px; min-height: 28px; background: none; font-family: var(--serif); font-size: 13px; color: #6b5c44; }
+.intro-lang-bar .lang-btn.active { background: none; box-shadow: inset 0 -2px 0 #c0402c; color: #1b140e; }
+.intro-band { position: relative; flex: none; margin-top: -2px; background: #1b140e; padding: 14px 22px 4px; font-family: var(--serif); }
+.intro-title { font-size: 42px; font-weight: 600; line-height: 1.2; letter-spacing: 0.06em; color: #ede1c6; }
+.intro-sub { margin-top: 4px; font-size: 18px; font-weight: 600; line-height: 1.4; letter-spacing: 0.04em; color: #ede1c6; }
+.intro-epigraph { margin-top: 8px; white-space: pre-line; font-size: 14px; line-height: 1.6; color: #b8ab90; text-wrap: balance; }
+.intro-footer { margin-top: 14px; display: flex; flex-flow: row wrap; justify-content: space-between; align-items: flex-start; }
+.intro-enter-btn { width: 100%; margin-bottom: 6px; padding: 13px 20px; font-size: 15.5px; letter-spacing: 0.14em; }
+.intro-back-link, .intro-disclaimer summary { padding: 12px 0; font-size: 14px; line-height: 20px; color: #a9a291; text-decoration: none; }
+.intro-back-link { order: 1; }
+.intro-disclaimer { order: 2; }
+.intro-disclaimer[open] { order: 3; width: 100%; }
+.intro-disclaimer summary { cursor: pointer; list-style: none; }
+.intro-disclaimer summary::-webkit-details-marker { display: none; }
+.intro-quote-body { padding-bottom: 8px; font-size: 14px; line-height: 1.6; color: #d5c9ae; }
+html[lang="en"] .intro-title, html[lang="ja"] .intro-title { font-size: 34px; letter-spacing: 0.02em; }
+html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter-spacing: 0; }
+@media (max-width: 340px) { .intro-title { font-size: 34px; } .intro-sub { font-size: 16px; } }
 
 .brand-title {
   cursor: pointer;
 }
 
-/* === 封面進場過場動畫 === */
-#introView.is-leaving {
-  pointer-events: none;
-}
-
-#introView.is-leaving .intro-emblem {
-  animation: introEmblemPulse 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-#introView.is-leaving .intro-hero > :not(.intro-emblem),
-#introView.is-leaving .intro-darwin-quote,
-#introView.is-leaving .intro-rules,
-#introView.is-leaving .intro-footer {
-  animation: introExitUp 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes introEmblemPulse {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-    filter: drop-shadow(0 0 12px rgba(231, 200, 115, 0.2));
-  }
-  55% {
-    opacity: 0.95;
-    transform: scale(1.16);
-    filter: drop-shadow(0 0 26px rgba(231, 200, 115, 0.65));
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.24);
-  }
-}
-
-@keyframes introExitUp {
-  to {
-    opacity: 0;
-    transform: translateY(-14px);
-    filter: blur(2px);
-  }
-}
+/* === 首頁進場：海報往上揭開 === */
+#introView.is-leaving { pointer-events: none; animation: posterLift 0.34s cubic-bezier(0.5, 0, 0.8, 0.4) forwards; }
+@keyframes posterLift { to { transform: translateY(-100%); } }
 
 .codex-transition {
   position: absolute;
@@ -680,6 +449,8 @@ body {
 .mini-shuffle-btn:active { translate: 2px 2px; }
 
 .draw-fan {
+  /* 右上角那疊牌的位置：發牌從這裡來，重抽收回這裡 */
+  --pile: translate(-50%, -50%) translate(42cqw, -44cqh) rotate(6deg) scale(0.18);
   flex: 1;
   min-height: 0;
   position: relative;
@@ -720,7 +491,7 @@ body {
 #homeView.is-dealing .draw-card:nth-child(2) { animation-delay: 0.1s; }
 #homeView.is-dealing .draw-card:nth-child(3) { animation-delay: 0.2s; }
 @keyframes tableDeal {
-  from { transform: translate(-50%, -50%) translate(60cqw, 90cqh) rotate(70deg) scale(0.6); }
+  from { transform: var(--pile); }
 }
 
 .prophecy-panel {
@@ -1769,13 +1540,6 @@ html[lang="ja"] .prophecy-panel { min-height: 197px; }
 }
 
 /* === 語言切換膠囊與一鍵分享圖卡按鈕 === */
-.intro-lang-bar {
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
-  margin-bottom: 4px;
-}
-
 .lang-switch {
   display: inline-flex;
   align-items: center;
@@ -1827,29 +1591,8 @@ html[lang="ja"] .prophecy-panel { min-height: 197px; }
 
 /* === 英／日語系排版微調（避免字距過寬與按鈕擠壓） === */
 html[lang="en"] .brand-title,
-html[lang="en"] .intro-title,
-html[lang="en"] .intro-sub,
-html[lang="en"] .intro-quote-label,
 html[lang="en"] .rubber-stamp {
   letter-spacing: 0.02em;
-}
-
-html[lang="en"] .intro-title,
-html[lang="ja"] .intro-title {
-  font-size: clamp(22px, 6vw, 28px);
-}
-
-html[lang="en"] .intro-sub,
-html[lang="ja"] .intro-sub {
-  font-size: 12.5px;
-  letter-spacing: 0.06em;
-  line-height: 1.45;
-}
-
-html[lang="en"] .intro-rule,
-html[lang="ja"] .intro-rule {
-  font-size: 12px;
-  line-height: 1.45;
 }
 
 html[lang="en"] .tarot-year,
@@ -1895,33 +1638,6 @@ html, body { overflow-x: hidden; }
 :root {
   --bg-page: #070b09;
   --bg-glow: #101e19;
-}
-
-.intro-disclaimer {
-  width: 100%;
-  max-width: 340px;
-  margin: 4px auto 0;
-  text-align: center;
-  font-size: 11px;
-  color: var(--text-soft);
-}
-.intro-disclaimer summary {
-  cursor: pointer;
-  list-style: none;
-  color: var(--text-muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.intro-disclaimer summary::-webkit-details-marker { display: none; }
-.intro-disclaimer .intro-quote-body {
-  margin-top: 6px;
-  padding: 8px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  line-height: 1.5;
-  text-align: left;
-  color: var(--text-muted);
 }
 
 /* 2) 牌面風格調和（8 張 JPG 與 70 張 SVG 統一蝕刻復古調性） */
@@ -2076,12 +1792,11 @@ html, body { overflow-x: hidden; }
 /* 主要按鈕直接加高到 44px */
 .primary-btn, .secondary-btn, .enter-case-btn, .ctrl-btn, .page-btn, .truth-bet-btn { min-height: 44px; }
 /* 頂欄小按鈕外觀不變，用 ::after 把可點範圍往上下補到 44px（不往左右延伸，免得搶鄰居） */
-.back-link, .lang-btn, .pill-btn, .icon-btn, .mini-shuffle-btn, .intro-back-link, .filter-tab { position: relative; }
+.back-link, .lang-btn, .pill-btn, .icon-btn, .mini-shuffle-btn, .filter-tab { position: relative; }
 .back-link::after, .lang-btn::after, .pill-btn::after, .icon-btn::after, .mini-shuffle-btn::after, .filter-tab::after {
   content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px;
 }
 .back-link::after, .icon-btn::after { left: -8px; right: -8px; }
-.intro-back-link { display: inline-block; padding: 13px 10px; }
 :focus-visible { outline: 2px solid var(--accent, #d6b25e); outline-offset: 3px; }
 
 /* 2026-12-14：三選一猜當年選擇 */
@@ -2370,17 +2085,6 @@ body {
   50% { box-shadow: 3px 3px 0 var(--wc-ink), 0 0 0 4px rgba(214, 178, 94, 0.28); }
 }
 
-/* 主頁：只剩標題與一句黃字 */
-.intro-sub {
-  font-size: 18px;
-  letter-spacing: 0.14em;
-  margin-top: 10px;
-  padding: 6px 0;
-  border-top: 1px solid var(--wc-line);
-  border-bottom: 1px solid var(--wc-line);
-}
-.intro-title { letter-spacing: 0.18em; }
-
 /* 音量條 */
 .volume-pop {
   position: absolute;
@@ -2413,7 +2117,6 @@ body {
 .ending-mini-tarot,
 .rubber-stamp,
 .almanac-hint,
-.intro-disclaimer .intro-quote-body,
 .truth-bet-btn {
   border-radius: 0 !important;
 }
@@ -2433,14 +2136,6 @@ body {
 
 /* === 2026-12-15 第二輪：首頁置中、牌面版畫、結局頁重做 === */
 :root { --shell-radius: 0px; --wc-paper: #ede1c6; --wc-vermilion: #9c2a1a; }
-
-/* 首頁：內容整組垂直置中，語言鈕不佔位 */
-#introView { justify-content: center; gap: 26px; padding: 56px 18px; }
-.intro-lang-bar { position: absolute; top: 12px; right: 14px; width: auto; margin: 0; z-index: 2; }
-.intro-hero { margin-top: auto; }
-.intro-footer { margin-bottom: auto; }
-html[lang="en"] .intro-sub,
-html[lang="ja"] .intro-sub { font-size: 14px; }
 
 /* 牌面：版畫貼齊牌框 */
 .tarot-front .tarot-art-box { background: var(--wc-paper); border-radius: 0; }
@@ -2518,8 +2213,6 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 .guess-chip { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent); color: var(--accent); font-family: var(--serif); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .tarot-top .guess-chip { padding: 0 4px; font-size: 10px; line-height: 13px; }
 
-/* 結語：首頁標語下一句、結局成績下一句 */
-.intro-epigraph { margin: 14px auto 0; white-space: pre-line; font-family: var(--serif); font-size: 14px; line-height: 1.7; color: var(--text-main); opacity: .82; text-align: center; text-wrap: balance; }
 .sync-note { font-family: var(--serif); font-size: 15px; line-height: 1.7; color: var(--text-main); text-wrap: balance; }
 
 /* 題目頁一屏放完：矮螢幕先收間距，再由 fitPlayView 縮圖；不出現捲軸 */
@@ -2603,13 +2296,10 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 /* 2026-12-19 手機熱區：小按鈕點得到的範圍補到 44px */
 .top-actions .pill-btn { overflow: visible; } /* 原本 hidden 會把 ::after 的熱區剪掉 */
 .icon-btn::after { left: -10px; right: -10px; }
-.intro-back-link { padding: 15px 10px; }
 .is-full .play-controls .ctrl-btn, #endingView .history-box-head { min-height: 44px; }
-.intro-disclaimer summary { padding: 15px 0; margin: -12px 0; }
 .lang-btn::after { left: -1px; right: -1px; }
 .lang-switch .lang-btn:first-child::after { left: -6px; }
 .lang-switch .lang-btn:last-child::after { right: -4px; }
-.intro-lang-bar .lang-btn { min-width: 44px; min-height: 28px; }
 @media (min-width: 360px) { .top-actions .lang-btn { min-width: 32px; } }
 /* 矮手機：事件檔案標題列縮一點，熱區用 ::after 補回 44px */
 @media (max-height: 700px) {
@@ -2744,6 +2434,7 @@ html[lang="en"] .is-major .cell-name { min-height: 22px; font-size: min(7.8px, 2
 .colophon b { font-size: 30px; font-weight: 900; line-height: 1.2; color: var(--wc-vermilion); }
 .is-major .colophon b { font-size: 26px; }
 html:is([lang="en"], [lang="ja"]) .colophon b { font-size: 21px; }
+.colophon em { font-size: 15px; font-style: normal; color: #1b140e; }
 .colophon span { font-size: 16px; font-weight: 700; color: #1b140e; }
 .almanac-foot { flex: none; }
 .page-btn { padding: 0 2px; border: 0; background: none; color: var(--wc-paper); font-family: var(--serif); font-size: 15px; font-weight: 700; cursor: pointer; }

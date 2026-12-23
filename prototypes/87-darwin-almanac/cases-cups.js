@@ -1,5 +1,5 @@
 // 聖杯・水（Cups）14 案與 42 個結局（E113 - E154）
-// 依附於 cases.js 的 CASES / ENDINGS / TAROT_DECK 之上
+// 依附於 cases.js 的 CASES / ENDINGS 之上；哪一案配哪張牌看 deck.js
 
 const CUPS_ENDINGS = {
   E113: {
@@ -441,7 +441,7 @@ const CUPS_CASES = [
   {
     id: "c01_zoo_fence",
     category: "classic",
-    tarot: { num: 1, roman: "A", name: "聖杯王牌", suit: "cups", keyword: "溢流之慾" },
+    tarot: {},
     year: "2014",
     location: "動物園・猛獸區",
     title: "跨過第二道欄杆的手",
@@ -501,7 +501,7 @@ const CUPS_CASES = [
   {
     id: "c02_alligator_swim",
     category: "classic",
-    tarot: { num: 2, roman: "II", name: "聖杯二", suit: "cups", keyword: "濁水倒影" },
+    tarot: {},
     year: "2016",
     location: "南方濕地・河畔",
     title: "平靜河面下的消暑",
@@ -561,11 +561,11 @@ const CUPS_CASES = [
   {
     id: "c03_rattlesnake_selfie",
     category: "classic",
-    tarot: { num: 3, roman: "III", name: "聖杯三", suit: "cups", keyword: "狂歡失度" },
+    tarot: {},
     year: "2015",
     location: "荒漠・營地",
     title: "沙地上的零距離合照",
-    prophecy: "「當掌聲替你數拍子時，往往會聽不見另一種節奏。」",
+    prophecy: "「已經有的那一張，永遠不是最好的那一張。」",
     meta: {
       "動物種類": "野生東部菱背響尾蛇",
       "距離狀態": "不到半公尺",
@@ -621,7 +621,7 @@ const CUPS_CASES = [
   {
     id: "c04_train_chicken",
     category: "classic",
-    tarot: { num: 4, roman: "IV", name: "聖杯四", suit: "cups", keyword: "盲目挑釁" },
+    tarot: {},
     year: "2012",
     location: "郊區・單線鐵軌",
     title: "枕木上的膽量賭局",
@@ -681,11 +681,11 @@ const CUPS_CASES = [
   {
     id: "c05_shallow_dive",
     category: "classic",
-    tarot: { num: 5, roman: "V", name: "聖杯五", suit: "cups", keyword: "未測之深" },
+    tarot: {},
     year: "2017",
     location: "山區・溪谷",
     title: "看不見底的青色潭面",
-    prophecy: "「為一刻走了太遠的人，總以為那一刻欠自己什麼。」",
+    prophecy: "「走了很遠才到的地方，看起來總比實際更美。」",
     meta: {
       "跳台高度": "約 9 公尺岩壁",
       "水面能見度": "不足 40 公分（混濁）",
@@ -741,7 +741,7 @@ const CUPS_CASES = [
   {
     id: "c06_balcony_pool",
     category: "classic",
-    tarot: { num: 6, roman: "VI", name: "聖杯六", suit: "cups", keyword: "童心錯置" },
+    tarot: {},
     year: "2011",
     location: "公寓・四樓陽台",
     title: "從四樓瞄準藍色塑膠圈",
@@ -801,7 +801,7 @@ const CUPS_CASES = [
   {
     id: "c07_septic_phone",
     category: "classic",
-    tarot: { num: 7, roman: "VII", name: "聖杯七", suit: "cups", keyword: "迷霧幻影" },
+    tarot: {},
     year: "2018",
     location: "老舊巷弄",
     title: "泥水裡發亮的螢幕",
@@ -861,7 +861,7 @@ const CUPS_CASES = [
   {
     id: "c08_antifreeze_drink",
     category: "classic",
-    tarot: { num: 8, roman: "VIII", name: "聖杯八", suit: "cups", keyword: "偽裝甘泉" },
+    tarot: {},
     year: "2010",
     location: "自家車庫",
     title: "冰涼的藍綠色糖漿",
@@ -921,7 +921,7 @@ const CUPS_CASES = [
   {
     id: "c09_stop_rolling_car",
     category: "classic",
-    tarot: { num: 9, roman: "IX", name: "聖杯九", suit: "cups", keyword: "虛妄自負" },
+    tarot: {},
     year: "2019",
     location: "社區・斜坡車道",
     title: "滑向牆面的休旅車",
@@ -981,7 +981,7 @@ const CUPS_CASES = [
   {
     id: "c10_typhoon_wave",
     category: "classic",
-    tarot: { num: 10, roman: "X", name: "聖杯十", suit: "cups", keyword: "滿溢潰堤" },
+    tarot: {},
     year: "2016",
     location: "東海岸・防波堤",
     title: "颱風天的十公尺巨浪",
@@ -1041,7 +1041,7 @@ const CUPS_CASES = [
   {
     id: "c11_glacier_crevasse",
     category: "classic",
-    tarot: { num: 11, roman: "侍者", name: "聖杯侍者", suit: "cups", keyword: "純真錯信" },
+    tarot: {},
     year: "2018",
     location: "高山冰原",
     title: "看似平坦的純白雪橋",
@@ -1101,7 +1101,7 @@ const CUPS_CASES = [
   {
     id: "c12_bison_selfie",
     category: "classic",
-    tarot: { num: 12, roman: "騎士", name: "聖杯騎士", suit: "cups", keyword: "浪漫盲衝" },
+    tarot: {},
     year: "2015",
     location: "國家公園・草原",
     title: "九百公斤的溫馴錯覺",
@@ -1161,7 +1161,7 @@ const CUPS_CASES = [
   {
     id: "c13_winter_river_bet",
     category: "classic",
-    tarot: { num: 13, roman: "皇后", name: "聖杯皇后", suit: "cups", keyword: "寒淵吞沒" },
+    tarot: {},
     year: "2013",
     location: "北方城鎮・河岸",
     title: "零下十度的橫渡賭約",
@@ -1221,7 +1221,7 @@ const CUPS_CASES = [
   {
     id: "c15_scuba_tree",
     category: "legend",
-    tarot: { num: 14, roman: "國王", name: "聖杯國王", suit: "cups", keyword: "荒誕水禍" },
+    tarot: {},
     year: "都市傳說",
     location: "加州湖泊",
     title: "樹梢上的全套潛水服",
@@ -1282,9 +1282,3 @@ const CUPS_CASES = [
 
 Object.assign(ENDINGS, CUPS_ENDINGS);
 CASES.push(...CUPS_CASES);
-
-CUPS_CASES.forEach((c) => {
-  const num = c.tarot && typeof c.tarot.num === "number" ? c.tarot.num : -1;
-  const deckEntry = TAROT_DECK.find((entry) => entry.suit === "cups" && entry.num === num);
-  if (deckEntry) deckEntry.caseId = c.id;
-});

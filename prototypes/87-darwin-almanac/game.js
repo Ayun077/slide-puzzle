@@ -148,9 +148,6 @@ function normalizeCasesAndEndings() {
     if (!c.summary) c.summary = c.title || "";
     if (c.tarot) {
       if (!c.tarot.prophecy) c.tarot.prophecy = c.prophecy || "";
-      if (!c.tarot.upright) c.tarot.upright = "審慎避險";
-      // 2026-12-05：沒有逆位關鍵字時留空，顯示時改用分類名稱（避免出現「逆位・逆位留名」）
-      if (!c.tarot.reversed) c.tarot.reversed = c.tarot.keyword || "";
     }
 
     const collected = new Set(Array.isArray(c.endingIds) ? c.endingIds : []);
@@ -363,15 +360,12 @@ function getArcanaStats() {
 }
 
 function getSuitCards(suitKey) {
-  if (typeof TAROT_DECK !== "undefined") {
-    return TAROT_DECK.filter((c) => c.suit === suitKey);
-  }
-  return MAJOR_ARCANA;
+  return TAROT_DECK.filter((c) => c.suit === suitKey);
 }
 
 function updateTopBadge() {
   const { unlockedArcana } = getArcanaStats();
-  const totalDeck = typeof TAROT_DECK !== "undefined" ? TAROT_DECK.length : MAJOR_ARCANA.length;
+  const totalDeck = TAROT_DECK.length;
   dom.almanacCountBadge.textContent = `${unlockedArcana}/${totalDeck}`;
 
   if (dom.filterAllBtn) {
@@ -408,26 +402,17 @@ function applyI18nUI() {
 
   const introTitle = document.querySelector(".intro-title");
   const introSub = document.querySelector(".intro-sub");
-  const introPremise = document.querySelector(".intro-premise");
   const introBack = document.querySelector(".intro-back-link");
   if (introTitle) introTitle.textContent = I18N.t("introTitle");
   if (introSub) introSub.textContent = I18N.t("introSub");
   const introEpigraph = document.getElementById("introEpigraph");
   if (introEpigraph) introEpigraph.textContent = I18N.t("introEpigraph");
-  if (introPremise) introPremise.innerHTML = I18N.t("introPremise").replace(/\n/g, "<br />");
   const introDarwinLabel = document.getElementById("introDarwinLabel");
   const introDarwinBody = document.getElementById("introDarwinBody");
   if (introDarwinLabel) introDarwinLabel.textContent = I18N.t("introDarwinLabel");
   if (introDarwinBody) introDarwinBody.textContent = I18N.t("introDarwinBody");
   if (dom.enterArchiveBtn) dom.enterArchiveBtn.textContent = I18N.t("freeExploreBtn");
   if (introBack) introBack.textContent = I18N.t("introBackLink");
-
-  const ruleSpans = document.querySelectorAll(".intro-rule > span:last-child");
-  if (ruleSpans.length >= 3) {
-    ruleSpans[0].innerHTML = `<strong>${I18N.t("rule1Title")}</strong> ${I18N.t("rule1Body")}`;
-    ruleSpans[1].innerHTML = `<strong>${I18N.t("rule2Title")}</strong> ${I18N.t("rule2Body")}`;
-    ruleSpans[2].innerHTML = `<strong>${I18N.t("rule3Title")}</strong> ${I18N.t("rule3Body")}`;
-  }
 
   if (dom.drawPrompt) dom.drawPrompt.textContent = I18N.t("drawPrompt");
   if (dom.reshuffleBtn) {
@@ -469,11 +454,6 @@ function applyI18nUI() {
 
   renderHistoryHead();
   if (dom.resetProgressBtn) dom.resetProgressBtn.textContent = I18N.t("resetProgress");
-  if (dom.suitTabs) {
-    dom.suitTabs.querySelectorAll("[data-suit]").forEach((btn) => {
-      btn.textContent = I18N.getSuitName(btn.dataset.suit);
-    });
-  }
   if (dom.filterTabs) {
     ["winner", "honorable", "legend", "safe"].forEach((cat) => {
       const btn = dom.filterTabs.querySelector(`[data-filter="${cat}"]`);
@@ -577,6 +557,45 @@ function playDeal() {
   void dom.homeView.offsetWidth;
   dom.homeView.classList.add("is-dealing");
   setTimeout(() => dom.homeView.classList.remove("is-dealing"), 800);
+}
+
+// 重抽：三張收回右上角那疊，切一下，再從那疊發出來。收牌時點桌面會直接跳到發牌
+let gatherAnims = null;
+
+async function redrawCards() {
+  if (gatherAnims) return;
+  SoundFX.playCardFlip();
+  clearTimeout(drawFlipTimer);
+  drawFlipTimer = null;
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    dom.prophecyContent.classList.add("hidden");
+    dom.drawPrompt.textContent = "";
+    const pile = getComputedStyle(dom.drawFan).getPropertyValue("--pile");
+    const cards = [...dom.drawFan.children];
+    gatherAnims = cards.map((card, i) => {
+      const from = getComputedStyle(card).transform;
+      card.classList.remove("is-flipped");
+      return card.animate([{ transform: from }, { transform: pile }], {
+        duration: 300, delay: i * 70, easing: "cubic-bezier(0.5, 0, 0.8, 0.4)", fill: "both",
+      });
+    });
+    gatherAnims.push(dom.reshuffleBtn.animate(
+      [
+        { transform: "rotate(6deg)" }, { transform: "translate(-9px, 3px) rotate(-7deg)" },
+        { transform: "translate(5px, -2px) rotate(13deg)" }, { transform: "rotate(6deg)" },
+      ],
+      { duration: 260, delay: 440, easing: "ease-in-out" }
+    ));
+    await Promise.all(gatherAnims.map((a) => a.finished));
+    gatherAnims = null;
+    // 收牌途中去翻牌冊了：不要把人拉回來，回到這頁時會重抽
+    if (state.activeView !== "home") {
+      state.drawnCaseIds = [];
+      return;
+    }
+  }
+  renderHome(true);
+  playDeal();
 }
 
 function renderHome(reshuffle = false) {
@@ -723,7 +742,7 @@ function renderAlmanacBook() {
     return `<button type="button" class="cell ${isShown ? "is-got" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${caseObj.id}" aria-label="${fullName}"><span class="cell-art">${art}</span><span class="cell-name">${label}</span></button>`;
   }).join("");
 
-  dom.caseList.innerHTML = `<div class="uncut ${isMajor ? "is-major" : ""}">${cells}<div class="colophon"><b>${I18N.getSuitShortName(suit)}</b><span>${collected}／${cards.length}</span></div></div>`;
+  dom.caseList.innerHTML = `<div class="uncut ${isMajor ? "is-major" : ""}">${cells}<div class="colophon"><b>${I18N.getSuitShortName(suit)}</b>${isMajor ? "" : `<em>${I18N.getSuitMotive(suit)}</em>`}<span>${collected}／${cards.length}</span></div></div>`;
   dom.caseList.querySelectorAll(".cell").forEach((cell) => {
     cell.addEventListener("click", () => {
       SoundFX.playClick();
@@ -1468,11 +1487,12 @@ function bindEvents() {
     });
   }
 
-  dom.reshuffleBtn.addEventListener("click", () => {
-    SoundFX.playCardFlip();
-    renderHome(true);
-    playDeal();
-  });
+  dom.reshuffleBtn.addEventListener("click", redrawCards);
+  dom.homeView.addEventListener("click", (e) => {
+    if (!gatherAnims || dom.reshuffleBtn.contains(e.target)) return;
+    e.stopPropagation();
+    gatherAnims.forEach((a) => a.finish());
+  }, true);
 
   dom.enterDrawnCaseBtn.addEventListener("click", () => {
     if (!state.selectedDrawCaseId) return;

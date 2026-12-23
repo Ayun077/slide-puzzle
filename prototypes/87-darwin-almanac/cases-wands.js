@@ -710,7 +710,7 @@ const WANDS_CASES = [
     title: "點火檢查瓦斯漏氣",
     year: "2000s",
     location: "住宅・漆黑廚房",
-    tarot: { num: 1, roman: "A", name: "權杖王牌", prophecy: "「急著要答案的人，很少挑選發問的方式。」" },
+    tarot: { prophecy: "「急著要答案的人，很少挑選發問的方式。」" },
     startNode: "w01_1",
     endingIds: ["E71", "E72", "E73"],
     nodes: {
@@ -748,7 +748,7 @@ const WANDS_CASES = [
     title: "頭頂煙火點火慶祝",
     year: "2015",
     location: "美國・國慶派對",
-    tarot: { num: 2, roman: "II", name: "權杖二", prophecy: "「掌聲從不問你付不付得起，只問你敢不敢。」" },
+    tarot: { prophecy: "「掌聲從不問你付不付得起，只問你敢不敢。」" },
     startNode: "w02_1",
     endingIds: ["E74", "E75", "E76"],
     nodes: {
@@ -786,7 +786,7 @@ const WANDS_CASES = [
     title: "把二戰未爆彈當鐵砧敲",
     year: "1999",
     location: "郊區・廢金屬工棚",
-    tarot: { num: 3, roman: "III", name: "權杖三", prophecy: "「會過日子的人，總相信萬物都還欠自己一點用處。」" },
+    tarot: { prophecy: "「會過日子的人，總相信萬物都還欠自己一點用處。」" },
     startNode: "w04_1",
     endingIds: ["E77", "E78", "E79"],
     nodes: {
@@ -830,7 +830,7 @@ const WANDS_CASES = [
     title: "微波爐加熱密封罐／金屬瓶",
     year: "2010s",
     location: "辦公室・茶水間",
-    tarot: { num: 4, roman: "IV", name: "權杖四", prophecy: "「省下來的片刻，往往會自己挑日子討回去。」" },
+    tarot: { prophecy: "「省下來的片刻，往往會自己挑日子討回去。」" },
     startNode: "w05_1",
     endingIds: ["E80", "E81", "E82"],
     nodes: {
@@ -868,7 +868,7 @@ const WANDS_CASES = [
     title: "拿汽油澆炭火助燃烤肉",
     year: "2012",
     location: "郊區・露營烤肉區",
-    tarot: { num: 5, roman: "V", name: "權杖五", prophecy: "「待客的熱忱一急起來，連分寸都嫌礙手。」" },
+    tarot: { prophecy: "「待客的熱忱一急起來，連分寸都嫌礙手。」" },
     startNode: "w08_1",
     endingIds: ["E83", "E84", "E85"],
     nodes: {
@@ -906,7 +906,7 @@ const WANDS_CASES = [
     title: "乾冰塞進寶特瓶當冰塊炸彈",
     year: "2008",
     location: "美國・郊區後院空地",
-    tarot: { num: 6, roman: "VI", name: "權杖六", prophecy: "「無聊是最勤勞的老師，只是從不批改作業。」" },
+    tarot: { prophecy: "「耐心用完的那一刻，人總說自己已經等得夠久了。」" },
     startNode: "w09_1",
     endingIds: ["E86", "E87", "E88"],
     nodes: {
@@ -944,7 +944,7 @@ const WANDS_CASES = [
     title: "手機接延長線放進浴缸邊充電",
     year: "2018",
     location: "公寓・住宅浴室",
-    tarot: { num: 7, roman: "VII", name: "權杖七", prophecy: "「太想獨處的人，總要帶著整個世界一起進門。」" },
+    tarot: { prophecy: "「太想獨處的人，總要帶著整個世界一起進門。」" },
     startNode: "w10_1",
     endingIds: ["E89", "E90", "E91"],
     nodes: {
@@ -982,7 +982,7 @@ const WANDS_CASES = [
     title: "把點燃失靈的煙火放進褲袋",
     year: "2008",
     location: "美國・跨年煙火空地",
-    tarot: { num: 8, roman: "VIII", name: "權杖八", prophecy: "「歡慶將至的時候，人最沒有耐心對待小事。」" },
+    tarot: { prophecy: "「歡慶將至的時候，人最沒有耐心對待小事。」" },
     startNode: "w11_1",
     endingIds: ["E92", "E93", "E94"],
     nodes: {
@@ -1020,7 +1020,7 @@ const WANDS_CASES = [
     title: "吹風機烤解凍後的汽油管",
     year: "2001",
     location: "美國北部・寒流車庫",
-    tarot: { num: 9, roman: "IX", name: "權杖九", prophecy: "「避開了眾人說過的錯，就以為剩下的都是對的。」" },
+    tarot: { prophecy: "「避開了眾人說過的錯，就以為剩下的都是對的。」" },
     startNode: "w12_1",
     endingIds: ["E95", "E96", "E97"],
     nodes: {
@@ -1058,7 +1058,7 @@ const WANDS_CASES = [
     title: "打火機照亮漆黑油漆儲藏室",
     year: "1999",
     location: "歐洲・地下儲藏室",
-    tarot: { num: 10, roman: "X", name: "權杖十", prophecy: "「『一下子就好』，是世上最常被重複的諾言。」" },
+    tarot: { prophecy: "「一個人在底下待久了，連樓上的催促都像天意。」" },
     startNode: "w13_1",
     endingIds: ["E98", "E99", "E100"],
     nodes: {
@@ -1096,7 +1096,7 @@ const WANDS_CASES = [
     title: "電魚器下水忘記穿絕緣鞋",
     year: "2010s",
     location: "郊區・清晨溪流",
-    tarot: { num: 11, roman: "侍者", name: "權杖侍者", prophecy: "「想獨得整條河的人，總挑沒有人的時辰。」" },
+    tarot: { prophecy: "「想獨得整條河的人，總挑沒有人的時辰。」" },
     startNode: "w15_1",
     endingIds: ["E101", "E102", "E103"],
     nodes: {
@@ -1134,7 +1134,7 @@ const WANDS_CASES = [
     title: "用明火烘烤結冰的汽車油箱",
     year: "1998",
     location: "極寒公路・零下 20 度",
-    tarot: { num: 12, roman: "騎士", name: "權杖騎士", prophecy: "「絕境教人自立，卻從不教人先後。」" },
+    tarot: { prophecy: "「絕境教人自立，卻從不教人先後。」" },
     startNode: "w16_1",
     endingIds: ["E104", "E105", "E106"],
     nodes: {
@@ -1172,7 +1172,7 @@ const WANDS_CASES = [
     title: "雷雨天把金屬高爾夫球桿舉高",
     year: "2008",
     location: "開闊高爾夫球場・最後一洞",
-    tarot: { num: 13, roman: "皇后", name: "權杖皇后", prophecy: "「只差一步的勝利，比勝利本身更會留人。」" },
+    tarot: { prophecy: "「只差一步的勝利，比勝利本身更會留人。」" },
     startNode: "w17_1",
     endingIds: ["E107", "E108", "E109"],
     nodes: {
@@ -1210,7 +1210,7 @@ const WANDS_CASES = [
     title: "自製噴射引擎腳踏車試騎",
     year: "2005",
     location: "歐洲・鄉間車庫外直路",
-    tarot: { num: 14, roman: "國王", name: "權杖國王", prophecy: "「造物的人都相信，作品不會背叛自己的手。」" },
+    tarot: { prophecy: "「造物的人都相信，作品不會背叛自己的手。」" },
     startNode: "w18_1",
     endingIds: ["E110", "E111", "E112"],
     nodes: {
@@ -1245,12 +1245,6 @@ const WANDS_CASES = [
   },
 ];
 
-// 註冊權杖組結局與案件至主資料庫，並綁定 TAROT_DECK (wands)
+// 註冊權杖組結局與案件至主資料庫
 Object.assign(ENDINGS, WANDS_ENDINGS);
 CASES.push(...WANDS_CASES);
-
-WANDS_CASES.forEach((c) => {
-  const num = c.tarot && typeof c.tarot.num === "number" ? c.tarot.num : -1;
-  const deckEntry = TAROT_DECK.find((entry) => entry.suit === "wands" && entry.num === num);
-  if (deckEntry) deckEntry.caseId = c.id;
-});

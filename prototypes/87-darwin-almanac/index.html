@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=28" />
+  <link rel="stylesheet" href="./style.css?v=29" />
 </head>
 <body>
   <div class="desk-bg">
@@ -44,28 +44,19 @@
             <button class="lang-btn" data-lang="ja" type="button">JP</button>
           </div>
         </div>
-        <div class="intro-hero">
-          <svg class="intro-emblem" viewBox="0 0 80 80" width="64" height="64" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="40" cy="40" r="34" stroke="rgba(231,200,115,0.35)" stroke-width="1" stroke-dasharray="2 3" />
-            <circle cx="40" cy="40" r="26" stroke="#e7c873" stroke-width="1.1" />
-            <path d="M40 6 L40 14 M40 66 L40 74 M6 40 L14 40 M66 40 L74 40" stroke="rgba(231,200,115,0.6)" stroke-width="1" />
-            <path d="M18 40 Q40 22 62 40 Q40 58 18 40 Z" stroke="#e7c873" stroke-width="1.2" fill="rgba(231,200,115,0.08)" />
-            <circle cx="40" cy="40" r="6" stroke="#e7c873" stroke-width="1.2" />
-            <circle cx="40" cy="40" r="2" fill="#e7c873" />
-          </svg>
+        <div class="cover-print"></div>
+        <div class="intro-band">
           <h1 class="intro-title">達爾文牌冊</h1>
           <p class="intro-sub">他們的一小步，人類的一大步</p>
           <p class="intro-epigraph" id="introEpigraph">我們剛出生時都是無知的，<br>但是要保持這種愚蠢則需要極大的努力。</p>
-        </div>
-
-
-        <div class="intro-footer">
-          <button class="primary-btn intro-enter-btn" id="enterArchiveBtn" type="button">抽牌進場 →</button>
-          <details class="intro-disclaimer" id="introDarwinQuote">
-            <summary class="intro-quote-label" id="introDarwinLabel">關於這本牌冊</summary>
-            <p class="intro-quote-body" id="introDarwinBody">牌冊收錄的案例改編自新聞報導、事故紀錄與網路流傳的荒誕軼聞，人物與細節經過戲劇化改寫；其中也混著幾則被當成真事轉傳的都市傳說——分辨真假，同樣是牌冊的一部分。</p>
-          </details>
-          <a class="intro-back-link" href="../index.html">← 返回大廳</a>
+          <div class="intro-footer">
+            <button class="primary-btn intro-enter-btn" id="enterArchiveBtn" type="button">抽牌進場 →</button>
+            <details class="intro-disclaimer" id="introDarwinQuote">
+              <summary class="intro-quote-label" id="introDarwinLabel">關於這本牌冊</summary>
+              <p class="intro-quote-body" id="introDarwinBody">牌冊收錄的案例改編自新聞報導、事故紀錄與網路流傳的荒誕軼聞，人物與細節經過戲劇化改寫；其中也混著幾則被當成真事轉傳的都市傳說——分辨真假，同樣是牌冊的一部分。</p>
+            </details>
+            <a class="intro-back-link" href="../index.html">← 返回大廳</a>
+          </div>
         </div>
       </section>
 
@@ -217,33 +208,34 @@
   </div>
 
   <script src="./audio.js?v=3"></script>
-  <script src="./cases.js?v=8"></script>
-  <script src="./cases-major-ext.js?v=6"></script>
-  <script src="./cases-wands.js?v=13"></script>
-  <script src="./cases-cups.js?v=12"></script>
-  <script src="./cases-swords.js?v=16"></script>
-  <script src="./cases-pentacles.js?v=12"></script>
-  <script src="./tarot-art.js?v=9"></script>
+  <script src="./cases.js?v=9"></script>
+  <script src="./cases-major-ext.js?v=7"></script>
+  <script src="./cases-wands.js?v=14"></script>
+  <script src="./cases-cups.js?v=13"></script>
+  <script src="./cases-swords.js?v=17"></script>
+  <script src="./cases-pentacles.js?v=13"></script>
+  <script src="./deck.js?v=1"></script>
+  <script src="./tarot-art.js?v=10"></script>
   <script src="./scene.js?v=1"></script>
   <script src="./woodcut.js?v=8"></script>
   <script src="./woodcut-cups.js?v=8"></script>
   <script src="./woodcut-swords.js?v=8"></script>
   <script src="./woodcut-wands.js?v=1"></script>
   <script src="./woodcut-pentacles.js?v=1"></script>
-  <script src="./i18n.js?v=31"></script>
+  <script src="./i18n.js?v=32"></script>
   <script src="./i18n-extra.js?v=2"></script>
-  <script src="./i18n-major-ext.js?v=6"></script>
-  <script src="./i18n-wands.js?v=13"></script>
-  <script src="./i18n-cups.js?v=12"></script>
-  <script src="./i18n-swords.js?v=15"></script>
-  <script src="./i18n-pentacles.js?v=12"></script>
+  <script src="./i18n-major-ext.js?v=7"></script>
+  <script src="./i18n-wands.js?v=14"></script>
+  <script src="./i18n-cups.js?v=13"></script>
+  <script src="./i18n-swords.js?v=16"></script>
+  <script src="./i18n-pentacles.js?v=13"></script>
   <script src="./share-card.js?v=7"></script>
   <script src="./sources.js?v=3"></script>
   <script src="./nine.js?v=5"></script>
-  <script src="./nine-cups.js?v=1"></script>
-  <script src="./nine-swords.js?v=1"></script>
+  <script src="./nine-cups.js?v=2"></script>
+  <script src="./nine-swords.js?v=2"></script>
   <script src="./nine-others.js?v=3"></script>
-  <script src="./nine-wands.js?v=2"></script>
-  <script src="./game.js?v=35"></script>
+  <script src="./nine-wands.js?v=3"></script>
+  <script src="./game.js?v=36"></script>
 </body>
 </html>

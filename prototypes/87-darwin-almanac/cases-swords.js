@@ -1,5 +1,5 @@
 // 寶劍・風（Swords）14 案與 42 個結局（E155 - E196）
-// 依附於 cases.js 的 CASES / ENDINGS / TAROT_DECK 之上
+// 依附於 cases.js 的 CASES / ENDINGS 之上；哪一案配哪張牌看 deck.js
 
 const SWORDS_ENDINGS = {
   E155: {
@@ -442,7 +442,7 @@ const SWORDS_CASES = [
   {
     id: "s01_gun_hammer",
     category: "classic",
-    tarot: { num: 1, roman: "A", name: "寶劍王牌", suit: "swords", keyword: "錯置刃鋒" },
+    tarot: {},
     year: "1998",
     location: "郊區・路肩",
     title: "拿來敲輪圈的金屬握把",
@@ -502,11 +502,11 @@ const SWORDS_CASES = [
   {
     id: "s02_mower_hedge",
     category: "classic",
-    tarot: { num: 2, roman: "II", name: "寶劍二", suit: "swords", keyword: "失衡之刃" },
+    tarot: {},
     year: "2001",
     location: "住宅・前院",
     title: "飛離地面的草坪刀盤",
-    prophecy: "「比較是一把無形的尺，量的是別人，催的是自己。」",
+    prophecy: "「道理說得通的時候，人就懶得再問一次。」",
     meta: {
       "機具重量": "約 28 公斤輪式割草機",
       "刀片轉速": "每分鐘 3,000 轉",
@@ -562,7 +562,7 @@ const SWORDS_CASES = [
   {
     id: "s03_train_head_out",
     category: "classic",
-    tarot: { num: 3, roman: "III", name: "寶劍三", suit: "swords", keyword: "迎風截斷" },
+    tarot: {},
     year: "2014",
     location: "山區・觀光列車",
     title: "氣窗外的彎道絕景",
@@ -622,7 +622,7 @@ const SWORDS_CASES = [
   {
     id: "s04_elevator_crawl",
     category: "classic",
-    tarot: { num: 4, roman: "IV", name: "寶劍四", suit: "swords", keyword: "停滯陷阱" },
+    tarot: {},
     year: "2008",
     location: "商辦大樓・電梯",
     title: "半開門縫外的走廊",
@@ -682,7 +682,7 @@ const SWORDS_CASES = [
   {
     id: "s05_jet_intake_hat",
     category: "classic",
-    tarot: { num: 5, roman: "V", name: "寶劍五", suit: "swords", keyword: "無形漩渦" },
+    tarot: {},
     year: "2006",
     location: "機場・停機坪",
     title: "紅線彼端的工作帽",
@@ -742,7 +742,7 @@ const SWORDS_CASES = [
   {
     id: "s06_saw_own_branch",
     category: "classic",
-    tarot: { num: 6, roman: "VI", name: "寶劍六", suit: "swords", keyword: "斷絕退路" },
+    tarot: {},
     year: "2003",
     location: "私人庭院",
     title: "坐在斷口外側的鋸手",
@@ -802,7 +802,7 @@ const SWORDS_CASES = [
   {
     id: "s07_airbag_seat",
     category: "classic",
-    tarot: { num: 7, roman: "VII", name: "寶劍七", suit: "swords", keyword: "暗藏火藥" },
+    tarot: {},
     year: "2009",
     location: "修車廠・空地",
     title: "草地上的自製彈射椅",
@@ -862,7 +862,7 @@ const SWORDS_CASES = [
   {
     id: "s09_train_surfing",
     category: "classic",
-    tarot: { num: 8, roman: "VIII", name: "寶劍八", suit: "swords", keyword: "天羅無處逃" },
+    tarot: {},
     year: "2015",
     location: "高架鐵路",
     title: "迎風站立的車頂衝浪",
@@ -922,7 +922,7 @@ const SWORDS_CASES = [
   {
     id: "s10_woodchipper_bar",
     category: "classic",
-    tarot: { num: 9, roman: "IX", name: "寶劍九", suit: "swords", keyword: "利齒反噬" },
+    tarot: {},
     year: "2005",
     location: "伐木場・空地",
     title: "卡在進料斗裡的粗樹杈",
@@ -982,7 +982,7 @@ const SWORDS_CASES = [
   {
     id: "s12_barrel_peek",
     category: "classic",
-    tarot: { num: 10, roman: "X", name: "寶劍十", suit: "swords", keyword: "遲來一點" },
+    tarot: {},
     year: "1996",
     location: "戶外射擊場",
     title: "扣下扳機後的寂靜兩秒",
@@ -1042,7 +1042,7 @@ const SWORDS_CASES = [
   {
     id: "s13_umbrella_jump",
     category: "classic",
-    tarot: { num: 11, roman: "侍者", name: "寶劍侍者", suit: "swords", keyword: "輕信氣流" },
+    tarot: {},
     year: "2004",
     location: "大學宿舍・三樓",
     title: "三樓窗外的黑色大傘",
@@ -1102,11 +1102,11 @@ const SWORDS_CASES = [
   {
     id: "s14_nohands_moto",
     category: "classic",
-    tarot: { num: 12, roman: "騎士", name: "寶劍騎士", suit: "swords", keyword: "失轡狂飆" },
+    tarot: {},
     year: "2017",
     location: "山區・縣道",
     title: "時速九十的無手巡航",
-    prophecy: "「走過千百回的路，最懂得如何讓人放心。」",
+    prophecy: "「跟人比久了，連自己要去哪裡都忘了。」",
     meta: {
       "行進車速": "約 90 公里／小時",
       "拍攝設備": "安全帽運動攝影機",
@@ -1162,7 +1162,7 @@ const SWORDS_CASES = [
   {
     id: "s17_centrifuge_lid",
     category: "classic",
-    tarot: { num: 13, roman: "皇后", name: "寶劍皇后", suit: "swords", keyword: "破殼之怒" },
+    tarot: {},
     year: "1999",
     location: "生技實驗室",
     title: "卡死在萬轉的金屬蓋",
@@ -1222,7 +1222,7 @@ const SWORDS_CASES = [
   {
     id: "s20_balloon_wrist",
     category: "classic",
-    tarot: { num: 14, roman: "國王", name: "寶劍國王", suit: "swords", keyword: "禦風反撲" },
+    tarot: {},
     year: "2002",
     location: "郊外・升空場",
     title: "纏在手腕上的牽引纜",
@@ -1283,9 +1283,3 @@ const SWORDS_CASES = [
 
 Object.assign(ENDINGS, SWORDS_ENDINGS);
 CASES.push(...SWORDS_CASES);
-
-SWORDS_CASES.forEach((c) => {
-  const num = c.tarot && typeof c.tarot.num === "number" ? c.tarot.num : -1;
-  const deckEntry = TAROT_DECK.find((entry) => entry.suit === "swords" && entry.num === num);
-  if (deckEntry) deckEntry.caseId = c.id;
-});
