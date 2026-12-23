@@ -63,7 +63,7 @@ h1 { font-weight: 900; font-size: clamp(44px, min(6vw, 9.5svh), 76px); line-heig
 /* 沒人碰時偶爾抖一下，像在等人推 */
 .tile.idle { animation: nudge 4.5s ease-in-out infinite; }
 @keyframes nudge { 0%, 72%, 100% { rotate: 0deg; } 77% { rotate: -5deg; } 83% { rotate: 4deg; } 89% { rotate: -2deg; } 94% { rotate: 1deg; } }
-/* 遊戲圖示進場時先歪一下再擺正（用 rotate 屬性，不影響 .crooked 原本的歪） */
+/* 遊戲圖示進場時先歪一下再擺正（用 rotate 屬性） */
 .icon.enter { animation: tilt .9s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes tilt { 0% { rotate: -14deg; translate: -6px 10px; } 45% { rotate: 6deg; translate: 2px -2px; } 100% { rotate: 0deg; translate: 0 0; } }
 
@@ -80,7 +80,6 @@ h1 { font-weight: 900; font-size: clamp(44px, min(6vw, 9.5svh), 76px); line-heig
 .row.on { background: var(--ink); color: var(--paper); }
 .row.on .go { visibility: visible; }
 .row.on::before, .row.on + .row::before { visibility: hidden; }
-.crooked { transform: rotate(6deg); }
 
 .lang { position: absolute; top: 20px; right: max(20px, calc((100% - 1080px) / 2)); z-index: 2; display: flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
 .lang button { font: 700 15px "Studio JA", "Studio", sans-serif; color: var(--ink); background: none; border: 0; padding: 6px 14px; min-width: 44px; min-height: 44px; cursor: pointer; }
@@ -106,8 +105,6 @@ footer a { padding: 10px 0; }
   :root:not([lang="zh-Hant"]) .board { --rest: 318px; }
   .board a { height: auto; text-align: center; text-decoration: none; }
   .board a .icon { height: var(--s); }
-  .board .crooked { transform: none; }
-  .crooked .icon { transform: rotate(6deg); }
   .nm { display: block; margin: 4px -6px 0; word-break: keep-all; font-size: 15px; font-weight: 700; line-height: 1.25; }
   .list, .full, .pvt { display: none; }
   footer { position: relative; flex-wrap: nowrap; justify-content: space-between; gap: 12px; padding: 0; }
@@ -135,7 +132,7 @@ footer a { padding: 10px 0; }
     <a href="https://nearmiss-studio.github.io/block-camp/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/camp.webp" alt="" width="336" height="336"><span class="nm" data-i18n="campName">方塊露營</span></a>
     <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/kekkai.webp" alt="" width="336" height="336"><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
     <a href="https://nearmiss-studio.github.io/showa-parlor/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/showa.webp" alt="" width="336" height="336"><span class="nm" data-i18n="showaName">昭和遊技場</span></a>
-    <a class="crooked" href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/monster.webp" alt="" width="336" height="336"><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
+    <a href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/monster.webp" alt="" width="336" height="336"><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
     <a href="https://nearmiss-studio.github.io/darwin-codex/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/darwin.webp" alt="" width="336" height="336"><span class="nm" data-i18n="darwinName">達爾文牌冊</span></a>
     <button class="toy eyes" id="eyes" type="button" aria-label="偷看的眼睛" data-i18n-label="eyes"><svg viewBox="0 0 100 40" aria-hidden="true"><g class="open" fill="#f5eddf"><path d="M2 20Q21-6 42 20 21 44 2 20Z"/><path d="M58 20Q79-6 98 20 79 44 58 20Z"/><g id="pupils" fill="#1f2a37"><ellipse cx="22" cy="20" rx="5" ry="10"/><ellipse cx="78" cy="20" rx="5" ry="10"/></g></g><g class="lid" fill="none" stroke="#f5eddf" stroke-width="5" stroke-linecap="round"><path d="M4 18Q22 32 40 18M60 18Q78 32 96 18"/></g></svg></button>
     <button class="toy" id="slots" type="button" aria-label="拉霸" data-i18n-label="slots"><span class="reels" aria-hidden="true"><b>7</b><b>7</b><b>6</b></span></button>
