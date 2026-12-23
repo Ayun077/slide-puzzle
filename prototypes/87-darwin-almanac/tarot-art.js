@@ -963,12 +963,12 @@ const TarotArt = (() => {
     [[23, 17], [57, 17], [40, 28], [23, 39], [57, 39], [23, 61], [57, 61], [40, 72], [23, 83], [57, 83]],
   ];
   const PIP_SCALES = [2.7, 1.55, 1.2, 1.2, 1.1, 1.05, 0.95, 0.95, 0.82, 0.82];
-  // 侍者的帽子、騎士的頭盔、皇后與國王的冠
+  // 侍者的羽毛軟帽、騎士的頭盔、皇后的珍珠冠、國王的十字王冠
   const HEADGEAR = [
-    `<path d="M-12 4Q0-16 12 4Z" fill="${PAPER}"/>`,
-    `<path d="M-11 5V-5L-3-12H6L11-4V5Z" fill="${PAPER}"/><path d="M-6-2H9" stroke="${INK}" stroke-width="2.4"/>`,
-    `<path d="M-13 5-15-7-6-1 0-11 6-1 15-7 13 5Z" fill="${PAPER}"/>`,
-    `<path d="M-13 5V-9L-6-3V-11H-2V-15H2V-11H6V-3L13-9V5Z" fill="${PAPER}"/>`,
+    `<path d="M-10 .8Q-14-6-7.5-9.5 0-13 6.5-9 12.5-5 9.5 .8Z" fill="${PAPER}"/><path d="M-12.5 2.6H12.5V6.4H-12.5Z" fill="${PAPER}"/><path d="M5.5 .5Q5-10 14.5-17 17.5-7 8.5 .5Z" fill="${PAPER}" stroke="${INK}" stroke-width="1.5"/><path d="M7.5-1.5Q9-8 13.5-13" stroke="${INK}" stroke-width="1" fill="none"/>`,
+    `<path d="M-1.5-9Q-3-17.5 5-18.5 13.5-18.5 14.5-9 10-13.5 5.5-12.5 3-12 2.5-9Z" fill="${PAPER}"/><path d="M-9.5-3Q-9.5-11 0-11 9.5-11 9.5-3L8.5 3.5 0 8-8.5 3.5Z" fill="${PAPER}"/><path d="M-7.2-2.4H-1.2M1.2-2.4H7.2" stroke="${INK}" stroke-width="2.4"/><path d="M0 .5V8" stroke="${INK}" stroke-width="1.3"/><path d="M-5.6 1.6V3.6M-3 1.6V4.6M3 1.6V4.6M5.6 1.6V3.6" stroke="${INK}" stroke-width="1.2"/>`,
+    `<path d="M-11.5 1-14-6.5-8.6-3.5-7.5-11-3.2-4 0-13.5 3.2-4 7.5-11 8.6-3.5 14-6.5 11.5 1Z" fill="${PAPER}"/><circle cx="-14.5" cy="-8.5" r="1.9" fill="${PAPER}"/><circle cx="-7.5" cy="-13" r="1.9" fill="${PAPER}"/><circle cx="0" cy="-15.5" r="1.9" fill="${PAPER}"/><circle cx="7.5" cy="-13" r="1.9" fill="${PAPER}"/><circle cx="14.5" cy="-8.5" r="1.9" fill="${PAPER}"/><path d="M-11.5 2.6H11.5V6.4H-11.5Z" fill="${PAPER}"/>`,
+    `<path d="M-12 1Q-17.5-9-8-10-3-10.4 0-7.4 3-10.4 8-10 17.5-9 12 1Z" fill="${PAPER}"/><path d="M0-7V1M-7.5-8.5Q-10-3.5-6.5 1M7.5-8.5Q10-3.5 6.5 1" stroke="${INK}" stroke-width="1.5" fill="none"/><path d="M-1.2-18H1.2V-15.8H3.6V-13.4H1.2V-9H-1.2V-13.4H-3.6V-15.8H-1.2Z" fill="${PAPER}"/><path d="M-12 2.6H12V6.8H-12Z" fill="${PAPER}"/><path d="M0 3.2 2 4.7 0 6.2-2 4.7ZM-7 3.6 -5.6 4.7-7 5.8-8.4 4.7ZM7 3.6 8.4 4.7 7 5.8 5.6 4.7Z" fill="${INK}"/>`,
   ];
 
   // index 是這張牌在該花色裡的順序；rank 只有大阿爾克那會刻出來
