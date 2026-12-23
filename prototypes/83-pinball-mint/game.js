@@ -541,7 +541,7 @@
     { ch: 2, zh: '嚴島潮汐門', ja: '厳島鳥居', en: 'Sea Torii',      shortZh: '潮汐鳥居', shortJa: '鳥居', shortEn: 'Torii',  col: '#c8342b', descZh: '穿過移動鳥居：幣值 x1.35', descJa: '中上段を巡航する朱の大鳥居：通過で珠値 ×1.35', descEn: 'Moving upper Torii gate: passing through boosts ball value x1.35' },
     { ch: 3, zh: '花街舞扇賞', ja: '花街舞扇', en: 'Gion Fans',      shortZh: '花街舞扇', shortJa: '舞扇', shortEn: 'Fans',   col: '#c94c6b', descZh: '碰到兩側舞扇：+$35、張開中央花瓣', descJa: '左右の舞扇：玉を弾き返して +$35・大当り花弁を開放', descEn: 'Side fans bounce balls +$35 and open the center jackpot tulip' },
     { ch: 4, zh: '湯本溫泉煙', ja: '湯本湯煙', en: 'Onsen Steam',    shortZh: '溫泉湯煙', shortJa: '湯煙', shortEn: 'Steam',  col: '#3f8a78', descZh: '經過兩側蒸氣：往上托、每次 +$10（每珠最多 4 次）', descJa: '左右の湯煙上昇気流：玉を浮かせて +$10（1玉最大4回）', descEn: 'Side steam zones gently lift balls +$10 (max 4 ticks/ball)' },
-    { ch: 5, zh: '北國冰稜鏡', ja: '北国氷鏡', en: 'Ice Prism',      shortZh: '冰晶分珠', shortJa: '氷鏡', shortEn: 'Prism',  col: '#2d7fa3', descZh: '碰到冰稜鏡：多分出 1 顆（65% 幣值）', descJa: '中段の双氷稜鏡：接触で 65% 価値の分身玉を複製', descEn: 'Mid-board ice prisms clone a 65% value ball on contact' },
+    { ch: 5, zh: '北國冰稜鏡', ja: '北国氷鏡', en: 'Ice Prism',      shortZh: '冰晶分珠', shortJa: '氷鏡', shortEn: 'Prism',  col: '#2d7fa3', descZh: '碰到冰稜鏡：多分出 1 顆（65% 幣值，每珠 1 次）', descJa: '中段の双氷稜鏡：接触で 65% 価値の分身玉を複製（1玉1回）', descEn: 'Mid-board ice prisms clone a 65% value ball on contact (once per ball)' },
     { ch: 6, zh: '江戶祭太鼓', ja: '江戸太鼓', en: 'Taiko Drum',     shortZh: '祭典太鼓', shortJa: '太鼓', shortEn: 'Taiko',  col: '#b83227', descZh: '撞中央太鼓：震響周圍銅釘，最高 +$40', descJa: '中央の祭太鼓：衝撃波で周囲の釘を鳴らし最大 +$40', descEn: 'Center drum emits shockwaves across nearby pegs up to +$40' },
     { ch: 7, zh: '雷門大提燈', ja: '雷門提灯', en: 'Kaminari Gate',  shortZh: '雷門提燈', shortJa: '提灯', shortEn: 'Lantern',col: '#d13429', descZh: '撞大釘累計 6 次：放煙火、給賞金', descJa: '頂上の雷門提灯：6打毎に隅田川花火ボーナス発動', descEn: 'Top lantern charges on 6 peg hits to trigger Sumida fireworks' },
     { ch: 8, zh: '銀座霓虹燈', ja: '銀座霓虹', en: 'Ginza Neon',     shortZh: '霓虹聚光', shortJa: '霓虹', shortEn: 'Neon',   col: '#b02d6e', descZh: '落入發光的袋口：倍率 +3', descJa: '底ポケットを巡る霓虹スポット：入賞で追加 +3倍', descEn: 'Moving spotlight on bottom pockets grants +x3 bonus multiplier' },
@@ -20496,9 +20496,11 @@
         } else if (rCh === 5) {
           // 北海道: 北國冰稜鏡
           const prisms = [[192, 335], [364, 335]];
+          // 單機：判定跟放大後的菱形一樣大、不用冷卻（連發時常常穿過去沒反應）。對戰由伺服器重算，照舊（要改得連 VS_SIM_VER）
+          const prismR = run.vs ? 20 : 27;
           prisms.forEach(([px, py], pIdx) => {
-            if (run.gimmick.cd <= 0 && !b.gimmickUsed && run.balls.length < 22 && Math.hypot(b.x - px, b.y - py) < 20 + b.r) {
-              run.gimmick.cd = 2.6;
+            if (run.gimmick.cd <= 0 && !b.gimmickUsed && run.balls.length < 22 && Math.hypot(b.x - px, b.y - py) < prismR + b.r) {
+              if (run.vs) run.gimmick.cd = 2.6;
               b.gimmickUsed = true;
               run.gimmick.prismFlash[pIdx] = 1;
               const mirrorRate = run.synergyActive ? 0.95 : 0.65;
@@ -20979,16 +20981,55 @@
   const loopFade = u => Math.max(0, Math.min(1, u * 7, (1 - u) * 7));
   const loopAt = v => ((v % 1) + 1) % 1;
 
-  // 撞擊動畫的進度 0～1（沒在演＝1）：閃光旗標往上跳就重新開始。旗標本身 0.4 秒就歸零，演不完一朵浪花，所以另外計時
+  // 撞擊動畫的進度 0～1（沒在演＝1）：數字往上跳就重新開始。閃光旗標本身 0.4 秒就歸零，演不完一朵浪花，所以另外計時
   const gimmickHits = new WeakMap();
-  function gimmickHitU(gm, flash) {
-    let h = gimmickHits.get(gm);
-    if (!h) gimmickHits.set(gm, h = { last: 0, at: -1e9 });
-    const now = performance.now();
-    if (flash > h.last + 0.01) h.at = now;
-    h.last = flash;
-    return Math.min(1, (now - h.at) / 950);
+  function gimmickHitU(gm, val, key = 'x', ms = 950, any = false) { // any：變小也算（提燈滿 6 次會歸零）
+    let m = gimmickHits.get(gm);
+    if (!m) gimmickHits.set(gm, m = {});
+    const h = m[key] || (m[key] = { last: any ? val : 0, at: -1e9 }), now = performance.now();
+    if (val > h.last + 0.01 || (any && val !== h.last)) h.at = now;
+    h.last = val;
+    return Math.min(1, (now - h.at) / ms);
   }
+  const gimmickBump = u => (u >= 1 ? 0 : Math.sin(u * Math.PI));
+  const gimmickEase = u => 1 - (1 - u) * (1 - u);
+  const gmPaint = (c, fill, w = 2) => { if (fill) { c.fillStyle = fill; c.fill(); } if (w) { c.strokeStyle = INK; c.lineWidth = w; c.stroke(); } };
+  const gmPoly = (c, pts, fill, w = 2) => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); gmPaint(c, fill, w); };
+  const gmDot = (c, x, y, r, fill, w = 1.4) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); gmPaint(c, fill, w); };
+
+  function gmLava(c, u, n, up) { // 熔岩滴噴出再落下
+    if (u >= 1) return;
+    for (let i = 0; i < n; i++) { const q = i - (n - 1) / 2, x = q * 15 * u, y = -(up - Math.abs(q) * 9) * 4 * u * (1 - u) + 10 * u; c.save(); c.globalAlpha = Math.min(1, (1 - u) * 3); c.translate(x, y); gmDot(c, 0, 0, 4.4 - Math.abs(q) * 0.5, i % 2 ? '#fde047' : '#e86830', 1.4); c.restore(); }
+  }
+  function gmFan(c, R, open, dark, light, motif) {
+    const n = 8, r0 = R * 0.4, at = (i, r) => { const a = -Math.PI / 2 - open / 2 + open * i / n; return [Math.cos(a) * r, Math.sin(a) * r]; };
+    for (let i = 0; i <= n; i++) { c.beginPath(); c.moveTo(0, 0); c.lineTo(...at(i, r0 + 2)); c.strokeStyle = INK; c.lineWidth = R * 0.075; c.stroke(); c.strokeStyle = '#e8c88a'; c.lineWidth = R * 0.035; c.stroke(); }
+    for (let i = 0; i < n; i++) gmPoly(c, [at(i, r0), at(i, R), at(i + 1, R), at(i + 1, r0)], i % 2 ? dark : light, 0);
+    c.save(); c.beginPath(); for (let i = 0; i <= n; i++) c.lineTo(...at(i, R)); for (let i = n; i >= 0; i--) c.lineTo(...at(i, r0)); c.closePath(); c.clip();
+    motif(); c.restore();
+    for (let i = 0; i < n; i++) gmPoly(c, [at(i, R * 0.9), at(i, R), at(i + 1, R), at(i + 1, R * 0.9)], '#e8b948', 0);
+    c.beginPath(); for (let i = 0; i <= n; i++) c.lineTo(...at(i, R)); for (let i = n; i >= 0; i--) c.lineTo(...at(i, r0)); c.closePath(); gmPaint(c, null, 2.2);
+    for (let i = 1; i < n; i++) { c.beginPath(); c.moveTo(...at(i, r0)); c.lineTo(...at(i, R)); c.strokeStyle = 'rgba(36,25,18,.4)'; c.lineWidth = 1; c.stroke(); }
+    gmDot(c, 0, 0, R * 0.075, '#e8b948', 1.6);
+  }
+  const gmSakura = (c, x, y, r, col) => { c.save(); c.translate(x, y); for (let i = 0; i < 5; i++) { c.save(); c.rotate(i * Math.PI * 2 / 5); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-r * 0.7, -r * 0.5, -r * 0.45, -r, -r * 0.1, -r); c.lineTo(0, -r * 0.82); c.lineTo(r * 0.1, -r); c.bezierCurveTo(r * 0.45, -r, r * 0.7, -r * 0.5, 0, 0); c.fillStyle = col; c.fill(); c.restore(); } gmDot(c, 0, 0, r * 0.18, '#e8b948', 0); c.restore(); };
+  function gmPetals(c, u, y) { if (u >= 1) return; for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.05 + 0.9 * i / 8), r = 22 + gimmickEase(u) * 44; c.save(); c.globalAlpha = 1 - u * u; c.translate(Math.cos(a) * r, y + Math.sin(a) * r + u * u * 26); c.rotate(u * 5 + i); c.beginPath(); c.ellipse(0, 0, 5, 2.8, 0, 0, Math.PI * 2); gmPaint(c, '#f4b2c6', 1.2); c.restore(); } }
+  function gmLantern(c, w, h, n, glow) { // n＝亮幾格（由下往上），整顆分 6 格
+    const hw = y => w * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(y) / (h * 1.12), 2.6)), 0.5), body = () => { c.beginPath(); for (let i = 0; i <= 24; i++) { const y = -h + 2 * h * i / 24; c.lineTo(hw(y), y); } for (let i = 24; i >= 0; i--) { const y = -h + 2 * h * i / 24; c.lineTo(-hw(y), y); } c.closePath(); };
+    body(); gmPaint(c, '#a3281f', 0);
+    c.save(); body(); c.clip();
+    for (let i = 0; i < 6; i++) if (i < n || glow > 0.05) { c.fillStyle = glow > 0.05 ? '#ffb53d' : '#ef6a34'; c.fillRect(-w, h - (i + 1) * h / 3, w * 2, h / 3); }
+    c.strokeStyle = 'rgba(36,25,18,.5)'; c.lineWidth = 1.2;
+    for (let i = 1; i < 12; i++) { const y = -h + 2 * h * i / 12; c.beginPath(); c.moveTo(-w, y); c.quadraticCurveTo(0, y + 3, w, y); c.stroke(); }
+    c.restore(); body(); gmPaint(c, null, 2.6);
+    [-1, 1].forEach(d => { const cw = hw(h) + 3; c.beginPath(); c.rect(-cw, d > 0 ? h - 1 : -h - 6, cw * 2, 7); gmPaint(c, '#1c140e', 1.6); c.beginPath(); c.moveTo(-cw + 2, d * (h + 2.5)); c.lineTo(cw - 2, d * (h + 2.5)); c.strokeStyle = '#e8b948'; c.lineWidth = 1.6; c.stroke(); });
+  }
+  function gmGear(c, R, n, col, rim) {
+    c.beginPath(); for (let i = 0; i < n; i++) { const p = Math.PI * 2 / n; [[-0.27, 0.8], [-0.17, 1], [0.17, 1], [0.27, 0.8]].forEach(([a, r]) => c.lineTo(Math.cos((i + a) * p) * R * r, Math.sin((i + a) * p) * R * r)); } c.closePath(); gmPaint(c, col, 2.4);
+    gmDot(c, 0, 0, R * 0.68, rim, 1.6);
+  }
+  function gmCoin(c, r, sq) { c.save(); c.scale(sq, 1); gmDot(c, 0, 0, r, '#f0d078', 2); gmDot(c, 0, 0, r * 0.76, null, 1.1); c.beginPath(); c.rect(-r * 0.24, -r * 0.24, r * 0.48, r * 0.48); gmPaint(c, '#2b1910', 1); c.restore(); }
+  function gmToss(c, u) { if (u >= 1) return; c.save(); c.translate(0, -78 * 4 * u * (1 - u) * 0.62); c.globalAlpha = Math.min(1, (1 - u) * 4); gmCoin(c, 12, Math.max(0.12, Math.abs(Math.cos(u * 13)))); c.restore(); }
 
   function drawRegionalGimmicks(c, r) {
     if (!r || !r.gimmick) return;
@@ -20997,40 +21038,27 @@
     const t = gm.t || 0; // 每秒 +3
     c.save();
     if (ch === 0) {
-      // 九州: 櫻島火口泉
-      [[128, 565], [428, 565]].forEach(([vx, vy], idx) => {
-        const fl = gm.ventFlash[idx] || 0;
-        const rad = 22 + fl * 5;
-        c.fillStyle = fl > 0.1 ? 'rgba(232, 104, 48, 0.36)' : 'rgba(217, 91, 43, 0.18)';
-        c.strokeStyle = '#c8342b';
-        c.lineWidth = 2.5;
-        c.beginPath(); c.arc(vx, vy, rad, 0, Math.PI * 2); c.fill(); c.stroke();
-        // 小火山：褐色山體、紅色火口、上方兩團煙
-        c.fillStyle = '#7a4a22'; c.strokeStyle = INK; c.lineWidth = 1.8;
-        c.beginPath(); c.moveTo(vx - 17, vy + 12); c.lineTo(vx - 6, vy - 5); c.lineTo(vx + 6, vy - 5); c.lineTo(vx + 17, vy + 12); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = fl > 0.1 ? '#fde047' : '#e86830';
-        c.beginPath(); c.ellipse(vx, vy - 5, 6, 2.4, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.fillStyle = '#e86830';
-        c.beginPath(); c.moveTo(vx - 3, vy - 4); c.lineTo(vx - 6, vy + 6); c.lineTo(vx - 1, vy + 2); c.closePath(); c.fill();
-        // 三團煙接力往上飄，越高越大越淡
-        for (let k = 0; k < 3; k++) {
-          const u = loopAt(t * 0.13 + idx * 0.17 + k / 3);
-          c.globalAlpha = 0.85 * Math.min(1, u * 6) * (1 - u);
-          c.fillStyle = '#fff8ea'; c.strokeStyle = INK; c.lineWidth = 1.2;
-          c.beginPath(); c.arc(vx + Math.sin(u * 5 + k * 2) * 3, vy - 9 - u * 24, 2.5 + u * 4 + fl * 2, 0, Math.PI * 2); c.fill(); c.stroke();
-        }
+      // 九州: 櫻島火口泉（撞到噴熔岩）
+      [[128, 565], [428, 565]].forEach(([x, y], idx) => {
+        const u = gimmickHitU(gm, gm.ventFlash[idx] || 0, idx, 850), k = gimmickBump(u);
+        c.save(); c.translate(x, y + 18);
+        for (let q = 0; q < 3; q++) { const s = loopAt(t * 0.1 + idx * 0.17 + q / 3); c.globalAlpha = Math.min(1, s * 6) * (1 - s); gmDot(c, Math.sin(s * 5 + q * 2) * 4, -36 - s * 26, 4 + s * 6, '#fff8ea', 1.4); }
         c.globalAlpha = 1;
-        // 撞到時噴出五粒火星
-        if (fl > 0) {
-          const u = 1 - fl;
-          c.globalAlpha = Math.min(1, fl * 2.5); c.fillStyle = '#e86830';
-          for (let k = -2; k <= 2; k++) { c.beginPath(); c.arc(vx + k * 13 * u, vy - 7 - (46 - Math.abs(k) * 6) * u + 34 * u * u, 2.6, 0, Math.PI * 2); c.fill(); }
-          c.globalAlpha = 1;
-        }
+        c.save(); c.translate(0, -34); gmLava(c, u, 7, 62); c.restore();
+        c.scale(1 + k * 0.08, 1 - k * 0.1);
+        // 山體：左亮右暗兩面，山腳外撇
+        c.beginPath(); c.moveTo(-36, 2); c.quadraticCurveTo(-16, -8, -11, -36); c.lineTo(11, -36); c.quadraticCurveTo(16, -8, 36, 2); c.closePath(); gmPaint(c, '#8a5528', 0);
+        c.beginPath(); c.moveTo(4, -36); c.lineTo(11, -36); c.quadraticCurveTo(16, -8, 36, 2); c.lineTo(8, 2); c.quadraticCurveTo(9, -16, 4, -36); c.closePath(); gmPaint(c, '#5f3818', 0);
+        // 三道熔岩流下來
+        c.fillStyle = k > 0.05 ? '#fde047' : '#e86830';
+        [[-7, -16, 4], [0, -7, 5], [7, -20, 3.6]].forEach(([lx, ly, w]) => { c.beginPath(); c.moveTo(lx - w, -36); c.quadraticCurveTo(lx * 1.5 - w * 0.6, (ly - 36) / 2, lx * 1.5 - w * 0.6, ly); c.arc(lx * 1.5, ly, w * 0.6, Math.PI, 0, true); c.quadraticCurveTo(lx * 1.5 + w * 0.6, (ly - 36) / 2, lx + w, -36); c.closePath(); c.fill(); });
+        c.beginPath(); c.moveTo(-36, 2); c.quadraticCurveTo(-16, -8, -11, -36); c.lineTo(11, -36); c.quadraticCurveTo(16, -8, 36, 2); c.closePath(); gmPaint(c, null, 2.4);
+        c.beginPath(); c.ellipse(0, -36, 11, 4, 0, 0, Math.PI * 2); gmPaint(c, k > 0.05 ? '#fff3b0' : '#fde047', 2);
+        c.restore();
       });
     } else if (ch === 1) {
       // 四國: 鳴門大渦潮（三道浪頭互相追著捲；撞到就轉三分之一圈、浪花往外甩）
-      const u = gimmickHitU(gm, gm.vortexFlash || 0), k = u < 1 ? Math.sin(u * Math.PI) : 0;
+      const u = gimmickHitU(gm, gm.vortexFlash || 0), k = gimmickBump(u);
       const foam = (x, y, rad, w) => { c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fillStyle = '#fff8ea'; c.fill(); c.strokeStyle = INK; c.lineWidth = w; c.stroke(); };
       c.translate(278, 392);
       c.rotate(t * 0.22 + (u < 1 ? u * Math.PI * 2 / 3 : 0));
@@ -21073,25 +21101,12 @@
       c.textAlign = 'center';
       c.fillText('×1.35', gx, 281);
     } else if (ch === 3) {
-      // 京阪: 花街舞扇賞
-      [[126, 305], [430, 305]].forEach(([fx, fy], idx) => {
-        const fl = gm.fanFlash[idx] || 0;
-        c.save();
-        c.translate(fx, fy);
-        c.rotate((idx === 0 ? -0.35 : 0.35) + Math.sin(t * 0.5) * 0.12);
-        c.fillStyle = fl > 0.1 ? '#fde047' : '#d94862';
-        c.strokeStyle = INK;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(0, 6);
-        c.arc(0, 6, 25, Math.PI * 1.15, Math.PI * 1.85);
-        c.closePath();
-        c.fill(); c.stroke();
-        c.strokeStyle = '#f5dc8c'; c.lineWidth = 1.2;
-        for (let k = 0; k <= 6; k++) { const a = Math.PI * (1.15 + 0.7 * k / 6); c.beginPath(); c.moveTo(0, 6); c.lineTo(Math.cos(a) * 24, 6 + Math.sin(a) * 24); c.stroke(); }
-        c.strokeStyle = '#d4a23c'; c.lineWidth = 3;
-        c.beginPath(); c.arc(0, 6, 22, Math.PI * 1.17, Math.PI * 1.83); c.stroke();
-        c.fillStyle = INK; c.beginPath(); c.arc(0, 6, 2.6, 0, Math.PI * 2); c.fill();
+      // 京阪: 花街舞扇賞（撞到先收再開、灑花瓣）
+      [[126, 305], [430, 305]].forEach(([x, y], idx) => {
+        const u = gimmickHitU(gm, gm.fanFlash[idx] || 0, idx, 850), k = gimmickBump(u), d = idx ? 1 : -1;
+        c.save(); c.translate(x, y + 20); gmPetals(c, u, -18);
+        c.rotate(d * 0.2 + Math.sin(t * 0.5) * 0.08 + d * k * 0.35);
+        gmFan(c, 48, 2.35 * (1 - k * 0.62), '#b52f4c', '#d94862', () => { gmSakura(c, -19, -26, 9, '#fff8ea'); gmSakura(c, 5, -35, 7, '#f9d3dd'); gmSakura(c, 23, -20, 8.5, '#fff8ea'); });
         c.restore();
       });
     } else if (ch === 4) {
@@ -21137,7 +21152,7 @@
         c.save();
         c.translate(px, py);
         c.rotate(t * 0.25 + idx);
-        c.scale(1.6, 1.6); // 只放大圖，判定仍是半徑 20＋珠
+        c.scale(1.6, 1.6); // 單機判定半徑 27＋珠，跟圖差不多大
         c.fillStyle = fl > 0.1 ? '#e0f7ff' : 'rgba(91, 192, 235, 0.42)';
         c.strokeStyle = '#2d7fa3';
         c.lineWidth = 2.5;
@@ -21220,54 +21235,25 @@
       }
       c.restore(); c.save();
     } else if (ch === 7) {
-      // 淺草: 雷門大提燈
-      const hits = gm.lanternHits || 0;
-      c.fillStyle = hits >= 5 ? '#fde047' : '#c8342b';
-      c.strokeStyle = INK;
-      c.lineWidth = 2.5;
-      c.beginPath(); c.ellipse(278, 134, 23, 21, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      // 竹骨橫紋
-      c.strokeStyle = 'rgba(36, 25, 18, 0.45)'; c.lineWidth = 1;
-      for (let k = -3; k <= 3; k++) { const yy = 134 + k * 5.5, hw = 23 * Math.sqrt(Math.max(0, 1 - (k * 5.5 / 21) ** 2)); c.beginPath(); c.moveTo(278 - hw, yy); c.lineTo(278 + hw, yy); c.stroke(); }
-      // 中間一圈點亮的燈心（隨撞擊次數變亮）
-      c.fillStyle = `rgba(253, 224, 71, ${0.25 + Math.min(6, hits) * 0.11})`;
-      c.beginPath(); c.ellipse(278, 134, 9, 11, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#1c140e'; c.strokeStyle = INK; c.lineWidth = 1.5;
-      c.beginPath(); c.roundRect(264, 109, 28, 7, 2); c.fill();
-      c.beginPath(); c.roundRect(264, 152, 28, 7, 2); c.fill();
-      c.strokeStyle = '#d4a23c'; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(278, 159); c.lineTo(278, 165); c.stroke();
-      // 撞擊次數小牌
-      c.fillStyle = '#fff8ea'; c.strokeStyle = INK; c.lineWidth = 1.4;
-      c.beginPath(); c.roundRect(266, 165, 24, 13, 3); c.fill(); c.stroke();
-      c.fillStyle = '#a82b24';
-      c.font = '900 10px "Noto Serif TC", serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(`${hits}/6`, 278, 172);
+      // 淺草: 雷門大提燈（撞一次亮一格，亮滿 6 格放煙火；撞到會晃）
+      const n = Math.min(6, gm.lanternHits || 0), u = gimmickHitU(gm, n, 'x', 900, true);
+      c.translate(278, 86);
+      c.rotate(u < 1 ? Math.sin(u * 15) * 0.2 * (1 - u) : 0);
+      c.translate(0, 48);
+      gmLantern(c, 30, 40, n, gimmickBump(Math.min(1, u * 2.4)));
+      c.font = '900 34px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.strokeStyle = '#fff8ea'; c.lineWidth = 5; c.strokeText('雷', 0, 1);
+      c.fillStyle = INK; c.fillText('雷', 0, 1);
     } else if (ch === 9) {
-      // 帝都: 造幣金齒輪
-      [[198, 345], [358, 345]].forEach(([gx, gy], idx) => {
-        const fl = gm.gearFlash[idx] || 0;
-        c.save();
-        c.translate(gx, gy);
-        c.rotate((idx === 0 ? 1 : -1) * t * 0.45);
-        c.fillStyle = fl > 0.1 ? '#fde047' : '#c9973b';
-        c.strokeStyle = INK;
-        c.lineWidth = 2;
-        for (let k = 0; k < 8; k++) {
-          c.rotate(Math.PI / 4);
-          c.fillRect(-4, -24, 8, 8);
-          c.strokeRect(-4, -24, 8, 8);
-        }
-        c.beginPath(); c.arc(0, 0, 17, 0, Math.PI * 2); c.fill(); c.stroke();
-        // 四根輪輻＋鏤空，中間方孔像錢幣
-        c.fillStyle = '#7a5418';
-        for (let k = 0; k < 4; k++) { c.rotate(Math.PI / 2); c.beginPath(); c.arc(0, -10, 4.2, 0, Math.PI * 2); c.fill(); }
-        c.fillStyle = '#f0d078'; c.lineWidth = 1.5;
-        c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.fillStyle = '#2b1910'; c.fillRect(-2.2, -2.2, 4.4, 4.4);
-        c.restore();
+      // 帝都: 造幣金齒輪（大小兩輪咬著轉，撞到拋出一枚錢）
+      [[198, 345], [358, 345]].forEach(([x, y], idx) => {
+        const u = gimmickHitU(gm, gm.gearFlash[idx] || 0, idx, 850), k = gimmickBump(u), d = idx ? -1 : 1, turn = t * 0.24 + (u < 1 ? gimmickEase(u) * Math.PI : 0);
+        c.save(); c.translate(x, y);
+        // 大小兩顆真的咬著轉：12 齒帶 8 齒，方向相反、轉速 1.5 倍
+        const dir = Math.atan2(-26, -d * 32); // 小輪在大輪的哪個方向
+        c.save(); c.translate(-d * 32, -26); c.rotate(dir + Math.PI + Math.PI / 8 - d * turn * 1.5); gmGear(c, 17, 8, '#9a6b52', '#b98566'); gmDot(c, 0, 0, 4.5, '#2b1910', 1.4); c.restore();
+        c.save(); c.rotate(dir + d * turn); gmGear(c, 28, 12, k > 0.1 ? '#f6cf5a' : '#c9973b', '#dcae4e'); c.restore();
+        gmCoin(c, 14, 1); gmToss(c, u); c.restore();
       });
     }
     c.restore();

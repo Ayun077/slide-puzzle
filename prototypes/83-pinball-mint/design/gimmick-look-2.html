@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>風土機關外觀提案（二）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17100b; color: #f3e6cb; font-family: "Noto Serif TC", "Songti TC", serif; }
+  .bar { flex-wrap: wrap; position: sticky; top: 0; z-index: 9; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #17100b; border-bottom: 1px solid #5c3419; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .bar button, #hit { font-size: 16px; font-weight: 700; padding: 8px 14px; color: #f0d078; background: #2b1b12; border: 1.5px solid #8c621d; border-radius: 4px; }
+  .bar button.on { color: #241912; background: #f0d078; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 1080px; margin: 0 auto; padding: 12px 8px; }
+  .trio.wide { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .pick { display: block; width: 100%; padding: 0; text-align: center; background: #2b1b12; border: 3px solid #5c3419; border-radius: 4px; overflow: hidden; }
+  .pick.on { border-color: #f0d078; }
+  .pick canvas { display: block; width: 100%; }
+  .pick b { display: block; padding: 6px 2px; font-size: 16px; line-height: 1.3; }
+  .pick.on b { color: #241912; background: #f0d078; }
+  .play { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 0 24px; }
+  iframe { width: 390px; max-width: 100%; height: 800px; border: 3px solid #5c3419; border-radius: 6px; background: #17100b; }
+</style>
+</head>
+<body>
+<script>
+const Q = new URLSearchParams(location.search);
+if (Q.get('frame')) boot(); else page();
+
+// 裡面那一格：載入真的遊戲（測試存檔 ?full=1，不碰玩家進度），只在記憶體裡把畫機關的那支換掉
+async function boot() {
+  const get = u => fetch(u, { cache: 'no-store' }).then(r => r.text());
+  const [html, js, look] = await Promise.all([get('../index.html'), get('../game.js'), get('./gimmick-look-2.js')]);
+  let s = js;
+  const swap = (a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 50)); s = s.replace(a, () => b); };
+  swap('  function drawRegionalGimmicks(c, r) {', `  window.__g = { ev: s => eval(s), v: '現在' };
+  function drawRegionalGimmicks(c, r) {
+    if (r && r.gimmick && window.LOOK.draw(window.__g.v, r.gimmick.ch, c, r.gimmick, r.gimmick.t || 0)) return;`);
+  swap('if (globalThis.__SHOWA_HEADLESS || !el || !cv || back) { next(); return; }', '{ next(); return; }');
+  const url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+  const out = html.replace('<head>', `<head><base href="${new URL('../', location.href)}">`)
+    .replace(/<script src="https:[^>]*><\/script>/g, '').replace(/<script src="\.\/net-config[^>]*><\/script>/, '')
+    .replace(/<script src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${url(look)}"><\/script><script src="${url(s)}"><\/script>`);
+  document.open(); document.write(out); document.close();
+}
+
+function page() {
+  const SETS = [
+    { ch: 0, name: '火口泉', stage: 0, box: [73, 480, 110, 110], ab: ['火山', '火焰'] },
+    { ch: 2, name: '鳥居', stage: 6, box: [98, 238, 360, 104], ab: ['大鳥居', '海上鳥居'], wide: true },
+    { ch: 3, name: '舞扇', stage: 9, box: [71, 250, 110, 110], ab: ['大扇', '扇車'] },
+    { ch: 7, name: '提燈', stage: 21, box: [213, 76, 130, 130], ab: ['圓提燈', '雷字燈'] },
+    { ch: 9, name: '齒輪', stage: 27, box: [143, 282, 110, 110], ab: ['大金輪', '咬合輪'] }
+  ];
+  let set = SETS[0], v = 'A', g = null;
+  document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="trio"></div><div class="play"><button id="hit" type="button">撞一次看看</button><iframe title="實際打" src="?frame=1&full=1"></iframe></div>');
+  const bar = document.querySelector('.bar'), trio = document.querySelector('.trio'), fr = document.querySelector('iframe');
+  const start = () => { g.v = v; g.ev(`document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; localStorage.removeItem(RUN_KEY); startStage(${set.stage}, 'campaign'); run.dropsLeft = 99; run.moveLes = null; updatePlayHUD(); 1`); };
+  let cells = [];
+  function build() {
+    bar.innerHTML = ''; trio.innerHTML = ''; trio.classList.toggle('wide', !!set.wide);
+    SETS.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.name; b.className = x === set ? 'on' : ''; b.onclick = () => { set = x; build(); if (g) start(); }; bar.appendChild(b); });
+    cells = ['現在', 'A', 'B'].map((id, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = `pick${id === v ? ' on' : ''}`;
+      const cv = document.createElement('canvas'); cv.width = set.wide ? 1052 : 640; cv.height = Math.round(cv.width * set.box[3] / set.box[2]);
+      b.appendChild(cv); b.insertAdjacentHTML('beforeend', `<b>${i ? `${id}・${set.ab[i - 1]}` : id}</b>`);
+      b.onclick = () => { v = id; if (g) g.v = v; [...trio.children].forEach((x, q) => x.classList.toggle('on', q === i)); };
+      trio.appendChild(b);
+      return { id, cv, gm: { ch: set.ch, lanternHits: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], ventFlash: [0, 0], vortexFlash: 0, neonFlash: 0, neonHit: 2, t: 0 } };
+    });
+  }
+  const fire = gm => { if (gm.ch === 0) gm.ventFlash = [1, 1]; if (gm.ch === 2) gm.gateFlash = 1; if (gm.ch === 3) gm.fanFlash = [1, 1]; if (gm.ch === 7) gm.lanternHits = (gm.lanternHits || 0) % 6 + 1; if (gm.ch === 9) gm.gearFlash = [1, 1]; };
+  document.getElementById('hit').onclick = () => { if (g) g.ev('run && run.gimmick') && fire(g.ev('run.gimmick')); };
+  build();
+  const wait = setInterval(() => {
+    const w = fr.contentWindow;
+    if (!w || !w.__g || !w.LOOK || w.document.readyState !== 'complete') return;
+    clearInterval(wait); g = w.__g;
+    setTimeout(() => { start(); draw = g.ev(`(c, gm, id) => {
+      const st = STAGES[run.stage.id], th = run.theme;
+      c.drawImage(getStageBackboardCanvas(st, th), W - canvas.width, 0); drawStageAtmosphere(c, st, th);
+      const keep = window.__g.v; window.__g.v = id; drawRegionalGimmicks(c, { gimmick: gm, stage: st }); window.__g.v = keep;
+      run.pegs.forEach(p => drawShowaPeg(c, p.type, p.x, p.y, p.r, th, 0, 0, false, 1));
+    }`); }, 600);
+  }, 200);
+  let draw = null, last = performance.now(), acc = 0;
+  const tick = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; acc += dt;
+    const hit = acc > 2.6; if (hit) acc = 0;
+    if (draw) cells.forEach(({ id, cv, gm }) => {
+      gm.t += dt * 3; const d = x => Math.max(0, x - dt * 2.5);
+      gm.gateFlash = d(gm.gateFlash || 0); ['ventFlash', 'fanFlash', 'gearFlash'].forEach(k => { gm[k] = gm[k].map(d); });
+      if (hit) fire(gm);
+      const c = cv.getContext('2d'), k = cv.width / set.box[2];
+      c.setTransform(k, 0, 0, k, -set.box[0] * k, -set.box[1] * k); draw(c, gm, id);
+    });
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
