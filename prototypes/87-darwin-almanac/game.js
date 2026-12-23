@@ -30,9 +30,11 @@ const state = {
   // 2026-12-19：九種走法（兩段各三個念頭，九個結局）
   nineRun: false,
   ninePath: [],
-  nineResult: null, // { caseId, path }
+  nineResult: null, // { caseId, path, face }
+  nineFace: null, // 這一局是 "upright" 或 "reversed"；沒有正逆位的案子是 null
+  drawFaces: {}, // 抽到的牌翻開是哪一面
   nineBest: {}, // { caseId: 0 | 1 | 2 }
-  uprights: new Set(), // 收到正位（走到活著的結局）的 caseId
+  uprights: new Set(), // 收到正位的 caseId
   heldBack: [], // 舊玩法解鎖過、但新玩法還沒 2／2 的結局，先不顯示也不刪
 };
 
@@ -268,7 +270,7 @@ function saveNineBest() {
   }
 }
 
-// 正逆位：一張牌兩面。正位＝走到活著的結局，逆位＝2／2（跟當年的得主走同一條路）
+// 正逆位：抽牌時決定。逆位＝猜當年得主的兩步，正位＝活著下來；抽到哪一面，才收得到哪一面
 const UPRIGHT_STORAGE_KEY = "darwin_almanac_v1_upright";
 
 function hasFaces(caseId) {
@@ -277,6 +279,21 @@ function hasFaces(caseId) {
 
 function getFaces(caseId) {
   return { upright: state.uprights.has(caseId), reversed: state.nineBest[caseId] === 2 };
+}
+
+// 只差一面就給差的那面，否則隨機
+function dealFace(caseId) {
+  if (!hasFaces(caseId)) return null;
+  const got = getFaces(caseId);
+  if (got.upright !== got.reversed) return got.upright ? "reversed" : "upright";
+  return Math.random() < 0.5 ? "upright" : "reversed";
+}
+
+const FACE_GOAL = { upright: "正位・活著下來", reversed: "逆位・猜當年那兩步" };
+
+// 正位有自己的一句寓意，順便暗示活路
+function faceProphecy(caseObj, face) {
+  return breakProphecy(face === "upright" ? `「${NINE_CASES[caseObj.id].upright.prophecy}」` : caseObj.tarot.prophecy);
 }
 
 function loadUprights() {
@@ -296,11 +313,11 @@ function saveUprights() {
   }
 }
 
-// 左正位、右逆位兩張小牌；還沒收到的是牌背，底下寫怎麼拿，fresh 指這次剛收到的那面
+// 左正位、右逆位兩張小牌；還沒收到的是牌背，fresh 指這次剛收到的那面
 function facesHtml(caseId, fresh = "") {
   const got = getFaces(caseId);
-  return [["upright", "正位", "活下來"], ["reversed", "逆位", "2／2"]]
-    .map(([key, name, how]) => `<div class="face-mini is-${key} ${got[key] ? "is-got" : ""} ${fresh === key ? "is-new" : ""}"><span class="face-art">${got[key] ? TarotArt.getCardArtSVG(caseId) : TarotArt.getCardBackSVG("")}</span><span class="face-name">${got[key] ? name : how}</span></div>`)
+  return [["upright", "正位"], ["reversed", "逆位"]]
+    .map(([key, name]) => `<div class="face-mini is-${key} ${got[key] ? "is-got" : ""} ${fresh === key ? "is-new" : ""}"><span class="face-art">${got[key] ? TarotArt.getCardArtSVG(caseId) : TarotArt.getCardBackSVG("")}</span><span class="face-name">${name}</span></div>`)
     .join("");
 }
 
@@ -496,13 +513,21 @@ function pickThreeCases() {
   const guessCases = CASES.filter(isGuessCase);
   const nineCases = CASES.filter((c) => isNineCase(c.id));
   const base = nineCases.length >= 3 ? nineCases : GUESS_TRIAL_ONLY && guessCases.length >= 3 ? guessCases : CASES;
-  const fresh = base.filter((c) => !c.endingIds.some((id) => state.unlocked.has(id)));
+  const fresh = base.filter((c) => {
+    if (!hasFaces(c.id)) return !c.endingIds.some((id) => state.unlocked.has(id));
+    const got = getFaces(c.id);
+    return !(got.upright && got.reversed);
+  });
   const pool = fresh.length >= 3 ? [...fresh] : [...base];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   state.drawnCaseIds = pool.slice(0, 3).map((c) => c.id);
+  // 試玩用：網址加 ?try=案件代號，那張牌一定在三張裡
+  const wanted = new URLSearchParams(location.search).get("try");
+  if (wanted && getCaseById(wanted) && !state.drawnCaseIds.includes(wanted)) state.drawnCaseIds[1] = wanted;
+  state.drawFaces = Object.fromEntries(state.drawnCaseIds.map((id) => [id, dealFace(id)]));
   state.selectedDrawCaseId = null;
 }
 
@@ -577,7 +602,7 @@ function renderHome(reshuffle = false) {
     const isDimmed = state.selectedDrawCaseId && !isSelected;
 
     const card = document.createElement("article");
-    card.className = `tarot-card draw-card ${isSelected ? "is-flipped is-selected" : ""} ${isDimmed ? "is-dimmed" : ""}`;
+    card.className = `tarot-card draw-card ${isSelected ? "is-flipped is-selected" : ""} ${isDimmed ? "is-dimmed" : ""} ${hasFaces(c.id) && state.drawFaces[c.id] === "reversed" ? "is-reversed" : ""}`;
     card.innerHTML = `
       <div class="tarot-card-3d">
         <div class="tarot-face tarot-back">
@@ -609,7 +634,7 @@ function renderHome(reshuffle = false) {
         pickDrawCard(c.id);
       } else {
         SoundFX.playClick();
-        startCase(c.id);
+        startCase(c.id, state.drawFaces[c.id]);
       }
     });
 
@@ -657,9 +682,13 @@ function showProphecyForCase(rawCaseObj) {
   dom.prophecyContent.classList.remove("hidden");
 
   dom.prophecyMeta.textContent = `${caseObj.year} · ${caseObj.location}`;
-  dom.prophecyText.textContent = breakProphecy(caseObj.tarot.prophecy);
+  const face = hasFaces(caseObj.id) ? state.drawFaces[caseObj.id] || dealFace(caseObj.id) : null;
+  if (face) state.drawFaces[caseObj.id] = face;
+  dom.prophecyText.textContent = faceProphecy(caseObj, face);
+  if (face) dom.prophecyMeta.textContent = FACE_GOAL[face];
+  dom.prophecyMeta.classList.toggle("is-goal", Boolean(face));
 
-  dom.prophecyBadges.innerHTML = guessResultHtml(rawCaseObj.id);
+  dom.prophecyBadges.innerHTML = face === "upright" ? "" : guessResultHtml(rawCaseObj.id);
 }
 
 // === 2. 圖鑑頁：3×4 翻頁 78 張牌冊 ===
@@ -711,10 +740,12 @@ function renderAlmanacBook() {
 
 // === 3. 遊玩流程（含現場勘查、選項洗牌與三牌陣壓力） ===
 // === 3. 遊玩流程（含選項順序洗牌） ===
-function startCase(caseId) {
+// 沒指定正逆位：重玩同一案沿用這一局的，否則重新發
+function startCase(caseId, face) {
   const caseObj = getCaseById(caseId);
   if (!caseObj) return;
 
+  state.nineFace = hasFaces(caseId) ? face || (state.currentCaseId === caseId && state.nineFace) || dealFace(caseId) : null;
   state.currentCaseId = caseId;
   state.currentNodeId = isNineCase(caseId) ? "step1" : caseObj.startNode;
   state.tags = [];
@@ -857,7 +888,7 @@ function renderPlayNode() {
   dom.playCaseBadge.textContent = `${arcanaText(caseObj.tarot)}`;
   dom.playCaseTitle.textContent = nine ? nine.place : `${caseObj.year} ${caseObj.location}`;
   const stepIds = Object.keys(nine ? nine.steps : caseObj.nodes);
-  dom.playStepPill.textContent = `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
+  dom.playStepPill.textContent = (state.nineFace && nine ? (state.nineFace === "upright" ? "正位　" : "逆位　") : "") + `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
 
   dom.tagsItems.innerHTML = "";
   state.tags.forEach((tag) => {
@@ -885,7 +916,7 @@ function renderPlayNode() {
   dom.nodeTitle.textContent = node.title;
   dom.nodeDesc.innerHTML = formatNodeDesc(node.desc, Boolean(nine) || isGuessNode(node));
 
-  if (nine) renderNineChoices(node);
+  if (nine) renderNineChoices(node, state.nineFace);
   else renderChoicesForNode(node, true);
 
   if (dom.playView) dom.playView.scrollTop = 0;
@@ -1049,11 +1080,11 @@ function handleChoice(choice, clickedBtn) {
 }
 
 // === 九種走法 ===
-function renderNineChoices(step) {
+function renderNineChoices(step, face) {
   dom.choiceList.innerHTML = "";
   const prompt = document.createElement("p");
   prompt.className = "guess-prompt";
-  prompt.textContent = step.ask;
+  prompt.textContent = face === "upright" ? step.askUpright : step.ask;
   dom.choiceList.appendChild(prompt);
   shuffleList(step.options.map((label, i) => ({ label, i }))).forEach((opt, idx) => {
     const btn = document.createElement("button");
@@ -1085,7 +1116,7 @@ function pickNine(optionIndex, btn) {
       renderPlayNode();
       return;
     }
-    state.nineResult = { caseId, path: [...path] };
+    state.nineResult = { caseId, path: [...path], face: state.nineFace };
     showNineEnding(true);
   }, 520);
 }
@@ -1096,22 +1127,24 @@ const NINE_NOTES = [
 ];
 
 function showNineEnding(fresh = false) {
-  const { caseId, path } = state.nineResult;
+  const { caseId, path, face } = state.nineResult;
+  const upright = face === "upright";
   const nine = NINE_CASES[caseId];
   const rawCase = getCaseById(caseId);
   const caseObj = viewCase(rawCase);
   const hits = path.filter((p, i) => p === nine.truth[i]).length;
-  const won = hits === 2;
+  const won = hits === 2 && !upright; // 揭曉當年的真相；正位不揭曉
   const realId = rawCase.endingIds[0];
   const real = ENDINGS[realId];
-  const ending = won ? { title: real.title, text: real.outcome } : nine.endings[path[0]][path[1]];
+  const ending = won ? { title: real.title, text: real.outcome } : nine.endings[path[0]][path[1]] || nine.upright.truthEnding;
+  const survived = upright && Boolean(ending.alive);
 
-  if (fresh) {
+  if (fresh && !upright) {
     state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
     saveNineBest();
   }
   const faces = hasFaces(caseId);
-  const newUpright = faces && !won && Boolean(ending.alive) && !state.uprights.has(caseId);
+  const newUpright = survived && !state.uprights.has(caseId);
   if (newUpright) {
     state.uprights.add(caseId);
     saveUprights();
@@ -1126,7 +1159,7 @@ function showNineEnding(fresh = false) {
   state.currentEndingId = won ? realId : null;
 
   const legend = won && real.category === "legend";
-  const cat = won ? (legend ? "legend" : "winner") : "honorable";
+  const cat = won ? (legend ? "legend" : "winner") : survived ? "winner" : "honorable";
   SoundFX.playStamp(cat);
   dom.endingIdLabel.textContent = `${arcanaText(caseObj.tarot)}　${nine.place}`;
   dom.newUnlockPill.classList.toggle("hidden", !isNew);
@@ -1136,14 +1169,15 @@ function showNineEnding(fresh = false) {
   dom.endingPlate.classList.remove("is-card");
   dom.endingPlate.innerHTML = WoodcutArt.render(caseId, won ? "end" : "step2", { tall: true }) || "";
   dom.endingStamp.className = `rubber-stamp cat-${cat}`;
-  dom.endingStamp.textContent = won ? (legend ? "都市傳說" : "正式得主") : "落選";
+  dom.endingStamp.textContent = won ? (legend ? "都市傳說" : "正式得主") : upright ? (survived ? "生還" : "遇難") : "落選";
   dom.endingTitle.textContent = ending.title;
   dom.endingOutcome.textContent = ending.text;
 
   // 底下那句話就是成績，只報總數、不說是哪一步；數字不另外寫
-  dom.syncBanner.className = `sync-banner sync-${won ? "match" : hits ? "safer" : "worse"}`;
+  dom.syncBanner.className = `sync-banner sync-${won || survived ? "match" : hits ? "safer" : "worse"}`;
   dom.syncLabel.textContent = "";
-  dom.syncNote.textContent = won ? closingLine(real) : NINE_NOTES[hits];
+  const ways = nine.endings.flat().filter((e) => e && e.alive).length;
+  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三"[ways]}條`}活著下來。` : "這條路，你沒有活下來。") : NINE_NOTES[hits];
   clearFaces();
   if (faces) {
     dom.syncBanner.classList.add("has-faces");
@@ -1316,6 +1350,7 @@ function renderBigCard() {
   const listed = Object.entries(ENDINGS).filter(([, e]) => e.caseId === id && isListedEnding(e));
   const got = listed.filter(([key]) => state.unlocked.has(key));
   const isShown = faces ? faces.upright || faces.reversed : rawCase.endingIds.some((key) => state.unlocked.has(key));
+  let face = faces ? dealFace(id) : null;
   const art = isShown
     ? TarotArt.getCardArtSVG(id)
     : TarotArt.getUncutBlockSVG(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana), rankText(arcana.roman, true));
@@ -1329,7 +1364,7 @@ function renderBigCard() {
   dom.bigCard.classList.remove("is-reading");
   dom.bigCard.innerHTML = `
     <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
-    <div class="big-art ${faces && faces.reversed ? "is-reversed" : ""}">${art}</div>
+    <div class="big-art">${art}</div>
     <ul class="big-records">${records}</ul>
     <div class="big-text ${faces ? "has-faces" : ""}">
       ${faces ? facesHtml(id) : ""}
@@ -1337,7 +1372,7 @@ function renderBigCard() {
       <p class="big-prophecy">${breakProphecy(caseObj.tarot.prophecy)}</p>
     </div>
     <div class="big-meta">
-      <span>${caseObj.year}</span>
+      <span class="big-goal">${caseObj.year}</span>
       ${guessResultHtml(id)}
       ${count ? `<button class="big-count" type="button" aria-expanded="false" ${got.length ? "" : "disabled"}>${count}</button>` : ""}
     </div>
@@ -1346,8 +1381,37 @@ function renderBigCard() {
   dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
     closeAlmanac();
-    startCase(id);
+    startCase(id, face);
   });
+  // 有正逆位的牌：點左右小牌換面，大圖跟著轉
+  const showFace = () => {
+    dom.bigCard.querySelector(".big-art").classList.toggle("is-reversed", face === "reversed");
+    dom.bigCard.querySelector(".big-prophecy").textContent = faceProphecy(caseObj, face);
+    dom.bigCard.querySelector(".big-goal").textContent = FACE_GOAL[face];
+    dom.bigCard.querySelectorAll(".face-mini").forEach((el) => {
+      const on = el.classList.contains(`is-${face}`);
+      el.classList.toggle("is-picked", on);
+      el.setAttribute("aria-pressed", String(on));
+    });
+  };
+  if (faces) {
+    dom.bigCard.querySelectorAll(".face-mini").forEach((el) => {
+      el.setAttribute("role", "button");
+      el.tabIndex = 0;
+      const pick = () => {
+        face = el.classList.contains("is-upright") ? "upright" : "reversed";
+        SoundFX.playCardFlip();
+        showFace();
+      };
+      el.addEventListener("click", pick);
+      el.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        pick();
+      });
+    });
+    showFace();
+  }
   const countBtn = dom.bigCard.querySelector(".big-count");
   if (countBtn) countBtn.addEventListener("click", () => {
     SoundFX.playClick();
@@ -1405,7 +1469,7 @@ function bindEvents() {
   dom.enterDrawnCaseBtn.addEventListener("click", () => {
     if (!state.selectedDrawCaseId) return;
     SoundFX.playClick();
-    startCase(state.selectedDrawCaseId);
+    startCase(state.selectedDrawCaseId, state.drawFaces[state.selectedDrawCaseId]);
   });
 
   dom.backToDrawBtn.addEventListener("click", () => {

@@ -547,6 +547,7 @@ html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter
   margin-bottom: 12px;
 }
 .prophecy-meta { font-family: var(--serif); font-size: 14px; color: var(--text-muted); }
+.prophecy-meta.is-goal { font-size: 16px; font-weight: 700; color: var(--wc-paper); }
 
 html[lang="en"] .prophecy-text { font-size: 18px; line-height: 1.4; }
 html[lang="ja"] .prophecy-text { font-size: 19px; }
@@ -2345,7 +2346,8 @@ body {
 /* 逆位：先看到正的，再整張倒過來 */
 @keyframes faceDown { 0% { transform: rotate(0deg); opacity: 0; } 25% { transform: rotate(0deg); opacity: 1; } 100% { transform: rotate(180deg); opacity: 1; } }
 .face-row { display: flex; justify-content: center; gap: 26px; margin: 10px 0 12px; }
-.tarot-card.is-reversed .tarot-front .tarot-art-box svg { transform: rotate(180deg); }
+/* 逆位：整張牌倒著翻出來，牌名也倒 */
+.tarot-card.is-reversed .tarot-front .tarot-inner { transform: rotate(180deg); }
 @media (max-height: 760px) { .has-faces .face-mini, .has-faces .face-art { width: 42px; } .has-faces .face-art { height: 52px; } #endingView .sync-banner.has-faces { grid-template-columns: 42px 1fr 42px; } }
 @media (prefers-reduced-motion: reduce) { .face-mini.is-new .face-art { animation: none; } }
 
@@ -2462,7 +2464,7 @@ html:is([lang="en"], [lang="ja"]) .colophon b { font-size: 21px; }
 .big-card { position: relative; width: min(100vw - 40px, 340px, (100dvh - 268px) * 0.8); min-width: 236px; max-height: calc(100dvh - 24px); display: flex; flex-direction: column; padding: 9px 9px 5px; background: var(--wc-paper); color: #1b140e; box-shadow: 7px 9px 0 #05060a; font-family: var(--serif); }
 /* 字太長時裁掉牌圖下緣，不擠出卡片 */
 .big-art { flex: 0 1 auto; min-height: 0; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid #1b140e; }
-.big-art svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
+.big-art svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
 .big-art.is-reversed svg { transform: rotate(180deg); }
 .big-close { position: absolute; top: 0; right: 0; z-index: 1; width: 46px; height: 46px; border: 0; background: var(--wc-paper); color: #1b140e; font-size: 17px; cursor: pointer; box-shadow: inset 2px -2px 0 #1b140e; }
 .big-text { flex: none; padding: 10px 4px 8px; text-align: center; }
@@ -2476,6 +2478,10 @@ html[lang="ja"] .big-text h2 { font-size: 21px; }
 @media (max-width: 340px) { .big-text.has-faces .big-prophecy { grid-area: 2 / 1 / 3 / 4; } .big-text.has-faces .face-mini { grid-row: 1; } }
 .big-card :is(.face-name, .face-mini.is-got .face-name) { color: #5b4a37; }
 .big-card .face-art { border-color: #1b140e; }
+.big-card .face-mini { cursor: pointer; }
+.big-card .face-mini.is-picked .face-name { color: #1b140e; font-weight: 700; box-shadow: inset 0 -2px 0 var(--wc-vermilion); }
+.big-card .face-mini:not(.is-got) .face-art { opacity: 0.55; }
+.big-card .face-mini.is-picked .face-art { opacity: 1; }
 .big-card .face-mini.is-got .face-art { border-color: var(--wc-vermilion); }
 .big-meta { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid #1b140e; font-size: 14px; font-weight: 700; color: #5b4a37; }
 .big-meta .guess-chip { padding: 0; border: 0; background: none; color: inherit; font: inherit; }

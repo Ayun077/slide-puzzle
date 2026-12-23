@@ -4,7 +4,8 @@
  * - options 與 endings 的順序固定，畫面上由 game.js 打亂。
  * - truth 是得主的 [第一段, 第二段]。沒有 2／2 之前，畫面不可透露 truth，也不可說是哪一步對。
  * - endings[第一段][第二段]；得主那一格填 null，直接用 ENDINGS 裡原本的結局與結語
- * - alive: true 標在「你還活著」的結局：走到就收下這張牌的正位；2／2 收下逆位。整案都沒標就不啟用正逆位。
+ * - alive: true 標在「你還活著」的結局，一案只留一、兩條。有標的案子才有正逆位，抽牌時決定：
+ *   逆位＝猜當年得主的兩步（ask）；正位＝活著下來（askUpright），另需 upright.prophecy 與 upright.truthEnding。
  * - 敘述一律用「你」，選項寫成當下的心裡話：先有念頭，才有動作。
  */
 const NINE_CASES = {
