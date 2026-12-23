@@ -21205,7 +21205,7 @@
     } else if (ch === 6) {
       // 下町: 江戶祭太鼓（撞到時兩根鼓棒一前一後敲下去）
       const u = gimmickHitU(gm, gm.drumFlash || 0, 'x', 700), k = gimmickBump(u);
-      c.save(); c.translate(278, 300); gmShock(c, u, 33);
+      c.save(); c.translate(278, 300); c.scale(0.82, 0.82); /* 鼓面半徑 28，碰撞是 21：再大珠子會疊進鼓裡 */ gmShock(c, u, 33);
       c.save(); c.scale(1 + k * 0.1, 1 + k * 0.1); gmDrumFace(c, 34, k, u < 1 ? gimmickEase(u) * Math.PI * 2 / 3 : 0); c.restore();
       // 兩根鼓棒平常舉著，撞到就一前一後敲下去
       const hit = o => { const q = (u - o) / 0.4; return u < 1 && q > 0 && q < 1 ? Math.sin(q * Math.PI) * 0.75 : 0; };
