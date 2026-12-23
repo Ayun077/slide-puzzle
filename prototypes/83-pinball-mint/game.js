@@ -20561,7 +20561,7 @@
           // 帝都: 造幣金齒輪
           const gears = [[198, 345], [358, 345]];
           gears.forEach(([gx, gy], gIdx) => {
-            if ((b.gimmickCd || 0) <= 0 && (b.gearHits || 0) < 3 && Math.hypot(b.x - gx, b.y - gy) < 22 + b.r) {
+            if ((b.gimmickCd || 0) <= 0 && (b.gearHits || 0) < 3 && (Math.hypot(b.x - gx, b.y - gy) < 22 + b.r || (!run.vs && Math.hypot(b.x - (gx + (gIdx ? 32 : -32)), b.y - (gy - 26)) < 15 + b.r))) { // 單機：旁邊的小齒輪碰到也算；對戰由伺服器重算，照舊
               b.gimmickCd = 0.9;
               b.gearHits = (b.gearHits || 0) + 1;
               run.gimmick.gearFlash[gIdx] = 1;
