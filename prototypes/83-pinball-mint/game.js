@@ -12631,7 +12631,7 @@
     ] }
   ];
   // 局內：用得到的那一刻才講（例：連按好幾次拉桿才教輕點），一波最多一段；拔零件由「換孔練習」教，機關由進場告示講；珠子在滾、印章或告示還在時都先等
-  // 六派各由一位常客教：第一次挑了那一派、回到盤面時講一句，旁邊演那一派的小動畫
+  // 六派各由一位常客教：第一次挑了那一派，先自己打一波，下一波開始時講一句，旁邊演那一派的小動畫
   const SECT_PATRON = {
     split: ['kid', '「一顆變兩顆，去撞別的風車就加錢！」', '「2つに分かれて、別の風車でまた増えるよ！」', '"One ball turns into two, and they earn on other pinwheels!"'],
     mult: ['nail', '「同一顆珠撞越多面鼓，倍率越高。」', '「同じ玉が太鼓に当たるほど、倍率が上がるよ。」', '"The more drums one ball hits, the higher it multiplies."'],
@@ -12641,7 +12641,7 @@
     gong: ['guard', '「像發車一樣，鑼一響全場都加錢。」', '「発車の合図と同じ。ドラが鳴れば全玉が増えます。」', '"Like a departure bell. One ring and every ball earns more."']
   };
   const RUN_TOURS = [
-    ...Object.keys(SECT_PATRON).map(id => ({ id: `pt:${id}`, sect: id, when: r => r.sect === id && !r.coachStep, steps: () => {
+    ...Object.keys(SECT_PATRON).map(id => ({ id: `pt:${id}`, sect: id, when: r => r.sect === id && !r.coachStep && r.wave > (r.sectWave ?? -1), steps: () => {
       const [who, ...say] = SECT_PATRON[id];
       return [{ target: '#pegShop', face: PATRONS[who].face, who: patronName(who), title: L(...say), body: '', demo: id }];
     } })),
@@ -13742,7 +13742,7 @@
 
   // 拿一張補給。金札份量加倍：零件的 amt 已經乘好，其他種類做兩次
   function applyDraftPick(pk) {
-    if (pk.road) run.sect = pk.road;
+    if (pk.road && pk.road !== run.sect) { run.sect = pk.road; run.sectWave = run.wave; } // 常客等打完接下來這一波才來教
     for (let n = pk.gold && pk.kind !== 'part' ? 2 : 1; n > 0; n--) {
       if (pk.kind === 'part') {
         run.inventory[pk.key] = (run.inventory[pk.key] || 0) + (pk.amt || 2);
