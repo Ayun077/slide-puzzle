@@ -2650,7 +2650,7 @@
     // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
     torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉は跳ね返らず通り抜け、玉価値 x1.45（★2 x1.7・★3 x2）、1玉1回', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
     omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
-    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '撞一下存 $40，箱子越多存越多。有珠進正中央就乘上倍率全領', descJa: '当たるたびに $40 を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る', descEn: 'Banks $40 a hit, more with more boxes. A center ball pays it all times the slot' },
+    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '撞一下存 $40，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成', descJa: '当たるたびに $40 を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ', descEn: 'Banks $40 a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over' },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給的錢越多。提燈會一起變亮', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
   };
@@ -10814,8 +10814,7 @@
     pegShop.classList.toggle('dense-two-row', dense);
     const drawerEl = document.getElementById('mechDrawer');
     if (!drawerEl.dataset.wood) { drawerEl.dataset.wood = '1'; setWood(drawerEl); drawerEl.style.setProperty('--wood-back', `url(${woodTexture('back')})`); }
-    const mine = sectNow(), seals = soloExtras() && !firstStageRun(run.mode); // 每個零件蓋流派印；正在湊的那派整格框同色
-    const fits = k => !!mine && sectsOf(k).includes(mine);
+    const mine = sectNow(), fits = k => !!mine && sectsOf(k).includes(mine); // 只有正在湊的那派蓋印，別派不標
     drawerEl.classList.toggle('no-parts', !visibleKeys.length); // 用完就收起整排空格，把位置讓給拔釘
     visibleKeys.forEach(k => {
       const pt = PARTS[k];
@@ -10823,11 +10822,10 @@
       const hasMate = linkLive() && run.pegs.some(p => linkable(p) && linkBase(p.type) !== linkBase(k));
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `part-key ${!run.wrenchMode && run.selectedPeg === k ? 'active' : ''} ${hasMate ? 'has-mate' : ''} ${fits(k) ? 'fits' : ''}`;
+      btn.className = `part-key ${!run.wrenchMode && run.selectedPeg === k ? 'active' : ''} ${hasMate ? 'has-mate' : ''}`;
       btn.title = T(pt, 'name');
       btn.setAttribute('aria-label', `${T(pt, 'name')} ×${count}`);
-      btn.innerHTML = `<canvas width="132" height="132"></canvas><span class="part-count">${count}</span>${seals ? sealHtml(sectsOf(k)) : ''}`;
-      if (fits(k)) btn.style.setProperty('--seal', SECT_SEAL[mine][3]);
+      btn.innerHTML = `<canvas width="132" height="132"></canvas><span class="part-count">${count}</span>${fits(k) ? sealHtml([mine]) : ''}`;
       const pc = btn.querySelector('canvas').getContext('2d');
       pc.scale(3, 3); // 顯示約 42px，畫三倍大才清楚
       drawShowaPeg(pc, k, 22, 22, 16, run.theme, 2, 0.3, false, 1);
@@ -10913,12 +10911,12 @@
   // ---- 湊同款：盤面上同一派的核心裝到 2 個，小物列最前面就多一格「圖＋幾個」，點了演給你看 ----
   // 流派說明：[怎麼賺, 一句話, 數字代表什麼]，三語
   const SECT_HOW = {
-    split: [['珠子變多', '玉を増やす', 'More balls'], ['分出來的珠子，再撞別的風車就加錢', '分かれた玉が、別の風車に当たると増える', 'Split balls gain value on other pinwheels'], ['每顆分珠', '分かれた玉ごと', 'Per split ball']],
-    mult: [['倍率疊高', '倍率を重ねる', 'Stack multipliers'], ['同一顆珠多撞幾面，倍率一路乘上去', '同じ玉が当たるほど、倍率がかけ算', 'Each drum one ball hits multiplies again'], ['一顆珠撞滿', '1玉で全部当てると', 'One ball hits all']],
-    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['每下先存著，有珠進正中央，乘倍率全領。沒領到，下一波還留三成', '貯めて、中央に入れば倍率ごと受取。残りは3割、次の波へ', 'A center ball pays the bank times the slot. 30% carries over'], ['每撞一下存', '1回で貯まる', 'Banked per hit']],
-    lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['撞一盞，全部提燈一起變亮，越亮給越多', '1つ当てると、全部明るくなり稼ぎも増える', 'Hit one and all heat up. Hotter pays more'], ['撞一下，全部合計多給', '1回で、合計の上がり幅', 'Total raise per hit']],
-    omikuji: [['拚大吉', '大吉ねらい', 'Chase great luck'], ['裝 2 支就抽不到凶，越多支越容易大吉', '2本で凶が消え、増やすほど大吉が出る', 'Two remove bad luck. More means more great luck'], ['大吉機率', '大吉の確率', 'Great luck odds']],
-    gong: [['全場加值', '全玉を強く', 'Boost every ball'], ['敲響一次，場上每顆珠都加錢，珠子越多越賺', '鳴らすと全玉が増額。玉が多いほど得', 'One ring boosts every ball in play'], ['敲響一次', '1回鳴らすと', 'Per ring']]
+    split: [['珠子變多', '玉を増やす', 'More balls'], ['分出來的珠子，撞別的風車就加錢', '分かれた玉が別の風車に当たると増える', 'Split balls gain on other pinwheels'], ['每顆分珠', '分かれた玉', 'Split ball']],
+    mult: [['倍率疊高', '倍率を重ねる', 'Stack multipliers'], ['同一顆珠撞越多面，倍率越高', '同じ玉が当たるほど倍率アップ', 'One ball, more drums, more multiplier'], ['一珠全撞', '1玉で全部', 'Hit all']],
+    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['先存著，珠子進正中央就全領', '貯めて、中央に入れば全額受取', 'A center ball pays out the bank'], ['每下存', '1回の貯金', 'Per hit']],
+    lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['撞一盞，全部一起變亮', '1つ当てると全部明るくなる', 'Hit one, all heat up'], ['每下共加', '1回の合計', 'Per hit']],
+    omikuji: [['拚大吉', '大吉ねらい', 'Chase great luck'], ['裝 2 支就抽不到凶', '2本で凶が消える', 'Two remove bad luck'], ['大吉機率', '大吉の確率', 'Great luck']],
+    gong: [['全場加值', '全玉を強く', 'Boost every ball'], ['敲響一次，場上每顆珠都加錢', '鳴らすと場の全玉が増額', 'One ring boosts every ball'], ['每次敲響', '1回鳴らすと', 'Per ring']]
   };
   const SECT_SAY = Object.fromEntries(Object.keys(SECT_HOW).map(id => [id, SECT_HOW[id][1]]));
   // 盤面裝 n 個時的數字（★1）。說明頁、補給卡共用，改平衡時跟著常數走
@@ -10975,26 +10973,26 @@
     if (!box) return;
     box.classList.toggle('hidden', !id);
     if (!id) return;
-    box.innerHTML = `${sealHtml([id])}<b>${escHtml(sectTitle(id))}</b>`;
+    box.innerHTML = sealHtml([id]);
     box.style.setProperty('--seal', SECT_SEAL[id][3]);
     box.setAttribute('aria-label', `${sectTitle(id)} ${L('配方', 'レシピ', 'recipe')}`);
     sectSlots(box, id, run.offer);
     box.onclick = () => openRecipe(id);
   }
-  // 配方紙：大圖＋名字，缺的寫「缺」；下面一句玩法、現在多少、再裝一個多少
+  // 配方紙：核心一排（標題就是它，不再寫名字），搭配一排圖＋名字，灰的就是缺；下面一句玩法、現在多少、再裝一個多少
   function openRecipe(id) {
     const old = document.getElementById('featModal');
     if (old) old.remove();
     const n = sectPegs(id), w = document.createElement('div');
     w.id = 'featModal';
     w.className = 'modal show-modal feat-modal';
-    w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${sealHtml([id])}${escHtml(sectTitle(id))}</h2><div class="show-paper recipe-paper"><div class="recipe-grid"></div>
+    w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${sealHtml([id])}${escHtml(sectTitle(id))}</h2><div class="show-paper recipe-paper"><div class="recipe-grid core"></div><div class="recipe-grid"></div>
       <p>${escHtml(L(...SECT_SAY[id]))}</p><div class="recipe-num"><small>${escHtml(L(...SECT_HOW[id][2]))}</small>${n ? `<s>${sectNum(id, n)}</s> → ` : ''}<b>${sectNum(id, n + 1)}</b></div></div>
       <div class="show-actions"><button type="button" class="show-btn ghost">${L('看其他流派', '他の流派', 'Other builds')}</button><button type="button" class="show-btn">${L('知道了', 'わかった', 'Got it')}</button></div></div>`;
     setWood(w);
-    const grid = w.querySelector('.recipe-grid');
-    sectSlots(grid, id);
-    [...grid.children].forEach(el => el.insertAdjacentHTML('beforeend', `<small>${escHtml(el.dataset.name)}</small>${el.classList.contains('has') ? '' : `<em>${L('缺', '未', 'Need')}</em>`}`));
+    const [top, rest] = w.querySelectorAll('.recipe-grid');
+    sectSlots(top, id);
+    [...top.children].filter(el => !el.classList.contains('core')).forEach(el => { el.insertAdjacentHTML('beforeend', `<small>${escHtml(el.dataset.name)}</small>`); rest.appendChild(el); });
     const [more, ok] = w.querySelectorAll('.show-btn');
     more.addEventListener('click', () => { w.remove(); openSectPage(id); });
     ok.addEventListener('click', () => { sfxWoodThud(); w.remove(); });
@@ -12626,7 +12624,7 @@
     { id: 'draft', draft: true, when: () => true, steps: () => [
       { target: '#draftChoices', title: L('過波了，挑一張帶走', '波クリア！1枚もらおう', 'Wave cleared! Take one'), body: L('零件會放進下面的零件欄', '部品は下の部品欄に入る', 'Parts go to your tray below') }
     ] },
-    { id: 'sect2', draft: true, when: r => (r.offer || []).some(p => p.sect), steps: () => [
+    { id: 'sect2', draft: true, when: r => !!SECTS[r.sect] && (r.offer || []).some(p => sectTag(p)), steps: () => [
       { target: '.draft-sect', title: L('這張配你手上的零件', '今の部品と相性がいい札', 'This one fits your parts'), body: L('點牌子，看怎麼湊', '札を押すと、そろえ方が見える', 'Tap the tag to see the build') }
     ] },
     { id: 'wave', when: r => r.coachStep !== 3 && !r.coachPicked && r.wave >= 1, steps: () => [
@@ -12975,18 +12973,15 @@
     if (nudgeRightBtn) nudgeRightBtn.disabled = nLeft <= 0 || run.gameOver;
 
     const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
-    const relicKey = `${run.mainCharms.join(',')}|${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${run.basicBonus || 0}|${sectNow()}${[...new Set([sectNow(), ...sectOn()])].filter(Boolean).map(id => sectIcon(id) + sectPegs(id) + sectRecipe(id).filter(x => x.has).length).join()}|${lang}`;
+    const relicKey = `${run.mainCharms.join(',')}|${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${run.basicBonus || 0}|${sectNow()}${[sectNow()].filter(Boolean).map(id => sectRecipe(id).filter(x => x.has).length).join()}|${lang}`;
     if (relicStrip.dataset.key !== relicKey) {
       relicStrip.dataset.key = relicKey;
       relicStrip.innerHTML = '';
-      [...new Set([sectNow(), ...sectOn()])].filter(Boolean).forEach(id => {
-        const chip = document.createElement('span'), k = sectIcon(id);
+      [sectNow()].filter(Boolean).forEach(id => { // 只掛正在湊的那派：印＋核心湊到幾個
+        const chip = document.createElement('span');
         chip.className = 'relic-chip sect';
-        chip.style.setProperty('--seal', SECT_SEAL[id][3]);
-        chip.innerHTML = `${sealHtml([id])}<canvas width="66" height="66"></canvas>${id === sectNow() ? `<span class="sect-pips">${sectRecipe(id).filter(x => x.kind === 'core').map(x => `<i class="${x.has ? 'on' : ''}"></i>`).join('')}</span>` : `×${sectPegs(id)}`}`;
-        const c = chip.querySelector('canvas').getContext('2d');
-        c.scale(1.5, 1.5); drawShowaPeg(c, k, 22, 22, 16, run.theme, 0, 0.3, false, 1);
-        chip.title = `${T(PARTS[k], 'name')}：${L(...SECT_SAY[id])}`;
+        chip.innerHTML = `${sealHtml([id])}<span class="sect-pips">${sectRecipe(id).filter(x => x.kind === 'core').map(x => `<i class="${x.has ? 'on' : ''}"></i>`).join('')}</span>`;
+        chip.title = `${sectTitle(id)}：${L(...SECT_SAY[id])}`;
         chip.addEventListener('click', () => openRecipe(id));
         relicStrip.appendChild(chip);
       });
@@ -13661,18 +13656,20 @@
     wild_overclock: [['★+1', '★+1', '★+1'], ['隨機 4 個零件', '部品4個', '4 random parts']],
     wild_mystery_box: [['6 個', '6個', '×6'], ['隨機零件', 'ランダム部品', 'random parts']]
   };
-  // 已經有同款時，直接寫「再裝一個會變多少」
+  // 補給卡掛哪一派的印：認定了只標自己這派；還沒認定時，只標那兩條路，讓人選
+  const sectTag = pk => (!soloExtras() || firstStageRun(run.mode) ? '' : !SECTS[run.sect] ? pk.road || '' : (pk.kind === 'part' ? sectsOf(pk.key) : pk.kind === 'relic' ? sectsOf(pk.relic.id, true) : []).includes(run.sect) ? run.sect : '');
+  // 已經有同款時，大字直接換成「再裝一個會變多少」：[大字, 小字]
   function sectNext(pk) {
     const s = SECTS[pk.sect];
-    if (!s.core.includes(pk.key)) return '';
+    if (!s.core.includes(pk.key)) return null;
     const n = sectPegs(pk.sect) + 1;
-    if (n < 2) return '';
-    if (pk.sect === 'saisen') return L(`裝到 ${n} 箱，每下 $${40 * n}`, `${n}箱で毎回 $${40 * n}`, `${n} boxes: $${40 * n} a hit`);
-    if (pk.sect === 'mult') { const v = ((pk.key === 'raiko' ? 1.9 : 1.45) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, ''); return L(`連撞第 ${n} 面 x${v}`, `${n}面目は x${v}`, `drum ${n}: x${v}`); }
-    if (pk.sect === 'lantern') return L(`撞一下，${n} 盞都變亮`, `1回で${n}灯とも明るく`, `one hit lights ${n}`);
-    if (pk.sect === 'omikuji') return L(`沒有凶，大吉 ${sectNum('omikuji', n)}`, `凶なし・大吉 ${sectNum('omikuji', n)}`, `no bad, ${sectNum('omikuji', n)} great`);
-    if (pk.sect === 'gong') return L(`敲響一次，全場 +$${15 * n}`, `1回で全玉 +$${15 * n}`, `each ring: all +$${15 * n}`);
-    return L('分出的珠再撞 +$18', '分かれた玉に +$18', 'split balls +$18');
+    if (n < 2) return null;
+    if (pk.sect === 'saisen') return [`+$${40 * n}`, L(`裝到 ${n} 箱，每下存`, `${n}箱で毎回貯金`, `per hit, ${n} boxes`)];
+    if (pk.sect === 'mult') return [`×${((pk.key === 'raiko' ? 1.9 : 1.45) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, '')}`, L(`連撞第 ${n} 面`, `${n}面目`, `on drum ${n}`)];
+    if (pk.sect === 'lantern') return [L(...DRAFT_FACE.lantern[0]), L(`${n} 盞一起變亮`, `${n}灯とも明るく`, `${n} heat up together`)];
+    if (pk.sect === 'omikuji') return [sectNum('omikuji', n), L('大吉，抽不到凶', '大吉・凶なし', 'great, no bad')];
+    if (pk.sect === 'gong') return [`+$${15 * n}`, L('敲響一次，全場', '1回で全玉', 'all balls, per ring')];
+    return ['1→2', L('分珠再撞 +$18', '分かれた玉 +$18', 'split balls +$18')];
   }
   function draftFace(pk) {
     if (pk.kind === 'wild_golden_rain') return [`+$${Math.max(40, Math.round(currentWaveBill() * 0.22)) * (pk.gold ? 2 : 1)}`, L('馬上入袋', '即受取', 'right now')];
@@ -13680,8 +13677,8 @@
     if (g) return [L(...g[0]), L(...g[1])];
     if (run && run.week && pk.key === 'saisen') return ['+$40', L('先存著，進中央全領', '貯めて中央で受取', 'banked, center pays')]; // 名台沒有三派規則
     if (run && run.week && pk.key === 'mult') return ['×1.45', L('彈飛珠子', '玉を弾く', 'bounces balls')];
-    const more = pk.kind === 'part' && pk.sect ? sectNext(pk) : '';
-    if (more) return [L(...DRAFT_FACE[pk.key][0]), more];
+    const more = pk.kind === 'part' && pk.sect ? sectNext(pk) : null;
+    if (more) return more;
     const f = DRAFT_FACE[pk.kind === 'part' ? pk.key : pk.kind];
     return f ? [L(...f[0]), L(...f[1])] : ['', pk.desc];
   }
@@ -13782,12 +13779,12 @@
       txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${small}</span>`;
       if (tag) { const tg = document.createElement('em'); tg.className = 'draft-tag'; tg.textContent = tag; btn.appendChild(tg); }
       if (pk.gold) { const gd = document.createElement('i'); gd.className = 'draft-gold'; gd.textContent = L('雙倍', '2倍', '×2'); btn.appendChild(gd); }
-      const inSects = !soloExtras() || firstStageRun(run.mode) ? [] : pk.kind === 'part' ? sectsOf(pk.key) : pk.kind === 'relic' ? sectsOf(pk.relic.id, true) : [];
-      if (inSects.length) {
-        const to = pk.sect || inSects[0], sc = document.createElement('i');
+      const to = sectTag(pk);
+      if (to) { // 認定後只蓋印；選路時才寫派名
+        const sc = document.createElement('i');
         sc.className = 'draft-sect';
         sc.style.setProperty('--seal', SECT_SEAL[to][3]);
-        sc.innerHTML = `${sealHtml(inSects)}${pk.sect ? escHtml(L(...SECT_NAME[pk.sect])) : ''}<u>?</u>`;
+        sc.innerHTML = `${sealHtml([to])}${SECTS[run.sect] ? '' : escHtml(sectTitle(to))}`;
         sc.addEventListener('click', e => { e.stopPropagation(); openSectPage(to); });
         btn.appendChild(sc);
       }
@@ -22497,24 +22494,30 @@
         const b = document.createElement('button');
         b.type = 'button'; b.className = x === id ? 'on' : ''; b.setAttribute('aria-label', L(...SECT_HOW[x][0]));
         b.appendChild(pic(SECTS[x].core[0], 40));
-        b.insertAdjacentHTML('beforeend', sealHtml([x]));
         b.addEventListener('click', () => { guideSect = x; sfxWoodThud(); renderGuideCards(); });
         row.appendChild(b);
       });
       paper.appendChild(row);
-      paper.insertAdjacentHTML('beforeend', `<div class="part-top"><canvas class="part-demo" width="264" height="176"></canvas><div><strong>${escHtml(T(PARTS[core], 'name'))}</strong><b>${escHtml(L(...how[0]))}</b></div></div>
-        <p class="sect-say">${escHtml(L(...how[1]))}</p>
-        <div class="sect-nums"><small>${escHtml(L(...how[2]))}</small>${[1, 2, 3].map(n => `<span class="${Math.min(3, now) === n ? 'on' : ''}"><i>${L(`裝 ${n} 個`, `${n}個`, `×${n}`)}</i><b>${sectNum(id, n)}</b></span>`).join('')}</div>
-        <div class="sect-mates"><small>${L('一起挑', '一緒に選ぶ', 'Pick with')}</small></div>`);
-      const mates = paper.querySelector('.sect-mates');
+      const mateWord = L('一起挑', '相棒', 'Pair with');
+      paper.insertAdjacentHTML('beforeend', `<div class="part-top"><canvas class="part-demo" width="264" height="176"></canvas><div>${sealHtml([id])}<b>${escHtml(L(...how[0]))}</b><span>${escHtml(L(...how[1]))}</span></div></div>
+        <div class="sect-row sect-nums"><small>${escHtml(L(...how[2]))}</small>${[1, 2, 3].map(n => `<span class="${Math.min(3, now) === n ? 'on' : ''}"><i>×${n}</i><b>${sectNum(id, n)}</b></span>`).join('')}</div>
+        <div class="sect-row sect-mates"><small>${mateWord}</small></div>`);
+      const mates = paper.querySelector('.sect-mates'), mateTag = mates.querySelector('small');
+      // 只排圖；點一下，左邊的字換成它的名字
       s.mate.filter(k => k !== 'senryo').map(k => [pic(k, 40), T(PARTS[k], 'name')]).concat(s.relic.map(k => {
         const cv = document.createElement('canvas'); cv.width = cv.height = 120;
         drawRelicIcon(cv.getContext('2d'), k, 60, 60, 46);
         return [cv, T(RELICS.find(x => x.id === k), 'name')];
       })).slice(0, 4).forEach(([cv, name]) => {
-        const f = document.createElement('span');
-        f.appendChild(cv); f.insertAdjacentHTML('beforeend', `<em>${escHtml(name)}</em>`);
-        mates.appendChild(f);
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('aria-label', name);
+        b.appendChild(cv);
+        b.addEventListener('click', () => {
+          const on = !b.classList.contains('on');
+          mates.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && on));
+          mateTag.textContent = on ? name : mateWord;
+        });
+        mates.appendChild(b);
       });
       playTipDemo((c, t) => drawSectDemo(c, id, core, t), paper.querySelector('.part-demo'), 0.6);
       return;
@@ -23204,7 +23207,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
