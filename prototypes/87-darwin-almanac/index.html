@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=26" />
+  <link rel="stylesheet" href="./style.css?v=27" />
 </head>
 <body>
   <div class="desk-bg">
@@ -92,22 +92,18 @@
 
       <!-- 1.5 圖鑑頁：3×4 翻頁牌冊（不滾動） -->
       <section class="view-section hidden" id="almanacView">
-        <div class="almanac-top-bar">
-          <button class="page-btn" id="backToDrawBtn" type="button">← 返回抽牌</button>
-          <span class="almanac-book-title">78 張達爾文牌冊</span>
-          <span class="page-indicator" id="bookProgressText">0 / 78</span>
-        </div>
-
+        <!-- 一本攤在木桌上的冊子：上緣是花色索引籤，頁面上貼收到的牌 -->
         <div class="suit-tabs" id="suitTabs"></div>
-
         <div class="case-grid" id="caseList">
-          <!-- 由 game.js 動態渲染為 3×4 單頁 12 張大牌 -->
+          <!-- 由 game.js 動態渲染，一頁 12 格 -->
         </div>
-
         <nav class="pagination-bar" aria-label="牌冊翻頁">
-          <button class="page-btn" id="prevPageBtn" type="button">‹ 上一頁</button>
-          <span class="page-indicator" id="pageIndicator">第 1 / 2 頁</span>
-          <button class="page-btn" id="nextPageBtn" type="button">下一頁 ›</button>
+          <button class="page-btn" id="backToDrawBtn" type="button">← 返回抽牌</button>
+          <span class="page-turn">
+            <button class="page-btn" id="prevPageBtn" type="button">‹</button>
+            <span class="page-indicator" id="pageIndicator"></span>
+            <button class="page-btn" id="nextPageBtn" type="button">›</button>
+          </span>
         </nav>
       </section>
 
@@ -205,7 +201,6 @@
     <div class="modal-panel">
       <div class="modal-header">
         <div>
-          <span class="modal-code">COLLECTOR ALMANAC</span>
           <h2 id="almanacTitle">達爾文檔案圖鑑</h2>
         </div>
         <button class="icon-btn" id="closeAlmanacBtn" type="button" aria-label="關閉圖鑑">✕</button>
@@ -244,7 +239,7 @@
   <script src="./woodcut-swords.js?v=8"></script>
   <script src="./woodcut-wands.js?v=1"></script>
   <script src="./woodcut-pentacles.js?v=1"></script>
-  <script src="./i18n.js?v=29"></script>
+  <script src="./i18n.js?v=30"></script>
   <script src="./i18n-extra.js?v=2"></script>
   <script src="./i18n-major-ext.js?v=6"></script>
   <script src="./i18n-wands.js?v=13"></script>
@@ -258,6 +253,6 @@
   <script src="./nine-swords.js?v=1"></script>
   <script src="./nine-others.js?v=3"></script>
   <script src="./nine-wands.js?v=2"></script>
-  <script src="./game.js?v=33"></script>
+  <script src="./game.js?v=34"></script>
 </body>
 </html>
