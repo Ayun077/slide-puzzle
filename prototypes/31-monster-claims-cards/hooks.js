@@ -36,6 +36,29 @@ window.DESK_HOOKS = {
     fireslime: '「上次你沒嫌我燙。勇者的地圖放在哪裡，我知道，要不要去打個噴嚏？」',
     goblin: '「上次謝謝你。後面那位要找主管對吧？我可以帶路，我很會帶路。」'
   },
+  // 結局的後續：只管下一局的第一週，週五過完就沒了（那一週的新聞換成它）
+  // fx 沿用每週新聞的效果，一個好處配一個壞處；寫法看 NEXT_FX。每個結局都要有一筆
+  NEXT: {
+    fired_g: { who: 'king', mood: 'sad', head: '魔王賣掉王座，補了金庫', fx: { upkeepExtra: -1, mondayT: 1 } },
+    fired_c: { who: 'mimic', mood: 'angry', head: '退保的魔物回來了，這次看得很仔細', fx: { incomeBonus: 1, denyExtra: 1 } },
+    fired_t: { who: 'hero', mood: 'smug', head: '勇者翻過檔案櫃，記住了大家的地址', fx: { clauseBonus: 1, raidOffset: 1 } },
+    fired_quota: { who: 'king', mood: 'nervous', head: '城牆的洞先用木板釘住，比較省', fx: { upkeepExtra: -1, raidOffset: 1 } },
+    peace: { who: 'hero', mood: 'nervous', head: '勇者忙著寫報告，公會派新人來代班', fx: { raidOffset: -2, mondayT: 1 } },
+    client: { who: 'hero', mood: 'happy', head: '勇者來繳保費，還帶朋友來看城堡', fx: { incomeBonus: 1, mondayT: 1 } },
+    shield: { who: 'boss', mood: 'stern', head: '勇者怕了人牆，守城的魔物開始挑剔', fx: { raidOffset: -2, denyExtra: 1 } },
+    dragon: { who: 'dragon', mood: 'smug', head: '勇者眉毛燒掉了，大家也想打八折', fx: { mondayT: -2, denyExtra: 1 } },
+    sleepy: { who: 'ghost', mood: 'sleepy', head: '勇者睡到不出門，魔物覺得不用保險了', fx: { raidOffset: -2, denyExtra: 1 } },
+    payout: { who: 'king', mood: 'proud', head: '新城的電梯大家都愛搭，勇者也是', fx: { incomeBonus: 1, raidOffset: 1 } },
+    broke: { who: 'accountant', mood: 'nervous', head: '公司搬進倉庫，便宜但門關不緊', fx: { upkeepExtra: -1, mondayT: 2 } },
+    flee: { who: 'slime', mood: 'proud', head: '九隻史萊姆都投保了，脾氣也有九份', fx: { incomeBonus: 1, denyExtra: 1 } },
+    isekai: { who: 'isekai', mood: 'happy', head: '勇者還在考慮，業務員又跑去煩魔物了', fx: { mondayT: -2, denyExtra: 1 } },
+    retire: { who: 'king', mood: 'happy', head: '魔王每天送麵包來，勇者聞到也來了', fx: { upkeepExtra: -1, mondayT: 2 } },
+    loan: { who: 'imp', mood: 'smug', head: '小惡魔到處推銷保險，大家看到他就躲', fx: { incomeBonus: 1, denyExtra: 1 } },
+    ipo: { who: 'slime', mood: 'shock', head: '史萊姆股票跌了一半，勇者很生氣', fx: { incomeBonus: 1, mondayT: 2 } }
+  },
+  NEXT_FX: {
+    incomeBonus: '每天保費', upkeepExtra: '每天開銷', mondayT: '週一勇者', raidOffset: '突襲', clauseBonus: '藍章', payExtra: '理賠花費', denyExtra: '保戶流失'
+  },
   soreL: { label: '規定還是一樣', after: '{0}點點頭，把這次也記下來了。字比上次用力。' },
   soreR: { label: '上次是我不好', after: '{0}當場跟你和好，走到門口又回頭看了你一眼。' },
   fondL: { label: '不用，你記得就好', after: '{0}說好，那這份情先留著。' }

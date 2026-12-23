@@ -85,3 +85,7 @@ html .app #traySummary { display: none; }
 
 /* 劇情漫畫的格子照原比例，畫面拉高時整頁置中，不然圖會被裁邊 */
 .prologue { grid-template-rows: minmax(0, 738px) auto; align-content: center; }
+
+/* 結局頁：上一局的後續（白底，和黃底的「誰會來找你」分開） */
+.end-next { background: #fff; margin-top: 6px; }
+.end-next small { display: inline-block; padding: 0 6px; background: #111; color: #fff; font-size: 12px; }
