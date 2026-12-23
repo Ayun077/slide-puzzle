@@ -912,7 +912,8 @@
       const goldCol = getThemeVar('--gold', '#E9C46A');
       const cyanCol = getThemeVar('--cyan-bright', '#7ec4cf');
 
-      for (const d of dustParticles) {
+      // 解題時不飄光點，盤面背後要安靜（過關的火花照舊）
+      for (const d of homeScreen.classList.contains('hidden') ? [] : dustParticles) {
         d.x += d.vx * dt;
         d.y += d.vy * dt;
         if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
@@ -1857,11 +1858,6 @@
     boardSvg.appendChild(createSvgEl('rect', {
       x: PAD - washiPad, y: PAD - washiPad, width: cols * CELL + washiPad * 2, height: rows * CELL + washiPad * 2,
       rx: 4, fill: 'url(#washiFiber)', class: 'board-washi-fiber', 'pointer-events': 'none'
-    }));
-    // 毛筆外框
-    boardSvg.appendChild(createSvgEl('rect', {
-      x: PAD - 3, y: PAD - 3, width: cols * CELL + 6, height: rows * CELL + 6,
-      rx: 2, filter: 'url(#washiRough)', class: 'board-brush-frame', 'pointer-events': 'none'
     }));
 
     // 墨染層：塗成封印／安全的格子，邊緣微微暈開（整組一次濾鏡）
@@ -3403,6 +3399,8 @@
       brushSwitch.querySelectorAll('.bs-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.brush === brushMode));
     }
     if (tapLegend) {
+      // 「圈→不圈→清空」教完前四話就收起來；換成別支筆時才再出現
+      tapLegend.classList.toggle('is-learned', brushMode === 'ink' && clearedSet.size >= 4);
       if (brushMode === 'memo') {
         tapLegend.innerHTML = '<span class="tap-step"><span class="brush-mark mark-q">？</span>待定</span>'
           + '<span class="tap-arrow">→</span>'
