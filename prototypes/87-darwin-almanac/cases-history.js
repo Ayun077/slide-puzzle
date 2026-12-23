@@ -136,6 +136,39 @@ Object.assign(ENDINGS, {
     survival: "過世",
     lesson: "他的腸胃和身體本來就不好。那一餐有沒有關係，沒有人能確定。",
   },
+  E254: {
+    id: "E254",
+    caseId: "x05_niagara_barrel",
+    tier: "upright",
+    title: "正位・換一個桶子",
+    subtitle: "換一個桶子",
+    cause: "鐵砧沒有綁在腳上。",
+    summary: "你把鐵砧還給鐵匠。他說，從來沒有人拿它去游泳。",
+    survival: "倖存",
+    lesson: "綁在身上的重物，掉進水裡以後會帶著人往下沉。",
+  },
+  E255: {
+    id: "E255",
+    caseId: "x05_niagara_barrel",
+    tier: "upright",
+    title: "正位・十二塊木板",
+    subtitle: "十二塊木板",
+    cause: "先放空桶下去試。",
+    summary: "空桶漂回來的時候，變成十二塊木板。你看了很久，隔天回去剪頭髮。",
+    survival: "倖存",
+    lesson: "先用空的試一次，壞掉的就只有桶子。",
+  },
+  E256: {
+    id: "E256",
+    caseId: "x05_niagara_barrel",
+    tier: "reversed",
+    title: "逆位・鐵砧先走",
+    subtitle: "鐵砧先走",
+    cause: "1920 年，一名英國理髮師坐橡木桶，從尼加拉大瀑布下去。坐桶子下去過的人勸他先放空桶試一次，他不肯。後來只找到木桶的碎片，和他的一隻手臂。",
+    summary: "他把鐵砧綁在腳上，不肯先放空桶試，蓋上蓋子就走了。木桶掉到水面，鐵砧穿過桶底，把他一起帶走。",
+    survival: "過世",
+    lesson: "木桶碰到水面就慢下來，裡面的鐵砧還是用原來的速度往下掉，桶底擋不住。",
+  },
 });
 
 CASES.push(
@@ -255,6 +288,36 @@ CASES.push(
         choices: [
           { label: "只吃一個就好", hint: "", next: "E252", actionHint: { type: "safe" } },
           { label: "說好最後一個，吃完再說一次", hint: "", next: "E253", actionHint: { type: "pull" } },
+        ],
+      },
+    },
+  },
+  {
+    id: "x05_niagara_barrel",
+    category: "classic",
+    tarot: {},
+    year: "1920",
+    location: "北美・大瀑布",
+    title: "坐木桶過瀑布的理髮師",
+    prophecy: "「輪子一直在轉，不會等人坐好。」",
+    meta: {"身分": "理髮師，也表演跳水", "桶子": "橡木做的", "瀑布": "五十公尺高"},
+    steps: {
+      1: {
+        title: "一直滾的木桶",
+        sceneHint: { bg: "workshop", caption: "大瀑布上游・木桶剛做好" },
+        text: "你平常幫人剪頭髮，放假表演跳水。這次你要坐木桶，從五十公尺高的瀑布下去。木桶做好了，可是放進水裡會一直滾。",
+        choices: [
+          { label: "桶子還不行，回去再改一改", hint: "", next: "E254", actionHint: { type: "safe" } },
+          { label: "腳上綁一塊鐵砧，頭就一直在上面", hint: "", next: 2, actionHint: { type: "pull" } },
+        ],
+      },
+      2: {
+        title: "岸上的人都來了",
+        sceneHint: { bg: "workshop", caption: "大瀑布上游・岸上都是人" },
+        text: "你把木桶推到瀑布上游。有個坐桶子下去過的人來看你，叫你先放空桶下去試一次。岸上的人都在等你。",
+        choices: [
+          { label: "先放空桶下去，看它漂到哪裡", hint: "", next: "E255", actionHint: { type: "safe" } },
+          { label: "不用試了，坐進去蓋上蓋子就走", hint: "", next: "E256", actionHint: { type: "pull" } },
         ],
       },
     },

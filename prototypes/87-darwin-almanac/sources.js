@@ -11,6 +11,7 @@ const CASE_SOURCES = {
   x02_general: "report", // 副官的警告與那句話：副官自己的回憶；emergingcivilwar.com、battlefields.org。常說成最後一句話，並不準
   x03_channel: "report", // 複合氣球、勸退貴族、當時說半空起火（確切原因沒有定論）：Wikipedia「Jean-François Pilâtre de Rozier」
   x04_king: "legend", // 醫生記的是中風，吃甜麵包撐死是流傳的說法：livrustkammaren.se、Snopes
+  x05_niagara_barrel: "report", // 1920 尼加拉瀑布，鐵砧綁腳、不肯先放空桶：niagarafallsinfo.com、Wikipedia「Charles Stephens (daredevil)」
   w02_head_firework: "report", // 美國國慶派對；當事人可查，畫面與註解都不寫年齡、城市
   w08_bbq_gasoline: "report", // 2018 英國死因調查（Daily Mirror）；猶他 American Fork 澆炭火燒傷（KSL）
   w10_bathtub_charger: "report", // 2017 倫敦、2025 都柏林死因調查（RTÉ、Irish Times）
@@ -33,6 +34,7 @@ const CASE_SOURCES = {
   p06_chimney_burglar: "similar", // 2021 紐澤西 Galloway，卡在餐廳屋頂抽風口（ABC7、6abc）
   p08_scrap_boat: "similar", // 2011 密蘇里 Niangua 河，超載翻船四死（Missourinet）；沒找到載廢鐵的
   p13_train_jump_fare: "similar", // 2005 巴基斯坦躲查票員（Dawn）；2019 埃及為躲罰款跳車（The National）
+  last_pillar: "similar", // 拆舊建築鋼架賣廢鐵被壓死（NIOSH 2015、OSHA 多起）；沒找到拆承重柱的
   p02_atm_drag: "similar", // 美國多起用車拖提款機（田納西一件卡在車底，ATM Marketplace）；沒找到有人死亡
   p03_vacuum_gas: "similar", // 2012 瑞典 Örnsköldsvik（The Local）；2022 威斯康辛 Janesville 燒傷（Firehouse）
   p10_tank_valve: "similar", // 華盛頓州回收廠氯氣鋼瓶，一死（NIOSH、PubMed 29645284）；沒找到偷閥門的
