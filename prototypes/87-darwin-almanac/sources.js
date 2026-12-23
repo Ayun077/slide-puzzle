@@ -17,6 +17,11 @@ const CASE_SOURCES = {
   p20_tailor_coat: "report", // 1912 年當時的報紙與新聞影片；Wikipedia「Franz Reichelt」
   w15_electric_fishing: "report", // 自製電魚器觸電，Practical Fishkeeping；2025 台中后里（Focus Taiwan）
 
+  glass_window: "report", // 1993 年加拿大，玻璃沒破、整片脫框；Wikipedia、Snopes「Through a Glass, Quickly」
+  bungee_stretch: "report", // 1997 年美國鐵路橋，警方說接出來的繩子比橋高還長；Spokesman-Review（AP）1997-07-13
+
+  cinder_block: "similar", // 俄亥俄 Darke 郡，車架在墊塊上掉落（Dayton Daily News）；沒找到 1996 年車道那一件
+  vending_shake: "similar", // CPSC 1978 年起至少 37 死；1998 加拿大大學宿舍一案（Times Higher Education）
   s05_jet_intake_hat: "similar", // 2006-01 El Paso，NTSB DFW06FA056；撿帽子只有論壇說法
   c01_zoo_fence: "similar", // 2024 印度 Tirupati
   c02_alligator_swim: "similar", // 2015 德州 Orange
@@ -47,6 +52,8 @@ const CASE_SOURCES = {
   w18_jet_bike: "similar", // 明尼蘇達 Willmar，自製火箭腳踏車衝下屋頂受傷
   p07_roof_sofa: "similar", // 北卡 Burlington，伸手壓床墊摔出車外（受傷）
 
+  postage_due: "legend", // Snopes 假新聞清單，1998 年春天開始流傳
+  jato_rocket_car: "legend", // 亞利桑那公共安全局否認；電視節目重現失敗
   c15_scuba_tree: "legend", // Snopes「Corpus Crispy」
   s02_mower_hedge: "legend", // Snopes；1978 年法學期刊已說無法證實
 

@@ -909,7 +909,7 @@
               label: "100% Historical Sync",
               note: "You made the exact same physics blunder as the real-world jumper—ignoring cord stretch."
             },
-            fact: "A 22-year-old rigged a DIY bungee jump with cord length nearly equal to the bridge height, overlooking several meters of gravitational stretch.",
+            fact: "A man rigged a DIY bungee jump with cord length nearly equal to the bridge height, overlooking several meters of gravitational stretch.",
             science: "Physics Math: Stretched cord length exceeding bridge height equals direct impact with the ground or shallow riverbed below."
           },
           "#55": {
@@ -969,7 +969,7 @@
               label: "歴史同期率 100%",
               note: "実在の当事者と全く同じ物理的盲点——ロープの伸びを計算に入れなかった。"
             },
-            fact: "22歳の当事者が自作バンジーで橋の高さに近い長さのゴムを用意し、重力加速度で数メートル余計に伸びる点を見落とした。",
+            fact: "当事者が自作バンジーで橋の高さに近い長さのゴムを用意し、重力加速度で数メートル余計に伸びる点を見落とした。",
             science: "物理計算：伸びた後の全長が橋の高さを上回れば、下の地面や浅瀬への直接衝突と同義になる。"
           },
           "#55": {
