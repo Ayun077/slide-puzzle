@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>差一點工坊 Near Miss Studio</title>
-<meta name="description" content="差一點工坊（Near Miss Studio），一人獨立遊戲工作室。方塊露營、百鬼注連、昭和遊技場、魔物保險公司。">
+<meta name="description" content="差一點工坊（Near Miss Studio），一人獨立遊戲工作室。方塊露營、百鬼注連、昭和遊技場、魔物保險公司、達爾文牌冊。">
 <meta name="theme-color" content="#f5eddf">
 <link rel="canonical" href="https://nearmiss-studio.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="差一點工坊 Near Miss Studio">
 <meta property="og:title" content="差一點工坊 Near Miss Studio">
-<meta property="og:description" content="一個人做遊戲。方塊露營、百鬼注連、昭和遊技場、魔物保險公司。">
+<meta property="og:description" content="一個人做遊戲。方塊露營、百鬼注連、昭和遊技場、魔物保險公司、達爾文牌冊。">
 <meta property="og:url" content="https://nearmiss-studio.github.io/">
 <meta property="og:image" content="https://nearmiss-studio.github.io/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -157,6 +157,20 @@ footer a { padding: 10px 0; }
       <img class="shot" src="img/monster-1.webp" alt="魔物保險公司的窗口，寶箱怪來申請理賠" data-i18n-alt="monsterShot1" width="540" height="960" loading="lazy">
     </section>
   </div>
+
+  <section class="game">
+    <div>
+      <img class="icon" src="img/darwin.webp" alt="" width="112" height="112">
+      <h2 id="darwin-codex" data-i18n="darwinName">達爾文牌冊</h2>
+      <p data-i18n="darwin">三個蠢選項，只有一個真的發生過。</p>
+      <p class="state" data-i18n="wip">網頁試玩中</p>
+      <a class="play" id="play-darwin-codex" href="https://nearmiss-studio.github.io/darwin-codex/" aria-labelledby="play-darwin-codex darwin-codex" data-i18n="play">開始玩</a>
+    </div>
+    <div class="shots">
+      <img src="img/darwin-1.webp" alt="達爾文牌冊的封面，達爾文斜眼看著寫了 EVOLVE 的泡泡" data-i18n-alt="darwinShot1" width="540" height="960" loading="lazy">
+      <img src="img/darwin-2.webp" alt="達爾文牌冊的題目：工作帽被風吹到噴射引擎前，三個選項" data-i18n-alt="darwinShot2" width="540" height="960" loading="lazy">
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -179,11 +193,13 @@ footer a { padding: 10px 0; }
     kekkaiName: 'Shimenawa', kekkai: 'Seal yokai with a red thread, alongside a foul-mouthed black cat.',
     showaName: 'Showa Parlor', showa: 'Mod a pinball machine and pay off every wave of bills.',
     monsterName: 'Monster Claims Desk', monster: 'An office job at an insurance company where every client is a monster.',
+    darwinName: 'Darwin Codex', darwin: 'Three dumb choices. Only one really happened.',
     closed: 'Android closed testing', testing: 'Android testing', wip: 'Web playtest',
     play: 'Play', privacy: 'Privacy policy',
     campShot1: 'A Block Camp level', campShot2: 'The Block Camp campsite',
     kekkaiShot1: 'A Shimenawa board', kekkaiShot2: 'The Shimenawa office, where Sumimaru the cat asks: do I look fat?',
-    showaShot1: 'A Showa Parlor board mid-combo', monsterShot1: 'A mimic filing a claim at the Monster Claims Desk'
+    showaShot1: 'A Showa Parlor board mid-combo', monsterShot1: 'A mimic filing a claim at the Monster Claims Desk',
+    darwinShot1: 'The Darwin Codex cover: Darwin eyeing a thought bubble that says EVOLVE', darwinShot2: 'A Darwin Codex question: a cap blown in front of a jet engine, with three choices'
   };
   const JA = {
     say: '一人でゲームを作っています。', tile: '赤いブロックを戻す',
@@ -193,11 +209,13 @@ footer a { padding: 10px 0; }
     kekkaiName: '百鬼注連', kekkai: '口の悪い黒猫と、赤い糸で妖怪を封印する。',
     showaName: '昭和遊技場', showa: '釘とパーツを組み替えて、毎回の請求を払いきる。',
     monsterName: '魔物保険会社', monster: '保険会社に勤めたら、お客さまは全員魔物だった。',
+    darwinName: 'ダーウィン牌冊', darwin: '愚かな三択。本当に起きたのは一つだけ。',
     closed: 'Android クローズドテスト中', testing: 'Android テスト中', wip: 'ブラウザで試遊できます',
     play: 'あそぶ', privacy: 'プライバシーポリシー',
     campShot1: 'ブロックキャンプのステージ画面', campShot2: 'ブロックキャンプのキャンプ場',
     kekkaiShot1: '百鬼注連の盤面', kekkaiShot2: '百鬼注連の事務所。黒猫の墨丸が「太った？」と聞いてくる',
-    showaShot1: '昭和遊技場の盤面。玉が連動を起こしている', monsterShot1: '魔物保険会社の窓口。ミミックが保険金を請求しに来た'
+    showaShot1: '昭和遊技場の盤面。玉が連動を起こしている', monsterShot1: '魔物保険会社の窓口。ミミックが保険金を請求しに来た',
+    darwinShot1: 'ダーウィン牌冊の表紙。EVOLVE と書かれた吹き出しを横目で見るダーウィン', darwinShot2: 'ダーウィン牌冊の問題画面。ジェットエンジンの前に飛ばされた帽子と三つの選択肢'
   };
   const ZH = {
     misses: ['差一點。', '又差一點。', '就差那麼一點。', '很接近了。', '這次真的差一點。', '差一點點點。', '不是你，是方塊。', '再推一次？', '快了快了。', '還是差一點。'],
