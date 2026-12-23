@@ -525,7 +525,7 @@
     },
     lawnchair_flight: {
       en: {
-        location: "California, USA · San Pedro",
+        location: "USA · Backyard",
         tarot: {
           prophecy: "\"A wish made in youth never learns to choose its moment.\"",
           upright: "Backyard Beers",
@@ -575,14 +575,14 @@
           "#11": {
             title: "Lawn Chair at 4,900 Meters",
             outcome: "Popping a few balloons brings you down into power lines, blacking out the block. You climb down unhurt—and receive a $1,500 FAA fine.",
-            sync: { label: "100% Historical Sync", note: "You flew the exact runaway path of 1982's 'Lawnchair Larry' Walters." },
-            fact: "Truck driver Larry Walters only meant to hover 10 meters up, ended up at 16,000 ft past two airliners, and earned an Honorable Mention.",
+            sync: { label: "100% Historical Sync", note: "You flew the exact runaway path of 1982's lawn-chair pilot." },
+            fact: "The truck driver only meant to hover 10 meters up, ended up at 16,000 ft past two airliners, and earned an Honorable Mention.",
             science: "Atmospheric Physics: Falling air pressure at altitude expands balloons and accelerates climb."
           },
           "#12": {
             title: "Too Stingy to Pop",
             outcome: "Unwilling to waste $9 balloons, you drift past 6,000 meters into freezing thin air until consciousness fades.",
-            sync: { label: "Historical Divergence: Worse Outcome", note: "Larry Walters popped balloons in time; holding onto $400 led to hypoxia." },
+            sync: { label: "Historical Divergence: Worse Outcome", note: "The real pilot popped balloons in time; holding onto $400 led to hypoxia." },
             fact: "Larry dropped his pellet gun mid-descent, but only after popping enough balloons to survive.",
             science: "Aviation Physiology: Above 5,500 m, oxygen drops below half sea-level pressure."
           }
@@ -640,7 +640,7 @@
             title: "高度4,900mの芝生チェア",
             outcome: "数個の気球を撃って降下し、最後は高圧電線に引っかかって無傷で生還。後日FAAから1,500ドルの罰金が届いた。",
             sync: { label: "歴史同期率 100%", note: "1982年の「芝生チェアのラリー」と全く同じ航路を辿った。" },
-            fact: "ラリー・ウォルターズは高度10mのつもりが旅客機航路へ飛び出し、生還して特別賞級の名声を得た。",
+            fact: "当事者は高度10mのつもりが旅客機航路へ飛び出し、生還して特別賞級の名声を得た。",
             science: "大気物理：上空ほど気圧が下がり気球が膨張して上昇が加速する。"
           },
           "#12": {
@@ -655,7 +655,7 @@
     },
     lemon_bank: {
       en: {
-        location: "USA · Pittsburgh Bank",
+        location: "USA · Bank",
         tarot: {
           prophecy: "\"He who believes himself cloaked in invisibility walks straight into the spotlight.\"",
           upright: "See Through Illusion",
@@ -690,21 +690,21 @@
           "#14": {
             title: "Smiling at the Cameras",
             outcome: "You grin straight into all four CCTV lenses and hand the teller your note. When police knock on your door that night, you stammer: 'But I wore the juice!'",
-            sync: { label: "100% Historical Sync", note: "You repeated McArthur Wheeler's 1995 Pittsburgh heist down to the smile." },
-            fact: "McArthur Wheeler robbed two banks bare-faced with lemon juice on his skin; his case inspired the Dunning-Kruger Effect.",
+            sync: { label: "100% Historical Sync", note: "You repeated the real 1995 heist down to the smile." },
+            fact: "A man robbed two banks bare-faced with lemon juice on his skin; his case inspired the Dunning-Kruger Effect.",
             science: "Psychology: Extreme incompetence robs people of the ability to recognize their own absurdity."
           },
           "#15": {
             title: "Blinded by Citric Acid",
             outcome: "Squeezing fresh lemon juice at the lobby door pours acid straight into your eyes. You collapse howling before handing over any note.",
             sync: { label: "Historical Divergence: Instant Self-KO", note: "The real 1995 robber at least lasted through two lobbies before arrest." },
-            fact: "Even during the real heist, Wheeler struggled to keep his stinging eyes open.",
+            fact: "Even during the real heist, the robber struggled to keep his stinging eyes open.",
             science: "Physiology: Citric acid on the cornea triggers immediate burning pain and reflex blepharospasm."
           }
         }
       },
       ja: {
-        location: "アメリカ・ピッツバーグ銀行",
+        location: "アメリカ・銀行",
         tarot: {
           prophecy: "「透明マントを纏ったと信じる者ほど、真っ先に光の中へ歩み出る。」",
           upright: "幻想を見抜く",
@@ -739,7 +739,7 @@
           "#14": {
             title: "カメラに微笑む透明人間",
             outcome: "4台の監視カメラに満面の笑みを見せて犯行に及ぶ。その夜警察に踏み込まれ「でもレモン汁を塗ったのに！」と本気で驚いた。",
-            sync: { label: "歴史同期率 100%", note: "1995年ピッツバーグのマッカーサー・ウィーラーと完全一致の行動。" },
+            sync: { label: "歴史同期率 100%", note: "1995年の当事者と完全一致の行動。" },
             fact: "この事件は「ダニング＝クルーガー効果」研究の直接的なきっかけとなった。",
             science: "心理学：能力が著しく低い人ほど自身の誤りに気づけず過剰な自信を抱く。"
           },
@@ -798,7 +798,7 @@
             title: "Century-Old Counterattack",
             outcome: "You fire a second blast from 1.5 meters away—and 220 kg of thorny Saguaro trunk and arm shear off straight onto you.",
             sync: { label: "100% Historical Sync", note: "You repeated the exact 1982 Arizona decision—firing a second close-range shot." },
-            fact: "27-year-old David Grundman shot a giant Saguaro at close range in 1982 and was fatally crushed when a massive arm collapsed onto him.",
+            fact: "A man shot a giant Saguaro at close range in 1982 and was fatally crushed when a massive arm collapsed onto him.",
             science: "Biology: Saguaros store up to 80% water by weight, falling with the force of a soaked timber log."
           }
         }
@@ -847,7 +847,7 @@
             title: "樹齢100年の反撃",
             outcome: "1.5mの至近距離から2発目を放った瞬間、重さ220kgの巨大な幹と腕が真上から轟音とともに崩れ落ちてきた。",
             sync: { label: "歴史同期率 100%", note: "1982年アリゾナの当事者と全く同じ至近距離の追撃を選んだ。" },
-            fact: "1982年、デヴィッド・グランドマンは至近距離でサグアロを撃ち続け、折れた巨腕に押し潰された。",
+            fact: "1982年、ある男が至近距離でサグアロを撃ち続け、折れた巨腕に押し潰された。",
             science: "生物質量：サボテンは重量の約80%が水分であり、湿った丸太並みの破壊力を持つ。"
           }
         }

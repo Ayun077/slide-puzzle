@@ -1,10 +1,10 @@
 /**
- * 第三輪補上的木刻版畫：玻璃、郵包、火箭車、跳橋、販賣機、修車（每案兩題場景、一張結局；牌面用第一題那張）
+ * 第三輪補上的木刻版畫：玻璃、郵包、火箭車、跳橋、販賣機、修車、草坪椅、檸檬、巨鯰、冰湖、仙人掌、屋頂（每案兩題場景、一張結局；牌面用第一題那張）
  * 共用零件來自 woodcut.js 與 woodcut-cups.js 的 kit
  */
 (function (global) {
   const K = global.WoodcutArt.kit;
-  const { move, PAPER, INK, RED, W, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, car, wind, burst } = K;
+  const { move, PAPER, INK, RED, W, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, wind, burst } = K;
   const { rot, poly, rect, circ, path, pines } = K;
   const lying = (x, y, a, pose = "stand") => rot(a, x, y, person(x, pose, { ground: y + 30 }));
 
@@ -90,6 +90,61 @@
     return s + rect(98, 84, 168, 7) + line([[112, 95], [250, 95]], 7) + line([[112, 95], [250, 95]], 3, PAPER) + `<rect x="196" y="88" width="42" height="14" rx="6" fill="${INK}"/>` + circ(172, 96, 4.6, RED, 2);
   }
 
+  // ---- 草坪椅與氣球 ----
+  const balls = (x, y, k = 1, pts = [[0, -74], [-26, -60], [26, -58], [-13, -92], [14, -94], [-38, -82], [38, -80], [0, -112]], tie = 0) =>
+    pts.map(([a, b]) => line([[x + a * k, y + (b + 14) * k], [x, y + tie]], 1.4)).join("") + pts.map(([a, b], i) => move("bob", circ(x + a * k, y + b * k, 14.5 * k, i % 3 === 1 ? RED : PAPER, 2.6) + path(`M${x + (a - 7) * k} ${y + (b - 4) * k} q${2 * k} ${-6 * k} ${8 * k} ${-6 * k}`, "none", 1.4), x + a * k, y + b * k)).join("");
+  const chair = (x, y, k = 1) => at(x, y, k, line([[-14, 0], [6, -18]], 3.4) + line([[12, 0], [-8, -18]], 3.4) + line([[-10, -18], [12, -18]], 5) + line([[-10, -18], [-18, -44]], 5) + line([[-14, -27], [8, -28]], 3) + line([[-13, -32], [-16, -42]], 1.4, PAPER));
+  const jeep = (x) => path(`M${x} 126 L${x} 104 L${x + 26} 104 L${x + 34} 86 L${x + 72} 86 L${x + 78} 104 L${x + 98} 106 L${x + 98} 126 Z`, INK) + poly([[x + 36, 91], [x + 52, 91], [x + 52, 103], [x + 30, 103]], PAPER) + rect(x + 57, 91, 12, 12, PAPER) + [22, 76].map((d) => circ(x + d, 129, 11, INK, 1.5) + circ(x + d, 129, 4, PAPER)).join("");
+  const fence = (x0, x1) => { let s = ""; for (let x = x0; x < x1; x += 13) s += poly([[x, G], [x, 104], [x + 4.5, 98], [x + 9, 104], [x + 9, G]], PAPER, 1.8); return s + line([[x0, 114], [x1, 114]], 2.6) + line([[x0, 130], [x1, 130]], 2.6); };
+  const pole = (x) => rect(x - 4, -40, 8, G + 40) + rect(x - 26, -26, 52, 6) + [-22, 0, 22].map((d) => rect(x + d - 2.5, -34, 5, 9)).join("");
+  const seated = (x, y, k = 1) => at(x, y, k, chair(0, 0) + line([[-9, -44], [-6, -22], [11, -21], [15, -4]], 7.5) + circ(-9, -54, 8) + line([[-9, -40], [8, -33]], 6));
+
+  // ---- 檸檬與銀行 ----
+  const lemon = (x, y, k = 1, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + path("M-13 0 Q-9 -9 0 -9 Q9 -9 13 0 Q9 9 0 9 Q-9 9 -13 0 Z", PAPER, 2.4) + path("M-6 -4 q5 -3 9 -1", "none", 1.3) + "</g>";
+  const polaroid = (x, y) => rect(x - 13, y - 20, 26, 20, INK) + rect(x - 13, y - 6, 26, 5, RED, 1) + circ(x, y - 13, 5.5, PAPER, 1.6) + circ(x, y - 13, 2) + rect(x + 7, y - 18, 4, 3, PAPER);
+  const camera = (x, y, f = 1) => line([[x, y], [x, y + 14]], 3.4) + rot(20 * f, x, y + 18, rect(x - 13, y + 12, 26, 11, INK) + rect(f > 0 ? x + 12 : x - 17, y + 14, 5, 7, PAPER, 1.4) + circ(x - 6 * f, y + 17.5, 2, RED));
+  const counter = (x0, x1) => rect(x0, 100, x1 - x0, 7) + rect(x0 + 6, 107, x1 - x0 - 12, G - 107) + line([[x0 + 14, 116], [x1 - 14, 116]], 1.4, PAPER) + line([[x0 + 14, 128], [x1 - 14, 128]], 1.1, PAPER);
+  const copHat = (x, gy = G) => path(`M${x - 12} ${gy - 61} L${x + 13} ${gy - 61} L${x + 10} ${gy - 66} Q${x + 13} ${gy - 75} ${x} ${gy - 75} Q${x - 13} ${gy - 75} ${x - 9} ${gy - 66} Z`, INK, 1.5, PAPER) + circ(x, gy - 69, 2.2, PAPER);
+
+  // ---- 河邊與巨鯰 ----
+  const catfish = (x, y, k = 1, fill = INK) => at(x, y, k, path("M-62 4 Q-54 -20 -18 -22 Q24 -24 58 -4 L84 -20 Q78 0 86 18 L58 6 Q20 24 -20 20 Q-54 18 -62 4 Z", fill, 2.4, PAPER) + path("M-10 -21 Q2 -38 16 -22 Z", fill, 2, PAPER) + circ(-44, -5, 2.8, PAPER) + path("M-60 6 Q-50 9 -42 5", "none", 1.6, PAPER) + path("M-59 0 Q-78 -8 -86 -22 M-59 7 Q-78 12 -90 6", "none", 2.6) + [0, 14, 28].map((d) => path(`M${d} -10 q5 9 0 18`, "none", 1.3, PAPER)).join(""));
+  const bigTree = (x) => path(`M${x - 9} ${G} L${x - 6} 74 L${x + 6} 74 L${x + 10} ${G} Z`, INK) + [[-20, 62, 20], [16, 58, 22], [-4, 36, 24], [26, 40, 15]].map(([a, b, r]) => circ(x + a, b, r)).join("") + [[-24, 58], [-6, 32], [14, 54], [8, 40], [-12, 66]].map(([a, b]) => path(`M${x + a} ${b} q5 -6 10 0`, "none", 1.5, PAPER)).join("");
+  const river = (x0) => K.water(124, x0, W + 8, 160);
+
+  // ---- 冰湖、狗、小貨車 ----
+  const ice = () => rect(0, 126, W, 36, PAPER) + line([[0, 126], [W, 126]], 3) + [[20, 134, 62, 131], [96, 146, 150, 142], [176, 133, 214, 136], [240, 147, 296, 143], [304, 133, 346, 131]].map(([a, b, c, d]) => line([[a, b], [c, d]], 1.6)).join("");
+  const pickup = (x, y = G) => path(`M${x} ${y - 10} L${x} ${y - 32} L${x + 46} ${y - 32} L${x + 48} ${y - 52} L${x + 76} ${y - 52} L${x + 88} ${y - 33} L${x + 112} ${y - 29} L${x + 114} ${y - 10} Z`, INK) + poly([[x + 54, y - 47], [x + 73, y - 47], [x + 81, y - 33], [x + 54, y - 33]], PAPER) + line([[x + 6, y - 24], [x + 44, y - 24]], 1.5, PAPER) + line([[x + 58, y - 24], [x + 66, y - 24]], 2, PAPER) + [22, 92].map((d) => circ(x + d, y - 9, 11, INK) + circ(x + d, y - 9, 11, "none", 1.5) + circ(x + d, y - 9, 4.5, PAPER)).join("");
+  const stick = (x, y, a = 0, lit = false) => rot(a, x, y, rect(x - 13, y - 3.5, 26, 7, RED, 2) + path(`M${x + 13} ${y} q8 -7 13 -2`, "none", 2) + (lit ? move("flicker", [0, 60, 120, 180, 240, 300].map((d) => rot(d, x + 27, y - 3, line([[x + 30, y - 3], [x + 35, y - 3]], 2))).join(""), x + 27, y - 3) : ""));
+  // 狗朝右；run 是奔跑，sit 是坐著
+  const dog = (x, y, f = 1, run = false) => `<g transform="translate(${x} ${y}) scale(${f} 1)">` + (run
+    ? path("M-26 -20 Q-10 -29 12 -26 L18 -14 Q-8 -10 -24 -12 Z", INK) + line([[-22, -16], [-35, -6], [-40, 0]], 5) + line([[-18, -14], [-26, -2]], 5) + line([[12, -16], [28, -8], [35, -10]], 5) + line([[8, -14], [21, -2]], 5) + line([[-25, -20], [-39, -31]], 4.5) + circ(21, -30, 8.5) + poly([[23, -34], [38, -29], [37, -24], [22, -23]]) + poly([[16, -36], [8, -26], [16, -22]], INK, 1.4, PAPER) + circ(24, -32, 1.5, PAPER)
+    : path("M-14 0 Q-19 -18 -4 -25 L8 -32 L13 -17 L10 0 Z", INK) + line([[-12, -2], [-25, -10]], 4.5) + line([[10, -8], [12, 0]], 5) + circ(10, -36, 8.5) + poly([[12, -40], [27, -35], [26, -30], [11, -29]]) + poly([[5, -42], [-2, -31], [6, -27]], INK, 1.4, PAPER) + circ(13, -38, 1.5, PAPER)) + "</g>";
+  const auger = (x, y) => line([[x, y], [x, y - 38]], 3.4) + path(`M${x} ${y - 38} l9 0 l0 -8 l8 0`, "none", 3.4) + [0, 7, 14].map((d) => line([[x - 6, y - 3 - d], [x + 6, y - 7 - d]], 3)).join("");
+
+  // ---- 巨人柱 ----
+  function saguaro(x, gy, h, w = 26, hole = false) {
+    const col = (d, sw) => path(d, "none", sw) + path(d, "none", 1.5, PAPER);
+    return col(`M${x + w * 0.2} ${gy - h * 0.42} Q${x + w * 1.75} ${gy - h * 0.42} ${x + w * 1.75} ${gy - h * 0.7} L${x + w * 1.75} ${gy - h * 0.8}`, w * 0.62) + col(`M${x - w * 0.2} ${gy - h * 0.32} Q${x - w * 1.6} ${gy - h * 0.32} ${x - w * 1.6} ${gy - h * 0.56} L${x - w * 1.6} ${gy - h * 0.62}`, w * 0.58) +
+      path(`M${x - w / 2} ${gy} L${x - w / 2} ${gy - h + w / 2} Q${x - w / 2} ${gy - h - w * 0.1} ${x} ${gy - h - w * 0.1} Q${x + w / 2} ${gy - h - w * 0.1} ${x + w / 2} ${gy - h + w / 2} L${x + w / 2} ${gy} Z`, INK, 1.4, PAPER) + [-0.24, 0.02, 0.27].map((t) => line([[x + w * t, gy - 4], [x + w * t, gy - h + w * 0.4]], 1.5, PAPER)).join("") +
+      (hole ? burst(x, gy - h * 0.38, w * 0.5, w * 0.27, 9, PAPER) : "");
+  }
+  const shotgun = (x, y, a = 0) => rot(a, x, y, line([[x, y], [x + 34, y]], 3.4) + poly([[x + 3, y - 2], [x - 11, y + 1], [x - 12, y + 8], [x + 3, y + 3]], RED, 1.6));
+
+  // ---- 斜屋頂 ----
+  // 屋脊在中間；瓦片一排一排
+  function roof(px, py, x0, x1, base) {
+    let s = poly([[px, py], [x1, base], [x0, base]], PAPER, 4);
+    for (let y = py + 14, j = 0; y < base; y += 13, j++) {
+      const t = (y - py) / (base - py), a = px + (x0 - px) * t, b = px + (x1 - px) * t;
+      s += line([[a, y], [b, y]], 1.7);
+      for (let x = a + 6 + (j % 2) * 8; x < b - 3; x += 16) s += line([[x, y], [x, Math.min(base, y + 13)]], 1.2);
+    }
+    return s + line([[x0, base], [px, py], [x1, base]], 7);
+  }
+  const stars = (pts) => pts.map(([x, y]) => move("flicker", circ(x, y, 7, PAPER) + [0, 45, 90, 135].map((a) => rot(a, x, y, line([[x - 5, y], [x + 5, y]], 1.8))).join(""), x, y)).join("");
+  const cup = (x, y, a = 0) => rot(a, x, y, path(`M${x - 5} ${y - 12} L${x + 5} ${y - 12} Q${x + 5} ${y - 4} ${x} ${y - 4} Q${x - 5} ${y - 4} ${x - 5} ${y - 12} Z`, RED, 1.6) + line([[x, y - 4], [x, y + 2]], 1.8) + line([[x - 4, y + 2], [x + 4, y + 2]], 1.8));
+  const street = () => rect(0, 146, W, 14);
+
   const S = {
     "glass_window:step1": () => officeWindow() + floorBoards() + person(60, "stand") + person(92, "stand") + person(116, "phone") + person(142, "stand") + lawyer(226) + person(318, "stand"),
     "glass_window:step2": () => officeWindow() + floorBoards() + [[206, 60, 196, 48], [234, 60, 244, 48], [220, 56, 220, 42]].map(([a, b, c, d]) => line([[a, b], [c, d]], 6, PAPER) + line([[a, b], [c, d]], 2.8)).join("") + person(64, "stand") + person(94, "phone") + person(118, "stand") + person(144, "phone") + lawyer(220) + person(322, "stand"),
@@ -135,6 +190,32 @@
     "cinder_block:step2": () => skyHatch(8, 112) + underCar() + ground() + line([[112, 132], [178, 132]], 10) + line([[120, 131], [170, 131]], 1.4, PAPER) + circ(192, 129, 9.5) + line([[112, 133], [94, 118], [82, 137]], 8.5) + line([[112, 134], [90, 136]], 8.5) + line([[168, 130], [188, 112]], 7) + wrench(178, 104, -62, 0.9),
     "cinder_block:end": () => skyHatch() + sun(60, 26, 15) + house() + ground() + car(172, G + 6) + rect(172, G - 2, 124, 10) + line([[176, G - 6], [152, G - 8], [138, G - 2]], 8) + line([[176, G - 2], [150, G - 1], [138, G - 14]], 8) + brick(112, G, -18) + poly([[84, G], [88, G - 12], [97, G - 8], [100, G]], PAPER, 2.2) + poly([[298, G], [304, G - 10], [316, G]], PAPER, 2.2) + brick(338, G, 14) + wrench(108, G - 34, -30, 1) +
       [[140, 72, 132, 60], [208, 62, 208, 46], [278, 74, 288, 62]].map(([a, b, c, d]) => line([[a, b], [c, d]], 6, PAPER) + line([[a, b], [c, d]], 2.8)).join(""),
+
+    "lawnchair_flight:step1": () => skyHatch() + sun(290, -40, 15) + fence(0, 360) + ground() + jeep(232) + line([[176, G - 12], [234, 118]], 2.6) + balls(172, G - 46, 0.95) + chair(174, G, 1.05) + person(122, "stand") + rect(88, G - 34, 14, 34, RED, 2.4) + rect(92, G - 41, 6, 7),
+    // 只看得到下半串氣球：綁幾顆是第一題的答案
+    "lawnchair_flight:step2": () => skyHatch(8, 160) + sun(70, -30, 15) + balls(180, -14, 1.7, [[0, -58], [-24, -54], [24, -52], [-46, -70], [46, -70], [-13, -80], [14, -82], [-36, -96], [36, -96], [0, -108], [-60, -98], [60, -98], [-22, -122], [22, -122]], 6) + line([[180, -8], [164, 26]], 2) + line([[180, -8], [196, 46]], 2) + seated(180, 70, 1.25) + shotgun(190, 28, -18) + path("M176 72 Q168 96 184 118", "none", 2.4) +
+      [[86, 128, 24], [120, 136, 20], [206, 132, 26], [252, 126, 22]].map(([x, y, w]) => rect(x, y, w, 40, PAPER, 2) + poly([[x - 3, y], [x + w / 2, y - 10], [x + w + 3, y]])).join(""),
+    "lawnchair_flight:end": () => skyHatch() + sun(80, -96, 15) + ground() + pole(92) + pole(276) + [-26, 0, 26].map((d) => path(`M${92 + d} -34 Q184 ${d ? 8 : 16} ${276 + d} -34`, "none", 2.4)).join("") + balls(184, -8, 1, [[-16, -46], [14, -58], [-30, -72], [26, -84]], -4) + line([[184, -12], [170, 20]], 2) + line([[184, -12], [200, 40]], 2) + seated(184, 58, 1.05) + burst(214, 6, 17, 8, 9, RED) + person(118, "urge") + person(228, "panic") + person(256, "phone") + copHat(118),
+
+    "lemon_bank:step1": () => plankWall() + lamp(112) + floorBoards() + rect(150, 20, 60, 74, INK) + rect(155, 25, 50, 64, PAPER) + line([[164, 58], [182, 34]], 2) + line([[176, 66], [196, 40]], 2) + bench(196, 96) + [[214, 98], [232, 98], [223, 84]].map(([x, y]) => lemon(x, y, 0.86)).join("") + polaroid(264, 106) + person(166, "stand"),
+    "lemon_bank:step2": () => plankWall() + floorBoards() + [94, 160, 214, 268].map((x, i) => camera(x + (i ? 0 : 6), K.tall ? -30 : 10, i < 2 ? 1 : -1)).join("") + rect(0, K.tall ? -36 : 6, W, 7) + person(246, "stand") + counter(206, 368) + person(150, "stand") + [218, 230].map((x) => line([[x, 100], [x, 92]], 2)).join(""),
+    "lemon_bank:end": () => plankWall() + floorBoards() + lamp(180) + rect(88, 26, 78, 58, INK) + rect(94, 32, 66, 46, PAPER) + at(127, 78, 0.62, person(0, "stand", { ground: 0 })) + rect(94, 66, 66, 12, RED, 1.4) + [101, 113, 125, 137].map((x) => line([[x, 72], [x + 8, 72]], 2, PAPER)).join("") + rect(116, 84, 22, 8) + rect(98, 92, 58, 48) + person(194, "panic") + lemon(176, G - 6, 0.7, 20) + person(236, "urge", { flip: true }) + copHat(236) + person(268, "stand") + copHat(268),
+
+    "giant_catfish:step1": () => skyHatch(8, 118) + sun(286, 10, 15) + ground() + river(188) + bigTree(94) + person(156, "work") + line([[172, G - 32], [206, 66]], 3.4) + path("M206 66 Q236 84 244 128", "none", 1.8) + at(252, 128, 1, path("M-26 0 Q-6 -20 22 0 Z", INK, 2, PAPER) + path("M34 0 L46 -15 L50 0 Z", INK, 2, PAPER)),
+    "giant_catfish:step2": () => skyHatch(8, 118) + sun(90, 0, 15) + ground() + river(176) + pines([92, 112], G, 44) + rot(-10, 152, G, person(152, "work")) + line([[162, G - 36], [198, 78]], 3.4) + path("M198 78 Q220 100 222 128", "none", 1.8) + at(238, 150, 1.05, path("M-32 -22 Q-8 -50 32 -22 Z", INK, 2, PAPER) + path("M44 -22 L62 -46 L66 -22 Z", INK, 2, PAPER)) + rect(100, G - 14, 22, 14, RED, 2) + line([[100, G - 14], [111, G - 24], [122, G - 14]], 2),
+    "giant_catfish:end": () => skyHatch(8, 118) + sun(90, 0, 15) + ground() + river(116) + `<g transform="translate(236 116) scale(-0.86 0.86)">${catfish(0, 0)}</g>` + path("M138 84 Q200 72 284 112", "none", 2.2) + rot(-74, 134, 90, person(134, "fly", { ground: 122 })) + circ(134, 88, 5, RED, 1.8) + [[164, 122, -40], [176, 118, -14], [262, 100, 18], [280, 108, 42]].map(([x, y, a]) => rot(a, x, y, line([[x, y], [x, y - 15]], 3))).join("") + line([[92, G - 2], [112, G - 30]], 3.2),
+
+    "frozen_lake:step1": () => skyHatch(8, 112) + sun(286, 0, 15) + pines([20, 38, 58, 76, 96, 262, 280, 300, 318, 344], 126, 20) + ice() + pickup(214, 146) + person(146, "stand", { ground: 146 }) + dog(184, 148) + auger(92, 146) + stick(116, 143, -4),
+    "frozen_lake:step2": () => skyHatch(8, 112) + sun(286, 0, 15) + pines([20, 38, 58, 76, 96, 262, 280, 300, 318, 344], 126, 20) + ice() + pickup(212, 146) + person(196, "stand", { ground: 148 }) + dog(116, 146, 1, true) + stick(155, 118, 0, true),
+    "frozen_lake:end": () => skyHatch(8, 112) + sun(90, -70, 15) + pines([20, 38, 58, 76, 280, 300, 318, 344], 126, 20) + ice() + burst(214, 92, 62, 34, 15, RED) + rot(-38, 214, 120, pickup(156, 140)) + path("M146 160 L156 140 L180 134 L204 139 L232 133 L262 139 L282 160 Z", INK) + [[156, 152], [184, 147], [216, 151], [244, 147]].map(([x, y]) => path(`M${x} ${y} q5 -5 10 0`, "none", 1.5, PAPER)).join("") + poly([[140, 142], [152, 122], [164, 138]], PAPER, 2.4) + poly([[268, 140], [284, 120], [292, 142]], PAPER, 2.4) + person(122, "panic", { ground: 148 }) + dog(94, 148),
+
+    "desert_cactus:step1": () => skyHatch(8, 104) + sun(90, 6, 16) + mesas() + ground() + saguaro(222, G, K.tall ? 172 : 124, 25) + rot(82, 168, G - 7, saguaro(168, G + 14, 40, 13)) + person(118, "stand") + shotgun(120, G - 30, 40) + person(90, "stand"),
+    "desert_cactus:step2": () => skyHatch(8, 104) + sun(90, 6, 16) + mesas() + ground() + saguaro(204, G, K.tall ? 236 : 128, 36, true) + person(110, "stand") + shotgun(112, G - 30, 40) + person(266, "stand"),
+    "desert_cactus:end": () => skyHatch(8, 104) + sun(286, -60, 16) + mesas() + ground() + poly([[232, G], [232, G - 46], [239, G - 38], [246, G - 54], [252, G - 40], [260, G - 48], [260, G]], INK, 1.4, PAPER) + [239, 246, 253].map((x) => line([[x, G - 4], [x, G - 34]], 1.5, PAPER)).join("") + line([[84, G - 10], [100, G - 7], [122, G - 7]], 7.5) + line([[88, G - 1], [122, G - 2]], 7.5) + rot(-86, 216, G - 15, saguaro(216, G - 15, 104, 30)) + shotgun(100, 74, -40) + person(274, "panic") + [[112, 100, 104, 88], [150, 92, 148, 76], [186, 96, 194, 84]].map(([a, b, c, d]) => line([[a, b], [c, d]], 6, PAPER) + line([[a, b], [c, d]], 2.8)).join(""),
+
+    "starry_roof:step1": () => plankWall() + poly([[0, K.tall ? K.SKY : 8], [130, K.tall ? K.SKY : 8], [0, 70]], INK) + poly([[360, K.tall ? K.SKY : 8], [230, K.tall ? K.SKY : 8], [360, 70]], INK) + rect(140, -34, 84, 74, INK) + rect(147, -27, 70, 60, INK) + [[160, -10], [184, 8], [204, -14], [170, 22]].map(([x, y]) => [0, 60, 120].map((a) => rot(a, x, y, line([[x - 4, y], [x + 4, y]], 1.7, PAPER))).join("")).join("") + poly([[140, -34], [150, -66], [214, -66], [224, -34]], PAPER, 4) + floorBoards() + [G, 118, 96, 74, 52].map((y) => line([[208, y - 8], [228, y - 8]], 3.4)).join("") + line([[208, G], [208, 38]], 4) + line([[228, G], [228, 38]], 4) + person(132, "stand") + person(168, "stand") + cup(140, G - 30) + cup(177, G - 30) + rect(254, G - 30, 60, 30, PAPER, 3) + rect(254, G - 38, 18, 9, RED, 2) + rect(250, G - 52, 5, 52),
+    "starry_roof:step2": () => skyHatch(8, 150) + K.moon(286, -30) + stars([[98, -110], [140, -70], [226, -128], [250, -58], [112, -36], [190, -160]]) + roof(214, 40, -6, 420, 160) + rot(-30, 132, 92, rect(112, 80, 42, 26, INK) + rect(117, 84, 32, 18, PAPER)) + person(216, "drink", { ground: 42 }) + cup(228, -14) + person(168, "stand", { ground: 70 }),
+    "starry_roof:end": () => skyHatch(8, 150) + K.moon(286, -30) + stars([[98, -110], [140, -70], [226, -128], [250, -58], [190, -160]]) + rect(182, 92, 160, 70, PAPER, 3) + [200, 236, 272].map((x) => rect(x, 106, 20, 24, INK)).join("") + roof(262, 4, 170, 354, 92) + person(254, "panic", { ground: 12 }) + rot(-140, 126, 62, person(126, "fly", { ground: 92 })) + cup(154, 26, 50) + [[166, 78, 154, 66], [172, 66, 162, 52]].map(([a, b, c, d]) => line([[a, b], [c, d]], 2.6)).join("") + street(),
   };
 
   global.WoodcutArt.register(S, {});

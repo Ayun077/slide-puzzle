@@ -221,6 +221,8 @@ function normalizeCasesAndEndings() {
   allCases.forEach((c) => {
     if (!isGuessCase(c) && !hasNine(c.id)) return;
     c.endingIds = c.endingIds.filter((id) => ENDINGS[id] && ENDINGS[id].category !== "safe");
+    const real = hasNine(c.id) && NINE_CASES[c.id].realEnding;
+    if (real) c.endingIds = [real, ...c.endingIds.filter((id) => id !== real)]; // 第一個就是當年的真相
   });
 }
 
@@ -289,7 +291,10 @@ function dealFace(caseId) {
   return Math.random() < 0.5 ? "upright" : "reversed";
 }
 
-const FACE_GOAL = { upright: "正位・活著下來", reversed: "逆位・猜當年那兩步" };
+// 正位的目標：多半是活著下來；當事人本來就活著的案子用自己的 goal（見 nine-major.js 的 ESCAPE）
+const SURVIVE = { name: "活著下來", yes: "生還", no: "遇難" };
+const uprightGoal = (caseId) => NINE_CASES[caseId].goal || SURVIVE;
+const faceGoal = (caseId, face) => (face === "upright" ? `正位・${uprightGoal(caseId).name}` : "逆位・猜當年那兩步");
 
 // 正位有自己的一句寓意，順便暗示活路
 function faceProphecy(caseObj, face) {
@@ -686,7 +691,7 @@ function showProphecyForCase(rawCaseObj) {
   const face = hasFaces(caseObj.id) ? state.drawFaces[caseObj.id] || dealFace(caseObj.id) : null;
   if (face) state.drawFaces[caseObj.id] = face;
   dom.prophecyText.textContent = faceProphecy(caseObj, face);
-  if (face) dom.prophecyMeta.textContent = FACE_GOAL[face];
+  if (face) dom.prophecyMeta.textContent = faceGoal(caseObj.id, face);
   dom.prophecyMeta.classList.toggle("is-goal", Boolean(face));
 
   dom.prophecyBadges.innerHTML = face === "upright" ? "" : guessResultHtml(rawCaseObj.id);
@@ -1139,6 +1144,7 @@ function showNineEnding(fresh = false) {
   const real = ENDINGS[realId];
   const ending = won ? { title: real.title, text: real.outcome } : nine.endings[path[0]][path[1]] || nine.upright.truthEnding;
   const survived = upright && Boolean(ending.alive);
+  const goal = uprightGoal(caseId);
 
   if (fresh && !upright) {
     state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
@@ -1169,7 +1175,7 @@ function showNineEnding(fresh = false) {
   dom.endingPlate.classList.remove("is-card");
   dom.endingPlate.innerHTML = WoodcutArt.render(caseId, won ? "end" : "step2", { tall: true }) || "";
   dom.endingStamp.className = `rubber-stamp cat-${cat}`;
-  dom.endingStamp.textContent = won ? (legend ? "都市傳說" : "正式得主") : upright ? (survived ? "生還" : "遇難") : "落選";
+  dom.endingStamp.textContent = won ? (legend ? "都市傳說" : real.category === "honorable" ? "榮譽提名" : "正式得主") : upright ? (survived ? goal.yes : goal.no) : "落選";
   dom.endingTitle.textContent = ending.title;
   dom.endingOutcome.textContent = ending.text;
 
@@ -1177,7 +1183,7 @@ function showNineEnding(fresh = false) {
   dom.syncBanner.className = `sync-banner sync-${won || survived ? "match" : hits ? "safer" : "worse"}`;
   dom.syncLabel.textContent = "";
   const ways = nine.endings.flat().filter((e) => e && e.alive).length;
-  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三"[ways]}條`}活著下來。` : "這條路，你沒有活下來。") : NINE_NOTES[hits];
+  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三"[ways]}條`}${goal.name}。` : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
   // 小牌只放這一局達成的那一面；沒達成就不放
   clearFaces();
   if (face && (won || survived)) {
@@ -1241,7 +1247,7 @@ const CLOSING_COUNT = 4;
 function closingLine(ending) {
   let n = CLOSING_COUNT - 1;
   if (ending.category === "winner") n = Math.floor(Number(String(ending.id).replace(/\D/g, "")) / 3) % CLOSING_COUNT;
-  else if (ending.category !== "legend") return "";
+  else if (ending.category !== "legend" && !(ending.category === "honorable" && isNineCase(ending.caseId))) return ""; // 活下來的得主也用最後一句
   return typeof I18N !== "undefined" ? I18N.t(`closing_${n}`) : "";
 }
 
@@ -1388,7 +1394,7 @@ function renderBigCard() {
   const showFace = () => {
     dom.bigCard.querySelector(".big-art").classList.toggle("is-reversed", face === "reversed");
     dom.bigCard.querySelector(".big-prophecy").textContent = faceProphecy(caseObj, face);
-    dom.bigCard.querySelector(".big-goal").textContent = FACE_GOAL[face];
+    dom.bigCard.querySelector(".big-goal").textContent = faceGoal(id, face);
     dom.bigCard.querySelectorAll(".face-mini").forEach((el) => {
       const on = el.classList.contains(`is-${face}`);
       el.classList.toggle("is-picked", on);
