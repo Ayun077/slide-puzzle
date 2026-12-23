@@ -57,10 +57,12 @@ const TarotArt = (() => {
       <rect x="44" y="64" width="72" height="72" stroke="${GOLD_FAINT}" stroke-width="0.8"/>
       <rect x="44" y="64" width="72" height="72" transform="rotate(45 80 100)" stroke="${GOLD_FAINT}" stroke-width="0.8"/>
       <!-- 天體星盤圓環與刻度 -->
-      <circle cx="80" cy="100" r="50" stroke="${GOLD_SOFT}" stroke-width="1"/>
-      <circle cx="80" cy="100" r="42" stroke="${GOLD}" stroke-width="0.9" stroke-dasharray="1.5 3"/>
       <circle cx="80" cy="100" r="24" stroke="${GOLD}" stroke-width="1.1"/>
-      ${ticks}
+      <g class="back-ring">
+        <circle cx="80" cy="100" r="50" stroke="${GOLD_SOFT}" stroke-width="1"/>
+        <circle cx="80" cy="100" r="42" stroke="${GOLD}" stroke-width="0.9" stroke-dasharray="1.5 3"/>
+        ${ticks}
+      </g>
       <!-- 八角星芒 -->
       <path d="M 80 42 L 85 95 L 138 100 L 85 105 L 80 158 L 75 105 L 22 100 L 75 95 Z" stroke="${GOLD}" stroke-width="1" fill="${GOLD_FILL}"/>
       <path d="M 52 72 L 77 97 L 108 72 L 83 100 L 108 128 L 80 103 L 52 128 L 77 100 Z" stroke="${GOLD_SOFT}" stroke-width="0.8"/>

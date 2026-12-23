@@ -52,13 +52,10 @@ const dom = {
   playView: document.getElementById("playView"),
   endingView: document.getElementById("endingView"),
 
-  homeCollected: document.getElementById("homeCollected"),
   reshuffleBtn: document.getElementById("reshuffleBtn"),
   drawPrompt: document.getElementById("drawPrompt"),
   drawFan: document.getElementById("drawFan"),
-  prophecyPlaceholder: document.getElementById("prophecyPlaceholder"),
   prophecyContent: document.getElementById("prophecyContent"),
-  prophecyArcana: document.getElementById("prophecyArcana"),
   prophecyMeta: document.getElementById("prophecyMeta"),
   prophecyText: document.getElementById("prophecyText"),
   prophecyBadges: document.getElementById("prophecyBadges"),
@@ -383,11 +380,6 @@ function updateTopBadge() {
   const totalDeck = typeof TAROT_DECK !== "undefined" ? TAROT_DECK.length : MAJOR_ARCANA.length;
   dom.almanacCountBadge.textContent = `${unlockedArcana}/${totalDeck}`;
 
-  if (dom.homeCollected) {
-    dom.homeCollected.textContent = typeof I18N !== "undefined"
-      ? I18N.t("homeCollected", { done: unlockedArcana, total: CASES.length })
-      : `已收集 ${unlockedArcana} / ${CASES.length}`;
-  }
   if (dom.bookProgressText) dom.bookProgressText.textContent = `${unlockedArcana} / ${totalDeck}`;
   if (dom.filterAllBtn) {
     const n = Object.values(ENDINGS).filter(isListedEnding).length;
@@ -447,9 +439,10 @@ function applyI18nUI() {
   if (dom.drawPrompt) dom.drawPrompt.textContent = I18N.t("drawPrompt");
   if (dom.reshuffleBtn) {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("shuffle") : "";
-    dom.reshuffleBtn.innerHTML = `${ic} ${I18N.t("reshuffleBtn")}`;
+    dom.reshuffleBtn.innerHTML = ic;
+    dom.reshuffleBtn.title = I18N.t("reshuffleBtn");
+    dom.reshuffleBtn.setAttribute("aria-label", I18N.t("reshuffleBtn"));
   }
-  if (dom.prophecyPlaceholder) dom.prophecyPlaceholder.textContent = I18N.t("prophecyPlaceholder");
   if (dom.enterDrawnCaseBtn) dom.enterDrawnCaseBtn.textContent = I18N.t("enterDrawnCaseBtn");
   if (dom.backToDrawBtn) dom.backToDrawBtn.textContent = I18N.t("backToDrawBtn");
   const bookTitle = document.querySelector(".almanac-book-title");
@@ -564,23 +557,56 @@ function pickThreeCases() {
   state.selectedDrawCaseId = null;
 }
 
+// 點牌後先移到中間、牌背圓環慢慢轉，過這段時間才翻開（再點一下可以提早翻）
+const DRAW_SPIN_MS = 1800;
+let drawFlipTimer = null;
+
+function pickDrawCard(caseId) {
+  clearTimeout(drawFlipTimer);
+  state.selectedDrawCaseId = caseId;
+  dom.prophecyContent.classList.add("hidden");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    flipDrawCard();
+    return;
+  }
+  SoundFX.playClick();
+  drawFlipTimer = setTimeout(flipDrawCard, DRAW_SPIN_MS);
+  updateDrawnCardsSelection();
+}
+
+function flipDrawCard() {
+  clearTimeout(drawFlipTimer);
+  drawFlipTimer = null;
+  if (state.activeView !== "home" || !state.selectedDrawCaseId) return;
+  SoundFX.playCardFlip();
+  updateDrawnCardsSelection();
+  showProphecyForCase(viewCase(getCaseById(state.selectedDrawCaseId)));
+}
+
+function playDeal() {
+  dom.homeView.classList.remove("is-dealing");
+  void dom.homeView.offsetWidth;
+  dom.homeView.classList.add("is-dealing");
+  setTimeout(() => dom.homeView.classList.remove("is-dealing"), 800);
+}
+
 function renderHome(reshuffle = false) {
+  clearTimeout(drawFlipTimer);
+  drawFlipTimer = null;
   updateTopBadge();
   if (reshuffle || state.drawnCaseIds.length !== 3) {
     pickThreeCases();
   }
 
   dom.drawFan.innerHTML = "";
-  dom.prophecyPlaceholder.classList.remove("hidden");
   dom.prophecyContent.classList.add("hidden");
-  dom.drawPrompt.textContent = typeof I18N !== "undefined" ? I18N.t("drawPrompt") : "憑直覺抽取一張命運牌";
+  dom.drawPrompt.textContent = uiText("drawPrompt", "抽一張");
 
   state.drawnCaseIds.forEach((caseId) => {
     const rawC = getCaseById(caseId);
     if (!rawC) return;
     const c = viewCase(rawC);
     const roman = c.tarot ? c.tarot.roman : "?";
-    const backRank = rankText(rawC.tarot ? rawC.tarot.roman : "?", true);
     const isSelected = state.selectedDrawCaseId === c.id;
     const isDimmed = state.selectedDrawCaseId && !isSelected;
 
@@ -590,16 +616,8 @@ function renderHome(reshuffle = false) {
       <div class="tarot-card-3d">
         <div class="tarot-face tarot-back">
           <div class="tarot-inner">
-            <div class="tarot-top">
-              <span class="tarot-roman">${roman}</span>
-              <span class="tarot-status-dot"></span>
-            </div>
             <div class="tarot-art-box">
-              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG(backRank) : ""}
-            </div>
-            <div class="tarot-nameplate">
-              <div class="tarot-year">${c.year}</div>
-              <div class="tarot-location">${c.location}</div>
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG("") : ""}
             </div>
           </div>
         </div>
@@ -608,14 +626,12 @@ function renderHome(reshuffle = false) {
           <div class="tarot-inner">
             <div class="tarot-top">
               <span class="tarot-roman">${roman}</span>
-              <span class="tarot-status-dot synced"></span>
             </div>
             <div class="tarot-art-box">
               ${typeof TarotArt !== "undefined" ? TarotArt.getCardArtSVG(c.id) : ""}
             </div>
             <div class="tarot-nameplate">
               <div class="tarot-year">${c.tarot ? c.tarot.name : c.year}</div>
-              <div class="tarot-location">${c.location}</div>
             </div>
           </div>
         </div>
@@ -623,15 +639,14 @@ function renderHome(reshuffle = false) {
     `;
 
     card.addEventListener("click", () => {
-      if (state.selectedDrawCaseId === c.id) {
+      if (state.selectedDrawCaseId !== c.id) {
+        pickDrawCard(c.id);
+      } else if (drawFlipTimer) {
+        flipDrawCard();
+      } else {
         SoundFX.playClick();
         startCase(c.id);
-        return;
       }
-      SoundFX.playCardFlip();
-      state.selectedDrawCaseId = c.id;
-      updateDrawnCardsSelection();
-      showProphecyForCase(c);
     });
 
     dom.drawFan.appendChild(card);
@@ -650,7 +665,7 @@ function updateDrawnCardsSelection() {
   cards.forEach((cardEl, idx) => {
     const cid = state.drawnCaseIds[idx];
     const isSelected = cid === state.selectedDrawCaseId;
-    cardEl.classList.toggle("is-flipped", isSelected);
+    cardEl.classList.toggle("is-flipped", isSelected && !drawFlipTimer);
     cardEl.classList.toggle("is-selected", isSelected);
     cardEl.classList.toggle("is-dimmed", Boolean(state.selectedDrawCaseId) && !isSelected);
   });
@@ -670,13 +685,11 @@ function arcanaText(tarot, sep) {
 
 function showProphecyForCase(rawCaseObj) {
   const caseObj = viewCase(rawCaseObj);
-  dom.prophecyPlaceholder.classList.add("hidden");
   dom.prophecyContent.classList.remove("hidden");
-  dom.drawPrompt.textContent = typeof I18N !== "undefined" ? I18N.t("drawPrompt") : "命運已翻開，點擊「進入歷史現場」開始抉擇";
 
-  dom.prophecyArcana.textContent = `${arcanaText(caseObj.tarot)}`;
   dom.prophecyMeta.textContent = `${caseObj.year} · ${caseObj.location}`;
-  dom.prophecyText.textContent = caseObj.tarot.prophecy || "";
+  // 在逗號換行，免得斷在詞中間
+  dom.prophecyText.textContent = (caseObj.tarot.prophecy || "").replace("，", "，\n");
 
   dom.prophecyBadges.innerHTML = guessResultHtml(rawCaseObj.id);
 }
@@ -1511,11 +1524,10 @@ function bindEvents() {
         if (dom.introView) dom.introView.classList.remove("is-leaving");
         renderHome(true);
         if (dom.topBar) dom.topBar.classList.add("is-entering");
-        if (dom.homeView) dom.homeView.classList.add("is-dealing");
+        playDeal();
 
         setTimeout(() => {
           if (dom.topBar) dom.topBar.classList.remove("is-entering");
-          if (dom.homeView) dom.homeView.classList.remove("is-dealing");
           if (dom.codexTransition) dom.codexTransition.classList.remove("is-active");
           isEnteringArchive = false;
         }, 420);
@@ -1533,6 +1545,7 @@ function bindEvents() {
   dom.reshuffleBtn.addEventListener("click", () => {
     SoundFX.playCardFlip();
     renderHome(true);
+    playDeal();
   });
 
   dom.enterDrawnCaseBtn.addEventListener("click", () => {
@@ -1577,6 +1590,7 @@ function bindEvents() {
   dom.endingHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
     renderHome(true);
+    playDeal();
   });
 
   dom.closeAlmanacBtn.addEventListener("click", closeAlmanac);

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>結局頁三選一</title>
+<!-- 提案頁：三個框都載入真的遊戲（../index.html），再套上各自的外觀。要用本機伺服器開。
+     這裡玩的成績不會存檔（三個框共用同一份存檔，會互相蓋掉）。 -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; background: #26272c; color: #ede1c6; font-family: "Noto Serif TC", "Songti TC", serif; }
+  nav { flex: none; display: flex; background: #1a1b20; }
+  nav button { flex: 1; min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: none; color: #a9a291; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  nav button[aria-pressed="true"] { color: #ede1c6; border-color: #c0402c; background: #26272c; }
+  nav button:focus-visible { outline: 2px solid #ede1c6; outline-offset: -4px; }
+  #states button { font-size: 13px; min-height: 40px; }
+  main { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 28px; }
+  figure { width: 100%; max-width: 430px; display: none; flex-direction: column; }
+  figure.on { display: flex; }
+  figcaption { display: none; text-align: center; font-size: 17px; font-weight: 700; padding: 0 0 10px; }
+  iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: #07080c; }
+  @media (min-width: 1160px) {
+    #variants { display: none; }
+    #states { justify-content: center; }
+    #states button { flex: 0 0 130px; }
+    main { padding: 16px 20px; }
+    figure { display: flex; width: 390px; max-height: 820px; }
+    figcaption { display: block; }
+  }
+</style>
+</head>
+<body>
+<nav id="variants" aria-label="切換版本"></nav>
+<nav id="states" aria-label="切換結果"></nav>
+<main></main>
+<script>
+const TABLE = `
+  #endingView { background: var(--table-bg); }
+  #endingView .sync-label { display: none; }
+  #endingView .sync-banner:not(.has-faces):has(.sync-note:empty) { display: none; }
+  #endingView .has-faces .sync-note { grid-area: 1 / 2 / 3; align-self: center; }
+  #endingView .ending-outcome { text-wrap: pretty; }
+  #endingView .ending-sub-actions .secondary-btn { font-size: 15px; }
+  #endingView .ending-actions { padding-top: 4px; }
+`;
+
+const VARIANTS = [
+  { key: "A", name: "現在", css: "" },
+  { key: "B", name: "桌上的牌", css: TABLE + `
+    #endingView .ending-top { justify-content: center; margin-bottom: 14px; }
+    #endingView .ending-id { font-size: 14px; color: #a9a291; letter-spacing: 0.04em; }
+    #endingView .new-unlock-pill { margin-left: 10px; }
+    #endingView .ending-plate-wrap { width: 86%; margin: 0 auto 28px; max-height: 340px; transform: rotate(-1.2deg); }
+    #endingView .ending-plate { border: 8px solid var(--wc-paper); box-shadow: 0 0 0 2px #05060a, 7px 8px 0 #05060a; }
+    #endingView .rubber-stamp { right: -14px; bottom: -16px; font-size: 21px; }
+    #endingView .ending-title { font-size: 28px; }
+    #endingView .ending-outcome { font-size: 17px; text-align: center; text-wrap: balance; }
+    #endingView .sync-banner { border: 0 !important; padding: 0; }
+    #endingView .sync-note { color: #a9a291; }
+    @media (max-height: 700px) { #endingView .ending-title { font-size: 23px; } #endingView .ending-outcome { font-size: 15px; } #endingView .ending-top { margin-bottom: 9px; } #endingView .ending-plate-wrap { margin-bottom: 20px; } }
+  ` },
+  { key: "C", name: "木刻號外", sheet: true, css: TABLE + `
+    #endingView .sheet { flex: 1 0 auto; display: flex; flex-direction: column; margin: 4px 2px 18px; padding: 12px 16px 10px; background: #ede1c6; color: #1b140e; transform: rotate(-0.7deg); box-shadow: 6px 7px 0 #05060a; }
+    #endingView .sheet > * { flex: none; }
+    #endingView .ending-top { justify-content: center; margin: 0 0 10px; padding: 5px 0; border-top: 3px double #1b140e; border-bottom: 1px solid #1b140e; }
+    #endingView .ending-id { color: #1b140e; font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em; }
+    #endingView .new-unlock-pill { background: #9c2a1a; color: #ede1c6; margin-left: 10px; }
+    #endingView .ending-plate-wrap { flex: 1 0 84px; max-height: 330px; margin-bottom: 12px; }
+    #endingView .ending-plate { border: 2px solid #1b140e; box-shadow: none; }
+    /* 印章：直接蓋在紙上的紅印，壓住版畫的角 */
+    #endingView .rubber-stamp { right: 6px; bottom: -8px; padding: 5px 12px; font-size: 22px; background: #ede1c6; color: #9c2a1a; border: 3px solid #9c2a1a !important; box-shadow: none; outline: 0; }
+    #endingView .rubber-stamp.cat-winner, #endingView .rubber-stamp.cat-legend { background: #9c2a1a; color: #ede1c6; border-color: #ede1c6 !important; }
+    #endingView .ending-title { color: #1b140e; font-size: 31px; font-weight: 900; line-height: 1.25; margin: 8px 0 6px; }
+    #endingView .ending-outcome { color: #1b140e; font-size: 17px; line-height: 1.65; margin-bottom: 10px; }
+    #endingView .sync-banner { border: 0 !important; border-top: 1px solid #1b140e !important; padding: 8px 0 0; margin: 0; }
+    #endingView .sync-note { color: #5b4a37; font-size: 15px; }
+    #endingView .face-name, #endingView .face-mini.is-got .face-name { color: #5b4a37; }
+    #endingView .face-art { border-color: #1b140e; }
+    #endingView .face-mini.is-got .face-art { border-color: #9c2a1a; }
+    #endingView .history-box { border-top: 1px solid #1b140e !important; margin-top: 8px; }
+    #endingView .history-box :is(span, p, summary, summary *) { color: #1b140e !important; }
+    #endingView .history-box-head::after { color: #1b140e; border-top-color: #1b140e; }
+    @media (max-height: 700px) { #endingView .sheet { padding: 8px 14px 6px; margin-bottom: 14px; } #endingView .ending-title { font-size: 24px; } #endingView .ending-outcome { font-size: 15px; line-height: 1.5; margin-bottom: 6px; } #endingView .ending-top { margin-bottom: 7px; padding: 3px 0; } #endingView .sync-note { font-size: 14px; } }
+  ` },
+];
+
+const CASE = "w09_dry_ice_bottle";
+const STATES = [
+  { name: "0／2", id: CASE, hits: 0 },
+  { name: "1／2", id: CASE, hits: 1 },
+  { name: "2／2", id: CASE, hits: 2 },
+  { name: "正逆位", id: "p20_tailor_coat", path: [2, 2] },
+];
+
+const main = document.querySelector("main");
+let current = "C";
+let stateIdx = 1;
+
+function run(frame, code) {
+  return frame.contentWindow.eval(code);
+}
+
+function showEndingIn(v) {
+  const s = STATES[stateIdx];
+  run(v.frame, `{
+    const id = ${JSON.stringify(s.id)}, truth = NINE_CASES[id].truth, other = (n) => (n + 1) % 3;
+    const path = ${JSON.stringify(s.path || null)} || [${s.hits === 0 ? "other(truth[0])" : "truth[0]"}, ${s.hits === 2 ? "truth[1]" : "other(truth[1])"}];
+    delete state.nineBest[id];
+    state.uprights.clear();
+    state.unlocked.delete(getCaseById(id).endingIds[0]);
+    startCase(id);
+    state.nineResult = { caseId: id, path };
+    showNineEnding(true);
+  }`);
+}
+
+function setup(v) {
+  const doc = v.frame.contentDocument;
+  const style = doc.createElement("style");
+  style.textContent = v.css;
+  doc.head.appendChild(style);
+  doc.documentElement.style.setProperty("--table-bg", v.frame.contentWindow.getComputedStyle(doc.getElementById("homeView")).background);
+  run(v.frame, `saveProgress = saveNineBest = saveUprights = saveGuessBest = function () {};`);
+  if (v.sheet) {
+    const card = doc.getElementById("endingDossierCard");
+    const sheet = doc.createElement("div");
+    sheet.className = "sheet";
+    card.prepend(sheet);
+    sheet.append(...card.querySelectorAll(".ending-top, .ending-plate-wrap, .ending-title, .ending-outcome, .sync-banner, .history-box"));
+    const extra = doc.createElement("style");
+    extra.textContent = "#endingView .sheet:has(.history-box[open]) > :is(.ending-outcome, .sync-banner) { display: none; }";
+    doc.head.appendChild(extra);
+  }
+  v.ready = true;
+  showEndingIn(v);
+}
+
+function show(key) {
+  current = key;
+  VARIANTS.forEach((v) => {
+    v.figure.classList.toggle("on", v.key === key);
+    v.button.setAttribute("aria-pressed", String(v.key === key));
+  });
+}
+
+function setState(i) {
+  stateIdx = i;
+  STATES.forEach((s, n) => s.button.setAttribute("aria-pressed", String(n === i)));
+  VARIANTS.filter((v) => v.ready).forEach(showEndingIn);
+}
+
+function addButton(nav, text, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = text;
+  b.addEventListener("click", onClick);
+  document.getElementById(nav).appendChild(b);
+  return b;
+}
+
+STATES.forEach((s, i) => { s.button = addButton("states", s.name, () => setState(i)); });
+VARIANTS.forEach((v) => {
+  v.button = addButton("variants", `${v.key}　${v.name}`, () => show(v.key));
+  v.figure = document.createElement("figure");
+  v.figure.innerHTML = `<figcaption>${v.key}　${v.name}</figcaption>`;
+  v.frame = document.createElement("iframe");
+  v.frame.title = `${v.key} ${v.name}`;
+  v.frame.addEventListener("load", () => setup(v));
+  v.frame.src = "../index.html";
+  v.figure.appendChild(v.frame);
+  main.appendChild(v.figure);
+});
+setState(stateIdx);
+show(current);
+</script>
+</body>
+</html>

@@ -638,72 +638,8 @@ body {
   }
 }
 
-#homeView.is-dealing .home-stats-bar,
-#homeView.is-dealing .draw-prompt {
-  animation: homeFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-#homeView.is-dealing .prophecy-panel {
-  animation: homeFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.16s backwards;
-}
-
-@keyframes homeFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-#homeView.is-dealing .draw-card:nth-child(1) {
-  animation: dealCardLeft 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards;
-}
-
-#homeView.is-dealing .draw-card:nth-child(2) {
-  animation: dealCardCenter 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
-}
-
-#homeView.is-dealing .draw-card:nth-child(3) {
-  animation: dealCardRight 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
-}
-
-@keyframes dealCardLeft {
-  from {
-    opacity: 0;
-    transform: translateY(34px) rotate(-10deg) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(-3deg) translateY(6px);
-  }
-}
-
-@keyframes dealCardCenter {
-  from {
-    opacity: 0;
-    transform: translateY(38px) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes dealCardRight {
-  from {
-    opacity: 0;
-    transform: translateY(34px) rotate(10deg) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(3deg) translateY(6px);
-  }
-}
-
-/* === 主頁：抽塔羅開局（單頁不滾動） === */
+/* === 主頁：抽牌（桌面版，2026-12-23 定案） ===
+   三張牌疊在木桌上；點一張 → 移到中間放大、牌背圓環慢慢轉 → 翻開；另外兩張退到桌邊 */
 #homeView {
   position: relative;
   flex: 1;
@@ -711,213 +647,136 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 10px 16px 14px;
-  gap: 10px;
+  padding: 0 0 14px;
+  background: #11131a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='430' height='860' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%2305060a' stroke-width='3' d='M104 0V860M218 0V860M326 0V860'/%3E%3Cpath stroke='%231b1e28' stroke-width='1.6' d='M30 0Q22 210 34 430T30 860M64 0Q74 180 60 420T64 860M136 0Q146 240 134 470T136 860M182 0Q172 200 186 440T182 860M250 0Q262 220 248 450T250 860M292 0Q284 190 296 430T292 860M356 0Q346 230 360 460T356 860M398 0Q408 200 394 440T398 860'/%3E%3C/svg%3E") center top / 430px 860px;
 }
 
-.home-gold-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-#homeView > :not(.home-gold-bg) {
-  position: relative;
-  z-index: 1;
-}
-
-.home-gold-bg .gold-bg-spin {
-  transform-origin: 200px 335px;
-  animation: homeAstrolabeSpin 120s linear infinite;
-}
-
-@keyframes homeAstrolabeSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.home-stats-bar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2px 2px;
-  gap: 6px;
-}
-
-.home-stats-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.home-stats-inline strong {
-  font-family: var(--mono);
-  font-weight: 700;
-  color: var(--text-sub);
-  margin-left: 2px;
-}
-
-.stat-sep {
-  opacity: 0.4;
-}
-
+/* 洗牌＝桌角的一疊牌 */
 .mini-shuffle-btn {
-  background: transparent;
-  border: none;
+  position: absolute !important;
+  z-index: 6;
+  top: 12px;
+  right: 14px;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 58px;
+  padding: 0;
+  transform: rotate(6deg);
   color: var(--accent);
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 4px 6px;
-  border-radius: 5px;
+  background: #161925;
+  border: 2px solid var(--accent);
+  box-shadow: 2px 2px 0 #05060a, 3px 3px 0 #8d7741, 5px 5px 0 #05060a, 6px 6px 0 #8d7741;
   cursor: pointer;
-  font-family: inherit;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
-
-.mini-shuffle-btn:hover {
-  background: rgba(214, 178, 94, 0.1);
-}
-
-/* 抽牌扇形舞台 */
-.draw-stage {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  padding-bottom: 14px;
-}
-
-.draw-prompt {
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  line-height: 1.35;
-  color: var(--accent);
-  text-align: center;
-  margin-top: -18px;
-  margin-bottom: 8px;
-  text-shadow: 0 2px 16px rgba(214, 178, 94, 0.24);
-}
-
-@keyframes tarotFloat {
-  0%, 100% {
-    translate: 0 0px;
-  }
-  50% {
-    translate: 0 -7px;
-  }
-}
-
-#homeView:not(.is-dealing) .draw-card:not(.is-selected):not(.is-dimmed) {
-  animation: tarotFloat 4.2s ease-in-out infinite;
-}
-
-#homeView:not(.is-dealing) .draw-card:nth-child(2):not(.is-selected):not(.is-dimmed) {
-  animation-delay: -1.4s;
-}
-
-#homeView:not(.is-dealing) .draw-card:nth-child(3):not(.is-selected):not(.is-dimmed) {
-  animation-delay: -2.8s;
-}
+.mini-shuffle-btn svg { width: 18px; height: 18px; }
+.mini-shuffle-btn:active { translate: 2px 2px; }
 
 .draw-fan {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  align-items: center;
-  padding: 4px 2px;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  container-type: size;
 }
 
-.draw-card {
-  aspect-ratio: 2 / 3.1;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+/* 寫兩個 class 才壓得過後面的 .tarot-card */
+.tarot-card.draw-card {
+  --w: min(62cqw, 60cqh);
+  --s: 0.74;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  height: calc(var(--w) * 1.5);
+  transform: translate(-50%, -50%) translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s;
+}
+.draw-card:nth-child(1) { --x: -25cqw; --y: 2cqh; --r: -9deg; }
+.draw-card:nth-child(2) { --x: 1cqw; --y: -4cqh; --r: 2deg; }
+.draw-card:nth-child(3) { --x: 25cqw; --y: 4cqh; --r: 11deg; }
+.draw-card.is-selected { --x: 0px; --y: 1cqh; --r: -1deg; --s: 1; z-index: 3; }
+.draw-card.is-dimmed { --s: 0.6; --y: 30cqh; filter: brightness(0.62); }
+.draw-card.is-dimmed:nth-child(1),
+.is-selected + .draw-card.is-dimmed:nth-child(2) { --x: -48cqw; --r: -17deg; }
+.draw-card.is-dimmed:nth-child(2),
+.draw-card.is-dimmed:nth-child(3) { --x: 48cqw; --r: 17deg; }
+.draw-card .tarot-roman { font-size: 17px; }
+.draw-card .tarot-year { font-size: 19px; }
+
+/* 牌背圓環：選到（或滑鼠指到）才開始轉 */
+.draw-card .back-ring { transform-origin: 80px 100px; animation: backRingSpin 16s linear infinite paused; }
+.draw-card.is-selected .back-ring { animation-play-state: running; }
+@media (hover: hover) { .draw-card:not(.is-dimmed):hover .back-ring { animation-play-state: running; } }
+@keyframes backRingSpin { to { transform: rotate(360deg); } }
+
+#homeView.is-dealing .draw-card { animation: tableDeal 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+#homeView.is-dealing .draw-card:nth-child(2) { animation-delay: 0.1s; }
+#homeView.is-dealing .draw-card:nth-child(3) { animation-delay: 0.2s; }
+@keyframes tableDeal {
+  from { transform: translate(-50%, -50%) translate(60cqw, 90cqh) rotate(70deg) scale(0.6); }
 }
 
-.draw-card:nth-child(1) { transform: rotate(-3deg) translateY(6px); }
-.draw-card:nth-child(2) { transform: translateY(-4px); }
-.draw-card:nth-child(3) { transform: rotate(3deg) translateY(6px); }
-
-.draw-card.is-selected {
-  transform: translateY(-10px) scale(1.04) !important;
-  z-index: 3;
-}
-
-.draw-card.is-dimmed {
-  opacity: 0.45;
-  transform: scale(0.95);
-}
-
-/* 預言面板 */
 .prophecy-panel {
-  flex-shrink: 0;
-  background: var(--surface);
-  border: 1px solid var(--border-main);
-  border-radius: 10px;
-  padding: 10px 12px;
-  min-height: 112px;
+  flex: none;
+  position: relative;
+  z-index: 4;
+  min-height: 186px;
+  padding: 10px 20px 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-}
-
-.prophecy-placeholder {
+  justify-content: flex-end;
   text-align: center;
-  font-size: 14px;
+}
+.draw-prompt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   color: var(--text-main);
 }
-
-.prophecy-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 5px;
+#homeView:has(.is-selected) .draw-prompt { visibility: hidden; }
+.prophecy-content { animation: homeFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
+@keyframes homeFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
 }
-
-.prophecy-arcana {
-  font-family: var(--serif);
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--accent);
-}
-
-.prophecy-meta {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
 .prophecy-text {
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 21px;
   line-height: 1.5;
+  white-space: pre-line;
+  text-wrap: balance;
   color: var(--text-main);
-  margin-bottom: 9px;
+  margin-bottom: 6px;
 }
-
-.prophecy-bottom {
+.prophecy-top {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   gap: 8px;
+  min-height: 22px;
+  margin-bottom: 12px;
 }
+.prophecy-meta { font-family: var(--serif); font-size: 14px; color: var(--text-muted); }
 
-.prophecy-badges {
-  display: flex;
-  gap: 5px;
+html[lang="en"] .prophecy-text { font-size: 18px; line-height: 1.4; }
+html[lang="ja"] .prophecy-text { font-size: 19px; }
+html[lang="en"] .prophecy-panel { min-height: 228px; }
+html[lang="ja"] .prophecy-panel { min-height: 197px; }
+
+@media (max-height: 640px) {
+  .prophecy-panel { min-height: 158px; }
+  html[lang="en"] .prophecy-panel { min-height: 192px; }
+  html[lang="ja"] .prophecy-panel { min-height: 168px; }
+  .prophecy-text, html[lang] .prophecy-text { font-size: 17px; line-height: 1.4; }
+  .prophecy-top { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-card { transition: none; }
+  .draw-card .back-ring, #homeView.is-dealing .draw-card, .prophecy-content { animation: none; }
 }
 
 .orient-chip {
@@ -942,10 +801,10 @@ body {
   border-color: var(--reversed-border);
 }
 
-.enter-case-btn {
-  width: auto !important;
-  padding: 8px 14px !important;
-  font-size: 12.5px !important;
+.prophecy-content .enter-case-btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 18px;
 }
 
 .book-entry-btn {
@@ -2615,10 +2474,8 @@ body {
 .modal-panel,
 .facts-panel,
 .history-box,
-.prophecy-panel,
 .sync-banner,
-.almanac-item,
-.home-stats-bar {
+.almanac-item {
   border-radius: 0 !important;
   border: 2px solid var(--wc-line) !important;
   box-shadow: var(--wc-double), var(--wc-print) !important;
@@ -2687,8 +2544,7 @@ body {
 .icon-btn,
 .pill-btn,
 .lang-switch,
-.book-entry-btn,
-.mini-shuffle-btn {
+.book-entry-btn {
   border: 1.5px solid var(--wc-line) !important;
   box-shadow: 2px 2px 0 var(--wc-ink);
 }
@@ -2939,7 +2795,6 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 #endingView .ending-sub-actions .secondary-btn { min-height: 44px; font-size: 13px; }
 #endingView .history-box { border: 0 !important; box-shadow: none !important; background: none; margin: 12px 0 0; padding: 8px 0 0; }
 .history-science { border-top-style: solid; }
-.home-stats-bar { padding: 8px 12px; }
 #endingView .history-box-head > span:first-child { white-space: nowrap; flex: none; }
 #endingView .history-year { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

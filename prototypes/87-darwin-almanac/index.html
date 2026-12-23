@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=24" />
+  <link rel="stylesheet" href="./style.css?v=25" />
 </head>
 <body>
   <div class="desk-bg">
@@ -71,93 +71,21 @@
 
       <!-- 1. 主頁：抽塔羅開局 -->
       <section class="view-section hidden" id="homeView">
-        <svg class="home-gold-bg" viewBox="0 0 400 680" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="homeGoldFadeV" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="rgba(214,178,94,0)" />
-              <stop offset="50%" stop-color="rgba(214,178,94,0.22)" />
-              <stop offset="100%" stop-color="rgba(214,178,94,0)" />
-            </linearGradient>
-            <linearGradient id="homeGoldFadeH" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="rgba(214,178,94,0)" />
-              <stop offset="50%" stop-color="rgba(214,178,94,0.22)" />
-              <stop offset="100%" stop-color="rgba(214,178,94,0)" />
-            </linearGradient>
-          </defs>
-
-          <!-- 外框古典細線與四角花邊 -->
-          <rect x="12" y="12" width="376" height="656" rx="10" stroke="rgba(214,178,94,0.12)" stroke-width="0.9" />
-          <path d="M 12 34 Q 12 12 34 12 M 388 34 Q 388 12 366 12 M 12 646 Q 12 668 34 668 M 388 646 Q 388 668 366 668" stroke="rgba(214,178,94,0.26)" stroke-width="1.1" />
-          <path d="M 20 28 L 28 20 M 380 28 L 372 20 M 20 652 L 28 660 M 380 652 L 372 660" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-
-          <!-- 天體十字軸線 -->
-          <line x1="200" y1="48" x2="200" y2="632" stroke="url(#homeGoldFadeV)" stroke-width="0.9" />
-          <line x1="24" y1="335" x2="376" y2="335" stroke="url(#homeGoldFadeH)" stroke-width="0.9" />
-          <line x1="65" y1="200" x2="335" y2="470" stroke="rgba(214,178,94,0.08)" stroke-width="0.8" />
-          <line x1="335" y1="200" x2="65" y2="470" stroke="rgba(214,178,94,0.08)" stroke-width="0.8" />
-
-          <!-- 緩慢旋轉的星盤同心圓與刻度 -->
-          <g class="gold-bg-spin">
-            <circle cx="200" cy="335" r="188" stroke="rgba(214,178,94,0.18)" stroke-width="1" stroke-dasharray="3 6" />
-            <circle cx="200" cy="335" r="146" stroke="rgba(214,178,94,0.14)" stroke-width="0.9" />
-            <circle cx="200" cy="335" r="102" stroke="rgba(214,178,94,0.11)" stroke-width="0.8" stroke-dasharray="2 4" />
-            <rect x="128" y="263" width="144" height="144" stroke="rgba(214,178,94,0.11)" stroke-width="0.8" />
-            <rect x="128" y="263" width="144" height="144" transform="rotate(45 200 335)" stroke="rgba(214,178,94,0.11)" stroke-width="0.8" />
-            <!-- 12 方位刻度 -->
-            <line x1="200" y1="147" x2="200" y2="161" stroke="rgba(214,178,94,0.26)" stroke-width="1" />
-            <line x1="200" y1="509" x2="200" y2="523" stroke="rgba(214,178,94,0.26)" stroke-width="1" />
-            <line x1="12" y1="335" x2="26" y2="335" stroke="rgba(214,178,94,0.26)" stroke-width="1" />
-            <line x1="374" y1="335" x2="388" y2="335" stroke="rgba(214,178,94,0.26)" stroke-width="1" />
-            <line x1="294" y1="172" x2="287" y2="184" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-            <line x1="363" y1="241" x2="351" y2="248" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-            <line x1="363" y1="429" x2="351" y2="422" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-            <line x1="294" y1="498" x2="287" y2="486" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-            <line x1="106" y1="498" x2="113" y2="486" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-            <line x1="37" y1="429" x2="49" y2="422" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-            <line x1="37" y1="241" x2="49" y2="248" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-            <line x1="106" y1="172" x2="113" y2="184" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
-          </g>
-
-          <!-- 四角與上下星芒微塵 -->
-          <path d="M 72 118 L 74 123 L 79 125 L 74 127 L 72 132 L 70 127 L 65 125 L 70 123 Z" fill="rgba(214,178,94,0.28)" />
-          <path d="M 328 118 L 330 123 L 335 125 L 330 127 L 328 132 L 326 127 L 321 125 L 326 123 Z" fill="rgba(214,178,94,0.28)" />
-          <path d="M 54 532 L 56 536 L 60 538 L 56 540 L 54 544 L 52 540 L 48 538 L 52 536 Z" fill="rgba(214,178,94,0.24)" />
-          <path d="M 346 532 L 348 536 L 352 538 L 348 540 L 346 544 L 344 540 L 340 538 L 344 536 Z" fill="rgba(214,178,94,0.24)" />
-          <circle cx="132" cy="84" r="1.4" fill="rgba(214,178,94,0.26)" />
-          <circle cx="268" cy="84" r="1.4" fill="rgba(214,178,94,0.26)" />
-          <circle cx="200" cy="108" r="1.8" fill="rgba(214,178,94,0.28)" />
-          <circle cx="116" cy="566" r="1.4" fill="rgba(214,178,94,0.22)" />
-          <circle cx="284" cy="566" r="1.4" fill="rgba(214,178,94,0.22)" />
-        </svg>
-        <div class="home-stats-bar">
-          <div class="home-stats-inline">
-            <span id="homeCollected"></span>
-          </div>
-          <button class="mini-shuffle-btn" id="reshuffleBtn" type="button"><span data-icon="shuffle"></span> 洗牌</button>
+        <button class="mini-shuffle-btn" id="reshuffleBtn" type="button"></button>
+        <div class="draw-fan" id="drawFan">
+          <!-- 由 game.js 動態渲染 3 張牌 -->
         </div>
 
-        <div class="draw-stage">
-          <p class="draw-prompt" id="drawPrompt">憑直覺抽取一張命運牌</p>
-          <div class="draw-fan" id="drawFan">
-            <!-- 由 game.js 動態渲染 3 張扇形塔羅牌 -->
-          </div>
-        </div>
-
-        <!-- 翻牌後顯示模糊預言與進場按鈕 -->
+        <!-- 抽牌前是提示句，翻開後換成寓意與進場按鈕；高度固定，牌才不會跳 -->
         <div class="prophecy-panel" id="prophecyPanel">
-          <div class="prophecy-placeholder" id="prophecyPlaceholder">
-            猜中當年得主的兩步，就能收下這張牌
-          </div>
+          <p class="draw-prompt" id="drawPrompt">抽一張</p>
           <div class="prophecy-content hidden" id="prophecyContent">
+            <p class="prophecy-text" id="prophecyText"></p>
             <div class="prophecy-top">
-              <span class="prophecy-arcana" id="prophecyArcana">XVI · 高塔</span>
-              <span class="prophecy-meta" id="prophecyMeta">1993.07.09 · 加拿大・多倫多</span>
+              <span class="prophecy-meta" id="prophecyMeta"></span>
+              <span id="prophecyBadges"></span>
             </div>
-            <p class="prophecy-text" id="prophecyText">「你以為最堅固的東西，往往最先在掌聲中鬆脫。」</p>
-            <div class="prophecy-bottom">
-              <div class="prophecy-badges" id="prophecyBadges"></div>
-              <button class="primary-btn enter-case-btn" id="enterDrawnCaseBtn" type="button">進入歷史現場 →</button>
-            </div>
+            <button class="primary-btn enter-case-btn" id="enterDrawnCaseBtn" type="button">進入歷史現場 →</button>
           </div>
         </div>
       </section>
@@ -307,14 +235,14 @@
   <script src="./cases-cups.js?v=12"></script>
   <script src="./cases-swords.js?v=16"></script>
   <script src="./cases-pentacles.js?v=12"></script>
-  <script src="./tarot-art.js?v=7"></script>
+  <script src="./tarot-art.js?v=8"></script>
   <script src="./scene.js?v=1"></script>
   <script src="./woodcut.js?v=8"></script>
   <script src="./woodcut-cups.js?v=8"></script>
   <script src="./woodcut-swords.js?v=8"></script>
   <script src="./woodcut-wands.js?v=1"></script>
   <script src="./woodcut-pentacles.js?v=1"></script>
-  <script src="./i18n.js?v=28"></script>
+  <script src="./i18n.js?v=29"></script>
   <script src="./i18n-extra.js?v=2"></script>
   <script src="./i18n-major-ext.js?v=6"></script>
   <script src="./i18n-wands.js?v=13"></script>
@@ -328,6 +256,6 @@
   <script src="./nine-swords.js?v=1"></script>
   <script src="./nine-others.js?v=3"></script>
   <script src="./nine-wands.js?v=2"></script>
-  <script src="./game.js?v=31"></script>
+  <script src="./game.js?v=32"></script>
 </body>
 </html>
