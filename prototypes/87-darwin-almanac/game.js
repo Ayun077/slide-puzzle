@@ -480,6 +480,7 @@ function switchView(viewName) {
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
   document.getElementById("readingView").classList.toggle("hidden", viewName !== "reading");
+  document.getElementById("editionView").classList.toggle("hidden", viewName !== "edition");
   if (viewName !== "play") {
     setFullPlay(false);
     if (typeof SceneStage !== "undefined") {
@@ -518,6 +519,7 @@ function viewCase(rawCase) {
 }
 
 function pickThreeCases() {
+  if (Run.restore()) return; // 三張牌一局：沒玩完就接著玩
   // 優先抽還沒玩過的案子
   const guessCases = CASES.filter(isGuessCase);
   const nineCases = CASES.filter((c) => isNineCase(c.id));
@@ -538,6 +540,7 @@ function pickThreeCases() {
   if (wanted && getCaseById(wanted) && !state.drawnCaseIds.includes(wanted)) state.drawnCaseIds[1] = wanted;
   state.drawFaces = Object.fromEntries(state.drawnCaseIds.map((id) => [id, dealFace(id)]));
   state.selectedDrawCaseId = null;
+  Run.adopt();
 }
 
 // 點牌：移到中間、同時翻開。牌背圓環只在滑鼠移上去時轉（style.css 的 backRingSpin）
@@ -613,7 +616,7 @@ function renderHome(reshuffle = false) {
     const isDimmed = state.selectedDrawCaseId && !isSelected;
 
     const card = document.createElement("article");
-    card.className = `tarot-card draw-card ${isSelected ? "is-flipped is-selected" : ""} ${isDimmed ? "is-dimmed" : ""} ${hasFaces(c.id) && state.drawFaces[c.id] === "reversed" ? "is-reversed" : ""}`;
+    card.className = `tarot-card draw-card ${isSelected ? "is-flipped is-selected" : Run.played(c.id) ? "is-flipped" : ""} ${isDimmed ? "is-dimmed" : ""} ${hasFaces(c.id) && state.drawFaces[c.id] === "reversed" ? "is-reversed" : ""}`;
     card.innerHTML = `
       <div class="tarot-card-3d">
         <div class="tarot-face tarot-back">
@@ -641,11 +644,13 @@ function renderHome(reshuffle = false) {
     `;
 
     card.addEventListener("click", () => {
+      if (Run.played(c.id)) return;
       if (state.selectedDrawCaseId !== c.id) {
         pickDrawCard(c.id);
       } else {
         SoundFX.playClick();
         startCase(c.id, state.drawFaces[c.id]);
+        Run.begin(c.id);
       }
     });
 
@@ -657,6 +662,7 @@ function renderHome(reshuffle = false) {
     if (selectedCase) showProphecyForCase(selectedCase);
   }
   Daily.paint();
+  Run.paintHome();
 
   switchView("home");
 }
@@ -666,7 +672,7 @@ function updateDrawnCardsSelection() {
   cards.forEach((cardEl, idx) => {
     const cid = state.drawnCaseIds[idx];
     const isSelected = cid === state.selectedDrawCaseId;
-    cardEl.classList.toggle("is-flipped", isSelected);
+    cardEl.classList.toggle("is-flipped", isSelected || Run.played(cid));
     cardEl.classList.toggle("is-selected", isSelected);
     cardEl.classList.toggle("is-dimmed", Boolean(state.selectedDrawCaseId) && !isSelected);
   });
@@ -701,6 +707,7 @@ function showProphecyForCase(rawCaseObj) {
   dom.prophecyMeta.classList.toggle("is-goal", Boolean(face));
 
   dom.prophecyBadges.innerHTML = face === "upright" ? "" : guessResultHtml(rawCaseObj.id);
+  Run.paintProphecy(caseObj.id);
 }
 
 // === 2. 圖鑑頁：3×4 翻頁 78 張牌冊 ===
@@ -1220,6 +1227,8 @@ function showNineEnding(fresh = false) {
   renderHistoryHead();
   setNineEndingUI(!won);
   Lore.paintEnding();
+  if (fresh) Run.record({ caseId, face, hits, won, survived, title: ending.title, stamp: dom.endingStamp.textContent });
+  Run.paintEnding();
   dom.endingUndoBtn.classList.add("hidden");
 
   dom.endingDossierCard.classList.remove("is-stamping");
@@ -1504,6 +1513,7 @@ function bindEvents() {
     if (!state.selectedDrawCaseId) return;
     SoundFX.playClick();
     startCase(state.selectedDrawCaseId, state.drawFaces[state.selectedDrawCaseId]);
+    Run.begin(state.currentCaseId);
   });
 
   dom.backToDrawBtn.addEventListener("click", () => {
@@ -1541,6 +1551,7 @@ function bindEvents() {
 
   dom.endingHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
+    if (Run.next()) return;
     renderHome(true);
     playDeal();
     Lore.maybeJump();
@@ -1618,7 +1629,7 @@ function bindEvents() {
       I18N.setLang(btn.dataset.lang);
       applyI18nUI();
       if (state.activeView === "intro") renderIntro();
-      else if (state.activeView === "home" || state.activeView === "reading") renderHome(false); // 每日解牌只有中文
+      else if (state.activeView === "home" || ["reading", "edition"].includes(state.activeView)) renderHome(false); // 每日解牌和號外只有中文
       else if (state.activeView === "almanac") renderAlmanacBook();
       else if (state.activeView === "play") renderPlayNode();
       else if (state.activeView === "ending" && state.nineResult) showNineEnding();

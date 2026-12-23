@@ -198,8 +198,7 @@ const Daily = (function () {
     ].join("\n");
   }
 
-  async function share(el) {
-    const text = shareText();
+  async function share(text, el) {
     if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
       try {
         await navigator.share({ text });
@@ -234,10 +233,10 @@ const Daily = (function () {
     if (el.dataset.id) return choose(el.dataset.id);
     SoundFX.playClick();
     if (el.dataset.act === "home") renderHome(false);
-    else if (el.dataset.act === "share") share(el);
+    else if (el.dataset.act === "share") share(shareText(), el);
     else if (el.dataset.act === "next") nextTrial();
     else if (el.dataset.act === "play") startCase(answerOf(date()), "reversed");
   });
 
-  return { available, enter, paint, render, shareText };
+  return { available, enter, paint, render, shareOut: share, shareText };
 })();

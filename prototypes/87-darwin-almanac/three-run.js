@@ -1,0 +1,205 @@
+// 三張牌一局（試玩）：桌上三張都解完才算一局，最後印成一張號外。網址帶 ?run=1 才會變成這個玩法，只有中文
+// 一案最多兩步：逆位看猜中幾步，正位達成就是兩步
+const Run = (function () {
+  const KEY = "darwin_almanac_v1_run";
+  const BEST_KEY = "darwin_almanac_v1_run_best";
+  const on = new URLSearchParams(location.search).get("run") === "1";
+  const active = () => on && I18N.getLang() === "zh";
+  const view = document.getElementById("editionView");
+  const homeLabel = () => dom.endingHomeBtn;
+  let plainHome = null; // 結局頁主按鈕原本的字
+  let playing = null; // 從桌上進場的那一案；從牌冊進場的不算
+  let run = null; // { ids, faces, done: [{ id, face, score, title, stamp, won }], bottom }
+
+  try {
+    run = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (run && !run.ids.every((id) => getCaseById(id))) run = null;
+  } catch {
+    run = null;
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(run));
+    } catch {
+      // 忽略寫入失敗
+    }
+  }
+
+  const last = () => run && run.done[run.done.length - 1];
+  const finished = () => run.done.length === 3;
+  const played = (id) => active() && Boolean(run) && run.done.some((d) => d.id === id);
+  const total = () => run.done.reduce((n, d) => n + d.score, 0);
+  const canTurn = () => !last() || last().score > 0; // 上一案全沒中，這張就由牌決定正逆位
+
+  function sync() {
+    state.drawnCaseIds = [...run.ids];
+    state.drawFaces = { ...run.faces };
+    state.selectedDrawCaseId = null;
+  }
+  // 抽三張的時候：還有沒玩完的一局就接著玩
+  function restore() {
+    if (!active() || !run || finished()) return false;
+    sync();
+    return true;
+  }
+  function adopt() {
+    if (!active()) return;
+    run = { ids: [...state.drawnCaseIds], faces: { ...state.drawFaces }, done: [], bottom: null };
+    save();
+  }
+
+  // ---- 桌面 ----
+  const bottomBtn = document.createElement("button");
+  bottomBtn.type = "button";
+  bottomBtn.className = "run-bottom hidden";
+  dom.homeView.appendChild(bottomBtn);
+
+  function paintHome() {
+    const yes = active() && Boolean(run);
+    dom.homeView.classList.toggle("is-run", yes);
+    bottomBtn.classList.toggle("hidden", !yes || !run.bottom);
+    if (!yes) return;
+    [...dom.drawFan.children].forEach((card, i) => {
+      const d = run.done.find((x) => x.id === state.drawnCaseIds[i]);
+      if (!d) return;
+      card.classList.add("is-played");
+      card.insertAdjacentHTML("beforeend", `<span class="run-stamp ed-dots" role="img" aria-label="${d.score}／2">${dots(d.score)}</span>`);
+    });
+    dom.drawPrompt.textContent = !last() ? "三張都要解開" : run.bottom ? "全中，可以看牌底" : canTurn() ? `還有${"零一兩"[3 - run.done.length]}張` : "沒中，下一張不能轉";
+    if (run.bottom) bottomBtn.innerHTML = `${blockArt(run.bottom.id)}<span>牌底</span>`;
+  }
+
+  function blockArt(id) {
+    const card = TAROT_DECK.find((c) => c.caseId === id);
+    return TarotArt.getUncutBlockSVG(card.suit, getSuitCards(card.suit).indexOf(card), rankText(card.roman, true));
+  }
+
+  bottomBtn.addEventListener("click", () => {
+    const { id, face } = run.bottom;
+    SoundFX.playCardFlip();
+    Lore.openSlip({
+      art: `<i class="${face === "reversed" ? "is-reversed" : ""}">${blockArt(id)}</i>`,
+      title: TAROT_DECK.find((c) => c.caseId === id).name,
+      text: faceProphecy(viewCase(getCaseById(id)), face),
+      action: "換一張進來",
+      go: () => {
+        // 換掉選著的那張；沒選就換第一張還沒解的
+        const open = run.ids.filter((x) => !played(x));
+        const out = open.includes(state.selectedDrawCaseId) ? state.selectedDrawCaseId : open[0];
+        run.ids[run.ids.indexOf(out)] = id;
+        run.faces[id] = face;
+        run.bottom = null;
+        save();
+        sync();
+        renderHome(false);
+        requestAnimationFrame(() => pickDrawCard(id));
+      },
+    });
+  });
+
+  // 翻開一張以後，正逆位旁邊放「轉牌」
+  function paintProphecy(id) {
+    if (!active() || !run || played(id)) return;
+    dom.prophecyBadges.innerHTML = canTurn() && hasFaces(id) ? `<button type="button" class="run-turn">${TarotArt.icon("sync")}轉牌</button>` : `<span class="run-lock">不能轉</span>`;
+    const btn = dom.prophecyBadges.querySelector("button");
+    if (btn) btn.addEventListener("click", () => turn(id));
+  }
+  function turn(id) {
+    const face = state.drawFaces[id] === "reversed" ? "upright" : "reversed";
+    state.drawFaces[id] = run.faces[id] = face;
+    save();
+    SoundFX.playCardFlip();
+    dom.drawFan.children[state.drawnCaseIds.indexOf(id)].classList.toggle("is-reversed", face === "reversed");
+    showProphecyForCase(getCaseById(id));
+    dom.prophecyBadges.querySelector("button").focus({ preventScroll: true });
+  }
+
+  // ---- 結局 ----
+  function begin(id) {
+    playing = active() && run && !played(id) && run.ids.includes(id) ? id : null;
+  }
+  function record({ caseId, face, hits, won, survived, title, stamp }) {
+    if (playing !== caseId) return;
+    const score = face === "upright" ? (survived ? 2 : 0) : hits;
+    run.done.push({ id: caseId, face, score, won, title, stamp });
+    run.bottom = null;
+    if (score === 2 && !finished()) {
+      const id = Lore.unseen(run.ids);
+      run.bottom = { id, face: dealFace(id) };
+    }
+    save();
+    if (finished()) saveBest();
+  }
+  function best() {
+    return Number(localStorage.getItem(BEST_KEY)) || 0;
+  }
+  function saveBest() {
+    try {
+      localStorage.setItem(BEST_KEY, String(Math.max(best(), total())));
+    } catch {
+      // 忽略寫入失敗
+    }
+  }
+  function paintEnding() {
+    const mine = playing !== null && state.nineResult && state.nineResult.caseId === playing;
+    dom.endingView.classList.toggle("is-run", mine);
+    if (!mine) {
+      if (plainHome !== null) homeLabel().innerHTML = plainHome;
+      plainHome = null;
+      return;
+    }
+    if (plainHome === null) plainHome = homeLabel().innerHTML;
+    homeLabel().textContent = finished() ? "看今天的號外" : `下一張　${run.done.length}／3`;
+  }
+  // 結局頁主按鈕；不是這一局的案子就照平常
+  function next() {
+    if (!dom.endingView.classList.contains("is-run")) return false;
+    playing = null;
+    if (finished()) showEdition();
+    else {
+      sync();
+      renderHome(false);
+    }
+    return true;
+  }
+
+  // ---- 號外 ----
+  const headline = (n) => (n === 0 ? "六步都沒中" : n === 6 ? "六步全中" : `六步中了${"零一兩三四五"[n]}步`);
+  const cardLabel = (d) => `${TAROT_DECK.find((c) => c.caseId === d.id).name}・${d.face === "upright" ? "正位" : "逆位"}`;
+  const dots = (n) => [0, 1].map((i) => `<i class="${i < n ? "is-hit" : ""}"></i>`).join("");
+  function showEdition() {
+    const now = new Date();
+    SoundFX.playStamp(total() >= 4 ? "winner" : "honorable");
+    view.innerHTML = `
+      <div class="edition">
+        <header><b>號外</b><span>${now.getMonth() + 1} 月 ${now.getDate()} 日</span></header>
+        <h2>${headline(total())}</h2>
+        ${run.done.map((d) => `<article><span class="ed-art">${WoodcutArt.render(d.id, d.won ? "end" : "step2", { tall: true }) || ""}</span><div><small>${cardLabel(d)}</small><h3>${d.title}</h3><p>${d.stamp}<span class="ed-dots" role="img" aria-label="${d.score}／2">${dots(d.score)}</span></p></div></article>`).join("")}
+        <footer>最佳 ${best()}／6</footer>
+      </div>
+      <button type="button" class="primary-btn" data-act="again">再來一局</button>
+      <div class="rd-foot"><button type="button" data-act="almanac">牌冊</button><button type="button" data-act="share">分享</button></div>`;
+    view.scrollTop = 0;
+    switchView("edition");
+  }
+  // 只報牌和成績，不寫案子
+  function shareText() {
+    return [
+      `達爾文牌冊　號外：${headline(total())}`,
+      ...run.done.map((d) => `${"●".repeat(d.score)}${"○".repeat(2 - d.score)}　${cardLabel(d)}`),
+      DarwinShareCard.SHARE_URL,
+    ].join("\n");
+  }
+  view.addEventListener("click", (e) => {
+    const el = e.target.closest("button");
+    if (!el) return;
+    SoundFX.playClick();
+    if (el.dataset.act === "again") {
+      renderHome(true);
+      playDeal();
+    } else if (el.dataset.act === "almanac") renderAlmanacBook();
+    else Daily.shareOut(shareText(), el);
+  });
+
+  return { active, adopt, begin, next, paintEnding, paintHome, paintProphecy, played, record, restore, shareText };
+})();

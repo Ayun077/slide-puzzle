@@ -19,7 +19,7 @@ const Lore = (function () {
   }
   function maybeJump() {
     clearJumper();
-    if (!zh() || (test !== "jump" && (state.unlocked.size < 3 || Math.random() > 0.25))) return;
+    if (!zh() || Run.active() || (test !== "jump" && (state.unlocked.size < 3 || Math.random() > 0.25))) return;
     const id = unseen(state.drawnCaseIds);
     if (!id) return;
     const card = document.createElement("button");
@@ -140,5 +140,5 @@ const Lore = (function () {
     });
   }
 
-  return { maybeJump, clearJumper, paintEnding, numbersHtml, bindNumbers, paintJourney };
+  return { openSlip, unseen, maybeJump, clearJumper, paintEnding, numbersHtml, bindNumbers, paintJourney };
 })();
