@@ -46,16 +46,9 @@
   flex-shrink: 0;
 }
 
-.almanac-pills {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
 .sync-pill,
 .cat-pill,
 .rubber-stamp,
-.filter-tab,
 .book-entry-btn,
 .mini-shuffle-btn,
 .secondary-btn,
@@ -289,7 +282,15 @@ body {
 #introView { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #ede1c6; }
 /* 高手機：畫貼著黑底，空的留在上面；矮手機：從頭頂開始露，下面被黑底蓋住 */
 .cover-print { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: safe flex-end; }
-.cover-print::before { content: ""; flex: none; aspect-ratio: 3 / 4; background: url("./assets/darwin-poster.svg?v=2") 0 0 / 100% 100% no-repeat; }
+.cover-print svg { flex: none; display: block; width: 100%; aspect-ratio: 3 / 4; }
+/* 達爾文會看人：眼珠、眨眼、挑眉、動鬍子，時機都在 poster.js */
+.dw-pupil { transition: transform 0.16s ease-out; }
+.dw-eye { transform-box: fill-box; transform-origin: 50% 60%; transition: transform 0.07s linear; }
+.is-blink .dw-eye { transform: scaleY(0.12); }
+.dw-brow { transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.6, 1); }
+.is-brow-l .dw-brow.is-left, .is-brow-r .dw-brow.is-right { transform: translateY(-13px); }
+.dw-stache { transform-box: fill-box; transform-origin: 50% 0; transition: transform 0.16s ease-in-out; }
+.is-huff .dw-stache { transform: rotate(-2.5deg) translateY(-4px); }
 .intro-lang-bar { position: absolute; top: 6px; left: 8px; z-index: 1; }
 .intro-lang-bar .lang-switch { border: 0 !important; background: none; box-shadow: none; padding: 0; }
 .intro-lang-bar .lang-btn { min-width: 44px; min-height: 28px; background: none; font-family: var(--serif); font-size: 13px; color: #6b5c44; }
@@ -1435,33 +1436,6 @@ html[lang="ja"] .prophecy-panel { min-height: 197px; }
   z-index: 50;
 }
 
-.filter-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  padding: 9px 12px;
-  background: var(--surface-soft);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.filter-tab {
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 5px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface);
-  color: var(--text-muted);
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.filter-tab.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-color: var(--accent);
-}
-
 .sync-pill {
   font-size: 10px;
   font-weight: 800;
@@ -1799,8 +1773,8 @@ html, body { overflow-x: hidden; }
 /* 主要按鈕直接加高到 44px */
 .primary-btn, .secondary-btn, .enter-case-btn, .ctrl-btn, .page-btn, .truth-bet-btn { min-height: 44px; }
 /* 頂欄小按鈕外觀不變，用 ::after 把可點範圍往上下補到 44px（不往左右延伸，免得搶鄰居） */
-.back-link, .lang-btn, .pill-btn, .icon-btn, .mini-shuffle-btn, .filter-tab { position: relative; }
-.back-link::after, .lang-btn::after, .pill-btn::after, .icon-btn::after, .mini-shuffle-btn::after, .filter-tab::after {
+.back-link, .lang-btn, .pill-btn, .icon-btn, .mini-shuffle-btn { position: relative; }
+.back-link::after, .lang-btn::after, .pill-btn::after, .icon-btn::after, .mini-shuffle-btn::after {
   content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px;
 }
 .back-link::after, .icon-btn::after { left: -8px; right: -8px; }
@@ -1891,6 +1865,45 @@ html, body { overflow-x: hidden; }
 .woodcut-stage { display: none; position: absolute; inset: 0; background: #ede1c6; }
 .woodcut-stage svg { display: block; width: 100%; height: 100%; }
 .stage-frame.has-woodcut .woodcut-stage { display: block; }
+/* 版畫微動（2026-12-23）：一格一格跳，像翻版畫；結局不動，事情已經定了 */
+:is(.woodcut-stage, .big-art) .mv { animation: 3s steps(3) infinite alternate; }
+:is(.woodcut-stage, .big-art) .mv-sway { animation-name: mvSway; animation-duration: 1.5s; }
+:is(.woodcut-stage, .big-art) .mv-wave { animation-name: mvWave; animation-duration: 0.7s; }
+:is(.woodcut-stage, .big-art) .mv-flail { animation-name: mvWave; animation-duration: 0.35s; }
+:is(.woodcut-stage, .big-art) .mv-drift { animation-name: mvDrift; animation-duration: 12s; animation-timing-function: steps(24); }
+:is(.woodcut-stage, .big-art) .mv-beams { animation-name: mvBeams; animation-duration: 2.4s; animation-timing-function: steps(6); animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-swing { animation-name: mvSwing; animation-duration: 2.2s; animation-timing-function: steps(8); }
+:is(.woodcut-stage, .big-art) .mv-gust { animation-name: mvGust; animation-duration: 1.6s; animation-timing-function: steps(8); animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-waves { animation-name: mvWaves; animation-duration: 1.6s; animation-timing-function: steps(5); }
+:is(.woodcut-stage, .big-art) .mv-bob { animation-name: mvBob; animation-duration: 1.8s; animation-timing-function: steps(5); }
+:is(.woodcut-stage, .big-art) .mv-float { animation-name: mvBob; animation-duration: 1.4s; }
+:is(.woodcut-stage, .big-art) .mv-rain { animation-name: mvRain; animation-duration: 0.36s; animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-snow { animation-name: mvSnow; animation-duration: 2.4s; animation-timing-function: steps(8); }
+:is(.woodcut-stage, .big-art) .mv-flicker { animation-name: mvFlicker; animation-duration: 0.4s; }
+:is(.woodcut-stage, .big-art) .mv-rise { animation-name: mvRise; animation-duration: 1.4s; animation-timing-function: steps(5); }
+:is(.woodcut-stage, .big-art) .mv-wiggle { animation-name: mvWave; animation-duration: 0.8s; }
+:is(.woodcut-stage, .big-art) .mv-breathe { animation-name: mvBreathe; animation-duration: 1.6s; }
+:is(.woodcut-stage, .big-art) .mv-flap { animation-name: mvFlap; animation-duration: 0.9s; animation-timing-function: steps(4); }
+:is(.woodcut-stage, .big-art) .mv-curtain { animation-name: mvCurtain; animation-duration: 2.6s; animation-timing-function: steps(6); }
+:is(.woodcut-stage, .big-art) .mv-clock { animation-name: mvCrank; animation-duration: 24s; animation-timing-function: steps(24); animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-crank { animation-name: mvCrank; animation-duration: 1s; animation-timing-function: steps(8); animation-direction: normal; }
+@keyframes mvCurtain { from { transform: scaleX(0.94); } to { transform: scaleX(1.06); } }
+@keyframes mvSway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
+@keyframes mvWave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes mvDrift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@keyframes mvBeams { to { transform: rotate(18deg); } }
+@keyframes mvSwing { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
+@keyframes mvGust { from { transform: translateX(-12px); opacity: 1; } 75% { opacity: 1; } to { transform: translateX(22px); opacity: 0; } }
+@keyframes mvWaves { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes mvBob { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+@keyframes mvRain { from { transform: translate(3px, -7px); } to { transform: translate(-3px, 7px); } }
+@keyframes mvSnow { from { transform: translate(-4px, -4px); } to { transform: translate(4px, 4px); } }
+@keyframes mvFlicker { from { transform: scale(0.94, 0.9); } to { transform: scale(1.04, 1.1); } }
+@keyframes mvRise { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
+@keyframes mvBreathe { from { transform: none; } to { transform: scaleY(1.035); } }
+@keyframes mvFlap { from { transform: skewX(-4deg); } to { transform: skewX(5deg); } }
+@keyframes mvCrank { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { :is(.woodcut-stage, .big-art) .mv { animation: none; } }
 .stage-frame.has-woodcut #sceneCanvas { visibility: hidden; }
 .stage-frame.has-woodcut { border-color: #1b140e; background: #ede1c6; }
 .stage-frame.is-stamp .woodcut-stage { animation: woodcutStamp 0.5s ease-out; }
@@ -1973,7 +1986,6 @@ body {
 .pill-btn,
 .lang-btn,
 .lang-switch,
-.filter-tab,
 .suit-tab,
 .mini-shuffle-btn,
 .book-entry-btn,
@@ -2123,7 +2135,6 @@ body {
 .choice-meta,
 .ending-mini-tarot,
 .rubber-stamp,
-.almanac-hint,
 .truth-bet-btn {
   border-radius: 0 !important;
 }
@@ -2447,31 +2458,45 @@ html:is([lang="en"], [lang="ja"]) .colophon b { font-size: 21px; }
 .page-btn { padding: 0 2px; border: 0; background: none; color: var(--wc-paper); font-family: var(--serif); font-size: 15px; font-weight: 700; cursor: pointer; }
 .page-btn:hover { color: var(--accent); }
 
-/* 點開一張牌：同一種紙的單張 */
-.modal-panel { width: 100%; max-width: 380px; max-height: 88dvh; display: flex; flex-direction: column; overflow: hidden; padding: 12px 18px 8px; background: var(--wc-paper); color: #1b140e; box-shadow: 6px 7px 0 #05060a; }
-.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-top: 3px double #1b140e; border-bottom: 1px solid #1b140e; }
-.modal-header h2 { font-family: var(--serif); font-size: 21px; font-weight: 900; }
-.modal-panel .icon-btn { width: 32px; height: 32px; border: 0 !important; background: none; box-shadow: none; color: #1b140e; font-size: 16px; }
-.almanac-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 5px 5px 0; }
-.almanac-item { padding: 10px 0; font-family: var(--serif); }
-.almanac-item + .almanac-item { border-top: 1px solid #1b140e; }
-.almanac-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-.almanac-id { font-size: 14px; font-weight: 700; color: #5b4a37; }
-.almanac-item h4 { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
-.almanac-item p { font-size: 15px; line-height: 1.6; }
-.almanac-item .modal-prophecy { margin: 8px 0 12px; font-size: 18px; text-align: center; text-wrap: balance; white-space: pre-line; }
-.almanac-item.locked h4 { font-size: 16px; color: #6b5943; }
-.almanac-hint { font-size: 14px; line-height: 1.5; color: #5b4a37; }
-.modal-plate { width: 150px; margin: 4px auto 0; border: 2px solid #1b140e; }
-.modal-plate svg { display: block; width: 100%; }
-.modal-panel :is(.cat-pill, .sync-pill) { padding: 1px 7px; border: 2px solid var(--wc-vermilion); background: none; color: var(--wc-vermilion); font-family: var(--serif); font-size: 13px; font-weight: 700; }
-.modal-panel .sync-pill { display: none; }
-.modal-panel .cat-pill.cat-winner { background: var(--wc-vermilion); color: var(--wc-paper); }
-.modal-panel .guess-chip { border-color: #1b140e; color: #1b140e; }
-.modal-panel .face-row { margin: 6px 0 0; }
-.modal-panel .face-name, .modal-panel .face-mini.is-got .face-name { color: #5b4a37; }
-.modal-panel .face-art { border-color: #1b140e; }
-.modal-panel .face-mini.is-got .face-art { border-color: var(--wc-vermilion); }
-.modal-footer { flex: none; display: flex; justify-content: flex-end; padding-top: 4px; border-top: 1px solid #1b140e; font-size: 13px; }
-.modal-footer .almanac-progress-text { margin-right: auto; }
-.danger-link-btn { min-height: 36px; border: 0; background: none; color: #6b5943; font-family: var(--serif); font-size: 13px; cursor: pointer; }
+/* 點開一張牌：就是那張牌放大，腰封是進場按鈕（跟首頁同一條紅紙） */
+.big-card { position: relative; width: min(100vw - 40px, 340px, (100dvh - 268px) * 0.8); min-width: 236px; max-height: calc(100dvh - 24px); display: flex; flex-direction: column; padding: 9px 9px 5px; background: var(--wc-paper); color: #1b140e; box-shadow: 7px 9px 0 #05060a; font-family: var(--serif); }
+/* 字太長時裁掉牌圖下緣，不擠出卡片 */
+.big-art { flex: 0 1 auto; min-height: 0; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid #1b140e; }
+.big-art svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
+.big-art.is-reversed svg { transform: rotate(180deg); }
+.big-close { position: absolute; top: 0; right: 0; z-index: 1; width: 46px; height: 46px; border: 0; background: var(--wc-paper); color: #1b140e; font-size: 17px; cursor: pointer; box-shadow: inset 2px -2px 0 #1b140e; }
+.big-text { flex: none; padding: 10px 4px 8px; text-align: center; }
+.big-text h2 { font-size: 27px; font-weight: 900; line-height: 1.2; }
+html[lang="en"] .big-text h2 { font-size: 24px; }
+html[lang="ja"] .big-text h2 { font-size: 21px; }
+.big-prophecy { margin-top: 5px; font-size: 16px; line-height: 1.55; white-space: pre-line; text-wrap: balance; }
+.big-text.has-faces { display: grid; grid-template-columns: 50px 1fr 50px; column-gap: 6px; align-items: center; }
+.big-text.has-faces h2 { grid-area: 1 / 2; align-self: end; }
+.big-text.has-faces .big-prophecy { grid-area: 2 / 2; align-self: start; font-size: 15px; }
+@media (max-width: 340px) { .big-text.has-faces .big-prophecy { grid-area: 2 / 1 / 3 / 4; } .big-text.has-faces .face-mini { grid-row: 1; } }
+.big-card :is(.face-name, .face-mini.is-got .face-name) { color: #5b4a37; }
+.big-card .face-art { border-color: #1b140e; }
+.big-card .face-mini.is-got .face-art { border-color: var(--wc-vermilion); }
+.big-meta { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid #1b140e; font-size: 14px; font-weight: 700; color: #5b4a37; }
+.big-meta .guess-chip { padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.big-count { min-height: 44px; padding: 0; border: 0; background: none; color: #1b140e; font: inherit; cursor: pointer; }
+.big-count::after { content: " ▾"; color: var(--wc-vermilion); }
+.big-count[aria-expanded="true"]::after { content: " ▴"; }
+.big-count:disabled { color: #5b4a37; cursor: default; }
+.big-count:disabled::after { content: none; }
+.big-play { flex: none; height: 50px; margin: 0 -9px -1px; border: 0; background: #a32c1b; box-shadow: inset 0 2px 0 #1b140e, inset 0 4px 0 var(--wc-paper), inset 0 -4px 0 var(--wc-paper); color: #f6ecd4; font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: 0.2em; text-indent: 0.2em; cursor: pointer; }
+html:is([lang="en"], [lang="ja"]) .big-play { letter-spacing: 0.05em; text-indent: 0.05em; }
+.big-play:hover { background: #b93622; }
+/* 看收到的結局：蓋掉牌圖與寓意，不往下長 */
+.big-records { display: none; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.big-card.is-reading .big-records { display: block; aspect-ratio: 4 / 5; flex: 0 1 auto; border: 2px solid #1b140e; padding: 0 14px; scrollbar-width: thin; scrollbar-color: #5b4a37 transparent; }
+.big-card.is-reading .big-art { display: none; }
+.big-records li { padding: 14px 0; }
+.big-records li:first-child .cat-pill { margin-right: 40px; }
+.big-records li + li { border-top: 1px solid #1b140e; }
+.big-records h3 { margin: 6px 0 4px; font-size: 21px; font-weight: 900; line-height: 1.3; }
+.big-records p { font-size: 15.5px; line-height: 1.65; }
+.big-records .cat-pill { display: inline-block; padding: 1px 7px; border: 2px solid var(--wc-vermilion); background: none; color: var(--wc-vermilion); font-family: var(--serif); font-size: 13px; font-weight: 700; }
+.big-records .cat-pill.cat-winner { background: var(--wc-vermilion); color: var(--wc-paper); }
+.almanac-foot { display: flex; justify-content: space-between; align-items: center; }
+.reset-btn { min-height: 44px; padding: 0 2px; border: 0; background: none; color: #a9a291; font-family: var(--serif); font-size: 13px; cursor: pointer; }

@@ -4,14 +4,14 @@
  */
 (function (global) {
   const K = global.WoodcutArt.kit;
-  const { PAPER, INK, RED, W, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, burst, droppedPhone } = K;
+  const { move, PAPER, INK, RED, W, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, burst, droppedPhone } = K;
   const { rot, poly, rect, circ, path, mini, pines, moon, grass, water, invert, garage } = K;
 
   // ---- 共用零件 ----
   const night = (x = 300) => skyHatch(8, 100) + moon(x, 38);
-  const flame = (x, y, k = 1) => at(x, y, k, path("M0 0 C-16 -2 -18 -18 -8 -28 C-8 -20 -3 -19 -3 -24 C-4 -36 4 -42 8 -48 C7 -36 18 -30 16 -14 C15 -4 8 0 0 0 Z", RED, 2.4) + path("M1 -3 C-6 -4 -6 -12 0 -18 C2 -12 8 -11 6 -5 C5 -3 3 -3 1 -3 Z", PAPER));
+  const flame = (x, y, k = 1) => move("flicker", at(x, y, k, path("M0 0 C-16 -2 -18 -18 -8 -28 C-8 -20 -3 -19 -3 -24 C-4 -36 4 -42 8 -48 C7 -36 18 -30 16 -14 C15 -4 8 0 0 0 Z", RED, 2.4) + path("M1 -3 C-6 -4 -6 -12 0 -18 C2 -12 8 -11 6 -5 C5 -3 3 -3 1 -3 Z", PAPER)), x, y);
   const bolt = (x, y, k = 1, a = 0) => at(x, y, k, rot(a, 0, 0, poly([[4, -30], [-10, 2], [-1, 1], [-6, 28], [12, -8], [3, -7], [12, -30]], RED, 2)));
-  const smoke = (x, y, n = 3) => Array.from({ length: n }, (_, i) => path(`M${x + i * 9} ${y} q-6 -8 0 -15 t0 -15`, "none", 2.2)).join("");
+  const smoke = (x, y, n = 3) => move("rise", Array.from({ length: n }, (_, i) => path(`M${x + i * 9} ${y} q-6 -8 0 -15 t0 -15`, "none", 2.2)).join(""), x, y);
   const flying = (x, y, k, a) => rot(a, x, y - 26 * k, mini(x, y, k, "fly"));
   const can = (x, gy, c = RED, w = 15, h = 20) => rect(x, gy - h, w, h, c, 2) + line([[x, gy - h + 5], [x + w, gy - h + 5]], 1.6) + rect(x - 1.5, gy - h - 2, w + 3, 4);
   const jerry = (x, gy = G) => path(`M${x} ${gy} L${x} ${gy - 22} L${x + 7} ${gy - 30} L${x + 24} ${gy - 30} L${x + 24} ${gy} Z`, RED, 2.5) + line([[x + 5, gy - 5], [x + 19, gy - 22]], 2) + line([[x + 19, gy - 5], [x + 5, gy - 22]], 2) + rect(x + 1, gy - 32, 7, 7);
@@ -19,19 +19,19 @@
   const dark = (inner) => rect(0, K.tall ? K.SKY : 0, 360, 400) + (K.tall ? [-170, -110, -50].map((y, j) => [0, 1, 2, 3].map((i) => line([[20 + i * 92 + (j % 2) * 30, y], [58 + i * 92 + (j % 2) * 30, y]], 1.5, PAPER)).join("")).join("") : "") + invert(inner) + line([[8, G + 1], [W - 8, G + 1]], 2.5, PAPER);
 
   // ---- 廚房 ----
-  const gas = (x, y) => [0, 16, 32].map((d) => path(`M${x + d} ${y} q-7 -9 0 -17 t0 -17 t0 -14`, "none", 2)).join("");
+  const gas = (x, y) => move("rise", [0, 16, 32].map((d) => path(`M${x + d} ${y} q-7 -9 0 -17 t0 -17 t0 -14`, "none", 2)).join(""), x, y);
   const sink = (x, open) => rect(x, G - 46, 130, 46) + rect(x - 5, G - 52, 140, 7) + path(`M${x + 26} ${G - 52} L${x + 26} ${G - 70} Q${x + 26} ${G - 78} ${x + 36} ${G - 78} Q${x + 44} ${G - 78} ${x + 44} ${G - 70}`, "none", 5) +
     (open ? rect(x + 12, G - 39, 106, 33, PAPER) + path(`M${x + 30} ${G - 39} q-4 18 18 16 t26 8 t20 -24`, "none", 5) + [0, 1, 2].map((i) => line([[x + 64 + i * 9, G - 21], [x + 68 + i * 11, G - 31]], 1.6)).join("") : line([[x + 65, G - 41], [x + 65, G - 5]], 2, PAPER) + circ(x + 59, G - 24, 2.4, PAPER) + circ(x + 71, G - 24, 2.4, PAPER));
   const home = (x, gy = G) => rect(x, gy - 62, 92, 62, PAPER, 3) + poly([[x - 10, gy - 60], [x + 46, gy - 98], [x + 102, gy - 60]]) + rect(x + 54, gy - 40, 18, 40);
 
   // ---- 煙火 ----
   const tube = (x, gy, k = 1, a = 0) => at(x, gy, k, rot(a, 0, 0, rect(-9, -40, 18, 40, RED, 2.5) + rect(-12, -5, 24, 5) + line([[-9, -30], [9, -30]], 2) + poly([[0, -25], [3, -18], [0, -11], [-3, -18]], PAPER) + path("M0 -40 q2 -8 9 -8", "none", 2)));
-  const spark = (x, y, r, n = 12) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return line([[x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45], [x + Math.cos(a) * r, y + Math.sin(a) * r]], 3, i % 2 ? RED : INK) + circ(x + Math.cos(a) * (r + 5), y + Math.sin(a) * (r + 5), 2.2, i % 2 ? RED : INK); }).join("");
+  const spark = (x, y, r, n = 12) => move("flicker", Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return line([[x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45], [x + Math.cos(a) * r, y + Math.sin(a) * r]], 3, i % 2 ? RED : INK) + circ(x + Math.cos(a) * (r + 5), y + Math.sin(a) * (r + 5), 2.2, i % 2 ? RED : INK); }).join(""), x, y);
   const beers = (x, gy = G) => rect(x, gy - 15, 32, 15, RED, 2) + [4, 13, 22].map((d) => rect(x + d, gy - 25, 5, 10)).join("");
 
   // ---- 茶水間 ----
   const oven = (x, gy, on) => rect(x, gy - 36, 62, 36) + rect(x + 5, gy - 30, 38, 24, on ? RED : PAPER, 1.5) + [0, 1, 2].map((i) => circ(x + 52, gy - 26 + i * 9, 2.6, PAPER)).join("");
-  const office = () => plankWall() + floorBoards() + circ(60, 44, 17, PAPER, 4) + line([[60, 44], [60, 33]], 2.6) + line([[60, 44], [68, 40]], 2.6);
+  const office = () => plankWall() + floorBoards() + circ(60, 44, 17, PAPER, 4) + move("clock", line([[60, 44], [60, 33]], 2.6), 60, 44) + line([[60, 44], [68, 40]], 2.6);
 
   // ---- 烤肉 ----
   const grill = (x, glow) => path(`M${x - 30} ${G - 42} L${x + 30} ${G - 42} Q${x + 26} ${G - 20} ${x} ${G - 20} Q${x - 26} ${G - 20} ${x - 30} ${G - 42} Z`, INK) + line([[x - 14, G - 24], [x - 22, G]], 4) + line([[x + 14, G - 24], [x + 22, G]], 4) + line([[x - 34, G - 43], [x + 34, G - 43]], 4) + (glow ? [-16, -4, 8, 18].map((d) => circ(x + d, G - 35, 3.2, RED)).join("") : "");
@@ -48,29 +48,29 @@
     return s + (K.tall ? rect(238, -110, 78, 72, PAPER, 5) + line([[277, -110], [277, -38]], 3) + line([[238, -74], [316, -74]], 3) : "") + floorBoards();
   };
   const tub = (x) => path(`M${x} ${G - 46} L${x + 132} ${G - 46} Q${x + 130} ${G - 8} ${x + 112} ${G - 8} L${x + 20} ${G - 8} Q${x + 2} ${G - 8} ${x} ${G - 46} Z`, PAPER, 4) + rect(x - 5, G - 51, 142, 8) + circ(x + 24, G - 4, 5) + circ(x + 108, G - 4, 5) + line([[x + 16, G - 36], [x + 100, G - 36]], 1.6);
-  const bather = (x) => circ(x, G - 74, 9) + line([[x, G - 64], [x, G - 50]], 15) + line([[x - 8, G - 62], [x - 22, G - 52]], 6) + line([[x + 8, G - 62], [x + 22, G - 52]], 6);
+  const bather = (x) => move("bob", circ(x, G - 74, 9) + line([[x, G - 64], [x, G - 50]], 15) + line([[x - 8, G - 62], [x - 22, G - 52]], 6) + line([[x + 8, G - 62], [x + 22, G - 52]], 6), x, G - 50);
   const stool = (x) => rect(x, G - 30, 40, 6) + line([[x + 6, G - 26], [x + 3, G]], 4) + line([[x + 34, G - 26], [x + 37, G]], 4);
-  const ping = (x, y) => [[-12, -10], [0, -15], [12, -10]].map(([a, b]) => line([[x + a * 0.7, y + b * 0.7], [x + a * 1.3, y + b * 1.3]], 2.2, RED)).join("");
+  const ping = (x, y) => move("flicker", [[-12, -10], [0, -15], [12, -10]].map(([a, b]) => line([[x + a * 0.7, y + b * 0.7], [x + a * 1.3, y + b * 1.3]], 2.2, RED)).join(""), x, y);
 
   // ---- 車庫、油漆間 ----
   const dryer = (x, y, a = 0) => rot(a, x, y, path(`M${x} ${y} L${x + 26} ${y - 3} Q${x + 38} ${y + 6} ${x + 26} ${y + 14} L${x} ${y + 11} Z`, RED, 2.4) + path(`M${x + 20} ${y + 13} L${x + 25} ${y + 30} L${x + 33} ${y + 28} L${x + 28} ${y + 12} Z`, INK));
   const icicles = (x0, n, y) => Array.from({ length: n }, (_, i) => poly([[x0 + i * 9, y], [x0 + i * 9 + 7, y], [x0 + i * 9 + 3.5, y + 9 + (i % 3) * 5]], PAPER, 1.8)).join("");
-  const drops = (x, y) => [0, 9, 18].map((d, i) => path(`M${x + (i % 2) * 5} ${y + d} q-4 6 0 7 q4 -1 0 -7 Z`, RED, 1.2)).join("");
+  const drops = (x, y) => move("rise", [0, 9, 18].map((d, i) => path(`M${x + (i % 2) * 5} ${y + d} q-4 6 0 7 q4 -1 0 -7 Z`, RED, 1.2)).join(""), x, y);
   const rack = (x, w = 150) => [0, 1, 2].map((j) => rect(x, G - 30 - j * 32, w, 5) + [0, 1, 2, 3, 4].map((i) => (x + 10 + i * 28 + 18 < x + w ? can(x + 10 + i * 28, G - 30 - j * 32, PAPER, 18, 19) : "")).join("")).join("") + line([[x, G - 104], [x, G]], 5) + line([[x + w, G - 104], [x + w, G]], 5);
 
   // ---- 溪流 ----
-  const fish = (x, y, k = 1, a = 0, c = PAPER) => at(x, y, k, rot(a, 0, 0, path("M-12 0 Q-2 -9 10 0 Q-2 9 -12 0 Z M-11 0 L-20 -6 L-20 6 Z", c, 1.6) + circ(4, -1.5, 1.4)));
+  const fish = (x, y, k = 1, a = 0, c = PAPER) => move("wiggle", at(x, y, k, rot(a, 0, 0, path("M-12 0 Q-2 -9 10 0 Q-2 9 -12 0 Z M-11 0 L-20 -6 L-20 6 Z", c, 1.6) + circ(4, -1.5, 1.4))), x, y);
   const pack = (x, gy, f = 1) => rect(x - (f > 0 ? 19 : -5), gy - 48, 14, 22, RED, 2.2) + line([[x - 12 * f, gy - 48], [x - 12 * f, gy - 62]], 2);
   const stones = (xs) => xs.map(([x, r]) => `<ellipse cx="${x}" cy="${G - 2}" rx="${r}" ry="${r * 0.5}" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`).join("");
 
   // ---- 貨車 ----
   const truck = (x, gy = G) => rect(x, gy - 66, 96, 52) + [14, 32, 50, 68, 84].map((d) => line([[x + d, gy - 60], [x + d, gy - 20]], 1.5, PAPER)).join("") + path(`M${x + 100} ${gy - 14} L${x + 100} ${gy - 52} L${x + 122} ${gy - 52} L${x + 136} ${gy - 32} L${x + 140} ${gy - 14} Z`) + poly([[x + 107, gy - 46], [x + 119, gy - 46], [x + 128, gy - 32], [x + 107, gy - 32]], PAPER) + rect(x - 2, gy - 17, 140, 5) + rect(x + 46, gy - 18, 28, 12, RED, 2) +
     [20, 120].map((d) => circ(x + d, gy - 9, 11, INK) + `<circle cx="${x + d}" cy="${gy - 9}" r="11" fill="none" stroke="${PAPER}" stroke-width="1.5"/>` + circ(x + d, gy - 9, 4, PAPER)).join("");
-  const snow = () => [...Array(26)].map((_, i) => circ((i * 67) % 340 + 10, (i * 43) % 100 + 14, 1.9, PAPER, 1)).join("") + (K.tall ? [...Array(46)].map((_, i) => circ((i * 67) % 340 + 10, K.SKY + ((i * 89) % 211), 2.6, PAPER, 1.2)).join("") : "");
+  const snow = () => move("snow", [...Array(26)].map((_, i) => circ((i * 67) % 340 + 10, (i * 43) % 100 + 14, 1.9, PAPER, 1)).join("") + (K.tall ? [...Array(46)].map((_, i) => circ((i * 67) % 340 + 10, K.SKY + ((i * 89) % 211), 2.6, PAPER, 1.2)).join("") : ""), 0, 0);
   const wood = (x) => line([[x - 14, G - 3], [x + 14, G - 9]], 5) + line([[x - 14, G - 9], [x + 14, G - 3]], 5);
 
   // ---- 高爾夫 ----
-  const storm = (x, y, k = 1) => at(x, y, k, path("M0 0 C-10 -2 -10 -18 4 -18 C8 -32 32 -34 40 -20 C52 -30 74 -22 72 -10 C86 -10 88 0 78 0 Z", INK, 2, PAPER));
+  const storm = (x, y, k = 1) => move("drift", at(x, y, k, path("M0 0 C-10 -2 -10 -18 4 -18 C8 -32 32 -34 40 -20 C52 -30 74 -22 72 -10 C86 -10 88 0 78 0 Z", INK, 2, PAPER)), x, y);
   const pin = (x) => line([[x, G], [x, G - 66]], 3) + poly([[x, G - 66], [x + 24, G - 58], [x, G - 50]], RED, 2);
   const shelter = (x) => poly([[x, G - 56], [x + 36, G - 76], [x + 72, G - 56]]) + line([[x + 8, G - 56], [x + 8, G]], 5) + line([[x + 64, G - 56], [x + 64, G]], 5);
   const club = (x, gy = G) => line([[x, gy - 34], [x + 9, gy - 3]], 2.6) + line([[x + 9, gy - 2], [x + 16, gy - 3]], 5);

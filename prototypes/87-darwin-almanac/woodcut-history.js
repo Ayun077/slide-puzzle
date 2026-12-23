@@ -4,7 +4,7 @@
  */
 (function (global) {
   const K = global.WoodcutArt.kit;
-  const { PAPER, INK, RED, W, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, burst } = K;
+  const { move, PAPER, INK, RED, W, G, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, burst } = K;
   const { rot, poly, rect, circ, path, mini, pine, pines } = K;
 
   // ---- 律師：老式手槍 ----
@@ -30,7 +30,7 @@
     [-0.5, 0, 0.5].map((t) => { const w = r * Math.sqrt(1 - t * t); return path(`M${x - w} ${y + r * t} Q${x} ${y + r * t + 7} ${x + w} ${y + r * t}`, "none", 1.5); }).join("");
   const fireBag = (x, y, w, h) => path(`M${x - w} ${y} Q${x - w} ${y - h} ${x} ${y - h} Q${x + w} ${y - h} ${x + w} ${y} L${x + w * 0.5} ${y + h * 0.62} L${x - w * 0.5} ${y + h * 0.62} Z`, PAPER, 3.4) +
     [-0.45, 0, 0.45].map((t) => path(`M${x + w * t} ${y - h * 0.9} Q${x + w * t * 1.5} ${y} ${x + w * t * 0.6} ${y + h * 0.62}`, "none", 2)).join("") + rect(x - w, y - 5, w * 2, 10, INK);
-  const flame = (x, y, k = 1) => at(x, y, k, path("M-8 0 Q-12 -9 -3 -16 Q-2 -10 2 -12 Q1 -19 5 -23 Q13 -10 8 0 Z", RED, 1.8));
+  const flame = (x, y, k = 1) => move("flicker", at(x, y, k, path("M-8 0 Q-12 -9 -3 -16 Q-2 -10 2 -12 Q1 -19 5 -23 Q13 -10 8 0 Z", RED, 1.8)), x, y);
   const basket = (x, y, w = 40) => path(`M${x - w / 2} ${y} L${x + w / 2} ${y} L${x + w / 2 - 5} ${y + 17} L${x - w / 2 + 5} ${y + 17} Z`, INK) + line([[x - w / 2 + 6, y + 6], [x + w / 2 - 6, y + 6]], 1.3, PAPER) + line([[x - w / 2 + 8, y + 11], [x + w / 2 - 8, y + 11]], 1.3, PAPER);
   const sea = (x0) => rect(x0, 118, W - x0, 24) + [122, 129, 136].map((y, i) => line([[x0 + 12 + i * 7, y], [x0 + 40 + i * 9, y]], 1.4, PAPER) + line([[x0 + 60 + i * 5, y], [x0 + 88, y]], 1.4, PAPER)).join("");
   const noble = (x, pose, o) => person(x, pose, o) + path(`M${x - 13} ${G - 61} Q${x} ${G - 70} ${x + 13} ${G - 61} Q${x} ${G - 65} ${x - 13} ${G - 61} Z`, INK, 2) + line([[x + 4, G - 30], [x + 12, G - 6]], 2.4);
@@ -42,7 +42,7 @@
   const bowl = (x, y, k = 1, full = true) => at(x, y, k, (full ? path("M-9 -8 Q-9 -19 0 -19 Q9 -19 9 -8 Z", PAPER, 2) + path("M-9 -13 Q-4 -17 0 -13 T9 -13", "none", 2.2) : "") + path("M-14 -8 L14 -8 Q12 0 5 0 L-5 0 Q-12 0 -14 -8 Z", INK) + line([[-8, -5], [6, -5]], 1.1, PAPER));
   const lobster = (x, y) => at(x, y, 1, path("M-16 0 Q-14 -9 0 -9 Q12 -9 18 -3 L25 -8 L25 2 L18 0 Z", RED, 2) + path("M-15 -4 L-25 -10 L-22 -15 M-25 -10 L-30 -8 M-4 -9 L-4 0 M5 -9 L5 0", "none", 2));
   const bottle = (x, y) => path(`M${x - 5} ${y} L${x - 5} ${y - 18} L${x - 2} ${y - 24} L${x - 2} ${y - 32} L${x + 2} ${y - 32} L${x + 2} ${y - 24} L${x + 5} ${y - 18} L${x + 5} ${y} Z`, INK) + rect(x - 3, y - 14, 6, 7, PAPER);
-  const drapes = () => [8, W - 8].map((x, i) => { const s = i ? -1 : 1; return path(`M${x} -220 L${x + 46 * s} -220 Q${x + 40 * s} -40 ${x + 12 * s} 40 L${x} 50 Z`, INK) + line([[x + 14 * s, -210], [x + 10 * s, 10]], 1.5, PAPER) + line([[x + 28 * s, -210], [x + 20 * s, -20]], 1.5, PAPER); }).join("");
+  const drapes = () => [8, W - 8].map((x, i) => { const s = i ? -1 : 1; return move("curtain", path(`M${x} -220 L${x + 46 * s} -220 Q${x + 40 * s} -40 ${x + 12 * s} 40 L${x} 50 Z`, INK) + line([[x + 14 * s, -210], [x + 10 * s, 10]], 1.5, PAPER) + line([[x + 28 * s, -210], [x + 20 * s, -20]], 1.5, PAPER), x, -220); }).join("");
 
   const S = {
     "x01_lawyer:step1": () => skyHatch() + sun(290, 26, 15) + pines([22, 46, 326], G, 60) + gate(226) + ground() +

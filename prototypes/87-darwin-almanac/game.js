@@ -18,8 +18,7 @@ const state = {
   activeView: "intro",
   tags: [],
   history: [], // [{ nodeId, tags: [...] }]
-  filter: "all",
-  modalCaseId: null, // 若設定，圖鑑彈窗僅顯示該張大牌的結局與預言
+  modalCaseId: null, // 牌冊裡點開的那張牌
   almanacSuit: "major",
   drawnCaseIds: [],
   selectedDrawCaseId: null,
@@ -64,15 +63,10 @@ const dom = {
   caseList: document.getElementById("caseList"),
 
   almanacCountBadge: document.getElementById("almanacCountBadge"),
-  filterAllBtn: document.getElementById("filterAllBtn"),
   openAlmanacBtn: document.getElementById("openAlmanacBtn"),
   openAlmanacText: document.getElementById("openAlmanacText"),
-  closeAlmanacBtn: document.getElementById("closeAlmanacBtn"),
   almanacModal: document.getElementById("almanacModal"),
-  almanacTitle: document.getElementById("almanacTitle"),
-  almanacList: document.getElementById("almanacList"),
-  almanacProgressText: document.getElementById("almanacProgressText"),
-  filterTabs: document.getElementById("filterTabs"),
+  bigCard: document.getElementById("bigCard"),
   resetProgressBtn: document.getElementById("resetProgressBtn"),
   muteBtn: document.getElementById("muteBtn"),
 
@@ -368,10 +362,6 @@ function updateTopBadge() {
   const totalDeck = TAROT_DECK.length;
   dom.almanacCountBadge.textContent = `${unlockedArcana}/${totalDeck}`;
 
-  if (dom.filterAllBtn) {
-    const n = Object.values(ENDINGS).filter(isListedEnding).length;
-    dom.filterAllBtn.textContent = typeof I18N !== "undefined" ? I18N.t("filterAll", { n }) : `全部 (${n})`;
-  }
 }
 
 function applyI18nUI() {
@@ -393,7 +383,6 @@ function applyI18nUI() {
     backLink.setAttribute("aria-label", I18N.t("backToLobby"));
   }
   document.querySelector(".pagination-bar")?.setAttribute("aria-label", I18N.t("flipPages"));
-  document.getElementById("closeAlmanacBtn")?.setAttribute("aria-label", I18N.t("closeAlmanac"));
   if (dom.openAlmanacText) dom.openAlmanacText.textContent = I18N.t("codexBtn");
   if (dom.muteBtn) {
     dom.muteBtn.title = I18N.t("soundToggle");
@@ -454,15 +443,6 @@ function applyI18nUI() {
 
   renderHistoryHead();
   if (dom.resetProgressBtn) dom.resetProgressBtn.textContent = I18N.t("resetProgress");
-  if (dom.filterTabs) {
-    ["winner", "honorable", "legend", "safe"].forEach((cat) => {
-      const btn = dom.filterTabs.querySelector(`[data-filter="${cat}"]`);
-      if (btn) {
-        const ic = typeof TarotArt !== "undefined" ? TarotArt.icon(cat) : "";
-        btn.innerHTML = `${ic} ${I18N.t("cat_" + cat)}`;
-      }
-    });
-  }
   updateTopBadge();
 }
 
@@ -1315,14 +1295,10 @@ function showEnding(endingId) {
   switchView("ending");
 }
 
-// === 4. 單張大牌詳情 / 檔案總覽彈窗 ===
+// === 4. 牌冊裡點開的一張牌 ===
 function openCaseModal(caseId) {
-  state.modalCaseId = caseId || null;
-  state.filter = "all";
-  dom.filterTabs.querySelectorAll(".filter-tab").forEach((t) => {
-    t.classList.toggle("active", t.dataset.filter === "all");
-  });
-  renderAlmanacList();
+  state.modalCaseId = caseId;
+  renderBigCard();
   dom.almanacModal.classList.remove("hidden");
 }
 
@@ -1331,96 +1307,51 @@ function closeAlmanac() {
   dom.almanacModal.classList.add("hidden");
 }
 
-function renderAlmanacList() {
-  const allEndings = Object.entries(ENDINGS).filter(([, e]) => isListedEnding(e));
-  const rawScope = state.modalCaseId ? getCaseById(state.modalCaseId) : null;
-  const caseObjScope = rawScope ? viewCase(rawScope) : rawScope;
+function renderBigCard() {
+  const rawCase = getCaseById(state.modalCaseId);
+  const caseObj = viewCase(rawCase);
+  const id = rawCase.id;
+  const arcana = TAROT_DECK.find((c) => c.caseId === id);
+  const faces = hasFaces(id) ? getFaces(id) : null;
+  const listed = Object.entries(ENDINGS).filter(([, e]) => e.caseId === id && isListedEnding(e));
+  const got = listed.filter(([key]) => state.unlocked.has(key));
+  const isShown = faces ? faces.upright || faces.reversed : rawCase.endingIds.some((key) => state.unlocked.has(key));
+  const art = isShown
+    ? TarotArt.getCardArtSVG(id)
+    : TarotArt.getUncutBlockSVG(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana), rankText(arcana.roman, true));
+  // 還沒收到的結局只報數目：線索等於把答案寫出來
+  const count = isNineCase(id) ? (got.length ? I18N.t("recordFact") : "") : I18N.t("recordCount", { n: got.length, m: listed.length });
+  const records = got.map(([, raw]) => {
+    const ending = I18N.localizeEnding(raw, id);
+    return `<li><span class="cat-pill ${CATEGORY_META[ending.category].className}">${I18N.t("cat_" + ending.category)}</span><h3>${ending.title}</h3><p>${ending.history.fact}</p></li>`;
+  }).join("");
 
-  if (caseObjScope) {
-    dom.almanacTitle.textContent = `${arcanaText(caseObjScope.tarot)}`;
-    dom.filterTabs.classList.add("hidden");
-  } else {
-    dom.almanacTitle.textContent = typeof I18N !== "undefined" ? I18N.t("almanacModalTitle") : "達爾文檔案圖鑑";
-    dom.filterTabs.classList.remove("hidden");
-  }
-
-  const scoped = allEndings.filter(([, e]) => {
-    if (caseObjScope && e.caseId !== caseObjScope.id) return false;
-    if (state.filter !== "all" && e.category !== state.filter) return false;
-    return true;
+  dom.bigCard.classList.remove("is-reading");
+  dom.bigCard.innerHTML = `
+    <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
+    <div class="big-art ${faces && faces.reversed ? "is-reversed" : ""}">${art}</div>
+    <ul class="big-records">${records}</ul>
+    <div class="big-text ${faces ? "has-faces" : ""}">
+      ${faces ? facesHtml(id) : ""}
+      <h2 id="almanacTitle">${I18N.getTarotName(arcana)}</h2>
+      <p class="big-prophecy">${breakProphecy(caseObj.tarot.prophecy)}</p>
+    </div>
+    <div class="big-meta">
+      <span>${caseObj.year}</span>
+      ${guessResultHtml(id)}
+      ${count ? `<button class="big-count" type="button" aria-expanded="false" ${got.length ? "" : "disabled"}>${count}</button>` : ""}
+    </div>
+    <button class="big-play" type="button">${I18N.t("playThisCase")}</button>
+  `;
+  dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
+  dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
+    closeAlmanac();
+    startCase(id);
   });
-
-  const unlockedTotal = allEndings.filter(([k]) => state.unlocked.has(k)).length;
-  dom.almanacProgressText.textContent =
-    typeof I18N !== "undefined"
-      ? I18N.t("almanacProgress", { done: unlockedTotal, total: allEndings.length })
-      : `已收錄 ${unlockedTotal} / ${allEndings.length} 份結局`;
-
-  dom.almanacProgressText.classList.toggle("hidden", Boolean(caseObjScope));
-
-  dom.almanacList.innerHTML = "";
-
-  if (caseObjScope) {
-    const headerCard = document.createElement("div");
-    headerCard.className = "almanac-item";
-    const got = caseObjScope.endingIds.some((id) => state.unlocked.has(id));
-    const art = hasFaces(caseObjScope.id)
-      ? `<div class="face-row">${facesHtml(caseObjScope.id)}</div>`
-      : got ? `<div class="modal-plate">${TarotArt.getCardArtSVG(caseObjScope.id)}</div>` : "";
-    headerCard.innerHTML = `
-      <div class="almanac-item-top">
-        <span class="almanac-id">${caseObjScope.year} · ${caseObjScope.location}</span>
-        ${guessResultHtml(caseObjScope.id)}
-      </div>
-      ${art}
-      <p class="modal-prophecy">${breakProphecy(caseObjScope.tarot.prophecy)}</p>
-      <button class="primary-btn" id="modalPlayCaseBtn" type="button">${uiText("playThisCase", "直接模擬此案 →")}</button>
-    `;
-    headerCard.querySelector("#modalPlayCaseBtn").addEventListener("click", () => {
-      closeAlmanac();
-      startCase(caseObjScope.id);
-    });
-    dom.almanacList.appendChild(headerCard);
-  }
-
-  scoped.forEach(([key, rawEnding]) => {
-    const isUnlocked = state.unlocked.has(key);
-    // 九種走法只有一份史料，沒收到時不必再列一條「尚未解鎖」
-    if (!isUnlocked && isNineCase(rawEnding.caseId)) return;
-    const ending = typeof I18N !== "undefined" ? I18N.localizeEnding(rawEnding, rawEnding.caseId) : rawEnding;
-    const catInfo = CATEGORY_META[ending.category];
-    const catLabel = typeof I18N !== "undefined" ? I18N.t("cat_" + ending.category) : catInfo.label;
-    const rawCase = getCaseById(ending.caseId);
-    const caseObj = rawCase && typeof I18N !== "undefined" ? I18N.localizeCase(rawCase) : rawCase;
-    const item = document.createElement("div");
-    item.className = `almanac-item ${isUnlocked ? "" : "locked"}`;
-
-    if (isUnlocked) {
-      const syncBadge =
-        ending.sync && ending.sync.status === "match"
-          ? ` <span class="sync-pill synced">${typeof TarotArt !== "undefined" ? TarotArt.icon("sync") : ""} ${uiText("syncedPill", "歷史同步")}</span>`
-          : "";
-      item.innerHTML = `
-        <div class="almanac-item-top">
-          <span class="almanac-id">${caseObjScope ? "" : `${ending.id} · ${caseObj ? arcanaText(caseObj.tarot, " ") : ""}`}</span>
-          <div class="almanac-pills">${syncBadge} <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catLabel}</span></div>
-        </div>
-        <h4>${ending.title}</h4>
-        ${caseObjScope ? "" : `<p>${ending.history.year}｜${ending.history.location}</p>`}
-        <p>${ending.history.fact}</p>
-      `;
-    } else {
-      item.innerHTML = `
-        <div class="almanac-item-top">
-          <span class="almanac-id">${ending.id}</span>
-          <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catLabel}</span>
-        </div>
-        <h4>${uiText("lockedEnding", "？？？尚未解鎖")}</h4>
-        ${isGuessCase(rawCase) ? "" : `<div class="almanac-hint">${uiText("clue", "探索線索：")}${typeof I18N !== "undefined" ? I18N.getHint(key, ending.hint) : ending.hint}</div>`}
-      `;
-    }
-
-    dom.almanacList.appendChild(item);
+  const countBtn = dom.bigCard.querySelector(".big-count");
+  if (countBtn) countBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    countBtn.setAttribute("aria-expanded", String(dom.bigCard.classList.toggle("is-reading")));
   });
 }
 
@@ -1516,7 +1447,6 @@ function bindEvents() {
     playDeal();
   });
 
-  dom.closeAlmanacBtn.addEventListener("click", closeAlmanac);
   // Esc：先關圖鑑；牌冊翻頁畫面則回到抽牌
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
@@ -1535,16 +1465,6 @@ function bindEvents() {
     if (e.target === dom.almanacModal) closeAlmanac();
   });
 
-  dom.filterTabs.querySelectorAll(".filter-tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      SoundFX.playClick();
-      state.filter = tab.dataset.filter;
-      dom.filterTabs.querySelectorAll(".filter-tab").forEach((t) => t.classList.remove("active"));
-      tab.classList.add("active");
-      renderAlmanacList();
-    });
-  });
-
   dom.resetProgressBtn.addEventListener("click", () => {
     if (!window.confirm(uiText("confirmReset", "確定要清除所有已解鎖的圖鑑紀錄嗎？"))) return;
     state.unlocked.clear();
@@ -1555,7 +1475,6 @@ function bindEvents() {
     saveNineBest();
     saveProgress();
     updateTopBadge();
-    renderAlmanacList();
     if (!dom.almanacView.classList.contains("hidden")) {
       renderAlmanacBook();
     } else if (!dom.homeView.classList.contains("hidden")) {
@@ -1606,7 +1525,7 @@ function bindEvents() {
       else if (state.activeView === "ending" && state.nineResult) showNineEnding();
       else if (state.activeView === "ending" && state.currentEndingId) showEnding(state.currentEndingId);
       if (dom.almanacModal && !dom.almanacModal.classList.contains("hidden")) {
-        renderAlmanacList();
+        renderBigCard();
       }
     });
   });
