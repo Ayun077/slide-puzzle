@@ -2334,12 +2334,12 @@ body {
 .face-mini.is-got .face-art { opacity: 1; background: var(--wc-paper); border-color: var(--accent); }
 .face-name { display: block; margin-top: 3px; font-family: var(--serif); font-size: 12px; line-height: 1.2; color: var(--text-muted); }
 .face-mini.is-got .face-name { color: var(--accent); }
-#endingView .sync-banner.has-faces { display: grid; grid-template-columns: 50px 1fr 50px; column-gap: 10px; align-items: center; }
-.has-faces .sync-label { grid-area: 1 / 2; align-self: end; }
-.has-faces .sync-note { grid-area: 2 / 2; align-self: start; text-align: center; }
+#endingView .sync-banner.has-faces { display: grid; grid-template-columns: 50px auto; justify-content: center; column-gap: 14px; align-items: center; }
+.has-faces .sync-note { grid-area: 1 / 2; text-align: left; }
 .has-faces .face-mini { grid-row: 1 / 3; }
 .has-faces .face-mini.is-upright { grid-column: 1; }
 .has-faces .face-mini.is-reversed { grid-column: 3; }
+#endingView .has-faces .face-mini { grid-column: 1; }
 .face-mini.is-new .face-art { animation: faceUp 0.7s ease-out 0.6s both; }
 .face-mini.is-new.is-reversed .face-art { animation-name: faceDown; }
 @keyframes faceUp { from { transform: rotateY(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -2348,7 +2348,7 @@ body {
 .face-row { display: flex; justify-content: center; gap: 26px; margin: 10px 0 12px; }
 /* 逆位：整張牌倒著翻出來，牌名也倒 */
 .tarot-card.is-reversed .tarot-front .tarot-inner { transform: rotate(180deg); }
-@media (max-height: 760px) { .has-faces .face-mini, .has-faces .face-art { width: 42px; } .has-faces .face-art { height: 52px; } #endingView .sync-banner.has-faces { grid-template-columns: 42px 1fr 42px; } }
+@media (max-height: 760px) { .has-faces .face-mini, .has-faces .face-art { width: 42px; } .has-faces .face-art { height: 52px; } #endingView .sync-banner.has-faces { grid-template-columns: 42px auto; } }
 @media (prefers-reduced-motion: reduce) { .face-mini.is-new .face-art { animation: none; } }
 
 /* === 結局頁：木刻號外（2026-12-23 定案） ===
@@ -2409,6 +2409,7 @@ html[lang="en"] .ending-sheet .ending-outcome { font-size: 15.5px; line-height: 
   .ending-sheet .ending-outcome { font-size: 15px; line-height: 1.5; margin-bottom: 6px; }
   .ending-sheet .sync-note { font-size: 14px; }
 }
+@media (max-height: 600px) { .ending-sheet .has-faces .face-art { width: 32px; height: 40px; margin: 0 auto; } .ending-sheet .has-faces .face-name { display: none; } #endingView .ending-sheet .ending-plate-wrap { flex-basis: 72px; margin-bottom: 8px; } }
 
 /* 頁首（2026-12-23）：沒有框，字直接放在木桌上；目前語言用紅線標。答題頁的紙籤版另外寫在 .play-full */
 .dossier-shell:not(.play-full) .top-bar { border-bottom: 0; }

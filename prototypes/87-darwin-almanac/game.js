@@ -314,9 +314,10 @@ function saveUprights() {
 }
 
 // 左正位、右逆位兩張小牌；還沒收到的是牌背，fresh 指這次剛收到的那面
-function facesHtml(caseId, fresh = "") {
+function facesHtml(caseId, fresh = "", only = "") {
   const got = getFaces(caseId);
   return [["upright", "正位"], ["reversed", "逆位"]]
+    .filter(([key]) => !only || key === only)
     .map(([key, name]) => `<div class="face-mini is-${key} ${got[key] ? "is-got" : ""} ${fresh === key ? "is-new" : ""}"><span class="face-art">${got[key] ? TarotArt.getCardArtSVG(caseId) : TarotArt.getCardBackSVG("")}</span><span class="face-name">${name}</span></div>`)
     .join("");
 }
@@ -1143,7 +1144,6 @@ function showNineEnding(fresh = false) {
     state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
     saveNineBest();
   }
-  const faces = hasFaces(caseId);
   const newUpright = survived && !state.uprights.has(caseId);
   if (newUpright) {
     state.uprights.add(caseId);
@@ -1178,10 +1178,11 @@ function showNineEnding(fresh = false) {
   dom.syncLabel.textContent = "";
   const ways = nine.endings.flat().filter((e) => e && e.alive).length;
   dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三"[ways]}條`}活著下來。` : "這條路，你沒有活下來。") : NINE_NOTES[hits];
+  // 小牌只放這一局達成的那一面；沒達成就不放
   clearFaces();
-  if (faces) {
+  if (face && (won || survived)) {
     dom.syncBanner.classList.add("has-faces");
-    dom.syncBanner.insertAdjacentHTML("beforeend", facesHtml(caseId, newUpright ? "upright" : isNew ? "reversed" : ""));
+    dom.syncBanner.insertAdjacentHTML("beforeend", facesHtml(caseId, newUpright || isNew ? face : "", face));
     if (newUpright || isNew) setTimeout(() => SoundFX.playCardFlip(), 650);
   }
 
