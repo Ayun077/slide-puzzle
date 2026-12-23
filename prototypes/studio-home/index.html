@@ -94,7 +94,7 @@ footer a { padding: 10px 0; }
 .plinks { display: contents; }
 
 /* 手機：方塊放滿寬度、名稱寫在下面，一頁放完不用滑；目錄收起來 */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 599px) and (orientation: landscape) {
   main { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 14px 0 6px; }
   header { align-self: start; }
   h1 { width: 3em; font-size: min(7.4svh, (100vw - 232px) / 3, 60px); white-space: normal; word-break: break-all; }
@@ -112,6 +112,20 @@ footer a { padding: 10px 0; }
   .pv { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .plinks { display: none; position: absolute; right: 0; bottom: 100%; z-index: 3; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 13px; background: var(--paper); }
   .plinks.open { display: grid; }
+}
+/* 手機橫拿（或很矮的視窗）：左邊標題、語言、頁尾，右邊九宮格 */
+@media (max-height: 599px) and (orientation: landscape) {
+  body { overflow-y: clip; }
+  main { width: min(720px, 100% - 40px); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-items: start; padding: 10px 0; }
+  header { margin-top: 52px; }
+  h1 { font-size: clamp(32px, 12svh, 60px); }
+  .lang { top: 10px; left: max(20px, calc((100% - 720px) / 2)); right: auto; }
+  .board, :root:not([lang="zh-Hant"]) .board { --s: min((100svh - 90px) / 3, 140px); grid-row: 1; margin: 0; gap: 8px max(12px, calc(var(--pitch, 122px) - var(--s))); }
+  :root[lang="en"] .board { --pitch: 136px; }
+  .nm { margin: 3px -40px 0; line-height: 20px; white-space: nowrap; }
+  footer { position: absolute; bottom: 4px; left: max(20px, calc((100% - 720px) / 2)); width: auto; margin: 0; border: 0; justify-content: flex-start; gap: 16px; }
+  footer span:first-child { display: none; }
+  .plinks { left: 0; right: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.idle, .icon.enter { animation: none; } }
 </style>
@@ -280,7 +294,7 @@ footer a { padding: 10px 0; }
   tile.addEventListener('click', () => { if (!moved) miss(); moved = false; });
 
   // 手機沒有目錄，方塊就是連結；電腦版方塊只是目錄的分身，讀螢幕軟體略過
-  const phone = matchMedia('(max-width: 760px)');
+  const phone = matchMedia('(max-width: 760px), (max-height: 599px) and (orientation: landscape)');
   const role = () => document.querySelectorAll('.board a').forEach(a => {
     if (phone.matches) { a.removeAttribute('tabindex'); a.removeAttribute('aria-hidden'); }
     else { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
