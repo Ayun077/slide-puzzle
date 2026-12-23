@@ -26,8 +26,10 @@
 @font-face { font-family: "Studio JA"; src: url("font-ja.woff?v=2") format("woff"); font-weight: 100 900; font-display: swap; }
 :root { --paper: #f5eddf; --ink: #1f2a37; --red: #e8452c; --slot: #dfd2be; --soft: #5b6470; }
 * { box-sizing: border-box; margin: 0; }
+/* 紅方塊會凸出右邊：由 body 自己裁掉，手機才不會把整頁撐寬 */
+html { overflow-x: hidden; }
 body { min-height: 100svh; display: flex; flex-direction: column; }
-body { background: var(--paper); color: var(--ink); font-family: "Studio", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-weight: 500; line-height: 1.6; overflow-x: hidden; }
+body { background: var(--paper); color: var(--ink); font-family: "Studio", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-weight: 500; line-height: 1.6; overflow-x: hidden; overflow-x: clip; }
 :lang(ja) body { font-family: "Studio JA", "Noto Sans JP", "Yu Gothic", sans-serif; }
 h1 { font-family: "Studio", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
 a { color: inherit; text-underline-offset: 4px; }
@@ -89,19 +91,30 @@ footer { border-top: 2px solid var(--slot); padding: clamp(2px, 1.7svh, 14px) 0 
 footer span:first-child { margin-right: auto; }
 footer a { padding: 10px 0; }
 
+.nm, .pv { display: none; }
+.plinks { display: contents; }
+
+/* 手機：方塊放滿寬度、名稱寫在下面，一頁放完不用滑；目錄收起來 */
 @media (max-width: 760px) {
-  main { display: block; flex: none; padding: 70px 0 8px; }
-  h1 { font-size: 48px; }
-  .alias { margin-top: 0; font-size: 20px; }
-  .say { margin: 0; font-size: 15px; }
-  .board { --s: 74px; margin-top: 10px; width: max-content; }
-  .list { margin-top: 24px; }
-  .row { margin: 0 -12px; padding: 7px 12px; }
-  .row::before { left: 12px; right: 12px; }
-  .row h2 { font-size: 22px; }
-  .row p { font-size: 15px; }
-  .go { display: none; }
-  footer span:first-child { flex-basis: 100%; }
+  main { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 14px 0 6px; }
+  header { align-self: start; }
+  h1 { width: 3em; font-size: min(7.4svh, (100vw - 232px) / 3, 60px); white-space: normal; word-break: break-all; }
+  .alias { margin-top: 2px; font-size: clamp(18px, 3svh, 24px); }
+  .say { margin: 0; font-size: clamp(15px, 2.25svh, 18px); }
+  .lang { top: 14px; }
+  .board { --s: min((100vw - 64px) / 3, (100svh - var(--rest, 302px)) / 3, 170px); gap: clamp(6px, 1.4svh, 14px) 12px; margin: auto; align-items: start; }
+  :root:not([lang="zh-Hant"]) .board { --rest: 318px; }
+  .board a { height: auto; text-align: center; text-decoration: none; }
+  .board a .icon { height: var(--s); }
+  .board .crooked { transform: none; }
+  .crooked .icon { transform: rotate(6deg); }
+  .nm { display: block; margin: 4px -6px 0; word-break: keep-all; font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .list, .full, .pvt { display: none; }
+  footer { position: relative; flex-wrap: nowrap; justify-content: space-between; gap: 12px; padding: 0; }
+  footer span:first-child { margin: 0; }
+  .pv { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .plinks { display: none; position: absolute; right: 0; bottom: 100%; z-index: 3; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 13px; background: var(--paper); }
+  .plinks.open { display: grid; }
 }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.idle, .icon.enter { animation: none; } }
 </style>
@@ -119,11 +132,11 @@ footer a { padding: 10px 0; }
     <p class="say" id="say" aria-live="polite" data-i18n="say">一個人做遊戲。</p>
   </header>
   <div class="board" id="board">
-    <a href="https://nearmiss-studio.github.io/block-camp/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/camp.webp" alt="" width="336" height="336"></a>
-    <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/kekkai.webp" alt="" width="336" height="336"></a>
-    <a href="https://nearmiss-studio.github.io/showa-parlor/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/showa.webp" alt="" width="336" height="336"></a>
-    <a class="crooked" href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/monster.webp" alt="" width="336" height="336"></a>
-    <a href="https://nearmiss-studio.github.io/darwin-codex/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/darwin.webp" alt="" width="336" height="336"></a>
+    <a href="https://nearmiss-studio.github.io/block-camp/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/camp.webp" alt="" width="336" height="336"><span class="nm" data-i18n="campName">方塊露營</span></a>
+    <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/kekkai.webp" alt="" width="336" height="336"><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
+    <a href="https://nearmiss-studio.github.io/showa-parlor/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/showa.webp" alt="" width="336" height="336"><span class="nm" data-i18n="showaName">昭和遊技場</span></a>
+    <a class="crooked" href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/monster.webp" alt="" width="336" height="336"><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
+    <a href="https://nearmiss-studio.github.io/darwin-codex/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/darwin.webp" alt="" width="336" height="336"><span class="nm" data-i18n="darwinName">達爾文牌冊</span></a>
     <button class="toy eyes" id="eyes" type="button" aria-label="偷看的眼睛" data-i18n-label="eyes"><svg viewBox="0 0 100 40" aria-hidden="true"><g class="open" fill="#f5eddf"><path d="M2 20Q21-6 42 20 21 44 2 20Z"/><path d="M58 20Q79-6 98 20 79 44 58 20Z"/><g id="pupils" fill="#1f2a37"><ellipse cx="22" cy="20" rx="5" ry="10"/><ellipse cx="78" cy="20" rx="5" ry="10"/></g></g><g class="lid" fill="none" stroke="#f5eddf" stroke-width="5" stroke-linecap="round"><path d="M4 18Q22 32 40 18M60 18Q78 32 96 18"/></g></svg></button>
     <button class="toy" id="slots" type="button" aria-label="拉霸" data-i18n-label="slots"><span class="reels" aria-hidden="true"><b>7</b><b>7</b><b>6</b></span></button>
     <button class="toy" id="load" type="button" aria-label="進度 99%" data-i18n-label="load"><span class="load" aria-hidden="true"><span id="pct">99%</span><span class="bar"></span></span></button>
@@ -160,12 +173,15 @@ footer a { padding: 10px 0; }
 </main>
 
 <footer>
-  <span>© 2026 差一點工坊 Near Miss Studio</span>
+  <span>© 2026<span class="full"> 差一點工坊 Near Miss Studio</span></span>
   <a href="https://www.threads.com/@almost.workshop" rel="me">Threads</a>
-  <span data-i18n="privacy">隱私權政策</span>
+  <span class="pvt" data-i18n="privacy">隱私權政策</span>
+  <button class="pv" id="pv" type="button" aria-expanded="false" aria-controls="plinks" data-i18n="privacy">隱私權政策</button>
+  <span class="plinks" id="plinks">
   <a href="https://block-camp-game.netlify.app/privacy.html" data-i18n="campName">方塊露營</a>
   <a href="https://shimenawa-game.netlify.app/privacy.html" data-i18n="kekkaiName">百鬼注連</a>
   <a href="https://candid-medovik-a8c730.netlify.app/privacy.html" data-i18n="showaName">昭和遊技場</a>
+  </span>
 </footer>
 
 <script>
@@ -188,11 +204,11 @@ footer a { padding: 10px 0; }
     petted: 'もうちょっとで撫でられた。', jackpot: 'おしい、あと一つで大当たり。', loading: 'もうすぐ終わる。', undone: '戻っちゃった。',
     misses: ['おしい。', 'またおしい。', 'あとちょっと。', 'だいぶ近い。', '今のは本当におしい。', 'ほんのちょっとなのに。', 'あなたじゃなくて、ブロックのせい。', 'もうひと押し？', 'もうすぐ、もうすぐ。', 'やっぱりおしい。'],
     later: ['おしい。', 'やっぱりおしい。', 'また明日？'], far: '全然ちがう。',
-    campName: 'ブロックキャンプ', camp: 'ブロックをタップして、下に隠れたドット絵を見つけよう。',
+    campName: 'ブロック\u200bキャンプ', camp: 'ブロックをタップして、下に隠れたドット絵を見つけよう。',
     kekkaiName: '百鬼注連', kekkai: '口の悪い黒猫と、赤い糸で妖怪を封印する。',
     showaName: '昭和遊技場', showa: '釘とパーツを組み替えて、毎回の請求を払いきる。',
     monsterName: '魔物保険会社', monster: '保険会社に勤めたら、お客さまは全員魔物だった。',
-    darwinName: 'ダーウィン牌冊', darwin: '愚かな三択。本当に起きたのは一つだけ。',
+    darwinName: 'ダーウィン\u200b牌冊', darwin: '愚かな三択。本当に起きたのは一つだけ。',
     play: 'あそぶ', privacy: 'プライバシーポリシー'
   };
   const ZH = {
@@ -265,6 +281,20 @@ footer a { padding: 10px 0; }
   tile.addEventListener('pointerup', drop);
   tile.addEventListener('pointercancel', drop);
   tile.addEventListener('click', () => { if (!moved) miss(); moved = false; });
+
+  // 手機沒有目錄，方塊就是連結；電腦版方塊只是目錄的分身，讀螢幕軟體略過
+  const phone = matchMedia('(max-width: 760px)');
+  const role = () => document.querySelectorAll('.board a').forEach(a => {
+    if (phone.matches) { a.removeAttribute('tabindex'); a.removeAttribute('aria-hidden'); }
+    else { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
+  });
+  role(); phone.addEventListener('change', role);
+  // 手機頁尾：隱私權政策點開才列出三款
+  const pv = document.getElementById('pv'), plinks = document.getElementById('plinks');
+  document.addEventListener('click', e => {
+    const open = pv.contains(e.target) && !plinks.classList.contains('open');
+    plinks.classList.toggle('open', open); pv.setAttribute('aria-expanded', open);
+  });
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 眼睛：看著滑鼠，靠近就閉上，離開才睜開
