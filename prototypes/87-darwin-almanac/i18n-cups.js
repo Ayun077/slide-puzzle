@@ -273,7 +273,7 @@
       en: {
         location: "Desert · Campsite",
         tarot: {
-          prophecy: "\"When applause keeps the beat for you, it drowns out a far older rhythm.\"",
+          prophecy: "\"The one you already have is never the best one.\"",
           upright: "Prudent Evasion",
           reversed: "Reckless Revelry"
         },
@@ -339,7 +339,7 @@
       ja: {
         location: "砂漠・キャンプ地",
         tarot: {
-          prophecy: "「喝采が拍子をとるとき、別のリズムは聞こえなくなる。」",
+          prophecy: "「もう手にした一枚が、最高の一枚であることはない。」",
           upright: "慎重な回避",
           reversed: "狂騒の失度"
         },
@@ -541,7 +541,7 @@
       en: {
         location: "Mountain Valley",
         tarot: {
-          prophecy: "\"Those who travel far for one moment believe the moment owes them something.\"",
+          prophecy: "\"A place that took so long to reach always looks lovelier than it is.\"",
           upright: "Prudent Evasion",
           reversed: "Unmeasured Depth"
         },
@@ -607,7 +607,7 @@
       ja: {
         location: "山あいの渓谷",
         tarot: {
-          prophecy: "「一瞬のために遠くまで来た者は、その一瞬に貸しがあると思い込む。」",
+          prophecy: "「苦労して辿り着いた場所は、いつも実際より美しく見える。」",
           upright: "慎重な回避",
           reversed: "未測の深淵"
         },

@@ -44,9 +44,6 @@
     E203: ["Think about motor sparks, unplug the vacuum and forget about electric siphoning.", "モーターの火花に思い至り、掃除機のプラグを抜いて吸い出すのをやめる。"],
     E204: ["Cut the power and get out when the vacuum starts blowing thick fuel mist.", "掃除機の排気口から濃い油煙が出たら、すぐ電源を切って離れる。"],
     E205: ["Suck up gasoline with an ordinary household vacuum.", "普通の家庭用掃除機でガソリンを吸い取る。"],
-    E206: ["Refuse to trust a single roadside jack; add stands before you start.", "車載ジャッキ1本に頼らず、スタンドで支えてから作業する。"],
-    E207: ["Notice the jack tilting and creaking, drop the repair and back away.", "ジャッキが傾いてきしむのに気づき、修理をやめて離れる。"],
-    E208: ["No stands, no wheel chocks: slide under a car held up by one roadside jack.", "スタンドも輪止めもなしで、車載ジャッキだけで支えた車の下に潜る。"],
     E209: ["See the high-voltage lines above the roof and go back to buy a ticket.", "屋根の上の高圧線を見て、ホームに戻って切符を買う。"],
     E210: ["Feel your hair tingle, hear the lines hum and climb back down at once.", "髪がざわつき、高圧線のうなりを聞いて、すぐ梯子を下りる。"],
     E211: ["Dodge the ticket inspector on the roof of an electric train, within reach of the overhead line.", "検札を避けて電車の屋根に登り、架線の放電が届く距離に入る。"],
@@ -74,6 +71,9 @@
     E236: ["Recognize the shape of an old shell and stop digging and hammering.", "円筒の形が古い砲弾だと気づき、掘るのも叩くのもやめる。"],
     E237: ["Sense that the weight is all wrong, give up on breaking it open and leave.", "重さと造りがおかしいと感じ、壊すのをやめてその場を離れる。"],
     E238: ["Take a wartime bomb from the field for a treasure jar and drill straight into it.", "畑から出た戦時中の不発弾を宝の壺と思い込み、ドリルで穴を開ける。"],
+    E239: ["Listen to your friend and let someone else wear the coat first.", "友人の言うとおり、先に別の者にコートを着せる。"],
+    E240: ["At the railing, listen to your friend and wait.", "手すりの前で、友人の言うとおりに待つ。"],
+    E241: ["Trust your own needlework all the way, and turn down every suggestion.", "自分の仕立てを最後まで信じ、忠告をすべて断る。"],
   };
 
   const HINT_DEFAULT = [

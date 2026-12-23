@@ -10,6 +10,7 @@ const CASE_SOURCES = {
   w02_head_firework: "report", // 美國國慶派對；當事人可查，畫面與註解都不寫年齡、城市
   w08_bbq_gasoline: "report", // 2018 英國死因調查（Daily Mirror）；猶他 American Fork 澆炭火燒傷（KSL）
   w10_bathtub_charger: "report", // 2017 倫敦、2025 都柏林死因調查（RTÉ、Irish Times）
+  p20_tailor_coat: "report", // 1912 年當時的報紙與新聞影片；Wikipedia「Franz Reichelt」
   w15_electric_fishing: "report", // 自製電魚器觸電，Practical Fishkeeping；2025 台中后里（Focus Taiwan）
 
   s05_jet_intake_hat: "similar", // 2006-01 El Paso，NTSB DFW06FA056；撿帽子只有論壇說法

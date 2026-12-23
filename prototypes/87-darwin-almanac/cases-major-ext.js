@@ -711,12 +711,7 @@ const MAJOR_EXT_CASES = [
     title: "占卜師的避雷針鐵環",
     year: "2004",
     location: "東歐・山頂高地",
-    tarot: {
-      num: 2,
-      roman: "II",
-      name: "女祭司",
-      prophecy: "「急著聽見天意的人，常把自己的心聲當成答案。」",
-    },
+    tarot: { prophecy: "「急著聽見天意的人，常把自己的心聲當成答案。」" },
     startNode: "sr_1",
     endingIds: ["E29", "E30", "E31"],
     nodes: {
@@ -754,12 +749,7 @@ const MAJOR_EXT_CASES = [
     title: "200 斤巨魚拖下河",
     year: "2006",
     location: "歐洲・多瑙河流域",
-    tarot: {
-      num: 3,
-      roman: "III",
-      name: "皇后",
-      prophecy: "「等待越久的人，越分不清是收穫還是執念。」",
-    },
+    tarot: { prophecy: "「等待越久的人，越分不清是收穫還是執念。」" },
     startNode: "gc_1",
     endingIds: ["E32", "E33", "E34"],
     nodes: {
@@ -797,12 +787,7 @@ const MAJOR_EXT_CASES = [
     title: "當眾試穿防彈衣實測",
     year: "1990s",
     location: "美國・私人後院",
-    tarot: {
-      num: 4,
-      roman: "IV",
-      name: "皇帝",
-      prophecy: "「需要別人見證的勇氣，多半還沒說服自己。」",
-    },
+    tarot: { prophecy: "「需要別人見證的勇氣，多半還沒說服自己。」" },
     startNode: "bp_1",
     endingIds: ["E35", "E36", "E37"],
     nodes: {
@@ -840,12 +825,7 @@ const MAJOR_EXT_CASES = [
     title: "宣稱刀槍不入的聖水儀式",
     year: "2001",
     location: "非洲／南亞村落",
-    tarot: {
-      num: 5,
-      roman: "V",
-      name: "教皇",
-      prophecy: "「當誓言被眾人捧上高壇，退步便成了最難的儀式。」",
-    },
+    tarot: { prophecy: "「當誓言被眾人捧上高壇，退步便成了最難的儀式。」" },
     startNode: "ip_1",
     endingIds: ["E38", "E39", "E40"],
     nodes: {
@@ -883,12 +863,7 @@ const MAJOR_EXT_CASES = [
     title: "屋頂裸身賞星失足",
     year: "2009",
     location: "英國・公寓斜屋頂",
-    tarot: {
-      num: 6,
-      roman: "VI",
-      name: "戀人",
-      prophecy: "「夜色最是慷慨，肯把兩個人的膽量借給一個念頭。」",
-    },
+    tarot: { prophecy: "「夜色最是慷慨，肯把兩個人的膽量借給一個念頭。」" },
     startNode: "sf_1",
     endingIds: ["E41", "E42", "E43"],
     nodes: {
@@ -926,12 +901,7 @@ const MAJOR_EXT_CASES = [
     title: "徒手搬開高壓斷落電線",
     year: "2002",
     location: "暴風雨後・郊區公路",
-    tarot: {
-      num: 8,
-      roman: "VIII",
-      name: "力量",
-      prophecy: "「歸心太急的人，總把世界看成一道還沒推開的門。」",
-    },
+    tarot: { prophecy: "「歸心太急的人，總把世界看成一道還沒推開的門。」" },
     startNode: "dp_1",
     endingIds: ["E44", "E45", "E46"],
     nodes: {
@@ -969,12 +939,7 @@ const MAJOR_EXT_CASES = [
     title: "半自動手槍俄羅斯輪盤",
     year: "2000",
     location: "美國・休士頓公寓",
-    tarot: {
-      num: 10,
-      roman: "X",
-      name: "命運之輪",
-      prophecy: "「在朋友面前說出口的話，比誓言更難收回。」",
-    },
+    tarot: { prophecy: "「在朋友面前說出口的話，比誓言更難收回。」" },
     startNode: "sm_1",
     endingIds: ["E47", "E48", "E49"],
     nodes: {
@@ -1012,12 +977,7 @@ const MAJOR_EXT_CASES = [
     title: "把未爆彈帶進屋內敲開證明是啞彈",
     year: "1999",
     location: "美國・車庫工作台",
-    tarot: {
-      num: 11,
-      roman: "XI",
-      name: "正義",
-      prophecy: "「急於證明自己沒錯的人，總嫌真相來得太慢。」",
-    },
+    tarot: { prophecy: "「急於證明自己沒錯的人，總嫌真相來得太慢。」" },
     startNode: "ag_1",
     endingIds: ["E50", "E51", "E52"],
     nodes: {
@@ -1055,12 +1015,7 @@ const MAJOR_EXT_CASES = [
     title: "沒算進繩索延展的高空彈跳",
     year: "1997",
     location: "美國・維吉尼亞州鐵橋",
-    tarot: {
-      num: 12,
-      roman: "XII",
-      name: "倒吊人",
-      prophecy: "「親手打造的夢，最難容下別人的提醒。」",
-    },
+    tarot: { prophecy: "「親手打造的夢，最難容下別人的提醒。」" },
     startNode: "bs_1",
     endingIds: ["E53", "E54", "E55"],
     nodes: {
@@ -1098,12 +1053,7 @@ const MAJOR_EXT_CASES = [
     title: "沒背降落傘的跳傘攝影",
     year: "1988",
     location: "美國・北卡羅來納州上空",
-    tarot: {
-      num: 13,
-      roman: "XIII",
-      name: "死神",
-      prophecy: "「替別人留住光榮的人，總把自己放在最後。」",
-    },
+    tarot: { prophecy: "「替別人留住光榮的人，總把自己放在最後。」" },
     startNode: "pc_1",
     endingIds: ["E56", "E57", "E58"],
     nodes: {
@@ -1141,12 +1091,7 @@ const MAJOR_EXT_CASES = [
     title: "狂搖販賣機搶免費飲料",
     year: "1990s",
     location: "美國・宿舍走廊",
-    tarot: {
-      num: 15,
-      roman: "XV",
-      name: "惡魔",
-      prophecy: "「一點小小的不甘心，往往比大願望更有力氣。」",
-    },
+    tarot: { prophecy: "「一點小小的不甘心，往往比大願望更有力氣。」" },
     startNode: "vs_1",
     endingIds: ["E59", "E60", "E61"],
     nodes: {
@@ -1184,12 +1129,7 @@ const MAJOR_EXT_CASES = [
     title: "懸崖邊緣只顧看手機自拍",
     year: "2018",
     location: "海岸觀光懸崖",
-    tarot: {
-      num: 17,
-      roman: "XVII",
-      name: "星星",
-      prophecy: "「急著留住黃昏的人，很少真正看見它。」",
-    },
+    tarot: { prophecy: "「急著留住黃昏的人，很少真正看見它。」" },
     startNode: "cs_1",
     endingIds: ["E62", "E63", "E64"],
     nodes: {
@@ -1227,12 +1167,7 @@ const MAJOR_EXT_CASES = [
     title: "拆掉撐住天花板的最後承重柱",
     year: "1996",
     location: "東歐・廢棄工廠",
-    tarot: {
-      num: 20,
-      roman: "XX",
-      name: "審判",
-      prophecy: "「貪心從不說『夠了』，它只說『再一點』。」",
-    },
+    tarot: { prophecy: "「貪心從不說『夠了』，它只說『再一點』。」" },
     startNode: "lp_1",
     endingIds: ["E65", "E66", "E67"],
     nodes: {
@@ -1270,12 +1205,7 @@ const MAJOR_EXT_CASES = [
     title: "火箭推進雪佛蘭（JATO）",
     year: "1995",
     location: "美國・亞利桑那州沙漠公路",
-    tarot: {
-      num: 21,
-      roman: "XXI",
-      name: "世界",
-      prophecy: "「給野心一條夠長的路，它就不再問終點。」",
-    },
+    tarot: { prophecy: "「給野心一條夠長的路，它就不再問終點。」" },
     startNode: "jr_1",
     endingIds: ["E68", "E69", "E70"],
     nodes: {
@@ -1310,14 +1240,6 @@ const MAJOR_EXT_CASES = [
   },
 ];
 
-// 註冊擴充結局與案件至主資料庫，並綁定 TAROT_DECK / MAJOR_ARCANA
+// 註冊擴充結局與案件至主資料庫
 Object.assign(ENDINGS, MAJOR_EXT_ENDINGS);
 CASES.push(...MAJOR_EXT_CASES);
-
-MAJOR_EXT_CASES.forEach((c) => {
-  const num = c.tarot && typeof c.tarot.num === "number" ? c.tarot.num : -1;
-  const deckEntry = TAROT_DECK.find((entry) => entry.suit === "major" && entry.num === num);
-  if (deckEntry) deckEntry.caseId = c.id;
-  const majorEntry = MAJOR_ARCANA.find((entry) => entry.num === num);
-  if (majorEntry) majorEntry.caseId = c.id;
-});

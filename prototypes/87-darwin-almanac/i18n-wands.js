@@ -637,7 +637,7 @@
       en: {
         location: "USA · Suburban Backyard Lot",
         tarot: {
-          prophecy: "\"Boredom is the hardest-working teacher, though it never marks the homework.\"",
+          prophecy: "\"The moment patience runs out, we say we have waited long enough.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -697,7 +697,7 @@
       ja: {
         location: "アメリカ・郊外の空き地",
         tarot: {
-          prophecy: "「退屈は最も勤勉な教師だ。ただし、宿題の答え合わせはしない。」",
+          prophecy: "「辛抱が尽きたとき、人は決まって『もう十分待った』と言う。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
@@ -1129,7 +1129,7 @@
       en: {
         location: "Europe · Basement Storage Room",
         tarot: {
-          prophecy: "\"'It will only take a second' is the most repeated promise in the world.\"",
+          prophecy: "\"Alone down below long enough, even a shout from upstairs sounds like fate.\"",
           upright: "Prudent Escape",
           reversed: "Archived in Infamy"
         },
@@ -1189,7 +1189,7 @@
       ja: {
         location: "ヨーロッパ・地下倉庫",
         tarot: {
-          prophecy: "「『すぐ済む』とは、この世で最も繰り返された約束である。」",
+          prophecy: "「独りで下に長くいると、階上の催促さえ天の声に聞こえる。」",
           upright: "慎重な回避",
           reversed: "逆位置で名を残す"
         },
