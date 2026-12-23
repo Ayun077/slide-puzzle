@@ -27,7 +27,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・反作用力",
     title: "頭頂的迫擊砲",
-    outcome: "全場歡呼拍手中，你把點燃的煙火筒高舉頂在頭上擺出帥氣姿勢——半秒後發射藥引燃，巨大後座力直接向下轟擊。",
+    outcome: "他把煙火筒頂在頭上點火，六支手機都在拍。煙火真的往上飛了，往下的那股力氣，全部落在他頭上。當場死亡。",
     history: {
       year: "2015 年",
       location: "美國・國慶派對",
@@ -78,7 +78,7 @@ const WANDS_ENDINGS = {
     category: "honorable",
     orientationLabel: "逆位・蒸汽壓力",
     title: "一分鐘的廚房爆破",
-    outcome: "趕時間懶得開罐洗碗，你把整顆未開封的密封鋁罐直接塞進微波爐設兩分鐘——剛過 50 秒，爐門瞬間被內部蒸汽與電弧炸開。",
+    outcome: "他把整罐濃湯放進微波爐，站在旁邊等它叮。五十秒的時候，罐子先炸開，爐門跟著飛了出來。",
     history: {
       year: "2000–2018 年",
       location: "全球多起真實案例",
@@ -128,7 +128,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・火焰回溯",
     title: "油桶裡的逆火",
-    outcome: "木炭看似只剩一點點微弱紅星，你拿起割草機用的汽油桶直接往烤肉架傾倒——火焰順著汽油流瞬間竄回你手裡的油桶爆開。",
+    outcome: "他把整桶汽油拿過來，往炭上倒了一點點。火順著倒下來的汽油燒回桶子裡，整桶在他手上炸開。",
     history: {
       year: "每年夏秋多起真實案例",
       location: "歐美與亞洲露營烤肉區",
@@ -178,7 +178,7 @@ const WANDS_ENDINGS = {
     category: "honorable",
     orientationLabel: "逆位・延遲引爆",
     title: "走近檢查的那一秒",
-    outcome: "把乾冰和溫水鎖進兩公升厚寶特瓶後，等了五分鐘都沒有動靜。朋友笑你失敗了，你走上前伸手把鼓脹的瓶子撿起來搖兩下——就在掌心炸裂。",
+    outcome: "他把瓶蓋鎖緊，丟到空地上。等了五分鐘沒有動靜，朋友笑他漏氣了。他走過去撿起來，搖了一下，瓶子在他手裡炸開。",
     history: {
       year: "2000s–2014 年",
       location: "美國多起後院／空地案例",
@@ -228,7 +228,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・水電相連",
     title: "滑落浴缸的排插",
-    outcome: "工作群組正在狂傳急件、手機只剩 2%，你把延長線排插架在浴缸邊緣的小凳子上邊泡邊回——手一滑，連手機帶延長線一起栽進熱水裡。",
+    outcome: "他把延長線拉進浴室，放在凳子上，邊泡澡邊回訊息。線被扯了一下，排插跟著掉進水裡。他沒有回到下一則。",
     history: {
       year: "2014–2022 年",
       location: "歐美與亞洲多起真實案例",
@@ -278,7 +278,7 @@ const WANDS_ENDINGS = {
     category: "honorable",
     orientationLabel: "逆位・貼身倒數",
     title: "褲袋裡的延遲引信",
-    outcome: "點燃後等了 5 秒沒反應，大家正準備轉移陣地，你捨不得把這顆貴桑桑的大炮丟在地上，順手塞進牛仔褲右口袋繼續往前走——十秒後口袋炸開。",
+    outcome: "他捨不得那兩百塊，撿起煙火，塞進牛仔褲口袋就走。走了十秒，它在口袋裡響了。",
     history: {
       year: "2008 年",
       location: "美國跨年／國慶現場",
@@ -328,7 +328,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・電熱火花",
     title: "紅熱電熱絲的擁抱",
-    outcome: "只要再烤一分鐘油管通了就能準時上班！你把開到最強熱風的吹風機貼近滲著汽油的接頭——汽油氣息一吸進吹風機進氣口，整台車頭瞬間竄出火舌。",
+    outcome: "他把吹風機開到最大檔，對著滴汽油的接頭吹。沒有明火，可是吹風機裡面有燒紅的鐵絲。整個車頭一下子著了火。",
     history: {
       year: "2001 年冬季",
       location: "美國北部與加拿大寒流現場",
@@ -378,7 +378,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・密閉閃爆",
     title: "地下室裡的火球",
-    outcome: "儲藏室燈泡壞了又不想爬回二樓，你摸到口袋裡的打火機想說「就照三秒找一下白色油漆罐」——火光亮起的瞬間，整間密閉室的溶劑蒸氣同時爆燃。",
+    outcome: "他點起打火機，想看清楚罐子上的字，打算兩秒就吹熄。整間儲藏室都是松香水的味道，一下子全部著了火。他沒有走出來。",
     history: {
       year: "1999 年",
       location: "歐洲多起地下儲藏室事故",
@@ -428,7 +428,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・電流逆襲",
     title: "今天自己變成魚",
-    outcome: "天快亮了再不撈就沒時間賣早市！你穿著濕透的涼鞋直接踩進溪水按下開關——背包裡破皮的高壓導線瞬間接通溪水，雙腿當場麻痺倒進水裡。",
+    outcome: "他穿著涼鞋踩進溪裡，水才到腳踝。一群魚就在前面，他按了一下開關。電先經過他的腳，他倒進水裡，沒有再站起來。",
     history: {
       year: "多起真實案例（2005–2020）",
       location: "亞洲與東歐溪流池塘",
@@ -478,7 +478,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・車底烤爐",
     title: "零下二十度的營火",
-    outcome: "天黑氣溫直掉，你覺得等下去會凍死，在貨車油箱正下方用乾柴與紙板生起一小堆火想「稍微預熱一下」——火苗剛舔到油箱底部，整台車轟然炸成火球。",
+    outcome: "他撿了乾柴生火，手腳暖了，又把火移到油箱下面，想烤一下就好。火碰到油箱，整台車炸成一團火。",
     history: {
       year: "1998 年冬季",
       location: "俄羅斯／北美極寒地區",
@@ -528,7 +528,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・完美揮桿",
     title: "最後一洞的閃電",
-    outcome: "球友全躲進棚裡喊你快走，你偏要打完這洞贏下賭局。站在空曠果嶺高高舉起鈦合金一號木桿準備揮桿的瞬間，天空一道落雷筆直劈下。",
+    outcome: "他叫球友先走，說打完這桿就來。球桿舉到最高的時候，雷打了下來。球友在亭子裡都看到了。",
     history: {
       year: "1990s–2018 年",
       location: "美國與歐洲高爾夫球場",
@@ -578,7 +578,7 @@ const WANDS_ENDINGS = {
     category: "honorable",
     orientationLabel: "逆位・失速鐵馬",
     title: "沒有煞車的噴射單車",
-    outcome: "三位朋友拿著相機在路邊喝采，你跨上綁著雙瓦斯噴燈的登山車打開閥門點火。瞬間推力把單車衝破時速 70 公里，轉彎時原廠橡皮煞車直接燒成白煙。",
+    outcome: "他自己騎上去，打開總閥就點火，心想燒完就會停。單車衝下長坡，煞車磨到冒煙，燃料還沒有燒完。",
     history: {
       year: "2005 年",
       location: "歐洲鄉間道路",
