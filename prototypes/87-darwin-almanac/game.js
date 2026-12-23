@@ -4,10 +4,10 @@
 
 const STORAGE_KEY = "darwin_almanac_v1_unlocked";
 const PAGE_SIZE = 12; // 3×4 單頁不滾動牌冊
-// 猜題案件拿掉了收手路線，它的安全結局不再列入牌冊
+// 猜題與九種走法的案件拿掉了收手路線，它的安全結局不再列入牌冊
 const isListedEnding = (e) => {
   if (!e) return false;
-  if (e.category === "safe" && e.caseId && typeof getCaseById === "function" && isGuessCase(getCaseById(e.caseId))) return false;
+  if (e.category === "safe" && e.caseId && typeof getCaseById === "function" && (isGuessCase(getCaseById(e.caseId)) || isNineCase(e.caseId))) return false;
   return true;
 };
 
@@ -35,6 +35,7 @@ const state = {
   ninePath: [],
   nineResult: null, // { caseId, path }
   nineBest: {}, // { caseId: 0 | 1 | 2 }
+  uprights: new Set(), // 收到正位（走到活著的結局）的 caseId
   heldBack: [], // 舊玩法解鎖過、但新玩法還沒 2／2 的結局，先不顯示也不刪
 };
 
@@ -283,6 +284,42 @@ function saveNineBest() {
   } catch {
     // 忽略寫入失敗
   }
+}
+
+// 正逆位：一張牌兩面。正位＝走到活著的結局，逆位＝2／2（跟當年的得主走同一條路）
+const UPRIGHT_STORAGE_KEY = "darwin_almanac_v1_upright";
+
+function hasFaces(caseId) {
+  return isNineCase(caseId) && NINE_CASES[caseId].endings.flat().some((e) => e && e.alive);
+}
+
+function getFaces(caseId) {
+  return { upright: state.uprights.has(caseId), reversed: state.nineBest[caseId] === 2 };
+}
+
+function loadUprights() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(UPRIGHT_STORAGE_KEY) || "[]");
+    if (Array.isArray(arr)) state.uprights = new Set(arr);
+  } catch {
+    // 忽略讀取失敗
+  }
+}
+
+function saveUprights() {
+  try {
+    localStorage.setItem(UPRIGHT_STORAGE_KEY, JSON.stringify([...state.uprights]));
+  } catch {
+    // 忽略寫入失敗
+  }
+}
+
+// 左正位、右逆位兩張小牌；還沒收到的是牌背，底下寫怎麼拿，fresh 指這次剛收到的那面
+function facesHtml(caseId, fresh = "") {
+  const got = getFaces(caseId);
+  return [["upright", "正位", "活下來"], ["reversed", "逆位", "2／2"]]
+    .map(([key, name, how]) => `<div class="face-mini is-${key} ${got[key] ? "is-got" : ""} ${fresh === key ? "is-new" : ""}"><span class="face-art">${got[key] ? TarotArt.getCardArtSVG(caseId) : TarotArt.getCardBackSVG("")}</span><span class="face-name">${got[key] ? name : how}</span></div>`)
+    .join("");
 }
 
 const GUESS_STORAGE_KEY = "darwin_almanac_v1_guess";
@@ -703,10 +740,12 @@ function renderAlmanacBook() {
 
     const unlockedInCase = c.endingIds.filter((id) => state.unlocked.has(id)).length;
     const totalInCase = c.endingIds.length;
-    const isComplete = unlockedInCase === totalInCase;
+    const faces = hasFaces(c.id) ? getFaces(c.id) : null;
+    const isComplete = faces ? faces.upright && faces.reversed : unlockedInCase === totalInCase;
+    const isShown = faces ? faces.upright || faces.reversed : unlockedInCase > 0;
 
     const card = document.createElement("article");
-    card.className = `tarot-card ${unlockedInCase > 0 ? "is-flipped" : ""} ${isComplete ? "is-complete" : ""}`;
+    card.className = `tarot-card ${isShown ? "is-flipped" : ""} ${isComplete ? "is-complete" : ""} ${faces && faces.reversed ? "is-reversed" : ""}`;
     card.innerHTML = `
       <div class="tarot-card-3d">
         <div class="tarot-face tarot-back">
@@ -1163,6 +1202,12 @@ function showNineEnding(fresh = false) {
     state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
     saveNineBest();
   }
+  const faces = hasFaces(caseId);
+  const newUpright = faces && !won && Boolean(ending.alive) && !state.uprights.has(caseId);
+  if (newUpright) {
+    state.uprights.add(caseId);
+    saveUprights();
+  }
   const isNew = won && !state.unlocked.has(realId);
   if (isNew) {
     state.unlocked.add(realId);
@@ -1191,6 +1236,12 @@ function showNineEnding(fresh = false) {
   dom.syncBanner.className = `sync-banner sync-${won ? "match" : hits ? "safer" : "worse"}`;
   dom.syncLabel.textContent = `${hits}／2`;
   dom.syncNote.textContent = won ? closingLine(real) : NINE_NOTES[hits];
+  clearFaces();
+  if (faces) {
+    dom.syncBanner.classList.add("has-faces");
+    dom.syncBanner.insertAdjacentHTML("beforeend", facesHtml(caseId, newUpright ? "upright" : isNew ? "reversed" : ""));
+    if (newUpright || isNew) setTimeout(() => SoundFX.playCardFlip(), 650);
+  }
 
   if (won) {
     const { history } = real;
@@ -1208,6 +1259,11 @@ function showNineEnding(fresh = false) {
   dom.endingDossierCard.classList.add("is-stamping");
   dom.endingView.scrollTop = 0;
   switchView("ending");
+}
+
+function clearFaces() {
+  dom.syncBanner.classList.remove("has-faces");
+  dom.syncBanner.querySelectorAll(".face-mini").forEach((el) => el.remove());
 }
 
 // 「事件檔案」標題帶來源標籤；還沒查過來源的案子沿用「改編」
@@ -1251,6 +1307,7 @@ function showEnding(endingId) {
   if (!rawEnding) return;
   state.currentEndingId = endingId;
   state.nineResult = null;
+  clearFaces();
   setNineEndingUI(false);
 
   const isNew = !state.unlocked.has(endingId);
@@ -1382,6 +1439,7 @@ function renderAlmanacList() {
         <div>${guessResultHtml(caseObjScope.id)}</div>
       </div>
       <p style="color:var(--accent);font-family:var(--serif);margin:4px 0;">${caseObjScope.tarot.prophecy}</p>
+      ${hasFaces(caseObjScope.id) ? `<div class="face-row">${facesHtml(caseObjScope.id)}</div>` : ""}
       <div class="modal-case-actions">
         <button class="primary-btn" id="modalPlayCaseBtn" type="button">${uiText("playThisCase", "直接模擬此案 →")}</button>
       </div>
@@ -1555,6 +1613,8 @@ function bindEvents() {
     state.unlocked.clear();
     state.heldBack = [];
     state.nineBest = {};
+    state.uprights.clear();
+    saveUprights();
     saveNineBest();
     saveProgress();
     updateTopBadge();
@@ -1696,6 +1756,7 @@ function init() {
   normalizeCasesAndEndings();
   hydrateIcons();
   loadNineBest();
+  loadUprights();
   loadProgress();
   loadGuessBest();
   if (typeof SoundFX !== "undefined" && SoundFX.initBGM) {

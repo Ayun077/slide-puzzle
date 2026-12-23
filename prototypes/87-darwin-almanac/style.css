@@ -3077,3 +3077,27 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
   #endingView .history-box-head { position: relative; min-height: 36px; }
   #endingView .history-box-head::after { content: ""; position: absolute; inset: -6px 0 -2px; }
 }
+
+/* 2026-12-23 正逆位：一張牌兩面，左正位、右逆位；還沒收到的是暗牌背 */
+.face-mini { width: 50px; text-align: center; }
+.face-art { display: block; width: 50px; height: 66px; overflow: hidden; background: var(--wc-ink); border: 2px solid var(--wc-line); opacity: 0.38; }
+.face-art svg { display: block; width: 100%; height: 100%; }
+.face-mini.is-reversed .face-art { transform: rotate(180deg); }
+.face-mini.is-got .face-art { opacity: 1; background: var(--wc-paper); border-color: var(--accent); }
+.face-name { display: block; margin-top: 3px; font-family: var(--serif); font-size: 12px; line-height: 1.2; color: var(--text-muted); }
+.face-mini.is-got .face-name { color: var(--accent); }
+#endingView .sync-banner.has-faces { display: grid; grid-template-columns: 50px 1fr 50px; column-gap: 10px; align-items: center; }
+.has-faces .sync-label { grid-area: 1 / 2; align-self: end; }
+.has-faces .sync-note { grid-area: 2 / 2; align-self: start; text-align: center; }
+.has-faces .face-mini { grid-row: 1 / 3; }
+.has-faces .face-mini.is-upright { grid-column: 1; }
+.has-faces .face-mini.is-reversed { grid-column: 3; }
+.face-mini.is-new .face-art { animation: faceUp 0.7s ease-out 0.6s both; }
+.face-mini.is-new.is-reversed .face-art { animation-name: faceDown; }
+@keyframes faceUp { from { transform: rotateY(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 逆位：先看到正的，再整張倒過來 */
+@keyframes faceDown { 0% { transform: rotate(0deg); opacity: 0; } 25% { transform: rotate(0deg); opacity: 1; } 100% { transform: rotate(180deg); opacity: 1; } }
+.face-row { display: flex; justify-content: center; gap: 26px; margin: 10px 0 12px; }
+.tarot-card.is-reversed .tarot-front .tarot-art-box svg { transform: rotate(180deg); }
+@media (max-height: 760px) { .has-faces .face-mini, .has-faces .face-art { width: 42px; } .has-faces .face-art { height: 52px; } #endingView .sync-banner.has-faces { grid-template-columns: 42px 1fr 42px; } }
+@media (prefers-reduced-motion: reduce) { .face-mini.is-new .face-art { animation: none; } }
