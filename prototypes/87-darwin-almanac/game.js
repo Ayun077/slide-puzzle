@@ -102,6 +102,7 @@ const dom = {
   historyYear: document.getElementById("historyYear"),
   historyFact: document.getElementById("historyFact"),
   historyScience: document.getElementById("historyScience"),
+  cardMeaning: document.getElementById("cardMeaning"),
   endingShareBtn: document.getElementById("endingShareBtn"),
   endingUndoBtn: document.getElementById("endingUndoBtn"),
   endingRestartBtn: document.getElementById("endingRestartBtn"),
@@ -1212,6 +1213,7 @@ function showNineEnding(fresh = false) {
     dom.historyYear.textContent = history.location;
     dom.historyFact.textContent = history.fact;
     dom.historyScience.textContent = history.science;
+    dom.cardMeaning.innerHTML = meaningHtml(caseId);
   }
   dom.historyBox.open = false;
   renderHistoryHead();
@@ -1224,6 +1226,12 @@ function showNineEnding(fresh = false) {
   dom.endingDossierCard.classList.add("is-stamping");
   dom.endingView.scrollTop = 0;
   switchView("ending");
+}
+
+// 牌義小字：解開真相才看得到
+function meaningHtml(caseId) {
+  const text = cardMeaning(caseId);
+  return text ? `<b>${I18N.getTarotName(getCaseById(caseId).tarot)}</b>${text}` : "";
 }
 
 function clearFaces() {
@@ -1335,6 +1343,7 @@ function showEnding(endingId) {
   dom.historyYear.textContent = ending.history.location;
   dom.historyFact.textContent = ending.history.fact;
   dom.historyScience.textContent = ending.history.science;
+  dom.cardMeaning.innerHTML = meaningHtml(caseObj.id);
 
   if (dom.endingDossierCard) {
     dom.endingDossierCard.classList.remove("is-stamping");
@@ -1389,7 +1398,7 @@ function renderBigCard() {
   dom.bigCard.innerHTML = `
     <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
     <div class="big-art">${art}</div>
-    <ul class="big-records">${records}</ul>
+    <ul class="big-records">${records}${got.length && cardMeaning(id) ? `<li class="card-meaning">${meaningHtml(id)}</li>` : ""}</ul>
     <div class="big-text ${faces ? "has-faces" : ""}">
       ${faces ? facesHtml(id) : ""}
       <h2 id="almanacTitle">${I18N.getTarotName(arcana)}</h2>

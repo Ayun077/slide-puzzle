@@ -189,6 +189,7 @@
       line([[x + 8, y + 6], [x + w - 10, y + 5]], 1.2, PAPER) + line([[x + w * 0.5, y + 3], [x + w * 0.5, y + h - 3]], 1.2, INK);
   }
   function blankets(x, w = 66) {
+    if (kit.tall) return [0, 1, 2].map((i) => { const y = G - 9 * (i + 1), a = x - 6 + i * 2, b = a + w + 12 - i * 4; return `<path d="M${a + 3} ${y} L${b - 5} ${y} Q${b + 3} ${y + 4.5} ${b - 5} ${y + 9} L${a + 3} ${y + 9} Q${a - 3} ${y + 4.5} ${a + 3} ${y} Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.4"/><path d="M${a + 5} ${y + 4.5} L${b - 4} ${y + 4.5}" stroke="${INK}" stroke-width="1.2" stroke-dasharray="5 4"/>`; }).join("");
     let s = "";
     for (let i = 0; i < 3; i++) {
       const y = G - 9 * (i + 1);
@@ -314,6 +315,9 @@
 
   // ---- 直式牌面（160×200）----
   const CW = 160, CH = 200;
+  // 以地面為準縮小，讓高處的東西留在結局頁那條矮畫面裡
+  const shrink = (k, inner, x = 0) => `<g transform="translate(${x * (1 - k)} ${G * (1 - k)}) scale(${k})">${inner}</g>`;
+  const stars = (pts) => pts.map(([x, y]) => move("flicker", `<circle cx="${x}" cy="${y}" r="7" fill="${PAPER}"/>` + [0, 1, 2, 3].map((i) => { const a = (i * Math.PI) / 4, c = Math.cos(a) * 5, d = Math.sin(a) * 5; return line([[x - c, y - d], [x + c, y + d]], 1.8); }).join(""), x, y)).join("");
   const at = (x, y, k, inner) => `<g transform="translate(${x} ${y}) scale(${k})">${inner}</g>`;
   function rays(cx, cy, r1, r2, n, w = 2.4) {
     let s = "";
@@ -382,6 +386,9 @@
   }
 
   const SUN_X = { c04_train_chicken: 120, c05_shallow_dive: 160, c06_balcony_pool: 250, c07_septic_phone: 74, c09_stop_rolling_car: 120, c11_glacier_crevasse: 110, c15_scuba_tree: 220, s05_jet_intake_hat: 90, s10_woodchipper_bar: 90, s12_barrel_peek: 170, s13_umbrella_jump: 240, s20_balloon_wrist: 90, p07_roof_sofa: 90 };
+  // 第二題跟第一題構圖幾乎一樣的，把鏡頭拉近：[看向的 x, 倍率]
+  const CLOSE_UPS = { c11_glacier_crevasse: [190, 1.5], c01_zoo_fence: [228, 1.4], s14_nohands_moto: [225, 1.5], s17_centrifuge_lid: [185, 1.45], s10_woodchipper_bar: [200, 1.4], glass_window: [215, 1.6], w08_bbq_gasoline: [204, 1.4], w11_pocket_firework: [200, 1.35], s05_jet_intake_hat: [225, 1.4], w15_electric_fishing: [175, 1.4] };
+
   // tall：滿版用，不加框、上方多出一大片天空或牆面；畫面貼齊底部，高度不夠就裁掉天空
   function render(caseId, nodeId, opt = {}) {
     const fn = SCENES[`${caseId}:${nodeId}`];
@@ -391,6 +398,8 @@
     kit.tall = seed;
     kit.hasSun = false;
     let inner = fn();
+    const close = nodeId === "step2" && CLOSE_UPS[caseId];
+    if (close) inner = `<g transform="translate(${180 - close[0] * close[1]} ${G - G * close[1]}) scale(${close[1]})">${inner}</g>`;
     kit.tall = seed;
     // 原圖沒有太陽的戶外場景，天空拉高後補一顆，免得上半部空白
     if (!kit.hasSun) inner = inner.replace("<!--sun-->", sun(SUN_X[caseId] || 280, 2, 18));
@@ -406,7 +415,7 @@
     Object.assign(SCENES, scenes);
     Object.assign(CARDS, cards);
   }
-  const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, cardHatch, cardGround, POSES };
+  const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, shrink, stars, cardHatch, cardGround, POSES };
 
   global.WoodcutArt = { render, has, renderCard, inkify, register, kit };
 })(window);
