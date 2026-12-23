@@ -289,7 +289,7 @@ body {
 #introView { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #ede1c6; }
 /* 高手機：畫貼著黑底，空的留在上面；矮手機：從頭頂開始露，下面被黑底蓋住 */
 .cover-print { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: safe flex-end; }
-.cover-print::before { content: ""; flex: none; aspect-ratio: 3 / 4; background: url("./assets/darwin-poster.svg") 0 0 / 100% 100% no-repeat; }
+.cover-print::before { content: ""; flex: none; aspect-ratio: 3 / 4; background: url("./assets/darwin-poster.svg?v=2") 0 0 / 100% 100% no-repeat; }
 .intro-lang-bar { position: absolute; top: 6px; left: 8px; z-index: 1; }
 .intro-lang-bar .lang-switch { border: 0 !important; background: none; box-shadow: none; padding: 0; }
 .intro-lang-bar .lang-btn { min-width: 44px; min-height: 28px; background: none; font-family: var(--serif); font-size: 13px; color: #6b5c44; }
