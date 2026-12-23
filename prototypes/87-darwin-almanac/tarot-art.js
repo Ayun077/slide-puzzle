@@ -902,68 +902,15 @@ const TarotArt = (() => {
     return `<svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
   }
 
-  // === 牌冊「未裁的版」：還沒收到的牌是一塊墨塊，只刻了花色與點數 ===
-  const PAPER = "#ede1c6";
-  const INK = "#1b140e";
-  const PIPS = {
-    // 剛砍下來的木棍：斜放、頂端看得到切口。葉子畫大了疊起來會變成藤蔓
-    wands: `<g transform="rotate(24)"><path d="M-1.7 12.5-3.3-8.5Q-3.4-12.5 0-12.5 3.4-12.5 3.3-8.5L1.7 12.5Z" fill="${PAPER}"/><path d="M2-1.5 6.5-5 7.8-2.8 1.8 2.5ZM-2 3-6 .5-7 2.8-1.8 6.5Z" fill="${PAPER}"/><ellipse cy="-9.6" rx="1.7" ry="1.2" fill="${INK}"/></g>`,
-    cups: `<path d="M-7-9H7Q7 1 1.6 2.5V7H5.5V10H-5.5V7H-1.6V2.5Q-7 1-7-9Z" fill="${PAPER}"/>`,
-    swords: `<path d="M0-13 2.3-9V4H-2.3V-9Z" fill="${PAPER}"/><path d="M-6.5 5H6.5M0 5V12" stroke="${PAPER}" stroke-width="2.6"/>`,
-    pentacles: `<circle r="8.6" fill="${PAPER}"/><circle r="5.6" fill="none" stroke="${INK}" stroke-width="1.4"/><path d="M0-3.6 1 -1 3.6 0 1 1 0 3.6-1 1-3.6 0-1-1Z" fill="${INK}"/>`,
-  };
-  // 數字牌的點位（80×100 的格子）與大小
-  const PIP_SPOTS = [
-    [[40, 50]],
-    [[40, 28], [40, 72]],
-    [[40, 22], [40, 50], [40, 78]],
-    [[23, 28], [57, 28], [23, 72], [57, 72]],
-    [[23, 26], [57, 26], [40, 50], [23, 74], [57, 74]],
-    [[23, 22], [57, 22], [23, 50], [57, 50], [23, 78], [57, 78]],
-    [[23, 20], [57, 20], [40, 35], [23, 50], [57, 50], [23, 80], [57, 80]],
-    [[23, 20], [57, 20], [40, 35], [23, 50], [57, 50], [40, 65], [23, 80], [57, 80]],
-    [[23, 17], [57, 17], [23, 39], [57, 39], [40, 50], [23, 61], [57, 61], [23, 83], [57, 83]],
-    [[23, 17], [57, 17], [40, 28], [23, 39], [57, 39], [23, 61], [57, 61], [40, 72], [23, 83], [57, 83]],
-  ];
-  const PIP_SCALES = [2.7, 1.55, 1.2, 1.2, 1.1, 1.05, 0.95, 0.95, 0.82, 0.82];
-  // 侍者的羽毛軟帽、騎士的頭盔、皇后的珍珠冠、國王的十字王冠
-  const HEADGEAR = [
-    `<path d="M-10 .8Q-14-6-7.5-9.5 0-13 6.5-9 12.5-5 9.5 .8Z" fill="${PAPER}"/><path d="M-12.5 2.6H12.5V6.4H-12.5Z" fill="${PAPER}"/><path d="M5.5 .5Q5-10 14.5-17 17.5-7 8.5 .5Z" fill="${PAPER}" stroke="${INK}" stroke-width="1.5"/><path d="M7.5-1.5Q9-8 13.5-13" stroke="${INK}" stroke-width="1" fill="none"/>`,
-    `<path d="M-1.5-9Q-3-17.5 5-18.5 13.5-18.5 14.5-9 10-13.5 5.5-12.5 3-12 2.5-9Z" fill="${PAPER}"/><path d="M-9.5-3Q-9.5-11 0-11 9.5-11 9.5-3L8.5 3.5 0 8-8.5 3.5Z" fill="${PAPER}"/><path d="M-7.2-2.4H-1.2M1.2-2.4H7.2" stroke="${INK}" stroke-width="2.4"/><path d="M0 .5V8" stroke="${INK}" stroke-width="1.3"/><path d="M-5.6 1.6V3.6M-3 1.6V4.6M3 1.6V4.6M5.6 1.6V3.6" stroke="${INK}" stroke-width="1.2"/>`,
-    `<path d="M-11.5 1-14-6.5-8.6-3.5-7.5-11-3.2-4 0-13.5 3.2-4 7.5-11 8.6-3.5 14-6.5 11.5 1Z" fill="${PAPER}"/><circle cx="-14.5" cy="-8.5" r="1.9" fill="${PAPER}"/><circle cx="-7.5" cy="-13" r="1.9" fill="${PAPER}"/><circle cx="0" cy="-15.5" r="1.9" fill="${PAPER}"/><circle cx="7.5" cy="-13" r="1.9" fill="${PAPER}"/><circle cx="14.5" cy="-8.5" r="1.9" fill="${PAPER}"/><path d="M-11.5 2.6H11.5V6.4H-11.5Z" fill="${PAPER}"/>`,
-    `<path d="M-12 1Q-17.5-9-8-10-3-10.4 0-7.4 3-10.4 8-10 17.5-9 12 1Z" fill="${PAPER}"/><path d="M0-7V1M-7.5-8.5Q-10-3.5-6.5 1M7.5-8.5Q10-3.5 6.5 1" stroke="${INK}" stroke-width="1.5" fill="none"/><path d="M-1.2-18H1.2V-15.8H3.6V-13.4H1.2V-9H-1.2V-13.4H-3.6V-15.8H-1.2Z" fill="${PAPER}"/><path d="M-12 2.6H12V6.8H-12Z" fill="${PAPER}"/><path d="M0 3.2 2 4.7 0 6.2-2 4.7ZM-7 3.6 -5.6 4.7-7 5.8-8.4 4.7ZM7 3.6 8.4 4.7 7 5.8 5.6 4.7Z" fill="${INK}"/>`,
-  ];
-
-  // index 是這張牌在該花色裡的順序；rank 只有大阿爾克那會刻出來
-  // 牌冊裡還沒收到的牌：原版塔羅（萊德偉特 1910，公有領域）轉成的版畫
+  // index 是這張牌在該花色裡的順序
+  // 牌冊裡還沒收到的牌、牌底、跳牌、每日解牌：原版塔羅（萊德偉特 1910，公有領域）轉成的版畫
   // big：點開的大圖；格子用線條簡化過的小圖，大圖縮小會擠成一團
   function getOriginalArt(suit, index, big) {
     const no = suit === "major" ? String(index).padStart(2, "0") : `${suit}${String(index + 1).padStart(2, "0")}`;
     return `<img src="./assets/tarot/${big ? "" : "s"}${no}.webp" alt="" width="${big ? 640 : 200}" height="${big ? 800 : 250}" draggable="false">`;
   }
 
-  function getUncutBlockSVG(suit, index, rank) {
-    const cuts = Array.from({ length: 13 }, (_, i) => {
-      const y = 8 + i * 7;
-      const left = 6 + ((i * 7 + index * 5) % 6);
-      const right = 6 + ((i * 11 + index * 3) % 6);
-      return `M5 ${y}h${left}M${75 - right} ${y}h${right}`;
-    }).join("");
-    let inner;
-    if (!PIPS[suit]) {
-      const rays = Array.from({ length: 16 }, (_, k) => `<path d="M0-21V-${k % 2 ? 28 : 32}" transform="rotate(${k * 22.5})" stroke="${PAPER}" stroke-width="2.4"/>`).join("");
-      const size = rank.length > 4 ? 10 : rank.length > 2 ? 13 : 16;
-      inner = `<g transform="translate(40 50)">${rays}<circle r="17.5" fill="${PAPER}"/><text y="${size * 0.34}" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="${size}" fill="${INK}">${rank}</text></g>`;
-    } else if (index < 10) {
-      inner = PIP_SPOTS[index].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(${PIP_SCALES[index]})">${PIPS[suit]}</g>`).join("");
-    } else {
-      inner = `<g transform="translate(40 32) scale(1.25)">${HEADGEAR[index - 10]}</g><g transform="translate(40 66) scale(1.5)">${PIPS[suit]}</g>`;
-    }
-    return `<svg viewBox="0 0 80 100" aria-hidden="true"><rect width="80" height="100" fill="${INK}"/><path d="${cuts}" stroke="${PAPER}" stroke-width="1.3" opacity=".55"/>${inner}</svg>`;
-  }
-
   return {
-    getUncutBlockSVG,
     getOriginalArt,
     getCardBackSVG,
     getCardArtSVG,

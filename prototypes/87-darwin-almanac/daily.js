@@ -137,7 +137,7 @@ const Daily = (function () {
     const cards = reading.cards.map((c, i) => `
       <button type="button" class="rd-card ${i < turned ? "is-open" : ""} ${c[4] ? "is-reversed" : ""}" data-i="${i}" ${i < turned ? "disabled" : ""}>
         <i>${READING_SPOTS[i]}</i>
-        <span class="rd-flip"><span class="rd-back">${TarotArt.getCardBackSVG("")}</span><span class="rd-front">${TarotArt.getUncutBlockSVG(c[0], c[1], rankText(getSuitCards(c[0])[c[1]].roman, true))}</span></span>
+        <span class="rd-flip"><span class="rd-back">${TarotArt.getCardBackSVG("")}</span><span class="rd-front">${TarotArt.getOriginalArt(c[0], c[1])}</span></span>
         <b>${cardName(c)}</b>
         <em>${chosen ? c[3] : c[2]}</em>
       </button>`).join("");
