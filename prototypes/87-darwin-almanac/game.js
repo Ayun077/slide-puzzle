@@ -96,6 +96,7 @@ const dom = {
   syncLabel: document.getElementById("syncLabel"),
   syncNote: document.getElementById("syncNote"),
   endingOutcome: document.getElementById("endingOutcome"),
+  endingPicks: document.getElementById("endingPicks"),
   endingDossierCard: document.getElementById("endingDossierCard"),
   historyBox: document.getElementById("historyBox"),
   historyYear: document.getElementById("historyYear"),
@@ -1186,6 +1187,12 @@ function showNineEnding(fresh = false) {
   dom.endingStamp.textContent = won ? (legend ? "都市傳說" : real.category === "honorable" ? "榮譽提名" : "正式得主") : upright ? (survived ? goal.yes : goal.no) : "落選";
   dom.endingTitle.textContent = ending.title;
   dom.endingOutcome.textContent = ending.text;
+  // 列出玩家自己選的兩步；只列選了什麼，不標哪一步對
+  dom.endingPicks.replaceChildren(...path.map((p, i) => {
+    const li = document.createElement("li");
+    li.textContent = nine.steps[`step${i + 1}`].options[p];
+    return li;
+  }));
 
   // 底下那句話就是成績，只報總數、不說是哪一步；數字不另外寫
   dom.syncBanner.className = `sync-banner sync-${won || survived ? "match" : hits ? "safer" : "worse"}`;
@@ -1322,6 +1329,7 @@ function showEnding(endingId) {
   }
 
   dom.endingOutcome.textContent = ending.outcome;
+  dom.endingPicks.replaceChildren();
 
   renderHistoryHead();
   dom.historyYear.textContent = ending.history.location;
