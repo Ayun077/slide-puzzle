@@ -1,10 +1,10 @@
-// 三張牌一局（試玩）：桌上三張都解完才算一局，最後印成一張號外。網址帶 ?run=1 才會變成這個玩法，只有中文
+// 三張牌一局：桌上三張都解完才算一局，最後印成一張號外。只有中文；英日文還是一案一案玩
 // 一案最多兩步：逆位看猜中幾步，正位達成就是兩步
 const Run = (function () {
   const KEY = "darwin_almanac_v1_run";
   const BEST_KEY = "darwin_almanac_v1_run_best";
-  const on = new URLSearchParams(location.search).get("run") === "1";
-  const active = () => on && I18N.getLang() === "zh";
+  const TAUGHT_KEY = "darwin_almanac_v1_run_taught";
+  const active = () => I18N.getLang() === "zh";
   const view = document.getElementById("editionView");
   const homeLabel = () => dom.endingHomeBtn;
   let plainHome = null; // 結局頁主按鈕原本的字
@@ -38,7 +38,7 @@ const Run = (function () {
   }
   // 抽三張的時候：還有沒玩完的一局就接著玩
   function restore() {
-    if (!active() || !run || finished()) return false;
+    if (!active() || !run || finished() || new URLSearchParams(location.search).get("try")) return false;
     sync();
     return true;
   }
@@ -46,6 +46,57 @@ const Run = (function () {
     if (!active()) return;
     run = { ids: [...state.drawnCaseIds], faces: { ...state.drawFaces }, done: [], bottom: null };
     save();
+  }
+
+  // 第一張解開以前都可以重抽，也可能跳牌
+  const fresh = () => !active() || !run || !run.done.length;
+  function redraw() {
+    if (active() && run && !run.done.length) run = null;
+  }
+  // 掉出來的牌換進桌上
+  function replace(i, id, face) {
+    if (!active() || !run) return;
+    run.ids[i] = id;
+    run.faces[id] = face;
+    save();
+  }
+  // 三張都解完、號外還沒看：回到桌面時先看號外
+  function showPending() {
+    if (!active() || !run || !finished() || run.seen) return false;
+    showEdition();
+    return true;
+  }
+  const over = () => active() && Boolean(run) && finished();
+  function wipe() {
+    run = null;
+    [KEY, BEST_KEY, TAUGHT_KEY].forEach((k) => localStorage.removeItem(k));
+  }
+
+  // ---- 教學：第一次遇到才教，一個示範動畫加一句話 ----
+  const LESSONS = {
+    turn: () => ({
+      art: `<i class="demo-turn">${TarotArt.getCardArtSVG(state.selectedDrawCaseId)}</i><b class="demo-face"><u>逆位</u><u>正位</u></b>`,
+      title: "轉牌",
+      text: "逆位，猜當年那兩步。\n正位，想辦法讓他沒事。",
+    }),
+    bottom: () => ({
+      art: `<i class="demo-bottom">${`<s>${TarotArt.getCardBackSVG("")}</s>`.repeat(2)}<s>${blockArt(run.bottom.id)}</s></i>`,
+      title: "牌底",
+      text: "兩步全中，可以偷看最底下那張，\n拿它換掉桌上一張。",
+    }),
+  };
+  function teach(key, still) {
+    const taught = (localStorage.getItem(TAUGHT_KEY) || "").split(",");
+    if (taught.includes(key)) return;
+    setTimeout(() => {
+      if (state.activeView !== "home" || !still()) return;
+      try {
+        localStorage.setItem(TAUGHT_KEY, [...taught, key].join(","));
+      } catch {
+        // 忽略寫入失敗
+      }
+      Lore.openSlip({ ...LESSONS[key](), action: "知道了", go: () => {} });
+    }, 1000);
   }
 
   // ---- 桌面 ----
@@ -58,6 +109,7 @@ const Run = (function () {
     const yes = active() && Boolean(run);
     dom.homeView.classList.toggle("is-run", yes);
     bottomBtn.classList.toggle("hidden", !yes || !run.bottom);
+    dom.homeView.classList.toggle("is-started", yes && run.done.length > 0);
     if (!yes) return;
     [...dom.drawFan.children].forEach((card, i) => {
       const d = run.done.find((x) => x.id === state.drawnCaseIds[i]);
@@ -66,7 +118,10 @@ const Run = (function () {
       card.insertAdjacentHTML("beforeend", `<span class="run-stamp ed-dots" role="img" aria-label="${d.score}／2">${dots(d.score)}</span>`);
     });
     dom.drawPrompt.textContent = !last() ? "三張都要解開" : run.bottom ? "全中，可以看牌底" : canTurn() ? `還有${"零一兩"[3 - run.done.length]}張` : "沒中，下一張不能轉";
-    if (run.bottom) bottomBtn.innerHTML = `${blockArt(run.bottom.id)}<span>牌底</span>`;
+    if (run.bottom) {
+      bottomBtn.innerHTML = `${blockArt(run.bottom.id)}<span>牌底</span>`;
+      teach("bottom", () => run && run.bottom);
+    }
   }
 
   function blockArt(id) {
@@ -102,7 +157,9 @@ const Run = (function () {
     if (!active() || !run || played(id)) return;
     dom.prophecyBadges.innerHTML = canTurn() && hasFaces(id) ? `<button type="button" class="run-turn">${TarotArt.icon("sync")}轉牌</button>` : `<span class="run-lock">不能轉</span>`;
     const btn = dom.prophecyBadges.querySelector("button");
-    if (btn) btn.addEventListener("click", () => turn(id));
+    if (!btn) return;
+    btn.addEventListener("click", () => turn(id));
+    teach("turn", () => state.selectedDrawCaseId === id);
   }
   function turn(id) {
     const face = state.drawFaces[id] === "reversed" ? "upright" : "reversed";
@@ -178,11 +235,13 @@ const Run = (function () {
     const rest = run.done.filter((d) => d !== lead);
     return `<div class="edition"><header><b>達爾文號外</b><span>${day}　最佳 ${best()}／6</span></header>
       <div class="ed-lead"><span class="ed-art">${art(lead)}</span>${seal()}</div>
-      <h2>${lead.title}</h2><small>${place(lead)}・${lead.stamp}</small><p class="ed-text">${lead.text}</p>
+      <h2>${lead.title}</h2><small>${place(lead)}・${lead.stamp}</small><p class="ed-text">${lead.text || ""}</p>
       <div class="ed-cols">${rest.map((d) => `<article><span class="ed-art">${art(d)}</span><h3>${d.title}</h3><small>${place(d).split("・").pop()}・${d.stamp.replace("正式", "")}</small></article>`).join("")}</div></div>`;
   }
   function showEdition() {
     const now = new Date();
+    run.seen = true;
+    save();
     SoundFX.playStamp(total() >= 4 ? "winner" : "honorable");
     view.innerHTML = `
       ${frontPage(`${now.getMonth() + 1} 月 ${now.getDate()} 日`)}
@@ -209,9 +268,10 @@ const Run = (function () {
     if (el.dataset.act === "again") {
       renderHome(true);
       playDeal();
+      Lore.maybeJump();
     } else if (el.dataset.act === "almanac") renderAlmanacBook();
     else Daily.shareOut(shareText(), el.querySelector("b"));
   });
 
-  return { active, adopt, begin, next, paintEnding, paintHome, paintProphecy, played, record, restore, shareText };
+  return { active, adopt, begin, fresh, next, over, redraw, replace, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, shareText };
 })();
