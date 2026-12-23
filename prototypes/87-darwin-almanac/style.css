@@ -1870,39 +1870,40 @@ html, body { overflow-x: hidden; }
 .woodcut-stage { display: none; position: absolute; inset: 0; background: #ede1c6; }
 .woodcut-stage svg { display: block; width: 100%; height: 100%; }
 .stage-frame.has-woodcut .woodcut-stage { display: block; }
-/* 版畫微動（2026-12-23）：一格一格跳，像翻版畫；結局不動，事情已經定了 */
-:is(.woodcut-stage, .big-art) .mv { animation: 3s steps(3) infinite alternate; }
+/* 版畫微動（2026-12-23）：連續動，不用 steps()，跳格會被看成卡頓；轉圈和雨雪等速、首尾相接，其他來回慢進慢出。結局不動，事情已經定了 */
+:is(.woodcut-stage, .big-art) .mv { animation: 3s ease-in-out infinite alternate; }
+:is(.woodcut-stage, .big-art) :is(.mv-beams, .mv-crank, .mv-clock, .mv-rain, .mv-snow, .mv-gust) { animation-timing-function: linear; }
 :is(.woodcut-stage, .big-art) .mv-sway { animation-name: mvSway; animation-duration: 1.5s; }
 :is(.woodcut-stage, .big-art) .mv-wave { animation-name: mvWave; animation-duration: 0.7s; }
 :is(.woodcut-stage, .big-art) .mv-flail { animation-name: mvWave; animation-duration: 0.35s; }
-:is(.woodcut-stage, .big-art) .mv-drift { animation-name: mvDrift; animation-duration: 12s; animation-timing-function: steps(24); }
-:is(.woodcut-stage, .big-art) .mv-beams { animation-name: mvBeams; animation-duration: 2.4s; animation-timing-function: steps(6); animation-direction: normal; }
-:is(.woodcut-stage, .big-art) .mv-swing { animation-name: mvSwing; animation-duration: 2.2s; animation-timing-function: steps(8); }
-:is(.woodcut-stage, .big-art) .mv-gust { animation-name: mvGust; animation-duration: 1.6s; animation-timing-function: steps(8); animation-direction: normal; }
-:is(.woodcut-stage, .big-art) .mv-waves { animation-name: mvWaves; animation-duration: 1.6s; animation-timing-function: steps(5); }
-:is(.woodcut-stage, .big-art) .mv-bob { animation-name: mvBob; animation-duration: 1.8s; animation-timing-function: steps(5); }
+:is(.woodcut-stage, .big-art) .mv-drift { animation-name: mvDrift; animation-duration: 12s; }
+:is(.woodcut-stage, .big-art) .mv-beams { animation-name: mvBeams; animation-duration: 6s; animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-swing { animation-name: mvSwing; animation-duration: 2.2s; }
+:is(.woodcut-stage, .big-art) .mv-gust { animation-name: mvGust; animation-duration: 1.6s; animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-waves { animation-name: mvWaves; animation-duration: 1.6s; }
+:is(.woodcut-stage, .big-art) .mv-bob { animation-name: mvBob; animation-duration: 1.8s; }
 :is(.woodcut-stage, .big-art) .mv-float { animation-name: mvBob; animation-duration: 1.4s; }
-:is(.woodcut-stage, .big-art) .mv-rain { animation-name: mvRain; animation-duration: 0.36s; animation-direction: normal; }
-:is(.woodcut-stage, .big-art) .mv-snow { animation-name: mvSnow; animation-duration: 2.4s; animation-timing-function: steps(8); }
+:is(.woodcut-stage, .big-art) .mv-rain { animation-name: mvRain; animation-duration: 0.45s; animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-snow { animation-name: mvSnow; animation-duration: 18s; animation-direction: normal; }
 :is(.woodcut-stage, .big-art) .mv-flicker { animation-name: mvFlicker; animation-duration: 0.4s; }
-:is(.woodcut-stage, .big-art) .mv-rise { animation-name: mvRise; animation-duration: 1.4s; animation-timing-function: steps(5); }
+:is(.woodcut-stage, .big-art) .mv-rise { animation-name: mvRise; animation-duration: 1.4s; }
 :is(.woodcut-stage, .big-art) .mv-wiggle { animation-name: mvWave; animation-duration: 0.8s; }
 :is(.woodcut-stage, .big-art) .mv-breathe { animation-name: mvBreathe; animation-duration: 1.6s; }
-:is(.woodcut-stage, .big-art) .mv-flap { animation-name: mvFlap; animation-duration: 0.9s; animation-timing-function: steps(4); }
-:is(.woodcut-stage, .big-art) .mv-curtain { animation-name: mvCurtain; animation-duration: 2.6s; animation-timing-function: steps(6); }
-:is(.woodcut-stage, .big-art) .mv-clock { animation-name: mvCrank; animation-duration: 24s; animation-timing-function: steps(24); animation-direction: normal; }
-:is(.woodcut-stage, .big-art) .mv-crank { animation-name: mvCrank; animation-duration: 1s; animation-timing-function: steps(8); animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-flap { animation-name: mvFlap; animation-duration: 0.9s; }
+:is(.woodcut-stage, .big-art) .mv-curtain { animation-name: mvCurtain; animation-duration: 2.6s; }
+:is(.woodcut-stage, .big-art) .mv-clock { animation-name: mvCrank; animation-duration: 24s; animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-crank { animation-name: mvCrank; animation-duration: 1s; animation-direction: normal; }
 @keyframes mvCurtain { from { transform: scaleX(0.94); } to { transform: scaleX(1.06); } }
 @keyframes mvSway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
 @keyframes mvWave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 @keyframes mvDrift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
 @keyframes mvBeams { to { transform: rotate(18deg); } }
 @keyframes mvSwing { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
-@keyframes mvGust { from { transform: translateX(-12px); opacity: 1; } 75% { opacity: 1; } to { transform: translateX(22px); opacity: 0; } }
+@keyframes mvGust { from { transform: translateX(-12px); opacity: 0; } 20% { opacity: 1; } 70% { opacity: 1; } to { transform: translateX(22px); opacity: 0; } }
 @keyframes mvWaves { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
 @keyframes mvBob { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
-@keyframes mvRain { from { transform: translate(3px, -7px); } to { transform: translate(-3px, 7px); } }
-@keyframes mvSnow { from { transform: translate(-4px, -4px); } to { transform: translate(4px, 4px); } }
+@keyframes mvRain { to { transform: translate(-17px, 26px); } }
+@keyframes mvSnow { to { transform: translateY(360px); } }
 @keyframes mvFlicker { from { transform: scale(0.94, 0.9); } to { transform: scale(1.04, 1.1); } }
 @keyframes mvRise { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
 @keyframes mvBreathe { from { transform: none; } to { transform: scaleY(1.035); } }
@@ -2389,14 +2390,17 @@ body {
 .ending-sheet .sync-banner:has(.sync-label:empty):has(.sync-note:empty):not(.has-faces) { display: none; }
 .ending-sheet .sync-label { color: #1b140e !important; }
 .ending-sheet .sync-label:empty { display: none !important; }
-.ending-sheet .sync-note { color: #5b4a37; font-size: 15px; }
+.ending-sheet .sync-note { color: #1b140e; font-size: 15px; font-weight: 600; line-height: 1.6; }
 .ending-sheet .tally { border-color: #1b140e; }
 .ending-sheet .tally.is-hit { background: #1b140e; }
 .ending-sheet .tally.is-hit::after { border-color: var(--wc-paper); }
 .ending-sheet .tally.is-miss { border-color: var(--wc-vermilion); }
 .ending-sheet .tally.is-miss::before, .ending-sheet .tally.is-miss::after { background: var(--wc-vermilion); }
-.ending-sheet .has-faces .sync-note { grid-area: 1 / 2 / 3; align-self: center; }
-.ending-sheet .face-name, .ending-sheet .face-mini.is-got .face-name { color: #5b4a37; }
+.ending-sheet .has-faces .sync-note { grid-area: 1 / 2 / 3; align-self: center; text-align: center; }
+/* 右邊留跟小牌一樣寬的空欄，結語才會在紙的正中間 */
+#endingView .ending-sheet .sync-banner.has-faces { grid-template-columns: 50px 1fr 50px; column-gap: 8px; }
+@media (max-height: 760px) { #endingView .ending-sheet .sync-banner.has-faces { grid-template-columns: 42px 1fr 42px; } }
+.ending-sheet .face-name, .ending-sheet .face-mini.is-got .face-name { color: #1b140e; }
 .ending-sheet .face-art { border-color: #1b140e; }
 .ending-sheet .face-mini.is-got .face-art { border-color: var(--wc-vermilion); }
 #endingView .history-box { margin: 8px 0 0; padding: 0; border-top: 1px solid #1b140e !important; }
@@ -2541,3 +2545,9 @@ html:is([lang="en"], [lang="ja"]) .big-play { letter-spacing: 0.05em; text-inden
 .is-daily #restartCaseBtn, .is-daily .ending-sub-actions { display: none; }
 #endingView:is(.is-daily *) #endingHomeBtn { min-height: 44px; border: 0 !important; background: none; box-shadow: none; color: #c9bda3; font-size: 15px; }
 #endingView:is(.is-daily *) #endingHomeBtn::before, #endingView:is(.is-daily *) #endingHomeBtn::after { display: none; }
+
+/* 牌義小字：接在史料後面，前面掛牌名 */
+.card-meaning { margin-top: 8px; padding-top: 8px; border-top: 1px solid currentColor; font-size: 14px; line-height: 1.65; }
+.card-meaning:empty { display: none; }
+.card-meaning b { margin-right: 8px; color: var(--wc-vermilion); }
+@media (max-height: 600px) { .ending-sheet .sync-note { font-size: 13.5px; line-height: 1.45; } #endingView .ending-sheet .sync-banner.has-faces { grid-template-columns: 32px 1fr 32px; } }

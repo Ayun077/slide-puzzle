@@ -36,6 +36,8 @@
     let s = "";
     for (let i = 0; i < n; i++) { const x = (i * 73) % 350 + 8, y = (i * 41) % 100 + 12; s += line([[x, y], [x - 6, y + 14]], 1.3); }
     if (K.tall) for (let i = 0; i < n * 3; i++) { const x = (i * 73) % 350 + 8, y = K.SKY + ((i * 41) % 225); s += line([[x, y], [x - 7, y + 17]], 1.7); }
+    // 滿版時整齊排列，落一格剛好接回自己，才不會一跳一跳
+    if (K.tall) { s = ""; for (let y = K.SKY - 26, j = 0; y < 126; y += 26, j++) for (let x = (j % 2) * 17; x < W + 34; x += 34) s += line([[x, y], [x - 9, y + 14]], 1.7); }
     return move("rain", s);
   }
 
@@ -206,7 +208,7 @@
 
     "c04_train_chicken:step1": () => skyHatch(8, 100) + moon(300, 40) + rails() + person(40, "phone", { ground: 138 }) + person(72, "urge", { ground: 138 }) + person(112, "stand", { ground: 138 }) + [0, 1, 2].map((i) => rect(138 + i * 10, 126, 6, 13)).join(""),
     "c04_train_chicken:step2": () => skyHatch(8, 100) + (K.tall ? moon(100, 40) : "") + poly([[222, 112], [120, 84], [120, 138]], PAPER) + rails() + train(214) + person(44, "urge", { ground: 138 }) + person(136, "stand", { ground: 138 }),
-    "c04_train_chicken:end": () => skyHatch(8, 100) + rails() + train(130) + burst(118, 88, 36, 18, 11, PAPER, 0.2) + rot(-118, 84, 52, person(84, "fly", { ground: 80 })) + person(36, "panic", { ground: 138 }),
+    "c04_train_chicken:end": () => skyHatch(8, 100) + (K.tall ? moon(240, 40) : "") + rails() + train(130) + burst(118, 88, 36, 18, 11, PAPER, 0.2) + rot(-118, 84, 52, person(84, "fly", { ground: 80 })) + person(36, "panic", { ground: 138 }),
 
     "c05_shallow_dive:step1": () => falls() + mini(124, 120, 0.72, "urge") + mini(152, 124, 0.72, "stand") + mini(178, 126, 0.72, "stand") + (K.tall ? "" : circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2)),
     "c05_shallow_dive:step2": () => falls() + mini(94, 52, 0.62, "stand") + mini(178, 126, 0.66, "phone") + mini(204, 126, 0.66, "phone") + mini(230, 126, 0.66, "phone") + (K.tall ? "" : circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2)),

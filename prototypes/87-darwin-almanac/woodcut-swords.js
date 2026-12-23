@@ -104,8 +104,8 @@ const leaner = (x, y, far = false) => {
 
   const S = {
     "s01_gun_hammer:step1": () => night() + ground() + car(18) + person(138, "stand") + at(186, G - 8, 1, gun(0, -2, 0.9)) + tire(280, G, 15),
-    "s01_gun_hammer:step2": () => night(60) + ground() + person(150, "work") + tire(214, G, 24) + at(0, 0, 1, gun(182, 104, 0.95, 4)) + person(300, "phone", { flip: true }),
-    "s01_gun_hammer:end": () => night(60) + ground() + tire(214, G, 24) + person(142, "panic") + burst(166, 96, 24, 12, 10, PAPER) + gun(190, 100, 0.9, 4) + person(304, "panic"),
+    "s01_gun_hammer:step2": () => night(60) + ground() + person(150, "work") + tire(214, G, 24) + at(0, 0, 1, gun(182, 104, 0.95, 4)) + K.car(6),
+    "s01_gun_hammer:end": () => night(60) + ground() + tire(214, G, 24) + person(142, "panic") + burst(166, 96, 24, 12, 10, PAPER) + gun(190, 100, 0.9, 4) + K.car(6),
 
     "s02_mower_hedge:step1": () => skyHatch() + sun(170, 36, 14) + ground() + house(22) + person(124, "stand") + mower(166, G - 7, 0.9) + hedge(238, 112, 82),
     "s02_mower_hedge:step2": () => skyHatch() + sun(60, 38, 16) + ground() + hedge(228, 124, 84) + person(112, "push") + person(196, "push", { flip: true }) + mower(154, 100, 0.9, -6),
@@ -127,9 +127,9 @@ const leaner = (x, y, far = false) => {
     "s06_saw_own_branch:step2": () => skyHatch() + sun(322, 34, 13) + ground() + oak() + bough() + kerf(122) + chainsaw(154, 64) + person(316, "urge", { flip: true }),
     "s06_saw_own_branch:end": () => skyHatch() + sun(322, 34, 13) + ground() + oak(true) + at(34, 40, 1, rot(16, 190, 72, bough().replace(/M88 62/, "M112 63").replace("L88 82 Z", "L112 81 Z"))) + person(206, "fly", { ground: 96 }) + chainsaw(162, 52, -40),
 
-    "s09_train_surfing:step1": () => night(50) + rails() + train(110) + rect(206, 56, 12, 80, PAPER) + [66, 78, 90, 102, 114].map((y) => line([[207, y], [217, y]], 2.4)).join("") + line([[207, 56], [207, 134]], 2) + line([[217, 56], [217, 134]], 2) + mini(44, 138, 0.95, "phone") + mini(82, 138, 0.95, "stand"),
-    "s09_train_surfing:step2": () => night(300) + rails() + overpass(14, 34, 0.7) + train(116) + mini(190, 58, 0.72, "stand") + mini(268, 58, 0.72, "phone", { flip: true }) + swoosh([[206, 24, 26], [214, 34, 18], [136, 40, 20]]),
-    "s09_train_surfing:end": () => night(300) + rails() + train(60) + overpass(108, 40, 1) + burst(152, 34, 26, 13, 10, PAPER) + rot(80, 184, 34, mini(184, 56, 0.72, "fly")) + mini(282, 58, 0.72, "panic") + droppedPhone(222, 20, 30),
+    "s09_train_surfing:step1": () => night(50) + K.stars([[96, -8], [132, 22], [176, -14], [214, 14], [150, -52], [226, -60], [94, -92], [190, -112], [262, -132], [120, -160]]) + rails() + train(110) + rect(206, 56, 12, 80, PAPER) + [66, 78, 90, 102, 114].map((y) => line([[207, y], [217, y]], 2.4)).join("") + line([[207, 56], [207, 134]], 2) + line([[217, 56], [217, 134]], 2) + mini(44, 138, 0.95, "phone") + mini(82, 138, 0.95, "stand"),
+    "s09_train_surfing:step2": () => night(300) + K.stars([[96, -8], [132, 22], [176, -14], [214, 14], [150, -52], [226, -60], [94, -92], [190, -112], [262, -132], [120, -160]]) + rails() + overpass(14, 34, 0.7) + train(116) + mini(190, 58, 0.72, "stand") + mini(268, 58, 0.72, "phone", { flip: true }) + swoosh([[206, 24, 26], [214, 34, 18], [136, 40, 20]]),
+    "s09_train_surfing:end": () => night(300) + K.stars([[96, -8], [132, 22], [176, -14], [214, 14], [150, -52], [226, -60], [94, -92], [190, -112], [262, -132], [120, -160]]) + rails() + train(60) + overpass(108, 40, 1) + burst(152, 34, 26, 13, 10, PAPER) + rot(80, 184, 34, mini(184, 56, 0.72, "fly")) + mini(282, 58, 0.72, "panic") + droppedPhone(222, 20, 30),
 
     "s10_woodchipper_bar:step1": () => skyHatch() + pines([300, 322, 342], G, 40) + ground() + chipper() + log(190, 90, 8) + person(104, "stand") + person(44, "urge"),
     "s10_woodchipper_bar:step2": () => skyHatch() + pines([320, 342], G, 40) + ground() + chipper() + log(200, 92, 8) + person(112, "stand") + person(44, "urge"),

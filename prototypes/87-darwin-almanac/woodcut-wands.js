@@ -66,7 +66,8 @@
   // ---- 貨車 ----
   const truck = (x, gy = G) => rect(x, gy - 66, 96, 52) + [14, 32, 50, 68, 84].map((d) => line([[x + d, gy - 60], [x + d, gy - 20]], 1.5, PAPER)).join("") + path(`M${x + 100} ${gy - 14} L${x + 100} ${gy - 52} L${x + 122} ${gy - 52} L${x + 136} ${gy - 32} L${x + 140} ${gy - 14} Z`) + poly([[x + 107, gy - 46], [x + 119, gy - 46], [x + 128, gy - 32], [x + 107, gy - 32]], PAPER) + rect(x - 2, gy - 17, 140, 5) + rect(x + 46, gy - 18, 28, 12, RED, 2) +
     [20, 120].map((d) => circ(x + d, gy - 9, 11, INK) + `<circle cx="${x + d}" cy="${gy - 9}" r="11" fill="none" stroke="${PAPER}" stroke-width="1.5"/>` + circ(x + d, gy - 9, 4, PAPER)).join("");
-  const snow = () => move("snow", [...Array(26)].map((_, i) => circ((i * 67) % 340 + 10, (i * 43) % 100 + 14, 1.9, PAPER, 1)).join("") + (K.tall ? [...Array(46)].map((_, i) => circ((i * 67) % 340 + 10, K.SKY + ((i * 89) % 211), 2.6, PAPER, 1.2)).join("") : ""), 0, 0);
+  // 兩份一樣的雪上下接著，往下落一整份就回到原樣
+  const snow = () => move("snow", K.tall ? [0, -360].map((d) => [...Array(70)].map((_, i) => circ((i * 67) % 340 + 10, K.SKY + d + ((i * 89) % 360), 2.4, PAPER, 1.2)).join("")).join("") : [...Array(26)].map((_, i) => circ((i * 67) % 340 + 10, (i * 43) % 100 + 14, 1.9, PAPER, 1)).join(""), 0, 0);
   const wood = (x) => line([[x - 14, G - 3], [x + 14, G - 9]], 5) + line([[x - 14, G - 9], [x + 14, G - 3]], 5);
 
   // ---- 高爾夫 ----
