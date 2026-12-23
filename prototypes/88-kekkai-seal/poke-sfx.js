@@ -105,7 +105,7 @@
     { no: 9, name: '硬槌脆敲', f: 330, q: 0.045, drop: 0.12, air: 0.3, shell: 0.6, soft: 0.0016, wet: 0.2 },
     { no: 10, name: '裂了縫的老木魚', f: 250, q: 0.05, drop: 0.12, air: 1.1, shell: 0.35, soft: 0.003, wet: 0.25 }
   ];
-  const KNOCK_PICK = 1; // 用第幾種（從 0 算）
+  const KNOCK_PICK = 2; // 用第幾種（從 0 算）；開發者選 7 號
   /** 雜訊推一個共鳴腔，得到有音高感的氣聲／木殼聲 */
   function ringNoise(n, sr, f, tau, len) {
     const d = Math.exp(-1 / (tau * sr));
