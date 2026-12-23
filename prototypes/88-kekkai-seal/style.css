@@ -80,12 +80,7 @@ body.purified-mode .altar-backdrop {
   height: 460px;
   transform: translate(-50%, -50%);
   color: var(--compass-color);
-  animation: compassSpin 95s linear infinite;
-}
-
-@keyframes compassSpin {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to { transform: translate(-50%, -50%) rotate(360deg); }
+  opacity: 0.45;
 }
 
 .ambient-canvas {
@@ -2962,13 +2957,6 @@ body { --thread: var(--vermilion); }
 .board-washi-fiber { opacity: 1; }
 .washi-fiber-stroke { fill: none; stroke: #8a7350; stroke-width: 0.8; stroke-linecap: round; }
 .washi-fiber-dot { fill: #8a7350; opacity: 0.35; }
-.board-brush-frame {
-  fill: none;
-  stroke: #2a2219;
-  stroke-width: 3.2;
-  stroke-linejoin: round;
-  opacity: 0.85;
-}
 .board-wrap .board-svg { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); }
 
 /* 格子本身透明（保留點擊），顏色交給墨染層 */
@@ -3147,18 +3135,18 @@ body { --thread: var(--vermilion); }
 .app-shell.purified .kekkai-line.rope-fude-pool { fill: var(--gold); }
 
 /* 藍染和紙：靛藍紙、淡金格線，外圍黑漆托盤 */
-[data-board="ai"] .board-washi-sheet { fill: url(#washiTone); stroke: rgba(233, 196, 106, 0.3); }
+[data-board="ai"] .board-washi-sheet { fill: url(#washiTone); stroke: none; }
 [data-board="ai"] .washi-tone-c { stop-color: #314772; }
 [data-board="ai"] .washi-tone-e { stop-color: #1b2843; }
 [data-board="ai"] .washi-fiber-stroke { stroke: #b9c7e2; }
 [data-board="ai"] .washi-fiber-dot { fill: #b9c7e2; opacity: 0.25; }
-[data-board="ai"] .board-washi-fiber { opacity: 0.45; }
+[data-board="ai"] .board-washi-fiber { opacity: 0.1; }
 [data-board="ai"] .board-ink-grid line { stroke: rgba(233, 196, 106, 0.22); }
-[data-board="ai"] .board-brush-frame { stroke: rgba(233, 196, 106, 0.7); stroke-width: 2.4; }
 [data-board="ai"] .ink-wash.seal { fill: rgba(205, 60, 70, 0.26); }
 [data-board="ai"] .app-shell.purified .ink-wash.seal { fill: rgba(233, 196, 106, 0.3); }
-[data-board="ai"] .ink-wash.safe { fill: rgba(140, 180, 230, 0.12); }
-[data-board="ai"] .safe-ensou { stroke: #9fc3ea; }
+/* 不圈的格子往後退、記號變亮，一眼看出哪些已經排除 */
+[data-board="ai"] .ink-wash.safe { fill: rgba(9, 14, 28, 0.4); }
+[data-board="ai"] .safe-ensou { stroke: #cfe2ff; stroke-width: 2.8; opacity: 1; }
 [data-board="ai"] .yokai-frame-unsealed { stroke: rgba(233, 196, 106, 0.5); }
 [data-board="ai"] .ink-ripple { stroke: #e9d7a8; }
 [data-board="ai"] .board-wrap {
@@ -3168,7 +3156,8 @@ body { --thread: var(--vermilion); }
   box-shadow: inset 0 0 0 1px rgba(233, 196, 106, 0.18), inset 0 0 0 5px #0a0807, inset 0 0 0 6px rgba(233, 196, 106, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.7);
 }
 [data-board="ai"] .tap-legend .brush-mark.mark-seal { background: rgba(205, 60, 70, 0.55); box-shadow: 0 0 0 1px rgba(255, 200, 200, 0.45); }
-[data-board="ai"] .tap-legend .brush-mark.mark-safe { border-color: #9fc3ea; }
+[data-board="ai"] .tap-legend .brush-mark.mark-safe { border-color: #cfe2ff; }
+.tap-legend.is-learned { visibility: hidden; }
 
 /* =========================================================
    2026-12-06：首頁 A 案「墨丸當家」
