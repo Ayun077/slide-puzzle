@@ -746,7 +746,7 @@ const GOALS = L([
   { id: 'rich', text: '決戰那天，現金至少 7', check: s => s.m.g >= 7 },
   { id: 'clients', text: '決戰那天，保戶至少 8 位', check: s => s.m.c >= 8 },
   { id: 'calm', text: '決戰那天，勇者出動量不超過 3', check: s => s.m.t <= 3 },
-  { id: 'clauses', instant: true, text: '學會 2 條條款，或蓋 3 次藍章', check: s => s.learned.size >= 2 || s.clauseUsedTotal >= 3 },
+  { id: 'clauses', instant: true, text: '學會 2 條條款，或蓋 1 次藍章', check: s => s.learned.size >= 2 || s.clauseUsedTotal >= 1 },
   { id: 'frauds', instant: true, text: '識破至少 2 件無保單理賠', check: s => s.fraudsCaught >= 2 },
   { id: 'orders', instant: true, text: '達成至少 2 週的魔王指令', check: s => s.directivesDone >= 2 },
   { id: 'quiet', text: '整局的突襲理賠不超過 4 件', check: s => s.raidsSeen <= 4 },
