@@ -31,10 +31,10 @@ const EVENTS = [
 
   { id: 'reporter', who: 'reporter', nodes: {
     start: { mood: 'smug', text: '「我是《魔界日報》的記者。聽說貴公司常常拒賠？能發表一下看法嗎？」',
-      left: { label: '無可奉告', fx: { c: -1 }, after: '記者在筆記本上寫了很大的「無可奉告」，還畫了底線。', next: 'bad' },
+      left: { label: '無可奉告', stamp: 'deny', fx: { c: -1 }, after: '記者在筆記本上寫了很大的「無可奉告」，還畫了底線。', next: 'bad' },
       right: { label: '我們很照顧魔物', fx: { g: -1 }, after: '記者點點頭，倒掛在天花板上寫筆記。臨走前，記者要了一筆車馬費。', next: 'good' } },
     good: { mood: 'nervous', text: '「報導刊出了：〈理賠窗口的溫柔〉。不過有讀者投書問：『那為什麼我被拒賠？』」',
-      left: { label: '不回應', fx: { c: -1 }, after: '報導效應還在，投保的魔物多了幾位。投書越來越多，有幾位魔物退保了。', next: null },
+      left: { label: '不回應', stamp: 'deny', fx: { c: -1 }, after: '報導效應還在，投保的魔物多了幾位。投書越來越多，有幾位魔物退保了。', next: null },
       right: { label: '公開道歉並補賠', fx: { g: -2, c: 2 }, after: '頭版標題：〈保險公司認錯了！〉。魔物們排隊來投保。', next: null } },
     bad: { mood: 'smug', text: '「報導刊出了：〈保險公司的冷血窗口〉，配圖是你的大頭照。」',
       left: { label: '告報社', fx: { g: -1 }, after: '官司打輸了，報社還加印了一萬份。', next: null },
@@ -46,7 +46,7 @@ const EVENTS = [
       left: { label: '所以呢？', fx: { t: 1 }, after: '轉生勇者推了推眼鏡：「所以我很懂你們的痛。」他回去跟隊友抱怨保險公司態度很差。', next: 'pitch' },
       right: { label: '請坐請坐', fx: { g: -1 }, after: '轉生勇者熟練地遞出名片，名片上印著另一個世界的公司名稱。（你泡了公司最貴的茶）', next: 'pitch' } },
     pitch: { mood: 'happy', text: '「我不想打魔王了。能讓我在這裡上班嗎？我很會推銷保單。」',
-      left: { label: '勇者不能錄用', fx: { t: 1 }, after: '轉生勇者垂頭喪氣地回去打魔物，下手特別重。', next: null },
+      left: { label: '勇者不能錄用', stamp: 'deny', fx: { t: 1 }, after: '轉生勇者垂頭喪氣地回去打魔物，下手特別重。', next: null },
       right: { label: '錄用', fx: { g: -2, c: -1, t: -1 }, set: 'isekaiHired', after: '轉生勇者換上了公司制服。勇者小隊少了一個人，魔物們則嚇得退了幾張保單。', next: 'sales' } },
     sales: { mood: 'proud', text: '「報告！我一天賣出了 15 張保單。客戶是……冒險者公會的勇者們。」',
       left: { label: '退掉！我們只保魔物', fx: { g: -1 }, after: '轉生勇者把保單一張一張撕掉，邊撕邊哭。退費手續費公司出。', next: null },
@@ -55,7 +55,7 @@ const EVENTS = [
 
   { id: 'tour', who: 'tour', nodes: {
     start: { mood: 'happy', text: '「我們想辦『地城一日遊』，帶人類觀光客參觀魔物的日常。保險公司能幫忙協調嗎？」',
-      left: { label: '太危險了', fx: { c: 1, t: 1 }, after: '旅行社改辦「遠眺魔王城一日遊」，用望遠鏡看。觀光客回去到處說魔王城的弱點。魔物們倒是鬆了一口氣。', next: null },
+      left: { label: '太危險了', stamp: 'deny', fx: { c: 1, t: 1 }, after: '旅行社改辦「遠眺魔王城一日遊」，用望遠鏡看。觀光客回去到處說魔王城的弱點。魔物們倒是鬆了一口氣。', next: null },
       right: { label: '試試看', fx: { g: 1, t: 1 }, after: '第一團觀光客出發了，每人都簽了切結書。團員裡混了幾個便服勇者。', next: 'day' } },
     day: { mood: 'nervous', text: '「觀光客把史萊姆當成可愛的寵物，一直摸。史萊姆們有點困擾，但也有點開心。」',
       left: { label: '停辦', fx: { g: -1 }, after: '你賠了旅行社一筆違約金。史萊姆們有點失落，在門口等了一整天。', next: null },
@@ -73,7 +73,7 @@ const EVENTS = [
 
   { id: 'heroMom', who: 'heroMom', nodes: {
     start: { mood: 'sad', text: '「我兒子是勇者阿爾文。他每天在外面打打殺殺……能不能幫他保個險？媽媽很擔心。」',
-      left: { label: '我們只保魔物', fx: { t: 1 }, after: '勇者的媽媽留下一盒自己烤的餅乾，說「那請你們手下留情」。勇者聽說媽媽被拒絕，有點生氣。', next: null },
+      left: { label: '我們只保魔物', stamp: 'deny', fx: { t: 1 }, after: '勇者的媽媽留下一盒自己烤的餅乾，說「那請你們手下留情」。勇者聽說媽媽被拒絕，有點生氣。', next: null },
       right: { label: '好的，媽媽', fx: { g: 1, c: -1 }, set: 'momClient', after: '勇者的媽媽付了一年保費，附上一張紙條：「請多照顧我兒子」。', next: 'call' } },
     call: { who: 'hero', mood: 'shock', text: '「你們……幫我媽保了險？她每天寫信叫我『不要讓保險公司為難』。」',
       left: { label: '我們只是做生意', fx: { c: -1, t: -1 }, after: '勇者這週出任務時，特別小心不打壞東西。但魔物們聽說你跟勇者攀關係，有點不高興。', next: null },
@@ -91,7 +91,7 @@ const EVENTS = [
 
   { id: 'festival', who: 'mayor', nodes: {
     start: { mood: 'happy', text: '「新手村要辦『勇者祭』，想請貴公司贊助一個攤位。」',
-      left: { label: '不贊助', fx: { t: 1 }, after: '村長很失望，改請哥布林酒館贊助。（哥布林酒館答應了）勇者祭改成了「打魔物祭」。', next: null },
+      left: { label: '不贊助', stamp: 'deny', fx: { t: 1 }, after: '村長很失望，改請哥布林酒館贊助。（哥布林酒館答應了）勇者祭改成了「打魔物祭」。', next: null },
       right: { label: '贊助「開寶箱」攤位', fx: { g: -1, t: -1 }, after: '攤位招牌寫著：「開寶箱，抽好禮」。', next: 'booth' } },
     booth: { who: 'mimic', mood: 'proud', text: '「攤位大受歡迎！我自願當道具……今天被打開了 300 次。」',
       left: { label: '這是志工服務', fx: { c: -1 }, after: '寶箱怪工會發表聲明：「志工不是免費勞工」。', next: null },
@@ -121,7 +121,7 @@ const EVENTS = [
 
   { id: 'bard', who: 'bard', nodes: {
     start: { mood: 'happy', text: '「我想寫一首勇者打倒魔王的英雄歌。可以採訪一下魔物保險公司嗎？」',
-      left: { label: '不接受採訪', fx: { t: 1 }, after: '詩人寫了一首〈沉默的保險公司〉。很難聽。勇者們聽了這首歌，更討厭保險公司了。', next: null },
+      left: { label: '不接受採訪', stamp: 'deny', fx: { t: 1 }, after: '詩人寫了一首〈沉默的保險公司〉。很難聽。勇者們聽了這首歌，更討厭保險公司了。', next: null },
       right: { label: '請他喝酒，說說魔物的辛酸', fx: { g: -1, t: -1 }, after: '你請詩人喝了一整晚。詩人聽著聽著，在筆記本上滴了好幾滴眼淚。', next: 'song' } },
     song: { mood: 'proud', text: '「新歌〈寶箱怪的眼淚〉在酒館爆紅了！冒險者們聽了都說，以後開寶箱要溫柔一點。」',
       left: { label: '要求版稅', fx: { g: 1, t: 1 }, after: '詩人不情願地付了。新歌被改名成〈某保險公司很貪財〉。', next: null },
@@ -130,10 +130,10 @@ const EVENTS = [
 
   { id: 'merchant', who: 'merchant', nodes: {
     start: { mood: 'nervous', text: '「我負責幫地城的寶箱補貨。最近勇者太多，補都補不完。想跟貴公司談個合作。」',
-      left: { label: '沒興趣', fx: { t: 1 }, after: '商人扛著一袋藥草走了，袋子上寫著「掉落物」。商人轉頭把地城地圖賣給了勇者。', next: null },
+      left: { label: '沒興趣', stamp: 'deny', fx: { t: 1 }, after: '商人扛著一袋藥草走了，袋子上寫著「掉落物」。商人轉頭把地城地圖賣給了勇者。', next: null },
       right: { label: '什麼合作？', fx: { g: -1 }, after: '商人壓低聲音，從懷裡拿出一疊傳單。（先收了一筆諮詢費）', next: 'ad' } },
     ad: { mood: 'smug', text: '「寶箱裡改放貴公司的傳單。勇者一打開寶箱，就會看到你們的廣告。」',
-      left: { label: '太缺德了', fx: { c: -1 }, after: '商人聳聳肩，改放自己的傳單。商人改放自己的傳單：「魔物互助會，理賠比較快」。', next: null },
+      left: { label: '太缺德了', stamp: 'deny', fx: { c: -1 }, after: '商人聳聳肩，改放自己的傳單。商人改放自己的傳單：「魔物互助會，理賠比較快」。', next: null },
       right: { label: '好主意', fx: { g: 1, c: 1, t: 1 }, after: '勇者們打開寶箱，只看到一張保險傳單，氣得把寶箱也砸了。', next: null } }
   } },
 
@@ -146,7 +146,7 @@ const EVENTS = [
   // ---------- 擴充魔界大小事（10 條） ----------
   { id: 'slimeIpo', who: 'accountant', nodes: {
     start: { mood: 'proud', text: '「史萊姆一家提議把公司『股份分裂化』上市上櫃，讓全魔界都能買我們的股票。」',
-      left: { label: '太冒險了', fx: { c: -1 }, after: '會計骷髏收起簡報，史萊姆們失望地合體回原本大小。', next: null },
+      left: { label: '太冒險了', stamp: 'deny', fx: { c: -1 }, after: '會計骷髏收起簡報，史萊姆們失望地合體回原本大小。', next: null },
       right: { label: '籌備上市！', fx: { g: -1, c: 1 }, after: '你和會計連夜寫了公開說明書，史萊姆負責蓋黏黏的騎縫章。', next: 'bell' } },
     bell: { who: 'slime', mood: 'happy', text: '「上市鐘準備好了！只要我們正式敲鐘，公司就會變成全魔界第一家上市保險公司！」',
       left: { label: '還是先穩健經營', fx: { g: 1, c: -1 }, after: '你退還了認購金，史萊姆小股東們有點失落。', next: null },
@@ -158,7 +158,7 @@ const EVENTS = [
       left: { label: '拒繳，去找魔王談', fx: { t: 1 }, after: '村長氣呼呼地回村，把懸賞單的獎金提高了一點。', next: null },
       right: { label: '繳錢買耳塞送村民', fx: { g: -1, t: -1 }, after: '新手村這幾天睡得特別香，勇者都睡過頭了。', next: 'gift' } },
     gift: { who: 'mayor', mood: 'happy', text: '「耳塞好評如潮！村民問能不能再贊助一批『防打呼眼罩』？」',
-      left: { label: '我們不是百貨公司', fx: { t: 1 }, after: '村長嘆了口氣：「好吧，那勇者們準時起床囉。」', next: null },
+      left: { label: '我們不是百貨公司', stamp: 'deny', fx: { t: 1 }, after: '村長嘆了口氣：「好吧，那勇者們準時起床囉。」', next: null },
       right: { label: '贊助！順便印廣告', fx: { g: -1, t: -1, c: 1 }, after: '眼罩上印滿了魔物保險的標誌，意外很有宣傳效果。', next: null } }
   } },
 
@@ -167,7 +167,7 @@ const EVENTS = [
       left: { label: '大蒜麵包很好吃啊', fx: { c: -1 }, after: '吸血鬼伯爵經過餐廳門口直接暈倒，氣得退保。', next: 'garlicWar' },
       right: { label: '追加伙食費', fx: { g: -1, c: 1 }, after: '餐廳端出炭烤龍息牛排，魔物們為了蹭飯紛紛續保。', next: null } },
     garlicWar: { who: 'vampire', mood: 'angry', text: '「員工餐廳的大蒜味飄到理賠窗口了！立刻停賣，否則我號召不死族抗議！」',
-      left: { label: '餐廳歸廚師管', fx: { c: -2 }, after: '不死族在窗口外舉牌抗議，臭氣與怨氣沖天。', next: null },
+      left: { label: '餐廳歸廚師管', stamp: 'deny', fx: { c: -2 }, after: '不死族在窗口外舉牌抗議，臭氣與怨氣沖天。', next: null },
       right: { label: '加裝抽油煙機', fx: { g: -2, t: -1 }, after: '抽油煙機把蒜味全排向城外，順便燻走了兩個潛行的盜賊。', next: null } }
   } },
 
@@ -176,13 +176,13 @@ const EVENTS = [
       left: { label: '發律師函警告', fx: { g: -1, t: 1 }, after: '詩人把律師函當成演出海報貼在門口，票房翻倍。', next: null },
       right: { label: '買票去現場自嘲', fx: { g: -1, c: 1 }, after: '你上台講了三個史萊姆詐保笑話，全場笑翻。', next: 'encore' } },
     encore: { who: 'bard', mood: 'happy', text: '「觀眾愛死你的冷面笑話了！要不要合辦一場『魔物防詐宣導巡演』？」',
-      left: { label: '我還要上班', fx: { c: -1 }, after: '詩人遺憾地抱著魯特琴走了。', next: null },
+      left: { label: '我還要上班', stamp: 'deny', fx: { c: -1 }, after: '詩人遺憾地抱著魯特琴走了。', next: null },
       right: { label: '合辦巡演！', fx: { g: -1, c: 1, t: -1 }, after: '巡演大成功，魔物們學乖了，勇者也在台下聽得入迷。', next: null } }
   } },
 
   { id: 'merchantFake', who: 'merchant', nodes: {
     start: { mood: 'smug', text: '「我進了一批『厚紙板假寶箱』，成本只要原價一成！買去擺地城，勇者絕對看不出來！」',
-      left: { label: '太敷衍了，不買', fx: { c: -1 }, after: '商人嘀咕著：「真寶箱怪工會才不想你們省錢呢。」', next: null },
+      left: { label: '太敷衍了，不買', stamp: 'deny', fx: { c: -1 }, after: '商人嘀咕著：「真寶箱怪工會才不想你們省錢呢。」', next: null },
       right: { label: '買一批試試', fx: { g: 1, t: -1 }, after: '勇者砍開十個紙箱全是空的，懷疑人生地回村了。', next: 'rain' } },
     rain: { who: 'merchant', mood: 'nervous', text: '「糟糕……地城太潮濕，那批紙板寶箱全部軟掉塌下來了。要補貨木頭的嗎？」',
       left: { label: '自己吞下去', fx: { c: -1 }, after: '魔物們看著滿地濕紙板，覺得公司越來越寒酸。', next: null },
@@ -209,7 +209,7 @@ const EVENTS = [
 
   { id: 'kingSleep', who: 'king', nodes: {
     start: { mood: 'sleepy', text: '「本王批公文批到失眠了。保險公司有沒有賣『一夜好眠險』？」',
-      left: { label: '本公司沒這險種', fx: { g: -1 }, after: '魔王揉著太陽穴：「連這點創意都沒有。」隔天扣了你一點現金。', next: null },
+      left: { label: '本公司沒這險種', stamp: 'deny', fx: { g: -1 }, after: '魔王揉著太陽穴：「連這點創意都沒有。」隔天扣了你一點現金。', next: null },
       right: { label: '立刻特調熱牛奶保單', fx: { g: -1, c: 1 }, after: '魔王喝完熱牛奶罕見地睡了八小時，隔天精神百倍地替公司背書。', next: 'dream' } },
     dream: { who: 'king', mood: 'proud', text: '「本王夢到勇者還沒走到城門就迷路了。把這份好兆頭印成文宣發下去。」',
       left: { label: '印黑白傳單省錢', fx: { c: 1, t: 1 }, after: '魔物士氣上升，但勇者拿到傳單氣得加緊練等。', next: null },
@@ -221,7 +221,7 @@ const EVENTS = [
 const RARE_EVENTS = [
   { id: 'rare_loan', cond: 'lowG', who: 'imp', noVerify: true, mood: 'smug',
     text: '「聽說金庫快見底了？我們『魔界地下錢莊』提供無抵押救急金 3 G！利息……第 2 週結算時再算。」',
-    left: { label: '寧可吃土也不借', fx: { c: -1 }, after: '小惡魔嘖了一聲收起契約。消息傳開，有位魔物擔心公司倒閉先退保了。' },
+    left: { label: '寧可吃土也不借', stamp: 'deny', fx: { c: -1 }, after: '小惡魔嘖了一聲收起契約。消息傳開，有位魔物擔心公司倒閉先退保了。' },
     right: { label: '簽下緊急借款！', fx: { g: 3, t: 1 }, set: 'loanShark', after: '金庫瞬間回血！但小惡魔笑得令人發毛：「第 2 週結算時若還不出 5 G，這間公司就歸我們囉。」' } },
 
   { id: 'rare_sellDesk', cond: 'lowG', who: 'king', noVerify: true, mood: 'stern',
@@ -256,17 +256,17 @@ const RARE_EVENTS = [
 
   { id: 'rare_lawyer', cond: 'clauses3', who: 'mimicUnion', noVerify: true, mood: 'angry',
     text: '「你手上的免責條款越來越多，字還印得比螞蟻小！工會要求重印大字版合約！」',
-    left: { label: '白紙黑字，恕不重印', fx: { c: -1, g: 1 }, after: '省下了印刷費，但寶箱怪們開始互相提醒簽約要帶放大鏡。' },
+    left: { label: '白紙黑字，恕不重印', stamp: 'deny', fx: { c: -1, g: 1 }, after: '省下了印刷費，但寶箱怪們開始互相提醒簽約要帶放大鏡。' },
     right: { label: '重印大字版＋附贈茶水', fx: { g: -1, c: 2 }, after: '工會大讚你童叟無欺，立刻拉了兩位新魔物來簽約。' } },
 
   { id: 'rare_boycott', cond: 'denyMany', who: 'mimicUnion', noVerify: true, mood: 'angry',
     text: '「連拒這麼多單！魔物們在窗口外拉布條抗議『黑心保險』！」',
-    left: { label: '硬撐不理，照章辦事', fx: { c: -2, t: 1 }, after: '抗議登上《魔界日報》，兩位保戶憤而退保、勇者也趁亂看笑話。' },
+    left: { label: '硬撐不理，照章辦事', stamp: 'deny', fx: { c: -2, t: 1 }, after: '抗議登上《魔界日報》，兩位保戶憤而退保、勇者也趁亂看笑話。' },
     right: { label: '發慰問金平息眾怒', fx: { g: -2, c: 1 }, after: '撒錢發點心才把群眾勸散，金庫痛失一筆。' } },
 
   { id: 'rare_grudge', cond: 'denySame', who: 'dragon', noVerify: true, mood: 'angry',
     text: '「你已經連續拒我兩次了！今天不給個交代，我就拆了你的招牌！」',
-    left: { label: '請保全架出去', fx: { c: -1, t: 2 }, after: '大吵一架驚動整條街！保戶心寒退保，勇者循著火藥味逼近。' },
+    left: { label: '請保全架出去', stamp: 'deny', fx: { c: -1, t: 2 }, after: '大吵一架驚動整條街！保戶心寒退保，勇者循著火藥味逼近。' },
     right: { label: '賠禮道歉＋補貼', fx: { g: -2 }, after: '掏出賠禮才把對方安撫下來，好險招牌保住了。' } }
 ];
 
