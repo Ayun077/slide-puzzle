@@ -1424,7 +1424,7 @@ function renderAlmanacList() {
           <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catLabel}</span>
         </div>
         <h4>${uiText("lockedEnding", "？？？尚未解鎖")}</h4>
-        ${isGuessCase(rawCase) ? "" : `<div class="almanac-hint">${uiText("clue", "探索線索：")}${typeof I18N !== "undefined" ? I18N.getHint(key, ending.hint) : ending.hint}</div>`}
+        ${isGuessCase(rawCase) || isNineCase(rawCase.id) ? "" : `<div class="almanac-hint">${uiText("clue", "探索線索：")}${typeof I18N !== "undefined" ? I18N.getHint(key, ending.hint) : ending.hint}</div>`}
       `;
     }
 

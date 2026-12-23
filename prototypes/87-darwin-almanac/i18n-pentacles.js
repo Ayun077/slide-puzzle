@@ -367,124 +367,124 @@
         }
       }
     },
-    "p04_car_jack": {
+    "p20_tailor_coat": {
       en: {
-        location: "Home · Driveway",
+        location: "Europe · A Square at Dawn",
         tarot: {
-          prophecy: "\"Luck that has worked a few times likes to call itself experience.\"",
+          prophecy: "\"The work of many years is the hardest thing to place in other hands.\"",
           upright: "Prudent Survival",
-          reversed: "Single-Arm Support"
+          reversed: "Labor of Love"
         },
         nodes: {
           step1: {
-            title: "Driveway with Half a Front End Jacked Up",
-            desc: "You need to fix an oil leak fast. Your friend checks his watch and urges you to crawl under without jack stands.",
-            caption: "Sloped driveway · Sedan held up by a single scissor jack",
+            title: "The Coat That Becomes a Parachute",
+            desc: "You are a tailor. After a year and a half you have sewn a coat that turns into a parachute. The police will let you drop a dummy from the tower. You arrive already wearing the coat, and a friend says: 'Use the dummy. You'll have other chances.'",
+            caption: "Below the tower · Reporters waiting for the test",
             choices: [
-              "Not risking it—borrow two jack stands",
-              "Check the jack point and slide under"
+              "Listen to your friend and let the dummy go first",
+              "A dummy looks like a trick; it only counts if I wear it"
             ]
           },
           step2: {
-            title: "The Last Rusted Bolt",
-            desc: "You slide under the car and lock the wrench on a rusted bolt—it takes your whole body to budge it. One more heave should break it free.",
-            caption: "Under the car · Wrench locked on a rusted bolt",
+            title: "The First-Floor Railing",
+            desc: "You stand at the first-floor railing, fifty-seven meters up. Thirty people wait below and the camera is rolling. Your friend says: 'Wait for the wind to drop. Or at least tie on a rope.'",
+            caption: "First floor of the tower · The camera is rolling",
             choices: [
-              "Slide out to borrow jack stands; no finishing today",
-              "One more pull and it's loose; heave on it"
+              "Listen to your friend and wait out the wind",
+              "Toss a scrap of paper to read the wind, then jump"
             ]
           }
         },
         endings: {
-          "#206": {
-            title: "Took the Extra Trip to Borrow Solid Jack Stands and Wheel Chocks Before Crawling Under",
-            outcome: "You plant your friend on the brake pedal and jog over to the neighbor's for two solid jack stands: 'My ribcage isn't rated for a skinny scissor screw.' Twenty extra minutes saved your entire torso.",
+          "#239": {
+            title: "The Dummy Went First",
+            outcome: "The dummy drops straight down and leaves a dent in the ground. You look at it for a long time, then take the stairs.",
             sync: {
               label: "Historical Divergence: Safe Exit",
-              note: "Refused to rely on a single emergency trunk jack and added proper jack stands before working."
+              note: "Took his friend's advice and used a dummy."
             },
-            fact: "Refused to rely on a single emergency trunk jack and added proper jack stands before working.",
-            science: "A trunk jack is designed solely for an emergency tire change—never for resting your chest beneath a ton and a half of steel."
+            fact: "Took his friend's advice and used a dummy.",
+            science: "A dummy exists so that someone else can go first."
           },
-          "#207": {
-            title: "Heard Metal Twisting as Your Shoulders Entered and Rolled Clear Outside the Tires",
-            outcome: "The instant the jack crunches sideways on the asphalt, you abandon the wrench and kick yourself out past the front tire like a sliding base-runner. One second later, the chassis pancakes your toolbox.",
+          "#240": {
+            title: "Out of Film",
+            outcome: "You wait two hours. The reporters leave and the cameraman runs out of film. You wear the coat home. It is very warm.",
             sync: {
               label: "Historical Divergence: Safe Exit",
-              note: "Heard the jack base tilting with a scrape, immediately aborted the repair, and scrambled clear."
+              note: "Took his friend's advice and waited for the wind."
             },
-            fact: "Heard the jack base tilting with a scrape, immediately aborted the repair, and scrambled clear.",
-            science: "Without a second solid support stand, a tilting jack usually gives you about half a second of warning."
+            fact: "Took his friend's advice and waited for the wind.",
+            science: "Folded up, the coat was only a little thicker than ordinary clothes."
           },
-          "#208": {
-            title: "Crawled Under a Car Held Only by a Trunk Jack Without Stands and Was Crushed",
-            outcome: "To silence an undercarriage rattle, you crank up the front end with the flimsy scissor jack from the trunk and crawl right under to torque the bolt. As you pull, the body shudders, the narrow jack folds sideways, and 1.4 tons of engine bay drops straight onto your chest.",
+          "#241": {
+            title: "The Paper Stayed Up Longer",
+            outcome: "He tossed out a scrap of paper and watched where it drifted. He paused on the railing for forty seconds, then jumped. The coat did not open. It wrapped itself around him.",
             sync: {
               label: "100% Historical Sync",
-              note: "Entered beneath a vehicle supported solely by a factory emergency jack with no jack stands or wheel chocks."
+              note: "The police had only approved a dummy drop. He announced on site that he would jump himself, and refused a dummy, a calmer wind, and a safety rope."
             },
-            fact: "Entered beneath a vehicle supported solely by a factory emergency jack with no jack stands or wheel chocks.",
-            science: "Never bet your life on a single jack standing on asphalt by friction alone."
+            fact: "The police had only approved a dummy drop. He announced on site that he would jump himself, and refused a dummy, a calmer wind, and a safety rope.",
+            science: "A parachute has to fall some distance before it can open. Another parachute maker on site had warned him the height was not enough."
           }
         }
       },
       ja: {
-        location: "自宅・車道",
+        location: "ヨーロッパ・夜明けの広場",
         tarot: {
-          prophecy: "「何度か続いた幸運は、経験と名乗りたがる。」",
-          upright: "慎重回避",
-          reversed: "一本足支え"
+          prophecy: "「長年の心血ほど、人の手に渡しにくいものはない。」",
+          upright: "賢明な生存",
+          reversed: "手放せぬ心血"
         },
         nodes: {
           step1: {
-            title: "片側の前輪だけ浮いた傾斜路",
-            desc: "オイル漏れを急ぎ直したい。友人が腕時計を見て「5分で終わる、スタンドなしで潜れ」と急かす。",
-            caption: "傾斜した車道・パンタグラフジャッキ1本だけで支えられた乗用車",
+            title: "パラシュートになるコート",
+            desc: "あなたは仕立屋。一年半かけて、パラシュートに変わるコートを縫い上げた。警察は塔から人形を落とす実験を許可した。あなたは朝からそのコートを着ている。友人が言う。「人形を使えよ。機会はまたある」",
+            caption: "塔の下・実験を待つ記者たち",
             choices: [
-              "念のためジャッキスタンドを借りに行く",
-              "受け皿を確認してそのまま下に潜る"
+              "友人の言うとおり、先に人形を跳ばせる",
+              "人形では手品みたいだ。自分で着てこそ本物"
             ]
           },
           step2: {
-            title: "最後の錆びたボルト",
-            desc: "車の下に潜り、錆びたボルトにレンチをかける。全身の力でやっと動く程度だ。あとひと息で緩みそうだ。",
-            caption: "車の下・レンチが錆びたボルトを噛んでいる",
+            title: "一階の手すり",
+            desc: "塔の一階、地上五十七メートルの手すりの前。下では三十人が待ち、カメラが回り始めた。友人が言う。「風が弱まるまで待て。せめて縄を結べ」",
+            caption: "塔の一階・カメラが回り始める",
             choices: [
-              "這い出て馬を借りに行く、今日中には直らない",
-              "あと少しで緩む、思い切り回す"
+              "友人の言うとおり、風がやむまで待つ",
+              "紙切れを投げて風向きを見て、跳ぶ"
             ]
           }
         },
         endings: {
-          "#206": {
-            title: "面倒でもひと手間かけて頑丈なリジッドラックと輪止めを借りてから潜った",
-            outcome: "友人にブレーキペダルを踏ませたまま近所からリジッドラックを2脚拝借。「こんな細いネジ棒に胸郭を預けてたまるか」と20分余計にかけたおかげで、肋骨を全部守った。",
+          "#239": {
+            title: "人形が先",
+            outcome: "人形はまっすぐ落ち、地面にくぼみを残した。あなたは長いこと眺めてから、階段で下りた。",
             sync: {
               label: "歴史分岐（安全生還）",
-              note: "車載ジャッキ1本だけで車重を支えるのを拒み、リジッドラックを揃えてから作業した。"
+              note: "友人の忠告を聞き、人形で実験した。"
             },
-            fact: "車載ジャッキ1本だけで車重を支えるのを拒み、リジッドラックを揃えてから作業した。",
-            science: "車載ジャッキは緊急時のタイヤ交換専用であり、1トン半の鉄塊の下に胸を入れるための道具ではない。"
+            fact: "友人の忠告を聞き、人形で実験した。",
+            science: "人形の役目は、人の代わりに先に試すこと。"
           },
-          "#207": {
-            title: "肩を入れた途端に金属の歪む音が聞こえ、一瞬でタイヤの外へ転がり出た",
-            outcome: "アスファルトの上でジャッキがギシッと傾いた瞬間、レンチを捨てて両足で地面を蹴り、タイヤの外へスライディング脱出。1秒後、車体が工具箱をぺちゃんこに押し潰した。",
+          "#240": {
+            title: "フィルム切れ",
+            outcome: "二時間待った。記者は帰り、カメラのフィルムも尽きた。あなたはコートを着て帰った。とても暖かかった。",
             sync: {
               label: "歴史分岐（安全生還）",
-              note: "ジャッキ台座が傾いて異音がしたのに気づき、即座に修理を中止して退避した。"
+              note: "友人の忠告を聞き、風がやむのを待った。"
             },
-            fact: "ジャッキ台座が傾いて異音がしたのに気づき、即座に修理を中止して退避した。",
-            science: "第二の頑丈な支えがない限り、ジャッキが傾いてからの猶予は往々にして0.5秒しかない。"
+            fact: "友人の忠告を聞き、風がやむのを待った。",
+            science: "たたんだコートは、普段の服より少し厚いだけだった。"
           },
-          "#208": {
-            title: "スタンドなしで車載ジャッキだけで車を持ち上げて潜り、外れて圧死",
-            outcome: "下回りの異音を消そうと、トランクのひ弱なパンタグラフジャッキだけで車首を持ち上げて潜り込み、ボルトを力いっぱい回す。力を入れた瞬間に車体がわずかに揺れ、細いジャッキが横倒しになって1.4トンのエンジンルームが胸を直撃した。",
+          "#241": {
+            title: "紙切れのほうが長く飛んだ",
+            outcome: "彼は紙切れを投げ、流れる先を見た。手すりの上で四十秒ためらい、跳んだ。コートは開かず、彼の体に巻きついた。",
             sync: {
               label: "歴史同期率 100%",
-              note: "安全スタンドや輪止めを置かず、車載ジャッキのみで支えた車体の下へ直接潜り込んだ。"
+              note: "警察が許可したのは人形の落下だけ。彼は当日になって自分で跳ぶと言い、人形も、風待ちも、命綱も断った。"
             },
-            fact: "安全スタンドや輪止めを置かず、車載ジャッキのみで支えた車体の下へ直接潜り込んだ。",
-            science: "アスファルトとの摩擦力だけで立っている1本のジャッキに、自分の命を預けてはならない。"
+            fact: "警察が許可したのは人形の落下だけ。彼は当日になって自分で跳ぶと言い、人形も、風待ちも、命綱も断った。",
+            science: "パラシュートが開くには、ある程度の落下距離が要る。その場にいた別の開発者は、高さが足りないと忠告していた。"
           }
         }
       }

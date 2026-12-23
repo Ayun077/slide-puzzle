@@ -95,35 +95,35 @@ const PENTACLES_ENDINGS = {
     lesson: "家用吸塵器把油氣吸進馬達冷卻風道的那一刻，就已經是一顆正在倒數的油氣彈。"
   },
 
-  E206: {
-    id: "E206",
+  E239: {
+    id: "E239",
     tier: "upright",
-    title: "正位・去借兩顆安全頂車架",
-    subtitle: "嫌麻煩還是多跑一趟借來實心鐵支架與輪擋才鑽下去",
-    cause: "拒絕只靠單支隨車千斤頂支撐車重，補齊支撐架後再作業。",
-    summary: "你把朋友推進駕駛座踩煞車、自己跑去鄰居那借兩座頂車架：「我不把胸口借給這根細螺桿」，多花二十分鐘保住整個胸腔。",
-    survival: "倖存（多花半小時借工具）",
-    lesson: "隨車千斤頂的設計只用來應急換備胎，從來不是為了讓你把胸口放在一噸半鐵塊下方。"
+    title: "正位・讓假人先跳",
+    subtitle: "假人先跳",
+    cause: "聽了朋友的話，改用假人測試。",
+    summary: "假人直直落地，地上多了一個坑。你看了很久，走樓梯下去。",
+    survival: "倖存",
+    lesson: "假人的用處，就是替人先試一次。"
   },
-  E207: {
-    id: "E207",
+  E240: {
+    id: "E240",
     tier: "upright",
-    title: "正位・車身嘎吱一聲趕緊滾出",
-    subtitle: "剛把肩膀探進車底就聽見金屬扭曲聲，瞬間滾出輪胎外",
-    cause: "察覺千斤頂底座傾斜發出異響，立刻放棄修理並退開。",
-    summary: "聽見千斤頂在柏油路上嘎吱偏斜一聲，板手直接送給車底、雙腳一蹬極限滑壘滾出輪胎外，一秒後車身重重砸爛工具箱。",
-    survival: "倖存（扳手壓斷、驚魂未定）",
-    lesson: "只要沒有第二道實心支架，千斤頂偏斜往往只有半秒鐘的預警。"
+    title: "正位・等風停",
+    subtitle: "底片用完",
+    cause: "聽了朋友的話，等風停再說。",
+    summary: "你等了兩個小時。記者先走，攝影師的底片也用完了。你穿著大衣回家，路上很暖。",
+    survival: "倖存",
+    lesson: "那件大衣摺起來的時候，只比平常的衣服厚一點。"
   },
-  E208: {
-    id: "E208",
+  E241: {
+    id: "E241",
     tier: "reversed",
-    title: "逆位・塌陷的單臂千斤頂",
-    subtitle: "只用隨車千斤頂頂車沒放支架鑽入車底，千斤頂滑脫壓斃",
-    cause: "未放置安全頂車架或輪擋，直接鑽入僅以隨車千斤頂支撐之車底。",
-    summary: "為了解決底盤異音，你直接用後車廂的菱形千斤頂把車頭頂高就鑽進去用力扳動螺絲。施力的瞬間車身微微晃動，細弱的千斤頂隨即側翻滑脫，一點四噸的引擎蓋底盤直接壓在胸口上。",
-    survival: "當場罹難（重物壓胸窒息）",
-    lesson: "永遠不要把自己的生命交給單一根靠摩擦力撐在柏油路上的千斤頂。"
+    title: "逆位・紙片",
+    subtitle: "紙片飄得比較久",
+    cause: "警方只准他丟假人。他到了現場才說要自己跳，朋友勸他用假人、等風小一點，他都沒有答應，也不肯綁安全繩。",
+    summary: "他往外丟了一張紙片，看它往哪裡飄。他在欄杆上停了四十秒，然後跳下去。大衣沒有張開，裹在他身上。",
+    survival: "當場罹難",
+    lesson: "降落傘要掉一段距離才張得開。現場另一位做降落傘的人提醒過他，這個高度不夠。"
   },
 
   E209: {
@@ -601,54 +601,54 @@ const PENTACLES_CASES = [
     }
   },
   {
-    id: "p04_car_jack",
+    id: "p20_tailor_coat",
     category: "classic",
-    tarot: { num: 4, roman: "IV", name: "錢幣四", suit: "pentacles", keyword: "單臂支撐" },
-    year: "2010",
-    location: "住家・車道",
-    title: "單靠細螺桿撐起的車底",
-    prophecy: "「成功過幾次的僥倖，最愛自稱經驗。」",
+    tarot: { num: 8, roman: "VIII", name: "錢幣八", suit: "pentacles", keyword: "心血難捨" },
+    year: "1912",
+    location: "歐洲・清晨的廣場",
+    title: "裁縫的最後一件大衣",
+    prophecy: "「花了多年的心血，最難交到別人手上。」",
     meta: {
-      "支撐工具": "單支隨車菱形千斤頂",
-      "車輛重量": "約 1,450 公斤房車",
-      "時間壓力": "朋友催著五分鐘換完墊片出門"
+      "平台高度": "離地約 57 公尺",
+      "研究時間": "一年半",
+      "警方許可": "只准丟假人"
     },
     steps: {
       1: {
-        title: "頂起半邊車頭的車道",
-        sceneHint: { bg: "workshop", caption: "斜坡車道・房車僅靠單支菱形千斤頂撐起", actorX: 0.45, crowdCount: 1 },
-        text: "底盤漏油急著修，朋友看錶催促：「鎖兩顆螺絲不到五分鐘，直接鑽進去就好別借頂車架了。」",
+        title: "會變成降落傘的大衣",
+        sceneHint: { bg: "roof", caption: "鐵塔下・記者等著看測試", actorX: 0.45, crowdCount: 3 },
+        text: "你是裁縫，花一年半縫出一件能當降落傘的大衣，今天穿來了。警方准你在鐵塔上丟假人測試。朋友說：「用假人吧，以後還有機會。」",
         choices: [
           {
-            label: "不賭細螺桿，去借兩座頂車架",
-            hint: "去隔壁借兩座支架・多等五分鐘",
-            next: "E206",
+            label: "聽朋友的，讓假人先跳",
+            hint: "大衣脫下來給假人穿",
+            next: "E239",
             actionHint: { type: "safe" }
           },
           {
-            label: "檢查頂點穩當後，直接鑽車底",
-            hint: "才鎖兩顆螺絲幾分鐘而已",
+            label: "用假人像在變戲法，我自己穿才算",
+            hint: "這件大衣是我縫的",
             next: 2,
-            actionHint: { type: "prepare" }
+            actionHint: { type: "climb" }
           }
         ]
       },
       2: {
-        title: "最後一顆生鏽螺絲",
-        sceneHint: { bg: "workshop", caption: "車底・扳手卡著生鏽螺絲", actorX: 0.56, crowdCount: 1 },
-        text: "你滑進車底，扳手卡住生鏽螺絲，得用全身力氣才扳得動。再一下應該就鬆了。",
+        title: "第一層的欄杆",
+        sceneHint: { bg: "roof", caption: "鐵塔第一層・攝影機開始拍", actorX: 0.7, crowdCount: 2 },
+        text: "你站到第一層的欄杆邊，離地五十七公尺。底下有三十個人在等，攝影機開始拍了。朋友說：「等風小一點吧，不然綁條繩子也好。」",
         choices: [
           {
-            label: "滑出來去借頂車架，今天修不完",
-            hint: "極限滑壘躲過一點四噸重壓",
-            next: "E207",
+            label: "聽朋友的，等風停了再說",
+            hint: "大衣今天先當大衣穿",
+            next: "E240",
             actionHint: { type: "safe" }
           },
           {
-            label: "再一下就鬆了，用力扳開它",
-            hint: "剩下半圈就鎖完了",
-            next: "E208",
-            actionHint: { type: "crush" }
+            label: "丟張紙片看看風向，看準了就跳",
+            hint: "這件大衣會接住我",
+            next: "E241",
+            actionHint: { type: "fall" }
           }
         ]
       }
@@ -825,7 +825,7 @@ const PENTACLES_CASES = [
   {
     id: "p08_scrap_boat",
     category: "classic",
-    tarot: { num: 8, roman: "VIII", name: "錢幣八", suit: "pentacles", keyword: "貪載沉舟" },
+    tarot: { num: 4, roman: "IV", name: "錢幣四", suit: "pentacles", keyword: "貪載沉舟" },
     year: "2009",
     location: "舊港河道",
     title: "吃水線下的免費廢鐵",

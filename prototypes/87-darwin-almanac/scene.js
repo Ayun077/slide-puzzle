@@ -2457,18 +2457,6 @@ const SceneStage = (() => {
         ctx.quadraticCurveTo(320, baseY - 26, 326, baseY - 18);
         ctx.stroke();
         break;
-      case "p04_car_jack":
-        drawCar(336, baseY - 10, -0.06);
-        ctx.strokeStyle = CRIMSON;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(318, baseY);
-        ctx.lineTo(328, baseY - 8);
-        ctx.lineTo(318, baseY - 16);
-        ctx.lineTo(308, baseY - 8);
-        ctx.closePath();
-        ctx.stroke();
-        break;
       case "p05_train_roof_fare":
         drawTrainCar(285, 146, { ladderLeft: true, overheadWire: true });
         break;

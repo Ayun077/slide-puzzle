@@ -806,15 +806,6 @@ const TarotArt = (() => {
         <path d="M 52 94 L 57 78 L 62 94 L 48 84 L 66 84 Z" stroke="${CRIMSON}" stroke-width="1.4"/>
       `),
 
-    p04_car_jack: () =>
-      wrapSVG(`
-        <path d="M 28 106 L 136 106 L 124 84 L 54 84 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
-        <path d="M 82 106 L 94 128 L 82 150 L 70 128 Z" stroke="${CRIMSON}" stroke-width="1.7"/>
-        <path d="M 20 152 L 144 152" stroke="${GOLD_SOFT}" stroke-width="1.5"/>
-        <circle cx="52" cy="140" r="6" stroke="${GOLD}" stroke-width="1.4"/>
-        <path d="M 58 140 L 76 140" stroke="${GOLD}" stroke-width="1.4"/>
-      `),
-
     p05_train_roof_fare: () =>
       wrapSVG(`
         <rect x="36" y="114" width="92" height="42" rx="3" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
