@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=1080"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700;900&display=swap"><style>
+*{margin:0;padding:0;box-sizing:border-box}html{overflow:hidden}body{contain:strict;width:1080px;height:1920px;overflow:hidden;position:relative;background:#fff;font-family:"Noto Sans TC";font-weight:900;color:#111}
+body>div,.s div,.s img{position:absolute}.s{inset:0;display:none}.dots{inset:0;background:#fff radial-gradient(#cfcfcf 2.6px,transparent 3px) 0 0/17px 17px}
+.sun{inset:-700px;background:repeating-conic-gradient(#ffe100 0 5deg,#ffd000 5deg 10deg)}.ray{inset:-700px;background:repeating-conic-gradient(#e8112d 0 5deg,#fff 5deg 10deg)}
+.pn{border:9px solid #111;background:#fff;overflow:hidden}.cap{left:40px;right:40px;top:78px;height:230px;display:flex;align-items:center;justify-content:center}
+.cap b,.blk{background:#111;color:#fff;padding:22px 52px 30px;font-size:100px;line-height:1.1;transform:skewX(-8deg) rotate(-2deg);white-space:nowrap;display:inline-block}
+.cap b i{font-style:normal;color:#ffe100}.tap{width:120px;height:120px;border-radius:50%;background:rgba(255,225,0,.55);border:8px solid #111}
+.por svg{width:100%;height:100%;display:block}
+</style></head><body>
+<div class="s" id="s1"><div class="dots"></div><div id="pg1"></div><div id="pg2"></div></div>
+<div class="s" id="s2"><div class="sun" id="sun2"></div><div id="por2"></div><div class="blk" id="ttl" style="left:50px;right:50px;top:330px;font-size:152px;text-align:center;padding:44px 0 58px">魔物保險公司</div><div id="red2" class="blk" style="left:110px;right:110px;top:1470px;background:#e8112d;font-size:104px;text-align:center;border:9px solid #111">賠不賠，你蓋章</div></div>
+<div class="s" id="s3"><div class="dots"></div><div class="cap"><b id="cap"></b></div><div class="pn" id="gp" style="left:36px;top:370px;width:1008px;height:1468px"><img id="vid" style="left:-9px;top:-100px;width:1008px;transform-origin:0 0"></div><div class="tap" id="tap"></div></div>
+<div class="s" id="s4"><div class="ray" id="ray4"></div><div class="cap"><b id="cap4"></b></div><div id="pile"></div></div>
+<div class="s" id="s5"><div class="sun" id="sun5"></div><div id="por5"></div><div class="blk" id="t5" style="left:50px;right:50px;top:210px;font-size:152px;text-align:center;padding:44px 0 58px">魔物保險公司</div><div id="b5" class="blk" style="left:150px;right:150px;top:1290px;background:#e8112d;font-size:132px;text-align:center;border:9px solid #111">現在就能玩</div><div id="u5" style="left:40px;right:40px;top:1560px;text-align:center;font-size:44px;line-height:1.5;white-space:nowrap"><span style="font-size:70px">手機、電腦打開網頁就玩</span><br>nearmiss-studio.github.io/monster-claims<br><span style="font-size:46px;font-weight:700">差一點工坊</span></div></div>
+<div id="fl" style="inset:0;background:#fff;opacity:0"></div>
+<script src="lib.js"></script><script>
+const B=60/99.9,B2=60/109.95,T2=45*B;let POR;
+const M='/cap/comp/m/',W=1032;
+const layout=(id,list)=>{$(id).innerHTML=list.map(([f,x,y,w])=>`<img src="${M}${f}.png" style="left:${x}px;top:${y}px;width:${w}px;transform-origin:50% 50%">`).join('')};
+layout('pg1',[['pro_0_0',24,52,1032],['pro_0_1',24,676,1032],['pro_0_2',24,1300,1032]]);
+layout('pg2',[['pro_1_0',24,60,1032],['pro_1_1',24,574,506],['pro_1_2',550,574,506],['pro_1_3',24,1088,1032]]);
+const NEWS=['fired_g','fired_c','fired_t'],END=['peace','sleepy','dragon','isekai','ipo','retire'];
+// 段落：起拍, 素材資料夾, 素材起點秒, 總格, 字幕
+const CLIPS=[[14,'a',.55,135,'往左滑，<i>不賠</i>'],[19,'b',.35,120,'往右滑，<i>蓋章賠</i>'],[27,'c',.35,120,'沒投保？<i>當場抓包</i>'],[31,'d',.45,120,'條款有寫，<i>不賠</i>'],[35,'e',.1,90,'昨天賠的，<i>今天出事</i>']];
+const FL=[['f_0'],['f_4'],['f_5'],['f_7'],['f_1'],['f_8']],F0=39,F1=45;
+const LOG={};let ready0;window.ready=(async()=>{POR=await(await fetch('/cap/mon/portraits.json')).json();for(const c of CLIPS)LOG[c[1]]=await fetch(`/cap/mon/${c[1]}.json`).then(r=>r.json()).catch(()=>[]);
+ const por=(id,l)=>$(id).innerHTML=l.map(([k,x,y,w])=>`<div class="por" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;transform-origin:50% 100%">${POR[k]}</div>`).join('');
+ por('por2',[['king_happy',240,640,600],['mimic_happy',20,1010,430],['slime_happy',640,1000,400]]);por('por5',[['king_stern',260,480,560],['skeleton_happy',20,800,380],['goblin_happy',690,800,390],['slime_shock',60,1050,250],['mimic_angry',760,1060,260]]);
+ await document.fonts.load('900 40px "Noto Sans TC"','魔物保險公司賠不');await Promise.all([...document.images].filter(i=>i.src).map(i=>i.decode()));return 1})();
+const popIn=(e,t,a,tr='',d=.26)=>{const p=P(t,a,d);e.style.opacity=t<a?0:1;e.style.transform=`${tr} scale(${lerp(1.5,1,back(p))})`};
+window.seek=async t=>{
+ const b=t/B,b2=(t-T2)/B2;const sc=t>=T2+B2*14.5?'s5':b<11?'s1':b<14?'s2':(b>=23&&b<27)||b2>=4?'s4':'s3';
+ for(const s of['s1','s2','s3','s4','s5'])$(s).style.display=s===sc?'block':'none';let fl=0;const hit=(a,k=.7,d=.18)=>{if(t>=a&&t<a+d)fl=Math.max(fl,k*(1-(t-a)/d))};
+ if(sc==='s1'){const p2=b>=5;$('pg1').style.display=p2?'none':'block';$('pg2').style.display=p2?'block':'none';const at=p2?[5,6.5,7.5,8.5]:[0,1.6,3.2];[...$(p2?'pg2':'pg1').children].forEach((e,i)=>{const a=at[i]*B,p=P(t,a-.02,.2),q=shake(t,a,10);e.style.opacity=t<a-.02?0:1;e.style.transform=`translate(${q[0]}px,${q[1]}px) scale(${lerp(1.25,1,out(p))}) rotate(${lerp(i%2?3:-3,0,out(p))}deg)`});hit(5*B,.6)}
+ if(sc==='s2'){const u=t-11*B;$('sun2').style.transform=`rotate(${u*8}deg)`;const q=shake(t,11*B,22);const p=P(u,0,.24);$('ttl').style.transform=`translate(${q[0]}px,${q[1]}px) skewX(-8deg) rotate(-3deg) scale(${lerp(1.8,1,out(p))})`;[...$('por2').children].forEach((e,i)=>{const j=P(u,.06+i*.08,.35),h=Math.abs(Math.sin(u/B*Math.PI))*(i?34:18);e.style.transform=`translateY(${lerp(900,0,back(j))-h}px)`});popIn($('red2'),t,12*B,'skewX(-8deg) rotate(2deg)');hit(11*B,.9)}
+ if(sc==='s3'){let cap,u,src,z=1,sh=[0,0],tp=null,oy=-100,ox=0;
+  if(b<F0){let k=CLIPS.length-1;while(CLIPS[k][0]>b)k--;const c=CLIPS[k];u=t-c[0]*B;const ct=u+c[2];src=frame('mon/'+c[1],ct,30,c[3]);cap=c[4];z=1.0;const ev=LOG[c[1]]||[];
+   const m=ev.filter(e=>e.k==='move'&&e.t<=ct).pop(),upv=ev.find(e=>e.k==='up'),tv=ev.find(e=>e.k==='tap');
+   if(m&&!(upv&&ct>upv.t+.1))tp=[m.x,m.y];if(tv){const d=ct-tv.t;if(d>-.45&&d<.22)tp=[tv.x+(1-io(P(d,-.45,.35)))*60,tv.y+(1-io(P(d,-.45,.35)))*130];if(d>=0)sh=shake(d,.12,14)}if(upv&&ct>upv.t)sh=shake(ct,upv.t+.15,10);var ca=c[0]*B;
+   if(c[1]==='a'&&u<.3){}hit(c[0]*B,.45)}
+  else if(b<F1){const k=Math.min(5,Math.floor(b-F0));u=t-(F0+k)*B;src=`/cap/mon/${FL[k][0]}.png`;cap='什麼都有人<i>來申請</i>';z=1.34+u*.12;ox=-(z-1)*504;oy=-100-(z-1)*730;sh=shake(u,0,18);var ca=F0*B;hit((F0+k)*B,.5,.12)}
+  else{u=t-T2;src='/cap/mon/i_siege.png';cap='第二週，<i>勇者來了</i>';z=1+u*.05;ox=-(z-1)*504;oy=-100-(z-1)*700;sh=shake(u,0,30,.6);var ca=T2;hit(T2,.9,.3)}
+  $('cap').innerHTML=cap;$('cap').style.transform=`skewX(-8deg) rotate(-2deg) scale(${lerp(1.35,1,back(P(t,ca,.22)))})`;await setImg($('vid'),src);$('vid').style.transform=`translate(0,0) scale(${z})`;$('vid').style.left=(-9+ox)+'px';$('vid').style.top=oy+'px';$('gp').style.transform=`translate(${sh[0]}px,${sh[1]}px)`;
+  const T=$('tap');T.style.display=tp?'block':'none';if(tp){T.style.left=(36+tp[0]*2.24-60)+'px';T.style.top=(370+9-100+tp[1]*2.24-60)+'px'}}
+ if(sc==='s4'){const h=[];$('ray4').style.transform=`rotate(${t*9}deg)`;let cap,ca;
+  if(b<27){const A=[23,24.25,25.5];let k=b<A[1]?0:b<A[2]?1:2;cap=['錢沒了，<i>開除</i>','客戶跑了，<i>開除</i>','勇者來了，<i>開除</i>'][k];ca=A[k]*B;for(let i=0;i<=k;i++)h.push([`n_${NEWS[i]}`,A[i]*B,[-5,4,-2][i],[-10,20,0][i],[-40,30,0][i],1000]);hit(ca,.6)}
+  else if(b2<10){const k=Math.min(2,Math.floor((b2-4)/2));cap='結局，看你<i>怎麼賠</i>';ca=T2+4*B2;const C=['shield_0','dragon_0','client_0'][k],a=T2+(4+k*2)*B2;h.push([C+'_1',a,-1.5,0,-360,1010]);h.push([C+'_2',a+B2*.9,1.5,0,300,1010]);hit(a,.5)}
+  else{cap='<i>17 種</i>結局';ca=T2+10*B2;END.forEach((e,i)=>h.push(['n_'+e,T2+(10+i*.62)*B2,[-7,6,-4,8,-6,2][i],[-60,50,-30,40,-20,0][i],[-240,-60,160,320,-120,60][i],860]));hit(ca,.6)}
+  $('cap4').innerHTML=cap;$('cap4').style.transform=`skewX(-8deg) rotate(-2deg) scale(${lerp(1.35,1,back(P(t,ca,.22)))})`;
+  const key=h.map(x=>x[0]).join();if($('pile').dataset.k!==key){$('pile').dataset.k=key;$('pile').innerHTML=h.map(x=>`<img src="${M}${x[0]}.png" style="border:9px solid #111;box-shadow:14px 16px 0 rgba(17,17,17,.85)">`).join('');await Promise.all([...$('pile').children].map(i=>i.decode()))}
+  h.forEach((x,i)=>{const e=$('pile').children[i],p=P(t,x[1],.22);e.style.width=x[5]+'px';e.style.left=(540-x[5]/2+x[3])+'px';e.style.top='0px';const H=e.naturalHeight*x[5]/e.naturalWidth;e.style.opacity=t<x[1]?0:1;const q=shake(t,x[1]+.16,12);e.style.transform=`translate(${q[0]}px,${1110-H/2+x[4]+q[1]}px) rotate(${x[2]+lerp(14,0,out(p))}deg) scale(${lerp(1.7,1,out(p))})`})}
+ if(sc==='s5'){const a=T2+14.5*B2,u=t-a;$('sun5').style.transform=`rotate(${u*8}deg)`;const q=shake(t,a,22);$('t5').style.transform=`translate(${q[0]}px,${q[1]}px) skewX(-8deg) rotate(-3deg) scale(${lerp(1.7,1,out(P(u,0,.24)))})`;[...$('por5').children].forEach((e,i)=>{const j=P(u,.05+i*.07,.35),h=u>.5?Math.abs(Math.sin(u/B2*Math.PI/1+i))*(i?22:12):0;e.style.transform=`translateY(${lerp(1100,0,back(j))-h}px)`});popIn($('b5'),t,a+B2*2,'skewX(-8deg) rotate(-1.5deg)');$('u5').style.opacity=P(u,B2*3,.25);hit(a,.9,.25);hit(a+B2*2,.3)}
+ $('fl').style.opacity=cl(fl)};
+</script></body></html>

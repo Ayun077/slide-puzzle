@@ -1,0 +1,59 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=1080"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap"><style>
+*{margin:0;padding:0;box-sizing:border-box}html{overflow:hidden}body{width:1080px;height:1920px;overflow:hidden;contain:strict;position:relative;background:#17110d;font-family:"Noto Serif TC";font-weight:900;color:#17110d}
+body>div,.s div,.s img{position:absolute}.s{inset:0;display:none}.paper{background:#efe6d0}.pic{border:8px solid #17110d;background:#efe6d0}
+.sign{left:30px;right:30px;top:28px;height:276px;background:#efe6d0;border:7px solid #17110d;outline:5px solid #efe6d0;text-align:center;white-space:nowrap;line-height:248px;font-size:178px;overflow:hidden}
+.sign span{display:inline-block;letter-spacing:.08em;text-indent:.08em}.num{color:#c23a26}.tap{width:150px;height:150px;border-radius:50%;background:rgba(239,230,208,.45);border:9px solid #efe6d0;box-shadow:0 0 0 5px #17110d}
+.big{left:0;right:0;text-align:center;font-size:206px;line-height:1;letter-spacing:.06em;text-indent:.06em}.seal{background:#c23a26;color:#efe6d0;text-align:center}
+</style></head><body>
+<div class="s" id="s1"><div class="paper" style="inset:0"></div><div class="big" id="c1" style="top:170px"></div><img id="p1" style="left:0;top:520px;width:1080px;height:1080px"><div style="left:0;right:0;top:1592px;bottom:0;background:#17110d"></div><div id="n1" style="left:0;right:0;top:1650px;text-align:center;color:#efe6d0;font-size:96px;letter-spacing:.06em"></div></div>
+<div class="s" id="s2"><div class="paper" style="inset:0"></div><img id="p2" src="/cap/show/st_20.png" style="left:0;top:560px;width:1080px"><div style="left:0;right:0;top:1632px;bottom:0;background:#17110d"></div><div class="big" id="t2" style="top:230px;font-size:196px;letter-spacing:.02em;text-indent:.02em">昭和遊技場</div><div class="seal" id="l2" style="top:1672px;height:170px;line-height:158px"></div><div id="stu" style="left:0;right:0;top:1856px;text-align:center;color:#efe6d0;font-size:40px;letter-spacing:.1em;font-weight:700">差一點工坊</div></div>
+<div class="s" id="s3"><div id="gw" style="left:0;top:330px;width:1080px;height:1590px;overflow:hidden"><img id="vid" style="left:0;top:0;width:1080px;height:1590px;transform-origin:0 0"><div class="tap" id="tap"></div></div><div style="left:0;right:0;top:0;height:330px;background:#17110d"></div><div class="sign" id="sign"><span id="st"></span></div></div>
+<div class="s" id="s4"><div class="paper" style="inset:0"></div><div style="left:0;right:0;top:0;height:330px;background:#17110d"></div><div class="sign"><span>十家老店</span></div><img class="pic" id="ra" style="left:30px;top:370px;width:1020px;height:1020px"><img class="pic" id="rb" style="left:450px;top:1130px;width:600px;height:750px"><div class="seal" id="rn" style="left:30px;top:1440px;width:380px;height:400px;font-size:300px;line-height:380px"></div></div>
+<div class="s" id="s5"><div style="inset:0;background:#8f241d"></div><div id="ray" style="left:-760px;top:-260px;width:2600px;height:2600px;background:repeating-conic-gradient(#a82b24 0 9deg,#8f241d 9deg 18deg)"></div><div id="rg" style="inset:0"></div><div style="left:0;right:0;top:0;height:330px;background:#17110d"></div><div class="sign"><span id="s5t"></span></div></div>
+<div id="fl" style="inset:0;background:#efe6d0;opacity:0"></div>
+<script src="lib.js"></script><script>
+const B=60/116.15,B2=60/126.05,BA=60/119.97,TJ=82*B,TD=TJ+8,T2=TD+24*BA,TE=T2+14*B2;
+const SEG=[[12*B,'a',.25,420,'拉桿發射'],[17*B,'nudge',1.35,270,'拍台救珠'],[20*B,'b',.3,660,'裝上零件'],[24.5*B,'b',4.95,660,'牽繩連動'],[29*B,'c',7.42-6*B,780,'大當連發'],[38*B,'e',.45,144,'過波挑牌'],[48*B,'P',0,0,'突發事件',['ev_mikoshi','ev_shop_cat','ev_fever_night']],[52.5*B,'P',0,0,'常客上門',['f_noodle','f_guard','f_nail']],[64.5*B,'keep',.5,180,'名物收藏'],[68*B,'gear',.2,276,'齒輪改造'],[73*B,'marble',.25,312,'彈珠十種'],[79*B,'soul',.2,192,'魂匣附魂'],[TJ,'juke',.4,480,'黑膠十曲'],[TD,'quest',.15,204,'今日懸賞'],[TD+6*BA,'daily',0,156,'每日番付'],[TD+11*BA,'weekly',0,156,'本週名台'],[TD+16*BA,'endless',2.2,420,'無盡千本'],[T2,'g2',1.9,660,'紅藍對打'],[T2+8*B2,'g2',5.5,660,'奪台大戰']];
+const DIR={a:'show/a',b:'show/b',c:'show/c',e:'show/e',g2:'g2/g'},dir=k=>DIR[k]||'more/'+k,KS=['a','b','c','e','g2','nudge','keep','gear','marble','soul','juke','quest','daily','weekly','endless'];
+const UI={keep:[1.1,900],gear:[1.1,1200],marble:[1.1,1200],soul:[1.1,800],juke:[1.1,760],quest:[1.1,900],daily:[1.06,860],weekly:[1.02,800]};
+const CN='一二三四五六七八九十',LOG={};
+const pk=k=>`/cap/${k[0]==='e'?'more':'show'}/${k}.png`;
+// 小物：4、4、5、4、4 排成一面牆
+const ROWS=[4,4,5,4,4],RN=[];
+window.ready=(async()=>{const nm=await fetch('/cap/more/relics.json').then(r=>r.json());let q=0;ROWS.forEach((c,y)=>{for(let x=0;x<c;x++){const d=document.createElement('div'),sz=c===5?190:208,st=c===5?208:250;d.style.cssText=`left:${540+(x-(c-1)/2)*st-sz/2}px;top:${372+y*306}px;width:${sz}px;height:${sz+60}px;text-align:center`;d.innerHTML=`<img src="/cap/more/r_${String(q).padStart(2,'0')}.png" style="left:0;top:0;width:${sz}px"><div style="left:-40px;right:-40px;top:${sz+2}px;font-size:36px;line-height:50px;color:#efe6d0;white-space:nowrap">${nm[q]}</div>`;$('rg').appendChild(d);RN.push(d);q++}});
+ await Promise.all([...document.querySelectorAll('#rg img')].map(i=>i.decode()));for(const k of KS)LOG[k]=(await fetch(`/cap/${dir(k)}.json`).then(r=>r.json())).filter(e=>e.k);
+ await document.fonts.load('900 40px "Noto Serif TC"','昭和遊技場爺爺的店半年還債只剩十家');
+ await Promise.all([...SEG.flatMap(x=>x[5]||[]).map(k=>load(pk(k))),...[...Array(10)].flatMap((_,i)=>[load(`/cap/show/st_${10+i}.png`),load(`/cap/show/bs_${i}.png`)])]);return 1})();
+window.seek=async t=>{
+ const b=t/B,sc=t>=TE?'s2':b<9?'s1':b<12?'s2':b>=57&&b<64.5?'s4':b>=41.5&&b<48?'s5':'s3';
+ for(const s of['s1','s2','s3','s4','s5'])$(s).style.display=s===sc?'block':'none';
+ let fl=0;const hit=(a,k=.6,d=.16)=>{if(t>=a&&t<a+d)fl=Math.max(fl,k*(1-(t-a)/d))};
+ if(sc==='s1'){const k=Math.floor(b/3),u=t-k*3*B;$('c1').textContent=['爺爺的店','半年還債','只剩十家'][k];$('n1').textContent=['留給了你','還不完，店就沒了','全國的老店，一家家倒'][k];
+  await setImg($('p1'),`/cap/show/st_0${[1,2,6][k]}.png`);const z=1+u*.035,q=shake(t,k*3*B,k?16:0);
+  $('p1').style.transform=`translate(${q[0]}px,${q[1]}px) scale(${z})`;$('c1').style.transform=`translateY(${k?lerp(-70,0,back(P(u,0,.25))):0}px)`;$('n1').style.opacity=k?P(u,B*.8,.15):1;if(k)hit(k*3*B)}
+ if(sc==='s2'){const end=t>=TE,a=end?TE:9*B,u=t-a,bb=end?B2:B,q=shake(t,a,20),L=$('l2');
+  $('p2').style.transform=`scale(${1+u*.02})`;$('t2').style.transform=`translate(${q[0]}px,${q[1]}px) scale(${lerp(1.5,1,out(P(u,0,.2)))})`;
+  L.textContent=end?'即將在 Google Play 推出':'彈珠台，開張';Object.assign(L.style,end?{left:'40px',width:'1000px',fontSize:'76px'}:{left:'170px',width:'740px',fontSize:'110px'});
+  const p=P(t,a+bb*(end?2:1),.2);L.style.opacity=p?1:0;L.style.transform=`scale(${lerp(1.5,1,back(p))}) rotate(-1.5deg)`;$('stu').style.opacity=end?P(u,bb*3,.3):0;hit(a,.8,.25)}
+ if(sc==='s3'){let k=SEG.length-1;while(SEG[k][0]>t+1e-6)k--;
+  const S=SEG[k],a=S[0],u=t-a,ct=u+S[2];let cap=S[4],z=1,cx=540,cy=700,q=[0,0],tp=null,hold=0,ca=a,fs='';
+  if(S[1]==='P'){const i=Math.min(S[5].length-1,Math.floor(u/B/1.5)),v=u-i*1.5*B;await setImg($('vid'),pk(S[5][i]));z=1.06+v*.05;cy=780;q=[0,lerp(260,0,out(P(v,0,.18)))];hit(a+i*1.5*B,.35)}
+  else{await setImg($('vid'),frame(dir(S[1]),ct,60,S[3]));const ev=LOG[S[1]];hit(a,.4);
+   if(S[1]==='a'){z=lerp(1,1.12,io(P(u,1.5,.5)));cy=560;for(const e of ev)if(e.k==='down'){const up=ev.find(x=>x.k==='up'&&x.t>e.t);if(ct>e.t-.2&&ct<up.t+.1){tp=[e.x,e.y];hold=ct>e.t&&ct<up.t}}}
+   else if(S[1]==='b'&&S[2]<1){z=1.22;cy=640;const tv=ev.filter(e=>e.k==='tap');let i=tv.findIndex(e=>e.t>ct);if(i<0)i=tv.length-1;const n=tv[i],o=tv[Math.max(0,i-1)],m=io(P(ct,n.t-.22,.2));tp=[lerp(o.x,n.x,m),lerp(o.y,n.y,m)];hold=tv.some(e=>Math.abs(ct-e.t)<.07)}
+   else if(S[1]==='b'){z=lerp(1.22,1.4,P(u,0,2));cy=lerp(640,560,P(u,0,2))}
+   else if(S[1]==='c'){const J=7.42,m=io(P(ct,5.2,.5));z=lerp(1.15,1.32,m);cy=lerp(640,900,m);q=shake(ct,ct>=J?J:5.73,ct>=J?34:16,.6);
+    if(ct>=J){const n=Math.round(294632*out(P(ct,J,.7)));cap=`<b class="num" style="letter-spacing:0">+$${n.toLocaleString('en')}</b>`;ca=a+J-S[2];fs='190px'}hit(a+J-S[2],.8,.3)}
+   else if(S[1]==='e'){const e=ev.find(x=>x.k==='tap');if(e&&ct<e.t+.2){tp=[e.x,e.y+(1-io(P(ct,e.t-.5,.4)))*90];hold=Math.abs(ct-e.t)<.08}}
+   else if(S[1]==='nudge'){z=1.06;cy=700;for(const e of ev)if(ct>e.t-.12&&ct<e.t+.2){tp=[cl(e.x,34,398),e.y];hold=ct>e.t-.02}for(const e of ev)if(ct>=e.t)q=shake(ct,e.t,30)}
+   else if(UI[S[1]]){[z,cy]=UI[S[1]];z+=u*.012;const n=ev.find(e=>ct<e.t+.18);if(n&&ct>n.t-.35&&n.y<560){const m=1-io(P(ct,n.t-.35,.3));tp=[n.x+m*50,n.y+m*80];hold=Math.abs(ct-n.t)<.07}}
+   else if(S[1]==='endless'){z=lerp(1.08,1.2,P(u,0,4));cy=lerp(640,820,P(u,0,4));q=shake(ct,5.75,22,.5)}
+   else if(S[1]==='g2'){z=S[2]<2?lerp(1,1.1,P(u,0,3.5)):1.1;q=shake(u,0,14)}}
+  if($('st').dataset.c!==cap){$('st').dataset.c=cap;$('st').innerHTML=cap}$('st').style.transform=`scale(${lerp(1.4,1,back(P(t,ca,.2)))})`;$('st').style.fontSize=fs;
+  const X=540-cx*z,Y=Math.min(0,Math.max(1590-1590*z,795-cy*z));$('vid').style.transform=`translate(${X+q[0]}px,${Y+q[1]}px) scale(${z})`;
+  const T=$('tap');T.style.display=tp?'block':'none';if(tp){T.style.left=X+tp[0]*2.5*z-75+'px';T.style.top=Y+tp[1]*2.5*z-75+'px';T.style.transform=`scale(${hold?.78:1})`}}
+ if(sc==='s5'){const a=41.5*B,u=t-a;$('ray').style.transform=`rotate(${u*9}deg)`;RN.forEach((d,i)=>{const v=u-.08-i*B/4,p=P(v,0,.2);d.style.opacity=v>0?1:0;d.style.transform=`translateY(${lerp(-60,0,out(p))}px) scale(${lerp(1.5,1,back(p))})`});const full=u>=5.5*B,c=full?'<b class="num">二十一種</b>':'小物加持';if($('s5t').dataset.c!==c){$('s5t').dataset.c=c;$('s5t').innerHTML=c}$('s5t').style.transform=`scale(${lerp(1.4,1,back(P(t,full?a+5.5*B:a,.2)))})`;hit(a,.4);hit(a+5.5*B,.45,.2)}
+ if(sc==='s4'){const u=t-57*B,i=Math.min(9,Math.floor(u/B/.75)),v=u-i*.75*B;await setImg($('ra'),`/cap/show/st_${10+i}.png`);await setImg($('rb'),`/cap/show/bs_${i}.png`);$('rn').textContent=CN[i];
+  $('ra').style.transform=`translateX(${lerp(i%2?160:-160,0,out(P(v,0,.16)))}px)`;$('rb').style.transform=`translateY(${lerp(240,0,out(P(v,.03,.17)))}px)`;$('rn').style.transform=`scale(${lerp(1.3,1,out(P(v,0,.12)))})`;hit(57*B+i*.75*B,.3,.1)}
+ $('fl').style.opacity=cl(fl)};
+</script></body></html>
