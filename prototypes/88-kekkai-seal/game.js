@@ -5161,6 +5161,8 @@
   }
 
   const sumiIconImg = (id) => `<img src="assets/sumi_icons/${id}.png" alt="" />`;
+  // 擺設會放上主頁，用跟留聲機同一套的粗黑線稿（tools/ink-art.py 產生）
+  const furnImg = (id) => `<img src="assets/ink/${id}.webp" alt="" />`;
   const SUMI_SWATCH_SVGS = {
     acc_none: sumiIconImg('acc_none'),
     acc_ribbon: sumiIconImg('acc_ribbon'),
@@ -5170,10 +5172,10 @@
     acc_kabuto: sumiIconImg('acc_kabuto'),
     acc_nekomata: sumiIconImg('acc_nekomata_icon'),
     furn_none: sumiIconImg('furn_none'),
-    furn_mokugyo: sumiIconImg('furn_mokugyo'),
-    furn_kappa: sumiIconImg('furn_kappa'),
-    furn_teaser: sumiIconImg('furn_teaser'),
-    furn_kotatsu: sumiIconImg('furn_kotatsu'),
+    furn_mokugyo: furnImg('furn_mokugyo'),
+    furn_kappa: furnImg('furn_kappa'),
+    furn_teaser: furnImg('furn_teaser'),
+    furn_kotatsu: furnImg('furn_kotatsu'),
     pc_classic: sumiIconImg('pc_classic'),
     pc_gold: sumiIconImg('pc_gold'),
     pc_ink: sumiIconImg('pc_ink'),
@@ -7151,10 +7153,10 @@
   }
 
   const FURN_SVGS = {
-    furn_kotatsu: sumiIconImg('furn_kotatsu'),
-    furn_mokugyo: sumiIconImg('furn_mokugyo'),
-    furn_kappa: sumiIconImg('furn_kappa'),
-    furn_teaser: sumiIconImg('furn_teaser')
+    furn_kotatsu: furnImg('furn_kotatsu'),
+    furn_mokugyo: furnImg('furn_mokugyo'),
+    furn_kappa: furnImg('furn_kappa'),
+    furn_teaser: furnImg('furn_teaser')
   };
 
   const FURN_DEFAULTS = {
