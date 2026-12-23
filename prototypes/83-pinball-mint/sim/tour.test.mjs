@@ -40,6 +40,13 @@ ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.inclu
   g.run.sect = '';
   ok(pt.every(x => !x.when(g.run)), '還沒選派沒有人來');
   ok(pt.every(x => { g.run.sect = x.sect; return pt.filter(y => y.when(g.run)).length === 1 && x.when(g.run); }), '選了哪派，只有那一位來');
+  g.run.sect = ''; g.run.wave = 1;
+  g.applyDraftPick({ kind: 'part', key: 'split', amt: 2, road: 'split' });
+  const kid = pt.find(x => x.sect === 'split');
+  ok(!kid.when(g.run), '剛選完那一波常客先不來');
+  g.run.wave = 2;
+  g.applyDraftPick({ kind: 'part', key: 'split', amt: 2, road: 'split' });
+  ok(g.run.sectWave === 1 && kid.when(g.run), '下一波才來，再拿同一派也不會往後延');
 }
 for (const s of a.ARTIFACT_SETS) for (const p of s.pieces) { const b = a.STAGES[p.stageId].bills.at(-1); ok(p.minScore > b * 1.25 && p.minScore < b * 1.45, `${p.name}：帳單 ${b} → 要 ${p.minScore}`); }
 { // 簽到不接在第一次的主頁導覽後面（2026-12-23）
