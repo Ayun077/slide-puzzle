@@ -46,11 +46,11 @@ ok(wk[1] === 0 && wk[0] < 250, `名台：照舊只領原額（$${wk[0]}）`);
   const r = go(10), e = r.pegs.filter(p => p.type === 'empty');
   e[0].type = 'saisen';
   ok(a.sectOn().length === 0, '只有一個箱子：還不掛');
-  ok(/80/.test(a.draftFace({ kind: 'part', key: 'saisen', sect: 'saisen' })[1]), '補給卡寫出裝到 2 箱每下 $80');
+  ok(/80/.test(a.draftFace({ kind: 'part', key: 'saisen', sect: 'saisen' })[0]), '補給卡大字寫裝到 2 箱每下 $80');
   e[1].type = 'saisen';
   ok(a.sectOn().join() === 'saisen' && a.sectPegs('saisen') === 2, '第 2 個箱子裝上：掛出 ×2');
   e[0].type = 'mult'; e[1].type = 'mult';
-  ok(/1\.65/.test(a.draftFace({ kind: 'part', key: 'mult', sect: 'mult' })[1]), '太鼓卡寫出第 3 面 x1.65');
+  ok(/1\.65/.test(a.draftFace({ kind: 'part', key: 'mult', sect: 'mult' })[0]), '太鼓卡大字寫第 3 面 ×1.65');
   const any = new Proxy(() => any, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : any), set: () => true, apply: () => any });
   for (const id in a.SECTS) for (const t of [0.2, 0.5, 1.1, 1.6, 2]) a.drawSectDemo(any, id, a.SECTS[id].core[0], t);
 }
@@ -95,6 +95,15 @@ function hit(type, n, mode = 'campaign', before = () => {}) {
   ok(lack > 200, `核心夠了：400 次有 ${lack} 次改補搭配`);
   const keep = mode => { const q = go(10, mode); q.saisenPot = 100; q.cash = 9e6; q.dropsLeft = 0; q.balls = []; a.checkWaveAdvance(); return q.saisenPot; };
   ok(keep('campaign') === 30 && keep('weekly') === 0, '賽錢箱過波：單機留三成、名台照舊歸零');
+}
+{ // 印只標自己這派：認定前標兩條路，認定後別派一律不標
+  const r = go(10);
+  let two = true, mine = true;
+  for (let i = 0; i < 100; i++) if (new Set(a.buildDraftPicks().map(a.sectTag).filter(Boolean)).size !== 2) two = false;
+  r.sect = 'gong';
+  for (let i = 0; i < 100; i++) if (a.buildDraftPicks().map(a.sectTag).some(x => x && x !== 'gong')) mine = false;
+  ok(two && mine, '補給卡的印：選路時兩派各標一張，選了銅鑼就只標銅鑼');
+  ok(a.sectTag({ kind: 'part', key: 'split' }) === 'gong' && !a.sectTag({ kind: 'part', key: 'torii' }), '風車是銅鑼的搭配：蓋鑼印；鳥居不是：不蓋');
 }
 { // 補給卡挑來的零件不再掛紙條重講
   a.save.clearedStages = [0, 1]; a.save.tours = [];

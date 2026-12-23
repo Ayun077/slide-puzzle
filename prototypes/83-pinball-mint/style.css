@@ -5616,7 +5616,6 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 #guideModal { z-index: 130; } /* 挑補給時也能翻開，要蓋在補給卡上面 */
 .guide-tabs button { min-width: 0; flex: 1 1 0; max-width: 92px; padding: 0 4px; }
 .draft-sect { cursor: pointer; }
-.draft-sect u { display: inline-block; width: 15px; height: 15px; margin-left: 4px; font-size: 12px; line-height: 15px; text-align: center; text-decoration: none; color: #1f4752; background: #fff3dc; border-radius: 50%; }
 .part-tip-on .drawer-hint span { visibility: hidden; }
 .sect-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 5px 4px; }
 .sect-tabs button { display: grid; place-items: center; min-height: 46px; padding: 0; background: #ecd9b0; border: 2px solid transparent; border-radius: 4px; cursor: pointer; }
@@ -5624,19 +5623,20 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 .sect-tabs canvas, .sect-mates canvas { width: 40px; height: 40px; }
 .sect-paper .part-top { min-height: 104px; }
 .sect-paper .part-top canvas { width: 132px; height: 88px; border-radius: 3px; }
-.sect-paper .part-top b { font-size: 23px; }
-.sect-say { margin: 0; padding: 9px 8px 10px; font-size: 16px; font-weight: 900; line-height: 1.35; text-wrap: balance; }
-.sect-nums { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid #241912; border-bottom: 2px solid #241912; }
-.sect-nums small { grid-column: 1 / -1; padding: 4px 0 0; font-size: 13px; font-weight: 900; color: #6b4e33; }
-.sect-nums span { padding: 1px 2px 6px; }
-.sect-nums span + span { border-left: 1px solid #cdb283; }
-.sect-nums i { display: block; font-size: 13px; font-style: normal; font-weight: 700; color: #4f3c2d; }
-.sect-nums b { display: block; font-size: 22px; font-weight: 900; line-height: 1.2; color: #a5332a; }
+.sect-paper .part-top b { font-size: 25px; }
+html:not([data-lang^="zh"]) .sect-paper .part-top b { font-size: 19px; }
+.sect-paper .part-top .sect-seals { display: inline-flex; margin: 0; }
+.sect-paper .part-top span { margin-top: 5px; font-size: 15px; line-height: 1.35; text-wrap: balance; }
+.sect-row { display: grid; align-items: center; min-height: 60px; border-top: 2px solid #241912; }
+.sect-row small { padding: 0 6px; font-size: 14px; font-weight: 900; line-height: 1.2; color: #6b4e33; }
+.sect-nums { grid-template-columns: 82px repeat(3, 1fr); }
+.sect-nums span { align-self: stretch; display: grid; align-content: center; }
+.sect-nums i { font-size: 13px; font-style: normal; font-weight: 700; line-height: 1.1; color: #4f3c2d; }
+.sect-nums b { font-size: 21px; font-weight: 900; line-height: 1.2; color: #a5332a; }
 .sect-nums span.on { background: #f0c649; }
-.sect-mates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 5px 4px 7px; }
-.sect-mates small { grid-column: 1 / -1; font-size: 13px; font-weight: 900; color: #6b4e33; }
-.sect-mates span { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.sect-mates em { font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.2; }
+.sect-mates { grid-template-columns: 82px repeat(4, 1fr); }
+.sect-mates button { display: grid; place-items: center; min-height: 48px; padding: 0; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.sect-mates button.on { background: #ecd9b0; }
 /* ---- 成就：三張紙札＋木札牆 ---- */
 .ach-ico { display: grid; place-items: center; }
 .ach-ico .ui-ico { width: 34px; height: 34px; }
@@ -5885,15 +5885,13 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 .sect-seals { display: inline-flex; gap: 2px; flex: none; }
 .sect-seals i { display: grid; place-items: center; width: 18px; height: 18px; font-family: var(--font-display); font-size: 13px; font-style: normal; font-weight: 900; line-height: 1; color: #fff3dc; background: var(--seal); border: 1.5px solid #fff3dc; border-radius: 50%; box-sizing: border-box; }
 .part-key .sect-seals { position: absolute; top: 0; right: 0; gap: 0; pointer-events: none; }
-.mech-drawer .part-key.fits { box-shadow: inset 0 0 0 3px var(--seal); }
-.mech-drawer .part-key.fits.active { box-shadow: inset 0 0 0 3px var(--seal), 0 0 0 2px #fff3dc, 0 0 0 5px #a82b24; }
 .dense-two-row .part-key .sect-seals i { width: 16px; height: 16px; font-size: 11.5px; }
 .relic-chip.sect .sect-seals { margin: 0 1px 0 2px; }
 .draft-sect .sect-seals { margin-right: 4px; vertical-align: -4px; }
 .draft-sign .sect-seals { margin-right: 8px; vertical-align: 1px; } .draft-sign .sect-seals i { width: 28px; height: 28px; font-size: 19px; }
-.sect-tabs button { position: relative; } .sect-tabs .sect-seals { position: absolute; top: 1px; right: 1px; }
 .kami-card small { margin: -5px 0 7px; font-size: 13px; font-weight: 700; text-align: center; color: #4f3c2d; }
 .recipe-paper { padding: 14px 10px 12px; } .recipe-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 6px; }
 .recipe-grid .sect-slot { flex: 0 0 72px; margin: 0; padding: 0 4px; box-sizing: border-box; } .recipe-grid .sect-slot small { display: block; margin-top: 2px; font-size: 13px; font-weight: 900; line-height: 1.2; } .recipe-grid .sect-slot:not(.has) small { color: #8a7254; }
-.recipe-grid .sect-slot em { position: absolute; top: 0; right: 4px; padding: 0 5px 1px; font-size: 12px; font-style: normal; font-weight: 900; color: #fff3dc; background: #a5332a; }
+.recipe-grid.core { margin-bottom: 12px; }
+.recipe-grid:not(.core) { flex-wrap: nowrap; gap: 2px; } .recipe-grid:not(.core) .sect-slot { flex: 0 1 72px; padding: 0 2px; }
 .recipe-paper p, .recipe-grid small { text-wrap: balance; } .recipe-paper p { margin: 12px 4px 0; padding-top: 10px; font-size: 15.5px; font-weight: 700; line-height: 1.45; border-top: 2px dashed #cdb07a; } .recipe-num { margin-top: 7px; font-size: 22px; font-weight: 900; } .recipe-num small { margin-right: 9px; font-size: 14px; color: #6b5139; } .recipe-num s { text-decoration: none; color: #8a7254; } .recipe-num b { font-size: 28px; color: #a5332a; }
