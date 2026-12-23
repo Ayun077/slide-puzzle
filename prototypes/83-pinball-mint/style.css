@@ -5576,6 +5576,12 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 .end-debt em { margin-left: auto; font-style: normal; }
 .end-debt.paid em { color: #a5332a; }
 #endFeat.fresh { cursor: pointer; }
+/* 打不過：兩顆鈕直接到齒輪、彈珠頁；買得起的底色亮起來 */
+#endFeat.stuck { gap: 8px; padding: 0; background: none; }
+#endFeat.stuck button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px; font-family: inherit; text-align: left; color: #241912; background: #ecd9b0; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 3px 0 #160e0a; cursor: pointer; }
+#endFeat.stuck button.can { background: #f0c649; }
+#endFeat.stuck button:active { transform: translateY(3px); box-shadow: none; }
+#endFeat.stuck small { display: flex; align-items: center; gap: 4px; font-size: 14px; color: #4f3c2d; }
 .show-tray.tight { padding-top: 10px; }
 .show-tray.tight .draft-sign { margin-bottom: 12px; }
 .show-tray.tight .end-scene { aspect-ratio: 800 / 190; }
