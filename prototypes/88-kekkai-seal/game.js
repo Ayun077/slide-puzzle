@@ -9696,6 +9696,8 @@
     let pendingAction = null; // null | { type: 'arc', toX, toY, nextPlatform, apexExtra, dur }
     let arc = null;
     let walkTarget = null; // { toX, speed }
+    let napNext = false; // 走到／跳到睡覺的位置後就躺下
+    let napOnFurn = false; // 睡在家具上，醒來要先跳下來
     let lastNow = performance.now();
     let afterLand = null; // 跳到定點後要做的事
     let hold = null; // 劇本動作：{ pose, ms, cls, onStart, onEnd, next, beckon }
@@ -9797,7 +9799,47 @@
       setPose('jump');
     }
 
+    // 照時段過日子：白天愛睡、傍晚伸懶腰，入夜後活潑少睡
+    const CAT_DAY = {
+      day: { sleep: 0.42, stretch: 0.1 },
+      dusk: { sleep: 0.1, stretch: 0.28 },
+      evening: { sleep: 0.05, stretch: 0.12 },
+      late: { sleep: 0.04, stretch: 0.12 }
+    };
+    /** 睡覺的位置：擺了涼枕或暖桌就睡那裡，沒有就睡櫃頂左邊 */
+    function goNap(now) {
+      const furn = meta.look.catFurn;
+      const lift = { furn_kappa: 0.5, furn_kotatsu: 0.6 }[furn];
+      const m = getMetrics();
+      let toX = spotX('ground', 0.13);
+      let toY = 0;
+      napOnFurn = !!lift && homeCatFurniture.offsetWidth > 0;
+      if (napOnFurn) {
+        const sr = stage.getBoundingClientRect();
+        const fr = homeCatFurniture.getBoundingClientRect();
+        toX = Math.max(0, Math.min(m.maxX, fr.left + fr.width * 0.5 - sr.left - m.cw * 0.5));
+        toY = Math.min(0, fr.bottom - fr.height * lift - sr.bottom + m.pawPad);
+      }
+      lastCozy = 'sleep';
+      if (!napOnFurn && platform === 'ground' && Math.abs(toX - x) < 12) {
+        state = 'settle';
+        setPose('crouch');
+        stateEndAt = now + 420;
+        return;
+      }
+      if (!napOnFurn && platform === 'ground') strollTo(toX);
+      else {
+        pendingAction = { type: 'arc', toX, toY, nextPlatform: 'ground', apexExtra: 44, dur: 0.56 };
+        dir = toX >= x ? -1 : 1;
+        state = 'crouch';
+        setPose('crouch');
+        stateEndAt = now + 180;
+      }
+      napNext = true;
+    }
+
     function pickNextAction(now) {
+      const habit = CAT_DAY[getCatCircadian()];
       const m = getMetrics();
       if (m.maxX < 24) {
         state = 'idle';
@@ -9810,21 +9852,18 @@
         const r = Math.random();
         // 委託書那層不久留也不睡，別擋著主按鈕
         if (platform !== 'shelf_case') {
-          if (r < 0.04 && lastCozy !== 'sleep') {
-            lastCozy = 'sleep';
-            state = 'settle';
-            setPose('crouch');
-            stateEndAt = now + 420;
+          if (r < habit.sleep && lastCozy !== 'sleep') {
+            goNap(now);
             return;
           }
-          if (r < 0.16 && lastCozy !== 'stretch') {
+          if (r < habit.sleep + habit.stretch && lastCozy !== 'stretch') {
             lastCozy = 'stretch';
             state = 'stretch';
             setPose('stretch');
             stateEndAt = now + 2200 + Math.random() * 600;
             return;
           }
-          if (r < 0.6 && strollOnFloor()) return;
+          if (r < 0.65 && strollOnFloor()) return;
         }
         hopFloor(now, Math.random() < 0.6 ? -1 : 1);
         return;
@@ -9832,14 +9871,11 @@
 
       if (platform === 'left_perch' || platform === 'right_perch') {
         const r = Math.random();
-        if (r < 0.08 && lastCozy !== 'sleep') {
-          lastCozy = 'sleep';
-          state = 'settle';
-          setPose('crouch');
-          stateEndAt = now + 420;
+        if (r < habit.sleep && lastCozy !== 'sleep') {
+          goNap(now);
           return;
         }
-        if (r < 0.26 && lastCozy !== 'stretch') {
+        if (r < habit.sleep + habit.stretch && lastCozy !== 'stretch') {
           lastCozy = 'stretch';
           state = 'stretch';
           setPose('stretch');
@@ -9868,23 +9904,21 @@
       const nextLvl = LEVELS.find((l) => !clearedSet.has(l.id));
       const isRainyCh = !!(nextLvl && nextLvl.chapter === 2);
       const r = Math.random();
-      if (r < 0.12 && lastCozy !== 'stretch') {
+      const napAt = habit.stretch + habit.sleep + (isRainyCh ? 0.06 : 0);
+      if (r < habit.stretch && lastCozy !== 'stretch') {
         lastCozy = 'stretch';
         state = 'stretch';
         setPose('stretch');
         stateEndAt = now + 2400 + Math.random() * 700;
-      } else if (r < (isRainyCh ? 0.2 : 0.16) && lastCozy !== 'sleep') {
-        lastCozy = 'sleep';
-        state = 'settle';
-        setPose('crouch');
-        stateEndAt = now + 420;
-      } else if (r < 0.5 && strollOnFloor()) {
+      } else if (r < napAt && lastCozy !== 'sleep') {
+        goNap(now);
+      } else if (r < 0.62 && strollOnFloor()) {
         // 在櫃頂散步
-      } else if (r < 0.8) {
+      } else if (r < 0.84) {
         hopFloor(now, 1);
       } else {
         lastCozy = 'jump';
-        const goRight = r < 0.9;
+        const goRight = r < 0.92;
         const perchX = goRight ? m.rightLandX : m.leftLandX;
         const perchY = goRight ? m.rightTopY : m.leftTopY;
         const nextP = goRight ? 'right_perch' : 'left_perch';
@@ -9908,6 +9942,7 @@
       hold = null;
       afterLand = null;
       walkTarget = null;
+      napNext = false;
       homeCaseCat.classList.remove('is-walking');
       if (h && h.cls) homeCaseCat.classList.remove(h.cls);
       if (h && h.onEnd) h.onEnd();
@@ -10029,6 +10064,7 @@
         return true;
       }
       if (kind === 'point' && opts.el) {
+        if (isHomeCatAsleep()) return false;
         // 提醒：跳到那個按鈕／卡片上（坐在前面甩尾巴），點牠直接帶過去
         const el = opts.el;
         const er = el.getBoundingClientRect();
@@ -10129,6 +10165,7 @@
       const m = getMetrics();
       const catCenterX = x + m.cw * 0.5;
       if (state === 'hold') homeCatEndHold(); // 坐著等人也忍不住
+      napNext = false;
       if (state === 'sleep' || state === 'settle') {
         state = 'idle';
         setPose('idle');
@@ -10269,7 +10306,13 @@
         const m = getMetrics();
         if (x > m.maxX) x = m.maxX;
 
-        if (state === 'idle') {
+        if (state === 'idle' && napOnFurn && platform === 'ground' && y < -2) {
+          // 在家具上醒來（自己醒、被戳醒都一樣）：跳到旁邊的櫃頂
+          napOnFurn = false;
+          const side = x > m.maxX * 0.5 ? -1 : 1;
+          startArcJump(Math.max(0, Math.min(m.maxX, x + side * m.cw * 0.9)), 0, 'ground', 22, 0.4);
+        } else if (state === 'idle') {
+          napOnFurn = false;
           setPose('idle');
           if (platform === 'left_perch') {
             x = m.leftLandX;
@@ -10298,8 +10341,9 @@
             x = walkTarget.toX;
             walkTarget = null;
             homeCaseCat.classList.remove('is-walking');
-            state = 'idle';
-            stateEndAt = now + 1800 + Math.random() * 2000;
+            state = napNext ? 'settle' : 'idle';
+            stateEndAt = now + (napNext ? 420 : 1800 + Math.random() * 2000);
+            napNext = false;
           } else {
             x += Math.sign(dx) * stepPx;
             dir = dx >= 0 ? -1 : 1;
@@ -10312,12 +10356,12 @@
             state = 'sleep';
             setPose('sleep');
             const circ = getCatCircadian();
-            stateEndAt = now + (circ === 'day' ? 9500 + Math.random() * 4000 : circ === 'late' ? 3500 + Math.random() * 2000 : 6000 + Math.random() * 3000);
+            stateEndAt = now + (circ === 'day' ? 22000 + Math.random() * 10000 : circ === 'late' ? 3500 + Math.random() * 2000 : 6000 + Math.random() * 3000);
           }
         } else if (state === 'stretch' || state === 'sleep') {
           setPose(state);
           tilt = 0;
-          if (now >= stateEndAt) {
+          if (now >= stateEndAt || (state === 'sleep' && napOnFurn && furnDrag.active)) {
             if (state === 'sleep') {
               state = 'wake';
               setPose('crouch');
@@ -10388,6 +10432,10 @@
             const h = afterLand;
             afterLand = null;
             goHold(h, now);
+          } else if (now >= stateEndAt && napNext) {
+            napNext = false;
+            state = 'settle';
+            stateEndAt = now + 420;
           } else if (now >= stateEndAt) {
             state = 'idle';
             setPose('idle');
@@ -10655,11 +10703,11 @@
     const run = meta.endless.run;
     const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
     // 已經坐過去提醒的，就不再用嘴催同一件事
-    const pointed = (btn) => Object.keys(catPointShown).some((k) => k.endsWith(`:${btn.id}:claim`));
+    const pointed = (btn, why = 'claim') => Object.keys(catPointShown).some((k) => k.endsWith(`:${btn.id}:${why}`));
     if (homeZukanBtn.classList.contains('has-claim') && !pointed(homeZukanBtn)) add('claim', '「圖鑑有勾玉沒領。放著會長灰塵。」', '去領', () => homeZukanBtn.click());
     if (dailyUnlocked() && weekClaimable() && !pointed(homeStampBtn)) add('week', '「這週的朱印集滿了。去領。」', '去領', () => homeStampBtn.click());
     if (nightUnlocked() && run && run.phase !== 'dead') add('run', '「夜巡走到一半。燈還亮著。」', '回去巡', () => homeEndlessBtn.click());
-    if (dailyUnlocked() && meta.daily.lastDate !== getTodayKey()) add('daily', '「今天的急件還沒蓋印。」', '去蓋', () => homeDailyBtn.click());
+    if (dailyUnlocked() && meta.daily.lastDate !== getTodayKey() && !pointed(homeDailyBtn, 'lie')) add('daily', '「今天的急件還沒蓋印。」', '去蓋', () => homeDailyBtn.click());
     if (nextIdx !== -1) {
       const left = LEVELS.filter((l) => l.chapter === LEVELS[nextIdx].chapter && !clearedSet.has(l.id)).length;
       add('case', left <= 3 ? `「這一卷只剩 ${left} 張。一口氣收掉。」` : pickOne(['「委託書攤在那裡很久了。」', '「坐著妖怪不會自己進書裡。」', '「走不走？本貓紅線都叼好了。」']), '走吧', () => homeStartBtn.click());
@@ -10711,11 +10759,11 @@
   setInterval(() => {
     const now = performance.now();
     if (document.hidden || homeScreen.classList.contains('hidden')) { lastHomeTouchAt = now; return; }
-    if (homeCoachActive() || furnDrag.active || activePopover || isCatDozing) return;
+    if (homeCoachActive() || furnDrag.active || activePopover || isCatDozing || isHomeCatAsleep()) return; // 睡著就讓牠睡，摸牠才醒
     if (clearedSet.size === 0 || document.querySelector('.overlay.open')) return;
     if (now - lastHomeTouchAt > 90000) return; // 人不在就不自言自語
     const faded = homeCatBubble.classList.contains('is-faded') || homeCatBubble.classList.contains('hidden');
-    const talkGap = TALK_FAST ? 2000 : (catTalkCount === 0 ? 11000 : (getCatCircadian() === 'late' ? 15000 : 20000));
+    const talkGap = TALK_FAST ? 2000 : (catTalkCount === 0 ? 14000 : (getCatCircadian() === 'late' ? 35000 : 45000)) // 兩句話中間留時間給牠過日子;
     if (!faded || now - homeCatLineAt < talkGap) return;
     if (!homeCatPerform('talk', { ms: 14000, say: catSpeak }) && eggReduced()) catSpeak();
   }, 1000);

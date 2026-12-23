@@ -10378,3 +10378,10 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 }
 /* 主頁教學出現時，墨丸的閒聊泡泡先讓位 */
 .has-home-coach .home-cat-bubble { visibility: hidden; }
+
+/* 小螢幕問話：泡泡壓扁放寬，不蓋到月亮窗 */
+@media (max-height: 700px) {
+  .home-cat-bubble.has-replies { max-width: 244px; border-width: 9px; font-size: 13px; line-height: 1.25; }
+  .home-cat-bubble.has-replies .cat-replies { margin-top: 3px; }
+  .home-cat-bubble.has-replies .cat-replies button { min-height: 30px; padding: 0 10px; }
+}
