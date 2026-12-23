@@ -24,6 +24,13 @@ const CASE_SOURCES = {
   lemon_bank: "report", // 1995 年兩家銀行、拍立得、檸檬汁那句話；Wikipedia「1995 Greater Pittsburgh bank robberies」
   desert_cactus: "report", // 1982 年亞利桑那；Snopes、Phoenix New Times
 
+  bulletproof_test: "report", // 2019 亞利桑那，朋友用步槍打穿背心與防彈板；Fox News、Global News
+  invincible_potion: "report", // 2001 迦納，塗草藥兩週後自願試槍；ABC News、Irish Times
+
+  storm_ritual: "similar", // 2010 哥倫比亞，山頂祈禱遭雷擊，三死一百多傷（Colombia Reports）
+  gas_station: "similar", // 2011 田納西，用打火機照溶劑桶（STI/SPFA 事故彙整）；用打火機看油箱的多半是燒傷
+  downed_powerline: "similar", // 2025 匹茲堡，貨車被電線壓到，拿棍子去移（WVVA）
+  p19_drill_shell: "similar", // 2008 維吉尼亞，收藏者處理南北戰爭砲彈（NPR）
   giant_catfish: "similar", // 2000 奧地利，釣客被鯰魚拖進湖（Game & Fish 引 Daily Express）
   starry_roof: "similar", // 2007 南卡，情侶從辦公樓斜屋頂墜落（NBC、Fox News）
   cinder_block: "similar", // 俄亥俄 Darke 郡，車架在墊塊上掉落（Dayton Daily News）；沒找到 1996 年車道那一件

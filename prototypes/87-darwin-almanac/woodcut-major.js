@@ -1,5 +1,5 @@
 /**
- * 第三輪補上的木刻版畫：玻璃、郵包、火箭車、跳橋、販賣機、修車、草坪椅、檸檬、巨鯰、冰湖、仙人掌、屋頂（每案兩題場景、一張結局；牌面用第一題那張）
+ * 第三輪補上的木刻版畫：玻璃、郵包、火箭車、跳橋、販賣機、修車、草坪椅、檸檬、巨鯰、冰湖、仙人掌、屋頂、雷雨山頂、防彈背心、草藥、鐵罐、加油站、斷電線（每案兩題場景、一張結局；牌面用第一題那張）
  * 共用零件來自 woodcut.js 與 woodcut-cups.js 的 kit
  */
 (function (global) {
@@ -145,6 +145,47 @@
   const cup = (x, y, a = 0) => rot(a, x, y, path(`M${x - 5} ${y - 12} L${x + 5} ${y - 12} Q${x + 5} ${y - 4} ${x} ${y - 4} Q${x - 5} ${y - 4} ${x - 5} ${y - 12} Z`, RED, 1.6) + line([[x, y - 4], [x, y + 2]], 1.8) + line([[x - 4, y + 2], [x + 4, y + 2]], 1.8));
   const street = () => rect(0, 146, W, 14);
 
+  // ---- 雷雨、山頂 ----
+  const rain = () => { K.hasSun = true; let s = ""; for (let y = K.tall ? -200 : 14, j = 0; y < 126; y += 26, j++) for (let x = 6 + (j % 2) * 17; x < W; x += 34) s += line([[x, y], [x - 5, y + 13]], 1.8, PAPER) + line([[x + 2, y], [x - 3, y + 13]], 1.5); return s; };
+  const bolt = (x, y0, y1, k = 1) => { const h = y1 - y0; return move("flicker", poly([[x + 12 * k, y0], [x - 16 * k, y0 + h * 0.46], [x - 1 * k, y0 + h * 0.43], [x - 11 * k, y0 + h * 0.74], [x + 2 * k, y0 + h * 0.71], [x, y1], [x + 17 * k, y0 + h * 0.6], [x + 5 * k, y0 + h * 0.62], [x + 17 * k, y0 + h * 0.34], [x + 5 * k, y0 + h * 0.36], [x + 32 * k, y0]], RED, 2.4), x, y0); };
+  const storm = (x, y, k = 1) => at(x, y, k, path("M-62 14 Q-74 -4 -52 -10 Q-48 -30 -24 -24 Q-6 -42 16 -26 Q40 -34 46 -12 Q70 -8 60 14 Z", INK, 2.4, PAPER) + path("M-40 -4 q10 -10 20 -2 M4 -14 q12 -10 22 0 M24 4 q10 -6 18 0", "none", 1.6, PAPER));
+  const staff = (x, y, a = 0, h = 54) => rot(a, x, y, line([[x, y], [x, y - h]], 3.6) + circ(x, y - h - 7, 7, PAPER, 3) + circ(x, y - h - 7, 2.6, RED, 1.2));
+  // 頭上的鐵環
+  const ring = (x, gy) => `<ellipse cx="${x}" cy="${gy - 62}" rx="11" ry="3.4" fill="none" stroke="${PAPER}" stroke-width="4.6"/><ellipse cx="${x}" cy="${gy - 62}" rx="11" ry="3.4" fill="none" stroke="${RED}" stroke-width="2.6"/>`;
+  const cave = (x) => path(`M${x - 46} ${G} L${x - 40} 92 L${x - 18} 70 L${x + 14} 64 L${x + 40} 84 L${x + 50} ${G} Z`, PAPER, 3) + path(`M${x - 24} ${G} Q${x - 24} 90 ${x + 2} 88 Q${x + 28} 90 ${x + 28} ${G} Z`, INK) + line([[x - 34, 108], [x - 28, 96]], 1.8) + line([[x + 36, 112], [x + 32, 94]], 1.8);
+  const crag = (x, top, w = 34) => path(`M${x - w} ${G} L${x - w * 0.72} ${top + 34} L${x - w * 0.42} ${top + 4} L${x + w * 0.4} ${top} L${x + w * 0.66} ${top + 30} L${x + w} ${G} Z`, PAPER, 3) + line([[x - 6, top + 6], [x - 12, top + 34]], 1.8) + line([[x + 8, top + 14], [x + 14, top + 46]], 1.8);
+
+  // ---- 後院、背心 ----
+  const vest = (x, y, k = 1, plate = false) => at(x, y, k, path("M-15 0 L-15 -22 Q-9 -26 -11 -36 L-5 -36 Q0 -28 5 -36 L11 -36 Q9 -26 15 -22 L15 0 Z", RED, 2.6) + (plate ? rect(-9, -21, 18, 16, PAPER, 2) + line([[-5, -17], [5, -9]], 1.2) : line([[0, -29], [0, -2]], 1.8)) + line([[-15, -9], [15, -9]], plate ? 0.01 : 1.6));
+  const rifle = (x, y, a = 0, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + line([[0, 0], [44, 0]], 3) + rect(-2, -4, 22, 7, INK) + poly([[-2, -3], [-20, 0], [-21, 9], [-2, 4]], INK) + rect(8, 3, 5, 10, INK) + rect(2, -9, 14, 3.4, INK) + line([[20, 1], [34, 1]], 5) + "</g>";
+  const pistol = (x, y, a = 0, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + rect(0, -4, 20, 6, INK) + poly([[1, 0], [8, 0], [5, 12], [-2, 12]], INK) + "</g>";
+  const scarecrow = (x) => line([[x, G], [x, 78]], 4) + line([[x - 24, 96], [x + 24, 96]], 5) + poly([[x - 12, 92], [x + 12, 92], [x + 14, 122], [x - 14, 122]], PAPER, 2.6) + [-22, 22].map((d) => [-5, 0, 5].map((e) => line([[x + d, 96], [x + d + Math.sign(d) * 8, 96 + e]], 1.6)).join("")).join("") + circ(x, 78, 9, PAPER, 2.6) + poly([[x - 15, 73], [x + 15, 73], [x + 5, 56], [x - 5, 56]]) + [-10, -4, 3, 9].map((d) => line([[x + d, 122], [x + d, 129]], 1.6)).join("");
+  const post = (x) => rect(x - 7, 86, 14, G - 86, PAPER, 2.8) + line([[x - 2, 92], [x - 2, 134]], 1.3) + line([[x + 3, 90], [x + 3, 128]], 1.3) + `<ellipse cx="${x}" cy="86" rx="7" ry="3" fill="${PAPER}" stroke="${INK}" stroke-width="2.2"/>`;
+
+  // ---- 村子與草藥 ----
+  const hut = (x, k = 1) => at(x, G, k, rect(-24, -32, 48, 32, PAPER, 2.6) + rect(-7, -22, 14, 22, INK) + poly([[-34, -30], [0, -66], [34, -30]], INK) + [-18, -8, 2, 12, 22].map((d) => line([[d * 0.3, -58], [d, -33]], 1.3, PAPER)).join(""));
+  const cauldron = (x, k = 1) => at(x, G, k, [-14, 0, 14].map((d) => line([[d * 0.6, 0], [d, -7]], 4, RED)).join("") + path("M-22 -28 Q-26 -6 0 -5 Q26 -6 22 -28 Z", INK) + `<ellipse cx="0" cy="-28" rx="22" ry="5" fill="${RED}" stroke="${INK}" stroke-width="2.4"/>` + move("float", path("M-8 -36 q-6 -8 0 -15 q6 -7 0 -14 M8 -36 q-6 -8 0 -15 q6 -7 0 -14", "none", 2.2), 0, -40));
+  const gourd = (x, y, k = 1) => at(x, y, k, circ(0, -9, 10, PAPER, 2.6) + circ(0, -23, 6, PAPER, 2.6) + line([[0, -29], [3, -35]], 2.6) + line([[-9, -8], [9, -8]], 1.4));
+  const feather = (x, gy) => [-28, -8, 14, 34].map((a) => rot(a, x, gy - 58, poly([[x - 2.4, gy - 65], [x, gy - 80], [x + 2.4, gy - 65]], RED, 1.4))).join("");
+  const shield = (x, y, k = 1) => at(x, y, k, `<ellipse cx="0" cy="-22" rx="13" ry="22" fill="${PAPER}" stroke="${INK}" stroke-width="2.8"/>` + line([[0, -42], [0, -2]], 2) + poly([[0, -32], [7, -22], [0, -12], [-7, -22]], INK));
+
+  // ---- 田裡的鐵罐 ----
+  const shell = (x, y, a = 0, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + path("M-30 -13 L30 -13 Q38 -13 38 -6 L38 6 Q38 13 30 13 L-30 13 Q-38 13 -38 6 L-38 -6 Q-38 -13 -30 -13 Z", INK, 2, PAPER) + line([[-27, -12], [-27, 12]], 2, PAPER) + line([[-22, -12], [-22, 12]], 1.4, PAPER) + line([[22, -12], [22, 12]], 1.4, PAPER) + line([[27, -12], [27, 12]], 2, PAPER) + [[-8, -5], [2, 4], [-12, 6], [8, -3], [16, 5]].map(([p, r]) => circ(p, r, 1.7, RED, 0.6)).join("") + "</g>";
+  const furrows = () => [96, 106, 118, 131].map((y, i) => path(`M0 ${y} ${Array.from({ length: 9 }, (_, n) => `q20 ${n % 2 ? 4 + i : -4 - i} 40 0`).join(" ")}`, "none", 1.8 + i * 0.5)).join("");
+  const drill = (x, y, a = 0, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + path("M-26 -9 L4 -9 L12 -4 L12 4 L-10 7 L-14 26 L-27 26 L-24 6 Z", RED, 2.6) + line([[12, 0], [32, 0]], 3) + line([[-20, -3], [0, -3]], 1.5) + "</g>";
+  const barrow = (x) => poly([[x - 22, 110], [x + 22, 110], [x + 13, 128], [x - 14, 128]], RED, 2.6) + line([[x - 20, 112], [x - 42, 106]], 3.4) + line([[x - 12, 128], [x - 16, G]], 3) + circ(x + 16, 132, 8, PAPER, 3.4);
+
+  // ---- 加油站 ----
+  const nozzle = (x, y, k = 1) => at(x, y, k, path("M0 0 L6 -14 L26 -20 L44 -20 L44 -10 L28 -8 L14 -4 L8 4 Z", INK) + rect(28, -10, 12, 16, RED, 2) + path("M44 -15 Q66 -14 64 -40", "none", 5));
+  const gasCan = (x, y, k = 1) => at(x, y, k, path("M-24 0 L-24 -34 L-14 -44 L20 -44 L24 -38 L24 0 Z", RED, 2.8) + rect(-19, -52, 13, 10, INK) + path("M0 -44 L0 -53 L19 -53 L19 -44", "none", 4) + line([[-14, -30], [14, -6]], 2) + line([[14, -30], [-14, -6]], 2));
+  const pump = (x) => rect(x - 16, 70, 32, G - 70, PAPER, 3) + rect(x - 11, 76, 22, 16, INK) + [80, 86].map((y) => line([[x - 7, y], [x + 7, y]], 1.6, PAPER)).join("") + rect(x - 11, 98, 22, 5, RED, 1.4) + rect(x - 20, G - 6, 40, 6) + path(`M${x + 16} 84 Q${x + 34} 90 ${x + 28} 116 Q${x + 26} 130 ${x + 18} 122`, "none", 3.4);
+  const canopy = (y = 30) => rect(70, y, 214, 14) + line([[78, y + 7], [276, y + 7]], 2.4, RED) + [112, 246].map((x) => rect(x - 5, y + 14, 10, G - y - 14, INK) + line([[x, y + 18], [x, G - 4]], 1.2, PAPER)).join("");
+  const nightStation = () => skyHatch(8, 118) + K.moon(286, -70);
+
+  // ---- 斷掉的電線 ----
+  const brokenPole = (x) => rot(7, x, G, rect(x - 5, 10, 10, G - 10) + rect(x - 28, 20, 56, 6) + [-24, 0, 24].map((d) => rect(x + d - 3, 11, 6, 9)).join(""));
+  const wetRoad = () => rect(0, G - 2, W, 26) + [12, 74, 136, 198, 260, 322].map((x) => line([[x, G + 7], [x + 30, G + 7]], 2.4, PAPER)).join("");
+
   const S = {
     "glass_window:step1": () => officeWindow() + floorBoards() + person(60, "stand") + person(92, "stand") + person(116, "phone") + person(142, "stand") + lawyer(226) + person(318, "stand"),
     "glass_window:step2": () => officeWindow() + floorBoards() + [[206, 60, 196, 48], [234, 60, 244, 48], [220, 56, 220, 42]].map(([a, b, c, d]) => line([[a, b], [c, d]], 6, PAPER) + line([[a, b], [c, d]], 2.8)).join("") + person(64, "stand") + person(94, "phone") + person(118, "stand") + person(144, "phone") + lawyer(220) + person(322, "stand"),
@@ -216,6 +257,32 @@
     "starry_roof:step1": () => plankWall() + poly([[0, K.tall ? K.SKY : 8], [130, K.tall ? K.SKY : 8], [0, 70]], INK) + poly([[360, K.tall ? K.SKY : 8], [230, K.tall ? K.SKY : 8], [360, 70]], INK) + rect(140, -34, 84, 74, INK) + rect(147, -27, 70, 60, INK) + [[160, -10], [184, 8], [204, -14], [170, 22]].map(([x, y]) => [0, 60, 120].map((a) => rot(a, x, y, line([[x - 4, y], [x + 4, y]], 1.7, PAPER))).join("")).join("") + poly([[140, -34], [150, -66], [214, -66], [224, -34]], PAPER, 4) + floorBoards() + [G, 118, 96, 74, 52].map((y) => line([[208, y - 8], [228, y - 8]], 3.4)).join("") + line([[208, G], [208, 38]], 4) + line([[228, G], [228, 38]], 4) + person(132, "stand") + person(168, "stand") + cup(140, G - 30) + cup(177, G - 30) + rect(254, G - 30, 60, 30, PAPER, 3) + rect(254, G - 38, 18, 9, RED, 2) + rect(250, G - 52, 5, 52),
     "starry_roof:step2": () => skyHatch(8, 150) + K.moon(286, -30) + stars([[98, -110], [140, -70], [226, -128], [250, -58], [112, -36], [190, -160]]) + roof(214, 40, -6, 420, 160) + rot(-30, 132, 92, rect(112, 80, 42, 26, INK) + rect(117, 84, 32, 18, PAPER)) + person(216, "drink", { ground: 42 }) + cup(228, -14) + person(168, "stand", { ground: 70 }),
     "starry_roof:end": () => skyHatch(8, 150) + K.moon(286, -30) + stars([[98, -110], [140, -70], [226, -128], [250, -58], [190, -160]]) + rect(182, 92, 160, 70, PAPER, 3) + [200, 236, 272].map((x) => rect(x, 106, 20, 24, INK)).join("") + roof(262, 4, 170, 354, 92) + person(254, "panic", { ground: 12 }) + rot(-140, 126, 62, person(126, "fly", { ground: 92 })) + cup(154, 26, 50) + [[166, 78, 154, 66], [172, 66, 162, 52]].map(([a, b, c, d]) => line([[a, b], [c, d]], 2.6)).join("") + street(),
+
+    "storm_ritual:step1": () => skyHatch() + sun(92, -70, 15) + ground() + crag(112, 74, 32) + bigTree(182) + cave(262) + person(216, "stand") + ring(216, G) + staff(206, G, -4) + person(150, "stand") + person(140, "stand"),
+    "storm_ritual:step2": () => skyHatch() + storm(120, -80, 1.15) + storm(248, -112, 1.25) + bolt(270, -86, 40, 0.7) + rain() + ground() + person(164, "stand") + ring(164, G) + staff(180, G, 3) + person(226, "urge", { flip: true }) + person(252, "stand") + person(276, "stand"),
+    "storm_ritual:end": () => skyHatch() + storm(196, -128, 1.5) + storm(96, -104, 1) + rain() + ground() + crag(166, 66, 44) + bolt(180, -92, 4, 1.15) + person(160, "pat", { ground: 67 }) + ring(160, 67) + staff(180, 58, 0, 40) + burst(180, 8, 21, 10, 11, RED) + person(236, "panic") + person(262, "panic") + person(284, "stand"),
+
+    "bulletproof_test:step1": () => skyHatch() + sun(286, -40, 15) + fence(0, 360) + ground() + person(112, "stand") + rect(134, 114, 44, 6) + line([[140, 120], [140, G]], 4) + line([[172, 120], [172, G]], 4) + vest(156, 114, 1) + scarecrow(212) + post(256) + person(286, "stand"),
+    "bulletproof_test:step2": () => skyHatch() + sun(90, -50, 15) + fence(0, 360) + ground() + person(118, "stand") + person(268, "urge", { flip: true }) + rect(142, 92, 100, 9) + line([[152, 100], [152, G]], 5) + line([[232, 100], [232, G]], 5) + rifle(164, 82, 0, 0.95) + rot(180, 220, 88, pistol(210, 88, 0, 1.1)),
+    "bulletproof_test:end": () => skyHatch() + sun(90, -80, 15) + fence(0, 360) + ground() + rot(-34, 130, 122, person(130, "fly", { ground: 126 }) + vest(130, 104, 0.82, true)) + burst(150, 88, 15, 7, 9, RED) + line([[166, 90], [212, 92]], 2.4) + line([[172, 98], [204, 98]], 1.8) + person(262, "work", { flip: true }) + `<g transform="translate(256 104) scale(-1 1)">${rifle(0, 0, 0, 0.95)}</g>` + [[112, 138], [102, 134]].map(([x, y]) => line([[x, y], [x - 9, y - 6]], 2)).join(""),
+
+    "invincible_potion:step1": () => skyHatch() + sun(284, -50, 16) + hut(100, 1.1) + hut(286, 0.9) + ground() + cauldron(178, 1.15) + person(140, "urge") + feather(140, G) + person(216, "stand") + shield(236, G, 0.9) + person(256, "stand") + person(276, "stand"),
+    "invincible_potion:step2": () => skyHatch() + sun(90, -50, 16) + hut(286, 0.9) + ground() + bigTree(206) + person(156, "stand") + person(104, "stand") + shotgun(106, G - 30, 32) + person(236, "stand") + feather(236, G) + gourd(182, G, 0.8) + person(264, "stand") + person(282, "stand"),
+    "invincible_potion:end": () => skyHatch() + sun(90, -80, 16) + hut(286, 0.9) + ground() + rot(-58, 190, 122, person(190, "fly", { ground: 132 })) + burst(174, 100, 15, 7, 9, RED) + person(112, "work") + shotgun(128, G - 34, -4) + cauldron(222, 0.7) + person(252, "stand", { ground: G }) + feather(252, G) + [[268, 120], [270, 130]].map(([x, y]) => line([[x - 8, y], [x + 4, y]], 2)).join(""),
+
+    "p19_drill_shell:step1": () => skyHatch(8, 86) + sun(286, -30, 16) + pines([20, 38, 58, 300, 320, 344], 92, 26) + rect(0, 92, W, 50, PAPER) + furrows() + ground() + path("M138 142 Q170 122 212 142 Z", INK) + shell(174, 126, -24, 0.9) + person(122, "work") + line([[146, G - 34], [140, G]], 3.4) + poly([[134, G - 8], [146, G - 8], [140, G + 4]], INK, 1.4, PAPER) + person(232, "urge", { flip: true }) + barrow(270),
+    // 只畫鐵罐和看熱鬧的人：放在哪裡是第一題的答案
+    "p19_drill_shell:step2": () => skyHatch(8, 118) + sun(90, -80, 16) + [84, 118, 152, 210, 246, 282].map((x, i) => person(x, "stand", { ground: 122 + (i % 2) * 6 })).join("") + rect(0, 112, W, 60) + shell(180, 88, 0, 1.6),
+    "p19_drill_shell:end": () => skyHatch() + sun(90, -96, 16) + house() + ground() + burst(186, 86, 72, 40, 17, RED) + burst(186, 88, 38, 20, 13, PAPER) + path("M128 144 Q160 124 186 134 Q214 122 246 144 Z", INK) + drill(214, 0, -40, 0.9) + rot(-60, 124, 24, person(124, "fly", { ground: 54 })) + [[146, -8, 24], [240, 22, -30], [172, -26, 70]].map(([x, y, a]) => rot(a, x, y, rect(x - 13, y - 4, 26, 7))).join("") + person(276, "panic"),
+
+    "gas_station:step1": () => nightStation() + ground() + canopy(34) + pump(204) + pickup(76, G) + person(248, "stand") + gasCan(272, G, 0.62) + line([[170, 50], [180, 60]], 1.6),
+    // 桶口特寫：桶子放哪裡、有沒有開車燈都看不出來
+    "gas_station:step2": () => skyHatch(8, 170) + K.moon(286, -90) + rect(0, 136, W, 40) + gasCan(184, 138, 1.95) + nozzle(148, 30, 1.2) + rect(94, 96, 24, 40, INK) + rect(98, 101, 16, 28, PAPER) + rect(250, 106, 16, 30, RED, 2.4) + rect(250, 96, 16, 10, INK) + circ(263, 94, 4, PAPER, 1.8),
+    "gas_station:end": () => nightStation() + ground() + canopy(34) + pump(256) + pickup(76, G) + burst(178, 70, 72, 40, 17, RED) + burst(178, 78, 38, 20, 13, PAPER) + gasCan(178, 104, 0.55) + rot(48, 226, 26, person(226, "fly", { ground: 56 })) + rot(30, 208, -14, rect(204, -22, 8, 15, RED, 2)),
+
+    "downed_powerline:step1": () => skyHatch() + storm(110, -100, 1.1) + storm(262, -124, 1) + rain() + pines([20, 44, 70], G, 40) + wetRoad() + brokenPole(256) + path("M236 22 Q214 80 196 128 Q186 142 164 138 Q144 134 128 140", "none", 3.2) + car(66, G - 2) + person(160, "stand"),
+    "downed_powerline:step2": () => skyHatch(8, 120) + storm(100, -110, 1.1) + storm(250, -130, 1.1) + rain() + pines([20, 44, 70, 96, 122, 236, 262, 290, 318, 344], 118, 34) + poly([[0, 160], [0, 118], [360, 118], [360, 160]], INK) + [[172, 122, 176, 130], [170, 138, 176, 156]].map(([a, b, c, d]) => line([[a, b], [c, d]], 3, PAPER)).join("") + path("M286 -20 Q270 70 240 124 Q220 152 176 144 Q134 134 108 148", "none", 7, PAPER) + path("M286 -20 Q270 70 240 124 Q220 152 176 144 Q134 134 108 148", "none", 3.6) + rot(-8, 130, 128, line([[92, 128], [160, 128]], 7, PAPER) + line([[92, 128], [160, 128]], 3.4, RED) + line([[136, 128], [146, 118]], 3, PAPER)),
+    "downed_powerline:end": () => skyHatch() + storm(110, -110, 1.1) + storm(262, -130, 1) + rain() + pines([20, 44, 70], G, 40) + wetRoad() + brokenPole(272) + path("M252 22 Q244 80 226 112 Q216 130 206 122", "none", 3.2) + car(58, G - 2) + person(172, "work") + line([[192, G - 33], [216, 120]], 4, RED) + burst(216, 118, 19, 9, 11, RED) + move("flicker", [[158, 66, 148, 56], [156, 86, 144, 82], [190, 66, 200, 56], [156, 106, 144, 110]].map(([a, b, c, d]) => line([[a, b], [c, d]], 3)).join(""), 164, 90),
   };
 
   global.WoodcutArt.register(S, {});
