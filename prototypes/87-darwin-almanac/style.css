@@ -299,7 +299,15 @@ body {
 .intro-sub { margin-top: 4px; font-size: 18px; font-weight: 600; line-height: 1.4; letter-spacing: 0.04em; color: #ede1c6; }
 .intro-epigraph { margin-top: 8px; white-space: pre-line; font-size: 14px; line-height: 1.6; color: #b8ab90; text-wrap: balance; }
 .intro-footer { margin-top: 14px; display: flex; flex-flow: row wrap; justify-content: space-between; align-items: flex-start; }
-.intro-enter-btn { width: 100%; margin-bottom: 6px; padding: 13px 20px; font-size: 15.5px; letter-spacing: 0.14em; }
+/* 進場：一疊牌套著紅紙腰封，滑過去牌會抬起來 */
+.intro-enter-btn { position: relative; width: 100%; height: clamp(84px, 15vh, 112px); margin-bottom: 4px; padding: 0; border: 0; background: none; overflow: hidden; cursor: pointer; font-family: var(--serif); }
+.enter-deck i { position: absolute; left: 50%; top: 12px; width: 92px; height: 115px; margin-left: -46px; border-radius: 5px; background: #14110d; box-shadow: 0 0 0 1.5px #ede1c6; transform-origin: 50% 420%; transform: rotate(calc(var(--i) * 8deg)); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+.enter-deck svg { display: block; width: 100%; height: 100%; }
+.enter-band { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; display: flex; align-items: center; justify-content: center; background: #a32c1b; box-shadow: inset 0 2px 0 #1b140e, inset 0 4px 0 #ede1c6, inset 0 -4px 0 #ede1c6; color: #f6ecd4; font-size: 21px; font-weight: 700; letter-spacing: 0.22em; text-indent: 0.22em; }
+html[lang="en"] .enter-band, html[lang="ja"] .enter-band { letter-spacing: 0.06em; text-indent: 0.06em; }
+@media (hover: hover) { .intro-enter-btn:hover .enter-deck i { transform: rotate(calc(var(--i) * 8.8deg)) translateY(-8px); } }
+.intro-enter-btn:active .enter-deck i { transform: rotate(calc(var(--i) * 8.8deg)) translateY(-8px); }
+.intro-enter-btn:focus-visible { outline: 2px solid #ede1c6; outline-offset: 2px; }
 .intro-back-link, .intro-disclaimer summary { padding: 12px 0; font-size: 14px; line-height: 20px; color: #a9a291; text-decoration: none; }
 .intro-back-link { order: 1; }
 .intro-disclaimer { order: 2; }
@@ -481,9 +489,8 @@ html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter
 .draw-card .tarot-roman { font-size: 17px; }
 .draw-card .tarot-year { font-size: 19px; }
 
-/* 牌背圓環：選到（或滑鼠指到）才開始轉 */
+/* 牌背圓環：只有滑鼠指到時轉 */
 .draw-card .back-ring { transform-origin: 80px 100px; animation: backRingSpin 16s linear infinite paused; }
-.draw-card.is-selected .back-ring { animation-play-state: running; }
 @media (hover: hover) { .draw-card:not(.is-dimmed):hover .back-ring { animation-play-state: running; } }
 @keyframes backRingSpin { to { transform: rotate(360deg); } }
 

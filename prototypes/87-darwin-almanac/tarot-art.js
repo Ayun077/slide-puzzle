@@ -335,16 +335,6 @@ const TarotArt = (() => {
         <text x="80" y="76" text-anchor="middle" fill="${CRIMSON}" font-size="11" font-family="serif" font-weight="700">100%</text>
       `),
 
-    anvil_grenade: () =>
-      wrapSVG(`
-        <ellipse cx="80" cy="116" rx="22" ry="28" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
-        <path d="M 62 104 L 98 104 M 60 118 L 100 118 M 64 132 L 96 132 M 80 88 L 80 144" stroke="${GOLD_SOFT}" stroke-width="0.9"/>
-        <rect x="72" y="78" width="16" height="10" stroke="${GOLD}" stroke-width="1.3"/>
-        <circle cx="94" cy="80" r="6" stroke="${CRIMSON}" stroke-width="1.3"/>
-        <path d="M 50 48 L 84 48 L 84 62 L 50 62 Z M 84 55 L 122 42" stroke="${GOLD}" stroke-width="1.6"/>
-        <path d="M 52 154 L 108 154" stroke="${GOLD_SOFT}" stroke-width="1"/>
-      `),
-
     bungee_stretch: () =>
       wrapSVG(`
         <path d="M 24 62 L 136 62 M 34 62 L 34 86 M 126 62 L 126 86 M 34 74 L 126 74" stroke="${GOLD}" stroke-width="1.4"/>
@@ -352,16 +342,6 @@ const TarotArt = (() => {
         <circle cx="80" cy="160" r="6" stroke="${CRIMSON}" stroke-width="1.5" fill="${GOLD_FILL}"/>
         <path d="M 24 168 L 136 168" stroke="${CRIMSON}" stroke-width="1.6"/>
         <path d="M 104 68 L 104 162" stroke="${GOLD_FAINT}" stroke-width="0.9" stroke-dasharray="2 2"/>
-      `),
-
-    parachute_camera: () =>
-      wrapSVG(`
-        <rect x="54" y="48" width="44" height="30" rx="3" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
-        <circle cx="76" cy="63" r="8" stroke="${GOLD}" stroke-width="1.3"/>
-        <path d="M 98 56 L 112 48 L 112 78 L 98 70 Z" stroke="${GOLD}" stroke-width="1.3"/>
-        <path d="M 62 118 Q 80 100 98 118" stroke="${GOLD_SOFT}" stroke-width="1.2" stroke-dasharray="3 2"/>
-        <path d="M 80 120 L 80 162" stroke="${CRIMSON}" stroke-width="1.6" stroke-dasharray="3 3"/>
-        <circle cx="80" cy="126" r="5" stroke="${GOLD}" stroke-width="1.3"/>
       `),
 
     vending_shake: () =>
@@ -403,29 +383,12 @@ const TarotArt = (() => {
         <line x1="24" y1="164" x2="136" y2="164" stroke="${GOLD_SOFT}" stroke-width="1"/>
       `),
 
-    w01_gas_leak: () =>
-      wrapSVG(`
-        <path d="M 30 92 L 104 92 L 104 128 L 128 128" stroke="${GOLD}" stroke-width="1.8"/>
-        <circle cx="70" cy="92" r="9" stroke="${GOLD}" stroke-width="1.3" fill="${GOLD_FILL}"/>
-        <path d="M 64 92 L 76 92" stroke="${GOLD}" stroke-width="1.2"/>
-        <path d="M 94 134 Q 88 122 96 112 Q 104 122 94 134 Z" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.3)"/>
-        <rect x="86" y="138" width="16" height="24" rx="2" stroke="${GOLD}" stroke-width="1.3"/>
-      `),
-
     w02_head_firework: () =>
       wrapSVG(`
         <circle cx="80" cy="136" r="14" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
         <rect x="72" y="76" width="16" height="44" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
         <path d="M 80 72 L 80 42 M 80 42 L 62 32 M 80 42 L 98 32 M 80 42 L 66 56 M 80 42 L 94 56" stroke="${CRIMSON}" stroke-width="1.6"/>
         <path d="M 60 156 Q 80 150 100 156" stroke="${GOLD_SOFT}" stroke-width="1.1"/>
-      `),
-
-    w04_uxo_anvil: () =>
-      wrapSVG(`
-        <path d="M 42 126 Q 42 104 72 104 L 116 104 L 126 116 L 116 128 L 72 128 Q 42 128 42 126 Z" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
-        <path d="M 100 104 L 100 128 M 56 106 L 56 126" stroke="${GOLD_SOFT}" stroke-width="1"/>
-        <path d="M 62 56 L 94 56 L 94 70 L 62 70 Z M 94 63 L 128 48" stroke="${GOLD}" stroke-width="1.6"/>
-        <path d="M 76 82 L 82 96 M 88 86 L 80 96 M 70 90 L 80 96" stroke="${CRIMSON}" stroke-width="1.6"/>
       `),
 
     w05_microwave_can: () =>

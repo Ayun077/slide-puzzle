@@ -7,6 +7,10 @@
  * 沒列在這裡的案子還沒查，沿用「改編」。查無出處的不可以改標有報導，也不要寫「真實案例」。
  */
 const CASE_SOURCES = {
+  x01_lawyer: "report", // 同伴提醒三發子彈、兩把槍並排放：當時報導與傳記；Wikipedia「Clement Vallandigham」、alphahistory.com
+  x02_general: "report", // 副官的警告與那句話：副官自己的回憶；emergingcivilwar.com、battlefields.org。常說成最後一句話，並不準
+  x03_channel: "report", // 複合氣球、勸退貴族、當時說半空起火（確切原因沒有定論）：Wikipedia「Jean-François Pilâtre de Rozier」
+  x04_king: "legend", // 醫生記的是中風，吃甜麵包撐死是流傳的說法：livrustkammaren.se、Snopes
   w02_head_firework: "report", // 美國國慶派對；當事人可查，畫面與註解都不寫年齡、城市
   w08_bbq_gasoline: "report", // 2018 英國死因調查（Daily Mirror）；猶他 American Fork 澆炭火燒傷（KSL）
   w10_bathtub_charger: "report", // 2017 倫敦、2025 都柏林死因調查（RTÉ、Irish Times）
@@ -35,8 +39,6 @@ const CASE_SOURCES = {
   s13_umbrella_jump: "similar", // 2017 蘇州，孩童撐傘跳樓（生還）
   s14_nohands_moto: "similar", // 華盛頓州 Tacoma 放手騎車撞護欄
   s20_balloon_wrist: "similar", // 2025 印度 Rajasthan
-  w01_gas_leak: "similar", // 漏氣屋內點打火機爆炸，多起
-  w04_uxo_anvil: "similar", // 2008 奧克拉荷馬 Arkoma 切彈殼取銅
   w05_microwave_can: "similar", // 2004 華盛頓州 Kent，熔岩燈放爐上加熱
   w09_dry_ice_bottle: "similar", // 加州多起，撿起瓶子時爆開受傷
   w11_pocket_firework: "similar", // 科羅拉多泉，口袋煙火被火花引燃

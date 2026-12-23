@@ -411,7 +411,7 @@ function applyI18nUI() {
   const introDarwinBody = document.getElementById("introDarwinBody");
   if (introDarwinLabel) introDarwinLabel.textContent = I18N.t("introDarwinLabel");
   if (introDarwinBody) introDarwinBody.textContent = I18N.t("introDarwinBody");
-  if (dom.enterArchiveBtn) dom.enterArchiveBtn.textContent = I18N.t("freeExploreBtn");
+  if (dom.enterArchiveBtn) document.getElementById("enterBand").textContent = I18N.t("freeExploreBtn");
   if (introBack) introBack.textContent = I18N.t("introBackLink");
 
   if (dom.drawPrompt) dom.drawPrompt.textContent = I18N.t("drawPrompt");
@@ -526,30 +526,12 @@ function pickThreeCases() {
   state.selectedDrawCaseId = null;
 }
 
-// 點牌後先移到中間、牌背圓環慢慢轉，過這段時間才翻開（再點一下可以提早翻）
-const DRAW_SPIN_MS = 1800;
-let drawFlipTimer = null;
-
+// 點牌：移到中間、同時翻開。牌背圓環只在滑鼠移上去時轉（style.css 的 backRingSpin）
 function pickDrawCard(caseId) {
-  clearTimeout(drawFlipTimer);
   state.selectedDrawCaseId = caseId;
-  dom.prophecyContent.classList.add("hidden");
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    flipDrawCard();
-    return;
-  }
-  SoundFX.playClick();
-  drawFlipTimer = setTimeout(flipDrawCard, DRAW_SPIN_MS);
-  updateDrawnCardsSelection();
-}
-
-function flipDrawCard() {
-  clearTimeout(drawFlipTimer);
-  drawFlipTimer = null;
-  if (state.activeView !== "home" || !state.selectedDrawCaseId) return;
   SoundFX.playCardFlip();
   updateDrawnCardsSelection();
-  showProphecyForCase(viewCase(getCaseById(state.selectedDrawCaseId)));
+  showProphecyForCase(viewCase(getCaseById(caseId)));
 }
 
 function playDeal() {
@@ -565,8 +547,6 @@ let gatherAnims = null;
 async function redrawCards() {
   if (gatherAnims) return;
   SoundFX.playCardFlip();
-  clearTimeout(drawFlipTimer);
-  drawFlipTimer = null;
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     dom.prophecyContent.classList.add("hidden");
     dom.drawPrompt.textContent = "";
@@ -599,8 +579,6 @@ async function redrawCards() {
 }
 
 function renderHome(reshuffle = false) {
-  clearTimeout(drawFlipTimer);
-  drawFlipTimer = null;
   updateTopBadge();
   if (reshuffle || state.drawnCaseIds.length !== 3) {
     pickThreeCases();
@@ -649,8 +627,6 @@ function renderHome(reshuffle = false) {
     card.addEventListener("click", () => {
       if (state.selectedDrawCaseId !== c.id) {
         pickDrawCard(c.id);
-      } else if (drawFlipTimer) {
-        flipDrawCard();
       } else {
         SoundFX.playClick();
         startCase(c.id);
@@ -673,7 +649,7 @@ function updateDrawnCardsSelection() {
   cards.forEach((cardEl, idx) => {
     const cid = state.drawnCaseIds[idx];
     const isSelected = cid === state.selectedDrawCaseId;
-    cardEl.classList.toggle("is-flipped", isSelected && !drawFlipTimer);
+    cardEl.classList.toggle("is-flipped", isSelected);
     cardEl.classList.toggle("is-selected", isSelected);
     cardEl.classList.toggle("is-dimmed", Boolean(state.selectedDrawCaseId) && !isSelected);
   });
@@ -1450,6 +1426,7 @@ function renderAlmanacList() {
 
 function bindEvents() {
   if (dom.enterArchiveBtn) {
+    document.getElementById("enterDeck").innerHTML = [-2, -1, 0, 1, 2].map((i) => `<i style="--i:${i}">${TarotArt.getCardBackSVG("")}</i>`).join("");
     let isEnteringArchive = false;
     dom.enterArchiveBtn.addEventListener("click", () => {
       if (isEnteringArchive) return;

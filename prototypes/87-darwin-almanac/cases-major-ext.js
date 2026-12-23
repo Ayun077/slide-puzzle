@@ -354,55 +354,6 @@ const MAJOR_EXT_ENDINGS = {
     sync: { rate: 25, status: "diverge", label: "歷史分歧（安全結案）", note: "你拒絕把真槍帶上賭桌。" },
   },
 
-  // === M11 正義：把未爆彈帶進屋內敲開證明是啞彈 ===
-  E50: {
-    id: "#50",
-    caseId: "anvil_grenade",
-    category: "safe",
-    orientationLabel: "正位・交由防爆",
-    title: "原地警戒並通報警方",
-    outcome: "你把鐵鎚遞給剛才笑最大聲的朋友說「見者有份，第一鎚讓你先發財」，朋友立刻縮手改口說報警鑑定比較妥當，最後防爆組證實那是真高爆手榴彈。",
-    history: {
-      year: "1999 年",
-      location: "美國／歐洲",
-      records: ["處理方式：防爆小組安全引爆", "證實：內部底火仍具殺傷力"],
-      fact: "許多看似生鏽數十年的舊軍械，其密封炸藥反而因老化變得更加不穩定。",
-      science: "化學／爆裂物：舊式黃色炸藥或苦味酸會隨時間結晶析出，對震動與摩擦變得比新品更敏感。",
-    },
-    sync: { rate: 20, status: "diverge", label: "歷史分歧（安全結案）", note: "你沒有用鐵鎚去「證明」它是啞彈。" },
-  },
-  E51: {
-    id: "#51",
-    caseId: "anvil_grenade",
-    category: "winner",
-    orientationLabel: "逆位・強行驗證",
-    title: "它真的不是啞彈",
-    outcome: "朋友勸你別敲，你笑著說「這都幾十年的廢鐵了」，舉起鐵鎚重重敲下去，證明它其實非常健康。",
-    history: {
-      year: "1999 年",
-      location: "美國／歐洲多起案例",
-      records: ["拾獲物品：老舊手榴彈／砲彈", "工具：鐵鎚或電鋸"],
-      fact: "達爾文獎多次記載當事人為了向親友證明撿來的未爆彈「早就壞了」，在客廳或車庫拿鐵鎚大力敲擊引信。",
-      science: "材料老化：軍事炸藥封裝在金屬殼內可維持數十年活性，外殼生鏽不代表內部失效。",
-    },
-    sync: { rate: 100, status: "match", label: "歷史同步率 100%", note: "你與真實當事人做出了相同的決定——親自拿鐵鎚敲擊證明它是啞彈。" },
-  },
-  E52: {
-    id: "#52",
-    caseId: "anvil_grenade",
-    category: "safe",
-    orientationLabel: "正位・中途縮手",
-    title: "看懂引信結構後收手",
-    outcome: "你看到插銷鬆動瞬間把鐵鎚放下，拉著朋友先走出車庫報警，兩小時後防爆組小心翼翼把這顆真手榴彈帶走，沒人再提「鐵砧」這兩個字。",
-    history: {
-      year: "1999 年",
-      location: "歐洲",
-      records: ["動作：停止敲擊並通報"],
-      fact: "及時停手通報讓整棟房子免於被炸毀。",
-      science: "安全守則：發現疑似未爆彈時應保持「不碰、不移、不敲」。",
-    },
-    sync: { rate: 35, status: "diverge", label: "歷史分歧（安全結案）", note: "你在鐵鎚落下前即時停手。" },
-  },
 
   // === M12 倒吊人：沒算進繩索延展的高空彈跳 ===
   E53: {
@@ -454,55 +405,6 @@ const MAJOR_EXT_ENDINGS = {
     sync: { rate: 20, status: "diverge", label: "歷史分歧（安全結案）", note: "你放棄了無保障的自製高空彈跳。" },
   },
 
-  // === M13 死神：沒背降落傘的跳傘攝影 ===
-  E56: {
-    id: "#56",
-    caseId: "parachute_camera",
-    category: "safe",
-    orientationLabel: "正位・起跳互檢",
-    title: "機艙門口多看一眼背後",
-    outcome: "你請教練跳之前幫你拍一下背後的傘包確認帥不帥，教練一巴掌拍下去卻只摸到薄薄的襯衫——全機瞬間鴉雀無聲把你拉回座位。",
-    history: {
-      year: "1988 年",
-      location: "美國北卡羅來納州",
-      records: ["跳傘高度：約 3,200 公尺", "關鍵動作：起跳前最後互檢"],
-      fact: "標準雙人與編隊跳傘規定，所有人員在機艙門開啟前都必須互相檢查主傘、副傘與胸帶。",
-      science: "人因工程：人類專注於單一新任務（如操作攝影機）時，極易對日常例行裝備產生「注意力盲點」。",
-    },
-    sync: { rate: 25, status: "diverge", label: "歷史分歧（安全結案）", note: "你在跳出機艙前完成了最後一次裝備互檢。" },
-  },
-  E57: {
-    id: "#57",
-    caseId: "parachute_camera",
-    category: "winner",
-    orientationLabel: "逆位・專注盲點",
-    title: "鏡頭對焦了，傘卻在機上",
-    outcome: "你全神貫注盯著鏡頭取景，跟著學員一起躍出機門——直到風聲呼嘯而過、伸手往胸前抓開傘環時才摸了個空。",
-    history: {
-      year: "1988 年 4 月",
-      location: "美國北卡羅來納州",
-      records: ["跳傘次數：超過 800 次的資深攝影師", "失誤：背攝影電池袋卻忘了背降落傘"],
-      fact: "經驗豐富的資深跳傘攝影師 Ivan McGuire 在一天第三跳時，因為太專注檢查頭盔攝影機與電池重量，完全忘了自己沒背傘包就跳出機艙。",
-      science: "認知心理學：類似重量的攝影電池背包給了身體「已經背好裝備」的錯覺，進而觸發自動化跳機流程。",
-    },
-    sync: { rate: 100, status: "match", label: "歷史同步率 100%", note: "你與 1988 年那位資深攝影師做出了完全相同的致命疏忽。" },
-  },
-  E58: {
-    id: "#58",
-    caseId: "parachute_camera",
-    category: "safe",
-    orientationLabel: "正位・延後一班",
-    title: "先在機艙調完設備再跳",
-    outcome: "你在起跳前最後一刻發現背上只有攝影揹帶沒有傘包，趕緊留在機艙向學員揮手道別，雖然損失整趟拍攝費至少完整降回機場跑道。",
-    history: {
-      year: "1988 年",
-      location: "美國",
-      records: ["決定：留機檢查"],
-      fact: "不趕那幾秒鐘起跳，就多了一次發現異常的機會。",
-      science: "作業安全：任何高風險運動都不該在時間壓力下略過檢查表。",
-    },
-    sync: { rate: 35, status: "diverge", label: "歷史分歧（安全結案）", note: "你沒有急著跟拍跳出機艙。" },
-  },
 
   // === M15 惡魔：狂搖販賣機搶免費飲料 ===
   E59: {
@@ -973,44 +875,6 @@ const MAJOR_EXT_CASES = [
     },
   },
   {
-    id: "anvil_grenade",
-    title: "把未爆彈帶進屋內敲開證明是啞彈",
-    year: "1999",
-    location: "美國・車庫工作台",
-    tarot: { prophecy: "「急於證明自己沒錯的人，總嫌真相來得太慢。」" },
-    startNode: "ag_1",
-    endingIds: ["E50", "E51", "E52"],
-    nodes: {
-      ag_1: {
-        title: "老舊手榴彈的爭論",
-        desc: "你花大錢買來古董鏽手榴彈，門口兩位朋友卻嘲笑那是灌水泥的空殼。你氣不過想當場證明。",
-        sceneHint: { bg: "workshop", caption: "車庫工作台・兩名友人質疑是假貨", crowd: 2, prop: "anvilBomb" },
-        facts: [
-          { k: "購入成本", v: "約 NT$15,000（朋友嘲笑買貴）" },
-          { k: "估計年代", v: "超過 40 年" },
-          { k: "現場旁觀", v: "2 名友人在門口等著看笑話" },
-        ],
-        choices: [
-          { text: "嚥不下這口氣，把鐵鎚塞給朋友先敲", meta: "嘴砲朋友通常第一個縮手", next: "E50", actionHint: { type: "safe", caption: "忍痛報警放棄私藏古董" } },
-          { text: "拿起大鐵鎚要敲開驗明正身", meta: "被笑盤子・當場就要驗明正身", next: "ag_2", tag: "舉起鐵鎚", actionHint: { type: "prepare", caption: "握住鐵鎚準備敲開確認" } },
-        ],
-      },
-      ag_2: {
-        title: "鐵鎚落下前",
-        desc: "手榴彈夾在虎鉗上，兩位朋友等著看你出糗。近看頂端的插銷已經鏽得鬆鬆的，整顆鏽成褐色，看起來比水泥塊還老。",
-        sceneHint: { bg: "workshop", caption: "虎鉗夾緊彈體・友人盯著鐵鎚落下", crowd: 2, prop: "anvilBomb" },
-        facts: [
-          { k: "插銷狀況", v: "鏽蝕鬆動一半" },
-          { k: "現場氣氛", v: "友人雙手抱胸等著看你敲下去" },
-        ],
-        choices: [
-          { text: "嚥下這口氣，放下鐵鎚明天再驗", meta: "留著這顆鐵蛋給防爆隊當宵夜", next: "E52", actionHint: { type: "safe", caption: "冷汗直流放下鐵鎚撤離" } },
-          { text: "五十年的廢鐵，用力砸下去", meta: "絕對是啞彈・不敲沒面子", next: "E51", actionHint: { type: "blast", caption: "車庫瞬間炸成廢墟" } },
-        ],
-      },
-    },
-  },
-  {
     id: "bungee_stretch",
     title: "沒算進繩索延展的高空彈跳",
     year: "1997",
@@ -1044,44 +908,6 @@ const MAJOR_EXT_CASES = [
         choices: [
           { text: "頂著尷尬喊暫停，先丟沙袋試跳", meta: "先讓沙袋替我試水溫", next: "E53", actionHint: { type: "safe", caption: "打斷倒數翻回橋面" } },
           { text: "繩子這麼粗，數到一直接跳", meta: "都倒數到一了只能跳", next: "E54", actionHint: { type: "fall", caption: "彈性繩拉長超過橋高直接撞地" } },
-        ],
-      },
-    },
-  },
-  {
-    id: "parachute_camera",
-    title: "沒背降落傘的跳傘攝影",
-    year: "1988",
-    location: "美國・北卡羅來納州上空",
-    tarot: { prophecy: "「替別人留住光榮的人，總把自己放在最後。」" },
-    startNode: "pc_1",
-    endingIds: ["E56", "E57", "E58"],
-    nodes: {
-      pc_1: {
-        title: "付費學員的紀念攝影",
-        desc: "連飛第三趟，雙倍付費的學員等著你拍出艙畫面，空域時間緊迫。你剛背上沉重攝影電池袋。",
-        sceneHint: { bg: "sky", caption: "3,200 公尺機艙・付費學員與教練催促", crowd: 2, prop: "airplaneDoor" },
-        facts: [
-          { k: "跳傘資歷", v: "超過 800 次（連飛第 3 趟）" },
-          { k: "客戶期望", v: "付雙倍費用指定紀錄出艙瞬間" },
-          { k: "身上重量", v: "沉重的攝影電池袋（誤當傘包重）" },
-        ],
-        choices: [
-          { text: "怕耽誤畫面也晚兩秒，先確認裝備", meta: "沒有傘還跳出去是拍哪門子紀錄片", next: "E58", actionHint: { type: "safe", caption: "認賠留機重新檢查裝備" } },
-          { text: "空域不等人扛起相機衝向機門", meta: "老鳥經驗＋客戶都在等我拍", next: "pc_2", tag: "站上機門", actionHint: { type: "climb", caption: "扛著攝影機走向機艙門" } },
-        ],
-      },
-      pc_2: {
-        title: "躍出前的一秒",
-        desc: "狂風灌進機艙，學員已經站在門邊等你。背上沉甸甸的，肩帶也扣好了，教練比了個「快」的手勢。",
-        sceneHint: { bg: "sky", caption: "機艙門外・學員教練比手勢催促跳出", crowd: 2, prop: "airplaneDoor" },
-        facts: [
-          { k: "出發倒數", v: "教練已喊 GO（錯失即無法補拍）" },
-          { k: "起跳互檢", v: "尚未讓旁邊教練摸背確認" },
-        ],
-        choices: [
-          { text: "顧不得老鳥面子，拉住教練互檢一次", meta: "順便拍張背影・起跳前做個造型", next: "E56", actionHint: { type: "safe", caption: "互檢發現傘包還在機艙" } },
-          { text: "抓好角度，直接跟著躍出機門", meta: "飛 800 次了不會出錯・畫面要緊", next: "E57", actionHint: { type: "fall", caption: "自由落體到一半摸胸前撲空" } },
         ],
       },
     },
