@@ -289,7 +289,15 @@ body {
 #introView { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #ede1c6; }
 /* 高手機：畫貼著黑底，空的留在上面；矮手機：從頭頂開始露，下面被黑底蓋住 */
 .cover-print { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: safe flex-end; }
-.cover-print::before { content: ""; flex: none; aspect-ratio: 3 / 4; background: url("./assets/darwin-poster.svg?v=2") 0 0 / 100% 100% no-repeat; }
+.cover-print svg { flex: none; display: block; width: 100%; aspect-ratio: 3 / 4; }
+/* 達爾文會看人：眼珠、眨眼、挑眉、動鬍子，時機都在 poster.js */
+.dw-pupil { transition: transform 0.16s ease-out; }
+.dw-eye { transform-box: fill-box; transform-origin: 50% 60%; transition: transform 0.07s linear; }
+.is-blink .dw-eye { transform: scaleY(0.12); }
+.dw-brow { transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.6, 1); }
+.is-brow-l .dw-brow.is-left, .is-brow-r .dw-brow.is-right { transform: translateY(-13px); }
+.dw-stache { transform-box: fill-box; transform-origin: 50% 0; transition: transform 0.16s ease-in-out; }
+.is-huff .dw-stache { transform: rotate(-2.5deg) translateY(-4px); }
 .intro-lang-bar { position: absolute; top: 6px; left: 8px; z-index: 1; }
 .intro-lang-bar .lang-switch { border: 0 !important; background: none; box-shadow: none; padding: 0; }
 .intro-lang-bar .lang-btn { min-width: 44px; min-height: 28px; background: none; font-family: var(--serif); font-size: 13px; color: #6b5c44; }
