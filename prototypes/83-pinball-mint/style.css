@@ -1299,6 +1299,11 @@ html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-si
 .tour-overlay.hands-on .tour-spotlight { animation: handsOnPulse 1.1s ease-in-out infinite; }
 .tour-overlay.hands-on .tour-title { margin-bottom: 0; }
 .tour-overlay.hands-on .tour-body { margin: 5px 0 0; }
+/* 有人在講話：左邊立繪，右邊台詞 */
+.tour-face { position: absolute; left: 10px; top: 12px; width: 84px; height: 105px; }
+.tour-face.hidden { display: none; }
+.tour-card.talk { min-height: 130px; padding-left: 106px; }
+.tour-card.talk .tour-title { font-size: 17px; }
 .tour-body:empty { display: none; }
 .cm-part { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .cm-part:empty { display: none; }

@@ -1055,6 +1055,7 @@
         { win: ['「你的台子聲音很正。打完別急著走，我有東西給你。」', '「いい音の台だ。終わったら待ちな。渡す物がある。」', '"Your board rings true. Wait after. I have something."'],
           lose: ['「打不準沒關係，練就會了。打完等我，我有東西給你。」', '「下手でもいい、慣れだよ。終わったら渡す物がある。」', '"You\'ll learn with practice. Wait after. I have something."'] }
       ],
+      met: ['「又是我。我釘了五十年的釘子，光聽聲音就知道台子好不好。」|「讓珠子多撞幾下，撞給我聽聽看。」', '「また会ったね。釘を打って五十年、音で台の良し悪しが分かるよ。」|「玉をたくさん当てて、聞かせておくれ。」', '"Me again. Fifty years of nails. I can judge a board by its sound."|"Let the balls hit plenty. I want to listen."'],
       again: ['「我耳朵又癢了，再撞幾下給我聽！」', '「また聞きたくなった。カンカン鳴らしておくれ！」', '"My ears are itching again. Make it ring!"'],
       end: [
         ['「我剛學釘釘子的時候，十根有九根是歪的。」', '「習い始めの頃は、十本打てば九本は曲がってた。」', '"When I was learning, nine nails out of ten went in crooked."'],
@@ -1108,7 +1109,7 @@
   // 這次見面要說的話
   function patronSay(id) {
     const st = patronSt(id), p = PATRONS[id];
-    const t = patronGifted(id) ? p.again : st.n === 0 ? p.talk[0] : p.talk[Math.min(2, st.n)][st.last === 'win' ? 'win' : 'lose'];
+    const t = patronGifted(id) ? p.again : st.n === 0 ? (id === 'nail' && save.nailMet ? p.met : p.talk[0]) : p.talk[Math.min(2, st.n)][st.last === 'win' ? 'win' : 'lose'];
     return L(...t).split('|');
   }
   const patronName = id => L(PATRONS[id].zh, PATRONS[id].ja, PATRONS[id].en);
@@ -12031,6 +12032,11 @@
       const b = hubContent.getBoundingClientRect(), top = Math.max(r.top, b.top), bottom = Math.min(r.bottom, b.bottom);
       r = { left: r.left, top, width: r.width, height: Math.max(0, bottom - top) };
     }
+    const tags = el && el.id === 'draftChoices' ? [...el.querySelectorAll('.draft-sect')] : [];
+    if (tags.length) { // 流派牌子掛在卡片下緣外面，一起亮
+      const bottom = Math.max(r.bottom, ...tags.map(x => x.getBoundingClientRect().bottom));
+      r = { left: r.left, top: r.top, width: r.width, height: bottom - r.top };
+    }
     placeTour(r, tourSpotlight, tourCard);
   }
   function placeTour(r, tourSpotlight, tourCard) {
@@ -12076,7 +12082,10 @@
   function renderTourStep() {
     const steps = currentTourSteps();
     const st = steps[tourStepIdx] || steps[0];
-    if (tourStepTag) tourStepTag.textContent = steps.length > 1 ? `${tourStepIdx + 1} / ${steps.length}` : '';
+    if (tourStepTag) tourStepTag.textContent = st.who || (steps.length > 1 ? `${tourStepIdx + 1} / ${steps.length}` : '');
+    const face = document.getElementById('tourFace'), faced = !!(st.face && window.drawStoryPortrait && window.drawStoryPortrait(face, st.face));
+    if (face) face.classList.toggle('hidden', !faced); // 有人在講話的那一步，左邊放立繪
+    tourCard.classList.toggle('talk', faced);
     if (tourTitle) tourTitle.textContent = st.title;
     setTips(tourBody, st.body);
     renderCoachExtra(tourExtra, st.extra || '');
@@ -12624,6 +12633,10 @@
     { id: 'draft', draft: true, when: () => true, steps: () => [
       { target: '#draftChoices', title: L('過波了，挑一張帶走', '波クリア！1枚もらおう', 'Wave cleared! Take one'), body: L('零件會放進下面的零件欄', '部品は下の部品欄に入る', 'Parts go to your tray below') }
     ] },
+    // 流派第一次出現：還沒選派、補給上掛著兩塊牌子時，釘師傅來講；老玩家（看過 sect2）不補講
+    { id: 'sect1', draft: true, when: r => !SECTS[r.sect] && !tourSeen('sect2') && (r.offer || []).some(p => sectTag(p)), steps: () => [
+      { target: '#draftChoices', face: PATRONS.nail.face, who: patronName('nail'), title: L('「同一種零件多裝幾個，才會賺。」', '「同じ部品を集めると稼げるよ。」', '"Stack one kind of part. That\'s what pays."'), body: L('「有牌子的挑一張，之後我多留同一種給你。」', '「札付きを1枚選びな。次から同じ種類を回すよ。」', '"Pick one with a tag. I\'ll save you more like it."') }
+    ] },
     { id: 'sect2', draft: true, when: r => !!SECTS[r.sect] && (r.offer || []).some(p => sectTag(p)), steps: () => [
       { target: '.draft-sect', title: L('這張配你手上的零件', '今の部品と相性がいい札', 'This one fits your parts'), body: L('點牌子，看怎麼湊', '札を押すと、そろえ方が見える', 'Tap the tag to see the build') }
     ] },
@@ -12679,6 +12692,7 @@
     const t = RUN_TOURS.find(x => !!x.draft === drafting && !tourSeen(x.id) && x.when(run) && x.steps().some(tourVisible));
     if (!t) return;
     if (!drafting) run.tourWave = run.wave;
+    if (t.id === 'sect1') save.nailMet = 1; // 之後她以常客身分來，第一句改成「又是我」
     tourMark(t.id);
     startTour(t.steps());
   }

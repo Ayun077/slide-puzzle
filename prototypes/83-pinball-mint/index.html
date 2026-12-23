@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=200" />
+  <link rel="stylesheet" href="./style.css?v=201" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -486,6 +486,7 @@
   <div id="tourOverlay" class="tour-overlay hidden" role="dialog" aria-modal="true">
     <div id="tourSpotlight" class="tour-spotlight"></div>
     <div id="tourCard" class="tour-card">
+      <canvas id="tourFace" class="tour-face hidden" width="240" height="300" aria-hidden="true"></canvas>
       <div class="tour-top">
         <span id="tourStepTag" class="tour-tag">昭和遊技場 · 1/6</span>
         <button id="tourSkipBtn" class="coach-mini-btn" type="button">略過</button>
@@ -541,6 +542,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=4"></script>
   <script src="./story-art.js?v=6"></script>
-  <script src="./game.js?v=307"></script>
+  <script src="./game.js?v=308"></script>
 </body>
 </html>

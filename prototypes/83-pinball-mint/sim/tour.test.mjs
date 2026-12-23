@@ -18,6 +18,20 @@ a.tourMigrate();
 ok(load(0).save.tours.length === 0, '新玩家全部都會講');
 const old = load(15);
 ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.includes('home') && !old.save.tours.includes('upgrades'), '舊存檔：基本操作不重教，各分頁還是會講一次');
+{ // 流派第一次由釘師傅來講
+  const g = load(2), i = g.RUN_TOURS.findIndex(x => x.id === 'sect1'), T1 = g.RUN_TOURS[i];
+  g.startStage(1, 'campaign'); g.run.offer = g.buildDraftPicks();
+  ok(T1.when(g.run) && T1.steps()[0].face === 'pt4', '第一次出現流派牌：釘師傅來講');
+  ok(g.patronSay('nail')[0].startsWith('「我釘了'), '沒聽過介紹：照原本的自我介紹');
+  g.save.nailMet = 1;
+  ok(g.patronSay('nail')[0].startsWith('「又是我'), '聽過介紹：之後來店裡改說「又是我」');
+  g.run.sect = 'split';
+  ok(!T1.when(g.run), '已經選了派就不講');
+  g.run.sect = ''; g.save.tours.push('sect2');
+  ok(!T1.when(g.run), '老玩家不補講');
+  const z = load(0); z.startStage(0, 'campaign', true); z.run.offer = z.buildDraftPicks();
+  ok(!T1.when(z.run) && !z.RUN_TOURS[i].when(z.run), '第一關沒有流派，不講');
+}
 for (const s of a.ARTIFACT_SETS) for (const p of s.pieces) { const b = a.STAGES[p.stageId].bills.at(-1); ok(p.minScore > b * 1.25 && p.minScore < b * 1.45, `${p.name}：帳單 ${b} → 要 ${p.minScore}`); }
 { // 簽到不接在第一次的主頁導覽後面（2026-12-23）
   const one = load(1), today = one.getTodayKey();
