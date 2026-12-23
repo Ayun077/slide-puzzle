@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>牌冊三選一</title>
+<!-- 提案頁：三個框都載入真的遊戲（../index.html），再換掉牌冊的畫法。要用本機伺服器開。這裡的收集狀態是假的，不會存檔。 -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; background: #26272c; color: #ede1c6; font-family: "Noto Serif TC", "Songti TC", serif; }
+  nav { flex: none; display: flex; background: #1a1b20; }
+  nav button { flex: 1; min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: none; color: #a9a291; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  nav button[aria-pressed="true"] { color: #ede1c6; border-color: #c0402c; background: #26272c; }
+  nav button:focus-visible { outline: 2px solid #ede1c6; outline-offset: -4px; }
+  #states button { font-size: 13px; min-height: 40px; }
+  main { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 28px; }
+  figure { width: 100%; max-width: 430px; display: none; flex-direction: column; }
+  figure.on { display: flex; }
+  figcaption { display: none; text-align: center; font-size: 17px; font-weight: 700; padding: 0 0 10px; }
+  iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: #07080c; }
+  @media (min-width: 1160px) {
+    #variants { display: none; }
+    #states { justify-content: center; }
+    #states button { flex: 0 0 130px; }
+    main { padding: 16px 20px; }
+    figure { display: flex; width: 390px; max-height: 820px; }
+    figcaption { display: block; }
+  }
+</style>
+</head>
+<body>
+<nav id="variants" aria-label="切換版本"></nav>
+<nav id="states" aria-label="切換收集狀態"></nav>
+<main></main>
+<script>
+// 兩個新版共用：花色改成桌面上的一排字，不分頁
+const COMMON = `
+  #almanacView { padding: 2px 12px 4px; }
+  #almanacView .suit-tabs { padding: 0; gap: 0; align-items: center; }
+  #almanacView .suit-tab { min-height: 44px; background: none; color: #a9a291; font-size: 15px; }
+  #almanacView .suit-tab.active { min-height: 44px; background: none; color: #ede1c6; box-shadow: inset 0 -2px 0 #c0402c; }
+  #almanacView .suit-tab.active .suit-tab-count { display: none; }
+  #almanacView .page-turn { display: none; }
+  #almanacView .pagination-bar { padding-top: 4px; }
+  #almanacView .case-grid { background: none; box-shadow: none; padding: 0; }
+`;
+
+// --- B 攤牌：跟抽牌頁同一副牌，沒收到的蓋著 ---
+function spreadBook() {
+  const cards = getSuitCards(state.almanacSuit);
+  const cols = 5;
+  const rows = Math.ceil(cards.length / cols);
+  dom.caseList.style.setProperty("--rows", rows);
+  dom.caseList.innerHTML = cards.map((a, i) => {
+    const row = Math.floor(i / cols), col = i % cols;
+    const got = __got(a), tilt = [-3, 2, -1.5, 3, -2.2, 1.4, -2.6][(i * 3) % 7];
+    return `<button type="button" class="spread ${got ? "is-got" : ""}" data-id="${a.caseId}" style="--c:${col};--r:${row};--t:${tilt}deg;z-index:${i + 1}" aria-label="${I18N.getTarotName(a)}">
+      ${got ? `<span class="spread-top">${rankText(a.roman, true)}</span><span class="spread-art">${TarotArt.getCardArtSVG(a.caseId)}</span>` : `<span class="spread-back">${TarotArt.getCardBackSVG("")}</span>`}
+    </button>`;
+  }).join("");
+}
+const SPREAD_CSS = COMMON + `
+  #almanacView .case-grid { display: block; position: relative; container-type: size; }
+  .spread { --w: min(29cqw, calc((100cqh / (var(--rows) * 0.82 + 0.3)) / 1.42)); --h: calc(var(--w) * 1.42);
+    position: absolute; width: var(--w); height: var(--h); padding: 3px; border: 1px solid #6d5d3a; background: #0e1017; box-shadow: 3px 4px 0 #05060a; cursor: pointer;
+    left: calc((100cqw - var(--w)) / 4 * var(--c)); top: calc((100cqh - var(--h) - 14px) / (var(--rows) - 1) * var(--r) + 7px); transform: rotate(var(--t)); transition: transform 0.2s; }
+  .spread:hover, .spread:focus-visible { transform: translateY(-10px); }
+  .spread.is-got { display: flex; flex-direction: column; border-color: #d6b25e; background: #161925; }
+  .spread-top { flex: none; text-align: left; font: 700 12px/16px var(--serif); color: #d6b25e; padding-left: 2px; }
+  .spread-art { flex: 1; min-height: 0; background: #ede1c6; }
+  .spread-back, .spread-back svg, .spread-art svg { display: block; width: 100%; height: 100%; }
+`;
+
+// --- C 未裁的版：古時候一整副牌刻在同一塊木版、印成一大張；沒收到的還是墨塊，只刻了花色 ---
+function sheetBook() {
+  const suit = state.almanacSuit;
+  const cards = getSuitCards(suit);
+  const P = "#ede1c6", K = "#1b140e", R = "#9c2a1a";
+  const pip = {
+    wands: `<path d="M-2.2-11H2.2V11H-2.2Z" fill="${P}"/><path d="M2-5 7-9M-2 1-7-3M2 7 6 4" stroke="${P}" stroke-width="2"/>`,
+    cups: `<path d="M-7-9H7Q7 1 1.6 2.5V7H5.5V10H-5.5V7H-1.6V2.5Q-7 1-7-9Z" fill="${P}"/>`,
+    swords: `<path d="M0-13 2.3-9V4H-2.3V-9Z" fill="${P}"/><path d="M-6.5 5H6.5M0 5V12" stroke="${P}" stroke-width="2.6"/>`,
+    pentacles: `<circle r="8.6" fill="${P}"/><circle r="5.6" fill="none" stroke="${K}" stroke-width="1.4"/><path d="M0-3.6 1 -1 3.6 0 1 1 0 3.6-1 1-3.6 0-1-1Z" fill="${K}"/>`,
+  };
+  const L = 23, C = 40, G = 57;
+  const spots = [
+    [[C, 50]], [[C, 28], [C, 72]], [[C, 22], [C, 50], [C, 78]], [[L, 28], [G, 28], [L, 72], [G, 72]], [[L, 26], [G, 26], [C, 50], [L, 74], [G, 74]],
+    [[L, 22], [G, 22], [L, 50], [G, 50], [L, 78], [G, 78]], [[L, 20], [G, 20], [C, 35], [L, 50], [G, 50], [L, 80], [G, 80]],
+    [[L, 20], [G, 20], [C, 35], [L, 50], [G, 50], [C, 65], [L, 80], [G, 80]], [[L, 17], [G, 17], [L, 39], [G, 39], [C, 50], [L, 61], [G, 61], [L, 83], [G, 83]],
+    [[L, 17], [G, 17], [C, 28], [L, 39], [G, 39], [L, 61], [G, 61], [C, 72], [L, 83], [G, 83]],
+  ];
+  const crown = [
+    `<path d="M-12 4Q0-16 12 4Z" fill="${P}"/>`,
+    `<path d="M-11 5V-5L-3-12H6L11-4V5Z" fill="${P}"/><path d="M-6-2H9" stroke="${K}" stroke-width="2.4"/>`,
+    `<path d="M-13 5-15-7-6-1 0-11 6-1 15-7 13 5Z" fill="${P}"/>`,
+    `<path d="M-13 5V-9L-6-3V-11H-2V-15H2V-11H6V-3L13-9V5Z" fill="${P}"/>`,
+  ];
+  // 刻痕：墨塊邊緣留下的橫線，跟版畫的天空同一種刀法
+  const cuts = (n) => Array.from({ length: 13 }, (_, i) => {
+    const y = 8 + i * 7, a = 6 + ((i * 7 + n * 5) % 6), b = 6 + ((i * 11 + n * 3) % 6);
+    return `M5 ${y}h${a}M${75 - b} ${y}h${b}`;
+  }).join("");
+  const block = (a, i) => {
+    let inner;
+    if (suit === "major") {
+      const rays = Array.from({ length: 16 }, (_, k) => `<path d="M0-21V-${k % 2 ? 28 : 32}" transform="rotate(${k * 22.5})" stroke="${P}" stroke-width="2.4"/>`).join("");
+      const t = rankText(a.roman, true);
+      inner = `<g transform="translate(40 50)">${rays}<circle r="17.5" fill="${P}"/><text y="${t.length > 4 ? 4 : 5}" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="${t.length > 4 ? 10 : t.length > 2 ? 13 : 16}" fill="${K}">${t}</text></g>`;
+    } else if (i < 10) {
+      const big = [2.7, 1.55, 1.2, 1.2, 1.1, 1.05, 0.95, 0.95, 0.82, 0.82][i];
+      inner = spots[i].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(${big})">${pip[suit]}</g>`).join("");
+    } else {
+      inner = `<g transform="translate(40 32) scale(1.25)">${crown[i - 10]}</g><g transform="translate(40 66) scale(1.5)">${pip[suit]}</g>`;
+    }
+    return `<svg viewBox="0 0 80 100" aria-hidden="true"><rect width="80" height="100" fill="${K}"/><path d="${cuts(i)}" stroke="${P}" stroke-width="1.3" opacity=".55"/>${inner}</svg>`;
+  };
+  const done = cards.filter(__got).length;
+  const title = I18N.getSuitShortName(suit);
+  dom.caseList.className = `case-grid ${suit === "major" ? "is-major" : ""}`;
+  dom.caseList.innerHTML = `<div class="uncut">${cards.map((a, i) => {
+    const got = __got(a);
+    const f = hasFaces(a.caseId) && getFaces(a.caseId).reversed;
+    const label = suit === "major" ? I18N.getTarotName(a) : rankText(a.roman, I18N.getLang() === "en");
+    return `<button type="button" class="cell ${got ? "is-got" : ""} ${f ? "is-reversed" : ""}" data-id="${a.caseId}" aria-label="${I18N.getTarotName(a)}"><span class="cell-art">${got ? TarotArt.getCardArtSVG(a.caseId) : block(a, i)}</span><span class="cell-name">${label}</span></button>`;
+  }).join("")}<div class="colophon"><b>${title}</b><span>${done}／${cards.length}</span></div></div>`;
+}
+const SHEET_CSS = COMMON + `
+  #almanacView .case-grid { display: grid; place-items: center; grid-template: 1fr / 1fr; container-type: size; }
+  .uncut { --cols: 4; --rows: 4; width: min(100cqw - 8px, (100cqh - 24px) / var(--rows) * 0.655 * var(--cols)); display: grid; grid-template-columns: repeat(var(--cols), 1fr);
+    padding: 9px; background: #ede1c6; box-shadow: 0 0 0 1px #05060a, 7px 9px 0 #05060a; transform: rotate(-0.6deg); }
+  .is-major .uncut { --cols: 5; --rows: 5; }
+  .cell { min-width: 0; display: flex; flex-direction: column; padding: 0; border: 2px solid #1b140e; margin: 0 -2px -2px 0; background: #ede1c6; color: #1b140e; cursor: pointer; }
+  .cell-art { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-bottom: 2px solid #1b140e; }
+  .cell-art svg { display: block; width: 100%; height: 100%; }
+  .cell.is-reversed .cell-art svg { transform: rotate(180deg); }
+  .cell-name { font: 700 13px/20px var(--serif); text-align: center; white-space: nowrap; letter-spacing: 0; }
+  .is-major .cell-name { font-size: 11.5px; line-height: 18px; }
+  html[lang="en"] .is-major .cell-name, html[lang="ja"] .is-major .cell-name { font-size: 7.5px; }
+  .cell:not(.is-got):hover .cell-art svg { filter: brightness(1.5); }
+  .colophon { grid-column: span 2; border: 2px solid #1b140e; margin: 0 -2px -2px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #9c2a1a; box-shadow: inset 0 0 0 4px #ede1c6, inset 0 0 0 5px #1b140e; font-family: var(--serif); }
+  .is-major .colophon { grid-column: span 3; }
+  .colophon b { font-size: 30px; line-height: 1.2; font-weight: 900; letter-spacing: 0.08em; margin-right: -0.08em; }
+  .colophon span { font-size: 16px; font-weight: 700; color: #1b140e; }
+`;
+
+const VARIANTS = [
+  { key: "A", name: "現在", css: "" },
+  { key: "B", name: "攤牌", css: SPREAD_CSS, draw: spreadBook },
+  { key: "C", name: "未裁的版", css: SHEET_CSS, draw: sheetBook },
+];
+const STATES = [{ name: "剛開始", every: 0 }, { name: "收了一些", every: 3 }, { name: "快收齊", every: 1 }];
+
+const main = document.querySelector("main");
+let current = "C";
+let stateIdx = 1;
+
+function run(frame, code) {
+  return frame.contentWindow.eval(code);
+}
+
+function fill(v) {
+  run(v.frame, `{
+    state.unlocked.clear(); state.uprights.clear(); state.nineBest = {};
+    const every = ${STATES[stateIdx].every};
+    if (every) TAROT_DECK.filter((a) => a.caseId && isNineCase(a.caseId) || every === 1 && a.suit !== "swords").forEach((a, i) => {
+      if (i % every && a.caseId !== "p20_tailor_coat") return;
+      state.unlocked.add(getCaseById(a.caseId).endingIds[0]);
+      state.nineBest[a.caseId] = 2;
+    });
+    renderAlmanacBook();
+  }`);
+}
+
+function setup(v) {
+  const doc = v.frame.contentDocument;
+  const style = doc.createElement("style");
+  style.textContent = v.css;
+  doc.head.appendChild(style);
+  run(v.frame, `
+    saveProgress = saveNineBest = saveUprights = saveGuessBest = function () {};
+    var __got = (a) => { const c = getCaseById(a.caseId); return hasFaces(c.id) ? getFaces(c.id).upright || getFaces(c.id).reversed : c.endingIds.some((id) => state.unlocked.has(id)); };
+    state.almanacSuit = "swords";
+    ${v.draw ? `{
+      const draw = ${v.draw.toString()};
+      const base = renderAlmanacBook;
+      renderAlmanacBook = function () {
+        base();
+        draw();
+        dom.caseList.querySelectorAll("[data-id]").forEach((b) => b.addEventListener("click", () => { SoundFX.playClick(); openCaseModal(b.dataset.id); }));
+      };
+    }` : ""}
+  `);
+  v.ready = true;
+  fill(v);
+}
+
+function show(key) {
+  const suit = VARIANTS.find((v) => v.key === current);
+  if (suit.ready) {
+    const s = run(suit.frame, "state.almanacSuit");
+    VARIANTS.filter((v) => v.ready && v !== suit).forEach((v) => run(v.frame, `state.almanacSuit = "${s}"; renderAlmanacBook();`));
+  }
+  current = key;
+  VARIANTS.forEach((v) => {
+    v.figure.classList.toggle("on", v.key === key);
+    v.button.setAttribute("aria-pressed", String(v.key === key));
+  });
+}
+
+function setState(i) {
+  stateIdx = i;
+  STATES.forEach((s, n) => s.button.setAttribute("aria-pressed", String(n === i)));
+  VARIANTS.filter((v) => v.ready).forEach(fill);
+}
+
+function addButton(nav, text, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = text;
+  b.addEventListener("click", onClick);
+  document.getElementById(nav).appendChild(b);
+  return b;
+}
+
+STATES.forEach((s, i) => { s.button = addButton("states", s.name, () => setState(i)); });
+VARIANTS.forEach((v) => {
+  v.button = addButton("variants", `${v.key}　${v.name}`, () => show(v.key));
+  v.figure = document.createElement("figure");
+  v.figure.innerHTML = `<figcaption>${v.key}　${v.name}</figcaption>`;
+  v.frame = document.createElement("iframe");
+  v.frame.title = `${v.key} ${v.name}`;
+  v.frame.addEventListener("load", () => setup(v));
+  v.frame.src = "../index.html";
+  v.figure.appendChild(v.frame);
+  main.appendChild(v.figure);
+});
+setState(stateIdx);
+show(current);
+</script>
+</body>
+</html>
