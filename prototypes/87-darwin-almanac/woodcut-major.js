@@ -1,5 +1,5 @@
 /**
- * 第三輪補上的木刻版畫：玻璃、郵包、火箭車、跳橋、販賣機、修車、草坪椅、檸檬、巨鯰、冰湖、仙人掌、屋頂、雷雨山頂、防彈背心、草藥、鐵罐、加油站、斷電線（每案兩題場景、一張結局；牌面用第一題那張）
+ * 第三輪補上的木刻版畫：玻璃、郵包、火箭車、跳橋、販賣機、修車、草坪椅、檸檬、巨鯰、冰湖、仙人掌、屋頂、雷雨山頂、防彈背心、草藥、鐵罐、加油站、斷電線、懸崖、電塔、貨車車頂、煙囪、小船、快車（每案兩題場景、一張結局；牌面用第一題那張）
  * 共用零件來自 woodcut.js 與 woodcut-cups.js 的 kit
  */
 (function (global) {
@@ -284,6 +284,88 @@
     "downed_powerline:step2": () => skyHatch(8, 120) + storm(100, -110, 1.1) + storm(250, -130, 1.1) + rain() + pines([20, 44, 70, 96, 122, 236, 262, 290, 318, 344], 118, 34) + poly([[0, 160], [0, 118], [360, 118], [360, 160]], INK) + [[172, 122, 176, 130], [170, 138, 176, 156]].map(([a, b, c, d]) => line([[a, b], [c, d]], 3, PAPER)).join("") + path("M286 -20 Q270 70 240 124 Q220 152 176 144 Q134 134 108 148", "none", 7, PAPER) + path("M286 -20 Q270 70 240 124 Q220 152 176 144 Q134 134 108 148", "none", 3.6) + rot(-8, 130, 128, line([[92, 128], [160, 128]], 7, PAPER) + line([[92, 128], [160, 128]], 3.4, RED) + line([[136, 128], [146, 118]], 3, PAPER)),
     "downed_powerline:end": () => skyHatch() + storm(110, -110, 1.1) + storm(262, -130, 1) + rain() + pines([20, 44, 70], G, 40) + wetRoad() + brokenPole(272) + path("M252 22 Q244 80 226 112 Q216 130 206 122", "none", 3.2) + car(58, G - 2) + person(172, "work") + line([[192, G - 33], [216, 120]], 4, RED) + burst(216, 118, 19, 9, 11, RED) + move("flicker", [[158, 66, 148, 56], [156, 86, 144, 82], [190, 66, 200, 56], [156, 106, 144, 110]].map(([a, b, c, d]) => line([[a, b], [c, d]], 3)).join(""), 164, 90),
   };
+
+  // ==== 第四批：懸崖、電塔、貨車、煙囪、小船、快車 ====
+  const seaSky = (x) => skyHatch(8, 112) + sun(x, 40, 16) + K.water(112, 0, W, 162);
+  const cliffTop = (x, y) => poly([[-6, 176], [-6, y], [x, y], [x + 8, y + 9], [x - 3, y + 22], [x + 6, y + 36], [x - 4, 176]], PAPER, 4) + [[96, 12, 132, 11], [150, 24, 196, 22], [84, 32, 126, 31], [x - 40, 12, x - 16, 11]].map(([a, b, c, d]) => line([[a, y + b], [c, y + d]], 1.8)).join("");
+  const railing = (x0, x1, gy = G) => { let s = ""; for (let x = x0; x <= x1; x += 26) s += rect(x - 3, gy - 34, 6, 34, PAPER, 2.2); return s + [28, 15].map((d) => rect(x0 - 8, gy - d, x1 - x0 + 16, 6, PAPER, 2.2)).join(""); };
+  // 電塔：底在 gy、頂在 top；橫擔兩層，每層掛絕緣礙子與電線
+  function pylon(x, gy, top, w = 30) {
+    const h = gy - top, half = (y) => 5 + (w - 5) * Math.max(0, (y - top - h * 0.3) / (h * 0.7));
+    let s = "";
+    const ys = Array.from({ length: 9 }, (_, i) => top + (h * i) / 8);
+    ys.slice(1).forEach((y, i) => { const p = ys[i]; s += line([[x - half(p), p], [x + half(y), y]], 1.8) + line([[x + half(p), p], [x - half(y), y]], 1.8) + line([[x - half(y), y], [x + half(y), y]], 2); });
+    s += line([...ys].map((y) => [x - half(y), y]), 4) + line([...ys].map((y) => [x + half(y), y]), 4);
+    return s + [0.06, 0.2].map((t, i) => { const y = top + h * t, a = 46 - i * 8; return poly([[x - a, y + 7], [x, y - 4], [x + a, y + 7], [x, y + 9]], INK) + [-a + 3, a - 3].map((d) => line([[x + d, y + 7], [x + d, y + 18]], 4.6) + path(`M${x + d} ${y + 18} Q${x + d + (d < 0 ? -90 : 90)} ${y + 40} ${d < 0 ? -20 : 380} ${y + 10}`, "none", 2)).join(""); }).join("");
+  }
+  const tallGrass = (xs) => xs.map((x, i) => [-16, -5, 7, 18].map((a) => rot(a, x, G, line([[x, G + 2], [x, G - 18 - (i % 3) * 5]], 2.4))).join("")).join("");
+  const shears = (x, y, a = 0, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + poly([[0, 0], [30, -10], [34, -3], [4, 6]], INK, 1.2, PAPER) + poly([[0, 0], [30, 10], [34, 3], [4, -6]], INK, 1.2, PAPER) + line([[2, -2], [-34, 11]], 6) + line([[2, 2], [-34, -11]], 6) + line([[-14, 5], [-34, 12]], 7, RED) + line([[-14, -5], [-34, -12]], 7, RED) + circ(2, 0, 3.4, PAPER, 1.6) + "</g>";
+  // 貨車：車尾有梯子；車頂上方是電線
+  function boxcar(x, y, w = 150, h = 70, open = false) {
+    let s = rect(x, y - h, w, h - 14, INK) + rect(x - 4, y - h - 5, w + 8, 6) + rect(x + 6, y - 14, w - 12, 5);
+    for (let i = x + 9; i < x + w - 4; i += 11) s += line([[i, y - h + 6], [i, y - 19]], 1.1, PAPER);
+    s += open ? rect(x + w / 2 - 17, y - h + 5, 34, h - 23, PAPER, 2) + rect(x + w / 2 - 13, y - h + 8, 26, h - 26, INK) : rect(x + w / 2 - 17, y - h + 5, 34, h - 23, PAPER, 2) + line([[x + w / 2 - 14, y - h + 8], [x + w / 2 + 14, y - 21]], 2) + line([[x + w / 2 + 14, y - h + 8], [x + w / 2 - 14, y - 21]], 2);
+    s += [x + 22, x + 42, x + w - 42, x + w - 22].map((c) => circ(c, y - 6, 8.5, INK, 1) + circ(c, y - 6, 3.6, PAPER)).join("");
+    return s;
+  }
+  const ladder = (x, top, bot) => line([[x, top], [x, bot]], 3) + line([[x + 13, top], [x + 13, bot]], 3) + Array.from({ length: Math.floor((bot - top) / 9) }, (_, i) => line([[x, top + 5 + i * 9], [x + 13, top + 5 + i * 9]], 2.2)).join("");
+  const mast = (x, y) => rect(x - 3, y - 14, 6, G - y + 14) + line([[x, y - 8], [x + 34, y - 8]], 3.4) + line([[x, y + 14], [x + 30, y - 7]], 2) + line([[x + 30, y - 8], [x + 30, y]], 4.6);
+  const wire = (y) => line([[0, y], [W, y]], 2.4) + line([[0, y - 13], [W, y - 13]], 1.4) + [40, 100, 160, 220, 280, 340].map((x) => line([[x, y - 13], [x, y]], 1.1)).join("");
+  // 餐廳屋頂與排油煙的管子
+  const tiles = (y) => rect(0, y, W, 170 - y) + [y + 8, y + 16].map((v) => line([[0, v], [W, v]], 1.2, PAPER)).join("");
+  const hood = (x, gy, open = true) => rect(x - 21, gy - 40, 42, 40, PAPER, 3) + [gy - 30, gy - 10].map((y) => line([[x - 20, y], [x + 20, y]], 1.6)).join("") + rect(x - 25, gy - 46, 50, 8) + (open ? rot(-62, x + 25, gy - 46, rect(x + 25, gy - 51, 46, 6, RED, 2)) : "");
+  // 管子剖面：越下面越窄，最底下是廚房的爐子
+  function duct() {
+    const top = K.tall ? K.SKY : 8;
+    return rect(0, top, W, 170 - top, INK) + poly([[132, top], [228, top], [228, -62], [207, 6], [207, 72], [153, 72], [153, 6], [132, -62]], PAPER) + [[118, -190], [112, -120], [110, -60], [126, 10], [128, 60]].map(([x, y]) => line([[x - 74, y], [x - 6, y]], 1.4, PAPER) + line([[W - x + 6, y], [W - x + 74, y]], 1.4, PAPER)).join("") +
+      [[138, -170, 26], [221, -130, 34], [139, -84, 22], [219, -62, 18], [158, 14, 24], [202, 28, 26]].map(([x, y, l]) => move("sway", path(`M${x - 3} ${y} q3 ${l} 3 ${l} q0 0 3 ${-l} Z`, INK), x, y)).join("") + poly([[153, 72], [207, 72], [250, 94], [110, 94]], PAPER, 3) + rect(60, 94, 240, 72, PAPER) + rect(126, 134, 108, 30, INK) + [150, 180, 210].map((x) => rect(x - 11, 130, 22, 5)).join("");
+  }
+  // 小船（朝右）；d 是吃水深度
+  const skiff = (x, y, k = 1, d = 0) => at(x, y, k, path(`M-62 ${-20 + d} L56 ${-20 + d} Q74 ${-24 + d} 82 ${-32 + d} Q76 ${-2} 52 6 L-48 6 Q-60 0 -62 ${-20 + d} Z`, PAPER, 3) + line([[-56, -13 + d], [66, -13 + d]], 1.8));
+  const gear = (x, y, r = 12, fill = INK) => Array.from({ length: 8 }, (_, i) => rot(i * 45, x, y, rect(x - 3, y - r - 4, 6, 7, fill, fill === INK ? 0 : 1.6))).join("") + circ(x, y, r, fill, 1.6) + circ(x, y, r * 0.38, PAPER, 1.4);
+  const scrap = (x, y, k = 1) => at(x, y, k, line([[-44, -4], [10, -34]], 8) + line([[-44, -4], [10, -34]], 1.6, PAPER) + line([[-12, -4], [38, -26]], 7, RED) + gear(-20, -13, 12) + gear(14, -14, 13) + gear(-2, -34, 10) + rect(24, -16, 26, 16, PAPER, 2.6) + line([[28, -8], [46, -8]], 1.6));
+  const bucket = (x, y, k = 1) => at(x, y, k, poly([[-13, -24], [13, -24], [9, 0], [-9, 0]], RED, 2.4) + path("M-13 -24 Q0 -42 13 -24", "none", 2.2));
+  // 快車車廂裡：右邊是車門，左邊是前一節
+  function carriage(open = false) {
+    const top = K.tall ? K.SKY : 8;
+    let s = plankWall() + rect(0, top, W, 30, INK) + line([[0, top + 36], [W, top + 36]], 3) + floorBoards();
+    s += rect(204, -24, 72, G + 24, INK) + rect(210, -18, 60, G + 18, PAPER, 2) + rect(219, -4, 42, 66, INK) + rect(223, 0, 34, 58, PAPER) + (open ? "" : [10, 20, 30].map((y) => line([[224, y], [256, y]], 1.2)).join("") + poly([[223, 58], [223, 42], [240, 34], [257, 44], [257, 58]], INK)) + rect(258, 78, 7, 18, RED, 1.6);
+    return s + rect(78, -14, 44, 92, INK) + rect(83, -9, 34, 82, PAPER) + [22, 150, 182, 300, 334].map((x) => line([[x, top + 36], [x, top + 62]], 2) + `<ellipse cx="${x}" cy="${top + 69}" rx="7" ry="8" fill="none" stroke="${INK}" stroke-width="3"/>`).map((g, i) => move("sway", g, [22, 150, 182, 300, 334][i], top + 36)).join("");
+  }
+  const capHat = (x, gy = G) => rect(x - 10, gy - 72, 20, 9, INK) + rect(x - 10, gy - 66, 20, 3, RED) + rect(x + 6, gy - 64, 10, 3);
+  const slope = () => path("M0 162 L0 104 Q90 74 190 96 T360 84 L360 162 Z", PAPER, 3) + [[84, 104], [112, 124], [146, 108], [176, 128], [206, 112], [238, 130], [262, 106], [100, 144], [160, 146], [222, 148], [274, 142]].map(([x, y]) => move("sway", [-18, 0, 18].map((a) => rot(a, x, y, line([[x, y], [x, y - 9]], 2))).join(""), x, y)).join("");
+
+  Object.assign(S, {
+    "cliff_selfie:step1": () => seaSky(268) + cliffTop(240, 112) + person(92, "stand", { ground: 112 }) + person(114, "phone", { ground: 112 }) + person(158, "stand", { ground: 112 }) + railing(180, 206, 112),
+    // 手機特寫：站在哪裡是第一題的答案，只看得到螢幕
+    "cliff_selfie:step2": () => skyHatch(8, 150) + K.water(118, 0, W, 162) + poly([[96, -92], [264, -92], [264, 116], [96, 116]], INK, 6) + `<svg x="104" y="-78" width="152" height="176" viewBox="0 0 152 176">` + rect(0, 0, 152, 176, PAPER) + [8, 16, 24, 32, 40, 48, 56, 64, 72, 80].map((y) => line([[0, y], [152, y]], 1.2)).join("") + circ(112, 70, 27, PAPER) + circ(112, 70, 17, RED, 2.4) + rect(0, 92, 152, 90, INK) + [104, 118, 132, 146, 160].map((y, j) => [0, 1, 2, 3, 4].map((i) => path(`M${i * 34 + (j % 2) * 14} ${y} q5 -6 10 0 t10 0`, "none", 1.6, PAPER)).join("")).join("") + path("M-8 178 L-8 118 Q10 88 44 92 Q84 96 92 178 Z", INK, 3, PAPER) + circ(40, 60, 29, INK, 0) + `<circle cx="40" cy="60" r="29" fill="none" stroke="${PAPER}" stroke-width="3"/>` + `</svg>` + circ(180, 107, 5, PAPER) + circ(180, -85, 2, PAPER) + path("M236 162 L262 96 Q270 80 280 88 L276 108 L292 162 Z", PAPER, 3) + path("M124 162 L98 100 Q90 82 80 90 L84 110 L68 162 Z", PAPER, 3),
+    "cliff_selfie:end": () => skyHatch(8, 112) + sun(268, -70, 16) + K.water(126, 0, W, 162) + poly([[0, 162], [0, 4], [150, 4], [160, 12], [148, 30], [156, 62], [142, 92], [150, 128], [140, 162]], INK) + [[20, 22, 70, 20], [84, 36, 132, 34], [30, 62, 96, 60], [70, 90, 128, 88], [20, 112, 80, 110]].map(([a, b, c, d]) => line([[a, b], [c, d]], 1.6, PAPER)).join("") + railing(114, 140, 4) + person(92, "panic", { ground: 4 }) + rot(128, 214, 48, person(214, "fly", { ground: 78 })) + K.droppedPhone(250, 10, 30) + [[196, 2, 196, -16], [212, -2, 212, -24], [228, 4, 228, -10]].map(([a, b, c, d]) => line([[a, b], [c, d]], 2.8)).join(""),
+
+    "p01_copper_theft:step1": () => skyHatch() + sun(90, -70, 15) + pines([20, 44, 330, 350], G, 34) + pylon(206, G, -128, 32) + ground() + person(118, "stand") + person(146, "urge") + shears(100, G - 6, -8, 0.8) + tallGrass([84, 104, 132, 162, 182, 214, 238, 262, 280]),
+    // 只看得到塔頂：怎麼上來的看不出來
+    "p01_copper_theft:step2": () => skyHatch(8, 170) + sun(96, -80, 15) + rect(0, 60, W, 12) + line([[0, 66], [W, 66]], 1.4, PAPER) + [0, 1, 2, 3, 4, 5].map((i) => line([[i * 64, 72], [i * 64 + 32, 128]], 4) + line([[i * 64 + 32, 128], [i * 64 + 64, 72]], 4)).join("") + rect(0, 126, W, 9) + rect(228, -64, 9, 124) + [-46, -30, -14, 2, 18, 34].map((y) => `<ellipse cx="232.5" cy="${y}" rx="17" ry="6.5" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>`).join("") + path("M-10 -96 Q120 -56 232 -70 T380 -92", "none", 15) + path("M-10 -96 Q120 -56 232 -70 T380 -92", "none", 9, RED) + shears(136, 48, -14, 1.35) + person(268, "stand", { ground: 60 }),
+    "p01_copper_theft:end": () => skyHatch() + K.moon(94, -92) + pylon(206, G, -128, 32) + ground() + burst(168, -112, 30, 14, 12, RED) + burst(168, -112, 15, 7, 10, PAPER) + rot(-70, 138, -58, person(138, "fly", { ground: -28 })) + shears(110, -8, 60, 0.7) + [[84, 100, 26], [116, 108, 22], [262, 104, 26]].map(([x, y, w]) => rect(x, y, w, G - y, INK) + poly([[x - 4, y], [x + w / 2, y - 13], [x + w + 4, y]]) + `<rect x="${x + 6}" y="${y + 10}" width="8" height="9" fill="none" stroke="${PAPER}" stroke-width="1.4"/>`).join("") + person(240, "panic"),
+
+    "p05_train_roof_fare:step1": () => skyHatch() + sun(92, -60, 15) + mast(84, -8) + wire(-8) + K.rails() + boxcar(166, G + 2, 152, 78) + ladder(170, G - 72, G - 14) + person(108, "stand", { ground: 146 }) + person(136, "urge", { ground: 146 }),
+    // 玩家不畫出來：躲在哪裡是第一題的答案
+    "p05_train_roof_fare:step2": () => skyHatch() + K.moon(92, -110) + mast(270, -14) + wire(-14) + K.rails() + boxcar(-30, G + 2, 172, 78) + boxcar(206, G + 2, 190, 56) + rect(140, G - 14, 68, 6) + person(172, "urge", { ground: 150 }),
+    "p05_train_roof_fare:end": () => skyHatch() + K.moon(92, -110) + mast(84, -26) + wire(-26) + K.rails() + boxcar(100, G + 2, 270, 78) + ladder(104, G - 72, G - 14) + burst(196, -20, 30, 14, 12, RED) + burst(196, -20, 15, 7, 10, PAPER) + rot(-24, 184, 34, person(184, "fly", { ground: 56 })) + person(84, "panic", { ground: 156 }),
+
+    "p06_chimney_burglar:step1": () => skyHatch(8, 118) + K.moon(92, -110) + stars([[140, -80], [200, -140], [256, -60], [116, -30]]) + rect(84, 96, 26, 22, INK) + rect(256, 84, 34, 34, INK) + tiles(118) + hood(212, 118) + person(148, "stand", { ground: 118 }) + coil(118, 118, 0.6),
+    "p06_chimney_burglar:step2": () => duct(),
+    "p06_chimney_burglar:end": () => duct() + person(180, "stand", { ground: 48 }) + line([[179, 2], [170, -20], [174, -46]], 7) + line([[181, 2], [190, -20], [186, -46]], 7) + rect(156, 128, 48, 5) + rect(160, 116, 40, 13, RED, 2) + person(98, "panic", { ground: 166 }) + rect(89, 91, 18, 13, PAPER, 2) + [[146, 108], [214, 106], [234, 122]].map(([x, y]) => path(`M${x} ${y} q-7 -6 0 -12 t0 -12`, "none", 2.4)).join(""),
+
+    "p08_scrap_boat:step1": () => skyHatch(8, 112) + sun(278, -30, 15) + rect(-10, 40, 82, 78) + poly([[-10, 40], [-10, 18], [18, 40], [18, 18], [45, 40], [45, 18], [72, 40]]) + [2, 26, 50].map((x) => rect(x, 60, 12, 16, PAPER)).join("") + K.water(126, 0, W, 162) + skiff(246, 138, 0.68) + rect(0, 118, 184, 9) + [90, 130, 174].map((x) => rect(x, 126, 7, 36)).join("") + scrap(146, 118, 0.78) + person(92, "stand", { ground: 118 }),
+    // 只畫水桶和船頭：船上裝多少是第一題的答案
+    "p08_scrap_boat:step2": () => skyHatch(8, 84) + sun(92, -60, 15) + path("M0 88 L0 76 Q60 68 120 78 T240 74 T360 78 L360 88 Z", INK) + K.water(86, 0, W, 170) + at(258, 98, 0.62, path("M-58 -14 L40 -14 Q58 -18 66 -26 Q58 -2 40 4 L-50 4 Z", INK, 2, PAPER) + poly([[-14, -14], [-6, -34], [22, -34], [30, -14]], PAPER, 2.6)) + [[196, 104, 26], [180, 112, 34]].map(([x, y, w]) => path(`M${x} ${y} q${w / 4} -9 ${w / 2} 0 t${w / 2} 0`, "none", 2.6, PAPER)).join("") + path("M40 172 L92 128 Q180 108 268 128 L320 172 Z", PAPER, 4) + path("M74 172 L108 138 Q180 122 252 138 L286 172 Z", INK) + path("M92 158 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0", "none", 1.8, PAPER) + bucket(180, 158, 1.15),
+    "p08_scrap_boat:end": () => skyHatch(8, 84) + sun(92, -90, 15) + path("M0 62 L0 50 Q60 42 120 52 T240 48 T360 52 L360 62 Z", INK) + K.water(60, 0, W, 170) + rot(-62, 196, 60, skiff(190, 74, 0.8)) + path("M150 78 q8 -8 16 0 t16 0 t16 0 t16 0 t16 0", "none", 2.4, PAPER) + rect(150, 82, 84, 26, INK) + line([[124, 74], [118, 52]], 9, PAPER) + line([[124, 76], [118, 54]], 6.4) + bucket(258, 74, 0.7) + [[112, 118, 9], [234, 128, 10]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="${PAPER}" stroke-width="2.4"/><circle cx="${x}" cy="${y}" r="3" fill="${PAPER}"/>`).join("") + line([[158, 140], [204, 118]], 7, PAPER) + [[176, 108], [186, 100], [172, 98]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="${PAPER}" stroke-width="1.6"/>`).join(""),
+
+    "p13_train_jump_fare:step1": () => carriage() + mini100(100, 72, "stand") + person(148, "stand") + person(184, "urge"),
+    // 只畫窗外的草坡：車門有沒有打開是第一題的答案
+    "p13_train_jump_fare:step2": () => { const top = K.tall ? K.SKY : 8; return skyHatch(8, 100) + sun(262, -70, 15) + slope() + rect(0, top, 74, 390) + rect(286, top, 80, 390) + rect(0, top, W, 58) + rect(0, 154, W, 20) + line([[80, top + 58], [80, 154], [280, 154], [280, top + 58], [80, top + 58]], 3, PAPER) + line([[80, top + 64], [280, top + 64]], 1.2); },
+    "p13_train_jump_fare:end": () => skyHatch(8, 70) + sun(92, -90, 15) + poly([[0, 170], [0, 66], [360, 66], [360, 170]], PAPER, 3) + rect(150, -46, 220, 104) + line([[156, -30], [360, -30]], 1.8, PAPER) + [164, 300].map((x) => rect(x, -18, 40, 34, PAPER)).join("") + rect(226, -18, 46, 76, PAPER) + person(250, "panic", { ground: 56 }) + [178, 214, 292, 328].map((x) => circ(x, 60, 10, INK, 1.5) + circ(x, 60, 4, PAPER)).join("") + rect(0, 68, W, 5) + [[92, 88, 18], [240, 100, 18], [262, 150, 16], [96, 150, 14], [210, 84, 14]].map(([x, y]) => [-18, 0, 18].map((a) => rot(a, x, y, line([[x, y], [x, y - 9]], 2))).join("")).join("") + rot(-128, 148, 104, person(148, "fly", { ground: 132 })) + [[204, 96, 188, 108], [212, 110, 194, 118], [196, 84, 180, 98]].map(([a, b, c, d]) => line([[a, b], [c, d]], 2.8)).join("") + poly([[92, 134], [102, 120], [120, 122], [126, 136]], INK),
+  });
+  function mini100(x, gy, pose) { return at(x, gy, 0.72, person(0, pose, { ground: 0 }) + capHat(0, 0)); }
 
   global.WoodcutArt.register(S, {});
 })(window);

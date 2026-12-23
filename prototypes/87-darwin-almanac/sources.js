@@ -27,6 +27,12 @@ const CASE_SOURCES = {
   bulletproof_test: "report", // 2019 亞利桑那，朋友用步槍打穿背心與防彈板；Fox News、Global News
   invincible_potion: "report", // 2001 迦納，塗草藥兩週後自願試槍；ABC News、Irish Times
 
+  cliff_selfie: "similar", // 2020 澳洲 Boroka Lookout，翻過圍欄拍照墜落（iol、DIYPhotography）
+  p01_copper_theft: "similar", // 美國多起剪銅線觸電（Fox News、CBS）；賓州一件剪到有電的粗銅線（重傷）
+  p05_train_roof_fare: "similar", // 2018 美國 Metro-North，爬出車廂上車頂碰到電線；沒找到貨車逃票的那一件
+  p06_chimney_burglar: "similar", // 2021 紐澤西 Galloway，卡在餐廳屋頂抽風口（ABC7、6abc）
+  p08_scrap_boat: "similar", // 2011 密蘇里 Niangua 河，超載翻船四死（Missourinet）；沒找到載廢鐵的
+  p13_train_jump_fare: "similar", // 2005 巴基斯坦躲查票員（Dawn）；2019 埃及為躲罰款跳車（The National）
   storm_ritual: "similar", // 2010 哥倫比亞，山頂祈禱遭雷擊，三死一百多傷（Colombia Reports）
   gas_station: "similar", // 2011 田納西，用打火機照溶劑桶（STI/SPFA 事故彙整）；用打火機看油箱的多半是燒傷
   downed_powerline: "similar", // 2025 匹茲堡，貨車被電線壓到，拿棍子去移（WVVA）
