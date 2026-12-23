@@ -935,11 +935,11 @@ const TarotArt = (() => {
   ];
 
   // index 是這張牌在該花色裡的順序；rank 只有大阿爾克那會刻出來
-  // 牌冊裡還沒收到的牌：大牌是原版塔羅（萊德偉特 1910，公有領域）轉成的版畫，小牌是刻了花色的墨塊
+  // 牌冊裡還沒收到的牌：原版塔羅（萊德偉特 1910，公有領域）轉成的版畫
   // big：點開的大圖；格子用線條簡化過的小圖，大圖縮小會擠成一團
-  function getOriginalArt(suit, index, rank, big) {
-    if (suit !== "major") return getUncutBlockSVG(suit, index, rank);
-    return `<img src="./assets/tarot/${big ? "" : "s"}${String(index).padStart(2, "0")}.webp" alt="" width="${big ? 640 : 200}" height="${big ? 800 : 250}" draggable="false">`;
+  function getOriginalArt(suit, index, big) {
+    const no = suit === "major" ? String(index).padStart(2, "0") : `${suit}${String(index + 1).padStart(2, "0")}`;
+    return `<img src="./assets/tarot/${big ? "" : "s"}${no}.webp" alt="" width="${big ? 640 : 200}" height="${big ? 800 : 250}" draggable="false">`;
   }
 
   function getUncutBlockSVG(suit, index, rank) {

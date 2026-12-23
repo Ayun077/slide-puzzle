@@ -111,7 +111,7 @@ const Lore = (function () {
     const cards = ["wands", "cups", "swords", "pentacles"].map((suit) => getSuitCards(suit)[at]);
     const cells = cards.map((card) => {
       const got = shown(card.caseId);
-      const art = got ? TarotArt.getCardArtSVG(card.caseId) : TarotArt.getUncutBlockSVG(card.suit, at, "");
+      const art = got ? TarotArt.getCardArtSVG(card.caseId) : TarotArt.getOriginalArt(card.suit, at, true);
       return `<button type="button" class="cell ${got ? "is-got" : ""} ${got && getFaces(card.caseId).reversed ? "is-reversed" : ""}" data-id="${card.caseId}" aria-label="${card.name}"><span class="cell-art">${art}</span><span class="cell-name">${card.name}</span></button>`;
     }).join("");
     const got = cards.filter((c) => owned(c.caseId)).length;
