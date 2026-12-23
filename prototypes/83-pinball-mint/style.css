@@ -1304,6 +1304,7 @@ html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-si
 .tour-face.hidden { display: none; }
 .tour-card.talk { min-height: 130px; padding-left: 106px; }
 .tour-card.talk .tour-title { font-size: 17px; }
+.tour-card.talk .part-demo { display: block; width: 132px; height: 88px; }
 .tour-body:empty { display: none; }
 .cm-part { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .cm-part:empty { display: none; }

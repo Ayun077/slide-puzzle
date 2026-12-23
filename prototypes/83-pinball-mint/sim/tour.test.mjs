@@ -32,6 +32,15 @@ ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.inclu
   const z = load(0); z.startStage(0, 'campaign', true); z.run.offer = z.buildDraftPicks();
   ok(!T1.when(z.run) && !z.RUN_TOURS[i].when(z.run), '第一關沒有流派，不講');
 }
+{ // 六位常客各教一派
+  const g = load(4), pt = g.RUN_TOURS.filter(x => x.sect);
+  g.startStage(3, 'campaign'); g.run.coachStep = 0;
+  ok(pt.map(x => x.sect).sort().join() === Object.keys(g.SECTS).sort().join(), '六派都有人教');
+  ok(new Set(pt.map(x => x.steps()[0].face)).size === 6 && pt.every(x => x.steps().length === 1 && !x.steps()[0].body), '六位常客各教一派，每人只講一句');
+  g.run.sect = '';
+  ok(pt.every(x => !x.when(g.run)), '還沒選派沒有人來');
+  ok(pt.every(x => { g.run.sect = x.sect; return pt.filter(y => y.when(g.run)).length === 1 && x.when(g.run); }), '選了哪派，只有那一位來');
+}
 for (const s of a.ARTIFACT_SETS) for (const p of s.pieces) { const b = a.STAGES[p.stageId].bills.at(-1); ok(p.minScore > b * 1.25 && p.minScore < b * 1.45, `${p.name}：帳單 ${b} → 要 ${p.minScore}`); }
 { // 簽到不接在第一次的主頁導覽後面（2026-12-23）
   const one = load(1), today = one.getTodayKey();
