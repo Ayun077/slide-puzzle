@@ -1211,6 +1211,21 @@
     return entry[currentLang] || entry.zh;
   }
 
+  // 牌面角落的牌階：數字牌照舊，宮廷牌在英日文換成該語言；short 給牌背中央的小圓圈用（放不下全名）
+  const COURT_SHORT = { "侍者": "P", "騎士": "Kn", "皇后": "Q", "國王": "K" };
+  function getRank(roman, short) {
+    if (currentLang === "zh" || !COURT_SHORT[roman]) return roman;
+    return short ? COURT_SHORT[roman] : MINOR_RANKS[roman][currentLang];
+  }
+
+  // 「牌階 · 牌名」那一行；英日文的宮廷牌牌名已含牌階（Knight of Wands），不重複寫
+  function getArcanaTitle(tarot, sep) {
+    if (currentLang !== "zh" && Object.keys(COURT_SHORT).some((r) => tarot.roman === r || tarot.roman === MINOR_RANKS[r][currentLang])) {
+      return tarot.name;
+    }
+    return tarot.roman + (sep || " · ") + tarot.name;
+  }
+
   function getTarotName(cardOrCase) {
     if (!cardOrCase) return "";
     const zhName = (cardOrCase.tarot && cardOrCase.tarot.name) || cardOrCase.name || "";
@@ -1247,6 +1262,7 @@
     const nextTarot = caseObj.tarot
       ? Object.assign({}, caseObj.tarot, {
           name: getTarotName(caseObj),
+          roman: getRank(caseObj.tarot.roman),
           prophecy: (tr && tr.tarot && tr.tarot.prophecy) || caseObj.tarot.prophecy,
           upright: (tr && tr.tarot && tr.tarot.upright) || caseObj.tarot.upright,
           reversed: (tr && tr.tarot && tr.tarot.reversed) || caseObj.tarot.reversed
@@ -1324,6 +1340,8 @@
     getSuitName,
     getSuitShortName,
     getTarotName,
+    getRank,
+    getArcanaTitle,
     localizeCase,
     localizeEnding,
     registerCases,

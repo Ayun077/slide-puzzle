@@ -88,6 +88,7 @@
     const locEnding = global.I18N ? global.I18N.localizeEnding(ending, caseObj.id) : ending;
     const isSafe = locEnding.category === "safe";
     const tarot = locCase.tarot || {};
+    const arcanaTitle = global.I18N && tarot.name ? global.I18N.getArcanaTitle(tarot) : `${tarot.roman || ""} · ${tarot.name || ""}`;
 
     // 黑底、雙線金框
     ctx.fillStyle = "#0e1017";
@@ -102,7 +103,7 @@
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = GOLD;
     ctx.font = `700 26px ${serif}`;
-    ctx.fillText(`${tarot.roman || ""} · ${tarot.name || ""}　${locCase.year || ""}`, CARD_W / 2, 82);
+    ctx.fillText(`${arcanaTitle}　${locCase.year || ""}`, CARD_W / 2, 82);
 
     // 版畫：有結局場景用橫幅，其餘把牌放中央
     const x = 52, y = 112, w = CARD_W - 104, h = Math.round((w * 160) / 360);
@@ -202,10 +203,11 @@
         const file = new File([blob], filename, { type: "image/png" });
         if (!navigator.canShare || navigator.canShare({ files: [file] })) {
           const roman = (caseObj.tarot && caseObj.tarot.roman) || "";
+          const arcanaTitle = global.I18N ? global.I18N.getArcanaTitle({ roman, name: tarotName }) : `${roman} · ${tarotName}`;
           const catLabel = global.I18N ? global.I18N.t("cat_" + locEnding.category) : locEnding.category;
           await navigator.share({
             files: [file],
-            title: `${roman} · ${tarotName} — ${locEnding.title}`,
+            title: `${arcanaTitle} — ${locEnding.title}`,
             text: `${catLabel} | ${SHARE_URL}`
           });
           return "shared";
