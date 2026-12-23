@@ -2992,4 +2992,4 @@ html[lang="en"] .ending-sheet .ending-outcome { font-size: 15.5px; line-height: 
 .dossier-shell:not(.play-full) .top-bar .pill-btn { padding: 4px 0; font-family: var(--serif); font-size: 14px; color: var(--wc-paper); }
 .dossier-shell:not(.play-full) .top-bar .icon-btn { width: 24px; color: var(--wc-paper); }
 .dossier-shell:not(.play-full) .top-bar :is(.pill-btn, .icon-btn) svg { width: 17px; height: 17px; }
-html[lang="en"] .dossier-shell .top-bar .brand-title { font-size: 13.5px; letter-spacing: 0; }
+html[lang="en"] .dossier-shell .top-bar .brand-title { font-size: 13px; letter-spacing: 0; }
