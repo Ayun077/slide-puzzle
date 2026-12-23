@@ -33,15 +33,17 @@ a { color: inherit; text-underline-offset: 4px; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 main, footer { width: min(1080px, 100% - 40px); margin-inline: auto; }
 
-.hero { min-height: min(100svh, 820px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; padding: 48px 0; }
-h1 { font-weight: 900; font-size: clamp(54px, 8.4vw, 104px); line-height: 1.08; }
-h1 span { display: block; }
-.alias { margin-top: 14px; font-size: clamp(20px, 2.4vw, 26px); font-weight: 700; letter-spacing: .02em; }
-.say { margin-top: 8px; font-size: 18px; color: var(--soft); min-height: 1.6em; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(36px, 6vw, 72px); align-items: center; min-height: calc(100svh - 86px); padding: 72px 0 24px; }
+header { align-self: end; }
+h1 { font-weight: 900; font-size: clamp(54px, 6vw, 76px); line-height: 1.08; white-space: nowrap; }
+.alias { margin-top: 6px; font-size: 24px; line-height: 1.3; font-weight: 700; letter-spacing: .02em; }
+.say { margin-top: 2px; font-size: 18px; color: var(--soft); min-height: 1.6em; }
 
-.board { --s: min(124px, 25vw); --g: calc(var(--s) * .12); position: relative; display: grid; grid-template-columns: repeat(3, var(--s)); gap: var(--g); justify-self: center; }
-.board i, .tile { width: var(--s); height: var(--s); border-radius: 13%; background: var(--ink); }
+.board { --s: min(152px, 19svh, 13vw); --g: calc(var(--s) * .12); grid-row: 1 / 3; grid-column: 2; position: relative; display: grid; grid-template-columns: repeat(3, var(--s)); gap: var(--g); }
+.board i, .board a, .tile { display: block; width: var(--s); height: var(--s); border-radius: 13%; }
+.board i, .tile { background: var(--ink); }
 .board .slot { background: var(--slot); }
+.board a.on { outline: 4px solid var(--ink); outline-offset: 3px; }
 .tile { position: absolute; right: 0; bottom: 0; border: 0; padding: 0; background: var(--red); cursor: grab; touch-action: none; transform: translate(var(--x, 19%), var(--y, 21%)) rotate(var(--r, 15deg)); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .tile.held { cursor: grabbing; transition: none; }
 /* 沒人碰時偶爾抖一下，像在等人推 */
@@ -51,38 +53,42 @@ h1 span { display: block; }
 .icon.enter { animation: tilt .9s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes tilt { 0% { rotate: -14deg; translate: -6px 10px; } 45% { rotate: 6deg; translate: 2px -2px; } 100% { rotate: 0deg; translate: 0 0; } }
 
-.game { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 72px 0; border-top: 2px solid var(--slot); }
-.icon { display: block; width: 112px; height: 112px; border-radius: 13%; margin-bottom: 24px; }
-h2 { font-weight: 900; font-size: clamp(34px, 4.6vw, 52px); line-height: 1.2; }
-.game p { margin-top: 10px; font-size: 18px; max-width: 22em; }
-.state { color: var(--soft); font-size: 15px !important; }
-.play { display: inline-flex; align-items: center; min-height: 48px; margin-top: 22px; padding: 8px 30px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 700; text-decoration: none; }
-.play:hover { background: var(--red); border-color: var(--red); }
-.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.shots img { width: 100%; height: auto; display: block; border-radius: 18px; border: 3px solid var(--ink); }
-.shots img:last-child { margin-top: 40px; }
+.icon { display: block; width: 100%; height: 100%; border-radius: 13%; }
 
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 72px 0; border-top: 2px solid var(--slot); }
-.pair .game { grid-template-columns: 1fr minmax(0, 200px); gap: 28px; padding: 0; border: 0; }
-.shot { width: 100%; height: auto; display: block; border-radius: 18px; border: 3px solid var(--ink); }
-.pair h2 { font-size: clamp(28px, 3.4vw, 38px); }
-.crooked { transform: rotate(8deg) translate(6px, 4px); }
+/* 目錄：滑到方塊或那一行時，整行變成跟格子一樣的墨色塊，並露出「開始玩」 */
+.list { align-self: start; margin-top: 20px; }
+.row { position: relative; display: block; margin: 0 -18px; padding: 8px 18px; border-radius: 13px; text-decoration: none; }
+.row::before { content: ""; position: absolute; top: -1px; left: 18px; right: 18px; height: 2px; background: var(--slot); }
+.row h2 { font-weight: 900; font-size: 28px; line-height: 1.2; }
+.row p { font-size: 18px; line-height: 1.4; }
+.go { position: absolute; top: 10px; right: 18px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; white-space: nowrap; visibility: hidden; }
+.go svg { width: 24px; }
+.row.on { background: var(--ink); color: var(--paper); }
+.row.on .go { visibility: visible; }
+.row.on::before, .row.on + .row::before { visibility: hidden; }
+.crooked { transform: rotate(6deg); }
 
 .lang { position: absolute; top: 20px; right: max(20px, calc((100% - 1080px) / 2)); z-index: 2; display: flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
 .lang button { font: 700 15px "Studio JA", "Studio", sans-serif; color: var(--ink); background: none; border: 0; padding: 6px 14px; min-width: 44px; min-height: 44px; cursor: pointer; }
 .lang button:hover { background: var(--slot); }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .lang button:focus-visible { outline-offset: -5px; }
-footer { border-top: 2px solid var(--slot); padding: 32px 0 48px; font-size: 15px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; color: var(--soft); }
+footer { border-top: 2px solid var(--slot); padding: 14px 0 20px; font-size: 15px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; color: var(--soft); }
 footer span:first-child { margin-right: auto; }
 footer a { padding: 10px 0; }
 
 @media (max-width: 760px) {
-  .hero, .game, .pair { grid-template-columns: 1fr; gap: 44px; }
-  .hero { min-height: 0; padding: 92px 0 80px; }
-  .game, .pair { padding: 56px 0; }
-  .pair .game { grid-template-columns: 1fr; }
-  .shot { width: 60%; }
+  main { display: block; min-height: 0; padding: 70px 0 8px; }
+  h1 { font-size: 48px; }
+  .alias { margin-top: 0; font-size: 20px; }
+  .say { margin: 0; font-size: 15px; }
+  .board { --s: 74px; margin-top: 10px; width: max-content; }
+  .list { margin-top: 24px; }
+  .row { margin: 0 -12px; padding: 7px 12px; }
+  .row::before { left: 12px; right: 12px; }
+  .row h2 { font-size: 22px; }
+  .row p { font-size: 15px; }
+  .go { display: none; }
   footer span:first-child { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.idle, .icon.enter { animation: none; } }
@@ -95,82 +101,47 @@ footer a { padding: 10px 0; }
   <button type="button" data-lang="ja" lang="ja">日本語</button>
 </div>
 <main>
-  <header class="hero">
-    <div>
-      <h1 lang="zh-Hant"><span>差一點</span><span>工坊</span></h1>
-      <p class="alias" lang="en">Near Miss Studio</p>
-      <p class="say" id="say" aria-live="polite" data-i18n="say">一個人做遊戲。</p>
-    </div>
-    <div class="board" id="board">
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="slot"></i>
-      <button class="tile" id="tile" type="button" aria-label="把紅方塊放回去" data-i18n-label="tile"></button>
-    </div>
+  <header>
+    <h1 lang="zh-Hant">差一點工坊</h1>
+    <p class="alias" lang="en">Near Miss Studio</p>
+    <p class="say" id="say" aria-live="polite" data-i18n="say">一個人做遊戲。</p>
   </header>
-
-  <section class="game">
-    <div>
-      <img class="icon" src="img/camp.webp" alt="" width="112" height="112">
+  <div class="board" id="board">
+    <a href="https://nearmiss-studio.github.io/block-camp/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/camp.webp" alt="" width="336" height="336"></a>
+    <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/kekkai.webp" alt="" width="336" height="336"></a>
+    <a href="https://nearmiss-studio.github.io/showa-parlor/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/showa.webp" alt="" width="336" height="336"></a>
+    <a class="crooked" href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/monster.webp" alt="" width="336" height="336"></a>
+    <a href="https://nearmiss-studio.github.io/darwin-codex/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/darwin.webp" alt="" width="336" height="336"></a>
+    <i></i><i></i><i></i><i class="slot"></i>
+    <button class="tile" id="tile" type="button" aria-label="把紅方塊放回去" data-i18n-label="tile"></button>
+  </div>
+  <nav class="list">
+    <a class="row" href="https://nearmiss-studio.github.io/block-camp/">
       <h2 id="block-camp" data-i18n="campName">方塊露營</h2>
       <p data-i18n="camp">點方塊，拆出藏在底下的像素畫。</p>
-      <p class="state" data-i18n="closed">Android 封閉測試中</p>
-      <a class="play" id="play-block-camp" href="https://nearmiss-studio.github.io/block-camp/" aria-labelledby="play-block-camp block-camp" data-i18n="play">開始玩</a>
-    </div>
-    <div class="shots">
-      <img src="img/camp-1.webp" alt="方塊露營的關卡畫面" data-i18n-alt="campShot1" width="540" height="960" loading="lazy">
-      <img src="img/camp-2.webp" alt="方塊露營的營地畫面" data-i18n-alt="campShot2" width="540" height="960" loading="lazy">
-    </div>
-  </section>
-
-  <section class="game">
-    <div>
-      <img class="icon" src="img/kekkai.webp" alt="" width="112" height="112">
+      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    </a>
+    <a class="row" href="https://nearmiss-studio.github.io/shimenawa/">
       <h2 id="shimenawa" data-i18n="kekkaiName">百鬼注連</h2>
       <p data-i18n="kekkai">跟一隻嘴很壞的黑貓，用紅線封印妖怪。</p>
-      <p class="state" data-i18n="closed">Android 封閉測試中</p>
-      <a class="play" id="play-shimenawa" href="https://nearmiss-studio.github.io/shimenawa/" aria-labelledby="play-shimenawa shimenawa" data-i18n="play">開始玩</a>
-    </div>
-    <div class="shots">
-      <img src="img/kekkai-1.webp" alt="百鬼注連的盤面" data-i18n-alt="kekkaiShot1" width="540" height="960" loading="lazy">
-      <img src="img/kekkai-home.webp" alt="百鬼注連的事務所，黑貓墨丸問你牠胖不胖" data-i18n-alt="kekkaiShot2" width="540" height="960" loading="lazy">
-    </div>
-  </section>
-
-  <div class="pair">
-    <section class="game">
-      <div>
-      <img class="icon" src="img/showa.webp" alt="" width="112" height="112">
+      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    </a>
+    <a class="row" href="https://nearmiss-studio.github.io/showa-parlor/">
       <h2 id="showa-parlor" data-i18n="showaName">昭和遊技場</h2>
       <p data-i18n="showa">改裝彈珠台，還清每一波帳單。</p>
-      <p class="state" data-i18n="testing">Android 測試中</p>
-      <a class="play" id="play-showa-parlor" href="https://nearmiss-studio.github.io/showa-parlor/" aria-labelledby="play-showa-parlor showa-parlor" data-i18n="play">開始玩</a>
-      </div>
-      <img class="shot" src="img/showa-1.webp" alt="昭和遊技場的盤面，彈珠正在觸發連動" data-i18n-alt="showaShot1" width="540" height="960" loading="lazy">
-    </section>
-    <section class="game">
-      <div>
-      <img class="icon crooked" src="img/monster.webp" alt="" width="112" height="112">
+      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    </a>
+    <a class="row" href="https://nearmiss-studio.github.io/monster-claims/">
       <h2 id="monster-claims" data-i18n="monsterName">魔物保險公司</h2>
       <p data-i18n="monster">在保險公司上班，客戶全是魔物。</p>
-      <p class="state" data-i18n="wip">網頁試玩中</p>
-      <a class="play" id="play-monster-claims" href="https://nearmiss-studio.github.io/monster-claims/" aria-labelledby="play-monster-claims monster-claims" data-i18n="play">開始玩</a>
-      </div>
-      <img class="shot" src="img/monster-1.webp" alt="魔物保險公司的窗口，寶箱怪來申請理賠" data-i18n-alt="monsterShot1" width="540" height="960" loading="lazy">
-    </section>
-  </div>
-
-  <section class="game">
-    <div>
-      <img class="icon" src="img/darwin.webp" alt="" width="112" height="112">
+      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    </a>
+    <a class="row" href="https://nearmiss-studio.github.io/darwin-codex/">
       <h2 id="darwin-codex" data-i18n="darwinName">達爾文牌冊</h2>
       <p data-i18n="darwin">三個蠢選項，只有一個真的發生過。</p>
-      <p class="state" data-i18n="wip">網頁試玩中</p>
-      <a class="play" id="play-darwin-codex" href="https://nearmiss-studio.github.io/darwin-codex/" aria-labelledby="play-darwin-codex darwin-codex" data-i18n="play">開始玩</a>
-    </div>
-    <div class="shots">
-      <img src="img/darwin-1.webp" alt="達爾文牌冊的封面，達爾文斜眼看著寫了 EVOLVE 的泡泡" data-i18n-alt="darwinShot1" width="540" height="960" loading="lazy">
-      <img src="img/darwin-2.webp" alt="達爾文牌冊的題目：工作帽被風吹到噴射引擎前，三個選項" data-i18n-alt="darwinShot2" width="540" height="960" loading="lazy">
-    </div>
-  </section>
+      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    </a>
+  </nav>
 </main>
 
 <footer>
@@ -194,12 +165,7 @@ footer a { padding: 10px 0; }
     showaName: 'Showa Parlor', showa: 'Mod a pinball machine and pay off every wave of bills.',
     monsterName: 'Monster Claims Desk', monster: 'An office job at an insurance company where every client is a monster.',
     darwinName: 'Darwin Codex', darwin: 'Three dumb choices. Only one really happened.',
-    closed: 'Android closed testing', testing: 'Android testing', wip: 'Web playtest',
-    play: 'Play', privacy: 'Privacy policy',
-    campShot1: 'A Block Camp level', campShot2: 'The Block Camp campsite',
-    kekkaiShot1: 'A Shimenawa board', kekkaiShot2: 'The Shimenawa office, where Sumimaru the cat asks: do I look fat?',
-    showaShot1: 'A Showa Parlor board mid-combo', monsterShot1: 'A mimic filing a claim at the Monster Claims Desk',
-    darwinShot1: 'The Darwin Codex cover: Darwin eyeing a thought bubble that says EVOLVE', darwinShot2: 'A Darwin Codex question: a cap blown in front of a jet engine, with three choices'
+    play: 'Play', privacy: 'Privacy policy'
   };
   const JA = {
     say: '一人でゲームを作っています。', tile: '赤いブロックを戻す',
@@ -210,12 +176,7 @@ footer a { padding: 10px 0; }
     showaName: '昭和遊技場', showa: '釘とパーツを組み替えて、毎回の請求を払いきる。',
     monsterName: '魔物保険会社', monster: '保険会社に勤めたら、お客さまは全員魔物だった。',
     darwinName: 'ダーウィン牌冊', darwin: '愚かな三択。本当に起きたのは一つだけ。',
-    closed: 'Android クローズドテスト中', testing: 'Android テスト中', wip: 'ブラウザで試遊できます',
-    play: 'あそぶ', privacy: 'プライバシーポリシー',
-    campShot1: 'ブロックキャンプのステージ画面', campShot2: 'ブロックキャンプのキャンプ場',
-    kekkaiShot1: '百鬼注連の盤面', kekkaiShot2: '百鬼注連の事務所。黒猫の墨丸が「太った？」と聞いてくる',
-    showaShot1: '昭和遊技場の盤面。玉が連動を起こしている', monsterShot1: '魔物保険会社の窓口。ミミックが保険金を請求しに来た',
-    darwinShot1: 'ダーウィン牌冊の表紙。EVOLVE と書かれた吹き出しを横目で見るダーウィン', darwinShot2: 'ダーウィン牌冊の問題画面。ジェットエンジンの前に飛ばされた帽子と三つの選択肢'
+    play: 'あそぶ', privacy: 'プライバシーポリシー'
   };
   const ZH = {
     misses: ['差一點。', '又差一點。', '就差那麼一點。', '很接近了。', '這次真的差一點。', '差一點點點。', '不是你，是方塊。', '再推一次？', '快了快了。', '還是差一點。'],
@@ -287,6 +248,17 @@ footer a { padding: 10px 0; }
   tile.addEventListener('pointerup', drop);
   tile.addEventListener('pointercancel', drop);
   tile.addEventListener('click', () => { if (!moved) miss(); moved = false; });
+
+  // 方塊和目錄互相對應：滑到或用鍵盤停在其中一個，兩邊一起變。觸控不觸發，免得留下殘影
+  const rows = document.querySelectorAll('.row'), cells = document.querySelectorAll('.board a');
+  const mark = i => [rows, cells].forEach(l => l.forEach((el, k) => el.classList.toggle('on', k === i)));
+  [rows, cells].forEach(l => l.forEach((el, i) => {
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mark(i); });
+    el.addEventListener('pointerleave', () => mark(-1));
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) mark(i); });
+    el.addEventListener('blur', () => mark(-1));
+  }));
+  addEventListener('pageshow', () => mark(-1));
 
   // 遊戲圖示捲進畫面時歪一下再擺正，每個只演一次
   if ('IntersectionObserver' in window) {
