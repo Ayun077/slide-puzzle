@@ -88,7 +88,18 @@
       freeExploreBtn: "抽牌進場 →",
       guessPrompt: "當年那位，選了哪一個？",
       guessSyncLabel: "猜中 {hits}/{total}",
-      guessBest: "最佳猜中 {hits}/{total}"
+      guessBest: "最佳猜中 {hits}/{total}",
+      docTitle: "達爾文牌冊 — 真的有人這樣做了",
+      backToLobby: "返回大廳",
+      viewIntro: "查看遊戲介紹",
+      flipPages: "牌冊翻頁",
+      closeAlmanac: "關閉圖鑑",
+      emptySlot: "檔案封存",
+      playThisCase: "直接模擬此案 →",
+      lockedEnding: "？？？尚未解鎖",
+      clue: "探索線索：",
+      syncedPill: "歷史同步",
+      confirmReset: "確定要清除所有已解鎖的圖鑑紀錄嗎？"
     },
     en: {
       brandTitle: "Darwin Codex",
@@ -156,7 +167,18 @@
       freeExploreBtn: "Draw a Card →",
       guessPrompt: "Which one did they really pick?",
       guessSyncLabel: "{hits} of {total} guessed right",
-      guessBest: "Best guess {hits}/{total}"
+      guessBest: "Best guess {hits}/{total}",
+      docTitle: "Darwin Codex — Someone Really Did This",
+      backToLobby: "Back to lobby",
+      viewIntro: "About this game",
+      flipPages: "Turn pages",
+      closeAlmanac: "Close",
+      emptySlot: "Sealed",
+      playThisCase: "Play This Case →",
+      lockedEnding: "??? Locked",
+      clue: "Clue: ",
+      syncedPill: "True",
+      confirmReset: "Erase everything you have unlocked?"
     },
     ja: {
       brandTitle: "ダーウィン牌冊",
@@ -224,7 +246,18 @@
       freeExploreBtn: "カードを引く →",
       guessPrompt: "当時の本人が選んだのは？",
       guessSyncLabel: "正解 {hits}/{total}",
-      guessBest: "最高正解 {hits}/{total}"
+      guessBest: "最高正解 {hits}/{total}",
+      docTitle: "ダーウィン牌冊 — 本当にやった人がいる",
+      backToLobby: "ロビーへ戻る",
+      viewIntro: "ゲーム紹介を見る",
+      flipPages: "ページをめくる",
+      closeAlmanac: "閉じる",
+      emptySlot: "封印中",
+      playThisCase: "この事件に挑む →",
+      lockedEnding: "？？？ 未解放",
+      clue: "手がかり：",
+      syncedPill: "史実どおり",
+      confirmReset: "解放した記録をすべて消しますか？"
     }
   };
 
@@ -237,7 +270,7 @@
   };
 
   const SUIT_SHORT_NAMES = {
-    major: { zh: "大牌", en: "Major", ja: "大牌" },
+    major: { zh: "大牌", en: "Major", ja: "大アルカナ" },
     wands: { zh: "權杖", en: "Wands", ja: "杖" },
     cups: { zh: "聖杯", en: "Cups", ja: "杯" },
     swords: { zh: "寶劍", en: "Swords", ja: "剣" },
@@ -1256,6 +1289,30 @@
     return zhName;
   }
 
+  // 補充翻譯（i18n-extra.js）：探索線索與年份說明
+  let EXTRA = { hints: {}, hintDefault: null, years: {} };
+  function registerExtra(data) {
+    EXTRA = Object.assign(EXTRA, data);
+  }
+
+  const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  function getYearText(year) {
+    if (currentLang === "zh" || !year) return year;
+    const entry = EXTRA.years[year];
+    if (entry) return entry[currentLang === "en" ? 0 : 1];
+    if (currentLang === "ja") return year.replace(/(\d{4})s/g, "$1年代").replace(/\s*([年月日])\s*/g, "$1");
+    const m = year.match(/^(\d{4}) 年(?: (\d+) 月)?(?: (\d+) 日)?$/);
+    if (m) return (m[2] ? EN_MONTHS[m[2] - 1] + (m[3] ? ` ${m[3]},` : "") + " " : "") + m[1];
+    return year.replace(/ 年代$/, "s").replace(/ 年$/, "");
+  }
+
+  function getHint(key, hint) {
+    if (currentLang === "zh") return hint;
+    const entry = EXTRA.hints[key] || EXTRA.hintDefault;
+    return entry ? entry[currentLang === "en" ? 0 : 1] : hint;
+  }
+
   function localizeCase(caseObj) {
     if (!caseObj || currentLang === "zh") return caseObj;
     const tr = CASE_I18N[caseObj.id] && CASE_I18N[caseObj.id][currentLang];
@@ -1270,7 +1327,7 @@
       : caseObj.tarot;
 
     if (!tr) {
-      return Object.assign({}, caseObj, { tarot: nextTarot });
+      return Object.assign({}, caseObj, { tarot: nextTarot, year: getYearText(caseObj.year) });
     }
 
     const nextNodes = {};
@@ -1302,6 +1359,7 @@
 
     return Object.assign({}, caseObj, {
       location: tr.location || caseObj.location,
+      year: getYearText(caseObj.year),
       tarot: nextTarot,
       nodes: nextNodes
     });
@@ -1318,6 +1376,7 @@
       sync: ending.sync ? Object.assign({}, ending.sync, tr.sync || {}) : ending.sync,
       history: ending.history
         ? Object.assign({}, ending.history, {
+            year: getYearText(ending.history.year),
             location: (CASE_I18N[cid][currentLang] && CASE_I18N[cid][currentLang].location) || ending.history.location,
             fact: tr.fact || ending.history.fact,
             science: tr.science || ending.history.science
@@ -1345,6 +1404,8 @@
     localizeCase,
     localizeEnding,
     registerCases,
+    registerExtra,
+    getHint,
     _CASE_I18N: CASE_I18N
   };
 })(window);
