@@ -10882,7 +10882,7 @@
     if (!regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden')) return false;
     if (performance.now() < partIntroUntil) return true;
     const sel = run.selectedPeg, k = [sel, ...Object.keys(run.inventory)].find(x => PARTS[x] && run.inventory[x] > 0 && partIsNew(x)); // 剛挑的那種先講
-    const sect = k || (save.tours || []).some(x => /^sect:/.test(x)) ? null : sectOn()[0]; // 第一次湊成流派：演一次。之後的流派點格子看，不再自己跳出來
+    const sect = k || (run.mode === 'campaign' && SECTS[run.sect] && !tourSeen(`pt:${run.sect}`)) || (save.tours || []).some(x => /^sect:/.test(x)) ? null : sectOn()[0]; // 第一次湊成流派：演一次。之後的流派點格子看，不再自己跳出來
     if (!k && !sect) return false;
     partIntroCalm = calm + 1;
     if (partIntroCalm < (k ? 9 : 3)) return true;
@@ -12089,6 +12089,11 @@
     if (tourTitle) tourTitle.textContent = st.title;
     setTips(tourBody, st.body);
     renderCoachExtra(tourExtra, st.extra || '');
+    if (st.demo && tourExtra) {
+      tourExtra.className = 'coach-extra';
+      tourExtra.innerHTML = '<canvas class="part-demo" width="264" height="176"></canvas>';
+      playTipDemo((c, t) => drawSectDemo(c, st.demo, sectIcon(st.demo), t), tourExtra.querySelector('.part-demo'));
+    }
     if (tourSkipBtn) tourSkipBtn.textContent = L('略過', 'スキップ', 'Skip');
     if (tourSkipBtn) tourSkipBtn.classList.toggle('hidden', steps.length < 2);
     if (tourNextBtn) tourNextBtn.textContent = st.btn;
@@ -12626,7 +12631,20 @@
     ] }
   ];
   // 局內：用得到的那一刻才講（例：連按好幾次拉桿才教輕點），一波最多一段；拔零件由「換孔練習」教，機關由進場告示講；珠子在滾、印章或告示還在時都先等
+  // 六派各由一位常客教：第一次挑了那一派、回到盤面時講一句，旁邊演那一派的小動畫
+  const SECT_PATRON = {
+    split: ['kid', '「一顆變兩顆，去撞別的風車就加錢！」', '「2つに分かれて、別の風車でまた増えるよ！」', '"One ball turns into two, and they earn on other pinwheels!"'],
+    mult: ['nail', '「同一顆珠撞越多面鼓，倍率越高。」', '「同じ玉が太鼓に当たるほど、倍率が上がるよ。」', '"The more drums one ball hits, the higher it multiplies."'],
+    saisen: ['broker', '「錢先存箱子裡，珠子進中央再全領。」', '「まず箱に貯める。玉が中央に入れば全額だ。」', '"Bank it in the box. A ball in the center pays it all."'],
+    lantern: ['noodle', '「撞一盞提燈，每盞都會更亮更賺。」', '「1つ当てれば、提灯が全部明るくなって稼げるよ。」', '"Hit one lantern and they all glow brighter and pay more."'],
+    omikuji: ['rival', '「裝兩支就沒有凶，剩下就賭大吉。」', '「2本付ければ凶は消える。あとは大吉に賭けな。」', '"Place two and bad luck is gone. Then bet on great luck."'],
+    gong: ['guard', '「像發車一樣，鑼一響全場都加錢。」', '「発車の合図と同じ。ドラが鳴れば全玉が増えます。」', '"Like a departure bell. One ring and every ball earns more."']
+  };
   const RUN_TOURS = [
+    ...Object.keys(SECT_PATRON).map(id => ({ id: `pt:${id}`, sect: id, when: r => r.sect === id && !r.coachStep, steps: () => {
+      const [who, ...say] = SECT_PATRON[id];
+      return [{ target: '#pegShop', face: PATRONS[who].face, who: patronName(who), title: L(...say), body: '', demo: id }];
+    } })),
     { id: 'bill', when: r => r.coachStep === 1 && !r.coachAwaitLand, steps: () => [
       { target: '.odo-panel', title: L('賺到帳單的數字，就過這一波', '請求額まで稼げば、この波はクリア', 'Earn the bill to beat the wave'), body: L(`{cash} 現在的錢\n{goal} 這一波的帳單\n${run.stage.bills.length} 波都付清，就過關`, `{cash} 今の売上\n{goal} この波の請求額\n${run.stage.bills.length}波すべて払えばクリア`, `{cash} your cash\n{goal} this wave's bill\nPay all ${run.stage.bills.length} waves to clear`) }
     ] },
@@ -12692,7 +12710,8 @@
     const t = RUN_TOURS.find(x => !!x.draft === drafting && !tourSeen(x.id) && x.when(run) && x.steps().some(tourVisible));
     if (!t) return;
     if (!drafting) run.tourWave = run.wave;
-    if (t.id === 'sect1') save.nailMet = 1; // 之後她以常客身分來，第一句改成「又是我」
+    if (t.sect) tourMark(`sect:${t.sect}`); // 小動畫已經演過，湊成時不再自己跳一次
+    if (t.id === 'sect1' || t.id === 'pt:mult') save.nailMet = 1; // 之後她以常客身分來，第一句改成「又是我」
     tourMark(t.id);
     startTour(t.steps());
   }
