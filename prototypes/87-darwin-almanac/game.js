@@ -1588,6 +1588,7 @@ function bindEvents() {
     state.nineBest = {};
     state.uprights.clear();
     Run.wipe();
+    Daily.wipe();
     state.drawnCaseIds = [];
     saveUprights();
     saveNineBest();

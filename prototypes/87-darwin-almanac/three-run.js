@@ -66,6 +66,7 @@ const Run = (function () {
     showEdition();
     return true;
   }
+  const seasoned = () => localStorage.getItem(BEST_KEY) !== null; // 玩完過一局
   const over = () => active() && Boolean(run) && finished();
   function wipe() {
     run = null;
@@ -76,7 +77,7 @@ const Run = (function () {
   const taught = () => (localStorage.getItem(TAUGHT_KEY) || "").split(",");
   // 第一次玩：先只教「猜當年」，解過一張、也能轉的時候才教轉牌
   const novice = () => active() && !taught().includes("turn");
-  const turnReady = () => canTurn() && (run.done.length > 0 || localStorage.getItem(BEST_KEY) !== null);
+  const turnReady = () => canTurn() && (run.done.length > 0 || seasoned());
   const LESSONS = {
     goal: () => ({
       art: `<i class="demo-goal"><s>A</s><s>B</s><s>C</s><b>當年</b></i>`,
@@ -283,5 +284,5 @@ const Run = (function () {
     else Daily.shareOut(shareText(), el.querySelector("b"));
   });
 
-  return { active, adopt, begin, fresh, next, novice, over, redraw, replace, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, shareText };
+  return { active, adopt, begin, fresh, next, novice, over, redraw, replace, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
 })();
