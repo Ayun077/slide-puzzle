@@ -73,11 +73,20 @@ const Run = (function () {
   }
 
   // ---- 教學：第一次遇到才教，一個示範動畫加一句話 ----
+  const taught = () => (localStorage.getItem(TAUGHT_KEY) || "").split(",");
+  // 第一次玩：先只教「猜當年」，解過一張、也能轉的時候才教轉牌
+  const novice = () => active() && !taught().includes("turn");
+  const turnReady = () => canTurn() && (run.done.length > 0 || localStorage.getItem(BEST_KEY) !== null);
   const LESSONS = {
+    goal: () => ({
+      art: `<i class="demo-goal"><s>A</s><s>B</s><s>C</s><b>當年</b></i>`,
+      title: "猜他當年怎麼做",
+      text: "大多改編自真人真事。\n把自己當成那個人，\n猜他選了哪兩步。",
+    }),
     turn: () => ({
       art: `<i class="demo-turn">${TarotArt.getCardArtSVG(state.selectedDrawCaseId)}</i><b class="demo-face"><u>逆位</u><u>正位</u></b>`,
       title: "轉牌",
-      text: "逆位，猜當年那兩步。\n正位，想辦法讓他沒事。",
+      text: "逆位，猜他當年怎麼做。\n正位，換你想辦法沒事。",
     }),
     bottom: () => ({
       art: `<i class="demo-bottom">${`<s>${TarotArt.getCardBackSVG("")}</s>`.repeat(2)}<s>${blockArt(run.bottom.id)}</s></i>`,
@@ -86,12 +95,11 @@ const Run = (function () {
     }),
   };
   function teach(key, still) {
-    const taught = (localStorage.getItem(TAUGHT_KEY) || "").split(",");
-    if (taught.includes(key)) return;
+    if (taught().includes(key)) return;
     setTimeout(() => {
-      if (state.activeView !== "home" || !still()) return;
+      if (state.activeView !== "home" || taught().includes(key) || !still()) return;
       try {
-        localStorage.setItem(TAUGHT_KEY, [...taught, key].join(","));
+        localStorage.setItem(TAUGHT_KEY, [...taught(), key].filter(Boolean).join(","));
       } catch {
         // 忽略寫入失敗
       }
@@ -117,7 +125,8 @@ const Run = (function () {
       card.classList.add("is-played");
       card.insertAdjacentHTML("beforeend", `<span class="run-stamp ed-dots" role="img" aria-label="${d.score}／2">${dots(d.score)}</span>`);
     });
-    dom.drawPrompt.textContent = !last() ? "三張都要解開" : run.bottom ? "全中，可以看牌底" : canTurn() ? `還有${"零一兩"[3 - run.done.length]}張` : "沒中，下一張不能轉";
+    dom.drawPrompt.textContent = !last() ? "三個人，當年怎麼做的？" : run.bottom ? "全中，可以看牌底" : canTurn() || novice() ? `還有${"零一兩"[3 - run.done.length]}張` : "沒中，下一張不能轉";
+    teach("goal", () => run && !finished());
     if (run.bottom) {
       bottomBtn.innerHTML = `${blockArt(run.bottom.id)}<span>牌底</span>`;
       teach("bottom", () => run && run.bottom);
@@ -155,6 +164,7 @@ const Run = (function () {
   // 翻開一張以後，正逆位旁邊放「轉牌」
   function paintProphecy(id) {
     if (!active() || !run || played(id)) return;
+    if (novice() && !turnReady()) return void (dom.prophecyBadges.innerHTML = "");
     dom.prophecyBadges.innerHTML = canTurn() && hasFaces(id) ? `<button type="button" class="run-turn">${TarotArt.icon("sync")}轉牌</button>` : `<span class="run-lock">不能轉</span>`;
     const btn = dom.prophecyBadges.querySelector("button");
     if (!btn) return;
@@ -273,5 +283,5 @@ const Run = (function () {
     else Daily.shareOut(shareText(), el.querySelector("b"));
   });
 
-  return { active, adopt, begin, fresh, next, over, redraw, replace, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, shareText };
+  return { active, adopt, begin, fresh, next, novice, over, redraw, replace, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, shareText };
 })();

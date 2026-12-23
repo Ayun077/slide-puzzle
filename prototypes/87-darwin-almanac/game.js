@@ -288,6 +288,7 @@ function getFaces(caseId) {
 // 只差一面就給差的那面，否則隨機
 function dealFace(caseId) {
   if (!hasFaces(caseId)) return null;
+  if (Run.novice()) return "reversed"; // 還沒教轉牌以前，只有「猜當年」一種目標
   const got = getFaces(caseId);
   if (got.upright !== got.reversed) return got.upright ? "reversed" : "upright";
   return Math.random() < 0.5 ? "upright" : "reversed";
@@ -296,7 +297,7 @@ function dealFace(caseId) {
 // 正位的目標：多半是活著下來；當事人本來就活著的案子用自己的 goal（見 nine-major.js 的 ESCAPE）
 const SURVIVE = { name: "活著下來", yes: "生還", no: "遇難" };
 const uprightGoal = (caseId) => NINE_CASES[caseId].goal || SURVIVE;
-const faceGoal = (caseId, face) => (face === "upright" ? `正位・${uprightGoal(caseId).name}` : "逆位・猜當年那兩步");
+const faceGoal = (caseId, face) => (face === "upright" ? `正位・${uprightGoal(caseId).name}` : "逆位・猜他當年怎麼做");
 
 // 正位有自己的一句寓意，順便暗示活路
 function faceProphecy(caseObj, face) {
@@ -916,7 +917,7 @@ function renderPlayNode() {
   dom.playCaseBadge.textContent = `${arcanaText(caseObj.tarot)}`;
   dom.playCaseTitle.textContent = nine ? nine.place : `${caseObj.year} ${caseObj.location}`;
   const stepIds = Object.keys(nine ? nine.steps : caseObj.nodes);
-  dom.playStepPill.textContent = (state.nineFace && nine ? (state.nineFace === "upright" ? "正位　" : "逆位　") : "") + `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
+  dom.playStepPill.textContent = (state.nineFace && nine ? (state.nineFace === "upright" ? `${uprightGoal(state.currentCaseId).name}　` : "猜當年　") : "") + `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
 
   dom.tagsItems.innerHTML = "";
   state.tags.forEach((tag) => {
@@ -1150,8 +1151,8 @@ function pickNine(optionIndex, btn) {
 }
 
 const NINE_NOTES = [
-  "你和當年的得主，想的完全不一樣。",
-  "有一步，你和當年的得主想的一樣。",
+  "兩步都沒猜中，他當年不是這樣做的。",
+  "猜中一步，另一步他當年不是這樣做的。",
 ];
 
 function showNineEnding(fresh = false) {
@@ -1211,7 +1212,7 @@ function showNineEnding(fresh = false) {
   dom.syncBanner.className = `sync-banner sync-${won || survived ? "match" : hits ? "safer" : "worse"}`;
   dom.syncLabel.textContent = "";
   const ways = nine.endings.flat().filter((e) => e && e.alive).length;
-  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三"[ways]}條`}${goal.name}。` : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
+  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三四五"[ways]}條`}${goal.name}。` : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
   // 小牌只放這一局達成的那一面；沒達成就不放
   clearFaces();
   if (face && (won || survived)) {
