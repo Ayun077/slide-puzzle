@@ -471,5 +471,123 @@ I18N.registerCases({
         }
       }
     }
+  },
+  "x05_niagara_barrel": {
+    "en": {
+      "location": "North America · A Great Waterfall",
+      "tarot": {
+        "prophecy": "\"The wheel keeps turning. It does not wait for anyone to sit down.\""
+      },
+      "nodes": {
+        "step1": {
+          "title": "The Barrel That Keeps Rolling",
+          "desc": "You cut hair for a living and do diving shows on your days off. Now you plan to ride a barrel over a 50-meter waterfall. The barrel is ready, but in the water it will not stop rolling.",
+          "caption": "Above the falls · The barrel is finished",
+          "choices": [
+            "The barrel is not right yet; take it back and fix it",
+            "Tie an anvil to my feet so my head stays on top"
+          ]
+        },
+        "step2": {
+          "title": "Everyone Has Come to Watch",
+          "desc": "You roll the barrel to the river above the falls. A man who has already ridden one over tells you to send it down empty first. The crowd on the bank is waiting.",
+          "caption": "Above the falls · A crowd on the bank",
+          "choices": [
+            "Send it down empty and see where it ends up",
+            "No need to test it; climb in, close the lid and go"
+          ]
+        }
+      },
+      "endings": {
+        "#254": {
+          "title": "A Different Barrel",
+          "outcome": "You give the anvil back to the blacksmith. He says nobody has ever taken it swimming before.",
+          "sync": {
+            "label": "Historical Divergence: Safe Exit",
+            "note": "Did not tie the anvil to his feet."
+          },
+          "fact": "Did not tie the anvil to his feet.",
+          "science": "A heavy weight tied to your body keeps pulling you down once you are in the water."
+        },
+        "#255": {
+          "title": "Twelve Planks",
+          "outcome": "The empty barrel comes back as twelve planks. You look at them for a long time. The next day you go back to cutting hair.",
+          "sync": {
+            "label": "Historical Divergence: Safe Exit",
+            "note": "Sent the barrel down empty first."
+          },
+          "fact": "Sent the barrel down empty first.",
+          "science": "Test it empty, and the barrel is the only thing you lose."
+        },
+        "#256": {
+          "title": "The Anvil Went First",
+          "outcome": "He tied an anvil to his feet, refused to test the barrel empty, closed the lid and went. When the barrel hit the water, the anvil went through the bottom and took him with it.",
+          "sync": {
+            "label": "100% Historical Sync",
+            "note": "In 1920, an English barber rode an oak barrel over Niagara Falls. A man who had done it before urged him to send it down empty first. He refused. Only pieces of the barrel and one of his arms were found."
+          },
+          "fact": "In 1920, an English barber rode an oak barrel over Niagara Falls. A man who had done it before urged him to send it down empty first. He refused. Only pieces of the barrel and one of his arms were found.",
+          "science": "The barrel slowed when it hit the water. The anvil inside kept falling at the same speed, and the bottom could not hold it."
+        }
+      }
+    },
+    "ja": {
+      "location": "北米・大きな滝",
+      "tarot": {
+        "prophecy": "「輪は回り続ける。座るまで待ってはくれない。」"
+      },
+      "nodes": {
+        "step1": {
+          "title": "転がり続ける樽",
+          "desc": "ふだんは床屋、休みの日は飛び込みの見世物をしている。今度は樽に入り、高さ五十メートルの滝を下るつもりだ。樽はできたが、水に浮かべるとずっと転がる。",
+          "caption": "滝の上流・樽が完成",
+          "choices": [
+            "樽はまだだめだ。持ち帰って直す",
+            "足に金床を縛れば、頭はずっと上になる"
+          ]
+        },
+        "step2": {
+          "title": "岸は見物人でいっぱい",
+          "desc": "樽を滝の上流まで運んだ。樽で下ったことのある男が来て、まず空の樽を流してみろと言う。岸の人たちは待っている。",
+          "caption": "滝の上流・岸は人でいっぱい",
+          "choices": [
+            "先に空の樽を流して、どうなるか見る",
+            "試さなくていい。入ってふたをして出発"
+          ]
+        }
+      },
+      "endings": {
+        "#254": {
+          "title": "別の樽",
+          "outcome": "金床を鍛冶屋に返した。これを持って泳ごうとした人は初めてだと言われた。",
+          "sync": {
+            "label": "歴史の分岐・安全終結",
+            "note": "金床を足に縛らなかった。"
+          },
+          "fact": "金床を足に縛らなかった。",
+          "science": "体に縛った重りは、水に落ちたあとも人を下へ引っぱる。"
+        },
+        "#255": {
+          "title": "十二枚の板",
+          "outcome": "空の樽は十二枚の板になって戻ってきた。長いこと眺めて、次の日は床屋に戻った。",
+          "sync": {
+            "label": "歴史の分岐・安全終結",
+            "note": "先に空の樽を流した。"
+          },
+          "fact": "先に空の樽を流した。",
+          "science": "空で試せば、壊れるのは樽だけで済む。"
+        },
+        "#256": {
+          "title": "金床が先に行った",
+          "outcome": "彼は金床を足に縛り、空の樽で試すのを断り、ふたをして出発した。樽が水面に落ちたとき、金床が底を突き抜け、彼も連れていった。",
+          "sync": {
+            "label": "歴史同期率 100%",
+            "note": "1920年、イギリスの床屋がオークの樽でナイアガラの滝を下った。経験者は先に空の樽で試すよう勧めたが、断った。見つかったのは樽の破片と片腕だけだった。"
+          },
+          "fact": "1920年、イギリスの床屋がオークの樽でナイアガラの滝を下った。経験者は先に空の樽で試すよう勧めたが、断った。見つかったのは樽の破片と片腕だけだった。",
+          "science": "樽は水面で速度が落ちたが、中の金床は同じ速さで落ち続け、底板では止められなかった。"
+        }
+      }
+    }
   }
 });

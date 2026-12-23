@@ -19,7 +19,7 @@ const DECK_CASES = {
     "jato_rocket_car", // 戰車
     "c01_zoo_fence", // 力量
     "w13_paint_room", // 隱者
-    "semiauto_roulette", // 命運之輪
+    "x05_niagara_barrel", // 命運之輪
     "postage_due", // 正義
     "bungee_stretch", // 倒吊人
     "x01_lawyer", // 死神
