@@ -1742,6 +1742,9 @@ func show_leaderboard(board_id: String) -> void:
 
 ## 精簡版（Release.ONLINE = false）的「我的紀錄」：只有自己的成績，不顯示電腦上模擬排行榜的假玩家
 func _show_records() -> void:
+	if ScenePages.look["records"] != "" and PixelUi.on():
+		ScenePages.new(self).show_records()
+		return
 	help_once.call_deferred("records")  # 第一次打開跳說明卡（2026-11-30）
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
@@ -2511,6 +2514,9 @@ func _mode_chip(title: String, sub: String, icon: String, cb: Callable, bg: Colo
 ## 更多玩法（2026-11-26）：無限模式、森林探險、背包・市集、我的紀錄收在這一頁，主頁不再全部攤開
 ## 「冒險」頁（2026-12-01 精簡表）：無限模式＋森林探險，主頁只留一個入口（叫「冒險」不叫「挑戰」，免得跟每日挑戰分不清）
 func show_challenges() -> void:
+	if ScenePages.look["modes"] != "" and PixelUi.on():
+		ScenePages.new(self).show_modes()
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
 	_header(tr("冒險"), show_main)
@@ -2614,6 +2620,7 @@ func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Cal
 
 
 var _store_page
+const ScenePages = preload("res://scripts/ui/scene_pages.gd")
 
 
 func show_store() -> void:
@@ -3458,6 +3465,9 @@ var _dialog: Control
 
 
 func show_custom() -> void:
+	if ScenePages.look["custom"] != "" and PixelUi.on():
+		ScenePages.new(self).show_custom()
+		return
 	_clear()
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))

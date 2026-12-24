@@ -156,6 +156,10 @@ func festival_entry() -> Control:
 
 
 func show_festival() -> void:
+	if m.ScenePages.look["festival"] != "" and not Festivals.current(today()).is_empty() and load("res://scripts/ui/pixel_ui.gd").on():
+		_close()
+		m.ScenePages.new(m).show_festival()
+		return
 	m.help_once.call_deferred("festival")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	var f := Festivals.current(today())
