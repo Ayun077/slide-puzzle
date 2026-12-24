@@ -1778,6 +1778,7 @@ func _lb_row(e: Dictionary, board_id: String) -> Control:
 
 
 func _clear() -> void:
+	_drop_home_scene()
 	_back_cb = Callable()
 	_store_page = null
 	_on_daily_page = false
@@ -1910,8 +1911,12 @@ func show_main() -> void:
 	# 主題橫幅：屋外景色跟著主題與季節，今天的訪客站在門口
 	# 2026-12-01 主頁改版（開發者同意「玩家每次打開最想做的只有繼續玩和看看我的營地」）：
 	# 橫幅放大成營地入口（整張點下去進營地）、下面主線卡「繼續」，其他玩法縮成一排小格、底部只留 4 個圖示
-	var banner: Control = forest.home_banner(380.0)
-	col.add_child(banner)
+	var banner: Control
+	if home_scene():
+		banner = _build_home_scene(col)
+	else:
+		banner = forest.home_banner(380.0)
+		col.add_child(banner)
 	var fe: Control = adventure.festival_entry()
 	if fe:
 		col.add_child(fe)
@@ -1972,7 +1977,9 @@ func show_main() -> void:
 	# 2026-12-08 開發者：「新玩家主頁下半 55% 全空」→ 中段放一張卡：還有沒開的功能就是「下一個目標」（圖示、還差幾關、
 	# 進度條、那個功能是什麼）；都開了就放今天訪客要什麼，點了進「今日委託」
 	var nx := Unlocks.next_locked(SaveData.store)
-	if not nx.is_empty():
+	if not nx.is_empty() and home_scene() and fe != null:
+		pass  # 滿版場景＋祭典列時放不下，不要讓卡片被導覽列蓋住
+	elif not nx.is_empty():
 		col.add_child(_home_goal_card(nx, cleared))
 	elif fe == null and Unlocks.is_open(SaveData.store, "cabin") and not bool(Visitors.state(SaveData.store, SaveData.today())["claimed"]):  # 祭典期間上面多一列，放不下就不放
 		col.add_child(_home_request_card())
@@ -2001,6 +2008,53 @@ func show_main() -> void:
 	elif SaveData.enabled and not _quiet_home:
 		_show_unlock_guide.call_deferred()
 	_quiet_home = false
+
+
+## 主頁滿版場景（2026-12-25 提案，預設關；網址 ?home=scene 或參數 --home=scene 打開）：
+## 營地不裝在木框小窗裡，整個上半頁就是營地，金幣、天氣、設定浮在天空上。
+const HOME_SCENE_H := 640.0
+var _home_scene: Control
+
+
+static func home_scene() -> bool:
+	if OS.has_feature("web"):
+		return "home=scene" in str(JavaScriptBridge.eval("location.search", true))
+	return "--home=scene" in OS.get_cmdline_user_args()
+
+
+## 場景放在內容層後面，內容層留同樣高的空位；空位和容器都不攔點擊，點得到場景裡的小屋、植物、訪客
+func _build_home_scene(col: VBoxContainer) -> Control:
+	var top := float(_margin.get_theme_constant("margin_top"))
+	var h := HOME_SCENE_H + top - 60.0
+	_home_scene = forest.home_banner(h, true)
+	add_child(_home_scene)
+	move_child(_home_scene, _margin.get_index())
+	_home_scene.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_home_scene.offset_bottom = h
+	for e: Array in [[0.0, 12.0, PixelUi.WOOD], [0.0, 4.0, PixelUi.WOOD_DARK], [12.0, 16.0, PixelUi.WOOD_DARK]]:  # 下緣一條木板，跟底部導覽列同一種
+		var plank := ColorRect.new()
+		plank.color = e[2]
+		plank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var holder: Control = _home_scene.get_child(0)
+		holder.add_child(plank)
+		plank.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		plank.offset_top = float(e[0]) - 16.0
+		plank.offset_bottom = float(e[1]) - 16.0
+	for c: Control in [_margin, _content, col]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gap := Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.custom_minimum_size.y = h - top - 100.0 - 16.0
+	col.add_child(gap)
+	return gap
+
+
+func _drop_home_scene() -> void:
+	if is_instance_valid(_home_scene):
+		_home_scene.queue_free()
+		_home_scene = null
+		_margin.mouse_filter = Control.MOUSE_FILTER_PASS
+		_content.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _ask_review() -> void:

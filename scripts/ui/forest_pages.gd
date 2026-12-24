@@ -80,7 +80,7 @@ var _leave_anim: Callable = Callable()
 
 
 ## h：橫幅高度（2026-12-01 主頁改版放大成營地入口，訪客位置跟著等比放大）
-func home_banner(h: float = 200.0) -> Control:
+func home_banner(h: float = 200.0, bare: bool = false) -> Control:
 	var st = SaveData.store
 	var k := h / 200.0
 	var frame := PanelContainer.new()
@@ -94,6 +94,11 @@ func home_banner(h: float = 200.0) -> Control:
 		pfs.set_content_margin_all(12)
 		frame.add_theme_stylebox_override("panel", pfs)
 		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var lift := 0.0
+	if bare:  # 滿版場景：不要木框；訪客照寬度放大、照底邊對齊，才不會跑出畫面
+		k = 2.2
+		lift = h - 200.0 * k
+		frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var box := Control.new()
 	box.custom_minimum_size = Vector2(0, h)
 	box.clip_contents = true
@@ -130,7 +135,7 @@ func home_banner(h: float = 200.0) -> Control:
 	# （2026-12-01 開發者：「我的營地無法點擊」— 橫幅放大後這顆按鈕跟著 ×1.9 蓋滿整張橫幅，點哪裡都開委託）
 	var vb := Button.new()
 	vb.flat = true
-	vb.position = Vector2(190, 62) * k
+	vb.position = Vector2(190, 62) * k + Vector2(0, lift)
 	vb.size = Vector2(150, 136) * k
 	vb.custom_minimum_size = vb.size
 	vb.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -141,7 +146,7 @@ func home_banner(h: float = 200.0) -> Control:
 	# 動物要比人物小（2026-11-23 開發者：動物比人大很怪）：人物約 80px 高，訪客約 40px
 	# 2026-11-23 動物統一放大 1.5 倍：64 → 96，腳底位置不變
 	var cs := 70.0 if cv.kind == Visitors.BEAR else 96.0  # 木匠縮小一點，才不會擋住整個營地
-	cv.position = Vector2(268 - cs * 0.5, 192 - cs) * k - vb.position
+	cv.position = Vector2(268 - cs * 0.5, 192 - cs) * k + Vector2(0, lift) - vb.position
 	cv.size = Vector2(cs, cs) * k
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(cv)
