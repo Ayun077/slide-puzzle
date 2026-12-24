@@ -44,7 +44,6 @@ const dom = {
   introView: document.getElementById("introView"),
   enterArchiveBtn: document.getElementById("enterArchiveBtn"),
   introHint: document.getElementById("introHint"),
-  codexTransition: document.getElementById("codexTransition"),
 
   homeView: document.getElementById("homeView"),
   almanacView: document.getElementById("almanacView"),
@@ -326,7 +325,7 @@ function facesHtml(caseId, fresh = "", only = "") {
   const got = getFaces(caseId);
   return [["upright", "正位"], ["reversed", "逆位"]]
     .filter(([key]) => !only || key === only)
-    .map(([key, name]) => `<div class="face-mini is-${key} ${got[key] ? "is-got" : ""} ${fresh === key ? "is-new" : ""}"><span class="face-art">${got[key] ? TarotArt.getCardArtSVG(caseId) : TarotArt.getCardBackSVG("")}</span><span class="face-name">${name}</span></div>`)
+    .map(([key, name]) => `<div class="face-mini is-${key} ${got[key] ? "is-got" : ""} ${fresh === key ? "is-new" : ""}"><span class="face-art">${got[key] ? TarotArt.getCardArtSVG(caseId) : TarotArt.getCardBackSVG()}</span><span class="face-name">${name}</span></div>`)
     .join("");
 }
 
@@ -392,7 +391,7 @@ function updateTopBadge() {
 
 // 從桌邊探出來的三張牌，上面橫一張紙籤
 function deckHtml(text) {
-  return `<i>${TarotArt.getCardBackSVG("")}</i>`.repeat(3) + `<b>${text}</b>`;
+  return `<i>${TarotArt.getCardBackSVG()}</i>`.repeat(3) + `<b>${text}</b>`;
 }
 
 function applyI18nUI() {
@@ -627,7 +626,7 @@ function renderHome(reshuffle = false) {
         <div class="tarot-face tarot-back">
           <div class="tarot-inner">
             <div class="tarot-art-box">
-              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG("") : ""}
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG() : ""}
             </div>
           </div>
         </div>
@@ -1499,7 +1498,7 @@ function renderBigCard() {
 
 function bindEvents() {
   if (dom.enterArchiveBtn) {
-    document.getElementById("enterDeck").innerHTML = [-2, -1, 0, 1, 2].map((i) => `<i style="--i:${i}">${TarotArt.getCardBackSVG("")}</i>`).join("");
+    document.getElementById("enterDeck").innerHTML = [-2, -1, 0, 1, 2].map((i) => `<i style="--i:${i}">${TarotArt.getCardBackSVG()}</i>`).join("");
     let isEnteringArchive = false;
     dom.enterArchiveBtn.addEventListener("click", () => {
       if (isEnteringArchive) return;
@@ -1509,12 +1508,6 @@ function bindEvents() {
       if (SoundFX.startBGM) SoundFX.startBGM();
 
       if (dom.introView) dom.introView.classList.add("is-leaving");
-      if (dom.codexTransition) {
-        dom.codexTransition.classList.remove("is-active");
-        void dom.codexTransition.offsetWidth;
-        dom.codexTransition.classList.add("is-active");
-      }
-
       setTimeout(() => {
         if (dom.introView) dom.introView.classList.remove("is-leaving");
         renderHome(true);
@@ -1523,7 +1516,6 @@ function bindEvents() {
 
         setTimeout(() => {
           if (dom.topBar) dom.topBar.classList.remove("is-entering");
-          if (dom.codexTransition) dom.codexTransition.classList.remove("is-active");
           isEnteringArchive = false;
         }, 420);
       }, 320);

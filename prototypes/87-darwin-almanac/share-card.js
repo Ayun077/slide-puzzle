@@ -82,7 +82,7 @@
     const ctx = canvas.getContext("2d");
     const serif = "'Noto Serif TC', 'Cinzel', Georgia, serif";
     const PAPER = "#ede1c6";
-    const GOLD = "#d6b25e";
+    const GOLD = "#ede1c6"; // 整體畫風只用米、墨黑、紅
 
     const locCase = global.I18N ? global.I18N.localizeCase(caseObj) : caseObj;
     const locEnding = global.I18N ? global.I18N.localizeEnding(ending, caseObj.id) : ending;
@@ -91,7 +91,7 @@
     const arcanaTitle = global.I18N && tarot.name ? global.I18N.getArcanaTitle(tarot) : `${tarot.roman || ""} · ${tarot.name || ""}`;
 
     // 黑底、雙線金框
-    ctx.fillStyle = "#0e1017";
+    ctx.fillStyle = "#1b140e";
     ctx.fillRect(0, 0, CARD_W, CARD_H);
     ctx.strokeStyle = GOLD;
     ctx.lineWidth = 4;
