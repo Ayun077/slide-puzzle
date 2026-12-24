@@ -1660,7 +1660,7 @@
       say: need ? L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`) : L(`今天還有 ${left} 次`, `今日はあと ${left} 回`, `${left} left today`),
       demo: (c, s) => { c.fillStyle = '#f0dcb0'; c.fillRect(0, 0, 300, 170); c.translate(60, 13); c.scale(1.5, 1.5); drawAdTv(c, s, left); },
       buttons: (need ? [[L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), 'ghost', () => enterStage(0, 'campaign')]] : [[L('去商店', '商店へ', 'Shop'), 'ghost', () => goShop()]])
-        .concat([[L('看廣告', '広告を見る', 'Watch'), '', adTvWatch]], need ? [[L('先不要', 'やめる', 'Not now'), 'ghost wide', () => {}]] : [])
+        .concat([[L('看廣告', '広告を見る', 'Watch'), '', adTvWatch]], need ? [[L('先不要', 'やめる', 'Not now'), 'ghost wide', () => {}, 1]] : [])
     });
   }
   // 懸賞頁的電視：一條橫卡，看完就變暗
@@ -4228,7 +4228,8 @@
     };
     featDemoRaf = requestAnimationFrame(tick);
   }
-  // 木招牌＋一張紙札＋一句話＋按鈕。buttons：[字, 樣式, 動作]
+  // 木招牌＋一張紙札＋一句話＋按鈕。buttons：[字, 樣式, 動作, 這顆是「不要」]
+  // 兩顆以上時，Esc 與返回鍵只會按標了「不要」的那顆；都沒標就直接收起來，不執行任何動作
   function openDemoPaper(o) {
     const old = document.getElementById('featModal');
     if (old) old.remove();
@@ -4241,9 +4242,9 @@
       <p class="demo-say">${escHtml(o.say)}</p>${o.extra || ''}</div>
       <div class="show-actions"></div></div>`;
     setWood(w);
-    o.buttons.forEach(([label, cls, fn]) => {
+    o.buttons.forEach(([label, cls, fn, no]) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = `show-btn ${cls}`; b.textContent = label;
+      b.type = 'button'; b.className = `show-btn ${cls}`; b.textContent = label; if (no || o.buttons.length === 1) b.dataset.no = 1;
       b.addEventListener('click', () => { sfxWoodThud(); cancelAnimationFrame(featDemoRaf); featDemoRaf = 0; w.remove(); fn(); });
       w.querySelector('.show-actions').appendChild(b);
     });
@@ -4258,7 +4259,7 @@
       say: L(f.zh[1], f.ja[1], f.en[1]), demo: FEAT_DEMO[f.id],
       buttons: info ? [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
         : next ? [[L('去試試', '試しに行く', 'Try it'), '', next]]
-        : [[L('等一下', 'あとで', 'Later'), 'ghost', () => renderHub()],
+        : [[L('等一下', 'あとで', 'Later'), 'ghost', () => renderHub(), 1],
           [f.go ? L('去看看', '見に行く', 'Take me there') : L('去試試', '試しに行く', 'Try it'), '', () => featureGo(f.go || 'play')]]
     });
     if (!info) sfxRegionUnlock();
@@ -10388,7 +10389,7 @@
         soulPuff(c, so.col, 150, 92, 60 + e * 70, 0.4 * e); c.globalAlpha = 1;
         drawSoul(c, id, 150, 120 - e * 18, 12 + e * 26, s);
       },
-      buttons: to ? [[L('等一下', 'あとで', 'Later'), 'ghost', () => {}], [L('裝上', '込める', 'Fit it'), '', () => openSoulBox(to)]] : [[L('收進魂匣', '魂匣へ', 'Keep it'), '', () => {}]]
+      buttons: to ? [[L('等一下', 'あとで', 'Later'), 'ghost', () => {}, 1], [L('裝上', '込める', 'Fit it'), '', () => openSoulBox(to)]] : [[L('收進魂匣', '魂匣へ', 'Keep it'), '', () => {}]]
     });
     sfxRegionUnlock();
   }
@@ -12574,9 +12575,15 @@
     if (back) { back.click(); return true; }
     if (plateEl && !plateEl.classList.contains('hidden')) { closePlate(); return true; }
     if (modeSheetEl && !modeSheetEl.classList.contains('hidden')) { closeModeSheet(); return true; }
-    // 示範卡、成就、流派、魂匣：最後一顆就是「知道了／好了」
-    const ok = [...document.querySelectorAll('#featModal .show-btn, #soulModal .show-actions .show-btn')].pop();
-    if (ok) { ok.click(); return true; }
+    const card = document.getElementById('featModal');
+    if (card) {
+      const no = card.querySelector('[data-no]');
+      if (no) no.click();
+      else { cancelAnimationFrame(featDemoRaf); featDemoRaf = 0; card.remove(); }
+      return true;
+    }
+    const soulOk = document.querySelector('#soulModal .show-actions .show-btn');
+    if (soulOk) { soulOk.click(); return true; }
     return false;
   }
 

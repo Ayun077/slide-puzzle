@@ -4982,7 +4982,9 @@
     if (clickOpenClose(BACK_CLOSE)) return;
     const pops = [document.getElementById('stageAudioPop'), itemPop, nightPop].filter((p) => p && !p.classList.contains('hidden'));
     if (pops.length) { pops.forEach((p) => p.classList.add('hidden')); closeItemPop(); closeNightPop(); return; }
-    // 點燈（收工或繼續）、失敗：回主頁，夜巡下次進來會接回同一個選擇
+    // 夜巡靈火燒盡、還能續命：回主頁會直接結算這一夜，所以不替玩家放棄，要他自己選
+    if (failOverlay.classList.contains('open') && (canRevive() || canAdRevive())) return;
+    // 點燈（收工或繼續）：回主頁，夜巡下次進來會接回同一個選擇；一般關失敗也回主頁
     if (!appShell.classList.contains('hidden')) { showHome(); return; }
     if (app && typeof app.minimizeApp === 'function') app.minimizeApp();
   }

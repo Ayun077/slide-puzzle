@@ -1650,6 +1650,8 @@ function bindEvents() {
   dom.resetProgressBtn.addEventListener("click", () => {
     // 第一下只換字，三秒內再按一次才清：不跳瀏覽器的對話框
     const btn = dom.resetProgressBtn;
+    if (btn.classList.contains("is-armed") && Date.now() - state.resetArmedAt < 500) return; // 手滑連點不算第二下
+    state.resetArmedAt = Date.now();
     clearTimeout(state.resetTimer);
     const armed = btn.classList.toggle("is-armed");
     btn.textContent = uiText(armed ? "confirmReset" : "resetProgress", armed ? "再按一次，全部清掉" : "清除收集紀錄");
