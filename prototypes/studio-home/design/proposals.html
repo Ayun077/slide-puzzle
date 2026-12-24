@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>官網提案比較</title>
+<style>
+@font-face { font-family: Studio; src: url(../font.woff?v=5); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+body { height: 100vh; display: flex; flex-direction: column; font: 500 17px/1.5 Studio, "Noto Sans TC", sans-serif; color: #1f2a37; background: #1f2a37; overflow: hidden; }
+nav { display: flex; }
+nav button { font: 700 16px Studio, "Noto Sans TC"; padding: 11px 18px; border: 0; background: none; color: #f5eddf; cursor: pointer; }
+nav .on { background: #f5eddf; color: #1f2a37; }
+.v { flex: 1; min-height: 0; display: none; position: relative; overflow: hidden; container-type: size; }
+.v.on { display: block; }
+iframe { width: 100%; height: 100%; border: 0; }
+a { color: inherit; text-decoration: none; }
+h1, h2 { font-weight: 900; line-height: 1.1; }
+.go { display: inline-block; padding: 9px 22px; border-radius: 13px; font-weight: 700; font-size: 19px; }
+
+/* A 整頁換景 */
+#a { transition: background-color .3s; }
+#a header { position: absolute; left: 6cqw; top: 6cqh; z-index: 2; }
+#a h1 { font-size: 34px; }
+#a .g { position: absolute; inset: 0; visibility: hidden; }
+#a .g.on { visibility: visible; }
+#a .t { position: absolute; left: 6cqw; top: 27cqh; z-index: 2; max-width: 55cqw; }
+#a h2 { font-size: min(8cqw, 18cqh); white-space: nowrap; }
+#a p { margin: 2cqh 0 4cqh; font-size: 22px; }
+#a .art { position: absolute; right: 5cqw; bottom: 0; }
+#a .bar { position: absolute; left: 6cqw; bottom: 6cqh; z-index: 3; display: flex; gap: 12px; }
+#a .bar button, #a .bar i { width: 72px; height: 72px; border-radius: 13%; border: 0; padding: 0; overflow: hidden; background: none; cursor: pointer; }
+#a .bar img { width: 100%; display: block; }
+#a .bar .on { outline: 4px solid var(--fg); outline-offset: 3px; }
+#a .bar i { background: #e8452c; rotate: 15deg; margin-left: 6px; }
+
+/* B 大合照 */
+#b { background: #f5eddf; }
+#b header { position: absolute; left: 6cqw; top: 7cqh; }
+#b h1 { font-size: min(8cqw, 15cqh); }
+#b header p { font-size: 20px; min-height: 1.6em; color: #5b6470; }
+#b .line { position: absolute; left: 4cqw; right: 4cqw; bottom: 17cqh; height: min(50cqh, 29cqw); border-bottom: 5px solid #1f2a37; display: flex; justify-content: space-between; align-items: flex-end; gap: 1cqw; }
+#b .line a { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 100%; flex: 0 0 auto; min-width: 0; min-height: 0; }
+#b .line img { display: block; transform-origin: 50% 100%; transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); max-width: none; }
+#b .line a.on img { transform: scale(1.09); }
+#b .line b { position: absolute; top: calc(100% + 14px); font-weight: 900; font-size: min(2.1cqw, 26px); white-space: nowrap; padding: 2px 12px; border-radius: 9px; }
+#b .line a.on b { background: #1f2a37; color: #f5eddf; }
+#b .red { flex: 0 0 auto; width: 10.5cqh; height: 10.5cqh; margin-bottom: 1.6cqh; border-radius: 13%; background: #e8452c; rotate: 15deg; }
+
+@media (max-width: 760px) {
+  nav button { padding: 9px 10px; font-size: 14px; }
+  #a header { left: 20px; top: 14px; }
+  #a h1 { font-size: 26px; }
+  #a .t { left: 20px; right: 20px; top: 12cqh; max-width: none; }
+  #a h2 { font-size: 13cqw; }
+  #a p { font-size: 17px; margin: 6px 0 12px; }
+  #a .art { height: auto !important; max-height: 50cqh; max-width: 86cqw; right: 50%; translate: 50% 0; bottom: 14cqh; }
+  #a .bar { left: 20px; gap: 9px; bottom: 16px; }
+  #a .bar button, #a .bar i { width: 47px; height: 47px; }
+  #b header { left: 20px; top: 14px; }
+  #b h1 { font-size: 12.5cqw; }
+  #b header p { font-size: 16px; }
+  #b .line { left: 14px; right: 14px; bottom: 10px; height: 78cqh; border: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+  #b .line a { border-bottom: 4px solid #1f2a37; height: calc(100% - 38px); align-self: start; }
+  #b .line img { height: 94% !important; max-width: 100%; object-fit: contain; object-position: 50% 100%; }
+  #b .line b { font-size: 17px; top: calc(100% + 5px); }
+  #b .red { justify-self: center; align-self: center; width: 80px; height: 80px; }
+}
+</style>
+<nav></nav>
+<div class="v" data-n="現在"><iframe src="../index.html?lang=zh"></iframe></div>
+<div class="v" id="a" data-n="A 整頁換景"><header><h1>差一點工坊</h1></header><div class="bar"></div></div>
+<div class="v" id="b" data-n="B 大合照"><header><h1>差一點工坊</h1><p>總覺得遊戲還差一點。</p></header><div class="line"></div></div>
+<script>
+// 名稱、介紹、網址、圖、底色、字色、按鈕底色、按鈕字色、A 的圖高（%）、B 的圖高（%）
+const G = [
+  ['方塊露營', '點方塊，拆出藏在底下的像素畫。', 'block-camp', 'fox.webp', '#fbe6c6', '#1f2a37', '#1f2a37', '#fff', 76, 64],
+  ['百鬼注連', '跟墨丸一起邊玩數迴邊抓妖怪。', 'shimenawa', 'cat.webp', '#9d95d3', '#15131c', '#15131c', '#fff', 84, 54],
+  ['昭和遊技場', '改裝彈珠台，還清每一波帳單。', 'showa-parlor', 'pin.webp', '#1a1816', '#efe3ca', '#b03028', '#fff', 88, 78],
+  ['魔物保險公司', '在保險公司上班，客戶全是魔物。', 'monster-claims', 'claim.svg', '#e74529', '#fff', '#241c15', '#fff', 56, 41],
+  ['達爾文牌冊', '達爾文發現一副塔羅不只一張愚者……', 'darwin-codex', 'darwin.svg', '#d8b15f', '#1b140e', '#1b140e', '#f2e8d2', 98, 78]
+];
+const one = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
+const U = 'https://nearmiss-studio.github.io/', a = one('#a'), b = one('#b'), line = one('.line'), say = one('#b header p'), base = say.textContent;
+const touch = matchMedia('(hover: none), (max-width: 760px)');
+G.forEach((g, i) => {
+  a.insertAdjacentHTML('beforeend', `<div class="g"><div class="t"><h2>${g[0]}</h2><p>${g[1]}</p><a class="go" href="${U}${g[2]}/" style="background:${g[6]};color:${g[7]}">開始玩 →</a></div><img class="art" src="art/${g[3]}" style="height:${g[8]}cqh" alt=""></div>`);
+  line.insertAdjacentHTML('beforeend', `<a href="${U}${g[2]}/"><img src="art/${g[3]}" style="height:${g[9]}%" alt=""><b>${g[0]}</b></a>`);
+  one('.bar').insertAdjacentHTML('beforeend', `<button><img src="art/icon-${i}.webp" alt="${g[0]}"></button>`);
+});
+line.insertAdjacentHTML('beforeend', '<i class="red"></i>');
+one('.bar').insertAdjacentHTML('beforeend', '<i></i>');
+const mark = (list, i) => list.forEach((e, k) => e.classList.toggle('on', k === i));
+const pickA = i => { a.style.background = G[i][4]; a.style.color = G[i][5]; a.style.setProperty('--fg', G[i][5]); one('.bar i').style.background = i === 3 ? '#f5eddf' : ''; mark(all('.g', a), i); mark(all('.bar button', a), i); };
+all('.bar button').forEach((e, i) => { e.onmouseenter = e.onclick = () => pickA(i); });
+const people = all('.line a');
+const pickB = i => { mark(people, i); say.textContent = i < 0 ? base : G[i][1]; };
+people.forEach((e, i) => {
+  e.onmouseenter = () => { if (!touch.matches) pickB(i); };
+  e.onmouseleave = () => { if (!touch.matches) pickB(-1); };
+  e.onclick = ev => { if (touch.matches && !e.classList.contains('on')) { ev.preventDefault(); pickB(i); } };
+});
+const V = all('.v');
+V.forEach((e, i) => { const n = document.createElement('button'); n.textContent = e.dataset.n; n.onclick = () => show(i); one('nav').append(n); });
+function show(i) { mark(V, i); mark(all('nav button'), i); }
+const q = new URLSearchParams(location.search);
+pickA(+q.get('g') || 0); show(+q.get('v') || 0);
+</script>
+</html>
