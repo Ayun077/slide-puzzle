@@ -1,0 +1,38 @@
+/* 申訴書：一頁漫畫。上格魔王探頭問，下面的格子就是答案 */
+.fb-mo { position: fixed; inset: 0; z-index: 80; display: flex; padding: 10px; overflow-y: auto; overscroll-behavior: contain; background: rgba(0, 0, 0, 0.82); }
+.fb-mo .fb-card { position: relative; width: 340px; max-width: 100%; margin: auto; padding: 12px; outline: 0; animation: none; color: #111; font-family: var(--font); }
+.fb-mo .fb-head h2 { margin: 0 34px 10px; font-size: 24px; }
+.fb-mo .fb-x { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; font-size: 22px; font-weight: 900; color: #111; background: none; border: 0; cursor: pointer; }
+.fb-mo .fb-pips { position: absolute; z-index: 2; right: 8px; top: 8px; display: flex; gap: 4px; }
+.fb-mo .fb-pips i { width: 14px; height: 10px; border: 2px solid #111; background: #fff; transform: skewX(-12deg); }
+.fb-mo .fb-pips .past { background: #111; }
+.fb-mo .fb-pips .now { background: var(--bad); }
+.fb-mo .fb-main { position: relative; }
+.fb-king { display: grid; place-items: end center; height: 150px; overflow: hidden; border: 4px solid #111; background: radial-gradient(circle at 50% 62%, var(--sun) 0 30%, rgba(255, 225, 0, 0) 52%), repeating-conic-gradient(from 0deg at 50% 62%, #111 0 1deg, var(--sun) 1deg 5deg, #111 5deg 5.5deg, var(--sun) 5.5deg 9deg); }
+.fb-king svg { width: 150px; height: 150px; margin-bottom: -8px; }
+.fb-mo .fb-ask { position: relative; margin: -16px 8px 10px; padding: 12px 12px; font-size: 19px; font-weight: 900; line-height: 1.35; text-align: center; background: #fff; border: 4px solid #111; border-radius: 26px; }
+.fb-mo .fb-opts { display: grid; gap: 6px; }
+.fb-mo .fb-opts.n3 { grid-template-columns: repeat(3, 1fr); }
+.fb-mo .fb-opt { min-width: 0; min-height: 46px; padding: 6px 4px; font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1.2; color: #111; background: #fff; border: 4px solid #111; border-radius: 0; cursor: pointer; }
+.fb-mo .n3 .fb-opt { min-height: 78px; }
+.fb-mo .n3 .fb-opt:first-child { color: #fff; background: var(--bad); }
+.fb-mo .n3 .fb-opt:last-child { color: #fff; background: #111; }
+.fb-mo .fb-opt.on { outline: 4px solid var(--sun); outline-offset: -8px; }
+.fb-mo .n5 .fb-opt.on { background: var(--sun); outline: 0; }
+.fb-mo .fb-opt:active, .fb-mo .fb-btn:active { transform: translateY(1px); }
+.fb-mo .fb-opt.hit { animation: fbSlam 0.2s cubic-bezier(0.22, 1.55, 0.48, 1); }
+@keyframes fbSlam { from { transform: scale(1.14) rotate(-2deg); } }
+.fb-mo .fb-fill { padding: 12px; margin-top: 8px; border: 4px solid #111; background: #fff; }
+.fb-mo .fb-line { display: block; font-size: 16px; font-weight: 900; line-height: 1.5; }
+.fb-mo .fb-line + .fb-line { margin-top: 12px; }
+.fb-mo .fb-line input { display: block; width: 100%; height: 44px; padding: 0 6px; font-family: inherit; font-size: 17px; font-weight: 700; color: #111; background: #fff; border: 0; border-bottom: 4px solid #111; border-radius: 0; outline: 0; }
+.fb-mo .fb-line input:focus { background: #fff7a8; }
+.fb-mo .fb-note { margin: 8px 2px 0; font-size: 13px; font-weight: 700; line-height: 1.45; }
+html[lang="ko"] .fb-mo .fb-note { word-break: keep-all; }
+.fb-mo .fb-foot { display: flex; gap: 6px; min-height: 48px; margin-top: 10px; }
+.fb-mo .fb-btn { flex: 1; min-height: 48px; font-family: inherit; font-size: 18px; font-weight: 900; color: #fff; background: var(--bad); border: 4px solid #111; border-radius: 0; cursor: pointer; }
+.fb-mo .fb-btn.ghost { flex: 0 1 100px; color: #111; background: #fff; }
+.fb-mo .fb-btn:disabled { opacity: 0.6; }
+.fb-mo .fb-stamp { position: absolute; z-index: 3; right: 14px; top: 44px; padding: 2px 12px; font-size: 32px; font-weight: 900; color: var(--bad); background: #fff; border: 5px solid currentColor; transform: rotate(-13deg); animation: fbSlam 0.22s cubic-bezier(0.22, 1.55, 0.48, 1); }
+@media (max-height: 640px) { .fb-king { height: 104px; } .fb-king svg { width: 112px; height: 112px; } .fb-mo .fb-opt { min-height: 42px; } .fb-mo .n3 .fb-opt { min-height: 60px; } }
+@media (prefers-reduced-motion: reduce) { .fb-mo .fb-opt.hit, .fb-mo .fb-stamp { animation: none; } }

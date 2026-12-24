@@ -4672,6 +4672,8 @@ if ($('dailyBtn')) {
 }
 
 // ---------- 設定 ----------
+// 申訴書（feedback.js）要用的語言、音效、進度
+window.DESK_FEEDBACK = { lang: LANG, sfx: SFX, progress: () => `做過 ${loadOffice().runs || 0} 輪` };
 function renderSettings() {
   $('setMusic').textContent = music.on ? T('開') : T('關');
   $('setMusic').classList.toggle('off', !music.on);
