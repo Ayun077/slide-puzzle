@@ -724,6 +724,18 @@ function selectSuit(suit) {
 }
 
 // 牌冊＝未裁的版：一組花色印成一大張；收到的牌換成版畫，沒收到的是刻了花色的墨塊
+// 收到的牌要看塔羅牌面還是案子的版畫：點開牌切換，記住選擇，整本牌冊一起換
+const SIDE_STORAGE_KEY = "darwin_almanac_v1_side";
+const showsWoodcut = () => localStorage.getItem(SIDE_STORAGE_KEY) === "woodcut";
+function almanacCell(card, label, big) {
+  const id = card.caseId;
+  const faces = hasFaces(id) ? getFaces(id) : null;
+  const solved = getCaseById(id).endingIds.some((key) => state.unlocked.has(key));
+  const got = faces ? faces.upright || faces.reversed : solved;
+  const art = got && showsWoodcut() ? TarotArt.getCardArtSVG(id) : TarotArt.getOriginalArt(card.suit, getSuitCards(card.suit).indexOf(card), big);
+  return `<button type="button" class="cell ${got ? "is-got" : ""} ${solved ? "is-solved" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${id}" aria-label="${I18N.getTarotName(card)}${got ? "・" + I18N.t("cardGot") : ""}"><span class="cell-art">${art}</span><span class="cell-name">${label}</span></button>`;
+}
+
 function renderAlmanacBook() {
   updateTopBadge();
   const zh = I18N.getLang() === "zh";
@@ -741,17 +753,14 @@ function renderAlmanacBook() {
   });
 
   let collected = 0;
-  const cells = cards.map((arcana, i) => {
+  const cells = cards.map((arcana) => {
     const caseObj = getCaseById(arcana.caseId);
     const isUnlocked = caseObj.endingIds.some((id) => state.unlocked.has(id));
     if (isUnlocked) collected += 1;
-    const faces = hasFaces(caseObj.id) ? getFaces(caseObj.id) : null;
-    const isShown = faces ? faces.upright || faces.reversed : isUnlocked;
     const fullName = I18N.getTarotName(arcana);
     // 小牌只寫牌階（花色在版名裡）；英文大牌省掉 The，格子才放得下
     const label = isMajor ? fullName.replace(/^The /, "") : rankText(arcana.roman, I18N.getLang() === "en");
-    const art = isShown ? TarotArt.getCardArtSVG(caseObj.id) : TarotArt.getOriginalArt(suit, i);
-    return `<button type="button" class="cell ${isShown ? "is-got" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${caseObj.id}" aria-label="${fullName}"><span class="cell-art">${art}</span><span class="cell-name">${label}</span></button>`;
+    return almanacCell(arcana, label);
   }).join("");
 
   dom.caseList.innerHTML = isNumbers ? Lore.numbersHtml() : `<div class="uncut ${isMajor ? "is-major" : ""}">${cells}<div class="colophon"><b>${I18N.getSuitShortName(suit)}</b>${isMajor ? "" : `<em>${I18N.getSuitMotive(suit)}</em>`}<span>${collected}／${cards.length}</span></div></div>`;
@@ -1401,9 +1410,10 @@ function renderBigCard() {
   const got = listed.filter(([key]) => state.unlocked.has(key));
   const isShown = faces ? faces.upright || faces.reversed : rawCase.endingIds.some((key) => state.unlocked.has(key));
   let face = faces ? dealFace(id) : null;
-  const art = isShown
+  const sideArt = () => (isShown && showsWoodcut()
     ? TarotArt.getCardArtSVG(id)
-    : TarotArt.getOriginalArt(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana), true);
+    : TarotArt.getOriginalArt(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana), true));
+  const sideLabel = () => I18N.t(showsWoodcut() ? "seeTarot" : "seeWoodcut");
   // 還沒收到的結局只報數目：線索等於把答案寫出來
   const count = isNineCase(id) ? (got.length ? I18N.t("recordFact") : "") : I18N.t("recordCount", { n: got.length, m: listed.length });
   const records = got.map(([, raw]) => {
@@ -1414,7 +1424,8 @@ function renderBigCard() {
   dom.bigCard.classList.remove("is-reading");
   dom.bigCard.innerHTML = `
     <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
-    <div class="big-art">${art}</div>
+    <div class="big-art ${isShown ? "is-got" : ""}">${sideArt()}</div>
+    ${isShown ? `<button class="big-side" type="button">${sideLabel()}</button>` : ""}
     <ul class="big-records">${records}${got.length && cardMeaning(id) ? `<li class="card-meaning">${meaningHtml(id)}</li>` : ""}</ul>
     <div class="big-text ${faces ? "has-faces" : ""}">
       ${faces ? facesHtml(id) : ""}
@@ -1432,6 +1443,17 @@ function renderBigCard() {
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
     closeAlmanac();
     startCase(id, face);
+  });
+  const sideBtn = dom.bigCard.querySelector(".big-side");
+  if (sideBtn) sideBtn.addEventListener("click", () => {
+    localStorage.setItem(SIDE_STORAGE_KEY, showsWoodcut() ? "tarot" : "woodcut");
+    SoundFX.playCardFlip();
+    dom.bigCard.querySelector(".big-art").innerHTML = sideArt();
+    sideBtn.textContent = sideLabel();
+    if (state.activeView !== "almanac") return;
+    const top = dom.caseList.scrollTop;
+    renderAlmanacBook();
+    dom.caseList.scrollTop = top;
   });
   // 有正逆位的牌：點左右小牌換面，大圖跟著轉
   const showFace = () => {
