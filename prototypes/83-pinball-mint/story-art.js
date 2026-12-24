@@ -256,11 +256,20 @@ const TEXT={
  ja:{v:1,guar:'保証人',loan:'借用書',seal:['昭和','遊技'],paid:'完済',shop:'昭和遊技場',lamp:'遊技',notice:'買収通知',term:'期限半年',mint:'帝都造幣社',ledger:'帳面',left:'灯の残る老舗',bill:'請求書',noren:['博','多','屋','台'],ramen:'拉麺',isl:'厳島',gate:'雷門',ginza:'銀座',open:['','営','業','中','']},
  en:{v:0,guar:'GUARANTOR',loan:'I.O.U.',seal:['昭和','遊技'],paid:'PAID',shop:'SHOWA PARLOR',lamp:'遊技',mint:'IMPERIAL MINT',left:'Still open',bill:'BILL',noren:['HA','KA','TA','★'],ramen:'拉麺',isl:'嚴島',gate:'雷門',ginza:'GINZA',open:['O','P','E','N','']}
 };
-window.drawStoryScene=function(canvas,n,lang,note){
- const dim=n>=30&&n<40,fn=SCENES[dim?n-20:n];if(!canvas||!fn)return false;
- canvas.width=canvas.height=S;
+// 滿版：把畫最上面、最下面那一排顏色往外延伸（紙底、牆、地面、水面接著長），畫本身不放大也不裁切
+const grow=(y,from,to,flat)=>{if(to-from<1)return;const d=c.getImageData(0,Math.round(y),S,1).data,near=(i,h)=>[1,3,5].every((k,j)=>Math.abs(d[i+j]-parseInt(h.slice(k,k+2),16))<26);
+ if(flat){const m={};let best='',b=0;for(let i=0;i<S*4;i+=4){const k=`rgb(${d[i]},${d[i+1]},${d[i+2]})`;m[k]=(m[k]||0)+1;if(m[k]>b){b=m[k];best=k}}c.fillStyle=best;c.fillRect(0,from,S,to-from);return}
+ for(let x=0;x<S;){const i=x*4,col=near(i,PAPER)?PAPER:near(i,BLK)?BLK:`rgb(${d[i]},${d[i+1]},${d[i+2]})`;let e=x+1;while(e<S&&(col===PAPER?near(e*4,PAPER):col===BLK?near(e*4,BLK):Math.abs(d[e*4]-d[i])+Math.abs(d[e*4+1]-d[i+1])+Math.abs(d[e*4+2]-d[i+2])<12))e++;c.fillStyle=col;c.fillRect(x,from,e-x,to-from);x=e}};
+// 邊緣有人影或紙張的畫，下面只接地面（不把人拉長）；上緣被切到的樹、木牆另外補畫
+const FLATDOWN=[8,17,23,24],ABOVE={
+ 2:top=>{for(let y=0;y>-top;y-=34)C(ln([[0,y],[S,y]]),3)},
+ 13:()=>{[[528,-2,30],[572,-26,48],[640,-52,72],[712,-70,84]].forEach(([x,y,r])=>F(disc(x,y,r)));F(box(520,-30,200,34));for(let i=0;i<26;i++)F(disc(530+(i*67)%186,-4-(i*41)%96*(.3+((i*67)%186)/266),4+i%3),i%3?PAPER:RED)}};
+// full＝{top 畫的上面還有多高, h 整張多高}，單位跟畫一樣（寬 720）；不給就是原本的正方形
+window.drawStoryScene=function(canvas,n,lang,note,full){
+ const dim=n>=30&&n<40,base=dim?n-20:n,fn=SCENES[base];if(!canvas||!fn)return false;
+ const top=full?Math.round(full.top):0,H=full?Math.round(full.h):S;canvas.width=S;canvas.height=H;
  const X=TEXT[lang==='zh-Hans'?'cn':lang==='ja'?'ja':lang==='en'?'en':'zh'],face=lang==='zh-Hans'?'Noto Serif SC':'Noto Serif TC';
- const paint=()=>{c=canvas.getContext('2d');font=face;c.save();c.clearRect(0,0,S,S);const red=RED;if(dim)RED='#77705f';fn(X,note);RED=red;c.restore();C(box(5,5,S-10,S-10),5,BLK)};
+ const paint=()=>{c=canvas.getContext('2d');font=face;c.save();c.clearRect(0,0,S,H);c.translate(0,top);const red=RED;if(dim)RED='#77705f';fn(X,note);RED=red;c.restore();if(full){if(top>0){grow(top+3,0,top+1,base===13);if(ABOVE[base]){c.save();c.translate(0,top);if(dim)RED='#77705f';ABOVE[base](top);RED=red;c.restore()}}if(H>top+S)grow(top+S-4,top+S-1,H,FLATDOWN.includes(base))}else C(box(5,5,S-10,S-10),5,BLK)};
  paint();
  // 網頁字型是分塊下載的：等這張畫用到的字都到了再補畫一次，免得同一行字粗細不一
  if(document.fonts&&document.fonts.load){const chars=[...new Set(Object.values(X).flat().filter(v=>typeof v==='string').join('')+(note||'')+'開元通寶釘帝都之印済茶湯金龍0123456789/NOTICEFBUYWHMSmperial.ldgbaton')].join('');

@@ -12107,14 +12107,17 @@
   let storyCurFace = null;
   const storyStage = document.getElementById('storyStage');
   let storyCurScene = 0;
-  // 劇情畫面：每句台詞在木框裡配一張剪影畫，換畫時舊的往旁邊抽走。
+  // 劇情畫面：每句台詞配一張剪影畫，鋪滿整個畫面（2026-12-25 拿掉木框），換畫時舊的往旁邊抽走。
   // line.scene 沒寫就用該區的畫（10＋章節），見 story-art.js
   function storySetScene(n, note) {
     if (!storyStage || n === storyCurScene) return;
     storyCurScene = n;
     const win = storyStage.querySelector('.story-stage-win');
     const cv = n && window.drawStoryScene ? document.createElement('canvas') : null;
-    const ok = !!cv && window.drawStoryScene(cv, n, save.settings.lang, note);
+    // 畫的寬度＝畫面寬度，放在標題（88）和對話框（約 180）中間，上下由 story-art.js 接著長
+    const W = win.offsetWidth || Math.min(560, window.innerWidth), H = storyScene.offsetHeight || window.innerHeight;
+    const full = { top: (88 + (H - 88 - 180 - W) / 2) * 720 / W, h: H * 720 / W };
+    const ok = !!cv && window.drawStoryScene(cv, n, save.settings.lang, note, full);
     storyStage.classList.toggle('hidden', !ok);
     storyScene.classList.toggle('has-stage', ok);
     if (!ok) { win.innerHTML = ''; return; }
