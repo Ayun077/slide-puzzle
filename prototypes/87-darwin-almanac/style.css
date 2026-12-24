@@ -2669,3 +2669,10 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .is-run .run-back { display: block; }
 .is-run .mini-shuffle-btn { display: none; }
 @media (max-width: 350px) { #homeView:has(.is-selected) .run-back span { display: none; } }
+/* 結局頁：第三張牌（他怎麼結束）對到哪件事 */
+.ending-card { margin: 0 0 8px; color: #1b140e; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.ending-card:empty, #endingView .ending-sheet:has(.history-box[open]) > .ending-card { display: none; }
+.ending-card b { margin-right: 10px; color: var(--wc-vermilion); }
+@media (max-height: 700px) { .ending-card { margin-bottom: 6px; font-size: 14px; } }
+/* 矮螢幕放不下：點開事件檔案才看得到 */
+@media (max-height: 600px) { .ending-card { display: none; } #endingView .ending-sheet:has(.history-box[open]) > .ending-card:not(:empty) { display: block; } }
