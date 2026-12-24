@@ -95,7 +95,7 @@
       recordCount: "結局 {n}／{m}",
       recordFact: "史料",
       syncedPill: "歷史同步",
-      confirmReset: "確定要清除所有已解鎖的圖鑑紀錄嗎？"
+      confirmReset: "再按一次，全部清掉"
     },
     en: {
       brandTitle: "Darwin Codex",
@@ -172,7 +172,7 @@
       recordCount: "Endings {n}/{m}",
       recordFact: "Record",
       syncedPill: "True",
-      confirmReset: "Erase everything you have unlocked?"
+      confirmReset: "Tap again to erase all"
     },
     ja: {
       brandTitle: "ダーウィン牌冊",
@@ -249,7 +249,7 @@
       recordCount: "結末 {n}／{m}",
       recordFact: "史料",
       syncedPill: "史実どおり",
-      confirmReset: "解放した記録をすべて消しますか？"
+      confirmReset: "もう一度押すと全部消去"
     }
   };
 

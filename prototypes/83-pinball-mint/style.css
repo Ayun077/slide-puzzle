@@ -5907,3 +5907,6 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 .recipe-grid.core { margin-bottom: 12px; }
 .recipe-grid:not(.core) { flex-wrap: nowrap; gap: 2px; } .recipe-grid:not(.core) .sect-slot { flex: 0 1 72px; padding: 0 2px; }
 .recipe-paper p, .recipe-grid small { text-wrap: balance; } .recipe-paper p { margin: 12px 4px 0; padding-top: 10px; font-size: 15.5px; font-weight: 700; line-height: 1.45; border-top: 2px dashed #cdb07a; } .recipe-num { margin-top: 7px; font-size: 22px; font-weight: 900; } .recipe-num small { margin-right: 9px; font-size: 14px; color: #6b5139; } .recipe-num s { text-decoration: none; color: #8a7254; } .recipe-num b { font-size: 28px; color: #a5332a; }
+/* 手指點得到的範圍（2026-12-25）：看起來一樣大，感應區放大 */
+.story-skip::after { content: ""; position: absolute; inset: -9px -10px; }
+.parlor-vista-nav::after { content: ""; position: absolute; inset: -10px -8px; }

@@ -3,6 +3,7 @@
  * 進到首頁以外的畫面時，switchView 會先放一筆 { inGame } 紀錄，返回鍵退掉的是那一筆。
  */
 window.addEventListener("popstate", () => {
+  if (window.GameFeedback && window.GameFeedback.close()) return holdBack(); // 投書開著：只收起投書
   const view = state.activeView;
   if (view === "intro") return history.back(); // 已經在首頁：真的離開
   SoundFX.playClick();

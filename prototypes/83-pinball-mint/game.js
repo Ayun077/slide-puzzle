@@ -1660,7 +1660,7 @@
       say: need ? L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`) : L(`今天還有 ${left} 次`, `今日はあと ${left} 回`, `${left} left today`),
       demo: (c, s) => { c.fillStyle = '#f0dcb0'; c.fillRect(0, 0, 300, 170); c.translate(60, 13); c.scale(1.5, 1.5); drawAdTv(c, s, left); },
       buttons: (need ? [[L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), 'ghost', () => enterStage(0, 'campaign')]] : [[L('去商店', '商店へ', 'Shop'), 'ghost', () => goShop()]])
-        .concat([[L('看廣告', '広告を見る', 'Watch'), '', adTvWatch]], need ? [[L('先不要', 'やめる', 'Not now'), 'ghost wide', () => {}]] : [])
+        .concat([[L('看廣告', '広告を見る', 'Watch'), '', adTvWatch]], need ? [[L('先不要', 'やめる', 'Not now'), 'ghost wide', () => {}, 1]] : [])
     });
   }
   // 懸賞頁的電視：一條橫卡，看完就變暗
@@ -4228,7 +4228,8 @@
     };
     featDemoRaf = requestAnimationFrame(tick);
   }
-  // 木招牌＋一張紙札＋一句話＋按鈕。buttons：[字, 樣式, 動作]
+  // 木招牌＋一張紙札＋一句話＋按鈕。buttons：[字, 樣式, 動作, 這顆是「不要」]
+  // 兩顆以上時，Esc 與返回鍵只會按標了「不要」的那顆；都沒標就直接收起來，不執行任何動作
   function openDemoPaper(o) {
     const old = document.getElementById('featModal');
     if (old) old.remove();
@@ -4241,9 +4242,9 @@
       <p class="demo-say">${escHtml(o.say)}</p>${o.extra || ''}</div>
       <div class="show-actions"></div></div>`;
     setWood(w);
-    o.buttons.forEach(([label, cls, fn]) => {
+    o.buttons.forEach(([label, cls, fn, no]) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = `show-btn ${cls}`; b.textContent = label;
+      b.type = 'button'; b.className = `show-btn ${cls}`; b.textContent = label; if (no || o.buttons.length === 1) b.dataset.no = 1;
       b.addEventListener('click', () => { sfxWoodThud(); cancelAnimationFrame(featDemoRaf); featDemoRaf = 0; w.remove(); fn(); });
       w.querySelector('.show-actions').appendChild(b);
     });
@@ -4258,7 +4259,7 @@
       say: L(f.zh[1], f.ja[1], f.en[1]), demo: FEAT_DEMO[f.id],
       buttons: info ? [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
         : next ? [[L('去試試', '試しに行く', 'Try it'), '', next]]
-        : [[L('等一下', 'あとで', 'Later'), 'ghost', () => renderHub()],
+        : [[L('等一下', 'あとで', 'Later'), 'ghost', () => renderHub(), 1],
           [f.go ? L('去看看', '見に行く', 'Take me there') : L('去試試', '試しに行く', 'Try it'), '', () => featureGo(f.go || 'play')]]
     });
     if (!info) sfxRegionUnlock();
@@ -10388,7 +10389,7 @@
         soulPuff(c, so.col, 150, 92, 60 + e * 70, 0.4 * e); c.globalAlpha = 1;
         drawSoul(c, id, 150, 120 - e * 18, 12 + e * 26, s);
       },
-      buttons: to ? [[L('等一下', 'あとで', 'Later'), 'ghost', () => {}], [L('裝上', '込める', 'Fit it'), '', () => openSoulBox(to)]] : [[L('收進魂匣', '魂匣へ', 'Keep it'), '', () => {}]]
+      buttons: to ? [[L('等一下', 'あとで', 'Later'), 'ghost', () => {}, 1], [L('裝上', '込める', 'Fit it'), '', () => openSoulBox(to)]] : [[L('收進魂匣', '魂匣へ', 'Keep it'), '', () => {}]]
     });
     sfxRegionUnlock();
   }
@@ -12558,18 +12559,32 @@
         return;
       }
       // Esc 關掉可以直接關的彈窗（設定、點唱機、手習帳、解禁慶祝）；要做選擇的彈窗不處理
-      if (e.key === 'Escape') {
-        const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
-        for (const [mid, bid] of ESC_CLOSE) {
-          const m = document.getElementById(mid);
-          const b = document.getElementById(bid);
-          if (m && b && !m.classList.contains('hidden')) { e.preventDefault(); b.click(); return; }
-        }
-        // 其他有「‹ 返回」的彈窗（好友、排行榜、覆盤、名札、線上房間）
-        const back = [...document.querySelectorAll('.modal:not(.hidden) .modal-back, .modal:not(.hidden) [data-esc]')].pop();
-        if (back) { e.preventDefault(); back.click(); }
-      }
+      if (e.key === 'Escape' && closeTopModal()) e.preventDefault();
     });
+  }
+  // Esc 與 Android 返回鍵共用：關掉最上面那個可以直接關的彈窗，有關到就回 true
+  function closeTopModal() {
+    const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
+    for (const [mid, bid] of ESC_CLOSE) {
+      const m = document.getElementById(mid);
+      const b = document.getElementById(bid);
+      if (m && b && !m.classList.contains('hidden')) { b.click(); return true; }
+    }
+    // 其他有「‹ 返回」的彈窗（好友、排行榜、覆盤、名札、線上房間）
+    const back = [...document.querySelectorAll('.modal:not(.hidden) .modal-back, .modal:not(.hidden) [data-esc]')].pop();
+    if (back) { back.click(); return true; }
+    if (plateEl && !plateEl.classList.contains('hidden')) { closePlate(); return true; }
+    if (modeSheetEl && !modeSheetEl.classList.contains('hidden')) { closeModeSheet(); return true; }
+    const card = document.getElementById('featModal');
+    if (card) {
+      const no = card.querySelector('[data-no]');
+      if (no) no.click();
+      else { cancelAnimationFrame(featDemoRaf); featDemoRaf = 0; card.remove(); }
+      return true;
+    }
+    const soulOk = document.querySelector('#soulModal .show-actions .show-btn');
+    if (soulOk) { soulOk.click(); return true; }
+    return false;
   }
 
   // ---- 介面圖示：單色剪影，顏色跟著所在位置的文字（CSS 遮罩＋currentColor）----
@@ -22411,7 +22426,7 @@
   }
 
   // 單機打到一半自己打開的視窗（說明、設定、點唱機、畫面導覽）：開著時盤面停住，珠子不會趁看說明時掉光
-  const PAUSE_MODALS = ['featModal', 'guideModal', 'settingsModal', 'musicModal', 'nameModal', 'tourOverlay'];
+  const PAUSE_MODALS = ['featModal', 'guideModal', 'settingsModal', 'musicModal', 'nameModal', 'tourOverlay', 'feedbackModal'];
   // ---- 連發：打開後照上一發的力道自動接著打（像小鋼珠握著把手不放）----
   // 按下去馬上開始打；換波後等零件裝完（或自己先打一顆）就自動接著打。力道照上一發，隨時可以按住拉桿重新調。只在單機。
   // ---- 單機加速：1.5 倍（走的子步數跟著加，路徑和一倍速一樣，只是看起來快）；對戰固定不變 ----
@@ -23650,22 +23665,26 @@
   cgInit();
   if (isCapacitorNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
     window.Capacitor.Plugins.App.addListener('backButton', () => {
-      if (!nameModal.classList.contains('hidden')) { closeNameBtn.click(); return; }
-      if (guideModal && !guideModal.classList.contains('hidden')) { guideModal.classList.add('hidden'); return; }
-      if (settingsModal && !settingsModal.classList.contains('hidden')) { settingsModal.classList.add('hidden'); return; }
-      if (musicModal && !musicModal.classList.contains('hidden')) { stopRecordPreview(true); musicModal.classList.add('hidden'); return; }
-      if (unlockModal && !unlockModal.classList.contains('hidden')) { closeUnlockModal(); return; }
-      if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
+      if (window.GameFeedback && window.GameFeedback.close()) return;
       if (tourOverlay && !tourOverlay.classList.contains('hidden')) { closeSpotlightTour(true); return; }
+      if (storyScene && !storyScene.classList.contains('hidden')) { closeStory(true); return; }
+      if (closeTopModal()) return;
+      if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
       if (gameView && !gameView.classList.contains('hidden')) {
         if (backToHubBtn) backToHubBtn.click();
         return;
       }
+      // 天下一番、挑戰、地圖、其他分頁：先回店面，在店面再按才退到背景
+      if (activeTab !== 'stages' || hubStageView !== 'parlor') { activeTab = 'stages'; hubStageView = 'parlor'; sfxWoodThud(); renderHub(); return; }
       if (typeof window.Capacitor.Plugins.App.minimizeApp === 'function') {
         window.Capacitor.Plugins.App.minimizeApp();
       }
     });
   }
+  // 意見箱（feedback.js）要用的圖示、音效、進度
+  window.SHOWA_FEEDBACK = {
+    icon: uiIcon, wood: setWood, sfx: { pick: sfxWoodThud, send: () => sfxBrassPin(2) }, progress: () => `過了 ${save.clearedStages.length} 關`
+  };
   drawIngot();
   drawKobanIcon();
   iapInit();
