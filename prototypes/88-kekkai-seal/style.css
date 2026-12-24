@@ -10425,3 +10425,46 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
   .home-cat-bubble.has-replies .cat-replies { margin-top: 3px; }
   .home-cat-bubble.has-replies .cat-replies button { min-height: 30px; padding: 0 10px; }
 }
+
+/* =========================================================
+   2026-12-25：劇情場景滿版。背景圖下面三到四成是空白（--art＝有畫的部分佔整張的比例），
+   放大到畫的底邊剛好藏在對話框後面；墨丸的位置算在同一張圖上，跟著一起放大。
+   --fx＝窄螢幕裁左右時要留在中間的位置（要同時看得到主題和墨丸）
+   ========================================================= */
+#storyOverlay {
+  --art: 0.9;
+  --fx: 0.5;
+  --vn-w: max(min(100vw, 480px), calc((100vh - 140px) / var(--art) * 0.5581));
+  --vn-c: min(100vw, var(--vn-w));
+}
+@supports (height: 1dvh) {
+  #storyOverlay { --vn-w: max(min(100vw, 480px), calc((100dvh - 140px) / var(--art) * 0.5581)); }
+}
+#storyOverlay[data-bg="forest"] { --art: 0.685; }
+#storyOverlay[data-bg="harbor"] { --art: 0.615; --fx: 0.48; }
+#storyOverlay[data-bg="inari"] { --art: 0.672; --fx: 0.58; }
+#storyOverlay[data-bg="mansion"] { --art: 0.66; }
+#storyOverlay[data-bg="mountain"] { --art: 0.708; --fx: 0.58; }
+#storyOverlay[data-bg="office"] { --art: 0.615; --fx: 0.64; }
+#storyOverlay[data-bg="shrine"] { --art: 0.708; --fx: 0.58; }
+#storyOverlay[data-bg="temple"] { --art: 0.695; }
+#storyOverlay[data-bg="train"] { --art: 0.752; --fx: 0.62; }
+#storyOverlay[data-bg="valley"] { --art: 0.715; }
+#storyOverlay[data-bg="alley"], #storyOverlay[data-bg="overpass"], #storyOverlay[data-bg="underpass"] { --fx: 0.58; }
+.vn-scene {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  transform: none;
+  width: var(--vn-c);
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+.vn-scene .vn-bg, .vn-scene .vn-stage {
+  inset: auto;
+  top: 0;
+  left: clamp(var(--vn-c) - var(--vn-w), var(--vn-c) / 2 - var(--fx) * var(--vn-w), 0px);
+  width: var(--vn-w);
+  height: calc(var(--vn-w) / 0.5581);
+}

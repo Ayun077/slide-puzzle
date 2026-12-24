@@ -4268,14 +4268,27 @@ $('mailRow').addEventListener('click', e => { if (e.target.closest('[data-claim]
 
 // ---------- 開場：雙色木刻海報封面 ----------
 function posterSvg() {
-  // 2026-12-13：魔物擠在窗口前排隊，魔王在最前面盯著
-  const at = (who, mood, x, y, z) => portrait(who, mood).replace('<svg viewBox', `<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`);
-  const stripes = Array.from({ length: 8 }, (_, i) => `<rect x="${i * 40}" width="20" height="150" fill="#49b1a0"/>`).join('');
-  return `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect width="300" height="150" fill="#55bfae"/>${stripes}
-    ${at('dragon', 'angry', 196, 4, 92)}${at('ghost', 'happy', 118, 2, 76)}
-    ${at('king', 'stern', -4, 14, 124)}${at('mimic', 'sad', 104, 50, 88)}${at('slime', 'shock', 182, 66, 70)}${at('skeleton', 'nervous', 236, 64, 70)}
-    <rect y="132" width="300" height="18" fill="#f3a65a"/><rect y="130" width="300" height="3" fill="#1c2233"/>
+  // 2026-12-25：首頁滿版。魔王站中間，魔物擠在窗口前排隊，最下面是你的桌子。
+  // 底邊對齊，畫面矮的時候裁掉的是上面的集中線（svg 用 xMidYMax slice）
+  const at = (who, mood, x, y, z, i) => `<g class="pm" style="animation-delay:${-i * .7}s">${portrait(who, mood).replace('<svg viewBox', `<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`)}</g>`;
+  const cx = 215, cy = 250, pt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+  const rays = Array.from({ length: 36 }, (_, i) => {
+    const a = i * Math.PI / 18, w = .035 + (i % 3) * .014;
+    return `<path d="M${pt(150 + (i * 37) % 60, a)} L${pt(720, a - w)} L${pt(720, a + w)} Z" fill="${i % 2 ? '#111' : '#ffb800'}"/>`;
+  }).join('');
+  const K = 'stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  const stamp = (x, c, r) => `<g transform="translate(${x} 508) rotate(${r})"><path d="M-9 -34 C-9 -40 -17 -44 -17 -54 C-17 -66 -9 -71 0 -71 C9 -71 17 -66 17 -54 C17 -44 9 -40 9 -34 L12 -18 H-12 Z" fill="#c98542" ${K}/><path d="M-10 -56 C-10 -61 -7 -64 -3 -64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M-26 -18 H26 V-3 H-26 Z" fill="#8a5226" ${K}/><path d="M-26 -3 H26 V5 H-26 Z" fill="${c}" ${K}/></g>`;
+  return `<svg viewBox="0 -120 430 700" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M-400 -600 H900 V600 H-400 Z" fill="#ffe100"/>${rays}
+    ${at('treant', 'happy', -38, 96, 178, 1)}${at('dragon', 'angry', 288, 92, 182, 2)}
+    ${at('king', 'stern', 83, 118, 264, 0)}
+    ${at('vampire', 'smug', -44, 236, 150, 3)}${at('ghost', 'happy', 330, 238, 140, 4)}
+    ${at('skeleton', 'nervous', 52, 312, 136, 5)}${at('goblin', 'angry', 246, 308, 140, 6)}
+    ${at('slime', 'shock', 8, 356, 122, 2)}${at('mimic', 'sad', 140, 340, 152, 1)}${at('fireslime', 'happy', 308, 354, 118, 3)}
+    <path d="M-400 462 H900 V474 H-400 Z" fill="#fff" ${K}/><path d="M-400 474 H900 V600 H-400 Z" fill="#e8112d"/><path d="M-400 474 H900" ${K}/>
+    <g transform="rotate(-4 215 520)"><path d="M150 486 H286 V600 H150 Z" fill="#fff" ${K}/><path d="M164 504 H232 M164 522 H272 M164 540 H272 M164 558 H250" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M246 495 H275 V513 H246 Z" fill="#ffe100" stroke="#111" stroke-width="4"/></g>
+    <path d="M36 510 H112 V528 H36 Z" fill="#111" ${K}/>${stamp(74, '#e8112d', -7)}
+    <path d="M322 510 H398 V528 H322 Z" fill="#111" ${K}/>${stamp(360, '#1464d2', 6)}
   </svg>`;
 }
 
