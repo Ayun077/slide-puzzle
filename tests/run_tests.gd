@@ -83,6 +83,7 @@ func _init() -> void:
 	_run("字型：程式與翻譯用到的字都有收錄（網頁版沒有系統字型可以補）", _test_font_coverage)
 	_run("日文標點靠左下角", _test_ja_punct)
 	_run("祭典按鈕寬度", _test_festival_button_width)
+	_run("托盤說明寬度", _test_tray_hint_width)
 	_run("韓文：每個字串都有翻、格式符號一致、選得到", _test_korean)
 	_run("開場故事、解鎖新功能引導：每個功能都有說明、文字都有翻譯", _test_story_unlock_guide)
 	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
@@ -2888,6 +2889,29 @@ func _test_ja_punct() -> void:
 	check(p.has_char("、".unicode_at(0)) and p.has_char("。".unicode_at(0)) and not p.has_char("あ".unicode_at(0)), "日文標點字型只收標點")
 	check(is_equal_approx(p.get_height(24), base.get_height(24)) and is_equal_approx(p.get_ascent(24), base.get_ascent(24)), "日文標點字型的行高和俐方體一樣")
 	check(is_equal_approx(p.get_string_size("、。", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, base.get_string_size("、。", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x), "日文標點字寬不變，換行位置不會動")
+
+
+## 托盤上方那一行說明：每種語言都要放得下、不縮字（像素字縮小會缺筆畫，西文曾縮到看不清楚）
+func _test_tray_hint_width() -> void:
+	var font := FontFile.new()
+	font.data = FileAccess.get_file_as_bytes("res://assets/fonts/Cubic11-subset.ttf.bin")
+	var gal := FontFile.new()
+	gal.data = FileAccess.get_file_as_bytes("res://assets/fonts/Galmuri11-subset.ttf.bin")
+	var ko_font: FontFile = gal.duplicate()
+	ko_font.fallbacks = [font]
+	var src := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
+	var bad: Array[String] = []
+	for key in ["注意！托盤只剩最後 1 格", "再一個同色就能消！", "不同色隔開了，要連著 3 個才會消",
+			"托盤　·　由左往右排，連續 3 個同色才消", "托盤　·　同色會自動排在一起，湊 3 個就消"]:
+		check(key in src, "托盤說明「%s」還在用" % key)
+		for lang in ["zh", "en", "ja", "es", "cn", "ko"]:
+			var text: String = key
+			if lang != "zh":
+				text = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))[key]
+			var w := (ko_font if lang == "ko" else font).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+			if w > 605.0:
+				bad.append("%s %d「%s」" % [lang, int(w), text])
+	check(bad.is_empty(), "托盤說明不必縮字就放得下（太長：%s）" % "、".join(bad))
 
 
 ## 主頁的祭典按鈕：每個祭典 × 每種語言，縮到最小字級要放得下（雪燈祭的西文曾把設定按鈕擠出畫面）
