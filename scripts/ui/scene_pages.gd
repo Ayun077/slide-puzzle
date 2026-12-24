@@ -24,8 +24,14 @@ const FEST := {
 	"onsen": {"sky": ["#5a5f9c", "#f6c3a4"], "hill": "#8d86ab", "ground": "#a9b8a4", "path": "#e2dccd", "tree": "snow"},
 	"lantern": {"sky": ["#17183f", "#6a3f78"], "hill": "#2f2b5e", "ground": "#5d5688", "path": "#d9a673", "tree": "plum"},
 	"sakura": {"sky": ["#a9d8f2", "#fde6ee"], "hill": "#b9d69a", "ground": "#9cc96c", "path": "#ead9b0", "tree": "sakura"},
+	"breeze": {"sky": ["#6fbdea", "#e4f5f8"], "hill": "#8fca86", "ground": "#93c968", "path": "#ecdcb2", "tree": "green"},
+	"firefly": {"sky": ["#12283c", "#2f6a62"], "hill": "#1f4a48", "ground": "#35604c", "path": "#8a9670", "tree": "bamboo"},
+	"rain": {"sky": ["#7d93b4", "#ccd9e2"], "hill": "#7fa09a", "ground": "#79a884", "path": "#c4c0b2", "tree": "hydrangea"},
 	"summer": {"sky": ["#28366e", "#e08a72"], "hill": "#34507c", "ground": "#e3c78c", "path": "#c79f6c", "tree": "palm"},
+	"star": {"sky": ["#0f1438", "#3a4a8c"], "hill": "#28356a", "ground": "#3f5578", "path": "#8f93ac", "tree": "pine"},
+	"moon": {"sky": ["#232a5c", "#c07a5c"], "hill": "#5a4a6a", "ground": "#8f8450", "path": "#d9bd84", "tree": "pampas"},
 	"harvest": {"sky": ["#f3b978", "#fbe9c8"], "hill": "#d08e45", "ground": "#c9a24e", "path": "#94703f", "tree": "maple"},
+	"bonfire": {"sky": ["#2f2350", "#d0603c"], "hill": "#5a3448", "ground": "#75604a", "path": "#b08c62", "tree": "maple"},
 	"snow": {"sky": ["#1c2856", "#6d86b6"], "hill": "#a9bcd6", "ground": "#e9f1f6", "path": "#b4c6d6", "tree": "snow"},
 }
 
@@ -299,8 +305,44 @@ static func _tree(img: Image, kind: String, fx: int, fy: int) -> void:
 		"pine": _pine(img, fx, fy, false)
 		"palm": PS.put(img, "palm", fx, fy, fx > 90, INK)
 		"sakura": PS.put(img, "tree", fx, fy, false, INK, {"G": Color("#f3a9c4"), "g": Color("#d97fa4"), "H": Color("#fcd3e1"), "R": Color("#fff3f7")})
+		"green": PS.put(img, "tree", fx, fy, false, INK)
+		"bamboo", "hydrangea", "pampas": _plant(img, kind, fx, fy)
 		"plum": PS.put(img, "tree", fx, fy, false, INK, {"G": Color("#c9506e"), "g": Color("#97365a"), "H": Color("#ef86a0"), "R": Color("#ffe9a8")})
 		"maple": PS.put(img, "tree", fx, fy, false, INK, {"G": Color("#e08a3c"), "g": Color("#b8602a"), "H": Color("#f3b45a"), "R": Color("#d9483b")})
+
+
+## 竹子、藍紫花叢、芒草
+static func _plant(img: Image, kind: String, fx: int, fy: int) -> void:
+	match kind:
+		"bamboo":
+			for s: Array in [[-6, 24], [0, 30], [5, 21]]:
+				var x := fx + int(s[0])
+				var n := int(s[1])
+				_box(img, x - 1, fy - n, 5, n, Color("#6fae5a"))
+				_r(img, x, fy - n + 1, 1, n - 2, Color("#a5d47c"))
+				for y in range(fy - n + 6, fy - 2, 7):
+					_r(img, x, y, 3, 1, Color("#3a6b2c"))
+				for l: Array in [[-5, 2], [4, 5], [-4, 9]]:
+					_r(img, x + int(l[0]), fy - n + int(l[1]), 5, 2, Color("#4e9a4a"))
+		"hydrangea":
+			_disc(img, fx, fy - 7, 10.0, INK)
+			_disc(img, fx, fy - 7, 9.0, Color("#3f8a52"))
+			for k in 6:
+				var c := Color(["#7f8fe0", "#b48ae0", "#8fb8f0", "#e09ad0", "#7f8fe0", "#b48ae0"][k])
+				var p := Vector2(fx - 5 + k % 3 * 5, fy - 11 + k / 3 * 6 + k % 2)
+				_disc(img, p.x, p.y, 3.0, c)
+				_r(img, int(p.x) - 1, int(p.y) - 2, 2, 1, c.lightened(0.4))
+		"pampas":
+			for k in 6:
+				var x := fx - 8 + k * 3
+				var n := 15 + (k * 7) % 9
+				for y in n:
+					var sx := x + roundi(pow(float(y) / n, 2.0) * (k - 2.5) * 1.6)
+					_r(img, sx, fy - y, 1, 1, Color("#6b7a38"))
+					if y > n - 9:
+						var wide := 1 if y > n - 3 else 2
+						_r(img, sx - 1, fy - y, wide + 1, 1, Color("#f3e2b8"))
+						_px(img, sx - 1 + wide, fy - y, Color("#cdb27a"))
 
 
 ## 山：左亮右暗，雪和草往下、往上伸出長短不一的尖角
@@ -553,9 +595,22 @@ static func _lantern(img: Image, c: Vector2i, hw: int, hh: int, col: Color, lit:
 static func _paint_fest_base(img: Image, f: Dictionary, horizon: int) -> void:
 	var p: Dictionary = FEST[f["id"]]
 	_sky(img, 0, horizon, Color(String(p["sky"][0])), Color(String(p["sky"][1])))
-	if f["id"] in ["snow", "summer", "lantern"]:
+	if f["id"] in ["snow", "summer", "lantern", "firefly", "star", "moon", "bonfire"]:
 		_stars(img, horizon - 30, 7)
-	if f["id"] == "lantern":  # 滿月，露在攤位右邊
+	if f["id"] in ["breeze", "rain"]:
+		_cloud(img, 26, 62, Color("#ffffff") if f["id"] == "breeze" else Color("#a9b6c8"))
+		_cloud(img, img.get_width() - 14, 70, Color("#ffffff") if f["id"] == "breeze" else Color("#97a6bb"))
+	if f["id"] == "star":  # 銀河和流星
+		var r := RandomNumberGenerator.new()
+		r.seed = 9
+		for k in 420:
+			var x := r.randi_range(0, img.get_width() - 1)
+			_px(img, x, 78 - int(x * 0.36) + int(r.randfn(0.0, 6.0)), Color(["#8f9be0", "#cdd6ff", "#6f7cc8"][k % 3]))
+		for k in 13:
+			if k > 5 or k % 2:  # 尾巴越後面越淡
+				_px(img, 2 + k, 50 + k / 2, Color("#fff6d0") if k > 5 else Color("#aab6ea"))
+		_r(img, 15, 56, 2, 2, Color("#ffffff"))
+	if f["id"] in ["lantern", "moon"]:  # 滿月，露在攤位右邊
 		var mx := img.get_width() - 13
 		_glow(img, mx, 52, 20, Color("#ffe9a8"))
 		_disc(img, mx, 52, 10.0, Color("#fff3c4"))
@@ -566,15 +621,54 @@ static func _paint_fest_base(img: Image, f: Dictionary, horizon: int) -> void:
 
 
 static func _petals(img: Image, id: String) -> void:
-	var c: Color = {"snow": Color("#ffffff"), "sakura": Color("#fbc6d8"), "harvest": Color("#e07b35"), "summer": Color("#ffe066"), "onsen": Color("#ffffff"), "lantern": Color("#ffd98a")}[id]
+	var c: Color = {"snow": Color("#ffffff"), "sakura": Color("#fbc6d8"), "harvest": Color("#e07b35"), "summer": Color("#ffe066"), "onsen": Color("#ffffff"), "lantern": Color("#ffd98a"),
+		"breeze": Color("#ffffff"), "firefly": Color("#e6ff8a"), "rain": Color("#dcebf5"), "star": Color("#ffe89a"), "moon": Color("#ffe89a"), "bonfire": Color("#ffa64d")}[id]
 	var r := RandomNumberGenerator.new()
 	r.seed = 21
-	for i in 60 if id == "snow" else 26:
+	for i in 60 if id in ["snow", "rain"] else 26:
 		var x := r.randi_range(0, img.get_width() - 2)
 		var y := r.randi_range(30, img.get_height() - 4)
+		if id == "rain":  # 雨絲
+			_r(img, x, y, 1, 4, c)
+			continue
 		_px(img, x, y, c)
 		if i % 3 == 0:
 			_px(img, x + 1, y, c)
+
+
+## 小路旁的布置：腳底在 y + 14
+static func _side_prop(img: Image, id: String, k: int, x: int, y: int) -> void:
+	var foot := y + 14
+	var odd := k % 2 == 1
+	match id:
+		"onsen": _hot_pool(img, x, y)
+		"lantern": _riddle_rack(img, x, foot)
+		"breeze": PS.put(img, "koi_flag" if k in [0, 3] else "paper_pinwheel", x, foot, false, INK)
+		"firefly":
+			for i in 9:  # 草叢裡的螢火蟲
+				var h := 6 + (i * 5) % 8
+				_r(img, x - 14 + i * 3, foot - h, 2, h, Color("#5a9a5c") if i % 2 else Color("#23483a"))
+			for p: Array in [[-9, -4], [3, -12], [11, 0], [-2, 4]]:
+				_glow(img, x + int(p[0]), y + int(p[1]), 6, Color("#e6ff8a"))
+				_r(img, x + int(p[0]) - 1, y + int(p[1]) - 1, 2, 2, Color("#fbffd0"))
+		"rain":
+			_disc(img, x, foot - 1, 3.0, Color("#9cc3dc"))
+			for i in range(-3, 4):  # 水窪
+				var hw := int(sqrt(1.0 - pow(i / 3.6, 2.0)) * 15.0)
+				_r(img, x - hw, foot + i, hw * 2, 1, Color("#9cc3dc") if i > -2 else Color("#6f9cbc"))
+			PS.put(img, "stone_frog" if odd else "paper_umbrella", x, foot, false, INK)
+		"star": PS.put(img, "tent" if odd else "telescope", x, foot, false, INK)
+		"moon":  # 小桌上的白丸子
+			_box(img, x - 14, foot - 10, 29, 4, Color("#e0ad74"))
+			for s: int in [-11, 9]:
+				_box(img, x + s, foot - 7, 4, 8, Color("#a8703f"))
+			for p: Array in [[-7, 0], [0, 0], [7, 0], [-4, -5], [3, -5], [0, -10]]:
+				_disc(img, x + int(p[0]) + 0.5, foot - 13 + int(p[1]) + 0.5, 4.0, INK)
+				_disc(img, x + int(p[0]) + 0.5, foot - 13 + int(p[1]) + 0.5, 3.0, Color("#fffaf0"))
+		"bonfire":
+			_glow(img, x, y + 4, 20, Color("#ffa64d"))
+			PS.put(img, "firepit", x, foot, false, INK)
+			PS.put(img, "fire", x, foot - 3, false, INK)
 
 
 ## 溫泉祭：石頭圍起來的熱水池，上面飄熱氣
@@ -621,11 +715,8 @@ func _paint_fest_path(img: Image, f: Dictionary, spots: Array, isdone: Callable)
 	var kept := []  # 已經放了東西的地方，樹要避開
 	for k in 4:  # 小路另一側的空地放跟祭典有關的東西
 		var at := Vector2i(W - 20 if spots[k].x < W / 2 else 20, spots[k].y + 6)
-		if f["id"] == "onsen":
-			_hot_pool(img, at.x, at.y)
-			kept.append(at)
-		elif f["id"] == "lantern":
-			_riddle_rack(img, at.x, at.y + 14)
+		_side_prop(img, String(f["id"]), k, at.x, at.y)
+		if not f["id"] in ["sakura", "summer", "harvest", "snow"]:
 			kept.append(at)
 	for t: Array in [[10, 112], [170, 116], [6, 170], [174, 196], [8, 226], [172, 262], [12, 292]]:
 		var foot := int(int(t[1]) * H / 320.0)

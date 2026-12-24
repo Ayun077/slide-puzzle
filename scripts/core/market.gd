@@ -85,7 +85,8 @@ static func listings(date: String) -> Array:
 	var r := RandomNumberGenerator.new()
 	r.seed = hash(date + "|market")
 	var ids := ITEMS.keys()
-	ids.append_array(["fest_onsen_tub", "fest_rabbit_lantern", "fest_sakura_lantern", "fest_goldfish_lantern", "fest_scarecrow", "fest_snow_lantern"])
+	ids.append_array(["fest_koi_flag", "fest_firefly_jar", "fest_paper_umbrella", "fest_star_lamp", "fest_moon_rabbit", "fest_wood_drum",
+		"fest_onsen_tub", "fest_rabbit_lantern", "fest_sakura_lantern", "fest_goldfish_lantern", "fest_scarecrow", "fest_snow_lantern"])
 	var out := []
 	for k in LISTINGS:
 		var id: String = ids[r.randi_range(0, ids.size() - 1)]

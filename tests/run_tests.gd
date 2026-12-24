@@ -1636,6 +1636,9 @@ func _test_guestbook_festival() -> void:
 	check(nx["id"] == "snow" and nx["start_date"] == "2026-12-20" and int(nx["days"]) == 20, "祭典空頁：11/30 的下一個是 20 天後的雪燈祭")
 	check(FE.next_after("2026-12-27")["start_date"] == "2027-01-20", "雪燈祭之後跨年到溫泉祭")
 	check(FE.current("2027-01-20")["id"] == "onsen" and FE.current("2027-02-26")["id"] == "lantern" and FE.current("2027-02-27").is_empty(), "溫泉祭、花燈祭的日期")
+	check(FE.FESTIVALS.size() == 12, "一年 12 個祭典")
+	for i in range(1, FE.FESTIVALS.size()):
+		check(String(FE.FESTIVALS[i - 1]["end"]) < String(FE.FESTIVALS[i]["start"]), "祭典照日期排、不重疊")
 	for fe: Dictionary in FE.FESTIVALS:  # 每個祭典：兩件家具、過完五關剛好換得完、有場景配色
 		var sum := 0
 		for fi: Dictionary in fe["items"]:

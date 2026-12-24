@@ -78,6 +78,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.put(img, "star_hourglass", int(w * 0.265), sill, false, INK)
 	if _has("fest_snowglobe"):
 		PS.put(img, "snowglobe", int(w * 0.055), shelf.position.y, false, INK)
+	if _has("fest_paper_pinwheel"):
+		PS.put(img, "paper_pinwheel", int(w * 0.635), fy + 1, false, INK)
 	if _has("fest_harvest_basket"):
 		PS.put(img, "harvest_basket", int(w * 0.64), fy + int(h * 0.05), false, INK)
 	if _has("plant"):
@@ -88,6 +90,9 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.put(img, "mushroom_lamp", int(w * 0.05), fy + int(h * 0.36), false, INK)
 	if _has("fest_sakura_bonsai"):
 		PS.put(img, "bonsai", int(w * 0.16), fy + int(h * 0.36), false, INK)
+	for g: Array in [["firefly_jar", 0.26], ["paper_umbrella", 0.36], ["star_lamp", 0.46], ["moon_rabbit", 0.57], ["moon_chair", 0.67], ["wood_drum", 0.765]]:  # 祭典家具：靠前面一排
+		if _has("fest_" + String(g[0])):
+			PS.put(img, String(g[0]), int(w * float(g[1])), fy + int(h * 0.36), false, INK)
 	if _has("dev_statue"):  # 開發者贊助包（2026-11-26）：壁爐檯面中間（蠟燭和極光瓶之間）；沒有壁爐就放地板
 		if _has("fireplace"):
 			PS.put(img, "dev_statue", int(w * 0.465), fy - int(h * 0.3), false, INK)
