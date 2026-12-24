@@ -1,4 +1,4 @@
-// 前十關難度曲線：兩種新手各打幾局，看過關率是不是一關比一關低、有沒有突然撞牆
+// 前段關卡難度曲線（第 11 關起沿用第 10 關的改造，偏保守）：兩種新手各打幾局，看過關率是不是一關比一關低、有沒有突然撞牆
 // 亂打＝力道、擺法、補給都亂選；會打＝挑最賺的三個力道輪流用、零件擺在珠子常經過的孔。改造照走到那一關買得起的給
 // 用法：node sim/early-curve.bench.mjs <關卡 id,..> <局數> [open]
 //   WHO=casual 只量亂打、WHO=smart 只量會打（第 7 關起分珠多、很慢，分開跑）
@@ -17,7 +17,7 @@ const POWERS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 const q = (a, f) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * f)] || 0;
 const WHO = { casual: [false], smart: [true] }[process.env.WHO] || [false, true];
 for (const id of ids) for (const smart of WHO) {
-  const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: id > 0, playerName: 't', gems: 9e6, upgrades: { ...UPS[id] }, clearedStages: [...Array(id).keys()], storySeen: { prologue: 1 } } });
+  const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: id > 0, playerName: 't', gems: 9e6, upgrades: { ...UPS[Math.min(id, UPS.length - 1)] }, clearedStages: [...Array(id).keys()], storySeen: { prologue: 1 } } });
   const bills = api.STAGES[id].bills.slice();
   const shoot = (run, p) => {
     api.launchFromPlunger(Math.max(0.22, Math.min(1, p)));
