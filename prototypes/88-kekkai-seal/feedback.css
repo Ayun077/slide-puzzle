@@ -1,0 +1,46 @@
+/* 繪馬回饋單：外框跟設定同一套明亮線稿，答案是木牌，填空是一塊掛著的繪馬 */
+.fb-kk { position: fixed; inset: 0; z-index: 60; display: flex; padding: 8px; overflow-y: auto; overscroll-behavior: contain; background: rgba(5, 8, 15, 0.82); }
+.fb-kk .fb-card { --inkk: #17100d; --hand: var(--wenkai), var(--font-serif); position: relative; width: 100%; max-width: 350px; height: auto; margin: auto; outline: 0; font-family: var(--hand); color: var(--inkk); border: 13px solid transparent; border-image: url(assets/ink/frame_lt_calm.webp) 30 / 13px stretch; border-radius: 0; background: #976a40 url(assets/ink/wall_lt_calm.webp) 50% 0 / cover padding-box; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); }
+.fb-kk .modal-header { display: flex; align-items: center; justify-content: space-between; border: 0; border-radius: 0; background: #8c5f37 url(assets/ink/plank_lt_calm.webp) 50% 50% / 100% 100%; }
+.fb-kk .modal-header::after { display: none; }
+.fb-kk .modal-header h2 { font-family: var(--hand); font-size: 21px; font-weight: 700; color: #faf1d8; text-shadow: none; }
+.fb-kk .seal-close { border: 5px solid transparent !important; border-image: url(assets/ink/line.webp) 20 / 5px stretch !important; border-radius: 0 !important; background: #c83c32 padding-box !important; box-shadow: none !important; transform: rotate(3deg); }
+.fb-kk .fb-main { position: relative; padding: 12px 12px 4px; }
+.fb-kk .fb-pips { position: absolute; right: 14px; top: 12px; display: flex; gap: 6px; }
+.fb-kk .fb-pips i { width: 11px; height: 15px; border: 2px solid var(--inkk); background: #faf1d8; }
+.fb-kk .fb-pips .now, .fb-kk .fb-pips .past { background: #c83c32; }
+.fb-kk .fb-pips .past { opacity: 0.55; }
+/* 墨丸和牠的泡泡 */
+.fb-asker { display: block; width: 86px; height: 80px; margin-left: 10px; background: url(assets/sumimaru.png) 50% 100% / contain no-repeat; }
+.fb-kk .fb-ask { position: relative; margin: 14px 0 12px; border: 17px solid transparent; border-image: url(assets/ink/cat_bubble.webp) 46 fill / 23px stretch; background: linear-gradient(#fbf2da, #fbf2da) 50% 50% / calc(100% - 20px) calc(100% - 20px) no-repeat border-box; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.fb-kk .fb-ask::after { content: ''; position: absolute; left: 24px; top: -37px; width: 29px; height: 29px; background: url(assets/ink/cat_tail_down.webp) 0 0 / 100% 100% no-repeat; transform: scaleY(-1); }
+.fb-kk .fb-opts { display: grid; gap: 8px; padding-bottom: 8px; }
+.fb-kk .fb-opts.n3 { grid-template-columns: repeat(3, 1fr); }
+.fb-kk .fb-opt { min-width: 0; min-height: 46px; padding: 4px 2px; font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--inkk); border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box; cursor: pointer; }
+.fb-kk .fb-opt b { display: block; }
+.fb-kk .fb-opt.on { color: #fff6e2; background: #c83c32 padding-box; }
+.fb-kk .fb-opt:active, .fb-kk .fb-btn:active { transform: translateY(2px); }
+.fb-kk .fb-opt.hit { animation: fbTilt 0.24s ease-out; }
+@keyframes fbTilt { 45% { transform: rotate(-3deg) translateY(2px); } }
+.fb-cat { display: block; width: 100%; aspect-ratio: 384 / 356; background: url(assets/sumi_sprites/poses_acc_none.webp) 33.3333% 100% / 400% 100% no-repeat; }
+.fb-cat.jump { background-position: 100% 100%; }
+.fb-cat.sit { background: url(assets/sumimaru.png) 50% 100% / contain no-repeat; }
+/* 繪馬：五角木牌掛在繩子上 */
+.fb-rope { display: block; height: 22px; margin: 18px -12px 0; background: url(assets/ink/rope.webp) 0 50% / auto 22px repeat-x; }
+.fb-kk .fb-fill { position: relative; margin-top: 12px; padding: 50px 20px 18px; filter: drop-shadow(0 3px 0 var(--inkk)); }
+.fb-kk .fb-fill::before, .fb-kk .fb-fill::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--inkk); clip-path: polygon(50% 0, 100% 34px, 100% 100%, 0 100%, 0 34px); }
+.fb-kk .fb-fill::after { inset: 4px; background: #e2b777; }
+.fb-kk .fb-main { z-index: 0; }
+.fb-kk .fb-line { display: block; font-size: 18px; font-weight: 700; line-height: 1.5; }
+.fb-kk .fb-line + .fb-line { margin-top: 10px; }
+.fb-kk .fb-line input { display: block; width: 100%; height: 44px; padding: 0 6px; font: 700 18px/1 var(--hand); color: var(--inkk); background: #f3d8a4; border: 0; border-bottom: 3px solid var(--inkk); border-radius: 0; outline: 0; }
+.fb-kk .fb-line input:focus { border-bottom-color: #c83c32; }
+.fb-kk .fb-note { margin: 12px 4px 4px; font-size: 14px; line-height: 1.45; color: #fff3d6; text-align: center; }
+.fb-kk .fb-foot { display: flex; gap: 8px; min-height: 58px; padding: 4px 12px 12px; }
+.fb-kk .fb-btn { flex: 1; min-height: 46px; font: 700 17px/1.2 var(--hand); color: #fff6e2; border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; background: #c83c32 padding-box; cursor: pointer; }
+.fb-kk .fb-btn.ghost { flex: 0 1 110px; color: var(--inkk); background: #faf1d8 padding-box; }
+.fb-kk .fb-btn:disabled { opacity: 0.6; }
+.fb-kk.is-sending .fb-fill { transform-origin: 50% -30px; animation: fbSwing 0.7s ease-out; }
+@keyframes fbSwing { 25% { transform: rotate(5deg); } 55% { transform: rotate(-3.5deg); } 80% { transform: rotate(1.5deg); } }
+@media (max-height: 640px) { .fb-asker { width: 66px; height: 62px; } .fb-kk .fb-opt { min-height: 42px; } .fb-kk .fb-opts { gap: 5px; } }
+@media (prefers-reduced-motion: reduce) { .fb-kk .fb-opt.hit, .fb-kk.is-sending .fb-fill { animation: none; } }

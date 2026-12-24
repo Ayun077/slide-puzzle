@@ -1,0 +1,41 @@
+/* 意見箱：上面是木招牌和紙札，下面是投進去的木箱 */
+.fb.show-modal { z-index: 70; display: flex; flex-direction: column; align-items: center; overflow-y: auto; overscroll-behavior: contain; }
+.fb-showa { position: relative; width: 100%; max-width: 350px; margin: auto 0; padding: 26px 8px 0; text-align: center; outline: 0; }
+.fb-showa .fb-head { position: relative; display: flex; justify-content: center; }
+.fb-showa .draft-sign { margin-bottom: 16px; }
+html[data-lang="en"] .fb-showa .draft-sign { padding-left: 18px; padding-right: 18px; font-size: 18px; }
+.fb-showa .fb-x { position: absolute; right: 0; top: 0; width: 44px; height: 44px; font-size: 20px; font-weight: 900; color: #e6d3ab; background: none; border: 0; cursor: pointer; }
+.fb-showa .fb-main { z-index: 1; padding: 14px 14px 16px; }
+.fb-showa .fb-pips { display: flex; justify-content: center; gap: 7px; }
+.fb-showa .fb-pips i { width: 11px; height: 11px; border: 2px solid #241912; border-radius: 50%; }
+.fb-showa .fb-pips .past { background: #b9bec4; }
+.fb-showa .fb-pips .now { background: #b8332a; }
+.fb-showa .fb-ask { margin: 10px 0 14px; font-size: 21px; font-weight: 900; line-height: 1.35; text-wrap: balance; }
+.fb-showa .fb-opts { display: grid; gap: 9px; }
+.fb-showa .fb-opts.n3 { grid-template-columns: repeat(3, 1fr); }
+.fb-showa .fb-opt { position: relative; min-width: 0; min-height: 46px; padding: 8px 4px; font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1.2; color: #241912; background: #fff8e6; border: 2px solid #241912; border-radius: 3px; box-shadow: 0 3px 0 #241912; cursor: pointer; }
+.fb-showa .fb-opt:active { transform: translateY(2px); box-shadow: 0 1px 0 #241912; }
+.fb-showa .fb-opt.on { color: #fff3dc; background: #b8332a; }
+.fb-showa .fb-opt b { display: block; }
+.fb-showa .fb-art { display: block; width: 100%; height: 50px; margin-bottom: 6px; }
+.fb-showa .fb-opt.hit { animation: fbPress 0.22s ease-out; }
+@keyframes fbPress { 40% { transform: scale(0.94) rotate(-1.5deg); } }
+.fb-showa .fb-fill { margin-top: 10px; }
+.fb-showa .fb-line { display: block; font-size: 17px; font-weight: 900; line-height: 1.5; text-align: left; }
+.fb-showa .fb-line + .fb-line { margin-top: 16px; }
+.fb-showa .fb-line input { display: block; width: 100%; height: 44px; padding: 0 6px; font-family: var(--font-body); font-size: 17px; font-weight: 700; color: #24508f; background: #fff8e6; border: 0; border-bottom: 2.5px solid #241912; border-radius: 0; outline: 0; }
+.fb-showa .fb-line input:focus { border-bottom-color: #b8332a; }
+.fb-showa .fb-note { margin: 14px 0 0; font-family: var(--font-body); font-size: 13px; font-weight: 700; line-height: 1.45; color: #6d543c; }
+.fb-showa .fb-foot { position: relative; z-index: 1; min-height: 48px; margin-top: 14px; }
+.fb-showa .fb-btn.ghost { flex: 0 1 120px; }
+.fb-showa .fb-done .fb-ask { margin: 12px 0; }
+/* 木箱：最上面一道投入口 */
+.fb-box { position: relative; height: 74px; margin: 14px 12px 0; background: #8a5a34 var(--wood) center / 100% 100%; background-blend-mode: multiply; border: 3px solid #160e0a; border-radius: 4px; box-shadow: 0 8px 14px rgba(0, 0, 0, 0.6); }
+.fb-box::before { content: ''; position: absolute; left: -11px; right: -11px; top: -3px; height: 15px; background: #c08a55 var(--wood) center / 100% 100%; background-blend-mode: multiply; border: 3px solid #160e0a; border-radius: 3px; }
+.fb-box i { position: absolute; left: 50%; top: 30px; width: 150px; height: 12px; margin-left: -75px; background: #160e0a; border: 3px solid #d9ae55; border-radius: 2px; }
+.fb.is-sending .fb-main { animation: fbDrop 0.62s cubic-bezier(0.5, 0, 0.8, 0.5) forwards; }
+.fb.is-sending .fb-foot { visibility: hidden; }
+@keyframes fbDrop { 30% { transform: translateY(-10px) scale(0.72); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(210px) scale(0.36, 0.1); opacity: 0; } }
+html[data-lang="en"] .fb-showa .fb-opt, html[data-lang="ja"] .fb-showa .fb-opt { font-size: 15px; }
+@media (max-height: 640px) { .fb-showa { padding-top: 14px; } .fb-showa .fb-opts { gap: 7px; } .fb-showa .fb-opt { min-height: 42px; } .fb-box { height: 52px; } .fb-box i { top: 22px; } }
+@media (prefers-reduced-motion: reduce) { .fb-showa .fb-opt.hit, .fb.is-sending .fb-main { animation: none; } }

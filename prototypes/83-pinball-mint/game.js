@@ -22411,7 +22411,7 @@
   }
 
   // 單機打到一半自己打開的視窗（說明、設定、點唱機、畫面導覽）：開著時盤面停住，珠子不會趁看說明時掉光
-  const PAUSE_MODALS = ['featModal', 'guideModal', 'settingsModal', 'musicModal', 'nameModal', 'tourOverlay'];
+  const PAUSE_MODALS = ['featModal', 'guideModal', 'settingsModal', 'musicModal', 'nameModal', 'tourOverlay', 'feedbackModal'];
   // ---- 連發：打開後照上一發的力道自動接著打（像小鋼珠握著把手不放）----
   // 按下去馬上開始打；換波後等零件裝完（或自己先打一顆）就自動接著打。力道照上一發，隨時可以按住拉桿重新調。只在單機。
   // ---- 單機加速：1.5 倍（走的子步數跟著加，路徑和一倍速一樣，只是看起來快）；對戰固定不變 ----
@@ -23650,6 +23650,7 @@
   cgInit();
   if (isCapacitorNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
     window.Capacitor.Plugins.App.addListener('backButton', () => {
+      if (window.GameFeedback && window.GameFeedback.close()) return;
       if (!nameModal.classList.contains('hidden')) { closeNameBtn.click(); return; }
       if (guideModal && !guideModal.classList.contains('hidden')) { guideModal.classList.add('hidden'); return; }
       if (settingsModal && !settingsModal.classList.contains('hidden')) { settingsModal.classList.add('hidden'); return; }
@@ -23666,6 +23667,10 @@
       }
     });
   }
+  // 意見箱（feedback.js）要用的圖示、音效、進度
+  window.SHOWA_FEEDBACK = {
+    icon: uiIcon, wood: setWood, sfx: { pick: sfxWoodThud, send: () => sfxBrassPin(2) }, progress: () => `過了 ${save.clearedStages.length} 關`
+  };
   drawIngot();
   drawKobanIcon();
   iapInit();
