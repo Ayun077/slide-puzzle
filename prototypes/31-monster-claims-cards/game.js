@@ -273,6 +273,8 @@ const PLATFORM = (() => {
     if (typeof window !== 'undefined' && window.AndroidBridge) return 'android';
     return 'web';
   };
+  // 公開網頁沒有真的廣告和收費：不擺「看廣告」和付費布置。要看模擬流程，本機網址加 ?shop=1
+  const SIM = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]shop=1\b/.test(location.search);
   let pendingAdCb = null;
   let pendingProCb = null;
   let pendingSkuCb = null;
@@ -296,7 +298,8 @@ const PLATFORM = (() => {
   const api = {
     get env() { return detect(); },
     isPro() { return detect() !== 'crazygames' && store.get(PRO_KEY) === '1'; },
-    canBuyPro() { return detect() !== 'crazygames'; },
+    canBuyPro() { return detect() === 'android' || SIM; },
+    canAd() { return detect() !== 'web' || SIM || api.isPro(); },
     canEndless() {
       if (api.isPro()) return true;
       if (detect() === 'crazygames') return loadEndings().size > 0;
@@ -316,6 +319,7 @@ const PLATFORM = (() => {
     },
     showRewardedAd(reason, onReward, onCancel) {
       if (api.isPro()) { onReward(); return; }
+      if (!api.canAd()) { if (onCancel) onCancel(); return; }
       const env = detect();
       if (env === 'crazygames') {
         if (music.el) music.el.pause();
@@ -353,7 +357,7 @@ const PLATFORM = (() => {
         try { window.AndroidBridge.buySku(sku); } catch (_) { window.__onSkuPurchased(sku, false); }
         return;
       }
-      if (env === 'crazygames') return;
+      if (!SIM) return;
       openSkuModal(sku, onSuccess);
     },
     buyPro(onSuccess) {
@@ -363,6 +367,7 @@ const PLATFORM = (() => {
         try { window.AndroidBridge.buyPro(); } catch (_) { window.__onProPurchased(false); }
         return;
       }
+      if (!SIM) return;
       openProModal(onSuccess);
     }
   };
@@ -1112,7 +1117,7 @@ function officeRunEnd(kind, isNew) {
     const prog = next ? T('{0}・年資 {1}/{2}', OFFICE.CAREER[r].title, loadOffice().xp, next.xp) : T('{0}・年資 {1}', OFFICE.CAREER[r].title, loadOffice().xp);
     line = `<div class="np-office">${T('人事室：年資 +{0}、年終獎金 +{1}（{2}）', dx, dc, prog)}</div>`;
   }
-  if (dc > 0 && !state.officeDoubled && !state.daily) {
+  if (dc > 0 && !state.officeDoubled && !state.daily && PLATFORM.canAd()) {
     html += `<button type="button" id="dblBonusBtn" class="btn dbl-bonus" data-amt="${dc}">${esc(PLATFORM.adLabel(T('年終獎金領雙倍 +{0}', dc)))}</button>`;
   }
   html += rankUpHtml(ups);
@@ -1930,7 +1935,7 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
   const rrBtn = $('relicRerollBtn');
   if (rrBtn) {
     const free = (state.freeRerolls || 0) > 0;
-    const canReroll = (free || !rerolled) && allUnowned.length > picks.length;
+    const canReroll = (free || (!rerolled && PLATFORM.canAd())) && allUnowned.length > picks.length;
     rrBtn.classList.toggle('hidden', !canReroll);
     rrBtn.textContent = free ? T('免費重抽小物（剩 {0}）', state.freeRerolls) : PLATFORM.adLabel(T('總務處重抽小物'));
     rrBtn.onclick = () => {
@@ -3243,7 +3248,7 @@ function showNextBar() {
   const btn = $('nextBtn');
   const rev = $('reviveBtn');
   if (rev) {
-    const canRevive = state.over && state.loseKind && !state.revived;
+    const canRevive = state.over && state.loseKind && !state.revived && PLATFORM.canAd();
     rev.classList.toggle('hidden', !canRevive);
     if (canRevive) rev.textContent = PLATFORM.adLabel(T('向魔王求情復職'));
   }
@@ -3804,7 +3809,7 @@ function ending(kind, sub) {
   renderGallery(got, kind);
   const endRev = $('endReviveBtn');
   if (endRev) {
-    const canEndRev = kind.startsWith('fired') && !state.revived;
+    const canEndRev = kind.startsWith('fired') && !state.revived && PLATFORM.canAd();
     endRev.classList.toggle('hidden', !canEndRev);
     if (canEndRev) {
       endRev.textContent = `${PLATFORM.adLabel(T('向魔王求情復職'))}${T('｜拉回安全值續戰')}`;
@@ -3839,7 +3844,7 @@ function renderGallery(got = loadEndings(), current = null) {
   $('gallery').innerHTML = keys.map((k, i) => {
     if (!got.has(k)) {
       const projId = ENDING_PROJECT[k];
-      const pinBtn = projId
+      const pinBtn = projId && PLATFORM.canAd()
         ? `<button type="button" class="g-pin-btn" data-proj="${projId}">◎ ${PLATFORM.adLabel(T('鎖定此結局路線'))}</button>`
         : '';
       return `<div class="g-item"><i>?</i><div><span>${T('還沒剪到')}</span><small>${ENDING_HINTS[k] || ''}</small>${pinBtn}</div></div>`;
@@ -4160,7 +4165,7 @@ function ofDecor() {
   const cats = Object.entries(OFFICE.DECOR_CATS).map(([c, name]) => {
     const on = decorOn(c);
     const hol = activeHoliday();
-    const items = OFFICE.DECOR.filter(d => d.cat === c && (!d.set || decorOwned(d) || (PLATFORM.canBuyPro() && hol && hol.id === d.set))).map(d => {
+    const items = OFFICE.DECOR.filter(d => d.cat === c && (!(d.pro || d.set) || decorOwned(d) || (PLATFORM.canBuyPro() && (d.pro || (hol && hol.id === d.set))))).map(d => {
       let tag, cls = '';
       if (d.id === on) { tag = '✓'; cls = ' on'; }
       else if (decorOwned(d)) tag = '';
