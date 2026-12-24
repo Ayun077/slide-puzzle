@@ -48,6 +48,7 @@ const GUEST_ART := {
 	"bottle": "bottle", "fish_trophy": "fish_trophy", "anchor": "anchor", "fest_sakura_lantern": "stone_lantern",
 	"fest_sakura_bonsai": "bonsai", "fest_goldfish_lantern": "goldfish_lantern", "fest_summer_fan": "summer_fan",
 	"fest_scarecrow": "scarecrow", "fest_harvest_basket": "harvest_basket", "fest_snow_lantern": "snow_lantern",
+	"fest_onsen_tub": "onsen_tub", "fest_noren": "noren", "fest_rabbit_lantern": "rabbit_lantern", "fest_tangyuan_cart": "tangyuan_cart",
 	"fest_snowglobe": "snowglobe", "exp_mushroom_lamp": "mushroom_lamp", "exp_star_hourglass": "star_hourglass",
 	"exp_owl_totem": "owl_totem", "pass_aurora_jar": "aurora_jar", "pass_wishing_well": "wishing_well",
 	"pass_moon_chime": "moon_chime", "pass_fox_statue": "fox_statue", "pass_windmill": "windmill",

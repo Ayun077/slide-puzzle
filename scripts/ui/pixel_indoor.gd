@@ -45,6 +45,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	# 掛在床上方的牆面（2026-12-22：原本跟時鐘、感謝雕像疊在一起）
 	if _has("fest_summer_fan"):
 		_center("summer_fan", int(w * 0.755), int(h * 0.43))
+	if _has("fest_noren"):  # 壁爐上方的牆
+		_center("noren", int(w * 0.49), int(h * 0.13))
 	if _has("fish_trophy"):
 		_center("fish_trophy", int(w * 0.885), int(h * 0.45))
 	if _has("fireplace"):

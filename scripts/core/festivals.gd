@@ -1,5 +1,5 @@
 extends RefCounted
-## 季節祭典（純邏輯，2026-11-23）：每年四次、每次一週。祭典期間有 5 張祭典關卡（從已有的圖挑），
+## 季節祭典（純邏輯，2026-11-23）：每個月一次、每次一週（2026-12-24 定案一年 12 個，陸續補齊）。祭典期間有 5 張祭典關卡（從已有的圖挑），
 ## 每張第一次過關得 3 枚祭典章，章可以換這個祭典的限定家具（過了就拿不到，可以交易）。
 ## 和季節通行證接在一起：祭典關卡的通行證經驗是一般的兩倍（XP_FESTIVAL）。
 ## 存檔 data["festival"] = {id: "sakura-2027", cleared: [第幾張], tokens: 0}
@@ -11,6 +11,10 @@ const Records = preload("res://scripts/core/records.gd")
 
 ## start / end：月-日（含）
 const FESTIVALS := [
+	{"id": "onsen", "name": "溫泉祭", "start": "01-20", "end": "01-26", "series": ["mountain", "travel", "food"], "color": "#d9705a",
+		"items": [{"id": "fest_onsen_tub", "cost": 6}, {"id": "fest_noren", "cost": 9}]},
+	{"id": "lantern", "name": "花燈祭", "start": "02-20", "end": "02-26", "series": ["animal", "food", "life"], "color": "#d9403f",
+		"items": [{"id": "fest_rabbit_lantern", "cost": 6}, {"id": "fest_tangyuan_cart", "cost": 9}]},
 	{"id": "sakura", "name": "賞花祭", "start": "03-28", "end": "04-03", "series": ["life", "food", "forest"], "color": "#f2a7c3",
 		"items": [{"id": "fest_sakura_lantern", "cost": 6}, {"id": "fest_sakura_bonsai", "cost": 9}]},
 	{"id": "summer", "name": "夏日祭", "start": "07-20", "end": "07-26", "series": ["sea", "lake", "pier"], "color": "#3f7fb8",

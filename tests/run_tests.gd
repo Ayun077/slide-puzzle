@@ -1634,7 +1634,14 @@ func _test_guestbook_festival() -> void:
 	check(FE.current("2026-11-23").is_empty(), "平常沒有祭典")
 	var nx := FE.next_after("2026-11-30")
 	check(nx["id"] == "snow" and nx["start_date"] == "2026-12-20" and int(nx["days"]) == 20, "祭典空頁：11/30 的下一個是 20 天後的雪燈祭")
-	check(FE.next_after("2026-12-27")["start_date"] == "2027-03-28", "雪燈祭之後跨年到賞花祭")
+	check(FE.next_after("2026-12-27")["start_date"] == "2027-01-20", "雪燈祭之後跨年到溫泉祭")
+	check(FE.current("2027-01-20")["id"] == "onsen" and FE.current("2027-02-26")["id"] == "lantern" and FE.current("2027-02-27").is_empty(), "溫泉祭、花燈祭的日期")
+	for fe: Dictionary in FE.FESTIVALS:  # 每個祭典：兩件家具、過完五關剛好換得完、有場景配色
+		var sum := 0
+		for fi: Dictionary in fe["items"]:
+			sum += int(fi["cost"])
+			check(load("res://scripts/core/cabin_items.gd").find(fi["id"]).get("fest", "") == fe["id"], "%s 的家具資料" % fe["name"])
+		check(sum == FE.LEVELS * FE.TOKENS_PER and String(fe["start"]) <= String(fe["end"]) and load("res://scripts/ui/scene_pages.gd").FEST.has(fe["id"]), "%s 換得完、不跨年、有場景" % fe["name"])
 	var f := FE.current("2027-04-01")
 	check(f["id"] == "sakura" and f["key"] == "sakura-2027", "四月初是賞花祭")
 	check(FE.current("2026-10-08")["id"] == "harvest" and FE.current("2026-12-26")["id"] == "snow" and FE.current("2026-07-20")["id"] == "summer", "豐收祭、雪燈祭、夏日祭的日期")

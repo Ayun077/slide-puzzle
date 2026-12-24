@@ -19,8 +19,10 @@ const U := 4
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const INK := Color("#3a2414")
 const BLOCKS := ["#e5484d", "#f5c84c", "#3fa34d", "#5b8fd6", "#f39a4c"]
-## 四個祭典的天色、遠山、地面、小路
+## 每個祭典的天色、遠山、地面、小路
 const FEST := {
+	"onsen": {"sky": ["#5a5f9c", "#f6c3a4"], "hill": "#8d86ab", "ground": "#a9b8a4", "path": "#e2dccd", "tree": "snow"},
+	"lantern": {"sky": ["#17183f", "#6a3f78"], "hill": "#2f2b5e", "ground": "#5d5688", "path": "#d9a673", "tree": "plum"},
 	"sakura": {"sky": ["#a9d8f2", "#fde6ee"], "hill": "#b9d69a", "ground": "#9cc96c", "path": "#ead9b0", "tree": "sakura"},
 	"summer": {"sky": ["#28366e", "#e08a72"], "hill": "#34507c", "ground": "#e3c78c", "path": "#c79f6c", "tree": "palm"},
 	"harvest": {"sky": ["#f3b978", "#fbe9c8"], "hill": "#d08e45", "ground": "#c9a24e", "path": "#94703f", "tree": "maple"},
@@ -297,6 +299,7 @@ static func _tree(img: Image, kind: String, fx: int, fy: int) -> void:
 		"pine": _pine(img, fx, fy, false)
 		"palm": PS.put(img, "palm", fx, fy, fx > 90, INK)
 		"sakura": PS.put(img, "tree", fx, fy, false, INK, {"G": Color("#f3a9c4"), "g": Color("#d97fa4"), "H": Color("#fcd3e1"), "R": Color("#fff3f7")})
+		"plum": PS.put(img, "tree", fx, fy, false, INK, {"G": Color("#c9506e"), "g": Color("#97365a"), "H": Color("#ef86a0"), "R": Color("#ffe9a8")})
 		"maple": PS.put(img, "tree", fx, fy, false, INK, {"G": Color("#e08a3c"), "g": Color("#b8602a"), "H": Color("#f3b45a"), "R": Color("#d9483b")})
 
 
@@ -550,14 +553,20 @@ static func _lantern(img: Image, c: Vector2i, hw: int, hh: int, col: Color, lit:
 static func _paint_fest_base(img: Image, f: Dictionary, horizon: int) -> void:
 	var p: Dictionary = FEST[f["id"]]
 	_sky(img, 0, horizon, Color(String(p["sky"][0])), Color(String(p["sky"][1])))
-	if f["id"] in ["snow", "summer"]:
+	if f["id"] in ["snow", "summer", "lantern"]:
 		_stars(img, horizon - 30, 7)
+	if f["id"] == "lantern":  # 滿月，露在攤位右邊
+		var mx := img.get_width() - 13
+		_glow(img, mx, 52, 20, Color("#ffe9a8"))
+		_disc(img, mx, 52, 10.0, Color("#fff3c4"))
+		_disc(img, mx + 3, 49, 2.0, Color("#efdca0"))
+		_disc(img, mx - 4, 55, 1.6, Color("#efdca0"))
 	_hills(img, horizon - 8, 9.0, 0.045, 1.0, horizon + 4, Color(String(p["hill"])))
 	_ground(img, horizon, Color(String(p["ground"])), 5)
 
 
 static func _petals(img: Image, id: String) -> void:
-	var c: Color = {"snow": Color("#ffffff"), "sakura": Color("#fbc6d8"), "harvest": Color("#e07b35"), "summer": Color("#ffe066")}[id]
+	var c: Color = {"snow": Color("#ffffff"), "sakura": Color("#fbc6d8"), "harvest": Color("#e07b35"), "summer": Color("#ffe066"), "onsen": Color("#ffffff"), "lantern": Color("#ffd98a")}[id]
 	var r := RandomNumberGenerator.new()
 	r.seed = 21
 	for i in 60 if id == "snow" else 26:
@@ -566,6 +575,38 @@ static func _petals(img: Image, id: String) -> void:
 		_px(img, x, y, c)
 		if i % 3 == 0:
 			_px(img, x + 1, y, c)
+
+
+## 溫泉祭：石頭圍起來的熱水池，上面飄熱氣
+static func _hot_pool(img: Image, cx: int, cy: int) -> void:
+	for y in range(-6, 7):
+		var hw := int(sqrt(1.0 - pow(y / 6.5, 2.0)) * 13.0)
+		_r(img, cx - hw, cy + y, hw * 2, 1, Color("#7fced6") if y > -3 else Color("#5aaebf"))
+	for k in 5:
+		_r(img, cx - 8 + k * 3, cy - 1 + (k * 3) % 5, 3, 1, Color("#d8f6f4"))
+	for k in 14:
+		var a := k * TAU / 14.0
+		var p := Vector2(cx + cos(a) * 13.5, cy + sin(a) * 6.5)
+		var rr := 2.6 if k % 3 else 3.4
+		_disc(img, p.x, p.y, rr + 1.0, INK)
+		_disc(img, p.x, p.y, rr, Color("#8c8f99") if k % 2 else Color("#a3a6ae"))
+		_disc(img, p.x - 0.6, p.y - 1.2, rr - 1.6, Color("#c9ccd2"))
+	for s: Array in [[-7, -14], [1, -18], [8, -13]]:  # 熱氣
+		for y in 11:
+			_r(img, cx + int(s[0]) + roundi(sin(y * 0.8) * 1.4), cy + int(s[1]) + y, 2, 1, Color("#ffffff"))
+
+
+## 花燈祭：掛燈謎紙條的木架
+static func _riddle_rack(img: Image, cx: int, foot: int) -> void:
+	for s: int in [-1, 1]:
+		_box(img, cx + s * 14 - 1, foot - 24, 4, 24, Color("#a8703f"))
+	_box(img, cx - 18, foot - 26, 38, 4, Color("#c98d55"))
+	for k in 5:
+		var x := cx - 10 + k * 5
+		var c := Color(["#e5484d", "#ffd98a", "#f5a3b8", "#fffaf0", "#e5484d"][k])
+		var n := 11 + (k * 5) % 4
+		_r(img, x, foot - 22, 3, n, c)
+		_r(img, x + 1, foot - 19, 1, n - 5, c.darkened(0.45))
 
 
 func _paint_fest_path(img: Image, f: Dictionary, spots: Array, isdone: Callable) -> void:
@@ -577,7 +618,19 @@ func _paint_fest_path(img: Image, f: Dictionary, spots: Array, isdone: Callable)
 		pts.append(Vector2(lerpf(s.x, W * 0.5, 0.45), s.y + 18))
 	pts.append(Vector2(W * 0.5, 98))
 	_paths(img, [[pts, 12.0, 8.0]], Color(String(p["path"])))
+	var kept := []  # 已經放了東西的地方，樹要避開
+	for k in 4:  # 小路另一側的空地放跟祭典有關的東西
+		var at := Vector2i(W - 20 if spots[k].x < W / 2 else 20, spots[k].y + 6)
+		if f["id"] == "onsen":
+			_hot_pool(img, at.x, at.y)
+			kept.append(at)
+		elif f["id"] == "lantern":
+			_riddle_rack(img, at.x, at.y + 14)
+			kept.append(at)
 	for t: Array in [[10, 112], [170, 116], [6, 170], [174, 196], [8, 226], [172, 262], [12, 292]]:
+		var foot := int(int(t[1]) * H / 320.0)
+		if kept.any(func(a: Vector2i) -> bool: return (a.x < W / 2) == (int(t[0]) < 90) and foot > a.y - 20 and foot - 19 < a.y + 14):
+			continue
 		_tree(img, String(p["tree"]), int(t[0]) * W / 180, int(int(t[1]) * H / 320.0))
 	_stall(img, W / 2 - 66, 42, 132, 60, col)
 	for k in spots.size():

@@ -131,6 +131,9 @@ func _gear() -> void:
 		["anchor", "anchor", int(w * 0.7), int(h * 0.985), false],
 		["code_stone_grandpa", "stone_grandpa", int(w * 0.38), int(h * 0.995), false],
 		["fest_snow_lantern", "snow_lantern", int(w * 0.53), int(h * 0.995), false],
+		["fest_onsen_tub", "onsen_tub", int(w * 0.275), int(h * 0.985), false],
+		["fest_rabbit_lantern", "rabbit_lantern", int(w * 0.455), int(h * 0.998), false],
+		["fest_tangyuan_cart", "tangyuan_cart", int(w * 0.4), hz + int(h * 0.095), false],
 		["carpenter_block", "carpenter_block", int(w * 0.165), int(h * 0.97), false],
 	]
 	var show := []
@@ -151,7 +154,7 @@ func _gear() -> void:
 				lights.append([Vector2i(tx, fire - 5), maxi(14, int(h * 0.2)), Color("#ffa64d"), 0.6])
 				if bool(o.get("mask", false)):
 					PS.put(img, "fire", tx, fire - 3, false, INK)
-			"fest_sakura_lantern", "fest_snow_lantern":
+			"fest_sakura_lantern", "fest_snow_lantern", "fest_rabbit_lantern":
 				lights.append([Vector2i(g[2], top + 6), 9, Color("#ffe9a8"), 0.5])
 	if _has("smores"):  # 插在營火旁、棉花糖伸到火上
 		PS.blit(img, "smores", tx + 3, fire - 12, false, INK)

@@ -191,7 +191,7 @@ func _festival_waiting() -> void:
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cal.add_child(row)
 	v.add_child(load("res://scripts/ui/page_deco.gd").paper(cal))
-	var nl := Ui.label(tr("現在沒有祭典。每年有賞花祭、夏日祭、豐收祭、雪燈祭，各一週。"), 20, Ui.DIM)
+	var nl := Ui.label(tr("現在沒有祭典。每次祭典為期一週。"), 20, Ui.DIM)
 	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(nl)
 

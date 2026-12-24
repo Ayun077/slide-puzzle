@@ -52,6 +52,10 @@ const ITEMS := [
 	{"id": "fish_trophy", "name": "金魚擺飾", "price": 0, "area": "in", "fish": true},
 	{"id": "anchor", "name": "古董船錨", "price": 0, "area": "out", "fish": true},
 	# 季節祭典限定（fest = true，用祭典章換；過了就拿不到，可以交易）
+	{"id": "fest_onsen_tub", "name": "木桶浴池", "price": 0, "area": "out", "fest": "onsen"},
+	{"id": "fest_noren", "name": "溫泉門簾", "price": 0, "area": "in", "fest": "onsen"},
+	{"id": "fest_rabbit_lantern", "name": "兔子提燈", "price": 0, "area": "out", "fest": "lantern"},
+	{"id": "fest_tangyuan_cart", "name": "湯圓攤車", "price": 0, "area": "out", "fest": "lantern"},
 	{"id": "fest_sakura_lantern", "name": "櫻花燈籠", "price": 0, "area": "out", "fest": "sakura"},
 	{"id": "fest_sakura_bonsai", "name": "櫻花盆景", "price": 0, "area": "in", "fest": "sakura"},
 	{"id": "fest_goldfish_lantern", "name": "金魚燈籠", "price": 0, "area": "out", "fest": "summer"},
@@ -184,7 +188,7 @@ const ROOM_SPOTS := {
 		[0.905, 0.33, "w"], [0.905, 0.51, "w"],
 	],
 }
-const ON_WALL := ["fish_trophy", "fest_summer_fan", "pass_moon_chime"]
+const ON_WALL := ["fish_trophy", "fest_summer_fan", "fest_noren", "pass_moon_chime"]
 
 
 static func can_visit(id: String, area: String) -> bool:

@@ -18,6 +18,8 @@ const REACT := {
 	"hammock": ["", "leaf", "push", 1.3], "birdhouse": ["", "note", "musicbox", 1.5], "flag": ["", "star", "push", 1.6],
 	"rowboat": ["", "drop", "fish_splash", 1.0], "rodrack": ["sway", "drop", "fish_hook", 1.0], "boatlamp": ["light", "star", "button", 0.8],
 	"bottle": ["sway", "drop", "kalimba", 1.4], "fish_trophy": ["sway", "drop", "fish_bite", 1.0], "anchor": ["hop", "dust", "marimba", 0.5],
+	"fest_onsen_tub": ["", "drop", "fish_bite", 1.0], "fest_noren": ["sway", "leaf", "push", 1.2],
+	"fest_rabbit_lantern": ["light", "star", "button", 0.9], "fest_tangyuan_cart": ["hop", "smoke", "wood", 0.9],
 	"fest_sakura_lantern": ["light", "petal", "button", 0.8], "fest_sakura_bonsai": ["sway", "petal", "kalimba", 1.3],
 	"fest_goldfish_lantern": ["light", "star", "button", 0.8], "fest_summer_fan": ["flip", "leaf", "push", 1.6],
 	"fest_scarecrow": ["sway", "leaf", "push", 1.1], "fest_harvest_basket": ["hop", "leaf", "wood", 1.1],
