@@ -6329,6 +6329,8 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
   gap: 7px;
 }
 .stage-audio-pop.hidden { display: none; }
+/* 面板打開時整排吊牌提到最上面，不然會被教學框、墨丸台詞（.stage-banner-slot）蓋住 */
+.app-shell .altar-header:has(.stage-audio-pop:not(.hidden)) { z-index: 20; }
 .stage-audio-pop .home-settings-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #e9d8b6; }
 .stage-audio-pop .text-pill-btn {
   background: rgba(255, 240, 210, 0.12);
