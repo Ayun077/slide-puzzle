@@ -29,7 +29,8 @@
   --clue-neutral: #EDE8DC;
   --compass-color: rgba(233, 196, 106, 0.06);
   --font-ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --font-serif: "LXGW WenKai TC", "DFKai-SB", "Shippori Mincho", "Noto Serif TC", serif; /* 標題與按鈕全用手寫楷體，跟線稿同一套 */
+  --wenkai: "LXGW WenKai TC";
+  --font-serif: var(--wenkai), "DFKai-SB", "Shippori Mincho", "Noto Serif TC", serif; /* 標題與按鈕全用手寫楷體，跟線稿同一套 */
 }
 
 /* =========================================================
@@ -1968,10 +1969,12 @@ html[data-lang="en"] .yokai-appear-art span {
 }
 html[data-lang="en"] .act-btn.hint-btn small { margin-left: 4px; }
 
-/* 日文版：漢字改用日本字形 */
-html[data-lang="ja"] {
+/* 日文版：漢字改用日本字形（主題變數掛在 body[data-theme]，只寫 html 會被蓋掉） */
+html[data-lang="ja"],
+html[data-lang="ja"] [data-theme] {
   --font-ui: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
-  --font-serif: "LXGW WenKai TC", "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --wenkai: "Klee One"; /* 日文手寫楷體：中文字型的「、。」會浮在格子中間 */
+  --font-serif: var(--wenkai), "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
 }
 
 /* 第四章：塗壁的磚牆、經凜々的經卷帶 */
@@ -7496,7 +7499,7 @@ html[data-lang="en"] .app-shell .stage-chapter { font-size: 10.5px; letter-spaci
   --pap-ink: #1d1a1c;
   --pap-ink2: #4d463d;
   --moon: #cfd5ee;
-  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --hand: var(--wenkai), var(--font-serif);
 }
 #levelsOverlay { padding: 0; }
 #levelsOverlay .zukan-card {
@@ -7641,7 +7644,7 @@ html[data-lang="en"] .app-shell .stage-chapter { font-size: 10.5px; letter-spaci
   display: grid;
   place-items: center;
   writing-mode: vertical-rl;
-  font: 700 4.1cqw/1.1 "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  font: 700 4.1cqw/1.1 var(--wenkai), var(--font-serif);
   letter-spacing: 0.06em;
   color: #1c130c;
   text-align: center;
@@ -7680,7 +7683,7 @@ html[data-lang="en"] .zk-case .zk-book-name { font-size: 3cqw; letter-spacing: 0
 /* 圖鑑：攤開的那一卷 */
 .zk-open { flex: 1 0 auto; padding: 12px 12px 22px; border-top: 3px solid #07080f; background: #d5ccb6 url(assets/ink/paper.webp) 0 0 / 256px; color: #1d1a1c; }
 .zk-open-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
-.zk-open-h b { font: 700 18px "LXGW WenKai TC", "DFKai-SB", var(--font-serif); letter-spacing: 0.04em; }
+.zk-open-h b { font: 700 18px var(--wenkai), var(--font-serif); letter-spacing: 0.04em; }
 .zk-open-h small { font: 800 13px var(--font-serif); color: #5a5248; }
 .zk-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; }
 .zk-y { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 92px; padding: 2px 0; border: 0; background: none; color: inherit; cursor: pointer; }
@@ -7844,7 +7847,7 @@ html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing:
 .stamp-card, .rules-card, .settings-card, .stage-audio-pop {
   --inkk: #17100d;
   --lt-ink2: #55432f;
-  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --hand: var(--wenkai), var(--font-serif);
 }
 #stampOverlay, #rulesOverlay, #settingsOverlay { padding: 8px; }
 #stampOverlay .stamp-card,
@@ -7953,7 +7956,7 @@ html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing:
 .settings-sheet,
 .stage-audio-pop { padding: 10px 12px; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: #17100d; }
 .settings-sheet .home-settings-row span,
-.stage-audio-pop .home-settings-row span { color: #17100d; font-family: "LXGW WenKai TC", "DFKai-SB", var(--font-serif); font-size: 15px; font-weight: 700; }
+.stage-audio-pop .home-settings-row span { color: #17100d; font-family: var(--wenkai), var(--font-serif); font-size: 15px; font-weight: 700; }
 .settings-sheet .home-settings-row .vol-val,
 .stage-audio-pop .home-settings-row .vol-val { color: #55432f; font-size: 12.5px; }
 .home-settings-row .text-pill-btn,
@@ -8005,7 +8008,7 @@ html[data-lang="en"] #stampOverlay .ledger-month .month-head { font-size: 7.5px;
 .yokai-appear-card, .home-rank-popover, .home-record-pop, .item-pop, .tutorial-coach, .hint-toast, .ad-sim-card {
   --inkk: #17100d;
   --lt-ink2: #55432f;
-  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --hand: var(--wenkai), var(--font-serif);
 }
 
 /* 木框 */
@@ -8251,7 +8254,7 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-l
    ========================================================= */
 .app-shell, .home-screen {
   --inkk: #07080f;
-  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --hand: var(--wenkai), var(--font-serif);
   --ink-line: url(assets/ink/line.webp) 20 / 5px stretch;
   --ink-paper: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
 }
@@ -8743,7 +8746,7 @@ html[data-lang="en"] .home-screen button.home-rank-badge { font-size: 14px; line
 /* =========================================================
    夜巡 2.0：夜符、岔路、搭檔、隊伍列、幾更
    ========================================================= */
-.nt-scene, .nt-sheet { --inkk: #17100d; --lt-ink2: #55432f; --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif); }
+.nt-scene, .nt-sheet { --inkk: #17100d; --lt-ink2: #55432f; --hand: var(--wenkai), var(--font-serif); }
 .nt-ic { width: 26px; height: 26px; flex: none; display: block; }
 .nt-scene { background: linear-gradient(180deg, #0d1226 0%, #1b2449 62%, #0b0f20 62.4%); }
 .nt-stage { width: min(440px, 94vw); max-height: 96vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 10px 0; scrollbar-width: none; }
@@ -9193,7 +9196,7 @@ html, body {
   border-image: url(assets/ink/line.webp) 20 / 4px stretch;
   background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
   color: var(--inkk);
-  font-family: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  font-family: var(--wenkai), var(--font-serif);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.5;
@@ -10196,7 +10199,7 @@ html[data-lang="en"] #homeModeRow .daily-btn { height: 82px; }
    ========================================================= */
 #omikujiOverlay { padding: 8px; }
 #omikujiOverlay .omikuji-card {
-  --inkk: #17100d; --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --inkk: #17100d; --hand: var(--wenkai), var(--font-serif);
   display: flex; flex-direction: column; align-items: center; gap: 12px; width: 268px; max-height: none; height: auto; padding: 16px 12px 12px;
   border: 13px solid transparent; border-image: url(assets/ink/frame_lt_calm.webp) 30 / 13px stretch; border-radius: 0;
   background: #976a40 url(assets/ink/wall_lt_calm.webp) 50% 0 / cover padding-box; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
@@ -10204,7 +10207,7 @@ html[data-lang="en"] #homeModeRow .daily-btn { height: 82px; }
 .omikuji-slip { display: grid; place-items: center; width: 112px; height: 224px; padding-top: 30px; background: url(assets/ink/tag.webp) 0 0 / 100% 100%; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.45)); transform-origin: 50% 0; }
 .overlay.open .omikuji-slip { animation: omikujiDrop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
 @keyframes omikujiDrop { from { transform: translateY(-40px) rotate(-7deg); opacity: 0; } }
-.omikuji-rank { color: #a52a22; font: 700 60px/1.12 "LXGW WenKai TC", "DFKai-SB", var(--font-serif); writing-mode: vertical-rl; white-space: nowrap; }
+.omikuji-rank { color: #a52a22; font: 700 60px/1.12 var(--wenkai), var(--font-serif); writing-mode: vertical-rl; white-space: nowrap; }
 html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 .omikuji-reward { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 8px 6px; border: 2.5px solid #17100d; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: #17100d; font: 700 18px/1.3 var(--hand); }
 .omikuji-reward span { display: flex; align-items: center; justify-content: center; gap: 5px; }
@@ -10252,7 +10255,7 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
    牠不在旁邊時（提示條）改成頭從泡泡後面探出來
    ========================================================= */
 .home-cat-bubble, .has-home-coach .home-cat-bubble, .board-cat-say, .home-coach, .global-toast.is-cat, .app-shell .hint-toast.is-cat {
-  --cat-hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --cat-hand: var(--wenkai), var(--font-serif);
   padding: 0 4px;
   border: 17px solid transparent;
   border-image: url(assets/ink/cat_bubble.webp) 46 fill / 23px stretch;
@@ -10296,7 +10299,7 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
   border: 8px solid transparent; border-image: url(assets/ink/cat_bubble.webp) 46 fill / 21px stretch; border-radius: 0; background: linear-gradient(#fbf2da, #fbf2da) 50% 50% / calc(100% - 20px) calc(100% - 20px) no-repeat border-box; box-shadow: none; padding: 4px 8px;
 }
 .app-shell .cat-dialogue-bar .cat-badge { display: none; }
-.app-shell .cat-dialogue-text { font: 700 14px/1.4 "LXGW WenKai TC", "DFKai-SB", var(--font-serif); }
+.app-shell .cat-dialogue-text { font: 700 14px/1.4 var(--wenkai), var(--font-serif); }
 
 /* 墨丸生活感：巡街見聞包袱、出門金鈴、慢眨眼、生氣急甩尾 */
 .home-cat.is-away { display: none; }
@@ -10316,7 +10319,7 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 @media (prefers-reduced-motion: reduce) { .home-away-bell { animation: none; } }
 
 #catGiftOverlay .cat-gift-card {
-  --inkk: #17100d; --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --inkk: #17100d; --hand: var(--wenkai), var(--font-serif);
   display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 296px; max-width: calc(100vw - 28px);
   max-height: none; height: auto; padding: 14px 12px 12px;
   border: 13px solid transparent; border-image: url(assets/ink/frame_lt_calm.webp) 30 / 13px stretch; border-radius: 0;
@@ -10357,14 +10360,14 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
   display: flex; align-items: center; gap: 7px; width: 100%; margin-top: 6px; padding: 5px 8px;
   border: 4px solid transparent; border-image: url(assets/ink/line.webp) 20 / 4px stretch;
   background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
-  color: #17100d; font: 700 13px/1.2 "LXGW WenKai TC", "DFKai-SB", var(--font-serif); cursor: pointer;
+  color: #17100d; font: 700 13px/1.2 var(--wenkai), var(--font-serif); cursor: pointer;
 }
 .rank-diary-btn img { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .rank-diary-btn span { flex: 1; text-align: left; }
 .rank-diary-btn b { color: #a52a22; }
 
 #catDiaryOverlay .cat-diary-card {
-  --inkk: #17100d; --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --inkk: #17100d; --hand: var(--wenkai), var(--font-serif);
   display: flex; flex-direction: column; align-items: stretch; gap: 10px;
   width: 312px; max-width: calc(100vw - 24px); max-height: 78vh; height: auto; padding: 14px 12px 12px;
   border: 13px solid transparent; border-image: url(assets/ink/frame_lt_calm.webp) 30 / 13px stretch; border-radius: 0;

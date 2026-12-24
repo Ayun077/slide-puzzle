@@ -80,7 +80,7 @@
     canvas.width = CARD_W;
     canvas.height = CARD_H;
     const ctx = canvas.getContext("2d");
-    const serif = "'Noto Serif TC', 'Cinzel', Georgia, serif";
+    const serif = `${document.documentElement.lang === "ja" ? "'Noto Serif JP'" : "'Noto Serif TC'"}, 'Cinzel', Georgia, serif`;
     const PAPER = "#ede1c6";
     const GOLD = "#ede1c6"; // 整體畫風只用米、墨黑、紅
 
