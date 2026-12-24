@@ -2788,6 +2788,7 @@ function drawComicPage() {
   const at = (who, mood, x, y, z) => portrait(who, mood).replace('<svg viewBox', `<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`);
   const pg = comicRun.pages[comicRun.page];
   $('proPage').className = `pro-page ${pg.grid}`;
+  $('prologue').classList.toggle('full', !!pg.full);
   $('proPage').innerHTML = pg.panels.map(p =>
     `<div class="pro-panel ${p.bg || ''}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${(p.say || []).map(s => `<p class="pro-say ${s.at}">${esc(T(s.t))}</p>`).join('')}</div>`).join('');
   comicRun.n = 0;
