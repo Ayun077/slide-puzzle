@@ -6,7 +6,8 @@ const READING_STORAGE_KEY = "darwin_almanac_v1_daily_extra"; // { 答案: 選了
 
 const READING_SPOTS = ["他是誰", "他為了什麼", "他怎麼結束"];
 
-// cards：[花色, 第幾張（從 0 算）, 牌義, 對到這個人的哪件事, 逆位]。不可以用到答案自己那張牌，也不要寫出他當年選的那兩步
+// cards：[花色, 第幾張（從 0 算）, 牌義, 對到這個人的哪件事, 逆位]。前兩張的「哪件事」解完牌就看得到，不可以透露結局或他怎麼選；第三張的要猜中當年兩步才會出現。
+// 不可以用到答案自己那張牌，也不要寫出他當年選的那兩步
 // people：第一個是答案，畫面上會洗過；另外兩個要對得上其中一、兩張牌
 const READINGS = [
   {
@@ -35,8 +36,8 @@ const READINGS = [
   },
   {
     cards: [
-      ["cups", 12, "看到別人有事就幫", "有人大喊，他就衝過去"],
-      ["wands", 8, "撐著，不肯放", "繩子一直從手裡滑走"],
+      ["cups", 12, "看到別人有事就幫", "有人大喊：快拉住"],
+      ["wands", 8, "撐著，不肯放", "氣球拖著一條繩子"],
       ["major", 12, "掛在半空中", "他跟著飛上去了"],
     ],
     people: [["s20_balloon_wrist", "路過，看到熱氣球飛走了"], ["lawnchair_flight", "綁了氣球，想飛上去看風景"], ["c09_stop_rolling_car", "忘了拉手煞車，車子在滑"]],
@@ -44,7 +45,7 @@ const READINGS = [
   {
     cards: [
       ["swords", 13, "發號施令的人", "他是將軍"],
-      ["wands", 6, "站在前面，不肯退", "士兵都縮頭，他站著"],
+      ["wands", 6, "站在前面，不肯退", "副官叫他別過去"],
       ["major", 11, "說出去的話，會回到自己身上", "他話才說完，就中彈了"],
     ],
     people: [["x02_general", "將軍，前面有人在開槍"], ["x01_lawyer", "律師，要證明死者打到自己"], ["bulletproof_test", "買了防彈背心，朋友不相信"]],
@@ -148,7 +149,7 @@ const READINGS = [
   {
     cards: [
       ["wands", 12, "很有活力，閒不下來", "他帶著鏈鋸爬上樹"],
-      ["pentacles", 7, "專心做手上的事", "樹枝的切口很漂亮"],
+      ["pentacles", 7, "專心做手上的事", "屋主請他鋸掉擋光的樹枝"],
       ["major", 0, "沒看腳下，往前一步", "他從六公尺高的地方掉下去"],
     ],
     people: [["s06_saw_own_branch", "爬到樹上，鋸掉擋光的樹枝"], ["s02_mower_hedge", "抬起割草機修樹籬"], ["cliff_selfie", "站在懸崖邊，想拍到海"]],
@@ -724,7 +725,7 @@ const Reading = (function () {
         <i>${READING_SPOTS[i]}</i>
         <span class="rd-flip" style="--i:${i}"><span class="rd-back">${TarotArt.getCardBackSVG()}</span><span class="rd-front">${TarotArt.getOriginalArt(c[0], c[1])}</span></span>
         <b>${cardName(c)}</b>
-        <em>${chosen ? c[3] : c[2]}</em>
+        <em>${chosen && (i < 2 || known(answer)) ? c[3] : c[2]}</em>
       </button>`).join("");
 
     let below;
@@ -764,6 +765,14 @@ const Reading = (function () {
     view.querySelector(".rd-ask").innerHTML = ASK;
     view.querySelector(".rd-people").classList.remove("is-waiting");
     view.querySelectorAll(".rd-person").forEach((el) => { el.disabled = false; });
+  }
+
+  // 第三張牌講的是結局：猜中當年兩步，才寫在結局頁上
+  const known = (id) => state.nineBest[id] === 2;
+  function endLine(caseId) {
+    if (state.desk !== "reading" || index === null || answerAt(index) !== caseId || !solved[caseId]) return "";
+    const card = READINGS[index].cards[2];
+    return `<b>${cardName(card)}</b>${card[3]}`;
   }
 
   function choose(id) {
@@ -816,5 +825,5 @@ const Reading = (function () {
     localStorage.removeItem(READING_STORAGE_KEY);
   }
 
-  return { enter, next, shareOut: share, wipe };
+  return { endLine, enter, next, shareOut: share, wipe };
 })();

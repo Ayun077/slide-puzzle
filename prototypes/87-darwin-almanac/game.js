@@ -1212,6 +1212,7 @@ function showNineEnding(fresh = false) {
   dom.endingStamp.textContent = won ? (legend ? "都市傳說" : real.category === "honorable" ? "榮譽提名" : "正式得主") : upright ? (survived ? goal.yes : goal.no) : "落選";
   dom.endingTitle.textContent = ending.title;
   dom.endingOutcome.textContent = ending.text;
+  document.getElementById("endingCard").innerHTML = won && I18N.getLang() === "zh" ? Reading.endLine(caseId) : "";
   // 列出玩家自己選的兩步；只列選了什麼，不標哪一步對
   dom.endingPicks.replaceChildren(...path.map((p, i) => {
     const li = document.createElement("li");
