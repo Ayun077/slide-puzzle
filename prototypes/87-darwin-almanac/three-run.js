@@ -8,7 +8,6 @@ const Run = (function () {
   const active = () => I18N.getLang() === "zh";
   const view = document.getElementById("editionView");
   const homeLabel = () => dom.endingHomeBtn;
-  let plainHome = null; // 結局頁主按鈕原本的字
   let playing = null; // 從桌上進場的那一案；從牌冊進場的不算
   let run = null; // { day, ids, faces, done: [{ id, face, score, title, stamp, won }], bottom }
 
@@ -278,12 +277,9 @@ const Run = (function () {
     const mine = playing !== null && state.nineResult && state.nineResult.caseId === playing;
     dom.endingView.classList.toggle("is-run", mine);
     if (!mine) {
-      if (plainHome !== null) homeLabel().innerHTML = plainHome;
-      plainHome = null;
       homeLabel().classList.remove("is-paper");
       return;
     }
-    if (plainHome === null) plainHome = homeLabel().innerHTML;
     homeLabel().innerHTML = deckHtml(finished() ? "看今天的號外" : `下一張　${run.done.length}／3`);
     homeLabel().classList.toggle("is-paper", finished());
   }

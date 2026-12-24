@@ -757,7 +757,7 @@ const Reading = (function () {
         <div class="rd-result"><span class="rd-art">${personArt(answer)}</span><span class="rubber-stamp ${won ? "cat-winner" : "cat-honorable"}">${won ? "解對了" : "解錯了"}</span></div>
         <p class="rd-who">${reading.people[0][1]}</p>
         ${won ? (seal.run > 1 ? `<p class="rd-run">連對 ${seal.run} 題</p>` : "") : `<p class="rd-picked">你選了：${picked ? picked[1] : ""}</p>`}
-        <button type="button" class="ticket" data-act="play"><span>看他做了什麼</span><i>→</i></button>
+        <button type="button" class="ticket" data-act="play"><span>猜他怎麼做</span><i>→</i></button>
         <div class="rd-foot">${dailyHtml()}<button type="button" class="rd-more" data-act="more"><i>${TarotArt.getCardBackSVG()}</i>${more}</button></div>`;
     } else {
       const hint = Run.newcomer() && !count() ? "<small>大多改編自真人真事</small>" : "";
