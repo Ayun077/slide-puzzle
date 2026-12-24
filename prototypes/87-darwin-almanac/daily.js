@@ -3,6 +3,7 @@
 const ASK = "這三張牌在說誰？<small>只能選一次</small>";
 const DAILY_STORAGE_KEY = "darwin_almanac_v1_daily"; // 舊的每日解牌紀錄：{ 日期: 選了哪一案 }，讀一次就併進下面那份
 const READING_STORAGE_KEY = "darwin_almanac_v1_daily_extra"; // { 答案: 選了哪一案 }
+const SEAL_STORAGE_KEY = "darwin_almanac_v1_sealed"; // { ids: 解對過的案子（牌冊蓋印，重來也不會不見）, run: 現在連對幾題 }
 
 const READING_SPOTS = ["他是誰", "他為了什麼", "他怎麼結束"];
 
@@ -648,16 +649,24 @@ const Reading = (function () {
     const old = JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) || "null");
     if (old && !trial) {
       if (old["2026-12-24"]) solved.x04_king = old["2026-12-24"]; // 舊版只開放過這一天
-      save();
+      localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(solved));
       localStorage.removeItem(DAILY_STORAGE_KEY);
     }
   } catch {
     // 忽略讀取失敗
   }
+  let seal = { ids: Object.keys(solved).filter((id) => solved[id] === id), run: 0 }; // 沒有這份紀錄的人，從以前解過的補
+  try {
+    if (!trial) seal = JSON.parse(localStorage.getItem(SEAL_STORAGE_KEY) || "null") || seal;
+  } catch {
+    // 忽略讀取失敗
+  }
+  const sealed = (id) => seal.ids.includes(id);
   function save() {
     if (trial) return;
     try {
       localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(solved));
+      localStorage.setItem(SEAL_STORAGE_KEY, JSON.stringify(seal));
     } catch {
       // 忽略寫入失敗
     }
@@ -734,7 +743,7 @@ const Reading = (function () {
       below = `
         <div class="rd-result"><span class="rd-art">${personArt(answer)}</span><span class="rubber-stamp ${won ? "cat-winner" : "cat-honorable"}">${won ? "解對了" : "解錯了"}</span></div>
         <p class="rd-who">${reading.people[0][1]}</p>
-        ${won ? "" : `<p class="rd-picked">你選了：${picked ? picked[1] : ""}</p>`}
+        ${won ? (seal.run > 1 ? `<p class="rd-run">連對 ${seal.run} 題</p>` : "") : `<p class="rd-picked">你選了：${picked ? picked[1] : ""}</p>`}
         <button type="button" class="ticket" data-act="play"><span>看他做了什麼</span><i>→</i></button>
         <div class="rd-foot">${dailyHtml()}<button type="button" class="rd-more" data-act="more"><i>${TarotArt.getCardBackSVG()}</i>${more}</button></div>`;
     } else {
@@ -774,7 +783,10 @@ const Reading = (function () {
   }
 
   function choose(id) {
-    solved[answerAt(index)] = id;
+    const answer = answerAt(index);
+    solved[answer] = id;
+    seal.run = id === answer ? seal.run + 1 : 0;
+    if (id === answer && !sealed(answer)) seal.ids.push(answer);
     save();
     SoundFX.playStamp(id === answerAt(index) ? "winner" : "honorable");
     render();
@@ -821,7 +833,9 @@ const Reading = (function () {
     state.desk = "reading";
     localStorage.removeItem(DAILY_STORAGE_KEY);
     localStorage.removeItem(READING_STORAGE_KEY);
+    seal = { ids: [], run: 0 };
+    localStorage.removeItem(SEAL_STORAGE_KEY);
   }
 
-  return { endLine, enter, next, shareOut: share, wipe };
+  return { endLine, enter, next, sealed, shareOut: share, wipe };
 })();

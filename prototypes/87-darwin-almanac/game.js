@@ -734,7 +734,7 @@ function almanacCell(card, label, big) {
   const solved = getCaseById(id).endingIds.some((key) => state.unlocked.has(key));
   const got = faces ? faces.upright || faces.reversed : solved;
   const art = got && showsWoodcut() ? TarotArt.getCardArtSVG(id) : TarotArt.getOriginalArt(card.suit, getSuitCards(card.suit).indexOf(card), big);
-  return `<button type="button" class="cell ${got ? "is-got" : ""} ${solved ? "is-solved" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${id}" aria-label="${I18N.getTarotName(card)}${got ? "・" + I18N.t("cardGot") : ""}"><span class="cell-art">${art}</span><span class="cell-name">${label}</span></button>`;
+  return `<button type="button" class="cell ${got ? "is-got" : ""} ${solved ? "is-solved" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${id}" aria-label="${I18N.getTarotName(card)}${got ? "・" + I18N.t("cardGot") : ""}"><span class="cell-art">${art}</span>${I18N.getLang() === "zh" && Reading.sealed(id) ? `<i class="cell-seal" aria-label="解對過">解</i>` : ""}<span class="cell-name">${label}</span></button>`;
 }
 
 function renderAlmanacBook() {
