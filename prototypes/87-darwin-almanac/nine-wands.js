@@ -212,7 +212,7 @@ Object.assign(NINE_CASES, {
   },
 
   w11_pocket_firework: {
-    place: "2008 年・美國跨年空地",
+    place: "美國・跨年空地",
     truth: [0, 0],
     upright: {
       prophecy: "過節的夜裡，先潑一點冷水。",
@@ -254,7 +254,7 @@ Object.assign(NINE_CASES, {
   },
 
   w12_hairdryer_fuel: {
-    place: "2001 年・美國北部車庫",
+    place: "寒流・自家車庫",
     truth: [0, 0],
     upright: {
       prophecy: "會漏的地方，先補起來再說。",
@@ -296,7 +296,7 @@ Object.assign(NINE_CASES, {
   },
 
   w13_paint_room: {
-    place: "1999 年・歐洲地下儲藏室",
+    place: "歐洲・地下儲藏室",
     truth: [0, 0],
     upright: {
       prophecy: "看不清楚的，拿到亮的地方看。",
@@ -380,7 +380,7 @@ Object.assign(NINE_CASES, {
   },
 
   w16_frozen_tank: {
-    place: "1998 年・極寒公路",
+    place: "冬天・極寒公路",
     truth: [0, 0],
     upright: {
       prophecy: "走不動的車會等你，天也會亮。",
@@ -464,7 +464,7 @@ Object.assign(NINE_CASES, {
   },
 
   w18_jet_bike: {
-    place: "2005 年・歐洲鄉間直路",
+    place: "歐洲・鄉間直路",
     truth: [0, 0],
     upright: {
       prophecy: "還沒點火以前，什麼都來得及。",

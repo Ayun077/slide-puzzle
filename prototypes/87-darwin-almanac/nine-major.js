@@ -173,7 +173,7 @@ Object.assign(NINE_CASES, {
   },
 
   vending_shake: {
-    place: "1990 年代・宿舍走廊",
+    place: "宿舍走廊",
     truth: [0, 0],
     upright: {
       prophecy: "站對邊的人，吃一點虧就過去了。",
@@ -215,7 +215,7 @@ Object.assign(NINE_CASES, {
   },
 
   cinder_block: {
-    place: "1996 年・自家車道",
+    place: "自家車道",
     truth: [0, 0],
     upright: {
       prophecy: "會持家的人，什麼都留一點，也留一點空隙。",
@@ -345,7 +345,7 @@ Object.assign(NINE_CASES, {
   },
 
   giant_catfish: {
-    place: "2006 年・歐洲河邊",
+    place: "傍晚・歐洲河邊",
     truth: [0, 0],
     upright: {
       prophecy: "肯放手的人，兩隻手都還在。",
@@ -471,7 +471,7 @@ Object.assign(NINE_CASES, {
   },
 
   starry_roof: {
-    place: "2009 年・公寓頂樓",
+    place: "晚上・公寓頂樓",
     truth: [0, 0],
     upright: {
       prophecy: "留一隻腳在屋裡的人，看得到更多星星。",
