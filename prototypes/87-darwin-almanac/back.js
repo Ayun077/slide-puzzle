@@ -1,0 +1,15 @@
+/**
+ * 手機的返回鍵（瀏覽器的上一頁）：在遊戲裡回上一層，回到首頁再按才離開。
+ * 進到首頁以外的畫面時，switchView 會先放一筆 { inGame } 紀錄，返回鍵退掉的是那一筆。
+ */
+window.addEventListener("popstate", () => {
+  const view = state.activeView;
+  if (view === "intro") return history.back(); // 已經在首頁：真的離開
+  SoundFX.playClick();
+  if (Turn.isOpen()) Turn.close();
+  else if (!dom.almanacModal.classList.contains("hidden")) dom.almanacModal.classList.add("hidden");
+  else if (view === "reading") renderIntro();
+  else if (view === "home" || view === "edition") Reading.enter();
+  else backToDesk();
+  holdBack();
+});
