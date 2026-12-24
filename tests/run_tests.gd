@@ -2924,13 +2924,15 @@ func _test_map_plate_width() -> void:
 	ko_font.fallbacks = [font]
 	var bad: Array[String] = []
 	for lang in ["zh", "en", "ja", "es", "cn", "ko"]:
-		var text := "第 %d 關開放"
-		if lang != "zh":
-			text = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))[text]
-		var w := (ko_font if lang == "ko" else font).get_string_size(text % 81, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		if w > 186.0:  # 牌子寬 210，扣掉左右留白
-			bad.append("%s %d「%s」" % [lang, int(w), text])
-	check(bad.is_empty(), "地圖牌子的解鎖說明不必縮字（太長：%s）" % "、".join(bad))
+		for key: String in ["第 %d 關開放", "全區完成！"]:
+			var text := key
+			if lang != "zh":
+				text = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))[key]
+			text = text.replace("%d", "81")
+			var w := (ko_font if lang == "ko" else font).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+			if w > 186.0:  # 牌子寬 210，扣掉左右留白
+				bad.append("%s %d「%s」" % [lang, int(w), text])
+	check(bad.is_empty(), "地圖牌子的第二行不必縮字（太長：%s）" % "、".join(bad))
 
 
 ## 主頁的祭典按鈕：每個祭典 × 每種語言，縮到最小字級要放得下（雪燈祭的西文曾把設定按鈕擠出畫面）

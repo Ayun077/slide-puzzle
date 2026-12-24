@@ -139,7 +139,7 @@ func _layout() -> void:
 		if not open:
 			sub = tr("第 %d 關開放") % Themes.first_level(t)
 		elif done:
-			sub = tr("全區完成！") + "  %d / %d" % [region_got(t), total]
+			sub = tr("全區完成！")  # 不再接「20 / 20」：意思重複，還會把字擠到縮小
 		else:
 			sub = "%d / %d" % [region_got(t), total]
 		var b := _plate(tr(String(info["name"])), sub, Color(String(info["color"])) if open else Ui.BG2, open, t == cur and not done, done)
@@ -229,7 +229,7 @@ func _plate(title: String, sub: String, col: Color, open: bool, current: bool, d
 	v.offset_right = -10
 	b.add_child(v)
 	var tl := Ui.label(title, 24, Ui.TEXT if open else Ui.DIM)
-	var sl := Ui.label(sub, 18, Color("#a8781c") if done else Ui.DIM)
+	var sl := Ui.label(sub, 18, Color("#5a3a10") if done else Ui.DIM)
 	for l: Label in [tl, sl]:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(l)
