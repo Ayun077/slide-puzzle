@@ -1429,21 +1429,29 @@ function renderBigCard() {
     return `<li><span class="cat-pill ${CATEGORY_META[ending.category].className}">${I18N.t("cat_" + ending.category)}</span><h3>${ending.title}</h3><p>${ending.history.fact}</p></li>`;
   }).join("");
 
+  const said = I18N.getLang() === "zh" ? Object.entries(Reading.told(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana))) : [];
+  const saidCount = said.reduce((n, [, who]) => n + who.length, 0);
+  const lists = {
+    fact: `${records}${got.length && cardMeaning(id) ? `<li class="card-meaning">${meaningHtml(id)}</li>` : ""}`,
+    said: said.map(([meaning, who]) => `<li class="big-said"><h3>${meaning}</h3>${who.map((w) => `<p>${w}</p>`).join("")}</li>`).join(""),
+  };
+
   dom.bigCard.classList.remove("is-reading");
   dom.bigCard.innerHTML = `
     <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
     <div class="big-art ${isShown ? "is-got" : ""}">${sideArt()}</div>
     ${isShown ? `<button class="big-side" type="button">${otherSide()}</button>` : ""}
-    <ul class="big-records">${records}${got.length && cardMeaning(id) ? `<li class="card-meaning">${meaningHtml(id)}</li>` : ""}</ul>
+    <ul class="big-records"></ul>
     <div class="big-text ${faces ? "has-faces" : ""}">
       ${faces ? facesHtml(id) : ""}
       <h2 id="almanacTitle">${I18N.getTarotName(arcana)}</h2>
       <p class="big-prophecy">${breakProphecy(caseObj.tarot.prophecy)}</p>
     </div>
     <div class="big-meta">
-      <span class="big-goal">${caseObj.year}</span>
+      <span class="big-goal ${saidCount ? "hidden" : ""}">${caseObj.year}</span>
       ${guessResultHtml(id)}
-      ${count ? `<button class="big-count" type="button" aria-expanded="false" ${got.length ? "" : "disabled"}>${count}</button>` : ""}
+      ${saidCount ? `<button class="big-count" type="button" data-list="said" aria-expanded="false">說過 ${saidCount} 人</button>` : ""}
+      ${count ? `<button class="big-count" type="button" data-list="fact" aria-expanded="false" ${got.length ? "" : "disabled"}>${count}</button>` : ""}
     </div>
     <button class="big-play ticket" type="button"><span>${I18N.t("playThisCase")}</span><i>→</i></button>
   `;
@@ -1493,11 +1501,16 @@ function renderBigCard() {
     });
     showFace();
   }
-  const countBtn = dom.bigCard.querySelector(".big-count");
-  if (countBtn) countBtn.addEventListener("click", () => {
+  const countBtns = dom.bigCard.querySelectorAll(".big-count");
+  countBtns.forEach((btn) => btn.addEventListener("click", () => {
     SoundFX.playClick();
-    countBtn.setAttribute("aria-expanded", String(dom.bigCard.classList.toggle("is-reading")));
-  });
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    countBtns.forEach((el) => el.setAttribute("aria-expanded", String(open && el === btn)));
+    const list = dom.bigCard.querySelector(".big-records");
+    if (open) list.innerHTML = lists[btn.dataset.list];
+    list.scrollTop = 0;
+    dom.bigCard.classList.toggle("is-reading", open);
+  }));
 }
 
 function bindEvents() {
