@@ -396,6 +396,7 @@ function deckHtml(text) {
 }
 
 // 結局頁最大的那顆：猜當年沒全中就是「再猜一次」（正位沒活下來是「再走一次」），「再解一題」讓到左下角；其他時候對調。每日解題一張只能猜一次，不給重猜
+const onwardHtml = () => `${TarotArt.icon("cards")} ${I18N.t("endingNextBtn")}`;
 function paintEndingMain() {
   const res = state.nineResult;
   const nine = res && NINE_CASES[res.caseId];
@@ -404,7 +405,7 @@ function paintEndingMain() {
   const retry = Boolean(res) && res.caseId === state.currentCaseId && (upright ? !made : res.path.some((p, i) => p !== nine.truth[i]));
   dom.endingView.classList.toggle("is-retry", retry);
   dom.endingHomeBtn.innerHTML = deckHtml(retry && upright ? "再走一次" : I18N.t(retry ? "retryBtn" : "endingNextBtn"));
-  dom.endingRestartBtn.innerHTML = retry ? `${TarotArt.icon("cards")} ${I18N.t("endingNextBtn")}` : `${TarotArt.icon("shuffle")} ${I18N.t("replayBtn")}`;
+  dom.endingRestartBtn.innerHTML = retry ? onwardHtml() : `${TarotArt.icon("shuffle")} ${I18N.t("replayBtn")}`;
 }
 
 function applyI18nUI() {
@@ -1609,12 +1610,13 @@ function bindEvents() {
   dom.endingHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
     if (Run.next()) return;
-    if (dom.endingView.classList.contains("is-retry")) again();
+    if (dom.endingView.classList.contains("is-turn")) Turn.open();
+    else if (dom.endingView.classList.contains("is-retry")) again();
     else onward();
   });
   dom.endingRestartBtn.addEventListener("click", () => {
     SoundFX.playClick();
-    if (dom.endingView.classList.contains("is-retry")) onward();
+    if (dom.endingView.matches(".is-retry, .is-turn")) onward();
     else again();
   });
 

@@ -29,7 +29,6 @@ const TURN_WORDS = {
 };
 
 const Turn = (() => {
-  const SEEN_KEY = "darwin_almanac_v1_turned"; // 用過一次就不再畫紅圈
   const stage = document.createElement("div");
   stage.className = "turn-stage hidden";
   dom.endingView.parentElement.appendChild(stage);
@@ -41,28 +40,21 @@ const Turn = (() => {
     return TURN_WORDS[card.suit][getSuitCards(card.suit).indexOf(card)];
   };
 
-  // 結局頁：猜中當年、正位還沒收到，那張逆位小牌就能按
+  // 結局頁：猜中當年、正位還沒收到，最大的按鈕就是「把牌轉正」，那張逆位的牌從桌邊探出來
   function paint() {
     close();
     const res = state.nineResult;
-    const mini = dom.syncBanner.querySelector(".face-mini.is-reversed");
-    if (!mini || !res || I18N.getLang() !== "zh" || state.uprights.has(res.caseId) || dom.endingView.classList.contains("is-run")) return;
+    const ready = Boolean(res) && res.face === "reversed" && I18N.getLang() === "zh" && !state.uprights.has(res.caseId)
+      && !dom.endingView.classList.contains("is-run") && !dom.endingView.classList.contains("is-retry");
+    dom.endingView.classList.toggle("is-turn", ready);
+    if (!ready) return;
     caseId = res.caseId;
-    mini.classList.add("is-turnable");
-    mini.setAttribute("role", "button");
-    mini.tabIndex = 0;
-    mini.querySelector(".face-name").textContent = "轉正";
-    if (!localStorage.getItem(SEEN_KEY)) Run.circle(mini);
-    mini.addEventListener("click", open);
-    mini.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      e.preventDefault();
-      open();
-    });
+    const back = `<i>${TarotArt.getCardBackSVG()}</i>`;
+    dom.endingHomeBtn.innerHTML = `${back}${back}<i class="turn-peek">${TarotArt.getCardArtSVG(caseId)}</i><b>把牌轉正</b>`;
+    dom.endingRestartBtn.innerHTML = onwardHtml();
   }
 
   function open() {
-    localStorage.setItem(SEEN_KEY, "1");
     const card = cardOf(caseId);
     const [before, after] = words(caseId);
     stage.innerHTML = `
@@ -85,5 +77,5 @@ const Turn = (() => {
     stage.innerHTML = "";
   }
 
-  return { close, paint, words };
+  return { close, open, paint, words };
 })();
