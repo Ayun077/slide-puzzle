@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打珠畫面提案：現在／新版</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17100b; color: #f3e6cb; font-family: "Noto Serif TC", "Songti TC", serif; }
+  button { font: inherit; color: #f0d078; cursor: pointer; min-height: 44px; font-size: 16px; font-weight: 700; padding: 8px 14px; background: #2b1b12; border: 1.5px solid #8c621d; border-radius: 4px; }
+  button:focus-visible { outline: 3px solid #f0d078; outline-offset: 2px; }
+  button.on { color: #241912; background: #f0d078; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center; padding: 8px; background: #17100b; border-bottom: 1px solid #5c3419; }
+  .bar span { display: flex; gap: 6px; }
+  .bar .side { display: none; }
+  .play { display: flex; justify-content: center; gap: 14px; padding: 8px 0; }
+  .play div { width: 390px; }
+  .play b { display: block; text-align: center; font-size: 17px; padding: 2px 0 6px; }
+  iframe { display: block; width: 100%; height: calc(100vh - 112px); min-height: 560px; border: 0; background: #17100b; }
+  @media (max-width: 799px) { .bar { gap: 4px 8px; padding: 6px 4px; } .bar button { font-size: 14px; padding: 6px 9px; } .bar .side { display: flex; } .play { padding: 0; } .play div { width: 100%; } .play b { display: none; } .play div.off { display: none; } iframe { height: calc(100vh - 158px); } }
+</style>
+</head>
+<body>
+<script>
+const Q = new URLSearchParams(location.search);
+if (Q.get('frame')) boot(); else page();
+
+// 裡面那一格：載入真的遊戲（測試存檔 ?full=1，不碰玩家進度、不連伺服器），只在記憶體裡換掉畫面
+async function boot() {
+  const get = u => fetch(u, { cache: 'no-store' }).then(r => r.text());
+  const [html, js, feel] = await Promise.all([get('../index.html'), get('../game.js'), get('./board-feel.js')]);
+  let s = js.replace(/\r\n/g, '\n');
+  const swap = (a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 60)); s = s.replace(a, () => b); };
+  swap('  function getStageBackboardCanvas(stage, th) {', '  window.__g = { ev: s => eval(s) };\n  function getStageBackboardCanvas(stage, th) {');
+  swap('if (globalThis.__SHOWA_HEADLESS || !el || !cv || back) { next(); return; }', '{ next(); return; }'); // 不用先開燈
+  // 小字
+  swap('  function addPopup(x, y, text, color) {', "  function addPopup(x, y, text, color) {\n    if (!run.vs && FEEL.on('text') && FEEL.pop(run, x, y, text, color)) return;");
+  swap("      drawRope(c, p, q, hot, false);", "      drawRope(c, p, q, hot, false);\n      if (FEEL.on('text')) { if (f > 0) fl[key] = Math.max(0, f - 0.03); continue; }");
+  swap('if (!b.inPlay || (b.chainN || 0) < 3) return;', "if (!b.inPlay || (b.chainN || 0) < (FEEL.on('text') ? 5 : 3)) return;");
+  // 大當、風景
+  swap('if (scenic) BOARD_SCENES.draw(c, stage);', 'if (scenic) { if (!FEEL.base(stage.id, c)) BOARD_SCENES.draw(c, stage); }');
+  swap('    drawStageAtmosphere(ctx, run.stage, th);', "    if (!run.vs) FEEL.scene(ctx, run, getStageBackboardCanvas(run.stage, th), W - canvas.width, currentWaveBill());\n    drawStageAtmosphere(ctx, run.stage, th);");
+  swap('    if (!r || r <= 0.03) return;', "    if (!r || r <= 0.03) return;\n    if (FEEL.on('jack')) { FEEL.reach(c, r); return; }");
+  // 紅色
+  swap('      } else if (b.trail.length > 1) {', "      } else if (b.trail.length > 1 && FEEL.on('red')) {\n        FEEL.trail(ctx, b);\n      } else if (b.trail.length > 1) {");
+  swap('  function drawRope(c, p, q, hot, ghost) {', "  function drawRope(c, p, q, hot, ghost) {\n    if (FEEL.on('red')) { FEEL.rope(c, p, q, hot, ghost); return; }");
+  swap("c.lineWidth = 3.5; c.strokeStyle = '#fbf5e6'; c.fillStyle = '#a82b24';", "c.lineWidth = 3.5; c.strokeStyle = '#fbf5e6'; c.fillStyle = FEEL.on('red') ? '#3a2618' : '#a82b24';");
+  swap("ctx.fillStyle = hot ? 'rgba(168, 43, 36, 0.92)' : 'rgba(34, 18, 10, 0.88)';", "ctx.fillStyle = hot && !FEEL.on('red') ? 'rgba(168, 43, 36, 0.92)' : 'rgba(34, 18, 10, 0.88)';");
+  const url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+  const out = html.replace('<head>', `<head><base href="${new URL('../', location.href)}">`)
+    .replace(/<script src="https:[^>]*><\/script>/g, '').replace(/<script src="\.\/net-config[^>]*><\/script>/, '')
+    .replace(/<script src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${url(feel)}"><\/script><script src="${url(s)}"><\/script>`);
+  document.open(); document.write(out); document.close();
+}
+
+function page() {
+  const STAGES3 = ['屋台陣', '噴火口', '黑船砲'], ITEMS = [['text', '小字'], ['jack', '大當'], ['red', '紅色'], ['live', '風景']];
+  const flags = { text: 1, jack: 1, red: 1, live: 1 };
+  let at = 1, side = 1;
+  document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="play"><div><b>現在</b><iframe title="現在"></iframe></div><div><b>新版</b><iframe title="新版"></iframe></div></div>');
+  const bar = document.querySelector('.bar'), fr = [...document.querySelectorAll('iframe')], cell = [...document.querySelectorAll('.play div')];
+  const games = () => fr.map(f => f.contentWindow && f.contentWindow.__g).filter(Boolean);
+  // 手機一次只跑看得到的那一邊
+  const narrow = () => innerWidth < 800;
+  const live = () => games().length === fr.filter(f => f.src).length;
+  const setFlags = () => { const w = fr[1].contentWindow; if (w && w.FEEL) Object.assign(w.FEEL.flags, flags); };
+  const PREP = i => `boardCache.clear(); document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; localStorage.removeItem(RUN_KEY); startStage(${i}, 'campaign'); run.dropsLeft = 99; run.moveLes = null; run.lesson = null;
+    ['fan', 'lantern', 'gold', 'split', 'mult', 'gong'].forEach((k, n) => { const p = run.pegs.filter(q => q.type === 'empty')[0]; if (p) { p.type = k; p.level = 1; } }); document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); updatePlayHUD(); renderPlay(); 1`;
+  const start = () => { setFlags(); games().forEach(g => g.ev(PREP(at))); };
+  const shoot = () => { const pw = 0.45 + Math.random() * 0.45; games().forEach(g => g.ev(`launchFromPlunger(${pw}); 1`)); };
+  // 直接放一顆很貴的珠子在花瓣上方，看大當
+  const jack = () => games().forEach(g => g.ev(`(() => { run.tulipOpen = Math.max(run.tulipOpen, 3); launchFromPlunger(0.6); const b = run.balls[run.balls.length - 1]; Object.assign(b, { inPlay: true, x: 279, y: 590, vx: 0, vy: 30, val: 600, trail: [] }); return 1; })()`));
+  function build() {
+    bar.innerHTML = '';
+    const group = (list, cls) => { const s = document.createElement('span'); if (cls) s.className = cls; list.forEach(([n, isOn, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; if (isOn) b.className = 'on'; b.setAttribute('aria-pressed', !!isOn); b.onclick = () => { fn(); build(); }; s.appendChild(b); }); bar.appendChild(s); };
+    group([['現在', side === 0, () => { side = 0; load(); }], ['新版', side === 1, () => { side = 1; load(); }]], 'side');
+    group(STAGES3.map((n, i) => [n, at === i, () => { at = i; start(); }]));
+    group([['發射', 0, shoot], ['看大當', 0, jack]]);
+    group(ITEMS.map(([k, n]) => [n, flags[k], () => { flags[k] = flags[k] ? 0 : 1; setFlags(); const w = fr[1].contentWindow; if (w && w.__g) w.__g.ev('boardCache.clear(); 1'); }]));
+    cell.forEach((d, i) => d.classList.toggle('off', i !== side));
+  }
+  let waiting = 0;
+  function load() {
+    fr.forEach((f, i) => { const want = !narrow() || i === side; if (want && !f.src) f.src = '?frame=1&full=1'; else if (!want && f.src) { f.removeAttribute('src'); f.contentWindow.location.replace('about:blank'); } });
+    clearInterval(waiting);
+    waiting = setInterval(() => { if (!fr.every(f => !f.src || (f.contentWindow.__g && f.contentWindow.document.readyState === 'complete'))) return; clearInterval(waiting); setTimeout(start, 900); }, 250);
+  }
+  build(); load();
+}
+</script>
+</body>
+</html>
