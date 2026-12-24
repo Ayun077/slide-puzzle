@@ -1976,7 +1976,7 @@ func show_main() -> void:
 	# 2026-12-08 開發者：「新玩家主頁下半 55% 全空」→ 中段放一張卡：還有沒開的功能就是「下一個目標」（圖示、還差幾關、
 	# 進度條、那個功能是什麼）；都開了就放今天訪客要什麼，點了進「今日委託」
 	var nx := Unlocks.next_locked(SaveData.store)
-	if extra_row:
+	if extra_row and modes.get_child_count() > 0:  # 新玩家還沒有那排小格，放得下，照放
 		pass
 	elif not nx.is_empty():
 		col.add_child(_home_goal_card(nx, cleared))
