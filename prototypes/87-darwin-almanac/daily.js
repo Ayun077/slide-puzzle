@@ -1,6 +1,7 @@
 // 每日解牌：一天三張牌（他是誰、他為了什麼、他怎麼結束），從三個人裡選出牌在說誰。大家同一題，只能選一次
 // 玩完第一局以後，桌角才會出現日曆。測試用 ?daily=5 從第五題開始、可以接著玩下一題，不會留下紀錄
 const DAILY_START = "2026-12-24"; // 第一題的日期
+const ASK = "這三張牌在說誰？<small>只能選一次</small>";
 const DAILY_STORAGE_KEY = "darwin_almanac_v1_daily";
 
 const READING_SPOTS = ["他是誰", "他為了什麼", "他怎麼結束"];
@@ -300,7 +301,7 @@ const Daily = (function () {
   let current = null; // 正在玩哪一天的題目；進場時就固定，跨過午夜也不會記到隔天
   let turned = 0; // 翻開了幾張
 
-  let records = {}; // { "2026-12-24": 選了哪一案, taught: 教過了 }
+  let records = {}; // { "2026-12-24": 選了哪一案 }
   try {
     if (!trial) records = JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) || "{}") || {};
   } catch {
@@ -348,16 +349,8 @@ const Daily = (function () {
     turned = records[current] ? 3 : 0;
     render();
     switchView("reading");
-    if (records.taught) return;
-    records.taught = true;
-    save();
-    Lore.openSlip({
-      art: `<i class="demo-daily">${[["wands", 13], ["cups", 7], ["major", 18]].map(([suit, i]) => `<s>${TarotArt.getOriginalArt(suit, i)}${TarotArt.getCardBackSVG("")}</s>`).join("")}</i>`,
-      title: "每日解牌",
-      text: "三張牌說的是同一個人。\n從三個人裡，把他找出來。\n一天一題，只能選一次。",
-      action: "知道了",
-      go: () => {},
-    });
+    // 第一次玩：紅筆圈住第一張牌
+    if (!Object.keys(records).length) Run.circle(view.querySelector(".rd-card .rd-flip"));
   }
 
   const personArt = (id) => WoodcutArt.render(id, "step1", { tall: true });
@@ -391,7 +384,7 @@ const Daily = (function () {
         <div class="rd-foot"><button type="button" data-act="home">← 返回抽牌</button><button type="button" data-act="share">分享</button>${trial ? `<button type="button" data-act="next">下一題</button>` : `<span>連續 ${streak(day)} 天</span>`}</div>`;
     } else {
       below = `
-        <p class="rd-ask">${turned < 3 ? "翻開三張牌" : "這三張牌在說誰？"}</p>
+        <p class="rd-ask">${turned < 3 ? "翻開三張牌" : ASK}</p>
         <div class="rd-people ${turned < 3 ? "is-waiting" : ""}">${people.map(([id, who]) => `<button type="button" class="rd-person" data-id="${id}" ${turned < 3 ? "disabled" : ""}><span class="rd-art">${personArt(id)}</span><span>${who}</span></button>`).join("")}</div>
         <div class="rd-foot"><button type="button" data-act="home">← 返回抽牌</button></div>`;
     }
@@ -404,10 +397,11 @@ const Daily = (function () {
     if (Number(card.dataset.i) >= 0 && !card.classList.contains("is-open")) {
       card.classList.add("is-open");
       card.disabled = true;
+      view.querySelector(".pen")?.remove();
       turned += 1;
       SoundFX.playCardFlip();
       if (turned === 3) {
-        view.querySelector(".rd-ask").textContent = "這三張牌在說誰？";
+        view.querySelector(".rd-ask").innerHTML = ASK;
         view.querySelector(".rd-people").classList.remove("is-waiting");
         view.querySelectorAll(".rd-person").forEach((el) => { el.disabled = false; });
       }
@@ -454,7 +448,7 @@ const Daily = (function () {
 
   function nextTrial() {
     offset = (offset + 1) % READINGS.length;
-    if (records[date()]) records = { taught: true }; // 玩完一輪，重頭再來
+    if (records[date()]) records = {}; // 玩完一輪，重頭再來
     enter();
   }
 

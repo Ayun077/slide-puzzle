@@ -73,39 +73,36 @@ const Run = (function () {
     [KEY, BEST_KEY, TAUGHT_KEY].forEach((k) => localStorage.removeItem(k));
   }
 
-  // ---- 教學：第一次遇到才教，一個示範動畫加一句話 ----
+  // ---- 教學：不跳視窗，直接在現場用紅筆圈給玩家看，第一次遇到才圈 ----
   const taught = () => (localStorage.getItem(TAUGHT_KEY) || "").split(",");
+  function learn(key) {
+    if (taught().includes(key)) return false;
+    try {
+      localStorage.setItem(TAUGHT_KEY, [...taught(), key].filter(Boolean).join(","));
+    } catch {
+      // 忽略寫入失敗
+    }
+    return true;
+  }
   // 第一次玩：先只教「猜當年」，解過一張、也能轉的時候才教轉牌
   const novice = () => active() && !taught().includes("turn");
   const turnReady = () => canTurn() && (run.done.length > 0 || seasoned());
-  const LESSONS = {
-    goal: () => ({
-      art: `<i class="demo-goal"><s>A</s><s>B</s><s>C</s><b>當年</b></i>`,
-      title: "猜他當年怎麼做",
-      text: "大多改編自真人真事。\n把自己當成那個人，\n猜他選了哪兩步。",
-    }),
-    turn: () => ({
-      art: `<i class="demo-turn">${TarotArt.getCardArtSVG(state.selectedDrawCaseId)}</i><b class="demo-face"><u>逆位</u><u>正位</u></b>`,
-      title: "轉牌",
-      text: "逆位，猜他當年怎麼做。\n正位，換你想辦法沒事。",
-    }),
-    bottom: () => ({
-      art: `<i class="demo-bottom">${`<s>${TarotArt.getCardBackSVG("")}</s>`.repeat(2)}<s>${blockArt(run.bottom.id)}</s></i>`,
-      title: "牌底",
-      text: "兩步全中，可以偷看最底下那張，\n拿它換掉桌上一張。",
-    }),
-  };
-  function teach(key, still) {
-    if (taught().includes(key)) return;
-    setTimeout(() => {
-      if (state.activeView !== "home" || taught().includes(key) || !still()) return;
-      try {
-        localStorage.setItem(TAUGHT_KEY, [...taught(), key].filter(Boolean).join(","));
-      } catch {
-        // 忽略寫入失敗
-      }
-      Lore.openSlip({ ...LESSONS[key](), action: "知道了", go: () => {} });
-    }, 1000);
+  const newcomer = () => active() && !seasoned() && !taught().includes("goal");
+  const circling = { turn: false, bottom: false }; // 圈到玩家用過為止
+  // 紅筆圈釘在目標上，目標怎麼移都對得準
+  function circle(el, cls = "") {
+    el.insertAdjacentHTML("beforeend", `<svg class="pen ${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 5C28 1 4 20 4 50S24 96 52 96 97 78 96 48 74 4 42 8"/></svg>`);
+    return el.lastElementChild;
+  }
+  // 第一案的三個選項各圈一下就消失，不停在任何一個，免得像提示
+  function paintChoices(list) {
+    if (!newcomer()) return;
+    learn("goal");
+    list.querySelectorAll(".choice-idx").forEach((el, i) => {
+      const pen = circle(el, "is-pass");
+      pen.style.setProperty("--i", i);
+      pen.addEventListener("animationend", (e) => { if (e.target === pen) pen.remove(); });
+    });
   }
 
   // ---- 桌面 ----
@@ -127,10 +124,11 @@ const Run = (function () {
       card.insertAdjacentHTML("beforeend", `<span class="run-stamp ed-dots" role="img" aria-label="${d.score}／2">${dots(d.score)}</span>`);
     });
     dom.drawPrompt.textContent = !last() ? "三個人，當年怎麼做的？" : run.bottom ? "全中，可以看牌底" : canTurn() || novice() ? `還有${"零一兩"[3 - run.done.length]}張` : "沒中，下一張不能轉";
-    teach("goal", () => run && !finished());
+    if (newcomer() && !last()) dom.drawPrompt.insertAdjacentHTML("beforeend", "<small>大多改編自真人真事</small>");
     if (run.bottom) {
       bottomBtn.innerHTML = `${blockArt(run.bottom.id)}<span>牌底</span>`;
-      teach("bottom", () => run && run.bottom);
+      if (learn("bottom")) circling.bottom = true;
+      if (circling.bottom) circle(bottomBtn);
     }
   }
 
@@ -141,6 +139,8 @@ const Run = (function () {
 
   bottomBtn.addEventListener("click", () => {
     const { id, face } = run.bottom;
+    circling.bottom = false;
+    bottomBtn.querySelector(".pen")?.remove();
     SoundFX.playCardFlip();
     Lore.openSlip({
       art: `<i class="${face === "reversed" ? "is-reversed" : ""}">${blockArt(id)}</i>`,
@@ -170,12 +170,16 @@ const Run = (function () {
     const btn = dom.prophecyBadges.querySelector("button");
     if (!btn) return;
     btn.addEventListener("click", () => turn(id));
-    teach("turn", () => state.selectedDrawCaseId === id);
+    if (learn("turn")) circling.turn = true;
+    if (!circling.turn) return;
+    circle(btn);
+    dom.prophecyBadges.insertAdjacentHTML("beforeend", "<small>轉成正位，換你想辦法沒事</small>");
   }
   function turn(id) {
     const face = state.drawFaces[id] === "reversed" ? "upright" : "reversed";
     state.drawFaces[id] = run.faces[id] = face;
     save();
+    circling.turn = false;
     SoundFX.playCardFlip();
     dom.drawFan.children[state.drawnCaseIds.indexOf(id)].classList.toggle("is-reversed", face === "reversed");
     showProphecyForCase(getCaseById(id));
@@ -284,5 +288,5 @@ const Run = (function () {
     else Daily.shareOut(shareText(), el.querySelector("b"));
   });
 
-  return { active, adopt, begin, fresh, next, novice, over, redraw, replace, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
+  return { active, adopt, begin, circle, fresh, next, novice, over, paintChoices, redraw, replace, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
 })();
