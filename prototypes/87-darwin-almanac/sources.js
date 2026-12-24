@@ -12,11 +12,8 @@ const CASE_SOURCES = {
   x03_channel: "report", // 複合氣球、勸退貴族、當時說半空起火（確切原因沒有定論）：Wikipedia「Jean-François Pilâtre de Rozier」
   x04_king: "legend", // 醫生記的是中風，吃甜麵包撐死是流傳的說法：livrustkammaren.se、Snopes
   x05_niagara_barrel: "report", // 1920 尼加拉瀑布，鐵砧綁腳、不肯先放空桶：niagarafallsinfo.com、Wikipedia「Charles Stephens (daredevil)」
-  w02_head_firework: "report", // 美國國慶派對；當事人可查，畫面與註解都不寫年齡、城市
-  w08_bbq_gasoline: "report", // 2018 英國死因調查（Daily Mirror）；猶他 American Fork 澆炭火燒傷（KSL）
   w10_bathtub_charger: "report", // 2017 倫敦、2025 都柏林死因調查（RTÉ、Irish Times）
   p20_tailor_coat: "report", // 1912 年當時的報紙與新聞影片；Wikipedia「Franz Reichelt」
-  w15_electric_fishing: "report", // 自製電魚器觸電，Practical Fishkeeping；2025 台中后里（Focus Taiwan）
 
   glass_window: "report", // 1993 年加拿大，玻璃沒破、整片脫框；Wikipedia、Snopes「Through a Glass, Quickly」
   bungee_stretch: "report", // 1997 年美國鐵路橋，警方說接出來的繩子比橋高還長；Spokesman-Review（AP）1997-07-13
@@ -49,46 +46,51 @@ const CASE_SOURCES = {
   starry_roof: "similar", // 2007 南卡，情侶從辦公樓斜屋頂墜落（NBC、Fox News）
   cinder_block: "similar", // 俄亥俄 Darke 郡，車架在墊塊上掉落（Dayton Daily News）；沒找到 1996 年車道那一件
   vending_shake: "similar", // CPSC 1978 年起至少 37 死；1998 加拿大大學宿舍一案（Times Higher Education）
-  s05_jet_intake_hat: "similar", // 2006-01 El Paso，NTSB DFW06FA056；撿帽子只有論壇說法
-  c01_zoo_fence: "similar", // 2024 印度 Tirupati
-  c02_alligator_swim: "similar", // 2015 德州 Orange
-  c03_rattlesnake_selfie: "similar", // 2017 佛州（生還）；2025 田納西拿起毒蛇後死亡
-  c04_train_chicken: "similar", // 2013 喬治亞州 Rome
-  c05_shallow_dive: "similar", // 2023 德州 Lake Gladewater
-  c06_balcony_pool: "similar", // 2013 檀香山，四樓跳池
-  c07_septic_phone: "similar", // 2014 中國新鄉、2022 奈及利亞 Kano
-  c08_antifreeze_drink: "similar", // 2023 中國駐馬店（China Daily）
-  c09_stop_rolling_car: "similar", // 2011 紐西蘭 Kelso 死因調查
-  c10_typhoon_wave: "similar", // 2014 沖繩，颱風巴蓬
-  c11_glacier_crevasse: "similar", // 2022 阿拉斯加 Mount Hunter
-  c12_bison_selfie: "similar", // 2015 黃石公園（輕傷，CDC MMWR）
-  c13_winter_river_bet: "similar", // 佛州酒後打賭游運河溺斃（非冬季）
-  s03_train_head_out: "similar", // 2016 倫敦 Balham，RAIB 09/2017
-  s04_elevator_crawl: "similar", // 紐約布魯克林，CBS New York
-  s07_airbag_seat: "similar", // 坐氣囊惡作劇受傷的案例，沒有死亡報導
-  s09_train_surfing: "similar", // 2023 紐約 J 線
-  s10_woodchipper_bar: "similar", // OSHA：用鋼索疏通被捲入
-  s13_umbrella_jump: "similar", // 2017 蘇州，孩童撐傘跳樓（生還）
-  s14_nohands_moto: "similar", // 華盛頓州 Tacoma 放手騎車撞護欄
-  s20_balloon_wrist: "similar", // 2025 印度 Rajasthan
-  w05_microwave_can: "similar", // 2004 華盛頓州 Kent，熔岩燈放爐上加熱
-  w09_dry_ice_bottle: "similar", // 加州多起，撿起瓶子時爆開受傷
   w11_pocket_firework: "similar", // 科羅拉多泉，口袋煙火被火花引燃
   w13_paint_room: "similar", // 2004 密西根，地下室溶劑蒸氣被母火引燃（FACE）
-  w17_storm_golf: "similar", // 2025 紐澤西 Ballyowen
   w18_jet_bike: "similar", // 明尼蘇達 Willmar，自製火箭腳踏車衝下屋頂受傷
-  p07_roof_sofa: "similar", // 北卡 Burlington，伸手壓床墊摔出車外（受傷）
 
   frozen_lake: "legend", // Snopes、Truth or Fiction
   postage_due: "legend", // Snopes 假新聞清單，1998 年春天開始流傳
   jato_rocket_car: "legend", // 亞利桑那公共安全局否認；電視節目重現失敗
-  c15_scuba_tree: "legend", // Snopes「Corpus Crispy」
-  s02_mower_hedge: "legend", // Snopes；1978 年法學期刊已說無法證實
 
-  s01_gun_hammer: "none",
-  s06_saw_own_branch: "none",
-  s12_barrel_peek: "none", // 只有論壇說法
-  s17_centrifuge_lid: "none",
   w12_hairdryer_fuel: "none",
   w16_frozen_tank: "none",
+
+  // 2026-12-24 逐案重查，史料改寫成查到的事
+  w08_bbq_gasoline: "report", // 2018 英國死因調查（East Anglian Daily Times、Daily Mirror）；猶他 American Fork 澆炭火燒傷（KSL）
+  w02_head_firework: "report", // 2015 美國國慶派對（CBS、CBS Boston）；當事人可查，畫面與註解都不寫年齡、城市
+  w15_electric_fishing: "report", // 2025 台中后里（Focus Taiwan）；自製電魚器觸電，Practical Fishkeeping
+  c01_zoo_fence: "similar", // 2024 印度，爬圍欄想跟獅子自拍（Yahoo、Telangana Today）
+  c08_antifreeze_drink: "similar", // 2023 中國，裝在飲料瓶裡（China Daily）
+  s09_train_surfing: "similar", // 2023 紐約 J 線撞到橋；2022 年車頂跳舞影片（CBS、Fox）
+  w17_storm_golf: "similar", // 2025 紐澤西（AOL／NY Post、ABC7）
+  c11_glacier_crevasse: "similar", // 2022 阿拉斯加 Mount Hunter（NPS、Yahoo）
+  w09_dry_ice_bottle: "similar", // 聖地牙哥，用襪子撿起結霜的瓶子（10News，報導沒寫年份）
+  c09_stop_rolling_car: "similar", // 紐西蘭死因調查，2014 年見報（Otago Daily Times）
+  s20_balloon_wrist: "similar", // 2025 印度 Rajasthan（Deccan Herald、Republic）
+  s10_woodchipper_bar: "similar", // 2005 奧勒岡（NIOSH FACE 05OR043，只讀到搜尋摘要）；OSHA 另有用鋼索疏通被拉過去的
+  c10_typhoon_wave: "similar", // 2014 沖繩，颱風巴蓬（Stars and Stripes）
+  c02_alligator_swim: "similar", // 2015 德州 Orange，牌子是那個禮拜才立的（KSL）
+  c04_train_chicken: "similar", // 2013 喬治亞州 Rome（IBTimes、AJC）
+  c03_rattlesnake_selfie: "similar", // 2025 田納西拿起響尾蛇（CBS）；2017 佛州（生還）
+  c07_septic_phone: "similar", // 2014 中國新鄉，手機約兩千元人民幣（SCMP、AJC）
+  c06_balcony_pool: "similar", // 2013 檀香山（Star-Advertiser）
+  c05_shallow_dive: "similar", // 2023 德州 Lake Gladewater（KOLD、AccuWeather）
+  s03_train_head_out: "similar", // 2016 倫敦 Balham（RAIB 09/2017）
+  s13_umbrella_jump: "similar", // 2017 蘇州，孩童撐傘跳樓，電線擋了一下（生還，SCMP）
+  c12_bison_selfie: "similar", // 2015 黃石公園（CDC MMWR）
+  c13_winter_river_bet: "similar", // 2010 佛州，生日打賭（NBC Miami；不是冬天）
+  s05_jet_intake_hat: "similar", // 2006-01 El Paso，NTSB DFW06FA056；撿帽子只有論壇說法
+  s04_elevator_crawl: "similar", // 2015 紐約布魯克林（CBS New York）
+  w05_microwave_can: "similar", // 2004 華盛頓州，熔岩燈放爐上加熱（Seattle Times、NBC）
+  p07_roof_sofa: "similar", // 2018 北卡，貨車後斗壓沙發（Washington Times／AP，只讀到搜尋摘要）；2011 北卡壓床墊摔出（NBC）
+  c15_scuba_tree: "legend", // Snopes「Corpus Crispy」
+  s02_mower_hedge: "legend", // Snopes；1978 年法學期刊已提到
+  s14_nohands_moto: "none", // 2026-12-24 重查，找不到放手騎車的那一篇
+  s17_centrifuge_lid: "none",
+  s07_airbag_seat: "none", // 2026-12-24 重查，只有影片和假人實驗（GIGAZINE）
+  s01_gun_hammer: "none", // 拿槍當棍子而走火：Ammoland 2015
+  s06_saw_own_branch: "none",
+  s12_barrel_peek: "none", // 只有論壇說法
 };

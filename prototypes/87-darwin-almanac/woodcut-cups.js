@@ -128,6 +128,8 @@
   }
   // ---- 瓶子 ----
   const bottle = (x, y, k = 1) => at(x, y, k, path("M-5 -44 L5 -44 L5 -36 Q13 -32 13 -24 L13 0 L-13 0 L-13 -24 Q-13 -32 -5 -36 Z", PAPER, 2.6) + rect(-6.5, -50, 13, 8) + rect(-13, -25, 26, 25) + rect(-13, -20, 26, 11, RED, 2) + line([[-8, -3], [-2, -3]], 1.4, PAPER));
+  // 運動水壺：細腰、吸嘴蓋，一眼看得出是平常喝的那一瓶，不是酒瓶
+  const sport = (x, y, k = 1) => at(x, y, k, path("M-13 0 L-13 -14 Q-8 -19 -13 -25 L-13 -37 L13 -37 L13 -25 Q8 -19 13 -14 L13 0 Z", PAPER, 2.6) + path("M-11 -2 L-11 -13 Q-6 -19 -10 -23 L10 -23 Q6 -19 11 -13 L11 -2 Z", RED, 1.4) + rect(-15, -44, 30, 8) + rect(-5, -51, 10, 8, PAPER, 2.2) + rect(-3, -55, 6, 5) + [-31, -27].map((d) => line([[4, d], [10, d]], 1.4)).join(""));
   const garage = () => plankWall() + lamp(250) + floorBoards();
   const towel = (x) => line([[x - 5, G - 45], [x + 5, G - 45]], 4, PAPER);
   // ---- 磚牆 ----
@@ -204,7 +206,7 @@
 
     "c03_rattlesnake_selfie:step1": () => skyHatch() + sun(180, 42, 16) + cactus(330) + ground() + tent(14) + crate(84) + person(140, "urge") + person(174, "stand") + snake(262, G, 1.05),
     "c03_rattlesnake_selfie:step2": () => skyHatch() + sun(60, 40, 16) + ground() + person(34, "phone") + person(66, "phone") + person(146, "stand") + snake(230, G, 1.45) + cactus(328),
-    "c03_rattlesnake_selfie:end": () => skyHatch() + sun(70, 40, 16) + ground() + burst(176, 78, 34, 17, 10, PAPER) + person(146, "panic") + snake(268, G, 1.4, true) + droppedPhone(112, G - 6, 80) + person(40, "panic"),
+    "c03_rattlesnake_selfie:end": () => skyHatch() + sun(70, 40, 16) + ground() + burst(158, 72, 34, 19, 11, PAPER) + person(134, "stand") + snake(262, G, 1.4, true) + line([[136, G - 43], [164, G - 36], [194, G - 56]], 11, PAPER) + line([[136, G - 43], [164, G - 36], [194, G - 56]], 7) + line([[193, G - 72], [197, G - 53]], 9.5, PAPER) + line([[193, G - 72], [197, G - 53]], 5.5) + droppedPhone(108, G - 6, 80) + person(40, "panic"),
 
     "c04_train_chicken:step1": () => skyHatch(8, 100) + moon(300, 40) + rails() + person(40, "phone", { ground: 138 }) + person(72, "urge", { ground: 138 }) + person(112, "stand", { ground: 138 }) + [0, 1, 2].map((i) => rect(138 + i * 10, 126, 6, 13)).join(""),
     "c04_train_chicken:step2": () => skyHatch(8, 100) + (K.tall ? moon(100, 40) : "") + poly([[222, 112], [120, 84], [120, 138]], PAPER) + rails() + train(214) + person(44, "urge", { ground: 138 }) + person(136, "stand", { ground: 138 }),
@@ -222,9 +224,9 @@
     "c07_septic_phone:step2": () => tank() + person(156, "stand", { ground: 78 }) + person(66, "urge", { ground: 78 }),
     "c07_septic_phone:end": () => tank() + mini(150, 140, 0.8, "fly").replace("translate(150 140) scale(0.8)", "translate(168 112) rotate(-86) scale(.8)") + person(66, "panic", { ground: 78 }) + [214, 244].map((x) => path(`M${x} 116 q-6 -6 0 -12 t0 -10`, "none", 2)).join(""),
 
-    "c08_antifreeze_drink:step1": () => garage() + bench(196, 130) + bottle(252, G - 34, 1.05) + person(120, "reach") + rays(252, 78, 34, 44, 12, 2),
-    "c08_antifreeze_drink:step2": () => garage() + bench(216, 110) + rect(236, G - 48, 22, 14) + person(150, "drink") + rot(-62, 162, 74, bottle(168, 88, 0.62)) + rect(282, G - 44, 28, 10),
-    "c08_antifreeze_drink:end": () => garage() + car(206) + rot(90, 70, G - 6, person(70, "stand", { ground: G + 22 })) + rot(-84, 160, G - 8, bottle(160, G + 8, 0.9)),
+    "c08_antifreeze_drink:step1": () => garage() + bench(196, 130) + sport(252, G - 34, 1.05) + person(120, "reach") + rays(252, 78, 34, 44, 12, 2),
+    "c08_antifreeze_drink:step2": () => garage() + bench(216, 110) + rect(236, G - 48, 22, 14) + person(150, "drink") + rot(-125, 186, 68, sport(186, 68, 0.62)) + rect(282, G - 44, 28, 10),
+    "c08_antifreeze_drink:end": () => garage() + car(206) + rot(90, 70, G - 6, person(70, "stand", { ground: G + 22 })) + rot(-84, 160, G - 8, sport(160, G + 8, 0.9)),
 
     "c09_stop_rolling_car:step1": () => skyHatch(8, 80) + bricks(14, 26) + slope() + slopeCar(206) + person(316, "panic", { ground: 114 }),
     "c09_stop_rolling_car:step2": () => skyHatch(8, 80) + bricks(14, 26) + slope() + slopeCar(122) + person(86, "stand"),
@@ -263,7 +265,7 @@
       rot(24, 96, 104, circ(96, 124, 8) + line([[96, 116], [96, 96]], 10) + line([[96, 98], [90, 74]], 7) + line([[96, 98], [103, 75]], 7) + line([[92, 115], [93, 142]], 6) + line([[100, 115], [99, 142]], 6)),
     c06_balcony_pool: () => cardHatch(16, 150) + rect(9, 20, 52, 150) + [0, 1, 2, 3].map((f) => rect(18, 32 + f * 34, 14, 18, PAPER) + rect(38, 32 + f * 34, 14, 18, PAPER)).join("") + rect(60, 58, 22, 5) + cardGround(166) + at(108, 168, 0.95, pool(0, 0)) + rot(160, 112, 84, at(112, 106, 0.8, person(0, "fly", { ground: 0 }))),
     c07_septic_phone: () => rect(9, 9, 142, 182) + disc(80, 62, 40) + line([[62, 22], [62, 150]], 4, PAPER) + line([[98, 22], [98, 150]], 4, PAPER) + line([[62, 24], [62, 100]], 4) + line([[98, 24], [98, 100]], 4) + [34, 50, 66, 82].map((y) => line([[62, y], [98, y]], 3.4)).join("") + [106, 122].map((y) => line([[62, y], [98, y]], 3.4, PAPER)).join("") + rot(-14, 80, 152, rect(64, 126, 32, 50, RED, 3) + `<rect x="64" y="126" width="32" height="50" fill="none" stroke="${PAPER}" stroke-width="2.5"/>` + rect(70, 133, 20, 30, PAPER)) + [172, 182].map((y) => path(`M16 ${y} q8 -7 16 0 t16 0 M100 ${y} q8 -7 16 0 t16 0`, "none", 2, PAPER)).join(""),
-    c08_antifreeze_drink: () => rays(80, 92, 50, 94, 28) + disc(80, 92, 47) + cardGround(164) + rect(24, 152, 112, 10) + bottle(80, 152, 2.1),
+    c08_antifreeze_drink: () => rays(80, 92, 50, 94, 28) + disc(80, 92, 47) + cardGround(164) + rect(24, 152, 112, 10) + sport(80, 152, 2.1),
     c09_stop_rolling_car: () => cardHatch(16, 110) + at(0, 24, 1, bricks(12, 26, 40)) + poly([[9, 164], [60, 164], [151, 140], [151, 191], [9, 191]]) + rot(-14, 90, 150, at(44, 158, 0.9, car(0, 0))) + [172, 182].map((y) => line([[20, y], [140, y - 10]], 1.6, PAPER)).join(""),
     c10_typhoon_wave: () => cardHatch(16, 110) + at(46, 46, 0.85, sun(0, 0)) + at(100, 172, 0.82, wave(0, 1).replace("translate(0 152)", "translate(0 0)")) + cwater(164) + at(26, 168, 0.62, person(0, "stand", { ground: 0 })),
     c11_glacier_crevasse: () => cardHatch(16, 84) + at(80, 40, 0.8, sun(0, 0)) + rect(9, 92, 142, 99, PAPER, 2.5) + poly([[58, 94], [102, 94], [94, 116], [104, 134], [90, 154], [94, 172], [80, 191], [74, 170], [64, 150], [70, 130], [56, 112]]) +

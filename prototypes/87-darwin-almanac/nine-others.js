@@ -2,7 +2,7 @@
 Object.assign(NINE_CASES, {
 
   p07_roof_sofa: {
-    place: "2012 年・快速道路引道",
+    place: "快速道路・引道",
     truth: [0, 0],
     upright: {
       prophecy: "停下來重綁一次，沙發不會跑掉。",

@@ -85,7 +85,7 @@
   const S = {
     "w02_head_firework:step1": () => night() + ground() + beers(40) + person(100, "stand") + person(136, "urge") + tube(196, G) + person(252, "stand") + person(298, "stand", { flip: true }),
     "w02_head_firework:step2": () => night() + ground() + person(34, "phone") + person(64, "phone") + person(94, "phone") + person(176, "stand") + tube(212, G) + person(268, "phone", { flip: true }) + person(298, "phone", { flip: true }) + person(328, "phone", { flip: true }),
-    "w02_head_firework:end": () => night(60) + spark(180, 56, 42, 16) + ground() + burst(180, 78, 30, 15, 11, PAPER) + person(180, "panic") + person(74, "panic") + person(110, "panic") + person(258, "panic") + person(296, "panic") + droppedPhone(228, G - 6, 70),
+    "w02_head_firework:end": () => night(60) + spark(180, 34, 40, 16) + ground() + burst(180, 80, 28, 15, 11, PAPER) + person(180, "panic") + tube(180, G - 63, 0.85) + person(74, "panic") + person(110, "panic") + person(258, "panic") + person(296, "panic") + droppedPhone(228, G - 6, 70),
 
     "w05_microwave_can:step1": () => office() + bench(196, 146, 44) + oven(268, G - 44) + can(220, G - 44) + person(130, "stand"),
     "w05_microwave_can:step2": () => office() + bench(196, 146, 44) + oven(250, G - 44, true) + ping(268, 56) + ping(296, 56) + person(130, "stand") + person(44, "stand"),

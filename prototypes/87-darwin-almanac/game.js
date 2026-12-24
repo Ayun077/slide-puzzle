@@ -527,7 +527,7 @@ function renderIntro() {
 // === 1. 主頁：抽塔羅開局 ===
 // 都市傳說沒有年份，英日文時改用翻譯過的分類名稱
 function yearText(c) {
-  return /\d/.test(c.year) || typeof I18N === "undefined" ? c.year : I18N.t("cat_legend");
+  return /\d|不詳/.test(c.year) || typeof I18N === "undefined" ? c.year : I18N.t("cat_legend");
 }
 
 // 畫面上用的案件資料（翻譯過的文字）

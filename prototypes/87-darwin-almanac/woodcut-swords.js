@@ -14,6 +14,8 @@
   const gun = (x, y, k = 1, a = 0, fill = RED) => at(x, y, k, rot(a, 0, 0, path("M-24 -7 L10 -7 L14 -3 L14 1 L20 18 L9 18 L4 4 L-24 2 Z", fill, 2.5) + path("M-2 4 Q-2 11 6 10", "none", 2) + line([[-20, -3], [6, -3]], 1.2, fill === INK ? PAPER : INK)));
   const boots = (x, gy = G) => [0, 15].map((d) => path(`M${x + d} ${gy} L${x + d} ${gy - 18} L${x + d + 7} ${gy - 18} L${x + d + 7} ${gy - 7} L${x + d + 13} ${gy - 5} L${x + d + 13} ${gy} Z`, INK, 1.2, PAPER)).join("");
   const tire = (x, gy = G, r = 13) => circ(x, gy - r, r) + ring(x, gy - r, r * 0.55) + circ(x, gy - r, r * 0.2, PAPER);
+  // 爆胎的那一輪：還裝在車上，底下壓扁
+  const flat = () => circ(243, G - 20, 21, INK, 3) + ring(243, G - 20, 22) + `<ellipse cx="243" cy="${G - 3}" rx="27" ry="6" fill="${INK}" stroke="${PAPER}" stroke-width="1.6"/>` + circ(243, G - 21, 11, PAPER, 2.5) + circ(243, G - 21, 3.5);
   const mower = (x, y, k = 1, a = 0) => at(x, y, k, rot(a, 0, 0, line([[18, -14], [52, -46], [62, -44]], 4) + path("M-30 -8 Q-28 -20 -14 -20 L16 -20 Q26 -18 28 -8 Z", RED, 2.5) + rect(-12, -32, 22, 12) + line([[-8, -36], [6, -36]], 4) + line([[-34, -4], [32, -4]], 3) + circ(-22, 0, 7, INK) + circ(22, 0, 7, INK) + ring(-22, 0, 3.4, 1.5) + ring(22, 0, 3.4, 1.5)));
   function hedge(x, w, top, gy = G) {
     let d = `M${x} ${gy} L${x} ${top + 8}`;
@@ -84,9 +86,9 @@ const leaner = (x, y, far = false) => {
     : path("M-38 -38 Q-34 -66 0 -68 Q34 -66 38 -38 Q28 -46 19 -38 Q10 -46 0 -38 Q-10 -46 -19 -38 Q-28 -46 -38 -38 Z", RED, 2.5) + line([[0, -66], [-19, -40]], 1.4) + line([[0, -66], [19, -40]], 1.4)));
   // 機車騎士：車頭朝右
   function moto(x, gy, k = 1, arms = "wide", lean = 0) {
-    const A = { loose: [[[-2, -52], [-10, -42], [0, -32]], [[-2, -50], [8, -42], [4, -30]]], grip: [[[-2, -52], [18, -40]], [[-2, -50], [16, -38]]], left: [[[-2, -52], [-26, -60]], [[-2, -50], [17, -38]]], wide: [[[-2, -52], [-28, -62]], [[-2, -52], [24, -62]]] }[arms];
+    const A = { loose: [[[-2, -52], [-10, -42], [0, -32]], [[-2, -50], [8, -42], [4, -30]]], grip: [[[-2, -52], [18, -40]], [[-2, -50], [16, -38]]], off: [[[-2, -51], [-22, -45], [-9, -32]]], left: [[[-2, -52], [-26, -60]], [[-2, -50], [17, -38]]], wide: [[[-2, -52], [-28, -62]], [[-2, -52], [24, -62]]] }[arms];
     return at(x, gy, k, rot(lean, 0, 0, circ(-25, -13, 13) + circ(27, -13, 13) + ring(-25, -13, 7) + ring(27, -13, 7) + path("M-32 -30 L-4 -28 L10 -34 L18 -26 L6 -12 L-14 -12 Z", RED, 2.5) + line([[27, -13], [15, -40], [22, -43]], 4) + line([[-25, -13], [-6, -16]], 4) +
-      line([[-8, -32], [-2, -52]], 10) + line([[-8, -32], [8, -24], [0, -10]], 6.5) + A.map((l) => line(l, 6)).join("") + circ(1, -62, 8.5) + line([[2, -63], [9, -62]], 3, PAPER)));
+      line([[-8, -32], [-2, -52]], 10) + line([[-8, -32], [8, -24], [0, -10]], 6.5) + (arms === "off" ? A.map((l) => line(l, 9.5, PAPER)).join("") : "") + A.map((l) => line(l, 6)).join("") + circ(1, -62, 8.5) + line([[2, -63], [9, -62]], 3, PAPER)));
   }
   const guard = (y = 112) => rect(8, y, W - 16, 7, PAPER, 2) + [30, 90, 150, 210, 270, 330].map((x) => rect(x, y + 7, 5, 16)).join("");
   const road = () => rect(8, G, W - 16, 12) + [20, 70, 120, 170, 220, 270, 320].map((x) => line([[x, 146], [x + 24, 146]], 2, PAPER)).join("");
@@ -99,13 +101,15 @@ const leaner = (x, y, far = false) => {
   const cloud = (x, y) => move("drift", path(`M${x} ${y} q4 -12 16 -8 q8 -10 18 0 q12 -2 12 8 Z`, PAPER, 2), x, y);
   const night = (x = 300) => skyHatch(8, 100) + moon(x, 38);
 
+  // 鋼架橋：火車從裡面過得去，上緣比站在車頂的人矮
+  const truss = (x1, k = 1, top = 32) => { const w = 9 * k, p = []; for (let x = x1; x > -40; x -= 46 * k) p.push(x); return p.map((x, i) => (i < p.length - 1 ? line([[x, G - 4], [x - 46 * k, top + 6]], 7 * k, PAPER) + line([[x, G - 4], [x - 46 * k, top + 6]], 3.6 * k) : "") + rect(x - w / 2, top, w, G - top, INK, 2, PAPER)).join("") + rect(-40, top - 7 * k, x1 + 40 + 8 * k, 14 * k, INK, 2, PAPER); };
   // 高架橋（朝左行駛，橋在左邊）
   const overpass = (x, low = 40, k = 1) => rect(x, 8, 34 * k, low - 8) + rect(x + 6 * k, low, 22 * k, G - low) + line([[x + 4, low - 8], [x + 30 * k, low - 8]], 1.8, PAPER);
 
   const S = {
-    "s01_gun_hammer:step1": () => night() + ground() + car(18) + person(138, "stand") + at(186, G - 8, 1, gun(0, -2, 0.9)) + tire(280, G, 15),
-    "s01_gun_hammer:step2": () => night(60) + ground() + person(150, "work") + tire(214, G, 24) + at(0, 0, 1, gun(182, 104, 0.95, 4)) + K.car(6),
-    "s01_gun_hammer:end": () => night(60) + ground() + tire(214, G, 24) + person(142, "panic") + burst(166, 96, 24, 12, 10, PAPER) + gun(190, 100, 0.9, 4) + K.car(6),
+    "s01_gun_hammer:step1": () => night() + ground() + at(190, G - 5, 1.9, car(0, 0)) + flat() + person(130, "stand") + at(164, G - 8, 1, gun(0, -2, 0.9)),
+    "s01_gun_hammer:step2": () => night(60) + ground() + at(190, G - 5, 1.9, car(0, 0)) + flat() + person(176, "work") + gun(214, 104, 0.95, 4),
+    "s01_gun_hammer:end": () => night(60) + ground() + at(190, G - 5, 1.9, car(0, 0)) + flat() + burst(178, 96, 26, 13, 10, PAPER) + person(160, "panic") + gun(212, 102, 0.9, 4),
 
     "s02_mower_hedge:step1": () => skyHatch() + sun(170, 36, 14) + ground() + house(22) + person(124, "stand") + mower(166, G - 7, 0.9) + hedge(238, 112, 82),
     "s02_mower_hedge:step2": () => skyHatch() + sun(60, 38, 16) + ground() + hedge(228, 124, 84) + person(112, "push") + person(196, "push", { flip: true }) + mower(154, 100, 0.9, -6),
@@ -128,8 +132,8 @@ const leaner = (x, y, far = false) => {
     "s06_saw_own_branch:end": () => skyHatch() + sun(322, 34, 13) + ground() + oak(true) + at(34, 40, 1, rot(16, 190, 72, bough().replace(/M88 62/, "M112 63").replace("L88 82 Z", "L112 81 Z"))) + person(206, "fly", { ground: 96 }) + chainsaw(162, 52, -40),
 
     "s09_train_surfing:step1": () => night(50) + K.stars([[96, -8], [132, 22], [176, -14], [214, 14], [150, -52], [226, -60], [94, -92], [190, -112], [262, -132], [120, -160]]) + rails() + train(110) + rect(206, 56, 12, 80, PAPER) + [66, 78, 90, 102, 114].map((y) => line([[207, y], [217, y]], 2.4)).join("") + line([[207, 56], [207, 134]], 2) + line([[217, 56], [217, 134]], 2) + mini(44, 138, 0.95, "phone") + mini(82, 138, 0.95, "stand"),
-    "s09_train_surfing:step2": () => night(300) + K.stars([[96, -8], [132, 22], [176, -14], [214, 14], [150, -52], [226, -60], [94, -92], [190, -112], [262, -132], [120, -160]]) + rails() + overpass(14, 34, 0.7) + train(116) + mini(190, 58, 0.72, "stand") + mini(268, 58, 0.72, "phone", { flip: true }) + swoosh([[206, 24, 26], [214, 34, 18], [136, 40, 20]]),
-    "s09_train_surfing:end": () => night(300) + K.stars([[96, -8], [132, 22], [176, -14], [214, 14], [150, -52], [226, -60], [94, -92], [190, -112], [262, -132], [120, -160]]) + rails() + train(60) + overpass(108, 40, 1) + burst(152, 34, 26, 13, 10, PAPER) + rot(80, 184, 34, mini(184, 56, 0.72, "fly")) + mini(282, 58, 0.72, "panic") + droppedPhone(222, 20, 30),
+    "s09_train_surfing:step2": () => night(300) + K.stars([[96, -8], [132, 22], [176, -14], [214, 14], [150, -52], [226, -60], [94, -92], [190, -112], [262, -132], [120, -160]]) + rails() + train(116) + truss(62, 0.72, 38) + mini(190, 58, 0.72, "stand") + mini(268, 58, 0.72, "phone", { flip: true }) + swoosh([[206, 24, 26], [214, 34, 18], [136, 40, 20]]),
+    "s09_train_surfing:end": () => night(300) + K.stars([[96, -8], [132, 22], [176, -14], [214, 14], [150, -52], [226, -60], [94, -92], [190, -112], [262, -132], [120, -160]]) + rails() + train(60) + truss(136, 1, 32) + burst(154, 32, 24, 13, 10, PAPER) + rot(80, 184, 34, mini(184, 56, 0.72, "fly")) + mini(282, 58, 0.72, "panic") + droppedPhone(222, 20, 30),
 
     "s10_woodchipper_bar:step1": () => skyHatch() + pines([300, 322, 342], G, 40) + ground() + chipper() + log(190, 90, 8) + person(104, "stand") + person(44, "urge"),
     "s10_woodchipper_bar:step2": () => skyHatch() + pines([320, 342], G, 40) + ground() + chipper() + log(200, 92, 8) + person(112, "stand") + person(44, "urge"),
@@ -144,7 +148,7 @@ const leaner = (x, y, far = false) => {
     "s13_umbrella_jump:end": () => dorm() + rotPerson(186, 92, 24, "panic") + umbrella(204, 76, 0.85, true) + [[150, 40], [166, 30], [182, 38]].map(([x, y]) => line([[x, y - 14], [x, y + 8]], 2)).join("") + [262, 296, 328].map((x) => person(x, "panic")).join(""),
 
     "s14_nohands_moto:step1": () => skyHatch(8, 60) + hills() + guard() + road() + moto(86, G, 0.95, "grip") + moto(232, G, 1.05, "grip"),
-    "s14_nohands_moto:step2": () => skyHatch(8, 60) + hills() + guard() + road() + moto(76, G, 0.95, "grip") + moto(234, G, 1.1, "loose") + swoosh([[134, 80, 34], [146, 92, 22], [138, 104, 30]]),
+    "s14_nohands_moto:step2": () => skyHatch(8, 60) + hills() + guard() + road() + moto(76, G, 0.95, "grip") + moto(234, G, 1.1, "off") + swoosh([[134, 80, 34], [146, 92, 22], [138, 104, 30]]),
     "s14_nohands_moto:end": () => skyHatch(8, 60) + hills() + guard() + road() + moto(64, G, 0.95, "grip") + burst(250, 108, 34, 17, 12, PAPER) + at(214, 128, 0.95, rot(-34, 0, 0, circ(-25, -13, 13) + circ(27, -13, 13) + ring(-25, -13, 7) + ring(27, -13, 7) + path("M-32 -30 L-4 -28 L10 -34 L18 -26 L6 -12 L-14 -12 Z", RED, 2.5) + line([[27, -13], [15, -40], [22, -43]], 4))) + rot(64, 296, 56, person(296, "fly", { ground: 84 })),
 
     "s17_centrifuge_lid:step1": () => lab() + spin(190) + swoosh([[142, 88, -14], [140, 100, -20], [240, 88, 14], [242, 100, 20]]) + person(94, "stand") + person(294, "urge", { flip: true }),
