@@ -1123,6 +1123,7 @@ function renderNineChoices(step, face) {
     btn.addEventListener("click", () => pickNine(opt.i, btn));
     dom.choiceList.appendChild(btn);
   });
+  if (face !== "upright") Run.paintChoices(dom.choiceList);
 }
 
 function pickNine(optionIndex, btn) {

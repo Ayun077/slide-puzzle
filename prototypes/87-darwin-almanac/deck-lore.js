@@ -41,15 +41,15 @@ const Lore = (function () {
     dom.drawPrompt.textContent = "掉出來一張";
   }
 
-  // ---- 一張紙條：牌底、旅程的結尾共用 ----
+  // ---- 拿起來看的一張牌：牌底、旅程的結尾共用。不要做成彈窗（變暗、方框、叉叉、大按鈕） ----
   const slip = document.createElement("div");
   slip.className = "slip-veil hidden";
   document.querySelector(".dossier-shell").appendChild(slip);
   const closeSlip = () => slip.classList.add("hidden");
   function openSlip({ art, title, text, action, go }) {
-    slip.innerHTML = `<div class="slip" role="dialog" aria-modal="true" aria-label="${title}"><button type="button" class="slip-x" aria-label="關閉">✕</button>${art ? `<span class="slip-art">${art}</span>` : ""}<h2>${title}</h2><p>${text}</p>${action ? `<button type="button" class="primary-btn">${action}</button>` : ""}</div>`;
+    slip.innerHTML = `<div class="slip" role="dialog" aria-modal="true" aria-label="${title}"><div class="slip-card"><h2>${title}</h2><span class="slip-art">${art}</span><p>${text}</p></div>${action ? `<button type="button" class="ticket"><span>${action}</span><i>→</i></button>` : ""}<button type="button" class="slip-x">放回去</button></div>`;
     slip.querySelector(".slip-x").addEventListener("click", closeSlip);
-    if (action) slip.querySelector(".primary-btn").addEventListener("click", () => { closeSlip(); SoundFX.playClick(); go(); });
+    if (action) slip.querySelector(".ticket").addEventListener("click", () => { closeSlip(); SoundFX.playClick(); go(); });
     slip.classList.remove("hidden");
     slip.querySelector(".slip-x").focus({ preventScroll: true });
   }
