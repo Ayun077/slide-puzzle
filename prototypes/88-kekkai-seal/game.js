@@ -1296,6 +1296,15 @@
     spiritPowerEl.innerHTML = flames.join('');
   }
 
+  /** 妖怪圖用到才抓（100 隻全抓要 16MB，手機開場會卡）；這裡先抓下一關的，現身時才不會空白 */
+  function preloadYokai(lvl) {
+    if (!lvl) return;
+    Solver.yokaiViews(lvl).forEach((v) => {
+      const y = YOKAI_BY_ID[v.yokai.id];
+      if (y && y.img) new Image().src = y.img;
+    });
+  }
+
   /** mode：false＝章節關、true＝每日急件、'endless'＝無盡委託 */
   function loadLevel(idx, mode = false) {
     closeAllModals();
@@ -2917,12 +2926,12 @@
 
     const yBox = document.getElementById('ruleIconYokai');
     if (yBox) {
-      yBox.innerHTML = `<img src="assets/chochin.png" alt="妖怪" style="width:28px;height:28px;object-fit:contain;" />`;
+      yBox.innerHTML = `<img loading="lazy" src="assets/chochin.png" alt="妖怪" style="width:28px;height:28px;object-fit:contain;" />`;
     }
 
     const cBox = document.getElementById('ruleIconCat');
     if (cBox) {
-      cBox.innerHTML = '<img src="assets/sumimaru.png" alt="墨丸" style="width:28px;height:28px;object-fit:contain;" />';
+      cBox.innerHTML = '<img loading="lazy" src="assets/sumimaru.png" alt="墨丸" style="width:28px;height:28px;object-fit:contain;" />';
     }
 
     const tBox = document.getElementById('ruleIconTorii');
@@ -4303,6 +4312,7 @@
   // Non-blocking Victory Sequence + Magatama Rewards
   function triggerVictory() {
     isWon = true;
+    if (!currentMode()) preloadYokai(LEVELS[currentLevelIdx + 1]);
     clearBoardDraft(true);
     triggerHaptic([18, 35, 28]);
     if (Platform) {
@@ -11005,11 +11015,6 @@
   initAmbientCanvas();
   initSumimaruEyes();
   initHomeCatRoam();
-  if (typeof YOKAI_CATALOG !== 'undefined') {
-    setTimeout(() => {
-      YOKAI_CATALOG.forEach((y) => { if (y.img) { const im = new Image(); im.src = y.img; } });
-    }, 450);
-  }
   loadLevel(0);
   hideYokaiAppear();
   checkDailyPawSave();
