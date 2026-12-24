@@ -133,6 +133,9 @@ static func a_target(level_no: int) -> float:
 ## 2026-11-27 開發者試玩：「65 關很簡單、70 關難度剛好」→ 第 65 關（小頭目，倒數秒數跟第 70 關一樣）目標調到接近第 70 關
 ## 2026-11-27 開發者：「第 20 關過難」（轉向箭頭第一次出現＋頭目變色方塊＋60 塊，聰明玩家 31%）→ 目標調到 60%
 const A_SMART_OVERRIDE := {20: 0.60, 65: 0.30}
+## 連隨手玩（有同色就點）的人也要過得去的關：挑關時一併看貪婪玩家過關率
+## 2026-12-24 開發者：「調第 6 關」→ 聰明玩家 82% 看起來剛好，隨手玩卻只有 1.4%（第 5 關 51%、第 7 關 76%），新玩家會在這裡突然卡死
+const A_GREEDY_OVERRIDE := {6: 0.55}
 ## 沒改目標、但候選太難／太簡單的關多試幾個種子
 const A_MORE_SEEDS := [51, 71, 72, 74, 77, 79]  # 2026-12-01 改版重產後偏離目標的關（船錨太簡單；重力區雪山、帳篷、營火、雪人、登山背包太難）多試種子
 
@@ -231,7 +234,7 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 	var feats := a_features(level_no)
 	for tangle in [0.5, 1.5, 2.5, 3.0]:
 		for mb in [3, 4]:
-			for k in (20 * maxi(1, more_seeds / 3) if more_seeds > 0 or A_SMART_OVERRIDE.has(level_no) or level_no in A_MORE_SEEDS else 5):  # 有指定目標的關多試幾個種子（前 5 個種子不變）
+			for k in (20 * maxi(1, more_seeds / 3) if more_seeds > 0 or A_SMART_OVERRIDE.has(level_no) or A_GREEDY_OVERRIDE.has(level_no) or level_no in A_MORE_SEEDS else 5):  # 有指定目標的關多試幾個種子（前 5 個種子不變）
 				var seed_value: int = 700000 + level_no * 10000 + int(tangle * 10) * 100 + mb * 10 + k
 				var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
 				if d.is_empty():
@@ -258,7 +261,14 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 				s2.setup(d)
 				if not s2.replay_ok(d["solution"]):
 					continue
-				var diff := absf(smart_rate(d, level_no, A_SMART_QUICK, seed_value) - target)
+				var greedy_diff := 0.0
+				if A_GREEDY_OVERRIDE.has(level_no):
+					greedy_diff = absf(s2.greedy_win_rate(A_QUICK_RUNS, seed_value) - float(A_GREEDY_OVERRIDE[level_no]))
+					if greedy_diff > 0.15:  # 貪婪玩家算得快，先篩掉差太多的，不必再跑慢的聰明玩家
+						continue
+				# 指定貪婪目標的關剩不多，直接用寫進關卡檔的同一把尺（300 次、種子 11），免得挑到的跟最後量到的差太多
+				var both := A_GREEDY_OVERRIDE.has(level_no)
+				var diff := absf(smart_rate(d, level_no, A_SMART_RUNS if both else A_SMART_QUICK, 11 if both else seed_value) - target) + greedy_diff
 				if diff < best_diff:
 					# 2026-12-16：_finish_a 會用同樣的上限重解一次，解不出來的候選直接跳過（不然整關產生失敗）
 					var s3 := ASolver.new()
