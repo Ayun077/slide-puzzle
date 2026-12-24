@@ -1295,7 +1295,7 @@ function undoStep() {
 }
 
 // 結局的結語：同一案固定同一句，正式得主平均輪流；都市傳說和活下來的人只用「他進化成功了」（其他句都在說當事人過世）
-const CLOSING_COUNT = 11;
+const CLOSING_COUNT = 15;
 const CLOSING_EVOLVED = 3;
 function closingLine(ending) {
   let n = CLOSING_EVOLVED;
