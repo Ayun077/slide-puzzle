@@ -3,7 +3,7 @@
  */
 const SoundFX = (() => {
   const BGM_MAP = {
-    home: "./assets/audio/bgm_01.mp3",   // 介紹頁 / 主頁抽塔羅 / 3×4 牌冊
+    home: "./assets/audio/bgm_01.mp3?v=2",   // 介紹頁 / 主頁抽塔羅 / 3×4 牌冊
     play: "./assets/audio/bgm_02.mp3",   // 事件決策中
     ending: "./assets/audio/bgm_03.mp3", // 結案證書與歷史檔案揭曉
   };
