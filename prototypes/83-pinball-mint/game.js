@@ -13726,7 +13726,37 @@
     ctx.fillText(pp.text, x, pp.y + 1);
     ctx.restore();
   }
+  // 單機的飄字：同時最多 POP_MAX 個。只管畫面，錢在別處算
+  const POP_MAX = 6;
+  function popRoom() { // 滿了先拿掉最舊的小加分，再拿一般提示，倍率最後
+    const free = q => !q.hold && q.life <= 40;
+    while (run.popups.filter(q => !q.hold).length >= POP_MAX) {
+      let i = run.popups.findIndex(q => free(q) && q.key);
+      if (i < 0) i = run.popups.findIndex(q => free(q) && !/[x×]\d/.test(q.text));
+      if (i < 0) i = run.popups.findIndex(free);
+      if (i < 0) return;
+      run.popups.splice(i, 1);
+    }
+  }
+  function addSoloPopup(x, y, text, color) {
+    const t = String(text);
+    if (/^\+\d+$/.test(t) || /^\d+\D+!!$/.test(t) || /^(連動!|RELAY!)/.test(t)) return; // 普通加值零件會亮、連擊數上面有牌子、連動繩子會亮
+    // 同一種加分：還在畫面上就往上加，不另外冒一個
+    const gain = t.match(/^(.*\+\$?)(\d+)(?: \+\d+| ★)?$/);
+    const pp = { x, y: y - 24, vx: 0, text: t, color, life: 40 };
+    if (gain) {
+      pp.key = gain[1] + color; pp.sum = +gain[2]; pp.y0 = pp.y;
+      const old = run.popups.find(q => q.key === pp.key && !q.landed);
+      if (old) { old.sum += pp.sum; old.text = gain[1] + old.sum; old.life = 40; old.y = old.y0; return; }
+    } else run.popups = run.popups.filter(q => q.hold || q.text !== t);
+    popRoom();
+    // 跟別的字太近就往上挪一行；落袋口附近的會自己疊在大數字上面，不挪
+    for (let k = 0; k < 6 && pp.y > 110 && pp.y < H - 240 && run.popups.some(q => !q.hold && Math.abs(q.x - x) < 96 && Math.abs(q.y - pp.y) < 19); k++) pp.y -= 20;
+    pp.y0 = pp.y;
+    run.popups.push(pp);
+  }
   function addPopup(x, y, text, color) {
+    if (!run.vs) { addSoloPopup(x, y, text, color); return; }
     run.popups.push({
       x, y: y - 24,
       vx: (Math.random() - 0.5) * 18,
@@ -20212,7 +20242,7 @@
     c.save();
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     run.balls.forEach(b => {
-      if (!b.inPlay || (b.chainN || 0) < 3) return;
+      if (!b.inPlay || (b.chainN || 0) < 5) return;
       c.font = `900 ${Math.min(22, 12 + b.chainN)}px "Noto Serif TC", serif`;
       c.lineWidth = 3.5; c.strokeStyle = '#fbf5e6'; c.fillStyle = '#a82b24';
       const tx = `${b.chainN}${L('連鎖', '連鎖', ' chain')}`;
@@ -20266,9 +20296,50 @@
       if (run.reach <= 0.02) { run.reachStep = 0; run.reachBeatT = 0; }
     }
   }
+  // 單機大當：底圖換成鮮豔版（同一張自己疊自己，飽和度和對比一起往上），不壓暗
+  const vividCache = new WeakMap();
+  function vividBoard(cv) {
+    let o = vividCache.get(cv);
+    if (o) return o;
+    o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height;
+    const g = o.getContext('2d');
+    g.drawImage(cv, 0, 0);
+    const px = document.createElement('canvas'); px.width = px.height = 8;
+    const q = px.getContext('2d'); q.drawImage(cv, 0, 0, 8, 8);
+    const d = q.getImageData(2, 2, 4, 4).data;
+    let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+    g.globalCompositeOperation = sum / 16 < 110 ? 'screen' : 'overlay'; // 深色盤面疊 overlay 會更暗
+    g.globalAlpha = 0.5; g.drawImage(cv, 0, 0);
+    g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.4; g.fillStyle = '#ff2a00'; g.fillRect(0, 0, o.width, o.height);
+    g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(cv, 0, 0);
+    vividCache.set(cv, o);
+    return o;
+  }
+  const vivid = { run: null, k: 0, at: 0 };
+  function drawVividBoard(c, board, x) {
+    const now = performance.now(), dt = Math.min(0.05, (now - vivid.at) / 1000);
+    vivid.at = now;
+    if (vivid.run !== run) { vivid.run = run; vivid.k = 0; }
+    const want = (run.landSums || []).some(s => s.tier === 3 && s.age < 1.6) ? 1 : run.reach || 0;
+    vivid.k += (want - vivid.k) * Math.min(1, dt * (want > vivid.k ? 9 : 2.6));
+    if (vivid.k <= 0.02) return;
+    c.save(); c.globalAlpha = Math.min(1, vivid.k); c.drawImage(vividBoard(board), x, 0); c.restore();
+  }
+
   function drawReachFx(c) {
     const r = run && run.reach;
     if (!r || r <= 0.03) return;
+    if (!run.vs) { // 兩側燈跑馬
+      const step = Math.floor(performance.now() / 65);
+      c.save(); c.globalAlpha = r; c.strokeStyle = '#5c3419'; c.lineWidth = 1.6;
+      for (let i = 0; i < 12; i++) [34, CHUTE_X - 12].forEach(x => {
+        const lit = (i + step) % 3 === 0;
+        c.fillStyle = lit ? '#ffe25c' : '#fff6dc';
+        c.beginPath(); c.arc(x, 115 + i * 48, lit ? 6.5 : 4, 0, Math.PI * 2); c.fill(); c.stroke();
+      });
+      c.restore();
+      return;
+    }
     const now = performance.now();
     const pulse = 0.5 + 0.5 * Math.sin(now * 0.024);
     c.save();
@@ -20487,12 +20558,13 @@
       const half = run.balls.some(b => b.inPlay && b.linkHit && (b.linkHit[p.id] || b.linkHit[q.id]) && !(b.linkDone || {})[key]);
       const hot = Math.max(f, half ? 0.45 + 0.3 * Math.sin(performance.now() * 0.02) : 0);
       drawRope(c, p, q, hot, false);
+      if (f > 0) fl[key] = Math.max(0, f - 0.03);
+      if (!run.vs && !(run.lesson && run.lesson.id === 'link')) continue; // 單機平常只畫繩子，教學那局才掛牌
       const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
       c.fillStyle = hot > 0.05 ? '#fde047' : '#fff8ea'; c.strokeStyle = INK; c.lineWidth = 1.5;
       c.beginPath(); c.roundRect(mx - 19, my - 9, 38, 18, 3); c.fill(); c.stroke();
       c.fillStyle = '#a82b24'; c.font = canvasFont(900, 11); c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(L('連動', '連動', 'LINK'), mx, my + 1);
-      if (f > 0) fl[key] = Math.max(0, f - 0.03);
     }
     c.restore();
   }
@@ -21696,10 +21768,12 @@
     if (run.shake > 0 && save.settings.shake !== false) ctx.translate((Math.random() - 0.5) * run.shake, (Math.random() - 0.5) * run.shake);
     if (run.nudgeKickX) ctx.translate(run.nudgeKickX, 0);
 
-    ctx.drawImage(getStageBackboardCanvas(run.stage, th), W - canvas.width, 0);
+    const board = getStageBackboardCanvas(run.stage, th);
+    ctx.drawImage(board, W - canvas.width, 0);
     ctx.save();
     tracePlayfieldArch(ctx);
     ctx.clip();
+    if (!run.vs) drawVividBoard(ctx, board, W - canvas.width);
     drawStageAtmosphere(ctx, run.stage, th);
     drawRegionalGimmicks(ctx, run);
 
