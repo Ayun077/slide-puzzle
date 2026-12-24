@@ -1456,10 +1456,12 @@
       }
       return;
     }
+    if (window.CG_LOAD) await window.CG_LOAD; // index.html 只在 CrazyGames 上才載 SDK，載到再接著做
     if (!window.CrazyGames || !window.CrazyGames.SDK) return;
     try {
       await window.CrazyGames.SDK.init();
       cgReady = true;
+      if (cgPlaying && window.CrazyGames.SDK.game) window.CrazyGames.SDK.game.gameplayStart(); // SDK 到之前就開打了，補報一次
       const env = window.CrazyGames.SDK.environment;
       if (env && env !== 'disabled') {
         cgAdsAvailable = true;
@@ -5610,7 +5612,8 @@
     return charmUrl[id] ? `<img class="charm-ico" src="${charmUrl[id]}" alt="">` : '';
   }
   // 圖上的字是線上字型，載好之前畫的先作廢，下次用到再重畫
-  if (document.fonts && document.fonts.load) document.fonts.load('900 20px "Noto Serif TC"', '福兩特等收租免千開玉奪+1').then(() => { [charmCv, charmUrl].forEach(o => Object.keys(o).forEach(k => delete o[k])); }).catch(() => {});
+  // 圖上的字只畫一次：先把用到的字載好（字型 CSS 不擋畫面，要等它到了才載得到）
+  if (document.fonts && document.fonts.load) Promise.resolve(window.SHOWA_FONTS).then(() => document.fonts.load('900 20px "Noto Serif TC"', '福兩特等收租免千開玉奪+1守七籤賽錢封日週御')).then(() => { [charmCv, charmUrl].forEach(o => Object.keys(o).forEach(k => delete o[k])); }).catch(() => {});
   function drawRelicIcon(c, id, x, y, r) {
     const s = r * 2.15;
     c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(charmArt(id, false), x - s / 2, y - s / 2, s, s); c.restore();
@@ -7282,8 +7285,12 @@
     return svg;
   }
 
-  function applyLocale() {
+  function applyLang() {
     document.documentElement.dataset.lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    document.title = L('昭和遊技場 — 昭和レトロ彈珠台', '昭和遊技場 — 昭和レトロのピンボール', 'Showa Parlor — Retro Japanese Pinball');
+  }
+  function applyLocale() {
+    applyLang();
     const sb = document.querySelector('.strip-back');
     if (sb) sb.textContent = L('‹ 返回大廳', '‹ ロビーへ戻る', '‹ Lobby');
     stripMark.textContent = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR');
@@ -7296,7 +7303,6 @@
     if (kobanLbl) kobanLbl.textContent = L('御用金', '御用金', 'KOBAN');
     const kobanBx = document.getElementById('kobanBox');
     if (kobanBx) kobanBx.title = L('持有御用金，點一下換金錠', '所持御用金。タップで金塊に両替', 'Koban. Tap to trade for ingots');
-    document.title = L('昭和遊技場 — 昭和レトロ彈珠台', '昭和遊技場 — 昭和レトロのピンボール', 'Showa Parlor — Retro Japanese Pinball');
     if (editNameBtn) editNameBtn.title = L('我的名札', '自分の名札', 'My plate');
     const loadMid = document.querySelector('.loadout-mid');
     if (loadMid && loadMid.childNodes.length >= 2) loadMid.childNodes[0].textContent = L('珠：', '玉：', 'Ball: ');
@@ -7428,11 +7434,18 @@
       if (el.animate && !el.classList.contains('sub-filter-bar')) el.animate([{ transform: 'translateY(-9px)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'cubic-bezier(.2,.8,.3,1)' });
     });
   }
+  // 進店後跳的客人、新功能卡：暖簾還沒拉完就再等一下
+  function hubHello() {
+    if (run || titleUp || hubView.classList.contains('hidden')) return;
+    if (norenBusy) { setTimeout(hubHello, 200); return; }
+    patronFinale(() => { if (!run) featureAnnounce(); });
+  }
   function renderHub() {
+    if (titleUp && !hubEarly) { hubStale = true; return; } // 還在店門口：先別畫，免得拖慢開場（見 warmShop）
     Promise.resolve().then(hubEnter); // 內容畫完、上螢幕之前才起步，不會先閃一格
     featureMigrate();
     tourMigrate();
-    setTimeout(() => { if (!run && !titleUp && !norenBusy && !hubView.classList.contains('hidden')) patronFinale(() => { if (!run) featureAnnounce(); }); }, 700);
+    setTimeout(hubHello, 700);
     stopParlorDemo();
     ensureDailyFresh();
     if (previewRecordId && musicModal.classList.contains('hidden')) {
@@ -12009,6 +12022,20 @@
     im.onload = () => { im.ready = true; }; im.src = woodTexture('light');
     return p;
   }
+  // 趁玩家還在店門口、還沒點燈：先一點一點轉好圖示，再把主頁畫好。點得比這快，就留到暖簾後面才畫
+  let hubStale = true, hubEarly = false; // hubStale：主頁還沒畫，或畫好之後資料又變了
+  function warmShop(idle) {
+    const ids = Object.keys(UI_ICONS).filter(id => !(id in uiIconUrl) && !/^art_|_[ab]$/.test(id));
+    const soon = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 16 }) : fn => setTimeout(fn, 16);
+    const one = () => {
+      if (!titleUp) return;
+      if (ids.length) { const t = performance.now(); while (ids.length && performance.now() - t < 10) uiIcon(ids.shift()); soon(one); return; }
+      if (!idle()) return;
+      hubEarly = true;
+      try { hubStale = false; renderHub(); } finally { hubEarly = false; }
+    };
+    if (document.readyState === 'complete') soon(one); else window.addEventListener('load', () => soon(one), { once: true });
+  }
   function openTitle(next) {
     const el = document.getElementById('titleScreen'), cv = document.getElementById('titleCv');
     // 從 Google 登入導回來的人已經在玩了，不再擋一次
@@ -12028,7 +12055,8 @@
     };
     el.classList.remove('hidden');
     paint(0);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (titleUp && !t0) paint(0); });
+    if (document.fonts && document.fonts.ready) Promise.resolve(window.SHOWA_FONTS).then(() => document.fonts.load(canvasFont(900, 45), '昭和遊技場 SHOWA PARLOR')).then(() => { if (titleUp && !t0) paint(0); }).catch(() => {});
+    warmShop(() => !t0);
     const resize = () => { if (titleUp && !t0) paint(0); };
     window.addEventListener('resize', resize);
     const leave = () => {
@@ -23675,7 +23703,8 @@
   if (FULL_TEST) fillFullSave();
   if (/[?&]tour=1(&|$)/.test(location.search || '')) save.tours = []; // 測試：遮罩導覽全部重播
   initBgmSource();
-  renderHub();
+  applyLang();
+  syncContextBgm();
   syncBgmLoop();
   if (saveTamperFlag) {
     persist();
@@ -23684,6 +23713,7 @@
   // 第一次開遊戲：先把序章播完（交代清楚為什麼要打），玩家點完才進第一關與場上導覽。
   // 以前是先開第一關再疊上序章，導覽和劇情會互相蓋住，開場像是莫名其妙跳出一個人。
   openTitle(() => {
+  if (save.tutorialDone || hubStale) renderHub(); // 第一次玩的人也要畫過一次，按鈕的字和圖示都在這裡放上去
   if (!save.tutorialDone) {
     const beginFirstStage = () => norenWipe(() => startStage(0, 'campaign', true), true);
     if (!(save.storySeen && save.storySeen.prologue)) {
@@ -23701,7 +23731,7 @@
     } else {
       beginFirstStage();
     }
-  } else if (!run) renderHub(); // 開場時先壓著的簽到、新功能卡，進店後再跳
+  }
   });
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
