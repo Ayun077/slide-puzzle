@@ -3177,22 +3177,6 @@ body { --thread: var(--vermilion); }
   display: grid;
   place-items: center;
 }
-.home-settings {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 20;
-  min-width: 168px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--bg-modal);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-}
-.home-settings.hidden { display: none; }
 .home-settings-row {
   display: flex;
   align-items: center;
@@ -5716,14 +5700,6 @@ html[data-lang="ja"] .hang-tag-txt { font-size: 11px; letter-spacing: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .home-top .top-actions .hang-tag { animation: none; } }
 
-/* 設定小面板：金邊漆盒 */
-.home-settings {
-  border-radius: 6px;
-  border: 1.5px solid #c79e63;
-  background: linear-gradient(180deg, #2c1f15, #1b130d);
-  box-shadow: inset 0 0 0 3px #1a110b, inset 0 0 0 4px rgba(240, 201, 122, 0.28), 0 10px 24px rgba(0, 0, 0, 0.6);
-  color: #e9d8b6;
-}
 .home-settings-row span { font-family: var(--font-serif); color: #f0c97a; }
 
 /* =========================================================
@@ -7863,14 +7839,15 @@ html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing:
 /* =========================================================
    2026-12-14：明亮線稿——御朱印帳、法則、設定；線條跟夜色線稿同一套，底換成亮木頭與亮和紙
    ========================================================= */
-.stamp-card, .rules-card, .home-settings, .stage-audio-pop {
+.stamp-card, .rules-card, .settings-card, .stage-audio-pop {
   --inkk: #17100d;
   --lt-ink2: #55432f;
   --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
 }
-#stampOverlay, #rulesOverlay { padding: 8px; }
+#stampOverlay, #rulesOverlay, #settingsOverlay { padding: 8px; }
 #stampOverlay .stamp-card,
-#rulesOverlay .rules-card {
+#rulesOverlay .rules-card,
+#settingsOverlay .settings-card {
   border: 13px solid transparent;
   border-image: url(assets/ink/frame_lt_calm.webp) 30 / 13px stretch;
   border-radius: 0;
@@ -7878,17 +7855,21 @@ html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing:
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
 }
 #stampOverlay .modal-header,
-#rulesOverlay .modal-header { border: 0; border-radius: 0; background: #8c5f37 url(assets/ink/plank_lt_calm.webp) 50% 50% / 100% 100%; box-shadow: none; }
+#rulesOverlay .modal-header,
+#settingsOverlay .modal-header { border: 0; border-radius: 0; background: #8c5f37 url(assets/ink/plank_lt_calm.webp) 50% 50% / 100% 100%; box-shadow: none; }
 #stampOverlay .modal-header::after,
-#rulesOverlay .modal-header::after { display: none; }
+#rulesOverlay .modal-header::after,
+#settingsOverlay .modal-header::after { display: none; }
 #stampOverlay .modal-header h2,
-#rulesOverlay .modal-header h2 { font-family: var(--hand); font-size: 21px; font-weight: 700; color: #faf1d8; text-shadow: none; }
+#rulesOverlay .modal-header h2,
+#settingsOverlay .modal-header h2 { font-family: var(--hand); font-size: 21px; font-weight: 700; color: #faf1d8; text-shadow: none; }
 #stampOverlay .modal-header h2 small { color: #f0dfb8; }
 #stampOverlay .modal-header h2::before { border: 2px solid var(--inkk); border-radius: 0; background: #c83c32; box-shadow: none; font-family: var(--hand); transform: rotate(-4deg); }
 
 /* 線框：關閉鈕、按鈕、紙牌 */
 #stampOverlay .seal-close,
-#rulesOverlay .seal-close {
+#rulesOverlay .seal-close,
+#settingsOverlay .seal-close {
   border: 5px solid transparent !important;
   border-image: url(assets/ink/line.webp) 20 / 5px stretch !important;
   border-radius: 0 !important;
@@ -7902,7 +7883,7 @@ html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing:
 #rulesOverlay .rule-hero,
 #rulesOverlay .rule-item,
 #rulesOverlay .rules-actions > button,
-.home-settings,
+.settings-sheet,
 .stage-audio-pop,
 .home-settings-row .text-pill-btn {
   border: 5px solid transparent !important;
@@ -7966,12 +7947,12 @@ html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing:
 #rulesOverlay .rules-actions .secondary-btn { background-color: #faf1d8; color: var(--inkk); }
 #rulesOverlay .rules-actions .primary-btn { background: #c83c32 padding-box !important; color: #fff6e6; }
 
-/* 設定（主頁與盤面的小面板） */
-.home-settings,
+/* 設定（主頁彈窗的紙片與盤面的小面板） */
+.settings-sheet,
 .stage-audio-pop { padding: 10px 12px; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: #17100d; }
-.home-settings .home-settings-row span,
+.settings-sheet .home-settings-row span,
 .stage-audio-pop .home-settings-row span { color: #17100d; font-family: "LXGW WenKai TC", "DFKai-SB", var(--font-serif); font-size: 15px; font-weight: 700; }
-.home-settings .home-settings-row .vol-val,
+.settings-sheet .home-settings-row .vol-val,
 .stage-audio-pop .home-settings-row .vol-val { color: #55432f; font-size: 12.5px; }
 .home-settings-row .text-pill-btn,
 .stage-audio-pop .text-pill-btn { min-height: 38px; background-color: #8c5f37 !important; color: #faf1d8 !important; font-weight: 700; }
@@ -7984,11 +7965,26 @@ html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing:
 #rulesOverlay .rules-yokai-note { margin: 6px 0 4px; padding: 9px 11px; }
 #stampOverlay .ledger-month { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 #stampOverlay .ledger-note { white-space: nowrap; font-size: 10.5px; letter-spacing: -0.02em; }
-.home-settings { min-width: 196px; }
+#settingsOverlay .settings-card { max-width: 350px; height: auto; }
+.settings-body { display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow-y: auto; }
+.settings-sheet { padding: 3px 12px; }
+.settings-sheet .home-settings-row { min-height: 52px; }
+.settings-sheet .home-settings-row + .home-settings-row { border-top: 1.5px dashed rgba(23, 16, 13, 0.3); }
+.settings-sheet .home-settings-row span { font-size: 16px; }
+.settings-sheet .text-pill-btn { min-width: 84px; min-height: 42px; font-size: 14px; }
+.settings-sheet .name-input-wrap { gap: 8px; }
+.settings-sheet .name-input { width: 80px; min-height: 40px; font-size: 16px; }
+.settings-sheet .vol-row { gap: 12px; }
+@media (max-height: 640px) { .settings-sheet .home-settings-row { min-height: 44px; } .settings-sheet .text-pill-btn { min-height: 40px; } }
+/* 音量：粗墨線當軌道，朱紅方印當把手 */
+.settings-sheet .vol-slider { -webkit-appearance: none; appearance: none; flex: 1; width: auto; min-width: 0; height: 40px; margin: 0; background: linear-gradient(#17100d, #17100d) 50% 50% / 100% 4px no-repeat; }
+.settings-sheet .vol-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 26px; border: 3px solid #17100d; border-radius: 0; background: #c83c32; transform: rotate(-3deg); }
+.settings-sheet .vol-slider::-moz-range-thumb { width: 16px; height: 20px; border: 3px solid #17100d; border-radius: 0; background: #c83c32; transform: rotate(-3deg); }
 .home-settings-row > span:first-child { white-space: nowrap; }
 .home-top .top-actions { z-index: 30; }
 html[data-lang="en"] #stampOverlay .modal-header h2,
-html[data-lang="en"] #rulesOverlay .modal-header h2 { font-size: 19px; letter-spacing: 0.02em; white-space: nowrap; }
+html[data-lang="en"] #rulesOverlay .modal-header h2,
+html[data-lang="en"] #settingsOverlay .modal-header h2 { font-size: 19px; letter-spacing: 0.02em; white-space: nowrap; }
 html[data-lang="en"] #stampOverlay .stamp-go-btn { font-size: 16px; letter-spacing: 0; }
 html[data-lang="en"] #stampOverlay .ledger-month .month-head { width: 100%; font-size: 8px; letter-spacing: -0.03em; text-align: center; overflow: hidden; }
 html[data-lang="en"] #stampOverlay .ledger-note { white-space: normal; }

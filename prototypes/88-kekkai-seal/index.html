@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=169" />
+  <link rel="stylesheet" href="style.css?v=170" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -69,17 +69,7 @@
       </div>
       <div class="top-actions">
         <button class="icon-btn text-pill-btn home-rules-btn hang-tag" id="homeRulesBtn" type="button" title="法則" aria-label="法則"><span class="hang-tag-txt">法則</span></button>
-        <button class="icon-btn text-pill-btn home-gear-btn hang-tag" id="homeGearBtn" type="button" title="設定" aria-label="設定" aria-expanded="false"><span class="hang-tag-txt">設定</span></button>
-        <div class="home-settings hidden" id="homeSettings">
-          <div class="home-settings-row"><span>語言</span><button class="icon-btn text-pill-btn" id="homeLangBtn" type="button">EN</button></div>
-          <div class="home-settings-row name-row"><span>墨丸稱呼</span><div class="name-input-wrap"><input class="name-input" id="playerNameInput" type="text" maxlength="6" placeholder="主人" aria-label="墨丸對你的稱呼" /><button class="icon-btn text-pill-btn" id="savePlayerNameBtn" type="button">儲存</button></div></div>
-          <div class="home-settings-row"><span>聲音</span><button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button></div>
-          <div class="home-settings-row vol-row"><span>音樂</span><input class="vol-slider" id="bgmVolSlider" type="range" min="0" max="100" step="5" value="70" aria-label="音樂音量" /><span class="vol-val" id="bgmVolVal">70%</span></div>
-          <div class="home-settings-row vol-row"><span>音效</span><input class="vol-slider" id="sfxVolSlider" type="range" min="0" max="100" step="5" value="85" aria-label="音效音量" /><span class="vol-val" id="sfxVolVal">85%</span></div>
-          <div class="home-settings-row hidden" id="homeCloudRow"><span>帳號</span><button class="icon-btn text-pill-btn" id="homeCloudBtn" type="button">綁定 Google</button></div>
-          <div class="home-settings-row"><span>隱私權</span><a class="icon-btn text-pill-btn" id="homePrivacyLink" href="https://shimenawa-game.netlify.app/privacy.html" target="_blank" rel="noopener">政策</a></div>
-          <div class="home-settings-row hidden" id="homeAdPrivacyRow"><span>廣告同意</span><button class="icon-btn text-pill-btn" id="homeAdPrivacyBtn" type="button">重新選擇</button></div>
-        </div>
+        <button class="icon-btn text-pill-btn home-gear-btn hang-tag" id="homeGearBtn" type="button" title="設定" aria-label="設定"><span class="hang-tag-txt">設定</span></button>
       </div>
     </header>
 
@@ -662,6 +652,30 @@
     </div>
   </div>
 
+  <!-- 設定 -->
+  <div class="overlay" id="settingsOverlay">
+    <div class="modal-card washi-card settings-card" role="dialog" aria-label="設定">
+      <div class="modal-header">
+        <h2>設定</h2>
+        <button class="icon-btn seal-close" id="closeSettingsBtn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-sheet">
+          <div class="home-settings-row"><span>聲音</span><button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button></div>
+          <div class="home-settings-row vol-row"><span>音樂</span><input class="vol-slider" id="bgmVolSlider" type="range" min="0" max="100" step="5" value="70" aria-label="音樂音量" /><span class="vol-val" id="bgmVolVal">70%</span></div>
+          <div class="home-settings-row vol-row"><span>音效</span><input class="vol-slider" id="sfxVolSlider" type="range" min="0" max="100" step="5" value="85" aria-label="音效音量" /><span class="vol-val" id="sfxVolVal">85%</span></div>
+        </div>
+        <div class="settings-sheet">
+          <div class="home-settings-row"><span>語言</span><button class="icon-btn text-pill-btn" id="homeLangBtn" type="button">EN</button></div>
+          <div class="home-settings-row name-row"><span>墨丸稱呼</span><div class="name-input-wrap"><input class="name-input" id="playerNameInput" type="text" maxlength="6" placeholder="主人" aria-label="墨丸對你的稱呼" /><button class="icon-btn text-pill-btn" id="savePlayerNameBtn" type="button">儲存</button></div></div>
+          <div class="home-settings-row hidden" id="homeCloudRow"><span>帳號</span><button class="icon-btn text-pill-btn" id="homeCloudBtn" type="button">綁定 Google</button></div>
+          <div class="home-settings-row"><span>隱私權</span><a class="icon-btn text-pill-btn" id="homePrivacyLink" href="https://shimenawa-game.netlify.app/privacy.html" target="_blank" rel="noopener">政策</a></div>
+          <div class="home-settings-row hidden" id="homeAdPrivacyRow"><span>廣告同意</span><button class="icon-btn text-pill-btn" id="homeAdPrivacyBtn" type="button">重新選擇</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Illustrated Rules / 結界法則圖鑑 Modal -->
   <div class="overlay" id="rulesOverlay">
     <div class="modal-card washi-card rules-card">
@@ -877,7 +891,7 @@
   <script src="poke-sfx.js?v=5"></script>
   <script src="audio.js?v=26"></script>
   <script src="platform.js?v=5"></script>
-  <script src="game.js?v=179"></script>
+  <script src="game.js?v=180"></script>
   <script src="cloud.js?v=3"></script>
   <script src="i18n/en.js?v=103"></script>
   <script src="i18n/ja.js?v=102"></script>

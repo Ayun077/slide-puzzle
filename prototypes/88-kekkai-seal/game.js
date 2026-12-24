@@ -293,7 +293,7 @@
   const homeCaseProg = document.getElementById('homeCaseProg');
   const homeNextGoal = document.getElementById('homeNextGoal');
   const homeGearBtn = document.getElementById('homeGearBtn');
-  const homeSettings = document.getElementById('homeSettings');
+  const settingsOverlay = document.getElementById('settingsOverlay');
   const homeModeRow = document.getElementById('homeModeRow');
   const backHomeBtn = document.getElementById('backHomeBtn');
 
@@ -4762,7 +4762,7 @@
 
   function closeAllModals() {
     const ids = [
-      'victoryOverlay', 'failOverlay', 'rulesOverlay', 'levelsOverlay',
+      'victoryOverlay', 'failOverlay', 'rulesOverlay', 'settingsOverlay', 'levelsOverlay',
       'shrineOverlay', 'stampOverlay', 'nightOverlay', 'nightHowOverlay',
       'partnerOverlay', 'fuBookOverlay', 'lampOverlay', 'dawnOverlay',
       'fuOverlay', 'forkOverlay', 'omikujiOverlay', 'catGiftOverlay', 'catDiaryOverlay'
@@ -4952,7 +4952,7 @@
   // Esc 關掉可直接關的彈窗（法則、百鬼錄、紅線事務所、御朱印帳、夜巡出發）；劇情、勝負結算等要做選擇的不處理
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const ESC_CLOSE = [['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['partnerOverlay', 'closePartnerBtn'], ['fuBookOverlay', 'closeFuBookBtn'], ['nightHowOverlay', 'closeNightHowBtn'], ['nightOverlay', 'closeNightBtn']];
+    const ESC_CLOSE = [['settingsOverlay', 'closeSettingsBtn'], ['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['partnerOverlay', 'closePartnerBtn'], ['fuBookOverlay', 'closeFuBookBtn'], ['nightHowOverlay', 'closeNightHowBtn'], ['nightOverlay', 'closeNightBtn']];
     for (const [oid, bid] of ESC_CLOSE) {
       const o = document.getElementById(oid);
       const b = document.getElementById(bid);
@@ -6258,7 +6258,7 @@
       shrineOverlay.classList.add('open');
     });
   }
-  // 主頁浮動視窗互斥控制（稱號與墨丸／留聲機／設定）
+  // 主頁浮動視窗互斥控制（稱號與墨丸／留聲機）
   let activePopover = null;
   function setActivePopover(id) {
     activePopover = id || null;
@@ -6274,17 +6274,12 @@
       recPop.classList.toggle('hidden', !open);
       if (open) placeRecordPop();
     }
-    if (homeSettings) {
-      const open = activePopover === 'settings';
-      homeSettings.classList.toggle('hidden', !open);
-      if (homeGearBtn) homeGearBtn.setAttribute('aria-expanded', String(open));
-    }
   }
   document.addEventListener('click', (e) => {
     if (!activePopover) return;
     const recPop = document.getElementById('homeRecordPop');
     const gramBtn = document.getElementById('homeGramophone');
-    const inAny = [homeRankPopover, homeRankTitle, recPop, gramBtn, homeSettings, homeGearBtn]
+    const inAny = [homeRankPopover, homeRankTitle, recPop, gramBtn]
       .some((el) => el && el.contains(e.target));
     if (!inAny) setActivePopover(null);
   });
@@ -6347,7 +6342,7 @@
       const val = String(playerNameInput.value || '').trim().slice(0, 6);
       meta.playerName = val;
       saveMeta();
-      setActivePopover(null);
+      setHomeSettings(false);
       setSumimaruMood('happy', 1000, 'home');
       showHomeCatLine(`「${getPlayerName()}……嗯，這樣叫起來還挺順口的嘛！」`);
     });
@@ -8526,13 +8521,16 @@
   });
 
   homeRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
-  // 設定：語言、音效收在齒輪裡
+  // 設定：跟法則、御朱印帳同一套木框彈窗
   function setHomeSettings(open) {
-    setActivePopover(open ? 'settings' : null);
+    if (open) { setActivePopover(null); syncAudioUI(); }
+    settingsOverlay.classList.toggle('open', open);
   }
-  homeGearBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    setActivePopover(activePopover === 'settings' ? null : 'settings');
+  homeGearBtn.addEventListener('click', () => setHomeSettings(true));
+  document.getElementById('closeSettingsBtn').addEventListener('click', () => setHomeSettings(false));
+  settingsOverlay.addEventListener('click', (e) => {
+    // 點框外關掉；「帳號」會另外開一個彈窗，先把設定收起來
+    if (e.target === settingsOverlay || e.target.closest('#homeCloudBtn')) setHomeSettings(false);
   });
   homeProgressPill.addEventListener('click', () => {
     showLockedNotice('墨丸：「每日急件？先把第 3 話的妖怪收乾淨再說。」');
