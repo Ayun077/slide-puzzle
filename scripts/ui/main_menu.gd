@@ -1742,42 +1742,7 @@ func show_leaderboard(board_id: String) -> void:
 
 ## 精簡版（Release.ONLINE = false）的「我的紀錄」：只有自己的成績，不顯示電腦上模擬排行榜的假玩家
 func _show_records() -> void:
-	if ScenePages.look["records"] != "" and PixelUi.on():
-		ScenePages.new(self).show_records()
-		return
-	help_once.call_deferred("records")  # 第一次打開跳說明卡（2026-11-30）
-	_clear()
-	_content.add_theme_constant_override("separation", 16)
-	_header(tr("我的紀錄"), show_main)
-	var st = SaveData.store
-	var today := Dates.today_utc()
-	var dr: Dictionary = st.daily_record(today)
-	var dd: Dictionary = st.data["daily"]
-	var e: Dictionary = st.data["endless"]
-	var week: String = load("res://scripts/core/expedition.gd").week_of(today)
-	var wb := int(e.get("week_best", 0)) if String(e.get("week", "")) == week else 0
-	var today_txt := (tr("%s 分") % _comma(int(dr.get("score", 0)))) if not dr.is_empty() else tr("還沒完成")
-	var n_a := LevelLib.count("a")
-	var rows := [
-		[tr("主線關卡"), [tr("已過關 %d / %d　★ %d / %d") % [Unlocks.cleared_count(st), n_a, st.total_stars("a"), n_a * 3], tr("完美通關 %d 關") % st.perfect_count("a")]],
-		[tr("每日挑戰"), [tr("今天：%s") % today_txt, tr("連續 %d 天・最長 %d 天") % [int(dd.get("streak", 0)), int(dd.get("best_streak", 0))]]],
-		[tr("總分"), [tr("%s 分") % _comma(st.total_score()), tr("全部時間・每關最佳分數加總")]],
-		[tr("無限模式"), [tr("本週最佳 %s 分") % _comma(wb), tr("歷史最佳 %s 分・玩了 %d 局") % [_comma(int(e.get("best", 0))), int(e.get("games", 0))]]],
-	]
-	var PageDeco = load("res://scripts/ui/page_deco.gd")
-	for r in rows:
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 4)
-		v.add_child(Ui.label(r[0], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-		for line in r[1]:
-			var l := Ui.label(line, 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			v.add_child(l)
-		_content.add_child(PageDeco.paper(v))
-	# 2026-11-30：每關最快完美通關排行已經上線（選關卡片），原本寫「之後開放」過時了
-	var note := Ui.label(tr("想和其他玩家比？在選關畫面點已過的關卡，就能看到那一關的最快完美通關排行"), 20, Ui.DIM)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_content.add_child(note)
+	ScenePages.new(self).show_records()
 
 
 func _sign_in_and_show(board_id: String) -> void:
@@ -2514,30 +2479,7 @@ func _mode_chip(title: String, sub: String, icon: String, cb: Callable, bg: Colo
 ## 更多玩法（2026-11-26）：無限模式、森林探險、背包・市集、我的紀錄收在這一頁，主頁不再全部攤開
 ## 「冒險」頁（2026-12-01 精簡表）：無限模式＋森林探險，主頁只留一個入口（叫「冒險」不叫「挑戰」，免得跟每日挑戰分不清）
 func show_challenges() -> void:
-	if ScenePages.look["modes"] != "" and PixelUi.on():
-		ScenePages.new(self).show_modes()
-		return
-	_clear()
-	_content.add_theme_constant_override("separation", 16)
-	_header(tr("冒險"), show_main)
-	var th := String(Products.shop(SaveData.store)["theme"])
-	var card := HomeStyle.col(th, "card")
-	var edge := HomeStyle.col(th, "edge")
-	var ec := _lock_card(_endless_card(card, edge), "endless")
-	_guide_dot(ec, "endless")
-	_content.add_child(ec)
-	var best := int((SaveData.store.data.get("expedition", {}) as Dictionary).get("best", 0))
-	var specs := [
-		["expedition", tr("森林探險"), tr("最高第 %d 層") % best if best > 0 else tr("爬塔"), "tower", adventure.show_expedition],
-		["", tr("排行榜") if Release.ONLINE else tr("我的紀錄"), "", "trophy", show_leaderboard.bind(LB.ENDLESS)],
-	]
-	for sp: Array in specs:
-		var feat := String(sp[0])
-		var sub := String(sp[2]) if (feat == "" or Unlocks.is_open(SaveData.store, feat)) else (tr("第 %d 關解鎖") % Unlocks.need(feat))
-		var w := _lock_card(_wide_entry(sp[1], sub, sp[3], card, sp[4], edge), feat)
-		if feat != "":
-			_guide_dot(w, feat)
-		_content.add_child(w)
+	ScenePages.new(self).show_modes()
 
 
 func _lock_card(ctrl: Button, feature: String) -> Button:
@@ -2568,55 +2510,6 @@ func _add_badge(ctrl: Control) -> void:
 		dot.draw_rect(Rect2(4, 4, 3, 3), Color("#ffd6d6"))
 	)
 	ctrl.add_child(dot)
-
-
-## 主頁下方的橫向入口（商店、通行證）
-func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Callable, edge: Color = Ui.LINE) -> Control:
-	var pxu := PixelUi.on()
-	var b := Ui.button("", Vector2(0, 104 if pxu else 84), color)
-	b.clip_contents = true
-	if pxu:
-		PixelUi.key(b, color.lerp(PixelUi.PAPER, 0.5))
-	else:
-		for st in ["normal", "hover", "pressed"]:
-			var sb: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
-			sb.border_color = edge
-			b.add_theme_stylebox_override(st, sb)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.pressed.connect(cb)
-	var h := HBoxContainer.new()
-	h.set_anchors_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 10
-	h.offset_right = -6
-	h.offset_bottom = -6
-	h.add_theme_constant_override("separation", 6)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
-	ic.kind = icon
-	ic.custom_minimum_size = Vector2(48, 48) if pxu else Vector2(46, 46)
-	if icon == "star":
-		ic.color = Color("#f5c84c")  # 淺色卡片上白星星看不到
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(ic)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 0)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for spec in [[title, 24, Ui.TEXT], [sub, 16, Ui.DIM]]:
-		if pxu and String(spec[0]) == "":
-			continue
-		var l := Ui.label(spec[0], spec[1], spec[2], HORIZONTAL_ALIGNMENT_LEFT)
-		l.clip_text = true
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if pxu:
-			PixelUi.style_label(l, false, spec[1] < 20)
-		v.add_child(l)
-	h.add_child(v)
-	b.add_child(h)
-	Ui.center_group(b, h, v)
-	return b
 
 
 var _store_page
@@ -2711,25 +2604,6 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 		[tr("每日挑戰　✓") if not rec.is_empty() else tr("每日挑戰"), 30, Ui.TEXT],
 		[tr(String(Daily.rule_of(today)["name"])), 20, Ui.ACCENT],  # 2026-11-30：卡片窄，只寫規則名（外文加「今日規則：」會縮到看不清）
 		sub,
-	])
-	return btn
-
-
-## 無限模式卡片（半寬，2026-11-25 從森林探險頁拉到主頁）：本週玩法、本週最佳
-func _endless_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Control:
-	var btn := _half_card(bg, edge, adventure.show_endless)
-	var row: HBoxContainer = btn.get_child(0)
-	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
-	ic.kind = "blocks"
-	ic.custom_minimum_size = Vector2(84, 84)
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(ic)
-	var best: int = adventure._endless_week_best()
-	_half_text(row, [
-		[tr("無限模式"), 30, Ui.TEXT],
-		[tr(String(AdventurePages.EndlessBoard.twist_of(adventure.endless_week())["name"])), 20, Ui.ACCENT],  # 只寫本週玩法名
-		[tr("本週最佳 %s 分") % _comma(best), 20, Ui.GOOD if best > 0 else Ui.DIM],
 	])
 	return btn
 
@@ -3465,84 +3339,7 @@ var _dialog: Control
 
 
 func show_custom() -> void:
-	if ScenePages.look["custom"] != "" and PixelUi.on():
-		ScenePages.new(self).show_custom()
-		return
-	_clear()
-	var top := HBoxContainer.new()
-	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
-	back.pressed.connect(show_main)
-	top.add_child(back)
-	var t := Ui.label(tr("我的關卡"), 34)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	_content.add_child(top)
-	var draw := Ui.button(tr("＋ 畫新關卡"), Vector2(0, 96), Ui.ACCENT)
-	draw.pressed.connect(_open_editor.bind(-1))
-	_content.add_child(draw)
-	var imp := HBoxContainer.new()
-	imp.add_theme_constant_override("separation", 12)
-	_import_edit = LineEdit.new()
-	_import_edit.placeholder_text = tr("貼上朋友的分享代碼")
-	_import_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_import_edit.custom_minimum_size = Vector2(0, 72)
-	_import_edit.add_theme_font_size_override("font_size", 24)
-	imp.add_child(_import_edit)
-	var ib := Ui.button(tr("匯入"), Vector2(120, 72))
-	ib.pressed.connect(_import_code)
-	imp.add_child(ib)
-	_content.add_child(imp)
-	var list: Array = SaveData.store.data["custom"]
-	if list.is_empty():
-		var hint := Ui.label(tr("還沒有作品。畫一張像素圖，就會自動變成保證有解的關卡！\n每種顏色的格數要是 3 的倍數。"), 24, Ui.DIM)
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_content.add_child(hint)
-		return
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_content.add_child(scroll)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 12)
-	scroll.add_child(v)
-	for i in list.size():
-		v.add_child(_custom_row(i, list[i]))
-
-
-func _custom_row(i: int, e: Dictionary) -> Control:
-	var d := ACustom.decode(String(e["code"]))
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
-	sb.bg_color = Ui.BG2
-	sb.set_corner_radius_all(16)
-	sb.set_content_margin_all(12)
-	panel.add_theme_stylebox_override("panel", sb)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	panel.add_child(row)
-	var cc := CenterContainer.new()
-	cc.custom_minimum_size = Vector2(90, 100)
-	if not d.is_empty():
-		var rws: Array = d["rows"]
-		cc.add_child(PictureView.make(rws, floorf(88.0 / maxf(rws.size(), String(rws[0]).length()))))
-	row.add_child(cc)
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_child(Ui.label(String(e["name"]), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	var diff := "" if d.is_empty() else String(ACustom.DIFFICULTY_NAMES.get(d["difficulty"], ""))
-	info.add_child(Ui.label(diff, 22, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
-	var btns := HBoxContainer.new()
-	btns.add_theme_constant_override("separation", 8)
-	for spec in [[tr("玩"), _play_custom, Ui.ACCENT], [tr("編輯"), _open_editor, Ui.PANEL], [tr("分享"), _share_custom, Ui.PANEL], [tr("刪除"), _ask_delete_custom, Ui.PANEL]]:
-		var b := Ui.button(spec[0], Vector2(88, 60), spec[2])
-		b.add_theme_font_size_override("font_size", 22)
-		b.pressed.connect(spec[1].bind(i))
-		btns.add_child(b)
-	info.add_child(btns)
-	row.add_child(info)
-	return panel
+	ScenePages.new(self).show_custom()
 
 
 func _open_editor(index: int) -> void:

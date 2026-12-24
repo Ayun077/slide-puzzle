@@ -156,41 +156,14 @@ func festival_entry() -> Control:
 
 
 func show_festival() -> void:
-	if m.ScenePages.look["festival"] != "" and not Festivals.current(today()).is_empty() and load("res://scripts/ui/pixel_ui.gd").on():
-		_close()
+	_close()
+	if not Festivals.current(today()).is_empty():
 		m.ScenePages.new(m).show_festival()
 		return
-	m.help_once.call_deferred("festival")  # 第一次打開跳說明卡（2026-11-30）
-	_close()
-	var f := Festivals.current(today())
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("季節祭典"), m.show_main)
-	if f.is_empty():
-		_festival_waiting()
-		return
-	var st := Festivals.state(SaveData.store, f)
-	SaveData.save_data()
-	m._content.add_child(Ui.label(tr(String(f["name"])), 36, Color(String(f["color"])).darkened(0.2)))
-	var fest_sub := tr("到 %s 為止・祭典章 %d 枚・通行證經驗加倍") if Unlocks.is_open(SaveData.store, "pass") else tr("到 %s 為止・祭典章 %d 枚")
-	m._content.add_child(Ui.label(fest_sub % [String(f["end_date"]), int(st["tokens"])], 22, Ui.DIM))
-	var v := _scroll_list()
-	var lvs := Festivals.levels(f, APictures.PICTURES, LevelLib.count("a"))
-	for k in lvs.size():
-		var lv := LevelLib.load_level("a", int(lvs[k]))
-		var done: bool = k in st["cleared"]
-		var b := Ui.button(tr("祭典關卡 %d　%s　%s") % [k + 1, tr(String(lv.get("picture", {}).get("name", ""))), tr("✓ 已完成") if done else tr("+%d 枚章") % Festivals.TOKENS_PER], Vector2(0, 80), Ui.GOOD if done else Ui.PANEL)
-		b.add_theme_font_size_override("font_size", 22)
-		b.pressed.connect(_play_festival.bind(f["key"], k, int(lvs[k])))
-		v.add_child(b)
-	v.add_child(Ui.label(tr("限定家具（只有這次祭典換得到）"), 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	for it in f["items"]:
-		grid.add_child(_fest_item_card(f, it))
-	v.add_child(grid)
+	_festival_waiting()
 
 
 ## 祭典期間外（2026-11-30：原本整頁只有一行字）：下一個祭典倒數、限定家具預告、全年祭典日曆

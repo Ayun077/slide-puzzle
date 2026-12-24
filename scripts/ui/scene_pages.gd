@@ -27,7 +27,6 @@ const FEST := {
 	"snow": {"sky": ["#1c2856", "#6d86b6"], "hill": "#a9bcd6", "ground": "#e9f1f6", "path": "#b4c6d6", "tree": "snow"},
 }
 
-static var look := {"festival": "", "modes": "", "records": "", "custom": ""}
 static var _cache := {}
 
 var m
@@ -429,7 +428,6 @@ func show_festival() -> void:
 	var st := Festivals.state(SaveData.store, f)
 	SaveData.save_data()
 	var done: Array = st["cleared"]
-	var v := String(look["festival"])
 	var lvs := Festivals.levels(f, APictures.PICTURES, LevelLib.count("a"))
 	var next := 0
 	while next < lvs.size() and (next in done or float(next) in done):
@@ -439,35 +437,24 @@ func show_festival() -> void:
 	H = ceili(m.size.y / U)
 	var spots := []  # 燈籠的中心（格）
 	for k in lvs.size():
-		if v == "a":
-			var ys := H - 44.0 - k * (H - 44.0 - 150.0) / 4.0
-			spots.append(Vector2i([50, 130, 52, 128, 64][k] * W / 180, int(ys)))
-		else:
-			spots.append(Vector2i([32, 90, 148, 58, 122][k] * W / 180, 64 if k < 3 else maxi(128, int((64 + H - 112) * 0.5) + 8)))
+		var ys := H - 44.0 - k * (H - 44.0 - 150.0) / 4.0
+		spots.append(Vector2i([50, 130, 52, 128, 64][k] * W / 180, int(ys)))
 	var paint := func(img: Image) -> void:
-		if v == "a":
-			_paint_fest_path(img, f, spots, isdone)
-		else:
-			_paint_fest_ropes(img, f, spots, isdone)
+		_paint_fest_path(img, f, spots, isdone)
 	var tail := [_cream("～" + String(f["end_date"]).substr(5).replace("-", "/"), 24), PageDeco._icon("stamp", 40.0), _cream(str(int(st["tokens"])), 30)]
-	_open("fest|%s|%s|%s" % [v, f["key"], str(done)], tr(String(f["name"])), m.show_main, paint, tail, func() -> void: m._show_help_card("festival", m._close_dialog))
-	var hw := 13 if v == "a" else 20
-	var hh := 13 if v == "a" else 18
+	_open("fest|%s|%s" % [f["key"], str(done)], tr(String(f["name"])), m.show_main, paint, tail, func() -> void: m._show_help_card("festival", m._close_dialog))
 	for k in lvs.size():
 		var c: Vector2i = spots[k]
 		var rows: Array = LevelLib.load_level("a", int(lvs[k])).get("picture", {}).get("rows", [])
-		var cell := floorf((76.0 if v == "a" else 112.0) / maxf(rows.size(), String(rows[0]).length()))
+		var cell := floorf(76.0 / maxf(rows.size(), String(rows[0]).length()))
 		var pic := PictureView.make(rows, cell, not isdone.call(k))
 		pic.position = Vector2(c) * U - pic.size * 0.5
 		_view.add_child(pic)
-		_hot(c.x - hw, c.y - hh, hw * 2, hh * 2, ad._play_festival.bind(f["key"], k, int(lvs[k])))
+		_hot(c.x - 16, c.y - 18, 32, 36, ad._play_festival.bind(f["key"], k, int(lvs[k])))
 	if next < lvs.size():
 		var at: Vector2i = spots[next]
-		if v == "a":
-			_person(at.x + (28 if at.x < W / 2 else -28), at.y + 20, 1.0 if at.x > W / 2 else -1.0)
-	if v == "b":
-		_person(W * 0.22, H - 14)
-	_goods(f, 0.5 * W, (46 if v == "a" else H - 108))
+		_person(at.x + (28 if at.x < W / 2 else -28), at.y + 20, 1.0 if at.x > W / 2 else -1.0)
+	_goods(f, 0.5 * W, 46)
 
 
 ## 攤位上的兩件限定家具：東西放在檯面上，價錢掛在前面
@@ -602,76 +589,34 @@ func _paint_fest_path(img: Image, f: Dictionary, spots: Array, isdone: Callable)
 	_petals(img, String(f["id"]))
 
 
-func _paint_fest_ropes(img: Image, f: Dictionary, spots: Array, isdone: Callable) -> void:
-	var p: Dictionary = FEST[f["id"]]
-	var col := Color(String(f["color"]))
-	var hz := H - 84
-	_paint_fest_base(img, f, hz)
-	for t: Array in [[12, 18], [30, 6], [150, 8], [170, 20]]:
-		_tree(img, String(p["tree"]), int(t[0]) * W / 180, hz + int(t[1]))
-	for rope: Array in [[32, 6.0], [spots[3].y - 30, 5.0]]:
-		for x in W:
-			var y := int(rope[0]) + roundi(absf(sin(x * PI / 60.0)) * float(rope[1]))
-			_px(img, x, y, INK)
-			_px(img, x, y + 1, Color("#8b5a34"))
-	for k in spots.size():
-		var s: Vector2i = spots[k]
-		_r(img, s.x, s.y - 28, 1, 9, INK)
-		_lantern(img, s, 20, 20, col, isdone.call(k))
-	_stall(img, W / 2 - 66, H - 112, 132, 60, col)
-	_petals(img, String(f["id"]))
-
-
 # ================= 冒險 =================
 
 func show_modes() -> void:
-	var v := String(look["modes"])
 	var st = SaveData.store
 	var best := int((st.data.get("expedition", {}) as Dictionary).get("best", 0))
-	var paint := _paint_fork if v == "a" else _paint_signpost
-	_open("modes|" + v, tr("冒險"), m.show_main, paint)
+	_open("modes", tr("冒險"), m.show_main, _paint_fork)
 	var exp_sub: String = (tr("最高第 %d 層") % best if best > 0 else tr("爬塔")) if Unlocks.is_open(st, "expedition") else tr("第 %d 關解鎖") % Unlocks.need("expedition")
 	var wk: int = m.adventure._endless_week_best()
 	var end_sub: String = (tr("%s 分") % m._comma(wk) if wk > 0 else "") if Unlocks.is_open(st, "endless") else tr("第 %d 關解鎖") % Unlocks.need("endless")
 	var go_rec: Callable = m.show_leaderboard.bind(m.LB.ENDLESS)
 	var rec: String = tr("排行榜") if m.Release.ONLINE else tr("我的紀錄")
 	var list := []  # [木牌, 功能]
-	if v == "a":
-		list.append([_hot(4, 40, W * 0.58, H * 0.5 - 40, m.adventure.show_expedition), "expedition"])
-		list.append([_hot(W * 0.63, 40, W * 0.35, H * 0.55 - 40, m.adventure.show_endless), "endless"])
-		_hot(6, H - 84, 60, 62, go_rec)
-		list.append([_sign(8, H * 0.5 - 4, 74, 23, tr("森林探險"), exp_sub, m.adventure.show_expedition), "expedition"])
-		list.append([_sign(W - 76, H * 0.55 + 12, 70, 23, tr("無限模式"), end_sub, m.adventure.show_endless), "endless"])
-		_sign(6, H - 30, 62, 17, rec, "", go_rec)
-		_person(W * 0.56, H - 34)
-	else:
-		var y0 := int(H * 0.26)
-		for i in 3:
-			var spec: Array = [["expedition", tr("森林探險"), exp_sub, m.adventure.show_expedition, "tower"], ["endless", tr("無限模式"), end_sub, m.adventure.show_endless, "blocks"], ["", rec, "", go_rec, "trophy"]][i]
-			var x := W / 2 - (74 if i % 2 == 0 else 54)
-			var b := _hot(x, y0 + i * 46, 128, 36, spec[3])
-			var ic := PageDeco._icon(String(spec[4]), 64.0)
-			ic.position = Vector2(10 if i % 2 == 0 else 13, 10) * U
-			ic.size = Vector2(64, 64)
-			b.add_child(ic)
-			var t := Control.new()
-			t.set_anchors_preset(Control.PRESET_FULL_RECT)
-			t.offset_left = 110
-			t.offset_right = -40
-			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			b.add_child(t)
-			_two_lines(t, String(spec[1]), String(spec[2]), false, 32)
-			list.append([b, String(spec[0])])
-		_person(W * 0.24, H - 30)
+	list.append([_hot(4, 40, W * 0.58, H * 0.5 - 40, m.adventure.show_expedition), "expedition"])
+	list.append([_hot(W * 0.63, 40, W * 0.35, H * 0.55 - 40, m.adventure.show_endless), "endless"])
+	_hot(6, H - 84, 60, 62, go_rec)
+	list.append([_sign(8, H * 0.5 - 4, 74, 23, tr("森林探險"), exp_sub, m.adventure.show_expedition), "expedition"])
+	list.append([_sign(W - 76, H * 0.55 + 12, 70, 23, tr("無限模式"), end_sub, m.adventure.show_endless), "endless"])
+	_sign(6, H - 30, 62, 17, rec, "", go_rec)
+	_person(W * 0.56, H - 34)
 	for e: Array in list:
 		if String(e[1]) != "":
 			m._lock_card(e[0], String(e[1]))
 			m._guide_dot(e[0], String(e[1]))
-			if v == "a" and not Unlocks.is_open(st, String(e[1])):  # 木牌不要透出後面的山
+			if not Unlocks.is_open(st, String(e[1])):  # 木牌不要透出後面的山
 				e[0].modulate = Color(0.68, 0.68, 0.7) if e[0].get_child_count() > 0 else Color.WHITE
 
 
-## A：岔路口，左邊上山、右邊是疊進雲裡的方塊塔、前面樹樁上放獎座
+## 岔路口，左邊上山、右邊是疊進雲裡的方塊塔、前面樹樁上放獎座
 func _paint_fork(img: Image) -> void:
 	var hz := int(H * 0.55)
 	_sky(img, 0, hz, Color("#7fc4ec"), Color("#e6f5fa"))
@@ -708,38 +653,10 @@ func _paint_fork(img: Image) -> void:
 	_pine(img, int(W * 0.93), H - 14, false, 2)
 
 
-## B：一根路標，三片木板指向三個地方
-func _paint_signpost(img: Image) -> void:
-	var hz := int(H * 0.56)
-	_sky(img, 0, hz, Color("#7fc4ec"), Color("#e6f5fa"))
-	_cloud(img, 34, 52)
-	_cloud(img, 146, 66)
-	_mountain(img, 40 * W / 180, int(H * 0.3), hz, 66)
-	_mountain(img, 150 * W / 180, int(H * 0.38), hz, 50)
-	_hills(img, hz - 10, 9.0, 0.05, 2.0, hz + 4, Color("#9fc98a"))
-	for x in range(4, W, 13):
-		_pine(img, x + (x * 7) % 5, hz + 4 + (x * 3) % 5, false)
-	_ground(img, hz + 6, Color("#86b862"), 9)
-	_paths(img, [[[Vector2(W * 0.5, H + 8), Vector2(W * 0.46, H - 34), Vector2(W * 0.56, H * 0.78), Vector2(W * 0.5, hz + 8)], 22.0, 5.0]], Color("#e6d1a0"))
-	var y0 := int(H * 0.26)
-	Wood.post(img, W / 2 - 3, y0 - 12, int(H * 0.86) - y0, 3, Color("#5f9446"))
-	for i in 3:
-		var left := i % 2 == 0
-		var x := W / 2 - (74 if left else 54)
-		var y := y0 + i * 46
-		for k in 18:  # 箭頭尖端
-			var tx := x - k / 2 - 1 if left else x + 126 + k / 2
-			_r(img, tx, y + 17 - (17 - k) - 1, 2, (17 - k) * 2 + 4, INK)
-			if k < 17:
-				_r(img, tx + (1 if left else -1), y + 17 - (17 - k), 2, (17 - k) * 2 + 2, Color("#e0ad74"))
-		Wood.plank(img, x, y, 128, 36, 4 + i)
-
-
 # ================= 我的紀錄 =================
 
 func show_records() -> void:
 	m.help_once.call_deferred("records")
-	var v := String(look["records"])
 	var st = SaveData.store
 	var today: String = m.Dates.today_utc()
 	var dr: Dictionary = st.daily_record(today)
@@ -759,14 +676,11 @@ func show_records() -> void:
 		["blocks", tr("無限模式"), m._comma(int(e.get("best", 0))), tr("本週最佳 %s 分") % m._comma(m.adventure._endless_week_best()) + "\n" + tr("歷史最佳 %s 分・玩了 %d 局") % [m._comma(int(e.get("best", 0))), int(e.get("games", 0))], int(e.get("best", 0)) > 0],
 	]
 	var paint := func(img: Image) -> void:
-		if v == "a":
-			_paint_shelf(img, items)
-		else:
-			_paint_board(img, items)
+		_paint_shelf(img, items)
 	var on := ""
 	for it: Array in items:
 		on += "1" if it[4] else "0"
-	_open("rec|%s|%s" % [v, on], tr("我的紀錄"), m.show_main, paint, [], func() -> void: m._show_help_card("records", m._close_dialog, true))
+	_open("rec|" + on, tr("我的紀錄"), m.show_main, paint, [], func() -> void: m._show_help_card("records", m._close_dialog, true))
 	for i in 6:
 		var it: Array = items[i]
 		var r := _rec_rect(i)
@@ -774,23 +688,22 @@ func show_records() -> void:
 			m._close_dialog()
 			m._dialog = Ui.overlay(m, String(it[1]), String(it[3]), Ui.ACCENT, [[tr("知道了"), m._close_dialog, Ui.ACCENT]]))
 		var t := Control.new()
-		t.position = Vector2(0, (r.size.y - (22 if v == "a" else 25)) * U)
+		t.position = Vector2(0, (r.size.y - 22) * U)
 		t.size = Vector2(r.size.x, 21) * U
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(t)
 		_two_lines(t, String(it[2]), String(it[1]), false, 32)
-	if v == "a":
-		_person(W * 0.5, H - 12)
+	_person(W * 0.5, H - 12)
 
 
 func _rec_rect(i: int) -> Rect2i:
 	var top := 34
-	var gap := (H - 34 - (48 if String(look["records"]) == "a" else 26)) / 3
+	var gap := (H - 34 - 48) / 3
 	var w := W / 2 - 14
 	return Rect2i(11 + (i % 2) * (w + 6), top + i / 2 * gap, w, mini(gap - 2, 76))
 
 
-## A：小木屋牆上的獎座架
+## 小木屋牆上的獎座架
 func _paint_shelf(img: Image, items: Array) -> void:
 	for y in H:  # 原木牆
 		var k := y % 15
@@ -821,41 +734,14 @@ func _paint_shelf(img: Image, items: Array) -> void:
 		_thing(img, String(items[i][0]), a.position.x + a.size.x / 2, a.end.y - 23, not bool(items[i][4]))
 
 
-## B：營地的布告欄，每張紙一項
-func _paint_board(img: Image, items: Array) -> void:
-	_sky(img, 0, H, Color("#7fc4ec"), Color("#e6f5fa"))
-	_ground(img, H - 34, Color("#86b862"), 6)
-	for t: Array in [[4, 20], [176, 16]]:
-		_pine(img, int(t[0]) * W / 180, H - int(t[1]), false, 2)
-	for x: int in [12, W - 19]:
-		Wood.post(img, x, 30, H - 44, x, Color("#5f9446"))
-	var end := _rec_rect(5).end.y + 5
-	_box(img, 5, 31, W - 10, end - 31, Color("#a8703f"))
-	_box(img, 8, 34, W - 16, end - 37, Color("#d9ab74"))
-	var r := RandomNumberGenerator.new()
-	r.seed = 3
-	for i in 500:
-		_px(img, r.randi_range(9, W - 10), r.randi_range(35, end - 5), Color("#c4935c") if i % 2 else Color("#e6bf8c"))
-	for i in 6:
-		var a := _rec_rect(i)
-		var dy: int = [2, 0, 1, 2, 0, 1][i]
-		var face: Color = [Color("#fffaf0"), Color("#fdeeb8"), Color("#e2f0da"), Color("#fde0dc"), Color("#fdeeb8"), Color("#dfeaf6")][i]
-		_r(img, a.position.x + 3, a.position.y + dy + 6, a.size.x - 4, a.size.y - 7, Color("#a87a48"))
-		_box(img, a.position.x + 1, a.position.y + dy + 4, a.size.x - 4, a.size.y - 7, face)
-		_thing(img, String(items[i][0]), a.position.x + a.size.x / 2 - 1, a.end.y - 27, not bool(items[i][4]))
-		_disc(img, a.position.x + a.size.x / 2.0 - 1, a.position.y + dy + 5, 3.2, INK)
-		_disc(img, a.position.x + a.size.x / 2.0 - 1, a.position.y + dy + 5, 2.4, Color(BLOCKS[i % 4]))
-
-
 # ================= 我的關卡 =================
 
 func show_custom() -> void:
-	var v := String(look["custom"])
 	var list: Array = SaveData.store.data["custom"]
-	_open("cus|" + v, tr("我的關卡"), m.show_main, _paint_easel if v == "a" else _paint_desk, [], func() -> void:
+	_open("cus", tr("我的關卡"), m.show_main, _paint_easel, [], func() -> void:
 		m.rule_sheet(tr("怎麼玩"), [["brush", tr("畫一張像素圖，就會自動變成保證有解的關卡！")], ["blocks", tr("每種顏色的格數要是 3 的倍數。")]]))
 	var cw := 74
-	var cx := int(W * (0.42 if v == "a" else 0.4)) - cw / 2
+	var cx := int(W * 0.42) - cw / 2
 	var b := _hot(cx, 48, cw, 74, m._open_editor.bind(-1))
 	var t := Control.new()
 	t.position = Vector2(0, 48) * U
@@ -876,11 +762,11 @@ func show_custom() -> void:
 	scroll.add_child(grid)
 	var cell := Vector2(floorf((W - 12) * U / 3.0), 228)
 	for i in maxi(3, ceili(list.size() / 3.0) * 3):
-		grid.add_child(_work(i, list, cell, v))
+		grid.add_child(_work(i, list, cell))
 
 
-## 一張作品：A 夾在曬衣繩上、B 用膠帶貼在桌上；點了才出現玩、編輯、分享、刪除
-func _work(i: int, list: Array, cell: Vector2, v: String) -> Control:
+## 一張作品：夾在曬衣繩上；點了才出現玩、編輯、分享、刪除
+func _work(i: int, list: Array, cell: Vector2) -> Control:
 	var b := Button.new()
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
@@ -891,9 +777,8 @@ func _work(i: int, list: Array, cell: Vector2, v: String) -> Control:
 	b.disabled = not has
 	b.draw.connect(func() -> void:
 		var r := Rect2(16, 28, cell.x - 32, cell.y - 36)
-		if v == "a":
-			b.draw_rect(Rect2(0, 20, cell.x, 4), INK)
-			b.draw_rect(Rect2(0, 24, cell.x, 4), Color("#b07a48"))
+		b.draw_rect(Rect2(0, 20, cell.x, 4), INK)
+		b.draw_rect(Rect2(0, 24, cell.x, 4), Color("#b07a48"))
 		if has:
 			b.draw_rect(Rect2(r.position + Vector2(4, 8), r.size), Color(0.23, 0.14, 0.08, 0.28))
 			b.draw_rect(r, INK)
@@ -905,12 +790,9 @@ func _work(i: int, list: Array, cell: Vector2, v: String) -> Control:
 			for k in int(r.size.y / 16.0):
 				for x: float in [r.position.x, r.end.x - 4]:
 					b.draw_rect(Rect2(x, r.position.y + k * 16, 4, 8), Color(0.23, 0.14, 0.08, 0.4))
-		if v == "a":
-			for x: float in ([r.position.x + 24, r.end.x - 36] if has else []):
-				b.draw_rect(Rect2(x, 12, 12, 32), INK)
-				b.draw_rect(Rect2(x + 4, 16, 4, 24), Color("#ecc48e"))
-		elif has:
-			b.draw_rect(Rect2(cell.x * 0.5 - 28, 16, 56, 24), Color("#9ac6e0")))
+		for x: float in ([r.position.x + 24, r.end.x - 36] if has else []):
+			b.draw_rect(Rect2(x, 12, 12, 32), INK)
+			b.draw_rect(Rect2(x + 4, 16, 4, 24), Color("#ecc48e")))
 	if has:
 		var d := ACustom.decode(String(list[i]["code"]))
 		if not d.is_empty():
@@ -972,7 +854,7 @@ static func _canvas(img: Image, x: int, y: int, s: int) -> void:
 	_r(img, c.x - 4, c.y - 13, 2, 26, Color("#f7a663"))
 
 
-## A：草地上的畫架，信箱收朋友的關卡，作品夾在曬衣繩上
+## 草地上的畫架，信箱收朋友的關卡，作品夾在曬衣繩上
 func _paint_easel(img: Image) -> void:
 	_sky(img, 0, 118, Color("#7fc4ec"), Color("#e6f5fa"))
 	_cloud(img, 26, 52)
@@ -994,37 +876,3 @@ func _paint_easel(img: Image) -> void:
 	PS.put(img, "mailbox", W - 26, 130, false, INK)
 	for x: int in [1, W - 8]:
 		Wood.post(img, x, 164, H - 170, x + 3, Color("#5f9446"))
-
-
-## B：工作桌，畫紙攤在桌上，信封收朋友的關卡，作品貼在下面
-func _paint_desk(img: Image) -> void:
-	for y in H:
-		var k := y % 32
-		var c := Color("#d8a670") if k < 30 else Color("#a8703f")
-		_r(img, 0, y, W, 1, c.lightened(0.12) if k == 0 else c)
-	var r := RandomNumberGenerator.new()
-	r.seed = 8
-	for i in 90:
-		_r(img, r.randi_range(0, W - 10), r.randi_range(0, H - 1) / 32 * 32 + r.randi_range(4, 26), r.randi_range(6, 26), 1, Color("#c8945c"))
-	var x0 := int(W * 0.4) - 37
-	_r(img, x0 + 2, 52, 74, 74, Color("#a8703f"))
-	_canvas(img, x0, 48, 74)
-	for i in 46:  # 鉛筆
-		var c := Color("#f5c84c")
-		if i < 5:
-			c = Color("#3a2414") if i < 2 else Color("#ecc48e")
-		elif i > 40:
-			c = Color("#e89ab8") if i > 42 else Color("#a3a9b3")
-		_r(img, x0 + 20 + i, 150 - i / 6, 1, 7, INK)
-		_r(img, x0 + 20 + i, 151 - i / 6, 1, 5, c)
-		_r(img, x0 + 20 + i, 154 - i / 6, 1, 2, c.darkened(0.16))
-	for k in 5:  # 色塊
-		_block(img, 8 + k % 2, 50 + k * 14, 11, Color(BLOCKS[k]))
-	var ex := W - 47
-	_r(img, ex + 2, 92, 42, 30, Color("#a8703f"))
-	_box(img, ex, 90, 42, 30, Color("#fffaf0"))
-	for i in 20:
-		_r(img, ex + 1 + i, 91 + i * 3 / 4, 1, 1, INK)
-		_r(img, ex + 40 - i, 91 + i * 3 / 4, 1, 1, INK)
-	_disc(img, ex + 21, 107, 5.0, Color("#b8363b"))
-	_disc(img, ex + 20.5, 106.5, 3.6, Color("#e5484d"))
