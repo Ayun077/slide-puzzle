@@ -267,7 +267,32 @@ const RARE_EVENTS = [
   { id: 'rare_grudge', cond: 'denySame', who: 'dragon', noVerify: true, mood: 'angry',
     text: '「你已經連續拒我兩次了！今天不給個交代，我就拆了你的招牌！」',
     left: { label: '請保全架出去', stamp: 'deny', fx: { c: -1, t: 2 }, after: '大吵一架驚動整條街！保戶心寒退保，勇者循著火藥味逼近。' },
-    right: { label: '賠禮道歉＋補貼', fx: { g: -2 }, after: '掏出賠禮才把對方安撫下來，好險招牌保住了。' } }
+    right: { label: '賠禮道歉＋補貼', fx: { g: -2 }, after: '掏出賠禮才把對方安撫下來，好險招牌保住了。' } },
+
+  { id: 'rare_class', cond: 'frauds2', who: 'goblin', noVerify: true, mood: 'nervous',
+    text: '「騙子們開會，說你的窗口最難騙。大家想請你去上一堂課。」',
+    left: { label: '教他們改行', fx: { g: -1, t: -1 }, after: '來了十二個，有三個真的改行去賣鞋，專賣勇者太緊的鞋。' },
+    right: { label: '收學費', fx: { g: 2, t: 1 }, after: '學費收到了。學生畢業以後，都去幫勇者騙門票。' } },
+
+  { id: 'rare_borrow', cond: 'frauds2', who: 'imp', noVerify: true, mood: 'smug',
+    text: '「你抓騙子很行。別的窗口想借你去一天，有加班費。」',
+    left: { label: '我這裡走不開', fx: { c: 1 }, after: '排隊的魔物聽到了，回家叫朋友也來投保。' },
+    right: { label: '去一天', fx: { g: 2, c: -1 }, after: '加班費拿到了。有位老客戶等不到你，先退保回家。' } },
+
+  { id: 'rare_tea', cond: 'highC', who: 'mom', noVerify: true, mood: 'happy',
+    text: '「你們的隊伍排到我家門口了。我煮了茶，結果大家坐下就不走。」',
+    left: { label: '請大家先回去', fx: { g: 1, c: -1 }, after: '隊伍散了。媽媽把剩下的茶賣給路人，分你一半。' },
+    right: { label: '付茶錢', stamp: 'ok', fx: { g: -2, t: -2 }, after: '整條街都坐滿魔物在喝茶。勇者看了一眼，轉頭就走。' } },
+
+  { id: 'rare_ladder', cond: 'highT', who: 'trapper', noVerify: true, mood: 'smug',
+    text: '「勇者要在城外蓋梯子，木頭是跟我買的。要賣他短一點的嗎？」',
+    left: { label: '賣短的', fx: { c: -1, t: -2 }, after: '梯子差了一截。勇者跑來退貨，在你的窗口大吵，嚇跑一位保戶。' },
+    right: { label: '賣貴一點', fx: { g: 3, t: 1 }, after: '木頭賣了好價錢。梯子也剛好夠長。' } },
+
+  { id: 'rare_dragonLoan', cond: 'lowG', who: 'dragon', noVerify: true, mood: 'sleepy',
+    text: '「聽說你們沒錢了。我可以給你 3 枚，可是你下班要來講故事給我聽。」',
+    left: { label: '下班去講故事', fx: { g: 3, c: -1 }, after: '惡龍每次都聽到一半就睡著。有位魔物來找你，等不到人就退保了。' },
+    right: { label: '不用了，謝謝', fx: { c: 1, t: 1 }, after: '大家聽說你沒錢了，有位魔物拿零錢來投保。勇者也聽說了。' } }
 ];
 
 const ENDINGS = {
@@ -309,7 +334,37 @@ const RUSHES = [
     a: { who: 'mom', mood: 'angry', text: '「我兒子的愛心便當保單被延誤了！現在處理！」', miss: '保戶退保' },
     b: { who: 'fireslime', mood: 'happy', text: '「我們來團保戰時高溫險，現金帶齊了！」', miss: '錯失現金' },
     left: { label: '先安撫魔王媽媽', fx: { g: -1, c: 2 }, stamp: 'ok', after: '媽媽滿意離去，轉頭在魔王城媽媽群組幫你團購兩張新保單。' },
-    right: { label: '先收火焰團保費', fx: { g: 2, c: -1 }, stamp: 'ok', after: '團保現金入袋，但魔王媽媽在走廊碎念三小時逼退一位保戶。' } }
+    right: { label: '先收火焰團保費', fx: { g: 2, c: -1 }, stamp: 'ok', after: '團保現金入袋，但魔王媽媽在走廊碎念三小時逼退一位保戶。' } },
+  { id: 'soldiersVsBall',
+    a: { who: 'boss', mood: 'angry', text: '「今晚要守城，兵不夠，快給錢雇人！」', miss: '勇者逼近' },
+    b: { who: 'vampire', mood: 'smug', text: '「我要包下整座城開舞會，付現！」', miss: '錯失現金' },
+    left: { label: '先雇人守城', stamp: 'ok', fx: { g: -2, t: -2 }, after: '城門口站滿了人。伯爵改在自己家跳舞，只來了蝙蝠。' },
+    right: { label: '先接伯爵的舞會', stamp: 'ok', fx: { g: 2, t: 1 }, after: '舞會很熱鬧。守城的兵也都跑去跳了。' } },
+  { id: 'campVsMirror',
+    a: { who: 'goblin', mood: 'shock', text: '「我找到勇者的營地了，快派人跟我走！」', miss: '勇者逼近' },
+    b: { who: 'mirror', mood: 'sad', text: '「搬家工人把我放反了，我照了一整天的牆！」', miss: '保戶退保' },
+    left: { label: '先跟哥布林走', stamp: 'ok', fx: { c: -1, t: -2 }, after: '哥布林迷路了，繞到營地後面，反而把勇者嚇跑。鏡子還在照牆。' },
+    right: { label: '先把鏡子轉正', stamp: 'ok', fx: { c: 1, t: 1 }, after: '鏡子轉過來，第一眼就看到勇者站在城門口。' } },
+  { id: 'lidVsSoup',
+    a: { who: 'trapper', mood: 'nervous', text: '「洞挖好了，只差一塊蓋子，快給錢！」', miss: '勇者逼近' },
+    b: { who: 'mom', mood: 'happy', text: '「我煮了一百碗湯，叫大家趁熱來喝！」', miss: '保戶退保' },
+    left: { label: '先買蓋子', stamp: 'ok', fx: { g: -1, t: -1 }, after: '勇者掉進洞裡。湯涼了，媽媽自己喝了十碗。' },
+    right: { label: '先去喝湯', stamp: 'ok', fx: { c: 2, t: 1 }, after: '大家喝得很飽，守城的時候都在打瞌睡。' } },
+  { id: 'roofVsGold',
+    a: { who: 'gargoyle', mood: 'sad', text: '「屋頂漏水，我全身都長青苔了！」', miss: '保戶退保' },
+    b: { who: 'dragon', mood: 'proud', text: '「我有一箱金幣要存，現在收不收？」', miss: '錯失現金' },
+    left: { label: '先修屋頂', stamp: 'ok', fx: { g: -1, c: 1 }, after: '屋頂不漏了。惡龍等太久，抱著金幣回家睡覺。' },
+    right: { label: '先收金幣', stamp: 'ok', fx: { g: 3, c: -1 }, after: '金幣入庫。石像鬼長滿青苔，看起來像一棵樹。' } },
+  { id: 'dogVsSword',
+    a: { who: 'skeleton', mood: 'shock', text: '「我的骨頭被野狗叼走了，快幫我追！」', miss: '保戶退保' },
+    b: { who: 'tavern', mood: 'nervous', text: '「勇者在我店裡喝醉了，要不要把他的劍搬走？」', miss: '勇者逼近' },
+    left: { label: '先追野狗', stamp: 'ok', fx: { c: 1, t: 1 }, after: '骨頭追回來了，上面有牙印。勇者酒醒，劍還在。' },
+    right: { label: '先去搬劍', stamp: 'ok', fx: { c: -1, t: -2 }, after: '劍搬走了，換成一條長麵包。勇者隔天要拔劍才發現。' } },
+  { id: 'furnitureVsBird',
+    a: { who: 'box', mood: 'nervous', text: '「有人出高價，要買我回家當椅子，賣不賣？」', miss: '錯失現金' },
+    b: { who: 'treant', mood: 'angry', text: '「啄木鳥在我身上開了九個洞！」', miss: '保戶退保' },
+    left: { label: '先談價錢', stamp: 'ok', fx: { g: 2, c: -1 }, after: '箱子賣掉了，當晚自己走回來。老橡身上多了第十個洞。' },
+    right: { label: '先趕啄木鳥', stamp: 'ok', fx: { g: -1, c: 1 }, after: '啄木鳥搬走了。箱子鬆了一口氣，說牠不想當椅子。' } }
 ];
 
 return { WHO, EVENTS, RARES: RARE_EVENTS, RUSHES, ENDINGS };

@@ -606,12 +606,13 @@ function weekQuota(w = state ? state.week : 1) {
 function baseQuota(w) {
   if (state && state.dailyMod) return state.dailyMod.quota;
   // 2026-12-04：簡單「挑傷害小的那邊」策略就能 SSS 通關、現金從沒低於 2 → 軍費調高
-  if (w <= 1) return state && state.rookieRun ? 6 : 13 + (hasRule('tax') ? 3 : 0);  // 第一局先讓玩家過得了第一個週五
+  if (w <= 1) return state && state.rookieRun ? 10 : 13 + (hasRule('tax') ? 3 : 0);  // 第一局先讓玩家過得了第一個週五
   return 14;
 }
 // ---------- 決戰週的城門（2026-12-19）----------
-// 第 2 週週五是決戰、不收軍費；現金改拿來加固城門。決戰第二關後城門要 ≥ 勇者，不夠的每差 1 走 2 位保戶
+// 第 2 週週五是決戰、不收軍費；現金改拿來加固城門。決戰第二關後城門要 ≥ 勇者，不夠的每差 1 走 GATE_LOSS 位保戶（2026-12-24：2 → 4，不顧城門要真的會輸）
 const GATE_START = 1;
+const GATE_LOSS = 4;
 const PAYOUT_G = 8;  // 決戰選全額理賠時，現金要有這麼多才賠得起
 const gateOn = () => !!state && !state.daily && !state.endless && state.week === WEEKS;
 const gateCost = () => 3 + (state.gate - GATE_START);
@@ -645,10 +646,10 @@ function judgeGate() {
   const gap = state.m.t - state.gate;
   duckMusic(1400);
   if (gap <= 0) { SFX.goal(); return `<span class="learn">${T('【城門守住了】勇者撞了三次，門沒開。')}</span>`; }
-  changeMeters({ c: -2 * gap });
+  changeMeters({ c: -GATE_LOSS * gap });
   SFX.crash();
   if (state.m.c <= 0) state.gateFail = true;
-  return `<span class="cont">${T('▲ 城門被撞破！保戶衝出去堵洞：保戶 −{0}', 2 * gap)}</span>`;
+  return `<span class="cont">${T('▲ 城門被撞破！保戶衝出去堵洞：保戶 −{0}', GATE_LOSS * gap)}</span>`;
 }
 
 function todayKey() {
@@ -803,6 +804,14 @@ function bumpSeen(prefix, keys) {
   keys.forEach(k => { const id = `${prefix}:${k}`; map[id] = (map[id] || 0) + 1; });
   saveSeen(map);
 }
+// 真的走到窗口前才算看過（抽到但沒排進來的不算）；故事線只記第一張
+function markSeen(item) {
+  const key = item.kind === 'arc' ? (state.arcs[item.arc.id].node === 'start' ? item.arc.id : null)
+    : item.kind === 'raid' ? RAIDS.indexOf(item.card)
+    : item.kind === 'fraud' ? FRAUDS.indexOf(item.card)
+    : item.kind === 'rush' || item.kind === 'rare' ? item.card.id : null;
+  if (key !== null) bumpSeen(item.kind, [key]);
+}
 function sortLeastSeen(list, keyFn, prefix, rng) {
   const map = loadSeen();
   return rng.shuffle(list).sort((a, b) => (map[`${prefix}:${keyFn(a)}`] || 0) - (map[`${prefix}:${keyFn(b)}`] || 0));
@@ -828,7 +837,6 @@ function pickRunArcs(rng, maxDepth = 0) {
     return [first, ...others.slice(0, n - 1)];
   };
   const picked = [...take('claim', STARTERS.claim, ARCS_PER_RUN.claim), ...take('event', STARTERS.event, ARCS_PER_RUN.event)];
-  bumpSeen('arc', picked.map(a => a.id));
   return picked;
 }
 
@@ -1700,7 +1708,6 @@ function initGame(seedOverride = null) {
   if (holArcs.length) {
     const idx = runArcs.map(a => a.pool).lastIndexOf('event');
     if (idx >= 0) runArcs[idx] = holArcs[0]; else runArcs.push(holArcs[0]);
-    bumpSeen('arc', [holArcs[0].id]);
   }
   if (isFirstRun) {
     ['mimic', 'dragon', 'hero'].forEach(reqId => {
@@ -1858,9 +1865,8 @@ function mateCard(item) {
   };
 }
 function drawRaid() {
-  if (!state.raidBag.length) state.raidBag = sortLeastSeen(RAIDS, r => r.who + r.text.slice(0, 6), 'raid', state.rng);
+  if (!state.raidBag.length) state.raidBag = sortLeastSeen(RAIDS, r => RAIDS.indexOf(r), 'raid', state.rng);
   const rCard = state.raidBag.shift();
-  if (rCard) bumpSeen('raid', [rCard.who + rCard.text.slice(0, 6)]);
   return rCard;
 }
 function startSiege() {
@@ -2230,9 +2236,8 @@ function startDay(isColdOpen = false) {
     const isProj = a => !!PROJECTS[a.id];
     const ongoingProj = state.rng.shuffle(list.filter(a => state.arcs[a.id].started && isProj(a)));
     const ongoing = state.rng.shuffle(list.filter(a => state.arcs[a.id].started && !isProj(a)));
-    const freshProj = state.rng.shuffle(list.filter(a => !state.arcs[a.id].started && isProj(a)));
-    const fresh = state.rng.shuffle(list.filter(a => !state.arcs[a.id].started && !isProj(a)));
-    return [...ongoingProj, ...ongoing, ...freshProj, ...fresh].sort((a, b) => (b.id === state.wish) - (a.id === state.wish));
+    const fresh = sortLeastSeen(list.filter(a => !state.arcs[a.id].started), a => a.id, 'arc', state.rng);  // 沒看過的故事線先來
+    return [...ongoingProj, ...ongoing, ...fresh].sort((a, b) => (b.id === state.wish) - (a.id === state.wish));
   };
   const claims = ordered('claim');
   const events = ordered('event');
@@ -2245,7 +2250,7 @@ function startDay(isColdOpen = false) {
   while (picks.length < arcLimit && spare.length) picks.push(spare.shift());
   state.rng.shuffle(picks).forEach(a => q.push({ kind: 'arc', arc: a }));
   if (wantRush) {
-    if (!state.rushBag || !state.rushBag.length) state.rushBag = state.rng.shuffle([...RUSHES]);
+    if (!state.rushBag || !state.rushBag.length) state.rushBag = sortLeastSeen(RUSHES, r => r.id, 'rush', state.rng);
     const rCard = state.rushBag.shift();
     if (rCard) q.splice(state.rng.int(0, q.length), 0, { kind: 'rush', card: rCard });
   }
@@ -2257,22 +2262,20 @@ function startDay(isColdOpen = false) {
       ? (state.day === 1)
       : (state.fraudDays.includes(state.day) && !isFinalDay()));
   if (wantFraud) {
-    if (!state.fraudBag.length) state.fraudBag = sortLeastSeen(FRAUDS, f => f.who + f.text.slice(0, 6), 'fraud', state.rng);
+    if (!state.fraudBag.length) state.fraudBag = sortLeastSeen(FRAUDS, f => FRAUDS.indexOf(f), 'fraud', state.rng);
     const imp = hasRule('fake') && state.fakeWeek !== state.week;  // 簽了「有人冒名頂替」，每週第一個騙子冒用名冊上的名字
     if (imp) state.fakeWeek = state.week;
     let fIdx = state.fraudBag.findIndex(f => state.clients.includes(f.who) === imp);
     if (fIdx < 0 && state.fraudBag.length) fIdx = 0;
     if (fIdx >= 0) {
       const fCard = state.fraudBag.splice(fIdx, 1)[0];
-      bumpSeen('fraud', [fCard.who + fCard.text.slice(0, 6)]);
       q.splice(state.rng.int(0, q.length), 0, { kind: 'fraud', card: fCard, imp });
     }
   }
 
   for (let i = 0; i < raidCount(); i++) {
-    if (!state.raidBag.length) state.raidBag = sortLeastSeen(RAIDS, r => r.who + r.text.slice(0, 6), 'raid', state.rng);
+    if (!state.raidBag.length) state.raidBag = sortLeastSeen(RAIDS, r => RAIDS.indexOf(r), 'raid', state.rng);
     const rCard = state.raidBag.shift();
-    bumpSeen('raid', [rCard.who + rCard.text.slice(0, 6)]);
     q.splice(state.rng.int(0, q.length), 0, { kind: 'raid', card: rCard });
     state.raidsSeen += 1;
     state.raidsThisWeek += 1;
@@ -2298,8 +2301,9 @@ function startDay(isColdOpen = false) {
       clauses3: state.learned.size >= 3
     };
     const eligible = RARES.filter(r => !state.usedRares.has(r.id) && condOk[r.cond]);
-    if (eligible.length) {
-      const picked = state.rng.pick(eligible);
+    const picked = sortLeastSeen(eligible, r => r.id, 'rare', state.rng)[0];
+    // 都看過了就少出現，不然同一種玩法每局都遇到同一張
+    if (picked && (!loadSeen()[`rare:${picked.id}`] || state.rng.int(1, 100) <= 30)) {
       state.usedRares.add(picked.id);
       q.splice(state.rng.int(0, q.length), 0, { kind: 'rare', card: picked });
     }
@@ -2488,7 +2492,9 @@ function effective(card, side) {
 }
 
 function fxText(fx, opt = null) {
-  const parts = ['g', 'c', 't'].filter(k => fx[k]).map(k => {
+  // 已經到頂（保戶滿 10）或到底（勇者 0）就不畫箭頭，蓋下去也不會動
+  const stuck = k => k !== 'g' && state && (fx[k] > 0 ? state.m[k] >= 10 : state.m[k] <= 0);
+  const parts = ['g', 'c', 't'].filter(k => fx[k] && !stuck(k)).map(k => {
     const d = fx[k];
     const bad = k === 't' ? d > 0 : d < 0;
     const tone = bad ? 'neg' : 'pos';
@@ -2509,6 +2515,7 @@ function showCard() {
   if (item.kind === 'finale' || item.kind === 'siege') setMusic('finale');
   else if (music.name === 'finale') setMusic(state.daily || state.week === WEEKS ? 'tense' : 'desk');
   const card = cardOf(item);
+  markSeen(item);
   if (item.kind !== 'finale') {
     officeWho(card.whoKey, 's');
     if (item.kind === 'rush' && item.card.b) officeWho(item.card.b.who, 's');
@@ -4470,9 +4477,9 @@ function renderPeek() {
   el.innerHTML = avatarSvg(who) || '';
   el.classList.remove('hidden');
 }
-$('leftBtn').addEventListener('click', e => { e.stopPropagation(); choose('left', cardPointFromEvent(e)); });
-$('rightBtn').addEventListener('click', e => { e.stopPropagation(); choose('right', cardPointFromEvent(e)); });
-$('clauseBtn').addEventListener('click', e => { e.stopPropagation(); choose('clause', cardPointFromEvent(e)); });
+$('leftBtn').addEventListener('click', e => { e.stopPropagation(); choose('left'); });
+$('rightBtn').addEventListener('click', e => { e.stopPropagation(); choose('right'); });
+$('clauseBtn').addEventListener('click', e => { e.stopPropagation(); choose('clause'); });
 $('verifyBtn').addEventListener('click', e => { e.stopPropagation(); choose('verify'); });
 $('verifyBtn').addEventListener('mouseenter', () => {
   const r = document.querySelector('.clients-row'); if (r) r.classList.add('roster-focus');
