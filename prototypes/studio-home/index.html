@@ -67,7 +67,37 @@ h1 { font-weight: 900; font-size: clamp(44px, min(6vw, 9.5svh), 76px); line-heig
 .icon.enter { animation: tilt .9s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes tilt { 0% { rotate: -14deg; translate: -6px 10px; } 45% { rotate: 6deg; translate: 2px -2px; } 100% { rotate: 0deg; translate: 0 0; } }
 
-.icon { display: block; width: 100%; height: 100%; border-radius: 13%; }
+.icon { display: block; position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 13%; }
+.icon img, .icon svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* 每個圖示一個小動作，靜止時和原圖一樣。週期故意都不同，五個才不會同時動 */
+.fox { animation: hop 4.7s step-end infinite; }
+@keyframes hop { 0%, 24%, 34%, 100% { transform: none; } 14%, 20%, 28% { transform: translateY(-7.2px); } 16% { transform: translateY(-14.4px); } }
+.cat .pupil { animation: glance 6.1s ease-in-out infinite; }
+.dar .pupil { animation: side 7.3s ease-in-out infinite; }
+@keyframes glance { 0%, 28%, 64%, 100% { transform: none; } 32%, 60% { transform: translate(14px, 2px); } }
+@keyframes side { 0%, 20%, 72%, 100% { transform: none; } 23%, 44% { transform: translate(-15px, 1px); } 48%, 68% { transform: translate(9px, 2px); } }
+.lid { transform: translateY(-46px); }
+.cat .lid { fill: #4d4a49; stroke: #0b0a0a; stroke-width: 5; animation: blink 6.1s linear infinite; }
+.dar .lid { animation: blink 7.3s linear infinite; }
+@keyframes blink { 0%, 76%, 79.5%, 81%, 84.5%, 100% { transform: translateY(-46px); } 77.2%, 78.4%, 82.2%, 83.4% { transform: none; } }
+.wheel { transform-origin: 168px 162px; animation: wheel 5.3s cubic-bezier(.3, 0, .3, 1) infinite; }
+@keyframes wheel { 0%, 30% { transform: none; } 100% { transform: rotate(720deg); } }
+.ball { animation: ball 5.3s linear infinite; }
+@keyframes ball {
+  0%, 30% { transform: none; opacity: 1; animation-timing-function: ease-in; }
+  35% { transform: translate(16px, 22px); } 42% { transform: translate(15px, 70px); }
+  46% { transform: translate(11px, 105px); } 50% { transform: translate(-3px, 132px); }
+  54% { transform: translate(-17px, 150px); } 59% { transform: translate(-51px, 162px); opacity: 1; }
+  61% { transform: translate(-53px, 172px); opacity: 0; } 61.1%, 72% { transform: translate(-109px, 8px); opacity: 0; }
+  74% { transform: translate(-109px, 8px); opacity: 1; } 78% { transform: translate(-98px, -9px); } 82% { transform: translate(-82px, -20px); }
+  87% { transform: translate(-54px, -26px); } 92% { transform: translate(-27px, -21px); } 96% { transform: translate(-9px, -10px); } 100% { transform: none; }
+}
+.top { transform-origin: 18px 40px; animation: chomp 5.9s ease-in-out infinite; }
+.gum { animation: gum 5.9s step-end infinite; }
+@keyframes chomp { 0%, 38%, 46%, 58%, 100% { transform: none; } 42%, 50%, 54% { transform: translateY(-6px) rotate(-7deg); } }
+@keyframes gum { 0%, 58%, 100% { opacity: 0; } 38% { opacity: 1; } }
+.slime { transform-origin: 222px 252px; animation: jump 5.9s ease-out infinite; }
+@keyframes jump { 0%, 40%, 62%, 100% { transform: none; } 43% { transform: scale(1.06, .92); } 48% { transform: translate(5px, -16px) scale(.96, 1.05); } 54% { transform: translate(5px, 0) scale(1.07, .92); } }
 
 /* 目錄：滑到方塊或那一行時，整行變成跟格子一樣的墨色塊，並露出「開始玩」 */
 .list { align-self: start; margin-top: clamp(8px, 2.5svh, 20px); }
@@ -127,7 +157,7 @@ footer a { padding: 10px 0; }
   footer span:first-child { display: none; }
   .plinks { left: 0; right: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.idle, .icon.enter { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.idle, .icon.enter, .icon * { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -143,11 +173,11 @@ footer a { padding: 10px 0; }
     <p class="say" id="say" aria-live="polite" data-i18n="say">總覺得遊戲還差一點。</p>
   </header>
   <div class="board" id="board">
-    <a href="https://nearmiss-studio.github.io/block-camp/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/camp.webp" alt="" width="336" height="336"><span class="nm" data-i18n="campName">方塊露營</span></a>
-    <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/kekkai.webp?v=2" alt="" width="336" height="336"><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
-    <a href="https://nearmiss-studio.github.io/showa-parlor/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/showa.webp" alt="" width="336" height="336"><span class="nm" data-i18n="showaName">昭和遊技場</span></a>
-    <a href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/monster.webp" alt="" width="336" height="336"><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
-    <a href="https://nearmiss-studio.github.io/darwin-codex/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/darwin.webp" alt="" width="336" height="336"><span class="nm" data-i18n="darwinName">達爾文牌冊</span></a>
+    <a href="https://nearmiss-studio.github.io/block-camp/" tabindex="-1" aria-hidden="true"><span class="icon camp"><img src="img/camp.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><image class="fox" href="img/camp-fox.webp" x="88" y="38" width="156" height="106"/></svg></span><span class="nm" data-i18n="campName">方塊露營</span></a>
+    <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><span class="icon cat"><svg viewBox="0 0 336 336"><path fill="#f0c24a" d="M30 140h85v65H30zM175 120h95v65h-95z"/><g class="pupil"><ellipse cx="77" cy="169" rx="8.5" ry="16.5" transform="rotate(-4 77 169)"/><ellipse cx="227" cy="149" rx="8.5" ry="18" transform="rotate(-6 227 149)"/></g><g class="lid"><path d="M30 95h85v96q-40 14-85 0z"/><path d="M175 75h95v96q-45 16-95 0z"/></g></svg><img src="img/kekkai.webp?v=3" alt="" width="336" height="336"></span><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
+    <a href="https://nearmiss-studio.github.io/showa-parlor/" tabindex="-1" aria-hidden="true"><span class="icon pin"><img src="img/showa.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><clipPath id="wh"><circle cx="168" cy="162" r="39"/></clipPath><g class="wheel"><image href="img/showa.webp?v=2" width="336" height="336" clip-path="url(#wh)"/></g><circle class="ball" cx="221" cy="100" r="7.3" fill="#d2a54b" stroke="#1a1816" stroke-width="1.8"/></svg></span><span class="nm" data-i18n="showaName">昭和遊技場</span></a>
+    <a href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><span class="icon claim"><img src="img/monster.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><g transform="translate(54.2 100.1) scale(1.65)" stroke="#241c15" stroke-width="3.2" stroke-linejoin="round"><path class="gum" stroke="none" fill="#241c15" d="M21 22h58v18H21z"/><path fill="#cfa34f" d="M20 44h60q4 0 4 4v36q0 4-4 4H20q-4 0-4-4V48q0-4 4-4z"/><path d="M16 56h68" stroke-width="3"/><path fill="#d45263" stroke-width="2.6" d="M40 40q10 17 20 0"/><rect x="44" y="48" width="12" height="14" rx="2" fill="#f2cf5b" stroke-width="2.8"/><g class="top"><path fill="#faf4e4" stroke-width="2.8" d="M22 40l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6"/><path fill="#e0be72" d="M18 40l4-24q28-10 56 0l4 24z"/><g fill="#faf4e4" stroke-width="3"><circle cx="36" cy="29" r="6"/><circle cx="64" cy="29" r="6"/></g><g fill="#241c15" stroke="none"><circle cx="36" cy="30" r="2.6"/><circle cx="64" cy="30" r="2.6"/></g></g></g><g class="slime"><g transform="translate(158 133.2) scale(1.288)" stroke="#241c15" stroke-width="3.6"><path fill="#63a877" d="M50 14C66 30 86 46 86 66 86 84 70 92 50 92 30 92 14 84 14 66 14 46 34 30 50 14z"/><path d="M30 58q-4-12 6-22" fill="none" stroke="#faf4e4" stroke-width="4.5" stroke-linecap="round" opacity=".82"/><g stroke="none" fill="#e07a7a" opacity=".62"><ellipse cx="28" cy="72" rx="5.5" ry="3.2"/><ellipse cx="72" cy="72" rx="5.5" ry="3.2"/></g><g fill="#faf4e4" stroke-width="3.2"><circle cx="38" cy="62" r="6.8"/><circle cx="62" cy="62" r="6.8"/></g><g fill="#241c15" stroke="none"><circle cx="38" cy="62" r="2.1"/><circle cx="62" cy="62" r="2.1"/><ellipse cx="50" cy="75" rx="4.4" ry="5.6"/></g></g></g></svg></span><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
+    <a href="https://nearmiss-studio.github.io/darwin-codex/" tabindex="-1" aria-hidden="true"><span class="icon dar"><svg viewBox="0 0 336 336"><path fill="#efe4c8" d="M120 160h160v32H120z"/><g class="pupil" fill="#1b140d"><circle cx="158.8" cy="175" r="7.6"/><circle cx="252" cy="174.4" r="7.4"/></g><path class="lid" fill="#efe4c8" stroke="#1b140d" stroke-width="3" d="M118 140h164v41H118z"/></svg><img src="img/darwin.webp?v=2" alt="" width="336" height="336"></span><span class="nm" data-i18n="darwinName">達爾文牌冊</span></a>
     <button class="toy eyes" id="eyes" type="button" aria-label="偷看的眼睛" data-i18n-label="eyes"><svg viewBox="0 0 100 40" aria-hidden="true"><g class="open" fill="#f5eddf"><path d="M2 20Q21-6 42 20 21 44 2 20Z"/><path d="M58 20Q79-6 98 20 79 44 58 20Z"/><g id="pupils" fill="#1f2a37"><ellipse cx="22" cy="20" rx="5" ry="10"/><ellipse cx="78" cy="20" rx="5" ry="10"/></g></g><g class="lid" fill="none" stroke="#f5eddf" stroke-width="5" stroke-linecap="round"><path d="M4 18Q22 32 40 18M60 18Q78 32 96 18"/></g></svg></button>
     <button class="toy" id="slots" type="button" aria-label="拉霸" data-i18n-label="slots"><span class="reels" aria-hidden="true"><b>7</b><b>7</b><b>6</b></span></button>
     <button class="toy" id="load" type="button" aria-label="進度 99%" data-i18n-label="load"><span class="load" aria-hidden="true"><span id="pct">99%</span><span class="bar"></span></span></button>
