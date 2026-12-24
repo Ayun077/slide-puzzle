@@ -3177,18 +3177,17 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .modal-back:active { transform: translateY(1px); box-shadow: none; }
 /* 外觀鋪：自己的鈕寬、2P 窄，拿下用描邊跟「使用」分開 */
 
-/* ===== 劇情紙芝居（2026-12-13）：木框裡一張張抽換的剪影畫 ===== */
-.story-stage { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 12px 0 26px; container-type: size; }
+/* ===== 劇情紙芝居：一張張抽換的剪影畫，鋪滿整個畫面（2026-12-25 拿掉木框，原本上下是一片暗） ===== */
+.story-stage { position: absolute; inset: 0; overflow: hidden; background: #efe4cc; }
 .story-stage.hidden { display: none; }
-.story-stage-frame {
-  position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; padding: 12px;
-  background: linear-gradient(135deg, #6d4024, #4a2916 55%, #5c3419); border: 2px solid #1d0f07;
-  box-shadow: inset 0 0 0 2px rgba(240, 208, 120, 0.35), inset 0 0 0 5px rgba(18, 9, 5, 0.35), 0 16px 34px rgba(0, 0, 0, 0.6);
-}
-.story-stage-frame::before, .story-stage-frame::after { content: ''; position: absolute; top: 10%; bottom: 10%; width: 3px; background: linear-gradient(180deg, #f0d078, #8c621d); }
-.story-stage-frame::before { left: 3px; } .story-stage-frame::after { right: 3px; }
-.story-stage-win { position: relative; width: 100%; height: 100%; overflow: hidden; background: #17110d; box-shadow: inset 0 0 0 2px #17110d; }
-.story-stage-win canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.story-stage-frame, .story-stage-win { position: absolute; inset: 0; }
+.story-stage-win canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: center bottom; }
+.has-stage .story-head, .has-stage .story-box { z-index: 2; }
+.has-stage .story-head { position: relative; }
+.has-stage .story-title { padding: 2px 12px 5px; color: #f7ebd2; background: #17110d; text-shadow: none; }
+.has-stage .story-badge { color: #f7ebd2; background: #a5332a; }
+.has-stage .story-skip { z-index: 3; color: #f7ebd2; background: #17110d; border-color: #f7ebd2; }
+.has-stage .story-box { box-shadow: none; }
 .story-stage-win canvas.out { animation: kamiOut 0.5s ease-in forwards; z-index: 2; }
 .story-stage-win canvas.in { animation: kamiIn 0.5s ease-out; }
 @keyframes kamiOut { to { transform: translateX(102%); } }
