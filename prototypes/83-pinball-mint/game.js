@@ -6922,6 +6922,11 @@
     document.querySelector('.ingot-nums small').textContent = L('金錠', '金塊', 'INGOTS');
     const ingotBox = document.querySelector('.ingot-box');
     if (ingotBox) ingotBox.title = L('持有金錠', '所持金塊', 'Ingots');
+    const kobanLbl = document.querySelector('#kobanBox small');
+    if (kobanLbl) kobanLbl.textContent = L('御用金', '御用金', 'KOBAN');
+    const kobanBx = document.getElementById('kobanBox');
+    if (kobanBx) kobanBx.title = L('持有御用金，點一下換金錠', '所持御用金。タップで金塊に両替', 'Koban. Tap to trade for ingots');
+    document.title = L('昭和遊技場 — 昭和レトロ彈珠台', '昭和遊技場 — 昭和レトロのピンボール', 'Showa Parlor — Retro Japanese Pinball');
     if (editNameBtn) editNameBtn.title = L('我的名札', '自分の名札', 'My plate');
     const loadMid = document.querySelector('.loadout-mid');
     if (loadMid && loadMid.childNodes.length >= 2) loadMid.childNodes[0].textContent = L('珠：', '玉：', 'Ball: ');
