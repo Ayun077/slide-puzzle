@@ -1456,10 +1456,10 @@ func _test_new_goods() -> void:
 
 func _test_coin_rules() -> void:
 	const SC = preload("res://scripts/core/scoring.gd")
-	check(SC.level_coins(3999) == 100 and SC.level_coins(3950) == 100, "3950 分以上 100 金幣")
-	check(SC.level_coins(3949) == 50 and SC.level_coins(3900) == 50, "3900 分以上 50 金幣")
-	check(SC.level_coins(3899) == 20 and SC.level_coins(2900) == 20, "2900 分以上 20 金幣")
-	check(SC.level_coins(2899) == 10 and SC.level_coins(1000) == 10, "其他 10 金幣")
+	check(SC.level_coins(3) == 100 and SC.level_coins(2) == 50 and SC.level_coins(1) == 10, "過關金幣：三星 100、兩星 50、一星 10")
+	check(SC.clear_coins(true, 0, 2) == 50 and SC.clear_coins(true, 0, 3) == 100, "第一次過關拿全額")
+	check(SC.clear_coins(false, 2, 3) == 50 and SC.clear_coins(false, 1, 3) == 90 and SC.clear_coins(false, 1, 2) == 40, "之後星數變多，補差額")
+	check(SC.clear_coins(false, 3, 3) == 0 and SC.clear_coins(false, 3, 2) == 0 and SC.clear_coins(false, 2, 2) == 0, "星數沒變多就不再給")
 	check(SC.daily_coins(3950) == 300 and SC.daily_coins(3900) == 300, "每日挑戰 3900 分以上 300")
 	check(SC.daily_coins(3899) == 200 and SC.daily_coins(3800) == 200, "每日挑戰 3800 分以上 200")
 	check(SC.daily_coins(3799) == 100 and SC.daily_coins(3500) == 100, "每日挑戰 3500 分以上 100")

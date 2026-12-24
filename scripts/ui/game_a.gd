@@ -2324,8 +2324,8 @@ func _check_end() -> void:
 				if SaveData.store.record_perfect_time(proto, level_no, _elapsed(), chain_pts):
 					Leaderboard.submit_level_time(proto, level_no, _elapsed(), chain_pts)
 			new_best = SaveData.record_score(proto, level_no, score)
-			# 金幣依分數給，而且每關（每個難度）只有第一次過關才給（2026-11-23 修正重來會重複拿金幣）
-			_coins = Scoring.level_coins(score) if first_clear else 0
+			# 金幣依星數給，每關（每個難度）只給一次；之後補到更多星時補差額（2026-12-24）
+			_coins = Scoring.clear_coins(first_clear, prev_stars, stars)
 			_repeat_clear = not first_clear
 			if _coins > 0:
 				SaveData.add_gold(_coins)
@@ -2382,7 +2382,7 @@ func _check_end() -> void:
 		extra.add_child(sc)
 		if brief:
 			pass  # 完美字樣、排行榜、托盤提示先不出現
-		elif perfect:
+		elif perfect and stars == 3:  # 兩顆星不寫「完美」，看起來會怪（2026-12-24）
 			# 2026-12-03 開發者：「重複通關幾次都會顯示完美通關第一次？」— 原本每一關第一次完美都寫「第一次！」，
 			# 連著完美過好幾關就像每次都說第一次 → 只有「之前過過這關、這次才第一次完美」才寫「這關第一次完美！」
 			var pl := Ui.label(tr("★ 完美過關 ★") + ("　" + tr("這關第一次完美！") if first_perfect and prev_stars_shown > 0 else ""), 26, Color("#b8860b"))
@@ -2431,7 +2431,7 @@ func _check_end() -> void:
 			extra.add_child(srow)
 		var body := tr("%s 分") % Scoring.comma(score)
 		if perfect:
-			body += tr("（完美 +%d）") % Scoring.PERFECT_BONUS
+			body += (tr("（完美 +%d）") if stars == 3 else tr("（托盤清空 +%d）")) % Scoring.PERFECT_BONUS
 		if chain_pts > 0:
 			body += tr("（連消 +%d）") % chain_pts
 		if not is_custom:
@@ -2462,7 +2462,7 @@ func _check_end() -> void:
 		body += _report_text()
 		# 2026-12-23：第 6 關起也只留圖、星星、金幣、新東西；分數、用時、加分明細收進「成績」
 		if not brief and not is_custom:
-			if not perfect:
+			if not perfect and stars == 3:
 				body += "\n" + tr("托盤還剩 %d 塊・全部消光就是完美過關（+100 分）！") % board.buffer.size()
 			var detail := body
 			if all_news.size() > news.size():
@@ -2542,8 +2542,26 @@ func _check_end() -> void:
 		var ws_now := WinStreak.count(SaveData.store)
 		if ws_now >= 2 and not (is_custom or is_daily or is_night or is_tower or is_fest or is_endless or is_push):
 			why += "\n" + tr("主線連續過 %d 關要沒了，用道具就能保住！") % ws_now
-		_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns)
+		_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns, _lose_picture())
 		Sfx.play("lose")
+
+
+## 失敗卡：拼到一半的圖＋還剩幾塊，看得出差多少（2026-12-24）
+func _lose_picture() -> Control:
+	if _thumb == null or not _thumb.progressive:
+		return null
+	var rows: Array = level["picture"]["rows"]
+	var pic: Control = PictureView.make(rows, floorf(200.0 / maxf(rows.size(), String(rows[0]).length())))
+	pic.framed = true
+	pic.progressive = true
+	pic.lit = _thumb.lit.duplicate()
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 22)
+	box.add_child(pic)
+	if board.remaining() > 0:
+		box.add_child(Ui.label(tr("剩 %d 塊") % board.remaining(), 30, Ui.TEXT))
+	return box
 
 
 ## 過關卡的「成績」：分數怎麼來、用時、撞牆、各種加分（疊在過關卡上面，關掉就回去）

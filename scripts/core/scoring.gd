@@ -33,16 +33,17 @@ static func comma(n: int) -> String:
 	return ("-" if n < 0 else "") + s + out
 
 
-## 主線過關的金幣（2026-11-23 開發者指定；每關每個難度只有第一次過關給）
-##   3950 以上 100、3900 以上 50、2900 以上 20、其他 10
-static func level_coins(score_value: int) -> int:
-	if score_value >= 3950:
-		return 100
-	if score_value >= 3900:
-		return 50
-	if score_value >= 2900:
-		return 20
-	return 10
+## 主線過關的金幣：只看星數，不看快慢（2026-12-24 開發者：「兩顆星至少給 50，補到三顆星時補差額」）
+## 原本依分數給，兩顆星只有 20、三顆星超過 99 秒也只有 20，過關了卻像被扣錢
+static func level_coins(stars: int) -> int:
+	return [0, 10, 50, 100][clampi(stars, 0, 3)]
+
+
+## 這次過關實際拿到的金幣：第一次過關拿全額；之後星數變多時補差額，沒變多就是 0
+static func clear_coins(first_clear: bool, prev_stars: int, stars: int) -> int:
+	if first_clear:
+		return level_coins(stars)
+	return maxi(0, level_coins(stars) - level_coins(maxi(1, prev_stars)))
 
 
 ## 每日挑戰第一次完成的金幣（2026-11-23 開發者指定）

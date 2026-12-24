@@ -122,7 +122,7 @@ func _draw() -> void:
 			if progressive:
 				var key := Vector2i(x, y)
 				if not lit.has(key):
-					draw_rect(r, Color("#cdb791", 0.55))  # 還沒拆到：淡淡的剪影
+					draw_rect(r, Color("#8a6238", 0.45) if framed else Color("#cdb791", 0.55))  # 還沒拆到：淡淡的剪影
 					continue
 				var age := float(now - int(lit[key])) / 1000.0
 				if age < LIGHT_SEC:

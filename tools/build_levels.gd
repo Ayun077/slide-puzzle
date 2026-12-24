@@ -135,7 +135,9 @@ static func a_target(level_no: int) -> float:
 const A_SMART_OVERRIDE := {20: 0.60, 65: 0.30}
 ## 連隨手玩（有同色就點）的人也要過得去的關：挑關時一併看貪婪玩家過關率
 ## 2026-12-24 開發者：「調第 6 關」→ 聰明玩家 82% 看起來剛好，隨手玩卻只有 1.4%（第 5 關 51%、第 7 關 76%），新玩家會在這裡突然卡死
-const A_GREEDY_OVERRIDE := {6: 0.55}
+## 2026-12-24 開發者：「先調緩第 8、11、13、14 關的難度」→ 隨手玩原本 6%、9%、14%、1%，第 7 關（76%）之後像撞牆；目標 30～40%
+const A_GREEDY_OVERRIDE := {6: 0.55, 8: 0.38, 11: 0.36, 13: 0.35, 14: 0.34}
+const A_GOOD_ENOUGH := 0.08  # 聰明＋貪婪兩個差距加起來
 ## 沒改目標、但候選太難／太簡單的關多試幾個種子
 const A_MORE_SEEDS := [51, 71, 72, 74, 77, 79]  # 2026-12-01 改版重產後偏離目標的關（船錨太簡單；重力區雪山、帳篷、營火、雪人、登山背包太難）多試種子
 
@@ -268,6 +270,9 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 						continue
 				# 指定貪婪目標的關剩不多，直接用寫進關卡檔的同一把尺（300 次、種子 11），免得挑到的跟最後量到的差太多
 				var both := A_GREEDY_OVERRIDE.has(level_no)
+				# 2026-12-24：大盤面算滿 300 次要一分半，先玩 20 次篩掉差太多的；挑到夠接近目標就停（種子順序固定，重跑結果一樣）
+				if both and absf(smart_rate(d, level_no, 20, 11) - target) > 0.2:
+					continue
 				var diff := absf(smart_rate(d, level_no, A_SMART_RUNS if both else A_SMART_QUICK, 11 if both else seed_value) - target) + greedy_diff
 				if diff < best_diff:
 					# 2026-12-16：_finish_a 會用同樣的上限重解一次，解不出來的候選直接跳過（不然整關產生失敗）
@@ -277,6 +282,10 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 						continue
 					best_diff = diff
 					best = d
+					if both:
+						print("    候選 種子 %d 離目標 %.3f" % [seed_value, diff])
+						if diff <= A_GOOD_ENOUGH:
+							return best
 	return best
 
 
