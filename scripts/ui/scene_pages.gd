@@ -607,6 +607,8 @@ func show_modes() -> void:
 	list.append([_sign(8, H * 0.5 - 4, 74, 23, tr("森林探險"), exp_sub, m.adventure.show_expedition), "expedition"])
 	list.append([_sign(W - 76, H * 0.55 + 12, 70, 23, tr("無限模式"), end_sub, m.adventure.show_endless), "endless"])
 	_sign(6, H - 30, 62, 17, rec, "", go_rec)
+	_hot(W - 66, H - 88, 60, 58, m.show_custom)
+	_sign(W - 68, H - 30, 62, 17, tr("我的關卡"), "", m.show_custom)
 	_person(W * 0.56, H - 34)
 	for e: Array in list:
 		if String(e[1]) != "":
@@ -614,6 +616,23 @@ func show_modes() -> void:
 			m._guide_dot(e[0], String(e[1]))
 			if not Unlocks.is_open(st, String(e[1])):  # 木牌不要透出後面的山
 				e[0].modulate = Color(0.68, 0.68, 0.7) if e[0].get_child_count() > 0 else Color.WHITE
+
+
+## 冒險頁右下角的小畫架（我的關卡的入口）：畫紙上是一朵小花
+static func _small_easel(img: Image, cx: int, foot: int) -> void:
+	for s: int in [-1, 1]:
+		for y in 56:
+			var x := cx + s * (3 + y * 17 / 56)
+			_r(img, x - 2, foot - 56 + y, 5, 1, INK)
+			_r(img, x - 1, foot - 56 + y, 3, 1, Color("#b87c48"))
+	_box(img, cx - 18, foot - 50, 36, 34, Color("#fffdf6"))
+	var rows := ["..RR..", ".RYYR.", ".RYYR.", "..RR..", "..G...", "..GG.."]
+	var ink := {"R": Color(BLOCKS[0]), "Y": Color(BLOCKS[1]), "G": Color(BLOCKS[2])}
+	for y in rows.size():
+		for x in 6:
+			if ink.has(rows[y][x]):
+				_r(img, cx - 12 + x * 4, foot - 45 + y * 4, 4, 4, ink[rows[y][x]])
+	_box(img, cx - 21, foot - 17, 42, 5, Color("#e0ad74"))
 
 
 ## 岔路口，左邊上山、右邊是疊進雲裡的方塊塔、前面樹樁上放獎座
@@ -646,11 +665,11 @@ func _paint_fork(img: Image) -> void:
 	_cloud(img, tx + 14, 44)
 	for t: Array in [[6, 6], [22, 12], [106, 2], [96, 8], [174, 12]]:
 		_pine(img, int(t[0]) * W / 180, hz + int(t[1]), false)
-	for t: Array in [[4, 0.8], [176, 0.86], [170, 0.95]]:
+	for t: Array in [[4, 0.8], [176, 0.7]]:
 		_pine(img, int(t[0]) * W / 180, int(H * float(t[1])), false, 2)
 	Wood.stump(img, 36, H - 52, 40, 22, Color("#5f9446"))
 	_thing(img, "cup", 36, H - 49)
-	_pine(img, int(W * 0.93), H - 14, false, 2)
+	_small_easel(img, W - 37, H - 31)
 
 
 # ================= 我的紀錄 =================
@@ -738,7 +757,7 @@ func _paint_shelf(img: Image, items: Array) -> void:
 
 func show_custom() -> void:
 	var list: Array = SaveData.store.data["custom"]
-	_open("cus", tr("我的關卡"), m.show_main, _paint_easel, [], func() -> void:
+	_open("cus", tr("我的關卡"), m.show_challenges, _paint_easel, [], func() -> void:
 		m.rule_sheet(tr("怎麼玩"), [["brush", tr("畫一張像素圖，就會自動變成保證有解的關卡！")], ["blocks", tr("每種顏色的格數要是 3 的倍數。")]]))
 	var cw := 74
 	var cx := int(W * 0.42) - cw / 2
