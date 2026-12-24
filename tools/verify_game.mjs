@@ -1,4 +1,4 @@
-// 改完遊戲後的固定檢查。用法：node tools/verify_game.mjs <昭和|百鬼|魔物|達爾文|露營|全部> [--slow] [--no-test]
+// 改完遊戲後的固定檢查。用法：node tools/verify_game.mjs <昭和|百鬼|魔物|達爾文|露營|全部> [--slow] [--no-test] [--files] [--save=存檔.json]
 //   1. 語法、引用的檔案在不在、改過的 JS／CSS 有沒有把 ?v= 加一（跟線上的 origin/master 比）
 //   2. 該遊戲原本的測試，一次一個（昭和的對戰測試很慢，加 --slow 才跑）
 //   3. 用全新存檔在 375x812 的無頭 Chrome 開首頁：程式錯誤、404、左右超出、載入時間、畫面字數、截圖
@@ -21,6 +21,8 @@ const LOAD_LIMIT_MS = 3000;
 const args = process.argv.slice(2);
 const slow = args.includes('--slow');
 const noTest = args.includes('--no-test');
+const saveFile = args.find(a => a.startsWith('--save='))?.slice(7); // { localStorage 鍵: 值 }，用有進度的存檔開首頁
+const listFiles = args.includes('--files'); // 列出開首頁抓的每個檔案，查下載量用
 const want = args.filter(a => !a.startsWith('--'));
 const names = want.includes('全部') ? [...Object.keys(GAMES), '露營'] : want;
 if (!names.length || names.some(n => n !== '露營' && !GAMES[n])) {
@@ -66,6 +68,8 @@ function checkFiles(dir) {
   const old = git('show', `origin/master:prototypes/${dir}/index.html`);
   if (old.status !== 0) return say('SKIP', '讀不到 origin/master 的 index.html，沒有比對 ?v=');
   const liveV = new Map(refsOf(old.stdout).map(r => [r.path, r.v]));
+  const behind = refs.filter(r => Number(r.v) < Number(liveV.get(r.path)));
+  if (behind.length) say('NG', `這個資料夾比線上舊，先拿最新版再改：${behind.map(r => `${r.path} 本機 v${r.v}、線上 v${liveV.get(r.path)}`).join('、')}`);
   const diff = sh('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', '--relative', 'origin/master', '--', '.'], { cwd: base });
   const changed = new Set(diff.stdout.split('\n').filter(Boolean));
   const stale = refs.filter(r => r.v && liveV.has(r.path) && liveV.get(r.path) === r.v && changed.has(normalize(r.path).split(sep).join('/')));
@@ -178,6 +182,7 @@ async function openInChrome(name, dir) {
     for (const d of ['Page', 'Runtime', 'Log']) await send(`${d}.enable`);
     await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    if (saveFile) await send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const [k, v] of Object.entries(${readFileSync(saveFile, 'utf8')})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));` });
     await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/${dir}/index.html` });
     for (let i = 0; i < 300 && !events.some(e => e.method === 'Page.loadEventFired'); i++) await wait(100);
     if (!events.some(e => e.method === 'Page.loadEventFired')) say('NG', '30 秒還沒載入完');
@@ -185,7 +190,7 @@ async function openInChrome(name, dir) {
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: PROBE, returnByValue: true });
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    const png = join(OUT, `${name}-首頁.png`);
+    const png = join(OUT, `${name}-${saveFile ? '有進度' : '首頁'}.png`);
     writeFileSync(png, Buffer.from(shot.data, 'base64'));
 
     const errors = events.flatMap(e => {
@@ -201,7 +206,8 @@ async function openInChrome(name, dir) {
     p.over > 0 ? say('NG', `375 寬時左右超出 ${p.over}px`) : say('OK', '375 寬沒有左右超出');
     say(p.load <= LOAD_LIMIT_MS ? 'OK' : 'NG', `本機載入 ${p.load}ms（上限 ${LOAD_LIMIT_MS}ms），下載 ${(log.bytes / 1048576).toFixed(1)}MB`);
     say('INFO', `最大的檔案：${log.files.sort((a, b) => b[0] - a[0]).slice(0, 4).map(([n, f]) => `${f.split('/').slice(2).join('/')} ${(n / 1048576).toFixed(1)}MB`).join('、')}`);
-    say('INFO', `新玩家第一個畫面約 ${p.chars} 個字`);
+    if (listFiles) log.files.forEach(([n, f]) => console.log(`       ${String(Math.round(n / 1024)).padStart(5)}KB ${f}`));
+    say('INFO', `${saveFile ? '有進度的首頁' : '新玩家第一個畫面'}約 ${p.chars} 個字`);
     say('INFO', `截圖 ${png}（要打開看）`);
   } catch (e) {
     say('NG', `Chrome 檢查沒跑完：${e.message}`);
