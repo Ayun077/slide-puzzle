@@ -112,11 +112,7 @@ const Lore = (function () {
   function numbersHtml() {
     const [name, mean, line] = NUMBERS[at];
     const cards = ["wands", "cups", "swords", "pentacles"].map((suit) => getSuitCards(suit)[at]);
-    const cells = cards.map((card) => {
-      const got = shown(card.caseId);
-      const art = got ? TarotArt.getCardArtSVG(card.caseId) : TarotArt.getOriginalArt(card.suit, at, true);
-      return `<button type="button" class="cell ${got ? "is-got" : ""} ${got && getFaces(card.caseId).reversed ? "is-reversed" : ""}" data-id="${card.caseId}" aria-label="${card.name}"><span class="cell-art">${art}</span><span class="cell-name">${card.name}</span></button>`;
-    }).join("");
+    const cells = cards.map((card) => almanacCell(card, card.name, true)).join("");
     const got = cards.filter((c) => owned(c.caseId)).length;
     return `<div class="uncut is-number">${cells}<div class="colophon"><button type="button" class="num-step" data-step="-1" aria-label="上一個數字">◀</button><div><p><b>${name}</b><em>${mean}</em></p><span>${got === 4 ? line : `${got}／4`}</span></div><button type="button" class="num-step" data-step="1" aria-label="下一個數字">▶</button></div></div>`;
   }
@@ -128,7 +124,6 @@ const Lore = (function () {
   function paintJourney() {
     if (!zh() || state.almanacSuit !== "major") return;
     const cells = [...dom.caseList.querySelectorAll(".cell")];
-    cells.forEach((el) => el.classList.toggle("is-walked", owned(el.dataset.id)));
     const left = cells.filter((el) => !owned(el.dataset.id)).length;
     const colophon = dom.caseList.querySelector(".colophon");
     colophon.querySelector("b").textContent = "愚者之旅";
