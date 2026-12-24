@@ -2757,3 +2757,24 @@ html[lang="en"] .ticket span { font-size: 18px; }
   box-shadow: 1px 1px 0 #a99a78, 2px 1px 0 #a99a78, 3px 2px 0 #6f6248, 6px 3px 0 rgba(5, 3, 1, 0.8);
 }
 .deck-btn:not(.is-paper) i:not(.turn-peek)::after { content: ""; position: absolute; inset: 2px; border: 1.5px solid var(--wc-paper); }
+/* 蓋章動畫不能把結局頁撐高，不然剛進來時手指一滑會晃 */
+#endingView .dossier-card.is-stamping { transform-origin: 50% 100%; animation-name: endingStampHit; }
+#endingView .dossier-card.is-stamping .ending-actions { animation-name: endingFade; }
+@keyframes endingStampHit { 0% { transform: scale(1.015); } 40% { transform: scale(0.992); } 100% { transform: none; } }
+@keyframes endingFade { from { opacity: 0; } to { opacity: 1; } }
+/* 小手機：結局頁一頁看完，不用捲 */
+@media (max-height: 700px) {
+  .ending-sheet .ending-top { gap: 6px; }
+  html:not([lang="en"]):not([lang="ja"]) .ending-sheet .ending-id { font-size: 12.5px; letter-spacing: 0; white-space: nowrap; }
+  #endingView.is-turn .deck-btn { height: 78px; }
+}
+@media (max-height: 700px) and (max-width: 350px) { .ending-sheet .new-unlock-pill { display: none; } }
+@media (max-height: 600px) {
+  #endingView.is-turn .deck-btn { height: 62px; }
+  #endingView.is-turn .deck-btn i { top: 7px; }
+  #endingView.is-turn .ending-sheet { margin-bottom: 9px; padding-bottom: 2px; }
+  #endingView.is-turn .ending-sheet .ending-plate-wrap { flex-basis: 60px; margin-bottom: 6px; }
+  #endingView.is-turn .ending-sheet .ending-title { margin: 7px 0 1px; }
+  #endingView.is-turn .history-box { margin-top: 4px; }
+  #endingView.is-turn .history-box-head { min-height: 30px; }
+}
