@@ -1648,7 +1648,18 @@ function bindEvents() {
   });
 
   dom.resetProgressBtn.addEventListener("click", () => {
-    if (!window.confirm(uiText("confirmReset", "確定要清除所有已解鎖的圖鑑紀錄嗎？"))) return;
+    // 第一下只換字，三秒內再按一次才清：不跳瀏覽器的對話框
+    const btn = dom.resetProgressBtn;
+    clearTimeout(state.resetTimer);
+    const armed = btn.classList.toggle("is-armed");
+    btn.textContent = uiText(armed ? "confirmReset" : "resetProgress", armed ? "再按一次，全部清掉" : "清除收集紀錄");
+    if (armed) {
+      state.resetTimer = setTimeout(() => {
+        btn.classList.remove("is-armed");
+        btn.textContent = uiText("resetProgress", "清除收集紀錄");
+      }, 3000);
+      return;
+    }
     state.unlocked.clear();
     state.heldBack = [];
     state.nineBest = {};

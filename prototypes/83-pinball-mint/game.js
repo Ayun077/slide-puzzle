@@ -12558,18 +12558,26 @@
         return;
       }
       // Esc 關掉可以直接關的彈窗（設定、點唱機、手習帳、解禁慶祝）；要做選擇的彈窗不處理
-      if (e.key === 'Escape') {
-        const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
-        for (const [mid, bid] of ESC_CLOSE) {
-          const m = document.getElementById(mid);
-          const b = document.getElementById(bid);
-          if (m && b && !m.classList.contains('hidden')) { e.preventDefault(); b.click(); return; }
-        }
-        // 其他有「‹ 返回」的彈窗（好友、排行榜、覆盤、名札、線上房間）
-        const back = [...document.querySelectorAll('.modal:not(.hidden) .modal-back, .modal:not(.hidden) [data-esc]')].pop();
-        if (back) { e.preventDefault(); back.click(); }
-      }
+      if (e.key === 'Escape' && closeTopModal()) e.preventDefault();
     });
+  }
+  // Esc 與 Android 返回鍵共用：關掉最上面那個可以直接關的彈窗，有關到就回 true
+  function closeTopModal() {
+    const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
+    for (const [mid, bid] of ESC_CLOSE) {
+      const m = document.getElementById(mid);
+      const b = document.getElementById(bid);
+      if (m && b && !m.classList.contains('hidden')) { b.click(); return true; }
+    }
+    // 其他有「‹ 返回」的彈窗（好友、排行榜、覆盤、名札、線上房間）
+    const back = [...document.querySelectorAll('.modal:not(.hidden) .modal-back, .modal:not(.hidden) [data-esc]')].pop();
+    if (back) { back.click(); return true; }
+    if (plateEl && !plateEl.classList.contains('hidden')) { closePlate(); return true; }
+    if (modeSheetEl && !modeSheetEl.classList.contains('hidden')) { closeModeSheet(); return true; }
+    // 示範卡、成就、流派、魂匣：最後一顆就是「知道了／好了」
+    const ok = [...document.querySelectorAll('#featModal .show-btn, #soulModal .show-actions .show-btn')].pop();
+    if (ok) { ok.click(); return true; }
+    return false;
   }
 
   // ---- 介面圖示：單色剪影，顏色跟著所在位置的文字（CSS 遮罩＋currentColor）----
@@ -23651,17 +23659,16 @@
   if (isCapacitorNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
     window.Capacitor.Plugins.App.addListener('backButton', () => {
       if (window.GameFeedback && window.GameFeedback.close()) return;
-      if (!nameModal.classList.contains('hidden')) { closeNameBtn.click(); return; }
-      if (guideModal && !guideModal.classList.contains('hidden')) { guideModal.classList.add('hidden'); return; }
-      if (settingsModal && !settingsModal.classList.contains('hidden')) { settingsModal.classList.add('hidden'); return; }
-      if (musicModal && !musicModal.classList.contains('hidden')) { stopRecordPreview(true); musicModal.classList.add('hidden'); return; }
-      if (unlockModal && !unlockModal.classList.contains('hidden')) { closeUnlockModal(); return; }
-      if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
       if (tourOverlay && !tourOverlay.classList.contains('hidden')) { closeSpotlightTour(true); return; }
+      if (storyScene && !storyScene.classList.contains('hidden')) { closeStory(true); return; }
+      if (closeTopModal()) return;
+      if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
       if (gameView && !gameView.classList.contains('hidden')) {
         if (backToHubBtn) backToHubBtn.click();
         return;
       }
+      // 天下一番、挑戰、地圖、其他分頁：先回店面，在店面再按才退到背景
+      if (activeTab !== 'stages' || hubStageView !== 'parlor') { activeTab = 'stages'; hubStageView = 'parlor'; sfxWoodThud(); renderHub(); return; }
       if (typeof window.Capacitor.Plugins.App.minimizeApp === 'function') {
         window.Capacitor.Plugins.App.minimizeApp();
       }

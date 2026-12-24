@@ -4960,15 +4960,34 @@
   // Rules Modal
   openRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
   // Esc 關掉可直接關的彈窗（法則、百鬼錄、紅線事務所、御朱印帳、夜巡出發）；劇情、勝負結算等要做選擇的不處理
+  const ESC_CLOSE = [['settingsOverlay', 'closeSettingsBtn'], ['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['partnerOverlay', 'closePartnerBtn'], ['fuBookOverlay', 'closeFuBookBtn'], ['nightHowOverlay', 'closeNightHowBtn'], ['nightOverlay', 'closeNightBtn']];
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const ESC_CLOSE = [['settingsOverlay', 'closeSettingsBtn'], ['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['partnerOverlay', 'closePartnerBtn'], ['fuBookOverlay', 'closeFuBookBtn'], ['nightHowOverlay', 'closeNightHowBtn'], ['nightOverlay', 'closeNightBtn']];
-    for (const [oid, bid] of ESC_CLOSE) {
-      const o = document.getElementById(oid);
-      const b = document.getElementById(bid);
-      if (o && b && o.classList.contains('open')) { e.preventDefault(); b.click(); return; }
-    }
+    if (clickOpenClose(ESC_CLOSE)) e.preventDefault();
   });
+  function clickOpenClose(list) {
+    for (const [oid, bid] of list) {
+      const o = document.getElementById(oid);
+      const b = o ? (document.getElementById(bid) || o.querySelector(bid)) : null;
+      if (b && o.classList.contains('open')) { b.click(); return true; }
+    }
+    return false;
+  }
+  // Android 返回鍵：由上往下關一層；都沒開就從關卡回主頁，已經在主頁才退到背景（盤面本來就會存）。
+  // 裝了 App 外掛卻沒接監聽的話，按返回會完全沒反應。新增彈窗要補進 BACK_CLOSE
+  const BACK_CLOSE = [['storyOverlay', 'storySkipBtn'], ['cloudOverlay', '[data-cloud="close"]'], ...ESC_CLOSE,
+    ['catDiaryOverlay', 'catDiaryCloseBtn'], ['catGiftOverlay', 'catGiftOkBtn'], ['omikujiOverlay', 'omikujiOkBtn'], ['victoryOverlay', 'closeLoreBtn'],
+    ['fuOverlay', '.nt-leave'], ['forkOverlay', '.nt-leave'], ['dawnOverlay', 'dawnHomeBtn']];
+  function handleBack(app) {
+    if (clickOpenClose(BACK_CLOSE)) return;
+    const pops = [document.getElementById('stageAudioPop'), itemPop, nightPop].filter((p) => p && !p.classList.contains('hidden'));
+    if (pops.length) { pops.forEach((p) => p.classList.add('hidden')); closeItemPop(); closeNightPop(); return; }
+    // 點燈（收工或繼續）、失敗：回主頁，夜巡下次進來會接回同一個選擇
+    if (!appShell.classList.contains('hidden')) { showHome(); return; }
+    if (app && typeof app.minimizeApp === 'function') app.minimizeApp();
+  }
+  const appPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (appPlugin && typeof appPlugin.addListener === 'function') appPlugin.addListener('backButton', () => handleBack(appPlugin));
   closeRulesBtn.addEventListener('click', () => rulesOverlay.classList.remove('open'));
   confirmRulesBtn.addEventListener('click', () => rulesOverlay.classList.remove('open'));
   rulesOverlay.addEventListener('click', (e) => {

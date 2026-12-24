@@ -2780,3 +2780,4 @@ html[lang="en"] .ticket span { font-size: 18px; }
   #endingView.is-turn .history-box { margin-top: 4px; }
   #endingView.is-turn .history-box-head { min-height: 30px; }
 }
+.reset-btn.is-armed { color: #e2563f; font-weight: 700; }

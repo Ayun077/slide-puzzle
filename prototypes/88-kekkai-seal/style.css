@@ -10468,3 +10468,9 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
   width: var(--vn-w);
   height: calc(var(--vn-w) / 0.5581);
 }
+
+/* 手指點得到的範圍（2026-12-25）：看起來一樣大，感應區放大 */
+.app-shell .tut-skip-btn { position: relative; }
+.app-shell .tut-skip-btn::after { content: ''; position: absolute; inset: -14px -12px; }
+.app-shell .brush-switch .bs-btn { min-height: 36px; min-width: 40px; }
+.app-shell .stage-shelf .act-btn.undo-btn small { font-size: 11px; }
