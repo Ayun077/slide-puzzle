@@ -17,13 +17,16 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="差一點工坊：九宮格裡的紅方塊差一點放回原位">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_HK">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/logo.png">
 <style>
-@font-face { font-family: "Studio"; src: url("font.woff?v=3") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Studio"; src: url("font.woff?v=4") format("woff"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Studio JA"; src: url("font-ja.woff?v=3") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Studio HK"; src: url("font-hk.woff?v=1") format("woff"); font-weight: 100 900; font-display: swap; }
 :root { --paper: #f5eddf; --ink: #1f2a37; --red: #e8452c; --slot: #dfd2be; --soft: #5b6470; }
 * { box-sizing: border-box; margin: 0; }
 /* 紅方塊會凸出右邊：由 body 自己裁掉，手機才不會把整頁撐寬 */
@@ -31,6 +34,9 @@ html { overflow-x: hidden; }
 body { min-height: 100svh; display: flex; flex-direction: column; }
 body { background: var(--paper); color: var(--ink); font-family: "Studio", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-weight: 500; line-height: 1.6; overflow-x: hidden; overflow-x: clip; }
 :lang(ja) body { font-family: "Studio JA", "Noto Sans JP", "Yu Gothic", sans-serif; }
+:lang(zh-HK) body { font-family: "Studio HK", "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", sans-serif; }
+/* 簡體用裝置內建字型：手邊沒有字數齊全的簡體字型檔，混用會同一行兩種字 */
+:lang(zh-Hans) body { font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
 h1 { font-family: "Studio", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
 a { color: inherit; text-underline-offset: 4px; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
@@ -111,11 +117,12 @@ h1 { font-weight: 900; font-size: clamp(44px, min(6vw, 9.5svh), 76px); line-heig
 .row.on .go { visibility: visible; }
 .row.on::before, .row.on + .row::before { visibility: hidden; }
 
-.lang { position: absolute; top: 20px; right: max(20px, calc((100% - 1080px) / 2)); z-index: 2; display: flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
-.lang button { font: 700 15px "Studio JA", "Studio", sans-serif; color: var(--ink); background: none; border: 0; padding: 6px 14px; min-width: 44px; min-height: 44px; cursor: pointer; }
-.lang button:hover { background: var(--slot); }
-.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.lang button:focus-visible { outline-offset: -5px; }
+.lang { position: absolute; top: 20px; right: max(20px, calc((100% - 1080px) / 2)); z-index: 2; border: 2px solid var(--ink); border-radius: 999px; }
+.lang select { display: block; appearance: none; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: none; border: 0; border-radius: 999px; padding: 0 38px 0 16px; min-height: 44px; cursor: pointer; }
+.lang option { color: var(--ink); background: var(--paper); }
+.lang select:hover { background: var(--slot); }
+.lang select:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+.lang svg { position: absolute; right: 14px; top: 50%; width: 14px; translate: 0 -50%; pointer-events: none; }
 footer { border-top: 2px solid var(--slot); padding: clamp(2px, 1.7svh, 14px) 0 clamp(4px, 2.5svh, 20px); font-size: 15px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; color: var(--soft); }
 footer span:first-child { margin-right: auto; }
 footer a { padding: 10px 0; }
@@ -132,7 +139,7 @@ footer a { padding: 10px 0; }
   .say { margin: 0; font-size: clamp(15px, 2.25svh, 18px); }
   .lang { top: 14px; }
   .board { --s: min((100vw - 64px) / 3, (100svh - var(--rest, 302px)) / 3, 170px); gap: clamp(6px, 1.4svh, 14px) 12px; margin: auto; align-items: start; }
-  :root:not([lang="zh-Hant"]) .board { --rest: 318px; }
+  :root:not([lang^="zh"]) .board { --rest: 318px; }
   .board a { height: auto; text-align: center; text-decoration: none; }
   .board a .icon { height: var(--s); }
   .nm { display: block; margin: 4px -6px 0; word-break: keep-all; font-size: 15px; font-weight: 700; line-height: 1.25; }
@@ -150,7 +157,7 @@ footer a { padding: 10px 0; }
   header { margin-top: 52px; }
   h1 { font-size: clamp(32px, 12svh, 60px); }
   .lang { top: 10px; left: max(20px, calc((100% - 720px) / 2)); right: auto; }
-  .board, :root:not([lang="zh-Hant"]) .board { --s: min((100svh - 90px) / 3, 140px); grid-row: 1; margin: 0; gap: 8px max(12px, calc(var(--pitch, 122px) - var(--s))); }
+  .board, :root:not([lang^="zh"]) .board { --s: min((100svh - 90px) / 3, 140px); grid-row: 1; margin: 0; gap: 8px max(12px, calc(var(--pitch, 122px) - var(--s))); }
   :root[lang="en"] .board { --pitch: 136px; }
   .nm { margin: 3px -40px 0; line-height: 20px; white-space: nowrap; }
   footer { position: absolute; bottom: 4px; left: max(20px, calc((100% - 720px) / 2)); width: auto; margin: 0; border: 0; justify-content: flex-start; gap: 16px; }
@@ -161,10 +168,15 @@ footer a { padding: 10px 0; }
 </style>
 </head>
 <body>
-<div class="lang" id="lang" role="group" aria-label="Language">
-  <button type="button" data-lang="zh" lang="zh-Hant">中文</button>
-  <button type="button" data-lang="en" lang="en">EN</button>
-  <button type="button" data-lang="ja" lang="ja">日本語</button>
+<div class="lang">
+  <select id="pick" aria-label="Language">
+    <option value="zh" lang="zh-Hant">繁體中文</option>
+    <option value="cn" lang="zh-Hans">简体中文</option>
+    <option value="hk" lang="zh-HK">廣東話</option>
+    <option value="en" lang="en">English</option>
+    <option value="ja" lang="ja">日本語</option>
+  </select>
+  <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 6-6"/></svg>
 </div>
 <main>
   <header>
@@ -227,7 +239,7 @@ footer a { padding: 10px 0; }
 
 <script>
 (function () {
-  // 三語切換：中文寫在 HTML 裡（給搜尋引擎），英文與日文放這裡；?lang=en、?lang=ja 可直接開
+  // 五語切換：繁中寫在 HTML 裡（給搜尋引擎），其他放這裡；?lang=cn、hk、en、ja 可直接開
   const EN = {
     say: "My games always feel almost there.", tile: 'Put the red block back', eyes: 'Peeking eyes', slots: 'Slot machine', load: 'Progress 99%',
     petted: 'Almost petted it.', jackpot: 'Almost a jackpot.', loading: 'Almost done.', undone: 'Went backwards.',
@@ -252,6 +264,33 @@ footer a { padding: 10px 0; }
     darwinName: 'ダーウィン\u200b牌冊', darwin: '愚者はふつう一枚。この牌冊は全部愚者。中国語版のみ。',
     play: 'あそぶ', privacy: 'プライバシーポリシー'
   };
+  const CN = {
+    html: 'zh-Hans', title: '差一点工坊 Near Miss Studio',
+    say: '总觉得游戏还差一点。', tile: '把红方块放回去', eyes: '偷看的眼睛', slots: '老虎机', load: '进度 99%',
+    petted: '差一点就摸到。', jackpot: '差一点就中奖。', loading: '差一点就好了。', undone: '退步了。',
+    misses: ['差一点。', '又差一点。', '就差那么一点。', '很接近了。', '这次真的差一点。', '差一点点点。', '不是你，是方块。', '再推一次？', '快了快了。', '还是差一点。'],
+    later: ['差一点。', '还是差一点。', '明天再来？'], far: '差很多。',
+    campName: '方块露营', camp: '点方块，拆出藏在底下的像素画。',
+    kekkaiName: '百鬼注连', kekkai: '跟一只嘴很毒的黑猫，用红线封印妖怪。',
+    showaName: '昭和游技场', showa: '改装弹珠机，还清每一波账单。',
+    monsterName: '魔物保险公司', monster: '在保险公司上班，客户全是魔物。',
+    darwinName: '达尔文牌册', darwin: '一副塔罗只有一张愚者，这副全都是。',
+    play: '开始玩', privacy: '隐私政策'
+  };
+  // 香港粵語口語；「差一點」講成「爭少少」
+  const HK = {
+    html: 'zh-HK', title: '差一點工坊 Near Miss Studio',
+    say: '成日覺得隻遊戲仲爭少少。', tile: '將紅色方塊放返埋位', eyes: '偷望嘅眼', slots: '老虎機', load: '進度 99%',
+    petted: '爭少少就摸到。', jackpot: '爭少少就中獎。', loading: '爭少少就搞掂。', undone: '仲退步咗。',
+    misses: ['爭少少。', '又爭少少。', '就爭嗰一啲。', '好接近喇。', '今次真係爭少少。', '爭少少少少。', '唔係你，係個方塊。', '再推一次？', '就快就快。', '都仲係爭少少。'],
+    later: ['爭少少。', '仲係爭少少。', '聽日再嚟？'], far: '爭好遠。',
+    campName: '方塊露營', camp: '撳方塊，拆出收埋喺下面嘅像素畫。',
+    kekkaiName: '百鬼注連', kekkai: '同一隻把口好衰嘅黑貓，用紅線封印妖怪。',
+    showaName: '昭和遊技場', showa: '改裝彈珠機，找清每一張單。',
+    monsterName: '魔物保險公司', monster: '喺保險公司返工，客人全部都係魔物。',
+    darwinName: '達爾文牌冊', darwin: '一副塔羅得一張愚者，呢副全部都係。',
+    play: '開始玩', privacy: '私隱政策'
+  };
   const ZH = {
     misses: ['差一點。', '又差一點。', '就差那麼一點。', '很接近了。', '這次真的差一點。', '差一點點點。', '不是你，是方塊。', '再推一次？', '快了快了。', '還是差一點。'],
     later: ['差一點。', '還是差一點。', '明天再來？'], far: '差很多。', petted: '差一點摸到。', jackpot: '差一點中獎。', loading: '差一點就好了。', undone: '退步了。', title: document.title
@@ -260,29 +299,29 @@ footer a { padding: 10px 0; }
   document.querySelectorAll('[data-i18n]').forEach(el => zhText.set(el, el.textContent));
   document.querySelectorAll('[data-i18n-alt],[data-i18n-label]').forEach(el => zhAttr.set(el, [el.alt, el.getAttribute('aria-label')]));
   let lang = 'zh';
-  const DICT = { zh: ZH, en: EN, ja: JA };
+  const DICT = { zh: ZH, cn: CN, hk: HK, en: EN, ja: JA };
   const T = k => DICT[lang][k];
-  const btns = document.querySelectorAll('#lang button');
+  const picker = document.getElementById('pick');
   const setLang = l => {
     lang = l;
     const d = l === 'zh' ? null : DICT[l];
-    document.documentElement.lang = l === 'zh' ? 'zh-Hant' : l;
-    document.title = d ? 'Near Miss Studio · 差一點工坊' : ZH.title;
+    document.documentElement.lang = d ? d.html || l : 'zh-Hant';
+    document.title = DICT[l].title || 'Near Miss Studio · 差一點工坊';
     zhText.forEach((zh, el) => { el.textContent = d ? d[el.dataset.i18n] : zh; });
     zhAttr.forEach(([alt, label], el) => {
       if (el.dataset.i18nAlt) el.alt = d ? d[el.dataset.i18nAlt] : alt;
       if (el.dataset.i18nLabel) el.setAttribute('aria-label', d ? d[el.dataset.i18nLabel] : label);
     });
-    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+    picker.value = l;
   };
-  btns.forEach(b => b.addEventListener('click', () => {
-    try { localStorage.setItem('lang', b.dataset.lang); } catch (e) {}
-    setLang(b.dataset.lang);
-  }));
+  picker.addEventListener('change', () => {
+    try { localStorage.setItem('lang', picker.value); } catch (e) {}
+    setLang(picker.value);
+  });
   const q = new URLSearchParams(location.search).get('lang');
   let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
   const nav = navigator.language || '';
-  const pick = [q, saved].find(l => DICT[l]) || (/^zh/i.test(nav) ? 'zh' : /^ja/i.test(nav) ? 'ja' : 'en');
+  const pick = [q, saved].find(l => DICT[l]) || (/^zh.*(cn|sg|hans)/i.test(nav) ? 'cn' : /^(zh.*-(hk|mo)|yue)/i.test(nav) ? 'hk' : /^zh/i.test(nav) ? 'zh' : /^ja/i.test(nav) ? 'ja' : 'en');
   setLang(pick);
 
   const tile = document.getElementById('tile'), say = document.getElementById('say');
