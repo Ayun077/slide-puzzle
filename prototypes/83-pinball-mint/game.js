@@ -4767,8 +4767,53 @@
       ground('#b3a594', 600); box('#b99c88', L0, 588, R0 - L0, 26); for (let x = 2; x < 600; x += 110) fill('#cabba6', () => { c.moveTo(x, FLOOR); c.lineTo(x, 680); c.arc(x + 42, 680, 42, Math.PI, 0); c.lineTo(x + 84, FLOOR); c.closePath(); });
       [96, 172].forEach(x => box('#a99a89', x, 554, 68, 32)); box('#a19080', 248, 546, 62, 40); box('#a19080', 290, 524, 13, 26); discs('#eee5d3', [[284, 502, 17], [256, 486, 23], [218, 476, 27], [176, 482, 19]]);
     };
+    // ---- 每一關自己的主角與時段（2026-12-24 使用者選 C「主角、時段都換」）----
+    let p;
+    const KYUSHU = { // 三個時段的色盤
+      dawn: { sky: '#e3e8d8', cloud: '#f5f2e2', far: '#c2cec4', mt: '#a3b3b8', mt2: '#b8c5c6', sea: '#b0cdca', wave: '#c7deda', shore: '#d2cbae', roof: '#c9a48c', cloth: '#ece0c0', wall: '#dccba8', wood: '#b0988a', lamp: '#d6a08a', lava: '#e0b08e', ship: '#8c9ca4', ship2: '#a4b2b6', sail: '#e6d3a8', sun: ['#f1dfa6', 112, 214, 54] },
+      noon: { sky: '#bcdbe4', cloud: '#eef4ee', far: '#a5c3bd', mt: '#93ae98', mt2: '#abc2a8', sea: '#8ab6c6', wave: '#a5c9d4', shore: '#d8c799', roof: '#cc9478', cloth: '#efe0b8', wall: '#dfc598', wood: '#b48a70', lamp: '#d88c74', lava: '#e59a70', ship: '#7f93a2', ship2: '#98a9b4', sail: '#f3ead2', sun: null },
+      dusk: { sky: '#eeb487', cloud: '#f5cfa6', far: '#c08d86', mt: '#a07a88', mt2: '#b58e94', sea: '#bb9aa4', wave: '#cfb0b2', shore: '#bf9a80', roof: '#b97762', cloth: '#ecc592', wall: '#d6a47c', wood: '#a0705e', lamp: '#dc7a5c', lava: '#eb9a62', ship: '#836f80', ship2: '#9b8590', sail: '#f0cfa8', sun: ['#f6d79a', 118, 330, 66] }
+    };
+    const back = () => { box(p.sky, L0, 0, R0 - L0, FLOOR); if (p.sun) discs(p.sun[0], [p.sun.slice(1)]); };
+    const smoke = (x, y, k) => discs(p.cloud, [[0, 0, 30], [34, -28, 38], [86, -46, 46], [144, -54, 34]].map(([a, b, r]) => [x + a * k, y + b * k, r * k]));
+
+    const yatai = () => { // 壹・博多屋台陣：一攤屋台佔滿盤面，山退到遠處
+      back(); ridge(p.far, 440, [L0, 330], [70, 292], [150, 316], [236, 240], [300, 224], [372, 262], [470, 318], [R0, 300]); ground(p.shore, 420);
+      [[-24, 1], [582, -1]].forEach(([x]) => { box(p.wall, x - 60, 440, 120, 240); poly(p.mt2, [x - 92, 452], [x - 56, 392], [x + 56, 392], [x + 92, 452]); });
+      box(p.wall, 112, 340, 334, 330); box(p.cloth, 134, 356, 290, 214);
+      poly(p.roof, [52, 348], [116, 236], [442, 236], [506, 348]); poly(p.mt2, [116, 236], [442, 236], [452, 254], [106, 254]);
+      for (let i = 0; i < 5; i++) { const x = 116 + i * 66; fill(i % 2 ? p.cloth : p.lamp, () => { c.moveTo(x, 348); c.lineTo(x + 62, 348); c.lineTo(x + 62, 424); c.quadraticCurveTo(x + 31, 440, x, 424); c.closePath(); }); }
+      box(p.cloth, 92, 604, 374, 24); box(p.wall, 112, 628, 334, 60);
+      [178, 279, 380].forEach(x => { box(p.wood, x - 26, 654, 52, 13); [-18, 11].forEach(d => box(p.wood, x + d, 667, 7, 44)); });
+      discs(p.cloud, [[214, 536, 20], [236, 508, 26], [220, 474, 20]]); poly(p.wood, [180, 566], [256, 566], [244, 604], [192, 604]);
+      lantern(p.lamp, p.wood, 76, 440, 66, 92); lantern(p.lamp, p.wood, 482, 440, 66, 92);
+    };
+    const crater = () => { // 貳・櫻島噴火口：火口拉到眼前，三道熔岩流下來
+      back(); smoke(262, 176, 1.5); discs(p.cloud, [[214, 182, 44], [168, 142, 40], [250, 206, 40]]);
+      ridge(p.far, 520, [L0, 470], [80, 440], [500, 450], [R0, 466]);
+      ridge(p.mt, 640, [L0, 604], [66, 478], [138, 338], [186, 250], [232, 262], [279, 252], [330, 264], [376, 246], [430, 348], [500, 474], [R0, 610]);
+      fill(p.lava, () => { c.moveTo(196, 256); c.lineTo(364, 254); c.quadraticCurveTo(352, 292, 330, 300); c.quadraticCurveTo(326, 372, 352, 430); c.quadraticCurveTo(334, 460, 316, 424); c.quadraticCurveTo(296, 364, 300, 306); c.quadraticCurveTo(280, 312, 264, 306); c.quadraticCurveTo(262, 420, 236, 520); c.quadraticCurveTo(212, 540, 206, 510); c.quadraticCurveTo(232, 400, 226, 300); c.quadraticCurveTo(204, 292, 196, 256); c.closePath(); });
+      poly(p.mt2, [186, 250], [232, 262], [214, 300], [196, 330], [170, 300], [150, 356], [138, 338]); poly(p.mt2, [376, 246], [430, 348], [418, 368], [396, 320], [378, 340], [360, 296]);
+      ground(p.sea, 612); waves(p.wave, [[40, 650, 120], [400, 646, 120], [210, 676, 150]]);
+      poly(p.wood, [70, 616], [166, 616], [148, 640], [88, 640]); poly(p.sail, [116, 556], [116, 612], [76, 612]); poly(p.sail, [124, 540], [124, 612], [160, 612]);
+    };
+    const ship = () => { // 參・薩摩黑船砲：三桅黑船靠岸，船身開著砲窗
+      back(); smoke(300, 268, 1.15);
+      ridge(p.far, 470, [L0, 416], [60, 372], [120, 330], [150, 326], [212, 380], [330, 420], [R0, 398]); ground(p.sea, 456);
+      [[150, 172], [279, 128], [410, 172]].forEach(([x, y]) => { line(p.ship2, 9, () => { c.moveTo(x, y); c.lineTo(x, 470); });
+        [[0.24, 44], [0.5, 60]].forEach(([k, w]) => { const t = y + (470 - y) * k; fill(p.sail, () => { c.moveTo(x - w, t); c.lineTo(x + w, t); c.quadraticCurveTo(x + w * 0.8, t + 36, x + w * 1.02, t + 66); c.lineTo(x - w * 1.02, t + 66); c.quadraticCurveTo(x - w * 0.8, t + 36, x - w, t); c.closePath(); }); }); });
+      box(p.ship2, 318, 330, 40, 134); box(p.lamp, 318, 344, 40, 18);
+      fill(p.ship, () => { c.moveTo(34, 442); c.lineTo(92, 462); c.lineTo(470, 462); c.lineTo(546, 430); c.quadraticCurveTo(520, 540, 470, 566); c.lineTo(110, 566); c.quadraticCurveTo(60, 530, 34, 442); c.closePath(); });
+      poly(p.ship2, [66, 476], [510, 476], [506, 490], [72, 490]);
+      fill(p.ship2, () => { c.moveTo(338, 566); c.arc(278, 566, 60, 0, Math.PI, true); c.closePath(); });
+      box(p.sea, L0, 560, R0 - L0, 90); waves(p.wave, [[40, 590, 140], [330, 598, 160], [190, 624, 130]]);
+      poly(p.shore, [L0, 622], [150, 640], [420, 648], [R0, 620], [R0, FLOOR], [L0, FLOOR]);
+      [98, 156, 372, 430].forEach(x => { box(p.sail, x, 510, 30, 26); box(p.wood, x + 7, 517, 16, 12); });
+    };
+    const of = (fn, pal) => () => { p = pal; fn(); };
+    const own = { 0: of(yatai, KYUSHU.dusk), 1: of(crater, KYUSHU.noon), 2: of(ship, KYUSHU.dawn) }; // 關卡編號 → 畫法；沒列的用那一區的圖
     const all = [kyushu, shikoku, seto, kansai, hakone, hokkaido, shitamachi, asakusa, ginza, teito];
-    return { has: (stage, th) => th.id === 'showa' && !!all[stage.ch || 0], draw(ctx, stage) { c = ctx; c.save(); all[stage.ch || 0](); c.restore(); } };
+    return { has: (stage, th) => th.id === 'showa' && !!all[stage.ch || 0], draw(ctx, stage) { c = ctx; c.save(); (own[stage.id] || all[stage.ch || 0])(); c.restore(); } };
   })();
   function drawDistrictScenery(c, stage, th) {
     const cx = CHUTE_X / 2;
