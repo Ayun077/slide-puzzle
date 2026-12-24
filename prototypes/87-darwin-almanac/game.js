@@ -395,6 +395,15 @@ function deckHtml(text) {
   return `<i>${TarotArt.getCardBackSVG()}</i>`.repeat(3) + `<b>${text}</b>`;
 }
 
+// 結局頁最大的那顆：猜當年沒全中就是「再猜一次」，「再解一題」讓到左下角；其他時候對調。每日解題一張只能猜一次，不給重猜
+function paintEndingMain() {
+  const res = state.nineResult;
+  const retry = Boolean(res) && res.caseId === state.currentCaseId && res.face !== "upright" && res.path.some((p, i) => p !== NINE_CASES[res.caseId].truth[i]);
+  dom.endingView.classList.toggle("is-retry", retry);
+  dom.endingHomeBtn.innerHTML = deckHtml(I18N.t(retry ? "retryBtn" : "endingNextBtn"));
+  dom.endingRestartBtn.innerHTML = retry ? `${TarotArt.icon("cards")} ${I18N.t("endingNextBtn")}` : `${TarotArt.icon("shuffle")} ${I18N.t("replayBtn")}`;
+}
+
 function applyI18nUI() {
   if (typeof I18N === "undefined") return;
   const lang = I18N.getLang();
@@ -459,15 +468,11 @@ function applyI18nUI() {
     dom.endingShareBtn.textContent = I18N.t("shareBtn");
   }
   if (dom.endingUndoBtn) dom.endingUndoBtn.textContent = I18N.t("undoBtn");
-  if (dom.endingRestartBtn) {
-    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("shuffle") : "";
-    dom.endingRestartBtn.innerHTML = `${ic} ${I18N.t("replayBtn")}`;
-  }
   if (dom.endingAlmanacBtn) {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("book") : "";
     dom.endingAlmanacBtn.innerHTML = `${ic} ${I18N.t("viewCodexBtn")}`;
   }
-  if (dom.endingHomeBtn) dom.endingHomeBtn.innerHTML = deckHtml(I18N.t("endingNextBtn"));
+  paintEndingMain();
 
   renderHistoryHead();
   if (dom.resetProgressBtn) dom.resetProgressBtn.textContent = I18N.t("resetProgress");
@@ -1246,6 +1251,7 @@ function showNineEnding(fresh = false) {
   setNineEndingUI(!won);
   Lore.paintEnding();
   if (fresh) Run.record({ caseId, face, hits, won, survived, title: ending.title, text: ending.text, stamp: dom.endingStamp.textContent });
+  paintEndingMain();
   Run.paintEnding();
   dom.endingUndoBtn.classList.add("hidden");
 
@@ -1585,22 +1591,27 @@ function bindEvents() {
     startCase(state.currentCaseId);
   });
 
-  dom.endingRestartBtn.addEventListener("click", () => {
-    SoundFX.playClick();
-    startCase(state.currentCaseId);
-  });
-
   dom.backHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
     backToDesk();
   });
 
-  dom.endingHomeBtn.addEventListener("click", () => {
-    SoundFX.playClick();
-    if (Run.next()) return;
+  const again = () => startCase(state.currentCaseId);
+  const onward = () => {
     if (I18N.getLang() === "zh") return Reading.next();
     renderHome(true);
     playDeal();
+  };
+  dom.endingHomeBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    if (Run.next()) return;
+    if (dom.endingView.classList.contains("is-retry")) again();
+    else onward();
+  });
+  dom.endingRestartBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    if (dom.endingView.classList.contains("is-retry")) onward();
+    else again();
   });
 
   // Esc：先關圖鑑；牌冊翻頁畫面則回到抽牌
