@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><title>官網目錄排版比較</title>
+<style>
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: #1f2a37; font: 700 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+nav { display: flex; flex-wrap: wrap; }
+button { font: inherit; padding: 12px 18px; border: 0; background: none; color: #f5eddf; cursor: pointer; }
+button.on { background: #f5eddf; color: #1f2a37; }
+iframe { flex: 1; border: 0; background: #f5eddf; }
+</style>
+<nav></nav><iframe></iframe>
+<script>
+// 直接載入真的首頁，再套上各種排法。要用網址開（本機伺服器），雙擊檔案開不起來
+const SHOT = ['camp-1', 'kekkai-1', 'showa-1', 'monster-1', 'darwin-1'];
+const V = {
+  '現在': {},
+  'A 書的目錄': { css: `
+    .row { display: flex; align-items: baseline; gap: 12px; padding-block: clamp(8px, 1.9svh, 15px); }
+    .row::before { display: none; } .row p { order: 3; } .row .go { display: none; }
+    .row::after { content: ""; order: 2; flex: 1; border-bottom: 3px dotted currentColor; opacity: .45; }` },
+  'B 大字': { css: `
+    .row { display: flex; align-items: center; gap: 18px; padding-block: clamp(1px, .5svh, 5px); }
+    .row::before, .row .go { display: none; } .row h2 { font-size: clamp(30px, 6.2svh, 50px); white-space: nowrap; }
+    .row p { visibility: hidden; } .row.on p { visibility: visible; }` },
+  'C 一次看一款': { css: `
+    .list { position: relative; height: 47svh; }
+    .row { display: none; position: absolute; inset: 0; margin: 0; padding: 0; background: none !important; color: var(--ink) !important; }
+    .row.pick { display: block; } .row::before { display: none; }
+    .row h2 { margin-top: 5svh; font-size: clamp(32px, 6svh, 48px); max-width: calc(100% - 28svh); }
+    .row p { margin-top: 10px; font-size: clamp(16px, 2.6svh, 20px); max-width: calc(100% - 30svh); }
+    .row .go { visibility: visible; top: auto; right: auto; left: 0; bottom: 5svh; padding: 12px 20px; background: var(--ink); color: var(--paper); border-radius: 13px; }
+    .shot { position: absolute; right: 0; top: 0; height: 47svh; aspect-ratio: 9/16; object-fit: cover; border-radius: 13px; }`,
+    js(d) {
+      const rows = [...d.querySelectorAll('.row')], pick = i => rows.forEach((r, k) => r.classList.toggle('pick', k === i));
+      rows.forEach((r, i) => { const m = d.createElement('img'); m.className = 'shot'; m.src = 'img/' + SHOT[i] + '.webp'; r.append(m); });
+      d.querySelectorAll('.board a').forEach((a, i) => a.addEventListener('pointerenter', () => pick(i))); pick(0);
+    } },
+  'D 不要目錄': { css: `
+    .list { display: none; } header { grid-row: 1 / 3; align-self: center; }
+    .board { --s: min(160px, 18svh, 14vw); gap: 12px 22px; } .board a { height: auto; text-align: center; text-decoration: none; }
+    .board a.on { outline: 0; } .board a.on .icon { outline: 4px solid var(--ink); outline-offset: 3px; }
+    .board a .icon { height: var(--s); } .nm { display: block; margin-top: 5px; font-weight: 700; font-size: 16px; line-height: 1.3; white-space: nowrap; }
+    .say { min-height: 3.2em; max-width: 24em; }`,
+    js(d) {
+      const say = d.getElementById('say'), t = say.textContent;
+      d.querySelectorAll('.board a').forEach((a, i) => {
+        a.addEventListener('pointerenter', () => { say.textContent = d.querySelectorAll('.row p')[i].textContent; });
+        a.addEventListener('pointerleave', () => { say.textContent = t; });
+      });
+    } }
+};
+const nav = document.querySelector('nav'), f = document.querySelector('iframe');
+const show = k => {
+  [...nav.children].forEach(b => b.classList.toggle('on', b.textContent === k));
+  f.onload = () => { const d = f.contentDocument, s = d.createElement('style'); s.textContent = V[k].css || ''; d.head.append(s); if (V[k].js) V[k].js(d); };
+  f.src = '../index.html?lang=zh&v=' + Date.now();
+};
+Object.keys(V).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => show(k); nav.append(b); });
+show(Object.keys(V)[+new URLSearchParams(location.search).get('v') || 0]);
+</script>

@@ -90,7 +90,7 @@ def build() -> None:
 
 def home() -> None:
     """首頁放工作室官網（原稿在 prototypes/studio-home/）。"""
-    shutil.copytree(bp.ROOT / "prototypes" / "studio-home", OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.import"))
+    shutil.copytree(bp.ROOT / "prototypes" / "studio-home", OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.import", "design"))
     print("已更新首頁")
 
 

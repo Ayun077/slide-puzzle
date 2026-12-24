@@ -24,9 +24,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/logo.png">
 <style>
-@font-face { font-family: "Studio"; src: url("font.woff?v=4") format("woff"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Studio JA"; src: url("font-ja.woff?v=3") format("woff"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Studio HK"; src: url("font-hk.woff?v=1") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Studio"; src: url("font.woff?v=5") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Studio JA"; src: url("font-ja.woff?v=4") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Studio HK"; src: url("font-hk.woff?v=2") format("woff"); font-weight: 100 900; font-display: swap; }
 :root { --paper: #f5eddf; --ink: #1f2a37; --red: #e8452c; --slot: #dfd2be; --soft: #5b6470; }
 * { box-sizing: border-box; margin: 0; }
 /* 紅方塊會凸出右邊：由 body 自己裁掉，手機才不會把整頁撐寬 */
@@ -211,7 +211,7 @@ footer a { padding: 10px 0; }
     </a>
     <a class="row" href="https://nearmiss-studio.github.io/shimenawa/">
       <h2 id="shimenawa" data-i18n="kekkaiName">百鬼注連</h2>
-      <p data-i18n="kekkai">跟一隻嘴很壞的黑貓，用紅線封印妖怪。</p>
+      <p data-i18n="kekkai">跟墨丸一起邊玩數迴邊抓妖怪。</p>
       <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
     </a>
     <a class="row" href="https://nearmiss-studio.github.io/showa-parlor/">
@@ -226,7 +226,7 @@ footer a { padding: 10px 0; }
     </a>
     <a class="row" href="https://nearmiss-studio.github.io/darwin-codex/">
       <h2 id="darwin-codex" data-i18n="darwinName">達爾文牌冊</h2>
-      <p data-i18n="darwin">一副塔羅只有一張愚者，這副全都是。</p>
+      <p data-i18n="darwin">達爾文發現一副塔羅不只一張愚者……</p>
       <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
     </a>
   </nav>
@@ -253,10 +253,10 @@ footer a { padding: 10px 0; }
     misses: ['Almost.', 'Almost, again.', 'Sooo close.', 'Getting warmer.', 'Really close this time.', 'Almost almost.', "It's not you. It's the block.", 'One more push?', 'Any second now.', 'Still almost.'],
     later: ['Almost.', 'Still almost.', 'Try again tomorrow?'], far: 'Not even close.',
     campName: 'Block Camp', camp: 'Tap blocks to uncover the pixel art hidden underneath.',
-    kekkaiName: 'Shimenawa', kekkai: 'Seal yokai with a red thread, alongside a foul-mouthed black cat.',
+    kekkaiName: 'Shimenawa', kekkai: 'Solve loop puzzles and catch yokai with Sumimaru the cat.',
     showaName: 'Showa Parlor', showa: 'Mod a pinball machine and pay off every wave of bills.',
     monsterName: 'Monster Claims Desk', monster: 'An office job at an insurance company where every client is a monster.',
-    darwinName: 'Darwin Codex', darwin: 'Most tarot decks have one Fool. This one has 78. Chinese only.',
+    darwinName: 'Darwin Codex', darwin: 'Darwin finds more than one Fool in a tarot deck... Chinese only.',
     play: 'Play', privacy: 'Privacy policy'
   };
   const JA = {
@@ -265,10 +265,10 @@ footer a { padding: 10px 0; }
     misses: ['おしい。', 'またおしい。', 'あとちょっと。', 'だいぶ近い。', '今のは本当におしい。', 'ほんのちょっとなのに。', 'あなたじゃなくて、ブロックのせい。', 'もうひと押し？', 'もうすぐ、もうすぐ。', 'やっぱりおしい。'],
     later: ['おしい。', 'やっぱりおしい。', 'また明日？'], far: '全然ちがう。',
     campName: 'ブロック\u200bキャンプ', camp: 'ブロックをタップして、下に隠れたドット絵を見つけよう。',
-    kekkaiName: '百鬼注連', kekkai: '口の悪い黒猫と、赤い糸で妖怪を封印する。',
+    kekkaiName: '百鬼注連', kekkai: '墨丸といっしょに、数回を解いて妖怪をつかまえる。',
     showaName: '昭和遊技場', showa: '釘とパーツを組み替えて、毎回の請求を払いきる。',
     monsterName: '魔物保険会社', monster: '保険会社に勤めたら、お客さまは全員魔物だった。',
-    darwinName: 'ダーウィン\u200b牌冊', darwin: '愚者はふつう一枚。この牌冊は全部愚者。中国語版のみ。',
+    darwinName: 'ダーウィン\u200b牌冊', darwin: 'ダーウィンは気づいた、愚者が多すぎる……中国語のみ。',
     play: 'あそぶ', privacy: 'プライバシーポリシー'
   };
   const CN = {
@@ -278,10 +278,10 @@ footer a { padding: 10px 0; }
     misses: ['差一点。', '又差一点。', '就差那么一点。', '很接近了。', '这次真的差一点。', '差一点点点。', '不是你，是方块。', '再推一次？', '快了快了。', '还是差一点。'],
     later: ['差一点。', '还是差一点。', '明天再来？'], far: '差很多。',
     campName: '方块露营', camp: '点方块，拆出藏在底下的像素画。',
-    kekkaiName: '百鬼注连', kekkai: '跟一只嘴很毒的黑猫，用红线封印妖怪。',
+    kekkaiName: '百鬼注连', kekkai: '跟墨丸一起边玩数回边抓妖怪。',
     showaName: '昭和游技场', showa: '改装弹珠机，还清每一波账单。',
     monsterName: '魔物保险公司', monster: '在保险公司上班，客户全是魔物。',
-    darwinName: '达尔文牌册', darwin: '一副塔罗只有一张愚者，这副全都是。',
+    darwinName: '达尔文牌册', darwin: '达尔文发现一副塔罗不止一张愚者……',
     play: '开始玩', privacy: '隐私政策'
   };
   // 香港粵語口語；「差一點」講成「爭少少」
@@ -292,10 +292,10 @@ footer a { padding: 10px 0; }
     misses: ['爭少少。', '又爭少少。', '就爭嗰一啲。', '好接近喇。', '今次真係爭少少。', '爭少少少少。', '唔係你，係個方塊。', '再推一次？', '就快就快。', '都仲係爭少少。'],
     later: ['爭少少。', '仲係爭少少。', '聽日再嚟？'], far: '爭好遠。',
     campName: '方塊露營', camp: '撳方塊，拆出收埋喺下面嘅像素畫。',
-    kekkaiName: '百鬼注連', kekkai: '同一隻把口好衰嘅黑貓，用紅線封印妖怪。',
+    kekkaiName: '百鬼注連', kekkai: '同墨丸一齊，邊玩數迴邊捉妖怪。',
     showaName: '昭和遊技場', showa: '改裝彈珠機，找清每一張單。',
     monsterName: '魔物保險公司', monster: '喺保險公司返工，客人全部都係魔物。',
-    darwinName: '達爾文牌冊', darwin: '一副塔羅得一張愚者，呢副全部都係。',
+    darwinName: '達爾文牌冊', darwin: '達爾文發現一副塔羅唔止一張愚者……',
     play: '開始玩', privacy: '私隱政策'
   };
   const ZH = {
