@@ -185,10 +185,18 @@ func _place(b: Control, c: Vector2) -> void:
 ## 全區完成的獎勵條：名牌下面一行「獎勵：頭目夥伴 ×4・小木屋風景：湖邊」
 func _reward_chip(t: int, c: Vector2) -> void:
 	var rw := rewards(t)
-	var parts := [tr("頭目夥伴 ×%d") % (rw["pets"] as Array).size()]
+	var head: String = tr("獎勵：") + tr("頭目夥伴 ×%d") % (rw["pets"] as Array).size()
+	var parts: Array[String] = []
 	for area in rw["scenes"]:
 		parts.append(tr("風景：%s") % tr(_scene_name(String(area))))
-	var l := Ui.label(tr("獎勵：") + "・".join(parts), 16, Color("#5a3a10"))
+	# 字級直接寫 24：寫 16 的話 fit_clip 會回到 16+3=19，像素字筆畫會缺。木條跟著文字變寬，放不下就把風景換到第二行
+	var max_w := size.x - 16.0
+	var text := "・".join([head] + parts)
+	var need := _text_w(text) + 32.0
+	if need > max_w:
+		text = head + "\n" + "・".join(parts)
+		need = maxf(_text_w(head), _text_w("・".join(parts))) + 32.0
+	var l := Ui.label(text, 24, Color("#5a3a10"))
 	var p := PanelContainer.new()
 	var sb := Ui.card_style(Color("#fff0b8"), 10)
 	sb.border_color = Color("#c9962a")
@@ -201,10 +209,13 @@ func _reward_chip(t: int, c: Vector2) -> void:
 	p.add_child(l)
 	add_child(p)
 	_plates.append(p)
-	var w := minf(size.x - 16.0, 300.0)
+	var w := clampf(need, PLATE.x, max_w)
 	p.custom_minimum_size.x = w
-	Ui.fit_clip(l, 12)
 	p.position = Vector2(clampf(c.x - w * 0.5, 8.0, size.x - w - 8.0), c.y + 40.0 + PLATE.y + 4.0)
+
+
+static func _text_w(text: String) -> float:
+	return Ui.font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 
 
 static func _scene_name(area: String) -> String:
@@ -229,7 +240,7 @@ func _plate(title: String, sub: String, col: Color, open: bool, current: bool, d
 	v.offset_right = -10
 	b.add_child(v)
 	var tl := Ui.label(title, 24, Ui.TEXT if open else Ui.DIM)
-	var sl := Ui.label(sub, 18, Color("#5a3a10") if done else Ui.DIM)
+	var sl := Ui.label(sub, 24, Color("#5a3a10") if done else Ui.DIM)
 	for l: Label in [tl, sl]:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(l)
