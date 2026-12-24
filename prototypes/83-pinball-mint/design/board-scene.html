@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盤面換景提案</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17100b; color: #f3e6cb; font-family: "Noto Serif TC", "Songti TC", serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #f0d078; outline-offset: 2px; }
+  .bar { position: sticky; top: 0; z-index: 9; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #17100b; border-bottom: 1px solid #5c3419; }
+  .bar button { min-height: 44px; font-size: 16px; font-weight: 700; padding: 8px 14px; color: #f0d078; background: #2b1b12; border: 1.5px solid #8c621d; border-radius: 4px; }
+  .bar button.on { color: #241912; background: #f0d078; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 1240px; margin: 0 auto; padding: 12px 8px; }
+  .pick { display: block; width: 100%; padding: 0; text-align: center; background: #2b1b12; border: 3px solid #5c3419; border-radius: 4px; overflow: hidden; }
+  .pick.on { border-color: #f0d078; }
+  .pick canvas { display: block; width: 100%; aspect-ratio: 600 / 760; }
+  .pick b { display: block; padding: 6px 2px; font-size: 16px; line-height: 1.3; }
+  .pick.on b { color: #241912; background: #f0d078; }
+  .play { display: flex; justify-content: center; padding: 4px 0 24px; }
+  iframe { width: 390px; max-width: 100%; height: 800px; border: 3px solid #5c3419; border-radius: 6px; background: #17100b; }
+  @media (max-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<script>
+const Q = new URLSearchParams(location.search);
+if (Q.get('frame')) boot(); else page();
+
+// 裡面那一格：載入真的遊戲（測試存檔 ?full=1，不碰玩家進度、不連伺服器），只在記憶體裡換掉盤面底圖
+async function boot() {
+  const get = u => fetch(u, { cache: 'no-store' }).then(r => r.text());
+  const [html, js, look] = await Promise.all([get('../index.html'), get('../game.js'), get('./board-scene.js')]);
+  let s = js.replace(/\r\n/g, '\n');
+  const swap = (a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 50)); s = s.replace(a, () => b); };
+  swap('  function getStageBackboardCanvas(stage, th) {', '  window.__g = { ev: s => eval(s), v: \'現在\' };\n  function getStageBackboardCanvas(stage, th) {\n    th = window.LOOK.theme(window.__g.v, stage.ch, th);');
+  swap('    // Wood/paper grain\n', '    const redone = window.LOOK.draw(window.__g.v, stage.ch, c);\n    // Wood/paper grain\n');
+  swap("    c.fillText('招福', 0, 2);", "    if (!redone) c.fillText('招福', 0, 2);");
+  swap('    drawDistrictScenery(c, stage, th);\n', '    if (!redone) drawDistrictScenery(c, stage, th);\n');
+  swap('  function renderPlay() {\n    if (!run) return;\n    const th = run.theme;', '  function renderPlay() {\n    if (!run) return;\n    const th = window.LOOK.theme(window.__g.v, run.stage.ch, run.theme);');
+  swap('if (globalThis.__SHOWA_HEADLESS || !el || !cv || back) { next(); return; }', '{ next(); return; }'); // 不用先開燈
+  const url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+  const out = html.replace('<head>', `<head><base href="${new URL('../', location.href)}">`)
+    .replace(/<script src="https:[^>]*><\/script>/g, '').replace(/<script src="\.\/net-config[^>]*><\/script>/, '')
+    .replace(/<script src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${url(look)}"><\/script><script src="${url(s)}"><\/script>`);
+  document.open(); document.write(out); document.close();
+}
+
+function page() {
+  const SETS = [{ name: '瀨戶', stage: 6 }, { name: '箱根', stage: 12 }, { name: '北海道', stage: 15 }];
+  const LOOKS = ['現在', 'A', 'B', 'C'];
+  let tab = 0, at = 0, v = 'A', g = null;
+  document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="grid"></div><div class="play"><iframe title="實際打" src="?frame=1&full=1"></iframe></div>');
+  const bar = document.querySelector('.bar'), grid = document.querySelector('.grid'), fr = document.querySelector('iframe');
+  const shots = SETS.map(() => ({}));
+  const start = i => { at = i; g.ev(`document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; localStorage.removeItem(RUN_KEY); startStage(${SETS[i].stage}, 'campaign'); run.dropsLeft = 99; run.moveLes = null; updatePlayHUD(); 1`); };
+  const pick = (i, id) => { v = id; if (g) { g.v = id; if (at !== i) start(i); } build(); };
+  function build() {
+    bar.innerHTML = ''; grid.innerHTML = '';
+    [...SETS.map(x => x.name), '全部'].forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.className = tab === i ? 'on' : ''; b.onclick = () => { tab = i; if (i < 3) pick(i, v); else build(); }; bar.appendChild(b); });
+    SETS.forEach((x, i) => { if (tab === i || tab === 3) LOOKS.forEach(id => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = `pick${id === v && at === i ? ' on' : ''}`;
+      const cv = document.createElement('canvas'); cv.width = 600; cv.height = 760; if (shots[i][id]) cv.getContext('2d').drawImage(shots[i][id], 0, 0);
+      b.appendChild(cv); b.insertAdjacentHTML('beforeend', `<b>${tab === 3 ? `${x.name}　` : ''}${id}</b>`); b.onclick = () => pick(i, id); grid.appendChild(b);
+    }); });
+  }
+  build();
+  // 每一格都直接抄遊戲自己畫出來的盤面
+  function shoot() {
+    SETS.forEach((x, i) => { start(i); LOOKS.forEach(id => { g.v = id; g.ev('boardCache.clear(); renderPlay()'); const o = document.createElement('canvas'); o.width = 600; o.height = 760; o.getContext('2d').drawImage(g.ev('canvas'), 0, 0); shots[i][id] = o; }); });
+    g.v = v; start(tab < 3 ? tab : 0); build();
+  }
+  const wait = setInterval(() => {
+    const w = fr.contentWindow;
+    if (!w || !w.__g || !w.LOOK || w.document.readyState !== 'complete') return;
+    clearInterval(wait); g = w.__g; setTimeout(shoot, 900);
+  }, 200);
+}
+</script>
+</body>
+</html>
