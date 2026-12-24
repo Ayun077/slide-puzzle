@@ -1,6 +1,7 @@
-// 前七關難度曲線：兩種新手各打幾局，看過關率是不是一關比一關低、有沒有突然撞牆
+// 前十關難度曲線：兩種新手各打幾局，看過關率是不是一關比一關低、有沒有突然撞牆
 // 亂打＝力道、擺法、補給都亂選；會打＝挑最賺的三個力道輪流用、零件擺在珠子常經過的孔。改造照走到那一關買得起的給
 // 用法：node sim/early-curve.bench.mjs <關卡 id,..> <局數> [open]
+//   WHO=casual 只量亂打、WHO=smart 只量會打（第 7 關起分珠多、很慢，分開跑）
 //   預設照遊戲真的打（付不出帳單就結束）；open＝不管帳單打完，印各波累積收入的分布，用來反推帳單
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -11,10 +12,11 @@ const rep = (a, b) => { if (!G.includes(a)) throw Error('no ' + a.slice(0, 40));
 rep('  function openWaveDraft() {', '  function openWaveDraft() { if (globalThis.__SHOWA_HEADLESS.api.DRAFT) { globalThis.__SHOWA_HEADLESS.api.DRAFT(buildDraftPicks(), run, grantRelic, currentWaveBill); return; }');
 rep("(run.eventsSeen || 0) < (run.mode === 'endless' ? 3 + Math.floor(run.wave / 4) : 3) && Math.random() < 0.70", 'false');
 const ids = process.argv[2].split(',').map(Number), N = +process.argv[3], OPEN = process.argv[4] === 'open';
-const UPS = [{}, {}, {}, { extraDrops: 1 }, { extraDrops: 1, starForge: 1 }, { extraDrops: 1, starForge: 1, tulipBoost: 1 }, { extraDrops: 2, starForge: 1, tulipBoost: 1 }];
+const UPS = [{}, {}, {}, { extraDrops: 1 }, { extraDrops: 1, starForge: 1 }, { extraDrops: 1, starForge: 1, tulipBoost: 1 }, { extraDrops: 2, starForge: 1, tulipBoost: 1 }, { extraDrops: 2, starForge: 1, tulipBoost: 1, startRelic: 1 }, { extraDrops: 2, starForge: 1, tulipBoost: 2, startRelic: 1 }, { extraDrops: 2, starForge: 1, tulipBoost: 2, startRelic: 1, draftSlots: 1 }];
 const POWERS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 const q = (a, f) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * f)] || 0;
-for (const id of ids) for (const smart of [false, true]) {
+const WHO = { casual: [false], smart: [true] }[process.env.WHO] || [false, true];
+for (const id of ids) for (const smart of WHO) {
   const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: id > 0, playerName: 't', gems: 9e6, upgrades: { ...UPS[id] }, clearedStages: [...Array(id).keys()], storySeen: { prologue: 1 } } });
   const bills = api.STAGES[id].bills.slice();
   const shoot = (run, p) => {
