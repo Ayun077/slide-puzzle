@@ -84,6 +84,7 @@ func _init() -> void:
 	_run("日文標點靠左下角", _test_ja_punct)
 	_run("祭典按鈕寬度", _test_festival_button_width)
 	_run("托盤說明寬度", _test_tray_hint_width)
+	_run("地圖牌子寬度", _test_map_plate_width)
 	_run("韓文：每個字串都有翻、格式符號一致、選得到", _test_korean)
 	_run("開場故事、解鎖新功能引導：每個功能都有說明、文字都有翻譯", _test_story_unlock_guide)
 	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
@@ -2912,6 +2913,24 @@ func _test_tray_hint_width() -> void:
 			if w > 605.0:
 				bad.append("%s %d「%s」" % [lang, int(w), text])
 	check(bad.is_empty(), "托盤說明不必縮字就放得下（太長：%s）" % "、".join(bad))
+
+
+## 大陸地圖牌子的解鎖說明：每種語言都要放得下、不縮字（韓文曾縮到最小還折成兩行）
+func _test_map_plate_width() -> void:
+	var font := FontFile.new()
+	font.data = FileAccess.get_file_as_bytes("res://assets/fonts/Cubic11-subset.ttf.bin")
+	var ko_font := FontFile.new()
+	ko_font.data = FileAccess.get_file_as_bytes("res://assets/fonts/Galmuri11-subset.ttf.bin")
+	ko_font.fallbacks = [font]
+	var bad: Array[String] = []
+	for lang in ["zh", "en", "ja", "es", "cn", "ko"]:
+		var text := "第 %d 關開放"
+		if lang != "zh":
+			text = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))[text]
+		var w := (ko_font if lang == "ko" else font).get_string_size(text % 81, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		if w > 186.0:  # 牌子寬 210，扣掉左右留白
+			bad.append("%s %d「%s」" % [lang, int(w), text])
+	check(bad.is_empty(), "地圖牌子的解鎖說明不必縮字（太長：%s）" % "、".join(bad))
 
 
 ## 主頁的祭典按鈕：每個祭典 × 每種語言，縮到最小字級要放得下（雪燈祭的西文曾把設定按鈕擠出畫面）
