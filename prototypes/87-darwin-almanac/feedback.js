@@ -73,6 +73,6 @@
   const label = () => { b.textContent = fb.text().entry; };
   label();
   new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  b.addEventListener('click', fb.open);
+  b.addEventListener('click', () => { if (!(history.state && history.state.inGame)) history.pushState({ inGame: true }, ''); fb.open(); }); // 首頁沒有返回紀錄，先放一筆，返回鍵才收得起投書
   foot.appendChild(b);
 })();

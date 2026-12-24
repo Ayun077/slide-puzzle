@@ -4979,6 +4979,7 @@
     ['catDiaryOverlay', 'catDiaryCloseBtn'], ['catGiftOverlay', 'catGiftOkBtn'], ['omikujiOverlay', 'omikujiOkBtn'], ['victoryOverlay', 'closeLoreBtn'],
     ['fuOverlay', '.nt-leave'], ['forkOverlay', '.nt-leave'], ['dawnOverlay', 'dawnHomeBtn']];
   function handleBack(app) {
+    if (window.GameFeedback && window.GameFeedback.close()) return; // 繪馬回饋單蓋在設定上面
     if (clickOpenClose(BACK_CLOSE)) return;
     const pops = [document.getElementById('stageAudioPop'), itemPop, nightPop].filter((p) => p && !p.classList.contains('hidden'));
     if (pops.length) { pops.forEach((p) => p.classList.add('hidden')); closeItemPop(); closeNightPop(); return; }
