@@ -4631,6 +4631,145 @@
 
   // ---------- Cached Stage-Specific Showa Scenery Backboards ----------
   const boardCache = new Map();
+  // 預設盤面的十區白天風景（2026-12-24 使用者選 A）。商店買的盤面不畫這個，照舊。
+  // 平塗、不用漸層與發光；相鄰色塊亮度差要小；不畫小圓點（像釘子）、不畫深色橫條（像木條）。
+  // 看得到的範圍 x 22～536，對戰左邊多到 -21，所以橫向一律畫到 -50～620
+  const BOARD_SCENES = (() => {
+    const TAU = Math.PI * 2, L0 = -50, R0 = 620, FLOOR = 770;
+    let c;
+    const fill = (col, fn) => { c.beginPath(); fn(); c.fillStyle = col; c.fill(); };
+    const poly = (col, ...p) => fill(col, () => { p.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); });
+    const box = (col, x, y, w, h) => fill(col, () => c.rect(x, y, w, h));
+    const disc = (col, x, y, r) => fill(col, () => c.arc(x, y, r, 0, TAU));
+    const discs = (col, pts) => fill(col, () => pts.forEach(([x, y, r]) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); }));
+    const line = (col, w, fn) => { c.beginPath(); fn(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); };
+    const sky = col => box(col, L0, 0, R0 - L0, FLOOR);
+    const ground = (col, y) => box(col, L0, y, R0 - L0, FLOOR - y);
+    const ridge = (col, base, ...p) => poly(col, [L0, base], ...p, [R0, base]);
+    // 圓鼓鼓的樹叢：一排大圓疊在一起，下面補滿
+    const grove = (col, pts) => fill(col, () => pts.forEach(([x, y, r]) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); c.rect(x - r, y, r * 2, FLOOR - y); }));
+    const waves = (col, list) => list.forEach(([x, y, w]) => line(col, 7, () => { c.moveTo(x, y); c.quadraticCurveTo(x + w / 2, y - 10, x + w, y); }));
+    // 翹簷屋頂：中心 x、簷口 y、寬 w、高 h
+    const eave = (col, x, y, w, h) => fill(col, () => { c.moveTo(x - w / 2, y - 6); c.quadraticCurveTo(x - w * 0.3, y - h * 0.3, x - w * 0.24, y - h); c.lineTo(x + w * 0.24, y - h); c.quadraticCurveTo(x + w * 0.3, y - h * 0.3, x + w / 2, y - 6); c.quadraticCurveTo(x, y + 12, x - w / 2, y - 6); });
+    const lantern = (col, cap, x, y, w, h) => { fill(col, () => c.ellipse(x, y, w / 2, h / 2, 0, 0, TAU)); box(cap, x - w * 0.27, y - h / 2 - 5, w * 0.54, 10); box(cap, x - w * 0.27, y + h / 2 - 5, w * 0.54, 10); };
+
+    const kyushu = () => { // 櫻島與博多灣的屋台
+      sky('#f0cdb0'); discs('#f7e2cd', [[318, 150, 30], [352, 122, 38], [404, 104, 46], [462, 96, 34]]);
+      ridge('#c9a7a0', 430, [L0, 392], [60, 372], [150, 392], [R0, 400]);
+      ridge('#b08d92', 440, [60, 432], [196, 268], [240, 246], [286, 214], [318, 226], [350, 210], [392, 254], [470, 330], [600, 420]);
+      poly('#c3a1a2', [286, 214], [318, 226], [350, 210], [372, 234], [340, 262], [322, 244], [296, 268], [270, 224]);
+      ground('#a4b8c6', 428); waves('#b9cad4', [[50, 466, 130], [350, 474, 150], [180, 510, 160], [410, 536, 110], [40, 548, 110]]);
+      ground('#c9b39a', 634);
+      [92, 279, 466].forEach(x => { box('#dcbd9a', x - 50, 604, 100, 90); poly('#cf9a80', [x - 70, 612], [x - 44, 572], [x + 44, 572], [x + 70, 612]); [-42, -14, 14].forEach(d => box('#e6cba9', x + d, 612, 24, 26)); lantern('#d08a74', '#b98a74', x + 60, 642, 24, 34); });
+    };
+    const shikoku = () => { // 道後湯屋
+      sky('#dfe3c6'); disc('#efd9a4', 128, 150, 62);
+      ridge('#bccbab', 460, [L0, 350], [70, 292], [170, 352], [300, 270], [420, 340], [520, 288], [R0, 340]);
+      ridge('#a3b896', 520, [L0, 420], [90, 384], [220, 430], [360, 392], [500, 420], [R0, 396]);
+      ground('#a9c6bd', 600);
+      box('#d3a77c', 116, 476, 326, 150); box('#dcb68c', 152, 366, 254, 92); box('#d3a77c', 206, 268, 146, 78); box('#dcb68c', 254, 190, 50, 36);
+      [130, 200, 270, 340, 410].forEach(x => box('#f0dcae', x - 4, 510, 34, 56)); [172, 238, 304, 364].forEach(x => box('#f0dcae', x - 4, 392, 32, 42)); [226, 300].forEach(x => box('#f0dcae', x, 292, 30, 34));
+      eave('#8d9c8a', 279, 486, 390, 46); eave('#8d9c8a', 279, 372, 318, 44); eave('#8d9c8a', 279, 274, 214, 52); eave('#8d9c8a', 279, 192, 86, 30);
+      waves('#bfd6cd', [[40, 640, 130], [220, 654, 150], [400, 638, 120], [110, 686, 140], [330, 690, 130]]);
+    };
+    const seto = () => { // 海上大鳥居
+      sky('#ecd3a0'); disc('#e6ae7c', 400, 190, 74);
+      ridge('#c3b998', 440, [L0, 390], [70, 318], [128, 346], [214, 282], [300, 344], [372, 312], [470, 356], [536, 326], [R0, 350]);
+      poly('#a3ae93', [L0, 400], [60, 372], [130, 392], [188, 430], [L0, 440]); poly('#a3ae93', [360, 440], [430, 398], [500, 384], [R0, 410], [R0, 440]);
+      ground('#9fc0b0', 428); ground('#8bb0a4', 640);
+      waves('#b4cfbd', [[70, 470, 120], [420, 486, 150], [40, 540, 90], [440, 560, 120], [90, 620, 160], [330, 636, 190], [190, 520, 180], [210, 590, 130]]);
+      const T = '#d79c7a';
+      fill(T, () => { c.moveTo(104, 214); c.quadraticCurveTo(279, 250, 454, 214); c.lineTo(444, 256); c.quadraticCurveTo(279, 279, 114, 256); c.closePath(); });
+      box(T, 148, 303, 262, 27); box(T, 265, 262, 28, 45);
+      [-1, 1].forEach(s => poly(T, [279 + s * 80, 264], [279 + s * 110, 264], [279 + s * 126, 572], [279 + s * 86, 572]));
+    };
+    const kansai = () => { // 櫻花、五重塔、木橋
+      sky('#f3dfd5');
+      ridge('#dcc3c6', 460, [L0, 372], [80, 316], [190, 362], [330, 300], [450, 352], [R0, 306]);
+      for (let i = 0; i < 5; i++) { const y = 460 - i * 58, w = 168 - i * 20; box('#c3a3ab', 352 - w * 0.27, y - 40, w * 0.54, 48); eave('#a98a99', 352, y - 32, w, 26); }
+      line('#a98a99', 8, () => { c.moveTo(352, 172); c.lineTo(352, 112); });
+      discs('#d9bfc3', [-20, 44, 108, 172, 236, 300, 364, 428, 492, 556].map((x, i) => [x, 520, 44 + (i * 7) % 16]));
+      ground('#b5cbd2', 520); waves('#c8dade', [[70, 640, 130], [260, 656, 160], [410, 632, 110], [150, 690, 160]]);
+      fill('#bf9484', () => { c.moveTo(L0, 560); c.quadraticCurveTo(279, 484, R0, 560); c.lineTo(R0, 582); c.quadraticCurveTo(279, 508, L0, 582); c.closePath(); });
+      [80, 180, 378, 478].forEach(x => box('#bf9484', x - 8, 536, 16, 86));
+      discs('#ecbcc2', [[14, 120, 66], [84, 90, 54], [40, 206, 58], [128, 160, 44], [6, 286, 46], [76, 278, 36]]); discs('#f2cdd0', [[50, 130, 40], [22, 230, 32], [104, 106, 26]]);
+      discs('#ecbcc2', [[548, 210, 58], [500, 158, 44], [540, 306, 48], [484, 246, 34]]); discs('#f2cdd0', [[530, 196, 34], [540, 286, 26]]);
+    };
+    const hakone = () => { // 楓葉谷裡的鐵橋與小火車
+      const M = '#bd8064';
+      sky('#efdcb4'); disc('#e7c08a', 300, 176, 70);
+      ridge('#cdbca4', 470, [L0, 380], [96, 190], [176, 268], [262, 176], [352, 286], [430, 206], [R0, 350]);
+      ridge('#b3a48f', 560, [L0, 410], [120, 300], [230, 378], [330, 318], [440, 390], [R0, 300]);
+      poly('#b6cabb', [238, 440], [318, 440], [356, 560], [420, FLOOR], [130, FLOOR], [204, 560]);
+      grove('#dd9f62', [[-26, 430, 50], [30, 440, 62], [104, 468, 52], [168, 520, 44], [536, 420, 66], [456, 456, 54], [392, 512, 42]]);
+      box(M, 60, 446, 440, 15); line(M, 11, () => { c.moveTo(110, 560); c.quadraticCurveTo(279, 380, 448, 560); });
+      [160, 200, 240, 279, 318, 358, 398].forEach(x => line(M, 6, () => { c.moveTo(x, 458); c.lineTo(x, 560 - 90 * (1 - ((x - 279) / 169) ** 2)); }));
+      [150, 224, 298].forEach(x => box(M, x, 412, 66, 30)); box(M, 372, 404, 46, 38); box(M, 400, 388, 12, 20);
+      discs('#f6ecd4', [[392, 372, 15], [366, 356, 21], [330, 346, 25], [288, 350, 18]]);
+      grove('#cd7f4f', [[-34, 552, 46], [20, 560, 66], [100, 590, 56], [160, 646, 46], [540, 540, 70], [452, 582, 56], [392, 650, 44]]);
+      grove('#b9654a', [[-24, 668, 44], [40, 676, 56], [128, 706, 44], [516, 668, 60], [430, 708, 44]]);
+    };
+    const hokkaido = () => { // 雪中運河倉庫
+      const S = '#eef1ee';
+      const house = (col, x, y, w, h, k) => { box(col, x, y, w, h + 200); poly(S, [x - 14, y + 8], [x + w * k, y - h * 0.42], [x + w + 14, y + 8], [x + w + 14, y + 26], [x - 14, y + 26]); [0.2, 0.6].forEach(q => box('#e8c98c', x + w * q, y + 56, w * 0.2, 44)); };
+      sky('#c6d3da');
+      ridge('#aebfca', 460, [L0, 360], [110, 214], [190, 268], [296, 142], [400, 262], [470, 220], [R0, 340]);
+      poly(S, [296, 142], [348, 202], [322, 220], [300, 200], [276, 226], [246, 201]); poly(S, [110, 214], [142, 238], [118, 252], [98, 244], [78, 251]); poly(S, [470, 220], [506, 244], [474, 256], [444, 238]);
+      house('#a67a6a', 150, 372, 78, 120, 0.42); house('#a67a6a', 330, 366, 82, 120, 0.58); house('#b98d7a', -56, 350, 204, 200, 0.58); house('#b98d7a', 414, 340, 150, 200, 0.58);
+      poly('#b4c4cd', [L0, 576], [228, 486], [330, 486], [R0, 562], [R0, FLOOR], [L0, FLOOR]);
+      poly('#8ea9b8', [246, 494], [312, 494], [470, FLOOR], [88, FLOOR]);
+      [[232, 560, 96], [206, 620, 74], [300, 650, 100], [180, 690, 150]].forEach(([x, y, w]) => line('#a3bac6', 7, () => { c.moveTo(x, y); c.lineTo(x + w, y); }));
+    };
+    const shitamachi = () => { // 長屋巷子盡頭的富士山
+      sky('#e6dcc4');
+      poly('#94acc4', [20, 520], [196, 262], [236, 214], [322, 214], [362, 262], [538, 520]);
+      poly('#eef0ea', [236, 214], [322, 214], [374, 278], [336, 300], [314, 272], [284, 310], [254, 274], [224, 302], [184, 280]);
+      ridge('#aebb9f', 560, [L0, 480], [120, 452], [240, 478], [350, 456], [470, 482], [R0, 470]);
+      poly('#d6c19c', [214, 520], [344, 520], [600, FLOOR], [-42, FLOOR]);
+      [[1, 0], [-1, 558]].forEach(([d, o]) => { const X = x => o + d * x; // 左右對稱的兩排長屋
+        poly('#bf9672', [X(-70), 300], [X(214), 470], [X(214), 530], [X(-70), 720]); poly('#8f8f8c', [X(-70), 212], [X(150), 402], [X(232), 474], [X(222), 492], [X(-70), 338]);
+        poly('#a98566', [X(-70), 470], [X(214), 498], [X(214), 508], [X(-70), 510]);
+        [[34, 408, 40, 48], [104, 440, 30, 34]].forEach(([x, y, w, h]) => poly('#ecd6a4', [X(x), y - 6], [X(x + w), y + 8], [X(x + w), y + h], [X(x), y + h]));
+        [[60, 574, 46, 62], [140, 548, 32, 44]].forEach(([x, y, w, h]) => lantern('#cf7c66', '#a98566', X(x), y, w, h)); });
+    };
+    const asakusa = () => { // 雷門與大提燈
+      const V = '#d8967f', D = '#c98570';
+      sky('#f2dcb2');
+      for (let i = 0; i < 5; i++) { const y = 330 - i * 44, w = 128 - i * 14; box('#dcb79a', 92 - w * 0.27, y - 32, w * 0.54, 42); eave('#c49c86', 92, y - 24, w, 20); }
+      line('#c49c86', 7, () => { c.moveTo(92, 112); c.lineTo(92, 66); });
+      ground('#dcc6a0', 640);
+      box('#e9c39a', 60, 330, 438, 62); eave('#93a097', 279, 326, 560, 104); box('#7f8d86', 150, 210, 258, 16);
+      box(V, 40, 384, 478, 34); box(D, 40, 418, 478, 14);
+      [74, 176, 382, 484].forEach(x => { box(V, x - 19, 432, 38, 226); box(D, x - 25, 648, 50, 20); });
+      box('#dba98a', 93, 470, 64, 178); box('#dba98a', 401, 470, 64, 178);
+      lantern('#e2a68c', D, 279, 520, 142, 168); [-48, 0, 48].forEach(d => line('#d18f77', 4, () => { const k = Math.sqrt(1 - (d / 84) ** 2) * 69; c.moveTo(279 - k, 520 + d); c.quadraticCurveTo(279, 528 + d, 279 + k, 520 + d); }));
+    };
+    const ginza = () => { // 時計塔大樓、柳樹、路面電車
+      sky('#cfe2d8');
+      [[-50, 300, 110], [62, 352, 70], [430, 330, 66], [498, 280, 130]].forEach(([x, y, w]) => box('#b4cdc3', x, y, w, 330));
+      box('#e0d2b0', 142, 330, 274, 270); box('#eadec2', 142, 318, 274, 20); box('#e0d2b0', 218, 210, 122, 110); box('#eadec2', 206, 204, 146, 16); poly('#a9b9a2', [226, 204], [279, 142], [332, 204]);
+      disc('#f6efdc', 279, 264, 38); line('#9b8a6c', 6, () => { c.moveTo(279, 240); c.lineTo(279, 264); c.lineTo(297, 274); });
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) box('#c3b891', 162 + i * 41, 362 + r * 66, 26, 44);
+      ground('#bcc7bd', 580); poly('#aab8b0', [210, 580], [348, 580], [470, FLOOR], [88, FLOOR]);
+      box('#cba091', 186, 520, 186, 100); box('#ecdcb6', 186, 566, 186, 26); [200, 244, 288, 332].forEach(x => box('#f3e8c8', x, 534, 28, 28)); box('#bd8d7f', 178, 508, 202, 16);
+      [[40, 226], [520, 210]].forEach(([x, y]) => { line('#a3937a', 13, () => { c.moveTo(x, y + 60); c.quadraticCurveTo(x + 6, 460, x - 2, 610); });
+        [-62, -40, -18, 6, 30, 54].forEach((d, i) => line(i % 2 ? '#8fb898' : '#9fc5a4', 24, () => { c.moveTo(x + d * 0.35, y); c.quadraticCurveTo(x + d * 1.15, y + 40, x + d * 1.2, y + 200 + (i * 37) % 70); })); });
+    };
+    const teito = () => { // 圓頂中央廳、大時計塔、高架煤氣車
+      const B = '#bd8f7a', ST = '#d9cbae';
+      sky('#ddd3c0'); poly('#e8dfcd', [150, 480], [20, 60], [96, 40]); poly('#e8dfcd', [300, 480], [300, 20], [382, 30]);
+      [[-50, 350, 90], [56, 392, 60], [496, 372, 120]].forEach(([x, y, w]) => box('#c0b6a4', x, y, w, 260));
+      box(B, 66, 440, 300, 170); box(ST, 58, 430, 316, 18); [84, 122, 290, 328].forEach(x => box(ST, x, 474, 22, 72));
+      box(ST, 160, 366, 112, 244); poly(ST, [150, 370], [216, 330], [282, 370]); [172, 200, 228, 252].forEach(x => box('#c4b496', x, 384, 9, 210));
+      fill('#92b3a4', () => { c.moveTo(146, 332); c.bezierCurveTo(146, 212, 286, 212, 286, 332); c.closePath(); }); box('#92b3a4', 206, 206, 20, 34); poly('#92b3a4', [200, 210], [216, 166], [232, 210]); box('#a9c4b6', 140, 328, 152, 14);
+      box('#a8957c', 404, 250, 84, 360); box('#b8a68c', 394, 240, 104, 18); poly('#92b3a4', [398, 242], [446, 146], [494, 242]);
+      disc('#f1e6cb', 446, 304, 33); line('#8a7860', 6, () => { c.moveTo(446, 284); c.lineTo(446, 304); c.lineTo(462, 304); }); [424, 456].forEach(x => box('#cbbba0', x, 372, 14, 150));
+      ground('#b3a594', 600); box('#b99c88', L0, 588, R0 - L0, 26); for (let x = 2; x < 600; x += 110) fill('#cabba6', () => { c.moveTo(x, FLOOR); c.lineTo(x, 680); c.arc(x + 42, 680, 42, Math.PI, 0); c.lineTo(x + 84, FLOOR); c.closePath(); });
+      [96, 172].forEach(x => box('#a99a89', x, 554, 68, 32)); box('#a19080', 248, 546, 62, 40); box('#a19080', 290, 524, 13, 26); discs('#eee5d3', [[284, 502, 17], [256, 486, 23], [218, 476, 27], [176, 482, 19]]);
+    };
+    const all = [kyushu, shikoku, seto, kansai, hakone, hokkaido, shitamachi, asakusa, ginza, teito];
+    return { has: (stage, th) => th.id === 'showa' && !!all[stage.ch || 0], draw(ctx, stage) { c = ctx; c.save(); all[stage.ch || 0](); c.restore(); } };
+  })();
   function drawDistrictScenery(c, stage, th) {
     const cx = CHUTE_X / 2;
     const ch = stage.ch || 0;
@@ -4816,11 +4955,15 @@
     tracePlayfieldArch(c);
     c.clip();
 
-    const g = c.createRadialGradient(CHUTE_X / 2, H * 0.42, 40, CHUTE_X / 2, H * 0.48, H * 0.72);
-    g.addColorStop(0, th.board);
-    g.addColorStop(1, th.boardDark);
-    c.fillStyle = g;
-    c.fillRect(-pad, 0, W + pad, H);
+    const scenic = BOARD_SCENES.has(stage, th); // 預設盤面＝地區風景；商店買的照舊（底色＋放射紋＋淡地景）
+    if (scenic) BOARD_SCENES.draw(c, stage);
+    else {
+      const g = c.createRadialGradient(CHUTE_X / 2, H * 0.42, 40, CHUTE_X / 2, H * 0.48, H * 0.72);
+      g.addColorStop(0, th.board);
+      g.addColorStop(1, th.boardDark);
+      c.fillStyle = g;
+      c.fillRect(-pad, 0, W + pad, H);
+    }
 
     // Wood/paper grain
     c.strokeStyle = 'rgba(36, 25, 18, 0.035)';
@@ -4829,6 +4972,7 @@
       c.beginPath(); c.moveTo(x, 0); c.lineTo(x + Math.sin(x * 0.07) * 5, H); c.stroke();
     }
 
+    if (!scenic) {
     // Sunburst centered in main playfield
     const cx = CHUTE_X / 2;
     const cy = H * 0.46;
@@ -4868,6 +5012,7 @@
       }
       c.restore();
     });
+    }
 
     // Shooter lane dark backing
     c.fillStyle = 'rgba(22, 14, 10, 0.16)';
