@@ -67,7 +67,7 @@
 
 body {
   font-family: var(--sans);
-  background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-page) 75%);
+  background: var(--bg-page);
   color: var(--text-main);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
@@ -1846,10 +1846,6 @@ html, body { overflow-x: hidden; }
 }
 
 /* 刻線底紋：整頁一層很淡的橫向刀痕 */
-body {
-  background-image: repeating-linear-gradient(0deg, rgba(214, 178, 94, 0.028) 0 1px, transparent 1px 5px);
-}
-
 /* 面板：方角＋雙線框＋版印陰影 */
 .dossier-card,
 .facts-panel,
