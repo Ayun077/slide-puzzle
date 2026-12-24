@@ -2679,3 +2679,8 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .slip-card { border-color: var(--wc-paper); }
 .slip-card h2, .rd-card i, .run-turn { color: var(--wc-paper); }
 .deck-btn i, .rd-back, .run-turn i { border-color: var(--wc-paper) !important; }
+/* 再解一題：一張小牌 */
+#readingView .rd-more { display: inline-flex; align-items: center; gap: 8px; color: var(--wc-paper); font-size: 16px; font-weight: 700; }
+.rd-more i { width: 24px; height: 33px; border: 1.5px solid var(--wc-paper); overflow: hidden; transform: rotate(10deg); transition: transform 0.2s; }
+.rd-more i svg { display: block; width: 100%; height: 100%; }
+.rd-more:hover i, .rd-more:active i { transform: rotate(-4deg) translateY(-3px); }

@@ -3,6 +3,7 @@
 const DAILY_START = "2026-12-24"; // 第一題的日期
 const ASK = "這三張牌在說誰？<small>只能選一次</small>";
 const DAILY_STORAGE_KEY = "darwin_almanac_v1_daily";
+const EXTRA_STORAGE_KEY = "darwin_almanac_v1_daily_extra";
 
 const READING_SPOTS = ["他是誰", "他為了什麼", "他怎麼結束"];
 
@@ -401,7 +402,241 @@ const READINGS = [
     ],
     people: [["p03_vacuum_gas", "用吸塵器抽鄰居不要的汽油"], ["p07_roof_sofa", "有人送沙發，用車頂載回家"], ["w09_dry_ice_bottle", "派對上，把乾冰塞進寶特瓶"]],
   },
+  // 從這裡開始是「再解一題」用的（DAILY_KEEP 之後）
+  {
+    cards: [
+      ["cups", 11, "愛表演，討大家喜歡", "朋友都在看他"],
+      ["wands", 4, "不想輸給別人", "朋友賭他摸不到"],
+      ["major", 18, "野獸醒著，正看著你", "獅子醒過來了"],
+    ],
+    people: [["c01_zoo_fence", "動物園裡，獅子正在睡覺"], ["c04_train_chicken", "打賭，誰最晚離開鐵軌"], ["s13_umbrella_jump", "大學生，打賭撐傘跳三樓"]],
+  },
+  {
+    cards: [
+      ["pentacles", 12, "很會算錢", "廢鐵可以賣五千塊"],
+      ["wands", 9, "東西多到抱不動", "廢鐵堆得跟山一樣"],
+      ["major", 18, "底下是很深的水", "船沉到河底"],
+    ],
+    people: [["p08_scrap_boat", "想用小船載廢鐵過河"], ["p07_roof_sofa", "有人送沙發，用車頂載回家"], ["c10_typhoon_wave", "颱風天，到海邊拍大浪"]],
+  },
+  {
+    cards: [
+      ["wands", 10, "有了點子就想試", "他想自己做一條彈力繩"],
+      ["swords", 7, "身上綁著繩子", "他帶了一大袋彈力繩"],
+      ["major", 16, "從很高的地方掉下來", "繩子比橋還長"],
+    ],
+    people: [["bungee_stretch", "站在鐵路橋上，想玩高空彈跳"], ["s13_umbrella_jump", "大學生，打賭撐傘跳三樓"], ["w18_jet_bike", "把噴射罐焊在腳踏車上"]],
+  },
+  {
+    cards: [
+      ["pentacles", 10, "還在學的人", "他在實驗室做樣本"],
+      ["pentacles", 6, "等著看收成", "他已經等了三天"],
+      ["major", 10, "輪子一直轉", "機器還沒有停"],
+    ],
+    people: [["s17_centrifuge_lid", "離心機當機，蓋子打不開"], ["w13_paint_room", "學徒，去地下室找白色油漆"], ["giant_catfish", "釣魚，一條大魚上鉤了"]],
+  },
+  {
+    cards: [
+      ["cups", 11, "愛表演，討大家喜歡", "大家拿著手機等他"],
+      ["wands", 4, "不想輸給別人", "朋友賭他不敢"],
+      ["major", 8, "旁邊有一頭猛獸", "那條蛇有毒"],
+    ],
+    people: [["c03_rattlesnake_selfie", "露營，旁邊有一條響尾蛇"], ["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["c13_winter_river_bet", "喝了酒，打賭游過冰河"]],
+  },
+  {
+    cards: [
+      ["pentacles", 11, "一件事可以做很久", "他開了一整夜的車"],
+      ["pentacles", 4, "在大雪裡走不動", "車子在雪地裡拋錨"],
+      ["major", 16, "一瞬間全部炸開", "油箱炸成一團火"],
+    ],
+    people: [["w16_frozen_tank", "雪地裡，車子油箱結冰了"], ["c11_glacier_crevasse", "冰河健行，想拍對面的冰壁"], ["c13_winter_river_bet", "喝了酒，打賭游過冰河"]],
+  },
+  {
+    cards: [
+      ["swords", 10, "躲起來打壞主意", "他趁沒人的時候動手"],
+      ["pentacles", 13, "身邊都是值錢的東西", "提款機裡都是錢"],
+      ["major", 7, "一直往前衝", "後面那台沒有煞車"],
+    ],
+    people: [["p02_atm_drag", "半夜用貨車拖走提款機"], ["p06_chimney_burglar", "小偷，想從煙囪爬進餐廳"], ["p01_copper_theft", "晚上去剪電塔的銅線"]],
+  },
+  {
+    cards: [
+      ["cups", 11, "愛表演，討大家喜歡", "朋友的手機都在拍他"],
+      ["cups", 2, "跟朋友玩得很開心", "他們喝了半箱啤酒"],
+      ["major", 16, "一瞬間全部炸開", "最大的那筒煙火響了"],
+    ],
+    people: [["w02_head_firework", "慶祝會上，要放最大的煙火"], ["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["starry_roof", "派對上，跟喜歡的人看星星"]],
+  },
+  {
+    cards: [
+      ["pentacles", 11, "一件事可以做很久", "他忙到沒有吃飯"],
+      ["wands", 7, "想快一點", "再兩分鐘就要開會"],
+      ["major", 20, "一聲巨響，大家都醒了", "密封的罐頭炸開了"],
+    ],
+    people: [["w05_microwave_can", "肚子餓，找不到開罐器"], ["s05_jet_intake_hat", "工作帽被吹到飛機引擎前面"], ["s04_elevator_crawl", "電梯卡在兩層樓中間"]],
+  },
+  {
+    cards: [
+      ["swords", 11, "想到就衝進去", "他帶著散彈槍到沙漠"],
+      ["wands", 6, "站在前面，不肯退", "他跟一株仙人掌打"],
+      ["major", 16, "從很高的地方掉下來", "仙人掌上面那一截掉下來"],
+    ],
+    people: [["desert_cactus", "在沙漠裡，拿散彈槍打仙人掌"], ["x02_general", "將軍，前面有人在開槍"], ["c12_bison_selfie", "遊客，想跟野牛合照"]],
+  },
+  {
+    cards: [
+      ["pentacles", 12, "很會算錢", "明天汽油要漲價"],
+      ["pentacles", 3, "抓著不肯放", "他想多存一點"],
+      ["major", 16, "一瞬間全部炸開", "車裡都是汽油的味道"],
+    ],
+    people: [["p11_gas_bag", "用塑膠袋裝便宜的汽油"], ["p05_train_roof_fare", "沒買票，偷偷坐上貨運火車"], ["p07_roof_sofa", "有人送沙發，用車頂載回家"]],
+  },
+  {
+    cards: [
+      ["cups", 10, "看到什麼都覺得可愛", "他一路都在拍照"],
+      ["cups", 6, "眼裡只有漂亮的東西", "外面的峽谷很漂亮"],
+      ["major", 7, "一直往前衝", "火車開得很快"],
+    ],
+    people: [["s03_train_head_out", "坐觀光火車，想拍外面的峽谷"], ["cliff_selfie", "站在懸崖邊，想拍到海"], ["c11_glacier_crevasse", "冰河健行，想拍對面的冰壁"]],
+  },
+  {
+    cards: [
+      ["pentacles", 11, "一件事可以做很久", "他連泡澡都在工作"],
+      ["wands", 9, "東西多到抱不動", "主管又丟來急件"],
+      ["major", 17, "一隻腳踩在水裡", "電從水裡傳過來"],
+    ],
+    people: [["w10_bathtub_charger", "泡澡，想一邊幫手機充電"], ["s04_elevator_crawl", "電梯卡在兩層樓中間"], ["p07_roof_sofa", "有人送沙發，用車頂載回家"]],
+  },
+  {
+    cards: [
+      ["wands", 11, "什麼都想衝第一個", "他第一個舉手"],
+      ["wands", 4, "不想輸給別人", "贏了，喝酒都不用錢"],
+      ["major", 16, "從很高的地方掉下來", "他沒有掉進泳池"],
+    ],
+    people: [["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["c04_train_chicken", "打賭，誰最晚離開鐵軌"], ["c13_winter_river_bet", "喝了酒，打賭游過冰河"]],
+  },
+  {
+    cards: [
+      ["pentacles", 11, "一件事可以做很久", "他想自己把車修好"],
+      ["pentacles", 4, "沒有錢，日子難過", "修車廠太貴了"],
+      ["major", 16, "整座塔垮下來", "車子垮了下來"],
+    ],
+    people: [["cinder_block", "想自己修車，要先把車墊高"], ["s02_mower_hedge", "抬起割草機修樹籬"], ["w15_electric_fishing", "帶電魚器去溪裡抓魚"]],
+  },
+  {
+    cards: [
+      ["cups", 12, "看到別人有事就幫", "他在幫大家烤肉"],
+      ["wands", 7, "想快一點", "八個人都喊餓了"],
+      ["major", 16, "一瞬間全部炸開", "汽油碰到了炭火"],
+    ],
+    people: [["w08_bbq_gasoline", "烤肉，炭火一直點不著"], ["s20_balloon_wrist", "路過，看到熱氣球飛走了"], ["s04_elevator_crawl", "電梯卡在兩層樓中間"]],
+  },
+  {
+    cards: [
+      ["swords", 10, "躲起來打壞主意", "他溜進停工的工廠"],
+      ["pentacles", 0, "手上有一枚錢幣", "銅閥門可以賣兩千塊"],
+      ["cups", 0, "裡面的東西滿出來", "鐵槽不是空的"],
+    ],
+    people: [["p10_tank_valve", "停工的工廠裡，有一顆銅閥門"], ["p01_copper_theft", "晚上去剪電塔的銅線"], ["p05_train_roof_fare", "沒買票，偷偷坐上貨運火車"]],
+  },
+  {
+    cards: [
+      ["wands", 11, "什麼都想衝第一個", "他要比大家都久"],
+      ["wands", 5, "想聽到大家歡呼", "車友正在拍影片"],
+      ["major", 7, "一直往前衝", "下坡，車子越來越快"],
+    ],
+    people: [["s14_nohands_moto", "跟車友比誰放手騎最久"], ["c05_shallow_dive", "站在岩台上，想跳進水潭"], ["s13_umbrella_jump", "大學生，打賭撐傘跳三樓"]],
+  },
+  {
+    cards: [
+      ["pentacles", 11, "一件事可以做很久", "他每天在機場工作"],
+      ["pentacles", 3, "抓著不肯放", "他不想弄丟帽子"],
+      ["major", 21, "飄在半空中", "他整個人離開地面"],
+    ],
+    people: [["s05_jet_intake_hat", "工作帽被吹到飛機引擎前面"], ["c07_septic_phone", "手機掉進化糞池裡"], ["c09_stop_rolling_car", "忘了拉手煞車，車子在滑"]],
+  },
+  {
+    cards: [
+      ["wands", 12, "很有活力，閒不下來", "他開了兩小時的車來玩"],
+      ["cups", 2, "跟朋友玩得很開心", "朋友說那塊牌子很舊了"],
+      ["major", 18, "水裡有東西爬出來", "鱷魚就在水裡"],
+    ],
+    people: [["c02_alligator_swim", "天氣太熱，想在鱷魚河游泳"], ["c10_typhoon_wave", "颱風天，到海邊拍大浪"], ["c05_shallow_dive", "站在岩台上，想跳進水潭"]],
+  },
+  {
+    cards: [
+      ["pentacles", 11, "一件事可以做很久", "他要買汽油回家割草"],
+      ["swords", 1, "蒙著眼睛，什麼都看不見", "頂上的燈壞了"],
+      ["major", 16, "一瞬間全部炸開", "汽油碰到了火"],
+    ],
+    people: [["gas_station", "半夜開小貨車去加油"], ["s02_mower_hedge", "抬起割草機修樹籬"], ["c07_septic_phone", "手機掉進化糞池裡"]],
+  },
+  {
+    cards: [
+      ["wands", 10, "有了點子就想試", "他自己做了一台噴射腳踏車"],
+      ["wands", 5, "想聽到大家歡呼", "朋友架好了攝影機"],
+      ["major", 7, "一直往前衝", "噴射罐還沒有燒完"],
+    ],
+    people: [["w18_jet_bike", "把噴射罐焊在腳踏車上"], ["p20_tailor_coat", "裁縫，做了一件降落傘大衣"], ["w09_dry_ice_bottle", "派對上，把乾冰塞進寶特瓶"]],
+  },
+  {
+    cards: [
+      ["swords", 11, "想到就衝進去", "他不想等消防隊"],
+      ["wands", 7, "想快一點", "他等一下要開會"],
+      ["major", 10, "停住的輪子又轉了", "電梯又動了"],
+    ],
+    people: [["s04_elevator_crawl", "電梯卡在兩層樓中間"], ["w12_hairdryer_fuel", "車子的油管結冰，發不動"], ["s05_jet_intake_hat", "工作帽被吹到飛機引擎前面"]],
+  },
+  {
+    cards: [
+      ["wands", 12, "很有活力，閒不下來", "他走了兩小時的山路"],
+      ["wands", 5, "想聽到大家歡呼", "大家要他先示範"],
+      ["major", 18, "底下是很深的水", "看起來很深，底下有石頭"],
+    ],
+    people: [["c05_shallow_dive", "站在岩台上，想跳進水潭"], ["p08_scrap_boat", "想用小船載廢鐵過河"], ["s14_nohands_moto", "跟車友比誰放手騎最久"]],
+  },
+  {
+    cards: [
+      ["wands", 10, "有了點子就想試", "他想了一個安靜的辦法"],
+      ["pentacles", 13, "身邊都是值錢的東西", "他覺得裡面有寶物"],
+      ["major", 16, "一瞬間全部炸開", "裡面放的是火藥"],
+    ],
+    people: [["p16_safe_bed", "買到一個打不開的保險箱"], ["p02_atm_drag", "半夜用貨車拖走提款機"], ["p10_tank_valve", "停工的工廠裡，有一顆銅閥門"]],
+  },
+  {
+    cards: [
+      ["pentacles", 11, "一件事可以做很久", "他在工地清樹枝"],
+      ["wands", 7, "想快一點", "重新開機要二十分鐘"],
+      ["major", 15, "被綁住，走不掉", "機器咬住他的袖子"],
+    ],
+    people: [["s10_woodchipper_bar", "碎木機卡住了一根樹枝"], ["w12_hairdryer_fuel", "車子的油管結冰，發不動"], ["s02_mower_hedge", "抬起割草機修樹籬"]],
+  },
+  {
+    cards: [
+      ["swords", 10, "躲起來打壞主意", "他趁沒人的時候去偷"],
+      ["pentacles", 13, "身邊都是值錢的東西", "銅線可以賣錢"],
+      ["major", 16, "天上打下一道閃電", "電塔一直都有電"],
+    ],
+    people: [["p01_copper_theft", "晚上去剪電塔的銅線"], ["p02_atm_drag", "半夜用貨車拖走提款機"], ["p10_tank_valve", "停工的工廠裡，有一顆銅閥門"]],
+  },
+  {
+    cards: [
+      ["pentacles", 12, "很會算錢", "叫拖吊要九十美元"],
+      ["pentacles", 4, "在大雪裡走不動", "早上零下十八度"],
+      ["major", 16, "火從塔頂燒起來", "整個車頭著了火"],
+    ],
+    people: [["w12_hairdryer_fuel", "車子的油管結冰，發不動"], ["c11_glacier_crevasse", "冰河健行，想拍對面的冰壁"], ["p05_train_roof_fare", "沒買票，偷偷坐上貨運火車"]],
+  },
+  {
+    cards: [
+      ["wands", 10, "有了點子就想試", "他想讓乾冰變成鞭炮"],
+      ["cups", 2, "跟朋友玩得很開心", "三個朋友在旁邊起鬨"],
+      ["major", 20, "一聲巨響，大家都醒了", "瓶子最後還是炸了"],
+    ],
+    people: [["w09_dry_ice_bottle", "派對上，把乾冰塞進寶特瓶"], ["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["s14_nohands_moto", "跟車友比誰放手騎最久"]],
+  },
 ];
+const DAILY_KEEP = 49; // 前面這幾題留給每日題，輪到那天以前不會在「再解一題」出現
 
 const Daily = (function () {
   const param = new URLSearchParams(location.search).get("daily");
@@ -412,6 +647,7 @@ const Daily = (function () {
   let offset = trial ? param - 1 : 0; // 測試：第幾題
   let current = null; // 正在玩哪一天的題目；進場時就固定，跨過午夜也不會記到隔天
   let turned = 0; // 翻開了幾張
+  let extra = null; // 正在玩「再解一題」的第幾題；null＝每日題
 
   let records = {}; // { "2026-12-24": 選了哪一案 }
   try {
@@ -419,10 +655,17 @@ const Daily = (function () {
   } catch {
     // 忽略讀取失敗
   }
+  let extras = {}; // 再解一題：{ 答案: 選了哪一案 }，不算連續天數
+  try {
+    extras = JSON.parse(localStorage.getItem(EXTRA_STORAGE_KEY) || "{}") || {};
+  } catch {
+    // 忽略讀取失敗
+  }
   function save() {
     if (trial) return;
     try {
       localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(records));
+      localStorage.setItem(EXTRA_STORAGE_KEY, JSON.stringify(extras));
     } catch {
       // 忽略寫入失敗
     }
@@ -439,6 +682,23 @@ const Daily = (function () {
   const available = () => (trial || Run.seasoned()) && I18N.getLang() === "zh";
   const cardName = ([suit, i, , , rev]) => getSuitCards(suit)[i].name + (rev ? "・逆位" : "");
   const answerOf = (day) => READINGS[indexOf(day)].people[0][0];
+  const answerAt = (i) => READINGS[i].people[0][0];
+  const nowIndex = () => (extra === null ? indexOf(current) : extra);
+  const nowChosen = () => (extra === null ? records[current] : extras[answerAt(extra)]);
+
+  // 還能「再解」的題目：額外那批，加上錯過的每日題；今天的和以後才輪到的不放
+  function pool() {
+    const first = dayNumber(DAILY_START), today = dayNumber(date());
+    const solved = new Set(Object.keys(records).map((day) => indexOf(day)));
+    return READINGS.map((_, i) => i).filter((i) => (i >= DAILY_KEEP || first + i < today) && i !== indexOf(date()) && !solved.has(i) && !extras[answerAt(i)]);
+  }
+  function more() {
+    const left = pool();
+    if (!left.length) return;
+    extra = left[Math.floor(Math.random() * left.length)];
+    turned = 0;
+    render();
+  }
 
   function streak(day) {
     let n = dayNumber(day), count = 0;
@@ -458,6 +718,7 @@ const Daily = (function () {
 
   function enter() {
     current = date();
+    extra = null;
     turned = records[current] ? 3 : 0;
     render();
     switchView("reading");
@@ -469,11 +730,11 @@ const Daily = (function () {
 
   function render() {
     const day = current;
-    const reading = READINGS[indexOf(day)];
-    const answer = answerOf(day);
-    const chosen = records[day];
+    const reading = READINGS[nowIndex()];
+    const answer = answerAt(nowIndex());
+    const chosen = nowChosen();
     // 三個人的順序跟日期走，大家看到的一樣
-    const shift = (dayNumber(day) * 7 + 1) % 3;
+    const shift = ((extra === null ? dayNumber(day) : extra) * 7 + 1) % 3;
     const people = reading.people.map((_, i) => reading.people[(i + shift) % 3]);
 
     const cards = reading.cards.map((c, i) => `
@@ -488,12 +749,15 @@ const Daily = (function () {
     if (chosen) {
       const won = chosen === answer;
       const picked = reading.people.find(([id]) => id === chosen);
+      const days = extra === null && !trial ? streak(day) : 0;
+      const notes = [won ? "" : `你選了：${picked ? picked[1] : ""}`, days > 1 ? `連續 ${days} 天` : ""].filter(Boolean);
+      const next = trial ? `<button type="button" data-act="next">下一題</button>` : pool().length ? `<button type="button" class="rd-more" data-act="more"><i>${TarotArt.getCardBackSVG()}</i>再解一題</button>` : "<span>都解完了</span>";
       below = `
         <div class="rd-result"><span class="rd-art">${personArt(answer)}</span><span class="rubber-stamp ${won ? "cat-winner" : "cat-honorable"}">${won ? "解對了" : "解錯了"}</span></div>
         <p class="rd-who">${reading.people[0][1]}</p>
-        ${won ? "" : `<p class="rd-picked">你選了：${picked ? picked[1] : ""}</p>`}
+        ${notes.map((n) => `<p class="rd-picked">${n}</p>`).join("")}
         <button type="button" class="ticket" data-act="play"><span>看他做了什麼</span><i>→</i></button>
-        <div class="rd-foot"><button type="button" data-act="home">← 返回抽牌</button><button type="button" data-act="share">分享</button>${trial ? `<button type="button" data-act="next">下一題</button>` : `<span>連續 ${streak(day)} 天</span>`}</div>`;
+        <div class="rd-foot"><button type="button" data-act="home">← 返回抽牌</button>${extra === null ? `<button type="button" data-act="share">分享</button>` : ""}${next}</div>`;
     } else {
       below = `
         <p class="rd-ask">${turned < 3 ? "翻開三張牌" : ASK}</p>
@@ -521,9 +785,10 @@ const Daily = (function () {
   }
 
   function choose(id) {
-    records[current] = id;
+    if (extra === null) records[current] = id;
+    else extras[answerAt(extra)] = id;
     save();
-    SoundFX.playStamp(id === answerOf(current) ? "winner" : "honorable");
+    SoundFX.playStamp(id === answerAt(nowIndex()) ? "winner" : "honorable");
     render();
     paint();
   }
@@ -577,12 +842,15 @@ const Daily = (function () {
     if (el.dataset.act === "home") renderHome(false);
     else if (el.dataset.act === "share") share(shareText(), el);
     else if (el.dataset.act === "next") nextTrial();
-    else if (el.dataset.act === "play") startCase(answerOf(current), "reversed");
+    else if (el.dataset.act === "more") more();
+    else if (el.dataset.act === "play") startCase(answerAt(nowIndex()), "reversed");
   });
 
   function wipe() {
     records = {};
+    extras = {};
     localStorage.removeItem(DAILY_STORAGE_KEY);
+    localStorage.removeItem(EXTRA_STORAGE_KEY);
     paint();
   }
 
