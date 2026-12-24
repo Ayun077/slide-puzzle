@@ -1231,9 +1231,9 @@ function showNineEnding(fresh = false) {
   // 底下那句話就是成績，只報總數、不說是哪一步；數字不另外寫
   dom.syncBanner.className = `sync-banner sync-${won || survived ? "match" : hits ? "safer" : "worse"}`;
   dom.syncLabel.textContent = "";
-  const ways = nine.endings.flat().filter((e) => e && e.alive).length;
-  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三四五"[ways]}條`}${goal.name}。` : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
+  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? "" : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
   dom.syncNote.style.wordBreak = dom.syncNote.textContent.length <= 18 ? "keep-all" : ""; // 短句只在標點換行，不把詞拆開
+  if (survived) dom.syncNote.innerHTML = `<b>${Turn.words(caseId)[1]}</b>${nine.upright.prophecy}`; // 跟轉正時看到的字一樣
   // 小牌只放這一局達成的那一面；沒達成就不放
   clearFaces();
   if (face && (won || survived)) {

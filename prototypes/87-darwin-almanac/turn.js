@@ -34,6 +34,12 @@ const Turn = (() => {
   stage.className = "turn-stage hidden";
   dom.endingView.parentElement.appendChild(stage);
   let caseId = null;
+  const cardOf = (id) => TAROT_DECK.find((c) => c.caseId === id);
+  // [逆位, 正位]
+  const words = (id) => {
+    const card = cardOf(id);
+    return TURN_WORDS[card.suit][getSuitCards(card.suit).indexOf(card)];
+  };
 
   // 結局頁：猜中當年、正位還沒收到，那張逆位小牌就能按
   function paint() {
@@ -57,8 +63,8 @@ const Turn = (() => {
 
   function open() {
     localStorage.setItem(SEEN_KEY, "1");
-    const card = TAROT_DECK.find((c) => c.caseId === caseId);
-    const [before, after] = TURN_WORDS[card.suit][getSuitCards(card.suit).indexOf(card)];
+    const card = cardOf(caseId);
+    const [before, after] = words(caseId);
     stage.innerHTML = `
       <span class="turn-card">${TarotArt.getCardArtSVG(caseId)}</span>
       <h2>${card.name}</h2>
@@ -79,5 +85,5 @@ const Turn = (() => {
     stage.innerHTML = "";
   }
 
-  return { close, paint };
+  return { close, paint, words };
 })();

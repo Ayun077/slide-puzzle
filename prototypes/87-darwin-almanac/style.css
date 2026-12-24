@@ -2700,3 +2700,5 @@ html[lang="en"] .ticket span { font-size: 18px; }
 @keyframes turnWord { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .turn-card, .turn-words b, .turn-line { animation: none; } }
 #endingView.hidden ~ .turn-stage { display: none; }
+/* 正位活下來：收尾是那張牌轉正後的短句 */
+.sync-note b { display: block; margin-bottom: 2px; font-size: 1.2em; font-weight: 900; }
