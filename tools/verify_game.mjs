@@ -45,10 +45,12 @@ function refsOf(html) {
   const clean = html.replace(/<!--[\s\S]*?-->/g, '');
   const out = [];
   for (const m of clean.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) {
-    if (/^(https?:)?\/\/|^data:|^#/.test(m[1])) continue;
+    if (/^(https?:)?\/\/|^data:|^#|'/.test(m[1])) continue; // 有單引號的是程式拼出來的字串，不是檔名
     const [path, query = ''] = m[1].split('?');
     out.push({ path, v: /(?:^|&)v=([^&]+)/.exec(query)?.[1] });
   }
+  // 寫在 <script> 裡、依條件才載入的檔案（例如百鬼的翻譯檔）
+  for (const m of clean.matchAll(/'([\w./-]+\.(?:js|css))\?v=(\w+)'/g)) out.push({ path: m[1], v: m[2] });
   return out;
 }
 

@@ -3,13 +3,13 @@
  * - 監看整個 body：文字節點與 title／aria-label／alt 一出現或改變就查表替換
  * - 表的 key 是繁中原文；含 {0} 的 key 當樣板比對，抓到的片段再遞迴翻譯
  * - 帶 data-i18n 的元素（夾 <strong> 的規則說明）整段 innerHTML 一起換
- * 語言存在 localStorage，預設依瀏覽器語言（中文→繁中、日文→日文，其他→英文）。
+ * 語言在 index.html 決定（window.KEKKAI_LANG）並只載入那個語言的表：先看 localStorage，
+ * 沒選過就依瀏覽器語言（中文→繁中、日文→日文，其他→英文）。
  */
 (function (root) {
   'use strict';
 
   const LANG_KEY = 'kekkai_seal_lang_v1';
-  const SUPPORTED = ['zh', 'en', 'ja'];
   // 切換鈕依序輪替：繁中 → English → 日本語 → 繁中
   const NEXT = { zh: 'en', en: 'ja', ja: 'zh' };
   const LABEL = { zh: '中文', en: 'EN', ja: '日本語' };
@@ -18,17 +18,7 @@
   // 要送去查表的文字：有漢字／假名，或有全形標點（例如「2／3」）
   const NEEDS = /[぀-ヿ㐀-鿿！-～　-〿・]/;
 
-  function pickLang() {
-    try {
-      const saved = root.localStorage.getItem(LANG_KEY);
-      if (SUPPORTED.includes(saved)) return saved;
-    } catch (e) {}
-    const nav = (root.navigator && (root.navigator.language || '')).toLowerCase();
-    if (nav.startsWith('zh')) return 'zh';
-    return nav.startsWith('ja') ? 'ja' : 'en';
-  }
-
-  const lang = pickLang();
+  const lang = root.KEKKAI_LANG || 'zh';
   const table = lang === 'zh' ? null : (root.KEKKAI_I18N && root.KEKKAI_I18N[lang]) || null;
 
   // 樣板：把 key 裡的 {n} 換成擷取群組，記下每個群組對應的編號

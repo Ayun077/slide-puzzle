@@ -892,9 +892,21 @@
   <script src="audio.js?v=26"></script>
   <script src="platform.js?v=5"></script>
   <!-- 翻譯要排在 game.js 前面：新玩家的開場第一句在 game.js 載入時就開始打字 -->
-  <script src="i18n/en.js?v=103"></script>
-  <script src="i18n/ja.js?v=102"></script>
-  <script src="i18n/i18n.js?v=7"></script>
+  <!-- 只載入正在用的語言（中文不用載）；用 document.write 才會照順序擋在 game.js 前面 -->
+  <script>
+    window.KEKKAI_LANG = (function () {
+      try {
+        var saved = localStorage.getItem('kekkai_seal_lang_v1');
+        if (saved === 'zh' || saved === 'en' || saved === 'ja') return saved;
+      } catch (e) {}
+      var nav = (navigator.language || '').toLowerCase();
+      return nav.indexOf('zh') === 0 ? 'zh' : nav.indexOf('ja') === 0 ? 'ja' : 'en';
+    })();
+    (function (src) {
+      if (src) document.write('<script src="' + src + '"><\/script>');
+    })({ en: 'i18n/en.js?v=103', ja: 'i18n/ja.js?v=102' }[window.KEKKAI_LANG]);
+  </script>
+  <script src="i18n/i18n.js?v=8"></script>
   <script src="game.js?v=181"></script>
   <script src="cloud.js?v=3"></script>
 </body>
