@@ -60,12 +60,15 @@ const diff = e.passFree(0) + e.passFree(1) - 60;
 const eg = e.save.gems;
 check(e.passTopUp() === diff && e.save.gems === eg + diff, `這季領過兩階的補差額 ${diff} 錠`);
 check(e.passTopUp() === 0 && e.save.gems === eg + diff, '只補一次');
-// 今日懸賞
+// 今日懸賞：每天隨機抽三張，所以固定拿獎勵最低和最高的題組來比，結果才不會看日期
+const z = load(0), today = (z.getDailyQuests(), z.save.dailyQ.date);
+const LOW = ['q_balls', 'q_merge', 'q_lucky'], HIGH = ['q_clear', 'q_double', 'q_daily'];
 prev = 0;
 for (const n of [0, 1, 10, 15, 20, 25, 30]) {
-  const q = load(n), sum = q.getDailyQuests().reduce((s, x) => s + x.reward, 0), fee = q.STAGE_ENTRY_FEES[Math.min(29, n)];
-  console.log(`   過 ${n} 關：今日懸賞三張共 ${sum} 錠，目前入場費 ${fee}`);
-  check(sum >= prev && sum >= 180 && (fee < 300 || sum <= fee), `過 ${n} 關懸賞不比前面少，後期不超過一場入場費`);
-  prev = sum;
+  const total = ids => load(n, { dailyQ: { date: today, ids, mb: '' } }).getDailyQuests().reduce((s, x) => s + x.reward, 0);
+  const low = total(LOW), high = total(HIGH), fee = e.STAGE_ENTRY_FEES[Math.min(29, n)];
+  console.log(`   過 ${n} 關：今日懸賞三張共 ${low}～${high} 錠，目前入場費 ${fee}`);
+  check(low >= prev && low >= 180 && low < high && (fee < 300 || high <= fee), `過 ${n} 關懸賞不比前面少，後期不超過一場入場費`);
+  prev = low;
 }
 process.exit(fail ? 1 : 0);
