@@ -81,6 +81,8 @@ func _init() -> void:
 	_run("營收：限定套組、贊助包、外圍激勵廣告", _test_monetize_1126)
 	_run("體驗優化：漸進解鎖、通知紅點、色弱設定", _test_ux_1126)
 	_run("字型：程式與翻譯用到的字都有收錄（網頁版沒有系統字型可以補）", _test_font_coverage)
+	_run("日文標點靠左下角", _test_ja_punct)
+	_run("祭典按鈕寬度", _test_festival_button_width)
 	_run("韓文：每個字串都有翻、格式符號一致、選得到", _test_korean)
 	_run("開場故事、解鎖新功能引導：每個功能都有說明、文字都有翻譯", _test_story_unlock_guide)
 	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
@@ -2875,6 +2877,38 @@ func _test_korean() -> void:
 	var mm_src := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
 	check("Ui.short(spec[1])" in mm_src and "Ui.short(\"今日委託\")" in mm_src, "營地分頁和今日委託按鈕用短版文字")
 	check("Ui.fit_button(b, 12, true)" in FileAccess.get_file_as_string("res://scripts/ui/store_page.gd"), "商店分類按鈕左右內距縮小")
+
+
+## 日文的「、。」要靠格子左下角：標點小字型只收這四個字，行高和俐方體一樣才不會讓日文版面跳動
+func _test_ja_punct() -> void:
+	var p := FontFile.new()
+	p.data = FileAccess.get_file_as_bytes("res://assets/fonts/PixelJaPunct.ttf.bin")
+	var base := FontFile.new()
+	base.data = FileAccess.get_file_as_bytes("res://assets/fonts/Cubic11-subset.ttf.bin")
+	check(p.has_char("、".unicode_at(0)) and p.has_char("。".unicode_at(0)) and not p.has_char("あ".unicode_at(0)), "日文標點字型只收標點")
+	check(is_equal_approx(p.get_height(24), base.get_height(24)) and is_equal_approx(p.get_ascent(24), base.get_ascent(24)), "日文標點字型的行高和俐方體一樣")
+	check(is_equal_approx(p.get_string_size("、。", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, base.get_string_size("、。", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x), "日文標點字寬不變，換行位置不會動")
+
+
+## 主頁的祭典按鈕：每個祭典 × 每種語言，縮到最小字級要放得下（雪燈祭的西文曾把設定按鈕擠出畫面）
+func _test_festival_button_width() -> void:
+	var F = load("res://scripts/core/festivals.gd")
+	var font := FontFile.new()
+	font.data = FileAccess.get_file_as_bytes("res://assets/fonts/Cubic11-subset.ttf.bin")
+	var gal := FontFile.new()
+	gal.data = FileAccess.get_file_as_bytes("res://assets/fonts/Galmuri11-subset.ttf.bin")
+	font.fallbacks = [gal]
+	var bad: Array[String] = []
+	for lang in ["zh", "en", "ja", "es", "cn", "ko"]:
+		var d := {}
+		if lang != "zh":
+			d = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
+		var key := "%s 進行中・到 %s　章 %d"
+		for f in F.FESTIVALS:
+			var text: String = String(d.get(key, key)) % [d.get(f["name"], f["name"]), "12/31", 999]
+			if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > 600.0:
+				bad.append("%s/%s" % [lang, f["name"]])
+	check(bad.is_empty(), "祭典按鈕每種語言都放得下（太長：%s）" % ", ".join(bad))
 
 
 func _test_font_coverage() -> void:

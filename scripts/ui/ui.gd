@@ -54,6 +54,7 @@ static func font() -> Font:
 			order.append("NotoSansKR")  # 其他語言也要顯示得出語言選單的「한국어」
 		var main := _embedded(order[0])
 		var pixel := _pixel_font()
+		var first_fb: Array[Font] = []
 		if pixel and main:
 			# 像素模式（--pixel）：像素字型「俐方體11號」當主要字型，沒收錄的字退回 Noto Sans
 			order.push_front(order[0])
@@ -64,8 +65,14 @@ static func font() -> Font:
 					# Korean：同樣是 11 號點陣的「Galmuri11」當主要字型（Hangul），CJK 字與假名退回俐方體
 					ko_pixel.fallbacks = [pixel]
 					main = ko_pixel
+			elif loc.begins_with("ja"):
+				# 日文的「、。」要靠格子左下角；俐方體是台灣排法（置中），前面墊一個只有標點的小字型
+				var ja_punct := _pixel_font("res://assets/fonts/PixelJaPunct.ttf.bin")
+				if ja_punct:
+					first_fb.append(pixel)
+					main = ja_punct
 		if main:
-			var fb: Array[Font] = []
+			var fb: Array[Font] = first_fb
 			for nm in order.slice(1):
 				var f := _embedded(nm)
 				if f:
