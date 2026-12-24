@@ -6,7 +6,7 @@
   "use strict";
 
   const STORAGE_KEY = "darwin_almanac_lang";
-  const SUPPORTED_LANGS = ["zh", "en", "ja"];
+  const SUPPORTED_LANGS = ["zh"]; // 英日文還是舊玩法，2026-12-24 先收起來；放回來的做法寫在 docs/games/達爾文牌冊.md
 
   function detectDefaultLang() {
     try {
@@ -14,9 +14,7 @@
       if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
     } catch (_) {}
     const nav = (typeof navigator !== "undefined" && navigator.language) ? navigator.language.toLowerCase() : "zh";
-    if (nav.startsWith("ja")) return "ja";
-    if (nav.startsWith("en")) return "en";
-    return "zh";
+    return SUPPORTED_LANGS.find((lang) => nav.startsWith(lang)) || "zh";
   }
 
   let currentLang = detectDefaultLang();
