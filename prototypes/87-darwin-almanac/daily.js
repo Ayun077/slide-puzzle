@@ -3,7 +3,7 @@
 const ASK = "這三張牌在說誰？<small>只能選一次</small>";
 const DAILY_STORAGE_KEY = "darwin_almanac_v1_daily"; // 舊的每日解牌紀錄：{ 日期: 選了哪一案 }，讀一次就併進下面那份
 const READING_STORAGE_KEY = "darwin_almanac_v1_daily_extra"; // { 答案: 選了哪一案 }
-const SEAL_STORAGE_KEY = "darwin_almanac_v1_sealed"; // { ids: 解對過的案子（牌冊蓋印，重來也不會不見）, run: 現在連對幾題 }
+const SEAL_STORAGE_KEY = "darwin_almanac_v1_sealed"; // { ids: 解對過的案子（牌冊蓋印，重來也不會不見）, run: 現在連對幾題, last: 剛解完、還沒換題的那一案 }
 
 const READING_SPOTS = ["他是誰", "他為了什麼", "他怎麼結束"];
 
@@ -707,7 +707,11 @@ const Reading = (function () {
   function enter() {
     state.desk = "reading";
     const dealt = index === null;
-    if (dealt) index = pick();
+    if (dealt) {
+      // 解完還沒猜他怎麼做就關掉的人，回來接著猜，不要跳過真相
+      const held = !trial && seal.last && solved[seal.last] && state.nineBest[seal.last] === undefined;
+      index = held ? READINGS.findIndex((r) => r.people[0][0] === seal.last) : pick();
+    }
     turned = solved[answerAt(index)] ? 3 : dealt ? 0 : turned;
     render();
     switchView("reading");
@@ -719,6 +723,8 @@ const Reading = (function () {
     if (index !== null && solved[answerAt(index)]) {
       index = pick();
       turned = 0;
+      seal.last = null;
+      save();
       SoundFX.playCardFlip();
       enter();
       view.querySelector(".rd-cards").classList.add("is-dealt");
@@ -800,6 +806,7 @@ const Reading = (function () {
     solved[answer] = id;
     seal.run = id === answer ? seal.run + 1 : 0;
     if (id === answer && !sealed(answer)) seal.ids.push(answer);
+    seal.last = answer;
     save();
     SoundFX.playStamp(id === answerAt(index) ? "winner" : "honorable");
     render();

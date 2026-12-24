@@ -483,8 +483,14 @@ function applyI18nUI() {
   updateTopBadge();
 }
 
+// 給返回鍵用的紀錄，見 back.js
+function holdBack() {
+  if (state.activeView !== "intro" && !(history.state && history.state.inGame)) history.pushState({ inGame: true }, "");
+}
+
 function switchView(viewName) {
   state.activeView = viewName;
+  holdBack();
   if (dom.introView) dom.introView.classList.toggle("hidden", viewName !== "intro");
   if (dom.topBar) dom.topBar.classList.toggle("hidden", viewName === "intro");
   dom.homeView.classList.toggle("hidden", viewName !== "home");
