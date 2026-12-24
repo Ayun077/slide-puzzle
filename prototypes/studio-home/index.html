@@ -22,8 +22,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/logo.png">
 <style>
-@font-face { font-family: "Studio"; src: url("font.woff?v=2") format("woff"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Studio JA"; src: url("font-ja.woff?v=2") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Studio"; src: url("font.woff?v=3") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Studio JA"; src: url("font-ja.woff?v=3") format("woff"); font-weight: 100 900; font-display: swap; }
 :root { --paper: #f5eddf; --ink: #1f2a37; --red: #e8452c; --slot: #dfd2be; --soft: #5b6470; }
 * { box-sizing: border-box; margin: 0; }
 /* 紅方塊會凸出右邊：由 body 自己裁掉，手機才不會把整頁撐寬 */
@@ -140,11 +140,11 @@ footer a { padding: 10px 0; }
   <header>
     <h1 lang="zh-Hant">差一點工坊</h1>
     <p class="alias" lang="en">Near Miss Studio</p>
-    <p class="say" id="say" aria-live="polite" data-i18n="say">一個人做遊戲。</p>
+    <p class="say" id="say" aria-live="polite" data-i18n="say">總覺得遊戲還差一點。</p>
   </header>
   <div class="board" id="board">
     <a href="https://nearmiss-studio.github.io/block-camp/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/camp.webp" alt="" width="336" height="336"><span class="nm" data-i18n="campName">方塊露營</span></a>
-    <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/kekkai.webp" alt="" width="336" height="336"><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
+    <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/kekkai.webp?v=2" alt="" width="336" height="336"><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
     <a href="https://nearmiss-studio.github.io/showa-parlor/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/showa.webp" alt="" width="336" height="336"><span class="nm" data-i18n="showaName">昭和遊技場</span></a>
     <a href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/monster.webp" alt="" width="336" height="336"><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
     <a href="https://nearmiss-studio.github.io/darwin-codex/" tabindex="-1" aria-hidden="true"><img class="icon" src="img/darwin.webp" alt="" width="336" height="336"><span class="nm" data-i18n="darwinName">達爾文牌冊</span></a>
@@ -199,7 +199,7 @@ footer a { padding: 10px 0; }
 (function () {
   // 三語切換：中文寫在 HTML 裡（給搜尋引擎），英文與日文放這裡；?lang=en、?lang=ja 可直接開
   const EN = {
-    say: 'One person, making games.', tile: 'Put the red block back', eyes: 'Peeking eyes', slots: 'Slot machine', load: 'Progress 99%',
+    say: "My games always feel almost there.", tile: 'Put the red block back', eyes: 'Peeking eyes', slots: 'Slot machine', load: 'Progress 99%',
     petted: 'Almost petted it.', jackpot: 'Almost a jackpot.', loading: 'Almost done.', undone: 'Went backwards.',
     misses: ['Almost.', 'Almost, again.', 'Sooo close.', 'Getting warmer.', 'Really close this time.', 'Almost almost.', "It's not you. It's the block.", 'One more push?', 'Any second now.', 'Still almost.'],
     later: ['Almost.', 'Still almost.', 'Try again tomorrow?'], far: 'Not even close.',
@@ -211,7 +211,7 @@ footer a { padding: 10px 0; }
     play: 'Play', privacy: 'Privacy policy'
   };
   const JA = {
-    say: '一人でゲームを作っています。', tile: '赤いブロックを戻す', eyes: 'のぞいている目', slots: 'スロット', load: '進み具合 99%',
+    say: 'いつも、あとちょっと足りない気がする。', tile: '赤いブロックを戻す', eyes: 'のぞいている目', slots: 'スロット', load: '進み具合 99%',
     petted: 'もうちょっとで撫でられた。', jackpot: 'おしい、あと一つで大当たり。', loading: 'もうすぐ終わる。', undone: '戻っちゃった。',
     misses: ['おしい。', 'またおしい。', 'あとちょっと。', 'だいぶ近い。', '今のは本当におしい。', 'ほんのちょっとなのに。', 'あなたじゃなくて、ブロックのせい。', 'もうひと押し？', 'もうすぐ、もうすぐ。', 'やっぱりおしい。'],
     later: ['おしい。', 'やっぱりおしい。', 'また明日？'], far: '全然ちがう。',
