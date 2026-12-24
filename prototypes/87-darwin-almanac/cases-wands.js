@@ -26,8 +26,8 @@ const WANDS_ENDINGS = {
     caseId: "w02_head_firework",
     category: "winner",
     orientationLabel: "逆位・反作用力",
-    title: "頭頂的迫擊砲",
-    outcome: "他把煙火筒頂在頭上點火，六支手機都在拍。煙火真的往上飛了，往下的那股力氣，全部落在他頭上。當場死亡。",
+    title: "向上發射",
+    outcome: "大家嫌剛才的煙火太弱，他就把最大的一筒頂在頭上。這一筒，沒有人嫌太弱。",
     history: {
       year: "2015 年",
       location: "美國・國慶派對",
@@ -377,8 +377,8 @@ const WANDS_ENDINGS = {
     caseId: "w13_paint_room",
     category: "winner",
     orientationLabel: "逆位・密閉閃爆",
-    title: "地下室裡的火球",
-    outcome: "他點起打火機，想看清楚罐子上的字，打算兩秒就吹熄。整間儲藏室都是松香水的味道，一下子全部著了火。他沒有走出來。",
+    title: "看清楚了",
+    outcome: "燈泡壞了，他點起打火機，打算兩秒就吹熄。整間都是松香水的味道。地下室從來沒有這麼亮過。",
     history: {
       year: "1999 年",
       location: "歐洲多起地下儲藏室事故",
@@ -428,7 +428,7 @@ const WANDS_ENDINGS = {
     category: "winner",
     orientationLabel: "逆位・電流逆襲",
     title: "今天自己變成魚",
-    outcome: "他穿著涼鞋踩進溪裡，水才到腳踝。一群魚就在前面，他按了一下開關。電先經過他的腳，他倒進水裡，沒有再站起來。",
+    outcome: "他背著電魚的機器，穿著涼鞋踩進溪裡，按下開關。機器沒有問題，第一個電到的是他。那天的早市，他沒有到。",
     history: {
       year: "多起真實案例（2005–2020）",
       location: "亞洲與東歐溪流池塘",
