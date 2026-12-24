@@ -2713,3 +2713,24 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .sync-note b { display: block; margin-bottom: 2px; font-size: 1.2em; font-weight: 900; }
 /* 手機橫拿：三個人不要蓋到上面的問句 */
 @media (max-height: 480px) { .rd-people { flex: none; } }
+
+/* === 解牌的三張牌：要像一張放在桌上的牌，不是印在桌面的圖案（2026-12-24） ===
+   紙邊＋紙的厚度＋落在桌上的影子，隨手擺所以各歪一點 */
+#readingView .rd-flip { width: min(92%, 15.4dvh); aspect-ratio: 5 / 7; rotate: var(--tilt, 0deg); transition: translate 0.18s, rotate 0.18s; }
+.rd-card:nth-child(1) { --tilt: -2.2deg; }
+.rd-card:nth-child(2) { --tilt: 1.2deg; }
+.rd-card:nth-child(3) { --tilt: 2.8deg; }
+#readingView .rd-flip > span:is(.rd-back, .rd-front) {
+  border: 5px solid var(--wc-paper);
+  border-radius: 4px;
+  background: #1b140e;
+  box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #6f6248, 8px 9px 0 rgba(5, 3, 1, 0.72);
+}
+#readingView .rd-back svg { transform: none; }
+#readingView .rd-front img { object-fit: cover; }
+#readingView .rd-card b { margin-top: 13px; }
+.rd-back::after { content: ""; position: absolute; inset: 3px; border: 1.5px solid var(--wc-paper); }
+@media (hover: hover) { .rd-card:not(.is-open):not(:disabled):hover .rd-flip { translate: 0 -5px; rotate: 0deg; } }
+.rd-card:not(.is-open):not(:disabled):active .rd-flip { translate: 0 -3px; }
+@media (max-height: 600px) { #readingView .rd-flip { width: min(92%, 13.6dvh); } #readingView .rd-card b { margin-top: 10px; } }
+@media (prefers-reduced-motion: reduce) { #readingView .rd-flip { transition: none; } }
