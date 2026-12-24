@@ -212,8 +212,8 @@
     "jato_rocket_car:end": () => {
       const top = K.tall ? K.SKY : 8;
       return skyHatch(8, 104) + sun(80, -104, 16) + poly([[236, top], [366, top], [366, 152], [206, 152], [216, 100], [204, 60], [226, 8], [214, -50], [232, -110], [222, -160]], INK) + [[262, -120, 246, -70], [300, -90, 286, -20], [250, 60, 238, 110], [310, 30, 300, 100], [330, -150, 322, -100]].map(([a, b, c, d]) => line([[a, b], [c, d]], 1.8, PAPER)).join("") +
-        `<g transform="translate(34 66) scale(.84)">${burst(222, -22, 44, 26, 13, PAPER) + rot(-16, 150, -20, car(104, 8) + rocket(168, -52, 0, 0.9) + flame(132, -52, 0, 1.2))}</g>` + rect(0, 116, 212, 26, PAPER, 2) + highway() + scrub([30, 180]) + person(84, "panic") + person(116, "panic") +
-        path("M20 128 Q60 122 88 70", "none", 2.4) + path("M34 130 Q70 122 96 78", "none", 2.4);
+        `<g transform="translate(92 34) scale(.6)">${burst(222, -22, 44, 26, 13, PAPER) + rot(-16, 150, -20, car(104, 8) + rocket(168, -52, 0, 0.9) + flame(132, -52, 0, 1.2))}</g>` + rect(0, 116, 212, 26, PAPER, 2) + highway() + scrub([30, 180]) + at(70, 132, 0.52, person(0, "panic", { ground: 0 })) + at(92, 132, 0.52, person(0, "panic", { ground: 0 })) +
+        path("M20 128 Q96 122 138 46", "none", 2.4) + path("M34 130 Q106 124 146 52", "none", 2.4);
     },
 
     "bungee_stretch:step1": () => { const y = deckY(); return skyHatch(8, 112) + sun(286, y - 66, 14) + farTrees() + trestle(y) + ground() + person(172, "stand", { ground: y - 6 }) + coil(214, y - 6) + coil(246, y - 6, 0.8) + path(`M106 ${y - 6} L110 ${y - 30} Q121 ${y - 36} 132 ${y - 30} L136 ${y - 6} Z`, INK) + line([[112, y - 22], [130, y - 22]], 1.4, PAPER); },

@@ -10,7 +10,7 @@
  */
 const NINE_CASES = {
   s05_jet_intake_hat: {
-    place: "2006 年・機場停機坪",
+    place: "機場・停機坪",
     truth: [0, 0],
     upright: {
       prophecy: "趴得夠低的人，風也拿他沒辦法。",
@@ -52,7 +52,7 @@ const NINE_CASES = {
   },
 
   c05_shallow_dive: {
-    place: "2017 年・山區溪谷",
+    place: "山區・瀑布",
     truth: [0, 0],
     upright: {
       prophecy: "腳踏實地的人，連跳水都從腳開始。",
@@ -94,7 +94,7 @@ const NINE_CASES = {
   },
 
   c01_zoo_fence: {
-    place: "2014 年・動物園猛獸區",
+    place: "動物園・猛獸區",
     truth: [0, 0],
     upright: {
       prophecy: "安靜看著就好，不是每樣東西都要摸到。",

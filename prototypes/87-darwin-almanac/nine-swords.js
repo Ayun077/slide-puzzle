@@ -1,7 +1,7 @@
 /** 九種走法：寶劍（格式與寫法規則見 nine.js） */
 Object.assign(NINE_CASES, {
   s01_gun_hammer: {
-    place: "1998 年・郊區路肩",
+    place: "半夜・荒郊路邊",
     truth: [0, 0],
     upright: {
       prophecy: "檢查過一遍，再檢查一遍。",
@@ -43,7 +43,7 @@ Object.assign(NINE_CASES, {
   },
 
   s02_mower_hedge: {
-    place: "2001 年・住宅前院",
+    place: "都市傳說・住宅前院",
     truth: [0, 0],
     upright: {
       prophecy: "從小的地方試起，錯也只錯一點點。",
@@ -85,7 +85,7 @@ Object.assign(NINE_CASES, {
   },
 
   s03_train_head_out: {
-    place: "2014 年・山區觀光列車",
+    place: "山區・觀光列車",
     truth: [0, 0],
     upright: {
       prophecy: "風景自己會轉過來，人不必探出去。",
@@ -127,7 +127,7 @@ Object.assign(NINE_CASES, {
   },
 
   s04_elevator_crawl: {
-    place: "2008 年・商辦大樓",
+    place: "商辦大樓・電梯",
     truth: [0, 0],
     upright: {
       prophecy: "先問一句的人，晚到也會到。",
@@ -169,7 +169,7 @@ Object.assign(NINE_CASES, {
   },
 
   s06_saw_own_branch: {
-    place: "2003 年・私人庭院",
+    place: "屋主的院子",
     truth: [0, 0],
     upright: {
       prophecy: "抱緊不會斷的那一邊。",
@@ -211,7 +211,7 @@ Object.assign(NINE_CASES, {
   },
 
   s07_airbag_seat: {
-    place: "2009 年・修車廠空地",
+    place: "修車廠",
     truth: [0, 0],
     upright: {
       prophecy: "趴下來的人，沒有地方好摔。",
@@ -253,7 +253,7 @@ Object.assign(NINE_CASES, {
   },
 
   s09_train_surfing: {
-    place: "2015 年・高架列車",
+    place: "晚上・高架列車",
     truth: [0, 0],
     upright: {
       prophecy: "眼睛看著前面，才知道什麼時候要趴下。",
@@ -295,7 +295,7 @@ Object.assign(NINE_CASES, {
   },
 
   s10_woodchipper_bar: {
-    place: "2005 年・伐木場空地",
+    place: "伐木場・空地",
     truth: [0, 0],
     upright: {
       prophecy: "該鬆手的時候，就讓它自己走。",
@@ -337,7 +337,7 @@ Object.assign(NINE_CASES, {
   },
 
   s12_barrel_peek: {
-    place: "1996 年・戶外射擊場",
+    place: "戶外靶場",
     truth: [0, 0],
     upright: {
       prophecy: "槍口一直朝著靶，問題就留在那一頭。",
@@ -379,7 +379,7 @@ Object.assign(NINE_CASES, {
   },
 
   s13_umbrella_jump: {
-    place: "2004 年・大學宿舍三樓",
+    place: "大學宿舍・三樓",
     truth: [0, 0],
     upright: {
       prophecy: "風不來的日子，就是不該飛的日子。",
@@ -421,7 +421,7 @@ Object.assign(NINE_CASES, {
   },
 
   s14_nohands_moto: {
-    place: "2017 年・山區縣道",
+    place: "山區・下坡路",
     truth: [0, 0],
     upright: {
       prophecy: "手可以放開，別離得太遠。",
@@ -463,7 +463,7 @@ Object.assign(NINE_CASES, {
   },
 
   s17_centrifuge_lid: {
-    place: "1999 年・生技實驗室",
+    place: "生技實驗室",
     truth: [0, 0],
     upright: {
       prophecy: "等它完全安靜，再打開。",
@@ -505,7 +505,7 @@ Object.assign(NINE_CASES, {
   },
 
   s20_balloon_wrist: {
-    place: "2002 年・郊外升空場",
+    place: "郊外・升空場",
     truth: [0, 0],
     upright: {
       prophecy: "拉不住的東西，要記得放手。",

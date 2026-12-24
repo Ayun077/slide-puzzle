@@ -1,7 +1,7 @@
 /** 九種走法：聖杯（格式與寫法規則見 nine.js） */
 Object.assign(NINE_CASES, {
   c02_alligator_swim: {
-    place: "2016 年・南方濕地河畔",
+    place: "南方濕地・河邊",
     truth: [0, 0],
     upright: {
       prophecy: "在地人的話不必全信，在地人的手要抓緊。",
@@ -43,7 +43,7 @@ Object.assign(NINE_CASES, {
   },
 
   c03_rattlesnake_selfie: {
-    place: "2015 年・荒漠營地",
+    place: "荒漠・營地",
     truth: [0, 0],
     upright: {
       prophecy: "想留住牠的樣子，眼睛就夠了。",
@@ -85,7 +85,7 @@ Object.assign(NINE_CASES, {
   },
 
   c04_train_chicken: {
-    place: "2012 年・郊區單線鐵軌",
+    place: "深夜・單線鐵軌",
     truth: [0, 0],
     upright: {
       prophecy: "輸得早的人，才有明天可以說嘴。",
@@ -127,7 +127,7 @@ Object.assign(NINE_CASES, {
   },
 
   c06_balcony_pool: {
-    place: "2011 年・公寓四樓陽台",
+    place: "晚上・公寓四樓",
     truth: [0, 0],
     upright: {
       prophecy: "手還抓得住的時候，別急著放開。",
@@ -169,7 +169,7 @@ Object.assign(NINE_CASES, {
   },
 
   c07_septic_phone: {
-    place: "2018 年・老舊巷弄",
+    place: "老舊巷弄",
     truth: [0, 0],
     upright: {
       prophecy: "有些東西，晚一天拿也還是你的。",
@@ -211,7 +211,7 @@ Object.assign(NINE_CASES, {
   },
 
   c08_antifreeze_drink: {
-    place: "2010 年・自家車庫",
+    place: "傍晚・自家車庫",
     truth: [0, 0],
     upright: {
       prophecy: "渴的時候，先去找水。",
@@ -253,7 +253,7 @@ Object.assign(NINE_CASES, {
   },
 
   c09_stop_rolling_car: {
-    place: "2019 年・社區斜坡車道",
+    place: "社區・斜坡車道",
     truth: [0, 0],
     upright: {
       prophecy: "車子可以再修，人沒有備胎。",
@@ -295,7 +295,7 @@ Object.assign(NINE_CASES, {
   },
 
   c10_typhoon_wave: {
-    place: "2016 年・東海岸防波堤",
+    place: "颱風外圍・防波堤",
     truth: [0, 0],
     upright: {
       prophecy: "留好退路的人，才看得完這場浪。",
@@ -337,7 +337,7 @@ Object.assign(NINE_CASES, {
   },
 
   c11_glacier_crevasse: {
-    place: "2018 年・高山冰原",
+    place: "高山冰原",
     truth: [0, 0],
     upright: {
       prophecy: "趴得低的人，才等得到別人來拉。",
@@ -379,7 +379,7 @@ Object.assign(NINE_CASES, {
   },
 
   c12_bison_selfie: {
-    place: "2015 年・國家公園草原",
+    place: "國家公園・草原",
     truth: [0, 0],
     upright: {
       prophecy: "跟著帶小孩的人走，也跟著他們跑。",
@@ -421,7 +421,7 @@ Object.assign(NINE_CASES, {
   },
 
   c13_winter_river_bet: {
-    place: "2013 年・北方城鎮河岸",
+    place: "冬天半夜・河邊",
     truth: [0, 0],
     upright: {
       prophecy: "慢慢來的人，酒會先醒。",

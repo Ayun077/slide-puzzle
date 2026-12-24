@@ -2,7 +2,7 @@
 Object.assign(NINE_CASES, {
 
   w02_head_firework: {
-    place: "2015 年・美國國慶派對",
+    place: "晚上・國慶派對",
     truth: [0, 0],
     upright: {
       prophecy: "抱不住的東西，丟進水裡就好。",
@@ -44,7 +44,7 @@ Object.assign(NINE_CASES, {
   },
 
   w05_microwave_can: {
-    place: "2010 年代・辦公室茶水間",
+    place: "辦公室・茶水間",
     truth: [0, 0],
     upright: {
       prophecy: "火小一點，人也離遠一點。",
@@ -86,7 +86,7 @@ Object.assign(NINE_CASES, {
   },
 
   w08_bbq_gasoline: {
-    place: "2012 年・郊區烤肉區",
+    place: "晚上・烤肉區",
     truth: [0, 0],
     upright: {
       prophecy: "慢慢搧，好的炭自己會紅。",
@@ -128,7 +128,7 @@ Object.assign(NINE_CASES, {
   },
 
   w09_dry_ice_bottle: {
-    place: "2008 年・美國郊區後院",
+    place: "郊區・後院",
     truth: [0, 0],
     upright: {
       prophecy: "留一點縫，氣才有地方去。",
@@ -338,7 +338,7 @@ Object.assign(NINE_CASES, {
   },
 
   w15_electric_fishing: {
-    place: "2010 年代・郊區溪流",
+    place: "清晨・溪邊",
     truth: [0, 0],
     upright: {
       prophecy: "離水遠一點，早市明天還會開。",
@@ -422,7 +422,7 @@ Object.assign(NINE_CASES, {
   },
 
   w17_storm_golf: {
-    place: "2008 年・高爾夫球場",
+    place: "高爾夫球場・最後一洞",
     truth: [0, 0],
     upright: {
       prophecy: "先躲一下的人，才有下一桿。",
