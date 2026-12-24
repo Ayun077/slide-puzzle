@@ -492,7 +492,7 @@ const Daily = (function () {
         <div class="rd-result"><span class="rd-art">${personArt(answer)}</span><span class="rubber-stamp ${won ? "cat-winner" : "cat-honorable"}">${won ? "解對了" : "解錯了"}</span></div>
         <p class="rd-who">${reading.people[0][1]}</p>
         ${won ? "" : `<p class="rd-picked">你選了：${picked ? picked[1] : ""}</p>`}
-        <button type="button" class="primary-btn" data-act="play">看他做了什麼</button>
+        <button type="button" class="ticket" data-act="play"><span>看他做了什麼</span><i>→</i></button>
         <div class="rd-foot"><button type="button" data-act="home">← 返回抽牌</button><button type="button" data-act="share">分享</button>${trial ? `<button type="button" data-act="next">下一題</button>` : `<span>連續 ${streak(day)} 天</span>`}</div>`;
     } else {
       below = `

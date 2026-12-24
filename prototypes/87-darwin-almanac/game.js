@@ -747,7 +747,7 @@ function renderAlmanacBook() {
 
   dom.suitTabs.innerHTML = DECK_SUITS.map((s) =>
     `<button type="button" class="suit-tab ${s.key === suit ? "active" : ""}" data-suit="${s.key}" aria-pressed="${s.key === suit}">${I18N.getSuitShortName(s.key)}</button>`
-  ).join("") + (zh ? `<button type="button" class="suit-tab ${isNumbers ? "active" : ""}" data-suit="numbers" aria-pressed="${isNumbers}">數字</button>` : "");
+  ).join("") + (zh ? `<button type="button" class="suit-tab ${isNumbers ? "active" : ""}" data-suit="numbers" aria-pressed="${isNumbers}">同號牌</button>` : "");
   dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
     btn.addEventListener("click", () => selectSuit(btn.dataset.suit));
   });
@@ -1418,7 +1418,8 @@ function renderBigCard() {
   const sideArt = () => (isShown && showsWoodcut()
     ? TarotArt.getCardArtSVG(id)
     : TarotArt.getOriginalArt(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana), true));
-  const sideLabel = () => I18N.t(showsWoodcut() ? "seeTarot" : "seeWoodcut");
+  // 露在旁邊的小牌就是另一面，點了對調
+  const otherSide = () => `${showsWoodcut() ? TarotArt.getOriginalArt(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana)) : TarotArt.getCardArtSVG(id)}<span>${I18N.t(showsWoodcut() ? "seeTarot" : "seeWoodcut")}</span>`;
   // 還沒收到的結局只報數目：線索等於把答案寫出來
   const count = isNineCase(id) ? (got.length ? I18N.t("recordFact") : "") : I18N.t("recordCount", { n: got.length, m: listed.length });
   const records = got.map(([, raw]) => {
@@ -1430,7 +1431,7 @@ function renderBigCard() {
   dom.bigCard.innerHTML = `
     <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
     <div class="big-art ${isShown ? "is-got" : ""}">${sideArt()}</div>
-    ${isShown ? `<button class="big-side" type="button">${sideLabel()}</button>` : ""}
+    ${isShown ? `<button class="big-side" type="button">${otherSide()}</button>` : ""}
     <ul class="big-records">${records}${got.length && cardMeaning(id) ? `<li class="card-meaning">${meaningHtml(id)}</li>` : ""}</ul>
     <div class="big-text ${faces ? "has-faces" : ""}">
       ${faces ? facesHtml(id) : ""}
@@ -1442,7 +1443,7 @@ function renderBigCard() {
       ${guessResultHtml(id)}
       ${count ? `<button class="big-count" type="button" aria-expanded="false" ${got.length ? "" : "disabled"}>${count}</button>` : ""}
     </div>
-    <button class="big-play" type="button">${I18N.t("playThisCase")}</button>
+    <button class="big-play ticket" type="button"><span>${I18N.t("playThisCase")}</span><i>→</i></button>
   `;
   dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
@@ -1454,7 +1455,7 @@ function renderBigCard() {
     localStorage.setItem(SIDE_STORAGE_KEY, showsWoodcut() ? "tarot" : "woodcut");
     SoundFX.playCardFlip();
     dom.bigCard.querySelector(".big-art").innerHTML = sideArt();
-    sideBtn.textContent = sideLabel();
+    sideBtn.innerHTML = otherSide();
     if (state.activeView !== "almanac") return;
     const top = dom.caseList.scrollTop;
     renderAlmanacBook();

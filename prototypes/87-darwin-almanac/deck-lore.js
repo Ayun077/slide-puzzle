@@ -47,7 +47,7 @@ const Lore = (function () {
   document.querySelector(".dossier-shell").appendChild(slip);
   const closeSlip = () => slip.classList.add("hidden");
   function openSlip({ art, title, text, action, go }) {
-    slip.innerHTML = `<div class="slip" role="dialog" aria-modal="true" aria-label="${title}"><div class="slip-card"><h2>${title}</h2><span class="slip-art">${art}</span><p>${text}</p></div>${action ? `<button type="button" class="ticket"><span>${action}</span><i>→</i></button>` : ""}<button type="button" class="slip-x">放回去</button></div>`;
+    slip.innerHTML = `<div class="slip" role="dialog" aria-modal="true" aria-label="${title}"><div class="slip-card"><h2>${title}</h2><span class="slip-art">${art}</span><p>${text}</p></div>${action ? `<button type="button" class="ticket"><span>${action}</span><i>→</i></button>` : ""}<button type="button" class="slip-x">← 放回去</button></div>`;
     slip.querySelector(".slip-x").addEventListener("click", closeSlip);
     if (action) slip.querySelector(".ticket").addEventListener("click", () => { closeSlip(); SoundFX.playClick(); go(); });
     slip.classList.remove("hidden");
