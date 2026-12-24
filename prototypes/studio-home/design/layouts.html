@@ -6,11 +6,32 @@ nav { display: flex; flex-wrap: wrap; }
 button { font: inherit; padding: 12px 18px; border: 0; background: none; color: #f5eddf; cursor: pointer; }
 button.on { background: #f5eddf; color: #1f2a37; }
 iframe { flex: 1; border: 0; background: #f5eddf; }
+iframe.phone { flex: none; width: 375px; height: 667px; margin: 16px auto; border-radius: 13px; }
 </style>
 <nav></nav><iframe></iframe>
 <script>
 // 直接載入真的首頁，再套上各種排法。要用網址開（本機伺服器），雙擊檔案開不起來
 const SHOT = ['camp-1', 'kekkai-1', 'showa-1', 'monster-1', 'darwin-1'];
+// 手機共用：點圖示換上面那款，按「開始玩」才進遊戲
+const PHONE = `
+  h1 { width: auto; white-space: nowrap; font-size: min(10.4vw, 6.2svh); line-height: 1.2; } .alias { font-size: 16px; margin: 0; } .say { font-size: 15px; }
+  main { justify-content: flex-start; gap: 0; padding: 12px 0 4px; }
+  .lang { top: 12px; }
+  .list { display: block; position: relative; order: 2; width: 100%; height: var(--stage); margin: 1.6svh 0; }
+  .board { order: 3; margin: auto; margin-top: 0; } .nm { display: none; }
+  .row { display: none; position: absolute; inset: 0; margin: 0; padding: 0; background: none !important; color: var(--ink) !important; }
+  .row.pick { display: block; } .row::before { display: none; }
+  .row h2 { padding-top: 1svh; font-size: clamp(24px, 7.4vw, 30px); max-width: calc(100% - var(--stage) * .5625 - 12px); word-break: keep-all; }
+  .row p { margin-top: 6px; font-size: 16px; line-height: 1.5; max-width: calc(100% - var(--stage) * .5625 - 14px); }
+  .row .go { visibility: visible; top: auto; right: auto; left: 0; bottom: 0; min-height: 44px; padding: 8px 18px; background: var(--ink); color: var(--paper); border-radius: 13px; }
+  .shot { position: absolute; right: 0; top: 0; height: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 13px; }
+  .board a.pick .icon { outline: 3px solid var(--ink); outline-offset: 2px; } .board a.on { outline: 0; }`;
+function phoneJs(d) {
+  const rows = [...d.querySelectorAll('.row')], cells = [...d.querySelectorAll('.board a')];
+  const pick = i => [rows, cells].forEach(l => l.forEach((r, k) => r.classList.toggle('pick', k === i)));
+  rows.forEach((r, i) => { const m = d.createElement('img'); m.className = 'shot'; m.src = 'img/' + SHOT[i] + '.webp'; r.append(m); });
+  cells.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); pick(i); })); pick(0);
+}
 const V = {
   '現在': {},
   'A 書的目錄': { css: `
@@ -46,12 +67,22 @@ const V = {
         a.addEventListener('pointerenter', () => { say.textContent = d.querySelectorAll('.row p')[i].textContent; });
         a.addEventListener('pointerleave', () => { say.textContent = t; });
       });
-    } }
+    } },
+  '手機 現在': { phone: 1 },
+  '手機 C1 留九宮格': { phone: 1, js: phoneJs, css: PHONE + `
+    :root { --stage: 35svh; } .board, :root:not([lang="zh-Hant"]) .board { --s: min(10.8svh, 92px); gap: 1.3svh 14px; } .board a { height: var(--s); }` },
+  '手機 C2 圖示排一排': { phone: 1, js: phoneJs, css: PHONE + `
+    :root { --stage: 60svh; } .toy { display: none; }
+    .board, :root:not([lang="zh-Hant"]) .board { --s: min((100vw - 80px) / 6, 9svh); gap: 8px; grid-template-columns: repeat(6, var(--s)); } .board a { height: var(--s); }
+    .shot { width: 100%; height: calc(100% - 112px); aspect-ratio: auto; object-position: 50% 45%; }
+    .row h2 { padding: 0; margin-top: calc(var(--stage) - 100px); max-width: calc(100% - 140px); } .row p { max-width: none; margin-top: 8px; }
+    .row .go { left: auto; right: 0; bottom: 56px; }` }
 };
 const nav = document.querySelector('nav'), f = document.querySelector('iframe');
 const show = k => {
   [...nav.children].forEach(b => b.classList.toggle('on', b.textContent === k));
   f.onload = () => { const d = f.contentDocument, s = d.createElement('style'); s.textContent = V[k].css || ''; d.head.append(s); if (V[k].js) V[k].js(d); };
+  f.className = V[k].phone ? 'phone' : '';
   f.src = '../index.html?lang=zh&v=' + Date.now();
 };
 Object.keys(V).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => show(k); nav.append(b); });
