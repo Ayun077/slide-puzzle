@@ -8,6 +8,30 @@ import sys
 
 # 繁中原文: (English, 日本語, Español)
 T = {
+    # ---------- 寫信給木匠（回饋單，2026-12-25） ----------
+    "寫信給木匠": ("Write to the Carpenter", "木工さんに手紙を書く", "Escribe al carpintero"),
+    "寫信": ("Write", "書く", "Escribir"),
+    "這趟露營，好玩嗎？": ("Having fun camping?", "キャンプは楽しい？", "¿Te diviertes acampando?"),
+    "不太好玩": ("A bit dull", "いまいち", "Algo aburrido"),
+    "還不錯": ("Not bad", "まあまあ", "No está mal"),
+    "很好玩": ("Great fun", "とても楽しい", "Muy divertido"),
+    "關卡難不難？": ("How hard are the levels?", "ステージの難しさは？", "¿Son difíciles los niveles?"),
+    "太簡單": ("Too easy", "やさしすぎる", "Muy fácil"),
+    "剛剛好": ("Just right", "ちょうどいい", "En su punto"),
+    "太難": ("Too hard", "難しすぎる", "Muy difícil"),
+    "最想先改哪裡？": ("What should we fix first?", "まず直してほしいのは？", "¿Qué arreglamos primero?"),
+    "規則看不懂": ("Unclear rules", "ルールが分かりにくい", "Reglas confusas"),
+    "字太多": ("Too much text", "文字が多い", "Demasiado texto"),
+    "關卡都很像": ("Levels feel the same", "ステージが似ている", "Niveles muy parecidos"),
+    "常常點錯": ("I often tap the wrong block", "押しまちがえる", "Toco el bloque equivocado"),
+    "不用改": ("Nothing, it's good", "このままでいい", "Nada, está bien"),
+    "我卡在": ("I got stuck on", "つまずいたところ", "Me atasqué en"),
+    "營地裡想要有": ("I'd like the camp to have", "キャンプにほしいもの", "En el campamento quiero"),
+    "可以空著。不記名，只附上你過了幾關。": ("Blanks are fine. Anonymous: we only add how many levels you've cleared.", "空欄でもOK。匿名です。クリアしたステージ数だけ添えます。", "Puedes dejarlo vacío. Es anónimo: solo añadimos cuántos niveles superaste."),
+    "上一題": ("Back", "戻る", "Atrás"),
+    "寄出": ("Send", "送る", "Enviar"),
+    "收到了，我刻完這塊就看。": ("Got it. I'll read it as soon as I finish this carving.", "受け取ったよ。これを彫り終えたら読むね。", "¡Recibida! La leo en cuanto acabe esta talla."),
+    "現在寄不出去。\n信先放信箱，下次開遊戲再寄。": ("Can't send it now.\nIt stays in the mailbox and goes out next time you play.", "今は送れません。\nポストに入れておいて、次に遊ぶとき送ります。", "Ahora no se puede enviar.\nQueda en el buzón y saldrá la próxima vez que juegues."),
     # ---------- 廣告（模擬） ----------
     "失敗時繼續": ("Continue after failing", "失敗から再開", "Continuar tras fallar"),
     "獲得道具": ("Get an item", "アイテムを獲得", "Obtener objeto"),

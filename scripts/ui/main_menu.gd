@@ -1019,6 +1019,7 @@ func show_settings() -> void:
 		_account_slot.add_child(_account_box())
 		box.add_child(Deco.paper(_account_slot))
 	box.add_child(Deco.paper(forest.redeem_row()))
+	box.add_child(load("res://scripts/ui/feedback_page.gd").entry(self))  # 寫信給木匠：玩家回饋單（2026-12-25）
 	# 2026-12-08：遊戲說明、更多設定、致謝收成一排次要按鈕（原本每項都是滿版大按鈕，整頁像表單）
 	var links := HBoxContainer.new()
 	links.add_theme_constant_override("separation", 10)
