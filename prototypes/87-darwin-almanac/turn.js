@@ -1,0 +1,83 @@
+/**
+ * 轉正：主線猜中當年兩步之後，把那張逆位的牌轉正，換自己走一次（正位玩法）。
+ * 同一種個性，逆位是用過頭，正位是用對地方。每張牌一組短句，順序跟 deck.js 一樣；意思照萊德偉特塔羅的正逆位。
+ * 真相那頁不改，也不說「救了他」：很多案子真的有人過世。
+ */
+const TURN_WORDS = {
+  major: [
+    ["沒看路就走", "敢踏出第一步"], ["騙到自己", "真的有本事"], ["急著要答案", "靜下來聽"], ["抓著不放", "懂得照顧"], ["逞強", "穩得住"], ["別人說就信", "找對人問"],
+    ["沖昏頭", "想好再選"], ["衝過頭", "停得住"], ["硬來", "慢慢靠近"], ["一個人悶著頭", "提著燈找"], ["被推著轉", "等對時機"], ["差一點沒關係", "一筆一筆算清楚"],
+    ["停不下來", "先停著看"], ["不肯放下", "放得下"], ["過了頭", "剛剛好"], ["被它拴住", "掙得開"], ["硬撐到垮", "早點看清"], ["只想發光", "看得到遠方"],
+    ["看走了眼", "不清楚就小心"], ["玩過頭", "玩得開心"], ["叫錯了時候", "聽得見警告"], ["只差最後一步", "好好走完"],
+  ],
+  wands: [
+    ["急著開始", "好好開始"], ["只看遠方", "先想好路"], ["等不及", "等得到"], ["太早慶祝", "熟了再慶祝"], ["什麼都要比", "比得有分寸"], ["只要掌聲", "贏得漂亮"], ["硬擋", "守該守的"],
+    ["快過頭", "快得有方向"], ["硬撐", "撐到天亮"], ["抱太多", "肯放下幾根"], ["沒耐心", "好奇，但不急"], ["先衝再說", "準備好再衝"], ["熱心過頭", "也顧好自己"], ["不聽勸", "帶得動大家"],
+  ],
+  cups: [
+    ["滿到流出來", "裝得剛剛好"], ["跟著起鬨", "互相照應"], ["喝開了", "一起慶祝"], ["什麼都不滿意", "看見手上的"], ["只看失去的", "看見還有的"], ["長不大", "記得小時候"], ["想得太美", "選真的那個"],
+    ["走錯方向", "該走就走"], ["還想要更多", "這樣就夠了"], ["只顧自己看", "一起看風景"], ["太天真", "很會想像"], ["靠得太近", "溫柔有禮"], ["感覺來了就做", "聽自己的感覺"], ["興頭上", "沉得住氣"],
+  ],
+  swords: [
+    ["想歪了", "想通了"], ["不肯看", "看清楚再選"], ["話說太滿", "聽得進去"], ["停不下來", "好好休息"], ["贏了也沒用", "知道何時收手"], ["躲不掉", "離開麻煩"], ["自作聰明", "動對腦筋"],
+    ["綁住自己", "自己解得開"], ["越急越看不清", "等到天亮"], ["一路做到底", "到此為止"], ["亂看亂試", "問得仔細"], ["太急", "果斷"], ["只信自己", "想得周到"], ["硬講道理", "講得通道理"],
+  ],
+  pentacles: [
+    ["抓錯機會", "抓對機會"], ["顧不過來", "兩邊都顧到"], ["蠻幹", "做得紮實"], ["抱太緊", "守得住"], ["省錯地方", "找得到門進去"], ["白拿的最急", "有給有拿"], ["等不到收成", "慢慢等收成"],
+    ["只顧著做", "手藝好"], ["捨不得", "享受得起"], ["存過頭", "留給明天"], ["學一半", "一步一步學"], ["鑽牛角尖", "有耐心"], ["什麼都自己來", "會持家"], ["要太多", "夠了就好"],
+  ],
+};
+
+const Turn = (() => {
+  const SEEN_KEY = "darwin_almanac_v1_turned"; // 用過一次就不再畫紅圈
+  const stage = document.createElement("div");
+  stage.className = "turn-stage hidden";
+  dom.endingView.parentElement.appendChild(stage);
+  let caseId = null;
+
+  // 結局頁：猜中當年、正位還沒收到，那張逆位小牌就能按
+  function paint() {
+    close();
+    const res = state.nineResult;
+    const mini = dom.syncBanner.querySelector(".face-mini.is-reversed");
+    if (!mini || !res || I18N.getLang() !== "zh" || state.uprights.has(res.caseId) || dom.endingView.classList.contains("is-run")) return;
+    caseId = res.caseId;
+    mini.classList.add("is-turnable");
+    mini.setAttribute("role", "button");
+    mini.tabIndex = 0;
+    mini.querySelector(".face-name").textContent = "轉正";
+    if (!localStorage.getItem(SEEN_KEY)) Run.circle(mini);
+    mini.addEventListener("click", open);
+    mini.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      open();
+    });
+  }
+
+  function open() {
+    localStorage.setItem(SEEN_KEY, "1");
+    const card = TAROT_DECK.find((c) => c.caseId === caseId);
+    const [before, after] = TURN_WORDS[card.suit][getSuitCards(card.suit).indexOf(card)];
+    stage.innerHTML = `
+      <span class="turn-card">${TarotArt.getCardArtSVG(caseId)}</span>
+      <h2>${card.name}</h2>
+      <p class="turn-words"><s>${before}</s><b>${after}</b></p>
+      <p class="turn-line">${NINE_CASES[caseId].upright.prophecy}</p>
+      <button type="button" class="ticket"><span>換你走一次</span><i>→</i></button>`;
+    stage.classList.remove("hidden");
+    SoundFX.playCardFlip();
+    stage.querySelector(".ticket").addEventListener("click", () => {
+      SoundFX.playClick();
+      close();
+      startCase(caseId, "upright");
+    });
+  }
+
+  function close() {
+    stage.classList.add("hidden");
+    stage.innerHTML = "";
+  }
+
+  return { close, paint };
+})();
