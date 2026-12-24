@@ -1223,6 +1223,7 @@ function showNineEnding(fresh = false) {
   dom.syncLabel.textContent = "";
   const ways = nine.endings.flat().filter((e) => e && e.alive).length;
   dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三四五"[ways]}條`}${goal.name}。` : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
+  dom.syncNote.style.wordBreak = dom.syncNote.textContent.length <= 18 ? "keep-all" : ""; // 短句只在標點換行，不把詞拆開
   // 小牌只放這一局達成的那一面；沒達成就不放
   clearFaces();
   if (face && (won || survived)) {
@@ -1291,11 +1292,15 @@ function undoStep() {
   renderPlayNode();
 }
 
-// 結局的結語：同一案固定同一句；都市傳說沒有真人，只用最後一句
-const CLOSING_COUNT = 4;
+// 結局的結語：同一案固定同一句，正式得主平均輪流；都市傳說和活下來的人只用「他進化成功了」（其他句都在說當事人過世）
+const CLOSING_COUNT = 11;
+const CLOSING_EVOLVED = 3;
 function closingLine(ending) {
-  let n = CLOSING_COUNT - 1;
-  if (ending.category === "winner") n = Math.floor(Number(String(ending.id).replace(/\D/g, "")) / 3) % CLOSING_COUNT;
+  let n = CLOSING_EVOLVED;
+  if (ending.category === "winner") {
+    const winners = CASES.map((c) => ENDINGS[c.endingIds[0]]).filter((e) => e.category === "winner");
+    n = Math.max(0, winners.indexOf(ending)) % CLOSING_COUNT;
+  }
   else if (ending.category !== "legend" && !(ending.category === "honorable" && isNineCase(ending.caseId))) return ""; // 活下來的得主也用最後一句
   return typeof I18N !== "undefined" ? I18N.t(`closing_${n}`) : "";
 }
