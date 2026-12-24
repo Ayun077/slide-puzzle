@@ -2438,24 +2438,6 @@ html:is([lang="en"], [lang="ja"]) .big-play span { font-size: 18px; letter-spaci
 .almanac-foot { display: flex; justify-content: space-between; align-items: center; }
 .reset-btn { min-height: 44px; padding: 0 2px; border: 0; background: none; color: #a9a291; font-family: var(--serif); font-size: 13px; cursor: pointer; }
 
-/* === 每日一牌：桌角的撕頁日曆，跟右上那疊牌同一套黑底金線（daily.js） === */
-.daily-btn { position: absolute; z-index: 6; top: 12px; left: 16px; width: 44px; height: 58px; padding: 0; border: 2px solid var(--accent); border-radius: 0; background: #1b140e; box-shadow: 2px 2px 0 #0b0704, 3px 3px 0 #a99a78, 5px 5px 0 #0b0704, 6px 6px 0 #a99a78; transform: rotate(-6deg); color: var(--accent); font-family: var(--serif); cursor: pointer; }
-/* 上緣兩個線圈 */
-.daily-btn::before, .daily-btn::after { content: ""; position: absolute; top: -6px; width: 4px; height: 9px; background: var(--accent); box-shadow: 0 0 0 2px #0b0704; }
-.daily-btn::before { left: 9px; }
-.daily-btn::after { right: 9px; }
-.daily-btn span { display: block; margin: 0 4px; height: 21px; border-bottom: 1px solid var(--accent); font-size: 12px; font-weight: 700; line-height: 22px; }
-.daily-btn b { display: block; height: 32px; font-size: 25px; font-weight: 700; line-height: 31px; }
-.daily-btn i { display: none; position: absolute; left: 1px; right: 1px; bottom: 5px; padding: 0; background: var(--wc-vermilion); color: var(--wc-paper); font-size: 13px; font-style: normal; font-weight: 700; line-height: 20px; transform: rotate(-7deg); }
-.daily-btn.is-done i { display: block; }
-.daily-btn.is-done b { opacity: 0.45; }
-.daily-btn:active { translate: 2px 2px; }
-.daily-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-#homeView:has(.daily-btn:not(.hidden)) .draw-fan:not(:has(.is-selected)) .draw-card { --drop: 52px; }
-/* 有日曆時整組牌往下讓，牌不貼到日曆；收牌的位置跟著往上補 */
-#homeView:has(.daily-btn:not(.hidden)) .draw-fan { margin-top: 68px; --pile: translate(-50%, -50%) translate(42cqw, calc(-50cqh - 27px)) rotate(6deg) scale(0.18); }
-/* 只有一次機會：沒有重玩，主按鈕換成分享 */
-
 /* 牌義小字：接在史料後面，前面掛牌名 */
 .card-meaning { margin-top: 8px; padding-top: 8px; border-top: 1px solid currentColor; font-size: 14px; line-height: 1.65; }
 .card-meaning:empty { display: none; }
@@ -2506,14 +2488,6 @@ html:is([lang="en"], [lang="ja"]) .big-play span { font-size: 18px; letter-spaci
 @media (prefers-reduced-motion: reduce) { .rd-flip > span { transition: none; } }
 
 /* === 塔羅小地方（deck-lore.js） === */
-/* 跳牌：掉在桌面左下，歪著 */
-.jumper { position: absolute; z-index: 5; left: 20px; bottom: 28px; width: 76px; height: 95px; padding: 0; border: 2px solid var(--wc-paper); background: var(--wc-paper); box-shadow: 3px 3px 0 #0b0704; overflow: hidden; transform: rotate(-24deg); cursor: pointer; animation: jumperFall 0.7s cubic-bezier(0.3, 0.9, 0.5, 1) 0.55s backwards; }
-.jumper img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.jumper.is-reversed img { rotate: 180deg; }
-@media (max-width: 340px) { .jumper { left: 18px; width: 64px; height: 80px; } }
-.jumper:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-#homeView:has(.is-selected) .jumper { display: none; }
-@keyframes jumperFall { from { transform: translate(250px, -430px) rotate(150deg) scale(0.6); } 70% { transform: translate(-6px, 8px) rotate(-34deg); } to { transform: rotate(-24deg); } }
 /* 紙條 */
 .slip-veil { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; }
 .slip-veil.hidden { display: none; }
@@ -2673,9 +2647,7 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .draw-card .tarot-back .tarot-inner { padding: 6px; }
 .draw-card .tarot-back .tarot-art-box { position: absolute; inset: 6px; width: auto; height: auto; margin: 0; background: none; overflow: hidden; }
 .draw-card .tarot-back .tarot-art-box svg { display: block; width: 100%; height: 100%; max-width: none; }
-.daily-btn, .mini-shuffle-btn { background: var(--wc-paper); border-color: #1b140e; color: #1b140e; box-shadow: 0 0 0 2px var(--wc-paper), 5px 5px 0 1px #0b0704, 6px 6px 0 1px #b8a985; }
-.daily-btn::before, .daily-btn::after { background: #1b140e; box-shadow: 0 0 0 2px var(--wc-paper); }
-.daily-btn span { margin: 0; background: #a32c1b; color: var(--wc-paper); border-color: #1b140e; }
+.mini-shuffle-btn { background: var(--wc-paper); border-color: #1b140e; color: #1b140e; box-shadow: 0 0 0 2px var(--wc-paper), 5px 5px 0 1px #0b0704, 6px 6px 0 1px #b8a985; }
 .slip-card { border-color: var(--wc-paper); }
 .slip-card h2, .rd-card i, .run-turn { color: var(--wc-paper); }
 .deck-btn i, .rd-back, .run-turn i { border-color: var(--wc-paper) !important; }
@@ -2684,3 +2656,16 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .rd-more i { width: 24px; height: 33px; border: 1.5px solid var(--wc-paper); overflow: hidden; transform: rotate(10deg); transition: transform 0.2s; }
 .rd-more i svg { display: block; width: 100%; height: 100%; }
 .rd-more:hover i, .rd-more:active i { transform: rotate(-4deg) translateY(-3px); }
+/* 發牌：三張從上面落到桌上 */
+.is-dealt .rd-flip { animation: rdDeal 0.38s cubic-bezier(0.2, 0.8, 0.4, 1) calc(var(--i) * 0.09s) backwards; }
+@keyframes rdDeal { from { transform: translate(40px, -260px) rotate(16deg); } }
+@media (prefers-reduced-motion: reduce) { .is-dealt .rd-flip { animation: none; } }
+/* 每日解題：桌角的小日曆，寫今天幾號；解完蓋掉 */
+#readingView .rd-daily { position: relative; display: inline-flex; align-items: center; gap: 10px; color: var(--wc-paper); font-size: 15.5px; font-weight: 700; }
+.rd-daily i { position: relative; width: 28px; height: 34px; padding-top: 9px; border: 1.5px solid #1b140e; background: linear-gradient(#a32c1b 9px, #ede1c6 9px); color: #1b140e; font-size: 16px; font-style: normal; font-weight: 700; line-height: 21px; text-align: center; box-shadow: 0 0 0 1.5px var(--wc-paper); transform: rotate(-6deg); }
+.rd-daily.is-done i { background: var(--wc-paper); }
+.rd-daily .pen { width: calc(100% + 18px); height: calc(100% + 10px); }
+.run-back { display: none; position: absolute; z-index: 6; top: 6px; left: 10px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: #d9cfb8; font: 700 15.5px var(--serif); cursor: pointer; }
+.is-run .run-back { display: block; }
+.is-run .mini-shuffle-btn { display: none; }
+@media (max-width: 350px) { #homeView:has(.is-selected) .run-back span { display: none; } }

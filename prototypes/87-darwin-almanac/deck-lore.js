@@ -1,9 +1,8 @@
-// 塔羅的四個小地方：跳牌、牌底、數字、愚者之旅。目前只有中文
+// 塔羅的三個小地方：牌底、同號牌、愚者之旅。目前只有中文
 const Lore = (function () {
   const zh = () => I18N.getLang() === "zh";
   const owned = (id) => getCaseById(id).endingIds.some((e) => state.unlocked.has(e));
   const shown = (id) => { const f = getFaces(id); return f.upright || f.reversed; };
-  const test = new URLSearchParams(location.search).get("lore"); // ?lore=jump 每次重抽都掉牌
 
   // 還沒收到的優先；都收齊了就隨便一張
   function unseen(skip) {
@@ -11,34 +10,6 @@ const Lore = (function () {
     const fresh = all.filter((id) => !owned(id));
     const pool = fresh.length ? fresh : all;
     return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  // ---- 跳牌：重抽時偶爾掉出一張，落在桌上。收過三張以後才會發生 ----
-  function clearJumper() {
-    document.querySelectorAll(".jumper").forEach((el) => el.remove());
-  }
-  function maybeJump() {
-    clearJumper();
-    if (!zh() || !Run.fresh() || state.activeView !== "home" || (test !== "jump" && (state.unlocked.size < 3 || Math.random() > 0.25))) return;
-    const id = unseen(state.drawnCaseIds);
-    if (!id) return;
-    // 正面朝上落下，正逆位在這時就決定，看到的跟拿到的才一樣
-    const face = dealFace(id);
-    const info = TAROT_DECK.find((d) => d.caseId === id);
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = `jumper ${face === "reversed" ? "is-reversed" : ""}`;
-    card.setAttribute("aria-label", `掉出來的牌：${info.name}・${face === "reversed" ? "逆位" : "正位"}`);
-    card.innerHTML = TarotArt.getOriginalArt(info.suit, getSuitCards(info.suit).indexOf(info));
-    card.addEventListener("click", () => {
-      state.drawnCaseIds[1] = id;
-      state.drawFaces[id] = face;
-      Run.replace(1, id, face);
-      renderHome(false);
-      requestAnimationFrame(() => pickDrawCard(id));
-    });
-    dom.homeView.appendChild(card);
-    dom.drawPrompt.textContent = "掉出來一張";
   }
 
   // ---- 拿起來看的一張牌：牌底、旅程的結尾共用。不要做成彈窗（變暗、方框、叉叉、大按鈕） ----
@@ -86,7 +57,10 @@ const Lore = (function () {
       title: `${card.name}・${face === "reversed" ? "逆位" : "正位"}`,
       text: faceProphecy(c, face),
       action: "就玩這張",
-      go: () => startCase(id, face),
+      go: () => {
+        startCase(id, face);
+        Run.begin(null);
+      },
     });
   });
 
@@ -140,5 +114,5 @@ const Lore = (function () {
     });
   }
 
-  return { openSlip, unseen, maybeJump, clearJumper, paintEnding, numbersHtml, bindNumbers, paintJourney };
+  return { openSlip, paintEnding, numbersHtml, bindNumbers, paintJourney };
 })();
