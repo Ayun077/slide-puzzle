@@ -747,7 +747,7 @@ function renderAlmanacBook() {
 
   dom.suitTabs.innerHTML = DECK_SUITS.map((s) =>
     `<button type="button" class="suit-tab ${s.key === suit ? "active" : ""}" data-suit="${s.key}" aria-pressed="${s.key === suit}">${I18N.getSuitShortName(s.key)}</button>`
-  ).join("") + (zh ? `<button type="button" class="suit-tab ${isNumbers ? "active" : ""}" data-suit="numbers" aria-pressed="${isNumbers}">數字</button>` : "");
+  ).join("") + (zh ? `<button type="button" class="suit-tab ${isNumbers ? "active" : ""}" data-suit="numbers" aria-pressed="${isNumbers}">同號牌</button>` : "");
   dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
     btn.addEventListener("click", () => selectSuit(btn.dataset.suit));
   });
@@ -1223,6 +1223,7 @@ function showNineEnding(fresh = false) {
   dom.syncLabel.textContent = "";
   const ways = nine.endings.flat().filter((e) => e && e.alive).length;
   dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三四五"[ways]}條`}${goal.name}。` : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
+  dom.syncNote.style.wordBreak = dom.syncNote.textContent.length <= 18 ? "keep-all" : ""; // 短句只在標點換行，不把詞拆開
   // 小牌只放這一局達成的那一面；沒達成就不放
   clearFaces();
   if (face && (won || survived)) {
@@ -1291,11 +1292,15 @@ function undoStep() {
   renderPlayNode();
 }
 
-// 結局的結語：同一案固定同一句；都市傳說沒有真人，只用最後一句
-const CLOSING_COUNT = 4;
+// 結局的結語：同一案固定同一句，正式得主平均輪流；都市傳說和活下來的人只用「他進化成功了」（其他句都在說當事人過世）
+const CLOSING_COUNT = 11;
+const CLOSING_EVOLVED = 3;
 function closingLine(ending) {
-  let n = CLOSING_COUNT - 1;
-  if (ending.category === "winner") n = Math.floor(Number(String(ending.id).replace(/\D/g, "")) / 3) % CLOSING_COUNT;
+  let n = CLOSING_EVOLVED;
+  if (ending.category === "winner") {
+    const winners = CASES.map((c) => ENDINGS[c.endingIds[0]]).filter((e) => e.category === "winner");
+    n = Math.max(0, winners.indexOf(ending)) % CLOSING_COUNT;
+  }
   else if (ending.category !== "legend" && !(ending.category === "honorable" && isNineCase(ending.caseId))) return ""; // 活下來的得主也用最後一句
   return typeof I18N !== "undefined" ? I18N.t(`closing_${n}`) : "";
 }
@@ -1413,7 +1418,8 @@ function renderBigCard() {
   const sideArt = () => (isShown && showsWoodcut()
     ? TarotArt.getCardArtSVG(id)
     : TarotArt.getOriginalArt(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana), true));
-  const sideLabel = () => I18N.t(showsWoodcut() ? "seeTarot" : "seeWoodcut");
+  // 露在旁邊的小牌就是另一面，點了對調
+  const otherSide = () => `${showsWoodcut() ? TarotArt.getOriginalArt(arcana.suit, getSuitCards(arcana.suit).indexOf(arcana)) : TarotArt.getCardArtSVG(id)}<span>${I18N.t(showsWoodcut() ? "seeTarot" : "seeWoodcut")}</span>`;
   // 還沒收到的結局只報數目：線索等於把答案寫出來
   const count = isNineCase(id) ? (got.length ? I18N.t("recordFact") : "") : I18N.t("recordCount", { n: got.length, m: listed.length });
   const records = got.map(([, raw]) => {
@@ -1425,7 +1431,7 @@ function renderBigCard() {
   dom.bigCard.innerHTML = `
     <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
     <div class="big-art ${isShown ? "is-got" : ""}">${sideArt()}</div>
-    ${isShown ? `<button class="big-side" type="button">${sideLabel()}</button>` : ""}
+    ${isShown ? `<button class="big-side" type="button">${otherSide()}</button>` : ""}
     <ul class="big-records">${records}${got.length && cardMeaning(id) ? `<li class="card-meaning">${meaningHtml(id)}</li>` : ""}</ul>
     <div class="big-text ${faces ? "has-faces" : ""}">
       ${faces ? facesHtml(id) : ""}
@@ -1437,7 +1443,7 @@ function renderBigCard() {
       ${guessResultHtml(id)}
       ${count ? `<button class="big-count" type="button" aria-expanded="false" ${got.length ? "" : "disabled"}>${count}</button>` : ""}
     </div>
-    <button class="big-play" type="button">${I18N.t("playThisCase")}</button>
+    <button class="big-play ticket" type="button"><span>${I18N.t("playThisCase")}</span><i>→</i></button>
   `;
   dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
@@ -1449,7 +1455,7 @@ function renderBigCard() {
     localStorage.setItem(SIDE_STORAGE_KEY, showsWoodcut() ? "tarot" : "woodcut");
     SoundFX.playCardFlip();
     dom.bigCard.querySelector(".big-art").innerHTML = sideArt();
-    sideBtn.textContent = sideLabel();
+    sideBtn.innerHTML = otherSide();
     if (state.activeView !== "almanac") return;
     const top = dom.caseList.scrollTop;
     renderAlmanacBook();

@@ -166,7 +166,7 @@ const Run = (function () {
   function paintProphecy(id) {
     if (!active() || !run || played(id)) return;
     if (novice() && !turnReady()) return void (dom.prophecyBadges.innerHTML = "");
-    dom.prophecyBadges.innerHTML = canTurn() && hasFaces(id) ? `<button type="button" class="run-turn">${TarotArt.icon("sync")}轉牌</button>` : `<span class="run-lock">不能轉</span>`;
+    dom.prophecyBadges.innerHTML = canTurn() && hasFaces(id) ? `<button type="button" class="run-turn"><i>${TarotArt.getCardBackSVG("")}</i>轉牌</button>` : `<span class="run-lock">不能轉</span>`;
     const btn = dom.prophecyBadges.querySelector("button");
     if (!btn) return;
     btn.addEventListener("click", () => turn(id));
