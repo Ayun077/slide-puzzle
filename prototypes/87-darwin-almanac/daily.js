@@ -41,7 +41,7 @@ const READINGS = [
       ["cups", 8, "很有把握，覺得會成功", "他跳過很多次高台"],
       ["major", 18, "底下是很深的水", "他沒有再浮上來"],
     ],
-    people: [["x05_niagara_barrel", "理髮師，要坐木桶過瀑布"], ["c13_winter_river_bet", "喝了酒，打賭游過冰河"], ["c15_scuba_tree", "潛水員，旁邊的山在燒"]],
+    people: [["x05_niagara_barrel", "理髮師，要坐木桶過瀑布"], ["s13_umbrella_jump", "大學生，打賭撐傘跳三樓"], ["c15_scuba_tree", "潛水員，旁邊的山在燒"]],
   },
   {
     cards: [
@@ -57,7 +57,7 @@ const READINGS = [
       ["cups", 0, "一杯滿出來的水", "他渴得要命"],
       ["major", 13, "再厲害的人也會倒下", "他送到醫院，沒有救回來"],
     ],
-    people: [["c08_antifreeze_drink", "車庫裡，找到半瓶飲料"], ["s06_saw_own_branch", "爬到樹上，鋸掉擋光的樹枝"], ["w10_bathtub_charger", "泡澡，想一邊幫手機充電"]],
+    people: [["c08_antifreeze_drink", "剛跑完十公里，找到半瓶飲料"], ["s06_saw_own_branch", "爬到樹上，鋸掉擋光的樹枝"], ["w10_bathtub_charger", "泡澡，想一邊幫手機充電"]],
   },
   {
     cards: [
@@ -73,7 +73,7 @@ const READINGS = [
       ["swords", 8, "半夜還在煩惱", "他半夜在荒郊爆胎"],
       ["major", 20, "一聲巨響，大家都醒了", "他的槍響了"],
     ],
-    people: [["s01_gun_hammer", "車子爆胎，輪圈蓋拆不下來"], ["p11_gas_bag", "用塑膠袋裝便宜的汽油"], ["vending_shake", "半夜口渴，去投販賣機"]],
+    people: [["s01_gun_hammer", "半夜爆胎，輪圈蓋拆不下來"], ["p11_gas_bag", "用塑膠袋裝便宜的汽油"], ["vending_shake", "半夜口渴，去投販賣機"]],
   },
   {
     cards: [
@@ -257,7 +257,7 @@ const READINGS = [
       ["wands", 7, "想快一點", "再兩分鐘就要開會"],
       ["major", 20, "一聲巨響，大家都醒了", "密封的罐頭炸開了"],
     ],
-    people: [["w05_microwave_can", "肚子餓，找不到開罐器"], ["s05_jet_intake_hat", "工作帽被吹到飛機引擎前面"], ["s04_elevator_crawl", "電梯卡在兩層樓中間"]],
+    people: [["w05_microwave_can", "快開會了，罐頭還打不開"], ["c07_septic_phone", "手機掉進化糞池裡"], ["s04_elevator_crawl", "電梯卡在兩層樓中間"]],
   },
   {
     cards: [
@@ -273,7 +273,7 @@ const READINGS = [
       ["wands", 5, "想聽到大家歡呼", "再一桿就能破紀錄"],
       ["major", 16, "天上打下一道閃電", "雷打在球場上"],
     ],
-    people: [["w17_storm_golf", "打高爾夫，剩最後一洞"], ["c10_typhoon_wave", "颱風天，到海邊拍大浪"], ["downed_powerline", "電線掉在路上，擋住了車"]],
+    people: [["w17_storm_golf", "快下雨了，高爾夫剩最後一洞"], ["w02_head_firework", "慶祝會上，要放最大的煙火"], ["downed_powerline", "電線掉在路上，擋住了車"]],
   },
   {
     cards: [
@@ -297,7 +297,7 @@ const READINGS = [
       ["cups", 2, "跟朋友玩得很開心", "同事說宵夜他們請"],
       ["major", 21, "飄在半空中", "他整個人飛起來"],
     ],
-    people: [["s07_airbag_seat", "跟同事打賭，試安全氣囊"], ["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["s20_balloon_wrist", "路過，看到熱氣球飛走了"]],
+    people: [["s07_airbag_seat", "跟同事打賭，試安全氣囊"], ["w09_dry_ice_bottle", "派對上，把乾冰塞進寶特瓶"], ["s20_balloon_wrist", "路過，看到熱氣球飛走了"]],
   },
   {
     cards: [
@@ -313,7 +313,7 @@ const READINGS = [
       ["wands", 7, "想快一點", "他等一下要開會"],
       ["major", 10, "停住的輪子又轉了", "電梯又動了"],
     ],
-    people: [["s04_elevator_crawl", "電梯卡在兩層樓中間"], ["w12_hairdryer_fuel", "車子的油管結冰，發不動"], ["s05_jet_intake_hat", "工作帽被吹到飛機引擎前面"]],
+    people: [["s04_elevator_crawl", "電梯卡在兩層樓中間"], ["vending_shake", "半夜口渴，去投販賣機"], ["s05_jet_intake_hat", "工作帽被吹到飛機引擎前面"]],
   },
   {
     cards: [
@@ -393,7 +393,7 @@ const READINGS = [
       ["swords", 3, "想好好睡一覺", "他想躺著睡到天亮"],
       ["major", 17, "夜裡突然亮了一下", "他太靠近頭上的電線"],
     ],
-    people: [["p05_train_roof_fare", "沒買票，偷偷坐上貨運火車"], ["p14_tide_park", "開車看海，要在車上過夜"], ["downed_powerline", "電線掉在路上，擋住了車"]],
+    people: [["p05_train_roof_fare", "沒買票，想在貨運火車上睡一覺"], ["p07_roof_sofa", "有人送沙發，用車頂載回家"], ["downed_powerline", "電線掉在路上，擋住了車"]],
   },
   {
     cards: [
@@ -457,7 +457,7 @@ const READINGS = [
       ["cups", 4, "只看著拿不到的東西", "汽水卡住，沒有掉下來"],
       ["major", 13, "再厲害的人也會倒下", "倒下來的是販賣機"],
     ],
-    people: [["vending_shake", "半夜口渴，去投販賣機"], ["c08_antifreeze_drink", "剛跑完十公里，渴得要命"], ["c07_septic_phone", "手機掉進化糞池裡"]],
+    people: [["vending_shake", "半夜口渴，去投販賣機"], ["c09_stop_rolling_car", "忘了拉手煞車，車子在滑"], ["w16_frozen_tank", "雪地裡，車子油箱結冰了"]],
   },
   {
     cards: [
@@ -569,7 +569,7 @@ const READINGS = [
       ["pentacles", 3, "抓著不肯放", "手機的資料沒有備份"],
       ["major", 18, "底下是很深的水", "他昏過去，掉進池底"],
     ],
-    people: [["c07_septic_phone", "手機掉進化糞池裡"], ["p14_tide_park", "開車看海，要在車上過夜"], ["p16_safe_bed", "買到一個打不開的保險箱"]],
+    people: [["c07_septic_phone", "手機掉進化糞池裡"], ["p02_atm_drag", "半夜用貨車拖走提款機"], ["p16_safe_bed", "買到一個打不開的保險箱"]],
   },
   {
     cards: [
@@ -593,7 +593,7 @@ const READINGS = [
       ["cups", 2, "跟朋友玩得很開心", "他跟朋友騎車來看浪"],
       ["major", 18, "底下是很深的水", "他被浪捲進海裡"],
     ],
-    people: [["c10_typhoon_wave", "颱風天，到海邊拍大浪"], ["s09_train_surfing", "跟朋友在火車上拍影片"], ["c15_scuba_tree", "潛水員，旁邊的山在燒"]],
+    people: [["c10_typhoon_wave", "颱風天，跟朋友去拍大浪"], ["s09_train_surfing", "跟朋友在火車上拍影片"], ["c15_scuba_tree", "潛水員，旁邊的山在燒"]],
   },
   {
     cards: [
