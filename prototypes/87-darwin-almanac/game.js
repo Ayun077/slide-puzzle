@@ -21,6 +21,7 @@ const state = {
   modalCaseId: null, // 牌冊裡點開的那張牌
   almanacSuit: "major",
   drawnCaseIds: [],
+  desk: "reading", // 中文正在玩哪邊：reading＝解牌（主線）、home＝每日解題
   selectedDrawCaseId: null,
   isAnimating: false,
   // 2026-12-14：三選一猜當年選擇
@@ -521,7 +522,7 @@ function viewCase(rawCase) {
 }
 
 function pickThreeCases() {
-  if (Run.restore()) return; // 三張牌一局：沒玩完就接著玩
+  if (Run.restore()) return; // 中文的桌面是每日解題，三張由日期決定
   // 優先抽還沒玩過的案子
   const guessCases = CASES.filter(isGuessCase);
   const nineCases = CASES.filter((c) => isNineCase(c.id));
@@ -542,7 +543,6 @@ function pickThreeCases() {
   if (wanted && getCaseById(wanted) && !state.drawnCaseIds.includes(wanted)) state.drawnCaseIds[1] = wanted;
   state.drawFaces = Object.fromEntries(state.drawnCaseIds.map((id) => [id, dealFace(id)]));
   state.selectedDrawCaseId = null;
-  Run.adopt();
 }
 
 // 點牌：移到中間、同時翻開。牌背圓環只在滑鼠移上去時轉（style.css 的 backRingSpin）
@@ -593,17 +593,20 @@ async function redrawCards() {
       return;
     }
   }
-  Run.redraw();
   renderHome(true);
   playDeal();
-  Lore.maybeJump();
+}
+
+// 回到正在玩的那張桌子：中文是解牌，或今天的每日解題；英日文是抽三張
+function backToDesk() {
+  if (I18N.getLang() === "zh" && state.desk === "reading") Reading.enter();
+  else renderHome(false);
 }
 
 function renderHome(reshuffle = false) {
   if (Run.showPending()) return;
   updateTopBadge();
-  Lore.clearJumper();
-  if (reshuffle || state.drawnCaseIds.length !== 3 || Run.over()) {
+  if (reshuffle || state.drawnCaseIds.length !== 3) {
     pickThreeCases();
   }
 
@@ -665,7 +668,6 @@ function renderHome(reshuffle = false) {
     const selectedCase = getCaseById(state.selectedDrawCaseId);
     if (selectedCase) showProphecyForCase(selectedCase);
   }
-  Daily.paint();
   Run.paintHome();
 
   switchView("home");
@@ -1448,6 +1450,7 @@ function renderBigCard() {
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
     closeAlmanac();
     startCase(id, face);
+    Run.begin(null);
   });
   const sideBtn = dom.bigCard.querySelector(".big-side");
   if (sideBtn) sideBtn.addEventListener("click", () => {
@@ -1510,9 +1513,11 @@ function bindEvents() {
       if (dom.introView) dom.introView.classList.add("is-leaving");
       setTimeout(() => {
         if (dom.introView) dom.introView.classList.remove("is-leaving");
-        renderHome(true);
+        const reading = I18N.getLang() === "zh" && !new URLSearchParams(location.search).get("try");
+        if (reading) Reading.enter();
+        else renderHome(true);
         if (dom.topBar) dom.topBar.classList.add("is-entering");
-        playDeal();
+        if (!reading) playDeal();
 
         setTimeout(() => {
           if (dom.topBar) dom.topBar.classList.remove("is-entering");
@@ -1545,7 +1550,7 @@ function bindEvents() {
 
   dom.backToDrawBtn.addEventListener("click", () => {
     SoundFX.playClick();
-    renderHome(false);
+    backToDesk();
   });
 
   dom.openAlmanacBtn.addEventListener("click", () => {
@@ -1573,15 +1578,15 @@ function bindEvents() {
 
   dom.backHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
-    renderHome(false);
+    backToDesk();
   });
 
   dom.endingHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
     if (Run.next()) return;
+    if (I18N.getLang() === "zh") return Reading.next();
     renderHome(true);
     playDeal();
-    Lore.maybeJump();
   });
 
   // Esc：先關圖鑑；牌冊翻頁畫面則回到抽牌
@@ -1609,7 +1614,7 @@ function bindEvents() {
     state.nineBest = {};
     state.uprights.clear();
     Run.wipe();
-    Daily.wipe();
+    Reading.wipe();
     state.drawnCaseIds = [];
     saveUprights();
     saveNineBest();
@@ -1660,7 +1665,7 @@ function bindEvents() {
       if (I18N.getLang() === "zh") state.drawnCaseIds = []; // 切回中文：接回桌上那一局
       applyI18nUI();
       if (state.activeView === "intro") renderIntro();
-      else if (state.activeView === "home" || ["reading", "edition"].includes(state.activeView)) renderHome(false); // 每日解牌和號外只有中文
+      else if (state.activeView === "home" || ["reading", "edition"].includes(state.activeView)) backToDesk(); // 解牌和號外只有中文
       else if (state.activeView === "almanac") renderAlmanacBook();
       else if (state.activeView === "play") renderPlayNode();
       else if (state.activeView === "ending" && state.nineResult) showNineEnding();

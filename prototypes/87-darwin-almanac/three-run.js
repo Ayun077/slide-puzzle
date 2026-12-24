@@ -1,19 +1,20 @@
-// 三張牌一局：桌上三張都解完才算一局，最後印成一張號外。只有中文；英日文還是一案一案玩
+// 每日解題：一天三張牌，全部人都一樣，一天一次；三張都解完印成一張號外。只有中文；英日文還是抽三張、一案一案玩
 // 一案最多兩步：逆位看猜中幾步，正位達成就是兩步
 const Run = (function () {
   const KEY = "darwin_almanac_v1_run";
   const BEST_KEY = "darwin_almanac_v1_run_best";
   const TAUGHT_KEY = "darwin_almanac_v1_run_taught";
+  const DAYS_KEY = "darwin_almanac_v1_run_days"; // { 日期: 猜中幾步 }
   const active = () => I18N.getLang() === "zh";
   const view = document.getElementById("editionView");
   const homeLabel = () => dom.endingHomeBtn;
   let plainHome = null; // 結局頁主按鈕原本的字
   let playing = null; // 從桌上進場的那一案；從牌冊進場的不算
-  let run = null; // { ids, faces, done: [{ id, face, score, title, stamp, won }], bottom }
+  let run = null; // { day, ids, faces, done: [{ id, face, score, title, stamp, won }], bottom }
 
   try {
     run = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (run && !run.ids.every((id) => getCaseById(id))) run = null;
+    if (run && (!run.day || !run.ids.every((id) => getCaseById(id)))) run = null;
   } catch {
     run = null;
   }
@@ -23,6 +24,66 @@ const Run = (function () {
     } catch {
       // 忽略寫入失敗
     }
+  }
+
+  let days = {};
+  try {
+    days = JSON.parse(localStorage.getItem(DAYS_KEY) || "{}") || {};
+  } catch {
+    // 忽略讀取失敗
+  }
+
+  // ---- 今天是哪三張：用日期算，不用連線，全部人都一樣。26 天內不重複 ----
+  const today = () => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  };
+  const dayNumber = (day) => Math.round(Date.parse(`${day}T00:00:00Z`) / 86400000);
+  function dice(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let x = Math.imul(a ^ (a >>> 15), a | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function cardsOf(day) {
+    const n = dayNumber(day);
+    const ids = TAROT_DECK.map((c) => c.caseId);
+    const roll = dice(Math.floor(n / 26) + 1);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(roll() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    const at = (n % 26) * 3;
+    const four = [0, 1, 2, 39].map((d) => ids[(at + d) % ids.length]); // 最後一張是牌底
+    const flip = dice(n * 31 + 7);
+    return { four, faces: four.map(() => (flip() < 0.5 ? "upright" : "reversed")) };
+  }
+  const faceOf = (i) => (novice() || !hasFaces(cardsOf(run.day).four[i]) ? "reversed" : cardsOf(run.day).faces[i]);
+  function deal() {
+    const day = today();
+    run = { day, ids: cardsOf(day).four.slice(0, 3), faces: {}, done: [], bottom: null };
+    run.ids.forEach((id, i) => { run.faces[id] = faceOf(i); });
+    save();
+  }
+  const doneToday = () => days[today()] !== undefined;
+  function streak() {
+    let n = dayNumber(run.day), c = 0;
+    while (days[new Date(n * 86400000).toISOString().slice(0, 10)] !== undefined) {
+      c += 1;
+      n -= 1;
+    }
+    return c;
+  }
+  // 從日曆進來：昨天沒玩完的不留
+  function open() {
+    state.desk = "home";
+    if (!run || run.day !== today()) deal();
+    sync();
+    renderHome(false);
+    if (state.activeView === "home" && !run.done.length) playDeal();
   }
 
   const last = () => run && run.done[run.done.length - 1];
@@ -36,41 +97,24 @@ const Run = (function () {
     state.drawFaces = { ...run.faces };
     state.selectedDrawCaseId = null;
   }
-  // 抽三張的時候：還有沒玩完的一局就接著玩
   function restore() {
-    if (!active() || !run || finished() || new URLSearchParams(location.search).get("try")) return false;
+    if (!active() || new URLSearchParams(location.search).get("try")) return false;
+    if (!run) deal();
     sync();
     return true;
   }
-  function adopt() {
-    if (!active()) return;
-    run = { ids: [...state.drawnCaseIds], faces: { ...state.drawFaces }, done: [], bottom: null };
-    save();
-  }
 
-  // 第一張解開以前都可以重抽，也可能跳牌
-  const fresh = () => !active() || !run || !run.done.length;
-  function redraw() {
-    if (active() && run && !run.done.length) run = null;
-  }
-  // 掉出來的牌換進桌上
-  function replace(i, id, face) {
-    if (!active() || !run) return;
-    run.ids[i] = id;
-    run.faces[id] = face;
-    save();
-  }
-  // 三張都解完、號外還沒看：回到桌面時先看號外
+  // 三張都解完：今天的桌面就是號外
   function showPending() {
-    if (!active() || !run || !finished() || run.seen) return false;
+    if (!active() || !run || !finished()) return false;
     showEdition();
     return true;
   }
   const seasoned = () => localStorage.getItem(BEST_KEY) !== null; // 玩完過一局
-  const over = () => active() && Boolean(run) && finished();
   function wipe() {
     run = null;
-    [KEY, BEST_KEY, TAUGHT_KEY].forEach((k) => localStorage.removeItem(k));
+    days = {};
+    [KEY, BEST_KEY, TAUGHT_KEY, DAYS_KEY].forEach((k) => localStorage.removeItem(k));
   }
 
   // ---- 教學：不跳視窗，直接在現場用紅筆圈給玩家看，第一次遇到才圈 ----
@@ -111,6 +155,17 @@ const Run = (function () {
   bottomBtn.className = "run-bottom hidden";
   dom.homeView.appendChild(bottomBtn);
 
+  const backBtn = document.createElement("button");
+  backBtn.type = "button";
+  backBtn.className = "run-back";
+  backBtn.innerHTML = "←<span> 解牌</span>";
+  backBtn.setAttribute("aria-label", "回去解牌");
+  backBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    Reading.enter();
+  });
+  dom.homeView.appendChild(backBtn);
+
   function paintHome() {
     const yes = active() && Boolean(run);
     dom.homeView.classList.toggle("is-run", yes);
@@ -123,8 +178,8 @@ const Run = (function () {
       card.classList.add("is-played");
       card.insertAdjacentHTML("beforeend", `<span class="run-stamp ed-dots" role="img" aria-label="${d.score}／2">${dots(d.score)}</span>`);
     });
-    dom.drawPrompt.textContent = !last() ? "三個人，當年怎麼做的？" : run.bottom ? "全中，可以看牌底" : canTurn() || novice() ? `還有${"零一兩"[3 - run.done.length]}張` : "沒中，下一張不能轉";
-    if (newcomer() && !last()) dom.drawPrompt.insertAdjacentHTML("beforeend", "<small>大多改編自真人真事</small>");
+    dom.drawPrompt.textContent = !last() ? "今天的三個人" : run.bottom ? "全中，可以看牌底" : canTurn() || novice() ? `還有${"零一兩"[3 - run.done.length]}張` : "沒中，下一張不能轉";
+    if (!last() && !Object.keys(days).length) dom.drawPrompt.insertAdjacentHTML("beforeend", "<small>每天三張，大家都一樣</small>");
     if (run.bottom) {
       bottomBtn.innerHTML = `${blockArt(run.bottom.id)}<span>牌底</span>`;
       if (learn("bottom")) circling.bottom = true;
@@ -196,11 +251,18 @@ const Run = (function () {
     run.done.push({ id: caseId, face, score, won, title, text, stamp });
     run.bottom = null;
     if (score === 2 && !finished()) {
-      const id = Lore.unseen(run.ids);
-      run.bottom = { id, face: dealFace(id) };
+      const id = cardsOf(run.day).four[3];
+      if (!run.ids.includes(id)) run.bottom = { id, face: faceOf(3) };
     }
     save();
-    if (finished()) saveBest();
+    if (!finished()) return;
+    saveBest();
+    days[run.day] = total();
+    try {
+      localStorage.setItem(DAYS_KEY, JSON.stringify(days));
+    } catch {
+      // 忽略寫入失敗
+    }
   }
   function best() {
     return Number(localStorage.getItem(BEST_KEY)) || 0;
@@ -248,21 +310,19 @@ const Run = (function () {
     // 頭條給猜得最好的那一案；同分取最後解的
     const lead = [...run.done].reverse().sort((a, b) => b.score - a.score)[0];
     const rest = run.done.filter((d) => d !== lead);
-    return `<div class="edition"><header><b>達爾文號外</b><span>${day}　最佳 ${best()}／6</span></header>
+    return `<div class="edition"><header><b>達爾文號外</b><span>${day}${streak() > 1 ? `　連續 ${streak()} 天` : ""}</span></header>
       <div class="ed-lead"><span class="ed-art">${art(lead)}</span>${seal()}</div>
       <h2>${lead.title}</h2><small>${place(lead)}・${lead.stamp}</small><p class="ed-text">${lead.text || ""}</p>
       <div class="ed-cols">${rest.map((d) => `<article><span class="ed-art">${art(d)}</span><h3>${d.title}</h3><small>${place(d).split("・").pop()}・${d.stamp.replace("正式", "")}</small></article>`).join("")}</div></div>`;
   }
   function showEdition() {
-    const now = new Date();
-    run.seen = true;
-    save();
+    const [, month, date] = run.day.split("-").map(Number);
     SoundFX.playStamp(total() >= 4 ? "winner" : "honorable");
     view.innerHTML = `
-      ${frontPage(`${now.getMonth() + 1} 月 ${now.getDate()} 日`)}
+      ${frontPage(`${month} 月 ${date} 日`)}
       <div class="ed-desk">
         <button type="button" class="ed-book" data-act="almanac"><b>牌冊</b></button>
-        <button type="button" class="deck-btn" data-act="again">${deckHtml("再來一局")}</button>
+        <button type="button" class="deck-btn" data-act="again">${deckHtml("回去解牌")}</button>
         <button type="button" class="ed-clip" data-act="share"><b>分享</b></button>
       </div>`;
     view.scrollTop = 0;
@@ -271,8 +331,9 @@ const Run = (function () {
   // 只報牌和成績，不寫案子
   function shareText() {
     return [
-      `達爾文牌冊　號外：${headline(total())}`,
+      `達爾文牌冊　每日解題 ${run.day.slice(5).split("-").map(Number).join("/")}：${headline(total())}`,
       ...run.done.map((d) => `${"●".repeat(d.score)}${"○".repeat(2 - d.score)}　${cardLabel(d)}`),
+      ...(streak() > 1 ? [`連續 ${streak()} 天`] : []),
       DarwinShareCard.SHARE_URL,
     ].join("\n");
   }
@@ -280,13 +341,10 @@ const Run = (function () {
     const el = e.target.closest("button");
     if (!el) return;
     SoundFX.playClick();
-    if (el.dataset.act === "again") {
-      renderHome(true);
-      playDeal();
-      Lore.maybeJump();
-    } else if (el.dataset.act === "almanac") renderAlmanacBook();
-    else Daily.shareOut(shareText(), el.querySelector("b"));
+    if (el.dataset.act === "again") Reading.next();
+    else if (el.dataset.act === "almanac") renderAlmanacBook();
+    else Reading.shareOut(shareText(), el.querySelector("b"));
   });
 
-  return { active, adopt, begin, circle, fresh, next, novice, over, paintChoices, redraw, replace, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
+  return { begin, circle, doneToday, learn, newcomer, next, novice, open, paintChoices, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
 })();

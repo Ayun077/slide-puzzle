@@ -1,9 +1,8 @@
-// 每日解牌：一天三張牌（他是誰、他為了什麼、他怎麼結束），從三個人裡選出牌在說誰。大家同一題，只能選一次
-// 玩完第一局以後，桌角才會出現日曆。測試用 ?daily=5 從第五題開始、可以接著玩下一題，不會留下紀錄
-const DAILY_START = "2026-12-24"; // 第一題的日期
+// 解牌＝主線（中文）：三張牌（他是誰、他為了什麼、他怎麼結束），從三個人裡選出牌在說誰，選完進現場猜他當年怎麼做
+// 一題接一題，照 READINGS 的順序；桌角的日曆進「每日解題」（three-run.js）。測試用 ?read=5 從第五題開始，不留紀錄
 const ASK = "這三張牌在說誰？<small>只能選一次</small>";
-const DAILY_STORAGE_KEY = "darwin_almanac_v1_daily";
-const EXTRA_STORAGE_KEY = "darwin_almanac_v1_daily_extra";
+const DAILY_STORAGE_KEY = "darwin_almanac_v1_daily"; // 舊的每日解牌紀錄：{ 日期: 選了哪一案 }，讀一次就併進下面那份
+const READING_STORAGE_KEY = "darwin_almanac_v1_daily_extra"; // { 答案: 選了哪一案 }
 
 const READING_SPOTS = ["他是誰", "他為了什麼", "他怎麼結束"];
 
@@ -402,7 +401,6 @@ const READINGS = [
     ],
     people: [["p03_vacuum_gas", "用吸塵器抽鄰居不要的汽油"], ["p07_roof_sofa", "有人送沙發，用車頂載回家"], ["w09_dry_ice_bottle", "派對上，把乾冰塞進寶特瓶"]],
   },
-  // 從這裡開始是「再解一題」用的（DAILY_KEEP 之後）
   {
     cards: [
       ["cups", 11, "愛表演，討大家喜歡", "朋友都在看他"],
@@ -510,14 +508,14 @@ const READINGS = [
   {
     cards: [
       ["wands", 11, "什麼都想衝第一個", "他第一個舉手"],
-      ["wands", 4, "不想輸給別人", "贏了，喝酒都不用錢"],
+      ["cups", 2, "跟朋友玩得很開心", "派對喝到一半"],
       ["major", 16, "從很高的地方掉下來", "他沒有掉進泳池"],
     ],
     people: [["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["c04_train_chicken", "打賭，誰最晚離開鐵軌"], ["c13_winter_river_bet", "喝了酒，打賭游過冰河"]],
   },
   {
     cards: [
-      ["pentacles", 11, "一件事可以做很久", "他想自己把車修好"],
+      ["wands", 12, "很有活力，閒不下來", "他想自己把車修好"],
       ["pentacles", 4, "沒有錢，日子難過", "修車廠太貴了"],
       ["major", 16, "整座塔垮下來", "車子垮了下來"],
     ],
@@ -636,111 +634,95 @@ const READINGS = [
     people: [["w09_dry_ice_bottle", "派對上，把乾冰塞進寶特瓶"], ["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["s14_nohands_moto", "跟車友比誰放手騎最久"]],
   },
 ];
-const DAILY_KEEP = 49; // 前面這幾題留給每日題，輪到那天以前不會在「再解一題」出現
 
-const Daily = (function () {
-  const param = new URLSearchParams(location.search).get("daily");
-  const btn = document.getElementById("dailyBtn");
+const Reading = (function () {
   const view = document.getElementById("readingView");
-  const DAY = 86400000;
-  const trial = /^\d+$/.test(param || "") && READINGS[param - 1] !== undefined;
-  let offset = trial ? param - 1 : 0; // 測試：第幾題
-  let current = null; // 正在玩哪一天的題目；進場時就固定，跨過午夜也不會記到隔天
+  const from = Number(new URLSearchParams(location.search).get("read"));
+  const trial = Boolean(READINGS[from - 1]);
+  let index = null; // 正在解第幾題
   let turned = 0; // 翻開了幾張
-  let extra = null; // 正在玩「再解一題」的第幾題；null＝每日題
-
-  let records = {}; // { "2026-12-24": 選了哪一案 }
+  let solved = {};
   try {
-    if (!trial) records = JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) || "{}") || {};
-  } catch {
-    // 忽略讀取失敗
-  }
-  let extras = {}; // 再解一題：{ 答案: 選了哪一案 }，不算連續天數
-  try {
-    extras = JSON.parse(localStorage.getItem(EXTRA_STORAGE_KEY) || "{}") || {};
+    if (!trial) solved = JSON.parse(localStorage.getItem(READING_STORAGE_KEY) || "{}") || {};
+    const old = JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) || "null");
+    if (old && !trial) {
+      Object.entries(old).forEach(([day, id]) => {
+        const r = READINGS[Math.round((Date.parse(day) - Date.parse("2026-12-24")) / 86400000)];
+        if (r) solved[r.people[0][0]] = id;
+      });
+      save();
+      localStorage.removeItem(DAILY_STORAGE_KEY);
+    }
   } catch {
     // 忽略讀取失敗
   }
   function save() {
     if (trial) return;
     try {
-      localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(records));
-      localStorage.setItem(EXTRA_STORAGE_KEY, JSON.stringify(extras));
+      localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(solved));
     } catch {
       // 忽略寫入失敗
     }
   }
 
-  const dayNumber = (date) => Math.round(Date.parse(`${date}T00:00:00Z`) / DAY);
-  const dateOf = (n) => new Date(n * DAY).toISOString().slice(0, 10);
-  function date() {
-    if (trial) return dateOf(dayNumber(DAILY_START) + offset);
-    const d = new Date();
-    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
-  }
-  const indexOf = (day) => (((dayNumber(day) - dayNumber(DAILY_START)) % READINGS.length) + READINGS.length) % READINGS.length;
-  const available = () => (trial || Run.seasoned()) && I18N.getLang() === "zh";
   const cardName = ([suit, i, , , rev]) => getSuitCards(suit)[i].name + (rev ? "・逆位" : "");
-  const answerOf = (day) => READINGS[indexOf(day)].people[0][0];
   const answerAt = (i) => READINGS[i].people[0][0];
-  const nowIndex = () => (extra === null ? indexOf(current) : extra);
-  const nowChosen = () => (extra === null ? records[current] : extras[answerAt(extra)]);
+  const count = () => Object.keys(solved).length;
+  const left = () => READINGS.map((_, i) => i).filter((i) => !solved[answerAt(i)]);
+  const missed = () => READINGS.map((_, i) => i).filter((i) => solved[answerAt(i)] && solved[answerAt(i)] !== answerAt(i));
 
-  // 還能「再解」的題目：額外那批，加上錯過的每日題；今天的和以後才輪到的不放
-  function pool() {
-    const first = dayNumber(DAILY_START), today = dayNumber(date());
-    const solved = new Set(Object.keys(records).map((day) => indexOf(day)));
-    return READINGS.map((_, i) => i).filter((i) => (i >= DAILY_KEEP || first + i < today) && i !== indexOf(date()) && !solved.has(i) && !extras[answerAt(i)]);
-  }
-  function more() {
-    const left = pool();
-    if (!left.length) return;
-    extra = left[Math.floor(Math.random() * left.length)];
-    turned = 0;
-    render();
-  }
-
-  function streak(day) {
-    let n = dayNumber(day), count = 0;
-    while (records[dateOf(n)]) {
-      count += 1;
-      n -= 1;
+  // 下一題：照順序；全部解完先重來解錯的，都對了就從頭
+  function pick() {
+    if (index === null && trial) return from - 1;
+    if (!left().length) {
+      const again = missed();
+      if (again.length) again.forEach((i) => delete solved[answerAt(i)]);
+      else solved = {};
+      save();
     }
-    return count;
+    const rest = left();
+    return rest.find((i) => i > (index ?? -1)) ?? rest[0];
   }
-
-  // 桌角的日曆
-  function paint() {
-    btn.classList.toggle("hidden", !available());
-    btn.querySelector("b").textContent = Number(date().slice(8));
-    btn.classList.toggle("is-done", Boolean(records[date()]));
-  }
-
+  let daily = false; // 第一次看到桌角的日曆：圈到點過為止
   function enter() {
-    current = date();
-    extra = null;
-    turned = records[current] ? 3 : 0;
+    state.desk = "reading";
+    const dealt = index === null;
+    if (dealt) index = pick();
+    turned = solved[answerAt(index)] ? 3 : dealt ? 0 : turned;
     render();
     switchView("reading");
-    // 第一次玩：紅筆圈住第一張牌
-    if (!Object.keys(records).length) Run.circle(view.querySelector(".rd-card .rd-flip"));
+    if (dealt) view.querySelector(".rd-cards").classList.add("is-dealt");
+    if (!count() && !turned) Run.circle(view.querySelector(".rd-flip"));
+  }
+  // 解完了才換下一題；還沒解就留在這一題
+  function next() {
+    if (index !== null && solved[answerAt(index)]) {
+      index = pick();
+      turned = 0;
+      SoundFX.playCardFlip();
+      enter();
+      view.querySelector(".rd-cards").classList.add("is-dealt");
+    } else enter();
   }
 
   const personArt = (id) => WoodcutArt.render(id, "step1", { tall: true });
+  // 桌角的日曆。先解過三題才出現，新玩家不要一進場就分心
+  function dailyHtml() {
+    if (count() < 3 && !Run.seasoned()) return "<span></span>";
+    return `<button type="button" class="rd-daily ${Run.doneToday() ? "is-done" : ""}" data-act="daily"><i>${new Date().getDate()}</i>${Run.doneToday() ? "今天的號外" : "每日解題"}</button>`;
+  }
 
   function render() {
-    const day = current;
-    const reading = READINGS[nowIndex()];
-    const answer = answerAt(nowIndex());
-    const chosen = nowChosen();
-    // 三個人的順序跟日期走，大家看到的一樣
-    const shift = ((extra === null ? dayNumber(day) : extra) * 7 + 1) % 3;
-    const people = reading.people.map((_, i) => reading.people[(i + shift) % 3]);
+    const reading = READINGS[index];
+    const answer = answerAt(index);
+    const chosen = solved[answer];
+    // 三個人的順序跟題號走
+    const people = reading.people.map((_, i) => reading.people[(i + index * 7 + 1) % 3]);
 
     const cards = reading.cards.map((c, i) => `
       <button type="button" class="rd-card ${i < turned ? "is-open" : ""} ${c[4] ? "is-reversed" : ""}" data-i="${i}" ${i < turned ? "disabled" : ""}>
         <i>${READING_SPOTS[i]}</i>
-        <span class="rd-flip"><span class="rd-back">${TarotArt.getCardBackSVG()}</span><span class="rd-front">${TarotArt.getOriginalArt(c[0], c[1])}</span></span>
+        <span class="rd-flip" style="--i:${i}"><span class="rd-back">${TarotArt.getCardBackSVG()}</span><span class="rd-front">${TarotArt.getOriginalArt(c[0], c[1])}</span></span>
         <b>${cardName(c)}</b>
         <em>${chosen ? c[3] : c[2]}</em>
       </button>`).join("");
@@ -749,61 +731,46 @@ const Daily = (function () {
     if (chosen) {
       const won = chosen === answer;
       const picked = reading.people.find(([id]) => id === chosen);
-      const days = extra === null && !trial ? streak(day) : 0;
-      const notes = [won ? "" : `你選了：${picked ? picked[1] : ""}`, days > 1 ? `連續 ${days} 天` : ""].filter(Boolean);
-      const next = trial ? `<button type="button" data-act="next">下一題</button>` : pool().length ? `<button type="button" class="rd-more" data-act="more"><i>${TarotArt.getCardBackSVG()}</i>再解一題</button>` : "<span>都解完了</span>";
+      const more = left().length ? "再解一題" : missed().length ? "再解錯的" : "從頭再解";
       below = `
         <div class="rd-result"><span class="rd-art">${personArt(answer)}</span><span class="rubber-stamp ${won ? "cat-winner" : "cat-honorable"}">${won ? "解對了" : "解錯了"}</span></div>
         <p class="rd-who">${reading.people[0][1]}</p>
-        ${notes.map((n) => `<p class="rd-picked">${n}</p>`).join("")}
+        ${won ? "" : `<p class="rd-picked">你選了：${picked ? picked[1] : ""}</p>`}
         <button type="button" class="ticket" data-act="play"><span>看他做了什麼</span><i>→</i></button>
-        <div class="rd-foot"><button type="button" data-act="home">← 返回抽牌</button>${extra === null ? `<button type="button" data-act="share">分享</button>` : ""}${next}</div>`;
+        <div class="rd-foot">${dailyHtml()}<button type="button" class="rd-more" data-act="more"><i>${TarotArt.getCardBackSVG()}</i>${more}</button></div>`;
     } else {
+      const hint = Run.newcomer() && !count() ? "<small>大多改編自真人真事</small>" : "";
       below = `
-        <p class="rd-ask">${turned < 3 ? "翻開三張牌" : ASK}</p>
+        <p class="rd-ask">${turned < 3 ? `翻開三張牌${hint}` : ASK}</p>
         <div class="rd-people ${turned < 3 ? "is-waiting" : ""}">${people.map(([id, who]) => `<button type="button" class="rd-person" data-id="${id}" ${turned < 3 ? "disabled" : ""}><span class="rd-art">${personArt(id)}</span><span>${who}</span></button>`).join("")}</div>
-        <div class="rd-foot"><button type="button" data-act="home">← 返回抽牌</button></div>`;
+        <div class="rd-foot">${dailyHtml()}</div>`;
     }
     view.innerHTML = `<div class="rd-cards ${chosen ? "is-solved" : ""}">${cards}</div>${below}`;
     view.scrollTop = 0;
+    const cal = view.querySelector(".rd-daily");
+    if (cal && Run.learn("daily")) daily = true;
+    if (cal && daily) Run.circle(cal);
   }
 
   // 一張一張翻；翻完三張，底下的人才亮起來
   function turn(card) {
-    if (Number(card.dataset.i) >= 0 && !card.classList.contains("is-open")) {
-      card.classList.add("is-open");
-      card.disabled = true;
-      view.querySelector(".pen")?.remove();
-      turned += 1;
-      SoundFX.playCardFlip();
-      if (turned === 3) {
-        view.querySelector(".rd-ask").innerHTML = ASK;
-        view.querySelector(".rd-people").classList.remove("is-waiting");
-        view.querySelectorAll(".rd-person").forEach((el) => { el.disabled = false; });
-      }
-    }
+    if (card.classList.contains("is-open")) return;
+    card.classList.add("is-open");
+    card.disabled = true;
+    view.querySelector(".rd-card .pen")?.remove();
+    turned += 1;
+    SoundFX.playCardFlip();
+    if (turned < 3) return;
+    view.querySelector(".rd-ask").innerHTML = ASK;
+    view.querySelector(".rd-people").classList.remove("is-waiting");
+    view.querySelectorAll(".rd-person").forEach((el) => { el.disabled = false; });
   }
 
   function choose(id) {
-    if (extra === null) records[current] = id;
-    else extras[answerAt(extra)] = id;
+    solved[answerAt(index)] = id;
     save();
-    SoundFX.playStamp(id === answerAt(nowIndex()) ? "winner" : "honorable");
+    SoundFX.playStamp(id === answerAt(index) ? "winner" : "honorable");
     render();
-    paint();
-  }
-
-  // 只報牌和對錯，不寫案子，朋友才能玩
-  function shareText() {
-    const day = current;
-    const days = streak(day);
-    return [
-      `達爾文牌冊　每日解牌 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}`,
-      READINGS[indexOf(day)].cards.map(cardName).join("　"),
-      records[day] === answerOf(day) ? "◆ 我解對了" : "◇ 我解錯了",
-      ...(days > 1 ? [`連續 ${days} 天`] : []),
-      DarwinShareCard.SHARE_URL,
-    ].join("\n");
   }
 
   async function share(text, el) {
@@ -823,36 +790,31 @@ const Daily = (function () {
     }
   }
 
-  function nextTrial() {
-    offset = (offset + 1) % READINGS.length;
-    if (records[date()]) records = {}; // 玩完一輪，重頭再來
-    enter();
-  }
-
-  btn.addEventListener("click", () => {
-    SoundFX.playCardFlip();
-    enter();
-  });
   view.addEventListener("click", (e) => {
     const el = e.target.closest("button");
     if (!el || el.disabled) return;
     if (el.classList.contains("rd-card")) return turn(el);
     if (el.dataset.id) return choose(el.dataset.id);
+    if (el.dataset.act === "more") return next();
     SoundFX.playClick();
-    if (el.dataset.act === "home") renderHome(false);
-    else if (el.dataset.act === "share") share(shareText(), el);
-    else if (el.dataset.act === "next") nextTrial();
-    else if (el.dataset.act === "more") more();
-    else if (el.dataset.act === "play") startCase(answerAt(nowIndex()), "reversed");
+    if (el.dataset.act === "daily") {
+      daily = false;
+      Run.open();
+    } else if (el.dataset.act === "play") {
+      startCase(answerAt(index), "reversed");
+      Run.begin(null);
+    }
   });
 
   function wipe() {
-    records = {};
-    extras = {};
+    solved = {};
+    index = null;
+    turned = 0;
+    daily = false;
+    state.desk = "reading";
     localStorage.removeItem(DAILY_STORAGE_KEY);
-    localStorage.removeItem(EXTRA_STORAGE_KEY);
-    paint();
+    localStorage.removeItem(READING_STORAGE_KEY);
   }
 
-  return { available, enter, paint, render, shareOut: share, shareText, wipe };
+  return { enter, next, shareOut: share, wipe };
 })();

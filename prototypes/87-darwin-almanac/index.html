@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=55" />
+  <link rel="stylesheet" href="./style.css?v=56" />
 </head>
 <body>
   <div class="desk-bg">
@@ -103,7 +103,6 @@
 
       <!-- 1. 主頁：抽塔羅開局 -->
       <section class="view-section hidden" id="homeView">
-        <button class="daily-btn hidden" id="dailyBtn" type="button" aria-label="每日解牌"><span>解牌</span><b></b><i>已解</i></button>
         <button class="mini-shuffle-btn" id="reshuffleBtn" type="button"></button>
         <div class="draw-fan" id="drawFan">
           <!-- 由 game.js 動態渲染 3 張牌 -->
@@ -123,10 +122,10 @@
         </div>
       </section>
 
-      <!-- 1.2 每日解牌（daily.js） -->
+      <!-- 1.2 解牌＝主線（daily.js） -->
       <section class="view-section hidden" id="readingView"></section>
 
-      <!-- 1.3 三張牌一局的號外（three-run.js） -->
+      <!-- 1.3 每日解題的號外（three-run.js） -->
       <section class="view-section hidden" id="editionView"></section>
 
       <!-- 1.5 圖鑑頁：3×4 翻頁牌冊（不滾動） -->
@@ -244,7 +243,7 @@
   <script src="./woodcut-pentacles.js?v=2"></script>
   <script src="./woodcut-history.js?v=2"></script>
   <script src="./woodcut-major.js?v=7"></script>
-  <script src="./i18n.js?v=38"></script>
+  <script src="./i18n.js?v=39"></script>
   <script src="./i18n-extra.js?v=2"></script>
   <script src="./i18n-major-ext.js?v=9"></script>
   <script src="./i18n-wands.js?v=15"></script>
@@ -263,9 +262,9 @@
   <script src="./nine-history.js?v=5"></script>
   <script src="./nine-major.js?v=7"></script>
   <script src="./poster.js?v=2"></script>
-  <script src="./daily.js?v=11"></script>
-  <script src="./game.js?v=57"></script>
-  <script src="./deck-lore.js?v=9"></script>
-  <script src="./three-run.js?v=10"></script>
+  <script src="./daily.js?v=12"></script>
+  <script src="./game.js?v=58"></script>
+  <script src="./deck-lore.js?v=10"></script>
+  <script src="./three-run.js?v=11"></script>
 </body>
 </html>
