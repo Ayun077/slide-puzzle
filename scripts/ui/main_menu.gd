@@ -1911,15 +1911,13 @@ func show_main() -> void:
 	# 主題橫幅：屋外景色跟著主題與季節，今天的訪客站在門口
 	# 2026-12-01 主頁改版（開發者同意「玩家每次打開最想做的只有繼續玩和看看我的營地」）：
 	# 橫幅放大成營地入口（整張點下去進營地）、下面主線卡「繼續」，其他玩法縮成一排小格、底部只留 4 個圖示
-	var banner: Control
-	if home_scene():
-		banner = _build_home_scene(col)
-	else:
-		banner = forest.home_banner(380.0)
-		col.add_child(banner)
+	# 2026-12-25 開發者選定滿版：營地不裝在木框裡，整個上半頁就是營地
+	var banner := _build_home_scene(col)
+	_sky_text(head, CabinView.late_night() or String(SaveData.store.data["shop"].get("theme", "")) in CabinView.NIGHT_THEMES)
 	var fe: Control = adventure.festival_entry()
 	if fe:
 		col.add_child(fe)
+	var extra_row := fe != null  # 上面多一列（祭典或新手禮包）時，最下面那張卡放不下就不放（會被導覽列蓋住）
 	var cleared := Unlocks.cleared_count(SaveData.store)
 	if fe == null and Release.IAP and cleared >= 10 and Products.can_buy(SaveData.store, "starter") and not bool(SaveData.store.data["shop"].get("no_ads", false)):
 		var deal := Ui.button(tr("新手禮包 50% OFF・含移除廣告"), Vector2(0, 56), Color("#e57a44"))
@@ -1928,6 +1926,7 @@ func show_main() -> void:
 			StorePage.tab = "featured"
 			show_store())
 		col.add_child(deal)
+		extra_row = true
 	# 2026-11-26 主頁改版：原本 13 個入口一樣大、沒有主次 →
 	# ① 主線關卡是最大的主角（整排大卡，按下去直接開始下一關）② 每日挑戰、小木屋並排 ③ 其他功能縮成一排小圖示，
 	# 無限模式、森林探險、背包・市集、我的紀錄收進「更多玩法」④ 還沒解鎖的入口不顯示，只提示下一個
@@ -1977,11 +1976,11 @@ func show_main() -> void:
 	# 2026-12-08 開發者：「新玩家主頁下半 55% 全空」→ 中段放一張卡：還有沒開的功能就是「下一個目標」（圖示、還差幾關、
 	# 進度條、那個功能是什麼）；都開了就放今天訪客要什麼，點了進「今日委託」
 	var nx := Unlocks.next_locked(SaveData.store)
-	if not nx.is_empty() and home_scene() and fe != null:
-		pass  # 滿版場景＋祭典列時放不下，不要讓卡片被導覽列蓋住
+	if extra_row:
+		pass
 	elif not nx.is_empty():
 		col.add_child(_home_goal_card(nx, cleared))
-	elif fe == null and Unlocks.is_open(SaveData.store, "cabin") and not bool(Visitors.state(SaveData.store, SaveData.today())["claimed"]):  # 祭典期間上面多一列，放不下就不放
+	elif Unlocks.is_open(SaveData.store, "cabin") and not bool(Visitors.state(SaveData.store, SaveData.today())["claimed"]):
 		col.add_child(_home_request_card())
 	_show_tabs("home")
 	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
@@ -2010,16 +2009,19 @@ func show_main() -> void:
 	_quiet_home = false
 
 
-## 主頁滿版場景（2026-12-25 提案，預設關；網址 ?home=scene 或參數 --home=scene 打開）：
-## 營地不裝在木框小窗裡，整個上半頁就是營地，金幣、天氣、設定浮在天空上。
+## 主頁滿版場景（2026-12-25）：整個上半頁就是營地，金幣、天氣、設定浮在天空上
 const HOME_SCENE_H := 640.0
 var _home_scene: Control
 
 
-static func home_scene() -> bool:
-	if OS.has_feature("web"):
-		return "home=scene" in str(JavaScriptBridge.eval("location.search", true))
-	return "--home=scene" in OS.get_cmdline_user_args()
+## 天空上的字：白天深色字配淺色外框，晚上（和夜空主題）反過來
+func _sky_text(n: Node, dark: bool) -> void:
+	if n is Label:
+		n.add_theme_color_override("font_color", Color("#fff8e8") if dark else Ui.TEXT)
+		n.add_theme_color_override("font_outline_color", Color("#2a2140") if dark else Color("#fff8e8"))
+		n.add_theme_constant_override("outline_size", 8)
+	for c in n.get_children():
+		_sky_text(c, dark)
 
 
 ## 場景放在內容層後面，內容層留同樣高的空位；空位和容器都不攔點擊，點得到場景裡的小屋、植物、訪客
@@ -2333,7 +2335,7 @@ func _hero_card(n: int) -> Control:
 		_map_region = -1  # 2026-12-01 開發者：點主線關卡先到大陸地圖
 		show_map("a")
 	var btn := _half_card(HERO_BG, Ui.ACCENT, go)
-	btn.custom_minimum_size = Vector2(0, 230)
+	btn.custom_minimum_size = Vector2(0, 190)  # 滿版營地下面要放得下最下面那張卡（2026-12-25）
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var row: HBoxContainer = btn.get_child(0)
 	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
@@ -2478,11 +2480,6 @@ func _home_goal_card(nx: Array, cleared: int) -> Control:
 	bar.max_value = need
 	bar.value = cleared
 	v.add_child(bar)
-	var what := tr(String(spec[1])).split("\n")[0] if String(spec[1]) != "" else ""
-	if what != "":
-		var wl := Ui.label(what, 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(wl)
 	row.add_child(v)
 	return load("res://scripts/ui/page_deco.gd").paper(row)
 

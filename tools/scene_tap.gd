@@ -22,7 +22,7 @@ func _ready() -> void:
 				await get_tree().process_frame
 			menu.adventure.date_override = "2026-12-22"
 			match pg:
-				"main": menu.show_main()  # 加 --home=scene 測滿版場景（按鍵之外另外點小屋）
+				"main": menu.show_main()
 				"festival": menu.adventure.show_festival()
 				"modes": menu.show_challenges()
 				"records": menu._show_records()
@@ -48,7 +48,7 @@ func _ready() -> void:
 				if not hits.has(b):
 					bad += 1
 					print("點不到 ", pg, h, " ", b.get_global_rect(), " ", b.text)
-			if pg == "main" and menu.home_scene():  # 場景在內容層後面，確認點得到小屋
+			if pg == "main":  # 場景在內容層後面，確認點得到小屋
 				var view := _find_view(menu._home_scene)
 				var got := []
 				for c in view.camp_tapped.get_connections():

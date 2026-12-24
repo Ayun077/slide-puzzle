@@ -99,7 +99,13 @@ const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily"
 
 func _open(menu: Node, pg: String) -> void:
 	match pg:
-		"main": menu.show_main()
+		"main":  # --date=2026-12-28 換日期（看有沒有祭典列）、--theme=<代號> 換主頁主題
+			for a in OS.get_cmdline_user_args():
+				if a.begins_with("--date="):
+					menu.adventure.date_override = a.substr(7)
+				elif a.begins_with("--theme="):
+					SaveData.store.data["shop"]["theme"] = a.substr(8)
+			menu.show_main()
 		"cabin": menu.show_cabin()
 		"camp":
 			SaveData.store.data["growth_seen"] = (SaveData.store.data["cleared"]["a"] as Array).duplicate()  # 不跳「長出 N 樣」提示
