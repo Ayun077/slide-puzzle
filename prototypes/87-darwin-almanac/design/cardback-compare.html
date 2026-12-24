@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>牌背：四種做法</title>
+<style>
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#2a211a;color:#ede1c6;font-family:"Noto Serif TC",serif}
+nav{display:flex;justify-content:center;gap:4px 20px;padding:8px 12px;flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;background:none;color:inherit;font:700 16px/36px "Noto Serif TC",serif;cursor:pointer}
+nav button.on{border-color:#c33a24}
+iframe{flex:1;min-height:0;width:min(100%,430px);margin:0 auto;border:0;background:#0b0e18}
+</style>
+<nav><button data-v="0">現在的</button><button data-v="1">1 紙底紅日</button><button data-v="2">2 黑底紅日</button><button data-v="3">3 紅底菱格</button><button data-v="4">4 長腳的魚</button></nav>
+<iframe title="遊戲"></iframe>
+<script>
+const f=document.querySelector("iframe"),bs=[...document.querySelectorAll("nav button")];
+function go(v){
+  bs.forEach(b=>b.classList.toggle("on",b.dataset.v===String(v)));
+  history.replaceState(0,"","#"+v);
+  f.onload=()=>{const d=f.contentDocument;if(+v){d.documentElement.dataset.back=v;const s=d.createElement("script");s.src="./design/cardback-trial.js?"+Date.now();d.body.append(s)}else f.contentWindow.eval("renderHome(true)")};
+  f.src="../index.html?t="+Date.now();
+}
+bs.forEach(b=>b.onclick=()=>go(b.dataset.v));
+go(/^#[0-4]$/.test(location.hash)?location.hash.slice(1):4);
+</script></html>
