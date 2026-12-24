@@ -34,47 +34,17 @@ const TarotArt = (() => {
     </svg>`;
   }
 
-  function getCardBackSVG(roman = "I") {
-    // 生成 12 個星盤刻度
-    let ticks = "";
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI) / 6;
-      const x1 = (80 + Math.cos(a) * 43).toFixed(1);
-      const y1 = (100 + Math.sin(a) * 43).toFixed(1);
-      const x2 = (80 + Math.cos(a) * 49).toFixed(1);
-      const y2 = (100 + Math.sin(a) * 49).toFixed(1);
-      ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GOLD}" stroke-width="0.9"/>`;
-    }
-
-    return `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="6" y="6" width="148" height="188" rx="6" stroke="${GOLD_SOFT}" stroke-width="1.1"/>
-      <rect x="11" y="11" width="138" height="178" rx="4" stroke="${GOLD_FAINT}" stroke-width="0.7" stroke-dasharray="2 2"/>
-      <rect x="15" y="15" width="130" height="170" rx="3" stroke="${GOLD_SOFT}" stroke-width="0.9"/>
-      <!-- 四角菱紋與斜線 -->
-      <path d="M 15 30 L 30 15 M 15 24 L 24 15 M 145 30 L 130 15 M 145 24 L 136 15" stroke="${GOLD}" stroke-width="0.9"/>
-      <path d="M 15 170 L 30 185 M 15 176 L 24 185 M 145 170 L 130 185 M 145 176 L 136 185" stroke="${GOLD}" stroke-width="0.9"/>
-      <!-- 交錯幾何方框 -->
-      <rect x="44" y="64" width="72" height="72" stroke="${GOLD_FAINT}" stroke-width="0.8"/>
-      <rect x="44" y="64" width="72" height="72" transform="rotate(45 80 100)" stroke="${GOLD_FAINT}" stroke-width="0.8"/>
-      <!-- 天體星盤圓環與刻度 -->
-      <circle cx="80" cy="100" r="24" stroke="${GOLD}" stroke-width="1.1"/>
-      <g class="back-ring">
-        <circle cx="80" cy="100" r="50" stroke="${GOLD_SOFT}" stroke-width="1"/>
-        <circle cx="80" cy="100" r="42" stroke="${GOLD}" stroke-width="0.9" stroke-dasharray="1.5 3"/>
-        ${ticks}
-      </g>
-      <!-- 八角星芒 -->
-      <path d="M 80 42 L 85 95 L 138 100 L 85 105 L 80 158 L 75 105 L 22 100 L 75 95 Z" stroke="${GOLD}" stroke-width="1" fill="${GOLD_FILL}"/>
-      <path d="M 52 72 L 77 97 L 108 72 L 83 100 L 108 128 L 80 103 L 52 128 L 77 100 Z" stroke="${GOLD_SOFT}" stroke-width="0.8"/>
-      <circle cx="80" cy="100" r="10" fill="#0e1017" stroke="${GOLD}" stroke-width="1.3"/>
-      <!-- 上下新月與星點 -->
-      <path d="M 70 31 A 11 11 0 1 0 90 31 A 8.5 8.5 0 1 1 70 31 Z" fill="${GOLD}"/>
-      <path d="M 70 169 A 11 11 0 1 1 90 169 A 8.5 8.5 0 1 0 70 169 Z" fill="${GOLD}"/>
-      <circle cx="32" cy="52" r="1.4" fill="${GOLD}"/><circle cx="128" cy="52" r="1.4" fill="${GOLD}"/>
-      <circle cx="32" cy="148" r="1.4" fill="${GOLD}"/><circle cx="128" cy="148" r="1.4" fill="${GOLD}"/>
-      <text x="80" y="103.5" text-anchor="middle" fill="${GOLD}" font-family="Georgia, serif" font-size="9.5" font-weight="bold">${roman}</text>
-    </svg>`;
-  }
+  // 牌背：羅盤和上下兩個月亮，刻成版畫。轉 180 度要長得一樣，免得從牌背看出正逆位
+  const CARD_BACK = (() => {
+    const P = "#ede1c6", K = "#1b140e", R = "#a32c1b";
+    const at = (a, body) => `<g transform="rotate(${a} 80 100)">${body}</g>`;
+    const ray = (a, r, w) => at(a, `<path d="M80 ${100 - r}L${80 - w} 100H80Z" fill="${P}"/><path d="M80 ${100 - r}L${80 + w} 100H80Z" fill="${K}" stroke="${P}" stroke-width="2.4" stroke-linejoin="round"/>`);
+    const grain = Array.from({ length: 27 }, (_, i) => `<path d="M0 ${9 + i * 7}H160" stroke="#4b4032" stroke-width="1.8"/>`).join("");
+    const ticks = Array.from({ length: 24 }, (_, i) => `<path d="M80 49V${i % 2 ? 54 : 59}" stroke="${P}" stroke-width="3.4" transform="rotate(${i * 15} 80 100)"/>`).join("");
+    const moon = `<circle cx="80" cy="22" r="18" fill="${K}"/><path d="M64 14A17 17 0 1 0 96 14A15 13 0 0 1 64 14Z" fill="${P}"/>`;
+    return `<svg viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect x="-20" y="-60" width="200" height="320" fill="${K}"/>${grain}<circle cx="80" cy="100" r="58" fill="${K}"/><g class="back-ring"><circle cx="80" cy="100" r="53" fill="none" stroke="${P}" stroke-width="4.5"/>${ticks}</g>${[45, 135, 225, 315].map((a) => ray(a, 33, 8)).join("")}${[0, 90, 180, 270].map((a) => ray(a, 47, 11)).join("")}<circle cx="80" cy="100" r="11.5" fill="${R}" stroke="${P}" stroke-width="4"/>${moon}${at(180, moon)}</svg>`;
+  })();
+  const getCardBackSVG = () => CARD_BACK;
 
   const ART_MAP = {
     gas_station: () =>
@@ -866,7 +836,7 @@ const TarotArt = (() => {
     const own = wood && wood.renderCard(caseId);
     if (own) return own;
     const fn = ART_MAP[caseId];
-    if (!fn) return getCardBackSVG("?");
+    if (!fn) return getCardBackSVG();
     return wood ? wood.inkify(fn()) : fn();
   }
 
