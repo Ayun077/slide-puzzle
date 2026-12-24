@@ -773,6 +773,7 @@ const Reading = (function () {
         <div class="rd-foot">${dailyHtml()}</div>`;
     }
     view.innerHTML = `<div class="rd-cards ${chosen ? "is-solved" : ""}">${cards}</div>${below}`;
+    WoodcutArt.settle(view);
     view.scrollTop = 0;
     const cal = view.querySelector(".rd-daily");
     if (cal && Run.learn("daily")) daily = true;

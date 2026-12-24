@@ -25,7 +25,7 @@
   function skyHatch(top = 8, bottom = 112) {
     let s = "";
     if (kit.tall) {
-      for (let y = SKY; y < Math.min(top, 8); y += 5) s += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${INK}" stroke-width="${(1.5 + (1.3 * (8 - y)) / 228).toFixed(2)}"/>`;
+      for (let y = top - 5; y > SKY - 5; y -= 5) s += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${INK}" stroke-width="${(1.5 + (1.3 * (8 - y)) / 228).toFixed(2)}"/>`;
       s += "<!--sun-->";
       s += kit.tall % 2 ? bigCloud(210, -118, 1.1) + bigCloud(-10, -168, 1.4) : bigCloud(20, -122, 1.2) + bigCloud(236, -172, 1.3);
     }
@@ -35,8 +35,8 @@
     return s;
   }
   const bigCloud = (x, y, k) =>
-    move("drift", at(x, y, k, `<path d="M0 0 C-4 -12 10 -18 20 -13 C26 -28 50 -28 56 -15 C66 -24 86 -18 86 -7 C96 -8 102 -2 100 4 L4 4 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.2"/>` +
-      line([[18, -4], [44, -4]], 1.2) + line([[54, -8], [78, -8]], 1.2) + line([[30, -14], [46, -16]], 1.2)), x, y);
+    `<g class="wc-cloud">${move("drift", at(x, y, k, `<path d="M0 0 C-4 -12 10 -18 20 -13 C26 -28 50 -28 56 -15 C66 -24 86 -18 86 -7 C96 -8 102 -2 100 4 L4 4 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.2"/>` +
+      line([[18, -4], [44, -4]], 1.2) + line([[54, -8], [78, -8]], 1.2) + line([[30, -14], [46, -16]], 1.2)), x, y)}</g>`;
   function plankWall(top = 8, bottom = G) {
     if (kit.tall && top === 8) top = SKY;
     let s = `<rect x="8" y="${top}" width="${W - 16}" height="${bottom - top}" fill="${PAPER}"/>`;
@@ -284,6 +284,7 @@
     "s07_airbag_seat:end": () =>
       plankWall() + `<rect x="8" y="8" width="${W - 16}" height="20" fill="${INK}"/>` + line([[14, 23], [W - 14, 23]], 1.2, PAPER) +
       burst(220, 26, 34, 21, 12, PAPER, 0.26) + `<rect x="0" y="0" width="${W}" height="8" fill="${PAPER}"/>` +
+      (kit.tall ? [...Array(22)].map((_, i) => `<line x1="${14 + i * 16}" y1="0" x2="${14 + i * 16}" y2="8" stroke="${INK}" stroke-width="1.1"/>`).join("") : "") +
       line([[220, 10], [220, 36]], 10) + line([[220, 36], [206, 50], [198, 68]], 8) + line([[220, 36], [233, 52], [246, 64]], 8) +
       line([[198, 68], [190, 68]], 6) + line([[246, 64], [252, 70]], 6) +
       line([[176, 48], [176, 72]], 1.8) + line([[220, 56], [220, 76]], 1.8) + line([[266, 48], [266, 72]], 1.8) +
@@ -404,7 +405,18 @@
     // 原圖沒有太陽的戶外場景，天空拉高後補一顆，免得上半部空白
     if (!kit.hasSun) inner = inner.replace("<!--sun-->", sun(SUN_X[caseId] || 280, 2, 18));
     kit.tall = 0;
-    return `<svg viewBox="8 ${SKY} ${W - 16} ${H - 8 - SKY}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice" role="img"><rect x="0" y="${SKY}" width="${W}" height="${H - SKY}" fill="${PAPER}"/>${inner}</svg>`;
+    return `<svg viewBox="9 ${SKY} ${W - 18} ${H - 9 - SKY}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice" role="img"><rect x="0" y="${SKY}" width="${W}" height="${H - SKY}" fill="${PAPER}"/>${inner}</svg>`;
+  }
+  // 畫面矮的時候天空會被裁掉；雲只剩一截底邊會像一條畫壞的黑線，裁掉超過三分之一就整朵不畫
+  const cloudWatch = new ResizeObserver((entries) => entries.forEach(({ target }) => {
+    const top = target.getBoundingClientRect().top;
+    target.querySelectorAll(".wc-cloud").forEach((c) => {
+      const r = c.getBoundingClientRect();
+      c.style.visibility = top - r.top > r.height / 3 ? "hidden" : "";
+    });
+  }));
+  function settle(root) {
+    root.querySelectorAll("svg").forEach((svg) => { if (svg.querySelector(".wc-cloud")) cloudWatch.observe(svg); });
   }
   function has(caseId, nodeId) {
     return Boolean(SCENES[`${caseId}:${nodeId}`]);
@@ -417,5 +429,5 @@
   }
   const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, shrink, stars, cardHatch, cardGround, POSES };
 
-  global.WoodcutArt = { render, has, renderCard, inkify, register, kit };
+  global.WoodcutArt = { render, settle, has, renderCard, inkify, register, kit };
 })(window);

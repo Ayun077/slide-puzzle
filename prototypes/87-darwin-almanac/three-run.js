@@ -321,6 +321,7 @@ const Run = (function () {
         <button type="button" class="deck-btn" data-act="again">${deckHtml("回去解牌")}</button>
         <button type="button" class="ed-clip" data-act="share"><b>分享</b></button>
       </div>`;
+    WoodcutArt.settle(view);
     view.scrollTop = 0;
     switchView("edition");
   }
