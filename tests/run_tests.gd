@@ -99,6 +99,7 @@ func _init() -> void:
 	_run("自訂排行榜名字：字的規則、伺服器清單一致、顯示", _test_player_name)
 	_run("新手見面禮：前三個不同的日子各一份", _test_welcome_gift)
 	_run("數據紀錄：事件格式、離線排隊、和資料表一致", _test_analytics)
+	_run("回饋單：內容、離線排隊、每種語言都有翻", _test_feedback)
 	_run("新功能說明卡節奏：一次一張、隔 2 關、其他亮紅點", _test_guide_pace)
 	_run("營地長東西、主線難度帶", _test_camp_growth_and_band)
 	_run("營地採收、地標、入口收進營地", _test_camp_harvest_landmarks)
@@ -3378,6 +3379,37 @@ func _test_analytics() -> void:
 	for col in e:
 		ok = ok and (col + ",") in sql.substr(sql.find("grant insert"), 120) or col == "client_at"
 	check(ok and "with check (user_id = auth.uid())" in sql, "events.sql 的種類、欄位和遊戲送的一樣，只能新增自己的")
+
+
+## 2026-12-25 寫信給木匠（回饋單）：伺服器規則在 prototypes/83-pinball-mint/supabase/feedback.sql，那邊另有測試
+func _test_feedback() -> void:
+	var F = load("res://scripts/core/feedback.gd")
+	var r: Dictionary = F.make("zh", "1.1.0", 12, {"好玩嗎": "很好玩"}, "  " + "字".repeat(80), " ")
+	check(r["p_game"] == "camp" and String(r["p_stuck"]).length() == 60 and r["p_wish"] == "" and r["p_progress"] == "過了 12 關", "字數裁到伺服器收得下，前後空白拿掉")
+	var re := RegEx.create_from_string("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+	check(re.search(r["p_id"]) != null and F.uuid() != F.uuid(), "每張編號不同、格式正確")
+	var path := "user://test_feedback_queue.json"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	F.add(r, path)
+	check(F.has(r["p_id"], path) and JSON.stringify(F.queue(path)[0]) == JSON.stringify(r), "寄不出去時留在手機，讀回來一樣")
+	for i in F.MAX_QUEUE + 5:
+		F.add(F.make("zh", "1", i, {}, "", ""), path)
+	check(F.queue(path).size() == F.MAX_QUEUE and not F.has(r["p_id"], path), "最多留 %d 張，舊的先丟" % F.MAX_QUEUE)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{壞掉")
+	f.close()
+	check(F.queue(path).is_empty(), "檔案壞掉當作沒有")
+	DirAccess.remove_absolute(path)
+	check(F.settled({"ok": true, "code": 200, "data": "ok"}) and F.settled({"ok": false, "code": 400, "data": null}), "收到了、內容不合規定：不留")
+	check(not F.settled({"ok": true, "code": 200, "data": "busy"}) and not F.settled({"ok": false, "code": 404, "data": {}}) and not F.settled({"ok": false, "code": 0, "data": null}), "太忙、還沒建表、斷線：留著")
+	var words: Array = F.FILL.duplicate()
+	for q in F.ASK:
+		words.append(q[1])
+		words.append_array(q[2])
+	for lang in ["en", "ja", "es", "cn", "ko"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
+		check(words.all(func(w: String) -> bool: return d.has(w)), "%s：題目和選項都有翻" % lang)
 
 
 ## 2026-11-28 新手見面禮

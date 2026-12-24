@@ -92,7 +92,7 @@ func _use_long_locale() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "expedition_dish", "expedition_feast", "exp_way", "exp_boss", "exp_top", "exp_last", "exp_chest", "exp_shop", "exp_event", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
+	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "feedback_1", "feedback_2", "feedback_3", "feedback_4", "feedback_sent", "feedback_kept", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "expedition_dish", "expedition_feast", "exp_way", "exp_boss", "exp_top", "exp_last", "exp_chest", "exp_shop", "exp_event", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
 	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music",
 	"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect"]
 
@@ -182,6 +182,13 @@ func _open(menu: Node, pg: String) -> void:
 			menu.forest._ctab = "hand"
 			menu.forest.show_character()
 		"settings": menu.show_settings()
+		"feedback_1", "feedback_2", "feedback_3", "feedback_4", "feedback_sent", "feedback_kept":  # 寫信給木匠（2026-12-25）：只擺畫面，不會真的寄
+			var FP = load("res://scripts/ui/feedback_page.gd")
+			FP._step = clampi(int(pg.right(1)) - 1, 0, 3)
+			FP._picks = [2, 1, -1]
+			FP.open(menu)
+			if pg in ["feedback_sent", "feedback_kept"]:
+				menu._content.get_child(-1)._done(pg == "feedback_sent")
 		"settings_lang":
 			menu.show_settings()
 			menu._pick_lang()

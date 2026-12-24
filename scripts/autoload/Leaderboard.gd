@@ -21,6 +21,7 @@ func _ready() -> void:
 	if OnlineConfig.ready():
 		client = SupabaseLeaderboard.SupabaseClient.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
 	_setup(true)
+	load("res://scripts/core/feedback.gd").flush.call_deferred(self)  # 上次沒寄出去的回饋單
 
 
 ## 2026-12-09 上架前：玩家可以關掉「線上排行與匿名統計」（存檔 online_off）；關掉時什麼都不上傳，排行只顯示自己的紀錄
