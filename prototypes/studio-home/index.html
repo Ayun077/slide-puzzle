@@ -63,7 +63,8 @@ h1 { font-weight: 900; font-size: clamp(44px, min(6vw, 9.5svh), 76px); line-heig
 .load { display: grid; gap: .5em; justify-items: center; width: 76%; }
 .bar { width: 100%; height: .55em; padding: .1em; border: .09em solid var(--paper); border-radius: .3em; }
 .bar::before { content: ""; display: block; width: 90%; height: 100%; border-radius: .12em; background: var(--paper); }
-.board a.on { outline: 4px solid var(--ink); outline-offset: 3px; }
+.board a { text-decoration: none; }
+.board a.pick .icon { outline: 4px solid var(--ink); outline-offset: 3px; }
 .tile { position: absolute; right: 0; bottom: 0; border: 0; padding: 0; background: var(--red); cursor: grab; touch-action: none; transform: translate(var(--x, 19%), var(--y, 21%)) rotate(var(--r, 15deg)); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .tile.held { cursor: grabbing; transition: none; }
 /* 沒人碰時偶爾抖一下，像在等人推 */
@@ -112,17 +113,18 @@ h1 { font-weight: 900; font-size: clamp(44px, min(6vw, 9.5svh), 76px); line-heig
 .slime { transform-origin: 222px 252px; animation: jump 5.9s ease-out infinite; }
 @keyframes jump { 0%, 40%, 62%, 100% { transform: none; } 43% { transform: scale(1.06, .92); } 48% { transform: translate(5px, -16px) scale(.96, 1.05); } 54% { transform: translate(5px, 0) scale(1.07, .92); } }
 
-/* 目錄：滑到方塊或那一行時，整行變成跟格子一樣的墨色塊，並露出「開始玩」 */
-.list { align-self: start; margin-top: clamp(8px, 2.5svh, 20px); }
-.row { position: relative; display: block; margin: 0 -18px; padding: clamp(4px, 1svh, 8px) 18px; border-radius: 13px; text-decoration: none; }
-.row::before { content: ""; position: absolute; top: -1px; left: 18px; right: 18px; height: 2px; background: var(--slot); }
-.row h2 { font-weight: 900; font-size: clamp(22px, 3.5svh, 28px); line-height: 1.2; }
-.row p { max-width: none; font-size: clamp(15px, 2.25svh, 18px); line-height: 1.4; }
-.go { position: absolute; top: clamp(5px, 1.2svh, 10px); right: 18px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; white-space: nowrap; visibility: hidden; }
+/* 舞台：一次介紹一款，滑到（手機是點）哪個圖示就換哪款 */
+.list { align-self: start; position: relative; height: var(--stage); margin-top: clamp(8px, 2.5svh, 20px); }
+:root { --stage: 47svh; --shot: calc(var(--stage) * .5625); }
+.row { position: absolute; inset: 0; display: none; text-decoration: none; }
+.row.pick { display: block; }
+.row h2 { margin-top: 4svh; max-width: calc(100% - var(--shot) - 20px); font-weight: 900; font-size: clamp(30px, 6svh, 48px); line-height: 1.15; }
+:where(:root[lang="en"], :root[lang="ja"]) .row h2 { font-size: clamp(24px, 4.8svh, 38px); }
+.row p { margin-top: 10px; max-width: calc(100% - var(--shot) - 28px); font-size: clamp(16px, 2.6svh, 20px); line-height: 1.5; }
+.go { position: absolute; left: 0; bottom: 4svh; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 20px; border-radius: 13px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 700; white-space: nowrap; }
+.row:hover .go { text-decoration: underline; text-underline-offset: 5px; }
 .go svg { width: 24px; }
-.row.on { background: var(--ink); color: var(--paper); }
-.row.on .go { visibility: visible; }
-.row.on::before, .row.on + .row::before { visibility: hidden; }
+.shot { position: absolute; right: 0; top: 0; width: var(--shot); height: 100%; object-fit: cover; border-radius: 13px; }
 
 .lang { position: absolute; top: 20px; right: max(20px, calc((100% - 1080px) / 2)); z-index: 2; border: 2px solid var(--ink); border-radius: 999px; }
 .lang select { display: block; appearance: none; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: none; border: 0; border-radius: 999px; padding: 0 38px 0 16px; min-height: 44px; cursor: pointer; }
@@ -151,11 +153,29 @@ footer a { padding: 10px 0; }
   .board a .icon { height: var(--s); }
   .nm { display: block; margin: 4px -6px 0; word-break: keep-all; font-size: 15px; font-weight: 700; line-height: 1.25; }
   .list, .full, .pvt { display: none; }
+  .board a.pick .icon { outline: 0; }
   footer { position: relative; flex-wrap: nowrap; justify-content: space-between; gap: 12px; padding: 0; }
   footer span:first-child { margin: 0; }
   .pv { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .plinks { display: none; position: absolute; right: 0; bottom: 100%; z-index: 3; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 13px; background: var(--paper); }
   .plinks.open { display: grid; }
+}
+/* 手機直拿：上面舞台、下面縮小的九宮格。點圖示換一款，按「開始玩」才進遊戲 */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 600px) {
+  :root { --stage: 35svh; }
+  main { justify-content: flex-start; gap: 0; padding: 12px 0 4px; }
+  h1 { width: auto; white-space: nowrap; font-size: min(10.4vw, 6.2svh); line-height: 1.2; }
+  .alias { margin: 0; font-size: 16px; line-height: 1.3; }
+  .say { font-size: 15px; line-height: 1.5; }
+  .lang { top: 12px; }
+  .list { display: block; order: 2; width: 100%; margin: 1.6svh 0; }
+  .row h2 { margin-top: 0; max-width: calc(100% - var(--shot) - 12px); font-size: clamp(24px, 7.4vw, 34px); word-break: keep-all; }
+  .row p { margin-top: 5px; max-width: calc(100% - var(--shot) - 14px); font-size: clamp(15px, 2.5svh, 18px); line-height: 1.4; }
+  .go { bottom: 0; padding: 6px 18px; }
+  .board, :root:not([lang="zh-Hant"]) .board { --s: min(10.8svh, 23vw); order: 3; margin: 0 auto auto; gap: 1.3svh 14px; }
+  .board a { height: var(--s); }
+  .board a.pick .icon { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .nm { display: none; }
 }
 /* 手機橫拿（或很矮的視窗）：左邊標題、語言、頁尾，右邊九宮格 */
 @media (max-height: 599px) and (orientation: landscape) {
@@ -192,11 +212,11 @@ footer a { padding: 10px 0; }
     <p class="say" id="say" aria-live="polite" data-i18n="say">總覺得遊戲還差一點。</p>
   </header>
   <div class="board" id="board">
-    <a href="https://nearmiss-studio.github.io/block-camp/" tabindex="-1" aria-hidden="true"><span class="icon camp"><img src="img/camp.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><image class="fox" href="img/camp-fox.webp" x="88" y="38" width="156" height="106"/></svg></span><span class="nm" data-i18n="campName">方塊露營</span></a>
-    <a href="https://nearmiss-studio.github.io/shimenawa/" tabindex="-1" aria-hidden="true"><span class="icon cat"><svg viewBox="0 0 336 336"><path fill="#f0c24a" d="M30 140h85v65H30zM175 120h95v65h-95z"/><g class="pupil"><ellipse cx="77" cy="169" rx="8.5" ry="16.5" transform="rotate(-4 77 169)"/><ellipse cx="227" cy="149" rx="8.5" ry="18" transform="rotate(-6 227 149)"/></g></svg><img src="img/kekkai.webp?v=3" alt="" width="336" height="336"></span><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
-    <a href="https://nearmiss-studio.github.io/showa-parlor/" tabindex="-1" aria-hidden="true"><span class="icon pin"><img src="img/showa.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><clipPath id="wh"><circle cx="168" cy="162" r="39"/></clipPath><g class="wheel"><image href="img/showa.webp?v=2" width="336" height="336" clip-path="url(#wh)"/></g><circle class="nail n1" cx="219.0" cy="127.0" r="2.8"/><circle class="nail n2" cx="180.2" cy="106.7" r="2.8"/><circle class="nail n3" cx="226.4" cy="174.8" r="2.8"/><circle class="nail n4" cx="206.0" cy="220.9" r="2.8"/><circle class="ball" cx="221" cy="100" r="7.3" fill="#d2a54b" stroke="#1a1816" stroke-width="1.8"/></svg></span><span class="nm" data-i18n="showaName">昭和遊技場</span></a>
-    <a href="https://nearmiss-studio.github.io/monster-claims/" tabindex="-1" aria-hidden="true"><span class="icon claim"><img src="img/monster.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><g transform="translate(54.2 100.1) scale(1.65)" stroke="#241c15" stroke-width="3.2" stroke-linejoin="round"><path class="gum" stroke="none" fill="#241c15" d="M21 22h58v18H21z"/><path fill="#cfa34f" d="M20 44h60q4 0 4 4v36q0 4-4 4H20q-4 0-4-4V48q0-4 4-4z"/><path d="M16 56h68" stroke-width="3"/><path fill="#d45263" stroke-width="2.6" d="M40 40q10 17 20 0"/><rect x="44" y="48" width="12" height="14" rx="2" fill="#f2cf5b" stroke-width="2.8"/><g class="top"><path fill="#faf4e4" stroke-width="2.8" d="M22 40l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6"/><path fill="#e0be72" d="M18 40l4-24q28-10 56 0l4 24z"/><g fill="#faf4e4" stroke-width="3"><circle cx="36" cy="29" r="6"/><circle cx="64" cy="29" r="6"/></g><g fill="#241c15" stroke="none"><circle cx="36" cy="30" r="2.6"/><circle cx="64" cy="30" r="2.6"/></g></g></g><g class="slime"><g transform="translate(158 133.2) scale(1.288)" stroke="#241c15" stroke-width="3.6"><path fill="#63a877" d="M50 14C66 30 86 46 86 66 86 84 70 92 50 92 30 92 14 84 14 66 14 46 34 30 50 14z"/><path d="M30 58q-4-12 6-22" fill="none" stroke="#faf4e4" stroke-width="4.5" stroke-linecap="round" opacity=".82"/><g stroke="none" fill="#e07a7a" opacity=".62"><ellipse cx="28" cy="72" rx="5.5" ry="3.2"/><ellipse cx="72" cy="72" rx="5.5" ry="3.2"/></g><g fill="#faf4e4" stroke-width="3.2"><circle cx="38" cy="62" r="6.8"/><circle cx="62" cy="62" r="6.8"/></g><g fill="#241c15" stroke="none"><circle cx="38" cy="62" r="2.1"/><circle cx="62" cy="62" r="2.1"/><ellipse cx="50" cy="75" rx="4.4" ry="5.6"/></g></g></g></svg></span><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
-    <a href="https://nearmiss-studio.github.io/darwin-codex/" tabindex="-1" aria-hidden="true"><span class="icon dar"><svg viewBox="0 0 336 336"><path fill="#efe4c8" d="M120 160h160v32H120z"/><g class="pupil" fill="#1b140d"><circle cx="158.8" cy="175" r="7.6"/><circle cx="252" cy="174.4" r="7.4"/></g><path class="lid" fill="#efe4c8" stroke="#1b140d" stroke-width="3" d="M118 140h164v41H118z"/></svg><img src="img/darwin.webp?v=2" alt="" width="336" height="336"></span><span class="nm" data-i18n="darwinName">達爾文牌冊</span></a>
+    <a href="https://nearmiss-studio.github.io/block-camp/" aria-label="方塊露營" data-i18n-label="campName"><span class="icon camp"><img src="img/camp.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><image class="fox" href="img/camp-fox.webp" x="88" y="38" width="156" height="106"/></svg></span><span class="nm" data-i18n="campName">方塊露營</span></a>
+    <a href="https://nearmiss-studio.github.io/shimenawa/" aria-label="百鬼注連" data-i18n-label="kekkaiName"><span class="icon cat"><svg viewBox="0 0 336 336"><path fill="#f0c24a" d="M30 140h85v65H30zM175 120h95v65h-95z"/><g class="pupil"><ellipse cx="77" cy="169" rx="8.5" ry="16.5" transform="rotate(-4 77 169)"/><ellipse cx="227" cy="149" rx="8.5" ry="18" transform="rotate(-6 227 149)"/></g></svg><img src="img/kekkai.webp?v=3" alt="" width="336" height="336"></span><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
+    <a href="https://nearmiss-studio.github.io/showa-parlor/" aria-label="昭和遊技場" data-i18n-label="showaName"><span class="icon pin"><img src="img/showa.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><clipPath id="wh"><circle cx="168" cy="162" r="39"/></clipPath><g class="wheel"><image href="img/showa.webp?v=2" width="336" height="336" clip-path="url(#wh)"/></g><circle class="nail n1" cx="219.0" cy="127.0" r="2.8"/><circle class="nail n2" cx="180.2" cy="106.7" r="2.8"/><circle class="nail n3" cx="226.4" cy="174.8" r="2.8"/><circle class="nail n4" cx="206.0" cy="220.9" r="2.8"/><circle class="ball" cx="221" cy="100" r="7.3" fill="#d2a54b" stroke="#1a1816" stroke-width="1.8"/></svg></span><span class="nm" data-i18n="showaName">昭和遊技場</span></a>
+    <a href="https://nearmiss-studio.github.io/monster-claims/" aria-label="魔物保險公司" data-i18n-label="monsterName"><span class="icon claim"><img src="img/monster.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><g transform="translate(54.2 100.1) scale(1.65)" stroke="#241c15" stroke-width="3.2" stroke-linejoin="round"><path class="gum" stroke="none" fill="#241c15" d="M21 22h58v18H21z"/><path fill="#cfa34f" d="M20 44h60q4 0 4 4v36q0 4-4 4H20q-4 0-4-4V48q0-4 4-4z"/><path d="M16 56h68" stroke-width="3"/><path fill="#d45263" stroke-width="2.6" d="M40 40q10 17 20 0"/><rect x="44" y="48" width="12" height="14" rx="2" fill="#f2cf5b" stroke-width="2.8"/><g class="top"><path fill="#faf4e4" stroke-width="2.8" d="M22 40l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6"/><path fill="#e0be72" d="M18 40l4-24q28-10 56 0l4 24z"/><g fill="#faf4e4" stroke-width="3"><circle cx="36" cy="29" r="6"/><circle cx="64" cy="29" r="6"/></g><g fill="#241c15" stroke="none"><circle cx="36" cy="30" r="2.6"/><circle cx="64" cy="30" r="2.6"/></g></g></g><g class="slime"><g transform="translate(158 133.2) scale(1.288)" stroke="#241c15" stroke-width="3.6"><path fill="#63a877" d="M50 14C66 30 86 46 86 66 86 84 70 92 50 92 30 92 14 84 14 66 14 46 34 30 50 14z"/><path d="M30 58q-4-12 6-22" fill="none" stroke="#faf4e4" stroke-width="4.5" stroke-linecap="round" opacity=".82"/><g stroke="none" fill="#e07a7a" opacity=".62"><ellipse cx="28" cy="72" rx="5.5" ry="3.2"/><ellipse cx="72" cy="72" rx="5.5" ry="3.2"/></g><g fill="#faf4e4" stroke-width="3.2"><circle cx="38" cy="62" r="6.8"/><circle cx="62" cy="62" r="6.8"/></g><g fill="#241c15" stroke="none"><circle cx="38" cy="62" r="2.1"/><circle cx="62" cy="62" r="2.1"/><ellipse cx="50" cy="75" rx="4.4" ry="5.6"/></g></g></g></svg></span><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
+    <a href="https://nearmiss-studio.github.io/darwin-codex/" aria-label="達爾文牌冊" data-i18n-label="darwinName"><span class="icon dar"><svg viewBox="0 0 336 336"><path fill="#efe4c8" d="M120 160h160v32H120z"/><g class="pupil" fill="#1b140d"><circle cx="158.8" cy="175" r="7.6"/><circle cx="252" cy="174.4" r="7.4"/></g><path class="lid" fill="#efe4c8" stroke="#1b140d" stroke-width="3" d="M118 140h164v41H118z"/></svg><img src="img/darwin.webp?v=2" alt="" width="336" height="336"></span><span class="nm" data-i18n="darwinName">達爾文牌冊</span></a>
     <button class="toy eyes" id="eyes" type="button" aria-label="偷看的眼睛" data-i18n-label="eyes"><svg viewBox="0 0 100 40" aria-hidden="true"><g class="open" fill="#f5eddf"><path d="M2 20Q21-6 42 20 21 44 2 20Z"/><path d="M58 20Q79-6 98 20 79 44 58 20Z"/><g id="pupils" fill="#1f2a37"><ellipse cx="22" cy="20" rx="5" ry="10"/><ellipse cx="78" cy="20" rx="5" ry="10"/></g></g><g class="lid" fill="none" stroke="#f5eddf" stroke-width="5" stroke-linecap="round"><path d="M4 18Q22 32 40 18M60 18Q78 32 96 18"/></g></svg></button>
     <button class="toy" id="slots" type="button" aria-label="拉霸" data-i18n-label="slots"><span class="reels" aria-hidden="true"><b>7</b><b>7</b><b>6</b></span></button>
     <button class="toy" id="load" type="button" aria-label="進度 99%" data-i18n-label="load"><span class="load" aria-hidden="true"><span id="pct">99%</span><span class="bar"></span></span></button>
@@ -204,30 +224,35 @@ footer a { padding: 10px 0; }
     <button class="tile" id="tile" type="button" aria-label="把紅方塊放回去" data-i18n-label="tile"></button>
   </div>
   <nav class="list">
-    <a class="row" href="https://nearmiss-studio.github.io/block-camp/">
+    <a class="row pick" href="https://nearmiss-studio.github.io/block-camp/">
       <h2 id="block-camp" data-i18n="campName">方塊露營</h2>
       <p data-i18n="camp">點方塊，拆出藏在底下的像素畫。</p>
       <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+      <img class="shot" src="img/camp-1.webp" alt="" loading="lazy">
     </a>
     <a class="row" href="https://nearmiss-studio.github.io/shimenawa/">
       <h2 id="shimenawa" data-i18n="kekkaiName">百鬼注連</h2>
       <p data-i18n="kekkai">跟墨丸一起邊玩數迴邊抓妖怪。</p>
       <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+      <img class="shot" src="img/kekkai-1.webp" alt="" loading="lazy">
     </a>
     <a class="row" href="https://nearmiss-studio.github.io/showa-parlor/">
       <h2 id="showa-parlor" data-i18n="showaName">昭和遊技場</h2>
       <p data-i18n="showa">改裝彈珠台，還清每一波帳單。</p>
       <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+      <img class="shot" src="img/showa-1.webp" alt="" loading="lazy">
     </a>
     <a class="row" href="https://nearmiss-studio.github.io/monster-claims/">
       <h2 id="monster-claims" data-i18n="monsterName">魔物保險公司</h2>
       <p data-i18n="monster">在保險公司上班，客戶全是魔物。</p>
       <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+      <img class="shot" src="img/monster-1.webp" alt="" loading="lazy">
     </a>
     <a class="row" href="https://nearmiss-studio.github.io/darwin-codex/">
       <h2 id="darwin-codex" data-i18n="darwinName">達爾文牌冊</h2>
       <p data-i18n="darwin">達爾文發現一副塔羅不只一張愚者……</p>
       <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+      <img class="shot" src="img/darwin-1.webp?v=2" alt="" loading="lazy">
     </a>
   </nav>
 </main>
@@ -369,13 +394,6 @@ footer a { padding: 10px 0; }
   tile.addEventListener('pointercancel', drop);
   tile.addEventListener('click', () => { if (!moved) miss(); moved = false; });
 
-  // 手機沒有目錄，方塊就是連結；電腦版方塊只是目錄的分身，讀螢幕軟體略過
-  const phone = matchMedia('(max-width: 760px), (max-height: 599px) and (orientation: landscape)');
-  const role = () => document.querySelectorAll('.board a').forEach(a => {
-    if (phone.matches) { a.removeAttribute('tabindex'); a.removeAttribute('aria-hidden'); }
-    else { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
-  });
-  role(); phone.addEventListener('change', role);
   // 手機頁尾：隱私權政策點開才列出三款
   const pv = document.getElementById('pv'), plinks = document.getElementById('plinks');
   document.addEventListener('click', e => {
@@ -422,16 +440,19 @@ footer a { padding: 10px 0; }
     say.textContent = T(at === 3 ? 'undone' : 'loading');
   });
 
-  // 方塊和目錄互相對應：滑到或用鍵盤停在其中一個，兩邊一起變。觸控不觸發，免得留下殘影
+  // 舞台：滑到、鍵盤停在、或點到哪個圖示就換哪款；已經選著的再點一次就進遊戲
   const rows = document.querySelectorAll('.row'), cells = document.querySelectorAll('.board a');
-  const mark = i => [rows, cells].forEach(l => l.forEach((el, k) => el.classList.toggle('on', k === i)));
-  [rows, cells].forEach(l => l.forEach((el, i) => {
-    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mark(i); });
-    el.addEventListener('pointerleave', () => mark(-1));
-    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) mark(i); });
-    el.addEventListener('blur', () => mark(-1));
-  }));
-  addEventListener('pageshow', () => mark(-1));
+  const stage = i => [rows, cells].forEach(l => l.forEach((el, k) => el.classList.toggle('pick', k === i)));
+  // 手機橫拿沒有舞台，圖示直接是連結
+  const flat = matchMedia('(max-height: 599px) and (orientation: landscape)');
+  cells.forEach((el, i) => {
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') stage(i); });
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) stage(i); });
+    el.addEventListener('click', e => { if (!flat.matches && !el.classList.contains('pick')) { e.preventDefault(); stage(i); } });
+  });
+  stage(0);
+  // 其他四張遊戲畫面等首頁載完再抓，切換時才不會閃
+  addEventListener('load', () => document.querySelectorAll('.shot').forEach(el => { el.loading = 'eager'; }));
 
   // 遊戲圖示捲進畫面時歪一下再擺正，每個只演一次
   if ('IntersectionObserver' in window) {
