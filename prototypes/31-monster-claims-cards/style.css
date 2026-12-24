@@ -667,7 +667,7 @@ html[lang="en"] .form-head, html[lang="ko"] .form-head { letter-spacing: .3px; }
 
 .stamp {
   position: absolute; left: var(--sx, auto); right: var(--sx-r, 16px); top: var(--sy, 96px);
-  padding: 4px 11px; font-size: 22px; font-weight: 900; letter-spacing: 3px;
+  padding: 4px 11px; font-size: 22px; font-weight: 900; letter-spacing: 3px; white-space: nowrap;
   border: 3px double currentColor; border-radius: 4px; color: var(--bad);
   transform: translate(var(--stx, 0), var(--sty, 0)) rotate(var(--srot, -13deg)) scale(2.4);
   opacity: 0; pointer-events: none; mix-blend-mode: multiply; z-index: 7;
