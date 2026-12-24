@@ -395,12 +395,15 @@ function deckHtml(text) {
   return `<i>${TarotArt.getCardBackSVG()}</i>`.repeat(3) + `<b>${text}</b>`;
 }
 
-// 結局頁最大的那顆：猜當年沒全中就是「再猜一次」，「再解一題」讓到左下角；其他時候對調。每日解題一張只能猜一次，不給重猜
+// 結局頁最大的那顆：猜當年沒全中就是「再猜一次」（正位沒活下來是「再走一次」），「再解一題」讓到左下角；其他時候對調。每日解題一張只能猜一次，不給重猜
 function paintEndingMain() {
   const res = state.nineResult;
-  const retry = Boolean(res) && res.caseId === state.currentCaseId && res.face !== "upright" && res.path.some((p, i) => p !== NINE_CASES[res.caseId].truth[i]);
+  const nine = res && NINE_CASES[res.caseId];
+  const upright = Boolean(res) && res.face === "upright";
+  const made = upright && Boolean((nine.endings[res.path[0]][res.path[1]] || {}).alive);
+  const retry = Boolean(res) && res.caseId === state.currentCaseId && (upright ? !made : res.path.some((p, i) => p !== nine.truth[i]));
   dom.endingView.classList.toggle("is-retry", retry);
-  dom.endingHomeBtn.innerHTML = deckHtml(I18N.t(retry ? "retryBtn" : "endingNextBtn"));
+  dom.endingHomeBtn.innerHTML = deckHtml(retry && upright ? "再走一次" : I18N.t(retry ? "retryBtn" : "endingNextBtn"));
   dom.endingRestartBtn.innerHTML = retry ? `${TarotArt.icon("cards")} ${I18N.t("endingNextBtn")}` : `${TarotArt.icon("shuffle")} ${I18N.t("replayBtn")}`;
 }
 
@@ -1228,9 +1231,9 @@ function showNineEnding(fresh = false) {
   // 底下那句話就是成績，只報總數、不說是哪一步；數字不另外寫
   dom.syncBanner.className = `sync-banner sync-${won || survived ? "match" : hits ? "safer" : "worse"}`;
   dom.syncLabel.textContent = "";
-  const ways = nine.endings.flat().filter((e) => e && e.alive).length;
-  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? `九條路，${ways === 1 ? "只有這條" : `只有${"零一兩三四五"[ways]}條`}${goal.name}。` : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
+  dom.syncNote.textContent = won ? closingLine(real) : upright ? (survived ? "" : goal === SURVIVE ? "這條路，你沒有活下來。" : `這條路，你沒有${goal.name}。`) : NINE_NOTES[hits];
   dom.syncNote.style.wordBreak = dom.syncNote.textContent.length <= 18 ? "keep-all" : ""; // 短句只在標點換行，不把詞拆開
+  if (survived) dom.syncNote.innerHTML = `<b>${Turn.words(caseId)[1]}</b>${nine.upright.prophecy}`; // 跟轉正時看到的字一樣
   // 小牌只放這一局達成的那一面；沒達成就不放
   clearFaces();
   if (face && (won || survived)) {
@@ -1253,6 +1256,7 @@ function showNineEnding(fresh = false) {
   if (fresh) Run.record({ caseId, face, hits, won, survived, title: ending.title, text: ending.text, stamp: dom.endingStamp.textContent });
   paintEndingMain();
   Run.paintEnding();
+  Turn.paint();
   dom.endingUndoBtn.classList.add("hidden");
 
   dom.endingDossierCard.classList.remove("is-stamping");
