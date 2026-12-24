@@ -27,71 +27,55 @@
 @font-face { font-family: "Studio"; src: url("font.woff?v=5") format("woff"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Studio JA"; src: url("font-ja.woff?v=4") format("woff"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Studio HK"; src: url("font-hk.woff?v=2") format("woff"); font-weight: 100 900; font-display: swap; }
-:root { --paper: #f5eddf; --ink: #1f2a37; --red: #e8452c; --slot: #dfd2be; --soft: #5b6470; }
+:root { --paper: #f5eddf; --ink: #1f2a37; --red: #e8452c; --slot: #dfd2be; --soft: #5b6470; --foot: 52px; --H: calc(100svh - var(--foot)); --spine: clamp(60px, 6.6vw, 84px); --brand: 104px; }
 * { box-sizing: border-box; margin: 0; }
-/* 紅方塊會凸出右邊：由 body 自己裁掉，手機才不會把整頁撐寬 */
-html { overflow-x: hidden; }
-body { min-height: 100svh; display: flex; flex-direction: column; }
-body { background: var(--paper); color: var(--ink); font-family: "Studio", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-weight: 500; line-height: 1.6; overflow-x: hidden; overflow-x: clip; }
+body { position: relative; height: 100svh; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Studio", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-weight: 500; line-height: 1.5; }
 :lang(ja) body { font-family: "Studio JA", "Noto Sans JP", "Yu Gothic", sans-serif; }
 :lang(zh-HK) body { font-family: "Studio HK", "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", sans-serif; }
 /* 簡體用裝置內建字型：手邊沒有字數齊全的簡體字型檔，混用會同一行兩種字 */
 :lang(zh-Hans) body { font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
 h1 { font-family: "Studio", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+h1, h2 { font-weight: 900; }
 a { color: inherit; text-underline-offset: 4px; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
-main, footer { width: min(1080px, 100% - 40px); margin-inline: auto; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 
-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(36px, 6vw, 72px); align-items: center; flex: 1; padding: clamp(46px, 9svh, 72px) 0 clamp(8px, 3svh, 24px); }
-header { align-self: end; }
-h1 { font-weight: 900; font-size: clamp(44px, min(6vw, 9.5svh), 76px); line-height: 1.08; white-space: nowrap; }
-.alias { margin-top: clamp(0px, .7svh, 6px); font-size: clamp(18px, 3svh, 24px); line-height: 1.3; font-weight: 700; letter-spacing: .02em; }
-.say { margin-top: 2px; font-size: clamp(15px, 2.25svh, 18px); color: var(--soft); min-height: 1.6em; }
+/* 書架：最左是工坊自己的書背，其他五款各一條色帶，選到的那條攤開 */
+main { display: flex; height: var(--H); }
+.brand { flex: none; width: var(--brand); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5svh 0 5svh; }
+.name { writing-mode: vertical-rl; }
+h1 { font-size: min(60px, 9svh); line-height: 1.1; white-space: nowrap; }
+.alias { font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: .02em; }
 
-.board { --s: min(152px, 19svh, 13vw); --g: calc(var(--s) * .12); grid-row: 1 / 3; grid-column: 2; position: relative; display: grid; grid-template-columns: repeat(3, var(--s)); gap: var(--g); }
-.board i, .board a, .tile { display: block; width: var(--s); height: var(--s); border-radius: 13%; }
-.board i, .tile { background: var(--ink); }
-.board .slot { background: var(--slot); }
-/* 三顆黑方塊：偷看的眼睛、永遠差一號的拉霸、永遠到不了 100% 的進度 */
-.toy { display: grid; place-items: center; width: var(--s); height: var(--s); padding: 0; border: 0; border-radius: 13%; background: var(--ink); color: var(--paper); font: 900 calc(var(--s) * .2)/1 "Studio", sans-serif; cursor: pointer; user-select: none; touch-action: manipulation; }
-.eyes svg { width: 62%; }
-.eyes .lid { display: none; }
-.eyes.shut .open { display: none; }
-.eyes.shut .lid { display: inline; }
-.reels { display: flex; gap: .2em; }
-.reels b { display: grid; place-items: center; width: 1.15em; height: 1.75em; border-radius: .2em; background: var(--paper); color: var(--ink); font-size: 1.12em; font-weight: 900; }
-.load { display: grid; gap: .5em; justify-items: center; width: 76%; }
-.bar { width: 100%; height: .55em; padding: .1em; border: .09em solid var(--paper); border-radius: .3em; }
-.bar::before { content: ""; display: block; width: 90%; height: 100%; border-radius: .12em; background: var(--paper); }
-.board a { text-decoration: none; }
-.board a.pick .icon { outline: 4px solid var(--ink); outline-offset: 3px; }
-.tile { position: absolute; right: 0; bottom: 0; border: 0; padding: 0; background: var(--red); cursor: grab; touch-action: none; transform: translate(var(--x, 19%), var(--y, 21%)) rotate(var(--r, 15deg)); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+/* 紅方塊：旁邊就是它的空格，永遠差一點放回去 */
+.nook { --s: 60px; position: relative; z-index: 5; width: var(--s); height: var(--s); border-radius: 13%; background: var(--slot); }
+.tile { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 13%; padding: 0; background: var(--red); cursor: grab; touch-action: none; transform: translate(var(--x, 19%), var(--y, 21%)) rotate(var(--r, 15deg)); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .tile.held { cursor: grabbing; transition: none; }
 /* 沒人碰時偶爾抖一下，像在等人推 */
 .tile.idle { animation: nudge 4.5s ease-in-out infinite; }
 @keyframes nudge { 0%, 72%, 100% { rotate: 0deg; } 77% { rotate: -5deg; } 83% { rotate: 4deg; } 89% { rotate: -2deg; } 94% { rotate: 1deg; } }
-/* 遊戲圖示進場時先歪一下再擺正（用 rotate 屬性） */
-.icon.enter { animation: tilt .9s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes tilt { 0% { rotate: -14deg; translate: -6px 10px; } 45% { rotate: 6deg; translate: 2px -2px; } 100% { rotate: 0deg; translate: 0 0; } }
 
-.icon { display: block; position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 13%; }
-.icon img, .icon svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-/* 每個圖示一個小動作，靜止時和原圖一樣。週期故意都不同，五個才不會同時動 */
-.fox { transform-origin: 166px 144px; animation: hop 3.8s ease-in-out infinite; }
-@keyframes hop {
-  0%, 12%, 52%, 100% { transform: none; }
-  17% { transform: scale(1.05, .88); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
-  25% { transform: translateY(-25px) scale(.97, 1.04); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
-  32% { transform: scale(1.06, .87); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
-  38% { transform: translateY(-12px); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
-  44% { transform: scale(1.04, .93); }
-}
-.cat .pupil { animation: glance 6.1s ease-in-out infinite; }
-.dar .pupil { animation: side 7.3s ease-in-out infinite; }
-@keyframes glance { 0%, 28%, 64%, 100% { transform: none; } 32%, 60% { transform: translate(14px, 2px); } }
-@keyframes side { 0%, 20%, 72%, 100% { transform: none; } 23%, 44% { transform: translate(-15px, 1px); } 48%, 68% { transform: translate(9px, 2px); } }
-.dar .lid { transform: translateY(-46px); animation: blink 7.3s linear infinite; }
-@keyframes blink { 0%, 76%, 79.5%, 81%, 84.5%, 100% { transform: translateY(-46px); } 77.2%, 78.4%, 82.2%, 83.4% { transform: none; } }
+.b { flex: 0 1 var(--spine); min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5svh 0; background: var(--bg); color: var(--fg); text-decoration: none; transition: flex-grow .35s cubic-bezier(.3, .9, .4, 1); }
+.b:focus-visible { outline: 4px solid var(--fg); outline-offset: -8px; }
+.b h2 { writing-mode: vertical-rl; font-size: min(34px, 5.6svh); line-height: 1.2; white-space: nowrap; }
+.b p, .b .go, .b .art { display: none; }
+.mini { display: block; width: min(64px, 76%); height: auto; border-radius: 13%; }
+.b.pick { --t: min(var(--H) * var(--k, .76) / max(var(--n), 5), 9vw); flex-grow: 1; display: grid; grid-template: minmax(0, 1fr) auto / calc(var(--t) * 1.05) auto minmax(0, 1fr); gap: 2svh 14px; justify-items: start; align-items: start; padding: 5svh 2vw 5svh 2.4vw; }
+.b.pick .mini { display: none; }
+.b.pick h2 { font-size: var(--t); line-height: 1.05; }
+.b.pick p { display: block; writing-mode: vertical-rl; max-height: calc(var(--H) * var(--k, .76)); padding-top: .3em; text-wrap: balance; font-size: clamp(15px, 2.8svh, 22px); letter-spacing: .05em; }
+.b.pick .go { grid-area: 2 / 1 / 3 / 3; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 20px; border-radius: 13px; background: var(--btn); color: var(--btnfg); font-size: 18px; font-weight: 700; white-space: nowrap; }
+.go svg { width: 24px; flex: none; }
+.b.pick:hover .go { text-decoration: underline; text-underline-offset: 5px; }
+.b.pick .art { grid-area: 1 / 3 / 3 / 4; align-self: end; display: block; width: 100%; height: calc(var(--H) * var(--h) * .0094); margin-bottom: -5svh; overflow: visible; }
+/* 英文：書背轉 90 度，攤開後名稱橫著寫 */
+:root[lang="en"] .b h2 { font-size: min(28px, 4.6svh); }
+:root[lang="en"] .b.pick { grid-template: auto auto minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); }
+:root[lang="en"] .b.pick h2 { writing-mode: horizontal-tb; white-space: normal; font-size: min(4.7vw, 9.5svh); }
+:root[lang="en"] .b.pick p { writing-mode: horizontal-tb; max-height: none; letter-spacing: 0; line-height: 1.4; }
+:root[lang="en"] .b.pick .go { grid-area: 3 / 1; align-self: end; }
+:root[lang="en"] .b.pick .art { grid-area: 1 / 2 / 4 / 3; }
+
+/* 五款大圖的小動作：週期故意都不同。只有攤開的那款會動 */
 /* 彈珠路線是用物理模擬算好的：撞到才停一瞬、釘子才彈、風車才轉。別手改數字 */
 .ball { animation: ball 4.86s linear infinite; }
 @keyframes ball { 0% { transform: none; opacity: 1; } 12.35% { transform: translate(0.0px, 0.0px); } 13.48% { transform: translate(-1.6px, 1.3px); } 14.61% { transform: translate(-3.0px, 3.4px); } 15.74% { transform: translate(-4.6px, 6.6px); } 16.87% { transform: translate(-6.1px, 11.0px); } 18.44% { transform: translate(-8.3px, 18.4px); } 19.47% { transform: translate(-8.3px, 18.4px); } 20.16% { transform: translate(-11.7px, 18.6px); } 21.3% { transform: translate(-17.6px, 20.0px); } 22.43% { transform: translate(-23.6px, 22.3px); } 23.56% { transform: translate(-29.5px, 25.7px); } 24.81% { transform: translate(-35.6px, 30.1px); } 25.84% { transform: translate(-35.6px, 30.1px); } 26.85% { transform: translate(-35.3px, 24.9px); } 27.98% { transform: translate(-35.0px, 19.8px); } 29.3% { transform: translate(-34.5px, 15.4px); } 30.33% { transform: translate(-34.5px, 15.4px); } 31.28% { transform: translate(-32.1px, 16.0px); } 32.41% { transform: translate(-29.0px, 17.8px); } 33.54% { transform: translate(-25.9px, 20.5px); } 34.67% { transform: translate(-22.8px, 24.4px); } 35.8% { transform: translate(-19.9px, 28.8px); } 36.93% { transform: translate(-16.8px, 34.6px); } 38.07% { transform: translate(-13.7px, 41.5px); } 39.2% { transform: translate(-10.6px, 49.4px); } 40.33% { transform: translate(-7.7px, 57.6px); } 41.69% { transform: translate(-4.0px, 69.7px); } 42.72% { transform: translate(-4.0px, 69.7px); } 43.62% { transform: translate(-11.3px, 73.1px); } 44.77% { transform: translate(-20.6px, 78.3px); } 45.8% { transform: translate(-20.6px, 78.3px); } 46.91% { transform: translate(-20.5px, 88.5px); } 48.05% { transform: translate(-20.5px, 100.4px); } 49.09% { transform: translate(-20.8px, 111.9px); } 50.12% { transform: translate(-20.8px, 111.9px); } 51.34% { transform: translate(-32.6px, 108.4px); } 52.47% { transform: translate(-42.9px, 106.3px); } 53.6% { transform: translate(-54.0px, 105.0px); } 54.73% { transform: translate(-65.0px, 104.8px); } 55.86% { transform: translate(-76.1px, 105.6px); } 57% { transform: translate(-86.3px, 107.3px); } 58.13% { transform: translate(-97.4px, 110.1px); } 59.26% { transform: translate(-108.4px, 113.9px); } 60.39% { transform: translate(-119.5px, 118.8px); } 60.91% { transform: translate(-123.7px, 121.2px); } 61.93% { transform: translate(-123.7px, 121.2px); } 62.55% { transform: translate(-119.8px, 124.2px); } 63.68% { transform: translate(-112.1px, 131.1px); } 64.81% { transform: translate(-104.4px, 139.0px); } 65.95% { transform: translate(-96.6px, 147.9px); } 67.08% { transform: translate(-88.9px, 155.5px); } 68.21% { transform: translate(-78.1px, 157.0px); } 69.34% { transform: translate(-67.3px, 159.5px); } 70.47% { transform: translate(-56.5px, 163.0px); } 71.6% { transform: translate(-46.5px, 167.2px); } 71.81% { transform: translate(-44.2px, 168.3px); } 72.22% { transform: translate(-44.2px, 171.3px); opacity: 1; } 73.87% { transform: translate(-44.2px, 177.3px); opacity: 0; } 74.07% { transform: translate(-109px, 8px); opacity: 0; } 80.25% { transform: translate(-109px, 8px); opacity: 0; } 80.45% { transform: translate(-109.0px, 8.0px); opacity: 1; } 82.19% { transform: translate(-98.0px, -9.0px); opacity: 1; } 83.99% { transform: translate(-82.0px, -20.0px); opacity: 1; } 87.01% { transform: translate(-54.0px, -26.0px); opacity: 1; } 90.58% { transform: translate(-27.0px, -21.0px); opacity: 1; } 94.39% { transform: translate(-9.0px, -10.0px); opacity: 1; } 100% { transform: translate(0.0px, 0.0px); opacity: 1; } }
@@ -112,86 +96,84 @@ h1 { font-weight: 900; font-size: clamp(44px, min(6vw, 9.5svh), 76px); line-heig
 @keyframes gum { 0%, 58%, 100% { opacity: 0; } 38% { opacity: 1; } }
 .slime { transform-origin: 222px 252px; animation: jump 5.9s ease-out infinite; }
 @keyframes jump { 0%, 40%, 62%, 100% { transform: none; } 43% { transform: scale(1.06, .92); } 48% { transform: translate(5px, -16px) scale(.96, 1.05); } 54% { transform: translate(5px, 0) scale(1.07, .92); } }
+.fox { transform-origin: 166px 144px; animation: hop 3.8s ease-in-out infinite; }
+@keyframes hop {
+  0%, 12%, 52%, 100% { transform: none; }
+  17% { transform: scale(1.05, .88); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  25% { transform: translateY(-25px) scale(.97, 1.04); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  32% { transform: scale(1.06, .87); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  38% { transform: translateY(-12px); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  44% { transform: scale(1.04, .93); }
+}
 
-/* 舞台：一次介紹一款，滑到（手機是點）哪個圖示就換哪款 */
-.list { align-self: start; position: relative; height: var(--stage); margin-top: clamp(8px, 2.5svh, 20px); }
-:root { --stage: 47svh; --shot: calc(var(--stage) * .5625); }
-.row { position: absolute; inset: 0; display: none; text-decoration: none; }
-.row.pick { display: block; }
-.row h2 { margin-top: 4svh; max-width: calc(100% - var(--shot) - 20px); font-weight: 900; font-size: clamp(30px, 6svh, 48px); line-height: 1.15; }
-:where(:root[lang="en"], :root[lang="ja"]) .row h2 { font-size: clamp(24px, 4.8svh, 38px); }
-.row p { margin-top: 10px; max-width: calc(100% - var(--shot) - 28px); font-size: clamp(16px, 2.6svh, 20px); line-height: 1.5; }
-.go { position: absolute; left: 0; bottom: 4svh; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 20px; border-radius: 13px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 700; white-space: nowrap; }
-.row:hover .go { text-decoration: underline; text-underline-offset: 5px; }
-.go svg { width: 24px; }
-.shot { position: absolute; right: 0; top: 0; width: var(--shot); height: 100%; object-fit: cover; border-radius: 13px; }
+.look { animation: look 6.1s ease-in-out .5s infinite; }
+@keyframes look { 0%, 20%, 62%, 100% { transform: none; } 24%, 58% { transform: translate(8px, 1px); } }
+.tails { transform-origin: 270px 280px; animation: sway 3.4s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(7deg); } }
+.dw-pupil { animation: dwlook 7.3s ease-in-out .4s infinite; }
+@keyframes dwlook { 0%, 14%, 78%, 100% { transform: none; } 18%, 40% { transform: translate(-19px, 3px); } 45%, 74% { transform: translate(17px, 3px); } }
+.dw-eye { transform-box: fill-box; transform-origin: 50% 60%; animation: dwblink 7.3s linear .4s infinite; }
+@keyframes dwblink { 0%, 82%, 84.4%, 86%, 88.4%, 100% { transform: none; } 83%, 83.6%, 87%, 87.6% { transform: scaleY(.1); } }
+.dw-brow.is-left { animation: dwbrow 7.3s cubic-bezier(.3, 1.5, .6, 1) .4s infinite; }
+@keyframes dwbrow { 0%, 46%, 66%, 100% { transform: none; } 49%, 63% { transform: translateY(-14px); } }
+.dw-stache { transform-box: fill-box; transform-origin: 50% 0; animation: dwhuff 7.3s ease-in-out .4s infinite; }
+@keyframes dwhuff { 0%, 20%, 24%, 28%, 32%, 100% { transform: none; } 22%, 30% { transform: rotate(-2.5deg) translateY(-5px); } }
 
-.lang { position: absolute; top: 20px; right: max(20px, calc((100% - 1080px) / 2)); z-index: 2; border: 2px solid var(--ink); border-radius: 999px; }
-.lang select { display: block; appearance: none; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: none; border: 0; border-radius: 999px; padding: 0 38px 0 16px; min-height: 44px; cursor: pointer; }
+.lang { position: absolute; right: 20px; bottom: 6px; z-index: 6; border: 2px solid var(--ink); border-radius: 999px; }
+.lang select { display: block; appearance: none; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: none; border: 0; border-radius: 999px; padding: 0 36px 0 14px; min-height: 36px; cursor: pointer; }
 .lang option { color: var(--ink); background: var(--paper); }
 .lang select:hover { background: var(--slot); }
-.lang select:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
-.lang svg { position: absolute; right: 14px; top: 50%; width: 14px; translate: 0 -50%; pointer-events: none; }
-footer { border-top: 2px solid var(--slot); padding: clamp(2px, 1.7svh, 14px) 0 clamp(4px, 2.5svh, 20px); font-size: 15px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; color: var(--soft); }
-footer span:first-child { margin-right: auto; }
+.lang svg { position: absolute; right: 13px; top: 50%; width: 14px; translate: 0 -50%; pointer-events: none; }
+.say { position: absolute; left: 22px; bottom: 0; height: var(--foot); display: flex; align-items: center; font-size: 16px; line-height: 1.25; font-weight: 700; }
+footer { position: relative; height: var(--foot); display: flex; align-items: center; justify-content: flex-end; gap: 24px; padding-right: 172px; font-size: 15px; color: var(--soft); white-space: nowrap; }
 footer a { padding: 10px 0; }
+.pv { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.plinks { display: none; position: absolute; right: 150px; bottom: 100%; z-index: 7; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 13px; background: var(--paper); }
+.plinks.open { display: grid; }
 
-.nm, .pv { display: none; }
-.plinks { display: contents; }
-
-/* 手機：方塊放滿寬度、名稱寫在下面，一頁放完不用滑；目錄收起來 */
-@media (max-width: 760px), (max-height: 599px) and (orientation: landscape) {
-  main { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 14px 0 6px; }
-  header { align-self: start; }
-  h1 { width: 3em; font-size: min(7.4svh, (100vw - 232px) / 3, 60px); white-space: normal; word-break: break-all; }
-  .alias { margin-top: 2px; font-size: clamp(18px, 3svh, 24px); }
-  .say { margin: 0; font-size: clamp(15px, 2.25svh, 18px); }
-  .lang { top: 14px; }
-  .board { --s: min((100vw - 64px) / 3, (100svh - var(--rest, 302px)) / 3, 170px); gap: clamp(6px, 1.4svh, 14px) 12px; margin: auto; align-items: start; }
-  :root:not([lang^="zh"]) .board { --rest: 318px; }
-  .board a { height: auto; text-align: center; text-decoration: none; }
-  .board a .icon { height: var(--s); }
-  .nm { display: block; margin: 4px -6px 0; word-break: keep-all; font-size: 15px; font-weight: 700; line-height: 1.25; }
-  .list, .full, .pvt { display: none; }
-  .board a.pick .icon { outline: 0; }
-  footer { position: relative; flex-wrap: nowrap; justify-content: space-between; gap: 12px; padding: 0; }
-  footer span:first-child { margin: 0; }
-  .pv { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-  .plinks { display: none; position: absolute; right: 0; bottom: 100%; z-index: 3; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 13px; background: var(--paper); }
-  .plinks.open { display: grid; }
-}
-/* 手機直拿：上面舞台、下面縮小的九宮格。點圖示換一款，按「開始玩」才進遊戲 */
-@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 600px) {
-  :root { --stage: 35svh; }
-  main { justify-content: flex-start; gap: 0; padding: 12px 0 4px; }
-  h1 { width: auto; white-space: nowrap; font-size: min(10.4vw, 6.2svh); line-height: 1.2; }
-  .alias { margin: 0; font-size: 16px; line-height: 1.3; }
-  .say { font-size: 15px; line-height: 1.5; }
-  .lang { top: 12px; }
-  .list { display: block; order: 2; width: 100%; margin: 1.6svh 0; }
-  .row h2 { margin-top: 0; max-width: calc(100% - var(--shot) - 12px); font-size: clamp(24px, 7.4vw, 34px); word-break: keep-all; }
-  .row p { margin-top: 5px; max-width: calc(100% - var(--shot) - 14px); font-size: clamp(15px, 2.5svh, 18px); line-height: 1.4; }
-  .go { bottom: 0; padding: 6px 18px; }
-  .board, :root:not([lang="zh-Hant"]) .board { --s: min(10.8svh, 23vw); order: 3; margin: 0 auto auto; gap: 1.3svh 14px; }
-  .board a { height: var(--s); }
-  .board a.pick .icon { outline: 3px solid var(--ink); outline-offset: 2px; }
-  .nm { display: none; }
-}
-/* 手機橫拿（或很矮的視窗）：左邊標題、語言、頁尾，右邊九宮格 */
+/* 手機橫拿（或很矮的視窗）：同一個書架，尺寸縮小 */
 @media (max-height: 599px) and (orientation: landscape) {
-  body { overflow-y: clip; }
-  main { width: min(720px, 100% - 40px); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-items: start; padding: 10px 0; }
-  header { margin-top: 52px; }
-  h1 { font-size: clamp(32px, 12svh, 60px); }
-  .lang { top: 10px; left: max(20px, calc((100% - 720px) / 2)); right: auto; }
-  .board, :root:not([lang^="zh"]) .board { --s: min((100svh - 90px) / 3, 140px); grid-row: 1; margin: 0; gap: 8px max(12px, calc(var(--pitch, 122px) - var(--s))); }
-  :root[lang="en"] .board { --pitch: 136px; }
-  .nm { margin: 3px -40px 0; line-height: 20px; white-space: nowrap; }
-  footer { position: absolute; bottom: 4px; left: max(20px, calc((100% - 720px) / 2)); width: auto; margin: 0; border: 0; justify-content: flex-start; gap: 16px; }
-  footer span:first-child { display: none; }
-  .plinks { left: 0; right: auto; }
+  :root { --foot: 44px; --k: .68; --brand: 72px; --spine: clamp(44px, 6.4vw, 64px); }
+  h1 { font-size: min(44px, 9.5svh); }
+  .alias { font-size: 15px; line-height: 1.2; }
+  .nook { --s: 40px; }
+  .b.pick .go { min-height: 38px; padding: 5px 16px; }
+  .b.pick { column-gap: 8px; }
+  .lang { bottom: 3px; right: 12px; } .lang select { min-height: 34px; }
+  .say { left: 14px; font-size: 15px; }
+  footer { gap: 16px; padding-right: 150px; }
 }
-@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.idle, .icon.enter, .icon * { animation: none !important; } }
+@media (max-width: 960px) { .full { display: none; } }
+@media (max-width: 960px) and (max-height: 599px) and (orientation: landscape) { footer > span:first-child { display: none; } .say { max-width: calc(100vw - 350px); } :root[lang="ja"] .say { max-width: calc(100vw - 400px); } }
+@media (max-height: 420px) and (orientation: landscape) { .mini { display: none; } .b h2 { font-size: min(26px, 8svh); } :root[lang="en"] .b h2 { font-size: min(22px, 6.4svh); } }
+
+/* 手機直拿：色帶躺平，點哪條就攤開哪條 */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 600px) {
+  :root { --foot: 44px; --spine: clamp(44px, 7svh, 60px); }
+  main { flex-direction: column; }
+  .brand { width: auto; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; padding: 10px 148px 6px 20px; }
+  .name { writing-mode: horizontal-tb; }
+  h1 { font-size: min(30px, 7.4vw); line-height: 1.2; }
+  .alias { font-size: 15px; }
+  .nook { --s: 36px; }
+  .tile::after { content: ""; position: absolute; inset: -6px; }
+  .say { position: static; grid-column: 1 / 3; margin-right: -128px; height: auto; min-height: 22px; font-size: 15px; font-weight: 500; }
+  .lang { top: 14px; right: 16px; bottom: auto; } .lang select { min-height: 40px; }
+  .b { flex-direction: row; padding: 0 20px; }
+  .b h2, :root[lang="en"] .b h2 { writing-mode: horizontal-tb; font-size: 21px; }
+  .mini { width: auto; height: calc(var(--spine) - 8px); }
+  .b.pick, :root[lang="en"] .b.pick { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; gap: 1svh 14px; align-items: center; padding: 1.4svh 20px 12px; }
+  .b.pick h2, :root[lang="en"] .b.pick h2 { grid-area: 1 / 1 / 2 / 3; white-space: nowrap; font-size: min(12vw, 7.2svh); line-height: 1.15; }
+  :root[lang="ja"] .b.pick h2 { font-size: min(10.4vw, 7.2svh); }
+  :root[lang="en"] .b.pick h2 { font-size: min(8.6vw, 7.2svh); }
+  .b.pick .art, :root[lang="en"] .b.pick .art { grid-area: 2 / 1 / 3 / 3; align-self: end; height: 100%; margin: 0; clip-path: inset(-60px -60px 0); }
+  .b.pick p, :root[lang="en"] .b.pick p { grid-area: 3 / 1; writing-mode: horizontal-tb; max-height: none; padding: 0; font-size: 15px; line-height: 1.4; letter-spacing: 0; }
+  .b.pick .go, :root[lang="en"] .b.pick .go { grid-area: 3 / 2; align-self: center; padding: 8px 18px; font-size: 17px; }
+  footer { justify-content: space-between; gap: 12px; padding: 0 20px; }
+  .plinks { right: 20px; }
+}
+@media (max-width: 760px) and (max-height: 620px) and (orientation: portrait) { .alias { display: none; } .name { display: flex; align-items: center; min-height: 49px; } }
+@media (prefers-reduced-motion: reduce) { .tile, .b { transition: none; } .tile.idle, .art * { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -206,61 +188,93 @@ footer a { padding: 10px 0; }
   <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 6-6"/></svg>
 </div>
 <main>
-  <header>
-    <h1 lang="zh-Hant">差一點工坊</h1>
-    <p class="alias" lang="en">Near Miss Studio</p>
+  <header class="brand">
+    <div class="name">
+      <h1 lang="zh-Hant">差一點工坊</h1>
+      <p class="alias" lang="en">Near Miss Studio</p>
+    </div>
+    <div class="nook"><button class="tile" id="tile" type="button" aria-label="把紅方塊放回去" data-i18n-label="tile"></button></div>
     <p class="say" id="say" aria-live="polite" data-i18n="say">總覺得遊戲還差一點。</p>
   </header>
-  <div class="board" id="board">
-    <a href="https://nearmiss-studio.github.io/block-camp/" aria-label="方塊露營" data-i18n-label="campName"><span class="icon camp"><img src="img/camp.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><image class="fox" href="img/camp-fox.webp" x="88" y="38" width="156" height="106"/></svg></span><span class="nm" data-i18n="campName">方塊露營</span></a>
-    <a href="https://nearmiss-studio.github.io/shimenawa/" aria-label="百鬼注連" data-i18n-label="kekkaiName"><span class="icon cat"><svg viewBox="0 0 336 336"><path fill="#f0c24a" d="M30 140h85v65H30zM175 120h95v65h-95z"/><g class="pupil"><ellipse cx="77" cy="169" rx="8.5" ry="16.5" transform="rotate(-4 77 169)"/><ellipse cx="227" cy="149" rx="8.5" ry="18" transform="rotate(-6 227 149)"/></g></svg><img src="img/kekkai.webp?v=3" alt="" width="336" height="336"></span><span class="nm" data-i18n="kekkaiName">百鬼注連</span></a>
-    <a href="https://nearmiss-studio.github.io/showa-parlor/" aria-label="昭和遊技場" data-i18n-label="showaName"><span class="icon pin"><img src="img/showa.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><clipPath id="wh"><circle cx="168" cy="162" r="39"/></clipPath><g class="wheel"><image href="img/showa.webp?v=2" width="336" height="336" clip-path="url(#wh)"/></g><circle class="nail n1" cx="219.0" cy="127.0" r="2.8"/><circle class="nail n2" cx="180.2" cy="106.7" r="2.8"/><circle class="nail n3" cx="226.4" cy="174.8" r="2.8"/><circle class="nail n4" cx="206.0" cy="220.9" r="2.8"/><circle class="ball" cx="221" cy="100" r="7.3" fill="#d2a54b" stroke="#1a1816" stroke-width="1.8"/></svg></span><span class="nm" data-i18n="showaName">昭和遊技場</span></a>
-    <a href="https://nearmiss-studio.github.io/monster-claims/" aria-label="魔物保險公司" data-i18n-label="monsterName"><span class="icon claim"><img src="img/monster.webp?v=2" alt="" width="336" height="336"><svg viewBox="0 0 336 336"><g transform="translate(54.2 100.1) scale(1.65)" stroke="#241c15" stroke-width="3.2" stroke-linejoin="round"><path class="gum" stroke="none" fill="#241c15" d="M21 22h58v18H21z"/><path fill="#cfa34f" d="M20 44h60q4 0 4 4v36q0 4-4 4H20q-4 0-4-4V48q0-4 4-4z"/><path d="M16 56h68" stroke-width="3"/><path fill="#d45263" stroke-width="2.6" d="M40 40q10 17 20 0"/><rect x="44" y="48" width="12" height="14" rx="2" fill="#f2cf5b" stroke-width="2.8"/><g class="top"><path fill="#faf4e4" stroke-width="2.8" d="M22 40l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6"/><path fill="#e0be72" d="M18 40l4-24q28-10 56 0l4 24z"/><g fill="#faf4e4" stroke-width="3"><circle cx="36" cy="29" r="6"/><circle cx="64" cy="29" r="6"/></g><g fill="#241c15" stroke="none"><circle cx="36" cy="30" r="2.6"/><circle cx="64" cy="30" r="2.6"/></g></g></g><g class="slime"><g transform="translate(158 133.2) scale(1.288)" stroke="#241c15" stroke-width="3.6"><path fill="#63a877" d="M50 14C66 30 86 46 86 66 86 84 70 92 50 92 30 92 14 84 14 66 14 46 34 30 50 14z"/><path d="M30 58q-4-12 6-22" fill="none" stroke="#faf4e4" stroke-width="4.5" stroke-linecap="round" opacity=".82"/><g stroke="none" fill="#e07a7a" opacity=".62"><ellipse cx="28" cy="72" rx="5.5" ry="3.2"/><ellipse cx="72" cy="72" rx="5.5" ry="3.2"/></g><g fill="#faf4e4" stroke-width="3.2"><circle cx="38" cy="62" r="6.8"/><circle cx="62" cy="62" r="6.8"/></g><g fill="#241c15" stroke="none"><circle cx="38" cy="62" r="2.1"/><circle cx="62" cy="62" r="2.1"/><ellipse cx="50" cy="75" rx="4.4" ry="5.6"/></g></g></g></svg></span><span class="nm" data-i18n="monsterName">魔物保險公司</span></a>
-    <a href="https://nearmiss-studio.github.io/darwin-codex/" aria-label="達爾文牌冊" data-i18n-label="darwinName"><span class="icon dar"><svg viewBox="0 0 336 336"><path fill="#efe4c8" d="M120 160h160v32H120z"/><g class="pupil" fill="#1b140d"><circle cx="158.8" cy="175" r="7.6"/><circle cx="252" cy="174.4" r="7.4"/></g><path class="lid" fill="#efe4c8" stroke="#1b140d" stroke-width="3" d="M118 140h164v41H118z"/></svg><img src="img/darwin.webp?v=2" alt="" width="336" height="336"></span><span class="nm" data-i18n="darwinName">達爾文牌冊</span></a>
-    <button class="toy eyes" id="eyes" type="button" aria-label="偷看的眼睛" data-i18n-label="eyes"><svg viewBox="0 0 100 40" aria-hidden="true"><g class="open" fill="#f5eddf"><path d="M2 20Q21-6 42 20 21 44 2 20Z"/><path d="M58 20Q79-6 98 20 79 44 58 20Z"/><g id="pupils" fill="#1f2a37"><ellipse cx="22" cy="20" rx="5" ry="10"/><ellipse cx="78" cy="20" rx="5" ry="10"/></g></g><g class="lid" fill="none" stroke="#f5eddf" stroke-width="5" stroke-linecap="round"><path d="M4 18Q22 32 40 18M60 18Q78 32 96 18"/></g></svg></button>
-    <button class="toy" id="slots" type="button" aria-label="拉霸" data-i18n-label="slots"><span class="reels" aria-hidden="true"><b>7</b><b>7</b><b>6</b></span></button>
-    <button class="toy" id="load" type="button" aria-label="進度 99%" data-i18n-label="load"><span class="load" aria-hidden="true"><span id="pct">99%</span><span class="bar"></span></span></button>
-    <i class="slot"></i>
-    <button class="tile" id="tile" type="button" aria-label="把紅方塊放回去" data-i18n-label="tile"></button>
-  </div>
-  <nav class="list">
-    <a class="row pick" href="https://nearmiss-studio.github.io/block-camp/">
-      <h2 id="block-camp" data-i18n="campName">方塊露營</h2>
-      <p data-i18n="camp">點方塊，拆出藏在底下的像素畫。</p>
-      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
-      <img class="shot" src="img/camp-1.webp" alt="" loading="lazy">
-    </a>
-    <a class="row" href="https://nearmiss-studio.github.io/shimenawa/">
-      <h2 id="shimenawa" data-i18n="kekkaiName">百鬼注連</h2>
-      <p data-i18n="kekkai">跟墨丸一起邊玩數迴邊抓妖怪。</p>
-      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
-      <img class="shot" src="img/kekkai-1.webp" alt="" loading="lazy">
-    </a>
-    <a class="row" href="https://nearmiss-studio.github.io/showa-parlor/">
-      <h2 id="showa-parlor" data-i18n="showaName">昭和遊技場</h2>
-      <p data-i18n="showa">改裝彈珠台，還清每一波帳單。</p>
-      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
-      <img class="shot" src="img/showa-1.webp" alt="" loading="lazy">
-    </a>
-    <a class="row" href="https://nearmiss-studio.github.io/monster-claims/">
-      <h2 id="monster-claims" data-i18n="monsterName">魔物保險公司</h2>
-      <p data-i18n="monster">在保險公司上班，客戶全是魔物。</p>
-      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
-      <img class="shot" src="img/monster-1.webp" alt="" loading="lazy">
-    </a>
-    <a class="row" href="https://nearmiss-studio.github.io/darwin-codex/">
-      <h2 id="darwin-codex" data-i18n="darwinName">達爾文牌冊</h2>
-      <p data-i18n="darwin">達爾文發現一副塔羅不只一張愚者……</p>
-      <span class="go" aria-hidden="true"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
-      <img class="shot" src="img/darwin-1.webp?v=2" alt="" loading="lazy">
-    </a>
-  </nav>
+  <a class="b pick" href="https://nearmiss-studio.github.io/block-camp/" style="--bg:#fbe6c6;--fg:#1f2a37;--btn:#1f2a37;--btnfg:#fff;--h:80;--n:4">
+    <h2 id="block-camp" data-i18n="campName">方塊露營</h2>
+    <p data-i18n="camp">點方塊，拆出藏在底下的像素畫。</p>
+    <span class="go"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    <img class="mini" src="img/icon-camp.webp" alt="" width="128" height="128">
+    <svg aria-hidden="true" preserveAspectRatio="xMidYMax meet" class="art s-fox" viewBox="88 24 156 260"><image href="img/big-block.webp" x="95" y="38" width="147" height="246"/><image class="fox" href="img/big-fox.webp" x="88" y="38" width="156" height="106"/></svg>
+  </a>
+  <a class="b" href="https://nearmiss-studio.github.io/shimenawa/" style="--bg:#9d95d3;--fg:#15131c;--btn:#15131c;--btnfg:#fff;--h:80;--n:4">
+    <h2 id="shimenawa" data-i18n="kekkaiName">百鬼注連</h2>
+    <p data-i18n="kekkai">跟墨丸一起邊玩數迴邊抓妖怪。</p>
+    <span class="go"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    <img class="mini" src="img/icon-kekkai.webp" alt="" width="128" height="128">
+    <svg aria-hidden="true" preserveAspectRatio="xMidYMax meet" class="art s-cat" viewBox="0 0 384 353"><image class="tails" href="img/big-cat-tails.webp" width="384" height="356"/><image href="img/big-cat.webp" width="384" height="356"/><clipPath id="ce"><ellipse cx="60" cy="123" rx="19" ry="12.5" transform="rotate(12 60 123)"/><ellipse cx="152" cy="111" rx="21" ry="13" transform="rotate(-14 152 111)"/></clipPath><g clip-path="url(#ce)"><g class="look"><ellipse cx="62" cy="121" rx="4.8" ry="9.5"/><ellipse cx="154" cy="109" rx="5" ry="10"/></g></g></svg>
+  </a>
+  <a class="b" href="https://nearmiss-studio.github.io/showa-parlor/" style="--bg:#1a1816;--fg:#efe3ca;--btn:#b03028;--btnfg:#fff;--h:86;--n:5">
+    <h2 id="showa-parlor" data-i18n="showaName">昭和遊技場</h2>
+    <p data-i18n="showa">改裝彈珠台，還清每一波帳單。</p>
+    <span class="go"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    <img class="mini" src="img/icon-showa.webp" alt="" width="128" height="128">
+    <svg aria-hidden="true" preserveAspectRatio="xMidYMax meet" class="art s-pin" viewBox="73 40 191 255"><image href="img/big-table.webp" x="73" y="40" width="191" height="255"/><clipPath id="wh"><circle cx="168" cy="162" r="39"/></clipPath><g class="wheel"><image href="img/showa.webp?v=2" width="336" height="336" clip-path="url(#wh)"/></g><circle class="nail n1" cx="219.0" cy="127.0" r="2.8"/><circle class="nail n2" cx="180.2" cy="106.7" r="2.8"/><circle class="nail n3" cx="226.4" cy="174.8" r="2.8"/><circle class="nail n4" cx="206.0" cy="220.9" r="2.8"/><circle class="ball" cx="221" cy="100" r="7.3" fill="#d2a54b" stroke="#1a1816" stroke-width="1.8"/></svg>
+  </a>
+  <a class="b" href="https://nearmiss-studio.github.io/monster-claims/" style="--bg:#d93a1f;--fg:#fff;--btn:#241c15;--btnfg:#fff;--h:66;--n:6">
+    <h2 id="monster-claims" data-i18n="monsterName">魔物保險公司</h2>
+    <p data-i18n="monster">在保險公司上班，客戶全是魔物。</p>
+    <span class="go"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    <img class="mini" src="img/icon-monster.webp" alt="" width="128" height="128">
+    <svg aria-hidden="true" preserveAspectRatio="xMidYMax meet" class="art s-claim" viewBox="76 96 202 161"><g transform="translate(54.2 100.1) scale(1.65)" stroke="#241c15" stroke-width="3.2" stroke-linejoin="round"><path class="gum" stroke="none" fill="#241c15" d="M21 22h58v18H21z"/><path fill="#cfa34f" d="M20 44h60q4 0 4 4v36q0 4-4 4H20q-4 0-4-4V48q0-4 4-4z"/><path d="M16 56h68" stroke-width="3"/><path fill="#d45263" stroke-width="2.6" d="M40 40q10 17 20 0"/><rect x="44" y="48" width="12" height="14" rx="2" fill="#f2cf5b" stroke-width="2.8"/><g class="top"><path fill="#faf4e4" stroke-width="2.8" d="M22 40l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6"/><path fill="#e0be72" d="M18 40l4-24q28-10 56 0l4 24z"/><g fill="#faf4e4" stroke-width="3"><circle cx="36" cy="29" r="6"/><circle cx="64" cy="29" r="6"/></g><g fill="#241c15" stroke="none"><circle cx="36" cy="30" r="2.6"/><circle cx="64" cy="30" r="2.6"/></g></g></g><g class="slime"><g transform="translate(158 133.2) scale(1.288)" stroke="#241c15" stroke-width="3.6"><path fill="#63a877" d="M50 14C66 30 86 46 86 66 86 84 70 92 50 92 30 92 14 84 14 66 14 46 34 30 50 14z"/><path d="M30 58q-4-12 6-22" fill="none" stroke="#faf4e4" stroke-width="4.5" stroke-linecap="round" opacity=".82"/><g stroke="none" fill="#e07a7a" opacity=".62"><ellipse cx="28" cy="72" rx="5.5" ry="3.2"/><ellipse cx="72" cy="72" rx="5.5" ry="3.2"/></g><g fill="#faf4e4" stroke-width="3.2"><circle cx="38" cy="62" r="6.8"/><circle cx="62" cy="62" r="6.8"/></g><g fill="#241c15" stroke="none"><circle cx="38" cy="62" r="2.1"/><circle cx="62" cy="62" r="2.1"/><ellipse cx="50" cy="75" rx="4.4" ry="5.6"/></g></g></g></svg>
+  </a>
+  <a class="b" href="https://nearmiss-studio.github.io/darwin-codex/" style="--bg:#d8b15f;--fg:#1b140e;--btn:#1b140e;--btnfg:#f2e8d2;--h:94;--n:5">
+    <h2 id="darwin-codex" data-i18n="darwinName">達爾文牌冊</h2>
+    <p data-i18n="darwin">達爾文發現一副塔羅不只一張愚者……</p>
+    <span class="go"><span data-i18n="play">開始玩</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 4l6 6-6 6"/></svg></span>
+    <img class="mini" src="img/icon-darwin.webp" alt="" width="128" height="128">
+    <svg aria-hidden="true" preserveAspectRatio="xMidYMax meet" class="art s-dar" viewBox="0 20 720 930" fill="#ede1c6" stroke="#1b140e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 首頁海報的達爾文：光頭、壓低的眉骨、深陷的眼睛、垂在黑斗篷上的白長鬍子。少改這四樣，改了就不像 -->
+            <g transform="translate(-34 40)">
+              <!-- 斗篷 -->
+              <path fill="#1b140e" stroke="none" d="M0 960C2 800 24 690 84 634 124 598 160 580 190 560L470 548C540 574 612 610 652 676 694 746 716 850 744 960Z"/>
+              <!-- 只畫翻領：直的長線會把斗篷切成好幾條，看起來像四隻手 -->
+              <path fill="none" stroke="#ede1c6" stroke-width="6" d="M104 664C112 716 126 760 146 800L186 784 178 824C198 868 224 918 254 964M560 650C562 706 556 752 542 794L500 778 510 820C492 866 466 918 436 964"/>
+              <!-- 頭與鬍子的外形 -->
+              <path d="M150 300C146 200 208 124 312 122 418 122 480 194 476 290 476 320 474 346 480 376 502 420 516 470 514 530 514 610 494 690 462 744 446 778 424 804 400 826L398 802C388 836 366 858 344 880L334 846C326 866 310 876 296 880 288 866 282 852 280 838 266 842 250 836 238 824L240 800C196 780 160 736 138 690 106 626 100 556 110 492L92 498C98 480 100 466 98 452L74 450C86 436 90 422 88 408L66 398C82 390 90 376 92 360L76 344C98 340 110 326 118 304Z"/>
+              <!-- 耳朵 -->
+              <path stroke-width="7" d="M176 346C150 318 122 336 132 378 138 412 158 432 176 418"/>
+              <path fill="none" stroke-width="5" d="M162 356C146 354 146 380 160 396"/>
+              <g fill="#1b140e" stroke="none">
+                <path d="M230 226C292 213 363 237 420 222 363 228 292 204 230 226ZM246 254C300 245 361 263 410 250 361 254 300 236 246 254ZM340 268C335 280 342 291 346 300 350 289 343 278 340 268ZM362 268C360 278 354 288 358 298 361 289 368 279 362 268ZM152 300C156 263 180 226 176 190 169 223 144 260 152 300ZM174 300C179 261 206 222 204 184 196 219 169 258 174 300ZM198 284C203 254 226 225 226 196 218 223 196 251 198 284ZM300 408C278 414 274 439 262 452 280 445 285 420 300 408ZM416 404C429 416 429 439 446 446 437 434 436 411 416 404ZM236 378C262 395 289 372 312 376 289 364 261 387 236 378ZM384 374C404 389 424 368 442 370 424 360 404 381 384 374ZM204 392C203 414 224 425 232 440 231 421 210 410 204 392ZM188 410C185 431 206 442 212 456 213 438 192 427 188 410ZM128 316C119 335 99 351 96 372 106 356 127 340 128 316ZM130 350C120 374 95 394 92 420 104 399 129 379 130 350ZM124 390C119 410 102 429 104 450 111 432 127 413 124 390ZM160 440C131 489 143 552 132 600 154 554 143 491 160 440ZM190 470C151 538 168 625 152 690 182 627 165 540 190 470ZM222 560C188 626 207 707 196 770 222 709 203 628 222 560ZM256 574C225 650 248 739 240 810 263 740 241 651 256 574ZM292 578C266 668 295 768 292 850 311 768 282 668 292 578ZM326 572C304 644 325 725 322 790 338 725 317 644 326 572ZM356 562C367 653 346 757 366 840 361 757 383 653 356 562ZM388 572C399 647 380 732 398 800 393 732 412 646 388 572ZM420 574C431 642 403 718 422 780 418 718 446 642 420 574ZM452 556C462 613 436 678 452 730 449 678 474 613 452 556ZM480 500C488 556 467 619 482 670 480 619 501 556 480 500ZM132 500C116 532 125 570 122 600 135 571 126 533 132 500ZM270 760C259 789 274 820 276 846 284 820 269 789 270 760ZM342 760C331 789 340 823 340 850 349 823 340 790 342 760ZM494 440C500 479 490 525 502 560 499 524 509 479 494 440Z"/>
+                <!-- 眼窩 -->
+                <path d="M208 338C240 298 300 290 334 300 334 350 306 368 270 368 240 368 220 358 208 340ZM364 302C396 292 440 298 462 332 450 356 428 364 404 362 380 360 368 342 364 316Z"/>
+              </g>
+              <!-- 眼睛：眼珠由 poster.js 移動，眨眼是整組壓扁 -->
+              <clipPath id="dwL"><path d="M234 354C250 336 290 334 310 346 294 364 254 368 234 354Z"/></clipPath>
+              <clipPath id="dwR"><path d="M384 342C398 332 432 334 446 350 430 362 398 360 384 342Z"/></clipPath>
+              <g class="dw-eye" stroke="none"><path d="M234 354C250 336 290 334 310 346 294 364 254 368 234 354Z"/><g clip-path="url(#dwL)"><circle class="dw-pupil" cx="272" cy="347" r="11" fill="#1b140e"/></g></g>
+              <g class="dw-eye" stroke="none"><path d="M384 342C398 332 432 334 446 350 430 362 398 360 384 342Z"/><g clip-path="url(#dwR)"><circle class="dw-pupil" cx="415" cy="344" r="11" fill="#1b140e"/></g></g>
+              <!-- 眉毛 -->
+              <g class="dw-brow is-left"><path stroke-width="6" d="M160 356L176 336 164 326 188 314 182 300 210 298 214 280 242 284 256 268 278 278 302 270 316 286C332 292 338 304 336 320 312 312 296 314 282 324L284 332C262 326 246 330 236 340L234 346C208 338 186 344 160 356Z"/><path fill="#1b140e" stroke="none" d="M206 328C224 315 250 310 262 292 245 302 219 307 206 328ZM240 322C258 311 284 308 298 292 280 300 254 303 240 322ZM276 314C290 309 309 310 320 300 306 303 288 302 276 314Z"/></g>
+              <g class="dw-brow is-right"><path stroke-width="6" d="M358 318C356 300 366 288 382 284L396 270 412 280 434 270 444 286 466 284 466 302 488 308 480 322 498 342C480 334 466 332 450 338L446 328C432 320 420 320 410 326L406 316C390 308 374 310 358 318Z"/><path fill="#1b140e" stroke="none" d="M376 300C392 296 411 300 424 290 409 292 390 288 376 300ZM406 302C421 300 439 309 452 300 438 300 421 291 406 302Z"/></g>
+              <!-- 鼻子 -->
+              <path stroke-width="7" d="M340 330C336 360 322 382 312 402 300 426 316 444 336 438 350 452 376 452 388 438 410 442 420 422 408 400 398 382 388 362 386 340"/>
+              <!-- 八字鬍：白的，垂下來跟鬍子連在一起 -->
+              <g class="dw-stache">
+              <path stroke-width="7" d="M352 452C318 440 276 456 248 490 230 516 214 538 192 552 238 566 296 554 326 524 340 512 350 500 354 488 360 500 370 512 384 522 412 550 456 558 490 546 474 530 464 508 454 486 430 452 388 440 352 452Z"/>
+              <path fill="#1b140e" stroke="none" d="M322 528C338 516 350 502 354 488 360 502 372 516 386 524 368 546 340 548 322 528ZM338 462C305 490 253 494 226 524 258 503 310 499 338 462ZM334 482C314 504 278 509 262 532 282 515 318 510 334 482ZM366 462C390 494 434 495 462 512 439 486 395 485 366 462ZM370 482C383 506 413 512 430 526 417 506 387 500 370 482Z"/>
+              </g>
+            </g>
+            <path fill="#ede1c6" d="M462 214C420 212 402 172 428 146 394 112 424 62 470 74 486 32 552 24 578 58 616 34 668 62 660 102 696 122 690 176 650 182 640 220 588 232 562 208 534 234 484 238 462 214Z"/>
+            <circle cx="540" cy="268" r="17" fill="#ede1c6" stroke-width="7"/>
+            <circle cx="506" cy="312" r="11" fill="#ede1c6" stroke-width="6"/>
+            <g transform="translate(446 102) rotate(7) scale(.9)" stroke="#9c2a1a" stroke-width="10" stroke-linecap="butt" stroke-linejoin="miter">
+              <path d="M26 5H5V55H26M5 30H22M40 0 55 53 70 0M102 5C78 5 78 55 102 55 126 55 126 5 102 5ZM137 0V55H157M164 0 179 53 194 0M224 5H205V55H224M205 30H220"/>
+            </g>
+          </svg>
+  </a>
 </main>
 
 <footer>
   <span>© 2026<span class="full"> 差一點工坊 Near Miss Studio</span></span>
   <a href="https://www.threads.com/@almost.workshop" rel="me">Threads</a>
-  <span class="pvt" data-i18n="privacy">隱私權政策</span>
   <button class="pv" id="pv" type="button" aria-expanded="false" aria-controls="plinks" data-i18n="privacy">隱私權政策</button>
   <span class="plinks" id="plinks">
   <a href="https://block-camp-game.netlify.app/privacy.html" data-i18n="campName">方塊露營</a>
@@ -273,8 +287,7 @@ footer a { padding: 10px 0; }
 (function () {
   // 五語切換：繁中寫在 HTML 裡（給搜尋引擎），其他放這裡；?lang=cn、hk、en、ja 可直接開
   const EN = {
-    say: "My games always feel almost there.", tile: 'Put the red block back', eyes: 'Peeking eyes', slots: 'Slot machine', load: 'Progress 99%',
-    petted: 'Almost petted it.', jackpot: 'Almost a jackpot.', loading: 'Almost done.', undone: 'Went backwards.',
+    say: "My games always feel almost there.", tile: 'Put the red block back',
     misses: ['Almost.', 'Almost, again.', 'Sooo close.', 'Getting warmer.', 'Really close this time.', 'Almost almost.', "It's not you. It's the block.", 'One more push?', 'Any second now.', 'Still almost.'],
     later: ['Almost.', 'Still almost.', 'Try again tomorrow?'], far: 'Not even close.',
     campName: 'Block Camp', camp: 'Tap blocks to uncover the pixel art hidden underneath.',
@@ -285,8 +298,7 @@ footer a { padding: 10px 0; }
     play: 'Play', privacy: 'Privacy policy'
   };
   const JA = {
-    say: 'いつも、あとちょっと足りない気がする。', tile: '赤いブロックを戻す', eyes: 'のぞいている目', slots: 'スロット', load: '進み具合 99%',
-    petted: 'もうちょっとで撫でられた。', jackpot: 'おしい、あと一つで大当たり。', loading: 'もうすぐ終わる。', undone: '戻っちゃった。',
+    say: 'いつも、あとちょっと足りない気がする。', tile: '赤いブロックを戻す',
     misses: ['おしい。', 'またおしい。', 'あとちょっと。', 'だいぶ近い。', '今のは本当におしい。', 'ほんのちょっとなのに。', 'あなたじゃなくて、ブロックのせい。', 'もうひと押し？', 'もうすぐ、もうすぐ。', 'やっぱりおしい。'],
     later: ['おしい。', 'やっぱりおしい。', 'また明日？'], far: '全然ちがう。',
     campName: 'ブロック\u200bキャンプ', camp: 'ブロックをタップして、下に隠れたドット絵を見つけよう。',
@@ -298,8 +310,7 @@ footer a { padding: 10px 0; }
   };
   const CN = {
     html: 'zh-Hans', title: '差一点工坊 Near Miss Studio',
-    say: '总觉得游戏还差一点。', tile: '把红方块放回去', eyes: '偷看的眼睛', slots: '老虎机', load: '进度 99%',
-    petted: '差一点就摸到。', jackpot: '差一点就中奖。', loading: '差一点就好了。', undone: '退步了。',
+    say: '总觉得游戏还差一点。', tile: '把红方块放回去',
     misses: ['差一点。', '又差一点。', '就差那么一点。', '很接近了。', '这次真的差一点。', '差一点点点。', '不是你，是方块。', '再推一次？', '快了快了。', '还是差一点。'],
     later: ['差一点。', '还是差一点。', '明天再来？'], far: '差很多。',
     campName: '方块露营', camp: '点方块，拆出藏在底下的像素画。',
@@ -312,8 +323,7 @@ footer a { padding: 10px 0; }
   // 香港粵語口語；「差一點」講成「爭少少」
   const HK = {
     html: 'zh-HK', title: '差一點工坊 Near Miss Studio',
-    say: '成日覺得隻遊戲仲爭少少。', tile: '將紅色方塊放返埋位', eyes: '偷望嘅眼', slots: '老虎機', load: '進度 99%',
-    petted: '爭少少就摸到。', jackpot: '爭少少就中獎。', loading: '爭少少就搞掂。', undone: '仲退步咗。',
+    say: '成日覺得隻遊戲仲爭少少。', tile: '將紅色方塊放返埋位',
     misses: ['爭少少。', '又爭少少。', '就爭嗰一啲。', '好接近喇。', '今次真係爭少少。', '爭少少少少。', '唔係你，係個方塊。', '再推一次？', '就快就快。', '都仲係爭少少。'],
     later: ['爭少少。', '仲係爭少少。', '聽日再嚟？'], far: '爭好遠。',
     campName: '方塊露營', camp: '撳方塊，拆出收埋喺下面嘅像素畫。',
@@ -325,7 +335,7 @@ footer a { padding: 10px 0; }
   };
   const ZH = {
     misses: ['差一點。', '又差一點。', '就差那麼一點。', '很接近了。', '這次真的差一點。', '差一點點點。', '不是你，是方塊。', '再推一次？', '快了快了。', '還是差一點。'],
-    later: ['差一點。', '還是差一點。', '明天再來？'], far: '差很多。', petted: '差一點摸到。', jackpot: '差一點中獎。', loading: '差一點就好了。', undone: '退步了。', title: document.title
+    later: ['差一點。', '還是差一點。', '明天再來？'], far: '差很多。', title: document.title
   };
   const zhText = new Map(), zhAttr = new Map();
   document.querySelectorAll('[data-i18n]').forEach(el => zhText.set(el, el.textContent));
@@ -333,6 +343,7 @@ footer a { padding: 10px 0; }
   let lang = 'zh';
   const DICT = { zh: ZH, cn: CN, hk: HK, en: EN, ja: JA };
   const T = k => DICT[lang][k];
+  const bands = document.querySelectorAll('.b');
   const picker = document.getElementById('pick');
   const setLang = l => {
     lang = l;
@@ -344,6 +355,8 @@ footer a { padding: 10px 0; }
       if (el.dataset.i18nAlt) el.alt = d ? d[el.dataset.i18nAlt] : alt;
       if (el.dataset.i18nLabel) el.setAttribute('aria-label', d ? d[el.dataset.i18nLabel] : label);
     });
+    // 攤開的名稱依字數決定大小
+    bands.forEach(b => b.style.setProperty('--n', b.querySelector('h2').textContent.replace(/\u200b/g, '').length));
     picker.value = l;
   };
   picker.addEventListener('change', () => {
@@ -394,73 +407,20 @@ footer a { padding: 10px 0; }
   tile.addEventListener('pointercancel', drop);
   tile.addEventListener('click', () => { if (!moved) miss(); moved = false; });
 
-  // 手機頁尾：隱私權政策點開才列出三款
+  // 頁尾：隱私權政策點開才列出三款
   const pv = document.getElementById('pv'), plinks = document.getElementById('plinks');
   document.addEventListener('click', e => {
     const open = pv.contains(e.target) && !plinks.classList.contains('open');
     plinks.classList.toggle('open', open); pv.setAttribute('aria-expanded', open);
   });
 
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // 眼睛：看著滑鼠，靠近就閉上，離開才睜開
-  const eyes = document.getElementById('eyes'), pupils = document.getElementById('pupils');
-  let peek = 0;
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    const b = eyes.getBoundingClientRect(), dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2;
-    const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 200);
-    pupils.setAttribute('transform', `translate(${(dx / d * k * 10).toFixed(1)} ${(dy / d * k * 5).toFixed(1)})`);
+  // 書架：滑到、鍵盤停在、或點到哪條就攤開哪條；已經攤開的再點一次就進遊戲
+  const open = i => bands.forEach((el, k) => el.classList.toggle('pick', k === i));
+  bands.forEach((el, i) => {
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) open(i); });
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) open(i); });
+    el.addEventListener('click', e => { if (!el.classList.contains('pick')) { e.preventDefault(); open(i); } });
   });
-  eyes.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(peek); eyes.classList.add('shut'); } });
-  eyes.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') eyes.classList.remove('shut'); });
-  eyes.addEventListener('click', () => {
-    eyes.classList.add('shut'); say.textContent = T('petted');
-    clearTimeout(peek); peek = setTimeout(() => { if (!eyes.matches(':hover') || !matchMedia('(hover: hover)').matches) eyes.classList.remove('shut'); }, 1200);
-  });
-
-  // 拉霸：前兩格一樣，第三格永遠差一號
-  const reels = document.querySelectorAll('#slots b');
-  let spin = 0;
-  document.getElementById('slots').addEventListener('click', () => {
-    clearInterval(spin);
-    const a = 1 + Math.floor(Math.random() * 8), end = [a, a, a + (Math.random() < .5 ? 1 : -1)];
-    let t = calm ? 99 : 0;
-    const step = () => {
-      reels.forEach((b, i) => { b.textContent = t >= 5 + i * 4 ? end[i] : Math.floor(Math.random() * 10); });
-      if (t++ >= 13) { clearInterval(spin); say.textContent = T('jackpot'); }
-    };
-    step(); if (!calm) spin = setInterval(step, 70);
-  });
-
-  // 進度：每點一次多一個 9，滿四個 9 就退回 98%
-  const pct = document.getElementById('pct'), steps = ['99%', '99.9%', '99.99%', '98%'];
-  let at = 0;
-  document.getElementById('load').addEventListener('click', () => {
-    at = (at + 1) % steps.length; pct.textContent = steps[at];
-    say.textContent = T(at === 3 ? 'undone' : 'loading');
-  });
-
-  // 舞台：滑到、鍵盤停在、或點到哪個圖示就換哪款；已經選著的再點一次就進遊戲
-  const rows = document.querySelectorAll('.row'), cells = document.querySelectorAll('.board a');
-  const stage = i => [rows, cells].forEach(l => l.forEach((el, k) => el.classList.toggle('pick', k === i)));
-  // 手機橫拿沒有舞台，圖示直接是連結
-  const flat = matchMedia('(max-height: 599px) and (orientation: landscape)');
-  cells.forEach((el, i) => {
-    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') stage(i); });
-    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) stage(i); });
-    el.addEventListener('click', e => { if (!flat.matches && !el.classList.contains('pick')) { e.preventDefault(); stage(i); } });
-  });
-  stage(0);
-  // 其他四張遊戲畫面等首頁載完再抓，切換時才不會閃
-  addEventListener('load', () => document.querySelectorAll('.shot').forEach(el => { el.loading = 'eager'; }));
-
-  // 遊戲圖示捲進畫面時歪一下再擺正，每個只演一次
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('enter'); io.unobserve(e.target); }
-    }), { threshold: .6 });
-    document.querySelectorAll('.icon').forEach(el => io.observe(el));
-  }
 })();
 </script>
 </body>
