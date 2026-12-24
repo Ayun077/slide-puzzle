@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>官網提案：整頁換景的排版</title>
+<style>
+@font-face { font-family: Studio; src: url(../font.woff?v=5); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+body { height: 100vh; display: flex; flex-direction: column; font: 500 17px/1.5 Studio, "Noto Sans TC", sans-serif; color: #1f2a37; background: #1f2a37; overflow: hidden; }
+nav { display: flex; }
+nav button { font: 700 16px Studio, "Noto Sans TC"; padding: 11px 18px; border: 0; background: none; color: #f5eddf; cursor: pointer; }
+nav .on { background: #f5eddf; color: #1f2a37; }
+#v { flex: 1; min-height: 0; position: relative; overflow: hidden; container-type: size; }
+#w { position: absolute; inset: 0; transition: background-color .3s; }
+a { color: inherit; text-decoration: none; }
+h1, h2 { font-weight: 900; line-height: 1.1; }
+.go { display: inline-block; padding: 9px 22px; border-radius: 13px; font-weight: 700; font-size: 19px; white-space: nowrap; background: var(--btn); color: var(--btnfg); }
+.art { overflow: visible; display: block; }
+.g { display: none; }
+.g.on { display: block; }
+.bar { display: flex; gap: 12px; }
+.bar button, .red { width: 64px; height: 64px; border-radius: 13%; border: 0; padding: 0; overflow: hidden; background: none; cursor: pointer; flex: none; }
+.bar img { width: 100%; display: block; }
+.bar .on { outline: 4px solid var(--fg); outline-offset: 3px; }
+.red { display: block; background: var(--red); rotate: 15deg; margin-left: 6px; }
+
+/* 前一版 */
+.p0 h1 { position: absolute; left: 6cqw; top: 6cqh; font-size: 34px; }
+.p0 .t { position: absolute; left: 6cqw; top: 27cqh; z-index: 2; }
+.p0 h2 { font-size: min(8cqw, 18cqh); white-space: nowrap; }
+.p0 p { margin: 2cqh 0 4cqh; font-size: 22px; }
+.p0 .art { position: absolute; right: 5cqw; bottom: 0; height: calc(var(--h) * 1cqh); }
+.p0 .bar { position: absolute; left: 6cqw; bottom: 6cqh; z-index: 3; }
+
+/* 1 角色站在名字中間 */
+.p1 h1 { position: absolute; left: 4cqw; top: 5cqh; font-size: 30px; z-index: 3; }
+.p1 .bar { position: absolute; right: 4cqw; top: 4cqh; z-index: 3; }
+.p1 .bar button, .p1 .red { width: 52px; height: 52px; }
+.p1 h2 { position: absolute; left: 4cqw; right: 4cqw; top: 50cqh; translate: 0 -50%; display: flex; justify-content: space-between; align-items: center; font-size: min(13.6cqw, 34cqh); line-height: 1; }
+.p1 h2 span { white-space: nowrap; }
+.p1 h2 span.s { font-size: .72em; }
+.p1 h2 span:last-child { text-align: right; }
+.p1 .art { position: absolute; left: 50%; translate: -50% 0; bottom: 0; height: calc(var(--h) * .84cqh); z-index: 2; }
+.p1 p { position: absolute; left: 4cqw; bottom: 6cqh; font-size: 21px; max-width: 26cqw; z-index: 3; }
+.p1 .go { position: absolute; right: 4cqw; bottom: 6cqh; z-index: 3; }
+
+/* 2 直排招牌 */
+.p2 h1 { position: absolute; left: 4cqw; top: 5cqh; font-size: 30px; z-index: 3; }
+.p2 .bar { position: absolute; left: 4cqw; top: 53%; translate: 0 -50%; flex-direction: column; z-index: 3; }
+.p2 .bar .red { margin: 6px 0 0; }
+.p2 h2 { position: absolute; right: 5cqw; top: 50%; translate: 0 -50%; writing-mode: vertical-rl; font-size: calc(88cqh / max(var(--n), 5)); line-height: 1; white-space: nowrap; }
+.p2 .side { position: absolute; right: calc(5cqw + 88cqh / max(var(--n), 5) + 2cqw); top: 6cqh; bottom: 6cqh; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; z-index: 3; }
+.p2 p { writing-mode: vertical-rl; font-size: 24px; letter-spacing: .06em; }
+.p2 .art { position: absolute; left: 41cqw; translate: -50% 0; bottom: 0; height: calc(var(--h) * 1cqh); z-index: 2; }
+
+/* 3 五道色帶 */
+.p3 { display: flex; }
+.p3 .brand { flex: none; width: 104px; background: #f5eddf; color: #1f2a37; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5cqh 0 7cqh; }
+.p3 h1 { writing-mode: vertical-rl; font-size: min(60px, 9cqh); }
+.p3 .red { background: #e8452c; margin: 0; }
+.p3 .b { position: relative; flex: 0 0 84px; overflow: hidden; cursor: pointer; background: var(--bg); color: var(--fg); transition: flex-grow .35s cubic-bezier(.3, .9, .4, 1); }
+.p3 .b.on { flex-grow: 1; cursor: default; }
+.p3 h2 { position: absolute; left: 22px; top: 5cqh; writing-mode: vertical-rl; font-size: 34px; line-height: 40px; white-space: nowrap; }
+.p3 .b.on h2 { left: 3cqw; font-size: calc(74cqh / max(var(--n), 5)); line-height: 1.05; }
+.p3 .mini { position: absolute; left: 10px; bottom: 7cqh; width: 64px; border-radius: 13%; }
+.p3 .b.on .mini, .p3 .b:not(.on) .in { display: none; }
+.p3 .art { position: absolute; right: 3cqw; bottom: 0; height: calc(var(--h) * .9cqh); }
+.p3 .foot { position: absolute; left: 3cqw; bottom: 7cqh; z-index: 3; }
+.p3 p { position: absolute; left: calc(74cqh / max(var(--n), 5) * 1.05 + 1.6cqw); top: calc(-88cqh + 100% + 1cqh); writing-mode: vertical-rl; font-size: 21px; letter-spacing: .06em; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  nav button { padding: 9px 8px; font-size: 13px; }
+  .bar { gap: 9px; }
+  .bar button, .red, .p1 .bar button, .p1 .red { width: 46px; height: 46px; }
+  .art { height: calc(var(--m) * 1cqh) !important; max-width: 90cqw; }
+  .p0 h1, .p1 h1, .p2 h1 { left: 20px; top: 14px; font-size: 24px; }
+  .p0 .t { left: 20px; top: 12cqh; }
+  .p0 h2 { font-size: 13cqw; }
+  .p0 p { font-size: 17px; margin: 6px 0 12px; }
+  .p0 .art { right: 50%; translate: 50% 0; bottom: 14cqh; }
+  .p0 .bar { left: 20px; bottom: 16px; }
+  .p1 .bar { right: auto; left: 20px; top: auto; bottom: 16px; }
+  .p1 h2 { left: 20px; right: 20px; top: 9cqh; bottom: 24cqh; translate: none; font-size: min(23cqw, 13cqh); }
+  .p1 h2 span { position: absolute; left: 0; top: 0; }
+  .p1 h2 span:last-child { left: auto; right: 0; top: auto; bottom: 0; }
+  .p1 .art { left: 42%; bottom: 33cqh; height: calc(var(--m) * .86cqh) !important; max-width: 78cqw; }
+  .p1 p { left: 20px; bottom: 14cqh; font-size: 17px; max-width: 48cqw; }
+  .p1 .go { right: 20px; bottom: 14cqh; }
+  .p2 .bar { left: 20px; top: auto; bottom: 16px; translate: none; flex-direction: row; }
+  .p2 .bar .red { margin: 0 0 0 6px; }
+  .p2 h2 { right: 16px; top: 14px; translate: none; font-size: calc(76cqh / max(var(--n), 5.4)); }
+  .p2 .side { left: 20px; right: 20px; top: auto; bottom: 13cqh; flex-direction: row; align-items: center; gap: 12px; }
+  .p2 p { writing-mode: horizontal-tb; font-size: 16px; letter-spacing: 0; }
+  .p2 .art { left: 38cqw; bottom: 22cqh; max-width: 70cqw; }
+  .p3 { flex-direction: column; }
+  .p3 .brand { width: auto; flex-direction: row; padding: 10px 26px 10px 20px; }
+  .p3 h1 { writing-mode: horizontal-tb; font-size: 32px; }
+  .p3 .red { width: 34px; height: 34px; }
+  .p3 .b { flex-basis: 50px; }
+  .p3 h2 { left: 20px; top: 9px; writing-mode: horizontal-tb; font-size: 22px; line-height: 32px; }
+  .p3 .mini { left: auto; right: 16px; bottom: 4px; width: 42px; }
+  .p3 .b.on h2 { left: 20px; top: 10px; font-size: 12.5cqw; }
+  .p3 .art { right: 50%; translate: 50% 0; bottom: 74px; height: calc(var(--m) * .72cqh) !important; }
+  .p3 .foot { left: 20px; right: 20px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .p3 p { position: static; writing-mode: horizontal-tb; font-size: 15px; letter-spacing: 0; white-space: normal; }
+}
+</style>
+<nav></nav><div id="v"><div id="w"></div></div>
+<script src="scenes.js"></script>
+<script>
+document.head.insertAdjacentHTML('beforeend', '<style>' + ART_CSS.replaceAll('#a .art', '.art') + '</style>');
+// 名稱左半、右半、介紹、網址、底色、字色、按鈕底色、按鈕字色、電腦版圖高、手機版圖高
+const G = [
+  ['方塊', '露營', '點方塊，拆出藏在底下的像素畫。', 'block-camp', '#fbe6c6', '#1f2a37', '#1f2a37', '#fff', 80, 46],
+  ['百鬼', '注連', '跟墨丸一起邊玩數迴邊抓妖怪。', 'shimenawa', '#9d95d3', '#15131c', '#15131c', '#fff', 80, 44],
+  ['昭和', '遊技場', '改裝彈珠台，還清每一波帳單。', 'showa-parlor', '#1a1816', '#efe3ca', '#b03028', '#fff', 86, 48],
+  ['魔物', '保險公司', '在保險公司上班，客戶全是魔物。', 'monster-claims', '#e74529', '#fff', '#241c15', '#fff', 64, 36],
+  ['達爾文', '牌冊', '達爾文發現一副塔羅不只一張愚者……', 'darwin-codex', '#d8b15f', '#1b140e', '#1b140e', '#f2e8d2', 96, 50]
+];
+const w = document.getElementById('w'), all = s => [...w.querySelectorAll(s)], url = g => 'https://nearmiss-studio.github.io/' + g[3] + '/';
+const vars = g => `--bg:${g[4]};--fg:${g[5]};--btn:${g[6]};--btnfg:${g[7]};--h:${g[8]};--m:${g[9]};--n:${(g[0] + g[1]).length};--red:${g[3] === 'monster-claims' ? '#f5eddf' : '#e8452c'}`;
+const p = g => `<p>${g[2]}</p>`, go = g => `<a class="go" href="${url(g)}">開始玩 →</a>`;
+const bar = () => `<div class="bar">${G.map((g, i) => `<button data-i="${i}"><img src="art/icon-${i}.webp" alt="${g[0] + g[1]}"></button>`).join('')}<i class="red"></i></div>`;
+const logo = '<h1>差一點工坊</h1>';
+// 三個字的那一半縮小；四個字折成兩行
+const half = t => `<span class="${t.length === 3 ? 's' : ''}">${t.length === 4 ? t.slice(0, 2) + '<br>' + t.slice(2) : t}</span>`;
+const P = {
+  '前一版': g => `<div class="t"><h2>${g[0] + g[1]}</h2>${p(g)}${go(g)}</div>`,
+  '1 站在名字中間': g => `<h2>${half(g[0])}${half(g[1])}</h2>${p(g)}${go(g)}`,
+  '2 直排招牌': g => `<h2>${g[0] + g[1]}</h2><div class="side">${p(g)}${go(g)}</div>`,
+  '3 五道色帶': null
+};
+const names = Object.keys(P), nav = document.querySelector('nav');
+let cur = 1;
+const pick = i => {
+  cur = i;
+  w.style.cssText = vars(G[i]) + ';background:' + G[i][4] + ';color:' + G[i][5];
+  all('.g, .b').forEach((e, k) => e.classList.toggle('on', k === i));
+  all('.bar button').forEach((e, k) => e.classList.toggle('on', k === i));
+};
+const show = k => {
+  [...nav.children].forEach((e, j) => e.classList.toggle('on', j === k));
+  w.className = 'p' + k;
+  w.innerHTML = k === 3
+    ? `<div class="brand">${logo}<i class="red"></i></div>` + G.map((g, i) => `<div class="b" data-i="${i}" style="${vars(g)}"><h2>${g[0] + g[1]}</h2><img class="mini" src="art/icon-${i}.webp" alt=""><div class="in">${ART[i]}<div class="foot">${p(g)}${go(g)}</div></div></div>`).join('')
+    : logo + bar() + G.map((g, i) => `<div class="g">${ART[i]}${P[names[k]](g)}</div>`).join('');
+  all('[data-i]').forEach(e => { e.onmouseenter = e.onclick = () => { if (+e.dataset.i !== cur) pick(+e.dataset.i); }; });
+  pick(cur);
+};
+names.forEach((n, k) => { const e = document.createElement('button'); e.textContent = n; e.onclick = () => show(k); nav.append(e); });
+const q = new URLSearchParams(location.search);
+cur = +(q.get('g') ?? 1); show(+(q.get('v') ?? 1));
+</script>
+</html>
