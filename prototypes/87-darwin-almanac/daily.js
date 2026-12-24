@@ -111,7 +111,7 @@ const READINGS = [
     cards: [
       ["cups", 12, "看到別人有事就幫", "他在幫大家烤肉"],
       ["wands", 7, "想快一點", "八個人都喊餓了"],
-      ["major", 16, "一瞬間全部炸開", "汽油碰到了炭火"],
+      ["major", 14, "兩樣東西，不該放在一起", "汽油碰到了炭火", true],
     ],
     people: [["w08_bbq_gasoline", "烤肉，炭火一直點不著"], ["s20_balloon_wrist", "路過，看到熱氣球飛走了"], ["s04_elevator_crawl", "電梯卡在兩層樓中間"]],
   },
@@ -239,7 +239,7 @@ const READINGS = [
     cards: [
       ["pentacles", 11, "一件事可以做很久", "他要買汽油回家割草"],
       ["swords", 1, "蒙著眼睛，什麼都看不見", "頂上的燈壞了"],
-      ["major", 16, "一瞬間全部炸開", "汽油碰到了火"],
+      ["major", 19, "四周突然變得很亮", "汽油碰到了火"],
     ],
     people: [["gas_station", "半夜開小貨車去加油"], ["s02_mower_hedge", "抬起割草機修樹籬"], ["c07_septic_phone", "手機掉進化糞池裡"]],
   },
@@ -303,7 +303,7 @@ const READINGS = [
     cards: [
       ["wands", 10, "有了點子就想試", "他有一台很大的吸塵器"],
       ["pentacles", 5, "有人大方送他東西", "鄰居說汽油可以拿走"],
-      ["major", 16, "一瞬間全部炸開", "汽油碰到了火花"],
+      ["major", 14, "兩樣東西，不該放在一起", "汽油碰到了火花", true],
     ],
     people: [["p03_vacuum_gas", "用吸塵器抽鄰居不要的汽油"], ["p07_roof_sofa", "有人送沙發，用車頂載回家"], ["w09_dry_ice_bottle", "派對上，把乾冰塞進寶特瓶"]],
   },
@@ -327,7 +327,7 @@ const READINGS = [
     cards: [
       ["pentacles", 12, "很會算錢", "明天汽油要漲價"],
       ["pentacles", 3, "抓著不肯放", "他想多存一點"],
-      ["major", 16, "一瞬間全部炸開", "車裡都是汽油的味道"],
+      ["major", 14, "裝不住，漏出來了", "車裡都是汽油的味道", true],
     ],
     people: [["p11_gas_bag", "用塑膠袋裝便宜的汽油"], ["p05_train_roof_fare", "沒買票，偷偷坐上貨運火車"], ["p07_roof_sofa", "有人送沙發，用車頂載回家"]],
   },
@@ -367,7 +367,7 @@ const READINGS = [
     cards: [
       ["pentacles", 12, "很會算錢", "叫拖吊要九十美元"],
       ["pentacles", 4, "在大雪裡走不動", "早上零下十八度"],
-      ["major", 16, "火從塔頂燒起來", "整個車頭著了火"],
+      ["major", 19, "熱過頭了", "整個車頭著了火", true],
     ],
     people: [["w12_hairdryer_fuel", "車子的油管結冰，發不動"], ["c11_glacier_crevasse", "冰河健行，想拍對面的冰壁"], ["p05_train_roof_fare", "沒買票，偷偷坐上貨運火車"]],
   },
@@ -391,7 +391,7 @@ const READINGS = [
     cards: [
       ["pentacles", 12, "很會算錢", "車票要六百塊，他嫌貴"],
       ["swords", 3, "想好好睡一覺", "他想躺著睡到天亮"],
-      ["major", 16, "天上打下一道閃電", "他太靠近頭上的電線"],
+      ["major", 17, "夜裡突然亮了一下", "他太靠近頭上的電線"],
     ],
     people: [["p05_train_roof_fare", "沒買票，偷偷坐上貨運火車"], ["p14_tide_park", "開車看海，要在車上過夜"], ["downed_powerline", "電線掉在路上，擋住了車"]],
   },
@@ -447,7 +447,7 @@ const READINGS = [
     cards: [
       ["cups", 11, "愛表演，討大家喜歡", "朋友的手機都在拍他"],
       ["cups", 2, "跟朋友玩得很開心", "他們喝了半箱啤酒"],
-      ["major", 16, "一瞬間全部炸開", "最大的那筒煙火響了"],
+      ["major", 19, "亮得睜不開眼睛", "最大的那筒煙火響了"],
     ],
     people: [["w02_head_firework", "慶祝會上，要放最大的煙火"], ["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["starry_roof", "派對上，跟喜歡的人看星星"]],
   },
@@ -559,7 +559,7 @@ const READINGS = [
     cards: [
       ["wands", 11, "什麼都想衝第一個", "他第一個舉手"],
       ["cups", 2, "跟朋友玩得很開心", "派對喝到一半"],
-      ["major", 16, "從很高的地方掉下來", "他沒有掉進泳池"],
+      ["major", 0, "踩空了，沒到想去的地方", "他沒有掉進泳池", true],
     ],
     people: [["c06_balcony_pool", "派對上，想從四樓跳進泳池"], ["c04_train_chicken", "打賭，誰最晚離開鐵軌"], ["c13_winter_river_bet", "喝了酒，打賭游過冰河"]],
   },
@@ -583,7 +583,7 @@ const READINGS = [
     cards: [
       ["wands", 10, "有了點子就想試", "他想了一個安靜的辦法"],
       ["pentacles", 13, "身邊都是值錢的東西", "他覺得裡面有寶物"],
-      ["major", 16, "一瞬間全部炸開", "裡面放的是火藥"],
+      ["major", 20, "關很久的箱子打開了", "裡面放的是火藥"],
     ],
     people: [["p16_safe_bed", "買到一個打不開的保險箱"], ["p02_atm_drag", "半夜用貨車拖走提款機"], ["p10_tank_valve", "停工的工廠裡，有一顆銅閥門"]],
   },
@@ -662,6 +662,19 @@ const Reading = (function () {
     // 忽略讀取失敗
   }
   const sealed = (id) => seal.ids.includes(id);
+  // 這張牌在解過的題目裡說過誰：同一個牌義收在一起 { 牌義: [人…] }
+  function told(suit, i) {
+    const said = {};
+    READINGS.forEach(({ cards, people }) => {
+      const [id, who] = people[0];
+      if (!solved[id] && !sealed(id)) return;
+      cards.filter((c) => c[0] === suit && c[1] === i).forEach((c) => {
+        const key = (c[4] ? "逆位・" : "") + c[2];
+        (said[key] = said[key] || []).push(who);
+      });
+    });
+    return said;
+  }
   function save() {
     if (trial) return;
     try {
@@ -837,5 +850,5 @@ const Reading = (function () {
     localStorage.removeItem(SEAL_STORAGE_KEY);
   }
 
-  return { endLine, enter, next, sealed, shareOut: share, wipe };
+  return { endLine, enter, next, sealed, told, shareOut: share, wipe };
 })();
