@@ -37,6 +37,11 @@
   --serif: "Cinzel", "Noto Serif TC", "Songti TC", Georgia, serif;
   --sans: "Noto Serif TC", "Songti TC", Georgia, serif; /* 內文：跟標題同一套明體，只是英文不用全大寫的 Cinzel */
 }
+/* 日文換日文明體：中文字型的「、。」會浮在格子中間 */
+html[lang="ja"] {
+  --serif: "Cinzel", "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --sans: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+}
 
 .ui-icon {
   display: inline-block;
@@ -985,7 +990,7 @@ html[lang="ja"] .prophecy-panel { min-height: 197px; }
 
 .choice-main {
   /* 選項用宋體，與手寫風的題目描述做出區隔 */
-  font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+  font-family: var(--sans);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
@@ -1738,7 +1743,7 @@ html, body { overflow-x: hidden; }
 
 .guess-reveal-text {
   margin: 0;
-  font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+  font-family: var(--sans);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.45;
