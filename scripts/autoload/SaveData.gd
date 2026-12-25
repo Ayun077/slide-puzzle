@@ -108,9 +108,22 @@ func mode_unlocked(mode: String, total: int) -> bool:
 	return test_unlock or store.mode_unlocked(mode, total)
 
 
+## 存不進去時講一聲，開一次遊戲只講一次（2026-12-25）
+var _warned := false
+
+
+func _warn_not_saved() -> void:
+	var scene := get_tree().current_scene
+	if _warned or not scene is Control:
+		return
+	_warned = true
+	load("res://scripts/ui/ui.gd").toast(scene, tr("手機空間不足，進度沒有存到"), 4.0)
+
+
 func save_data() -> void:
 	if enabled:
-		store.save_to(save_path)
+		if not store.save_to(save_path):
+			_warn_not_saved()
 		if _portal() and not is_processing():  # 還在等 SDK 時先不推，免得蓋掉雲端的進度
 			var sdk := _sdk()
 			if sdk:

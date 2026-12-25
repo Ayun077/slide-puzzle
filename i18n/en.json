@@ -1821,6 +1821,7 @@
  "這支手機上的關卡進度、金幣與收藏不受影響。刪除後會自動關閉上傳。": "Your level progress, coins and collection on this device are kept. Uploading will be switched off.",
  "刪除中……": "Deleting…",
  "線上紀錄已刪除": "Online records deleted",
+ "手機空間不足，進度沒有存到": "Not enough phone storage. Progress was not saved.",
  "連不上伺服器，請稍後再試": "Can't reach the server. Please try again later.",
  "伺服器暫時無法刪除，請稍後再試": "The server can't delete right now. Please try again later.",
  "廣告隱私選項": "Ad privacy options",

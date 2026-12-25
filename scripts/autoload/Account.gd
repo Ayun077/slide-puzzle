@@ -130,7 +130,11 @@ func _set_state(d: Dictionary) -> void:
 
 ## 兩邊已經一樣了：記下目前的進度
 func _set_aligned(rev: int, hash: String, core: String) -> void:
-	_set_state({"rev": rev, "hash": hash, "core": core, "sent": hash, "at": int(Time.get_unix_time_from_system())})
+	_set_state({"rev": rev, "hash": hash, "core": core, "sent": hash, "cleared": _cleared(), "at": int(Time.get_unix_time_from_system())})
+
+
+func _cleared() -> int:
+	return int(CloudSave.summary(SaveData.store)["cleared"])
 
 
 func _local_hash() -> String:
@@ -167,6 +171,9 @@ func backup() -> bool:
 		return false
 	if up_to_date():
 		return true
+	if _cleared() < int(_st().get("cleared", 0)):  # 進度變少了：先跟雲端比，不直接傳
+		await reconcile()
+		return up_to_date()
 	if await _upload(int(_st().get("rev", 0))):
 		return true
 	return up_to_date()
@@ -215,7 +222,7 @@ func reconcile() -> bool:
 	else:
 		var cloud_hash := CloudSave.fingerprint(String(cloud["save"]))
 		var local := _local_hash()
-		var action := CloudSave.decide(local, _played(), cloud_hash, rev, st)
+		var action := CloudSave.decide(local, _played(), cloud_hash, rev, st, _cleared() < int(cloud["summary"]["cleared"]))
 		match action:
 			"same":
 				_set_aligned(rev, local, _local_core())
