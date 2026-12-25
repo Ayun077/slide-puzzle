@@ -8,12 +8,14 @@ let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
 const load = (n = 30) => loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, clearedStages: [...Array(n).keys()], storySeen: { prologue: 1 } } });
 const CHS = (process.env.ONLY || '3,6,8').split(',').map(Number), N = Number(process.env.N || 24);
-function play(ch, i, skill) {
+// 沒儲值、隨興玩的人走到那一區會用的珠（還沒裝魂）；別用起始珠量（使用者 2026-12-25 指正）
+const MINE = { 3: 'koban', 6: 'jade', 8: 'jade' };
+function play(ch, i, skill, near) { // near：記每個孔有幾顆珠經過（空孔不會撞到珠，只看撞擊會變成在量「機器人有沒有放零件」）
   const x = load();
-  x.save.vsBotWins = {};
-  x.startVersus(x.duelStage(ch), `duel-${ch}-${i}`, x.DUELS[ch].bot, [[], []], [{}, {}]);
+  x.save.vsBotWins = {}; x.save.unlockedMarbles = [MINE[ch]];
+  x.startVersus(x.duelStage(ch), `duel-${ch}-${i}`, x.DUELS[ch].bot, [[], []], [{ [MINE[ch]]: [] }, {}]);
   const me = x.vsMakeBot(0, skill, `${i}-red`), vs = x.run.vs;
-  while (vs.step < 120 * 900 && vs.phase !== 'over') { if (vs.phase === 'round') x.vsAction(0, 'next', {}); else x.vsBotThink(me); x.vsSimStep(); }
+  while (vs.step < 120 * 900 && vs.phase !== 'over') { if (vs.phase === 'round') x.vsAction(0, 'next', {}); else x.vsBotThink(me); x.vsSimStep(); if (near) for (const b of x.run.balls) for (const p of x.run.pegs) if (p.type !== 'pin' && Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r + 1) (near[p.id] ??= new Set()).add(b); }
   const win = vs.modal && vs.modal.win, mine = x.run.pegs.filter(p => p.owner === 1);
   return { x, vs, win, mine, mid: mine.map(p => Math.abs(p.x - 279)), star: Math.max(0, ...mine.map(p => p.level || 1)), marks: win === undefined ? 0 : x.save.storySeen[`duel${ch}_${win === 0 ? 'win' : win === 1 ? 'lose' : 'draw'}`] };
 }
@@ -41,10 +43,10 @@ if (!process.env.RATE) {
     const P = b.run.pegs;
     ok(b.run.stage === b.DUEL_STAGES[ch] && !b.STAGES.includes(b.run.stage) && !b.run.stage.boss, `第 ${ch + 1} 區用專屬盤面，不在主線裡`);
     ok(P.every(p => P.some(q => Math.abs(q.x + p.x - 556) <= 3 && q.y === p.y && (q.type === 'pin') === (p.type === 'pin'))), `第 ${ch + 1} 區盤面左右對稱（${P.filter(p => p.type !== 'pin').length} 個孔）`);
-    const hit = {}, all = Array.from({ length: 6 }, (_, i) => play(ch, `h${i}`, 'skilled'));
-    all.forEach(g => g.x.run.vsReview.heat.forEach(h => Object.keys(h || {}).forEach(k => { hit[k] = 1; })));
-    const dead = all[0].x.run.pegs.filter(p => p.type !== 'pin' && !hit[p.id]).map(p => `${p.x},${p.y}`);
-    ok(!dead.length, `第 ${ch + 1} 區每個孔都打得到 ${dead}`);
+    const near = {}, all = Array.from({ length: 6 }, (_, i) => play(ch, `h${i}`, 'skilled', near)), n = p => (near[p.id] ? near[p.id].size : 0);
+    const holes = all[0].x.run.pegs.filter(p => p.type !== 'pin'), dead = holes.filter(p => n(p) < 6).map(p => `${p.x},${p.y}`);
+    console.log(`第 ${ch + 1} 區 6 場經過各孔的珠數：${holes.map(n).sort((x, y) => x - y).join(' ')}`);
+    ok(!dead.length, `第 ${ch + 1} 區每個孔平均每場至少有一顆珠經過 ${dead}`);
   }
   ok(CHS.every(ch => ['intro', 'rule', 'win', 'lose', 'draw'].every(k => { const t = b.duelLines(ch, [k])[0].text; return t && t.length <= 34; })), '台詞都有、每句 32 字內');
   if (CHS.length === 3) {

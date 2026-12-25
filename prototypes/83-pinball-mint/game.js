@@ -4067,12 +4067,13 @@
   // 第 1～6 關整條重訂（2026-12-24 使用者：「讓難度慢慢上升」）：亂打的新手原本是 100→52→76→4→0→2%，第 3→4 關斷崖。量測 sim/early-curve.bench.mjs
   // 第 7～9 關同日接順（使用者：「讓亂打的新手不會在第 7 關全倒」）：原本亂打三關都是 0%
   // 第 10～15 關同日接順（使用者：「讓三萬二跳八萬五變平順」）：末波原本 32000→85000，現在每關約 1.1～1.3 倍；第 16 關起不動
+  // 第 10～30 關整段拉高（2026-12-25 使用者：「關卡必須要有挑戰性，全部都一下通過就沒感覺了」）：他用天下布武印三魂、改造全滿、沒有回饋品，隨便打第 30 關賺 260 萬、湊出兩個三星風車賺 809 萬，機器人同配備約 65 萬
   const EARLY_BILLS = [
     [350, 930, 1950], [400, 1000, 2050, 3600, 5500], [320, 880, 1750, 3000, 4900], [500, 1700, 3900, 7000, 10500], [500, 1650, 3500, 6500, 11000], [750, 2500, 5800, 10800, 17000],
-    [600, 2200, 5000, 10500, 17500], [1000, 3800, 8500, 16000, 25500], [1050, 3900, 9500, 19500, 32000], [1250, 4800, 11500, 24000, 41000], [1250, 4900, 11500, 24500, 45500], [1450, 5400, 13500, 29500, 55000],
-    [1600, 6200, 16500, 36000, 66000], [1600, 5700, 16000, 37000, 73000], [1650, 6500, 19500, 45000, 88000], [3500, 16000, 52000, 106000, 203000], [3100, 12000, 33500, 70000, 145000], [3700, 15500, 41000, 91000, 184000],
-    [2600, 10000, 25000, 46000, 81000], [3200, 19000, 63000, 132000, 265000], [3100, 18000, 51000, 103000, 205000], [3100, 16500, 45000, 89000, 183000], [2500, 14500, 40000, 89000, 195000], [4700, 19000, 46000, 95000, 196000],
-    [3600, 14000, 35000, 62000, 118000], [7500, 17000, 49000, 96000, 195000], [8500, 17000, 58000, 123000, 248000], [9500, 29000, 90000, 185000, 325000], [9500, 24000, 72000, 155000, 345000], [12000, 27000, 79000, 166000, 360000]
+    [600, 2200, 5000, 10500, 17500], [1000, 3800, 8500, 16000, 25500], [1050, 3900, 9500, 19500, 32000], [1250, 4800, 11500, 24000, 54000], [1250, 4900, 14000, 41000, 91000], [1450, 5400, 18000, 61000, 135000],
+    [1600, 6400, 25000, 100000, 225000], [1600, 5800, 21000, 76000, 170000], [1650, 7000, 30000, 130000, 285000], [3500, 16000, 59000, 220000, 480000], [3100, 13000, 51000, 210000, 460000], [3700, 16000, 67000, 280000, 630000],
+    [2600, 10000, 39000, 150000, 340000], [3200, 19000, 77000, 320000, 700000], [3100, 18000, 89000, 440000, 970000], [3100, 16500, 76000, 350000, 770000], [2500, 14500, 68000, 320000, 700000], [4700, 21000, 96000, 440000, 970000],
+    [3600, 15000, 66000, 280000, 630000], [7500, 30000, 120000, 480000, 1070000], [8500, 35000, 140000, 580000, 1300000], [9500, 45000, 210000, 990000, 2200000], [9500, 47000, 240000, 1200000, 2600000], [12000, 69000, 390000, 2200000, 5000000]
   ];
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
@@ -4086,7 +4087,7 @@
     if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) / 50) * 50);
     if (STAGE_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = STAGE_BILLS[st.id].slice();
     if (st.id > 1 && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = st.bills.map((b, w) => { const v = b * BILL_LIFT[st.ch || 0] * (w || !st.ch ? 1 : 0.9), u = 10 ** Math.max(1, Math.floor(Math.log10(v)) - 2); return Math.round(v / u) * u; });
-    if (EARLY_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) EARLY_BILLS[st.id].forEach((b, w) => { st.bills[w] = st.id < 9 ? b : Math.min(st.bills[w], b); }); // 前九關整條照這裡寫的；一定放最後，前面的倍率都不該乘到這幾波
+    if (EARLY_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) EARLY_BILLS[st.id].forEach((b, w) => { st.bills[w] = b; }); // 三十關整條照這裡寫的；一定放最後，前面的倍率都不該乘進來
   });
   // 名物：要比過關多賺三成，取兩位有效數字（無條件進位）
   ARTIFACT_SETS.forEach(s => s.pieces.forEach(p => {
@@ -4306,14 +4307,14 @@
       const x = x0 + i * (W0 + gap), y = 28, big = i === 6, today = i === idx;
       c.fillStyle = big ? '#f3d98a' : '#f7ebd2'; c.strokeStyle = today ? '#a82b24' : '#5c3419'; c.lineWidth = today ? 3 + Math.sin(t * 5) : 1.5;
       c.beginPath(); c.roundRect(x, y, W0, 104, 5); c.fill(); c.stroke();
-      c.fillStyle = '#5c3419'; c.font = '800 15px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#5c3419'; c.font = '800 15px "Shippori Mincho B1", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(i + 1), x + W0 / 2, y + 16);
-      c.font = '800 13px sans-serif'; c.fillText(String(LOGIN_GIFTS[i]), x + W0 / 2, y + 88);
+      c.font = '800 13px "Shippori Mincho B1", "Noto Serif TC", serif'; c.fillText(String(LOGIN_GIFTS[i]), x + W0 / 2, y + 88);
       if (i < idx || (today && t > 0.5)) { // 蓋過的章；今天這格示範蓋下去
         const k = today ? Math.min(1, (t - 0.5) * 5) : 1;
         c.save(); c.globalAlpha = 0.85 * k; c.translate(x + W0 / 2, y + 50); c.rotate(-0.2); c.scale(1.6 - 0.6 * k, 1.6 - 0.6 * k);
         c.strokeStyle = '#a82b24'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.stroke();
-        c.fillStyle = '#a82b24'; c.font = '900 15px serif'; c.fillText(L('勤', '勤', '✓'), 0, 1); c.restore();
+        c.fillStyle = '#a82b24'; c.font = '900 15px "Shippori Mincho B1", serif'; c.fillText(L('勤', '勤', '✓'), 0, 1); c.restore();
       }
     }
   }
@@ -16169,8 +16170,8 @@
     president: { hidden: true, zh: '社長', ja: '社長', en: 'President', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 },
     // 首領對打（DUELS）：mid＝零件往正中間放、val＝零件喜好、upgrade 高＝同一種一直疊、mar＝固定用哪顆珠
     patron4: { hidden: true, zh: '花街大老闆', ja: '花街の大旦那', en: 'Gion Patron', smart: 0.5, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 0.5, skip: 0.1, aimErr: 0.16, mid: 30, mar: 'sakura' },
-    auditor7: { hidden: true, zh: '帝都沙漏吏', ja: '帝都の砂時計役人', en: 'Hourglass Auditor', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 12, skip: 0, aimErr: 0.1, val: { piggy: 10 }, mar: 'amber' },
-    broker9: { hidden: true, zh: '黑市掮客', ja: '闇市の仲買人', en: 'Black-Market Broker', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.1, val: { mult: 20, split: 16, gold: 12 }, mar: 'koban' }
+    auditor7: { hidden: true, zh: '帝都沙漏吏', ja: '帝都の砂時計役人', en: 'Hourglass Auditor', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 12, skip: 0, aimErr: 0.022, val: { piggy: 10 }, mar: 'amber' },
+    broker9: { hidden: true, zh: '黑市掮客', ja: '闇市の仲買人', en: 'Black-Market Broker', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.05, val: { mult: 20, split: 16, gold: 12 }, mar: 'koban' }
   };
   const vsPartValue = (cfg, k) => (cfg.val && cfg.val[k]) || VS_BOT_PART_VALUE[k] || 3;
   // 難度解鎖：師範要先贏過名人一次（道場功能一律免費，不做成付費）
@@ -22303,7 +22304,7 @@
         ctx.arc(p.x, p.y, p.r + 7.5 + lPulse * 2.5, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = '#fde047';
-        ctx.font = '900 10px sans-serif';
+        ctx.font = '900 10px "Shippori Mincho B1", "Noto Serif TC", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('★', p.x, p.y - p.r - 8);
@@ -22326,7 +22327,7 @@
         ctx.roundRect(p.x - 14, p.y - p.r - 20, 28, 14, 3);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#fff8ea';
-        ctx.font = '900 9px "Noto Sans TC", sans-serif';
+        ctx.font = '900 9px "Shippori Mincho B1", "Noto Serif TC", serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(`↑★${(p.level || 1) + 1}`, p.x, p.y - p.r - 12.5);
         ctx.restore();
