@@ -2792,7 +2792,7 @@ function drawComicPage() {
   $('proPage').className = `pro-page ${pg.grid}`;
   $('prologue').classList.toggle('full', !!pg.full);
   $('proPage').innerHTML = pg.panels.map(p =>
-    `<div class="pro-panel ${p.bg || ''}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${(p.say || []).map(s => `<p class="pro-say ${s.at}">${esc(T(s.t))}</p>`).join('')}</div>`).join('');
+    `<div class="pro-panel ${p.bg || ''}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${(p.say || []).map(s => `<p class="pro-say ${s.at}">${s.wb ? esc(T(s.t)).replace(s.wb, `<wbr>${s.wb}`) : esc(T(s.t))}</p>`).join('')}</div>`).join('');
   comicRun.n = 0;
   nextPanel();
 }

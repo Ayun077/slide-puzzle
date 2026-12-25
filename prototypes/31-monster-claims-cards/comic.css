@@ -473,16 +473,33 @@ html:not([lang^="zh"]) .card[data-tone="link"] .after-story { font-size: 15px; l
 .full .pro-page { gap: 5px; }
 .full .pro-page.g3 { grid-template-rows: minmax(0, 10fr) minmax(0, 10fr) minmax(0, 11fr); }
 .full .pro-panel { border-width: 4px; }
-.full .pro-say.big { font-size: 21px; padding: 10px 20px 11px; }
+.full .pro-panel { container-type: inline-size; }
+/* 字跟著格寬縮放，短句留在同一行，標點不會單獨掉下去；半格的字另外算 */
+.full .pro-say { font-size: min(19px, 4.9cqw); padding: 8px 14px 9px; max-width: 62%; }
+.full .pro-say.big { font-size: min(21px, 5.4cqw); padding: 10px 18px 11px; max-width: 78%; }
+.full .pro-cap { font-size: min(18px, 4.9cqw); padding: 4px 9px 6px; max-width: 72%; }
+.full .pro-say.mr { top: 44px; right: 8px; }
+.full .pro-say.tc { max-width: none; }
+.full :is(.g12, .g13) .pro-panel:not(:last-child, .g13 > :first-child) .pro-say { font-size: min(18px, 9.1cqw); padding: 8px 11px 9px; max-width: calc(100% - 8px); }
+.full :is(.g12, .g13) .pro-panel:not(:last-child, .g13 > :first-child) .pro-say.br { right: 4px; }
+.full :is(.g12, .g13) .pro-panel:not(:last-child, .g13 > :first-child) .pro-cap { font-size: min(18px, 9.1cqw); padding: 4px 9px 6px; max-width: 100%; }
+.full .g3b .pro-cap:has(+ .tr) { max-width: 54%; }
 .full .pro-panel.red { background: radial-gradient(circle at 54% 60%, #fff 0 20%, rgba(255,255,255,0) 40%), repeating-conic-gradient(from 0deg at 54% 60%, var(--bad) 0 4deg, #fff 4deg 9deg); }
 .full .pro-bar { position: absolute; left: 10px; right: 10px; bottom: 8px; }
-.full .g13 .pro-panel:last-child .pro-say.br { bottom: 66px; }
+.full .pro-panel:last-child .pro-say.br { bottom: 66px; }
+.full .pro-page.g3b, .full .pro-page.g13 { grid-template-rows: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3.2fr); }
 .full .g3 .pro-cap:has(+ .tr) { max-width: 50%; }
 html[lang="en"] .full .pro-say.big { max-width: 74%; font-size: 17px; }
-html[lang="en"] .full .pro-cap { font-size: 16px; }
+html[lang="en"] .full .pro-cap { font-size: min(16px, 4.3cqw); }
+/* 外文比較長：旁白和右上對話框各佔一半，不要互相壓到 */
+html:not([lang^="zh"]) .full .pro-cap:has(+ .tr) { max-width: 52%; }
+html:not([lang^="zh"]) .full .pro-cap + .pro-say.tr { max-width: 46%; font-size: min(17px, 4.3cqw); padding: 8px 10px 9px; }
 /* 日文：標點不會單獨掉到下一行（auto-phrase 會把「？」切開，對話框用 keep-all，只在「、。」後面換行） */
 html[lang="ja"] .full .pro-say, html[lang="ja"] .letter-scene p { overflow-wrap: normal; font-size: 16px; }
 html[lang="ja"] .letter-scene p { word-break: keep-all; }
+/* 一句放不下時照詞換行；不支援 auto-phrase 的瀏覽器照字換 */
+html[lang="ja"] .full .pro-say { word-break: normal; word-break: auto-phrase; line-break: strict; font-size: min(16px, 4.4cqw); }
+html[lang="ja"] .full :is(.g12, .g13) .pro-panel:not(:last-child, .g13 > :first-child) .pro-say { font-size: min(16px, 8.6cqw); }
 html[lang="ja"] .full .pro-cap { word-break: normal; word-break: auto-phrase; overflow-wrap: normal; }
 
 /* ---------- 任職書滿版（2026-12-25）：魔王坐在桌子對面，把任職書推給你 ---------- */
