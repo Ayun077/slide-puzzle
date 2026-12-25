@@ -435,11 +435,11 @@
   <script src="./friends.js?v=2"></script>
   <script src="./terms.js?v=3"></script>
   <script src="./hooks.js?v=4"></script>
-  <script src="./newcomers.js?v=2"></script>
+  <script src="./newcomers.js?v=3"></script>
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 51, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 52, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved

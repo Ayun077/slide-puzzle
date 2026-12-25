@@ -355,14 +355,101 @@ const FRAUDS = [
     caught: '「名冊上沒有你，你是番茄醬。」牠問，那薯條可不可以投保。' }
 ];
 
+// 雙案擠窗口
+const RUSHES = [
+  { id: 'dogVsDoor',
+    a: { who: 'cerberus', mood: 'sleepy', text: '「勇者在門口丟骨頭，我們快忍不住了！」', miss: '勇者逼近' },
+    b: { who: 'mummy', mood: 'shock', text: '「我卡在旋轉門裡，越轉越長！」', miss: '保戶退保' },
+    left: { label: '先拉住阿旺', stamp: 'ok', fx: { c: -1, t: -2 }, after: '六隻眼睛盯著骨頭，但是沒有跑。木乃伊轉到打烊，整扇門都變白了。' },
+    right: { label: '先停旋轉門', stamp: 'ok', fx: { c: 1, t: 1 }, after: '木乃伊出來了。阿旺也叼著骨頭回來了，後面跟著一排勇者。' } },
+  { id: 'hairVsParty',
+    a: { who: 'medusa', mood: 'angry', text: '「我要剪頭髮，牠們十二條都不肯！」', miss: '保戶退保' },
+    b: { who: 'dragon', mood: 'happy', text: '「今天我生日，來吃飯的要交禮金！」', miss: '錯失現金' },
+    left: { label: '先哄那些蛇', stamp: 'ok', fx: { g: -1, c: 2 }, after: '你一條一條哄，最後只修了瀏海。惡龍自己把蛋糕吃完了。' },
+    right: { label: '先收禮金', stamp: 'ok', fx: { g: 2, c: -1 }, after: '禮金收了一箱。美杜莎沒剪成，那十二條蛇在開慶祝會。' } },
+  { id: 'rockVsRent',
+    a: { who: 'cyclops', mood: 'shock', text: '「大石頭滾下來了，我先用手擋著！」', miss: '保戶受傷' },
+    b: { who: 'mimic', mood: 'happy', text: '「有人要租我放棉被，先付一年！」', miss: '錯失現金' },
+    left: { label: '先去擋石頭', stamp: 'ok', fx: { g: -2, c: 1, t: -1 }, after: '石頭停在大門口。勇者進不來，你也出不去。' },
+    right: { label: '先簽租約', stamp: 'ok', fx: { g: 2, c: -1 }, after: '咪咪塞了六條棉被，蓋子合不起來。石頭滾過去，壓扁了一位保戶的午餐。' } },
+  { id: 'chatVsClimb',
+    a: { who: 'reaper', mood: 'nervous', text: '「有位老先生說再聊五分鐘，聊三天了！」', miss: '保戶退保' },
+    b: { who: 'gargoyle', mood: 'angry', text: '「勇者在爬牆，已經踩到我的腳了！」', miss: '勇者逼近' },
+    left: { label: '先陪老先生聊', stamp: 'ok', fx: { c: 1, t: 1 }, after: '老先生聊得很開心，決定再活十年。勇者爬上來，也坐下來聽。' },
+    right: { label: '先趕勇者', stamp: 'ok', fx: { c: -1, t: -2 }, after: '石像鬼把腳抬起來，勇者就下去了。老先生剛講到他上小學。' } },
+  { id: 'roomVsGuard',
+    a: { who: 'ghost', mood: 'sad', text: '「我的房間被租給別人了，他看不到我！」', miss: '保戶退保' },
+    b: { who: 'boss', mood: 'shock', text: '「小兵們全吃壞肚子，今晚沒人站崗！」', miss: '勇者逼近' },
+    left: { label: '先找房客談', stamp: 'ok', fx: { c: 1, t: 1 }, after: '房客說，難怪房租這麼便宜。他們決定一起住。城門開了一整晚。' },
+    right: { label: '先找人站崗', stamp: 'ok', fx: { g: -1, t: -2 }, after: '你租了二十個稻草人。勇者在遠處看了一晚，說這裡守得很嚴。' } },
+  { id: 'glueVsWallet',
+    a: { who: 'slime', mood: 'shock', text: '「我們黏在一起，分不出誰是誰了！」', miss: '保戶退保' },
+    b: { who: 'goblin', mood: 'nervous', text: '「我撿到勇者的錢包，要不要打開看？」', miss: '錯失現金' },
+    left: { label: '先把牠們分開', stamp: 'ok', fx: { g: -1, c: 2 }, after: '分好了，可是多出一隻。牠們說沒關係，家裡還有房間。' },
+    right: { label: '先看錢包', stamp: 'ok', fx: { g: 2, t: 1 }, after: '裡面有兩枚金幣，還有一張紙條：「撿到的人，我知道你在哪裡。」' } },
+  { id: 'coinVsNap',
+    a: { who: 'accountant', mood: 'angry', text: '「帳差一枚金幣，誰都不准下班！」', miss: '錯失現金' },
+    b: { who: 'skeleton', mood: 'sleepy', text: '「我站著睡著了，大門好像是開的……」', miss: '勇者逼近' },
+    left: { label: '先找金幣', stamp: 'ok', fx: { g: 2, t: 1 }, after: '找到了，墊在桌腳下面。墊了兩枚。門開到早上，桌子也歪了。' },
+    right: { label: '先去關門', stamp: 'ok', fx: { g: -1, t: -1 }, after: '門關好了。你幫小兵蓋了毯子，會計骷髏說，毯子也要記帳。' } },
+  { id: 'birdVsPit',
+    a: { who: 'treant', mood: 'nervous', text: '「小鳥在我頭上下蛋，我不敢動！」', miss: '保戶退保' },
+    b: { who: 'trapper', mood: 'smug', text: '「洞裡有四個勇者，要不要收過夜費？」', miss: '錯失現金' },
+    left: { label: '先顧小鳥', stamp: 'ok', fx: { g: -1, c: 1 }, after: '蛋孵出來了，小鳥都叫老橡媽媽。洞裡的勇者等太久，自己爬走了。' },
+    right: { label: '先收過夜費', stamp: 'ok', fx: { g: 2, c: -1 }, after: '勇者付了錢，還給那個洞四顆星。老橡打了一個噴嚏，小鳥搬家了。' } },
+  { id: 'signVsMirror',
+    a: { who: 'fireslime', mood: 'shock', text: '「我打了噴嚏，把告示牌燒起來了！」', miss: '保戶退保' },
+    b: { who: 'mirror', mood: 'nervous', text: '「我照到一百個勇者！……有些是倒影。」', miss: '勇者逼近' },
+    left: { label: '先滅火', stamp: 'ok', fx: { c: 1, t: 1 }, after: '火滅了。牌子剩下一半，寫著「歡迎」。勇者看到，就走進來了。' },
+    right: { label: '先數勇者', stamp: 'ok', fx: { c: -1, t: -2 }, after: '數完只有十個。你把鏡子轉過去，勇者看到一百個自己，先跑了。' } },
+  { id: 'luggageVsScarf',
+    a: { who: 'box', mood: 'shock', text: '「搬家公司以為我是行李，要載我走！」', miss: '保戶退保' },
+    b: { who: 'mom', mood: 'happy', text: '「我織了一箱圍巾，一條一枚，快來賣！」', miss: '錯失現金' },
+    left: { label: '先去追車', stamp: 'ok', fx: { g: -1, c: 1 }, after: '車追到了。箱子說，新家其實不錯，靠窗。' },
+    right: { label: '先賣圍巾', stamp: 'ok', fx: { g: 2, c: -1 }, after: '圍巾賣光了。隔天箱子寄來一張明信片，郵戳很遠。' } }
+];
+// 稀有突發（cond 是觸發條件，見 game.js 的 condOk）
+const RARES = [
+  { id: 'rare_piggy', cond: 'lowG', who: 'slime', noVerify: true, mood: 'nervous', text: '「聽說你沒錢了。這是我們全家存的，有三枚，其中一枚是巧克力。」',
+    left: { label: '你們自己留著', fx: { c: 1 }, after: '牠們說你人很好，回家拉了一個鄰居來投保。巧克力在路上就吃掉了。' },
+    right: { label: '先跟你們借', fx: { g: 2, c: -1 }, after: '你寫了借據。老三把借據貼在門口，每個路過的都看得到。' } },
+  { id: 'rare_chair', cond: 'lowG', who: 'mirror', noVerify: true, mood: 'smug', text: '「你沒錢了吧？我照過了，這裡最值錢的是一把椅子。就是你坐的那把。」',
+    left: { label: '賣掉，站著上班', fx: { g: 3, c: -1 }, after: '椅子賣了三枚。有位保戶覺得你變高了，以為換了人，就回去了。' },
+    right: { label: '椅子要留著', fx: { c: 1, t: 1 }, after: '你坐著，慢慢聽完每個人說話。勇者聽說有位子，也想來坐一下。' } },
+  { id: 'rare_cake', cond: 'highC', who: 'mimic', noVerify: true, mood: 'happy', text: '「今天是保戶大會，大家都到了！可是蛋糕只有一個。」',
+    left: { label: '切小塊一點', fx: { c: -1, t: -1 }, after: '一人分到一口，有位保戶只舔到盤子。勇者在窗外數了數人頭，決定改天再來。' },
+    right: { label: '再買三個', fx: { g: -2, c: 1, t: -1 }, after: '大家吃飽了，唱歌唱到半夜。勇者說太吵，睡不好，隔天沒力氣來。' } },
+  { id: 'rare_number', cond: 'highC', who: 'mummy', noVerify: true, mood: 'nervous', text: '「排隊的人太多，號碼牌不夠。我就寫在繃帶上，現在寫到肚子了。」',
+    left: { label: '今天發到這裡', fx: { g: 1, c: -1 }, after: '後面的先回家了，大廳也不用點燈。他洗了澡，號碼全部糊掉了。' },
+    right: { label: '買一台叫號機', fx: { g: -2, c: 1, t: -1 }, after: '叫號機很大聲。勇者在城外聽到「三百號」，以為裡面有三百個。' } },
+  { id: 'rare_tents', cond: 'highT', who: 'reaper', noVerify: true, mood: 'nervous', text: '「山下都是勇者的帳篷。我先來跟你說一聲，我這禮拜會很忙。」',
+    left: { label: '請你去散個步', fx: { c: -1, t: -1 }, after: '他走過每一頂帳篷，跟大家說晚安。隔天少了一半。有位保戶也遇到他，退保回鄉下了。' },
+    right: { label: '那你先休息', fx: { c: 2, t: 2 }, after: '他在窗口旁邊睡了一下午。排隊的都很安靜，還有兩位當場加保。山下又多了幾頂帳篷。' } },
+  { id: 'rare_glasses', cond: 'highT', who: 'medusa', noVerify: true, mood: 'smug', text: '「門口勇者太多了。我出去一下，墨鏡先放你這裡。」',
+    left: { label: '好，慢走', fx: { c: -1, t: -1 }, after: '她五分鐘就回來了。門口現在很安靜，也很擠，保戶要側著身體才進得來。' },
+    right: { label: '墨鏡戴好', fx: { c: 1, t: 1 }, after: '她陪大家一起排隊。有個勇者走過來，問她墨鏡在哪裡買的。' } },
+  { id: 'rare_beard', cond: 'frauds2', who: 'box', noVerify: true, mood: 'sad', text: '「我是賣道具的。你最近抓太多騙子，我的假鬍子都賣不掉了。」',
+    left: { label: '買一副來用', fx: { g: -1, t: -1 }, after: '你戴著假鬍子下班。勇者在路上攔住你，問你有沒有看到你。' },
+    right: { label: '請他補繳稅', fx: { g: 2, c: -1 }, after: '他繳完稅，店就關了。有位保戶來窗口哭，說他只剩臉上這一副。' } },
+  { id: 'rare_confess', cond: 'frauds2', who: 'goblin', noVerify: true, mood: 'sad', text: '「我上次騙過你，你沒有發現。我睡不著，拿錢來還。」',
+    left: { label: '收下', fx: { g: 2, t: 1 }, after: '哥布林當晚睡得很好。勇者聽說這裡騙得過，也想來試試看。' },
+    right: { label: '拿去投保吧', fx: { c: 1 }, after: '牠投保了，這次寫真名。名字很長，寫到背面去了。' } },
+  { id: 'rare_song', cond: 'clauses3', who: 'tavern', noVerify: true, mood: 'happy', text: '「有人把你的條款編成歌，今晚在我店裡唱。要不要來收錢？」',
+    left: { label: '去收錢', fx: { g: 2, c: -1 }, after: '你收到兩枚。他們當場改了歌詞，改成在罵你，比原本好聽。' },
+    right: { label: '請大家喝一杯', fx: { g: -2, c: 2 }, after: '歌紅了。現在保戶一進門，就先唱第三條給你聽。' } },
+  { id: 'rare_autograph', cond: 'clauses3', who: 'vampire', noVerify: true, mood: 'proud', text: '「你的條款我全部讀完了。寫得很好，我睡著兩次。可以簽名嗎？」',
+    left: { label: '簽在封面', fx: { c: 2, t: 1 }, after: '伯爵每天睡前唸一頁，鄰居聽了，來了兩位投保。勇者也借去看，看得很認真。' },
+    right: { label: '一本賣兩枚', fx: { g: 2, c: -1 }, after: '他買了。翻到最後一頁，上面寫「售出概不退錢」。他很佩服，也很生氣。' } }
+];
+
 // 併進原本的資料
 const D = window.DESK_DATA, E = window.DESK_EVENTS, F = window.DESK_FRIENDS, H = window.DESK_HOOKS, O = window.DESK_OFFICE;
 const { rookie, ...clients } = WHO;
 if (D) { Object.assign(D.WHO, clients); D.ARCS.push(...ARCS); D.RAIDS.push(...RAIDS); D.FRAUDS.push(...FRAUDS); }
-if (E) { E.WHO.rookie = rookie; E.EVENTS.push(...EVENTS); }
+if (E) { E.WHO.rookie = rookie; E.EVENTS.push(...EVENTS); E.RUSHES.push(...RUSHES); E.RARES.push(...RARES); }
 if (window.DESK_LINKS) window.DESK_LINKS.push(...LINKS);
 if (F) { Object.assign(F.HELP, HELP); F.CHATS.push(...CHATS); Object.assign(F.POKE, POKE); }
 if (H) { Object.assign(H.SORE, SORE); Object.assign(H.FOND, FOND); }
 if (O) Object.assign(O.AFTER, AFTER);
-return { WHO, ARCS, RAIDS, FRAUDS, EVENTS, LINKS, CHATS, POKE, HELP, SORE, FOND, AFTER };
+return { WHO, ARCS, RAIDS, FRAUDS, RUSHES, RARES, EVENTS, LINKS, CHATS, POKE, HELP, SORE, FOND, AFTER };
 })();

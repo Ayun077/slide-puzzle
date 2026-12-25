@@ -24,6 +24,8 @@ func _ready() -> void:
 			st.data["seen_intro"].append("ftue_welcome")
 			st.data["seen_intro"].append("name_ask")
 			st.data["shop"]["theme"] = String(c[3]) if c.size() > 3 else ""  # 第四格：主頁主題
+			if "--done" in OS.get_cmdline_user_args():  # 今天的每日挑戰玩過了
+				st.record_daily(load("res://scripts/core/dates.gd").today_utc(), 100, 3, 60000)
 			SaveData.store = st
 			if _sv:
 				_sv.queue_free()
