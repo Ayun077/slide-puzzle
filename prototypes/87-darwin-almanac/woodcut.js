@@ -422,6 +422,12 @@
     return Boolean(SCENES[`${caseId}:${nodeId}`]);
   }
 
+  // 九種走法的結局圖：猜中當年用 end，其他用 woodcut-fate*.js 的 f0～f8；還沒畫的案子退回第二題那張
+  function ending(caseId, won, index) {
+    const node = won ? "end" : has(caseId, `f${index}`) ? `f${index}` : "step2";
+    return render(caseId, node, { tall: true }) || "";
+  }
+
   // 各花色的版畫放在 woodcut-*.js，透過 register 掛進來
   function register(scenes, cards) {
     Object.assign(SCENES, scenes);
@@ -429,5 +435,5 @@
   }
   const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, shrink, stars, cardHatch, cardGround, POSES };
 
-  global.WoodcutArt = { render, settle, has, renderCard, inkify, register, kit };
+  global.WoodcutArt = { render, ending, settle, has, renderCard, inkify, register, kit };
 })(window);

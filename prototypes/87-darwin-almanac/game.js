@@ -1223,7 +1223,7 @@ function showNineEnding(fresh = false) {
 
   // 結局版畫畫的是當年的下場，只有 2／2 才能看到
   dom.endingPlate.classList.remove("is-card");
-  dom.endingPlate.innerHTML = WoodcutArt.render(caseId, won ? "end" : "step2", { tall: true }) || "";
+  dom.endingPlate.innerHTML = WoodcutArt.ending(caseId, won, path[0] * 3 + path[1]);
   WoodcutArt.settle(dom.endingPlate);
   dom.endingStamp.className = `rubber-stamp cat-${cat}`;
   dom.endingStamp.textContent = won ? (legend ? "都市傳說" : real.category === "honorable" ? "榮譽提名" : "正式得主") : upright ? (survived ? goal.yes : goal.no) : "落選";
