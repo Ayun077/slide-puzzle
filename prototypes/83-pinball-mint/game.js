@@ -7288,6 +7288,7 @@
 
   function applyLang() {
     document.documentElement.dataset.lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    if (window.showaLangFonts) window.showaLangFonts(document.documentElement.dataset.lang);
     document.title = L('昭和遊技場 — 昭和レトロ彈珠台', '昭和遊技場 — 昭和レトロのピンボール', 'Showa Parlor — Retro Japanese Pinball');
   }
   function applyLocale() {
