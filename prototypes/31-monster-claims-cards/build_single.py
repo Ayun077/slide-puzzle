@@ -47,6 +47,11 @@ def main() -> None:
         code = read((HERE / src).resolve()).replace("</script", "<\\/script")
         return "<script>\n" + code + "\n</script>"
 
+    # 單檔版沒有別的檔案可載：翻譯全部內嵌，語言判斷照留、只拿掉載入那行
+    html, k = re.subn(r"\n[^\n]*document\.write\('<script src=\"\./i18n/[^\n]*", "", html)
+    assert k == 1, "找不到 i18nLoader 的載入行"
+    tags = "".join(f'<script src="./i18n/{p.name}"></script>\n' for p in sorted((HERE / "i18n").glob("*.js")) if p.name != "extract.js")
+    html = html.replace('<script src="./game.js', tags + '<script src="./game.js')
     html, n = re.subn(r'<script src="([^"]+)"></script>', inline_script, html)
 
     # 背景音樂：music/ 裡有檔案就內嵌成 data URI（沒有就維持原路徑，遊戲會安靜地跳過）
