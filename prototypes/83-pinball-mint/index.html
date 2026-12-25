@@ -4,11 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>昭和遊技場 — 昭和レトロ彈珠台</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- 字型和 CrazyGames 都不能擋第一個畫面：字型載到再換上；CrazyGames 的程式只在它的網站上才載（別處測試加 ?cg=1） -->
+  <!-- 字型在 fonts/（tools/build_showa_fonts.py 裁的）；簡中、日文、英文另外要的才去 Google 拿，不能擋第一個畫面。CrazyGames 的程式只在它的網站上才載（別處測試加 ?cg=1） -->
   <script>
-    window.SHOWA_FONTS = new Promise(function (ok) { window.showaFontsIn = ok; });
+    window.SHOWA_FONTS = Promise.resolve();
+    window.showaLangFonts = function (lang) {
+      var need = { 'zh-Hans': 'family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+SC:wght@700;900', ja: 'family=Zen+Kaku+Gothic+New:wght@500;700' };
+      need.en = need.ja;
+      var href = need[lang] && 'https://fonts.googleapis.com/css2?' + need[lang] + '&display=swap';
+      if (!href || document.querySelector('link[href="' + href + '"]')) return;
+      window.SHOWA_FONTS = new Promise(function (ok) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = function () { ok(); };
+        document.head.appendChild(l);
+      });
+    };
     (function () {
       var hosts = [location.hostname], from = [document.referrer].concat([].slice.call(location.ancestorOrigins || []));
       from.forEach(function (u) { try { hosts.push(new URL(u).hostname); } catch (_) {} });
@@ -22,7 +31,7 @@
       });
     })();
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';showaFontsIn()" onerror="showaFontsIn()" />
+  <link rel="stylesheet" href="./fonts.css?v=1" />
   <link rel="stylesheet" href="./style.css?v=204" />
   <link rel="stylesheet" href="./feedback.css?v=2" />
 </head>
@@ -558,7 +567,7 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=4"></script>
   <script src="./story-art.js?v=7"></script>
-  <script src="./game.js?v=325"></script>
+  <script src="./game.js?v=326"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=2"></script>
 </body>
