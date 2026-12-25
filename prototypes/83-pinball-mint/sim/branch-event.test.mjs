@@ -34,9 +34,9 @@ const c0 = run.cash; ball.val = 100; drop('gold', 3, 'b');
 ok(run.cash > c0, '小判砧 ★3 乙「撒金」撞到就給現金');
 ball.val = 100; drop('mult', 3, null); const m0 = ball.val;
 ball.val = 100; drop('mult', 3, 'a');
-ok(ball.val === 250 && m0 === 210, `太鼓 ★3：無分支 x2.1、甲 x2.5（${m0}、${ball.val}）`);
+ok(ball.val === 175 && m0 === 160, `太鼓 ★3（單機）：無分支 x1.6、甲 x1.75（${m0}、${ball.val}）`);
 ball.val = 100; drop('mult', 2, 'a');
-ok(ball.val === 175, '還沒到 ★3 時分支不生效');
+ok(ball.val === 150, '還沒到 ★3 時分支不生效');
 
 // 事件：金釘
 const basic = run.pegs.find(p => p.type === 'pin') ? socks[0] : socks[0];

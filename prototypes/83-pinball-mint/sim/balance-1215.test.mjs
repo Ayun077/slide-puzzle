@@ -30,7 +30,7 @@ ok(hit('gold', 1) === 18, '沒分裂的珠子撞小判砧：+18');
 ball.thin = true; ball.pegHits = {};
 ok(hit('gold', 1) === Math.round(18 * api.SPLIT_SHARE), '分裂過的珠子撞小判砧：打六折');
 ball.thin = false; ball.val = 100; ball.pegHits = {};
-ok(hit('mult', 3) === 110, '★3 太鼓第一下：x2.1');
+ok(hit('mult', 3) === 60, '★3 太鼓第一下（單機）：x1.6');
 ok(hit('mult', 3) === 0, '同一面太鼓第二下：只彈飛，不再倍乘');
 
 ball.val = 1000; run.nudgesLeft = 3; ball.inPlay = true;

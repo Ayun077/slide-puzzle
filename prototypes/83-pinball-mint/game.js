@@ -2811,7 +2811,7 @@
     omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
     saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '撞一下存 $40，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成', descJa: '当たるたびに $40 を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ', descEn: 'Banks $40 a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over' },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
-    lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給的錢越多。提燈會一起變亮', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
+    lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給錢越多，珠子也變值錢。提燈會一起變亮', descJa: '当たるほど灯りが増し、現金も玉の価値も上がる', descEn: 'Heats up each hit: more cash and ball value' }
   };
 
   // 六葉風車「順風」：分裂過的珠子再撞別的風車，幣值加多少（會乘星數倍率）
@@ -20200,7 +20200,7 @@
             addPopup(p.x, p.y, `+${add}`, '#a82b24');
             sfxBrassPin(b.combos + 3);
           } else if (p.type === 'mult') {
-            const multVal = goldMul(p, p.level === 3 ? (brA(p) ? 2.5 : 2.1) : p.level === 2 ? 1.75 : 1.45);
+            const multVal = goldMul(p, drumMul(p));
             // 單機：同一面太鼓對同一顆珠只倍乘一次，之後只彈飛（以前最多連乘 3 次，★3 一面就 x9）；★3 乙「遠鳴」可 2 次
             if (soloExtras() ? mulOnce(b, p) : run.vs || hitCount === 0 || (brB(p) && hitCount === 1)) {
               const mv = mulStep(b, multVal);
@@ -20311,6 +20311,7 @@
             const gain = Math.round((12 + p.charge) * starMul);
             (soloExtras() ? run.pegs.filter(q => q.type === 'lantern') : [p]).forEach(q => { q.charge = Math.min(brB(q) ? 150 : 90, (q.charge || 0) + 6); }); // 提燈流：一盞撞到，全部一起變亮
             addRunCash(gain);
+            if (soloExtras()) b.val = Math.min(9999, b.val + Math.round(gain * LAMP_VAL));
             addPopup(p.x, p.y, `${L('點燈+$', '点灯+$', 'LANTERN+$')}${gain}`, '#c8342b');
             sfxBrassPin(b.combos + 1);
           } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
@@ -20416,7 +20417,7 @@
     wrap.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     const row = wrap.querySelector('.bench-row');
     ['a', 'b'].forEach(k => {
-      const [name, fx] = bd[k].map(x => L(...x)).map((x, i) => (i && k === 'b' && !soloExtras() && peg.type === 'saisen' ? L('過波留一半', '次の波に半分残る', 'Half carries over') : x));
+      const [name, fx] = bd[k].map(x => L(...x)).map((x, i) => (i && k === 'b' && !soloExtras() && peg.type === 'saisen' ? L('過波留一半', '次の波に半分残る', 'Half carries over') : i && k === 'a' && soloExtras() && peg.type === 'mult' ? L(...[0, 1, 2].map(() => `×${DRUM_SOLO[2]} → ×${DRUM_SOLO[3]}`)) : x));
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `bench-part bench-${k}`;
@@ -20570,6 +20571,11 @@
   }
   // 太鼓派：同一顆珠子撞過的倍率零件（太鼓、雷神太鼓、朱鳥居）越多種孔，下一面加得越多
   const MUL_STEP = 0.1;
+  // 一般太鼓各星的倍率。單機壓低（2026-12-26 使用者：「把太鼓拉低就好了」「用降三星倍率的做法」），對戰、名台照舊
+  const DRUM_SOLO = [1.45, 1.5, 1.6, 1.75], DRUM_OLD = [1.45, 1.75, 2.1, 2.5]; // ★1、★2、★3、★3 甲
+  const drumMul = p => (soloExtras() ? DRUM_SOLO : DRUM_OLD)[p.level === 3 ? (brA(p) ? 3 : 2) : p.level === 2 ? 1 : 0];
+  // 提燈：撞到時珠子也變值錢，加的是這一下給的錢的幾成（只給現金吃不到袋口倍率，後段等於沒有）
+  const LAMP_VAL = 0.4;
   // 盤面上同款有幾個（單機；對戰、名台一律當 1 個）。神籤多一支，大吉機率多 OMI_STEP，而且沒有凶
   const OMI_STEP = 0.08;
   const sameParts = k => (soloExtras() ? Math.max(1, run.pegs.filter(q => q.type === k).length) : 1);

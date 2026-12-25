@@ -70,6 +70,10 @@ function hit(type, n, mode = 'campaign', before = () => {}) {
   const l = hit('lantern', 3), lw = hit('lantern', 3, 'weekly');
   ok(l.hit && l.e.every(p => p.charge === 6), '提燈：撞一盞，三盞一起變亮');
   ok(lw.hit && lw.e.filter(p => p.charge > 0).length === 1, '名台：只亮撞到的那盞');
+  const hot = hit('lantern', 1, 'campaign', e => { e[0].charge = 90; });
+  ok(l.b.val === 105 && hot.b.val === 141 && lw.b.val === 100, `提燈：珠子也變值錢，越亮加越多，名台不加（${l.b.val}、${hot.b.val}、${lw.b.val}）`);
+  const d3 = hit('mult', 1, 'campaign', e => { e[0].level = 3; }), d3w = hit('mult', 1, 'weekly', e => { e[0].level = 3; });
+  ok(d3.b.val === 160 && d3w.b.val === 210, `太鼓 ★3：單機 x1.6、名台照舊 x2.1（${d3.b.val}、${d3w.b.val}）`);
   const one = hit('gong', 1, 'campaign', e => { e[0].hits = 3; }), three = hit('gong', 3, 'campaign', e => { e[0].hits = 3; }), gw = hit('gong', 3, 'weekly', e => { e[0].hits = 3; });
   ok(one.b.val === 115 && three.b.val === 145 && gw.b.val === 115, `銅鑼：1 面 +15、3 面 +45、名台照舊 +15（${one.b.val}、${three.b.val}、${gw.b.val}）`);
   let bad1 = 0, bad2 = 0;
