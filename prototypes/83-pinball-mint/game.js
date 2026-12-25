@@ -8771,7 +8771,7 @@
     try {
       const beam = kind === 'beam', W = beam ? 480 : 160, H = beam ? 60 : 320;
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      const c = cv.getContext('2d');
+      const c = cv.getContext('2d', { willReadFrequently: true }); // 要轉成圖檔，見 uiIcon
       const [base, dark, lite] = { light: ['#d9ab68', '#7a4716', '#f7dca6'], back: ['#5b3a22', '#24130a', '#85583a'], beam: ['#4a2a16', '#160a05', '#7d4d2b'] }[kind];
       c.fillStyle = base; c.fillRect(0, 0, W, H);
       const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -12885,7 +12885,13 @@
   }
   function uiIcon(id) {
     if (!(id in uiIconUrl)) {
-      try { uiIconUrl[id] = uiIconCanvas(id).toDataURL('image/png'); } catch (err) { uiIconUrl[id] = ''; }
+      try {
+        // 轉成圖檔用的另外畫在記憶體裡：從顯示卡把圖讀回來，一個要二十幾毫秒，整批會拖慢開場好幾秒
+        const cv = document.createElement('canvas'); cv.width = cv.height = 144;
+        const c = cv.getContext('2d', { willReadFrequently: true }); c.scale(3, 3);
+        UI_ICONS[id](uiIconPen(c));
+        uiIconUrl[id] = cv.toDataURL('image/png');
+      } catch (err) { uiIconUrl[id] = ''; }
     }
     const u = uiIconUrl[id];
     return u ? `<i class="ui-ico" aria-hidden="true" style="-webkit-mask-image:url(${u});mask-image:url(${u})"></i>` : '';
