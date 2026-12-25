@@ -76,6 +76,6 @@
       circ(196, 91, 9) + line([[206, 94], [230, 97]], 7.5) + crown(176, 100, 0.9) + person(46, "panic") + person(328, "panic"),
   };
 
-  K.history = { crown, throne, table, bowl, drapes, sea, gasBall, fireBag, basket, noble, cannon, hat, ridge }; // 給 woodcut-fate*.js（落選結局）用
+  K.history = { crown, throne, table, bowl, drapes, sea, gasBall, fireBag, basket, noble, cannon, hat, ridge, pistol, windowPane }; // 給 woodcut-fate*.js（落選結局）用
   global.WoodcutArt.register(S, {});
 })(window);
