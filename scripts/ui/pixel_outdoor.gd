@@ -6,6 +6,7 @@ extends RefCounted
 
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
 const Road = preload("res://scripts/ui/pixel_road.gd")
+const Roof = preload("res://scripts/ui/roof.gd")
 const PixelGrowth = preload("res://scripts/ui/pixel_growth.gd")
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const INK := Color("#3a2414")
@@ -500,6 +501,8 @@ func _house(x0: int, base: int) -> void:
 				c = ROOF_L if (x - ax + 40) % 7 < 2 else ROOF
 			if i == 0:
 				c = ROOF_L
+			if Roof.kind > 0:
+				c = Roof.shingle(x - x0 + 8, i, 4)
 			if snowy and (i < 3 or (i == 3 and (x * 7) % 5 < 2)):
 				c = SNOW if i < 2 else SNOW_D
 			if x == ax - half or x == ax + half or i == rh - 1:

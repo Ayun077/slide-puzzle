@@ -2,6 +2,7 @@ extends "res://scripts/ui/scene_pages.gd"
 ## 主頁下半部（2026-12-25 開發者選定）：營地一路延伸到導覽列，木牌是主線、地上的東西是其他入口。
 ## 定案與別再做的寫法見 docs/games/方塊露營.md。
 
+const Roof = preload("res://scripts/ui/roof.gd")
 const Road = preload("res://scripts/ui/pixel_road.gd")
 
 const TAB_TOP := 132  # 內容高（格），剛好到導覽列上緣
@@ -302,6 +303,8 @@ static func _eave(img: Image, x0: int, y0: int, w: int, snowy: bool) -> void:
 				c = Color("#b23430")
 			elif y % 3 == 0:
 				c = Color("#ec6a55")
+			if Roof.kind > 0:
+				c = Roof.shingle(x, y, 5)
 			if y >= 10:
 				c = Color("#8a5a34")
 			if snowy:
