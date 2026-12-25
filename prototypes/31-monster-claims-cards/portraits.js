@@ -55,6 +55,17 @@ function eyesShape(y, gap = 13, style = 'round', cx = 50) {
     return `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" ${S}/><circle cx="${x + 1}" cy="${y + 1}" r="2.6" fill="${INK}"/>`;
   }).join('');
 }
+// 獨眼：一顆大眼睛，表情跟 eyes() 同一套
+const oneEye = (...a) => once(oneEyeShape(...a));
+function oneEyeShape(y, style = 'round', cx = 50) {
+  if (mood) style = mood.e;
+  if (style === 'sleepy') return `<path d="M${cx - 12} ${y} q12 9 24 0" fill="none" ${S}/>`;
+  if (style === 'happy') return `<path d="M${cx - 12} ${y + 5} q12 -14 24 0" fill="none" ${S}/>`;
+  const r = style === 'wide' ? 3 : style === 'dot' ? 4.5 : 6;
+  const tear = style === 'teary' ? `<path d="M${cx + 9} ${y + 11} q4 8 0 11 q-4 -3 0 -11" fill="#8fd0ff" stroke="${INK}" stroke-width="1.5"/>` : '';
+  const brow = style === 'angry' ? `<path d="M${cx - 13} ${y - 15} L${cx} ${y - 9} L${cx + 13} ${y - 15}" fill="none" ${S}/>` : '';
+  return `<circle cx="${cx}" cy="${y}" r="13" fill="#fff" ${S}/><circle cx="${cx}" cy="${y + 1}" r="${r}" fill="${INK}"/><circle cx="${cx - 2}" cy="${y - 1}" r="1.4" fill="#fff"/>${brow}${tear}`;
+}
 const glasses = (...a) => once(glassesShape(...a));
 function glassesShape(y, gap = 13, cx = 50) {
   return `<circle cx="${cx - gap}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${S}/><circle cx="${cx + gap}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${S}/><path d="M${cx - gap + 7.5} ${y} h${2 * gap - 15}" ${S}/>`;
@@ -134,7 +145,20 @@ const P = {
   bard: c => head(skin, 56, 24) + `<path d="M22 96 q28 -22 56 0" fill="${c}" ${S}/><path d="M24 42 Q30 22 54 24 Q72 26 76 42 Z" fill="${c}" ${S}/><path d="M64 28 Q84 6 90 18 Q80 20 70 32" fill="#f5d35a" ${S}/>` + eyes(56, 10, 'teary') + mouth(68, 'o') + `<ellipse cx="18" cy="78" rx="10" ry="13" fill="#c08a52" ${S}/><path d="M18 66 V40" ${S}/>`,
   merchant: c => head(skin, 54, 24) + `<path d="M22 96 q28 -22 56 0" fill="#7a5a3a" ${S}/><path d="M24 44 h52 L64 22 h-28 Z" fill="#6a4a2a" ${S}/>` + eyes(54, 10, 'sleepy') + mouth(66, 'grin') + `<path d="M70 66 q20 -2 22 16 q-2 14 -22 12 q-6 -14 0 -28 z" fill="${c}" ${S}/><path d="M74 72 h14" stroke="${INK}" stroke-width="2"/>`,
   reporter: c => `<path d="M22 96 q28 -22 56 0" fill="${c}" ${S}/><path d="M16 46 Q4 30 10 18 Q20 32 30 36 Z M84 46 Q96 30 90 18 Q80 32 70 36 Z" fill="${c}" ${S}/>` + `<circle cx="50" cy="52" r="24" fill="${shade(c, 20)}" ${S}/>` + eyes(52, 10) + mouth(64, 'fang') + `<rect x="62" y="68" width="24" height="26" rx="2" fill="#fff" ${S}/><path d="M66 76 h16 M66 82 h16 M66 88 h10" stroke="${INK}" stroke-width="2"/><path d="M58 64 l14 -20" stroke="#f5d35a" stroke-width="4" stroke-linecap="round"/>`,
-  tour: c => head(skin, 56, 24) + `<path d="M22 96 q28 -22 56 0" fill="${c}" ${S}/><path d="M18 40 h64 M30 40 Q30 22 50 22 Q70 22 70 40" fill="#f5e08a" ${S}/>` + eyes(56, 10, 'happy') + mouth(68) + `<path d="M84 96 V44" ${S}/><path d="M84 44 l-20 6 l20 6 z" fill="#e2556b" ${S}/>`
+  tour: c => head(skin, 56, 24) + `<path d="M22 96 q28 -22 56 0" fill="${c}" ${S}/><path d="M18 40 h64 M30 40 Q30 22 50 22 Q70 22 70 40" fill="#f5e08a" ${S}/>` + eyes(56, 10, 'happy') + mouth(68) + `<path d="M84 96 V44" ${S}/><path d="M84 44 l-20 6 l20 6 z" fill="#e2556b" ${S}/>`,
+  // ---------- 第二批（2026-12-25） ----------
+  medusa: c => `<path d="M16 98 Q20 84 50 82 Q80 84 84 98 Z" fill="#7a5a8a" ${S}/>`
+    + [['M30 44 Q8 44 10 62 Q12 72 20 68', 20, 68], ['M30 36 Q10 30 8 44', 8, 44], ['M36 30 Q20 20 18 10', 18, 11], ['M46 28 Q38 14 44 6', 44, 7], ['M56 28 Q66 14 60 6', 60, 7], ['M64 30 Q80 20 82 10', 82, 11], ['M70 36 Q90 30 92 44', 92, 44], ['M70 44 Q92 44 90 62 Q88 72 80 68', 80, 68]]
+      .map(([d, x, y]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>` + once(`<circle cx="${x - 1.8}" cy="${y}" r="1.3" fill="${INK}"/><circle cx="${x + 1.8}" cy="${y}" r="1.3" fill="${INK}"/>`)).join('')
+    + `<circle cx="50" cy="54" r="25" fill="${shade(c, 55)}" ${S}/>` + once(`<path d="M27 38 h46" ${S}/><ellipse cx="39" cy="39" rx="8.5" ry="5.5" fill="#5b4a7a" ${S}/><ellipse cx="61" cy="39" rx="8.5" ry="5.5" fill="#5b4a7a" ${S}/><path d="M35 38 l4 -2 M57 38 l4 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`) + eyes(58, 11, 'sleepy') + mouth(70) + blush(66, 17),
+  cerberus: c => {
+    const dog = (tr, e, m) => `<g transform="${tr}"><path d="M26 40 L14 14 L42 26 Z M74 40 L86 14 L58 26 Z" fill="${shade(c, -30)}" ${S}/><path d="M22 48 Q22 22 50 22 Q78 22 78 48 Q78 82 50 84 Q22 82 22 48 Z" fill="${c}" ${S}/><ellipse cx="50" cy="68" rx="17" ry="13" fill="${shade(c, 55)}" ${S}/>` + eyes(47, 13, e) + once(`<ellipse cx="50" cy="60" rx="5" ry="3.6" fill="${INK}"/>`) + mouth(70, m) + '</g>';
+    return `<path d="M12 98 Q14 62 50 58 Q86 62 88 98 Z" fill="${shade(c, -20)}" ${S}/>` + dog('translate(0 25) rotate(-8 30 50) scale(.5)', 'angry', 'fang') + dog('translate(50 25) rotate(8 30 50) scale(.5)', 'teary', 'sad') + dog('translate(15 -2) scale(.7)', 'happy', 'grin') + `<path d="M22 72 Q50 84 78 72 L79 80 Q50 92 21 80 Z" fill="#c8383f" ${S}/>`;
+  },
+  mummy: c => `<path d="M16 98 Q20 84 50 82 Q80 84 84 98 Z" fill="${shade(c, -18)}" ${S}/><path d="M24 50 Q24 18 50 18 Q76 18 76 50 Q76 84 50 84 Q24 84 24 50 Z" fill="${c}" ${S}/><path d="M27 34 Q50 24 73 32 M34 23 Q54 30 70 25 M25 62 Q44 72 74 60 M32 74 Q52 68 70 73" fill="none" stroke="${INK}" stroke-width="2"/><path d="M25 42 Q50 34 75 42 L75 58 Q50 64 25 56 Z" fill="#b98f6a" ${S}/><path d="M74 34 Q92 30 88 48 Q84 60 94 68" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M74 34 Q92 30 88 48 Q84 60 94 68" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>` + eyes(49, 11) + mouth(71, 'wavy'),
+  cyclops: c => `<path d="M10 98 Q16 84 50 83 Q84 84 90 98 Z" fill="#8a5a3a" ${S}/><path d="M22 52 Q20 18 50 18 Q80 18 78 52 Q80 84 50 86 Q20 84 22 52 Z" fill="${c}" ${S}/><path d="M50 20 L44 4 L58 18 Z" fill="#f0e2c0" ${S}/><path d="M22 52 q-9 -4 -8 5 q1 8 9 7 M78 52 q9 -4 8 5 q-1 8 -9 7" fill="${c}" ${S}/>` + oneEye(46) + mouth(71) + blush(66, 19),
+  reaper: c => `<path d="M86 98 L80 14" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M86 98 L80 14" stroke="#8a5a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M84 14 Q58 -2 34 14 Q60 10 82 26 Z" fill="#cfd6e0" ${S}/><path d="M12 98 Q12 24 48 20 Q82 24 80 98 Z" fill="${c}" ${S}/><path d="M24 58 Q24 32 48 32 Q72 32 72 58 Q72 80 48 84 Q24 80 24 58 Z" fill="#2b2433" ${S}/><path d="M30 56 Q30 38 48 38 Q66 38 66 56 Q66 66 60 69 L59 78 L37 78 L36 69 Q30 66 30 56 Z" fill="#efe9da" ${S}/>` + eyes(55, 8.5, 'hollow', 48) + mouth(71, 'smile', 48),
+  rookie: c => `<path d="M84 4 L90 14 L88 76 L76 76 L76 14 Z" fill="#dfe6ee" ${S}/><path d="M68 76 H97 V82 H68 Z" fill="#c9a04a" ${S}/><path d="M78 82 H87 V97 H78 Z" fill="#8a5a3a" ${S}/><path d="M22 60 Q6 62 10 82 Q20 80 28 70 Z" fill="${c}" ${S}/>` + head(skin, 58, 23) + `<path d="M20 96 q28 -22 54 0" fill="#7f9a5a" ${S}/><path d="M27 56 Q30 42 42 46 Q50 38 58 46 Q70 42 73 56 L73 46 H27 Z" fill="${c}" ${S}/><path d="M22 46 Q22 18 50 18 Q78 18 78 46 Q50 36 22 46 Z" fill="#cfd6e0" ${S}/><path d="M50 18 v20" stroke="${INK}" stroke-width="2"/>` + eyes(59, 10) + mouth(71) + blush(68, 16)
 };
 
 // ---------- 畫風 ----------

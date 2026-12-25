@@ -18,7 +18,7 @@ const { boot } = require('./web'); const O = process.argv[2], only = process.arg
     await p.saveAudio();
   } else {
     for (const n of [1, 2, 3, 6, 7, 20, 22, 23, 25, 29, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]) { const u = await p.ev(`(()=>{const c=document.createElement('canvas');return window.drawStoryScene(c,${n},'zh-Hant')?c.toDataURL('image/png'):''})()`); if (u) require('fs').writeFileSync(`${O}/st_${String(n).padStart(2, '0')}.png`, Buffer.from(u.split(',')[1], 'base64')); }
-    for (let i = 0; i < 10; i++) { const u = await p.ev(`(()=>{const c=document.createElement('canvas');c.width=480;c.height=600;return window.drawStoryPortrait(c,'bs${i}')?c.toDataURL('image/png'):''})()`); if (u) require('fs').writeFileSync(`${O}/bs_${i}.png`, Buffer.from(u.split(',')[1], 'base64')); }
+    for (let i = 0; i < 10; i++) { const u = await p.ev(`(()=>{const c=document.createElement('canvas');c.width=480;c.height=600;return window.drawStoryPortrait(c,'bs${i}',true)?c.toDataURL('image/png'):''})()`); if (u) require('fs').writeFileSync(`${O}/bs_${i}.png`, Buffer.from(u.split(',')[1], 'base64')); }
     console.log(await p.E(`JSON.stringify(Array.from({length:10},(_,i)=>{const b=bossWho(i);return b&&(b.whoZh||b.zh||b)}))`));
   }
   await p.close();

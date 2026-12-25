@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人物立繪比較</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  html, body { height: auto !important; overflow: auto !important; position: static !important; }
+  body { display: block !important; margin: 0; padding: 0 0 40px; background: #2b211c !important; color: #f1e6cf; font-family: var(--font-display, serif); user-select: auto; }
+  .bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; padding: 10px 14px; background: #1b1512; }
+  .bar button { flex: 1; max-width: 170px; padding: 11px 0; border: 2px solid #160e0a; border-radius: 0; background: #e6d3ab; color: #241912; font: 900 16px var(--font-display, serif); }
+  .bar button.on { background: #b8372a; color: #fff3dc; }
+  .use { display: flex; flex-wrap: wrap; gap: 18px; padding: 16px 14px; align-items: flex-start; justify-content: center; }
+  .phone { position: relative; width: 360px; height: 700px; overflow: hidden; transform: translateZ(0); flex: none; }
+  .phone .story-scene { position: absolute; inset: 0; animation: none; }
+  .phone .story-box { position: absolute; left: 14px; right: 14px; bottom: 16px; margin: 0; }
+  .side { width: 360px; display: grid; gap: 18px; }
+  .card { background: #e9d8b4; color: #241912; padding: 14px; text-align: center; }
+  .card .event-face { margin: 0 auto; }
+  .card b { display: block; margin-top: 10px; font-size: 20px; }
+  .seats, .shop { display: flex; justify-content: space-between; align-items: flex-end; }
+  .seats { background: #7a4a2a; padding: 14px 10px 0; }
+  .seats canvas { width: 46px; height: 57px; box-shadow: 0 0 0 2px #160e0a; }
+  .shop { background: #3a2418; padding: 14px 8px 0; }
+  .shop canvas { width: 54px; height: 65px; }
+  #g { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; max-width: 1080px; margin: 0 auto; padding: 0 14px; }
+  #g button { padding: 0; border: 0; background: none; color: #d9c7a2; font: 700 14px var(--font-display, serif); cursor: pointer; }
+  #g canvas { display: block; width: 100%; aspect-ratio: 240/300; margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<div class="bar"><button data-v="old">現在</button><button data-v="new">版畫風</button><button data-v="deep" class="on">深邃（25 位）</button></div>
+<div class="use">
+  <div class="phone"><div class="story-scene has-stage"><div class="story-frame">
+    <div class="story-stage"><div class="story-stage-frame"><div class="story-stage-win"></div></div></div>
+    <div class="story-box"><canvas id="face" class="story-face" width="480" height="600"></canvas><span class="story-name" id="nm"></span><p class="story-text" id="tx">「你就是老師傅的孫子？」</p></div>
+  </div></div></div>
+  <div class="side">
+    <div class="card"><canvas class="event-face" id="ev" width="480" height="600"></canvas><b id="evn"></b></div>
+    <div class="seats"></div>
+    <div class="shop"></div>
+  </div>
+</div>
+<div id="g"></div>
+<script src="portrait-look/old.js"></script>
+<script>const V = { old: { face: drawStoryPortrait, guest: drawStoryGuest } };</script>
+<script src="portrait-look/print.js"></script>
+<script>V.new = { face: drawStoryPortrait, guest: drawStoryGuest };
+  const dk = k => k + '+';
+  V.deep = { face: (c, k) => V.new.face(c, dk(k)), guest: (c, k) => V.new.guest(c, dk(k)) };</script>
+<script src="../story-art.js"></script>
+<script>
+  const N = { sp0: '博多屋台老闆', sp1: '道後湯屋女將', sp2: '瀨戶造船老釘師', sp3: '祇園茶屋老闆娘', sp4: '箱根湯本老掌櫃', sp5: '小樽木匠頭領', sp6: '下町修錶匠', sp7: '淺草町內會長', sp8: '銀座俱樂部媽媽桑', sp9: '帝都造幣社長', bs0: '薩摩港稅吏', bs1: '鳴門渦潮船頭', bs2: '水軍頭目', bs3: '花街大老闆', bs4: '關所番頭', bs5: '大雪山山守', bs6: '帝都沙漏吏', bs7: '土藏番', bs8: '黑市掮客', pt0: '麵攤阿伯', pt1: '小學生', pt2: '愛打賭的大叔', pt3: '車掌小姐', pt4: '釘師傅', pt5: '黑市商人' };
+  const $ = s => document.querySelector(s), PT = ['pt0', 'pt1', 'pt2', 'pt3', 'pt4', 'pt5'];
+  let v = new URLSearchParams(location.search).get('v') || 'deep', id = 'sp3', scene = -1;
+  const mk = (box, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; box.appendChild(c); return c; };
+  const seats = PT.map(() => mk($('.seats'), 240, 300)), shop = PT.map(() => mk($('.shop'), 240, 288));
+  const cells = Object.keys(N).map(k => { const b = document.createElement('button'); const c = mk(b, 480, 600); b.append(N[k]); b.onclick = () => { id = k; use(); scrollTo({ top: 0, behavior: 'smooth' }); }; $('#g').append(b); return [k, c]; });
+  function use() {
+    V[v].face($('#face'), id); $('#nm').textContent = N[id];
+    const pt = id[0] === 'p' ? id : 'pt2'; V[v].face($('#ev'), pt); $('#evn').textContent = N[pt];
+    const n = id[0] === 'p' ? 40 + +id[2] : 10 + +id[2];
+    if (n !== scene) { scene = n; const w = $('.story-stage-win'); w.innerHTML = ''; const c = document.createElement('canvas'); drawStoryScene(c, n, 'zh', undefined, { top: (88 + (700 - 88 - 180 - 360) / 2) * 2, h: 1400 }); w.append(c); }
+  }
+  function paint() {
+    document.querySelectorAll('.bar button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    cells.forEach(([k, c]) => V[v].face(c, k)); PT.forEach((k, i) => { V[v].face(seats[i], k); V[v].guest(shop[i], k); }); use();
+  }
+  document.querySelectorAll('.bar button').forEach(b => b.onclick = () => { v = b.dataset.v; paint(); });
+  const t = performance.now(); paint(); window.__ms = performance.now() - t;
+  if (location.hash === '#ms') $('.bar').lastChild.textContent = `全部 ${Math.round(window.__ms)}ms`;
+</script>
+</body>
+</html>

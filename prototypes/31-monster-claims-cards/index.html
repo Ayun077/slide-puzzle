@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <script src="./report.js?v=1" data-game="monster" data-play></script>
+  <script src="./save-guard.js?v=1" data-game="monster"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《魔物保險公司：理賠窗口》Monster Claims Desk</title>
   <link rel="manifest" href="manifest.json" />
@@ -426,19 +427,20 @@
   <script src="../shared/claude.js?v=3"></script>
   <script src="./cards.js?v=15"></script>
   <script src="./events.js?v=16"></script>
-  <script src="./portraits.js?v=10"></script>
+  <script src="./portraits.js?v=11"></script>
   <script src="./decor.js?v=1"></script>
   <script src="./office.js?v=9"></script>
   <script src="./comics.js?v=6"></script>
-  <script src="./story.js?v=3"></script>
+  <script src="./story.js?v=4"></script>
   <script src="./links.js?v=3"></script>
   <script src="./friends.js?v=2"></script>
   <script src="./terms.js?v=3"></script>
   <script src="./hooks.js?v=4"></script>
+  <script src="./newcomers.js?v=3"></script>
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 49, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 52, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved
@@ -448,7 +450,7 @@
     if (lang !== 'zh-Hant') document.write('<script src="./i18n/' + lang + '.js?v=' + V + '"><\/script>');
   })();
   </script>
-  <script src="./game.js?v=110"></script>
+  <script src="./game.js?v=111"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=3"></script>
 </body>

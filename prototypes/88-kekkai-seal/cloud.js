@@ -32,6 +32,7 @@
   let notice = '';
   let busy = false;
   let lastSyncTry = 0;
+  let asked = false; // 進度變少這件事，開一次遊戲只問一次
 
   // ---------- 小工具 ----------
   function isApp() {
@@ -101,6 +102,10 @@
   function summaryLine(s) {
     const v = s || {};
     return `結案 ${v.cleared || 0} 關・封印 ${v.sealed || 0} 隻・勾玉 ${v.magatama || 0}`;
+  }
+  // 結案和封印正常玩不會變少；比雲端少多半是存檔壞掉歸零，不能自動蓋掉雲端（2026-12-25）
+  function isBehind(local, cloud) {
+    return local.cleared < (Number(cloud.cleared) || 0) || local.sealed < (Number(cloud.sealed) || 0);
   }
   function isEmptyProgress(s) {
     return !s || (!s.cleared && !s.sealed && !s.magatama);
@@ -226,7 +231,7 @@
     if (raw.length > MAX_BYTES) throw new Error('too large');
     const r = await rpc('kekkai_save_put', { p_data: data, p_summary: summarize(data), p_base_rev: baseRev });
     if (r && r.conflict) return { conflict: true };
-    writeJson(SYNC_KEY, { rev: r.rev, hash: hashOf(data), at: r.updated_at || new Date().toISOString() });
+    writeJson(SYNC_KEY, { rev: r.rev, hash: hashOf(data), at: r.updated_at || new Date().toISOString(), sum: summarize(data) });
     return { ok: true };
   }
   // 登入後或開遊戲時：雲端跟手機誰新？兩邊都改過才請玩家選
@@ -243,7 +248,7 @@
     }
     const cloudHash = hashOf(cloud.data);
     if (cloudHash === localHash) {
-      writeJson(SYNC_KEY, { rev: cloud.rev, hash: localHash, at: cloud.updated_at });
+      writeJson(SYNC_KEY, { rev: cloud.rev, hash: localHash, at: cloud.updated_at, sum: summarize(local) });
       if (afterLogin) openPanel();
       return;
     }
@@ -254,7 +259,9 @@
       useCloud(cloud);
       return;
     }
-    if (!afterLogin && !cloudChanged && localChanged) {
+    const behind = isBehind(summarize(local), summarize(cloud.data));
+    if (behind) asked = true;
+    if (!afterLogin && !cloudChanged && localChanged && !behind) {
       await upload(cloud.rev);
       return;
     }
@@ -262,7 +269,7 @@
   }
   function useCloud(cloud) {
     applyData(cloud.data);
-    writeJson(SYNC_KEY, { rev: cloud.rev, hash: hashOf(snapshot()), at: cloud.updated_at });
+    writeJson(SYNC_KEY, { rev: cloud.rev, hash: hashOf(snapshot()), at: cloud.updated_at, sum: summarize(snapshot()) });
     root.location.reload();
   }
   // 平常的自動備份：存檔有變就傳；雲端被別支手機改過就請玩家選
@@ -273,8 +280,11 @@
     lastSyncTry = now;
     const st = syncState();
     if (hashOf(snapshot()) === st.hash) return;
+    const behind = isBehind(summarize(snapshot()), st.sum || {});
+    if (behind && asked) return;
     busy = true;
     try {
+      if (behind) { await reconcile(false); return; }
       const r = await upload(st.rev);
       if (r.conflict) await reconcile(false);
     } catch (_) {
@@ -383,6 +393,7 @@
         notice = r.conflict ? '雲端剛剛又被更新了，請再選一次。' : '已用這支手機的進度覆蓋雲端。';
         if (r.conflict) { busy = false; await reconcile(false); return; }
       } else if (act === 'sync') {
+        if (isBehind(summarize(snapshot()), syncState().sum || {})) { busy = false; await reconcile(false); return; }
         const r = await upload(syncState().rev);
         if (r.conflict) { busy = false; await reconcile(false); return; }
         notice = '備份完成。';
@@ -461,7 +472,7 @@
     doc.addEventListener('visibilitychange', () => { if (doc.hidden) autoSync(true); });
   }
 
-  root.KekkaiCloud = { open: openPanel, signedIn, sync: () => autoSync(true) };
+  root.KekkaiCloud = { reconcile, autoSync, open: openPanel, signedIn, sync: () => autoSync(true) };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(window);

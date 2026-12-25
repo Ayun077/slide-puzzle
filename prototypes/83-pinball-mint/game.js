@@ -1359,27 +1359,29 @@
     { zh: '日本橋大金庫', ja: '日本橋大金庫', en: 'Nihonbashi Bank Vault' }
   ];
 
-  const VISTA_IMAGES = Array.from({ length: CAMPAIGN_CHAPTERS }, (_, i) => {
-    const img = new Image();
-    img.src = `./vista_ch${i}.webp`;
+  // 風景圖用到才載：開場就抓 12 張會跟第一個畫面搶頻寬。其餘的等開場完一張一張補
+  const vistaCache = {};
+  function vistaOf(key, quiet) { // key：第幾區，或 'osaka'；quiet＝只是先備著，載好不用重畫主頁
+    const img = vistaCache[key] || (vistaCache[key] = new Image());
+    if (!quiet) img.want = true;
+    if (img.src) return img;
     img.onload = () => {
+      if (typeof key !== 'number' || !img.want) return;
       if (typeof boardCache !== 'undefined') boardCache.clear();
       if (typeof hubView !== 'undefined' && !hubView.classList.contains('hidden') && typeof activeTab !== 'undefined' && activeTab === 'stages') {
         renderHub();
       }
     };
+    img.src = typeof key === 'number' ? `./vista_ch${key}.webp` : `./vista_${key}.webp`;
     return img;
-  });
-  const VISTA_OSAKA_IMG = (() => {
-    const img = new Image();
-    img.src = './vista_osaka.webp';
-    return img;
-  })();
-  const VISTA_CHALLENGE_IMG = (() => {
-    const img = new Image();
-    img.src = './vista_challenge.webp';
-    return img;
-  })();
+  }
+  function vistaFillRest() {
+    const left = [...Array(CAMPAIGN_CHAPTERS).keys(), 'osaka'].filter(k => !vistaCache[k]);
+    if (!left.length) return;
+    const img = vistaOf(left[0], true), next = () => setTimeout(vistaFillRest, 200);
+    img.addEventListener('load', next, { once: true }); img.addEventListener('error', next, { once: true });
+  }
+  if (!globalThis.__SHOWA_HEADLESS) window.addEventListener('load', () => setTimeout(vistaFillRest, 4000), { once: true });
 
   function stageLocale(id) {
     if (id === CHAIRS_ID) return L('爺爺的店', '祖父の店', "Grandpa's Parlor");
@@ -1513,6 +1515,8 @@
     d.loop = true;
     d.volume = ((save.settings.bgmVol ?? 80) / 100) * 0.48;
   });
+  // 瀏覽器要玩家碰過畫面才准放音樂，在那之前先不下載（一首 2MB，會跟開場搶頻寬）
+  let bgmTouched = !!globalThis.__SHOWA_HEADLESS;
   let bgmSourceMode = 'checking'; // 'custom' | 'file' | 'synth'
   let bgmCustomUrl = null;
   let bgmTriedShowaFallback = false;
@@ -2067,9 +2071,10 @@
       bgmDecks[0].load();
     } else {
       bgmSourceMode = 'checking';
-      const url = `./bgm_${rec.id}.mp3?v=18`;
-      bgmDecks[0].src = url;
-      bgmDecks[0].load();
+      const lazy = !bgmTouched || !(save.settings.bgm || previewRecordId); // 還沒碰過畫面，或音樂關著：播的時候才下載
+      bgmDecks[0].preload = lazy ? 'none' : 'auto';
+      bgmDecks[0].src = `./bgm_${rec.id}.mp3?v=18`;
+      if (!lazy) bgmDecks[0].load();
     }
     applyBgmDeckVolumes();
     updateMusicModalStatus();
@@ -2351,6 +2356,7 @@
       bgmDecks.forEach(d => d.pause());
       return;
     }
+    if (!bgmTouched) return;
     if (!bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom' || bgmSourceMode === 'checking')) {
       applyBgmDeckVolumes();
       activeBgmDeck().play().catch(() => {});
@@ -2387,7 +2393,10 @@
   });
 
   function unlockAudioOnGesture() {
+    const first = !bgmTouched;
+    bgmTouched = true;
     if (!save.settings.bgm && !previewRecordId) return;
+    if (first && bgmSourceMode === 'checking' && !bgmSynthOnly()) { const d = activeBgmDeck(); d.preload = 'auto'; d.load(); } // 載好會自己接著播（onBgmFileReady）
     if (!bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom' || bgmSourceMode === 'checking')) {
       if (activeBgmDeck().paused) {
         applyBgmDeckVolumes();
@@ -2399,6 +2408,7 @@
     }
   }
   window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('pointerup', unlockAudioOnGesture, { passive: true }); // 手指放開才算「碰過」，按下那次會被瀏覽器擋
   window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
 
   function updateSignboardVinyl() {
@@ -5210,8 +5220,8 @@
   function drawDistrictScenery(c, stage, th) {
     const cx = CHUTE_X / 2;
     const ch = stage.ch || 0;
-    const vistaImg = VISTA_IMAGES[ch];
-    if (vistaImg && vistaImg.complete && vistaImg.naturalWidth > 0) {
+    const vistaImg = vistaOf(ch);
+    if (vistaImg.complete && vistaImg.naturalWidth > 0) {
       c.save();
       c.globalAlpha = th.darkText ? 0.16 : 0.13;
       const drawW = CHUTE_X - 24;
@@ -6516,8 +6526,9 @@
     const cw = cv.width;
     const ch = cv.height;
 
-    const vistaImg = st.id === 9 && VISTA_OSAKA_IMG.complete && VISTA_OSAKA_IMG.naturalWidth > 0 ? VISTA_OSAKA_IMG : VISTA_IMAGES[st.ch];
-    if (vistaImg && vistaImg.complete && vistaImg.naturalWidth > 0) {
+    const osaka = st.id === 9 && vistaOf('osaka');
+    const vistaImg = osaka && osaka.complete && osaka.naturalWidth > 0 ? osaka : vistaOf(st.ch);
+    if (vistaImg.complete && vistaImg.naturalWidth > 0) {
       const iw = vistaImg.naturalWidth;
       const ih = vistaImg.naturalHeight;
       const sliceW = Math.min(iw, Math.round(ih * (cw / ch)));
@@ -8968,7 +8979,7 @@
     const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0], cv = scene.querySelector('canvas');
     const paint = () => drawStageMiniSchematic(cv, wk.stage, th);
     paint();
-    const im = VISTA_IMAGES[wk.stage.ch];
+    const im = vistaOf(wk.stage.ch);
     if (im && !im.complete) im.addEventListener('load', () => { if (cv.isConnected) paint(); }, { once: true });
 
     let extra = null;
@@ -12363,11 +12374,12 @@
   function playStory(opts, onDone) {
     if (!storyScene || !opts.lines || !opts.lines.length) { if (onDone) onDone(); return; }
     storyOpen = true;
+    if (window.warmStoryPortraits) window.warmStoryPortraits([...new Set(opts.lines.map(l => l.face).filter(Boolean))].slice(0, 6)); // 這段會出場的人先在背景畫好
     storyQueue = opts.lines;
     storyIdx = 0;
     storyDefBg = opts.bg || 0;
     storyCurBg = -1;
-    storyCurFace = null;
+    storyCurFace = undefined; // 不能用 null：第一句是旁白時會被當成「沒換人」，上一段的人就留在畫面上
     storyCurScene = -1;
     if (storyStage) storyStage.querySelector('.story-stage-win').innerHTML = '';
     storyHint = opts.endHint || '';
@@ -18804,15 +18816,22 @@
   }
   // ---- 單機進度雲端備份（supabase/cloud-save.sql；只給綁了 Google 的帳號）----
   // 退到背景、主線過關時自動備份（30 秒內最多一次）；新手機登入後、本機一關都沒過才自動還原，其餘要自己按
+  // 過關數比雲端少（多半是存檔壞掉歸零）就不自動蓋掉雲端，跳帳號面板讓玩家選；沒看過雲端之前也不傳（2026-12-25）
   let cloudSaveAt = 0;
+  let cloudBest = null; // 雲端過了幾關；null = 這次開遊戲還沒看過
   async function cloudSavePush(force = false) {
     if (!netHasServer() || !authLinked() || FULL_TEST || globalThis.__SHOWA_HEADLESS) return false;
     const now = Date.now();
     if (!force && now - cloudSaveAt < 30000) return false;
     cloudSaveAt = now;
     try {
+      if (!force) {
+        if (cloudBest === null) await cloudSavePull(false);
+        if (cloudBest === null || (save.clearedStages || []).length < cloudBest) return false;
+      }
       const data = { ...save }; delete data._sig;
       await ladderRpc('sp_save_put', { p_data: data, p_cleared: (save.clearedStages || []).length });
+      cloudBest = (save.clearedStages || []).length;
       return true;
     } catch (_) { return false; }
   }
@@ -18820,9 +18839,15 @@
     if (!netHasServer() || !authLinked() || FULL_TEST || globalThis.__SHOWA_HEADLESS) return false;
     try {
       const res = await ladderRpc('sp_save_get');
+      if (res && !res.found) cloudBest = 0;
       if (!res || !res.found || !res.data || typeof res.data !== 'object') return false;
       const localCleared = (save.clearedStages || []).length;
       const cloudCleared = Number(res.cleared) || (Array.isArray(res.data.clearedStages) ? res.data.clearedStages.length : 0);
+      cloudBest = cloudCleared;
+      if (!forceRestore && localCleared > 0 && localCleared < cloudCleared && !run && !document.hidden) {
+        authNotice = L(`雲端過了 ${cloudCleared} 關，這支手機只有 ${localCleared} 關。要留哪一份？`, `クラウドは${cloudCleared}台、この端末は${localCleared}台クリア。どちらを残しますか？`, `Cloud: ${cloudCleared} stages cleared. This phone: ${localCleared}. Which one to keep?`);
+        openAccountSheet();
+      }
       if (!forceRestore && !(localCleared === 0 && cloudCleared > 0)) return false;
       if (run) return false;
       const merged = { ...defaultSave(), ...res.data };
@@ -24066,7 +24091,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
