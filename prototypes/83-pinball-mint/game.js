@@ -2798,7 +2798,7 @@
   const PARTS = {
     gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '撞一下，珠子多值 $18', descJa: '衝突ごとに玉価値 +$18（星数で倍率上昇）', descEn: '+$18 ball value per hit (scales with stars)' },
     split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に（★3は3玉）、1玉1回。分裂後の玉は部品の加算が6割に', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 60% from parts' },
-    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  short: 'x1.45',  desc: '彈飛珠子，價值 x1.45。同一顆珠撞到第 2 面起，每面再多 0.1', descJa: '玉を弾き返し玉価値 x1.45。同じ玉が2面目以降に当たるごとに +0.1、同じ太鼓は1玉1回', descEn: 'Bounces the ball, value x1.45. Each extra drum the same ball hits adds +0.1' },
+    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  get short() { return `x${drumShow()}`; },  get desc() { return `彈飛珠子，價值 x${drumShow()}。同一顆珠撞到第 2 面起，每面再多 0.1`; }, get descJa() { return `玉を弾き返し玉価値 x${drumShow()}。同じ玉が2面目以降に当たるごとに +0.1、同じ太鼓は1玉1回`; }, get descEn() { return `Bounces the ball, value x${drumShow()}. Each extra drum the same ball hits adds +0.1`; } },
     piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆出 $90', descJa: '3回衝突で賞金爆発＆大当り花弁を開放', descEn: '3 hits burst cash & open center tulip' },
     magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '把珠子吸過來，擦過就給錢', descJa: '付近の玉を引き寄せ接触で小銭獲得', descEn: 'Pulls nearby balls & grants cash on graze' },
     recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '掉進最差的袋子，免費重打', descJa: '返魂印を付与し、最低倍率／封鎖袋で無料再発射（星で強化）', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
@@ -2837,7 +2837,7 @@
   // 儲值回饋限定零件（商店與關卡獎勵都拿不到）。值 = 外形沿用哪一種零件；效果在撞擊判定裡各自寫
   // 零件列上方那一行：選到的零件做什麼，越短越好
   const PART_SHORT = {
-    gold: ['+$18', '+$18', '+$18'], split: ['1 顆變 2 顆', '1玉が2玉に', '1 ball → 2'], mult: ['價值 x1.45', '価値 x1.45', 'Value x1.45'],
+    gold: ['+$18', '+$18', '+$18'], split: ['1 顆變 2 顆', '1玉が2玉に', '1 ball → 2'], get mult() { return [`價值 x${drumShow()}`, `価値 x${drumShow()}`, `Value x${drumShow()}`]; },
     piggy: ['撞 3 次 +$90', '3回で +$90', '3 hits: +$90'], magnet: ['吸珠子', '玉を吸う', 'Pulls balls'], recycle: ['救回一次', '1回やり直し', 'One free retry'],
     gong: ['撞 4 次，全部 +$15', '4回で全玉 +$15', '4 hits: all +$15'], abacus: ['越撞越多', '当たるほど増える', 'More per hit'], fan: ['吹回上面 +$20', '上へ戻す +$20', 'Blows up, +$20'],
     plank: ['改方向', '向きを変える', 'Redirects'], torii: ['穿過 x1.45', 'くぐると x1.45', 'Pass: x1.45'], omikuji: ['抽籤', 'くじ引き', 'Draws luck'],
@@ -11548,7 +11548,7 @@
   // 盤面裝 n 個時的數字（★1）。說明頁、補給卡共用，改平衡時跟著常數走
   function sectNum(id, n) {
     if (id === 'split') return n < 2 ? '1→2' : `+$${PINWHEEL_WIND * (n - 1)}`;
-    if (id === 'mult') { let v = 1; for (let i = 0; i < n; i++) v *= 1.45 + MUL_STEP * i; return `x${n < 2 ? v : v.toFixed(1)}`; }
+    if (id === 'mult') { let v = 1; for (let i = 0; i < n; i++) v *= DRUM_SOLO[0] + MUL_STEP * i; return `x${n < 2 ? v : v.toFixed(1)}`; }
     if (id === 'saisen') return `$${40 * n}`;
     if (id === 'lantern') return `+$${6 * n}`;
     if (id === 'omikuji') return `${Math.round((0.3 + OMI_STEP * (n - 1)) * 100)}%`;
@@ -11658,7 +11658,7 @@
       if (id === 'split') ball([[0.45, 30, 20], [1.2, 4, 96]]);
     }
     if (id === 'gong') fdBall(c, 58, 74, 6); // 場上另一顆珠：沒撞到也加錢
-    const [w1, w2] = { split: ['1→2', '+$18'], mult: ['x1.45', 'x1.55'], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
+    const [w1, w2] = { split: ['1→2', '+$18'], mult: [`x${DRUM_SOLO[0]}`, `x${DRUM_SOLO[0] + MUL_STEP}`], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
     if (near(0.45, 1.0)) fdText(c, w1, 34, 14, 16);
     if (t > 1.0) { fdText(c, w2, 98, 22, 19); if (id === 'gong') fdText(c, w2, 34, 80, 15); }
   }
@@ -14376,7 +14376,7 @@
     senryo: [['+$45', '+$45', '+$45'], ['每撞一下', '当たるたび', 'per hit']],
     raiko: [['×1.9', '×1.9', '×1.9'], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']],
     split: [['1→2', '1→2', '1→2'], ['一顆變兩顆', '玉が2つに', 'ball splits']],
-    mult: [['×1.45', '×1.45', '×1.45'], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']],
+    get mult() { const x = `×${drumShow()}`; return [[x, x, x], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']]; },
     piggy: [['+$90', '+$90', '+$90'], ['撞滿 3 次', '3回当てる', 'after 3 hits']],
     magnet: [['吸珠子', '吸い寄せ', 'Pull'], ['擦過就給錢', '触れると小銭', 'cash on graze']],
     recycle: [['重打', '再発射', 'Retry'], ['掉進最差的袋子時', '最低の袋に落ちたら', 'from worst pocket']],
@@ -14409,7 +14409,7 @@
     const n = sectPegs(pk.sect) + 1;
     if (n < 2) return null;
     if (pk.sect === 'saisen') return [`+$${40 * n}`, L(`裝到 ${n} 箱，每下存`, `${n}箱で毎回貯金`, `per hit, ${n} boxes`)];
-    if (pk.sect === 'mult') return [`×${((pk.key === 'raiko' ? 1.9 : 1.45) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, '')}`, L(`連撞第 ${n} 面`, `${n}面目`, `on drum ${n}`)];
+    if (pk.sect === 'mult') return [`×${((pk.key === 'raiko' ? 1.9 : DRUM_SOLO[0]) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, '')}`, L(`連撞第 ${n} 面`, `${n}面目`, `on drum ${n}`)];
     if (pk.sect === 'lantern') return [L(...DRAFT_FACE.lantern[0]), L(`${n} 盞一起變亮`, `${n}灯とも明るく`, `${n} heat up together`)];
     if (pk.sect === 'omikuji') return [sectNum('omikuji', n), L('大吉，抽不到凶', '大吉・凶なし', 'great, no bad')];
     if (pk.sect === 'gong') return [`+$${15 * n}`, L('敲響一次，全場', '1回で全玉', 'all balls, per ring')];
@@ -20012,7 +20012,7 @@
         b.y = p.y + ny * minD;
 
         const dot = b.vx * nx + b.vy * ny;
-        const bounce = p.type === 'mult' || p.type === 'raiko' ? (brB(p) ? 1.45 : 1.16) : m.bounce;
+        const bounce = p.type === 'mult' || p.type === 'raiko' ? (brB(p) ? 1.45 : p.type === 'mult' && soloExtras() ? DRUM_BOUNCE : 1.16) : m.bounce;
         b.vx = (b.vx - 2 * dot * nx) * bounce + (simRand() - 0.5) * 16;
         b.vy = (b.vy - 2 * dot * ny) * bounce;
         if (ny < -0.94 && Math.abs(nx) < 0.12) {
@@ -20571,8 +20571,10 @@
   }
   // 太鼓派：同一顆珠子撞過的倍率零件（太鼓、雷神太鼓、朱鳥居）越多種孔，下一面加得越多
   const MUL_STEP = 0.1;
-  // 一般太鼓各星的倍率。單機壓低（2026-12-26 使用者：「把太鼓拉低就好了」「用降三星倍率的做法」），對戰、名台照舊
-  const DRUM_SOLO = [1.45, 1.5, 1.6, 1.75], DRUM_OLD = [1.45, 1.75, 2.1, 2.5]; // ★1、★2、★3、★3 甲
+  // 一般太鼓各星的倍率。單機壓低（2026-12-26 使用者：「把太鼓拉低就好了」「找到太鼓太強的原因就直接調低」），對戰、名台照舊
+  const DRUM_SOLO = [1.25, 1.35, 1.45, 1.6], DRUM_OLD = [1.45, 1.75, 2.1, 2.5]; // ★1、★2、★3、★3 甲
+  const DRUM_BOUNCE = 0.85; // 單機：以前撞太鼓會加速（1.16），多彈好幾下，跟倍率各佔一半的原因
+  const drumShow = () => (run && (run.vs || run.week) ? DRUM_OLD : DRUM_SOLO)[0]; // 說明文字用的★1 倍率
   const drumMul = p => (soloExtras() ? DRUM_SOLO : DRUM_OLD)[p.level === 3 ? (brA(p) ? 3 : 2) : p.level === 2 ? 1 : 0];
   // 提燈：撞到時珠子也變值錢，加的是這一下給的錢的幾成（只給現金吃不到袋口倍率，後段等於沒有）
   const LAMP_VAL = 0.4;

@@ -50,7 +50,7 @@ ok(wk[1] === 0 && wk[0] < 250, `名台：照舊只領原額（$${wk[0]}）`);
   e[1].type = 'saisen';
   ok(a.sectOn().join() === 'saisen' && a.sectPegs('saisen') === 2, '第 2 個箱子裝上：掛出 ×2');
   e[0].type = 'mult'; e[1].type = 'mult';
-  ok(/1\.65/.test(a.draftFace({ kind: 'part', key: 'mult', sect: 'mult' })[0]), '太鼓卡大字寫第 3 面 ×1.65');
+  ok(/1\.45/.test(a.draftFace({ kind: 'part', key: 'mult', sect: 'mult' })[0]), '太鼓卡大字寫第 3 面 ×1.45');
   const any = new Proxy(() => any, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : any), set: () => true, apply: () => any });
   for (const id in a.SECTS) for (const t of [0.2, 0.5, 1.1, 1.6, 2]) a.drawSectDemo(any, id, a.SECTS[id].core[0], t);
 }
@@ -73,13 +73,13 @@ function hit(type, n, mode = 'campaign', before = () => {}) {
   const hot = hit('lantern', 1, 'campaign', e => { e[0].charge = 90; });
   ok(l.b.val === 105 && hot.b.val === 141 && lw.b.val === 100, `提燈：珠子也變值錢，越亮加越多，名台不加（${l.b.val}、${hot.b.val}、${lw.b.val}）`);
   const d3 = hit('mult', 1, 'campaign', e => { e[0].level = 3; }), d3w = hit('mult', 1, 'weekly', e => { e[0].level = 3; });
-  ok(d3.b.val === 160 && d3w.b.val === 210, `太鼓 ★3：單機 x1.6、名台照舊 x2.1（${d3.b.val}、${d3w.b.val}）`);
+  ok(d3.b.val === 145 && d3w.b.val === 210, `太鼓 ★3：單機 x1.45、名台照舊 x2.1（${d3.b.val}、${d3w.b.val}）`);
   const one = hit('gong', 1, 'campaign', e => { e[0].hits = 3; }), three = hit('gong', 3, 'campaign', e => { e[0].hits = 3; }), gw = hit('gong', 3, 'weekly', e => { e[0].hits = 3; });
   ok(one.b.val === 115 && three.b.val === 145 && gw.b.val === 115, `銅鑼：1 面 +15、3 面 +45、名台照舊 +15（${one.b.val}、${three.b.val}、${gw.b.val}）`);
   let bad1 = 0, bad2 = 0;
   for (let i = 0; i < 80; i++) { if (hit('omikuji', 1).b.val < 100) bad1++; if (hit('omikuji', 2).b.val < 100) bad2++; }
   ok(bad1 > 0 && bad2 === 0, `神籤：1 支會抽到凶（80 次 ${bad1} 次），2 支不會`);
-  ok(a.sectNum('mult', 3) === 'x3.7' && a.sectNum('omikuji', 2) === '38%' && a.sectNum('gong', 3) === '+$45', '說明頁的數字跟規則一致');
+  ok(a.sectNum('mult', 3) === 'x2.4' && a.sectNum('omikuji', 2) === '38%' && a.sectNum('gong', 3) === '+$45', '說明頁的數字跟規則一致');
   ok(Object.keys(a.SECTS).every(id => a.SECT_HOW[id] && a.SECT_NAME[id]), '每一派都有說明和牌子');
 }
 { // 沒選派給兩條路；挑了就認定，補缺的，偶爾有別派可以轉行
