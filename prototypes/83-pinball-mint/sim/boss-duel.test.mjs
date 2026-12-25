@@ -36,7 +36,16 @@ if (!process.env.RATE) {
   const a = load(11), b = load(12);
   ok(!a.duelOpen(3) && b.duelOpen(3) && !b.duelOpen(6), '打過該區首領關才開放');
   ok(!load().duelOpen(0) && !load().duelOpen(9), '其他區沒有');
-  ok(CHS.every(ch => !b.STAGES[b.duelStage(ch)].boss && b.STAGES[b.duelStage(ch)].ch === ch), '用同一區、沒有首領干擾的盤面');
+  for (const ch of CHS) {
+    b.startVersus(b.duelStage(ch), 'sym', b.DUELS[ch].bot);
+    const P = b.run.pegs;
+    ok(b.run.stage === b.DUEL_STAGES[ch] && !b.STAGES.includes(b.run.stage) && !b.run.stage.boss, `第 ${ch + 1} 區用專屬盤面，不在主線裡`);
+    ok(P.every(p => P.some(q => Math.abs(q.x + p.x - 556) <= 3 && q.y === p.y && (q.type === 'pin') === (p.type === 'pin'))), `第 ${ch + 1} 區盤面左右對稱（${P.filter(p => p.type !== 'pin').length} 個孔）`);
+    const hit = {}, all = Array.from({ length: 6 }, (_, i) => play(ch, `h${i}`, 'skilled'));
+    all.forEach(g => g.x.run.vsReview.heat.forEach(h => Object.keys(h || {}).forEach(k => { hit[k] = 1; })));
+    const dead = all[0].x.run.pegs.filter(p => p.type !== 'pin' && !hit[p.id]).map(p => `${p.x},${p.y}`);
+    ok(!dead.length, `第 ${ch + 1} 區每個孔都打得到 ${dead}`);
+  }
   ok(CHS.every(ch => ['intro', 'rule', 'win', 'lose', 'draw'].every(k => { const t = b.duelLines(ch, [k])[0].text; return t && t.length <= 34; })), '台詞都有、每句 32 字內');
   if (CHS.length === 3) {
     ok(mid[3] < mid[6] && mid[3] < mid[8], '花街大老闆的零件最靠中間');

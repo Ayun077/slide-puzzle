@@ -925,7 +925,7 @@
   }
   // ---- 首領對打（2026-12-25 使用者選第 4、7、9 區）：打過那一區的首領關，選關頁最後多一張，可打可不打 ----
   // 一人一種打法，寫在 VS_BOT_LEVELS（val／upgrade／mid）；贏了送頭銜。
-  // 盤面用那一區的第二台：首領台在對戰裡也會套首領干擾，左右不公平
+  // 盤面各有專屬的一張（DUEL_STAGES）
   const DUELS = {
     3: {
       bot: 'patron4', title: ['大當都藏在正中間', '真ん中を守る', 'Guards the middle'],
@@ -952,7 +952,7 @@
       draw: ['「平手最沒意思了，再賭一場。」', '「引き分けが一番つまらん。もう一勝負だ。」', '"A draw is the dullest thing. Bet again."']
     }
   };
-  const duelStage = ch => ch * 3 + 1;
+  const duelStage = ch => 100 + ch; // DUEL_STAGES 的編號
   const duelOpen = ch => !!DUELS[ch] && (save.clearedStages || []).includes(ch * 3 + 2);
   const duelWon = ch => !storyFresh(`duel${ch}_win`);
   const duelOfBot = bot => (bot && !bot.shadow ? Object.keys(DUELS).map(Number).find(ch => DUELS[ch].bot === bot.level) : undefined);
@@ -1389,6 +1389,7 @@
 
   function stageTitle(st) {
     const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    if (st.title) return L(...st.title);
     if (st.id === CHAIRS_ID) return L('終 · 兩張椅子', '終 · 二つの椅子', 'Fin. Two Chairs');
     if (lang === 'en') return STAGE_EN[st.id] || st.name;
     if (lang === 'zh-Hans') return toHans(st.name);
@@ -4009,6 +4010,41 @@
       return out;
     }
   };
+  // 首領對打的專屬盤面（2026-12-25 使用者要求）：地形配合首領的打法。左右對稱，不進主線、名台、對戰抽台
+  // ownHoles＝孔自己排滿，不自動補（自動補的常落在珠子到不了的死角）
+  const mirrorPins = list => {
+    const left = list.filter(p => p.type === 'pin' && p.x < 264);
+    return list.filter(p => p.type !== 'pin').concat(left, left.map(p => ({ ...p, x: 556 - p.x })));
+  };
+  const pairHoles = (...xy) => xy.flatMap(([x, y, type = 'empty']) => (x === 278 ? [{ x, y, type }] : [{ x, y, type }, { x: 556 - x, y, type }]));
+  const DUEL_STAGES = {
+    // 御簾之間：兩道直簾圍出內室，好位置和大當都在簾子裡
+    3: {
+      id: 103, ch: 3, title: ['御簾之間', '御簾の間', 'Behind the Curtain'], name: '御簾之間', bills: [0, 0, 0], reward: 0, boss: null, ownHoles: true,
+      slots: [2, 3, 16, 3, 2], walls: [[190, 350, 190, 490], [368, 350, 368, 490]], movers: [],
+      buildPegs() {
+        return mirrorPins(makeNailForest(pairHoles([278, 170], [110, 155], [160, 200], [225, 260], [278, 345], [240, 415], [278, 480, 'basic'], [115, 400, 'basic'], [115, 555], [180, 575]), this.walls));
+      }
+    },
+    // 倒轉沙漏：珠子全擠過中間的細口，口邊的零件撞得最多
+    6: {
+      id: 106, ch: 6, title: ['倒轉沙漏', '逆さ砂時計', 'Turned Hourglass'], name: '倒轉沙漏', bills: [0, 0, 0], reward: 0, boss: null, ownHoles: true,
+      slots: [7, 3, 9, 3, 7], walls: [[22, 235, 205, 375], [536, 235, 353, 375], [205, 375, 130, 480], [353, 375, 428, 480]], movers: [],
+      buildPegs() {
+        return mirrorPins(makeNailForest(pairHoles([278, 175], [95, 150], [140, 195], [205, 245, 'basic'], [200, 300], [215, 175], [238, 400], [278, 450, 'basic'], [235, 505]), this.walls));
+      }
+    },
+    // 賭桌：兩側和中央很高，夾在中間的幾乎沒有
+    8: {
+      id: 108, ch: 8, title: ['銀座賭桌', '銀座の賭場', 'The Betting Table'], name: '銀座賭桌', bills: [0, 0, 0], reward: 0, boss: null, ownHoles: true,
+      slots: [11, 1, 14, 1, 11], walls: [[278, 235, 205, 320], [278, 235, 351, 320]],
+      movers: [{ x: 278, y: 505, w: 96, h: 14, minX: 150, maxX: 406, speed: 150, dir: 1 }],
+      buildPegs() {
+        return mirrorPins(makeNailForest(pairHoles([278, 165], [110, 150], [155, 195], [75, 215], [210, 215], [125, 290], [68, 315], [278, 430, 'basic'], [105, 440, 'basic'], [65, 585], [204, 455]), this.walls));
+      }
+    }
+  };
+  const extraStage = id => (id === CHAIRS_ID ? CHAIRS_STAGE : Object.values(DUEL_STAGES).find(s => s.id === id));
   // 2026-12-17 使用者定的難度：沒儲值的玩家要多試幾次才過（約三成），帶兩個儲值回饋零件一兩次就過，每一關都照這樣
   // 逐關用走到那裡買得起的養成各量 50 局，再照使用者實績（機器人的 3.4～9.7 倍）換算。改零件、彈珠、齒輪強度後要重量。第 1～12、17 關沿用舊算法
   // 2026-12-19 使用者實測第 27 關賺到帳單 3 倍（機器人的 16 倍）：第 24～30 關重訂，換算倍數改 11 倍（第 27 關 13、第 30 關 10）。工具 sim/bill-fit.bench.mjs
@@ -5135,10 +5171,39 @@
       at(fusha, 'noon', '#c8e0e2'), at(gasu, 'dusk', '#efc59c'), at(yanagi, 'dawn', '#e6e9da', ['#f2e2b0', 279, 180, 48]),
       at(haguruma, 'dawn', '#e4e5da'), at(tenkyo, 'noon', '#c6dce2'), at(teito, 'dusk', '#eccba2')
     ];
+    // 首領對打的三張：畫首領自己的地盤，形狀對著盤面的牆
+    const misu = () => { // 茶屋內室：左右竹簾，中間金屏風
+      sky('#ead6b4'); box('#c9a183', L0, 0, R0 - L0, 96); box('#b98d70', L0, 96, R0 - L0, 14);
+      box('#e6c27c', 196, 250, 166, 330); [237, 279, 320].forEach(x => box('#d4aa66', x, 250, 4, 330));
+      disc('#d98a72', 279, 340, 40); grove('#b9b88a', [[214, 520, 20], [250, 536, 26], [300, 528, 30], [344, 540, 18]].map(([x, y, r]) => [x, y, r])); box('#c9a183', 190, 580, 178, 200);
+      ground('#cfc79a', 600); [660, 720].forEach(y => box('#b7ad80', L0, y, R0 - L0, 5)); box('#b7ad80', 276, 600, 6, 180);
+      [[L0, 226], [372, 248]].forEach(([x, w]) => { box('#c3b183', x, 110, w, 380); for (let y = 126; y < 484; y += 16) box('#b09d70', x, y, w, 3); box('#b8705e', x, 110, w, 20); box('#b8705e', x, 478, w, 14); });
+      [40, 130, 428, 518].forEach(x => { box('#b8705e', x - 5, 110, 10, 380); disc('#c98a5a', x, 506, 10); poly('#b8705e', [x - 8, 514], [x + 8, 514], [x + 12, 556], [x - 12, 556]); });
+    };
+    const duelGlass = () => { // 收債處的大沙漏：玻璃跟著盤面的牆收窄再放寬
+      const W = '#a9785a', G = '#e9ecdf', D = '#dcae66';
+      sky('#d9cdb4'); [[60, 120, 74], [500, 150, 88], [530, 610, 70], [24, 600, 82]].forEach(([x, y, r]) => { disc('#c8b99c', x, y, r); disc('#d9cdb4', x, y, r * 0.62); line('#c8b99c', 9, () => { c.moveTo(x, y); c.lineTo(x, y - r * 0.5); c.moveTo(x, y); c.lineTo(x + r * 0.36, y + r * 0.1); }); });
+      poly(G, [46, 120], [512, 120], [512, 232], [340, 376], [440, 500], [500, 660], [58, 660], [118, 500], [218, 376], [46, 232]);
+      poly(D, [104, 262], [454, 262], [340, 376], [286, 440], [272, 440], [218, 376]); box(D, 274, 430, 10, 190);
+      poly(D, [84, 660], [180, 612], [279, 560], [378, 612], [474, 660]);
+      box(W, 10, 92, 538, 32); box(W, 10, 656, 538, 34); box('#94664c', 34, 78, 490, 16); box('#94664c', 34, 690, 490, 80);
+    };
+    const tobaku = () => { // 俱樂部的綠絨賭桌
+      const L = '#d9c07e';
+      sky('#7d9a84'); box('#a9785a', L0, 0, R0 - L0, 88); box('#8f6249', L0, 88, R0 - L0, 12);
+      line(L, 5, () => { c.arc(279, 330, 172, 0, TAU); }); line(L, 5, () => { c.arc(279, 330, 122, 0, TAU); });
+      for (let i = 0; i < 12; i++) { const a = i * TAU / 12, b = a + TAU / 12; fill(i % 2 ? '#6b8772' : '#b9796a', () => { c.arc(279, 330, 169, a, b); c.arc(279, 330, 125, b, a, true); c.closePath(); }); }
+      disc('#8fab94', 279, 330, 52); disc(L, 279, 330, 16);
+      line(L, 5, () => { c.rect(40, 540, 478, 190); [160, 279, 398].forEach(x => { c.moveTo(x, 540); c.lineTo(x, 730); }); });
+      const die = (x, y, pts) => { box('#ece2c8', x, y, 52, 52); discs('#a86052', pts.map(([a, b]) => [x + a, y + b, 5])); };
+      die(66, 160, [[14, 14], [26, 26], [38, 38]]); die(444, 440, [[14, 14], [38, 14], [14, 38], [38, 38]]);
+      [[92, 470], [112, 456], [462, 180], [480, 166]].forEach(([x, y], i) => { disc(i % 2 ? '#c98570' : '#d9c07e', x, y, 24); disc(i % 2 ? '#dba98a' : '#e8d6a0', x, y, 14); });
+    };
+    const duelRooms = { 103: misu, 106: duelGlass, 108: tobaku };
     const day = at(asakusa, 'noon', '#f2dcb2'); // 爺爺的店（第 100 關）用雷門
     return {
       has: (stage, th) => th.id === 'showa',
-      draw(ctx, stage) { c = ctx; air = null; c.save(); (stages[stage.id] || day)(); if (air && air.tint) { c.globalAlpha *= air.tint[1]; box(air.tint[0], L0, 0, R0 - L0, FLOOR); } c.restore(); }
+      draw(ctx, stage) { c = ctx; air = null; c.save(); (stages[stage.id] || duelRooms[stage.id] || day)(); if (air && air.tint) { c.globalAlpha *= air.tint[1]; box(air.tint[0], L0, 0, R0 - L0, FLOOR); } c.restore(); }
     };
   })();
   function drawDistrictScenery(c, stage, th) {
@@ -8112,7 +8177,7 @@
                 <div class="stage-chips"><span>${L(...DUELS[ch].title)}</span></div></div>
               <button class="stage-go"><b>${L('對打', '勝負', 'Duel')}</b><small>${L('免費', '無料', 'Free')}</small></button>
             </div>`;
-          drawStageMiniSchematic(card.querySelector('.mini-board-cv'), STAGES[duelStage(ch)], tObj);
+          drawStageMiniSchematic(card.querySelector('.mini-board-cv'), DUEL_STAGES[ch], tObj);
           card.querySelector('button').addEventListener('click', () => { sfxWoodThud(); startDuel(ch); });
           rack.appendChild(card);
         }
@@ -11825,7 +11890,7 @@
     stopParlorDemo();
     if (previewRecordId) stopRecordPreview(false);
     ensureDailyFresh();
-    let stage = stageId === CHAIRS_ID ? CHAIRS_STAGE : STAGES[stageId];
+    let stage = STAGES[stageId] || extraStage(stageId);
     let marble = marbleById(save.equippedMarble) || MARBLES[0];
     if (mode === 'versus') marble = MARBLES[0];
     let dayBills = null;
@@ -11945,7 +12010,7 @@
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0], t: 0 },
-      pegs: markGoldSocket(mode === 'versus' ? vsExpandSockets(stage.vsPegs ? stage.vsPegs() : stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
+      pegs: markGoldSocket(mode === 'versus' ? (stage.ownHoles ? (l => l) : vsExpandSockets)(stage.vsPegs ? stage.vsPegs() : stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
       // 對戰拿掉高處的移動擋板：它會把拉桿瞄得到的洞幾乎全擋住
       movers: stage.movers.filter(mv => mode !== 'versus' || mv.y >= 300).map(mv => ({ ...mv })),
       balls: [],
@@ -16103,9 +16168,9 @@
     // 終章的對手：介於熟手與名人之間，只用自己鑄的小判珠。hidden：不列在店內師傅
     president: { hidden: true, zh: '社長', ja: '社長', en: 'President', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 },
     // 首領對打（DUELS）：mid＝零件往正中間放、val＝零件喜好、upgrade 高＝同一種一直疊、mar＝固定用哪顆珠
-    patron4: { hidden: true, zh: '花街大老闆', ja: '花街の大旦那', en: 'Gion Patron', smart: 0.5, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 0.5, skip: 0.25, aimErr: 0.24, mid: 30, mar: 'sakura' },
-    auditor7: { hidden: true, zh: '帝都沙漏吏', ja: '帝都の砂時計役人', en: 'Hourglass Auditor', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 12, skip: 0, aimErr: 0.08, val: { piggy: 10 }, mar: 'amber' },
-    broker9: { hidden: true, zh: '黑市掮客', ja: '闇市の仲買人', en: 'Black-Market Broker', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.05, val: { mult: 20, split: 16, gold: 12 }, mar: 'koban' }
+    patron4: { hidden: true, zh: '花街大老闆', ja: '花街の大旦那', en: 'Gion Patron', smart: 0.5, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 0.5, skip: 0.1, aimErr: 0.16, mid: 30, mar: 'sakura' },
+    auditor7: { hidden: true, zh: '帝都沙漏吏', ja: '帝都の砂時計役人', en: 'Hourglass Auditor', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 12, skip: 0, aimErr: 0.1, val: { piggy: 10 }, mar: 'amber' },
+    broker9: { hidden: true, zh: '黑市掮客', ja: '闇市の仲買人', en: 'Black-Market Broker', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.1, val: { mult: 20, split: 16, gold: 12 }, mar: 'koban' }
   };
   const vsPartValue = (cfg, k) => (cfg.val && cfg.val[k]) || VS_BOT_PART_VALUE[k] || 3;
   // 難度解鎖：師範要先贏過名人一次（道場功能一律免費，不做成付費）
@@ -23981,7 +24046,7 @@
       vsAdvance,
       vsMakeBot,
       vsBotThink,
-      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, GUESTS, guestRoll, guestLevel, guestPrize, guestSt, startGuest, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
+      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, DUEL_STAGES, GUESTS, guestRoll, guestLevel, guestPrize, guestSt, startGuest, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
       REGION_CHARMS, REGION_CHARM_MAX, regionCharmsOwned, regionCharmsOn, regionCharmToggle,
       VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
