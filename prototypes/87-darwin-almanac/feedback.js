@@ -78,4 +78,6 @@
   new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   b.addEventListener('click', () => { if (!(history.state && history.state.inGame)) history.pushState({ inGame: true }, ''); fb.open(); }); // 首頁沒有返回紀錄，先放一筆，返回鍵才收得起投書
   foot.appendChild(b);
+  const about = document.getElementById('introDarwinQuote'); // 收在「關於這本牌冊」裡，首頁不多字
+  if (about) about.insertAdjacentHTML('beforeend', '<a class="fb-privacy" href="./privacy.html" target="_blank" rel="noopener">隱私 Privacy</a>');
 })();

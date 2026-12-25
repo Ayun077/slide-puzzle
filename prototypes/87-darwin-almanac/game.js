@@ -809,6 +809,7 @@ function startCase(caseId, face) {
   state.nineRun = isNineCase(caseId);
   state.ninePath = [];
   state.nineResult = null;
+  window.GameReport?.start(state.nineFace || "story", caseId);
 
   switchView("play");
   renderPlayNode();
@@ -1195,6 +1196,7 @@ function showNineEnding(fresh = false) {
   const ending = won ? { title: real.title, text: real.outcome } : nine.endings[path[0]][path[1]] || nine.upright.truthEnding;
   const survived = upright && Boolean(ending.alive);
   const goal = uprightGoal(caseId);
+  if (fresh) window.GameReport?.end(won || survived, `猜中 ${hits}`);
 
   if (fresh && !upright) {
     state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
@@ -1331,6 +1333,7 @@ function showEnding(endingId) {
   if (!rawEnding) return;
   state.currentEndingId = endingId;
   state.nineResult = null;
+  window.GameReport?.end(true, endingId);
   clearFaces();
   setNineEndingUI(false);
   Lore.paintEnding();

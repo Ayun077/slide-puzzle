@@ -91,4 +91,8 @@
   b.id = 'setFeedback'; b.className = 'btn'; b.type = 'button'; b.textContent = fb.text().entry;
   b.addEventListener('click', fb.open);
   close.before(b);
+  const p = document.createElement('a');
+  p.className = 'fb-privacy'; p.href = './privacy.html'; p.target = '_blank'; p.rel = 'noopener';
+  p.textContent = { cn: '隐私', en: 'Privacy', ja: 'プライバシー', ko: '개인정보' }[LANG[H.lang] || H.lang] || '隱私';
+  close.after(p);
 })();

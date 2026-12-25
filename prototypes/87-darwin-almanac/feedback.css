@@ -52,3 +52,4 @@ html[lang="en"] .fb-da .fb-head h2 { font-size: 18px; letter-spacing: 0.02em; }
 .fb-da .fb-reply { padding: 16px 4px; font-size: 18px; font-weight: 600; line-height: 1.7; text-align: left; border: solid #1b140e; border-width: 4px 0 2px; overflow-wrap: anywhere; }
 .fb-mail .fb-entry { color: #ede1c6; }
 .fb-mail .fb-entry::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; background: #d5402b; transform: rotate(45deg); vertical-align: 1px; }
+.fb-privacy { display: inline-block; padding: 12px 0; font-size: 14px; line-height: 20px; color: #a9a291; }
