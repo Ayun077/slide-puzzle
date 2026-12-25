@@ -86,5 +86,6 @@
       path("M126 -36 L162 -48 L168 -26 L132 -14 Z", PAPER, 3) + line([[136, -30], [156, -37]], 1.4) + line([[139, -23], [154, -28]], 1.4) + path("M174 -46 q9 -7 17 0", "none", 2.4) + path("M120 -8 q-9 6 -17 0", "none", 2.4),
   };
 
+  K.pentacles = { tower, rooftops, deck, rail, camera, dummy, coat }; // 給 woodcut-fate*.js（落選結局）用
   global.WoodcutArt.register(S, {});
 })(window);
