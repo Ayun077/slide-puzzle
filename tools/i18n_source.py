@@ -48,6 +48,7 @@ T = {
     "%d 顆愛心 · %s": ("%d hearts · %s", "ハート%d個 · %s", "%d corazones · %s"),
     "分": ("pts", "点", "pts"),
     "每日挑戰": ("Daily Challenge", "デイリーチャレンジ", "Reto diario"),
+    "每日挑戰#短": ("Daily", "デイリー", "Reto diario"),
     "總分": ("Total score", "合計スコア", "Puntuación total"),
     # ---------- 模擬排行榜的暱稱 ----------
     "快樂的": ("Happy", "ハッピーな", "Feliz"),
