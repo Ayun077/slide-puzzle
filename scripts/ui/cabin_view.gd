@@ -52,6 +52,7 @@ var camp_tap := false            # 自己的屋外營地：點熟的東西採收
 var camp_tap_any := false        # 主頁橫幅：沒點到東西也發 "camp"（2026-12-02 開發者：只有點小木屋進屋內，其他地方能採收）
 var musicbox_tap := false        # 點屋內的音樂盒開選唱片視窗（2026-11-24；ForestPages.setup_view 只在自己的屋內打開）
 var _press_at := Vector2(-1, -1)
+var road := false                # 主頁場景版的泥土小路（pixel_road.gd）
 var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
 var walk_to := 0.94
 var person_scale := 1.4          # 人物大小（2026-11-23 開發者覺得太小，0.9 → 1.4；人物頁再放大）
@@ -1008,7 +1009,7 @@ func _draw_outside_pixel() -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var fl := _floating()
-	var key := "%d|%d|%d|%s|%s|%s|%s|F%s|G%d|L%d" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl), _growth_key(), int(late_night())]
+	var key := "%d|%d|%d|%s|%s|%s|%s|F%s|G%d|L%d" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl), _growth_key(), int(late_night()) + (2 if road else 0)]
 	if (key != _pkey or _ptex == null) and _bg_cache.has("out|" + key):
 		_pkey = key
 		_ptex = _bg_cache["out|" + key][0]
@@ -1416,7 +1417,7 @@ func _out_opts(items: Array) -> Dictionary:
 	elif evening:
 		pal["top"] = Color("#6b6fb3")
 		pal["bottom"] = Color("#f6b48a")
-	return {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
+	return {"road": road, "pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
 		"night": late or evening or cabin_theme in NIGHT_THEMES, "dark": late, "weather": _weather(), "season": season, "owned": items, "growth": growth, "landmarks": landmarks, "carvings": carvings}
 
 

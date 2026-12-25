@@ -2,6 +2,8 @@ extends "res://scripts/ui/scene_pages.gd"
 ## 主頁下半部的場景版提案（2026-12-25）：look = ""（現在的卡片）、"a"（營地延伸到底）、"b"（露營木桌上攤著地圖）。
 ## 比較用：--lower=a 或 --lower=b 打開，預設不變。功能與入口跟卡片版一樣，只是換成場景裡的東西。
 
+const Road = preload("res://scripts/ui/pixel_road.gd")
+
 static var look := ""
 
 const TAB_TOP := 132  # 內容高（格），剛好到導覽列上緣
@@ -22,6 +24,8 @@ func build(col: Control, scene: Control, badges: Dictionary, n: int) -> void:
 			if c is ColorRect:
 				c.visible = false
 		top -= fmod(top, U)
+		view.road = true
+		view.queue_redraw()
 	var page := Control.new()
 	page.clip_contents = true
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -48,7 +52,7 @@ func build(col: Control, scene: Control, badges: Dictionary, n: int) -> void:
 			return
 		var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
 		if look == "a":
-			_paint_camp(img, view._ptex.get_image(), next, items)
+			_paint_camp(img, view, next, items)
 		else:
 			_paint_table(img, next, n, items)
 		bg.texture = ImageTexture.create_from_image(img)
@@ -181,81 +185,197 @@ func _big(img: Image, kind: String, cx: int, foot: int) -> void:
 
 # ================= A：營地延伸到底 =================
 
-func _paint_camp(img: Image, up: Image, next: int, items: Array) -> void:
-	var uw := up.get_width()
-	var row := mini(int(_view.position.y / U), up.get_height()) - 1
-	# 顏色直接從上半部最下面幾排量：不管季節、主題、晚上都接得起來
-	var seen := {}
-	for x in uw:
-		for dy in 6:
-			var c := up.get_pixel(x, row - dy)
-			seen[c] = int(seen.get(c, 0)) + 1
-	var path := up.get_pixel(int(uw * 0.3), row)
-	var ground := path
-	var most := 0
-	for c: Color in seen:
-		if seen[c] > most and Vector3(c.r - path.r, c.g - path.g, c.b - path.b).length() > 0.03:
-			most = seen[c]
-			ground = c
-	_ground(img, 0, ground, 77)
-	_r(img, 0, 0, W, 1, ground)
-	var tuft := ground.darkened(0.2)
-	var l := 0
-	var r := 0
-	for x in uw:
-		if up.get_pixel(x, row).is_equal_approx(path):
-			if l == 0:
-				l = x
-			r = x
-	for y in H:
-		var t := minf(1.0, y / 60.0)
-		var e := 1.0 - (1.0 - t) * (1.0 - t)
-		var x0 := roundi(lerpf(l, 5, e) + sin(y * 0.09) * 2.0 * t)
-		var x1 := roundi(lerpf(r, W * 0.74, e) + sin(y * 0.07 + 1.0) * 3.0 * t)
-		_r(img, x0, y, x1 - x0, 1, path)
-		_px(img, x0, y, path.darkened(0.12))
-		_px(img, x1, y, path.darkened(0.12))
+func _paint_camp(img: Image, view: Control, next: int, items: Array) -> void:
+	# 地面跟上半部用同一套顏色和同一條路
+	var opts: Dictionary = view._out_opts([])
+	var snowy := bool(opts["snowy"])
+	var ground: Color = Color("#f6f9fc") if snowy else opts["pal"]["grass"]
+	var tuft: Color = Color("#bccbdb") if snowy else opts["pal"]["tuft"]
+	img.fill(ground)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	for i in 26:  # 小路上的石子
-		var p := Vector2i(rng.randi_range(12, int(W * 0.7)), rng.randi_range(4, H - 4))
-		_r(img, p.x, p.y, 2, 1, path.darkened(0.1))
+	rng.seed = 77
+	for k in int(W * H / 110.0):
+		var x := rng.randi_range(0, W - 3)
+		var y := rng.randi_range(1, H - 2)
+		for d: Array in [[0, 0], [2, 0], [1, 1]]:
+			_px(img, x + int(d[0]), y + int(d[1]), tuft)
+	var door: Vector2i = view._panch.get("door", Vector2i(39, 99))
+	Road.paint(img, Vector2i(door.x, door.y - roundi(_view.position.y / U)), ground, snowy, String(opts["theme"]))
+	if _dark:
+		for y in H:
+			for x in W:
+				var c := img.get_pixel(x, y)
+				img.set_pixel(x, y, Color(c.r * Road.NIGHT.r, c.g * Road.NIGHT.g, c.b * Road.NIGHT.b))
+	var here := img.get_pixel(2, 2)
 	var bare := img.duplicate() as Image
-	# 一塊大木牌：左邊刻著這一關的圖（還沒拼，只有影子），右邊是第幾關
-	var y0 := 8 + _oy
-	for x: int in [24, W - 30]:
-		Wood.post(img, x, y0 - 4, 66, x, tuft)
-	Wood.plank(img, 9, y0, W - 18, 29, 11)
-	Wood.plank(img, 7, y0 + 28, W - 14, 28, 23)
-	_level_pic(img, next, 16, y0 + 6, 44)
-	for x: int in [4, 12, W - 20, W - 9]:
-		Wood.grass(img, x, y0 + 63, 8, tuft, x)
-	_paint_items(img, items, 116 + _oy * 2, ground.darkened(0.16))
+	_paint_sign(img, next, snowy, ground.darkened(0.16))
+	if items.is_empty():
+		_paint_goal(img, 116 + _oy * 2, here.darkened(0.16))
+	else:
+		_paint_items(img, items, 116 + _oy * 2, here.darkened(0.16))
 	if _dark:
 		_dim(img, bare)
 
 
-## 這一關的圖：木牌上挖一塊深色凹槽，圖是影子
-func _level_pic(img: Image, next: int, x: int, y: int, s: int) -> void:
-	_r(img, x - 1, y - 1, s + 2, s + 2, INK)
-	_r(img, x, y, s, s, Color("#8b5a34"))
-	_r(img, x, y, s, 2, Color("#6e4529"))
-	_r(img, x, y, 2, s, Color("#6e4529"))
+## 木牌：一整片帶樹皮的原木板，圖直接刻在上面；下面用繩子吊一塊漆成橘色的箭頭木片（＝繼續）
+const SIGN_X := 19
+const SIGN_W := 142
+const ARROW_X := 60
+const ARROW_W := 94
+
+
+func _paint_sign(img: Image, next: int, snowy: bool, shade: Color) -> void:
+	var y0 := 4 + _oy
+	var x0 := (W - 180) / 2
+	for px: int in [x0 + 31, x0 + 142]:
+		for dx in range(-7, 9):
+			_px(img, px + 3 + dx, y0 + 69, shade)
+			_px(img, px + 3 + dx, y0 + 70, shade)
+		Wood.post(img, px, y0 - 3, 72, px, Color(0, 0, 0, 0))
+		for k in 3:  # 柱腳壓著石頭
+			Road._stone(img, px - 2 + k * 5, y0 + 70 + k % 2, 2 if k == 1 else 1, snowy)
+	_slab(img, x0 + SIGN_X, y0 + 3, SIGN_W, 39, 4, false)
+	# 繩子
+	for rx: int in [x0 + ARROW_X + 10, x0 + ARROW_X + ARROW_W - 20]:
+		for y in range(y0 + 38, y0 + 50):
+			_px(img, rx - 1, y, INK)
+			_px(img, rx, y, Color("#e8d3a0") if y % 3 else Color("#b8935a"))
+			_px(img, rx + 1, y, Color("#c9a86c") if y % 3 != 1 else Color("#8f6c3c"))
+			_px(img, rx + 2, y, INK)
+		_disc(img, rx + 0.5, y0 + 38.0, 2.6, INK)
+		_disc(img, rx + 0.5, y0 + 38.0, 1.6, Color("#e8d3a0"))
+	_slab(img, x0 + ARROW_X, y0 + 47, ARROW_W, 21, 9, true)
+	for px: int in [x0 + 34, x0 + 145]:  # 釘子
+		for ny: int in [y0 + 10, y0 + 33]:
+			_r(img, px - 1, ny - 1, 4, 4, Color("#8a5a34"))
+			_r(img, px, ny, 2, 2, Color("#c9d0d8"))
+			_px(img, px + 1, ny + 1, Color("#5f6672"))
+	_carve(img, next, x0 + SIGN_X + 25, y0 + 8, 28)
+	if snowy:
+		_snow_cap(img, x0 + SIGN_X, SIGN_W, y0)
+		_snow_cap(img, x0 + ARROW_X, ARROW_W - 9, y0 + 44)
+
+
+## 一片原木板。木紋是一條條長線，遇到樹節會繞過去；上下緣留著樹皮。arrow：右端削成箭頭、漆橘色
+static func _slab(img: Image, x0: int, y0: int, w: int, h: int, s: int, arrow: bool) -> void:
+	var face := Color("#dba56a")
+	var line := Color("#c18a50")
+	var deep := Color("#a87240")
+	var hi := Color("#eec48e")
+	if arrow:
+		face = Color("#e8823a")
+		line = Color("#d26d2b")
+		deep = Color("#b85a22")
+		hi = Color("#f7a862")
+	var cells := {}
+	var knots := [[w * 0.93, h * 0.62], [w * 0.52, h * 0.86]] if not arrow else [[w * 0.09, h * 0.5]]
+	for x in w:
+		var top := roundi((Road.noise(x * 0.07, s) - 0.3) * 4.0)
+		var bot := h - 1 - roundi((Road.noise(x * 0.06, s + 20.0) - 0.3) * 4.0)
+		if arrow:
+			top = roundi(Road.noise(x * 0.12, s) * 1.6)
+			bot = h - 1 - roundi(Road.noise(x * 0.1, s + 20.0) * 1.6)
+			var tip := x - (w - h / 2 - 2)
+			if tip > 0:
+				top += tip
+				bot -= tip
+		for y in range(maxi(0, top), bot + 1):
+			# 兩端鋸得不平
+			var edge := minf(x, w - 1 - x if not arrow else 99) - Road.noise(y * 0.35, s + (3.0 if x < w / 2 else 13.0)) * 3.0
+			if edge < 0.0:
+				continue
+			var g := float(y)
+			var near := 99.0
+			for k: Array in knots:
+				var dx := (x - float(k[0])) / 9.0
+				var dy := y - float(k[1])
+				g += signf(dy) * 3.4 * exp(-dx * dx) * exp(-absf(dy) / 9.0)
+				near = minf(near, Vector2((x - float(k[0])) * 0.62, dy).length())
+			g += (Road.noise(x * 0.035, s + y * 0.02) - 0.5) * 5.0
+			var f := fposmod(g, 4.0)
+			var c := face
+			if f < 1.0 and Road.noise(x * 0.09 + s, floorf(g / 4.0) * 3.7) > 0.34:
+				c = line
+			elif f >= 2.0 and f < 3.0 and Road.noise(x * 0.07 + s + 50.0, floorf(g / 4.0) * 5.1) > 0.68:
+				c = hi
+			if near < 1.3:
+				c = Color("#6e4529") if not arrow else deep.darkened(0.3)
+			elif near < 2.5:
+				c = deep
+			if y - top < 1:
+				c = hi if arrow else Color("#a8764a")
+			elif y - top < 2:
+				c = hi
+			elif bot - y < (2 if arrow else 3):
+				c = deep if arrow or bot - y == 2 else Color("#7d5233")
+			elif edge < 1.0:
+				c = hi if x < w / 2 else deep
+			cells[Vector2i(x0 + x, y0 + y)] = c
+	# 板子在地上／柱子上的影子邊
+	for p: Vector2i in cells:
+		if not cells.has(p + Vector2i(0, 1)):
+			_px(img, p.x, p.y + 2, Color(0.23, 0.14, 0.08, 0.28))
+	Wood._flush(img, cells, true)
+
+
+## 上緣積雪：厚薄不一，往下垂幾格
+static func _snow_cap(img: Image, x0: int, w: int, y0: int) -> void:
+	for x in range(2, w - 2):
+		var n := Road.noise(x * 0.11 + x0, 3.0)
+		if n < 0.24:
+			continue
+		var y := y0
+		while y < y0 + 12 and img.get_pixel(clampi(x0 + x, 0, img.get_width() - 1), y) != INK:
+			y += 1
+		var deep := 1 + roundi(n * 3.0)
+		_px(img, x0 + x, y - 1, Color("#ffffff"))
+		for k in deep:
+			_px(img, x0 + x, y + k, Color("#ffffff") if k < deep - 1 else Color("#cfdde8"))
+
+
+## 這一關的圖：直接刻進木板（凹下去，上緣暗、下緣亮），沒有框
+func _carve(img: Image, next: int, x: int, y: int, s: int) -> void:
 	var lv: Dictionary = LevelLib.load_level("a", next if next > 0 else 1)
 	if not lv.has("picture"):
 		return
 	var rows: Array = lv["picture"]["rows"]
 	var cols := String(rows[0]).length()
-	var u: int = maxi(1, (s - 6) / maxi(cols, rows.size()))
+	var u: int = maxi(1, s / maxi(cols, rows.size()))
 	var ox := x + (s - cols * u) / 2
 	var oy := y + (s - rows.size() * u) / 2
-	for ry in rows.size():
-		for rx in cols:
-			if String(rows[ry])[rx] in [".", " "]:
-				continue
-			_r(img, ox + rx * u, oy + ry * u, u, u, Color("#f2cb95"))
-			_r(img, ox + rx * u, oy + ry * u + u - 1, u, 1, Color("#cf9a62"))
-			_r(img, ox + rx * u + u - 1, oy + ry * u, 1, u, Color("#cf9a62"))
+	var on := func(a: int, b: int) -> bool:
+		return b >= 0 and b < rows.size() * u and a >= 0 and a < cols * u and not (String(rows[b / u])[a / u] in [".", " "])
+	for b in range(0, rows.size() * u + 1):
+		for a in range(-1, cols * u + 1):
+			if on.call(a, b):
+				var c := Color("#8f5c34")
+				if not on.call(a, b - 1) or not on.call(a - 1, b):
+					c = Color("#5e3820")
+				elif (a / u + b / u) % 2 == 0:
+					c = Color("#99653a")
+				_px(img, ox + a, oy + b, c)
+			elif on.call(a, b - 1) or on.call(a - 1, b):
+				_px(img, ox + a, oy + b, Color("#f6d3a0"))
+
+
+## 剛開始玩：還沒有日曆那些東西，放樹樁（上面是下一個目標）、柴堆、水壺，下面不會空一塊
+func _paint_goal(img: Image, foot: int, shade: Color) -> void:
+	var cx := W / 2
+	for e: Array in [[cx, 22], [cx - 56, 17], [cx + 56, 9]]:
+		for dx in range(-int(e[1]), int(e[1]) + 1):
+			_px(img, int(e[0]) + dx, foot, shade)
+			_px(img, int(e[0]) + dx, foot + 1, shade)
+	Wood.stump(img, cx, foot - 15, 34, 15, Color(0, 0, 0, 0))
+	for p: Array in [[-70, 8], [-61, 8], [-52, 8], [-66, 15], [-57, 15], [-61, 22]]:
+		Wood.sprite(img, Wood.FIREWOOD, cx + int(p[0]), foot - int(p[1]), true)
+	Wood.sprite(img, Wood.KETTLE, cx + 50, foot - 9, true)
+	var nx := Unlocks.next_locked(SaveData.store)
+	if nx.is_empty():
+		return
+	var spec: Array = load("res://scripts/core/onboarding.gd").UNLOCK_GUIDE.get(String(nx[0]), ["star", ""])
+	var ic := PixelUi.icon(String(spec[0])).get_image()
+	ic.convert(Image.FORMAT_RGBA8)
+	img.blend_rect(ic, Rect2i(Vector2i.ZERO, ic.get_size()), Vector2i(cx - ic.get_width() / 2, foot - 10 - ic.get_height()))
 
 
 ## 晚上：木牌和地上的東西跟著變暗，提燈的光不變
@@ -376,10 +496,14 @@ func _main(next: int, n: int) -> void:
 	var go: Callable = m._start.bind("a", next) if next > 0 else to_map
 	var y0 := 8 + _oy
 	if look == "a":
-		_hot(7, y0, W - 14, 56, to_map)
-		_text(title, 48, 66, y0 + 5, W - 78, "ink", true)
-		_text("%d / %d" % [cleared, n], 24, 67, y0 + 36, 44, "ink", true)
-		_go(W - 66, y0 + 30, 54, 25, word, go)
+		var x0 := (W - 180) / 2
+		y0 = 4 + _oy
+		_hot(x0 + SIGN_X, y0 + 2, SIGN_W, 42, to_map)
+		_text(title, 48, x0 + 82, y0 + 7, 60, "ink", true)
+		_text("%d / %d" % [cleared, n], 24, x0 + 83, y0 + 25, 50, "ink", true)
+		_hot(x0 + ARROW_X, y0 + 46, ARROW_W, 24, go)
+		var w := _text(word, 40, x0 + ARROW_X + 12, y0 + 51, ARROW_W - 30, "light")
+		w.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	else:
 		_hot(7, y0 - 3, W - 14, 64, to_map)
 		_text(title, 48, 13, y0, 76, "dark", true)
@@ -419,5 +543,5 @@ func _labels(items: Array) -> void:
 	if items.is_empty():
 		var nx := Unlocks.next_locked(SaveData.store)
 		if not nx.is_empty():
-			var l := _text(TranslationServer.translate("再過 %d 關解鎖「%s」") % [int(nx[1]) - Unlocks.cleared_count(SaveData.store), TranslationServer.translate(String(Unlocks.NAMES.get(String(nx[0]), nx[0])))], 28, 58, foot - 22, W - 66, mode, true)
+			var l := _text(TranslationServer.translate("再過 %d 關解鎖「%s」") % [int(nx[1]) - Unlocks.cleared_count(SaveData.store), TranslationServer.translate(String(Unlocks.NAMES.get(String(nx[0]), nx[0])))], 24, 6, foot + 3, W - 12, mode)
 			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

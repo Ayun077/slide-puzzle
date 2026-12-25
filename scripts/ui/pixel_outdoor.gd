@@ -5,6 +5,7 @@ extends RefCounted
 ## 會動的東西（煙、火、天氣、人物、寵物）由 CabinView 每格另外畫，這裡只回傳它們的位置。
 
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
+const Road = preload("res://scripts/ui/pixel_road.gd")
 const PixelGrowth = preload("res://scripts/ui/pixel_growth.gd")
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const INK := Color("#3a2414")
@@ -410,7 +411,10 @@ func _house(x0: int, base: int) -> void:
 	var path: Color = anchors.get("path", Color("#e9d3a6"))
 	var door := Vector2i(x0 + hw - 16, base - 14)
 	# 門前小路
-	for y in range(base, h):
+	anchors["door"] = Vector2i(door.x + 4, base)
+	if bool(o.get("road", false)):  # 主頁場景版：彎彎的泥土路，一直接到下半部
+		Road.paint(img, anchors["door"], SNOW if bool(o.get("snowy", false)) else o["pal"]["grass"], bool(o.get("snowy", false)), String(o.get("theme", "")))
+	for y in range(base, base if bool(o.get("road", false)) else h):
 		var t := float(y - base)
 		var l := int(door.x + 4 - 4 - t * 0.35)
 		var rr := int(door.x + 4 + 4 + t * 0.9)

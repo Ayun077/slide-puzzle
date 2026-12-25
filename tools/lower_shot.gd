@@ -1,6 +1,6 @@
 extends Node
 ## 主頁下半部比較截圖（2026-12-25）：--tool=lower_shot --pixel --out=<資料夾> [--looks=old,a,b] [--cases=…] [--langs=zh] [--h=1280]
-## 情況：關數:日期:時刻。用假的存檔，不動真正的存檔。
+## 情況：關數:日期:時刻[:主題]。用假的存檔，不動真正的存檔。
 var _sv: SubViewport
 
 
@@ -26,6 +26,7 @@ func _ready() -> void:
 					st.mark_cleared("a", lv, 3)
 				st.data["seen_intro"].append("ftue_welcome")
 				st.data["seen_intro"].append("name_ask")
+				st.data["shop"]["theme"] = String(c[3]) if c.size() > 3 else ""  # 第四格：主頁主題
 				SaveData.store = st
 				if _sv:
 					_sv.queue_free()
@@ -41,7 +42,7 @@ func _ready() -> void:
 				menu.show_main()
 				for i in 14:
 					await get_tree().process_frame
-				var nm := "%s_%s_%s_%s_%s" % [lk, lang, c[0], c[1].substr(8), c[2]]
+				var nm := "%s_%s_%s_%s_%s" % [lk, lang, c[0], c[1].substr(8), c[2] + ("_" + c[3] if c.size() > 3 else "")]
 				_sv.get_texture().get_image().save_png(_arg("out", "") + "/" + nm + ".png")
 				print("shot ", nm)
 				if "--tap" in OS.get_cmdline_user_args() and lk != "old":
