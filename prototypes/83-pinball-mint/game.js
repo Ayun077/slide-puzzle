@@ -12996,12 +12996,17 @@
   const tourOpen = () => !!(tourOverlay && !tourOverlay.classList.contains('hidden'));
   const onHome = () => activeTab === 'stages' && hubStageView === 'parlor';
   const onRegion = () => activeTab === 'stages' && hubStageView === 'region';
+  const nextFeeShort = () => save.gems < newestStageFee();
   const HUB_TOURS = [
     { id: 'home', when: onHome, steps: () => [
-      { target: '#parlorVista', title: L('三關一區，一路打到帝都', '3台で1地域、帝都を目指そう', 'Three stages a region, all the way to Teito'), body: L('共十區三十關\n點風景，看日本地圖', '全10地域・30台\n景色を押すと日本地図', '10 regions, 30 stages\nTap the view for the map') },
-      { target: '#parlorPlayBtn', title: L('主線按這裡打', 'ストーリーはここから', 'Play the main story here'), body: L('過了這一關，下一關就開放\n入場付金錠，過關會拿獎金', 'クリアすると次の台が開く\n入場に金塊、クリアで賞金', 'Clear it to open the next stage\nPay ingots to enter, win a prize') },
-      { target: '#parlorRegionBtn', title: L('想重打，來這裡選關', 'もう一度打つなら、ここから', 'Replay any stage from here'), body: L('金錠不夠時，第 1 關免費入場', '金塊が足りない時、第1台は無料', 'Out of ingots? Stage 1 is free') },
-      { target: '#parlorKsItem', title: L('過關時賺夠錢，名物帶回家', '稼いでクリアすると、名物を持ち帰れる', 'Earn enough on a clear to take a keepsake'), body: L('湊齊一套，加成一直有效', '一式そろうと、効果がずっと続く', 'A full set gives a permanent bonus') }
+      { target: '#parlorPlayBtn', title: L('主線按這裡打', 'ストーリーはここから', 'Play the main story here'), body: L('過了這一關，下一關就開放\n入場付金錠，過關會拿獎金', 'クリアすると次の台が開く\n入場に金塊、クリアで賞金', 'Clear it to open the next stage\nPay ingots to enter, win a prize') }
+    ] },
+    // 主頁第一次只講上面那一步；地圖等打通第一區、免費入場等付不起下一關才講（名物在手帖的名物頁講）
+    { id: 'map', when: () => onHome() && (save.clearedStages || []).length >= 3, steps: () => [
+      { target: '#parlorVista', title: L('三關一區，一路打到帝都', '3台で1地域、帝都を目指そう', 'Three stages a region, all the way to Teito'), body: L('共十區三十關\n點風景，看日本地圖', '全10地域・30台\n景色を押すと日本地図', '10 regions, 30 stages\nTap the view for the map') }
+    ] },
+    { id: 'replay', when: () => onHome() && nextFeeShort(), steps: () => [
+      { target: '#parlorRegionBtn', title: L('想重打，來這裡選關', 'もう一度打つなら、ここから', 'Replay any stage from here'), body: L('金錠不夠時，第 1 關免費入場', '金塊が足りない時、第1台は無料', 'Out of ingots? Stage 1 is free') }
     ] },
     { id: 'codex', when: () => onHome() && (save.clearedStages || []).length >= 2, steps: () => [
       { target: '.b-tab[data-tab="codex"]', title: L('手帖開放了', '手帖が開いた', 'Your notebook is open'), body: L('每天三張懸賞，做到就領金錠', '毎日3枚の懸賞、達成で金塊', 'Three bounties a day, paid in ingots') }
@@ -13010,9 +13015,10 @@
       { target: '.home-kit', title: L('御守：帶進場，整局有效', 'お守り：持ち込むと、ずっと効く', 'Charms work for the whole run'), body: L('點一列，看現在帶了哪些', '列を押すと、今の中身が見える', 'Tap a row to see what you carry') }
     ] },
     { id: 'region', when: onRegion, steps: () => [
-      { target: '.region-nav-bar', title: L('左右箭頭，換地區', '左右の矢印で地域を替える', 'Arrows switch regions'), body: '' },
-      { target: '.stage-tix:not(.boss)', title: L('由上往下，一關一關打', '上から順番に打っていく', 'Play from top to bottom'), body: L('點票根，看每一波帳單和名物', '券を押すと、請求額と名物が見える', 'Tap a ticket for its bills and keepsake') },
-      { target: '.stage-tix.boss', title: L('第三關是首領', '3台目はボス', 'The third stage is the boss'), body: L('打倒首領，就能去下一區', '倒すと、次の地域へ', 'Beat it to reach the next region') }
+      { target: '.stage-tix:not(.boss)', title: L('由上往下，一關一關打', '上から順番に打っていく', 'Play from top to bottom'), body: L('點票根，看每一波帳單和名物', '券を押すと、請求額と名物が見える', 'Tap a ticket for its bills and keepsake') }
+    ] },
+    { id: 'arrows', when: () => onRegion() && (save.clearedStages || []).length >= 3, steps: () => [
+      { target: '.region-nav-bar', title: L('左右箭頭，換地區', '左右の矢印で地域を替える', 'Arrows switch regions'), body: '' }
     ] },
     { id: 'double', when: () => onRegion() && featureOn('double'), steps: () => [
       { target: '.tix-seals', title: L('打過的關，可以加倍帳單', 'クリア済みの台は、倍の請求に挑める', 'Raise the bills on cleared stages'), body: L('過了就蓋一個朱印\n一區三關都蓋到「極」，送地區御守', 'クリアで朱印を1つ\n3台すべて「極」で地域のお守り', 'Each win stamps a red seal\nMax all three for a region charm') }
@@ -13099,7 +13105,7 @@
   function tourMigrate() {
     if (Array.isArray(save.tours)) return;
     const n = (save.clearedStages || []).length;
-    save.tours = FULL_TEST ? HUB_TOURS.concat(RUN_TOURS).map(t => t.id) : n >= 4 ? ['home', 'codex', 'region', ...RUN_TOURS.map(t => t.id)] : [];
+    save.tours = FULL_TEST ? HUB_TOURS.concat(RUN_TOURS).map(t => t.id) : n >= 4 ? ['home', 'map', 'codex', 'region', 'arrows', ...RUN_TOURS.map(t => t.id)] : [];
   }
   // 畫面上找得到、看得見的才講
   const tourVisible = st => { const el = document.querySelector(st.target), r = el && el.getBoundingClientRect(); return !!(r && r.width > 4 && r.height > 4); };

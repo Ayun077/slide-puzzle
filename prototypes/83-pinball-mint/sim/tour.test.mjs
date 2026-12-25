@@ -61,4 +61,10 @@ for (const s of a.ARTIFACT_SETS) for (const p of s.pieces) { const b = a.STAGES[
   ok(!one.loginBonusDue(), '今天蓋過就不再跳');
 }
 ok(a.STORY_PROLOGUE.length <= 4 && a.STORY_PROLOGUE.every(l => l.zh && l.ja && l.en && l.zh.replace(/[「」]/g, '').length <= 32), '序章最多 4 頁、每頁 32 字內、三語齊全');
+{ // 過第 1 關回主頁：主頁、選關頁各只講一步，其餘用到才講（2026-12-25）
+  const T = id => a.HUB_TOURS.find(t => t.id === id), src = id => T(id).when.toString();
+  ok(T('home').steps().length === 1 && T('region').steps().length === 1, '主頁和選關頁第一次各只講一步');
+  ok(['map', 'arrows'].every(id => src(id).includes('>= 3')) && src('replay').includes('nextFeeShort'), '地圖與換區等打通第一區，免費入場等付不起才講');
+  ok(['map', 'replay', 'arrows'].every(id => T(id).steps().length === 1), '延後的每段也只有一步');
+}
 process.exit(bad ? 1 : 0);
