@@ -2694,11 +2694,11 @@ function showCard() {
     else if (item.imp && canVerify) coach('fake');
     else if (hasClause) coach('stamp');
     else if (isRush) coach('rush');
-    else if (item.kind === 'link') coach('link');
-    else if (item.kind === 'chat') coach('chat');
-    else if (!state.isFirstRun && state.clients.some(canHelp)) coach('help', state.clients.find(canHelp));
-    else if (['arc', 'raid'].includes(item.kind) && CLIENT_POOL.includes(card.whoKey)) coach('claim', card);
-    if (!coachRun && !state.isFirstRun && POKE[card.whoKey] && !isRush) coach('poke');
+    else if (item.kind === 'link') tip('link');
+    else if (item.kind === 'chat') tip('chat');
+    else if (!state.isFirstRun && state.clients.some(canHelp)) tip('help', state.clients.find(canHelp));
+    else if (['arc', 'raid'].includes(item.kind) && CLIENT_POOL.includes(card.whoKey)) coach('claim');
+    if (!coachRun && !state.isFirstRun && POKE[card.whoKey] && !isRush) tip('poke');
   }, 650);
   if (item.kind === 'siege') {
     updateGuide(T('勇者破門了！撐過三波就能把他們趕出去：派保戶頂住，或花錢擋下來。'));
@@ -2721,16 +2721,13 @@ function showCard() {
 const COACH_KEY = 'monsterDesk.coach.';
 let coachRun = null;
 const COACH = {
-  claim: c => [
-    { on: '#cardAvatar', t: T('{0}來申請理賠。賠不賠，由你決定。', WHO[c.whoKey].name) },
-    { on: '.clients-row', hit: c.whoKey, t: T('先查名冊。名冊上有牠，就是付過保費的保戶，可以照常辦理。') },
+  claim: () => [
     { on: '#choices', t: T('左邊不賠，右邊賠。小圖示是會變動的項目，箭頭朝上變多、朝下變少。') }
   ],
   result: () => [
     { on: '.hud-meters', t: T('蓋完章，現金、保戶、勇者會馬上變動。週五要交修城費，先把現金存滿！') }
   ],
   fraud: c => [
-    { on: '#cardAvatar', t: T('又有魔物上門。先記住牠的長相。') },
     { on: '.clients-row', t: T('名冊上找不到{0}！沒付過保費，是來騙錢的。', WHO[c.whoKey].name) },
     { on: '#verifyBtn', t: T('按「查無保戶」拆穿牠，還能收罰金。名冊上有的別按，會氣走保戶。') }
   ],
@@ -2741,7 +2738,6 @@ const COACH = {
   stamp: () => [{ on: '#clauseBtn', t: T('牠在鑽合約漏洞！蓋藍章擋回去，不用賠還能賺一點。但一週只有幾次，牠也會生你的氣。') }],
   gate: () => [{ on: '#gateBar', t: T('決戰那天，城門要比勇者高，不然保戶會被打跑。現金可以隨時拿來加固。') }],
   link: () => [
-    { on: '#cardPrev', t: T('你昨天的決定，影響到別的魔物了。') },
     { on: '.clients-row', t: T('名冊上有愛心的，記得你幫過牠；有驚嘆號的還在生氣。決戰那天，有愛心的會來幫忙。') }
   ],
   poke: () => [{ on: '#cardAvatar', t: T('點一下魔物，牠會理你。') }],
@@ -2753,8 +2749,14 @@ const COACH = {
 function coach(id, card = null) {
   if (coachRun || !state || state.over || store.get(COACH_KEY + id)) return;
   store.set(COACH_KEY + id, '1');
+  state.tipDay = dayIndex();
   coachRun = { steps: COACH[id](card), n: 0 };
   drawCoach();
+}
+// 不知道也玩得下去的（人情、聊天、點魔物、請幫忙）：新人第一週不講，之後當天沒教過別的才講
+function tip(id, card = null) {
+  if (!state || (state.rookieRun && state.week === 1) || state.tipDay === dayIndex() || store.get(COACH_KEY + id)) return;
+  coach(id, card);
 }
 function endCoach() { coachRun = null; $('coach').classList.add('hidden'); document.querySelectorAll('.client.hit').forEach(e => e.classList.remove('hit')); }
 function nextCoach() { if (!coachRun) return; SFX.tick(); coachRun.n += 1; if (coachRun.n >= coachRun.steps.length) endCoach(); else drawCoach(); }
