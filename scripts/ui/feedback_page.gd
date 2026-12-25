@@ -39,6 +39,8 @@ static func entry(menu: Node) -> Control:
 	h.add_child(l)
 	var b := Ui.button(menu.tr("寫信"), Vector2(150, 72))
 	b.pressed.connect(open.bind(menu))
+	if not Feedback.unread().is_empty():
+		menu._add_badge(b)
 	h.add_child(b)
 	return PageDeco.paper(h)
 
@@ -59,7 +61,11 @@ func _ready() -> void:
 	_scene = Scene.new()
 	_scene.custom_minimum_size = Vector2(0, SCENE_H)
 	add_child(_scene)
-	_build()
+	var m := Feedback.unread()
+	if m.is_empty():
+		_build()
+	else:
+		_mail(m)
 
 
 ## 要先移出去再刪：queue_free 到這一幀結束才走，move_child 的順序會算錯
@@ -103,6 +109,11 @@ func _ask(v: VBoxContainer) -> void:
 		back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		back.pressed.connect(_back)
 		v.add_child(back)
+	elif not Feedback.last_reply().is_empty():
+		var again := Ui.button(tr("看回信"), Vector2(170, 72))
+		again.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		again.pressed.connect(func() -> void: _mail(Feedback.last_reply()))
+		v.add_child(again)
 
 
 ## 選項的圖：好玩＝營火大小，難度＝方塊疊多高
@@ -196,6 +207,7 @@ func _send() -> void:
 	_busy = true
 	var r := row()
 	Feedback.add(r)
+	Feedback.remember(r)
 	_picks = [-1, -1, -1]
 	_fills = ["", ""]
 	_step = 0
@@ -233,6 +245,81 @@ func _done(sent: bool) -> void:
 	var b := Ui.button(tr("好"), Vector2(0, 80), Ui.ACCENT)
 	b.pressed.connect(menu.show_settings)
 	v.add_child(b)
+
+
+## 木匠的回信：看到就算看過。收下後還有下一封就接著看，沒有就回設定
+func _mail(m: Dictionary) -> void:
+	Feedback.mark_seen(str(m["id"]))
+	_drop_card()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 18)
+	_card = PageDeco.paper(v)
+	add_child(_card)
+	move_child(_scene, 0)
+	v.add_child(_wrap(Ui.label(tr("木匠回信了。"), 32)))
+	if str(m.get("said", "")) != "":
+		v.add_child(_words(tr("你寫的：%s") % str(m["said"]), 22, Ui.DIM))
+	v.add_child(_words(str(m["reply"]), 28, Ui.TEXT))
+	var b := Ui.button(tr("收下"), Vector2(0, 80), Ui.ACCENT)
+	b.pressed.connect(func() -> void:
+		var more := Feedback.unread()
+		if more.is_empty():
+			menu.show_settings()
+		else:
+			_mail(more))
+	v.add_child(b)
+
+
+## 信上的字不是遊戲裡寫好的，字型可能沒有：手機版有系統字型接手，網頁版沒有，請瀏覽器畫成圖
+func _words(s: String, fs: int, col: Color) -> Control:
+	if OS.has_feature("web"):
+		var f := Ui.font()
+		for i in s.length():
+			if s.unicode_at(i) > 32 and not f.has_char(s.unicode_at(i)):
+				var w := Words.new()
+				w.text = s
+				w.fs = fs
+				w.col = col
+				return w
+	var l := _wrap(Ui.label(s, fs, col, HORIZONTAL_ALIGNMENT_LEFT))
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY if I18n.current in ["zh", "cn", "ja"] else TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+class Words extends TextureRect:
+	const JS := """(function(s,w,fs,col){
+var c=document.createElement('canvas'),x=c.getContext('2d'),f='700 '+fs+'px sans-serif',lh=Math.round(fs*1.45),L=[],l='';
+x.font=f;
+(s.match(/\\n|[\\x21-\\u02ff]+|[^]/gu)||[]).forEach(function(t){
+if(t==='\\n'){L.push(l);l='';return;}
+if(l&&x.measureText(l+t).width>w){L.push(l);l='';}
+if(l||t!==' ')l+=t;});
+L.push(l);c.width=w;c.height=lh*L.length;x.font=f;x.fillStyle=col;x.textBaseline='middle';
+L.forEach(function(t,i){x.fillText(t,0,lh*(i+0.5));});
+return c.toDataURL('image/png').split(',')[1];})(%s,%d,%d,%s)"""
+	var text := ""
+	var fs := 28
+	var col := Color.BLACK
+	var _w := 0
+
+	func _ready() -> void:
+		expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stretch_mode = TextureRect.STRETCH_KEEP
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		resized.connect(_paint)
+		_paint.call_deferred()
+
+	func _paint() -> void:
+		var w := int(size.x)
+		if w < 40 or w == _w:
+			return
+		_w = w
+		var r = JavaScriptBridge.eval(JS % [JSON.stringify(text), w, fs, JSON.stringify("#" + col.to_html(false))], true)
+		var img := Image.new()
+		if r is String and img.load_png_from_buffer(Marshalls.base64_to_raw(r)) == OK:
+			texture = ImageTexture.create_from_image(img)
+			custom_minimum_size.y = img.get_height()
 
 
 ## 難度那題的小圖：一疊方塊

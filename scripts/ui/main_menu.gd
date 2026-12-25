@@ -39,6 +39,7 @@ const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Onboarding = preload("res://scripts/core/onboarding.gd")
 const WelcomeGift = preload("res://scripts/core/welcome_gift.gd")
 const Badges = preload("res://scripts/core/badges.gd")
+const Feedback = preload("res://scripts/core/feedback.gd")
 const StarRewards = preload("res://scripts/core/star_rewards.gd")
 const Records = preload("res://scripts/core/records.gd")
 const ItemIcon = preload("res://scripts/ui/item_icon.gd")
@@ -1897,6 +1898,11 @@ func show_main() -> void:
 		gear.add_child(gi)
 	gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	gear.pressed.connect(show_settings)
+	_gear = gear
+	if not Feedback.unread().is_empty():
+		_add_badge(gear)
+	if not Leaderboard.mail_came.is_connected(_on_mail):
+		Leaderboard.mail_came.connect(_on_mail)
 	var gwrap := HBoxContainer.new()  # 和左邊金幣同寬，標題才會置中
 	gwrap.custom_minimum_size.x = 150
 	gwrap.alignment = BoxContainer.ALIGNMENT_END
@@ -2176,6 +2182,7 @@ func _unlock_open(feature: String) -> Callable:
 
 ## 這次回主頁的說明卡計畫（_build_home 算一次：{popup, dots}，見 Onboarding.guide_plan）
 var _guide := {"popup": "", "dots": []}
+var _gear: Control  # 主頁右上的設定鈕：木匠回信時亮紅點
 
 
 func _plan_unlock_guide() -> void:
@@ -2544,6 +2551,11 @@ func _lock_card(ctrl: Button, feature: String) -> Button:
 	)
 	ctrl.modulate = Color(0.82, 0.78, 0.72, 0.74)
 	return ctrl
+
+
+func _on_mail() -> void:
+	if is_instance_valid(_gear):
+		_add_badge(_gear)
 
 
 func _add_badge(ctrl: Control) -> void:

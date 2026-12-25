@@ -32,6 +32,9 @@ T = {
     "寄出": ("Send", "送る", "Enviar"),
     "收到了，我刻完這塊就看。": ("Got it. I'll read it as soon as I finish this carving.", "受け取ったよ。これを彫り終えたら読むね。", "¡Recibida! La leo en cuanto acabe esta talla."),
     "現在寄不出去。\n信先放信箱，下次開遊戲再寄。": ("Can't send it now.\nIt stays in the mailbox and goes out next time you play.", "今は送れません。\nポストに入れておいて、次に遊ぶとき送ります。", "Ahora no se puede enviar.\nQueda en el buzón y saldrá la próxima vez que juegues."),
+    "木匠回信了。": ("The carpenter wrote back.", "木工さんから返事だよ。", "El carpintero ha respondido."),
+    "你寫的：%s": ("You wrote: %s", "あなたの手紙：%s", "Escribiste: %s"),
+    "看回信": ("Read reply", "返事を見る", "Ver carta"),
     # ---------- 廣告（模擬） ----------
     "失敗時繼續": ("Continue after failing", "失敗から再開", "Continuar tras fallar"),
     "獲得道具": ("Get an item", "アイテムを獲得", "Obtener objeto"),

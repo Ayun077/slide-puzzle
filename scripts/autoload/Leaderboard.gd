@@ -21,7 +21,18 @@ func _ready() -> void:
 	if OnlineConfig.ready():
 		client = SupabaseLeaderboard.SupabaseClient.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
 	_setup(true)
-	load("res://scripts/core/feedback.gd").flush.call_deferred(self)  # 上次沒寄出去的回饋單
+	_feedback.call_deferred()
+
+
+## 補寄上次沒寄出去的回饋單、領木匠的回信（2026-12-25）；領到新的就通知主頁亮紅點
+signal mail_came
+
+func _feedback() -> void:
+	var F = load("res://scripts/core/feedback.gd")
+	var had: bool = not F.unread().is_empty()
+	await F.sync(self)
+	if not had and not F.unread().is_empty():
+		mail_came.emit()
 
 
 ## 2026-12-09 上架前：玩家可以關掉「線上排行與匿名統計」（存檔 online_off）；關掉時什麼都不上傳，排行只顯示自己的紀錄
