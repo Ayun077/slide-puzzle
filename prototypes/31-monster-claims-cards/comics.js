@@ -29,7 +29,7 @@ const hoard = (x, y, w, h) => {
 const castle = (x, y, s = 1, broken = false, fill = K) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="${broken ? 'M-80 0 V-40 L-62 -52 L-50 -34 L-34 -60 L-20 -30 L-4 -46 L10 -26 L30 -58 L42 -38 L60 -50 L80 -24 V0 Z' : 'M-80 0 V-70 H-66 V-58 H-54 V-70 H-40 V-50 H-26 V-104 L0 -134 L26 -104 V-50 H40 V-70 H54 V-58 H66 V-70 H80 V0 Z'}" fill="${fill}" ${L}/>${broken ? '' : `<path d="M-14 0 V-24 Q0 -42 14 -24 V0 Z" fill="${Y}"/>`}</g>`;
 const smoke = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-18" cy="0" r="18" fill="#fff" ${L}/><circle cx="14" cy="-10" r="24" fill="#fff" ${L}/><circle cx="38" cy="8" r="15" fill="#fff" ${L}/></g>`;
 const fire = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q-60 -34 -120 -14 Q-96 0 -132 12 Q-100 14 -118 36 Q-50 40 0 8 Z" fill="${R}" ${L}/><path d="M-10 4 Q-50 -10 -84 2 Q-66 8 -82 20 Q-40 22 -10 6 Z" fill="${Y}"/></g>`;
-const bell = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-40 26 Q-34 10 -32 -14 Q-28 -44 0 -44 Q28 -44 32 -14 Q34 10 40 26 Z" fill="${Y}" ${L}/><circle cy="36" r="9" fill="${K}"/><path d="M-56 -30 Q-66 -10 -56 10 M56 -30 Q66 -10 56 10" fill="none" ${L}/></g>`;
+const bell = (x, y, s = 1, quiet = false) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-40 26 Q-34 10 -32 -14 Q-28 -44 0 -44 Q28 -44 32 -14 Q34 10 40 26 Z" fill="${Y}" ${L}/><circle cy="36" r="9" fill="${K}"/>${quiet ? '' : `<path d="M-56 -30 Q-66 -10 -56 10 M56 -30 Q66 -10 56 10" fill="none" ${L}/>`}</g>`;
 const loaf = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 12 Q-40 -16 -14 -16 H14 Q40 -16 34 12 Z" fill="#e0a050" ${L}/><path d="M-14 -14 l6 12 M0 -15 l6 12 M14 -14 l6 12" ${L}/></g>`;
 const awning = (w, y, h) => { const n = Math.round(w / 43); let s = ''; for (let i = 0; i < n; i++) s += `<path d="M${i * w / n} ${y} H${(i + 1) * w / n} V${y + h} a${w / n / 2} 12 0 0 1 ${-w / n} 0 Z" fill="${i % 2 ? '#fff' : R}" ${L}/>`; return s; };
 const sword = (x, y, r, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-6 0 V-74 L0 -86 L6 -74 V0 Z" fill="#fff" ${L}/><path d="M-16 0 H16 M0 2 V20" stroke="${K}" stroke-width="7" stroke-linecap="round"/></g>`;
@@ -147,7 +147,39 @@ const battle = {
   broke: [wreck,
     { set: 'plate', say: [{ t: '……沒錢賠了。', at: 'br big' }], art: at => `${vault(328, 110, 1.25)}${at('accountant', 'shock', 0, 60, 240)}` }]
 };
+// 第一格每種結局不同，交代「為什麼會走到這個結局」；兩種選擇都走得到的結局左右各一張，沒寫到的用 order
+const GATHER = '保戶，集合！', PAY = '全額理賠，蓋了！';
+const stock = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-54" y="-38" width="108" height="76" fill="#fff" ${L}/><path d="M-42 24 H42" ${L}/><path d="M-40 14 L-16 -2 L2 8 L36 -24 M20 -24 H36 V-8" fill="none" stroke="${R}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+const phone = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 -34 Q-24 0 -8 34" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M-8 -34 Q-24 0 -8 34" fill="none" stroke="${R}" stroke-width="13" stroke-linecap="round"/><path d="M-8 -34 h14 M-8 34 h14" stroke="${R}" stroke-width="17" stroke-linecap="round"/></g>`;
+const opening = {
+  loan: {
+    left: { set: 'wall', bg: 'sun', say: [{ t: GATHER, at: 'tr' }], art: at => `${back(60, 58, 1.1)}${bell(158, 114, 1)}${at('slime', 'shock', 212, 126, 68)}${at('mimic', 'nervous', 264, 116, 76)}${at('imp', 'smug', 318, 72, 130)}` },
+    right: { set: 'counter', bg: 'sun', say: [{ t: PAY, at: 'tr' }], art: at => `${you(76, 52, 1.15)}${paper(194, 126, 1.4, -8, 'ok')}${at('imp', 'smug', 262, 62, 148)}` } },
+  client: {
+    left: { set: 'wall', bg: 'sun', say: [{ t: GATHER, at: 'tl' }, { t: '有！', at: 'tr' }], art: at => `${back(60, 76, 1)}${bell(150, 128, .85)}${at('slime', 'shock', 196, 132, 70)}${at('hero', 'happy', 296, 72, 136)}${at('mimic', 'shock', 244, 120, 82)}` },
+    right: { set: 'counter', bg: 'sun', say: [{ t: PAY, at: 'tl' }, { t: '那我的呢？', at: 'tr' }], art: at => `${you(66, 76, 1)}${paper(176, 136, 1.25, -8, 'ok')}${at('hero', 'nervous', 262, 66, 144)}` } },
+  dragon: {
+    left: { set: 'counter', bg: 'sun', say: [{ t: '喂？可以過來了。', at: 'tr' }], art: at => `${you(100, 48, 1.2)}${phone(142, 80, .85)}<g transform="rotate(-5 312 146)"><rect x="232" y="96" width="162" height="100" fill="#fff" ${L}/>${at('dragon', 'happy', 236, 100, 92)}<path d="M336 122 H380 M336 142 H380 M336 162 H362" ${L}/></g>` } },
+  sleepy: {
+    left: { set: 'wall', say: [{ t: '噓，先別搖。', at: 'tr' }], art: at => `${back(64, 58, 1.1)}${bell(176, 118, 1.05, true)}${at('ghost', 'smug', 262, 64, 146)}` },
+    right: { set: 'counter', say: [{ t: '噓，小聲蓋。', at: 'tr' }], art: at => `${you(78, 52, 1.15)}${paper(200, 126, 1.4, -8, 'ok')}${at('ghost', 'smug', 268, 64, 146)}` } },
+  peace: {
+    left: { set: 'wall', bg: 'sun', say: [{ t: GATHER, at: 'tr' }], art: at => `${back(56, 58, 1.1)}${at('boss', 'stern', 112, 84, 122)}${sword(232, 186, 8, .95)}${at('skeleton', 'angry', 236, 106, 98)}${sword(334, 186, 8, .8)}${at('slime', 'angry', 338, 120, 84)}` },
+    right: { set: 'counter', bg: 'sun', say: [{ t: '先蓋好放著。', at: 'tr' }], art: at => `${you(78, 52, 1.15)}${paper(236, 150, 1.05, 10, 'ok')}${paper(166, 152, 1.05, -12, 'ok')}${paper(202, 134, 1.15, -2, 'ok')}${at('king', 'proud', 276, 66, 146)}` } },
+  shield: {
+    left: { set: 'wall', bg: 'ray', say: [{ t: GATHER, at: 'tl' }, { t: '來了！', at: 'tr' }], art: at => `${back(54, 76, 1)}${bell(140, 128, .85)}${at('treant', 'angry', 178, 66, 140)}${at('boss', 'angry', 330, 78, 112)}${at('mimic', 'angry', 278, 118, 88)}${at('slime', 'angry', 192, 144, 64)}` } },
+  flee: {
+    left: { set: 'wall', say: [{ t: GATHER, at: 'tl' }, { t: '我今天請假！', at: 'tr' }], art: at => `${back(54, 76, 1)}${bell(140, 128, .85)}${speed(196, 232, [118, 144, 170])}${at('goblin', 'nervous', 224, 98, 106)}<path d="M296 172 v-8 h16 v8" fill="none" ${L}/><rect x="284" y="172" width="40" height="28" fill="${R}" ${L}/>${at('skeleton', 'nervous', 322, 86, 116)}` } },
+  ipo: {
+    right: { set: 'counter', bg: 'sun', say: [{ t: PAY, at: 'tr' }], art: at => `${you(76, 52, 1.15)}${paper(172, 118, 1.15, -10, 'ok')}${stock(238, 152, .95)}${at('slime', 'proud', 286, 74, 134)}` } },
+  isekai: {
+    right: { set: 'counter', bg: 'sun', say: [{ t: '這裡交給我。', at: 'tr' }], art: at => `${you(76, 52, 1.15)}${paper(188, 134, 1.25, -8, 'ok')}${at('isekai', 'happy', 246, 58, 160)}` } },
+  payout: {
+    right: { set: 'plate', say: [{ t: PAY, at: 'tl' }, { t: '錢夠賠。', at: 'tr' }], art: at => `${you(62, 76, 1)}${[7, 9, 8, 10, 6].map((n, i) => Array.from({ length: n }, (_, k) => coin(136 + i * 31, 194 - k * 11)).join('')).join('')}${at('accountant', 'happy', 280, 64, 146)}` } },
+  broke: {
+    right: { set: 'plate', say: [{ t: PAY, at: 'tl' }, { t: '等等，錢……', at: 'tr' }], art: at => `${you(62, 76, 1)}${paper(166, 138, 1.2, -8, 'ok')}${coin(236, 190, -10, 1.2)}${at('accountant', 'shock', 268, 64, 146)}` } }
+};
 // 過場一頁：你的決定＋那個結局的兩格
-const battlePage = (side, kind) => battle[kind] ? [page({ grid: 'g3b', panels: [order[side], ...battle[kind]] })] : [];
-return { prologue, order, battle, battlePage };
+const battlePage = (side, kind) => battle[kind] ? [page({ grid: 'g3b', panels: [(opening[kind] && opening[kind][side]) || order[side], ...battle[kind]] })] : [];
+return { prologue, order, opening, battle, battlePage };
 })();
