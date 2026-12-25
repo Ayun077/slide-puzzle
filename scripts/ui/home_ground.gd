@@ -217,7 +217,7 @@ func _paint_camp(img: Image, view: Control, next: int, items: Array) -> void:
 		_dim(img, bare)
 
 
-## 木牌：一整片帶樹皮的原木板，圖直接刻在上面；下面用繩子吊一塊漆成橘色的箭頭木片（＝繼續）
+## 木牌：一整片帶樹皮的原木板，圖直接刻在上面；下面用繩子吊一塊橘色的箭頭木片（＝繼續）
 const SIGN_X := 19
 const SIGN_W := 142
 const ARROW_X := 60
@@ -256,7 +256,7 @@ func _paint_sign(img: Image, next: int, snowy: bool, shade: Color) -> void:
 		_snow_cap(img, x0 + ARROW_X, ARROW_W - 9, y0 + 44)
 
 
-## 一片原木板。木紋是一條條長線，遇到樹節會繞過去；上下緣留著樹皮。arrow：右端削成箭頭、漆橘色
+## 一片原木板。木紋是一條條長線，遇到樹節會繞過去；上下緣留著樹皮。arrow：右端削成箭頭、橘色
 static func _slab(img: Image, x0: int, y0: int, w: int, h: int, s: int, arrow: bool) -> void:
 	var face := Color("#dba56a")
 	var line := Color("#c18a50")
