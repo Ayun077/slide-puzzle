@@ -7121,14 +7121,13 @@
     const secrets = SUMIMARU_SNACK_SECRETS.filter((x) => passedEp(x.after));
     const secret = secrets[Math.floor(Math.random() * secrets.length)].t;
     const msg = lvUp ? `【羈絆升至 Lv.${lvUp.lv} ${lvUp.title}！】${secret}` : secret;
-    if (fromShop) {
-      showHintToast(msg);
-    } else {
-      showHomeCatLine(msg);
-      spawnCatFloatIcon('✦', homeCaseCat);
+    const done = () => {
       setSumimaruMood('happy', 1400, 'home');
-      triggerHomeCatPokeJump();
-    }
+      spawnCatFloatIcon('✦', homeCaseCat);
+      if (!fromShop) showHomeCatLine(msg);
+    };
+    if (fromShop) showHintToast(msg);
+    if (!homeCatServe(snackId, done)) done(); // 有動畫就先走過去吃完再講話
     updateCatTrayUI();
     return true;
   }
@@ -7261,7 +7260,7 @@
     targetTilt: 0,
     rafId: 0,
     suppressClick: false,
-    lastLineAt: 0
+    pounced: false // 這次拿起來有沒有撲過
   };
 
   function applyFurniturePosition(furnId) {
@@ -7393,6 +7392,7 @@
       if (!furnDrag.moved) {
         if (Math.hypot(e.clientX - furnDrag.startClientX, e.clientY - furnDrag.startClientY) <= 6) return;
         furnDrag.moved = true;
+        furnDrag.pounced = false;
         homeCatFurniture.classList.remove('is-active-furn', 'is-settling');
         homeCatFurniture.classList.add('is-dragging');
         if (furnId === 'furn_teaser') startTeaserTiltLoop();
@@ -7413,6 +7413,23 @@
       furnDrag.lastClientY = e.clientY;
       furnDrag.lastTime = now;
 
+      const grip = furnId === 'furn_teaser' ? homeCatGrip() : null;
+      if (grip) {
+        // 被前掌按住：棒子跟著手抖一點點，用力拉開才會鬆
+        if (grip.px === undefined) { grip.px = ptrStageX; grip.py = ptrStageY; }
+        const pullX = ptrStageX - grip.px;
+        const pullY = ptrStageY - grip.py;
+        const pull = Math.hypot(pullX, pullY);
+        if (pull < 90 || now - grip.t0 < 350) {
+          const k = Math.min(10, pull * 0.12) / Math.max(1, pull);
+          homeCatFurniture.style.left = `${(grip.tipX - fw * 0.26 + pullX * k).toFixed(1)}px`;
+          homeCatFurniture.style.top = `${(sh - grip.tipBottom - fh * 0.22 + pullY * k).toFixed(1)}px`;
+          furnDrag.targetTilt = Math.max(-20, Math.min(20, pullX * 0.2));
+          return;
+        }
+        triggerHaptic(12);
+        homeCatEndHold();
+      }
       if (furnId === 'furn_teaser') {
         const cx = Math.max(fw * 0.25, Math.min(sw - fw * 0.25, ptrStageX + fw * 0.30));
         const cy = Math.max(fh * 0.25, Math.min(sh + homeCatDepth() - fh * 0.25, ptrStageY - fh * 0.32));
@@ -7432,12 +7449,8 @@
         if (pounced) {
           if (Audio.playMew) Audio.playMew('head');
           else Audio.playHint();
-          spawnCatFloatIcon('✦', homeCatFurniture);
-          if (now - furnDrag.lastLineAt > 3500) {
-            furnDrag.lastLineAt = now;
-            const pool = (HOME_CAT_LINES.furn && HOME_CAT_LINES.furn.furn_teaser) || HOME_CAT_LINES.poke;
-            showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
-          }
+          homeCatBubble.classList.add('is-faded'); // 玩的時候不講話，放手才講一句
+          furnDrag.pounced = true;
         }
       } else {
         const halfW = fw * 0.5;
@@ -7479,6 +7492,11 @@
 
       if (furnId === 'furn_teaser') {
         // 放手就飛回窗台上，不留在半空
+        if (homeCatGrip()) homeCatEndHold();
+        if (furnDrag.pounced) {
+          const pool = HOME_CAT_LINES.furn.furn_teaser;
+          showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
+        }
         homeCatFurniture.classList.add('is-returning');
         applyFurniturePosition(furnId);
         setTimeout(() => homeCatFurniture.classList.remove('is-returning'), 420);
@@ -9695,6 +9713,8 @@
   let isHomeCatOnBottomOrLower = () => false;
   let attractHomeCatToTeaser = () => false;
   let homeCatFurnTap = () => false; // 點擺設：木魚叫牠來抓、暖桌叫牠鑽進去
+  let homeCatServe = () => false; // 把點心放上層板，墨丸走過去吃
+  let homeCatGrip = () => null; // 牠正按住逗貓棒：回傳紙垂被按住的位置
   let homeCatKotaTap = () => false; // 牠在暖桌裡時點牠：探頭／出來
   let homeCatDepth = () => 0; // 最下面那層板比窗台那一區低多少
   function initHomeCatRoam() {
@@ -9853,21 +9873,25 @@
       evening: { sleep: 0.05, stretch: 0.12 },
       late: { sleep: 0.04, stretch: 0.12 }
     };
+    /** 趴在擺設頂面的位置；lift＝頂面高度占圖的比例 */
+    function furnTop(lift) {
+      const m = getMetrics();
+      const sr = stage.getBoundingClientRect();
+      const fr = homeCatFurniture.getBoundingClientRect();
+      return {
+        toX: Math.max(0, Math.min(m.maxX, fr.left + fr.width * 0.5 - sr.left - m.cw * 0.5)),
+        toY: Math.min(0, fr.bottom - fr.height * lift - sr.bottom + m.pawPad)
+      };
+    }
     /** 睡覺的位置：擺了涼枕或暖桌就睡那裡，沒有就睡櫃頂左邊 */
     function goNap(now) {
       const furn = meta.look.catFurn;
       if (furn === 'furn_kotatsu' && Math.random() < 0.5 && enterKota()) return; // 一半睡桌上、一半鑽進去
       const lift = { furn_kappa: 0.5, furn_kotatsu: 0.6 }[furn];
-      const m = getMetrics();
       let toX = spotX('ground', 0.13);
       let toY = 0;
       napOnFurn = !!lift && homeCatFurniture.offsetWidth > 0;
-      if (napOnFurn) {
-        const sr = stage.getBoundingClientRect();
-        const fr = homeCatFurniture.getBoundingClientRect();
-        toX = Math.max(0, Math.min(m.maxX, fr.left + fr.width * 0.5 - sr.left - m.cw * 0.5));
-        toY = Math.min(0, fr.bottom - fr.height * lift - sr.bottom + m.pawPad);
-      }
+      if (napOnFurn) ({ toX, toY } = furnTop(lift));
       lastCozy = 'sleep';
       if (!napOnFurn && platform === 'ground' && Math.abs(toX - x) < 12) {
         state = 'settle';
@@ -9897,7 +9921,7 @@
       }
 
       if ((FURN_FAST || (now >= nextFurnAt && Math.random() < (getCatCircadian() === 'day' ? 0.16 : 0.3))) && !homeCoachActive()) {
-        if (scratchMokugyo() || enterKota()) return;
+        if (scratchMokugyo() || enterKota() || restOnKappa()) return;
       }
 
       if (SHELVES[platform]) {
@@ -10026,7 +10050,7 @@
     homeCatPerform = (kind, opts = {}) => {
       if (state === 'air' || state === 'crouch' || state === 'land') return false;
       if (homeScreen.classList.contains('hidden')) return false;
-      if ([hold, afterLand].some((h) => h && h.furnLeft !== undefined)) return false; // 正在玩擺設，提醒跟搭話等一下
+      if ([hold, afterLand].some((h) => h && (h.furnLeft !== undefined || h.meal))) return false; // 正在玩擺設，提醒跟搭話等一下
       const m = getMetrics();
       const clampX = (v) => Math.max(0, Math.min(m.maxX, v));
       if (kind === 'hop') {
@@ -10220,7 +10244,7 @@
         && !['air', 'crouch', 'land', 'sleep', 'settle'].includes(state)
         && !(napOnFurn && y < -2)
         && !homeCatBubble.matches('.has-replies:not(.is-faded):not(.hidden)') // 正在等玩家回答
-        && !(hold && (hold.kota || hold.cls === 'is-petted' || hold.cls === 'is-scratching'));
+        && !(hold && (hold.kota || hold.meal || hold.cls === 'is-petted' || hold.cls === 'is-scratching'));
     }
     /** 走過去（同一層）或跳過去，到了再做 h */
     function goBeside(toX, toY, nextPlatform, h) {
@@ -10283,6 +10307,104 @@
         }
       });
       return true;
+    }
+
+    // 涼枕：跳上去趴好、把下巴擱著；叫牠來的才講話，白天會順便睡著
+    function restOnKappa(called) {
+      if (!furnFree('furn_kappa')) return false;
+      const { toX, toY } = furnTop(0.5);
+      const furnLeft = homeCatFurniture.offsetLeft;
+      nextFurnAt = performance.now() + 60000;
+      homeCatBubble.classList.add('is-faded');
+      arcThen(toX, toY, 'ground', 44, 0.56, {
+        pose: 'crouch',
+        ms: 600,
+        furnLeft,
+        onStart: () => { napOnFurn = true; },
+        next: () => goHold({
+          pose: 'sleep',
+          ms: 5200,
+          furnLeft,
+          onStart: () => {
+            if (!called) return;
+            const pool = HOME_CAT_LINES.furn.furn_kappa;
+            showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
+          },
+          next: () => {
+            if (getCatCircadian() !== 'day') return;
+            state = 'sleep';
+            setPose('sleep');
+            stateEndAt = performance.now() + 12000;
+          }
+        }, performance.now())
+      });
+      return true;
+    }
+
+    // 點心：放在層板上，墨丸走過去吃完才講話。中途被打斷，忙完會回來吃剩的
+    const meals = []; // { id, done, bites, dish }
+    let mealCheckAt = 0;
+    homeCatServe = (id, done) => {
+      if (meals.length >= 3) meals.pop();
+      meals.push({ id, done, bites: 0, dish: null });
+      return true;
+    };
+    function tryMeal(now) {
+      const meal = meals[0];
+      if (!meal || isCatAway || now < mealCheckAt || document.querySelector('.overlay.open')) return;
+      mealCheckAt = now + 200;
+      if (['air', 'crouch', 'land'].includes(state) || afterLand || furnDrag.active) return;
+      if (hold) {
+        if (hold.kota) {
+          if (hold.kota.phase === 'tails') { hold.kota.leaving = true; kotaPhase(hold.kota, 'peek'); }
+          return;
+        }
+        if (hold.meal || hold.furnLeft !== undefined || hold.cls === 'is-petted') return;
+      }
+      const m = getMetrics();
+      const size = m.cw * 0.34;
+      if (!meal.dish) {
+        // 挑一個不會被擺設擋住的位置
+        const f = homeCatFurniture;
+        const blocked = (v) => f.offsetWidth > 0 && meta.look.catFurn !== 'furn_teaser'
+          && v < f.offsetLeft + f.offsetWidth * 0.5 && v + m.cw * 0.9 + size > f.offsetLeft - f.offsetWidth * 0.5;
+        const spots = [0.18, 0.37, 0.54].map((q) => spotX('ground', q));
+        meal.toX = spots.find((v) => !blocked(v)) ?? spots[0];
+        meal.dish = document.createElement('img');
+        meal.dish.className = 'cat-dish';
+        meal.dish.src = `assets/sumi_icons/${meal.id}.png`;
+        meal.dish.alt = '';
+        meal.dish.style.width = `${size.toFixed(1)}px`;
+        meal.dish.style.left = `${(meal.toX + m.cw * 0.86).toFixed(1)}px`;
+        stage.appendChild(meal.dish);
+      }
+      homeCatBubble.classList.add('is-faded');
+      const h = {
+        pose: 'crouch',
+        ms: 600000,
+        cls: 'is-eating',
+        meal,
+        onStart: () => {
+          dir = -1;
+          meal.t0 = performance.now() - meal.bites * 750;
+        },
+        tick: (at) => {
+          const n = Math.floor((at - meal.t0) / 750);
+          if (n > meal.bites && meal.bites < 3) {
+            meal.bites++;
+            if (meal.id === 'catnip') replayClass(meal.dish, 'is-nudged'); // 香包不能吃，用鼻子拱
+            else meal.dish.style.setProperty('--eaten', `${meal.bites * 34}%`);
+            triggerHaptic(6);
+          } else if (n > 3) {
+            meal.dish.remove();
+            meals.shift();
+            homeCatEndHold();
+            meal.done();
+          }
+        }
+      };
+      if (platform === 'ground' && y > -2) goBeside(meal.toX, 0, 'ground', h);
+      else arcThen(meal.toX, 0, 'ground', 44, 0.56, h);
     }
 
     // 暖桌：從側邊鑽進去，只露兩條尾巴；點一下探頭，再點一下出來。
@@ -10412,11 +10534,45 @@
         replayClass(homeCatFurniture, 'is-rustle');
         return true;
       }
+      if (id === 'furn_kappa') {
+        Audio.playHint();
+        replayClass(homeCatFurniture, 'is-active-furn');
+        if (!isHomeCatAsleep()) callToFurn(() => restOnKappa(true));
+        return true;
+      }
       return false;
     };
 
     homeCatDepth = () => Math.max(0, ...Object.keys(SHELVES).map((k) => shelfY(k) || 0));
     let lastTeaserPounceAt = 0;
+    homeCatGrip = () => (state === 'hold' && hold && hold.grip) || null;
+    /** 落地時紙垂還在腳邊，就用前掌按住一秒 */
+    function gripTeaser() {
+      const near = () => {
+        const m = getMetrics();
+        const fr = homeCatFurniture.getBoundingClientRect();
+        const sr = stage.getBoundingClientRect();
+        const tipX = fr.left + fr.width * 0.76 - sr.left;
+        const tipBottom = sr.bottom - (fr.top + fr.height * 0.72);
+        return { m, tipX, ok: furnDrag.active && Math.abs(tipX - x - m.cw * 0.5) < 85 && Math.abs(tipBottom + y - 30) < 85 };
+      };
+      const h = {
+        pose: 'crouch',
+        ms: 1100,
+        cls: 'is-gripping',
+        when: () => near().ok,
+        onStart: () => {
+          const { m, tipX } = near();
+          dir = tipX >= x + m.cw * 0.5 ? -1 : 1;
+          h.grip = { t0: performance.now(), tipX: x + m.cw * (dir === -1 ? 0.88 : 0.12), tipBottom: 14 - y };
+          homeCatFurniture.style.left = `${(h.grip.tipX - homeCatFurniture.offsetWidth * 0.26).toFixed(1)}px`;
+          homeCatFurniture.style.top = `${(stage.clientHeight - h.grip.tipBottom - homeCatFurniture.offsetHeight * 0.22).toFixed(1)}px`;
+          triggerHaptic(10);
+        },
+        onEnd: () => { lastTeaserPounceAt = performance.now(); }
+      };
+      return h;
+    }
     attractHomeCatToTeaser = (tipX, tipBottom, speed) => {
       const now = performance.now();
       const m = getMetrics();
@@ -10452,6 +10608,7 @@
             };
           }
           pendingAction = { type: 'arc', ...target, dur: 0.46 };
+          afterLand = gripTeaser();
           dir = target.toX >= x ? -1 : 1;
           state = 'crouch';
           setPose('crouch');
@@ -10540,6 +10697,21 @@
             ? Math.max(6, x - bw - 14)
             : Math.min(sw - bw - 6, x + cw + 14);
           bBottom = Math.max(4, Math.min(sh - bh - 4, (homeCatBubble.classList.contains('has-replies') || window.innerHeight <= 700 ? 4 : 36) - Math.min(0, y)));
+          const f = homeCatFurniture;
+          if (f.offsetWidth > 0 && homeCatBubble.classList.contains('has-replies')) {
+            // 有按鈕的泡泡不可以壓在擺設上，不然想點擺設會按到回話
+            const fTop = sh - f.offsetTop + (f.dataset.furn === 'furn_teaser' ? f.offsetHeight * 0.5 : 0);
+            const fLeft = f.offsetLeft - f.offsetWidth * 0.5;
+            const fBottom = fTop - f.offsetHeight;
+            if (bLeft < fLeft + f.offsetWidth && bLeft + bw > fLeft && bBottom < fTop && bBottom + bh > fBottom) bBottom = Math.min(sh - bh - 4, fTop + 4);
+          }
+          // 兩邊都放不下（墨丸在中間）：移到頭上，臉才不會壓到字
+          const over = Math.min(bLeft + bw, x + cw) - Math.max(bLeft, x);
+          if (over > 14) {
+            homeCatBubble.classList.remove('is-aside'); // 尖角改朝下
+            bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
+            bBottom = Math.max(bBottom, Math.min(sh - bh - 4, catTopFromBottom + 16));
+          }
         } else {
           bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
           bBottom = Math.max(4, Math.min(sh - bh - 4, catTopFromBottom + 16));
@@ -10562,6 +10734,7 @@
       if (!document.hidden && homeVisible) {
         const m = getMetrics();
         if (x > m.maxX) x = m.maxX;
+        tryMeal(now);
 
         if (state === 'idle' && napOnFurn && platform === 'ground' && y < -2) {
           // 在家具上醒來（自己醒、被戳醒都一樣）：跳到旁邊的櫃頂
@@ -10699,6 +10872,7 @@
         } else if (state === 'land') {
           setPose('crouch');
           tilt = 0;
+          if (now >= stateEndAt && afterLand && afterLand.when && !afterLand.when()) afterLand = null; // 撲空
           if (now >= stateEndAt && afterLand) {
             const h = afterLand;
             afterLand = null;

@@ -6,7 +6,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 
@@ -92,6 +92,7 @@ function runTests(name, dir) {
     if (sql.length) say('SKIP', `${sql.length} 支資料庫測試（沒設 PGLITE_DIR）`);
     list = all.filter(f => !live.includes(f) && !sql.includes(f) && (slow || !vs.includes(f))).map(f => join('sim', f));
   } else if (name === '百鬼') list = ['verify-levels.js', 'verify-night.js'];
+  else if (name === '魔物') list = ['data', 'cards'].map(f => join(ROOT, 'tools', 'monster', `${f}.test.mjs`)); // 放在遊戲資料夾外，才不會被打包上線
   if (!list.length) return say('SKIP', '這款沒有自動測試，只能靠開起來玩');
   let pass = 0;
   const times = [];
@@ -99,9 +100,9 @@ function runTests(name, dir) {
     const t0 = Date.now();
     const r = sh(process.execPath, [f], { cwd: base });
     times.push([Date.now() - t0, f]);
-    r.status === 0 ? pass++ : say('NG', `${f}（結束碼 ${r.status}）\n${tail(r)}`);
+    r.status === 0 ? pass++ : say('NG', `${basename(f)}（結束碼 ${r.status}）\n${tail(r)}`);
   }
-  say(pass === list.length ? 'OK' : 'INFO', `測試通過 ${pass}/${list.length}，最慢：${times.sort((a, b) => b[0] - a[0]).slice(0, 3).map(([ms, f]) => `${f} ${(ms / 1000).toFixed(0)} 秒`).join('、')}`);
+  say(pass === list.length ? 'OK' : 'INFO', `測試通過 ${pass}/${list.length}，最慢：${times.sort((a, b) => b[0] - a[0]).slice(0, 3).map(([ms, f]) => `${basename(f)} ${(ms / 1000).toFixed(0)} 秒`).join('、')}`);
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
