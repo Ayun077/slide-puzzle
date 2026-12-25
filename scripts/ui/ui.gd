@@ -796,6 +796,9 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 		b.custom_minimum_size = Vector2(508, 0)
 		v.add_child(b)
 	for spec in buttons:
+		if spec[0] is Array:  # 一排小按鍵
+			v.add_child(load("res://scripts/ui/win_card.gd").key_row(spec, 508.0))
+			continue
 		var btn := button(String(spec[0]), Vector2(0, 88), spec[2] if spec.size() > 2 else PANEL)
 		btn.pressed.connect(spec[1])
 		if boarded:

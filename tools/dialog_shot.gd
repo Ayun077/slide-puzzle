@@ -48,6 +48,8 @@ func _tap(box: Control, it: String) -> void:
 	var nm := last.text
 	await _click(last)
 	await get_tree().create_timer(0.7).timeout
+	if it == "buy":
+		print("shot 買完金幣 ", SaveData.store.gold())
 	print("shot tap ", it, " 真的按「", nm, "」 ", "視窗關了" if not is_instance_valid(box) or box.is_queued_for_deletion() or not box.is_visible_in_tree() else "視窗還在")
 
 
@@ -70,19 +72,24 @@ func _ready() -> void:
 		I18n.set_language(lang, false)
 		var st = load("res://scripts/core/save_store.gd").new()
 		SaveData.store = st
-		for lv in range(1, 31):
-			st.mark_cleared("a", lv, 3)
 		st.add_gold(20000)
 		for k: String in load("res://scripts/ui/game_a.gd").INTROS:
 			st.data["seen_intro"].append(k)
 		st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask"])
 		for it in _arg("only", "help,helpfull,lang,letter,buy,delete,intro,boss,settings,win,lose").split(","):
 			var box: Control
-			if it in ["intro", "boss", "settings", "win", "lose"]:
-				var g: Node = await _open("res://scenes/game_a.tscn", 3 if it == "win" else 12)
+			var wl := int(it.substr(1)) if it.begins_with("w") and it != "win" else 0  # w12＝剛好第一次過第 12 關、w12x＝每一塊都多想一下（拿不到三顆星）
+			st.data["cleared"]["a"].clear()
+			for lv in range(1, wl if wl > 0 else 31):
+				st.mark_cleared("a", lv, 3)
+				st.mark_perfect("a", lv)
+			if wl > 0:
+				SaveData.check_stickers()  # 之前的貼紙先領完，只看這一關新拿到的
+			if wl > 0 or it in ["intro", "boss", "settings", "win", "lose"]:
+				var g: Node = await _open("res://scenes/game_a.tscn", wl if wl > 0 else (3 if it == "win" else 12))
 				if g._overlay:
 					g._close_overlay()
-				match it:
+				match "win" if wl > 0 else it:
 					"intro": g._intro_card("lock", false)
 					"boss":
 						st.data["seen_intro"].erase("boss")
@@ -93,6 +100,8 @@ func _ready() -> void:
 							if g.board.state != 0:
 								break
 							if g.board.is_alive(int(b)):
+								if it.ends_with("x") and g.board.hearts > 2:
+									g.board.hearts = 2
 								g.view.tapped.emit(int(b))
 								await get_tree().create_timer(0.45).timeout
 						await get_tree().create_timer(3.0).timeout
@@ -121,6 +130,7 @@ func _ready() -> void:
 						var sp = load("res://scripts/ui/store_page.gd").new(m)
 						sp._confirm_gold("pet_rabbit")
 						box = sp._dlg
+						m._store_page = sp  # 留著，不然按鍵的動作會跟著它一起消失
 				if box == null:
 					box = m._dialog
 			await get_tree().create_timer(0.7).timeout

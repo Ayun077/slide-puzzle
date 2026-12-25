@@ -4,6 +4,7 @@ extends Control
 ## 三種來源：主線關卡（proto "a"）、推動模式（proto "p"，盤面換成 PushBoard），
 ## 玩家自己畫的關卡（Session.custom，不受每日次數限制），或每日挑戰（Session.daily：不能用道具、計時、第一次完成上傳排行榜）
 
+const WinCard = preload("res://scripts/ui/win_card.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const Release = preload("res://scripts/core/release.gd")
 const Session = preload("res://scripts/core/session.gd")
@@ -2304,7 +2305,7 @@ func _check_end() -> void:
 		var score := Scoring.score(stars, _elapsed()) + (Scoring.PERFECT_BONUS if perfect else 0) + chain_pts
 		var new_best := false
 		var btns := []
-		var first_perfect := false
+		var small := []  # 次要的事排成一排小木片（2026-12-26）
 		var prev_stars_shown := 0  # 這次過關前這關的星數（0 = 第一次過這關）
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		var region_end := false  # 整區剛走完，接著要看木匠的木牌：卡片內容多，按鈕和提示少放一點
@@ -2334,7 +2335,7 @@ func _check_end() -> void:
 			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
 			brief = proto == "a" and level_no <= BRIEF_LEVELS and Unlocks.cleared_count(SaveData.store) <= BRIEF_LEVELS and not (is_daily or is_endless or is_night or is_tower or is_fest)
 			if perfect:
-				first_perfect = SaveData.store.mark_perfect(proto, level_no)
+				SaveData.store.mark_perfect(proto, level_no)
 				# 選關排行榜：只記第一次完美過關的耗時（2026-11-27）
 				# 2026-12-09：連消加分一起記，排行成績 = 用時 − 連消加分
 				if SaveData.store.record_perfect_time(proto, level_no, _elapsed(), chain_pts):
@@ -2357,27 +2358,24 @@ func _check_end() -> void:
 				Session.ask_review = true
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
 			SaveData.save_data()
-			if _coins > 0 and AdManager.can_offer_rewarded() and AdRules.level_offer_ok(level_no, _ad_due):
-				btns.append([AdRules.ad_label(tr("看廣告，金幣 ×2")), _double_coins, Ui.PANEL])  # 跟「重來／選關」同樣式，不搶眼
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			region_end = proto == "a" and load("res://scripts/core/carpenter.gd").due_after(SaveData.store, level_no)
 			if region_end:
 				btns.append([tr("繼續往前走"), _to_menu, Ui.ACCENT])  # 整區剛走完：回地圖看木匠的木牌，最後一區接結局（2026-12-19）
 			elif level_no < LevelLib.count(proto):
 				btns.append([tr("下一關"), _next, Ui.ACCENT])
-			# 2026-12-01 開發者同意：過關後只想「繼續玩」或「看看營地」→ 主線關卡的「選關」換成「回營地」（重來放最後）
-			if proto == "a" and Unlocks.is_open(SaveData.store, "cabin"):
-				btns.append([tr("回營地"), _to_camp])
-				if not region_end:
-					btns.append([tr("重來"), request_start])
-			else:
-				btns.append([tr("重來"), request_start])
-				btns.append([tr("選關"), _to_menu])
+			if _coins > 0 and AdManager.can_offer_rewarded() and AdRules.level_offer_ok(level_no, _ad_due):
+				btns.append([AdRules.ad_label(tr("看廣告，金幣 ×2")), _double_coins, Ui.PANEL])  # 不搶眼
+			# 2026-12-01 開發者同意：過關後只想「繼續玩」或「看看營地」→ 主線關卡的「選關」換成「回營地」
+			var camp: bool = proto == "a" and Unlocks.is_open(SaveData.store, "cabin")
+			small.append([tr("回營地"), _to_camp] if camp else [tr("選關"), _to_menu])
+			if not (camp and region_end):
+				small.append([tr("重來"), request_start])
 		var pic: Control = null
 		var title := tr("過關！")
 		if level.has("picture"):
 			var rows: Array = level["picture"]["rows"]
-			var px := floorf(((280.0 if grown == "" and newly.is_empty() else 220.0) - (0.0 if _boss.is_empty() else 40.0)) / maxf(rows.size(), String(rows[0]).length()))  # 有新東西要說時畫小一點，整張卡才放得下
+			var px := floorf((280.0 if _boss.is_empty() else 240.0) / maxf(rows.size(), String(rows[0]).length()))
 			pic = PictureView.make(rows, px)
 			pic.framed = true
 			pic.reveal = 0.0
@@ -2389,27 +2387,17 @@ func _check_end() -> void:
 		# 星星：大顆金色、一顆顆彈出來（拿到幾顆星＝換幾份金幣）
 		var star_row: Control = StarRow.make(stars, 64.0, ABoard.MAX_HEARTS)
 		var extra := VBoxContainer.new()
-		extra.add_theme_constant_override("separation", 14)
+		extra.add_theme_constant_override("separation", 20)
 		if pic:
+			extra.add_child(Control.new())  # 畫框會畫到外面一點，跟紙的上緣隔開
 			pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # 下面文字變寬時畫框不要跟著拉長
 			extra.add_child(pic)
 		var sc := CenterContainer.new()
 		sc.add_child(star_row)
 		extra.add_child(sc)
-		if brief:
-			pass  # 完美字樣、排行榜、托盤提示先不出現
-		elif perfect and stars == 3:  # 兩顆星不寫「完美」，看起來會怪（2026-12-24）
-			# 2026-12-03 開發者：「重複通關幾次都會顯示完美通關第一次？」— 原本每一關第一次完美都寫「第一次！」，
-			# 連著完美過好幾關就像每次都說第一次 → 只有「之前過過這關、這次才第一次完美」才寫「這關第一次完美！」
-			var pl := Ui.label(tr("★ 完美過關 ★") + ("　" + tr("這關第一次完美！") if first_perfect and prev_stars_shown > 0 else ""), 26, Color("#b8860b"))
-			if PixelUi.on():
-				pl.add_theme_color_override("font_shadow_color", Color("#fff0b8"))
-				pl.add_theme_constant_override("shadow_offset_y", 2)
-			extra.add_child(pl)
-			var pt := pl.create_tween()
-			pl.pivot_offset = Vector2(300, 16)
-			pl.scale = Vector2(0.6, 0.6)
-			pt.tween_property(pl, "scale", Vector2.ONE, 0.35).set_delay(1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		# 完美過關用圖上掛的金牌表示，不寫一行字（2026-12-26）。兩顆星不掛，看起來會怪（2026-12-24）
+		if perfect and stars == 3 and pic and not brief:
+			WinCard.hang_medal(pic)
 		# 2026-12-06 檢查：過關面板原本 6～8 行字堆在一起 → 營地的新東西（最有感的獎勵）放大放在星星下面，
 		# 分數、撞牆、用時、金幣收成兩行小字
 		var news: Array[String] = []
@@ -2427,24 +2415,14 @@ func _check_end() -> void:
 			for uk in newly:
 				unames.append(tr(String(Unlocks.NAMES.get(uk, uk))))
 			news.append(tr("解鎖新功能：%s！") % "、".join(unames))
-			if brief:
-				news = [news[-1]]  # 一次只說一件，新功能最優先
-		var cap := 1 if brief else 2  # 卡片上最多說兩件，其餘收進「成績」（2026-12-23）
-		if news.size() > cap:
-			news = news.slice(-cap)  # 越後面越重要：地標、種子、收成、新功能
+		if news.size() > 1:
+			news = [news[-1]]  # 只說一件，越後面越重要：地標、種子、收成、新功能；其餘收進「成績」（2026-12-26）
 		if not news.is_empty():
-			var nl := Ui.label("\n".join(news), 26, Ui.GOOD)
+			var nl := Ui.label(Ui.no_orphan(news[0]), 26, Ui.GOOD)
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nl.custom_minimum_size.x = 480
 			extra.add_child(nl)
-		# 2026-12-17：拿到的貼紙直接列在結算卡裡，不再跳出來蓋住像素畫和「查看排行榜」
-		var got_stickers: Array = SaveData.check_stickers()
-		if brief:
-			Session.held_stickers.append_array(got_stickers)  # 先收著，回主頁或營地再貼出來
-			got_stickers = []
-		var srow := Ui.sticker_row(got_stickers, 22, Ui.GOOD)
-		if srow:
-			extra.add_child(srow)
+		Session.held_stickers.append_array(SaveData.check_stickers())  # 貼紙先收著，回主頁或營地再貼出來（2026-12-26 全部關卡都這樣）
 		var body := tr("%s 分") % Scoring.comma(score)
 		if perfect:
 			body += (tr("（完美 +%d）") if stars == 3 else tr("（托盤清空 +%d）")) % Scoring.PERFECT_BONUS
@@ -2483,22 +2461,15 @@ func _check_end() -> void:
 			var detail := body
 			if all_news.size() > news.size():
 				detail = "\n".join(all_news) + "\n" + detail
-			var small := HBoxContainer.new()
-			small.alignment = BoxContainer.ALIGNMENT_CENTER
-			small.add_theme_constant_override("separation", 12)
-			for sp: Array in ([[tr("查看排行榜"), _to_level_rank]] if perfect and proto in ["a", "h"] else []) + [[tr("成績"), _show_detail.bind(detail)]]:
-				var sb := Ui.button(String(sp[0]), Vector2(220, 56), Ui.PANEL)
-				sb.add_theme_font_size_override("font_size", 22)
-				sb.pressed.connect(sp[1])
-				small.add_child(sb)
-			extra.add_child(small)
+			small.append([tr("成績"), _show_detail.bind(detail, perfect and proto in ["a", "h"])])
 		if not is_custom:
 			var gold := _coins + star_gold + boss_bonus
 			body = "" if gold > 0 or not brief else tr("這關的金幣已經領過了")
-			if not brief and new_best and prev_stars_shown > 0:
-				body = tr("%s 分") % Scoring.comma(score) + tr("　") + tr("新紀錄！")
-			if not brief and not region_end and board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
-				body = (body + "\n" + tr("連擊 ×%d 就有三顆星") % ABoard.STAR_STREAK).strip_edges()
+			if news.is_empty() and not brief:  # 沒有新消息才補一句
+				if not region_end and board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
+					body = tr("連擊 ×%d 就有三顆星") % ABoard.STAR_STREAK
+				elif gold == 0 and new_best and prev_stars_shown > 0:
+					body = tr("%s 分") % Scoring.comma(score) + tr("　") + tr("新紀錄！")
 			if gold > 0:
 				var cr := HBoxContainer.new()
 				cr.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2514,6 +2485,8 @@ func _check_end() -> void:
 		if String(_boss.get("lose", "")) != "":  # 頭目認輸的一句話（2026-12-19）
 			body = "「%s」\n" % tr(String(_boss["lose"])) + body
 			body = body.strip_edges()
+		if not small.is_empty():
+			btns.append(small)
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
 		_celebrate(not pre_win_played)
@@ -2581,9 +2554,12 @@ func _lose_picture() -> Control:
 
 
 ## 過關卡的「成績」：分數怎麼來、用時、撞牆、各種加分（疊在過關卡上面，關掉就回去）
-func _show_detail(text: String) -> void:
+func _show_detail(text: String, rank: bool = false) -> void:
 	var box: Array = []
-	box.append(Ui.overlay(self, tr("成績"), text, Ui.ACCENT, [[tr("知道了"), func() -> void: box[0].queue_free(), Ui.ACCENT]]))
+	var bs := [[tr("知道了"), func() -> void: box[0].queue_free(), Ui.ACCENT]]
+	if rank:
+		bs.append([tr("查看排行榜"), _to_level_rank])
+	box.append(Ui.overlay(self, tr("成績"), text, Ui.ACCENT, bs))
 
 
 ## 結算時菜圃的一句話（沒有長就空的）
