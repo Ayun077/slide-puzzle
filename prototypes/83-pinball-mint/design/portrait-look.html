@@ -31,7 +31,7 @@
 </style>
 </head>
 <body>
-<div class="bar"><button data-v="old">現在</button><button data-v="new">版畫風</button><button data-v="deep" class="on">深邃（8 位）</button></div>
+<div class="bar"><button data-v="old">現在</button><button data-v="new">版畫風</button><button data-v="deep" class="on">深邃（25 位）</button></div>
 <div class="use">
   <div class="phone"><div class="story-scene has-stage"><div class="story-frame">
     <div class="story-stage"><div class="story-stage-frame"><div class="story-stage-win"></div></div></div>
@@ -48,7 +48,7 @@
 <script>const V = { old: { face: drawStoryPortrait, guest: drawStoryGuest } };</script>
 <script src="portrait-look/print.js"></script>
 <script>V.new = { face: drawStoryPortrait, guest: drawStoryGuest };
-  const DEEP = ['sp3', 'sp8', 'pt3', 'bs3', 'pt2', 'pt5', 'pt4', 'sp5'], dk = k => DEEP.includes(k) ? k + '+' : k;
+  const dk = k => k + '+';
   V.deep = { face: (c, k) => V.new.face(c, dk(k)), guest: (c, k) => V.new.guest(c, dk(k)) };</script>
 <script src="../story-art.js"></script>
 <script>
@@ -65,8 +65,6 @@
     if (n !== scene) { scene = n; const w = $('.story-stage-win'); w.innerHTML = ''; const c = document.createElement('canvas'); drawStoryScene(c, n, 'zh', undefined, { top: (88 + (700 - 88 - 180 - 360) / 2) * 2, h: 1400 }); w.append(c); }
   }
   function paint() {
-    if (v === 'deep' && !DEEP.includes(id)) id = 'sp3';
-    cells.forEach(([k, c]) => { c.parentNode.hidden = v === 'deep' && !DEEP.includes(k); });
     document.querySelectorAll('.bar button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     cells.forEach(([k, c]) => V[v].face(c, k)); PT.forEach((k, i) => { V[v].face(seats[i], k); V[v].guest(shop[i], k); }); use();
   }
