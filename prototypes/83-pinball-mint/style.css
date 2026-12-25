@@ -2189,6 +2189,7 @@ html[data-lang="ja"] .hud-badge-bar {
 
 /* ===== 線上對戰 ===== */
 .game-view.net-mode #restartStageBtn { display: none !important; }
+.game-view.vs-guest #restartStageBtn { display: none !important; }
 
 /* ==========================================================
    視覺收斂（2026-12-06 健檢）：紅色只留給「動作」、次要按鈕降級、
@@ -4576,6 +4577,7 @@ html:not([data-lang^="zh"]) .fare-rule span { font-size: 13px; }
 .show-tray.fit > .draft-sign { align-self: center; }
 .show-say { margin: 14px 4px 0; font-size: 17px; font-weight: 900; line-height: 1.4; color: #f3e6cb; text-wrap: balance; }
 .show-say:empty { display: none; }
+#vsModalDesc { white-space: pre-line; }
 /* 本回合事件：一張短籤 */
 .vs-event-note { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; margin: -4px 0 10px; overflow: hidden; text-align: left; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 3px; }
 .vs-event-note small { align-self: stretch; display: grid; place-items: center; padding: 6px 9px; font-size: 13px; font-weight: 900; color: #fff3dc; background: #a5332a; }
