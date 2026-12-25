@@ -643,6 +643,8 @@ const Reading = (function () {
   const trial = Boolean(READINGS[from - 1]);
   let index = null; // 正在解第幾題
   let turned = 0; // 翻開了幾張
+  let front = 0; // 三個人裡拿起來看的是第幾張
+  let tapped = 0; // 上次換畫或選定的時間：連點的第二下不算，免得一路按過答案
   let solved = {};
   try {
     if (!trial) solved = JSON.parse(localStorage.getItem(READING_STORAGE_KEY) || "{}") || {};
@@ -723,6 +725,7 @@ const Reading = (function () {
     if (index !== null && solved[answerAt(index)]) {
       index = pick();
       turned = 0;
+      front = 0;
       seal.last = null;
       save();
       SoundFX.playCardFlip();
@@ -769,7 +772,8 @@ const Reading = (function () {
       const hint = Run.newcomer() && !count() ? "<small>大多改編自真人真事</small>" : "";
       below = `
         <p class="rd-ask">${turned < 3 ? `翻開三張牌${hint}` : ASK}</p>
-        <div class="rd-people ${turned < 3 ? "is-waiting" : ""}">${people.map(([id, who]) => `<button type="button" class="rd-person" data-id="${id}" ${turned < 3 ? "disabled" : ""}><span class="rd-art">${personArt(id)}</span><span>${who}</span></button>`).join("")}</div>
+        <div class="rd-people ${turned < 3 ? "is-waiting" : ""}">${people.map(([id, who], i) => `<button type="button" class="rd-person ${i === front ? "is-front" : ""}" data-id="${id}" aria-label="${who}" ${turned < 3 ? "disabled" : ""}><span class="rd-art">${personArt(id)}</span><span>${who}</span></button>`).join("")}</div>
+        <button type="button" class="ticket rd-pick" data-act="pick" ${turned < 3 ? "disabled" : ""}><span>就是他</span><i>→</i></button>
         <div class="rd-foot">${dailyHtml()}</div>`;
     }
     view.innerHTML = `<div class="rd-cards ${chosen ? "is-solved" : ""}">${cards}</div>${below}`;
@@ -791,7 +795,7 @@ const Reading = (function () {
     if (turned < 3) return;
     view.querySelector(".rd-ask").innerHTML = ASK;
     view.querySelector(".rd-people").classList.remove("is-waiting");
-    view.querySelectorAll(".rd-person").forEach((el) => { el.disabled = false; });
+    view.querySelectorAll(".rd-person, .rd-pick").forEach((el) => { el.disabled = false; });
   }
 
   // 第三張牌講的是結局：猜中當年兩步，才寫在結局頁上
@@ -800,6 +804,15 @@ const Reading = (function () {
     if (state.desk !== "reading" || index === null || answerAt(index) !== caseId || !solved[caseId]) return "";
     const card = READINGS[index].cards[2];
     return `<b>${cardName(card)}</b>${card[3]}`;
+  }
+
+  // 把這一張拿起來看，原本那張放回旁邊
+  function lift(person) {
+    const people = [...view.querySelectorAll(".rd-person")];
+    if (people.indexOf(person) === front) return;
+    front = people.indexOf(person);
+    people.forEach((el, i) => el.classList.toggle("is-front", i === front));
+    SoundFX.playClick();
   }
 
   function choose(id) {
@@ -834,7 +847,10 @@ const Reading = (function () {
     const el = e.target.closest("button");
     if (!el || el.disabled) return;
     if (el.classList.contains("rd-card")) return turn(el);
-    if (el.dataset.id) return choose(el.dataset.id);
+    if (e.timeStamp - tapped < 350) return;
+    if (el.dataset.id || el.dataset.act === "pick") tapped = e.timeStamp;
+    if (el.dataset.id) return lift(el);
+    if (el.dataset.act === "pick") return choose(view.querySelector(".rd-person.is-front").dataset.id);
     if (el.dataset.act === "more") return next();
     SoundFX.playClick();
     if (el.dataset.act === "daily") {
@@ -850,6 +866,7 @@ const Reading = (function () {
     solved = {};
     index = null;
     turned = 0;
+    front = 0;
     daily = false;
     state.desk = "reading";
     localStorage.removeItem(DAILY_STORAGE_KEY);
