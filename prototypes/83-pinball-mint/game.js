@@ -1359,27 +1359,29 @@
     { zh: '日本橋大金庫', ja: '日本橋大金庫', en: 'Nihonbashi Bank Vault' }
   ];
 
-  const VISTA_IMAGES = Array.from({ length: CAMPAIGN_CHAPTERS }, (_, i) => {
-    const img = new Image();
-    img.src = `./vista_ch${i}.webp`;
+  // 風景圖用到才載：開場就抓 12 張會跟第一個畫面搶頻寬。其餘的等開場完一張一張補
+  const vistaCache = {};
+  function vistaOf(key, quiet) { // key：第幾區，或 'osaka'；quiet＝只是先備著，載好不用重畫主頁
+    const img = vistaCache[key] || (vistaCache[key] = new Image());
+    if (!quiet) img.want = true;
+    if (img.src) return img;
     img.onload = () => {
+      if (typeof key !== 'number' || !img.want) return;
       if (typeof boardCache !== 'undefined') boardCache.clear();
       if (typeof hubView !== 'undefined' && !hubView.classList.contains('hidden') && typeof activeTab !== 'undefined' && activeTab === 'stages') {
         renderHub();
       }
     };
+    img.src = typeof key === 'number' ? `./vista_ch${key}.webp` : `./vista_${key}.webp`;
     return img;
-  });
-  const VISTA_OSAKA_IMG = (() => {
-    const img = new Image();
-    img.src = './vista_osaka.webp';
-    return img;
-  })();
-  const VISTA_CHALLENGE_IMG = (() => {
-    const img = new Image();
-    img.src = './vista_challenge.webp';
-    return img;
-  })();
+  }
+  function vistaFillRest() {
+    const left = [...Array(CAMPAIGN_CHAPTERS).keys(), 'osaka'].filter(k => !vistaCache[k]);
+    if (!left.length) return;
+    const img = vistaOf(left[0], true), next = () => setTimeout(vistaFillRest, 200);
+    img.addEventListener('load', next, { once: true }); img.addEventListener('error', next, { once: true });
+  }
+  if (!globalThis.__SHOWA_HEADLESS) window.addEventListener('load', () => setTimeout(vistaFillRest, 4000), { once: true });
 
   function stageLocale(id) {
     if (id === CHAIRS_ID) return L('爺爺的店', '祖父の店', "Grandpa's Parlor");
@@ -1512,6 +1514,8 @@
     d.loop = true;
     d.volume = ((save.settings.bgmVol ?? 80) / 100) * 0.48;
   });
+  // 瀏覽器要玩家碰過畫面才准放音樂，在那之前先不下載（一首 2MB，會跟開場搶頻寬）
+  let bgmTouched = !!globalThis.__SHOWA_HEADLESS;
   let bgmSourceMode = 'checking'; // 'custom' | 'file' | 'synth'
   let bgmCustomUrl = null;
   let bgmTriedShowaFallback = false;
@@ -2066,9 +2070,10 @@
       bgmDecks[0].load();
     } else {
       bgmSourceMode = 'checking';
-      const url = `./bgm_${rec.id}.mp3?v=18`;
-      bgmDecks[0].src = url;
-      bgmDecks[0].load();
+      const lazy = !bgmTouched || !(save.settings.bgm || previewRecordId); // 還沒碰過畫面，或音樂關著：播的時候才下載
+      bgmDecks[0].preload = lazy ? 'none' : 'auto';
+      bgmDecks[0].src = `./bgm_${rec.id}.mp3?v=18`;
+      if (!lazy) bgmDecks[0].load();
     }
     applyBgmDeckVolumes();
     updateMusicModalStatus();
@@ -2350,6 +2355,7 @@
       bgmDecks.forEach(d => d.pause());
       return;
     }
+    if (!bgmTouched) return;
     if (!bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom' || bgmSourceMode === 'checking')) {
       applyBgmDeckVolumes();
       activeBgmDeck().play().catch(() => {});
@@ -2386,7 +2392,10 @@
   });
 
   function unlockAudioOnGesture() {
+    const first = !bgmTouched;
+    bgmTouched = true;
     if (!save.settings.bgm && !previewRecordId) return;
+    if (first && bgmSourceMode === 'checking' && !bgmSynthOnly()) { const d = activeBgmDeck(); d.preload = 'auto'; d.load(); } // 載好會自己接著播（onBgmFileReady）
     if (!bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom' || bgmSourceMode === 'checking')) {
       if (activeBgmDeck().paused) {
         applyBgmDeckVolumes();
@@ -2398,6 +2407,7 @@
     }
   }
   window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('pointerup', unlockAudioOnGesture, { passive: true }); // 手指放開才算「碰過」，按下那次會被瀏覽器擋
   window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
 
   function updateSignboardVinyl() {
@@ -5144,8 +5154,8 @@
   function drawDistrictScenery(c, stage, th) {
     const cx = CHUTE_X / 2;
     const ch = stage.ch || 0;
-    const vistaImg = VISTA_IMAGES[ch];
-    if (vistaImg && vistaImg.complete && vistaImg.naturalWidth > 0) {
+    const vistaImg = vistaOf(ch);
+    if (vistaImg.complete && vistaImg.naturalWidth > 0) {
       c.save();
       c.globalAlpha = th.darkText ? 0.16 : 0.13;
       const drawW = CHUTE_X - 24;
@@ -6450,8 +6460,9 @@
     const cw = cv.width;
     const ch = cv.height;
 
-    const vistaImg = st.id === 9 && VISTA_OSAKA_IMG.complete && VISTA_OSAKA_IMG.naturalWidth > 0 ? VISTA_OSAKA_IMG : VISTA_IMAGES[st.ch];
-    if (vistaImg && vistaImg.complete && vistaImg.naturalWidth > 0) {
+    const osaka = st.id === 9 && vistaOf('osaka');
+    const vistaImg = osaka && osaka.complete && osaka.naturalWidth > 0 ? osaka : vistaOf(st.ch);
+    if (vistaImg.complete && vistaImg.naturalWidth > 0) {
       const iw = vistaImg.naturalWidth;
       const ih = vistaImg.naturalHeight;
       const sliceW = Math.min(iw, Math.round(ih * (cw / ch)));
@@ -8902,7 +8913,7 @@
     const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0], cv = scene.querySelector('canvas');
     const paint = () => drawStageMiniSchematic(cv, wk.stage, th);
     paint();
-    const im = VISTA_IMAGES[wk.stage.ch];
+    const im = vistaOf(wk.stage.ch);
     if (im && !im.complete) im.addEventListener('load', () => { if (cv.isConnected) paint(); }, { once: true });
 
     let extra = null;
