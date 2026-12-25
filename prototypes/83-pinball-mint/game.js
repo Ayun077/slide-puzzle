@@ -18739,15 +18739,22 @@
   }
   // ---- 單機進度雲端備份（supabase/cloud-save.sql；只給綁了 Google 的帳號）----
   // 退到背景、主線過關時自動備份（30 秒內最多一次）；新手機登入後、本機一關都沒過才自動還原，其餘要自己按
+  // 過關數比雲端少（多半是存檔壞掉歸零）就不自動蓋掉雲端，跳帳號面板讓玩家選；沒看過雲端之前也不傳（2026-12-25）
   let cloudSaveAt = 0;
+  let cloudBest = null; // 雲端過了幾關；null = 這次開遊戲還沒看過
   async function cloudSavePush(force = false) {
     if (!netHasServer() || !authLinked() || FULL_TEST || globalThis.__SHOWA_HEADLESS) return false;
     const now = Date.now();
     if (!force && now - cloudSaveAt < 30000) return false;
     cloudSaveAt = now;
     try {
+      if (!force) {
+        if (cloudBest === null) await cloudSavePull(false);
+        if (cloudBest === null || (save.clearedStages || []).length < cloudBest) return false;
+      }
       const data = { ...save }; delete data._sig;
       await ladderRpc('sp_save_put', { p_data: data, p_cleared: (save.clearedStages || []).length });
+      cloudBest = (save.clearedStages || []).length;
       return true;
     } catch (_) { return false; }
   }
@@ -18755,9 +18762,15 @@
     if (!netHasServer() || !authLinked() || FULL_TEST || globalThis.__SHOWA_HEADLESS) return false;
     try {
       const res = await ladderRpc('sp_save_get');
+      if (res && !res.found) cloudBest = 0;
       if (!res || !res.found || !res.data || typeof res.data !== 'object') return false;
       const localCleared = (save.clearedStages || []).length;
       const cloudCleared = Number(res.cleared) || (Array.isArray(res.data.clearedStages) ? res.data.clearedStages.length : 0);
+      cloudBest = cloudCleared;
+      if (!forceRestore && localCleared > 0 && localCleared < cloudCleared && !run && !document.hidden) {
+        authNotice = L(`雲端過了 ${cloudCleared} 關，這支手機只有 ${localCleared} 關。要留哪一份？`, `クラウドは${cloudCleared}台、この端末は${localCleared}台クリア。どちらを残しますか？`, `Cloud: ${cloudCleared} stages cleared. This phone: ${localCleared}. Which one to keep?`);
+        openAccountSheet();
+      }
       if (!forceRestore && !(localCleared === 0 && cloudCleared > 0)) return false;
       if (run) return false;
       const merged = { ...defaultSave(), ...res.data };
