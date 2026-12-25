@@ -30,7 +30,7 @@ static func half(t: float) -> float:
 
 
 ## door：門口中間（這張圖的座標，下半那張的 y 是負的）
-## 整理過的小路：邊線平順、路面乾淨，鋪一排踏腳石（別再做毛邊和髒斑）
+## 整理過的小路：邊線平順、路面乾淨，鋪一排踏腳石（別再做毛邊和雜點）
 static func paint(img: Image, door: Vector2i, ground: Color, snowy: bool, theme: String) -> void:
 	var dirt := Color("#ecd6ab")
 	if snowy:
