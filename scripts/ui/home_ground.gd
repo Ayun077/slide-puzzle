@@ -64,10 +64,12 @@ func _items(badges: Dictionary) -> Array:
 	var out := []
 	var f := Festivals.current(m.adventure.today())
 	if not f.is_empty():
-		out.append(["lantern", TranslationServer.translate(String(f["name"])), m.adventure.show_festival, false, "festival"])
+		var nm := String(TranslationServer.translate(String(f["name"])))
+		if nm.contains("Festival"):  # 英文、西文全名太長，提燈下只寫 Festival，點進去才看全名
+			nm = "Festival"
+		out.append(["lantern", nm, m.adventure.show_festival, false, "festival"])
 	if Unlocks.is_open(st, "daily"):
-		var done: bool = not st.daily_record(load("res://scripts/core/dates.gd").today_utc()).is_empty()
-		out.append(["day", TranslationServer.translate("每日挑戰　✓" if done else "每日挑戰"), m.show_daily, false, "daily"])
+		out.append(["day", TranslationServer.translate("每日挑戰"), m.show_daily, false, "daily"])
 	if Unlocks.is_open(st, "endless") or Unlocks.is_open(st, "expedition"):
 		out.append(["flag", TranslationServer.translate("冒險"), m.show_challenges, false, "expedition"])
 	if Unlocks.is_open(st, "pass"):
@@ -77,78 +79,129 @@ func _items(badges: Dictionary) -> Array:
 	return out
 
 
-func _spots(k: int) -> Array:
+## 東西放的位置 [x, 腳底, 可以點和寫字的寬]：分站在小路兩旁、前後錯開，不排成一直線、不擋路（2026-12-25 開發者要改的）。
+## 祭典提燈另外掛在大木牌左邊的柱子上，下面就不擠
+const PLACES := {
+	1: [[26, 114, 38]],
+	2: [[26, 114, 38], [138, 114, 40]],
+	3: [[26, 114, 38], [120, 110, 30], [156, 116, 40]],
+	4: [[15, 116, 28], [43, 109, 22], [120, 110, 30], [158, 116, 40]],
+}
+
+
+func _spots(items: Array) -> Array:
 	var out := []
-	for i in k:
-		out.append(int(W * (i + 0.5) / k) if k > 3 else int(W * 0.5 + (i - (k - 1) * 0.5) * 50))
+	var left := (W - 180) / 2
+	var hung := not items.is_empty() and String(items[0][0]) == "lantern"
+	if hung:
+		out.append([left + 15, 70 + _oy, 29])
+	for e: Array in PLACES.get(items.size() - int(hung), []):
+		out.append([left + int(e[0]), int(e[1]) + _oy * 2, int(e[2])])
 	return out
 
 
-func _paint_items(img: Image, items: Array, foot: int, shade: Color) -> void:
-	var xs := _spots(items.size())
+## 地上還沒有東西（頂多柱子上掛著祭典提燈）：放下一個目標
+static func _only_lantern(items: Array) -> bool:
+	return items.is_empty() or (items.size() == 1 and String(items[0][0]) == "lantern")
+
+
+func _paint_items(img: Image, items: Array, shade: Color) -> void:
+	var at := _spots(items)
 	for i in items.size():
-		var y: int = foot + int([0, 3, 1, 3, 0][i % 5])
-		for dx in range(-15, 16):
+		var p := Vector2i(int(at[i][0]), int(at[i][1]))
+		if String(items[i][0]) == "lantern":
+			_prop(img, "lantern", p)
+			continue
+		for dx in range(-13, 15):
 			for dy in 3:
-				if absi(dx) < 15 - dy * 2:
-					_px(img, int(xs[i]) + dx, y - 1 + dy, shade)
-		_big(img, String(items[i][0]), int(xs[i]), y)
+				if absi(dx) < 14 - dy * 3:
+					_px(img, p.x + dx, p.y - 1 + dy, shade)
+		_prop(img, String(items[i][0]), p)
 
 
-## 38×38 的物件
-func _big(img: Image, kind: String, cx: int, foot: int) -> void:
-	var g := Image.create(38, 38, false, Image.FORMAT_RGBA8)
+## 地上的東西，34×34、腳底在第 33 列；大小跟帳篷、小人同一個比例
+func _prop(img: Image, kind: String, at: Vector2i) -> void:
+	var g := Image.create(36, 36, false, Image.FORMAT_RGBA8)
 	var R := func(x: int, y: int, w: int, h: int, c: String) -> void: PixelUi._rect(g, x, y, w, h, Color(c))
 	match kind:
-		"day":  # 木架上的日曆，今天幾號寫在上面（文字另外疊）
-			R.call(6, 34, 4, 3, "#7d5233")
-			R.call(28, 34, 4, 3, "#7d5233")
-			R.call(5, 7, 28, 28, "#fffaf0")
-			R.call(5, 7, 28, 8, "#e5484d")
-			R.call(5, 7, 28, 1, "#f79a94")
-			R.call(5, 33, 28, 2, "#d9c9a6")
-			R.call(29, 29, 4, 4, "#e6d8b8")
-			for x: int in [11, 24]:
-				R.call(x, 3, 3, 8, "#8a919c")
-				R.call(x, 3, 1, 8, "#d3dae2")
-		"lantern":  # 提燈：金屬架、暖光玻璃
-			PixelUi._disc(g, 19, 9, 8.0, Color("#5f6672"))
-			for y in range(1, 17):
-				for x in 38:
-					if Vector2(x + 0.5 - 19, y + 0.5 - 9).length() <= 6.0:
-						g.set_pixel(x, y, Color(0, 0, 0, 0))
-			R.call(12, 9, 14, 4, "#4d5a78")
-			R.call(14, 7, 10, 2, "#6d7da3")
-			R.call(10, 13, 18, 18, "#ffe08a")
-			R.call(14, 16, 10, 13, "#fff6cf")
-			R.call(17, 19, 4, 9, "#f39a4c")
-			R.call(18, 22, 2, 6, "#ffe066")
-			for x: int in [10, 27]:
-				R.call(x, 13, 1, 18, "#4d5a78")
-			R.call(8, 31, 22, 5, "#4d5a78")
-			R.call(9, 31, 20, 1, "#8b9cc4")
-		"bag":
-			R.call(14, 1, 10, 3, "#6e4529")
-			R.call(14, 3, 2, 4, "#6e4529")
-			R.call(22, 3, 2, 4, "#6e4529")
-			PixelUi._disc(g, 19, 14, 11.5, Color("#4f9a5c"))
-			R.call(8, 13, 23, 22, "#4f9a5c")
-			R.call(10, 7, 3, 24, "#7cc083")
-			R.call(27, 12, 4, 23, "#3a7a47")
-			R.call(8, 16, 23, 2, "#2f6039")
-			R.call(3, 20, 5, 13, "#3a7a47")
-			R.call(31, 20, 4, 13, "#2f6039")
-			R.call(12, 22, 15, 11, "#e0a04c")
-			R.call(12, 22, 15, 3, "#f3c070")
-			R.call(18, 24, 3, 4, "#7d5233")
-			for x: int in [13, 24]:
-				R.call(x, 12, 3, 9, "#a8703f")
-				R.call(x, 17, 3, 2, "#f5c84c")
-		_:
-			_thing(g, kind, 19, 37)
-	if kind != "flag" and kind != "ribbon":
-		PixelUi._outline(g)
-	img.blend_rect(g, Rect2i(0, 0, 38, 38), Vector2i(cx - 19, foot - 37))
+		"day":  # 木架上的日曆，今天幾號另外疊字；玩過了蓋一個綠勾
+			for k in 10:
+				R.call(9 - k / 4, 24 + k, 2, 1, "#8a5a34")
+				R.call(25 + k / 4, 24 + k, 2, 1, "#6e4529")
+			R.call(9, 28, 18, 2, "#a8703f")
+			R.call(8, 9, 20, 17, "#fffaf0")
+			R.call(8, 24, 20, 2, "#dccdab")
+			R.call(8, 9, 20, 5, "#e5484d")
+			R.call(8, 9, 20, 1, "#f79a94")
+			for x: int in [12, 22]:
+				R.call(x, 6, 2, 5, "#aab1bb")
+		"flag":  # 石堆裡插一支旗
+			R.call(12, 2, 2, 28, "#c08a55")
+			R.call(14, 2, 1, 28, "#8a5a34")
+			for y in 11:
+				var len: int = 17 - (5 - absi(y - 5))
+				R.call(15, 4 + y, len, 1, "#e5484d" if y < 8 else "#b8363b")
+			R.call(15, 5, 11, 1, "#f79a94")
+			for d: Array in [[8, 30, 4.4], [20, 30, 4.4], [14, 27, 4.2], [14, 31, 3.6]]:
+				PixelUi._disc(g, d[0], d[1], d[2], Color("#8b9099"))
+				PixelUi._disc(g, float(d[0]) - 0.6, float(d[1]) - 0.8, float(d[2]) - 1.0, Color("#b9bec6"))
+			R.call(0, 34, 36, 2, "#00000000")
+		"ribbon":  # 小布旗，上面別著獎章
+			R.call(6, 2, 2, 32, "#c08a55")
+			R.call(8, 2, 1, 32, "#8a5a34")
+			R.call(4, 5, 26, 2, "#a8703f")
+			for y in 22:
+				for x in range(11, 28):
+					if y < 17 + absi(x - 19) * 5 / 8:  # 下緣剪一個缺口
+						g.set_pixel(x, 7 + y, Color("#3b6fb6") if x > 25 or y < 1 else (Color("#fff1c8") if x == 12 or x == 25 else Color("#5b8fd6")))
+			for k in 10:
+				var a := TAU * k / 10.0
+				PixelUi._disc(g, 19 + cos(a) * 5.0, 16 + sin(a) * 5.0, 2.0, Color("#e5484d"))
+			PixelUi._disc(g, 19, 16, 5.0, Color("#fff1a8"))
+			PixelUi._disc(g, 19.4, 16.4, 4.2, Color("#f5c84c"))
+			for q: Array in [[16, 16], [17, 17], [18, 18], [19, 17], [20, 16], [21, 15]]:
+				R.call(int(q[0]), int(q[1]) - 1, 1, 2, "#7d5233")
+		"bag":  # 背包靠著一截木頭，上面綁著睡墊
+			R.call(4, 26, 26, 8, "#8a5a34")
+			R.call(4, 26, 26, 2, "#a8703f")
+			R.call(4, 32, 26, 2, "#6e4529")
+			PixelUi._disc(g, 30, 30, 4.0, Color("#e8c690"))
+			PixelUi._disc(g, 30, 30, 2.0, Color("#c99a5e"))
+			for y in 21:
+				var cut: int = [2, 1, 0][mini(y, 2)]
+				R.call(9 + cut, 13 + y, 15 - cut * 2, 1, "#4f9a5c")
+			R.call(10, 15, 2, 17, "#7cc083")
+			R.call(21, 15, 3, 19, "#3a7a47")
+			R.call(9, 21, 15, 1, "#2f6039")
+			R.call(12, 24, 9, 7, "#e0a04c")
+			R.call(12, 24, 9, 2, "#f3c070")
+			R.call(16, 25, 1, 3, "#7d5233")
+			R.call(8, 7, 17, 6, "#e8823a")
+			R.call(8, 7, 17, 2, "#f7b070")
+			R.call(8, 11, 17, 2, "#c4612a")
+			for x: int in [11, 20]:
+				R.call(x, 7, 2, 6, "#7d5233")
+				R.call(x, 14, 2, 6, "#a8703f")
+		"lantern":  # 提燈：掛在大木牌左邊柱子伸出來的掛鉤上
+			R.call(17, 11, 18, 2, "#5f6672")
+			R.call(17, 11, 18, 1, "#8a919c")
+			R.call(18, 13, 1, 3, "#5f6672")
+			R.call(15, 16, 7, 2, "#6d7da3")
+			R.call(13, 18, 11, 2, "#4d5a78")
+			R.call(14, 20, 9, 10, "#ffe08a")
+			R.call(16, 21, 5, 9, "#fff6cf")
+			R.call(17, 24, 3, 6, "#f39a4c")
+			R.call(18, 26, 1, 4, "#ffe066")
+			R.call(13, 30, 11, 3, "#4d5a78")
+	PixelUi._outline(g)
+	if kind == "day" and _daily_done():
+		for q: Array in [[21, 20], [22, 21], [23, 22], [24, 21], [25, 20], [26, 19], [27, 18]]:
+			PixelUi._rect(g, int(q[0]), int(q[1]), 2, 3, Color("#3f9a4e"))
+	img.blend_rect(g, Rect2i(0, 0, 36, 36), Vector2i(at.x - 18, at.y - 33))
+
+
+func _daily_done() -> bool:
+	return not SaveData.store.daily_record(load("res://scripts/core/dates.gd").today_utc()).is_empty()
 
 
 # ================= 地面、道路、木牌 =================
@@ -177,10 +230,9 @@ func _paint_camp(img: Image, view: Control, next: int, items: Array) -> void:
 	var here := img.get_pixel(2, 2)
 	var bare := img.duplicate() as Image
 	_paint_sign(img, next, snowy, here.darkened(0.16))
-	if items.is_empty():
+	if _only_lantern(items):
 		_paint_goal(img, 116 + _oy * 2, here.darkened(0.16))
-	else:
-		_paint_items(img, items, 116 + _oy * 2, here.darkened(0.16))
+	_paint_items(img, items, here.darkened(0.16))
 	if _dark:
 		_dim(img, bare)
 
@@ -349,20 +401,21 @@ func _main(next: int, n: int) -> void:
 func _labels(items: Array) -> void:
 	var mode := "light" if _dark else "dark"
 	var foot := 116 + _oy * 2
-	var xs := _spots(items.size())
-	var cw := minf(48.0, float(W) / maxi(1, items.size()))
+	var at := _spots(items)
 	for i in items.size():
 		var it: Array = items[i]
-		var y: int = foot + int([0, 3, 1, 3, 0][i % 5])
-		var h := _hot(xs[i] - cw * 0.5, y - 38, cw, 50, it[2])
+		var p := Vector2i(int(at[i][0]), int(at[i][1]))
+		var w: int = at[i][2]
+		var x := maxf(0.5, p.x - w * 0.5)
+		var h := _hot(x, p.y - 28, w, 39, it[2])
 		# 「冒險」是無限模式和森林探險合起來的入口，兩個的新功能提示都亮在這裡
 		if not (String(it[4]) == "expedition" and m._guide_dot(h, "endless")) and not m._guide_dot(h, String(it[4])) and bool(it[3]):
 			m._add_badge(h)
 		if String(it[0]) == "day":
-			var d := _text(str(int(load("res://scripts/core/dates.gd").today_utc().substr(8))), 44, xs[i] - 14, y - 23, 28, "ink")
+			var d := _text(str(int(load("res://scripts/core/dates.gd").today_utc().substr(8))), 36, p.x - 12, p.y - 18.5, 24, "ink")
 			d.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_text(String(it[1]), 24, xs[i] - cw * 0.5 + 0.5, foot + 4, cw - 1, mode)
-	if items.is_empty():
+		_text(String(it[1]), 24, x, p.y + 3, w, mode)
+	if _only_lantern(items):
 		var nx := Unlocks.next_locked(SaveData.store)
 		if not nx.is_empty():
 			var l := _text(TranslationServer.translate("再過 %d 關解鎖「%s」") % [int(nx[1]) - Unlocks.cleared_count(SaveData.store), TranslationServer.translate(String(Unlocks.NAMES.get(String(nx[0]), nx[0])))], 24, 6, foot + 3, W - 12, mode)
