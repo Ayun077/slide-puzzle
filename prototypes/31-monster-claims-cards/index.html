@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=65" />
   <link rel="stylesheet" href="./theme.css?v=9" />
-  <link rel="stylesheet" href="./comic.css?v=33" />
+  <link rel="stylesheet" href="./comic.css?v=34" />
   <link rel="stylesheet" href="./decor.css?v=6" />
   <link rel="stylesheet" href="./play.css?v=6" />
   <link rel="stylesheet" href="./feedback.css?v=2" />
@@ -428,7 +428,7 @@
   <script src="./portraits.js?v=10"></script>
   <script src="./decor.js?v=1"></script>
   <script src="./office.js?v=9"></script>
-  <script src="./comics.js?v=5"></script>
+  <script src="./comics.js?v=6"></script>
   <script src="./story.js?v=3"></script>
   <script src="./links.js?v=3"></script>
   <script src="./friends.js?v=2"></script>
@@ -437,7 +437,7 @@
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 48, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 49, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved

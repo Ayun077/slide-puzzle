@@ -494,6 +494,8 @@ html[lang="en"] .full .pro-cap { font-size: min(16px, 4.3cqw); }
 /* 外文比較長：旁白和右上對話框各佔一半，不要互相壓到 */
 html:not([lang^="zh"]) .full .pro-cap:has(+ .tr) { max-width: 52%; }
 html:not([lang^="zh"]) .full .pro-cap + .pro-say.tr { max-width: 46%; font-size: min(17px, 4.3cqw); padding: 8px 10px 9px; }
+html:not([lang^="zh"]) .full .pro-say.tl:has(+ .tr), html:not([lang^="zh"]) .full .pro-say.tl + .pro-say.tr { max-width: 49%; font-size: min(16px, 4.2cqw); padding: 8px 10px 9px; }
+html:not([lang^="zh"]) .full .pro-say.tl + .pro-say.tr { max-width: 45%; }
 /* 日文：標點不會單獨掉到下一行（auto-phrase 會把「？」切開，對話框用 keep-all，只在「、。」後面換行） */
 html[lang="ja"] .full .pro-say, html[lang="ja"] .letter-scene p { overflow-wrap: normal; font-size: 16px; }
 html[lang="ja"] .letter-scene p { word-break: keep-all; }
