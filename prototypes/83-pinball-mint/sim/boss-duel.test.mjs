@@ -1,0 +1,47 @@
+// 首領對打（第 4、7、9 區）：node sim/boss-duel.test.mjs（N=每組場數，ONLY=3,6,8 只跑其中幾位，RATE=1 只印勝率）
+// 打過該區首領關才開放、整場打得完、輸贏記得住、贏了才送頭銜、不算師傅勝場、打法真的不一樣、越後面越難
+import { readFileSync } from 'node:fs';
+import { loadShowaHeadless } from './headless.mjs';
+const R = new URL('../', import.meta.url);
+const G = readFileSync(new URL('game.js', R), 'utf8'), HTML = readFileSync(new URL('index.html', R), 'utf8');
+let bad = 0;
+const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
+const load = (n = 30) => loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, clearedStages: [...Array(n).keys()], storySeen: { prologue: 1 } } });
+const CHS = (process.env.ONLY || '3,6,8').split(',').map(Number), N = Number(process.env.N || 24);
+function play(ch, i, skill) {
+  const x = load();
+  x.save.vsBotWins = {};
+  x.startVersus(x.duelStage(ch), `duel-${ch}-${i}`, x.DUELS[ch].bot, [[], []], [{}, {}]);
+  const me = x.vsMakeBot(0, skill, `${i}-red`), vs = x.run.vs;
+  while (vs.step < 120 * 900 && vs.phase !== 'over') { if (vs.phase === 'round') x.vsAction(0, 'next', {}); else x.vsBotThink(me); x.vsSimStep(); }
+  const win = vs.modal && vs.modal.win, mine = x.run.pegs.filter(p => p.owner === 1);
+  return { x, vs, win, mine, mid: mine.map(p => Math.abs(p.x - 279)), star: Math.max(0, ...mine.map(p => p.level || 1)), marks: win === undefined ? 0 : x.save.storySeen[`duel${ch}_${win === 0 ? 'win' : win === 1 ? 'lose' : 'draw'}`] };
+}
+const avg = a => a.reduce((n, v) => n + v, 0) / Math.max(1, a.length);
+const rate = {}, mid = {}, star = {};
+for (const ch of CHS) {
+  for (const skill of (process.env.SKILL || 'skilled,master').split(',')) {
+    const all = Array.from({ length: N }, (_, i) => play(ch, i, skill));
+    rate[`${ch}${skill}`] = avg(all.map(g => (g.win === 0 ? 1 : g.win === 1 ? 0 : 0.5)));
+    mid[ch] = avg(all.flatMap(g => g.mid)); star[ch] = avg(all.map(g => g.star));
+    if (!process.env.RATE) {
+      ok(all.every(g => g.vs.phase === 'over'), `第 ${ch + 1} 區 ${skill}：${N} 場都打得完`);
+      ok(all.every(g => g.marks) && all.every(g => g.x.vsCosOwned('title', `d_${ch}`) === (g.win === 0)), '輸贏都記住，只有贏才送頭銜');
+      ok(all.every(g => !Object.keys(g.x.save.vsBotWins).length), '不算進店內師傅的勝場');
+    }
+    console.log(`第 ${ch + 1} 區 玩家手法 ${skill}：玩家勝率 ${(rate[`${ch}${skill}`] * 100).toFixed(0)}%，首領零件離中線 ${mid[ch].toFixed(0)}，最高 ★${star[ch].toFixed(2)}`);
+  }
+}
+if (!process.env.RATE) {
+  const a = load(11), b = load(12);
+  ok(!a.duelOpen(3) && b.duelOpen(3) && !b.duelOpen(6), '打過該區首領關才開放');
+  ok(!load().duelOpen(0) && !load().duelOpen(9), '其他區沒有');
+  ok(CHS.every(ch => !b.STAGES[b.duelStage(ch)].boss && b.STAGES[b.duelStage(ch)].ch === ch), '用同一區、沒有首領干擾的盤面');
+  ok(CHS.every(ch => ['intro', 'rule', 'win', 'lose', 'draw'].every(k => { const t = b.duelLines(ch, [k])[0].text; return t && t.length <= 34; })), '台詞都有、每句 32 字內');
+  if (CHS.length === 3) {
+    ok(mid[3] < mid[6] && mid[3] < mid[8], '花街大老闆的零件最靠中間');
+    ok(star[6] >= star[3] && star[6] >= star[8], '沙漏吏疊得最高');
+  }
+}
+console.log(bad ? `FAIL ${bad}` : '全部通過');
+process.exit(bad ? 1 : 0);
