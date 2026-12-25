@@ -2,6 +2,7 @@ extends "res://scripts/ui/scene_pages.gd"
 ## 主頁下半部（2026-12-25 開發者選定）：營地一路延伸到導覽列，木牌是主線、地上的東西是其他入口。
 ## 定案與別再做的寫法見 docs/games/方塊露營.md。
 
+const Roof = preload("res://scripts/ui/roof.gd")
 const Road = preload("res://scripts/ui/pixel_road.gd")
 
 const TAB_TOP := 132  # 內容高（格），剛好到導覽列上緣
@@ -290,18 +291,13 @@ static func _slab(img: Image, x0: int, y0: int, w: int, h: int, arrow: bool) -> 
 	Wood._flush(img, cells, true)
 
 
-## 木牌上的小屋簷，跟小屋同一種紅瓦；下雪天蓋一層雪
+## 木牌上的小屋簷，跟小屋同一種木片；下雪天蓋一層雪
 static func _eave(img: Image, x0: int, y0: int, w: int, snowy: bool) -> void:
 	var cells := {}
 	for y in 12:
 		var cut := maxi(0, 9 - y)
 		for x in range(cut, w - cut):
-			var row := y / 3
-			var c := Color("#d9483b")
-			if y % 3 == 2 or (x + row * 4) % 8 == 0:
-				c = Color("#b23430")
-			elif y % 3 == 0:
-				c = Color("#ec6a55")
+			var c := Roof.shingle(x, y, 5)
 			if y >= 10:
 				c = Color("#8a5a34")
 			if snowy:
