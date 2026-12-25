@@ -1,16 +1,15 @@
 // 《魔物保險公司》漫畫：共用畫具、開場、決戰過場（主線六章在 story.js）
-// 一頁＝{ grid: 版型, panels: [格, …] }；一格＝{ bg, cap 旁白, say: [{ t 台詞, at 位置 }], art: at => svg }
+// 一頁＝{ grid: 版型, panels: [格, …] }；一格＝{ set 場景, bg, cap 旁白, say: [{ t 台詞, at 位置, wb 太長時從這個詞前面換行 }], art: at => 人物與道具 }，page() 會接上場景變成滿版
 // 台詞是繁中原文，翻譯走 i18n；art 收到的 at(角色, 表情, x, y, 大小) 由 game.js 傳入
 // 版型：g3 三列｜g12 上兩格下一大格｜g13 一列、兩格、一大格｜g3b 兩列加一大列
 window.DESK_COMIC_KIT = (() => {
 const K = '#111', Y = '#ffe100', R = '#e8112d';
 const L = `stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
-const wide = b => svg(430, 210, b), half = b => svg(210, 210, b), big = b => svg(430, 320, b);
 const coin = (x, y, r = 0, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><ellipse rx="12" ry="9" fill="${Y}" ${L}/><path d="M0 -4 v8" ${L}/></g>`;
 const burst = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -40 L9 -16 L32 -28 L20 -6 L44 4 L19 11 L28 34 L7 19 L-6 42 L-11 17 L-36 26 L-21 6 L-44 -6 L-19 -11 L-26 -34 L-7 -18 Z" fill="${Y}" ${L}/>`;
 const speed = (x1, x2, ys) => ys.map(y => `<path d="M${x1} ${y} H${x2}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`).join('');
-const floor = (w, y, fill = K) => `<rect x="-10" y="${y}" width="${w + 20}" height="200" fill="${fill}" ${L}/>`;
+const floor = (w, y, fill = K) => `<rect x="-60" y="${y}" width="${w + 120}" height="200" fill="${fill}" ${L}/>`;
 // 你：只給剪影，不畫長相。you＝正面（領帶），back＝背影
 const body = `<path d="M-46 118 Q-46 62 -14 56 L14 56 Q46 62 46 118 V190 H-46 Z" fill="${K}"/><circle cy="26" r="29" fill="${K}"/><path d="M-30 22 Q-30 -10 2 -8 Q34 -8 30 24 Q18 6 -30 22 Z" fill="${K}"/>`;
 const tie = `<path d="M-13 57 L0 72 L13 57 Z" fill="#fff"/><path d="M-5 68 H5 L8 100 L0 110 L-8 100 Z" fill="${R}"/>`;
@@ -34,16 +33,62 @@ const bell = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><
 const loaf = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 12 Q-40 -16 -14 -16 H14 Q40 -16 34 12 Z" fill="#e0a050" ${L}/><path d="M-14 -14 l6 12 M0 -15 l6 12 M14 -14 l6 12" ${L}/></g>`;
 const awning = (w, y, h) => { const n = Math.round(w / 43); let s = ''; for (let i = 0; i < n; i++) s += `<path d="M${i * w / n} ${y} H${(i + 1) * w / n} V${y + h} a${w / n / 2} 12 0 0 1 ${-w / n} 0 Z" fill="${i % 2 ? '#fff' : R}" ${L}/>`; return s; };
 const sword = (x, y, r, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-6 0 V-74 L0 -86 L6 -74 V0 Z" fill="#fff" ${L}/><path d="M-16 0 H16 M0 2 V20" stroke="${K}" stroke-width="7" stroke-linecap="round"/></g>`;
-return { K, Y, R, L, svg, wide, half, big, coin, burst, speed, floor, you, back, paper, book, tome, moon, vault, hoard, castle, smoke, fire, bell, loaf, awning, sword };
+const bricks = (w, y, h, fill, line) => { let s = `<rect x="-10" y="${y}" width="${w + 20}" height="${h}" fill="${fill}"/>`; for (let r = 0; r * 26 < h; r++) { s += `<path d="M-10 ${y + r * 26} H${w + 10}" stroke="${line}" stroke-width="2.5"/>`; for (let x = r % 2 ? 10 : 38; x < w; x += 56) s += `<path d="M${x} ${y + r * 26} v26" stroke="${line}" stroke-width="2.5"/>`; } return s; };
+// ---------- 場景：每格都畫得出「在哪裡」。畫在人物後面，用兩個淡色，不跟人物搶 ----------
+// c：[牆面, 東西, 線]，跟著那一格的底色換；h 是底邊，東西從底邊往上排，矮手機只裁掉上面
+const TONE = { '': ['#fff', '#e4e4e4', '#bdbdbd'], sun: [Y, '#ffc400', '#d99a00'], ray: ['none', '#ffc400', '#b87f00'], red: ['none', '#f7a3ae', '#8d0a1b'], night: ['#111', '#2c2c2c', '#5a5a5a'] };
+const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const pen = (d, c, fill = 'none', sw = 3) => `<path d="${d}" fill="${fill}" stroke="${c[2]}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const wallOf = (w, h, c) => `<rect x="-10" y="-10" width="${w + 20}" height="${h + 20}" fill="${c[0]}"/>`;
+const cloud = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${pen('M-50 14 Q-62 -8 -38 -12 Q-30 -36 -4 -28 Q18 -44 32 -18 Q58 -18 50 14 Z', c, c[1])}</g>`;
+const house = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${pen('M-44 0 V-62 H44 V0 Z', c, c[1])}${pen('M-56 -58 L0 -108 L56 -58 Z', c, c[2])}${pen('M-10 0 V-34 H12 V0 M-32 -44 h16 v16 h-16 Z M20 -44 h16 v16 h-16 Z', c, c[0] === 'none' ? '#fff' : c[0])}</g>`;
+const SETS = {
+  // 帳房：整面帳本架
+  books: (w, h, c) => wallOf(w, h, c) + row(6, r => { const y = h - 50 - r * 66; let x = 4 - (r % 2) * 14, s = ''; for (let i = 0; x < w; i++) { const t = 13 + (i * 7 + r * 5) % 12, k = 38 + (i * 11 + r * 7) % 16; if ((i + r * 3) % 9 !== 5) s += pen(`M${x} ${y} v${-k} h${t} v${k} Z M${x} ${y - k + 9} h${t}`, c, (i + r) % 3 ? c[1] : 'none', 2.5); x += t + 3; } return s + pen(`M-10 ${y} H${w + 10} v7 H-10 Z`, c, c[2]); }),
+  // 桌面：從上面往下看
+  desk: (w, h, c) => wallOf(w, h, c) + row(8, i => pen(`M-10 ${h - 24 - i * 52} H${w + 10}`, c)) + row(8, i => pen(`M${(i * 83 + 30) % w} ${h - 24 - i * 52} v-52`, c)) + pen(`M${w - 50} ${h - 200} h34 v34 h-34 Z M${w - 40} ${h - 200} v-14 h14 v14 M14 ${h - 190} l44 -34 l8 10 l-44 34 l-14 4 Z`, c, c[1]),
+  // 理賠窗口
+  counter: (w, h, c) => wallOf(w, h, c) + `<g opacity="${c[0] === 'none' ? .55 : 1}">${row(17, r => pen(`M-10 ${h - 8 - r * 26} H${w + 10} ${row(Math.ceil(w / 56) + 1, i => `M${i * 56 + (r % 2 ? 10 : 38)} ${h - 8 - r * 26} v-26`)}`, c, 'none', 2))}</g>` + pen(`M${w * .1} ${h - 40} V${h - 196} H${w * .9} V${h - 40} Z`, c, c[1], 9) + row(4, i => pen(`M${w * .1} ${h - 184 + i * 11} H${w * .9}`, c)),
+  // 金庫裡：鋼板牆、鉚釘、圓門
+  steel: (w, h, c) => SETS.plate(w, h, c) + `<circle cx="${w * .7}" cy="${h - 130}" r="${w > 300 ? 92 : 62}" fill="${c[1]}" stroke="${c[2]}" stroke-width="5"/><circle cx="${w * .7}" cy="${h - 130}" r="${w > 300 ? 72 : 46}" fill="none" stroke="${c[2]}" stroke-width="3"/>`,
+  // 只有鋼板牆：人物那一層自己會畫金庫門時用
+  plate: (w, h, c) => wallOf(w, h, c) + row(6, r => pen(`M-10 ${h - 20 - r * 82} H${w + 10}`, c)) + row(Math.ceil(w / 108), i => pen(`M${i * 108 + 54} -10 V${h}`, c)) + row(6, r => row(Math.ceil(w / 36), i => `<circle cx="${i * 36 + 10}" cy="${h - 30 - r * 82}" r="3" fill="${c[2]}"/>`)),
+  // 村子的路上
+  village: (w, h, c) => wallOf(w, h, c) + cloud(w * .24, h - 236, .9, c) + cloud(w * .82, h - 300, 1.1, c) + cloud(w * .3, h - 390, 1.2, c) + pen(`M-10 ${h - 84} Q${w * .25} ${h - 138} ${w * .5} ${h - 92} T${w + 10} ${h - 100} V${h + 10} H-10 Z`, c, c[1]) + (w > 300 ? house(70, h - 62, 1.1, c) + house(214, h - 78, .9, c) + house(356, h - 62, 1.15, c) : house(58, h - 62, .9, c) + house(166, h - 70, .8, c)),
+  // 魔物家裡：木板牆、窗、漏水的屋頂
+  cave: (w, h, c) => wallOf(w, h, c) + row(Math.ceil(w / 34), i => pen(`M${i * 34 + 8} -10 V${h - 26}`, c, 'none', 2.5)) + pen(`M-10 ${h - 26} H${w + 10} V${h + 10} H-10 Z`, c, c[1]) + pen(`M${w - 74} ${h - 206} h54 v54 h-54 Z M${w - 47} ${h - 206} v54 M${w - 74} ${h - 179} h54`, c, c[1], 4) + pen(`M10 ${h - 178} h56 v7 h-56 Z M18 ${h - 178} v-22 h14 v22 M40 ${h - 178} v-16 h16 v16`, c, c[1]),
+  // 麵包店：一架一架的麵包
+  bakery: (w, h, c) => wallOf(w, h, c) + row(6, r => { const y = h - 74 - r * 62; return row(Math.ceil(w / 58) + 1, i => pen(`M${i * 58 - 12 + (r % 2) * 20} ${y} q-7 -28 18 -28 h10 q25 0 18 28 Z M${i * 58 + 2 + (r % 2) * 20} ${y - 24} l5 11 m8 -12 l5 11`, c, c[1], 2.5)) + pen(`M-10 ${y} H${w + 10} v7 H-10 Z`, c, c[2]); }),
+  // 魔王城大廳：柱子和旗子
+  hall: (w, h, c) => wallOf(w, h, c) + row(Math.ceil(w / 130) + 1, i => pen(`M${i * 130 - 16} -10 V${h - 28} M${i * 130 + 20} -10 V${h - 28} M${i * 130 - 26} ${h - 28} h56`, c, c[1], 3) + pen(`M${i * 130 + 50} ${h - 420} V${h - 150} l24 20 l24 -20 V${h - 420} Z M${i * 130 + 60} ${h - 190} h28 M${i * 130 + 74} ${h - 206} v32`, c, c[1])) + pen(`M-10 ${h - 28} H${w + 10} V${h + 10} H-10 Z`, c, c[1]),
+  // 荒野和遠山
+  hills: (w, h, c) => wallOf(w, h, c) + cloud(w * .2, h - 262, 1, c) + cloud(w * .74, h - 226, .8, c) + cloud(w * .6, h - 340, 1.2, c) + pen(`M-10 ${h - 90} L${w * .16} ${h - 176} L${w * .3} ${h - 110} L${w * .5} ${h - 208} L${w * .68} ${h - 112} L${w * .86} ${h - 184} L${w + 10} ${h - 120} V${h + 10} H-10 Z`, c, c[1]) + pen(`M-10 ${h - 44} Q${w * .3} ${h - 74} ${w * .55} ${h - 48} T${w + 10} ${h - 56} M20 ${h - 26} h30 M${w * .5} ${h - 18} h44 M${w * .8} ${h - 30} h26`, c),
+  // 城門外：城牆垛口
+  wall: (w, h, c) => wallOf(w, h, c) + cloud(w * .22, h - 268, 1, c) + cloud(w * .78, h - 310, 1.1, c) + pen(`M-10 ${h + 10} V${h - 170} ${row(Math.ceil(w / 60) + 1, i => `H${i * 60 - 10} v-28 h30 v28 `)} H${w + 10} V${h + 10} Z`, c, c[1]) + row(6, r => pen(`M-10 ${h - 144 + r * 28} H${w + 10} ${row(Math.ceil(w / 70) + 1, i => `M${i * 70 + (r % 2) * 35} ${h - 144 + r * 28} v28`)}`, c, 'none', 2)),
+  // 夜裡：星星和城的剪影
+  night: (w, h, c) => wallOf(w, h, c) + row(26, i => `<circle cx="${(i * 97 + 20) % w}" cy="${h - 190 - (i * 61) % 360}" r="${1.6 + i % 3}" fill="#fff"/>`) + pen(`M-10 ${h + 10} V${h - 110} H30 V${h - 190} L56 ${h - 226} L82 ${h - 190} V${h - 130} H150 V${h - 96} H280 V${h - 140} H330 V${h - 214} L360 ${h - 254} L390 ${h - 214} V${h - 120} H${w + 10} V${h + 10} Z`, c, c[1]) + `<path d="M50 ${h - 176} h12 v18 h-12 Z M354 ${h - 196} h12 v18 h-12 Z M200 ${h - 80} h12 v18 h-12 Z" fill="${Y}"/>`
+};
+// 滿版的一頁：每格原本的構圖貼齊底邊，後面接場景。[畫布寬, 高, 構圖寬, 高, 底下留給按鈕的高度]
+// 畫布比格子高，矮手機只裁掉上面；最後一格下面鋪地板，「略過／點一下繼續」壓在上面
+const FRAME = {
+  g3: [[430, 330, 430, 210, 0], [430, 330, 430, 210, 0], [430, 345, 430, 210, 72]],
+  g3b: [[430, 285, 430, 210, 0], [430, 285, 430, 210, 0], [430, 420, 430, 320, 72]],
+  g13: [[430, 285, 430, 210, 0], [215, 285, 210, 210, 0], [215, 285, 210, 210, 0], [430, 420, 430, 320, 72]],
+  g12: [[215, 380, 210, 290, 0], [215, 380, 210, 290, 0], [430, 570, 430, 430, 72]]
+};
+const page = pg => ({ full: 1, grid: pg.grid, panels: pg.panels.map((p, i) => {
+  const [w, h, ow, oh, lift] = FRAME[pg.grid][i], s = lift ? .9 : w / ow;
+  return { ...p, art: at => svg(w, h, `${SETS[p.set](w, h - lift, TONE[p.bg || ''])}<g transform="translate(${(w - ow * s) / 2} ${h - lift - oh * s}) scale(${s})">${p.art(at)}</g>${lift ? floor(w, h - lift - 2, p.bg === 'night' ? '#2c2c2c' : R) + `<path d="M-10 ${h - lift + 12} H${w + 10}" stroke="#fff" stroke-width="4"/>` : ''}`) };
+}) });
+return { K, Y, R, L, svg, page, bricks, coin, burst, speed, floor, you, back, paper, book, tome, moon, vault, hoard, castle, smoke, fire, bell, loaf, awning, sword };
 })();
 
 window.DESK_COMICS = (() => {
-const { K, Y, R, L, svg, wide, half, big, coin, burst, speed, floor, you, back, paper, castle, smoke, fire, bell, sword, vault } = window.DESK_COMIC_KIT;
+const { K, Y, R, L, svg, page, bricks, coin, burst, speed, floor, you, back, paper, castle, smoke, fire, bell, sword, vault } = window.DESK_COMIC_KIT;
 
 // ---------- 開場：魔王為什麼雇用你 ----------
 // 開場是滿版（full）：每格的圖畫得比格子高，對齊底邊，矮手機只裁掉上面的背景。
 // 要緊的東西放在下面：一列格 250、半格 220、大格 320（都從底邊算起）；每頁最下面 60 是按鈕的位置，只放地板或桌子
-const bricks = (w, y, h, fill, line) => { let s = `<rect x="-10" y="${y}" width="${w + 20}" height="${h}" fill="${fill}"/>`; for (let r = 0; r * 26 < h; r++) { s += `<path d="M-10 ${y + r * 26} H${w + 10}" stroke="${line}" stroke-width="2.5"/>`; for (let x = r % 2 ? 10 : 38; x < w; x += 56) s += `<path d="M${x} ${y + r * 26} v26" stroke="${line}" stroke-width="2.5"/>`; } return s; };
 const prologue = [
   { full: 1, grid: 'g3', panels: [
     { bg: 'red', cap: '勇者每天來城外的地城練功。', art: at => svg(430, 320,
@@ -58,51 +103,51 @@ const prologue = [
       `<rect x="-10" y="236" width="450" height="60" fill="${K}"/><circle cx="228" cy="174" r="80" fill="${K}" ${L}/><circle cx="228" cy="174" r="64" fill="#333" stroke="#fff" stroke-width="4"/><path d="M183 129 L228 174 M228 110 V174 M273 129 L228 174 M196 142 Q228 158 260 142 M206 152 Q228 162 250 152" fill="none" stroke="#aaa" stroke-width="2.5"/>${coin(228, 222, 10)}${at('king', 'shock', -2, 84, 190)}${at('accountant', 'nervous', 288, 134, 136)}`) },
     { say: [{ t: '您好，我是賣保險的。', at: 'tc' }], art: () => svg(215, 285,
       `<rect width="215" height="285" fill="${K}"/><path d="M28 285 V120 Q108 20 188 120 V285 Z" fill="${Y}"/><path d="M28 285 V120 Q108 20 188 120 V285" fill="none" stroke="#fff" stroke-width="5"/>${you(108, 134, 1.05)}<path d="M154 236 V228 Q154 220 162 220 H178 Q186 220 186 228 V236" fill="none" stroke="#fff" stroke-width="5"/><rect x="138" y="236" width="64" height="44" fill="${R}" stroke="#fff" stroke-width="4"/>`) },
-    { bg: 'sun', say: [{ t: '你在城裡有熟人嗎？', at: 'tc' }], art: at => svg(215, 285, `<path d="M20 290 V96 L46 60 L74 96 L108 44 L142 96 L170 60 L196 96 V290 Z" fill="${R}" ${L}/>${at('king', 'stern', 2, 98, 210)}`) },
+    { bg: 'sun', say: [{ t: '你在城裡有熟人嗎？', at: 'tc', wb: '有熟人' }], art: at => svg(215, 285, `<path d="M20 290 V96 L46 60 L74 96 L108 44 L142 96 L170 60 L196 96 V290 Z" fill="${R}" ${L}/>${at('king', 'stern', 2, 98, 210)}`) },
     { bg: 'ray', say: [{ t: '都不認識？太好了。', at: 'tl w' }, { t: '窗口給你顧，該拒絕就拒絕。', at: 'br big' }], art: at => svg(430, 420, `${at('king', 'happy', 150, 88, 236)}<rect x="-10" y="336" width="450" height="100" fill="${R}" ${L}/><path d="M-10 350 H440" stroke="#fff" stroke-width="5"/>${back(60, 226, 1.35)}`) }
   ] }
 ];
 
 // ---------- 決戰過場：先演你下的決定，再演發生什麼事 ----------
 const order = {
-  left: { bg: 'sun', say: [{ t: '保戶，集合！', at: 'tr' }], art: at => wide(`${back(70, 58, 1.1)}${bell(176, 112, 1.1)}${at('slime', 'shock', 236, 118, 76)}${at('mimic', 'angry', 296, 104, 88)}${at('skeleton', 'angry', 358, 112, 78)}`) },
-  right: { bg: 'sun', say: [{ t: '全額理賠，蓋了！', at: 'tr' }], art: at => wide(`${you(84, 52, 1.15)}${paper(214, 124, 1.5, -8, 'ok')}${at('king', 'shock', 290, 70, 140)}`) }
+  left: { set: 'wall', bg: 'sun', say: [{ t: '保戶，集合！', at: 'tr' }], art: at => `${back(70, 58, 1.1)}${bell(176, 112, 1.1)}${at('slime', 'shock', 236, 118, 76)}${at('mimic', 'angry', 296, 104, 88)}${at('skeleton', 'angry', 358, 112, 78)}` },
+  right: { set: 'counter', bg: 'sun', say: [{ t: '全額理賠，蓋了！', at: 'tr' }], art: at => `${you(84, 52, 1.15)}${paper(214, 124, 1.5, -8, 'ok')}${at('king', 'shock', 290, 70, 140)}` }
 };
-const wreck = { bg: 'red', cap: '魔王城被打爛了。', art: at => wide(`${smoke(110, 100, 1.2)}${castle(170, 200, 1.25, true)}${at('hero', 'happy', 280, 56, 150)}`) };
+const wreck = { set: 'hills', bg: 'red', cap: '魔王城被打爛了。', art: at => `${smoke(110, 100, 1.2)}${castle(170, 200, 1.25, true)}${at('hero', 'happy', 280, 56, 150)}` };
 const battle = {
   loan: [
-    { say: [{ t: '先等等。欠我們的 5 G 呢？', at: 'tr' }], art: at => wide(`${at('imp', 'smug', 10, 36, 176)}${at('hero', 'nervous', 280, 96, 116)}${coin(216, 182)}${coin(240, 186)}${coin(228, 172)}`) },
-    { bg: 'sun', cap: '公司被錢莊接管了。', say: [{ t: '勇者先生，要辦分期嗎？', at: 'br' }], art: at => big(`${at('imp', 'happy', 0, 60, 240)}${paper(236, 128, 1.1, 8)}${at('hero', 'shock', 266, 70, 160)}`) }],
+    { set: 'hall', say: [{ t: '先等等。欠我們的 5 G 呢？', at: 'tr' }], art: at => `${at('imp', 'smug', 10, 36, 176)}${at('hero', 'nervous', 280, 96, 116)}${coin(216, 182)}${coin(240, 186)}${coin(228, 172)}` },
+    { set: 'hall', bg: 'sun', cap: '公司被錢莊接管了。', say: [{ t: '勇者先生，要辦分期嗎？', at: 'br' }], art: at => `${at('imp', 'happy', 0, 60, 240)}${paper(236, 128, 1.1, 8)}${at('hero', 'shock', 266, 44, 160)}` }],
   client: [
-    { say: [{ t: '等等。打壞的話……', at: 'tr' }], art: at => wide(`${castle(350, 210, 1.1)}${at('hero', 'nervous', 30, 40, 170)}`) },
-    { bg: 'ray', say: [{ t: '我的保費會漲嗎？！', at: 'br big' }], art: at => big(`${at('hero', 'shock', 40, 10, 290)}${paper(340, 104, 1.3, 10)}`) }],
+    { set: 'wall', say: [{ t: '等等。打壞的話……', at: 'tr' }], art: at => `${castle(350, 210, 1.1)}${at('hero', 'nervous', 30, 40, 170)}` },
+    { set: 'wall', bg: 'ray', say: [{ t: '我的保費會漲嗎？！', at: 'br big' }], art: at => `${at('hero', 'shock', 40, 10, 290)}${paper(340, 104, 1.3, 10)}` }],
   dragon: [
-    { say: [{ t: '……天怎麼黑了？', at: 'tr' }], art: at => wide(`<path d="M-10 -10 H440 V56 Q330 20 290 70 Q250 30 215 78 Q180 30 140 70 Q100 20 -10 56 Z" fill="${K}"/>${at('hero', 'nervous', 40, 66, 144)}${at('guild', 'shock', 180, 96, 114)}`) },
-    { bg: 'red', say: [{ t: '記得，打八折。', at: 'br big' }], art: at => big(`${at('hero', 'shock', 2, 196, 110)}${fire(236, 190, 1.5)}${at('dragon', 'happy', 190, 10, 240)}`) }],
+    { set: 'hills', say: [{ t: '……天怎麼黑了？', at: 'tr' }], art: at => `<path d="M-40 -240 H470 V56 Q330 20 290 70 Q250 30 215 78 Q180 30 140 70 Q100 20 -40 56 Z" fill="${K}"/>${at('hero', 'nervous', 40, 66, 144)}${at('guild', 'shock', 180, 96, 114)}` },
+    { set: 'hills', bg: 'red', say: [{ t: '記得，打八折。', at: 'br big' }], art: at => `${at('hero', 'shock', 2, 196, 110)}${fire(236, 190, 1.5)}${at('dragon', 'happy', 190, 10, 240)}` }],
   ipo: [
-    { bg: 'sun', cap: '噹——！', say: [{ t: '今天掛牌上市！', at: 'tr' }], art: at => wide(`${bell(96, 124, 1.3)}${at('slime', 'proud', 170, 86, 120)}${at('accountant', 'happy', 300, 92, 118)}`) },
-    { say: [{ t: '漲停之前，先別拆！', at: 'br big' }], art: at => big(`${at('king', 'proud', -10, 70, 180)}${paper(196, 120, 1, -10)}${at('hero', 'happy', 210, 20, 220)}<path d="M20 60 L90 44 L140 56 L214 22" fill="none" stroke="${R}" stroke-width="8" stroke-linejoin="round"/>`) }],
+    { set: 'counter', bg: 'sun', cap: '噹——！', say: [{ t: '今天掛牌上市！', at: 'tr' }], art: at => `${bell(96, 124, 1.3)}${at('slime', 'proud', 170, 86, 120)}${at('accountant', 'happy', 300, 92, 118)}` },
+    { set: 'wall', say: [{ t: '漲停之前，先別拆！', at: 'br big' }], art: at => `${at('king', 'proud', -10, 70, 180)}${paper(196, 120, 1, -10)}${at('hero', 'happy', 210, 20, 220)}<path d="M20 60 L90 44 L140 56 L214 22" fill="none" stroke="${R}" stroke-width="8" stroke-linejoin="round"/>` }],
   isekai: [
-    { say: [{ t: '各位，耽誤一分鐘。', at: 'tr' }], art: at => wide(`${at('isekai', 'happy', 10, 30, 180)}${at('hero', 'shock', 220, 110, 100)}${at('guild', 'shock', 320, 110, 100)}`) },
-    { bg: 'sun', cap: '一小時後。', say: [{ t: '……我們改天再來。', at: 'br big' }], art: at => big(`${at('isekai', 'happy', -10, 70, 200)}${at('hero', 'sleepy', 170, 70, 170)}${at('guild', 'sleepy', 300, 90, 140)}`) }],
+    { set: 'wall', say: [{ t: '各位，耽誤一分鐘。', at: 'tr' }], art: at => `${at('isekai', 'happy', 10, 30, 180)}${at('hero', 'shock', 220, 110, 100)}${at('guild', 'shock', 320, 110, 100)}` },
+    { set: 'wall', bg: 'sun', cap: '一小時後。', say: [{ t: '……我們改天再來。', at: 'br big' }], art: at => `${at('isekai', 'happy', -10, 70, 200)}${at('hero', 'sleepy', 170, 70, 170)}${at('guild', 'sleepy', 300, 90, 140)}` }],
   sleepy: [
-    { cap: '勇者兩週沒睡好。', say: [{ t: '呼……', at: 'tr' }], art: at => wide(`${castle(330, 210, 1.15)}${at('hero', 'sleepy', 60, 46, 164)}`) },
-    { bg: 'night', say: [{ t: '噓……抬回去。', at: 'tr big' }], art: at => big(`${at('ghost', 'smug', 10, 20, 180)}<g transform="rotate(-82 230 170)">${at('hero', 'sleepy', 150, 100, 150)}</g>${at('slime', 'happy', 90, 224, 96)}${at('slime', 'happy', 196, 224, 96)}${at('skeleton', 'happy', 312, 200, 116)}`) }],
+    { set: 'wall', cap: '勇者兩週沒睡好。', say: [{ t: '呼……', at: 'tr' }], art: at => `${castle(330, 210, 1.15)}${at('hero', 'sleepy', 60, 46, 164)}` },
+    { set: 'night', bg: 'night', say: [{ t: '噓……抬回去。', at: 'tr big' }], art: at => `${at('ghost', 'smug', 10, 20, 180)}<g transform="rotate(-82 230 170)">${at('hero', 'sleepy', 150, 100, 150)}</g>${at('slime', 'happy', 90, 224, 96)}${at('slime', 'happy', 196, 224, 96)}${at('skeleton', 'happy', 312, 200, 116)}` }],
   peace: [
-    { cap: '等了一整天。', say: [{ t: '……沒人來？', at: 'tr' }], art: at => wide(`${castle(92, 210, 1.1)}${at('slime', 'nervous', 180, 120, 90)}${at('skeleton', 'nervous', 262, 110, 100)}${at('mimic', 'sad', 346, 124, 84)}`) },
-    { bg: 'sun', cap: '同一時間，新手村。', say: [{ t: '這張表格怎麼填？', at: 'br big' }], art: at => big(`${at('hero', 'nervous', 80, 30, 250)}${paper(60, 210, 1.1, -12)}${paper(112, 252, 1.1, 8)}${paper(370, 120, 1.1, 12)}${paper(40, 120, .9, 6)}`) }],
+    { set: 'wall', cap: '等了一整天。', say: [{ t: '……沒人來？', at: 'tr' }], art: at => `${castle(92, 210, 1.1)}${at('slime', 'nervous', 180, 120, 90)}${at('skeleton', 'nervous', 262, 110, 100)}${at('mimic', 'sad', 346, 124, 84)}` },
+    { set: 'village', bg: 'sun', cap: '同一時間，新手村。', say: [{ t: '這張表格怎麼填？', at: 'br big' }], art: at => `${at('hero', 'nervous', 80, 30, 250)}${paper(60, 210, 1.1, -12)}${paper(112, 252, 1.1, 8)}${paper(370, 120, 1.1, 12)}${paper(40, 120, .9, 6)}` }],
   shield: [
-    { bg: 'red', say: [{ t: '保單沒到期，魔王不能死！', at: 'tc' }], art: at => wide(`${at('treant', 'angry', -10, 70, 144)}${at('slime', 'angry', 104, 108, 104)}${at('boss', 'stern', 178, 76, 136)}${at('mimic', 'angry', 310, 92, 120)}`) },
-    { say: [{ t: '……他們好團結。', at: 'br big' }], art: at => big(`${at('hero', 'nervous', 20, 40, 260)}${at('guild', 'sad', 250, 70, 150)}`) }],
+    { set: 'wall', bg: 'red', say: [{ t: '保單沒到期，魔王不能死！', at: 'tc' }], art: at => `${at('treant', 'angry', -10, 70, 144)}${at('slime', 'angry', 104, 108, 104)}${at('boss', 'stern', 178, 76, 136)}${at('mimic', 'angry', 310, 92, 120)}` },
+    { set: 'wall', say: [{ t: '……他們好團結。', at: 'br big' }], art: at => `${at('hero', 'nervous', 20, 40, 260)}${at('guild', 'sad', 250, 70, 150)}` }],
   flee: [
-    { say: [{ t: '只有我們三個？', at: 'tr' }], art: at => wide(`${castle(80, 210, 1.1)}${at('slime', 'nervous', 160, 110, 96)}${at('slime', 'shock', 246, 118, 88)}${at('slime', 'sad', 326, 114, 92)}`) },
-    { bg: 'red', cap: '城沒守住。', say: [{ t: '我們九隻都要理賠！', at: 'br big' }], art: at => big(`${smoke(300, 70, 1.3)}${castle(330, 190, 1.3, true)}${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => at('slime', ['angry', 'sad', 'shock'][i % 3], 4 + (i % 5) * 62, i < 5 ? 130 : 206, 84)).join('')}`) }],
+    { set: 'wall', say: [{ t: '只有我們三個？', at: 'tr' }], art: at => `${castle(80, 210, 1.1)}${at('slime', 'nervous', 160, 110, 96)}${at('slime', 'shock', 246, 118, 88)}${at('slime', 'sad', 326, 114, 92)}` },
+    { set: 'hills', bg: 'red', cap: '城沒守住。', say: [{ t: '我們九隻都要理賠！', at: 'tr big' }], art: at => `${smoke(300, 70, 1.3)}${castle(330, 190, 1.3, true)}${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => at('slime', ['angry', 'sad', 'shock'][i % 3], 4 + (i % 5) * 62, i < 5 ? 130 : 206, 84)).join('')}` }],
   payout: [wreck,
-    { bg: 'ray', cap: '理賠金下來了。', say: [{ t: '新城有電梯。', at: 'br big' }], art: at => big(`${castle(326, 250, 1.7)}${at('king', 'proud', 0, 50, 260)}`) }],
+    { set: 'hills', bg: 'ray', cap: '理賠金下來了。', say: [{ t: '新城有電梯。', at: 'br big' }], art: at => `${castle(326, 250, 1.7)}${at('king', 'proud', 0, 50, 260)}` }],
   broke: [wreck,
-    { say: [{ t: '……沒錢賠了。', at: 'br big' }], art: at => big(`${vault(328, 110, 1.25)}${at('accountant', 'shock', 0, 60, 240)}`) }]
+    { set: 'plate', say: [{ t: '……沒錢賠了。', at: 'br big' }], art: at => `${vault(328, 110, 1.25)}${at('accountant', 'shock', 0, 60, 240)}` }]
 };
 // 過場一頁：你的決定＋那個結局的兩格
-const battlePage = (side, kind) => battle[kind] ? [{ grid: 'g3b', panels: [order[side], ...battle[kind]] }] : [];
+const battlePage = (side, kind) => battle[kind] ? [page({ grid: 'g3b', panels: [order[side], ...battle[kind]] })] : [];
 return { prologue, order, battle, battlePage };
 })();
