@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方塊露營 主頁下半比較</title>
+<meta name="claude:search" content="方塊露營主頁下半部的三版比較：現在的卡片、營地延伸、木桌地圖。切換平常、祭典、剛開始、晚上四種情況，點畫面裡的東西會說它打開哪一頁。像素風手機畫面。">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#3f5d3a;color:#fff6e4;font:16px/1.4 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+nav{position:sticky;z-index:2;background:#7a4f2e;display:flex;gap:6px;padding:8px;justify-content:center}
+#look{top:0;border-bottom:4px solid #3a2414}
+#state{bottom:0;border-top:4px solid #3a2414}
+button{font:inherit;font-weight:700;color:#3a2414;background:#fff4dc;border:3px solid #3a2414;min-height:44px;padding:4px 10px;flex:1;max-width:150px;cursor:pointer}
+button[aria-pressed=true]{background:#e8823a;color:#fff}
+button:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+main{display:flex;gap:24px;justify-content:center;padding:12px}
+figure{margin:0;width:min(100%,calc((100svh - 150px)*.5625),400px);display:none}
+figure.on{display:block}
+figcaption{display:none;text-align:center;font-weight:700;padding-bottom:6px}
+.s{position:relative;border:4px solid #3a2414;overflow:hidden}
+img{display:block;width:100%;aspect-ratio:9/16}
+.s button{position:absolute;min-height:0;max-width:none;padding:0;border:0;background:none}
+.s button:active{background:#ffffff55}
+.t{position:absolute;left:8%;right:8%;top:36%;background:#3a2414;color:#fff6e4;text-align:center;padding:10px;font-weight:700;visibility:hidden}
+@media(min-width:900px){figure{display:block}figcaption{display:block}#look{display:none}}
+</style></head><body>
+<nav id="look" aria-label="版本"></nav><main id="m"></main><nav id="state" aria-label="情況"></nav>
+<script>{
+const L={old:'現在',a:'A 營地',b:'B 木桌'},S={day:'平常',fest:'祭典',new:'剛開始',night:'晚上'};
+let lk='a',st='day',tm;const $=i=>document.getElementById(i);
+const row=[['祭典','季節祭典'],['日曆','每日挑戰'],['冒險','冒險'],['通行證','通行證'],['背包','背包']];
+// 點擊範圍：照 720×1280 的畫面 [x,y,w,h,打開什麼]
+function hot(v){const f=st=='fest'||st=='night',it=f?row:row.slice(1),o=[];
+ if(v=='old'){const y=f?740:660,h=f?228:188;o.push([40,y,640,h,'大陸地圖'],[555,y+h/2-42,112,80,'直接玩下一關']);if(f)o.push([40,658,640,62,'季節祭典']);
+  if(st!='new')row.slice(1).forEach((r,i)=>o.push([40+i*162,y+h+20,152,154,r[1]]));if(st=='day')o.push([40,1040,640,84,'今日委託']);return o}
+ o.push([28,v=='a'?672:660,664,v=='a'?224:256,'大陸地圖'],v=='a'?[456,792,216,100,'直接玩下一關']:[464,800,208,100,'直接玩下一關']);
+ if(st!='new')it.forEach((r,i)=>o.push([i*720/it.length,955,720/it.length,205,r[1]]));return o}
+const nav=(el,o,cur,set)=>el.replaceChildren(...Object.keys(o).map(k=>{const b=document.createElement('button');b.textContent=o[k];b.setAttribute('aria-pressed',k==cur);b.onclick=()=>{set(k);draw()};return b}));
+function draw(){nav($('look'),L,lk,k=>lk=k);nav($('state'),S,st,k=>st=k);
+ $('m').replaceChildren(...Object.keys(L).map(v=>{const g=document.createElement('figure'),c=document.createElement('figcaption'),s=document.createElement('div'),i=new Image,t=document.createElement('div');
+ g.className=v==lk?'on':'';c.textContent=L[v];s.className='s';t.className='t';i.src=v+'_'+st+'.png';i.alt=L[v]+' '+S[st];s.append(i);
+ for(const h of hot(v)){const b=document.createElement('button');b.setAttribute('aria-label',h[4]);b.style.cssText=`left:${h[0]/7.2}%;top:${h[1]/12.8}%;width:${h[2]/7.2}%;height:${h[3]/12.8}%`;b.onclick=()=>{t.textContent='打開：'+h[4];t.style.visibility='visible';clearTimeout(tm);tm=setTimeout(()=>t.style.visibility='hidden',1200)};s.append(b)}
+ s.append(t);g.append(c,s);return g}))}
+draw();
+}</script></body></html>

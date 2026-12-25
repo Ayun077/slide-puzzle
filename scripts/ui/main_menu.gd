@@ -1989,6 +1989,8 @@ func show_main() -> void:
 		col.add_child(_home_goal_card(nx, cleared))
 	elif Unlocks.is_open(SaveData.store, "cabin") and not bool(Visitors.state(SaveData.store, SaveData.today())["claimed"]):
 		col.add_child(_home_request_card())
+	if HomeGround.look != "":  # 下半部場景版提案（2026-12-25，預設關）
+		HomeGround.new(self).build(col, _home_scene, badges, n)
 	_show_tabs("home")
 	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
 	# 2026-11-28 開發者：「希望在遊戲開始前就命好名了」→ 第一次開遊戲先取名字（舊玩家沒取過的也問一次）
@@ -2578,6 +2580,7 @@ func _add_badge(ctrl: Control) -> void:
 
 var _store_page
 const ScenePages = preload("res://scripts/ui/scene_pages.gd")
+const HomeGround = preload("res://scripts/ui/home_ground.gd")
 
 
 func show_store() -> void:
