@@ -1168,6 +1168,96 @@
     return L(...t).split('|');
   }
   const patronName = id => L(PATRONS[id].zh, PATRONS[id].ja, PATRONS[id].en);
+  // ---- 客人上門（2026-12-25 使用者要求）：重打過了的關、又過關時，常客有機會來跟你打一回合，贏了給金錠 ----
+  // sig＝他教的那一派在對戰裡有的零件（賽錢箱、神籤對戰沒有，用同派的搭配零件）
+  const GUEST_RATE = 0.25, GUEST_PITY = 4, GUEST_PER_DAY = 3;
+  const GUESTS = {
+    noodle: { sig: 'lantern',
+      ask: ['「麵賣完了，陪我打一回合吧！」', '「麺は売り切れだ。一回だけ打とう！」', '"Sold out of noodles. Play me one round!"'],
+      win: ['「輸了輸了，這是今天的麵錢！」', '「負けた負けた。今日の麺代だ！」', '"You got me. Here\'s today\'s noodle money!"'],
+      lose: ['「哈哈，我贏了！下次換你贏。」', '「はは、勝った！次は君の番だ。」', '"Ha, I won! You\'ll get me next time."'] },
+    kid: { sig: 'split',
+      ask: ['「我放學了！我們來比一回合！」', '「学校終わった！一回勝負しよう！」', '"School\'s out! One round, you and me!"'],
+      win: ['「好厲害！我的零用錢給你！」', '「すごい！おこづかい、あげる！」', '"Wow! Take my pocket money!"'],
+      lose: ['「我贏了！明天要跟同學說！」', '「勝った！明日みんなに話すんだ！」', '"I won! I\'m telling everyone tomorrow!"'] },
+    rival: { sig: 'recycle',
+      ask: ['「我賭你這回合贏不了我。」', '「この一回、君は俺に勝てない。賭けるか？」', '"I bet you can\'t beat me this round."'],
+      win: ['「好吧，賭輸了就要給錢。」', '「仕方ない、負けたら払うさ。」', '"Fine. I lost the bet, so I pay."'],
+      lose: ['「我就說吧！這次不收你錢。」', '「言っただろう！今回は金は取らないよ。」', '"Told you! No charge this time."'] },
+    guard: { sig: 'gong',
+      ask: ['「下一班車還沒來，打一回合好嗎？」', '「次の列車まで、一回いかがですか？」', '"My train\'s not here yet. One round?"'],
+      win: ['「你贏了。車來了，我先走了！」', '「お見事です。列車が来たので、これで！」', '"You win. There\'s my train. Bye!"'],
+      lose: ['「我贏了，而且還搭得上車！」', '「勝ちました。列車にも間に合います！」', '"I won, and I can still catch my train!"'] },
+    nail: { sig: 'mult',
+      ask: ['「我想看看你怎麼擺零件，打一回合。」', '「部品の置き方を見せて。一回だけ。」', '"Show me how you place parts. One round."'],
+      win: ['「擺得真好，這是給你的工錢。」', '「いい置き方だね。これは手間賃。」', '"Nicely placed. Here\'s your pay."'],
+      lose: ['「零件要放在珠子常走的路上。」', '「部品は、玉がよく通る道に置くんだよ。」', '"Put your parts where the balls often go."'] },
+    broker: { sig: 'magnet',
+      ask: ['「今天沒生意，陪我打一回合。」', '「今日は客が来ない。一回付き合え。」', '"No business today. Play me one round."'],
+      win: ['「拿去吧，這些錢是乾淨的。」', '「持っていけ。これは綺麗な金だ。」', '"Take it. This money\'s clean."'],
+      lose: ['「我贏了。別擔心，不收你錢。」', '「俺の勝ちだ。安心しろ、金は取らん。」', '"I win. Don\'t worry, no charge."'] }
+  };
+  const guestPrize = () => Math.max(30, Math.round(newestStageFee() / GUEST_PER_DAY / 10) * 10); // 三次約等於最新一關的門票
+  function guestSt() {
+    const g = save.guest && typeof save.guest === 'object' ? save.guest : (save.guest = { miss: 0, d: '', n: 0, prev: '' });
+    if (g.d !== getTodayKey()) { g.d = getTodayKey(); g.n = 0; }
+    return g;
+  }
+  // 過關結算時抽一次：首通、首領關（對戰會套首領干擾）、免費的第壹關、今天領滿了都不來
+  function guestRoll(r, reclear) {
+    if (!reclear || r.mode !== 'campaign' || r.stage.boss || r.stage.id === 0 || (r.stage.ch || 0) >= CAMPAIGN_CHAPTERS || !featureOn('versus')) return null;
+    const g = guestSt();
+    if (g.n >= GUEST_PER_DAY) return null;
+    if (g.miss < GUEST_PITY && Math.random() >= GUEST_RATE) { g.miss += 1; return null; }
+    g.miss = GUEST_PITY; // 還沒真的見到面就離開結算：下次一定來
+    const met = PATRON_IDS.filter(id => patronSt(id).n > 0), pool = (met.length > 1 ? met : PATRON_IDS).filter(id => id !== g.prev);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  // 強度跟著主線進度走
+  function guestLevel(id, cleared = (save.clearedStages || []).length) {
+    const k = Math.max(0, Math.min(1, (cleared - 6) / 24)), mix = (a, b) => a + (b - a) * k;
+    return { hidden: true, zh: PATRONS[id].zh, ja: PATRONS[id].ja, en: PATRONS[id].en, smart: mix(0.3, 1), think: [55, 120], gap: [110, 220], syn: 0.5,
+      upgrade: mix(0.5, 2.5), skip: mix(0.2, 0), aimErr: mix(0.2, 0.06), val: { [GUESTS[id].sig]: 14 } };
+  }
+  function startGuest(id, stageId) {
+    const mine = vsMyLoadout();
+    VS_BOT_LEVELS.guest = guestLevel(id);
+    vsNextGuest = { id, prize: guestPrize() };
+    try { startVersus(stageId, null, 'guest', [mine, mine.slice()], [vsMySouls(), {}]); } finally { vsNextGuest = null; }
+  }
+  function guestOver(champ) {
+    const g = run.vs.guest, st = guestSt();
+    g.k = champ === 0 ? 'win' : champ === 1 ? 'lose' : '';
+    if (g.k !== 'win' || g.paid || st.n >= GUEST_PER_DAY) return;
+    g.paid = true;
+    st.n += 1;
+    save.gems += g.prize;
+    persist();
+  }
+  function openGuest(id, r) {
+    const st = guestSt(), prize = guestPrize();
+    st.miss = 0; st.prev = id;
+    persist();
+    eventModal.classList.remove('result', 'bad');
+    eventModal.classList.add('patron');
+    eventDeclineBtn.classList.remove('hidden');
+    eventTitle.textContent = patronName(id);
+    eventSay.innerHTML = `<span>${escHtml(L(...GUESTS[id].ask))}</span>`;
+    const row = (el, head, label, big) => { el.innerHTML = `<em>${escHtml(head)}</em><span>${escHtml(label)}</span><b>${escHtml(big)}</b>`; };
+    row(eventGet, L('對打', '勝負', 'Duel'), L('就在這一台', 'この台で', 'On this board'), L('1 回合', '1回', '1 round'));
+    row(eventCost, L('贏了', '勝てば', 'Win'), L('金錠，輸了不扣', '金塊。負けても減らない', 'Ingots. Lose nothing'), `+${prize}`);
+    if (eventFace && window.drawStoryPortrait) window.drawStoryPortrait(eventFace, PATRONS[id].face);
+    setWood(eventModal);
+    eventModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    eventAcceptBtn.textContent = L('來一局', '受けて立つ', "You're on");
+    eventDeclineBtn.textContent = L('下次吧', 'また今度', 'Next time');
+    let gone = false; // 連點只算一次
+    const close = fn => { if (gone) return; gone = true; eventModal.classList.add('hidden'); if (fn) fn(); };
+    eventAcceptBtn.onclick = () => close(() => { sfxChinJara(); queueIngotFly(); logFlush(); endModal.classList.add('hidden'); norenWipe(() => startGuest(id, r.stage.id), true); });
+    eventDeclineBtn.onclick = () => close(sfxWoodThud);
+    sfxParlorEvent();
+    eventModal.classList.remove('hidden');
+  }
   const patronEndLines = id => PATRONS[id].end.map(t => ({ who: patronName(id), face: PATRONS[id].face, scene: PATRONS[id].scene, bg: 7, text: L(...t) }));
   // 第三次見完：送上爺爺的東西，接著才往下走
   function patronFinale(next) {
@@ -13204,7 +13294,7 @@
   };
   function duelTourTick() {
     const vs = run.vs, id = `duel:${vs.phase}`;
-    if (duelOfBot(vs.bot) == null || !DUEL_TOURS[vs.phase] || vs.placer !== 0 || storyOpen || tourSeen(id)) return;
+    if ((duelOfBot(vs.bot) == null && !vs.guest) || !DUEL_TOURS[vs.phase] || vs.placer !== 0 || storyOpen || tourSeen(id)) return;
     if (Object.values(save.vsBotWins || {}).some(n => n > 0)) return;
     if (startTour(DUEL_TOURS[vs.phase]())) tourMark(id);
   }
@@ -14580,7 +14670,7 @@
     }
     let reward = 0;
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
-    let firstClear = false, debt = null;
+    let firstClear = false, debt = null, guest = null;
     let dailyFirst = false;
     let conquerInfo = null;
     let sealInfo = null;
@@ -14632,6 +14722,7 @@
       newBest = won && prevBest > 0 && run.cash > prevBest;
       if (run.cash > prevBest) save.bestScores[run.stage.id] = Math.round(run.cash);
       firstClear = won && !alreadyCleared;
+      guest = guestRoll(run, won && alreadyCleared);
       if (won && !alreadyCleared) save.clearedStages.push(run.stage.id);
       if (firstClear && (run.stage.ch || 0) < CAMPAIGN_CHAPTERS) { // 一關一筆債，第一次過關才劃掉
         const main = STAGES.filter(st => (st.ch || 0) < CAMPAIGN_CHAPTERS);
@@ -14852,6 +14943,7 @@
       if (over()) tray.classList.add('tight');
       if (over()) tray.classList.add('tighter');
     }
+    if (guest) setTimeout(() => { if (run === ended && ended.gameOver && !endModal.classList.contains('hidden') && !storyOpen) openGuest(guest, ended); }, 1700); // 等金錠飛進錢包
     // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都社長台再接結局
     if (defeatStory) {
       const dch = run.stage.ch || 0, plotKey = `after${dch}`, fresh = storyFresh(plotKey);
@@ -15619,9 +15711,11 @@
     startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
   }
 
+  let vsNextGuest = null; // 客人上門：{ id, prize }，只打一回合
   function initVersusState() {
     const starter = o => {
       const inv = { ...Object.fromEntries(Object.keys(PARTS).map(k => [k, 0])), split: 1, gold: 1 };
+      if (vsNextGuest && o === 1) { inv.gold = 0; inv[GUESTS[vsNextGuest.id].sig] += 1; }
       vsCharmList(vsNextCharms, o).forEach(c => { if (GIFT_PART_BASE[c.id]) inv[c.id] = 1; }); // 回饋限定零件：開局各 1 個
       return inv;
     };
@@ -15637,6 +15731,8 @@
     run.vs = {
       phase: 'place',
       round: 0,
+      guest: vsNextGuest,
+      rounds: vsNextGuest ? 1 : VS_ROUNDS,
       placer: 0,
       placeOrder: [0, 1],
       inv: [starter(0), starter(1)],
@@ -15674,6 +15770,7 @@
     run.dropsLeft = run.vs.drops[0] + run.vs.drops[1];
     versusStartMarble(0);
     gameView.classList.add('vs-mode');
+    gameView.classList.toggle('vs-guest', !!run.vs.guest);
     vsBar.classList.remove('hidden');
   }
 
@@ -16708,7 +16805,7 @@
       };
     }
     vs.round += 1;
-    const decided = vs.wins[0] >= 2 || vs.wins[1] >= 2 || vs.round >= VS_ROUNDS;
+    const decided = vs.wins[0] >= 2 || vs.wins[1] >= 2 || vs.round >= vs.rounds;
     if (vs.bot) { const w = roundWinner === vs.bot.side; shoutBot(decided ? (w ? 7 : 1) : roundWinner < 0 ? 3 : w ? 5 : 6, 1600); }
     const rcLine = L(`本回合　紅 $${a}　：　藍 $${b}`, `今回　赤 $${a}　：　青 $${b}`, `This round  Red $${a} : Blue $${b}`);
     const totLine = L(`累計　紅 $${vs.cash[0]}　：　藍 $${vs.cash[1]}`, `累計　赤 $${vs.cash[0]}　：　青 $${vs.cash[1]}`, `Total  Red $${vs.cash[0]} : Blue $${vs.cash[1]}`);
@@ -16721,16 +16818,18 @@
         win: champ,
         sealId: champ >= 0 ? vsCos(champ).seal : '',
         seal: champ >= 0 ? (() => { const it = vsCosItem('seal', vsCos(champ).seal); return L(it.zh, it.ja, it.en); })() : L('和局', '引分', 'DRAW'),
-        title: champ >= 0 ? L(`${vsSideName(champ)}獲勝！`, `${vsSideName(champ)}の勝ち！`, `${vsSideName(champ)} wins!`) : L('平分秋色！', '引き分け！', "It's a draw!"),
+        title: vs.guest && champ >= 0 ? (champ === 0 ? L('你贏了！', 'あなたの勝ち！', 'You win!') : L('客人贏了！', 'お客の勝ち！', 'Customer wins!'))
+          : champ >= 0 ? L(`${vsSideName(champ)}獲勝！`, `${vsSideName(champ)}の勝ち！`, `${vsSideName(champ)} wins!`) : L('平分秋色！', '引き分け！', "It's a draw!"),
         lines: [rcLine, winLine, totLine, stealLine],
-        btn: L('再戰一局', 'もう一戦', 'Rematch'),
-        act: 'rematch'
+        btn: vs.guest ? L('回主頁', 'ホームへ', 'Home') : L('再戰一局', 'もう一戦', 'Rematch'),
+        act: vs.guest ? 'home' : 'rematch'
       };
       if (net && net.role === 'host') { vs.lids = [net.lid || null, net.peerLid || null]; setTimeout(ladderOnOver, 0); }
       if (vs.bot) {
         // 自己挑師傅打只記勝場；配對來的替身或師傅，贏了加一點排位分（伺服器決定給不給）
         if (!save.vsBotWins || typeof save.vsBotWins !== 'object') save.vsBotWins = {};
-        if (vs.bot.level === 'president') chairsOver(champ);
+        if (vs.guest) guestOver(champ);
+        else if (vs.bot.level === 'president') chairsOver(champ);
         else if (duelOfBot(vs.bot) != null) duelOver(duelOfBot(vs.bot), champ);
         else if (champ === 1 - vs.bot.side && !vs.bot.shadow) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
         if (vs.bot.shadow && vs.bot.shadow.mid) setTimeout(() => shadowOnOver(champ), 0); // 算排位的替身對局：通行證點數照伺服器結算的勝負發
@@ -16763,7 +16862,7 @@
     vsModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     const long = vs.roundCash.some(v => usd(v).length > 5); // 兩邊同一種字級，贏家才不會反而比較小
     const side = o => `<div class="score-side s${o}${md.win === o ? ' win' : ''}"><b class="score-name">${escHtml(vsSideName(o))}</b>
-      <span class="score-wins">${[0, 1].map(i => `<i${i < vs.wins[o] ? ' class="on"' : ''}></i>`).join('')}</span>
+      <span class="score-wins">${(vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < vs.wins[o] ? ' class="on"' : ''}></i>`).join('')}</span>
       <strong${long ? ' class="long"' : ''}>${usd(vs.roundCash[o])}</strong></div>`;
     const row = (label, f) => `<div class="score-row"><b>${f(0)}</b><span>${label}</span><b>${f(1)}</b></div>`;
     vsScoreEl.innerHTML = `<div class="score-sides">${side(0)}${side(1)}</div>`
@@ -16774,6 +16873,7 @@
     const nf = vs.nextFirst;
     vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsSideName(nf)}先挑`, `次は${vsSideName(nf)}から指名`, `${vsSideName(nf)} picks first next`) : '';
     if (md.act === 'next' && vs.bot && vs.bot.level === 'president') vsModalDesc.textContent = L(...CHAIRS_SAY[md.win === 0 ? 'win' : md.win === 1 ? 'lose' : 'draw']);
+    if (vs.guest && vs.guest.k) vsModalDesc.textContent = L(...GUESTS[vs.guest.id][vs.guest.k]) + (vs.guest.paid ? `\n${L(`金錠 +${vs.guest.prize}`, `金塊 +${vs.guest.prize}`, `+${vs.guest.prize} ingots`)}` : '');
   }
   function renderVsModal(md) {
     if (!md) { vsModal.classList.add('hidden'); return; }
@@ -16792,6 +16892,7 @@
     vsModalHomeBtn.textContent = L('離開', '退出', 'Leave');
     vsModalReviewBtn.textContent = L('覆盤', '振返り', 'Review');
     vsModalNextBtn.dataset.act = md.act;
+    vsModalHomeBtn.classList.toggle('hidden', md.act === 'home');
     const canReview = md.act === 'rematch' && vsReviewReady();
     vsModalReviewBtn.classList.toggle('hidden', !canReview);
     vsModal.classList.remove('hidden');
@@ -16954,7 +17055,7 @@
       }
       panel.querySelector('.vs-cash').textContent = `$${vs.roundCash[o]}`;
       panel.querySelector('.vs-total').textContent = L(`累計 $${vs.cash[o]}`, `累計 $${vs.cash[o]}`, `Total $${vs.cash[o]}`);
-      panel.querySelector('.vs-wins').textContent = '●'.repeat(vs.wins[o]) + '○'.repeat(Math.max(0, 2 - vs.wins[o]));
+      panel.querySelector('.vs-wins').textContent = '●'.repeat(vs.wins[o]) + '○'.repeat(Math.max(0, (vs.rounds > 1 ? 2 : 1) - vs.wins[o]));
       { const bl = panel.querySelector('.vs-balls'); bl.innerHTML = '<i></i>'.repeat(Math.max(0, vs.drops[o])); bl.setAttribute('aria-label', L(`剩 ${vs.drops[o]} 顆`, `残り${vs.drops[o]}玉`, `${vs.drops[o]} balls left`)); }
       panel.classList.toggle('placing', vs.phase === 'place' && vs.placer === o);
       const btn = vsPlungerBtns[o];
@@ -16976,7 +17077,7 @@
     stageShortTitle.textContent = stageTitle(run.stage).split(' · ').pop().replace(/^[IVXL]+\. /, '');
     gameView.dataset.vsPhase = vs.phase;
     shoutPaint();
-    waveVal.textContent = `${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`;
+    waveVal.textContent = `${Math.min(vs.round + 1, vs.rounds)}/${vs.rounds}`;
     renderVsDraft();
     renderVsMarble();
     if (vs.phase === 'marble') {
@@ -17002,6 +17103,7 @@
   vsReadyBtn.addEventListener('click', () => { if (run && run.vs) vsInput(run.vs.placer, 'ready'); });
   vsModalNextBtn.addEventListener('click', () => {
     if (!run || !run.vs) return;
+    if (vsModalNextBtn.dataset.act === 'home') { vsModalHomeBtn.click(); return; }
     vsInput(vsMySide(run.vs.placer), vsModalNextBtn.dataset.act || 'next');
   });
   vsPlungerBtns.forEach((btn, o) => {
@@ -23610,12 +23712,12 @@
   }, true);
   const leaveBoard = () => {
     cgGameplayStop();
-    hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
+    hubStageView = (run && run.mode !== 'campaign' && !(run.vs && run.vs.guest)) ? 'challenge' : 'parlor';
     if (hubStageView === 'parlor') parlorDisplayCh = null;
     closeBossIntro(false);
     runKeep();
     run = null;
-    gameView.classList.remove('vs-mode');
+    gameView.classList.remove('vs-mode', 'vs-guest');
     setCabinetLayout(false);
     vsBar.classList.add('hidden');
     vsModal.classList.add('hidden');
@@ -23734,7 +23836,7 @@
     });
   });
   restartStageBtn.addEventListener('click', () => {
-    if (!run) return;
+    if (!run || (run.vs && run.vs.guest)) return; // 客人只打一回合，不能重抽
     if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null, run.vs ? run.vs.charms : null, run.vs ? run.vs.souls : null, run.vs && run.vs.bot && run.vs.bot.shadow);
     else startStage(run.stage.id, run.mode, false, { tier: run.billTier });
   });
@@ -23879,7 +23981,7 @@
       vsAdvance,
       vsMakeBot,
       vsBotThink,
-      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
+      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, GUESTS, guestRoll, guestLevel, guestPrize, guestSt, startGuest, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
       REGION_CHARMS, REGION_CHARM_MAX, regionCharmsOwned, regionCharmsOn, regionCharmToggle,
       VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多

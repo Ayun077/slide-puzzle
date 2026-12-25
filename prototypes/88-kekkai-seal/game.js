@@ -1329,6 +1329,12 @@
       if (currentLevelIdx === 0 && !seenFlag(TUTORIAL_SEEN_KEY) && drillIdx < DRILLS.length) activeLevel = DRILLS[drillIdx];
     }
     const lvl = activeLevel;
+    // 開機時會先在背後擺好第 1 話，那次不算
+    if (window.GameReport && !appShell.classList.contains('hidden')) {
+      if (isDrill()) window.GameReport.start('drill', drillIdx + 1);
+      else if (isStoryMode()) window.GameReport.start('story', currentLevelIdx + 1);
+      else window.GameReport.start(isDailyMode ? 'daily' : currentMode(), isCatalogMode ? idx : '');
+    }
     setupCoach(lvl);
     grid = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
     // 妖怪一定在圈內、墨丸預設在圈外（但玩家仍可手動圈到觸發反應）
@@ -3791,6 +3797,7 @@
       return;
     }
     Audio.playSafe();
+    window.GameReport?.end(true);
     drillIdx += 1;
     loadLevel(0);
   }
@@ -4312,6 +4319,7 @@
   // Non-blocking Victory Sequence + Magatama Rewards
   function triggerVictory() {
     isWon = true;
+    window.GameReport?.end(true, hintsUsed ? `提示 ${hintsUsed}` : '');
     if (!currentMode()) preloadYokai(LEVELS[currentLevelIdx + 1]);
     clearBoardDraft(true);
     triggerHaptic([18, 35, 28]);
