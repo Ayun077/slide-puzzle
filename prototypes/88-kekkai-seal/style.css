@@ -6205,6 +6205,24 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
   0%, 100% { transform: rotate(23deg); }
   40% { transform: rotate(15deg); }
 }
+/* 按住逗貓棒：身體往後扯 */
+.home-cat.is-gripping .sumimaru-rig { transform-origin: 25% 96%; animation: sumiTug 0.26s ease-in-out infinite; }
+@keyframes sumiTug {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(-8deg) translateX(3%); }
+}
+/* 吃點心：前腳站著低頭，點心從靠嘴的那邊一口一口少掉 */
+.home-cat.is-eating .sumimaru-rig { transform-origin: 25% 96%; animation: sumiEat 0.375s ease-in-out infinite; }
+@keyframes sumiEat {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(-15deg); }
+}
+.cat-dish { position: absolute; bottom: 2px; height: auto; z-index: 13; pointer-events: none; clip-path: inset(0 0 0 var(--eaten, 0%)); }
+.cat-dish.is-nudged { transform-origin: 50% 90%; animation: dishNudge 0.6s ease-in-out; }
+@keyframes dishNudge {
+  30% { transform: translateX(5px) rotate(14deg); }
+  70% { transform: translateX(-2px) rotate(-6deg); }
+}
 /* 鑽暖桌：排在暖桌後面，被子裡的部分切掉（--kota-* 由 game.js 算） */
 .home-cat.is-kota { z-index: 1; }
 .home-cat.is-kota .sumimaru-rig { animation: none; clip-path: inset(-10% var(--kota-front, -10%) -4% var(--kota-back, -10%)); }
