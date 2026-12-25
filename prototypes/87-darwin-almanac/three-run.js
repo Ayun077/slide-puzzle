@@ -299,7 +299,8 @@ const Run = (function () {
   const headline = (n) => (n === 0 ? "六步都沒中" : n === 6 ? "六步全中" : `六步中了${"零一兩三四五"[n]}步`);
   const cardLabel = (d) => `${TAROT_DECK.find((c) => c.caseId === d.id).name}・${d.face === "upright" ? "正位" : "逆位"}`;
   const dots = (n) => [0, 1].map((i) => `<i class="${i < n ? "is-hit" : ""}"></i>`).join("");
-  const art = (d) => WoodcutArt.render(d.id, d.won ? "end" : "step2", { tall: true }) || "";
+  // 存檔只記結局標題，用標題找回是第幾種走法（找不到＝走到當年那條，第 0 種）
+  const art = (d) => WoodcutArt.ending(d.id, d.won, Math.max(0, NINE_CASES[d.id].endings.flat().findIndex((e) => e && e.title === d.title)));
   const place = (d) => NINE_CASES[d.id].place;
   const seal = () => `<b class="ed-seal ${total() < 4 ? "is-hollow" : ""}">${total() === 6 ? "全中" : total() === 0 ? "沒中" : `${"零一兩三四五"[total()]}步`}</b>`;
   function frontPage(day) {
