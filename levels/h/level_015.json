@@ -3,11 +3,11 @@
 	"height": 10,
 	"colors": 5,
 	"palette": [
-		"#e5484d",
-		"#3b7ddd",
-		"#8b5a3c",
-		"#f4f1ea",
-		"#a0a8b3"
+		"#e9513f",
+		"#4e89ff",
+		"#7d492f",
+		"#f0f4f8",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "coffee",

@@ -3,10 +3,10 @@
 	"height": 9,
 	"colors": 4,
 	"palette": [
-		"#f2994a",
-		"#f5c84c",
-		"#f4f1ea",
-		"#59617a"
+		"#ff8b14",
+		"#ffdb3b",
+		"#f0f4f8",
+		"#62606d"
 	],
 	"picture": {
 		"id": "fox",

@@ -3,11 +3,11 @@
 	"height": 8,
 	"colors": 5,
 	"palette": [
-		"#e5484d",
-		"#f5c84c",
-		"#3b7ddd",
-		"#8fd3f4",
-		"#8b5a3c"
+		"#e9513f",
+		"#ffdb3b",
+		"#4e89ff",
+		"#81d3ed",
+		"#7d492f"
 	],
 	"picture": {
 		"id": "wheel",

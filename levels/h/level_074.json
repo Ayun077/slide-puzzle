@@ -3,11 +3,11 @@
 	"height": 9,
 	"colors": 5,
 	"palette": [
-		"#e5484d",
-		"#f2994a",
-		"#f5c84c",
-		"#8b5a3c",
-		"#a0a8b3"
+		"#e9513f",
+		"#ff8b14",
+		"#ffdb3b",
+		"#7d492f",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "campfire",

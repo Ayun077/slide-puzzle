@@ -3,12 +3,12 @@
 	"height": 9,
 	"colors": 6,
 	"palette": [
-		"#e5484d",
-		"#f5c84c",
-		"#3fa34d",
-		"#8b5a3c",
-		"#ecd3a4",
-		"#59617a"
+		"#e9513f",
+		"#ffdb3b",
+		"#44a26a",
+		"#7d492f",
+		"#e9c8a4",
+		"#62606d"
 	],
 	"picture": {
 		"id": "hut",

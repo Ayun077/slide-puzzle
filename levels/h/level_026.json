@@ -3,11 +3,11 @@
 	"height": 10,
 	"colors": 5,
 	"palette": [
-		"#e5484d",
-		"#3fa34d",
-		"#8b5a3c",
-		"#ecd3a4",
-		"#59617a"
+		"#e9513f",
+		"#44a26a",
+		"#7d492f",
+		"#e9c8a4",
+		"#62606d"
 	],
 	"picture": {
 		"id": "hedgehog",

@@ -3,11 +3,11 @@
 	"height": 9,
 	"colors": 5,
 	"palette": [
-		"#e5484d",
-		"#f5c84c",
-		"#3b7ddd",
-		"#9b6bd6",
-		"#8b5a3c"
+		"#e9513f",
+		"#ffdb3b",
+		"#4e89ff",
+		"#8f65b6",
+		"#7d492f"
 	],
 	"picture": {
 		"id": "treasure",

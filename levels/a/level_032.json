@@ -3,10 +3,10 @@
 	"height": 8,
 	"colors": 4,
 	"palette": [
-		"#3fa34d",
+		"#44a26a",
 		"#f48fb1",
-		"#9b6bd6",
-		"#ecd3a4"
+		"#8f65b6",
+		"#e9c8a4"
 	],
 	"picture": {
 		"id": "snail",

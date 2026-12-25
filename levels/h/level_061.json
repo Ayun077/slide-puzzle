@@ -3,11 +3,11 @@
 	"height": 9,
 	"colors": 5,
 	"palette": [
-		"#f2994a",
-		"#f5c84c",
-		"#3b7ddd",
-		"#8fd3f4",
-		"#ecd3a4"
+		"#ff8b14",
+		"#ffdb3b",
+		"#4e89ff",
+		"#81d3ed",
+		"#e9c8a4"
 	],
 	"picture": {
 		"id": "duck",

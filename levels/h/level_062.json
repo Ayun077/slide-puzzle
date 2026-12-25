@@ -3,11 +3,11 @@
 	"height": 8,
 	"colors": 5,
 	"palette": [
-		"#e5484d",
-		"#3fa34d",
-		"#a6d96a",
-		"#f4f1ea",
-		"#59617a"
+		"#e9513f",
+		"#44a26a",
+		"#b5de90",
+		"#f0f4f8",
+		"#62606d"
 	],
 	"picture": {
 		"id": "frog",

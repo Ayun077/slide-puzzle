@@ -4,10 +4,10 @@
 	"height": 8,
 	"colors": 4,
 	"palette": [
-		"#f2994a",
-		"#f5c84c",
-		"#3b7ddd",
-		"#f4f1ea"
+		"#ff8b14",
+		"#ffdb3b",
+		"#4e89ff",
+		"#f0f4f8"
 	],
 	"picture": {
 		"id": "fish",

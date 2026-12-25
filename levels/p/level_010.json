@@ -4,11 +4,11 @@
 	"height": 9,
 	"colors": 5,
 	"palette": [
-		"#e5484d",
-		"#f5c84c",
-		"#3b7ddd",
-		"#8b5a3c",
-		"#a0a8b3"
+		"#e9513f",
+		"#ffdb3b",
+		"#4e89ff",
+		"#7d492f",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "hot_air_balloon",

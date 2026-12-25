@@ -3,10 +3,10 @@
 	"height": 9,
 	"colors": 4,
 	"palette": [
-		"#f2994a",
-		"#8fd3f4",
-		"#f4f1ea",
-		"#a0a8b3"
+		"#ff8b14",
+		"#81d3ed",
+		"#f0f4f8",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "swan",

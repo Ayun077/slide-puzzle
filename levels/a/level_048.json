@@ -3,10 +3,10 @@
 	"height": 9,
 	"colors": 4,
 	"palette": [
-		"#e5484d",
-		"#f5c84c",
-		"#3b7ddd",
-		"#f4f1ea"
+		"#e9513f",
+		"#ffdb3b",
+		"#4e89ff",
+		"#f0f4f8"
 	],
 	"picture": {
 		"id": "beachball",

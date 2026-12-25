@@ -3,11 +3,11 @@
 	"height": 9,
 	"colors": 5,
 	"palette": [
-		"#f2994a",
-		"#3b7ddd",
-		"#8b5a3c",
-		"#f4f1ea",
-		"#59617a"
+		"#ff8b14",
+		"#4e89ff",
+		"#7d492f",
+		"#f0f4f8",
+		"#62606d"
 	],
 	"picture": {
 		"id": "kingfisher",

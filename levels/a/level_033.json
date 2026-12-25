@@ -3,11 +3,11 @@
 	"height": 9,
 	"colors": 5,
 	"palette": [
-		"#f2994a",
-		"#f5c84c",
-		"#3fa34d",
-		"#8fd3f4",
-		"#a0a8b3"
+		"#ff8b14",
+		"#ffdb3b",
+		"#44a26a",
+		"#81d3ed",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "watering_can",

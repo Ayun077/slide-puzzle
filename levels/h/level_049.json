@@ -3,10 +3,10 @@
 	"height": 10,
 	"colors": 4,
 	"palette": [
-		"#3b7ddd",
-		"#8fd3f4",
-		"#59617a",
-		"#a0a8b3"
+		"#4e89ff",
+		"#81d3ed",
+		"#62606d",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "sunglasses",

@@ -3,11 +3,11 @@
 	"height": 9,
 	"colors": 5,
 	"palette": [
-		"#f5c84c",
-		"#3fa34d",
-		"#8fd3f4",
+		"#ffdb3b",
+		"#44a26a",
+		"#81d3ed",
 		"#f48fb1",
-		"#f4f1ea"
+		"#f0f4f8"
 	],
 	"picture": {
 		"id": "lotus",

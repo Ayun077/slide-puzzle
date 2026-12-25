@@ -3,9 +3,9 @@
 	"height": 9,
 	"colors": 3,
 	"palette": [
-		"#f5c84c",
-		"#3b7ddd",
-		"#8fd3f4"
+		"#ffdb3b",
+		"#4e89ff",
+		"#81d3ed"
 	],
 	"picture": {
 		"id": "shield",

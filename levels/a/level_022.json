@@ -3,10 +3,10 @@
 	"height": 9,
 	"colors": 4,
 	"palette": [
-		"#f5c84c",
-		"#3fa34d",
-		"#a6d96a",
-		"#8b5a3c"
+		"#ffdb3b",
+		"#44a26a",
+		"#b5de90",
+		"#7d492f"
 	],
 	"picture": {
 		"id": "leaf",

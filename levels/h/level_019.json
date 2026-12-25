@@ -3,12 +3,12 @@
 	"height": 10,
 	"colors": 6,
 	"palette": [
-		"#e5484d",
-		"#f5c84c",
-		"#3b7ddd",
-		"#f4f1ea",
-		"#59617a",
-		"#a0a8b3"
+		"#e9513f",
+		"#ffdb3b",
+		"#4e89ff",
+		"#f0f4f8",
+		"#62606d",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "lighthouse",

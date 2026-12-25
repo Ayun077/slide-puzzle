@@ -3,9 +3,9 @@
 	"height": 8,
 	"colors": 3,
 	"palette": [
-		"#f2994a",
+		"#ff8b14",
 		"#f48fb1",
-		"#f4f1ea"
+		"#f0f4f8"
 	],
 	"picture": {
 		"id": "ice_cream",

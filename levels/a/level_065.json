@@ -3,10 +3,10 @@
 	"height": 9,
 	"colors": 4,
 	"palette": [
-		"#3b7ddd",
-		"#8fd3f4",
-		"#9b6bd6",
-		"#a0a8b3"
+		"#4e89ff",
+		"#81d3ed",
+		"#8f65b6",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "dragonfly",

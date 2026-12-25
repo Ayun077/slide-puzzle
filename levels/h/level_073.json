@@ -3,12 +3,12 @@
 	"height": 8,
 	"colors": 6,
 	"palette": [
-		"#e5484d",
-		"#3fa34d",
-		"#8b5a3c",
-		"#f4f1ea",
-		"#59617a",
-		"#a0a8b3"
+		"#e9513f",
+		"#44a26a",
+		"#7d492f",
+		"#f0f4f8",
+		"#62606d",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "cairn",

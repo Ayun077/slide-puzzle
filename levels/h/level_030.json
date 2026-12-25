@@ -3,12 +3,12 @@
 	"height": 10,
 	"colors": 6,
 	"palette": [
-		"#e5484d",
-		"#f5c84c",
-		"#3fa34d",
-		"#8b5a3c",
-		"#59617a",
-		"#a0a8b3"
+		"#e9513f",
+		"#ffdb3b",
+		"#44a26a",
+		"#7d492f",
+		"#62606d",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "cabin",

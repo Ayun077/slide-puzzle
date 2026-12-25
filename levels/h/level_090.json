@@ -3,9 +3,9 @@
 	"height": 9,
 	"colors": 3,
 	"palette": [
-		"#f5c84c",
-		"#59617a",
-		"#a0a8b3"
+		"#ffdb3b",
+		"#62606d",
+		"#a3a0aa"
 	],
 	"picture": {
 		"id": "night_cloud",

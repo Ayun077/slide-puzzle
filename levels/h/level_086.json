@@ -3,9 +3,9 @@
 	"height": 9,
 	"colors": 3,
 	"palette": [
-		"#f5c84c",
-		"#9b6bd6",
-		"#59617a"
+		"#ffdb3b",
+		"#8f65b6",
+		"#62606d"
 	],
 	"picture": {
 		"id": "bat",
