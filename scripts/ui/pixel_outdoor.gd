@@ -703,7 +703,7 @@ func _theme_outside(theme: String) -> void:
 			PS.put(img, "pumpkin", int(w * 0.06), int(h * 0.96), false, INK)
 			PS.put(img, "pumpkin_lit", int(w * 0.14), int(h * 0.94), false, INK)
 			PS.put(img, "pumpkin_lit", int(w * 0.47), int(h * 0.78), false, INK)
-			PS.put(img, "boo_sign", int(w * 0.27), hz + int(h * 0.26), false, INK)
+			PS.put(img, "boo_sign", int(w * (0.4 if bool(o.get("road", false)) else 0.27)), hz + int(h * 0.26), false, INK)
 		"autumn":
 			var lc := [Color("#e0863a"), Color("#c9522f"), Color("#f2b45a")]
 			for k in 6:

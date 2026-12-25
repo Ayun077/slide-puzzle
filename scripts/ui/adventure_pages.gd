@@ -144,18 +144,6 @@ func show_endless() -> void:
 
 # ================= 季節祭典 =================
 
-func festival_entry() -> Control:
-	var f := Festivals.current(today())
-	if f.is_empty():
-		return null
-	var st := Festivals.state(SaveData.store, f)
-	var b := Ui.button(tr("%s 進行中・到 %s　章 %d") % [tr(String(f["name"])), String(f["end_date"]).substr(5).replace("-", "/"), int(st["tokens"])], Vector2(0, 64), Color(String(f["color"])))
-	b.add_theme_font_size_override("font_size", 24)
-	Ui.fit_button(b, 16)  # 西文祭典名很長：縮字，不能把主頁撐寬、把設定按鈕擠出畫面
-	b.pressed.connect(show_festival)
-	return b
-
-
 func show_festival() -> void:
 	_close()
 	if not Festivals.current(today()).is_empty():

@@ -54,7 +54,7 @@ static func paint(img: Image, door: Vector2i, ground: Color, snowy: bool, theme:
 	# 踏腳石：左右交替，越近越大
 	var s := 7.0
 	var k := 0
-	while s < 215.0:
+	while door.y + s < img.get_height() + 12:
 		var hw := half(s)
 		var rx := hw * 0.46
 		var ry := maxf(1.5, rx * 0.5)

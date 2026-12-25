@@ -1921,19 +1921,7 @@ func show_main() -> void:
 	# 2026-12-25 開發者選定滿版：營地不裝在木框裡，整個上半頁就是營地
 	var banner := _build_home_scene(col)
 	_sky_text(head, CabinView.late_night() or String(SaveData.store.data["shop"].get("theme", "")) in CabinView.NIGHT_THEMES)
-	var fe: Control = adventure.festival_entry()
-	if fe:
-		col.add_child(fe)
-	var extra_row := fe != null  # 上面多一列（祭典或新手禮包）時，最下面那張卡放不下就不放（會被導覽列蓋住）
 	var cleared := Unlocks.cleared_count(SaveData.store)
-	if fe == null and Release.IAP and cleared >= 10 and Products.can_buy(SaveData.store, "starter") and not bool(SaveData.store.data["shop"].get("no_ads", false)):
-		var deal := Ui.button(tr("新手禮包 50% OFF・含移除廣告"), Vector2(0, 56), Color("#e57a44"))
-		deal.add_theme_font_size_override("font_size", 22)
-		deal.pressed.connect(func() -> void:
-			StorePage.tab = "featured"
-			show_store())
-		col.add_child(deal)
-		extra_row = true
 	# 2026-11-26 主頁改版：原本 13 個入口一樣大、沒有主次 →
 	# ① 主線關卡是最大的主角（整排大卡，按下去直接開始下一關）② 每日挑戰、小木屋並排 ③ 其他功能縮成一排小圖示，
 	# 無限模式、森林探險、背包・市集、我的紀錄收進「更多玩法」④ 還沒解鎖的入口不顯示，只提示下一個
@@ -1941,58 +1929,14 @@ func show_main() -> void:
 	if SaveData.enabled:
 		_plan_unlock_guide()
 	var n := LevelLib.count("a")
-	var card := HomeStyle.col(th, "card")
-	var edge := HomeStyle.col(th, "edge")
 	if Unlocks.is_open(SaveData.store, "cabin"):
 		# 營地紅點：營地剛解鎖、或有沒讀的信（人物剛解鎖的紅點亮在營地裡的「人物」按鈕；新唱片亮在上方音樂盒）
 		# （2026-12-02 開發者：「左上角的紅點消不掉」— 原本新唱片、人物也算在這顆，營地裡卻找不到地方消）
 		if not _guide_dot(banner, "cabin") and bool(badges["cabin"]):
 			_add_badge(banner)
-	col.add_child(_hero_card(n))
-	# 2026-11-27 開發者：「很多按鈕都放到更多玩法去了」→ 不另開一頁；每日挑戰、無限模式、探險留在主頁，縮成一排小格
-	var modes := HBoxContainer.new()
-	modes.add_theme_constant_override("separation", 10)
-	if Unlocks.is_open(SaveData.store, "daily"):
-		var today := Dates.today_utc()
-		var rec := SaveData.store.daily_record(today)
-		var dc := _mode_chip(tr("每日挑戰　✓") if not rec.is_empty() else tr("每日挑戰"), tr(String(Daily.rule_of(today)["name"])), "calendar", show_daily, card, edge)
-		var cal: Control = dc.get_child(0).get_child(0)  # 日曆圖示寫上今天日期
-		cal.text = str(int(today.substr(8)))
-		cal.sub = tr("%d 月" % int(today.substr(5, 2)))
-		_guide_dot(dc, "daily")
-		modes.add_child(dc)
-	# 2026-12-01 精簡表：無限模式、森林探險收成一個「冒險」入口（兩個都是主線以外再多玩一點，玩家分不出差別）
-	if Unlocks.is_open(SaveData.store, "endless") or Unlocks.is_open(SaveData.store, "expedition"):
-		var cc := _mode_chip(tr("冒險"), tr("無限・探險"), "tower", show_challenges, card, edge)
-		if not _guide_dot(cc, "endless"):
-			_guide_dot(cc, "expedition")
-		modes.add_child(cc)
-	# 2026-12-17：底部改成固定的導覽列（主頁／營地／小木屋／收藏／商店），通行證和背包搬到這一排
-	for sp: Array in [
-		["pass", tr("通行證"), tr("等級 %d / %d") % [SeasonPass.level(SaveData.store), SeasonPass.TIERS], "star", forest.show_pass, bool(badges["pass"])],
-		["bag", tr("背包"), tr("市集") if Unlocks.is_open(SaveData.store, "market") else "", "bag", adventure.show_bag, false],
-	]:
-		if not Unlocks.is_open(SaveData.store, String(sp[0])):
-			continue
-		var pb := _mode_chip(sp[1], sp[2], sp[3], sp[4], card, edge)
-		if not _guide_dot(pb, String(sp[0])) and bool(sp[5]):
-			_add_badge(pb)
-		modes.add_child(pb)
-	if modes.get_child_count() > 0:
-		col.add_child(modes)
-	# 2026-12-08 開發者：「新玩家主頁下半 55% 全空」→ 中段放一張卡：還有沒開的功能就是「下一個目標」（圖示、還差幾關、
-	# 進度條、那個功能是什麼）；都開了就放今天訪客要什麼，點了進「今日委託」
-	var nx := Unlocks.next_locked(SaveData.store)
-	if extra_row and modes.get_child_count() > 0:  # 新玩家還沒有那排小格，放得下，照放
-		pass
-	elif not nx.is_empty():
-		col.add_child(_home_goal_card(nx, cleared))
-	elif Unlocks.is_open(SaveData.store, "cabin") and not bool(Visitors.state(SaveData.store, SaveData.today())["claimed"]):
-		col.add_child(_home_request_card())
-	if HomeGround.look != "":  # 下半部場景版提案（2026-12-25，預設關）
-		HomeGround.new(self).build(col, _home_scene, badges, n)
+	# 2026-12-25 開發者選定：下半頁也是營地，木牌（主線）和地上的東西（每日、冒險、通行證、背包、祭典）都在 home_ground.gd
+	HomeGround.new(self).build(_home_scene, badges, n)
 	_show_tabs("home")
-	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
 	# 2026-11-28 開發者：「希望在遊戲開始前就命好名了」→ 第一次開遊戲先取名字（舊玩家沒取過的也問一次）
 	# 2026-12-04：取名字延到過完第 1 關回主頁再問（第一次打開就先跳輸入框，玩家還沒玩就被擋；過關後「排行榜上的名字」才有意義）
 	var ask_name: bool = SaveData.enabled and cleared >= 1 and Leaderboard.level_online() and not "name_ask" in SaveData.store.data["seen_intro"] and String(SaveData.store.data.get("nickname", "")) == ""
@@ -2042,15 +1986,6 @@ func _build_home_scene(col: VBoxContainer) -> Control:
 	move_child(_home_scene, _margin.get_index())
 	_home_scene.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_home_scene.offset_bottom = h
-	for e: Array in [[0.0, 12.0, PixelUi.WOOD], [0.0, 4.0, PixelUi.WOOD_DARK], [12.0, 16.0, PixelUi.WOOD_DARK]]:  # 下緣一條木板，跟底部導覽列同一種
-		var plank := ColorRect.new()
-		plank.color = e[2]
-		plank.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var holder: Control = _home_scene.get_child(0)
-		holder.add_child(plank)
-		plank.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		plank.offset_top = float(e[0]) - 16.0
-		plank.offset_bottom = float(e[1]) - 16.0
 	for c: Control in [_margin, _content, col]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var gap := Control.new()
@@ -2330,61 +2265,6 @@ func show_help() -> void:
 
 
 ## 主線關卡大卡（2026-11-26）：主頁最顯眼的入口，整張按下去直接開始下一關；右邊小按鈕進地圖選關
-const HERO_BG := Color("#ffd98a")
-
-
-func _hero_card(n: int) -> Control:
-	var next := 0
-	for i in range(1, n + 1):
-		if not SaveData.is_cleared("a", i):
-			next = i
-			break
-	# 2026-12-01 開發者：「把地圖入口跟主線關卡入口合併」→ 整張卡點下去開大陸地圖，右邊「開始」直接玩下一關
-	var go := func() -> void:
-		_map_mode = "a"
-		_map_region = -1  # 2026-12-01 開發者：點主線關卡先到大陸地圖
-		show_map("a")
-	var btn := _half_card(HERO_BG, Ui.ACCENT, go)
-	btn.custom_minimum_size = Vector2(0, 190)  # 滿版營地下面要放得下最下面那張卡（2026-12-25）
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row: HBoxContainer = btn.get_child(0)
-	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
-	ic.kind = "blocks"
-	ic.custom_minimum_size = Vector2(104, 104)
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(ic)
-	var cleared := Unlocks.cleared_count(SaveData.store)
-	var ws := WinStreak.count(SaveData.store)
-	var sub_txt := "%s　%s" % [tr("%d / %d 關") % [cleared, n], tr("看地圖 ›")]
-	if ws >= 2:
-		sub_txt = "%s・%s　%s" % [tr("%d / %d 關") % [cleared, n], tr("連續過 %d 關") % ws, tr("看地圖 ›")]
-	var region := tr(String(Themes.info(Themes.of_level(next))["name"])) if next > 0 else tr("主線關卡")
-	_half_text(row, [
-		[region, 24, Ui.TEXT.lerp(Ui.ACCENT, 0.5)],
-		[tr("第 %d 關") % next if next > 0 else Ui.short("全部過關！"), 44, Ui.TEXT],
-		[sub_txt, 20, Ui.DIM],
-	])
-	# 「開始」膠囊：直接玩下一關（卡片其他地方是開地圖）
-	var pill := Button.new()
-	pill.focus_mode = Control.FOCUS_NONE
-	var ps := Ui.card_style(Ui.ACCENT, 16)
-	ps.content_margin_left = 20
-	ps.content_margin_right = 20
-	ps.content_margin_top = 14
-	ps.content_margin_bottom = 14
-	for st in ["normal", "hover", "pressed"]:
-		pill.add_theme_stylebox_override(st, ps)
-	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pill.text = (tr("開始") if cleared == 0 else tr("繼續")) if next > 0 else Ui.short("地圖")  # 2026-12-01：主頁最主要的一顆按鈕
-	pill.add_theme_font_size_override("font_size", 34)
-	pill.add_theme_color_override("font_color", Color.WHITE)
-	pill.add_theme_color_override("font_hover_color", Color.WHITE)
-	pill.add_theme_color_override("font_pressed_color", Color.WHITE)
-	pill.pressed.connect(_start.bind("a", next) if next > 0 else go)
-	Ui._add_press_feel(pill)
-	row.add_child(pill)
-	return btn
 
 
 ## 小木屋卡片（半寬，2026-11-26）：左邊小屋圖示，右邊家具數
@@ -2461,79 +2341,6 @@ func _dock_btn(title: String, icon: String, cb: Callable, bg: Color, edge: Color
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(l)
 	b.add_child(v)
-	return b
-
-
-## 主頁中段「下一個目標」卡（2026-12-08）：nx = [功能, 要過幾關]
-func _home_goal_card(nx: Array, cleared: int) -> Control:
-	var feat := String(nx[0])
-	var need := int(nx[1])
-	var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
-	ic.kind = String(spec[0])
-	if ic.kind == "star":
-		ic.color = Color("#f5c84c")
-	ic.custom_minimum_size = Vector2(64, 64)
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(ic)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 6)
-	var hint := Ui.label(tr("再過 %d 關解鎖「%s」") % [need - cleared, tr(String(Unlocks.NAMES.get(feat, feat)))], 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(hint)
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 14)
-	bar.max_value = need
-	bar.value = cleared
-	v.add_child(bar)
-	row.add_child(v)
-	return load("res://scripts/ui/page_deco.gd").paper(row)
-
-
-## 主頁中段「今日委託」卡（2026-12-08）：功能都開了之後，這格放今天訪客要什麼
-func _home_request_card() -> Control:
-	var st = SaveData.store
-	var t: Dictionary = Visitors.today(st, SaveData.today())
-	var b := Ui.button("", Vector2(0, 84), Ui.PANEL)
-	b.pressed.connect(forest.show_visitor)
-	var row := HBoxContainer.new()
-	row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 14
-	row.offset_right = -14
-	row.add_theme_constant_override("separation", 12)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
-	cv.kind = String(t["visitor"])
-	cv.custom_minimum_size = Vector2(96, 78)
-	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(cv)
-	var ready: bool = Visitors.can_deliver(st, SaveData.today()) or bool(Visitors.state(st, SaveData.today())["done"])
-	var sl := Ui.label(tr("今日委託") + "　" + (tr("東西夠了，可以交給牠") if ready else forest.task_text(t)), 22, Ui.GOOD if ready else Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sl.clip_text = true
-	sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(sl)
-	b.add_child(row)
-	return b
-
-
-## 主頁玩法小格（2026-12-01）：上面圖示、中間名稱、下面一行狀態（今日規則、本週玩法、最高層）
-func _mode_chip(title: String, sub: String, icon: String, cb: Callable, bg: Color, edge: Color) -> Button:
-	var b := _dock_btn(title, icon, cb, bg, edge)
-	b.custom_minimum_size = Vector2(0, 156)
-	var v: VBoxContainer = b.get_child(0)
-	v.add_theme_constant_override("separation", 0)  # 一排四格時外文會折成兩行，圖示小一點才放得下
-	(v.get_child(0) as Control).custom_minimum_size = Vector2(44, 44)
-	(v.get_child(1) as Label).add_theme_font_size_override("font_size", 22)
-	var s := Ui.label(sub, 17, Ui.DIM)
-	Ui.fit_clip(s, 12)
-	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(s)
 	return b
 
 
