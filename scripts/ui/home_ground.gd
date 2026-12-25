@@ -69,7 +69,7 @@ func _items(badges: Dictionary) -> Array:
 			nm = "Festival"
 		out.append(["lantern", nm, m.adventure.show_festival, false, "festival"])
 	if Unlocks.is_open(st, "daily"):
-		out.append(["day", TranslationServer.translate("每日挑戰"), m.show_daily, false, "daily"])
+		out.append(["day", Ui.short("每日挑戰"), m.show_daily, false, "daily"])
 	if Unlocks.is_open(st, "endless") or Unlocks.is_open(st, "expedition"):
 		out.append(["flag", TranslationServer.translate("冒險"), m.show_challenges, false, "expedition"])
 	if Unlocks.is_open(st, "pass"):
@@ -85,7 +85,7 @@ const PLACES := {
 	1: [[26, 114, 38]],
 	2: [[26, 114, 38], [138, 114, 40]],
 	3: [[26, 114, 38], [120, 110, 30], [156, 116, 40]],
-	4: [[15, 116, 30], [43, 109, 24], [120, 110, 30], [158, 116, 40]],
+	4: [[15, 116, 30], [43, 109, 27], [120, 110, 30], [158, 116, 40]],
 }
 
 
