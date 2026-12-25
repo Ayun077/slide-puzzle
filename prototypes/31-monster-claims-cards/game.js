@@ -1118,7 +1118,7 @@ function officeRunEnd(kind, isNew) {
   state.officeGiven = { xp: Math.max(award.xp, given.xp), cash: Math.max(award.cash, given.cash) };
   o.cash += dc;
   const ups = dx ? gainXp(dx) : [];
-  let html = '', line = '';
+  let html = '', btn = '', line = '';
   if (dx || dc) {
     const r = careerRank();
     const next = OFFICE.CAREER[r + 1];
@@ -1126,7 +1126,7 @@ function officeRunEnd(kind, isNew) {
     line = `<div class="np-office">${T('人事室：年資 +{0}、年終獎金 +{1}（{2}）', dx, dc, prog)}</div>`;
   }
   if (dc > 0 && !state.officeDoubled && !state.daily && PLATFORM.canAd()) {
-    html += `<button type="button" id="dblBonusBtn" class="btn dbl-bonus" data-amt="${dc}">${esc(PLATFORM.adLabel(T('年終獎金領雙倍 +{0}', dc)))}</button>`;
+    btn = `<button type="button" id="dblBonusBtn" class="btn dbl-bonus" data-amt="${dc}">${esc(PLATFORM.adLabel(T('年終獎金領雙倍 +{0}', dc)))}</button>`;
   }
   html += rankUpHtml(ups);
   const m = todayMail();
@@ -1136,7 +1136,7 @@ function officeRunEnd(kind, isNew) {
     html += `<div class="np-unlock">${T('魔王來函「{0}」達成！回到海報的人事檔案室領取。', m.letter.task)}</div>`;
   }
   saveOffice();
-  return { html, line, cash: dc };
+  return { html, btn, line, cash: dc };
 }
 
 // 辦公桌布置：每類第一件是預設；豪華版限定的跟著豪華包走
@@ -1411,7 +1411,7 @@ function leaveNext(kind) {
   if (!x) return '';
   loadOffice().next = kind;
   saveOffice();
-  return `<div class="end-hook end-next">${portrait(x.who, x.mood)}<p><small>${T('下一局第一週')}</small><b>${x.head}</b>${nextNews(kind).body}</p></div>`;
+  return `<div class="end-hook end-next">${portrait(x.who, x.mood)}<p><small>${T('下一局第一週')}</small><b>${x.head}</b></p></div>`;
 }
 function leaveHook() {
   const o = loadOffice(), last = o.hookLast || { s: 1 };
@@ -1420,7 +1420,7 @@ function leaveHook() {
   if (!h) return '';
   o.hook = { who: h.who, s: h.s, label: h.label, lang: LANG };
   saveOffice();
-  return `<div class="end-hook">${portrait(h.who, h.s < 0 ? 'angry' : 'happy')}<p><b>${h.s < 0 ? T('{0}還在生氣。', WHO[h.who].name) : T('{0}記得你幫過牠。', WHO[h.who].name)}</b>${T('下次上班，牠第一個來找你。')}</p></div>`;
+  return `<div class="end-hook">${portrait(h.who, h.s < 0 ? 'angry' : 'happy')}<p><b>${h.s < 0 ? T('{0}還在生氣。', WHO[h.who].name) : T('{0}記得你幫過牠。', WHO[h.who].name)}</b>${T('下次第一個來找你。')}</p></div>`;
 }
 function hookCard(item) {
   const h = HELP[item.who], nm = WHO[item.who].name, base = { whoKey: item.who, noVerify: true };
@@ -2046,7 +2046,6 @@ function startWeek() {
   $('wkKicker').textContent = n.kicker;
   $('weekTitle').textContent = n.head;
   $('wkPhoto').innerHTML = newsPhoto(n.pics, n.bg, n.snow, n.props);
-  $('wkCaption').textContent = n.cap;
   const phaseHtml = state.endless
     ? `<p class="warn"><b>${T('【無盡模式・第 {0} 週】', state.week)}</b>${T('藍章和抓詐保都讓勇者 −1。')}</p>`
     : (state.week === WEEKS
@@ -2055,11 +2054,14 @@ function startWeek() {
   const bonus = 2 + mod('directiveBonus') + (hasRelic('knife') ? 2 : 0);
   const fc = forecastClauses();
   const fcHtml = (state.week > 1 && fc.length) ? `<p><b>${T('本週理賠風向：')}</b>${fc.join('、')}</p>` : '';
-  $('weekBody').innerHTML = `${dirOnly(state.lastWeekNote)}<p class="np-lead">${n.body}</p>${dirOnly(phaseHtml)}${fcHtml}
+  $('weekBody').innerHTML = `<p class="np-lead">${n.body}</p>${dirOnly(phaseHtml)}
     <div class="np-box directive"><b>${gateOn() ? T('這週不收修城費，錢拿去加固城門') : T('週五要交 {0}G 修城費', weekQuota())}</b></div>`;
 
   setupWeekClauseOffer();
   renderClausePicker();
+  // 打開只看頭條、影響、修城費和要不要學條款；其餘收進「看全文」
+  $('wkRest').innerHTML = `<p>${n.cap}</p>${dirOnly(state.lastWeekNote)}${fcHtml}<p class="np-tag">${T('魔物看的報紙・勇者不准看')}</p>`;
+  $('weekMore').open = false;
   $('weekModal').classList.remove('hidden');
   $('weekModal').scrollTop = 0;
   setMusic('paper');
@@ -2085,24 +2087,24 @@ function renderClausePicker() {
   const box = $('clausePicker');
   if (!state.weekOffer) { box.innerHTML = ''; return; }
   if (state.weekOffer.free) {
-    box.innerHTML = `<p><b>${T('職前法規講習')}</b> <small>${T('（免費預習 1 條條款，遇漏洞可蓋藍章）')}</small></p>`;
+    box.innerHTML = `<p><b>${T('免費學 1 條，蓋藍章用')}</b></p>`;
     state.weekOffer.picks.forEach(k => {
       const b = document.createElement('button');
       b.className = `clause-btn${state.weekPickedClause === k ? ' on' : ''}`;
-      b.innerHTML = `<b>${CLAUSES[k].name}</b><span>${CLAUSES[k].desc}</span>`;
+      b.innerHTML = `<b>${CLAUSES[k].name}</b>${state.weekPickedClause === k ? `<span>${CLAUSES[k].desc}</span>` : ''}`; // 只有選到的那條寫說明
       b.addEventListener('click', () => { state.weekPickedClause = k; SFX.tick(); renderClausePicker(); });
       box.appendChild(b);
     });
   } else {
     const k = state.weekOffer.picks[0];
-    box.innerHTML = `<p><b>${T('法務部進修（選修）')}</b> <small>${T('（花費現金 1 提前學會，或略過）')}</small></p>`;
+    box.innerHTML = `<p><b>${T('法務部進修（選修）')}</b></p>`;
     [
       { k, name: dirOnly(T('進修「{0}」（現金 −1）', CLAUSES[k].name)), desc: CLAUSES[k].desc },
       { k: null, name: T('專心上班，暫不進修'), desc: '' }
     ].forEach(o => {
       const b = document.createElement('button');
       b.className = `clause-btn${state.weekPickedClause === o.k ? ' on' : ''}`;
-      b.innerHTML = `<b>${o.name}</b>${o.desc ? `<span>${o.desc}</span>` : ''}`;
+      b.innerHTML = `<b>${o.name}</b>${o.desc && state.weekPickedClause === o.k ? `<span>${o.desc}</span>` : ''}`;
       b.addEventListener('click', () => { state.weekPickedClause = o.k; SFX.tick(); renderClausePicker(); });
       box.appendChild(b);
     });
@@ -3805,11 +3807,20 @@ function ending(kind, sub) {
     + tile(T('考績'), state.grade.replace(/\s*[（(].*$/, ''), fired ? 'bad' : 'good')
     + tile(T('年終獎金'), `+${officeNote.cash}`);
   const chap = storyNext();
-  $('endExtra').innerHTML = `${unlockNote}${officeNote.html}${chap ? `<div class="np-unlock">${T('主線第 {0} 章解鎖：{1}', chap, T(STORY.chapters[chap - 1].title))}</div>` : ''}`;
+  // 打開只看結果、一句後續、來找你的那位；成績和解鎖收進「詳細成績」，有解鎖就在標題寫幾件
+  $('endExtra').innerHTML = officeNote.btn;
+  $('endUnlocks').innerHTML = `${unlockNote}${officeNote.html}${chap ? `<div class="np-unlock">${T('主線第 {0} 章解鎖：{1}', chap, T(STORY.chapters[chap - 1].title))}</div>` : ''}`;
   if (state.termDone) {
-    $('endExtra').insertAdjacentHTML('afterbegin', `<div class="np-unlock">${T('做完第 {0} 任', state.term)}</div>`);
+    $('endUnlocks').insertAdjacentHTML('afterbegin', `<div class="np-unlock">${T('做完第 {0} 任', state.term)}</div>`);
   }
-  if (!state.daily) $('endExtra').insertAdjacentHTML('afterbegin', leaveNext(kind) + leaveHook());
+  const news = $('endUnlocks').children.length;
+  $('endNew').textContent = news ? T('新消息 {0}', news) : '';
+  $('endNew').classList.toggle('hidden', !news);
+  if (!state.daily) {
+    $('endExtra').insertAdjacentHTML('afterbegin', leaveNext(kind) + leaveHook());
+    const nx = nextNews(kind);
+    if (nx) $('endUnlocks').insertAdjacentHTML('beforeend', `<div class="np-unlock end-fx">${T('下一局第一週')}：${nx.body}</div>`);
+  }
   $('againBtn').textContent = chap ? T('看主線第 {0} 章', chap) : state.termDone ? T('續約第 {0} 任', termLog().n) : T('再上一次班');
   $('npStats').innerHTML = `<div>${sub}</div>
     <div>${METER_NAME.g} <b>${g}</b>・${METER_NAME.c} <b>${c}</b>・${METER_NAME.t} <b>${t}</b></div>
@@ -4733,6 +4744,8 @@ $('weekGoBtn').addEventListener('click', () => {
   beginWeek();
 });
 $('againBtn').addEventListener('click', () => playStory(() => { initGame(); renderIntro(); $('introModal').classList.remove('hidden'); }));
+// 點開細節時照片讓位（見 comic.css 的 .more-open）
+['weekMore', 'endMore'].forEach(id => $(id).addEventListener('toggle', e => e.target.closest('.newspaper').classList.toggle('more-open', e.target.open)));
 renderGallery();
 
 if (new URLSearchParams(location.search).has('debug')) {
