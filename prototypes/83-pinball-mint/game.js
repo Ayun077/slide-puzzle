@@ -19255,6 +19255,21 @@
   // 字條上只寫「拿到什麼、付出什麼」，錢、帳單、次數都直接算成這一局的實際數字。
   // 事件是在新一波開始後才跳出來的，所以一律寫「這一波」，不寫「下波」。
   // 結果有隨機成分的事件，apply 要回傳 { title?, label, big }，會留在字條上給玩家看完才往下走。
+  // 突發事件的圖：真的是那個人來找你才放立繪（字串），其他畫事件裡的東西（story-art.js 的編號）。
+  // 不要放那一區的老闆：標題寫打鐵師傅、臉卻是社長，會看不懂（2026-12-26 使用者指定改掉）
+  const EVENT_ART = {
+    pawn_relic: 'pt5', coin_guess: 'pt2', dice_gamble: 'pt2',
+    early_close: 50, shop_cat: 51, bulk_sale: 52, part_melt: 53, mikoshi: 54, apprentice_pin: 55, smith_gamble: 56,
+    spare_part_loan: 57, fever_night: 58, mystery_box: 59, master_tune: 60, tulip_festival: 61, mystery_marble: 62, blackout_neon: 63
+  };
+  function paintEventArt(id) {
+    if (!eventFace || !window.drawStoryPortrait) return;
+    const art = EVENT_ART[id];
+    if (typeof art === 'string') { window.drawStoryPortrait(eventFace, art); return; }
+    window.drawStoryPortrait(eventFace, ''); // 清掉，也取消還在背景畫的上一個人
+    const cv = document.createElement('canvas');
+    if (window.drawStoryScene && window.drawStoryScene(cv, art, save.settings.lang, '', { top: 30, h: 900 })) eventFace.getContext('2d').drawImage(cv, 0, 0, eventFace.width, eventFace.height);
+  }
   function openParlorEvent(onDone) {
     const cut = rate => `−$${Math.round(run.cash * rate).toLocaleString()}`;
     const modPeg = p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank';
@@ -19554,7 +19569,7 @@
     eventDeclineBtn.classList.remove('hidden');
     side(eventGet, ev.getHead || L('拿到', 'もらう', 'You get'), ev.get);
     side(eventCost, ev.costHead || L('付出', '代わりに', 'You pay'), ev.cost);
-    if (eventFace && window.drawStoryPortrait) window.drawStoryPortrait(eventFace, `sp${Math.min(9, run.stage.ch || 0)}`);
+    paintEventArt(ev.id);
     setWood(eventModal);
     eventModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     eventAcceptBtn.textContent = ev.accept;
@@ -24025,7 +24040,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
