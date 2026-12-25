@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>解牌桌面比較</title>
+<meta name="claude:search" content="達爾文牌冊的解牌桌面比較頁。翻開三張塔羅牌，從三個人裡選出牌在說誰，上方可切換三種桌面排法。木刻版畫風，米、黑、紅三色。" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<base href="../" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css?v=70" />
+<style>
+/* 切換列占掉原本頂端列的高度，桌面大小跟遊戲裡一樣 */
+#kinds { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); height: 44px; }
+#kinds button { padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: #c9bda3; font: 700 15px var(--serif); cursor: pointer; }
+#kinds button[aria-pressed="true"] { border-color: #c0402c; color: #ede1c6; }
+
+/* ---- A、B 共用：一張印著畫的紙，字印在畫的下緣 ---- */
+:is(.desk-a, .desk-b) .rd-person { display: flex; flex-direction: column; gap: 0; padding: 0; border: 4px solid var(--wc-paper); border-radius: 2px; text-align: center; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #6f6248, 7px 8px 0 rgba(5, 3, 1, 0.72); }
+:is(.desk-a, .desk-b) .rd-art { flex: 1; width: 100%; min-height: 0; border: 1.5px solid #1b140e; }
+:is(.desk-a, .desk-b) .rd-art svg { transform: none; }
+:is(.desk-a, .desk-b) .rd-person > span:last-child { flex: none; padding: 5px 4px 2px; font-size: 15.5px; line-height: 1.35; }
+
+/* ---- A：三張大版畫一左一右錯開，占滿下半張桌子 ---- */
+.desk-a .rd-people { grid-template-rows: repeat(3, minmax(0, 1fr)); align-content: stretch; gap: 11px; padding-bottom: 8px; }
+.desk-a .rd-person { width: 80%; }
+.desk-a .rd-person:nth-child(2) { justify-self: end; }
+
+/* ---- B：拿起一張看，另外兩張放在旁邊 ---- */
+.desk-b .rd-people { grid-template: minmax(0, 2.5fr) minmax(0, 1fr) / 1fr 1fr; align-content: stretch; gap: 14px; padding-bottom: 8px; }
+.desk-b .rd-person.is-front { grid-area: 1 / 1 / 2 / 3; }
+.desk-b .rd-person.is-front > span:last-child { padding: 7px 4px 4px; font-size: 18px; }
+.desk-b .rd-person:not(.is-front) > span:last-child { display: none; }
+.desk-b .rd-person.is-front { animation: lift 0.22s ease-out; }
+@keyframes lift { from { transform: translateY(14px) scale(0.96); } }
+.desk-b #pick { flex: none; }
+#pick:disabled { visibility: hidden; }
+/* 矮手機：問句收成一行、牌小一點，讓出來的高度給畫，人頭才不會被裁掉 */
+@media (max-height: 700px) {
+  :is(.desk-a, .desk-b) .rd-ask small { display: inline; margin-left: 10px; font-size: 14px; }
+  #readingView:is(.desk-a, .desk-b) .rd-cards:not(.is-solved) .rd-flip { width: min(92%, 12.6dvh); }
+  #readingView:is(.desk-a, .desk-b) { gap: 5px; }
+  .desk-a .rd-people { gap: 9px; }
+  .desk-a .rd-person { width: 64%; }
+  :is(.desk-a, .desk-b) .rd-person > span:last-child { padding: 2px 0 0; font-size: 14.5px; }
+  .desk-b .rd-people { gap: 11px; }
+  .desk-b .rd-person.is-front > span:last-child { padding: 3px 0 1px; font-size: 16px; }
+  #pick { height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .desk-b .rd-person.is-front { animation: none; } }
+</style>
+</head>
+<body>
+<div class="dossier-shell">
+  <nav id="kinds"><button type="button" data-k="now">現在</button><button type="button" data-k="a">A 三張大畫</button><button type="button" data-k="b">B 拿起一張</button></nav>
+  <section class="view-section" id="readingView"></section>
+</div>
+<script>
+// 紀錄只放在記憶體，不碰玩家存檔
+{ const m = {}; Object.defineProperty(window, "localStorage", { value: { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } } }); }
+</script>
+<script src="./cases.js?v=14"></script>
+<script src="./cases-major-ext.js?v=14"></script>
+<script src="./cases-wands.js?v=19"></script>
+<script src="./cases-cups.js?v=15"></script>
+<script src="./cases-swords.js?v=20"></script>
+<script src="./cases-pentacles.js?v=18"></script>
+<script src="./cases-history.js?v=3"></script>
+<script src="./deck.js?v=3"></script>
+<script src="./tarot-art.js?v=15"></script>
+<script src="./woodcut.js?v=15"></script>
+<script src="./woodcut-cups.js?v=17"></script>
+<script src="./woodcut-swords.js?v=17"></script>
+<script src="./woodcut-wands.js?v=12"></script>
+<script src="./woodcut-pentacles.js?v=3"></script>
+<script src="./woodcut-history.js?v=6"></script>
+<script src="./woodcut-major.js?v=16"></script>
+<script src="./i18n.js?v=44"></script>
+<script>
+// 直接跑遊戲的解牌程式（daily.js），其他部分用空的代替
+const state = { nineBest: {}, desk: "reading" };
+const SoundFX = { playCardFlip() {}, playClick() {}, playStamp() {} };
+const Run = { circle() {}, learn: () => false, newcomer: () => false, seasoned: () => false, doneToday: () => false, begin() {}, open() {} };
+const switchView = () => {};
+const startCase = () => Reading.next();
+function getSuitCards(suitKey) {
+  return TAROT_DECK.filter((c) => c.suit === suitKey);
+}
+</script>
+<script src="./daily.js?v=22"></script>
+<script>
+{
+  const view = document.getElementById("readingView");
+  const nav = document.getElementById("kinds");
+  let kind = "a", front = 0, sure = false;
+  // B 才需要：放大哪一張，下面一張票根確定
+  function dress() {
+    const people = [...view.querySelectorAll(".rd-person")];
+    document.getElementById("pick")?.remove();
+    people.forEach((p, i) => p.classList.toggle("is-front", kind === "b" && i === front));
+    if (kind !== "b" || !people.length) return;
+    view.querySelector(".rd-people").insertAdjacentHTML("afterend", `<button type="button" class="ticket" id="pick" ${people[0].disabled ? "disabled" : ""}><span>就是他</span><i>→</i></button>`);
+  }
+  function show(k) {
+    kind = k;
+    view.classList.toggle("desk-a", k === "a");
+    view.classList.toggle("desk-b", k === "b");
+    nav.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k));
+    dress();
+  }
+  nav.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.k); });
+  view.addEventListener("click", (e) => {
+    const p = e.target.closest(".rd-person"), ok = e.target.closest("#pick");
+    if (kind === "b" && !sure && p) { e.stopPropagation(); front = [...p.parentNode.children].indexOf(p); dress(); }
+    if (ok) { e.stopPropagation(); sure = true; view.querySelector(".is-front").click(); sure = false; }
+  }, true);
+  view.addEventListener("click", (e) => { if (e.target.closest(".rd-card, [data-act]")) dress(); });
+  new MutationObserver((list) => { if (list.some((m) => [...m.addedNodes].some((n) => n.classList?.contains("rd-cards")))) { front = 0; dress(); } }).observe(view, { childList: true });
+  Reading.enter();
+  show("a");
+}
+</script>
+</body>
+</html>
