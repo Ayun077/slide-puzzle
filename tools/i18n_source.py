@@ -1893,6 +1893,7 @@ T = {
     "這支手機上的關卡進度、金幣與收藏不受影響。刪除後會自動關閉上傳。": ("Your level progress, coins and collection on this device are kept. Uploading will be switched off.", "この端末のステージ進行、コイン、コレクションはそのまま残ります。削除後は送信が自動でオフになります。", "Tu progreso, monedas y colección en este dispositivo se conservan. La subida se desactivará."),
     "刪除中……": ("Deleting…", "削除中…", "Borrando…"),
     "線上紀錄已刪除": ("Online records deleted", "オンライン記録を削除しました", "Datos en línea borrados"),
+    "手機空間不足，進度沒有存到": ("Not enough phone storage. Progress was not saved.", "空き容量が足りず、セーブできませんでした", "Falta espacio en el móvil. No se guardó el progreso."),
     "連不上伺服器，請稍後再試": ("Can't reach the server. Please try again later.", "サーバーにつながりません。しばらくしてからお試しください。", "No se puede conectar al servidor. Inténtalo más tarde."),
     "伺服器暫時無法刪除，請稍後再試": ("The server can't delete right now. Please try again later.", "現在サーバーで削除できません。しばらくしてからお試しください。", "El servidor no puede borrar ahora. Inténtalo más tarde."),
     "廣告隱私選項": ("Ad privacy options", "広告のプライバシー設定", "Opciones de privacidad de anuncios"),
