@@ -43,3 +43,4 @@ html[lang="ko"] .fb-mo .fb-note { word-break: keep-all; }
 .fb-mail #introGear::before, .fb-mail #gearBtn::before, .fb-mail #setFeedback::before { content: ''; position: absolute; z-index: 2; right: -6px; top: -6px; width: 14px; height: 14px; background: var(--bad); border: 3px solid #111; pointer-events: none; }
 .fb-mail #gearBtn { position: relative; }
 .fb-mail #setFeedback::before { right: 8px; top: 50%; margin-top: -7px; }
+.fb-privacy { justify-self: center; padding: 12px 20px; font-size: 14px; line-height: 20px; color: inherit; }
