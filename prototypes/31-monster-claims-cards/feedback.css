@@ -31,8 +31,15 @@
 html[lang="ko"] .fb-mo .fb-note { word-break: keep-all; }
 .fb-mo .fb-foot { display: flex; gap: 6px; min-height: 48px; margin-top: 10px; }
 .fb-mo .fb-btn { flex: 1; min-height: 48px; font-family: inherit; font-size: 18px; font-weight: 900; color: #fff; background: var(--bad); border: 4px solid #111; border-radius: 0; cursor: pointer; }
-.fb-mo .fb-btn.ghost { flex: 0 1 100px; color: #111; background: #fff; }
+.fb-mo .fb-btn.ghost { flex: 0 0 auto; min-width: 100px; padding: 0 12px; color: #111; background: #fff; }
 .fb-mo .fb-btn:disabled { opacity: 0.6; }
 .fb-mo .fb-stamp { position: absolute; z-index: 3; right: 14px; top: 44px; padding: 2px 12px; font-size: 32px; font-weight: 900; color: var(--bad); background: #fff; border: 5px solid currentColor; transform: rotate(-13deg); animation: fbSlam 0.22s cubic-bezier(0.22, 1.55, 0.48, 1); }
 @media (max-height: 640px) { .fb-king { height: 104px; } .fb-king svg { width: 112px; height: 112px; } .fb-mo .fb-opt { min-height: 42px; } .fb-mo .n3 .fb-opt { min-height: 60px; } }
 @media (prefers-reduced-motion: reduce) { .fb-mo .fb-opt.hit, .fb-mo .fb-stamp { animation: none; } }
+/* 魔王的批示：紅筆寫在申訴書上；有沒看過的回信時，設定鍵和入口亮一塊紅 */
+.fb-mo .fb-letter .fb-said { margin: 0 4px 8px; font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.fb-mo .fb-reply { padding: 12px; font-size: 18px; font-weight: 900; line-height: 1.5; color: var(--bad); background: #fff; border: 4px solid #111; overflow-wrap: anywhere; }
+.fb-mail #setFeedback { position: relative; }
+.fb-mail #introGear::before, .fb-mail #gearBtn::before, .fb-mail #setFeedback::before { content: ''; position: absolute; z-index: 2; right: -6px; top: -6px; width: 14px; height: 14px; background: var(--bad); border: 3px solid #111; pointer-events: none; }
+.fb-mail #gearBtn { position: relative; }
+.fb-mail #setFeedback::before { right: 8px; top: 50%; margin-top: -7px; }

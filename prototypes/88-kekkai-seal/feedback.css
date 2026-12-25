@@ -44,3 +44,9 @@
 @keyframes fbSwing { 25% { transform: rotate(5deg); } 55% { transform: rotate(-3.5deg); } 80% { transform: rotate(1.5deg); } }
 @media (max-height: 640px) { .fb-asker { width: 66px; height: 62px; } .fb-kk .fb-opt { min-height: 42px; } .fb-kk .fb-opts { gap: 5px; } }
 @media (prefers-reduced-motion: reduce) { .fb-kk .fb-opt.hit, .fb-kk.is-sending .fb-fill { animation: none; } }
+/* 回籤：墨丸叼來的一張紙；有沒看過的回信時，設定木札和「寫繪馬」亮一顆紅點 */
+.fb-kk .fb-letter { padding-bottom: 8px; }
+.fb-kk .fb-letter .fb-said { margin: 0 8px 8px; font-size: 15px; line-height: 1.45; color: #fff3d6; overflow-wrap: anywhere; }
+.fb-kk .fb-reply { margin: 0 6px; padding: 14px 12px; font-size: 18px; font-weight: 700; line-height: 1.55; border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box; overflow-wrap: anywhere; }
+.fb-mail #homeGearBtn::before, .fb-mail #homeFeedbackBtn::before { content: ''; display: block; position: absolute; z-index: 2; left: auto; right: -4px; top: -4px; bottom: auto; width: 13px; height: 13px; margin: 0; background: #d3261c; border: 2px solid #17100d; border-radius: 50%; box-shadow: none; transform: none; pointer-events: none; }
+.fb-mail .home-top .top-actions #homeGearBtn::before { top: 8px; }

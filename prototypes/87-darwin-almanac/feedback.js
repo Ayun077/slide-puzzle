@@ -12,7 +12,8 @@
       fill: [['讀到', '的時候，我想闔上。'], ['下一案，我想看', '']],
       note: '可以空著。不記名，只附上你收了幾張牌。',
       send: '寄出', back: '上一題', close: '闔上',
-      stamp: '收訖', sent: '編輯會讀，達爾文也會。', kept: '郵差還沒來。信先夾在牌冊裡，下次翻開再寄。'
+      stamp: '收訖', sent: '編輯會讀，達爾文也會。', kept: '郵差還沒來。信先夾在牌冊裡，下次翻開再寄。',
+      got: '編輯部回信了。', you: '你寫的：', take: '收下', again: '看回信'
     },
     en: {
       entry: 'Write to us', title: 'Letter to the Editor',
@@ -24,7 +25,8 @@
       fill: [['I nearly closed the book when', ''], ['Next, I want a case about', '']],
       note: 'Blanks are fine. Anonymous — we only add how many cards you\'ve collected.',
       send: 'Post it', back: 'Back', close: 'Close',
-      stamp: 'RECEIVED', sent: 'The editor will read it. So will Darwin.', kept: 'No post today. Your letter stays in the book until you open it again.'
+      stamp: 'RECEIVED', sent: 'The editor will read it. So will Darwin.', kept: 'No post today. Your letter stays in the book until you open it again.',
+      got: 'The editor replied.', you: 'You wrote: ', take: 'Got it', again: 'Read reply'
     },
     ja: {
       entry: '読者の声', title: '読者の声',
@@ -36,7 +38,8 @@
       fill: [['', 'のとき、閉じたくなった。'], ['次は', 'の話が読みたい。']],
       note: '空欄でもOK。匿名です。集めた札の数だけ添えます。',
       send: '投函する', back: '戻る', close: '閉じる',
-      stamp: '受領', sent: '編集者が読みます。ダーウィンも。', kept: '郵便屋がまだ来ません。札帳に挟んで、次に開いたとき送ります。'
+      stamp: '受領', sent: '編集者が読みます。ダーウィンも。', kept: '郵便屋がまだ来ません。札帳に挟んで、次に開いたとき送ります。',
+      got: '編集部から返事です。', you: 'あなたの声：', take: '受け取る', again: '返事を見る'
     }
   };
   const lang = () => (typeof I18N !== 'undefined' ? I18N.getLang() : 'zh');
@@ -59,7 +62,7 @@
     game: 'darwin', version: (document.querySelector('script[src*="/game.js"]') || { src: '' }).src.split('v=')[1], text, lang,
     progress: () => `收了 ${JSON.parse(localStorage.getItem('darwin_almanac_v1_unlocked') || '[]').length} 個結局`,
     cls: { root: 'fb-da' },
-    top: (step, picks) => face(step === 'sent' ? 'wide' : step === 'kept' ? 'shut' : step === 1 ? ['shut', 'calm', 'wide'][picks[0]] : step === 'fill' ? 'down' : 'calm'),
+    top: (step, picks) => face(step === 'sent' || step === 'mail' ? 'wide' : step === 'kept' ? 'shut' : step === 1 ? ['shut', 'calm', 'wide'][picks[0]] : step === 'fill' ? 'down' : 'calm'),
     art: (step, i) => step < 2 ? `<i aria-hidden="true">${NUM[i]}</i>` : '',
     doneArt: s => s === 'sent' ? `<b class="fb-stamp">${fb.text().stamp}</b>` : '',
     sfx: k => { if (typeof SoundFX !== 'undefined') k === 'send' ? SoundFX.playStamp() : SoundFX.playCardFlip(); }

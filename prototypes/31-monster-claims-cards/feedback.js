@@ -12,7 +12,8 @@
       fill: [['我最不懂的是', ''], ['下一個上門的，我想看到', '']],
       note: '可以空著。不記名，只附上你做過幾輪。',
       send: '蓋章送出', back: '上一題', close: '回去上班',
-      stamp: '收件', sent: '本王親自看。', kept: '信差出不了城。先放抽屜，下次上班再送。'
+      stamp: '收件', sent: '本王親自看。', kept: '信差出不了城。先放抽屜，下次上班再送。',
+      got: '你的申訴，本王批好了。', you: '你寫的：', take: '收下', again: '看批示'
     },
     cn: {
       entry: '写申诉书给魔王', title: '员工申诉书',
@@ -24,7 +25,8 @@
       fill: [['我最不懂的是', ''], ['下一个上门的，我想看到', '']],
       note: '可以空着。不记名，只附上你做过几轮。',
       send: '盖章送出', back: '上一题', close: '回去上班',
-      stamp: '收件', sent: '本王亲自看。', kept: '信差出不了城。先放抽屉，下次上班再送。'
+      stamp: '收件', sent: '本王亲自看。', kept: '信差出不了城。先放抽屉，下次上班再送。',
+      got: '你的申诉，本王批好了。', you: '你写的：', take: '收下', again: '看批示'
     },
     en: {
       entry: 'Complain to the Demon King', title: 'STAFF COMPLAINT',
@@ -36,7 +38,8 @@
       fill: [['What confuses me most is', ''], ['Next at my window, I want to see', '']],
       note: 'Blanks are fine. Anonymous — we only add how many runs you\'ve finished.',
       send: 'Stamp & send', back: 'Back', close: 'Back to work',
-      stamp: 'FILED', sent: 'I will read it myself.', kept: 'The courier can\'t leave the city. It waits in the drawer until your next shift.'
+      stamp: 'FILED', sent: 'I will read it myself.', kept: 'The courier can\'t leave the city. It waits in the drawer until your next shift.',
+      got: 'I have ruled on your complaint.', you: 'You wrote: ', take: 'Got it', again: 'See ruling'
     },
     ja: {
       entry: '魔王に苦情を書く', title: '社員の苦情書',
@@ -48,7 +51,8 @@
       fill: [['いちばん分からないのは', ''], ['次に窓口へ来てほしいのは', '']],
       note: '空欄でもOK。匿名です。何周したかだけ添えます。',
       send: '判を押して出す', back: '戻る', close: '仕事に戻る',
-      stamp: '受付', sent: 'わしが自分で読む。', kept: '使いが城を出られん。引き出しに入れて、次の出勤で送る。'
+      stamp: '受付', sent: 'わしが自分で読む。', kept: '使いが城を出られん。引き出しに入れて、次の出勤で送る。',
+      got: 'お前の苦情、読んで返事を書いた。', you: 'あなたの声：', take: '受け取る', again: '返事を見る'
     },
     ko: {
       entry: '마왕에게 불만 쓰기', title: '직원 불만 신고서',
@@ -60,7 +64,8 @@
       fill: [['가장 이해가 안 되는 것:', ''], ['다음에 창구에서 보고 싶은 손님:', '']],
       note: '비워도 됩니다. 익명이며, 몇 번 마쳤는지만 함께 보냅니다.',
       send: '도장 찍어 보내기', back: '이전', close: '일하러 가기',
-      stamp: '접수', sent: '내가 직접 읽겠다.', kept: '전령이 성을 못 나간다. 서랍에 두었다가 다음 출근 때 보내지.'
+      stamp: '접수', sent: '내가 직접 읽겠다.', kept: '전령이 성을 못 나간다. 서랍에 두었다가 다음 출근 때 보내지.',
+      got: '네 불만에 답을 적어 두었다.', you: '내가 쓴 글: ', take: '받기', again: '답장 보기'
     }
   };
   const H = window.DESK_FEEDBACK || {}; // game.js 給的語言、音效、進度
@@ -72,7 +77,7 @@
     lang: () => LANG[H.lang] || H.lang || 'zh', progress: H.progress,
     cls: { root: 'fb-mo', card: 'newspaper', title: 'np-title set-title' },
     top: (step, picks) => {
-      const mood = step === 'sent' ? 'proud' : step === 'kept' ? 'nervous' : step === 'fill' ? 'shock' : step === 1 ? ['sad', 'stern', 'happy'][picks[0]] : step === 2 ? 'nervous' : 'stern';
+      const mood = step === 'sent' || step === 'mail' ? 'proud' : step === 'kept' ? 'nervous' : step === 'fill' ? 'shock' : step === 1 ? ['sad', 'stern', 'happy'][picks[0]] : step === 2 ? 'nervous' : 'stern';
       return `<div class="fb-king" aria-hidden="true">${king(mood)}</div>`;
     },
     doneArt: s => s === 'sent' ? `<b class="fb-stamp">${fb.text().stamp}</b>` : '',

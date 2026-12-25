@@ -46,3 +46,9 @@ html[lang="en"] .fb-da .fb-head h2 { font-size: 18px; letter-spacing: 0.02em; }
 .fb-da.is-sending .fb-fill { transition: transform 0.6s cubic-bezier(0.5, 0, 0.8, 0.5), opacity 0.6s; transform: translateY(-70px) scale(0.6); opacity: 0; }
 @media (max-height: 640px) { .fb-face { height: 104px; } .fb-da .fb-ask { margin: 10px 20px 12px; font-size: 19px; } .fb-da .fb-opt { min-height: 44px; } .fb-da .n3 .fb-opt { max-height: 140px; } .fb-da .fb-opts { gap: 6px; } .fb-da .fb-foot { min-height: 64px; padding: 8px 20px; } }
 @media (prefers-reduced-motion: reduce) { .fb-da .fb-opt.hit, .fb-da .fb-stamp { animation: none; } }
+/* 編輯部回覆：報上的一則短欄；有沒看過的回信時，頁尾入口前面亮一顆紅菱形 */
+.fb-da .fb-letter { padding: 0 20px; }
+.fb-da .fb-letter .fb-said { margin: -4px 0 14px; font-family: var(--sans); font-size: 14px; line-height: 1.5; color: #5a4b36; overflow-wrap: anywhere; }
+.fb-da .fb-reply { padding: 16px 4px; font-size: 18px; font-weight: 600; line-height: 1.7; text-align: left; border: solid #1b140e; border-width: 4px 0 2px; overflow-wrap: anywhere; }
+.fb-mail .fb-entry { color: #ede1c6; }
+.fb-mail .fb-entry::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; background: #d5402b; transform: rotate(45deg); vertical-align: 1px; }

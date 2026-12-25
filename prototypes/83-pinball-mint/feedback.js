@@ -15,7 +15,8 @@
       fill: [['打到', '的時候，最想走人。'], ['店裡要是有', '我天天來。']],
       note: '可以空著。不記名，只附上你打到第幾關。',
       send: '投進去', back: '上一題', close: '關上',
-      sent: '收到了。下次來，說不定就修好了。', kept: '現在連不上，先放在箱子裡，下次開店再送。'
+      sent: '收到了。下次來，說不定就修好了。', kept: '現在連不上，先放在箱子裡，下次開店再送。',
+      got: '店長回你了。', you: '你寫的：', take: '收下', again: '看回信'
     },
     cn: {
       entry: '意见箱', go: '写一张', title: '意见箱',
@@ -27,7 +28,8 @@
       fill: [['打到', '的时候，最想走人。'], ['店里要是有', '我天天来。']],
       note: '可以空着。不记名，只附上你打到第几关。',
       send: '投进去', back: '上一题', close: '关上',
-      sent: '收到了。下次来，说不定就修好了。', kept: '现在连不上，先放在箱子里，下次开店再送。'
+      sent: '收到了。下次来，说不定就修好了。', kept: '现在连不上，先放在箱子里，下次开店再送。',
+      got: '店长回你了。', you: '你写的：', take: '收下', again: '看回信'
     },
     ja: {
       entry: 'ご意見箱', go: '書く', title: 'ご意見箱',
@@ -39,7 +41,8 @@
       fill: [['', 'のとき、帰りたくなった。'], ['もし店に', 'があったら、毎日来る。']],
       note: '空欄でもOK。匿名です。どの面まで進んだかだけ添えます。',
       send: '投函する', back: '戻る', close: '閉じる',
-      sent: '受け取りました。次に来るころには直っているかも。', kept: '今はつながりません。箱に入れておいて、次の開店時に送ります。'
+      sent: '受け取りました。次に来るころには直っているかも。', kept: '今はつながりません。箱に入れておいて、次の開店時に送ります。',
+      got: '店長から返事です。', you: 'あなたの声：', take: '受け取る', again: '返事を見る'
     },
     en: {
       entry: 'Feedback', go: 'Write', title: 'SUGGESTION BOX',
@@ -51,7 +54,8 @@
       fill: [['I felt like leaving when', ''], ['I\'d come every day if you had', '']],
       note: 'Blanks are fine. Anonymous — we only add the stage you reached.',
       send: 'Drop it in', back: 'Back', close: 'Close',
-      sent: 'Got it. It may be fixed by your next visit.', kept: 'No connection. It stays in the box and goes out next time you open the game.'
+      sent: 'Got it. It may be fixed by your next visit.', kept: 'No connection. It stays in the box and goes out next time you open the game.',
+      got: 'The boss wrote back.', you: 'You wrote: ', take: 'Got it', again: 'Read reply'
     }
   };
 

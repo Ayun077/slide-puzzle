@@ -1,5 +1,5 @@
 /* 意見箱：上面是木招牌和紙札，下面是投進去的木箱 */
-.fb.show-modal { z-index: 70; display: flex; flex-direction: column; align-items: center; overflow-y: auto; overscroll-behavior: contain; }
+.fb.show-modal { z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; }
 .fb-showa { position: relative; width: 100%; max-width: 350px; margin: auto 0; padding: 26px 8px 0; text-align: center; outline: 0; }
 .fb-showa .fb-head { position: relative; display: flex; justify-content: center; }
 .fb-showa .draft-sign { margin-bottom: 16px; }
@@ -39,3 +39,9 @@ html[data-lang="en"] .fb-showa .draft-sign { padding-left: 18px; padding-right: 
 html[data-lang="en"] .fb-showa .fb-opt, html[data-lang="ja"] .fb-showa .fb-opt { font-size: 15px; }
 @media (max-height: 640px) { .fb-showa { padding-top: 14px; } .fb-showa .fb-opts { gap: 7px; } .fb-showa .fb-opt { min-height: 42px; } .fb-box { height: 52px; } .fb-box i { top: 22px; } }
 @media (prefers-reduced-motion: reduce) { .fb-showa .fb-opt.hit, .fb.is-sending .fb-main { animation: none; } }
+/* 店長回的紙條：橫線紙，玩家寫過的那句在上面；有沒看過的回信時，設定鍵和意見箱亮一顆紅點 */
+.fb-showa .fb-said { margin: 0 0 10px; font-family: var(--font-body); font-size: 14px; font-weight: 700; line-height: 1.45; color: #6d543c; overflow-wrap: anywhere; }
+.fb-showa .fb-reply { padding: 0 8px; font-size: 18px; font-weight: 900; line-height: 32px; text-align: left; color: #24508f; background: repeating-linear-gradient(#fff8e6 0 31px, #d9c39a 31px 32px); border: 2px solid #241912; overflow-wrap: anywhere; }
+.fb-mail #hubSettingsBtn::before, .fb-mail #settingsBtn::before, .fb-mail #feedbackBtn::before { content: ''; position: absolute; z-index: 2; right: -4px; top: -4px; width: 13px; height: 13px; background: #d3261c; border: 2px solid #fff3dc; border-radius: 50%; pointer-events: none; }
+.fb-mail #feedbackBtn { position: relative; }
+.fb-mail #feedbackBtn::before { right: 8px; top: 8px; }

@@ -1,5 +1,6 @@
 -- 有新回饋就傳到自己的 Discord（2026-12-25）。先跑過 feedback.sql 才能跑這份；重跑沒關係。
 -- 只要改一個地方：下面 insert 那段單引號裡的四個字，換成 Discord 的 Webhook 網址（單引號要留著）。
+-- 通知最後附一行回信指令，要跑過 feedback-reply.sql 才能用。
 -- 網址等於密碼，填好的版本不要存進 repo、不要傳給別人。
 
 create extension if not exists pg_net;
@@ -18,7 +19,7 @@ do $$ begin
 end $$;
 
 create or replace function private.feedback_to_discord() returns trigger
-language plpgsql security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $fn$
 declare
   hook text;
   msg text;
@@ -29,14 +30,16 @@ begin
       when 'darwin' then '達爾文牌冊' when 'camp' then '方塊露營' else new.game end || '**｜' || coalesce(new.progress, '')
     || coalesce(E'\n' || (select string_agg(a.key || '：' || a.value, '／') from jsonb_each_text(new.answers) a), '')
     || case when new.stuck <> '' then E'\n卡在：' || new.stuck else '' end
-    || case when new.wish <> '' then E'\n想要：' || new.wish else '' end;
+    || case when new.wish <> '' then E'\n想要：' || new.wish else '' end
+    || E'\n語言：' || new.lang
+    || E'\n```sql\nselect private.reply(''' || left(new.id::text, 8) || E''', $$在這裡寫回信$$);\n```';
   -- allowed_mentions 留空：玩家打 @everyone 也不會真的叫人
   perform net.http_post(url := hook, body := jsonb_build_object('content', left(msg, 1900), 'allowed_mentions', jsonb_build_object('parse', '[]'::jsonb)));
   return new;
 exception when others then
   return new;  -- 通知失敗也要讓回饋照樣存進去
 end;
-$$;
+$fn$;
 revoke all on function private.feedback_to_discord() from public, anon, authenticated;
 
 drop trigger if exists feedback_to_discord on public.feedback;
