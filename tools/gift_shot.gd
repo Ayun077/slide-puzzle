@@ -1,5 +1,5 @@
 extends Node
-## 新手見面禮截圖（2026-12-26）：--tool=gift_shot --pixel --out=<資料夾> --tag=new [--cases=1:12,2:12] [--langs=zh] [--h=1280]
+## 新手見面禮截圖（2026-12-26）：--tool=gift_shot --pixel --out=<資料夾> --tag=new [--cases=1:12,2:12] [--langs=zh] [--h=1280] [--box 改點禮物盒]
 ## 情況：第幾天:幾點。用假的存檔，不動真正的存檔。
 var _sv: SubViewport
 
@@ -51,7 +51,7 @@ func _ready() -> void:
 			if lang == "zh" and c[1] == "12":  # 真的按一次「領取」
 				var before := int(st.data["gold"])
 				var bs: Array = menu._dialog.find_children("*", "Button", true, false)
-				var at: Vector2 = bs[bs.size() - 1].get_global_rect().get_center()
+				var at: Vector2 = bs[0 if "--box" in OS.get_cmdline_user_args() else bs.size() - 1].get_global_rect().get_center()
 				for down in [true, false]:
 					var e := InputEventMouseButton.new()
 					e.button_index = MOUSE_BUTTON_LEFT
