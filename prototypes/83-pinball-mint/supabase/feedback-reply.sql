@@ -1,7 +1,7 @@
 -- 回信給寄回饋的玩家（2026-12-25）。先跑過 feedback.sql、feedback-notify.sql 才能跑這份；整份貼上按 Run，什麼都不用改，重跑沒關係。
 -- 玩家的手機記得自己寄出那張的隨機編號，開遊戲時拿編號來領回信；不用帳號，沒有編號的人領不到也列不出來。
 --
--- 回信：把 Discord 通知裡那行指令貼到 SQL Editor，換掉兩個 $$ 中間的字，按 Run。寫錯了再跑一次會蓋掉（玩家已經領走的不會變）。
+-- 回信：在 Discord 長按通知 → 應用程式 → 回信（裝法見 discord-reply.ts）。Discord 不能用時，在 SQL Editor 跑下面這行也行。寫錯了再回一次會蓋掉（玩家已經領走的不會變）。
 --   select private.reply('1a2b3c4d', $$謝謝你，第七關下週會改簡單一點。$$);
 
 create schema if not exists private;
@@ -29,6 +29,12 @@ end;
 $$;
 revoke all on function private.reply(text, text) from public, anon, authenticated;
 
+-- 給 discord-reply.ts 用的入口，只有後台金鑰叫得動
+create or replace function public.feedback_reply(code text, msg text) returns text
+language sql security definer set search_path = '' as $$ select private.reply(code, msg); $$;
+revoke all on function public.feedback_reply(text, text) from public, anon, authenticated;
+grant execute on function public.feedback_reply(text, text) to service_role;
+
 -- 遊戲用：拿自己的編號領回信，一次最多 20 張。回傳 {編號: 回信}，沒回的不列
 create or replace function public.feedback_replies(p_ids uuid[]) returns jsonb
 language sql stable security definer set search_path = '' as $$
@@ -37,7 +43,7 @@ $$;
 revoke all on function public.feedback_replies(uuid[]) from public;
 grant execute on function public.feedback_replies(uuid[]) to anon, authenticated;
 
--- 通知多附一行回信指令（跟 feedback-notify.sql 裡的同一份，改了要兩邊一起改）
+-- 通知最後附編號，Discord 的「回信」靠它認人（跟 feedback-notify.sql 裡的同一份，改了要兩邊一起改）
 create or replace function private.feedback_to_discord() returns trigger
 language plpgsql security definer set search_path = '' as $fn$
 declare
@@ -52,7 +58,7 @@ begin
     || case when new.stuck <> '' then E'\n卡在：' || new.stuck else '' end
     || case when new.wish <> '' then E'\n想要：' || new.wish else '' end
     || E'\n語言：' || new.lang
-    || E'\n```sql\nselect private.reply(''' || left(new.id::text, 8) || E''', $$在這裡寫回信$$);\n```';
+    || E'\n編號：' || left(new.id::text, 8);
   -- allowed_mentions 留空：玩家打 @everyone 也不會真的叫人
   perform net.http_post(url := hook, body := jsonb_build_object('content', left(msg, 1900), 'allowed_mentions', jsonb_build_object('parse', '[]'::jsonb)));
   return new;
