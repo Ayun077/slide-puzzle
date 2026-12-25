@@ -12,7 +12,8 @@
       fill: [['我卡在', ''], ['希望有', '']],
       note: '可以空著。不記名，只附上你收到第幾話。',
       send: '掛上去', back: '上一題', close: '關閉',
-      sent: '掛好了。我會盯著他們看。', kept: '現在送不出去。我先叼著，下次開門再送。'
+      sent: '掛好了。我會盯著他們看。', kept: '現在送不出去。我先叼著，下次開門再送。',
+      got: '有人回你了。我叼來的。', you: '你寫的：', take: '收下', again: '看回信'
     },
     en: {
       row: 'Feedback', go: 'Write', title: 'Wishing Plaque',
@@ -24,7 +25,8 @@
       fill: [['I got stuck on', ''], ['I wish there were', '']],
       note: 'Blanks are fine. Anonymous — we only add how many cases you\'ve cleared.',
       send: 'Hang it up', back: 'Back', close: 'Close',
-      sent: 'It\'s up. I\'ll make sure they read it.', kept: 'Can\'t send it now. I\'ll hold on to it until you\'re back.'
+      sent: 'It\'s up. I\'ll make sure they read it.', kept: 'Can\'t send it now. I\'ll hold on to it until you\'re back.',
+      got: 'You got a reply. I carried it here.', you: 'You wrote: ', take: 'Got it', again: 'Read reply'
     },
     ja: {
       row: 'ご意見', go: '絵馬を書く', title: '絵馬',
@@ -36,7 +38,8 @@
       fill: [['', 'で詰まった。'], ['', 'がほしい。']],
       note: '空欄でもOK。匿名です。何話まで進んだかだけ添えます。',
       send: '掛ける', back: '戻る', close: '閉じる',
-      sent: '掛けておいた。ちゃんと読ませるよ。', kept: '今は送れない。ぼくがくわえておくから、また来て。'
+      sent: '掛けておいた。ちゃんと読ませるよ。', kept: '今は送れない。ぼくがくわえておくから、また来て。',
+      got: '返事が来たよ。ぼくが運んだ。', you: 'あなたの声：', take: '受け取る', again: '返事を見る'
     }
   };
   const lang = () => window.KEKKAI_LANG || 'zh';
