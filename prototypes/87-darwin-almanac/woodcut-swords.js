@@ -184,6 +184,6 @@ const leaner = (x, y, far = false) => {
     s20_balloon_wrist: () => cardHatch(16, 150) + cloud(14, 60) + cloud(106, 92) + balloon(80, 118, 1.1) + line([[80, 136], [86, 148], [82, 156]], 2.6) + at(80, 186, 0.62, person(0, "panic", { ground: 0 })) + pines([22, 38, 122, 140], 191, 18),
   };
 
-  K.swords = { chipper, log, rebar, chips, gun, flat, target, truss, swoosh, oak, bough, kerf, chainsaw, hedge, mower, shaft, carpet }; // 給 woodcut-fate*.js（落選結局）用
+  K.swords = { chipper, log, rebar, chips, gun, flat, target, truss, swoosh, oak, bough, kerf, chainsaw, hedge, mower, shaft, carpet, balloon, cloud, lab, spin, hills, guard, road, moto, ring }; // 給 woodcut-fate*.js（落選結局）用
   global.WoodcutArt.register(S, C);
 })(window);
