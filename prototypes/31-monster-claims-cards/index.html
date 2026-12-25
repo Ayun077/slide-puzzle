@@ -434,11 +434,20 @@
   <script src="./friends.js?v=2"></script>
   <script src="./terms.js?v=3"></script>
   <script src="./hooks.js?v=4"></script>
-  <script src="./i18n/zh-Hans.js?v=47"></script>
-  <script src="./i18n/en.js?v=47"></script>
-  <script src="./i18n/ja.js?v=47"></script>
-  <script src="./i18n/ko.js?v=47"></script>
-  <script src="./game.js?v=108"></script>
+  <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
+  <script id="i18nLoader">
+  (function () {
+    var V = 48, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
+    var n = (navigator.language || '').toLowerCase();
+    var lang = ALL.indexOf(saved) >= 0 ? saved
+      : !n || n.indexOf('zh') === 0 ? (/cn|sg|hans/.test(n) ? 'zh-Hans' : 'zh-Hant')
+      : n.indexOf('ja') === 0 ? 'ja' : n.indexOf('ko') === 0 ? 'ko' : 'en';
+    window.DESK_LANG = lang;
+    if (lang !== 'zh-Hant') document.write('<script src="./i18n/' + lang + '.js?v=' + V + '"><\/script>');
+  })();
+  </script>
+  <script src="./game.js?v=109"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=2"></script>
 </body>

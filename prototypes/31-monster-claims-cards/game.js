@@ -8,16 +8,7 @@
 // ---------- 多語言：繁中原文就是 key，翻譯放在 i18n/*.js（window.DESK_I18N） ----------
 const LANGS = { 'zh-Hant': '繁體中文', 'zh-Hans': '简体中文', en: 'English', ja: '日本語', ko: '한국어' };
 const LANG_KEY = 'monsterDesk.lang';
-const LANG = (() => {
-  let saved = new URLSearchParams(location.search).get('lang');
-  try { saved = saved || localStorage.getItem(LANG_KEY); } catch (_) {}
-  if (saved && LANGS[saved]) return saved;
-  const n = (typeof navigator !== 'undefined' && navigator.language || '').toLowerCase();
-  if (!n || n.startsWith('zh')) return /cn|sg|hans/.test(n) ? 'zh-Hans' : 'zh-Hant';
-  if (n.startsWith('ja')) return 'ja';
-  if (n.startsWith('ko')) return 'ko';
-  return 'en';
-})();
+const LANG = window.DESK_LANG || 'zh-Hant';  // 由 index.html 的 i18nLoader 決定，同時只載那一種翻譯
 const DICT = LANG === 'zh-Hant' ? null : ((window.DESK_I18N || {})[LANG] || null);
 const HAS_CJK = /[\u3400-\u9fff]/;
 function T(s, ...args) {
@@ -4364,7 +4355,7 @@ function startDailyShift() {
   state.weekStart = { ...state.m };
   $('introModal').classList.add('hidden');
   $('endModal').classList.add('hidden');
-  startMusic();
+  music.started = true;
   setMusic('tense');
   PLATFORM.gameplayStart();
   renderRelics();
@@ -4651,7 +4642,7 @@ const startShift = () => {
   clearActiveRun();
   initGame();
   $('introBtn').disabled = true;
-  startMusic();
+  music.started = true;
   setMusic('desk');
   SFX.stamp('ok');
   $('posterSeal').classList.add('show');
@@ -4737,7 +4728,8 @@ $('setRestart').addEventListener('click', () => {
 });
 
 const unlockAudio = () => { if (music.on && (!music.started || !music.el || music.el.paused)) startMusic(); };
-['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio));
+// 只聽 click：按鈕自己的處理先跑、先決定播哪首，這裡才補，免得多載一首用不到的
+['click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio));
 $('weekGoBtn').addEventListener('click', () => {
   $('weekModal').classList.add('hidden');
   setMusic(state.week === WEEKS ? 'tense' : 'desk');
@@ -4780,7 +4772,7 @@ document.title = T(document.title);
 applyDecor();
 initGame();
 renderIntro();
-if (music.on) startMusic();
+// 音樂等玩家第一次點畫面才開始（unlockAudio）；開頁就播會被瀏覽器擋，卻照樣下載整首
 setInterval(() => {
   if (!state || state.over || (state.rookieRun && state.week === 1)) return;
   const pick = BROADCASTS[Math.floor(Math.random() * BROADCASTS.length)];
