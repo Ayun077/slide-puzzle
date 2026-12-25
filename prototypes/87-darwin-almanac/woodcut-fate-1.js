@@ -186,4 +186,5 @@
     7: () => lane() + path(`M78 ${G - 4} L82 ${G - 20} L126 ${G - 22} L148 ${G - 16} L194 ${G - 20} L198 ${G - 4} Z`, INK, 1.8, PAPER) + wheel(98, G - 7) + wheel(176, G - 7) + rot(16, 136, 84, line([[116, 96], [132, 84], [156, 98]], 4)) + trailer(286) + jet(248, G - 31, 1.7) + dash("M98 96 Q140 66 220 98") + [[88, 82], [140, 74], [184, 86]].map(([x, y]) => burst(x, y, 9, 4, 6, PAPER)).join(""),
     8: () => dune() + circ(56, 88, 11, PAPER, 2.6) + circ(56, 88, 6) + smoke(46, 70, 3) + car(212, G + 6) + sand(270, 66) + P(142, "stand", true) + drop(158, 78, 0.9) + dash(`M190 ${G - 5} L156 ${G - 5}`),
   }, { 0: [184, 1.05], 2: [192, 1.2], 5: [180, 1.2], 8: [174, 1.12] });
+  Object.assign(K.fate, { P, flying, crater, boom, boots, cap, cop, slip, plank, hammer, wheel, ringing, bubbles, fish, bullet, dust });
 })(window);

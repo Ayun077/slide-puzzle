@@ -132,6 +132,6 @@
     "w18_jet_bike:end": () => skyHatch() + sun(60, 38, 15) + ground(`M8 ${G - 22} L150 ${G - 22} L352 ${G + 8} L352 152 L8 152 Z`) + [[40, 70], [60, 86], [30, 100]].map(([x, y]) => line([[x, y], [x + 60, y + 6]], 2.4)).join("") + bike(206, 100, 1.05, 18, 1) + flying(286, 92, 1, 60) + mini(30, G - 22, 0.9, "panic") + mini(58, G - 22, 0.9, "panic"),
   };
 
-  K.wands = { smoke, grill, jerry }; // 給 woodcut-fate*.js（落選結局）用
+  K.wands = { smoke, grill, jerry, bath, bather, bolt, tub, stool, ping }; // 給 woodcut-fate*.js（落選結局）用
   global.WoodcutArt.register(S, {});
 })(window);
