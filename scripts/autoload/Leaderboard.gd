@@ -8,6 +8,7 @@ const PlayGamesLeaderboard = preload("res://scripts/core/play_games_leaderboard.
 const SupabaseLeaderboard = preload("res://scripts/core/supabase_leaderboard.gd")
 const OnlineConfig = preload("res://scripts/core/online_config.gd")
 const Analytics = preload("res://scripts/core/analytics.gd")
+const ErrorWatch = preload("res://scripts/core/error_watch.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Release = preload("res://scripts/core/release.gd")
 
@@ -21,7 +22,61 @@ func _ready() -> void:
 	if OnlineConfig.ready():
 		client = SupabaseLeaderboard.SupabaseClient.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
 	_setup(true)
+	if not OS.has_feature("editor"):  # 開發時的錯誤不送
+		_watch = ErrorWatch.new(_on_error)
+		OS.add_logger(_watch)
+	_check_last_run()
 	_feedback.call_deferred()
+
+
+## ---------- 程式錯誤與突然關掉（2026-12-25） ----------
+## 閃退、卡死時程式來不及回報，所以 Android 上「正在玩」時留一個檔，切到背景或正常離開就刪；
+## 下次開遊戲檔案還在＝上次突然關掉。網頁關分頁不會通知，分不出來，所以不做。
+const RUNNING := "user://running.json"
+var _watch: ErrorWatch
+var _place := ["", 0]  # 現在在玩哪一關 [模式, 第幾關]，不在關卡裡是 ["", 0]
+
+
+func _on_error(msg: String) -> void:
+	if analytics:
+		analytics.track_error(msg, String(_place[0]), int(_place[1]))
+
+
+## 進關卡、離開關卡時告訴這裡，錯誤紀錄才知道發生在哪一關
+func set_place(mode: String = "", level: int = 0) -> void:
+	_place = [mode, level]
+	_mark_running(true)
+
+
+func _mark_running(on: bool) -> void:
+	if not OS.has_feature("android"):
+		return
+	if on:
+		var f := FileAccess.open(RUNNING, FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(_place))
+	elif FileAccess.file_exists(RUNNING):
+		DirAccess.remove_absolute(RUNNING)
+
+
+func _check_last_run() -> void:
+	if FileAccess.file_exists(RUNNING):
+		var p = JSON.parse_string(FileAccess.get_file_as_string(RUNNING))
+		if analytics and p is Array and p.size() == 2:
+			analytics.track_error.call_deferred("上次突然關掉", String(p[0]), int(p[1]))
+	_mark_running(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		_mark_running(false)
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_mark_running(true)
+
+
+func _exit_tree() -> void:
+	if _watch:
+		OS.remove_logger(_watch)
 
 
 ## 補寄上次沒寄出去的回饋單、領木匠的回信（2026-12-25）；領到新的就通知主頁亮紅點

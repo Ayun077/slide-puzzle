@@ -519,6 +519,7 @@ func start() -> void:
 		_next_ctrl.position = Vector2(view.position.x, view.position.y - NEXT_H)
 		_next_ctrl.size = Vector2(view.size.x, NEXT_H)
 	_update_slot_size()
+	Leaderboard.set_place(_track_mode(), level_no)
 	_start_ms = Time.get_ticks_msec()
 	_end_ms = 0
 	_tracked_end = false
@@ -579,6 +580,7 @@ func start() -> void:
 	board.gentle_bumps = proto == "a" and level_no <= GENTLE_LEVELS and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not is_push
 	if proto == "a" and level_no == 1 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not "ftue_l1" in SaveData.store.data["seen_intro"] and level.has("solution") and (level["solution"] as Array).size() >= 3:
 		_ftue_step = 0
+		_track_step(1)
 		_ftue_order = load("res://scripts/core/ftue_plan.gd").teach_order(level)
 		view.hint_block = int(_ftue_order[0])
 		view.hint_pulse = true
@@ -588,6 +590,7 @@ func start() -> void:
 			SaveData.save_data()
 			_play_opening(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
 		else:
+			_track_step(2)
 			_ftue_say(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
 	if _ftue_step < 0 and not is_endless:
 		if _observe_wanted():
@@ -621,6 +624,7 @@ func _teach_item(force := "") -> void:
 			key = "slot"
 		if key == "" or SaveData.item_count(key) <= 0 or not _tip_once("tip_item_" + key):
 			return
+		_track_step({"hint": 11, "undo": 12, "slot": 13}[key])
 	_tip(tr(ITEM_LESSON[key]), 4.5)
 	_blink({"hint": _hint_btn, "undo": _undo_btn, "slot": _slot_btn}[key])
 
@@ -1952,7 +1956,17 @@ const FTUE_MAX := 8
 const FTUE_TRAIN := 100  # 第一次消除之後的連擊教學：指一串三塊的最後面，點下去整串滑出、直接連擊 ×2（2026-12-18）
 
 
+## 教學走到哪一步（2026-12-25，看新玩家在哪一步離開）：第 1 關 1 進關、2 開場演完可以點、3 滑出第一塊、4 第一次消除、5 引導結束；
+## 道具教學 11 提示、12 撤銷、13 托盤 +1。改了步驟要一起改 docs/supabase/events.sql 的報表
+func _track_step(step: int) -> void:
+	Leaderboard.track("step", "a", level_no, Time.get_ticks_msec() - _start_ms, step)
+
+
 func _advance_ftue(cleared: bool) -> void:
+	if _ftue_step == 0:
+		_track_step(3)
+	if _ftue_step < FTUE_TRAIN and cleared:
+		_track_step(4)
 	if _ftue_step < FTUE_TRAIN and cleared:
 		var next: int = load("res://scripts/core/ftue_plan.gd").train_lesson(level, _ftue_order)
 		# 玩家沒照提示點、盤面不一樣時，整串還在、托盤是空的才教
@@ -1963,6 +1977,7 @@ func _advance_ftue(cleared: bool) -> void:
 			return
 	if cleared or _ftue_step >= FTUE_MAX:
 		var lesson := _ftue_step == FTUE_TRAIN
+		_track_step(5)
 		_ftue_step = -1
 		view.hint_block = -1
 		view.nudge_block = -1
@@ -2185,6 +2200,7 @@ func _play_opening(first_hint: String) -> void:
 		view.clip_contents = false
 		view.queue_redraw()
 		catcher.queue_free()
+		_track_step(2)
 		_start_ms = Time.get_ticks_msec()  # 開場不算進過關時間
 		_set_busy(false)
 		_ftue_say(first_hint))
@@ -2864,6 +2880,7 @@ func _endless_over() -> void:
 
 
 func _exit_tree() -> void:
+	Leaderboard.set_place()
 	AdManager.set_gameplay(false)
 
 
