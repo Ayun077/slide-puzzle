@@ -48,6 +48,12 @@ for (let i = 0; i < 1200; i++) {
   need(run.pegs.every(p => p.type !== 'empty' || (p.level || 1) === 1), '拿走的孔要乾淨');
 }
 for (const [t, v] of Object.entries(seen)) ok(!v.errs.size, `${t}（${v.n} 次${v.result ? `，結果例：${v.sample.trim()}` : ''}）${[...v.errs].join('；')}`);
+{ // 事件放的人或東西要對得上，不能拿那一區的老闆來充數
+  const art = api.EVENT_ART, src = readFileSync(new URL('game.js', R), 'utf8'), pic = readFileSync(new URL('story-art.js', R), 'utf8'), por = readFileSync(new URL('portraits.js', R), 'utf8');
+  const a = src.indexOf('function openParlorEvent('), ids = [...src.slice(a, src.indexOf('const had = run.eventIds', a)).matchAll(/^ {8}id: '(\w+)'/gm)].map(m => m[1]);
+  const lack = ids.filter(id => !(typeof art[id] === 'string' ? por.includes(`${art[id]}() {`) : new RegExp(`\\n ${art[id]}\\(`).test(pic)));
+  ok(ids.length === 17 && !lack.length, `17 種事件都有自己的圖${lack}`);
+}
 ok(Object.keys(seen).length === 17, `17 種事件都抽到（${Object.keys(seen).length}）`);
 { // 手上已經是最高級的珠，就不會叫你換珠；同一局不重複
   let swap = 0, twice = 0;

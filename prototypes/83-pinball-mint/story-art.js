@@ -1,7 +1,7 @@
 // 劇情畫面：切り絵剪影風（米色紙底＋一枚色盤＋黑色剪影＋朱色點綴），跟 portraits.js 的人物立繪同一套語言。
 // 全部用 canvas 程式繪製，不使用外部圖檔。用法：drawStoryScene(canvas, 編號, 語言)
 //   1～8 序章（5 號已刪）；10～19 十區（10＋章節編號）；20 終章；21 借據；22 台子背面（第四個參數是爺爺寫的字）；23 還沒點燈的博多屋台
-//   24 一疊信；25 兩個位子一個人；26 四十年前的雪地；27 保人欄；28 一堆借據；29 兩張椅子；30～39 十區還沒點燈（10～19 的紅改成灰）；40～45 常客送的爺爺的東西
+//   24 一疊信；25 兩個位子一個人；26 四十年前的雪地；27 保人欄；28 一堆借據；29 兩張椅子；30～39 十區還沒點燈（10～19 的紅改成灰）；40～45 常客送的爺爺的東西；50～63 突發事件
 (function () {
 const BLK='#17110d',PAPER='#efe4cc',GOLD='#e0b64a',S=720;let c,RED='#c8402a',font='Noto Serif TC';
 const F=(fn,col=BLK)=>{c.beginPath();fn();c.fillStyle=col;c.fill()};
@@ -64,6 +64,46 @@ const SCENES={
   P(box(150,330,16,232),BLK,3);P(poly([[112,306],[204,306],[190,350],[126,350]]),RED,4);C(ln([[140,400],[176,400]]),3);
   at(520,420,.3,()=>{P(poly([[-120,-74],[-64,-46],[-64,46],[-120,74]]),BLK,5);P(()=>c.ellipse(-120,0,20,76,0,0,7),PAPER,4);P(box(-64,-44,206,88),RED,5);[-30,-12,6].forEach(x=>C(ln([[x,-38],[x,38]]),3,BLK));P(box(40,-58,50,20),GOLD,4);P(box(142,-38,30,76),BLK,5);C(()=>c.arc(186,0,24,-1.2,1.2),7,BLK)});
   P(()=>{c.moveTo(720,560);c.lineTo(720,470);c.quadraticCurveTo(640,420,600,452);c.lineTo(556,508);c.quadraticCurveTo(566,540,612,534);c.lineTo(660,560);c.closePath()},BLK,4)},
+ // 50～63 突發事件：不是哪個人來找你的事件，畫事件裡的東西，不放人物立繪
+ // 50 提早打烊：鐵門拉下一半，月亮出來了
+ 50(X){card('#2b3f6b');F(disc(470,118,44),PAPER);[[260,110],[330,80],[220,150],[370,140]].forEach(([x,y])=>F(disc(x,y,5),PAPER));P(box(120,250,480,390),BLK,5);roof(360,262,600,96);F(box(150,290,420,350),GOLD);F(box(150,290,420,210));for(let y=320;y<500;y+=30)C(ln([[150,y],[570,y]]),3);P(box(150,488,420,22),RED,3);F(box(330,510,60,16));F(box(0,636,S,84));C(ln([[0,638],[S,638]]),4)},
+ // 51 店貓睡在機台上
+ 51(X){card('#c0603a',360,300,280);bigBoard(360,860,1.35);P(()=>{c.moveTo(190,372);c.bezierCurveTo(180,250,330,214,430,250);c.bezierCurveTo(540,270,570,330,560,372);c.closePath()},BLK,5);
+  P(()=>{c.moveTo(150,330);c.lineTo(150,232);c.lineTo(194,262);c.lineTo(238,262);c.lineTo(282,232);c.lineTo(282,330);c.quadraticCurveTo(270,384,216,384);c.quadraticCurveTo(162,384,150,330);c.closePath()},BLK,5);
+  [186,246].forEach(x=>C(()=>c.arc(x,312,15,.3,2.84),5));F(poly([[208,334],[224,334],[216,344]]),RED);[[150,340,104,330],[150,350,106,358],[282,340,326,330],[282,350,326,358]].forEach(([a,b,d,e])=>C(ln([[a,b],[d,e]]),3));
+  C(()=>{c.moveTo(552,352);c.bezierCurveTo(660,360,640,480,580,470)},34);C(()=>{c.moveTo(552,352);c.bezierCurveTo(660,360,640,480,580,470)},26,BLK);C(()=>{c.moveTo(178,374);c.quadraticCurveTo(216,396,256,374)},9,RED)},
+ // 52 批發商：一箱箱同樣的零件
+ 52(X){card('#5f6e34');F(box(0,620,S,100));C(ln([[0,622],[S,622]]),4);[[110,420],[370,420],[240,210]].forEach(([x,y])=>{[-20,0,20].forEach((d,i)=>gear(x+62+i*58,y+6,38,8,i===1?RED:GOLD));P(box(x,y,240,204),BLK,5);[68,136].forEach(d=>C(ln([[x,y+d],[x+240,y+d]]),3));P(box(x+88,y+74,64,56),PAPER,2);gear(x+120,y+102,20,8,RED)})},
+ // 53 兩個熔成一個：爐子
+ 53(X){card('#7a2f4f');F(box(0,640,S,80));P(box(450,60,90,240),BLK,5);P(()=>{c.moveTo(130,650);c.lineTo(130,360);c.quadraticCurveTo(140,240,360,240);c.quadraticCurveTo(580,240,590,360);c.lineTo(590,650);c.closePath()},BLK,6);for(let j=0;j<5;j++)C(ln([[136,600-j*58],[584,600-j*58]]),2.5);
+  P(()=>{c.moveTo(210,600);c.lineTo(210,440);c.quadraticCurveTo(220,350,360,350);c.quadraticCurveTo(500,350,510,440);c.lineTo(510,600);c.closePath()},'#5a1a14',5);
+  const fl=(x,w,h,k)=>F(()=>{c.moveTo(x-w,600);c.bezierCurveTo(x-w*1.2,600-h*.5,x-w*.1,600-h*.5,x,600-h);c.bezierCurveTo(x+w*.2,600-h*.6,x+w*1.2,600-h*.5,x+w,600);c.closePath()},k);fl(290,72,170,RED);fl(430,72,190,RED);fl(360,80,220,RED);fl(360,48,130,GOLD);gear(310,560,42,8,PAPER);gear(410,556,42,8,PAPER)},
+ // 54 神轎
+ 54(X){card('#c8662e',360,300,290);F(box(0,680,S,40));
+  P(box(30,496,660,26),BLK,4);P(box(30,540,660,26),BLK,4);for(let i=0;i<6;i++){const x=85+i*110;P(()=>{c.moveTo(x-50,722);c.quadraticCurveTo(x-46,664,x,660);c.quadraticCurveTo(x+46,664,x+50,722);c.closePath()},BLK,3);P(disc(x,626,36),BLK,3);C(ln([[x-34,614],[x+34,614]]),11,PAPER);C(ln([[x-31,614],[x+31,614]]),7,RED)}P(box(236,330,248,170),RED,5);[280,360,440].forEach(x=>P(box(x-24,360,48,110),BLK,3));P(box(210,474,300,28),GOLD,4);roof(360,336,440,120);C(()=>{c.moveTo(150,340);c.quadraticCurveTo(360,300,570,340)},8,GOLD);
+  P(disc(360,196,20),GOLD,4);P(()=>{c.moveTo(360,180);c.bezierCurveTo(300,150,290,100,250,96);c.bezierCurveTo(300,70,350,100,362,130);c.bezierCurveTo(376,96,430,70,474,96);c.bezierCurveTo(430,104,420,150,360,180);c.closePath()},GOLD,4);[190,530].forEach(x=>{C(ln([[x,340],[x,420]]),4,RED);P(disc(x,430,14),GOLD,3)})},
+ // 55 學徒：鉗子夾起一根細釘
+ 55(X){card('#3b7a8f');F(box(0,520,S,200),'#8a5a34');C(ln([[0,522],[S,522]]),6,BLK);[90,210,510,630].forEach(x=>{F(box(x-6,430,12,96));P(ell(x,428,24,9),BLK,3)});F(ell(360,524,26,9));C(ln([[360,400],[360,490]]),16,BLK);P(ell(360,396,34,12),RED,4);
+  at(360,392,.35,()=>{[-1,1].forEach(k=>{P(()=>{c.moveTo(k*4,14);c.quadraticCurveTo(k*62,-10,k*44,-90);c.lineTo(k*14,-104);c.quadraticCurveTo(k*26,-40,k*4,14);c.closePath()},BLK,5);C(()=>{c.moveTo(k*-20,-100);c.quadraticCurveTo(k*-90,-190,k*-62,-330)},44);C(()=>{c.moveTo(k*-20,-100);c.quadraticCurveTo(k*-90,-190,k*-62,-330)},34,RED)});P(disc(0,-98,24),GOLD,4)})},
+ // 56 打鐵：鐵砧、鎚子、火花
+ 56(X){card('#4a5568');F(box(0,640,S,80));C(ln([[0,642],[S,642]]),4);P(()=>{c.moveTo(90,392);c.lineTo(560,392);c.lineTo(640,404);c.quadraticCurveTo(570,476,450,480);c.quadraticCurveTo(430,540,510,600);c.lineTo(510,650);c.lineTo(210,650);c.lineTo(210,600);c.quadraticCurveTo(290,540,270,480);c.quadraticCurveTo(140,470,90,392);c.closePath()},BLK,6);gear(300,360,46,8,RED);
+  at(420,250,.5,()=>{P(box(-20,-20,300,36),GOLD,4);P(box(-92,-74,104,148),BLK,5);C(ln([[-72,-50],[-72,50]]),4)});[[170,330,110,280],[200,290,160,220],[250,270,236,190],[150,372,70,350],[360,330,378,300]].forEach(([a,b,d,e])=>C(ln([[a,b],[d,e]]),9,GOLD))},
+ // 57 隔壁店：兩間並排的店，中間遞過來一個齒輪
+ 57(X){card('#5a3a7e');[[176,RED],[544,PAPER]].forEach(([x,k])=>{P(box(x-140,300,280,350),BLK,5);roof(x,312,340,100);[-90,-30,30,90].forEach(d=>P(box(x+d-29,330,58,92),k,3));F(box(x-90,440,180,210),GOLD);C(ln([[x,440],[x,650]]),6,BLK);C(ln([[x-90,540],[x+90,540]]),4,BLK)});F(box(0,646,S,74));C(ln([[0,648],[S,648]]),4);gear(360,520,82,10,RED)},
+ // 58 店長招待：一杯熱茶、一串點心
+ 58(X){card('#1f5a4e');F(box(0,590,S,130));C(ln([[0,592],[S,592]]),3);P(ell(360,600,300,44),RED,5);[220,300].forEach((x,i)=>C(()=>{c.moveTo(x,330);c.bezierCurveTo(x+40,290,x-40,240,x,190-i*20)},8));P(()=>{c.moveTo(130,370);c.lineTo(390,370);c.quadraticCurveTo(390,560,340,590);c.lineTo(180,590);c.quadraticCurveTo(130,560,130,370);c.closePath()},BLK,6);P(ell(260,370,130,26),'#7d9a4a',5);C(()=>{c.moveTo(136,450);c.quadraticCurveTo(260,480,384,450)},6,RED);
+  C(ln([[440,590],[620,250]]),14);C(ln([[440,590],[620,250]]),8,BLK);[[600,290,'#e8a0a8'],[556,373,PAPER],[512,456,'#7d9a4a']].forEach(([x,y,k])=>{P(disc(x,y,50),k,4);C(disc(x,y,50),5,BLK)})},
+ // 59 神祕零件箱：蓋子開了一條縫
+ 59(X){card('#443a63');F(box(0,630,S,90));C(ln([[0,632],[S,632]]),4);F(poly([[170,350],[150,170],[570,170],[550,350]]),'rgba(224,182,74,.55)');gear(270,320,62,9,RED);gear(440,312,70,10,GOLD);P(box(130,360,460,280),BLK,6);[450,545].forEach(y=>C(ln([[130,y],[590,y]]),3));[[130,360],[546,360]].forEach(([x,y])=>P(box(x,y,44,280),BLK,4));at(360,250,-.16,()=>{P(box(-260,-26,520,52),BLK,5);[-200,200].forEach(x=>F(disc(x,0,8),PAPER))});P(disc(360,500,72),RED,5);T('?',360,506,104,PAPER)},
+ // 60 磨珠：布上一顆擦亮的珠子
+ 60(X){card('#8a6a1f');F(box(0,600,S,120));C(ln([[0,602],[S,602]]),3);P(()=>{c.moveTo(70,620);c.quadraticCurveTo(120,500,240,520);c.quadraticCurveTo(360,470,480,520);c.quadraticCurveTo(610,500,656,620);c.quadraticCurveTo(520,670,360,650);c.quadraticCurveTo(200,680,70,620);c.closePath()},RED,5);C(()=>{c.moveTo(130,600);c.quadraticCurveTo(200,560,260,600);c.moveTo(470,600);c.quadraticCurveTo(540,550,600,600)},4);P(disc(360,380,170),BLK,6);F(disc(360,380,152),'#a9c3c7');F(()=>{c.arc(360,380,152,.2,2.4);c.quadraticCurveTo(380,470,510,410);c.closePath()},'#2f5878');F(ell(300,310,46,30),PAPER);[[150,190,44],[590,210,56],[560,90,26]].forEach(([x,y,r])=>F(poly([[x,y-r],[x+r*.22,y-r*.22],[x+r,y],[x+r*.22,y+r*.22],[x,y+r],[x-r*.22,y+r*.22],[x-r,y],[x-r*.22,y-r*.22]]),PAPER))},
+ // 61 花瓣祭：中央的花打開
+ 61(X){card('#2f5d50');F(box(0,640,S,80));C(()=>{c.moveTo(360,430);c.quadraticCurveTo(340,560,360,650)},26,BLK);[[-1],[1]].forEach(([k])=>P(()=>{c.moveTo(360,640);c.quadraticCurveTo(360+k*60,500,360+k*210,480);c.quadraticCurveTo(360+k*170,620,360,640);c.closePath()},BLK,4));
+  [-1.05,1.05,-.55,.55,0].forEach((a,i)=>at(360,450,a,()=>P(()=>{c.moveTo(0,0);c.bezierCurveTo(-110,-110,-70,-250,0,-320);c.bezierCurveTo(70,-250,110,-110,0,0);c.closePath()},i>3?'#e8a0a8':RED,5)));P(disc(360,420,46),GOLD,5);[[110,250],[620,270],[560,90],[150,90]].forEach(([x,y],i)=>at(x,y,i,()=>F(ell(0,0,24,12),'#e8a0a8')))},
+ // 62 店主秘藏珠：小木盒裡一顆金珠
+ 62(X){card('#7a4a24');F(box(0,620,S,100));C(ln([[0,622],[S,622]]),4);for(let i=0;i<9;i++){const a=Math.PI+i*Math.PI/8;C(ln([[360+Math.cos(a)*190,390+Math.sin(a)*190],[360+Math.cos(a)*270,390+Math.sin(a)*270]]),9,GOLD)}P(poly([[150,440],[210,330],[510,330],[570,440]]),RED,5);P(disc(360,380,122),GOLD,6);C(disc(360,380,122),6,BLK);F(()=>{c.moveTo(300,300);c.bezierCurveTo(400,330,330,430,430,470);c.bezierCurveTo(470,400,410,320,360,276);c.closePath()},RED);F(ell(312,326,30,20),PAPER);P(box(130,440,460,196),BLK,6);C(box(152,462,416,152),3);P(box(326,424,68,60),GOLD,4);C(disc(360,460,10),6,BLK)},
+ // 63 停電：招牌暗了，只剩一點火光
+ 63(X){F(box(0,0,S,S),'#1b2030');F(disc(360,300,270),'#3a3348');F(disc(360,300,180),'#7a5a2c');[[96,150],[624,150]].forEach(([x,y])=>{const r=RED;RED='#4a4248';lant(x,y,110,150);RED=r});P(()=>{c.moveTo(360,150);c.bezierCurveTo(440,260,430,330,360,340);c.bezierCurveTo(290,330,280,260,360,150);c.closePath()},RED,4);F(()=>{c.moveTo(360,230);c.bezierCurveTo(396,280,392,326,360,330);c.bezierCurveTo(328,326,324,280,360,230);c.closePath()},GOLD);C(ln([[360,330],[360,372]]),8,BLK);P(()=>{c.moveTo(300,376);c.quadraticCurveTo(360,356,420,376);c.lineTo(420,600);c.lineTo(300,600);c.closePath()},PAPER,3);C(()=>{c.moveTo(326,376);c.lineTo(326,440);c.moveTo(396,376);c.lineTo(396,410)},14,'#cdbf9f');P(ell(360,606,170,34),GOLD,5);F(box(0,640,S,80));C(ln([[0,642],[S,642]]),3)},
  // 總裁寫來的一疊信
  24(X){const R=card('#2b3f6b');F(box(0,480,S,240));C(ln([[0,480],[S,480]]),4);for(let i=0;i<6;i++)C(ln([[R()*300,520+i*32],[380+R()*340,520+i*32]]),1.6,'#5d4a3a');
   const env=(x,y,a,top)=>at(x,y,a,()=>{F(box(-196,-112,408,240));P(box(-204,-122,408,240),PAPER,1);C(box(-204,-122,408,240),3,BLK);C(ln([[-204,-122],[0,18],[204,-122]]),3,BLK);if(top){P(disc(0,14,44),RED,3);C(disc(0,14,35),2);T('帝',0,16,42)}});
