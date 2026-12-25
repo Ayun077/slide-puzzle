@@ -217,7 +217,7 @@ func _paint_camp(img: Image, view: Control, next: int, items: Array) -> void:
 		_dim(img, bare)
 
 
-## 木牌：一整片帶樹皮的原木板，圖直接刻在上面；下面用繩子吊一塊橘色的箭頭木片（＝繼續）
+## 木牌：一整片帶樹皮的原木板，上面是剛過那一關的彩色圖；下面用繩子吊一塊橘色的箭頭木片（＝繼續）
 const SIGN_X := 19
 const SIGN_W := 142
 const ARROW_X := 60
@@ -240,7 +240,8 @@ func _paint_sign(img: Image, next: int, snowy: bool, shade: Color) -> void:
 			_px(img, rx + 1, y, Color("#c9a86c"))
 			_px(img, rx + 2, y, INK)
 	_slab(img, x0 + ARROW_X, y0 + 49, ARROW_W, 20, true)
-	_carve(img, next, x0 + SIGN_X + 23, y0 + 12, 27)
+	if next != 1:  # 一關都還沒過就不放圖
+		_last_pic(img, next - 1 if next > 0 else LevelLib.count("a"), x0 + SIGN_X + 23, y0 + 12, 27)
 	_eave(img, x0 + SIGN_X - 5, y0 - 3, SIGN_W + 10, snowy)
 
 
@@ -293,29 +294,21 @@ static func _eave(img: Image, x0: int, y0: int, w: int, snowy: bool) -> void:
 	Wood._flush(img, cells, true)
 
 
-## 這一關的圖：直接刻進木板（凹下去，上緣暗、下緣亮），沒有框
-func _carve(img: Image, next: int, x: int, y: int, s: int) -> void:
-	var lv: Dictionary = LevelLib.load_level("a", next if next > 0 else 1)
-	if not lv.has("picture"):
+## 剛過那一關的彩色圖，描一圈深色邊（還沒過的關不放，免得先看到答案；單色的刻痕也認不出是什麼）
+func _last_pic(img: Image, lv: int, x: int, y: int, s: int) -> void:
+	var d: Dictionary = LevelLib.load_level("a", lv)
+	if not d.has("picture"):
 		return
-	var rows: Array = lv["picture"]["rows"]
+	var rows: Array = d["picture"]["rows"]
 	var cols := String(rows[0]).length()
 	var big := maxi(cols, rows.size())
-	var cw := cols * s / big
-	var ch := rows.size() * s / big
-	var ox := x + (s - cw) / 2
-	var oy := y + (s - ch) / 2
-	var on := func(a: int, b: int) -> bool:
-		return b >= 0 and b < ch and a >= 0 and a < cw and not (String(rows[b * big / s])[a * big / s] in [".", " "])
-	for b in range(0, ch + 1):
-		for a in range(-1, cw + 1):
-			if on.call(a, b):
-				var c := Color("#8f5c34")
-				if not on.call(a, b - 1) or not on.call(a - 1, b):
-					c = Color("#5e3820")
-				_px(img, ox + a, oy + b, c)
-			elif on.call(a, b - 1) or on.call(a - 1, b):
-				_px(img, ox + a, oy + b, Color("#f6d3a0"))
+	var cells := {}
+	for b in rows.size() * s / big:
+		for a in cols * s / big:
+			var ch := String(rows[b * big / s])[a * big / s]
+			if APictures.COLORS.has(ch):
+				cells[Vector2i(x + (s - cols * s / big) / 2 + a, y + (s - rows.size() * s / big) / 2 + b)] = Color(APictures.COLORS[ch])
+	Wood._flush(img, cells, true)
 
 
 ## 剛開始玩：還沒有日曆那些東西，放樹樁（上面是下一個目標）、柴堆、水壺，下面不會空一塊
@@ -459,8 +452,12 @@ func _main(next: int, n: int) -> void:
 		var x0 := (W - 180) / 2
 		y0 = 4 + _oy
 		_hot(x0 + SIGN_X, y0 + 2, SIGN_W, 41, to_map)
-		_text(title, 48, x0 + 82, y0 + 12, 60, "ink", true)
-		_text("%d / %d" % [cleared, n], 24, x0 + 83, y0 + 29, 50, "ink", true)
+		if next == 1:
+			_text(title, 48, x0 + SIGN_X, y0 + 12, SIGN_W, "ink")
+			_text("%d / %d" % [cleared, n], 24, x0 + SIGN_X, y0 + 29, SIGN_W, "ink")
+		else:
+			_text(title, 48, x0 + 82, y0 + 12, 60, "ink", true)
+			_text("%d / %d" % [cleared, n], 24, x0 + 83, y0 + 29, 50, "ink", true)
 		_hot(x0 + ARROW_X, y0 + 47, ARROW_W, 24, go)
 		var w := _text(word, 40, x0 + ARROW_X + 10, y0 + 52, ARROW_W - 30, "light")
 		w.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
