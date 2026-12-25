@@ -18,7 +18,7 @@ for (const id of PATRON_IDS) {
   const long = talk.flatMap(t => t[0].split('|')).filter(t => t.replace(/[「」]/g, '').length > 32);
   ok(!long.length, `${p.zh}：每句 32 字內 ${long}`);
   ok(!/保人|社長|借據|總裁/.test(JSON.stringify(p)), `${p.zh}：沒有洩漏主線答案`);
-  ok(new RegExp(`\\n ${p.scene}\\(`).test(read('story-art.js')) && read('portraits.js').includes(`${p.face}: {`), `${p.zh}：立繪與劇情畫都在`);
+  ok(new RegExp(`\\n ${p.scene}\\(`).test(read('story-art.js')) && read('portraits.js').includes(`${p.face}() {`), `${p.zh}：立繪與劇情畫都在`);
 }
 
 // ---- 每位：成功與失敗，實際變化要等於字條寫的 ----
