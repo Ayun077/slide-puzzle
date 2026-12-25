@@ -48,6 +48,7 @@ def build() -> None:
 
     for slug, src in GAMES.items():
         bp.copy_clean(bp.ROOT / "prototypes" / src, OUT / slug, extra_skip=DEV_ONLY)
+    bp.shrink_js(OUT / "showa-parlor" / "game.js")
     bp.copy_clean(bp.ROOT / "prototypes" / "shared", OUT / "shared")
     og = OUT / "shared" / "og"
     (og / "kekkai-seal.jpg").rename(og / "shimenawa.jpg")

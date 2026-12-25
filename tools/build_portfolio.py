@@ -11,6 +11,7 @@
           └── showa-parlor/     (來自 prototypes/83-pinball-mint/)
 """
 import shutil
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,16 @@ def copy_clean(src: Path, dst: Path, extra_skip: tuple = ()) -> None:
         dst,
         ignore=shutil.ignore_patterns("*.import", ".git*", "__pycache__", *SKIP_NAMES, *extra_skip),
     )
+
+
+def shrink_js(path: Path) -> None:
+    """拿掉註解與縮排讓玩家少下載一點；失敗就照原檔發佈，不擋上線。"""
+    try:
+        r = subprocess.run(["node", "--expose-internals", str(ROOT / "tools" / "shrink_js.cjs"), str(path)],
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+        print(r.stdout.strip() if r.returncode == 0 else f"警告：{path.name} 沒有縮小，照原檔發佈\n{r.stderr[-500:]}")
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"警告：{path.name} 沒有縮小，照原檔發佈（{e}）")
 
 
 SITE = "https://ayun077.github.io/slide-puzzle/games/"
@@ -85,6 +96,7 @@ def main() -> None:
 
     copy_clean(ROOT / "prototypes" / "31-monster-claims-cards", GAMES / "monster-claims")
     copy_clean(ROOT / "prototypes" / "83-pinball-mint", GAMES / "showa-parlor")
+    shrink_js(GAMES / "showa-parlor" / "game.js")
     copy_clean(ROOT / "prototypes" / "87-darwin-almanac", GAMES / "darwin-codex")
     # 結界師：翻譯工具與原文清單不上線（遊戲只需要 i18n/i18n.js 與 i18n/<語言>.js）
     copy_clean(ROOT / "prototypes" / "88-kekkai-seal", GAMES / "kekkai-seal",
