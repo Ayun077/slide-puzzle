@@ -271,14 +271,98 @@ const AFTER = {
   rookie: '小布還是見習勇者。職業那一欄，她改寫成「幫忙的人」。'
 };
 
+// 突襲與騙子（接在原本的後面；存檔用排第幾張來記，不要插隊或改順序）
+const RAIDS = [
+  { who: 'medusa', mood: 'sad', text: '「勇者拿鏡子照我。我現在膝蓋以下都是石頭，走不動。」',
+    left: { label: '那先站著上班', fx: { c: -1, t: -1 }, after: '她在走廊站了一天。勇者以為是新的雕像，蹲在她腳邊綁鞋帶，一抬頭就起不來了。' },
+    right: { label: '請人敲開', fx: { g: -1, c: 1 }, after: '工匠敲了一下午。她說，鞋子上的泥巴也順便敲乾淨了。' } },
+  { who: 'medusa', mood: 'angry', text: '「勇者進門都閉著眼睛，一路撞壞我三個花盆。」',
+    left: { label: '請他睜開眼睛', fx: { c: -1, t: -1 }, after: '他睜開了。現在門口多了一座石像，手還在摸牆壁。' },
+    right: { label: '賠三個花盆', fx: { g: -1, c: 1 }, after: '她買了鐵的。這次換勇者的腳受傷。' },
+    clause: { key: 'K1', label: '照條款：每戶一份', fx: { g: -1 }, after: '三個花盆算一份。她挑了最大的那個，擺在門的正中間。' } },
+  { who: 'cerberus', mood: 'shock', text: '「勇者丟了一顆球，我們追了三公里。回來的時候，城已經被逛完了。」',
+    left: { label: '球先交出來', fx: { c: -1 }, after: '三顆頭都不肯鬆口。最後球分成了三塊。' },
+    right: { label: '買顆球在家玩', fx: { g: -2, c: 1, t: -1 }, after: '勇者一開門，球就滾到腳邊。他們陪玩到天黑，忘了來做什麼。' },
+    clause: { key: 'K2', label: '照條款：自己招來的不賠', fx: {}, after: '沒有人叫牠們追。左邊的說是右邊先跑的，右邊的說是中間的。' } },
+  { who: 'cerberus', mood: 'sleepy', text: '「勇者在門口唱搖籃曲。左邊的睡了，右邊的睡了，中間的還跟著唱。」',
+    left: { label: '買六個耳塞', fx: { g: -1, t: -1 }, after: '牠們聽不到搖籃曲了，也聽不到你叫牠們吃飯。' },
+    right: { label: '請他再唱一次', fx: { c: 1, t: 1 }, after: '大家都睡得很好。勇者自己走進去，出來的時候還小聲跟你說晚安。' } },
+  { who: 'mummy', mood: 'shock', text: '「勇者受傷了，看我身上有繃帶，就撕去包。他們有五個人。」',
+    left: { label: '當作做好事', fx: { c: -1, t: 1 }, after: '五個人都包好了，精神很好，馬上又打了一輪。' },
+    right: { label: '賠你新繃帶', fx: { g: -1, c: 1 }, after: '這次他在上面寫了名字。隔天，五個勇者身上都寫著「木乃伊」。' },
+    clause: { key: 'K1', label: '照條款：每戶一份', fx: { g: -1 }, after: '五段算一份。他請五個勇者排成一排，量了總長度。' } },
+  { who: 'cyclops', mood: 'angry', text: '「勇者往我眼睛撒胡椒。我只有一隻，沒有別的可以用。」',
+    left: { label: '閉著眼睛打', fx: { c: -1, t: -1 }, after: '他亂揮了三個小時。勇者沒被打到，但是躲得很累，先回家了。' },
+    right: { label: '賠一副蛙鏡', fx: { g: -1, c: 1 }, after: '蛙鏡也是兩片的。他戴歪一點，剛好蓋住眼睛。' } },
+  { who: 'cyclops', mood: 'happy', text: '「勇者說不打了，想跟我合照。外面排了二十個人。」',
+    left: { label: '請他們回去', fx: { c: -1, t: -1 }, after: '勇者走了。他在原地蹲了一會，問你他是不是笑得不好看。' },
+    right: { label: '一個人收一枚', fx: { g: 2, t: 1 }, after: '他們付得很高興，說明年還要帶全家來。' } },
+  { who: 'reaper', mood: 'nervous', text: '「勇者說，下棋贏了就不用跟我走。我輸了。」',
+    left: { label: '再下一盤', fx: { c: -1, t: -1 }, after: '他們下到第四天。勇者說他認輸，能不能先讓他回家洗澡。' },
+    right: { label: '請人教你下棋', fx: { g: -2, c: 1 }, after: '老師是老橡。第一課上了三天，只走了一步。' },
+    clause: { key: 'K2', label: '照條款：自己招來的不賠', fx: {}, after: '是他自己答應要下的。他說對，然後問你要不要也來一盤。' } },
+  { who: 'ghost', mood: 'sad', text: '「勇者拿吸塵器追我。我現在有一半在袋子裡。」',
+    left: { label: '先用這一半', fx: { c: -1, t: 1 }, after: '勇者拿著袋子回公會，說抓到半隻，領了一半的獎金。' },
+    right: { label: '把袋子買回來', fx: { g: -2, c: 1 }, after: '袋子裡還有兩隻襪子和一枚金幣。她說，都是她的。' },
+    clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '她說這不是精神損失，是下半身損失。想了想，自己鑽出來了。' } },
+  { who: 'dragon', mood: 'shock', text: '「勇者說要幫我刷牙。我張開嘴，他拔了一顆就跑。」',
+    left: { label: '你還有很多顆', fx: { c: -1, t: 1 }, after: '牠數了一下，還有六十三顆。勇者把那顆掛在脖子上，到處說是打贏的。' },
+    right: { label: '賠一顆金牙', fx: { g: -2, c: 1 }, after: '牠很喜歡，每天晚上都要拿下來數一次。數來數去都是一顆。' } },
+  { who: 'vampire', mood: 'angry', text: '「勇者一大早拉開我的窗簾，說房間要通風。我冒煙了。」',
+    left: { label: '躲進棺材就好', fx: { c: -1, t: 1 }, after: '伯爵躲了一整天。勇者幫他掃了地、曬了被子，說明天再來。' },
+    right: { label: '賠三層窗簾', fx: { g: -2, c: 1, t: -1 }, after: '房間變得很暗。勇者走進去找不到路，兩小時後又從同一個門出來。' } }
+];
+const FRAUDS = [
+  { who: 'medusa', mood: 'smug', text: '「我是美杜莎。今天頭髮比較乖，沒有動。」',
+    left: { label: '那你看我一眼', fx: { c: -1 }, after: '牠看了，你沒有變石像。牠說今天狀況不好，先回去休息。' },
+    right: { label: '賠護髮費', fx: { g: -1, c: 1 }, after: '牠拿錢去買了兩條真的蛇。現在不敢回家。' },
+    caught: '「名冊上沒有你，蛇上面還有玩具店的標價。」牠說，那天有打折。' },
+  { who: 'cerberus', mood: 'nervous', text: '「我是三頭犬。另外兩顆頭今天請假。」',
+    left: { label: '三顆到齊再來', fx: { c: -1 }, after: '隔天牠帶了兩個朋友，三隻擠在同一件外套裡。' },
+    right: { label: '先賠一顆頭', fx: { g: -1, c: 1 }, after: '牠說謝謝，明天換另外一顆來領。' },
+    caught: '「名冊上沒有你，你只是一隻狗。」牠汪了一聲，問你有沒有骨頭。' },
+  { who: 'mummy', mood: 'smug', text: '「我睡了三千年，沒空來投保。你們應該從第一天開始算。」',
+    left: { label: '那要補三千年保費', fx: { g: 1, c: -1 }, after: '牠算了很久，說可能記錯了，是三天。牠真的付了三天的。' },
+    right: { label: '算你有保', fx: { g: -2, c: 1 }, after: '牠領了錢就走。走廊上留下一長條衛生紙。' },
+    caught: '「名冊上沒有你，你包的是衛生紙。」外面在下雨，牠問可不可以等雨停再走。' },
+  { who: 'cyclops', mood: 'nervous', text: '「我是獨眼巨人。我比較矮，是因為我還在長。」',
+    left: { label: '長高了再來', fx: { c: -1 }, after: '五分鐘後牠又來了。這次踩著一張椅子。' },
+    right: { label: '賠一箱牛奶', fx: { g: -1, c: 1 }, after: '牠喝完，把貼紙撕掉，兩隻眼睛都跟你說謝謝。' },
+    caught: '「名冊上沒有你，另一隻眼睛在貼紙下面。」牠眨了一下，貼紙掉了。' },
+  { who: 'reaper', mood: 'proud', text: '「我是死神。你今天不賠我，我明天就來接你。」',
+    left: { label: '那明天見', fx: { c: -1, t: -1 }, after: '牠氣得走出門。勇者看到斗篷，嚇得繞路走。隔天牠睡過頭，沒有來。' },
+    right: { label: '趕快賠給牠', fx: { g: -2, c: 1 }, after: '牠走得太急，把鐮刀忘在這裡。是掃把做的。' },
+    caught: '「名冊上沒有你，鐮刀是紙板做的。」牠說，真的那把拿去磨了。' },
+  { who: 'dragon', mood: 'happy', text: '「我是巴洛斯。我變這麼小，是因為洗澡縮水了。」',
+    left: { label: '晾乾了再來', fx: { c: -1 }, after: '牠在窗台上曬了一下午，還是只有那麼大。' },
+    right: { label: '賠一瓶柔軟精', fx: { g: -1, c: 1 }, after: '牠整瓶倒進澡盆，泡泡從二樓流到大門口。' },
+    caught: '「名冊上沒有你，你是一隻壁虎。」牠問，那你們收不收壁虎。' },
+  { who: 'treant', mood: 'nervous', text: '「我是一棵樹。葉子都掉光了，現在看起來像一支棍子。」',
+    left: { label: '春天再來看看', fx: { c: -1 }, after: '春天到了，牠真的長出一片葉子。牠自己也嚇一跳。' },
+    right: { label: '賠一個花盆', fx: { g: -1, c: 1 }, after: '牠站進去，覺得很舒服，就不走了。現在大家都把傘插在那裡。' },
+    caught: '「名冊上沒有你，你是我們門口的掃把。」難怪今天沒有人掃地。' },
+  { who: 'vampire', mood: 'smug', text: '「我就是伯爵。我白天也能出門，因為有擦防曬。」',
+    left: { label: '晚上再來一次', fx: { c: -1 }, after: '牠晚上沒有來。牠寫了一張紙條，說牠怕黑。' },
+    right: { label: '賠一瓶防曬', fx: { g: -1, c: 1 }, after: '牠帶去海邊用了。伯爵收到一張明信片，上面寫：「海很漂亮。」' },
+    caught: '「名冊上的伯爵，不會吃大蒜麵包。」牠把手上那半條藏到背後。' },
+  { who: 'mimic', mood: 'happy', text: '「我是寶箱怪。我今天不咬人，因為在減肥。」',
+    left: { label: '打開來看看', fx: { c: -1 }, after: '裡面坐著兩個小孩，正在吃便當。他們請你把蓋子關上。' },
+    right: { label: '賠一份減肥餐', fx: { g: -1, c: 1 }, after: '箱子裡伸出一隻手，把餐盒拿進去。過了一會，又遞出來一個空的。' },
+    caught: '「名冊上沒有你，箱子下面有四隻腳。」四隻腳站起來，往兩個方向跑。' },
+  { who: 'fireslime', mood: 'sad', text: '「我是火焰史萊姆。今天風太大，火被吹熄了。」',
+    left: { label: '點著了再來', fx: { c: -1 }, after: '牠跟酒館借了一根火柴，點了很久，只聞到番茄味。' },
+    right: { label: '賠一盒火柴', fx: { g: -1, c: 1 }, after: '牠點不著自己，就拿去烤地瓜，還分了你一個。' },
+    caught: '「名冊上沒有你，你是番茄醬。」牠問，那薯條可不可以投保。' }
+];
+
 // 併進原本的資料
 const D = window.DESK_DATA, E = window.DESK_EVENTS, F = window.DESK_FRIENDS, H = window.DESK_HOOKS, O = window.DESK_OFFICE;
 const { rookie, ...clients } = WHO;
-if (D) { Object.assign(D.WHO, clients); D.ARCS.push(...ARCS); }
+if (D) { Object.assign(D.WHO, clients); D.ARCS.push(...ARCS); D.RAIDS.push(...RAIDS); D.FRAUDS.push(...FRAUDS); }
 if (E) { E.WHO.rookie = rookie; E.EVENTS.push(...EVENTS); }
 if (window.DESK_LINKS) window.DESK_LINKS.push(...LINKS);
 if (F) { Object.assign(F.HELP, HELP); F.CHATS.push(...CHATS); Object.assign(F.POKE, POKE); }
 if (H) { Object.assign(H.SORE, SORE); Object.assign(H.FOND, FOND); }
 if (O) Object.assign(O.AFTER, AFTER);
-return { WHO, ARCS, EVENTS, LINKS, CHATS, POKE, HELP, SORE, FOND, AFTER };
+return { WHO, ARCS, RAIDS, FRAUDS, EVENTS, LINKS, CHATS, POKE, HELP, SORE, FOND, AFTER };
 })();
