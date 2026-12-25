@@ -750,6 +750,10 @@ static func background(parent: Control) -> Control:
 	return bg
 
 
+## 訊息視窗用營地的木牌（2026-12-26）；false 是舊的白卡片，只給比較用
+static var board_look := true
+
+
 ## 勝利 / 失敗彈窗。buttons: [[文字, Callable, 顏色], ...]
 static func overlay(parent: Control, title: String, body: String, title_color: Color, buttons: Array, extra: Control = null) -> Control:
 	var root := ColorRect.new()
@@ -761,17 +765,27 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	var panel := PanelContainer.new()
-	var pb := card_style(PANEL, 32)
+	var pb: StyleBox = card_style(PANEL, 32)
 	pb.content_margin_left = 36
 	pb.content_margin_right = 36
 	pb.content_margin_top = 32
 	pb.content_margin_bottom = 32
+	var boarded: bool = board_look and load("res://scripts/ui/pixel_ui.gd").on()
+	if boarded:
+		pb = StyleBoxEmpty.new()
+		pb.content_margin_left = 36
+		pb.content_margin_right = 36
+		pb.content_margin_top = 68
+		pb.content_margin_bottom = 32
 	panel.add_theme_stylebox_override("panel", pb)
 	panel.custom_minimum_size = Vector2(580, 0)
 	center.add_child(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 20)
+	v.add_theme_constant_override("separation", 26 if boarded else 20)
 	panel.add_child(v)
+	if boarded:
+		load("res://scripts/ui/sign_board.gd").dress(panel, v)
+		title_color = Color("#3a2414") if title_color in [ACCENT, TEXT] else title_color.darkened(0.35)
 	var tl := label(no_orphan(title), 46, title_color)
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tl.custom_minimum_size = Vector2(508, 0)
@@ -788,6 +802,9 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	for spec in buttons:
 		var btn := button(String(spec[0]), Vector2(0, 88), spec[2] if spec.size() > 2 else PANEL)
 		btn.pressed.connect(spec[1])
+		if boarded:
+			load("res://scripts/ui/sign_board.gd").key(btn, spec[2] if spec.size() > 2 else PANEL)
+			btn.set_meta("sign_key", true)
 		v.add_child(btn)
 	_fit_overlay(parent, panel, v)
 	# 彈出：淡入＋卡片從小彈到原尺寸
@@ -805,9 +822,10 @@ static func _fit_overlay(parent: Control, panel: PanelContainer, v: VBoxContaine
 	await parent.get_tree().process_frame
 	if not is_instance_valid(panel) or panel.size.y <= parent.size.y - 24.0:
 		return
-	v.add_theme_constant_override("separation", 12)
+	var roofed := panel.get_theme_stylebox("panel") is StyleBoxEmpty
+	v.add_theme_constant_override("separation", 24 if roofed else 12)
 	var pb: StyleBox = panel.get_theme_stylebox("panel").duplicate()
-	pb.content_margin_top = 18
+	pb.content_margin_top = 56 if roofed else 18
 	pb.content_margin_bottom = 18
 	panel.add_theme_stylebox_override("panel", pb)
 	for c in v.get_children():
