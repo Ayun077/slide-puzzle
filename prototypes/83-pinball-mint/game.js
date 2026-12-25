@@ -12297,6 +12297,7 @@
   function playStory(opts, onDone) {
     if (!storyScene || !opts.lines || !opts.lines.length) { if (onDone) onDone(); return; }
     storyOpen = true;
+    if (window.warmStoryPortraits) window.warmStoryPortraits([...new Set(opts.lines.map(l => l.face).filter(Boolean))].slice(0, 6)); // 這段會出場的人先在背景畫好
     storyQueue = opts.lines;
     storyIdx = 0;
     storyDefBg = opts.bg || 0;

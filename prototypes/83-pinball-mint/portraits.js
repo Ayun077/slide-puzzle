@@ -432,51 +432,109 @@
 
   CAST.bs9 = CAST.sp9; // 第 10 區首領就是社長
 
+  const sheet = (w, h) => { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
   // 紙面的顆粒（一張 128 的小圖重複鋪）
   let grainTile;
   function grain(cx, w, h) {
     if (!grainTile) {
-      grainTile = document.createElement('canvas'); grainTile.width = grainTile.height = 128;
+      grainTile = sheet(128, 128);
       const g = grainTile.getContext('2d'), d = g.createImageData(128, 128);
       for (let i = 0; i < 16384; i++) { const r = hash(i * 7 + 3), lite = r > 0.5; d.data[i * 4] = lite ? 255 : 40; d.data[i * 4 + 1] = lite ? 246 : 30; d.data[i * 4 + 2] = lite ? 226 : 30; d.data[i * 4 + 3] = r > 0.994 ? 150 : Math.abs(r - 0.5) * 34; }
       g.putImageData(d, 0, 0);
     }
     cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = cx.createPattern(grainTile, 'repeat'); cx.fillRect(0, 0, w, h); cx.restore();
   }
-  const cache = {};
-  function render(id, bare, S) {
-    const key = `${id}|${bare}|${S}`;
-    if (cache[key]) return cache[key];
-    const cv = document.createElement('canvas'); cv.width = 240 * S; cv.height = 300 * S;
-    c = cv.getContext('2d'); c.setTransform(S, 0, 0, S, 0, 0); c.lineJoin = 'round';
-    seed = 1; for (const ch of `${id === 'bs9' ? 'sp9' : id}+`) seed = seed * 31 + ch.charCodeAt(0) & 4095;
-    const bg = BGswitch.bg; BGswitch.bg = !bare;
-    if (!bare) { c.fillStyle = PAPER; c.fillRect(0, 0, 240, 300); }
-    CAST[id](); BGswitch.bg = bg;
-    grain(c, cv.width, cv.height);
-    if (!bare) { c.strokeStyle = INK; c.lineWidth = 2.4; c.strokeRect(1.2, 1.2, 237.6, 297.6); }
-    return (cache[key] = cv);
-  }
   const BGswitch = { bg: true };
-  function draw(cv, id) {
+  const keyOf = (id, bare, S) => `${id === 'bs9' ? 'sp9' : id}|${bare ? 1 : 0}|${S}`;
+  // 真的動手畫一張。bare＝去背版：只有人，外圈描一道紙色邊
+  function paint(key) {
+    const [id, b, s] = key.split('|'), bare = b === '1', S = +s, cv = sheet(240 * S, 300 * S);
+    c = cv.getContext('2d'); c.setTransform(S, 0, 0, S, 0, 0); c.lineJoin = 'round';
+    seed = 1; for (const ch of `${id}+`) seed = seed * 31 + ch.charCodeAt(0) & 4095;
+    BGswitch.bg = !bare;
+    if (!bare) { c.fillStyle = PAPER; c.fillRect(0, 0, 240, 300); }
+    CAST[id](); BGswitch.bg = true;
+    grain(c, cv.width, cv.height);
+    if (!bare) { c.strokeStyle = INK; c.lineWidth = 2.4; c.strokeRect(1.2, 1.2, 237.6, 297.6); return cv; }
+    const out = sheet(240, 300), x = out.getContext('2d');
+    for (let i = 0; i < 16; i++) x.drawImage(cv, Math.cos(i * Math.PI / 8) * 5, Math.sin(i * Math.PI / 8) * 5);
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = PAPER; x.fillRect(0, 0, 240, 300);
+    x.globalCompositeOperation = 'source-over'; x.drawImage(cv, 0, 0);
+    return out;
+  }
+
+  // 同一個檔案也在背景執行緒跑：那邊只負責畫，畫好把圖傳回來，遊戲畫面不會停
+  if (typeof document === 'undefined') {
+    self.onmessage = e => {
+      let img = null;
+      try { img = paint(e.data).transferToImageBitmap(); } catch (_) {}
+      self.postMessage([e.data, img], img ? [img] : []);
+    };
+    return;
+  }
+
+  const cache = {}, wants = new Map(); // wants：畫布 → 等著的那張圖，後來改畫別人就蓋掉
+  const me = document.currentScript && document.currentScript.src;
+  let worker = null, dead = !(me && window.Worker && window.OffscreenCanvas && OffscreenCanvas.prototype.transferToImageBitmap);
+  let queue = [], busy = '';
+  function put2(cv, key, img) {
     const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
-    if (!CAST[id]) return false;
-    x.imageSmoothingQuality = 'high';
-    x.drawImage(render(id, false, cv.width > 260 ? 2 : 1), 0, 0, cv.width, cv.height);
+    x.imageSmoothingQuality = key.split('|')[1] === '1' ? 'low' : 'high';
+    if (key.split('|')[1] === '1') x.drawImage(img, 0, 10, 240, 288, 0, 0, cv.width, cv.height);
+    else x.drawImage(img, 0, 0, cv.width, cv.height);
+  }
+  function store(key, img) {
+    cache[key] = img;
+    const big = Object.keys(cache).filter(k => k.endsWith('|2')); // 大張的一張 1MB 多，只留最近 8 張
+    if (big.length > 8) { const old = cache[big[0]]; delete cache[big[0]]; if (old.close) old.close(); }
+    for (const [cv, k] of [...wants]) if (k === key) { wants.delete(cv); put2(cv, key, img); }
+  }
+  // 背景執行緒不能用：等著的當場畫完，之後都用原本的畫法
+  function giveUp() {
+    if (dead) return;
+    dead = true; busy = ''; queue = [];
+    if (worker) worker.terminate();
+    new Set(wants.values()).forEach(k => store(k, paint(k)));
+  }
+  function next() {
+    if (dead || busy || !queue.length) return;
+    try {
+      if (!worker) {
+        worker = new Worker(me);
+        worker.onerror = e => { if (e.preventDefault) e.preventDefault(); giveUp(); };
+        worker.onmessage = e => { const [key, img] = e.data; busy = ''; if (!img) return giveUp(); store(key, img); next(); };
+      }
+      busy = queue.shift(); worker.postMessage(busy);
+    } catch (_) { giveUp(); }
+  }
+  // first＝馬上要用，排到最前面
+  function ask(key, first) {
+    if (dead || cache[key] || busy === key) return;
+    if (first) queue = queue.filter(k => k !== key);
+    if (!queue.includes(key)) first ? queue.unshift(key) : queue.push(key);
+    next();
+  }
+  function show(cv, id, bare, S, now) {
+    if (!CAST[id]) { wants.delete(cv); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); return false; }
+    const key = keyOf(id, bare, S), small = cache[keyOf(id, bare, 1)];
+    wants.delete(cv);
+    if (!cache[key] && (dead || now)) store(key, paint(key));
+    if (cache[key]) { put2(cv, key, cache[key]); return true; }
+    if (small) put2(cv, key, small); else cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); // 先用小張頂著
+    wants.set(cv, key); ask(key, true);
     return true;
   }
-  // 去背版：只有人，外圈描一道紙色邊
-  function guest(cv, id) {
-    if (!CAST[id]) return false;
-    const a = render(id, true, 1), b = document.createElement('canvas'); b.width = 240; b.height = 300;
-    const bc = b.getContext('2d');
-    for (let i = 0; i < 16; i++) bc.drawImage(a, Math.cos(i * Math.PI / 8) * 5, Math.sin(i * Math.PI / 8) * 5);
-    bc.globalCompositeOperation = 'source-in'; bc.fillStyle = PAPER; bc.fillRect(0, 0, 240, 300);
-    bc.globalCompositeOperation = 'source-over'; bc.drawImage(a, 0, 0);
-    const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(b, 0, 10, 240, 288, 0, 0, cv.width, cv.height);
-    return true;
-  }
-  window.drawStoryGuest = guest;
-  window.drawStoryPortrait = draw;
+  // now＝當場畫完才回來（要馬上把畫布存成圖檔的工具用）
+  window.drawStoryPortrait = (cv, id, now) => show(cv, id, false, cv.width > 260 ? 2 : 1, now);
+  window.drawStoryGuest = (cv, id, now) => show(cv, id, true, 1, now);
+  // 等一下會用到的大張先畫
+  window.warmStoryPortraits = ids => ids.forEach(id => CAST[id] && ask(keyOf(id, false, 2)));
   window.STORY_PORTRAIT_IDS = Object.keys(CAST);
+  // 開好遊戲之後，背景把每個人的小張先畫起來
+  const warmAll = () => setTimeout(() => {
+    const ids = Object.keys(CAST), pt = ids.filter(id => id.startsWith('pt'));
+    pt.concat(ids.filter(id => !pt.includes(id))).forEach(id => ask(keyOf(id, false, 1)));
+    pt.forEach(id => ask(keyOf(id, true, 1)));
+  }, 800);
+  if (document.readyState === 'complete') warmAll(); else window.addEventListener('load', warmAll);
 })();
