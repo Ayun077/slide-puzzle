@@ -5628,14 +5628,7 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 .noren-wipe.still .nw-half { transition: none; }
 .noren-wipe.open .nw-half { transition: transform 0.38s cubic-bezier(0.3, 0, 0.3, 1); }
 
-/* ===== 開場店門口 ===== */
-.title-screen { position: fixed; inset: 0; z-index: 980; display: flex; justify-content: center; width: 100%; padding: 0; background: #17110d; border: 0; border-radius: 0; cursor: pointer; }
-.title-screen.hidden { display: none; }
-.title-screen canvas { width: 100%; height: 100%; object-fit: contain; }
-.title-tip { position: absolute; left: 0; right: 0; bottom: calc(5% + env(safe-area-inset-bottom, 0px)); text-align: center; font-family: var(--font-display); font-size: 21px; font-weight: 900; color: #f7ebd2; animation: titleTip 1.6s ease-in-out infinite; }
-.title-tip.hidden { display: none; }
-@keyframes titleTip { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .title-tip { animation: none; } .end-debt.paid b::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .end-debt.paid b::after { transition: none; } }
 
 /* 湊同款的格子；內容太長的視窗，按鈕釘在底下 */
 .relic-chip.sect { display: inline-flex; align-items: center; gap: 1px; width: auto; padding: 0 6px 0 2px; font-size: 14px; font-weight: 900; color: #241912; background: #f0c649; border: 2px solid #160e0a; border-radius: 4px; }
