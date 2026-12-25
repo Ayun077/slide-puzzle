@@ -1,5 +1,5 @@
 extends Node
-## 屋頂比較截圖（2026-12-26）：--tool=roof_shot --pixel --out=<資料夾> --kind=0|1|2 [--only=grass,snow,night,gift,help]
+## 屋頂截圖（2026-12-26）：--tool=roof_shot --pixel --out=<資料夾> [--only=grass,snow,night,gift,help]
 ## 用假的存檔，不動真正的存檔。
 var _sv: SubViewport
 
@@ -14,7 +14,6 @@ func _arg(key: String, def: String) -> String:
 func _ready() -> void:
 	SaveData.enabled = false
 	I18n.set_language("zh", false)
-	load("res://scripts/ui/roof.gd").kind = int(_arg("kind", "0"))
 	for it in _arg("only", "grass,snow,night,gift,help").split(","):
 		load("res://scripts/ui/cabin_view.gd").clock_hour = 21 if it == "night" else 12
 		var st = load("res://scripts/core/save_store.gd").new()
@@ -40,6 +39,6 @@ func _ready() -> void:
 		elif it == "help":
 			menu._show_help_card("map", menu._close_dialog)
 		await get_tree().create_timer(0.8).timeout
-		_sv.get_texture().get_image().save_png("%s/r%s_%s.png" % [_arg("out", ""), _arg("kind", "0"), it])
-		print("shot ", _arg("kind", "0"), " ", it)
+		_sv.get_texture().get_image().save_png("%s/roof_%s.png" % [_arg("out", ""), it])
+		print("shot ", it)
 	get_tree().quit()

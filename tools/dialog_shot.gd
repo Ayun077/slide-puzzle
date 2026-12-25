@@ -1,5 +1,5 @@
 extends Node
-## 訊息視窗截圖（2026-12-26）：--tool=dialog_shot --pixel --out=<資料夾> --tag=new [--old] [--only=help,lang] [--langs=zh] [--h=1280]
+## 訊息視窗截圖（2026-12-26）：--tool=dialog_shot --pixel --out=<資料夾> --tag=new [--tap 每顆按鍵都點一次] [--only=help,lang] [--langs=zh] [--h=1280]
 ## 用假的存檔，不動真正的存檔。
 const Ui = preload("res://scripts/ui/ui.gd")
 const Session = preload("res://scripts/core/session.gd")
@@ -29,10 +29,43 @@ func _open(path: String, lv: int = 1) -> Node:
 	return g
 
 
+## 每顆按鍵都用滑鼠點中心一次（先換掉原本的動作）；最後一顆留著原本的動作，看視窗有沒有真的反應
+func _tap(box: Control, it: String) -> void:
+	var bs: Array = box.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.disabled)
+	for b: Button in bs:
+		var hit := []
+		var olds := b.pressed.get_connections().map(func(c: Dictionary) -> Callable: return c["callable"])
+		for c: Callable in olds:
+			b.pressed.disconnect(c)
+		var cb := func() -> void: hit.append(1)
+		b.pressed.connect(cb)
+		await _click(b)
+		b.pressed.disconnect(cb)
+		for c: Callable in olds:
+			b.pressed.connect(c)
+		print("shot tap ", it, " ", "OK" if hit.size() == 1 else "NG", " ", b.text.left(12))
+	var last: Button = bs.filter(func(b: Button) -> bool: return b.has_meta("sign_key"))[0]
+	var nm := last.text
+	await _click(last)
+	await get_tree().create_timer(0.7).timeout
+	print("shot tap ", it, " 真的按「", nm, "」 ", "視窗關了" if not is_instance_valid(box) or box.is_queued_for_deletion() or not box.is_visible_in_tree() else "視窗還在")
+
+
+func _click(b: Button) -> void:
+	var at := b.get_global_rect().get_center()
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = at
+		e.global_position = at
+		_sv.push_input(e)
+		await get_tree().process_frame
+
+
 func _ready() -> void:
 	SaveData.enabled = false
 	AdManager.instant = true
-	Ui.board_look = not "--old" in OS.get_cmdline_user_args()
 	for lang in _arg("langs", "zh").split(","):
 		I18n.set_language(lang, false)
 		var st = load("res://scripts/core/save_store.gd").new()
@@ -99,4 +132,6 @@ func _ready() -> void:
 						note += " 超出:" + String(c.text).left(8)
 			_sv.get_texture().get_image().save_png("%s/%s_%s_%s.png" % [_arg("out", ""), _arg("tag", "new"), lang, it])
 			print("shot ", lang, " ", it, " ", "OK" if ok else "沒開", note)
+			if ok and "--tap" in OS.get_cmdline_user_args():
+				await _tap(box, it)
 	get_tree().quit()

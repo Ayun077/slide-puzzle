@@ -291,20 +291,13 @@ static func _slab(img: Image, x0: int, y0: int, w: int, h: int, arrow: bool) -> 
 	Wood._flush(img, cells, true)
 
 
-## 木牌上的小屋簷，跟小屋同一種紅瓦；下雪天蓋一層雪
+## 木牌上的小屋簷，跟小屋同一種木片；下雪天蓋一層雪
 static func _eave(img: Image, x0: int, y0: int, w: int, snowy: bool) -> void:
 	var cells := {}
 	for y in 12:
 		var cut := maxi(0, 9 - y)
 		for x in range(cut, w - cut):
-			var row := y / 3
-			var c := Color("#d9483b")
-			if y % 3 == 2 or (x + row * 4) % 8 == 0:
-				c = Color("#b23430")
-			elif y % 3 == 0:
-				c = Color("#ec6a55")
-			if Roof.kind > 0:
-				c = Roof.shingle(x, y, 5)
+			var c := Roof.shingle(x, y, 5)
 			if y >= 10:
 				c = Color("#8a5a34")
 			if snowy:

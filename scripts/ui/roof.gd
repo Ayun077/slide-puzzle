@@ -2,15 +2,13 @@ extends RefCounted
 ## 屋頂的樣子（2026-12-26 開發者：「小木屋是不是不該有磚瓦」）：小木屋、主頁木牌、見面禮、訊息視窗共用。
 ## 木片是窄長形、寬窄不一、每片深淺不同、下緣長短不齊，不要整齊的格線（扁的加深框線又會像磚）。
 const Road = preload("res://scripts/ui/pixel_road.gd")
-## 0 紅瓦（舊）、1 偏紅木片、2 原木色木片。比較用，定案後只留一種
-static var kind := 0
-## 每種：深、三種木片色、亮邊
-const WOOD := [[], ["#5f2a22", "#94432f", "#a8523a", "#853a2b", "#c46f50"], ["#54391f", "#8a6238", "#9c7245", "#785330", "#b98d5b"]]
+## 深、三種木片色、亮邊
+const WOOD := ["#54391f", "#8a6238", "#9c7245", "#785330", "#b98d5b"]
 
 
 ## x、y 從屋頂左上角算；rows 一排木片幾格高
 static func shingle(x: int, y: int, rows: int) -> Color:
-	var p: Array = WOOD[kind]
+	var p := WOOD
 	var row := y / rows
 	var sub := y % rows
 	var u := x + row * 2 + 40

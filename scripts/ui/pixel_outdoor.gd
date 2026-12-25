@@ -14,9 +14,6 @@ const LOG_L := Color("#d9a066")
 const LOG := Color("#b87c48")
 const LOG_D := Color("#8b5a34")
 const LOG_END := Color("#ecc48e")
-const ROOF := Color("#c8483c")
-const ROOF_L := Color("#e0645a")
-const ROOF_D := Color("#9a3430")
 const SNOW := Color("#f6f9fc")
 const SNOW_D := Color("#d6e2ee")
 
@@ -403,7 +400,7 @@ func _ground(pal: Dictionary) -> void:
 	anchors["path"] = path
 
 
-## 小木屋：圓木牆（每根三階明暗、兩端露出年輪）、紅瓦屋頂、亮燈的窗、木門、石頭煙囪；下雪時屋頂積雪
+## 小木屋：圓木牆（每根三階明暗、兩端露出年輪）、木片屋頂、亮燈的窗、木門、石頭煙囪；下雪時屋頂積雪
 func _house(x0: int, base: int) -> void:
 	var hw := 44
 	var wh := 20
@@ -487,22 +484,14 @@ func _house(x0: int, base: int) -> void:
 			_pp(x, y, c)
 	_pp(door.x + 7, door.y + 7, Color("#f5c84c"))
 	_pp(door.x + 7, door.y + 8, Color("#c99a2e"))
-	# 屋頂：梯形，瓦片錯開，最上面一排亮、屋簷一排深色
+	# 屋頂：梯形，木片錯開，屋簷一排深色
 	var ax := x0 + (hw >> 1)
 	var snowy := bool(o.get("snowy", false))
 	for i in rh:
 		var y := top - rh + i
 		var half := int(lerpf(hw / 2.0 - 9.0, hw / 2.0 + 4.0, float(i) / float(rh - 1)))
 		for x in range(ax - half, ax + half + 1):
-			var c := ROOF
-			if i % 2 == 1:
-				c = ROOF_D if ((x + (i >> 1) * 2) % 5 == 0) else ROOF
-			if i % 2 == 0 and i > 0:
-				c = ROOF_L if (x - ax + 40) % 7 < 2 else ROOF
-			if i == 0:
-				c = ROOF_L
-			if Roof.kind > 0:
-				c = Roof.shingle(x - x0 + 8, i, 4)
+			var c := Roof.shingle(x - x0 + 8, i, 4)
 			if snowy and (i < 3 or (i == 3 and (x * 7) % 5 < 2)):
 				c = SNOW if i < 2 else SNOW_D
 			if x == ax - half or x == ax + half or i == rh - 1:

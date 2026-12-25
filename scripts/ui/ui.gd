@@ -750,10 +750,6 @@ static func background(parent: Control) -> Control:
 	return bg
 
 
-## 訊息視窗用營地的木牌（2026-12-26）；false 是舊的白卡片，只給比較用
-static var board_look := true
-
-
 ## 勝利 / 失敗彈窗。buttons: [[文字, Callable, 顏色], ...]
 static func overlay(parent: Control, title: String, body: String, title_color: Color, buttons: Array, extra: Control = null) -> Control:
 	var root := ColorRect.new()
@@ -770,7 +766,7 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	pb.content_margin_right = 36
 	pb.content_margin_top = 32
 	pb.content_margin_bottom = 32
-	var boarded: bool = board_look and load("res://scripts/ui/pixel_ui.gd").on()
+	var boarded: bool = load("res://scripts/ui/pixel_ui.gd").on()
 	if boarded:
 		pb = StyleBoxEmpty.new()
 		pb.content_margin_left = 36
