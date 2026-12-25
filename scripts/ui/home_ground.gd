@@ -208,7 +208,7 @@ func _paint_camp(img: Image, view: Control, next: int, items: Array) -> void:
 				img.set_pixel(x, y, Color(c.r * Road.NIGHT.r, c.g * Road.NIGHT.g, c.b * Road.NIGHT.b))
 	var here := img.get_pixel(2, 2)
 	var bare := img.duplicate() as Image
-	_paint_sign(img, next, snowy, ground.darkened(0.16))
+	_paint_sign(img, next, snowy, here.darkened(0.16))
 	if items.is_empty():
 		_paint_goal(img, 116 + _oy * 2, here.darkened(0.16))
 	else:
@@ -228,109 +228,69 @@ func _paint_sign(img: Image, next: int, snowy: bool, shade: Color) -> void:
 	var y0 := 4 + _oy
 	var x0 := (W - 180) / 2
 	for px: int in [x0 + 31, x0 + 142]:
-		for dx in range(-7, 9):
-			_px(img, px + 3 + dx, y0 + 69, shade)
-			_px(img, px + 3 + dx, y0 + 70, shade)
-		Wood.post(img, px, y0 - 3, 72, px, Color(0, 0, 0, 0))
-		for k in 3:  # 柱腳壓著石頭
-			Road._stone(img, px - 2 + k * 5, y0 + 70 + k % 2, 2 if k == 1 else 1, snowy)
-	_slab(img, x0 + SIGN_X, y0 + 3, SIGN_W, 39, 4, false)
-	# 繩子
-	for rx: int in [x0 + ARROW_X + 10, x0 + ARROW_X + ARROW_W - 20]:
-		for y in range(y0 + 38, y0 + 50):
+		for dx in range(-6, 13):
+			_px(img, px + dx, y0 + 70, shade)
+			_px(img, px + dx, y0 + 71, shade)
+		Wood.post(img, px, y0 + 4, 66, px, Color(0, 0, 0, 0))
+	_slab(img, x0 + SIGN_X, y0 + 8, SIGN_W, 35, false)
+	for rx: int in [x0 + ARROW_X + 10, x0 + ARROW_X + ARROW_W - 22]:  # 繩子
+		for y in range(y0 + 43, y0 + 51):
 			_px(img, rx - 1, y, INK)
-			_px(img, rx, y, Color("#e8d3a0") if y % 3 else Color("#b8935a"))
-			_px(img, rx + 1, y, Color("#c9a86c") if y % 3 != 1 else Color("#8f6c3c"))
+			_px(img, rx, y, Color("#f0dcae"))
+			_px(img, rx + 1, y, Color("#c9a86c"))
 			_px(img, rx + 2, y, INK)
-		_disc(img, rx + 0.5, y0 + 38.0, 2.6, INK)
-		_disc(img, rx + 0.5, y0 + 38.0, 1.6, Color("#e8d3a0"))
-	_slab(img, x0 + ARROW_X, y0 + 47, ARROW_W, 21, 9, true)
-	for px: int in [x0 + 34, x0 + 145]:  # 釘子
-		for ny: int in [y0 + 10, y0 + 33]:
-			_r(img, px - 1, ny - 1, 4, 4, Color("#8a5a34"))
-			_r(img, px, ny, 2, 2, Color("#c9d0d8"))
-			_px(img, px + 1, ny + 1, Color("#5f6672"))
-	_carve(img, next, x0 + SIGN_X + 25, y0 + 8, 28)
-	if snowy:
-		_snow_cap(img, x0 + SIGN_X, SIGN_W, y0)
-		_snow_cap(img, x0 + ARROW_X, ARROW_W - 9, y0 + 44)
+	_slab(img, x0 + ARROW_X, y0 + 49, ARROW_W, 20, true)
+	_carve(img, next, x0 + SIGN_X + 23, y0 + 12, 27)
+	_eave(img, x0 + SIGN_X - 5, y0 - 3, SIGN_W + 10, snowy)
 
 
-## 一片原木板。木紋是一條條長線，遇到樹節會繞過去；上下緣留著樹皮。arrow：右端削成箭頭、橘色
-static func _slab(img: Image, x0: int, y0: int, w: int, h: int, s: int, arrow: bool) -> void:
-	var face := Color("#dba56a")
-	var line := Color("#c18a50")
-	var deep := Color("#a87240")
-	var hi := Color("#eec48e")
-	if arrow:
-		face = Color("#e8823a")
-		line = Color("#d26d2b")
-		deep = Color("#b85a22")
-		hi = Color("#f7a862")
+## 刨平的木板：四角圓、邊線直，只有幾道淡淡的木紋。arrow：右端是箭頭、橘色
+static func _slab(img: Image, x0: int, y0: int, w: int, h: int, arrow: bool) -> void:
+	var face := Color("#f0913f") if arrow else Color("#e3b077")
+	var hi := Color("#ffb871") if arrow else Color("#f5cf9d")
+	var low := Color("#cf6d28") if arrow else Color("#bd8450")
+	var line := Color("#e68335") if arrow else Color("#d9a368")
 	var cells := {}
-	var knots := [[w * 0.93, h * 0.62], [w * 0.52, h * 0.86]] if not arrow else [[w * 0.09, h * 0.5]]
-	for x in w:
-		var top := roundi((Road.noise(x * 0.07, s) - 0.3) * 4.0)
-		var bot := h - 1 - roundi((Road.noise(x * 0.06, s + 20.0) - 0.3) * 4.0)
+	for y in h:
+		var v := mini(y, h - 1 - y)
+		var cut: int = [3, 1, 1][v] if v < 3 else 0
+		var right := w - 1 - cut
 		if arrow:
-			top = roundi(Road.noise(x * 0.12, s) * 1.6)
-			bot = h - 1 - roundi(Road.noise(x * 0.1, s + 20.0) * 1.6)
-			var tip := x - (w - h / 2 - 2)
-			if tip > 0:
-				top += tip
-				bot -= tip
-		for y in range(maxi(0, top), bot + 1):
-			# 兩端鋸得不平
-			var edge := minf(x, w - 1 - x if not arrow else 99) - Road.noise(y * 0.35, s + (3.0 if x < w / 2 else 13.0)) * 3.0
-			if edge < 0.0:
-				continue
-			var g := float(y)
-			var near := 99.0
-			for k: Array in knots:
-				var dx := (x - float(k[0])) / 9.0
-				var dy := y - float(k[1])
-				g += signf(dy) * 3.4 * exp(-dx * dx) * exp(-absf(dy) / 9.0)
-				near = minf(near, Vector2((x - float(k[0])) * 0.62, dy).length())
-			g += (Road.noise(x * 0.035, s + y * 0.02) - 0.5) * 5.0
-			var f := fposmod(g, 4.0)
+			right = w - 1 - (h / 2 - 1 - v)
+		for x in range(cut, right + 1):
 			var c := face
-			if f < 1.0 and Road.noise(x * 0.09 + s, floorf(g / 4.0) * 3.7) > 0.34:
+			if y < 2:
+				c = hi
+			elif y >= h - 3:
+				c = low
+			elif y % 7 == 4 and Road._h(x / 13, y + w) > 0.45:
 				c = line
-			elif f >= 2.0 and f < 3.0 and Road.noise(x * 0.07 + s + 50.0, floorf(g / 4.0) * 5.1) > 0.68:
-				c = hi
-			if near < 1.3:
-				c = Color("#6e4529") if not arrow else deep.darkened(0.3)
-			elif near < 2.5:
-				c = deep
-			if y - top < 1:
-				c = hi if arrow else Color("#a8764a")
-			elif y - top < 2:
-				c = hi
-			elif bot - y < (2 if arrow else 3):
-				c = deep if arrow or bot - y == 2 else Color("#7d5233")
-			elif edge < 1.0:
-				c = hi if x < w / 2 else deep
 			cells[Vector2i(x0 + x, y0 + y)] = c
-	# 板子在地上／柱子上的影子邊
-	for p: Vector2i in cells:
-		if not cells.has(p + Vector2i(0, 1)):
-			_px(img, p.x, p.y + 2, Color(0.23, 0.14, 0.08, 0.28))
 	Wood._flush(img, cells, true)
 
 
-## 上緣積雪：厚薄不一，往下垂幾格
-static func _snow_cap(img: Image, x0: int, w: int, y0: int) -> void:
-	for x in range(2, w - 2):
-		var n := Road.noise(x * 0.11 + x0, 3.0)
-		if n < 0.24:
-			continue
-		var y := y0
-		while y < y0 + 12 and img.get_pixel(clampi(x0 + x, 0, img.get_width() - 1), y) != INK:
-			y += 1
-		var deep := 1 + roundi(n * 3.0)
-		_px(img, x0 + x, y - 1, Color("#ffffff"))
-		for k in deep:
-			_px(img, x0 + x, y + k, Color("#ffffff") if k < deep - 1 else Color("#cfdde8"))
+## 木牌上的小屋簷，跟小屋同一種紅瓦；下雪天蓋一層雪
+static func _eave(img: Image, x0: int, y0: int, w: int, snowy: bool) -> void:
+	var cells := {}
+	for y in 12:
+		var cut := maxi(0, 9 - y)
+		for x in range(cut, w - cut):
+			var row := y / 3
+			var c := Color("#d9483b")
+			if y % 3 == 2 or (x + row * 4) % 8 == 0:
+				c = Color("#b23430")
+			elif y % 3 == 0:
+				c = Color("#ec6a55")
+			if y >= 10:
+				c = Color("#8a5a34")
+			if snowy:
+				var edge := 5.0 + 1.5 * sin(x * 0.24)
+				if y < edge:
+					c = Color("#ffffff")
+				elif y < edge + 1.0:
+					c = Color("#cfdde8")
+			cells[Vector2i(x0 + x, y0 + y)] = c
+	Wood._flush(img, cells, true)
 
 
 ## 這一關的圖：直接刻進木板（凹下去，上緣暗、下緣亮），沒有框
@@ -340,19 +300,19 @@ func _carve(img: Image, next: int, x: int, y: int, s: int) -> void:
 		return
 	var rows: Array = lv["picture"]["rows"]
 	var cols := String(rows[0]).length()
-	var u: int = maxi(1, s / maxi(cols, rows.size()))
-	var ox := x + (s - cols * u) / 2
-	var oy := y + (s - rows.size() * u) / 2
+	var big := maxi(cols, rows.size())
+	var cw := cols * s / big
+	var ch := rows.size() * s / big
+	var ox := x + (s - cw) / 2
+	var oy := y + (s - ch) / 2
 	var on := func(a: int, b: int) -> bool:
-		return b >= 0 and b < rows.size() * u and a >= 0 and a < cols * u and not (String(rows[b / u])[a / u] in [".", " "])
-	for b in range(0, rows.size() * u + 1):
-		for a in range(-1, cols * u + 1):
+		return b >= 0 and b < ch and a >= 0 and a < cw and not (String(rows[b * big / s])[a * big / s] in [".", " "])
+	for b in range(0, ch + 1):
+		for a in range(-1, cw + 1):
 			if on.call(a, b):
 				var c := Color("#8f5c34")
 				if not on.call(a, b - 1) or not on.call(a - 1, b):
 					c = Color("#5e3820")
-				elif (a / u + b / u) % 2 == 0:
-					c = Color("#99653a")
 				_px(img, ox + a, oy + b, c)
 			elif on.call(a, b - 1) or on.call(a - 1, b):
 				_px(img, ox + a, oy + b, Color("#f6d3a0"))
@@ -498,11 +458,11 @@ func _main(next: int, n: int) -> void:
 	if look == "a":
 		var x0 := (W - 180) / 2
 		y0 = 4 + _oy
-		_hot(x0 + SIGN_X, y0 + 2, SIGN_W, 42, to_map)
-		_text(title, 48, x0 + 82, y0 + 7, 60, "ink", true)
-		_text("%d / %d" % [cleared, n], 24, x0 + 83, y0 + 25, 50, "ink", true)
-		_hot(x0 + ARROW_X, y0 + 46, ARROW_W, 24, go)
-		var w := _text(word, 40, x0 + ARROW_X + 12, y0 + 51, ARROW_W - 30, "light")
+		_hot(x0 + SIGN_X, y0 + 2, SIGN_W, 41, to_map)
+		_text(title, 48, x0 + 82, y0 + 12, 60, "ink", true)
+		_text("%d / %d" % [cleared, n], 24, x0 + 83, y0 + 29, 50, "ink", true)
+		_hot(x0 + ARROW_X, y0 + 47, ARROW_W, 24, go)
+		var w := _text(word, 40, x0 + ARROW_X + 10, y0 + 52, ARROW_W - 30, "light")
 		w.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	else:
 		_hot(7, y0 - 3, W - 14, 64, to_map)

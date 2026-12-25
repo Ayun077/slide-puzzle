@@ -30,66 +30,51 @@ static func half(t: float) -> float:
 
 
 ## door：門口中間（這張圖的座標，下半那張的 y 是負的）
+## 整理過的小路：邊線平順、路面乾淨，鋪一排踏腳石（第一次重畫把邊緣弄得坑坑疤疤，被說「太破爛」）
 static func paint(img: Image, door: Vector2i, ground: Color, snowy: bool, theme: String) -> void:
-	var dirt := Color("#d9b98a")
+	var dirt := Color("#ecd6ab")
 	if snowy:
-		dirt = Color("#cdb594")
+		dirt = Color("#e6d5b8")
 	elif theme == "desert" or theme == "beach":
-		dirt = Color("#f8e6bf")
-	var lit := dirt.lightened(0.13)
-	var low := dirt.darkened(0.07)
-	var rim := dirt.darkened(0.24)
+		dirt = Color("#fbeccb")
+	var rim := dirt.darkened(0.2)
 	var W := img.get_width()
 	for y in range(maxi(0, door.y), img.get_height()):
 		var t := float(y - door.y)
 		var c := door.x + mid(t)
 		var hw := half(t)
-		for x in range(maxi(0, int(c - hw - 5)), mini(W, int(c + hw + 6))):
-			# 邊緣一塊一塊地凹凸，不是直線
-			var side := 7.0 if x < c else 31.0
-			var e := hw + (noise(side, t * 0.16) - 0.5) * 5.0 * minf(1.0, t / 14.0) + (noise(side + 9.0, t * 0.5) - 0.5) * 2.0
+		for x in range(maxi(0, int(c - hw - 3)), mini(W, int(c + hw + 4))):
 			var d := absf(x + 0.5 - c)
-			if d > e:
-				if snowy and d < e + 1.6 and x > c:  # 路邊堆起來的雪，背光那側有影子
-					img.set_pixel(x, y, Color("#c3d2e2"))
-				continue
-			# 中間常走，踩得又平又淺；兩旁深一點，散著土粒
-			var worn := d < e * (0.42 + 0.22 * noise(side + 60.0, t * 0.12))
-			var col := lit if worn else dirt
-			var g := _h(x, int(t) + 500)
-			if e - d < 1.1:
-				col = rim if x < c else low
-			elif e - d < 2.4 and x < c:
-				col = low.darkened(0.06)
-			elif g > 0.965:
-				col = low.darkened(0.1)
-			elif g < 0.03:
-				col = dirt.lightened(0.24)
-			if snowy and e - d >= 1.1 and d > e * 0.6 and noise(x * 0.3 + 90.0, t * 0.3 + 5.0) > 0.7:
-				col = ground.lerp(dirt, 0.25)  # 只有路邊還留著一點雪
-			img.set_pixel(x, y, col)
-	# 腳印：左右腳交替，越近越大
-	var s := 7
+			if d <= hw - 1.0:
+				img.set_pixel(x, y, dirt)
+			elif d <= hw:
+				img.set_pixel(x, y, rim)
+			elif d <= hw + 1.0:  # 路邊一道亮邊
+				img.set_pixel(x, y, Color("#d3dfea") if snowy else ground.lightened(0.18))
+	# 踏腳石：左右交替，越近越大
+	var s := 7.0
 	var k := 0
-	while s < 205:
-		var big := s > 45
-		var p := Vector2i(int(door.x + mid(s) + (-1 if k % 2 else 1) * half(s) * 0.26), door.y + s)
-		for q: Array in ([[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2], [0, 4], [1, 4]] if big else [[0, 0], [0, 1]]):
-			_p(img, p.x + int(q[0]), p.y + int(q[1]), rim)
-		s += 9 if big else 6
+	while s < 215.0:
+		var hw := half(s)
+		var rx := hw * 0.46
+		var ry := maxf(1.5, rx * 0.5)
+		_slate(img, door.x + mid(s) + (-0.36 if k % 2 else 0.36) * hw, door.y + s, rx, ry)
+		s += ry * 1.75 + 2.0
 		k += 1
-	# 路邊的石頭和草
-	for i in 17:
-		var st := 9.0 + i * 11.5 + _h(i, 3) * 6.0
-		var left := i % 2 == 0
-		var px := int(door.x + mid(st) + (-1.0 if left else 1.0) * (half(st) + 1.5))
-		var py := door.y + int(st)
-		if _h(i, 8) < 0.55:
-			_stone(img, px, py, 2 if st > 40.0 and _h(i, 5) > 0.4 else 1, snowy)
-		else:
-			var g := Color("#8fa06a") if snowy else ground.darkened(0.32)
-			for b: Array in [[-2, 0], [-2, -1], [0, 0], [0, -1], [0, -2], [2, 0], [2, -1], [1, 0], [-1, 0]]:
-				_p(img, px + int(b[0]), py + int(b[1]), g if int(b[1]) > -2 else g.lightened(0.25))
+
+
+static func _slate(img: Image, cx: float, cy: float, rx: float, ry: float) -> void:
+	for y in range(floori(cy - ry) - 1, ceili(cy + ry) + 2):
+		for x in range(floori(cx - rx) - 1, ceili(cx + rx) + 1):
+			# 比橢圓方一點，像切好的石板
+			var dx := absf(x + 0.5 - cx) / rx
+			var d := pow(dx, 3.0) + pow(absf(y + 0.5 - cy) / ry, 3.0)
+			var under := pow(dx, 3.0) + pow(absf(y - 0.5 - cy) / ry, 3.0)
+			if d <= 1.0:
+				var top := pow(dx, 3.0) + pow(absf(y - 0.5 - cy) / ry, 3.0) > 1.0 and y < cy
+				_p(img, x, y, Color("#dfe1e0") if top else Color("#c6c9ca"))
+			elif under <= 1.0 and y > cy:
+				_p(img, x, y, Color("#94938f"))
 
 
 static func _p(img: Image, x: int, y: int, c: Color) -> void:
