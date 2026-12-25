@@ -31,5 +31,12 @@ ok(!lost.length, `台詞用到的畫都存在${lost}`);
   old.startStage(29, 'campaign'); old.run.cash = 1e9; old.finishRun(true);
   ok(old.save.storySeen.after9 === 1, '舊存檔重打帝都，真相會播');
 }
+{ // 上一段劇情的人不能留到下一段：下一段第一句是旁白時，畫面上不該有人
+  const a = loadShowaHeadless(`window.drawStoryPortrait = () => true;\n${GAME}`, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, storySeen: { prologue: 1 }, clearedStages: [...Array(30).keys()] } });
+  a.startStage(29, 'campaign'); a.run.cash = 1e9; a.finishRun(true);
+  const shown = !a.storyFace.classList.contains('hidden');
+  a.startChairs();
+  ok(shown && a.storyFace.classList.contains('hidden'), '新劇情從旁白開始，上一段的人物會收掉');
+}
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);
