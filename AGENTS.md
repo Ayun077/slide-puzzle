@@ -30,6 +30,7 @@
 4. 推 master 後在 `D:/bf-master` 跑 `python tools/build_studio.py`（先不帶 `--publish` 看 `build/studio` 的 git status），確認後 `--publish`，把 nearmiss-studio 對外網站也更新。
 5. 改了 JS／CSS 要把 `index.html` 裡的 `?v=N` 加一，否則玩家讀到舊快取。
 6. 上線後抓線上 `games/<遊戲>/index.html` 看 `?v=` 有沒有變。
+7. 上架 Google Play 或正式對外推出前，照 [docs/手遊檢核表.md](docs/手遊檢核表.md) 逐項打勾；修好待補項目就更新表裡的「五款現況」。平常的小更新不用整份跑。
 
 開發者已長期同意：網頁五款改完、測試通過就照上面流程一路推到兩個網站，不必每次問。
 **例外要先問**：方塊露營的 `blockforest` repo、Android 打包上傳、任何付費／帳號／後台設定。
