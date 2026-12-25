@@ -837,6 +837,7 @@ func _test_save_roundtrip() -> void:
 	var s3 := SaveStore.new()
 	check(not s3.from_json("這不是 JSON"), "壞掉的存檔不會讀入")
 	check(s3.to_json() == SaveStore.new().to_json(), "讀取失敗時維持預設值")
+	_test_save_damage(s.to_json(), path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -2360,6 +2361,8 @@ func _test_google_account() -> void:
 	check(CS.decide("new", false, "old", 3, st) == "upload", "離線玩過、雲端沒變 → 上傳")
 	check(CS.decide("marks", false, "other", 4, st) == "adopt", "這支沒玩、別支手機玩過 → 換成雲端的")
 	check(CS.decide("new", true, "other", 4, st) == "ask", "兩支手機都玩過 → 問玩家")
+	check(CS.decide("zero", false, "old", 3, st, true) == "adopt", "存檔歸零、雲端有進度 → 換回雲端的，不上傳")
+	check(CS.decide("less", true, "old", 3, st, true) == "ask", "過的關變少又有新進度 → 問玩家，不上傳")
 	check(CS.decide("new", false, "mine", 4, {"rev": 3, "hash": "old", "sent": "mine"}) == "upload", "上次其實傳到了、只是沒收到回應 → 不問，接著傳")
 	# 指紋
 	var a := SaveStore.new()
@@ -4402,3 +4405,47 @@ func _test_garden() -> void:
 		var t: Dictionary = VI.today(st, "2026-02-%02d" % d)
 		asked = asked or String(t["task"]) == "crop"
 	check(asked, "種過菜之後訪客會來要作物")
+
+
+## 存檔壞掉（2026-12-25）：用備份救回、備份不被壞檔蓋掉、只有壞掉的那一欄歸零
+func _test_save_damage(good: String, path: String) -> void:
+	var write := func(p: String, t: String) -> void:
+		var f := FileAccess.open(p, FileAccess.WRITE)
+		f.store_string(t)
+		f.close()
+	var ends := ["", ".bak", ".bad", ".tmp"]
+	var half := good.left(good.length() / 2)
+	write.call(path, half)
+	write.call(path + ".bak", good)
+	var a := SaveStore.new()
+	check(a.load_from(path) and a.to_json() == good, "主檔斷半：用備份救回")
+	check(FileAccess.get_file_as_string(path + ".bak") == good and FileAccess.get_file_as_string(path + ".bad") == half, "救回後備份還是好的，壞檔另外留著")
+	write.call(path, half)
+	write.call(path + ".bak", half)
+	var b := SaveStore.new()
+	check(not b.load_from(path) and b.save_to(path) and b.save_to(path), "兩份都壞：從頭開始，還能存")
+	check(FileAccess.get_file_as_string(path + ".bad") == half, "存兩次之後壞檔還在")
+	for e: String in ends:
+		if FileAccess.file_exists(path + e):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + e))
+	var full: Dictionary = JSON.parse_string(good)
+	var plain := SaveStore.new()
+	plain.from_json(good)
+	var bad := []
+	for k: String in full:
+		for v: Variant in [null, 5, "x", [], {}]:
+			if SaveStore._same_type(v, full[k]):
+				continue
+			var d := full.duplicate(true)
+			d[k] = v
+			var t := SaveStore.new()
+			var ok: bool = t.from_json(JSON.stringify(d)) == true
+			for other: String in full:
+				ok = ok and SaveStore._same_type(t.data.get(other), plain.data[other])
+			if k != "cleared":
+				ok = ok and t.data["cleared"] == plain.data["cleared"]
+			if k != "gold":
+				ok = ok and t.data["gold"] == plain.data["gold"]
+			if not ok:
+				bad.append("%s=%s" % [k, JSON.stringify(v)])
+	check(bad.is_empty(), "一欄壞掉只影響那一欄：%s" % ", ".join(bad))

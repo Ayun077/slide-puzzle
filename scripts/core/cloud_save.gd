@@ -64,9 +64,12 @@ static func is_new(store) -> bool:
 ##   "same" 一樣　"upload" 只有手機有新進度　"adopt" 只有雲端有新進度（直接換成雲端的不會少東西）　"ask" 兩邊都有，要問玩家
 ## played = 上次對齊之後，這支手機有沒有玩出新進度。st = 上次對齊的紀錄 {rev, hash, sent}：sent 是最後一次送出去的指紋——送到了但回應沒收到（切到背景、斷線）時，
 ## 雲端那份其實是自己傳的，不該當成別支手機的進度來問
-static func decide(local_hash: String, played: bool, cloud_hash: String, cloud_rev: int, st: Dictionary) -> String:
+## behind = 這支手機過的關比雲端少：正常玩不會變少，多半是存檔壞掉歸零，不能自動蓋掉雲端（2026-12-25）
+static func decide(local_hash: String, played: bool, cloud_hash: String, cloud_rev: int, st: Dictionary, behind: bool = false) -> String:
 	if cloud_hash == local_hash:
 		return "same"
+	if behind:
+		return "ask" if played else "adopt"
 	if cloud_rev == int(st.get("rev", 0)) or cloud_hash == String(st.get("sent", "")):
 		return "upload"
 	return "ask" if played else "adopt"

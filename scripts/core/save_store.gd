@@ -350,9 +350,22 @@ func from_json(text: String) -> bool:
 	if not d is Dictionary:
 		return false
 	var base := defaults()
+	# 某一欄壞掉（型別不對）只把那一欄換回預設值，其他進度留著（2026-12-25）
 	for k in base:
 		if d.has(k):
+			if not _same_type(d[k], base[k]):
+				d[k] = base[k]
 			base[k] = d[k]
+	for part in ["cleared", "best", "scores"]:
+		for p in base[part].keys():
+			var want: Variant = [] if part == "cleared" else {}
+			if not _same_type(base[part][p], want):
+				base[part][p] = want
+	var recs: Variant = base["daily"].get("records")
+	if recs is Dictionary:
+		for date in recs.keys():
+			if not recs[date] is Dictionary:
+				recs.erase(date)
 	# JSON 讀回來的數字都是 float，整數值轉回 int
 	base = _intify(base)
 	for p in ["a", "p", "h", "x"]:
@@ -495,6 +508,10 @@ static func _renumber_levels(base: Dictionary) -> void:
 		base["perfect_ms"] = pm
 
 
+static func _same_type(a: Variant, b: Variant) -> bool:
+	return typeof(a) == typeof(b) or ((a is int or a is float) and (b is int or b is float))
+
+
 static func _intify(v: Variant) -> Variant:
 	if v is float and is_equal_approx(v, roundf(v)) and absf(v) < 9.0e15:
 		return int(v)
@@ -533,14 +550,12 @@ func save_to(path: String) -> bool:
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
-		f = FileAccess.open(path, FileAccess.WRITE)
-		if f == null:
-			return false
-		f.store_string(payload)
-		f.close()
-		return true
+		return false
 	f.store_string(payload)
 	f.close()
+	if FileAccess.get_file_as_string(tmp) != payload:  # 空間滿了只寫進一半：原本的存檔不要動（2026-12-25）
+		DirAccess.remove_absolute(_abs_path(tmp))
+		return false
 	var p_abs := _abs_path(path)
 	var tmp_abs := _abs_path(tmp)
 	var bak_abs := _abs_path(path + ".bak")
@@ -561,6 +576,10 @@ func load_from(path: String) -> bool:
 	if FileAccess.file_exists(path):
 		if from_json(FileAccess.get_file_as_string(path)):
 			return true
+		# 壞檔移到旁邊留著：下次存檔時才不會把它換成備份、蓋掉好的那份（2026-12-25）
+		if FileAccess.file_exists(path + ".bad"):
+			DirAccess.remove_absolute(_abs_path(path + ".bad"))
+		DirAccess.rename_absolute(_abs_path(path), _abs_path(path + ".bad"))
 	var bak := path + ".bak"
 	if FileAccess.file_exists(bak) and from_json(FileAccess.get_file_as_string(bak)):
 		save_to(path)
