@@ -518,7 +518,7 @@ const dirOnly = html => String(html == null ? '' : html).replace(/([+＋−]|(?<
 const METER_ICON = { g: 'i-gold', c: 'i-monster', t: 'i-hero' };
 // 2026-12-13：選項上一律不顯示數字（現金也一樣），只給一個方向箭頭；實際變多少，蓋章後才在結果欄公布
 
-const NOT_CLIENT = new Set(['hero', 'guild', 'union', 'mayor', 'tour', 'heroMom', 'isekai', 'bard', 'merchant', 'king', 'mom', 'imp', 'accountant', 'intern', 'chef', 'reporter']);
+const NOT_CLIENT = new Set(['hero', 'guild', 'union', 'mayor', 'tour', 'heroMom', 'isekai', 'bard', 'merchant', 'king', 'mom', 'imp', 'accountant', 'intern', 'chef', 'reporter', 'rookie']);
 const CLIENT_POOL = Object.keys(WHO).filter(k => !NOT_CLIENT.has(k) && k !== 'mimicUnion');
 
 // ---------- 每週一的《魔界日報》新聞 ----------
@@ -1482,7 +1482,7 @@ function decodeQueueItem(raw) {
   if (raw.kind === 'rare') { const base = RARES.find(r => r.id === raw.id); return base ? { kind: 'rare', card: raw.who ? { ...base, who: raw.who } : base, vip: !!raw.vip } : null; }
   if (raw.kind === 'rush') { const card = RUSHES.find(r => r.id === raw.id); return card ? { kind: 'rush', card, vip: !!raw.vip } : null; }
   if (raw.kind === 'siege') return { kind: 'siege', n: raw.n || 1 };
-  if (raw.kind === 'story') return STORY.chapters[raw.n - 1] ? { kind: 'story', n: raw.n } : null;
+  if (raw.kind === 'story') return chapterOf(raw.n) ? { kind: 'story', n: raw.n } : null;
   if (raw.kind === 'chat') return CHATS.some(c => c.id === raw.id) ? { kind: 'chat', id: raw.id, echo: raw.echo || '' } : null;
   if (raw.kind === 'link') return linkOf(raw.id) ? { kind: 'link', id: raw.id, by: raw.by, label: raw.label } : null;
   if (raw.kind === 'loop') return TERMS.LOOPS[raw.k] ? { kind: 'loop', k: raw.k } : null;
@@ -2656,7 +2656,7 @@ function showCard() {
     ? T('★ VIP 大單')
     : T({ loop: '鑽漏洞', chat: '下班後', link: '鄰居找上門', rare: '稀有突發', raid: '突襲理賠', rush: '◆ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請', siege: '◆ 守城戰', story: '主線', mate: '隔壁窗口' }[item.kind === 'loop' ? 'loop' : kind]);
   if (item.kind === 'hook') $('kindTag').textContent = T('上次的事');
-  if (item.kind === 'story') $('kindTag').textContent = T('主線 {0}/{1}', item.n, STORY.chapters.length);
+  if (item.kind === 'story') $('kindTag').textContent = item.n > STORY.chapters.length ? T('第二部 {0}/{1}', item.n - STORY.chapters.length, STORY.sequel.length) : T('主線 {0}/{1}', item.n, STORY.chapters.length);
   if (item.kind === 'siege') $('kindTag').textContent = T('◆ 守城戰 {0}/3', item.n);
   $('kindTag').textContent = $('kindTag').textContent.replace(/^[◆★]\s*/, '');
   if (item.kind === 'finale') $('kindTag').textContent = T('決戰 {0}/3', item.n || 3);
@@ -2815,6 +2815,7 @@ $('proSkip').addEventListener('click', e => { e.stopPropagation(); SFX.tick(); e
 // ---------- 主線「金庫每天少一枚金幣」（內容在 story.js，進度存 monsterDesk.office 的 story） ----------
 // seen 看過第幾章的漫畫、done 第幾章的申請書蓋過章、no 第六章被你駁回幾次、end 看過真結局
 const STORY = window.DESK_STORY;
+const chapterOf = n => [...STORY.chapters, ...STORY.sequel][n - 1];  // 第 7 章起是第二部，看過真結局才會播
 function storyLog() {
   const o = loadOffice();
   if (!o.story || o.story.v !== STORY.v) o.story = { v: STORY.v, seen: 0, done: 0, no: 0, end: false };  // 主線重寫過就從頭播
@@ -2823,26 +2824,35 @@ function storyLog() {
 // 下一章能不能播：上一張申請書蓋完章，而且職級到了
 function storyNext() {
   const s = storyLog(), n = s.seen + 1;
-  return s.done === s.seen && n <= STORY.chapters.length && loadOffice().runs >= 1 && careerRank() >= n - 1 ? n : 0;
+  if (n > STORY.chapters.length) return s.end && s.done === s.seen && chapterOf(n) ? n : 0;
+  return s.done === s.seen && loadOffice().runs >= 1 && careerRank() >= n - 1 ? n : 0;
 }
 function playStory(done) {
   const n = storyNext();
   if (!n) { done(); return; }
-  openComic(STORY.chapters[n - 1].pages, () => { storyLog().seen = n; saveOffice(); done(); });
+  openComic(chapterOf(n).pages, () => { storyLog().seen = n; saveOffice(); done(); });
 }
 const storyPending = () => { const s = storyLog(); return s.done < s.seen ? s.seen : 0; };
 const storyFinal = () => { const s = storyLog(); return s.done >= STORY.chapters.length && !s.end && !state.daily; };
 function storyCard(n) {
-  const c = STORY.chapters[n - 1].card;
+  const c = chapterOf(n).card;
   return { ...L(c), text: T(c.again && storyLog().no ? c.again : c.text), whoKey: c.who, noVerify: true };
 }
 function storyStamped(n, side) {
   const s = storyLog();
   if (n === STORY.chapters.length && side === 'left') s.no += 1;  // 最後一章駁回了，魔王下一局再來問
   else s.done = Math.max(s.done, n);
-  if (aidOpen() && !state.storyAsked) { state.aidLeft = 1; showToast(T('主線'), T('急難金'), T('以後一局可以用一次。')); }
+  if (aidOpen() && n === STORY.chapters.length && !state.storyAsked) { state.aidLeft = 1; showToast(T('主線'), T('急難金'), T('以後一局可以用一次。')); }
   state.storyAsked = true;
   saveOffice();
+}
+// 第二部只在看過真結局以後才出現在檔案室
+function ofSequel(s, row) {
+  const base = STORY.chapters.length;
+  return `<div class="of-sec">${ic('i-scroll')}${T('魔王的弱點')}<em>${Math.max(0, s.seen - base)}/${STORY.sequel.length}</em></div><div class="of-chaps">${STORY.sequel.map((c, i) => {
+    const n = base + i + 1, hint = n !== s.seen + 1 ? ic('i-lock') : s.done < s.seen ? T('先處理上一章的申請書') : T('下次上班前');
+    return row(n, i + 1, c.title, s.seen >= n, hint);
+  }).join('')}</div>`;
 }
 function ofStory() {
   const s = storyLog(), all = STORY.chapters.length;
@@ -2853,8 +2863,8 @@ function ofStory() {
     if (n === s.seen + 1) hint = s.done < s.seen ? T('先處理上一章的申請書') : careerRank() < i ? T('升到「{0}」', OFFICE.CAREER[i].title) : T('下次上班前');
     return row(n, n, c.title, ok, hint);
   }).join('');
-  return `<div class="of-sec">${ic('i-scroll')}${T('金庫每天少一枚金幣')}<em>${s.seen}/${all}</em></div><div class="of-chaps">
-    ${row('0', '序', '外地來的人', true)}${rows}${row('end', '終', '魔王的麵包店', s.end, s.done >= all ? T('決戰時老實說他休假') : ic('i-lock'))}</div>`;
+  return `<div class="of-sec">${ic('i-scroll')}${T('金庫每天少一枚金幣')}<em>${Math.min(s.seen, all)}/${all}</em></div><div class="of-chaps">
+    ${row('0', '序', '外地來的人', true)}${rows}${row('end', '終', '魔王的麵包店', s.end, s.done >= all ? T('決戰時老實說他休假') : ic('i-lock'))}</div>${s.end ? ofSequel(s, row) : ''}`;
 }
 
 let letterDone = null;
@@ -3802,7 +3812,7 @@ function ending(kind, sub) {
   const chap = storyNext();
   // 打開只看結果、一句後續、來找你的那位；成績和解鎖收進「詳細成績」，有解鎖就在標題寫幾件
   $('endExtra').innerHTML = officeNote.btn;
-  $('endUnlocks').innerHTML = `${unlockNote}${officeNote.html}${chap ? `<div class="np-unlock">${T('主線第 {0} 章解鎖：{1}', chap, T(STORY.chapters[chap - 1].title))}</div>` : ''}`;
+  $('endUnlocks').innerHTML = `${unlockNote}${officeNote.html}${chap ? `<div class="np-unlock">${chap > STORY.chapters.length ? T('第二部第 {0} 章解鎖：{1}', chap - STORY.chapters.length, T(chapterOf(chap).title)) : T('主線第 {0} 章解鎖：{1}', chap, T(chapterOf(chap).title))}</div>` : ''}`;
   if (state.termDone) {
     $('endUnlocks').insertAdjacentHTML('afterbegin', `<div class="np-unlock">${T('做完第 {0} 任', state.term)}</div>`);
   }
@@ -3814,7 +3824,7 @@ function ending(kind, sub) {
     const nx = nextNews(kind);
     if (nx) $('endUnlocks').insertAdjacentHTML('beforeend', `<div class="np-unlock end-fx">${T('下一局第一週')}：${nx.body}</div>`);
   }
-  $('againBtn').textContent = chap ? T('看主線第 {0} 章', chap) : state.termDone ? T('續約第 {0} 任', termLog().n) : T('再上一次班');
+  $('againBtn').textContent = chap ? (chap > STORY.chapters.length ? T('看第二部第 {0} 章', chap - STORY.chapters.length) : T('看主線第 {0} 章', chap)) : state.termDone ? T('續約第 {0} 任', termLog().n) : T('再上一次班');
   $('npStats').innerHTML = `<div>${sub}</div>
     <div>${METER_NAME.g} <b>${g}</b>・${METER_NAME.c} <b>${c}</b>・${METER_NAME.t} <b>${t}</b></div>
     ${done.length ? `<div class="np-goals">${done.map(d => `<div class="${d.ok ? 'ok' : 'no'}">${d.ok ? '✓' : '—'} ${d.g.text}</div>`).join('')}</div>` : ''}${officeNote.line}`;
@@ -4257,7 +4267,7 @@ $('ofBody').addEventListener('click', e => {
   if (paper) { ofState.paper = paper.dataset.paper; renderOffice(); $('ofBody').scrollTop = 0; SFX.tick(); return; }
   if (e.target.closest('[data-back]')) { ofState.paper = null; renderOffice(); SFX.tick(); return; }
   const cm = e.target.closest('[data-comic]');
-  if (cm) { const id = cm.dataset.comic; openComic(id === '0' ? window.DESK_COMICS.prologue : id === 'end' ? STORY.finale : STORY.chapters[id - 1].pages); return; }
+  if (cm) { const id = cm.dataset.comic; openComic(id === '0' ? window.DESK_COMICS.prologue : id === 'end' ? STORY.finale : chapterOf(+id).pages); return; }
   const pick = e.target.closest('[data-pick]');
   if (pick) { pickedId = pick.dataset.pick; store.set(PICK_KEY, pickedId); SFX.stamp('ok'); renderOffice(); return; }
   const term = e.target.closest('[data-term]');

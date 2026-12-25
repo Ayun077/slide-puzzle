@@ -13,6 +13,7 @@ require(path.join(dir, 'links.js'));
 require(path.join(dir, 'friends.js'));
 require(path.join(dir, 'terms.js'));
 require(path.join(dir, 'hooks.js'));
+require(path.join(dir, 'newcomers.js'));  // 併進上面幾份資料，要放最後
 const HAS_CJK = /[㐀-鿿]/;
 const KEEP = new Set(['id', 'fan', 'who', 'whoKey', 'key', 'next', 'set', 'learn', 'need', 'unlock', 'pic', 'glyph', 'color', 'kind', 'pool', 'k', 'icon', 'noVerify', 'cond', 'wb']);
 const out = [];

@@ -113,5 +113,51 @@ const finale = [
     { set: 'village', cap: '從此，週末沒有人攻城。', say: [{ t: '勇者都在排隊。', at: 'br big' }], art: at => `<rect x="-40" y="30" width="510" height="400" fill="${Y}"/><g transform="translate(-30 0)">${awning(490, 24, 76)}</g>${at('king', 'happy', 0, 150, 190)}${at('hero', 'happy', 176, 188, 124)}${at('guild', 'happy', 256, 196, 118)}${at('isekai', 'happy', 330, 192, 118)}${floor(430, 320, '#fff')}<path d="M-60 338 H490" stroke="${R}" stroke-width="8"/>${loaf(46, 304, 1)}${loaf(110, 304, 1)}` }
   ] })
 ];
-return { v: 2, chapters, last, finale };
+// 第二部「魔王的弱點」（2026-12-25）：看過真結局才開始，三章，每過一局播一章；接在六章後面，存檔的 seen／done 繼續往上數（7～9），v 不用加
+// 因果：麵包店開張後沒人去打魔王 → 公會派小布來查 → 小布發現他的弱點是不會說「不」→ 公會知道後不帶劍，改用「要」的
+//   → 要到整座城的時候，魔王為了後面那些魔物，三百年來第一次說「不行」
+const sequel = [
+  { title: '沒人接的任務', pages: [page({ grid: 'g3', panels: [
+    { set: 'bakery', bg: 'sun', cap: '麵包店開張一個月。', say: [{ t: '今天也賣完了。', at: 'tr' }], art: at => `${at('king', 'happy', 8, 34, 176)}${at('hero', 'happy', 236, 92, 116)}${at('isekai', 'happy', 326, 92, 116)}` },
+    { set: 'village', bg: 'red', cap: '公會的任務板。', say: [{ t: '打魔王的任務，沒人接？！', at: 'tr' }], art: at => `${at('guild', 'stern', 8, 34, 176)}${paper(262, 146, 1.1, -6)}${paper(346, 150, 1.1, 5)}` },
+    { set: 'village', say: [{ t: '小布，你去查清楚！', at: 'tl' }, { t: '我嗎？', at: 'mr' }], art: at => `${at('guild', 'stern', 6, 50, 160)}${at('rookie', 'shock', 250, 66, 144)}` }
+  ] }), page({ grid: 'g12', panels: [
+    { set: 'counter', cap: '三天後。', say: [{ t: '請問，這裡是魔王城嗎？', at: 'br' }], art: at => at('rookie', 'nervous', 24, 44, 164) },
+    { set: 'counter', bg: 'sun', say: [{ t: '對。你有預約嗎？', at: 'tc' }], art: () => you(105, 138, 1.2) },
+    { set: 'counter', say: [{ t: '沒有。', at: 'tl' }, { t: '可以先借我坐一下嗎？', at: 'br big' }], art: at => `${at('rookie', 'teary', 40, 84, 290)}` }
+  ] })],
+    card: { who: 'rookie', mood: 'nervous', text: '「公會叫我來查，為什麼大家都不打魔王了。我可以在你旁邊坐幾天嗎？」',
+      left: { label: '椅子在那邊', fx: { g: -1 }, stamp: 'ok', after: '椅子是你買的。小布坐下來，腳碰不到地，劍靠在牆上，一直滑下去。' },
+      right: { label: '順便幫忙發號碼牌', fx: { c: 1, g: -1 }, stamp: 'ok', after: '小布發得很認真，還會問每一位「你哪裡痛」。午餐你請。' } } },
+
+  { title: '他不會說不', pages: [page({ grid: 'g13', panels: [
+    { set: 'counter', cap: '小布在窗口坐了三天。', say: [{ t: '魔物也會排隊耶。', at: 'tr' }], art: at => `${at('rookie', 'happy', 4, 50, 156)}${at('medusa', 'happy', 176, 88, 118)}${at('cerberus', 'happy', 296, 84, 124)}` },
+    { set: 'desk', bg: 'sun', cap: '她寄了第一份報告。', art: () => paper(105, 142, 1.5, -6) },
+    { set: 'village', bg: 'red', say: [{ t: '全在寫午餐！', at: 'tc' }], art: at => at('guild', 'stern', 22, 62, 160) },
+    { set: 'village', bg: 'red', say: [{ t: '魔王一定有弱點，', at: 'tl w' }, { t: '給我找出來！', at: 'br big' }], art: at => at('guild', 'stern', 70, 20, 280) }
+  ] }), page({ grid: 'g12', panels: [
+    { set: 'hall', say: [{ t: '還沒吃吧？這個給你。', at: 'tc' }], art: at => `${at('king', 'happy', 10, 104, 180)}${loaf(158, 264, 1.1)}` },
+    { set: 'hall', bg: 'sun', say: [{ t: '會冷嗎？披風也給你。', at: 'tc' }], art: at => at('king', 'nervous', 14, 104, 180) },
+    { set: 'hall', say: [{ t: '我知道他的弱點了。', at: 'tl' }, { t: '他不會說「不」。', at: 'br big' }], art: at => `${at('rookie', 'shock', 60, 90, 280)}` }
+  ] })],
+    card: { who: 'rookie', mood: 'sad', text: '「我找到魔王的弱點了，可是我不想害他。公會明天就要報告，我該寫嗎？」',
+      left: { label: '先別寫', fx: { c: 1, g: -1 }, stamp: 'neutral', after: '小布交了白紙。公會長問她是不是知道什麼，她不會說謊，一問就全說了。' },
+      right: { label: '照實寫吧', fx: { g: -1 }, stamp: 'ok', after: '小布只寫了一句：「他不會說不。」公會長看完，叫大家明天不用帶劍。' } } },
+
+  { title: '三百年來第一次', pages: [page({ grid: 'g13', panels: [
+    { set: 'hall', cap: '勇者來了，都沒帶劍。', say: [{ t: '聽說跟你要，你都給？', at: 'mr' }], art: at => `${at('king', 'nervous', 6, 50, 160)}${at('isekai', 'smug', 196, 92, 116)}${at('guild', 'smug', 304, 84, 124)}` },
+    { set: 'hall', bg: 'sun', say: [{ t: '金庫的鑰匙給我。', at: 'tc' }, { t: '……好。', at: 'br' }], art: at => at('king', 'nervous', 22, 52, 146) },
+    { set: 'hall', bg: 'sun', say: [{ t: '王座也給我。', at: 'tc' }, { t: '……好。', at: 'br' }], art: at => at('king', 'sad', 22, 52, 146) },
+    { set: 'hall', bg: 'red', say: [{ t: '那，整座城', at: 'tl w' }, { t: '也給我們吧。', at: 'br big' }], art: at => at('guild', 'smug', 70, 20, 280) }
+  ] }), page({ grid: 'g12', panels: [
+    { set: 'hall', cap: '魔王回頭看了一眼。', art: at => `${at('mummy', 'nervous', 58, 60, 104)}${at('slime', 'nervous', -4, 156, 110)}${at('skeleton', 'nervous', 102, 156, 110)}` },
+    { set: 'hall', bg: 'sun', say: [{ t: '我去幫他說！', at: 'tc' }, { t: '等一下。', at: 'br' }], art: at => `${back(56, 150, 1)}${at('rookie', 'nervous', 88, 112, 120)}` },
+    { set: 'hall', bg: 'ray', say: [{ t: '不行。', at: 'tl big' }, { t: '大家都住在這裡。', at: 'br big' }], art: at => at('king', 'stern', 60, 84, 300) }
+  ] })],
+    card: { who: 'king', mood: 'nervous', text: '「本王剛剛說了『不行』。……他們會不會生氣？」',
+      left: { label: '會，過幾天就好', fx: { c: 1, g: -1 }, stamp: 'ok', after: '第三天，勇者把鑰匙和王座都還回來，順便買了麵包。小布的報告改了一行：「弱點：沒有了。」' },
+      right: { label: '我每天都在說', fx: { c: 1, g: -1 }, stamp: 'ok', after: '魔王想了一下，說你辛苦了。隔天你桌上多了一個麵包。小布的報告改了一行：「弱點：沒有了。」' } } }
+];
+
+return { v: 2, chapters, sequel, last, finale };
 })();

@@ -6,7 +6,10 @@ extends RefCounted
 
 const MAX_QUEUE := 300
 const BATCH := 50
-const KINDS := ["open", "win", "lose", "quit"]
+const KINDS := ["open", "win", "lose", "quit", "step", "err"]
+## 2026-12-25 才加的種類：要分開送。伺服器還沒重跑 events.sql 時只有這兩種被退，不會連累過關紀錄整批被丟掉
+const NEW_KINDS := ["step", "err"]
+const MSG_MAX := 260
 
 var client  # SupabaseClient
 var path := "user://events_queue.json"
@@ -51,6 +54,24 @@ func track(kind: String, mode: String = "", level: int = 0, value: int = 0, extr
 	flush()
 
 
+## 程式錯誤：訊息和第幾行（怎麼收來的見 error_watch.gd）；mode、level 是當時在玩哪一關
+func track_error(msg: String, mode: String = "", level: int = 0) -> void:
+	var e := make("err", mode, level, 0, 0, platform, ver, Time.get_unix_time_from_system())
+	e["msg"] = msg.left(MSG_MAX)
+	queue.append(e)
+	_save()
+	flush()
+
+
+## 排在最前面、可以同一批送的有幾筆（同一批的欄位要一樣，伺服器才收）
+static func batch_size(q: Array) -> int:
+	var group := func(e: Dictionary) -> String: return String(e["kind"]) if e["kind"] in NEW_KINDS else ""
+	var n := 1
+	while n < mini(BATCH, q.size()) and group.call(q[n]) == group.call(q[0]):
+		n += 1
+	return n
+
+
 ## 把排隊中的事件分次送出（每次最多 BATCH 筆）；送不出去就留著
 func flush() -> void:
 	if _sending or queue.is_empty() or client == null:
@@ -58,7 +79,7 @@ func flush() -> void:
 	_sending = true
 	if await client.ensure_session():
 		while not queue.is_empty():
-			var n := mini(BATCH, queue.size())
+			var n := batch_size(queue)
 			var r: Dictionary = await client.request(HTTPClient.METHOD_POST, "/rest/v1/events", queue.slice(0, n), true, ["Prefer: return=minimal"])
 			var code := int(r.get("code", 0))
 			if r.get("ok", false) or (code >= 400 and code < 500 and not code in [401, 404]):

@@ -5,6 +5,10 @@
 --   open  開遊戲（value = 主線已過關數）
 --   win   過關、lose 失敗、quit 玩到一半離開（mode = a 主線 / h 困難 / p 推動 / d 每日 / e 無限 / t 探險 / f 祭典 / n 營火，
 --         level = 第幾關，value = 花了幾毫秒）
+--   step  教學走到哪一步（2026-12-25）：level = 第幾關，value = 這一關過了幾毫秒，extra = 步驟：
+--         1 進第 1 關、2 開場演完可以點、3 滑出第一塊、4 第一次消除、5 引導結束；11 教提示、12 教撤銷、13 教托盤 +1
+--   err   程式錯誤（2026-12-25）：msg = 訊息 @ 檔案:行；mode、level = 當時在玩哪一關。
+--         「上次突然關掉」＝Android 閃退、卡死或玩到一半被強制關閉
 --   探險整趟（mode = trun，2026-12-15）：open 出發、win 登頂、lose 生命用完、quit 自己結束；
 --         level = 爬到第幾層，extra = 帶的料理（0 沒帶、1 烤魚串、2 野莓松果塔、3 雪絨花魚湯、4 森林大餐）
 -- 不含個人資料：user_id 是排行榜同一個訪客 id。玩家只能新增自己的事件，看不到任何人的（只有你在後台看得到）。
@@ -27,8 +31,15 @@ create index if not exists events_kind_level on public.events (kind, mode, level
 create index if not exists events_created on public.events (created_at);
 create index if not exists events_user on public.events (user_id, created_at);
 
+-- 2026-12-25 加 step、err 和錯誤訊息（舊的表重跑也會補上）
+alter table public.events add column if not exists msg text not null default '';
+alter table public.events drop constraint if exists events_kind_check;
+alter table public.events add constraint events_kind_check check (kind in ('open', 'win', 'lose', 'quit', 'step', 'err'));
+alter table public.events drop constraint if exists events_msg_check;
+alter table public.events add constraint events_msg_check check (char_length(msg) <= 260);
+
 alter table public.events enable row level security;
-grant insert (kind, mode, level, value, extra, platform, ver, client_at) on public.events to authenticated;
+grant insert (kind, mode, level, value, extra, platform, ver, client_at, msg) on public.events to authenticated;
 grant usage, select on sequence public.events_id_seq to authenticated;
 
 drop policy if exists "events insert own" on public.events;
@@ -72,5 +83,15 @@ create policy "events insert own" on public.events
 --        round(avg(level) filter (where kind <> 'open'), 1) as avg_floor
 -- from public.events where mode = 'trun' group by extra order by extra;
 --
--- 6) 資料太多時清掉 90 天前的（免費方案資料庫 500 MB）
+-- 6) 教學每一步剩幾人（看人數在哪一步掉最多）
+-- select extra as step, count(distinct user_id) as players,
+--        round((percentile_cont(0.5) within group (order by value) / 1000)::numeric, 1) as seconds
+-- from public.events where kind = 'step' group by extra order by extra;
+--
+-- 7) 最近 14 天的程式錯誤，影響的人多的在前
+-- select msg, count(distinct user_id) as players, count(*) as times, max(ver) as ver, max(created_at) at time zone 'Asia/Taipei' as last_seen,
+--        mode() within group (order by mode || ' ' || level) as at_level
+-- from public.events where kind = 'err' and created_at > now() - interval '14 days' group by msg order by players desc, times desc;
+--
+-- 8) 資料太多時清掉 90 天前的（免費方案資料庫 500 MB）
 -- delete from public.events where created_at < now() - interval '90 days';

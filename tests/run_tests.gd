@@ -3369,6 +3369,18 @@ func _test_analytics() -> void:
 	var b = AN.new(null, "test", "1", path)
 	check(b.queue.size() == 1 and b.queue[0]["kind"] == "win", "連不上時事件存在本機，下次啟動還在")
 	check(not ".0" in JSON.stringify(b.queue), "存在本機的事件讀回來，送出時數字還是整數（伺服器不收 0.0）")
+	# 2026-12-25 教學步驟與程式錯誤：新種類自己一批，伺服器還沒更新時不連累過關紀錄
+	b.track("step", "a", 1, 500, 3)
+	b.track("step", "a", 1, 900, 4)
+	b.track_error("字".repeat(400), "a", 7)
+	b.track("open")
+	check(AN.batch_size(b.queue) == 1 and AN.batch_size(b.queue.slice(1)) == 2 and AN.batch_size(b.queue.slice(3)) == 1, "過關、教學、錯誤分開送")
+	check(b.queue[3]["msg"].length() == AN.MSG_MAX and b.queue[3]["level"] == 7 and not b.queue[1].has("msg"), "錯誤訊息有截短、記得第幾關，其他事件沒有這一欄")
+	var EW = load("res://scripts/core/error_watch.gd")
+	check(EW.describe("_ready", "res://scripts/ui/a.gd", 12, "Invalid call 'x' in base 'Nil'.", "", Logger.ERROR_TYPE_SCRIPT) == "Invalid call 'x' in base 'Nil'. @ a.gd:12 _ready", "腳本錯誤寫成一行")
+	check(EW.describe("f", "core/x.cpp", 1, "", "Cannot connect", Logger.ERROR_TYPE_ERROR) == "" and EW.describe("f", "res://a.gd", 1, "w", "", Logger.ERROR_TYPE_WARNING) == "", "引擎雜訊、警告不收")
+	check(EW.describe("push_error", "core/variant/variant_utility.cpp", 1, "", "存檔寫不進去", Logger.ERROR_TYPE_ERROR).begins_with("存檔寫不進去"), "自己 push_error 的要收")
+	check(EW.describe("f", "core/x.cpp", 1, "", "Failed loading \"res://a.png\" for \"小明\"", Logger.ERROR_TYPE_ERROR).begins_with("Failed loading \"res://a.png\" for \"…\""), "自己的檔案讀不到要收；引號裡的其他字拿掉")
 	for i in AN.MAX_QUEUE + 20:
 		b.track("open")
 	check(b.queue.size() == AN.MAX_QUEUE, "最多留 %d 筆" % AN.MAX_QUEUE)
@@ -3377,6 +3389,7 @@ func _test_analytics() -> void:
 	var ok := true
 	for k in AN.KINDS:
 		ok = ok and ("'%s'" % k) in sql
+	check("client_at, msg)" in sql, "events.sql 收錯誤訊息")
 	for col in e:
 		ok = ok and (col + ",") in sql.substr(sql.find("grant insert"), 120) or col == "client_at"
 	check(ok and "with check (user_id = auth.uid())" in sql, "events.sql 的種類、欄位和遊戲送的一樣，只能新增自己的")
