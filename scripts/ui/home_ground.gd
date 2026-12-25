@@ -130,7 +130,7 @@ func _big(img: Image, kind: String, cx: int, foot: int) -> void:
 			for x: int in [11, 24]:
 				R.call(x, 3, 3, 8, "#8a919c")
 				R.call(x, 3, 1, 8, "#d3dae2")
-		"lantern":  # 提燈：鐵架、暖光玻璃
+		"lantern":  # 提燈：金屬架、暖光玻璃
 			PixelUi._disc(g, 19, 9, 8.0, Color("#5f6672"))
 			for y in range(1, 17):
 				for x in 38:
