@@ -17,74 +17,79 @@ const DENY = { c: -1 };
 const ARCS = [
   { id: 'medusa', who: 'medusa', nodes: {
     start: { mood: 'sad', text: '「我去新手村拍保單照片。照相館老闆說『看這邊』，我就看了。他現在是石像，他太太要我賠。」',
-      left: { label: '誰叫他要你看', stamp: 'deny', fx: { c: -2 }, after: '老闆娘在石像旁邊掛了牌子：「老闆在，歡迎拍照」。勇者覺得很酷，都跑去排隊。', next: 'garden' },
-      right: { label: '出錢把他變回來', fx: { g: -2, c: 1 }, learn: 'K5', after: '老闆醒過來，第一句話是：「剛剛那張你眨眼了，再來一張。」', next: 'snakes' },
+      left: { label: '誰叫他要你看', stamp: 'deny', fx: { c: -1 }, after: '老闆娘在石像旁邊掛了牌子：「老闆在，歡迎拍照」。勇者覺得很酷，都跑去排隊。', next: 'garden' },
+      right: { label: '出錢把他變回來', fx: { g: -1, c: 1 }, learn: 'K5', after: '老闆醒過來，第一句話是：「剛剛那張你眨眼了，再來一張。」', next: 'snakes' },
       clause: { key: 'K5', label: '照條款：只保魔物', fx: {}, after: '老闆娘看完條款說，那她先把老闆搬進去，外面在下雨。', next: 'snakes' } },
     garden: { noVerify: true, mood: 'nervous', text: '「照相館門口有七座勇者石像了，都是想跟我合照的。老闆娘說這樣很擋路。」',
       left: { label: '一座一座放回去', fx: { t: 1 }, after: '勇者醒來都說睡得很好，精神百倍地去打怪了。', next: null },
-      right: { label: '搬來城門口擺', fx: { g: -2, t: -2 }, after: '七個勇者石像站在城門口。後面來的勇者看了看，說今天先不打了。', next: null } },
+      right: { label: '搬來城門口擺', fx: { g: -1, t: -1 }, after: '七個勇者石像站在城門口。後面來的勇者看了看，說今天先不打了。', next: null },
+      clause: { key: 'K5', label: '照條款：只保魔物', fx: {}, after: '條款不保勇者。老闆娘在石像前面擺了張桌子，開始賣門票。', next: null } },
     snakes: { noVerify: true, mood: 'nervous', text: '「我戴了墨鏡，不會再有人變石像了。可是頭上十二條蛇看不到路，整天吵架。」',
       left: { label: '讓牠們投票', fx: { c: -2, t: -1 }, after: '六票往左，六票往右。她在走廊中間站了一個下午，剛好擋住一隊勇者。', next: null },
-      right: { label: '配十二副小墨鏡', fx: { g: -2, c: 2 }, after: '十二條蛇戴上墨鏡，都覺得自己很帥。牠們輪流點頭，替你招呼客人。', next: null } }
+      right: { label: '配十二副小墨鏡', fx: { g: -1, c: 2 }, after: '十二條蛇戴上墨鏡，都覺得自己很帥。牠們輪流點頭，替你招呼客人。', next: null } }
   } },
 
   { id: 'cerberus', who: 'cerberus', nodes: {
     start: { mood: 'sad', text: '「勇者丟了一根骨頭，我們三顆頭一起搶，脖子打結了。大門是勇者自己開的。」',
       left: { label: '自己繞回來', stamp: 'deny', fx: { c: -1, t: 1 }, after: '往左繞，往右繞，最後變成一個蝴蝶結。勇者說很好看，又帶了朋友來。', next: 'sign' },
-      right: { label: '請人來解開', fx: { g: -2, c: 1 }, learn: 'K1', after: '骷髏小兵解了兩個小時。三顆頭都說謝謝，舔得他滿臉口水。', next: 'sign' },
+      right: { label: '請人來解開', fx: { g: -1, c: 1 }, learn: 'K1', after: '骷髏小兵解了兩個小時。三顆頭都說謝謝，舔得他滿臉口水。', next: 'sign' },
       clause: { key: 'K1', label: '照條款：每戶一份', fx: { g: -1 }, after: '三顆頭看完條款，決定共用一條繃帶。', next: 'sign' } },
     sign: { noVerify: true, mood: 'nervous', text: '「續保要簽名。左邊的說簽，右邊的說不簽，中間的說先吃飯。你說呢？」',
-      left: { label: '簽了再吃', fx: { g: 1, c: -2 }, after: '牠們一邊簽一邊流口水，保費倒是付了。中間那顆頭說，下次不來了。', next: 'nap' },
-      right: { label: '先吃飯', fx: { g: -2, c: 1 }, after: '吃飽以後，三顆頭都簽了。簽名的地方有三排牙印。', next: 'nap' } },
+      left: { label: '簽了再吃', fx: { g: 1, c: -1 }, after: '牠們一邊簽一邊流口水，保費倒是付了。中間那顆頭說，下次不來了。', next: 'nap' },
+      right: { label: '先吃飯', fx: { g: -1, c: 1 }, after: '吃飽以後，三顆頭都簽了。簽名的地方有三排牙印。', next: 'nap' },
+      clause: { key: 'K1', label: '照條款：每戶一份', fx: {}, after: '三顆頭看完條款，擠在一起簽了一個名字。沒有人看得懂是誰的。', next: 'nap' } },
     nap: { noVerify: true, mood: 'sleepy', text: '「我們想排班，一顆頭看門，兩顆頭睡覺。可是睡著的會打呼，看門的聽了也想睡。」',
-      left: { label: '三顆都不准睡', fx: { c: -2, t: -1 }, after: '三顆頭互相盯著，誰閉眼就咬誰。勇者在門口看了一下，覺得不要打擾。', next: null },
+      left: { label: '三顆都不准睡', fx: { g: 1, c: -1 }, after: '三顆頭互相盯著，誰閉眼就咬誰。勇者在門口看了一下，覺得不要打擾。', next: null },
       right: { label: '那就一起睡', fx: { c: 1, t: 2 }, after: '牠們睡得很香。勇者踮著腳走進去，還替牠們蓋了被子。', next: null } }
   } },
 
   { id: 'mummy', who: 'mummy', nodes: {
     start: { mood: 'nervous', text: '「勇者看到我的繃帶有個線頭，就幫我拉了一下。我轉了四十圈，現在很暈，也很冷。」',
       left: { label: '自己包回去', stamp: 'deny', fx: DENY, after: '他包得太急，把一支掃把也包進去了。現在他走過的地方都很乾淨。', next: 'rope' },
-      right: { label: '賠三捲新繃帶', fx: { g: -1, c: 1 }, after: '他挑了有小花的。他說三千年都穿白的，想換個心情。', next: 'rope' } },
+      right: { label: '賠三捲新繃帶', fx: { g: -1, c: 1 }, after: '他挑了有小花的。他說三千年都穿白的，想換個心情。', next: 'rope' },
+      clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '他看完條款說，他精神很好，只是冷。然後自己慢慢轉了回去。', next: 'rope' } },
     rope: { noVerify: true, mood: 'shock', text: '「拆下來的舊繃帶有三公里長。勇者撿去當繩子，從城門一路牽到寶物庫，說這樣不會迷路。」',
-      left: { label: '把繩子改到沼澤', fx: { g: -2, t: -2 }, after: '隔天沼澤裡很熱鬧。勇者排成一排，還在問寶物庫是不是快到了。', next: 'museum' },
+      left: { label: '把繩子改到沼澤', fx: { g: -1, t: -1 }, after: '隔天沼澤裡很熱鬧。勇者排成一排，還在問寶物庫是不是快到了。', next: 'museum' },
       right: { label: '拉著走的要付錢', fx: { g: 2, t: 2 }, after: '「扶手使用費，一人一枚。」勇者覺得很合理，介紹了很多朋友來。', next: 'museum' } },
     museum: { noVerify: true, mood: 'nervous', text: '「新手村博物館寄信來，說我是他們弄丟的展品。包吃包住，還有冷氣。我該去嗎？」',
-      left: { label: '去看看也好', fx: { c: -2, t: -1 }, after: '他每天晚上都坐起來伸懶腰。村民嚇得不敢出門，勇者全被叫去巡邏了。', next: null },
-      right: { label: '這裡也裝冷氣', fx: { g: -2, c: 1 }, after: '冷氣裝好才發現，坐在幽靈小姐旁邊就很涼。插頭到現在還沒插。', next: null } }
+      left: { label: '去看看也好', fx: { c: -1, t: -1 }, after: '他每天晚上都坐起來伸懶腰。村民嚇得不敢出門，勇者全被叫去巡邏了。', next: null },
+      right: { label: '這裡也裝冷氣', fx: { g: -1, c: 1 }, after: '冷氣裝好才發現，坐在幽靈小姐旁邊就很涼。插頭到現在還沒插。', next: null } }
   } },
 
   { id: 'cyclops', who: 'cyclops', nodes: {
     start: { mood: 'sad', text: '「我只有一隻眼睛，看不出遠近。剛剛想踩勇者，結果踩到自己的便當。」',
-      left: { label: '下次先量一量', stamp: 'deny', fx: { c: -2, t: -1 }, after: '他真的帶了尺，蹲下來量勇者離他多遠。勇者被量得很不自在，先走了。', next: 'lens' },
-      right: { label: '賠你一個便當', fx: { g: -1, c: 1, t: 1 }, after: '他吃得很開心。沒被踩到的勇者回去說，那個巨人很好躲。', next: 'lens' } },
+      left: { label: '下次先量一量', stamp: 'deny', fx: { c: -1, t: -1 }, after: '他真的帶了尺，蹲下來量勇者離他多遠。勇者被量得很不自在，先走了。', next: 'lens' },
+      right: { label: '賠你一個便當', fx: { g: -1, c: 1, t: 1 }, after: '他吃得很開心。沒被踩到的勇者回去說，那個巨人很好躲。', next: 'lens' },
+      clause: { key: 'K2', label: '照條款：自己招來的不賠', fx: {}, after: '他想了想，便當確實是他自己踩的。他把扁掉的飯糰吃完了。', next: 'lens' } },
     lens: { noVerify: true, mood: 'nervous', text: '「我去配眼鏡。老闆說眼鏡都是兩片一起賣，我只用得到一片，也要付兩片的錢。」',
-      left: { label: '多的那片賣掉', fx: { g: 1, c: -2 }, after: '他把多的那片賣給魔法鏡子，錢拿來繳保費。眼鏡掛不住，走兩步就掉。', next: 'knit' },
+      left: { label: '多的那片賣掉', fx: { g: 1, c: -1 }, after: '他把多的那片賣給魔法鏡子，錢拿來繳保費。眼鏡掛不住，走兩步就掉。', next: 'knit' },
       right: { label: '公司付兩片', fx: { g: -2, t: -1 }, after: '他戴上眼鏡，第一次看清楚勇者，說：「原來你們長這樣。」勇者發現他看得到，轉身就跑。', next: 'knit' } },
     knit: { noVerify: true, mood: 'happy', text: '「看得清楚以後，我學會打毛線了。我織了一件毛衣想送阿爾文，他的褲子上次破了。可以嗎？」',
-      left: { label: '先送自己人', fx: { g: -2, c: 1 }, after: '毛衣送給老橡，你出毛線錢。老橡說，從來沒有人幫牠量過尺寸。', next: null },
+      left: { label: '先送自己人', fx: { g: -1 }, after: '毛衣送給老橡，你出毛線錢。老橡說，從來沒有人幫牠量過尺寸。', next: null },
       right: { label: '送吧', fx: { c: -2, t: -2 }, after: '袖子有三公尺長，阿爾文握不住劍，只好請假。有位保戶問，怎麼不是先織給他。', next: null } }
   } },
 
   { id: 'reaper', who: 'reaper', nodes: {
     start: { mood: 'sad', text: '「勇者一倒下，我就趕過去。可是每次我到的時候，他們都在村口復活了。三百年，我一個都沒接到。」',
-      left: { label: '白跑不算損失', stamp: 'deny', fx: { c: -2, t: -1 }, after: '死神說好，坐在你旁邊休息一下。排隊的都說自己突然沒事了，門口的勇者也是。', next: 'form' },
+      left: { label: '白跑不算損失', stamp: 'deny', fx: { g: 1, c: -1 }, after: '死神說好，坐在你旁邊休息一下。排隊的都說自己突然沒事了，門口的勇者也是。', next: 'form' },
       right: { label: '賠你一雙好鞋', fx: { g: -1, c: 1 }, learn: 'K4', after: '新鞋跑起來沒有聲音。他這次早到了，只好站在旁邊等，勇者打得很不專心。', next: 'form' },
       clause: { key: 'K4', label: '照條款：復活費自理', fx: {}, after: '死神看完條款說，原來復活還要付錢，難怪他們跑得那麼急。', next: 'form' } },
     form: { noVerify: true, mood: 'nervous', text: '「我想請公會讓勇者晚五分鐘復活。櫃台叫我抽號碼牌，前面排的全是剛復活的勇者。」',
-      left: { label: '不如換個工作', fx: { c: 1, t: 2 }, after: '他去幫老橡割草。鐮刀很順手，草地割得很整齊，連勇者都跑來野餐。', next: 'card' },
-      right: { label: '幫你寫封信', fx: { g: -2, t: -2 }, after: '公會答應了。勇者倒下以後，要先跟他聊五分鐘。聊完的都說想回家看爸媽。', next: 'card' } },
+      left: { label: '不如換個工作', fx: { c: 1, t: 1 }, after: '他去幫老橡割草。鐮刀很順手，草地割得很整齊，連勇者都跑來野餐。', next: 'card' },
+      right: { label: '幫你寫封信', fx: { g: -1, t: -1 }, after: '公會答應了。勇者倒下以後，要先跟他聊五分鐘。聊完的都說想回家看爸媽。', next: 'card' } },
     card: { noVerify: true, mood: 'happy', text: '「我收到一張卡片，是阿爾文的媽媽寄的。她說，謝謝我每次都沒接到她兒子。」',
       left: { label: '那要回信', fx: { g: -1, t: -1 }, after: '他寫了一個晚上，只寫了一句：「請他走路看路。」阿爾文這幾天都走得很慢。', next: null },
-      right: { label: '順便問她要不要投保', fx: { g: 1, c: -2 }, after: '她馬上就付錢了。死神說他是來道謝的，不是來拉生意的。', next: null } }
+      right: { label: '順便問她要不要投保', fx: { g: 1, c: -1 }, after: '她馬上就付錢了。死神說他是來道謝的，不是來拉生意的。', next: null } }
   } },
 
   { id: 'soldierMom', who: 'skeleton', nodes: {
     start: { mood: 'nervous', text: '「我放假回家，我媽一看到我就哭，說我瘦了。她寄了二十箱雞湯，我站崗的地方都堆滿了。」',
-      left: { label: '分給大家喝', fx: { c: 1, t: 2 }, after: '小兵們喝得很高興，雞湯從肋骨流了一地。勇者聞著香味，一路找到大門。', next: 'visit' },
-      right: { label: '租個倉庫放', fx: { g: -2, t: -1 }, after: '倉庫就在大門後面。勇者推不開門，以為裡面站滿了人。', next: 'visit' } },
+      left: { label: '分給大家喝', fx: { c: 1, t: 1 }, after: '小兵們喝得很高興，雞湯從肋骨流了一地。勇者聞著香味，一路找到大門。', next: 'visit' },
+      right: { label: '租個倉庫放', fx: { g: -2, t: -1 }, after: '倉庫就在大門後面。勇者推不開門，以為裡面站滿了人。', next: 'visit' },
+      clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '媽媽看完條款說，哭又不用錢。隔天她又寄了五箱。', next: 'visit' } },
     visit: { noVerify: true, mood: 'nervous', text: '「我媽明天要來看我上班。我跟她說，我是將軍。」',
       left: { label: '跟她說實話', fx: { c: 1, t: 1 }, after: '他說了。媽媽說她早就知道，然後坐下來看他站崗。他站得太直，勇者從旁邊走過去都沒發現。', next: null },
-      right: { label: '跟將軍借一天', fx: { g: -2, t: -2 }, after: '將軍把頭盔借他，自己在旁邊提水桶。勇者看到兩個將軍，嚇得改天再來。', next: null } }
+      right: { label: '跟將軍借一天', fx: { g: -1, t: -1 }, after: '將軍把頭盔借他，自己在旁邊提水桶。勇者看到兩個將軍，嚇得改天再來。', next: null } }
   } },
 
   { id: 'thirdSlime', who: 'slime', nodes: {
@@ -92,14 +97,16 @@ const ARCS = [
       left: { label: '快去追回來', fx: { g: -1, c: 1 }, after: '老三在城門口就被你追上了。牠說牠沒有迷路，牠只是走得很慢。', next: 'license' },
       right: { label: '讓牠試試看', fx: { c: -1, t: -1 }, after: '老三在新手村門口喊口號。勇者輪流摸牠的頭，摸到忘記出發。', next: 'license' } },
     license: { noVerify: true, mood: 'shock', text: '「公會真的寄勇者證來了。上面寫，拿到證的七天內，要來打一次魔王城。」',
-      left: { label: '讓將軍陪牠打', fx: { c: 1, t: 2 }, after: '老三撞了將軍的腳一下。將軍慢慢倒下，演了很久。旁邊的勇者看了，突然很有信心。', next: null },
-      right: { label: '幫牠請病假', fx: { g: -2, t: -1 }, after: '假單上寫：「感冒，一直流水。」公會怕傳染，全隊停工一天。', next: null } }
+      left: { label: '讓將軍陪牠打', fx: { c: 1, t: 1 }, after: '老三撞了將軍的腳一下。將軍慢慢倒下，演了很久。旁邊的勇者看了，突然很有信心。', next: null },
+      right: { label: '幫牠請病假', fx: { g: -2, t: -1 }, after: '假單上寫：「感冒，一直流水。」公會怕傳染，全隊停工一天。', next: null },
+      clause: { key: 'K5', label: '照條款：只保魔物', fx: {}, after: '老三看完條款才想起來，自己是魔物。牠把勇者證折成了紙船。', next: null } }
   } },
 
   { id: 'dentist', who: 'vampire', nodes: {
     start: { mood: 'sad', text: '「我去看牙。牙醫叫我張開嘴，然後就從窗戶跑了。我的牙到現在還沒補。」',
-      left: { label: '先用另一邊咬', stamp: 'deny', fx: { c: -2, t: -1 }, after: '伯爵說話漏風。他對勇者說「歡迎光臨」，勇者聽成「還沒開門」，就回去了。', next: 'brush' },
-      right: { label: '陪你換一家', fx: { g: -2, c: 1 }, after: '這次的牙醫是石像鬼，手很穩，膽子也大。伯爵全程握著你的手。', next: 'brush' } },
+      left: { label: '先用另一邊咬', stamp: 'deny', fx: { g: 1, c: -1 }, after: '伯爵說話漏風。他對勇者說「歡迎光臨」，勇者聽成「還沒開門」，就回去了。', next: 'brush' },
+      right: { label: '陪你換一家', fx: { g: -1, c: 1 }, after: '這次的牙醫是石像鬼，手很穩，膽子也大。伯爵全程握著你的手。', next: 'brush' },
+      clause: { key: 'K2', label: '照條款：自己招來的不賠', fx: {}, after: '伯爵想了想，牙醫會跑，確實是因為他張開了嘴。', next: 'brush' } },
     brush: { noVerify: true, mood: 'nervous', text: '「牙醫叫我每天刷牙。可是我照不到鏡子，昨天刷了十分鐘，刷到的都是鼻子。」',
       left: { label: '請魔鏡用說的', fx: { g: -1, c: 1 }, after: '魔鏡站在旁邊報位置：「左邊，再左邊，過頭了，那是耳朵。」', next: null },
       right: { label: '改用漱口的', fx: { c: -2, t: -2 }, after: '他漱了一整晚，聲音傳遍城堡。勇者說裡面有很大的東西在喝水，不敢進去。', next: null } }
