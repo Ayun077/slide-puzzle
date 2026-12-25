@@ -513,3 +513,21 @@ html[lang="ja"] .full .pro-cap { word-break: normal; word-break: auto-phrase; ov
 #letterModal .letter { width: 100%; margin: 0; padding: 0 14px 14px; text-align: center; transform: rotate(-.8deg); }
 #letterModal .letter-title { margin-top: -20px; }
 #letterModal .letter-goal { margin: 10px 0; }
+
+/* 早報與結局頁：打開只留頭條、影響和要按的；點開細節時照片讓位，整頁不縮小 */
+.end-paper .end-mast #wkDate { margin-left: auto; }
+#weekModal .np-headline { font-size: 23px; text-wrap: balance; }
+#weekModal .np-text p { font-size: 16px; line-height: 1.5; text-align: center; }
+#weekModal .clause-picker p { text-align: center; font-size: 15px; }
+#weekModal .clause-btn { min-height: 44px; }
+#weekModal .clause-btn b { font-size: 16px; }
+#weekModal .clause-btn span { font-size: 14px; }
+.end-more summary { min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; list-style: none; }
+.end-more summary::-webkit-details-marker { display: none; }
+.end-more summary::after { content: "＋"; font-weight: 900; }
+.end-more[open] summary::after { content: "－"; }
+#endNew { padding: 0 8px; background: var(--bad); color: #fff; font-size: 13px; }
+#endUnlocks .np-unlock { font-size: 14px; text-align: center; }
+#weekModal .end-more .np-text p { font-size: 14px; }
+.np-text .np-tag { color: #555; }
+.end-paper.more-open .np-photo, #weekModal .more-open .clause-picker, #endModal .more-open #endExtra { display: none; }

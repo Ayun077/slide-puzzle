@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=65" />
   <link rel="stylesheet" href="./theme.css?v=9" />
-  <link rel="stylesheet" href="./comic.css?v=32" />
+  <link rel="stylesheet" href="./comic.css?v=33" />
   <link rel="stylesheet" href="./decor.css?v=6" />
   <link rel="stylesheet" href="./play.css?v=6" />
   <link rel="stylesheet" href="./feedback.css?v=2" />
@@ -357,19 +357,13 @@
   <!-- 每週一：《魔界日報》週一早報 -->
   <div id="weekModal" class="modal paper-modal hidden">
     <div class="paper-wrap">
-      <article class="newspaper">
-        <header class="np-mast">
-          <div class="np-meta"><span>週一早報</span><span id="wkDate">魔王曆 第 1 週・週一</span><span>每份 1 G</span></div>
-          <div class="np-title">魔界日報</div>
-          <div class="np-band"><span>晨間版</span><span>魔物看的報紙・勇者不准看</span></div>
-        </header>
-        <div class="np-kicker" id="wkKicker">頭條</div>
+      <article class="newspaper end-paper">
+        <header class="end-mast"><b>魔界日報</b><span id="wkDate">魔王曆 第 1 週・週一</span></header>
+        <figure class="np-photo"><div id="wkPhoto"></div><span class="np-kicker" id="wkKicker">頭條</span></figure>
         <h2 class="np-headline" id="weekTitle">-</h2>
-        <div class="np-body">
-          <figure class="np-photo"><div id="wkPhoto"></div><figcaption id="wkCaption"></figcaption></figure>
-          <div id="weekBody" class="np-text"></div>
-        </div>
+        <div id="weekBody" class="np-text"></div>
         <div id="clausePicker" class="clause-picker"></div>
+        <details id="weekMore" class="end-more"><summary>看全文</summary><div id="wkRest" class="np-text"></div></details>
         <div class="np-foot"><span></span><button id="weekGoBtn" class="btn primary">開始這一週</button></div>
       </article>
     </div>
@@ -383,9 +377,8 @@
         <figure class="np-photo"><div id="npPhoto"></div><span class="np-kicker" id="npKicker">號外</span><span class="np-new hidden" id="npNew">首次報導</span><figcaption id="npCaption" class="hidden"></figcaption></figure>
         <h2 class="np-headline" id="endTitle">-</h2>
         <p id="endDesc"></p>
-        <div id="endTiles" class="end-tiles"></div>
         <div id="endExtra"></div>
-        <details id="endMore" class="end-more"><summary>詳細成績</summary><div id="npStats"></div><button id="savePaperBtn" class="btn save-paper-btn" type="button">保存頭版剪報 (PNG)</button></details>
+        <details id="endMore" class="end-more"><summary><span>詳細成績</span><b id="endNew" class="hidden"></b></summary><div id="endTiles" class="end-tiles"></div><div id="endUnlocks"></div><div id="npStats"></div><button id="savePaperBtn" class="btn save-paper-btn" type="button">保存頭版剪報 (PNG)</button></details>
       </article>
       <section class="scrapbook">
         <div id="gallery" class="gallery"></div>
@@ -441,11 +434,11 @@
   <script src="./friends.js?v=2"></script>
   <script src="./terms.js?v=3"></script>
   <script src="./hooks.js?v=4"></script>
-  <script src="./i18n/zh-Hans.js?v=46"></script>
-  <script src="./i18n/en.js?v=46"></script>
-  <script src="./i18n/ja.js?v=46"></script>
-  <script src="./i18n/ko.js?v=46"></script>
-  <script src="./game.js?v=107"></script>
+  <script src="./i18n/zh-Hans.js?v=47"></script>
+  <script src="./i18n/en.js?v=47"></script>
+  <script src="./i18n/ja.js?v=47"></script>
+  <script src="./i18n/ko.js?v=47"></script>
+  <script src="./game.js?v=108"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=2"></script>
 </body>
