@@ -1,52 +1,47 @@
 /* ==========================================================================
- * 達爾文大阿爾克那 — 一鍵分享圖卡產生器 (720x1040 Obsidian & Gold-Foil PNG)
+ * 達爾文牌冊 — 分享圖（1080x1350 PNG），版面跟結局頁那張報紙一樣
  * ========================================================================== */
 
 (function (global) {
   "use strict";
 
-  const CARD_W = 720;
-  const CARD_H = 800;
+  const CARD_W = 1080;
+  const CARD_H = 1350;
   const SHARE_URL = "https://ayun077.github.io/slide-puzzle/games/darwin-codex/";
 
-  function wrapText(ctx, text, maxWidth, maxLines) {
-    if (!text) return [];
-    const chars = Array.from(String(text));
+  // 一行放不下就換行；標點不放在行首、上引號不放在行尾
+  function breakText(ctx, text, maxWidth) {
     const lines = [];
-    let current = "";
-
-    for (let i = 0; i < chars.length; i++) {
-      const ch = chars[i];
-      if (ch === "\n") {
-        lines.push(current);
-        current = "";
-        if (lines.length >= maxLines) break;
-        continue;
+    let line = [];
+    for (const ch of text) {
+      if (line.length && ctx.measureText(line.join("") + ch).width > maxWidth) {
+        let cut = line.length;
+        while (cut > 1 && (/[，。、；：？！」』）》…]/.test(line[cut] ?? ch) || /[「『（《]/.test(line[cut - 1]))) cut -= 1;
+        lines.push(line.slice(0, cut).join(""));
+        line = line.slice(cut);
       }
-      const test = current + ch;
-      if (ctx.measureText(test).width > maxWidth && current.length > 0) {
-        // Prefer breaking at space for Latin text when reasonable
-        const lastSpace = current.lastIndexOf(" ");
-        if (lastSpace > current.length * 0.55 && !/[\u3000-\u9fff]/.test(ch)) {
-          lines.push(current.slice(0, lastSpace));
-          current = current.slice(lastSpace + 1) + ch;
-        } else {
-          lines.push(current);
-          current = ch;
-        }
-        if (lines.length >= maxLines) {
-          lines[lines.length - 1] = lines[lines.length - 1].slice(0, -1) + "…";
-          current = "";
-          break;
-        }
-      } else {
-        current = test;
-      }
+      line.push(ch);
     }
-    if (current && lines.length < maxLines) {
-      lines.push(current);
+    return [...lines, line.join("")];
+  }
+
+  // 最後一行只剩三個字以內時，每行排短一點，讓它不要孤零零的
+  function wrapText(ctx, text, maxWidth) {
+    const lines = breakText(ctx, text, maxWidth);
+    for (let w = maxWidth; lines.length > 1 && w > maxWidth * 0.7; w -= 25) {
+      const tried = breakText(ctx, text, w);
+      if (tried.length > lines.length) break;
+      if (tried[tried.length - 1].length > 4) return tried;
     }
     return lines;
+  }
+
+  // 結語太長時分兩行：在最靠近中間的標點斷開
+  function splitLine(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return [text];
+    const marks = [...text.matchAll(/[，。；？！、]/g)].map((m) => m.index + 1).filter((n) => n < text.length);
+    const at = marks.sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2))[0];
+    return at ? [text.slice(0, at), text.slice(at)].flatMap((t) => wrapText(ctx, t, maxWidth)) : wrapText(ctx, text, maxWidth);
   }
 
   function loadSvgImage(svgText) {
@@ -74,107 +69,103 @@
     });
   }
 
-  // 與結局頁同一套版面：木刻版畫、朱紅印章、結局標題
+  // 結局版畫照要印的大小先排一次，被切掉的雲才會收起來（WoodcutArt.settle），再轉成圖
+  async function plateImage(caseId, w, h) {
+    const box = document.createElement("div");
+    box.style.cssText = `position:fixed;left:-9999px;top:0;width:${w}px;height:${h}px`;
+    box.innerHTML = WoodcutArt.ending(caseId, true);
+    const svg = box.querySelector("svg");
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    document.body.appendChild(box);
+    WoodcutArt.settle(box);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    box.remove();
+    return loadSvgImage(svg.outerHTML);
+  }
+
+  // 只有猜中當年兩步才能分享，所以畫的一定是當年的結局
   async function renderCardCanvas(caseObj, ending) {
     const canvas = document.createElement("canvas");
     canvas.width = CARD_W;
     canvas.height = CARD_H;
     const ctx = canvas.getContext("2d");
-    const serif = `${document.documentElement.lang === "ja" ? "'Noto Serif JP'" : "'Noto Serif TC'"}, 'Cinzel', Georgia, serif`;
-    const PAPER = "#ede1c6";
-    const GOLD = "#ede1c6"; // 整體畫風只用米、墨黑、紅
+    const family = `${document.documentElement.lang === "ja" ? "'Noto Serif JP'" : "'Noto Serif TC'"}, Georgia, serif`;
+    const PAPER = "#ede1c6", INK = "#1b140e", RED = "#a32c1b";
+    const X = 52, W = CARD_W - X * 2, MID = CARD_W / 2;
 
-    const locCase = global.I18N ? global.I18N.localizeCase(caseObj) : caseObj;
-    const locEnding = global.I18N ? global.I18N.localizeEnding(ending, caseObj.id) : ending;
-    const isSafe = locEnding.category === "safe";
-    const tarot = locCase.tarot || {};
-    const arcanaTitle = global.I18N && tarot.name ? global.I18N.getArcanaTitle(tarot) : `${tarot.roman || ""} · ${tarot.name || ""}`;
+    const { title, outcome, category } = I18N.localizeEnding(ending, caseObj.id);
+    const name = I18N.t("introTitle");
+    const head = `${I18N.getArcanaTitle(I18N.localizeCase(caseObj).tarot)}　${NINE_CASES[caseObj.id].place}`;
+    const stamp = I18N.t(`cat_${category}`);
+    const closing = closingLine(ending);
+    // 字型是分段下載的，先確定這幾個字都到了
+    await Promise.all([700, 400].map((weight) => document.fonts.load(`${weight} 40px ${family}`, name + head + stamp + title + outcome + closing))).catch(() => {});
 
-    // 黑底、雙線金框
-    ctx.fillStyle = "#1b140e";
-    ctx.fillRect(0, 0, CARD_W, CARD_H);
-    ctx.strokeStyle = GOLD;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(20, 20, CARD_W - 40, CARD_H - 40);
-    ctx.lineWidth = 1;
-    ctx.strokeRect(29, 29, CARD_W - 58, CARD_H - 58);
+    const font = (weight, size) => { ctx.font = `${weight} ${size}px ${family}`; };
+    const rule = (y, h) => { ctx.fillStyle = INK; ctx.fillRect(X, y, W, h); };
+    const center = (text, y) => { ctx.fillStyle = INK; ctx.fillText(text, MID, y); };
 
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = GOLD;
-    ctx.font = `700 26px ${serif}`;
-    ctx.fillText(`${arcanaTitle}　${locCase.year || ""}`, CARD_W / 2, 82);
-
-    // 版畫：有結局場景用橫幅，其餘把牌放中央
-    const x = 52, y = 112, w = CARD_W - 104, h = Math.round((w * 160) / 360);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(x + 8, y + 8, w, h);
     ctx.fillStyle = PAPER;
-    ctx.fillRect(x, y, w, h);
-    const plate = !isSafe && global.WoodcutArt ? global.WoodcutArt.render(caseObj.id, "end") : null;
-    const sized = (svg, sw, sh) => svg.replace("<svg ", `<svg width="${sw}" height="${sh}" `);
-    if (plate) {
-      const img = await loadSvgImage(sized(plate, w * 2, h * 2));
-      if (img) ctx.drawImage(img, x, y, w, h);
-    } else if (typeof TarotArt !== "undefined") {
-      ctx.fillStyle = "#1b140e";
-      for (let ly = y + 6; ly < y + h; ly += 9) ctx.fillRect(x, ly, w, 2);
-      const ch = h - 20, cw = ch * 0.8;
-      const img = await loadSvgImage(sized(TarotArt.getCardArtSVG(caseObj.id), 320, 400));
-      if (img) {
-        ctx.save();
-        ctx.translate(CARD_W / 2, y + h / 2);
-        ctx.drawImage(img, -cw / 2, -ch / 2, cw, ch);
-        ctx.restore();
-      }
-    }
-    ctx.strokeStyle = GOLD;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(x, y, w, h);
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+    ctx.textAlign = "center";
+
+    // 報頭
+    font(900, 62);
+    ctx.letterSpacing = "10px";
+    ctx.fillStyle = INK;
+    ctx.fillText(name, MID + 5, 100);
+    ctx.letterSpacing = "0px";
+    rule(130, 3);
+    rule(137, 3);
+    font(700, 38);
+    center(head, 188);
+    rule(212, 3);
+
+    // 字從底下往上排，剩下的高度都給版畫
+    let y = CARD_H - 40;
+    font(400, 26);
+    ctx.fillStyle = "#5b4a37";
+    ctx.fillText(SHARE_URL.replace(/^https:\/\/|\/$/g, ""), MID, y);
+    y -= 62;
+    font(700, 44);
+    const last = splitLine(ctx, closing, W);
+    last.reverse().forEach((line) => { center(line, y); y -= 62; });
+    y -= 6;
+    rule(y, 3);
+    y -= 38;
+    font(400, 50);
+    ctx.textAlign = "left";
+    ctx.fillStyle = INK;
+    wrapText(ctx, outcome, W).reverse().forEach((line) => { ctx.fillText(line, X, y); y -= 78; });
+    ctx.textAlign = "center";
+    y -= 22;
+    let size = 92;
+    do font(900, size); while (ctx.measureText(title).width > W && (size -= 4) > 40);
+    center(title, y);
+
+    // 版畫
+    const top = 238, h = Math.round(y - size - 58 - top);
+    const img = await plateImage(caseObj.id, W, h);
+    if (img) ctx.drawImage(img, X, top, W, h);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(X + 3, top + 3, W - 6, h - 6);
 
     // 印章
-    const stamp = global.I18N ? global.I18N.t("cat_" + locEnding.category) : "";
+    font(900, 60);
+    const sw = ctx.measureText(stamp).width + 68, sh = 100;
     ctx.save();
-    ctx.font = `800 27px ${serif}`;
-    const sw = ctx.measureText(stamp).width + 48;
-    ctx.translate(x + w - sw / 2 - 18, y + h + 4);
+    ctx.translate(X + W - sw / 2 - 18, top + h - 12);
     ctx.rotate(-0.07);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(-sw / 2 + 6, -20, sw, 54);
-    ctx.fillStyle = { safe: "#35604a", legend: "#54406f", honorable: "#8a5a12" }[locEnding.category] || "#9c2a1a";
-    ctx.fillRect(-sw / 2, -27, sw, 54);
-    ctx.strokeStyle = PAPER;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(-sw / 2, -27, sw, 54);
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(-sw / 2 - 9, -sh / 2 - 9, sw + 18, sh + 18);
+    ctx.fillStyle = RED;
+    ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
     ctx.fillStyle = PAPER;
     ctx.textBaseline = "middle";
-    ctx.fillText(stamp, 0, 2);
+    ctx.fillText(stamp, 0, 4);
     ctx.restore();
-
-    // 標題與結果
-    let cy = y + h + 98;
-    ctx.fillStyle = "#f3ede2";
-    ctx.font = `800 42px ${serif}`;
-    wrapText(ctx, locEnding.title || "", CARD_W - 120, 2).forEach((l) => {
-      ctx.fillText(l, CARD_W / 2, cy);
-      cy += 54;
-    });
-    cy += 8;
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#c9bfab";
-    ctx.font = `500 24px ${serif}`;
-    wrapText(ctx, locEnding.outcome || "", CARD_W - 128, 5).forEach((l) => {
-      ctx.fillText(l, 64, cy);
-      cy += 40;
-    });
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = GOLD;
-    ctx.font = `700 22px ${serif}`;
-    ctx.fillText(global.I18N ? global.I18N.t("introTitle") : "達爾文牌冊", CARD_W / 2, CARD_H - 78);
-    ctx.fillStyle = "#8a8272";
-    ctx.font = "500 15px Georgia, serif";
-    ctx.fillText(SHARE_URL, CARD_W / 2, CARD_H - 50);
     return canvas;
   }
 
