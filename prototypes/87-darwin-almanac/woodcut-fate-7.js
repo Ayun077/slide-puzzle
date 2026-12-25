@@ -16,7 +16,7 @@
   Object.assign(K.fate, { label, tick, cross });
 
   // ---- 淺水跳水：把水切開來看，石頭有多淺一眼就懂 ----
-  const pond = (rock = true) => skyHatch(8, 60) + sun(300, -60, 16) + rect(0, 92, W, 100, INK) + wave(4, 101, 25, PAPER) + poly([[0, -40], [58, -30], [82, 40], [88, 180], [0, 180]], INK) + [[8, 30, 62, 22], [8, 62, 74, 54], [8, 94, 78, 88], [8, 122, 80, 118]].map(([a, b, c, d]) => line([[a, b], [c, d]], 1.6, PAPER)).join("") + (rock ? path("M112 180 Q118 132 158 126 Q196 122 216 134 Q244 146 250 180 Z", PAPER, 3) + line([[150, 140], [176, 136]], 1.8) + line([[196, 146], [214, 152]], 1.8) : "");
+  const pond = (rock = true) => skyHatch(8, 60) + sun(300, -60, 16) + rect(0, 92, W, 100, K.DEEP) + wave(4, 101, 25, PAPER) + poly([[0, -40], [58, -30], [82, 40], [88, 180], [0, 180]], INK) + [[8, 30, 62, 22], [8, 62, 74, 54], [8, 94, 78, 88], [8, 122, 80, 118]].map(([a, b, c, d]) => line([[a, b], [c, d]], 1.6, PAPER)).join("") + (rock ? path("M112 180 Q118 132 158 126 Q196 122 216 134 Q244 146 250 180 Z", PAPER, 3) + line([[150, 140], [176, 136]], 1.8) + line([[196, 146], [214, 152]], 1.8) : "");
   const mate = (x, pose = "panic") => halo(mini(x, 28 - Math.max(0, x - 58), 0.72, pose));
   const headFirst = (x, top) => halo(rot(180, x, top + 33, person(x, "fly", { ground: top + 66 })));
   add("c05_shallow_dive", [162, 1.2], {

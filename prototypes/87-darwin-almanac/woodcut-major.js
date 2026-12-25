@@ -100,7 +100,7 @@
   const seated = (x, y, k = 1) => at(x, y, k, chair(0, 0) + line([[-9, -44], [-6, -22], [11, -21], [15, -4]], 7.5) + circ(-9, -54, 8) + line([[-9, -40], [8, -33]], 6));
 
   // ---- 檸檬與銀行 ----
-  const lemon = (x, y, k = 1, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + path("M-13 0 Q-9 -9 0 -9 Q9 -9 13 0 Q9 9 0 9 Q-9 9 -13 0 Z", PAPER, 2.4) + path("M-6 -4 q5 -3 9 -1", "none", 1.3) + "</g>";
+  const lemon = (x, y, k = 1, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + path("M-13 0 Q-9 -9 0 -9 Q9 -9 13 0 Q9 9 0 9 Q-9 9 -13 0 Z", K.LEMON, 2.4) + path("M-6 -4 q5 -3 9 -1", "none", 1.3) + "</g>";
   const polaroid = (x, y) => rect(x - 13, y - 20, 26, 20, INK) + rect(x - 13, y - 6, 26, 5, RED, 1) + circ(x, y - 13, 5.5, PAPER, 1.6) + circ(x, y - 13, 2) + rect(x + 7, y - 18, 4, 3, PAPER);
   const camera = (x, y, f = 1) => line([[x, y], [x, y + 14]], 3.4) + rot(20 * f, x, y + 18, rect(x - 13, y + 12, 26, 11, INK) + rect(f > 0 ? x + 12 : x - 17, y + 14, 5, 7, PAPER, 1.4) + circ(x - 6 * f, y + 17.5, 2, RED));
   const counter = (x0, x1) => rect(x0, 100, x1 - x0, 7) + rect(x0 + 6, 107, x1 - x0 - 12, G - 107) + line([[x0 + 14, 116], [x1 - 14, 116]], 1.4, PAPER) + line([[x0 + 14, 128], [x1 - 14, 128]], 1.1, PAPER);
@@ -374,7 +374,7 @@
   const bagGas = (x, gy, k = 1) => at(x, gy, k, path("M-13 -30 L-16 -4 Q0 4 16 -4 L13 -30 Q0 -22 -13 -30 Z", PAPER, 2.4) + path("M-15 -14 L-16 -4 Q0 4 16 -4 L15 -14 Q0 -10 -15 -14 Z", RED, 1.6) + path("M-13 -30 Q-12 -46 -5 -30 M5 -30 Q12 -46 13 -30", "none", 2.4));
   // 大鐵槽：頂在 top，上面是銅閥門（valve 可省）
   const vat = (x0, x1, top, valve = true) => rect(x0, top, x1 - x0, G - top, PAPER, 3.4) + rect(x0 - 5, top - 5, x1 - x0 + 10, 9) + [0.34, 0.67].map((t) => line([[x0, top + (G - top) * t], [x1, top + (G - top) * t]], 3)).join("") + Array.from({ length: 5 }, (_, i) => line([[x1 - 6 - i * 6, top + 8], [x1 - 6 - i * 6, G - 3]], 1.3)).join("") + (valve ? brass((x0 + x1) / 2 + 22, top - 5, 0.5) : "");
-  const brass = (x, y, k = 1) => at(x, y, k, rect(-26, -10, 52, 10, INK, 1.4, PAPER) + rect(-12, -36, 24, 26, RED, 3) + rect(-34, -32, 22, 16, RED, 3) + rect(-4, -54, 8, 18) + rect(-26, -62, 52, 10, RED, 3) + [-19, 0, 19].map((d) => rect(d - 5, -17, 10, 8, PAPER, 2)).join(""));
+  const brass = (x, y, k = 1) => at(x, y, k, rect(-26, -10, 52, 10, INK, 1.4, PAPER) + rect(-12, -36, 24, 26, K.BRASS, 3) + rect(-34, -32, 22, 16, K.BRASS, 3) + rect(-4, -54, 8, 18) + rect(-26, -62, 52, 10, K.BRASS, 3) + [-19, 0, 19].map((d) => rect(d - 5, -17, 10, 8, PAPER, 2)).join(""));
   const works = () => rect(262, 70, 110, 70) + poly([[262, 70], [262, 48], [290, 70], [290, 48], [318, 70], [318, 48], [346, 70]]) + rect(270, 6, 12, 60) + [276, 300, 324].map((x) => rect(x, 90, 13, 16, PAPER)).join("");
   const spanner = (x, y, a = 0, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">` + rect(-34, -4, 62, 8, INK, 1.2, PAPER) + path("M26 -10 L42 -12 L42 -4 L34 -4 L34 4 L42 4 L42 12 L26 10 Z", INK, 1.2, PAPER) + "</g>";
   // 保險箱；cut 是切到哪裡（0～1）

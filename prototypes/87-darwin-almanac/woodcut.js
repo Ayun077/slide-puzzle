@@ -7,6 +7,8 @@
   const PAPER = "#ede1c6";
   const INK = "#1b140e";
   const RED = "#9c2a1a";
+  // 題目文字點名顏色的東西才用，其他一律朱紅
+  const TEAL = "#1f6d78", ICE = "#8dbac8", DEEP = "#1c5a5e", LEMON = "#dcae2c", BRASS = "#c08c2e";
   const W = 360;
   const H = 160;
   const G = 140; // 地面
@@ -433,7 +435,7 @@
     Object.assign(SCENES, scenes);
     Object.assign(CARDS, cards);
   }
-  const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, shrink, stars, cardHatch, cardGround, POSES, lion, woodRail, mesh, airbag, battery };
+  const kit = { tall: 0, SKY, PAPER, INK, RED, TEAL, ICE, DEEP, LEMON, BRASS, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, shrink, stars, cardHatch, cardGround, POSES, lion, woodRail, mesh, airbag, battery };
 
   global.WoodcutArt = { render, ending, settle, has, renderCard, inkify, register, kit };
 })(window);

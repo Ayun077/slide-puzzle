@@ -141,7 +141,7 @@ const Run = (function () {
   function paintChoices(list) {
     if (!newcomer()) return;
     learn("goal");
-    list.querySelectorAll(".choice-idx").forEach((el, i) => {
+    list.querySelectorAll(".choice-main").forEach((el, i) => {
       const pen = circle(el, "is-pass");
       pen.style.setProperty("--i", i);
       pen.addEventListener("animationend", (e) => { if (e.target === pen) pen.remove(); });
