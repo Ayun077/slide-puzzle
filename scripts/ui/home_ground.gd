@@ -213,7 +213,7 @@ func _paint_sign(img: Image, next: int, snowy: bool, shade: Color) -> void:
 	_eave(img, x0 + SIGN_X - 5, y0 - 3, SIGN_W + 10, snowy)
 
 
-## 刨平的木板：四角圓、邊線直，只有幾道淡淡的木紋。arrow：右端是箭頭、橘色
+## 平整的木板：四角圓、邊線直，只有幾道淡淡的木紋。arrow：右端是箭頭、橘色
 static func _slab(img: Image, x0: int, y0: int, w: int, h: int, arrow: bool) -> void:
 	var face := Color("#f0913f") if arrow else Color("#e3b077")
 	var hi := Color("#ffb871") if arrow else Color("#f5cf9d")

@@ -2828,6 +2828,7 @@ func _test_ux_1126() -> void:
 	check("pass" in UL.newly_unlocked(UL.need("pass") - 1, UL.need("pass")), "過第 5 關時顯示通行證「新解鎖」")
 	var mm := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
 	var home := mm.substr(mm.find("func show_main"), mm.find("func _show_welcome_gift") - mm.find("func show_main"))
+	home += FileAccess.get_file_as_string("res://scripts/ui/home_ground.gd")  # 主頁下半部的入口在這個檔（2026-12-25）
 	check(not ("adventure.show_endless" in home) and not ("adventure.show_expedition" in home) and "show_challenges" in home, "主頁只有一個「冒險」入口（無限＋探險收在裡面）")
 
 
