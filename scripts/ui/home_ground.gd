@@ -85,7 +85,7 @@ const PLACES := {
 	1: [[26, 114, 38]],
 	2: [[26, 114, 38], [138, 114, 40]],
 	3: [[26, 114, 38], [120, 110, 30], [156, 116, 40]],
-	4: [[15, 116, 28], [43, 109, 22], [120, 110, 30], [158, 116, 40]],
+	4: [[15, 116, 30], [43, 109, 24], [120, 110, 30], [158, 116, 40]],
 }
 
 
@@ -142,7 +142,7 @@ func _prop(img: Image, kind: String, at: Vector2i) -> void:
 				var len: int = 17 - (5 - absi(y - 5))
 				R.call(15, 4 + y, len, 1, "#e5484d" if y < 8 else "#b8363b")
 			R.call(15, 5, 11, 1, "#f79a94")
-			for d: Array in [[8, 30, 4.4], [20, 30, 4.4], [14, 27, 4.2], [14, 31, 3.6]]:
+			for d: Array in [[10, 30.5, 3.7], [18, 30.5, 3.7], [14, 28, 3.7], [14, 31, 3.4]]:
 				PixelUi._disc(g, d[0], d[1], d[2], Color("#8b9099"))
 				PixelUi._disc(g, float(d[0]) - 0.6, float(d[1]) - 0.8, float(d[2]) - 1.0, Color("#b9bec6"))
 			R.call(0, 34, 36, 2, "#00000000")
@@ -197,7 +197,7 @@ func _prop(img: Image, kind: String, at: Vector2i) -> void:
 	if kind == "day" and _daily_done():
 		for q: Array in [[21, 20], [22, 21], [23, 22], [24, 21], [25, 20], [26, 19], [27, 18]]:
 			PixelUi._rect(g, int(q[0]), int(q[1]), 2, 3, Color("#3f9a4e"))
-	img.blend_rect(g, Rect2i(0, 0, 36, 36), Vector2i(at.x - 18, at.y - 33))
+	img.blend_rect(g, Rect2i(0, 0, 36, 36), Vector2i(at.x - (14 if kind == "flag" else 18), at.y - 33))  # 旗子以石堆為中心
 
 
 func _daily_done() -> bool:
