@@ -1,0 +1,45 @@
+// 錯誤與遊玩紀錄 SQL 測試：用 PGlite 真的跑 report.sql（需要 PGLITE_DIR，說明見 wallet-sql.test.mjs；沒裝就略過）
+import { readFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+const here = dirname(fileURLToPath(import.meta.url)), dir = process.env.PGLITE_DIR;
+if (!dir) { console.log('SKIP 沒有設定 PGLITE_DIR'); process.exit(0); }
+const { PGlite } = await import(pathToFileURL(join(dir, 'node_modules', '@electric-sql', 'pglite', 'dist', 'index.js')).href);
+const db = new PGlite();
+const sql = readFileSync(join(here, '..', 'supabase', 'report.sql'), 'utf8').replace(/\r\n/g, '\n');
+await db.exec(`create role anon nologin; create role authenticated nologin; grant usage on schema public to anon, authenticated;
+  alter default privileges in schema public grant all on tables to anon, authenticated;`);
+await db.exec(sql);
+await db.exec(sql);
+let bad = 0;
+const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
+const as = async (role, q, p) => { try { return { v: await db.transaction(async tx => { await tx.exec(`set local role ${role}`); return (await tx.query(q, p)).rows; }) }; } catch (e) { return { e: e.message }; } };
+const send = (items, game = 'monster', role = 'anon') => as(role, 'select public.report_log($1, $2::jsonb) r', [game, JSON.stringify(items)]);
+const rows = async q => (await db.query(q)).rows;
+const total = async () => (await rows('select count(*)::int c from public.rp_log'))[0].c;
+const day = Math.floor(Date.now() / 864e5);
+
+ok((await send([])).v?.[0].r === 'ok' && await total() === 0, '空探問回 ok、不留東西');
+for (const g of ['showa', 'shimenawa', 'monster', 'darwin']) ok((await send([{ k: 'open', day, age: 0 }], g)).v?.[0].r === 'ok', `${g} 收得下`);
+ok((await send([], 'other')).e && (await send({ a: 1 })).e && (await send(Array(41).fill({ k: 'open', day }))).e, '不認識的遊戲、不是陣列、超過 40 筆被拒');
+const n = await total();
+ok((await send([{ k: 'x', day }, { k: 'open', day: day - 40 }, { k: 'open', day: 'abc' }, { k: 'open' }, 5, null])).v?.[0].r === 'ok' && await total() === n, '亂寫的事件與日期直接略過，不會整批失敗');
+await send([{ k: 'err', day, msg: '字'.repeat(500), src: 'y'.repeat(500), secs: 'z', age: '-1' }]);
+const e = (await rows(`select char_length(msg) m, char_length(src) s from public.rp_log where kind = 'err'`))[0];
+ok(e.m === 160 && e.s === 60, '太長的會截短');
+await send([{ k: 'start', day, mode: 'normal', stage: '1' }, { k: 'start', day, mode: 'normal', stage: '1' }, { k: 'start', day, mode: 'normal', stage: '1' }, { k: 'win', day, mode: 'normal', stage: '1', secs: 90 }, { k: 'lose', day, mode: 'normal', stage: '1', at: '第 1 週', secs: 9 }]);
+const s = (await rows('select * from public.rp_v_stages'))[0];
+ok(Number(s['開始']) === 3 && Number(s['過關']) === 1 && Number(s['失敗']) === 1 && Number(s['中途離開']) === 1 && s['最常停在'] === '第 1 週' && Number(s['過關秒數中位數']) === 90, '每關報表正確');
+await send([{ k: 'open', day, age: 1 }, { k: 'open', day: day - 1, age: 0 }], 'darwin');
+const r = (await rows(`select * from public.rp_v_return where "遊戲" = 'darwin' and "隔天回來" > 0`))[0];
+ok(Number(r['新玩家']) === 1 && Number(r['隔天回來']) === 1, '留存報表：昨天的新玩家今天回來');
+ok((await rows('select * from public.rp_v_errors')).length === 1, '錯誤報表看得到');
+for (const role of ['anon', 'authenticated']) for (const t of ['rp_log', 'rp_v_errors', 'rp_v_stages', 'rp_v_return']) ok(/permission denied/.test((await as(role, `select * from public.${t}`)).e || ''), `${role} 讀不到 ${t}`);
+ok(/permission denied/.test((await as('anon', `insert into public.rp_log (day, game, kind) values (now(), 'showa', 'open')`)).e || ''), '不能直接寫表');
+await db.exec(`insert into public.rp_log (day, game, kind, at) values (now(), 'showa', 'open', now() - interval '181 days')`);
+await send([{ k: 'open', day }]);
+ok((await rows(`select 1 from public.rp_log where at < now() - interval '180 days'`)).length === 0, '超過 180 天的會刪');
+await db.exec(`insert into public.rp_log (day, game, kind) select now(), 'showa', 'open' from generate_series(1, 1500)`);
+ok((await send([{ k: 'open', day }])).v?.[0].r === 'busy', '灌水會被擋');
+console.log(bad ? `沒過 ${bad} 項` : 'PASS');
+process.exit(bad ? 1 : 0);

@@ -2156,6 +2156,7 @@ function renderQueueSilhouettes() {
 }
 
 function startFirstWeekColdOpen() {
+  window.GameReport?.start('normal', state.isFirstRun ? '第一輪' : '之後');
   const pool = sortLeastSeen(DIRECTIVES.filter(d => !state.usedDirectives.includes(d)), d => d.text, 'dir', state.rng);
   state.directive = pool[0];
   state.usedDirectives.push(state.directive);
@@ -3752,6 +3753,7 @@ function grade(kind, stars) {
 }
 
 function ending(kind, sub) {
+  if (state && !state.dailyPractice) window.GameReport?.end(!kind.startsWith('fired'), kind, `第 ${state.week} 週第 ${state.day + 1} 天`);
   if (state && state.daily && !state.dailyPractice && kind !== 'daily_win' && state.dailyKey) {
     const log = loadDailyLog();
     if (!log[state.dailyKey] || log[state.dailyKey].r === 'play') { log[state.dailyKey] = { r: 'fail' }; saveDailyLog(log); }
@@ -4344,6 +4346,7 @@ function startDailyShift() {
   state.dailyPractice = practice;
   state.dailyKey = dk;
   state.dailyMod = dm;
+  if (!practice) window.GameReport?.start('daily', dm.id || dm.name);
   state.isFirstRun = false;
   state.clauseLeft = CLAUSE_WEEK + 1;
   state.identity = 'rookie';
