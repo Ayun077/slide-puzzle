@@ -1,13 +1,13 @@
 extends "res://scripts/ui/scene_pages.gd"
-## 新手見面禮（2026-12-26 開發者：「這種訊息畫面是不是也該優化」）：營地的小木架，三天的包裹排在架上。
-## 今天的那個打開、看得到裡面；第三天的包裹有小兔子探頭；領過的蓋綠勾。內容用圖示加數字，不寫說明句。
+## 新手見面禮（2026-12-26 開發者：「這種訊息畫面是不是也該優化」）：營地的小木架，三天的禮物盒排在架上。
+## 今天的那個打開、看得到裡面；第三天的禮物盒有小兔子探頭；領過的蓋綠勾。內容用圖示加數字，不寫說明句。
 
 const Ground = preload("res://scripts/ui/home_ground.gd")
 const Products = preload("res://scripts/core/products.gd")
 const GW := 160  # 整個架子的寬、高（格）
 const GH := 162
-const FLOOR := 82  # 包裹腳底
-const COLS := [32, 80, 128]  # 三個包裹的中心
+const FLOOR := 82  # 禮物盒腳底
+const COLS := [32, 80, 128]  # 三個禮物盒的中心
 const ICON := {"gold": "coin", "hint": "bulb", "undo": "undo", "slot": "slot"}
 const BOX := [["#e5484d", "#b8363b", "#f79a94", "#fff1c8"], ["#5b8fd6", "#3b6fb6", "#9cc0ee", "#fff1c8"], ["#4f9a5c", "#3a7a47", "#7cc083", "#ffd9e2"]]
 
@@ -107,7 +107,7 @@ func _slip(day: Dictionary, i: int, next: int) -> void:
 		v.add_child(row)
 
 
-# ================= 畫架子和包裹 =================
+# ================= 畫架子和禮物盒 =================
 
 func _paint(img: Image, days: Array, next: int) -> void:
 	for px: int in [6, GW - 16]:
@@ -146,7 +146,7 @@ func _parcel(img: Image, i: int, next: int, day: Dictionary) -> void:
 	var x := cx - 17
 	var y := FLOOR - 25
 	var opened := i <= next
-	if opened:  # 掀開的四片紙蓋和裡面的暗處
+	if opened:  # 打開的四片紙蓋和裡面的暗處
 		for s: int in [-1, 1]:
 			for k in 7:
 				var a := cx + s * (17 + k) - (0 if s > 0 else 1)
@@ -216,7 +216,7 @@ func _key(img: Image, x0: int, y0: int, w: int, h: int) -> void:
 	Wood._flush(img, cells, true)
 
 
-## 小兔子從包裹裡探出頭，兩隻手搭在盒子邊
+## 小兔子從禮物盒裡探出頭，兩隻手搭在盒子邊
 const BUNNY := [
 	"...BB......BB...",
 	"..BPPB....BPPB..",
