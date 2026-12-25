@@ -923,6 +923,61 @@
       });
     }, 1400);
   }
+  // ---- 首領對打（2026-12-25 使用者選第 4、7、9 區）：打過那一區的首領關，選關頁最後多一張，可打可不打 ----
+  // 一人一種打法，寫在 VS_BOT_LEVELS（val／upgrade／mid）；贏了送頭銜。
+  // 盤面用那一區的第二台：首領台在對戰裡也會套首領干擾，左右不公平
+  const DUELS = {
+    3: {
+      bot: 'patron4', title: ['大當都藏在正中間', '真ん中を守る', 'Guards the middle'],
+      intro: ['「你贏了我的台子，可是還沒贏過我本人。」', '「台には勝ったが、私にはまだ勝っていないよ。」', '"You beat my board. You haven\'t beaten me."'],
+      rule: ['「我們輪流挑零件，打三回合，先贏兩回合的人贏。」', '「部品を交互に選んで三回勝負。二本先取だ。」', '"We take turns picking parts. Three rounds, first to two."'],
+      win: ['「我把好零件都藏在中間，還是被你找到了。」', '「いい部品は真ん中に置いたのに、見つかったか。」', '"I hid my best parts in the middle, and you still found them."'],
+      lose: ['「我早就說過，好東西都在簾子後面。」', '「言っただろう、いい物は簾の奥だと。」', '"I told you. The good things are behind the curtain."'],
+      draw: ['「平手啊。那這壺茶，我們一人付一半。」', '「引き分けか。お茶代は半分ずつだな。」', '"A draw. Then we split the tea bill."']
+    },
+    6: {
+      bot: 'auditor7', title: ['同一種零件越疊越強', '同じ部品を重ねる', 'Stacks one part'],
+      intro: ['「你欠的錢還清了，可是我的沙漏還沒漏完。」', '「借金は済んだ。だが、砂はまだ落ちきっていない。」', '"Your debt is paid. My hourglass is still running."'],
+      rule: ['「我的零件會一回合比一回合強，你最好快點贏我。」', '「私の部品は回ごとに強くなる。早めに勝つことだ。」', '"My parts get stronger every round. Beat me early."'],
+      win: ['「沙子還沒漏完就輸了，這次我收不到利息了。」', '「砂が落ちる前に負けたか。利息は取れんな。」', '"Beaten before the sand ran out. No interest for me."'],
+      lose: ['「你看，拖得越久，要還的就越多。」', '「ほら、延ばすほど払いは増える。」', '"See? The longer you wait, the more you owe."'],
+      draw: ['「剛好平手。我把沙漏翻過來，再打一場吧。」', '「引き分けだ。砂時計を返して、もう一番。」', '"Even. I\'ll turn the hourglass. Again."']
+    },
+    8: {
+      bot: 'broker9', title: ['只拿倍率最高的零件', '高い倍率だけ取る', 'Big multipliers'],
+      intro: ['「那些借據都不在我手上了。沒事做，來賭一場吧。」', '「借用書はもう手元にない。一勝負どうだ。」', '"The loans are out of my hands. Nothing to do. Let\'s bet."'],
+      rule: ['「我只挑賺最多的零件，不是大贏，就是大輸。」', '「一番稼げる部品しか取らん。大勝ちか、大負けだ。」', '"I only take the parts that pay most. Win big or lose big."'],
+      win: ['「全部押下去還是輸了。你去找社長，他比我難對付。」', '「全部賭けて負けた。社長は俺より手ごわいぞ。」', '"I bet it all and lost. The President is tougher than me."'],
+      lose: ['「今天風是往我這邊吹的，下次再來。」', '「今日の風は俺の味方だ。また来い。」', '"The wind blew my way today. Come again."'],
+      draw: ['「平手最沒意思了，再賭一場。」', '「引き分けが一番つまらん。もう一勝負だ。」', '"A draw is the dullest thing. Bet again."']
+    }
+  };
+  const duelStage = ch => ch * 3 + 1;
+  const duelOpen = ch => !!DUELS[ch] && (save.clearedStages || []).includes(ch * 3 + 2);
+  const duelWon = ch => !storyFresh(`duel${ch}_win`);
+  const duelOfBot = bot => (bot && !bot.shadow ? Object.keys(DUELS).map(Number).find(ch => DUELS[ch].bot === bot.level) : undefined);
+  const duelTitle = ch => L(`跟${CHAPTER_STORY[ch].boss}對打`, `${CHAPTER_STORY[ch].bossJa}と勝負`, `Duel: ${CHAPTER_STORY[ch].bossEn}`);
+  const duelHead = ch => ({ bg: ch, badge: L('再比一場', 'もう一番', 'REMATCH'), title: duelTitle(ch) });
+  const duelLines = (ch, keys) => keys.map(k => ({ who: T(CHAPTER_STORY[ch], 'boss'), face: `bs${ch}`, scene: 10 + ch, text: L(...DUELS[ch][k]) }));
+  function startDuel(ch) {
+    const mine = vsMyLoadout(); // 御守兩邊帶一樣的；魂只有玩家有，讓養成看得出差別
+    const go = () => startVersus(duelStage(ch), null, DUELS[ch].bot, [mine, mine.slice()], [vsMySouls(), {}]);
+    if (!storyFresh(`duel${ch}_intro`)) { go(); return; }
+    playStory({ ...duelHead(ch), lines: duelLines(ch, ['intro', 'rule']), endHint: L('開打', '勝負', 'Play') }, () => { storyMark(`duel${ch}_intro`); go(); });
+  }
+  function duelOver(ch, champ) {
+    const k = champ === 0 ? 'win' : champ === 1 ? 'lose' : 'draw', vs = run.vs;
+    if (!storyFresh(`duel${ch}_${k}`)) return;
+    storyMark(`duel${ch}_${k}`);
+    setTimeout(() => {
+      if (!run || run.vs !== vs || vs.phase !== 'over') return;
+      playStory({ ...duelHead(ch), lines: duelLines(ch, [k]) }, () => {
+        if (k !== 'win') return;
+        const t = vsCosItem('title', `d_${ch}`);
+        walletToast(L(`拿到頭銜「${t.zh}」`, `称号「${t.ja}」を獲得`, `Title earned: ${t.en}`));
+      });
+    }, 1400);
+  }
   const storyLines = arr => arr.map(l => ({ scene: l.scene, bg: l.bg, face: l.face, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
 
   // ---- 常客（2026-12-19）：六個跟著你跑的客人，過波時來拜託一件事，用彈珠完成 ----
@@ -7958,6 +8013,19 @@
           card.addEventListener('click', () => card.classList.toggle('expanded'));
           rack.appendChild(card);
         });
+        if (duelOpen(activeChapter)) { // 第 4、7、9 區最後多一張：跟首領對打
+          const ch = activeChapter, done = duelWon(ch), card = document.createElement('div');
+          card.className = `stage-tix boss${done ? ' cleared' : ' next'}`;
+          card.innerHTML = `<div class="tix-row">
+              <span class="tix-pic"><canvas class="mini-board-cv" width="288" height="384"></canvas>${done ? `<em>${L('勝', '勝', 'WON')}</em>` : ''}</span>
+              <div class="stage-main"><h3><b class="stage-no">${L('戰', '戦', 'VS')}</b>${T(CHAPTER_STORY[ch], 'boss')}</h3>
+                <div class="stage-chips"><span>${L(...DUELS[ch].title)}</span></div></div>
+              <button class="stage-go"><b>${L('對打', '勝負', 'Duel')}</b><small>${L('免費', '無料', 'Free')}</small></button>
+            </div>`;
+          drawStageMiniSchematic(card.querySelector('.mini-board-cv'), STAGES[duelStage(ch)], tObj);
+          card.querySelector('button').addEventListener('click', () => { sfxWoodThud(); startDuel(ch); });
+          rack.appendChild(card);
+        }
         if (activeChapter === 9 && chairsOpen()) { // 第十區最後多一張：終章
           const done = !storyFresh('chairs'), card = document.createElement('div');
           card.className = `stage-tix boss${done ? ' cleared' : ' next'}`;
@@ -13127,7 +13195,21 @@
   function startHubTour(t) { tourMark(t.id); startTour(t.steps(), () => featureAnnounce()); }
   function replayPageTour() { startTour(HUB_TOURS.filter(t => t.when()).flatMap(t => t.steps())); }
   let runTourCalm = 0; // 連續幾次檢查盤面都是靜的：帳單印章會晚一點才蓋，等它蓋完再講
+  // 第一次跟首領對打：挑零件、佈陣時各講一步（這兩段不限時；發射時畫面自己會寫金色區放開）；打贏過店內師傅的不用講
+  const DUEL_TOURS = {
+    draft: () => [{ target: '#vsDraftPool', title: L('輪流挑零件', '部品を交互に選ぶ', 'Take turns picking parts'), body: L('你挑走的，他就拿不到', '先に取れば、相手は取れない', 'What you take, he can\'t have') }],
+    place: () => [
+      { target: '#mintCanvas', title: L('放進虛線圈，撞到就賺錢', '点線の穴に置く。当たれば稼ぎ', 'Place it in a dotted hole to earn'), body: (n => L(`他的零件被你撞 ${n} 次，就變你的`, `相手の部品は${n}回当てると奪える`, `Hit his part ${n} times to take it`))(vsEv('steal', VS_STEAL_HITS)) }
+    ]
+  };
+  function duelTourTick() {
+    const vs = run.vs, id = `duel:${vs.phase}`;
+    if (duelOfBot(vs.bot) == null || !DUEL_TOURS[vs.phase] || vs.placer !== 0 || storyOpen || tourSeen(id)) return;
+    if (Object.values(save.vsBotWins || {}).some(n => n > 0)) return;
+    if (startTour(DUEL_TOURS[vs.phase]())) tourMark(id);
+  }
   function runTourTick() {
+    if (run && run.vs) { duelTourTick(); return; }
     const calm = runTourCalm;
     runTourCalm = 0;
     if (!run || run.vs || run.mode !== 'campaign' || run.gameOver || storyOpen || bossIntroOpen || gameView.classList.contains('hidden')) return;
@@ -14774,6 +14856,7 @@
     if (defeatStory) {
       const dch = run.stage.ch || 0, plotKey = `after${dch}`, fresh = storyFresh(plotKey);
       const lines = chapterAfterLines(dch).slice(0, fresh ? 99 : 1);
+      if (fresh && DUELS[dch]) lines.push({ who: bossWho(dch), face: `bs${dch}`, scene: 10 + dch, text: L('「不服氣的話，就來這一區找我，我們當面打一場。」', '「物足りなければ、またこの町へ来い。差しで勝負だ。」', '"Want more? Come find me here. We\'ll play face to face."') });
       if (fresh) storyMark(plotKey);
       if (isCampaignFinale || (fresh && dch === 9)) lines.push(...storyLines(STORY_EPILOGUE));
       playStory({
@@ -14981,6 +15064,10 @@
       { id: 's_12', zh: '師走之星', ja: '師走の星', en: 'Star of Shiwasu', pass: 12 },
       // 終章「兩張椅子」打完就有（輸贏都算），手機自己判斷
       { id: 'keeper', zh: '老店掌櫃', ja: '老舗の主', en: 'Parlor Keeper', chairs: true },
+      // 首領對打贏了就有（duel = 地區編號），手機自己判斷
+      { id: 'd_3', zh: '花街新主', ja: '花街の新顔', en: 'Star of Gion', duel: 3 },
+      { id: 'd_6', zh: '沙漏剋星', ja: '砂時計破り', en: 'Hourglass Breaker', duel: 6 },
+      { id: 'd_8', zh: '銀座賭王', ja: '銀座の勝負師', en: 'Ginza High Roller', duel: 8 },
       // 地區制霸頭銜：該區 3 關全過就有（region = 地區編號），手機自己判斷，伺服器不管
       ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `c_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, region: ch })),
       // 加倍帳單：該區三關都蓋到「極」，制霸頭銜換成金色（sealMax = 地區編號）
@@ -15082,6 +15169,7 @@
     if (it.sealTri != null) return regionSeal(it.sealTri) >= 2;
     if (it.sealMax != null) return regionSeal(it.sealMax) >= 3;
     if (it.chairs) return !storyFresh('chairs');
+    if (it.duel != null) return duelWon(it.duel);
     return it.price === 0 || save.vsCos.owned.includes(`${cat}:${id}`);
   }
   function vsCos(o) { return (run && run.vs && run.vs.cos && run.vs.cos[o]) || vsCosSanitize(null); }
@@ -15880,7 +15968,7 @@
     if (type === 'rematch') {
       if (vs.phase !== 'over') return false;
       // 再戰換一台；終章固定那一台，覆盤選「照這樣再戰」要留在同一台才用得到洞位建議
-      const stay = run.stage.id === CHAIRS_ID || !!(data && data.same);
+      const stay = run.stage.id === CHAIRS_ID || duelOfBot(vs.bot) != null || !!(data && data.same);
       startVersus(stay ? run.stage.id : pickVersusStage(run.stage.id), null, vs.bot ? vs.bot.level : null, vs.charms, vs.souls, vs.bot && vs.bot.shadow ? { ...vs.bot.shadow, mid: null } : null);
       if (net && net.role === 'host') netSendWelcome();
       return true;
@@ -15916,8 +16004,13 @@
     // 出手節奏跟名人一樣：實測出手更快反而比較弱（原因還沒查明）
     shihan: { zh: '師範', ja: '師範', en: 'Grandmaster', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 },
     // 終章的對手：介於熟手與名人之間，只用自己鑄的小判珠。hidden：不列在店內師傅
-    president: { hidden: true, zh: '社長', ja: '社長', en: 'President', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 }
+    president: { hidden: true, zh: '社長', ja: '社長', en: 'President', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 },
+    // 首領對打（DUELS）：mid＝零件往正中間放、val＝零件喜好、upgrade 高＝同一種一直疊、mar＝固定用哪顆珠
+    patron4: { hidden: true, zh: '花街大老闆', ja: '花街の大旦那', en: 'Gion Patron', smart: 0.5, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 0.5, skip: 0.25, aimErr: 0.24, mid: 30, mar: 'sakura' },
+    auditor7: { hidden: true, zh: '帝都沙漏吏', ja: '帝都の砂時計役人', en: 'Hourglass Auditor', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 12, skip: 0, aimErr: 0.08, val: { piggy: 10 }, mar: 'amber' },
+    broker9: { hidden: true, zh: '黑市掮客', ja: '闇市の仲買人', en: 'Black-Market Broker', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.05, val: { mult: 20, split: 16, gold: 12 }, mar: 'koban' }
   };
+  const vsPartValue = (cfg, k) => (cfg.val && cfg.val[k]) || VS_BOT_PART_VALUE[k] || 3;
   // 難度解鎖：師範要先贏過名人一次（道場功能一律免費，不做成付費）
   function vsBotUnlocked(level) {
     if (level !== 'shihan') return true;
@@ -15968,6 +16061,7 @@
     // 替身固定用名片上的珠（沒有就黃銅），不看這支手機買過哪些，伺服器重跑才會一樣
     if (bot.shadow) return marbleById(bot.shadow.mar) ? bot.shadow.mar : MARBLES[0].id;
     if (bot.level === 'president') return 'goyo'; // 累積儲值最高一階的御用葵紋珠（2026-12-17 使用者指定）
+    if (VS_BOT_LEVELS[bot.level].mar) return VS_BOT_LEVELS[bot.level].mar;
     const pool = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
     const list = pool.length ? pool : [MARBLES[0]];
     return list[Math.floor(bot.rng() * list.length)].id;
@@ -15981,7 +16075,7 @@
     let bestS = -Infinity;
     free.forEach(i => {
       const k = d.pool[i].k;
-      const sc = (VS_BOT_PART_VALUE[k] || 3) + (canStack(k) ? cfg.upgrade : 0) + bot.rng() * 0.8;
+      const sc = vsPartValue(cfg, k) + (canStack(k) ? cfg.upgrade : 0) + bot.rng() * 0.8;
       if (sc > bestS) { bestS = sc; best = i; }
     });
     return best;
@@ -15991,7 +16085,7 @@
     const inv = run.vs.inv[o];
     const parts = Object.keys(inv).filter(k => inv[k] > 0);
     if (!parts.length) return null;
-    parts.sort((a, b) => (VS_BOT_PART_VALUE[b] || 3) - (VS_BOT_PART_VALUE[a] || 3));
+    parts.sort((a, b) => vsPartValue(cfg, b) - vsPartValue(cfg, a));
     const part = parts[0];
     const cands = run.pegs.filter(p => p.type !== 'pin' && (!isModPeg(p) || (p.owner === o && p.type === part && (p.level || 1) < 3)));
     if (!cands.length) return null;
@@ -16011,6 +16105,7 @@
         const lean = (o === 1 ? p.x - VS_MIRROR / 2 : VS_MIRROR / 2 - p.x) / 250;
         sc = heat * (cfg.heatW || 6) + lean * 2 + (holes.includes(p.id) ? VS_BOT_AIM_W : 0) + (isModPeg(p) ? cfg.upgrade * (0.5 + Math.max(0, heat)) : 0) + sc * 0.6;
       }
+      if (cfg.mid) sc += cfg.mid * (1 - Math.abs(p.x - VS_MIRROR / 2) / (VS_MIRROR / 2)); // 不看準不準，一律往中間擠
       if (sc > bestS) { bestS = sc; best = p; }
     });
     return { pegId: best.id, part };
@@ -16636,6 +16731,7 @@
         // 自己挑師傅打只記勝場；配對來的替身或師傅，贏了加一點排位分（伺服器決定給不給）
         if (!save.vsBotWins || typeof save.vsBotWins !== 'object') save.vsBotWins = {};
         if (vs.bot.level === 'president') chairsOver(champ);
+        else if (duelOfBot(vs.bot) != null) duelOver(duelOfBot(vs.bot), champ);
         else if (champ === 1 - vs.bot.side && !vs.bot.shadow) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
         if (vs.bot.shadow && vs.bot.shadow.mid) setTimeout(() => shadowOnOver(champ), 0); // 算排位的替身對局：通行證點數照伺服器結算的勝負發
         else vsMatchRewards(false, champ === 1 - vs.bot.side); // 通行證點數
@@ -17504,6 +17600,7 @@
     }
     if (it.season) return L('本季打滿 5 場、到過「名人」送', '今季5戦＋「名人」到達で進呈', 'This season: 5 matches and reach Master');
     if (it.stier) return L(`本季打滿 5 場、到過「${SEASON_TITLE[it.stier][0]}」送`, `今季5戦＋「${SEASON_TITLE[it.stier][1]}」到達で進呈`, `This season: 5 matches and reach ${SEASON_TITLE[it.stier][2]}`);
+    if (it.duel != null) return L(`對打贏過${CHAPTER_STORY[it.duel].boss}送`, `${CHAPTER_STORY[it.duel].bossJa}に勝つと進呈`, `Beat the ${CHAPTER_STORY[it.duel].bossEn} in a duel`);
     if (it.chairs) return L('打完終章「兩張椅子」送', '終章「二つの椅子」で進呈', 'Finish the finale, Two Chairs');
     if (it.starter) return L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
     if (it.icebreaker) return L('破冰包送', '初回パックで進呈', 'In the First-Buy Pack');
@@ -17607,6 +17704,7 @@
       if (it.season && !own && !(save.seasonOn && it.season === passSeason().m)) return; // 季末珠紋：沒拿到的只列當月那一款
       if (it.pass && !own && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
       if (it.chairs && !own && !chairsOpen()) return; // 打通主線前不劇透
+      if (it.duel != null && !own && !duelOpen(it.duel)) return;
       if ((it.sealTri != null || it.sealMax != null) && !own && !featureOn('double')) return;
       if (it.sealMax != null && !own && regionSeal(it.sealMax) < 2) return; // 金色頭銜：快拿到了才列
       if (cat === 'title' && it.region != null && own && regionSeal(it.region) >= 3 && !on) return; // 有金色的就不再列原色
@@ -18008,7 +18106,7 @@
   // 師傅怎麼回話：你喊第幾句 → 可能回哪幾句
   const SHOUT_REPLY = [[0], [5, 6], [5, 1], [6, 5], [2, 6], [6, 1], [5, 6], [7]];
   let shoutAt = -1e9, shoutRxAt = -1e9, shoutLayer = null, shoutBotTimer = 0, shoutTick = 0;
-  function shoutOn() { return !!(run && run.vs && (net ? net.peer : run.vs.bot && run.vs.bot.level !== 'president')); }
+  function shoutOn() { return !!(run && run.vs && (net ? net.peer : run.vs.bot && !VS_BOT_LEVELS[run.vs.bot.level].hidden)); }
   function shoutBox() {
     if (!shoutLayer) {
       shoutLayer = document.createElement('div');
@@ -18061,7 +18159,7 @@
   function shoutBot(k, wait) {
     const vs = run && run.vs;
     clearTimeout(shoutBotTimer);
-    if (net || !vs || !vs.bot || vs.bot.level === 'president') return;
+    if (net || !vs || !vs.bot || VS_BOT_LEVELS[vs.bot.level].hidden) return;
     shoutBotTimer = setTimeout(() => { if (run && run.vs === vs) shoutRecv({ k }); }, wait);
   }
   function shoutClose() { const p = shoutLayer && shoutLayer.querySelector('.shout-pick'); if (p) p.remove(); document.removeEventListener('pointerdown', shoutOutside, true); }
@@ -23781,7 +23879,7 @@
       vsAdvance,
       vsMakeBot,
       vsBotThink,
-      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, chairsLines, startChairs, chairsGear, fillFullSave,
+      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
       REGION_CHARMS, REGION_CHARM_MAX, regionCharmsOwned, regionCharmsOn, regionCharmToggle,
       VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
