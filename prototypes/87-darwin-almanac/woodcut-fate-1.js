@@ -101,14 +101,14 @@
 
   // ---- 車庫的瓶子 ----
   const garage = () => K.garage();
-  const empty = (x, y, k = 1, a = 0) => rot(a, x, y, at(x, y, k, path("M-13 0 L-13 -14 Q-8 -19 -13 -25 L-13 -37 L13 -37 L13 -25 Q8 -19 13 -14 L13 0 Z", PAPER, 2.6) + rect(-15, -44, 30, 8) + rect(-5, -51, 10, 8, PAPER, 2.2) + rect(-3, -55, 6, 5) + line([[-10, -4], [10, -4]], 2, RED)));
+  const empty = (x, y, k = 1, a = 0) => rot(a, x, y, at(x, y, k, path("M-13 0 L-13 -14 Q-8 -19 -13 -25 L-13 -37 L13 -37 L13 -25 Q8 -19 13 -14 L13 0 Z", PAPER, 2.6) + rect(-15, -44, 30, 8) + rect(-5, -51, 10, 8, PAPER, 2.2) + rect(-3, -55, 6, 5) + line([[-10, -4], [10, -4]], 2, K.TEAL)));
   const cookie = (x, y, bite) => circ(x, y, 8, PAPER, 2.4) + circ(x - 3, y - 2, 1.3) + circ(x + 2, y + 3, 1.3) + circ(x + 3, y - 3, 1.3) + (bite ? circ(x + 8, y - 5, 5, PAPER) : "");
   const bin = (x) => path(`M${x - 18} ${G - 34} L${x + 18} ${G - 34} L${x + 14} ${G} L${x - 14} ${G} Z`, INK) + [-7, 0, 7].map((d) => line([[x + d, G - 28], [x + d * 0.8, G - 6]], 1.4, PAPER)).join("") + rect(x - 21, G - 38, 42, 5);
   // 空罐子：上面畫著一台車
   const coolant = (x, y, k = 1, a = 0) => rot(a, x, y, at(x, y, k, rect(-16, -40, 32, 40, RED, 2.8) + rect(-7, -48, 14, 8) + rect(-12, -31, 24, 20, PAPER, 1.6) + path("M-9 -15 L-9 -20 L-4 -21 L-1 -26 L5 -26 L7 -21 L9 -20 L9 -15 Z", INK) + circ(-5, -15, 2.4) + circ(5, -15, 2.4)));
   add("c08_antifreeze_drink", [180, 1.2], {
     0: () => garage() + bench(216, 110) + sitDead(170, G) + empty(134, G - 2, 0.9, -96) + path("M88 104 q-12 -16 4 -24 M100 96 q-8 -10 2 -16", "none", 2.6) + path("M196 72 q8 -16 22 -8 M200 84 q14 -8 22 2", "none", 2.6) + cookie(262, G - 42),
-    1: () => garage() + bench(206, 130) + empty(240, G - 34, 1.05) + empty(290, G - 34, 1.05) + down(74) + drop(170, G - 6, 1.1, RED) + rect(320, 40, 8, 44) + line([[324, 44], [300, 44], [300, 54]], 7) + drop(300, 70),
+    1: () => garage() + bench(206, 130) + empty(240, G - 34, 1.05) + empty(290, G - 34, 1.05) + down(74) + drop(170, G - 6, 1.1, K.TEAL) + rect(320, 40, 8, 44) + line([[324, 44], [300, 44], [300, 54]], 7) + drop(300, 70),
     2: () => garage() + bench(216, 110) + sitDead(178, G) + empty(238, G - 34, 0.95) + rect(262, G - 40, 48, 6, PAPER, 2.2) + cookie(276, G - 48) + cookie(196, G - 22, true) + path("M170 66 q7 5 15 0", "none", 0) + drop(160, G - 3, 0.6),
     3: () => garage() + bench(230, 100) + empty(270, G - 34, 0.95) + bin(120) + coolant(120, G - 34, 1.05, 12) + line([[136, 70], [152, 58]], 2.4) + line([[140, 82], [158, 78]], 2.4) + down(158),
     4: () => garage() + bench(236, 100) + sport(282, G - 34, 0.95) + bin(164) + coolant(164, G - 32, 1.15, -8) + rays(164, 66) + P(94, "phone"),

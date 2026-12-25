@@ -882,14 +882,13 @@ function renderChoicesForNode(node, reshuffle = true) {
   }
   const choices = node._shuffledChoices || list;
 
-  choices.forEach((choice, idx) => {
+  choices.forEach((choice) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice-btn";
     const mainTxt = choice.label || choice.text || "";
-    const letter = String.fromCharCode(65 + idx);
 
-    btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${letter}</span><span class="choice-text"><span class="choice-main">${mainTxt}</span></span></span>`;
+    btn.innerHTML = `<span class="choice-row"><span class="choice-text"><span class="choice-main">${mainTxt}</span></span></span>`;
     btn._choice = choice;
     if (guessMode) btn.addEventListener("click", () => handleGuess(choice, btn, truthOpt));
     else btn.addEventListener("click", () => handleChoice(choice, btn));
@@ -1142,11 +1141,11 @@ function renderNineChoices(step, face) {
   prompt.className = "guess-prompt";
   prompt.textContent = face === "upright" ? step.askUpright : step.ask;
   dom.choiceList.appendChild(prompt);
-  shuffleList(step.options.map((label, i) => ({ label, i }))).forEach((opt, idx) => {
+  shuffleList(step.options.map((label, i) => ({ label, i }))).forEach((opt) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice-btn";
-    btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${String.fromCharCode(65 + idx)}</span><span class="choice-text"><span class="choice-main">${opt.label}</span></span></span>`;
+    btn.innerHTML = `<span class="choice-row"><span class="choice-text"><span class="choice-main">${opt.label}</span></span></span>`;
     btn.addEventListener("click", () => pickNine(opt.i, btn));
     dom.choiceList.appendChild(btn);
   });
