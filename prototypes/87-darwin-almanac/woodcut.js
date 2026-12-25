@@ -433,7 +433,7 @@
     Object.assign(SCENES, scenes);
     Object.assign(CARDS, cards);
   }
-  const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, shrink, stars, cardHatch, cardGround, POSES };
+  const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, move, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, shrink, stars, cardHatch, cardGround, POSES, lion, woodRail, mesh };
 
   global.WoodcutArt = { render, ending, settle, has, renderCard, inkify, register, kit };
 })(window);
