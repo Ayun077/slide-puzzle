@@ -2022,26 +2022,8 @@ func _ask_review() -> void:
 func _show_welcome_gift() -> void:
 	var st = SaveData.store
 	var next := WelcomeGift.claimed(st)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	for i in WelcomeGift.DAYS.size():
-		var pc := PanelContainer.new()
-		var sb := Ui.card_style(Color("#ffe9b8") if i == next else (Color("#e4dccb") if i < next else Ui.PANEL), 18)
-		sb.content_margin_left = 10
-		sb.content_margin_right = 10
-		sb.content_margin_top = 10
-		sb.content_margin_bottom = 10
-		pc.add_theme_stylebox_override("panel", sb)
-		pc.custom_minimum_size = Vector2(150, 150)
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 4)
-		pc.add_child(v)
-		v.add_child(Ui.label(tr("第 %d 天") % (i + 1), 22, Ui.ACCENT if i == next else Ui.DIM))
-		v.add_child(Ui.label(tr("已領取") if i < next else _gift_text(WelcomeGift.DAYS[i]), 20, Ui.DIM if i < next else Ui.TEXT))
-		row.add_child(pc)
 	_close_dialog()
-	_dialog = Ui.overlay(self, tr("新手見面禮"), tr("前三個回來玩的日子，每天都有一份禮物，第三天送寵物「小兔子」！"), Ui.ACCENT,
-		[[tr("領取"), _claim_welcome_gift, Ui.ACCENT]], row)
+	_dialog = GiftWindow.new(self).open(tr("新手見面禮"), WelcomeGift.DAYS, next, _claim_welcome_gift)
 
 
 func _gift_text(r: Dictionary) -> String:
@@ -2388,6 +2370,7 @@ func _add_badge(ctrl: Control) -> void:
 var _store_page
 const ScenePages = preload("res://scripts/ui/scene_pages.gd")
 const HomeGround = preload("res://scripts/ui/home_ground.gd")
+const GiftWindow = preload("res://scripts/ui/gift_window.gd")
 
 
 func show_store() -> void:
