@@ -1558,22 +1558,6 @@ html, body { overflow-x: hidden; }
   gap: 8px;
 }
 
-.choice-idx {
-  flex: 0 0 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent);
-  border: 1px solid var(--border-main);
-  border-radius: 3px;
-  background: rgba(214, 178, 94, 0.08);
-  margin-top: 1px;
-}
-
 /* 4) 兩段式蓋章揭曉節奏 */
 .dossier-card.is-stamping {
   animation: dossierStampHit 0.28s ease-out;
@@ -1971,14 +1955,6 @@ html, body { overflow-x: hidden; }
   transform: translate(3px, 3px);
   box-shadow: none;
 }
-.choice-idx {
-  border-radius: 0 !important;
-  background: var(--accent) !important;
-  color: var(--wc-ink) !important;
-  border: 2px solid var(--wc-ink) !important;
-  font-family: var(--serif);
-  font-weight: 800;
-}
 .choice-main { font-size: 15px; letter-spacing: 0.03em; }
 
 /* 猜題結果 */
@@ -2189,13 +2165,11 @@ html, body { overflow-x: hidden; }
 }
 .is-full .choice-btn:hover:not(:disabled) { transform: none; background: rgba(237, 225, 198, 0.07); }
 .is-full .choice-btn:active:not(:disabled) { transform: translateX(4px); }
-.is-full .choice-idx { width: 24px; height: auto; background: none !important; border: 0 !important; color: var(--accent) !important; font-size: 21px; line-height: 1; }
 .is-full .choice-main { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; color: var(--paper); }
 .is-full .choice-btn.is-guess-miss .choice-main { color: #e0745f; text-decoration: line-through; text-decoration-thickness: 2px; }
 .is-full .choice-btn.is-guess-next { background: var(--accent); width: calc(100% + 40px); margin: 0 -20px; padding-left: 20px; padding-right: 20px; border-top-color: var(--accent); }
 .is-full .choice-btn.is-guess-next:hover:not(:disabled) { background: #e3c272; }
 .is-full .choice-btn.is-guess-next .choice-main,
-.is-full .choice-btn.is-guess-next .choice-idx,
 .is-full .choice-btn.is-guess-next .choice-row::after { color: #1b140e !important; }
 .is-full .choice-btn.is-guess-next .choice-row::after { animation: nextNudge 0.9s ease-in-out infinite; }
 @keyframes nextNudge { 50% { right: -5px; } }
@@ -2632,14 +2606,15 @@ html[lang="en"] .ticket span { font-size: 18px; }
 #readingView .ticket { flex: none; margin: 4px auto 6px; }
 
 /* === 第一次的教學：紅筆圈（three-run.js 的 circle） === */
-.choice-idx:has(.pen), .rd-flip:has(.pen) { position: relative; }
-.choice-idx:has(.pen), .choice-btn:has(.pen), .choice-row:has(.pen) { overflow: visible; }
+.choice-main:has(.pen) { position: relative; width: fit-content; }
+.rd-flip:has(.pen) { position: relative; }
+.choice-btn:has(.pen), .choice-text:has(.pen), .choice-row:has(.pen) { overflow: visible; }
 .run-turn { position: relative; }
 .pen { position: absolute; inset: -9px -11px; width: calc(100% + 22px); height: calc(100% + 18px); z-index: 3; overflow: visible; pointer-events: none; }
 .pen path { fill: none; stroke: #d8432b; stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 #homeView .run-bottom .pen, #readingView .rd-flip .pen { width: calc(100% + 22px); height: calc(100% + 18px); }
 .pen:not(.is-pass) { animation: penIn 0.5s ease-out 0.5s both; }
-.choice-idx .pen { inset: 50% auto auto 50%; width: 33px; height: 35px; margin: -17.5px 0 0 -16.5px; }
+.choice-main .pen { inset: -7px -10px; width: calc(100% + 20px); height: calc(100% + 14px); }
 .pen.is-pass { animation: penPass 1.5s ease-out calc(0.7s + var(--i) * 0.75s) both; }
 @keyframes penIn { from { opacity: 0; scale: 1.25; } }
 @keyframes penPass { 0% { opacity: 0; scale: 1.35; } 18%, 70% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; } }
