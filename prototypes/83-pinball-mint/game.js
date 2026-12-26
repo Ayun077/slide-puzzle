@@ -1778,23 +1778,15 @@
   }
   // 木殼電視：畫面裡一根金錠，下面三顆燈是今天剩下的次數。座標 120×96
   function drawAdTv(c, s, left) {
-    c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(60, 20); c.lineTo(38, 3); c.moveTo(60, 20); c.lineTo(84, 1); c.stroke();
-    [[26, 92], [94, 92]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, 80); c.lineTo(x + (x < 60 ? -4 : 4), y); c.stroke(); });
-    c.fillStyle = '#8a4b24'; c.beginPath(); c.roundRect(8, 18, 104, 66, 8); c.fill(); c.stroke();
-    c.fillStyle = '#b06a35'; c.beginPath(); c.roundRect(11, 21, 98, 5, 3); c.fill();
-    c.fillStyle = left > 0 ? '#1f4752' : '#3a3530'; c.beginPath(); c.roundRect(16, 28, 66, 46, 11); c.fill();
-    c.save(); c.clip();
-    if (left > 0) {
-      c.fillStyle = '#2f6874';
-      for (let i = 0; i < 8; i++) { const a = s * 0.5 + i * Math.PI / 4; c.beginPath(); c.moveTo(49, 51); c.lineTo(49 + Math.cos(a) * 60, 51 + Math.sin(a) * 60); c.lineTo(49 + Math.cos(a + 0.4) * 60, 51 + Math.sin(a + 0.4) * 60); c.fill(); }
-      c.lineWidth = 2; drawIngotBar(c, 49, 60 + Math.sin(s * 3) * 1.5, 40);
-    }
-    c.fillStyle = 'rgba(255,255,255,0.16)'; c.beginPath(); c.moveTo(20, 28); c.lineTo(42, 28); c.lineTo(26, 74); c.lineTo(12, 74); c.fill();
-    c.restore();
-    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.roundRect(16, 28, 66, 46, 11); c.stroke();
-    c.lineWidth = 2;
-    for (let i = 0; i < AD_TV.perDay; i++) { c.fillStyle = i < left ? '#ffd94a' : '#4a2c18'; c.beginPath(); c.arc(97, 36 + i * 15, 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
+    c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = PRINT.K; c.lineWidth = 3.4;
+    printCut(c, 60, 22, 36, 2, 2.6, PRINT.K); printCut(c, 60, 22, 87, 1, 2.6, PRINT.K); printCut(c, 26, 80, 20, 95, 3.4, PRINT.K); printCut(c, 94, 80, 100, 95, 3.4, PRINT.K);
+    printPoly(c, [[9, 20], [60, 17.5], [111, 19], [113, 52], [111, 84], [58, 85.5], [8, 83], [6.5, 50]], PRINT.RD); c.stroke();
+    [[88, 80, 108, 79], [90, 75.5, 109, 74.5], [12, 24, 34, 22.4]].forEach(q => printCut(c, ...q, 1.1, PRINT.K));
+    const scr = () => printPoly(c, [[19, 29], [50, 27.4], [80, 29.5], [82.5, 51], [80.5, 74], [49, 76], [18, 74], [16, 50]]);
+    scr(); c.fillStyle = left > 0 ? PRINT.U : '#4a403a'; c.fill(); c.save(); c.clip();
+    if (left > 0) { for (let i = 0; i < 9; i++) { const a = i * Math.PI * 2 / 9 + s * 0.5; printCut(c, 49 + Math.cos(a) * 60, 51 + Math.sin(a) * 60, 49 + Math.cos(a) * 15, 51 + Math.sin(a) * 15, 6 + printWob(i, 2), PRINT.PP); } c.lineWidth = 2.6; drawIngotBar(c, 49, 62 + Math.sin(s * 3) * 1.5, 42); }
+    c.restore(); c.strokeStyle = PRINT.K; c.lineWidth = 3.4; scr(); c.stroke(); c.lineWidth = 2;
+    for (let i = 0; i < AD_TV.perDay; i++) { c.beginPath(); c.arc(97, 34 + i * 14.5, 5, 0, Math.PI * 2); c.fillStyle = i < left ? PRINT.Y : PRINT.K; c.fill(); c.stroke(); }
     c.restore();
   }
   // 別的地方錢不夠時只放一顆鈕，點了再攤開兩個選項
@@ -4591,11 +4583,12 @@
     },
     soul(c, s) { // 磨滿 → 魂進匣 → 裝到另一顆珠
       const t = s % 4.2, n = Math.min(3, Math.floor(t / 0.35)), ease = k => k * k * (3 - 2 * k), seg = (a, b) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
-      c.fillStyle = '#4a1511'; c.fillRect(0, 0, 300, 170);
-      c.fillStyle = '#120807'; c.strokeStyle = '#d9a53c'; c.lineWidth = 3; c.beginPath(); c.roundRect(120, 62, 60, 52, 5); c.fill(); c.stroke();
-      c.fillStyle = '#6e1a15'; c.fillRect(127, 69, 46, 38);
+      c.fillStyle = PRINT.K; c.fillRect(0, 0, 300, 170);
+      for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + 0.1; printCut(c, 150 + Math.cos(a) * 190, 88 + Math.sin(a) * 190, 150 + Math.cos(a) * 58, 88 + Math.sin(a) * 58, 16 + printWob(i, 5), PRINT.U); }
+      printPoly(c, [[119, 61], [181, 63], [180, 115], [120, 114]], PRINT.PP);
+      printPoly(c, [[126, 69], [174, 70], [173, 108], [127, 107]], PRINT.K);
       fdBall(c, 56, 84, 27, 7);
-      for (let i = 0; i < 3; i++) { c.save(); c.translate(38 + i * 18, 132); c.rotate(Math.PI / 4); c.fillStyle = i < n ? '#f0d078' : 'rgba(0,0,0,.4)'; c.strokeStyle = '#f0d078'; c.lineWidth = 1.5; c.fillRect(-5, -5, 10, 10); c.strokeRect(-5, -5, 10, 10); c.restore(); }
+      for (let i = 0; i < 3; i++) { c.save(); c.translate(38 + i * 18, 132); c.rotate(Math.PI / 4); c.fillStyle = i < n ? PRINT.Y : PRINT.K; c.strokeStyle = PRINT.Y; c.lineWidth = 1.5; c.fillRect(-5, -5, 10, 10); c.strokeRect(-5, -5, 10, 10); c.restore(); }
       fdBall(c, 244, 84, 27, 8);
       fdText(c, `${Math.min(10, Math.floor(t / 0.11))}/10`, 56, 34, 22);
       if (t > 3.1) soulOrbit(c, ['sakura'], 244, 84, 36, 9, t, false);
@@ -5566,38 +5559,34 @@
   // ---------- Illustrators ----------
   // 金錠條：右上角計數器、商店、圖示都用這一個畫法，外型才會一致
   // (cx, by) 是底邊中心，w 是底邊寬；線寬沿用呼叫端的 lineWidth
+  // ===== 版畫小東西（金錠、小判、齒輪、魂、電視、名物）共用：墨、紙、藍、淺紅、黃、泥 =====
+  const PRINT = { K: '#29211f', PP: '#eae3d0', U: '#3d55c2', RD: '#ff7d6a', Y: '#f6c453', MUD: '#94866c' };
+  function printPoly(c, pts, col) { c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); if (col) { c.fillStyle = col; c.fill(); } }
+  // 一刀：從頭到尾細、中間寬
+  function printCut(c, x1, y1, x2, y2, w, col) {
+    const a = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, X = Math.cos(a) * w, Z = Math.sin(a) * w, mx = x1 + (x2 - x1) * 0.35, my = y1 + (y2 - y1) * 0.35;
+    printPoly(c, [[x1, y1], [mx + X, my + Z], [x2, y2], [mx - X * 0.6, my - Z * 0.6]], col);
+  }
+  function printWob(i, k = 1) { return (Math.sin(i * 12.9898) * 43758.5453 % 1) * k; } // 固定的手抖
   function drawIngotBar(c, cx, by, w) {
-    const h = w * 0.5, t = w * 0.107;
-    c.beginPath();
-    c.moveTo(cx - w / 2 + t, by - h); c.lineTo(cx + w / 2 - t, by - h); c.lineTo(cx + w / 2, by); c.lineTo(cx - w / 2, by); c.closePath();
-    c.fillStyle = '#c9973b'; c.fill(); c.stroke();
-    c.fillStyle = '#f5dc8c';
-    c.fillRect(cx - w / 2 + w * 0.214, by - h + w * 0.107, w * 0.571, w * 0.25);
+    const h = w * 0.5, l = cx - w / 2, r = cx + w / 2, t = by - h;
+    c.save(); c.lineJoin = 'round'; c.strokeStyle = PRINT.K;
+    printPoly(c, [[l + w * 0.13, t], [r - w * 0.1, t + h * 0.04], [r, by - h * 0.03], [l, by]], PRINT.Y); c.stroke();
+    printPoly(c, [[l + w * 0.17, t + h * 0.1], [r - w * 0.14, t + h * 0.13], [r - w * 0.12, t + h * 0.34], [l + w * 0.13, t + h * 0.36]], PRINT.PP);
+    printCut(c, r - w * 0.09, by - h * 0.1, r - w * 0.36, by - h * 0.22, h * 0.07, PRINT.K);
+    if (w >= 24) { printCut(c, r - w * 0.12, by - h * 0.36, r - w * 0.3, by - h * 0.42, h * 0.05, PRINT.K); printCut(c, l + w * 0.08, by - h * 0.14, l + w * 0.24, by - h * 0.2, h * 0.05, PRINT.K); }
+    c.restore();
   }
   // 御用金＝小判：直立橢圓金幣、橫向刻紋、中間朱紅「御」印。cx, cy 中心，w 寬（高約 1.4 倍）
   function drawKoban(c, cx, cy, w) {
-    const rx = w / 2, ry = w * 0.7;
-    c.save();
-    c.translate(cx, cy);
-    c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-    const g = c.createLinearGradient(-rx, -ry, rx, ry);
-    g.addColorStop(0, '#fff1b8'); g.addColorStop(0.45, '#e3b546'); g.addColorStop(1, '#a8761f');
-    c.fillStyle = g; c.fill();
-    c.save(); c.clip();
-    c.strokeStyle = 'rgba(122, 80, 18, 0.45)'; c.lineWidth = Math.max(0.6, w * 0.035);
-    for (let y = -ry + ry * 0.22; y < ry; y += ry * 0.2) { c.beginPath(); c.moveTo(-rx, y); c.lineTo(rx, y); c.stroke(); }
-    c.restore();
-    c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); c.stroke();
-    // 朱印
-    const k = w * 0.46;
-    c.fillStyle = '#b8322a';
-    c.beginPath(); c.rect(-k / 2, -k / 2, k, k); c.fill();
-    if (w >= 18) {
-      c.fillStyle = '#fff4dc';
-      c.font = `900 ${Math.round(k * 0.82)}px "Noto Serif TC", serif`;
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText('御', 0, k * 0.04);
-    }
+    const rx = w / 2, ry = w * 0.7, pts = [];
+    for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, q = 1 + printWob(i + 3, 0.035); pts.push([Math.cos(a) * rx * q, Math.sin(a) * ry * q]); }
+    c.save(); c.translate(cx, cy); c.lineJoin = 'round'; c.strokeStyle = PRINT.K; printPoly(c, pts, PRINT.Y); c.stroke();
+    const rows = w >= 18 ? [-0.62, -0.42, -0.2, 0.04, 0.27, 0.5, 0.7] : [-0.5, 0.52];
+    rows.forEach((y, i) => { const e = Math.sqrt(1 - y * y) * rx; [-1, 1].forEach(s => printCut(c, s * e * 0.94, y * ry, s * e * (0.52 + printWob(i * 2 + s, 0.12)), y * ry + printWob(i, ry * 0.05), Math.max(0.5, w * 0.028), PRINT.K)); });
+    const k = w * 0.48;
+    printPoly(c, [[-k / 2, -k * 0.52], [k * 0.52, -k / 2], [k / 2, k * 0.53], [-k * 0.53, k / 2]], PRINT.RD);
+    if (w >= 18) { c.fillStyle = PRINT.K; c.font = `900 ${Math.round(k * 0.84)}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('御', 0, k * 0.04); }
     c.restore();
   }
   function drawKobanIcon() {
@@ -6324,14 +6313,42 @@
       P.fill('#f8e6a4', () => c.rect(17.5, 16.5, 13, 13)); P.stroke(KS_INK, 1.6, () => c.rect(17.5, 16.5, 13, 13)); P.fill(KS_INK, () => c.rect(20.5, 19.5, 7, 7));
     }
   };
+  // 名物的圖收成八色、邊緣改成刀刻，第一次用到才算、算完留著
+  const ksPrints = {}, KS_PAL = [PRINT.K, PRINT.PP, PRINT.U, PRINT.RD, PRINT.Y, '#a5332a', '#8fa3dc', '#c98a3a'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  let ksWarp = null; // 每一點往旁邊抖到哪一點，九件共用，只算一次
+  function ksPrint(id) {
+    if (ksPrints[id]) return ksPrints[id];
+    const S = 480, a = document.createElement('canvas'), o = document.createElement('canvas'); a.width = a.height = o.width = o.height = S;
+    const c = a.getContext('2d', { willReadFrequently: true }); c.scale(S / 48, S / 48); c.lineJoin = c.lineCap = 'round'; KS_ART[id](flatPen(c), c);
+    const q = o.getContext('2d'), out = q.createImageData(S, S), px = new Uint32Array(c.getImageData(0, 0, S, S).data.buffer), to = new Uint32Array(out.data.buffer), near = new Map();
+    if (!ksWarp) {
+      const tri = v => Math.abs((v % 1) * 2 - 1) * 2 - 1, at = v => Math.min(S - 1, Math.max(0, Math.round(v))); // 折線的抖動，邊緣才像刀切
+      ksWarp = new Uint32Array(S * S);
+      for (let y = 0, n = 0; y < S; y++) for (let x = 0; x < S; x++) ksWarp[n++] = at(y + tri(x / 109 + y / 240) * 4.5) * S + at(x + tri(y / 118 + x / 260) * 4.5);
+    }
+    const pick = k => { const R = k & 255, G = k >> 8 & 255, B = k >> 16 & 255; let best = 1e9, v = 0; KS_PAL.forEach(p => { const m = (R + p[0]) / 2, d = (2 + m / 256) * (R - p[0]) ** 2 + 4 * (G - p[1]) ** 2 + (2 + (255 - m) / 256) * (B - p[2]) ** 2; if (d < best) { best = d; v = (255 << 24 | p[2] << 16 | p[1] << 8 | p[0]) >>> 0; } }); return v; };
+    let last = 0, ink = 0;
+    for (let n = 0; n < to.length; n++) {
+      const k = px[ksWarp[n]]; if (k >>> 24 < 128) continue;
+      if (k !== last) { last = k; ink = near.get(k); if (ink === undefined) near.set(k, ink = pick(k)); }
+      to[n] = ink;
+    }
+    q.putImageData(out, 0, 0); q.globalCompositeOperation = 'source-atop';
+    for (let i = 0; i < 9; i++) { const x = 300 + printWob(i, 110), y = 90 + i * 38; printCut(q, x + 60, y - 20, x - 8 + printWob(i + 4, 24), y + 6, 3.2, i % 3 ? PRINT.K : PRINT.PP); }
+    return (ksPrints[id] = o);
+  }
+  // 手帖開著時趁空檔一件一件先畫，點進名物頁才不會頓
+  function ksWarm() {
+    const id = Object.keys(KS_ART).find(k => !ksPrints[k]);
+    if (!id || ksWarm.on || !window.requestIdleCallback) return;
+    ksWarm.on = true;
+    window.requestIdleCallback(() => { ksWarm.on = false; if (activeTab === 'codex' && !hubView.classList.contains('hidden')) { ksPrint(id); ksWarm(); } });
+  }
   function drawKeepsakeIcon(c, id, x, y, r, owned = true) {
     // 收到的畫彩色；還沒收到的留淡褐色剪影
     const sz = r * 2.3;
     if (!owned || !KS_ART[id]) { c.drawImage(uiIconCanvas(id, owned ? INK : '#bba788'), x - sz / 2, y - sz / 2, sz, sz); return; }
-    c.save();
-    c.translate(x - sz / 2, y - sz / 2); c.scale(sz / 48, sz / 48); c.lineJoin = 'round'; c.lineCap = 'round';
-    KS_ART[id](flatPen(c), c);
-    c.restore();
+    c.drawImage(ksPrint(id), x - sz / 2, y - sz / 2, sz, sz);
   }
 
   function drawHubBackdrop(chIdx, tab) {
@@ -6692,7 +6709,7 @@
   let marbleSel = null, upgSel = null; // 彈珠盒、齒輪牆目前點著哪一個
   function defaultShopView() { return featureOn('upgrades') ? 'upgrades' : 'marbles'; }
   let ksSel = ''; // 名物架上選到哪一件；空的就先給看下一件要拿的
-  const KS_GROUND = ['#c4572c', '#6b2a4d', '#1f6b6b', '#4b2d73', '#2f6b57', '#2b5a80', '#a8561f', '#2b3f75', '#1f5c4a', '#8e2620']; // 十區的底色
+  const KS_GROUND = [PRINT.U, PRINT.K]; // 名物大圖的底色，一區一換
   let bookKind = 'relic', bookSel = 0; // 圖鑑現在看御守還是小物、選到第幾個
   let codexView = 'quests'; // 手帖分頁：'quests' 懸賞 | 'ach' 成就 | 'keepsake' 名物 | 'book' 圖鑑（御守＋小物）
   let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
@@ -8269,6 +8286,7 @@
         setWood(d);
         return d;
       };
+      ksWarm();
       if (codexView === 'keepsake') {
       // 名物陳列棚：上面一個大的（沒拿到的放那一區的版畫、門檻和出發鈕），下面三層架子，一層一套，點哪個換哪個
       const owned = save.artifacts || [];
@@ -10429,7 +10447,7 @@
     return card;
   }
 
-  // ===== 靈火：全用柔光點疊出來，不描線；珠子維持原本外貌 =====
+  // ===== 魂：平塗三層的火，一格一格跳；只有盤面上繞珠的小火用柔光點 =====
   const SOUL_GLOW = {};
   function soulGlow(col) {
     if (SOUL_GLOW[col]) return SOUL_GLOW[col];
@@ -10441,17 +10459,23 @@
     return (SOUL_GLOW[col] = k);
   }
   function soulPuff(c, col, x, y, r, a) { c.globalAlpha = Math.max(0, Math.min(1, a)); c.drawImage(soulGlow(col), x - r, y - r, r * 2, r * 2); }
-  // mini＝繞著珠子的小火（不畫裡面那顆珠）；day＝畫在米色盤面上（加亮會洗成白色，改用正常疊色）
+  // mini＝繞著珠子的小火（不畫裡面那顆珠）；day＝畫在盤面上
   function drawSoul(c, id, x, y, r, t, mini = false, day = false) {
-    const so = SOULS[id], n = mini ? (day ? 5 : 9) : 22;
-    c.save(); c.translate(x, y);
-    if (!day) { c.globalCompositeOperation = 'lighter'; soulPuff(c, so.col, 0, 0, r * 2.2, 0.35); }
-    for (let i = 0; i < n; i++) {
-      const p = (t * 0.75 + i / n + (i * 0.37) % 0.1) % 1;
-      soulPuff(c, day ? so.ink : so.col, Math.sin(i * 2.4 + t * (mini ? 2.35619 : 2.6) + p * 4) * r * 0.42 * (1 - p * 0.5), r * 0.55 - p * r * 2.5, r * (1.02 - p * 0.82), (1 - p) * (day ? 0.9 : 0.62) * Math.min(1, p * 6));
+    if (day) { // 盤面上的小火：柔光點，不改
+      const so = SOULS[id], n = 5;
+      c.save(); c.translate(x, y);
+      for (let i = 0; i < n; i++) {
+        const p = (t * 0.75 + i / n + (i * 0.37) % 0.1) % 1;
+        soulPuff(c, so.ink, Math.sin(i * 2.4 + t * 2.35619 + p * 4) * r * 0.42 * (1 - p * 0.5), r * 0.55 - p * r * 2.5, r * (1.02 - p * 0.82), (1 - p) * 0.9 * Math.min(1, p * 6));
+      }
+      soulPuff(c, so.col, 0, r * 0.32, r * 1.1, 1);
+      c.restore(); return;
     }
-    soulPuff(c, day ? so.col : '#fff3d0', 0, r * 0.32, r * (day ? 1.1 : 0.85), day ? 1 : 0.75);
-    c.restore();
+    const so = SOULS[id], f = Math.floor(t * 7), s = (k, q) => Math.sin(f * 1.7 + k) * q;
+    const flame = (q, col) => { c.beginPath(); c.moveTo(s(1, 0.2) * q, -2 * q); c.quadraticCurveTo(0.25 * q, -1.2 * q, 0.62 * q + s(2, 0.08) * q, -0.75 * q); c.lineTo((0.78 + s(3, 0.06)) * q, -1.12 * q); c.quadraticCurveTo(1.15 * q, -0.2 * q, 0.92 * q, 0.35 * q); c.quadraticCurveTo(0.6 * q, 0.95 * q, 0, 0.95 * q); c.quadraticCurveTo(-0.7 * q, 0.95 * q, -0.95 * q, 0.3 * q); c.quadraticCurveTo(-1.12 * q, -0.3 * q, (-0.72 + s(4, 0.06)) * q, -0.95 * q); c.lineTo(-0.5 * q, -0.6 * q); c.quadraticCurveTo(-0.15 * q, -1.1 * q, s(1, 0.2) * q, -2 * q); c.closePath(); if (col) { c.fillStyle = col; c.fill(); } };
+    c.save(); c.translate(x, y); c.lineJoin = 'round';
+    flame(r); c.lineWidth = r * (mini ? 0.5 : 0.3); c.strokeStyle = PRINT.K; c.stroke(); flame(r, so.col);
+    c.translate(0, r * 0.22); flame(r * 0.6, PRINT.PP); c.restore();
     if (!mini) drawMarbleShowa(c, marbleById(id), x, y + r * 0.35, r * 0.43);
   }
   // 繞珠的小火先畫成一圈 40 格的連環畫再貼：每格每顆珠重疊十幾層柔光，手機會掉格
@@ -10470,15 +10494,12 @@
     souls.forEach((id, i) => {
       const a = t * 1.5 + i * Math.PI * 2 / souls.length, w = r * 6;
       if (day) c.drawImage(soulFrame(id, r, t + i, true), x + Math.cos(a) * dist - w / 2, y + Math.sin(a) * dist - w / 2, w, w);
-      else drawSoul(c, id, x + Math.cos(a) * dist, y + Math.sin(a) * dist, r, t + i, true, false); // 暗底要加亮疊色，不能先存成圖
+      else drawSoul(c, id, x + Math.cos(a) * dist, y + Math.sin(a) * dist, r, t + i, true, false);
     });
   }
-  function drawSoulRing(c, x, y, r) { // 魂格：銅圈凹槽
-    const ring = c.createLinearGradient(x - r, y - r, x + r, y + r), well = c.createRadialGradient(x, y + r * 0.3, r * 0.2, x, y, r);
-    [[0, '#fff0bd'], [0.35, '#b9822c'], [0.6, '#6e4512'], [0.85, '#e0b04a'], [1, '#8a5c16']].forEach(([p, v]) => ring.addColorStop(p, v));
-    [[0, '#2a100b'], [0.75, '#120504'], [1, '#000']].forEach(([p, v]) => well.addColorStop(p, v));
-    const disc = (q, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, q, 0, Math.PI * 2); c.fill(); };
-    disc(r * 1.14, 'rgba(0,0,0,.4)'); disc(r * 1.06, ring); disc(r * 0.9, well);
+  function drawSoulRing(c, x, y, r) {
+    const disc = (q, col, k) => { const pts = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, g = q + printWob(i + k, r * 0.05); pts.push([x + Math.cos(a) * g, y + Math.sin(a) * g]); } printPoly(c, pts, col); };
+    disc(r * 1.2, PRINT.K, 1); disc(r * 1.06, PRINT.PP, 5); disc(r * 0.88, PRINT.K, 9);
   }
   const soulStill = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   // 一直重畫到畫布離開畫面為止；關掉動態效果的人只畫一張
@@ -10511,7 +10532,6 @@
   }
   const SOUL_POS = { 1: [-90], 2: [180, 0], 3: [180, -90, 0], 4: [155, -135, -45, 25] };
   const soulSlotPos = n => SOUL_POS[n].map(d => [Math.cos(d * Math.PI / 180) * 104, Math.sin(d * Math.PI / 180) * 74]);
-  let soulFelt = null;
   // 魂匣：上面是珠子與魂格，下面是八格漆匣。點匣裡的魂裝上，再點一次（或點魂格）拿下
   function openSoulBox(mid) {
     const old = document.getElementById('soulModal');
@@ -10577,22 +10597,16 @@
     const size = () => { const b = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1); if (cv.width !== Math.round(b.width * d)) { cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); } c.setTransform(d, 0, 0, d, 0, 0); return [b.width, b.height]; };
     const paint = t => {
       const [W, H2] = size(), f = soulFit(cur.id), P = soulSlotPos(SOUL_SLOTS[cur.id]), cx = W / 2, cy = H2 / 2 + 12, flying = id => fly.some(q => q.id === id);
-      if (!soulFelt) { // 絨布細毛
-        soulFelt = document.createElement('canvas'); soulFelt.width = soulFelt.height = 160;
-        const q = soulFelt.getContext('2d'); q.lineWidth = 0.7;
-        for (let i = 0; i < 5200; i++) { const a = Math.random() * 6.28, x = Math.random() * 160, y = Math.random() * 160; q.strokeStyle = i % 2 ? 'rgba(255,190,170,.09)' : 'rgba(20,0,0,.16)'; q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); q.stroke(); }
-      }
-      c.clearRect(0, 0, W, H2); c.fillStyle = c.createPattern(soulFelt, 'repeat'); c.fillRect(0, 0, W, H2);
+      c.clearRect(0, 0, W, H2);
       P.forEach(([dx, dy], i) => {
         const x = cx + dx, y = cy + dy, id = f[i];
-        if (id && !flying(id)) { // 一道光連進珠心
-          const g = c.createLinearGradient(x, y, cx, cy); g.addColorStop(0, SOULS[id].col); g.addColorStop(1, 'rgba(255,255,255,0)');
-          c.strokeStyle = g; c.lineWidth = 5 + Math.sin(t * 4 + i) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + cx) / 2 + Math.sin(t * 2 + i) * 12, (y + cy) / 2 + Math.cos(t * 2 + i) * 9, cx, cy); c.stroke();
+        if (id && !flying(id)) { // 一條虛線連進珠心
+          c.lineCap = 'round'; c.setLineDash([9, 8]); c.lineDashOffset = -Math.floor(t * 7) * 4; c.strokeStyle = SOULS[id].col; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + cx) / 2 + Math.sin(t * 2 + i) * 12, (y + cy) / 2 + Math.cos(t * 2 + i) * 9, cx, cy); c.stroke(); c.setLineDash([]);
         }
         drawSoulRing(c, x, y, 24);
         if (id && !flying(id)) drawSoul(c, id, x, y, 14, t + i);
       });
-      c.save(); c.translate(cx + 6, cy + 42); c.scale(1, 0.3); const sh = c.createRadialGradient(0, 0, 0, 0, 0, 62); sh.addColorStop(0, 'rgba(0,0,0,.85)'); sh.addColorStop(0.5, 'rgba(0,0,0,.5)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sh; c.fillRect(-64, -64, 128, 128); c.restore();
+      c.save(); c.translate(cx + 6, cy + 42); c.scale(1, 0.3); c.fillStyle = PRINT.K; c.beginPath(); c.arc(0, 0, 50, 0, 7); c.fill(); c.restore();
       drawMarbleShowa(c, cur, cx, cy, 43);
       const on = f.filter(id => !flying(id));
       soulOrbit(c, on, cx, cy, 55, 7, t, false);
@@ -10625,9 +10639,9 @@
     openDemoPaper({
       title: T(so, 'name'), tag: L('得到魂', '魂を入手', 'NEW SOUL'), say: `${L(so.fx[0], so.fx[1], so.fx[2])} ${so.fx[3]}`,
       demo: (c, s) => {
-        c.fillStyle = '#4a1511'; c.fillRect(0, 0, 300, 170);
+        c.fillStyle = PRINT.K; c.fillRect(0, 0, 300, 170);
         const k = Math.min(1, s / 0.9), e = 1 - Math.pow(1 - k, 3);
-        soulPuff(c, so.col, 150, 92, 60 + e * 70, 0.4 * e); c.globalAlpha = 1;
+        for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + 0.1; printCut(c, 150 + Math.cos(a) * 190, 92 + Math.sin(a) * 190, 150 + Math.cos(a) * (190 - e * 135), 92 + Math.sin(a) * (190 - e * 135), 16 + printWob(i, 5), PRINT.U); }
         drawSoul(c, id, 150, 120 - e * 18, 12 + e * 26, s);
       },
       buttons: to ? [[L('等一下', 'あとで', 'Later'), 'ghost', () => {}, 1], [L('裝上', '込める', 'Fit it'), '', () => openSoulBox(to)]] : [[L('收進魂匣', '魂匣へ', 'Keep it'), '', () => {}]]
@@ -10903,28 +10917,14 @@
   }
   const GEAR_TEETH = 16;
   function drawWallGear(cv, state, odd) {
-    const c = cv.getContext('2d'), W = cv.width, N = GEAR_TEETH;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, W);
-    c.setTransform(W / 112, 0, 0, W / 112, W / 2, W / 2); // 一格寬＝100，節圓半徑 50，齒頂伸到隔壁
-    const [hi, mid, lo] = { max: ['#fff0b4', '#dba93f', '#8a5c16'], on: ['#e0b273', '#a86c35', '#5c3416'], off: ['#a49c92', '#6f675f', '#3a342f'] }[state];
-    const p = Math.PI * 2 / N, off = odd ? p / 2 : 0;
+    const c = cv.getContext('2d'), W = cv.width, n = GEAR_TEETH, p = Math.PI * 2 / n, off = odd ? p / 2 : 0;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, W); c.setTransform(W / 112, 0, 0, W / 112, W / 2, W / 2);
     c.beginPath();
-    for (let i = 0; i < N; i++) {
-      const a = i * p + off;
-      [[-0.3, 45.5], [-0.17, 53.5], [0.17, 53.5], [0.3, 45.5]].forEach(([k, r]) => c.lineTo(Math.cos(a + p * k) * r, Math.sin(a + p * k) * r));
-    }
+    for (let i = 0; i < n; i++) { const a = i * p + off; [[-0.31, 45.2], [-0.17, 53.6], [0.16, 53.2], [0.29, 45.6]].forEach(([k, r], j) => c.lineTo(Math.cos(a + p * (k + printWob(i * 4 + j, 0.02))) * r, Math.sin(a + p * (k + printWob(i * 4 + j, 0.02))) * r)); }
     c.closePath();
-    c.moveTo(30, 0); c.arc(0, 0, 30, 0, Math.PI * 2, true);
-    const g = c.createRadialGradient(0, 0, 28, 0, 0, 54);
-    g.addColorStop(0, lo); g.addColorStop(0.22, mid); g.addColorStop(0.55, hi); g.addColorStop(0.72, mid); g.addColorStop(1, lo);
-    c.fillStyle = g; c.fill('evenodd');
-    c.lineWidth = 1.8; c.strokeStyle = '#160e0a'; c.lineJoin = 'round'; c.stroke();
-    // 輪身的鉚釘：轉動時看得出在轉
-    for (let i = 0; i < 8; i++) {
-      const a = i * Math.PI / 4 + off;
-      c.beginPath(); c.arc(Math.cos(a) * 37.5, Math.sin(a) * 37.5, 2.6, 0, Math.PI * 2);
-      c.fillStyle = '#2a1a10'; c.fill();
-    }
+    for (let i = 0; i <= 20; i++) { const a = -i / 20 * Math.PI * 2, r = 30 + printWob(i % 20, 0.7); i ? c.lineTo(Math.cos(a) * r, Math.sin(a) * r) : c.moveTo(r, 0); }
+    c.fillStyle = { max: PRINT.Y, on: PRINT.PP, off: PRINT.MUD }[state]; c.fill('evenodd'); c.lineWidth = 2.2; c.strokeStyle = PRINT.K; c.lineJoin = 'round'; c.stroke();
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2 + off, l = 5 + Math.abs(printWob(i + 7, 7)); printCut(c, Math.cos(a) * 31.5, Math.sin(a) * 31.5, Math.cos(a + 0.03) * (31.5 + l), Math.sin(a + 0.03) * (31.5 + l), 0.95, PRINT.K); }
   }
   // 拔釘巧手：每局能拔幾根細釘。名台用公定改造，維持原本「多拔 1 次」，達標分數才不用重算
   const pinPullMax = () => (soloExtras() ? Math.min(2, upg('wrenchUses')) : 0);
@@ -11319,7 +11319,7 @@
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'kx-pack';
-      el.innerHTML = `<span class="kx-pile"><em class="${ribbon ? 'hot' : ''}">${ribbon} ${bonus > 0 ? `+${bonus}%` : ''}</em><canvas width="324" height="225"></canvas></span>
+      el.innerHTML = `<span class="kx-pile"><em class="${ribbon ? 'hot' : ''}">${ribbon} ${bonus > 0 ? `+${bonus}%` : '&nbsp;'}</em><canvas width="324" height="225"></canvas></span>
         <span class="kx-lip"><b>${p.n.toLocaleString()}</b><span class="kx-price">${escHtml(iapPriceLabel(`gold_${p.n}`, p.price))}</span></span>`;
       drawGoldPile(el.querySelector('canvas'), i);
       el.addEventListener('click', () => openModeSheet(t));
