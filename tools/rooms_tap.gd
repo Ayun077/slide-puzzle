@@ -126,6 +126,11 @@ func _ready() -> void:
 	var g0: int = st.gold()
 	await _click(_ware("plant").get_global_rect().get_center())
 	await _wait(0.4)
+	_ok("買之前先擺給你看", "plant" in m._room.owned and not st.owns("plant"))
+	await _press("取消")
+	_ok("不買就收回去", not "plant" in m._room.owned and st.gold() == g0)
+	await _click(_ware("plant").get_global_rect().get_center())
+	await _wait(0.4)
 	await _press("購買")
 	_ok("買盆栽扣 %d" % (g0 - st.gold()), st.owns("plant") and _ware("plant") == null)
 	# 擺放：拖、放回、收起來、擺出來、完成

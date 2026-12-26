@@ -631,6 +631,7 @@ func _close_dialog() -> void:
 func _confirm_money(id: String) -> void:
 	var p := Products.find(id)
 	_close_dialog()
+	load("res://scripts/ui/sign_board.gd").use("tag")
 	_dlg = Ui.overlay(m, tr("確認購買"), Iap.confirm_text(tr(p["name"]), id), Ui.TEXT,
 		[[tr("購買"), _do_money.bind(id), Ui.ACCENT], [tr("取消"), _close_dialog]])
 
@@ -647,6 +648,7 @@ func _confirm_gold(id: String) -> void:
 	if SaveData.store.gold() < price:
 		Ui.toast(m, tr("金幣不夠，還差 %s") % Scoring.comma(price - SaveData.store.gold()))
 		return
+	load("res://scripts/ui/sign_board.gd").use("tag")
 	_dlg = Ui.overlay(m, tr("用金幣購買"), tr("花 %s 金幣買「%s」？") % [Scoring.comma(price), tr(p["name"])], Ui.TEXT,
 		[[tr("購買"), _do_gold.bind(id), Ui.PALETTE[2]], [tr("取消"), _close_dialog]])
 

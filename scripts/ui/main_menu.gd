@@ -288,6 +288,7 @@ func rule_sheet(title: String, rows: Array, body: String = "") -> void:
 			h.add_child(Ui.label(String(r[2]), 28, Ui.TEXT))
 		v.add_child(h)
 	_close_dialog()
+	load("res://scripts/ui/sign_board.gd").use("note")
 	_dialog = Ui.overlay(self, title, body, Ui.ACCENT, [[tr("知道了"), _close_dialog, Ui.ACCENT]], v)
 
 
@@ -754,6 +755,7 @@ func _on_wonder(id: String) -> void:
 	SaveData.save_data()
 	if got.has("note"):
 		var dlg := [null]
+		load("res://scripts/ui/sign_board.gd").use("note")
 		dlg[0] = Ui.overlay(self, tr("瓶中信"), tr(String(got["note"])) + "\n\n" + tr("蚯蚓魚餌") + " +1", Ui.TEXT, [[tr("收下"), func() -> void: dlg[0].queue_free(), Ui.ACCENT]])
 		return
 	Ui.toast(self, (tr("看到流星了！金幣 +%d") if id == "telescope" else tr("許願井送你金幣 +%d")) % int(got["gold"]))
@@ -2087,6 +2089,7 @@ func _story_page(i: int) -> void:
 		buttons = [[tr("下一步"), _story_page.bind(i + 1), Ui.ACCENT], [tr("略過"), _story_page.bind(Onboarding.STORY.size() - 1)]]
 	else:
 		buttons = [[tr("開始第 1 關"), _start_ftue_level, Ui.ACCENT], [tr("先逛逛主頁"), _close_dialog]]
+	load("res://scripts/ui/sign_board.gd").use("note")
 	_dialog = Ui.overlay(self, tr(String(Onboarding.STORY[i][0])), tr(String(Onboarding.STORY[i][1])), Ui.ACCENT, buttons, extra)
 
 
@@ -2189,6 +2192,7 @@ func _show_unlock_guide() -> void:
 	var on_go := func() -> void:
 		_close_dialog()
 		go.call()
+	load("res://scripts/ui/sign_board.gd").use("note")
 	_dialog = Ui.overlay(self, tr("新功能：%s") % tr(String(Unlocks.NAMES.get(feat, feat))), tr(text), Ui.ACCENT, [[tr("去看看"), on_go, Ui.ACCENT], [tr("知道了"), _close_dialog]], _help_icon(String(spec[0])))
 
 
@@ -2226,6 +2230,7 @@ func _show_help_card(key: String, on_ok: Callable, full: bool = false) -> void:
 	var btns: Array = [[tr("知道了"), on_ok, Ui.ACCENT]]
 	if not full:
 		btns.append([tr("看更多"), _show_help_card.bind(key, on_ok, true)])
+	load("res://scripts/ui/sign_board.gd").use("note")
 	_dialog = Ui.overlay(self, tr(String(spec[1])), tr(String(spec[2 if full else 3])), Ui.ACCENT, btns, _help_icon(String(spec[0])))
 
 

@@ -778,8 +778,10 @@ func _intro_card(key: String, full: bool) -> void:
 	_close_overlay()
 	var short := String(INTRO_SHORT.get(key, ""))
 	if full or short == "":
+		load("res://scripts/ui/sign_board.gd").use("note")
 		_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(INTROS[key][1]), Ui.ACCENT, [[tr("知道了"), _close_intro, Ui.ACCENT]], _intro_demo(key))
 		return
+	load("res://scripts/ui/sign_board.gd").use("note")
 	_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(short), Ui.ACCENT,
 		[[tr("知道了"), _close_intro, Ui.ACCENT], [tr("看更多"), _intro_card.bind(key, true)]], _intro_demo(key))
 
@@ -1111,6 +1113,7 @@ func _show_boss_card() -> void:
 	SaveData.store.data["seen_intro"].append("boss")
 	SaveData.save_data()
 	_close_overlay()
+	load("res://scripts/ui/sign_board.gd").use("note")
 	_overlay = Ui.overlay(self, tr(INTROS["boss"][0]), tr(INTROS["boss"][1]), Ui.DANGER, [[tr("知道了"), _close_overlay, Ui.ACCENT]])
 
 
@@ -1635,6 +1638,7 @@ func _open_settings() -> void:
 	btns.append([tr("返回") if (is_custom or is_daily or is_endless) else tr("選關"), func() -> void:
 		_close_settings()
 		_on_back_btn()])
+	load("res://scripts/ui/sign_board.gd").use("hang")
 	_overlay = Ui.overlay(self, tr("設定"), tr("調整時暫停計時"), Ui.ACCENT, btns, panel)
 
 
@@ -2690,6 +2694,7 @@ func _next() -> void:
 		SaveData.store.data["seen_intro"].append("boss")
 		SaveData.save_data()
 		_close_overlay()
+		load("res://scripts/ui/sign_board.gd").use("note")
 		_overlay = Ui.overlay(self, tr(INTROS["boss"][0]), tr("下一關有頭目！") + "\n" + tr(INTROS["boss"][1]), Ui.DANGER, [[tr("知道了"), _go_next, Ui.ACCENT]])
 		return
 	_go_next()
@@ -3067,6 +3072,7 @@ func _on_back_btn() -> void:
 func _show_confirm(title: String, body: String, ok_text: String, ok_cb: Callable, ok_col: Color) -> void:
 	_pause_at = Time.get_ticks_msec()
 	_confirm_open = true
+	load("res://scripts/ui/sign_board.gd").use("hang")
 	_overlay = Ui.overlay(self, title, body, ok_col, [[ok_text, ok_cb, ok_col], [tr("繼續玩"), _close_confirm, Ui.PANEL]])
 
 

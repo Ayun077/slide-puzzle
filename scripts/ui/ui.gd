@@ -767,11 +767,12 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	pb.content_margin_top = 32
 	pb.content_margin_bottom = 32
 	var boarded: bool = load("res://scripts/ui/pixel_ui.gd").on()
+	var kind: String = load("res://scripts/ui/sign_board.gd").take(parent)
 	if boarded:
 		pb = StyleBoxEmpty.new()
 		pb.content_margin_left = 36
 		pb.content_margin_right = 36
-		pb.content_margin_top = 68
+		pb.content_margin_top = load("res://scripts/ui/sign_board.gd").TOP[kind]
 		pb.content_margin_bottom = 32
 	panel.add_theme_stylebox_override("panel", pb)
 	panel.custom_minimum_size = Vector2(580, 0)
@@ -780,7 +781,7 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	v.add_theme_constant_override("separation", 26 if boarded else 20)
 	panel.add_child(v)
 	if boarded:
-		load("res://scripts/ui/sign_board.gd").dress(panel, v)
+		load("res://scripts/ui/sign_board.gd").dress(panel, v, kind)
 		title_color = Color("#3a2414") if title_color in [ACCENT, TEXT] else title_color.darkened(0.35)
 	var tl := label(no_orphan(title), 46, title_color)
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -849,6 +849,7 @@ func show_records() -> void:
 		var r := _rec_rect(i)
 		var b := _hot(r.position.x, r.position.y, r.size.x, r.size.y, func() -> void:
 			m._close_dialog()
+			load("res://scripts/ui/sign_board.gd").use("note")
 			m._dialog = Ui.overlay(m, String(it[1]), String(it[3]), Ui.ACCENT, [[tr("知道了"), m._close_dialog, Ui.ACCENT]]))
 		var t := Control.new()
 		t.position = Vector2(0, (r.size.y - 22) * U)

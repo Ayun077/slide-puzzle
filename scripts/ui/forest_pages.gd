@@ -494,6 +494,7 @@ func _show_letter(letter: Dictionary, new_block: bool, fresh: bool, on_close: Ca
 		_close()
 		if on_close.is_valid():
 			on_close.call()
+	load("res://scripts/ui/sign_board.gd").use("note")
 	_dlg = Ui.overlay(m, tr("收到一封信"), body, Ui.TEXT, [[tr("收進信箱"), close_cb, Ui.ACCENT]], extra)
 
 
@@ -869,6 +870,7 @@ func _claim_pass(track: String, k: int) -> void:
 
 func _buy_pass() -> void:
 	_close()
+	load("res://scripts/ui/sign_board.gd").use("tag")
 	_dlg = Ui.overlay(m, tr("確認購買"), Iap.confirm_text(tr("季節通行證"), "pass"), Ui.TEXT,
 		[[tr("購買"), _do_buy_pass, Ui.ACCENT], [tr("取消"), _close]])
 
@@ -1028,6 +1030,7 @@ func _bottle_note() -> void:
 	var pic := Control.new()
 	pic.custom_minimum_size = Vector2(sprites.size_of("bottle") + Vector2i(2, 2)) * 10.0
 	pic.draw.connect(func() -> void: sprites.draw(pic, "bottle", Vector2(10, 10), 10.0, false, {}, Color("#3a2414")))
+	load("res://scripts/ui/sign_board.gd").use("note")
 	_dlg = Ui.overlay(m, tr("瓶中信"), tr(Carpenter.BOTTLE) + "\n\n—— " + tr(Carpenter.NAME), Ui.TEXT, [[tr("知道了"), _close, Ui.ACCENT]], pic)
 
 
@@ -1427,6 +1430,7 @@ func _buy_costume(id: String) -> void:
 		Ui.toast(m, tr("金幣不夠，還差 %s") % Scoring.comma(price - SaveData.store.gold()))
 		return
 	_close()
+	load("res://scripts/ui/sign_board.gd").use("tag")
 	_dlg = Ui.overlay(m, tr("用金幣購買"), tr("花 %s 金幣買「%s」？") % [Scoring.comma(price), tr(p["name"])], Ui.TEXT,
 		[[tr("購買"), func():
 			_close()

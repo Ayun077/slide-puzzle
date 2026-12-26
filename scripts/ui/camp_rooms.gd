@@ -70,6 +70,8 @@ func _stage(area: String, room: Control, props: Array) -> Control:
 	m.move_child(root, m._margin.get_index())
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	m._home_scene = root
+	if area in ["in", "attic"]:
+		root.set_meta("indoor", true)  # 屋裡的視窗沒有屋頂
 	root.set_meta("page", self)  # 畫面還在，這個物件就不能被回收（不然地面畫到一半就停）
 	for c: Control in [m._margin, m._content]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -340,7 +342,7 @@ func _tool(img: Image, kind: String, at: Vector2i) -> void:
 	img.blend_rect(g, Rect2i(0, 0, 32, 34), Vector2i(at.x - 16, at.y - 33))
 
 
-## 指路牌：其他可以去的地方；還沒開的只露出下一個
+## 指路牌：其他可以去的地方，一片箭頭一個；還沒開的只露出下一個。點旁邊關掉
 func _places() -> void:
 	var list := []
 	var locked := 0
@@ -350,14 +352,67 @@ func _places() -> void:
 		var is_open: bool = m._area_open(a[0])
 		locked += int(not is_open)
 		if is_open or locked == 1:
-			list.append([Ui.short(a[1]), func() -> void:
-				dlg[0].queue_free()
-				m._cabin_tab(a[0])] + ([] if is_open else [Ui.BG2]))
-	list.append([TranslationServer.translate("取消"), func() -> void: dlg[0].queue_free()])
-	var rows := []
-	for i in range(0, list.size(), 2):
-		rows.append(list.slice(i, i + 2))
-	dlg[0] = Ui.overlay(m, TranslationServer.translate("去別處"), "", Ui.TEXT, rows)
+			list.append([Ui.short(a[1]), a[0], is_open])
+	var root := ColorRect.new()
+	root.color = Color(0.25, 0.16, 0.06, 0.45)
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed:
+			root.queue_free())
+	m.add_child(root)
+	dlg[0] = root
+	var step := 25
+	var gh := list.size() * step + 40
+	var img := Image.create(130, gh, false, Image.FORMAT_RGBA8)
+	_r(img, 61, 3, 9, gh - 6, INK)
+	_r(img, 62, 4, 7, gh - 8, Color("#a8703f"))
+	_r(img, 66, 4, 2, gh - 8, Color("#7d5233"))
+	_r(img, 63, 4, 1, gh - 8, Color("#c99a5e"))
+	var at := Vector2(floorf((m.size.x - 520.0) / 2.0 / U) * U, floorf((m.size.y - gh * U) / 2.0 / U) * U)
+	var board := TextureRect.new()
+	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	board.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board.position = at
+	board.size = Vector2(130, gh) * U
+	root.add_child(board)
+	for i in list.size():
+		var left := i % 2 == 1
+		var x0 := 6 if left else 14
+		_arrow(img, x0, 10 + i * step, 110, 19, left, bool(list[i][2]))
+		var b := Button.new()
+		b.text = String(list[i][0])
+		for sn in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(sn, StyleBoxEmpty.new())
+		var ink := INK if bool(list[i][2]) else Color("#6a5a48")
+		for cn in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(cn, ink)
+		b.add_theme_font_size_override("font_size", 30)
+		b.position = at + Vector2(x0, 10 + i * step) * U
+		b.size = Vector2(110, 19) * U
+		b.pressed.connect(func() -> void:
+			root.queue_free()
+			m._cabin_tab(list[i][1]))
+		root.add_child(b)
+	board.texture = ImageTexture.create_from_image(img)
+
+
+## 一片箭頭木板；left＝尖端朝左
+func _arrow(img: Image, x0: int, y0: int, w: int, h: int, left: bool, lit: bool) -> void:
+	var face := Color("#e3b077") if lit else Color("#b9a488")
+	for y in range(-1, h + 1):
+		var tip := maxi(0, 9 - absi(y * 2 - h + 1) * 9 / h)
+		for x in range(-1, w - 9 + tip + 1):
+			var edge := y < 0 or y >= h or x < 0 or x >= w - 9 + tip
+			var c := INK if edge else face
+			if not edge and y < 2:
+				c = face.lightened(0.3)
+			elif not edge and y >= h - 2:
+				c = face.darkened(0.18)
+			elif not edge and y in [7, 13] and (x * 7 + y * 5) % 40 < 16:
+				c = face.darkened(0.07)
+			_px(img, x0 + (w - 1 - x if left else x), y0 + y, c)
+
 
 var dlg := [null]
 
@@ -617,25 +672,44 @@ func _themes() -> void:
 
 # ================= 購買 =================
 
+## 點架上的家具：先擺進場景給你看，前面垂一張吊牌（名稱、買或不買）；不買就收回去
 func _ask_buy(it: Dictionary) -> void:
+	var id := String(it["id"])
 	var price := int(it["price"])
 	var src := CabinItems.source(it)
+	var short: int = price - SaveData.store.gold() if src == "" else 0
+	var before: Array = _room.owned
+	_room.owned = before + [id]
+	_room.queue_redraw()
+	var close := func() -> void:
+		dlg[0].queue_free()
+		if is_instance_valid(_room):
+			_room.owned = before
+			_room.queue_redraw()
+	var note := ""
 	if src != "":
-		dlg[0] = Ui.overlay(m, TranslationServer.translate(String(it["name"])), TranslationServer.translate(String(HOW_LONG.get(src, ""))), Ui.TEXT, [
-			[TranslationServer.translate("關閉"), func() -> void: dlg[0].queue_free()]], _big(String(it["id"])))
-		return
-	if SaveData.store.gold() < price:
-		Ui.toast(m, TranslationServer.translate("金幣不夠，還差 %s") % Scoring.comma(price - SaveData.store.gold()))
-		return
-	var perk: String = load("res://scripts/core/cabin_perks.gd").desc_of(String(it["id"]))
-	dlg[0] = Ui.overlay(m, TranslationServer.translate(String(it["name"])), TranslationServer.translate(perk) if perk != "" else "", Ui.TEXT, [
-		["%s　%s" % [TranslationServer.translate("購買"), Scoring.comma(price)], func() -> void:
+		note = TranslationServer.translate(String(HOW_LONG.get(src, "")))
+	elif short > 0:
+		note = TranslationServer.translate("金幣不夠，還差 %s") % Scoring.comma(short)
+	else:
+		var perk: String = load("res://scripts/core/cabin_perks.gd").desc_of(id)
+		note = TranslationServer.translate(perk) if perk != "" else ""
+	var btns := []
+	if src == "" and short <= 0:
+		btns.append(["%s　%s" % [TranslationServer.translate("購買"), Scoring.comma(price)], func() -> void:
 			dlg[0].queue_free()
-			m._buy(it), Ui.ACCENT],
-		[TranslationServer.translate("取消"), func() -> void: dlg[0].queue_free()]], _big(String(it["id"])))
-
-
-func _big(id: String) -> Control:
-	var pv := _pic(id)
-	pv.custom_minimum_size = Vector2(300, 220)
-	return pv
+			_room.owned = before
+			m._buy(it), Ui.ACCENT])
+	btns.append([TranslationServer.translate("取消" if not btns.is_empty() else "關閉"), close])
+	var Board = load("res://scripts/ui/sign_board.gd")
+	Board.use("tag")
+	var root: Control = Ui.overlay(m, TranslationServer.translate(String(it["name"])), note, Ui.TEXT, btns)
+	dlg[0] = root
+	(root as ColorRect).color = Color(0, 0, 0, 0)  # 不蓋暗，才看得到擺起來的樣子
+	root.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed:
+			close.call())
+	var cc := root.get_child(0) as Control
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cc.offset_top = _top_h + 40.0
+	cc.offset_bottom = -110.0
