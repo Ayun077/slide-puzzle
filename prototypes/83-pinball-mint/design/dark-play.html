@@ -11,6 +11,11 @@
   button { font: inherit; font-size: 15px; font-weight: 700; padding: 8px 10px; color: #f0d078; background: #2b1b12; border: 1.5px solid #8c621d; border-radius: 4px; cursor: pointer; }
   button.on { color: #241912; background: #f0d078; }
   iframe { display: block; width: 390px; max-width: 100%; height: 780px; margin: 8px auto 16px; border: 0; background: #17100b; }
+  @media (max-width: 500px) { /* 手機：整頁不捲動 */
+    body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .bar { flex-wrap: nowrap; gap: 4px; padding: 4px 4px 0; } button { font-size: 13px; padding: 6px 7px; white-space: nowrap; }
+    iframe { flex: 1; width: 100%; height: auto; min-height: 0; margin: 4px 0 0; }
+  }
 </style>
 </head>
 <body>
