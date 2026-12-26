@@ -11954,14 +11954,16 @@
   const canCloseEarly = () => !!(run && run.mode === 'campaign' && !run.vs && !run.week && !run.gameOver && !run.coachStep && run.inDraft && run.wave < run.stage.bills.length && run.cash >= finalBill());
   function closeEarly() {
     if (!canCloseEarly()) return false;
-    const skip = run.stage.bills.length - run.wave; // 沒打的波也付清了，任務照算
-    save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + skip;
-    save.stats.waves = (save.stats.waves || 0) + skip;
-    run.wave = run.stage.bills.length;
     run.inDraft = false;
     run.offer = null;
     draftModal.classList.add('hidden');
-    finishRun(true);
+    playClearShow(boardLooks(), [], () => {
+      const skip = run.stage.bills.length - run.wave; // 沒打的波也付清了，任務照算
+      save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + skip;
+      save.stats.waves = (save.stats.waves || 0) + skip;
+      run.wave = run.stage.bills.length;
+      finishRun(true);
+    });
     return true;
   }
   function currentWaveBill() {
@@ -12007,6 +12009,7 @@
   function runForget() { try { localStorage.removeItem(RUN_KEY); } catch (_) {} }
   function runKeep() {
     if (!run || run.vs || run.mode === 'versus' || run.gameOver || run.coachStep || run.balls.length) return;
+    if (pegShow && pegShow.final) return; // 過關演到一半：生息已經給了但還沒進波，存下來重開會再領一次
     try {
       const keep = {};
       Object.keys(run).forEach(k => { if (!RUN_SKIP.has(k)) keep[k] = run[k]; });
@@ -19398,6 +19401,12 @@
 
 
   const kobanPouchRate = lv => [0, 0.15, 0.25, 0.35][lv] || 0;
+  // 過關：這一波的錢貼完，帳單滾到 0，蓋上「完納」再進結算。本週名台沒有付清這回事，只貼錢
+  function playClearShow(before, notes, done) {
+    if (!run.week) notes.push({ label: L('完納', '完納', 'PAID'), d: -currentWaveBill(), bill: true, seal: true });
+    notes.final = true;
+    if (notes.length) playPegShow(before, done, false, notes); else done();
+  }
   function checkWaveAdvance() {
     if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
     if (run.vs) { versusRoundEnd(); return; }
@@ -19440,17 +19449,19 @@
       earn(L('特等券','特等券','VIP'), gtCash, '#a82b24');
     }
 
-    save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
-    save.stats.waves = (save.stats.waves || 0) + 1;
-    run.wave += 1;
-    syncContextBgm();
-
     const maxWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
-    if (run.wave >= maxWaves || stillMotion()) notes.forEach((n, i) => addPopup(CHUTE_X / 2, 104 + i * 28, `${n.label} ${n.d < 0 ? '−' : '+'}$${Math.abs(n.d).toLocaleString()}`, n.color)); // 不演的時候照舊飄字
-    if (run.wave >= maxWaves) {
-      finishRun(true);
+    const advance = () => {
+      save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
+      save.stats.waves = (save.stats.waves || 0) + 1;
+      run.wave += 1;
+      syncContextBgm();
+    };
+    if (stillMotion()) notes.forEach((n, i) => addPopup(CHUTE_X / 2, 104 + i * 28, `${n.label} ${n.d < 0 ? '−' : '+'}$${Math.abs(n.d).toLocaleString()}`, n.color)); // 不演的時候照舊飄字
+    if (run.wave + 1 >= maxWaves) { // 最後一波：演完才進波（波數一加，主線就沒有帳單可讀了）
+      playClearShow({ ...boardLooks(), cash: cashWas }, notes, () => { advance(); finishRun(true); });
       return;
     }
+    advance();
     if (run.coachStep === 1) { run.coachStep = 2; updateCoachUI(); } // 第一波打完，接著教裝零件
 
     // Endless board shift every 3 waves
@@ -19637,6 +19648,7 @@
       .map(([id, el, to]) => ({ id, el, from: Math.round(before[id]), to: Math.round(to) })).filter(h => h.from !== h.to);
     const bust = !!(notes && notes[0].bust); // 破產：現金全拿去付，帳單扣到剩還差的數字（只動畫面，錢沒有真的扣）
     if (bust) hud.push({ id: 'cash', el: cashDrums, from: Math.round(run.cash), to: 0 }, { id: 'bill', el: billDrums, from: currentWaveBill(), to: -notes[0].d });
+    if (notes && notes.final && !run.week) hud.push({ id: 'bill', el: billDrums, from: currentWaveBill(), to: 0 });
     const got = Object.keys(run.inventory).flatMap(k => Array(Math.max(0, (run.inventory[k] || 0) - (before.inv[k] || 0))).fill(k)); // 拿到手上的零件，一個一筆
     if (!(list.length || slots || petals || layers || hud.length || got.length || notes) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
     const melt = list.some(d => d.kind === 'gone');
@@ -19654,7 +19666,7 @@
       hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls' || h.id === 'shine') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = d.style.boxShadow = ''; }); h.el.dataset.key = ''; } if (h.id === 'nudge') h.el.dataset.k = ''; if (h.id === 'pull') h.el.dataset.ico = ''; });
       if (run && run === mine) { if (got.length) renderPartDrawer(); updatePlayHUD(); done(); }
     };
-    pegShow = { live, notes, bust, cover, sumAt, ms: notes ? Math.max(sumAt, notes[notes.length - 1].at) + 940 : PEG_SHOW_MS, run: mine, list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
+    pegShow = { live, notes, bust, final: !!(notes && notes.final), cover, sumAt, ms: notes ? Math.max(sumAt, notes[notes.length - 1].at) + 940 : PEG_SHOW_MS, run: mine, list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
     let stuck = 0; // 畫面停了（切到背景）也要能往下走；連兩次都沒動才算，只卡一下的不要整段跳掉
     const watch = () => { stuck = performance.now() - pegShow.last > 1500 ? stuck + 1 : 0; if (stuck > 1) end(); else timer = setTimeout(watch, 500); };
     timer = setTimeout(watch, 500);
@@ -19690,13 +19702,14 @@
   }
   function paintNotes(t) {
     const S = pegShow, ms = t * S.ms, box = canvas.getBoundingClientRect(), N = S.notes.length;
-    const step = Math.min(50, (box.height * 0.8 - 16) / N), top = box.top + (box.height - step * N - 16) / 2; // 整疊放盤面中間，盤面矮就排密一點
+    const step = Math.min(50, (box.height * 0.8 - 16) / N), top = box.top + (box.height - step * N - (S.final ? 60 : 16)) / 2; // 整疊放盤面中間，盤面矮就排密一點
     S.notes.forEach((n, i) => {
       if (n.el || ms < n.at) return;
       n.el = document.createElement('b');
-      n.el.className = `hud-slip wave-slip${(n.bill ? n.d > 0 : n.d < 0) ? ' pay' : ''}${n.bust ? ' bust' : ''}`;
-      n.el.textContent = `${n.label} ${n.bust ? '' : n.d < 0 ? '−' : '+'}$${Math.abs(n.d).toLocaleString()}`;
+      n.el.className = `hud-slip wave-slip${(n.bill ? n.d > 0 : n.d < 0) ? ' pay' : ''}${n.bust ? ' bust' : n.seal ? ' seal' : ''}`;
+      n.el.textContent = n.seal ? n.label : `${n.label} ${n.bust ? '' : n.d < 0 ? '−' : '+'}$${Math.abs(n.d).toLocaleString()}`;
       n.el.style.left = `${box.left + box.width * CHUTE_X / W / 2}px`; n.el.style.top = `${top + i * step + (n.bill && i ? 16 : 0)}px`;
+      if (n.seal) { sfxChinJara(); triggerHaptic([18, 24, 40]); }
       S.cover.appendChild(n.el);
       if (n.bill || n.bust) billDrums.classList.add('hud-hit');
       sfxWoodThud();

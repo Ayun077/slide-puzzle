@@ -5159,6 +5159,7 @@ html[data-lang="en"] .mech-drawer .plunger-btn .plunger-lbl { font-size: 12px; }
 .hud-slip.pay { background: #2b2320; }
 .wave-slip { padding: 3px 14px 4px; font-size: 25px; }
 .wave-slip.bust { padding: 6px 20px 8px; font-size: 38px; }
+.wave-slip.seal { padding: 8px 20px 12px; font-size: 52px; line-height: 1.15; letter-spacing: 4px; text-indent: 4px; border-color: #fff3dc; outline: 5px solid #a82b24; }
 @keyframes hudSlip { from { transform: translate(-50%, -12px) rotate(-7deg) scale(1.5); opacity: 0; } }
 .mech-drawer .part-key.awaiting { background: #3a2113 !important; border-color: transparent !important; outline: 0 !important; box-shadow: inset 0 4px 0 #2a170c !important; }
 .part-key.awaiting > *, .part-key.awaiting::before, .part-key.awaiting::after { opacity: 0 !important; }
