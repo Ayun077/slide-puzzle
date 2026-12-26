@@ -14,6 +14,7 @@ const Board = preload("res://scripts/ui/sign_board.gd")
 const ROW := 52   # 一層貨架的高（格）
 const LEDGE := 30 # 櫃檯東西後面留白，貨不要從後面露出來（格）
 const TOP := 36   # 貨架從哪裡開始（格）
+const BEAR := 71  # 熊木匠的帽子到櫃檯面（格）
 const HOW := {"fish": "釣魚", "expedition": "探險第 10 層", "festival": "祭典全部過關", "summit": "探險第 15 層", "stickers": "集滿貼紙"}
 
 static var _at := {}  # 每個分類捲到哪裡
@@ -54,7 +55,10 @@ func open(store) -> void:
 	bg.size = Vector2(W, H) * U
 	root.add_child(bg)
 	var rows := _shelves()
-	if rows * ROW + TOP < _desk - 90:
+	var fits: bool = rows * ROW + TOP < _desk - 90
+	if page.tab == "items":
+		fits = rows * _tall(rows) + TOP <= _desk - BEAR + 2
+	if fits:
 		_keeper(root)
 	var desk := TextureRect.new()
 	desk.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -286,6 +290,11 @@ func _shelves() -> int:
 			continue
 		if String(sec[0]) != "":
 			_section(v, _tr(String(sec[0])))
+		if page.tab == "items":  # 只有三樣：一樣一層，一包幾個就擺幾個
+			for e: Array in list:
+				_pack(v, e[0], String(e[1]), _tall(list.size()))
+				n += 1
+			continue
 		for i in range(0, list.size(), 3):
 			_shelf(v, list.slice(i, i + 3))
 			n += 1
@@ -334,19 +343,90 @@ func _shelf(v: VBoxContainer, list: Array) -> void:
 	c.custom_minimum_size = Vector2(0, ROW * U)
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	v.add_child(c)
-	c.draw.connect(func() -> void:  # 層板
-		var w := W * U
-		c.draw_rect(Rect2(8 * U, 38 * U, w - 16 * U, 8 * U), INK)
-		c.draw_rect(Rect2(8 * U, 39 * U, w - 16 * U, 4 * U), Color("#e3b077"))
-		c.draw_rect(Rect2(8 * U, 39 * U, w - 16 * U, U), Color("#f5cf9d"))
-		c.draw_rect(Rect2(8 * U, 43 * U, w - 16 * U, 2 * U), Color("#bd8450"))
-		c.draw_rect(Rect2(9 * U, 46 * U, w - 18 * U, 2 * U), Color(0, 0, 0, 0.18)))
+	c.draw.connect(_board.bind(c, 38))
 	var step := (W - 20) / 3.0
 	for i in list.size():
 		var b := _ware(list[i][0], String(list[i][1]))
 		b.position = Vector2(floorf(10 + step * i), 0) * U
 		b.size = Vector2(floorf(step), ROW - 1) * U
 		c.add_child(b)
+
+
+## 層板，y 是板子上緣（格）
+func _board(c: Control, y: int) -> void:
+	var w := W * U
+	c.draw_rect(Rect2(8 * U, y * U, w - 16 * U, 8 * U), INK)
+	c.draw_rect(Rect2(8 * U, (y + 1) * U, w - 16 * U, 4 * U), Color("#e3b077"))
+	c.draw_rect(Rect2(8 * U, (y + 1) * U, w - 16 * U, U), Color("#f5cf9d"))
+	c.draw_rect(Rect2(8 * U, (y + 5) * U, w - 16 * U, 2 * U), Color("#bd8450"))
+	c.draw_rect(Rect2(9 * U, (y + 8) * U, w - 18 * U, 2 * U), Color(0, 0, 0, 0.18))
+
+
+## 道具一層多高：分滿雨棚到熊木匠帽子之間
+func _tall(n: int) -> int:
+	return clampi((_desk - BEAR - TOP) / maxi(n, 1), 44, 80)
+
+
+## 一整層只放一種道具；右邊的小牌是手上有幾個
+func _pack(v: VBoxContainer, p: Dictionary, kind: String, tall: int) -> void:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, tall * U)
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	v.add_child(c)
+	var y := tall - 14
+	c.draw.connect(_board.bind(c, y))
+	var b := Button.new()
+	for s in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.set_meta("ware", String(p["id"]))
+	b.position = Vector2(10, 0) * U
+	b.size = Vector2(W - 20, tall - 1) * U
+	b.pressed.connect(_ask.bind(p, kind))
+	c.add_child(b)
+	var n := int(p.get("count", 1))
+	var side := 42 if tall >= 60 else 28
+	var step := side + 6
+	var x0 := (W - 20 - step * n + 6) / 2
+	for i in n:
+		var pic := _pic(p, kind)
+		pic.custom_minimum_size = Vector2(side, side) * U
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.size = pic.custom_minimum_size
+		pic.position = Vector2(x0 + step * i, y + 1 - side) * U
+		b.add_child(pic)
+	var gold := SaveData.store.gold()
+	var what: Control
+	if kind == "iap":
+		what = Ui.label(Iap.price_label(String(p["id"])), 22, INK)
+	else:
+		what = Ui.price_tag(int(p["price_gold"]), 24, INK if gold >= int(p["price_gold"]) else Ui.DIM)
+	_tag(b, what, Vector2((W - 20) / 2 - 21, y), 42)
+	if kind == "item":
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 6)
+		var bag: Control = load("res://scripts/ui/icon_view.gd").new()
+		bag.kind = "bag"
+		bag.custom_minimum_size = Vector2(40, 32)
+		row.add_child(bag)
+		var l := Ui.label(str(SaveData.item_count(String(p["item"]))), 24, INK)
+		l.set_meta("have", String(p["item"]))
+		row.add_child(l)
+		_tag(b, row, Vector2(W - 20 - 32, y), 28, Color("#e2c48f"))
+
+
+func _tag(b: Control, what: Control, at: Vector2, wide: int, face := Color("#fff6e0")) -> void:
+	var tag := PanelContainer.new()
+	tag.add_theme_stylebox_override("panel", _tag_box(face))
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	what.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c: Control in what.find_children("*", "Control", true, false):
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_child(what)
+	tag.position = at * U
+	tag.size = Vector2(wide, 11) * U
+	b.add_child(tag)
 
 
 func _ware(p: Dictionary, kind: String) -> Button:

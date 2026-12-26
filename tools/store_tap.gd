@@ -87,6 +87,13 @@ func _ready() -> void:
 	await _click(Vector2(360, 60))
 	await _wait(0.3)
 	_ok("點旁邊關掉", not _open(m))
+	var have: Array = m._home_scene.find_children("*", "Label", true, false).filter(func(l: Node) -> bool: return l.get_meta("have", "") == "hint")
+	_ok("架上寫的數量跟著變", have.size() == 1 and have[0].text == str(n0 + 6))
+	for id: String in ["g_undo", "g_slot"]:
+		await _ware(m, id)
+		_ok("點得開 " + id, _open(m))
+		m._store_page._close_dialog()
+		await _wait(0.2)
 	for id: String in ["pets", "cabin", "looks", "music"]:
 		await _tab(m, id)
 		_ok("切到 " + id, m._store_page.tab == id)
