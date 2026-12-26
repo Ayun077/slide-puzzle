@@ -3412,18 +3412,20 @@
   const repeatReward = st => (st.id === 0 ? stage0FarmReward(true) : Math.max(35, Math.round(st.reward * 0.72)));
   // 錢不夠付最新一關時，推薦一關已經過的「先打後付」：不先收門票，過關才從獎金扣，沒過就沒有獎金也不欠錢
   // 挑期望值最高的。把握＝上次賺超過帳單多少＋離最新進度多遠（養成變強了）。首領關不推薦：難，而且客人不會來
-  function earnStage() {
-    const n = save.clearedStages.length;
-    let best = null, top = 0;
+  // 取前三名裡淨賺差不多的（至少第一名的六成），推薦最久沒過的那關：過一次就換，不會一直刷同一關
+  function earnPool() {
+    const n = save.clearedStages.length, list = [];
     STAGES.forEach(st => {
       if (st.id === 0 || st.boss || (st.ch || 0) >= CAMPAIGN_CHAPTERS || !save.clearedStages.includes(st.id)) return;
       const sure = Math.max(0.1, Math.min(0.9, 0.3 * (save.bestScores[st.id] || 0) / st.bills[st.bills.length - 1] + 0.04 * (n - 1 - st.id)));
-      const worth = earnNet(st) * sure;
-      if (worth > top) { best = st; top = worth; }
+      list.push([st, earnNet(st) * sure]);
     });
-    return best;
+    list.sort((a, b) => b[1] - a[1]);
+    return list.slice(0, 3).map(x => x[0]).filter((st, i, all) => earnNet(st) >= earnNet(all[0]) * 0.6);
   }
-  const payLater = st => { const e = save.gems < newestStageFee() ? earnStage() : null; return !!(e && st && e.id === st.id); };
+  const lastWon = st => (Array.isArray(save.lastWon) ? save.lastWon : []).indexOf(st.id); // 最近過的兩關，新的在後；沒有＝-1
+  const earnStage = () => earnPool().reduce((a, b) => (a && lastWon(a) <= lastWon(b) ? a : b), null);
+  const payLater = st => save.gems < newestStageFee() && earnPool().includes(st); // 整組都免費入場：剛過關按「再打一次」不會突然要收錢
   const earnNet = st => repeatReward(st) - stageEntryFee(st);
   const earnName = st => L(`第 ${st.id + 1} 關 +${earnNet(st)}`, `第${st.id + 1}台 +${earnNet(st)}`, `Stage ${st.id + 1} +${earnNet(st)}`);
   const guestHint = () => (featureOn('versus') && guestSt().n < GUEST_PER_DAY ? L('可能有客人', '客が来るかも', 'Guest may visit') : '');
@@ -14886,6 +14888,7 @@
     if (sealInfo) reward += sealInfo.amt;
     const cashUp = won ? cashBonus() : { rate: 0, next: null };
     reward += Math.round(baseReward * cashUp.rate);
+    if (won && run.mode === 'campaign' && run.stage.id !== 0) save.lastWon = (Array.isArray(save.lastWon) ? save.lastWon : []).filter(i => i !== run.stage.id).concat(run.stage.id).slice(-2);
     if (won && run.lateFee) reward -= run.lateFee; // 先打後付：過關才扣門票
     save.gems += reward;
     // 賽季通行證點數
@@ -24469,7 +24472,7 @@
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
       payBest, spawnLanding, landShown, landNote,
-      startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
+      startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
