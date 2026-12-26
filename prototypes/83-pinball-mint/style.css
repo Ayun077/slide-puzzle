@@ -4050,15 +4050,17 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .radio-tray { padding-top: 10px; }
 .radio {
-  position: relative; padding: 13px 13px 15px; border: 3px solid #160e0a; border-radius: 30px 30px 12px 12px; background: var(--cab) 0 0 / 200% 100%, var(--wall);
-  box-shadow: 0 7px 0 #160e0a;
+  position: relative; padding: 13px 13px 15px; color: var(--rt); border: 4px solid var(--rt); border-radius: 30px 30px 12px 12px; background: var(--rb);
 }
-.radio::before, .radio::after { content: ''; position: absolute; bottom: -15px; width: 34px; height: 9px; background: #160e0a; border-radius: 0 0 5px 5px; }
+/* 版畫（2026-12-27）：跟點唱機同一套，--rb 機身、--rt 線和字、--rm 沒開的字、--rg 背景 */
+#settingsModal { --rb: #29211f; --rt: #eae3d0; --rm: #a89f8e; --rg: #1b1513; background: var(--rg); }
+html[data-skin="day"] #settingsModal { --rb: #eae3d0; --rt: #29211f; --rm: #6b6156; --rg: #cfc19c; }
+.radio::before, .radio::after { content: ''; position: absolute; bottom: -13px; width: 34px; height: 9px; background: var(--rt); border-radius: 0 0 5px 5px; }
 .radio::before { left: 30px; }
 .radio::after { right: 30px; }
 .radio-grille {
   display: grid; place-items: center; height: 88px; border: 2px solid #160e0a; border-radius: 19px 19px 5px 5px;
-  background: repeating-linear-gradient(90deg, #cfc4a6 0 2px, transparent 2px 7px), #eae3d0;
+  background: repeating-linear-gradient(90deg, #29211f 0 2px, transparent 2px 8px), #3d55c2;
   box-shadow: none;
 }
 .radio-grille h2 {
@@ -4072,7 +4074,7 @@ html[data-lang="en"] .radio-grille h2 { letter-spacing: 0.03em; text-indent: 0; 
   background: repeating-linear-gradient(90deg, #29211f 0 1.5px, transparent 1.5px 8px) 3px 7px / 100% 8px no-repeat, #f6c453;
   box-shadow: none;
 }
-.radio-dial .lang-pill { position: relative; min-width: 0; padding: 17px 0 5px; font-family: inherit; font-size: 16px; font-weight: 900; color: #7a4c1c; background: none; border: 0; cursor: pointer; }
+.radio-dial .lang-pill { position: relative; min-width: 0; padding: 17px 0 5px; font-family: inherit; font-size: 16px; font-weight: 900; color: #5a4a2c; background: none; border: 0; cursor: pointer; }
 .radio-dial .lang-pill.active { color: #241912; }
 .radio-dial .lang-pill[data-lang="en"] { font-size: 15px; }
 .dial-needle { position: absolute; z-index: 1; top: 0; bottom: 0; left: calc((var(--at, 0) + 0.5) * 25%); width: 3px; margin-left: -1.5px; pointer-events: none; background: linear-gradient(180deg, #c8342b 0 21px, transparent 21px calc(100% - 10px), #c8342b calc(100% - 10px)); transition: left 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
@@ -4082,34 +4084,33 @@ html[data-lang="en"] .radio-grille h2 { letter-spacing: 0.03em; text-indent: 0; 
 .knob { --a: calc((var(--v, 80) - 50) * 2.7deg); position: relative; width: 112px; height: 112px; border-radius: 50%; cursor: grab; touch-action: none; }
 .knob::before { /* 刻度環：走過的亮、沒到的暗 */
   content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(from 225deg, #f0c649 calc(var(--v, 80) * 2.7deg), #2a170c 0 270deg, transparent 0);
+  background: conic-gradient(from 225deg, #ff7d6a calc(var(--v, 80) * 2.7deg), var(--rm) 0 270deg, transparent 0);
   -webkit-mask: repeating-conic-gradient(from 223.5deg, #000 0 3deg, transparent 3deg 13.5deg), radial-gradient(circle, transparent 46px, #000 47px); -webkit-mask-composite: source-in;
   mask: repeating-conic-gradient(from 223.5deg, #000 0 3deg, transparent 3deg 13.5deg), radial-gradient(circle, transparent 46px, #000 47px); mask-composite: intersect;
 }
 .knob i {
-  position: absolute; inset: 15px; border-radius: 50%; border: 2.5px solid #120a06; transform: rotate(var(--a));
-  background: radial-gradient(circle, #d9ae55 0 13px, #160e0a 14px 16px, transparent 17px), repeating-conic-gradient(#3d2416 0 7.5deg, #20120a 7.5deg 15deg);
+  position: absolute; inset: 15px; border-radius: 50%; border: 3px solid var(--rt); transform: rotate(var(--a));
+  background: radial-gradient(circle, #f6c453 0 13px, transparent 14px), #29211f;
 }
-.knob i::after { content: ''; position: absolute; left: 50%; top: 2px; width: 6px; height: 20px; margin-left: -3px; background: #fff3dc; border-radius: 3px; }
-.knob::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; pointer-events: none; background: linear-gradient(160deg, rgba(255, 240, 210, 0.28), transparent 45%); box-shadow: 0 6px 9px rgba(0, 0, 0, 0.55); }
+.knob i::after { content: ''; position: absolute; left: 50%; top: 2px; width: 6px; height: 20px; margin-left: -3px; background: #eae3d0; }
 .knob:active { cursor: grabbing; }
 .knob-range { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .radio-unit:has(.knob-range:focus-visible) .knob { outline: 2px solid #f0d078; outline-offset: 2px; }
-.knob-val { margin-top: -17px; font-size: 18px; font-weight: 900; line-height: 1; color: #f0d078; text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
+.knob-val { margin-top: -17px; font-size: 18px; font-weight: 900; line-height: 1; color: var(--rt); font-variant-numeric: tabular-nums; pointer-events: none; }
 .radio-unit.off .knob, .radio-unit.off .knob-val { opacity: 0.42; }
-.radio-lamp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; min-height: 44px; margin-top: 3px; font-family: inherit; font-size: 17px; font-weight: 900; color: #c4a77c; background: none; border: 0; cursor: pointer; }
-.radio-lamp i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #160e0a; background: #4a2a1c; box-shadow: 0 0 0 1.5px #a8763f; }
-.radio-lamp.on { color: #fff3dc; }
-.radio-lamp.on i { background: radial-gradient(circle at 38% 32%, #fff2c4, #ff8a3c 45%, #c8342b); box-shadow: 0 0 0 1.5px #d9ae55, 0 0 10px #ff8a3c; }
+.radio-lamp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; min-height: 44px; margin-top: 3px; font-family: inherit; font-size: 17px; font-weight: 900; color: var(--rm); background: none; border: 0; cursor: pointer; }
+.radio-lamp i { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--rt); background: none; }
+.radio-lamp.on { color: var(--rt); }
+.radio-lamp.on i { background: #ff7d6a; }
 /* 撥桿 */
-.radio-switches { display: grid; grid-template-columns: 2fr 3fr; gap: 9px; margin-top: 7px; padding-top: 11px; border-top: 2px solid rgba(22, 14, 10, 0.65); }
-.lever { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 44px; padding: 0; font-family: inherit; font-size: 15px; font-weight: 900; line-height: 1.2; text-align: left; color: #c4a77c; background: none; border: 0; cursor: pointer; }
-.lever.on { color: #fff3dc; }
-.lever i { position: relative; flex: 0 0 48px; height: 26px; border: 2px solid #160e0a; border-radius: 14px; background: #2a170c; box-shadow: 0 0 0 1.5px #a8763f; }
-.lever i::after { content: ''; position: absolute; top: 1px; left: 1px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #efe3cd, #9c8360 75%); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); transition: left 0.16s; }
-.lever.on i { background: #a5332a; box-shadow: 0 0 0 1.5px #d9ae55, inset 0 3px 5px rgba(0, 0, 0, 0.4); }
-.lever.on i::after { left: 23px; background: radial-gradient(circle at 35% 30%, #fff2c4, #d9ae55 75%); }
-.radio-note { display: block; margin-top: 5px; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: #f0d8ac; }
+.radio-switches { display: grid; grid-template-columns: 2fr 3fr; gap: 9px; margin-top: 7px; padding-top: 11px; border-top: 2px dashed var(--rm); }
+.lever { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 44px; padding: 0; font-family: inherit; font-size: 15px; font-weight: 900; line-height: 1.2; text-align: left; color: var(--rm); background: none; border: 0; cursor: pointer; }
+.lever.on { color: var(--rt); }
+.lever i { position: relative; flex: 0 0 48px; height: 26px; border: 2.5px solid var(--rt); border-radius: 14px; background: none; }
+.lever i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: var(--rm); transition: left 0.16s; }
+.lever.on i { background: #ff7d6a; }
+.lever.on i::after { left: 24px; background: #29211f; }
+.radio-note { display: block; margin-top: 5px; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--rt); }
 .radio-note.hidden { display: none; }
 /* 名札與帳號 */
 .radio-slips { display: grid; gap: 8px; margin-top: 25px; }
@@ -5883,13 +5884,13 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 }
 /* 三顆琴鍵：換曲、改名、帳號；最底下是清空存檔與完成 */
 .radio-slips, .radio-slips:has(#accountBtn:not(.hidden)) { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: 11px; border: 2px solid #160e0a; border-radius: 4px; background: #160e0a; overflow: hidden; }
-.radio-slip, .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { flex-direction: column; justify-content: center; gap: 1px; min-height: 76px; padding: 6px 4px 9px; text-align: center; background: #f0dfba; border: 0; border-radius: 0 0 4px 4px; box-shadow: inset 0 -5px 0 #c9ad78; }
+.radio-slip, .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { flex-direction: column; justify-content: center; gap: 1px; min-height: 76px; padding: 6px 4px 9px; text-align: center; background: #cfc19c; border: 0; border-radius: 0; box-shadow: none; }
 .radio-slip + .radio-slip { margin-left: 2px; } #musicMenuBtn { grid-column: auto; }
-.radio-slip:active { transform: none; background: #e3cd9f; box-shadow: inset 0 4px 0 #a98c5a; }
+.radio-slip:active { transform: none; background: #bcac83; box-shadow: none; }
 .radio-slip b { flex: none; max-width: 100%; font-size: 14px; line-height: 1.25; } .radio-slip em { font-size: 14px; line-height: 1.25; }
 .radio .show-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin-top: 12px; padding: 0; }
 .radio .show-actions .show-btn { min-height: 44px; min-width: 0; margin: 0; }
-.radio #resetSaveBtn:not(.armed) { padding: 0 10px; font-size: 14px; color: #d9bd8c; background: none; border-color: transparent; box-shadow: none; }
+.radio #resetSaveBtn:not(.armed) { padding: 0 10px; font-size: 14px; color: var(--rt); background: none; border-color: transparent; box-shadow: none; }
 @media (max-height: 690px) { .radio-slip, .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { min-height: 66px; padding: 4px 3px 8px; } .radio-slips { margin-top: 8px; } .radio .show-actions { margin-top: 9px; } }
 @media (max-width: 480px) and (max-height: 739px) { .game-view:not(.vs-mode) .playfield-bezel { box-sizing: border-box; padding-bottom: 14px; } }
 #accountBtn em { font-size: 12.5px; white-space: nowrap; letter-spacing: 0; }
