@@ -12,21 +12,19 @@
   --crimson: #a82b24;
   --jade: #1c5e48;
   --font-display: "Shippori Mincho B1", "Noto Serif TC", "PMingLiU", serif;
-  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: var(--font-display); /* 全部用明體（2026-12-25 使用者：「有些字體沒改到」） */
 }
 html[data-lang="zh-Hans"] {
   --font-display: "Noto Serif SC", "SimSun", "Songti SC", serif;
-  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 html[data-lang="ja"] {
   --font-display: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
-  --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
 }
 html[data-lang="en"] {
   --font-display: "Shippori Mincho B1", "Georgia", serif;
-  --font-body: "Zen Kaku Gothic New", "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+button, input, select, textarea { font-family: var(--font-display); }
 /* 手機點一下不要出現藍色點擊框；觸控點到的元素也不畫焦點框（鍵盤操作仍走 :focus-visible） */
 * { -webkit-tap-highlight-color: transparent; }
 canvas:focus, [tabindex]:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
@@ -4503,6 +4501,10 @@ html[data-lang] .event-deal b.long { font-size: 24px; line-height: 1.4; }
 html[data-lang]:not([data-lang^="zh"]) .event-deal b.long { font-size: 21px; line-height: 1.6; }
 #eventCost em { background: #3d3430; }
 #eventCost b { color: #3d3430; }
+/* 靠運氣的事件：字條上先演一段再給結果 */
+.event-act { display: none; width: 260px; height: 130px; margin: 10px auto 0; }
+.acted .event-act { display: block; }
+.acting .event-deal, .acting .event-tags { visibility: hidden; }
 /* 按下去之後的結果：只剩一欄、一塊木札 */
 .result .event-deal { grid-template-columns: 1fr; }
 .result #eventCost { display: none; }
@@ -5499,7 +5501,7 @@ html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { displa
 .auto-fire-btn {
   position: absolute; right: 2px; top: -30px; z-index: 3;
   min-width: 58px; height: 30px; padding: 0 6px; white-space: nowrap;
-  font: 800 14px/1 var(--font-serif, serif);
+  font: 800 14px/1 var(--font-display);
   color: #f7ebd2; background: #3a1c0d; border: 2px solid #8c621d; border-bottom: 0; border-radius: 8px 8px 0 0;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .12);
 }

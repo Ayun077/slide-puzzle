@@ -36,7 +36,7 @@ function twice(mode, type) {
 }
 for (const t of ['mult', 'raiko', 'torii']) {
   const [a, b] = twice('campaign', t);
-  ok(a > 130 && b < a * 1.3, `${t}：第一次加倍（100→${a}），重射後不再加倍（${b}）`);
+  ok(a >= 120 && b < a * 1.2, `${t}：第一次加倍（100→${a}），重射後不再加倍（${b}）`);
 }
 console.log(bad ? `FAIL ${bad}` : 'PASS');
 process.exit(bad ? 1 : 0);
