@@ -3,7 +3,7 @@
 const ASK = "這三張牌在說誰？<small>只能選一次</small>";
 const DAILY_STORAGE_KEY = "darwin_almanac_v1_daily"; // 舊的每日解牌紀錄：{ 日期: 選了哪一案 }，讀一次就併進下面那份
 const READING_STORAGE_KEY = "darwin_almanac_v1_daily_extra"; // { 答案: 選了哪一案 }
-const SEAL_STORAGE_KEY = "darwin_almanac_v1_sealed"; // { ids: 解對過的案子（牌冊蓋印，重來也不會不見）, run: 現在連對幾題, last: 剛解完、還沒換題的那一案 }
+const SEAL_STORAGE_KEY = "darwin_almanac_v1_sealed"; // { ids: 解對過的案子（牌冊蓋印，重來也不會不見）, run: 現在連對幾題, last: 剛解完、還沒換題的那一案, seen: 每日解題看過真相的案子，先看的在前 }
 
 const READING_SPOTS = ["他是誰", "他為了什麼", "他怎麼結束"];
 
@@ -693,16 +693,29 @@ const Reading = (function () {
   const left = () => READINGS.map((_, i) => i).filter((i) => !solved[answerAt(i)]);
   const missed = () => READINGS.map((_, i) => i).filter((i) => solved[answerAt(i)] && solved[answerAt(i)] !== answerAt(i));
 
-  // 下一題：照順序；全部解完先重來解錯的，都對了就從頭
+  // 每日解題看過真相的案子排到最後，隔久一點再出現
+  const seen = () => seal.seen || [];
+  function saw(ids) {
+    seal.seen = [...new Set([...seen(), ...ids])];
+    save();
+  }
+  const fresh = () => left().filter((i) => !seen().includes(answerAt(i)));
+
+  // 下一題：照順序，看過真相的最後才輪到（先看的先出）；全部解完先重來解錯的，都對了就從頭
   function pick() {
     if (index === null && trial) return from - 1;
     if (!left().length) {
       const again = missed();
       if (again.length) again.forEach((i) => delete solved[answerAt(i)]);
-      else solved = {};
+      else {
+        solved = {};
+        seal.seen = [];
+      }
+      index = null; // 重來就從第一題開始，不要從剛才那題往後數
       save();
     }
-    const rest = left();
+    const rest = fresh();
+    if (!rest.length) return READINGS.findIndex((_, i) => answerAt(i) === seen().find((id) => left().some((j) => answerAt(j) === id)));
     return rest.find((i) => i > (index ?? -1)) ?? rest[0];
   }
   let daily = false; // 第一次看到桌角的日曆：圈到點過為止
@@ -713,7 +726,7 @@ const Reading = (function () {
       // 解完還沒猜他怎麼做就關掉的人，回來接著猜，不要跳過真相
       const held = !trial && seal.last && solved[seal.last] && state.nineBest[seal.last] === undefined;
       index = held ? READINGS.findIndex((r) => r.people[0][0] === seal.last) : pick();
-    }
+    } else if (!trial && !turned && !solved[answerAt(index)] && seen().includes(answerAt(index)) && fresh().length) index = pick(); // 還沒翻牌的這題剛好在每日看過，先換一題
     turned = solved[answerAt(index)] ? 3 : dealt ? 0 : turned;
     render();
     switchView("reading");
@@ -875,5 +888,5 @@ const Reading = (function () {
     localStorage.removeItem(SEAL_STORAGE_KEY);
   }
 
-  return { endLine, enter, next, sealed, told, shareOut: share, wipe };
+  return { endLine, enter, next, saw, sealed, told, shareOut: share, wipe };
 })();
