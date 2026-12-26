@@ -11449,6 +11449,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `part-key ${!run.wrenchMode && run.selectedPeg === k ? 'active' : ''} ${hasMate ? 'has-mate' : ''}`;
+      btn.dataset.part = k;
       btn.title = T(pt, 'name');
       btn.setAttribute('aria-label', `${T(pt, 'name')} ×${count}`);
       btn.innerHTML = `<canvas width="132" height="132"></canvas><span class="part-count">${count}</span>${fits(k) ? sealHtml([mine]) : ''}`;
@@ -19397,11 +19398,11 @@
     paint(0);
     requestAnimationFrame(step);
   }
-  // 事件動到盤面的零件、袋子、花瓣，或上面的現金、帳單、珠數：字條關掉後先看 1 秒，盤面壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
-  let pegShow = null; // { list: [{ p, was, lv, kind, at }], slots, petals, layers, hud, t, last, end }
+  // 事件動到盤面的零件、袋子、花瓣，上面的現金、帳單、珠數，或拿到零件：字條關掉後先看 1 秒，盤面壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
+  let pegShow = null; // { list: [{ p, was, lv, kind, at }], slots, petals, layers, hud, fly, t, last, end }
   const PEG_SHOW_MS = 1000;
   let slotSeen = []; // 五個袋子上一格畫的樣子
-  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0, cash: run.cash, bill: currentWaveBill(), balls: run.dropsLeft || 0 });
+  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0, cash: run.cash, bill: currentWaveBill(), balls: run.dropsLeft || 0, inv: { ...run.inventory } });
   const PETAL_SHUT = 0.12, petalAngle = () => 0.55 + (upNow().tulipBoost || 0) * 0.08;
   function drawPetals(c, angle, open, size) {
     [-1, 1].forEach(dir => {
@@ -19442,7 +19443,8 @@
     const slots = before.slots.length && (petals || (run.eventSlotBonus || 0) !== before.bonus) ? before.slots : null;
     const hud = [['cash', cashDrums, run.cash], ['bill', billDrums, currentWaveBill()], ['balls', marbleRack, run.dropsLeft || 0]] // 上面那排：現金、帳單、珠數
       .map(([id, el, to]) => ({ id, el, from: Math.round(before[id]), to: Math.round(to) })).filter(h => h.from !== h.to);
-    if (!(list.length || slots || petals || layers || hud.length) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
+    const got = Object.keys(run.inventory).flatMap(k => Array(Math.max(0, (run.inventory[k] || 0) - (before.inv[k] || 0))).fill(k)); // 拿到手上的零件，一個一筆
+    if (!(list.length || slots || petals || layers || hud.length || got.length) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
     const melt = list.some(d => d.kind === 'gone');
     list.forEach((d, i) => { if (d.kind === 'up' && melt) d.at = 0.55; if (d.kind === 'new') d.at = 0.36 + i * 0.16; });
     const cover = document.createElement('div'); // 蓋住整個畫面：這一秒按什麼都只是跳過，不會誤射或誤按
@@ -19454,9 +19456,9 @@
       clearTimeout(timer);
       cover.remove();
       hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = ''; }); h.el.dataset.key = ''; } });
-      if (run) { updatePlayHUD(); done(); }
+      if (run) { if (got.length) renderPartDrawer(); updatePlayHUD(); done(); }
     };
-    pegShow = { list, slots, petals, hud, layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
+    pegShow = { list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
     const watch = () => { if (performance.now() - pegShow.last > 1500) end(); else timer = setTimeout(watch, 500); }; // 畫面停了（切到背景）也要能往下走
     timer = setTimeout(watch, 500);
     cover.addEventListener('click', end);
@@ -19471,6 +19473,36 @@
       h.el.classList.add('hud-hit');
     });
     paintHudShow(0);
+    const mid = canvas.getBoundingClientRect(), seen = {};
+    got.forEach((k, i) => { // 先排在盤面中間，再一個一個飛進下面零件欄那一格
+      const cell = pegShop.querySelector(`[data-part="${k}"]`), r = cell && cell.getBoundingClientRect();
+      if (!r || !r.width) return;
+      const pic = document.createElement('canvas'), g = pic.getContext('2d');
+      pic.width = pic.height = 176; g.scale(4, 4);
+      drawShowaPeg(g, k, 22, 22, 16, run.theme, 2, 0.3, false, 1);
+      pic.className = 'part-fly';
+      cover.appendChild(pic);
+      seen[k] = (seen[k] || 0) + 1;
+      pegShow.fly.push({ pic, cell, n: (before.inv[k] || 0) + seen[k], at: 0.28 + i * 0.1, x0: mid.left + mid.width / 2 + (i - (got.length - 1) / 2) * 74, y0: mid.top + mid.height * 0.45, x1: r.left + r.width / 2, y1: r.top + r.height / 2, size: r.width });
+      const had = before.inv[k] || 0; // 還沒飛到：欄裡先維持原本的數量，本來沒有的那格先空著
+      cell.classList.toggle('awaiting', !had);
+      cell.querySelector('.part-count').textContent = had;
+    });
+    paintPartFly(0);
+  }
+  function paintPartFly(t) {
+    pegShow.fly.forEach(d => {
+      const f = Math.max(0, Math.min(1, (t - d.at) / 0.34)), e = f * f * (3 - 2 * f), inn = Math.min(1, t / 0.12);
+      const x = d.x0 + (d.x1 - d.x0) * e, y = d.y0 + (d.y1 - d.y0) * e - Math.sin(e * Math.PI) * 46, w = 72 + (d.size - 72) * e;
+      d.pic.style.transform = `translate(${x}px, ${y}px) scale(${w / 72 * (1.5 - 0.5 * inn)})`;
+      d.pic.style.opacity = f >= 1 ? 0 : inn;
+      if (f < 1 || d.landed) return;
+      d.landed = true;
+      d.cell.classList.remove('awaiting');
+      d.cell.querySelector('.part-count').textContent = d.n;
+      d.cell.classList.remove('hud-hit'); void d.cell.offsetWidth; d.cell.classList.add('hud-hit');
+      sfxWoodThud();
+    });
   }
   function paintHudShow(t) {
     const f = Math.max(0, Math.min(1, (t - 0.2) / 0.45)), e = 1 - (1 - f) * (1 - f);
@@ -19494,7 +19526,8 @@
     if (changed.some((on, i) => on && from < slotAt(i) && t >= slotAt(i)) || (pegShow.layers && from < 0.35 && t >= 0.35)) sfxGearTick();
     if (t >= 1) setTimeout(pegShow.end, 0);
     paintHudShow(t);
-    if (!(pegShow.list.length || pegShow.slots || pegShow.petals || pegShow.layers)) return; // 盤面沒變就不壓暗
+    paintPartFly(t);
+    if (!(pegShow.list.length || pegShow.slots || pegShow.petals || pegShow.layers || pegShow.fly.length)) return; // 盤面沒變就不壓暗
     c.save();
     tracePlayfieldArch(c); c.clip();
     c.fillStyle = `rgba(20, 13, 10, ${0.72 * clamp(t / 0.1)})`;
