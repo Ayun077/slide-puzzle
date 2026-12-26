@@ -604,6 +604,8 @@ function baseQuota(w) {
 // 第 2 週週五是決戰、不收軍費；現金改拿來加固城門。決戰第二關後城門要 ≥ 勇者，不夠的每差 1 走 GATE_LOSS 位保戶（2026-12-24：2 → 4，不顧城門要真的會輸）
 const GATE_START = 1;
 const GATE_LOSS = 4;
+const SHIELD_C = 7;  // 決戰選號召魔物時，保戶要有這麼多才守得住
+const CALM_T = 2;    // 決戰最後勇者剩這麼少就是和平收場，選哪邊都一樣
 const PAYOUT_G = 8;  // 決戰選全額理賠時，現金要有這麼多才賠得起
 const gateOn = () => !!state && !state.daily && !state.endless && state.week === WEEKS;
 const gateCost = () => 3 + (state.gate - GATE_START);
@@ -1502,7 +1504,7 @@ function saveActiveRun(phase = 'card', extra = {}) {
       runArcIds: state.runArcs.map(a => a.id), goalIds: state.goals.map(g => g.id),
       newsId: state.news ? state.news.id : null, usedNews: state.usedNews,
       usedRares: [...state.usedRares], arcs: state.arcs,
-      fraudDays: state.fraudDays, fraudsCaught: state.fraudsCaught, fraudsThisWeek: state.fraudsThisWeek,
+      fraudDays: state.fraudDays, fraudsCaught: state.fraudsCaught, fraudsPaid: state.fraudsPaid, fraudsThisWeek: state.fraudsThisWeek,
       raidsSeen: state.raidsSeen, raidsThisWeek: state.raidsThisWeek,
       dirText: state.directive ? state.directive.text : null,
       usedDirTexts: state.usedDirectives.map(d => d.text), directivesDone: state.directivesDone,
@@ -1556,7 +1558,7 @@ function resumeActiveRun() {
     lastSide: 'right', identity: raw.identity || 'rookie',
     runArcs, goals, news, usedNews: raw.usedNews || [], usedRares: new Set(raw.usedRares || []),
     arcs: raw.arcs || {}, raidBag: [], fraudBag: [], rushBag: [],
-    fraudDays: raw.fraudDays || [], fraudsCaught: raw.fraudsCaught || 0, fraudsThisWeek: raw.fraudsThisWeek || 0,
+    fraudDays: raw.fraudDays || [], fraudsCaught: raw.fraudsCaught || 0, fraudsPaid: raw.fraudsPaid || 0, fraudsThisWeek: raw.fraudsThisWeek || 0,
     raidsSeen: raw.raidsSeen || 0, raidsThisWeek: raw.raidsThisWeek || 0,
     directive, usedDirectives, directivesDone: raw.directivesDone || 0,
     weekStart: raw.weekStart || { ...START },
@@ -1745,7 +1747,7 @@ function initGame(seedOverride = null) {
     lastSide: 'right', isFirstRun, rookieRun: isFirstRun, revived: false, endless: false, daily: false, dailyKey: null, dailyMod: null, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
     arcs: Object.fromEntries(runArcs.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false, steps: 0, prev: null }])),
     bonds: {}, links: [], usedLinks: [], helpDay: -1, chatDay: -9,
-    raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsThisWeek: 0,
+    raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsPaid: 0, fraudsThisWeek: 0,
     denyTotal: 0, denyStreak: 0, denyByWho: {}, grudgeWho: null,
     raidsSeen: 0, raidsThisWeek: 0, directive: null, usedDirectives: [], directivesDone: 0,
     weekStart: { ...START }, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
@@ -2216,8 +2218,8 @@ function startDay(isColdOpen = false) {
   const q = [];
   const curatedFirstDay = isColdOpen && state.isFirstRun;
   if (curatedFirstDay) {
-    const lispRaid = RAIDS.find(r => r.who === 'mimic');
-    if (lispRaid) q.push({ kind: 'raid', card: lispRaid });
+    const firstRaid = RAIDS.find(r => r.first);  // 新玩家的第一張：要直白，不用諧音梗
+    if (firstRaid) q.push({ kind: 'raid', card: firstRaid });
     ['dragon', 'hero'].forEach(aid => {
       const arc = state.runArcs.find(a => a.id === aid);
       if (arc) q.push({ kind: 'arc', arc });
@@ -2292,6 +2294,7 @@ function startDay(isColdOpen = false) {
       highC: state.m.c >= 9,
       highT: state.m.t >= 7,
       frauds2: state.fraudsCaught >= 2,
+      fooled: state.fraudsPaid >= 1,  // 真的賠給騙子過，牠才會回來自首
       clauses3: state.learned.size >= 3
     };
     const eligible = RARES.filter(r => !state.usedRares.has(r.id) && condOk[r.cond]);
@@ -2443,10 +2446,12 @@ function cardOf(item) {
   if (finStep(item)) return finaleStep(item.n);
   if (item.kind === 'finale') {
     if (storyFinal()) return { ...L(STORY.last), whoKey: STORY.last.who, noVerify: true };
+    const calm = state.m.t <= CALM_T;  // 勇者幾乎沒人了，不能喊「打到城門口」
     return {
-      whoKey: 'king', noVerify: true, mood: 'shock', text: T('「勇者小隊打到城門口了！保險公司有什麼對策？」'),
-      left: { label: T('號召投保魔物保衛魔王城'), fx: {}, stamp: 'neutral' },
-      right: { label: T('申請魔王城全額理賠'), fx: {}, stamp: 'ok' }
+      whoKey: 'king', noVerify: true, mood: calm ? 'nervous' : 'shock',
+      text: calm ? T('「外面忽然好安靜。勇者還會來嗎？我們先準備好！」') : T('「勇者小隊打到城門口了！保險公司有什麼對策？」'),
+      left: { label: T('號召投保魔物保衛魔王城'), fx: {}, stamp: 'neutral', need: ['c', SHIELD_C] },
+      right: { label: T('申請魔王城全額理賠'), fx: {}, stamp: 'ok', need: ['g', PAYOUT_G] }
     };
   }
   const a = item.arc;
@@ -2485,7 +2490,13 @@ function effective(card, side) {
   return { ...opt, fx };
 }
 
+// 決戰最後一關：這個選項靠什麼、現在有多少／要多少。勇者沒來時不用比，只畫圖示
+function needTag([k, n]) {
+  const v = state.m[k], calm = state.m.t <= CALM_T;
+  return `<span class="fx-tag fuzzy ${calm ? '' : v >= n ? 'pos' : 'neg'}" title="${METER_NAME[k]}"><svg class="fx-ico"><use href="#${METER_ICON[k]}"/></svg>${calm ? '' : `${v}/${n}`}</span>`;
+}
 function fxText(fx, opt = null) {
+  if (opt && opt.need) return needTag(opt.need);
   // 已經到頂（保戶滿 10）或到底（勇者 0）就不畫箭頭，蓋下去也不會動
   const stuck = k => k !== 'g' && state && (fx[k] > 0 ? state.m[k] >= 10 : state.m[k] <= 0);
   const parts = ['g', 'c', 't'].filter(k => fx[k] && !stuck(k)).map(k => {
@@ -2626,7 +2637,7 @@ function showCard() {
     else if ((opt.like || []).includes(card.whoKey) || opt.fx.c > 0) mood = 'happy';
     return `<i class="choice-face">${portrait(card.whoKey, mood)}</i>`;
   };
-  const hideFx = item.kind === 'chat' || (item.kind === 'finale' && !finStep(item));
+  const hideFx = item.kind === 'chat' || (item.kind === 'finale' && !finStep(item) && !card.left.need);
   $('leftBtn').innerHTML = `${face(left, 'angry')}<span class="lbl">← ${left.label}</span>${hideFx ? '' : `<span class="fx">${fxText(left.fx, left)}</span>`}`;
   $('rightBtn').innerHTML = `${face(right, 'happy')}<span class="lbl">${right.label} →</span>${hideFx ? '' : `<span class="fx">${fxText(right.fx, right)}</span>`}`;
 
@@ -2729,7 +2740,7 @@ const COACH = {
     { on: '#fraudClue', t: T('名冊上有牠，可是申請書上有這種痕跡：是冒名的。') },
     { on: '#verifyBtn', t: T('一樣按「查無保戶」拆穿。真的保戶，申請書不會有痕跡。') }
   ],
-  stamp: () => [{ on: '#clauseBtn', t: T('牠在鑽合約漏洞！蓋藍章擋回去，不用賠還能賺一點。但一週只有幾次，牠也會生你的氣。') }],
+  stamp: () => [{ on: '#clauseBtn', t: T('牠在鑽合約漏洞！蓋藍章擋回去，不用賠還能賺一點。但一週通常只能蓋 1 次，牠也會生你的氣。') }],
   gate: () => [{ on: '#gateBar', t: T('決戰那天，城門要比勇者高，不然保戶會被打跑。現金可以隨時拿來加固。') }],
   link: () => [
     { on: '.clients-row', t: T('名冊上有愛心的，記得你幫過牠；有驚嘆號的還在生氣。決戰那天，有愛心的會來幫忙。') }
@@ -3055,6 +3066,7 @@ function choose(side, stampPt = null) {
         opt.fx = { t: 1 }; // 本來就沒保，駁回不會掉保戶；按鈕上的箭頭是騙子自己說的，不算數； 放跑詐保者會助長勇者氣焰
         fraudNote = `<span class="cont">${T('（放跑了無保單詐保者！街坊傳開，勇者 +1！）')}</span>`;
       } else if (side === 'right') {
+        state.fraudsPaid += 1;
         opt.fx = { g: Math.min(opt.fx.g || 0, -3) }; // 沒保單也不會變成保戶； 白賠詐保重傷金庫
         fraudNote = `<span class="cont">${item.imp ? T('（事後對帳：來的是冒名的！這筆白賠了！）') : T('（事後對帳：下面的名冊根本沒有牠！這筆白賠了！）')}</span>`;
       }
@@ -3119,7 +3131,7 @@ function choose(side, stampPt = null) {
     }
     if (item.vip && item.kind !== 'fraud' && (side === 'right' || opt.viaClause)) {
       changeMeters({ g: hasRelic('vipBell') ? 3 : 2 });
-      clauseBonusNote += `<span class="relic-trig">${T('【★ VIP 大單成案】額外入帳現金 +2G！')}</span>`;
+      clauseBonusNote += `<span class="relic-trig">${opt.viaClause ? T('【★ VIP 加碼】額外入帳現金 +2G！') : T('【★ VIP 大單成案】額外入帳現金 +2G！')}</span>`;
     }
     if (opt.set) {
       const wasSet = !!state.flags[opt.set];
@@ -3247,6 +3259,7 @@ function resolveFinaleText(side) {
     ? T('勇者把劍收起來，問你村口怎麼走。')
     : side === 'left'
     ? T('你敲響了窗口的緊急鈴，號召所有投保魔物趕往城門口！')
+    : state.m.t <= CALM_T ? T('你先把「全額理賠」的章蓋好，放在桌上備用。')
     : T('你蓋下「全額理賠」大章，打開金庫準備理賠魔王城的損失。');
   afterEl.classList.remove('hidden');
   state.queue.shift();
@@ -3552,7 +3565,7 @@ function renderMeters(changed = {}) {
     $(`v-${k}`).textContent = v;
     const meter = $(`m-${k}`).closest('.meter');
     meter.classList.remove('flash-up', 'flash-down');
-    meter.classList.toggle('danger', k === 't' ? v >= 8 : v <= 2);
+    meter.classList.toggle('danger', k === 't' ? v >= 8 : v <= (k === 'g' ? 3 : 2));
     const d = changed[k];
     if (d) meter.classList.add((k === 't' ? d < 0 : d > 0) ? 'flash-up' : 'flash-down');
   });
@@ -3637,8 +3650,8 @@ function checkLose() {
 }
 
 function finale(side) {
+  const { g, c, t } = state.m;  // 用玩家按下去時看到的數字判定；指令的現金增減之後才算
   judgeDirective();
-  const { g, c, t } = state.m;
   const got = loadEndings();
   // 同時滿足多個劇情結局條件時，優先挑「尚未剪下」的結局，避免全結局收集互蓋
   const specials = [];
@@ -3652,8 +3665,8 @@ function finale(side) {
   let kind;
   if (specials.length) {
     kind = specials.find(k => !got.has(k)) || specials[0];
-  } else if (t <= 2) kind = 'peace';
-  else if (side === 'left') kind = c >= 7 ? 'shield' : 'flee';
+  } else if (t <= CALM_T) kind = 'peace';
+  else if (side === 'left') kind = c >= SHIELD_C ? 'shield' : 'flee';
   else kind = g >= PAYOUT_G ? 'payout' : 'broke';
   const truth = side === 'right' && storyFinal();
   if (truth) kind = 'retire';
@@ -3762,6 +3775,8 @@ function grade(kind, stars) {
   return T(['丙', '乙', '甲', '特優'][stars]);
 }
 
+// 沒被開除、但城或公司沒了的結局：不蓋「合格」
+const BAD_ENDS = new Set(['loan', 'broke', 'flee']);
 function ending(kind, sub) {
   if (state && !state.dailyPractice) window.GameReport?.end(!kind.startsWith('fired'), kind, `第 ${state.week} 週第 ${state.day + 1} 天`);
   if (state && state.daily && !state.dailyPractice && kind !== 'daily_win' && state.dailyKey) {
@@ -3830,6 +3845,7 @@ function ending(kind, sub) {
     ${done.length ? `<div class="np-goals">${done.map(d => `<div class="${d.ok ? 'ok' : 'no'}">${d.ok ? '✓' : '—'} ${d.g.text}</div>`).join('')}</div>` : ''}${officeNote.line}`;
   $('endMore').open = false;
   $('npNew').classList.toggle('hidden', !isNew);
+  $('npPass').classList.toggle('hidden', fired || BAD_ENDS.has(kind));
   renderGallery(got, kind);
   const endRev = $('endReviveBtn');
   if (endRev) {
