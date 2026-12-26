@@ -1257,8 +1257,6 @@
  "再 %d 經驗升到 %d 級": "%d XP to level %d",
  "點一下領取！": "Tap to claim!",
  "✓ 已領取": "✓ Claimed",
- "分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d": "Score %d  ·  FEVER! %d moves left · points ×2  ·  height %d / %d",
- "分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d": "Score %d  ·  wave %d  ·  combo %d  ·  next row in %d  ·  height %d / %d",
  "狂熱時間！%d 步不掉新排、分數 ×2": "Fever time! No new rows for %d moves, points ×2",
  "連擊 ×%d！": "Combo ×%d!",
  "拆掉炸彈 +%d": "Bomb defused +%d",

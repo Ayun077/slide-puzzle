@@ -323,6 +323,12 @@ func _build() -> void:
 		_next_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_next_ctrl.draw.connect(_draw_next)
 		add_child(_next_ctrl)
+		_score_ctrl = Control.new()
+		_score_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_score_ctrl.position = Vector2(0, _top + 144)
+		_score_ctrl.size = Vector2(_vp.x, 48)
+		_score_ctrl.draw.connect(_draw_score)
+		add_child(_score_ctrl)
 
 	_buffer_ctrl = Control.new()
 	_buffer_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -936,13 +942,19 @@ func _draw_next() -> void:
 	if not eboard or eboard.next_row.is_empty():
 		return
 	var c := view.cell
-	var s := minf(c * 0.8, NEXT_H - 22.0)
-	var y := NEXT_H - s - 10.0
-	var f := Ui.font_at(_next_ctrl, 20)
-	var fs := Ui.body_fs(20)
+	var s := minf(c * 0.8, 48.0)
+	var y := NEXT_H - s - 14.0  # 不壓到盤面的木框；方塊邊長要 16 的倍數，44 會被縮成 32
+	# 「下一排」和還剩幾步寫在預告方塊正上方（2026-12-27；原本寫在盤面左邊外側，長螢幕會被切掉）：
+	# 滑出一塊少一格，剩最後一格變紅；狂熱時不掉新排，格子變淡
+	var f := Ui.font_at(_next_ctrl, 22)
+	var fs := Ui.body_fs(22)
 	var lw := f.get_string_size(tr("下一排"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	# 「下一排」寫在盤面左邊外側，和預告方塊同一高度
-	_next_ctrl.draw_string(f, Vector2(-lw - 10.0, y + s * 0.5 + fs * 0.35), tr("下一排"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Ui.DIM)
+	var left := _next_left()
+	var total := eboard.interval()
+	var x0 := floorf((_next_ctrl.size.x - lw - 12.0 - total * 24.0 + 4.0) * 0.5)
+	_next_ctrl.draw_string(f, Vector2(x0, 14), tr("下一排"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Ui.TEXT)
+	for k in total:
+		_draw_pip(_next_ctrl, Vector2(x0 + lw + 12.0 + k * 24.0, -4), k < left, Ui.DANGER if left <= 1 else Color("#f5a623"), 0.4 if eboard.fever > 0 else 1.0)
 	var origin := view.cell_rect(Vector2i(0, 0)).position
 	for e: Array in eboard.next_row:
 		var x: int = e[0]
@@ -957,6 +969,37 @@ func _draw_next() -> void:
 		elif kd == ABoard.Kind.RAINBOW:
 			for k in 3:
 				_next_ctrl.draw_rect(Rect2(r.position + Vector2(s * 0.15, s * (0.2 + k * 0.22)), Vector2(s * 0.7, s * 0.12)), [Color("#e5484d"), Color("#f5c84c"), Color("#3b7ddd")][k])
+
+
+## 再滑出幾塊就掉下一排
+func _next_left() -> int:
+	return maxi(0, eboard.interval() - eboard.since)
+
+
+## 計數小格：20×20，連擊、下一排、狂熱共用
+func _draw_pip(ci: Control, p: Vector2, on: bool, col: Color, a := 1.0) -> void:
+	ci.draw_rect(Rect2(p, Vector2(20, 20)), Color(PixelUi.INK, a))
+	ci.draw_rect(Rect2(p + Vector2(4, 4), Vector2(12, 12)), Color(col if on else Color("#efe2c8"), a))
+
+
+var _score_ctrl: Control
+var _score_seen := 0
+var _score_hop := 0.0
+
+
+## 無限模式愛心下面只留大大的分數（2026-12-27 開發者：原本五個數字擠一行很難讀）。
+## 波次過了會跳字、連擊會跳字、最高幾格看盤面就知道；狂熱時分數變紅、旁邊寫 ×2 和還剩幾步
+func _draw_score() -> void:
+	var f := Ui.font_at(_score_ctrl, 40)
+	var hot := eboard.fever > 0
+	var num := Scoring.comma(eboard.score) + (" ×2" if hot else "")
+	var nw := f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	var w := nw + (16.0 + EndlessBoard.FEVER_LEN * 24.0 - 4.0 if hot else 0.0)
+	var x := floorf((_score_ctrl.size.x - w) * 0.5)
+	_score_ctrl.draw_string(f, Vector2(x, 38.0 - roundf(sin(_score_hop * PI) * 3.0) * 2.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Ui.DANGER if hot else Ui.TEXT)
+	if hot:
+		for k in EndlessBoard.FEVER_LEN:
+			_draw_pip(_score_ctrl, Vector2(x + nw + 16.0 + k * 24.0, 14), k < eboard.fever, Ui.DANGER)
 
 
 ## 無限模式：提早掉落
@@ -992,12 +1035,10 @@ static func _fmt_ms(ms: int) -> String:
 	return "%d:%02d" % [ms / 60000, (ms / 1000) % 60]
 
 
-## 資訊列：每日挑戰的用時（＋有次數限制時的今日剩餘次數）；無限模式是分數與波次
+## 資訊列：每日挑戰的用時（＋有次數限制時的今日剩餘次數）
 func _info_text() -> String:
 	if is_endless:
-		if eboard.fever > 0:
-			return tr("分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d") % [eboard.score, eboard.fever, eboard.tallest(), EndlessBoard.H]
-		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
+		return ""  # 分數、下一排改用畫的（_draw_score、_draw_next）
 	# 2026-12-08 開發者：托盤格子本身就看得到，用時只有比速度的每日挑戰在乎 → 主線不再顯示這一列
 	var txt := (tr("用時 %s") % _fmt_ms(_elapsed())) if is_daily else ""
 	if board.chain_star:
@@ -1219,6 +1260,14 @@ func _set_info() -> void:
 	_stars_lit = lit
 	_star_row.visible = board.chain_star
 	_star_row.queue_redraw()
+	if _score_ctrl:
+		if eboard.score > _score_seen:
+			var tw := _score_ctrl.create_tween()  # 加分：數字跳一下
+			tw.tween_method(func(v: float) -> void:
+				_score_hop = v
+				_score_ctrl.queue_redraw(), 1.0, 0.0, 0.3)
+		_score_seen = eboard.score
+		_score_ctrl.queue_redraw()
 
 
 var _star_row: Control
@@ -1261,8 +1310,7 @@ func _draw_star_row() -> void:
 	x += ww + 10.0
 	for k in ABoard.STAR_STREAK:
 		var o := Rect2(x + k * 24.0, 8, 20, 20)
-		_star_row.draw_rect(o, PixelUi.INK)
-		_star_row.draw_rect(o.grow(-4), Color("#f5a623") if k < pips else Color("#efe2c8"))
+		_draw_pip(_star_row, o.position, k < pips, Color("#f5a623"))
 
 
 func _item_count_text(item: String) -> String:
@@ -3081,6 +3129,8 @@ func _combo_pop(text: String) -> void:
 	var ms := l.get_combined_minimum_size()
 	l.size = ms
 	l.position = _info.position + (_info.size - ms) * 0.5
+	if is_endless:  # 不要蓋住分數：跳在右邊
+		l.position.x = _vp.x - ms.x - 24.0
 	l.pivot_offset = ms * 0.5
 	l.scale = Vector2(0.5, 0.5)
 	_info.modulate.a = 0.0

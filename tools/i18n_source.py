@@ -1302,8 +1302,6 @@ T = {
     "再 %d 經驗升到 %d 級": ("%d XP to level %d", "あと %d 経験値でレベル %d", "%d de experiencia para el nivel %d"),
     "點一下領取！": ("Tap to claim!", "タップで受け取る！", "¡Reclamar!"),
     "✓ 已領取": ("✓ Claimed", "✓ 受け取り済み", "✓ Reclamado"),
-    "分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d": ("Score %d  ·  FEVER! %d moves left · points ×2  ·  height %d / %d", "スコア %d　·　フィーバー中！あと %d 手・得点 ×2　·　高さ %d / %d", "Puntos %d  ·  ¡FIEBRE! quedan %d · puntos ×2  ·  altura %d / %d"),
-    "分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d": ("Score %d  ·  wave %d  ·  combo %d  ·  next row in %d  ·  height %d / %d", "スコア %d　·　ウェーブ %d　·　コンボ %d　·　あと%d手で次の列　·　高さ %d / %d", "Puntos %d  ·  oleada %d  ·  combo %d  ·  nueva fila en %d  ·  altura %d / %d"),
     "狂熱時間！%d 步不掉新排、分數 ×2": ("Fever time! No new rows for %d moves, points ×2", "フィーバー！%d 手のあいだ列が落ちない、得点 ×2", "¡Modo fiebre! %d movimientos sin filas nuevas, puntos ×2"),
     "連擊 ×%d！": ("Combo ×%d!", "コンボ ×%d！", "¡Combo ×%d!"),
     "拆掉炸彈 +%d": ("Bomb defused +%d", "爆弾解除 +%d", "Bomba desactivada +%d"),

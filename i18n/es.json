@@ -1257,8 +1257,6 @@
  "再 %d 經驗升到 %d 級": "%d de experiencia para el nivel %d",
  "點一下領取！": "¡Reclamar!",
  "✓ 已領取": "✓ Reclamado",
- "分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d": "Puntos %d  ·  ¡FIEBRE! quedan %d · puntos ×2  ·  altura %d / %d",
- "分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d": "Puntos %d  ·  oleada %d  ·  combo %d  ·  nueva fila en %d  ·  altura %d / %d",
  "狂熱時間！%d 步不掉新排、分數 ×2": "¡Modo fiebre! %d movimientos sin filas nuevas, puntos ×2",
  "連擊 ×%d！": "¡Combo ×%d!",
  "拆掉炸彈 +%d": "Bomba desactivada +%d",
