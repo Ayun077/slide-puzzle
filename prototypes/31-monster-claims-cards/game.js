@@ -1316,8 +1316,12 @@ function exportNewspaperPng() {
     ctx.textAlign = 'center';
     ctx.font = '900 20px "Noto Serif TC", serif';
     ctx.fillText('年度考績', 0, -14);
+    // 外語的考績比較長：整句印出來，放不下就縮小字
+    const gradeTxt = gradeShort();
     ctx.font = '900 44px "Noto Serif TC", serif';
-    ctx.fillText((state.grade || '').slice(0, 4), 0, 34);
+    const gradePx = Math.min(44, Math.floor(44 * 180 / ctx.measureText(gradeTxt).width));
+    ctx.font = `900 ${gradePx}px "Noto Serif TC", serif`;
+    ctx.fillText(gradeTxt, 0, 18 + Math.round(gradePx * .36));
     ctx.restore();
 
     // 底部遊戲署名
@@ -3775,6 +3779,8 @@ function grade(kind, stars) {
   return T(['丙', '乙', '甲', '特優'][stars]);
 }
 
+// 印在格子和分享圖上的考績：去掉「（被開除）」那段
+const gradeShort = () => (state.grade || '').replace(/\s*[（(].*$/, '');
 // 沒被開除、但城或公司沒了的結局：不蓋「合格」
 const BAD_ENDS = new Set(['loan', 'broke', 'flee']);
 function ending(kind, sub) {
@@ -3822,7 +3828,7 @@ function ending(kind, sub) {
   $('endTiles').innerHTML = (fired
     ? tile(T('撐到'), `${T('第 {0} 週', state.week)}<br>${DAY_NAMES[Math.min(state.day, 4)]}`)
     : tile(T('結餘'), `${g}G`))
-    + tile(T('考績'), state.grade.replace(/\s*[（(].*$/, ''), fired ? 'bad' : 'good')
+    + tile(T('考績'), gradeShort(), fired ? 'bad' : 'good')
     + tile(T('年終獎金'), `+${officeNote.cash}`);
   const chap = storyNext();
   // 打開只看結果、一句後續、來找你的那位；成績和解鎖收進「詳細成績」，有解鎖就在標題寫幾件
