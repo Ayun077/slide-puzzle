@@ -4501,6 +4501,10 @@ html[data-lang] .event-deal b.long { font-size: 24px; line-height: 1.4; }
 html[data-lang]:not([data-lang^="zh"]) .event-deal b.long { font-size: 21px; line-height: 1.6; }
 #eventCost em { background: #3d3430; }
 #eventCost b { color: #3d3430; }
+/* 靠運氣的事件：字條上先演一段再給結果 */
+.event-act { display: none; width: 260px; height: 130px; margin: 10px auto 0; }
+.acted .event-act { display: block; }
+.acting .event-deal, .acting .event-tags { visibility: hidden; }
 /* 按下去之後的結果：只剩一欄、一塊木札 */
 .result .event-deal { grid-template-columns: 1fr; }
 .result #eventCost { display: none; }
