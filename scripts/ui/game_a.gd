@@ -467,6 +467,7 @@ func start() -> void:
 	_lesson = ""
 	_bumped = false
 	_misses = 0
+	_tray_known = false
 	_flights = 0
 	_land_seq = 0
 	_land_done = 0
@@ -640,6 +641,7 @@ func _teach_item(force := "") -> void:
 
 var _lesson := ""  # 正在看哪一樣道具的示範
 var _bumped := false  # 剛撞到、扣了愛心，還沒教過撤銷
+var _tray_known := false  # 這一局已經消除過一次（無限模式的托盤規則寫到這時為止）
 var _misses := 0      # 連續撞到幾次（中間沒有滑出任何一塊）
 const IDLE := 10.0    # 停幾秒算卡住
 
@@ -1870,6 +1872,7 @@ func _anim_exit(res: Dictionary, keep_busy := false) -> void:
 		if run != _run:
 			return
 		_flash_slots = []
+		_tray_known = true
 		_shown_buffer = (res["buffer_after"] as Array).duplicate() if res.has("buffer_after") else board.buffer.duplicate()
 		_buffer_ctrl.queue_redraw()
 	elif board.state == ABoard.State.PLAYING and board.buffer.size() == board.capacity - 1:

@@ -35,11 +35,14 @@ func _ready() -> void:
 	st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask", "tip_combo"])
 	for lv in range(1, 4):
 		st.mark_cleared("a", lv, 3)
+	await _all()
+	print("shot ", "全部過" if _bad == 0 else "有 %d 項沒過" % _bad)
+	get_tree().quit()
+
+func _all() -> void:
 	for e: Array in [[2, "hint"], [3, ""], [4, "undo"], [6, "slot"]]:
 		await _play(int(e[0]), String(e[1]))
 	await _extra()
-	print("shot ", "全部過" if _bad == 0 else "有 %d 項沒過" % _bad)
-	get_tree().quit()
 
 func _play(lv: int, key: String) -> void:
 	var g: Node = await _open(lv)
