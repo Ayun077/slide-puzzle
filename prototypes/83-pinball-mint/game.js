@@ -19397,6 +19397,92 @@
     paint(0);
     requestAnimationFrame(step);
   }
+  // 事件動到盤面零件：字條關掉後先看盤面 1 秒，壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
+  let pegShow = null; // { list: [{ p, was, lv, kind, at }], t, last, end }
+  const PEG_SHOW_MS = 1000;
+  const pegLooks = () => new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }]));
+  function playPegShow(before, done) {
+    const list = [];
+    run.pegs.forEach(p => {
+      const o = before.get(p), lv = p.level || 1;
+      if (!o || (o.type === p.type && o.lv === lv)) return;
+      const had = o.type !== 'empty' && o.type !== 'pin', has = isModPeg(p);
+      if (had || has) list.push({ p, was: o.type, lv: o.lv, kind: !has ? 'gone' : !had ? 'new' : lv > o.lv ? 'up' : 'down', at: 0.32 });
+    });
+    if (!list.length || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
+    const melt = list.some(d => d.kind === 'gone');
+    list.forEach((d, i) => { if (d.kind === 'up' && melt) d.at = 0.55; if (d.kind === 'new') d.at = 0.36 + i * 0.16; });
+    const cover = document.createElement('div'); // 蓋住整個畫面：這一秒按什麼都只是跳過，不會誤射或誤按
+    cover.className = 'peg-show-cover';
+    let timer = 0;
+    const end = () => {
+      if (!pegShow || pegShow.end !== end) return;
+      pegShow = null;
+      clearTimeout(timer);
+      cover.remove();
+      if (run) done();
+    };
+    pegShow = { list, t: 0, last: performance.now(), end };
+    const watch = () => { if (performance.now() - pegShow.last > 1500) end(); else timer = setTimeout(watch, 500); }; // 畫面停了（切到背景）也要能往下走
+    timer = setTimeout(watch, 500);
+    cover.addEventListener('click', end);
+    document.body.appendChild(cover);
+  }
+  function drawPegShow(c) {
+    // 照畫出來的影格走，一格最多算 50ms：手機卡一下也不會整段跳掉
+    const now = performance.now(), from = pegShow.t, t = pegShow.t = Math.min(1, from + Math.min(50, now - pegShow.last) / PEG_SHOW_MS), clamp = x => Math.max(0, Math.min(1, x));
+    pegShow.last = now;
+    if (pegShow.list.some(d => d.kind !== 'up' && from < d.at && t >= d.at)) sfxWoodThud();
+    if (t >= 1) setTimeout(pegShow.end, 0);
+    c.save();
+    tracePlayfieldArch(c); c.clip();
+    c.fillStyle = `rgba(20, 13, 10, ${0.72 * clamp(t / 0.1)})`;
+    c.fillRect(0, 0, W, H);
+    c.restore();
+    const part = (d, type, lv, y, sx, sy, a) => { // 比盤面上大一點，小螢幕才看得清楚
+      c.save(); c.globalAlpha = a; c.translate(d.p.x, y); c.scale(sx, sy);
+      drawShowaPeg(c, type, 0, 0, d.p.r, run.theme, 0, d.p.spin, false, lv, d.p.dir || 1);
+      c.restore();
+    };
+    const star = (x, y, r, a) => {
+      c.save(); c.globalAlpha = a; c.beginPath();
+      for (let i = 0; i < 10; i++) { const g = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(g) * q, y + Math.sin(g) * q); }
+      c.closePath(); c.fillStyle = '#fde047'; c.strokeStyle = '#211a1e'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(); c.fill(); c.restore();
+    };
+    const gone = pegShow.list.find(d => d.kind === 'gone');
+    pegShow.list.forEach(d => {
+      const { p, at } = d, lv = p.level || 1, k = t - at, big = 1.6, pop = k > 0 ? 0.5 * clamp(1 - k / 0.16) : 0;
+      if (d.kind === 'gone') { // 化掉：壓扁、滴下去，剩一個空孔
+        const m = clamp(t / 0.5);
+        drawShowaPeg(c, p.type, p.x, p.y, p.r, run.theme, 0, 0, false, 1);
+        if (m < 1) part(d, d.was, d.lv, p.y + m * m * 16, big * (1 + m * 0.5), big * (1 - m * 0.85), 1 - m * m);
+        return;
+      }
+      if (d.kind === 'new') { // 從上面掉進孔裡，彈一下
+        const f = clamp(t / at), y = p.y - (1 - f * f) * 150 - (k > 0 ? Math.sin(clamp(k / 0.18) * Math.PI) * 10 : 0);
+        if (k < 0) drawShowaPeg(c, 'empty', p.x, p.y, p.r, run.theme);
+        part(d, p.type, lv, y, big, big, clamp(t / 0.12));
+        return;
+      }
+      const flip = k >= 0, shake = d.kind === 'down' && k > 0 ? Math.sin(k * 90) * 5 * clamp(1 - k / 0.2) : 0;
+      const n = Math.max(d.lv, lv), R = 13, y = p.y - p.r * big - 24;
+      c.save(); c.translate(shake, 0);
+      part(d, p.type, flip ? lv : d.lv, p.y, big + (d.kind === 'up' ? pop : 0), big + (d.kind === 'up' ? pop : 0), 1);
+      c.restore();
+      for (let i = 0; i < n; i++) {
+        const x = Math.max(R * 3 + 8, Math.min(CHUTE_X - R * 3 - 8, p.x)) + (i - (n - 1) / 2) * R * 2.2, extra = i >= Math.min(d.lv, lv);
+        if (!extra) star(x, y, R, 1);
+        else if (d.kind === 'up') { const e = clamp((k - (i - d.lv) * 0.07) / 0.12); if (e > 0) star(x, y, R * (2.4 - 1.4 * e), e); } // 蓋上來
+        else { const f = clamp(k / 0.45); star(x + f * 14, y - Math.sin(f * Math.PI * 0.6) * 12 + f * f * 90, R, 1 - f * f); } // 掉下去
+      }
+    });
+    const up = gone && pegShow.list.find(d => d.kind === 'up');
+    if (up && t > 0.3 && t < 0.57) for (let i = 0; i < 3; i++) { // 熔掉的那團飛到升星的那個上面
+      const f = clamp((t - 0.3 - i * 0.03) / 0.2), x = gone.p.x + (up.p.x - gone.p.x) * f, y = gone.p.y + (up.p.y - gone.p.y) * f - Math.sin(f * Math.PI) * 60;
+      c.beginPath(); c.arc(x, y, 9 - i * 2, 0, 7); c.fillStyle = '#f08a2c'; c.strokeStyle = '#211a1e'; c.lineWidth = 2; c.stroke(); c.fill();
+    }
+  }
+
   function openParlorEvent(onDone) {
     const cut = rate => `−$${Math.round(run.cash * rate).toLocaleString()}`;
     const modPeg = p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank';
@@ -19709,7 +19795,7 @@
     eventAcceptBtn.textContent = ev.accept;
     eventDeclineBtn.textContent = L('不用了', 'やめておく', 'No thanks');
     eventAcceptBtn.onclick = () => {
-      const full = new Set(run.pegs.filter(p => p.level === 3));
+      const full = new Set(run.pegs.filter(p => p.level === 3)), before = pegLooks();
       const res = ev.apply();
       dayTick('events');
       const grown = run.pegs.find(p => modPeg(p) && p.level === 3 && !full.has(p)); // 事件升到 ★3 的也要能選甲乙
@@ -19720,8 +19806,10 @@
       updatePlayHUD();
       const close = () => {
         eventModal.classList.add('hidden');
-        onDone();
-        if (grown && playOn('branch') && BRANCHES[grown.type]) setTimeout(() => openBranchPick(grown), 120);
+        playPegShow(before, () => {
+          onDone();
+          if (grown && playOn('branch') && BRANCHES[grown.type]) setTimeout(() => openBranchPick(grown), 120);
+        });
       };
       if (!res) { close(); return; }
       // 抽到什麼、賭贏還是賭輸：留在同一張字條上，看完再去挑零件
@@ -22345,6 +22433,7 @@
     const showHoles = hasStock && !run.wrenchMode && run.selectedPeg !== 'plank' && !run.balls.some(b => b.inPlay); // 珠子在跑的時候不閃，免得干擾看珠
     const sealNow = !run.vs && !run.balls.length ? sectNow() : '';
     run.pegs.forEach(p => {
+      if (pegShow && pegShow.list.some(d => d.p === p)) return; // 正在演，由 drawPegShow 畫
       if (p.pulled) {
         ctx.fillStyle = 'rgba(36, 25, 18, 0.45)';
         ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
@@ -22815,6 +22904,7 @@
 
     drawCoachOverlay(ctx);
 
+    if (pegShow) drawPegShow(ctx);
     ctx.restore();
   }
 
@@ -22893,6 +22983,7 @@
   });
   function soloPaused() {
     if (!run || run.vs) return false;
+    if (pegShow) return true;
     return PAUSE_MODALS.some(id => { const el = document.getElementById(id); return el && (el.classList.contains('modal') || el.classList.contains('tour-overlay')) && !el.classList.contains('hidden'); });
   }
   let last = performance.now();
@@ -24069,6 +24160,7 @@
       if (tourOverlay && !tourOverlay.classList.contains('hidden')) { closeSpotlightTour(true); return; }
       if (storyScene && !storyScene.classList.contains('hidden')) { closeStory(true); return; }
       if (closeTopModal()) return;
+      if (pegShow) { pegShow.end(); return; }
       if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
       if (gameView && !gameView.classList.contains('hidden')) {
         if (backToHubBtn) backToHubBtn.click();
