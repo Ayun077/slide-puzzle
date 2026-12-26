@@ -1,5 +1,5 @@
 extends Node
-## 滿版營地各空間：真的用滑鼠點每樣道具、買、擺放、換主題、採收、營火之夜（--tool=rooms_tap --rooms --pixel --out=<資料夾>）
+## 滿版營地各空間：真的用滑鼠點每樣道具、買、擺放、換主題、採收、營火之夜（--tool=rooms_tap --pixel --out=<資料夾>）
 class NightPages extends "res://scripts/ui/forest_pages.gd":
 	var started := 0
 	func night_label() -> String:
@@ -54,6 +54,9 @@ func _press(text: String) -> bool:
 	await _click(b.get_global_rect().get_center())
 	await _wait(0.4)
 	return true
+
+func _all_nodes() -> int:
+	return sv.find_children("*", "", true, false).size()
 
 func _ware(id: String) -> Button:
 	for b: Button in m.find_children("*", "Button", true, false):
@@ -179,6 +182,16 @@ func _ready() -> void:
 	_ok("營火之夜木牌", np.started == 1)
 	await _click(m._room.fire_at())
 	_ok("點營火開始", np.started == 2)
+	# 音樂盒
+	st.data["cabin"].append("musicbox")
+	m.show_cabin("in")
+	await _wait(0.4)
+	var kids := _all_nodes()
+	await _click(m._room.musicbox_rect().get_center())
+	await _wait(0.4)
+	_shot("music")
+	_ok("點音樂盒開唱片", _all_nodes() > kids + 5)
+	await _press("關閉")
 	# 錢不夠
 	st.data["gold"] = 10
 	m.show_cabin("in")

@@ -524,7 +524,7 @@ func show_cabin(area: String = "") -> void:
 	if not _cabin_edit:  # 擺放家具時要拖曳，不放導覽列
 		_show_tabs("cabin" if _cabin_area == "in" else "camp")
 	_content.add_theme_constant_override("separation", 12)
-	var full: bool = CampRooms.on()  # 滿版場景（比較用）
+	var full: bool = CampRooms.on()  # 滿版場景（2026-12-26 定案）；下面是非像素風的舊版
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(show_main)

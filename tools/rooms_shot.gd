@@ -1,5 +1,5 @@
 extends Node
-## 滿版營地各空間的截圖：--tool=rooms_shot --rooms --pixel --out=<資料夾> --only=out,in… --lang=zh
+## 滿版營地各空間的截圖：--tool=rooms_shot --pixel --out=<資料夾> --only=out,in… --lang=zh
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 
 func _arg(k: String, d: String) -> String:

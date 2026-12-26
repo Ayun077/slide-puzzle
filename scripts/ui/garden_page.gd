@@ -34,7 +34,7 @@ func show() -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
 	var CampRooms = load("res://scripts/ui/camp_rooms.gd")
-	var full: bool = CampRooms.on()  # 滿版場景（比較用）
+	var full: bool = CampRooms.on()  # 滿版場景（2026-12-26 定案）
 	if full:
 		top.free()
 	else:

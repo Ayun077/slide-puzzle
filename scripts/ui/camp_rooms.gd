@@ -1,5 +1,5 @@
 extends "res://scripts/ui/home_ground.gd"
-## 營地、小木屋滿版場景（2026-12-26 開發者：「主頁改了，但營地跟小木屋呢？」）。比較用，還沒定案：--rooms 才會開。
+## 營地、小木屋滿版場景（2026-12-26 開發者：「主頁改了，但營地跟小木屋呢？」）。2026-12-26 定案，像素風一律用這版。
 ## 上面是場景、下面是同一片地面（地板）：一排道具是動作，木架上是還沒買的家具。
 
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
@@ -24,7 +24,7 @@ static var _rack_at := {}       # 木架捲到哪裡
 
 
 static func on() -> bool:
-	return "--rooms" in OS.get_cmdline_user_args() and PixelUi.on()
+	return PixelUi.on()
 
 
 func open(area: String, room: Control) -> void:
@@ -143,7 +143,8 @@ func _top(root: Control) -> void:
 	var light := _dark or _light()
 	var ink := Color("#fff8e8") if light else INK
 	var edge := Color("#3a2414") if light else Color("#fff8e8")
-	var y := 44.0
+	var top: float = Ui.safe_insets(m).x  # 瀏海
+	var y := 44.0 + top
 	var rows := [["coin", Scoring.comma(SaveData.store.gold())]]
 	if _area == "out":
 		var nx := CampGrowth.next_landmark(SaveData.store.data["cleared"]["a"])
@@ -166,7 +167,7 @@ func _top(root: Control) -> void:
 	if _edit:
 		return
 	var ask := Ui.button("？", Vector2(76, 76))
-	ask.position = Vector2(m.size.x - 116, 36)
+	ask.position = Vector2(m.size.x - 116, 36 + top)
 	ask.pressed.connect(m._garden_page._rules if _area == "garden" else m._camp_rules)
 	root.add_child(ask)
 
