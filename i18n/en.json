@@ -2156,5 +2156,14 @@
  "獲得 %d 張貼紙！": "You got %d stickers!",
  "成績": "Score",
  "連擊 ×%d 就有三顆星": "Combo ×%d earns the third star",
- "沒有方塊動得了，撤銷幾步吧。": "No block can move. Undo a few steps."
+ "沒有方塊動得了，撤銷幾步吧。": "No block can move. Undo a few steps.",
+ "去別處": "Go to",
+ "換主題": "Theme",
+ "祭典": "Festival",
+ "探險": "Explore",
+ "主線": "Story",
+ "先選木架上的家具，再到上面拖動": "Pick from the shelf, then drag it above",
+ "用手指拖到想放的地方": "Drag it where you like",
+ "金幣夠買第一件家具囉！從木架上挑一件吧": "You can afford your first furniture! Pick one from the shelf",
+ "小池塘擺好了！點池塘就能釣魚（每天 5 次）": "The pond is ready! Tap it to fish (5 times a day)"
 }

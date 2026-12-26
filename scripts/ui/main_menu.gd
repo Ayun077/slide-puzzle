@@ -510,7 +510,7 @@ func show_cabin(area: String = "") -> void:
 	if Badges.cabin_first_buy(SaveData.store):
 		SaveData.store.data["seen_intro"].append("first_furniture_tip")
 		SaveData.save_data()
-		Ui.toast(self, tr("金幣夠買第一件家具囉！往下滑挑一件擺進營地吧"), 3.0)
+		Ui.toast(self, tr("金幣夠買第一件家具囉！從木架上挑一件吧" if CampRooms.on() else "金幣夠買第一件家具囉！往下滑挑一件擺進營地吧"), 3.0)
 	var keep_scroll := area != "" and area == _cabin_area
 	if area != "" and area != _cabin_area:
 		_cabin_edit = false  # 換空間就離開擺放模式
@@ -524,7 +524,7 @@ func show_cabin(area: String = "") -> void:
 	if not _cabin_edit:  # 擺放家具時要拖曳，不放導覽列
 		_show_tabs("cabin" if _cabin_area == "in" else "camp")
 	_content.add_theme_constant_override("separation", 12)
-	var full: bool = CampRooms.on() and not _cabin_edit and _cabin_area in ["in", "out"]  # 滿版場景（比較用）
+	var full: bool = CampRooms.on()  # 滿版場景（比較用）
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(show_main)
@@ -764,7 +764,12 @@ func _on_wonder(id: String) -> void:
 
 func _on_camp_tap(what: String) -> void:
 	if what.begins_with("harvest:"):
-		_harvest([int(what.substr(8))])
+		if CampRooms.on():  # 新版沒有「採收」按鈕：點任何一個泡泡，熟的一次收完
+			_harvest_all()
+		else:
+			_harvest([int(what.substr(8))])
+	elif what == "campfire" and CampRooms.on() and forest.night_label() != "":
+		forest.start_night()
 	elif what == "pond":
 		forest.start_fishing()
 	elif what in ["campfire", "mailbox"]:
@@ -972,7 +977,7 @@ func _buy(it: Dictionary) -> void:
 		show_cabin(_cabin_area)
 		if String(it["id"]) == "pond":
 			# 2026-11-23 開發者問買了池塘要怎麼釣魚：直接提示
-			Ui.toast(self, tr("小池塘擺好了！在「營地」按下方的「釣魚」就能釣魚（每天 5 次）"), 3.5)
+			Ui.toast(self, tr("小池塘擺好了！點池塘就能釣魚（每天 5 次）" if CampRooms.on() else "小池塘擺好了！在「營地」按下方的「釣魚」就能釣魚（每天 5 次）"), 3.5)
 		elif String(it.get("area", "in")) == "out":
 			Ui.toast(self, tr("「%s」擺進營地了！") % tr(String(it["name"])))
 		else:

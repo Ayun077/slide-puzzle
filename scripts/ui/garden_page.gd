@@ -33,9 +33,14 @@ func show() -> void:
 	var t := Ui.label(m.tr("菜圃"), 34)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
-	m._content.add_child(top)
-	m.add_ask(_rules)
-	m._area_tabs()
+	var CampRooms = load("res://scripts/ui/camp_rooms.gd")
+	var full: bool = CampRooms.on()  # 滿版場景（比較用）
+	if full:
+		top.free()
+	else:
+		m._content.add_child(top)
+		m.add_ask(_rules)
+		m._area_tabs()
 	var st = SaveData.store
 	view = GardenView.new()
 	view.custom_minimum_size = Vector2(0, 432)
@@ -43,6 +48,17 @@ func show() -> void:
 	view.look = ForestPages.my_look()
 	view.plots = Garden.plots(st)
 	view.plot_tapped.connect(_tap)
+	if full:
+		_seeds = HBoxContainer.new()
+		_seeds.add_theme_constant_override("separation", 8)
+		for i in Garden.CROPS.size():
+			if Garden.unlocked(st, Garden.CROPS[i]):
+				_shelf = i / Garden.PER_REGION
+		CampRooms.new(m).open_garden(view, _seeds, [["board", Ui.short("今日委託"), m.forest.show_request, false], ["go", m.tr("去過關"), _next_level, false]])
+		_play_grown()
+		refresh()
+		m.help_once.call_deferred("garden")
+		return
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
 	fs.set_content_margin_all(8)

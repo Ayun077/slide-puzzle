@@ -1492,6 +1492,11 @@ func camp_hit(pos: Vector2) -> String:
 	return ""
 
 
+## 營火的中心；沒擺營火回傳 (-1, -1)
+func fire_at() -> Vector2:
+	return Vector2(size.x * 0.56, size.y * 0.83) + _off("campfire") * size if _has("campfire") else Vector2(-1, -1)
+
+
 ## 屋外的小木屋（含屋頂）在畫面上的範圍：跟 pixel_outdoor.gd 的 _house 對齊（x0、牆寬 44、牆高 20、屋頂 13 格）
 func house_rect() -> Rect2:
 	var px := _px_unit()
