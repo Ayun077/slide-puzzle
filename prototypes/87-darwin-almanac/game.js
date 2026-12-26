@@ -19,7 +19,8 @@ const state = {
   tags: [],
   history: [], // [{ nodeId, tags: [...] }]
   modalCaseId: null, // 牌冊裡點開的那張牌
-  almanacSuit: "major",
+  almanacSuit: null, // 牌冊翻到哪一頁；第一次打開才決定
+  freshCard: null, // 剛收到、還沒在牌冊看過的那一案
   drawnCaseIds: [],
   desk: "reading", // 中文正在玩哪邊：reading＝解牌（主線）、home＝每日解題
   selectedDrawCaseId: null,
@@ -752,8 +753,19 @@ function almanacCell(card, label, big) {
   return `<button type="button" class="cell ${got ? "is-got" : ""} ${solved ? "is-solved" : ""} ${faces && faces.reversed ? "is-reversed" : ""}" data-id="${id}" aria-label="${I18N.getTarotName(card)}${got ? "・" + I18N.t("cardGot") : ""}"><span class="cell-art">${art}</span>${I18N.getLang() === "zh" && Reading.sealed(id) ? `<i class="cell-seal" aria-label="解對過">解</i>` : ""}<span class="cell-name">${label}</span></button>`;
 }
 
+// 第一次打開：翻到最後收到的那一組，沒收過牌就從大阿爾克那開始
+const suitOf = (caseId) => TAROT_DECK.find((c) => c.caseId === caseId)?.suit;
+function lastSuit() {
+  const last = [...state.unlocked].pop();
+  return suitOf(last ? ENDINGS[last]?.caseId : [...state.uprights].pop()) || "major";
+}
+
 function renderAlmanacBook() {
   updateTopBadge();
+  // 剛收到的牌：直接翻到那一頁，用紅筆圈一次
+  const fresh = state.freshCard;
+  state.freshCard = null;
+  state.almanacSuit = (fresh && suitOf(fresh)) || state.almanacSuit || lastSuit();
   const zh = I18N.getLang() === "zh";
   if (!zh && state.almanacSuit === "numbers") state.almanacSuit = "major"; // 數字頁只有中文
   const suit = state.almanacSuit;
@@ -788,6 +800,8 @@ function renderAlmanacBook() {
   });
   if (isNumbers) Lore.bindNumbers();
   else Lore.paintJourney();
+  const cell = fresh && dom.caseList.querySelector(`.cell[data-id="${fresh}"]`);
+  if (cell) Run.circle(cell);
 
   switchView("almanac");
 }
@@ -1213,6 +1227,7 @@ function showNineEnding(fresh = false) {
     saveProgress();
     updateTopBadge();
   }
+  if (isNew || newUpright) state.freshCard = caseId;
   state.currentEndingId = won ? realId : null;
 
   const legend = won && real.category === "legend";
@@ -1668,6 +1683,7 @@ function bindEvents() {
     state.heldBack = [];
     state.nineBest = {};
     state.uprights.clear();
+    state.freshCard = null;
     Run.wipe();
     Reading.wipe();
     state.drawnCaseIds = [];
