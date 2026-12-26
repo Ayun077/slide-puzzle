@@ -19397,19 +19397,50 @@
     paint(0);
     requestAnimationFrame(step);
   }
-  // 事件動到盤面零件：字條關掉後先看盤面 1 秒，壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
-  let pegShow = null; // { list: [{ p, was, lv, kind, at }], t, last, end }
+  // 事件動到盤面的零件、袋子、花瓣：字條關掉後先看盤面 1 秒，壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
+  let pegShow = null; // { list: [{ p, was, lv, kind, at }], slots, petals, layers, t, last, end }
   const PEG_SHOW_MS = 1000;
-  const pegLooks = () => new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }]));
+  let slotSeen = []; // 五個袋子上一格畫的樣子
+  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0 });
+  const PETAL_SHUT = 0.12, petalAngle = () => 0.55 + (upNow().tulipBoost || 0) * 0.08;
+  function drawPetals(c, angle, open, size) {
+    [-1, 1].forEach(dir => {
+      c.save();
+      c.translate(22 + 0.5 * (CHUTE_X - 22) + dir * 24, H - 86);
+      c.rotate(dir * angle);
+      c.scale(size, size);
+      c.fillStyle = open ? '#fde047' : '#a82b24';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(0, 0); c.lineTo(dir * 12, -32); c.lineTo(0, -24); c.closePath();
+      c.fill(); c.stroke();
+      c.restore();
+    });
+  }
+  function drawFeverSign(c, n) {
+    c.fillStyle = 'rgba(168, 43, 36, 0.92)';
+    c.strokeStyle = '#fde047';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.roundRect(CHUTE_X / 2 - 58, 30, 116, 20, 5);
+    c.fill(); c.stroke();
+    c.fillStyle = '#fde047';
+    c.font = '900 10.5px "Noto Serif TC", serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(`FEVER · ${L('花瓣全開','花弁開放','TULIP')} x${n}`, CHUTE_X / 2, 40.5);
+  }
   function playPegShow(before, done) {
     const list = [];
     run.pegs.forEach(p => {
-      const o = before.get(p), lv = p.level || 1;
+      const o = before.pegs.get(p), lv = p.level || 1;
       if (!o || (o.type === p.type && o.lv === lv)) return;
       const had = o.type !== 'empty' && o.type !== 'pin', has = isModPeg(p);
       if (had || has) list.push({ p, was: o.type, lv: o.lv, kind: !has ? 'gone' : !had ? 'new' : lv > o.lv ? 'up' : 'down', at: 0.32 });
     });
-    if (!list.length || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
+    const open = run.tulipOpen || 0, petals = open > 0 && before.tulip <= 0, layers = !petals && open > before.tulip; // 花瓣本來就開著：倍率不變，只有上面那塊牌子的數字變
+    const slots = before.slots.length && (petals || (run.eventSlotBonus || 0) !== before.bonus) ? before.slots : null;
+    if (!(list.length || slots || petals || layers) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
     const melt = list.some(d => d.kind === 'gone');
     list.forEach((d, i) => { if (d.kind === 'up' && melt) d.at = 0.55; if (d.kind === 'new') d.at = 0.36 + i * 0.16; });
     const cover = document.createElement('div'); // 蓋住整個畫面：這一秒按什麼都只是跳過，不會誤射或誤按
@@ -19422,7 +19453,7 @@
       cover.remove();
       if (run) done();
     };
-    pegShow = { list, t: 0, last: performance.now(), end };
+    pegShow = { list, slots, petals, layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
     const watch = () => { if (performance.now() - pegShow.last > 1500) end(); else timer = setTimeout(watch, 500); }; // 畫面停了（切到背景）也要能往下走
     timer = setTimeout(watch, 500);
     cover.addEventListener('click', end);
@@ -19433,6 +19464,8 @@
     const now = performance.now(), from = pegShow.t, t = pegShow.t = Math.min(1, from + Math.min(50, now - pegShow.last) / PEG_SHOW_MS), clamp = x => Math.max(0, Math.min(1, x));
     pegShow.last = now;
     if (pegShow.list.some(d => d.kind !== 'up' && from < d.at && t >= d.at)) sfxWoodThud();
+    const slotAt = i => pegShow.petals ? 0.42 : 0.2 + i * 0.06, changed = pegShow.slots ? slotSeen.map((n, i) => pegShow.slots[i].total !== n.total) : [];
+    if (changed.some((on, i) => on && from < slotAt(i) && t >= slotAt(i)) || (pegShow.layers && from < 0.35 && t >= 0.35)) sfxGearTick();
     if (t >= 1) setTimeout(pegShow.end, 0);
     c.save();
     tracePlayfieldArch(c); c.clip();
@@ -19449,6 +19482,30 @@
       for (let i = 0; i < 10; i++) { const g = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(g) * q, y + Math.sin(g) * q); }
       c.closePath(); c.fillStyle = '#fde047'; c.strokeStyle = '#211a1e'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(); c.fill(); c.restore();
     };
+    const slotW = (CHUTE_X - 22) / 5;
+    changed.forEach((on, i) => { // 像翻牌一樣，舊倍率翻下去、新倍率翻上來
+      if (!on) return;
+      const k = (t - slotAt(i)) / 0.2, now2 = k >= 0.5, o = now2 ? slotSeen[i] : pegShow.slots[i], pop = k > 0.5 ? 0.22 * clamp(1 - (k - 0.5) / 0.9) : 0;
+      c.save();
+      c.translate(22 + (i + 0.5) * slotW, H - 44);
+      c.scale(1.1 + pop, (1.25 + pop) * Math.max(0.06, k > 0 && k < 1 ? Math.abs(Math.cos(k * Math.PI)) : 1));
+      c.fillStyle = now2 ? '#fde047' : o.zero ? '#160e0a' : o.jack ? '#a82b24' : '#26140b';
+      c.strokeStyle = INK; c.lineWidth = 2.5;
+      c.fillRect(-slotW / 2 + 12, -18, slotW - 24, 36); c.strokeRect(-slotW / 2 + 12, -18, slotW - 24, 36);
+      c.fillStyle = now2 ? INK : '#f3e6cb';
+      c.font = '900 25px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(`x${o.total}`, 0, 1);
+      c.restore();
+    });
+    if (pegShow.petals) { // 花瓣從闔著彈開
+      const f = clamp((t - 0.14) / 0.28), swing = f >= 1 ? 1 : 1 - Math.cos(f * Math.PI * 2.5) * (1 - f);
+      drawPetals(c, PETAL_SHUT + (petalAngle() - PETAL_SHUT) * (f > 0 ? swing : 0), f > 0.2, 1.7);
+    }
+    if (pegShow.layers) { // 上面「花瓣全開」的牌子放大，數字換新
+      const k = t - 0.35, z = 1.5 + (k > 0 ? 0.5 * clamp(1 - k / 0.2) : 0);
+      c.save(); c.translate(CHUTE_X / 2, 48); c.scale(z, z); c.translate(-CHUTE_X / 2, -40);
+      drawFeverSign(c, k >= 0 ? run.tulipOpen : pegShow.layers); c.restore();
+    }
     const gone = pegShow.list.find(d => d.kind === 'gone');
     pegShow.list.forEach(d => {
       const { p, at } = d, lv = p.level || 1, k = t - at, big = 1.6, pop = k > 0 ? 0.5 * clamp(1 - k / 0.16) : 0;
@@ -19795,7 +19852,7 @@
     eventAcceptBtn.textContent = ev.accept;
     eventDeclineBtn.textContent = L('不用了', 'やめておく', 'No thanks');
     eventAcceptBtn.onclick = () => {
-      const full = new Set(run.pegs.filter(p => p.level === 3)), before = pegLooks();
+      const full = new Set(run.pegs.filter(p => p.level === 3)), before = boardLooks();
       const res = ev.apply();
       dayTick('events');
       const grown = run.pegs.find(p => modPeg(p) && p.level === 3 && !full.has(p)); // 事件升到 ★3 的也要能選甲乙
@@ -22564,25 +22621,14 @@
         totalM += vsEv('center', 0);
       }
       const isJackpot = mult >= 5;
+      slotSeen[idx] = { total: totalM - (isNeonSpot ? 3 : 0), zero: baseSlot === 0, jack: isJackpot }; // 霓虹燈會一直換格，不算袋子變了
       const px = 22 + idx * slotW + 12;
       const py = H - 62;
       const pw = slotW - 24;
       const ph = 36;
 
       if (isCenter) {
-        const openAngle = run.tulipOpen > 0 ? (0.55 + (upNow().tulipBoost || 0) * 0.08) : 0.12;
-        [-1, 1].forEach(dir => {
-          ctx.save();
-          ctx.translate(22 + 2.5 * slotW + dir * 24, H - 86);
-          ctx.rotate(dir * openAngle);
-          ctx.fillStyle = run.tulipOpen > 0 ? '#fde047' : '#a82b24';
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(0, 0); ctx.lineTo(dir * 12, -32); ctx.lineTo(0, -24); ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.restore();
-        });
+        if (!(pegShow && pegShow.petals)) drawPetals(ctx, run.tulipOpen > 0 ? petalAngle() : PETAL_SHUT, run.tulipOpen > 0, 1);
       }
 
       if ((idx === 0 || idx === 4) && run.edgeSpringsLeft && run.edgeSpringsLeft[idx === 0 ? 0 : 1] > 0) {
@@ -22881,16 +22927,7 @@
       ctx.lineWidth = 8;
       tracePlayfieldArch(ctx);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(168, 43, 36, 0.92)';
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(CHUTE_X / 2 - 58, 30, 116, 20, 5);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fde047';
-      ctx.font = '900 10.5px "Noto Serif TC", serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(`FEVER · ${L('花瓣全開','花弁開放','TULIP')} x${run.tulipOpen}`, CHUTE_X / 2, 40.5);
+      drawFeverSign(ctx, run.tulipOpen);
       ctx.restore();
     }
     ctx.strokeStyle = '#160d08';
