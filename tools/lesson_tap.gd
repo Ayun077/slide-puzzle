@@ -46,14 +46,14 @@ func _play(lv: int, key: String) -> void:
 	var n := 0
 	if key == "hint":
 		_ok("第 2 關開場不跳教學", g._lesson == "" and g._overlay == null)
-		await _click(g.view.get_global_transform() * g.view._block_rect(int(g.level["solution"][0])).get_center())
-		await _wait(1.0)
-		_ok("  滑出一塊也不跳", g._lesson == "")
-		if "--idle" in OS.get_cmdline_user_args():
+		if "--idle" in OS.get_cmdline_user_args():  # 一塊都沒點就停著，也要教
 			await _wait(7.5)
 			_ok("  停 8 秒還不跳", g._lesson == "")
-			await _wait(3.0)
+			await _wait(3.5)
 		else:
+			await _click(g.view.get_global_transform() * g.view._block_rect(int(g.level["solution"][0])).get_center())
+			await _wait(1.0)
+			_ok("  滑出一塊也不跳", g._lesson == "")
 			await _bump(g)
 			_ok("  撞一次還不跳", g._lesson == "")
 			await _bump(g)
