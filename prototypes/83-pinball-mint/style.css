@@ -1,6 +1,7 @@
 :root {
   --parlor-dark: #1d1410;
   --wall: #29211f;
+  --veil: #1b1513; /* 彈窗背後那一層，白天是深紙色 */
   --wood-hi: #6e3f24;
   --wood-mid: #522d19;
   --wood-lo: #361c0f;
@@ -1195,7 +1196,7 @@ body[data-chapter="9"] {
 .modal-actions { display: flex; flex-direction: column; gap: 7px; }
 
 /* 過波挑一張（2026-12-15 重做）：木招牌＋直式紙札 */
-#draftModal { background: radial-gradient(ellipse at 50% 42%, rgba(74, 34, 18, 0.94), rgba(14, 8, 5, 0.97) 72%); padding: 10px; }
+#draftModal { background: var(--veil); padding: 10px; }
 .draft-tray { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; padding: 22px 6px 10px; text-align: center; scrollbar-width: none; }
 .draft-sign {
   position: relative; display: inline-block; margin: 0 0 18px; padding: 11px 26px 12px;
@@ -3343,7 +3344,7 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .board-rule-banner p { font-size: 14.5px; font-weight: 700; line-height: 1.42; color: #3a2414; }
 
 /* ===== 木招牌＋紙札：結算、新功能、怎麼玩共用（2026-12-15） ===== */
-.show-modal { padding: 10px; background: radial-gradient(ellipse at 50% 42%, rgba(74, 34, 18, 0.94), rgba(14, 8, 5, 0.97) 72%); }
+.show-modal { padding: 10px; background: var(--veil); }
 .feat-modal { z-index: 60; }
 .show-tray { width: 100%; max-width: 350px; max-height: 100%; overflow-x: hidden; overflow-y: auto; padding: 22px 8px 10px; text-align: center; scrollbar-width: none; }
 .show-tray::-webkit-scrollbar { display: none; }
@@ -3357,12 +3358,13 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .show-actions.ads + .show-actions { margin-top: 16px; }
 .show-btn {
   flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 0 10px; font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1.15;
-  color: #fff3dc; background: #b8332a; border: 3px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #f0d078, 0 4px 0 #160e0a; cursor: pointer;
+  color: #29211f; background: #ff7d6a; border: 4px solid #29211f; border-radius: 0; cursor: pointer;
+  clip-path: polygon(0 2px, 18% 0, 41% 2px, 67% 0, 88% 1px, 100% 0, calc(100% - 2px) 37%, 100% 71%, calc(100% - 1px) 100%, 74% calc(100% - 2px), 52% 100%, 27% calc(100% - 1px), 1px 100%, 2px 64%, 0 30%); /* 版畫：四邊是刀刻的，不是直線 */
 }
 .show-btn.hidden { display: none; }
-.show-btn.ghost { color: #2a1a10; background: #e6d3ab; border-color: #2a1a10; box-shadow: 0 4px 0 #160e0a, 0 6px 9px rgba(0, 0, 0, 0.3); }
-.show-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #f0d078, 0 1px 0 #160e0a; }
-.show-btn.ghost:active:not(:disabled) { box-shadow: 0 1px 0 #160e0a; }
+.show-btn.ghost { background: #eae3d0; }
+.show-btn:active:not(:disabled) { transform: translateY(2px); color: #eae3d0; background: #29211f; }
+.show-btn:focus-visible { outline: 2px solid #29211f; outline-offset: -8px; }
 .show-btn:disabled { opacity: 0.5; cursor: default; }
 .show-btn .ui-ico { width: 20px; height: 20px; }
 html[data-lang="en"] .show-btn, html[data-lang="ja"] .show-btn { font-size: 15px; }
@@ -3529,7 +3531,7 @@ html[data-lang="en"] .end-stamp.long { font-size: 15px; }
 /* ===== 商店三頁（2026-12-15）：彈珠盒、齒輪牆、兌換所 ===== */
 .mbox .show-btn, .gwall .show-btn { min-height: 44px; font-size: 16px; white-space: nowrap; }
 .show-btn .cost { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; }
-.show-btn.worn:disabled { opacity: 1; color: #f0d078; background: #29211f; border-color: #8c621d; box-shadow: none; }
+.show-btn.worn:disabled { opacity: 1; color: #f6c453; background: #29211f; }
 .mbox h3, .gwall h3 { margin: 0; font-family: var(--font-display); font-weight: 900; }
 
 /* 彈珠盒 */
@@ -3689,10 +3691,8 @@ html[data-lang="en"] .kx-sign h3 { font-size: 18px; letter-spacing: 0; }
 .ja-play { width: 0; height: 0; margin-left: 3px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
 .ja-stop { width: 11px; height: 11px; background: currentColor; border-radius: 1px; }
 /* 黑膠點唱機：整台是一台直立點唱機。上半拱形玻璃窗裡放唱盤，下半是兩排選曲條，投幣口放金錠 */
-#musicModal.show-modal { background: #1b1513; }
-html[data-skin="day"] #musicModal.show-modal { background: #cfc19c; }
 .juke { position: relative; display: flex; flex-direction: column; padding: 26px 14px 14px; color: #eae3d0; background: #29211f; border: 4px solid #eae3d0; border-radius: 170px 170px 8px 8px; }
-html[data-skin="day"] .juke .draft-sign { outline: 3px solid #29211f; }
+html[data-skin="day"] :is(.show-modal, #draftModal) .draft-sign { outline: 3px solid #29211f; }
 html[data-skin="day"] .juke { color: #29211f; background: #eae3d0; border-color: #29211f; }
 .juke > * { flex: none; }
 .juke .draft-sign { align-self: center; margin: 8px auto 10px; }
@@ -3783,7 +3783,7 @@ html[data-lang="ja"] .pass-stamp.go, html[data-lang="en"] .pass-stamp.go { font-
 .pass-act { margin-top: 11px; }
 .pass-act .show-btn { width: 100%; flex-direction: column; gap: 2px; font-size: 16px; }
 .pass-act .show-btn small { font-size: 12.5px; font-weight: 800; }
-.show-btn.gold { color: #241912; background: #f0d078; border-color: #fff3dc; }
+.show-btn.gold { background: #f6c453; }
 .pass-act .show-btn.gold:disabled { opacity: 1; background: #d8c08a; }
 
 /* ===== 累計好禮：木架上掛一排木札 ===== */
@@ -3822,7 +3822,7 @@ html[data-lang="ja"] .pass-stamp.go, html[data-lang="en"] .pass-stamp.go { font-
 .look-name span { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #f0d078; }
 .look-bar .show-btn { flex: none; min-width: 92px; min-height: 44px; padding: 0 14px; font-size: 16px; white-space: nowrap; }
 .look-bar .show-btn.two { min-width: 46px; padding: 0 9px; }
-.look-bar .show-btn.lit { background: #24508f; }
+.look-bar .show-btn.lit { color: #eae3d0; background: #3d55c2; }
 .show-btn .cost .pu.koban { width: 10px; height: 14px; }
 .look-lock { display: grid; place-items: center; width: 42px; height: 42px; color: #f0d078; border: 2px dashed #8c621d; border-radius: 50%; }
 .look-lock .ui-ico { width: 23px; height: 23px; }
@@ -4018,9 +4018,9 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
 .radio {
   position: relative; padding: 13px 13px 15px; color: var(--rt); border: 4px solid var(--rt); border-radius: 30px 30px 12px 12px; background: var(--rb);
 }
-/* 版畫（2026-12-27）：跟點唱機同一套，--rb 機身、--rt 線和字、--rm 沒開的字、--rg 背景 */
-#settingsModal { --rb: #29211f; --rt: #eae3d0; --rm: #a89f8e; --rg: #1b1513; background: var(--rg); }
-html[data-skin="day"] #settingsModal { --rb: #eae3d0; --rt: #29211f; --rm: #6b6156; --rg: #cfc19c; }
+/* 版畫（2026-12-27）：跟點唱機同一套，--rb 機身、--rt 線和字、--rm 沒開的字 */
+#settingsModal { --rb: #29211f; --rt: #eae3d0; --rm: #a89f8e; }
+html[data-skin="day"] #settingsModal { --rb: #eae3d0; --rt: #29211f; --rm: #6b6156; }
 .radio::before, .radio::after { content: ''; position: absolute; bottom: -13px; width: 34px; height: 9px; background: var(--rt); border-radius: 0 0 5px 5px; }
 .radio::before { left: 30px; }
 .radio::after { right: 30px; }
@@ -5601,13 +5601,16 @@ html[data-lang^="zh"] .end-stamp.near { padding: 0; font-size: 22px; line-height
 /* ===== 暖簾轉場 ===== */
 .noren-wipe { position: fixed; inset: 0; z-index: 990; overflow: hidden; }
 .noren-wipe.hidden { display: none; }
-.nw-half { position: absolute; top: 0; bottom: 0; width: 50.2%; display: flex; background: #a82b24; border-bottom: 10px solid #160e0a; transform: scaleX(0); transition: transform 0.3s cubic-bezier(0.5, 0, 0.7, 1); }
+/* 版畫：淺紅布、刀刻的開縫、紙色圓印，下緣也是刻的 */
+.nw-half { position: absolute; top: 0; bottom: -14px; width: 50.2%; display: flex; background: #ff7d6a; clip-path: polygon(0 0, 100% 0, 100% 98.6%, 92% 99.3%, 81% 98.4%, 69% 99.6%, 58% 98.7%, 44% 99.4%, 33% 98.3%, 21% 99.5%, 9% 98.6%, 0 99.4%); transform: scaleX(0); transition: transform 0.3s cubic-bezier(0.5, 0, 0.7, 1); }
 .nw-half.l { left: 0; transform-origin: left center; }
 .nw-half.r { right: 0; transform-origin: right center; }
-.nw-half i { flex: 1; border-right: 3px solid #160e0a; }
-.nw-half.r i:last-of-type { border-right: 0; }
-.nw-half b { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: min(34vw, 170px); font-weight: 900; line-height: 1; color: #f7ebd2; }
-.nw-rod { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: #6e3f24; border-bottom: 3px solid #160e0a; }
+.nw-half::before { content: ''; position: absolute; inset: 0; background: var(--sk-gl); opacity: 0.7; }
+.nw-half i { flex: 1; position: relative; }
+.nw-half i::after { content: ''; position: absolute; top: 14px; bottom: 0; right: -5px; width: 11px; background: #29211f; clip-path: polygon(46% 0, 56% 0, 62% 18%, 74% 37%, 66% 55%, 88% 74%, 100% 100%, 0 100%, 16% 78%, 26% 58%, 20% 36%, 38% 17%); }
+.nw-half.r i:last-of-type::after { display: none; }
+.nw-half b { position: absolute; left: 50%; top: 44%; display: grid; place-items: center; width: min(40vw, 210px); aspect-ratio: 1; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: min(27vw, 140px); font-weight: 900; line-height: 1; color: #29211f; background: #eae3d0; clip-path: polygon(50% 0, 64% 2%, 77% 7%, 88% 16%, 96% 29%, 100% 44%, 99% 58%, 95% 72%, 86% 85%, 73% 94%, 58% 99%, 43% 100%, 28% 95%, 15% 87%, 6% 74%, 1% 60%, 0 45%, 4% 30%, 12% 17%, 24% 7%, 37% 2%); }
+.nw-rod { position: absolute; left: 0; right: 0; top: 0; height: 18px; background: #29211f; }
 .noren-wipe.shut .nw-half { transform: scaleX(1); }
 .noren-wipe.still .nw-half { transition: none; }
 .noren-wipe.open .nw-half { transition: transform 0.38s cubic-bezier(0.3, 0, 0.3, 1); }
@@ -5617,7 +5620,7 @@ html[data-lang^="zh"] .end-stamp.near { padding: 0; font-size: 22px; line-height
 /* 湊同款的格子；內容太長的視窗，按鈕釘在底下 */
 .relic-chip.sect { display: inline-flex; align-items: center; gap: 1px; width: auto; padding: 0 6px 0 2px; font-size: 14px; font-weight: 900; color: #241912; background: #f0c649; border: 2px solid #160e0a; border-radius: 4px; }
 .relic-chip.sect canvas { width: 24px; height: 24px; }
-.show-tray.overfull > .show-actions { position: sticky; bottom: -10px; z-index: 3; margin-left: -8px; margin-right: -8px; padding: 10px 8px; background: #120a06; }
+.show-tray.overfull > .show-actions { position: sticky; bottom: -10px; z-index: 3; margin-left: -8px; margin-right: -8px; padding: 10px 8px; background: var(--veil); }
 .game-view .tray-left:has(.sect) { min-width: 54px; }
 /* ---- 流派說明頁 ---- */
 #guideModal { z-index: 130; } /* 挑補給時也能翻開，要蓋在補給卡上面 */
@@ -5920,7 +5923,7 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 .earn-foot button { min-height: 44px; padding: 0 18px; background: none; border: 0; color: #3a2618; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
 
 /* ===== 主頁外框和按鈕：版畫外皮（2026-12-26）===== 只換外皮，位置、大小、字都不動；data-skin 由 title.js 依時間決定 */
-html[data-skin="day"] { --wall: #cfc19c; }
+html[data-skin="day"] { --wall: #cfc19c; --veil: #cfc19c; }
 html[data-skin] { --sk-k: #29211f; --sk-p: #eae3d0; --sk-u: #3d55c2; --sk-r: #ff7d6a; --sk-y: #f6c453; --sk-ek: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M7.5 6.8 18.7 5.5 30.7 7.5 41.0 7.7 53.1 6.6 64.5 6.1 77.8 8.4 88.5 8.3 100.3 6.2 114.1 6.1 113.2 17.9 112.6 30.1 114.2 42.8 114.0 54.1 113.6 65.6 111.8 77.5 114.3 89.6 113.2 100.8 112.5 112.4 101.2 113.2 89.6 114.3 76.2 113.3 65.1 112.2 54.9 112.2 42.8 111.7 29.2 113.5 19.1 111.7 7.8 113.5 8.4 100.7 6.5 88.2 7.2 78.4 5.8 65.1 6.5 54.8 6.9 40.9 7.8 31.8 7.2 17.9Z' fill='none' stroke='%2329211f' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E"); --sk-ep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M6.1 6.4 18.3 6.6 31.1 8.4 42.4 6.9 53.8 5.9 65.8 7.4 77.9 6.3 89.0 6.6 100.6 5.6 113.2 7.5 114.3 20.0 113.3 30.0 112.2 43.4 112.2 53.1 111.7 66.1 113.5 76.3 111.7 88.1 113.5 100.1 112.5 112.5 99.9 112.5 90.2 111.6 76.9 113.7 66.6 113.7 52.7 111.9 43.5 113.6 29.7 113.0 19.0 113.1 6.9 111.6 6.4 101.1 7.8 89.0 8.0 76.8 6.8 65.1 8.2 53.5 5.8 40.9 8.1 29.3 7.4 19.8Z' fill='none' stroke='%23eae3d0' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E"); --sk-eu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M7.6 6.2 19.7 6.7 29.1 6.8 41.4 8.2 53.7 5.9 65.0 7.7 76.9 6.6 89.6 7.9 101.8 8.1 114.1 7.1 112.8 19.1 112.3 30.3 113.3 41.9 113.9 53.4 111.8 66.4 112.8 77.8 113.5 89.2 114.0 101.5 112.7 114.1 101.8 113.4 89.2 111.7 76.6 111.6 65.6 112.7 54.4 113.4 41.8 113.2 31.4 113.4 19.3 114.3 8.2 113.5 6.8 100.7 6.3 88.0 6.4 77.0 6.6 64.7 8.4 55.1 6.9 43.1 5.9 30.4 7.4 19.7Z' fill='none' stroke='%233d55c2' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E"); --sk-er: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M5.6 6.4 19.5 6.8 31.3 5.8 41.2 6.8 54.7 6.0 65.9 6.6 77.8 7.6 88.0 7.6 101.1 6.8 112.6 8.1 112.1 17.5 112.3 31.3 112.4 41.3 111.6 54.4 111.7 67.2 114.0 78.9 111.9 89.8 112.2 101.8 112.6 112.0 101.0 114.1 89.5 112.2 77.6 113.5 66.5 113.5 55.3 111.8 43.7 112.0 31.8 112.2 18.6 112.1 7.4 112.9 6.8 100.3 8.5 88.1 5.7 78.8 8.3 66.5 8.5 54.1 8.0 41.8 6.9 31.8 7.4 19.6Z' fill='none' stroke='%23ff7d6a' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E"); --sk-gd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cg fill='%2329211f' fill-opacity='0.11'%3E%3Ccircle cx='167' cy='78' r='0.9'/%3E%3Ccircle cx='166' cy='58' r='0.5'/%3E%3Ccircle cx='55' cy='108' r='0.9'/%3E%3Ccircle cx='31' cy='8' r='0.9'/%3E%3Ccircle cx='29' cy='124' r='0.7'/%3E%3Ccircle cx='13' cy='31' r='0.4'/%3E%3Ccircle cx='105' cy='52' r='1.1'/%3E%3Ccircle cx='92' cy='141' r='1.0'/%3E%3Ccircle cx='61' cy='55' r='0.5'/%3E%3Ccircle cx='54' cy='121' r='0.8'/%3E%3Ccircle cx='143' cy='82' r='0.5'/%3E%3Ccircle cx='41' cy='70' r='0.4'/%3E%3Ccircle cx='40' cy='100' r='1.0'/%3E%3Ccircle cx='13' cy='68' r='1.0'/%3E%3Ccircle cx='167' cy='104' r='0.7'/%3E%3Ccircle cx='113' cy='78' r='0.8'/%3E%3Ccircle cx='8' cy='28' r='0.4'/%3E%3Ccircle cx='92' cy='34' r='0.5'/%3E%3Ccircle cx='149' cy='97' r='0.6'/%3E%3Ccircle cx='153' cy='141' r='0.9'/%3E%3Ccircle cx='17' cy='158' r='0.8'/%3E%3Ccircle cx='55' cy='82' r='0.8'/%3E%3Ccircle cx='4' cy='38' r='0.9'/%3E%3Ccircle cx='113' cy='10' r='0.8'/%3E%3Ccircle cx='130' cy='162' r='0.6'/%3E%3Ccircle cx='96' cy='15' r='0.6'/%3E%3Ccircle cx='81' cy='132' r='0.8'/%3E%3Ccircle cx='53' cy='70' r='0.5'/%3E%3Ccircle cx='113' cy='72' r='0.4'/%3E%3Ccircle cx='112' cy='126' r='0.6'/%3E%3Ccircle cx='34' cy='167' r='1.0'/%3E%3Ccircle cx='41' cy='35' r='0.5'/%3E%3Ccircle cx='58' cy='113' r='0.7'/%3E%3Ccircle cx='67' cy='77' r='0.8'/%3E%3Ccircle cx='60' cy='52' r='0.8'/%3E%3Ccircle cx='156' cy='103' r='0.5'/%3E%3Ccircle cx='42' cy='13' r='0.8'/%3E%3Ccircle cx='14' cy='115' r='0.6'/%3E%3Ccircle cx='13' cy='127' r='0.5'/%3E%3Ccircle cx='127' cy='6' r='1.0'/%3E%3Ccircle cx='38' cy='98' r='0.7'/%3E%3Ccircle cx='49' cy='133' r='1.0'/%3E%3Ccircle cx='71' cy='153' r='0.4'/%3E%3Ccircle cx='149' cy='108' r='0.7'/%3E%3Ccircle cx='103' cy='45' r='0.6'/%3E%3Ccircle cx='89' cy='20' r='0.8'/%3E%3Ccircle cx='147' cy='14' r='0.8'/%3E%3Ccircle cx='33' cy='164' r='0.9'/%3E%3Ccircle cx='58' cy='118' r='1.0'/%3E%3Ccircle cx='3' cy='31' r='0.6'/%3E%3Ccircle cx='34' cy='41' r='0.8'/%3E%3Ccircle cx='120' cy='148' r='0.7'/%3E%3Ccircle cx='43' cy='105' r='1.0'/%3E%3Ccircle cx='18' cy='74' r='0.9'/%3E%3Ccircle cx='143' cy='67' r='0.9'/%3E%3Ccircle cx='69' cy='25' r='0.6'/%3E%3Ccircle cx='99' cy='56' r='0.9'/%3E%3Ccircle cx='116' cy='153' r='0.7'/%3E%3Ccircle cx='43' cy='51' r='0.6'/%3E%3Ccircle cx='164' cy='77' r='0.4'/%3E%3Ccircle cx='110' cy='48' r='0.6'/%3E%3Ccircle cx='5' cy='113' r='1.0'/%3E%3Ccircle cx='53' cy='144' r='0.5'/%3E%3Ccircle cx='97' cy='8' r='0.4'/%3E%3Ccircle cx='21' cy='55' r='0.6'/%3E%3Ccircle cx='6' cy='127' r='0.9'/%3E%3Ccircle cx='22' cy='117' r='0.7'/%3E%3Ccircle cx='93' cy='4' r='0.7'/%3E%3Ccircle cx='60' cy='33' r='0.5'/%3E%3Ccircle cx='52' cy='6' r='0.4'/%3E%3Ccircle cx='141' cy='24' r='0.5'/%3E%3Ccircle cx='65' cy='73' r='0.7'/%3E%3Ccircle cx='80' cy='120' r='1.0'/%3E%3Ccircle cx='163' cy='153' r='0.7'/%3E%3Ccircle cx='106' cy='72' r='1.1'/%3E%3Ccircle cx='10' cy='161' r='1.1'/%3E%3Ccircle cx='139' cy='80' r='0.8'/%3E%3Ccircle cx='111' cy='103' r='0.6'/%3E%3Ccircle cx='141' cy='162' r='0.8'/%3E%3Ccircle cx='83' cy='152' r='0.7'/%3E%3Ccircle cx='138' cy='141' r='0.9'/%3E%3Ccircle cx='109' cy='93' r='0.5'/%3E%3Ccircle cx='84' cy='132' r='0.7'/%3E%3Ccircle cx='44' cy='57' r='0.6'/%3E%3Ccircle cx='9' cy='127' r='0.5'/%3E%3Ccircle cx='24' cy='114' r='1.0'/%3E%3Ccircle cx='80' cy='24' r='0.7'/%3E%3Ccircle cx='165' cy='39' r='0.6'/%3E%3Ccircle cx='86' cy='37' r='0.6'/%3E%3Ccircle cx='73' cy='150' r='0.4'/%3E%3Ccircle cx='127' cy='61' r='0.9'/%3E%3Ccircle cx='150' cy='92' r='0.8'/%3E%3Ccircle cx='71' cy='61' r='0.5'/%3E%3Ccircle cx='115' cy='95' r='0.7'/%3E%3Ccircle cx='98' cy='150' r='0.8'/%3E%3Ccircle cx='11' cy='3' r='0.7'/%3E%3Ccircle cx='106' cy='94' r='0.8'/%3E%3Ccircle cx='161' cy='112' r='0.6'/%3E%3Ccircle cx='1' cy='48' r='0.4'/%3E%3Ccircle cx='142' cy='128' r='0.7'/%3E%3Ccircle cx='135' cy='162' r='0.5'/%3E%3Ccircle cx='153' cy='95' r='1.0'/%3E%3Ccircle cx='133' cy='157' r='0.7'/%3E%3Ccircle cx='119' cy='106' r='0.4'/%3E%3Ccircle cx='0' cy='151' r='0.7'/%3E%3Ccircle cx='131' cy='162' r='0.8'/%3E%3Ccircle cx='79' cy='87' r='0.9'/%3E%3Ccircle cx='62' cy='128' r='0.7'/%3E%3Ccircle cx='146' cy='66' r='0.6'/%3E%3Ccircle cx='157' cy='165' r='0.8'/%3E%3C/g%3E%3C/svg%3E"); --sk-gl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cg fill='%23eae3d0' fill-opacity='0.18'%3E%3Ccircle cx='38' cy='23' r='0.8'/%3E%3Ccircle cx='98' cy='55' r='0.5'/%3E%3Ccircle cx='146' cy='151' r='1.1'/%3E%3Ccircle cx='7' cy='87' r='1.0'/%3E%3Ccircle cx='54' cy='107' r='0.9'/%3E%3Ccircle cx='117' cy='51' r='1.1'/%3E%3Ccircle cx='87' cy='46' r='0.8'/%3E%3Ccircle cx='153' cy='157' r='0.7'/%3E%3Ccircle cx='138' cy='118' r='0.6'/%3E%3Ccircle cx='164' cy='65' r='0.8'/%3E%3Ccircle cx='161' cy='125' r='1.1'/%3E%3Ccircle cx='26' cy='79' r='0.8'/%3E%3Ccircle cx='97' cy='158' r='0.7'/%3E%3Ccircle cx='2' cy='56' r='0.4'/%3E%3Ccircle cx='89' cy='100' r='0.6'/%3E%3Ccircle cx='149' cy='77' r='0.7'/%3E%3Ccircle cx='57' cy='45' r='0.7'/%3E%3Ccircle cx='90' cy='19' r='0.8'/%3E%3Ccircle cx='78' cy='73' r='0.6'/%3E%3Ccircle cx='81' cy='84' r='0.5'/%3E%3Ccircle cx='21' cy='86' r='1.1'/%3E%3Ccircle cx='160' cy='68' r='0.7'/%3E%3Ccircle cx='103' cy='71' r='1.1'/%3E%3Ccircle cx='78' cy='9' r='1.0'/%3E%3Ccircle cx='50' cy='110' r='1.0'/%3E%3Ccircle cx='139' cy='169' r='1.1'/%3E%3Ccircle cx='118' cy='114' r='0.7'/%3E%3Ccircle cx='17' cy='92' r='0.4'/%3E%3Ccircle cx='88' cy='10' r='0.5'/%3E%3Ccircle cx='79' cy='13' r='0.5'/%3E%3Ccircle cx='28' cy='55' r='0.4'/%3E%3Ccircle cx='115' cy='111' r='0.9'/%3E%3Ccircle cx='128' cy='88' r='0.6'/%3E%3Ccircle cx='154' cy='74' r='0.8'/%3E%3Ccircle cx='58' cy='132' r='0.5'/%3E%3Ccircle cx='78' cy='38' r='0.8'/%3E%3Ccircle cx='31' cy='119' r='0.9'/%3E%3Ccircle cx='115' cy='21' r='0.6'/%3E%3Ccircle cx='18' cy='80' r='0.9'/%3E%3Ccircle cx='106' cy='126' r='0.7'/%3E%3Ccircle cx='110' cy='84' r='0.4'/%3E%3Ccircle cx='133' cy='114' r='0.9'/%3E%3Ccircle cx='164' cy='108' r='1.1'/%3E%3Ccircle cx='16' cy='78' r='0.4'/%3E%3Ccircle cx='114' cy='106' r='0.4'/%3E%3Ccircle cx='111' cy='146' r='0.9'/%3E%3Ccircle cx='88' cy='142' r='1.0'/%3E%3Ccircle cx='77' cy='169' r='0.4'/%3E%3Ccircle cx='118' cy='12' r='0.4'/%3E%3Ccircle cx='14' cy='51' r='0.8'/%3E%3Ccircle cx='121' cy='65' r='0.9'/%3E%3Ccircle cx='74' cy='51' r='0.5'/%3E%3Ccircle cx='37' cy='129' r='0.9'/%3E%3Ccircle cx='118' cy='45' r='0.5'/%3E%3Ccircle cx='43' cy='67' r='0.8'/%3E%3Ccircle cx='61' cy='59' r='0.7'/%3E%3Ccircle cx='127' cy='143' r='0.5'/%3E%3Ccircle cx='42' cy='99' r='0.5'/%3E%3Ccircle cx='36' cy='42' r='0.8'/%3E%3Ccircle cx='55' cy='41' r='0.9'/%3E%3Ccircle cx='144' cy='51' r='1.0'/%3E%3Ccircle cx='133' cy='39' r='0.5'/%3E%3Ccircle cx='2' cy='117' r='0.4'/%3E%3Ccircle cx='141' cy='110' r='0.7'/%3E%3Ccircle cx='118' cy='14' r='0.6'/%3E%3Ccircle cx='105' cy='18' r='1.0'/%3E%3Ccircle cx='160' cy='169' r='0.6'/%3E%3Ccircle cx='117' cy='128' r='0.9'/%3E%3Ccircle cx='45' cy='4' r='1.0'/%3E%3Ccircle cx='154' cy='143' r='0.6'/%3E%3Ccircle cx='108' cy='126' r='0.8'/%3E%3Ccircle cx='128' cy='164' r='0.4'/%3E%3Ccircle cx='41' cy='51' r='0.9'/%3E%3Ccircle cx='157' cy='17' r='0.8'/%3E%3Ccircle cx='113' cy='139' r='0.5'/%3E%3Ccircle cx='11' cy='20' r='1.0'/%3E%3Ccircle cx='115' cy='105' r='1.0'/%3E%3Ccircle cx='100' cy='94' r='0.8'/%3E%3Ccircle cx='77' cy='98' r='0.4'/%3E%3Ccircle cx='117' cy='100' r='0.6'/%3E%3Ccircle cx='29' cy='95' r='0.9'/%3E%3Ccircle cx='72' cy='52' r='0.4'/%3E%3Ccircle cx='138' cy='164' r='0.8'/%3E%3Ccircle cx='40' cy='122' r='1.1'/%3E%3Ccircle cx='95' cy='16' r='0.9'/%3E%3Ccircle cx='43' cy='44' r='0.8'/%3E%3Ccircle cx='85' cy='36' r='0.7'/%3E%3Ccircle cx='50' cy='20' r='0.8'/%3E%3Ccircle cx='89' cy='160' r='0.9'/%3E%3Ccircle cx='42' cy='73' r='1.0'/%3E%3Ccircle cx='152' cy='77' r='0.5'/%3E%3Ccircle cx='52' cy='2' r='0.8'/%3E%3Ccircle cx='83' cy='166' r='1.1'/%3E%3Ccircle cx='3' cy='66' r='1.0'/%3E%3Ccircle cx='47' cy='121' r='0.8'/%3E%3Ccircle cx='139' cy='68' r='0.8'/%3E%3Ccircle cx='156' cy='99' r='0.9'/%3E%3Ccircle cx='149' cy='82' r='0.5'/%3E%3Ccircle cx='11' cy='123' r='1.1'/%3E%3Ccircle cx='102' cy='132' r='0.4'/%3E%3Ccircle cx='152' cy='61' r='1.1'/%3E%3Ccircle cx='65' cy='70' r='0.6'/%3E%3Ccircle cx='149' cy='65' r='1.0'/%3E%3Ccircle cx='55' cy='63' r='0.8'/%3E%3Ccircle cx='125' cy='72' r='0.7'/%3E%3Ccircle cx='129' cy='140' r='0.8'/%3E%3Ccircle cx='25' cy='9' r='0.6'/%3E%3Ccircle cx='106' cy='57' r='0.5'/%3E%3Ccircle cx='93' cy='88' r='0.7'/%3E%3Ccircle cx='54' cy='144' r='0.9'/%3E%3C/g%3E%3C/svg%3E"); }
 html[data-skin] .cabinet { background: var(--sk-gl), var(--sk-k) !important; border-color: var(--sk-k) !important; border-radius: 3px !important; box-shadow: none !important; }
 html[data-skin] .cabinet::before, html[data-skin] .cabinet::after { box-shadow: none !important; }
@@ -5986,8 +5989,53 @@ html[data-skin="day"] .parlor-mode-card b, html[data-skin="day"] .parlor-mode-ca
 html[data-skin="day"] .b-tab { background: var(--sk-gd), #f3eddd !important; color: var(--sk-k) !important; border: 2px solid var(--sk-k) !important; } html[data-skin="day"] .b-tab.active { background: var(--sk-gl), var(--sk-k) !important; color: var(--sk-p) !important; }
 html[data-skin] .ui-ico { background-color: currentColor !important; }
 /* 白天的牆是深紙色：直接寫在牆上的字改墨色 */
-html[data-skin="day"] :is(.ks-cab .on, #hubContent .codex-head small, .ach-wall h4, .kx-pile em:not(.hot), .charm-pouch-head :is(strong, span), .mbox-cell b, .look-name :is(strong, span), .drawer-hint, .drawer-hint b, .mech-drawer .drawer-hint, .net-door > b, .net-seek em, .shout-mute, .xch-purse, .wood-tag.dark) { color: #29211f; text-shadow: none; }
-html[data-skin="day"] .shout-mute.off { color: #a5332a; }
+html[data-skin="day"] :is(.ks-cab .on, #hubContent .codex-head small, .ach-wall h4, .kx-pile em:not(.hot), .charm-pouch-head :is(strong, span), .mbox-cell b, .look-name :is(strong, span), .drawer-hint, .drawer-hint b, .mech-drawer .drawer-hint, .net-door > b, .net-seek em, .shout-mute, .xch-purse, .wood-tag.dark, .show-say, .guide-tabs button, .guide-nav span, .plate-tip, .soul-say, .name-cloth-none, .ks-shelf footer span, #draftModal:not(.peek) #draftDesc) { color: #29211f; text-shadow: none; }
+html[data-skin="day"] :is(#shoutMute, .shout-mute.off, .soul-say.hot, .guide-tabs button.on) { color: #a5332a; border-color: #a5332a; }
 /* 藍色只留給小牌子：沒翻過來的木札、排行的分頁 */
 html[data-skin="day"] :is(.dm-tag:not(.up), .bz-plate.open .bz-wood, .rank-switch button:not(.on)) { background: #3d55c2; }
 html[data-skin="day"] :is(.dm-tag:not(.up), .bz-plate.open .bz-wood b, .rank-switch button:not(.on)) { color: #eae3d0; }
+
+/* ===== 兌換頁換版畫：平塗、墨框，沒有金邊、漸層和膠囊 ===== */
+#hubContent > .shop-sub-bar .sub-pill.active { font-size: clamp(13px, 3.75vw, 16px); letter-spacing: 0; white-space: nowrap; } /* 「御用金兌換」五個字以前會被切掉 */
+#hubContent:has(> .kx-sign) { background: var(--wall); border-color: #29211f; box-shadow: none; }
+html[data-skin="day"] .signboard .purse-col .koban-box .ingot-nums small { color: #29211f !important; }
+.kx-sign { background-color: #eae3d0; border: 3px solid #29211f; border-radius: 0; }
+.kx-sign h3 { color: #29211f; } .kx-rate { color: #a5332a; }
+.kx-purse { background: #29211f; border: 0; border-radius: 0; } .kx-purse b { color: #f6c453; }
+.kx-swap { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+.kx-acc { border-color: #eae3d0; border-radius: 0; box-shadow: none; } .kx-acc.linked, .kx-acc.linked .ui-ico { color: #eae3d0; }
+html[data-skin="day"] :is(.kx-acc.linked, .kx-acc.linked .ui-ico) { color: #29211f; } html[data-skin="day"] .kx-acc { border-color: #29211f; }
+.kx-price { color: #29211f; background: #ff7d6a; border: 0; border-radius: 0; }
+.kx-price.big, .kx-plan .kx-price { border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+.kx-shelf { border: 0; border-radius: 0; padding-left: 0; padding-right: 0; }
+.kx-pile { box-shadow: 0 3px 0 #29211f, inset 0 -3px 0 #29211f; }
+.kx-pile em.hot { color: #29211f; background: #f6c453; border-radius: 0; }
+.kx-lip { gap: 3px; padding: 4px 0 0; overflow: hidden; background: #eae3d0; border: 3px solid #29211f; border-top: 0; border-radius: 0; }
+.kx-lip b { color: #29211f; } .kx-lip .kx-price { align-self: stretch; padding: 3px 0 4px; text-align: center; border-top: 3px solid #29211f; }
+.kx-hero { color: #eae3d0; background: conic-gradient(from 5deg at 50% 60%, #3d55c2 0 14deg, #29211f 0 33deg, #3d55c2 0 45deg, #29211f 0 70deg, #3d55c2 0 86deg, #29211f 0 103deg, #3d55c2 0 118deg, #29211f 0 141deg, #3d55c2 0 158deg, #29211f 0 176deg, #3d55c2 0 189deg, #29211f 0 214deg, #3d55c2 0 230deg, #29211f 0 249deg, #3d55c2 0 262deg, #29211f 0 287deg, #3d55c2 0 301deg, #29211f 0 322deg, #3d55c2 0 339deg, #29211f 0); border-color: #29211f; border-radius: 0; box-shadow: none; }
+.kx-hero-head strong { padding: 2px 9px 4px; color: #29211f; background: #eae3d0; text-shadow: none; } .kx-hero-head small { background: #f6c453; border-radius: 0; }
+.kx-hero .kx-price { background: #ff7d6a; } .kx-hero-items > span { background: #eae3d0; border-color: #29211f; border-radius: 0; box-shadow: none; }
+.kx-off { background: #f6c453; border-color: #29211f; color: #29211f; box-shadow: none; }
+.kx-plan { padding: 0; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+.kx-plan > strong { color: #eae3d0; background: #29211f; border-radius: 0; }
+.kx-plan .kx-price { align-self: stretch; justify-self: stretch; padding: 8px; text-align: center; background: #ff7d6a; border-width: 3px 0 0; }
+.kx-plan-split { border-left-color: #94866c; } .kx-left { background: #f6c453; border-color: #29211f; border-radius: 0; }
+.pass-card { margin-top: 0; background: var(--sk-gl), #3d55c2; border-color: #29211f; border-radius: 0; box-shadow: none; }
+.pass-head strong { background: #eae3d0; border: 3px solid #29211f; box-shadow: none; }
+.pass-next b { color: #f6c453; } .pass-next i { background: linear-gradient(90deg, #f6c453 var(--p), #29211f var(--p)); border-color: #29211f; border-radius: 0; }
+.pass-cell { border-color: #29211f; } .pass-cell:nth-child(odd) { background: #eae3d0; } .pass-cell:nth-child(even) { background: #dbd2ba; }
+.pass-cell > small { color: #5a4f45; } .pass-stamp { color: #94866c; border-color: #94866c; }
+.pass-stamp.done { color: #a5332a; border-color: #a5332a; } .pass-stamp.go { color: #29211f; background: #ff7d6a; border-color: #29211f; box-shadow: none; }
+.pass-row.paid { background: #f6c453; border-top-color: #29211f; } .pass-act .show-btn.gold:disabled { background: #cfc19c; }
+.charm-ladder { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.charm-ladder .spend-road { border-top-color: #ff7d6a; }
+.charm-ladder .spend-cell { background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; } .charm-ladder .spend-cell.next { box-shadow: 0 0 0 3px #f6c453; }
+.charm-ladder .spend-cell::before { background: #ff7d6a; border: 0; }
+.charm-ladder .spend-cell-meta small { color: #f6c453; background: #29211f; } .charm-ladder .spend-cell.next small { color: #29211f; background: #ff7d6a; } .charm-ladder .spend-cell.on small { color: #eae3d0; background: #3d55c2; }
+/* 換金錠的視窗 */
+.xch-board { border-color: #29211f; border-radius: 0; }
+.xch-pay > button, .xch-quick button, .xch-pay label { background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+.xch-quick button.on { color: #eae3d0; background: #3d55c2; }
+.xch-slide::-webkit-slider-runnable-track { background: linear-gradient(#f6c453, #f6c453) 0 0 / var(--p, 0%) 100% no-repeat, #94866c; border-color: #29211f; border-radius: 0; } .xch-slide::-moz-range-track { background: linear-gradient(#f6c453, #f6c453) 0 0 / var(--p, 0%) 100% no-repeat, #94866c; border-color: #29211f; border-radius: 0; }
+.xch-slide::-webkit-slider-thumb { background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; } .xch-slide::-moz-range-thumb { background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; }
+.xch-go { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
