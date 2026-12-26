@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="./theme.css?v=9" />
   <link rel="stylesheet" href="./comic.css?v=36" />
   <link rel="stylesheet" href="./decor.css?v=6" />
-  <link rel="stylesheet" href="./play.css?v=6" />
+  <link rel="stylesheet" href="./play.css?v=7" />
   <link rel="stylesheet" href="./feedback.css?v=3" />
 </head>
 <body>
@@ -440,7 +440,7 @@
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 56, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 57, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved
@@ -450,7 +450,8 @@
     if (lang !== 'zh-Hant') document.write('<script src="./i18n/' + lang + '.js?v=' + V + '"><\/script>');
   })();
   </script>
-  <script src="./game.js?v=116"></script>
+  <script src="./game.js?v=118"></script>
+  <script src="./sides.js?v=1"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=3"></script>
 </body>

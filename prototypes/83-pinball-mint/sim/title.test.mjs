@@ -16,12 +16,12 @@ function shop({ save = null, nav = 'zh-TW', still = false, search = '' } = {}) {
     f => frames.push(f), () => { frames = []; }, (f, ms) => timers.push([now + ms, f]), class {});
   const run = ms => { for (const end = now + ms; now < end;) { now += 20; const f = frames; frames = []; f.forEach(x => x(now)); const due = timers.filter(t => t[0] <= now); timers = timers.filter(t => t[0] > now); due.forEach(t => t[1]()); } };
   const log = []; const T = win.SHOWA_TITLE;
-  return { T, run, log, texts, shut, asks: () => asks, doc, tip: els.titleTip, shown: () => !els.titleScreen.classList.contains('hidden'), tap: () => click.forEach(f => f()),
+  return { T, run, log, texts, shut, asks: () => asks, doc, tip: els.titleTip, shown: () => !els.titleScreen.classList.contains('hidden'), tap: e => click.forEach(f => f(e)), cv: els.titleCv, el: els.titleScreen,
     attach: () => T.attach({ lang: doc.documentElement.dataset.lang, thud: () => log.push('咚'), jara: () => log.push('嘩'), leave: f => { log.push('進店'); f(); } }) };
 }
 
 { const s = shop(); ok(s.shown() && s.T.up() && s.tip.textContent === '點一下開燈', '不用 game.js 就看得到店門口'); s.run(9000); ok(s.shown(), '沒點就一直等'); }
-{ const s = shop(); s.attach(); s.tap(); s.run(1500); ok(s.shown(), '平常：燈還沒亮完不進店'); s.run(900); ok(!s.shown() && s.log.join() === '咚,咚,嘩,進店', '平常：開燈、兩聲、進店一次'); }
+{ const s = shop(); s.attach(); s.tap(); s.run(2900); ok(s.shown(), '平常：燈亮完還留一秒看玩家，不進店'); s.run(600); ok(!s.shown() && s.log.join() === '咚,咚,嘩,進店', '平常：開燈、兩聲、進店一次'); }
 { const s = shop(); s.tap(); s.run(6000); ok(s.shown() && s.tip.textContent === '開門中' && !s.tip.classList.contains('hidden'), '先點：燈亮完停在門口，寫「開門中」'); s.attach(); ok(s.tip.classList.contains('hidden'), '店好了，提示收掉'); s.run(900); ok(!s.shown() && s.log.join() === '進店', '店好了自己進去，不用再點'); }
 { const s = shop(); s.tap(); s.tap(); s.run(300); ok(s.shown(), '先連點兩下：還不能進'); s.attach(); s.run(60); ok(!s.shown() && s.log.join() === '進店', '先連點兩下：店好了馬上進，只進一次'); }
 { const s = shop({ still: true }); s.tap(); s.run(500); s.attach(); s.run(400); ok(!s.shown() && s.log.includes('進店'), '減少動態也進得去'); }
@@ -31,6 +31,16 @@ for (const [save, nav, want] of [[{ gems: 1, settings: { lang: 'ja' } }, 'zh-TW'
 { const s = shop(); s.run(3000); ok(s.shut.join() === 'shut' && s.asks() === 1, '載入時主頁不排版，畫面大小只量一次'); }
 { const s = shop({ search: '?code=abc' }); ok(!s.shut.length, '登入導回來時主頁照常排版'); }
 { const g = read('game.js'); ok((g.match(/openShop\(\);/g) || []).length >= 3 && /leave: close => \{ openShop\(\);/.test(g), '畫主頁前、進店前、沒有店門口時都會把主頁放出來'); }
+
+// 先摸貓：點三下貓都不開燈，跑進店的每一格都畫得出來，之後照常開燈進店
+for (const still of [false, true]) {
+  const s = shop({ still }); s.attach(); s.run(200);
+  const h = s.cv.height / 2, k = Math.min(375 / 390, 812 / h); s.el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 375, height: 812 });
+  const cat = { clientX: 76 * k, clientY: (812 - h * k) / 2 + (h * 0.912 - 40) * k }; let err = '';
+  try { for (let i = 0; i < 3; i++) { s.tap(cat); s.run(200); } s.run(1500); } catch (e) { err = e.message; }
+  ok(!err && s.shown() && !s.T.lit() && s.T.cat(), `摸貓三下${still ? '（減少動態）' : ''}：不開燈、貓進店 ${err}`);
+  s.tap(); s.run(3600); ok(!s.shown(), '貓進店後照常開燈進店');
+}
 
 const html = read('index.html'), at = s => html.indexOf(s);
 ok(at('id="titleScreen"') < at('src="./title.js') && at('src="./title.js') < at('href="./style.css'), '店門口排在 style.css 前面');
