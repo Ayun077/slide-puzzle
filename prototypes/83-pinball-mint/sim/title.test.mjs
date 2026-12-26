@@ -4,19 +4,19 @@ const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 let bad = 0; const ok = (c, m) => { console.log((c ? 'OK  ' : 'NG  ') + m); if (!c) bad++; };
 
 function shop({ save = null, nav = 'zh-TW', still = false, search = '' } = {}) {
-  let now = 1000, frames = [], timers = []; const click = [], texts = [];
+  let now = 1000, frames = [], timers = []; const click = [], texts = [], shut = []; let asks = 0;
   const any = () => new Proxy(function () {}, { get: (_, k) => (k === 'fillText' ? s => texts.push(s) : any()), set: () => true, apply: () => any() });
-  const node = () => { const cls = new Set(); return { clientWidth: 375, clientHeight: 812, width: 0, height: 0, textContent: '', getContext: any, toDataURL: () => 'data:,', style: {}, setAttribute() {}, focus() {},
+  const node = () => { const cls = new Set(); return { get clientWidth() { asks++; return 375; }, clientHeight: 812, width: 0, height: 0, textContent: '', getContext: any, toDataURL: () => 'data:,', style: {}, setAttribute() {}, focus() {},
     addEventListener: (k, f) => k === 'click' && click.push(f), classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) } }; };
   const els = { titleScreen: node(), titleCv: node(), titleTip: node() }; els.titleScreen.classList.add('hidden');
   const win = { matchMedia: () => ({ matches: still }), addEventListener() {}, removeEventListener() {}, showaLangFonts() {} };
-  const doc = { getElementById: id => els[id], createElement: node, documentElement: { dataset: {} } };
+  const doc = { getElementById: id => els[id], createElement: node, documentElement: { dataset: {}, classList: { add: c => shut.push(c) } } };
   new Function('window', 'document', 'location', 'localStorage', 'navigator', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'Image', read('title.js'))(
     win, doc, { search, hash: '' }, { getItem: k => (save && k === 'pinball_mint_showa_v6' ? JSON.stringify(save) : null) }, { languages: [nav] }, { now: () => now },
     f => frames.push(f), () => { frames = []; }, (f, ms) => timers.push([now + ms, f]), class {});
   const run = ms => { for (const end = now + ms; now < end;) { now += 20; const f = frames; frames = []; f.forEach(x => x(now)); const due = timers.filter(t => t[0] <= now); timers = timers.filter(t => t[0] > now); due.forEach(t => t[1]()); } };
   const log = []; const T = win.SHOWA_TITLE;
-  return { T, run, log, texts, doc, tip: els.titleTip, shown: () => !els.titleScreen.classList.contains('hidden'), tap: () => click.forEach(f => f()),
+  return { T, run, log, texts, shut, asks: () => asks, doc, tip: els.titleTip, shown: () => !els.titleScreen.classList.contains('hidden'), tap: () => click.forEach(f => f()),
     attach: () => T.attach({ lang: doc.documentElement.dataset.lang, thud: () => log.push('咚'), jara: () => log.push('嘩'), leave: f => { log.push('進店'); f(); } }) };
 }
 
@@ -27,6 +27,10 @@ function shop({ save = null, nav = 'zh-TW', still = false, search = '' } = {}) {
 { const s = shop({ still: true }); s.tap(); s.run(500); s.attach(); s.run(400); ok(!s.shown() && s.log.includes('進店'), '減少動態也進得去'); }
 { const s = shop({ search: '?code=abc' }); ok(!s.shown() && !s.T.up(), '登入導回來不擋'); }
 for (const [save, nav, want] of [[{ gems: 1, settings: { lang: 'ja' } }, 'zh-TW', 'ja'], [null, 'en-US', 'en'], [null, 'zh-CN', 'zh-Hans'], [{ settings: { lang: 'ja' } }, 'zh-TW', 'zh-Hant']]) ok(shop({ save, nav }).doc.documentElement.dataset.lang === want, `語言：${want}`);
+
+{ const s = shop(); s.run(3000); ok(s.shut.join() === 'shut' && s.asks() === 1, '載入時主頁不排版，畫面大小只量一次'); }
+{ const s = shop({ search: '?code=abc' }); ok(!s.shut.length, '登入導回來時主頁照常排版'); }
+{ const g = read('game.js'); ok((g.match(/openShop\(\);/g) || []).length >= 3 && /leave: close => \{ openShop\(\);/.test(g), '畫主頁前、進店前、沒有店門口時都會把主頁放出來'); }
 
 const html = read('index.html'), at = s => html.indexOf(s);
 ok(at('id="titleScreen"') < at('src="./title.js') && at('src="./title.js') < at('href="./style.css'), '店門口排在 style.css 前面');
