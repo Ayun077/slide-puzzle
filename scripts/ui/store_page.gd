@@ -34,6 +34,9 @@ func _init(menu) -> void:
 func show() -> void:
 	if not Release.IAP and tab == "featured":
 		tab = "items"  # 精簡版沒有「推薦」分頁（裡面都是花真錢的商品）
+	if PixelUi.on() and tab != "featured":  # 2026-12-26：滿版的店（貨架、櫃檯）；只有花真錢的「推薦」還用下面的卡片
+		load("res://scripts/ui/store_scene.gd").new(m).open(self)
+		return
 	var keep := _scroll_y
 	m._clear()
 	m._back_cb = m.show_main
@@ -450,26 +453,9 @@ func _coin_card(id: String) -> Control:
 
 # ---------- 主題／造型 ----------
 
-func _goods_card(p: Dictionary, kind: String) -> Control:
+## 商品的預覽：小屋、寵物、造型的樣子；唱片和音色是試聽鍵
+func _preview(p: Dictionary, kind: String) -> Control:
 	var id := String(p["id"])
-	var st = SaveData.store
-	if bool(p.get("code", false)) and not Products.owns(st, id):
-		return Control.new()  # 兌換碼限定：兌換之前不出現在商店
-	if (p.has("pass") or p.has("iap")) and not Release.IAP and not Products.owns(st, id):
-		return Control.new()  # 通行證付費線、限定套組：精簡版沒有付費，拿不到就不列出來
-	var owned := Products.owns(st, id)
-	var sh := Products.shop(st)
-	var using := false
-	if Products.EQUIP_KEY.has(kind):
-		using = sh[Products.EQUIP_KEY[kind]] == id
-	elif kind == "sound":
-		using = String(st.data["settings"].get("slide_sound", "")) == String(p["style"])
-	elif kind == "record":
-		using = load("res://scripts/core/records.gd").current(st) == id
-	var c := _card(Color("#eef6e8") if using else Ui.PANEL)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
-	c.add_child(h)
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK if kind == "theme" else Color("#f3e6cf"), 14)
 	fs.set_content_margin_all(4)
@@ -534,6 +520,30 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		frame.add_child(sp)
 	if not kind in ["sound", "record"]:
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return frame
+
+
+func _goods_card(p: Dictionary, kind: String) -> Control:
+	var id := String(p["id"])
+	var st = SaveData.store
+	if bool(p.get("code", false)) and not Products.owns(st, id):
+		return Control.new()  # 兌換碼限定：兌換之前不出現在商店
+	if (p.has("pass") or p.has("iap")) and not Release.IAP and not Products.owns(st, id):
+		return Control.new()  # 通行證付費線、限定套組：精簡版沒有付費，拿不到就不列出來
+	var owned := Products.owns(st, id)
+	var sh := Products.shop(st)
+	var using := false
+	if Products.EQUIP_KEY.has(kind):
+		using = sh[Products.EQUIP_KEY[kind]] == id
+	elif kind == "sound":
+		using = String(st.data["settings"].get("slide_sound", "")) == String(p["style"])
+	elif kind == "record":
+		using = load("res://scripts/core/records.gd").current(st) == id
+	var c := _card(Color("#eef6e8") if using else Ui.PANEL)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	c.add_child(h)
+	var frame := _preview(p, kind)
 	h.add_child(frame)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
