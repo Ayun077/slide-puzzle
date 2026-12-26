@@ -1238,7 +1238,7 @@
     const st = guestSt(), prize = guestPrize();
     st.miss = 0; st.prev = id;
     persist();
-    eventModal.classList.remove('result', 'bad');
+    eventModal.classList.remove('acted', 'result', 'bad');
     eventModal.classList.add('patron');
     eventDeclineBtn.classList.remove('hidden');
     eventTitle.textContent = patronName(id);
@@ -19325,7 +19325,8 @@
   // 不要放那一區的老闆：標題寫打鐵師傅、臉卻是社長，會看不懂（2026-12-26 使用者指定改掉）
   const EVENT_ART = {
     pawn_relic: 'pt5', coin_guess: 'pt2', dice_gamble: 'pt2',
-    early_close: 50, shop_cat: 51, bulk_sale: 52, part_melt: 53, mikoshi: 54, apprentice_pin: 55, smith_gamble: 56,
+    smith_gamble: 'ev0', apprentice_pin: 'ev1', bulk_sale: 'ev2',
+    early_close: 50, shop_cat: 51, part_melt: 53, mikoshi: 54,
     spare_part_loan: 57, fever_night: 58, mystery_box: 59, master_tune: 60, tulip_festival: 61, mystery_marble: 62, blackout_neon: 63
   };
   function paintEventArt(id) {
@@ -19335,6 +19336,66 @@
     window.drawStoryPortrait(eventFace, ''); // 清掉，也取消還在背景畫的上一個人
     const cv = document.createElement('canvas');
     if (window.drawStoryScene && window.drawStoryScene(cv, art, save.settings.lang, '', { top: 30, h: 900 })) eventFace.getContext('2d').drawImage(cv, 0, 0, eventFace.width, eventFace.height);
+  }
+  // 結果靠運氣的事件：先演一小段再給結果（點一下可以跳過）。畫在字條上的 eventAct，單位 300×150
+  const EVENT_ACT = { coin_guess: 'coin', dice_gamble: 'dice', smith_gamble: 'smith', mystery_box: 'box' };
+  const eventAct = document.getElementById('eventAct');
+  if (eventModal) eventModal.addEventListener('click', e => { if (eventActEnd && !e.target.closest('button')) eventActEnd(); });
+  let eventActEnd = null; // 正在演的時候，呼叫它就直接跳到結尾
+  function playEventAct(kind, res, done) {
+    const INK = '#211a1e', GOLD = '#dda63a', RED = '#cf4436', PAPER = '#fbf3e0', c = eventAct.getContext('2d'), win = !res.bad;
+    const len = { coin: 1500, dice: 1500, smith: 1700, box: 1400 }[kind], beats = { coin: [0, 0.8], dice: [0.18, 0.45, 0.68, 0.84], smith: [0.2, 0.45, 0.7], box: [0.15, 0.32, 0.55] }[kind];
+    const face = 1 + Math.floor(Math.random() * 3) * 2 + (win ? 0 : 1), clamp = x => Math.max(0, Math.min(1, x));
+    const shape = (pts, col) => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 4; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); };
+    const rect = (x, y, w, h, col) => shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], col);
+    const ball = (x, y, r, col) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = col; c.fill(); };
+    const at = (x, y, rot, fn) => { c.save(); c.translate(x, y); c.rotate(rot); fn(); c.restore(); };
+    const star = (x, y, r, on) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } shape(p, on ? GOLD : '#cbbd9f'); };
+    const sparks = (x, y, k) => { if (k <= 0 || k >= 1) return; c.lineWidth = 4; c.lineCap = 'round'; c.strokeStyle = RED; for (let i = 0; i < 7; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 7, r0 = 16 + k * 26, r1 = r0 + 14 * (1 - k); c.beginPath(); c.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); c.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); c.stroke(); } };
+    const draw = {
+      coin(t) { // 往上拋、翻好幾圈，猜中停在正面
+        const u = clamp(t / 0.8), y = 104 - Math.sin(u * Math.PI) * 62 - (t > 0.8 ? Math.abs(Math.sin((t - 0.8) * 16)) * 7 * (1 - t) * 5 : 0);
+        const a = u * Math.PI * (win ? 8 : 9), k = Math.cos(a), sy = Math.max(0.08, Math.abs(k));
+        c.fillStyle = 'rgba(33,26,30,.2)'; c.beginPath(); c.ellipse(150, 145, 24 + u * 10, 4, 0, 0, 7); c.fill();
+        c.save(); c.translate(150, y); c.scale(1, sy); ball(0, 0, 38, INK); ball(0, 0, 34, k > 0 ? GOLD : '#b9b2a2'); c.lineWidth = 2; c.strokeStyle = INK; c.beginPath(); c.arc(0, 0, 28, 0, 7); c.stroke();
+        c.fillStyle = INK; c.font = `900 36px ${getComputedStyle(eventTitle).fontFamily}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(k > 0 ? L('正', '表', 'H') : L('反', '裏', 'T'), 0, 2); c.restore();
+      },
+      dice(t) { // 從左邊滾進來，彈三下停住
+        const u = clamp(t / 0.84), e = 1 - (1 - u) * (1 - u), x = 30 + e * 120, y = 106 - Math.abs(Math.sin(u * Math.PI * 3.2)) * 58 * (1 - u), n = u >= 1 ? face : 1 + Math.floor(u * 14) * 5 % 6;
+        c.fillStyle = 'rgba(33,26,30,.2)'; c.beginPath(); c.ellipse(x, 144, 36, 4, 0, 0, 7); c.fill();
+        at(x, y, u >= 1 ? 0 : (1 - e) * -9, () => { rect(-34, -34, 68, 68, PAPER); const s = 18, P = { 1: [[0, 0]], 2: [[-s, -s], [s, s]], 3: [[-s, -s], [0, 0], [s, s]], 4: [[-s, -s], [s, -s], [-s, s], [s, s]], 5: [[-s, -s], [s, -s], [0, 0], [-s, s], [s, s]], 6: [[-s, -s], [s, -s], [-s, 0], [s, 0], [-s, s], [s, s]] }[n]; P.forEach(p => ball(p[0], p[1], n === 1 ? 12 : 6.5, n === 1 ? RED : INK)); });
+      },
+      smith(t) { // 敲三下：打成了三顆星亮起來，打壞了裂成兩半
+        const hit = beats.filter(b => t >= b).length, near = beats.reduce((m, b) => (t < b ? Math.min(m, (b - t) / 0.14) : m), 1), since = hit ? (t - beats[hit - 1]) / 0.16 : 1, end = clamp((t - 0.7) / 0.2), gap = win ? 0 : end * 13;
+        shape([[84, 112], [206, 112], [230, 118], [196, 132], [186, 148], [114, 148], [104, 132]], '#4a4248');
+        [-1, 1].forEach(s => at(150 + s * gap, 92, s * gap * 0.02, () => { c.save(); c.beginPath(); c.rect(s < 0 ? -40 : 0, -40, 40, 80); c.clip(); const p = []; for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, q = i % 4 < 2 ? 25 : 19; p.push([Math.cos(a) * q, Math.sin(a) * q]); } shape(p, hit === 3 && !win ? '#8d8478' : RED); ball(0, 0, 7, INK); c.restore(); }));
+        if (hit < 3 || since < 1) at(222, 70, Math.min(since, near, 1) * 0.95, () => { rect(-6, -5, 62, 10, '#c08a4e'); rect(-52, -20, 46, 40, '#c3c9c8'); });
+        sparks(150, 84, since);
+        if (hit === 3) [0, 1, 2].forEach(i => { const on = win || i === 0; star(108 + i * 42, 34, 17 * clamp((t - 0.72 - i * 0.05) / 0.08) + 0.01, on); });
+      },
+      box(t) { // 晃兩下，蓋子彈開，零件跳出來
+        const open = clamp((t - 0.55) / 0.35), wob = t < 0.55 ? Math.sin(t * 60) * 3 : 0, up = 1 - (1 - open) * (1 - open);
+        if (open > 0) (res.parts || []).forEach((k, i) => { c.save(); c.translate(150 + (i ? 1 : -1) * 38 * up, 100 - up * 62); drawShowaPeg(c, k, 0, 0, 19, run.theme, 1, 0.3, false, 1); c.restore(); });
+        at(150 + wob, 114, wob * 0.012, () => { rect(-58, -26, 116, 58, '#8a5a34'); rect(-58, -26, 14, 58, INK); rect(44, -26, 14, 58, INK); });
+        at(150 + wob + up * 86, 82 - Math.sin(up * Math.PI) * 40 + up * 54, up * 1.9, () => rect(-64, -7, 128, 14, '#6b4224'));
+      }
+    }[kind];
+    const paint = t => { c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 300, 150); draw(t); };
+    let t0 = 0, beat = 0, over = false;
+    eventModal.classList.add('acted', 'acting');
+    const end = () => { if (over) return; over = true; eventActEnd = null; paint(1); eventModal.classList.remove('acting'); done(); };
+    eventActEnd = end;
+    const step = now => {
+      if (over) return;
+      t0 = t0 || now;
+      const t = (now - t0) / len;
+      if (t >= 1) { end(); return; }
+      while (beat < beats.length && t >= beats[beat]) { beat += 1; if (kind === 'coin' || kind === 'smith') sfxGearTick(); else sfxWoodThud(); }
+      paint(t);
+      requestAnimationFrame(step);
+    };
+    paint(0);
+    requestAnimationFrame(step);
   }
   function openParlorEvent(onDone) {
     const cut = rate => `−$${Math.round(run.cash * rate).toLocaleString()}`;
@@ -19364,6 +19425,7 @@
     const dropPart = p => { // 零件拿走，孔空出來
       if (p.pinSpot) pinSpotBack(p, true); else Object.assign(p, { type: 'empty', level: 1, branch: null, grow: 0, hits: 0, charge: 0 });
     };
+    // 平衡（2026-12-26）：同一個局面接受、拒絕各打到底比過關率，不能有不管什麼時候都該選同一邊的
     const evs = [
       {
         id: 'early_close',
@@ -19401,12 +19463,13 @@
         id: 'part_melt',
         title: L('兩個熔成一個', '二つを一つに', 'Melt Two Into One'),
         get: [L('盤上隨機 1 個零件', '盤面の部品1個（ランダム）', '1 random part on board'), L('直接 ★3', 'いきなり★3', 'Straight to ★3')],
-        cost: [L('盤上另外 1 個零件（隨機）', '盤面の別の部品1個（ランダム）', 'Another random part'), L('熔掉', '溶かす', 'Melted')],
+        cost: [L('盤上星最少的 1 個零件', '盤面の別の部品1個（星が最少）', 'Another part (fewest stars)'), L('熔掉', '溶かす', 'Melted')],
         accept: L('丟進爐子', '炉に入れる', 'Melt it'),
         can: () => run.pegs.filter(modPeg).length >= 3 && run.pegs.some(p => modPeg(p) && (p.level || 1) < 3),
         apply: () => {
           const up = anyOf(run.pegs.filter(p => modPeg(p) && (p.level || 1) < 3));
-          const gone = anyOf(run.pegs.filter(p => modPeg(p) && p !== up)), lost = partNames([gone.type]);
+          const rest = run.pegs.filter(p => modPeg(p) && p !== up), low = Math.min(...rest.map(p => p.level || 1));
+          const gone = anyOf(rest.filter(p => (p.level || 1) === low)), lost = partNames([gone.type]);
           dropPart(gone);
           setStar(up, 3);
           return { label: L(`熔掉${lost}`, `${lost}を溶かした`, `Melted ${lost}`), big: `${partNames([up.type])} ★3` };
@@ -19424,11 +19487,17 @@
       {
         id: 'apprentice_pin',
         title: L('學徒來幫忙', '弟子が手伝いに', 'Helping Apprentice'),
-        get: [L('可以多拔細釘，空位能裝零件', '小釘をもう1本、跡に部品', 'Pull a fine pin, fit a part there'), L('+1 根', '+1本', '+1')],
-        cost: [cashL, cut(0.15)],
+        get: [L('多拔 1 根細釘，再送零件（隨機）', '小釘抜き+1本、さらに部品', '1 more fine-pin pull, plus a part'), L('1 個', '1個', '1 part')],
+        cost: [cashL, cut(0.08)],
         accept: L('請他幫忙', '頼む', 'Hire'),
         can: () => pinPullMax() > 0 && run.cash >= 100,
-        apply: () => { run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.15)); run.pinPulls = (run.pinPulls || 0) + 1; }
+        apply: () => {
+          run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.08));
+          run.pinPulls = (run.pinPulls || 0) + 1;
+          const pk = partFor(anyOf(['gold', 'split', 'mult']));
+          run.inventory[pk] = (run.inventory[pk] || 0) + 1;
+          return { label: partNames([pk]), big: L('1 個', '1個', '1 part') };
+        }
       },
       {
         id: 'coin_guess',
@@ -19437,7 +19506,7 @@
         costHead: L('猜錯 50%', 'はずれ 50%', 'Wrong 50%'),
         get: [ballsL, L('+3 顆', '+3玉', '+3')],
         cost: [ballsL, L('−2 顆', '−2玉', '−2')],
-        accept: L('我猜', '当てる', 'Guess'),
+        accept: L('猜正面', '表に賭ける', 'Call heads'),
         can: () => (run.dropsLeft || 0) >= 4,
         apply: () => {
           const win = Math.random() < 0.5;
@@ -19464,12 +19533,12 @@
       {
         id: 'spare_part_loan',
         title: L('隔壁店來借零件', '隣の店が部品を借りに', 'The Neighbor Needs a Part'),
-        get: [L('租金，現金', '貸し賃、所持金', 'Rent, cash'), `+$${Math.round(currentWaveBill() * 0.25).toLocaleString()}`],
+        get: [L('租金，現金', '貸し賃、所持金', 'Rent, cash'), `+$${Math.round(currentWaveBill() * 0.1).toLocaleString()}`],
         cost: [L('盤上 ★2 以上的零件（隨機 1 個）', '盤面の★2以上の部品1個（ランダム）', '1 random part at ★2+'), L('−1 星', '★−1', '★ −1')],
         accept: L('借他', '貸す', 'Lend it'),
         can: () => run.pegs.some(p => modPeg(p) && (p.level || 1) >= 2),
         apply: () => {
-          addRunCash(Math.round(currentWaveBill() * 0.25), BILL_CASH);
+          addRunCash(Math.round(currentWaveBill() * 0.1), BILL_CASH);
           const p = anyOf(run.pegs.filter(q => modPeg(q) && (q.level || 1) >= 2)), was = p.level;
           setStar(p, was - 1);
           return { label: partNames([p.type]), big: `★${was} → ★${was - 1}` };
@@ -19491,11 +19560,11 @@
         id: 'mystery_box',
         title: L('神祕零件箱', '謎のパーツ箱', 'Mystery Crate'),
         get: [L('風車、太鼓、算盤隨機抽', '風車・太鼓・そろばんから', 'Pinwheel, Taiko or Abacus'), L('2 個', '2個', '2 parts')],
-        cost: [ballsL, L('−1 顆', '−1玉', '−1')],
+        cost: [ballsL, L('−2 顆', '−2玉', '−2')],
         accept: L('開箱', '開ける', 'Open it'),
-        can: () => (run.dropsLeft || 0) > 2,
+        can: () => (run.dropsLeft || 0) >= 4,
         apply: () => {
-          run.dropsLeft = Math.max(1, run.dropsLeft - 1);
+          run.dropsLeft = Math.max(1, run.dropsLeft - 2);
           const hi = ['split', 'mult', 'abacus'];
           const won = [];
           for (let k = 0; k < 2; k++) {
@@ -19503,7 +19572,7 @@
             run.inventory[pk] = (run.inventory[pk] || 0) + 1;
             won.push(pk);
           }
-          return { label: partNames(won), big: L('2 個', '2個', '2 parts') };
+          return { label: partNames(won), big: L('2 個', '2個', '2 parts'), parts: won };
         }
       },
       {
@@ -19537,7 +19606,7 @@
         costHead: L('猜錯 50%', 'はずれ 50%', 'Wrong 50%'),
         get: [cashL, `+$${Math.round(run.cash * 0.5).toLocaleString()}`],
         cost: [cashL, cut(0.5)],
-        accept: L('押一半現金', '所持金の半分を賭ける', 'Bet half my cash'),
+        accept: L('押單數', '奇数に賭ける', 'Bet on odd'),
         can: () => run.cash >= 120,
         apply: () => {
           const bet = Math.round(run.cash * 0.5), win = Math.random() < 0.5;
@@ -19567,11 +19636,11 @@
         id: 'blackout_neon',
         title: L('昭和停電', '昭和停電', 'Blackout'),
         get: [L('空釘孔裝上隨機零件', '空き穴にランダムな部品', 'Random parts fill empty slots'), L('2 個', '2個', '2 parts')],
-        cost: [ballsL, L('−1 顆', '−1玉', '−1')],
+        cost: [ballsL, L('−3 顆', '−3玉', '−3')],
         accept: L('搶裝', '装着', 'Install'),
-        can: () => (run.dropsLeft || 0) > 2 && run.pegs.filter(p => p.type === 'empty').length >= 2,
+        can: () => (run.dropsLeft || 0) >= 5 && run.pegs.filter(p => p.type === 'empty').length >= 2,
         apply: () => {
-          run.dropsLeft = Math.max(1, run.dropsLeft - 1);
+          run.dropsLeft = Math.max(1, run.dropsLeft - 3);
           const empties = run.pegs.filter(p => p.type === 'empty');
           const pool = ['gold', 'split', 'mult', 'magnet', 'abacus'];
           const won = [];
@@ -19588,7 +19657,7 @@
       {
         id: 'pawn_relic',
         title: L('黑市當鋪', '闇質屋', 'Pawnshop'),
-        get: [L('盤上隨機 1 個零件升 ★3，再拿現金', '盤面の部品1個が★3、さらに所持金', '1 random part to ★3, plus cash'), `+$${Math.round(currentWaveBill() * 0.45).toLocaleString()}`],
+        get: [L('盤上隨機 1 個零件', '盤面の部品1個（ランダム）', '1 random part on board'), '★3'],
         cost: [L('隨機小物，1 級的會沒收', 'ランダムな縁起物（1級は没収）', 'Random relic (Lv 1 is lost)'), L('−1 級', '−1級', '−1 Lv')],
         accept: L('典當', '質入れ', 'Pawn'),
         can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => modPeg(p) && (p.level || 1) < 3),
@@ -19605,7 +19674,6 @@
               run.relics = (run.relics || []).filter(x => x !== rid);
             }
           }
-          addRunCash(Math.round(currentWaveBill() * 0.45), BILL_CASH);
           const targets = run.pegs.filter(p => modPeg(p) && (p.level || 1) < 3);
           if (targets.length) {
             const p = targets[Math.floor(Math.random() * targets.length)];
@@ -19631,7 +19699,7 @@
       el.innerHTML = `${head ? `<em>${escHtml(head)}</em>` : ''}<span>${escHtml(label)}</span><b${wide ? ' class="long"' : ''}>${escHtml(big)}</b>`;
     };
     const deal = eventModal; // 結果狀態的樣式掛在整個彈窗上
-    deal.classList.remove('result', 'bad', 'patron');
+    deal.classList.remove('acted', 'result', 'bad', 'patron');
     eventDeclineBtn.classList.remove('hidden');
     side(eventGet, ev.getHead || L('拿到', 'もらう', 'You get'), ev.get);
     side(eventCost, ev.costHead || L('付出', '代わりに', 'You pay'), ev.cost);
@@ -19645,7 +19713,9 @@
       const res = ev.apply();
       dayTick('events');
       const grown = run.pegs.find(p => modPeg(p) && p.level === 3 && !full.has(p)); // 事件升到 ★3 的也要能選甲乙
-      if (res && res.bad) sfxWoodThud(); else sfxChinJara();
+      const act = res && EVENT_ACT[ev.id] && !stillMotion() && !globalThis.__SHOWA_HEADLESS;
+      const ring = () => { if (res && res.bad) sfxWoodThud(); else sfxChinJara(); };
+      if (!act) ring();
       renderPartDrawer();
       updatePlayHUD();
       const close = () => {
@@ -19655,13 +19725,13 @@
       };
       if (!res) { close(); return; }
       // 抽到什麼、賭贏還是賭輸：留在同一張字條上，看完再去挑零件
-      if (res.title) eventTitle.textContent = res.title;
+      const reveal = () => { if (res.title) eventTitle.textContent = res.title; deal.classList.toggle('bad', !!res.bad); };
       deal.classList.add('result');
-      deal.classList.toggle('bad', !!res.bad);
       side(eventGet, '', [res.label, res.big]);
       eventAcceptBtn.textContent = L('知道了', 'わかった', 'Got it');
       eventDeclineBtn.classList.add('hidden');
-      eventAcceptBtn.onclick = eventDeclineBtn.onclick = close; // 返回鍵走的是「不用了」那顆
+      eventAcceptBtn.onclick = eventDeclineBtn.onclick = () => (eventActEnd ? eventActEnd() : close()); // 返回鍵走的是「不用了」那顆
+      if (act) playEventAct(EVENT_ACT[ev.id], res, () => { reveal(); ring(); }); else reveal();
     };
     eventDeclineBtn.onclick = () => {
       eventModal.classList.add('hidden');
@@ -19720,7 +19790,7 @@
     run.eventsSeen = (run.eventsSeen || 0) + 1;
     save.patrons = { ...(save.patrons || {}), prev: id };
     cgGameplayStop();
-    eventModal.classList.remove('result', 'bad');
+    eventModal.classList.remove('acted', 'result', 'bad');
     eventModal.classList.add('patron');
     eventDeclineBtn.classList.remove('hidden');
     eventTitle.textContent = patronName(id);
