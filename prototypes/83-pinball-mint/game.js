@@ -4837,7 +4837,7 @@
     { id: 'polish',  icon: 'balls',   now: () => achSum(save.marbleLv), t: n => [`研磨 ${n} 級`, `研磨 ${n}段`, `Polish ${n} lv`], tiers: [[1, 50], [3, 120], [9, 300]] },
     { id: 'gear',    icon: 'gear',    now: () => UPGRADES.reduce((a, u) => a + (Number(save.upgrades[u.id]) || 0), 0), t: n => [`改造 ${n} 級`, `改造 ${n}段`, `${n} upgrades`], tiers: [[3, 50], [10, 120], [20, 250], [28, 500, 'gear:29']] },
     { id: 'keeps',   icon: 'map',     now: () => (save.artifacts || []).length, t: n => [`${n} 件名物`, `名物 ${n}点`, `${n} keepsakes`], tiers: [[1, 50], [3, 120], [6, 250], [9, 500]] },
-    { id: 'endless', icon: 'endless', now: () => save.endlessBestWave, t: n => [`無盡 ${n} 波`, `無尽 ${n}波`, `Endless ${n}`], tiers: [[8, 100, 'ach_endless8'], [10, 150], [12, 250], [15, 400]] },
+    { id: 'endless', icon: 'endless', now: () => save.endlessBestWave, t: n => [`無盡 ${n} 波`, `無尽 ${n}波`, `Endless ${n}`], tiers: [[8, 100, 'ach_endless8'], [12, 150], [16, 250], [20, 400]] },
     { id: 'quests',  icon: 'retry',   now: () => save.stats.quests, t: n => [`領 ${n} 張懸賞`, `懸賞 ${n}枚`, `${n} bounties`], tiers: [[5, 40], [20, 100], [60, 200], [150, 400]] },
     { id: 'daily',   icon: 'daily',   now: () => save.stats.dailies, t: n => [`每日番付 ${n} 天`, `日替わり ${n}日`, `${n} daily wins`], tiers: [[1, 30], [7, 120], [30, 400]] },
     { id: 'bots',    icon: 'bot',     now: () => achSum(save.vsBotWins), t: n => [`贏師傅 ${n} 次`, `師匠に${n}勝`, `Beat masters ${n}`], tiers: [[1, 30], [5, 80], [20, 200]] },
@@ -10650,11 +10650,11 @@
   }
 
   // ===== 彈珠盒（2026-12-15）：一格一顆珠的木盒，點珠子滾到上面的絨布墊 =====
-  // 主角後面那塊色布：四個固定顏色裡挑離彈珠本色最遠的，珠子才跳得出來
+  // 主角後面那塊色布：藍、淺紅、黃裡挑離彈珠本色最遠的，珠子才跳得出來
   function heroGround(col) {
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = /^#[0-9a-f]{6}/i.test(col || '') ? rgb(col) : [128, 128, 128];
     const far = h => rgb(h).reduce((t, v, i) => t + (v - a[i]) ** 2, 0);
-    return ['#8e2620', '#1d3a63', '#1f5c49', '#4b2d73'].reduce((x, y) => (far(y) > far(x) ? y : x));
+    return [PRINT.U, PRINT.RD, PRINT.Y].reduce((x, y) => (far(y) > far(x) ? y : x));
   }
   function buildMarbleBox() {
     const list = MARBLES.concat(GIFT_MARBLES).filter(m => featureOn('marbles') || m.id === 'brass' || m.id === 'glass' || save.unlockedMarbles.includes(m.id));
@@ -10677,7 +10677,7 @@
         [L('落袋', '入賞', 'Payout'), x => `x${Number((x.valMult * (x.mainPay || x.payMult || 1)).toFixed(2))}`]
       ].map(([k, f]) => [k, f(tm), f(nx || tm)]).filter(([, now, next]) => now !== next || (now !== '+$0' && now !== '+0'));
       stage.innerHTML = `
-        <div class="mbox-cushion" style="background:${heroGround(m.baseCol)}"><canvas width="480" height="480"></canvas></div>
+        <div class="mbox-cushion" style="background-color:${heroGround(m.baseCol)}"><canvas width="480" height="480"></canvas></div>
         <div class="mbox-info">
           <div class="mbox-name"><h3>${escHtml(T(m, 'name'))}</h3><button type="button" class="marble-q" aria-label="${L('詳細數值', '詳しい数値', 'Details')}">?</button></div>
           ${marbleHook(m)}
@@ -11979,7 +11979,7 @@
   function currentWaveBill() {
     if (!run) return 0;
     let base = 0;
-    if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.58, run.wave));
+    if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.7, run.wave)); // 改漲幅要同步 supabase/endless.sql 的上限；量測 sim/endless.bench.mjs
     else if (run.week) base = WEEK_BILLS[Math.min(run.wave, WEEK_WAVES - 1)];
     else if (run.mode === 'daily') {
       const dailyBills = run.dayBills || DAILY_BILLS;
@@ -19363,7 +19363,7 @@
     // 跟著帳單算（2026-12-19 使用者回報固定上限 $1,600 太低）：後期帳單十幾萬，固定金額等於沒效果
     const rate = kobanPouchRate(kobanLv);
     if (rate > 0) {
-      // 無盡的帳單每波只漲五成多，照比例給會永遠打不完：約第 9 波起固定
+      // 無盡照比例給會永遠打不完：約第 8 波起固定
       const interest = Math.round((run.mode === 'endless' ? Math.min(waveBill, 10000) : waveBill) * rate);
       if (interest > 0) {
         earn(L('生息','利息','INT'), interest, '#1c5e48');
