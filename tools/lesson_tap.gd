@@ -1,5 +1,5 @@
 extends Node
-## 關卡裡的道具教學：真的用滑鼠玩第 2、3、4、6 關（撤銷要撞到扣愛心才教；第 5 關是頭目關，不教）。加 --gif 把撤銷那段逐格拍下來，看教學什麼時候跳、關掉後有沒有繼續、會不會再跳第二次。
+## 關卡裡的道具教學：真的用滑鼠玩第 2、3、4、6 關（撤銷要撞到扣愛心才教；第 5 關是頭目關，不教）。加 --idle 用停著不動觸發提示（沒加就用連撞兩次）；加 --gif 把撤銷那段逐格拍下來，看教學什麼時候跳、關掉後有沒有繼續、會不會再跳第二次。
 ##   APPDATA=<暫存資料夾>/lesson_save godot --path . -- --tool=lesson_tap --pixel --out=<資料夾> [--lang=es] [--h=1600]
 ## 會真的存檔，所以一定要換掉 APPDATA，沒換就不跑。
 
@@ -37,13 +37,28 @@ func _ready() -> void:
 		st.mark_cleared("a", lv, 3)
 	for e: Array in [[2, "hint"], [3, ""], [4, "undo"], [6, "slot"]]:
 		await _play(int(e[0]), String(e[1]))
+	await _extra()
 	print("shot ", "全部過" if _bad == 0 else "有 %d 項沒過" % _bad)
 	get_tree().quit()
 
 func _play(lv: int, key: String) -> void:
 	var g: Node = await _open(lv)
 	var n := 0
-	if key == "" or key == "undo":
+	if key == "hint":
+		_ok("第 2 關開場不跳教學", g._lesson == "" and g._overlay == null)
+		await _click(g.view.get_global_transform() * g.view._block_rect(int(g.level["solution"][0])).get_center())
+		await _wait(1.0)
+		_ok("  滑出一塊也不跳", g._lesson == "")
+		if "--idle" in OS.get_cmdline_user_args():
+			await _wait(7.5)
+			_ok("  停 8 秒還不跳", g._lesson == "")
+			await _wait(3.0)
+		else:
+			await _bump(g)
+			_ok("  撞一次還不跳", g._lesson == "")
+			await _bump(g)
+		_ok("第 2 關卡住就教提示", g._lesson == "hint")
+	elif key == "" or key == "undo":
 		var full: int = g.board.hearts
 		await _bump(g)
 		if key == "":  # 新手關撞到不扣愛心，不教
@@ -106,6 +121,24 @@ func _play(lv: int, key: String) -> void:
 	if key == "undo":
 		await _bump(g)
 	_ok("  重玩不會再跳", g._lesson == "")
+
+## 彈弓在的時候連撞第二次：先擋下扣愛心，再教提示；自己按過燈泡的人不再教
+func _extra() -> void:
+	var seen: Array = SaveData.store.data["seen_intro"]
+	seen.erase("tip_item_hint")
+	var g: Node = await _open(4)
+	var full: int = g.board.hearts
+	g._slingshot = true
+	g._misses = 1
+	await _bump(g)
+	_ok("彈弓還在時第二次撞到：愛心沒少、彈弓用掉、教提示", g.board.hearts == full and not g._slingshot and g._lesson == "hint", [g.board.hearts, g._slingshot, g._lesson])
+	seen.erase("tip_item_hint")
+	g = await _open(4)
+	await _click(g._hint_btn.get_global_rect().get_center())
+	await _wait(1.0)
+	await _bump(g)
+	await _bump(g)
+	_ok("自己按過燈泡就不再教", "tip_item_hint" in seen and g._lesson == "", g._lesson)
 
 func _bump(g: Node) -> void:
 	for b in g.board.block_count():

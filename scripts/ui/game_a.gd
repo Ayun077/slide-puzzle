@@ -466,6 +466,7 @@ func start() -> void:
 	_run += 1
 	_lesson = ""
 	_bumped = false
+	_misses = 0
 	_flights = 0
 	_land_seq = 0
 	_land_done = 0
@@ -611,16 +612,16 @@ func start() -> void:
 
 
 ## 道具一次只教一個，用得上時才講，該按的那顆會閃（2026-12-23；原本第 2 關一句話塞三種道具）：
-## 第 2 關開場教提示；第一次撞到扣愛心時教撤銷；第 4 關起、托盤第一次快滿時教托盤 +1
+## 第 2 關起，卡住時教提示（停 10 秒，或連撞兩次）；第一次撞到扣愛心時教撤銷；第 4 關起、托盤第一次快滿時教托盤 +1
 func _teach_item(force := "") -> void:
 	var key := force
 	if key == "":
 		if _overlay != null or not _can_teach():
 			return
-		if level_no == 2 and board.buffer.is_empty():
-			key = "hint"
-		elif _bumped and board.can_undo():
+		if _bumped and board.can_undo():
 			key = "undo"
+		elif (_misses >= 2 or _idle_t >= IDLE) and _hint_due():
+			key = "hint"
 		elif level_no >= 4 and not board.slot_expanded and board.buffer.size() >= board.capacity - 2:
 			key = "slot"
 		if key == "" or _flights > 0 or _moving or busy or SaveData.item_count(key) <= 0 or not _tip_once("tip_item_" + key):
@@ -629,6 +630,7 @@ func _teach_item(force := "") -> void:
 	# 示範動畫加一句話（2026-12-26 開發者：「把示範動畫放進關卡裡」）；看的時候不算時間，關掉後該按的那顆閃
 	_lesson = key
 	_bumped = false
+	_misses = 0
 	_pause_at = Time.get_ticks_msec()
 	var demo: Control = load("res://scripts/ui/item_demo.gd").new()
 	demo.item = "bump" if key == "undo" else key
@@ -638,6 +640,8 @@ func _teach_item(force := "") -> void:
 
 var _lesson := ""  # 正在看哪一樣道具的示範
 var _bumped := false  # 剛撞到、扣了愛心，還沒教過撤銷
+var _misses := 0      # 連續撞到幾次（中間沒有滑出任何一塊）
+const IDLE := 10.0    # 停幾秒算卡住
 
 
 func _can_teach() -> bool:
@@ -648,7 +652,21 @@ func _can_teach() -> bool:
 
 ## 撤銷等玩家第一次點錯才教（2026-12-26 開發者要求；第 1～3 關撞到不扣愛心，那時撤銷沒有用）
 func _undo_due() -> bool:
-	return SaveData.enabled and _can_teach() and SaveData.item_count("undo") > 0 and not "tip_item_undo" in SaveData.store.data["seen_intro"]
+	return _untaught("undo")
+
+
+## 提示等玩家卡住才教（2026-12-26 開發者同意）：原本第 2 關一開場就教，還沒卡住，看完就忘
+func _hint_due() -> bool:
+	if level_no < 2 or not _untaught("hint"):
+		return false
+	for i in board.block_count():
+		if board.tap_ok(i):
+			return true
+	return false  # 沒有一塊動得了：提示沒有用，由 _tell_dead_end 說
+
+
+func _untaught(item: String) -> bool:
+	return SaveData.enabled and _can_teach() and SaveData.item_count(item) > 0 and not "tip_item_" + item in SaveData.store.data["seen_intro"]
 
 
 func _blink(b: Button) -> void:
@@ -1014,7 +1032,10 @@ func _process(_d: float) -> void:
 		_refresh_info_only()
 	if board.state == ABoard.State.PLAYING and _overlay == null and not busy and _observe <= 0.0 and not _wait_tap and _ftue_step < 0 and view.hint_block < 0 and not is_daily and _bg_pause_at == 0 and not BreakTimer.is_open() and bool(SaveData.store.data["settings"].get("idle_hint", true)):
 		_idle_t += _d
-		if _idle_t >= 10.0 and view.nudge_block < 0:
+		if _idle_t >= IDLE and view.nudge_block < 0:
+			_teach_item()
+			if _overlay != null:
+				return
 			var pick := -1
 			for bi in board.block_count():
 				if board.can_exit(bi):
@@ -1240,8 +1261,13 @@ func _on_tap(i: int) -> void:
 			await _anim_shake(i)
 		"bump":
 			Sfx.play("bump")
+			_misses += 1
+			var stuck := _misses >= 2 and _hint_due()  # 撞完就教提示，這次不再跳別的話
 			if bool(res.get("free", false)):  # 新手關：撞回來但不扣愛心，彈弓也不用掉
-				_tip(tr("咚！前面被擋住了，換一塊試試。"), 1.3)
+				if stuck:
+					_queue.clear()
+				else:
+					_tip(tr("咚！前面被擋住了，換一塊試試。"), 1.3)
 			elif _slingshot:
 				_slingshot = false
 				board.hearts += 1
@@ -1252,6 +1278,8 @@ func _on_tap(i: int) -> void:
 			elif _undo_due():  # 第一次真的扣愛心：撞完就教撤銷，愛心和星星的說明留到下次撞到
 				_bumped = true
 				_queue.clear()
+			elif stuck:
+				_queue.clear()
 			elif not is_endless and _tip_once("tip_heart"):  # B. 第一次撞到：說明愛心和星星（2026-11-30）
 				_tip(tr("前面被擋住了，方塊撞回來，扣 1 顆愛心。
 過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。"), 3.2)
@@ -1260,6 +1288,7 @@ func _on_tap(i: int) -> void:
 				view.hint_block = hint0  # 引導中撞到牆：繼續指著同一塊
 		"exit":
 			_bumped = false
+			_misses = 0
 			Sfx.play_slide()
 			_hold_falls(res.get("falls", []))
 			var more: Array = res.get("more", [])
@@ -1616,6 +1645,7 @@ func _do_hint() -> void:
 		if not _spend("hint"):
 			return
 		_items_used += 1
+		_tip_once("tip_item_hint")  # 自己會按了，不用再教
 		view.hint_block = int(r["solution"][0])
 		_hint_sol = r["solution"]
 		_tip(tr("試試看亮起來的這一塊"))
