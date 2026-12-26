@@ -384,7 +384,7 @@ body[data-chapter="9"] {
   flex: 1;
   min-height: 0;
   position: relative;
-  border: 1px solid var(--brass);
+  border: 1px solid #29211f;
   overflow: hidden;
   background: radial-gradient(ellipse 62% 78% at 47% 50%, #23495a 0%, #193541 45%, #0e1f27 100%);
 }
@@ -406,8 +406,7 @@ body[data-chapter="9"] {
   cursor: pointer;
 }
 .svg-plate:hover .plate-coast-rim {
-  stroke: #fff3a8;
-  stroke-width: 2.6px;
+  stroke-width: 7px;
 }
 .svg-plate.locked-plate {
   cursor: not-allowed;
@@ -418,7 +417,7 @@ body[data-chapter="9"] {
 }
 @keyframes frontierPulse {
   0%, 100% { stroke-opacity: 0.95; }
-  50% { stroke-opacity: 0.35; }
+  50% { stroke-opacity: 0.6; }
 }
 .plate-frontier-glow {
   animation: frontierPulse 1.7s ease-in-out infinite;
@@ -1427,11 +1426,6 @@ html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-si
   85% { opacity: 0.65; }
   100% { transform: translate(-48px, 86px) rotate(140deg); opacity: 0; }
 }
-@keyframes clearedGlow {
-  0%, 100% { filter: drop-shadow(0 0 0 rgba(245, 220, 140, 0)); }
-  50% { filter: drop-shadow(0 0 5px rgba(245, 220, 140, 0.55)); }
-}
-
 .svg-plate { transition: transform 0.14s ease, filter 0.18s ease; }
 .svg-plate:not(.locked-plate):active { transform: translateY(2px); }
 .route-line-active { animation: routeFlow 1.4s linear infinite; }
@@ -1441,7 +1435,6 @@ html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-si
   stroke-width: 1.8;
   filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.9));
 }
-.frontier-plate .plate-coast-rim { animation: clearedGlow 2.4s ease-in-out infinite; }
 .frontier-ripple {
   fill: none;
   stroke: #f5dc8c;
@@ -1450,7 +1443,6 @@ html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-si
   animation: frontierRipple 2.4s ease-out infinite;
 }
 .frontier-ripple.delay { animation-delay: 1.2s; stroke: #ff9c8a; }
-.cleared-plate .plate-coast-rim { animation: clearedGlow 3.6s ease-in-out infinite; }
 .map-cloud { fill: rgba(243, 230, 203, 0.18); }
 .map-cloud.c1 { animation: cloudDrift 30s ease-in-out infinite; }
 .map-cloud.c2 { animation: cloudDrift 38s ease-in-out infinite reverse; }

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>昭和遊技場 主頁外框比較</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: #29211f; font-family: "Noto Serif TC", "Songti TC", serif; }
+  .bar { flex: none; display: flex; }
+  .bar button { flex: 1; min-width: 0; min-height: 44px; padding: 0 4px; border: 0; background: #29211f; color: #eae3d0; font: 900 16px "Noto Serif TC", serif; cursor: pointer; }
+  .bar + .bar button { background: #3d2f2a; }
+  .bar button[aria-pressed="true"] { background: #ff7d6a; color: #29211f; }
+  .bar + .bar button[aria-pressed="true"] { background: #eae3d0; }
+  .bar button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  iframe { flex: 1; min-height: 0; width: 100%; max-width: 480px; margin: 0 auto; border: 0; }
+</style>
+</head>
+<body>
+<script>
+{
+  const Q = new URLSearchParams(location.search);
+  // 裡面那一格：真的遊戲（測試存檔，不碰玩家進度、不連伺服器），只換主頁的外框和按鈕
+  const PATCH = {
+    js(t) {
+      let s = t.replace(/\r\n/g, '\n');
+      const swap = (a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 50)); s = s.replace(a, () => b); };
+      swap('  function getStageBackboardCanvas(stage, th) {', "  window.__g = { ev: s => eval(s), v: 'A' };\n  function getStageBackboardCanvas(stage, th) {");
+      swap("const FULL_TEST = /[?&]full=1(&|$)/.test(location.search || '');", 'const FULL_TEST = true;');
+      return s;
+    },
+    html: (t, game) => t.replace('id="titleScreen"', 'id="noTitle"') // 不用先開燈
+      .replace(/<script src="\.\/(net-config|report|save-guard|feedback[\w-]*)\.js[^>]*><\/script>/g, '')
+      .replace(/<script[^>]*src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${game}"><\/script>`)
+  };
+  window.PATCH = PATCH;
+  const boot = async () => {
+    const get = u => fetch(u, { cache: 'no-store' }).then(r => r.text()), url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+    const [html, js] = await Promise.all([get('../index.html'), get('../game.js')]);
+    const out = PATCH.html(html, url(PATCH.js(js))).replace('<head>', `<head><base href="${new URL('../', location.href)}">`);
+    document.open(); document.write(out); document.close();
+  };
+  const page = () => {
+    const PLACES = [[2, '瀨戶'], [7, '淺草'], [5, '小樽']], LOOKS = [['', '現在'], ['a', 'A 墨底'], ['b', 'B 紙底']];
+    let dir = 'a', ch = 2, g = null;
+    document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="bar"></div><iframe title="主頁"></iframe>');
+    const [b1, b2] = document.querySelectorAll('.bar'), fr = document.querySelector('iframe');
+    fr.src = window.FRAME || '?frame=1';
+    const use = () => { const d = fr.contentWindow.document; if (!d.querySelector('#skinCss')) d.head.insertAdjacentHTML('beforeend', '<link id="skinCss" rel="stylesheet" href="design/hub-look/skins.css">'); if (dir) d.documentElement.dataset.skin = dir; else delete d.documentElement.dataset.skin; g.ev(`document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; hubStageView = 'parlor'; parlorDisplayCh = ${ch}; renderHub(); 1`); };
+    const button = (box, text, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', on); b.onclick = fn; box.append(b); };
+    const show = () => {
+      b1.innerHTML = b2.innerHTML = '';
+      LOOKS.forEach(([d, n]) => button(b1, n, dir === d, () => { dir = d; if (g) use(); show(); }));
+      PLACES.forEach(([c, n]) => button(b2, n, ch === c, () => { ch = c; if (g) use(); show(); }));
+    };
+    show();
+    const wait = setInterval(() => { const w = fr.contentWindow; if (!w || !w.__g || w.document.readyState !== 'complete') return; clearInterval(wait); setTimeout(() => { g = w.__g; use(); }, 1200); }, 200);
+  };
+  Q.get('frame') ? boot() : page();
+}
+</script>
+</body>
+</html>
