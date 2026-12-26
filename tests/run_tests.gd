@@ -3892,7 +3892,7 @@ func _test_camp_harvest_landmarks() -> void:
 	var req_mm := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
 	check("func show_request" in req_fp and "m.adventure.request_sections(v)" in req_fp and "_letter_rows(v)" in req_fp, "今日委託頁：訪客、食材食譜、信在同一頁")
 	check("forest.show_request" in req_mm and not ("adventure.show_cooking" in req_mm) and not ("forest.show_mailbox" in req_mm), "營地只剩一顆「今日委託」，不再分營火料理和信箱")
-	check("擺放" in String(cmp_OB.HELP["cabin"][2]) and "拍照" in String(cmp_OB.HELP["cabin"][2]), "營地說明有講擺放和拍照")
+	check("if full and key == \"cabin\":" in req_mm and String(cmp_OB.HELP["cabin"][2]).length() <= 22, "營地說明的「看更多」開圖示卡，不再是一大段字")
 	var cmp_ga := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
 	check("ChapterBoss.of(proto, level_no + 1)" in cmp_ga and "tr(\"下一關有頭目！\")" in cmp_ga, "第一次遇到頭目前，先在上一關按「下一關」時看頭目說明（第 5 關只跳鎖的說明）")
 	# 2026-12-02 主頁訪客：像素泡泡取代文字框、會走動

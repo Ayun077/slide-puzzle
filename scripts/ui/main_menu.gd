@@ -2218,6 +2218,9 @@ func help_gate(key: String, then: Callable) -> bool:
 ## full = false：只給一句話＋「看更多」（第一次打開功能時跳的卡）；true：完整說明（設定 →「遊戲說明」）
 ## 2026-12-14 開發者：文字太多 → 跳出來的卡縮成一句
 func _show_help_card(key: String, on_ok: Callable, full: bool = false) -> void:
+	if full and key == "cabin":  # 2026-12-26 開發者：「看更多」字太多 → 跟營地的「？」同一張圖示卡
+		_camp_rules()
+		return
 	var spec: Array = Onboarding.HELP[key]
 	_close_dialog()
 	var btns: Array = [[tr("知道了"), on_ok, Ui.ACCENT]]
