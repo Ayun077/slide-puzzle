@@ -49,7 +49,7 @@
       const beam = kind === 'beam', W = beam ? 480 : 320, H = beam ? 60 : 480;
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const c = cv.getContext('2d', { willReadFrequently: true }); // 要轉成圖檔，見 uiIcon
-      const [base, cut] = kind === 'light' ? ['#eae3d0', '#d3c8ab'] : skin === 'day' ? ['#3d55c2', '#324799'] : ['#29211f', '#40353a'];
+      const [base, cut] = kind === 'light' ? ['#eae3d0', '#d3c8ab'] : skin === 'day' ? ['#cfc19c', '#bcac83'] : ['#29211f', '#40353a'];
       c.fillStyle = base; c.fillRect(0, 0, W, H);
       const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
       const across = beam ? H : W, along = beam ? W : H, n = beam ? 4 : 11;
