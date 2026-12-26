@@ -6033,3 +6033,48 @@ html[data-skin="day"] :is(#shoutMute, .shout-mute.off, .soul-say.hot, .guide-tab
 /* 藍色只留給小牌子：沒翻過來的木札、排行的分頁 */
 html[data-skin="day"] :is(.dm-tag:not(.up), .bz-plate.open .bz-wood, .rank-switch button:not(.on)) { background: #3d55c2; }
 html[data-skin="day"] :is(.dm-tag:not(.up), .bz-plate.open .bz-wood b, .rank-switch button:not(.on)) { color: #eae3d0; }
+
+/* ===== 兌換頁換版畫：平塗、墨框，沒有金邊、漸層和膠囊 ===== */
+#hubContent > .shop-sub-bar .sub-pill.active { font-size: clamp(13px, 3.75vw, 16px); letter-spacing: 0; white-space: nowrap; } /* 「御用金兌換」五個字以前會被切掉 */
+#hubContent:has(> .kx-sign) { background: var(--wall); border-color: #29211f; box-shadow: none; }
+html[data-skin="day"] .signboard .purse-col .koban-box .ingot-nums small { color: #29211f !important; }
+.kx-sign { background-color: #eae3d0; border: 3px solid #29211f; border-radius: 0; }
+.kx-sign h3 { color: #29211f; } .kx-rate { color: #a5332a; }
+.kx-purse { background: #29211f; border: 0; border-radius: 0; } .kx-purse b { color: #f6c453; }
+.kx-swap { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+.kx-acc { border-color: #eae3d0; border-radius: 0; box-shadow: none; } .kx-acc.linked, .kx-acc.linked .ui-ico { color: #eae3d0; }
+html[data-skin="day"] :is(.kx-acc.linked, .kx-acc.linked .ui-ico) { color: #29211f; } html[data-skin="day"] .kx-acc { border-color: #29211f; }
+.kx-price { color: #29211f; background: #ff7d6a; border: 0; border-radius: 0; }
+.kx-price.big, .kx-plan .kx-price { border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+.kx-shelf { border: 0; border-radius: 0; padding-left: 0; padding-right: 0; }
+.kx-pile { box-shadow: 0 3px 0 #29211f, inset 0 -3px 0 #29211f; }
+.kx-pile em.hot { color: #29211f; background: #f6c453; border-radius: 0; }
+.kx-lip { gap: 3px; padding: 4px 0 0; overflow: hidden; background: #eae3d0; border: 3px solid #29211f; border-top: 0; border-radius: 0; }
+.kx-lip b { color: #29211f; } .kx-lip .kx-price { align-self: stretch; padding: 3px 0 4px; text-align: center; border-top: 3px solid #29211f; }
+.kx-hero { color: #eae3d0; background: conic-gradient(from 5deg at 50% 60%, #3d55c2 0 14deg, #29211f 0 33deg, #3d55c2 0 45deg, #29211f 0 70deg, #3d55c2 0 86deg, #29211f 0 103deg, #3d55c2 0 118deg, #29211f 0 141deg, #3d55c2 0 158deg, #29211f 0 176deg, #3d55c2 0 189deg, #29211f 0 214deg, #3d55c2 0 230deg, #29211f 0 249deg, #3d55c2 0 262deg, #29211f 0 287deg, #3d55c2 0 301deg, #29211f 0 322deg, #3d55c2 0 339deg, #29211f 0); border-color: #29211f; border-radius: 0; box-shadow: none; }
+.kx-hero-head strong { padding: 2px 9px 4px; color: #29211f; background: #eae3d0; text-shadow: none; } .kx-hero-head small { background: #f6c453; border-radius: 0; }
+.kx-hero .kx-price { background: #ff7d6a; } .kx-hero-items > span { background: #eae3d0; border-color: #29211f; border-radius: 0; box-shadow: none; }
+.kx-off { background: #f6c453; border-color: #29211f; color: #29211f; box-shadow: none; }
+.kx-plan { padding: 0; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+.kx-plan > strong { color: #eae3d0; background: #29211f; border-radius: 0; }
+.kx-plan .kx-price { align-self: stretch; justify-self: stretch; padding: 8px; text-align: center; background: #ff7d6a; border-width: 3px 0 0; }
+.kx-plan-split { border-left-color: #94866c; } .kx-left { background: #f6c453; border-color: #29211f; border-radius: 0; }
+.pass-card { margin-top: 0; background: var(--sk-gl), #3d55c2; border-color: #29211f; border-radius: 0; box-shadow: none; }
+.pass-head strong { background: #eae3d0; border: 3px solid #29211f; box-shadow: none; }
+.pass-next b { color: #f6c453; } .pass-next i { background: linear-gradient(90deg, #f6c453 var(--p), #29211f var(--p)); border-color: #29211f; border-radius: 0; }
+.pass-cell { border-color: #29211f; } .pass-cell:nth-child(odd) { background: #eae3d0; } .pass-cell:nth-child(even) { background: #dbd2ba; }
+.pass-cell > small { color: #5a4f45; } .pass-stamp { color: #94866c; border-color: #94866c; }
+.pass-stamp.done { color: #a5332a; border-color: #a5332a; } .pass-stamp.go { color: #29211f; background: #ff7d6a; border-color: #29211f; box-shadow: none; }
+.pass-row.paid { background: #f6c453; border-top-color: #29211f; } .pass-act .show-btn.gold:disabled { background: #cfc19c; }
+.charm-ladder { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.charm-ladder .spend-road { border-top-color: #ff7d6a; }
+.charm-ladder .spend-cell { background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; } .charm-ladder .spend-cell.next { box-shadow: 0 0 0 3px #f6c453; }
+.charm-ladder .spend-cell::before { background: #ff7d6a; border: 0; }
+.charm-ladder .spend-cell-meta small { color: #f6c453; background: #29211f; } .charm-ladder .spend-cell.next small { color: #29211f; background: #ff7d6a; } .charm-ladder .spend-cell.on small { color: #eae3d0; background: #3d55c2; }
+/* 換金錠的視窗 */
+.xch-board { border-color: #29211f; border-radius: 0; }
+.xch-pay > button, .xch-quick button, .xch-pay label { background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+.xch-quick button.on { color: #eae3d0; background: #3d55c2; }
+.xch-slide::-webkit-slider-runnable-track { background: linear-gradient(#f6c453, #f6c453) 0 0 / var(--p, 0%) 100% no-repeat, #94866c; border-color: #29211f; border-radius: 0; } .xch-slide::-moz-range-track { background: linear-gradient(#f6c453, #f6c453) 0 0 / var(--p, 0%) 100% no-repeat, #94866c; border-color: #29211f; border-radius: 0; }
+.xch-slide::-webkit-slider-thumb { background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; } .xch-slide::-moz-range-thumb { background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; }
+.xch-go { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
