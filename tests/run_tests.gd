@@ -3889,7 +3889,8 @@ func _test_camp_harvest_landmarks() -> void:
 	cmp_cv._t = 1.0
 	var cmp_w0: Array = cmp_cv._wander_state()
 	check(bool(cmp_w1[2]) and float(cmp_w1[0]) > 0.0 and not bool(cmp_w0[2]) and float(cmp_w0[0]) == 0.0, "訪客一輪裡有走有停")
-	check("first_perfect and prev_stars_shown > 0" in FileAccess.get_file_as_string("res://scripts/ui/game_a.gd"), "「這關第一次完美！」只在之前過過、這次才第一次完美時出現")
+	var win_src := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
+	check("if perfect and stars == 3 and pic and not brief:" in win_src and "WinCard.hang_medal(pic)" in win_src and not "完美過關 ★" in win_src, "完美過關掛金牌、不寫字；三顆星才掛，前幾關不掛")
 	cmp_cv.free()
 	# 開局看盤面時間（2026-12-04）：3 秒、期間用時不走、點方塊只結束倒數、教學關和無限模式不倒數
 	var obs_src := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
