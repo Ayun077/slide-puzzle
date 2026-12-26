@@ -1866,7 +1866,7 @@ T = {
     "去釣魚": ("Go fishing", "釣りに行く", "Ir a pescar"),
     "收到的信": ("Letters", "とどいた手紙", "Cartas recibidas"),
     # ---------- 2026-12-08 健檢後修改 ----------
-    "連消 ✓": ("Chain ✓", "連続消し ✓", "Cadena ✓"),
+    "連擊": ("Combo", "コンボ", "Combo"),
     "（連消 +%d）": (" (chain +%d)", "（連続消し +%d）", " (cadena +%d)"),
     # ---------- 2026-12-13 連擊第四版（主線第 3 顆星改看連擊） ----------
     "三星：不撞牆＋連擊 ×%d": ("3 stars: no bumps + a ×%d combo", "★3：ぶつからない＋%d コンボ", "3 estrellas: sin choques + combo ×%d"),

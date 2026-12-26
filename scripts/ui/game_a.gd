@@ -280,6 +280,12 @@ func _build() -> void:
 	_info.size = Vector2(_vp.x - (236 if _fire != null else 130), 36)
 	_info.clip_text = true
 	add_child(_info)
+	_star_row = Control.new()
+	_star_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_star_row.size = _info.size
+	_star_row.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_star_row.draw.connect(_draw_star_row)
+	_info.add_child(_star_row)  # 跟著資訊列一起讓位給連擊跳字
 
 	# 左上角縮圖：提示正在拆哪張圖
 	if level.has("picture"):
@@ -994,11 +1000,10 @@ func _info_text() -> String:
 		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
 	# 2026-12-08 開發者：托盤格子本身就看得到，用時只有比速度的每日挑戰在乎 → 主線不再顯示這一列
 	var txt := (tr("用時 %s") % _fmt_ms(_elapsed())) if is_daily else ""
-	if not is_endless and board.state == ABoard.State.PLAYING and board.streak >= 2:
+	if board.chain_star:
+		pass  # 第 3 顆星的條件改用畫的（_draw_star_row）
+	elif not is_endless and board.state == ABoard.State.PLAYING and board.streak >= 2:
 		txt = tr("連擊 ×%d 進行中") % board.streak  # 連擊還連著就看得到（2026-12-13）
-	elif not is_endless and board.chain_star and board.state == ABoard.State.PLAYING:
-		# 第 3 顆星的條件要看得到：還沒連擊夠就提醒，做到了打勾
-		txt = tr("連消 ✓") if board.best_streak >= ABoard.STAR_STREAK else tr("三星：不撞牆＋連擊 ×%d") % ABoard.STAR_STREAK
 	if Release.ATTEMPT_LIMIT and not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += (tr("　·　今日剩 %d 次") if txt != "" else tr("今日剩 %d 次")) % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
@@ -1205,6 +1210,59 @@ func _light_thumb() -> void:
 func _set_info() -> void:
 	_info.text = _info_text()
 	Ui.fit_label(_info)
+	var lit: int = _star_state()[0]
+	if lit > _stars_lit and _stars_lit > 0 and _star_row.visible and board.state == ABoard.State.PLAYING:
+		var tw := _star_row.create_tween()  # 第 3 顆亮起來：跳一下
+		tw.tween_method(func(v: float) -> void:
+			_star_pop = v
+			_star_row.queue_redraw(), 1.0, 0.0, 0.5)
+	_stars_lit = lit
+	_star_row.visible = board.chain_star
+	_star_row.queue_redraw()
+
+
+var _star_row: Control
+var _stars_lit := 0
+var _star_pop := 0.0
+
+
+## 現在過關會拿幾顆星、連擊連到第幾次（-1 = 不用再連：已經做到，或撞過牆拿不到第 3 顆了）
+func _star_state() -> Array:
+	var clean := clampi(board.hearts - board.refunded, 1, 3)
+	if clean < 3:
+		return [clean, -1]
+	return [3, -1] if board.best_streak >= ABoard.STAR_STREAK else [2, mini(board.streak, ABoard.STAR_STREAK)]
+
+
+## 愛心下面的三顆小星星（2026-12-27 開發者：「改愛心下面那行三星小字」；原本是一行很小的「三星：不撞牆＋連擊 ×3」）：
+## 亮的 = 現在過關會拿到的；第 3 顆還沒亮時，旁邊三格連擊連一次亮一格
+func _draw_star_row() -> void:
+	if board == null or not board.chain_star:
+		return
+	var st := _star_state()
+	var pips := int(st[1])
+	var f := Ui.font_at(_star_row, 22)
+	var fs := Ui.body_fs(22)
+	var word := tr("連擊")
+	var ww := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var w := 104.0 + (20.0 + ww + 10.0 + ABoard.STAR_STREAK * 24.0 - 4.0 if pips >= 0 else 0.0)
+	var x := floorf((_star_row.size.x - w) * 0.5)
+	var tex := PixelUi.icon("star")
+	for k in 3:
+		var r := Rect2(x + k * 36.0, 2, 32, 32)
+		if k == 2 and _star_pop > 0.0:
+			var g := roundf(sin(_star_pop * PI) * 3.0) * 2.0  # 往上長，底下才不會被切掉
+			r = Rect2(r.position - Vector2(g, g * 2.0), r.size + Vector2(g, g) * 2.0)
+		_star_row.draw_texture_rect(tex, r, false, Color.WHITE if k < int(st[0]) else Color(0.35, 0.3, 0.28, 0.35))
+	if pips < 0:
+		return
+	x += 124.0
+	_star_row.draw_string(f, Vector2(x, 26), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Ui.TEXT)
+	x += ww + 10.0
+	for k in ABoard.STAR_STREAK:
+		var o := Rect2(x + k * 24.0, 8, 20, 20)
+		_star_row.draw_rect(o, PixelUi.INK)
+		_star_row.draw_rect(o.grow(-4), Color("#f5a623") if k < pips else Color("#efe2c8"))
 
 
 func _item_count_text(item: String) -> String:
