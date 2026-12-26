@@ -24,7 +24,7 @@ if (!D.secs) {
   const still = many(40, () => game(() => aim(pw[0][0])));
   console.log('只瞄準', pw[0][0], rate(still), pct(still));
   api.duoStart(id); const H = api.run.pegs.filter(p => p.type !== 'pin'), full = D.parts.map(x => x[0]), free = H.map((p, i) => i).filter(i => H[i].type === 'empty');
-  const tries = many(26, () => { const f = [...full].sort(() => rnd() - 0.5), e = [...free].sort(() => rnd() - 0.5), p = [0.3, 0.42, 0.55, 0.68, 0.8, 0.92][Math.floor(rnd() * 6)], mv = [[f[0], e[0]], [f[1], e[1]]]; return { mv, p, v: mean(many(4, () => game(() => aim(p), mv))) }; }).sort((a, b) => b.v - a.v).slice(0, 4);
+  const tries = many(26, () => { const f = [...full].sort(() => rnd() - 0.5), e = [...free].sort(() => rnd() - 0.5), p = [0.3, 0.42, 0.55, 0.68, 0.8, 0.92][Math.floor(rnd() * 6)], mv = [[f[0], e[0]]]; return { mv, p, v: mean(many(4, () => game(() => aim(p), mv))) }; }).sort((a, b) => b.v - a.v).slice(0, 4);
   tries.forEach(t => { t.v = mean(many(8, () => game(() => aim(t.p), t.mv))); }); tries.sort((a, b) => b.v - a.v);
   const good = many(40, () => game(() => aim(tries[0].p), tries[0].mv));
   console.log('挪好再打', JSON.stringify(tries[0].mv), tries[0].p, rate(good), pct(good));
@@ -38,6 +38,6 @@ if (!D.secs) {
     return run.cash;
   };
   const any = () => 0.22 + rnd() * 0.78, one = p => () => aim(p);
-  const S = process.argv[4]; // 分兩組同時跑
-  for (const [n, g, p, s] of S === 'a' ? [['普通 1 秒一顆', 1, any, 1], ['狂點、零件亂放', 0.3, any, 0]] : [['狂點、零件放中間', 0.3, any, 1], ['狂點、瞄 0.4、放中間', 0.3, one(0.4), 1], ['狂點、瞄 0.8、放中間', 0.3, one(0.8), 1]]) { const a = many(9, () => ride(g, p, s)); console.log(n, rate(a), pct(a)); }
+  const S = process.argv[4]; // 分兩組同時跑；0.75 秒＝連發的速度
+  for (const [n, g, p, s] of S === 'a' ? [['零件亂放、力道亂', 0.75, any, 0], ['零件放中間、力道亂', 0.75, any, 1]] : [['放中間、瞄 0.4', 0.75, one(0.4), 1], ['放中間、瞄 0.8', 0.75, one(0.8), 1]]) { const a = many(16, () => ride(g, p, s)); console.log(n, rate(a), pct(a)); }
 }

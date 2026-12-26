@@ -7,10 +7,10 @@
       ask: ['「我的零用錢只剩五顆珠了。」', '「好東西都裝在最下面，可是打不到…」'], win: '「哇！我要跟同學說是你打的！」', lose: '「沒關係，我明天再來！」' },
     rival: { p: 'rival', stage: 9, cash: 1500, bill: 3700, parts: [[8, 'saisen', 1], [5, 'omikuji', 1], [6, 'mult', 1], [4, 'split', 1]],
       ask: ['「我跟人打賭會贏，結果只剩五顆。」', '「這台交給你了，輸了算我的。」'], win: '「好！這次算我欠你的。」', lose: '「願賭服輸。走，吃麵去！」' },
-    train: { p: 'guard', stage: 12, cash: 0, bill: 70000, secs: 60, inv: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 },
+    train: { p: 'guard', stage: 12, cash: 0, bill: 52000, secs: 60, inv: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 },
       ask: ['「末班車還有一分鐘，珠子隨你打。」', '「打到帳單的錢，就上車吧！」'], win: '「趕上了，快上車！」', lose: '「車開走了。明天同一時間再來。」' }
   };
-  const DUO_BALLS = 5, DUO_GAP = 0.45, DUO_MAX = 30;
+  const DUO_BALLS = 5, DUO_GAP = 0.72, DUO_MAX = 30;
   let duoId = null;
   const duoBest = {};
   function duoStart(id) {
@@ -19,12 +19,12 @@
     document.querySelectorAll('.modal:not(.hidden)').forEach(m => (m.id === 'featModal' ? m.remove() : m.classList.add('hidden')));
     // 大家同一個條件：不算自己買的改造、御守、磨珠與魂
     Object.assign(save, { gems: 999999, upgrades: {}, mainCharms: [], artifacts: [], marbleLv: {}, marbleSouls: {}, conqueredRegions: [], equippedMarble: 'glass', kugiTicket: 0 });
-    save.settings.lang = 'zh-Hant'; save.settings.bgm = false; save.settings.autoFire = false;
+    save.settings.lang = 'zh-Hant'; save.settings.bgm = false; if (!d.secs) save.settings.autoFire = false; // 末班車留著主線的連發，手點也不會比它快
     startStage(d.stage, 'campaign', false, { duo: id });
     run.duo = { id, left: d.secs || 0, going: false, gap: 9, beep: 0, over: false, say: '', sayT: 0, cash: d.cash };
     run.stage = { ...run.stage, bills: [d.bill], boss: null };
     Object.assign(run, { mutator: null, synergyActive: false, relics: [], relicLevels: {}, mainCharms: [], cash: d.cash, dropsLeft: d.secs ? 9 : DUO_BALLS,
-      wrenchLeft: d.secs ? 0 : 2, pinPulls: 0, nudgesLeft: d.secs ? 0 : 2, starterSwap: null, tulipOpen: 0, inventory: Object.fromEntries(Object.keys(PARTS).map(k => [k, (d.inv && d.inv[k]) || 0])) });
+      wrenchLeft: d.secs ? 0 : 1, pinPulls: 0, nudgesLeft: d.secs ? 0 : 2, starterSwap: null, tulipOpen: 0, inventory: Object.fromEntries(Object.keys(PARTS).map(k => [k, (d.inv && d.inv[k]) || 0])) });
     const holes = run.pegs.filter(p => p.type !== 'pin');
     holes.forEach(p => { p.gold = false; p.lucky = false; if (p.type !== 'basic') p.type = 'empty'; });
     (d.parts || []).forEach(([i, type, level]) => { holes[i].type = type; holes[i].level = level; });
@@ -119,7 +119,7 @@
   function duoHint() {
     const d = DUO[run.duo.id];
     if (!Object.values(run.inventory).some(n => n > 0)) { // 沒零件可裝時，這一行改講現在能做什麼
-      const t = d.secs ? '一直射！' : run.wrenchMode ? '點一個零件拔起來' : run.wrenchLeft > 0 ? '零件可以換位置' : '瞄準，發射';
+      const t = d.secs ? save.settings.autoFire ? '連發中' : '一直射！' : run.wrenchMode ? '點一個零件拔起來' : run.wrenchLeft > 0 ? '可以換一個零件的位置' : '瞄準，發射';
       if (drawerHint.dataset.k !== t) { drawerHint.dataset.k = t; drawerHint.innerHTML = `<span>${t}</span>`; }
     }
   }
@@ -152,7 +152,7 @@
     add('<div id="duoShut"></div>', document.getElementById('playfieldBezel'), 'beforeend');
     add('<div id="duoSeat"><canvas width="96" height="120"></canvas><div><b></b><span></span></div></div>', document.querySelector('.tray-left'), 'afterbegin');
     const css = document.createElement('style');
-    css.textContent = `.duo #hudBadgeBar, .duo #backToHubBtn, .duo #autoFireBtn, .duo .relic-strip, .duo-train .tray-strip, .duo #regionArrivalStamp, .duo #boardRuleBanner { display: none !important; }
+    css.textContent = `.duo #hudBadgeBar, .duo #backToHubBtn, .duo:not(.duo-train) #autoFireBtn, .duo .relic-strip, .duo-train .tray-strip, .duo #regionArrivalStamp, .duo #boardRuleBanner { display: none !important; }
 #duoTrack { display: none; width: 100%; height: 30px; flex-shrink: 0; } .duo-train #duoTrack { display: block; }
 #duoSeat { display: none; align-items: center; gap: 7px; color: #f3e6cb; white-space: nowrap; } .duo .tray-lbl { display: none; } .duo:not(.duo-train) #duoSeat { display: flex; }
 #duoSeat canvas { width: 32px; height: 40px; } #duoSeat b { display: block; font-size: 18px; line-height: 1.15; } .duo-train #wrenchBtn { display: none; } #duoSeat span { display: block; font-size: 13px; line-height: 1.2; }
