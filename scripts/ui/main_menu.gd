@@ -524,6 +524,7 @@ func show_cabin(area: String = "") -> void:
 	if not _cabin_edit:  # 擺放家具時要拖曳，不放導覽列
 		_show_tabs("cabin" if _cabin_area == "in" else "camp")
 	_content.add_theme_constant_override("separation", 12)
+	var full: bool = CampRooms.on() and not _cabin_edit and _cabin_area in ["in", "out"]  # 滿版場景（比較用）
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(show_main)
@@ -532,9 +533,10 @@ func show_cabin(area: String = "") -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
 	top.add_child(_coin_badge())
-	_content.add_child(top)
-	add_ask(_camp_rules)
-	_area_tabs()
+	if not full:
+		_content.add_child(top)
+		add_ask(_camp_rules)
+		_area_tabs()
 	var room: Control = CabinView.new()
 	_room = room
 	room.custom_minimum_size = Vector2(0, 360)
@@ -560,6 +562,10 @@ func show_cabin(area: String = "") -> void:
 			SaveData.save_data()
 			Ui.toast(self, tr("點點看家具，每件都有反應！"), 2.5)
 	room.frame_rows = _latest_picture()
+	if full:
+		top.queue_free()
+		CampRooms.new(self).open(_cabin_area, room)
+		return
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
 	fs.set_content_margin_all(8)
@@ -2370,6 +2376,7 @@ func _add_badge(ctrl: Control) -> void:
 var _store_page
 const ScenePages = preload("res://scripts/ui/scene_pages.gd")
 const HomeGround = preload("res://scripts/ui/home_ground.gd")
+const CampRooms = preload("res://scripts/ui/camp_rooms.gd")
 const GiftWindow = preload("res://scripts/ui/gift_window.gd")
 
 

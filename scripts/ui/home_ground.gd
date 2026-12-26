@@ -207,7 +207,7 @@ func _daily_done() -> bool:
 
 # ================= 地面、道路、木牌 =================
 
-func _paint_camp(img: Image, view: Control, next: int, items: Array) -> void:
+func _paint_ground(img: Image, view: Control) -> void:
 	# 地面跟上半部用同一套顏色和同一條路
 	var opts: Dictionary = view._out_opts([])
 	var snowy := bool(opts["snowy"])
@@ -228,6 +228,11 @@ func _paint_camp(img: Image, view: Control, next: int, items: Array) -> void:
 			for x in W:
 				var c := img.get_pixel(x, y)
 				img.set_pixel(x, y, Color(c.r * Road.NIGHT.r, c.g * Road.NIGHT.g, c.b * Road.NIGHT.b))
+
+
+func _paint_camp(img: Image, view: Control, next: int, items: Array) -> void:
+	_paint_ground(img, view)
+	var snowy := bool(view._out_opts([])["snowy"])
 	var here := img.get_pixel(2, 2)
 	var bare := img.duplicate() as Image
 	_paint_sign(img, next, snowy, here.darkened(0.16))

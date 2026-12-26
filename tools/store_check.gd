@@ -91,7 +91,7 @@ func _use_long_locale() -> void:
 	load("res://scripts/ui/ui.gd").reset_font()
 
 
-const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
+const PAGES := ["main", "cabin", "cabin_in", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
 	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "feedback_1", "feedback_2", "feedback_3", "feedback_4", "feedback_sent", "feedback_kept", "feedback_mail", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "expedition_dish", "expedition_feast", "exp_way", "exp_boss", "exp_top", "exp_last", "exp_chest", "exp_shop", "exp_event", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
 	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music",
 	"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect"]
@@ -107,6 +107,12 @@ func _open(menu: Node, pg: String) -> void:
 					SaveData.store.data["shop"]["theme"] = a.substr(8)
 			menu.show_main()
 		"cabin": menu.show_cabin()
+		"cabin_in":
+			SaveData.store.add_gold(5000)
+			for fid in ["window", "bed", "rug", "fireplace", "lamp"]:
+				if not fid in SaveData.store.data["cabin"]:
+					SaveData.store.data["cabin"].append(fid)
+			menu.show_cabin("in")
 		"camp":
 			SaveData.store.data["growth_seen"] = (SaveData.store.data["cleared"]["a"] as Array).duplicate()  # 不跳「長出 N 樣」提示
 			menu.show_cabin("out")  # 屋外營地：長出來的東西、採收泡泡、地標（2026-12-01）
