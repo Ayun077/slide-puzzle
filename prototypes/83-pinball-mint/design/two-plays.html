@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>替別人打・末班車　試玩</title>
+<meta name="claude:search" content="昭和風彈珠台的兩個新玩法試玩：替常客用剩下五顆珠救回殘局，以及六十秒內珠子不限的末班車。手機直向操作。">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: #17100b; color: #f3e6cb; font-family: "Noto Serif TC", "Songti TC", serif; }
+  .bar { display: flex; gap: 5px; justify-content: center; padding: 5px 5px 0; }
+  button { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 9px; white-space: nowrap; color: #f0d078; background: #2b1b12; border: 1.5px solid #8c621d; border-radius: 3px; cursor: pointer; }
+  button.on { color: #241912; background: #f0d078; }
+  iframe { flex: 1; width: 100%; max-width: 460px; min-height: 0; margin: 5px auto 0; border: 0; background: #17100b; }
+</style>
+</head>
+<body>
+<div class="bar" id="m"></div><iframe id="f" title="試玩" src="./game.html" allow="autoplay"></iframe>
+<script>
+const LIST = [['noodle', '麵攤阿伯'], ['kid', '小學生'], ['rival', '打賭大叔'], ['train', '末班車']];
+let now = 'noodle', ready = false;
+const $ = i => document.getElementById(i);
+const send = () => { if (ready) $('f').contentWindow.postMessage({ duo: now }, '*'); };
+function build() {
+  $('m').innerHTML = '';
+  LIST.forEach(([id, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.className = id === now ? 'on' : ''; b.onclick = () => { now = id; build(); send(); }; $('m').appendChild(b); });
+}
+build();
+window.addEventListener('message', e => { if (e.source === $('f').contentWindow && e.data && e.data.duoReady && !ready) { ready = true; send(); } });
+</script>
+</body>
+</html>
