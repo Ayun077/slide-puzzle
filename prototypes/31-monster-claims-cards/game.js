@@ -1502,7 +1502,7 @@ function saveActiveRun(phase = 'card', extra = {}) {
       runArcIds: state.runArcs.map(a => a.id), goalIds: state.goals.map(g => g.id),
       newsId: state.news ? state.news.id : null, usedNews: state.usedNews,
       usedRares: [...state.usedRares], arcs: state.arcs,
-      fraudDays: state.fraudDays, fraudsCaught: state.fraudsCaught, fraudsThisWeek: state.fraudsThisWeek,
+      fraudDays: state.fraudDays, fraudsCaught: state.fraudsCaught, fraudsPaid: state.fraudsPaid, fraudsThisWeek: state.fraudsThisWeek,
       raidsSeen: state.raidsSeen, raidsThisWeek: state.raidsThisWeek,
       dirText: state.directive ? state.directive.text : null,
       usedDirTexts: state.usedDirectives.map(d => d.text), directivesDone: state.directivesDone,
@@ -1556,7 +1556,7 @@ function resumeActiveRun() {
     lastSide: 'right', identity: raw.identity || 'rookie',
     runArcs, goals, news, usedNews: raw.usedNews || [], usedRares: new Set(raw.usedRares || []),
     arcs: raw.arcs || {}, raidBag: [], fraudBag: [], rushBag: [],
-    fraudDays: raw.fraudDays || [], fraudsCaught: raw.fraudsCaught || 0, fraudsThisWeek: raw.fraudsThisWeek || 0,
+    fraudDays: raw.fraudDays || [], fraudsCaught: raw.fraudsCaught || 0, fraudsPaid: raw.fraudsPaid || 0, fraudsThisWeek: raw.fraudsThisWeek || 0,
     raidsSeen: raw.raidsSeen || 0, raidsThisWeek: raw.raidsThisWeek || 0,
     directive, usedDirectives, directivesDone: raw.directivesDone || 0,
     weekStart: raw.weekStart || { ...START },
@@ -1745,7 +1745,7 @@ function initGame(seedOverride = null) {
     lastSide: 'right', isFirstRun, rookieRun: isFirstRun, revived: false, endless: false, daily: false, dailyKey: null, dailyMod: null, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
     arcs: Object.fromEntries(runArcs.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false, steps: 0, prev: null }])),
     bonds: {}, links: [], usedLinks: [], helpDay: -1, chatDay: -9,
-    raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsThisWeek: 0,
+    raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsPaid: 0, fraudsThisWeek: 0,
     denyTotal: 0, denyStreak: 0, denyByWho: {}, grudgeWho: null,
     raidsSeen: 0, raidsThisWeek: 0, directive: null, usedDirectives: [], directivesDone: 0,
     weekStart: { ...START }, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
@@ -2216,8 +2216,8 @@ function startDay(isColdOpen = false) {
   const q = [];
   const curatedFirstDay = isColdOpen && state.isFirstRun;
   if (curatedFirstDay) {
-    const lispRaid = RAIDS.find(r => r.who === 'mimic');
-    if (lispRaid) q.push({ kind: 'raid', card: lispRaid });
+    const firstRaid = RAIDS.find(r => r.first);  // 新玩家的第一張：要直白，不用諧音梗
+    if (firstRaid) q.push({ kind: 'raid', card: firstRaid });
     ['dragon', 'hero'].forEach(aid => {
       const arc = state.runArcs.find(a => a.id === aid);
       if (arc) q.push({ kind: 'arc', arc });
@@ -2292,6 +2292,7 @@ function startDay(isColdOpen = false) {
       highC: state.m.c >= 9,
       highT: state.m.t >= 7,
       frauds2: state.fraudsCaught >= 2,
+      fooled: state.fraudsPaid >= 1,  // 真的賠給騙子過，牠才會回來自首
       clauses3: state.learned.size >= 3
     };
     const eligible = RARES.filter(r => !state.usedRares.has(r.id) && condOk[r.cond]);
@@ -2729,7 +2730,7 @@ const COACH = {
     { on: '#fraudClue', t: T('名冊上有牠，可是申請書上有這種痕跡：是冒名的。') },
     { on: '#verifyBtn', t: T('一樣按「查無保戶」拆穿。真的保戶，申請書不會有痕跡。') }
   ],
-  stamp: () => [{ on: '#clauseBtn', t: T('牠在鑽合約漏洞！蓋藍章擋回去，不用賠還能賺一點。但一週只有幾次，牠也會生你的氣。') }],
+  stamp: () => [{ on: '#clauseBtn', t: T('牠在鑽合約漏洞！蓋藍章擋回去，不用賠還能賺一點。但一週通常只能蓋 1 次，牠也會生你的氣。') }],
   gate: () => [{ on: '#gateBar', t: T('決戰那天，城門要比勇者高，不然保戶會被打跑。現金可以隨時拿來加固。') }],
   link: () => [
     { on: '.clients-row', t: T('名冊上有愛心的，記得你幫過牠；有驚嘆號的還在生氣。決戰那天，有愛心的會來幫忙。') }
@@ -3055,6 +3056,7 @@ function choose(side, stampPt = null) {
         opt.fx = { t: 1 }; // 本來就沒保，駁回不會掉保戶；按鈕上的箭頭是騙子自己說的，不算數； 放跑詐保者會助長勇者氣焰
         fraudNote = `<span class="cont">${T('（放跑了無保單詐保者！街坊傳開，勇者 +1！）')}</span>`;
       } else if (side === 'right') {
+        state.fraudsPaid += 1;
         opt.fx = { g: Math.min(opt.fx.g || 0, -3) }; // 沒保單也不會變成保戶； 白賠詐保重傷金庫
         fraudNote = `<span class="cont">${item.imp ? T('（事後對帳：來的是冒名的！這筆白賠了！）') : T('（事後對帳：下面的名冊根本沒有牠！這筆白賠了！）')}</span>`;
       }
@@ -3119,7 +3121,7 @@ function choose(side, stampPt = null) {
     }
     if (item.vip && item.kind !== 'fraud' && (side === 'right' || opt.viaClause)) {
       changeMeters({ g: hasRelic('vipBell') ? 3 : 2 });
-      clauseBonusNote += `<span class="relic-trig">${T('【★ VIP 大單成案】額外入帳現金 +2G！')}</span>`;
+      clauseBonusNote += `<span class="relic-trig">${opt.viaClause ? T('【★ VIP 加碼】額外入帳現金 +2G！') : T('【★ VIP 大單成案】額外入帳現金 +2G！')}</span>`;
     }
     if (opt.set) {
       const wasSet = !!state.flags[opt.set];
@@ -3552,7 +3554,7 @@ function renderMeters(changed = {}) {
     $(`v-${k}`).textContent = v;
     const meter = $(`m-${k}`).closest('.meter');
     meter.classList.remove('flash-up', 'flash-down');
-    meter.classList.toggle('danger', k === 't' ? v >= 8 : v <= 2);
+    meter.classList.toggle('danger', k === 't' ? v >= 8 : v <= (k === 'g' ? 3 : 2));
     const d = changed[k];
     if (d) meter.classList.add((k === 't' ? d < 0 : d > 0) ? 'flash-up' : 'flash-down');
   });
