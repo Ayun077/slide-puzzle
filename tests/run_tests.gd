@@ -1709,6 +1709,19 @@ func _test_expedition_market() -> void:
 			ids[id] = true
 			check(COL.name_of(String(g["kind"]), String(id)) != "", "物品 %s 有名稱" % id)
 	check(not dup, "物品圖鑑沒有重複的物品")
+	var no_src := []
+	var no_tr := []
+	var en: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/en.json"))
+	for g in COL.groups():
+		for id in g["ids"]:
+			var src: Array = COL.source(s, String(g["kind"]), String(id))
+			if src.size() != 4 or String(src[1]) == "":
+				no_src.append(id)
+			for w in [src[1], src[2]]:
+				if String(w) != "" and not en.has(w):
+					no_tr.append(w)
+	check(no_src.is_empty(), "物品圖鑑每一件都寫得出從哪裡拿（缺：%s）" % str(no_src))
+	check(no_tr.is_empty(), "物品圖鑑的來源都有翻譯（缺：%s）" % str(no_tr))
 	# 插頁廣告：第 15 關以後每 3 關一次；買了移除廣告就不播
 	const AR = preload("res://scripts/core/ad_rules.gd")
 	var sa := SaveStore.new()

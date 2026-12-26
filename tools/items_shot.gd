@@ -107,10 +107,12 @@ func _ready() -> void:
 	await _wait(0.4)
 	_ok("家具捲得動", sc.scroll_vertical > 0)
 	_save("91scroll")
-	for id in ["hammock", "flag", "frame"]:
-		m._home_scene.get_meta("page")._about("furniture", id)
+	for e: Array in [["furniture", "hammock"], ["bag", "honey"], ["bag", "crop_grape"], ["fish", "rainbow"], ["fish", "salmon"], ["pet", "pet_boss_dragon"], ["pet", "pet_fox"], ["frame", "frame_spring"], ["costume", "cos_witch"], ["bag", "dish_pie"]]:
+		var id := String(e[1])
+		m._home_scene.get_meta("page")._about(String(e[0]), id)
 		await _wait(0.3)
 		_save("92" + id)
+		print("shot 來源 ", id, "：", m._dialog.find_children("*", "HBoxContainer", true, false).filter(func(c: Node) -> bool: return c.has_meta("source")).map(func(c: Node) -> String: return c.get_meta("source")))
 		m._close_dialog()
 		await _wait(0.3)
 	await _tap(m, "back", true)

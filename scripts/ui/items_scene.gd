@@ -224,8 +224,8 @@ func _piece(kind: String, id: String, box: Vector2) -> Button:
 	for c: Control in pic.find_children("*", "Control", true, false):
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not have and not hidden:
-		if kind == "pet":  # 皇冠疊在身上，用半透明會變成一塊黑
-			pic.modulate = Color(0.34, 0.47, 0.44)
+		if kind == "pet":  # 皇冠疊在身上，用半透明會變成一塊黑：整隻塗成同一個顏色
+			pic.material = _flat(Color("#56766f"))
 		else:
 			pic.modulate = Color(0.45, 0.55, 0.52, 0.7) if kind in ["theme", "expansion"] else Color(0.14, 0.24, 0.22, 0.5)
 	var need := pic.custom_minimum_size
@@ -246,6 +246,38 @@ func _piece(kind: String, id: String, box: Vector2) -> Button:
 		tag.size = Vector2(14, 5) * U
 		b.add_child(tag)
 	return b
+
+
+static func _flat(c: Color) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item; uniform vec4 ink : source_color; void fragment() { COLOR = vec4(ink.rgb, step(0.6, COLOR.a)); }"
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("ink", c)
+	return mat
+
+
+## 從哪裡拿：一個圖示加一兩個詞
+func _from(kind: String, id: String) -> Control:
+	var src: Array = Collection.source(SaveData.store, kind, id)
+	var s := _tr(String(src[1]))
+	if String(src[2]) != "":
+		s += "・" + _tr(String(src[2]))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	var ic: Control = PageDeco._icon(String(src[0]), 44.0)
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(ic)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(Ui.label(s, 28, INK, HORIZONTAL_ALIGNMENT_LEFT))
+	if int(src[3]) > 0:  # 還要先打倒某一關的頭目
+		v.add_child(Ui.label(_tr("打倒第 %d 關頭目") % int(src[3]), 22, INK, HORIZONTAL_ALIGNMENT_LEFT))
+	row.add_child(v)
+	row.set_meta("source", s)
+	return row
 
 
 func _item(kind: String, id: String, px: float) -> Control:
@@ -308,15 +340,20 @@ func _about(kind: String, id: String) -> void:
 	var have := Collection.has(SaveData.store, kind, id)
 	var hidden := Collection.secret(SaveData.store, kind, id)
 	var note := _tr("還沒拿到") if hidden else _tr(String(Market.RARITY_NAMES[Collection.rarity(kind, id)]))
-	if not have and not hidden:
-		note += "・" + _tr("還沒拿到")
 	var big: Control = null
 	if not hidden:
 		var cc := CenterContainer.new()
-		cc.add_child(_item(kind, id, 200.0))
-		if not have:
+		var pic := _item(kind, id, 200.0)
+		cc.add_child(pic)
+		if not have and kind == "pet":
+			pic.material = _flat(Color("#8a6845"))
+		elif not have:
 			cc.modulate = Color(0.25, 0.17, 0.1, 0.5)
-		big = cc
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 12)
+		v.add_child(cc)
+		v.add_child(_from(kind, id))
+		big = v
 	Board.use("tag")
 	m._dialog = Ui.overlay(m, "？" if hidden else _tr(Collection.name_of(kind, id)), note, Ui.TEXT, [[_tr("關閉"), m._close_dialog]], big)
 	m._dialog.gui_input.connect(func(ev: InputEvent) -> void:

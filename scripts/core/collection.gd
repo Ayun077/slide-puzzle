@@ -102,6 +102,63 @@ static func kind_of(id: String) -> String:
 	return Products.kind_of(id)
 
 
+## 從哪裡拿（2026-12-26 開發者同意在圖鑑寫來源）：[圖示, 文字（要翻譯）, 補充（要翻譯，可空）, 第幾關的頭目（0＝不用）]
+const AREA_NAMES := {"in": "小木屋", "out": "營地", "attic": "閣樓", "tree": "樹屋", "boat": "湖邊船屋"}
+const SEASON_NAMES := {"spring": "春天", "summer": "夏天", "autumn": "秋天", "winter": "冬天"}
+const PASS_NAMES := {"spring": "春季通行證限定", "summer": "夏季通行證限定", "autumn": "秋季通行證限定", "winter": "冬季通行證限定"}
+const FURNITURE_FROM := {"fish": ["trout", "釣魚"], "fest": ["lantern", "季節祭典"], "exp": ["map", "森林探險登頂獎勵"], "pass": ["star", "通行證獎勵"],
+	"code": ["heart", "兌換碼"], "iap": ["heart", "贊助包限定"], "story": ["blocks", "主線走完才拿得到"]}
+const RECORD_FROM := {"default": ["heart", "一開始就有"], "shop": ["stall", "商店"], "fish": ["trout", "釣魚"], "expedition": ["map", "探險第 10 層"],
+	"festival": ["lantern", "祭典全部過關"], "summit": ["map", "探險第 15 層"], "stickers": ["star", "集滿貼紙"]}
+
+static func source(store, kind: String, id: String) -> Array:
+	match kind:
+		"fish":
+			if id == "salmon" and not Fishing.has_salmon(store):
+				return ["trout", "釣魚", "兌換碼", 0]
+			for s: String in Fishing.SEASONAL:
+				if Fishing.SEASONAL[s]["id"] == id:
+					return ["trout", "釣魚", SEASON_NAMES[s], 0]
+			for spot: String in Fishing.SPOT_FISH:
+				if Fishing.SPOT_FISH[spot].any(func(c: Dictionary) -> bool: return c["id"] == id):
+					return ["trout", "釣魚", "湖邊船屋" if spot == "boat" else "湖邊", 0]
+			return ["trout", "釣魚", "", 0]
+		"furniture":
+			var it := CabinItems.find(id)
+			var from := CabinItems.source(it)
+			if from != "":
+				return FURNITURE_FROM[from] + ["", 0]
+			if id in CabinItems.STARTER or id in CabinItems.STARTER_2 or id in CabinItems.STARTER_3:
+				return ["heart", "一開始就有", "", 0]
+			return ["coin", AREA_NAMES[String(it.get("area", "in"))], "", 0]
+		"bag":
+			if id.begins_with("dish_"):
+				return ["pot", "營火料理", "", 0]
+			if id.begins_with("crop_"):
+				var Garden = load("res://scripts/core/garden.gd")
+				var c: Dictionary = Garden.find(id)
+				return ["leaf", "菜圃", "", 0 if Garden.unlocked(store, c) else int(c["boss"])]
+			if id.begins_with("specimen_"):
+				return ["trout", "釣魚", "", 0]
+			if id == "carved_bird":
+				return ["stamp", "每日挑戰", "", 0]
+			return ["map", "探險第 15 層" if id == "star_sand" else "森林探險", "", 0]
+	var p := Products.find(id)
+	if kind == "record":
+		return RECORD_FROM[String(p["src"])] + ["", 0]
+	if bool(p.get("code", false)):
+		return ["heart", "兌換碼", "", 0]
+	if p.has("pass"):
+		return ["star", PASS_NAMES[String(p["pass"])], "", 0]
+	if p.has("iap"):
+		return ["heart", String(Products.find(String(p["iap"]))["name"]), "", 0]
+	if int(p.get("price_gold", 0)) <= 0:
+		return ["heart", "一開始就有", "", 0]
+	if kind == "costume":
+		return ["person", "營地", "人物", 0]
+	return ["stall", "商店", "", 0 if Products.boss_pet_open(store, id) else int(p["boss"])]
+
+
 ## 收集進度 [拿到, 全部]
 static func progress(store) -> Array:
 	var got := 0
