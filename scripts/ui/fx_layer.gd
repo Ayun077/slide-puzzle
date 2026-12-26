@@ -8,7 +8,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)  # 只設錨點的話大小會停在 0，彩帶全擠在左上角（2026-12-27）
 	_rng.randomize()
 
 

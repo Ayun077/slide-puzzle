@@ -885,7 +885,7 @@ func _refresh() -> void:
 	_set_tool(_slot_btn, tr("已用") if board.slot_expanded else _item_count_text("slot"), board.slot_expanded or board.state == ABoard.State.WON)
 	if _pull_btn:
 		var can := eboard.can_pull()
-		_pull_btn.text = (tr("下一排提早掉下來（+%d 分）") % eboard.pull_bonus()) if can else tr("狂熱時間：不會掉新排")
+		_pull_btn.text = (tr("下一排提早掉下來（+%d 分）") % eboard.pull_bonus()) if can or eboard.fever <= 0 else tr("狂熱時間：不會掉新排")
 		_pull_btn.disabled = not can
 		_next_ctrl.queue_redraw()
 	view.queue_redraw()

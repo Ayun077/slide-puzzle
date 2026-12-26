@@ -40,6 +40,7 @@ func _card(g: Node, name: String, record: bool) -> void:
 	_ok("  卡上只有三句：原因、分數、紀錄", texts.size() == 3, texts)
 	_ok("  分數是這一局的分數", load("res://scripts/core/scoring.gd").comma(g.eboard.score) in texts)
 	_ok("  有沒有破紀錄寫對", (tr("本週新紀錄！") in texts) == record)
+	_ok("  沒進狂熱就不寫狂熱", g.eboard.fever > 0 or g._pull_btn.text != tr("狂熱時間：不會掉新排"), g.eboard.fever)
 	await _shot("over_" + name)
 
 func _all() -> void:
@@ -47,7 +48,7 @@ func _all() -> void:
 	Session.endless = {"week": "2026-W52"}
 	var g: Node = await _open(1)
 	await _lose(g, 8)
-	print("shot 彩帶那層的大小 ", g.fx.size, " 畫面 ", g.size)
+	_ok("彩帶那層跟畫面一樣大", g.fx.size == g.size, g.fx.size)
 	await _card(g, "new", true)
 	var first: int = g.eboard.score
 	var gold: int = mini(150, floori(first / 10.0))
