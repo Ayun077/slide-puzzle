@@ -39,10 +39,17 @@
   const glint = (x, y, r, col, rot = 0.2) => put(x, y, rot, 1, () => { trace([[0, -r], [r * 0.09, -r * 0.09], [r * 0.62, 0], [r * 0.09, r * 0.09], [0, r], [-r * 0.09, r * 0.09], [-r * 0.62, 0], [-r * 0.09, -r * 0.09]]); c.closePath(); c.fillStyle = col; c.fill(); });
   const ink = (s, x, y, px, col) => { c.font = `900 ${px}px "Shippori Mincho B1", "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
 
-  // 斜眼：眼皮壓平、眼珠靠一邊。k＝{ white, iris, ink }
-  const eye = (x, y, w, h, look, k, lid = 2.6) => {
-    const s = [[x - w / 2, y], [x - w / 2, y], [x, y - 0.6], [x + w / 2, y], [x + w / 2, y], [x + w * 0.3, y + h * 0.8], [x, y + h], [x - w * 0.3, y + h * 0.8]];
-    blob(s, k.white); c.save(); trace(spl(s, true)); c.clip(); disc(x + look * w * 0.2, y + h * 0.3, w * 0.27, k.iris); disc(x + look * w * 0.2, y + h * 0.3, w * 0.13, k.ink); c.restore();
+  // 眼神：照清單輪流看，停一陣子、快速轉過去；每隔幾秒眨一次眼。at＝[左右 -1～1, 上下 0～1]
+  const gaze = (t, list, hold, off) => {
+    const q = t / hold + off, i = Math.floor(q), u = Math.min(1, (q - i) * hold / 0.18), a = list[(i + list.length - 1) % list.length], b = list[i % list.length];
+    return { at: [0, 1].map(k => a[k] + (b[k] - a[k]) * u), shut: t > 0 && (t + off * 5) % 3.7 < 0.13 };
+  };
+  // k＝{ white, iris, ink, look }
+  const eye = (x, y, w, h, k, lid = 2.6) => {
+    const { at, shut } = k.look;
+    if (shut) { brush([[x - w / 2 - 1, y + h * 0.4], [x, y + h * 0.7], [x + w / 2 + 1, y + h * 0.4]], lid, k.ink === k.fur ? k.mark : k.ink, [0.5, 0.5]); return; }
+    const s = [[x - w / 2, y], [x - w / 2, y], [x, y - 0.6], [x + w / 2, y], [x + w / 2, y], [x + w * 0.3, y + h * 0.8], [x, y + h], [x - w * 0.3, y + h * 0.8]], ix = x + at[0] * w * 0.24, iy = y + h * (0.32 + at[1] * 0.36);
+    blob(s, k.white); c.save(); trace(spl(s, true)); c.clip(); disc(ix, iy, w * 0.27, k.iris); disc(ix, iy, w * 0.13, k.ink); c.restore();
     brush([[x - w / 2 - 1.5, y + 0.4], [x, y - 0.8], [x + w / 2 + 2, y]], lid, k.ink, [0.5, 0.5]);
   };
   // 窗裡的客人（原點在臉中央）
@@ -52,7 +59,7 @@
     blob([[-7, 14], [8, 14], [9, 36], [1, 44], [-8, 36]], k.skin); blob([[-7, 19], [8, 18], [6, 28], [-5, 25]], k.shade);
     blob([[-18, -16], [16, -18], [19, 0], [13, 16], [3, 25], [-9, 19], [-18, 4]], k.skin);
     if (k.blush) { disc(10, 11, 6.5, k.blush); disc(-11, 11, 5, k.blush); }
-    eye(-8, 0, 12, 6.5, 1, k); eye(9, -1, 13, 7, 1, k);
+    eye(-8, 0, 12, 6.5, k); eye(9, -1, 13, 7, k);
     brush([[-15, -8], [-8, -9], [-3, -6]], 2.4, k.ink); brush([[4, -7], [10, -10], [17, -8]], 2.4, k.ink);
     brush([[1, 0], [3.5, 9], [0, 10.5]], 1.6, k.ink); brush([[-2, 17], [2, 16.4], [8, 17.6]], 2, k.ink);
     blob([[-22, 0], [-20, -28], [3, -36], [22, -23], [22, -2], [15, -13], [9, -8], [3, -15], [-3, -8], [-9, -14], [-15, -6]], k.hair);
@@ -64,7 +71,7 @@
     blob([[-16, -14], [18, -16], [21, 0], [17, 16], [6, 27], [-8, 23], [-17, 6]], k.skin);
     blob([[-16, -14], [-19, -2], [-17, 11], [-11, 4], [-10, -14]], k.hair);
     if (k.blush) disc(11, 11, 6, k.blush);
-    eye(1, 0, 11, 6, 1, k); eye(15, 0, 9, 6, 1, k);
+    eye(1, 0, 11, 6, k); eye(15, 0, 9, 6, k);
     brush([[-6, -7], [1, -9], [7, -5]], 3.4, k.ink); brush([[11, -5], [16, -8], [20, -7]], 3.4, k.ink);
     brush([[9, 0], [14, 9], [8, 11]], 1.8, k.ink);
     blob([[-3, 17], [8, 13], [19, 16], [13, 20], [8, 18], [2, 21]], k.hair);
@@ -84,7 +91,7 @@
     blob(body, k.fur); blob(head, k.fur);
     brush([[-2, -2], [-4, -20], [2, -34]], 1.3, k.mark); brush([[12, -1], [13, -18], [10, -32]], 1.3, k.mark); brush([[-16, -12], [-17, -24], [-10, -37]], 1.1, k.mark);
     if (k.blush) { disc(-9, -59, 4.6, k.blush, 3.6); disc(19, -59, 4.6, k.blush, 3.6); }
-    if (wake) { eye(-4, -69, 12, 8, 1, k, 2); eye(14, -69, 12, 8, 1, k, 2); } else [-4, 14].forEach(x => brush([[x - 5, -67], [x, -64.6], [x + 5, -67]], 1.8, k.mark));
+    if (wake) { eye(-4, -69, 12, 8, k, 2); eye(14, -69, 12, 8, k, 2); } else [-4, 14].forEach(x => brush([[x - 5, -67], [x, -64.6], [x + 5, -67]], 1.8, k.mark));
     brush([[3, -60], [5, -58], [7, -60]], 2.2, k.nose);
     [[-14, -60, -29, -63], [-14, -57, -28, -55], [24, -60, 38, -63], [24, -57, 37, -55]].forEach(([a, b, d, e]) => brush([[a, b], [d, e]], 1, k.mark, [0.8, 0.2]));
     blob([[-9, -50], [5, -46], [18, -50], [17, -45], [5, -41], [-8, -45]], k.collar); disc(5, -41, 3.4, k.bell);
@@ -153,7 +160,7 @@
       grp(38 + side); box(x, top, ww, wh, up ? P : U);
       if (up) clip(x, sp, ww, 116, () => {
         box(x, sp, ww, 120, side ? P : U);
-        const k = { white: P, iris: U, ink: K, hair: K, skin: R, blush: R2, shade: K, cloth: side ? U : P, cap: U, knit: () => { const q = side ? P : U; [-24, -14, -4, 6, 16, 26].forEach((v, j) => { for (let y = 42 + (j % 2) * 5; y < 84; y += 11) brush([[v, y], [v + (j % 2 ? 2 : -2), y + 7]], 2, q); }); } };
+        const k = { look: side ? gaze(t, [[1, 0.9], [0.8, 0.5], [1, 0.9], [-0.1, 0.6]], 2.3, 0.4) : gaze(t, [[0, 0.6], [1, 0.5], [0.5, 1], [-0.9, 0.5]], 2.9, 0), white: P, iris: U, ink: K, hair: K, skin: R, blush: R2, shade: K, cloth: side ? U : P, cap: U, knit: () => { const q = side ? P : U; [-24, -14, -4, 6, 16, 26].forEach((v, j) => { for (let y = 42 + (j % 2) * 5; y < 84; y += 11) brush([[v, y], [v + (j % 2 ? 2 : -2), y + 7]], 2, q); }); } };
         if (side) { machine(x + ww - 10, top + wh + 4, R, P, K); put(x + 29, sp + 48 + bob, 0, 1, () => gent(k)); }
         else put(x + 28, sp + 48 + bob, 0, 1, () => lady(k));
       });
@@ -193,7 +200,7 @@
         [-20, 20].forEach(d => { const rx = 23 * Math.sqrt(1 - (d / 33) ** 2); brush([[x - rx, y + d - 1], [x, y + d + 3], [x + rx, y + d - 1]], 2.2, K, [0.7, 0.3], 0.35); }); [-9, 9].forEach(d => [-1, 1].forEach(q => brush([[x + q * 23, y + d], [x + q * 14, y + d + 1.6]], 2, K)));
         ink(ch, x, y + 1, 23, up ? K : P); box(x - 12, y - 38, 24, 8, K); box(x - 12, y + 30, 24, 8, K); brush([[x, y + 37], [x + 1, y + 54]], 4, up ? R : U, [1, 0.3]); });
     });
-    grp(53); put(76, base + (h - base) * 0.45, 0, 1.08, () => cat({ fur: K, mark: P, white: P, iris: U, ink: K, blush: R2, nose: R, collar: R, bell: P }, t, lit > 0.45));
+    grp(53); put(76, base + (h - base) * 0.45, 0, 1.08, () => cat({ look: gaze(t, [[0, 0.5], [0, 0.5], [-1, 0.6], [0, 0.5], [1, 0.4]], 2, 0.2), fur: K, mark: P, white: P, iris: U, ink: K, blush: R2, nose: R, collar: R, bell: P }, t, lit > 0.45));
     c.drawImage(paperTex(w, h), 0, 0, w, h);
     c.restore();
   }
