@@ -870,8 +870,8 @@ const Reading = (function () {
       daily = false;
       Run.open();
     } else if (el.dataset.act === "play") {
-      startCase(answerAt(index), "reversed");
       Run.begin(null);
+      startCase(answerAt(index), "reversed");
     }
   });
 

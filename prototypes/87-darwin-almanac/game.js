@@ -35,6 +35,8 @@ const state = {
   nineResult: null, // { caseId, path, face }
   nineFace: null, // 這一局是 "upright" 或 "reversed"；沒有正逆位的案子是 null
   drawFaces: {}, // 抽到的牌翻開是哪一面
+  nineMisses: {}, // { caseId: [[第一步, 第二步], …] } 這次開遊戲猜錯的走法，猜中就清掉
+  nineStrike: {}, // { caseId: { step, option } } 被紅筆劃掉的那個選項
   nineBest: {}, // { caseId: 0 | 1 | 2 }
   uprights: new Set(), // 收到正位的 caseId
   heldBack: [], // 舊玩法解鎖過、但新玩法還沒 2／2 的結局，先不顯示也不刪
@@ -672,8 +674,8 @@ function renderHome(reshuffle = false) {
         pickDrawCard(c.id);
       } else {
         SoundFX.playClick();
+        Run.begin(c.id); // 先登記是不是每日的案子，畫選項時要看
         startCase(c.id, state.drawFaces[c.id]);
-        Run.begin(c.id);
       }
     });
 
@@ -1149,17 +1151,35 @@ function handleChoice(choice, clickedBtn) {
 }
 
 // === 九種走法 ===
+// 猜當年同一案錯兩次，劃掉一個錯的選項。挑玩家還排除不掉的，選過的優先；盡量不要劃到只剩一條路
+function noteMiss(caseId, path) {
+  const list = (state.nineMisses[caseId] = [...(state.nineMisses[caseId] || []), [...path]]);
+  if (list.length < 2 || state.nineStrike[caseId]) return;
+  const { truth } = NINE_CASES[caseId];
+  const same = (a, b) => a.filter((p, i) => p === b[i]).length;
+  const open = [0, 1, 2].flatMap((a) => [0, 1, 2].map((b) => [a, b])).filter((way) => list.every((m) => same(way, m) === same(truth, m)));
+  const wrong = [0, 1].flatMap((step) => [0, 1, 2].filter((option) => option !== truth[step]).map((option) => {
+    const rest = open.filter((way) => way[step] !== option).length;
+    const picked = list.some((m) => m[step] === option);
+    return { step, option, rank: (rest < open.length ? 4 : 0) + (rest > 1 ? 2 : 0) + (picked ? 1 : 0) };
+  }));
+  const { step, option } = wrong.sort((a, b) => b.rank - a.rank)[0];
+  state.nineStrike[caseId] = { step, option };
+}
 function renderNineChoices(step, face) {
   dom.choiceList.innerHTML = "";
   const prompt = document.createElement("p");
   prompt.className = "guess-prompt";
   prompt.textContent = face === "upright" ? step.askUpright : step.ask;
   dom.choiceList.appendChild(prompt);
+  const strike = face !== "upright" && !Run.owns(state.currentCaseId) && state.nineStrike[state.currentCaseId];
   shuffleList(step.options.map((label, i) => ({ label, i }))).forEach((opt) => {
+    const struck = strike && strike.step === state.ninePath.length && strike.option === opt.i;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice-btn";
-    btn.innerHTML = `<span class="choice-row"><span class="choice-text"><span class="choice-main">${opt.label}</span></span></span>`;
+    btn.innerHTML = `<span class="choice-row"><span class="choice-text"><span class="choice-main">${struck ? `<s>${opt.label}</s>` : opt.label}</span></span></span>`;
+    btn.disabled = Boolean(struck);
     btn.addEventListener("click", () => pickNine(opt.i, btn));
     dom.choiceList.appendChild(btn);
   });
@@ -1214,6 +1234,10 @@ function showNineEnding(fresh = false) {
   if (fresh && !upright) {
     state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
     saveNineBest();
+    if (won) {
+      delete state.nineMisses[caseId];
+      delete state.nineStrike[caseId];
+    } else if (!Run.owns(caseId)) noteMiss(caseId, path);
   }
   const newUpright = survived && !state.uprights.has(caseId);
   if (newUpright) {
@@ -1495,8 +1519,8 @@ function renderBigCard() {
   dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {
     closeAlmanac();
-    startCase(id, face);
     Run.begin(null);
+    startCase(id, face);
   });
   const sideBtn = dom.bigCard.querySelector(".big-side");
   if (sideBtn) sideBtn.addEventListener("click", () => {
@@ -1595,8 +1619,8 @@ function bindEvents() {
   dom.enterDrawnCaseBtn.addEventListener("click", () => {
     if (!state.selectedDrawCaseId) return;
     SoundFX.playClick();
+    Run.begin(state.selectedDrawCaseId);
     startCase(state.selectedDrawCaseId, state.drawFaces[state.selectedDrawCaseId]);
-    Run.begin(state.currentCaseId);
   });
 
   dom.backToDrawBtn.addEventListener("click", () => {
@@ -1682,6 +1706,8 @@ function bindEvents() {
     state.unlocked.clear();
     state.heldBack = [];
     state.nineBest = {};
+    state.nineMisses = {};
+    state.nineStrike = {};
     state.uprights.clear();
     state.freshCard = null;
     Run.wipe();

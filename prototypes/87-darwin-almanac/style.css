@@ -2618,6 +2618,7 @@ html[lang="en"] .ticket span { font-size: 18px; }
 #homeView .run-bottom .pen, #readingView .rd-flip .pen { width: calc(100% + 22px); height: calc(100% + 18px); }
 .pen:not(.is-pass) { animation: penIn 0.5s ease-out 0.5s both; }
 .choice-main .pen { inset: -7px -10px; width: calc(100% + 20px); height: calc(100% + 14px); }
+.choice-main s { text-decoration: line-through #d8432b 3px; }
 .pen.is-pass { animation: penPass 1.5s ease-out calc(0.7s + var(--i) * 0.75s) both; }
 @keyframes penIn { from { opacity: 0; scale: 1.25; } }
 @keyframes penPass { 0% { opacity: 0; scale: 1.35; } 18%, 70% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; } }
