@@ -40,9 +40,12 @@
   const ink = (s, x, y, px, col) => { c.font = `900 ${px}px "Shippori Mincho B1", "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
 
   // 眼神：照清單輪流看，停一陣子、快速轉過去；每隔幾秒眨一次眼。at＝[左右 -1～1, 上下 0～1]
+  // stare＝開始看玩家之後過了幾秒（0＝還沒）；頭一秒不眨眼
+  let stare = 0;
   const gaze = (t, list, hold, off) => {
     const q = t / hold + off, i = Math.floor(q), u = Math.min(1, (q - i) * hold / 0.18), a = list[(i + list.length - 1) % list.length], b = list[i % list.length];
-    return { at: [0, 1].map(k => a[k] + (b[k] - a[k]) * u), shut: t > 0 && (t + off * 5) % 3.7 < 0.13 };
+    const v = Math.min(1, stare / 0.18), you = [0, 0.5];
+    return { at: [0, 1].map(k => { const own = a[k] + (b[k] - a[k]) * u; return own + (you[k] - own) * v; }), shut: t > 0 && !(stare > 0 && stare < 1.1) && (t + off * 5) % 3.7 < 0.13 };
   };
   // k＝{ white, iris, ink, look }
   const eye = (x, y, w, h, k, lid = 2.6) => {
@@ -105,7 +108,20 @@
   };
   const bulbsOf = f => { const a = [], nb = 13; for (let i = 0; i < nb; i++) { const x = f.sx + f.sw * i / (nb - 1); a.push([x, f.sy - 1.5, i], [x, f.sy + f.sh + 1.5, i]); } [1, 2, 3].forEach(i => a.push([f.sx - 1.5, f.sy + f.sh * i / 4, 0.5], [f.sx + f.sw + 1.5, f.sy + f.sh * i / 4, nb - 0.5])); return a; };
   const grain = (f, col, w) => [[0.12, 5], [0.25, -4], [0.4, 6], [0.6, -5], [0.75, 4], [0.88, -6]].forEach(([k, a]) => { const y = f.sy + 7 + (f.sh - 14) * k; brush([[f.sx + 12, y], [f.sx + f.sw * 0.3, y + a], [f.sx + f.sw * 0.66, y - a], [f.sx + f.sw - 12, y + a * 0.5]], w, col, [0.3, 0.3]); });
-  const machine = (x, y, a, b, l) => { blob([[x - 17, y], [x - 17, y], [x - 17, y - 72], [x, y - 90], [x + 17, y - 72], [x + 17, y], [x + 17, y]], a); disc(x, y - 58, 11, b); [[-5, -62], [4, -64], [0, -55], [-6, -52], [6, -53]].forEach(([p, q]) => disc(x + p, y + q, 1.3, l)); box(x - 9, y - 34, 18, 5, l); };
+// 彈珠台：a 機身、b 盤面、l 釘子、m 珠子；n 讓每台的珠子走不同的路
+  const ROWS = [-79, -71, -63, -55, -47, -40];
+  const machine = (x, y, a, b, l, m, t, n) => {
+    blob([[x - 17, y], [x - 17, y], [x - 17, y - 76], [x, y - 94], [x + 17, y - 76], [x + 17, y], [x + 17, y]], a); disc(x, y - 60, 13, b, 24);
+    c.fillStyle = l; c.beginPath(); [[-5, -71], [5, -71], [0, -63], [-8, -61], [8, -61], [-5, -54], [5, -54], [0, -46]].forEach(([p, q]) => { c.moveTo(x + p + 1.2, y + q); c.arc(x + p, y + q, 1.2, 0, 7); }); c.fill();
+    let hit = false;
+    for (let i = 0; i < 3; i++) {
+      const life = t / 1.5 + i / 3 + n * 0.37, run = Math.floor(life), g = (life - run) * 5, k = Math.floor(g), f = g - k;
+      const col = q => (q === 0 ? 0 : (hash(run * 31 + q * 7 + i * 101 + n * 997) * 2 - 1) * (q === 5 ? 4 : 8));
+      c.fillStyle = m; c.beginPath(); c.arc(x + col(k) + (col(k + 1) - col(k)) * f, y + ROWS[k] + (ROWS[k + 1] - ROWS[k]) * f * f - (k ? Math.sin(f * Math.PI) * 2.6 : 0), 2.5, 0, 7); c.fill();
+      if (g < 0.7) hit = true; // 上一顆剛落底
+    }
+    box(x - 9, y - 27, 18, 6, hit ? b : l);
+  };
 
   // 不會動的部分只畫一次，存成圖重複貼
   const kept = {};
@@ -124,7 +140,8 @@
     for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(234,227,208,.8)'; x.beginPath(); x.ellipse(hash(i + 9001) * p.width, hash(i + 9501) * p.height, 0.8 + hash(i + 9801) * 1.6, 0.8 + hash(i + 9901) * 3, hash(i + 77) * 3, 0, 7); x.fill(); }
     return p;
   }
-  function print(cx, w, h, lit, t = 0) {
+  function print(cx, w, h, lit, t = 0, push = 0, look = 0) {
+    stare = look;
     const f = frame(cx, w, h, lit), { mid, base, roof, sy, sh, sx, sw, top, dx, doorW, door, spark } = f;
     const P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', R2 = '#ec5f55';
     rough = 1; c.save(); c.fillStyle = P; c.fillRect(0, 0, w, h);
@@ -160,8 +177,8 @@
       grp(38 + side); box(x, top, ww, wh, up ? P : U);
       if (up) clip(x, sp, ww, 116, () => {
         box(x, sp, ww, 120, side ? P : U);
-        const k = { look: side ? gaze(t, [[1, 0.9], [0.8, 0.5], [1, 0.9], [-0.1, 0.6]], 2.3, 0.4) : gaze(t, [[0, 0.6], [1, 0.5], [0.5, 1], [-0.9, 0.5]], 2.9, 0), white: P, iris: U, ink: K, hair: K, skin: R, blush: R2, shade: K, cloth: side ? U : P, cap: U, knit: () => { const q = side ? P : U; [-24, -14, -4, 6, 16, 26].forEach((v, j) => { for (let y = 42 + (j % 2) * 5; y < 84; y += 11) brush([[v, y], [v + (j % 2 ? 2 : -2), y + 7]], 2, q); }); } };
-        if (side) { machine(x + ww - 10, top + wh + 4, R, P, K); put(x + 29, sp + 48 + bob, 0, 1, () => gent(k)); }
+        const k = { look: side ? gaze(t, [[1, 0.9], [0.8, 0.5], [1, 0.9], [0.6, 1]], 2.3, 0.4) : gaze(t, [[1, 0.5], [0.5, 1], [-0.9, 0.5]], 2.9, 0), white: P, iris: U, ink: K, hair: K, skin: R, blush: R2, shade: K, cloth: side ? U : P, cap: U, knit: () => { const q = side ? P : U; [-24, -14, -4, 6, 16, 26].forEach((v, j) => { for (let y = 42 + (j % 2) * 5; y < 84; y += 11) brush([[v, y], [v + (j % 2 ? 2 : -2), y + 7]], 2, q); }); } };
+        if (side) { machine(x + ww - 13, top + wh + 4, R, P, K, U, t, 4); put(x + 29, sp + 48 + bob, 0, 1, () => gent(k)); }
         else put(x + 28, sp + 48 + bob, 0, 1, () => lady(k));
       });
       for (let i = 1; i < 4; i++) brush([[x + ww * i / 4, top], [x + ww * i / 4 + 0.6, sp]], 3, K, [1, 1]); const n = Math.max(2, Math.round((sp - top) / 30)); for (let i = 1; i < n; i++) brush([[x, top + (sp - top) * i / n], [x + ww, top + (sp - top) * i / n]], 3, K, [1, 1]);
@@ -179,7 +196,7 @@
     });
     // 門
     grp(43); box(dx - 5, top - 4, doorW + 10, base - top + 4, K);
-    if (door > 0) clip(mid - gap, top, gap * 2, base - top, () => { box(dx, top, doorW, base - top, P); [-42, 0, 42].forEach((o, i) => machine(mid + o, base - 3, i % 2 ? R : U, P, K)); });
+    if (door > 0) clip(mid - gap, top, gap * 2, base - top, () => { box(dx, top, doorW, base - top, P); [-42, 0, 42].forEach((o, i) => machine(mid + o, base - 3, i % 2 ? R : U, P, K, i % 2 ? U : R, t, i)); });
     grp(44); [-1, 1].forEach(d => { const lw = doorW / 2 - gap; if (lw < 3) return; const x = d < 0 ? dx : mid + gap; box(x + 1, top, lw - 2, base - top, U); for (let i = 2; i < 5; i++) brush([[x, top + (base - top) * i / 5], [x + lw, top + (base - top) * i / 5]], 3.4, K, [1, 1]); brush([[d < 0 ? x + lw - 1 : x + 1, top], [d < 0 ? x + lw - 1 : x + 1, base]], 4, K, [1, 1]); });
     // 暖簾
     const nh = Math.min(88, (base - top) * 0.42), nl = lit >= 0.76;
@@ -200,7 +217,7 @@
         [-20, 20].forEach(d => { const rx = 23 * Math.sqrt(1 - (d / 33) ** 2); brush([[x - rx, y + d - 1], [x, y + d + 3], [x + rx, y + d - 1]], 2.2, K, [0.7, 0.3], 0.35); }); [-9, 9].forEach(d => [-1, 1].forEach(q => brush([[x + q * 23, y + d], [x + q * 14, y + d + 1.6]], 2, K)));
         ink(ch, x, y + 1, 23, up ? K : P); box(x - 12, y - 38, 24, 8, K); box(x - 12, y + 30, 24, 8, K); brush([[x, y + 37], [x + 1, y + 54]], 4, up ? R : U, [1, 0.3]); });
     });
-    grp(53); put(76, base + (h - base) * 0.45, 0, 1.08, () => cat({ look: gaze(t, [[0, 0.5], [0, 0.5], [-1, 0.6], [0, 0.5], [1, 0.4]], 2, 0.2), fur: K, mark: P, white: P, iris: U, ink: K, blush: R2, nose: R, collar: R, bell: P }, t, lit > 0.45));
+    grp(53); put(76, base + (h - base) * 0.45, 0, 1.08, () => cat({ look: gaze(t, [[-1, 0.6], [1, 0.4]], 2, 0.2), fur: K, mark: P, white: P, iris: U, ink: K, blush: R2, nose: R, collar: R, bell: P }, t, lit > 0.45));
     c.drawImage(paperTex(w, h), 0, 0, w, h);
     c.restore();
   }
