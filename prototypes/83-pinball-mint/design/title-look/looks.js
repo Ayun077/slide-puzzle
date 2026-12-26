@@ -1,5 +1,5 @@
-// 店門口的兩種畫風提案。版面座標跟 title.js 的 drawTitleShop 一樣（寬 390），只有畫法不同。
-// LOOKS.line＝藍、黑、白三色線稿；LOOKS.print＝藍、珊瑚、墨、紙四色版畫
+// 店門口的藍紅版畫風。版面座標跟 title.js 的 drawTitleShop 一樣（寬 390），只有畫法不同。
+// LOOKS.print＝藍、珊瑚、墨、紙四色版畫
 (() => {
   let c, seed = 1;
   const hash = n => { let t = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); t = Math.imul(t ^ t >>> 12, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) / 4294967296; };
@@ -108,89 +108,7 @@
     c.drawImage(q, 0, 0, w, h);
   };
 
-  // ---------- 一、藍黑白線稿 ----------
-  function line(cx, w, h, lit, t = 0) {
-    const f = frame(cx, w, h, lit), { mid, base, roof, sy, sh, sx, sw, top, dx, doorW, door, spark } = f;
-    const U = '#0a3cff', D = '#0727a6', S = '#5f80ff', K = '#030308', W = '#ffffff';
-    rough = 0.35; c.save(); c.fillStyle = U; c.fillRect(0, 0, w, h);
-    layer('line-bg', w, h, () => {
-    grp(1); const mx = w * 0.76, my = h * 0.125;
-    disc(mx, my, 47, W); disc(mx - 17, my + 11, 40, 'rgba(95,128,255,.75)');
-    loop(mx + 5, my - 4, 55, 55, 1, W);
-    // 遠景：半透明深藍疊上去，再勾白線
-    grp(2); const sk = roof - 34;
-    [[-10, 34], [30, 50], [138, 30], [190, 42], [292, 40], [340, 28]].forEach(([x, up]) => { box(x, sk - up, 46, 130, 'rgba(7,39,166,.85)'); });
-    for (let i = 0; i < 4; i++) { const y = sk - 24 - i * 20, hw = 32 - i * 5; box(92 - hw + 10, y - 17, hw * 2 - 20, 22, K); blob([[92 - hw - 4, y - 2], [92 - hw - 4, y - 2], [92 - hw + 11, y - 11], [92 + hw - 11, y - 11], [92 + hw + 4, y - 2], [92 + hw + 4, y - 2], [92, y + 1]], K); brush([[92 - hw - 3, y - 3], [92, y - 1], [92 + hw + 3, y - 3]], 1.1, W); }
-    brush([[92, sk - 96], [92, sk - 132]], 2.6, K, [1, 0.4]);
-    grp(3); brush([[356, sk - 116], [355, sk + 40]], 6, K, [0.9, 1]); brush([[331, sk - 100], [381, sk - 103]], 4, K, [0.8, 0.8]); brush([[337, sk - 85], [375, sk - 87]], 3.4, K, [0.8, 0.8]);
-    [[-101, 24, 1.8], [-86, 34, 1.4], [-83, 52, 1]].forEach(([y, sag, tw]) => brush([[354, sk + y], [240, sk + y + sag * 0.8], [110, sk + y + sag * 0.7], [-10, sk + y - 12]], tw, K, [1, 1]));
-    // 屋頂
-    grp(4); blob([[-20, roof + 4], [-20, roof + 4], [8, roof - 26], [30, roof - 56], [18, roof - 74], [18, roof - 74], [42, roof - 63], [w - 42, roof - 63], [w - 18, roof - 74], [w - 18, roof - 74], [w - 30, roof - 56], [w - 8, roof - 26], [w + 20, roof + 4], [w + 20, roof + 4]], K);
-    brush([[20, roof - 72], [44, roof - 60], [mid, roof - 59], [w - 44, roof - 60], [w - 20, roof - 72]], 1.5, W, [0.2, 0.2]);
-    for (let r = 0; r < 4; r++) { const y = roof - 48 + r * 12, x0 = 26 - r * 10; for (let x = x0; x < w - x0 - 6; x += 15) brush([[x, y], [x + 3, y + 5.6], [x + 7.5, y + 7.6], [x + 12, y + 5.6], [x + 15, y]], 1.05, r % 2 ? S : W, [0.3, 0.2]); }
-    grp(5); box(8, roof + 2, w - 16, base - roof, K); for (let x = 4; x < w; x += 15) { disc(x, roof + 2, 5.6, K); loop(x, roof + 2, 4.6, 4.6, 1, W); disc(x, roof + 2, 1.4, U); }
-    for (let x = 18; x < w - 10; x += 24) { brush([[x, roof + 12], [x + 1, roof + 60], [x, base - 6]], 0.9, D, [0.6, 0.6]); }
-    });
-    [[0.1, 0.07, 9], [0.37, 0.12, 5], [0.42, 0.05, 6], [0.52, 0.15, 4], [0.07, 0.19, 4], [0.95, 0.035, 5]].forEach(([x, y, r], i) => glint(w * x, h * y, r * (0.75 + 0.3 * Math.sin(t * 1.3 + i * 1.9)), W, 0.2));
-    // 招牌
-    grp(6); const sl = spark(0.42);
-    layer('line-sign' + sl, w, h, () => {
-    box(sx - 9, sy - 9, sw + 18, sh + 18, sl ? U : K); edge(sx - 9, sy - 9, sw + 18, sh + 18, 1.3, W);
-    box(sx + 7, sy + 7, sw - 14, sh - 14, sl ? W : K); grain(f, sl ? S : D, 1); edge(sx + 7, sy + 7, sw - 14, sh - 14, 1.1, sl ? K : U);
-    if (sl) ink('昭和遊技場', mid + 2.5, sy + sh / 2 + 4.5, 47, U); ink('昭和遊技場', mid, sy + sh / 2 + 2, 47, sl ? K : S);
-    });
-    grp(7); bulbsOf(f).forEach(([x, y, i]) => { const up = spark(0.03 + i * 0.026), run = lit > 0.62 && Math.floor(t * 9 + i) % 4 === 0; disc(x, y, 5.2, up ? W : K); loop(x, y, 4.6, 4.6, 1, up ? K : S); if (run) glint(x, y, 13, W, 0.2); });
-    // 窗：上半格子、下半玻璃（雪見障子），看得到人
-    f.wins.forEach(([x, ww, at], side) => {
-      const up = spark(at), wh = f.wh, sp = top + wh - 116, bob = Math.sin(t * 2 + side * 2) * 1.4;
-      grp(8 + side); box(x, top, ww, wh, up ? W : K);
-      if (up) clip(x, sp, ww, 116, () => {
-        box(x, sp, ww, 120, side ? S : U);
-        const k = { white: W, iris: U, ink: K, hair: K, skin: W, shade: S, cloth: side ? U : K, cap: U, contour: W, knit: () => { if (side) [-22, -10, 2, 14, 26].forEach(q => brush([[q, 36], [q + 3, 52], [q - 2, 66], [q, 90]], 1.3, W)); else [[-20, 44, -4, 60], [22, 44, 2, 62]].forEach(([a, b, d, e]) => brush([[a, b], [d, e]], 1.2, W)); } };
-        if (side) { machine(x + ww - 10, top + wh + 4, W, U, K); put(x + 29, sp + 48 + bob, 0, 1, () => gent(k)); }
-        else put(x + 28, sp + 48 + bob, 0, 1, () => lady(k));
-      });
-      const g = up ? K : D; for (let i = 1; i < 4; i++) brush([[x + ww * i / 4, top], [x + ww * i / 4, sp]], 2, g, [1, 1]); const n = Math.max(2, Math.round((sp - top) / 28)); for (let i = 1; i < n; i++) brush([[x, top + (sp - top) * i / n], [x + ww, top + (sp - top) * i / n]], 2, g, [1, 1]);
-      box(x - 3, sp - 4, ww + 6, 7, K); brush([[x, sp - 0.5], [x + ww, sp - 0.5]], 0.9, W);
-      if (!up) [[0.62, 0.2], [0.8, 0.42]].forEach(([a, b]) => brush([[x + ww * a, sp + 12], [x + ww * b, sp + 62]], 1, D));
-      edge(x - 5, top - 5, ww + 10, wh + 10, 1.3, W);
-    });
-    // 地面與門
-    grp(11); box(-4, base, w + 8, h - base + 10, K); const gap = doorW / 2 * door, len = (h - base + 8) * door;
-    layer('line-ground', w, h, () => {
-    [0.22, 0.55].forEach(k => brush([[-4, base + (h - base) * k], [mid, base + (h - base) * k + 1], [w + 4, base + (h - base) * k]], 1.1, U, [1, 1])); for (let i = -4; i <= 4; i++) brush([[mid + i * 46 + 23, base + 3], [mid + (i * 46 + 23) * (i === 0 || i === -1 ? 1.5 : 2), i === 0 || i === -1 ? base + (h - base) * 0.5 : h + 8]], 1.1, U, [0.5, 1]);
-    });
-    grp(12); if (door > 0) { poly([[mid - gap, base], [mid + gap, base], [mid + gap + len * 0.95, base + len], [mid - gap - len * 0.95, base + len]], U); poly([[mid - gap * 0.72, base], [mid + gap * 0.72, base], [mid + gap * 0.72 + len * 0.5, base + len], [mid - gap * 0.72 - len * 0.5, base + len]], W); }
-    brush([[-4, base], [mid, base + 1], [w + 4, base]], 1.5, W, [1, 1]);
-    grp(13); box(dx, top, doorW, base - top, K); if (door > 0) clip(mid - gap, top, gap * 2, base - top, () => { box(dx, top, doorW, base - top, W); [-42, 0, 42].forEach((o, i) => machine(mid + o, base - 6, i % 2 ? U : K, i % 2 ? K : U, W)); box(dx, base - 8, doorW, 9, S); });
-    grp(14); [-1, 1].forEach(d => { const lw = doorW / 2 - gap; if (lw < 2) return; const x = d < 0 ? dx : mid + gap; box(x, top, lw, base - top, K); edge(x + 2, top, lw - 4, base - top - 2, 1.1, S); for (let i = 2; i < 5; i++) brush([[x + 2, top + (base - top) * i / 5], [x + lw - 2, top + (base - top) * i / 5]], 1.1, S, [1, 1]); });
-    edge(dx - 4, top - 2, doorW + 8, base - top + 2, 1.4, W);
-    // 暖簾：直紋
-    const nh = Math.min(88, (base - top) * 0.42), nl = lit >= 0.76;
-    for (let i = 0; i < 4; i++) {
-      grp(15 + i); const x = dx + i * doorW / 4 + 0.6, nw = doorW / 4 - 1.2, sw2 = Math.sin(t * 1.5 + i * 0.7) * (2 + door * 3), at = (q, k) => [x + nw * q + sw2 * k * k, top + nh * k];
-      poly([at(0, 0), at(1, 0), at(1, 0.5), at(1, 1), at(0, 1), at(0, 0.5)], nl ? U : D);
-      if (i === 0 || i === 3) [0.25, 0.5, 0.75].forEach((q, j) => { const b = j === 1 ? 0 : (j ? -0.16 : 0.16); brush([at(q, 0), at(q + b, 0.33), at(q, 0.62), at(q + b, 1)], 1.3, nl ? W : S, [0.8, 0.5]); });
-      brush([at(0, 0), at(0, 0.5), at(0, 1)], 1.2, W, [1, 1]); brush([at(0, 1), at(1, 1)], 1.2, W, [1, 1]); brush([at(1, 0), at(1, 0.5), at(1, 1)], 1.2, W, [1, 1]);
-      if (i === 1 || i === 2) { const p = at(0.5, 0.55); ink(i === 1 ? '昭' : '和', p[0], p[1], 23, nl ? W : S); }
-    }
-    grp(20); box(dx - 12, top - 7, doorW + 24, 6, K); brush([[dx - 12, top - 4], [dx + doorW + 12, top - 4]], 2.2, W, [0.8, 0.6]);
-    // 燈籠：亮了是一片半透明的藍，蓋過窗和暖簾
-    [[dx - 9, 0.5, '遊'], [dx + doorW + 9, 0.56, '技']].forEach(([x, at, ch], i) => {
-      const up = spark(at), y = top + 60; grp(21 + i);
-      put(x, top - 6, Math.sin(t * 1.25 + i * 1.4) * 0.045, 1, () => { c.translate(-x, 6 - top);
-        if (up) { c.globalAlpha = 0.5; disc(x, y, 41, S); c.globalAlpha = 1; loop(x, y, 41, 41, 1, W); }
-        brush([[x, top - 6], [x, y - 32]], 2.4, up ? W : S, [1, 1]); disc(x, y, 24, up ? U : K, 33); loop(x, y, 24, 33, 1.5, W);
-        [-22, -11, 0, 11, 22].forEach(d => { const rx = 23 * Math.sqrt(1 - (d / 33) ** 2); brush([[x - rx, y + d - 1], [x, y + d + 3], [x + rx, y + d - 1]], 1, up ? W : D, [0.7, 0.5]); });
-        disc(x, y + 1, 12.5, up ? U : K); ink(ch, x, y + 1, 21, up ? W : S);
-        [y - 36, y + 29].forEach(q => { box(x - 11, q, 22, 7, K); brush([[x - 11, q + 1], [x + 11, q + 1]], 1, W); }); brush([[x, y + 36], [x + 1, y + 50]], 2, W, [1, 0.3]); });
-    });
-    if (sl) { grp(24); glint(sx + sw - 24, sy + 6, 34 + Math.sin(t * 2) * 3, W, 0.35); glint(sx + sw - 24, sy + 6, 12, U, 0.35); }
-    grp(25); put(76, base + (h - base) * 0.42, 0, 1, () => cat({ fur: K, contour: W, mark: S, white: W, iris: U, ink: K, nose: W, collar: U, bell: W }, t, lit > 0.45));
-    c.restore();
-  }
-
-  // ---------- 二、藍珊瑚版畫 ----------
+  // ---------- 藍紅版畫 ----------
   let paper = null; // 紙的顆粒和沒吃到墨的白點，只算一次
   function paperTex(w, h) {
     if (paper && paper.h0 === h) return paper;
@@ -279,5 +197,5 @@
     c.drawImage(paperTex(w, h), 0, 0, w, h);
     c.restore();
   }
-  window.LOOKS = { line, print, fresh: () => Object.keys(kept).forEach(k => delete kept[k]) };
+  window.LOOKS = { print, fresh: () => Object.keys(kept).forEach(k => delete kept[k]) };
 })();

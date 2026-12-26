@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>昭和遊技場 店門口畫風比較</title>
+<title>昭和遊技場 店門口藍紅版畫</title>
 <link rel="stylesheet" href="../fonts.css">
 <style>
   * { box-sizing: border-box; }
@@ -26,14 +26,12 @@
 </style>
 </head>
 <body>
-<div class="bar"><button data-k="now">現在</button><button data-k="line">藍黑白</button><button data-k="print">藍紅</button></div>
 <div class="row"></div>
-<script src="title-look/now.js"></script>
 <script src="title-look/looks.js"></script>
 <script>
-  const DRAW = { now: SHOWA_TITLE.draw, line: LOOKS.line, print: LOOKS.print }, q = new URLSearchParams(location.search);
+  const DRAW = { print: LOOKS.print }, q = new URLSearchParams(location.search);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, LIT = 2100, row = document.querySelector('.row'), tabs = [...document.querySelectorAll('.bar button')];
-  let on = DRAW[q.get('v')] ? q.get('v') : 'line', t0 = q.has('lit') ? -9999 : 0, last = 0, dirty = true;
+  let on = DRAW[q.get('v')] ? q.get('v') : 'print', t0 = q.has('lit') ? -9999 : 0, last = 0, dirty = true;
   const shops = Object.keys(DRAW).map(k => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'shop'; b.dataset.k = k; b.setAttribute('aria-label', '開燈、關燈');
     b.innerHTML = '<canvas></canvas><span>點一下開燈</span>'; b.onclick = () => { t0 = t0 ? 0 : performance.now(); show(); }; row.append(b);
