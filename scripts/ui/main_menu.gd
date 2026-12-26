@@ -2981,6 +2981,9 @@ const ITEM_NAMES := {"undo": "撤銷", "hint": "提示", "slot": "托盤 +1"}
 
 func show_gallery() -> void:
 	help_once.call_deferred("gallery")  # 第一次打開跳說明卡（2026-11-30）
+	if PixelUi.on():  # 2026-12-26：滿版的展覽室
+		load("res://scripts/ui/gallery_scene.gd").new(self).open()
+		return
 	_clear()
 	_show_tabs("gallery")
 	(func(): Ui.wrap_long(_content, 180)).call_deferred()  # 系列獎勵、領取按鈕的外文較長：換行（2026-11-26）
@@ -3055,11 +3058,17 @@ func _sticker_book() -> Control:
 	var psb := Ui.card_style(Color("#fbf3e2"), 22)
 	psb.set_content_margin_all(14)
 	page.add_theme_stylebox_override("panel", psb)
+	page.add_child(_sticker_grid())
+	v.add_child(page)
+	return v
+
+
+func _sticker_grid() -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 10)
-	page.add_child(grid)
+	var have: Array = SaveData.store.data["stickers"]
 	var PixelStickers = load("res://scripts/ui/pixel_stickers.gd")
 	for k in Achievements.LIST.size():
 		var a: Dictionary = Achievements.LIST[k]
@@ -3083,7 +3092,7 @@ func _sticker_book() -> Control:
 				art.draw_line(Vector2(0, gy), Vector2(art.size.x, gy), Color(0.6, 0.45, 0.25, 0.08), 1.0)
 			PixelStickers.draw(art, id, Rect2(Vector2.ZERO, art.size), not got, tilt if got else 0.0))
 		b.add_child(art)
-		var nm := Ui.label(tr(String(a["name"])) if got else "？？？", 18, Ui.TEXT if got else Ui.DIM)
+		var nm := Ui.label(tr(String(a["name"])) if got else ("" if PixelUi.on() else "？？？"), 18, Ui.TEXT if got else Ui.DIM)
 		nm.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		nm.offset_top = -32
 		Ui.fit_clip(nm)
@@ -3091,8 +3100,7 @@ func _sticker_book() -> Control:
 		b.add_child(nm)
 		b.pressed.connect(_sticker_info.bind(a, got))
 		grid.add_child(b)
-	v.add_child(page)
-	return v
+	return grid
 
 
 func _sticker_info(a: Dictionary, got: bool) -> void:
