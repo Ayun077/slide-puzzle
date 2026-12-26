@@ -81,6 +81,8 @@ function hit(type, n, mode = 'campaign', before = () => {}) {
   ok(bad1 > 0 && bad2 === 0, `神籤：1 支會抽到凶（80 次 ${bad1} 次），2 支不會`);
   ok(a.sectNum('mult', 3) === 'x2.4' && a.sectNum('omikuji', 2) === '38%' && a.sectNum('gong', 3) === '+$45', '說明頁的數字跟規則一致');
   ok(Object.keys(a.SECTS).every(id => a.SECT_HOW[id] && a.SECT_NAME[id]), '每一派都有說明和牌子');
+  ok(Object.keys(a.SECTS).every(id => [...a.SECTS[id].mate.filter(k => k !== 'senryo'), ...a.SECTS[id].relic].every(k => (a.SECT_HELP[id][k] || []).length === 3)), '每個幫手都寫了幫什麼（三語）');
+  ok(a.UPGRADES.every(u => a.UPG_DEMO[u.id] && (a.UPG_SAY[u.id] || []).length === 3), '每項齒輪改造的「?」都有示意圖和一句話');
 }
 { // 沒選派給兩條路；挑了就認定，補缺的，偶爾有別派可以轉行
   let r = go(10), two = true;

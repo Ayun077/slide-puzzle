@@ -4720,8 +4720,8 @@
     return true;
   }
   // 營收加成：三格數字，不寫句子
-  function cashBonusHtml() {
-    return `<div class="demo-chips">${CASH_BONUS.map(([k, r]) => `<span><small>${L(`帳單 ${k} 倍`, `請求の ${k} 倍`, `${k}x the bill`)}</small><b><i class="pu ingot"></i>+${Math.round(r * 100)}%</b></span>`).join('')}</div>`;
+  function cashBonusHtml(now = 0) { // now＝目前拿到的那一格，標黃
+    return `<div class="demo-chips">${CASH_BONUS.map(([k, r]) => `<span class="${r === now ? 'on' : ''}"><small>${L(`帳單 ${k} 倍`, `請求の ${k} 倍`, `${k}x the bill`)}</small><b><i class="pu ingot"></i>+${Math.round(r * 100)}%</b></span>`).join('')}</div>`;
   }
   function featureGo(go) {
     if (go === 'play') { // 盤面功能：直接到目前打到的那一區選台
@@ -10758,6 +10758,144 @@
     doubleDraft:   [['一次拿兩張', '二枚取り', 'Double picks'], v => L(`${v} 次`, `${v}回`, `x${v}`)],
     lossRefund:    [['沒過關退票', '敗退時の返金', 'Refund on loss'], v => v ? `${Math.round(LOSS_REFUND[v] * 100)}%` : '25%']
   };
+  // 「?」裡的一句話。圖在 UPG_DEMO，兩個一起改
+  const UPG_SAY = {
+    tulipBoost:   ['花瓣變寬，接得到更多珠', '花弁が広がり、玉を受けやすい', 'Wider petals catch more balls'],
+    tulipOpening: ['第一顆珠就有花瓣開著', '1玉目から花弁が開いている', 'Petals are open from ball one'],
+    edgeSpring:   ['掉進兩邊，彈回來重打', '両端に落ちても跳ね返る', 'Edge drops bounce back up'],
+    linkReach:    ['離遠一點，也牽得到繩', '離れた部品にも縄が届く', 'Ropes reach farther parts'],
+    wrenchUses:   ['拔掉細釘，空位裝零件', '小釘を抜いて部品を置く', 'Pull a fine pin, fit a part'],
+    nudgeCap:     ['拍台後馬上進中央，倍率更高', '揺らしてすぐ中央なら倍率アップ', 'Nudge into center for more'],
+    extraDrops:   ['每一波多幾顆珠可以打', '毎波、打てる玉が増える', 'More marbles every wave'],
+    starForge:    ['開局就有一對，疊起來升星', '開幕から同じ部品が2つ', 'Start with pairs to stack'],
+    draftSlots:   ['補給變 4 張，金札份量加倍', '補給が4枚、金札は中身2倍', '4 cards; golden ones are doubled'],
+    startRelic:   ['一開局就帶著小物', '縁起物を持って始まる', 'Start the run with relics'],
+    doubleDraft:  ['過波挑補給，一次拿兩張', '補給を一度に2枚もらえる', 'Take two cards from a draft'],
+    lossRefund:   ['沒過關，門票退回更多', '失敗しても入場料が戻る', 'Get more of the fee back']
+  };
+  const fdBox = (c, x, y, w, h, fill, line = '#2b1b12', lw = 2.5) => { c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = lw; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); };
+  const fdIngot = (c, x, y, k = 1) => { c.fillStyle = '#e8b93c'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2.5; c.beginPath(); [[-15, -8], [15, -8], [21, 9], [-21, 9]].forEach(([a, b]) => c.lineTo(x + a * k, y + b * k)); c.closePath(); c.fill(); c.stroke(); };
+  const fdEase = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const fdFlower = (c, x, y, r, on) => { c.strokeStyle = on ? '#f0c649' : '#a82b24'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.drawImage(uiIconCanvas('tulip', '#a82b24'), x - 19, y - 19, 38, 38); };
+  const fdCard = (c, x, y, part, gold, on) => { fdBox(c, x - 27, y - 38, 54, 76, gold ? '#ecc65c' : '#fff8ea', on ? '#a82b24' : '#2b1b12', on ? 4 : 2.5); fdPeg(c, part, x, y - 6, 17); };
+  // 各項改造的示意圖（畫布 300x170），n＝要示範的等級
+  const UPG_DEMO = {
+    tulipBoost(c, s, n) { // 虛線＝原本的寬度；珠子擦到加寬的那一圈也算
+      const t = s % 2.8, r = 24 + n * 9, on = t > 0.8;
+      fdSlots(c);
+      c.save(); c.setLineDash([5, 5]); c.strokeStyle = '#6b5139'; c.lineWidth = 2; c.beginPath(); c.arc(150, 62, 24, 0, 7); c.stroke(); c.restore();
+      fdFlower(c, 150, 62, r, on);
+      fdBall(c, ...fdPath(t, [[0, 150 + r + 14, -14], [0.8, 150 + r - 4, 56], [1.7, 150, 150]], 6));
+      if (t > 1.7) fdText(c, `+${2 + n}`, 150, 124, 30);
+    },
+    tulipOpening(c, s, n) {
+      const t = s % 2.8;
+      fdSlots(c);
+      for (let i = 0; i < n; i++) { c.strokeStyle = '#f0c649'; c.lineWidth = 5; c.beginPath(); c.arc(150, 66, 36 + i * 10, 0, 7); c.stroke(); }
+      fdFlower(c, 150, 66, 26, true);
+      fdText(c, L('第 1 顆', '1玉目', 'Ball 1'), 54, 30, 20, '#2b1b12');
+      fdBall(c, ...fdPath(t, [[0.5, 104, -14], [1.1, 138, 58], [1.8, 150, 150]], 8));
+      if (t > 1.8) fdText(c, `+${2 + upg('tulipBoost')}`, 150, 124, 28);
+    },
+    edgeSpring(c, s, n) {
+      const t = s % 2.8, hit = t > 1 && t < 1.25;
+      fdSlots(c);
+      [54, 246].forEach((x, i) => {
+        const y = i || !hit ? 128 : 116;
+        c.strokeStyle = '#5c6a70'; c.lineWidth = 4; c.beginPath(); for (let k = 0; k <= 6; k++) c.lineTo(x + (k % 2 ? 12 : -12), y + 4 + k * (164 - y) / 6); c.stroke();
+        fdBox(c, x - 20, y - 5, 40, 8, '#a82b24');
+        fdText(c, `×${n}`, x, 92, 20, '#2b1b12');
+      });
+      fdBall(c, ...(t < 1 ? fdPath(t, [[0, 96, -10], [1, 54, 114]], 6) : fdPath(t, [[1, 54, 114], [1.6, 104, 40], [2.4, 198, 150]], 30)));
+    },
+    linkReach(c, s, n) {
+      const t = s % 3, k = fdEase(t, 0.3, 0.9), a = t > 1.3, b = t > 1.9;
+      if (k > 0) fdRope(c, 52, 104, 52 + 196 * k, 104 - 12 * k, b && t < 2.3 ? 1 : 0);
+      fdPeg(c, 'gold', 52, 104, a && t < 1.45 ? 24 : 20); fdPeg(c, 'mult', 248, 92, b && t < 2.05 ? 24 : 20);
+      if (t > 0.9) fdBall(c, ...fdPath(t, [[0.9, 30, -10], [1.3, 46, 76], [2.3, 104, 190]], 16));
+      fdText(c, L(`多 ${LINK_REACH[n]} 處`, `+${LINK_REACH[n]}か所`, `+${LINK_REACH[n]} spots`), 150, 36, 26);
+    },
+    wrenchUses(c, s, n) { // 細釘拔起來 → 空位裝零件 → 撞到就有錢
+      const t = s % 3.4, up = fdEase(t, 0.4, 0.9), put = fdEase(t, 1.2, 1.7), spots = n > 1 ? [1, 3] : [2];
+      for (let i = 0; i < 5; i++) {
+        const x = 50 + i * 50, mine = spots.includes(i);
+        if (mine) {
+          drawShowaPeg(c, 'empty', x, 96, 13, THEMES[0], 0, 0, true, 1);
+          if (put > 0) fdPeg(c, 'gold', x, 20 + 76 * put, 17);
+          c.globalAlpha = 1 - up;
+        }
+        c.fillStyle = '#c9973b'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, 96 - (mine ? 50 * up : 0), 8, 0, 7); c.fill(); c.stroke();
+        if (mine && t < 1) c.drawImage(uiIconCanvas('pull', '#a82b24'), x - 18, 44 - 50 * up, 36, 36);
+        c.globalAlpha = 1;
+      }
+      if (t > 1.9) { const x = 50 + spots[0] * 50; fdBall(c, ...fdPath(t, [[1.9, x - 34, -10], [2.4, x - 8, 72], [3.1, x - 60, 190]], 12)); if (t > 2.4) fdText(c, '+$18', x + 8, 134, 24); }
+    },
+    nudgeCap(c, s, n) {
+      const t = s % 2.6;
+      FEAT_DEMO.nudge(c, s);
+      for (let i = 0; i < 2 + n; i++) { c.fillStyle = i < 2 ? '#c9973b' : '#c8342b'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2; c.beginPath(); c.arc(150 - (1 + n) * 11 + i * 22, 22, 7, 0, 7); c.fill(); c.stroke(); }
+      if (t > 1.8) fdText(c, `+${NUDGE_JP[n]}`, 194, 108, 28);
+    },
+    extraDrops(c, s, n) { // 珠匣本來 5 顆，紅框裡是多的
+      const t = s % 2.8, all = 5 + n, x0 = 150 - (all - 1) * 16;
+      fdBox(c, x0 - 22, 82, (all - 1) * 32 + 44, 46, '#3a2113');
+      for (let i = 0; i < all; i++) {
+        const k = i < 5 ? 1 : fdEase(t, 0.4 + (i - 5) * 0.4, 0.8 + (i - 5) * 0.4);
+        if (k > 0) fdBall(c, x0 + i * 32, 105 - 110 * (1 - k), 13);
+        if (i >= 5 && k >= 1) { c.strokeStyle = '#f0c649'; c.lineWidth = 3; c.beginPath(); c.arc(x0 + i * 32, 105, 16, 0, 7); c.stroke(); }
+      }
+      if (t > 0.4 + n * 0.4) fdText(c, `+${n}`, 150, 44, 34);
+    },
+    starForge(c, s, n) {
+      const t = s % 3, k = fdEase(t, 0.9, 1.5);
+      (n > 1 ? [['gold', 82], ['mult', 218]] : [['gold', 150]]).forEach(([p, x]) => {
+        if (k < 1) { fdPeg(c, p, x - 30 * (1 - k), 96, 25); fdPeg(c, p, x + 30 * (1 - k), 96, 25); }
+        else { fdPeg(c, p, x, 96, t < 1.7 ? 37 : 32, 2); fdText(c, '★★', x, 36, 26, '#c9973b'); }
+      });
+    },
+    draftSlots(c, s, n) {
+      const t = s % 3;
+      ['gold', 'split', 'mult', 'lantern'].forEach((p, i) => {
+        const inn = i < 3 ? 1 : fdEase(t, 0.3, 0.8), gold = i >= 4 - n && t > 1.3;
+        if (inn <= 0) return;
+        const x = 48 + i * 68, y = 92 + 90 * (1 - inn);
+        fdCard(c, x, y, p, gold, false);
+        fdText(c, gold ? '×4' : '×2', x, y + 24, gold ? 23 : 17, gold ? '#a82b24' : '#2b1b12');
+      });
+    },
+    startRelic(c, s, n) {
+      const t = s % 2.8;
+      fdBox(c, 60, 64, 180, 74, '#3a2113');
+      for (let i = 0; i < n; i++) { const k = fdEase(t, 0.4 + i * 0.5, 0.9 + i * 0.5); if (k > 0) drawRelicSeal(c, RELICS[i], 150 + (i - (n - 1) / 2) * 76, 101 - 130 * (1 - k), 29); }
+      fdText(c, L('開局', '開幕', 'Start'), 44, 34, 24, '#2b1b12');
+    },
+    doubleDraft(c, s, n) {
+      const t = s % 3;
+      ['gold', 'split', 'mult'].forEach((p, i) => { const on = (i === 0 && t > 0.8) || (i === 2 && t > 1.5); c.globalAlpha = t > 1.5 && !on ? 0.4 : 1; fdCard(c, 76 + i * 74, on ? 96 : 108, p, false, on); c.globalAlpha = 1; if (on) fdText(c, i ? '2' : '1', 76 + i * 74, 122, 24); });
+      fdText(c, n > 1 ? L('前 2 次補給', '最初の補給2回', 'First 2 drafts') : L('第 1 次補給', '最初の補給', 'First draft'), 150, 28, 22, '#2b1b12');
+    },
+    lossRefund(c, s, n) {
+      const t = s % 3.2, back = fdEase(t, 1.4, 2), pay = Math.round(LOSS_REFUND[n] * 5);
+      fdBox(c, 30, 48, 104, 74, '#fff8ea'); c.drawImage(uiIconCanvas('goal', '#a82b24'), 62, 64, 40, 40);
+      if (t > 0.8) { c.strokeStyle = '#2b1b12'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(48, 60); c.lineTo(116, 110); c.moveTo(116, 60); c.lineTo(48, 110); c.stroke(); }
+      for (let i = 0; i < 5; i++) { // 門票 5 錠，退回來的幾錠是實心
+        const x = 176 + (i % 3) * 42 + (i > 2 ? 21 : 0), y = i > 2 ? 86 : 112;
+        c.globalAlpha = 0.22; fdIngot(c, x, y, 0.85); c.globalAlpha = 1;
+        if (i < pay && back > 0) fdIngot(c, 82 + (x - 82) * back, 84 + (y - 84) * back - Math.sin(back * Math.PI) * 34, 0.85);
+      }
+      if (t > 2) fdText(c, `${Math.round(LOSS_REFUND[n] * 100)}%`, 218, 42, 32);
+    }
+  };
+  // 「?」：會動的示意圖＋一句話＋每一級各多少；示範的是下一級（改滿就演最高級）
+  function openUpgDemo(u, lv) {
+    const n = Math.min(u.max, lv + 1), [lbl, val] = UPG_FX[u.id];
+    const free = u.id === 'draftSlots' && n > 1 ? `<p class="close-more">${L('每波第一次換一批免費', '各波、最初の引き直し無料', 'First reroll each wave is free')}</p>` : '';
+    openDemoPaper({
+      title: T(u, 'name'), tag: '', say: L(...UPG_SAY[u.id]), demo: (c, s) => UPG_DEMO[u.id](c, s, n),
+      extra: `${free}<p class="close-more">${escHtml(L(...lbl))}</p><div class="demo-chips" style="grid-template-columns:repeat(${u.max},1fr)">${Array.from({ length: u.max }, (_, i) => `<span class="${i + 1 === n ? 'on' : ''}"><small>${L(`${i + 1} 級`, `Lv${i + 1}`, `Lv ${i + 1}`)}</small><b>${val(i + 1)}</b></span>`).join('')}</div>`,
+      buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
+    });
+  }
   const GEAR_TEETH = 16;
   function drawWallGear(cv, state, odd) {
     const c = cv.getContext('2d'), W = cv.width, N = GEAR_TEETH;
@@ -10827,11 +10965,10 @@
       const u = ups.find(x => x.id === upgSel), lv = lvOf(u), max = lv >= u.max, cost = upgradeCost(u, lv);
       const [lbl, val] = UPG_FX[u.id];
       plate.innerHTML = `<div class="gwall-big"><canvas class="gear" width="480" height="480"></canvas><canvas class="ico" width="336" height="336"></canvas></div><div class="gwall-side"><div class="gwall-name"><h3>${escHtml(T(u, 'name'))}</h3><span class="gwall-dots">${dots(lv, u.max)}</span><button type="button" class="marble-q" aria-label="${L('說明', '説明', 'Details')}">?</button></div>
-        <div class="gwall-row"><div class="gwall-fx"><small>${L(...lbl)}</small><b>${max ? val(lv) : `<s>${val(lv)}</s><i>➜</i>${val(lv + 1)}`}</b></div></div>
-        <p class="gwall-desc">${escHtml(T(u, 'desc'))}</p></div>`;
+        <div class="gwall-row"><div class="gwall-fx"><small>${L(...lbl)}</small><b>${max ? val(lv) : `<s>${val(lv)}</s><i>➜</i>${val(lv + 1)}`}</b></div></div></div>`;
       drawWallGear(plate.querySelector('.gear'), max ? 'max' : lv ? 'on' : 'off', false);
       drawUpgradeIcon(plate.querySelector('.ico'), u.id);
-      plate.querySelector('.marble-q').addEventListener('click', () => plate.classList.toggle('show-detail'));
+      plate.querySelector('.marble-q').addEventListener('click', () => { sfxWoodThud(); openUpgDemo(u, lv); });
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = `show-btn${max ? ' worn' : ''}`;
       if (max) { btn.textContent = L('改滿', 'MAX', 'MAX'); btn.disabled = true; }
@@ -10856,7 +10993,7 @@
       drawUpgradeIcon(b.querySelector('.ico'), u.id);
       b.addEventListener('click', () => {
         if (upgSel === u.id) return;
-        upgSel = u.id; plate.classList.remove('show-detail');
+        upgSel = u.id;
         ups.forEach(x => cells[x.id].classList.toggle('sel', x.id === upgSel));
         paintPlate(); sfxGearTick(); spin(1, 320); setDown(plate.querySelector('.ico'));
       });
@@ -11449,6 +11586,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `part-key ${!run.wrenchMode && run.selectedPeg === k ? 'active' : ''} ${hasMate ? 'has-mate' : ''}`;
+      btn.dataset.part = k;
       btn.title = T(pt, 'name');
       btn.setAttribute('aria-label', `${T(pt, 'name')} ×${count}`);
       btn.innerHTML = `<canvas width="132" height="132"></canvas><span class="part-count">${count}</span>${fits(k) ? sealHtml([mine]) : ''}`;
@@ -11559,6 +11697,7 @@
   const sectOwn = k => (run.inventory[k] || 0) + run.pegs.reduce((a, p) => a + (p.type === k ? p.level || 1 : 0), 0);
   const sectIcon = id => (run.pegs.find(p => SECTS[id].core.includes(p.type)) || { type: SECTS[id].core.find(k => sectOwn(k) > 0) || SECTS[id].core[0] }).type;
   const sectTitle = id => L(SECT_NAME[id][0].slice(1), SECT_NAME[id][1].replace('向き', ''), SECT_NAME[id][2].replace('Fits ', ''));
+  const sectFull = id => `${sectTitle(id)}${L('流派', '流派', ' build')}`;
   // 這局正在湊哪一派：補給挑過就是那派，不然看手上哪派最多；什麼都沒有就不顯示
   function sectNow() {
     if (!soloExtras() || firstStageRun(run.mode)) return '';
@@ -11573,7 +11712,7 @@
     return [
       ...[1, 2, 3].map(i => ({ kind: 'core', part: core, has: n >= i })),
       ...mates.map(k => ({ kind: 'mate', part: k, has: s.mate.some(x => (same[x] || x) === k && sectOwn(x) > 0) })),
-      ...s.relic.map(k => RELICS.find(x => x.id === k)).filter(x => x && (relicLv(x.id) > 0 || relicUnlocked(x))).map(x => ({ kind: 'relic', relic: x, has: relicLv(x.id) > 0 }))
+      ...s.relic.map(k => RELICS.find(x => x.id === k)).filter(x => x && (relicLv(x.id) > 0 || (featureOn('relics') && relicUnlocked(x)))).map(x => ({ kind: 'relic', relic: x, has: relicLv(x.id) > 0 }))
     ];
   }
   function sectSlots(box, id, picks) {
@@ -11599,31 +11738,71 @@
     if (!box) return;
     box.classList.toggle('hidden', !id);
     if (!id) return;
-    box.innerHTML = sealHtml([id]);
+    box.innerHTML = `${sealHtml([id])}<b><small>${L('流派', '流派', 'Build')}</small>${escHtml(sectTitle(id))}</b>`;
     box.style.setProperty('--seal', SECT_SEAL[id][3]);
     box.setAttribute('aria-label', `${sectTitle(id)} ${L('配方', 'レシピ', 'recipe')}`);
     sectSlots(box, id, run.offer);
+    box.insertAdjacentHTML('beforeend', '<em class="rc-q">?</em>');
     box.onclick = () => openRecipe(id);
   }
-  // 配方紙：核心一排（標題就是它，不再寫名字），搭配一排圖＋名字，灰的就是缺；下面一句玩法、現在多少、再裝一個多少
+  // 幫手為什麼配這一派：流派介紹用，數字照 PARTS、RELICS 的一級效果
+  const SECT_HELP = {
+    split: { abacus: ['撞越多，加越多', '当たるほど増える', 'More per hit'], gold: ['每撞 +$18', '当たるたび +$18', '+$18 per hit'], kazaguruma: ['分出的珠各 +$3', '分かれた玉に +$3', 'Split balls +$3'], maneki: ['撞 5 下 +$25', '5回で +$25', '5 hits: +$25'], koi_nobori: ['撞 12 下 ×1.3', '12回で ×1.3', '12 hits: ×1.3'] },
+    mult: { torii: ['穿過也算一面', 'くぐっても1面', 'Counts as a drum'], gold: ['先加錢，再乘倍', '足してから倍に', 'Add, then multiply'], heavy_anvil: ['第一撞 ×1.8', '最初の1回 ×1.8', 'First hit ×1.8'], hikeshi_matoi: ['最後一顆 ×1.6', '最後の1玉 ×1.6', 'Last ball ×1.6'] },
+    saisen: { dohyo: ['推進正中央', '中央へ押す', 'Shoves to center'], magnet: ['把珠子吸過來', '玉を吸い寄せる', 'Pulls balls in'], tulip_spring: ['中央花瓣先開', '花弁が先に開く', 'Petals start open'], fuku_mallet: ['中央倍率 +2', '中央の倍率 +2', 'Center +2'], oni_gawara: ['每波多拍 1 次', '台揺らし +1回', '+1 nudge a wave'] },
+    lantern: { fan: ['吹回去再撞', '戻してまた当てる', 'Blows balls back'], magnet: ['把珠子吸過來', '玉を吸い寄せる', 'Pulls balls in'], kiwami_seal: ['撞 ★2 多 $12', '★2で +$12', '★2 hits +$12'], tengu_uchiwa: ['拍一下 +$15', '台揺らし +$15', '+$15 per nudge'] },
+    omikuji: { recycle: ['掉最差袋可重打', '最低の袋なら再発射', 'Worst pocket: retry'], torii: ['穿過 ×1.45', 'くぐると ×1.45', 'Pass: ×1.45'], lucky_dice: ['三成機會 ×1.5', '3割で ×1.5', '30%: ×1.5'], kadomatsu: ['第 1 顆可重打', '1玉目は再発射可', 'Ball 1 can retry'] },
+    gong: { piggy: ['撞 3 下 +$90', '3回で +$90', '3 hits: +$90'], split: ['珠子多，加更多', '玉が多いほど得', 'More balls to boost'], daruma_eye: ['少撞 1 下就響', '1回少なく鳴る', 'Rings 1 hit sooner'], tanuki_drum: ['每波多 1 顆珠', '玉 +1個', '+1 ball a wave'] }
+  };
+  // 一派的完整介紹：怎麼賺（動畫）→ 主角裝 1／2／3 個各多少 → 每個幫手叫什麼、幫什麼。局內點開和「怎麼玩」共用
+  // 打到一半看：黃底＝手上已經有
+  function sectIntro(id) {
+    const how = SECT_HOW[id], s = SECTS[id], live = !!run && soloExtras();
+    const own = live ? s.core.reduce((a, k) => a + sectOwn(k), 0) : 0, core = live ? sectIcon(id) : s.core[0];
+    const box = document.createElement('div'), th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
+    box.className = 'sect-intro';
+    const pic = (k, relic) => {
+      const cv = document.createElement('canvas'), c = cv.getContext('2d');
+      cv.width = cv.height = 120; c.scale(3, 3);
+      if (relic) drawRelicIcon(c, k, 20, 20, 16); else drawShowaPeg(c, k, 20, 20, 14, th, 2, 0.3, false, 1);
+      return cv;
+    };
+    box.innerHTML = `<div class="part-top"><canvas class="part-demo" width="264" height="176"></canvas><div><b>${escHtml(L(...how[0]))}</b><span>${escHtml(L(...how[1]))}</span></div></div>
+      <h4><b>${L('主角', '主役', 'Core')}</b>${escHtml(T(PARTS[core], 'name'))}${L('，裝越多越賺', '：多いほど稼げる', ': more is better')}</h4><div class="si-core"><small>${escHtml(L(...how[2]))}</small></div>
+      <h4><b>${L('幫手', '相棒', 'Helpers')}</b>${L('看到就挑', '見たら選ぶ', 'grab them')}</h4><div class="si-help"></div>`;
+    const top = box.querySelector('.si-core'), help = box.querySelector('.si-help');
+    [1, 2, 3].forEach(n => {
+      const el = document.createElement('span'), on = Math.min(3, own) === n;
+      el.className = on ? 'on' : '';
+      el.innerHTML = `<i>×${n}${on ? ` ${L('現在', '今', 'now')}` : ''}</i><b>${sectNum(id, n)}</b>`;
+      top.appendChild(el);
+    });
+    [...s.mate.filter(k => k !== 'senryo').map(k => [k, 0]), ...s.relic.filter(k => !live || relicLv(k) > 0 || (featureOn('relics') && relicUnlocked(RELICS.find(x => x.id === k)))).map(k => [k, 1])].forEach(([k, relic]) => {
+      const el = document.createElement('span');
+      el.className = live && (relic ? relicLv(k) > 0 : sectOwn(k) > 0) ? 'on' : '';
+      el.appendChild(pic(k, relic));
+      el.insertAdjacentHTML('beforeend', `<span><b>${escHtml(T(relic ? RELICS.find(x => x.id === k) : PARTS[k], 'name'))}</b><small>${escHtml(L(...SECT_HELP[id][k]))}</small></span>`);
+      help.appendChild(el);
+    });
+    playTipDemo((c, t) => drawSectDemo(c, id, core, t), box.querySelector('.part-demo'), 0.7);
+    return box;
+  }
+  // 局內點流派牌、配方、小物列那格：直接看這一派的介紹
   function openRecipe(id) {
     const old = document.getElementById('featModal');
     if (old) old.remove();
-    const n = sectPegs(id), w = document.createElement('div');
+    const w = document.createElement('div');
     w.id = 'featModal';
     w.className = 'modal show-modal feat-modal';
-    w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${sealHtml([id])}${escHtml(sectTitle(id))}</h2><div class="show-paper recipe-paper"><div class="recipe-grid core"></div><div class="recipe-grid"></div>
-      <p>${escHtml(L(...SECT_SAY[id]))}</p><div class="recipe-num"><small>${escHtml(L(...SECT_HOW[id][2]))}</small>${n ? `<s>${sectNum(id, n)}</s> → ` : ''}<b>${sectNum(id, n + 1)}</b></div></div>
-      <div class="show-actions"><button type="button" class="show-btn ghost">${L('看其他流派', '他の流派', 'Other builds')}</button><button type="button" class="show-btn">${L('知道了', 'わかった', 'Got it')}</button></div></div>`;
+    w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${sealHtml([id])}${escHtml(sectFull(id))}</h2><div class="show-paper recipe-paper"></div>
+      <div class="show-actions"><button type="button" class="show-btn ghost">${L('看其他流派', '他の流派', 'Other builds')}</button><button type="button" class="show-btn" data-no="1">${L('知道了', 'わかった', 'Got it')}</button></div></div>`;
     setWood(w);
-    const [top, rest] = w.querySelectorAll('.recipe-grid');
-    sectSlots(top, id);
-    [...top.children].filter(el => !el.classList.contains('core')).forEach(el => { el.insertAdjacentHTML('beforeend', `<small>${escHtml(el.dataset.name)}</small>`); rest.appendChild(el); });
+    (eventModal.parentNode || document.body).appendChild(w);
+    w.querySelector('.recipe-paper').appendChild(sectIntro(id));
     const [more, ok] = w.querySelectorAll('.show-btn');
     more.addEventListener('click', () => { w.remove(); openSectPage(id); });
     ok.addEventListener('click', () => { sfxWoodThud(); w.remove(); });
     sfxWoodThud();
-    (eventModal.parentNode || document.body).appendChild(w);
   }
   // 翻到說明的「流派」頁。補給卡的牌子、小物列的格子都走這裡
   function openSectPage(id) {
@@ -12841,6 +13020,7 @@
     k.line([[X(39), 17], [X(46), 25], [X(39), 33]], 4.4);
   };
   const UI_ICONS = {
+    zoom(k) { k.dot(19, 19, 17); k.cut.dot(19, 19, 11.5); k.box(17, 12, 4, 14, 1); k.box(12, 17, 14, 4, 1); k.line([[32, 32], [43, 43]], 8); },
     rope(k) { // 注連繩結
       k.dot(13, 18, 11.5); k.dot(35, 18, 11.5); k.cut.dot(13, 18, 5); k.cut.dot(35, 18, 5);
       k.poly([[19, 22], [26, 25], [17, 46], [8, 42]]); k.poly([[29, 22], [22, 25], [31, 46], [40, 42]]); k.box(17, 11, 14, 15, 4);
@@ -13323,7 +13503,7 @@
     ] },
     // 流派第一次出現：還沒選派、補給上掛著兩塊牌子時，釘師傅來講；老玩家（存檔裡有舊提示 sect2 的紀錄）不補講
     { id: 'sect1', draft: true, when: r => !SECTS[r.sect] && !tourSeen('sect2') && (r.offer || []).some(p => sectTag(p)), steps: () => [
-      { target: '#draftChoices', face: PATRONS.nail.face, who: patronName('nail'), title: L('「同一種零件多裝幾個，才會賺。」', '「同じ部品を集めると稼げるよ。」', '"Stack one kind of part. That\'s what pays."'), body: L('「有牌子的挑一張，之後我多留同一種給你。」', '「札付きを1枚選びな。次から同じ種類を回すよ。」', '"Pick one with a tag. I\'ll save you more like it."') }
+      { target: '#draftChoices', face: PATRONS.nail.face, who: patronName('nail'), title: L('「一直湊同一種零件，就叫流派。」', '「同じ部品を集める。それが流派さ。」', '"Stacking one kind of part is called a build."'), body: L('「掛流派牌的挑一張，之後我多留同一派給你。」', '「流派の札付きを1枚選びな。次から同じ流派を回すよ。」', '"Pick one with a build tag. I\'ll save you more of it."'), demo: (run.offer || []).map(sectTag).find(Boolean) }
     ] },
     { id: 'wave', when: r => r.coachStep !== 3 && !r.coachPicked && r.wave >= 1, steps: () => [
       { target: '.odo-panel', title: L('帳單變高了，錢不會歸零', '請求は上がる。でも売上は残る', 'Higher bill, but you keep your cash'), body: L('接著往上賺，先把新零件裝上去', '続けて稼ごう。まず新しい部品を付ける', 'Keep earning. Place your new part first') }
@@ -14528,8 +14708,8 @@
         const sc = document.createElement('i');
         sc.className = 'draft-sect';
         sc.style.setProperty('--seal', SECT_SEAL[to][3]);
-        sc.innerHTML = `${sealHtml([to])}${SECTS[run.sect] ? '' : escHtml(sectTitle(to))}`;
-        sc.addEventListener('click', e => { e.stopPropagation(); openSectPage(to); });
+        sc.innerHTML = `${sealHtml([to])}${SECTS[run.sect] ? '' : `${escHtml(sectTitle(to))}<u>${L('流派', '流派', ' build')}</u>`}`;
+        sc.addEventListener('click', e => { e.stopPropagation(); openRecipe(to); });
         btn.appendChild(sc);
       }
       btn.appendChild(cv);
@@ -14570,7 +14750,7 @@
     });
 
     const cost = draftRerollCost();
-    draftRerollBtn.innerHTML = `${uiIcon('retry')}<span>${L('換一批', '引き直し', 'Reroll')}</span><b>${cost === 0 ? L('免費', '無料', 'Free') : `$${cost}`}</b>`;
+    draftRerollBtn.innerHTML = `${uiIcon('retry')}<span>${L('換一批', '引き直し', 'Reroll')}</span><b>${cost === 0 ? L('免費', '無料', 'Free') : `−$${cost}`}</b>`;
     const cashEl = document.getElementById('draftCash');
     if (cashEl) cashEl.innerHTML = `${uiIcon('cash')}${Math.floor(run.cash)}`;
     draftRerollBtn.disabled = run.cash < cost;
@@ -14585,7 +14765,7 @@
     [['draftModal', 'draftPeekBtn'], ['vsDraft', 'vsDraftPeekBtn']].forEach(([m, b]) => {
       const mo = document.getElementById(m), bt = document.getElementById(b);
       if (mo) mo.classList.toggle('peek', on);
-      if (bt) bt.innerHTML = `${on ? '' : uiIcon('stages')}<span>${on ? L('放大卡片', 'カードを拡大', 'Enlarge') : L('看盤面', '盤面を見る', 'See board')}</span>`;
+      if (bt) bt.innerHTML = `${uiIcon(on ? 'zoom' : 'stages')}<span>${on ? L('放大卡片', 'カードを拡大', 'Enlarge') : L('看盤面', '盤面を見る', 'See board')}</span>`;
     });
   }
   ['draftPeekBtn', 'vsDraftPeekBtn'].forEach(id => {
@@ -14602,33 +14782,37 @@
     draftDesc.classList.toggle('hidden', !draftDesc.innerHTML);
   }
 
-  // 按一下先問、再按一下才打烊，免得手滑少打好幾波
-  let closeAsk = 0;
+  // 現在打烊會拿到的金錠，算法跟 finishRun 的主線過關一樣（sim/close-early.test.mjs 會比對）
+  function closeReward() {
+    const st = run.stage, done = save.clearedStages.includes(st.id);
+    const base = st.id === 0 ? stage0FarmReward(done) : done ? Math.max(35, Math.round(st.reward * 0.72)) : st.reward;
+    return Math.round(base * (hasArtifactSet('imperial') ? 1.15 : 1)) + Math.round(base * cashBonus().rate)
+      + (run.billTier > stageSeal(st.id) ? billTierReward(st, run.billTier) : 0);
+  }
+  // 錢夠付完剩下的帳單，補給上就掛出一塊紅暖簾；按了先攤開紙札講清楚，再按一次才打烊，免得手滑少打好幾波
   function paintCloseEarly() {
-    const on = canCloseEarly(), up = on ? Math.round(cashBonus().rate * 100) : 0;
+    const on = canCloseEarly();
     draftCloseBtn.classList.toggle('hidden', !on);
-    draftCloseBtn.classList.toggle('ask', !!closeAsk);
     draftModal.classList.toggle('can-close', on);
-    draftCloseBtn.innerHTML = closeAsk ? `<span>${L('確定？再按一次', 'もう一度押すと閉店', 'Tap again to confirm')}</span>`
-      : `<span>${L('提早打烊', '早じまい', 'Close Early')}</span><b>${up ? `<i class="pu ingot"></i>+${up}%` : L('直接過關', 'クリア', 'Clear now')}</b>`;
+    if (on) draftCloseBtn.innerHTML = `<span><strong>${L('提早打烊', '早じまい', 'Close Early')}</strong><small>${L('錢夠了，現在就能過關', 'もうクリアできる', 'Enough cash to clear now')}</small></span><b><i class="pu ingot"></i>+${closeReward()}</b>`;
+  }
+  function askClose() {
+    if (!canCloseEarly()) return;
+    const left = run.stage.bills.length - run.wave, up = cashBonus().rate;
+    openDemoPaper({
+      title: L('提早打烊', '早じまい', 'Close Early'), tag: '', demo: BASIC_DEMO.close,
+      say: L(`剩 ${left} 波不用打，直接過關`, `残り${left}波を飛ばしてクリア`, left > 1 ? `Skip the last ${left} waves and clear` : 'Skip the last wave and clear'),
+      extra: `<p class="close-pay">${L('現在拿', '今なら', 'You get')}<i class="pu ingot"></i><b>${closeReward()}</b></p>${run.stage.id !== 0 ? `<p class="close-more">${cashBonus().next ? L('接著打，錢越多金錠越多', '続けて稼ぐほど金塊が増える', 'Play on: more cash, more ingots') : L('加成已經最高了', 'ボーナスは上限', 'Bonus is at its max')}</p>${cashBonusHtml(up)}` : ''}`,
+      buttons: [[L('接著打', '続ける', 'Keep playing'), 'ghost', () => {}, 1], [L('打烊過關', '閉店する', 'Close now'), '', () => { if (canCloseEarly()) { sfxChinJara(); closeEarly(); } }]]
+    });
   }
   draftCloseBtn.addEventListener('click', () => {
     if (!canCloseEarly() || draftChoices.classList.contains('picked')) return;
-    if (!closeAsk) {
-      closeAsk = setTimeout(() => { closeAsk = 0; paintCloseEarly(); }, 3000);
-      sfxWoodThud();
-      paintCloseEarly();
-      return;
-    }
-    clearTimeout(closeAsk);
-    closeAsk = 0;
-    sfxChinJara();
-    closeEarly();
+    sfxWoodThud();
+    askClose();
   });
 
   function openWaveDraft() {
-    clearTimeout(closeAsk);
-    closeAsk = 0;
     if (finalBill() > 0 && run.cash >= finalBill()) run.payAll = true; // 過波紅利補到的：鈕會直接出現，不另外蓋印
     applyDraftPeek();
     cgGameplayStop();
@@ -14643,10 +14827,7 @@
     sfxDraftOpen();
     setWood(draftModal); setBackWall(draftModal);
     draftModal.classList.remove('hidden');
-    if (canCloseEarly() && tipOnce('close')) {
-      const p = BASIC_PAGES.find(x => x[0] === 'close');
-      openDemoPaper({ title: L('提早打烊', '早じまい', 'Close Early'), tag: '', say: L(p[1], p[2], p[3]), demo: BASIC_DEMO.close, extra: run.stage.id !== 0 ? cashBonusHtml() : '', buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]] });
-    }
+    if (canCloseEarly() && tipOnce('close')) askClose();
   }
 
   draftRerollBtn.addEventListener('click', () => {
@@ -19397,6 +19578,209 @@
     paint(0);
     requestAnimationFrame(step);
   }
+  // 事件動到盤面的零件、袋子、花瓣，上面的現金、帳單、珠數，或拿到零件：字條關掉後先看 1 秒，盤面壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
+  let pegShow = null; // { list: [{ p, was, lv, kind, at }], slots, petals, layers, hud, fly, t, last, end }
+  const PEG_SHOW_MS = 1000;
+  let slotSeen = []; // 五個袋子上一格畫的樣子
+  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0, cash: run.cash, bill: currentWaveBill(), balls: run.dropsLeft || 0, inv: { ...run.inventory } });
+  const PETAL_SHUT = 0.12, petalAngle = () => 0.55 + (upNow().tulipBoost || 0) * 0.08;
+  function drawPetals(c, angle, open, size) {
+    [-1, 1].forEach(dir => {
+      c.save();
+      c.translate(22 + 0.5 * (CHUTE_X - 22) + dir * 24, H - 86);
+      c.rotate(dir * angle);
+      c.scale(size, size);
+      c.fillStyle = open ? '#fde047' : '#a82b24';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(0, 0); c.lineTo(dir * 12, -32); c.lineTo(0, -24); c.closePath();
+      c.fill(); c.stroke();
+      c.restore();
+    });
+  }
+  function drawFeverSign(c, n) {
+    c.fillStyle = 'rgba(168, 43, 36, 0.92)';
+    c.strokeStyle = '#fde047';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.roundRect(CHUTE_X / 2 - 58, 30, 116, 20, 5);
+    c.fill(); c.stroke();
+    c.fillStyle = '#fde047';
+    c.font = '900 10.5px "Noto Serif TC", serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(`FEVER · ${L('花瓣全開','花弁開放','TULIP')} x${n}`, CHUTE_X / 2, 40.5);
+  }
+  function playPegShow(before, done) {
+    const list = [];
+    run.pegs.forEach(p => {
+      const o = before.pegs.get(p), lv = p.level || 1;
+      if (!o || (o.type === p.type && o.lv === lv)) return;
+      const had = o.type !== 'empty' && o.type !== 'pin', has = isModPeg(p);
+      if (had || has) list.push({ p, was: o.type, lv: o.lv, kind: !has ? 'gone' : !had ? 'new' : lv > o.lv ? 'up' : 'down', at: 0.32 });
+    });
+    const open = run.tulipOpen || 0, petals = open > 0 && before.tulip <= 0, layers = !petals && open > before.tulip; // 花瓣本來就開著：倍率不變，只有上面那塊牌子的數字變
+    const slots = before.slots.length && (petals || (run.eventSlotBonus || 0) !== before.bonus) ? before.slots : null;
+    const hud = [['cash', cashDrums, run.cash], ['bill', billDrums, currentWaveBill()], ['balls', marbleRack, run.dropsLeft || 0]] // 上面那排：現金、帳單、珠數
+      .map(([id, el, to]) => ({ id, el, from: Math.round(before[id]), to: Math.round(to) })).filter(h => h.from !== h.to);
+    const got = Object.keys(run.inventory).flatMap(k => Array(Math.max(0, (run.inventory[k] || 0) - (before.inv[k] || 0))).fill(k)); // 拿到手上的零件，一個一筆
+    if (!(list.length || slots || petals || layers || hud.length || got.length) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
+    const melt = list.some(d => d.kind === 'gone');
+    list.forEach((d, i) => { if (d.kind === 'up' && melt) d.at = 0.55; if (d.kind === 'new') d.at = 0.36 + i * 0.16; });
+    const cover = document.createElement('div'); // 蓋住整個畫面：這一秒按什麼都只是跳過，不會誤射或誤按
+    cover.className = 'peg-show-cover';
+    let timer = 0;
+    const end = () => {
+      if (!pegShow || pegShow.end !== end) return;
+      pegShow = null;
+      clearTimeout(timer);
+      cover.remove();
+      hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = ''; }); h.el.dataset.key = ''; } });
+      if (run) { if (got.length) renderPartDrawer(); updatePlayHUD(); done(); }
+    };
+    pegShow = { list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
+    const watch = () => { if (performance.now() - pegShow.last > 1500) end(); else timer = setTimeout(watch, 500); }; // 畫面停了（切到背景）也要能往下走
+    timer = setTimeout(watch, 500);
+    cover.addEventListener('click', end);
+    document.body.appendChild(cover);
+    hud.forEach(h => { // 變了多少，貼一張小籤在那格下面
+      const d = h.to - h.from, r = h.el.getBoundingClientRect(), tag = document.createElement('b');
+      if (!r.width) return;
+      tag.className = `hud-slip${(h.id === 'bill') === d < 0 ? '' : ' pay'}`;
+      tag.textContent = `${d < 0 ? '−' : '+'}${h.id === 'balls' ? '' : '$'}${Math.abs(d).toLocaleString()}`;
+      tag.style.left = `${r.left + r.width / 2}px`; tag.style.top = `${r.bottom + 4}px`;
+      cover.appendChild(tag);
+      h.el.classList.add('hud-hit');
+    });
+    paintHudShow(0);
+    const mid = canvas.getBoundingClientRect(), seen = {};
+    got.forEach((k, i) => { // 先排在盤面中間，再一個一個飛進下面零件欄那一格
+      const cell = pegShop.querySelector(`[data-part="${k}"]`), r = cell && cell.getBoundingClientRect();
+      if (!r || !r.width) return;
+      const pic = document.createElement('canvas'), g = pic.getContext('2d');
+      pic.width = pic.height = 176; g.scale(4, 4);
+      drawShowaPeg(g, k, 22, 22, 16, run.theme, 2, 0.3, false, 1);
+      pic.className = 'part-fly';
+      cover.appendChild(pic);
+      seen[k] = (seen[k] || 0) + 1;
+      pegShow.fly.push({ pic, cell, n: (before.inv[k] || 0) + seen[k], at: 0.28 + i * 0.1, x0: mid.left + mid.width / 2 + (i - (got.length - 1) / 2) * 74, y0: mid.top + mid.height * 0.45, x1: r.left + r.width / 2, y1: r.top + r.height / 2, size: r.width });
+      const had = before.inv[k] || 0; // 還沒飛到：欄裡先維持原本的數量，本來沒有的那格先空著
+      cell.classList.toggle('awaiting', !had);
+      cell.querySelector('.part-count').textContent = had;
+    });
+    paintPartFly(0);
+  }
+  function paintPartFly(t) {
+    pegShow.fly.forEach(d => {
+      const f = Math.max(0, Math.min(1, (t - d.at) / 0.34)), e = f * f * (3 - 2 * f), inn = Math.min(1, t / 0.12);
+      const x = d.x0 + (d.x1 - d.x0) * e, y = d.y0 + (d.y1 - d.y0) * e - Math.sin(e * Math.PI) * 46, w = 72 + (d.size - 72) * e;
+      d.pic.style.transform = `translate(${x}px, ${y}px) scale(${w / 72 * (1.5 - 0.5 * inn)})`;
+      d.pic.style.opacity = f >= 1 ? 0 : inn;
+      if (f < 1 || d.landed) return;
+      d.landed = true;
+      d.cell.classList.remove('awaiting');
+      d.cell.querySelector('.part-count').textContent = d.n;
+      d.cell.classList.remove('hud-hit'); void d.cell.offsetWidth; d.cell.classList.add('hud-hit');
+      sfxWoodThud();
+    });
+  }
+  function paintHudShow(t) {
+    const f = Math.max(0, Math.min(1, (t - 0.2) / 0.45)), e = 1 - (1 - f) * (1 - f);
+    pegShow.hud.forEach(h => {
+      if (h.id !== 'balls') { renderDrums(h.el, h.from + (h.to - h.from) * e, 4); return; }
+      [...h.el.children].forEach((d, i) => { // 少的珠子掉下去，多的珠子落進來
+        const lo = Math.min(h.from, h.to), hi = Math.max(h.from, h.to);
+        d.style.display = i < hi ? '' : 'none';
+        if (i < lo || i >= hi) return;
+        const on = h.to > h.from ? e : 1 - e;
+        d.style.opacity = on; d.style.transform = `translateY(${(1 - on) * (h.to > h.from ? -14 : 14)}px)`;
+      });
+    });
+  }
+  function drawPegShow(c) {
+    // 照畫出來的影格走，一格最多算 50ms：手機卡一下也不會整段跳掉
+    const now = performance.now(), from = pegShow.t, t = pegShow.t = Math.min(1, from + Math.min(50, now - pegShow.last) / PEG_SHOW_MS), clamp = x => Math.max(0, Math.min(1, x));
+    pegShow.last = now;
+    if (pegShow.list.some(d => d.kind !== 'up' && from < d.at && t >= d.at)) sfxWoodThud();
+    const slotAt = i => pegShow.petals ? 0.42 : 0.2 + i * 0.06, changed = pegShow.slots ? slotSeen.map((n, i) => pegShow.slots[i].total !== n.total) : [];
+    if (changed.some((on, i) => on && from < slotAt(i) && t >= slotAt(i)) || (pegShow.layers && from < 0.35 && t >= 0.35)) sfxGearTick();
+    if (t >= 1) setTimeout(pegShow.end, 0);
+    paintHudShow(t);
+    paintPartFly(t);
+    if (!(pegShow.list.length || pegShow.slots || pegShow.petals || pegShow.layers || pegShow.fly.length)) return; // 盤面沒變就不壓暗
+    c.save();
+    tracePlayfieldArch(c); c.clip();
+    c.fillStyle = `rgba(20, 13, 10, ${0.72 * clamp(t / 0.1)})`;
+    c.fillRect(0, 0, W, H);
+    c.restore();
+    const part = (d, type, lv, y, sx, sy, a) => { // 比盤面上大一點，小螢幕才看得清楚
+      c.save(); c.globalAlpha = a; c.translate(d.p.x, y); c.scale(sx, sy);
+      drawShowaPeg(c, type, 0, 0, d.p.r, run.theme, 0, d.p.spin, false, lv, d.p.dir || 1);
+      c.restore();
+    };
+    const star = (x, y, r, a) => {
+      c.save(); c.globalAlpha = a; c.beginPath();
+      for (let i = 0; i < 10; i++) { const g = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(g) * q, y + Math.sin(g) * q); }
+      c.closePath(); c.fillStyle = '#fde047'; c.strokeStyle = '#211a1e'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(); c.fill(); c.restore();
+    };
+    const slotW = (CHUTE_X - 22) / 5;
+    changed.forEach((on, i) => { // 像翻牌一樣，舊倍率翻下去、新倍率翻上來
+      if (!on) return;
+      const k = (t - slotAt(i)) / 0.2, now2 = k >= 0.5, o = now2 ? slotSeen[i] : pegShow.slots[i], pop = k > 0.5 ? 0.22 * clamp(1 - (k - 0.5) / 0.9) : 0;
+      c.save();
+      c.translate(22 + (i + 0.5) * slotW, H - 44);
+      c.scale(1.1 + pop, (1.25 + pop) * Math.max(0.06, k > 0 && k < 1 ? Math.abs(Math.cos(k * Math.PI)) : 1));
+      c.fillStyle = now2 ? '#fde047' : o.zero ? '#160e0a' : o.jack ? '#a82b24' : '#26140b';
+      c.strokeStyle = INK; c.lineWidth = 2.5;
+      c.fillRect(-slotW / 2 + 12, -18, slotW - 24, 36); c.strokeRect(-slotW / 2 + 12, -18, slotW - 24, 36);
+      c.fillStyle = now2 ? INK : '#f3e6cb';
+      c.font = '900 25px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(`x${o.total}`, 0, 1);
+      c.restore();
+    });
+    if (pegShow.petals) { // 花瓣從闔著彈開
+      const f = clamp((t - 0.14) / 0.28), swing = f >= 1 ? 1 : 1 - Math.cos(f * Math.PI * 2.5) * (1 - f);
+      drawPetals(c, PETAL_SHUT + (petalAngle() - PETAL_SHUT) * (f > 0 ? swing : 0), f > 0.2, 1.7);
+    }
+    if (pegShow.layers) { // 上面「花瓣全開」的牌子放大，數字換新
+      const k = t - 0.35, z = 1.5 + (k > 0 ? 0.5 * clamp(1 - k / 0.2) : 0);
+      c.save(); c.translate(CHUTE_X / 2, 48); c.scale(z, z); c.translate(-CHUTE_X / 2, -40);
+      drawFeverSign(c, k >= 0 ? run.tulipOpen : pegShow.layers); c.restore();
+    }
+    const gone = pegShow.list.find(d => d.kind === 'gone');
+    pegShow.list.forEach(d => {
+      const { p, at } = d, lv = p.level || 1, k = t - at, big = 1.6, pop = k > 0 ? 0.5 * clamp(1 - k / 0.16) : 0;
+      if (d.kind === 'gone') { // 化掉：壓扁、滴下去，剩一個空孔
+        const m = clamp(t / 0.5);
+        drawShowaPeg(c, p.type, p.x, p.y, p.r, run.theme, 0, 0, false, 1);
+        if (m < 1) part(d, d.was, d.lv, p.y + m * m * 16, big * (1 + m * 0.5), big * (1 - m * 0.85), 1 - m * m);
+        return;
+      }
+      if (d.kind === 'new') { // 從上面掉進孔裡，彈一下
+        const f = clamp(t / at), y = p.y - (1 - f * f) * 150 - (k > 0 ? Math.sin(clamp(k / 0.18) * Math.PI) * 10 : 0);
+        if (k < 0) drawShowaPeg(c, 'empty', p.x, p.y, p.r, run.theme);
+        part(d, p.type, lv, y, big, big, clamp(t / 0.12));
+        return;
+      }
+      const flip = k >= 0, shake = d.kind === 'down' && k > 0 ? Math.sin(k * 90) * 5 * clamp(1 - k / 0.2) : 0;
+      const n = Math.max(d.lv, lv), R = 13, y = p.y - p.r * big - 24;
+      c.save(); c.translate(shake, 0);
+      part(d, p.type, flip ? lv : d.lv, p.y, big + (d.kind === 'up' ? pop : 0), big + (d.kind === 'up' ? pop : 0), 1);
+      c.restore();
+      for (let i = 0; i < n; i++) {
+        const x = Math.max(R * 3 + 8, Math.min(CHUTE_X - R * 3 - 8, p.x)) + (i - (n - 1) / 2) * R * 2.2, extra = i >= Math.min(d.lv, lv);
+        if (!extra) star(x, y, R, 1);
+        else if (d.kind === 'up') { const e = clamp((k - (i - d.lv) * 0.07) / 0.12); if (e > 0) star(x, y, R * (2.4 - 1.4 * e), e); } // 蓋上來
+        else { const f = clamp(k / 0.45); star(x + f * 14, y - Math.sin(f * Math.PI * 0.6) * 12 + f * f * 90, R, 1 - f * f); } // 掉下去
+      }
+    });
+    const up = gone && pegShow.list.find(d => d.kind === 'up');
+    if (up && t > 0.3 && t < 0.57) for (let i = 0; i < 3; i++) { // 熔掉的那團飛到升星的那個上面
+      const f = clamp((t - 0.3 - i * 0.03) / 0.2), x = gone.p.x + (up.p.x - gone.p.x) * f, y = gone.p.y + (up.p.y - gone.p.y) * f - Math.sin(f * Math.PI) * 60;
+      c.beginPath(); c.arc(x, y, 9 - i * 2, 0, 7); c.fillStyle = '#f08a2c'; c.strokeStyle = '#211a1e'; c.lineWidth = 2; c.stroke(); c.fill();
+    }
+  }
+
   function openParlorEvent(onDone) {
     const cut = rate => `−$${Math.round(run.cash * rate).toLocaleString()}`;
     const modPeg = p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank';
@@ -19709,7 +20093,7 @@
     eventAcceptBtn.textContent = ev.accept;
     eventDeclineBtn.textContent = L('不用了', 'やめておく', 'No thanks');
     eventAcceptBtn.onclick = () => {
-      const full = new Set(run.pegs.filter(p => p.level === 3));
+      const full = new Set(run.pegs.filter(p => p.level === 3)), before = boardLooks();
       const res = ev.apply();
       dayTick('events');
       const grown = run.pegs.find(p => modPeg(p) && p.level === 3 && !full.has(p)); // 事件升到 ★3 的也要能選甲乙
@@ -19720,8 +20104,10 @@
       updatePlayHUD();
       const close = () => {
         eventModal.classList.add('hidden');
-        onDone();
-        if (grown && playOn('branch') && BRANCHES[grown.type]) setTimeout(() => openBranchPick(grown), 120);
+        playPegShow(before, () => {
+          onDone();
+          if (grown && playOn('branch') && BRANCHES[grown.type]) setTimeout(() => openBranchPick(grown), 120);
+        });
       };
       if (!res) { close(); return; }
       // 抽到什麼、賭贏還是賭輸：留在同一張字條上，看完再去挑零件
@@ -22345,6 +22731,7 @@
     const showHoles = hasStock && !run.wrenchMode && run.selectedPeg !== 'plank' && !run.balls.some(b => b.inPlay); // 珠子在跑的時候不閃，免得干擾看珠
     const sealNow = !run.vs && !run.balls.length ? sectNow() : '';
     run.pegs.forEach(p => {
+      if (pegShow && pegShow.list.some(d => d.p === p)) return; // 正在演，由 drawPegShow 畫
       if (p.pulled) {
         ctx.fillStyle = 'rgba(36, 25, 18, 0.45)';
         ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
@@ -22475,25 +22862,14 @@
         totalM += vsEv('center', 0);
       }
       const isJackpot = mult >= 5;
+      slotSeen[idx] = { total: totalM - (isNeonSpot ? 3 : 0), zero: baseSlot === 0, jack: isJackpot }; // 霓虹燈會一直換格，不算袋子變了
       const px = 22 + idx * slotW + 12;
       const py = H - 62;
       const pw = slotW - 24;
       const ph = 36;
 
       if (isCenter) {
-        const openAngle = run.tulipOpen > 0 ? (0.55 + (upNow().tulipBoost || 0) * 0.08) : 0.12;
-        [-1, 1].forEach(dir => {
-          ctx.save();
-          ctx.translate(22 + 2.5 * slotW + dir * 24, H - 86);
-          ctx.rotate(dir * openAngle);
-          ctx.fillStyle = run.tulipOpen > 0 ? '#fde047' : '#a82b24';
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(0, 0); ctx.lineTo(dir * 12, -32); ctx.lineTo(0, -24); ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.restore();
-        });
+        if (!(pegShow && pegShow.petals)) drawPetals(ctx, run.tulipOpen > 0 ? petalAngle() : PETAL_SHUT, run.tulipOpen > 0, 1);
       }
 
       if ((idx === 0 || idx === 4) && run.edgeSpringsLeft && run.edgeSpringsLeft[idx === 0 ? 0 : 1] > 0) {
@@ -22792,16 +23168,7 @@
       ctx.lineWidth = 8;
       tracePlayfieldArch(ctx);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(168, 43, 36, 0.92)';
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(CHUTE_X / 2 - 58, 30, 116, 20, 5);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fde047';
-      ctx.font = '900 10.5px "Noto Serif TC", serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(`FEVER · ${L('花瓣全開','花弁開放','TULIP')} x${run.tulipOpen}`, CHUTE_X / 2, 40.5);
+      drawFeverSign(ctx, run.tulipOpen);
       ctx.restore();
     }
     ctx.strokeStyle = '#160d08';
@@ -22815,6 +23182,7 @@
 
     drawCoachOverlay(ctx);
 
+    if (pegShow) drawPegShow(ctx);
     ctx.restore();
   }
 
@@ -22893,6 +23261,7 @@
   });
   function soloPaused() {
     if (!run || run.vs) return false;
+    if (pegShow) return true;
     return PAUSE_MODALS.some(id => { const el = document.getElementById(id); return el && (el.classList.contains('modal') || el.classList.contains('tour-overlay')) && !el.classList.contains('hidden'); });
   }
   let last = performance.now();
@@ -23456,39 +23825,20 @@
     const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const pic = (k, px) => { const cv = document.createElement('canvas'); cv.width = cv.height = px * 3; const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, px / 2, px / 2, px * 0.34, th, 2, 0.3, false, 1); return cv; };
     if (guideTab === 'sect') {
-      const id = guideSect, how = SECT_HOW[id], s = SECTS[id], core = s.core[0], now = run && soloExtras() ? sectPegs(id) : 0;
-      paper.className = 'show-paper part-paper sect-paper';
+      const id = guideSect;
+      paper.className = 'show-paper sect-paper';
+      paper.innerHTML = `<p class="sect-what">${L('挑一派，主角零件一直湊，再配幫手', '流派を1つ選び、主役を集めて相棒を足す', 'Pick a build: stack its core, add helpers')}</p>`;
       const row = document.createElement('div'); row.className = 'sect-tabs';
       Object.keys(SECTS).forEach(x => {
         const b = document.createElement('button');
-        b.type = 'button'; b.className = x === id ? 'on' : ''; b.setAttribute('aria-label', L(...SECT_HOW[x][0]));
+        b.type = 'button'; b.className = x === id ? 'on' : ''; b.setAttribute('aria-label', sectFull(x));
         b.appendChild(pic(SECTS[x].core[0], 40));
+        b.insertAdjacentHTML('beforeend', `<small>${escHtml(sectTitle(x))}</small>`);
         b.addEventListener('click', () => { guideSect = x; sfxWoodThud(); renderGuideCards(); });
         row.appendChild(b);
       });
       paper.appendChild(row);
-      const mateWord = L('一起挑', '相棒', 'Pair with');
-      paper.insertAdjacentHTML('beforeend', `<div class="part-top"><canvas class="part-demo" width="264" height="176"></canvas><div>${sealHtml([id])}<b>${escHtml(L(...how[0]))}</b><span>${escHtml(L(...how[1]))}</span></div></div>
-        <div class="sect-row sect-nums"><small>${escHtml(L(...how[2]))}</small>${[1, 2, 3].map(n => `<span class="${Math.min(3, now) === n ? 'on' : ''}"><i>×${n}</i><b>${sectNum(id, n)}</b></span>`).join('')}</div>
-        <div class="sect-row sect-mates"><small>${mateWord}</small></div>`);
-      const mates = paper.querySelector('.sect-mates'), mateTag = mates.querySelector('small');
-      // 只排圖；點一下，左邊的字換成它的名字
-      s.mate.filter(k => k !== 'senryo').map(k => [pic(k, 40), T(PARTS[k], 'name')]).concat(s.relic.map(k => {
-        const cv = document.createElement('canvas'); cv.width = cv.height = 120;
-        drawRelicIcon(cv.getContext('2d'), k, 60, 60, 46);
-        return [cv, T(RELICS.find(x => x.id === k), 'name')];
-      })).slice(0, 4).forEach(([cv, name]) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.setAttribute('aria-label', name);
-        b.appendChild(cv);
-        b.addEventListener('click', () => {
-          const on = !b.classList.contains('on');
-          mates.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && on));
-          mateTag.textContent = on ? name : mateWord;
-        });
-        mates.appendChild(b);
-      });
-      playTipDemo((c, t) => drawSectDemo(c, id, core, t), paper.querySelector('.part-demo'), 0.6);
+      paper.appendChild(sectIntro(id));
       return;
     }
     paper.className = 'show-paper part-paper';
@@ -24069,6 +24419,7 @@
       if (tourOverlay && !tourOverlay.classList.contains('hidden')) { closeSpotlightTour(true); return; }
       if (storyScene && !storyScene.classList.contains('hidden')) { closeStory(true); return; }
       if (closeTopModal()) return;
+      if (pegShow) { pegShow.end(); return; }
       if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
       if (gameView && !gameView.classList.contains('hidden')) {
         if (backToHubBtn) backToHubBtn.click();
@@ -24184,7 +24535,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
