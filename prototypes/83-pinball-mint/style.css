@@ -5173,7 +5173,15 @@ html[data-lang="en"] .home-bounty.resume span { font-size: 15px; }
 .home-bounty.resume span { display: block; min-width: 0; padding: 6px 0; font-size: 17px; line-height: 1.2; text-align: left; color: #241912; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-bounty.resume small { display: block; margin-top: 2px; font-size: 14px; color: #6b4a2c; }
 .home-bounty.resume em { flex: none; color: #fff3dc; background: #a5332a; white-space: nowrap; }
-.stage-main:has(.tix-seals) { padding-top: 9px; }
+.stage-main:has(.tix-marks) { padding-top: 9px; }
+.tix-marks { display: flex; align-items: center; }
+.tix-dark { min-width: 44px; margin: 2px 0 6px -6px; padding: 6px; background: none; border: 0; font-family: inherit; cursor: pointer; }
+/* 三枚朱印旁邊再放一枚：四枚一起縮小才放得下；右邊多留的是手指按的範圍 */
+.tix-marks .tix-seals:not(:last-child) { gap: 2px; padding-right: 2px; }
+.tix-marks .tix-seals:not(:last-child) i, .tix-seals + .tix-dark i { width: 23px; height: 23px; font-size: 13px; }
+.tix-marks .tix-seals + .tix-dark { min-width: 0; margin: 2px -14px 6px 0; padding: 10px 14px 10px 0; }
+.tix-dark i { display: grid; place-items: center; width: 30px; height: 30px; font-size: 16px; font-style: normal; font-weight: 900; line-height: 1; color: #241912; border: 1.5px dashed #241912; border-radius: 2px; }
+.tix-dark.on i { color: #f3e6cb; background: #120d12; border-style: solid; transform: rotate(4deg); }
 .tix-seals { display: inline-flex; gap: 7px; margin: 2px 0 6px -6px; padding: 6px; background: none; border: 0; font-family: inherit; cursor: pointer; }
 .tix-seals i { display: grid; place-items: center; width: 30px; height: 30px; font-size: 16px; font-style: normal; font-weight: 900; line-height: 1; color: #b7a07a; border: 1.5px dashed #b7a07a; border-radius: 2px; }
 .tix-seals i.next { color: #6b4a2c; border-color: #6b4a2c; }
@@ -5865,7 +5873,7 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 @media (min-height: 740px) { .game-view .tray-strip.own-row { flex-wrap: wrap; row-gap: 7px; } .game-view .tray-strip.own-row .tray-left { flex: 1 0 100%; } .game-view .tray-strip.own-row .relic-strip { flex: 1; } }
 #hubContent > .codex-head h3:empty { display: none; } #hubContent:has(> .ach-wall) > .codex-head { min-height: 34px; } .codex-head small, .seal-all { white-space: nowrap; }
 @media (max-height: 739px) { .game-view .tray-strip.own-row .tray-left { min-width: 68px; } .game-view .tray-strip.own-row .nudge-name { display: none; } }
-@media (max-width: 400px) { .tix-seals { gap: 4px; } html[data-lang="en"] .tix-seals i { width: 27px; height: 27px; font-size: 14px; } }
+@media (max-width: 400px) { .tix-seals { gap: 4px; } html[data-lang="en"] .tix-seals:last-child i { width: 27px; height: 27px; font-size: 14px; } }
 @media (max-width: 375px) { .tix-row { grid-template-columns: 78px minmax(0, 1fr) 76px; } .tix-row::before, .tix-row::after { right: 69px; } }
 
 /* ===== 盤面放大、設定收成一台收音機（v271，2026-12-22）===== */
