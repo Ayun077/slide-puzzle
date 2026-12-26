@@ -7,12 +7,25 @@ const G = readFileSync(new URL('game.js', R), 'utf8').replace('globalThis.__SHOW
 let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
 const load = (n, more = {}) => loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName: 't', gems: 5000, clearedStages: [...Array(n).keys()], storySeen: { prologue: 1 }, ...more } });
+// 代打玩家照進度帶養成（使用者 2026-12-25、26 指正：不要裸裝）：第 6 關陰陽珠、第 16 關小判珠、全破夜櫻珠＋2 魂，手法從熟手漸進到名人
+const ORDER = ['brass', 'glass', 'iron', 'taichi', 'koban', 'amber', 'jade', 'sakura'];
+const gear = n => {
+  const mar = n < 12 ? 'taichi' : n < 21 ? 'koban' : n < 30 ? 'jade' : 'sakura', own = ORDER.slice(0, ORDER.indexOf(mar) + 1), all = v => Object.fromEntries(own.map(k => [k, v]));
+  return { mar, save: n < 30 ? { unlockedMarbles: own } : { unlockedMarbles: own, marbleUses: all(99), marbleLv: all(99), marbleSouls: { sakura: ['jade', 'koban'] } } };
+};
+const tester = (x, n) => {
+  const { skilled: S, master: M } = x.VS_BOT_LEVELS, k = Math.max(0, Math.min(1, (n - 6) / 24)), mix = (p, q) => (Array.isArray(p) ? p.map((v, i) => mix(v, q[i])) : typeof p === 'number' ? p + (q - p) * k : p);
+  x.VS_BOT_LEVELS.tester = Object.fromEntries(Object.keys(S).map(key => [key, mix(S[key], M[key])]));
+};
+let rs = 1; // 亂數固定：同一份程式每次結果都一樣，不會時過時不過
+const seedRandom = v => { rs = v; Math.random = () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+seedRandom(20261226);
 const IDS = ['noodle', 'kid', 'rival', 'guard', 'nail', 'broker'];
-const fight = (n, id, seed, stage = 7) => {
-  const x = load(n);
+const fight = (n, id, seed, stage = 7, x = load(n, gear(n).save)) => {
+  tester(x, n);
   x.startGuest(id, stage);
-  const me = x.vsMakeBot(0, 'skilled', `${seed}-r`), vs = x.run.vs, gems = x.save.gems;
-  while (vs.step < 108000 && vs.phase !== 'over') { if (vs.phase === 'round') throw Error('多打了一回合'); x.vsBotThink(me); x.vsSimStep(); }
+  const me = x.vsMakeBot(0, 'tester', `${seed}-r`), vs = x.run.vs, gems = x.save.gems;
+  while (vs.step < 108000 && vs.phase !== 'over') { if (vs.phase === 'round') throw Error('多打了一回合'); if (vs.phase === 'marble' && !vs.marLock[0]) x.vsAction(0, 'marble', { id: gear(n).mar }); x.vsBotThink(me); x.vsSimStep(); }
   return { x, vs, gain: x.save.gems - gems };
 };
 if (!process.env.RATE) {
@@ -43,14 +56,16 @@ if (!process.env.RATE) {
     const g0 = x.save.gems; x.versusRoundEnd && x.versusRoundEnd(); if (x.save.gems !== g0) ok(false, '重複發賞金');
     won ? w += 1 : l += 1;
   }
+  { const { vs } = fight(30, 'kid', 'same'); ok(vs.mar[0] === 'sakura' && vs.mar[1] === 'sakura' && JSON.stringify(vs.souls[0]) === JSON.stringify(vs.souls[1]) && vs.souls[1].sakura.length === 2, '客人跟玩家用同一顆珠、同樣的魂'); }
   ok(w && l, `一回合打完、贏才發一次賞金（贏 ${w}、輸 ${l}）`);
   { const { x } = fight(12, 'nail', 'after'); x.startVersus(7, 'z', 'skilled'); ok(!x.run.vs.guest && x.run.vs.rounds === 3 && x.run.vs.inv[1].gold === 1, '之後的一般對戰還是三回合、開局零件沒變'); }
 }
 const N = +(process.env.N || 24);
 for (const n of (process.env.AT || '6,16,30').split(',').map(Number)) {
-  let w = 0; for (let i = 0; i < N; i++) w += fight(n, IDS[i % 6], `w${i}`, [4, 7, 10, 13][i % 4]).vs.modal.win === 0 ? 1 : 0;
-  console.log(`過 ${n} 關時，熟手玩家勝率 ${(100 * w / N).toFixed(0)}%（${N} 場）`);
-  ok(w / N > 0.3 && w / N < 0.95, '有輸有贏');
+  const x = load(n, gear(n).save); // 同一份載入連打，快很多
+  let w = 0; for (let i = 0; i < N; i++) { seedRandom(7000 + i * 31); w += fight(n, IDS[i % 6], `w${i}`, [4, 7, 10, 13][(i / 6 | 0) % 4], x).vs.modal.win === 0 ? 1 : 0; }
+  console.log(`過 ${n} 關時，照進度養成的玩家勝率 ${(100 * w / N).toFixed(0)}%（${N} 場）`);
+  ok(w / N >= 0.2 && w / N <= 0.6, '客人常贏，但打得贏');
 }
 console.log(bad ? `FAIL ${bad}` : '全部通過');
 process.exit(bad ? 1 : 0);

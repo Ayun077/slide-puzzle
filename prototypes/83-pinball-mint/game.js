@@ -1213,17 +1213,17 @@
     const met = PATRON_IDS.filter(id => patronSt(id).n > 0), pool = (met.length > 1 ? met : PATRON_IDS).filter(id => id !== g.prev);
     return pool[Math.floor(Math.random() * pool.length)];
   }
-  // 強度跟著主線進度走
+  // 強度跟著主線進度走。要讓客人常贏才有挑戰感（2026-12-26 使用者）：珠和魂跟玩家這一場一樣，另外多帶自己那派的零件
   function guestLevel(id, cleared = (save.clearedStages || []).length) {
     const k = Math.max(0, Math.min(1, (cleared - 6) / 24)), mix = (a, b) => a + (b - a) * k;
-    return { hidden: true, zh: PATRONS[id].zh, ja: PATRONS[id].ja, en: PATRONS[id].en, smart: mix(0.3, 1), think: [55, 120], gap: [110, 220], syn: 0.5,
-      upgrade: mix(0.5, 2.5), skip: mix(0.2, 0), aimErr: mix(0.2, 0.06), val: { [GUESTS[id].sig]: 14 } };
+    return { hidden: true, zh: PATRONS[id].zh, ja: PATRONS[id].ja, en: PATRONS[id].en, smart: Math.min(1, mix(0.7, 1.4)), think: [55, 120], gap: [110, 220], syn: 1,
+      upgrade: mix(1.2, 3.2), skip: 0, aimErr: mix(0.14, 0.022), parts: Math.round(mix(2, 3)), val: { [GUESTS[id].sig]: 14 } };
   }
   function startGuest(id, stageId) {
     const mine = vsMyLoadout();
     VS_BOT_LEVELS.guest = guestLevel(id);
-    vsNextGuest = { id, prize: guestPrize() };
-    try { startVersus(stageId, null, 'guest', [mine, mine.slice()], [vsMySouls(), {}]); } finally { vsNextGuest = null; }
+    vsNextGuest = { id, prize: guestPrize(), parts: VS_BOT_LEVELS.guest.parts };
+    try { startVersus(stageId, null, 'guest', [mine, mine.slice()], [vsMySouls(), vsMySouls()]); } finally { vsNextGuest = null; }
   }
   function guestOver(champ) {
     const g = run.vs.guest, st = guestSt();
@@ -15977,7 +15977,7 @@
   function initVersusState() {
     const starter = o => {
       const inv = { ...Object.fromEntries(Object.keys(PARTS).map(k => [k, 0])), split: 1, gold: 1 };
-      if (vsNextGuest && o === 1) { inv.gold = 0; inv[GUESTS[vsNextGuest.id].sig] += 1; }
+      if (vsNextGuest && o === 1) { inv.gold = 0; inv[GUESTS[vsNextGuest.id].sig] += vsNextGuest.parts; }
       vsCharmList(vsNextCharms, o).forEach(c => { if (GIFT_PART_BASE[c.id]) inv[c.id] = 1; }); // 回饋限定零件：開局各 1 個
       return inv;
     };
@@ -16421,6 +16421,7 @@
     if (bot.shadow) return marbleById(bot.shadow.mar) ? bot.shadow.mar : MARBLES[0].id;
     if (bot.level === 'president') return 'goyo'; // 累積儲值最高一階的御用葵紋珠（2026-12-17 使用者指定）
     if (VS_BOT_LEVELS[bot.level].mar) return VS_BOT_LEVELS[bot.level].mar;
+    if (bot.level === 'guest' && bot.side === 1 && marbleById(run.vs.mar[0])) return run.vs.mar[0]; // 客人跟你用同一顆
     const pool = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
     const list = pool.length ? pool : [MARBLES[0]];
     return list[Math.floor(bot.rng() * list.length)].id;
