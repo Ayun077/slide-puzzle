@@ -181,8 +181,10 @@
   let up = false, game = null, readyAt = 0, t0 = 0, skip = false, done = false, left = false, raf = 0, sounded = 0;
   let inkReady = false; // 招牌的字型到了才寫字，免得先閃一下系統字
   const born = performance.now(), LIT_MS = 2100; // 點燈全程；途中再點一下就跳過
+  let bw = 0, bh = 0; // 畫面大小只在變動時量：每格都量，會逼瀏覽器把還在載的主頁一直重新排版
   const paint = (lit, sec = 0, push = 0) => {
-    const bw = el.clientWidth, bh = el.clientHeight, w = 390, h = Math.max(560, w * bh / Math.max(1, bw)), k = 2;
+    if (!bw) { bw = el.clientWidth; bh = el.clientHeight; }
+    const w = 390, h = Math.max(560, w * bh / Math.max(1, bw)), k = 2;
     if (cv.width !== w * k || cv.height !== Math.round(h * k)) { cv.width = w * k; cv.height = Math.round(h * k); }
     const c = cv.getContext('2d');
     c.setTransform(k, 0, 0, k, 0, 0);
@@ -194,13 +196,17 @@
     if (t0) tip.style.color = '#17110d'; // 燈亮後地面是黃的，字改深色
     el.setAttribute('aria-label', s);
   };
-  const resize = () => { if (up && !t0) paint(0); };
+  const resize = () => { bw = 0; if (up && !t0) paint(0); };
   const leave = () => {
     if (done || !game) return;
     done = true;
     game.leave(() => { cancelAnimationFrame(raf); el.classList.add('hidden'); up = false; window.removeEventListener('resize', resize); });
   };
+  let last = -99;
   const step = now => {
+    // 還在載、還沒點燈：一秒畫十二格就好，手機的力氣留給載入
+    if (!t0 && now - last < 80 && (!game || (game.busy && game.busy()))) { raf = requestAnimationFrame(step); return; }
+    last = now;
     const still = lessMotion(), sec = still ? 0 : (now - born) / 1000;
     const lit = !t0 ? 0 : still ? 1 : Math.max(0, Math.min(1, (now - t0) / LIT_MS));
     const walk = Math.max(t0 + LIT_MS * 0.86, readyAt); // 開始往門口走近；店還沒準備好就先停在門口
@@ -225,6 +231,7 @@
   // 從 Google 登入導回來的人已經在玩了，不再擋一次
   if (!el || !cv || /[?&#](code|access_token|error)=/.test((location.search || '') + (location.hash || ''))) return;
   up = true;
+  document.documentElement.classList.add('shut'); // 後面的主頁先不排版，game.js 要畫主頁時才拿掉（openShop）
   document.documentElement.dataset.lang = lang;
   if (window.showaLangFonts) window.showaLangFonts(lang);
   hint();
