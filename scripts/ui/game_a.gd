@@ -3037,13 +3037,23 @@ func _endless_over() -> void:
 	SaveData.save_data()
 	Leaderboard.submit(LB.ENDLESS, eboard.score, week)
 	var why: String = {"full": tr("有一列堆滿了"), "buffer": tr("托盤滿了"), "hearts": tr("愛心用完了"), "bomb": tr("炸彈爆炸了"), "leftover": tr("托盤還有方塊沒消掉")}.get(board.lose_reason, "")
-	var body := tr("%s 分（消了 %d 組、撐過 %d 排）") % [Scoring.comma(eboard.score), eboard.triples, eboard.rows]
-	body += "\n" + tr("到第 %d 波・最高連擊 %d") % [eboard.wave(), eboard.best_combo]
-	body += "\n" + (tr("本週新紀錄！") if new_best else tr("本週最佳 %s 分") % Scoring.comma(int(e["week_best"])))
-	body += tr("・歷史最佳 %s 分") % Scoring.comma(int(e["best"]))
+	# 卡片上只留大大的分數和有沒有破紀錄，其他收進「成績」（2026-12-27 開發者要求，比照主線過關畫面）
+	var lines := [tr("%s 分（消了 %d 組、撐過 %d 排）") % [Scoring.comma(eboard.score), eboard.triples, eboard.rows]]
+	lines.append(tr("到第 %d 波・最高連擊 %d") % [eboard.wave(), eboard.best_combo])
+	var best_line := tr("本週新紀錄！") if new_best else tr("本週最佳 %s 分") % Scoring.comma(int(e["week_best"]))
+	lines.append(best_line)
+	lines.append((tr("・歷史最佳 %s 分") % Scoring.comma(int(e["best"]))).lstrip("・· "))  # 自己一行：外文接在後面會折行
 	if gold > 0:
-		body += "\n" + tr("+%d 金幣") % gold
-	_overlay = Ui.overlay(self, String(why), body, Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT]] + ([[tr("查看排行榜"), _to_leaderboard]] if Release.ONLINE else []) + [[tr("返回"), _to_menu]])
+		lines.append(tr("+%d 金幣") % gold)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	v.add_child(Ui.label(Scoring.comma(eboard.score), 96, Color("#3a2414")))
+	v.add_child(Ui.label(best_line, 30, Ui.GOOD if new_best else Ui.DIM))
+	var small := [[tr("返回"), _to_menu]]
+	if Release.ONLINE:
+		small.append([tr("查看排行榜"), _to_leaderboard])
+	small.append([tr("成績"), _show_detail.bind("\n".join(lines))])
+	_overlay = Ui.overlay(self, String(why), "", Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT], small], v)
 	if new_best:
 		_celebrate()
 	else:
