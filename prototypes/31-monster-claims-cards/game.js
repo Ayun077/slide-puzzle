@@ -1208,6 +1208,13 @@ function exportNewspaperPng() {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
+  // 單行字：外語比較長，放不下就縮小
+  const fitText = (text, x, y, maxW, weight, px) => {
+    ctx.font = `${weight} ${px}px "Noto Serif TC", serif`;
+    const w = ctx.measureText(text).width;
+    if (w > maxW) ctx.font = `${weight} ${Math.floor(px * maxW / w)}px "Noto Serif TC", serif`;
+    ctx.fillText(text, x, y);
+  };
 
   // 復古報紙紙底＋微折痕
   const grad = ctx.createLinearGradient(0, 0, 0, H);
@@ -1225,37 +1232,46 @@ function exportNewspaperPng() {
   ctx.fillStyle = '#241c15';
   ctx.font = '700 22px "Noto Serif TC", serif';
   ctx.textAlign = 'left';
-  ctx.fillText('第 666 期・號外特刊', 58, 76);
+  ctx.fillText(T('第 666 期・號外特刊'), 58, 76);
   ctx.textAlign = 'right';
   ctx.fillText($('npDate').textContent || '', W - 58, 76);
 
   ctx.textAlign = 'center';
-  ctx.font = '900 78px "Noto Serif TC", serif';
-  ctx.fillText('魔 界 日 報', W / 2, 162);
+  fitText(T('魔 界 日 報'), W / 2, 162, W - 140, 900, 78);
 
   ctx.fillStyle = '#241c15';
   ctx.fillRect(54, 186, W - 108, 36);
   ctx.fillStyle = '#f4eddc';
-  ctx.font = '700 20px "Noto Serif TC", serif';
-  ctx.fillText('魔物保險公司・理賠窗口現場報導', W / 2, 211);
+  fitText(T('魔物保險公司・理賠窗口現場報導'), W / 2, 211, W - 140, 700, 20);
 
-  // 頭條標題（自動換行）
-  const wrapText = (text, x, y, maxW, lh) => {
-    let line = '', curY = y;
-    for (const ch of text) {
-      const test = line + ch;
-      if (ctx.measureText(test).width > maxW && line) {
-        ctx.fillText(line, x, curY);
-        line = ch; curY += lh;
-      } else line = test;
+  // 自動換行：中日文逐字斷，英文、韓文整個單字一起換行
+  const breakLines = (text, maxW) => {
+    const lines = [];
+    let line = '';
+    for (const tok of text.match(/[^\s\u3000-\u9fff\uff00-\uffef]+|[\s\S]/gu) || []) {
+      if (line && ctx.measureText((line + tok).trimEnd()).width > maxW) {
+        lines.push(line.trimEnd());
+        line = tok.trimStart();
+      } else line += tok;
     }
-    if (line) { ctx.fillText(line, x, curY); curY += lh; }
-    return curY;
+    if (line.trim()) lines.push(line.trimEnd());
+    return lines;
   };
+  // 行數超過 maxLines 就縮小字，免得壓到下面
+  const wrapText = (text, x, y, maxW, lh, weight, px, maxLines) => {
+    let k = px, lines;
+    do {
+      ctx.font = `${weight} ${k}px "Noto Serif TC", serif`;
+      lines = breakLines(text, maxW);
+    } while (lines.length > Math.floor(maxLines * px / k) && --k > 12);
+    const step = Math.round(lh * k / px);
+    lines.forEach((l, i) => ctx.fillText(l, x, y + i * step));
+    return y + lines.length * step;
+  };
+  // 頭條標題
   ctx.fillStyle = '#9e2a22';
   ctx.textAlign = 'left';
-  ctx.font = '900 42px "Noto Serif TC", serif';
-  let y = wrapText($('endTitle').textContent || '', 58, 282, W - 116, 54);
+  let y = wrapText($('endTitle').textContent || '', 58, 282, W - 116, 54, 900, 42, 3);
   ctx.strokeStyle = '#241c15';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(54, y - 8); ctx.lineTo(W - 54, y - 8); ctx.stroke();
@@ -1275,13 +1291,11 @@ function exportNewspaperPng() {
 
     // 內文（右側）
     ctx.fillStyle = '#241c15';
-    ctx.font = '500 25px "Noto Serif TC", serif';
-    wrapText($('endDesc').textContent || '', 502, photoY + 34, W - 560, 38);
+    wrapText($('endDesc').textContent || '', 502, photoY + 34, W - 560, 38, 500, 25, 8);
 
     // 圖說
     ctx.fillStyle = '#5a4b3c';
-    ctx.font = '700 20px "Noto Serif TC", serif';
-    wrapText($('npCaption').textContent || '', 58, photoY + photoH + 30, photoW, 28);
+    wrapText($('npCaption').textContent || '', 58, photoY + photoH + 30, photoW, 28, 700, 20, 2);
 
     // 統計欄
     const boxY = photoY + photoH + 74;
@@ -1293,14 +1307,12 @@ function exportNewspaperPng() {
 
     ctx.fillStyle = '#241c15';
     ctx.font = '900 28px "Noto Serif TC", serif';
-    ctx.fillText('本報結算統計', 84, boxY + 46);
-    ctx.font = '700 24px "Noto Serif TC", serif';
-    ctx.fillText(`現金 ${state.m.g}　・　保戶 ${state.m.c}　・　勇者 ${state.m.t}　・　識破詐保 ${state.fraudsCaught} 件`, 84, boxY + 116);
-    ctx.font = '500 22px "Noto Serif TC", serif';
+    ctx.fillText(T('本報結算統計'), 84, boxY + 46);
+    fitText(T('現金 {0}　・　保戶 {1}　・　勇者 {2}　・　識破詐保 {3} 件', state.m.g, state.m.c, state.m.t, state.fraudsCaught), 84, boxY + 116, 576, 700, 24);
     state.goals.forEach((g, idx) => {
       const ok = !state.endingKind.startsWith('fired') && g.check(state);
       ctx.fillStyle = ok ? '#2d6a45' : '#5a4b3c';
-      ctx.fillText(`${ok ? '■' : '□'} ${g.text}`, 84, boxY + 184 + idx * 34);
+      fitText(`${ok ? '■' : '□'} ${g.text}`, 84, boxY + 184 + idx * 34, 486, 500, 22);
     });
 
     // 右下角巨大紅色年度考績印章
@@ -1314,8 +1326,7 @@ function exportNewspaperPng() {
     ctx.strokeRect(-100, -46, 200, 92);
     ctx.fillStyle = '#9e2a22';
     ctx.textAlign = 'center';
-    ctx.font = '900 20px "Noto Serif TC", serif';
-    ctx.fillText('年度考績', 0, -14);
+    fitText(T('年度考績'), 0, -14, 180, 900, 20);
     // 外語的考績比較長：整句印出來，放不下就縮小字
     const gradeTxt = gradeShort();
     ctx.font = '900 44px "Noto Serif TC", serif';
@@ -1327,12 +1338,11 @@ function exportNewspaperPng() {
     // 底部遊戲署名
     ctx.fillStyle = '#5a4b3c';
     ctx.textAlign = 'center';
-    ctx.font = '700 20px "Noto Serif TC", serif';
-    ctx.fillText('《魔物保險公司：理賠窗口》Monster Claims Desk', W / 2, H - 52);
+    fitText(document.title, W / 2, H - 52, W - 140, 700, 20);
 
     // 觸發下載
     const a = document.createElement('a');
-    a.download = `魔界日報-${(ENDINGS[state.endingKind]?.title || '號外').replace(/[\\/:*?"<>|]/g, '')}.png`;
+    a.download = `${T('魔界日報')}-${(ENDINGS[state.endingKind]?.title || T('號外')).replace(/[\\/:*?"<>|]/g, '')}.png`;
     a.href = c.toDataURL('image/png');
     a.click();
     SFX.stamp('ok');
