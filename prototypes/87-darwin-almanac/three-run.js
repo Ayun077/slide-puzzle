@@ -254,7 +254,8 @@ const Run = (function () {
       if (!run.ids.includes(id)) run.bottom = { id, face: faceOf(3) };
     }
     save();
-    if (!finished()) return;
+    if (finished()) Reading.saw(run.done.map((d) => d.id)); // 號外會印三案的真相
+    else return void (won && Reading.saw([caseId]));
     saveBest();
     days[run.day] = total();
     try {
@@ -355,6 +356,8 @@ const Run = (function () {
     else if (el.dataset.act === "almanac") renderAlmanacBook();
     else Reading.shareOut(shareText(), el.querySelector("b"));
   });
+
+  if (active() && run && finished()) Reading.saw(run.done.map((d) => d.id)); // 改版前就解完的那一天
 
   return { begin, circle, doneToday, learn, newcomer, next, novice, open, paintChoices, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
 })();

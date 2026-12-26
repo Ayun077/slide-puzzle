@@ -5594,6 +5594,20 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 .guest-say { position: absolute; left: 20px; right: 20px; z-index: 12; margin: 0; padding: 7px 11px 8px; font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1.4; text-align: left; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); pointer-events: none; }
 .guest-say b { display: block; font-size: 13px; font-weight: 900; color: #a5332a; }
 .guest-say.hidden { display: none; }
+/* 隱藏驚喜與「店裡摸得到」（2026-12-26） */
+.hub-guests button canvas:not(.gg) { transition: transform 0.22s ease-in-out; }
+.hub-guests button.on canvas:not(.gg) { transform: scaleX(-1); } /* 點到的客人轉過頭來 */
+.p-lantern.poke { animation: lampPoke 1.5s ease-out; }
+@keyframes lampPoke { 0% { transform: rotate(0); } 12% { transform: rotate(34deg); } 30% { transform: rotate(-26deg); } 48% { transform: rotate(17deg); } 66% { transform: rotate(-10deg); } 84% { transform: rotate(5deg); } 100% { transform: rotate(0); } }
+.hub-furin { position: absolute; left: 64px; top: 12px; z-index: 5; width: 24px; height: 44px; cursor: pointer; transform-origin: 50% 0; }
+.hub-furin.poke { animation: lampPoke 1.8s ease-out; }
+.hub-cat { position: absolute; left: 36%; bottom: 0; z-index: 5; width: 56px; height: 32px; cursor: pointer; filter: drop-shadow(1px 0 0 #f7ebd2) drop-shadow(-1px 0 0 #f7ebd2) drop-shadow(0 -1px 0 #f7ebd2); }
+.negi-bowl { display: block; width: min(100%, 46vh); aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
+.guest-say.negi-say { position: static; margin: 8px 6px 0; min-height: 52px; }
+.guest-say.negi-say.hidden { display: block !important; visibility: hidden; } /* 先留好位置，說話時碗不會跳 */
+.end-stamp.near, #endModal.lose .end-stamp.near { background: #a82b24; box-shadow: 0 0 0 3px #a82b24, 0 5px 10px rgba(0, 0, 0, 0.35); }
+html[data-lang^="zh"] .end-stamp.near { padding: 0; font-size: 22px; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .p-lantern.poke, .hub-furin.poke { animation: none; } }
 .guest-say.pop { animation: guestPop 0.2s ease-out; }
 @media (max-width: 380px) { .hub-guests { right: 54px; } .hub-guests button { width: 36px; height: 43px; margin-left: -9px; } }
 @keyframes guestPop { from { opacity: 0; transform: translateY(6px); } }

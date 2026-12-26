@@ -57,143 +57,295 @@
     return (woodCache[kind] = url);
   }
 
-  // 平色版畫：夜空分層、遠處街景、瓦屋頂、真木紋招牌。lit 0→1 是點燈進度，t 是秒（燈籠、暖簾、貓尾巴一直在動），push 是最後往門口走近
-  function drawTitleShop(c, w, h, lit, t = 0, push = 0) {
-    const ink = (...a) => { if (inkReady) c.fillText(...a); };
-    const ease = x => 1 - (1 - x) ** 3, on = (from, len = 0.12) => Math.max(0, Math.min(1, (lit - from) / len));
-    // 老燈管：先閃一下、暗掉、才真的亮
-    const spark = at => lit >= at + 0.05 || (lit >= at && lit < at + 0.018);
-    const box = (x, y, bw, bh, col) => { c.fillStyle = col; c.fillRect(x, y, bw, bh); };
-    const disc = (x, y, rad, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fill(); };
-    const poly = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
-    const K = '#17110d', CREAM = '#f3e6cb', RED = '#a82b24', mid = w / 2, base = h * 0.84, roof = h * 0.3;
-    c.save();
-    if (push) { const z = 1 + push * 0.55; c.translate(mid, base - 70); c.scale(z, z); c.translate(-mid, -(base - 70)); }
-    // 夜空一層層淺下來
-    ['#14223f', '#1a2c50', '#223a63', '#2f4c78'].forEach((col, i) => box(-40, roof * [0, 0.34, 0.6, 0.8][i], w + 80, h, col));
-    [[0.1, 0.07], [0.22, 0.15], [0.36, 0.05], [0.5, 0.11], [0.62, 0.06], [0.94, 0.05], [0.07, 0.19], [0.44, 0.18]].forEach(([x, y], i) => disc(w * x, h * y, 1.1 + 0.8 * Math.abs(Math.sin(t * 1.3 + i * 1.9)), CREAM));
-    disc(w * 0.78, h * 0.12, 33, CREAM);
-    c.fillStyle = '#1a2c50'; [[0.6, 0.122, 74, 5], [0.72, 0.139, 96, 6]].forEach(([x, y, l, th], i) => { c.beginPath(); c.roundRect(w * x + Math.sin(t * 0.25 + i) * 7, h * y, l, th, 3); c.fill(); });
-    // 遠處：五重塔、煙囪、電線桿
-    const far = '#101a30', sk = roof - 34;
-    [[-10, 30], [28, 46], [70, 26], [292, 40], [336, 28], [372, 52]].forEach(([x, up]) => box(x, sk - up, 44, 120, far));
-    for (let i = 0; i < 4; i++) { const y = sk - 34 - i * 17, hw = 25 - i * 4; poly([[92 - hw, y], [92 + hw, y], [92 + hw - 9, y - 8], [92 - hw + 9, y - 8]], far); box(92 - hw + 10, y - 17, hw * 2 - 20, 20, far); }
-    box(91, sk - 122, 2.5, 30, far);
-    [[36, 22], [306, 24], [320, 24], [384, 34]].forEach(([x, up], i) => { if (Math.sin(t * 0.4 + i * 2) > -0.75) box(x, sk - up, 5, 7, '#d9a557'); });
-    box(352, sk - 104, 5, 150, K); box(334, sk - 94, 41, 4, K); box(339, sk - 80, 31, 4, K);
-    c.strokeStyle = K; c.lineWidth = 1.4; [[-94, 24], [-80, 34]].forEach(([y, sag]) => { c.beginPath(); c.moveTo(354, sk + y); c.quadraticCurveTo(180, sk + y + sag, -20, sk + y - 14); c.stroke(); });
-    // 瓦屋頂
-    poly([[-16, roof], [30, roof - 56], [w - 30, roof - 56], [w + 16, roof]], K);
-    c.strokeStyle = '#3a4a63'; c.lineWidth = 1.5;
-    for (let row = 0; row < 4; row++) { const y = roof - 46 + row * 12, x0 = 24 - row * 10; for (let x = x0; x < w - x0; x += 15) { c.beginPath(); c.arc(x + 7.5, y, 7.5, 0.15, Math.PI - 0.15); c.stroke(); } }
-    box(22, roof - 63, w - 44, 9, K); [[22, 1], [w - 22, -1]].forEach(([x, d]) => poly([[x, roof - 54], [x - d * 11, roof - 72], [x + d * 16, roof - 63], [x + d * 16, roof - 54]], K));
-    box(-16, roof - 3, w + 32, 9, '#0f0a07');
-    for (let x = 4; x < w; x += 15) { disc(x, roof + 1, 5, '#2b3547'); disc(x, roof + 1, 2, K); }
-    // 牆：木板
-    box(10, roof + 6, w - 20, base - roof - 6, '#2a1b12');
-    c.fillStyle = '#1e130c'; for (let x = 10; x < w - 10; x += 24) c.fillRect(x, roof + 6, 2, base - roof);
-    box(10, base - 26, w - 20, 26, '#1a110b');
-    // 招牌：真木紋，燈亮了才看得見
-    const sy = roof + 26, sh = 88, sx = 30, sw = w - 60, signLit = spark(0.42), bulbs = [], nb = 13;
-    [sx + 40, sx + sw - 40].forEach(x => box(x - 2, roof + 4, 4, 22, K));
-    box(sx - 8, sy - 8, sw + 16, sh + 16, K); box(sx - 5, sy - 5, sw + 10, sh + 10, signLit ? '#8c2a20' : '#35150f');
-    c.drawImage(titleWood(), sx + 7, sy + 7, sw - 14, sh - 14);
-    if (!signLit) box(sx + 7, sy + 7, sw - 14, sh - 14, 'rgba(18, 12, 10, 0.78)');
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = canvasFont(900, L(45, 45, 32));
-    const name = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR', '昭和游技场');
-    if (signLit) { c.fillStyle = '#f7dca4'; ink(name, mid + 1.5, sy + sh / 2 + 4); }
-    c.fillStyle = signLit ? '#2a150a' : '#0d0806'; ink(name, mid, sy + sh / 2 + 2);
-    for (let i = 0; i < nb; i++) { const x = sx + (sw) * i / (nb - 1); bulbs.push([x, sy - 1.5, i], [x, sy + sh + 1.5, i]); }
-    [1, 2, 3].forEach(i => bulbs.push([sx - 1.5, sy + sh * i / 4, 0.5], [sx + sw + 1.5, sy + sh * i / 4, nb - 0.5]));
-    bulbs.forEach(([x, y, i]) => {
-      const up = spark(0.03 + i * 0.026), run2 = lit > 0.62 && Math.floor(t * 9 + i) % 4 === 0; // 全亮之後跑馬燈
-      if (up) disc(x, y, run2 ? 10 : 8, 'rgba(255, 206, 96, 0.3)');
-      disc(x, y, 5.4, K); disc(x, y, 4.2, up ? (run2 ? '#fffbe2' : '#ffd866') : '#4b3c2b'); if (up) disc(x - 1.2, y - 1.3, 1.3, '#fffdf0');
-    });
-    // 窗：紙門透出店裡的人和機台
-    const top = sy + sh + 36, wh = base - top - 30, doorW = 124, dx = mid - doorW / 2;
-    [[28, dx - 46, 0.62], [dx + doorW + 18, w - 28 - (dx + doorW + 18), 0.68]].forEach(([x, ww, at], side) => {
-      const up = spark(at);
-      box(x - 6, top - 6, ww + 12, wh + 12, K); box(x, top, ww, wh, up ? '#f2c877' : '#241c17');
-      if (up) {
-        box(x, top, ww, wh * 0.3, '#f9dd9c');
-        c.save(); c.beginPath(); c.rect(x, top, ww, wh); c.clip();
-        const f = top + wh, bob = Math.sin(t * 2.2 + side * 2) * 1.6, S = '#7a4520';
-        c.fillStyle = S; const mx = x + (side ? ww - 34 : 4); c.beginPath(); c.roundRect(mx, f - 104, 30, 110, [15, 15, 0, 0]); c.fill(); disc(mx + 15, f - 84, 8, '#f2c877');
-        const px = x + (side ? 22 : ww - 24); disc(px, f - 82 + bob, 10, S); c.fillStyle = S; c.beginPath(); c.roundRect(px - 14, f - 71 + bob, 28, 80, 9); c.fill();
-        c.strokeStyle = S; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, f - 60 + bob); c.lineTo(mx + (side ? 2 : 28), f - 54 - bob * 2); c.stroke(); c.lineCap = 'butt';
-        c.restore();
-      }
-      c.fillStyle = K; for (let i = 1; i < 4; i++) c.fillRect(x + ww * i / 4 - 1.25, top, 2.5, wh);
-      for (let i = 1; i < 6; i++) c.fillRect(x, top + wh * i / 6 - 1.25, ww, 2.5);
-    });
-    // 地面：石板；門一開，光一路鋪出來
-    box(-40, base, w + 80, h - base + 80, '#151a26');
-    const door = ease(on(0.76, 0.2)), gap = doorW / 2 * door;
-    if (door > 0) { const len = (h - base + 20) * door; poly([[mid - gap, base], [mid + gap, base], [mid + gap + len * 0.85, base + len], [mid - gap - len * 0.85, base + len]], '#8a6a3a'); poly([[mid - gap * 0.7, base], [mid + gap * 0.7, base], [mid + gap * 0.7 + len * 0.42, base + len], [mid - gap * 0.7 - len * 0.42, base + len]], '#c79a4e'); }
-    c.strokeStyle = '#0d1019'; c.lineWidth = 2; [0.2, 0.5].forEach(k => { const y = base + (h - base) * k; c.beginPath(); c.moveTo(-40, y); c.lineTo(w + 40, y); c.stroke(); });
-    for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(mid + i * 46 + 23, base); c.lineTo(mid + (i * 46 + 23) * 2, h + 20); c.stroke(); }
-    box(-40, base - 2, w + 80, 6, '#0f0a07');
-    // 門：兩扇往旁邊拉開
-    box(dx - 7, top - 6, doorW + 14, base - top + 6, K); box(dx, top, doorW, base - top, '#1a130e');
-    if (door > 0) { box(mid - gap, top, gap * 2, base - top, '#f7dfa6'); c.save(); c.beginPath(); c.rect(mid - gap, top, gap * 2, base - top); c.clip(); [[-38, 0], [8, 1]].forEach(([ox, i]) => { c.fillStyle = '#b9803a'; c.beginPath(); c.roundRect(mid + ox, base - 96, 32, 100, [16, 16, 0, 0]); c.fill(); disc(mid + ox + 16, base - 74, 9, i ? '#a82b24' : '#1f6b6b'); }); c.restore(); }
-    [-1, 1].forEach(d => { const lw = doorW / 2 - gap; if (lw < 1) return; const x = d < 0 ? dx : mid + gap; box(x, top, lw, base - top, '#33241a'); c.fillStyle = K; c.fillRect(d < 0 ? x + lw - 3 : x, top, 3, base - top); for (let i = 1; i < 5; i++) c.fillRect(x, top + (base - top) * i / 5, lw, 2.5); });
-    // 暖簾：四片，微風輕輕擺
-    const nh = Math.min(86, (base - top) * 0.42), nl = lit >= 0.76, glyph = ['い', 'ら', 'っ', 'しゃい'];
-    for (let i = 0; i < 4; i++) {
-      const x = dx + i * doorW / 4 + 1, nw = doorW / 4 - 2, sway = Math.sin(t * 1.5 + i * 0.7) * (2 + door * 3);
-      c.fillStyle = nl ? RED : '#45191a'; c.beginPath(); c.moveTo(x, top); c.lineTo(x + nw, top); c.quadraticCurveTo(x + nw, top + nh * 0.6, x + nw + sway, top + nh); c.lineTo(x + sway, top + nh); c.quadraticCurveTo(x, top + nh * 0.6, x, top); c.fill();
-      if (i === 1 || i === 2) { c.save(); c.translate(x + nw / 2 + sway * 0.5, top + nh * 0.55); c.fillStyle = nl ? CREAM : '#6b4a3c'; c.font = canvasFont(900, 21); ink(i === 1 ? '昭' : '和', 0, 0); c.restore(); }
+  // ---------- 店門口：藍、淺紅、墨、紙四色版畫 ----------
+  // lit 0→1 是點燈進度，t 是秒（燈籠、暖簾、貓尾巴、珠子一直在動），push 是最後往門口走近，look 是燈全亮後看玩家看了幾秒
+  let c, seed = 1;
+  const hash = n => { let t = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); t = Math.imul(t ^ t >>> 12, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) / 4294967296; };
+  const noise = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(i + seed * 977) * (1 - u) + hash(i + 1 + seed * 977) * u) * 2 - 1; };
+  const grp = n => { seed = n * 1000; }; // 每一組固定起點，亮燈前後線條才不會跳
+  function spl(p, closed) {
+    const n = p.length, out = [], at = i => closed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))];
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const a = at(i - 1), b = at(i), d = at(i + 1), e = at(i + 2), k = Math.max(1, Math.ceil(Math.hypot(d[0] - b[0], d[1] - b[1]) / 3));
+      for (let j = 0; j < k; j++) { const t = j / k, t2 = t * t, t3 = t2 * t; out.push([0, 1].map(q => 0.5 * (2 * b[q] + (d[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * d[q] - e[q]) * t2 + (3 * b[q] - a[q] - 3 * d[q] + e[q]) * t3))); }
     }
-    box(dx - 10, top - 6, doorW + 20, 6, nl ? '#c9973b' : '#4b3c2b');
-    // 燈籠
-    [[dx - 9, 0.5, 0], [dx + doorW + 9, 0.56, 1]].forEach(([x, at, i]) => {
-      const up = spark(at), y = top + 58;
-      c.save(); c.translate(x, top - 6); c.rotate(Math.sin(t * 1.25 + i * 1.4) * 0.045); c.translate(-x, -(top - 6));
-      if (up) { disc(x, y, 47, 'rgba(255, 150, 70, 0.16)'); disc(x, y, 38, 'rgba(255, 170, 80, 0.2)'); }
-      box(x - 1.5, top - 6, 3, y - top - 26, K);
-      c.fillStyle = up ? '#d63d2e' : '#45191a'; c.beginPath(); c.ellipse(x, y, 22, 31, 0, 0, Math.PI * 2); c.fill();
-      if (up) { c.fillStyle = '#ee7a45'; c.beginPath(); c.ellipse(x, y + 3, 13, 20, 0, 0, Math.PI * 2); c.fill(); }
-      c.strokeStyle = up ? '#8e2419' : '#2a0f0f'; c.lineWidth = 1.4; [-20, -10, 0, 10, 20].forEach(d => { const rx = 22 * Math.sqrt(1 - (d / 31) ** 2); c.beginPath(); c.ellipse(x, y + d, rx, 3.2, 0, 0, Math.PI); c.stroke(); });
-      c.strokeStyle = K; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, 22, 31, 0, 0, Math.PI * 2); c.stroke();
-      c.fillStyle = up ? '#2a0f0a' : '#170908'; c.font = canvasFont(900, 19); ink(i ? '技' : '遊', x, y + 1);
-      box(x - 11, y - 34, 22, 6, K); box(x - 11, y + 28, 22, 6, K); box(x - 1, y + 34, 2, 11, up ? RED : '#45191a');
-      c.restore();
-    });
-    // 門口的黑貓：燈亮了耳朵一豎、眼睛亮
-    const gx = 72, gy = base + (h - base) * 0.3, tail = Math.sin(t * 2.1) * 9, wake = lit > 0.45;
-    c.strokeStyle = '#07060a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(gx - 10, gy - 3); c.quadraticCurveTo(gx - 32, gy - 2, gx - 28 + tail * 0.4, gy - 22 - Math.abs(tail)); c.stroke(); c.lineCap = 'butt';
-    c.fillStyle = '#07060a'; c.beginPath(); c.ellipse(gx, gy - 14, 14, 18, 0, 0, Math.PI * 2); c.fill(); disc(gx + 5, gy - 37, 11, '#07060a');
-    [[-3, -1], [13, 1]].forEach(([ox, d]) => poly([[gx + ox - 5, gy - 42], [gx + ox + 5, gy - 42], [gx + ox + d * 2, gy - (wake ? 56 : 52)]], '#07060a'));
-    if (wake) [2, 10].forEach(ox => disc(gx + ox, gy - 38, 1.9, '#ffd866')); else { c.strokeStyle = '#4b4a55'; c.lineWidth = 1.4; [2, 10].forEach(ox => { c.beginPath(); c.moveTo(gx + ox - 2, gy - 37); c.lineTo(gx + ox + 2, gy - 37); c.stroke(); }); }
-    c.restore();
+    if (!closed) out.push(p[n - 1]);
+    return out;
   }
-  let titleWoodImg = null; // 招牌木紋：載好前先用平色
-  function titleWood() {
-    if (titleWoodImg) return titleWoodImg.ready ? titleWoodImg : titleWoodImg.plain;
-    const im = titleWoodImg = new Image(), p = im.plain = document.createElement('canvas');
-    p.width = p.height = 8; const pc = p.getContext('2d'); pc.fillStyle = '#d9a557'; pc.fillRect(0, 0, 8, 8);
-    im.onload = () => { im.ready = true; if (up && !t0) paint(0); };
-    setTimeout(() => { im.src = woodTexture('light'); }, 120); // 算木紋要一點時間，等第一個畫面出來再算
-    return p;
+  const trace = q => { c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
+  let rough = 0.5; // 色塊邊緣有多毛
+  const fillPts = (q, col) => { seed++; trace(q.map((a, i) => [a[0] + noise(i * 0.6) * rough, a[1] + noise(i * 0.6 + 500) * rough])); c.closePath(); c.fillStyle = col; c.fill(); };
+  const blob = (p, col) => fillPts(spl(p, true), col);
+  const poly = (p, col) => { const q = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length], k = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6)); for (let j = 0; j < k; j++) q.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]); }); fillPts(q, col); };
+  const box = (x, y, w, h, col) => poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], col);
+  const ring = (x, y, rx, ry = rx, n = rx > 30 ? 24 : 12) => Array.from({ length: n }, (_, i) => [x + Math.cos(i * 2 * Math.PI / n) * rx, y + Math.sin(i * 2 * Math.PI / n) * ry]);
+  const disc = (x, y, rx, col, ry) => blob(ring(x, y, rx, ry), col);
+  function brush(p, w, col, ends = [0.6, 0.35], wob = 0.2) {
+    seed++;
+    const q = spl(p), n = q.length - 1, A = [], B = [];
+    for (let i = 0; i <= n; i++) {
+      const a = q[Math.max(0, i - 1)], b = q[Math.min(n, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = i / (n || 1);
+      const h = w / 2 * Math.min(1, ends[0] + t * 4 * (1 - ends[0]), ends[1] + (1 - t) * 3 * (1 - ends[1])) * (1 + noise(i * 0.35) * wob * 1.6), nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, s = noise(i * 0.3 + 70) * wob * 1.2;
+      A.push([q[i][0] + nx * (h + s), q[i][1] + ny * (h + s)]); B.unshift([q[i][0] - nx * (h - s), q[i][1] - ny * (h - s)]);
+    }
+    trace(A.concat(B)); c.closePath(); c.fillStyle = col; c.fill();
+  }
+  const loop = (x, y, rx, ry, w, col) => { const r = ring(x, y, rx, ry); brush(r.concat([r[0], r[1]]), w, col, [0.7, 0.3]); };
+  const edge = (x, y, w, h, t, col) => { brush([[x - 1, y], [x + w / 2, y], [x + w + 1, y]], t, col, [0.8, 0.6]); brush([[x + w, y], [x + w, y + h / 2], [x + w, y + h]], t, col, [0.8, 0.6]); brush([[x + w, y + h], [x + w / 2, y + h], [x, y + h]], t, col, [0.8, 0.6]); brush([[x, y + h], [x, y + h / 2], [x, y]], t, col, [0.8, 0.6]); };
+  const clip = (x, y, w, h, fn) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); fn(); c.restore(); };
+  const put = (x, y, rot, s, fn) => { c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, Math.abs(s)); fn(); c.restore(); };
+  const glint = (x, y, r, col, rot = 0.2) => put(x, y, rot, 1, () => { trace([[0, -r], [r * 0.09, -r * 0.09], [r * 0.62, 0], [r * 0.09, r * 0.09], [0, r], [-r * 0.09, r * 0.09], [-r * 0.62, 0], [-r * 0.09, -r * 0.09]]); c.closePath(); c.fillStyle = col; c.fill(); });
+  const ink = (s, x, y, px, col) => { if (!inkReady) return; c.font = canvasFont(900, px); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
+
+  // 眼神：照清單輪流看，停一陣子、快速轉過去；每隔幾秒閉一下眼。at＝[左右 -1～1, 上下 0～1]
+  // stare＝開始看玩家之後過了幾秒（0＝還沒）；這時眼睛不閉
+  let stare = 0;
+  const gaze = (t, list, hold, off) => {
+    const q = t / hold + off, i = Math.floor(q), u = Math.min(1, (q - i) * hold / 0.18), a = list[(i + list.length - 1) % list.length], b = list[i % list.length];
+    const v = Math.min(1, stare / 0.18), you = [0, 0.5];
+    return { at: [0, 1].map(k => { const own = a[k] + (b[k] - a[k]) * u; return own + (you[k] - own) * v; }), shut: t > 0 && !(stare > 0 && stare < 5) && (t + off * 5) % 3.7 < 0.13 };
+  };
+  // k＝{ white, iris, ink, look }
+  const eye = (x, y, w, h, k, lid = 2.6) => {
+    const { at, shut } = k.look;
+    if (shut) { brush([[x - w / 2 - 1, y + h * 0.4], [x, y + h * 0.7], [x + w / 2 + 1, y + h * 0.4]], lid, k.ink === k.fur ? k.mark : k.ink, [0.5, 0.5]); return; }
+    const s = [[x - w / 2, y], [x - w / 2, y], [x, y - 0.6], [x + w / 2, y], [x + w / 2, y], [x + w * 0.3, y + h * 0.8], [x, y + h], [x - w * 0.3, y + h * 0.8]], ix = x + at[0] * w * 0.24, iy = y + h * (0.32 + at[1] * 0.36);
+    blob(s, k.white); c.save(); trace(spl(s, true)); c.clip(); disc(ix, iy, w * 0.27, k.iris); disc(ix, iy, w * 0.13, k.ink); c.restore();
+    brush([[x - w / 2 - 1.5, y + 0.4], [x, y - 0.8], [x + w / 2 + 2, y]], lid, k.ink, [0.5, 0.5]);
+  };
+  // 窗裡的客人（原點在臉中央）
+  function lady(k) {
+    blob([[-27, -8], [-19, -33], [3, -39], [24, -27], [28, 0], [31, 80], [-32, 80]], k.hair);
+    blob([[-38, 90], [-30, 44], [-9, 34], [12, 34], [30, 44], [40, 90]], k.cloth);
+    blob([[-7, 14], [8, 14], [9, 36], [1, 44], [-8, 36]], k.skin); blob([[-7, 19], [8, 18], [6, 28], [-5, 25]], k.shade);
+    blob([[-18, -16], [16, -18], [19, 0], [13, 16], [3, 25], [-9, 19], [-18, 4]], k.skin);
+    if (k.blush) { disc(10, 11, 6.5, k.blush); disc(-11, 11, 5, k.blush); }
+    eye(-8, 0, 12, 6.5, k); eye(9, -1, 13, 7, k);
+    brush([[-15, -8], [-8, -9], [-3, -6]], 2.4, k.ink); brush([[4, -7], [10, -10], [17, -8]], 2.4, k.ink);
+    brush([[1, 0], [3.5, 9], [0, 10.5]], 1.6, k.ink); brush([[-2, 17], [2, 16.4], [8, 17.6]], 2, k.ink);
+    blob([[-22, 0], [-20, -28], [3, -36], [22, -23], [22, -2], [15, -13], [9, -8], [3, -15], [-3, -8], [-9, -14], [-15, -6]], k.hair);
+    if (k.contour) { brush([[-24, 40], [-28, -4], [-18, -31], [4, -37], [22, -26], [27, 2], [28, 44]], 1.1, k.contour); [[-12, -29, -15, -10], [-2, -33, -3, -12], [9, -31, 9, -12]].forEach(([a, b, d, e]) => brush([[a, b], [(a + d) / 2 - 1.5, (b + e) / 2], [d, e]], 0.9, k.contour)); }
+    k.knit(-1);
+  }
+  function gent(k) {
+    blob([[-40, 90], [-32, 42], [-10, 31], [12, 31], [30, 42], [38, 90]], k.cloth);
+    blob([[-16, -14], [18, -16], [21, 0], [17, 16], [6, 27], [-8, 23], [-17, 6]], k.skin);
+    blob([[-16, -14], [-19, -2], [-17, 11], [-11, 4], [-10, -14]], k.hair);
+    if (k.blush) disc(11, 11, 6, k.blush);
+    eye(1, 0, 11, 6, k); eye(15, 0, 9, 6, k);
+    brush([[-6, -7], [1, -9], [7, -5]], 3.4, k.ink); brush([[11, -5], [16, -8], [20, -7]], 3.4, k.ink);
+    brush([[9, 0], [14, 9], [8, 11]], 1.8, k.ink);
+    blob([[-3, 17], [8, 13], [19, 16], [13, 20], [8, 18], [2, 21]], k.hair);
+    blob([[-20, -11], [-21, -25], [-4, -36], [15, -33], [22, -19], [22, -13], [2, -15]], k.cap); blob([[2, -17], [18, -19], [28, -14], [26, -11], [15, -13], [3, -12]], k.hair);
+    if (k.contour) { brush([[-20, -12], [-21, -25], [-4, -36], [15, -33], [22, -19]], 1.1, k.contour); brush([[-32, 60], [-30, 43], [-10, 32]], 1.1, k.contour); }
+    k.knit(1);
+  }
+  // 不會動的部分只畫一次，存成圖重複貼
+  const kept = {};
+  const layer = (key, w, h, fn) => {
+    let q = kept[key];
+    if (!q || q.h0 !== h) { q = kept[key] = document.createElement('canvas'); q.width = w * 2; q.height = Math.round(h * 2); q.h0 = h; const back = c; c = q.getContext('2d'); c.scale(2, 2); fn(); c = back; }
+    c.drawImage(q, 0, 0, w, h);
+  };
+  // 很少變的小東西（人、貓、燈籠、窗框）：key 變了才重畫，平常貼上去就好
+  const slots = {};
+  const slot = (name, key, x, y, w, h, fn) => {
+    let q = slots[name];
+    if (!q || q.key !== key) {
+      if (!q || q.w0 !== w || q.h0 !== h) { q = slots[name] = document.createElement('canvas'); q.width = Math.ceil(w * 2); q.height = Math.ceil(h * 2); q.w0 = w; q.h0 = h; }
+      const back = c; q.key = key; c = q.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, w, h); c.translate(-x, -y); fn(); c = back;
+    }
+    c.drawImage(q, x, y, Math.ceil(w * 2) / 2, Math.ceil(h * 2) / 2);
+  };
+  const eyesKey = k => k.look.shut + k.look.at.map(v => v.toFixed(2)).join();
+
+  // 門口的貓（原點在身體底下正中央）
+  function cat(k, t, wake) {
+    const tail = Math.sin(t * 2.1) * 8;
+    const tl = [[-12, -5], [-34, 0], [-46, -14], [-40 + tail * 0.5, -34 - Math.abs(tail)], [-46 + tail, -46 - Math.abs(tail)]];
+    if (k.contour) brush(tl, 11.4, k.contour, [1, 0.8]);
+    brush(tl, 9, k.fur, [1, 0.8]);
+    slot('cat', wake + eyesKey(k), -44, -100, 88, 108, () => {
+    const body = [[-20, 0], [-24, -18], [-14, -42], [4, -54], [20, -44], [25, -20], [25, 0], [4, 3]], ear = wake ? -92 : -86;
+    const head = [[-17, -62], [-18, -76], [-15, ear], [-15, ear], [-4, -81], [11, -81], [22, ear + 1], [22, ear + 1], [26, -74], [25, -60], [15, -49], [-6, -49]];
+    if (k.contour) { c.lineJoin = 'round'; c.strokeStyle = k.contour; c.lineWidth = 2.4; [body, head].forEach(p => { trace(spl(p, true)); c.closePath(); c.stroke(); }); }
+    blob(body, k.fur); blob(head, k.fur);
+    brush([[-2, -2], [-4, -20], [2, -34]], 1.3, k.mark); brush([[12, -1], [13, -18], [10, -32]], 1.3, k.mark); brush([[-16, -12], [-17, -24], [-10, -37]], 1.1, k.mark);
+    if (k.blush) { disc(-9, -59, 4.6, k.blush, 3.6); disc(19, -59, 4.6, k.blush, 3.6); }
+    if (wake) { eye(-4, -69, 12, 8, k, 2); eye(14, -69, 12, 8, k, 2); } else [-4, 14].forEach(x => brush([[x - 5, -67], [x, -64.6], [x + 5, -67]], 1.8, k.mark));
+    brush([[3, -60], [5, -58], [7, -60]], 2.2, k.nose);
+    [[-14, -60, -29, -63], [-14, -57, -28, -55], [24, -60, 38, -63], [24, -57, 37, -55]].forEach(([a, b, d, e]) => brush([[a, b], [d, e]], 1, k.mark, [0.8, 0.2]));
+    blob([[-9, -50], [5, -46], [18, -50], [17, -45], [5, -41], [-8, -45]], k.collar); disc(5, -41, 3.4, k.bell);
+    });
   }
 
+  // 摸了三下：起身小跑，從門縫鑽進店裡
+  function catRun(p, mid, base, y0, { K, P, R }) {
+    const k = Math.min(1, p / 0.72), slip = Math.max(0, (p - 0.72) / 0.28), leg = Math.sin(p * 40) * 7;
+    if (p > 0.55) box(mid - 20, base - 58, 40, 58, P); // 門縫透出來的光
+    c.save();
+    if (slip) { c.beginPath(); c.rect(mid - 80, base - 90, 100, 96); c.clip(); }
+    put(CAT_X + (mid - CAT_X) * k + slip * 76, y0 + (base + 2 - y0) * k, 0, 1.08 - k * 0.2, () => {
+      [[-17, leg], [-10, -leg], [12, -leg], [19, leg]].forEach(([x, d]) => brush([[x, -20], [x + d * 0.5, -9], [x + d, 0]], 7, K, [1, 0.8]));
+      brush([[-24, -30], [-40, -34], [-42, -50], [-37, -62]], 8, K, [1, 0.7]);
+      blob([[-27, -24], [-20, -38], [4, -37], [25, -38], [30, -24], [18, -14], [-16, -14]], K);
+      blob([[20, -40], [20, -52], [22, -65], [22, -65], [30, -57], [38, -57], [46, -64], [46, -64], [47, -48], [42, -35], [27, -34]], K);
+      brush([[24, -35], [32, -31], [40, -34]], 4.5, R); disc(33, -46, 2.6, P); disc(42, -46, 2.4, P);
+    });
+    c.restore();
+  }
+
+  const frame = (cx, w, h, lit) => {
+    c = cx; const on = (from, len = 0.12) => Math.max(0, Math.min(1, (lit - from) / len));
+    const base = h * 0.84, roof = h * 0.3, sy = roof + 26, sh = 88, top = sy + sh + 36, doorW = 124, dx = w / 2 - 62;
+    return { spark: at => lit >= at + 0.05 || (lit >= at && lit < at + 0.018), mid: w / 2, base, roof, sy, sh, sx: 30, sw: w - 60, top, wh: base - top - 30, doorW, dx, door: 1 - (1 - on(0.76, 0.2)) ** 3,
+      wins: [[28, dx - 46, 0.62], [dx + doorW + 18, w - 28 - (dx + doorW + 18), 0.68]] };
+  };
+  const bulbsOf = f => { const a = [], nb = 13; for (let i = 0; i < nb; i++) { const x = f.sx + f.sw * i / (nb - 1); a.push([x, f.sy - 1.5, i], [x, f.sy + f.sh + 1.5, i]); } [1, 2, 3].forEach(i => a.push([f.sx - 1.5, f.sy + f.sh * i / 4, 0.5], [f.sx + f.sw + 1.5, f.sy + f.sh * i / 4, nb - 0.5])); return a; };
+  const grain = (f, col, w) => [[0.12, 5], [0.25, -4], [0.4, 6], [0.6, -5], [0.75, 4], [0.88, -6]].forEach(([k, a]) => { const y = f.sy + 7 + (f.sh - 14) * k; brush([[f.sx + 12, y], [f.sx + f.sw * 0.3, y + a], [f.sx + f.sw * 0.66, y - a], [f.sx + f.sw - 12, y + a * 0.5]], w, col, [0.3, 0.3]); });
+// 彈珠台：a 機身、b 盤面、l 釘子、m 珠子；n 讓每台的珠子走不同的路
+  const ROWS = [-79, -71, -63, -55, -47, -40];
+  const machine = (x, y, a, b, l, m, t, n) => {
+    slot('machine' + n, '', x - 20, y - 98, 40, 100, () => {
+    blob([[x - 17, y], [x - 17, y], [x - 17, y - 76], [x, y - 94], [x + 17, y - 76], [x + 17, y], [x + 17, y]], a); disc(x, y - 60, 13, b, 24);
+    c.fillStyle = l; c.beginPath(); [[-5, -71], [5, -71], [0, -63], [-8, -61], [8, -61], [-5, -54], [5, -54], [0, -46]].forEach(([p, q]) => { c.moveTo(x + p + 1.2, y + q); c.arc(x + p, y + q, 1.2, 0, 7); }); c.fill();
+    });
+    let hit = false;
+    for (let i = 0; i < 3; i++) {
+      const life = t / 1.5 + i / 3 + n * 0.37, run = Math.floor(life), g = (life - run) * 5, k = Math.floor(g), f = g - k;
+      const col = q => (q === 0 ? 0 : (hash(run * 31 + q * 7 + i * 101 + n * 997) * 2 - 1) * (q === 5 ? 4 : 8));
+      c.fillStyle = m; c.beginPath(); c.arc(x + col(k) + (col(k + 1) - col(k)) * f, y + ROWS[k] + (ROWS[k + 1] - ROWS[k]) * f * f - (k ? Math.sin(f * Math.PI) * 2.6 : 0), 2.5, 0, 7); c.fill();
+      if (g < 0.7) hit = true; // 上一顆剛落底
+    }
+    c.fillStyle = hit ? b : l; c.fillRect(x - 9, y - 27, 18, 6);
+  };
+
+  let paper = null, paperSoon = false; // 紙的顆粒和沒吃到墨的白點，只算一次；要一點時間，等第一個畫面出來再算
+  function paperTex(w, h) {
+    if (paper && paper.h0 === h) return paper;
+    if (!paperSoon) { setTimeout(() => { paperSoon = 'go'; if (up && !t0) paint(0); }, 120); paperSoon = true; }
+    if (paperSoon !== 'go') return null;
+    const p = paper = document.createElement('canvas'); p.width = w * 2; p.height = Math.round(h * 2); p.h0 = h; const x = p.getContext('2d');
+    for (let i = 0; i < 15000; i++) { const r = hash(i * 3 + 5), a = hash(i * 3 + 6), b = hash(i * 3 + 7); x.fillStyle = r < 0.55 ? `rgba(234,227,208,${0.1 + r * 0.55})` : `rgba(40,30,30,${(r - 0.5) * 0.2})`; x.fillRect(a * p.width, b * p.height, 1 + r * 1.3, 1 + r * 1.3); }
+    for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(234,227,208,.8)'; x.beginPath(); x.ellipse(hash(i + 9001) * p.width, hash(i + 9501) * p.height, 0.8 + hash(i + 9801) * 1.6, 0.8 + hash(i + 9901) * 3, hash(i + 77) * 3, 0, 7); x.fill(); }
+    return p;
+  }
+  const CAT_X = 76, catY = h => h * 0.84 + h * 0.16 * 0.45; // 貓坐的地方
+  function drawTitleShop(cx, w, h, lit, t = 0, push = 0, look = 0, pet = { n: 0, hop: 0, go: 0 }) {
+    stare = look;
+    const f = frame(cx, w, h, lit), { mid, base, roof, sy, sh, sx, sw, top, dx, doorW, door, spark } = f;
+    const P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', R2 = '#ec5f55';
+    rough = 1; c.save();
+    if (push) { const z = 1 + push * 0.55; c.translate(mid, base - 70); c.scale(z, z); c.translate(-mid, 70 - base); }
+    c.fillStyle = P; c.fillRect(0, 0, w, h);
+    // 藍底印在紙上，四邊留紙、邊緣不齊
+    layer('bg', w, h, () => {
+    grp(31); rough = 2.2; poly([[13, 13], [w - 12, 11], [w - 13, base - 4], [12, base - 2]], U); rough = 1;
+    disc(w * 0.76, h * 0.13, 40, P); disc(w * 0.76 + 13, h * 0.13 + 12, 13, R);
+    // 遠景
+    grp(32); const sk = roof - 34;
+    for (let i = 0; i < 4; i++) { const y = sk - 22 - i * 20, hw = 33 - i * 5; box(92 - hw + 11, y - 16, hw * 2 - 22, 22, K); blob([[92 - hw - 5, y - 1], [92 - hw - 5, y - 1], [92 - hw + 11, y - 11], [92 + hw - 11, y - 11], [92 + hw + 5, y - 1], [92 + hw + 5, y - 1], [92, y + 2]], K); brush([[92 - hw + 14, y - 14], [92 + hw - 14, y - 14]], 1.6, P); }
+    brush([[92, sk - 92], [93, sk - 130]], 4, K, [1, 0.3]);
+    [[140, 24, 50], [196, 36, 40], [288, 30, 42]].forEach(([x, up, bw], i) => { box(x, sk - up, bw, 110, K); box(x + 9, sk - up + 9, 6, 8, i % 2 ? R : P); box(x + 24, sk - up + 9, 6, 8, i % 2 ? P : R); });
+    grp(33); brush([[355, sk - 118], [354, sk + 40]], 8, K, [0.8, 1]); brush([[330, sk - 100], [379, sk - 104]], 5, K); brush([[336, sk - 85], [374, sk - 87]], 4.4, K);
+    [[-102, 26, 2.6], [-87, 38, 2.2], [-85, 60, 1.6]].forEach(([y, sag, tw]) => brush([[354, sk + y], [250, sk + y + sag * 0.9], [120, sk + y + sag * 0.7], [4, sk + y - 10]], tw, K, [1, 0.3], 0.35));
+    // 屋頂
+    grp(34); blob([[-14, roof + 6], [-14, roof + 6], [10, roof - 26], [30, roof - 56], [16, roof - 76], [16, roof - 76], [44, roof - 63], [w - 44, roof - 63], [w - 16, roof - 76], [w - 16, roof - 76], [w - 30, roof - 56], [w - 10, roof - 26], [w + 14, roof + 6], [w + 14, roof + 6]], K);
+    for (let r = 0; r < 3; r++) { const y = roof - 46 + r * 15, x0 = 28 - r * 12; for (let x = x0; x < w - x0 - 10; x += 19) brush([[x, y], [x + 4, y + 7], [x + 9.5, y + 9.5], [x + 15, y + 7], [x + 19, y]], 2.1, U, [0.5, 0.2], 0.35); }
+    grp(35); box(10, roof + 2, w - 20, base - roof, K); for (let x = 6; x < w; x += 19) { disc(x, roof + 3, 7, K); disc(x, roof + 3, 4.4, U); }
+    for (let i = 0; i < 26; i++) { const x = 16 + hash(i + 40) * (w - 32), y = roof + 14 + hash(i + 80) * (base - roof - 40); brush([[x, y], [x + 0.6, y + 8 + hash(i + 120) * 26]], 0.9, U, [0.2, 0.1]); }
+    });
+    [[0.12, 0.07], [0.36, 0.12], [0.4, 0.06], [0.52, 0.13], [0.09, 0.2], [0.92, 0.06]].forEach(([x, y], i) => { const r = 3 + 1.3 * Math.sin(t * 1.3 + i * 1.9); brush([[w * x - r, h * y], [w * x + r, h * y]], 2, P); brush([[w * x, h * y - r], [w * x, h * y + r]], 2, P); });
+    // 招牌：亮燈後紙色底、墨字，淺紅色套印歪一點
+    grp(36); const sl = spark(0.42);
+    layer('sign' + sl + inkReady + lang, w, h, () => {
+    box(sx - 9, sy - 9, sw + 18, sh + 18, sl ? R : U); edge(sx - 9, sy - 9, sw + 18, sh + 18, 3, K);
+    box(sx + 8, sy + 8, sw - 16, sh - 16, sl ? P : K); grain(f, sl ? 'rgba(61,85,194,.5)' : U, 1.5);
+    const name = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR', '昭和游技场'), px = L(48, 48, 30);
+    if (sl) ink(name, mid + 3, sy + sh / 2 + 5, px, R); ink(name, mid, sy + sh / 2 + 2, px, sl ? K : P);
+    });
+    const lamps = bulbsOf(f).map(([x, y, i]) => [x, y, spark(0.03 + i * 0.026), lit > 0.62 && Math.floor(t * 9 + i) % 4 === 0]);
+    slot('bulbs', h + lamps.map(q => (q[3] ? 2 : +q[2])).join(''), 16, sy - 14, w - 32, sh + 28, () => { grp(37); lamps.forEach(([x, y, up, run]) => { disc(x, y, run ? 7.4 : 6, K); disc(x + 0.6, y + 0.4, run ? 5.6 : 4.2, up ? P : U); if (up && !run) disc(x + 1, y + 1.2, 2, R); }); });
+    // 窗
+    f.wins.forEach(([x, ww, at], side) => {
+      const up = spark(at), wh = f.wh, sp = top + wh - 116, bob = Math.sin(t * 2 + side * 2) * 1.4;
+      slot('pane' + side, up + '|' + h, x - 4, top - 4, ww + 8, wh + 8, () => { grp(38 + side); box(x, top, ww, wh, up ? P : U); if (up) box(x, sp, ww, 116, side ? P : U); });
+      if (up) clip(x, sp, ww, 116, () => {
+        const k = { look: side ? gaze(t, [[1, 0.9], [0.8, 0.5], [1, 0.9], [0.6, 1]], 2.3, 0.4) : gaze(t, [[1, 0.5], [0.5, 1], [-0.9, 0.5]], 2.9, 0), white: P, iris: U, ink: K, hair: K, skin: R, blush: R2, shade: K, cloth: side ? U : P, cap: U, knit: () => { const q = side ? P : U; [-24, -14, -4, 6, 16, 26].forEach((v, j) => { for (let y = 42 + (j % 2) * 5; y < 84; y += 11) brush([[v, y], [v + (j % 2 ? 2 : -2), y + 7]], 2, q); }); } };
+        if (side) { machine(x + ww - 13, top + wh + 4, R, P, K, U, t, 4); put(x + 29, sp + 48 + bob, 0, 1, () => slot('gent', eyesKey(k), -44, -42, 84, 134, () => { grp(60); gent(k); })); }
+        else put(x + 28, sp + 48 + bob, 0, 1, () => slot('lady', eyesKey(k), -44, -42, 86, 134, () => { grp(61); lady(k); }));
+      });
+      slot('bars' + side, up + '|' + h, x - 8, top - 8, ww + 16, wh + 16, () => { grp(62 + side);
+      for (let i = 1; i < 4; i++) brush([[x + ww * i / 4, top], [x + ww * i / 4 + 0.6, sp]], 3, K, [1, 1]); const n = Math.max(2, Math.round((sp - top) / 30)); for (let i = 1; i < n; i++) brush([[x, top + (sp - top) * i / n], [x + ww, top + (sp - top) * i / n]], 3, K, [1, 1]);
+      if (!up) [[0.7, 0.3], [0.9, 0.55]].forEach(([a, b]) => brush([[x + ww * a, sp + 14], [x + ww * b, sp + 58]], 2.4, P, [0.4, 0.2]));
+      box(x - 3, sp - 5, ww + 6, 8, K); edge(x, top, ww, wh, 4, K); });
+    });
+    // 地面：紙本身，石板用藍色斷線
+    grp(41); rough = 1.6; box(-6, base, w + 12, h - base + 12, P); rough = 1;
+    const gap = doorW / 2 * door, len = (h - base + 10) * door;
+    if (door > 0) poly([[mid - gap, base], [mid + gap, base], [mid + gap + len * 0.75, base + len], [mid - gap - len * 0.75, base + len]], R);
+    grp(42); layer('ground', w, h, () => {
+    [0.18, 0.4].forEach((k, r) => { const y = base + (h - base) * k; for (let x = 6 - r * 12; x < w; x += 50) brush([[x, y], [x + 18, y + 1.5], [x + 38, y]], 2.6, U, [0.6, 0.3], 0.35); });
+    for (let i = -4; i <= 4; i++) { const a = i * 46 + 23, at = k => [mid + a * (1 + k), base + (h - base) * k]; brush([at(0.04), at(0.17)], 2.4, U); brush([at(0.25), at(0.47)], 2.6, U); if (i !== 0 && i !== -1) brush([at(0.58), at(0.95)], 2.8, U); }
+    brush([[2, base], [mid, base + 2], [w - 2, base]], 5, K, [0.5, 0.5], 0.3);
+    });
+    // 門
+    grp(43); box(dx - 5, top - 4, doorW + 10, base - top + 4, K);
+    if (door > 0) clip(mid - gap, top, gap * 2, base - top, () => { box(dx, top, doorW, base - top, P); [-42, 0, 42].forEach((o, i) => machine(mid + o, base - 3, i % 2 ? R : U, P, K, i % 2 ? U : R, t, i)); });
+    grp(44); [-1, 1].forEach(d => { const lw = doorW / 2 - gap; if (lw < 3) return; const x = d < 0 ? dx : mid + gap; box(x + 1, top, lw - 2, base - top, U); for (let i = 2; i < 5; i++) brush([[x, top + (base - top) * i / 5], [x + lw, top + (base - top) * i / 5]], 3.4, K, [1, 1]); brush([[d < 0 ? x + lw - 1 : x + 1, top], [d < 0 ? x + lw - 1 : x + 1, base]], 4, K, [1, 1]); });
+    // 暖簾
+    const nh = Math.min(88, (base - top) * 0.42), nl = lit >= 0.76;
+    for (let i = 0; i < 4; i++) {
+      grp(45 + i); const x = dx + i * doorW / 4 + 0.6, nw = doorW / 4 - 1.2, s2 = Math.sin(t * 1.5 + i * 0.7) * (2 + door * 3), at = (q, k) => [x + nw * q + s2 * k * k, top + nh * k];
+      poly([at(0, 0), at(1, 0), at(1, 0.5), at(1, 1), at(0, 1), at(0, 0.5)], nl ? R : P);
+      if (i === 0 || i === 3) [0.28, 0.7].forEach(q => [0.12, 0.38, 0.64].forEach(k => brush([at(q, k), at(q + 0.05, k + 0.17)], 2.2, nl ? P : U)));
+      if (i) brush([at(0, 0), at(0, 0.5), at(0, 1)], 2.4, K, [1, 0.5]);
+      if (i === 1 || i === 2) { const p = at(0.5, 0.55); ink(i === 1 ? '昭' : '和', p[0], p[1], 24, nl ? K : U); }
+      brush([at(0, 1), at(0.5, 1.02), at(1, 1)], 2.2, K);
+    }
+    grp(50); brush([[dx - 14, top - 3], [mid, top - 4], [dx + doorW + 14, top - 3]], 7, K, [0.8, 0.7]);
+    // 燈籠
+    [[dx - 9, 0.5, '遊'], [dx + doorW + 9, 0.56, '技']].forEach(([x, at, ch], i) => {
+      const up = spark(at), y = top + 60; grp(51 + i);
+      put(x, top - 6, Math.sin(t * 1.25 + i * 1.4) * 0.045, 1, () => { c.translate(-x, 6 - top);
+        slot('lantern' + i, up + '|' + h + inkReady + lang, x - 32, top - 10, 64, 134, () => { grp(51 + i);
+        brush([[x, top - 6], [x, y - 32]], 3.4, K, [1, 1]); disc(x, y, 27, K, 36); disc(x + 0.8, y + 0.6, 24, up ? R : U, 33); if (up) disc(x + 7, y + 9, 13, R2, 16);
+        [-20, 20].forEach(d => { const rx = 23 * Math.sqrt(1 - (d / 33) ** 2); brush([[x - rx, y + d - 1], [x, y + d + 3], [x + rx, y + d - 1]], 2.2, K, [0.7, 0.3], 0.35); }); [-9, 9].forEach(d => [-1, 1].forEach(q => brush([[x + q * 23, y + d], [x + q * 14, y + d + 1.6]], 2, K)));
+        ink(ch, x, y + 1, 23, up ? K : P); box(x - 12, y - 38, 24, 8, K); box(x - 12, y + 30, 24, 8, K); brush([[x, y + 37], [x + 1, y + 54]], 4, up ? R : U, [1, 0.3]); }); });
+    });
+    grp(53);
+    if (pet.go) { if (pet.go < 1) catRun(pet.go, mid, base, catY(h), { K, P, R }); } else put(CAT_X, catY(h) - pet.hop, 0, 1.08, () => cat({ look: gaze(t, [[-1, 0.6], [1, 0.4]], 2, 0.2), fur: K, mark: P, white: P, iris: U, ink: K, blush: R2, nose: R, collar: R, bell: P }, t, lit > 0.45 || pet.n > 0));
+    const tex = paperTex(w, h); if (tex) c.drawImage(tex, 0, 0, w, h);
+    c.restore();
+  }
   let up = false, game = null, readyAt = 0, t0 = 0, skip = false, done = false, left = false, raf = 0, sounded = 0;
   let inkReady = false; // 招牌的字型到了才寫字，免得先閃一下系統字
-  const born = performance.now(), LIT_MS = 2100; // 點燈全程；途中再點一下就跳過
+  const born = performance.now(), LIT_MS = 2100, LOOK_MS = 1000, WALK_MS = 300; // 點燈、大家轉頭看玩家、往門口走近（算在看玩家的那一秒裡）；途中再點一下就跳過
   let bw = 0, bh = 0; // 畫面大小只在變動時量：每格都量，會逼瀏覽器把還在載的主頁一直重新排版
-  const paint = (lit, sec = 0, push = 0) => {
+  // 隱藏的「先摸貓」：開燈前點門口的貓，第三下牠就鑽進店裡，那天趴在主頁（game.js 的 eggCat）
+  let petN = 0, petAt = 0;
+  const PET_RUN = 1100;
+  const petLook = () => {
+    const ms = performance.now() - petAt;
+    return { n: petN, hop: petN && ms < 260 ? Math.sin(ms / 260 * Math.PI) * 7 : 0, go: petN < 3 ? 0 : lessMotion() ? 1 : Math.min(1, Math.max(0.001, ms / PET_RUN)) };
+  };
+  const onCat = e => {
+    if (!e || petN >= 3 || !el.getBoundingClientRect) return false;
+    const r = el.getBoundingClientRect(), h = cv.height / 2, k = Math.min(r.width / 390, r.height / h); // 畫布是 object-fit: contain
+    const x = (e.clientX - r.left - (r.width - 390 * k) / 2) / k, y = (e.clientY - r.top - (r.height - h * k) / 2) / k;
+    return Math.abs(x - CAT_X) < 40 && y > catY(h) - 104 && y < catY(h) + 10;
+  };
+  const paint = (lit, sec = 0, push = 0, look = 0) => {
     if (!bw) { bw = el.clientWidth; bh = el.clientHeight; }
     const w = 390, h = Math.max(560, w * bh / Math.max(1, bw)), k = 2;
     if (cv.width !== w * k || cv.height !== Math.round(h * k)) { cv.width = w * k; cv.height = Math.round(h * k); }
     const c = cv.getContext('2d');
     c.setTransform(k, 0, 0, k, 0, 0);
-    drawTitleShop(c, w, h, lit, sec, push);
+    drawTitleShop(c, w, h, lit, sec, push, look, petLook());
   };
   const hint = () => {
     const s = t0 ? L('開門中', 'もうすぐ開きます', 'Opening', '开门中') : L('點一下開燈', 'タップで灯りをつける', 'Tap to light up', '点一下开灯');
     tip.textContent = inkReady ? s : ''; // 字型沒到就放字，瀏覽器會先去翻系統字型，第一個畫面慢一秒
-    if (t0) tip.style.color = '#17110d'; // 燈亮後地面是黃的，字改深色
     el.setAttribute('aria-label', s);
   };
   const resize = () => { bw = 0; if (up && !t0) paint(0); };
@@ -206,20 +358,21 @@
   const step = now => {
     // 還在載、還沒點燈：一秒畫十二格就好，手機的力氣留給載入
     if (!t0 && now - last < 80 && (!game || (game.busy && game.busy()))) { raf = requestAnimationFrame(step); return; }
+    if (now - last < 30) { raf = requestAnimationFrame(step); return; } // 一秒三十格就夠
     last = now;
     const still = lessMotion(), sec = still ? 0 : (now - born) / 1000;
     const lit = !t0 ? 0 : still ? 1 : Math.max(0, Math.min(1, (now - t0) / LIT_MS));
-    const walk = Math.max(t0 + LIT_MS * 0.86, readyAt); // 開始往門口走近；店還沒準備好就先停在門口
-    paint(lit, sec, t0 && game && !still ? Math.min(1, Math.max(0, now - walk) / 700) ** 2 : 0);
+    const walk = Math.max(t0 + LIT_MS + LOOK_MS - WALK_MS, readyAt); // 開始往門口走近；店還沒準備好就先停在門口
+    paint(lit, sec, t0 && game && !still ? Math.min(1, Math.max(0, now - walk) / 700) ** 2 : 0, !t0 ? 0 : still ? 9 : Math.max(0, now - t0 - LIT_MS) / 1000);
     if (!sounded && lit >= 0.42) { sounded = 1; if (game) game.thud(); }
     if (sounded === 1 && lit >= 0.76) { sounded = 2; if (game) game.jara(); }
     if (lit >= 1 && !game && tip.classList.contains('hidden')) { hint(); tip.classList.remove('hidden'); }
-    if (lit >= 1 && game && !left && (still || now >= walk + LIT_MS * 0.14)) { left = true; setTimeout(leave, 120); }
+    if (lit >= 1 && game && !left && (still || now >= walk + WALK_MS)) { left = true; setTimeout(leave, 120); }
     if (up && (!still || (t0 && !left))) raf = requestAnimationFrame(step); // 暖簾拉上之前都還在動
   };
   window.SHOWA_TITLE = {
     wood: woodTexture, draw: drawTitleShop,
-    up: () => up, lit: () => t0 > 0,
+    up: () => up, lit: () => t0 > 0, cat: () => petN >= 3,
     attach(g) {
       game = g; readyAt = performance.now();
       tip.classList.toggle('hidden', !!t0);
@@ -243,7 +396,8 @@
   if (document.fonts) css.then(() => window.SHOWA_FONTS).then(() => document.fonts.load(canvasFont(900, 45), '昭和遊技場 SHOWA PARLOR')).then(inkOn, inkOn); else inkOn();
   window.addEventListener('resize', resize);
   if (!lessMotion()) raf = requestAnimationFrame(step);
-  el.addEventListener('click', () => {
+  el.addEventListener('click', e => {
+    if (!t0 && onCat(e)) { petN += 1; petAt = performance.now(); if (lessMotion()) paint(0); return; }
     if (t0) { skip = true; leave(); return; } // 亮燈途中再點一下就直接進店
     t0 = performance.now();
     tip.classList.add('hidden');

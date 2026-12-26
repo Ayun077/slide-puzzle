@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>除夜之鐘試聽</title>
+<style>body{margin:0;padding:24px;background:#2a1b12;color:#f3e6cb;font:900 20px/1.4 "Shippori Mincho B1","Noto Serif TC",serif}button{display:block;width:100%;max-width:340px;margin:14px 0;padding:18px;font:inherit;color:#241912;background:#e6d3ab;border:3px solid #160e0a;text-align:left}</style>
+<h1>除夜之鐘</h1><div id="b"></div><script>
+  const WOOD_BOX = [[205, 0.075, 1], [372, 0.055, 0.8], [655, 0.038, 0.5], [1080, 0.024, 0.28]];
+  const hitBufs = {};
+  function hitBuffer(ac, key, spec) {
+    if (hitBufs[key]) return hitBufs[key];
+    const sr = ac.sampleRate, last = Math.max(...spec.hits.map(h => h[0]));
+    const ring = Math.max(0.1, ...spec.modes.map(m => m[1])) * 1.5;
+    const n = Math.ceil(sr * Math.max(last + ring, spec.roll ? 0.34 : 0) + sr * 0.03);
+    const d = new Float32Array(n);
+    const add = (t0, f, t60, a) => {
+      if (f > sr * 0.45 || a < 0.0005) return;
+      const s = Math.floor(t0 * sr), m = Math.min(n - s, Math.ceil(t60 * 1.5 * sr)), k = -6.9 / (t60 * sr), w = Math.PI * 2 * f / sr;
+      for (let i = 0; i < m; i++) d[s + i] += Math.sin(w * i) * Math.exp(k * i) * a;
+    };
+    // 接觸越久，高頻越出不來
+    const dull = f => 1 / (1 + Math.pow(f * spec.soft / 1000 * 1.6, 2));
+    spec.hits.forEach(([t, v, p = 1]) => {
+      spec.modes.forEach(([f, dec, a]) => {
+        add(t, f * p, dec, a * v * dull(f));
+        add(t, f * p * 1.0023, dec * 0.8, a * v * 0.35 * dull(f)); // 真東西不會完美對稱，兩個很近的音會互相晃
+      });
+      WOOD_BOX.forEach(([f, dec, a]) => add(t, f * (0.97 + Math.random() * 0.06), dec, a * v * spec.wood * 0.55));
+      const s = Math.floor(t * sr), m = Math.min(n - s, Math.floor(sr * 0.006));
+      let lp = 0; const c = Math.min(0.9, 0.12 / (spec.soft + 0.05));
+      for (let i = 0; i < m; i++) { lp += ((Math.random() * 2 - 1) - lp) * c; d[s + i] += lp * Math.pow(1 - i / m, 3) * spec.grit * v * 1.6; }
+    });
+    if (spec.roll) {
+      let a = 0, b = 0;
+      for (let i = Math.floor(sr * 0.02); i < n; i++) {
+        const x = i / sr, u = Math.min(1, (x - 0.02) / 0.03) * Math.max(0, 1 - x / 0.33);
+        a += ((Math.random() * 2 - 1) - a) * 0.16; b += (a - b) * 0.03;
+        d[i] += (a - b) * u * u * spec.roll * (1.6 + Math.sin(x * 2 * Math.PI * 46) * 0.6);
+      }
+    }
+    // 木箱裡的幾次近距離反射，少了它會乾得像電子音
+    const dry = d.slice();
+    [[0.0071, 0.2], [0.0127, 0.14], [0.0213, 0.09]].forEach(([t, g]) => {
+      const s = Math.floor(t * sr); let lp = 0;
+      for (let i = s; i < n; i++) { lp += (dry[i - s] - lp) * 0.35; d[i] += lp * g; }
+    });
+    let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
+    const tail = Math.floor(sr * 0.02);
+    for (let i = 0; i < n; i++) d[i] *= 0.95 / pk * Math.min(1, (n - 1 - i) / tail);
+    const buf = ac.createBuffer(1, n, sr); buf.getChannelData(0).set(d);
+    return (hitBufs[key] = buf);
+  }
+  function playHit(ac, key, spec, vol, when = 0, rate = 1) {
+    const s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = hitBuffer(ac, key, spec); s.playbackRate.value = rate; g.gain.value = vol;
+    s.connect(g); g.connect(ac.destination); s.start(when || ac.currentTime);
+  }
+
+const BELLS=[
+['1　大寺的鐘：低、尾音最長（目前用這個）',{ modes: [[112, 5.2, 1], [113.1, 4.6, 0.7], [226, 3.4, 0.6], [301, 2.5, 0.42], [452, 1.5, 0.28], [688, 0.8, 0.18], [1015, 0.4, 0.1]], hits: [[0, 1]], soft: 0.7, wood: 0.12, grit: 0.3 }],
+['2　山裡的鐘：中音、清楚',{modes:[[196,3.8,1],[197.6,3.2,0.6],[392,2.4,0.6],[523,1.7,0.45],[784,1,0.3],[1180,0.5,0.15]],hits:[[0,1]],soft:0.45,wood:0.1,grit:0.25}],
+['3　兩聲：遠遠一聲、近近一聲',{modes:[[138,4.2,1],[139.2,3.6,0.7],[276,2.6,0.6],[370,1.9,0.4],[553,1.1,0.26]],hits:[[0,0.4],[1.5,1]],soft:0.65,wood:0.1,grit:0.25}]];
+let ac;BELLS.forEach(([n,s],i)=>{const e=document.createElement('button');e.textContent=n;e.onclick=()=>{ac=ac||new AudioContext();ac.resume();playHit(ac,'j'+i,s,0.6)};b.appendChild(e)});
+</script></html>
