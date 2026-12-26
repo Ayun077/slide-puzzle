@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=65" />
   <link rel="stylesheet" href="./theme.css?v=9" />
-  <link rel="stylesheet" href="./comic.css?v=34" />
+  <link rel="stylesheet" href="./comic.css?v=35" />
   <link rel="stylesheet" href="./decor.css?v=6" />
   <link rel="stylesheet" href="./play.css?v=6" />
   <link rel="stylesheet" href="./feedback.css?v=3" />
@@ -411,7 +411,7 @@
         <b class="letter-title">任職書</b>
         <div class="letter-goal"><b>兩週後，勇者總攻擊</b></div>
         <ul>
-          <li><svg><use href="#i-gold"/></svg><div><b>現金</b><span>週五交修城費</span></div></li>
+          <li><svg><use href="#i-gold"/></svg><div><b>現金</b><span>週五交修城費</span><span>花光就開除</span></div></li>
           <li><svg><use href="#i-monster"/></svg><div><b>保戶</b><span>跑光就倒</span></div></li>
           <li><svg><use href="#i-hero"/></svg><div><b>勇者</b><span>滿 10 就輸</span></div></li>
         </ul>
@@ -425,7 +425,7 @@
   </div>
 
   <script src="../shared/claude.js?v=3"></script>
-  <script src="./cards.js?v=15"></script>
+  <script src="./cards.js?v=16"></script>
   <script src="./events.js?v=16"></script>
   <script src="./portraits.js?v=11"></script>
   <script src="./decor.js?v=1"></script>
@@ -436,11 +436,11 @@
   <script src="./friends.js?v=2"></script>
   <script src="./terms.js?v=3"></script>
   <script src="./hooks.js?v=4"></script>
-  <script src="./newcomers.js?v=3"></script>
+  <script src="./newcomers.js?v=4"></script>
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 52, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 53, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved
@@ -450,7 +450,7 @@
     if (lang !== 'zh-Hant') document.write('<script src="./i18n/' + lang + '.js?v=' + V + '"><\/script>');
   })();
   </script>
-  <script src="./game.js?v=111"></script>
+  <script src="./game.js?v=112"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=3"></script>
 </body>

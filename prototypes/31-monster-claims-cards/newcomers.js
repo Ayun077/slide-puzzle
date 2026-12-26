@@ -431,7 +431,7 @@ const RARES = [
   { id: 'rare_beard', cond: 'frauds2', who: 'box', noVerify: true, mood: 'sad', text: '「我是賣道具的。你最近抓太多騙子，我的假鬍子都賣不掉了。」',
     left: { label: '買一副來用', fx: { g: -1, t: -1 }, after: '你戴著假鬍子下班。勇者在路上攔住你，問你有沒有看到你。' },
     right: { label: '請他補繳稅', fx: { g: 2, c: -1 }, after: '他繳完稅，店就關了。有位保戶來窗口哭，說他只剩臉上這一副。' } },
-  { id: 'rare_confess', cond: 'frauds2', who: 'goblin', noVerify: true, mood: 'sad', text: '「我上次騙過你，你沒有發現。我睡不著，拿錢來還。」',
+  { id: 'rare_confess', cond: 'fooled', who: 'goblin', noVerify: true, mood: 'sad', text: '「我上次騙過你，你沒有發現。我睡不著，拿錢來還。」',
     left: { label: '收下', fx: { g: 2, t: 1 }, after: '哥布林當晚睡得很好。勇者聽說這裡騙得過，也想來試試看。' },
     right: { label: '拿去投保吧', fx: { c: 1 }, after: '牠投保了，這次寫真名。名字很長，寫到背面去了。' } },
   { id: 'rare_song', cond: 'clauses3', who: 'tavern', noVerify: true, mood: 'happy', text: '「有人把你的條款編成歌，今晚在我店裡唱。要不要來收錢？」',
