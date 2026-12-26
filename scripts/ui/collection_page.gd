@@ -16,6 +16,9 @@ func _init(menu) -> void:
 
 
 func show() -> void:
+	if load("res://scripts/ui/pixel_ui.gd").on():  # 2026-12-26：滿版的玻璃櫃
+		load("res://scripts/ui/items_scene.gd").new(m).show_case()
+		return
 	var st = SaveData.store
 	st.note_found()
 	m._clear()
