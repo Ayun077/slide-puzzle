@@ -66,5 +66,20 @@ ok(Object.keys(seen).length === 17, `17 種事件都抽到（${Object.keys(seen)
   }
   ok(!swap, '拿天下布武印時不會出現換珠事件'); ok(!twice, '同一局三次事件都不同');
 }
+{ // 店主秘藏珠：字條寫的就是換到的那顆，越高級帳單加越多
+  const pay = {}; let wrong = 0;
+  for (let i = 0; i < 1500; i++) {
+    api.save.gems = 9999; api.save.unlockedMarbles = ['brass']; api.save.equippedMarble = 'brass'; api.startStage(10, 'campaign');
+    const run = api.run; run.wave = 2; run.cash = 90896;
+    api.openParlorEvent(() => {});
+    if (doc.title.textContent !== '店主秘藏珠') continue;
+    const get = doc.get.innerHTML, was = api.currentWaveBill();
+    doc.accept.onclick();
+    if (!get.includes(run.marble.name)) wrong += 1;
+    pay[run.marble.id] = +(api.currentWaveBill() / was).toFixed(2);
+  }
+  const v = ['taichi', 'sakura', 'lucky7', 'shogun'].map(k => pay[k]);
+  ok(!wrong && v.every((x, i) => x > (i ? v[i - 1] : 1)), `換珠越高級越貴，字條寫的就是拿到的：${v.join('／')}`);
+}
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);

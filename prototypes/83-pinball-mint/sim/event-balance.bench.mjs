@@ -14,6 +14,7 @@ rep('if (run.cash < waveBill && !run.week) {','console.Z.RR.push(run.cash / wave
 rep('const ev = valid[Math.floor(Math.random() * valid.length)];','const ev = evs.find(e => e.id === console.Z.FORCE); if (!ev || !ev.can()) { console.Z.NA = true; onDone(); return; }');
 rep("if (!valid.length) { onDone(); return; }",'');
 rep('setTimeout(() => openBranchPick(grown), 120)','0');
+rep('marbleById(anyOf(betterMarbles()))','marbleById(console.Z.SECRET || anyOf(betterMarbles()))'); // 事件寫 mystery_marble:shogun:1.4＝指定換到哪顆、帳單乘多少
 rep('  function openParlorEvent(onDone) {',`  console.Z.__X = { snap: () => console.Z.DC(run), load: s => { run = console.Z.DC(s); }, next: () => openWaveDraft() };\n  function openParlorEvent(onDone) {`);
 console.Z=globalThis;globalThis.RR=[];let share=new Set();
 globalThis.DC=o=>{const m=new Map(),f=x=>{if(x===null||typeof x!=='object'||share.has(x))return x;if(m.has(x))return m.get(x);let r;if(Array.isArray(x)){r=[];m.set(x,r);for(const y of x)r.push(f(y));return r}if(x instanceof Set){r=new Set();m.set(x,r);x.forEach(y=>r.add(f(y)));return r}if(x instanceof Map){r=new Map();m.set(x,r);x.forEach((v,k)=>r.set(f(k),f(v)));return r}
@@ -29,7 +30,7 @@ function shoot(r,p,h){api.launchFromPlunger(p??Math.max(.22,Math.min(1,best+(Mat
 function place(r,h){const by=(a,b)=>(h[b.id]||0)-(h[a.id]||0);
  while(r.pinPulls>0){const p=r.pegs.filter(q=>q.type==='pin'&&!q.pulled).sort(by)[0];if(!p)break;Object.assign(p,{type:'empty',pinSpot:true,r:11});r.pinPulls--}
  for(const k of Object.keys(r.inventory)){if(k==='plank')continue;while(r.inventory[k]>0){const same=r.pegs.filter(p=>p.type===k&&(p.level||1)<3).sort(by)[0],free=r.pegs.filter(p=>p.type==='empty'||p.type==='basic').sort(by)[0];if(same&&(!free||Math.random()<.6))same.level=(same.level||1)+1;else if(free){free.type=k;free.level=1;free.hits=0;free.charge=0}else break;r.inventory[k]--}}}
-const evs=['early_close','shop_cat','bulk_sale','part_melt','mikoshi','apprentice_pin','coin_guess','smith_gamble','spare_part_loan','fever_night','mystery_box','master_tune','tulip_festival','dice_gamble','mystery_marble','blackout_neon','pawn_relic'].filter(e=>!ONLY||ONLY.split(',').includes(e));
+const evs=['early_close','shop_cat','bulk_sale','part_melt','mikoshi','apprentice_pin','coin_guess','smith_gamble','spare_part_loan','fever_night','mystery_box','master_tune','tulip_festival','dice_gamble','mystery_marble','blackout_neon','pawn_relic'].filter(e=>!ONLY||ONLY.split(',').includes(e)).concat(ONLY.split(',').filter(e=>e.includes(':')));
 const start=id=>{api.save.gems=9e6;api.startStage(id,'campaign');share=new Set([api.run.stage,...api.STAGES,...api.MARBLES,api.run.marble].filter(Boolean));return api.run};
 function play(h){let g=0,pw=-1;while(!api.run.gameOver&&g++<400){const r=api.run;if(pw!==r.wave){pw=r.wave;place(r,h)}shoot(r);if(globalThis.HELD)return;if(api.run===r&&!r.balls.length&&r.dropsLeft<=0&&!r.gameOver){api.stepPhysics(1/60);if(globalThis.HELD)return}}}
 const t0=Date.now(),rows=[];
@@ -44,7 +45,7 @@ for(const id of ID.split(',').map(Number)){
   if(!globalThis.HELD)continue;
   const s=X.snap();globalThis.HOLD=null;
   const go=(id2,acc)=>{X.load(s);globalThis.RR=[];globalThis.NA=false;globalThis.HELD=false;
-   if(id2){globalThis.FORCE=id2;let d=0;api.openParlorEvent(()=>{d=1;X.next()});if(globalThis.NA)return null;api.eventDom.accept.onclick();if(!d)api.eventDom.accept.onclick()}else X.next();
+   if(id2){const [ev,sm,sb]=id2.split(':');globalThis.FORCE=ev;globalThis.SECRET=sm||'';if(sb)api.SECRET_BILL[sm]=+sb;let d=0;api.openParlorEvent(()=>{d=1;X.next()});if(globalThis.NA)return null;api.eventDom.accept.onclick();if(!d)api.eventDom.accept.onclick()}else X.next();
    api.run.inDraft=false;play(h);return globalThis.RR.map(x=>+x.toFixed(3))};
   const row={id,w:tgt,W,c0:+(s.cash/s.stage.bills[tgt]).toFixed(3),no:[go(),go(),go(),go()]};for(const e of evs){const r=go(e);if(r)row[e]=r}rows.push(row);if(rows.length%5===1){console.error(rows.length,((Date.now()-t0)/1000).toFixed(1));writeFileSync(OUT,JSON.stringify(rows))}}
 }

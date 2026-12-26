@@ -5927,3 +5927,14 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 /* 手指點得到的範圍（2026-12-25）：看起來一樣大，感應區放大 */
 .story-skip::after { content: ""; position: absolute; inset: -9px -10px; }
 .parlor-vista-nav::after { content: ""; position: absolute; inset: -10px -8px; }
+
+/* 金錠不夠：一張紙兩列，只用虛線隔開 */
+.earn-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 2px; background: none; border: 0; border-bottom: 2px dashed #c9a86a; color: #241912; font: inherit; text-align: left; cursor: pointer; }
+.earn-row:active, .earn-foot button:active { transform: translateY(2px); }
+.earn-row img { flex: none; width: 76px; height: 54px; object-fit: cover; }
+.earn-row span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.earn-row b { font-size: 20px; font-weight: 900; }
+.earn-row small { font-size: 13px; font-weight: 700; color: #6b4a2c; }
+.earn-row em { display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-size: 24px; font-weight: 900; color: #a5332a; }
+.earn-foot { display: flex; justify-content: space-around; padding-top: 6px; }
+.earn-foot button { min-height: 44px; padding: 0 18px; background: none; border: 0; color: #3a2618; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
