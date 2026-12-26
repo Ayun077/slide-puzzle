@@ -3405,14 +3405,14 @@
     const next = STAGE_ENTRY_FEES.findIndex((_, i) => !save.clearedStages.includes(i));
     return STAGE_ENTRY_FEES[next < 0 ? STAGE_ENTRY_FEES.length - 1 : next];
   }
-  // 重打免費的第壹關：給最新一關入場費的一半，缺錢時最多打 2 次就進得去（2026-12-15 使用者定案）。
-  // 不能再高：已經貼近重打後段關卡的淨賺，再高大家只刷第壹關（sim/stage0-farm.test.mjs 會檢查）
+  // 重打免費的第壹關：給最新一關入場費的四分之一，只當保底（2026-12-26 使用者要求從一半調低，讓人有動力回去打別的關）。
+  // 要一直比推薦重打的關少（sim/stage0-farm.test.mjs 會檢查）
   function stage0FarmReward(alreadyCleared) {
-    return alreadyCleared ? Math.max(30, Math.ceil(newestStageFee() / 20) * 10) : STAGES[0].reward;
+    return alreadyCleared ? Math.max(30, Math.ceil(newestStageFee() / 40) * 10) : STAGES[0].reward;
   }
 
   const repeatReward = st => (st.id === 0 ? stage0FarmReward(true) : Math.max(35, Math.round(st.reward * 0.72)));
-  // 缺錢時，除了免費的第壹關再推薦一關重打：付得起門票、淨賺不比第壹關差太多、有把握再過的裡面，期望值最高的
+  // 缺錢時，除了免費的第壹關再推薦一關重打：付得起門票、淨賺至少比第壹關多兩成、有把握再過的裡面，期望值最高的
   // 把握＝上次賺超過帳單多少＋離最新進度多遠（養成變強了）。首領關不推薦：難，而且客人不會來
   function earnStage() {
     const farm = stage0FarmReward(true), n = save.clearedStages.length;
@@ -3420,7 +3420,7 @@
     STAGES.forEach(st => {
       if (st.id === 0 || st.boss || (st.ch || 0) >= CAMPAIGN_CHAPTERS || !save.clearedStages.includes(st.id)) return;
       const fee = stageEntryFee(st), net = repeatReward(st) - fee;
-      if (fee > save.gems || net < farm * 0.6) return;
+      if (fee > save.gems || net < farm * 1.2) return;
       const sure = Math.max(0.3, Math.min(0.9, 0.3 * (save.bestScores[st.id] || 0) / st.bills[st.bills.length - 1] + 0.04 * (n - 1 - st.id)));
       const worth = net * sure - fee * 0.5 * (1 - sure);
       if (worth > top) { best = st; top = worth; }

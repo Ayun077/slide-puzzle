@@ -1,4 +1,4 @@
-// 缺錢時推薦重打的關：付得起、有把握、淨賺不比免費的第壹關差太多、不是首領關（客人才會來）；沒有就只給第壹關
+// 缺錢時推薦重打的關：付得起、有把握、淨賺至少比免費的第壹關多兩成、不是首領關（客人才會來）；沒有就只給第壹關
 // node sim/earn-stage.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -16,10 +16,10 @@ for (let n = 2; n <= 30; n++) {
   if (!st) { shown.push(`${n}關:壹`); continue; }
   const net = api.repeatReward(st) - api.stageEntryFee(st);
   shown.push(`${n}關:第${st.id + 1}關+${net}（壹+${api.stage0FarmReward(true)}）`);
-  if (st.boss || !s.clearedStages.includes(st.id) || api.stageEntryFee(st) > s.gems || net < api.stage0FarmReward(true) * 0.6) wrong += 1;
+  if (st.boss || !s.clearedStages.includes(st.id) || api.stageEntryFee(st) > s.gems || net < api.stage0FarmReward(true) * 1.2) wrong += 1;
 }
 console.log('    ' + shown.join(' '));
-ok(!wrong, '每一種進度推薦的關都付得起、不比第壹關差太多、不是首領');
+ok(!wrong, '每一種進度推薦的關都付得起、比第壹關多兩成、不是首領');
 ok(shown.filter(x => /第/.test(x)).length >= 20, '大多數進度都有第壹關以外的選擇');
 { // 勉強過的關不要排在輕鬆過的前面
   const far = at(20, 9999, 3), near = at(20, 9999, 1);
