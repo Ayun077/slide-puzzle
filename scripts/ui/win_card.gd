@@ -36,7 +36,6 @@ static func hang_medal(pic: Control) -> void:
 				var ch := String(MEDAL[y])[x]
 				if ch != ".":
 					m.draw_rect(Rect2(x * U, y * U, U, U), Color(String(PAL[ch]))))
-	m.z_index = 1
 	pic.add_child(m)
 	m.position = Vector2(pic.custom_minimum_size.x - 2 * U, -2 * U)
 	m.pivot_offset = Vector2(5.5 * U, 0)
