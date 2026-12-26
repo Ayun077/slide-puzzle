@@ -19397,11 +19397,11 @@
     paint(0);
     requestAnimationFrame(step);
   }
-  // 事件動到盤面的零件、袋子、花瓣：字條關掉後先看盤面 1 秒，壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
-  let pegShow = null; // { list: [{ p, was, lv, kind, at }], slots, petals, layers, t, last, end }
+  // 事件動到盤面的零件、袋子、花瓣，或上面的現金、帳單、珠數：字條關掉後先看 1 秒，盤面壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
+  let pegShow = null; // { list: [{ p, was, lv, kind, at }], slots, petals, layers, hud, t, last, end }
   const PEG_SHOW_MS = 1000;
   let slotSeen = []; // 五個袋子上一格畫的樣子
-  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0 });
+  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0, cash: run.cash, bill: currentWaveBill(), balls: run.dropsLeft || 0 });
   const PETAL_SHUT = 0.12, petalAngle = () => 0.55 + (upNow().tulipBoost || 0) * 0.08;
   function drawPetals(c, angle, open, size) {
     [-1, 1].forEach(dir => {
@@ -19440,7 +19440,9 @@
     });
     const open = run.tulipOpen || 0, petals = open > 0 && before.tulip <= 0, layers = !petals && open > before.tulip; // 花瓣本來就開著：倍率不變，只有上面那塊牌子的數字變
     const slots = before.slots.length && (petals || (run.eventSlotBonus || 0) !== before.bonus) ? before.slots : null;
-    if (!(list.length || slots || petals || layers) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
+    const hud = [['cash', cashDrums, run.cash], ['bill', billDrums, currentWaveBill()], ['balls', marbleRack, run.dropsLeft || 0]] // 上面那排：現金、帳單、珠數
+      .map(([id, el, to]) => ({ id, el, from: Math.round(before[id]), to: Math.round(to) })).filter(h => h.from !== h.to);
+    if (!(list.length || slots || petals || layers || hud.length) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
     const melt = list.some(d => d.kind === 'gone');
     list.forEach((d, i) => { if (d.kind === 'up' && melt) d.at = 0.55; if (d.kind === 'new') d.at = 0.36 + i * 0.16; });
     const cover = document.createElement('div'); // 蓋住整個畫面：這一秒按什麼都只是跳過，不會誤射或誤按
@@ -19451,13 +19453,37 @@
       pegShow = null;
       clearTimeout(timer);
       cover.remove();
-      if (run) done();
+      hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = ''; }); h.el.dataset.key = ''; } });
+      if (run) { updatePlayHUD(); done(); }
     };
-    pegShow = { list, slots, petals, layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
+    pegShow = { list, slots, petals, hud, layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
     const watch = () => { if (performance.now() - pegShow.last > 1500) end(); else timer = setTimeout(watch, 500); }; // 畫面停了（切到背景）也要能往下走
     timer = setTimeout(watch, 500);
     cover.addEventListener('click', end);
     document.body.appendChild(cover);
+    hud.forEach(h => { // 變了多少，貼一張小籤在那格下面
+      const d = h.to - h.from, r = h.el.getBoundingClientRect(), tag = document.createElement('b');
+      if (!r.width) return;
+      tag.className = `hud-slip${(h.id === 'bill') === d < 0 ? '' : ' pay'}`;
+      tag.textContent = `${d < 0 ? '−' : '+'}${h.id === 'balls' ? '' : '$'}${Math.abs(d).toLocaleString()}`;
+      tag.style.left = `${r.left + r.width / 2}px`; tag.style.top = `${r.bottom + 4}px`;
+      cover.appendChild(tag);
+      h.el.classList.add('hud-hit');
+    });
+    paintHudShow(0);
+  }
+  function paintHudShow(t) {
+    const f = Math.max(0, Math.min(1, (t - 0.2) / 0.45)), e = 1 - (1 - f) * (1 - f);
+    pegShow.hud.forEach(h => {
+      if (h.id !== 'balls') { renderDrums(h.el, h.from + (h.to - h.from) * e, 4); return; }
+      [...h.el.children].forEach((d, i) => { // 少的珠子掉下去，多的珠子落進來
+        const lo = Math.min(h.from, h.to), hi = Math.max(h.from, h.to);
+        d.style.display = i < hi ? '' : 'none';
+        if (i < lo || i >= hi) return;
+        const on = h.to > h.from ? e : 1 - e;
+        d.style.opacity = on; d.style.transform = `translateY(${(1 - on) * (h.to > h.from ? -14 : 14)}px)`;
+      });
+    });
   }
   function drawPegShow(c) {
     // 照畫出來的影格走，一格最多算 50ms：手機卡一下也不會整段跳掉
@@ -19467,6 +19493,8 @@
     const slotAt = i => pegShow.petals ? 0.42 : 0.2 + i * 0.06, changed = pegShow.slots ? slotSeen.map((n, i) => pegShow.slots[i].total !== n.total) : [];
     if (changed.some((on, i) => on && from < slotAt(i) && t >= slotAt(i)) || (pegShow.layers && from < 0.35 && t >= 0.35)) sfxGearTick();
     if (t >= 1) setTimeout(pegShow.end, 0);
+    paintHudShow(t);
+    if (!(pegShow.list.length || pegShow.slots || pegShow.petals || pegShow.layers)) return; // 盤面沒變就不壓暗
     c.save();
     tracePlayfieldArch(c); c.clip();
     c.fillStyle = `rgba(20, 13, 10, ${0.72 * clamp(t / 0.1)})`;
