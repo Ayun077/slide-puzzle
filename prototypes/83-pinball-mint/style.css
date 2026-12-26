@@ -5153,6 +5153,15 @@ html[data-lang="en"] .mech-drawer .plunger-btn .plunger-lbl { font-size: 12px; }
 #eventModal:not(.result) #eventAcceptBtn { min-height: 68px; }
 #eventModal:not(.result) #eventDeclineBtn { justify-self: center; width: 62%; min-height: 48px; font-size: 17px; }
 @media (max-height: 700px) { #eventModal:not(.result) .event-face { width: 88px; height: 110px; } }
+.peg-show-cover { position: fixed; inset: 0; z-index: 9999; }
+.hud-slip { position: absolute; padding: 1px 9px 2px; background: #a82b24; color: #fff3dc; border: 2px solid #1d1412; font: 900 21px/1.25 'Shippori Mincho B1', 'Noto Serif TC', serif; white-space: nowrap; transform: translateX(-50%) rotate(-2deg); animation: hudSlip .28s ease-out; }
+.hud-slip.pay { background: #2b2320; }
+@keyframes hudSlip { from { transform: translate(-50%, -12px) rotate(-7deg) scale(1.5); opacity: 0; } }
+.mech-drawer .part-key.awaiting { background: #3a2113 !important; border-color: transparent !important; outline: 0 !important; box-shadow: inset 0 4px 0 #2a170c !important; }
+.part-key.awaiting > *, .part-key.awaiting::before, .part-key.awaiting::after { opacity: 0 !important; }
+.part-fly { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; }
+.hud-hit { animation: hudHit .4s ease-out; }
+@keyframes hudHit { 30% { transform: scale(1.22); } }
 /* ---- 續局條（主頁）、本週蓋章（懸賞板）、加倍帳單（關卡列表） ---- */
 .home-bounty.resume b { width: 46px; min-width: 0; padding: 0 6px; font-size: 16px; line-height: 1.25; white-space: normal; background: #24508f; }
 html[data-lang="en"] .home-bounty.resume b { width: 52px; padding: 0 3px; font-size: 12.5px; }
