@@ -21,7 +21,7 @@ function shop({ save = null, nav = 'zh-TW', still = false, search = '' } = {}) {
 }
 
 { const s = shop(); ok(s.shown() && s.T.up() && s.tip.textContent === '點一下開燈', '不用 game.js 就看得到店門口'); s.run(9000); ok(s.shown(), '沒點就一直等'); }
-{ const s = shop(); s.attach(); s.tap(); s.run(1500); ok(s.shown(), '平常：燈還沒亮完不進店'); s.run(900); ok(!s.shown() && s.log.join() === '咚,咚,嘩,進店', '平常：開燈、兩聲、進店一次'); }
+{ const s = shop(); s.attach(); s.tap(); s.run(2900); ok(s.shown(), '平常：燈亮完還留一秒看玩家，不進店'); s.run(600); ok(!s.shown() && s.log.join() === '咚,咚,嘩,進店', '平常：開燈、兩聲、進店一次'); }
 { const s = shop(); s.tap(); s.run(6000); ok(s.shown() && s.tip.textContent === '開門中' && !s.tip.classList.contains('hidden'), '先點：燈亮完停在門口，寫「開門中」'); s.attach(); ok(s.tip.classList.contains('hidden'), '店好了，提示收掉'); s.run(900); ok(!s.shown() && s.log.join() === '進店', '店好了自己進去，不用再點'); }
 { const s = shop(); s.tap(); s.tap(); s.run(300); ok(s.shown(), '先連點兩下：還不能進'); s.attach(); s.run(60); ok(!s.shown() && s.log.join() === '進店', '先連點兩下：店好了馬上進，只進一次'); }
 { const s = shop({ still: true }); s.tap(); s.run(500); s.attach(); s.run(400); ok(!s.shown() && s.log.includes('進店'), '減少動態也進得去'); }
