@@ -239,7 +239,7 @@ html[lang="ko"] .text, html[lang="ko"] .choice, html[lang="ko"] .card-after { wo
 .letter li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; }
 .letter li svg { width: 40px; height: 40px; }
 .letter li b { display: block; font-size: 17px; font-weight: 900; }
-.letter li span { font-size: 15px; line-height: 1.4; }
+.letter li span { display: block; font-size: 15px; line-height: 1.4; }
 .letter-job { margin: 16px 0; padding-top: 12px; border-top: 3px solid #111; font-size: 15px; line-height: 1.6; }
 .letter-job b { display: block; font-size: 17px; }
 .letter .btn { width: 100%; min-height: 58px; font-size: 22px; }
