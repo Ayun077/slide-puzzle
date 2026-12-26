@@ -1949,13 +1949,28 @@ func _draw_one_fly(_fly: Dictionary) -> void:
 			_fly_ctrl.draw_rect(Rect2(r.position + Vector2(r.size.x * 0.14, r.size.y * (0.62 + c * 0.06)), Vector2(r.size.x * 0.72, r.size.y * 0.05)), cols[c])
 
 
+## 托盤上方那一行字：規則只在前 3 關寫（2026-12-26 開發者：「改托盤上方那行小字」；玩過的人早就會了）。
+## 之後只留兩句有用的：快滿了、被隔開了；湊到 2 個看光圈就懂。無限模式規則不同（同色自動排一起），每局寫到第一次消除為止
+func _tray_hint(note: Dictionary, danger: bool) -> String:
+	if danger:
+		return tr("注意！托盤只剩最後 1 格")
+	var kind := String(note.get("kind", ""))
+	if kind == "split":
+		return tr("不同色隔開了，要連著 3 個才會消")
+	var auto := board.buffer_rule == "group"
+	if _tray_known if auto else SaveData.is_cleared("a", GENTLE_LEVELS):
+		return ""
+	if kind == "pair":
+		return tr("再一個同色就能消！")
+	return tr("托盤　·　同色會自動排在一起，湊 3 個就消") if auto else tr("托盤　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else ""
+
+
 func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
 	var cap := board.capacity
 	var danger := board.state == ABoard.State.PLAYING and _shown_buffer.size() >= cap - 1
 	var note := ABoard.tray_note(_shown_buffer, board.buffer_rule) if board.state == ABoard.State.PLAYING and _flash_slots.is_empty() else {}
-	var split: bool = String(note.get("kind", "")) == "split"
-	var hint := tr("注意！托盤只剩最後 1 格") if danger else tr("再一個同色就能消！") if String(note.get("kind", "")) == "pair" else tr("不同色隔開了，要連著 3 個才會消") if split else (tr("托盤　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("托盤　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("托盤")))
+	var hint := _tray_hint(note, danger)
 	var hfont := Ui.font_at(ci, 22)
 	var hfs := Ui.body_fs(22)
 	while hfs > 12 and hfont.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hfs).x > ci.size.x:  # 長語言（西班牙文等）縮字，不超出畫面（2026-12-06）
