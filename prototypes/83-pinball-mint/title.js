@@ -179,6 +179,22 @@
     });
   }
 
+  // 摸了三下：起身小跑，從門縫鑽進店裡
+  function catRun(p, mid, base, y0, { K, P, R }) {
+    const k = Math.min(1, p / 0.72), slip = Math.max(0, (p - 0.72) / 0.28), leg = Math.sin(p * 40) * 7;
+    if (p > 0.55) box(mid - 20, base - 58, 40, 58, P); // 門縫透出來的光
+    c.save();
+    if (slip) { c.beginPath(); c.rect(mid - 80, base - 90, 100, 96); c.clip(); }
+    put(CAT_X + (mid - CAT_X) * k + slip * 76, y0 + (base + 2 - y0) * k, 0, 1.08 - k * 0.2, () => {
+      [[-17, leg], [-10, -leg], [12, -leg], [19, leg]].forEach(([x, d]) => brush([[x, -20], [x + d * 0.5, -9], [x + d, 0]], 7, K, [1, 0.8]));
+      brush([[-24, -30], [-40, -34], [-42, -50], [-37, -62]], 8, K, [1, 0.7]);
+      blob([[-27, -24], [-20, -38], [4, -37], [25, -38], [30, -24], [18, -14], [-16, -14]], K);
+      blob([[20, -40], [20, -52], [22, -65], [22, -65], [30, -57], [38, -57], [46, -64], [46, -64], [47, -48], [42, -35], [27, -34]], K);
+      brush([[24, -35], [32, -31], [40, -34]], 4.5, R); disc(33, -46, 2.6, P); disc(42, -46, 2.4, P);
+    });
+    c.restore();
+  }
+
   const frame = (cx, w, h, lit) => {
     c = cx; const on = (from, len = 0.12) => Math.max(0, Math.min(1, (lit - from) / len));
     const base = h * 0.84, roof = h * 0.3, sy = roof + 26, sh = 88, top = sy + sh + 36, doorW = 124, dx = w / 2 - 62;
@@ -214,7 +230,8 @@
     for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(234,227,208,.8)'; x.beginPath(); x.ellipse(hash(i + 9001) * p.width, hash(i + 9501) * p.height, 0.8 + hash(i + 9801) * 1.6, 0.8 + hash(i + 9901) * 3, hash(i + 77) * 3, 0, 7); x.fill(); }
     return p;
   }
-  function drawTitleShop(cx, w, h, lit, t = 0, push = 0, look = 0) {
+  const CAT_X = 76, catY = h => h * 0.84 + h * 0.16 * 0.45; // 貓坐的地方
+  function drawTitleShop(cx, w, h, lit, t = 0, push = 0, look = 0, pet = { n: 0, hop: 0, go: 0 }) {
     stare = look;
     const f = frame(cx, w, h, lit), { mid, base, roof, sy, sh, sx, sw, top, dx, doorW, door, spark } = f;
     const P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', R2 = '#ec5f55';
@@ -296,7 +313,8 @@
         [-20, 20].forEach(d => { const rx = 23 * Math.sqrt(1 - (d / 33) ** 2); brush([[x - rx, y + d - 1], [x, y + d + 3], [x + rx, y + d - 1]], 2.2, K, [0.7, 0.3], 0.35); }); [-9, 9].forEach(d => [-1, 1].forEach(q => brush([[x + q * 23, y + d], [x + q * 14, y + d + 1.6]], 2, K)));
         ink(ch, x, y + 1, 23, up ? K : P); box(x - 12, y - 38, 24, 8, K); box(x - 12, y + 30, 24, 8, K); brush([[x, y + 37], [x + 1, y + 54]], 4, up ? R : U, [1, 0.3]); }); });
     });
-    grp(53); put(76, base + (h - base) * 0.45, 0, 1.08, () => cat({ look: gaze(t, [[-1, 0.6], [1, 0.4]], 2, 0.2), fur: K, mark: P, white: P, iris: U, ink: K, blush: R2, nose: R, collar: R, bell: P }, t, lit > 0.45));
+    grp(53);
+    if (pet.go) { if (pet.go < 1) catRun(pet.go, mid, base, catY(h), { K, P, R }); } else put(CAT_X, catY(h) - pet.hop, 0, 1.08, () => cat({ look: gaze(t, [[-1, 0.6], [1, 0.4]], 2, 0.2), fur: K, mark: P, white: P, iris: U, ink: K, blush: R2, nose: R, collar: R, bell: P }, t, lit > 0.45 || pet.n > 0));
     const tex = paperTex(w, h); if (tex) c.drawImage(tex, 0, 0, w, h);
     c.restore();
   }
@@ -304,13 +322,26 @@
   let inkReady = false; // 招牌的字型到了才寫字，免得先閃一下系統字
   const born = performance.now(), LIT_MS = 2100, LOOK_MS = 1000, WALK_MS = 300; // 點燈、大家轉頭看玩家、往門口走近（算在看玩家的那一秒裡）；途中再點一下就跳過
   let bw = 0, bh = 0; // 畫面大小只在變動時量：每格都量，會逼瀏覽器把還在載的主頁一直重新排版
+  // 隱藏的「先摸貓」：開燈前點門口的貓，第三下牠就鑽進店裡，那天趴在主頁（game.js 的 eggCat）
+  let petN = 0, petAt = 0;
+  const PET_RUN = 1100;
+  const petLook = () => {
+    const ms = performance.now() - petAt;
+    return { n: petN, hop: petN && ms < 260 ? Math.sin(ms / 260 * Math.PI) * 7 : 0, go: petN < 3 ? 0 : lessMotion() ? 1 : Math.min(1, Math.max(0.001, ms / PET_RUN)) };
+  };
+  const onCat = e => {
+    if (!e || petN >= 3 || !el.getBoundingClientRect) return false;
+    const r = el.getBoundingClientRect(), h = cv.height / 2, k = Math.min(r.width / 390, r.height / h); // 畫布是 object-fit: contain
+    const x = (e.clientX - r.left - (r.width - 390 * k) / 2) / k, y = (e.clientY - r.top - (r.height - h * k) / 2) / k;
+    return Math.abs(x - CAT_X) < 40 && y > catY(h) - 104 && y < catY(h) + 10;
+  };
   const paint = (lit, sec = 0, push = 0, look = 0) => {
     if (!bw) { bw = el.clientWidth; bh = el.clientHeight; }
     const w = 390, h = Math.max(560, w * bh / Math.max(1, bw)), k = 2;
     if (cv.width !== w * k || cv.height !== Math.round(h * k)) { cv.width = w * k; cv.height = Math.round(h * k); }
     const c = cv.getContext('2d');
     c.setTransform(k, 0, 0, k, 0, 0);
-    drawTitleShop(c, w, h, lit, sec, push, look);
+    drawTitleShop(c, w, h, lit, sec, push, look, petLook());
   };
   const hint = () => {
     const s = t0 ? L('開門中', 'もうすぐ開きます', 'Opening', '开门中') : L('點一下開燈', 'タップで灯りをつける', 'Tap to light up', '点一下开灯');
@@ -341,7 +372,7 @@
   };
   window.SHOWA_TITLE = {
     wood: woodTexture, draw: drawTitleShop,
-    up: () => up, lit: () => t0 > 0,
+    up: () => up, lit: () => t0 > 0, cat: () => petN >= 3,
     attach(g) {
       game = g; readyAt = performance.now();
       tip.classList.toggle('hidden', !!t0);
@@ -365,7 +396,8 @@
   if (document.fonts) css.then(() => window.SHOWA_FONTS).then(() => document.fonts.load(canvasFont(900, 45), '昭和遊技場 SHOWA PARLOR')).then(inkOn, inkOn); else inkOn();
   window.addEventListener('resize', resize);
   if (!lessMotion()) raf = requestAnimationFrame(step);
-  el.addEventListener('click', () => {
+  el.addEventListener('click', e => {
+    if (!t0 && onCat(e)) { petN += 1; petAt = performance.now(); if (lessMotion()) paint(0); return; }
     if (t0) { skip = true; leave(); return; } // 亮燈途中再點一下就直接進店
     t0 = performance.now();
     tip.classList.add('hidden');

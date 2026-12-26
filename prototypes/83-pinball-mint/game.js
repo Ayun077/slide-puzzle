@@ -7910,6 +7910,7 @@
           ${claimN && !snap ? `<button id="parlorFarmBtn" class="home-bounty" type="button"><b>${L('懸賞', '懸賞', 'Bounty')}</b><span><i class="pu ingot"></i>+${claimN}</span><em>${L('領取', '受取', 'Claim')}</em></button>` : ''}
         `;
         patronHubMount(hero);
+        parlorTouch(hero);
         const pMarbleCtx = hero.querySelector('#parlorMarbleCv').getContext('2d');
         pMarbleCtx.scale(3, 3);
         drawMarbleShowa(pMarbleCtx, mObj, 24, 24, 19, false);
@@ -12344,7 +12345,7 @@
     if (shop.lit()) unlockAudioOnGesture(); // 這支還沒載好就點了燈：補上那一下
     shop.attach({
       lang: save.settings.lang, thud: sfxWoodThud, jara: sfxChinJara, busy: () => hubStale,
-      leave: close => { openShop(); norenWipe(() => { close(); titleUp = false; next(); }); }
+      leave: close => { openShop(); if (shop.cat && shop.cat()) eggCat(); norenWipe(() => { close(); titleUp = false; next(); }); }
     });
     warmShop(() => !shop.lit());
   }
@@ -14798,6 +14799,7 @@
     }
     let reward = 0;
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
+    const nearMiss = !won && !run.week && (run.mode === 'campaign' || run.mode === 'daily') && run.wave + 1 >= (run.mode === 'daily' ? 4 : run.stage.bills.length) && currentWaveBill() - run.cash < currentWaveBill() * 0.01;
     let firstClear = false, debt = null, guest = null;
     let dailyFirst = false;
     let conquerInfo = null;
@@ -14996,6 +14998,7 @@
     } else {
       seal = L('破產', '破産', 'BUST');
       title = L('差一點！', 'あと少し！', 'So close!');
+      if (nearMiss) { seal = L('差一點', 'あと少し', 'SO CLOSE'); title = L('可惜！', '惜しい！', 'Argh!'); } // 隱藏驚喜：最後一張帳單只差不到 1%
       cap = L('還差', 'あと', 'Short by');
       big = money(shortfall);
       tone = 'lose';
@@ -15008,6 +15011,7 @@
     endModal.classList.add(tone);
     endSeal.textContent = seal;
     endSeal.classList.toggle('long', seal.length > 2);
+    endSeal.classList.toggle('near', nearMiss);
     endTitle.textContent = title;
     endDesc.textContent = note;
     { // 這一區的版畫（向量重畫，放大不糊）；挑戰關等沒有對應的用原本的風景圖
@@ -15254,7 +15258,9 @@
       { id: 'r_itto', zh: '見事', ja: '見事', en: '見事', rank: 3 },
       { id: 'r_meijin', zh: '妙手', ja: '妙手', en: '妙手', rank: 4 },
       { id: 'r_tatsujin', zh: '神技', ja: '神技', en: '神技', rank: 5 },
-      { id: 'r_bancho', zh: '覇道', ja: '覇道', en: '覇道', rank: 6 }
+      { id: 'r_bancho', zh: '覇道', ja: '覇道', en: '覇道', rank: 6 },
+      // 隱藏的「除夜之鐘」（joya = 哪一年），手機自己判斷，見 joyaTick
+      { id: 'joya_26', zh: '除夜', ja: '除夜', en: '除夜', joya: 2026 }
     ],
     // 頭銜：掛在名札前面，大廳、排行榜、對戰名條都會顯示，對手也看得到。帶 rank 的是位階獎勵、帶 ach 的是對戰成就，都買不到
     title: [
@@ -15392,6 +15398,7 @@
     if (it.sealMax != null) return regionSeal(it.sealMax) >= 3;
     if (it.chairs) return !storyFresh('chairs');
     if (it.duel != null) return duelWon(it.duel);
+    if (it.joya) return !!(save.eggs && (save.eggs.joya || []).includes(it.joya));
     return it.price === 0 || save.vsCos.owned.includes(`${cat}:${id}`);
   }
   function vsCos(o) { return (run && run.vs && run.vs.cos && run.vs.cos[o]) || vsCosSanitize(null); }
@@ -17938,6 +17945,7 @@
       if (it.pass && !own && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
       if (it.chairs && !own && !chairsOpen()) return; // 打通主線前不劇透
       if (it.duel != null && !own && !duelOpen(it.duel)) return;
+      if (it.joya && !own) return; // 隱藏驚喜：沒拿到不列出來
       if ((it.sealTri != null || it.sealMax != null) && !own && !featureOn('double')) return;
       if (it.sealMax != null && !own && regionSeal(it.sealMax) < 2) return; // 金色頭銜：快拿到了才列
       if (cat === 'title' && it.region != null && own && regionSeal(it.region) >= 3 && !on) return; // 有金色的就不再列原色
@@ -20278,6 +20286,141 @@
     const ids = patronHere();
     return ids.length ? `<div class="hub-guests">${ids.map(id => `<button type="button" data-guest="${id}" aria-label="${escHtml(patronName(id))}"><canvas width="150" height="180"></canvas>${patronGifted(id) ? '<canvas class="gg" width="72" height="72"></canvas>' : ''}</button>`).join('')}</div><p class="guest-say hidden"></p>` : '';
   }
+  // ---- 隱藏驚喜與「店裡摸得到」（2026-12-26）：不預告、不寫進說明，獎勵不給金錠 ----
+  const eggs = () => (save.eggs && typeof save.eggs === 'object' ? save.eggs : (save.eggs = {}));
+  // 先摸貓：開場把貓摸進店裡，當天趴在風景窗前
+  function eggCat() {
+    eggs().cat = getTodayKey(); persist();
+    const hero = hubContent.querySelector('.parlor-hero-card'); // 主頁可能已經先在背後畫好了
+    if (hero) hubCatMount(hero);
+  }
+  function drawHubCat(cv, awake) {
+    const c = cv.getContext('2d'), K = '#120d10';
+    c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 60, 34);
+    c.fillStyle = K; c.strokeStyle = K; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(6, 33); c.bezierCurveTo(5, 12, 26, 10, 38, 17); c.lineTo(48, 33); c.closePath(); c.fill();
+    c.lineWidth = 5; c.beginPath(); c.moveTo(9, 30); c.quadraticCurveTo(22, 35, 32, 30.5); c.stroke();
+    const y = awake ? 13 : 21;
+    c.beginPath(); c.arc(43, y, 8.5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.moveTo(35, y - 3); c.lineTo(36, y - 12); c.lineTo(42, y - 7); c.lineTo(45, y - 7); c.lineTo(50.5, y - 12); c.lineTo(51, y - 3); c.fill();
+    if (awake) { c.fillRect(38, y, 10, 18); c.fillStyle = '#ffd866'; [40, 47].forEach(x => { c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill(); }); }
+    else { c.strokeStyle = '#8b7f86'; c.lineWidth = 1.1; [40, 47].forEach(x => { c.beginPath(); c.arc(x, y - 0.5, 1.8, 0.2, Math.PI - 0.2); c.stroke(); }); }
+  }
+  function hubCatMount(hero) {
+    const vista = hero.querySelector('#parlorVista');
+    if (!vista || eggs().cat !== getTodayKey() || vista.querySelector('.hub-cat')) return;
+    const cv = document.createElement('canvas');
+    cv.className = 'hub-cat'; cv.width = 180; cv.height = 102;
+    let nap = 0;
+    drawHubCat(cv, false);
+    cv.addEventListener('click', e => { e.stopPropagation(); triggerHaptic(8); drawHubCat(cv, true); clearTimeout(nap); nap = setTimeout(() => drawHubCat(cv, false), 1800); });
+    vista.appendChild(cv);
+  }
+  // 風鈴用夜櫻珠那組玻璃聲（使用者選過的），每一下音高差一點
+  function sfxFurin() {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try { const ac = getAudio(), r = 1.02 + Math.random() * 0.12; playHit(ac, 'm:sakura', MARBLE_HIT.sakura, 0.2 * sfxScale(), 0, r); } catch (_) {}
+  }
+  function drawFurin(cv) {
+    const c = cv.getContext('2d'), K = '#160e0a';
+    c.setTransform(3, 0, 0, 3, 0, 0); c.strokeStyle = K; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(12, 0); c.lineTo(12, 30); c.stroke();
+    c.fillStyle = '#cfe6e4'; c.beginPath(); c.arc(12, 13, 8.5, Math.PI * 0.86, Math.PI * 2.14); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#a82b24'; [[8, 11], [15, 9], [13, 14]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill(); });
+    c.fillStyle = '#f7ebd2'; c.fillRect(8.5, 25, 7, 17); c.strokeRect(8.5, 25, 7, 17);
+    c.fillStyle = '#a82b24'; c.fillRect(8.5, 37, 7, 2.4);
+  }
+  function parlorTouch(hero) {
+    const vista = hero.querySelector('#parlorVista');
+    if (!vista) return;
+    const poke = el => { el.classList.remove('poke'); void el.offsetWidth; el.classList.add('poke'); };
+    const lamps = [...hero.querySelectorAll('.p-lantern')];
+    // 燈籠小又一直在晃，兩端還被窗框切到：點窗子上緣就晃最近的那盞，旁邊的跟著晃（要比「點窗子開地圖」先接到）
+    vista.addEventListener('click', e => {
+      if (e.target.closest('.hub-furin') || e.clientY - vista.getBoundingClientRect().top > 30) return;
+      const gap = lamps.map(l => { const r = l.getBoundingClientRect(); return Math.abs(e.clientX - r.left - r.width / 2); }), i = gap.indexOf(Math.min(...gap));
+      if (!(gap[i] < 22)) return;
+      e.stopImmediatePropagation(); triggerHaptic(8); poke(lamps[i]);
+      [lamps[i - 1], lamps[i + 1]].forEach(n => n && setTimeout(() => poke(n), 110));
+    });
+    const f = document.createElement('canvas');
+    f.className = 'hub-furin'; f.width = 72; f.height = 132;
+    drawFurin(f);
+    f.addEventListener('click', e => { e.stopPropagation(); triggerHaptic(8); poke(f); sfxFurin(); });
+    vista.appendChild(f);
+    hubCatMount(hero);
+  }
+
+  // 挑蔥：麵攤阿伯在店裡時點爺爺的麵碗。八根挑完他說一句，之後端來的就沒有蔥了
+  const NEGI = [[118, 128], [196, 112], [226, 164], [150, 176], [98, 190], [208, 222], [142, 236], [178, 146]];
+  function drawNegiBowl(c, left, t) {
+    const K = '#160e0a', disc = (x, y, r, col, line) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); if (line) { c.lineWidth = line; c.strokeStyle = K; c.stroke(); } };
+    c.clearRect(0, 0, 330, 330);
+    disc(165, 178, 138, '#a82b24', 4); disc(165, 178, 122, '#f7ebd2', 3); disc(165, 178, 110, '#d08a3c', 3);
+    c.save(); c.beginPath(); c.arc(165, 178, 108, 0, Math.PI * 2); c.clip();
+    [[9, '#9a5d22'], [5.5, '#f2d58a']].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(40, 120 + i * 17); c.bezierCurveTo(110, 90 + i * 19, 200, 170 + i * 13, 300, 118 + i * 17); c.stroke(); } });
+    c.fillStyle = '#1f2b22'; c.strokeStyle = K; c.lineWidth = 2.5; c.fillRect(212, 74, 46, 62); c.strokeRect(212, 74, 46, 62);
+    c.restore();
+    disc(112, 158, 30, '#c98058', 2.5); disc(112, 158, 17, '#e3ae86');
+    disc(178, 202, 27, '#fffaf0', 2.5); disc(178, 202, 14, '#eda03a');
+    disc(172, 96, 20, '#fffaf0', 2.5); c.strokeStyle = '#d8647a'; c.lineWidth = 4; c.beginPath(); for (let a = 0; a < 9; a += 0.3) c.lineTo(172 + Math.cos(a) * a * 1.35, 96 + Math.sin(a) * a * 1.35); c.stroke();
+    disc(290, 42, 34, '#24435a', 3); disc(290, 42, 25, '#dfe8e4', 2); // 放蔥的小盤
+    left.forEach((at, i) => {
+      const [x0, y0] = NEGI[i], p = at ? Math.min(1, (t - at) / 380) : 0, a = i * 2.4, q = 1 - (1 - p) ** 2;
+      const x = x0 + (290 + Math.cos(a) * 13 - x0) * q, y = y0 + (42 + Math.sin(a) * 13 - y0) * q - Math.sin(p * Math.PI) * 26, r = 11 - q * 3.5;
+      disc(x, y, r, '#4f8f3a', 2.2); disc(x, y, r * 0.62, '#cfe39a'); disc(x, y, r * 0.3, '#4f8f3a');
+    });
+  }
+  function openNegi() {
+    if (document.getElementById('negiModal')) return;
+    const el = document.createElement('div');
+    el.id = 'negiModal'; el.className = 'modal show-modal';
+    el.innerHTML = `<div class="show-tray fit"><canvas class="negi-bowl" width="990" height="990" role="img" aria-label="${escHtml(L(...PATRONS.noodle.gift))}"></canvas><p class="guest-say negi-say hidden"></p><div class="show-actions"><button class="show-btn ghost" type="button" data-esc>${L('返回', '戻る', 'Back')}</button></div></div>`;
+    vsModal.parentNode.appendChild(el);
+    const cv = el.querySelector('canvas'), c = cv.getContext('2d'), say = el.querySelector('.negi-say');
+    const left = eggs().negi ? [] : NEGI.map(() => 0);
+    let raf = 0;
+    const draw = () => { raf = 0; const t = performance.now(); c.setTransform(3, 0, 0, 3, 0, 0); drawNegiBowl(c, left, t); if (left.some(at => at && t - at < 400)) raf = requestAnimationFrame(draw); };
+    const close = () => { cancelAnimationFrame(raf); el.remove(); sfxWoodThud(); };
+    el.querySelector('[data-esc]').addEventListener('click', close);
+    el.addEventListener('click', e => { if (e.target === el) close(); });
+    cv.addEventListener('click', e => {
+      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * 330 / r.width, y = (e.clientY - r.top) * 330 / r.height;
+      let hit = -1, best = 26;
+      left.forEach((at, i) => { const d = Math.hypot(NEGI[i][0] - x, NEGI[i][1] - y); if (!at && d < best) { best = d; hit = i; } });
+      if (hit < 0) return;
+      left[hit] = performance.now(); triggerHaptic(8); sfxMarbleKnock('amber');
+      if (!raf) raf = requestAnimationFrame(draw);
+      if (left.some(at => !at)) return;
+      eggs().negi = 1; persist();
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        say.innerHTML = `<b>${escHtml(patronName('noodle'))}</b>${escHtml(L('「你也不吃蔥？跟你爺爺一模一樣！」', '「お前もネギが苦手か？爺さんにそっくりだ！」', '"No scallions for you either? Just like your grandpa!"'))}`;
+        say.classList.remove('hidden'); say.classList.add('pop');
+      }, 520);
+    });
+    draw();
+  }
+
+  // 除夜之鐘：12/31 當天單機累計撞零件 108 下，鐘響、送當年的「除夜」落款。每年要在 VS_COS.seal 補一款 joya 才會開
+  const JOYA_N = 108;
+  const BELL_JOYA = { modes: [[112, 5.2, 1], [113.1, 4.6, 0.7], [226, 3.4, 0.6], [301, 2.5, 0.42], [452, 1.5, 0.28], [688, 0.8, 0.18], [1015, 0.4, 0.1]], hits: [[0, 1]], soft: 0.7, wood: 0.12, grit: 0.3 };
+  function joyaTick() {
+    if (!run || run.vs) return;
+    const d = new Date();
+    if (d.getMonth() !== 11 || d.getDate() !== 31) return;
+    const y = d.getFullYear(), e = eggs(), it = VS_COS.seal.find(x => x.joya === y);
+    if (!it || (e.joya || []).includes(y)) return;
+    if (!e.bell || e.bell.y !== y) e.bell = { y, n: 0 };
+    e.bell.n += 1;
+    if (e.bell.n < JOYA_N) return;
+    e.joya = (e.joya || []).concat(y); delete e.bell;
+    persist();
+    if (save.settings.sfx && sfxScale() > 0) { try { playHit(getAudio(), 'joya', BELL_JOYA, 0.6 * sfxScale()); } catch (_) {} }
+    triggerHaptic([60, 80, 120]);
+    walletToast(L(`落款「${it.zh}」到手`, `落款「${it.ja}」を獲得`, `New seal: ${it.en}`));
+  }
+
   function patronHubMount(hero) {
     const say = hero.querySelector('.guest-say');
     if (!say) return;
@@ -20303,7 +20446,12 @@
       const id = b.dataset.guest, gg = b.querySelector('.gg');
       if (window.drawStoryGuest) window.drawStoryGuest(b.querySelector('canvas'), PATRONS[id].face);
       if (gg) gg.getContext('2d').drawImage(silCanvas(PATRON_GIFT_SIL[id], '#f0d078', 0, `pg_${id}`), 4, 4, 64, 64);
-      b.addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); talk(id); });
+      b.addEventListener('click', e => {
+        e.stopPropagation(); sfxWoodThud();
+        const r = gg && id === 'noodle' ? b.getBoundingClientRect() : null; // 點到右下角的麵碗：端近一點看
+        if (r && e.clientX > r.left + r.width * 0.42 && e.clientY > r.top + r.height * 0.52) { openNegi(); return; }
+        talk(id);
+      });
     });
     if (hubGreet) { // 剛打完一局回到店裡：有一位主動搭話
       hubGreet = false;
@@ -20436,6 +20584,7 @@
         if ((b.pegCd[p.id] || 0) <= 0 && hitCount < maxHits) {
           b.pegCd[p.id] = 0.18;
           b.pegHits[p.id] = hitCount + 1;
+          joyaTick();
           if (run.vsReview) vsReviewHit(b, p);
 
           p.flash = 10;
@@ -24445,7 +24594,7 @@
   });
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
-      loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
+      eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
