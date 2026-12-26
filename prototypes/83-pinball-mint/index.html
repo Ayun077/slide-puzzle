@@ -5,6 +5,8 @@
   <script src="./report.js?v=1" data-game="showa"></script>
   <script src="./save-guard.js?v=1" data-game="showa"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- 店門口的字用這個檔；重建字型後網址會變，要跟 fonts.css 一致（sim/title.test.mjs 會查） -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="./fonts/shippori-800-core.woff2?v=b22d93ce" />
   <title>昭和遊技場 — 昭和レトロ彈珠台</title>
   <!-- 字型在 fonts/（tools/build_showa_fonts.py 裁的）；簡中、日文、英文，不能擋第一個畫面。CrazyGames 的程式只在它的網站上才載（別處測試加 ?cg=1） -->
   <script>
@@ -32,11 +34,25 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="./fonts.css?v=2" />
-  <link rel="stylesheet" href="./style.css?v=215" />
-  <link rel="stylesheet" href="./feedback.css?v=2" />
+  <style>
+    /* 店門口的樣式寫在這裡，不必等 style.css */
+    .title-screen { position: fixed; inset: 0; z-index: 980; display: flex; justify-content: center; width: 100%; padding: 0; background: #17110d; border: 0; border-radius: 0; cursor: pointer; }
+    .title-screen.hidden { display: none; }
+    .title-screen canvas { width: 100%; height: 100%; object-fit: contain; }
+    .title-tip { position: absolute; left: 0; right: 0; bottom: calc(5% + env(safe-area-inset-bottom, 0px)); text-align: center; font-family: var(--font-display, "Shippori Mincho B1", "Noto Serif TC", serif); font-size: 21px; font-weight: 900; color: #f7ebd2; animation: titleTip 1.6s ease-in-out infinite; }
+    .title-tip.hidden { display: none; }
+    @keyframes titleTip { 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .title-tip { animation: none; } }
+  </style>
 </head>
 <body>
+  <!-- 開場：打烊的店門口 -->
+  <button id="titleScreen" class="title-screen hidden" type="button"><canvas id="titleCv"></canvas><span id="titleTip" class="title-tip"></span></button>
+  <script src="./title.js?v=1"></script>
+  <!-- 樣式特意接在店門口後面：放回 <head> 會擋住第一個畫面 -->
+  <link rel="stylesheet" href="./fonts.css?v=2" onload="window.showaFontsCss && showaFontsCss()" />
+  <link rel="stylesheet" href="./style.css?v=215" />
+  <link rel="stylesheet" href="./feedback.css?v=2" />
   <div class="parlor-stage">
     <aside id="sidePanelLeft" class="side-panel"></aside>
     <div class="parlor-bg">
@@ -561,15 +577,13 @@
     </div>
   </div>
 
-  <!-- 開場：打烊的店門口 -->
-  <button id="titleScreen" class="title-screen hidden" type="button"><canvas id="titleCv"></canvas><span id="titleTip" class="title-tip"></span></button>
   <!-- 暖簾轉場 -->
   <div id="norenWipe" class="noren-wipe hidden" aria-hidden="true"><div class="nw-half l"><i></i><i></i><b>昭</b></div><div class="nw-half r"><i></i><i></i><b>和</b></div><div class="nw-rod"></div></div>
 
   <script src="./net-config.js?v=3"></script>
-  <script src="./portraits.js?v=7"></script>
-  <script src="./story-art.js?v=9"></script>
-  <script src="./game.js?v=349"></script>
+  <script fetchpriority="low" src="./portraits.js?v=7"></script>
+  <script fetchpriority="low" src="./story-art.js?v=9"></script>
+  <script fetchpriority="low" src="./game.js?v=349"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=2"></script>
 </body>
