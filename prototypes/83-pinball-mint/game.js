@@ -1,4 +1,12 @@
 (() => {
+  // 主頁先藏著（shut，見 title.js）：字型到了、要畫主頁時才放出來。字型沒到就排版，瀏覽器會先翻系統字型，等於排兩次
+  const openShop = () => { if (!globalThis.__SHOWA_HEADLESS) document.documentElement.classList.remove('shut'); };
+  const shopFonts = globalThis.__SHOWA_HEADLESS || !document.fonts || !document.fonts.load ? Promise.resolve() : Promise.race([
+    Promise.all(['700 16px "Shippori Mincho B1"', '800 16px "Shippori Mincho B1"', '900 16px "Noto Serif TC"'].map(f => document.fonts.load(f, '·'))).catch(() => {}),
+    new Promise(ok => setTimeout(ok, 1500))
+  ]);
+  // 千分位自己加：瀏覽器第一次叫 toLocaleString 要載入整套地區資料，慢手機會停很久
+  const comma = n => (Number.isInteger(n) ? String(n).replace(/\B(?=(\d{3})+$)/g, ',') : Number(n).toLocaleString('en-US'));
   const hubView = document.getElementById('hubView');
   const hubBackdropCv = document.getElementById('hubBackdropCv');
   const gameView = document.getElementById('gameView');
@@ -1213,17 +1221,17 @@
     const met = PATRON_IDS.filter(id => patronSt(id).n > 0), pool = (met.length > 1 ? met : PATRON_IDS).filter(id => id !== g.prev);
     return pool[Math.floor(Math.random() * pool.length)];
   }
-  // 強度跟著主線進度走
+  // 強度跟著主線進度走。要讓客人常贏才有挑戰感（2026-12-26 使用者）：珠和魂跟玩家這一場一樣，另外多帶自己那派的零件
   function guestLevel(id, cleared = (save.clearedStages || []).length) {
     const k = Math.max(0, Math.min(1, (cleared - 6) / 24)), mix = (a, b) => a + (b - a) * k;
-    return { hidden: true, zh: PATRONS[id].zh, ja: PATRONS[id].ja, en: PATRONS[id].en, smart: mix(0.3, 1), think: [55, 120], gap: [110, 220], syn: 0.5,
-      upgrade: mix(0.5, 2.5), skip: mix(0.2, 0), aimErr: mix(0.2, 0.06), val: { [GUESTS[id].sig]: 14 } };
+    return { hidden: true, zh: PATRONS[id].zh, ja: PATRONS[id].ja, en: PATRONS[id].en, smart: Math.min(1, mix(0.7, 1.4)), think: [55, 120], gap: [110, 220], syn: 1,
+      upgrade: mix(1.2, 3.2), skip: 0, aimErr: mix(0.14, 0.022), parts: Math.round(mix(2, 3)), val: { [GUESTS[id].sig]: 14 } };
   }
   function startGuest(id, stageId) {
     const mine = vsMyLoadout();
     VS_BOT_LEVELS.guest = guestLevel(id);
-    vsNextGuest = { id, prize: guestPrize() };
-    try { startVersus(stageId, null, 'guest', [mine, mine.slice()], [vsMySouls(), {}]); } finally { vsNextGuest = null; }
+    vsNextGuest = { id, prize: guestPrize(), parts: VS_BOT_LEVELS.guest.parts };
+    try { startVersus(stageId, null, 'guest', [mine, mine.slice()], [vsMySouls(), vsMySouls()]); } finally { vsNextGuest = null; }
   }
   function guestOver(champ) {
     const g = run.vs.guest, st = guestSt();
@@ -7850,7 +7858,7 @@
             ${regArtInfo ? `<div class="shelf-item tappable" role="button" tabindex="0" id="parlorKsItem">
               <canvas id="parlorKsCv" width="144" height="144"></canvas>
               <strong>${T(regArtInfo.piece, 'name')}</strong>
-              ${regArtOwned ? '' : `<em>$${regArtInfo.piece.minScore.toLocaleString()}</em>`}
+              ${regArtOwned ? '' : `<em>$${comma(regArtInfo.piece.minScore)}</em>`}
             </div>` : ''}
             <button id="parlorRegionBtn" class="shelf-item tappable" type="button">
               ${uiIcon('stages')}
@@ -7858,7 +7866,7 @@
             </button>
           </div>
           ${homeKitHtml()}
-          ${snap ? `<button id="parlorResumeBtn" class="home-bounty resume" type="button"><b>${L('打到一半', '途中', 'Paused')}</b><span>${escHtml(snapName)}<small>${L(`第 ${snapRun.wave + 1} 波`, `${snapRun.wave + 1}波目`, `Wave ${snapRun.wave + 1}`)} $${Math.floor(snapRun.cash).toLocaleString()}</small></span><em>${L('接著打', '続きから', 'Resume')}</em></button>` : ''}
+          ${snap ? `<button id="parlorResumeBtn" class="home-bounty resume" type="button"><b>${L('打到一半', '途中', 'Paused')}</b><span>${escHtml(snapName)}<small>${L(`第 ${snapRun.wave + 1} 波`, `${snapRun.wave + 1}波目`, `Wave ${snapRun.wave + 1}`)} $${comma(Math.floor(snapRun.cash))}</small></span><em>${L('接著打', '続きから', 'Resume')}</em></button>` : ''}
           <div class="home-ticket-wrap">
             <button id="parlorPlayBtn" class="home-ticket${canAffordNext ? '' : ' low-gems'}" type="button">
               ${canAffordNext ? `<i class="ticket-no">${ticketNo}</i>` : ''}
@@ -8159,7 +8167,7 @@
                 ${bi ? `<dt>${T(bi, 'tag')}</dt><dd>${T(bi, 'desc')}</dd>` : ''}
                 <dt>${L('帳單', '請求', 'Bills')}</dt><dd>${st.bills.map(b => `$${b}`).join(' → ')}</dd>
                 <dt>${L('獎金', '賞金', 'Reward')}</dt><dd><i class="pu ingot"></i>${cleared ? repeatEst : st.reward}</dd>
-                ${artDrop ? `<dt>${L('名物', '名物', 'Keepsake')}</dt><dd>${T(artDrop.piece, 'name')} ${hasArt ? '✓' : `$${artDrop.piece.minScore.toLocaleString('en-US')}`}</dd>` : ''}
+                ${artDrop ? `<dt>${L('名物', '名物', 'Keepsake')}</dt><dd>${T(artDrop.piece, 'name')} ${hasArt ? '✓' : `$${comma(artDrop.piece.minScore)}`}</dd>` : ''}
               </dl>
           `;
           drawStageMiniSchematic(card.querySelector('.mini-board-cv'), st, tObj);
@@ -8283,7 +8291,7 @@
       const owned = save.artifacts || [];
       const pieces = ARTIFACT_SETS.flatMap(x => x.pieces).sort((a, b) => a.stageId - b.stageId);
       const stageNo = p => L(`第 ${p.stageId + 1} 關`, `第${p.stageId + 1}台`, `Stage ${p.stageId + 1}`);
-      const money = p => `$${p.minScore.toLocaleString('en-US')}`;
+      const money = p => `$${comma(p.minScore)}`;
       const goPiece = p => { const st = STAGES[p.stageId]; activeTab = 'stages'; activeChapter = st.ch || 0; hubStageView = 'region'; sfxWoodThud(); renderHub(); };
       const paintPiece = (cv, p) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawKeepsakeIcon(c, p.id, cv.width / 2, cv.height / 2, cv.width * 0.42, true); cv.classList.toggle('shade', !owned.includes(p.id)); };
       const nextP = pieces.find(p => !owned.includes(p.id));
@@ -8371,7 +8379,7 @@
         if (done && !claimed) { slip.type = 'button'; slip.addEventListener('click', () => claimQuest(q)); }
         slip.className = `bounty-slip ${q === big ? 'big ' : ''}${claimed ? 'claimed' : done ? 'ready' : ''}`;
         slip.title = L(...q.tip);
-        const goal = q.target >= 1000 ? `$${cur.toLocaleString('en-US')} / $${q.target.toLocaleString('en-US')}` : `${cur} / ${q.target}`;
+        const goal = q.target >= 1000 ? `$${comma(cur)} / $${comma(q.target)}` : `${cur} / ${q.target}`;
         slip.innerHTML = `<span class="bounty-art"></span><span class="bounty-text"><strong>${escHtml(L(...q.what))}</strong><b>${done && !claimed ? L('點一下領', 'タップで受取', 'Tap to claim') : goal}</b>
           <em><canvas width="96" height="66"></canvas>+${q.reward}</em></span>${claimed ? `<span class="bounty-stamp">${L('領訖', '受取済', 'PAID')}</span>` : ''}`;
         const art = document.createElement('canvas');
@@ -8422,14 +8430,14 @@
           const n = achClaimAll();
           if (!n) return;
           persist(); sfxChinJara(); renderHub();
-          walletToast(L(`成就 +${n.toLocaleString()} 錠`, `実績 +${n.toLocaleString()} 金塊`, `Achievements +${n.toLocaleString()} ingots`));
+          walletToast(L(`成就 +${comma(n)} 錠`, `実績 +${comma(n)} 金塊`, `Achievements +${comma(n)} ingots`));
         });
         achHead.appendChild(all);
       }
       hubContent.appendChild(achHead);
       const achIcon = c => (c.glyph ? `<span>${c.glyph}</span>` : uiIcon(c.icon));
       setWall();
-      const achName = (c, n) => L(...c.t(c.money ? n : n.toLocaleString('en-US')));
+      const achName = (c, n) => L(...c.t(c.money ? n : comma(n)));
       const achBar = (c, s) => `<span class="ach-bar"><u style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></u><i>${c.money ? '$' : ''}${achNum(Math.min(s.cur, s.goal))} / ${achNum(s.goal)}</i></span>`;
       const achTake = c => { if (achClaim(c)) { persist(); sfxChinJara(); renderHub(); } };
       const states = ACH_CHAINS.map(c => ({ c, s: achState(c) }));
@@ -9842,7 +9850,7 @@
     if (!box) return;
     box.classList.toggle('hidden', !walletOn());
     const v = document.getElementById('hubKoban');
-    if (v) v.textContent = walletState().gold.toLocaleString();
+    if (v) v.textContent = comma(walletState().gold);
   }
   function goldUnit() { return walletOn() ? L('御用金', '御用金', 'Koban') : L('金錠', '金塊', 'Ingots'); }
   // 伺服器的狀態蓋回存檔
@@ -11647,7 +11655,7 @@
     split: [['珠子變多', '玉を増やす', 'More balls'], ['分出來的珠子，撞別的風車就加錢', '分かれた玉が別の風車に当たると増える', 'Split balls gain on other pinwheels'], ['每顆分珠', '分かれた玉', 'Split ball']],
     mult: [['倍率疊高', '倍率を重ねる', 'Stack multipliers'], ['同一顆珠撞越多面，倍率越高', '同じ玉が当たるほど倍率アップ', 'One ball, more drums, more multiplier'], ['一珠全撞', '1玉で全部', 'Hit all']],
     saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['先存著，珠子進正中央就全領', '貯めて、中央に入れば全額受取', 'A center ball pays out the bank'], ['每下存', '1回の貯金', 'Per hit']],
-    lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['撞一盞，全部一起變亮', '1つ当てると全部明るくなる', 'Hit one, all heat up'], ['每下共加', '1回の合計', 'Per hit']],
+    lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['一撞全部變亮，珠子也更值錢', '1つで全部明るく、玉の価値も上がる', 'Hit one, all heat up; the ball gains value'], ['每下共加', '1回の合計', 'Per hit']],
     omikuji: [['拚大吉', '大吉ねらい', 'Chase great luck'], ['裝 2 支就抽不到凶', '2本で凶が消える', 'Two remove bad luck'], ['大吉機率', '大吉の確率', 'Great luck']],
     gong: [['全場加值', '全玉を強く', 'Boost every ball'], ['敲響一次，場上每顆珠都加錢', '鳴らすと場の全玉が増額', 'One ring boosts every ball'], ['每次敲響', '1回鳴らすと', 'Per ring']]
   };
@@ -11923,14 +11931,16 @@
   const canCloseEarly = () => !!(run && run.mode === 'campaign' && !run.vs && !run.week && !run.gameOver && !run.coachStep && run.inDraft && run.wave < run.stage.bills.length && run.cash >= finalBill());
   function closeEarly() {
     if (!canCloseEarly()) return false;
-    const skip = run.stage.bills.length - run.wave; // 沒打的波也付清了，任務照算
-    save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + skip;
-    save.stats.waves = (save.stats.waves || 0) + skip;
-    run.wave = run.stage.bills.length;
     run.inDraft = false;
     run.offer = null;
     draftModal.classList.add('hidden');
-    finishRun(true);
+    playClearShow(boardLooks(), [], () => {
+      const skip = run.stage.bills.length - run.wave; // 沒打的波也付清了，任務照算
+      save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + skip;
+      save.stats.waves = (save.stats.waves || 0) + skip;
+      run.wave = run.stage.bills.length;
+      finishRun(true);
+    });
     return true;
   }
   function currentWaveBill() {
@@ -11976,6 +11986,7 @@
   function runForget() { try { localStorage.removeItem(RUN_KEY); } catch (_) {} }
   function runKeep() {
     if (!run || run.vs || run.mode === 'versus' || run.gameOver || run.coachStep || run.balls.length) return;
+    if (pegShow && pegShow.final) return; // 過關演到一半：生息已經給了但還沒進波，存下來重開會再領一次
     try {
       const keep = {};
       Object.keys(run).forEach(k => { if (!RUN_SKIP.has(k)) keep[k] = run[k]; });
@@ -12292,27 +12303,34 @@
   // 店門口的畫面與點擊在 title.js（比這支早載入，先畫出來）；這裡只負責接手：音效、拉暖簾、背後先畫主頁
   function openTitle(next) {
     const shop = window.SHOWA_TITLE;
-    if (globalThis.__SHOWA_HEADLESS || !shop || !shop.up()) { next(); return; }
+    if (globalThis.__SHOWA_HEADLESS || !shop || !shop.up()) { openShop(); next(); return; }
     titleUp = true;
     if (shop.lit()) unlockAudioOnGesture(); // 這支還沒載好就點了燈：補上那一下
     shop.attach({
-      lang: save.settings.lang, thud: sfxWoodThud, jara: sfxChinJara,
-      leave: close => norenWipe(() => { close(); titleUp = false; next(); })
+      lang: save.settings.lang, thud: sfxWoodThud, jara: sfxChinJara, busy: () => hubStale,
+      leave: close => { openShop(); norenWipe(() => { close(); titleUp = false; next(); }); }
     });
     warmShop(() => !shop.lit());
   }
 
-  // 趁玩家還在店門口、還沒點燈：先一點一點轉好圖示，再把主頁畫好。點得比這快，就留到暖簾後面才畫
+  // 趁玩家還在店門口、還沒點燈：先轉好主頁要用的圖示、畫好主頁，再補其餘圖示。點得比這快，就留到暖簾後面才畫
+  const HUB_ICONS = ['shout', 'record', 'help', 'gear', 'stages', 'codex', 'story', 'shop', 'rank', 'home', 'retry', 'cash', 'goal', 'balls', 'launch', 'dice', 'account', 'lock', 'versus', 'challenge'];
   let hubStale = true, hubEarly = false; // hubStale：主頁還沒畫，或畫好之後資料又變了
   function warmShop(idle) {
-    const ids = Object.keys(UI_ICONS).filter(id => !(id in uiIconUrl) && !/^art_|_[ab]$/.test(id));
+    const rest = Object.keys(UI_ICONS).filter(id => !(id in uiIconUrl) && !/^art_|_[ab]$/.test(id));
+    let ids = rest.filter(id => HUB_ICONS.includes(id)), plate = false, inked = false;
     const soon = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 16 }) : fn => setTimeout(fn, 16);
     const one = () => {
       if (!titleUp) return;
       if (ids.length) { const t = performance.now(); while (ids.length && performance.now() - t < 10) uiIcon(ids.shift()); soon(one); return; }
+      if (!plate) { plate = true; vsCosEnsure(); plateArt(plateMine().cos.plate, true); soon(one); return; }
+      if (!hubStale) { (1234).toLocaleString('en-US'); return; } // 地區資料趁現在載，免得打珠時卡一下
+      if (!inked) { shopFonts.then(() => { inked = true; soon(one); }); return; }
       if (!idle()) return;
+      openShop();
       hubEarly = true;
       try { hubStale = false; renderHub(); } finally { hubEarly = false; }
+      ids = rest.filter(id => !(id in uiIconUrl)); soon(one);
     };
     if (document.readyState === 'complete') soon(one); else window.addEventListener('load', () => soon(one), { once: true });
   }
@@ -15781,7 +15799,7 @@
   function initVersusState() {
     const starter = o => {
       const inv = { ...Object.fromEntries(Object.keys(PARTS).map(k => [k, 0])), split: 1, gold: 1 };
-      if (vsNextGuest && o === 1) { inv.gold = 0; inv[GUESTS[vsNextGuest.id].sig] += 1; }
+      if (vsNextGuest && o === 1) { inv.gold = 0; inv[GUESTS[vsNextGuest.id].sig] += vsNextGuest.parts; }
       vsCharmList(vsNextCharms, o).forEach(c => { if (GIFT_PART_BASE[c.id]) inv[c.id] = 1; }); // 回饋限定零件：開局各 1 個
       return inv;
     };
@@ -16225,6 +16243,7 @@
     if (bot.shadow) return marbleById(bot.shadow.mar) ? bot.shadow.mar : MARBLES[0].id;
     if (bot.level === 'president') return 'goyo'; // 累積儲值最高一階的御用葵紋珠（2026-12-17 使用者指定）
     if (VS_BOT_LEVELS[bot.level].mar) return VS_BOT_LEVELS[bot.level].mar;
+    if (bot.level === 'guest' && bot.side === 1 && marbleById(run.vs.mar[0])) return run.vs.mar[0]; // 客人跟你用同一顆
     const pool = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
     const list = pool.length ? pool : [MARBLES[0]];
     return list[Math.floor(bot.rng() * list.length)].id;
@@ -17427,7 +17446,7 @@
     if (plateArtUrl[key]) return plateArtUrl[key];
     const W = 320, H = mini ? 52 : 172, cv = document.createElement('canvas');
     cv.width = W * 2; cv.height = H * 2;
-    const c = cv.getContext('2d'), TAU = Math.PI * 2;
+    const c = cv.getContext('2d', { willReadFrequently: true }), TAU = Math.PI * 2; // 要轉成圖檔，見 uiIcon
     c.scale(2, 2); c.lineJoin = 'round'; c.lineCap = 'round';
     const bx = mini ? 27 : 64, by = H / 2, u = mini ? 0.5 : 1; // 珠座中心；小版的花樣縮一半
     const rnd = (n => () => { n = (n * 16807) % 2147483647; return n / 2147483647; })(4711);
@@ -19205,25 +19224,34 @@
 
 
   const kobanPouchRate = lv => [0, 0.15, 0.25, 0.35][lv] || 0;
+  // 過關：這一波的錢貼完，帳單滾到 0，蓋上「完納」再進結算。本週名台沒有付清這回事，只貼錢
+  function playClearShow(before, notes, done) {
+    if (!run.week) notes.push({ label: L('完納', '完納', 'PAID'), d: -currentWaveBill(), bill: true, seal: true });
+    notes.final = true;
+    if (notes.length) playPegShow(before, done, false, notes); else done();
+  }
   function checkWaveAdvance() {
     if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
     if (run.vs) { versusRoundEnd(); return; }
     const waveBill = currentWaveBill();
     patronSettle(false); // 還沒做到的就算沒成（已經成功的不受影響）
     if (run.cash < waveBill && !run.week) { // 本週名台不會破產，五波打完比總營收
-      finishRun(false);
+      const short = [{ label: L('還差', 'あと', 'SHORT'), d: -Math.max(1, Math.round(waveBill - run.cash)), bust: true }];
+      playPegShow(boardLooks(), () => finishRun(false), false, short); // 先看到錢全付了還差多少，再進結算
       return;
     }
 
-    patronWaveEnd();
+    const cashWas = run.cash, notes = []; // 過波多了、少了哪幾筆：演的時候一張一張貼
+    const note = (label, d, color) => { if (d) notes.push({ label, d, color }); };
+    const earn = (label, amt, color) => { const had = run.cash; addRunCash(amt, BILL_CASH); note(label, run.cash - had, color); };
+    note(L('賭輸', '賭け負け', 'LOST BET'), -patronWaveEnd(), '#5c3419');
 
     // Overkill bonus carryover for clearing well above the bill
     const surplus = run.cash - waveBill;
     if (surplus > 0 && !run.week && run.wave + 1 < (run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length))) {
       const overkillBonus = Math.min(Math.round(waveBill * 0.35), Math.round(surplus * 0.15));
       if (overkillBonus >= 10) {
-        addRunCash(overkillBonus, BILL_CASH);
-        addPopup(CHUTE_X / 2, 132, `${L('超額紅利','超過ボーナス','OVERKILL')} +$${overkillBonus}`, '#d48d1d');
+        earn(L('超額紅利','超過ボーナス','OVERKILL'), overkillBonus, '#d48d1d');
       }
     }
 
@@ -19235,27 +19263,28 @@
       // 無盡的帳單每波只漲五成多，照比例給會永遠打不完：約第 9 波起固定
       const interest = Math.round((run.mode === 'endless' ? Math.min(waveBill, 10000) : waveBill) * rate);
       if (interest > 0) {
-        addRunCash(interest, BILL_CASH);
-        addPopup(CHUTE_X / 2, 160, `${L('生息','利息','INT')} +$${interest}`, '#1c5e48');
+        earn(L('生息','利息','INT'), interest, '#1c5e48');
       }
     }
     const gtLv = relicLv('golden_ticket');
     if (gtLv >= 2) {
       const gtCash = gtLv >= 3 ? 250 : 120;
-      addRunCash(gtCash, BILL_CASH);
-      addPopup(CHUTE_X / 2, 188, `${L('特等券','特等券','VIP')} +$${gtCash}`, '#a82b24');
+      earn(L('特等券','特等券','VIP'), gtCash, '#a82b24');
     }
-
-    save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
-    save.stats.waves = (save.stats.waves || 0) + 1;
-    run.wave += 1;
-    syncContextBgm();
 
     const maxWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
-    if (run.wave >= maxWaves) {
-      finishRun(true);
+    const advance = () => {
+      save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
+      save.stats.waves = (save.stats.waves || 0) + 1;
+      run.wave += 1;
+      syncContextBgm();
+    };
+    if (stillMotion()) notes.forEach((n, i) => addPopup(CHUTE_X / 2, 104 + i * 28, `${n.label} ${n.d < 0 ? '−' : '+'}$${Math.abs(n.d).toLocaleString()}`, n.color)); // 不演的時候照舊飄字
+    if (run.wave + 1 >= maxWaves) { // 最後一波：演完才進波（波數一加，主線就沒有帳單可讀了）
+      playClearShow({ ...boardLooks(), cash: cashWas }, notes, () => { advance(); finishRun(true); });
       return;
     }
+    advance();
     if (run.coachStep === 1) { run.coachStep = 2; updateCoachUI(); } // 第一波打完，接著教裝零件
 
     // Endless board shift every 3 waves
@@ -19298,12 +19327,17 @@
     persist();
     runKeep();
     updatePlayHUD();
+    const next = () => {
     if (eventModal && !run.week && run.wave >= 1 && featureOn('twists') && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < (run.mode === 'endless' ? 3 + Math.floor(run.wave / 4) : 3) && Math.random() < 0.70) {
       const who = patronTurn();
       patronFinale(() => who ? openPatron(who, () => openWaveDraft()) : openParlorEvent(() => openWaveDraft()));
     } else {
       patronFinale(() => openWaveDraft());
     }
+    };
+    const billUp = currentWaveBill() - waveBill;
+    if (billUp) notes.push({ label: L('帳單', '請求', 'BILL'), d: billUp, bill: true }); // 最後一張：下一波帳單多了多少
+    if (notes.length) playPegShow({ ...boardLooks(), cash: cashWas, bill: waveBill }, next, false, notes); else next(); // 只演錢和帳單：珠子、拍台是新一波補滿的，不算變化
   }
 
   // 字條上只寫「拿到什麼、付出什麼」，錢、帳單、次數都直接算成這一局的實際數字。
@@ -19385,11 +19419,12 @@
     paint(0);
     requestAnimationFrame(step);
   }
-  // 事件動到盤面的零件、袋子、花瓣，上面的現金、帳單、珠數，或拿到零件：字條關掉後先看 1 秒，盤面壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
+  // 事件動到盤面的零件、袋子、花瓣，現金、帳單、珠數、拍台、拔釘次數、每顆珠加值，或拿到零件：字條關掉後先看 1 秒，盤面壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
   let pegShow = null; // { list: [{ p, was, lv, kind, at }], slots, petals, layers, hud, fly, t, last, end }
   const PEG_SHOW_MS = 1000;
   let slotSeen = []; // 五個袋子上一格畫的樣子
-  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0, cash: run.cash, bill: currentWaveBill(), balls: run.dropsLeft || 0, inv: { ...run.inventory } });
+  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0, cash: run.cash, bill: currentWaveBill(), balls: run.dropsLeft || 0, nudge: run.nudgesLeft || 0, pull: pullsShown(), shine: run.eventBaseValBonus || 0, inv: { ...run.inventory } });
+  const pullsShown = () => (run.wrenchLeft || 0) + (run.pinPulls || 0); // 跟拔釘鈕上的數字同一個算法
   const PETAL_SHUT = 0.12, petalAngle = () => 0.55 + (upNow().tulipBoost || 0) * 0.08;
   function drawPetals(c, angle, open, size) {
     [-1, 1].forEach(dir => {
@@ -19418,7 +19453,11 @@
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(`FEVER · ${L('花瓣全開','花弁開放','TULIP')} x${n}`, CHUTE_X / 2, 40.5);
   }
-  function playPegShow(before, done) {
+  // live：珠子可能還在跑（常客給謝禮、拆走零件），不暫停、不壓暗、不擋手指，只貼小籤和演有變的那個
+  // notes：過波結算的每一筆錢，一張一張貼上盤面，現金跟著一筆一筆滾；兩筆以上接著貼合計，最後才是下一波的帳單
+  function playPegShow(before, done, live, notes) {
+    if (pegShow) pegShow.end();
+    const mine = run;
     const list = [];
     run.pegs.forEach(p => {
       const o = before.pegs.get(p), lv = p.level || 1;
@@ -19428,37 +19467,44 @@
     });
     const open = run.tulipOpen || 0, petals = open > 0 && before.tulip <= 0, layers = !petals && open > before.tulip; // 花瓣本來就開著：倍率不變，只有上面那塊牌子的數字變
     const slots = before.slots.length && (petals || (run.eventSlotBonus || 0) !== before.bonus) ? before.slots : null;
-    const hud = [['cash', cashDrums, run.cash], ['bill', billDrums, currentWaveBill()], ['balls', marbleRack, run.dropsLeft || 0]] // 上面那排：現金、帳單、珠數
+    const hud = [['cash', cashDrums, run.cash], ['bill', billDrums, currentWaveBill()], ['balls', marbleRack, run.dropsLeft || 0], ['nudge', nudgeCountVal, run.nudgesLeft || 0], ['pull', wrenchBtn, pullsShown()], ['shine', marbleRack, run.eventBaseValBonus || 0]] // 現金、帳單、珠數、拍台、拔釘、每顆珠加值
       .map(([id, el, to]) => ({ id, el, from: Math.round(before[id]), to: Math.round(to) })).filter(h => h.from !== h.to);
+    const bust = !!(notes && notes[0].bust); // 破產：現金全拿去付，帳單扣到剩還差的數字（只動畫面，錢沒有真的扣）
+    if (bust) hud.push({ id: 'cash', el: cashDrums, from: Math.round(run.cash), to: 0 }, { id: 'bill', el: billDrums, from: currentWaveBill(), to: -notes[0].d });
+    if (notes && notes.final && !run.week) hud.push({ id: 'bill', el: billDrums, from: currentWaveBill(), to: 0 });
     const got = Object.keys(run.inventory).flatMap(k => Array(Math.max(0, (run.inventory[k] || 0) - (before.inv[k] || 0))).fill(k)); // 拿到手上的零件，一個一筆
-    if (!(list.length || slots || petals || layers || hud.length || got.length) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
+    if (!(list.length || slots || petals || layers || hud.length || got.length || notes) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
     const melt = list.some(d => d.kind === 'gone');
     list.forEach((d, i) => { if (d.kind === 'up' && melt) d.at = 0.55; if (d.kind === 'new') d.at = 0.36 + i * 0.16; });
+    const paid = notes ? notes.filter(n => !n.bill).length : 0, sumAt = paid > 1 ? 120 + paid * 380 : 0;
+    if (notes) notes.forEach((n, i) => { n.at = n.bust ? 1050 : 120 + (i + (n.bill && sumAt ? 1 : 0)) * 380; });
     const cover = document.createElement('div'); // 蓋住整個畫面：這一秒按什麼都只是跳過，不會誤射或誤按
-    cover.className = 'peg-show-cover';
+    cover.className = `peg-show-cover${live ? ' live' : ''}`;
     let timer = 0;
     const end = () => {
       if (!pegShow || pegShow.end !== end) return;
       pegShow = null;
       clearTimeout(timer);
       cover.remove();
-      hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = ''; }); h.el.dataset.key = ''; } });
-      if (run) { if (got.length) renderPartDrawer(); updatePlayHUD(); done(); }
+      hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls' || h.id === 'shine') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = d.style.boxShadow = ''; }); h.el.dataset.key = ''; } if (h.id === 'nudge') h.el.dataset.k = ''; if (h.id === 'pull') h.el.dataset.ico = ''; });
+      if (run && run === mine) { if (got.length) renderPartDrawer(); updatePlayHUD(); done(); }
     };
-    pegShow = { list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
-    const watch = () => { if (performance.now() - pegShow.last > 1500) end(); else timer = setTimeout(watch, 500); }; // 畫面停了（切到背景）也要能往下走
+    pegShow = { live, notes, bust, final: !!(notes && notes.final), cover, sumAt, ms: notes ? Math.max(sumAt, notes[notes.length - 1].at) + 940 : PEG_SHOW_MS, run: mine, list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
+    let stuck = 0; // 畫面停了（切到背景）也要能往下走；連兩次都沒動才算，只卡一下的不要整段跳掉
+    const watch = () => { stuck = performance.now() - pegShow.last > 1500 ? stuck + 1 : 0; if (stuck > 1) end(); else timer = setTimeout(watch, 500); };
     timer = setTimeout(watch, 500);
     cover.addEventListener('click', end);
     document.body.appendChild(cover);
-    hud.forEach(h => { // 變了多少，貼一張小籤在那格下面
+    const slip = h => { // 變了多少，貼一張小籤在那格下面
       const d = h.to - h.from, r = h.el.getBoundingClientRect(), tag = document.createElement('b');
       if (!r.width) return;
       tag.className = `hud-slip${(h.id === 'bill') === d < 0 ? '' : ' pay'}`;
-      tag.textContent = `${d < 0 ? '−' : '+'}${h.id === 'balls' ? '' : '$'}${Math.abs(d).toLocaleString()}`;
-      tag.style.left = `${r.left + r.width / 2}px`; tag.style.top = `${r.bottom + 4}px`;
+      tag.textContent = `${d < 0 ? '−' : '+'}${['cash', 'bill', 'shine'].includes(h.id) ? '$' : ''}${Math.abs(d).toLocaleString()}`;
+      tag.style.left = `${r.left + r.width / 2}px`; tag.style.top = `${h.id === 'pull' ? r.top - 36 : r.bottom + 4}px`; // 拔釘鈕下面是零件欄，貼上面才不會擋到
       cover.appendChild(tag);
-      h.el.classList.add('hud-hit');
-    });
+      if (h.id !== 'shine') h.el.classList.add('hud-hit'); // 磨珠是珠子自己一顆一顆亮，整排不跳
+    };
+    if (notes) pegShow.sum = () => hud.filter(h => h.id === 'cash').forEach(slip); else hud.forEach(slip); // 結算的合計等每一筆都貼完才貼
     paintHudShow(0);
     const mid = canvas.getBoundingClientRect(), seen = {};
     got.forEach((k, i) => { // 先排在盤面中間，再一個一個飛進下面零件欄那一格
@@ -19477,6 +19523,22 @@
     });
     paintPartFly(0);
   }
+  function paintNotes(t) {
+    const S = pegShow, ms = t * S.ms, box = canvas.getBoundingClientRect(), N = S.notes.length;
+    const step = Math.min(50, (box.height * 0.8 - 16) / N), top = box.top + (box.height - step * N - (S.final ? 60 : 16)) / 2; // 整疊放盤面中間，盤面矮就排密一點
+    S.notes.forEach((n, i) => {
+      if (n.el || ms < n.at) return;
+      n.el = document.createElement('b');
+      n.el.className = `hud-slip wave-slip${(n.bill ? n.d > 0 : n.d < 0) ? ' pay' : ''}${n.bust ? ' bust' : n.seal ? ' seal' : ''}`;
+      n.el.textContent = n.seal ? n.label : `${n.label} ${n.bust ? '' : n.d < 0 ? '−' : '+'}$${Math.abs(n.d).toLocaleString()}`;
+      n.el.style.left = `${box.left + box.width * CHUTE_X / W / 2}px`; n.el.style.top = `${top + i * step + (n.bill && i ? 16 : 0)}px`;
+      if (n.seal) { sfxChinJara(); triggerHaptic([18, 24, 40]); }
+      S.cover.appendChild(n.el);
+      if (n.bill || n.bust) billDrums.classList.add('hud-hit');
+      sfxWoodThud();
+    });
+    if (S.sum && S.sumAt && ms >= S.sumAt) { S.sum(); S.sum = null; }
+  }
   function paintPartFly(t) {
     pegShow.fly.forEach(d => {
       const f = Math.max(0, Math.min(1, (t - d.at) / 0.34)), e = f * f * (3 - 2 * f), inn = Math.min(1, t / 0.12);
@@ -19493,7 +19555,24 @@
   }
   function paintHudShow(t) {
     const f = Math.max(0, Math.min(1, (t - 0.2) / 0.45)), e = 1 - (1 - f) * (1 - f);
+    if (pegShow.live) return; // 數字正在跟著珠子變，不能蓋過去
     pegShow.hud.forEach(h => {
+      if (pegShow.notes && !pegShow.bust && (h.id === 'cash' || h.id === 'bill')) {
+        renderDrums(h.el, h.from + pegShow.notes.filter(n => !!n.bill === (h.id === 'bill')).reduce((sum, n) => { const k = Math.max(0, Math.min(1, (t * pegShow.ms - n.at) / 320)); return sum + n.d * k * (2 - k); }, 0), 4);
+        return;
+      }
+      const cur = Math.round(h.from + (h.to - h.from) * e);
+      if (h.id === 'nudge') { h.el.querySelectorAll('.nudge-lamps b').forEach((b, i) => b.classList.toggle('on', i < cur)); return; } // 燈一顆一顆熄掉或亮起
+      if (h.id === 'shine') { // 一顆一顆擦過去：放大、反光從左上掃到右下
+        const gap = Math.min(0.07, 0.5 / Math.max(1, run.dropsLeft)); // 珠子多就擦快一點，1 秒內擦得完
+        [...h.el.children].forEach((d, i) => {
+          const k = Math.max(0, Math.min(1, (t - 0.15 - i * gap) / 0.28)), up = Math.sin(k * Math.PI);
+          d.style.transform = up > 0.01 ? `scale(${1 + up * 0.7})` : '';
+          d.style.boxShadow = up > 0.01 ? `inset ${6 - k * 12}px ${6 - k * 12}px 0 -2px #fffbe8` : '';
+        });
+        return;
+      }
+      if (h.id === 'pull') { const n = h.el.querySelector('span'); if (n) n.textContent = `×${cur}`; return; }
       if (h.id !== 'balls') { renderDrums(h.el, h.from + (h.to - h.from) * e, 4); return; }
       [...h.el.children].forEach((d, i) => { // 少的珠子掉下去，多的珠子落進來
         const lo = Math.min(h.from, h.to), hi = Math.max(h.from, h.to);
@@ -19505,20 +19584,22 @@
     });
   }
   function drawPegShow(c) {
+    if (pegShow.run !== run) { pegShow.end(); return; } // 演到一半重開或離開
     // 照畫出來的影格走，一格最多算 50ms：手機卡一下也不會整段跳掉
-    const now = performance.now(), from = pegShow.t, t = pegShow.t = Math.min(1, from + Math.min(50, now - pegShow.last) / PEG_SHOW_MS), clamp = x => Math.max(0, Math.min(1, x));
+    const now = performance.now(), from = pegShow.t, t = pegShow.t = Math.min(1, from + Math.min(50, now - pegShow.last) / pegShow.ms), clamp = x => Math.max(0, Math.min(1, x));
     pegShow.last = now;
-    if (pegShow.list.some(d => d.kind !== 'up' && from < d.at && t >= d.at)) sfxWoodThud();
+    if (!pegShow.live && pegShow.list.some(d => d.kind !== 'up' && from < d.at && t >= d.at)) sfxWoodThud();
     const slotAt = i => pegShow.petals ? 0.42 : 0.2 + i * 0.06, changed = pegShow.slots ? slotSeen.map((n, i) => pegShow.slots[i].total !== n.total) : [];
     if (changed.some((on, i) => on && from < slotAt(i) && t >= slotAt(i)) || (pegShow.layers && from < 0.35 && t >= 0.35)) sfxGearTick();
     if (t >= 1) setTimeout(pegShow.end, 0);
     paintHudShow(t);
+    if (pegShow.notes) paintNotes(t);
     paintPartFly(t);
     if (!(pegShow.list.length || pegShow.slots || pegShow.petals || pegShow.layers || pegShow.fly.length)) return; // 盤面沒變就不壓暗
     c.save();
     tracePlayfieldArch(c); c.clip();
     c.fillStyle = `rgba(20, 13, 10, ${0.72 * clamp(t / 0.1)})`;
-    c.fillRect(0, 0, W, H);
+    if (!pegShow.live) c.fillRect(0, 0, W, H);
     c.restore();
     const part = (d, type, lv, y, sx, sy, a) => { // 比盤面上大一點，小螢幕才看得清楚
       c.save(); c.globalAlpha = a; c.translate(d.p.x, y); c.scale(sx, sy);
@@ -19567,9 +19648,10 @@
         const f = clamp(t / at), y = p.y - (1 - f * f) * 150 - (k > 0 ? Math.sin(clamp(k / 0.18) * Math.PI) * 10 : 0);
         if (k < 0) drawShowaPeg(c, 'empty', p.x, p.y, p.r, run.theme);
         part(d, p.type, lv, y, big, big, clamp(t / 0.12));
+        if (lv > 1 && k > 0) for (let i = 0; i < lv; i++) star(p.x + (i - (lv - 1) / 2) * 28.6, p.y - p.r * big - 24, 13 * (2.4 - 1.4 * clamp(k / 0.12)), clamp(k / 0.12)); // 裝上來就有星的
         return;
       }
-      const flip = k >= 0, shake = d.kind === 'down' && k > 0 ? Math.sin(k * 90) * 5 * clamp(1 - k / 0.2) : 0;
+      const flip = k >= 0 || pegShow.live, shake = d.kind === 'down' && k > 0 ? Math.sin(k * 90) * 5 * clamp(1 - k / 0.2) : 0;
       const n = Math.max(d.lv, lv), R = 13, y = p.y - p.r * big - 24;
       c.save(); c.translate(shake, 0);
       part(d, p.type, flip ? lv : d.lv, p.y, big + (d.kind === 'up' ? pop : 0), big + (d.kind === 'up' ? pop : 0), 1);
@@ -20006,8 +20088,8 @@
     eventModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     eventAcceptBtn.textContent = deal ? L('成交', '取引成立', 'Deal') : bet ? L('跟你賭', '受けて立つ', "You're on") : L('交給我', '任せて', 'Leave it to me');
     eventDeclineBtn.textContent = L('下次吧', 'また今度', 'Next time');
-    const close = () => { eventModal.classList.add('hidden'); persist(); onDone(); };
-    eventAcceptBtn.onclick = () => { run.patron = d; patronInstall(d); dayTick('events'); sfxChinJara(); updatePlayHUD(); close(); };
+    const close = before => { eventModal.classList.add('hidden'); persist(); if (before) playPegShow(before, onDone); else onDone(); };
+    eventAcceptBtn.onclick = () => { const before = boardLooks(); run.patron = d; patronInstall(d); dayTick('events'); sfxChinJara(); updatePlayHUD(); close(before); };
     eventDeclineBtn.onclick = () => { sfxWoodThud(); close(); };
     sfxParlorEvent();
     eventModal.classList.remove('hidden');
@@ -20042,6 +20124,7 @@
   function patronSettle(win) {
     const d = run && run.patron;
     if (!d || d.done) return;
+    const before = boardLooks();
     d.done = win ? 'win' : 'lose';
     const st = patronSt(d.id);
     save.patrons = { ...(save.patrons || {}), [d.id]: { n: Math.min(3, st.n + 1), last: d.done } };
@@ -20064,6 +20147,7 @@
       triggerHaptic([18, 24, 40]);
     } else { if (d.id === 'broker') patronTakeBack(d); sfxWoodThud(); }
     persist();
+    playPegShow(before, () => {}, true);
     patronShout(d.done, 2600);
   }
   // 每顆珠落袋後看一次；最後一顆落完還沒做到就算沒成
@@ -20087,10 +20171,15 @@
   // 過波結算：賭輸的錢付完帳單才扣，而且最多扣到剛好付得起，不會因為打賭而破產
   function patronWaveEnd() {
     const d = run.patron;
-    if (!d) return;
-    if (d.done === 'lose' && d.id === 'rival') run.cash -= Math.max(0, Math.min(d.cash, Math.round(run.cash - currentWaveBill())));
+    let pay = 0;
+    if (!d) return pay;
+    if (d.done === 'lose' && d.id === 'rival') {
+      pay = Math.max(0, Math.min(d.cash, Math.round(run.cash - currentWaveBill())));
+      run.cash -= pay;
+    }
     run.patron = null;
     paintPatron();
+    return pay;
   }
   let patronDrawn = '';
   // 盤面跟抽屜中間放不下就縮小，坐進抽屜的第一行，不能蓋住左邊的袋子
@@ -22538,7 +22627,7 @@
     const showHoles = hasStock && !run.wrenchMode && run.selectedPeg !== 'plank' && !run.balls.some(b => b.inPlay); // 珠子在跑的時候不閃，免得干擾看珠
     const sealNow = !run.vs && !run.balls.length ? sectNow() : '';
     run.pegs.forEach(p => {
-      if (pegShow && pegShow.list.some(d => d.p === p)) return; // 正在演，由 drawPegShow 畫
+      if (pegShow && !pegShow.live && pegShow.list.some(d => d.p === p)) return; // 正在演，由 drawPegShow 畫
       if (p.pulled) {
         ctx.fillStyle = 'rgba(36, 25, 18, 0.45)';
         ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
@@ -23068,7 +23157,7 @@
   });
   function soloPaused() {
     if (!run || run.vs) return false;
-    if (pegShow) return true;
+    if (pegShow && !pegShow.live) return true;
     return PAUSE_MODALS.some(id => { const el = document.getElementById(id); return el && (el.classList.contains('modal') || el.classList.contains('tour-overlay')) && !el.classList.contains('hidden'); });
   }
   let last = performance.now();
@@ -23497,7 +23586,7 @@
     const refit = () => { fitScreens(); mo.takeRecords(); };
     const mo = new MutationObserver(() => {
       if (hubView.classList.contains('hidden') && !document.querySelector('.modal:not(.hidden)')) return; // 打珠時不量
-      fitScreens(); mo.takeRecords();
+      if (!titleUp) { fitScreens(); mo.takeRecords(); } // 還在店門口後面：等安定了量一次就好
       clearTimeout(fitLate); fitLate = setTimeout(refit, 220); // 字型、圖片晚到會把內容撐高，再量一次
     });
     mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
@@ -24058,6 +24147,7 @@
     closeBossIntro(false);
     runKeep();
     run = null;
+    if (pegShow) pegShow.end();
     gameView.classList.remove('vs-mode', 'vs-guest');
     setCabinetLayout(false);
     vsBar.classList.add('hidden');
@@ -24226,7 +24316,7 @@
       if (tourOverlay && !tourOverlay.classList.contains('hidden')) { closeSpotlightTour(true); return; }
       if (storyScene && !storyScene.classList.contains('hidden')) { closeStory(true); return; }
       if (closeTopModal()) return;
-      if (pegShow) { pegShow.end(); return; }
+      if (pegShow && !pegShow.live) { pegShow.end(); return; }
       if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
       if (gameView && !gameView.classList.contains('hidden')) {
         if (backToHubBtn) backToHubBtn.click();
