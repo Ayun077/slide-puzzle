@@ -6039,3 +6039,12 @@ html[data-skin="day"] :is(.kx-acc.linked, .kx-acc.linked .ui-ico) { color: #2921
 .xch-slide::-webkit-slider-runnable-track { background: linear-gradient(#f6c453, #f6c453) 0 0 / var(--p, 0%) 100% no-repeat, #94866c; border-color: #29211f; border-radius: 0; } .xch-slide::-moz-range-track { background: linear-gradient(#f6c453, #f6c453) 0 0 / var(--p, 0%) 100% no-repeat, #94866c; border-color: #29211f; border-radius: 0; }
 .xch-slide::-webkit-slider-thumb { background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; } .xch-slide::-moz-range-thumb { background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; }
 .xch-go { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+
+/* 末班車：盤面上方一條鐵軌，時間到拉鐵門 */
+#trainTrack { display: none; width: 100%; height: 30px; flex-shrink: 0; }
+.train-mode #trainTrack { display: block; }
+.train-mode .tray-strip, .train-mode #wrenchBtn, .train-mode #boardRuleBanner { display: none !important; }
+.train-mode .playfield-bezel { overflow: hidden; }
+#trainShut { display: none; position: absolute; inset: 0; z-index: 30; pointer-events: none; transform: translateY(-101%); background: repeating-linear-gradient(#6d6a62 0 15px, #4d4a44 15px 18px); }
+.train-mode #trainShut { display: block; }
+#trainShut.down { transform: none; transition: transform 0.45s cubic-bezier(0.6, 0, 1, 0.7); }

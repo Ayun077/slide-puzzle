@@ -196,7 +196,7 @@
   // 單機升級在對戰中一律不生效（對戰要公平，也不能讓房主自己的存檔影響結果）
   function upg(k) { return (run && run.vs) ? 0 : (upNow()[k] || 0); }
   // 本週名台全員用同一套公定改造，個人的齒輪改造不算
-  function upNow() { return run && run.mode === 'weekly' ? WEEK_UPS : (save.upgrades || {}); }
+  function upNow() { return run && run.mode === 'weekly' ? WEEK_UPS : run && run.mode === 'train' ? {} : (save.upgrades || {}); }
 
   function makeSeededRng(seedStr) {
     let h = 2166136261 >>> 0;
@@ -3045,12 +3045,12 @@
     }
   ];
   function hasArtifactSet(setId) {
-    if (run && run.mode === 'weekly') return false; // 本週名台比同一套條件，名物加成不算
+    if (run && (run.mode === 'weekly' || run.mode === 'train')) return false; // 本週名台、末班車比同一套條件，名物加成不算
     const s = ARTIFACT_SETS.find(x => x.id === setId);
     return !!(s && s.pieces.every(p => (save.artifacts || []).includes(p.id)));
   }
   function hasArtifactHalf(setId) {
-    if (run && run.mode === 'weekly') return false;
+    if (run && (run.mode === 'weekly' || run.mode === 'train')) return false;
     const s = ARTIFACT_SETS.find(x => x.id === setId);
     return !!(s && s.half && s.pieces.filter(p => (save.artifacts || []).includes(p.id)).length >= s.half);
   }
@@ -4272,6 +4272,7 @@
     { id: 'soul', at: 10, go: 'shop:marbles', zh: ['魂匣', '磨滿、用 10 局得\u2060魂，裝到別顆珠'], ja: ['魂匣', '磨き切って10回使うと魂が宿る。別の玉へ'], en: ['Soul Box', 'Max a marble and play it 10 times. Its soul fits another'] },
     { id: 'double', at: 11, go: 'stages', zh: ['加倍帳單', '過關的台再打一次，帳單加倍蓋朱印'], ja: ['倍の請求', 'クリア済みの台を、倍の請求で'], en: ['Raised Bills', 'Replay cleared stages for red seals'] },
     { id: 'challenge', at: 12, go: 'challenge', zh: ['名台與無盡', '跟大家比分數，看誰排前面'], ja: ['名台と無尽', 'みんなと点数を競おう'], en: ['Weekly & Endless', 'Compete with everyone for rank'] },
+    { id: 'train', at: 13, go: 'challenge', zh: ['末班車', '六十秒，珠子不限，打到帳單就上車'], ja: ['終電', '60秒、玉は無限。請求に届けば乗れる'], en: ['Last Train', '60 seconds, endless balls. Hit the bill to board'] },
     { id: 'dark', at: 16, go: 'stages:5', zh: ['關燈打', '盤面全黑，只有珠子旁邊看得到'], ja: ['消灯勝負', '盤面は真っ暗。見えるのは玉のまわりだけ'], en: ['Lights Out', 'The board goes dark. Only the ball glows'] }
   ];
   const challengeOpen = () => featureOn('daily') || featureOn('challenge'); // 挑戰頁：先有每日番付，之後才多名台與無盡
@@ -4342,6 +4343,7 @@
     }
     save.featSeen.push(f.id);
     persist();
+    if (f.id === 'train') { trainStory(() => openFeatureCard(f)); return; }
     if (f.id === 'dark') { darkStory(() => openFeatureCard(f)); return; } // 先講為什麼停電，再跳示範卡
     openFeatureCard(f);
   }
@@ -4624,6 +4626,13 @@
         c.strokeStyle = on ? '#a82b24' : 'rgba(43,27,18,.25)'; c.lineWidth = 3; c.strokeRect(-20, -20, 40, 40);
         fdText(c, L(...BILL_TIERS[z].seal), 0, 1, 22, on ? '#a82b24' : 'rgba(43,27,18,.3)'); c.restore();
       });
+    },
+    train(c, s) { // 珠子一直射，電車一直往車站開
+      const t = s % 3;
+      c.save(); c.scale(300 / 640, 300 / 640); drawTrainTrack(c, 60 * (1 - t / 3), 0); c.restore();
+      fdSlots(c);
+      [[60, 74], [120, 104], [150, 58], [186, 108], [240, 76]].forEach(([x, y]) => fdPeg(c, 'basic', x, y, 9));
+      for (let i = 0; i < 4; i++) { const [x, y] = fdPath((s + i * 0.45) % 1.8, [[0, 286, 40], [0.45, 60 + i * 60, 52], [0.9, 96 + i * 34, 92], [1.4, 150, 146], [1.8, 150, 150]], 12); fdBall(c, x, y, 7); }
     },
     dark(c, s) { // 珠子照到哪，哪裡才看得到
       const pegs = [[60, 40], [112, 78], [166, 46], [212, 92], [92, 128], [156, 124], [252, 48], [246, 140]];
@@ -9337,6 +9346,16 @@
       ].map(text => ({ who: T(CHAPTER_STORY[5], 'speaker'), face: 'sp5', scene: 15, text }))
     }, done);
   }
+  // 末班車：第一次開放時車掌小姐來講
+  function trainStory(done) {
+    playStory({
+      bg: 4, badge: T(PATRONS.guard), title: L('末班車', '終電', 'Last Train'),
+      lines: [
+        L('「末班車還有一分鐘，珠子隨你打。」', '「終電まであと一分。玉はいくらでも打っていいですよ。」', '"One minute to the last train. Shoot all you like."'),
+        L('「打到帳單的錢，就上車吧！」', '「請求の分まで打てたら、乗ってください！」', '"Make the bill, then hop on!"')
+      ].map(text => ({ who: T(PATRONS.guard), face: PATRONS.guard.face, scene: PATRONS.guard.scene, text }))
+    }, done);
+  }
   function openBillTier(st) {
     const got = stageSeal(st.id), ch = st.ch || 0, cr = VS_COS.crest.find(x => x.sealTri === ch), nm = regionShort(ch), fee = stageEntryFee(st);
     const rc = REGION_CHARMS[regionCharmOf(ch)], three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
@@ -9531,6 +9550,17 @@
             buttons: eCan
               ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => enterStage(0, 'endless') }]
               : [earnButton(eFee - save.gems), { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }]
+          })
+        },
+        featureOn('train') && {
+          icon: 'train', wide: true, title: L('末班車', '終電', 'Last Train'),
+          tag: save.trainBest ? L(`最高 $${save.trainBest.toLocaleString()}`, `最高 $${save.trainBest.toLocaleString()}`, `Best $${save.trainBest.toLocaleString()}`) : L('六十秒，珠子不限', '60秒、玉は無限', '60 seconds, endless balls'),
+          badge: save.trainBest >= TRAIN_BILL ? L('濟', '済', 'OK') : '', jade: true,
+          sheet: () => ({
+            lead: L('六十秒內打到帳單', '60秒で請求に届け', 'Hit the bill in 60 seconds'),
+            facts: [[L('帳單', '請求', 'Bill'), `$${TRAIN_BILL.toLocaleString()}`], [L('最高', '最高', 'Best'), `$${(save.trainBest || 0).toLocaleString()}`]],
+            rules: L('免費不限次\n第一顆射出才開始倒數\n珠子和零件固定，自己的強化不算', '無料で何度でも\n最初の一球から計時\n玉と部品は固定、自分の強化は無効', 'Free, unlimited\nThe clock starts with your first ball\nFixed marble and parts; your boosts are off'),
+            buttons: [{ label: L('開打', '挑戦する', 'Play'), onClick: () => enterStage(TRAIN_STAGE, 'train') }]
           })
         }
       ].filter(Boolean));
@@ -11986,7 +12016,7 @@
   }
   function runForget() { try { localStorage.removeItem(RUN_KEY); } catch (_) {} }
   function runKeep() {
-    if (!run || run.vs || run.mode === 'versus' || run.gameOver || run.coachStep || run.balls.length) return;
+    if (!run || run.vs || run.mode === 'versus' || run.mode === 'train' || run.gameOver || run.coachStep || run.balls.length) return;
     if (pegShow && pegShow.final) return; // 過關演到一半：生息已經給了但還沒進波，存下來重開會再領一次
     try {
       const keep = {};
@@ -12065,12 +12095,13 @@
     let stage = STAGES[stageId] || extraStage(stageId);
     let marble = marbleById(save.equippedMarble) || MARBLES[0];
     if (mode === 'versus') marble = MARBLES[0];
+    if (mode === 'train') marble = trainMarble();
     let dayBills = null;
     if (mode === 'campaign') marble = tunedMarble(marble); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
     const week = mode === 'weekly' ? getWeekConfig() : null;
-    const ups = week ? WEEK_UPS : (save.upgrades || {});
+    const ups = week ? WEEK_UPS : mode === 'train' ? {} : (save.upgrades || {});
 
     let entryFee = 0, lateFee = 0;
     if (mode === 'endless' && !forceCoach) {
@@ -12109,7 +12140,7 @@
     }
 
     if (week) { stage = week.stage; marble = week.marble; week.relics.forEach(r => starterRelics.push(r)); }
-    if (mode !== 'versus') marble = souledMarble(marble); // 魂每個模式都生效；對戰在 vsMarble 依雙方各自的魂算
+    if (mode !== 'versus' && mode !== 'train') marble = souledMarble(marble); // 魂每個模式都生效；對戰在 vsMarble 依雙方各自的魂算
 
     const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
@@ -12208,7 +12239,7 @@
       eventEdgeZero: false,
       eventBaseValBonus: 0,
       eventsSeen: 0,
-      useMarble: mode !== 'versus' && marble.id === save.equippedMarble ? marble.id : '', // 打完這局算用過一次
+      useMarble: mode !== 'versus' && mode !== 'train' && marble.id === save.equippedMarble ? marble.id : '', // 打完這局算用過一次
       gameOver: false
     };
     { const gp = run.pegs.find(p => p.gold); if (gp) addPopup(gp.x, gp.y - 24, L("金孔：零件效果 ×1.5", "金穴：部品効果 ×1.5", "Gold socket: parts ×1.5"), "#8a5a12"); }
@@ -12230,6 +12261,7 @@
     vsModal.classList.add('hidden');
     if (mode === 'versus') initVersusState();
     assignLuckyPegs();
+    if (mode === 'train') trainSetup();
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       const centerPeg = run.pegs.find(p => Math.abs(p.x - 278) < 12 && Math.abs(p.y - 345) < 12);
       const topPeg = run.pegs.find(p => Math.abs(p.x - 316) < 12 && Math.abs(p.y - 255) < 12);
@@ -12252,6 +12284,7 @@
     // 說明只在第一次遇到時跳：同一區、同一個首領、同一種變異看過就不再擋畫面（上方標籤隨時點得開）
     hideBoardRuleBanner();
     if (run.coachStep) return;
+    if (mode === 'train') return; // 不跳帳單紙：上面寫的「第幾波、剩幾顆」不適用
     runKeep();
     const ch = stage.ch || 0;
     const seenRule = save.ruleSeen && typeof save.ruleSeen === 'object' ? save.ruleSeen : (save.ruleSeen = {});
@@ -12952,6 +12985,10 @@
     weekly(k) { // 本週名台：月曆上一顆星
       k.box(5, 8, 38, 36, 4); k.cut.box(9, 18, 30, 22, 1); k.box(12, 3, 5, 10, 2); k.box(31, 3, 5, 10, 2); k.star(24, 29.5, 10);
     },
+    train(k) { // 末班車：電車車頭
+      k.box(8, 4, 32, 34, 5); k.cut.box(12, 10, 10.5, 12, 1); k.cut.box(25.5, 10, 10.5, 12, 1); k.cut.dot(15, 30, 3); k.cut.dot(33, 30, 3);
+      k.line([[14, 38], [8, 46]], 3); k.line([[34, 38], [40, 46]], 3); k.box(10, 41, 28, 2.6);
+    },
     endless(k) { k.ring(14.5, 24, 9, 5.5); k.ring(33.5, 24, 9, 5.5); }, // 無盡：∞
     pass(k) { // 通行證：集印帳
       k.box(8, 3, 32, 42, 3); k.cut.box(12, 7, 24, 34, 2); k.ring(24, 19, 7.5, 3.6); k.box(15, 31, 18, 3.4, 1); k.box(15, 36.5, 12, 3.4, 1);
@@ -13623,8 +13660,10 @@
     const stName = stageTitle(run.stage).split(' · ').pop().replace(/^[IVXL]+\. /, ''); // 木招牌只寫店名，關號在關卡票上看得到
     const totalWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
     const modeTag = run.mode === 'endless' ? L('無盡', '無尽', 'Endless') : run.mode === 'daily' ? L('每日', '本日', 'Daily') : run.week ? L('名台', '名台', 'Weekly') : '';
-    putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : run.dark ? ` · ${L('關燈', '消灯', 'Dark')}` : ''));
-    putText(waveVal, `${run.wave + 1}/${totalWaves}`);
+    if (run.train) putText(stageShortTitle, L('末班車', '終電', 'Last Train'));
+    else putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : run.dark ? ` · ${L('關燈', '消灯', 'Dark')}` : ''));
+    gameView.classList.toggle('train-mode', !!run.train);
+    putText(waveVal, run.train ? '' : `${run.wave + 1}/${totalWaves}`);
     waveVal.title = L(`第 ${run.wave + 1} 波`, `第 ${run.wave + 1} 波`, `Wave ${run.wave + 1}`);
 
     const boss = currentBoss();
@@ -13661,7 +13700,7 @@
     } else {
       bossTag.classList.add('hidden');
     }
-    if (hudBadgeBar) hudBadgeBar.classList.toggle('hidden', !showBadges);
+    if (hudBadgeBar) hudBadgeBar.classList.toggle('hidden', !showBadges || !!run.train);
 
     renderDrums(cashDrums, run.cash, 4);
     renderDrums(billDrums, run.week ? weekNextTier(run.cash, run.week.tiers) : currentWaveBill(), 4);
@@ -13680,7 +13719,7 @@
       const html = run.wrenchMode
         ? `<b>${run.pinPulls > 0 ? run.wrenchLeft > 0 ? L(`零件 ${run.wrenchLeft}・細釘 ${run.pinPulls}`, `部品 ${run.wrenchLeft}・小釘 ${run.pinPulls}`, `Parts ${run.wrenchLeft} · Pins ${run.pinPulls}`) : L(`細釘 ${run.pinPulls}`, `小釘 ${run.pinPulls}`, `Pins ${run.pinPulls}`) : relicPinLeft() ? L('點零件或細釘拆掉', '部品か小釘を外す', 'Tap a part or fine pin') : L('點零件拆回', '部品を押して回収', 'Tap a part to take it back')}</b>`
         : k && inv[k] > 0 && PARTS[k] ? `<b>${escHtml(T(PARTS[k], 'name'))}</b>${sh ? `<span>${escHtml(L(...sh))}</span>` : ''}${linkLive() && LINK_ECHO[k] ? `<em>${uiIcon('rope')}${linkEchoText(k)}</em>` : ''}`
-          : Object.keys(inv).some(x => inv[x] > 0) ? `<span>${L('選一個零件', '部品を選ぶ', 'Pick a part')}</span>` : `<span>${L('零件用完了', '部品なし', 'No parts left')}</span>`;
+          : Object.keys(inv).some(x => inv[x] > 0) ? `<span>${L('選一個零件', '部品を選ぶ', 'Pick a part')}</span>` : run.train ? `<span>${save.settings.autoFire ? L('連發中', '連射中', 'Auto-firing') : L('一直射！', 'どんどん打て！', 'Keep shooting!')}</span>` : `<span>${L('零件用完了', '部品なし', 'No parts left')}</span>`;
       if (drawerHint.dataset.k !== html) { drawerHint.dataset.k = html; drawerHint.innerHTML = html; }
     }
 
@@ -14087,7 +14126,7 @@
   // cap：一筆最多進多少。照帳單比例給的獎金傳 BILL_CASH，不然後段關卡會被截掉、跟字條寫的不一樣
   const BILL_CASH = 99999999;
   function addRunCash(amount, cap = 500000) {
-    if (!run || !Number.isFinite(amount) || amount <= 0) return;
+    if (!run || !Number.isFinite(amount) || amount <= 0 || (run.train && run.train.over)) return; // 鐵門拉下後落袋的不算
     const safeAmt = Math.min(cap, Math.round(amount));
     run.cash = Math.min(99999999, run.cash + safeAmt);
     if (run.vs) {
@@ -14125,6 +14164,7 @@
 
   function launchFromPlunger(power, owner = 0, valMult = 1) {
     if (!run || run.gameOver || run.dropsLeft <= 0 || !draftModal.classList.contains('hidden')) return;
+    if (run.train && !trainFire()) return;
     partIntroHide();
     maybeSpawnBoardEv();
     const kobanAdd = (!run.vs && run.kobanBuff) || 0;
@@ -14754,6 +14794,7 @@
   }
 
   function finishRun(won) {
+    if (run.train) { trainEnd(won); return; }
     run.gameOver = true;
     if (run.useMarble) save.marbleUses = { ...(save.marbleUses || {}), [run.useMarble]: marbleUses(run.useMarble) + 1 };
     cgGameplayStop();
@@ -20972,7 +21013,7 @@
   // ---- 盤面事件（2026-12-15 使用者選）：波中隨機出現限時金釘／走來走去的招財貓，撞到有大獎 ----
   // 只在單機戰役、每日、無盡；本週名台與對戰不出，免得名台分數要重新校準
   const BOARD_EV_CHANCE = 0.3;
-  function boardEvOn() { return !!(run && !run.vs && !run.week && !run.coachStep && run.mode !== 'versus' && playOn('twists')); }
+  function boardEvOn() { return !!(run && !run.vs && !run.week && !run.coachStep && !run.train && run.mode !== 'versus' && playOn('twists')); }
   function maybeSpawnBoardEv() {
     if (!boardEvOn() || run.boardEv) return;
     const cat = patronWantsCat(); // 小學生在看：每一發都有招財貓，直到打中
@@ -22684,6 +22725,97 @@
     c.save(); c.globalAlpha = a; c.drawImage(darkCv, 0, 0); c.restore();
   }
 
+  // ---- 末班車：六十秒、珠子不限、一張帳單。珠子、零件、盤面固定，自己的強化不算（帳單用 sim/train.test.mjs --bench 量）----
+  const TRAIN_STAGE = 12, TRAIN_BILL = 65000, TRAIN_SECS = 60, TRAIN_GAP = 0.72, TRAIN_BALLS = 30;
+  const TRAIN_PARTS = { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 };
+  function trainMarble() { const m = marbleById('glass'); return { ...m, payMult: m.mainPay || m.payMult }; }
+  function trainSetup() {
+    run.train = { left: TRAIN_SECS, going: false, gap: 9, beep: 0, lamp: false, over: false };
+    run.stage = { ...run.stage, bills: [TRAIN_BILL], boss: null };
+    Object.assign(run, { mutator: null, synergyActive: false, dropsLeft: 9, wrenchLeft: 0, pinPulls: 0, nudgesLeft: 0, starterSwap: null, tulipOpen: 0,
+      inventory: Object.fromEntries(Object.keys(PARTS).map(k => [k, TRAIN_PARTS[k] || 0])), selectedPeg: 'gold' });
+    run.pegs.forEach(p => { if (p.type === 'pin') return; p.gold = false; p.lucky = false; if (p.type !== 'basic') p.type = 'empty'; });
+    run.popups.length = 0; // 「金孔」那句不適用
+    const sh = document.getElementById('trainShut'); if (sh) sh.classList.remove('down');
+    trainTrack();
+  }
+  // 手指連點不會比連發快；場上太多顆也先等。第一顆射出才開始倒數
+  function trainFire() {
+    const u = run.train;
+    if (u.over || u.gap < TRAIN_GAP || run.balls.length >= TRAIN_BALLS) return false;
+    u.gap = 0; u.going = true;
+    run.dropsLeft = 10; // 扣掉這顆還有 9 顆：珠子不限
+    return true;
+  }
+  function trainTick(dt) { // dt 是真實時間，手機掉格倒數也不會變慢
+    const u = run && run.train;
+    if (!u || u.over || run.gameOver) return;
+    u.gap += dt;
+    if (!u.going) return;
+    u.left = Math.max(0, u.left - dt);
+    if (u.left <= 10 && (u.beep -= dt) <= 0) { u.beep = 0.5; u.lamp = !u.lamp; trainHit('bell', BELL_HAND, 0.12, u.lamp ? 0.62 : 0.55); }
+    trainTrack();
+    if (u.left <= 0) trainShut();
+  }
+  function trainHit(key, spec, vol, rate = 1) {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try { playHit(getAudio(), key, spec, vol * sfxScale(), 0, rate); } catch (_) {}
+  }
+  function trainShut() {
+    const at = run, won = run.cash >= currentWaveBill(), sh = document.getElementById('trainShut');
+    run.train.over = true; run.charging = false;
+    if (sh) sh.classList.add('down');
+    setTimeout(() => { if (run === at) trainHit('taiko', DRUM_TAIKO, 0.4); }, 420);
+    setTimeout(() => { if (run === at) finishRun(won); }, 1300);
+  }
+  function trainTrack() {
+    const cv = document.getElementById('trainTrack');
+    if (cv && run && run.train) drawTrainTrack(cv.getContext('2d'), run.train.left, run.train.lamp);
+  }
+  // 盤面上方那一條（640x52）：電車往車站開，開到就關門
+  function drawTrainTrack(c, left, lamp) {
+    const w = 640, x = 128 + (1 - left / TRAIN_SECS) * (w - 128 - 124), box = (col, ...a) => { c.fillStyle = col; c.fillRect(...a); };
+    const INK = '#241912', PAPER = '#eadbbf', RED = '#a82b24';
+    box(PAPER, 0, 0, w, 52);
+    box(INK, 120, 43, w - 120, 3);
+    for (let i = 128; i < w; i += 15) c.fillRect(i, 46, 6, 4);
+    c.font = canvasFont(900, 30); c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = left <= 10 ? RED : INK; c.fillText(String(Math.ceil(left)), 42, 28);
+    box(INK, w - 26, 14, 4, 30); c.fillRect(w - 44, 4, 40, 18); box(PAPER, w - 40, 8, 32, 10); box(RED, w - 40, 14, 32, 4); // 站牌
+    box(RED, x, 13, 76, 26); box('#f3e6cb', x, 13, 76, 12); // 電車：下紅上白
+    box(INK, x - 1, 10, 78, 4); [9, 31, 53].forEach(q => c.fillRect(x + q, 16, 14, 8));
+    [16, 60].forEach(q => { c.beginPath(); c.arc(x + q, 40, 5, 0, Math.PI * 2); c.fill(); });
+    if (left <= 10) [80, 100].forEach((q, i) => { c.beginPath(); c.arc(q, 26, 8, 0, Math.PI * 2); c.fillStyle = !!i === !!lamp ? '#d8402f' : '#5c3419'; c.fill(); });
+  }
+  // 結算：車掌小姐出來講一句。不碰主線的續局存檔
+  function trainEnd(won) {
+    run.gameOver = true; run.train.over = true;
+    cgGameplayStop();
+    weekStampMark();
+    logRun(won);
+    const cash = Math.round(run.cash), record = cash > (save.trainBest || 0);
+    if (record) save.trainBest = cash;
+    persist();
+    const face = document.createElement('canvas');
+    face.width = 240; face.height = 300;
+    if (window.drawStoryPortrait) window.drawStoryPortrait(face, PATRONS.guard.face);
+    if (won) sfxJackpotBell(true);
+    openDemoPaper({
+      title: won ? L('搭上了', '間に合った', 'You made it') : L('沒搭上', '乗り遅れた', 'Missed it'),
+      tag: record ? L('新紀錄', '新記録', 'New best') : L(`最高 $${save.trainBest.toLocaleString()}`, `最高 $${save.trainBest.toLocaleString()}`, `Best $${save.trainBest.toLocaleString()}`),
+      demo: c => {
+        c.fillStyle = won ? '#3d6b62' : '#4a4038'; c.fillRect(0, 0, 300, 170);
+        c.drawImage(face, 20, 10, 128, 160);
+        c.fillStyle = '#f3e6cb'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = canvasFont(900, 27); c.fillText(`$${cash.toLocaleString()}`, 222, 66);
+        const n = (won ? TRAIN_BILL : TRAIN_BILL - cash).toLocaleString();
+        c.font = canvasFont(700, 15); c.fillText(won ? L(`帳單 $${n}`, `請求 $${n}`, `Bill $${n}`) : L(`還差 $${n}`, `あと $${n}`, `$${n} short`), 222, 100);
+      },
+      say: won ? L('「還沒開！快上車！」', '「間に合いました、早く乗って！」', '"You made it. Hop on!"') : L('「車開走了。明天同一時間再來。」', '「出ちゃいました。また明日、同じ時間に。」', '"It just left. Same time tomorrow."'),
+      buttons: [[L('回店裡', '店に戻る', 'Back'), 'ghost', () => leaveToHub(), 1], [L('再一次', 'もう一度', 'Again'), '', () => runWithMidgameAd(() => { if (run) startStage(TRAIN_STAGE, 'train'); })]]
+    });
+  }
+
   function renderPlay() {
     if (!run) return;
     const th = run.theme;
@@ -23355,7 +23487,7 @@
   }
   if (autoFireBtn) autoFireBtn.addEventListener('click', () => {
     save.settings.autoFire = !save.settings.autoFire;
-    if (run) { run.autoT = 0.6; if (save.settings.autoFire) run.autoWave = run.wave; } // 按下去就開打，不用先自己打一顆
+    if (run) { run.autoT = 0.6; if (save.settings.autoFire && !(run.train && !run.train.going && Object.values(run.inventory).some(n => n > 0))) run.autoWave = run.wave; } // 按下去就開打，不用先自己打一顆；末班車要等零件裝完，免得白白倒數
     persist();
     sfxWoodThud();
     autoFireSync();
@@ -23485,7 +23617,7 @@
         run.waveHold -= dt;
         if (run.waveHold <= 0) { run.waveHold = 0; checkWaveAdvance(); }
       }
-      if (run && !run.vs && !paused) { stepReach(dt); autoFireTick(dt); }
+      if (run && !run.vs && !paused) { stepReach(dt); autoFireTick(dt); trainTick(raw); }
       if (run && run.vs) stepVsShow(dt);
       hudFlush();
       if (run) { updateNudgeHint(); renderPlay(); }
@@ -24607,7 +24739,7 @@
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
       featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
-      QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
+      TRAIN_BILL, TRAIN_STAGE, trainTick, trainShut, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, darkCan, darkSeal, darkReward, darkFee, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
       startVersus,
