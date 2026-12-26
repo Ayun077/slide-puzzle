@@ -1,5 +1,5 @@
 extends "res://scripts/ui/home_ground.gd"
-## 商店滿版場景（2026-12-26 開發者：「商店呢」）：木頭貨架擺商品、櫃檯上的東西切換分類、熊木匠當老闆。
+## 商店滿版場景（2026-12-26 開發者：「商店呢」）：木頭貨架擺商品、櫃檯上的東西切換分類、熊木匠看店。
 ## 架上只有圖和價錢，名稱和按鍵在點開的吊牌上。
 
 const Products = preload("res://scripts/core/products.gd")
