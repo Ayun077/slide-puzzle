@@ -67,6 +67,13 @@ ok(JSON.stringify(t.runSnap()) === kept, '主線那一局沒被蓋掉');
 t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 20000; t.finishRun(false); ok(t.trainBest() === 30000, '比較低不蓋掉紀錄');
 t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 70000; t.finishRun(true); ok(t.trainBest() === 70000, '破紀錄就更新');
 ok(t.save.clearedStages.length === cleared && t.save.gems === gems, '不算主線過關、不發金錠');
+// 珠子不限，懸賞與成就都不能靠它刷（那些會發金錠）
+t.startStage(t.TRAIN_STAGE, 'train');
+{ const S = r().pegs.filter(p => p.type === 'empty'); ['gold', 'split', 'mult', 'lantern', 'gold', 'recycle'].forEach((k, n) => { S[n].type = k; }); Object.keys(r().inventory).forEach(k => { r().inventory[k] = 0; }); }
+const tally = () => JSON.stringify([t.save.stats, t.save.dailyStats]), was = tally();
+for (let s = 0; s < 900; s++) { t.trainTick(1 / 60); t.launchFromPlunger(0.3 + (s % 7) / 10); step(t); }
+if (tally() !== was) console.log(was + '\n' + tally());
+ok(r().ballsThisWave > 15 && r().cash > 0 && tally() === was, `打 ${r().ballsThisWave} 顆、賺 $${r().cash}，成就和懸賞的次數都沒動`);
 t.save.trainDay = { d: '2000-01-01', best: 99999 }; ok(t.trainBest() === 0, '隔天重新記最高');
 t.startStage(t.TRAIN_STAGE, 'train'); r().train.d = '2000-01-02'; r().cash = 5; t.finishRun(false); ok(t.save.trainDay.d === '2000-01-02' && t.trainBest() === 0, '跨過半夜打完，算開打那天');
 t.startStage(3, 'campaign'); ok(!r().train && r().stage.bills.length > 1, '打完回主線一切照舊');

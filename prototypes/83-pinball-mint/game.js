@@ -449,6 +449,7 @@
   }
   // 今日懸賞的計數（隔天整包歸零）
   function dayTick(key, n = 1) {
+    if (run && run.train) return; // 末班車珠子不限，不算懸賞
     if (!save.dailyStats || typeof save.dailyStats !== 'object') save.dailyStats = {};
     save.dailyStats[key] = (save.dailyStats[key] || 0) + n;
   }
@@ -14142,7 +14143,7 @@
       run.vs.cash[o] += safeAmt;
       run.vs.roundCash[o] += safeAmt;
     }
-    save.dailyStats.cashEarned = (save.dailyStats.cashEarned || 0) + safeAmt;
+    if (!run.train) save.dailyStats.cashEarned = (save.dailyStats.cashEarned || 0) + safeAmt;
   }
 
   function addGimmickCash(baseAmount) {
@@ -14176,8 +14177,8 @@
     run.dropsLeft -= 1;
     run.ballsThisWave = (run.ballsThisWave || 0) + 1;
     if (run.week || run.mode === 'endless') runKeep();
-    save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
-    if (!run.vs) save.stats.balls = (save.stats.balls || 0) + 1;
+    if (!run.train) save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
+    if (!run.vs && !run.train) save.stats.balls = (save.stats.balls || 0) + 1;
     const m = run.vs ? vsMarble(owner) : run.marble;
     const speedY = -(1020 + power * 580);
 
@@ -19318,7 +19319,7 @@
   }
   // 奇遇成就：一顆珠落袋收走之後記。hadCash＝這顆落袋前的錢
   function featLand(slotIdx, earned, hadCash, hits = 0) {
-    if (run.vs || run.coachStep) return;
+    if (run.vs || run.coachStep || run.train) return; // 末班車珠子不限，記了等於送金錠
     const st = save.stats, bill = currentWaveBill();
     st.maxBall = Math.max(st.maxBall || 0, earned);
     st.maxHits = Math.max(st.maxHits || 0, hits);
@@ -20889,7 +20890,7 @@
           } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
             b.splitUsed = true;
             b.thin = true;
-            save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
+            if (!run.train) save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
             const kzLv = relicLv('kazaguruma');
             const kzAdd = kzLv === 3 ? 11 : kzLv === 2 ? 6 : kzLv === 1 ? 3 : 0;
             const baseV = b.val + kzAdd;
@@ -21446,7 +21447,7 @@
       const echoTxt = triggerLinkEcho(b, p);
       (run.linkFlash || (run.linkFlash = {}))[key] = 1;
       run.linksHit = (run.linksHit || 0) + 1;
-      save.stats.links = (save.stats.links || 0) + 1;
+      if (!run.train) save.stats.links = (save.stats.links || 0) + 1;
       dayTick('links');
       const mx = (q.x + p.x) / 2, my = (q.y + p.y) / 2;
       addPopup(mx, my - 14, echoTxt ? `${L('連動!', '連動!', 'RELAY!')} ${echoTxt}` : L('連動!', '連動!', 'RELAY!'), '#a82b24');
