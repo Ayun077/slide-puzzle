@@ -3771,7 +3771,7 @@ const ENDING_HINTS = L({
 
 function grade(kind, stars) {
   if (kind.startsWith('fired')) return T('丁（被開除）');
-  if (state && state.rookieRun) return T('結訓合格');
+  if (state && state.rookieRun) return BAD_ENDS.has(kind) ? T('勉強結訓') : T('結訓合格');
   return T(['丙', '乙', '甲', '特優'][stars]);
 }
 
