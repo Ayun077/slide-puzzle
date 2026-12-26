@@ -3764,6 +3764,8 @@ function grade(kind, stars) {
   return T(['丙', '乙', '甲', '特優'][stars]);
 }
 
+// 沒被開除、但城或公司沒了的結局：不蓋「合格」
+const BAD_ENDS = new Set(['loan', 'broke', 'flee']);
 function ending(kind, sub) {
   if (state && !state.dailyPractice) window.GameReport?.end(!kind.startsWith('fired'), kind, `第 ${state.week} 週第 ${state.day + 1} 天`);
   if (state && state.daily && !state.dailyPractice && kind !== 'daily_win' && state.dailyKey) {
@@ -3832,6 +3834,7 @@ function ending(kind, sub) {
     ${done.length ? `<div class="np-goals">${done.map(d => `<div class="${d.ok ? 'ok' : 'no'}">${d.ok ? '✓' : '—'} ${d.g.text}</div>`).join('')}</div>` : ''}${officeNote.line}`;
   $('endMore').open = false;
   $('npNew').classList.toggle('hidden', !isNew);
+  $('npPass').classList.toggle('hidden', fired || BAD_ENDS.has(kind));
   renderGallery(got, kind);
   const endRev = $('endReviveBtn');
   if (endRev) {

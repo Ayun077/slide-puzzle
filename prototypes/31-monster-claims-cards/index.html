@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=65" />
   <link rel="stylesheet" href="./theme.css?v=9" />
-  <link rel="stylesheet" href="./comic.css?v=35" />
+  <link rel="stylesheet" href="./comic.css?v=36" />
   <link rel="stylesheet" href="./decor.css?v=6" />
   <link rel="stylesheet" href="./play.css?v=6" />
   <link rel="stylesheet" href="./feedback.css?v=3" />
@@ -376,7 +376,7 @@
     <div class="paper-wrap">
       <article class="newspaper end-paper">
         <header class="end-mast"><b>魔界日報</b><span id="npBand">號外</span><span id="npDate"></span></header>
-        <figure class="np-photo"><div id="npPhoto"></div><span class="np-kicker" id="npKicker">號外</span><span class="np-new hidden" id="npNew">首次報導</span><figcaption id="npCaption" class="hidden"></figcaption></figure>
+        <figure class="np-photo"><div id="npPhoto"></div><span class="np-kicker" id="npKicker">號外</span><b class="np-pass hidden" id="npPass">合格</b><span class="np-new hidden" id="npNew">首次報導</span><figcaption id="npCaption" class="hidden"></figcaption></figure>
         <h2 class="np-headline" id="endTitle">-</h2>
         <p id="endDesc"></p>
         <div id="endExtra"></div>
@@ -440,7 +440,7 @@
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 53, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 54, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved
@@ -450,7 +450,7 @@
     if (lang !== 'zh-Hant') document.write('<script src="./i18n/' + lang + '.js?v=' + V + '"><\/script>');
   })();
   </script>
-  <script src="./game.js?v=112"></script>
+  <script src="./game.js?v=113"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=3"></script>
 </body>
