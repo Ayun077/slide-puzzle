@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>昭和遊技場 盤面版畫筆觸比較</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: #29211f; font-family: "Noto Serif TC", "Songti TC", serif; }
+  .bar { flex: none; display: flex; }
+  .bar button { flex: 1; min-width: 0; min-height: 44px; padding: 0 4px; border: 0; background: #29211f; color: #eae3d0; font: 900 16px "Noto Serif TC", serif; cursor: pointer; }
+  .bar + .bar button { background: #3d2f2a; }
+  .bar button[aria-pressed="true"] { background: #ff7d6a; color: #29211f; }
+  .bar + .bar button[aria-pressed="true"] { background: #eae3d0; }
+  .bar button:focus-visible, .pick:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  iframe { flex: 1; min-height: 0; width: 100%; max-width: 480px; margin: 0 auto; border: 0; }
+  .all { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; max-width: 1100px; width: 100%; margin: 0 auto; align-content: start; }
+  .pick { padding: 0; border: 0; background: none; color: #eae3d0; font: 700 14px "Noto Serif TC", serif; cursor: pointer; }
+  .pick canvas { display: block; width: 100%; }
+  .all[hidden] { display: none; }
+  iframe.off { position: absolute; width: 390px; height: 800px; visibility: hidden; }
+</style>
+</head>
+<body>
+<script>
+{
+  const Q = new URLSearchParams(location.search);
+  // 裡面那一格：真的遊戲（測試存檔，不碰玩家進度、不連伺服器），只換盤面底圖的筆
+  const PATCH = {
+    js(t) {
+      let s = t.replace(/\r\n/g, '\n');
+      const swap = (a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 50)); s = s.replace(a, () => b); };
+      swap('  function getStageBackboardCanvas(stage, th) {', "  window.__g = { ev: s => eval(s), v: 'A' };\n  function getStageBackboardCanvas(stage, th) {");
+      swap('if (scenic) BOARD_SCENES.draw(c, stage);', 'if (scenic) window.LOOK.draw(window.__g.v, BOARD_SCENES, c, stage);');
+      swap("const FULL_TEST = /[?&]full=1(&|$)/.test(location.search || '');", 'const FULL_TEST = true;');
+      return s;
+    },
+    html: (t, look, game) => t.replace('id="titleScreen"', 'id="noTitle"') // 不用先開燈
+      .replace(/<script src="\.\/(net-config|report|save-guard|feedback[\w-]*)\.js[^>]*><\/script>/g, '')
+      .replace(/<script[^>]*src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${look}"><\/script><script src="${game}"><\/script>`)
+  };
+  window.PATCH = PATCH;
+  const boot = async () => {
+    const get = u => fetch(u, { cache: 'no-store' }).then(r => r.text()), url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+    const [html, js, look] = await Promise.all([get('../index.html'), get('../game.js'), get('./board-print.js')]);
+    const out = PATCH.html(html, url(look), url(PATCH.js(js))).replace('<head>', `<head><base href="${new URL('../', location.href)}">`);
+    document.open(); document.write(out); document.close();
+  };
+  const page = () => {
+    const STAGES = ['屋台陣', '噴火口', '黑船砲'], LOOKS = [['0', '現在'], ['A', 'A 毛邊'], ['B', 'B 描線'], ['all', '並排']];
+    let tab = 'A', v = 'A', at = 0, g = null, live = '';
+    document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="bar"></div><iframe title="實際打"></iframe><div class="all" hidden></div>');
+    const [b1, b2] = document.querySelectorAll('.bar'), fr = document.querySelector('iframe'), all = document.querySelector('.all');
+    fr.src = window.FRAME || '?frame=1';
+    const use = () => { // 同一關只換筆觸時，那一局照打
+      g.v = v; g.ev('boardCache.clear()');
+      if (live !== String(at)) g.ev(`document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; localStorage.removeItem(RUN_KEY); startStage(${at}, 'campaign'); run.dropsLeft = 99; run.moveLes = null; updatePlayHUD(); 1`);
+      live = String(at); g.ev('renderPlay(); 1');
+    };
+    const button = (box, text, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', on); b.onclick = fn; box.append(b); };
+    const show = () => {
+      b1.innerHTML = b2.innerHTML = '';
+      LOOKS.forEach(([id, n]) => button(b1, n, tab === id, () => { tab = id; if (id !== 'all') { v = id; if (g) use(); } show(); }));
+      STAGES.forEach((n, i) => button(b2, n, at === i, () => { at = i; if (tab === 'all') tab = v; if (g) use(); show(); }));
+      fr.classList.toggle('off', tab === 'all'); all.hidden = tab !== 'all';
+      if (tab === 'all' && g && !all.children.length) {
+        LOOKS.slice(0, 3).forEach(([id, n]) => STAGES.forEach((s, i) => {
+          const b = document.createElement('button'), o = document.createElement('canvas'); b.type = 'button'; b.className = 'pick'; g.v = id; g.ev('boardCache.clear()');
+          const src = g.ev(`getStageBackboardCanvas(STAGES[${i}], { id: 'showa' })`); o.width = 540; o.height = 720; o.getContext('2d').drawImage(src, src.width > 640 ? src.width - 600 : 0, 0);
+          b.append(o, `${n.slice(0, 2).trim()} ${s}`); b.onclick = () => { tab = v = id; at = i; use(); show(); }; all.append(b);
+        }));
+        g.v = v; g.ev('boardCache.clear()');
+      }
+    };
+    show();
+    const wait = setInterval(() => { const w = fr.contentWindow; if (!w || !w.__g || !w.LOOK || w.document.readyState !== 'complete') return; clearInterval(wait); setTimeout(() => { g = w.__g; use(); show(); }, 900); }, 200);
+  };
+  Q.get('frame') ? boot() : page();
+}
+</script>
+</body>
+</html>
