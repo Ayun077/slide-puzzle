@@ -299,32 +299,43 @@ const Run = (function () {
   const headline = (n) => (n === 0 ? "六步都沒中" : n === 6 ? "六步全中" : `六步中了${"零一兩三四五"[n]}步`);
   const cardLabel = (d) => `${TAROT_DECK.find((c) => c.caseId === d.id).name}・${d.face === "upright" ? "正位" : "逆位"}`;
   const dots = (n) => [0, 1].map((i) => `<i class="${i < n ? "is-hit" : ""}"></i>`).join("");
-  // 存檔只記結局標題，用標題找回是第幾種走法（找不到＝走到當年那條，第 0 種）
-  const art = (d) => WoodcutArt.ending(d.id, d.won, Math.max(0, NINE_CASES[d.id].endings.flat().findIndex((e) => e && e.title === d.title)));
+  // 今天不能再猜了，所以沒猜中的案子也印當年的真相；只給看，不算收錄
+  const truth = (d) => ENDINGS[getCaseById(d.id).endingIds[0]];
+  const art = (d) => WoodcutArt.ending(d.id, true);
   const place = (d) => NINE_CASES[d.id].place;
   const seal = () => `<b class="ed-seal ${total() < 4 ? "is-hollow" : ""}">${total() === 6 ? "全中" : total() === 0 ? "沒中" : `${"零一兩三四五"[total()]}步`}</b>`;
-  function frontPage(day) {
-    // 頭條給猜得最好的那一案；同分取最後解的
-    const lead = [...run.done].reverse().sort((a, b) => b.score - a.score)[0];
+  const missed = (d) => (d.won ? "" : " is-missed"); // 紅筆只圈沒猜中的
+  // 頭條先給猜得最好的那一案，同分取最後解的；點底下的案子換上來
+  function frontPage(leadId) {
+    const [, month, date] = run.day.split("-").map(Number);
+    const day = `${month} 月 ${date} 日`;
+    const lead = run.done.find((d) => d.id === leadId) || [...run.done].reverse().sort((a, b) => b.score - a.score)[0];
     const rest = run.done.filter((d) => d !== lead);
     return `<div class="edition"><header><b>達爾文號外</b><span>${day}${streak() > 1 ? `　連續 ${streak()} 天` : ""}</span></header>
       <div class="ed-lead"><span class="ed-art">${art(lead)}</span>${seal()}</div>
-      <h2>${lead.title}</h2><small>${place(lead)}・${lead.stamp}</small><p class="ed-text">${lead.text || ""}</p>
-      <div class="ed-cols">${rest.map((d) => `<article><span class="ed-art">${art(d)}</span><h3>${d.title}</h3><small>${place(d).split("・").pop()}・${d.stamp.replace("正式", "")}</small></article>`).join("")}</div></div>`;
+      <h2>${truth(lead).title}</h2><small>${place(lead)}・${lead.won ? lead.stamp : "當年的真相"}</small><p class="ed-text">${truth(lead).outcome}</p>
+      <div class="ed-cols">${rest.map((d) => `<button type="button" class="ed-case${missed(d)}" data-act="lead" data-id="${d.id}"><span class="ed-art">${art(d)}</span><h3>${truth(d).title}</h3><small>${d.stamp.replace("正式", "")}・<b>看當年</b></small></button>`).join("")}</div></div>`;
   }
   function showEdition() {
-    const [, month, date] = run.day.split("-").map(Number);
     SoundFX.playStamp(total() >= 4 ? "winner" : "honorable");
     view.innerHTML = `
-      ${frontPage(`${month} 月 ${date} 日`)}
+      ${frontPage()}
       <div class="ed-desk">
         <button type="button" class="ed-book" data-act="almanac"><b>牌冊</b></button>
         <button type="button" class="deck-btn" data-act="again">${deckHtml("回去解牌")}</button>
         <button type="button" class="ed-clip" data-act="share"><b>分享</b></button>
       </div>`;
     WoodcutArt.settle(view);
+    const first = view.querySelector(".ed-case.is-missed");
+    if (first && learn("truth")) circle(first);
     view.scrollTop = 0;
     switchView("edition");
+  }
+  function swapLead(btn) {
+    const slot = [...view.querySelectorAll(".ed-case")].indexOf(btn);
+    view.querySelector(".edition").outerHTML = frontPage(btn.dataset.id);
+    WoodcutArt.settle(view);
+    view.querySelectorAll(".ed-case")[slot].focus({ preventScroll: true });
   }
   // 只報牌和成績，不寫案子
   function shareText() {
@@ -339,7 +350,8 @@ const Run = (function () {
     const el = e.target.closest("button");
     if (!el) return;
     SoundFX.playClick();
-    if (el.dataset.act === "again") Reading.next();
+    if (el.dataset.act === "lead") swapLead(el);
+    else if (el.dataset.act === "again") Reading.next();
     else if (el.dataset.act === "almanac") renderAlmanacBook();
     else Reading.shareOut(shareText(), el.querySelector("b"));
   });
