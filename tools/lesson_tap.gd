@@ -1,0 +1,126 @@
+extends Node
+## 關卡裡的道具教學：真的用滑鼠玩第 2、3、4 關，看教學什麼時候跳、關掉後有沒有繼續、會不會再跳第二次。
+##   APPDATA=<暫存資料夾>/lesson_save godot --path . -- --tool=lesson_tap --pixel --out=<資料夾> [--lang=es] [--h=1600]
+## 會真的存檔，所以一定要換掉 APPDATA，沒換就不跑。
+
+const Session = preload("res://scripts/core/session.gd")
+var _sv: SubViewport
+var _bad := 0
+var _lang := "zh"
+var _h := 1280
+var _out := "."
+
+func _ready() -> void:
+	if get_tree().root.has_meta("lesson_tap"):
+		return
+	get_tree().root.set_meta("lesson_tap", true)
+	if not OS.get_user_data_dir().contains("lesson_save"):
+		print("shot 沒換存檔位置，不跑")
+		get_tree().quit()
+		return
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			_out = a.substr(6)
+		elif a.begins_with("--lang="):
+			_lang = a.substr(7)
+		elif a.begins_with("--h="):
+			_h = int(a.substr(4))
+	Leaderboard.set_online(false)
+	I18n.set_language(_lang, false)
+	var st = load("res://scripts/core/save_store.gd").new()
+	st.data["online_off"] = true
+	SaveData.store = st
+	for k: String in load("res://scripts/ui/game_a.gd").INTROS:
+		st.data["seen_intro"].append(k)
+	st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask", "tip_combo"])
+	for lv in range(1, 4):
+		st.mark_cleared("a", lv, 3)
+	for e: Array in [[2, "hint"], [3, "undo"], [4, "slot"]]:
+		await _play(int(e[0]), String(e[1]))
+	print("shot ", "全部過" if _bad == 0 else "有 %d 項沒過" % _bad)
+	get_tree().quit()
+
+func _play(lv: int, key: String) -> void:
+	var g: Node = await _open(lv)
+	var n := 0
+	var order: Array = range(g.board.block_count()) if key == "slot" else g.level["solution"]
+	while g._lesson == "" and n < 12:
+		var went := false
+		for b in order:
+			if not g.board.is_alive(int(b)) or not g.board.tap_ok(int(b)):
+				continue
+			if key == "slot" and g.board.current_color(int(b)) in g.board.buffer:
+				continue  # 盡量放不同色，讓托盤快滿
+			await _click(g.view.get_global_transform() * g.view._block_rect(int(b)).get_center())
+			went = true
+			break
+		n += 1
+		await _wait(0.9)
+		if not went:
+			break
+	_ok("第 %d 關跳出 %s 教學（點了 %d 塊）" % [lv, key, n], g._lesson == key)
+	if g._lesson != key:
+		return
+	await _wait(0.8)
+	await _shot("lesson_%s" % key)
+	var left: int = g.board.remaining()
+	await _click(Vector2(360, 60))
+	_ok("  看的時候盤面不會動", g.board.remaining() == left)
+	var spent: int = Time.get_ticks_msec() - g._start_ms
+	var btn: Button = null
+	for b: Button in g._overlay.find_children("*", "Button", true, false):
+		btn = b
+	await _click(btn.get_global_rect().get_center())
+	await _wait(0.2)
+	_ok("  按知道了就關掉", g._overlay == null and g._lesson == "")
+	_ok("  看示範的時間沒算進去", Time.get_ticks_msec() - g._start_ms < spent, [spent, Time.get_ticks_msec() - g._start_ms])
+	var tool: Button = {"hint": g._hint_btn, "undo": g._undo_btn, "slot": g._slot_btn}[key]
+	await _wait(0.25)
+	_ok("  該按的那顆在閃", tool.scale.x > 1.01, tool.scale.x)
+	await _shot("after_%s" % key)
+	var had: int = SaveData.item_count(key)
+	await _click(tool.get_global_rect().get_center())
+	await _wait(1.2)
+	_ok("  照著按，道具真的用掉", SaveData.item_count(key) == had - 1 and {"hint": g.view.hint_block >= 0, "undo": g.board.remaining() == left + 1, "slot": g.board.slot_expanded}[key], [had, SaveData.item_count(key)])
+	g = await _open(lv)
+	for b in g.level["solution"].slice(0, 2):
+		await _click(g.view.get_global_transform() * g.view._block_rect(int(b)).get_center())
+		await _wait(0.9)
+	_ok("  重玩不會再跳", g._lesson == "")
+
+func _ok(what: String, good: bool, more = "") -> void:
+	print("shot ", "過 " if good else "沒過 ", what, " ", more)
+	if not good:
+		_bad += 1
+
+func _open(lv: int) -> Node:
+	if _sv:
+		_sv.queue_free()
+		await get_tree().process_frame
+	Session.proto = "a"
+	Session.level = lv
+	_sv = SubViewport.new()
+	_sv.size = Vector2i(720, _h)
+	_sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_sv)
+	var g: Node = load("res://scenes/game_a.tscn").instantiate()
+	_sv.add_child(g)
+	await _wait(1.2)
+	return g
+
+func _click(p: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = p
+		e.global_position = p
+		_sv.push_input(e)
+		await get_tree().process_frame
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+func _shot(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	_sv.get_texture().get_image().save_png("%s/%s_%s.png" % [_out, _lang, n])

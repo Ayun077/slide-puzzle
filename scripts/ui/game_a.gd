@@ -464,6 +464,7 @@ func start() -> void:
 	_moving = false
 	_queue.clear()
 	_run += 1
+	_lesson = ""
 	_flights = 0
 	_land_seq = 0
 	_land_done = 0
@@ -623,11 +624,19 @@ func _teach_item(force := "") -> void:
 			key = "undo"
 		elif level_no >= 4 and not board.slot_expanded and board.buffer.size() >= board.capacity - 2:
 			key = "slot"
-		if key == "" or SaveData.item_count(key) <= 0 or not _tip_once("tip_item_" + key):
+		if key == "" or _flights > 0 or _moving or busy or SaveData.item_count(key) <= 0 or not _tip_once("tip_item_" + key):
 			return
 		_track_step({"hint": 11, "undo": 12, "slot": 13}[key])
-	_tip(tr(ITEM_LESSON[key]), 4.5)
-	_blink({"hint": _hint_btn, "undo": _undo_btn, "slot": _slot_btn}[key])
+	# 示範動畫加一句話（2026-12-26 開發者：「把示範動畫放進關卡裡」）；看的時候不算時間，關掉後該按的那顆閃
+	_lesson = key
+	_pause_at = Time.get_ticks_msec()
+	var demo: Control = load("res://scripts/ui/item_demo.gd").new()
+	demo.item = key
+	load("res://scripts/ui/sign_board.gd").use("note")
+	_overlay = Ui.overlay(self, tr({"hint": "提示", "undo": "撤銷", "slot": "托盤 +1"}[key]), tr(ITEM_LESSON[key]), Ui.ACCENT, [[tr("知道了"), _close_settings, Ui.ACCENT]], demo)
+
+
+var _lesson := ""  # 正在看哪一樣道具的示範
 
 
 func _blink(b: Button) -> void:
@@ -1420,6 +1429,7 @@ func _flush_queue() -> void:
 			return
 		_on_tap.call_deferred(q)
 		return
+	_teach_item()  # 有方塊掉落的那種滑動，落定了才教
 
 
 ## 無限模式掉新排（spawn 是 eboard.spawn_row 或 pull_row）：方塊會重新編號，記下的點擊和按著的方塊跟著換
@@ -1647,6 +1657,9 @@ func _close_settings() -> void:
 		_start_ms += Time.get_ticks_msec() - _pause_at
 	_pause_at = 0
 	_close_overlay()
+	if _lesson != "":
+		_blink({"hint": _hint_btn, "undo": _undo_btn, "slot": _slot_btn}[_lesson])
+		_lesson = ""
 	view.queue_redraw()
 	if not _moving:
 		_check_end()  # 最後一塊還在飛的時候開了設定：關掉之後補結算
