@@ -3047,6 +3047,8 @@ func _endless_over() -> void:
 		lines.append(tr("+%d 金幣") % gold)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
+	if new_best:
+		v.add_child(WinCard.medal_box())
 	v.add_child(Ui.label(Scoring.comma(eboard.score), 96, Color("#3a2414")))
 	v.add_child(Ui.label(best_line, 30, Ui.GOOD if new_best else Ui.DIM))
 	var small := [[tr("返回"), _to_menu]]

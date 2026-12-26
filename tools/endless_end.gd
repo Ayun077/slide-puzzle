@@ -41,6 +41,8 @@ func _card(g: Node, name: String, record: bool) -> void:
 	_ok("  分數是這一局的分數", load("res://scripts/core/scoring.gd").comma(g.eboard.score) in texts)
 	_ok("  有沒有破紀錄寫對", (tr("本週新紀錄！") in texts) == record)
 	_ok("  沒進狂熱就不寫狂熱", g.eboard.fever > 0 or g._pull_btn.text != tr("狂熱時間：不會掉新排"), g.eboard.fever)
+	var medals: Array = g._overlay.find_children("*", "Control", true, false).filter(func(c: Control) -> bool: return c.custom_minimum_size == Vector2(66, 90) and c.is_visible_in_tree())
+	_ok("  破紀錄才有金牌，而且有掛出來", medals.size() == (1 if record else 0) and (not record or medals[0].scale.x > 0.9), medals.size())
 	await _shot("over_" + name)
 
 func _all() -> void:

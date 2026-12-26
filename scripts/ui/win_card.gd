@@ -25,7 +25,7 @@ const PAL := {"R": "#d9483b", "W": "#fff8e0", "G": "#e0a52e", "L": "#f5c84c", "D
 
 
 ## 把金牌掛上去，晚一點才掉下來晃一下
-static func hang_medal(pic: Control) -> void:
+static func hang_medal(pic: Control, delay: float = 1.6) -> void:
 	var m := Control.new()
 	m.custom_minimum_size = Vector2(11, 15) * U
 	m.size = m.custom_minimum_size
@@ -41,7 +41,7 @@ static func hang_medal(pic: Control) -> void:
 	m.pivot_offset = Vector2(5.5 * U, 0)
 	m.scale = Vector2.ZERO
 	var tw := m.create_tween()
-	tw.tween_property(m, "scale", Vector2.ONE, 0.3).set_delay(1.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "scale", Vector2.ONE, 0.3).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for a: float in [0.22, -0.14, 0.0]:
 		tw.tween_property(m, "rotation", a, 0.12)
 
@@ -65,6 +65,17 @@ static func key_row(specs: Array, width: float) -> HBoxContainer:
 		b.set_meta("sign_key", true)
 		row.add_child(b)
 	return row
+
+
+## 沒有圖可以掛的時候：金牌自己一格，放在分數上面（無限模式破紀錄，2026-12-27）
+static func medal_box() -> Control:
+	var c := CenterContainer.new()
+	var hook := Control.new()
+	hook.custom_minimum_size = Vector2(11, 13) * U
+	c.add_child(hook)
+	hang_medal(hook, 0.5)
+	(hook.get_child(0) as Control).position.x = 0
+	return c
 
 
 ## 拿到多少：圖示＋大數字（coin 金幣、stamp 祭典章）
