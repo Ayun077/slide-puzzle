@@ -1030,7 +1030,7 @@ func _process(_d: float) -> void:
 		_warn_t = 0.0
 	if board.state == ABoard.State.PLAYING and _info and _overlay == null and _bg_pause_at == 0 and not BreakTimer.is_open():
 		_refresh_info_only()
-	if board.state == ABoard.State.PLAYING and _overlay == null and not busy and _observe <= 0.0 and not _wait_tap and _ftue_step < 0 and view.hint_block < 0 and not is_daily and _bg_pause_at == 0 and not BreakTimer.is_open() and bool(SaveData.store.data["settings"].get("idle_hint", true)):
+	if board.state == ABoard.State.PLAYING and _overlay == null and not busy and _observe <= 0.0 and (not _wait_tap or _hint_due()) and _ftue_step < 0 and view.hint_block < 0 and not is_daily and _bg_pause_at == 0 and not BreakTimer.is_open() and bool(SaveData.store.data["settings"].get("idle_hint", true)):
 		_idle_t += _d
 		if _idle_t >= IDLE and view.nudge_block < 0:
 			_teach_item()
