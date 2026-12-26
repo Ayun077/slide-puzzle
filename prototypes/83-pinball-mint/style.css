@@ -5154,6 +5154,7 @@ html[data-lang="en"] .mech-drawer .plunger-btn .plunger-lbl { font-size: 12px; }
 #eventModal:not(.result) #eventDeclineBtn { justify-self: center; width: 62%; min-height: 48px; font-size: 17px; }
 @media (max-height: 700px) { #eventModal:not(.result) .event-face { width: 88px; height: 110px; } }
 .peg-show-cover { position: fixed; inset: 0; z-index: 9999; }
+.peg-show-cover.live { pointer-events: none; }
 .hud-slip { position: absolute; padding: 1px 9px 2px; background: #a82b24; color: #fff3dc; border: 2px solid #1d1412; font: 900 21px/1.25 'Shippori Mincho B1', 'Noto Serif TC', serif; white-space: nowrap; transform: translateX(-50%) rotate(-2deg); animation: hudSlip .28s ease-out; }
 .hud-slip.pay { background: #2b2320; }
 @keyframes hudSlip { from { transform: translate(-50%, -12px) rotate(-7deg) scale(1.5); opacity: 0; } }

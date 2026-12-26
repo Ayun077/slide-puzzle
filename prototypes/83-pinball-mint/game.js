@@ -19612,7 +19612,10 @@
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(`FEVER · ${L('花瓣全開','花弁開放','TULIP')} x${n}`, CHUTE_X / 2, 40.5);
   }
-  function playPegShow(before, done) {
+  // live：珠子可能還在跑（常客給謝禮、拆走零件），不暫停、不壓暗、不擋手指，只貼小籤和演有變的那個
+  function playPegShow(before, done, live) {
+    if (pegShow) pegShow.end();
+    const mine = run;
     const list = [];
     run.pegs.forEach(p => {
       const o = before.pegs.get(p), lv = p.level || 1;
@@ -19629,7 +19632,7 @@
     const melt = list.some(d => d.kind === 'gone');
     list.forEach((d, i) => { if (d.kind === 'up' && melt) d.at = 0.55; if (d.kind === 'new') d.at = 0.36 + i * 0.16; });
     const cover = document.createElement('div'); // 蓋住整個畫面：這一秒按什麼都只是跳過，不會誤射或誤按
-    cover.className = 'peg-show-cover';
+    cover.className = `peg-show-cover${live ? ' live' : ''}`;
     let timer = 0;
     const end = () => {
       if (!pegShow || pegShow.end !== end) return;
@@ -19637,9 +19640,9 @@
       clearTimeout(timer);
       cover.remove();
       hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls' || h.id === 'shine') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = d.style.boxShadow = ''; }); h.el.dataset.key = ''; } if (h.id === 'nudge') h.el.dataset.k = ''; if (h.id === 'pull') h.el.dataset.ico = ''; });
-      if (run) { if (got.length) renderPartDrawer(); updatePlayHUD(); done(); }
+      if (run && run === mine) { if (got.length) renderPartDrawer(); updatePlayHUD(); done(); }
     };
-    pegShow = { list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
+    pegShow = { live, run: mine, list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
     const watch = () => { if (performance.now() - pegShow.last > 1500) end(); else timer = setTimeout(watch, 500); }; // 畫面停了（切到背景）也要能往下走
     timer = setTimeout(watch, 500);
     cover.addEventListener('click', end);
@@ -19687,6 +19690,7 @@
   }
   function paintHudShow(t) {
     const f = Math.max(0, Math.min(1, (t - 0.2) / 0.45)), e = 1 - (1 - f) * (1 - f);
+    if (pegShow.live) return; // 數字正在跟著珠子變，不能蓋過去
     pegShow.hud.forEach(h => {
       const cur = Math.round(h.from + (h.to - h.from) * e);
       if (h.id === 'nudge') { h.el.querySelectorAll('.nudge-lamps b').forEach((b, i) => b.classList.toggle('on', i < cur)); return; } // 燈一顆一顆熄掉或亮起
@@ -19711,10 +19715,11 @@
     });
   }
   function drawPegShow(c) {
+    if (pegShow.run !== run) { pegShow.end(); return; } // 演到一半重開或離開
     // 照畫出來的影格走，一格最多算 50ms：手機卡一下也不會整段跳掉
     const now = performance.now(), from = pegShow.t, t = pegShow.t = Math.min(1, from + Math.min(50, now - pegShow.last) / PEG_SHOW_MS), clamp = x => Math.max(0, Math.min(1, x));
     pegShow.last = now;
-    if (pegShow.list.some(d => d.kind !== 'up' && from < d.at && t >= d.at)) sfxWoodThud();
+    if (!pegShow.live && pegShow.list.some(d => d.kind !== 'up' && from < d.at && t >= d.at)) sfxWoodThud();
     const slotAt = i => pegShow.petals ? 0.42 : 0.2 + i * 0.06, changed = pegShow.slots ? slotSeen.map((n, i) => pegShow.slots[i].total !== n.total) : [];
     if (changed.some((on, i) => on && from < slotAt(i) && t >= slotAt(i)) || (pegShow.layers && from < 0.35 && t >= 0.35)) sfxGearTick();
     if (t >= 1) setTimeout(pegShow.end, 0);
@@ -19724,7 +19729,7 @@
     c.save();
     tracePlayfieldArch(c); c.clip();
     c.fillStyle = `rgba(20, 13, 10, ${0.72 * clamp(t / 0.1)})`;
-    c.fillRect(0, 0, W, H);
+    if (!pegShow.live) c.fillRect(0, 0, W, H);
     c.restore();
     const part = (d, type, lv, y, sx, sy, a) => { // 比盤面上大一點，小螢幕才看得清楚
       c.save(); c.globalAlpha = a; c.translate(d.p.x, y); c.scale(sx, sy);
@@ -19773,9 +19778,10 @@
         const f = clamp(t / at), y = p.y - (1 - f * f) * 150 - (k > 0 ? Math.sin(clamp(k / 0.18) * Math.PI) * 10 : 0);
         if (k < 0) drawShowaPeg(c, 'empty', p.x, p.y, p.r, run.theme);
         part(d, p.type, lv, y, big, big, clamp(t / 0.12));
+        if (lv > 1 && k > 0) for (let i = 0; i < lv; i++) star(p.x + (i - (lv - 1) / 2) * 28.6, p.y - p.r * big - 24, 13 * (2.4 - 1.4 * clamp(k / 0.12)), clamp(k / 0.12)); // 裝上來就有星的
         return;
       }
-      const flip = k >= 0, shake = d.kind === 'down' && k > 0 ? Math.sin(k * 90) * 5 * clamp(1 - k / 0.2) : 0;
+      const flip = k >= 0 || pegShow.live, shake = d.kind === 'down' && k > 0 ? Math.sin(k * 90) * 5 * clamp(1 - k / 0.2) : 0;
       const n = Math.max(d.lv, lv), R = 13, y = p.y - p.r * big - 24;
       c.save(); c.translate(shake, 0);
       part(d, p.type, flip ? lv : d.lv, p.y, big + (d.kind === 'up' ? pop : 0), big + (d.kind === 'up' ? pop : 0), 1);
@@ -20212,8 +20218,8 @@
     eventModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     eventAcceptBtn.textContent = deal ? L('成交', '取引成立', 'Deal') : bet ? L('跟你賭', '受けて立つ', "You're on") : L('交給我', '任せて', 'Leave it to me');
     eventDeclineBtn.textContent = L('下次吧', 'また今度', 'Next time');
-    const close = () => { eventModal.classList.add('hidden'); persist(); onDone(); };
-    eventAcceptBtn.onclick = () => { run.patron = d; patronInstall(d); dayTick('events'); sfxChinJara(); updatePlayHUD(); close(); };
+    const close = before => { eventModal.classList.add('hidden'); persist(); if (before) playPegShow(before, onDone); else onDone(); };
+    eventAcceptBtn.onclick = () => { const before = boardLooks(); run.patron = d; patronInstall(d); dayTick('events'); sfxChinJara(); updatePlayHUD(); close(before); };
     eventDeclineBtn.onclick = () => { sfxWoodThud(); close(); };
     sfxParlorEvent();
     eventModal.classList.remove('hidden');
@@ -20248,6 +20254,7 @@
   function patronSettle(win) {
     const d = run && run.patron;
     if (!d || d.done) return;
+    const before = boardLooks();
     d.done = win ? 'win' : 'lose';
     const st = patronSt(d.id);
     save.patrons = { ...(save.patrons || {}), [d.id]: { n: Math.min(3, st.n + 1), last: d.done } };
@@ -20270,6 +20277,7 @@
       triggerHaptic([18, 24, 40]);
     } else { if (d.id === 'broker') patronTakeBack(d); sfxWoodThud(); }
     persist();
+    playPegShow(before, () => {}, true);
     patronShout(d.done, 2600);
   }
   // 每顆珠落袋後看一次；最後一顆落完還沒做到就算沒成
@@ -20294,7 +20302,11 @@
   function patronWaveEnd() {
     const d = run.patron;
     if (!d) return;
-    if (d.done === 'lose' && d.id === 'rival') run.cash -= Math.max(0, Math.min(d.cash, Math.round(run.cash - currentWaveBill())));
+    if (d.done === 'lose' && d.id === 'rival') {
+      const pay = Math.max(0, Math.min(d.cash, Math.round(run.cash - currentWaveBill())));
+      run.cash -= pay;
+      if (pay) addPopup(CHUTE_X / 2, 104, `${L('賭輸', '賭け負け', 'LOST BET')} −$${pay.toLocaleString()}`, '#5c3419');
+    }
     run.patron = null;
     paintPatron();
   }
@@ -22744,7 +22756,7 @@
     const showHoles = hasStock && !run.wrenchMode && run.selectedPeg !== 'plank' && !run.balls.some(b => b.inPlay); // 珠子在跑的時候不閃，免得干擾看珠
     const sealNow = !run.vs && !run.balls.length ? sectNow() : '';
     run.pegs.forEach(p => {
-      if (pegShow && pegShow.list.some(d => d.p === p)) return; // 正在演，由 drawPegShow 畫
+      if (pegShow && !pegShow.live && pegShow.list.some(d => d.p === p)) return; // 正在演，由 drawPegShow 畫
       if (p.pulled) {
         ctx.fillStyle = 'rgba(36, 25, 18, 0.45)';
         ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
@@ -23274,7 +23286,7 @@
   });
   function soloPaused() {
     if (!run || run.vs) return false;
-    if (pegShow) return true;
+    if (pegShow && !pegShow.live) return true;
     return PAUSE_MODALS.some(id => { const el = document.getElementById(id); return el && (el.classList.contains('modal') || el.classList.contains('tour-overlay')) && !el.classList.contains('hidden'); });
   }
   let last = performance.now();
@@ -24264,6 +24276,7 @@
     closeBossIntro(false);
     runKeep();
     run = null;
+    if (pegShow) pegShow.end();
     gameView.classList.remove('vs-mode', 'vs-guest');
     setCabinetLayout(false);
     vsBar.classList.add('hidden');
@@ -24432,7 +24445,7 @@
       if (tourOverlay && !tourOverlay.classList.contains('hidden')) { closeSpotlightTour(true); return; }
       if (storyScene && !storyScene.classList.contains('hidden')) { closeStory(true); return; }
       if (closeTopModal()) return;
-      if (pegShow) { pegShow.end(); return; }
+      if (pegShow && !pegShow.live) { pegShow.end(); return; }
       if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
       if (gameView && !gameView.classList.contains('hidden')) {
         if (backToHubBtn) backToHubBtn.click();
