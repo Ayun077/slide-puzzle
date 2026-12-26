@@ -82,7 +82,9 @@ func _ready() -> void:
 	await _ware(m, "g_hint")
 	await _key(m, "購買")
 	_ok("買提示：扣 230、多 3 個、吊牌還開著", st.gold() == g0 - 230 and SaveData.item_count("hint") == n0 + 3 and _open(m))
+	var t0: int = _demo(m)._start
 	await _key(m, "購買")
+	_ok("連買時示範接著演", _demo(m)._start == t0)
 	_ok("連買第二次", st.gold() == g0 - 460 and SaveData.item_count("hint") == n0 + 6)
 	await _click(Vector2(360, 60))
 	await _wait(0.3)
@@ -151,3 +153,6 @@ func _arg(k: String, d: String) -> String:
 		if a.begins_with("--%s=" % k):
 			return a.substr(k.length() + 3)
 	return d
+
+func _demo(m: Control) -> Control:
+	return m._store_page._dlg.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return "_start" in c and "item" in c)[0]
