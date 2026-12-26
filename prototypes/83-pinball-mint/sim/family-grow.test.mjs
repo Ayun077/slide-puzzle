@@ -31,7 +31,7 @@ poor.startStage(0, 'campaign');
 ok(poor.run && poor.run.dropsLeft === 5 && poor.save.gems === 0, '0 金錠仍可免費開第壹關');
 poor.run.cash = 9e9;
 poor.finishRun(true);
-ok(poor.save.gems === poor.stage0FarmReward(true) && poor.save.gems === 380, `第壹關重打過關賺 ${poor.save.gems} 金錠`);
+ok(poor.save.gems === poor.stage0FarmReward(true) && poor.save.gems === 30, `第壹關重打過關賺 ${poor.save.gems} 金錠`);
 
 // 入場扣費與失敗退費
 const rich = makeApi(2000);

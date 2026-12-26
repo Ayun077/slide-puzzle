@@ -1808,9 +1808,9 @@
   function openEarn(need) {
     // 無畫面測試沒有彈窗可開，留一行提示就好
     if (globalThis.__SHOWA_HEADLESS) { walletToast(L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`)); return; }
-    // 只有一張紙：免費的第壹關和一關更值得重打的，各一列，賺得多的在上面。不要再加框（2026-12-26 使用者嫌方框太多）
-    const st = earnStage(), rows = [[STAGES[0], stage0FarmReward(true), L('免費', '無料', 'Free')]];
-    if (st) rows[earnNet(st) > rows[0][1] ? 'unshift' : 'push']([st, earnNet(st), guestHint()]);
+    // 只有一張紙一列：推薦重打的那關；還沒有可推薦的才放第壹關。不要再加框（2026-12-26 使用者嫌方框太多）
+    const st = earnStage(), free = L('免費入場', '入場無料', 'Free entry'), guest = st && guestHint();
+    const rows = [st ? [st, earnNet(st), (payLater(st) ? free : L(`門票 ${stageEntryFee(st)}`, `入場料 ${stageEntryFee(st)}`, `Fee ${stageEntryFee(st)}`)) + (guest ? `<br>${guest}` : '')] : [STAGES[0], stage0FarmReward(true), free]];
     openModeSheet({
       title: L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`),
       sheet: () => ({
@@ -3405,31 +3405,28 @@
     const next = STAGE_ENTRY_FEES.findIndex((_, i) => !save.clearedStages.includes(i));
     return STAGE_ENTRY_FEES[next < 0 ? STAGE_ENTRY_FEES.length - 1 : next];
   }
-  // 重打免費的第壹關：給最新一關入場費的四分之一，只當保底（2026-12-26 使用者要求從一半調低，讓人有動力回去打別的關）。
-  // 要一直比推薦重打的關少（sim/stage0-farm.test.mjs 會檢查）
+  // 重打免費的第壹關：固定 30 錠，不跟著進度變高（2026-12-26 使用者定案）：後期一波就打完，給多了大家只會回來刷它
   function stage0FarmReward(alreadyCleared) {
-    return alreadyCleared ? Math.max(30, Math.ceil(newestStageFee() / 40) * 10) : STAGES[0].reward;
+    return alreadyCleared ? 30 : STAGES[0].reward;
   }
-
   const repeatReward = st => (st.id === 0 ? stage0FarmReward(true) : Math.max(35, Math.round(st.reward * 0.72)));
-  // 缺錢時，除了免費的第壹關再推薦一關重打：付得起門票、淨賺至少比第壹關多兩成、有把握再過的裡面，期望值最高的
-  // 把握＝上次賺超過帳單多少＋離最新進度多遠（養成變強了）。首領關不推薦：難，而且客人不會來
+  // 錢不夠付最新一關時，推薦一關已經過的「先打後付」：不先收門票，過關才從獎金扣，沒過就沒有獎金也不欠錢
+  // 挑期望值最高的。把握＝上次賺超過帳單多少＋離最新進度多遠（養成變強了）。首領關不推薦：難，而且客人不會來
   function earnStage() {
-    const farm = stage0FarmReward(true), n = save.clearedStages.length;
+    const n = save.clearedStages.length;
     let best = null, top = 0;
     STAGES.forEach(st => {
       if (st.id === 0 || st.boss || (st.ch || 0) >= CAMPAIGN_CHAPTERS || !save.clearedStages.includes(st.id)) return;
-      const fee = stageEntryFee(st), net = repeatReward(st) - fee;
-      if (fee > save.gems || net < farm * 1.2) return;
-      const sure = Math.max(0.3, Math.min(0.9, 0.3 * (save.bestScores[st.id] || 0) / st.bills[st.bills.length - 1] + 0.04 * (n - 1 - st.id)));
-      const worth = net * sure - fee * 0.5 * (1 - sure);
+      const sure = Math.max(0.1, Math.min(0.9, 0.3 * (save.bestScores[st.id] || 0) / st.bills[st.bills.length - 1] + 0.04 * (n - 1 - st.id)));
+      const worth = earnNet(st) * sure;
       if (worth > top) { best = st; top = worth; }
     });
     return best;
   }
+  const payLater = st => { const e = save.gems < newestStageFee() ? earnStage() : null; return !!(e && st && e.id === st.id); };
   const earnNet = st => repeatReward(st) - stageEntryFee(st);
   const earnName = st => L(`第 ${st.id + 1} 關 +${earnNet(st)}`, `第${st.id + 1}台 +${earnNet(st)}`, `Stage ${st.id + 1} +${earnNet(st)}`);
-  const guestHint = () => (featureOn('versus') && guestSt().n < GUEST_PER_DAY ? L('可能有客人', '客が来るかも', 'Guest may visit') : L('已扣門票', '差引', 'Net'));
+  const guestHint = () => (featureOn('versus') && guestSt().n < GUEST_PER_DAY ? L('可能有客人', '客が来るかも', 'Guest may visit') : '');
 
   function endlessEntryFee() {
     return 30;
@@ -7841,7 +7838,7 @@
         const chairsNext = displayCh === 9 && chairsOpen() && storyFresh('chairs'); // 打通主線、還沒打過終章：入場券換成終章
         const fFee = chairsNext ? 0 : stageEntryFee(displayStage);
         const canAffordNext = save.gems >= fFee;
-        const earn = canAffordNext ? null : earnStage(); // 錢不夠又有別的關能賺：門票改成攤開兩個選項
+        const earn = canAffordNext ? null : earnStage(); // 錢不夠：門票直接換成推薦重打的那關（先打後付）
         const synOk = isMarbleSynergy(displayCh, mObj.id);
         const recoIds = REGION_MARBLE_RECO[displayCh] || [];
         const recoNames = recoIds.map(id => {
@@ -7904,8 +7901,8 @@
           <div class="home-ticket-wrap">
             <button id="parlorPlayBtn" class="home-ticket${canAffordNext ? '' : ' low-gems'}" type="button">
               ${canAffordNext ? `<i class="ticket-no">${ticketNo}</i>` : ''}
-              <span class="ticket-main"><strong>${canAffordNext ? ticketName : earn ? L('賺金錠', '金塊を稼ぐ', 'Earn ingots') : L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`)}</strong>${canAffordNext ? '' : `<small>${L('門票', '入場料', 'Fee')} <i class="pu ingot"></i>${fFee}</small>`}</span>
-              <span class="ticket-stub"><b>${chairsNext ? L('入座', '着席', 'SIT') : canAffordNext && displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : earn ? L('選關', '選ぶ', 'PICK') : L('開始', '開始', 'START')}</b><small>${canAffordNext && fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : earn ? L(`還差 ${fFee - save.gems}`, `あと ${fFee - save.gems}`, `${fFee - save.gems} short`) : L('免費', '無料', 'Free')}</small></span>
+              <span class="ticket-main"><strong>${canAffordNext ? ticketName : earn ? earnName(earn) : L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`)}</strong>${canAffordNext ? '' : `<small>${L(`離下一關還差 ${fFee - save.gems}`, `次の台まであと ${fFee - save.gems}`, `${fFee - save.gems} short for next`)}</small>`}</span>
+              <span class="ticket-stub"><b>${chairsNext ? L('入座', '着席', 'SIT') : canAffordNext && displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</b><small>${canAffordNext && fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small></span>
             </button>
           </div>
           ${claimN && !snap ? `<button id="parlorFarmBtn" class="home-bounty" type="button"><b>${L('懸賞', '懸賞', 'Bounty')}</b><span><i class="pu ingot"></i>+${claimN}</span><em>${L('領取', '受取', 'Claim')}</em></button>` : ''}
@@ -7965,8 +7962,7 @@
         }
         hero.querySelector('#parlorPlayBtn').addEventListener('click', () => {
           if (chairsNext) { sfxWoodThud(); startChairs(); return; }
-          if (earn) { sfxWoodThud(); openEarn(fFee - save.gems); return; }
-          enterStage(canAffordNext ? displayStage.id : 0, 'campaign');
+          enterStage(canAffordNext ? displayStage.id : earn ? earn.id : 0, 'campaign');
         });
         hero.querySelector('#parlorRegionBtn').addEventListener('click', () => {
           activeChapter = displayCh;
@@ -8168,7 +8164,7 @@
           const cleared = save.clearedStages.includes(st.id);
           const stUnlocked = isStageUnlocked(st);
           const best = save.bestScores[st.id] || 0;
-          const fee = stageEntryFee(st);
+          const fee = payLater(st) ? 0 : stageEntryFee(st);
           const canAfford = save.gems >= fee;
           // 和結算一致：重打第壹關給 28，其餘給 max(35, 首通的 72%)
           const repeatEst = repeatReward(st);
@@ -11959,7 +11955,7 @@
   // 主線營收加成（2026-12-18 使用者定案）：最後營收是最後帳單的幾倍，過關金錠多幾成；封頂 3 成，免得回頭刷舊關賺太多
   const CASH_BONUS = [[1.5, 0.1], [2, 0.2], [3, 0.3]];
   function cashBonus() {
-    const bill = run && run.mode === 'campaign' && run.stage.id !== 0 ? finalBill() : 0; // 第 1 關重打的金錠已隨進度調高，再加會變刷錢點
+    const bill = run && run.mode === 'campaign' && run.stage.id !== 0 ? finalBill() : 0; // 第 1 關太好打，再加成會變刷錢點
     const hit = bill > 0 ? CASH_BONUS.filter(b => run.cash >= bill * b[0]) : [];
     return { rate: hit.length ? hit[hit.length - 1][1] : 0, next: bill > 0 && CASH_BONUS[hit.length] ? { cash: Math.ceil(bill * CASH_BONUS[hit.length][0]), rate: CASH_BONUS[hit.length][1] } : null };
   }
@@ -12107,7 +12103,7 @@
     const week = mode === 'weekly' ? getWeekConfig() : null;
     const ups = week ? WEEK_UPS : (save.upgrades || {});
 
-    let entryFee = 0;
+    let entryFee = 0, lateFee = 0;
     if (mode === 'endless' && !forceCoach) {
       const fee = endlessEntryFee();
       if (save.gems < fee) {
@@ -12120,7 +12116,8 @@
       }
       entryFee = fee;
     } else if (mode === 'campaign' && !forceCoach) {
-      const fee = stageEntryFee(stage);
+      lateFee = !opts.tier && payLater(stage) ? stageEntryFee(stage) : 0; // 先打後付
+      const fee = lateFee ? 0 : stageEntryFee(stage);
       if (fee > 0) {
         if (save.gems < fee) {
           const short = fee - save.gems;
@@ -12177,6 +12174,7 @@
       t0: Date.now(),
       mode,
       entryFee,
+      lateFee,
       billTier: mode === 'campaign' && billTierCan(stage.id, opts.tier) ? opts.tier : 0,
       dayBills,
       stage, marble, theme,
@@ -13290,7 +13288,7 @@
       { target: '#parlorVista', title: L('三關一區，一路打到帝都', '3台で1地域、帝都を目指そう', 'Three stages a region, all the way to Teito'), body: L('共十區三十關\n點風景，看日本地圖', '全10地域・30台\n景色を押すと日本地図', '10 regions, 30 stages\nTap the view for the map') }
     ] },
     { id: 'replay', when: () => onHome() && nextFeeShort(), steps: () => [
-      { target: '#parlorRegionBtn', title: L('想重打，來這裡選關', 'もう一度打つなら、ここから', 'Replay any stage from here'), body: L('金錠不夠時，第 1 關免費入場', '金塊が足りない時、第1台は無料', 'Out of ingots? Stage 1 is free') }
+      { target: '#parlorRegionBtn', title: L('想重打，來這裡選關', 'もう一度打つなら、ここから', 'Replay any stage from here'), body: L('金錠不夠時，會有一關免費入場', '金塊が足りない時、入場無料の台がある', 'Out of ingots? One stage is free to enter') }
     ] },
     { id: 'codex', when: () => onHome() && (save.clearedStages || []).length >= 2, steps: () => [
       { target: '.b-tab[data-tab="codex"]', title: L('手帖開放了', '手帖が開いた', 'Your notebook is open'), body: L('每天三張懸賞，做到就領金錠', '毎日3枚の懸賞、達成で金塊', 'Three bounties a day, paid in ingots') }
@@ -14656,7 +14654,7 @@
     const st = run.stage, done = save.clearedStages.includes(st.id);
     const base = st.id === 0 ? stage0FarmReward(done) : done ? Math.max(35, Math.round(st.reward * 0.72)) : st.reward;
     return Math.round(base * (hasArtifactSet('imperial') ? 1.15 : 1)) + Math.round(base * cashBonus().rate)
-      + (run.billTier > stageSeal(st.id) ? billTierReward(st, run.billTier) : 0);
+      + (run.billTier > stageSeal(st.id) ? billTierReward(st, run.billTier) : 0) - (run.lateFee || 0);
   }
   // 錢夠付完剩下的帳單，補給上就掛出一塊紅暖簾；按了先攤開紙札講清楚，再按一次才打烊，免得手滑少打好幾波
   function paintCloseEarly() {
@@ -14842,7 +14840,7 @@
           : (alreadyCleared ? Math.max(35, Math.round(run.stage.reward * 0.72)) : run.stage.reward);
       } else {
         const wavesCleared = Math.max(0, run.wave - 1);
-        reward = run.entryFee > 0
+        reward = run.lateFee ? 0 : run.entryFee > 0
           ? failRefund(run.entryFee, wavesCleared, (run.stage.bills && run.stage.bills.length) || 5, !alreadyCleared)
           : Math.max(10, run.wave * 10);
       }
@@ -14888,6 +14886,7 @@
     if (sealInfo) reward += sealInfo.amt;
     const cashUp = won ? cashBonus() : { rate: 0, next: null };
     reward += Math.round(baseReward * cashUp.rate);
+    if (won && run.lateFee) reward -= run.lateFee; // 先打後付：過關才扣門票
     save.gems += reward;
     // 賽季通行證點數
     const passPts = passAddPts(weekRes ? (weekRes.from < 1 && weekRes.reach >= 1 ? PASS.daily : 0) : run.mode === 'endless' ? Math.min(PASS.endlessCap, run.wave * PASS.endlessWave)
@@ -15041,7 +15040,7 @@
     modalDoubleAdBtn.classList.toggle('gold', !!nextSt); // 朱紅只留給下一關
     modalNextBtn.innerHTML = nextSt ? `${L('下一關', '次の台へ', 'Next stage')}${nextFee ? `<span class="cost"><i class="pu ingot"></i>${nextFee}</span>` : ''}` : '';
     document.getElementById('endActions').classList.toggle('stack', !!nextSt);
-    document.getElementById('endGemNote').textContent = !won && run.entryFee > 0 && reward > 0 ? L('退還門票', '入場料返還', 'fee refund') : cashUp.rate ? L(`營收加成 ${cashUp.rate * 100}%`, `売上ボーナス ${cashUp.rate * 100}%`, `${cashUp.rate * 100}% earnings bonus`) : '';
+    document.getElementById('endGemNote').textContent = !won && run.entryFee > 0 && reward > 0 ? L('退還門票', '入場料返還', 'fee refund') : run.lateFee ? (won ? L('已扣門票', '入場料差引', 'after fee') : L('沒有扣錢', '支払いなし', 'nothing lost')) : cashUp.rate ? L(`營收加成 ${cashUp.rate * 100}%`, `売上ボーナス ${cashUp.rate * 100}%`, `${cashUp.rate * 100}% earnings bonus`) : '';
     const passEl = document.getElementById('endPassGain');
     passEl.classList.toggle('hidden', !passPts);
     passEl.innerHTML = passPts ? `${uiIcon('pass')}<strong>+${passPts}</strong>` : '';
@@ -24470,7 +24469,7 @@
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
       payBest, spawnLanding, landShown, landNote,
-      startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
+      startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
