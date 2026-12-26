@@ -10650,11 +10650,11 @@
   }
 
   // ===== 彈珠盒（2026-12-15）：一格一顆珠的木盒，點珠子滾到上面的絨布墊 =====
-  // 主角後面那塊色布：四個固定顏色裡挑離彈珠本色最遠的，珠子才跳得出來
+  // 主角後面那塊色布：藍、淺紅、黃裡挑離彈珠本色最遠的，珠子才跳得出來
   function heroGround(col) {
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = /^#[0-9a-f]{6}/i.test(col || '') ? rgb(col) : [128, 128, 128];
     const far = h => rgb(h).reduce((t, v, i) => t + (v - a[i]) ** 2, 0);
-    return ['#8e2620', '#1d3a63', '#1f5c49', '#4b2d73'].reduce((x, y) => (far(y) > far(x) ? y : x));
+    return [PRINT.U, PRINT.RD, PRINT.Y].reduce((x, y) => (far(y) > far(x) ? y : x));
   }
   function buildMarbleBox() {
     const list = MARBLES.concat(GIFT_MARBLES).filter(m => featureOn('marbles') || m.id === 'brass' || m.id === 'glass' || save.unlockedMarbles.includes(m.id));
@@ -10677,7 +10677,7 @@
         [L('落袋', '入賞', 'Payout'), x => `x${Number((x.valMult * (x.mainPay || x.payMult || 1)).toFixed(2))}`]
       ].map(([k, f]) => [k, f(tm), f(nx || tm)]).filter(([, now, next]) => now !== next || (now !== '+$0' && now !== '+0'));
       stage.innerHTML = `
-        <div class="mbox-cushion" style="background:${heroGround(m.baseCol)}"><canvas width="480" height="480"></canvas></div>
+        <div class="mbox-cushion" style="background-color:${heroGround(m.baseCol)}"><canvas width="480" height="480"></canvas></div>
         <div class="mbox-info">
           <div class="mbox-name"><h3>${escHtml(T(m, 'name'))}</h3><button type="button" class="marble-q" aria-label="${L('詳細數值', '詳しい数値', 'Details')}">?</button></div>
           ${marbleHook(m)}

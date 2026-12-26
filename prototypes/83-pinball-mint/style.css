@@ -6118,3 +6118,21 @@ html[data-skin] .ms-goods > span { background: #dbd2ba; border: 3px solid #29211
 html[data-skin] :is(.ms-flow li, .ms-goals span) { background: #dbd2ba; }
 html[data-skin] .ms-ladder li.cur { background: #f6c453; box-shadow: none; }
 html[data-skin] .ms-rules summary { border-radius: 0; }
+/* ===== 彈珠收藏與上方分頁換版畫 ===== */
+#hubContent > .codex-tabs { background: #29211f; }
+#hubContent > .codex-tabs .sub-pill:not(.active, .locked) { color: #cfc19c; }
+#hubContent > .codex-tabs .sub-pill.active { color: #29211f; background: #ff7d6a; }
+html[data-skin] .mbox-stage { color: #29211f; background: #eae3d0; border-color: #29211f; }
+html[data-skin] .mbox-cushion { background-image: conic-gradient(from 6deg, var(--mb-cut) 0 13deg, transparent 0 36deg, var(--mb-cut) 0 47deg, transparent 0 74deg, var(--mb-cut) 0 90deg, transparent 0 111deg, var(--mb-cut) 0 121deg, transparent 0 148deg, var(--mb-cut) 0 165deg, transparent 0 187deg, var(--mb-cut) 0 199deg, transparent 0 226deg, var(--mb-cut) 0 241deg, transparent 0 263deg, var(--mb-cut) 0 274deg, transparent 0 302deg, var(--mb-cut) 0 318deg, transparent 0); --mb-cut: rgba(41, 33, 31, 0.2); border-right: 3px solid #29211f; }
+html[data-skin] .mbox :is(.mbox-name h3, .mbox-detail dt, .mbox-detail small) { color: #5a4f45; }
+html[data-skin] .mbox :is(.marble-hook b, .mbox-detail dd b) { color: #a5332a; }
+html[data-skin] .mbox-detail dl { border-top: 2px solid #29211f; }
+html[data-skin] .marble-q { color: #29211f; background: #f6c453; }
+html[data-skin] .mbox-acts .marble-pips i { border-color: currentColor; }
+html[data-skin] .mbox-well { background: #29211f; border: 2px solid #29211f; box-shadow: 0 0 0 2px #94866c; }
+html[data-skin] .mbox-cell.sel .mbox-well { box-shadow: 0 0 0 4px #ff7d6a; }
+html[data-skin] .mbox-well em { color: #eae3d0; background: #29211f; border: 0; border-radius: 0; clip-path: var(--print-chip); }
+html[data-skin] .mbox-well em.can { color: #29211f; background: #f6c453; }
+html[data-skin] .mbox-well em.use { color: #29211f; background: #ff7d6a; }
+html[data-skin] .mbox-well em.lv i { background: #f6c453; }
+.mbox-cell > b { text-shadow: none; }
