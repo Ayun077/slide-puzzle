@@ -925,7 +925,7 @@
   }
   // ---- 首領對打（2026-12-25 使用者選第 4、7、9 區）：打過那一區的首領關，選關頁最後多一張，可打可不打 ----
   // 一人一種打法，寫在 VS_BOT_LEVELS（val／upgrade／mid）；贏了送頭銜。
-  // 盤面用那一區的第二台：首領台在對戰裡也會套首領干擾，左右不公平
+  // 盤面各有專屬的一張（DUEL_STAGES）
   const DUELS = {
     3: {
       bot: 'patron4', title: ['大當都藏在正中間', '真ん中を守る', 'Guards the middle'],
@@ -952,7 +952,7 @@
       draw: ['「平手最沒意思了，再賭一場。」', '「引き分けが一番つまらん。もう一勝負だ。」', '"A draw is the dullest thing. Bet again."']
     }
   };
-  const duelStage = ch => ch * 3 + 1;
+  const duelStage = ch => 100 + ch; // DUEL_STAGES 的編號
   const duelOpen = ch => !!DUELS[ch] && (save.clearedStages || []).includes(ch * 3 + 2);
   const duelWon = ch => !storyFresh(`duel${ch}_win`);
   const duelOfBot = bot => (bot && !bot.shadow ? Object.keys(DUELS).map(Number).find(ch => DUELS[ch].bot === bot.level) : undefined);
@@ -1391,6 +1391,7 @@
 
   function stageTitle(st) {
     const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    if (st.title) return L(...st.title);
     if (st.id === CHAIRS_ID) return L('終 · 兩張椅子', '終 · 二つの椅子', 'Fin. Two Chairs');
     if (lang === 'en') return STAGE_EN[st.id] || st.name;
     if (lang === 'zh-Hans') return toHans(st.name);
@@ -2797,7 +2798,7 @@
   const PARTS = {
     gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '撞一下，珠子多值 $18', descJa: '衝突ごとに玉価値 +$18（星数で倍率上昇）', descEn: '+$18 ball value per hit (scales with stars)' },
     split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に（★3は3玉）、1玉1回。分裂後の玉は部品の加算が6割に', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 60% from parts' },
-    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  short: 'x1.45',  desc: '彈飛珠子，價值 x1.45。同一顆珠撞到第 2 面起，每面再多 0.1', descJa: '玉を弾き返し玉価値 x1.45。同じ玉が2面目以降に当たるごとに +0.1、同じ太鼓は1玉1回', descEn: 'Bounces the ball, value x1.45. Each extra drum the same ball hits adds +0.1' },
+    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  get short() { return `x${drumShow()}`; },  get desc() { return `彈飛珠子，價值 x${drumShow()}。同一顆珠撞到第 2 面起，每面再多 0.1`; }, get descJa() { return `玉を弾き返し玉価値 x${drumShow()}。同じ玉が2面目以降に当たるごとに +0.1、同じ太鼓は1玉1回`; }, get descEn() { return `Bounces the ball, value x${drumShow()}. Each extra drum the same ball hits adds +0.1`; } },
     piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆出 $90', descJa: '3回衝突で賞金爆発＆大当り花弁を開放', descEn: '3 hits burst cash & open center tulip' },
     magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '把珠子吸過來，擦過就給錢', descJa: '付近の玉を引き寄せ接触で小銭獲得', descEn: 'Pulls nearby balls & grants cash on graze' },
     recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '掉進最差的袋子，免費重打', descJa: '返魂印を付与し、最低倍率／封鎖袋で無料再発射（星で強化）', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
@@ -2810,7 +2811,7 @@
     omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
     saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '撞一下存 $40，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成', descJa: '当たるたびに $40 を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ', descEn: 'Banks $40 a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over' },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
-    lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給的錢越多。提燈會一起變亮', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
+    lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給錢越多，珠子也變值錢。提燈會一起變亮', descJa: '当たるほど灯りが増し、現金も玉の価値も上がる', descEn: 'Heats up each hit: more cash and ball value' }
   };
 
   // 六葉風車「順風」：分裂過的珠子再撞別的風車，幣值加多少（會乘星數倍率）
@@ -2836,7 +2837,7 @@
   // 儲值回饋限定零件（商店與關卡獎勵都拿不到）。值 = 外形沿用哪一種零件；效果在撞擊判定裡各自寫
   // 零件列上方那一行：選到的零件做什麼，越短越好
   const PART_SHORT = {
-    gold: ['+$18', '+$18', '+$18'], split: ['1 顆變 2 顆', '1玉が2玉に', '1 ball → 2'], mult: ['價值 x1.45', '価値 x1.45', 'Value x1.45'],
+    gold: ['+$18', '+$18', '+$18'], split: ['1 顆變 2 顆', '1玉が2玉に', '1 ball → 2'], get mult() { return [`價值 x${drumShow()}`, `価値 x${drumShow()}`, `Value x${drumShow()}`]; },
     piggy: ['撞 3 次 +$90', '3回で +$90', '3 hits: +$90'], magnet: ['吸珠子', '玉を吸う', 'Pulls balls'], recycle: ['救回一次', '1回やり直し', 'One free retry'],
     gong: ['撞 4 次，全部 +$15', '4回で全玉 +$15', '4 hits: all +$15'], abacus: ['越撞越多', '当たるほど増える', 'More per hit'], fan: ['吹回上面 +$20', '上へ戻す +$20', 'Blows up, +$20'],
     plank: ['改方向', '向きを変える', 'Redirects'], torii: ['穿過 x1.45', 'くぐると x1.45', 'Pass: x1.45'], omikuji: ['抽籤', 'くじ引き', 'Draws luck'],
@@ -4019,6 +4020,41 @@
       return out;
     }
   };
+  // 首領對打的專屬盤面（2026-12-25 使用者要求）：地形配合首領的打法。左右對稱，不進主線、名台、對戰抽台
+  // ownHoles＝孔自己排滿，不自動補（自動補的常落在珠子到不了的死角）
+  const mirrorPins = list => {
+    const left = list.filter(p => p.type === 'pin' && p.x < 264);
+    return list.filter(p => p.type !== 'pin').concat(left, left.map(p => ({ ...p, x: 556 - p.x })));
+  };
+  const pairHoles = (...xy) => xy.flatMap(([x, y, type = 'empty']) => (x === 278 ? [{ x, y, type }] : [{ x, y, type }, { x: 556 - x, y, type }]));
+  const DUEL_STAGES = {
+    // 御簾之間：兩道直簾圍出內室，好位置和大當都在簾子裡
+    3: {
+      id: 103, ch: 3, title: ['御簾之間', '御簾の間', 'Behind the Curtain'], name: '御簾之間', bills: [0, 0, 0], reward: 0, boss: null, ownHoles: true,
+      slots: [2, 3, 16, 3, 2], walls: [[190, 350, 190, 490], [368, 350, 368, 490]], movers: [],
+      buildPegs() {
+        return mirrorPins(makeNailForest(pairHoles([278, 170], [110, 155], [160, 200], [225, 260], [278, 345], [240, 415], [278, 480, 'basic'], [115, 400, 'basic'], [115, 555], [180, 575]), this.walls));
+      }
+    },
+    // 倒轉沙漏：珠子全擠過中間的細口，口邊的零件撞得最多
+    6: {
+      id: 106, ch: 6, title: ['倒轉沙漏', '逆さ砂時計', 'Turned Hourglass'], name: '倒轉沙漏', bills: [0, 0, 0], reward: 0, boss: null, ownHoles: true,
+      slots: [7, 3, 9, 3, 7], walls: [[22, 235, 205, 375], [536, 235, 353, 375], [205, 375, 130, 480], [353, 375, 428, 480]], movers: [],
+      buildPegs() {
+        return mirrorPins(makeNailForest(pairHoles([278, 175], [95, 150], [140, 195], [205, 245, 'basic'], [200, 300], [215, 175], [238, 400], [278, 450, 'basic'], [235, 505]), this.walls));
+      }
+    },
+    // 賭桌：兩側和中央很高，夾在中間的幾乎沒有
+    8: {
+      id: 108, ch: 8, title: ['銀座賭桌', '銀座の賭場', 'The Betting Table'], name: '銀座賭桌', bills: [0, 0, 0], reward: 0, boss: null, ownHoles: true,
+      slots: [11, 1, 14, 1, 11], walls: [[278, 235, 205, 320], [278, 235, 351, 320]],
+      movers: [{ x: 278, y: 505, w: 96, h: 14, minX: 150, maxX: 406, speed: 150, dir: 1 }],
+      buildPegs() {
+        return mirrorPins(makeNailForest(pairHoles([278, 165], [110, 150], [155, 195], [75, 215], [210, 215], [125, 290], [68, 315], [278, 430, 'basic'], [105, 440, 'basic'], [65, 585], [204, 455]), this.walls));
+      }
+    }
+  };
+  const extraStage = id => (id === CHAIRS_ID ? CHAIRS_STAGE : Object.values(DUEL_STAGES).find(s => s.id === id));
   // 2026-12-17 使用者定的難度：沒儲值的玩家要多試幾次才過（約三成），帶兩個儲值回饋零件一兩次就過，每一關都照這樣
   // 逐關用走到那裡買得起的養成各量 50 局，再照使用者實績（機器人的 3.4～9.7 倍）換算。改零件、彈珠、齒輪強度後要重量。第 1～12、17 關沿用舊算法
   // 2026-12-19 使用者實測第 27 關賺到帳單 3 倍（機器人的 16 倍）：第 24～30 關重訂，換算倍數改 11 倍（第 27 關 13、第 30 關 10）。工具 sim/bill-fit.bench.mjs
@@ -4041,12 +4077,13 @@
   // 第 1～6 關整條重訂（2026-12-24 使用者：「讓難度慢慢上升」）：亂打的新手原本是 100→52→76→4→0→2%，第 3→4 關斷崖。量測 sim/early-curve.bench.mjs
   // 第 7～9 關同日接順（使用者：「讓亂打的新手不會在第 7 關全倒」）：原本亂打三關都是 0%
   // 第 10～15 關同日接順（使用者：「讓三萬二跳八萬五變平順」）：末波原本 32000→85000，現在每關約 1.1～1.3 倍；第 16 關起不動
+  // 第 10～30 關整段拉高（2026-12-25 使用者：「關卡必須要有挑戰性，全部都一下通過就沒感覺了」）：他用天下布武印三魂、改造全滿、沒有回饋品，隨便打第 30 關賺 260 萬、湊出兩個三星風車賺 809 萬，機器人同配備約 65 萬
   const EARLY_BILLS = [
     [350, 930, 1950], [400, 1000, 2050, 3600, 5500], [320, 880, 1750, 3000, 4900], [500, 1700, 3900, 7000, 10500], [500, 1650, 3500, 6500, 11000], [750, 2500, 5800, 10800, 17000],
-    [600, 2200, 5000, 10500, 17500], [1000, 3800, 8500, 16000, 25500], [1050, 3900, 9500, 19500, 32000], [1250, 4800, 11500, 24000, 41000], [1250, 4900, 11500, 24500, 45500], [1450, 5400, 13500, 29500, 55000],
-    [1600, 6200, 16500, 36000, 66000], [1600, 5700, 16000, 37000, 73000], [1650, 6500, 19500, 45000, 88000], [3500, 16000, 52000, 106000, 203000], [3100, 12000, 33500, 70000, 145000], [3700, 15500, 41000, 91000, 184000],
-    [2600, 10000, 25000, 46000, 81000], [3200, 19000, 63000, 132000, 265000], [3100, 18000, 51000, 103000, 205000], [3100, 16500, 45000, 89000, 183000], [2500, 14500, 40000, 89000, 195000], [4700, 19000, 46000, 95000, 196000],
-    [3600, 14000, 35000, 62000, 118000], [7500, 17000, 49000, 96000, 195000], [8500, 17000, 58000, 123000, 248000], [9500, 29000, 90000, 185000, 325000], [9500, 24000, 72000, 155000, 345000], [12000, 27000, 79000, 166000, 360000]
+    [600, 2200, 5000, 10500, 17500], [1000, 3800, 8500, 16000, 25500], [1050, 3900, 9500, 19500, 32000], [1250, 4800, 11500, 24000, 54000], [1250, 4900, 14000, 41000, 91000], [1450, 5400, 18000, 61000, 135000],
+    [1600, 6400, 25000, 100000, 225000], [1600, 5800, 21000, 76000, 170000], [1650, 7000, 30000, 130000, 285000], [3500, 16000, 59000, 220000, 480000], [3100, 13000, 51000, 210000, 460000], [3700, 16000, 67000, 280000, 630000],
+    [2600, 10000, 39000, 150000, 340000], [3200, 19000, 77000, 320000, 700000], [3100, 18000, 89000, 440000, 970000], [3100, 16500, 76000, 350000, 770000], [2500, 14500, 68000, 320000, 700000], [4700, 21000, 96000, 440000, 970000],
+    [3600, 15000, 66000, 280000, 630000], [7500, 30000, 120000, 480000, 1070000], [8500, 35000, 140000, 580000, 1300000], [9500, 45000, 210000, 990000, 2200000], [9500, 47000, 240000, 1200000, 2600000], [12000, 69000, 390000, 2200000, 5000000]
   ];
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
@@ -4060,7 +4097,7 @@
     if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) / 50) * 50);
     if (STAGE_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = STAGE_BILLS[st.id].slice();
     if (st.id > 1 && (st.ch || 0) < CAMPAIGN_CHAPTERS) st.bills = st.bills.map((b, w) => { const v = b * BILL_LIFT[st.ch || 0] * (w || !st.ch ? 1 : 0.9), u = 10 ** Math.max(1, Math.floor(Math.log10(v)) - 2); return Math.round(v / u) * u; });
-    if (EARLY_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) EARLY_BILLS[st.id].forEach((b, w) => { st.bills[w] = st.id < 9 ? b : Math.min(st.bills[w], b); }); // 前九關整條照這裡寫的；一定放最後，前面的倍率都不該乘到這幾波
+    if (EARLY_BILLS[st.id] && (st.ch || 0) < CAMPAIGN_CHAPTERS) EARLY_BILLS[st.id].forEach((b, w) => { st.bills[w] = b; }); // 三十關整條照這裡寫的；一定放最後，前面的倍率都不該乘進來
   });
   // 名物：要比過關多賺三成，取兩位有效數字（無條件進位）
   ARTIFACT_SETS.forEach(s => s.pieces.forEach(p => {
@@ -4280,14 +4317,14 @@
       const x = x0 + i * (W0 + gap), y = 28, big = i === 6, today = i === idx;
       c.fillStyle = big ? '#f3d98a' : '#f7ebd2'; c.strokeStyle = today ? '#a82b24' : '#5c3419'; c.lineWidth = today ? 3 + Math.sin(t * 5) : 1.5;
       c.beginPath(); c.roundRect(x, y, W0, 104, 5); c.fill(); c.stroke();
-      c.fillStyle = '#5c3419'; c.font = '800 15px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#5c3419'; c.font = '800 15px "Shippori Mincho B1", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(i + 1), x + W0 / 2, y + 16);
-      c.font = '800 13px sans-serif'; c.fillText(String(LOGIN_GIFTS[i]), x + W0 / 2, y + 88);
+      c.font = '800 13px "Shippori Mincho B1", "Noto Serif TC", serif'; c.fillText(String(LOGIN_GIFTS[i]), x + W0 / 2, y + 88);
       if (i < idx || (today && t > 0.5)) { // 蓋過的章；今天這格示範蓋下去
         const k = today ? Math.min(1, (t - 0.5) * 5) : 1;
         c.save(); c.globalAlpha = 0.85 * k; c.translate(x + W0 / 2, y + 50); c.rotate(-0.2); c.scale(1.6 - 0.6 * k, 1.6 - 0.6 * k);
         c.strokeStyle = '#a82b24'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.stroke();
-        c.fillStyle = '#a82b24'; c.font = '900 15px serif'; c.fillText(L('勤', '勤', '✓'), 0, 1); c.restore();
+        c.fillStyle = '#a82b24'; c.font = '900 15px "Shippori Mincho B1", serif'; c.fillText(L('勤', '勤', '✓'), 0, 1); c.restore();
       }
     }
   }
@@ -5145,10 +5182,39 @@
       at(fusha, 'noon', '#c8e0e2'), at(gasu, 'dusk', '#efc59c'), at(yanagi, 'dawn', '#e6e9da', ['#f2e2b0', 279, 180, 48]),
       at(haguruma, 'dawn', '#e4e5da'), at(tenkyo, 'noon', '#c6dce2'), at(teito, 'dusk', '#eccba2')
     ];
+    // 首領對打的三張：畫首領自己的地盤，形狀對著盤面的牆
+    const misu = () => { // 茶屋內室：左右竹簾，中間金屏風
+      sky('#ead6b4'); box('#c9a183', L0, 0, R0 - L0, 96); box('#b98d70', L0, 96, R0 - L0, 14);
+      box('#e6c27c', 196, 250, 166, 330); [237, 279, 320].forEach(x => box('#d4aa66', x, 250, 4, 330));
+      disc('#d98a72', 279, 340, 40); grove('#b9b88a', [[214, 520, 20], [250, 536, 26], [300, 528, 30], [344, 540, 18]].map(([x, y, r]) => [x, y, r])); box('#c9a183', 190, 580, 178, 200);
+      ground('#cfc79a', 600); [660, 720].forEach(y => box('#b7ad80', L0, y, R0 - L0, 5)); box('#b7ad80', 276, 600, 6, 180);
+      [[L0, 226], [372, 248]].forEach(([x, w]) => { box('#c3b183', x, 110, w, 380); for (let y = 126; y < 484; y += 16) box('#b09d70', x, y, w, 3); box('#b8705e', x, 110, w, 20); box('#b8705e', x, 478, w, 14); });
+      [40, 130, 428, 518].forEach(x => { box('#b8705e', x - 5, 110, 10, 380); disc('#c98a5a', x, 506, 10); poly('#b8705e', [x - 8, 514], [x + 8, 514], [x + 12, 556], [x - 12, 556]); });
+    };
+    const duelGlass = () => { // 收債處的大沙漏：玻璃跟著盤面的牆收窄再放寬
+      const W = '#a9785a', G = '#e9ecdf', D = '#dcae66';
+      sky('#d9cdb4'); [[60, 120, 74], [500, 150, 88], [530, 610, 70], [24, 600, 82]].forEach(([x, y, r]) => { disc('#c8b99c', x, y, r); disc('#d9cdb4', x, y, r * 0.62); line('#c8b99c', 9, () => { c.moveTo(x, y); c.lineTo(x, y - r * 0.5); c.moveTo(x, y); c.lineTo(x + r * 0.36, y + r * 0.1); }); });
+      poly(G, [46, 120], [512, 120], [512, 232], [340, 376], [440, 500], [500, 660], [58, 660], [118, 500], [218, 376], [46, 232]);
+      poly(D, [104, 262], [454, 262], [340, 376], [286, 440], [272, 440], [218, 376]); box(D, 274, 430, 10, 190);
+      poly(D, [84, 660], [180, 612], [279, 560], [378, 612], [474, 660]);
+      box(W, 10, 92, 538, 32); box(W, 10, 656, 538, 34); box('#94664c', 34, 78, 490, 16); box('#94664c', 34, 690, 490, 80);
+    };
+    const tobaku = () => { // 俱樂部的綠絨賭桌
+      const L = '#d9c07e';
+      sky('#7d9a84'); box('#a9785a', L0, 0, R0 - L0, 88); box('#8f6249', L0, 88, R0 - L0, 12);
+      line(L, 5, () => { c.arc(279, 330, 172, 0, TAU); }); line(L, 5, () => { c.arc(279, 330, 122, 0, TAU); });
+      for (let i = 0; i < 12; i++) { const a = i * TAU / 12, b = a + TAU / 12; fill(i % 2 ? '#6b8772' : '#b9796a', () => { c.arc(279, 330, 169, a, b); c.arc(279, 330, 125, b, a, true); c.closePath(); }); }
+      disc('#8fab94', 279, 330, 52); disc(L, 279, 330, 16);
+      line(L, 5, () => { c.rect(40, 540, 478, 190); [160, 279, 398].forEach(x => { c.moveTo(x, 540); c.lineTo(x, 730); }); });
+      const die = (x, y, pts) => { box('#ece2c8', x, y, 52, 52); discs('#a86052', pts.map(([a, b]) => [x + a, y + b, 5])); };
+      die(66, 160, [[14, 14], [26, 26], [38, 38]]); die(444, 440, [[14, 14], [38, 14], [14, 38], [38, 38]]);
+      [[92, 470], [112, 456], [462, 180], [480, 166]].forEach(([x, y], i) => { disc(i % 2 ? '#c98570' : '#d9c07e', x, y, 24); disc(i % 2 ? '#dba98a' : '#e8d6a0', x, y, 14); });
+    };
+    const duelRooms = { 103: misu, 106: duelGlass, 108: tobaku };
     const day = at(asakusa, 'noon', '#f2dcb2'); // 爺爺的店（第 100 關）用雷門
     return {
       has: (stage, th) => th.id === 'showa',
-      draw(ctx, stage) { c = ctx; air = null; c.save(); (stages[stage.id] || day)(); if (air && air.tint) { c.globalAlpha *= air.tint[1]; box(air.tint[0], L0, 0, R0 - L0, FLOOR); } c.restore(); }
+      draw(ctx, stage) { c = ctx; air = null; c.save(); (stages[stage.id] || duelRooms[stage.id] || day)(); if (air && air.tint) { c.globalAlpha *= air.tint[1]; box(air.tint[0], L0, 0, R0 - L0, FLOOR); } c.restore(); }
     };
   })();
   function drawDistrictScenery(c, stage, th) {
@@ -8123,7 +8189,7 @@
                 <div class="stage-chips"><span>${L(...DUELS[ch].title)}</span></div></div>
               <button class="stage-go"><b>${L('對打', '勝負', 'Duel')}</b><small>${L('免費', '無料', 'Free')}</small></button>
             </div>`;
-          drawStageMiniSchematic(card.querySelector('.mini-board-cv'), STAGES[duelStage(ch)], tObj);
+          drawStageMiniSchematic(card.querySelector('.mini-board-cv'), DUEL_STAGES[ch], tObj);
           card.querySelector('button').addEventListener('click', () => { sfxWoodThud(); startDuel(ch); });
           rack.appendChild(card);
         }
@@ -11482,7 +11548,7 @@
   // 盤面裝 n 個時的數字（★1）。說明頁、補給卡共用，改平衡時跟著常數走
   function sectNum(id, n) {
     if (id === 'split') return n < 2 ? '1→2' : `+$${PINWHEEL_WIND * (n - 1)}`;
-    if (id === 'mult') { let v = 1; for (let i = 0; i < n; i++) v *= 1.45 + MUL_STEP * i; return `x${n < 2 ? v : v.toFixed(1)}`; }
+    if (id === 'mult') { let v = 1; for (let i = 0; i < n; i++) v *= DRUM_SOLO[0] + MUL_STEP * i; return `x${n < 2 ? v : v.toFixed(1)}`; }
     if (id === 'saisen') return `$${40 * n}`;
     if (id === 'lantern') return `+$${6 * n}`;
     if (id === 'omikuji') return `${Math.round((0.3 + OMI_STEP * (n - 1)) * 100)}%`;
@@ -11592,7 +11658,7 @@
       if (id === 'split') ball([[0.45, 30, 20], [1.2, 4, 96]]);
     }
     if (id === 'gong') fdBall(c, 58, 74, 6); // 場上另一顆珠：沒撞到也加錢
-    const [w1, w2] = { split: ['1→2', '+$18'], mult: ['x1.45', 'x1.55'], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
+    const [w1, w2] = { split: ['1→2', '+$18'], mult: [`x${DRUM_SOLO[0]}`, `x${DRUM_SOLO[0] + MUL_STEP}`], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
     if (near(0.45, 1.0)) fdText(c, w1, 34, 14, 16);
     if (t > 1.0) { fdText(c, w2, 98, 22, 19); if (id === 'gong') fdText(c, w2, 34, 80, 15); }
   }
@@ -11836,7 +11902,7 @@
     stopParlorDemo();
     if (previewRecordId) stopRecordPreview(false);
     ensureDailyFresh();
-    let stage = stageId === CHAIRS_ID ? CHAIRS_STAGE : STAGES[stageId];
+    let stage = STAGES[stageId] || extraStage(stageId);
     let marble = marbleById(save.equippedMarble) || MARBLES[0];
     if (mode === 'versus') marble = MARBLES[0];
     let dayBills = null;
@@ -11956,7 +12022,7 @@
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0], t: 0 },
-      pegs: markGoldSocket(mode === 'versus' ? vsExpandSockets(stage.vsPegs ? stage.vsPegs() : stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
+      pegs: markGoldSocket(mode === 'versus' ? (stage.ownHoles ? (l => l) : vsExpandSockets)(stage.vsPegs ? stage.vsPegs() : stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
       // 對戰拿掉高處的移動擋板：它會把拉桿瞄得到的洞幾乎全擋住
       movers: stage.movers.filter(mv => mode !== 'versus' || mv.y >= 300).map(mv => ({ ...mv })),
       balls: [],
@@ -14310,7 +14376,7 @@
     senryo: [['+$45', '+$45', '+$45'], ['每撞一下', '当たるたび', 'per hit']],
     raiko: [['×1.9', '×1.9', '×1.9'], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']],
     split: [['1→2', '1→2', '1→2'], ['一顆變兩顆', '玉が2つに', 'ball splits']],
-    mult: [['×1.45', '×1.45', '×1.45'], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']],
+    get mult() { const x = `×${drumShow()}`; return [[x, x, x], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']]; },
     piggy: [['+$90', '+$90', '+$90'], ['撞滿 3 次', '3回当てる', 'after 3 hits']],
     magnet: [['吸珠子', '吸い寄せ', 'Pull'], ['擦過就給錢', '触れると小銭', 'cash on graze']],
     recycle: [['重打', '再発射', 'Retry'], ['掉進最差的袋子時', '最低の袋に落ちたら', 'from worst pocket']],
@@ -14343,7 +14409,7 @@
     const n = sectPegs(pk.sect) + 1;
     if (n < 2) return null;
     if (pk.sect === 'saisen') return [`+$${40 * n}`, L(`裝到 ${n} 箱，每下存`, `${n}箱で毎回貯金`, `per hit, ${n} boxes`)];
-    if (pk.sect === 'mult') return [`×${((pk.key === 'raiko' ? 1.9 : 1.45) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, '')}`, L(`連撞第 ${n} 面`, `${n}面目`, `on drum ${n}`)];
+    if (pk.sect === 'mult') return [`×${((pk.key === 'raiko' ? 1.9 : DRUM_SOLO[0]) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, '')}`, L(`連撞第 ${n} 面`, `${n}面目`, `on drum ${n}`)];
     if (pk.sect === 'lantern') return [L(...DRAFT_FACE.lantern[0]), L(`${n} 盞一起變亮`, `${n}灯とも明るく`, `${n} heat up together`)];
     if (pk.sect === 'omikuji') return [sectNum('omikuji', n), L('大吉，抽不到凶', '大吉・凶なし', 'great, no bad')];
     if (pk.sect === 'gong') return [`+$${15 * n}`, L('敲響一次，全場', '1回で全玉', 'all balls, per ring')];
@@ -16115,8 +16181,8 @@
     // 終章的對手：介於熟手與名人之間，只用自己鑄的小判珠。hidden：不列在店內師傅
     president: { hidden: true, zh: '社長', ja: '社長', en: 'President', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 },
     // 首領對打（DUELS）：mid＝零件往正中間放、val＝零件喜好、upgrade 高＝同一種一直疊、mar＝固定用哪顆珠
-    patron4: { hidden: true, zh: '花街大老闆', ja: '花街の大旦那', en: 'Gion Patron', smart: 0.5, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 0.5, skip: 0.25, aimErr: 0.24, mid: 30, mar: 'sakura' },
-    auditor7: { hidden: true, zh: '帝都沙漏吏', ja: '帝都の砂時計役人', en: 'Hourglass Auditor', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 12, skip: 0, aimErr: 0.08, val: { piggy: 10 }, mar: 'amber' },
+    patron4: { hidden: true, zh: '花街大老闆', ja: '花街の大旦那', en: 'Gion Patron', smart: 0.5, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 0.5, skip: 0.1, aimErr: 0.16, mid: 30, mar: 'sakura' },
+    auditor7: { hidden: true, zh: '帝都沙漏吏', ja: '帝都の砂時計役人', en: 'Hourglass Auditor', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 12, skip: 0, aimErr: 0.022, val: { piggy: 10 }, mar: 'amber' },
     broker9: { hidden: true, zh: '黑市掮客', ja: '闇市の仲買人', en: 'Black-Market Broker', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.05, val: { mult: 20, split: 16, gold: 12 }, mar: 'koban' }
   };
   const vsPartValue = (cfg, k) => (cfg.val && cfg.val[k]) || VS_BOT_PART_VALUE[k] || 3;
@@ -19961,7 +20027,7 @@
         b.y = p.y + ny * minD;
 
         const dot = b.vx * nx + b.vy * ny;
-        const bounce = p.type === 'mult' || p.type === 'raiko' ? (brB(p) ? 1.45 : 1.16) : m.bounce;
+        const bounce = p.type === 'mult' || p.type === 'raiko' ? (brB(p) ? 1.45 : p.type === 'mult' && soloExtras() ? DRUM_BOUNCE : 1.16) : m.bounce;
         b.vx = (b.vx - 2 * dot * nx) * bounce + (simRand() - 0.5) * 16;
         b.vy = (b.vy - 2 * dot * ny) * bounce;
         if (ny < -0.94 && Math.abs(nx) < 0.12) {
@@ -20149,7 +20215,7 @@
             addPopup(p.x, p.y, `+${add}`, '#a82b24');
             sfxBrassPin(b.combos + 3);
           } else if (p.type === 'mult') {
-            const multVal = goldMul(p, p.level === 3 ? (brA(p) ? 2.5 : 2.1) : p.level === 2 ? 1.75 : 1.45);
+            const multVal = goldMul(p, drumMul(p));
             // 單機：同一面太鼓對同一顆珠只倍乘一次，之後只彈飛（以前最多連乘 3 次，★3 一面就 x9）；★3 乙「遠鳴」可 2 次
             if (soloExtras() ? mulOnce(b, p) : run.vs || hitCount === 0 || (brB(p) && hitCount === 1)) {
               const mv = mulStep(b, multVal);
@@ -20260,6 +20326,7 @@
             const gain = Math.round((12 + p.charge) * starMul);
             (soloExtras() ? run.pegs.filter(q => q.type === 'lantern') : [p]).forEach(q => { q.charge = Math.min(brB(q) ? 150 : 90, (q.charge || 0) + 6); }); // 提燈流：一盞撞到，全部一起變亮
             addRunCash(gain);
+            if (soloExtras()) b.val = Math.min(9999, b.val + Math.round(gain * LAMP_VAL));
             addPopup(p.x, p.y, `${L('點燈+$', '点灯+$', 'LANTERN+$')}${gain}`, '#c8342b');
             sfxBrassPin(b.combos + 1);
           } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
@@ -20365,7 +20432,7 @@
     wrap.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     const row = wrap.querySelector('.bench-row');
     ['a', 'b'].forEach(k => {
-      const [name, fx] = bd[k].map(x => L(...x)).map((x, i) => (i && k === 'b' && !soloExtras() && peg.type === 'saisen' ? L('過波留一半', '次の波に半分残る', 'Half carries over') : x));
+      const [name, fx] = bd[k].map(x => L(...x)).map((x, i) => (i && k === 'b' && !soloExtras() && peg.type === 'saisen' ? L('過波留一半', '次の波に半分残る', 'Half carries over') : i && k === 'a' && soloExtras() && peg.type === 'mult' ? L(...[0, 1, 2].map(() => `×${DRUM_SOLO[2]} → ×${DRUM_SOLO[3]}`)) : x));
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `bench-part bench-${k}`;
@@ -20519,6 +20586,13 @@
   }
   // 太鼓派：同一顆珠子撞過的倍率零件（太鼓、雷神太鼓、朱鳥居）越多種孔，下一面加得越多
   const MUL_STEP = 0.1;
+  // 一般太鼓各星的倍率。單機壓低（2026-12-26 使用者：「把太鼓拉低就好了」「找到太鼓太強的原因就直接調低」），對戰、名台照舊
+  const DRUM_SOLO = [1.25, 1.35, 1.45, 1.6], DRUM_OLD = [1.45, 1.75, 2.1, 2.5]; // ★1、★2、★3、★3 甲
+  const DRUM_BOUNCE = 0.85; // 單機：以前撞太鼓會加速（1.16），多彈好幾下，跟倍率各佔一半的原因
+  const drumShow = () => (run && (run.vs || run.week) ? DRUM_OLD : DRUM_SOLO)[0]; // 說明文字用的★1 倍率
+  const drumMul = p => (soloExtras() ? DRUM_SOLO : DRUM_OLD)[p.level === 3 ? (brA(p) ? 3 : 2) : p.level === 2 ? 1 : 0];
+  // 提燈：撞到時珠子也變值錢，加的是這一下給的錢的幾成（只給現金吃不到袋口倍率，後段等於沒有）
+  const LAMP_VAL = 0.4;
   // 盤面上同款有幾個（單機；對戰、名台一律當 1 個）。神籤多一支，大吉機率多 OMI_STEP，而且沒有凶
   const OMI_STEP = 0.08;
   const sameParts = k => (soloExtras() ? Math.max(1, run.pegs.filter(q => q.type === k).length) : 1);
@@ -22278,7 +22352,7 @@
         ctx.arc(p.x, p.y, p.r + 7.5 + lPulse * 2.5, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = '#fde047';
-        ctx.font = '900 10px sans-serif';
+        ctx.font = '900 10px "Shippori Mincho B1", "Noto Serif TC", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('★', p.x, p.y - p.r - 8);
@@ -22301,7 +22375,7 @@
         ctx.roundRect(p.x - 14, p.y - p.r - 20, 28, 14, 3);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#fff8ea';
-        ctx.font = '900 9px "Noto Sans TC", sans-serif';
+        ctx.font = '900 9px "Shippori Mincho B1", "Noto Serif TC", serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(`↑★${(p.level || 1) + 1}`, p.x, p.y - p.r - 12.5);
         ctx.restore();
@@ -24021,7 +24095,7 @@
       vsAdvance,
       vsMakeBot,
       vsBotThink,
-      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, GUESTS, guestRoll, guestLevel, guestPrize, guestSt, startGuest, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
+      VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, DUEL_STAGES, GUESTS, guestRoll, guestLevel, guestPrize, guestSt, startGuest, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
       REGION_CHARMS, REGION_CHARM_MAX, regionCharmsOwned, regionCharmsOn, regionCharmToggle,
       VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多

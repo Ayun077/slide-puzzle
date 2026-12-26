@@ -8,7 +8,7 @@ for (const [, fam, w, file, range] of css.matchAll(/font-family: "([^"]+)"; font
   const s = have[`${fam} ${w}`] ??= new Set();
   for (const r of range.split(',')) { const [a, b = a] = r.slice(2).split('-').map(x => parseInt(x, 16)); for (let c = a; c <= b; c++) s.add(c); }
 }
-assert.equal(Object.keys(have).length, 6, '應該有 6 種字型');
+assert.equal(Object.keys(have).length, 4, '應該有 4 種字型');
 // 原廠字型就沒有的字（多半是簡體，簡中另外用 Google 的簡中字型）記在 fonts.css 旁邊，不算漏
 const known = new Set([...read('fonts/not-in-font.txt')].map(c => c.codePointAt(0)));
 const used = new Set(['game.js', 'index.html', 'style.css', 'portraits.js', 'story-art.js', 'feedback.js', 'feedback-core.js'].flatMap(f => [...read(f)]).filter(c => c >= '\u2e80' && c <= '\u9fff').map(c => c.codePointAt(0)));
