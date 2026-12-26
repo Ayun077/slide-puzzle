@@ -65,3 +65,17 @@ static func key_row(specs: Array, width: float) -> HBoxContainer:
 		b.set_meta("sign_key", true)
 		row.add_child(b)
 	return row
+
+
+## 拿到多少：圖示＋大數字（coin 金幣、stamp 祭典章）
+static func reward(icon: String, text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	var ic := TextureRect.new()
+	ic.texture = PixelUi.icon_scaled(icon, 40)
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	row.add_child(ic)
+	row.add_child(load("res://scripts/ui/ui.gd").label(text, 38, Color("#b8860b")))
+	return row

@@ -243,6 +243,7 @@
  "%s 分（時間不合理，沒有上傳）": "%s pts (tiempo no válido, no se subió)",
  "連續 %d 天": "Racha de %d días",
  "連續 %d 天獎勵：撤銷、提示、托盤 +1 各 1 個！": "Premio por racha de %d días: 1 Deshacer, 1 Pista y 1 Hueco +1",
+ "練習：%s 分": "Práctica: %s pts",
  "練習：%s 分（%s）": "Práctica: %s pts (%s)",
  "今天上傳的成績：%s 分": "Puntuación enviada hoy: %s pts",
  "今天第 %d 名（共 %d 人）": "Puesto %d hoy (de %d)",

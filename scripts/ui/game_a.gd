@@ -2471,15 +2471,7 @@ func _check_end() -> void:
 				elif gold == 0 and new_best and prev_stars_shown > 0:
 					body = tr("%s 分") % Scoring.comma(score) + tr("　") + tr("新紀錄！")
 			if gold > 0:
-				var cr := HBoxContainer.new()
-				cr.alignment = BoxContainer.ALIGNMENT_CENTER
-				cr.add_theme_constant_override("separation", 10)
-				var ic := TextureRect.new()
-				ic.texture = PixelUi.icon_scaled("coin", 40)
-				ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-				cr.add_child(ic)
-				cr.add_child(Ui.label("+%s" % Scoring.comma(gold), 38, Color("#b8860b")))
+				var cr := WinCard.reward("coin", "+%s" % Scoring.comma(gold))
 				extra.add_child(cr)
 				extra.move_child(cr, sc.get_index() + 1)
 		if String(_boss.get("lose", "")) != "":  # 頭目認輸的一句話（2026-12-19）
@@ -2577,20 +2569,27 @@ func _daily_win() -> void:
 	var score := Daily.score(hearts, ms)
 	var ok := Daily.plausible(ms, board.block_count())
 	var rec := SaveData.record_daily(date, score, hearts, ms)
-	var lines := []
+	var lines := []  # 全部收進「成績」
+	var body := ""   # 卡片上只留分數、金幣、一句話（2026-12-26 開發者：每日和活動的過關畫面也精簡）
+	var news := ""
+	var coins := 0
 	if rec["first"]:
 		if ok:
 			Leaderboard.submit(LB.DAILY, score, date)
 			lines.append(tr("%s 分") % Scoring.comma(score))
 		else:
 			lines.append(tr("%s 分（時間不合理，沒有上傳）") % Scoring.comma(score))
+		body = String(lines[0])
 		lines.append(Daily.describe(score))
 		lines.append(tr("連續 %d 天") % rec["streak"])
-		var dc := Scoring.daily_coins(score)
-		SaveData.add_gold(dc)
-		lines.append(tr("+%d 金幣") % dc)
+		if int(rec["streak"]) > 1:
+			news = String(lines[-1])
+		coins = Scoring.daily_coins(score)
+		SaveData.add_gold(coins)
+		lines.append(tr("+%d 金幣") % coins)
 		if rec["reward"]:
 			lines.append(tr("連續 %d 天獎勵：撤銷、提示、托盤 +1 各 1 個！") % rec["streak"])
+			news = String(lines[-1])
 		# 2026-11-25：今日好運＋月曆集章（讓每日挑戰有非玩不可的理由）
 		var gl := _garden_line(Garden.on_clear(SaveData.store))  # 每日挑戰也讓菜圃長一階；練習不算（2026-12-22）
 		var got_stamps: Array = DailyBonus.on_complete(SaveData.store, date, SaveData.today())
@@ -2601,9 +2600,11 @@ func _daily_win() -> void:
 		lines.append(tr("本月集章 %d 個") % DailyBonus.stamps(SaveData.store, date))
 		for gs in got_stamps:
 			lines.append(tr("集滿 %d 個章：%s") % [int(gs[0]), DailyBonus.reward_text(gs[1])])
+			news = String(lines[-1])
 	else:
 		var best := SaveData.store.daily_record(date)
 		lines.append(tr("練習：%s 分（%s）") % [Scoring.comma(score), Daily.describe(score)])
+		body = tr("練習：%s 分") % Scoring.comma(score)
 		lines.append(tr("今天上傳的成績：%s 分") % Scoring.comma(int(best.get("score", 0))))
 	if Release.ONLINE:  # 精簡版沒有線上排行榜：不顯示名次（電腦上的模擬排行榜是假資料）
 		var r: Dictionary = await Leaderboard.load_board(LB.DAILY, date)
@@ -2611,20 +2612,41 @@ func _daily_win() -> void:
 			lines.append(tr("今天第 %d 名（共 %d 人）") % [r["me"]["rank"], r["total"]])
 		elif not r["signed_in"]:
 			lines.append(tr("登入 Google Play 遊戲可以查看排名"))
-	var pic: Control = null
-	if level.has("picture"):
-		var rows: Array = level["picture"]["rows"]
-		pic = PictureView.make(rows, floorf(220.0 / maxf(rows.size(), String(rows[0]).length())))
-		pic.framed = true
 	if rec["first"]:
 		_report = SaveData.report_clear({"proto": "daily", "stars": 3, "items_used": 0, "series": String(level.get("picture", {}).get("series", ""))})
 		var rt := _report_text()
 		if rt != "":
 			lines.append(rt.strip_edges())
-	_overlay = Ui.overlay(self, tr("完成每日挑戰！"), "\n".join(lines), Ui.GOOD,
-		([[tr("查看排行榜"), _to_leaderboard, Ui.ACCENT]] if Release.ONLINE else []) + ([[tr("再玩一次（練習，剩 %d 次）") % _daily_left(), request_start]] if _daily_left() > 0 else []) + [[tr("返回"), _to_menu]], pic)
+	Session.held_stickers.append_array(SaveData.check_stickers())  # 回主頁再貼出來
+	var small := []
+	if _daily_left() > 0:
+		small.append([tr("再玩一次"), request_start])
+	if Release.ONLINE:
+		small.append([tr("查看排行榜"), _to_leaderboard])
+	small.append([tr("成績"), _show_detail.bind("\n".join(lines))])
+	_side_win(tr("完成每日挑戰！"), body, "coin" if coins > 0 else "", coins, news, [[tr("返回"), _to_menu, Ui.ACCENT], small])
+
+
+## 每日、祭典、營火之夜共用的過關卡：圖、獎勵、最多一句消息（主線的在 _check_end）
+func _side_win(title: String, body: String, icon: String, amount: int, news: String, btns: Array) -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 20)
+	if level.has("picture"):
+		var rows: Array = level["picture"]["rows"]
+		var pic := PictureView.make(rows, floorf(280.0 / maxf(rows.size(), String(rows[0]).length())))
+		pic.framed = true
+		pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(Control.new())  # 畫框會畫到外面一點，跟紙的上緣隔開
+		v.add_child(pic)
+	if icon != "":
+		v.add_child(WinCard.reward(icon, "+%s" % Scoring.comma(amount)))
+	if news != "":
+		var nl := Ui.label(Ui.no_orphan(news), 26, Ui.GOOD)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nl.custom_minimum_size.x = 480
+		v.add_child(nl)
+	_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, v)
 	_celebrate()
-	Ui.announce_stickers(self, SaveData.check_stickers())
 
 
 ## 看廣告：這次過關的金幣再給一次（每次過關只能用一次）
@@ -2694,16 +2716,9 @@ func _night_win() -> void:
 	var Night = load("res://scripts/core/night.gd")
 	var first: bool = Night.finish(SaveData.store, String(Session.night["key"]))
 	_report = SaveData.report_clear({"proto": "night", "stars": board.stars(), "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
-	var body := tr("在營火的光裡拆完了「%s」") % tr(String(level.get("picture", {}).get("name", "")))
-	body += "\n" + ((tr("今晚的獎勵：+%d 金幣") % Night.COINS) if first else tr("今晚的獎勵已經領過了"))
-	body += _report_text()
-	var pic: Control = null
-	if level.has("picture"):
-		var rows: Array = level["picture"]["rows"]
-		pic = PictureView.make(rows, floorf(240.0 / maxf(rows.size(), String(rows[0]).length())))
-		pic.framed = true
-	_overlay = Ui.overlay(self, tr("營火之夜完成！"), body, Ui.GOOD, [[tr("返回"), _to_menu, Ui.ACCENT]], pic)
-	_celebrate()
+	var body := "" if first else tr("今晚的獎勵已經領過了")
+	body = (body + _report_text()).strip_edges()
+	_side_win(tr("營火之夜完成！"), body, "coin" if first else "", Night.COINS, "", [[tr("返回"), _to_menu, Ui.ACCENT]])
 
 
 ## 先用森林探險遺物給的免費道具，再用自己的
@@ -2755,44 +2770,36 @@ func _apply_relics() -> void:
 ## 森林探險、季節祭典過關
 func _event_win() -> void:
 	var stars := mini(3, board.stars())
-	var body := ""
-	var title := tr("過關！")
-	var extra: Control = null
 	if is_tower:
 		var Exp = load("res://scripts/core/expedition.gd")
 		var r: Dictionary = Exp.win(SaveData.store, stars)
 		_track_run_end(Exp)
 		_report = SaveData.report_clear({"proto": "tower", "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
-		var Market = load("res://scripts/core/market.gd")
-		title = (tr("打倒了%s！") % tr(String(Session.tower.get("boss_name", "")))) if bool(Session.tower.get("boss", false)) and Session.tower.has("data") else tr("通過這一層！")
-		body = tr("果子 +%d・%s ×%d 收進背包") % [int(r["berries"]), tr(Market.name_of(String(r["material"]))), int(r["count"])]
-		if String(r.get("relic", "")) != "":
-			body += "\n" + tr("頭目掉了遺物「%s」！") % tr(String(Exp.RELICS[r["relic"]]["name"]))
+		var title := (tr("打倒了%s！") % tr(String(Session.tower.get("boss_name", "")))) if bool(Session.tower.get("boss", false)) and Session.tower.has("data") else tr("通過這一層！")
+		# 拿到的東西下面那排圖示都有名字，不再用文字重講（2026-12-26）
 		var got := [[String(r["material"]), int(r["count"])]]
-		if String(r.get("bait", "")) != "":
-			body += "\n" + tr("撿到了%s！") % tr(Market.name_of(String(r["bait"])))
-			got.append([String(r["bait"]), 1])
-		if String(r.get("find", "")) != "":
-			body += "\n" + tr("在路上撿到了%s！") % tr(Market.name_of(String(r["find"])))
-			got.append([String(r["find"]), 1])
+		for k: String in ["bait", "find", "furniture"]:
+			if String(r.get(k, "")) != "":
+				got.append([String(r[k]), 1])
+		var lines: Array[String] = []
 		if String(r.get("furniture", "")) != "":
-			body += "
-" + tr("登頂獎勵：傳說家具「%s」擺進小木屋了！") % tr(String(CabinItems.find(String(r["furniture"]))["name"]))
-			got.append([String(r["furniture"]), 1])
-		extra = load("res://scripts/ui/item_icon.gd").got_row(got)  # 拿到的東西：帶稀有度邊框
-	else:
-		var F = load("res://scripts/core/festivals.gd")
-		var fest: Dictionary = F.current(SaveData.today())
-		var got := 0
-		if not fest.is_empty() and String(fest["key"]) == String(Session.festival["key"]):
-			got = F.clear(SaveData.store, fest, int(Session.festival["idx"]))
-		_report = SaveData.report_clear({"proto": "festival", "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
-		title = tr("祭典關卡完成！")
-		body = (tr("祭典章 +%d") % got) if got > 0 else tr("這一關的祭典章已經拿過了")
-	body += _report_text()
+			lines.append(tr("登頂獎勵：傳說家具「%s」擺進小木屋了！") % tr(String(CabinItems.find(String(r["furniture"]))["name"])))
+		elif String(r.get("relic", "")) != "":
+			lines.append(tr("頭目掉了遺物「%s」！") % tr(String(Exp.RELICS[r["relic"]]["name"])))
+		lines.append(tr("果子 +%d") % int(r["berries"]))
+		SaveData.save_data()
+		_overlay = Ui.overlay(self, title, "\n".join(lines) + _report_text(), Ui.GOOD, [[tr("繼續"), _to_menu, Ui.ACCENT]], load("res://scripts/ui/item_icon.gd").got_row(got))
+		_celebrate()
+		return
+	var F = load("res://scripts/core/festivals.gd")
+	var fest: Dictionary = F.current(SaveData.today())
+	var tokens := 0
+	if not fest.is_empty() and String(fest["key"]) == String(Session.festival["key"]):
+		tokens = F.clear(SaveData.store, fest, int(Session.festival["idx"]))
+	_report = SaveData.report_clear({"proto": "festival", "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 	SaveData.save_data()
-	_overlay = Ui.overlay(self, title, body, Ui.GOOD, [[tr("繼續"), _to_menu, Ui.ACCENT]], extra)
-	_celebrate()
+	var body := "" if tokens > 0 else tr("這一關的祭典章已經拿過了")
+	_side_win(tr("祭典關卡完成！"), (body + _report_text()).strip_edges(), "stamp" if tokens > 0 else "", tokens, "", [[tr("繼續"), _to_menu, Ui.ACCENT]])
 
 
 ## 探險一趟結束（登頂或生命用完）記一筆：爬到第幾層、帶了哪道料理（2026-12-15）

@@ -65,12 +65,57 @@ func _click(b: Button) -> void:
 		await get_tree().process_frame
 
 
+## 每日（day＝第一次、day3＝連續三天、day2＝練習）、祭典（fest、fest2＝拿過了）、營火之夜（night、night2＝領過了）、探險（tower、towerb＝頭目）
+const SIDE := ["day", "day3", "day2", "fest", "fest2", "night", "night2", "tower", "towerb"]
+
+func _side(it: String, st) -> void:
+	Session.daily = {}
+	Session.night = {}
+	Session.festival = {}
+	Session.tower = {}
+	var lv: Dictionary = load("res://scripts/core/level_library.gd").load_level("a", 12)
+	var today: String = SaveData.today()
+	var Fest = load("res://scripts/core/festivals.gd")
+	match it:
+		"day", "day2", "day3":
+			var d: String = load("res://scripts/core/dates.gd").today_utc()
+			st.data["daily"] = load("res://scripts/core/save_store.gd").new().data["daily"]
+			if it == "day2":
+				SaveData.record_daily(d, 3900, 3, 40000)
+			if it == "day3":
+				for back in [2, 1]:
+					SaveData.record_daily(Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(d) - 86400 * back), 3900, 3, 40000)
+			Session.daily = {"date": d, "level": lv}
+		"fest", "fest2":
+			var f: Dictionary = Fest.current(today)
+			if it == "fest2":
+				Fest.clear(st, f, 0)
+			Session.festival = {"key": f["key"], "idx": 0, "level": 12}
+		"night", "night2":
+			if it == "night2":
+				load("res://scripts/core/night.gd").finish(st, "k2")
+			Session.night = {"key": "k2" if it == "night2" else "k1", "level": 12}
+		"tower", "towerb":
+			var Exp = load("res://scripts/core/expedition.gd")
+			Exp.start(st, today, "w")
+			var run: Dictionary = Exp.state(st)["run"]
+			run["floor"] = 4 if it == "towerb" else 1
+			Session.tower = {"data": lv, "boss": it == "towerb", "boss_name": Exp.boss_name(run, 5) if it == "towerb" else "", "floor": int(run["floor"]) + 1, "mods": {}, "relics": []}
+
+
 func _ready() -> void:
+	if get_tree().root.has_meta("dialog_shot"):  # 按鍵真的回到主頁時，主頁看到 --tool 會再開一次這個工具
+		print("shot 　　回到主頁了")
+		queue_free()
+		return
+	get_tree().root.set_meta("dialog_shot", true)
 	SaveData.enabled = false
+	Leaderboard.set_online(false)  # 假成績不要傳到線上
 	AdManager.instant = true
 	for lang in _arg("langs", "zh").split(","):
 		I18n.set_language(lang, false)
 		var st = load("res://scripts/core/save_store.gd").new()
+		st.data["online_off"] = true
 		SaveData.store = st
 		st.add_gold(20000)
 		for k: String in load("res://scripts/ui/game_a.gd").INTROS:
@@ -83,9 +128,24 @@ func _ready() -> void:
 			for lv in range(1, wl if wl > 0 else 31):
 				st.mark_cleared("a", lv, 3)
 				st.mark_perfect("a", lv)
-			if wl > 0:
+			if it in SIDE:
+				_side(it, st)
+				var g: Node = await _open("res://scenes/game_a.tscn", 12)
+				if g._overlay:
+					g._close_overlay()
+				for b in g.level["solution"]:
+					if g.board.state != 0:
+						break
+					if g.board.is_alive(int(b)):
+						g.view.tapped.emit(int(b))
+						await get_tree().create_timer(0.45).timeout
+				await get_tree().create_timer(2.5).timeout
+				box = g._overlay
+			elif wl > 0:
 				SaveData.check_stickers()  # 之前的貼紙先領完，只看這一關新拿到的
-			if wl > 0 or it in ["intro", "boss", "settings", "win", "lose"]:
+			if it in SIDE:
+				pass
+			elif wl > 0 or it in ["intro", "boss", "settings", "win", "lose"]:
 				var g: Node = await _open("res://scenes/game_a.tscn", wl if wl > 0 else (3 if it == "win" else 12))
 				if g._overlay:
 					g._close_overlay()

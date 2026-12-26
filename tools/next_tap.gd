@@ -11,6 +11,7 @@ func _ready() -> void:
 		return
 	get_tree().root.set_meta("next_tap", 0)
 	SaveData.enabled = false
+	Leaderboard.set_online(false)  # 假成績不要傳到線上
 	AdManager.instant = true
 	I18n.set_language("zh", false)
 	_run.call_deferred()
@@ -26,6 +27,7 @@ func _run() -> void:
 		for k: String in load("res://scripts/ui/game_a.gd").INTROS:
 			st.data["seen_intro"].append(k)
 		st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask"])
+		st.data["online_off"] = true
 		SaveData.store = st
 		Session.proto = "a"
 		Session.level = 12
