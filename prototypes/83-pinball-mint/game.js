@@ -24204,7 +24204,6 @@
     resetSaveBtn.textContent = L('清空存檔', 'データ消去', 'Erase save');
     applyLocale();
     renderAccountRow();
-    if (!settingsModal.style.getPropertyValue('--cab')) settingsModal.style.setProperty('--cab', `url(${woodTexture('back')})`);
     settingsModal.classList.remove('hidden');
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));

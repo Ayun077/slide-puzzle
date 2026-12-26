@@ -33,7 +33,7 @@
     if (rootEl && rootEl.dataset) rootEl.dataset.skin = skin;
     if (!old || !document.querySelectorAll) return true;
     const swap = ['light', 'back', 'beam'].map(k => [woodCache[k + old], woodTexture(k)]); // 已經鋪好的板子換成新的顏色
-    document.querySelectorAll('[style*="--wood"], [style*="--beam"], [style*="--cab"]').forEach(e => ['--wood', '--wood-back', '--wood-beam', '--beam', '--cab'].forEach(n => {
+    document.querySelectorAll('[style*="--wood"], [style*="--beam"]').forEach(e => ['--wood', '--wood-back', '--wood-beam', '--beam'].forEach(n => {
       const v = e.style.getPropertyValue(n), hit = v && swap.find(([a]) => a && v.includes(a));
       if (hit) e.style.setProperty(n, `url(${hit[1]})`);
     }));
