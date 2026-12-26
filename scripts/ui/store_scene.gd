@@ -595,7 +595,12 @@ func _ask(p: Dictionary, kind: String) -> void:
 			btns.append([Iap.price_label(id), page._confirm_money.bind(id), Ui.ACCENT])
 	btns.append([_tr("關閉" if btns.is_empty() or owned else "取消"), page._close_dialog])
 	Board.use("tag")
-	var big: Control = _pic(p, kind) if kind == "item" else page._preview(p, kind)
+	var big: Control
+	if kind == "item":
+		big = load("res://scripts/ui/item_demo.gd").new()
+		big.item = String(p["item"])
+	else:
+		big = page._preview(p, kind)
 	page._dlg = Ui.overlay(m, _tr(String(p["name"])), note, Ui.TEXT, btns, big)
 	page._dlg.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed:
