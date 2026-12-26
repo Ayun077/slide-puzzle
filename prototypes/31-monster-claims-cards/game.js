@@ -604,6 +604,8 @@ function baseQuota(w) {
 // 第 2 週週五是決戰、不收軍費；現金改拿來加固城門。決戰第二關後城門要 ≥ 勇者，不夠的每差 1 走 GATE_LOSS 位保戶（2026-12-24：2 → 4，不顧城門要真的會輸）
 const GATE_START = 1;
 const GATE_LOSS = 4;
+const SHIELD_C = 7;  // 決戰選號召魔物時，保戶要有這麼多才守得住
+const CALM_T = 2;    // 決戰最後勇者剩這麼少就是和平收場，選哪邊都一樣
 const PAYOUT_G = 8;  // 決戰選全額理賠時，現金要有這麼多才賠得起
 const gateOn = () => !!state && !state.daily && !state.endless && state.week === WEEKS;
 const gateCost = () => 3 + (state.gate - GATE_START);
@@ -2444,10 +2446,12 @@ function cardOf(item) {
   if (finStep(item)) return finaleStep(item.n);
   if (item.kind === 'finale') {
     if (storyFinal()) return { ...L(STORY.last), whoKey: STORY.last.who, noVerify: true };
+    const calm = state.m.t <= CALM_T;  // 勇者幾乎沒人了，不能喊「打到城門口」
     return {
-      whoKey: 'king', noVerify: true, mood: 'shock', text: T('「勇者小隊打到城門口了！保險公司有什麼對策？」'),
-      left: { label: T('號召投保魔物保衛魔王城'), fx: {}, stamp: 'neutral' },
-      right: { label: T('申請魔王城全額理賠'), fx: {}, stamp: 'ok' }
+      whoKey: 'king', noVerify: true, mood: calm ? 'nervous' : 'shock',
+      text: calm ? T('「外面忽然好安靜。勇者還會來嗎？我們先準備好！」') : T('「勇者小隊打到城門口了！保險公司有什麼對策？」'),
+      left: { label: T('號召投保魔物保衛魔王城'), fx: {}, stamp: 'neutral', need: ['c', SHIELD_C] },
+      right: { label: T('申請魔王城全額理賠'), fx: {}, stamp: 'ok', need: ['g', PAYOUT_G] }
     };
   }
   const a = item.arc;
@@ -2486,7 +2490,13 @@ function effective(card, side) {
   return { ...opt, fx };
 }
 
+// 決戰最後一關：這個選項靠什麼、現在有多少／要多少。勇者沒來時不用比，只畫圖示
+function needTag([k, n]) {
+  const v = state.m[k], calm = state.m.t <= CALM_T;
+  return `<span class="fx-tag fuzzy ${calm ? '' : v >= n ? 'pos' : 'neg'}" title="${METER_NAME[k]}"><svg class="fx-ico"><use href="#${METER_ICON[k]}"/></svg>${calm ? '' : `${v}/${n}`}</span>`;
+}
 function fxText(fx, opt = null) {
+  if (opt && opt.need) return needTag(opt.need);
   // 已經到頂（保戶滿 10）或到底（勇者 0）就不畫箭頭，蓋下去也不會動
   const stuck = k => k !== 'g' && state && (fx[k] > 0 ? state.m[k] >= 10 : state.m[k] <= 0);
   const parts = ['g', 'c', 't'].filter(k => fx[k] && !stuck(k)).map(k => {
@@ -2627,7 +2637,7 @@ function showCard() {
     else if ((opt.like || []).includes(card.whoKey) || opt.fx.c > 0) mood = 'happy';
     return `<i class="choice-face">${portrait(card.whoKey, mood)}</i>`;
   };
-  const hideFx = item.kind === 'chat' || (item.kind === 'finale' && !finStep(item));
+  const hideFx = item.kind === 'chat' || (item.kind === 'finale' && !finStep(item) && !card.left.need);
   $('leftBtn').innerHTML = `${face(left, 'angry')}<span class="lbl">← ${left.label}</span>${hideFx ? '' : `<span class="fx">${fxText(left.fx, left)}</span>`}`;
   $('rightBtn').innerHTML = `${face(right, 'happy')}<span class="lbl">${right.label} →</span>${hideFx ? '' : `<span class="fx">${fxText(right.fx, right)}</span>`}`;
 
@@ -3249,6 +3259,7 @@ function resolveFinaleText(side) {
     ? T('勇者把劍收起來，問你村口怎麼走。')
     : side === 'left'
     ? T('你敲響了窗口的緊急鈴，號召所有投保魔物趕往城門口！')
+    : state.m.t <= CALM_T ? T('你先把「全額理賠」的章蓋好，放在桌上備用。')
     : T('你蓋下「全額理賠」大章，打開金庫準備理賠魔王城的損失。');
   afterEl.classList.remove('hidden');
   state.queue.shift();
@@ -3639,8 +3650,8 @@ function checkLose() {
 }
 
 function finale(side) {
+  const { g, c, t } = state.m;  // 用玩家按下去時看到的數字判定；指令的現金增減之後才算
   judgeDirective();
-  const { g, c, t } = state.m;
   const got = loadEndings();
   // 同時滿足多個劇情結局條件時，優先挑「尚未剪下」的結局，避免全結局收集互蓋
   const specials = [];
@@ -3654,8 +3665,8 @@ function finale(side) {
   let kind;
   if (specials.length) {
     kind = specials.find(k => !got.has(k)) || specials[0];
-  } else if (t <= 2) kind = 'peace';
-  else if (side === 'left') kind = c >= 7 ? 'shield' : 'flee';
+  } else if (t <= CALM_T) kind = 'peace';
+  else if (side === 'left') kind = c >= SHIELD_C ? 'shield' : 'flee';
   else kind = g >= PAYOUT_G ? 'payout' : 'broke';
   const truth = side === 'right' && storyFinal();
   if (truth) kind = 'retire';
