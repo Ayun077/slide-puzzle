@@ -11647,7 +11647,7 @@
     split: [['珠子變多', '玉を増やす', 'More balls'], ['分出來的珠子，撞別的風車就加錢', '分かれた玉が別の風車に当たると増える', 'Split balls gain on other pinwheels'], ['每顆分珠', '分かれた玉', 'Split ball']],
     mult: [['倍率疊高', '倍率を重ねる', 'Stack multipliers'], ['同一顆珠撞越多面，倍率越高', '同じ玉が当たるほど倍率アップ', 'One ball, more drums, more multiplier'], ['一珠全撞', '1玉で全部', 'Hit all']],
     saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['先存著，珠子進正中央就全領', '貯めて、中央に入れば全額受取', 'A center ball pays out the bank'], ['每下存', '1回の貯金', 'Per hit']],
-    lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['撞一盞，全部一起變亮', '1つ当てると全部明るくなる', 'Hit one, all heat up'], ['每下共加', '1回の合計', 'Per hit']],
+    lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['一撞全部變亮，珠子也更值錢', '1つで全部明るく、玉の価値も上がる', 'Hit one, all heat up; the ball gains value'], ['每下共加', '1回の合計', 'Per hit']],
     omikuji: [['拚大吉', '大吉ねらい', 'Chase great luck'], ['裝 2 支就抽不到凶', '2本で凶が消える', 'Two remove bad luck'], ['大吉機率', '大吉の確率', 'Great luck']],
     gong: [['全場加值', '全玉を強く', 'Boost every ball'], ['敲響一次，場上每顆珠都加錢', '鳴らすと場の全玉が増額', 'One ring boosts every ball'], ['每次敲響', '1回鳴らすと', 'Per ring']]
   };
