@@ -1079,13 +1079,14 @@ const MAIL_REWARD = { cash: 40, xp: 1 };
 const RANK_UP_CASH = 50;
 
 // 年資與年終獎金：被開除 1／撐到結局 2，每完成 1 個委託 +1，剪到新結局 +1
+// 獎金底薪：被開除 10、壞結局（城或公司沒了）13、其他 25；目標與新結局的加給都一樣
 // 同一局可能因求情復職、無盡模式而結算不只一次：只補發比上次多的部分
 function runAward(kind, isNew) {
   const fired = kind.startsWith('fired');
   const stars = fired ? 0 : state.goals.filter(g => g.check(state)).length;
   return {
     xp: (fired ? 1 : 2) + stars + (isNew ? 1 : 0),
-    cash: (fired ? 10 : 25) + stars * 10 + (isNew ? 15 : 0)
+    cash: (fired ? 10 : BAD_ENDS.has(kind) ? 13 : 25) + stars * 10 + (isNew ? 15 : 0)
   };
 }
 // 加年資並處理升職；回傳升上的職級（可能一次升好幾級）
