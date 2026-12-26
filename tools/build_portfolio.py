@@ -69,6 +69,8 @@ def make_standalone(slug: str) -> None:
     title, desc = SHARE[slug]
     page = GAMES / slug / "index.html"
     txt = page.read_text(encoding="utf-8")
+    if 'property="og:title"' in txt:  # 兩個對話同時打包會各加一次
+        raise SystemExit(f"{slug}：分享預覽已經加過了，可能有另一個打包正在跑，等它結束再重跑")
     url, img = f"{SITE}{slug}/", f"{SITE}shared/og/{slug}.jpg"
     if not (GAMES / "shared" / "og" / f"{slug}.jpg").exists():
         raise SystemExit(f"缺少分享圖：prototypes/shared/og/{slug}.jpg")
