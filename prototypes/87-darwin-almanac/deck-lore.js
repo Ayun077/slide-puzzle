@@ -58,8 +58,8 @@ const Lore = (function () {
       text: faceProphecy(c, face),
       action: "就玩這張",
       go: () => {
-        startCase(id, face);
         Run.begin(null);
+        startCase(id, face);
       },
     });
   });

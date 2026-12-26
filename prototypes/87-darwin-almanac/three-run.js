@@ -359,5 +359,7 @@ const Run = (function () {
 
   if (active() && run && finished()) Reading.saw(run.done.map((d) => d.id)); // 改版前就解完的那一天
 
-  return { begin, circle, doneToday, learn, newcomer, next, novice, open, paintChoices, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
+  const owns = (id) => playing === id; // 正在解的是每日的這一案
+
+  return { begin, circle, doneToday, learn, newcomer, next, novice, open, owns, paintChoices, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
 })();
