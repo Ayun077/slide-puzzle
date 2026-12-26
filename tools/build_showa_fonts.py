@@ -21,7 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAME = ROOT / "prototypes" / "83-pinball-mint"
 SRC = pathlib.Path(sys.argv[1])
 OUT = GAME / "fonts"
-SOURCES = ("game.js", "index.html", "style.css", "portraits.js", "story-art.js", "feedback.js", "feedback-core.js")
+SOURCES = ("game.js", "title.js", "index.html", "style.css", "portraits.js", "story-art.js", "feedback.js", "feedback-core.js")
 
 read = lambda name: set((GAME / name).read_text(encoding="utf-8"))
 used = set().union(*(read(n) for n in SOURCES))
