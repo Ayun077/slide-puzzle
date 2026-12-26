@@ -1757,36 +1757,6 @@ html[data-lang="ja"] .hud-badge-bar {
   z-index: 2;
   animation: glassSheen 7.5s ease-in-out infinite;
 }
-@keyframes lanternSway {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
-}
-.parlor-lantern-garland {
-  position: absolute;
-  top: 0;
-  left: 16px;
-  right: 16px;
-  display: flex;
-  justify-content: space-around;
-  pointer-events: none;
-  z-index: 3;
-}
-.p-lantern {
-  width: 9px;
-  height: 12px;
-  border-radius: 4px 4px 5px 5px;
-  background: radial-gradient(circle at 40% 35%, #ff9b71, #b8332a);
-  border: 1px solid #241912;
-  box-shadow: 0 2px 6px rgba(253, 224, 71, 0.55);
-  transform-origin: top center;
-  animation: lanternSway 3.6s ease-in-out infinite;
-}
-.p-lantern.cream {
-  background: radial-gradient(circle at 40% 35%, #fff8ea, #e6c267);
-}
-.p-lantern:nth-child(even) {
-  animation-delay: -1.8s;
-}
 .parlor-vista-overlay {
   position: absolute;
   inset: 0;
@@ -3065,10 +3035,6 @@ span.ingot-fly { border-radius: 4px; background: linear-gradient(180deg, #ffe28a
   transform: rotate(-10deg); opacity: 0.92;
 }
 html[data-lang="en"] .vista-conquer-seal { writing-mode: horizontal-tb; font-size: 12px; }
-.parlor-vista-wrap.conquered .p-lantern {
-  box-shadow: 0 0 8px 3px rgba(255, 196, 90, 0.85), 0 2px 6px rgba(253, 224, 71, 0.7);
-  filter: brightness(1.15) saturate(1.1);
-}
 
 /* 地圖：已制霸的區塊海岸線金光更亮 */
 .plate-conquer-seal { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
@@ -5594,17 +5560,12 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 /* 隱藏驚喜與「店裡摸得到」（2026-12-26） */
 .hub-guests button canvas:not(.gg) { transition: transform 0.22s ease-in-out; }
 .hub-guests button.on canvas:not(.gg) { transform: scaleX(-1); } /* 點到的客人轉過頭來 */
-.p-lantern.poke { animation: lampPoke 1.5s ease-out; }
-@keyframes lampPoke { 0% { transform: rotate(0); } 12% { transform: rotate(34deg); } 30% { transform: rotate(-26deg); } 48% { transform: rotate(17deg); } 66% { transform: rotate(-10deg); } 84% { transform: rotate(5deg); } 100% { transform: rotate(0); } }
-.hub-furin { position: absolute; left: 64px; top: 12px; z-index: 5; width: 24px; height: 44px; cursor: pointer; transform-origin: 50% 0; }
-.hub-furin.poke { animation: lampPoke 1.8s ease-out; }
 .hub-cat { position: absolute; left: 36%; bottom: 0; z-index: 5; width: 56px; height: 32px; cursor: pointer; filter: drop-shadow(1px 0 0 #f7ebd2) drop-shadow(-1px 0 0 #f7ebd2) drop-shadow(0 -1px 0 #f7ebd2); }
 .negi-bowl { display: block; width: min(100%, 46vh); aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
 .guest-say.negi-say { position: static; margin: 8px 6px 0; min-height: 52px; }
 .guest-say.negi-say.hidden { display: block !important; visibility: hidden; } /* 先留好位置，說話時碗不會跳 */
 .end-stamp.near, #endModal.lose .end-stamp.near { background: #a82b24; box-shadow: 0 0 0 3px #a82b24, 0 5px 10px rgba(0, 0, 0, 0.35); }
 html[data-lang^="zh"] .end-stamp.near { padding: 0; font-size: 22px; line-height: 1; letter-spacing: 0; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .p-lantern.poke, .hub-furin.poke { animation: none; } }
 .guest-say.pop { animation: guestPop 0.2s ease-out; }
 @media (max-width: 380px) { .hub-guests { right: 54px; } .hub-guests button { width: 36px; height: 43px; margin-left: -9px; } }
 @keyframes guestPop { from { opacity: 0; transform: translateY(6px); } }
@@ -5981,7 +5942,7 @@ html[data-skin] #editNameBtn.mei-mini { border-radius: 0 !important; box-shadow:
 html[data-skin] .parlor-vista-wrap { border: 5px solid var(--sk-k) !important; box-shadow: none !important; border-radius: 91px 88px 6px 9px / 33px 31px 8px 6px !important; }
 html[data-skin] .parlor-glass-sheen { display: none !important; }
 html[data-skin] .parlor-vista-overlay { background: none !important; }
-html[data-skin] .p-lantern { box-shadow: none !important; background: var(--sk-r) !important; } html[data-skin] .p-lantern.cream { background: var(--sk-p) !important; }
+
 html[data-skin] .parlor-vista-nav { background: var(--sk-p) !important; color: var(--sk-k) !important; border: 2px solid var(--sk-k) !important; text-shadow: none !important; clip-path: polygon(4% 2%, 97% 0, 100% 52%, 95% 99%, 3% 97%, 0 45%); }
 html[data-skin] .parlor-vista-bottom { background: none !important; } html[data-skin] .parlor-vista-bottom strong { padding: 3px 7px 4px !important; margin-left: -10px; background: var(--sk-k) !important; color: var(--sk-p) !important; text-shadow: none !important; clip-path: polygon(0 6%, 40% 0, 99% 4%, 100% 95%, 55% 100%, 1% 96%); }
 html[data-skin] .vista-conquer-seal { box-shadow: none !important; background: #d9402f !important; border-color: var(--sk-p) !important; }

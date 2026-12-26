@@ -14,7 +14,7 @@ const load = (n, extra = {}) => loadShowaHeadless(GAME, HTML, { save: { tutorial
 
 const a = load(0);
 console.log(`   ${a.ACH_CHAINS.length} 種、共 ${a.ACH_TOTAL} 級、總金錠 ${a.ACH_CHAINS.reduce((s, c) => s + c.tiers.reduce((x, t) => x + t[1], 0), 0)}`);
-check(a.ACH_CHAINS.length === 20, '20 種成就');
+check(a.ACH_CHAINS.length === 30, '30 種成就');
 check(a.ACH_RACKS.flatMap(r => r[1]).sort().join() === a.ACH_CHAINS.map(c => c.id).sort().join() && a.ACH_CHAINS.every(c => a.ACH_TAG[c.id]), '木札牆：每種成就剛好掛一塊');
 check(a.ACH_CHAINS.every(c => c.tiers.every((t, i) => !i || (t[0] > c.tiers[i - 1][0] && t[1] > c.tiers[i - 1][1]))), '每種的目標與金錠都越後面越高');
 const ids = a.ACH_CHAINS.flatMap(c => c.tiers.map(t => t[2] || `${c.id}:${t[0]}`));
@@ -45,6 +45,63 @@ const d = load(3);
 d.startStage(0, 'campaign');
 d.launchFromPlunger(0.6);
 check(d.save.stats.balls === 1, '打珠有累計');
+
+// 奇遇那一排：真的讓珠子掉進袋子
+const drop = (api, slot, val = 100) => {
+  api.run.balls = []; api.launchFromPlunger(0.6);
+  const b = api.run.balls[0]; api.run.balls.length = 1;
+  Object.assign(b, { inPlay: true, x: 22 + (557 - 22) / 5 * (slot + 0.5), y: 760, vx: 0, vy: 200, val });
+  for (let i = 0; i < 40 && api.run.balls.length; i++) api.stepPhysics(1 / 60);
+};
+const has = (api, id) => api.achState(by(api, id)).cur;
+{
+  const x = load(12); x.startStage(3, 'campaign'); x.run.inDraft = false;
+  x.run.dropsLeft = 9; drop(x, 2); drop(x, 2); drop(x, 1); drop(x, 2);
+  check(has(x, 'streak') === 2, `連中：兩顆進中央、一顆沒進、再一顆進＝2（${has(x, 'streak')}）`);
+  drop(x, 2, 9999); check(has(x, 'oneball') >= 9999, `一珠：記下單顆最高 ${has(x, 'oneball')}`);
+}
+for (const [had, left, want, msg] of [[-1, 1, 1, '最後一顆才湊到帳單'], [1, 1, 0, '本來就夠了'], [-1, 3, 0, '後面還有珠']]) {
+  const x = load(12); x.startStage(3, 'campaign'); x.run.inDraft = false;
+  x.run.cash = x.run.stage.bills[0] + had; x.run.dropsLeft = left; drop(x, 2, 100); x.run.dropsLeft = 0; x.checkWaveAdvance();
+  check(has(x, 'clutch') === want, `險勝：${msg}＝${want}`);
+}
+for (const [took, want] of [[false, 1], [true, 0]]) {
+  const x = load(12); x.startStage(3, 'campaign');
+  if (took) x.applyDraftPick({ kind: 'relic', relic: x.RELICS[0] });
+  x.finishRun(true); check(has(x, 'bare') === want, `空手：${took ? '拿過小物不算' : '沒拿小物算一關'}`);
+  if (!took) { x.startStage(3, 'campaign'); x.finishRun(true); check(has(x, 'bare') === 1, '空手：同一關只算一次'); }
+}
+{ let all = 0; const x = load(12); for (const s of [3, 8]) for (let i = 0; i < 40; i++) { x.startStage(s, 'campaign'); const p = x.buildDraftPicks(); if (p.length && p.every(q => q.kind === 'relic')) all++; } check(!all, '空手：補給不會三張都是小物'); }
+{ const x = load(12, { storySeen: { prologue: 1, pt_noodle: 1, pt_kid: 1 } }); check(has(x, 'regular') === 2, '熟客：以前收過的禮物也算'); }
+{ const x = load(12); x.startStage(3, 'campaign'); x.run.vs = { ctx: 0 }; const s0 = JSON.stringify(x.save.stats); x.featLand(2, 9999, 0); check(JSON.stringify(x.save.stats) === s0, '對戰不算'); }
+
+// 花樣那一排
+{
+  const x = load(12); x.startStage(3, 'campaign'); x.run.inDraft = false; x.run.dropsLeft = 20;
+  for (const s of [0, 1, 2, 3]) drop(x, s);
+  check(has(x, 'five') === 0, '五福：四袋還不算'); drop(x, 4); check(has(x, 'five') === 1, '五福：五袋都進算一次');
+  for (const s of [0, 1, 2, 3, 4]) drop(x, s);
+  check(has(x, 'five') === 1, '五福：同一波只算一次');
+  x.featLand(2, 1, 0, 37); check(has(x, 'voyage') === 37, '長旅：記最高連擊');
+}
+{
+  const x = load(12); x.startStage(3, 'campaign'); x.run.inDraft = false; x.run.dropsLeft = 9;
+  for (const s of [0, 1, 2]) drop(x, s);
+  x.run.cash = x.run.stage.bills[0] * 5.9; x.run.dropsLeft = 0; x.checkWaveAdvance();
+  check(has(x, 'rich') === 5, `大賺：5.9 倍算 5 倍（${has(x, 'rich')}）`);
+  for (const s of [3, 4]) x.featLand(s, 1, 0);
+  check(has(x, 'five') === 0, '五福：過波重新算');
+}
+{
+  const x = load(12, { unlockedMarbles: ['brass', 'glass', 'iron'] });
+  const win = (m, sect, part, won = true) => { x.save.equippedMarble = m; x.startStage(3, 'campaign'); x.run.sect = sect; if (part) x.run.pegs.find(p => p.type === 'empty').type = part; x.finishRun(won); };
+  win('brass', 'split', ''); check(has(x, 'swap') === 1 && has(x, 'schools') === 0, '各派：只選了牌、沒裝主零件不算');
+  win('brass', 'split', 'split'); win('glass', 'mult', 'mult'); win('iron', 'gong', 'gong', false);
+  check(has(x, 'swap') === 2, `換手：贏了才算、同一種只算一次（${has(x, 'swap')}）`);
+  check(has(x, 'schools') === 2, `各派：贏了才算（${has(x, 'schools')}）`);
+  check(by(x, 'schools').tiers.at(-1)[0] === Object.keys(x.SECTS).length, '各派最後一級＝全部流派');
+  check(by(x, 'swap').tiers.at(-1)[0] <= x.MARBLES.length, '換手目標做得到');
+}
 
 // 通行證
 let prev = 0;

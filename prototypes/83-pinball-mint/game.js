@@ -271,7 +271,7 @@
       dailyStatsDate: getTodayKey(),
       dailyStats: {},
       claimedDailyQuests: [],
-      stats: { maxCashRun: 0, star3Built: 0, maxRelicsRun: 0, maxJackpotsRun: 0, balls: 0, waves: 0, links: 0, quests: 0, dailies: 0 },
+      stats: { maxCashRun: 0, star3Built: 0, maxRelicsRun: 0, maxJackpotsRun: 0, balls: 0, waves: 0, links: 0, quests: 0, dailies: 0, clutch: 0, maxBall: 0, maxCenterRow: 0, maxHits: 0, fivePk: 0, maxOver: 0 },
       settings: { sfx: true, bgm: true, bgmVol: 80, sfxVol: 85, shake: true, mixAudio: false, homeView: 'parlor', lang: detectBrowserLang() }
     };
   }
@@ -4839,20 +4839,36 @@
     { id: 'daily',   icon: 'daily',   now: () => save.stats.dailies, t: n => [`每日番付 ${n} 天`, `日替わり ${n}日`, `${n} daily wins`], tiers: [[1, 30], [7, 120], [30, 400]] },
     { id: 'bots',    icon: 'bot',     now: () => achSum(save.vsBotWins), t: n => [`贏師傅 ${n} 次`, `師匠に${n}勝`, `Beat masters ${n}`], tiers: [[1, 30], [5, 80], [20, 200]] },
     { id: 'online',  icon: 'online',  now: () => (save.ladder || {}).wins, t: n => [`線上 ${n} 勝`, `オンライン${n}勝`, `${n} online wins`], tiers: [[1, 40], [10, 120], [50, 300], [100, 500]] },
-    { id: 'conquer', icon: 'challenge', now: () => (save.conqueredRegions || []).length, t: n => [`制霸 ${n} 區`, `${n}地区制覇`, `${n} regions won`], tiers: [[1, 40], [3, 100], [6, 200], [10, 400]] }
+    { id: 'conquer', icon: 'challenge', now: () => (save.conqueredRegions || []).length, t: n => [`制霸 ${n} 區`, `${n}地区制覇`, `${n} regions won`], tiers: [[1, 40], [3, 100], [6, 200], [10, 400]] },
+    // 奇遇（2026-12-27 使用者選）：看打法不看累積；記在哪裡見 featLand、checkWaveAdvance、finishRun
+    { id: 'clutch',  glyph: '險',    now: () => save.stats.clutch, t: n => [`最後一顆過波 ${n} 次`, `最後の一玉で突破 ${n}回`, `Last-ball save ${n}`], tiers: [[1, 40], [10, 120], [50, 300]] },
+    { id: 'oneball', glyph: '一',    money: true, now: () => save.stats.maxBall, t: n => [`一顆賺 $${achNum(n)}`, `一玉で $${achNum(n)}`, `$${achNum(n)} ball`], tiers: [[1000, 45], [10000, 120], [100000, 350]] },
+    { id: 'streak',  glyph: '連',    now: () => save.stats.maxCenterRow, t: n => [`連續 ${n} 顆大當`, `${n}玉連続で大当り`, `${n} jackpots in a row`], tiers: [[2, 50], [3, 120], [5, 350]] },
+    { id: 'bare',    glyph: '空',    now: () => (save.bareStages || []).length, t: n => [`不拿小物過 ${n} 關`, `縁起物なしで${n}台`, `${n} stages, no relics`], tiers: [[1, 60], [5, 150], [15, 350]] },
+    { id: 'regular', glyph: '客',    now: () => PATRON_IDS.filter(patronGifted).length, t: n => [`${n} 位常客的禮物`, `常連の贈り物 ${n}`, `${n} regulars' gifts`], tiers: [[1, 50], [3, 120], [6, 300]] },
+    // 花樣（2026-12-27 使用者選）：長旅的數字就是畫面上跳的連擊
+    { id: 'voyage',  glyph: '長',    now: () => save.stats.maxHits, t: n => [`一顆珠 ${n} 連擊`, `一玉で${n}連鎖`, `${n}-hit ball`], tiers: [[20, 45], [30, 120], [40, 350]] },
+    { id: 'five',    glyph: '五',    now: () => save.stats.fivePk, t: n => [`一波五袋全進 ${n} 次`, `一波で全ポケット ${n}回`, `All 5 pockets ${n}`], tiers: [[1, 50], [20, 120], [100, 300]] },
+    { id: 'rich',    glyph: '倍',    now: () => save.stats.maxOver, t: n => [`賺到帳單 ${n} 倍`, `請求の${n}倍`, `${n}x the bill`], tiers: [[3, 45], [6, 120], [10, 350]] },
+    { id: 'swap',    glyph: '換',    now: () => (save.wonMarbles || []).filter(id => MARBLES.some(m => m.id === id)).length, t: n => [`${n} 種彈珠過關`, `${n}種の玉でクリア`, `Win with ${n} marbles`], tiers: [[3, 60], [6, 150], [10, 350]] },
+    { id: 'schools', glyph: '派',    now: () => (save.wonSects || []).filter(id => SECTS[id]).length, t: n => [`${n} 種流派過關`, `${n}流派でクリア`, `Win with ${n} builds`], tiers: [[2, 60], [4, 150], [6, 350]] }
   ];
   // 木札上的短名、四排怎麼分
   const ACH_TAG = {
     stage: ['過關', 'クリア', 'Stages'], conquer: ['制霸', '制覇', 'Regions'], boss: ['社長', '社長', 'Boss'], waves: ['過波', '波', 'Waves'], endless: ['無盡', '無尽', 'Endless'],
     cash: ['賺錢', '売上', 'Cash'], jackpot: ['大當', '大当り', 'Jackpot'], star3: ['三星', '三つ星', '3 Stars'], link: ['連動', '連動', 'Relay'], balls: ['打珠', '玉打ち', 'Balls'],
     relicrun: ['小物', '縁起物', 'Relics'], relics: ['圖鑑', '図鑑', 'Index'], marbles: ['彈珠', '玉', 'Marbles'], keeps: ['名物', '名物', 'Finds'], polish: ['研磨', '研磨', 'Polish'],
-    gear: ['改造', '改造', 'Gears'], quests: ['懸賞', '懸賞', 'Bounty'], daily: ['番付', '番付', 'Daily'], bots: ['師傅', '師匠', 'Masters'], online: ['線上', '対戦', 'Online']
+    gear: ['改造', '改造', 'Gears'], quests: ['懸賞', '懸賞', 'Bounty'], daily: ['番付', '番付', 'Daily'], bots: ['師傅', '師匠', 'Masters'], online: ['線上', '対戦', 'Online'],
+    clutch: ['險勝', '辛勝', 'Clutch'], oneball: ['一珠', '一発', 'One Ball'], streak: ['連中', '連続', 'Streak'], bare: ['空手', '素手', 'Bare'], regular: ['熟客', '常連', 'Friends'],
+    voyage: ['長旅', '長旅', 'Voyage'], five: ['五福', '五福', 'All Five'], rich: ['大賺', '大儲け', 'Big Win'], swap: ['換手', '玉替え', 'Swaps'], schools: ['各派', '流派', 'Builds']
   };
   const ACH_RACKS = [
     [['闖關', '道中', 'Journey'], ['stage', 'conquer', 'boss', 'waves', 'endless']],
     [['手藝', '腕前', 'Skill'], ['cash', 'jackpot', 'star3', 'link', 'balls']],
     [['收藏', '収集', 'Collection'], ['relicrun', 'relics', 'marbles', 'keeps', 'polish']],
-    [['每天來', '日々', 'Regular'], ['gear', 'quests', 'daily', 'bots', 'online']]
+    [['每天來', '日々', 'Regular'], ['gear', 'quests', 'daily', 'bots', 'online']],
+    [['奇遇', '名場面', 'Moments'], ['clutch', 'oneball', 'streak', 'bare', 'regular']],
+    [['花樣', '多彩', 'Variety'], ['voyage', 'five', 'rich', 'swap', 'schools']]
   ];
   const ACH_TOTAL = ACH_CHAINS.reduce((a, c) => a + c.tiers.length, 0);
   function achNum(n) { return n >= 1e6 ? L(`${n / 1e4} 萬`, `${n / 1e4}万`, `${n / 1e6}M`) : n >= 1e4 ? L(`${Math.floor(n / 1e3) / 10} 萬`, `${Math.floor(n / 1e3) / 10}万`, `${Math.floor(n / 1e3)}K`) : Math.floor(n).toLocaleString('en-US'); }
@@ -7795,10 +7811,6 @@
             <canvas id="parlorDemoCv" class="parlor-demo-cv" width="390" height="150"></canvas>
             ${patronHubHtml()}
             <div class="parlor-glass-sheen" aria-hidden="true"></div>
-            <div class="parlor-lantern-garland" aria-hidden="true">
-              <span class="p-lantern"></span><span class="p-lantern cream"></span><span class="p-lantern"></span>
-              <span class="p-lantern cream"></span><span class="p-lantern"></span><span class="p-lantern cream"></span><span class="p-lantern"></span>
-            </div>
             ${showPaging ? `<button id="parlorPrevChBtn" class="parlor-vista-nav prev" type="button" title="上一地區">‹</button><button id="parlorNextChBtn" class="parlor-vista-nav next" type="button" title="下一地區">›</button>` : ''}
             <div class="parlor-vista-overlay">
               <div class="parlor-vista-bottom" id="parlorVistaBottom">
@@ -7835,7 +7847,7 @@
           ${claimN && !snap ? `<button id="parlorFarmBtn" class="home-bounty" type="button"><b>${L('懸賞', '懸賞', 'Bounty')}</b><span><i class="pu ingot"></i>+${claimN}</span><em>${L('領取', '受取', 'Claim')}</em></button>` : ''}
         `;
         patronHubMount(hero);
-        parlorTouch(hero);
+        hubCatMount(hero);
         const pMarbleCtx = hero.querySelector('#parlorMarbleCv').getContext('2d');
         pMarbleCtx.scale(3, 3);
         drawMarbleShowa(pMarbleCtx, mObj, 24, 24, 19, false);
@@ -14460,6 +14472,7 @@
         tourMark(`part:${pk.key}`); // 卡面已經講過它做什麼，不再掛紙條重講一次
       } else if (pk.kind === 'relic') {
         grantRelic(pk.relic.id);
+        run.relicTook = true;
         dayTick('relics');
       } else if (pk.kind === 'passive_pins') {
         run.basicBonus += 4;
@@ -14842,6 +14855,15 @@
       }
     }
 
+    if (won && run.mode === 'campaign' && !run.coachStep) {
+      const keep = (k, id) => { const a = save[k] = Array.isArray(save[k]) ? save[k] : []; if (!a.includes(id)) a.push(id); };
+      keep('wonMarbles', run.marble.id);
+      if (SECTS[run.sect] && run.pegs.some(p => SECTS[run.sect].core.includes(p.type))) keep('wonSects', run.sect); // 盤面上要真的裝著那派的主零件
+    }
+    if (won && run.mode === 'campaign' && !run.coachStep && !run.relicTook && featureOn('relics')) { // 開局自帶的小物不算拿
+      const bare = save.bareStages = Array.isArray(save.bareStages) ? save.bareStages : [];
+      if (!bare.includes(run.stage.id)) bare.push(run.stage.id);
+    }
     if (run.cash > save.stats.maxCashRun) save.stats.maxCashRun = Math.round(run.cash);
     if (run.jackpotsHit > save.stats.maxJackpotsRun) save.stats.maxJackpotsRun = run.jackpotsHit;
     const baseReward = reward;
@@ -19252,6 +19274,19 @@
     notes.final = true;
     if (notes.length) playPegShow(before, done, false, notes); else done();
   }
+  // 奇遇成就：一顆珠落袋收走之後記。hadCash＝這顆落袋前的錢
+  function featLand(slotIdx, earned, hadCash, hits = 0) {
+    if (run.vs || run.coachStep) return;
+    const st = save.stats, bill = currentWaveBill();
+    st.maxBall = Math.max(st.maxBall || 0, earned);
+    st.maxHits = Math.max(st.maxHits || 0, hits);
+    const pk = run.wavePk || 0; // 這一波進過哪幾袋，一袋一個位元
+    run.wavePk = pk | 1 << slotIdx;
+    if (pk !== 31 && run.wavePk === 31) st.fivePk = (st.fivePk || 0) + 1;
+    run.centerRow = slotIdx === 2 ? (run.centerRow || 0) + 1 : 0;
+    st.maxCenterRow = Math.max(st.maxCenterRow || 0, run.centerRow);
+    if (!run.week && run.dropsLeft <= 0 && !run.balls.length) run.clutch = hadCash < bill && run.cash >= bill;
+  }
   function checkWaveAdvance() {
     if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
     if (run.vs) { versusRoundEnd(); return; }
@@ -19263,6 +19298,9 @@
       return;
     }
 
+    run.wavePk = 0;
+    if (!run.week && !run.coachStep && waveBill > 0) save.stats.maxOver = Math.max(save.stats.maxOver || 0, Math.floor(run.cash / waveBill));
+    if (run.clutch) { save.stats.clutch = (save.stats.clutch || 0) + 1; run.clutch = false; }
     const cashWas = run.cash, notes = []; // 過波多了、少了哪幾筆：演的時候一張一張貼
     const note = (label, d, color) => { if (d) notes.push({ label, d, color }); };
     const earn = (label, amt, color) => { const had = run.cash; addRunCash(amt, BILL_CASH); note(label, run.cash - had, color); };
@@ -20284,41 +20322,6 @@
     cv.addEventListener('click', e => { e.stopPropagation(); triggerHaptic(8); drawHubCat(cv, true); clearTimeout(nap); nap = setTimeout(() => drawHubCat(cv, false), 1800); });
     vista.appendChild(cv);
   }
-  // 風鈴用夜櫻珠那組玻璃聲（使用者選過的），每一下音高差一點
-  function sfxFurin() {
-    if (!save.settings.sfx || sfxScale() <= 0) return;
-    try { const ac = getAudio(), r = 1.02 + Math.random() * 0.12; playHit(ac, 'm:sakura', MARBLE_HIT.sakura, 0.2 * sfxScale(), 0, r); } catch (_) {}
-  }
-  function drawFurin(cv) {
-    const c = cv.getContext('2d'), K = '#160e0a';
-    c.setTransform(3, 0, 0, 3, 0, 0); c.strokeStyle = K; c.lineWidth = 1.4;
-    c.beginPath(); c.moveTo(12, 0); c.lineTo(12, 30); c.stroke();
-    c.fillStyle = '#cfe6e4'; c.beginPath(); c.arc(12, 13, 8.5, Math.PI * 0.86, Math.PI * 2.14); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#a82b24'; [[8, 11], [15, 9], [13, 14]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill(); });
-    c.fillStyle = '#f7ebd2'; c.fillRect(8.5, 25, 7, 17); c.strokeRect(8.5, 25, 7, 17);
-    c.fillStyle = '#a82b24'; c.fillRect(8.5, 37, 7, 2.4);
-  }
-  function parlorTouch(hero) {
-    const vista = hero.querySelector('#parlorVista');
-    if (!vista) return;
-    const poke = el => { el.classList.remove('poke'); void el.offsetWidth; el.classList.add('poke'); };
-    const lamps = [...hero.querySelectorAll('.p-lantern')];
-    // 燈籠小又一直在晃，兩端還被窗框切到：點窗子上緣就晃最近的那盞，旁邊的跟著晃（要比「點窗子開地圖」先接到）
-    vista.addEventListener('click', e => {
-      if (e.target.closest('.hub-furin') || e.clientY - vista.getBoundingClientRect().top > 30) return;
-      const gap = lamps.map(l => { const r = l.getBoundingClientRect(); return Math.abs(e.clientX - r.left - r.width / 2); }), i = gap.indexOf(Math.min(...gap));
-      if (!(gap[i] < 22)) return;
-      e.stopImmediatePropagation(); triggerHaptic(8); poke(lamps[i]);
-      [lamps[i - 1], lamps[i + 1]].forEach(n => n && setTimeout(() => poke(n), 110));
-    });
-    const f = document.createElement('canvas');
-    f.className = 'hub-furin'; f.width = 72; f.height = 132;
-    drawFurin(f);
-    f.addEventListener('click', e => { e.stopPropagation(); triggerHaptic(8); poke(f); sfxFurin(); });
-    vista.appendChild(f);
-    hubCatMount(hero);
-  }
-
   // 挑蔥：麵攤阿伯在店裡時點爺爺的麵碗。八根挑完他說一句，之後端來的就沒有蔥了
   const NEGI = [[118, 128], [196, 112], [226, 164], [150, 176], [98, 190], [208, 222], [142, 236], [178, 146]];
   function drawNegiBowl(c, left, t) {
@@ -22074,6 +22077,7 @@
 
         // Bottom Pocket Landing
         if (b.y > H - 48) {
+          const hadCash = run.cash;
           const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
           if (slotIdx === 0 || slotIdx === 4) {
             const sIdx = slotIdx === 0 ? 0 : 1;
@@ -22270,6 +22274,7 @@
           spawnSpark(b.x, H - 48, '#c9973b', 10);
           if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
           run.balls.splice(i, 1);
+          featLand(slotIdx, earned, hadCash, b.combos || 0);
           patronLand(slotIdx, b.combos);
           moveLuckyPegs();
           if (run.coachAwaitLand && run.balls.length === 0) {
@@ -24601,7 +24606,7 @@
   });
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
-      eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
+      featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, nudgeAim, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, darkCan, darkSeal, darkReward, darkFee, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
