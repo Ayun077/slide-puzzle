@@ -1,5 +1,5 @@
 extends Node
-## 關卡裡的道具教學：真的用滑鼠玩第 2、3、4 關，看教學什麼時候跳、關掉後有沒有繼續、會不會再跳第二次。
+## 關卡裡的道具教學：真的用滑鼠玩第 2、3、4、6 關（撤銷要撞到扣愛心才教；第 5 關是頭目關，不教）。加 --gif 把撤銷那段逐格拍下來，看教學什麼時候跳、關掉後有沒有繼續、會不會再跳第二次。
 ##   APPDATA=<暫存資料夾>/lesson_save godot --path . -- --tool=lesson_tap --pixel --out=<資料夾> [--lang=es] [--h=1600]
 ## 會真的存檔，所以一定要換掉 APPDATA，沒換就不跑。
 
@@ -35,7 +35,7 @@ func _ready() -> void:
 	st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask", "tip_combo"])
 	for lv in range(1, 4):
 		st.mark_cleared("a", lv, 3)
-	for e: Array in [[2, "hint"], [3, "undo"], [4, "slot"]]:
+	for e: Array in [[2, "hint"], [3, ""], [4, "undo"], [6, "slot"]]:
 		await _play(int(e[0]), String(e[1]))
 	print("shot ", "全部過" if _bad == 0 else "有 %d 項沒過" % _bad)
 	get_tree().quit()
@@ -43,6 +43,16 @@ func _ready() -> void:
 func _play(lv: int, key: String) -> void:
 	var g: Node = await _open(lv)
 	var n := 0
+	if key == "" or key == "undo":
+		var full: int = g.board.hearts
+		await _bump(g)
+		if key == "":  # 新手關撞到不扣愛心，不教
+			_ok("第 3 關撞到不扣愛心，也不跳教學", g._lesson == "" and g.board.hearts == full)
+			await _click(g.view.get_global_transform() * g.view._block_rect(int(g.level["solution"][0])).get_center())
+			await _wait(1.0)
+			_ok("  滑出一塊也不跳", g._lesson == "")
+			return
+		_ok("第 4 關撞到扣一顆愛心", g.board.hearts == full - 1)
 	var order: Array = range(g.board.block_count()) if key == "slot" else g.level["solution"]
 	while g._lesson == "" and n < 12:
 		var went := false
@@ -63,6 +73,13 @@ func _play(lv: int, key: String) -> void:
 		return
 	await _wait(0.8)
 	await _shot("lesson_%s" % key)
+	if key == "undo" and "--gif" in OS.get_cmdline_user_args():
+		var d: Control = g._overlay.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return "_start" in c and "item" in c)[0]
+		for k in 44:
+			d.at = k / 10.0
+			await get_tree().process_frame
+			await _shot("gif_%02d" % k)
+		d.at = -1.0
 	var left: int = g.board.remaining()
 	await _click(Vector2(360, 60))
 	_ok("  看的時候盤面不會動", g.board.remaining() == left)
@@ -81,12 +98,21 @@ func _play(lv: int, key: String) -> void:
 	var had: int = SaveData.item_count(key)
 	await _click(tool.get_global_rect().get_center())
 	await _wait(1.2)
-	_ok("  照著按，道具真的用掉", SaveData.item_count(key) == had - 1 and {"hint": g.view.hint_block >= 0, "undo": g.board.remaining() == left + 1, "slot": g.board.slot_expanded}[key], [had, SaveData.item_count(key)])
+	_ok("  照著按，道具真的用掉", SaveData.item_count(key) == had - 1 and {"hint": g.view.hint_block >= 0, "undo": g.board.hearts == 3 and g.board.remaining() == left, "slot": g.board.slot_expanded}[key], [had, SaveData.item_count(key)])
 	g = await _open(lv)
 	for b in g.level["solution"].slice(0, 2):
 		await _click(g.view.get_global_transform() * g.view._block_rect(int(b)).get_center())
 		await _wait(0.9)
+	if key == "undo":
+		await _bump(g)
 	_ok("  重玩不會再跳", g._lesson == "")
+
+func _bump(g: Node) -> void:
+	for b in g.board.block_count():
+		if g.board.is_alive(b) and not g.board.is_locked(b) and not g.board.tap_ok(b):
+			await _click(g.view.get_global_transform() * g.view._block_rect(b).get_center())
+			await _wait(1.0)
+			return
 
 func _ok(what: String, good: bool, more = "") -> void:
 	print("shot ", "過 " if good else "沒過 ", what, " ", more)

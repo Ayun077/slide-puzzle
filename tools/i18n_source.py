@@ -2046,7 +2046,6 @@ T = {
     "就這個": ("Take it", "これにする", "Esta"),
     "買下": ("Buy", "買う", "Comprar"),
     "卡住了？按燈泡，會亮出下一步。": ("Stuck? Tap the bulb to see the next move.", "行きづまったら電球をタップ。次の一手が光ります。", "¿Atascado? Toca la bombilla y verás la siguiente jugada."),
-    "點錯了？按左邊的箭頭，退回一步。": ("Wrong tap? The arrow on the left takes it back.", "まちがえたら左の矢印で1手戻せます。", "¿Te equivocaste? La flecha de la izquierda deshace un paso."),
     "托盤快滿了？按加號，多一格。": ("Tray almost full? Tap the plus for one more slot.", "トレイがいっぱいになりそう？プラスで1マス増えます。", "¿Bandeja casi llena? Toca el más y tendrás un hueco más."),
     "一串 %d 塊！": ("%d in a row!", "%d 個つながり！", "¡%d seguidos!"),
     "再一個同色就能消！": ("One more of this color clears!", "同じ色があと1つで消える！", "¡Uno más del mismo color y se eliminan!"),
@@ -2239,6 +2238,18 @@ T = {
     "成績": ("Score", "成績", "Resultado"),
     "連擊 ×%d 就有三顆星": ("Combo ×%d earns the third star", "コンボ ×%d で星3つ", "Combo ×%d para la tercera estrella"),
     "沒有方塊動得了，撤銷幾步吧。": ("No block can move. Undo a few steps.", "動けるブロックがありません。何手か戻しましょう。", "Ningún bloque puede moverse. Deshaz unos pasos."),
+    "練習：%s 分": ("Practice: %s pts", "練習：%s 点", "Práctica: %s pts"),
+    "少了一顆愛心？按左邊的箭頭拿回來。": ("Lost a heart? Tap the left arrow to get it back.", "ハートが減った？左の矢印で取り戻せるよ。", "¿Perdiste un corazón? Toca la flecha izquierda para recuperarlo."),
+    "去別處": ("Go to", "ほかの場所", "Ir a"),
+    "換主題": ("Theme", "テーマ", "Tema"),
+    "祭典": ("Festival", "お祭り", "Festival"),
+    "探險": ("Explore", "探検", "Explorar"),
+    "主線": ("Story", "メイン", "Historia"),
+    "先選木架上的家具，再到上面拖動": ("Pick from the shelf, then drag it above", "棚の家具を選んで、上で動かそう", "Elige un mueble y arrástralo arriba"),
+    "用手指拖到想放的地方": ("Drag it where you like", "指で好きな場所へ動かそう", "Arrástralo donde quieras"),
+    "金幣夠買第一件家具囉！從木架上挑一件吧": ("You can afford your first furniture! Pick one from the shelf", "最初の家具が買えるよ！棚から選ぼう", "¡Ya puedes comprar tu primer mueble! Elige uno del estante"),
+    "小池塘擺好了！點池塘就能釣魚（每天 5 次）": ("The pond is ready! Tap it to fish (5 times a day)", "小さな池ができた！池をタップで釣り（1日5回）", "¡El estanque está listo! Tócalo para pescar (5 veces al día)"),
+    "打倒第 %d 關頭目": ("Beat the level %d boss", "ステージ %d のボスを倒す", "Vence al jefe del nivel %d"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

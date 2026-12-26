@@ -465,6 +465,7 @@ func start() -> void:
 	_queue.clear()
 	_run += 1
 	_lesson = ""
+	_bumped = false
 	_flights = 0
 	_land_seq = 0
 	_land_done = 0
@@ -610,17 +611,15 @@ func start() -> void:
 
 
 ## 道具一次只教一個，用得上時才講，該按的那顆會閃（2026-12-23；原本第 2 關一句話塞三種道具）：
-## 第 2 關開場教提示；第 3 關第一塊滑出後教撤銷；第 4 關起、托盤第一次快滿時教托盤 +1
+## 第 2 關開場教提示；第一次撞到扣愛心時教撤銷；第 4 關起、托盤第一次快滿時教托盤 +1
 func _teach_item(force := "") -> void:
 	var key := force
 	if key == "":
-		if proto != "a" or is_custom or is_daily or is_tower or is_night or is_fest or is_endless or is_push or not _boss.is_empty():
+		if _overlay != null or not _can_teach():
 			return
-		if _overlay != null or board.state != ABoard.State.PLAYING or "tip_items" in SaveData.store.data["seen_intro"]:
-			return  # tip_items：看過舊版那句的玩家不用再教
 		if level_no == 2 and board.buffer.is_empty():
 			key = "hint"
-		elif level_no == 3 and board.can_undo():
+		elif _bumped and board.can_undo():
 			key = "undo"
 		elif level_no >= 4 and not board.slot_expanded and board.buffer.size() >= board.capacity - 2:
 			key = "slot"
@@ -629,14 +628,27 @@ func _teach_item(force := "") -> void:
 		_track_step({"hint": 11, "undo": 12, "slot": 13}[key])
 	# 示範動畫加一句話（2026-12-26 開發者：「把示範動畫放進關卡裡」）；看的時候不算時間，關掉後該按的那顆閃
 	_lesson = key
+	_bumped = false
 	_pause_at = Time.get_ticks_msec()
 	var demo: Control = load("res://scripts/ui/item_demo.gd").new()
-	demo.item = key
+	demo.item = "bump" if key == "undo" else key
 	load("res://scripts/ui/sign_board.gd").use("note")
 	_overlay = Ui.overlay(self, tr({"hint": "提示", "undo": "撤銷", "slot": "托盤 +1"}[key]), tr(ITEM_LESSON[key]), Ui.ACCENT, [[tr("知道了"), _close_settings, Ui.ACCENT]], demo)
 
 
 var _lesson := ""  # 正在看哪一樣道具的示範
+var _bumped := false  # 剛撞到、扣了愛心，還沒教過撤銷
+
+
+func _can_teach() -> bool:
+	if proto != "a" or is_custom or is_daily or is_tower or is_night or is_fest or is_endless or is_push or not _boss.is_empty():
+		return false
+	return board.state == ABoard.State.PLAYING and not "tip_items" in SaveData.store.data["seen_intro"]  # tip_items：看過舊版那句的玩家不用再教
+
+
+## 撤銷等玩家第一次點錯才教（2026-12-26 開發者要求；第 1～3 關撞到不扣愛心，那時撤銷沒有用）
+func _undo_due() -> bool:
+	return SaveData.enabled and _can_teach() and SaveData.item_count("undo") > 0 and not "tip_item_undo" in SaveData.store.data["seen_intro"]
 
 
 func _blink(b: Button) -> void:
@@ -665,7 +677,7 @@ func _tell_dead_end() -> void:
 
 const ITEM_LESSON := {
 	"hint": "卡住了？按燈泡，會亮出下一步。",
-	"undo": "點錯了？按左邊的箭頭，退回一步。",
+	"undo": "少了一顆愛心？按左邊的箭頭拿回來。",
 	"slot": "托盤快滿了？按加號，多一格。",
 }
 
@@ -1237,6 +1249,9 @@ func _on_tap(i: int) -> void:
 					board.state = ABoard.State.PLAYING
 					board.lose_reason = ""
 				_tip(tr("小木屋的傳說家具保護了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
+			elif _undo_due():  # 第一次真的扣愛心：撞完就教撤銷，愛心和星星的說明留到下次撞到
+				_bumped = true
+				_queue.clear()
 			elif not is_endless and _tip_once("tip_heart"):  # B. 第一次撞到：說明愛心和星星（2026-11-30）
 				_tip(tr("前面被擋住了，方塊撞回來，扣 1 顆愛心。
 過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。"), 3.2)
@@ -1244,6 +1259,7 @@ func _on_tap(i: int) -> void:
 			if run == _run and _ftue_step >= 0 and hint0 >= 0:
 				view.hint_block = hint0  # 引導中撞到牆：繼續指著同一塊
 		"exit":
+			_bumped = false
 			Sfx.play_slide()
 			_hold_falls(res.get("falls", []))
 			var more: Array = res.get("more", [])
