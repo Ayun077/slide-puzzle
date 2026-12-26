@@ -19578,11 +19578,12 @@
     paint(0);
     requestAnimationFrame(step);
   }
-  // 事件動到盤面的零件、袋子、花瓣，上面的現金、帳單、珠數，或拿到零件：字條關掉後先看 1 秒，盤面壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
+  // 事件動到盤面的零件、袋子、花瓣，現金、帳單、珠數、拍台、拔釘次數，或拿到零件：字條關掉後先看 1 秒，盤面壓暗、只亮有變的那幾個，演完才跳補給（點一下跳過）
   let pegShow = null; // { list: [{ p, was, lv, kind, at }], slots, petals, layers, hud, fly, t, last, end }
   const PEG_SHOW_MS = 1000;
   let slotSeen = []; // 五個袋子上一格畫的樣子
-  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0, cash: run.cash, bill: currentWaveBill(), balls: run.dropsLeft || 0, inv: { ...run.inventory } });
+  const boardLooks = () => ({ pegs: new Map(run.pegs.map(p => [p, { type: p.type, lv: p.level || 1 }])), slots: slotSeen.slice(), bonus: run.eventSlotBonus || 0, tulip: run.tulipOpen || 0, cash: run.cash, bill: currentWaveBill(), balls: run.dropsLeft || 0, nudge: run.nudgesLeft || 0, pull: pullsShown(), inv: { ...run.inventory } });
+  const pullsShown = () => (run.wrenchLeft || 0) + (run.pinPulls || 0); // 跟拔釘鈕上的數字同一個算法
   const PETAL_SHUT = 0.12, petalAngle = () => 0.55 + (upNow().tulipBoost || 0) * 0.08;
   function drawPetals(c, angle, open, size) {
     [-1, 1].forEach(dir => {
@@ -19621,7 +19622,7 @@
     });
     const open = run.tulipOpen || 0, petals = open > 0 && before.tulip <= 0, layers = !petals && open > before.tulip; // 花瓣本來就開著：倍率不變，只有上面那塊牌子的數字變
     const slots = before.slots.length && (petals || (run.eventSlotBonus || 0) !== before.bonus) ? before.slots : null;
-    const hud = [['cash', cashDrums, run.cash], ['bill', billDrums, currentWaveBill()], ['balls', marbleRack, run.dropsLeft || 0]] // 上面那排：現金、帳單、珠數
+    const hud = [['cash', cashDrums, run.cash], ['bill', billDrums, currentWaveBill()], ['balls', marbleRack, run.dropsLeft || 0], ['nudge', nudgeCountVal, run.nudgesLeft || 0], ['pull', wrenchBtn, pullsShown()]] // 現金、帳單、珠數、拍台、拔釘
       .map(([id, el, to]) => ({ id, el, from: Math.round(before[id]), to: Math.round(to) })).filter(h => h.from !== h.to);
     const got = Object.keys(run.inventory).flatMap(k => Array(Math.max(0, (run.inventory[k] || 0) - (before.inv[k] || 0))).fill(k)); // 拿到手上的零件，一個一筆
     if (!(list.length || slots || petals || layers || hud.length || got.length) || stillMotion() || globalThis.__SHOWA_HEADLESS) { done(); return; }
@@ -19635,7 +19636,7 @@
       pegShow = null;
       clearTimeout(timer);
       cover.remove();
-      hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = ''; }); h.el.dataset.key = ''; } });
+      hud.forEach(h => { h.el.classList.remove('hud-hit'); if (h.id === 'balls') { [...h.el.children].forEach(d => { d.style.opacity = d.style.transform = ''; }); h.el.dataset.key = ''; } if (h.id === 'nudge') h.el.dataset.k = ''; if (h.id === 'pull') h.el.dataset.ico = ''; });
       if (run) { if (got.length) renderPartDrawer(); updatePlayHUD(); done(); }
     };
     pegShow = { list, slots, petals, hud, fly: [], layers: layers ? before.tulip : 0, t: 0, last: performance.now(), end };
@@ -19647,8 +19648,8 @@
       const d = h.to - h.from, r = h.el.getBoundingClientRect(), tag = document.createElement('b');
       if (!r.width) return;
       tag.className = `hud-slip${(h.id === 'bill') === d < 0 ? '' : ' pay'}`;
-      tag.textContent = `${d < 0 ? '−' : '+'}${h.id === 'balls' ? '' : '$'}${Math.abs(d).toLocaleString()}`;
-      tag.style.left = `${r.left + r.width / 2}px`; tag.style.top = `${r.bottom + 4}px`;
+      tag.textContent = `${d < 0 ? '−' : '+'}${h.id === 'cash' || h.id === 'bill' ? '$' : ''}${Math.abs(d).toLocaleString()}`;
+      tag.style.left = `${r.left + r.width / 2}px`; tag.style.top = `${h.id === 'pull' ? r.top - 36 : r.bottom + 4}px`; // 拔釘鈕下面是零件欄，貼上面才不會擋到
       cover.appendChild(tag);
       h.el.classList.add('hud-hit');
     });
@@ -19687,6 +19688,9 @@
   function paintHudShow(t) {
     const f = Math.max(0, Math.min(1, (t - 0.2) / 0.45)), e = 1 - (1 - f) * (1 - f);
     pegShow.hud.forEach(h => {
+      const cur = Math.round(h.from + (h.to - h.from) * e);
+      if (h.id === 'nudge') { h.el.querySelectorAll('.nudge-lamps b').forEach((b, i) => b.classList.toggle('on', i < cur)); return; } // 燈一顆一顆熄掉或亮起
+      if (h.id === 'pull') { const n = h.el.querySelector('span'); if (n) n.textContent = `×${cur}`; return; }
       if (h.id !== 'balls') { renderDrums(h.el, h.from + (h.to - h.from) * e, 4); return; }
       [...h.el.children].forEach((d, i) => { // 少的珠子掉下去，多的珠子落進來
         const lo = Math.min(h.from, h.to), hi = Math.max(h.from, h.to);
