@@ -859,10 +859,10 @@ func _test_daily_attempts() -> void:
 
 func _test_cabin_stickers() -> void:
 	var s := SaveStore.new()
-	check(s.gold() == 0 and not s.buy("rug", 60), "金幣不夠不能買")
+	check(s.gold() == 0 and not s.buy("plant", 60), "金幣不夠不能買")
 	s.add_gold(100)
-	check(s.buy("rug", 60) and s.owns("rug") and s.gold() == 40, "買家具扣金幣、記錄已擁有")
-	check(not s.buy("rug", 60), "同一件不能買兩次")
+	check(s.buy("plant", 60) and s.owns("plant") and s.gold() == 40, "買家具扣金幣、記錄已擁有")
+	check(not s.buy("plant", 60), "同一件不能買兩次")
 	const A = preload("res://scripts/core/achievements.gd")
 	check(A.check(s, 40).is_empty(), "什麼都沒做時沒有貼紙")
 	s.mark_cleared("a", 1, 3)
@@ -3801,6 +3801,17 @@ func _test_camp_harvest_landmarks() -> void:
 	cmp_v1["gold"] = 10
 	var cmp_s1 = cmp_SS2.new()
 	check(cmp_s1.from_json(JSON.stringify(cmp_v1)) and cmp_s1.owns("camp_lantern") and cmp_s1.owns("tarp") and cmp_s1.owns("camp_table") and cmp_s1.gold() == 10 + 110 and cmp_s1.data["cabin"].count("tent") == 1, "舊存檔補營燈、天幕、折疊桌，買過的露營椅退金幣，帳篷不重複退")
+	# 2026-12-26 窗戶、地毯也一開始就有：新存檔就有；starter_camp 2 的存檔補上，買過的地毯退 90
+	var cmp_v2: Dictionary = cmp_fresh.data.duplicate(true)
+	cmp_v2["starter_camp"] = 2
+	cmp_v2["cabin"] = ["tent", "campfire", "camp_chair", "rug"]
+	cmp_v2["gold"] = 10
+	var cmp_s3 = cmp_SS2.new()
+	var cmp_new = cmp_SS2.new()
+	check(cmp_new.owns("window") and cmp_new.owns("rug") and cmp_new.gold() == 0, "新存檔的小木屋有窗戶和地毯")
+	check(cmp_s3.from_json(JSON.stringify(cmp_v2)) and cmp_s3.owns("window") and cmp_s3.data["cabin"].count("rug") == 1 and cmp_s3.gold() == 100, "舊存檔補窗戶，買過的地毯退 90，露營椅不重複退")
+	var cmp_s4 = cmp_SS2.new()
+	check(cmp_s4.from_json(cmp_s3.to_json()) and cmp_s4.gold() == 100, "窗戶、地毯只退一次")
 	var cmp_fire = load("res://scripts/ui/camp_fire.gd")
 	check(cmp_fire.level_of(0, false, false) == 1 and cmp_fire.level_of(3, false, false) == 4 and cmp_fire.level_of(99, false, false) == 5 and cmp_fire.level_of(0, true, false) == 5 and cmp_fire.level_of(2, false, true) == 0, "連擊營火：連擊越高火越大、過關最大、失敗熄掉")
 	# 兌換碼 Autumn 改成 Nico
@@ -4313,7 +4324,7 @@ func _test_growth_polish() -> void:
 	st_buy.mark_cleared("a", 1, 3)
 	st_buy.add_gold(100)
 	check(BG.cabin_first_buy(st_buy), "過第 1 關且金幣>=80 未買過家具時亮首購提示")
-	st_buy.buy("rug", 90)
+	st_buy.buy("plant", 80)
 	check(not BG.cabin_first_buy(st_buy), "買過第一件家具後不再亮首購提示")
 
 	# 6. 季節通行證調順後經驗與新手直進第 1 關

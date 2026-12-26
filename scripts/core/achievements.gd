@@ -54,7 +54,7 @@ static func check(store, main_total: int) -> Array:
 	var CI = load("res://scripts/core/cabin_items.gd")
 	var bought := 0  # 2026-12-13 後來加送的露營裝備不算自己擺的，免得一開局就拿到「布置達人」
 	for id in store.data["cabin"]:
-		bought += 0 if String(id) in CI.STARTER_2 else 1
+		bought += 0 if String(id) in CI.STARTER_2 + CI.STARTER_3 else 1
 		legend = legend or CI.is_legend(String(id))
 	var shop: Dictionary = store.data["shop"]
 	var cond := {

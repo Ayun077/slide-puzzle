@@ -145,6 +145,7 @@ func _top(root: Control) -> void:
 	var edge := Color("#3a2414") if light else Color("#fff8e8")
 	var top: float = Ui.safe_insets(m).x  # 瀏海
 	var y := 44.0 + top
+	var x: float = 40.0 if _area != "in" else m.size.x - 270.0  # 小木屋左上是窗戶，金幣放到「？」旁邊
 	var rows := [["coin", Scoring.comma(SaveData.store.gold())]]
 	if _area == "out":
 		var nx := CampGrowth.next_landmark(SaveData.store.data["cleared"]["a"])
@@ -152,13 +153,13 @@ func _top(root: Control) -> void:
 			rows.append(["flag", "%s  %d / %d" % [TranslationServer.translate(String(nx["name"])), int(nx["have"]), int(nx["total"])]])
 	for r: Array in rows:
 		var ic: Control = PageDeco._icon(String(r[0]), 32.0)
-		ic.position = Vector2(40, y)
+		ic.position = Vector2(x, y)
 		ic.size = Vector2(32, 32)
 		root.add_child(ic)
 		var l := Ui.label(String(r[1]), 26, ink, HORIZONTAL_ALIGNMENT_LEFT)
 		l.add_theme_color_override("font_outline_color", edge)
 		l.add_theme_constant_override("outline_size", 8)
-		l.position = Vector2(80, y - 2)
+		l.position = Vector2(x + 40.0, y - 2)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if String(r[0]) == "coin":
 			l.set_meta("gold_badge", true)

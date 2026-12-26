@@ -4,13 +4,13 @@ extends RefCounted
 ## 價格以金幣計（2026-11-23 統一提高 1.5 倍）；過關拿到的金幣見 scripts/core/scoring.gd 的 level_coins、daily_coins。
 
 const ITEMS := [
-	{"id": "rug", "name": "編織地毯", "price": 90, "area": "in"},
+	{"id": "rug", "name": "編織地毯", "price": 90, "area": "in", "starter": true},
 	{"id": "plant", "name": "綠色盆栽", "price": 80, "area": "in"},
 	{"id": "chair", "name": "木頭椅子", "price": 90, "area": "in"},
 	{"id": "table", "name": "小木桌", "price": 120, "area": "in"},
 	{"id": "lamp", "name": "暖光檯燈", "price": 100, "area": "in"},
 	{"id": "clock", "name": "咕咕掛鐘", "price": 140, "area": "in"},
-	{"id": "window", "name": "格子窗與窗簾", "price": 150, "area": "in"},
+	{"id": "window", "name": "格子窗與窗簾", "price": 150, "area": "in", "starter": true},
 	{"id": "frame", "name": "像素畫相框", "price": 120, "area": "in"},
 	{"id": "bookshelf", "name": "書櫃", "price": 180, "area": "in"},
 	{"id": "bed", "name": "小床", "price": 220, "area": "in"},
@@ -100,6 +100,8 @@ const ITEMS := [
 const STARTER := ["campfire", "tent"]
 ## 2026-12-13 開發者：「露營元素偏少」→ 露營椅、營燈、天幕、折疊桌也從第一天就有（starter_camp = 2；買過的一樣退金幣）
 const STARTER_2 := ["camp_chair", "camp_lantern", "tarp", "camp_table"]
+## 2026-12-26 小木屋滿版後剛開始只有空牆 → 窗戶、地毯也一開始就有（starter_camp = 3；買過的一樣退金幣）
+const STARTER_3 := ["window", "rug"]
 
 ## 森林探險登頂的傳說家具（依序給）
 const EXP_REWARDS := ["exp_mushroom_lamp", "exp_star_hourglass", "exp_owl_totem"]

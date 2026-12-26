@@ -24,7 +24,8 @@ func _ready() -> void:
 	st.data["gold"] = 1500
 	st.data["growth_seen"] = (st.data["cleared"]["a"] as Array).duplicate()
 	st.data["seen_intro"].append_array(["ftue_welcome", "help_cabin", "help_garden", "tap_items_tip", "name_ask", "first_furniture_tip", "unlock_character"])
-	st.data["cabin"].append_array(["pond", "mailbox", "window", "bed", "rug", "fireplace", "lamp"])
+	if _arg("new", "") == "":
+		st.data["cabin"].append_array(["pond", "mailbox", "bed", "fireplace", "lamp"])
 	var P = load("res://scripts/core/products.gd")
 	st.add_gold(90000)
 	for id in ["exp_attic", "exp_tree", "exp_boat", String(P.THEMES[0]["id"]), String(P.THEMES[1]["id"])]:

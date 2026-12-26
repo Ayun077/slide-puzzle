@@ -27,8 +27,8 @@ static func defaults() -> Dictionary:
 		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
 		"scores": {"a": {}, "p": {}, "h": {}, "x": {}},                       # 每關最佳分數（關卡編號字串 -> 分數），總分排行用
-		"cabin": ["campfire", "tent", "camp_chair", "camp_lantern", "tarp", "camp_table"],                     # 小木屋已買的家具 id（帳篷、營火一開始就有，見 CabinItems.STARTER）
-		"starter_camp": 2,                                 # 已經發過開局的帳篷和營火（舊存檔沒有這個鍵 → 補發、買過的退錢）
+		"cabin": ["campfire", "tent", "camp_chair", "camp_lantern", "tarp", "camp_table", "window", "rug"],                     # 小木屋已買的家具 id（帳篷、營火一開始就有，見 CabinItems.STARTER）
+		"starter_camp": 3,                                 # 已經發過開局的帳篷和營火（舊存檔沒有這個鍵 → 補發、買過的退錢）
 		"stickers": [],                                    # 已獲得的成就貼紙 id
 		"unlocked": [],                                    # 已經開放的主頁功能（改門檻時舊存檔不會被鎖回去，見 unlocks.gd）
 		"seen_intro": [],                                  # 看過的新元素教學卡
@@ -433,13 +433,13 @@ func from_json(text: String) -> bool:
 	# 2026-12-02 帳篷和營火改成一開始就有：舊存檔補上；之前花金幣買過的照原價退回
 	# 2026-12-13 露營椅、營燈、天幕、折疊桌也是（starter_camp 1 → 2）
 	var camp_v := int(d.get("starter_camp", 0))
-	if camp_v < 2:
-		for sid in (CI.STARTER if camp_v < 1 else []) + CI.STARTER_2:
+	if camp_v < 3:  # 2026-12-26 窗戶、地毯（2 → 3）
+		for sid in (CI.STARTER if camp_v < 1 else []) + (CI.STARTER_2 if camp_v < 2 else []) + CI.STARTER_3:
 			if sid in base["cabin"]:
 				base["gold"] = int(base["gold"]) + int(CI.find(sid).get("price", 0))
 			else:
 				base["cabin"].append(sid)
-		base["starter_camp"] = 2
+		base["starter_camp"] = 3
 	var shop = base["shop"]
 	if not shop is Dictionary:
 		base["shop"] = Products.default_shop()

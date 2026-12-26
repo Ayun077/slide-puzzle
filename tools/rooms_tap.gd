@@ -166,7 +166,9 @@ func _ready() -> void:
 	var hit_at := Vector2(-1, -1)
 	for y in range(200, 700, 12):
 		for x in range(10, 710, 12):
-			if hit_at.x < 0 and String(m._room.camp_hit(Vector2(x, y))).begins_with("harvest:") and m._room._hit_pet(Vector2(x, y)) == "":
+			if hit_at.x >= 0:
+				break
+			if String(m._room.camp_hit(Vector2(x, y))).begins_with("harvest:") and m._room._hit_pet(Vector2(x, y)) == "":
 				hit_at = Vector2(x, y)
 	if hit_at.x > 0:
 		await _click(hit_at)
@@ -197,7 +199,7 @@ func _ready() -> void:
 	m.show_cabin("in")
 	await _wait(0.4)
 	g0 = st.data["cabin"].size()
-	await _click(_ware("window").get_global_rect().get_center())
+	await _click(_ware("bed").get_global_rect().get_center())
 	await _wait(0.3)
 	_ok("錢不夠不會買", st.data["cabin"].size() == g0 and _btn("購買") == null)
 	await _click(Vector2(200, 300))
