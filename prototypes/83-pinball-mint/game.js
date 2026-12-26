@@ -6959,59 +6959,17 @@
     off.width = W_M; off.height = H_M;
     const g = off.getContext('2d');
 
-    // 1. Deep Showa Ukiyo-e Bokashi Prussian-Indigo Sea
-    const sea = g.createRadialGradient(W_M * 0.44, H_M * 0.46, 55, W_M * 0.5, H_M * 0.5, W_M * 0.76);
-    sea.addColorStop(0, '#274d5c');
-    sea.addColorStop(0.55, '#193541');
-    sea.addColorStop(1, '#0e1f27');
-    g.fillStyle = sea;
-    g.fillRect(0, 0, W_M, H_M);
-
-    // 3. Tactile Washi Fiber Grain (deterministic pseudo-noise)
-    const img = g.getImageData(0, 0, W_M, H_M);
-    const d = img.data;
-    let seed = 1958;
-    for (let i = 0; i < d.length; i += 4) {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      const n = ((seed >>> 24) & 15) - 7;
-      d[i] = Math.max(0, Math.min(255, d[i] + n));
-      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
-      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
-    }
-    g.putImageData(img, 0, 0);
-
-    // 4. Tiled Seigaiha Wave Engravings + Brass Rhumb Lines
-    g.strokeStyle = 'rgba(232, 214, 174, 0.065)';
-    g.lineWidth = 1.2;
-    for (let y = 40; y < H_M; y += 58) {
-      const offsetX = ((y / 58) % 2) * 38;
-      for (let x = offsetX; x < W_M + 40; x += 76) {
-        for (let r = 10; r <= 24; r += 7) {
-          g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.stroke();
-        }
-      }
-    }
-    g.strokeStyle = 'rgba(209, 164, 78, 0.13)';
-    g.lineWidth = 1;
-    [[-0.1, 0.25], [0.22, 0.55], [0.5, 0.85], [0.78, 1.15]].forEach(([a]) => {
-      g.beginPath();
-      g.moveTo(72, 74);
-      g.lineTo(72 + Math.cos(a) * 950, 74 + Math.sin(a) * 950);
-      g.stroke();
-    });
-
-    // 5. Traditional Golden Suyari-Gasumi (すやり霞) Cloud Bands
-    const drawCloud = (cx, cy, w) => {
-      g.fillStyle = 'rgba(218, 184, 112, 0.16)';
-      g.strokeStyle = 'rgba(218, 184, 112, 0.35)';
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.roundRect(cx, cy, w, 14, 7);
-      g.roundRect(cx + 22, cy + 12, w * 0.68, 11, 5.5);
-      g.fill(); g.stroke();
+    // 海面：平塗藍，加幾道像刀刻的浪痕和顆粒，跟風景圖同一套
+    const rnd = (n => () => { n = (n * 16807) % 2147483647; return n / 2147483647; })(1958);
+    g.fillStyle = '#3d55c2'; g.fillRect(0, 0, W_M, H_M);
+    const wave = (x, y, len, fat, col) => { // 中間粗、兩頭尖
+      const up = [], down = [];
+      for (let q = 0; q <= 16; q++) { const s = q / 16, h = fat * Math.sin(Math.PI * s) * (0.7 + rnd() * 0.5), yy = y + Math.sin(s * 7 + x) * 1.6; up.push([x + len * s, yy - h]); down.unshift([x + len * s, yy + h]); }
+      g.fillStyle = col; g.beginPath(); up.concat(down).forEach(([a, b]) => g.lineTo(a, b)); g.closePath(); g.fill();
     };
-    drawCloud(36, 768, 168);
-    drawCloud(610, 26, 176);
+    for (let row = 0; row < 17; row++) for (let k = 0; k < 5; k++) wave((k + rnd() * 0.8) * 176 - 60, row * 52 + 14 + rnd() * 26, 40 + rnd() * 84, 1.6 + rnd() * 2.2, rnd() > 0.32 ? '#3046a6' : '#5a70d2');
+    [[430, 70, 96], [170, 236, 80], [300, 300, 64], [700, 460, 70], [40, 330, 70], [250, 740, 100], [330, 664, 60], [60, 810, 90], [660, 330, 74]].forEach(([x, y, len]) => wave(x, y, len, 3.2, '#eae3d0'));
+    for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(234, 227, 208, ${(0.12 + rnd() * 0.25).toFixed(2)})`; g.fillRect(rnd() * W_M, rnd() * H_M, 1 + rnd(), 1 + rnd()); }
 
     // 外框由 .japan-map-inner 的 CSS 邊框負責；畫布會等比縮放置中，這裡再畫框會在寬螢幕變成裡面多一個方框
 
@@ -7026,27 +6984,16 @@
     c.clearRect(0, 0, W_M, H_M);
     c.drawImage(getMapBackdropCanvas(W_M, H_M), 0, 0);
 
-    // Top-Left Cartographic Title Cartouche + 8-Point Brass Compass Rose
+    // 羅盤：紙色圓牌、粗墨線、四道針，朝北那道是淺紅
     c.save();
-    c.translate(72, 74);
-    c.fillStyle = 'rgba(20, 12, 8, 0.45)';
-    c.beginPath(); c.arc(0, 2, 33, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#fbf3df';
-    c.strokeStyle = '#c9973b';
-    c.lineWidth = 2.5;
-    c.beginPath(); c.arc(0, 0, 30, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.strokeStyle = '#3a2618';
-    c.lineWidth = 1.4;
-    c.beginPath(); c.arc(0, 0, 23, 0, Math.PI * 2); c.stroke();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-      c.fillStyle = i % 2 === 0 ? (i === 0 ? '#a82b24' : '#241912') : '#c9973b';
-      c.beginPath();
-      c.moveTo(Math.cos(a) * 26, Math.sin(a) * 26);
-      c.lineTo(Math.cos(a + 0.32) * 7, Math.sin(a + 0.32) * 7);
-      c.lineTo(0, 0);
-      c.lineTo(Math.cos(a - 0.32) * 7, Math.sin(a - 0.32) * 7);
-      c.closePath(); c.fill();
+    c.translate(76, 80);
+    const disc = (rad, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = rad + Math.sin(i * 5.3) * 1.1; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); };
+    disc(42, MAP_INK); disc(36, MAP_PAPER);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 - Math.PI / 2;
+      c.fillStyle = i ? MAP_INK : '#ff7d6a';
+      c.beginPath(); c.moveTo(Math.cos(a) * 32, Math.sin(a) * 32); c.lineTo(Math.cos(a + 0.8) * 9, Math.sin(a + 0.8) * 9); c.lineTo(0, 0); c.lineTo(Math.cos(a - 0.8) * 9, Math.sin(a - 0.8) * 9); c.closePath(); c.fill();
+      const b = a + Math.PI / 4; c.beginPath(); c.arc(Math.cos(b) * 23, Math.sin(b) * 23, 2.6, 0, Math.PI * 2); c.fillStyle = MAP_INK; c.fill();
     }
     c.restore();
 
@@ -7060,11 +7007,11 @@
     c.beginPath(); c.moveTo(576, 392); c.lineTo(mx + mr * 0.72, my - mr * 0.64); c.stroke();
     c.setLineDash([]);
 
-    c.fillStyle = 'rgba(8, 12, 16, 0.55)';
+    c.fillStyle = MAP_INK;
     c.beginPath(); c.arc(mx, my + 7, mr + 5, 0, Math.PI * 2); c.fill();
     const bay = c.createRadialGradient(mx, my, 20, mx, my, mr);
-    bay.addColorStop(0, '#1e3c47');
-    bay.addColorStop(1, '#0f2027');
+    bay.addColorStop(0, '#3d55c2');
+    bay.addColorStop(1, '#3d55c2');
     c.fillStyle = bay;
     c.strokeStyle = '#29211f';
     c.lineWidth = 16;
@@ -7083,14 +7030,14 @@
     c.moveTo(604, 514);
     c.bezierCurveTo(620, 585, 586, 690, 600, 822);
     c.stroke();
-    c.strokeStyle = '#2a5f6e';
+    c.strokeStyle = '#3d55c2';
     c.lineWidth = 12;
     c.beginPath();
     c.moveTo(604, 514);
     c.bezierCurveTo(620, 585, 586, 690, 600, 822);
     c.stroke();
 
-    c.strokeStyle = '#245261';
+    c.strokeStyle = '#3d55c2';
     c.lineWidth = 8;
     c.beginPath();
     c.moveTo(452, 654);
@@ -7223,34 +7170,6 @@
     });
     svg.appendChild(defs);
 
-    // Ambient Drifting Woodblock Sea Clouds
-    const ambientG = document.createElementNS(NS, 'g');
-    ambientG.setAttribute('class', 'map-ambient');
-    ambientG.setAttribute('pointer-events', 'none');
-    [
-      { cls: 'map-cloud c1', d: 'M 40,140 Q 95,118 155,134 Q 210,120 265,140 Q 215,158 150,152 Q 90,162 40,140 Z' },
-      { cls: 'map-cloud c2', d: 'M 320,220 Q 375,202 425,218 Q 475,204 520,222 Q 470,238 415,232 Q 365,240 320,220 Z' },
-      { cls: 'map-cloud c3', d: 'M 190,710 Q 250,690 315,706 Q 370,692 420,712 Q 365,728 300,722 Q 240,730 190,710 Z' }
-    ].forEach(c => {
-      const cp = document.createElementNS(NS, 'path');
-      cp.setAttribute('d', c.d);
-      cp.setAttribute('class', c.cls);
-      ambientG.appendChild(cp);
-    });
-    [
-      { x: 80,  y: 290, cls: 'map-wave w1' },
-      { x: 240, y: 210, cls: 'map-wave w2' },
-      { x: 450, y: 140, cls: 'map-wave w3' },
-      { x: 290, y: 770, cls: 'map-wave w4' },
-      { x: 755, y: 390, cls: 'map-wave w5' }
-    ].forEach(w => {
-      const wp = document.createElementNS(NS, 'path');
-      wp.setAttribute('d', `M ${w.x},${w.y} q 10,-6 20,0 t 20,0`);
-      wp.setAttribute('class', w.cls);
-      ambientG.appendChild(wp);
-    });
-    svg.appendChild(ambientG);
-
     // Progression route connecting territories 0..9
     const routePts = TERRITORIES.map(t => [t.lx, t.ly]);
     const unlockedPts = [routePts[0]];
@@ -7348,7 +7267,7 @@
       if (t.ch === 3) {
         const biwa = document.createElementNS(NS, 'path');
         biwa.setAttribute('d', 'M 384,380 L 398,376 L 402,394 L 390,402 L 382,392 Z');
-        biwa.setAttribute('fill', unlocked ? '#245261' : '#3a4b52');
+        biwa.setAttribute('fill', unlocked ? '#3d55c2' : '#3a4b52');
         biwa.setAttribute('stroke', MAP_INK);
         biwa.setAttribute('stroke-width', '3');
         biwa.setAttribute('pointer-events', 'none');
@@ -7710,6 +7629,7 @@
     patronFinale(() => { if (!run) featureAnnounce(); });
   }
   function renderHub() {
+    if (window.SHOWA_TITLE && window.SHOWA_TITLE.skin) window.SHOWA_TITLE.skin(); // 跨過早上或晚上六點就換外皮
     if (titleUp && !hubEarly) { hubStale = true; return; } // 還在店門口：先別畫，免得拖慢開場（見 warmShop）
     Promise.resolve().then(hubEnter); // 內容畫完、上螢幕之前才起步，不會先閃一格
     featureMigrate();
@@ -17683,13 +17603,15 @@
         c.fillStyle = '#23262a'; path([[x, H], [x + s * 42 * u, H], [x + s * 32 * u, H - 13 * u], [x + s * 13 * u, H - 13 * u], [x + s * 13 * u, H - 32 * u], [x, H - 42 * u]]); c.fill();
         [[8, 7], [27, 6], [6, 27]].forEach(([a, b]) => dot('#9aa1a6', x + s * a * u, H - b * u, 2.6 * u));
       });
-    } else { // 檜木：素淨的直木紋，珠座旁一圈年輪，四角銅釘
-      fill('#e2b775'); grain('#a8692f', mini ? 12 : 34, 0.45);
-      c.save(); c.beginPath(); c.rect(0, 0, mini ? 92 : 178, H); c.clip(); c.strokeStyle = '#b77a3c';
-      for (let i = 0; i < 9; i++) { c.globalAlpha = 0.75 - i * 0.07; c.lineWidth = (2.2 - i * 0.12) * u; c.beginPath(); c.ellipse(bx, by, (54 + i * 11) * u, (50 + i * 7.5) * u, 0.06, 0, TAU); c.stroke(); }
-      c.restore(); c.globalAlpha = 1;
-      edge('#7a4716', null, 5);
-      [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => { const x = i ? W - 14 * u : 14 * u, y = j ? H - 14 * u : 14 * u; dot('#5c3512', x, y, 4.2 * u); dot('#d9a33f', x, y, 3 * u); });
+    } else { // 檜木：版畫刻法，紙色板子、幾道刀痕，珠座旁一圈圈年輪
+      fill('#eae3d0'); c.strokeStyle = '#cbbd98';
+      const cutLine = (pts, w) => { for (let i = 1; i < pts.length; i++) { c.lineWidth = Math.max(0.5, w * Math.sin(Math.PI * i / pts.length)); c.beginPath(); c.moveTo(...pts[i - 1]); c.lineTo(...pts[i]); c.stroke(); } };
+      const rows = mini ? 6 : 13;
+      for (let i = 0; i < rows; i++) { const y = (i + 0.5) / rows * H + rnd() * 3, x0 = (mini ? 92 : 178) + rnd() * 50, len = 50 + rnd() * 90, p = rnd() * 6; cutLine(Array.from({ length: 16 }, (_, q) => [x0 + len * q / 15, y + Math.sin(q / 4 + p) * 1.5]), (2.6 + rnd() * 1.6) * (mini ? 0.7 : 1)); }
+      c.save(); c.beginPath(); c.rect(0, 0, mini ? 92 : 178, H); c.clip();
+      for (let i = 1; i < 6; i++) for (let k = 0; k < 3; k++) { const a0 = rnd() * TAU, span = 1.2 + rnd() * 0.7; cutLine(Array.from({ length: 18 }, (_, q) => { const a = a0 + span * q / 17; return [bx + Math.cos(a) * (50 + i * 15) * u, by + Math.sin(a) * (47 + i * 11) * u]; }), 3.4 * u + 0.6); }
+      c.restore();
+      edge('#29211f', null, 5);
     }
     return (plateArtUrl[key] = cv.toDataURL('image/png'));
   }
@@ -24282,7 +24204,6 @@
     resetSaveBtn.textContent = L('清空存檔', 'データ消去', 'Erase save');
     applyLocale();
     renderAccountRow();
-    if (!settingsModal.style.getPropertyValue('--cab')) settingsModal.style.setProperty('--cab', `url(${woodTexture('back')})`);
     settingsModal.classList.remove('hidden');
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));

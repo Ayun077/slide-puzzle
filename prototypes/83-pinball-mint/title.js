@@ -23,39 +23,51 @@
     return `${weight} ${px}px "Shippori Mincho B1", "Noto Serif TC", serif`;
   }
 
-  // 木紋貼圖（固定算式，不用亂數）：light 正面檜木、back 還沒翻過來的背面、beam 橫樑
+  // 早上六點到晚上六點是紙底（day），其他時間是墨底（night）；看玩家裝置的時間
+  const rootEl = document.documentElement;
+  let skin = '';
+  function setSkin(force) {
+    const h = new Date().getHours(), next = force || (h >= 6 && h < 18 ? 'day' : 'night'), old = skin;
+    if (next === skin) return false;
+    skin = next;
+    if (rootEl && rootEl.dataset) rootEl.dataset.skin = skin;
+    if (!old || !document.querySelectorAll) return true;
+    const swap = ['light', 'back', 'beam'].map(k => [woodCache[k + old], woodTexture(k)]); // 已經鋪好的板子換成新的顏色
+    document.querySelectorAll('[style*="--wood"], [style*="--beam"]').forEach(e => ['--wood', '--wood-back', '--wood-beam', '--beam'].forEach(n => {
+      const v = e.style.getPropertyValue(n), hit = v && swap.find(([a]) => a && v.includes(a));
+      if (hit) e.style.setProperty(n, `url(${hit[1]})`);
+    }));
+    return true;
+  }
+  // 木板貼圖：版畫刻法，平色加幾道粗細不一的刀痕（固定算式，不用亂數）。light 掛牌、back 牆面、beam 橫樑
   const woodCache = {};
   function woodTexture(kind) {
-    if (woodCache[kind] !== undefined) return woodCache[kind];
+    const key = kind + skin;
+    if (woodCache[key] !== undefined) return woodCache[key];
     let url = '';
     try {
-      const beam = kind === 'beam', W = beam ? 480 : 160, H = beam ? 60 : 320;
+      const beam = kind === 'beam', W = beam ? 480 : 320, H = beam ? 60 : 480;
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const c = cv.getContext('2d', { willReadFrequently: true }); // 要轉成圖檔，見 uiIcon
-      const [base, dark, lite] = { light: ['#d9ab68', '#7a4716', '#f7dca6'], back: ['#5b3a22', '#24130a', '#85583a'], beam: ['#4a2a16', '#160a05', '#7d4d2b'] }[kind];
+      const [base, cut] = kind === 'light' ? ['#eae3d0', '#d3c8ab'] : skin === 'day' ? ['#cfc19c', '#bcac83'] : ['#29211f', '#40353a'];
       c.fillStyle = base; c.fillRect(0, 0, W, H);
       const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
-      const across = beam ? H : W, along = beam ? W : H;
-      const knot = across * 0.68, knotAt = along * 0.62; // 一個節眼，木紋繞著它走
-      for (let i = 0; i < across * 1.3; i++) {
-        const p0 = hash(i) * across, w = 0.4 + hash(i + 300) * 1.5;
-        c.strokeStyle = hash(i + 700) > 0.36 ? dark : lite;
-        c.globalAlpha = 0.05 + hash(i + 900) * 0.2;
-        c.lineWidth = w;
+      const across = beam ? H : W, along = beam ? W : H, n = beam ? 4 : 11;
+      c.fillStyle = cut;
+      for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) { // 每道刀痕中間粗、兩頭尖，斷成兩截
+        const p = (i + 0.3 + hash(i * 7 + k) * 0.4) * across / n, a = along * (k * 0.5 + hash(i * 7 + k + 50) * 0.14), b = a + along * (0.2 + hash(i * 7 + k + 90) * 0.28), w = 1 + hash(i * 7 + k + 130) * 2.2;
+        const pts = [];
+        for (let q = 0; q <= 14; q++) { const s = q / 14, at = a + (b - a) * s, mid = p + Math.sin(at * 0.014 + i) * across * 0.018, fat = w * Math.sin(Math.PI * s) * (0.75 + hash(i * 31 + q) * 0.5); pts.push([at, mid - fat, mid + fat]); }
         c.beginPath();
-        for (let q = 0; q <= along; q += 8) {
-          const d = (q - knotAt) / 30, off = p0 - knot;
-          const p = p0 + Math.sin(q * 0.012 + p0 * 0.035) * 4 + (beam ? 0 : Math.sign(off || 1) * 9 * Math.exp(-d * d) * Math.exp(-Math.abs(off) / 26));
-          if (beam) c.lineTo(q, p); else c.lineTo(p, q);
-        }
-        c.stroke();
+        pts.forEach(([at, x]) => beam ? c.lineTo(at, x) : c.lineTo(x, at));
+        pts.reverse().forEach(([at, , x]) => beam ? c.lineTo(at, x) : c.lineTo(x, at));
+        c.closePath(); c.fill();
       }
-      if (!beam) { c.globalAlpha = 0.5; c.fillStyle = dark; c.beginPath(); c.ellipse(knot, knotAt, 3.4, 8, 0, 0, Math.PI * 2); c.fill(); }
-      c.globalAlpha = 1;
       url = cv.toDataURL('image/png');
     } catch (err) { url = ''; }
-    return (woodCache[kind] = url);
+    return (woodCache[key] = url);
   }
+  setSkin();
 
   // ---------- 店門口：藍、淺紅、墨、紙四色版畫 ----------
   // lit 0→1 是點燈進度，t 是秒（燈籠、暖簾、貓尾巴、珠子一直在動），push 是最後往門口走近，look 是燈全亮後看玩家看了幾秒
@@ -371,7 +383,7 @@
     if (up && (!still || (t0 && !left))) raf = requestAnimationFrame(step); // 暖簾拉上之前都還在動
   };
   window.SHOWA_TITLE = {
-    wood: woodTexture, draw: drawTitleShop,
+    wood: woodTexture, skin: setSkin, draw: drawTitleShop,
     up: () => up, lit: () => t0 > 0, cat: () => petN >= 3,
     attach(g) {
       game = g; readyAt = performance.now();
