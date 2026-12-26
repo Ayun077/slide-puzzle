@@ -6,7 +6,7 @@
 --   * 表開 RLS 且不給 policy，前端只能透過下面的 security definer 函式讀寫。
 --   * 分數由手機回報，伺服器只能做「合不合理」的檢查，擋不住改過的用戶端，只能擋掉離譜的數字：
 --       - 波數 1～150；
---       - 結算金額不能超過該波帳單的 4 倍（帳單 = 300 × 1.58^波數，輸掉時手上的錢一定比帳單少）；
+--       - 結算金額不能超過該波帳單的 4 倍（帳單 = 300 × 1.7^波數，跟 game.js 的 currentWaveBill 一致，輸掉時手上的錢一定比帳單少）；
 --       - 一場的秒數至少要 波數 × 5 秒（三倍速也夠）；
 --       - 同一個帳號 20 秒內只收一次。
 --   * 想要真正防作弊，要改成上傳種子＋操作紀錄、由伺服器重跑（對戰已經有 sim/headless.mjs 可以參考）。
@@ -33,7 +33,7 @@ declare
 begin
   if v_uid is null then raise exception 'not signed in'; end if;
   if p_wave is null or p_wave < 1 or p_wave > 150 then raise exception 'bad wave'; end if;
-  if p_cash is null or p_cash < 0 or p_cash > 4 * 300 * power(1.58, p_wave) then raise exception 'bad cash'; end if;
+  if p_cash is null or p_cash < 0 or p_cash > 4 * 300 * power(1.7, p_wave) then raise exception 'bad cash'; end if;
   if p_secs is null or p_secs < p_wave * 5 then raise exception 'too fast'; end if;
 
   -- 有排位名札就用排位的名字，否則用傳進來的

@@ -4837,7 +4837,7 @@
     { id: 'polish',  icon: 'balls',   now: () => achSum(save.marbleLv), t: n => [`研磨 ${n} 級`, `研磨 ${n}段`, `Polish ${n} lv`], tiers: [[1, 50], [3, 120], [9, 300]] },
     { id: 'gear',    icon: 'gear',    now: () => UPGRADES.reduce((a, u) => a + (Number(save.upgrades[u.id]) || 0), 0), t: n => [`改造 ${n} 級`, `改造 ${n}段`, `${n} upgrades`], tiers: [[3, 50], [10, 120], [20, 250], [28, 500, 'gear:29']] },
     { id: 'keeps',   icon: 'map',     now: () => (save.artifacts || []).length, t: n => [`${n} 件名物`, `名物 ${n}点`, `${n} keepsakes`], tiers: [[1, 50], [3, 120], [6, 250], [9, 500]] },
-    { id: 'endless', icon: 'endless', now: () => save.endlessBestWave, t: n => [`無盡 ${n} 波`, `無尽 ${n}波`, `Endless ${n}`], tiers: [[8, 100, 'ach_endless8'], [10, 150], [12, 250], [15, 400]] },
+    { id: 'endless', icon: 'endless', now: () => save.endlessBestWave, t: n => [`無盡 ${n} 波`, `無尽 ${n}波`, `Endless ${n}`], tiers: [[8, 100, 'ach_endless8'], [12, 150], [16, 250], [20, 400]] },
     { id: 'quests',  icon: 'retry',   now: () => save.stats.quests, t: n => [`領 ${n} 張懸賞`, `懸賞 ${n}枚`, `${n} bounties`], tiers: [[5, 40], [20, 100], [60, 200], [150, 400]] },
     { id: 'daily',   icon: 'daily',   now: () => save.stats.dailies, t: n => [`每日番付 ${n} 天`, `日替わり ${n}日`, `${n} daily wins`], tiers: [[1, 30], [7, 120], [30, 400]] },
     { id: 'bots',    icon: 'bot',     now: () => achSum(save.vsBotWins), t: n => [`贏師傅 ${n} 次`, `師匠に${n}勝`, `Beat masters ${n}`], tiers: [[1, 30], [5, 80], [20, 200]] },
@@ -11979,7 +11979,7 @@
   function currentWaveBill() {
     if (!run) return 0;
     let base = 0;
-    if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.58, run.wave));
+    if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.7, run.wave)); // 改漲幅要同步 supabase/endless.sql 的上限；量測 sim/endless.bench.mjs
     else if (run.week) base = WEEK_BILLS[Math.min(run.wave, WEEK_WAVES - 1)];
     else if (run.mode === 'daily') {
       const dailyBills = run.dayBills || DAILY_BILLS;
@@ -19363,7 +19363,7 @@
     // 跟著帳單算（2026-12-19 使用者回報固定上限 $1,600 太低）：後期帳單十幾萬，固定金額等於沒效果
     const rate = kobanPouchRate(kobanLv);
     if (rate > 0) {
-      // 無盡的帳單每波只漲五成多，照比例給會永遠打不完：約第 9 波起固定
+      // 無盡照比例給會永遠打不完：約第 8 波起固定
       const interest = Math.round((run.mode === 'endless' ? Math.min(waveBill, 10000) : waveBill) * rate);
       if (interest > 0) {
         earn(L('生息','利息','INT'), interest, '#1c5e48');
