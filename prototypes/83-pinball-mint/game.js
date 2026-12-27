@@ -4510,13 +4510,13 @@
   // 示範動畫（畫布 300x170）。只用遊戲裡本來的零件、彈珠與剪影，每段 2.4～3 秒循環
   const fdPeg = (c, k, x, y, r = 19, lv = 1, spin = 0) => drawShowaPeg(c, k, x, y, r, THEMES[0], 0, spin, false, lv);
   const fdBall = (c, x, y, r = 9, i = 0) => drawMarbleShowa(c, MARBLES[i], x, y, r);
-  const fdText = (c, t, x, y, px = 20, col = '#a82b24') => {
+  const fdText = (c, t, x, y, px = 20, col = '#a5332a') => {
     c.save(); c.font = canvasFont(900, px); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    c.lineWidth = px * 0.28; c.strokeStyle = '#fff8ea'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); c.restore();
+    c.lineWidth = px * 0.28; c.strokeStyle = '#eae3d0'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); c.restore();
   };
   const fdRope = (c, x1, y1, x2, y2, hot = 0) => {
-    c.save(); c.lineCap = 'round'; c.strokeStyle = hot > 0 ? '#fde047' : '#5c3419'; c.lineWidth = 8 + hot * 3; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    c.strokeStyle = '#c8342b'; c.lineWidth = 4.5; c.setLineDash([7, 7]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore();
+    c.save(); c.lineCap = 'round'; c.strokeStyle = hot > 0 ? '#f6c453' : '#29211f'; c.lineWidth = 8 + hot * 3; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    c.strokeStyle = '#a5332a'; c.lineWidth = 4.5; c.setLineDash([7, 7]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore();
   };
   // 沿路線走：pts＝[秒, x, y]，中間用拋物線補彈跳感
   const fdPath = (t, pts, hop = 16) => {
@@ -4527,8 +4527,8 @@
     const e = pts[pts.length - 1]; return [e[1], e[2]];
   };
   const fdSlots = c => ['x1', 'x2', 'x5', 'x2', 'x1'].forEach((m, i) => {
-    c.fillStyle = i === 2 ? '#a82b24' : '#3a2113'; c.fillRect(32 + i * 48, 140, 45, 26);
-    c.fillStyle = '#f7ebd2'; c.font = canvasFont(900, 14); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m, 54 + i * 48, 154);
+    c.fillStyle = i === 2 ? '#a5332a' : '#29211f'; c.fillRect(32 + i * 48, 140, 45, 26);
+    c.fillStyle = '#eae3d0'; c.font = canvasFont(900, 14); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m, 54 + i * 48, 154);
   });
   const fdSil = (c, fn, col, x, y, sz, key) => { if (fn) c.drawImage(silCanvas(fn, col, 0, key), x - sz / 2, y - sz / 2, sz, sz); };
   const FEAT_DEMO = {
@@ -4538,13 +4538,13 @@
       fdSlots(c);
       [[24, 'nudgeL', hit], [276, 'nudgeR', false]].forEach(([bx, ic, on]) => {
         const y = on ? 114 : 108;
-        c.fillStyle = '#3a1c0d'; c.beginPath(); c.arc(bx, 114, 21, 0, 7); c.fill();
-        c.fillStyle = on ? '#f0c649' : '#c8342b'; c.strokeStyle = '#1a120c'; c.lineWidth = 2.5; c.beginPath(); c.arc(bx, y, 20, 0, 7); c.fill(); c.stroke();
-        c.drawImage(uiIconCanvas(ic, on ? '#a82b24' : '#f7ebd2'), bx - 13, y - 13, 26, 26);
+        c.fillStyle = '#29211f'; c.beginPath(); c.arc(bx, 114, 21, 0, 7); c.fill();
+        c.fillStyle = on ? '#f6c453' : '#a5332a'; c.strokeStyle = '#29211f'; c.lineWidth = 2.5; c.beginPath(); c.arc(bx, y, 20, 0, 7); c.fill(); c.stroke();
+        c.drawImage(uiIconCanvas(ic, on ? '#a5332a' : '#eae3d0'), bx - 13, y - 13, 26, 26);
       });
       const [x, y] = t < 1 ? fdPath(t, [[0, 206, 8], [1, 236, 72]], 0) : fdPath(t, [[1, 236, 72], [1.8, 150, 138]], 34);
       fdBall(c, x, y, 10); c.restore();
-      if (hit) { c.strokeStyle = '#a82b24'; c.lineWidth = 4; c.lineCap = 'round'; [[40, 84, 50, 74], [46, 96, 60, 92], [28, 80, 30, 66]].forEach(q => { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); }); }
+      if (hit) { c.strokeStyle = '#a5332a'; c.lineWidth = 4; c.lineCap = 'round'; [[40, 84, 50, 74], [46, 96, 60, 92], [28, 80, 30, 66]].forEach(q => { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); }); }
       if (t > 1.8) fdText(c, 'x5', 150, 112, 26);
     },
     relics(c, s) {
@@ -4552,15 +4552,15 @@
       RELICS.slice(0, 3).forEach((r, i) => {
         const on = i === 1 && t > 1, x = 62 + i * 88, y = on ? 78 : 88;
         c.globalAlpha = t > 1 && i !== 1 ? 0.35 : 1;
-        c.fillStyle = on ? '#fff8ea' : '#e4d3ac'; c.strokeStyle = on ? '#a82b24' : '#5c3419'; c.lineWidth = on ? 4 : 2;
-        c.beginPath(); c.roundRect(x - 36, y - 52, 72, 104, 6); c.fill(); c.stroke();
+        c.fillStyle = on ? '#eae3d0' : '#cfc19c'; c.strokeStyle = on ? '#a5332a' : '#29211f'; c.lineWidth = on ? 4 : 2;
+        c.beginPath(); c.rect(x - 36, y - 52, 72, 104); c.fill(); c.stroke();
         drawRelicSeal(c, r, x, y, 24); c.globalAlpha = 1;
       });
     },
     upgrades(c, s) {
       const n = Math.min(3, Math.floor((s % 3) / 0.75));
-      c.drawImage(uiIconCanvas('gear', '#5c3419'), 44, 34, 96, 96);
-      for (let i = 0; i < 3; i++) { const h = 34 + i * 26; c.fillStyle = i < n ? '#a82b24' : '#d8c59c'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2; c.fillRect(170 + i * 34, 134 - h, 26, h); c.strokeRect(170 + i * 34, 134 - h, 26, h); }
+      c.drawImage(uiIconCanvas('gear', '#29211f'), 44, 34, 96, 96);
+      for (let i = 0; i < 3; i++) { const h = 34 + i * 26; c.fillStyle = i < n ? '#a5332a' : '#cfc19c'; c.strokeStyle = '#29211f'; c.lineWidth = 2; c.fillRect(170 + i * 34, 134 - h, 26, h); c.strokeRect(170 + i * 34, 134 - h, 26, h); }
     },
     link(c, s) {
       const t = s % 2.6, a = t > 0.6, b = t > 1.3;
@@ -4572,8 +4572,8 @@
     },
     versus(c, s) {
       const t = s % 2.4;
-      c.fillStyle = 'rgba(168,43,36,0.16)'; c.fillRect(0, 0, 150, 170); c.fillStyle = 'rgba(36,80,143,0.18)'; c.fillRect(150, 0, 150, 170);
-      [[78, 70], [120, 112], [222, 70], [180, 112]].forEach(([x, y], i) => { c.strokeStyle = i < 2 ? '#a82b24' : '#24508f'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 23, 0, 7); c.stroke(); fdPeg(c, i % 2 ? 'mult' : 'gold', x, y, 16); });
+      c.fillStyle = 'rgba(165,51,42,0.16)'; c.fillRect(0, 0, 150, 170); c.fillStyle = 'rgba(61,85,194,0.18)'; c.fillRect(150, 0, 150, 170);
+      [[78, 70], [120, 112], [222, 70], [180, 112]].forEach(([x, y], i) => { c.strokeStyle = i < 2 ? '#a5332a' : '#3d55c2'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 23, 0, 7); c.stroke(); fdPeg(c, i % 2 ? 'mult' : 'gold', x, y, 16); });
       const [x, y] = fdPath(t, [[0, 40, 0], [0.8, 84, 46], [1.5, 130, 90], [2.2, 150, 150]], 18);
       fdBall(c, x, y, 9, 1); fdBall(c, 300 - x, y - 4, 9, 2);
     },
@@ -4601,7 +4601,7 @@
     branch(c, s) {
       const t = s % 3.2, n = Math.min(3, 1 + Math.floor(t / 0.5));
       if (t < 1.6) { fdPeg(c, 'gold', 150, 96, 32, n); fdText(c, `★${n}`, 150, 30, 26); }
-      else ['a', 'b'].forEach((k, i) => { const x = 92 + i * 116; c.fillStyle = i ? '#2d5f8a' : '#c8342b'; c.strokeStyle = '#1a120c'; c.lineWidth = 5; c.beginPath(); c.roundRect(x - 42, 22, 84, 122, 6); c.fill(); c.stroke(); fdSil(c, BRANCH_SIL[`gold_${k}`], '#fff8ea', x, 82, 70, `br_gold_${k}`); });
+      else ['a', 'b'].forEach((k, i) => { const x = 92 + i * 116; c.fillStyle = i ? '#3d55c2' : '#a5332a'; c.strokeStyle = '#29211f'; c.lineWidth = 5; c.beginPath(); c.rect(x - 42, 22, 84, 122); c.fill(); c.stroke(); fdSil(c, BRANCH_SIL[`gold_${k}`], '#eae3d0', x, 82, 70, `br_gold_${k}`); });
     },
     twists(c, s) {
       const t = s % 3, hit = t > 1.6, cx = hit ? 168 : 40 + t * 80;
@@ -4612,13 +4612,13 @@
     },
     double(c, s) { // 帳單蓋上朱印：倍 → 參 → 極
       const t = s % 3.6, n = Math.min(3, Math.floor(t / 0.9) + 1), k = t % 0.9;
-      c.fillStyle = '#fff8ea'; c.strokeStyle = '#2b1b12'; c.lineWidth = 3; c.fillRect(54, 18, 192, 134); c.strokeRect(54, 18, 192, 134);
-      fdText(c, `$${(400 * BILL_TIERS[n].mult).toLocaleString()}`, 150, 50, 30, '#2b1b12');
+      c.fillStyle = '#eae3d0'; c.strokeStyle = '#29211f'; c.lineWidth = 3; c.fillRect(54, 18, 192, 134); c.strokeRect(54, 18, 192, 134);
+      fdText(c, `$${(400 * BILL_TIERS[n].mult).toLocaleString()}`, 150, 50, 30, '#29211f');
       [1, 2, 3].forEach((z, i) => {
         const x = 94 + i * 56, on = i < n, pop = on && i === n - 1 && t < 2.7 ? 1 + 0.6 * Math.max(0, 1 - k / 0.18) : 1;
         c.save(); c.translate(x, 112); c.scale(pop, pop);
-        c.strokeStyle = on ? '#a82b24' : 'rgba(43,27,18,.25)'; c.lineWidth = 3; c.strokeRect(-20, -20, 40, 40);
-        fdText(c, L(...BILL_TIERS[z].seal), 0, 1, 22, on ? '#a82b24' : 'rgba(43,27,18,.3)'); c.restore();
+        c.strokeStyle = on ? '#a5332a' : 'rgba(41,33,31,.25)'; c.lineWidth = 3; c.strokeRect(-20, -20, 40, 40);
+        fdText(c, L(...BILL_TIERS[z].seal), 0, 1, 22, on ? '#a5332a' : 'rgba(41,33,31,.3)'); c.restore();
       });
     },
     train(c, s) { // 珠子一直射，電車一直往車站開
@@ -4641,16 +4641,16 @@
     },
     challenge(c, s) { // 名次往上爬
       const k = Math.min(1, (s % 3) / 1.6), y = 128 - 82 * k * k * (3 - 2 * k);
-      c.drawImage(uiIconCanvas('challenge', '#a82b24'), 30, 34, 100, 100);
-      [0, 1, 2].forEach(i => { c.fillStyle = '#fff8ea'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2; c.fillRect(152, 30 + i * 41, 118, 33); c.strokeRect(152, 30 + i * 41, 118, 33); fdText(c, String(i + 1), 172, 47 + i * 41, 20, '#2b1b12'); });
+      c.drawImage(uiIconCanvas('challenge', '#a5332a'), 30, 34, 100, 100);
+      [0, 1, 2].forEach(i => { c.fillStyle = '#eae3d0'; c.strokeStyle = '#29211f'; c.lineWidth = 2; c.fillRect(152, 30 + i * 41, 118, 33); c.strokeRect(152, 30 + i * 41, 118, 33); fdText(c, String(i + 1), 172, 47 + i * 41, 20, '#29211f'); });
       fdBall(c, 226, y, 13);
     },
     daily(c, s) {
       const d = Math.floor(s / 0.9);
-      c.drawImage(uiIconCanvas('challenge', '#a82b24'), 38, 30, 108, 108);
-      c.fillStyle = '#fff8ea'; c.strokeStyle = '#2b1b12'; c.lineWidth = 3; c.fillRect(172, 34, 88, 100); c.strokeRect(172, 34, 88, 100);
-      c.fillStyle = '#a82b24'; c.fillRect(172, 34, 88, 24);
-      fdText(c, String(15 + d % 4), 216, 98, 42, '#2b1b12');
+      c.drawImage(uiIconCanvas('challenge', '#a5332a'), 38, 30, 108, 108);
+      c.fillStyle = '#eae3d0'; c.strokeStyle = '#29211f'; c.lineWidth = 3; c.fillRect(172, 34, 88, 100); c.strokeRect(172, 34, 88, 100);
+      c.fillStyle = '#a5332a'; c.fillRect(172, 34, 88, 24);
+      fdText(c, String(15 + d % 4), 216, 98, 42, '#29211f');
     }
   };
   // 「怎麼玩」的基本示範：跟 FEAT_DEMO 同一套畫布
@@ -4660,64 +4660,64 @@
       const t = s % 4.2 * 1.3, n = Math.min(4, Math.floor(t)), f = t % 1, win = t >= 4;
       if (!patronDemoFace) { patronDemoFace = document.createElement('canvas'); patronDemoFace.width = 240; patronDemoFace.height = 300; if (window.drawStoryPortrait) window.drawStoryPortrait(patronDemoFace, 'pt0'); }
       c.drawImage(patronDemoFace, 14, 30, 88, 110);
-      for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(120 + i * 20, 128, 7, 0, Math.PI * 2); c.fillStyle = i < n ? '#f0b93a' : '#d8c7a0'; c.fill(); c.strokeStyle = '#2b1b12'; c.lineWidth = 2.5; c.stroke(); }
-      [0, 1, 2].forEach(i => { c.fillStyle = i === 0 ? '#a82b24' : '#2b1b12'; c.fillRect(206 + i * 30, 112, 26, 26); });
-      if (!win) { c.beginPath(); c.arc(232 - f * 13 + Math.sin(f * 9) * 8, 26 + f * 84, 7, 0, Math.PI * 2); c.fillStyle = '#c9973b'; c.fill(); c.strokeStyle = '#2b1b12'; c.lineWidth = 2; c.stroke(); }
-      else { c.fillStyle = '#a82b24'; c.font = canvasFont(900, 26); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L('珠 +2', '玉 +2', '+2 balls'), 168, 74); }
+      for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(120 + i * 20, 128, 7, 0, Math.PI * 2); c.fillStyle = i < n ? '#f6c453' : '#cfc19c'; c.fill(); c.strokeStyle = '#29211f'; c.lineWidth = 2.5; c.stroke(); }
+      [0, 1, 2].forEach(i => { c.fillStyle = i === 0 ? '#a5332a' : '#29211f'; c.fillRect(206 + i * 30, 112, 26, 26); });
+      if (!win) { c.beginPath(); c.arc(232 - f * 13 + Math.sin(f * 9) * 8, 26 + f * 84, 7, 0, Math.PI * 2); c.fillStyle = '#f6c453'; c.fill(); c.strokeStyle = '#29211f'; c.lineWidth = 2; c.stroke(); }
+      else { c.fillStyle = '#a5332a'; c.font = canvasFont(900, 26); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L('珠 +2', '玉 +2', '+2 balls'), 168, 74); }
     },
     close(c, s) { // 錢衝過最後一張帳單 → 蓋印 → 按提早打烊
       const t = s % 3.6, k = Math.min(1, t / 1.3), won = k >= 1, tap = t > 2.5;
       [0, 1, 2, 3, 4].forEach(i => {
         const x = 34 + i * 48, on = k >= (i + 1) / 5;
-        c.fillStyle = on ? '#a82b24' : '#e4d3ac'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2.5; c.fillRect(x, 22, 40, 46); c.strokeRect(x, 22, 40, 46);
-        c.fillStyle = on ? '#fff3dc' : '#6b5139'; c.font = canvasFont(900, 22); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(i + 1, x + 20, 46);
+        c.fillStyle = on ? '#a5332a' : '#cfc19c'; c.strokeStyle = '#29211f'; c.lineWidth = 2.5; c.fillRect(x, 22, 40, 46); c.strokeRect(x, 22, 40, 46);
+        c.fillStyle = on ? '#eae3d0' : '#5a4f45'; c.font = canvasFont(900, 22); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(i + 1, x + 20, 46);
       });
       c.globalAlpha = won ? 1 : 0.25;
-      c.fillStyle = '#160e0a'; c.fillRect(54, 100, 192, 48);
-      c.fillStyle = tap ? '#e8bd55' : '#a82b24'; c.fillRect(57, (tap && t < 2.75 ? 106 : 102), 186, 40);
-      c.fillStyle = tap ? '#241912' : '#fff3dc'; c.font = canvasFont(900, 22); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#29211f'; c.fillRect(54, 100, 192, 48);
+      c.fillStyle = tap ? '#f6c453' : '#a5332a'; c.fillRect(57, (tap && t < 2.75 ? 106 : 102), 186, 40);
+      c.fillStyle = tap ? '#29211f' : '#eae3d0'; c.font = canvasFont(900, 22); c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(tap ? L('過關！', 'クリア！', 'Cleared!') : L('提早打烊', '早じまい', 'Close Early'), 150, 124);
       c.globalAlpha = 1;
     },
     shout(c, s) { // 我喊一句，對手回一句
       const t = s % 3.6, flag = (x, col) => { c.fillStyle = col; c.fillRect(x, 0, 92, 52); };
-      flag(22, '#a82b24'); flag(186, '#24508f');
+      flag(22, '#a5332a'); flag(186, '#3d55c2');
       const say = (x, w, txt, col, a) => {
         if (t < a) return;
         const y = 66 - 10 * Math.max(0, 1 - (t - a) / 0.15);
-        c.fillStyle = '#f7ebd2'; c.strokeStyle = '#160e0a'; c.lineWidth = 3; c.fillRect(x, y, w, 38); c.strokeRect(x, y, w, 38);
+        c.fillStyle = '#eae3d0'; c.strokeStyle = '#29211f'; c.lineWidth = 3; c.fillRect(x, y, w, 38); c.strokeRect(x, y, w, 38);
         c.fillStyle = col; c.fillRect(x, y, 6, 38);
-        c.fillStyle = '#241912'; c.font = canvasFont(900, 19); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x + w / 2 + 3, y + 20);
+        c.fillStyle = '#29211f'; c.font = canvasFont(900, 19); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x + w / 2 + 3, y + 20);
       };
-      say(14, 126, L(...SHOUTS[1]), '#a82b24', 0.8); say(160, 126, L(...SHOUTS[5]), '#24508f', 1.9);
+      say(14, 126, L(...SHOUTS[1]), '#a5332a', 0.8); say(160, 126, L(...SHOUTS[5]), '#3d55c2', 1.9);
       const hit = t > 0.5 && t < 0.75;
-      c.fillStyle = '#e8bd55'; c.strokeStyle = '#160e0a'; c.lineWidth = 2.5; c.beginPath(); c.arc(150, 140, hit ? 20 : 23, 0, 7); c.fill(); c.stroke();
-      c.drawImage(uiIconCanvas('shout', '#241912'), 137, 127, 26, 26);
+      c.fillStyle = '#f6c453'; c.strokeStyle = '#29211f'; c.lineWidth = 2.5; c.beginPath(); c.arc(150, 140, hit ? 20 : 23, 0, 7); c.fill(); c.stroke();
+      c.drawImage(uiIconCanvas('shout', '#29211f'), 137, 127, 26, 26);
     },
     goal(c, s) {
       const k = Math.min(1, (s % 3.2) / 1.7), won = k >= 1;
-      c.fillStyle = '#3a2113'; c.fillRect(40, 92, 196, 30); c.fillStyle = won ? '#a82b24' : '#c9973b'; c.fillRect(44, 96, 188 * k, 22);
-      c.drawImage(uiIconCanvas('goal', '#a82b24'), 234, 58, 46, 46);
-      fdText(c, `$${Math.round(850 * k)}`, 138, 58, 40, won ? '#a82b24' : '#2b1b12');
-      if (won) { c.save(); c.translate(140, 108); c.rotate(-0.14); c.fillStyle = '#c8342b'; c.strokeStyle = '#fff3dc'; c.lineWidth = 3; c.beginPath(); c.roundRect(-46, -20, 92, 40, 5); c.fill(); c.stroke(); c.fillStyle = '#fff3dc'; c.font = canvasFont(900, 24); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L('過關', 'クリア', 'CLEAR'), 0, 1); c.restore(); }
+      c.fillStyle = '#29211f'; c.fillRect(40, 92, 196, 30); c.fillStyle = won ? '#a5332a' : '#f6c453'; c.fillRect(44, 96, 188 * k, 22);
+      c.drawImage(uiIconCanvas('goal', '#a5332a'), 234, 58, 46, 46);
+      fdText(c, `$${Math.round(850 * k)}`, 138, 58, 40, won ? '#a5332a' : '#29211f');
+      if (won) { c.save(); c.translate(140, 108); c.rotate(-0.14); c.fillStyle = '#a5332a'; c.strokeStyle = '#eae3d0'; c.lineWidth = 3; c.beginPath(); c.rect(-46, -20, 92, 40); c.fill(); c.stroke(); c.fillStyle = '#eae3d0'; c.font = canvasFont(900, 24); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L('過關', 'クリア', 'CLEAR'), 0, 1); c.restore(); }
     },
     launch(c, s) {
       const t = s % 2.8, hold = t < 1.1, k = hold ? t / 1.1 : 0;
-      c.strokeStyle = '#5c3419'; c.lineWidth = 5; c.beginPath(); c.moveTo(196, 166); c.lineTo(196, 34); c.quadraticCurveTo(190, 8, 150, 12); c.stroke(); c.beginPath(); c.moveTo(238, 166); c.lineTo(238, 24); c.stroke();
+      c.strokeStyle = '#29211f'; c.lineWidth = 5; c.beginPath(); c.moveTo(196, 166); c.lineTo(196, 34); c.quadraticCurveTo(190, 8, 150, 12); c.stroke(); c.beginPath(); c.moveTo(238, 166); c.lineTo(238, 24); c.stroke();
       const py = 112 + k * 26;
-      c.strokeStyle = '#8a6d4b'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i <= 6; i++) c.lineTo(i % 2 ? 208 : 226, py + 8 + i * (158 - py) / 6); c.stroke();
-      c.fillStyle = '#a82b24'; c.fillRect(202, py, 30, 10);
+      c.strokeStyle = '#94866c'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i <= 6; i++) c.lineTo(i % 2 ? 208 : 226, py + 8 + i * (158 - py) / 6); c.stroke();
+      c.fillStyle = '#a5332a'; c.fillRect(202, py, 30, 10);
       const [x, y] = hold ? [217, py - 11] : fdPath(t - 1.1, [[0, 217, 101], [0.28, 217, 22], [0.5, 170, 26], [1.1, 112, 92], [1.6, 76, 190]], 8);
       fdBall(c, x, y, 11);
       const b = hold ? 4 : 0;
-      c.fillStyle = '#3a1c0d'; c.beginPath(); c.arc(66, 82, 37, 0, 7); c.fill();
-      c.fillStyle = hold ? '#f0c649' : '#c8342b'; c.strokeStyle = '#1a120c'; c.lineWidth = 3; c.beginPath(); c.arc(66, 74 + b, 35, 0, 7); c.fill(); c.stroke();
-      c.drawImage(uiIconCanvas('launch', hold ? '#a82b24' : '#f7ebd2'), 42, 50 + b, 48, 48);
+      c.fillStyle = '#29211f'; c.beginPath(); c.arc(66, 82, 37, 0, 7); c.fill();
+      c.fillStyle = hold ? '#f6c453' : '#a5332a'; c.strokeStyle = '#29211f'; c.lineWidth = 3; c.beginPath(); c.arc(66, 74 + b, 35, 0, 7); c.fill(); c.stroke();
+      c.drawImage(uiIconCanvas('launch', hold ? '#a5332a' : '#eae3d0'), 42, 50 + b, 48, 48);
     },
     place(c, s) {
       const t = s % 2.8, k = Math.min(1, Math.max(0, (t - 0.3) / 0.6)), e = k * k * (3 - 2 * k), on = k >= 1;
       [[70, 46], [150, 78], [230, 46]].forEach(([x, y]) => drawShowaPeg(c, 'empty', x, y, 19, THEMES[0], 0, 0, true, 1));
-      c.fillStyle = '#3a2113'; c.fillRect(40, 126, 220, 40);
+      c.fillStyle = '#29211f'; c.fillRect(40, 126, 220, 40);
       ['gold', 'split', 'mult'].forEach((p, i) => { if (i || k <= 0) fdPeg(c, p, 80 + i * 70, 146, 15); });
       if (k > 0) fdPeg(c, 'gold', 80 + 70 * e, 146 - 68 * e, 15 + 6 * e + (on && t < 1.05 ? 5 : 0));
       if (t > 1.3) { const [x, y] = fdPath(t - 1.3, [[0, 118, -12], [0.5, 142, 48], [1.1, 214, 196]], 12); fdBall(c, x, y); }
@@ -4732,27 +4732,27 @@
     pull(c, s) {
       const t = s % 2.8, k = Math.min(1, Math.max(0, (t - 0.9) / 0.6)), e = k * k * (3 - 2 * k);
       drawShowaPeg(c, 'empty', 106, 66, 22, THEMES[0], 0, 0, true, 1);
-      c.drawImage(uiIconCanvas('pull', t > 0.5 ? '#a82b24' : '#5c3419'), 190, 26, 70, 70);
-      c.fillStyle = '#3a2113'; c.fillRect(40, 126, 220, 40);
+      c.drawImage(uiIconCanvas('pull', t > 0.5 ? '#a5332a' : '#29211f'), 190, 26, 70, 70);
+      c.fillStyle = '#29211f'; c.fillRect(40, 126, 220, 40);
       fdPeg(c, 'gold', 106 + 44 * e, 66 + 80 * e, 24 - 8 * e, 2);
-      if (k >= 1) fdText(c, '★★', 196, 146, 22, '#c9973b');
+      if (k >= 1) fdText(c, '★★', 196, 146, 22, '#f6c453');
     },
     tulip(c, s) {
       const t = s % 2.8, on = t > 0.8;
       fdSlots(c);
-      c.strokeStyle = on ? '#f0c649' : '#a82b24'; c.lineWidth = 5; c.beginPath(); c.arc(150, 62, 29, 0, 7); c.stroke();
-      c.drawImage(uiIconCanvas('tulip', '#a82b24'), 130, 42, 40, 40);
+      c.strokeStyle = on ? '#f6c453' : '#a5332a'; c.lineWidth = 5; c.beginPath(); c.arc(150, 62, 29, 0, 7); c.stroke();
+      c.drawImage(uiIconCanvas('tulip', '#a5332a'), 130, 42, 40, 40);
       const [x, y] = fdPath(t, [[0, 112, -14], [0.8, 150, 62], [1.6, 194, 118], [2, 206, 190]], 8);
       fdBall(c, x, y);
-      if (on) { c.fillStyle = '#a82b24'; c.fillRect(124, 134, 53, 34); fdText(c, 'x8', 150, 151, 25 + (t < 1.1 ? 6 : 0)); }
+      if (on) { c.fillStyle = '#a5332a'; c.fillRect(124, 134, 53, 34); fdText(c, 'x8', 150, 151, 25 + (t < 1.1 ? 6 : 0)); }
     },
     gimmick(c, s) {
       const t = s % 2.6, on = t > 0.9;
       [['#1c4e41', 'gimmick', 78], ['#8a2019', 'boss', 222]].forEach(([col, ic, x], i) => {
         const p = (i ? t > 1.6 : on && t < 1.6) ? 5 : 0;
-        c.fillStyle = '#1a120c'; c.beginPath(); c.roundRect(x - 50, 42, 100, 92, 8); c.fill();
-        c.fillStyle = col; c.strokeStyle = '#f0d078'; c.lineWidth = 3; c.beginPath(); c.roundRect(x - 50, 36 + p, 100, 90, 8); c.fill(); c.stroke();
-        c.drawImage(uiIconCanvas(ic, '#f7ebd2'), x - 32, 49 + p, 64, 64);
+        c.fillStyle = '#29211f'; c.beginPath(); c.rect(x - 50, 42, 100, 92); c.fill();
+        c.fillStyle = col; c.strokeStyle = '#f0d078'; c.lineWidth = 3; c.beginPath(); c.rect(x - 50, 36 + p, 100, 90); c.fill(); c.stroke();
+        c.drawImage(uiIconCanvas(ic, '#eae3d0'), x - 32, 49 + p, 64, 64);
       });
     }
   };
