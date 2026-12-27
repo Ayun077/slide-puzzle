@@ -62,7 +62,7 @@ const has = (api, id) => api.achState(by(api, id)).cur;
 }
 for (const [had, left, want, msg] of [[-1, 1, 1, '最後一顆才湊到帳單'], [1, 1, 0, '本來就夠了'], [-1, 3, 0, '後面還有珠']]) {
   const x = load(12); x.startStage(3, 'campaign'); x.run.inDraft = false;
-  x.run.cash = x.run.stage.bills[0] + had; x.run.dropsLeft = left; drop(x, 2, 100); x.run.dropsLeft = 0; x.checkWaveAdvance();
+  x.run.cash = x.currentWaveBill() + had; x.run.dropsLeft = left; drop(x, 2, 100); x.run.dropsLeft = 0; x.checkWaveAdvance();
   check(has(x, 'clutch') === want, `險勝：${msg}＝${want}`);
 }
 for (const [took, want] of [[false, 1], [true, 0]]) {
