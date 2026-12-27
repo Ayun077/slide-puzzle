@@ -6157,3 +6157,57 @@ html[data-skin] .look-cell u { color: #f6c453; background: #29211f; }
 html[data-skin] .look-cell.own u { color: #cfc19c; }
 html[data-skin] .look-cell.on u { color: #29211f; background: #ff7d6a; }
 html[data-skin] .look-mei { border: 2px solid #29211f; border-radius: 0; }
+
+/* ===== 線上對戰的視窗換版畫（盤面和打珠時的橫條不在這裡）：紅方深紅、藍方藍 ===== */
+html[data-skin] .side-cloth { color: #eae3d0; background: #29211f; }
+html[data-skin="night"] .side-cloth:not([data-side="0"], [data-side="1"]) { color: #29211f; background: #cfc19c; }
+html[data-skin] .side-cloth[data-side="0"], html[data-skin] .score-name { color: #eae3d0; background: #a5332a; }
+html[data-skin] .side-cloth[data-side="1"], html[data-skin] .s1 .score-name { color: #eae3d0; background: #3d55c2; }
+html[data-skin] :is(.vs-event-note, .vs-marble-stat, .vs-ladder-line) { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .vs-event-note small { color: #29211f; background: #f6c453; }
+html[data-skin] .vs-marble-stat > small { color: #5a4f45; }
+html[data-skin] :is(.vs-draft-pool, .score-board, .net-door, .net-seek, .shout-pick) { border-color: #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .vs-draft-item { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .vs-draft-item.taken { background: #a3977d; }
+html[data-skin] .vs-draft-item em { color: #eae3d0; background: #a5332a; border: 0; border-radius: 0; clip-path: var(--print-chip); }
+html[data-skin] .vs-draft-item.taken-1 em { background: #3d55c2; }
+html[data-skin] .draft-reroll { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .draft-reroll:disabled { color: #5a4f45; background: #a3977d; }
+html[data-skin] .score-side { color: #29211f; background: #cfc19c; border: 3px solid #29211f; border-radius: 0; }
+html[data-skin] .score-side.win { background: #eae3d0; }
+html[data-skin="night"] .score-side.win { border-color: #f6c453; }
+html[data-skin="day"] .score-row, html[data-skin="day"] .score-row span { color: #29211f; }
+html[data-skin] .final .score-stamp { background: #fffaf0; border: 3px solid #29211f; border-radius: 0; }
+html[data-skin] .rv-row.key { background: #f6c453; } html[data-skin] .rv-tip { border-top: 2px solid #29211f; }
+/* 配對、房間號碼、好友簿、喊話 */
+html[data-skin] .door-digits i { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .net-door.ask .door-digits i.next { background: #f6c453; border-color: #29211f; box-shadow: none; }
+html[data-skin] .show-tray.fit > .fr-book { background: linear-gradient(90deg, #3d55c2 0 25px, #29211f 25px 28px, #eae3d0 28px); border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .fr-line { border-bottom-color: #94866c; }
+html[data-skin] :is(.fr-go, .fr-cross.sure) { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; }
+html[data-skin] .fr-recent button { color: #3d55c2; border-color: #3d55c2; border-radius: 0; }
+html[data-skin] .fr-stamp { background: #94866c; }
+html[data-skin] .fr-line.on .fr-stamp, html[data-skin] .fr-stamp.on { background: #3d55c2; } html[data-skin] .fr-line.room .fr-stamp, html[data-skin] .fr-stamp.room { background: #a5332a; }
+html[data-skin] .shout-list button { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .shout-chip { color: #29211f; background: #f6c453; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .shout-say, html[data-skin] .shout-say::before { background: #eae3d0; border-color: #29211f; border-radius: 0; box-shadow: none; }
+/* ===== 其他零碎：小提示條、懸賞紙、排行 ===== */
+html[data-skin] .wallet-toast { color: #eae3d0; background: #29211f; border: 3px solid #eae3d0; border-radius: 0; box-shadow: 0 0 0 3px #29211f; }
+html[data-skin] .low-gems-banner { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; }
+html[data-skin] .bounty-slip { color: #29211f; background: #eae3d0; border: 3px solid #29211f; box-shadow: 4px 4px 0 #29211f; }
+html[data-skin="night"] .bounty-slip { box-shadow: 4px 4px 0 #3d55c2; }
+html[data-skin] .bounty-slip::before { background: #ff7d6a; border-color: #29211f; }
+html[data-skin] .bounty-slip.ready .bounty-text { color: #29211f; background: #ff7d6a; }
+html[data-skin] .bounty-left { color: #eae3d0; background: #29211f; }
+html[data-skin] .rk-noren span.on { color: #29211f; background: #ff7d6a; }
+html[data-skin] :is(.rk-noren::before, .rk-cab) { box-shadow: none; }
+html[data-skin] .bz-paper { background: #eae3d0; border-color: #29211f; } html[data-skin] .bz-last { background: #dbd2ba; border-color: #29211f; }
+html[data-skin] .bz-no { background: #dbd2ba; } html[data-skin] .p1 .bz-no { background: #f6c453; } html[data-skin] .p3 .bz-no { background: #ff7d6a; }
+html[data-skin] .bz-col.me { background: #a5332a; }
+html[data-skin] .bz-me { color: #eae3d0; background: #3d55c2; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] #vsMarbleOk { color: #eae3d0; border-color: #29211f; } /* 底色＝哪一方在選，要留著 */
+html[data-skin] #vsMarbleOk[data-side="0"] { background: #a5332a !important; } html[data-skin] #vsMarbleOk[data-side="1"] { background: #3d55c2 !important; }
+/* 教學泡泡 */
+html[data-skin] .tour-card { color: #29211f; background: #eae3d0; border-color: #29211f; border-radius: 0; box-shadow: 0 0 0 3px #eae3d0; }
+html[data-skin] .tour-card.below::after { border-bottom-color: #eae3d0; } html[data-skin] .tour-card.above::after { border-top-color: #eae3d0; }
+html[data-skin] .tour-next-btn { color: #29211f; background: #ff7d6a; border-color: #29211f; border-radius: 0; box-shadow: none; } html[data-skin] .tour-next-btn:active { box-shadow: none; }
