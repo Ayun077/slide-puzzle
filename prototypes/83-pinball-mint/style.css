@@ -6268,3 +6268,33 @@ html[data-skin] .draft-card > canvas { border-radius: 7px 7px 0 0; }
 html[data-skin] .vs-tug { border-radius: 9px; }
 html[data-skin] .side-cloth { border-radius: 6px; }
 html[data-skin] .shout-say:not(#x) { border-radius: 8px; }
+
+/* ===== 全遊戲的框改圓角（2026-12-27，開發者：不要用方框）：大塊 10px、按鈕 8px、小牌 5px；滿版貼邊的大圖不加 ===== */
+:root { --print-chip: none; }
+html[data-skin]:not(#_) :is(.signboard, .home-shelf, .home-kit) { border-image: none !important; border-radius: 10px !important; box-shadow: 0 0 0 2px var(--sk-k) !important; }
+html[data-skin="night"]:not(#_) .signboard { box-shadow: 0 0 0 2px var(--sk-u) !important; }
+html[data-skin]:not(#_) :is(.home-ticket, .show-btn, .ach-fuda, .parlor-vista-nav, .parlor-vista-bottom strong, .look-noren button, .week-dots i) { clip-path: none; }
+html[data-skin]:not(#_) :is(.home-ticket, #editNameBtn.mei-mini) { border-radius: 10px !important; }
+html[data-skin]:not(#_) :is(.parlor-vista-nav, .b-tab) { border-radius: 8px !important; }
+html[data-skin]:not(#_) :is(.sign-vinyl-tag, .shelf-item em, .ticket-no, .noren-rod, .parlor-vista-bottom strong) { border-radius: 5px !important; }
+html[data-skin]:not(#_) .parlor-vista-bottom strong { margin-left: 0; }
+html[data-skin]:not(#_) .parlor-mode-card { border-radius: 0 0 10px 10px; }
+html[data-skin]:not(#_) :is(.show-paper, .kx-sign, .kx-hero, .kx-plan, .pass-card, .xch-board, .soul-stage, .soul-box, .bounty-slip, .week-strip, .tv-card, .look-plate, .look-cell, .vs-event-note, .vs-marble-stat, .vs-ladder-line, .score-board, .score-side, .net-door, .net-seek, .show-tray.fit > .fr-book, .bz-me, .charm-ladder .spend-cell, .kami-card, .wood-tag, .draft-sign, .region-arrival-stamp:not(.bill)) { border-radius: 10px; }
+html[data-skin]:not(#_) :is(.show-btn, .kx-purse, .kx-swap, .kx-acc, .kx-price.big, .kx-plan .kx-price, .kx-hero-items > span, .xch-pay > button, .xch-quick button, .xch-pay label, .xch-go, .soul-cell, .soul-strip, .look-noren button, .look-mei, .door-digits i, .fr-go, .fr-cross.sure, .fr-recent button, .shout-chip, .final .score-stamp, .wallet-toast, .low-gems-banner, .ach-fuda, .ms-goods > span, .ms-flow li, .ms-goals span, .ms-rules summary, .mbox-well, .codex-tabs .sub-pill, .region-nav-title, .marble-hook) { border-radius: 8px; }
+html[data-skin]:not(#_) :is(.kx-price, .kx-pile em.hot, .kx-hero-head strong, .kx-hero-head small, .kx-left, .pass-next i, .gwall-tag, .gwall-cell > .gwall-dots, .soul-strip em, .tv-card b, .seal-all, .week-strip.ready em, .ks-plank, .ks-plank em, .draft-tag, .draft-left, .ms-badge, .mbox-well em, .side-cloth, .bounty-left, .bz-paper, .bz-last, .rk-noren span, .xch-slide) { border-radius: 5px; }
+html[data-skin]:not(#_) .week-dots i { border-radius: 50%; }
+html[data-skin]:not(#_) .week-strip { overflow: hidden; }
+html[data-skin]:not(#_) .kx-lip { border-radius: 0 0 8px 8px; }
+html[data-skin]:not(#_) .kx-plan > strong { border-radius: 7px 7px 0 0; }
+html[data-skin]:not(#_) :is(.bounty-art, .demo-paper .demo-cv, .score-name, .kami-card .story-thumb) { border-radius: 7px 7px 0 0; }
+html[data-skin] .xch-slide::-webkit-slider-runnable-track { border-radius: 6px; } html[data-skin] .xch-slide::-webkit-slider-thumb { border-radius: 6px; }
+html[data-skin] .xch-slide::-moz-range-track { border-radius: 6px; } html[data-skin] .xch-slide::-moz-range-thumb { border-radius: 6px; }
+html[data-skin]:not(#_) :is(.home-friends, .stage-tix, .japan-map-card, .mode-plaque, .look-stage, .juke-shelf, .radio-slips, .end-slip, .name-plate, .plate-board) { border-radius: 10px; }
+html[data-skin]:not(#_) :is(.japan-map-inner, .guide-nav button, .codex-head > :first-child, .pass-head > :first-child, .pass-cell, .juke-purse, .end-purse, .sleeve, .relic-chip.sect, .radio-dial, .bz-wood, .dm-plate) { border-radius: 8px; }
+html[data-skin]:not(#_) :is(.home-friends b, .stage-no, .mode-plaque em, .kami-done, .dm-tag, .arrival-badge, #settingsTitle, .kit-row em, .sleeve-face) { border-radius: 5px; }
+html[data-skin]:not(#_) .stage-tix .stage-go { border-radius: 0 8px 8px 0; }
+html[data-skin]:not(#_) .vs-event-note small { border-radius: 7px 0 0 7px; }
+html[data-skin]:not(#_) .vs-side { clip-path: none; border-radius: 0 0 10px 10px; }
+html[data-skin]:not(#_) .radio-slips { overflow: hidden; }
+html[data-skin="night"] .feat-modal .show-btn.wide { color: #eae3d0; }
+html[data-skin]:not(#_) :is(.plate-hang, .plate-hang > :is(canvas, button, div)) { border-radius: 10px; }
