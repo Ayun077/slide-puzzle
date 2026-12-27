@@ -1,0 +1,47 @@
+/* 比較頁用：html[data-play] 才生效。只換打珠時盤面以外的東西，盤面不動 */
+/* 上面一排：圓鈕、關卡牌、數字 */
+[data-play] .game-view .brass-key { color: #eae3d0; background: #29211f; border: 3px solid #eae3d0; box-shadow: none; }
+[data-play] .game-view .brass-key:active { transform: none; color: #29211f; background: #ff7d6a; box-shadow: none; }
+[data-play] .game-view .odo-panel { background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+[data-play] .game-view :is(.odo-row-top, .odo-tag) { color: #29211f; } [data-play] .game-view .odo-tag.bill { color: #a5332a; }
+[data-play] .game-view .drum-group { background: #29211f; border: 0; border-radius: 0; }
+[data-play] .game-view .drum-digit { color: #f6c453; background: #29211f; border-left-color: #5a4f45; } [data-play] .game-view .drum-group.bill .drum-digit { color: #ff7d6a; }
+[data-play] .hud-slip { color: #29211f; background: #ff7d6a; border-color: #29211f; }
+/* 珠管、拍台 */
+[data-play] .game-view .marble-rack { background: #29211f; border: 2px solid #94866c; border-radius: 0; box-shadow: none; }
+[data-play] .game-view .nudge-btn { background: #29211f; border: 2px solid #94866c; border-radius: 0; box-shadow: none; } [data-play] .game-view .nudge-btn::before { color: #eae3d0; }
+[data-play] .game-view .nudge-btn.live { background: #ff7d6a; } [data-play] .game-view .nudge-btn.aim { background: #f6c453; box-shadow: none; } [data-play] .game-view .nudge-btn:is(.live, .aim)::before { color: #29211f; }
+[data-play] .game-view .nudge-btn:disabled { background: #29211f; border-color: #5a4f45; } [data-play] .game-view .nudge-btn:active:not(:disabled), [data-play] .game-view .nudge-btn.hit { filter: none; background: #eae3d0; box-shadow: none; }
+[data-play] .nudge-lamps b { background: #5a4f45; border-color: #29211f; } [data-play] .nudge-lamps b.on { background: #f6c453; box-shadow: none; }
+/* 零件抽屜、拉桿 */
+[data-play] .mech-drawer { border-color: #29211f; border-radius: 0; }
+[data-play] .mech-drawer .drawer-grid { background: #29211f; border-color: #29211f; border-radius: 0; }
+[data-play] .mech-drawer .part-key { background: #eae3d0; border-radius: 0; box-shadow: none; }
+[data-play] .mech-drawer .part-key.active { background: #f6c453; box-shadow: 0 0 0 3px #ff7d6a; }
+[data-play] .mech-drawer .part-blank, [data-play] .mech-drawer .part-key.awaiting { background: #94866c !important; border-radius: 0; box-shadow: none !important; }
+[data-play] .mech-drawer .wrench-btn { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; } [data-play] .mech-drawer .wrench-btn.active { color: #29211f; background: #ff7d6a; }
+[data-play] .star-up-btn { color: #29211f; background: #f6c453; border: 3px solid #29211f; border-radius: 0; box-shadow: none; } [data-play] .star-up-btn b { color: #a5332a; }
+[data-play] .mech-drawer .plunger-btn { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; box-shadow: none; } [data-play] .plunger-btn:active:not(:disabled) { transform: none; box-shadow: none; }
+[data-play] .plunger-meter { background: #29211f; border: 3px solid #29211f; border-radius: 0; } [data-play] .plunger-meter::after { background: repeating-linear-gradient(0deg, transparent 0 calc(20% - 2px), #94866c calc(20% - 2px) 20%); }
+[data-play] .mech-drawer .plunger-fill { background: #f6c453; } [data-play] .plunger-btn.has-last .plunger-meter::before { background: #eae3d0; box-shadow: none; }
+[data-play] .auto-fire-btn { color: #eae3d0; background: #29211f; border: 2px solid #eae3d0; border-radius: 0; box-shadow: none; text-shadow: none; } [data-play] .auto-fire-btn.on { color: #29211f; background: #f6c453; }
+[data-play] .auto-fire-btn::before { background: #94866c; box-shadow: none; } [data-play] .auto-fire-btn.on::before { background: #a5332a; box-shadow: none; }
+/* 選零件、小物的卡 */
+[data-play] .draft-card { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; } [data-play] .draft-card:active { transform: none; background: #cfc19c; }
+[data-play][data-skin="night"] .draft-card { border-color: #eae3d0; }
+[data-play] .draft-card.gold { background: #f6c453; } [data-play] .draft-card > canvas { border-radius: 0; }
+[data-play] .draft-gold { color: #29211f; background: #ff7d6a; border: 0; border-radius: 0; clip-path: var(--print-chip); }
+[data-play] .draft-card .fam-row { color: #5a4f45; } [data-play] .draft-card .fam-row.done b { color: #29211f; background: #f6c453; border-radius: 0; }
+[data-play] .draft-txt > span:not(.fam-row) { color: #5a4f45; }
+[data-play] .draft-close { border-color: #29211f; border-radius: 0; box-shadow: none; } [data-play] .draft-close b { background: #f6c453; border-color: #29211f; }
+/* 教學、機關說明 */
+[data-play] :is(.coach-banner, .board-rule-banner) { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+[data-play] :is(.coach-tag, .board-rule-badge) { color: #29211f; background: #f6c453; border-radius: 0; } [data-play] .coach-banner.done .coach-tag { color: #eae3d0; background: #3d55c2; }
+[data-play] :is(.coach-banner p, .board-rule-banner p, .coach-mini-btn) { color: #29211f; }
+/* 線上對戰 */
+[data-play] .vs-bar::before { background: #ff7d6a; border: 2px solid #29211f; border-radius: 0; }
+[data-play] .vs-side.vs-red { background: #a5332a; } [data-play] .vs-side.vs-blue { background: #3d55c2; } [data-play] .vs-side.placing { box-shadow: inset 0 -6px 0 #f6c453; }
+[data-play] .vs-tug { border-radius: 0; background: linear-gradient(90deg, #a5332a 0 var(--share), #3d55c2 var(--share)); box-shadow: 0 0 0 3px #29211f; } [data-play] .vs-tug-knot { background: #f6c453; border-color: #29211f; border-radius: 0; }
+[data-play] .vs-ready-btn { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; box-shadow: none; text-shadow: none; }
+[data-play] .vs-knob { background: #a5332a; border-color: #29211f; box-shadow: none; } [data-play] .vs-blue .vs-knob { background: #3d55c2; box-shadow: none; }
+[data-play] .vs-plunger-meter { background: #29211f; border-color: #29211f; border-radius: 0; box-shadow: 0 0 0 2px #94866c; }
