@@ -6136,3 +6136,24 @@ html[data-skin] .mbox-well em.can { color: #29211f; background: #f6c453; }
 html[data-skin] .mbox-well em.use { color: #29211f; background: #ff7d6a; }
 html[data-skin] .mbox-well em.lv i { background: #f6c453; }
 .mbox-cell > b { text-shadow: none; }
+/* ===== 對戰外觀頁的框架換版畫（珠紋、落款、頭銜、拖尾、門札本身不動）===== */
+html[data-skin] .look { border: 0; }
+html[data-skin] .look-noren { gap: 0; border-top-color: #ff7d6a; box-shadow: 0 -3px 0 #29211f; }
+html[data-skin] .look-noren button { color: #eae3d0; background: #29211f; border: 0; border-radius: 0; clip-path: polygon(3% 0, 97% 0, 98% 48%, 96% 100%, 53% 97%, 50% 78%, 47% 98%, 4% 100%, 2% 52%); }
+html[data-skin] .look-noren button.on { color: #eae3d0; background: #3d55c2; text-decoration: none; }
+html[data-skin="night"] .look-noren button:not(.on) { color: #29211f; background: #cfc19c; }
+html[data-skin] .look-stage { border: 3px solid #29211f; background: linear-gradient(0deg, #ff7d6a 0 24px, #29211f 24px 27px, #eae3d0 27px); }
+html[data-skin] .look-pic { background: #eae3d0; }
+html[data-skin] .look-stage.at-trail, html[data-skin] .of-trail .look-pic { background: #cfc19c; } /* 深一點，白的和墨的拖尾才都看得見 */
+html[data-skin] .look-paper { background: #fffaf0; border: 3px solid #29211f; box-shadow: none; }
+html[data-skin] .look-plate { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] .look-lock { border-color: #94866c; }
+html[data-skin="day"] .look-lock { color: #29211f; border-color: #29211f; }
+html[data-skin] .look-cell { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; }
+html[data-skin="night"] .look-cell { border-color: #eae3d0; }
+html[data-skin] .look-cell.sel { box-shadow: 0 0 0 3px #ff7d6a; }
+html[data-skin] .look-none { color: #5a4f45; }
+html[data-skin] .look-cell u { color: #f6c453; background: #29211f; }
+html[data-skin] .look-cell.own u { color: #cfc19c; }
+html[data-skin] .look-cell.on u { color: #29211f; background: #ff7d6a; }
+html[data-skin] .look-mei { border: 2px solid #29211f; border-radius: 0; }
