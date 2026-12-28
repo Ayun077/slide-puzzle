@@ -6429,3 +6429,4 @@ html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="train"] canvas { backgro
 html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="weekly"] em { background: #f6c453; color: #29211f; }
 html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="daily"] em { background: #3d55c2; }
 html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="train"] em { background: #1f5a45; }
+html[data-skin]:not(#_):not(#_):not([data-lang^="zh"]) #eventModal:not(.result) .event-deal em { padding: 0; font-size: 12px; letter-spacing: -0.02em; line-height: 1.9; }

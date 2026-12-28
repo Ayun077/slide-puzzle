@@ -1258,8 +1258,8 @@
     save.gems += g.prize;
     persist();
   }
-  // 事件背景的氣氛：dark＝黑市、停電；risk＝會輸的賭注；其他照平常
-  const EVENT_MOOD = { pawn_relic: 'dark', blackout_neon: 'dark', broker: 'dark', coin_guess: 'risk', dice_gamble: 'risk', smith_gamble: 'risk', rival: 'risk' };
+  // 事件背景的氣氛：dark＝黑市；risk＝會輸的賭注；其他照平常
+  const EVENT_MOOD = { pawn_relic: 'dark', broker: 'dark', coin_guess: 'risk', dice_gamble: 'risk', smith_gamble: 'risk', rival: 'risk' };
   const eventMood = id => { eventModal.dataset.mood = EVENT_MOOD[id] || ''; };
   function openGuest(id, r) {
     eventMood('');
@@ -20164,17 +20164,17 @@
       },
       {
         id: 'blackout_neon',
-        title: L('電燈壞了', '電球切れ', 'Blown Bulb'),
-        get: [L('空釘孔裝上隨機零件', '空き穴にランダムな部品', 'Random parts fill empty slots'), L('2 個', '2個', '2 parts')],
+        title: L('摸黑裝零件', '暗がりで取り付け', 'Fitting in the Dark'),
+        get: [L('空釘孔裝上隨機零件', '空き穴にランダムな部品', 'Random parts fill empty slots'), L('3 個', '3個', '3 parts')],
         cost: [ballsL, L('−3 顆', '−3玉', '−3')],
         accept: L('搶裝', '装着', 'Install'),
-        can: () => (run.dropsLeft || 0) >= 5 && run.pegs.filter(p => p.type === 'empty').length >= 2,
+        can: () => (run.dropsLeft || 0) >= 5 && run.pegs.filter(p => p.type === 'empty').length >= 3,
         apply: () => {
           run.dropsLeft = Math.max(1, run.dropsLeft - 3);
           const empties = run.pegs.filter(p => p.type === 'empty');
           const pool = ['gold', 'split', 'mult', 'magnet', 'abacus'];
           const won = [];
-          for (let k = 0; k < 2 && empties.length > 0; k++) {
+          for (let k = 0; k < 3 && empties.length > 0; k++) {
             const idx = Math.floor(Math.random() * empties.length);
             const p = empties.splice(idx, 1)[0];
             p.type = partFor(pool[Math.floor(Math.random() * pool.length)]);
