@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- 試玩：「換你排牌」。給一個人，六張牌是兩個人的混在一起，三個位置各挑一張。要用本機伺服器開；不碰玩家存檔。
+     題目只寫「答案、混進來的人」，牌和牌義都從 daily.js 的 READINGS 拿，所以挑錯的那張本來就在說另一個人 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>換你排牌（試玩）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<base href="../" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css?v=75" />
+<style>
+  #lay { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 12px; overflow: hidden; color: #ede1c6; }
+  #lay h1 { flex: none; display: flex; justify-content: space-between; margin: 0; font: 700 20px/26px var(--serif); }
+  #lay h1 span + span { font-size: 15px; }
+  .lay-who { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border: 4px solid #ede1c6; border-radius: 2px; background: #ede1c6; color: #1b140e; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 6px 7px 0 #0b0704; }
+  .lay-who > span { flex: 1; min-height: 0; border: 1.5px solid #1b140e; overflow: hidden; }
+  .lay-who > span svg { display: block; width: 100%; height: 100%; }
+  .lay-who > .lay-eyes { flex: 0 0 38%; border-bottom: 0; }
+  .lay-who p { flex: none; margin: 0; padding: 5px 4px 2px; font: 700 18px/1.35 var(--serif); text-align: center; }
+  .lay-who p b { color: #a32c1b; }
+  .lay-who .rubber-stamp { position: absolute; left: 14px; top: 14px; right: auto; bottom: auto; padding: 4px 12px; border: 2px solid #a32c1b; background: #a32c1b; color: #ede1c6; font: 900 22px/1.3 var(--serif); }
+  .lay-spots { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; margin-top: 4px; font: 700 14.5px/22px var(--serif); text-align: center; }
+  .lay-card { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 0 0; border: 0; background: none; color: inherit; font-family: var(--serif); cursor: pointer; }
+  .lay-flip { position: relative; width: min(84%, 11.6dvh); aspect-ratio: 4 / 5; perspective: 600px; transition: translate 0.18s, opacity 0.18s; }
+  .lay-flip > span { position: absolute; inset: 0; border: 3px solid #ede1c6; border-radius: 4px; background: #1b140e; overflow: hidden; backface-visibility: hidden; transition: transform 0.4s; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 5px 6px 0 #0b0704; }
+  .lay-flip :is(img, .lay-back svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .is-rev img { rotate: 180deg; }
+  .lay-back { transform: rotateY(180deg); }
+  .is-out .lay-back { transform: none; }
+  .is-out .lay-front { transform: rotateY(-180deg); }
+  .lay-card em { min-height: 38px; margin-top: 6px; font: 600 13.5px/1.4 var(--serif); text-wrap: balance; }
+  .is-out em { visibility: hidden; }
+  #lay .pen { inset: -3px -8px; width: calc(100% + 16px); height: calc(100% + 8px); animation: none; }
+  #lay .pen.is-new { animation: penIn 0.25s ease-out both; }
+  .is-rest { opacity: 0.45; }
+  .is-on .lay-flip { translate: 0 -4px; }
+  .is-wrong em { color: #ef7a62; }
+  .lay-card:focus-visible { outline: 2px solid #ede1c6; outline-offset: 1px; }
+  #lay .ticket { flex: none; }
+  #lay .ticket:disabled { visibility: hidden; }
+  .lay-end { margin: auto 0; text-align: center; font: 700 24px/1.6 var(--serif); }
+  @media (max-height: 700px) { #lay { gap: 5px; padding-top: 6px; } .lay-who p { font-size: 16px; padding-top: 3px; } #lay .ticket { height: 46px; } }
+  @media (prefers-reduced-motion: reduce) { .lay-flip, .lay-flip > span { transition: none; } }
+</style>
+</head>
+<body>
+<div class="dossier-shell"><section id="lay"></section></div>
+<i id="readingView" hidden></i>
+<script>
+// 紀錄只放在記憶體，不碰玩家存檔
+{ const m = {}; Object.defineProperty(window, "localStorage", { value: { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } } }); }
+</script>
+<script>
+// 遊戲的程式照 index.html 的順序載入（只要牌、版畫、題庫這幾支）
+const need = /^\.\/(audio|cases[\w-]*|deck|tarot-art|woodcut|woodcut-(cups|swords|wands|pentacles|history|major)|i18n|daily)\.js/;
+// [答案, 混進來的人]。兩個人都要是主線前面解過的（用沒解過的會先洩漏主線答案），盡量挑相像的；
+// 挑的時候要念一遍：混進來的每張牌都不能比答案那張更像這個人
+const PAIRS = [
+  ["p19_drill_shell", "postage_due"],
+  ["x05_niagara_barrel", "w10_bathtub_charger"],
+  ["c04_train_chicken", "jato_rocket_car"],
+  ["s12_barrel_peek", "desert_cactus"],
+  ["p06_chimney_burglar", "cinder_block"],
+];
+const PEN = '<svg class="pen" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M58 4C22 0 3 22 4 52s22 46 50 44 44-24 42-50S70 3 40 7"/></svg>';
+let poster = "";
+// phase：pick 挑牌、miss 挑錯（達爾文問話）、done 看答案。只能排一次：每格只有兩張，讓人重排等於用刪去法過關
+let at = 0, on = [], phase = "pick", won = false, score = 0, fresh = "";
+const lay = document.getElementById("lay");
+const getSuitCards = (suit) => TAROT_DECK.filter((c) => c.suit === suit); // 遊戲裡在 game.js，這頁沒有載入那支
+const reading = (id) => READINGS.find((r) => r.people[0][0] === id);
+const art = (id) => WoodcutArt.render(id, "step1", { tall: true });
+// 每欄哪張在上面，每題固定，但看不出規律
+const topIs = (id, i) => ((([...id].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7) >>> 5) >> i) & 1);
+
+function start(i) { at = i; on = [null, null, null]; phase = "pick"; won = false; render(); }
+function render() {
+  if (at >= PAIRS.length) {
+    lay.innerHTML = `<div class="lay-end">排對 ${score}／${PAIRS.length}</div><button type="button" class="ticket" data-act="again"><span>再排一輪</span><i>→</i></button>`;
+    return;
+  }
+  const two = PAIRS[at].map(reading);
+  const miss = phase === "miss", done = phase === "done";
+  const card = (row, i) => {
+    const who = row ^ topIs(PAIRS[at][0], i); // 0＝他的牌，1＝另一個人的
+    const c = two[who].cards[i];
+    const key = `${who}${i}`;
+    const bad = miss && who === 1 && on[i] === 1;
+    const mark = done ? who === 0 : on[i] === who; // 看答案時圈的是對的三張
+    const cls = [c[4] && "is-rev", done && who && "is-out", mark && "is-on", !done && on[i] !== null && !mark && "is-rest", bad && "is-wrong"].filter(Boolean).join(" ");
+    // 第三張講的是結局，不可以先寫出來
+    const text = (done || bad) && i < 2 ? c[3] : c[2];
+    return `<button type="button" class="lay-card ${cls}" data-who="${who}" data-i="${i}" aria-pressed="${mark}" aria-label="${getSuitCards(c[0])[c[1]].name}${c[4] ? "・逆位" : ""}，${c[2]}" ${phase === "pick" ? "" : "disabled"}><span class="lay-flip"><span class="lay-back">${TarotArt.getCardBackSVG()}</span><span class="lay-front">${TarotArt.getOriginalArt(c[0], c[1])}</span>${mark ? (fresh === key ? PEN.replace('"pen"', '"pen is-new"') : PEN) : ""}</span><em>${text}</em></button>`;
+  };
+  const shown = miss ? 1 : 0;
+  lay.innerHTML = `
+    <h1><span>${miss ? "你在說他吧？" : done ? (won ? "就是他" : "是這三張") : "哪三張在說他？"}</span><span>${at + 1}／${PAIRS.length}</span></h1>
+    <div class="lay-who">${miss ? `<span class="lay-eyes">${poster}</span>` : ""}<span>${art(PAIRS[at][shown])}</span><p>${two[shown].people[0][1]}</p>${won ? '<span class="rubber-stamp cat-winner">排對了</span>' : ""}</div>
+    <div class="lay-spots">${READING_SPOTS.map((s) => `<span>${s}</span>`).join("")}${[0, 1].map((row) => [0, 1, 2].map((i) => card(row, i)).join("")).join("")}</div>
+    <button type="button" class="ticket" data-act="${done ? "next" : miss ? "answer" : "lay"}" ${on.includes(null) ? "disabled" : ""}><span>${done ? "下一位" : miss ? "看答案" : "就這三張"}</span><i>→</i></button>`;
+  WoodcutArt.settle(lay);
+}
+lay.addEventListener("click", (e) => {
+  const el = e.target.closest("button");
+  if (!el || el.disabled) return;
+  const { act, i, who } = el.dataset;
+  if (i !== undefined) { on[i] = on[i] === +who ? null : +who; fresh = `${who}${i}`; SoundFX.playCardFlip(); render(); fresh = ""; return; }
+  if (act === "lay") {
+    won = !on.includes(1);
+    phase = won ? "done" : "miss";
+    if (won) score += 1;
+    SoundFX.playStamp(won ? "winner" : "honorable");
+    return render();
+  }
+  SoundFX.playClick();
+  if (act === "answer") { phase = "done"; return render(); }
+  if (act === "again") score = 0;
+  start(act === "again" ? 0 : at + 1);
+});
+
+(async () => {
+  const doc = new DOMParser().parseFromString(await (await fetch("./index.html")).text(), "text/html");
+  const svg = doc.getElementById("darwinPoster");
+  svg.removeAttribute("id");
+  svg.setAttribute("viewBox", "112 308 372 130");
+  svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  poster = svg.outerHTML;
+  for (const s of doc.querySelectorAll("script[src]")) {
+    const src = s.getAttribute("src");
+    if (need.test(src)) await new Promise((ok, no) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = no; document.body.append(t); });
+  }
+  start(Math.max(0, Number(new URLSearchParams(location.search).get("n")) - 1));
+})();
+</script>
+</body>
+</html>
