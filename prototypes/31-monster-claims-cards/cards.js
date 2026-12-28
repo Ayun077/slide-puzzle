@@ -192,7 +192,7 @@ const ARCS = [
       right: { label: '付清復活費', fx: { g: -1, t: -1 }, after: '公會寄來錦旗「魔王城優良企業」，魔王直接撕了。', next: 'deal' }, clause: { key: 'K4', label: '照條款：復活費自理', fx: {}, after: '公會把帳單收回去，開始考慮教新手怎麼躲。', next: 'deal' } },
     deal: { mood: 'smug', text: '「提議合作：勇者打地城前，我們先通知你們；你們分一成保費給公會。」',
       left: { label: '拒絕', fx: { t: 1 }, after: '公會代表聳聳肩：「那就照舊囉。」', next: null },
-      right: { label: '合作', fx: { g: -1, c: -1, t: -2 }, after: '魔物們開始懷疑你是勇者那邊的人。', next: null } }
+      right: { label: '合作', fx: { g: -1, c: -1, t: -2 }, after: '魔物們開始懷疑你是勇者那邊的人。公會說，名單你看就好，說出去就沒有下次。', next: null } }
   } },
 
   { id: 'hero', who: 'hero', nodes: {

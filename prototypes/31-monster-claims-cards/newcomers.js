@@ -110,6 +110,19 @@ const ARCS = [
     brush: { noVerify: true, mood: 'nervous', text: '「牙醫叫我每天刷牙。可是我照不到鏡子，昨天刷了十分鐘，刷到的都是鼻子。」',
       left: { label: '請魔鏡用說的', fx: { g: -1, c: 1 }, after: '魔鏡站在旁邊報位置：「左邊，再左邊，過頭了，那是耳朵。」', next: null },
       right: { label: '改用漱口的', fx: { c: -2, t: -2 }, after: '他漱了一整晚，聲音傳遍城堡。勇者說裡面有很大的東西在喝水，不敢進去。', next: null } }
+  } },
+
+  // 安靜的故事（2026-12-28）：不罰玩家、也沒人揭穿。隔天的後果在下面 LINKS
+  { id: 'bribe', who: 'trapper', nodes: {
+    start: { noVerify: true, mood: 'nervous', text: '「收據我弄丟了……這個給你，你就當作有看到，好不好？」（他從桌底推來一個紅包。）',
+      left: { label: '紅包拿回去', stamp: 'deny', fx: {}, after: '「好啦，我回去再找找。」', next: null },
+      right: { label: '收下紅包', stamp: 'ok', fx: { g: 1 }, after: '「謝謝！收據的事，不要跟別人說喔。」', next: null } }
+  } },
+
+  { id: 'contact', who: 'mummy', nodes: {
+    start: { noVerify: true, mood: 'nervous', text: '「保單這格，要寫一個認識的人。我寫你可以嗎？我只認識你。」',
+      left: { label: '寫別人吧', stamp: 'neutral', fx: { c: -1 }, after: '他想了很久，最後那格空著。', next: null },
+      right: { label: '可以', stamp: 'ok', fx: { c: 1 }, after: '他寫得很慢，還問你名字怎麼寫。', next: null } }
   } }
 ];
 
@@ -175,6 +188,36 @@ const EVENTS = [
 
 // ---------- 牽連：昨天的決定，今天讓別人找上門 ----------
 const LINKS = [
+  // 安靜的故事。quiet：蓋章當下不預告誰會來；noCause：牌頂不寫「你之前說了什麼」；wait：隔幾天才來；tag：左上角的分類
+  // 魔王不知道紅包的事，只說「還好有你」，不要再加解釋
+  { id: 'coffee', on: ['bribe.start.R'], who: 'king', by: 'trapper', quiet: true, noCause: true, tag: '早上', mood: 'happy',
+    text: '「還好有你。」（魔王端來一杯咖啡。）',
+    left: { label: '謝謝', stamp: 'neutral', fx: {}, after: '魔王點點頭，回去看他的報表。' },
+    right: { label: '應該的', stamp: 'neutral', fx: {}, after: '魔王把杯子往你這邊推了一點。' } },
+  { id: 'nameList', on: ['guild.deal.R'], who: 'slime', by: 'guild', quiet: true, tag: '理賠申請', mood: 'happy',
+    text: '「我們要加保一天！明天要帶小孩去郊遊。」（公會送來的名單上，第一個就是牠們。）',
+    left: { label: '不賣', stamp: 'deny', fx: { c: -1 }, then: 'tripBare', after: '「一天也不行喔？好吧。」' },
+    right: { label: '賣', stamp: 'ok', fx: { g: 1 }, then: 'tripSafe', after: '「太好了，這樣我們就放心了。」' } },
+  { id: 'tripSafe', on: [], who: 'slime', by: 'slime', tag: '理賠申請', mood: 'sad',
+    text: '「我們在郊遊的路上被勇者打了。好險昨天有買，謝謝你。」',
+    left: { label: '照合約賠', stamp: 'ok', fx: { g: -1, c: 1 }, after: '牠們一隻一隻跟你說謝謝，最小的那隻說了兩次。' },
+    right: { label: '多賠一點', stamp: 'ok', fx: { g: -2, c: 2 }, after: '「這麼多？你人真好。」' } },
+  { id: 'tripBare', on: [], who: 'slime', by: 'slime', tag: '上次的事', mood: 'sad',
+    text: '「我們在郊遊的路上被勇者打了。你昨天是不是知道？」',
+    left: { label: '不知道', stamp: 'neutral', fx: {}, after: '「喔。那是我們想太多了，對不起。」' },
+    right: { label: '知道', stamp: 'neutral', fx: { c: -2 }, after: '牠們抱起最小的那隻，沒有再說話。' } },
+  { id: 'refund', on: ['cyclops.start.R'], who: 'cyclops', by: 'cyclops', tag: '上次的事', mood: 'nervous',
+    text: '「你上次多給我一枚。我數了三遍。」（他的鞋子破了一個洞。）',
+    left: { label: '收回來', stamp: 'neutral', fx: { g: 1 }, after: '「那就好，我昨天都睡不著。」他踩著破鞋走了。' },
+    right: { label: '你留著', stamp: 'ok', fx: { c: 1 }, like: ['cyclops'], after: '「真的可以嗎？」隔天他穿了新鞋，特地抬腳給你看。' } },
+  { id: 'pickup', on: ['contact.start.R'], who: 'intern', by: 'mummy', quiet: true, wait: 2, tag: '上次的事', mood: 'nervous',
+    text: '「醫院打來，說木乃伊先生腳扭到了，要有人去接他。聯絡人寫的是你。」',
+    left: { label: '下班就去', stamp: 'ok', fx: { c: 1 }, like: ['mummy'], after: '他在醫院門口等到天黑。看到你，他說：「你真的來了。」' },
+    right: { label: '現在就去', stamp: 'ok', fx: { g: -1, c: 2 }, like: ['mummy'], after: '窗口關了半小時。他看到你，說：「你真的來了。」' } },
+  { id: 'limp', on: ['contact.start.L'], who: 'mummy', by: 'mummy', wait: 2, tag: '上次的事', mood: 'sad',
+    text: '「我腳扭到了。醫院問我要打給誰，我說不用打，我自己走回來。」',
+    left: { label: '下次寫我', stamp: 'ok', fx: { c: 1 }, like: ['mummy'], after: '他馬上拿出保單，已經翻到那一格了。' },
+    right: { label: '幫你叫車', stamp: 'ok', fx: { g: -1, c: 1 }, like: ['mummy'], after: '他在車上跟你揮手，揮到轉彎才停。' } },
   { id: 'betterStatue', on: ['medusa.garden.R'], who: 'gargoyle', by: 'medusa', mood: 'angry',
     text: '「城門口多了七座石像，每一座都比我有表情。我在屋頂站了五百年，沒有人跟我合照過。」',
     left: { label: '你也做個表情', fx: { c: 1, t: 1 }, like: ['gargoyle'], after: '石像鬼練了一晚。勇者說牠看起來像肚子痛，都靠過來關心。' },
