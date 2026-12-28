@@ -14,6 +14,10 @@
   .say { position: absolute; left: 0; right: 0; bottom: 3%; text-align: center; pointer-events: none; }
   .say span { display: inline-block; max-width: 88%; padding: 9px 18px 11px; font-size: 21px; font-weight: 900; line-height: 1.35; color: #eae3d0; background: #29211f; border-radius: 10px; text-wrap: balance; }
   .say span:empty { display: none; }
+  .say.talk { bottom: 2.5%; }
+  .say.talk span { width: 94%; max-width: 94%; min-height: 112px; padding: 14px 16px 16px; font-size: 19px; text-align: left; text-wrap: wrap; }
+  .say b { display: block; margin-bottom: 6px; font-size: 17px; color: #f6c453; }
+  #play.again { left: auto; right: 14px; top: 14px; min-width: 0; min-height: 44px; padding: 0 16px; transform: none; font-size: 17px; border-width: 3px; }
   button { font: 900 17px/1 "Shippori Mincho B1", "Noto Serif TC", serif; border: 0; cursor: pointer; }
   button:focus-visible { outline: 3px solid #f6c453; outline-offset: 2px; }
   #skip { position: absolute; top: 14px; right: 14px; min-height: 44px; padding: 0 16px; color: #eae3d0; background: #29211f; border-radius: 10px; }
@@ -30,17 +34,17 @@
 <script src="prologue-film/film.js"></script>
 <script>
 (async () => {
-  const F = window.PROLOGUE, cv = document.querySelector('canvas'), cx = cv.getContext('2d'), film = document.querySelector('.film'), say = document.querySelector('.say span'), play = document.getElementById('play'), skip = document.getElementById('skip'), cuts = document.querySelector('.cuts');
+  const F = window.PROLOGUE, cv = document.querySelector('canvas'), cx = cv.getContext('2d'), film = document.querySelector('.film'), box = document.querySelector('.say'), say = document.querySelector('.say span'), play = document.getElementById('play'), skip = document.getElementById('skip'), cuts = document.querySelector('.cuts');
   let t0 = 0, on = false, stop = F.TOTAL, last = -1, ac = null, k = 1;
   const paint = t => {
     cx.setTransform(1, 0, 0, 1, 0, 0); const s = Math.max(cv.width / F.W, cv.height / F.H); cx.setTransform(s, 0, 0, s, (cv.width - F.W * s) / 2, (cv.height - F.H * s) / 2);
     const i = F.draw(cx, t), u = t - F.SHOTS[i].from; let line = '';
-    for (let j = i; j >= 0; j--) { if (j === i && u < (F.SHOTS[j].delay || 0)) { if (F.SHOTS[j].delay) break; } line = F.SHOTS[j].say; break; }
-    if (say.textContent !== line) say.textContent = line;
+    const S = F.SHOTS[i]; line = u < (S.delay || 0) ? '' : S.who ? S.say.slice(0, Math.ceil((u - S.delay) * 26)) : S.say; // 有人說話就一個字一個字出來
+    if (say.dataset.line !== line) { say.dataset.line = line; box.classList.toggle('talk', !!S.who); say.textContent = line; if (S.who && line) { const n = document.createElement('b'); n.textContent = S.who; say.prepend(n); } }
     [...cuts.children].forEach((b, j) => { const v = String(j === i); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); });
   };
   const size = () => { const r = film.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); if (!on) paint(Math.min(F.TOTAL - 0.01, Math.max(0, last))); };
-  const end = () => { on = false; skip.classList.add('hide'); play.textContent = '再播一次'; play.classList.remove('hide'); };
+  const end = () => { on = false; skip.classList.add('hide'); play.textContent = '再播一次'; play.classList.add('again'); play.classList.remove('hide'); };
   const step = () => {
     if (!on) return; const t = (performance.now() - t0) / 1000;
     F.SHOTS.forEach(s => s.hit.forEach(([a, name, vol, rate]) => { const w = s.from + a; if (w > last && w <= t && w < stop) F.hit(ac, name, vol, rate); }));
