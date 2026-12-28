@@ -374,7 +374,7 @@
   const tabClientsBtn = document.getElementById('tabClientsBtn');
   const clientBook = document.getElementById('clientBook');
 
-  const MAGATAMA_SVG = '<svg class="magatama-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M14.5 2.6c4.9 0 8.1 3.2 8.1 6.8 0 3.1-2.1 5.4-4.7 6.3-1.9.6-3.1 1.6-3.1 3 0 1.4 1.1 2.2 2.9 2.4 1.3.1 2 .8 1.5 1.8-.8 1.4-2.8 2.4-5.4 2.4-5.3 0-9.1-4.3-9.1-10.3C4.7 8.1 8.8 2.6 14.5 2.6Z" fill="#38b29b" stroke="#e9c46a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14.2" cy="9.2" r="2.2" fill="#0d1322" stroke="#e9c46a" stroke-width="1.05"/><path d="M8.3 11.4c.5-3.4 2.4-5.7 5.2-6.6" fill="none" stroke="#ebfff8" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/></svg>';
+  const MAGATAMA_SVG = '<svg class="magatama-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M14.5 2.6c4.9 0 8.1 3.2 8.1 6.8 0 3.1-2.1 5.4-4.7 6.3-1.9.6-3.1 1.6-3.1 3 0 1.4 1.1 2.2 2.9 2.4 1.3.1 2 .8 1.5 1.8-.8 1.4-2.8 2.4-5.4 2.4-5.3 0-9.1-4.3-9.1-10.3C4.7 8.1 8.8 2.6 14.5 2.6Z" fill="#4cc2a8"/><path d="M4.7 15C4.7 21 8.5 25.3 13.8 25.3c2.6 0 4.6-1 5.4-2.4.5-1-.2-1.7-1.5-1.8C12.5 23 8 20.5 6.2 9.2 5.2 10.9 4.7 12.9 4.7 15Z" fill="#2a8273"/><circle cx="14.4" cy="9.2" r="2.5" fill="#1a3d3e"/></svg>';
   function magatamaHtml(val, extraClass = '') {
     return `<span class="magatama-val${extraClass ? ' ' + extraClass : ''}">${MAGATAMA_SVG}<span>${val}</span></span>`;
   }
@@ -6680,7 +6680,7 @@
         const id = `${spot}_${snack.id}_${i}`;
         const has = owned.includes(id);
         return `<button type="button" class="cat-diary-cell${id === pick ? ' is-on' : ''}" data-note="${id}" aria-label="${tr(CAT_PATROL_LABEL[spot])}">${has
-          ? `<img class="is-pic" src="assets/ink/patrol_${spot}.webp" alt="" />`
+          ? `<img class="is-pic" src="assets/ink/patrol_${spot}.webp?v=2" alt="" />`
           : `<img src="assets/sumi_icons/${snack.id}.png" alt="" />`}</button>`;
       })).join('');
       return `<div class="cat-diary-row"><span>${tr(CAT_PATROL_LABEL[spot])}</span>${cells}</div>`;
@@ -6793,7 +6793,7 @@
       pendingCatGiftBonus = 12 + Math.floor(Math.random() * 9);
       if (catGiftOverlay && catGiftBody && catGiftReward) {
         if (catGiftPlace) catGiftPlace.textContent = window.KekkaiI18n ? window.KekkaiI18n.tr(CAT_PATROL_LABEL[spot] || '屋簷') : (CAT_PATROL_LABEL[spot] || '屋簷');
-        if (catGiftArt) catGiftArt.src = `assets/ink/patrol_${spot}.webp`;
+        if (catGiftArt) catGiftArt.src = `assets/ink/patrol_${spot}.webp?v=2`;
         catGiftBody.textContent = window.KekkaiI18n ? window.KekkaiI18n.tr(notes[idx]) : notes[idx];
         catGiftReward.innerHTML = `<span>${MAGATAMA_SVG}<b>+${pendingCatGiftBonus}</b></span><span><img src="assets/sumi_sprites/head_peek.webp" alt="" /><b>+1</b></span>`;
         catGiftOverlay.classList.add('open');

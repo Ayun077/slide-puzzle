@@ -1,10 +1,10 @@
 /* 繪馬回饋單：外框跟設定同一套明亮線稿，答案是木牌，填空是一塊掛著的繪馬 */
 .fb-kk { position: fixed; inset: 0; z-index: 60; display: flex; padding: 8px; overflow-y: auto; overscroll-behavior: contain; background: rgba(5, 8, 15, 0.82); }
 .fb-kk .fb-card { --inkk: #17100d; --hand: var(--wenkai), var(--font-serif); position: relative; width: 100%; max-width: 350px; height: auto; margin: auto; outline: 0; font-family: var(--hand); color: var(--inkk); border: 13px solid transparent; border-image: url(assets/home/frame.webp) 30 / 13px stretch; border-radius: 0; background: #976a40 url(assets/home/wall_lt.webp) 50% 0 / cover padding-box; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); }
-.fb-kk .modal-header { display: flex; align-items: center; justify-content: space-between; border: 0; border-radius: 0; background: #8c5f37 url(assets/home/plank_lt.webp) 50% 50% / 100% 100%; }
+.fb-kk .modal-header { display: flex; align-items: center; justify-content: space-between; border: 0; border-radius: 0; background: none; }
 .fb-kk .modal-header::after { display: none; }
 .fb-kk .modal-header h2 { font-family: var(--hand); font-size: 21px; font-weight: 700; color: #faf1d8; text-shadow: none; }
-.fb-kk .seal-close { border: 5px solid transparent !important; border-image: url(assets/home/shade.webp) 20 / 5px stretch !important; border-radius: 0 !important; background: #c83c32 border-box !important; box-shadow: none !important; transform: rotate(3deg); }
+.fb-kk .modal-header .seal-close[class] { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; transform: none; color: #fff3df; font-size: 21px; }
 .fb-kk .fb-main { position: relative; padding: 12px 12px 4px; }
 .fb-kk .fb-pips { position: absolute; right: 14px; top: 12px; display: flex; gap: 6px; }
 .fb-kk .fb-pips i { width: 11px; height: 15px; border: 2px solid transparent; background: #faf1d8; }
@@ -38,7 +38,7 @@
 .fb-kk .fb-note { margin: 12px 4px 4px; font-size: 14px; line-height: 1.45; color: #fff3d6; text-align: center; }
 .fb-kk .fb-foot { display: flex; gap: 8px; min-height: 58px; padding: 4px 12px 12px; }
 .fb-kk .fb-btn { flex: 1; min-height: 46px; font: 700 17px/1.2 var(--hand); color: #fff6e2; border: 5px solid transparent; border-image: url(assets/home/shade.webp) 20 / 5px stretch; background: #c83c32 border-box; cursor: pointer; }
-.fb-kk .fb-btn.ghost { flex: 0 1 110px; color: var(--inkk); background: #faf1d8 border-box; }
+.fb-kk .fb-btn.ghost { flex: 0 1 110px; }
 .fb-kk .fb-btn:disabled { opacity: 0.6; }
 .fb-kk.is-sending .fb-fill { transform-origin: 50% -30px; animation: fbSwing 0.7s ease-out; }
 @keyframes fbSwing { 25% { transform: rotate(5deg); } 55% { transform: rotate(-3.5deg); } 80% { transform: rotate(1.5deg); } }

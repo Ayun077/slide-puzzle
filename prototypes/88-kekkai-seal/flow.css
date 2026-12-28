@@ -178,6 +178,8 @@
 #shrineOverlay .shop-badge.use { border-image: none !important; background: none !important; box-shadow: none !important; color: #ff9a86 !important; }
 .app-shell .cast-btn { color: #c83c32; }
 .home-rank-popover .rank-snack { border-color: transparent !important; border-image: none !important; background: none !important; }
+.home-rank-popover .rank-snack.is-owned { color: #a52a22; }
+.home-rank-popover .rank-snack.is-owned em { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 .home-rank-popover .rank-diary-btn { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; }
 #levelsOverlay .story-arch-card.locked { background-color: var(--pap); background-image: url(assets/ink/paper.webp); }
 #levelsOverlay .story-arch-card.locked > * { opacity: 0.55; }
@@ -187,3 +189,18 @@
 /* the home screen sleeps while a story covers it */
 body:has(#storyOverlay.open) .home-screen { visibility: hidden; content-visibility: hidden; }
 body:has(#storyOverlay.open) .home-screen * { animation-play-state: paused !important; }
+
+/* restyle leftovers: item bag, rule strip, claim button, night sheets */
+.item-pop .ip-row { margin: 0; padding: 6px 2px; border: 0 !important; border-image: none !important; background: none; box-shadow: none !important; }
+.item-pop .ip-row + .ip-row { border-top: 1px dashed rgba(40, 22, 18, 0.4) !important; }
+.app-shell .yokai-rule-diagram, .yokai-appear-rule .yokai-rule-diagram { border: 0; border-radius: 0; background: none; }
+.app-shell .yokai-rule-state.ok, .app-shell .yokai-rule-state.pending, .app-shell .rule-counter { padding: 0; border: 0; background: none; }
+.app-shell .yokai-rule-state.ok { color: #a52a22; }
+.claim-btn { border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
+.nt-sheet .modal-card { border: 13px solid transparent; border-image: url(assets/home/frame.webp) 30 / 13px stretch; background: #976a40 url(assets/home/wall_lt.webp) 50% 0 / cover padding-box; }
+.nt-sheet .nr-foot { border: 0; background: none; }
+.fb-kk .fb-btn.ghost { color: var(--cream) !important; }
+#shrineOverlay .rec-deck .shop-badge, #shrineOverlay .rec-deck .shop-badge.use, #shrineOverlay .rec-deck .shop-badge * { color: #a52a22 !important; }
+.nt-how { gap: 0; }
+.nt-how-row { border: 0; }
+.nt-how-row + .nt-how-row { border-top: 1px dashed rgba(40, 22, 18, 0.4); }
