@@ -6345,7 +6345,7 @@
     if (!homeScreen || homeScreen.classList.contains('hidden')) return;
     homeIdleTimer = setTimeout(() => {
       if (homeScreen.classList.contains('hidden') || document.querySelector('.overlay.open')) return;
-      if (homeCaseCat && homeCaseCat.matches('.is-beckon, .is-rubbing, .is-petted, .is-gazing')) { resetHomeIdleTimer(); return; } // 正在提醒或被摸，不打瞌睡
+      if (homeCaseCat && homeCaseCat.matches('.coach-call, .is-beckon, .is-rubbing, .is-petted, .is-gazing')) { resetHomeIdleTimer(); return; } // 正在提醒或被摸，不打瞌睡
       isCatDozing = true;
       if (homeCaseCat) homeCaseCat.classList.add('is-dozing');
     }, 90000); // 一分半沒人理才打瞌睡
@@ -7156,7 +7156,7 @@
     const on = homeCoachActive();
     homeCoach.classList.toggle('hidden', !on);
     homeScreen.classList.toggle('has-home-coach', on);
-    homeCaseCat.classList.toggle('coach-glow', on && homeCoachStep === 0);
+    homeCaseCat.classList.toggle('coach-call', on && homeCoachStep === 0);
     homeRankTitle.classList.toggle('coach-glow', on && homeCoachStep === 1);
     if (on) homeCoachMsg.textContent = homeCoachStep === 0
       ? '點我一下看看。摸頭、戳肚子、碰尾巴，反應都不一樣。'
@@ -7171,7 +7171,7 @@
   /** 摸到墨丸了：讓牠先反應完，再講下一句 */
   function homeCoachPetted() {
     homeCoachStep = 1;
-    homeCaseCat.classList.remove('coach-glow');
+    homeCaseCat.classList.remove('coach-call');
     // 教學和墨丸的反應是同一隻貓在說話，一次只出現一個泡泡
     homeCoach.classList.add('hidden');
     homeScreen.classList.remove('has-home-coach');
@@ -9912,7 +9912,8 @@
     function pickNextAction(now) {
       const habit = CAT_DAY[getCatCircadian()];
       const m = getMetrics();
-      if (m.maxX < 24) {
+      // 教學請玩家點牠的時候，坐好招手，不去閒晃或睡覺
+      if (m.maxX < 24 || homeCaseCat.classList.contains('coach-call')) {
         state = 'idle';
         setPose('idle');
         stateEndAt = now + 2200;
@@ -10798,7 +10799,7 @@
         } else if (state === 'stretch' || state === 'sleep') {
           setPose(state);
           tilt = 0;
-          if (now >= stateEndAt || (state === 'sleep' && napOnFurn && furnDrag.active)) {
+          if (now >= stateEndAt || homeCaseCat.classList.contains('coach-call') || (state === 'sleep' && napOnFurn && furnDrag.active)) {
             if (state === 'sleep') {
               state = 'wake';
               setPose('crouch');

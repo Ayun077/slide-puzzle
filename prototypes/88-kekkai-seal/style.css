@@ -8381,12 +8381,7 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-l
 .home-coach-head b { padding: 0 7px; border: 2px solid var(--inkk); background: #d9a53c; font-family: var(--hand); font-size: 13px; }
 .home-coach-head button { margin: -6px -8px -4px 0; padding: 10px 10px; border: 0; background: none; color: #55432f; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 .has-home-coach .home-cat-bubble { background: #121826; }
-.home-cat.coach-glow { animation: coachCatGlow 1.2s ease-in-out infinite; }
 
-@keyframes coachCatGlow {
-  0%, 100% { filter: drop-shadow(0 0 2px #ffd875); }
-  50% { filter: drop-shadow(0 0 5px #ffd875) drop-shadow(0 0 10px #ffd875); }
-}
 @keyframes coachPillGlow {
   0%, 100% { box-shadow: 0 0 0 2px #ffd875; }
   50% { box-shadow: 0 0 0 3px #ffd875, 0 0 16px 4px rgba(255, 216, 117, 0.8); }
@@ -9905,8 +9900,8 @@ html[data-lang="en"] #homeModeRow .daily-btn { height: 96px; }
   0%, 100% { transform: translateX(-3px) rotate(-4deg); }
   50% { transform: translateX(3px) rotate(4deg); }
 }
-.home-cat.is-beckon .sumi-tails-wrap { animation-duration: 0.62s; }
-.home-cat.is-beckon .sumimaru-rig { transform-origin: 50% 100%; animation: sumiBeckon 1.3s ease-in-out infinite; }
+.home-cat.is-beckon .sumi-tails-wrap, .home-cat.coach-call .sumi-tails-wrap { animation-duration: 0.62s; }
+.home-cat.is-beckon .sumimaru-rig, .home-cat.coach-call:not(.is-moving) .sumimaru-rig { transform-origin: 50% 100%; animation: sumiBeckon 1.3s ease-in-out infinite; }
 @keyframes sumiBeckon {
   0%, 100% { transform: translateY(0); }
   40% { transform: translateY(-5px); }
@@ -9925,7 +9920,7 @@ html[data-lang="en"] #homeModeRow .daily-btn { height: 96px; }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-cat.is-rubbing .sumimaru-rig, .home-cat.is-beckon .sumimaru-rig,
+  .home-cat.is-rubbing .sumimaru-rig, .home-cat.is-beckon .sumimaru-rig, .home-cat.coach-call .sumimaru-rig,
   .shelf-tabbar .home-tab.cat-point .home-tab-ic { animation: none; }
 }
 
