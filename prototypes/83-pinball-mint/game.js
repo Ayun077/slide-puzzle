@@ -20044,12 +20044,12 @@
       {
         id: 'spare_part_loan',
         title: L('隔壁店來借零件', '隣の店が部品を借りに', 'The Neighbor Needs a Part'),
-        get: [L('租金，現金', '貸し賃、所持金', 'Rent, cash'), `+$${Math.round(currentWaveBill() * 0.1).toLocaleString()}`],
+        get: [L('租金，現金', '貸し賃、所持金', 'Rent, cash'), `+$${Math.round(currentWaveBill() * 0.05).toLocaleString()}`],
         cost: [L('盤上 ★2 以上的零件（隨機 1 個）', '盤面の★2以上の部品1個（ランダム）', '1 random part at ★2+'), L('−1 星', '★−1', '★ −1')],
         accept: L('借他', '貸す', 'Lend it'),
         can: () => run.pegs.some(p => modPeg(p) && (p.level || 1) >= 2),
         apply: () => {
-          addRunCash(Math.round(currentWaveBill() * 0.1), BILL_CASH);
+          addRunCash(Math.round(currentWaveBill() * 0.05), BILL_CASH);
           const p = anyOf(run.pegs.filter(q => modPeg(q) && (q.level || 1) >= 2)), was = p.level;
           setStar(p, was - 1);
           return { label: partNames([p.type]), big: `★${was} → ★${was - 1}` };
