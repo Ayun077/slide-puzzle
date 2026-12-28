@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./comic.css?v=36" />
   <link rel="stylesheet" href="./decor.css?v=6" />
   <link rel="stylesheet" href="./play.css?v=7" />
+  <link rel="stylesheet" href="./office.css?v=1" />
   <link rel="stylesheet" href="./feedback.css?v=3" />
 </head>
 <body>
@@ -322,22 +323,8 @@
     </div>
   </div>
 
-  <!-- 人事檔案室：保戶檔案櫃、判例集、合訂本、履歷、魔王來函、辦公桌布置 -->
-  <div id="officeModal" class="modal paper-modal hidden">
-    <div class="paper-wrap">
-      <article class="newspaper office-paper">
-        <header class="np-mast">
-          <div class="np-meta"><span>魔王城總務處</span><span id="ofRank">新進理賠員</span><span>閒人勿入</span></div>
-          <div class="np-title office-title">人事檔案室</div>
-          <div class="np-band"><span>魔物保險公司</span><span id="ofCash" class="of-cash">0</span></div>
-        </header>
-        <div id="mailRow" class="mail-row"></div>
-        <div id="ofTabs" class="of-tabs" role="tablist"></div>
-        <div id="ofBody" class="of-body"></div>
-        <div class="np-foot"><span class="muted" id="ofFoot"></span><button id="ofClose" class="btn" type="button">回到海報</button></div>
-      </article>
-    </div>
-  </div>
+  <!-- 人事檔案室：漫畫頁，內容由 game.js 的 renderOffice() 畫 -->
+  <div id="officeModal" class="modal hidden"><div id="ofRoom" class="or"></div></div>
 
   <!-- 辦公桌小物配給單（開局＋週五結算） -->
   <div id="relicModal" class="modal paper-modal hidden">
@@ -431,6 +418,7 @@
   <script src="./decor.js?v=1"></script>
   <script src="./office.js?v=9"></script>
   <script src="./comics.js?v=7"></script>
+  <script src="./office-art.js?v=1"></script>
   <script src="./story.js?v=4"></script>
   <script src="./links.js?v=3"></script>
   <script src="./friends.js?v=2"></script>
@@ -440,7 +428,7 @@
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 59, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 60, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved
@@ -450,7 +438,7 @@
     if (lang !== 'zh-Hant') document.write('<script src="./i18n/' + lang + '.js?v=' + V + '"><\/script>');
   })();
   </script>
-  <script src="./game.js?v=119"></script>
+  <script src="./game.js?v=120"></script>
   <script src="./sides.js?v=1"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=3"></script>
