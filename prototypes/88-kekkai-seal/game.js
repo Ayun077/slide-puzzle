@@ -6870,27 +6870,27 @@
     {
       ch: 0, minClears: 1, id: 'firstrope', label: '初案紅繩結',
       line: '「這是我們第一單結案留下的紅繩結，本貓幫你收得好好的喔。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v6" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M16 10c-6-6-12-2-9 3 2 4 7 2 9-1 2 3 7 5 9 1 3-5-3-9-9-3z" fill="#c0392b" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="12" r="3" fill="#e0574a" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 15c-2 6-5 10-7 17M18 15c2 6 5 10 7 17" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round"/><path d="M14 15c-2 6-5 10-7 17M18 15c2 6 5 10 7 17" fill="none" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.8"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v6" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M16 10c-6-6-12-2-9 3 2 4 7 2 9-1 2 3 7 5 9 1 3-5-3-9-9-3z" fill="#c0392b"/><circle cx="16" cy="12" r="3.4" fill="#8f2a20"/><path d="M14 15c-2 6-5 10-7 17M18 15c2 6 5 10 7 17" fill="none" stroke="#c0392b" stroke-width="3.4" stroke-linecap="round"/></svg>'
     },
     {
       ch: 1, id: 'ticket', label: '末班車舊車票',
       line: '「末班車的車票。那晚月台冷得要命……別弄丟。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 8h22v24H5z" fill="#efe3c2" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-4 16 20)"/><g transform="rotate(-4 16 20)"><path d="M5 13h22" stroke="#b3262b" stroke-width="2.4"/><circle cx="16" cy="10.5" r="1.3" fill="#17100d"/><path d="M9 18h14M9 22h10M9 26h12" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4" fill="none"/><circle cx="22" cy="27" r="2.2" fill="none" stroke="#b3262b" stroke-width="1.4"/></g></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v5" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 8h22v24H5z" fill="#efe3c2" transform="rotate(-4 16 20)"/><g transform="rotate(-4 16 20)"><path d="M5 13h22" stroke="#b3262b" stroke-width="2.4"/><circle cx="16" cy="10.5" r="1.3" fill="#4a3230"/><path d="M9 18h14M9 22h10M9 26h12" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4" fill="none"/><circle cx="22" cy="27" r="2.2" fill="none" stroke="#b3262b" stroke-width="1.4"/></g></svg>'
     },
     {
       ch: 2, id: 'omamori', label: '小鈴的晴天御守',
       line: '「小鈴送的晴天御守！自從掛上這個，事務所屋頂都沒再漏水了。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 2c-3 2-3 5 0 6 3-1 3-4 0-6z" fill="#e0b84a" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 8h12l3 5v20H7V13z" fill="#c0392b" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 8l6 4 6-4" fill="none" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M12.5 16h7v12h-7z" fill="#f4ecd6" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M16 18.5v7M14 21h4" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2c-3 2-3 5 0 6 3-1 3-4 0-6z" fill="#e0b84a"/><path d="M10 8h12l3 5v20H7V13z" fill="#c0392b"/><path d="M10 8h12l-6 5z" fill="#8f2a20"/><path d="M12.5 16h7v12h-7z" fill="#f4ecd6"/><path d="M16 18.5v7M14 21h4" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/></svg>'
     },
     {
       ch: 3, id: 'foxmask', label: '稻荷小狐面',
       line: '「稻荷巷帶回來的小狐面。半夜盯著它看久了，總覺得它在偷笑。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 5l6 6h10l6-6v12c0 8-5 14-11 17C10 31 5 25 5 17z" fill="#f6f0e2" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 8l3 3M25 8l-3 3" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/><path d="M9.5 17c2-2 4-2 5 0M22.5 17c-2-2-4-2-5 0" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10 18l3 .5M22 18l-3 .5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" fill="none"/><path d="M14.5 27h3l-1.5 2z" fill="#17100d"/><path d="M16 11v4" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 5l6 6h10l6-6v12c0 8-5 14-11 17C10 31 5 25 5 17z" fill="#f6f0e2"/><path d="M7 8l3 3M25 8l-3 3" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/><path d="M9.5 17c2-2 4-2 5 0M22.5 17c-2-2-4-2-5 0" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10 18l3 .5M22 18l-3 .5" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" fill="none"/><path d="M14.5 27h3l-1.5 2z" fill="#4a3230"/><path d="M16 11v4" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/></svg>'
     },
     {
       ch: 4, id: 'bookseal', label: '百鬼錄解封印',
       line: '「《百鬼錄》的古封印解開以後，書頁偶爾還會自己發出微光呢。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M6 7h18l2 2v25H8l-2-2z" fill="#2e3f62" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 7v26" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/><path d="M13 11h9v18h-9z" fill="#f2e6c4" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M15 15h5M15 19h5M15 23h3" stroke="#b3262b" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="26" r="1.8" fill="#b3262b"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M6 7h18l2 2v25H8l-2-2z" fill="#2e3f62"/><path d="M9 7v26" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/><path d="M13 11h9v18h-9z" fill="#f2e6c4"/><path d="M15 15h5M15 19h5M15 23h3" stroke="#b3262b" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="26" r="1.8" fill="#b3262b"/></svg>'
     }
   ];
 
@@ -9040,7 +9040,7 @@
     b.className = `zk-book${got === 0 ? ' dim' : ''}${list.length && got === list.length ? ' full' : ''}`;
     b.setAttribute('aria-label', v.title);
     const art = document.createElement('img');
-    art.src = `assets/ink/book${i % 10}.webp`;
+    art.src = `assets/home/book${i % 10}.webp`;
     art.alt = '';
     const nm = document.createElement('span');
     nm.className = 'zk-book-name';
@@ -9339,19 +9339,22 @@
       card.className = `cb-card${open ? '' : ' locked'}`;
       const notes = open ? cl.notes.filter((nt) => levelCleared(nt.need)) : [];
       card.innerHTML = `
-        <div class="cb-top">
+        <button type="button" class="cb-top" aria-expanded="false"${open ? '' : ' disabled'}>
           <span class="cb-mark">${open ? cl.mark : '？'}</span>
           <span class="cb-id">
             <b>${open ? cl.name : '？？？'}</b>
             <small>${open ? cl.role : `卷${cl.vol}・第 ${cl.first} 話的委託人`}</small>
           </span>
-          <span class="cb-first">第 ${cl.first} 話</span>
-        </div>
-        <div class="cb-intro">${open ? cl.intro : '這件委託還沒結案，名簿上還是空白的。'}</div>
+          ${open && !meta.clients.includes(cl.id) ? '<span class="cb-new" aria-hidden="true"></span>' : ''}
+        </button>
+        ${open ? '<div class="cb-body">' : ''}
+        ${open ? `<div class="cb-intro">${cl.intro}</div>` : ''}
         ${notes.map((nt) => `<div class="cb-note"><span class="cb-when">${nt.when}</span>${nt.text}</div>`).join('')}
         ${open && notes.length < cl.notes.length
           ? `<div class="cb-more">還有 ${cl.notes.length - notes.length} 則消息沒寄到——繼續往下接案吧。</div>`
-          : ''}`;
+          : ''}
+        ${open ? '</div>' : ''}`;
+      if (open) card.querySelector('.cb-top').addEventListener('click', () => toggleFold(clientBook, card));
       if (open && !meta.clients.includes(cl.id)) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -9365,8 +9368,9 @@
           Audio.playHint();
           updateHomeUI();
           renderClientBook();
+          toggleFold(clientBook, clientBook.querySelectorAll('.cb-card')[CLIENTS.indexOf(cl)]);
         });
-        card.appendChild(btn);
+        card.querySelector('.cb-body').appendChild(btn);
       }
       clientBook.appendChild(card);
     });
@@ -9394,6 +9398,18 @@
   tabLevelsBtn.addEventListener('click', () => switchZukanTab('levels'));
   if (tabStoryBtn) tabStoryBtn.addEventListener('click', () => switchZukanTab('story'));
   if (tabClientsBtn) tabClientsBtn.addEventListener('click', () => switchZukanTab('clients'));
+
+  function toggleFold(list, item) {
+    const open = !item.classList.contains('is-open');
+    list.querySelectorAll('.is-open').forEach((el) => {
+      el.classList.remove('is-open');
+      el.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
+    });
+    if (!open) return;
+    item.classList.add('is-open');
+    item.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
+    item.scrollIntoView({ block: 'nearest' });
+  }
 
   function renderLevelList() {
     renderZukanClaim();
@@ -9439,27 +9455,25 @@
       const cleared = clearedSet.has(lvl.id);
       const unlocked = isLevelUnlocked(idx);
       const yInfo = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      const btn = document.createElement('div');
       btn.className = `level-item${idx === currentLevelIdx ? ' current' : ''}${unlocked ? '' : ' locked'}`;
-      btn.disabled = !unlocked;
-      const y2Info = lvl.yokai2 ? YOKAI_BY_ID[lvl.yokai2.id] : null;
-      const yLabel = yInfo ? (y2Info ? `${yInfo.name}＆${y2Info.name}` : yInfo.name) : '未封印';
-      const tag = cleared ? '已淨化' : (unlocked ? yLabel : '未開放');
       const title = unlocked ? lvl.title : '？？？';
-      const loreText = cleared ? lvl.lore : (unlocked ? '完成此話以解鎖怪談檔案。' : '先結案前一件委託。');
+      const loreText = cleared ? lvl.lore : '完成此話以解鎖怪談檔案。';
       btn.innerHTML = `
-        <div class="level-item-top">
-          <span>第${idx + 1}話・${title}（${lvl.rows}×${lvl.cols}）</span>
-          <span class="cleared-tag">${tag}${cleared && meta.flawless.includes(lvl.id) ? '<i class="zk-gold-mark" title="一次封好">封</i>' : ''}</span>
-        </div>
-        <div class="level-item-lore">${loreText}</div>
+        <button type="button" class="li-row" aria-expanded="false"${unlocked ? '' : ' disabled'}>
+          <span class="li-pic">${unlocked && yInfo && yInfo.img ? `<img src="${yInfo.img}" alt="" loading="lazy" />` : ''}</span>
+          <span class="li-name"><small>第${idx + 1}話</small><b>${title}</b></span>
+          ${cleared ? `<i class="li-seal${meta.flawless.includes(lvl.id) ? ' gold' : ''}">封</i>` : ''}
+        </button>
+        ${unlocked ? `<div class="li-body"><p>${loreText}</p><button type="button" class="li-go">${cleared ? '重玩' : '接取'}</button></div>` : ''}
       `;
-      btn.addEventListener('click', () => {
-        if (!unlocked) return;
-        levelsOverlay.classList.remove('open');
-        enterStoryLevel(idx);
-      });
+      if (unlocked) {
+        btn.querySelector('.li-row').addEventListener('click', () => toggleFold(levelList, btn));
+        btn.querySelector('.li-go').addEventListener('click', () => {
+          levelsOverlay.classList.remove('open');
+          enterStoryLevel(idx);
+        });
+      }
       levelList.appendChild(btn);
     });
   }

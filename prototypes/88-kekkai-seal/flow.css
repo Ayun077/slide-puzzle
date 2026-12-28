@@ -1,0 +1,129 @@
+/* less boxes: one frame per screen, one solid button per screen */
+:root { --cream: #f6ecd4; --stroke: #d8483a; }
+
+/* titles and close */
+.overlay .modal-card > .modal-header { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+.overlay .modal-header .seal-close { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; transform: none !important; color: var(--cream) !important; font-size: 21px !important; }
+
+/* tabs: a brush stroke under the chosen one */
+.overlay .washi-tab { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; color: rgba(246, 236, 212, 0.62) !important; }
+.overlay .washi-tab.active { color: #fff6e2 !important; background: linear-gradient(var(--stroke), var(--stroke)) 50% 100% / 62% 4px no-repeat !important; }
+
+/* shop */
+#shrineOverlay .shop-magatama { border: 0 !important; border-image: none !important; background: none !important; }
+#shrineOverlay .shop-good, #shrineOverlay .shop-item, #shrineOverlay .license-card, #shrineOverlay .pack-tile, #shrineOverlay .decor-gramo, #shrineOverlay .cat-tile,
+#shrineOverlay .shop-preview, #shrineOverlay .shop-cat-preview, #shrineOverlay .shop-item-ic, #shrineOverlay .look-info { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+#shrineOverlay .shop-good-name, #shrineOverlay .shop-item-name, #shrineOverlay .license-name, #shrineOverlay .decor-gramo, #shrineOverlay .decor-gramo *, #shrineOverlay .look-info, #shrineOverlay .look-info *, #shrineOverlay .pack-tile .magatama-val.pack { color: var(--cream) !important; }
+#shrineOverlay .shop-good-desc, #shrineOverlay .shop-item-desc, #shrineOverlay .shop-item-sub, #shrineOverlay .license-sub, #shrineOverlay .license-perks, #shrineOverlay .license-perks li, #shrineOverlay .license-card .license-note { color: #c3c4d6 !important; }
+#shrineOverlay .shop-item { border-bottom: 1px solid rgba(246, 236, 212, 0.16) !important; }
+#shrineOverlay .shop-sec { border: 0 !important; border-image: none !important; background: none !important; padding: 0 2px !important; color: #f3cf86 !important; transform: none !important; }
+#shrineOverlay .shop-list .shop-badge, #shrineOverlay .shop-good .shop-badge, #shrineOverlay .shop-item .shop-badge, #shrineOverlay .cat-tile-tag, #shrineOverlay .pack-price { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; color: #f3cf86 !important; }
+#shrineOverlay .shop-good .shop-badge.use, #shrineOverlay .shop-item .shop-badge.use { color: #ff9a86 !important; }
+#shrineOverlay .shop-good.is-active, #shrineOverlay .cat-tile.is-on { background: linear-gradient(var(--stroke), var(--stroke)) 50% 100% / 46% 4px no-repeat !important; }
+#shrineOverlay .cat-tile.is-sel, #shrineOverlay .shop-good.is-trying { background: rgba(246, 236, 212, 0.13) !important; }
+
+/* night walk */
+#nightOverlay .nr-route, #nightOverlay .nt-partner, #nightOverlay .nt-run-team, #nightOverlay .nr-foot, #partnerOverlay .nr-foot, .overlay .stamp-foot, .overlay .rules-actions { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+#nightOverlay .nr-route, #nightOverlay .nr-route *:not(.yl), #nightOverlay .nt-partner, #nightOverlay .nt-partner * { color: var(--cream) !important; }
+#nightOverlay .nr-foot .secondary-btn { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; color: var(--cream) !important; }
+
+/* settings: one sheet */
+#settingsOverlay .settings-sheet { margin: 0 !important; border: 0 !important; border-image: none !important; box-shadow: none !important; }
+#settingsOverlay .home-settings-row { border: 0 !important; }
+#settingsOverlay .home-settings-row .text-pill-btn { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; color: #a52a22 !important; text-shadow: none !important; }
+#settingsOverlay .name-input { border: 0 !important; border-bottom: 2px solid rgba(40, 22, 18, 0.35) !important; border-image: none !important; background: none !important; }
+
+/* result */
+#victoryOverlay .lore-box { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+#victoryOverlay .secondary-btn { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+.victory-badge { border: 0 !important; border-image: none !important; background: none !important; color: #b3282c !important; box-shadow: none !important; }
+
+/* stamp book */
+#stampOverlay .ledger-turn-btn, #stampOverlay .ledger-reward { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; color: var(--cream) !important; }
+#stampOverlay .ledger-reward * { color: var(--cream) !important; }
+
+/* puzzle screen */
+.app-shell .brush-switch, .app-shell .tool-chip, .app-shell .seal-chk, .app-shell .undo-btn { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+.app-shell .bs-btn { border: 0 !important; border-image: none !important; background: none !important; color: rgba(246, 236, 212, 0.6) !important; }
+.app-shell .bs-btn.is-on { color: #fff6e2 !important; background: linear-gradient(var(--stroke), var(--stroke)) 50% 100% / 60% 4px no-repeat !important; }
+.app-shell .tool-chip { color: #f3cf86 !important; }
+.app-shell .seal-chk { color: #c3c4d6 !important; }
+.app-shell .seal-chk.ok { color: #ff9a86 !important; }
+.app-shell .hint-btn { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+
+/* second pass */
+.overlay .modal-card .modal-header button.seal-close[id] { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+.app-shell .stage-shelf .act-btn.undo-btn, .app-shell .stage-shelf .act-btn.undo-btn:disabled { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; outline: 0 !important; }
+#settingsOverlay .settings-sheet + .settings-sheet { border-top: 1px dashed rgba(40, 22, 18, 0.4) !important; }
+#shrineOverlay .cat-tile.is-sel { outline: 0 !important; }
+#rulesOverlay .rules-actions .secondary-btn { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; color: var(--cream) !important; }
+#rulesOverlay .rule-step, #rulesOverlay .rule-item { border-color: transparent !important; border-image: none !important; box-shadow: none !important; }
+
+/* third pass: beats id rules */
+:is(#x, .overlay) .modal-card .modal-header .icon-btn.seal-close { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; color: #fff3df !important; }
+#settingsOverlay :has(> .settings-sheet) { gap: 0 !important; }
+#nightOverlay .nt-chips .nt-chip { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; color: var(--cream) !important; }
+#nightOverlay .nt-chips .nt-chip.lock { opacity: 0.5; }
+#nightOverlay .nt-chips .nt-chip:not(.lock):is(.on, .is-on, .active, .sel, [aria-pressed="true"]) { background: linear-gradient(var(--stroke), var(--stroke)) 50% 100% / 62% 4px no-repeat !important; }
+#nightOverlay .nt-partner em { border-color: transparent !important; border-image: none !important; background: none !important; color: #ffd98e !important; font-style: normal; text-decoration: underline; text-underline-offset: 5px; }
+#nightOverlay .nr-foot .secondary-btn * { color: var(--cream) !important; }
+#levelsOverlay .zukan-claim { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+#levelsOverlay .zukan-claim .zc-text, #levelsOverlay .zukan-claim .zc-text * { color: var(--cream) !important; }
+#levelsOverlay .zukan-prologue-btn { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+#levelsOverlay .level-item, #levelsOverlay .cb-card, #levelsOverlay .story-arch-card { margin: 0 !important; border: 0 !important; border-image: none !important; box-shadow: none !important; border-bottom: 1px dashed rgba(40, 22, 18, 0.35) !important; }
+.app-shell .brush-switch .bs-btn + .bs-btn { border: 0 !important; }
+.app-shell .brush-switch .bs-btn.is-on { color: #fff6e2 !important; }
+#levelsOverlay .level-list { gap: 0 !important; }
+#levelsOverlay .level-list > * + .level-item { margin-top: 0 !important; }
+#levelsOverlay .level-item + :not(.level-item) { margin-top: 14px !important; }
+
+/* home: case paper, daily strip and night window keep their frames */
+.home-screen .home-rank-group { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+.home-screen .home-rank-group::before, .home-screen .home-rank-group::after { display: none !important; }
+.home-screen .home-rank-group, .home-screen .home-rank-group *:not(svg):not(svg *) { color: var(--cream) !important; }
+.home-screen .home-magatama-pill { border-color: transparent !important; border-image: none !important; background: none !important; }
+.home-screen .shelf-tabbar .home-tab-name { background: none !important; color: var(--cream) !important; }
+.home-screen .home-tab-seal { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; }
+
+.app-shell .brush-switch .bs-btn:not(.is-on) { color: rgba(246, 236, 212, 0.82) !important; }
+.app-shell .stage-shelf .act-btn.undo-btn:not(:disabled) { color: var(--cream) !important; }
+#levelsOverlay .client-book { gap: 0 !important; }
+#partnerOverlay .nt-pt { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; color: var(--cream) !important; }
+#partnerOverlay .nt-pt * { color: var(--cream); }
+#partnerOverlay .nt-pt.on { background: linear-gradient(var(--stroke), var(--stroke)) 50% 100% / 70% 4px no-repeat !important; }
+#partnerOverlay .nt-sk { border-color: transparent !important; background: none !important; color: var(--cream) !important; }
+#partnerOverlay .nt-sk.on { background: linear-gradient(var(--stroke), var(--stroke)) 50% 100% / 70% 4px no-repeat !important; }
+#levelsOverlay .cb-claim { border-color: transparent !important; border-image: none !important; background: none !important; color: #a52a22 !important; text-decoration: underline; text-underline-offset: 5px; }
+#levelsOverlay .cb-note { border: 0 !important; background: none !important; padding-left: 0 !important; }
+#levelsOverlay .story-archive { gap: 0 !important; }
+#levelsOverlay .story-arch-card button { border-color: transparent !important; border-image: none !important; background: none !important; box-shadow: none !important; color: #a52a22 !important; text-shadow: none !important; }
+
+/* cases and clients: big titles, one open at a time */
+#levelsOverlay .level-item, #levelsOverlay .cb-card { padding: 0 !important; background: #f8efd9 !important; color: #241a16; opacity: 1; cursor: default; gap: 0; border-bottom: 1px solid rgba(40, 22, 18, 0.2) !important; border-radius: 0 !important; }
+#levelsOverlay .level-item.locked, #levelsOverlay .cb-card.locked { background: #d9ceb6 !important; }
+#levelsOverlay .li-row, #levelsOverlay .cb-top { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 0; padding: 6px 14px 6px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#levelsOverlay .li-row:disabled, #levelsOverlay .cb-top:disabled { min-height: 50px; opacity: 0.6; cursor: default; }
+#levelsOverlay .li-pic { flex: none; width: 50px; height: 50px; }
+#levelsOverlay .li-row:disabled .li-pic { height: 0; }
+#levelsOverlay .li-pic img { width: 100%; height: 100%; object-fit: contain; }
+#levelsOverlay .li-name { flex: 1; min-width: 0; }
+#levelsOverlay .li-name small { display: block; color: #8c1d22; font-size: 13px; font-weight: 700; line-height: 1.3; }
+#levelsOverlay .li-name b { display: block; font-family: var(--hand); font-size: 19px; font-weight: 700; line-height: 1.3; }
+#levelsOverlay .li-seal { flex: none; width: 28px; height: 28px; background: #c83c32; color: #fff6e6; font: 700 16px/28px var(--hand); text-align: center; transform: rotate(-4deg); }
+#levelsOverlay .li-seal.gold { background: #d9a53c; color: #241a16; }
+#levelsOverlay .level-item.current .li-row { box-shadow: inset 5px 0 0 #c83c32; }
+#levelsOverlay .li-body, #levelsOverlay .cb-body { display: none; padding: 2px 16px 16px; }
+#levelsOverlay .is-open .li-body, #levelsOverlay .is-open .cb-body { display: block; }
+#levelsOverlay .li-body p { margin: 0 0 12px; font-size: 16px; line-height: 1.75; }
+#levelsOverlay .li-go { display: block; min-width: 120px; min-height: 44px; margin-left: auto; border: 0; background: #c83c32; color: #fff6e6; font: 700 17px var(--hand); cursor: pointer; }
+#levelsOverlay .cb-head { padding: 0 2px 10px; font-size: 14px; }
+#levelsOverlay .cb-mark { flex: none; width: 42px; height: 42px; font-size: 22px; }
+#levelsOverlay .cb-id b { font-family: var(--hand); font-size: 19px; color: #241a16; }
+#levelsOverlay .cb-id small { font-size: 14px; color: #5a4a3c; }
+#levelsOverlay .cb-new { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #c83c32; }
+#levelsOverlay .cb-intro, #levelsOverlay .cb-note { margin: 0 0 14px; font-size: 16px; line-height: 1.75; color: #241a16; }
+#levelsOverlay .cb-when { margin-bottom: 2px; font-size: 14px; color: #8c1d22; }
+#levelsOverlay .cb-more { font-size: 14px; color: #5a4a3c; }
+#levelsOverlay .cb-claim { min-height: 44px; font-size: 17px; }
+#levelsOverlay .chapter-heading { margin: 0 !important; padding: 16px 4px 8px 8px; font-family: var(--hand); font-size: 17px; }
+.overlay .washi-tab { transition: none !important; }
