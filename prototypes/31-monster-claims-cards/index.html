@@ -425,7 +425,7 @@
   </div>
 
   <script src="../shared/claude.js?v=3"></script>
-  <script src="./cards.js?v=16"></script>
+  <script src="./cards.js?v=17"></script>
   <script src="./events.js?v=16"></script>
   <script src="./portraits.js?v=12"></script>
   <script src="./decor.js?v=1"></script>
@@ -436,11 +436,11 @@
   <script src="./friends.js?v=2"></script>
   <script src="./terms.js?v=3"></script>
   <script src="./hooks.js?v=4"></script>
-  <script src="./newcomers.js?v=4"></script>
+  <script src="./newcomers.js?v=5"></script>
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 57, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 58, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved
@@ -450,7 +450,7 @@
     if (lang !== 'zh-Hant') document.write('<script src="./i18n/' + lang + '.js?v=' + V + '"><\/script>');
   })();
   </script>
-  <script src="./game.js?v=118"></script>
+  <script src="./game.js?v=119"></script>
   <script src="./sides.js?v=1"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=3"></script>

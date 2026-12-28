@@ -18,7 +18,7 @@ export function loadCards(repo = REPO) {
   for (const f of ['cards.js', 'events.js', 'portraits.js', 'office.js', 'links.js', 'friends.js', 'hooks.js', 'newcomers.js']) vm.runInContext(readFileSync(join(base, f), 'utf8'), box, { filename: f });
   const dict = {};
   for (const l of LANGS.slice(1)) { const b = {}; b.window = b; vm.createContext(b); vm.runInContext(readFileSync(join(base, 'i18n', `${l}.js`), 'utf8'), b); dict[l] = b.DESK_I18N[l]; }
-  return { D: box.DESK_DATA, E: box.DESK_EVENTS, moods: box.DESK_PORTRAIT.moods, dict };
+  return { D: box.DESK_DATA, E: box.DESK_EVENTS, links: box.DESK_LINKS, moods: box.DESK_PORTRAIT.moods, dict };
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };

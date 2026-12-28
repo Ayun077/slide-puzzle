@@ -1,5 +1,5 @@
 // 用真的畫面把每一張卡打開，每個選項都蓋一次章：文字有沒有被切、壓到按鈕、跑出畫面、漏翻譯、結果有沒有出來
-// 用法：node tools/monster/cards.test.mjs [en ja …] [--only=rush]（kind：arc raid fraud rare rush）
+// 用法：node tools/monster/cards.test.mjs [en ja …] [--only=rush]（kind：arc raid fraud rare rush link）
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LANGS, launch } from './lib.mjs';
@@ -17,6 +17,7 @@ const TT=(o,k)=>typeof o==='string'?(KEEP.includes(k)?o:X[o]||o):Array.isArray(o
 const A=DESK_DATA,E=DESK_EVENTS,items=[];
 for(const [pool,list] of [['claim',A.ARCS],['event',E.EVENTS]])for(const a of list){const arc={...a,nodes:TT(a.nodes),pool};for(const k of Object.keys(a.nodes))items.push({name:'故事 '+a.id+'.'+k,node:k,item:{kind:'arc',arc},c:arc.nodes[k]})}
 for(const [kind,name,list] of [['raid','突襲',A.RAIDS],['fraud','騙子',A.FRAUDS],['rare','稀有',E.RARES],['rush','雙案',E.RUSHES]])list.forEach((x,i)=>{const c=TT(x);items.push({name:name+' '+(x.id||i),item:{kind,card:c},c})});
+DESK_LINKS.forEach(x=>items.push({name:'牽連 '+x.id,item:{kind:'link',id:x.id,by:x.by,label:'…'},c:TT(x)}));
 const vis=e=>!!e&&e.checkVisibility({visibilityProperty:true}),cut=e=>e.scrollHeight>e.clientHeight+3||e.scrollWidth>e.clientWidth+3;
 const closers=['proSkip','letterGo','coach','introBtn','weekGoBtn'];
 for(let i=0;i<2000&&!(D.state()&&D.state().queue?.length&&!closers.some(x=>vis($(x)))&&vis($('rightBtn')));i++){const e=closers.map($).find(vis);if(e)e.click();await nap(10)}

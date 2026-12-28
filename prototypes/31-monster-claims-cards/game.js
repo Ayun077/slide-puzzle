@@ -917,9 +917,11 @@ function welcomeFans() {
   renderClients();
 }
 function pushLink(lk, by, label) {
-  if (!lk || state.usedLinks.includes(lk.id) || dayIndex() + 1 >= (WEEKS - 1) * 5 + finalDay() && !state.endless) return '';  // 決戰日不再排
+  const day = dayIndex() + ((lk && lk.wait) || 1);
+  if (!lk || state.usedLinks.includes(lk.id) || day >= (WEEKS - 1) * 5 + finalDay() && !state.endless) return '';  // 決戰日不再排
   state.usedLinks.push(lk.id);
-  state.links.push({ id: lk.id, label, by, day: dayIndex() + 1 });
+  state.links.push({ id: lk.id, label, by, day });
+  if (lk.quiet || lk.who === by) return '';  // 本人回來，或不能先讓玩家知道的
   return `<span class="cont link-next">${portrait(lk.who, lk.mood, 'stamp_lite')}${T('{0}聽說了，明天會來找你。', WHO[lk.who].name)}</span>`;
 }
 const linkOf = id => LINKS.find(x => x.id === id);
@@ -2592,7 +2594,8 @@ function showCard() {
     $('cardPrev').classList.toggle('hidden', !item.label);
     $('cardPrev').classList.add('cause');
     if (item.label) $('cardPrev').innerHTML = `<i>${portrait(item.who, null, 'stamp_lite')}</i><span>${esc(T('你上次對{0}說', WHO[item.who].name))}<b>${esc(item.label)}</b></span>`;
-  } else if (item.kind === 'link') $('cardPrev').innerHTML = `<i>${portrait(item.by, null, 'stamp_lite')}</i><span>${esc(T('你之前對{0}說', WHO[item.by].name))}<b>${esc(item.label || '')}</b></span>`;
+  } else if (item.kind === 'link' && card.noCause) $('cardPrev').classList.add('hidden');
+  else if (item.kind === 'link') $('cardPrev').innerHTML = `<i>${portrait(item.by, null, 'stamp_lite')}</i><span>${esc(T('你之前對{0}說', WHO[item.by].name))}<b>${esc(item.label || '')}</b></span>`;
   else $('cardPrev').textContent = prev ? T('上回　{0}・{1}', prev.who, prev.label) : '';
 
   const afterEl = $('cardAfter');
@@ -2682,6 +2685,7 @@ function showCard() {
     ? T('★ VIP 大單')
     : T({ loop: '鑽漏洞', chat: '下班後', link: '鄰居找上門', rare: '稀有突發', raid: '突襲理賠', rush: '◆ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請', siege: '◆ 守城戰', story: '主線', mate: '隔壁窗口' }[item.kind === 'loop' ? 'loop' : kind]);
   if (item.kind === 'hook') $('kindTag').textContent = T('上次的事');
+  if (item.kind === 'link' && card.tag) $('kindTag').textContent = card.tag;
   if (item.kind === 'story') $('kindTag').textContent = item.n > STORY.chapters.length ? T('第二部 {0}/{1}', item.n - STORY.chapters.length, STORY.sequel.length) : T('主線 {0}/{1}', item.n, STORY.chapters.length);
   if (item.kind === 'siege') $('kindTag').textContent = T('◆ 守城戰 {0}/3', item.n);
   $('kindTag').textContent = $('kindTag').textContent.replace(/^[◆★]\s*/, '');
@@ -2714,7 +2718,7 @@ function showCard() {
     else if (item.imp && canVerify) coach('fake');
     else if (hasClause) coach('stamp');
     else if (isRush) coach('rush');
-    else if (item.kind === 'link') tip('link');
+    else if (item.kind === 'link' && !card.tag) tip('link');
     else if (item.kind === 'chat') tip('chat');
     else if (!state.isFirstRun && state.clients.some(canHelp)) tip('help', state.clients.find(canHelp));
     else if (['arc', 'raid'].includes(item.kind) && CLIENT_POOL.includes(card.whoKey)) coach('claim');
