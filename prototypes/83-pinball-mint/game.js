@@ -4367,16 +4367,16 @@
     const W0 = 38, gap = 4, x0 = (300 - (W0 * 7 + gap * 6)) / 2;
     for (let i = 0; i < 7; i++) {
       const x = x0 + i * (W0 + gap), y = 28, big = i === 6, today = i === idx;
-      c.fillStyle = big ? '#f3d98a' : '#f7ebd2'; c.strokeStyle = today ? '#a82b24' : '#5c3419'; c.lineWidth = today ? 3 + Math.sin(t * 5) : 1.5;
+      c.fillStyle = big ? '#f6c453' : '#eae3d0'; c.strokeStyle = today ? '#a5332a' : '#29211f'; c.lineWidth = today ? 3.5 + Math.sin(t * 5) * 0.8 : 2.5;
       c.beginPath(); c.roundRect(x, y, W0, 104, 5); c.fill(); c.stroke();
-      c.fillStyle = '#5c3419'; c.font = '800 15px "Shippori Mincho B1", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#29211f'; c.font = '800 15px "Shippori Mincho B1", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(i + 1), x + W0 / 2, y + 16);
       c.font = '800 13px "Shippori Mincho B1", "Noto Serif TC", serif'; c.fillText(String(LOGIN_GIFTS[i]), x + W0 / 2, y + 88);
       if (i < idx || (today && t > 0.5)) { // 蓋過的章；今天這格示範蓋下去
         const k = today ? Math.min(1, (t - 0.5) * 5) : 1;
         c.save(); c.globalAlpha = 0.85 * k; c.translate(x + W0 / 2, y + 50); c.rotate(-0.2); c.scale(1.6 - 0.6 * k, 1.6 - 0.6 * k);
-        c.strokeStyle = '#a82b24'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.stroke();
-        c.fillStyle = '#a82b24'; c.font = '900 15px "Shippori Mincho B1", serif'; c.fillText(L('勤', '勤', '✓'), 0, 1); c.restore();
+        c.strokeStyle = '#a5332a'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.stroke();
+        c.fillStyle = '#a5332a'; c.font = '900 15px "Shippori Mincho B1", serif'; c.fillText(L('勤', '勤', '✓'), 0, 1); c.restore();
       }
     }
   }
@@ -9708,14 +9708,14 @@
   // ===== 對戰道場：御守袋（解鎖的自動帶上，點一下關掉／再帶上）=====
   // 束口袋的袋口：皺褶、紅繩、蝴蝶結（底邊接 .bag-body）
   const BAG_TOP_SVG = `<svg class="bag-top" viewBox="0 0 360 76" aria-hidden="true">
-    <path d="M86 40 C74 28 70 16 64 7 Q75 1 86 8 Q97 0 109 7 Q121 0 133 7 Q145 0 157 7 Q169 0 180 7 Q191 0 203 7 Q215 0 227 7 Q239 0 251 7 Q263 0 274 8 Q285 1 296 7 C290 16 286 28 274 40 Z" fill="#2f5670" stroke="#160e0a" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M1.5 77 C4 58 48 60 84 45 L276 45 C312 60 356 58 358.5 77" fill="#24435a" stroke="#160e0a" stroke-width="3"/>
-    <g fill="none" stroke="#173040" stroke-width="2.4" stroke-linecap="round"><path d="M86 11 Q90 26 97 37M109 10 Q111 25 116 37M133 10 Q134 25 137 37M157 10 L158 37M203 10 L202 37M227 10 Q226 25 223 37M251 10 Q249 25 244 37M274 11 Q270 26 263 37"/><path d="M98 50 Q86 60 66 66M120 50 Q114 62 102 71M240 50 Q246 62 258 71M262 50 Q274 60 294 66"/></g>
-    <rect x="82" y="36" width="196" height="11" rx="5.5" fill="#b8322a" stroke="#160e0a" stroke-width="2.4"/>
-    <path d="M94 46l6-9M110 46l6-9M126 46l6-9M142 46l6-9M212 46l6-9M228 46l6-9M244 46l6-9M260 46l6-9" stroke="#7d1d17" stroke-width="2"/>
-    <g stroke-linecap="round" stroke-linejoin="round" fill="none"><g stroke="#160e0a" stroke-width="9.5"><path d="M180 41 C160 18 138 26 144 40 C148 52 168 48 180 41 C200 18 222 26 216 40 C212 52 192 48 180 41M180 42 Q172 56 163 63M180 42 Q188 56 197 63"/></g><g stroke="#d1473b" stroke-width="5"><path d="M180 41 C160 18 138 26 144 40 C148 52 168 48 180 41 C200 18 222 26 216 40 C212 52 192 48 180 41M180 42 Q172 56 163 63M180 42 Q188 56 197 63"/></g></g>
-    <rect x="172" y="33" width="16" height="16" rx="5" fill="#b8322a" stroke="#160e0a" stroke-width="2.4"/>
-    <g fill="#e8c87a" stroke="#160e0a" stroke-width="2"><path d="M158 60l10 4-5 11-11-4zM202 60l-10 4 5 11 11-4z"/></g>
+    <path d="M86 40 C74 28 70 16 64 7 Q75 1 86 8 Q97 0 109 7 Q121 0 133 7 Q145 0 157 7 Q169 0 180 7 Q191 0 203 7 Q215 0 227 7 Q239 0 251 7 Q263 0 274 8 Q285 1 296 7 C290 16 286 28 274 40 Z" fill="#3d55c2" stroke="#29211f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M1.5 77 C4 58 48 60 84 45 L276 45 C312 60 356 58 358.5 77" fill="#3d55c2" stroke="#29211f" stroke-width="3"/>
+    <g fill="none" stroke="#29211f" stroke-width="2.4" stroke-linecap="round"><path d="M86 11 Q90 26 97 37M109 10 Q111 25 116 37M133 10 Q134 25 137 37M157 10 L158 37M203 10 L202 37M227 10 Q226 25 223 37M251 10 Q249 25 244 37M274 11 Q270 26 263 37"/><path d="M98 50 Q86 60 66 66M120 50 Q114 62 102 71M240 50 Q246 62 258 71M262 50 Q274 60 294 66"/></g>
+    <rect x="82" y="36" width="196" height="11" rx="5.5" fill="#a5332a" stroke="#29211f" stroke-width="2.4"/>
+    <path d="M94 46l6-9M110 46l6-9M126 46l6-9M142 46l6-9M212 46l6-9M228 46l6-9M244 46l6-9M260 46l6-9" stroke="#29211f" stroke-width="2"/>
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none"><g stroke="#29211f" stroke-width="9.5"><path d="M180 41 C160 18 138 26 144 40 C148 52 168 48 180 41 C200 18 222 26 216 40 C212 52 192 48 180 41M180 42 Q172 56 163 63M180 42 Q188 56 197 63"/></g><g stroke="#d1473b" stroke-width="5"><path d="M180 41 C160 18 138 26 144 40 C148 52 168 48 180 41 C200 18 222 26 216 40 C212 52 192 48 180 41M180 42 Q172 56 163 63M180 42 Q188 56 197 63"/></g></g>
+    <rect x="172" y="33" width="16" height="16" rx="5" fill="#a5332a" stroke="#29211f" stroke-width="2.4"/>
+    <g fill="#f6c453" stroke="#29211f" stroke-width="2"><path d="M158 60l10 4-5 11-11-4zM202 60l-10 4 5 11 11-4z"/></g>
   </svg>`;
   function buildCharmPouch() {
     const st = vsCharmState();
