@@ -236,25 +236,6 @@ func _ghost(id: String, box: Vector2, px: float, low: int, shade: Color, fish: C
 	return b
 
 
-## 標本的影子：整塊塗成單色只剩一個方塊，所以木牌和魚分兩個顏色
-static func _plaque(wood: Color, fish: Color) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = """shader_type canvas_item;
-uniform vec4 wood : source_color;
-uniform vec4 fish : source_color;
-void fragment() {
-	vec3 c = COLOR.rgb;
-	float d = min(min(distance(c, vec3(0.545, 0.353, 0.204)), distance(c, vec3(0.788, 0.608, 0.404))), distance(c, vec3(0.42)));
-	bool is_fish = d > 0.12 && max(c.r, max(c.g, c.b)) > 0.4;
-	COLOR = vec4(is_fish ? fish.rgb : wood.rgb, step(0.6, COLOR.a));
-}"""
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	mat.set_shader_parameter("wood", wood)
-	mat.set_shader_parameter("fish", fish)
-	return mat
-
-
 func _about_missing(id: String) -> void:
 	var kind := "fish" if Cooking.is_fish(id) else _kind_of(id)
 	var note := _rare(id)

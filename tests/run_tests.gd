@@ -1339,6 +1339,21 @@ func _test_fishing_night() -> void:
 	var cat_ids := {}
 	var sprites_ok := true
 	var PIt = load("res://scripts/ui/pixel_items.gd")
+	# 2026-12-29：圖鑑和背包的影子只看得出外形，魚不能只換顏色
+	var shapes := {}
+	for f: Dictionary in load("res://scripts/core/fishing.gd").catalog():
+		if PIt.SPRITES.has(String(f["id"])):
+			shapes[String(f["id"])] = "".join(PackedStringArray(PIt.SPRITES[String(f["id"])]["rows"]))
+	var twins := []
+	var fish_ids := shapes.keys()
+	for i in fish_ids.size():
+		for j in range(i + 1, fish_ids.size()):
+			var gap := 0
+			for k in 256:
+				gap += int((shapes[fish_ids[i]][k] == ".") != (shapes[fish_ids[j]][k] == "."))
+			if gap < 9:
+				twins.append("%s／%s" % [fish_ids[i], fish_ids[j]])
+	check(shapes.size() >= 15 and twins.is_empty(), "每條魚的外形都不同（太像：%s）" % "、".join(twins))
 	for c: Dictionary in F.catalog():
 		cat_ids[String(c["id"])] = true
 		sprites_ok = sprites_ok and PIt.SPRITES.has(String(c["id"]))
