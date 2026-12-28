@@ -1258,7 +1258,11 @@
     save.gems += g.prize;
     persist();
   }
+  // 事件背景的氣氛：dark＝黑市、停電；risk＝會輸的賭注；其他照平常
+  const EVENT_MOOD = { pawn_relic: 'dark', blackout_neon: 'dark', broker: 'dark', coin_guess: 'risk', dice_gamble: 'risk', smith_gamble: 'risk', rival: 'risk' };
+  const eventMood = id => { eventModal.dataset.mood = EVENT_MOOD[id] || ''; };
   function openGuest(id, r) {
+    eventMood('');
     const st = guestSt(), prize = guestPrize();
     st.miss = 0; st.prev = id;
     persist();
@@ -9242,12 +9246,13 @@
   }
   // 入口牌圖示：跟主頁、頁籤同一套單色剪影（同機雙人＝兩支拉桿、排位＝頒獎台）；沒有剪影的才用彩色小圖
   const TILE_SIL = { local: 'versus', ladder: 'rank' };
+  const TILE_PAPER = ['daily', 'endless', 'train']; // 圖示底是深色的那幾塊，剪影改紙色
   function drawTileIcon(cv, id) {
     const sil = TILE_SIL[id] || id;
     if (typeof sil !== 'string' || !UI_ICONS[sil]) { drawModeIcon(cv, id); return; }
     const c = cv.getContext('2d'), w = cv.width, pad = w * 0.1;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, w);
-    c.drawImage(uiIconCanvas(sil, INK), pad, pad, w - pad * 2, w - pad * 2);
+    c.drawImage(uiIconCanvas(sil, TILE_PAPER.includes(id) ? '#eae3d0' : INK), pad, pad, w - pad * 2, w - pad * 2);
   }
   const escHtml = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   // tile: { icon, title, tag, badge, jade, dim, sheet() → { info, rules, buttons: [{ label, sub, cls, disabled, onClick }] } }
@@ -20228,7 +20233,7 @@
     eventDeclineBtn.classList.remove('hidden');
     side(eventGet, ev.getHead || L('拿到', 'もらう', 'You get'), ev.get);
     side(eventCost, ev.costHead || L('付出', '代わりに', 'You pay'), ev.cost);
-    paintEventArt(ev.id);
+    eventMood(ev.id); paintEventArt(ev.id);
     setWood(eventModal);
     eventModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     eventAcceptBtn.textContent = ev.accept;
@@ -20313,7 +20318,7 @@
   }
   function openPatron(id, onDone) {
     const d = patronDeal(id), bet = id === 'rival', deal = id === 'broker', nail = id === 'nail';
-    run.patronMet = true;
+    eventMood(id); run.patronMet = true;
     run.eventsSeen = (run.eventsSeen || 0) + 1;
     save.patrons = { ...(save.patrons || {}), prev: id };
     cgGameplayStop();
