@@ -2445,7 +2445,7 @@ html[data-lang="ja"] .hud-badge-bar {
 
 /* 帳號提示 */
 
-/* 商店：招牌、主打新手包、金錠價目牌 */
+/* 商店：招牌、主打支持包、金錠價目牌 */
 
 /* 御守徽章：等級外框（Lv5 一道很慢的反光） */
 .charm-badge { position: relative; display: inline-block; flex: 0 0 auto; overflow: hidden; border-radius: 7px; vertical-align: middle; }
@@ -2973,7 +2973,7 @@ html[data-lang="en"] .sign-title-col h1 { font-size: 12px; letter-spacing: 0; }
 /* 2026-12-09：主頁內容左右內距對稱。原本左 8px、右 0（右邊留給捲軸），手機的捲軸不佔寬度，整塊看起來偏右、右框被卡片蓋住 */
 #hubContent { padding-left: 6px; padding-right: 6px; }
 
-/* 2026-12-09 新手包重排：右上折扣章、內容逐行、原價劃掉＋售價一排 */
+/* 2026-12-09 支持包重排：右上折扣章、內容逐行、原價劃掉＋售價一排 */
 /* 價目牌價格按鈕：數字長（NT$1,190）時不超出按鈕 */
 
 
@@ -3629,7 +3629,7 @@ html[data-lang="en"] .kx-sign h3 { font-size: 18px; letter-spacing: 0; }
 .kx-price { display: inline-block; padding: 2px 7px; font-family: var(--font-body); font-size: 13.5px; font-weight: 900; line-height: 1.35; white-space: nowrap; color: #fff3dc; background: #b8332a; border: 1.5px solid #f0d078; border-radius: 12px; }
 .kx-price.big { align-self: center; padding: 6px 20px; font-size: 17px; border-width: 2px; border-radius: 4px; box-shadow: 0 3px 0 #29211f; }
 
-/* 新手包：紅包袱 */
+/* 支持包：紅包袱 */
 .kx-hero { position: relative; display: flex; flex-direction: column; gap: 9px; padding: 9px 9px 12px; font: inherit; color: #fff3dc; cursor: pointer; background: repeating-conic-gradient(from 0deg at 50% 60%, #a5332a 0 10deg, #b4433a 10deg 20deg); border: 3px solid #29211f; border-radius: 6px; box-shadow: inset 0 0 0 2px #f0d078, 0 4px 0 #29211f; }
 .kx-hero .kx-price { background: #29211f; }
 .kx-hero:active, .kx-plan:active { transform: translateY(2px); }
@@ -5554,6 +5554,19 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 html[data-lang^="zh"] .end-stamp.near { padding: 0; font-size: 22px; line-height: 1; letter-spacing: 0; white-space: nowrap; }
 .guest-say.pop { animation: guestPop 0.2s ease-out; }
 @media (max-width: 380px) { .hub-guests { right: 54px; } .hub-guests button { width: 36px; height: 43px; margin-left: -9px; } }
+/* 開店招呼：人站在風景窗右邊，話框在左邊 */
+.greeting :is(.hub-guests, .hub-cat, .parlor-vista-nav, .parlor-vista-bottom), .greeting .guest-say:not(.greet-say) { display: none !important; } /* 說話時先讓位，點完就回來 */
+.greet-who { position: absolute; right: -4px; bottom: 0; z-index: 6; height: min(112px, 88%); aspect-ratio: 5 / 6; padding: 0; background: none; border: 0; cursor: pointer; }
+.greet-who canvas { display: block; width: 100%; height: 100%; }
+.greet-who.enter { animation: greetIn 0.45s ease-out; }
+.greet-who.leave { opacity: 0; transform: translateX(26px); transition: transform 0.45s ease-in, opacity 0.45s ease-in; }
+.guest-say.greet-say { left: 14px; right: 100px; pointer-events: auto; cursor: pointer; } /* 右緣壓住人物的左肩，才看不到立繪的切邊 */
+.guest-say.greet-say { border-radius: 8px; }
+.greet-say span { display: block; text-wrap: balance; }
+.greet-say i { display: inline-block; font-style: normal; } /* 一小句一塊：在標點換行，不會斷在詞中間 */
+.greet-say .greet-go { display: block; width: 100%; min-height: 40px; margin: 7px 0 1px; padding: 4px 10px; font-size: 16px; }
+@keyframes greetIn { from { opacity: 0; transform: translateX(26px); } }
+@media (prefers-reduced-motion: reduce) { .greet-who { animation: none !important; transition: none !important; } }
 @keyframes guestPop { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .patron-seat.talk canvas, .guest-say.pop { animation: none; } }
 
