@@ -1,5 +1,5 @@
 extends Node
-## 木牌標題列點擊檢查（2026-12-28）：每頁用滑鼠點「‹」會離開、點「？」會跳說明；難度、男女、購買鈕點了有反應。--tool=head_tap --pixel
+## 木牌標題列點擊檢查（2026-12-28）：每頁用滑鼠點「‹」會離開、點「？」會跳說明；難度鈕點了有反應。市集、人物等五頁的內容用 goods_tap。--tool=head_tap --pixel
 var _sv: SubViewport
 var _bad := 0
 
@@ -25,22 +25,6 @@ func _ready() -> void:
 			for i in 4:
 				await get_tree().process_frame
 			_check(pg + " ‹", not is_instance_valid(old))
-	# 市集：錢不夠不會買，錢夠買得到、買完變「已售出」
-	for gold: int in [0, 5000]:
-		var menu := await _open("market", gold)
-		var list := []
-		for b: Button in menu.find_children("*", "Button", true, false):
-			if b.get_child_count() > 0 and b.text == "" and b.is_visible_in_tree() and b.custom_minimum_size == Vector2(190, 64):
-				list.append(b)
-		await _tap(list[0])
-		_check("市集 金幣 %d → %d" % [gold, SaveData.store.gold()], (SaveData.store.gold() == 0) if gold == 0 else SaveData.store.gold() < gold)
-	# 人物：換女生、試穿後買
-	var menu := await _open("character", 9999)
-	menu.forest._set_body("")
-	for i in 3:  # 等舊按鈕真的刪掉
-		await get_tree().process_frame
-	await _tap(_find(menu, "女生"))
-	_check("換女生", String(SaveData.store.data["avatar"].get("body", "")) == "girl")
 	var ed: Control = load("res://scenes/editor_a.tscn").instantiate()
 	_sv.add_child(ed)
 	await get_tree().process_frame

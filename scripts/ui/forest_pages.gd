@@ -3,6 +3,8 @@ extends RefCounted
 ## 釣魚、營火夜晚關卡、小屋分享與參觀、兌換碼。由主選單建立：ForestPages.new(menu)
 
 const PageDeco = preload("res://scripts/ui/page_deco.gd")
+const WardrobeScene = preload("res://scripts/ui/wardrobe_scene.gd")  # 同 adventure_pages 的 GoodsScene，不要改回開頁才 load
+const AlbumScene = preload("res://scripts/ui/album_scene.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const Release = preload("res://scripts/core/release.gd")
 const Products = preload("res://scripts/core/products.gd")
@@ -349,6 +351,9 @@ func show_request() -> void:
 	var vs := Visitors.state(st, today())
 	st.data["visitors"]["unread"] = 0
 	SaveData.save_data()
+	if load("res://scripts/ui/pixel_ui.gd").on():
+		m.adventure._goods().show_request()
+		return
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("今日委託"), m.back_from_camp)
@@ -504,10 +509,11 @@ func show_mailbox() -> void:
 
 
 ## 收到的信（新的在上面）
-func _letter_rows(v: VBoxContainer) -> void:
+func _letter_rows(v: VBoxContainer, head := true) -> void:
 	var st = SaveData.store
 	var letters: Array = st.data["visitors"]["letters"]
-	v.add_child(PageDeco.banner(tr("收到的信"), "stamp"))
+	if head:
+		v.add_child(PageDeco.banner(tr("收到的信"), "stamp"))
 	if letters.is_empty():
 		var el := Ui.label(tr("還沒有信。完成訪客的委託就會收到信！"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1149,6 +1155,7 @@ func _open_note(Unl, feat: String) -> String:
 # ---------- 人物（2026-11-23）：上方預覽，下方分頁挑時裝；點一下就試穿，已擁有的直接換上，沒有的可以在這裡買 ----------
 
 var _cv: Control          # 人物預覽
+var _ward                 # 更衣間（wardrobe_scene.gd，像素風一律用）
 var _ctab := "outfit"     # 目前的分頁
 var _try := {}            # 試穿中（還沒買）的時裝：slot → id
 var _cgrid: GridContainer
@@ -1161,6 +1168,10 @@ func show_character() -> void:
 	m.help_once.call_deferred("character")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	_try = {}
+	if load("res://scripts/ui/pixel_ui.gd").on():
+		_ward = WardrobeScene.new(m)
+		_ward.show_room()
+		return
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("人物"), m.show_cabin.bind(""))  # 2026-12-01：人物從營地進來，返回營地
@@ -1210,6 +1221,10 @@ func _char_shown(sl: String) -> String:
 
 
 func _char_refresh() -> void:
+	if _ward:
+		if _ward.alive():
+			_ward.show_room()
+		return
 	if not is_instance_valid(_cv):
 		return
 	_cv.people = [_char_look()]
@@ -1438,7 +1453,7 @@ func _buy_costume(id: String) -> void:
 				_try.erase(String(p["slot"]))
 				SaveData.save_data()
 				Ui.toast(m, tr("買好了，已經換上「%s」") % tr(String(p["name"])))
-			_char_refresh(), Ui.PALETTE[2]], [tr("取消"), _close]])
+			_char_refresh(), Ui.ACCENT], [tr("取消"), _close]])
 
 
 ## 玩家的外觀：人物設定＋換上的時裝
@@ -1481,6 +1496,9 @@ func take_photo(view: Control) -> void:
 func show_album() -> void:
 	m.help_once.call_deferred("album")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
+	if load("res://scripts/ui/pixel_ui.gd").on():
+		AlbumScene.new(m).show_book()
+		return
 	var Photos = load("res://scripts/core/photos.gd")
 	m._clear()
 	m._content.add_theme_constant_override("separation", 14)

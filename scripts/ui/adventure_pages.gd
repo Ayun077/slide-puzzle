@@ -2,6 +2,7 @@ extends RefCounted
 ## 森林探險（爬塔）、季節祭典、背包與交易市集的畫面（2026-11-23）。由主選單建立：AdventurePages.new(menu)
 
 const EndlessBoard = preload("res://scripts/proto_a/a_endless_board.gd")
+const GoodsScene = preload("res://scripts/ui/goods_scene.gd")  # 要跟主選單一起載入：開頁才 load 會卡約 0.4 秒
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const Release = preload("res://scripts/core/release.gd")
@@ -17,15 +18,22 @@ const Session = preload("res://scripts/core/session.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 const PageDeco = preload("res://scripts/ui/page_deco.gd")
 const ItemIcon = preload("res://scripts/ui/item_icon.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
 var m
 var expedition  # 森林探險頁
+var scene  # 背包、市集、今日委託的滿版場景（goods_scene.gd，像素風一律用）
 var _dlg: Control
 
 
 func _init(menu) -> void:
 	m = menu
 	expedition = load("res://scripts/ui/expedition_page.gd").new(menu)
+
+
+func _goods() -> RefCounted:
+	scene = GoodsScene.new(m)
+	return scene
 
 
 var date_override := ""  # 截圖工具用：假裝是這一天（例如祭典期間）
@@ -226,6 +234,9 @@ func show_bag() -> void:
 	_cook_page = false
 	m.help_once.call_deferred("bag")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
+	if PixelUi.on():
+		_goods().show_bag()
+		return
 	var st = SaveData.store
 	var d := today()
 	m._clear()
@@ -282,6 +293,9 @@ func show_bag() -> void:
 func show_market() -> void:
 	m.help_once.call_deferred("market")
 	_close()
+	if PixelUi.on():
+		_goods().show_market()
+		return
 	var st = SaveData.store
 	var d := today()
 	m._clear()

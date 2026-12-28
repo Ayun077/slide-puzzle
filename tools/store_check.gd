@@ -220,12 +220,12 @@ func _open(menu: Node, pg: String) -> void:
 			menu._show_help_card(pg.substr(5), menu._close_dialog)
 			await get_tree().create_timer(0.5).timeout
 		"album_full":  # 放三張假照片；請配合另外的 APPDATA 跑，才不會混進自己的相簿
-			for k in 3:
+			for k in 8:
 				var im := Image.create(620, 380, false, Image.FORMAT_RGBA8)
-				im.fill(Ui_PAL[k])
+				im.fill(Ui_PAL[k % 3])
 				load("res://scripts/core/photos.gd").save(im, "check_%d" % k)
 			menu.forest.show_album()
-			for k in 3:
+			for k in 8:
 				load("res://scripts/core/photos.gd").remove("user://photos/check_%d.png" % k)
 		"character_try", "character_poor", "character_girl", "character_pets":  # 試穿中（錢夠／不夠）、女生、寵物分頁
 			SaveData.store.data["gold"] = 0 if pg == "character_poor" else 9999
