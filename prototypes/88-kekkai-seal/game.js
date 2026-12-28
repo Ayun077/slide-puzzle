@@ -3891,6 +3891,7 @@
     }
 
     if (!isEndlessMode) missCount++;
+    if (!currentMode() && !clearedSet.has(LEVELS[currentLevelIdx].id)) window.KekkaiMoveIn?.miss(LEVELS[currentLevelIdx].id);
     recordDailyTally();
 
     if (isEndlessMode) {
@@ -4427,6 +4428,7 @@
       firstStoryClear = isFirstClear;
       clearedSet.add(lvl.id);
       saveCleared();
+      window.KekkaiMoveIn?.sealed(lvl.id);
       base = isFirstClear ? 100 : 10;
     }
     // 每日急件的 3 枚朱印已經代表無傷，不另加無傷獎勵
@@ -4991,6 +4993,7 @@
   function handleBack(app) {
     if (window.GameFeedback && window.GameFeedback.close()) return; // 繪馬回饋單蓋在設定上面
     if (clickOpenClose(BACK_CLOSE)) return;
+    if (window.KekkaiMoveIn?.close()) return;
     const pops = [document.getElementById('stageAudioPop'), itemPop, nightPop].filter((p) => p && !p.classList.contains('hidden'));
     if (pops.length) { pops.forEach((p) => p.classList.add('hidden')); closeItemPop(); closeNightPop(); return; }
     // 夜巡靈火燒盡、還能續命：回主頁會直接結算這一夜，所以不替玩家放棄，要他自己選
@@ -8388,6 +8391,7 @@
     }
     appShell.classList.add('hidden');
     homeScreen.classList.remove('hidden');
+    window.KekkaiMoveIn?.home();
     wakeHomeCat(false);
     const react = pendingHomeReact;
     pendingHomeReact = null;
@@ -8449,6 +8453,7 @@
   function showGame(levelIdx, daily = false) {
     clearTimeout(homeCatReactTimer);
     homeCatEndHold();
+    window.KekkaiMoveIn?.leave();
     homeScreen.classList.add('hidden');
     appShell.classList.remove('hidden');
     lastAppearId = null; // 從主頁進來一律播放妖怪現身
@@ -11252,6 +11257,10 @@
   initAmbientCanvas();
   initSumimaruEyes();
   initHomeCatRoam();
+  window.KekkaiMoveIn?.init({
+    enter: (id) => enterStoryLevel(LEVELS.findIndex((l) => l.id === id)),
+    busy: homeCoachActive
+  });
   loadLevel(0);
   hideYokaiAppear();
   checkDailyPawSave();
