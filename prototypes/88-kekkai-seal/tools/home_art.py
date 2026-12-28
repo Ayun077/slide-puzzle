@@ -68,7 +68,7 @@ def window():
     for a in (38, 128, 218, 308): c, s = np.cos(np.radians(a)), np.sin(np.radians(a)); p.line([(300+254*c, 300+254*s), (300+294*c, 300+294*s)], 5, W3)
     p.save('window', 90)
 def frame():
-    p = Art(240, 240, None, 11, 1.2); im = Image.new('L', (720, 720)); d = ImageDraw.Draw(im); d.rectangle((9, 9, 711, 711), fill=255); d.rectangle((84, 84, 636, 636), fill=0); m = p.lay(im, W1)
+    p = Art(240, 240, None, 11, 1.2); im = Image.new('L', (720, 720)); d = ImageDraw.Draw(im); d.rectangle((9, 9, 711, 711), fill=255); d.rectangle((99, 99, 621, 621), fill=0); m = p.lay(im, W1)
     p.fill([(240, 0), (240, 240), (0, 240), (28, 212), (212, 212), (212, 28)], W2, m); p.save('frame', 90)
 def street():   # 窗框只露出上面六成多，房子和窗燈要畫在 y<180
     p = Art(560, 280, (44, 54, 104), 12, 1.3); p.fill(oval(214, 46, 30), (246, 226, 172)); p.fill([(0, 100), (90, 72), (190, 92), (300, 66), (430, 90), (560, 62), (560, 280), (0, 280)], (34, 42, 84))
@@ -76,8 +76,10 @@ def street():   # 窗框只露出上面六成多，房子和窗燈要畫在 y<18
     for x, y in ((28, 136), (58, 136), (178, 146), (208, 146), (350, 130), (478, 142), (508, 142)): p.fill(box(x, y, x+20, y+26), GOLD)
     p.fill([(0, 188), (560, 184), (560, 280), (0, 280)], (12, 15, 34)); p.save('street', 86)
 def tag(): p = Art(102, 204, None, 13, .9); b = p.fill([(5, 6), (97, 4), (98, 198), (4, 200)], CREAM); p.fill(box(0, 0, 102, 32), RED, b); p.fill(box(90, 32, 102, 204), (222, 204, 170), b); p.save('tag', 90)
-def edge():   # 紙卡的邊：跟紙同色的毛邊，右下一道暗面，不描黑線（border-image 20 用）
-    p = Art(180, 180, None, 24, 1.5); im = Image.new('L', (540, 540)); d = ImageDraw.Draw(im); d.rectangle((15, 15, 525, 525), fill=255); d.rectangle((62, 62, 478, 478), fill=0); m = p.lay(im, (250, 241, 216)); p.fill([(180, 0), (180, 180), (0, 180), (0, 168), (168, 168), (168, 0)], (216, 196, 160), m); p.save('edge', 92)
+def edge_(n, c, lo):   # 紙卡的邊：跟紙同色的毛邊，右下一道暗面，不描黑線（border-image 20 用）
+    p = Art(180, 180, None, 24, 1.5); im = Image.new('L', (540, 540)); d = ImageDraw.Draw(im); d.rectangle((15, 15, 525, 525), fill=255); d.rectangle((62, 62, 478, 478), fill=0); m = p.lay(im, c); p.fill([(180, 0), (180, 180), (0, 180), (0, 168), (168, 168), (168, 0)], lo, m); p.save(n, 92)
+def edge(): edge_('edge', (250, 241, 216), (216, 196, 160))
+def edge_pap(): edge_('edge_pap', (213, 204, 182), (176, 164, 140))   # 圖鑑、事務所的舊紙
 PAP = (251, 242, 218)
 def bubble(): p = Art(180, 160, None, 25, 1); b = p.blob([(44, 7), (90, 5), (136, 7), (166, 22), (175, 50), (175, 80), (175, 110), (166, 138), (136, 153), (90, 155), (44, 153), (14, 138), (5, 110), (5, 80), (5, 50), (14, 22)], (222, 204, 170)); p.blob([(44, 5), (90, 3), (136, 5), (164, 20), (172, 48), (172, 78), (172, 106), (162, 132), (134, 146), (90, 148), (44, 146), (14, 132), (5, 106), (5, 78), (5, 48), (14, 20)], PAP, b); p.save('bubble', 92)
 def ears():   # 藏在泡泡後面的墨丸耳朵
@@ -128,7 +130,40 @@ def furn_teaser():
     p.fill([(22, 204), (42, 210), (50, 232), (40, 251), (26, 242), (14, 251), (3, 236), (10, 214)], RED); p.line([(30, 214), (26, 238)], 4, dark(RED), tap=.3)
     for i, (x, y) in enumerate(((128, 44), (144, 86), (124, 126), (142, 170))): p.fill([(x, y), (x+30, y+5), (x+25, y+43), (x-5, y+38)], (255, 252, 244) if i % 2 == 0 else (204, 176, 134))
     p.save('furn_teaser', 90)
-ALL = [wall, back, post, shelf, drawer, pin, window, frame, street, tag, edge, bubble, ears, tail_down, tail_side, rope, ic_book, ic_stamp, ic_lantern, bell, gramophone, furn_mokugyo, furn_kappa, furn_kotatsu, furn_teaser]
+# ---- 彈窗與關卡畫面 ----
+def wall_lt(): boards('wall_lt', 800, 1500, (150, 104, 66), [0, 96, 214, 318, 440, 548, 668, 800], .05, 4)
+def plank(n, hi, mid, lo):
+    p = Art(960, 132, mid, 31, 1.4); p.fill(box(-9, -9, 969, 16), hi); p.fill(box(-9, 112, 969, 141), lo)
+    for x, y in ((90, 48), (330, 82), (560, 42), (760, 78)): p.line([(x, y), (x+70, y-3), (x+140, y+1)], 4, lo, tap=.4)
+    p.save(n)
+def plank_lt(): plank('plank_lt', (166, 116, 74), (138, 92, 58), W3)
+def plank_dk(): plank('plank_dk', (74, 84, 132), (58, 66, 108), (36, 42, 76))
+def frame_dk():
+    p = Art(240, 240, None, 11, 1.2); im = Image.new('L', (720, 720)); d = ImageDraw.Draw(im); d.rectangle((9, 9, 711, 711), fill=255); d.rectangle((99, 99, 621, 621), fill=0); m = p.lay(im, (74, 84, 132))
+    p.fill([(240, 0), (240, 240), (0, 240), (28, 212), (212, 212), (212, 28)], (50, 58, 98), m); p.save('frame_dk', 90)
+def shade():   # 有顏色的按鈕：底色照舊，只在右下壓一道暗面（border-image 20 用）
+    p = Art(180, 180, None, 32, 1.2); p.fill([(182, -4), (182, 182), (-4, 182), (4, 166), (166, 166), (166, 4)], (20, 12, 22)); p.a *= .3; p.save('shade', 92)
+def cast_(n, face, lo, line):
+    p = Art(540, 186, None, 33, 1.5); p.fill([(12, 20), (530, 14), (534, 176), (8, 180)], lo); p.fill([(10, 8), (528, 6), (530, 156), (8, 160)], face)
+    q = [(34, 32), (506, 30), (507, 134), (32, 136), (34, 32)]
+    for a, b in zip(q, q[1:]): p.line([a, b], 5, line)
+    p.save(n, 92)
+def cast(): cast_('cast', PAP, (214, 192, 156), RED)
+def cast_on(): cast_('cast_on', RED, dark(RED, .68), (250, 226, 190))
+def book(i, c):
+    p = Art(208, 420, None, 40+i, 1.4); t = 12+[0, 18, 6, 26, 10, 14, 0, 22, 8, 4][i]; b = p.fill([(12, t), (194, t-3), (196, 414), (10, 414)], c); p.fill(box(158, 0, 208, 420), dark(c, .72), b); p.fill(box(0, 0, 28, 420), tuple(min(255, int(v*1.22)) for v in c), b)
+    p.fill(box(0, 350, 208, 362), dark(c, .6), b)
+    if i % 3: p.fill(box(0, t+22, 208, t+32), dark(c, .6), b)
+    p.fill([(62, t+52), (140, t+50), (142, 326), (60, 328)], (226, 214, 184)); p.save(f'book{i}', 88)
+def books():
+    for i, c in enumerate([(77, 95, 149), (107, 74, 110), (71, 101, 122), (91, 90, 116), (63, 75, 122), (85, 112, 138), (112, 80, 106), (74, 90, 100), (90, 98, 144), (131, 68, 78)]): book(i, c)
+def case():
+    N = (23, 27, 53); p = Art(1080, 1066, N, 51, 1.6)
+    for k, x in enumerate(range(40, 1040, 125)): p.fill(box(x, 0, x+125, 1066), tuple(int(v*(1+.05*((k*7) % 3-1))) for v in N))
+    for y in (500, 1012): p.fill(box(0, y+30, 1080, y+62), (14, 16, 34)); p.fill(box(0, y, 1080, y+36), (58, 66, 108)); p.fill(box(0, y, 1080, y+12), (84, 94, 144))
+    p.fill(box(0, 0, 1080, 36), (58, 66, 108)); p.fill(box(0, 26, 1080, 36), (40, 46, 82)); p.fill(box(0, 0, 34, 1066), (74, 84, 132)); p.fill(box(1046, 0, 1080, 1066), (50, 58, 98)); p.save('case', 84)
+def thread(): p = Art(720, 30, None, 52, .8); p.line([(6, 17), (240, 13), (480, 17), (714, 13)], 8, (214, 58, 56), tap=.22); p.save('thread', 92)
+ALL = [wall, back, post, shelf, drawer, pin, window, frame, street, tag, edge, bubble, ears, tail_down, tail_side, rope, ic_book, ic_stamp, ic_lantern, bell, gramophone, furn_mokugyo, furn_kappa, furn_kotatsu, furn_teaser, wall_lt, plank_lt, plank_dk, frame_dk, shade, edge_pap, cast, cast_on, books, case, thread]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for f in ALL:

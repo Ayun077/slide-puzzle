@@ -101,7 +101,11 @@
       + p('M13 31l6 5c-2 5-7 8-14 9 1-6 3-11 8-14Z', W) + n('M8.500 38.500l4 3.300c-2 1.200-4.300 2-6.500 2.300.4-2 1.200-3.900 2.500-5.600Z', '#17100d')
       + t('M18 16l-5-4M22 12l-2-6M33 28l6 3M30 33l3 5', 'none', 2.6) + c(27, 42, 1.6, '#17100d') + c(35, 43, 2.4, '#17100d')
   };
-  const svg = (body) => `<svg class="nt-ic" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#17100d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+  const flat = (body) => body.replace(/<(path|circle|ellipse)([^>]*?) fill="(#[0-9a-f]+)"([^>]*?)\/>/g, (all, tag, pre, fill, post) => (
+    /stroke="/.test(pre + post) ? all
+      : fill === W ? `<${tag}${pre} fill="${fill}" stroke="#cdb48a"${post.replace(/ stroke-width="[^"]*"/, '')} stroke-width="1.6"/>`
+        : `<${tag}${pre} fill="${fill}" stroke="none"${post}/>`));
+  const svg = (body) => `<svg class="nt-ic" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${flat(body)}</g></svg>`;
   root.KekkaiNightArt = {
     fu: (id) => svg(FU[id] || ''),
     skill: (id) => svg(SKILL[id] || ''),

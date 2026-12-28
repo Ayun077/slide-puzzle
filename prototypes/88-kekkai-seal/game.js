@@ -273,7 +273,6 @@
   const catGiftArt = document.getElementById('catGiftArt');
   const catGiftBody = document.getElementById('catGiftBody');
   const catGiftReward = document.getElementById('catGiftReward');
-  const catGiftSpots = document.getElementById('catGiftSpots');
   const catGiftOkBtn = document.getElementById('catGiftOkBtn');
   const catDiaryOverlay = document.getElementById('catDiaryOverlay');
   const catDiaryCount = document.getElementById('catDiaryCount');
@@ -890,6 +889,9 @@
   }));
   const burstParticles = [];
 
+  /** 劇情全螢幕蓋住時，後面看不到的主頁全部暫停，手機才跑得順 */
+  const storyCovers = () => storyOverlay.classList.contains('open');
+
   function initAmbientCanvas() {
     function resize() {
       const rect = ambientCanvas.getBoundingClientRect();
@@ -901,6 +903,7 @@
 
     let lastT = 0;
     function loop(now) {
+      if (storyCovers()) { lastT = 0; requestAnimationFrame(loop); return; }
       // 依實際經過時間移動（以 60fps 為 1），切後台回來時最多補 3 幀，粒子不會瞬間飛走；高更新率螢幕也不會變快
       const dt = lastT ? Math.min((now - lastT) / 16.667, 3) : 1;
       lastT = now;
@@ -5754,13 +5757,13 @@
 
   // 各章的背景（檔案不存在時用 CSS 漸層代替）
   const STORY_BGS = {
-    train: 'assets/bg/train.jpg',
+    train: 'assets/bg/train.jpg?v=2',
     alley: 'assets/bg/alley.jpg',
     overpass: 'assets/bg/overpass.jpg',
     underpass: 'assets/bg/underpass.jpg',
     shrine: 'assets/bg/shrine.jpg',
     inari: 'assets/bg/inari.jpg',
-    office: 'assets/bg/office.jpg',
+    office: 'assets/bg/office.jpg?v=2',
     mansion: 'assets/bg/mansion.jpg',
     forest: 'assets/bg/forest.jpg',
     harbor: 'assets/bg/harbor.jpg',
@@ -5804,12 +5807,15 @@
     if (storyBg.dataset.bg === key) return;
     storyBg.dataset.bg = key;
     storyBg.style.backgroundImage = '';
+    if (window.KekkaiStoryFx) window.KekkaiStoryFx.stop();
     const src = STORY_BGS[key];
     if (!src) return;
     // 圖片載入成功才換上；檔案還沒放進來就保留 CSS 漸層
     const img = new Image();
     img.onload = () => {
-      if (storyBg.dataset.bg === key) storyBg.style.backgroundImage = `url("${src}")`;
+      if (storyBg.dataset.bg !== key) return;
+      storyBg.style.backgroundImage = `url("${src}")`;
+      if (storyOverlay.classList.contains('open') && window.KekkaiStoryFx) window.KekkaiStoryFx.play(storyBg, key);
     };
     img.src = src;
   }
@@ -5865,8 +5871,25 @@
     storyOpts = opts;
     storyCatSeen = false;
     delete storyBg.dataset.bg;
-    renderStorySlide();
+    storyOverlay.classList.toggle('is-prologue', slides === STORY_DATA.prologue);
     storyOverlay.classList.add('open');
+    renderStorySlide();
+  }
+
+  /** 墨丸這一頁的動作（assets/story/ 的專用圖）、位置（整張背景的比例）與大小；沒寫就照舊坐在場景的固定位置 */
+  function setStoryCat(c) {
+    const st = storyPortrait.style;
+    ['left', 'top', 'w'].forEach((k) => st.removeProperty(`--cat-${k}`));
+    delete storyPortrait.dataset.act;
+    delete storyPortrait.dataset.enter;
+    if (!c) return;
+    st.setProperty('--cat-left', `${c.x}%`);
+    const seen = (storyBox.offsetTop - 16) / (storyBg.offsetHeight || 1) * 100;
+    st.setProperty('--cat-top', `${Math.min(c.y, seen)}%`);
+    st.setProperty('--cat-w', `${c.w}%`);
+    void storyPortrait.offsetWidth; // 讓登場動畫每一頁都重播
+    storyPortrait.dataset.act = c.act;
+    if (c.enter) storyPortrait.dataset.enter = c.enter;
   }
 
   function renderStorySlide() {
@@ -5876,21 +5899,36 @@
     storyBox.dataset.kind = kind;
     storySpeaker.textContent = kind === 'cat' ? '墨丸' : s.speaker;
     setStoryBg(slideBg(s));
+    // 鏡頭推近：只動 transform（位移＋縮放），手機才不會每格重畫整張背景
+    const [zoom, zx, zy] = s.shot || [1, 0, 0];
+    const cam = `translate(${((1 - zoom) * zx).toFixed(2)}%, ${((1 - zoom) * zy).toFixed(2)}%) scale(${zoom})`;
+    storyBg.style.transform = cam;
+    storyPortrait.parentElement.style.transform = cam;
     // 墨丸說話時站在前面；別人說話時若他已登場就退到暗處；旁白不出現
     storyPortrait.classList.toggle('hidden', !(kind === 'cat' || (storyCatSeen && kind !== 'narration')));
     storyPortrait.classList.toggle('dim', kind !== 'cat');
+    const soon = storyQueue[storyIdx + 1];
+    // 下一頁的圖先載好、解碼好，換頁才不會頓一下
+    if (soon && storyOpts.chapter) {
+      const next = [STORY_BGS[slideBg(soon)]];
+      if (soon.cat) next.push(`assets/story/${soon.cat.act}.webp`);
+      next.forEach((src) => { if (src) { const im = new Image(); im.src = src; im.decode().catch(() => {}); } });
+    }
     storyCounter.textContent = `${storyIdx + 1} / ${storyQueue.length}`;
     storySkipBtn.textContent = storyOpts.skipLabel || '略過';
     const isLast = storyIdx === storyQueue.length - 1;
     storyNextBtn.textContent = isLast ? (storyOpts.nextLabel || '開始封印') : '繼續';
     storyNextBtn.classList.toggle('show', isLast);
     playFx(s.fx);
+    storyText.textContent = trText(s.text); // 先放整句量對話框多高，墨丸才不會被蓋住
+    setStoryCat(s.cat);
     typeText(s.text);
   }
 
   function closeStory() {
     if (typeTimer) clearInterval(typeTimer);
     typeTimer = null;
+    if (window.KekkaiStoryFx) window.KekkaiStoryFx.stop();
     storyOverlay.classList.remove('open');
   }
 
@@ -6649,7 +6687,7 @@
     }).join('');
     const [spot, snackId, idx] = pick.split('_');
     const snackName = CAT_SNACKS.find((x) => x.id === snackId).name;
-    const note = owned.includes(pick) ? CAT_PATROL_NOTES[spot][snackId][Number(idx)] : `餵${snackName}，再讓墨丸去${CAT_PATROL_LABEL[spot]}。`;
+    const note = owned.includes(pick) ? CAT_PATROL_NOTES[spot][snackId][Number(idx)] : `餵${snackName}，等墨丸從${CAT_PATROL_LABEL[spot]}回來。`;
     catDiaryList.innerHTML = `${rows}<p class="cat-diary-txt"></p>`;
     catDiaryList.querySelector('.cat-diary-txt').textContent = tr(note);
   }
@@ -6671,14 +6709,6 @@
   }
   if (catDiaryCloseBtn) catDiaryCloseBtn.addEventListener('click', () => catDiaryOverlay && catDiaryOverlay.classList.remove('open'));
   if (catDiaryOverlay) catDiaryOverlay.addEventListener('click', (e) => { if (e.target === catDiaryOverlay) catDiaryOverlay.classList.remove('open'); });
-
-  function syncCatGiftSpotButtons() {
-    if (!catGiftSpots) return;
-    const spot = (meta.cat && meta.cat.patrolSpot) || 'eave';
-    catGiftSpots.querySelectorAll('[data-patrol]').forEach((btn) => {
-      btn.classList.toggle('is-on', btn.dataset.patrol === spot);
-    });
-  }
 
   function updateHomeCatGift() {
     if (!homeCatGift) return;
@@ -6750,11 +6780,13 @@
       e.stopPropagation();
       if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
       if (meta.cat.giftDate === getTodayKey() && !CAT_EGG_NOW.has('gift')) return;
-      const spot = meta.cat.patrolSpot || 'eave';
       const snack = meta.cat.favSnack || 'catnip';
-      const notes = (CAT_PATROL_NOTES[spot] && CAT_PATROL_NOTES[spot][snack]) || CAT_PATROL_NOTES.eave.catnip;
-      // 沒收過的見聞先給
       const got = Array.isArray(meta.cat.diary) ? meta.cat.diary : [];
+      // 去哪裡由墨丸自己決定：還有沒收過見聞的地方先去
+      const spots = Object.keys(CAT_PATROL_NOTES);
+      const fresher = spots.filter((k) => (CAT_PATROL_NOTES[k][snack] || []).some((_, i) => !got.includes(`${k}_${snack}_${i}`)));
+      const spot = pickOne(fresher.length ? fresher : spots);
+      const notes = CAT_PATROL_NOTES[spot][snack] || CAT_PATROL_NOTES[spot].catnip;
       const fresh = notes.map((_, i) => i).filter((i) => !got.includes(`${spot}_${snack}_${i}`));
       const idx = fresh.length ? pickOne(fresh) : Math.floor(Math.random() * notes.length);
       pendingCatGiftId = `${spot}_${snack}_${idx}`;
@@ -6764,7 +6796,6 @@
         if (catGiftArt) catGiftArt.src = `assets/ink/patrol_${spot}.webp`;
         catGiftBody.textContent = window.KekkaiI18n ? window.KekkaiI18n.tr(notes[idx]) : notes[idx];
         catGiftReward.innerHTML = `<span>${MAGATAMA_SVG}<b>+${pendingCatGiftBonus}</b></span><span><img src="assets/sumi_sprites/head_peek.webp" alt="" /><b>+1</b></span>`;
-        syncCatGiftSpotButtons();
         catGiftOverlay.classList.add('open');
       } else {
         claimCatGift();
@@ -6798,17 +6829,6 @@
     showHomeCatLine(CAT_GIFT_LINES[giftSpot] || CAT_GIFT_LINES.eave);
   }
 
-  if (catGiftSpots) {
-    catGiftSpots.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-patrol]');
-      if (!btn) return;
-      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
-      meta.cat.patrolSpot = btn.dataset.patrol;
-      saveMeta();
-      syncCatGiftSpotButtons();
-      if (Audio && Audio.playSafe) Audio.playSafe();
-    });
-  }
   if (catGiftOkBtn) catGiftOkBtn.addEventListener('click', claimCatGift);
   if (catGiftOverlay) catGiftOverlay.addEventListener('click', (e) => { if (e.target === catGiftOverlay) claimCatGift(); });
 
@@ -6870,27 +6890,27 @@
     {
       ch: 0, minClears: 1, id: 'firstrope', label: '初案紅繩結',
       line: '「這是我們第一單結案留下的紅繩結，本貓幫你收得好好的喔。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v6" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M16 10c-6-6-12-2-9 3 2 4 7 2 9-1 2 3 7 5 9 1 3-5-3-9-9-3z" fill="#c0392b" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="12" r="3" fill="#e0574a" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 15c-2 6-5 10-7 17M18 15c2 6 5 10 7 17" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round"/><path d="M14 15c-2 6-5 10-7 17M18 15c2 6 5 10 7 17" fill="none" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.8"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v6" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M16 10c-6-6-12-2-9 3 2 4 7 2 9-1 2 3 7 5 9 1 3-5-3-9-9-3z" fill="#c0392b"/><circle cx="16" cy="12" r="3.4" fill="#8f2a20"/><path d="M14 15c-2 6-5 10-7 17M18 15c2 6 5 10 7 17" fill="none" stroke="#c0392b" stroke-width="3.4" stroke-linecap="round"/></svg>'
     },
     {
       ch: 1, id: 'ticket', label: '末班車舊車票',
       line: '「末班車的車票。那晚月台冷得要命……別弄丟。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 8h22v24H5z" fill="#efe3c2" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-4 16 20)"/><g transform="rotate(-4 16 20)"><path d="M5 13h22" stroke="#b3262b" stroke-width="2.4"/><circle cx="16" cy="10.5" r="1.3" fill="#17100d"/><path d="M9 18h14M9 22h10M9 26h12" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4" fill="none"/><circle cx="22" cy="27" r="2.2" fill="none" stroke="#b3262b" stroke-width="1.4"/></g></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2v5" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 8h22v24H5z" fill="#efe3c2" transform="rotate(-4 16 20)"/><g transform="rotate(-4 16 20)"><path d="M5 13h22" stroke="#b3262b" stroke-width="2.4"/><circle cx="16" cy="10.5" r="1.3" fill="#4a3230"/><path d="M9 18h14M9 22h10M9 26h12" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4" fill="none"/><circle cx="22" cy="27" r="2.2" fill="none" stroke="#b3262b" stroke-width="1.4"/></g></svg>'
     },
     {
       ch: 2, id: 'omamori', label: '小鈴的晴天御守',
       line: '「小鈴送的晴天御守！自從掛上這個，事務所屋頂都沒再漏水了。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 2c-3 2-3 5 0 6 3-1 3-4 0-6z" fill="#e0b84a" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 8h12l3 5v20H7V13z" fill="#c0392b" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 8l6 4 6-4" fill="none" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M12.5 16h7v12h-7z" fill="#f4ecd6" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M16 18.5v7M14 21h4" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 2c-3 2-3 5 0 6 3-1 3-4 0-6z" fill="#e0b84a"/><path d="M10 8h12l3 5v20H7V13z" fill="#c0392b"/><path d="M10 8h12l-6 5z" fill="#8f2a20"/><path d="M12.5 16h7v12h-7z" fill="#f4ecd6"/><path d="M16 18.5v7M14 21h4" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/></svg>'
     },
     {
       ch: 3, id: 'foxmask', label: '稻荷小狐面',
       line: '「稻荷巷帶回來的小狐面。半夜盯著它看久了，總覺得它在偷笑。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 5l6 6h10l6-6v12c0 8-5 14-11 17C10 31 5 25 5 17z" fill="#f6f0e2" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 8l3 3M25 8l-3 3" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/><path d="M9.5 17c2-2 4-2 5 0M22.5 17c-2-2-4-2-5 0" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10 18l3 .5M22 18l-3 .5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" fill="none"/><path d="M14.5 27h3l-1.5 2z" fill="#17100d"/><path d="M16 11v4" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M5 5l6 6h10l6-6v12c0 8-5 14-11 17C10 31 5 25 5 17z" fill="#f6f0e2"/><path d="M7 8l3 3M25 8l-3 3" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/><path d="M9.5 17c2-2 4-2 5 0M22.5 17c-2-2-4-2-5 0" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10 18l3 .5M22 18l-3 .5" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" fill="none"/><path d="M14.5 27h3l-1.5 2z" fill="#4a3230"/><path d="M16 11v4" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/></svg>'
     },
     {
       ch: 4, id: 'bookseal', label: '百鬼錄解封印',
       line: '「《百鬼錄》的古封印解開以後，書頁偶爾還會自己發出微光呢。」',
-      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M6 7h18l2 2v25H8l-2-2z" fill="#2e3f62" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 7v26" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/><path d="M13 11h9v18h-9z" fill="#f2e6c4" stroke="#17100d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M15 15h5M15 19h5M15 23h3" stroke="#b3262b" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="26" r="1.8" fill="#b3262b"/></svg>'
+      svg: '<svg viewBox="0 0 32 36"><path d="M16 1v5" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M6 7h18l2 2v25H8l-2-2z" fill="#2e3f62"/><path d="M9 7v26" stroke="#4a3230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3" fill="none"/><path d="M13 11h9v18h-9z" fill="#f2e6c4"/><path d="M15 15h5M15 19h5M15 23h3" stroke="#b3262b" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="26" r="1.8" fill="#b3262b"/></svg>'
     }
   ];
 
@@ -8448,7 +8468,6 @@
       try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
       playStorySlides(STORY_DATA.prologue, {
         chapter: 1,
-        bg: 'office',
         skipLabel: '略過序章',
         nextLabel: '踏入深夜電鐵',
         onFinish: () => enterStoryLevel(targetIdx)
@@ -9040,7 +9059,7 @@
     b.className = `zk-book${got === 0 ? ' dim' : ''}${list.length && got === list.length ? ' full' : ''}`;
     b.setAttribute('aria-label', v.title);
     const art = document.createElement('img');
-    art.src = `assets/ink/book${i % 10}.webp`;
+    art.src = `assets/home/book${i % 10}.webp`;
     art.alt = '';
     const nm = document.createElement('span');
     nm.className = 'zk-book-name';
@@ -9339,19 +9358,22 @@
       card.className = `cb-card${open ? '' : ' locked'}`;
       const notes = open ? cl.notes.filter((nt) => levelCleared(nt.need)) : [];
       card.innerHTML = `
-        <div class="cb-top">
+        <button type="button" class="cb-top" aria-expanded="false"${open ? '' : ' disabled'}>
           <span class="cb-mark">${open ? cl.mark : '？'}</span>
           <span class="cb-id">
             <b>${open ? cl.name : '？？？'}</b>
             <small>${open ? cl.role : `卷${cl.vol}・第 ${cl.first} 話的委託人`}</small>
           </span>
-          <span class="cb-first">第 ${cl.first} 話</span>
-        </div>
-        <div class="cb-intro">${open ? cl.intro : '這件委託還沒結案，名簿上還是空白的。'}</div>
+          ${open && !meta.clients.includes(cl.id) ? '<span class="cb-new" aria-hidden="true"></span>' : ''}
+        </button>
+        ${open ? '<div class="cb-body">' : ''}
+        ${open ? `<div class="cb-intro">${cl.intro}</div>` : ''}
         ${notes.map((nt) => `<div class="cb-note"><span class="cb-when">${nt.when}</span>${nt.text}</div>`).join('')}
         ${open && notes.length < cl.notes.length
           ? `<div class="cb-more">還有 ${cl.notes.length - notes.length} 則消息沒寄到——繼續往下接案吧。</div>`
-          : ''}`;
+          : ''}
+        ${open ? '</div>' : ''}`;
+      if (open) card.querySelector('.cb-top').addEventListener('click', () => toggleFold(clientBook, card));
       if (open && !meta.clients.includes(cl.id)) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -9365,8 +9387,9 @@
           Audio.playHint();
           updateHomeUI();
           renderClientBook();
+          toggleFold(clientBook, clientBook.querySelectorAll('.cb-card')[CLIENTS.indexOf(cl)]);
         });
-        card.appendChild(btn);
+        card.querySelector('.cb-body').appendChild(btn);
       }
       clientBook.appendChild(card);
     });
@@ -9394,6 +9417,18 @@
   tabLevelsBtn.addEventListener('click', () => switchZukanTab('levels'));
   if (tabStoryBtn) tabStoryBtn.addEventListener('click', () => switchZukanTab('story'));
   if (tabClientsBtn) tabClientsBtn.addEventListener('click', () => switchZukanTab('clients'));
+
+  function toggleFold(list, item) {
+    const open = !item.classList.contains('is-open');
+    list.querySelectorAll('.is-open').forEach((el) => {
+      el.classList.remove('is-open');
+      el.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
+    });
+    if (!open) return;
+    item.classList.add('is-open');
+    item.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
+    item.scrollIntoView({ block: 'nearest' });
+  }
 
   function renderLevelList() {
     renderZukanClaim();
@@ -9439,27 +9474,25 @@
       const cleared = clearedSet.has(lvl.id);
       const unlocked = isLevelUnlocked(idx);
       const yInfo = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      const btn = document.createElement('div');
       btn.className = `level-item${idx === currentLevelIdx ? ' current' : ''}${unlocked ? '' : ' locked'}`;
-      btn.disabled = !unlocked;
-      const y2Info = lvl.yokai2 ? YOKAI_BY_ID[lvl.yokai2.id] : null;
-      const yLabel = yInfo ? (y2Info ? `${yInfo.name}＆${y2Info.name}` : yInfo.name) : '未封印';
-      const tag = cleared ? '已淨化' : (unlocked ? yLabel : '未開放');
       const title = unlocked ? lvl.title : '？？？';
-      const loreText = cleared ? lvl.lore : (unlocked ? '完成此話以解鎖怪談檔案。' : '先結案前一件委託。');
+      const loreText = cleared ? lvl.lore : '完成此話以解鎖怪談檔案。';
       btn.innerHTML = `
-        <div class="level-item-top">
-          <span>第${idx + 1}話・${title}（${lvl.rows}×${lvl.cols}）</span>
-          <span class="cleared-tag">${tag}${cleared && meta.flawless.includes(lvl.id) ? '<i class="zk-gold-mark" title="一次封好">封</i>' : ''}</span>
-        </div>
-        <div class="level-item-lore">${loreText}</div>
+        <button type="button" class="li-row" aria-expanded="false"${unlocked ? '' : ' disabled'}>
+          <span class="li-pic">${unlocked && yInfo && yInfo.img ? `<img src="${yInfo.img}" alt="" loading="lazy" />` : ''}</span>
+          <span class="li-name"><small>第${idx + 1}話</small><b>${title}</b></span>
+          ${cleared ? `<i class="li-seal${meta.flawless.includes(lvl.id) ? ' gold' : ''}">封</i>` : ''}
+        </button>
+        ${unlocked ? `<div class="li-body"><p>${loreText}</p><button type="button" class="li-go">${cleared ? '重玩' : '接取'}</button></div>` : ''}
       `;
-      btn.addEventListener('click', () => {
-        if (!unlocked) return;
-        levelsOverlay.classList.remove('open');
-        enterStoryLevel(idx);
-      });
+      if (unlocked) {
+        btn.querySelector('.li-row').addEventListener('click', () => toggleFold(levelList, btn));
+        btn.querySelector('.li-go').addEventListener('click', () => {
+          levelsOverlay.classList.remove('open');
+          enterStoryLevel(idx);
+        });
+      }
       levelList.appendChild(btn);
     });
   }
@@ -9686,7 +9719,7 @@
           nextIdleAt = now + 2200 + Math.random() * 2300;
         }
 
-        const targets = document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
+        const targets = storyCovers() ? (storyPortrait.dataset.act ? [] : [storyPortrait]) : document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
         targets.forEach((el) => {
           if (el.classList.contains('hidden')) return;
           const rect = el.getBoundingClientRect();
@@ -10731,7 +10764,7 @@
       lastNow = now;
       const homeVisible = homeScreen && !homeScreen.classList.contains('hidden');
 
-      if (!document.hidden && homeVisible) {
+      if (!document.hidden && homeVisible && !storyCovers()) {
         const m = getMetrics();
         if (x > m.maxX) x = m.maxX;
         tryMeal(now);
@@ -11232,22 +11265,11 @@
   showHome();
 
   // 初次登入遊戲：簡短開場後直接進第一關練習，30 秒內摸到核心玩法
-  const FIRST_LOGIN_SYNOPSIS = [
-    {
-      speaker: '00:00・紅線事務所',
-      text: '封著百隻妖怪的《百鬼錄》深夜被撕開一道口子，委託機吐出整疊求救訊號。'
-    },
-    {
-      speaker: '式神・墨丸',
-      text: '「主人，拿起紅線把妖怪圈進結界吧！記住——千萬別手滑把我也封進紅線裡！」'
-    }
-  ];
   let prologueSeen = false;
   try { prologueSeen = localStorage.getItem(PROLOGUE_KEY) === '1'; } catch {}
   if (!prologueSeen && clearedSet.size === 0) {
-    playStorySlides(FIRST_LOGIN_SYNOPSIS, {
+    playStorySlides(STORY_DATA.prologue, {
       chapter: 1,
-      bg: 'office',
       skipLabel: '先回事務所',
       nextLabel: '開始新手練習',
       onSkip: () => {
