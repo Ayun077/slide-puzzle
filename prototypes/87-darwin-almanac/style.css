@@ -2781,3 +2781,42 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .slip-card { padding: 0 9px 12px; border: 6px solid var(--wc-paper); }
 .slip-card, .turn-card { border-radius: 6px; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #a99a78, 4px 4px 0 #6f6248, 5px 5px 0 #1b140e, 12px 14px 0 rgba(5, 3, 1, 0.72); }
 .dossier-shell:not(.play-full) .top-bar .back-link { color: var(--wc-paper); }
+
+/* 換你排牌（2026-12-28，lay.js）：上面是人，下面兩排牌，三格各挑一張 */
+#layView { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 8px; overflow: hidden auto; font-family: var(--serif); color: var(--wc-paper); }
+#layView.hidden { display: none; }
+#layView h2 { flex: none; display: flex; justify-content: space-between; margin: 0; font: 700 20px/26px var(--serif); color: var(--wc-paper); }
+.lay-skip { position: relative; padding: 0 2px; border: 0; background: none; color: #d9cfb8; font: 400 15px/26px var(--serif); cursor: pointer; }
+.lay-skip::after { content: ""; position: absolute; inset: -9px -12px; }
+.lay-who { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border: 4px solid var(--wc-paper); border-radius: 2px; background: var(--wc-paper); color: #1b140e; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 6px 7px 0 #0b0704; }
+.lay-who > span:not(.rubber-stamp) { flex: 1; min-height: 0; border: 1.5px solid #1b140e; overflow: hidden; }
+.lay-who svg { display: block; width: 100%; height: 100%; }
+.lay-who > .lay-eyes { flex: 0 0 38% !important; border-bottom: 0 !important; }
+.lay-who p { flex: none; margin: 0; padding: 5px 4px 2px; font: 700 18px/1.35 var(--serif); text-align: center; }
+#layView .rubber-stamp { position: absolute; left: 14px; top: 14px; right: auto; bottom: auto; padding: 4px 12px; border: 2px solid var(--wc-vermilion); background: var(--wc-vermilion); color: var(--wc-paper); font: 900 22px/1.3 var(--serif); }
+.lay-spots { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; margin-top: 4px; font: 700 14.5px/22px var(--serif); text-align: center; }
+.lay-spots > span { position: relative; justify-self: center; }
+.lay-spots > span .pen { inset: -3px -9px; width: calc(100% + 18px); height: calc(100% + 6px); }
+.lay-card { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 0 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.lay-card:disabled { cursor: default; }
+.lay-flip { position: relative; width: min(84%, 11.2dvh); aspect-ratio: 4 / 5; perspective: 600px; transition: translate 0.18s, opacity 0.18s; }
+.lay-flip > span { position: absolute; inset: 0; border: 3px solid var(--wc-paper); border-radius: 4px; background: #1b140e; overflow: hidden; backface-visibility: hidden; transition: transform 0.4s; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 5px 6px 0 #0b0704; }
+.lay-flip :is(img, .lay-back svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.is-rev .lay-front img { rotate: 180deg; }
+.lay-back { transform: rotateY(180deg); }
+.is-out .lay-back { transform: none; }
+.is-out .lay-front { transform: rotateY(-180deg); }
+.lay-card em { min-height: 38px; margin-top: 6px; font: 600 13.5px/1.4 var(--serif); text-wrap: balance; }
+.is-out em { visibility: hidden; }
+.lay-flip .pen { inset: -3px -8px; width: calc(100% + 16px); height: calc(100% + 8px); animation: none !important; }
+.lay-flip .pen.is-new { animation: penIn 0.25s ease-out both !important; }
+.lay-card.is-rest { opacity: 0.45; }
+.is-on .lay-flip { translate: 0 -4px; }
+.is-wrong em { color: #ef7a62; }
+.lay-card:focus-visible { outline: 2px solid var(--wc-paper); outline-offset: 1px; }
+#layView .ticket { flex: none; }
+#layView .ticket:disabled { visibility: hidden; }
+.lay-tip { position: absolute; left: 0; right: 0; bottom: 26px; margin: 0; font-size: 18px; font-weight: 700; line-height: 26px; text-align: center; pointer-events: none; }
+@media (max-height: 700px) { #layView { gap: 5px; } .lay-who p { font-size: 16px; padding-top: 3px; } #layView .ticket { height: 46px; } }
+@media (max-height: 600px) { .lay-who > .lay-eyes { flex-basis: 28% !important; } }
+@media (prefers-reduced-motion: reduce) { .lay-flip, .lay-flip > span { transition: none; } .lay-flip .pen.is-new { animation: none !important; } }
