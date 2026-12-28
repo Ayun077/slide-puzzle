@@ -1,8 +1,9 @@
-/** 序章動畫試看：11 個鏡頭、約 30 秒。筆刷抄自 title.js、敲擊聲抄自 game.js，畫風和聲音跟遊戲同一套。
- *  畫面以 390×844 為準，放大到蓋滿；重要的東西放在 y 110～735，矮手機裁到也看得到。 */
+/** 序章動畫：11 個鏡頭、約 31 秒。只有第一次玩、或在「劇情」分頁重看時，game.js 的 playFilm 才載入這支。
+ *  筆刷跟 title.js 同一套。畫面以 390×844 為準，放大到蓋滿；重要的東西放在 y 110～735，矮手機裁到也看得到。
+ *  字幕在 game.js 的 STORY_PROLOGUE，這裡的 line 是第幾句。改了這支，game.js 裡的 film.js?v= 要加一。 */
 (() => {
   const P = '#eae3d0', U = '#3d55c2', N = '#2b3d92', K = '#29211f', R = '#ff7d6a', D = '#a5332a', Y = '#f6c453', M = '#cfc19c';
-  const W = 390, H = 844, Q = 1.6; // Q＝圖層的細緻度
+  const W = 390, H = 844, Q = 1.6; // Q＝圖層的解析度
   let c, seed = 1;
   const hash = n => { let t = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); t = Math.imul(t ^ t >>> 12, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) / 4294967296; };
   const noise = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(i + seed * 977) * (1 - u) + hash(i + 1 + seed * 977) * u) * 2 - 1; };
@@ -91,7 +92,7 @@
   // hit＝[秒, 聲音, 音量, 音高]；say＝這個鏡頭開始時換上的字幕（'' 清掉）
   const SHOTS = [
     { // 1 夜裡只有爺爺的店亮著
-      len: 2.1, delay: 0.25, say: '爺爺在淺草開了一間彈珠店。', hit: [[0.35, 'wood', 0.25], [0.5, 'bell', 0.1]],
+      len: 2.1, delay: 0.25, line: 0, hit: [[0.35, 'wood', 0.25], [0.5, 'bell', 0.1]],
       draw(t) {
         cam(1 + ease(t / 2.5) * 0.3, 195, 520, () => {
           full('s1bg', () => {
@@ -115,7 +116,7 @@
         });
       } },
     { // 2 一鎚一鎚敲釘子
-      len: 2.1, say: '爺爺在淺草開了一間彈珠店。', hit: [[0.42, 'nail', 0.5, 1], [1.02, 'nail', 0.55, 1.08], [1.62, 'nail', 0.62, 1.18]],
+      len: 2.1, line: 0, hit: [[0.42, 'nail', 0.5, 1], [1.02, 'nail', 0.55, 1.08], [1.62, 'nail', 0.62, 1.18]],
       draw(t) {
         const beats = [0.42, 1.02, 1.62], n = beats.filter(b => t >= b).length, since = n ? t - beats[n - 1] : 9, len = 120 - n * 30, top = 560 - len;
         const next = beats[n] ?? 9, wind = n >= 3 ? ease(seg(since, 0.06, 0.4)) * 0.8 : next - t < 0.1 ? cl((next - t) / 0.1) : ease(seg(since, 0.04, 0.3)), sh = since < 0.12 ? (0.12 - since) * 60 : 0;
@@ -136,8 +137,8 @@
           if (since < 0.16) { const k = since / 0.16; burst(202, top, 26 + k * 34, 54 + k * 80, 11, 0.2, P, 0.16); burst(202, top, 22 + k * 24, 36 + k * 60, 11, 0.45, Y, 0.12); }
         }, (hash(Math.floor(t * 60)) - 0.5) * sh, sh * 0.6);
       } },
-    { // 3 小時候的你踮著腳看
-      len: 2.2, say: '你小時候，天天都待在這裡。', hit: [[0.3, 'glass', 0.16, 1], [0.62, 'glass', 0.14, 1.12], [0.95, 'glass', 0.16, 0.94], [1.3, 'glass', 0.14, 1.2], [1.65, 'glass', 0.16, 1.05], [2.0, 'bell', 0.14]],
+    { // 3 小時候的你抬頭看
+      len: 2.2, line: 1, hit: [[0.3, 'glass', 0.16, 1], [0.62, 'glass', 0.14, 1.12], [0.95, 'glass', 0.16, 0.94], [1.3, 'glass', 0.14, 1.2], [1.65, 'glass', 0.16, 1.05], [2.0, 'bell', 0.14]],
       draw(t) {
         cam(1.12 - ease(t / 2.5) * 0.1, 195, 460, () => {
           full('s3bg', () => {
@@ -166,7 +167,7 @@
         });
       } },
     { // 4 跟著一顆珠子往下掉
-      len: 2.7, say: '你小時候，天天都待在這裡。', hit: [[0.34, 'glass', 0.32, 0.9], [0.7, 'glass', 0.34, 1.05], [1.06, 'glass', 0.36, 1.2], [1.42, 'glass', 0.4, 1.4], [1.8, 'taiko', 0.5], [1.82, 'bell', 0.26], [1.92, 'bell', 0.2, 0.94], [2.02, 'bell', 0.22], [2.12, 'bell', 0.16, 0.94]],
+      len: 2.7, line: 1, hit: [[0.34, 'glass', 0.32, 0.9], [0.7, 'glass', 0.34, 1.05], [1.06, 'glass', 0.36, 1.2], [1.42, 'glass', 0.4, 1.4], [1.8, 'taiko', 0.5], [1.82, 'bell', 0.26], [1.92, 'bell', 0.2, 0.94], [2.02, 'bell', 0.22], [2.12, 'bell', 0.16, 0.94]],
       draw(t) {
         const key = [[0, 230, -60], [0.34, 172, 250], [0.7, 232, 520], [1.06, 150, 800], [1.42, 222, 1080], [1.8, 195, 1372]], win = t >= 1.8;
         let bx = 195, by = 1372; for (let i = 1; i < key.length; i++) if (t < key[i][0]) { const [a, x, y] = key[i - 1], [b, u, v] = key[i], f = (t - a) / (b - a); bx = x + (u - x) * f; by = y + (v - y) * f * f - (i > 1 ? Math.sin(f * Math.PI) * 46 : 0); break; }
@@ -191,7 +192,7 @@
         }
       } },
     { // 5 燈一盞一盞熄掉
-      len: 3.2, say: '三個月前爺爺過世，留下這間店，還有一大筆債。', delay: 1.75, hit: [[0.45, 'click', 0.34], [0.85, 'click', 0.32, 0.94], [1.25, 'click', 0.32, 0.88], [1.7, 'taiko', 0.26, 0.8]],
+      len: 3.2, line: 2, delay: 1.75, hit: [[0.45, 'click', 0.34], [0.85, 'click', 0.32, 0.94], [1.25, 'click', 0.32, 0.88], [1.7, 'taiko', 0.26, 0.8]],
       draw(t) {
         const off = [0.45, 0.85, 1.25, 1.7], xs = [40, 350, 122, 268], lit = xs.map((_, i) => t < off[i]), dark = t >= 1.7;
         cam(1 + ease(t / 3.2) * 0.16, 195, 560, () => {
@@ -214,7 +215,7 @@
         });
       } },
     { // 6 帳單一張一張落下來
-      len: 2.3, say: '三個月前爺爺過世，留下這間店，還有一大筆債。', hit: [[0.12, 'paper', 0.4], [0.38, 'paper', 0.42, 1.1], [0.6, 'paper', 0.44, 0.95], [0.8, 'paper', 0.46, 1.05], [0.98, 'paper', 0.5, 0.9], [1.42, 'taiko', 0.7], [1.42, 'wood', 0.5]],
+      len: 2.3, line: 2, hit: [[0.12, 'paper', 0.4], [0.38, 'paper', 0.42, 1.1], [0.6, 'paper', 0.44, 0.95], [0.8, 'paper', 0.46, 1.05], [0.98, 'paper', 0.5, 0.9], [1.42, 'taiko', 0.7], [1.42, 'wood', 0.5]],
       draw(t) {
         const B = [[0.12, 110, 330, -0.32], [0.38, 290, 300, 0.26], [0.6, 120, 560, 0.18], [0.8, 290, 560, -0.2], [0.98, 198, 440, -0.05]], s = t - 1.42, sh = s > 0 && s < 0.18 ? (0.18 - s) * 90 : 0;
         const bill = (key, big) => pic(key, -130, -170, 270, 350, () => {
@@ -234,7 +235,7 @@
         }, (hash(Math.floor(t * 60)) - 0.5) * sh, sh);
       } },
     { // 7 店門被鎖上：跟第 1 鏡亮著燈的店對照
-      len: 2.1, say: '造幣社鎖了店門。半年內沒還清，店就是他們的。', hit: [[0.34, 'koban', 0.3, 0.55], [0.36, 'taiko', 0.6], [0.5, 'koban', 0.2, 0.62]],
+      len: 2.1, line: 3, hit: [[0.34, 'koban', 0.3, 0.55], [0.36, 'taiko', 0.6], [0.5, 'koban', 0.2, 0.62]],
       draw(t) {
         const f = seg(t, 0.12, 0.34), s = t - 0.34, sh = s > 0 && s < 0.2 ? (0.2 - s) * 70 : 0, swing = s > 0 ? Math.sin(s * 13) * 0.22 * Math.exp(-s * 2.6) : 0;
         cam(1 + ease(t / 2.1) * 0.1, 195, 440, () => {
@@ -245,7 +246,7 @@
             [[56, 0], [197, 1]].forEach(([x]) => { box(x, 326, 137, 366, U); box(x + 9, 336, 119, 346, N); for (let i = 1; i < 4; i++) brush([[x + i * 34, 336], [x + i * 34, 682]], 5, U, [1, 1]); for (let i = 1; i < 6; i++) brush([[x + 8, 336 + i * 58], [x + 129, 336 + i * 58]], 5, U, [1, 1]); }); brush([[195, 324], [195, 692]], 7, K, [1, 1]); edge(54, 324, 282, 370, 6, K);
           });
           [[22, '遊'], [368, '技']].forEach(([x, w], i) => pic('s7lan' + i, x - 40, 300, 80, 130, () => { grp(90 + i); lantern(x, 366, 27, '#5a4f4a', w, K); edge(x - 1, 330, 2, 1, 1, K); }));
-          // 鎖鏈從兩邊甩過來，中間掛著大鎖
+          // 鐵鍊從兩邊甩過來，中間掛著大鎖
           if (f > 0) { c.save(); c.translate(0, (1 - f) * -260); pic('s7chain', -40, 380, 470, 290, () => {
             [[[-20, 400], [410, 620]], [[410, 400], [-20, 620]]].forEach(([a, b]) => { const n = 15, r = Math.atan2(b[1] - a[1], b[0] - a[0]); for (let i = 0; i <= n; i++) at(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, () => { if (i % 2) { brush([[-17, 0], [17, 0]], 13, K, [1, 1], 0.05); brush([[-15, 0], [15, 0]], 6, M, [1, 1], 0.05); } else { loop(0, 0, 17, 9.5, 12, K); loop(0, 0, 17, 9.5, 5.5, P); } }, r); }); });
             at(195, 500, () => pic('s7lock', -80, -60, 160, 210, () => {
@@ -254,7 +255,7 @@
         }, (hash(Math.floor(t * 60)) - 0.5) * sh, sh);
       } },
     { // 8 帝都造幣社
-      len: 2.5, say: '造幣社鎖了店門。半年內沒還清，店就是他們的。', hit: [[0.05, 'taiko', 0.4, 0.8], [0.9, 'koban', 0.22], [1.7, 'koban', 0.2, 0.92]],
+      len: 2.5, line: 3, hit: [[0.05, 'taiko', 0.4, 0.8], [0.9, 'koban', 0.22], [1.7, 'koban', 0.2, 0.92]],
       draw(t) {
         const k = ease(t / 2.5);
         cam(1.34 - k * 0.3, 195, 620, () => {
@@ -276,7 +277,7 @@
         }), 0, k * 96);
       } },
     { // 9 十家店的燈一盞一盞暗下去
-      len: 2.9, say: '要把十家老店的債都還清，才拿得回店。', hit: [[0.3, 'click', 0.2], [0.44, 'click', 0.2, 0.96], [0.58, 'click', 0.2, 0.92], [0.72, 'click', 0.2, 0.88], [0.86, 'click', 0.2, 0.84], [1.0, 'click', 0.2, 0.8], [1.14, 'click', 0.2, 0.76], [1.28, 'click', 0.2, 0.72], [1.42, 'click', 0.2, 0.7], [1.56, 'click', 0.24, 0.62], [2.45, 'bell', 0.16]],
+      len: 2.9, line: 4, hit: [[0.3, 'click', 0.2], [0.44, 'click', 0.2, 0.96], [0.58, 'click', 0.2, 0.92], [0.72, 'click', 0.2, 0.88], [0.86, 'click', 0.2, 0.84], [1.0, 'click', 0.2, 0.8], [1.14, 'click', 0.2, 0.76], [1.28, 'click', 0.2, 0.72], [1.42, 'click', 0.2, 0.7], [1.56, 'click', 0.24, 0.62], [2.45, 'bell', 0.16]],
       draw(t) {
         const m = (x, y) => [(x - 376) * 0.62 + 195, (y - 340) * 0.72 + 410], pts = [[128, 552], [262, 548], [246, 494], [344, 462], [438, 438], [560, 112], [478, 396], [508, 398], [462, 452], [520, 440]].map(q => m(...q)), order = [5, 9, 6, 8, 4, 3, 2, 1, 0, 7], z = ease(seg(t, 1.5, 2.7));
         cam(1 + z * 0.45, 195 - z * 90, 420 + z * 170, () => {
@@ -291,7 +292,7 @@
         });
       } },
     { // 10 走向第一家店
-      len: 2.9, say: '從最遠的博多，一路還回淺草。', hit: [[0.3, 'wood', 0.2], [0.75, 'wood', 0.18, 1.06], [1.2, 'wood', 0.2], [1.65, 'wood', 0.18, 1.06], [2.1, 'wood', 0.2]],
+      len: 2.9, line: 5, hit: [[0.3, 'wood', 0.2], [0.75, 'wood', 0.18, 1.06], [1.2, 'wood', 0.2], [1.65, 'wood', 0.18, 1.06], [2.1, 'wood', 0.2]],
       draw(t) {
         const k = ease(t / 3.2), step = seg(t, 0, 2.35), X = 34 + step * 62, w = t < 2.35 ? Math.sin(t * 7) : 0;
         const go = ease(seg(t, 1.9, 2.7)); cam(1.02 + k * 0.1 + go * 0.6, 230 + go * 100, 560 - go * 40, () => {
@@ -320,7 +321,7 @@
         });
       } },
     { // 11 老闆低頭看鍋子，抬頭看你
-      len: 6, say: '「你是老師傅的孫子吧？\n造幣社說，誰能在這台上\n打到帳單的數字，債就一筆勾銷。」', who: '博多屋台老闆', delay: 1.35, hit: [[0.9, 'bell', 0.14]],
+      len: 6, line: 6, delay: 1.35, hit: [[0.9, 'bell', 0.14]],
       draw(t) {
         const up = ease(seg(t, 0.85, 1.15)), d = 1 - up, bob = Math.sin(t * 2.2) * 1.6 * up;
         cam(1 + out(seg(t, 0.85, 1.2)) * 0.09, 195, 400, () => {
@@ -354,7 +355,7 @@
               blob([[-98, -72], [-96, -112], [-70, -150], [0, -168], [70, -150], [96, -112], [98, -72], [0, -96]], K); [[-52, -134, -58, -112], [-16, -148, -18, -122], [22, -148, 24, -122], [56, -134, 62, -112]].forEach(([a, b, e, g]) => brush([[a, b], [e, g]], 3.4, P));
               blob([[-107, -100], [-56, -116], [0, -121], [56, -116], [107, -100], [106, -54], [56, -72], [0, -77], [-56, -72], [-106, -54]], K); blob([[-100, -94], [-54, -109], [0, -114], [54, -109], [100, -94], [99, -64], [54, -80], [0, -85], [-54, -80], [-99, -64]], P); brush([[-98, -79], [-54, -94], [0, -99], [54, -94], [98, -79]], 7, D, [1, 1], 0.05); }));
           });
-          // 湯杓、鍋子
+          // 湯匙、鍋子
           pic('s10ladle', 90, 480, 250, 200, () => { brush([[170, 668], [312, 520]], 19, K, [1, 1], 0.05); brush([[170, 668], [310, 522]], 11, M, [1, 1], 0.05); });
           full('s10pot', () => {
             blob([[38, 668], [38, 652], [140, 640], [242, 652], [242, 668], [226, 800], [54, 800]], K); disc(140, 660, 90, Y, 11); [[96, 658], [128, 663], [160, 657], [186, 662]].forEach(([x, y]) => brush([[x - 14, y], [x, y - 4], [x + 14, y]], 3, D)); brush([[44, 690], [140, 700], [236, 690]], 4, U);
@@ -373,7 +374,7 @@
   const which = t => { let i = SHOTS.length - 1; while (i && t < SHOTS[i].from) i--; return i; };
   // cx 的座標已經調成 390×844；t＝整段的秒數
   function draw(cx, t) {
-    c = cx; const i = which(t); grp(i + 1); const s = SHOTS[i], u = Math.min(s.len, t - s.from);
+    c = cx; const i = which(t); grp(i + 1); const s = SHOTS[i], u = i === SHOTS.length - 1 ? t - s.from : Math.min(s.len, t - s.from); // 最後一鏡停在老闆身上，等玩家點
     c.save(); s.draw(u); c.restore();
     // 換鏡頭：一刀墨色斜掃過去
     const cut = (v, back) => { const x = -200 + v * 800; tri([[x - (back ? 900 : 0), -60], [x + 120, -60], [x - 90, 904], [x - (back ? 900 : 210), 904]], K); };
@@ -381,73 +382,19 @@
     c.drawImage(grainTex(), 0, 0, W, H);
     return i;
   }
-  // 先把每個鏡頭的圖層畫好，播的時候才不會卡
-  async function warm(tick) {
-    const o = document.createElement('canvas'); o.width = 39; o.height = 84; const x = o.getContext('2d');
-    for (let i = 0; i < SHOTS.length; i++) { for (const k of [0, 0.3, 0.6, 0.78, 1]) { draw(x, SHOTS[i].from + SHOTS[i].len * k * 0.995); await new Promise(r => setTimeout(r)); } if (tick) tick((i + 1) / SHOTS.length); }
-  }
+  // 先把第 i 個鏡頭的圖層畫好，播到的時候才不會卡；一次畫一個時間點，中間讓畫面有空檔
+  const tiny = document.createElement('canvas'); tiny.width = 39; tiny.height = 84;
+  const WARM = [0, 0.3, 0.6, 0.78, 0.995];
+  const warm = (i, k) => { draw(tiny.getContext('2d'), SHOTS[i].from + SHOTS[i].len * WARM[k]); return k + 1 < WARM.length; };
 
-  // ---------- 聲音 ----------
-  const WOOD_BOX = [[205, 0.075, 1], [372, 0.055, 0.8], [655, 0.038, 0.5], [1080, 0.024, 0.28]];
-  const hitBufs = {};
-  function hitBuffer(ac, key, spec) {
-    if (hitBufs[key]) return hitBufs[key];
-    const sr = ac.sampleRate, last = Math.max(...spec.hits.map(h => h[0]));
-    const ring = Math.max(0.1, ...spec.modes.map(m => m[1])) * 1.5;
-    const n = Math.ceil(sr * Math.max(last + ring, spec.roll ? 0.34 : 0) + sr * 0.03);
-    const d = new Float32Array(n);
-    const add = (t0, f, t60, a) => {
-      if (f > sr * 0.45 || a < 0.0005) return;
-      const s = Math.floor(t0 * sr), m = Math.min(n - s, Math.ceil(t60 * 1.5 * sr)), k = -6.9 / (t60 * sr), w = Math.PI * 2 * f / sr;
-      for (let i = 0; i < m; i++) d[s + i] += Math.sin(w * i) * Math.exp(k * i) * a;
-    };
-    // 接觸越久，高頻越出不來
-    const dull = f => 1 / (1 + Math.pow(f * spec.soft / 1000 * 1.6, 2));
-    spec.hits.forEach(([t, v, p = 1]) => {
-      spec.modes.forEach(([f, dec, a]) => {
-        add(t, f * p, dec, a * v * dull(f));
-        add(t, f * p * 1.0023, dec * 0.8, a * v * 0.35 * dull(f)); // 真東西不會完美對稱，兩個很近的音會互相晃
-      });
-      WOOD_BOX.forEach(([f, dec, a]) => add(t, f * (0.97 + Math.random() * 0.06), dec, a * v * spec.wood * 0.55));
-      const s = Math.floor(t * sr), m = Math.min(n - s, Math.floor(sr * 0.006));
-      let lp = 0; const c = Math.min(0.9, 0.12 / (spec.soft + 0.05));
-      for (let i = 0; i < m; i++) { lp += ((Math.random() * 2 - 1) - lp) * c; d[s + i] += lp * Math.pow(1 - i / m, 3) * spec.grit * v * 1.6; }
-    });
-    if (spec.roll) {
-      let a = 0, b = 0;
-      for (let i = Math.floor(sr * 0.02); i < n; i++) {
-        const x = i / sr, u = Math.min(1, (x - 0.02) / 0.03) * Math.max(0, 1 - x / 0.33);
-        a += ((Math.random() * 2 - 1) - a) * 0.16; b += (a - b) * 0.03;
-        d[i] += (a - b) * u * u * spec.roll * (1.6 + Math.sin(x * 2 * Math.PI * 46) * 0.6);
-      }
-    }
-    // 木箱裡的幾次近距離反射，少了它會乾得像電子音
-    const dry = d.slice();
-    [[0.0071, 0.2], [0.0127, 0.14], [0.0213, 0.09]].forEach(([t, g]) => {
-      const s = Math.floor(t * sr); let lp = 0;
-      for (let i = s; i < n; i++) { lp += (dry[i - s] - lp) * 0.35; d[i] += lp * g; }
-    });
-    let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
-    const tail = Math.floor(sr * 0.02);
-    for (let i = 0; i < n; i++) d[i] *= 0.95 / pk * Math.min(1, (n - 1 - i) / tail);
-    const buf = ac.createBuffer(1, n, sr); buf.getChannelData(0).set(d);
-    return (hitBufs[key] = buf);
-  }
-  function playHit(ac, key, spec, vol, when = 0, rate = 1) {
-    const s = ac.createBufferSource(), g = ac.createGain();
-    s.buffer = hitBuffer(ac, key, spec); s.playbackRate.value = rate; g.gain.value = vol;
-    s.connect(g); g.connect(ac.destination); s.start(when || ac.currentTime);
-  }
-  const BELL_HAND = { modes: [[1240, 0.32, 1], [2510, 0.26, 0.8], [3720, 0.18, 0.6], [5230, 0.11, 0.4], [7100, 0.07, 0.2]], hits: [[0, 1]], soft: 0.05, wood: 0.05, grit: 0.2 };
-  const DRUM_TAIKO = { modes: [[82, 0.3, 1], [131, 0.22, 0.8], [176, 0.17, 0.6], [268, 0.11, 0.45], [410, 0.07, 0.25]], hits: [[0, 1]], soft: 0.5, wood: 0.35, grit: 0.5 };
+  // 聲音的材質（game.js 的 playHit 來敲）；bell、taiko 用遊戲本來的
   const HIT = {
     nail: { modes: [[1890, 0.09, 1], [3320, 0.07, 0.8], [5180, 0.045, 0.5]], hits: [[0, 1]], soft: 0.06, wood: 1.5, grit: 0.4 },
     glass: { modes: [[3150, 0.06, 1], [5420, 0.045, 0.8], [8130, 0.03, 0.5]], hits: [[0, 1]], soft: 0.04, wood: 0.6, grit: 0.35 },
     wood: { modes: [[430, 0.05, 1], [820, 0.035, 0.6]], hits: [[0, 1], [0.02, 0.3]], soft: 0.3, wood: 1.4, grit: 0.3 },
     click: { modes: [[1180, 0.03, 0.6], [2450, 0.02, 1], [4100, 0.014, 0.7]], hits: [[0, 1], [0.045, 0.5, 0.8]], soft: 0.05, wood: 0.7, grit: 0.5 },
     paper: { modes: [[210, 0.03, 0.5], [460, 0.02, 0.3]], hits: [[0, 0.6], [0.012, 1], [0.03, 0.5]], soft: 0.02, wood: 0.6, grit: 2.2 },
-    koban: { modes: [[1460, 0.55, 1], [2345, 0.46, 0.85], [3905, 0.3, 0.6], [5680, 0.18, 0.4]], hits: [[0, 1], [0.05, 0.6, 1.06]], soft: 0.06, wood: 0.35, grit: 0.3 },
-    bell: BELL_HAND, taiko: DRUM_TAIKO
+    koban: { modes: [[1460, 0.55, 1], [2345, 0.46, 0.85], [3905, 0.3, 0.6], [5680, 0.18, 0.4]], hits: [[0, 1], [0.05, 0.6, 1.06]], soft: 0.06, wood: 0.35, grit: 0.3 }
   };
-  window.PROLOGUE = { W, H, TOTAL, SHOTS, draw, warm, which, hit: (ac, name, vol, rate = 1) => playHit(ac, name, HIT[name], vol, 0, rate), warmSound: ac => Object.keys(HIT).forEach(k => hitBuffer(ac, k, HIT[k])) };
+  window.SHOWA_FILM = { W, H, TOTAL, SHOTS, HIT, draw, warm, which, free: () => { kept.clear(); paper = null; } };
 })();
