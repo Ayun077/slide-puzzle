@@ -225,15 +225,34 @@ func show_market() -> void:
 			_count(b, int(e[1]))
 		g.add_child(b)
 	for id: String in _missing_rares(mine):  # 還沒有的：影子＋收購價，看得出值多少
-		g.add_child(_ghost(id, Vector2((W - 28) / 4, 41), 140.0, 11, Color(0.35, 0.16, 0.12, 0.34), Ui.price_tag(Market.sell_price(id), 22, Ui.DIM), Color("#f3e3c6"), 32))
+		g.add_child(_ghost(id, Vector2((W - 28) / 4, 41), 140.0, 11, Color("#c4958a"), Color("#8f554c"), Ui.price_tag(Market.sell_price(id), 22, Ui.DIM), Color("#f3e3c6"), 32))
 
 
 ## 手上沒有的東西畫成影子，點了只說去哪裡拿（跟物品圖鑑同一個做法）
-func _ghost(id: String, box: Vector2, px: float, low: int, shade: Color, tag: Control = null, face := Color("#fff6e0"), wide := 0) -> Button:
+func _ghost(id: String, box: Vector2, px: float, low: int, shade: Color, fish: Color, tag: Control = null, face := Color("#fff6e0"), wide := 0) -> Button:
 	var b := _good(id, box, px, low, tag, _about_missing.bind(id), face, wide)
 	b.set_meta("ghost", id)
-	(b.get_meta("pic") as Control).modulate = shade
+	(b.get_meta("pic") as Control).material = _plaque(shade, fish) if id.begins_with("specimen_") else _flat(shade)
 	return b
+
+
+## 標本的影子：整塊塗成單色只剩一個方塊，所以木牌和魚分兩個顏色
+static func _plaque(wood: Color, fish: Color) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform vec4 wood : source_color;
+uniform vec4 fish : source_color;
+void fragment() {
+	vec3 c = COLOR.rgb;
+	float d = min(min(distance(c, vec3(0.545, 0.353, 0.204)), distance(c, vec3(0.788, 0.608, 0.404))), distance(c, vec3(0.42)));
+	bool is_fish = d > 0.12 && max(c.r, max(c.g, c.b)) > 0.4;
+	COLOR = vec4(is_fish ? fish.rgb : wood.rgb, step(0.6, COLOR.a));
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("wood", wood)
+	mat.set_shader_parameter("fish", fish)
+	return mat
 
 
 func _about_missing(id: String) -> void:
@@ -412,7 +431,7 @@ func show_bag() -> void:
 		if n > 0:
 			_count(b, n)
 		else:
-			(b.get_meta("pic") as Control).modulate = Color(0.1, 0.2, 0.08, 0.35)
+			(b.get_meta("pic") as Control).material = _flat(Color("#7aa866"))
 			b.disabled = true
 		_view.add_child(b)
 	var room := int((p[3] - p[2]) / 37.0) * 4
@@ -442,7 +461,7 @@ func _pocket(key: String, list: Array, missing: Array, x: int, y: int, w: int, h
 			_count(b, int(e[1]))
 		g.add_child(b)
 	for id: String in missing:
-		g.add_child(_ghost(id, Vector2(w / 4, 37), 148.0, 2, Color(0.08, 0.04, 0.02, 0.5)))
+		g.add_child(_ghost(id, Vector2(w / 4, 37), 148.0, 2, Color("#94704a"), Color("#d2ab78")))
 
 
 func _about_good(id: String, n: int) -> void:
