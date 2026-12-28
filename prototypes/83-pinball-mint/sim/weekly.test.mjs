@@ -89,15 +89,19 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
   check(run.stage.id === wk.stage.id, `盤面照本週指定（${run.stage.name || run.stage.id}）`);
   check(run.marble.id === wk.marble.id, `彈珠照本週指定（${run.marble.id}，不是自己裝的 goyo）`);
   check(!run.marble.lv || run.marble.lv === 1, '自己磨的彈珠等級不算');
-  check(run.dropsLeft === 5 + U.extraDrops + (wk.rule.drops || 0),
+  const charm = id => (run.relics || []).filter(r => r === id).length; // 本週指定的御守也可能多給珠、多給拍台
+  check(run.dropsLeft === 5 + U.extraDrops + (wk.rule.drops || 0) + charm('tanuki_drum'),
     `彈珠數照公定改造（${run.dropsLeft} = 5 + ${U.extraDrops}${wk.rule.drops ? ` + ${wk.rule.drops}` : ''}）`);
-  check(run.nudgesLeft === 2 + U.nudgeCap + (wk.rule.nudges || 0),
+  check(run.nudgesLeft === 2 + U.nudgeCap + (wk.rule.nudges || 0) + charm('oni_gawara'),
     `拍台次數照公定改造（${run.nudgesLeft}）`);
   // 本週指定彈珠是開元方孔錢時，彈珠本身多給 1 次拔釘（人人相同）
   check(run.wrenchLeft === 1 + U.wrenchUses + (wk.marble.id === 'brass' ? 1 : 0), `拔釘次數照公定改造（${run.wrenchLeft}）`);
   check((run.relics || []).length === 2, `開局只有本週指定的 2 個御守（${(run.relics || []).length} 個）`);
   check(!run.inventory.senryo && !run.inventory.raiko, '回饋限定零件不帶進來');
-  check(run.inventory.split === 2 && run.inventory.gold === 1 && run.inventory.mult === 1, '開局零件全員一樣');
+  const other = load(); // 什麼都沒有的玩家
+  other.startStage(wk.stage.id, 'weekly');
+  const sum = inv => Object.values(inv).reduce((a, b) => a + b, 0);
+  check([run, other.run].every(r => sum(r.inventory) === 4 + (wk.rule.parts || 0) && r.inventory.split >= 2 && r.inventory.gold >= 1 && r.inventory.mult >= 1), `開局零件全員一樣多（${sum(run.inventory)} 個；規則送的那幾個種類是抽的）`);
   check(run.mutator === wk.rule, `規則就是本週規則（${wk.rule.name}）`);
   check(api.stageEntryFee(run.stage) > 0 && api.save.gems === gemsBefore,
     `不收入場費（這台主線入場需 ${api.stageEntryFee(run.stage)} 錠，本週名台金錠沒少）`);

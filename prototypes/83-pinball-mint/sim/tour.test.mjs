@@ -60,7 +60,7 @@ for (const s of a.ARTIFACT_SETS) for (const p of s.pieces) { const b = a.STAGES[
   one.save.login = { d: today, n: 1 };
   ok(!one.loginBonusDue(), '今天蓋過就不再跳');
 }
-ok(a.STORY_PROLOGUE.length <= 4 && a.STORY_PROLOGUE.every(l => l.zh && l.ja && l.en && l.zh.replace(/[「」]/g, '').length <= 32), '序章最多 4 頁、每頁 32 字內、三語齊全');
+ok(a.STORY_PROLOGUE.length <= 7 && a.STORY_PROLOGUE.every(l => l.zh && l.ja && l.en && l.zh.replace(/[「」\n]/g, '').length <= 36), '序章動畫最多 7 句字幕、每句 36 字內、三語齊全');
 { // 過第 1 關回主頁：主頁、選關頁各只講一步，其餘用到才講（2026-12-25）
   const T = id => a.HUB_TOURS.find(t => t.id === id), src = id => T(id).when.toString();
   ok(T('home').steps().length === 1 && T('region').steps().length === 1, '主頁和選關頁第一次各只講一步');

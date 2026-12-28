@@ -6298,3 +6298,18 @@ html[data-skin]:not(#_) .vs-side { clip-path: none; border-radius: 0 0 10px 10px
 html[data-skin]:not(#_) .radio-slips { overflow: hidden; }
 html[data-skin="night"] .feat-modal .show-btn.wide { color: #eae3d0; }
 html[data-skin]:not(#_) :is(.plate-hang, .plate-hang > :is(canvas, button, div)) { border-radius: 10px; }
+
+/* ===== 序章動畫（film.js）：畫面滿版，字幕是底下一塊墨色圓角牌 ===== */
+.story-film { position: absolute; top: 0; bottom: 0; left: 50%; width: min(100%, 62vh); height: 100%; transform: translateX(-50%); }
+html[data-skin]:not(#_) .story-scene.film { background: #1b1513; }
+.story-scene.film .story-bg, .story-scene.film .story-shade, .story-scene.film .story-head, .story-scene.film .story-stage, .story-scene.film .story-face { display: none; }
+.story-scene.film .story-frame { width: min(100%, 62vh); justify-content: flex-end; }
+html[data-skin]:not(#_):not(#_) .story-scene.film .story-skip { z-index: 3; padding: 9px 16px; border: 0; border-radius: 8px; background: #29211f; color: #eae3d0; font-size: 14px; }
+html[data-skin]:not(#_):not(#_) .story-scene.film .story-box { z-index: 2; align-self: center; min-height: 0; max-width: 94%; padding: 9px 18px 11px; border: 0; border-radius: 10px; outline: 0; box-shadow: none; background: #29211f; color: #eae3d0; animation: none; }
+html[data-skin]:not(#_):not(#_) .story-scene.film .story-text { font-family: var(--font-display); font-size: clamp(17px, 5.2vw, 21px); font-weight: 800; line-height: 1.4; text-align: center; text-wrap: balance; color: #eae3d0; }
+.story-scene.film.mute .story-box { visibility: hidden; }
+html[data-skin]:not(#_):not(#_) .story-scene.film.talk .story-box { width: 100%; max-width: none; padding: 13px 16px 32px; }
+html[data-skin]:not(#_):not(#_) .story-scene.film.talk .story-text { font-size: clamp(16px, 4.8vw, 19px); text-align: left; text-wrap: wrap; white-space: pre-line; }
+html[data-skin]:not(#_):not(#_) .story-scene.film .story-name { position: static; display: block; max-width: none; margin-bottom: 6px; padding: 0; border: 0; background: none; color: #f6c453; font-size: 16px; }
+html[data-skin]:not(#_):not(#_) .story-scene.film .story-name.hidden { display: none; }
+html[data-skin]:not(#_):not(#_) .story-scene.film .story-next { color: #f6c453; }
