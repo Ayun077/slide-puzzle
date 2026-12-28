@@ -2353,8 +2353,10 @@ html[lang="ja"] .big-text h2 { font-size: 21px; }
 .big-prophecy { margin-top: 5px; font-size: 16px; line-height: 1.55; white-space: pre-line; text-wrap: balance; }
 .big-text.has-faces { display: grid; grid-template-columns: 50px 1fr 50px; column-gap: 6px; align-items: center; }
 .big-text.has-faces h2 { grid-area: 1 / 2; align-self: end; }
-.big-text.has-faces .big-prophecy { grid-area: 2 / 2; align-self: start; font-size: 15px; }
-@media (max-width: 340px) { .big-text.has-faces .big-prophecy { grid-area: 2 / 1 / 3 / 4; } .big-text.has-faces .face-mini { grid-row: 1; } }
+/* 寓意自己排一整行，不夾在兩張小牌中間：夾著會折成四、五行 */
+.big-text.has-faces .big-prophecy { grid-area: 2 / 1 / 3 / 4; }
+.big-text.has-faces .face-mini { grid-row: 1; }
+@media (max-width: 340px), (max-height: 700px) { .big-prophecy { font-size: 15px; } }
 .big-card :is(.face-name, .face-mini.is-got .face-name) { color: #5b4a37; }
 .big-card .face-art { border-color: #1b140e; }
 .big-card .face-mini { cursor: pointer; }
