@@ -10,6 +10,7 @@ window.addEventListener("popstate", () => {
   if (Turn.isOpen()) Turn.close();
   else if (!dom.almanacModal.classList.contains("hidden")) dom.almanacModal.classList.add("hidden");
   else if (view === "reading") renderIntro();
+  else if (view === "lay") Lay.leave();
   else if (view === "home" || view === "edition") Reading.enter();
   else backToDesk();
   holdBack();

@@ -492,6 +492,7 @@ function switchView(viewName) {
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
   document.getElementById("readingView").classList.toggle("hidden", viewName !== "reading");
+  document.getElementById("layView").classList.toggle("hidden", viewName !== "lay");
   document.getElementById("editionView").classList.toggle("hidden", viewName !== "edition");
   if (viewName !== "play") {
     setFullPlay(false);
