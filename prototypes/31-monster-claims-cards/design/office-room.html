@@ -1,0 +1,283 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>檔案室外觀比較</title>
+<!-- 檔案室外觀比較頁：資料讀遊戲本身的 js，進度是假的示範存檔，不會碰到玩家存檔 -->
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#cfcfcf;color:#111;font:900 15px/1.35 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}svg{display:block}
+#pick{height:52px;display:flex;justify-content:center;background:#fff;border-bottom:4px solid #111}
+#pick button{min-width:84px;padding:0 14px;border-right:3px solid #111}#pick button:first-child{border-left:3px solid #111}#pick [aria-pressed=true]{background:#ffe100}
+#phone{position:relative;width:min(100vw,430px);height:min(calc(100dvh - 52px),880px);margin:0 auto;overflow:hidden;background:#fff}
+@media(min-width:500px){#phone{border:solid #111;border-width:0 5px}}
+.fill{position:absolute;inset:0}.fill>svg{width:100%;height:100%}
+.hot{position:absolute}.tag{display:inline-block;background:#111;color:#fff;padding:3px 11px 4px;font-size:17px;transform:skewX(-8deg);white-space:nowrap}
+.dot{position:absolute;right:-7px;top:-7px;width:15px;height:15px;border-radius:50%;background:#e8112d;border:3px solid #111}
+.cash{display:inline-flex;align-items:center;gap:5px;background:#ffe100;border:3px solid #111;padding:1px 10px;font-size:19px}.cash svg{width:22px;height:22px}
+.out{position:absolute;left:10px;bottom:10px;z-index:6;min-height:44px;padding:0 16px;background:#fff;border:3px solid #111}
+/* 內頁共用 */
+.in{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;animation:up .22s ease-out}@keyframes up{from{transform:translateY(8%);opacity:0}}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:14px 12px 20px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.covers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.cover{position:relative;aspect-ratio:3/4;background:#fff;border:4px solid #111;overflow:hidden}.cover>svg{position:absolute;inset:0;width:100%;height:100%}
+.cover i{position:absolute;left:0;top:0;min-width:30px;background:#e8112d;color:#fff;font:900 19px/30px inherit;text-align:center}
+.cover b{position:absolute;left:0;right:0;bottom:0;background:#111;color:#fff;font-size:13px;padding:4px 2px;text-align:center}
+.cover.lock{background:#111;color:#fff;display:grid;place-items:center;font-size:46px;cursor:default}
+.sun{background:#ffe100!important}.redbg{background:repeating-conic-gradient(from 0deg at 54% 60%,#e8112d 0 4deg,#fff 4deg 9deg)}
+.ray{background:radial-gradient(circle at 50% 50%,#ffe100 0 30%,#ffe10000 55%),repeating-conic-gradient(from 0deg at 50% 50%,#111 0 1deg,#ffe100 1deg 5deg)}
+.star{position:relative;height:226px;border:4px solid #111;overflow:hidden}.star>svg{position:absolute;left:50%;bottom:-14px;width:212px;height:212px;transform:translateX(-50%)}
+.star .tag{position:absolute;left:8px;top:8px;background:#e8112d}
+.nums{position:absolute;right:8px;top:8px;display:grid;gap:5px}.nums span{display:flex;align-items:center;gap:5px;background:#fff;border:3px solid #111;padding:0 7px;font-size:17px}.nums svg{width:20px;height:20px}
+.wish{position:absolute;right:8px;bottom:8px;min-height:44px;padding:0 13px;background:#111;color:#fff}.wish.on{background:#e8112d}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.faces button{position:relative;aspect-ratio:1;background:#fff;border:3px solid #111}.faces svg{width:100%;height:100%}
+.faces .un{background:#111;cursor:default}.faces .un svg{filter:brightness(0) invert(1);opacity:.28}.faces .on{background:#ffe100;outline:4px solid #e8112d}
+.idc{position:relative;display:grid;grid-template-columns:104px 1fr;gap:12px;background:#fff;border:4px solid #111;padding:12px}.idc .ph{height:116px;border:3px solid #111;overflow:hidden}.idc .ph svg{width:100%;height:100%}
+.idc h2{font-size:27px;line-height:1.15;color:#e8112d}.bar{height:22px;border:3px solid #111;margin-top:9px;position:relative;font-size:13px;text-align:center}.bar i{position:absolute;inset:0 auto 0 0;background:#ffe100}.bar span{position:relative}
+.steps{display:flex;gap:4px;margin-top:9px}.steps i{flex:1;height:9px;border:2px solid #111}.steps .on{background:#111}
+.fake{position:relative;margin-top:14px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#ffe100;border:4px solid #111;min-height:112px;text-align:center}.fake button{height:100%;font-size:26px}.fake b{display:block;font-size:23px}.fake p{font-size:14px}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.perk{position:relative;background:#fff;border:4px solid #111;padding:8px 4px 0;text-align:center;font-size:13px;display:flex;flex-direction:column;align-items:center}.perk>svg{width:52px;height:52px}.perk u{align-self:stretch;margin-top:6px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:4px;background:#111;color:#fff;text-decoration:none;font-size:16px}.perk u svg{width:19px;height:19px}.perk.can u{background:#e8112d}
+.win{position:relative;height:214px;border:4px solid #111;overflow:hidden}.win .m{position:absolute;left:50%;bottom:34px;width:168px;transform:translateX(-50%)}.win .t{position:absolute;left:26px;right:26px;bottom:12px;background:#fff;border:4px solid #111;border-radius:26px;padding:8px;text-align:center;font-size:18px}.win .l{position:absolute;left:12px;bottom:44px;width:92px}.win .s{position:absolute;right:12px;top:12px;width:86px}
+.goods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin-top:12px}.good{position:relative;text-align:center;font-size:14px}.good>svg{width:100%;aspect-ratio:1}.good span{display:inline-flex;align-items:center;gap:2px;background:#fff;border:2px solid #111;padding:0 6px}.good span svg{width:15px;height:15px}.good.on span{background:#e8112d;color:#fff}.good.try{background:#ffe100;outline:3px solid #111}.good.lk>svg{filter:grayscale(1) brightness(.55)}
+.buy{position:absolute;right:8px;bottom:62px;min-height:44px;padding:0 14px;background:#e8112d;color:#fff;border:3px solid #111;z-index:2}
+.sec{margin:2px 0 9px}.sec:not(:first-child){margin-top:18px}
+.clips{display:grid;grid-template-columns:1fr 1fr;gap:13px 11px}.clip{background:#fff;border:3px solid #111;padding:5px 5px 7px;text-align:left}.clip:nth-child(3n+1){transform:rotate(-1.3deg)}.clip:nth-child(3n){transform:rotate(1.2deg)}.clip div{aspect-ratio:16/10;border:2px solid #111;overflow:hidden}.clip div svg{width:100%;height:100%}.clip b{display:block;margin-top:5px;font-size:14px}
+.gone{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.gone button{aspect-ratio:1;border:3px dashed #111;background:#fff;font-size:20px}.gone .on{background:#ffe100;border-style:solid}
+.hint{grid-column:1/-1;background:#111;color:#fff;padding:8px 11px;font-size:14px}
+.page{position:absolute;inset:0;z-index:9;background:#111d;display:grid;place-items:center;padding:16px}.page>div{background:#fff;border:5px solid #111;padding:12px;width:100%}.page .p{aspect-ratio:16/11;border:4px solid #111;overflow:hidden}.page .p svg{width:100%;height:100%}.page h2{font-size:25px;line-height:1.2;margin:10px 0 6px}.page p{font-size:15px}
+.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* A 檔案櫃 */
+#phone.A{background:#dedede}.A .row{position:absolute;left:0;right:0}
+.dw{position:absolute;inset:0;z-index:5}.A .in{background:#111;top:62px;border-top:0}.A .in::before{content:"";position:absolute;inset:0 0 88px;border:solid #8b8b8b;border-width:0 9px;pointer-events:none;z-index:2}.A .scroll{padding:16px 20px 22px}.A .scroll .sec .tag{background:#ffe100;color:#111}
+.A .front{flex:none;height:88px;background:#fff;border:5px solid #111;display:flex;align-items:center;justify-content:center;gap:16px;width:100%;font-size:21px}.A .front i{width:84px;height:20px;border:5px solid #111;background:#dedede}
+.A .cover{border-color:#fff}.A .in .cover.lock,.A .faces .un{border-color:#555}.A .gone button{border-color:#fff;background:#111;color:#fff}.A .gone .on{background:#ffe100;color:#111}.A .hint{background:#fff;color:#111}.A .good{color:#fff}.A .good span{color:#111}.A .good.on span{color:#fff}.A .good.try{color:#111}
+/* B 辦公桌 */
+.B .in{background:#e8112d}.B .in::before{content:"";flex:none;height:12px;background:#111;border-bottom:4px solid #fff}.B .cover,.B .clip,.B .idc,.B .perk{box-shadow:5px 5px 0 #111}.B .cover:nth-child(odd){transform:rotate(-2deg)}.B .cover:nth-child(3n){transform:rotate(2deg)}.B .idc{transform:rotate(-1deg)}
+.B .good{color:#fff}.B .good span{color:#111}.B .good.on span{background:#111;color:#fff}.B .good.try{color:#111}.B .foot{flex:none;padding:8px 12px 12px;display:flex;justify-content:flex-end}.B .foot button{min-height:46px;padding:0 20px;background:#fff;border:4px solid #111}
+/* C 漫畫頁 */
+.C{background:#111}.C .pn{position:absolute;background:#fff;overflow:hidden}.C .pn>svg{position:absolute;inset:0;width:100%;height:100%}.C .pn .tag{position:absolute}
+.C .in{bottom:74px}.C .in[data-s=story]{background:#fff radial-gradient(#b9b9b9 1.6px,#0000 1.8px) 0 0/9px 9px}.C .in[data-s=files]{background:#ffe100}.C .in[data-s=career]{background:repeating-conic-gradient(from 0deg at 50% 26%,#e8112d 0 4deg,#fff 4deg 9deg)}.C .in[data-s=decor]{background:#fff}.C .in[data-s=papers]{background:#fff radial-gradient(#e8112d 1.8px,#0000 2px) 0 0/10px 10px}
+.C .in>.hd{flex:none;padding:10px 12px 0}.C .in .hd .tag{font-size:25px;padding:3px 16px 6px}
+.strip{position:absolute;left:0;right:0;bottom:0;height:74px;z-index:6;display:grid;grid-template-columns:62px repeat(5,1fr);gap:4px;background:#111;padding:4px}.strip button{position:relative;background:#fff;overflow:hidden;transform:skewX(-6deg);display:grid;place-items:center}.strip svg{width:42px;height:42px;transform:skewX(6deg)}.strip .on{background:#ffe100}.strip .home{background:#e8112d;color:#fff;font-size:14px}
+/* 現在 */
+.now img{width:100%;height:100%;object-fit:contain;object-position:top}.nowtabs{position:absolute;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:4px solid #111}.nowtabs button{flex:1;min-height:46px;font-size:14px;border-right:2px solid #111}.nowtabs .on{background:#ffe100}
+.C .out,.C [data-mail]{bottom:8px!important}
+</style>
+<div id="pick"></div><div id="phone"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- 人事檔案室圖示（同畫風：墨線＋錯位色塊） -->
+    <symbol id="i-cabinet" viewBox="0 0 32 32">
+      <rect x="7" y="4" width="20" height="26" fill="#a9733a"/>
+      <rect x="6" y="3" width="20" height="26" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M6 11.7 H26 M6 20.3 H26" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M13 7.5 H19 M13 16 H19 M13 24.5 H19" stroke="#241c15" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-gavel" viewBox="0 0 32 32">
+      <rect x="11" y="5" width="13" height="8" rx="1.5" transform="rotate(35 17.5 9)" fill="#a9733a"/>
+      <rect x="10" y="4" width="13" height="8" rx="1.5" transform="rotate(35 16.5 8)" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M14.5 13.5 L6 25" stroke="#241c15" stroke-width="3" stroke-linecap="round"/>
+      <path d="M15 28 H29" stroke="#241c15" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="18" y="23" width="9" height="4" fill="#9e2a22" stroke="#241c15" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-paper" viewBox="0 0 32 32">
+      <path d="M6 5 H27 V27 Q27 30 24 30 H7 Z" fill="#e8dcc0"/>
+      <path d="M5 4 H26 V26 Q26 29 23 29 H8 Q5 29 5 26 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="8" y="7.5" width="15" height="4" fill="#9e2a22"/>
+      <rect x="8" y="14" width="7" height="7" fill="#241c15" opacity=".75"/>
+      <path d="M17.5 15 H23 M17.5 18.5 H23 M8 24.5 H23" stroke="#241c15" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 32 32">
+      <rect x="5" y="10" width="24" height="18" rx="2" fill="#7a4e24"/>
+      <rect x="4" y="9" width="24" height="18" rx="2" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M12 9 V6 Q12 4.5 13.5 4.5 H18.5 Q20 4.5 20 6 V9 M4 16 H28" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="14" y="14" width="4" height="4.5" fill="#d4a24c" stroke="#241c15" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="i-letter" viewBox="0 0 32 32">
+      <rect x="5" y="8" width="25" height="19" fill="#efe3c6"/>
+      <rect x="3.5" y="7" width="25" height="19" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M3.5 7 L16 17.5 L28.5 7" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="16" cy="18" r="4.6" fill="#9e2a22" stroke="#241c15" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-lamp" viewBox="0 0 32 32">
+      <path d="M8 10 L19 3 L23 10 Z" fill="#2d6a45"/>
+      <path d="M7 9.5 L18 3 L22 9.5 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M15 9.5 L11 22 M7 28 H21 M11 22 L14 28" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M10 12 Q12 18 7 21" stroke="#e0b450" stroke-width="2" fill="none" stroke-dasharray="2 2"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 32 32">
+      <path d="M3 16 Q16 4 29 16 Q16 28 3 16 Z" fill="#f6eedb" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="5" fill="#241c15"/><circle cx="17.6" cy="14.4" r="1.6" fill="#f6eedb"/>
+    </symbol>
+    <symbol id="i-scroll" viewBox="0 0 32 32">
+      <rect x="8" y="6" width="18" height="21" fill="#e8dcc0"/>
+      <path d="M7 5 H25 V26 H7 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M4.5 5 Q4.5 2.5 7 2.5 H25 Q27.5 2.5 27.5 5 Q27.5 7.5 25 7.5 H7 Q4.5 7.5 4.5 5 Z M4.5 26 Q4.5 23.5 7 23.5 H25 Q27.5 23.5 27.5 26 Q27.5 28.5 25 28.5 H7 Q4.5 28.5 4.5 26 Z" fill="#a9733a" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M11 12 H21 M11 16 H21 M11 20 H17" stroke="#241c15" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 32 32">
+      <path d="M10 14 V10 Q10 4 16 4 Q22 4 22 10 V14" fill="none" stroke="#241c15" stroke-width="2.8" stroke-linecap="round"/>
+      <rect x="7" y="14" width="19" height="15" rx="2" fill="#a9733a"/>
+      <rect x="6" y="13" width="19" height="15" rx="2" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M15.5 18.5 V23" stroke="#241c15" stroke-width="2.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-gold" viewBox="0 0 32 32">
+      <path d="M12 7 h10 l-3 5 h-4 z" fill="#b8893a"/>
+      <path d="M15 12 Q5 17 7 25 Q9 30 17 30 Q25 30 27 25 Q29 17 19 12 Z" fill="#d4a24c"/>
+      <path d="M11 6 h10 l-3 5 h-4 z M14 11 Q4 16 6 24 Q8 29 16 29 Q24 29 26 24 Q28 16 18 11 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M11 11 h10" stroke="#241c15" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="16" y="24.5" text-anchor="middle" font-size="11" font-weight="900" fill="#241c15" font-family="serif">G</text>
+    </symbol>
+    <symbol id="i-monster" viewBox="0 0 32 32">
+      <path d="M17 5 C22 11 29 16 29 22 C29 28 24 30 17 30 C10 30 5 28 5 22 C5 16 12 11 17 5 Z" fill="#5b966a"/>
+      <path d="M16 4 C21 10 28 15 28 21 C28 27 23 29 16 29 C9 29 4 27 4 21 C4 15 11 10 16 4 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="12" cy="20" r="2.2" fill="#241c15"/><circle cx="20" cy="20" r="2.2" fill="#241c15"/>
+      <path d="M12.5 24.5 q3.5 2.2 7 0" stroke="#241c15" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-hero" viewBox="0 0 32 32">
+      <path d="M24 4 L28 4 L28 8 L14 22 L10 18 Z" fill="#b8b4a8"/>
+      <path d="M23 3 L27 3 L27 7 L13 21 L9 17 Z" fill="none" stroke="#241c15" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M6 17 L15 26 M8 24 L4 28" stroke="#241c15" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="4" cy="28" r="2.2" fill="#b8893a" stroke="#241c15" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 32 32">
+      <path d="M6 7 Q12 5 17 9 V28 Q12 24 6 26 Z" fill="#4f6d8c"/><path d="M28 7 Q22 5 17 9 V28 Q22 24 28 26 Z" fill="#3a536e"/>
+      <path d="M5 6 Q11 4 16 8 V27 Q11 23 5 25 Z M27 6 Q21 4 16 8 V27 Q21 23 27 25 Z" fill="none" stroke="#241c15" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M8 12 q4 -1 6 1 M8 16 q4 -1 6 1 M18 13 q3 -2 6 -1" stroke="#f1ead8" stroke-width="1.4" fill="none"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="5" fill="#d9cbb0" stroke="#241c15" stroke-width="2"/>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2" stroke="#241c15" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="12" cy="12" r="2.2" fill="#241c15"/>
+    </symbol>
+    <symbol id="i-sword" viewBox="0 0 16 16">
+      <path d="M12 2 L14 2 L14 4 L7 11 L5 9 Z" fill="currentColor"/>
+      <path d="M3 8 L8 13 M4.5 11.5 L2 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6" fill="#f6eedb" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M15 15 L20.5 20.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-stamp" viewBox="0 0 24 24">
+      <path d="M9 4 Q9 2 12 2 Q15 2 15 4 L14 11 H10 Z" fill="currentColor"/>
+      <rect x="4" y="12" width="16" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M3 19 H21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M6 15 Q6 7 12 7 Q18 7 18 15 Z" fill="#d9a75c" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="12" cy="5.5" r="1.5" fill="#241c15"/>
+      <rect x="4" y="15" width="16" height="2.5" rx="1" fill="#b8893a" stroke="#241c15" stroke-width="1.6"/>
+      <path d="M3 19.5 H21" stroke="#241c15" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-hero-march" viewBox="0 0 28 28">
+      <path d="M6 23 L16 6 L19 8 L10 24 Z" fill="#ece3d0" stroke="#241c15" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M12 19 L17 22" stroke="#d4a24c" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M16 6 L25 9 L19 14 Z" fill="#c43e33" stroke="#241c15" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="7" cy="23.5" r="2" fill="#d4a24c" stroke="#241c15" stroke-width="1.3"/>
+    </symbol>
+    <symbol id="i-demon-castle" viewBox="0 0 32 32">
+      <path d="M7 11 L4 4 L11 8 Z M25 11 L28 4 L21 8 Z" fill="#d4a24c" stroke="#1c140e" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M4 28 V14 H9 V10 H13 V14 H19 V10 H23 V14 H28 V28 Z" fill="#5c4c40" stroke="#1c140e" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M7 28 V16 H25 V28" fill="#766354"/>
+      <path d="M13 28 V21 Q16 17 19 21 V28 Z" fill="#f2be5c" stroke="#1c140e" stroke-width="1.4"/>
+      <path d="M10 10 L10 6 L14 7.5 Z M22 10 L22 6 L18 7.5 Z" fill="#b8372c" stroke="#1c140e" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="2" y="27" width="28" height="3" rx="1" fill="#3a2f27" stroke="#1c140e" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="i-shield-coin" viewBox="0 0 24 24">
+      <path d="M5 4 H19 V12 Q19 18 12 21 Q5 18 5 12 Z" fill="#d4a24c" stroke="#241c15" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M8 7 H16 V12 Q16 16 12 18 Q8 16 8 12 Z" fill="#f3d67a"/>
+      <path d="M12 7 V18" stroke="#8a5612" stroke-width="1.4"/>
+    </symbol>
+  </svg>
+<script src="../cards.js"></script><script src="../events.js"></script><script src="../portraits.js"></script><script src="../decor.js"></script><script src="../office.js"></script><script src="../comics.js"></script><script src="../story.js"></script>
+<script>
+const WHO={...DESK_DATA.WHO,...DESK_EVENTS.WHO},O=DESK_OFFICE,ST=DESK_STORY,KIT=DESK_COMIC_KIT,$=s=>document.querySelector(s);
+const face=(k,m='happy')=>DESK_PORTRAIT(k,WHO[k].color,undefined,m),at=(k,m,x,y,z)=>face(k,m).replace('<svg viewBox',`<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`);
+const ic=id=>`<svg><use href="#${id}"/></svg>`,L='stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',svg=(w,h,b,p='xMidYMid slice')=>`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="${p}">${b}</svg>`;
+const NAMES={story:'主線',files:'檔案櫃',career:'履歷',decor:'布置',papers:'剪報簿'},KEYS=Object.keys(NAMES);
+// 示範進度
+const save={cash:145,xp:10,seen:3,who:'mimic',wish:false,met:['mimic','slime','boss','dragon','vampire','ghost','trapper','skeleton','goblin','imp','fireslime','mom'],fake:0,on:{stamp:'s_square',lamp:'l_warm'},own:['s_square','s_round','l_warm'],tr:null,hint:null,paper:null,perk:[]};
+const FAKES=[['老實寫','沒有特別的優缺點'],['當鋪學徒','現金 ↑　勇者 ↑'],['王牌稽查員','藍章 ↑　現金 ↓'],['資深老鳥','小物選項 ↑　現金 ↓']];
+const PERKS=[['小物重抽券','i-scroll',80],['老客戶名單','i-monster',120],['雇用實習生','i-lock',0]];
+const photo=(set,bg,f)=>KIT.page({grid:'g3',panels:[{set,bg,art:a=>f(a)}]}).panels[0].art(at);
+const NEWS=[['新手村武器大拍賣',()=>photo('village','sun',a=>a('hero','happy',130,20,190))],['金價大漲',()=>photo('steel','',a=>a('accountant','shock',120,20,190))],['新手村舉辦勇者祭',()=>photo('hills','red',a=>a('hero','proud',20,30,180)+a('guild','happy',220,40,170))]];
+const ENDS=[['勇者困在新手村','勇者填不完理賠表格，總攻擊沒有來。',()=>photo('village','sun',a=>a('hero','nervous',120,20,190))],['惡龍一口火','巴洛斯站在城門口，把勇者吹回新手村。',()=>photo('hills','red',a=>a('dragon','happy',110,0,210))],['專員因金庫見底遭撤職','「保險公司是用來賺錢的，你知道吧？」',()=>photo('hall','sun',a=>a('king','angry',120,10,200))]];
+const HINTS=['讓勇者進門時欠著錢莊的錢','跟惡龍打好關係','讓幽靈小姐住進勇者老家','養出 7 位以上保戶','決戰時號召魔物','勇者壓到 2 以下','簽下勇者當保戶','把保戶全部氣走','放任勇者衝破 10','決戰時全額理賠','讓史萊姆掛牌上市','走完主線六章'];
+const chapArt=c=>{const p=c.pages[0].panels,q=p[p.length-1];return `<div class="fill ${({red:'redbg',ray:'ray',sun:'sun'})[q.bg]||''}">${q.art(at)}</div>`};
+const you=`<rect width="104" height="116" fill="#ffe100"/>${KIT.you(52,28,.78)}`;
+const IN={
+ story:()=>{const all=[...ST.chapters.map((c,i)=>[i+1,c]),...ST.sequel.map((c,i)=>[i+7,c])],pro=DESK_COMICS.prologue[1];
+  return `<div class="covers"><button class="cover" data-x><div class="fill ray">${pro.panels[3].art(at)}</div><i>序</i><b>外地來的人</b></button>${all.map(([n,c])=>n<=save.seen?`<button class="cover" data-x>${chapArt(c)}<i>${n}</i><b>${c.title}</b></button>`:`<button class="cover lock" data-x>？</button>`).join('')}</div>`},
+ files:()=>{const k=save.who;return `<div class="star ray">${face(k,'happy')}<span class="tag">${WHO[k].name}</span><div class="nums"><span>${ic('i-eye')}3</span><span>${ic('i-gold')}2</span><span>${ic('i-search')}1</span></div><button class="wish${save.wish?' on':''}" data-wish>${save.wish?'✓ ':''}下次先來</button></div><div class="faces">${Object.keys(DESK_DATA.WHO).filter(x=>!['king','hero'].includes(x)).map(x=>save.met.includes(x)?`<button class="${x===k?'on':''}" data-who="${x}" aria-label="${WHO[x].name}">${face(x)}</button>`:`<button class="un" data-x aria-label="還沒見過">${face(x)}</button>`).join('')}</div>`},
+ career:()=>{const r=2,f=FAKES[save.fake];return `<div class="idc"><div class="ph">${svg(104,116,you)}</div><div><h2>${O.CAREER[r].title}</h2><div class="bar"><i style="width:${(save.xp-8)/7*100}%"></i><span>${save.xp}/15</span></div><div class="steps">${O.CAREER.map((c,i)=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div></div></div>
+  <div class="fake"><button data-f="-1" aria-label="上一張">◀</button><div><small>假履歷</small><b>${f[0]}</b><p>${f[1]}</p></div><button data-f="1" aria-label="下一張">▶</button></div>
+  <div class="perks">${PERKS.map(([n,i,p],j)=>{const has=save.perk.includes(j);return `<button class="perk${p&&!has&&p<=save.cash?' can':''}" data-perk="${j}">${ic(i)}${n}<u>${has?'✓':p?ic('i-gold')+p:'理賠組長'}</u></button>`}).join('')}</div>`},
+ decor:()=>{const sel=c=>{const t=save.tr&&O.DECOR.find(d=>d.id===save.tr);return t&&t.cat===c?t.id:save.on[c]},t=save.tr&&O.DECOR.find(d=>d.id===save.tr);
+  return `<div class="win ray"><div class="m">${face('goblin')}</div><div class="l">${DESK_DECOR_ART(sel('lamp'))}</div><div class="s">${DESK_DECOR_ART(sel('stamp'))}</div><div class="t">理賠申請</div>${t?`<button class="buy" data-buy>買 ${t.price}</button>`:''}</div>
+  <div class="goods">${O.DECOR.filter(d=>['stamp','lamp'].includes(d.cat)&&!d.pro&&!d.set).map(d=>{const on=save.on[d.cat]===d.id,own=save.own.includes(d.id),lk=d.rank>2;return `<button class="good${on?' on':''}${save.tr===d.id?' try':''}${lk?' lk':''}" data-d="${d.id}" aria-label="${d.name}">${DESK_DECOR_ART(d.id)}<span>${on?'使用中':own?'換上':lk?'未開放':ic('i-gold')+d.price}</span></button>`}).join('')}</div>`},
+ papers:()=>`<div class="sec"><span class="tag">結局 ${ENDS.length}/15</span></div><div class="clips">${ENDS.map((e,i)=>`<button class="clip" data-p="${i}"><div>${e[2]()}</div><b>${e[0]}</b></button>`).join('')}<div class="gone">${HINTS.map((h,i)=>`<button data-h="${i}" class="${save.hint===i?'on':''}" aria-label="還沒剪到">？</button>`).join('')}</div>${save.hint!==null?`<div class="hint">小道消息：${HINTS[save.hint]}</div>`:''}</div><div class="sec"><span class="tag">早報 ${NEWS.length}/15</span></div><div class="clips">${NEWS.map(e=>`<button class="clip" data-x><div>${e[1]()}</div><b>${e[0]}</b></button>`).join('')}</div>`
+};
+// ---------- 三種檔案室 ----------
+const cashTag=()=>`<span class="cash">${ic('i-gold')}${save.cash}</span>`;
+const hot=(k,x,y,w,h)=>`<button class="hot" data-go="${k}" aria-label="${NAMES[k]}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`;
+const news=(x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-55" y="-70" width="110" height="140" fill="#fff" ${L}/><path d="M-42 -54h84" stroke="#111" stroke-width="12"/><rect x="-42" y="-38" width="84" height="48" fill="#ffe100" ${L}/>${at('dragon','happy',-24,-38,48)}<path d="M-42 26h84M-42 40h84M-42 54h50" stroke="#111" stroke-width="5"/></g>`;
+const comic=(x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-50" y="-70" width="100" height="140" fill="#e8112d" ${L}/>${at('king','nervous',-46,-34,92)}<path d="M-50 -46h100" stroke="#111" stroke-width="26"/><circle cx="30" cy="48" r="13" fill="#ffe100" ${L}/></g>`;
+const brief=(x,y,s=1,c='#e8112d')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 -38v-14q0-8 8-8h28q8 0 8 8v14" fill="none" stroke="#111" stroke-width="9"/><rect x="-66" y="-38" width="132" height="86" fill="${c}" ${L}/><path d="M-66 0h132" ${L}/><rect x="-11" y="-9" width="22" height="20" fill="${c==='#ffe100'?'#fff':'#ffe100'}" ${L}/></g>`;
+const art=(id,x,y,z)=>DESK_DECOR_ART(id).replace('<svg ',`<svg x="${x}" y="${y}" width="${z}" height="${z}" `);
+const lbl=(t,x,y)=>`<g transform="translate(${x} ${y})"><path d="M-${t.length*13+12} -17h${t.length*26+30}l-7 34h-${t.length*26+30}z" fill="#111"/><text x="2" y="8" text-anchor="middle" fill="#fff" font-size="23" font-weight="900">${t}</text></g>`;
+const mail=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-44" y="-30" width="88" height="60" fill="#fff" ${L}/><path d="M-44 -30l44 34l44-34" fill="none" ${L}/><circle cy="8" r="12" fill="#e8112d" ${L}/></g>`;
+const HUB={
+ A:()=>{const H=126,y0=84,stuff={story:y=>comic(120,y-2,.72,-8)+comic(200,y-6,.72,3)+comic(282,y,.72,9),files:y=>at('slime','happy',44,y-56,104)+at('mimic','angry',146,y-58,108)+at('ghost','happy',252,y-60,104),career:y=>KIT.you(128,y-54,.8)+brief(248,y+2,.86),decor:y=>art('l_moon',90,y-62,104)+art('s_round',206,y-58,96),papers:y=>news(130,y+4,.72,-7)+news(212,y-2,.72,4)+news(290,y+6,.72,10)};
+  const mini=Array.from({length:4},(_,i)=>`<rect x="${i*100+5}" y="-100" width="90" height="176" fill="#fff" stroke="#c4c4c4" stroke-width="5"/><path d="M${i*100+34} 58h32" stroke="#a5a5a5" stroke-width="8"/>`).join('');
+  return `<div class="fill">${svg(400,810,`<rect y="-200" width="400" height="1200" fill="#dedede"/>${mini}${KEYS.map((k,i)=>{const y=y0+i*H;return `<rect x="10" y="${y}" width="380" height="${H-6}" fill="${k==='career'?'#ffe100':'#111'}"/><svg x="10" y="${y}" width="380" height="${H-52}" viewBox="10 ${y} 380 ${H-52}">${stuff[k](y+68)}</svg><rect x="4" y="${y+H-62}" width="392" height="56" fill="#fff" ${L}/><path d="M318 ${y+H-34}h48" stroke="#111" stroke-width="11" stroke-linecap="round"/>${lbl(NAMES[k],100,y+H-34)}`}).join('')}`,'xMidYMid meet')}</div>`},
+ B:()=>`<div class="fill">${svg(400,810,`<rect y="-300" width="400" height="1400" fill="#e8112d"/><rect y="-300" width="400" height="540" fill="#ffe100"/>${Array.from({length:15},(_,i)=>{const a=(i*12-174)*Math.PI/180;return `<path d="M200 210L${200+700*Math.cos(a)} ${210+700*Math.sin(a)}L${200+700*Math.cos(a+.05)} ${210+700*Math.sin(a+.05)}Z" fill="#111"/>`}).join('')}${at('king','happy',98,48,204)}<rect x="-10" y="236" width="420" height="16" fill="#111"/><path d="M0 262h400" stroke="#fff" stroke-width="5"/>
+   ${comic(96,372,1.05,-7)}${lbl('主線',92,470)}
+   <g transform="translate(286 392)">${at('mimic','happy',-92,-96,86)}${at('slime','happy',-22,-100,84)}${at('goblin','smug',36,-88,72)}<path d="M-100 -22h200l-12 88h-176z" fill="#fff" ${L}/><path d="M-22 20h44" stroke="#111" stroke-width="10" stroke-linecap="round"/></g>${lbl('檔案櫃',290,478)}
+   ${brief(90,566,.98,'#ffe100')}${lbl('履歷',90,632)}
+   ${art('l_warm',206,488,122)}${art('s_square',304,522,88)}${lbl('布置',290,632)}
+   ${news(200,708,.78,-84)}${lbl('剪報簿',200,776)}`,'xMidYMax slice')}</div>`,
+ C:()=>`<button class="pn" data-go="story" style="left:0;top:0;width:100%;height:29%;clip-path:polygon(0 0,100% 0,100% 90%,0 100%)"><div class="fill redbg"></div>${svg(400,235,`${KIT.vault(290,120,1.15)}${at('king','shock',14,24,226)}${KIT.coin(214,196,-10,1.8)}`,'xMidYMax slice')}<span class="tag" style="left:8px;top:8px">主線</span></button>
+  <button class="pn" data-go="files" style="left:0;top:27.2%;width:58%;height:30%;clip-path:polygon(0 6%,100% 0,90% 100%,0 100%)"><div class="fill ray"></div>${svg(232,243,`${at('ghost','happy',-14,40,110)}${at('dragon','angry',84,24,136)}${at('mimic','happy',-16,122,136)}${at('slime','happy',98,142,112)}`,'xMidYMax slice')}<span class="tag" style="left:8px;top:28px">檔案櫃</span></button>
+  <button class="pn" data-go="career" style="left:54%;top:26.2%;width:46%;height:31%;clip-path:polygon(11% 0,100% -4%,100% 100%,0 100%);background:#fff"><div class="fill sun"></div>${svg(184,251,`${KIT.you(100,70,1.2)}${brief(118,232,.7)}`,'xMidYMax slice')}<span class="tag" style="right:8px;top:12px">履歷</span></button>
+  <button class="pn" data-go="decor" style="left:0;top:58%;width:47%;height:33%;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)">${svg(188,267,`<rect y="200" width="188" height="80" fill="#e8112d"/><path d="M0 200h188" stroke="#111" stroke-width="8"/>${art('l_warm',-4,82,138)}${art('s_square',92,140,88)}`,'xMidYMax slice')}<span class="tag" style="left:8px;top:8px">布置</span></button>
+  <button class="pn" data-go="papers" style="left:42%;top:58%;width:58%;height:33%;clip-path:polygon(11% 0,100% 0,100% 100%,0 100%)"><div class="fill redbg"></div>${svg(232,267,`${news(84,150,1.1,-9)}${news(166,176,1.1,8)}`,'xMidYMid slice')}<span class="tag" style="right:8px;top:8px">剪報簿</span></button>`
+};
+let v='A',sec=null;
+const mailHtml=()=>`<button class="hot" data-mail style="background:#fff;border:3px solid #111;display:flex;align-items:center;gap:7px;padding:4px 10px;min-height:44px;font-size:14px;right:10px;bottom:10px;z-index:6"><svg style="width:34px;height:26px" viewBox="-50 -36 100 72">${mail(0,0)}</svg>駁回 ≤3 次<span class="cash" style="font-size:14px;padding:0 5px">+40</span></button>`;
+function hub(){
+ const cash=c=>`<div style="position:absolute;z-index:4;${c}">${cashTag()}</div>`,out='<button class="out" data-out>離開</button>';
+ if(v==='A')return HUB.A()+'<div class="fill" id="ah"></div>'+cash('right:12px;top:12px')+(sec?'':out+mailHtml());
+ if(v==='B')return HUB.B()+`<div class="fill" id="bh"></div>`+cash('right:12px;top:12px')+`<button class="out" data-out style="top:10px;bottom:auto">離開</button>`+mailHtml().replace('bottom:10px','top:64px');
+ return `<div style="position:absolute;left:0;right:0;top:0;height:calc((100% - 62px)/.91)">${HUB.C()}</div>`+cash('right:12px;top:12px')+out+mailHtml()}
+function inner(){
+ const b=IN[sec]();
+ if(v==='A')return `<div class="in" data-s="${sec}"><div class="scroll">${b}</div><button class="front" data-back>${`<span class="tag" style="font-size:21px">${NAMES[sec]}</span>`}<i></i>推回去</button></div>`;
+ if(v==='B')return `<div class="in" data-s="${sec}"><div class="scroll">${b}</div><div class="foot"><button data-back>放回桌上</button></div></div>`;
+ const I={story:'king',files:'mimic',career:0,decor:1,papers:2};
+ return `<div class="in" data-s="${sec}"><div class="hd"><span class="tag">${NAMES[sec]}</span></div><div class="scroll">${b}</div></div><div class="strip"><button class="home" data-back>整頁</button>${KEYS.map(k=>`<button class="${k===sec?'on':''}" data-go="${k}" aria-label="${NAMES[k]}">${typeof I[k]==='string'?face(I[k]):k==='career'?svg(140,140,brief(70,76)):k==='decor'?DESK_DECOR_ART('l_warm'):svg(140,140,news(70,70,.9))}</button>`).join('')}</div>`}
+function draw(keep){
+ const old=$('.scroll'),top=keep&&old?old.scrollTop:0,p=$('#phone');
+ $('#pick').innerHTML=[['now','現在'],['A','A 鐵櫃'],['B','B 辦公桌'],['C','C 漫畫頁']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join('');
+ p.className=v;
+ if(v==='now'){const s=sec||'story';p.innerHTML=`<div class="now fill"><img alt="現在的${NAMES[s]}" src="${(window.NOW||{})[s]||`office-now/${s}.jpg`}"></div><div class="nowtabs">${KEYS.map(k=>`<button class="${k===s?'on':''}" data-go="${k}">${NAMES[k]}</button>`).join('')}</div>`;return}
+ const cover=v==='A'&&sec?`<div style="position:absolute;right:12px;top:12px;z-index:7">${cashTag()}</div>`:'';
+ p.innerHTML=(sec&&v!=='A'?'':hub())+(sec?inner()+(cover||`<div style="position:absolute;${v==='C'?'right:12px;top:12px':'left:12px;bottom:18px'};z-index:7">${sec==='career'||sec==='decor'?cashTag():''}</div>`):'')+(save.paper!==null&&sec==='papers'?`<div class="page" data-close><div><div class="p">${ENDS[save.paper][2]()}</div><h2>${ENDS[save.paper][0]}</h2><p>${ENDS[save.paper][1]}</p></div></div>`:'');
+ if(keep){const i=$('.in');if(i)i.style.animation='none';if($('.scroll'))$('.scroll').scrollTop=top}
+ // 熱區跟著圖縮放，不管畫面高矮都對得準
+ const P=p.clientWidth,Q=p.clientHeight,put=(el,list,fit,low)=>{const s=Math[fit](P/400,Q/810),ox=(P-400*s)/2,oy=(Q-810*s)/(low?1:2);el.innerHTML=list.map(([k,x,y,w,h])=>`<button class="hot" data-go="${k}" aria-label="${NAMES[k]}" style="left:${ox+x*s}px;top:${oy+y*s}px;width:${w*s}px;height:${h*s}px"></button>`).join('')};
+ if($('#ah'))put($('#ah'),KEYS.map((k,i)=>[k,0,84+i*126,400,120]),'min');
+ if($('#bh'))put($('#bh'),[['story',20,280,150,215],['files',180,280,220,215],['career',10,498,165,152],['decor',195,490,205,160],['papers',110,656,180,140]],'max',1);
+}
+const nope=b=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
+ if(d.v){v=d.v;save.paper=null;return draw()}
+ if(d.go){sec=d.go;save.paper=null;draw();return}
+ if('back'in d){sec=null;save.tr=null;return draw()}
+ if('close'in d){save.paper=null;return draw(1)}
+ if(d.who){save.who=d.who;save.wish=false;return draw(1)}
+ if('wish'in d){save.wish=!save.wish;return draw(1)}
+ if(d.f){save.fake=(save.fake+ +d.f+FAKES.length)%FAKES.length;return draw(1)}
+ if(d.perk){const p=PERKS[d.perk][2];if(!p||save.perk.includes(+d.perk)||p>save.cash)return nope(b);save.cash-=p;save.perk.push(+d.perk);return draw(1)}
+ if(d.d){const it=O.DECOR.find(x=>x.id===d.d);if(it.rank>2)return nope(b);if(save.own.includes(it.id)){save.on[it.cat]=it.id;save.tr=null}else save.tr=save.tr===it.id?null:it.id;return draw(1)}
+ if('buy'in d){const it=O.DECOR.find(x=>x.id===save.tr);if(it.price>save.cash)return nope(b);save.cash-=it.price;save.own.push(it.id);save.on[it.cat]=it.id;save.tr=null;return draw(1)}
+ if(d.h){save.hint=save.hint===+d.h?null:+d.h;return draw(1)}
+ if(d.p){save.paper=+d.p;return draw(1)}
+ nope(b)});
+addEventListener('resize',()=>draw(1));
+const q=new URLSearchParams(location.search);if(q.get('v'))v=q.get('v');if(q.get('s'))sec=q.get('s');draw();
+</script></html>
