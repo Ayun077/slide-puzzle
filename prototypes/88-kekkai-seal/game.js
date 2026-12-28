@@ -273,7 +273,6 @@
   const catGiftArt = document.getElementById('catGiftArt');
   const catGiftBody = document.getElementById('catGiftBody');
   const catGiftReward = document.getElementById('catGiftReward');
-  const catGiftSpots = document.getElementById('catGiftSpots');
   const catGiftOkBtn = document.getElementById('catGiftOkBtn');
   const catDiaryOverlay = document.getElementById('catDiaryOverlay');
   const catDiaryCount = document.getElementById('catDiaryCount');
@@ -890,6 +889,9 @@
   }));
   const burstParticles = [];
 
+  /** 劇情全螢幕蓋住時，後面看不到的主頁全部暫停，手機才跑得順 */
+  const storyCovers = () => storyOverlay.classList.contains('open');
+
   function initAmbientCanvas() {
     function resize() {
       const rect = ambientCanvas.getBoundingClientRect();
@@ -901,6 +903,7 @@
 
     let lastT = 0;
     function loop(now) {
+      if (storyCovers()) { lastT = 0; requestAnimationFrame(loop); return; }
       // 依實際經過時間移動（以 60fps 為 1），切後台回來時最多補 3 幀，粒子不會瞬間飛走；高更新率螢幕也不會變快
       const dt = lastT ? Math.min((now - lastT) / 16.667, 3) : 1;
       lastT = now;
@@ -5754,13 +5757,13 @@
 
   // 各章的背景（檔案不存在時用 CSS 漸層代替）
   const STORY_BGS = {
-    train: 'assets/bg/train.jpg',
+    train: 'assets/bg/train.jpg?v=2',
     alley: 'assets/bg/alley.jpg',
     overpass: 'assets/bg/overpass.jpg',
     underpass: 'assets/bg/underpass.jpg',
     shrine: 'assets/bg/shrine.jpg',
     inari: 'assets/bg/inari.jpg',
-    office: 'assets/bg/office.jpg',
+    office: 'assets/bg/office.jpg?v=2',
     mansion: 'assets/bg/mansion.jpg',
     forest: 'assets/bg/forest.jpg',
     harbor: 'assets/bg/harbor.jpg',
@@ -5804,12 +5807,15 @@
     if (storyBg.dataset.bg === key) return;
     storyBg.dataset.bg = key;
     storyBg.style.backgroundImage = '';
+    if (window.KekkaiStoryFx) window.KekkaiStoryFx.stop();
     const src = STORY_BGS[key];
     if (!src) return;
     // 圖片載入成功才換上；檔案還沒放進來就保留 CSS 漸層
     const img = new Image();
     img.onload = () => {
-      if (storyBg.dataset.bg === key) storyBg.style.backgroundImage = `url("${src}")`;
+      if (storyBg.dataset.bg !== key) return;
+      storyBg.style.backgroundImage = `url("${src}")`;
+      if (storyOverlay.classList.contains('open') && window.KekkaiStoryFx) window.KekkaiStoryFx.play(storyBg, key);
     };
     img.src = src;
   }
@@ -5865,8 +5871,25 @@
     storyOpts = opts;
     storyCatSeen = false;
     delete storyBg.dataset.bg;
-    renderStorySlide();
+    storyOverlay.classList.toggle('is-prologue', slides === STORY_DATA.prologue);
     storyOverlay.classList.add('open');
+    renderStorySlide();
+  }
+
+  /** 墨丸這一頁的動作（assets/story/ 的專用圖）、位置（整張背景的比例）與大小；沒寫就照舊坐在場景的固定位置 */
+  function setStoryCat(c) {
+    const st = storyPortrait.style;
+    ['left', 'top', 'w'].forEach((k) => st.removeProperty(`--cat-${k}`));
+    delete storyPortrait.dataset.act;
+    delete storyPortrait.dataset.enter;
+    if (!c) return;
+    st.setProperty('--cat-left', `${c.x}%`);
+    const seen = (storyBox.offsetTop - 16) / (storyBg.offsetHeight || 1) * 100;
+    st.setProperty('--cat-top', `${Math.min(c.y, seen)}%`);
+    st.setProperty('--cat-w', `${c.w}%`);
+    void storyPortrait.offsetWidth; // 讓登場動畫每一頁都重播
+    storyPortrait.dataset.act = c.act;
+    if (c.enter) storyPortrait.dataset.enter = c.enter;
   }
 
   function renderStorySlide() {
@@ -5876,21 +5899,36 @@
     storyBox.dataset.kind = kind;
     storySpeaker.textContent = kind === 'cat' ? '墨丸' : s.speaker;
     setStoryBg(slideBg(s));
+    // 鏡頭推近：只動 transform（位移＋縮放），手機才不會每格重畫整張背景
+    const [zoom, zx, zy] = s.shot || [1, 0, 0];
+    const cam = `translate(${((1 - zoom) * zx).toFixed(2)}%, ${((1 - zoom) * zy).toFixed(2)}%) scale(${zoom})`;
+    storyBg.style.transform = cam;
+    storyPortrait.parentElement.style.transform = cam;
     // 墨丸說話時站在前面；別人說話時若他已登場就退到暗處；旁白不出現
     storyPortrait.classList.toggle('hidden', !(kind === 'cat' || (storyCatSeen && kind !== 'narration')));
     storyPortrait.classList.toggle('dim', kind !== 'cat');
+    const soon = storyQueue[storyIdx + 1];
+    // 下一頁的圖先載好、解碼好，換頁才不會頓一下
+    if (soon && storyOpts.chapter) {
+      const next = [STORY_BGS[slideBg(soon)]];
+      if (soon.cat) next.push(`assets/story/${soon.cat.act}.webp`);
+      next.forEach((src) => { if (src) { const im = new Image(); im.src = src; im.decode().catch(() => {}); } });
+    }
     storyCounter.textContent = `${storyIdx + 1} / ${storyQueue.length}`;
     storySkipBtn.textContent = storyOpts.skipLabel || '略過';
     const isLast = storyIdx === storyQueue.length - 1;
     storyNextBtn.textContent = isLast ? (storyOpts.nextLabel || '開始封印') : '繼續';
     storyNextBtn.classList.toggle('show', isLast);
     playFx(s.fx);
+    storyText.textContent = trText(s.text); // 先放整句量對話框多高，墨丸才不會被蓋住
+    setStoryCat(s.cat);
     typeText(s.text);
   }
 
   function closeStory() {
     if (typeTimer) clearInterval(typeTimer);
     typeTimer = null;
+    if (window.KekkaiStoryFx) window.KekkaiStoryFx.stop();
     storyOverlay.classList.remove('open');
   }
 
@@ -6649,7 +6687,7 @@
     }).join('');
     const [spot, snackId, idx] = pick.split('_');
     const snackName = CAT_SNACKS.find((x) => x.id === snackId).name;
-    const note = owned.includes(pick) ? CAT_PATROL_NOTES[spot][snackId][Number(idx)] : `餵${snackName}，再讓墨丸去${CAT_PATROL_LABEL[spot]}。`;
+    const note = owned.includes(pick) ? CAT_PATROL_NOTES[spot][snackId][Number(idx)] : `餵${snackName}，等墨丸從${CAT_PATROL_LABEL[spot]}回來。`;
     catDiaryList.innerHTML = `${rows}<p class="cat-diary-txt"></p>`;
     catDiaryList.querySelector('.cat-diary-txt').textContent = tr(note);
   }
@@ -6671,14 +6709,6 @@
   }
   if (catDiaryCloseBtn) catDiaryCloseBtn.addEventListener('click', () => catDiaryOverlay && catDiaryOverlay.classList.remove('open'));
   if (catDiaryOverlay) catDiaryOverlay.addEventListener('click', (e) => { if (e.target === catDiaryOverlay) catDiaryOverlay.classList.remove('open'); });
-
-  function syncCatGiftSpotButtons() {
-    if (!catGiftSpots) return;
-    const spot = (meta.cat && meta.cat.patrolSpot) || 'eave';
-    catGiftSpots.querySelectorAll('[data-patrol]').forEach((btn) => {
-      btn.classList.toggle('is-on', btn.dataset.patrol === spot);
-    });
-  }
 
   function updateHomeCatGift() {
     if (!homeCatGift) return;
@@ -6750,11 +6780,13 @@
       e.stopPropagation();
       if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
       if (meta.cat.giftDate === getTodayKey() && !CAT_EGG_NOW.has('gift')) return;
-      const spot = meta.cat.patrolSpot || 'eave';
       const snack = meta.cat.favSnack || 'catnip';
-      const notes = (CAT_PATROL_NOTES[spot] && CAT_PATROL_NOTES[spot][snack]) || CAT_PATROL_NOTES.eave.catnip;
-      // 沒收過的見聞先給
       const got = Array.isArray(meta.cat.diary) ? meta.cat.diary : [];
+      // 去哪裡由墨丸自己決定：還有沒收過見聞的地方先去
+      const spots = Object.keys(CAT_PATROL_NOTES);
+      const fresher = spots.filter((k) => (CAT_PATROL_NOTES[k][snack] || []).some((_, i) => !got.includes(`${k}_${snack}_${i}`)));
+      const spot = pickOne(fresher.length ? fresher : spots);
+      const notes = CAT_PATROL_NOTES[spot][snack] || CAT_PATROL_NOTES[spot].catnip;
       const fresh = notes.map((_, i) => i).filter((i) => !got.includes(`${spot}_${snack}_${i}`));
       const idx = fresh.length ? pickOne(fresh) : Math.floor(Math.random() * notes.length);
       pendingCatGiftId = `${spot}_${snack}_${idx}`;
@@ -6764,7 +6796,6 @@
         if (catGiftArt) catGiftArt.src = `assets/ink/patrol_${spot}.webp`;
         catGiftBody.textContent = window.KekkaiI18n ? window.KekkaiI18n.tr(notes[idx]) : notes[idx];
         catGiftReward.innerHTML = `<span>${MAGATAMA_SVG}<b>+${pendingCatGiftBonus}</b></span><span><img src="assets/sumi_sprites/head_peek.webp" alt="" /><b>+1</b></span>`;
-        syncCatGiftSpotButtons();
         catGiftOverlay.classList.add('open');
       } else {
         claimCatGift();
@@ -6798,17 +6829,6 @@
     showHomeCatLine(CAT_GIFT_LINES[giftSpot] || CAT_GIFT_LINES.eave);
   }
 
-  if (catGiftSpots) {
-    catGiftSpots.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-patrol]');
-      if (!btn) return;
-      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
-      meta.cat.patrolSpot = btn.dataset.patrol;
-      saveMeta();
-      syncCatGiftSpotButtons();
-      if (Audio && Audio.playSafe) Audio.playSafe();
-    });
-  }
   if (catGiftOkBtn) catGiftOkBtn.addEventListener('click', claimCatGift);
   if (catGiftOverlay) catGiftOverlay.addEventListener('click', (e) => { if (e.target === catGiftOverlay) claimCatGift(); });
 
@@ -8448,7 +8468,6 @@
       try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
       playStorySlides(STORY_DATA.prologue, {
         chapter: 1,
-        bg: 'office',
         skipLabel: '略過序章',
         nextLabel: '踏入深夜電鐵',
         onFinish: () => enterStoryLevel(targetIdx)
@@ -9700,7 +9719,7 @@
           nextIdleAt = now + 2200 + Math.random() * 2300;
         }
 
-        const targets = document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
+        const targets = storyCovers() ? (storyPortrait.dataset.act ? [] : [storyPortrait]) : document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
         targets.forEach((el) => {
           if (el.classList.contains('hidden')) return;
           const rect = el.getBoundingClientRect();
@@ -10745,7 +10764,7 @@
       lastNow = now;
       const homeVisible = homeScreen && !homeScreen.classList.contains('hidden');
 
-      if (!document.hidden && homeVisible) {
+      if (!document.hidden && homeVisible && !storyCovers()) {
         const m = getMetrics();
         if (x > m.maxX) x = m.maxX;
         tryMeal(now);
@@ -11246,22 +11265,11 @@
   showHome();
 
   // 初次登入遊戲：簡短開場後直接進第一關練習，30 秒內摸到核心玩法
-  const FIRST_LOGIN_SYNOPSIS = [
-    {
-      speaker: '00:00・紅線事務所',
-      text: '封著百隻妖怪的《百鬼錄》深夜被撕開一道口子，委託機吐出整疊求救訊號。'
-    },
-    {
-      speaker: '式神・墨丸',
-      text: '「主人，拿起紅線把妖怪圈進結界吧！記住——千萬別手滑把我也封進紅線裡！」'
-    }
-  ];
   let prologueSeen = false;
   try { prologueSeen = localStorage.getItem(PROLOGUE_KEY) === '1'; } catch {}
   if (!prologueSeen && clearedSet.size === 0) {
-    playStorySlides(FIRST_LOGIN_SYNOPSIS, {
+    playStorySlides(STORY_DATA.prologue, {
       chapter: 1,
-      bg: 'office',
       skipLabel: '先回事務所',
       nextLabel: '開始新手練習',
       onSkip: () => {
