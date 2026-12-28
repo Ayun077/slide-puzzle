@@ -304,7 +304,7 @@ for _ in range(7): x,y=R.uniform(4,68),R.uniform(48,66);c.poly(arc(x,y,1.6,1.6,0
 save(c.out(),'egg_print',90)
 c=C(120,90);b=[(0,0)]
 for cx,cy,r,s,e in((18,14,22,200,20),(52,32,21,195,15),(86,56,22,190,10)): b+=arc(cx,cy,r,r,s,e,18)
-b=[(x,y) for x,y in b if 0<=x<=120];c.poly(b+[(120,90),(0,90)],'#12162a');c.line(b[1:],6,INK,wob=.6);save(c.out(),'egg_bite',92)
+b=[(x,y) for x,y in b if 0<=x<=120];c.poly(b+[(120,90),(0,90)],'#151831');c.line(b[1:],6,'#151831',wob=.6);save(c.out(),'egg_bite',92)
 c=C(90,56)
 for x,y,l,k in((8,40,46,-22),(30,48,50,-12),(18,16,40,16),(52,30,34,-18),(44,10,30,14)): c.line([(x,y),(x+l*.5,y+k*.8),(x+l,y+k*.4)],2.6,'#2b2725',235,wob=.6,tap=.45)
 save(c.out(),'egg_fur',92)

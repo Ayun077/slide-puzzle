@@ -3221,7 +3221,7 @@ body { --thread: var(--vermilion); }
 /* 還沒封印過：只看得到輪廓 */
 .home-moon-yokai.silhouette,
 #homeNextThumb.silhouette {
-  filter: brightness(0) drop-shadow(0 0 6px rgba(230, 57, 70, 0.6));
+  filter: brightness(0);
   opacity: 0.9;
 }
 
@@ -4255,7 +4255,6 @@ body:has(.overlay.open) { overflow: hidden; }
   flex-shrink: 0;
   display: inline-block;
   vertical-align: middle;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
 }
 #homeMagatama .magatama-icon {
   width: 22px;
@@ -5973,11 +5972,11 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f1e8d2; --fuda-ink: #2a2219; --fuda-e
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 36%, #fff6dc 0%, #f1dcab 50%, #cbae76 100%);
+  background: radial-gradient(circle at 42% 40%, #fbeecb 0 56%, #efd9a6 58%);
   box-shadow: 0 0 0 2px #3e2618, 0 0 0 3px #8a6040;
 }
-.shop-moon[data-moon="mn_ao"] { background: radial-gradient(circle at 40% 36%, #f1f8ff 0%, #b7d0ec 50%, #7391bd 100%); }
-.shop-moon[data-moon="mn_aka"] { background: radial-gradient(circle at 40% 36%, #ffe3d2 0%, #e58a68 50%, #9f3a2c 100%); }
+.shop-moon[data-moon="mn_ao"] { background: radial-gradient(circle at 42% 40%, #dfeefb 0 56%, #b3cdea 58%); }
+.shop-moon[data-moon="mn_aka"] { background: radial-gradient(circle at 42% 40%, #f2ab8c 0 56%, #d9745a 58%); }
 [data-shide="sd_shu"] .shide-sway rect { fill: #d8402f; }
 [data-shide="sd_kin"] .shide-sway rect { fill: #e9c46a; }
 .shop-shide {
@@ -8515,7 +8514,7 @@ html[data-lang="ja"] #homeModeRow .fb-stamp:not(.inked) { right: 14px; width: au
 .decor-gramo b { font-size: 15px; line-height: 1.2; }
 .decor-gramo small { font-size: 12px; color: var(--pap-ink2); }
 .decor-gramo .rec-cover { width: 74px; }
-.rec-cover { display: block; aspect-ratio: 1; border: 2.5px solid transparent; background: #2d3459 url(assets/ink/records.webp) 0 0 / 400% 300%; }
+.rec-cover { display: block; aspect-ratio: 1; border: 0; background: #2d3459 url(assets/ink/records.webp) 0 0 / 400% 300%; }
 /* 唱片行 */
 .rec-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .rec-back { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px 0 2px; border: 0; background: none; color: #f1ead8; font: 700 16px var(--hand); cursor: pointer; }
@@ -10081,7 +10080,7 @@ html:not([data-lang="en"]):not([data-lang="ja"]) .home-perch .home-omikuji-btn {
 
 /* 委託書：咬掉的角、沾到的貓毛 */
 .home-next-bite { display: none; }
-.home-next-btn.is-bitten:not(.is-furry) .home-next-bite { display: block; position: absolute; z-index: 2; right: -7px; bottom: -7px; width: 30px; height: 22px; background: url(assets/ink/egg_bite.webp) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+.home-next-btn.is-bitten:not(.is-furry) .home-next-bite { display: block; position: absolute; z-index: 2; right: -7px; bottom: -7px; width: 30px; height: 22px; background: url(assets/ink/egg_bite.webp?v=2) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 .home-next-btn.is-furry .home-next-bite { display: block; position: absolute; z-index: 2; left: -10px; bottom: -11px; width: 46px; height: 29px; background: url(assets/ink/egg_fur.webp) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 
 /* 事務所：壓著商品睡 */
