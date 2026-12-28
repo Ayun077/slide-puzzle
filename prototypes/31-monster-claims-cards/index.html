@@ -430,7 +430,7 @@
   <script src="./portraits.js?v=12"></script>
   <script src="./decor.js?v=1"></script>
   <script src="./office.js?v=9"></script>
-  <script src="./comics.js?v=6"></script>
+  <script src="./comics.js?v=7"></script>
   <script src="./story.js?v=4"></script>
   <script src="./links.js?v=3"></script>
   <script src="./friends.js?v=2"></script>
@@ -440,7 +440,7 @@
   <!-- 只下載玩家正在用的那一種翻譯；改了 i18n 的檔案，把這裡的 V 加一 -->
   <script id="i18nLoader">
   (function () {
-    var V = 58, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
+    var V = 59, ALL = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'], saved = new URLSearchParams(location.search).get('lang');
     try { saved = saved || localStorage.getItem('monsterDesk.lang'); } catch (_) {}
     var n = (navigator.language || '').toLowerCase();
     var lang = ALL.indexOf(saved) >= 0 ? saved
