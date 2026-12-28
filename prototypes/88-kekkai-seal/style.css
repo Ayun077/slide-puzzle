@@ -4802,7 +4802,7 @@ button.home-rank-badge {
   bottom: 2%;
   height: 10%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0) 72%);
+  background: rgba(20, 14, 26, 0.42);
   pointer-events: none;
   z-index: -1;
 }
@@ -4816,35 +4816,6 @@ button.home-rank-badge {
 @keyframes vnCatIn {
   from { opacity: 0; transform: translate(-50%, calc(-100% + 6px)) scaleX(var(--cat-dir, 1)) scale(0.96); }
   to { opacity: 1; transform: translate(-50%, -100%) scaleX(var(--cat-dir, 1)) scale(1); }
-}
-
-#storyOverlay[data-bg="office"] {
-  --cat-left: 48%;
-  --cat-top: 50.5%;
-  --cat-w: 24%;
-  --cat-dir: 1;
-  --cat-filter: brightness(0.82) contrast(1.06) sepia(0.14) saturate(0.92) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.72));
-}
-#storyOverlay[data-bg="train"] {
-  --cat-left: 81%;
-  --cat-top: 53.5%;
-  --cat-w: 25%;
-  --cat-dir: 1;
-  --cat-filter: brightness(0.74) contrast(1.08) saturate(0.78) hue-rotate(8deg) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78));
-}
-#storyOverlay[data-bg="shrine"] {
-  --cat-left: 69%;
-  --cat-top: 64.5%;
-  --cat-w: 23%;
-  --cat-dir: 1;
-  --cat-filter: brightness(0.72) contrast(1.08) saturate(0.75) hue-rotate(10deg) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.8));
-}
-#storyOverlay[data-bg="inari"] {
-  --cat-left: 72%;
-  --cat-top: 64.5%;
-  --cat-w: 23%;
-  --cat-dir: 1;
-  --cat-filter: brightness(0.76) contrast(1.08) saturate(0.84) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78));
 }
 
 /* =========================================================
@@ -5571,21 +5542,6 @@ html[data-lang="en"] #homeModeRow .fb-name { font-size: 14px; letter-spacing: 0;
    ========================================================= */
 .vn-bg[data-bg="harbor"] { background-color: #0e1624; background-image: linear-gradient(180deg, #162338 0%, #1c2a40 55%, #0b1020 100%); }
 .vn-bg[data-bg="mountain"] { background-color: #14101c; background-image: linear-gradient(180deg, #24182a 0%, #2c1e2e 55%, #0b1020 100%); }
-#storyOverlay[data-bg="harbor"] {
-  --cat-left: 34%;
-  --cat-top: 56%;
-  --cat-w: 24%;
-  --cat-dir: 1;
-  --cat-filter: brightness(0.76) contrast(1.06) saturate(0.84) hue-rotate(6deg) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78));
-}
-#storyOverlay[data-bg="mountain"] {
-  --cat-left: 71%;
-  --cat-top: 63.5%;
-  --cat-w: 23%;
-  --cat-dir: 1;
-  --cat-filter: brightness(0.76) contrast(1.08) saturate(0.86) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.8));
-}
-
 /* =========================================================
    2026-12-08：委託卡與開始鈕合併成一張委託札（甲案）
    整張可點，右邊一枚紅字朱印「繼續／委託」
@@ -9067,16 +9023,6 @@ html[data-lang="en"] .nt-grid { height: min(42vh, 340px); }
   background-color: #0c1218;
   background-image: linear-gradient(180deg, #141c24 0%, #1a242c 55%, #080b10 100%);
 }
-#storyOverlay[data-bg="alley"],
-#storyOverlay[data-bg="overpass"],
-#storyOverlay[data-bg="underpass"] {
-  --cat-left: 76%;
-  --cat-top: 62%;
-  --cat-w: 24%;
-  --cat-dir: 1;
-  --cat-filter: brightness(0.75) contrast(1.08) saturate(0.82) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78));
-}
-
 /* =========================================================
    2026-12-17: Sumimaru WebP Sprites & Eye Expressions
    ========================================================= */
@@ -10440,9 +10386,8 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 }
 
 /* =========================================================
-   2026-12-25：劇情場景滿版。背景圖下面三到四成是空白（--art＝有畫的部分佔整張的比例），
-   放大到畫的底邊剛好藏在對話框後面；墨丸的位置算在同一張圖上，跟著一起放大。
-   --fx＝窄螢幕裁左右時要留在中間的位置（要同時看得到主題和墨丸）
+   2026-12-25：劇情場景滿版。放大到畫面底邊藏在對話框後面；墨丸的位置算在同一張圖上，跟著一起放大。
+   2026-12-28：背景全部改用 tools/bg_art.py 畫，整張都有內容，不再需要裁掉下面的空白。
    ========================================================= */
 #storyOverlay {
   --art: 0.9;
@@ -10453,17 +10398,6 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 @supports (height: 1dvh) {
   #storyOverlay { --vn-w: max(min(100vw, 480px), calc((100dvh - 140px) / var(--art) * 0.5581)); }
 }
-#storyOverlay[data-bg="forest"] { --art: 0.685; }
-#storyOverlay[data-bg="harbor"] { --art: 0.615; --fx: 0.48; }
-#storyOverlay[data-bg="inari"] { --art: 0.672; --fx: 0.58; }
-#storyOverlay[data-bg="mansion"] { --art: 0.66; }
-#storyOverlay[data-bg="mountain"] { --art: 0.708; --fx: 0.58; }
-#storyOverlay[data-bg="office"] { --art: 0.615; --fx: 0.64; }
-#storyOverlay[data-bg="shrine"] { --art: 0.708; --fx: 0.58; }
-#storyOverlay[data-bg="temple"] { --art: 0.695; }
-#storyOverlay[data-bg="train"] { --art: 0.752; --fx: 0.62; }
-#storyOverlay[data-bg="valley"] { --art: 0.715; }
-#storyOverlay[data-bg="alley"], #storyOverlay[data-bg="overpass"], #storyOverlay[data-bg="underpass"] { --fx: 0.58; }
 .vn-scene {
   left: 0;
   right: 0;
@@ -10481,6 +10415,21 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
   width: var(--vn-w);
   height: calc(var(--vn-w) / 0.5581);
 }
+/* 墨丸在每個場景坐的地方（左右中心、腳底、寬，都是整張圖的比例）。換背景圖要一起改，不然會浮在半空 */
+#storyOverlay { --cat-filter: none; }
+#storyOverlay[data-bg="office"] { --cat-left: 17%; --cat-top: 72%; --cat-w: 21%; }
+#storyOverlay[data-bg="train"] { --cat-left: 81%; --cat-top: 65%; --cat-w: 24%; }
+#storyOverlay[data-bg="alley"] { --cat-left: 77%; --cat-top: 73%; --cat-w: 23%; }
+#storyOverlay[data-bg="shrine"] { --cat-left: 66%; --cat-top: 80%; --cat-w: 23%; }
+#storyOverlay[data-bg="inari"] { --cat-left: 50%; --cat-top: 81%; --cat-w: 23%; }
+#storyOverlay[data-bg="mansion"] { --cat-left: 64%; --cat-top: 79%; --cat-w: 23%; }
+#storyOverlay[data-bg="forest"] { --cat-left: 27%; --cat-top: 79%; --cat-w: 23%; }
+#storyOverlay[data-bg="harbor"] { --cat-left: 23%; --cat-top: 58%; --cat-w: 20%; }
+#storyOverlay[data-bg="temple"] { --cat-left: 20%; --cat-top: 59%; --cat-w: 21%; }
+#storyOverlay[data-bg="valley"] { --cat-left: 79%; --cat-top: 58%; --cat-w: 20%; }
+#storyOverlay[data-bg="mountain"] { --cat-left: 50%; --cat-top: 81%; --cat-w: 22%; }
+#storyOverlay[data-bg="overpass"] { --cat-left: 74%; --cat-top: 78%; --cat-w: 23%; }
+#storyOverlay[data-bg="underpass"] { --cat-left: 76%; --cat-top: 78%; --cat-w: 23%; }
 
 /* 手指點得到的範圍（2026-12-25）：看起來一樣大，感應區放大 */
 .app-shell .tut-skip-btn { position: relative; }
