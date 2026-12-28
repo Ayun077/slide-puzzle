@@ -6579,7 +6579,7 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
 
 /* 七十年前・妖貓原貌：閉眼眼瞼改為玄墨靛藍＋淡青妖氣光暈 */
 [data-sumimaru-rig][data-acc="acc_nekomata"] .sumi-blink-g ellipse {
-  fill: #242236;
+  fill: #403c7a;
 }
 [data-sumimaru-rig][data-acc="acc_nekomata"] {
   filter: drop-shadow(0 0 8px rgba(126, 246, 223, 0.5));
@@ -9835,8 +9835,8 @@ html[data-lang="en"] .home-trophies .trophy-cap { writing-mode: horizontal-tb; w
 .home-logo { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* 閉眼眼皮再蓋寬一圈：原本眼眶上緣的粗墨線露在外面，像兩道眉毛 */
-.sumi-blink-g ellipse { stroke: #514d4c; stroke-width: 8px; }
-[data-sumimaru-rig][data-acc="acc_nekomata"] .sumi-blink-g ellipse { stroke: #242236; }
+.sumi-blink-g ellipse { stroke: #4e4a54; stroke-width: 8px; }
+[data-sumimaru-rig][data-acc="acc_nekomata"] .sumi-blink-g ellipse { stroke: #403c7a; }
 
 /* 關卡上方墨丸台詞：跟「妖怪現身」卡、主頁墨丸對話框同一套和紙墨框（原本深藍底＋金名牌） */
 .app-shell .cat-dialogue-bar { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box; }
