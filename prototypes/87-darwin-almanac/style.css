@@ -2333,7 +2333,7 @@ html:is([lang="en"], [lang="ja"]) .colophon b { font-size: 21px; }
 .big-veil { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 46px 14px 4px; }
 .big-veil.hidden { display: none; }
 .dossier-shell:has(.big-veil:not(.hidden)) .view-section > * { visibility: hidden; }
-.big-card { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px, (100dvh - 340px) * 0.8); min-width: 236px; min-height: 0; max-height: 100%; font-family: var(--serif); animation: slipUp 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.big-card { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px, (100dvh - 340px) * 0.8); min-width: 268px; min-height: 0; max-height: 100%; font-family: var(--serif); animation: slipUp 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
 .big-paper { position: relative; flex: 0 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; padding: 9px 9px 0; border-radius: 6px; background: var(--wc-paper); color: #1b140e; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #a99a78, 4px 4px 0 #6f6248, 5px 5px 0 #1b140e, 12px 14px 0 rgba(5, 3, 1, 0.72); }
 .big-card > button { flex: none; }
 @media (prefers-reduced-motion: reduce) { .big-card { animation: none; } }
