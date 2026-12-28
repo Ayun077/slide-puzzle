@@ -1,23 +1,24 @@
 // 酉市熊手（試作）：由 design/kumade.html 放進真的遊戲裡執行，只蓋掉商店最下面那一塊。
 // 門檻、名稱、效果都讀遊戲自己的 spendLadder()／spendRewardInfo()，這裡不另外抄數字。
 {
-  const W = 360, H = 540;
+  const W = 360;
+  window.__kmdLook = window.__kmdLook || 'a'; // a 滿掛、b 攤位、c 吊串
   const css = document.createElement('style');
   css.textContent = `
     .kmd { grid-column: 1 / -1; position: relative; width: 100%; max-width: 420px; margin: 0 auto; }
     .kmd-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #29211f; color: #eae3d0; font-family: var(--font-display); }
     .kmd-head strong { font-size: 19px; } .kmd-head span { font-size: 15px; font-weight: 900; color: #f6c453; }
-    .kmd-rake { position: relative; width: 100%; aspect-ratio: ${W} / ${H}; }
+    .kmd-rake { position: relative; width: 100%; }
     .kmd-rake > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .kmd-it { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
     .kmd-it::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
     .kmd-it canvas { display: block; width: 100%; height: 100%; }
-    .kmd-it small { position: absolute; z-index: 1; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 0 4px; background: #29211f; color: #eae3d0; font-size: 12px; font-weight: 900; line-height: 15px; white-space: nowrap; }
-    .kmd-it.next small { background: #f6c453; color: #29211f; }
+    .kmd-it small { position: absolute; z-index: 1; left: 50%; bottom: 8%; transform: translateX(-50%); color: #fff8ea; font-size: 12px; font-weight: 900; line-height: 14px; white-space: nowrap; text-shadow: 0 0 2px #29211f, 0 0 2px #29211f, 0 0 3px #29211f; }
+    .kmd-it.next small { padding: 0 4px; background: #f6c453; color: #29211f; text-shadow: none; }
     .kmd-it:focus-visible { outline: 3px solid #3d55c2; outline-offset: 2px; }
     .kmd-it.hide canvas { visibility: hidden; }
     .kmd-it.tied { animation: kmdTie .5s cubic-bezier(.3,1.5,.5,1); }
-    .kmd-tag { position: absolute; left: 50%; bottom: 1.5%; transform: translateX(-50%); min-width: 176px; min-height: 44px; padding: 5px 14px; border: 3px solid #29211f; background: #eae3d0; color: #29211f; font: 900 16px/1.3 var(--font-display); text-align: center; white-space: nowrap; cursor: pointer; }
+    .kmd-tag { position: absolute; left: 50%; bottom: 2%; z-index: 2; transform: translateX(-50%); min-width: 176px; min-height: 44px; padding: 5px 14px; border: 3px solid #29211f; background: #eae3d0; color: #29211f; font: 900 16px/1.3 var(--font-display); text-align: center; white-space: nowrap; cursor: pointer; }
     .kmd-tag b { color: #a5332a; }
     .kmd-fly { position: fixed; z-index: 9999; pointer-events: none; transition: transform .42s cubic-bezier(.5,0,.7,1); }
     @keyframes kmdTie { 0% { transform: translate(-50%, -50%) scale(1.5); } 55% { transform: translate(-50%, -50%) rotate(-9deg); } 100% { transform: translate(-50%, -50%); } }
@@ -35,37 +36,142 @@
   function c2(q, s, y) { q.c.fillStyle = SIL.ink; q.c.font = '900 27px "Noto Serif TC", serif'; q.c.textAlign = 'center'; q.c.textBaseline = 'middle'; q.c.fillText(s, 50, y); }
   Object.keys(charmCv).filter(k => k.startsWith('rake:')).forEach(k => delete charmCv[k]);
 
-  // 位置：越往上越貴；御用金塞在每排兩端
-  const SLOT = {
-    0: [116, 396, 54], 150: [180, 402, 54], 200: [244, 396, 54], 30: [64, 384, 30], 60: [296, 384, 30],
-    450: [84, 324, 56], 600: [148, 330, 56], 1000: [212, 330, 56], 1600: [276, 324, 56], 300: [30, 324, 32], 800: [330, 324, 32],
-    2000: [52, 252, 58], 2500: [116, 256, 58], 3600: [180, 258, 58], 4400: [244, 256, 58], 5000: [308, 252, 58],
-    8000: [104, 178, 64], 10000: [180, 170, 78], 9000: [256, 178, 64], 1300: [48, 184, 36], 6000: [312, 184, 36]
+  // ===== 三種外觀 =====
+  // 滿掛：大小不一、互相疊著，越貴越大、越靠中間
+  const PILE = {
+    2000: [180, 128, 62], 1300: [122, 96, 44], 6000: [240, 92, 48], 3600: [112, 154, 74], 2500: [252, 148, 82], 1000: [50, 150, 56], 1600: [314, 158, 58],
+    4400: [62, 218, 80], 5000: [298, 224, 74], 800: [22, 266, 44], 300: [338, 284, 44], 8000: [78, 304, 96], 9000: [284, 308, 78], 10000: [180, 322, 122],
+    30: [26, 356, 42], 60: [334, 354, 42], 600: [66, 384, 58], 450: [292, 384, 62], 150: [122, 396, 64], 200: [236, 398, 58], 0: [179, 404, 56]
   };
+  const shrink = (o, k, dx, dy) => Object.fromEntries(Object.entries(o).map(([t, [x, y, s]]) => [t, [x * k + dx, y * k + dy, s * k]]));
+  const STRING = (() => { // 吊串：七根竹爪各吊三件，由上往下越來越貴
+    const rows = [[300, 60, 150, 0, 200, 30, 450], [1300, 800, 1600, 2000, 1000, 600, 2500], [3600, 5000, 8000, 10000, 9000, 6000, 4400]], o = {};
+    rows.forEach((r, j) => r.forEach((t, i) => { const d = Math.abs(i - 3); o[t] = [30 + i * 50, [208, 284, 370][j] - d * d * 4, [48, 50, 56][j]]; }));
+    return o;
+  })();
+  const LOOKS = { a: { H: 570, slot: shrink(PILE, 1, 0, 52) }, b: { H: 572, slot: shrink(PILE, 0.86, 25, 84) }, c: { H: 490, slot: STRING } };
+  const look0 = () => LOOKS[window.__kmdLook];
 
-  function drawRake(cv) {
-    const c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); c.lineJoin = c.lineCap = 'round';
-    const line = (d, w, col, out = 5) => { const p = new Path2D(d); c.strokeStyle = PRINT.K; c.lineWidth = w + out; c.stroke(p); c.strokeStyle = col; c.lineWidth = w; c.stroke(p); };
-    // 竹柄
-    line('M180 392V534', 19, PRINT.Y);
-    [446, 462].forEach(y => { c.fillStyle = PRINT.K; c.fillRect(169, y, 22, 3); });
-    // 竹爪：從柄頭往外散開，尖端往前彎成鉤
-    for (const i of [-4, 4, -3, 3, -2, 2, -1, 1, 0]) {
-      const x = 180 + i * 39, y = 22 + i * i * 4.2, k = i < 0 ? -1 : 1, lean = i * 5;
-      line(`M${180 + i * 11} 400Q${180 + i * 30} 230 ${x - lean} ${y + 30}Q${x} ${y - 4} ${x + k * 9} ${y - 2}Q${x + k * 17} ${y + 2} ${x + k * 13} ${y + 17}`, 10, PRINT.Y, 5);
-    }
-    // 一道紅繩把竹爪綁成一排
-    line('M22 128Q180 34 338 128', 5, PRINT.RD, 4);
-    // 底板：收在竹爪中段，吉祥物疊在上面
-    const fan = new Path2D('M92 424Q180 446 268 424L340 282Q352 186 296 158Q180 104 64 158Q8 186 20 282Z');
-    c.fillStyle = PRINT.RD; c.fill(fan); c.strokeStyle = PRINT.K; c.lineWidth = 5; c.stroke(fan);
-    c.save(); c.clip(fan);
-    for (let i = 0; i < 26; i++) { const a = Math.PI * (1.02 + i / 26 * 0.98); printCut(c, 180 + Math.cos(a) * 70, 428 + Math.sin(a) * 70, 180 + Math.cos(a) * 340, 428 + Math.sin(a) * 340, 2.6 + printWob(i, 1), '#d9584b'); }
+  const line = (c, d, w, col, out = 5) => { const p = new Path2D(d); c.strokeStyle = PRINT.K; c.lineWidth = w + out; c.stroke(p); c.strokeStyle = col; c.lineWidth = w; c.stroke(p); };
+  const blob = (c, x, y, rx, ry, col, w = 3) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); if (w) { c.strokeStyle = PRINT.K; c.lineWidth = w; c.stroke(); } };
+  const GREEN = '#2c6b50', DEEP = '#a5332a';
+  // ---- 竹耙本體 ----
+  const BAM = { hi: '#ecd08a', mid: '#d6ad5c', lo: '#a97c38', in: '#8a5f2a' };
+  // 一片削平的竹片：從柄頭 (x0,y0) 到折彎處 (x1,y1)，越往外越寬；尖端朝看的人折下來，露出較暗的內側
+  function bamboo(c, x0, y0, x1, y1, w0, w1, claw, seed) {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    c.save(); c.translate(x0, y0); c.rotate(Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2); // 往上就是往尖端
+    const w = t => w0 + (w1 - w0) * t, at = t => -len * t;
+    c.lineJoin = 'round'; c.strokeStyle = PRINT.K;
+    const body = new Path2D(`M${-w0 / 2} 0L${-w1 / 2} ${at(1) + 6}Q${-w1 / 2} ${at(1) - 5} 0 ${at(1) - 5}Q${w1 / 2} ${at(1) - 5} ${w1 / 2} ${at(1) + 6}L${w0 / 2} 0Z`);
+    c.fillStyle = BAM.mid; c.fill(body);
+    c.save(); c.clip(body);
+    printPoly(c, [[-w0 / 2, 0], [-w1 / 2, at(1) - 6], [-w1 * 0.2, at(1) - 6], [-w0 * 0.2, 0]], BAM.hi);
+    printPoly(c, [[w0 / 2, 0], [w1 / 2, at(1) - 6], [w1 * 0.27, at(1) - 6], [w0 * 0.27, 0]], BAM.lo);
+    for (let i = 0; i < 5; i++) { const t = 0.12 + i * 0.18, x = printWob(seed + i, w1 * 0.24); printCut(c, x, at(t), x, at(t + 0.12), 0.7, BAM.in); }
     c.restore();
-    // 注連繩與紙垂，壓在柄頭
-    line('M84 428Q180 456 276 428', 11, PRINT.PP, 5);
-    for (let i = 0; i < 13; i++) { const t = i / 12, x = 88 + t * 184, y = 430 + Math.sin(t * Math.PI) * 13; printCut(c, x - 3, y + 5, x + 4, y - 5, 1.2, PRINT.K); }
-    [112, 248].forEach(x => { printPoly(c, [[x - 7, 440], [x + 7, 440], [x + 7, 454], [x + 13, 454], [x + 2, 474], [x + 2, 461], [x - 7, 461]], PRINT.PP); c.strokeStyle = PRINT.K; c.lineWidth = 2; c.stroke(); });
+    c.lineWidth = 3; c.stroke(body);
+    // 竹節：略為鼓出的一圈
+    [0.42 + printWob(seed, 0.05), 0.72 + printWob(seed + 4, 0.05)].forEach(t => {
+      const h = w(t) / 2 + 1.6, y = at(t); c.fillStyle = PRINT.K; c.fillRect(-h, y - 2.6, h * 2, 5.2); c.fillStyle = BAM.hi; c.fillRect(-h + 1.8, y - 1, h * 2 - 3.6, 2);
+    });
+    if (claw) { // 折下來的爪：根部跟竹片同寬，往尖端收
+      const k = w1 / 2, y = at(1) - 1, d = new Path2D(`M${-k} ${y + 2}Q${-k} ${y - 6} 0 ${y - 6}Q${k} ${y - 6} ${k} ${y + 2}Q${k * 0.86} ${y + claw * 0.5} ${k * 0.12} ${y + claw}Q${-k * 0.7} ${y + claw * 0.62} ${-k} ${y + 2}Z`);
+      c.fillStyle = PRINT.K; c.save(); c.translate(2, 3); c.globalAlpha = 0.35; c.save(); c.clip(body); c.fill(d); c.restore(); c.restore(); // 爪落在竹片上的影子
+      c.fillStyle = BAM.lo; c.fill(d);
+      c.save(); c.clip(d); c.fillStyle = BAM.hi; c.fillRect(-k, y - 7, k * 2, 6.5); printCut(c, k * 0.45, y, k * 0.1, y + claw * 0.95, 2.6, BAM.in); c.restore(); // 折彎處最亮
+      c.lineWidth = 2.8; c.stroke(d);
+    }
+    c.restore();
+  }
+  // 竹柄：一根圓竹，三節
+  function pole(c, x, y0, y1, w) {
+    c.fillStyle = BAM.mid; c.fillRect(x - w / 2, y0, w, y1 - y0); c.fillStyle = BAM.hi; c.fillRect(x - w * 0.34, y0, w * 0.2, y1 - y0); c.fillStyle = BAM.lo; c.fillRect(x + w * 0.2, y0, w * 0.3, y1 - y0);
+    c.strokeStyle = PRINT.K; c.lineWidth = 3; c.strokeRect(x - w / 2, y0, w, y1 - y0);
+  }
+  // 編竹片的繩：一段壓在竹片上、一段藏到後面；pts 是繩子經過每片竹片的位置
+  function weave(c, pts, off) {
+    const mid = pts.slice(1).map((q, i) => [(pts[i][0] + q[0]) / 2, (pts[i][1] + q[1]) / 2]);
+    pts.forEach((q, i) => {
+      const a = mid[i - 1] || [q[0] - 9, q[1] + 3], b = mid[i] || [q[0] + 9, q[1] + 3];
+      if (i % 2 === off) line(c, `M${a[0]} ${a[1]}Q${q[0]} ${q[1] - 3} ${b[0]} ${b[1]}`, 4.5, PRINT.RD, 3.6);
+    });
+  }
+  function pine(c, x, y, r, a) { // 一叢松針
+    c.save(); c.translate(x, y); c.rotate(a);
+    const pts = []; for (let i = 0; i <= 14; i++) { const t = -Math.PI * 0.62 + i / 14 * Math.PI * 1.24, q = i % 2 ? r : r * 0.8; pts.push([Math.sin(t) * q, -Math.cos(t) * q]); }
+    printPoly(c, [[-5, 8], ...pts, [5, 8]], GREEN); c.strokeStyle = PRINT.K; c.lineWidth = 3; c.stroke();
+    for (let i = 1; i < 14; i += 2) { const t = -Math.PI * 0.62 + i / 14 * Math.PI * 1.24; printCut(c, 0, 4, Math.sin(t) * r * 0.86, -Math.cos(t) * r * 0.86, 1.3, PRINT.PP); }
+    c.restore();
+  }
+  function plum(c, x, y, r, col) { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; blob(c, x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.46, r * 0.46, col, 2); } blob(c, x, y, r * 0.46, r * 0.46, col, 0); blob(c, x, y, r * 0.22, r * 0.22, PRINT.Y, 0); }
+  function okame(c, x, y, r) { // 阿龜：下巴寬、額頭窄、兩頰鼓，瞇眼笑
+    c.save(); c.translate(x, y); c.scale(r / 50, r / 50); c.lineJoin = c.lineCap = 'round';
+    const f = (d, col, w = 0) => { const p = new Path2D(d); if (col) { c.fillStyle = col; c.fill(p); } if (w) { c.strokeStyle = PRINT.K; c.lineWidth = w; c.stroke(p); } };
+    f('M0 -56C42 -58 58 -26 54 14C52 34 44 44 34 46H-34C-44 44 -52 34 -54 14C-58 -26 -42 -58 0 -56Z', PRINT.K);
+    f('M0 -38C22 -40 32 -22 40 -2C50 24 32 48 0 48C-32 48 -50 24 -40 -2C-32 -22 -22 -40 0 -38Z', '#fff8ea', 3);
+    f('M0 -39C-14 -36 -30 -22 -38 -4C-34 -30 -20 -42 0 -42C20 -42 34 -30 38 -4C30 -22 14 -36 0 -39Z', PRINT.K);
+    [-1, 1].forEach(s => { blob(c, s * 25, 18, 10.5, 9, PRINT.RD, 0); blob(c, s * 12, -21, 5, 3, PRINT.K, 0); c.strokeStyle = PRINT.K; c.lineWidth = 3.4; c.beginPath(); c.arc(s * 17, 2, 8.5, Math.PI * 1.12, Math.PI * 1.88); c.stroke(); });
+    c.lineWidth = 2.2; c.beginPath(); c.arc(-3, 14, 3, 0.2, 2.6); c.moveTo(6, 15.5); c.arc(3, 14, 3, 0.5, 2.9); c.stroke();
+    f('M-9 26Q-4 22 0 25Q4 22 9 26Q5 36 0 36Q-5 36 -9 26Z', DEEP, 1.6);
+    c.restore();
+  }
+  function rope(c, x1, x2, y, sag) {
+    line(c, `M${x1} ${y}Q${(x1 + x2) / 2} ${y + sag * 2} ${x2} ${y}`, 12, PRINT.PP, 5);
+    for (let i = 1; i < 16; i++) { const t = i / 16, x = x1 + (x2 - x1) * t, yy = y + 4 * sag * t * (1 - t); printCut(c, x - 4, yy + 6, x + 4, yy - 6, 1.3, PRINT.K); }
+  }
+  function pileRake(c) { // 滿掛的底：竹爪只露出尖端，松枝襯一圈，中間坐著阿龜
+    pole(c, 180, 430, 570, 24); [492, 498, 504].forEach(y => line(c, `M167 ${y}L193 ${y - 3}`, 3, PRINT.RD, 2.6));
+    const T = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => ({ i, x: 180 + i * 39.5, y: -34 + i * i * 6.4 })), on = (t, k) => [180 + i0(t) + (t.x - 180 - i0(t)) * k, 430 + (t.y - 430) * k];
+    function i0(t) { return t.i * 3; }
+    const cords = [0.86, 0.79].map(k => T.map(t => on(t, k)));
+    cords.forEach(p => line(c, 'M' + p.map(q => q.join(' ')).join('L'), 4.5, DEEP, 3.6)); // 先畫藏在後面的那一段
+    [-4, 4, -3, 3, -2, 2, -1, 1, 0].forEach(i => { const t = T[i + 4]; bamboo(c, 180 + i0(t), 430, t.x, t.y, 9, 22, 44, i + 9); });
+    cords.forEach((p, k) => weave(c, p, k));
+    for (let i = 0; i < 15; i++) { const a = -2.35 + i / 14 * 4.7; pine(c, 180 + Math.sin(a) * 132, 262 - Math.cos(a) * 132, 40 + printWob(i, 5), a); }
+    blob(c, 180, 264, 148, 156, PRINT.RD, 5);
+    c.save(); c.beginPath(); c.ellipse(180, 264, 145, 153, 0, 0, Math.PI * 2); c.clip();
+    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; printCut(c, 180 + Math.cos(a) * 60, 232 + Math.sin(a) * 60, 180 + Math.cos(a) * 180, 232 + Math.sin(a) * 180, 3, '#d9584b'); }
+    c.restore();
+    [[82, 112, 12, PRINT.PP], [282, 104, 12, PRINT.PP], [205, 176, 10, PRINT.PP], [28, 312, 12, PRINT.RD], [336, 238, 11, PRINT.RD], [118, 350, 10, PRINT.PP], [244, 352, 11, PRINT.PP], [20, 214, 11, PRINT.PP], [330, 116, 11, PRINT.RD]].forEach(p => plum(c, ...p));
+    okame(c, 180, 226, 50);
+    rope(c, 98, 262, 420, 9);
+  }
+  function drawRake(cv) {
+    const H = look0().H, c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); c.lineJoin = c.lineCap = 'round';
+    const id = window.__kmdLook;
+    if (id === 'a') { c.fillStyle = PRINT.PP; c.fillRect(0, 0, W, H); for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2; printCut(c, 180 + Math.cos(a) * 190, 300 + Math.sin(a) * 200, 180 + Math.cos(a) * 460, 300 + Math.sin(a) * 460, 5 + printWob(i, 2), '#d8ceb2'); } c.translate(0, 52); pileRake(c); }
+    if (id === 'b') { // 夜裡的攤位：紅白幕、一排燈籠、木檯
+      c.fillStyle = PRINT.K; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 70; i++) { const x = (i * 97) % 360, y = 60 + (i * 61) % 430; c.fillStyle = '#4a3d38'; c.fillRect(x, y, 2, 2); }
+      [[26, 92], [334, 92]].forEach(([x, y]) => { blob(c, x, y, 21, 27, PRINT.Y, 0); c.fillStyle = PRINT.K; c.font = '900 20px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('酉', x, y + 1); c.fillStyle = DEEP; c.fillRect(x - 11, y - 30, 22, 6); c.fillRect(x - 11, y + 24, 22, 6); });
+      c.save(); c.translate(25, 84); c.scale(0.86, 0.86); pileRake(c); c.restore();
+      for (let i = 0; i < 9; i++) { const x = i * 40; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 40, 0); c.lineTo(x + 40, 30); c.quadraticCurveTo(x + 20, 46, x, 30); c.closePath(); c.fillStyle = i % 2 ? PRINT.PP : PRINT.RD; c.fill(); c.strokeStyle = PRINT.K; c.lineWidth = 3; c.stroke(); }
+      c.fillStyle = '#8a5a34'; c.fillRect(0, 512, W, 60); c.fillStyle = PRINT.K; c.fillRect(0, 510, W, 5); for (let i = 0; i < 12; i++) printCut(c, (i * 71) % 330, 526 + (i * 17) % 40, (i * 71) % 330 + 60, 527 + (i * 17) % 40, 1.4, '#5f3b20');
+    }
+    if (id === 'c') { // 掛在店裡牆上：柄朝上、竹爪朝下，一根吊一串
+      c.fillStyle = '#5b3a26'; c.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 60) { c.fillStyle = PRINT.K; c.fillRect(x, 0, 2.5, H); for (let j = 0; j < 7; j++) printCut(c, x + 12 + (j * 19) % 38, j * 74 + 8, x + 14 + (j * 19) % 38, j * 74 + 60, 1.4, '#412818'); }
+      for (let i = 0; i < 7; i++) { const x = 30 + i * 50, d = Math.abs(i - 3), y = 400 - d * d * 4; line(c, `M${x} 140V${y}`, 2.6, PRINT.RD, 2.4); [-4, 0, 4].forEach(k => line(c, `M${x} ${y}L${x + k} ${y + 22}`, 2, PRINT.RD, 2)); }
+      const T = [-3, -2, -1, 0, 1, 2, 3].map(i => ({ i, x: 180 + i * 50, y: 158 - i * i * 4 })), on = (t, k) => [180 + t.i * 5 + (t.x - 180 - t.i * 5) * k, 30 + (t.y - 30) * k], p = T.map(t => on(t, 0.74));
+      pole(c, 180, -6, 60, 24);
+      line(c, 'M' + p.map(q => q.join(' ')).join('L'), 4.5, DEEP, 3.6);
+      [-3, 3, -2, 2, -1, 1, 0].forEach(i => { const t = T[i + 3]; bamboo(c, 180 + i * 5, 30, t.x, t.y, 10, 22, 34, i + 9); });
+      weave(c, p, 0);
+      [[-1, 116], [1, 244]].forEach(([s, x]) => { pine(c, x, 68, 40, s * 1.1); pine(c, x + s * -14, 58, 36, s * 0.5); }); okame(c, 180, 66, 40); plum(c, 128, 84, 11, PRINT.PP); plum(c, 232, 84, 11, PRINT.PP);
+    }
+  }
+
+  // 御守不裝圓框，直接畫成一件東西：沿用遊戲的 CHARM_ART，改用版畫平塗色
+  const TONE = { [CA.R]: PRINT.RD, [CA.Rd]: DEEP, [CA.G]: PRINT.Y, [CA.Gl]: '#fff0b8', [CA.Gd]: '#c4881f', [CA.W]: '#fff8ea', [CA.Wd]: '#d8ceb2', [CA.K]: PRINT.K, [CA.J]: GREEN, [CA.Jd]: '#1f5a45', [CA.B]: PRINT.U, [CA.Bd]: '#2b3c8c', [CA.S]: '#b9b3a3', [CA.Sd]: '#7d776b', [CA.N]: '#8a5a34' };
+  const tone = (col, or = PRINT.K) => TONE[col] || (typeof col === 'string' ? col : or);
+  function bareCharm(c, id) {
+    const q = charmPen(c, SIL.indigo), p = d => typeof d === 'string' ? new Path2D(d) : d;
+    q.f = (d, col) => { const x = p(d); c.fillStyle = tone(col); c.fill(x); c.strokeStyle = PRINT.K; c.lineWidth = 4.4; c.stroke(x); };
+    q.n = (d, col) => { c.fillStyle = tone(col); c.fill(p(d)); };
+    q.l = (d, col, w) => { c.strokeStyle = tone(col); c.lineWidth = Math.max(2.6, w * 0.8); c.stroke(p(d)); };
+    q.r = (d, col, w) => { const x = p(d); c.strokeStyle = PRINT.K; c.lineWidth = w + 5; c.stroke(x); c.strokeStyle = tone(col); c.lineWidth = w; c.stroke(x); };
+    q.t = (s, x, y, px, col) => { c.fillStyle = col ? tone(col) : '#fff8ea'; c.font = `900 ${px}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y + px * 0.04); };
+    c.save(); c.lineJoin = c.lineCap = 'round'; c.translate(2, 2); c.scale(0.44, 0.44); CHARM_ART[id](q); c.restore();
   }
 
   const spentNow = () => Math.max(0, Number(walletState().spend) || 0);
@@ -73,22 +179,17 @@
     : t.gpart ? giftPartsOwned().includes(t.gpart) : t.mcharm ? mainCharmsOwned().includes(t.mcharm) : spentNow() >= t.spend;
   const nt = n => `NT$${n.toLocaleString()}`;
 
-  // 吉祥物本體：還沒拿到的只剩紙色剪影和虛線
+  // 還沒拿到的：同一個形狀的暗影，不另外畫框
   function paintItem(cv, t, own) {
-    const c = cv.getContext('2d'), info = spendRewardInfo(t);
-    const draw = c1 => {
-      const k = cv.width / 48; c1.setTransform(k, 0, 0, k, 0, 0); c1.clearRect(0, 0, 48, 48);
-      if (t.ingot) { c1.lineWidth = 2; c1.strokeStyle = PRINT.K; drawKoban(c1, 24, 24, 31); }
-      else if (t.charm || t.mcharm) drawRelicIcon(c1, t.charm || t.mcharm, 24, 24, 22);
-      else info.draw(c1.canvas);
-    };
-    if (own) { draw(c); return; }
-    const k = cv.width / 48, body = () => { c.beginPath(); if (t.ingot) c.ellipse(24, 24, 15.5, 21.7, 0, 0, Math.PI * 2); else c.arc(24, 24, 20.5, 0, Math.PI * 2); };
-    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 48, 48);
-    body(); c.fillStyle = PRINT.PP; c.fill();
-    const off = document.createElement('canvas'); off.width = off.height = cv.width; draw(off.getContext('2d'));
-    c.save(); body(); c.clip(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = 'grayscale(1)'; c.globalAlpha = 0.3; c.drawImage(off, 0, 0); c.restore();
-    c.setTransform(k, 0, 0, k, 0, 0); body(); c.setLineDash([4, 3.2]); c.lineWidth = 2; c.strokeStyle = PRINT.K; c.stroke();
+    const c = cv.getContext('2d'), k = cv.width / 48;
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 48, 48); c.save();
+    if (t.ingot) { c.lineWidth = 2; c.strokeStyle = PRINT.K; drawKoban(c, 24, 24, 31); }
+    else if (t.charm || t.mcharm) bareCharm(c, t.charm || t.mcharm);
+    else spendRewardInfo(t).draw(cv);
+    c.restore();
+    if (own) return;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.86;
+    c.fillStyle = window.__kmdLook === 'c' ? '#2f1d12' : '#8f3a30'; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
   const titleOf = t => t.ingot ? L(`御用金 ${t.ingot.toLocaleString()}`, `御用金 ${t.ingot.toLocaleString()}`, `${t.ingot.toLocaleString()} Koban`) : spendRewardInfo(t).name;
   const need = t => t.spend ? L(`累計 ${nt(t.spend)}，還差 ${nt(Math.max(0, t.spend - spentNow()))}`, `累計 ${nt(t.spend)}`, `At ${nt(t.spend)} total`) : L('買支持包附贈', '応援パックに付属', 'Comes with the Support Pack');
@@ -102,18 +203,17 @@
   buildCharmLadder = function () {
     const tiers = spendLadder(), next = tiers.find(t => t.spend && !owned(t)) || tiers.find(t => !owned(t));
     const el = document.createElement('div'); el.className = 'kmd';
-    el.innerHTML = `<div class="kmd-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><span>${L('累計', '累計', 'Total')} ${nt(spentNow())}</span></div><div class="kmd-rake"><canvas width="${W * 3}" height="${H * 3}"></canvas></div>`;
-    const rake = el.lastChild; drawRake(rake.firstChild);
+    el.innerHTML = `<div class="kmd-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><span>${L('累計', '累計', 'Total')} ${nt(spentNow())}</span></div><div class="kmd-rake"><canvas width="${W * 3}" height="${look0().H * 3}"></canvas></div>`;
+    const rake = el.lastChild, H = look0().H; rake.style.aspectRatio = `${W} / ${H}`; drawRake(rake.firstChild);
     tiers.forEach(t => {
-      const s = SLOT[t.spend]; if (!s) throw new Error(`熊手上沒有留位置：${t.spend}`);
+      const s = look0().slot[t.spend]; if (!s) throw new Error(`熊手上沒有留位置：${t.spend}`);
       const own = owned(t) && !hidden.has(t.spend), b = document.createElement('button');
       b.type = 'button'; b.className = `kmd-it${own ? ' on' : t === next ? ' next' : ''}`; b.dataset.spend = t.spend;
       b.style.cssText = `left:${s[0] / W * 100}%;top:${s[1] / H * 100}%;width:${s[2] / W * 100}%;aspect-ratio:1`;
-      if (t.ingot) b.style.width = `${s[2] * 1.25 / W * 100}%`;
       const cv = document.createElement('canvas'); cv.width = cv.height = 192; paintItem(cv, t, own); b.append(cv);
       b.setAttribute('aria-label', `${titleOf(t)}，${own ? L('已綁上', '付いています', 'Tied on') : need(t)}`);
       if (!own) b.insertAdjacentHTML('beforeend', `<small>${t.spend ? t.spend.toLocaleString() : L('支持包', '応援', 'Pack')}</small>`);
-      b.addEventListener('click', () => look(t)); rake.append(b);
+      b.addEventListener('click', () => look(t)); b.style.zIndex = t === next ? 1 : 0; rake.append(b);
     });
     const tag = document.createElement('button'); tag.type = 'button'; tag.className = 'kmd-tag';
     tag.innerHTML = !next ? L('綁滿了', '満願', 'All tied on') : !next.spend ? L(`只差支持包的<br>${titleOf(next)}`, `あとは応援パックの<br>${titleOf(next)}`, `Only the Support Pack's<br>${titleOf(next)} left`) : !spentNow() ? L('常來光顧<br>攤主就多綁一件', 'ひいきにすると<br>縁起物がひとつ増える', 'Every visit,<br>one more charm')
