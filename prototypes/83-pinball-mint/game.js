@@ -7689,6 +7689,7 @@
     if (run || titleUp || hubView.classList.contains('hidden')) return;
     if (norenBusy) { setTimeout(hubHello, 200); return; }
     patronFinale(() => { if (!run) featureAnnounce(); });
+    greetTry();
   }
   function renderHub() {
     if (window.SHOWA_TITLE && window.SHOWA_TITLE.skin) window.SHOWA_TITLE.skin(); // 跨過早上或晚上六點就換外皮
@@ -7698,6 +7699,7 @@
     tourMigrate();
     setTimeout(hubHello, 700);
     stopParlorDemo();
+    if (!onHome()) greetNow = null; // 去了別的頁：招呼就算打完了
     ensureDailyFresh();
     if (previewRecordId && musicModal.classList.contains('hidden')) {
       stopRecordPreview(false);
@@ -7895,6 +7897,7 @@
           ${claimN && !snap ? `<button id="parlorFarmBtn" class="home-bounty" type="button"><b>${L('懸賞', '懸賞', 'Bounty')}</b><span><i class="pu ingot"></i>+${claimN}</span><em>${L('領取', '受取', 'Claim')}</em></button>` : ''}
         `;
         patronHubMount(hero);
+        greetMount(hero);
         hubCatMount(hero);
         const pMarbleCtx = hero.querySelector('#parlorMarbleCv').getContext('2d');
         pMarbleCtx.scale(3, 3);
@@ -9816,7 +9819,7 @@
       : spent >= t.spend;
     const next = tiers.find(t => !owns(t));
     const money = n => `NT$${n.toLocaleString()}`;
-    const at = t => t.spend ? money(t.spend) : L('新手包', '初心者用', 'Starter');
+    const at = t => t.spend ? money(t.spend) : L('支持包', '応援用', 'Support');
     const card = document.createElement('div');
     card.className = 'charm-pouch charm-ladder full-span-card';
     card.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
@@ -9863,7 +9866,7 @@
         sheet: () => ({
           info: info.lines.filter(Boolean).concat(own ? [] : [`<span class="ms-note">${escHtml(t.spend
             ? L(`累計儲值滿 ${money(t.spend)} 自動送。`, `累計 ${money(t.spend)} で進呈。`, `Granted at ${money(t.spend)} total top-up.`)
-            : L('新手包附贈。', '初心者パックに付属。', 'Comes with the Starter Pack.'))}</span>`]),
+            : L('支持包附贈。', '応援パックに付属。', 'Comes with the Support Pack.'))}</span>`]),
           buttons: tryBtn
         })
       }));
@@ -9945,12 +9948,12 @@
       ps.f = ps.f.filter(i => !PASS_GOLD_FREE.includes(i)).concat(claimed('f'));
     }
     piggyState().n = w.piggy;
-    // 破冰包的金錠（單機用，伺服器不管金錠）：第一次看到珠紋到手就發
+    // 新手包的金錠（單機用，伺服器不管金錠）：第一次看到珠紋到手就發
     if (w.owned.includes('crest:icebreaker') && !save.iceGems) {
       save.iceGems = true;
       save.gems += SHOP_ICEBREAKER.gems;
       if (hubGemsEl) hubGemsEl.textContent = save.gems;
-      walletToast(L(`破冰包：金錠 +${SHOP_ICEBREAKER.gems}`, `初回パック：金塊 +${SHOP_ICEBREAKER.gems}`, `First-Buy Pack: +${SHOP_ICEBREAKER.gems} ingots`));
+      walletToast(L(`新手包：金錠 +${SHOP_ICEBREAKER.gems}`, `初心者パック：金塊 +${SHOP_ICEBREAKER.gems}`, `Starter Pack: +${SHOP_ICEBREAKER.gems} ingots`));
     }
     persist();
     updateHubKoban();
@@ -11022,11 +11025,11 @@
   ];
   const SHOP_MONTHLY = { now: 500, daily: 50, price: 150 }; // 月卡：立刻 500＋每天 50×30＝2,000，約同價直購 825 的 2.4 倍
   // 2026-12-13 調降：原本 600＋120×30＝4,200（5.1 倍），月卡比最大包還划算 4 倍，三個大額包形同陳列品
-  // 新手包：御用金數與價格（NT$），另含御守一個、限定落款。
+  // 支持包：御用金數與價格（NT$），另含御守一個、限定落款。
   // 估價（御用金）：使用者定整包約 NT$600 → 御守 600＋落款 1,200（加上 1,500 御用金共 3,300）。
   // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$600、75% OFF。
   const SHOP_STARTER = { n: 1500, price: 150, charmVal: 600, sealVal: 1200 };
-  // 破冰包（NT$30，限購一次）：御用金 300＋限定珠紋「初陣櫻」（估價照一般珠紋 800）＋金錠 1,500（單機用）
+  // 新手包（NT$30，限購一次）：御用金 300＋限定珠紋「初陣櫻」（估價照一般珠紋 800）＋金錠 1,500（單機用）
   // 金錠不經伺服器：手機同步看到 crest:icebreaker 時發一次（save.iceGems 記著，見 walletApply）
   const SHOP_ICEBREAKER = { n: 300, price: 30, crestVal: 800, gems: 1500 };
   const LINK_BONUS = 50; // 綁定 Google 送的御用金（伺服器 sp_link_bonus，每個帳號一次）
@@ -11231,7 +11234,7 @@
       hubContent.appendChild(acc);
     }
 
-    // 破冰包（NT$30，限購一次，買過就不再擺出來）
+    // 新手包（NT$30，限購一次，買過就不再擺出來）
     if (!vsCosOwned('crest', 'icebreaker')) {
       const iN = SHOP_ICEBREAKER.n, iP = SHOP_ICEBREAKER.price, iG = SHOP_ICEBREAKER.gems;
       const iRef = SHOP_INGOT_PACKS.find(p => p.price === iP) || SHOP_INGOT_PACKS[0];
@@ -11245,7 +11248,7 @@
       ];
       const iOff = Math.round((1 - iP / iWorth) * 100);
       const ice = {
-        icon: 'starter', title: L('破冰包', '初回パック', 'First-Buy Pack'), badge: iapPriceLabel('icebreaker_pack', iP),
+        icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: iapPriceLabel('icebreaker_pack', iP),
         sheet: shopPaidSheet([
           L(`價值 NT$${iWorth.toLocaleString()}・${iOff}% OFF`, `価値 NT$${iWorth.toLocaleString()}・${iOff}% OFF`, `Worth NT$${iWorth.toLocaleString()} · ${iOff}% off`),
           `<span class="ms-note">${L('限購一次・珠紋在線上對戰顯示', '1回限り・玉紋は対戦で表示', 'Once only · crest shows in versus')}</span>`
@@ -11269,7 +11272,7 @@
       hubContent.appendChild(card);
     }
 
-    // 主打：新手包（限購一次，買過就不再擺出來）
+    // 主打：支持包（限購一次，買過就不再擺出來）
     // 折扣：整包估價（御用金＋御守＋落款，見 SHOP_STARTER）對售價打幾折
     const sN = SHOP_STARTER.n, sP = SHOP_STARTER.price;
     const sRef = SHOP_INGOT_PACKS.find(p => p.price === sP) || SHOP_INGOT_PACKS[0];
@@ -11278,7 +11281,7 @@
     const sBonusTxt = L(`價值 NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `価値 NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `Worth NT$${sWorth.toLocaleString()} · ${sOff}% off`);
     const sSeal = VS_COS.seal.find(x => x.id === 'hatsu');
     const starter = {
-      icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: iapPriceLabel('starter_pack', sP),
+      icon: 'starter', title: L('支持包', '応援パック', 'Support Pack'), badge: iapPriceLabel('starter_pack', sP),
       sheet: shopPaidSheet([
         sBonusTxt,
         `<span class="ms-note">${L('限購一次・御守與落款用在線上對戰', '1回限り・御守と落款は対戦用', 'Once only · charm and seal are for versus')}</span>`
@@ -13123,7 +13126,7 @@
     pass(k) { // 通行證：集印帳
       k.box(8, 3, 32, 42, 3); k.cut.box(12, 7, 24, 34, 2); k.ring(24, 19, 7.5, 3.6); k.box(15, 31, 18, 3.4, 1); k.box(15, 36.5, 12, 3.4, 1);
     },
-    starter(k) { // 新手包：禮盒
+    starter(k) { // 支持包：禮盒
       k.box(6, 19, 36, 26, 2); k.box(3, 12, 42, 8, 2); k.cut.box(21.5, 12, 5, 33); k.box(22.5, 12, 3, 33);
       k.ring(17.5, 7.5, 5, 3.4); k.ring(30.5, 7.5, 5, 3.4);
     },
@@ -14937,6 +14940,7 @@
     if (run.mode === 'campaign' && !run.coachStep) { // 店面的常客會聊到這一局
       save.lastRun = { s: run.stage.id, won: !!won, near: !won && run.cash >= currentWaveBill() * 0.8, t: Date.now() };
       hubGreet = true;
+      greetDue = false; greetNow = null;
       stuckNote(won);
     }
     let reward = 0;
@@ -15379,7 +15383,7 @@
       { id: 'q_hanabi', zh: '花火', ja: '花火', en: 'Fireworks', price: 2000, g: '火' },
       { id: 'q_momiji', zh: '紅葉', ja: '紅葉', en: 'Maple', price: 2000, g: '楓' },
       { id: 'q_yuki', zh: '雪輪', ja: '雪輪', en: 'Snow Ring', price: 2000, g: '雪' },
-      { id: 'icebreaker', zh: '初陣櫻', ja: '初陣桜', en: 'First Blossom', icebreaker: true, g: '初' }, // 破冰包限定（伺服器入帳時發 crest:icebreaker）
+      { id: 'icebreaker', zh: '初陣櫻', ja: '初陣桜', en: 'First Blossom', icebreaker: true, g: '初' }, // 新手包限定（伺服器入帳時發 crest:icebreaker）
       // 位階獎勵：買不到，升上該位階就送（rank = LADDER_TIERS 的索引）
       { id: 'mei', zh: '名人紋', ja: '名人紋', en: 'Master Crest', rank: 4, g: '名' },
       { id: 'tatsu', zh: '達人紋', ja: '達人紋', en: 'Grandmaster Crest', rank: 5, g: '達' },
@@ -15406,7 +15410,7 @@
     ],
     seal: [
       { id: 'win', zh: '優勝', ja: '優勝', en: 'WIN', price: 0 },
-      { id: 'hatsu', zh: '初陣', ja: '初陣', en: '初陣', starter: true }, // 新手包限定（伺服器入帳時發 seal:hatsu）
+      { id: 'hatsu', zh: '初陣', ja: '初陣', en: '初陣', starter: true }, // 支持包限定（伺服器入帳時發 seal:hatsu）
       { id: 'tenka', zh: '天下一', ja: '天下一', en: '天下一', price: 800 },
       { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 800 },
       { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 1500 },
@@ -15835,7 +15839,7 @@
   let vsNextBot = null; // 店內師傅難度（null = 兩個真人）
   function vsNewSeed() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
   // ---- 對戰御守（付費小優勢，排位也有效）----
-  // 每方每場最多帶 3 個（VS_CHARM_MAX，不能重複）。沒有等級：每個御守效果固定，各自有一個帳號累積消費門檻（spend，新台幣；0 = 新手包送），見規格第 10.2 節。
+  // 每方每場最多帶 3 個（VS_CHARM_MAX，不能重複）。沒有等級：每個御守效果固定，各自有一個帳號累積消費門檻（spend，新台幣；0 = 支持包送），見規格第 10.2 節。
   // 強度一定要照門檻由低到高排（2026-12-17 使用者拍板）。改數值後用 sim/vs-charm-tier.bench.mjs 重量，記錄在 sim/vs-charm.test.mjs 的 TIER。
   // 線上排位時由伺服器把雙方的御守寫進對局紀錄，賽後重跑一起算；本機不能自己決定對手帶什麼。
   const SPARE_ROUNDS_TXT = [null, ['第 3 回合', '第3回戦', 'round 3'], ['第 2、3 回合', '第2・3回戦', 'rounds 2-3'], ['每回合', '毎回戦', 'every round']];
@@ -18006,8 +18010,8 @@
     if (it.stier) return L(`本季打滿 5 場、到過「${SEASON_TITLE[it.stier][0]}」送`, `今季5戦＋「${SEASON_TITLE[it.stier][1]}」到達で進呈`, `This season: 5 matches and reach ${SEASON_TITLE[it.stier][2]}`);
     if (it.duel != null) return L(`對打贏過${CHAPTER_STORY[it.duel].boss}送`, `${CHAPTER_STORY[it.duel].bossJa}に勝つと進呈`, `Beat the ${CHAPTER_STORY[it.duel].bossEn} in a duel`);
     if (it.chairs) return L('打完終章「兩張椅子」送', '終章「二つの椅子」で進呈', 'Finish the finale, Two Chairs');
-    if (it.starter) return L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
-    if (it.icebreaker) return L('破冰包送', '初回パックで進呈', 'In the First-Buy Pack');
+    if (it.starter) return L('支持包送', '応援パックで進呈', 'In the Support Pack');
+    if (it.icebreaker) return L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
     if (it.week) return it.week === 1 ? L('本週名台第 1 名送', '今週の名台 1位で進呈', 'Finish #1 on the Weekly Table') : L(`本週名台前 ${it.week} 名送`, `今週の名台 ${it.week}位以内で進呈`, `Finish top ${it.week} on the Weekly Table`);
     if (it.pass) { const mn = PASS_MONTHS[it.pass - 1]; return L(`${mn[0]}集印帳付費線集滿送`, `${mn[1]}集印帳 有料ライン満願`, `${mn[2]} stamp book: finish the paid row`); }
     if (it.ach) return `${vsAchText(it.ach)}（${Math.min(vsAchProgress(it.ach.k), it.ach.n)}/${it.ach.n}）`;
@@ -20605,6 +20609,222 @@
       hubTalk = { id: '', i: 0 };
       if (id) setTimeout(() => { if (!run && hero.isConnected && !storyOpen) talk(id); }, 900);
     }
+  }
+
+  // ---- 開店招呼（2026-12-29 使用者要求）：每次打開遊戲，主頁有一位熟人跟你說兩句：閒聊昭和的事，或打聲招呼再提醒一件現在能做的事 ----
+  // 人選：還過債的老店老闆＋見過面的常客，輪流來；社長要等全部還清才會出現
+  const HOST_HI = [
+    [['「你來啦！湯剛滾，先坐一下。」', '「来たか！スープが沸いたところだ。まあ座れ。」', '"You\'re here! Soup\'s hot. Sit a while."'],
+      ['「今天生意不錯，客人都在問你。」', '「今日は繁盛だ。みんな君のことを聞いてくるよ。」', '"Good business today. They all ask about you."']],
+    [['「今天風小，珠子比較聽話。」', '「今日は風が弱いから、玉も素直ですよ。」', '"Little wind today. The balls will behave."'],
+      ['「打累了就來泡湯，我幫你留位子。」', '「疲れたらお湯へどうぞ。席は取ってあります。」', '"Tired? Come soak. I saved you a spot."']],
+    [['「我剛釘好一條船，手還痠著。」', '「船を一隻仕上げたところだ。まだ腕が痛い。」', '"Just finished a boat. My arms still ache."'],
+      ['「釘子跟船一樣，要常常看。」', '「釘も船と同じだ。まめに見てやれ。」', '"Nails are like boats. Check them often."']],
+    [['「來了呀，茶剛泡好。」', '「おいでやす。お茶が入ったところどす。」', '"There you are. The tea is ready."'],
+      ['「今晚有人打太鼓，你聽到了嗎？」', '「今夜は太鼓の音がしますえ。聞こえます？」', '"Drums tonight. Can you hear them?"']],
+    [['「你爺爺那盤棋，我還擺著沒收。」', '「お祖父さんとの将棋、まだ並べたままだよ。」', '"I never put away your grandpa\'s chess game."'],
+      ['「今天的水特別燙，泡湯要小心。」', '「今日の湯は熱いよ。気をつけて。」', '"The bath is extra hot today. Careful."']],
+    [['「外面又下雪了，快進來。」', '「また雪だ。早く入れ。」', '"Snowing again. Come in, quick."'],
+      ['「我削我的木頭，你打你的。」', '「俺は木を削る。お前は打て。」', '"I\'ll carve my wood. You play."']],
+    [['「你來得真準時，一分都沒差。」', '「時間ぴったりだね。一分も違わない。」', '"Right on time, to the minute."'],
+      ['「我店裡的鐘，又有三個走慢了。」', '「うちの時計が、また三つ遅れてね。」', '"Three of my clocks are running slow again."']],
+    [['「大家都在問，你打到哪裡了。」', '「みんな、お前がどこまで進んだか聞いとるよ。」', '"Everyone asks how far you\'ve come."'],
+      ['「你從小就愛看珠子掉下來。」', '「小さい頃から、玉が落ちるのを見るのが好きだったな。」', '"Even as a child you loved to watch them fall."']],
+    [['「客人還沒來，陪我聊兩句。」', '「お客さんはまだなの。少し話しましょう。」', '"No customers yet. Talk with me a bit."'],
+      ['「我昨天也打了一局，輸得好慘。」', '「昨日、私も打ったの。ひどい負けだったわ。」', '"I played last night too. I lost badly."']],
+    [['「我又來了，旁邊的位子還空著嗎？」', '「また来たよ。隣の席は空いているかね？」', '"I\'m back. Is the seat beside you free?"'],
+      ['「今天不談錢，我只是來打彈珠。」', '「今日は金の話はなしだ。打ちに来ただけだよ。」', '"No money talk today. I just came to play."']]
+  ];
+  // 閒聊：昭和三十年代的日常，跟遊戲無關（使用者 2026-12-29：「也可以是昭和時代的一些事情或那時可能會聊的話題」）。「|」分前後兩句
+  const GREET_CHAT = {
+    sp0: [
+      ['「聽說有一種麵，沖熱水就能吃了。」|「那我這個攤子，以後還有人來嗎？」', '「湯をかけるだけで食える麺が出たらしい。」|「そしたら、うちの屋台に客は来るのかね？」', '"They sell noodles you just add hot water to."|"Who will come to my stall, then?"'],
+      ['「夏天的山笠祭，博多的男人都去扛山車。」|「我也扛了好幾天，麵攤只好休息。」', '「夏の山笠は、博多の男がみんな舁きに行く。」|「俺も出るから、屋台はしばらく休みだ。」', '"At the Yamakasa festival, every Hakata man carries a float."|"Me too, so the stall stays closed."']
+    ],
+    sp1: [
+      ['「泡完湯，一定要站著喝一瓶冰牛奶。」|「還要手叉著腰，我也不知道為什麼。」', '「湯上がりは、立ったまま冷たい牛乳を一本。」|「なぜか、みんな腰に手を当てるんですよ。」', '"After a bath, you drink cold milk standing up."|"One hand on your hip. Nobody knows why."'],
+      ['「最近很多人家裡都買洗衣機了。」|「冬天不用把手泡在冷水裡，我好羨慕。」', '「近ごろは、洗濯機を買う家が増えました。」|「冬に冷たい水を触らずに済むなんて、いいですね。」', '"So many homes are buying washing machines."|"No more cold water in winter. I\'m jealous."']
+    ],
+    sp2: [
+      ['「以前的船都是木頭做的，現在都改用鐵了。」|「木船破了我會補，鐵船我就沒辦法了。」', '「昔の船は木だったが、今は鉄ばかりだ。」|「木なら直せるが、鉄は俺の手に負えん。」', '"Boats used to be wood. Now they\'re all steel."|"I can patch wood. Steel is beyond me."'],
+      ['「鄰居買了電視，整條街都擠去他家看。」|「摔角一開始，榻榻米都快被踩壞了。」', '「隣がテレビを買って、町中が見に来るんだ。」|「プロレスが始まると、畳が抜けそうになる。」', '"My neighbor got a TV. The whole street crowds in."|"When wrestling starts, the floor nearly gives way."']
+    ],
+    sp3: [
+      ['「最近年輕人約會，都去喝咖啡了。」|「我偷偷去過一次，那杯綠色汽水真漂亮。」', '「近ごろの若い人は、喫茶店で会うんどすな。」|「うちも一度だけ。緑のソーダ水がきれいで。」', '"Young couples go to coffee shops these days."|"I went once in secret. That green soda was lovely."'],
+      ['「路面電車一過，店裡的茶杯就會響。」|「聽習慣了，哪天沒響，我反而睡不著。」', '「市電が通ると、店の湯のみが鳴るんどす。」|「慣れてしもて、鳴らん日は眠れまへん。」', '"When the streetcar passes, my teacups rattle."|"I can\'t sleep without it now."']
+    ],
+    sp4: [
+      ['「很多人新婚旅行，都坐火車來箱根。」|「兩個人都不說話，一看就知道是相親的。」', '「新婚旅行で箱根に来る人が多くてね。」|「二人とも黙ってる。お見合いだとすぐ分かるよ。」', '"Many newlyweds take the train to Hakone."|"If neither one talks, it was an arranged match."'],
+      ['「聽說以後從東京到大阪，只要四個小時。」|「早上去，晚上就能回家，誰還要住旅館？」', '「東京から大阪まで、四時間で行ける汽車ができるとか。」|「日帰りできたら、誰が宿に泊まるんだい？」', '"They say Tokyo to Osaka will take only four hours."|"Home by night. Who will need an inn?"']
+    ],
+    sp5: [
+      ['「以前小樽的港口，鯡魚多到要用鏟子鏟。」|「現在都抓不到了，魚跑去哪裡也沒人知道。」', '「昔の小樽は、ニシンをすくうほど獲れた。」|「今はさっぱりだ。どこへ行ったのか誰も知らん。」', '"Otaru once had so much herring we used shovels."|"Now there\'s none. Nobody knows where they went."'],
+      ['「北海道的冬天，牛奶放外面會結冰。」|「別人買冰箱怕東西壞，我們是怕東西結冰。」', '「北海道の冬は、外の牛乳が凍る。」|「うちの冷蔵庫は、物を凍らせないために使うんだ。」', '"In Hokkaido, milk freezes on the doorstep."|"We buy fridges to keep things from freezing."']
+    ],
+    sp6: [
+      ['「手錶很貴，大家都是分十個月慢慢付。」|「有人付完那天，還特地跑來跟我敬禮。」', '「時計は高いから、みんな十か月の月賦で買う。」|「払い終えた日に、わざわざ礼を言いに来た人がいたよ。」', '"Watches cost a lot. People pay over ten months."|"One man came back to bow on his last payment."'],
+      ['「每天早上六點半，廣播就會播體操。」|「我店裡的鐘，全部都照那個時間調。」', '「毎朝六時半に、ラジオで体操が始まる。」|「うちの時計は、全部それに合わせてるんだ。」', '"Radio exercises start at 6:30 every morning."|"I set every clock in my shop by them."']
+    ],
+    sp7: [
+      ['「東京蓋了一座鐵塔，高三百三十三公尺。」|「我爬到一半腳就軟了，不要告訴別人。」', '「東京に、三百三十三メートルの塔が建ったろう。」|「途中で足がすくんだ。誰にも言うなよ。」', '"Tokyo has a tower now, 333 meters tall."|"My legs gave out halfway up. Tell no one."'],
+      ['「假日的電影院，連走道都站滿人。」|「我看了兩個小時，只看到前面那個人的頭。」', '「休みの日の映画館は、通路まで人でいっぱいだ。」|「二時間見て、見えたのは前の人の頭だけだったよ。」', '"On holidays, people fill even the cinema aisles."|"Two hours, and all I saw was the head in front."']
+    ],
+    sp8: [
+      ['「銀座的燈，每年都越來越多。」|「晚上站在街上，連報紙都看得清楚。」', '「銀座の明かりは、毎年増えていくの。」|「夜でも、通りで新聞が読めるのよ。」', '"Ginza has more lights every year."|"You can read a newspaper on the street at night."'],
+      ['「現在大家都在轉呼拉圈，我也買了一個。」|「轉了三下，隔天腰痛到不能開店。」', '「フラフープが流行って、私も買ったの。」|「三回まわしたら、次の日は腰が痛くてお休みよ。」', '"Everyone has a hula hoop now, so I bought one."|"Three spins, and my back closed the club for a day."']
+    ],
+    sp9: [
+      ['「我小時候，一錢就能買到一顆糖。」|「現在一錢已經不能用了，我還留著一枚。」', '「子どもの頃は、一銭で飴が買えた。」|「もう使えない金だが、一枚だけ取ってある。」', '"As a boy I could buy candy for one sen."|"You can\'t spend them now. I still keep one."'],
+      ['「常有人問我，硬幣中間為什麼要有洞。」|「不用看，用手一摸就知道是哪一種。」', '「硬貨の穴は何のためか、とよく聞かれる。」|「見なくても、触れば分かるようにだよ。」', '"People ask why some coins have a hole."|"So your fingers can tell them apart."']
+    ],
+    noodle: [
+      ['「我們晚上賣麵，都要吹小喇叭叫客人。」|「小孩一聽到就不睡，他們媽媽都來罵我。」', '「夜の屋台は、チャルメラを吹いて回るんだ。」|「子どもが起きちまって、母親によく叱られるよ。」', '"At night we blow a little horn to call customers."|"It wakes the kids, and their moms scold me."'],
+      ['「賣豆腐的也吹喇叭，跟我差不多。」|「有人拿著鍋子跑來，結果我只有麵。」', '「豆腐屋もラッパを吹くから、よく間違われる。」|「鍋を持って走ってきた人に、麺を売ったよ。」', '"The tofu man blows a horn too."|"People run to me with a pot. I only have noodles."']
+    ],
+    kid: [
+      ['「有個叔叔騎腳踏車來，給我們看圖講故事。」|「買他的糖才能站前面，我都站最後面。」', '「自転車のおじさんが、紙芝居をしに来るんだ。」|「飴を買うと前で見られる。ぼくはいつも一番後ろ。」', '"A man comes by bike and tells picture stories."|"Buy his candy and you stand in front. I\'m in back."'],
+      ['「暑假每天早上都要做體操，去了就蓋一個章。」|「我只差一天就蓋滿了，好不甘心！」', '「夏休みは毎朝ラジオ体操。行くとハンコがもらえる。」|「あと一日で全部だったのに、くやしい！」', '"Every summer morning we exercise and get a stamp."|"I missed just one day. So close!"']
+    ],
+    rival: [
+      ['「我跟人打賭摔角誰會贏，在街上看電視。」|「人太多，我什麼都沒看到，錢就輸掉了。」', '「街頭テレビのプロレスで、勝つ方に賭けたんだ。」|「人だかりで何も見えないうちに、負けてたよ。」', '"I bet on the wrestling, on the TV in the street."|"Too crowded to see a thing. I lost anyway."'],
+      ['「我存了三個月的錢，想買一台收音機。」|「路過彈珠店，最後只買得起電池。」', '「三か月ためて、ラジオを買うつもりだった。」|「途中で玉を打って、買えたのは電池だけさ。」', '"I saved three months for a radio."|"Then I passed a parlor. I could afford the batteries."']
+    ],
+    guard: [
+      ['「春天的火車上，都是要去東京工作的孩子。」|「才十五歲，媽媽在月台上追著車跑。」', '「春の汽車は、東京へ働きに出る子でいっぱいです。」|「まだ十五歳で。お母さんがホームを走って見送るんです。」', '"In spring my train is full of kids off to work in Tokyo."|"Just fifteen. Their mothers run along the platform."'],
+      ['「火車上賣的熱茶，是裝在小茶壺裡的。」|「很多人捨不得丟，都帶回家繼續用。」', '「汽車で売るお茶は、小さな土瓶に入っています。」|「捨てるのが惜しくて、持って帰る人が多いんですよ。」', '"Tea on the train comes in a tiny clay pot."|"Most people can\'t bear to toss it. They take it home."']
+    ],
+    nail: [
+      ['「我家的冰箱不用電，是放一大塊冰進去。」|「冰塊化了就要再買，夏天一天要買一次。」', '「うちの冷蔵庫は電気じゃない。氷を入れるんだよ。」|「溶けたらまた買う。夏は毎日だね。」', '"My icebox has no plug. You put in a block of ice."|"It melts, you buy more. Every day in summer."'],
+      ['「我們那條街，只有一家有電話。」|「有人找我，那家太太就要跑來敲我的門。」', '「うちの通りで、電話があるのは一軒だけ。」|「私にかかると、奥さんが走って呼びに来るのさ。」', '"Only one house on my street has a phone."|"If it\'s for me, the wife runs over and knocks."']
+    ],
+    broker: [
+      ['「剛打完仗那幾年，米比錢還好用。」|「我拿一雙皮鞋，只換到一小袋米。」', '「戦争のすぐ後は、金より米が強かった。」|「革靴を一足出して、米が小袋ひとつさ。」', '"Right after the war, rice beat money."|"A pair of leather shoes got me one small bag."'],
+      ['「百貨公司的頂樓，有給小孩玩的飛機。」|「我偷偷坐過一次，頭暈到走不下樓。」', '「デパートの屋上に、子どもの乗る飛行機があるだろ。」|「こっそり乗ったら、目が回って降りられなかった。」', '"The department store roof has a plane ride for kids."|"I tried it in secret. Got too dizzy to walk."']
+    ]
+  };
+  const GREET_IDLE = 30 * 60e3, GREET_AWAY = 3 * 864e5;
+  let greetDue = true, greetNow = null; // greetNow＝正在店裡打招呼的人 { id, page }；主頁重畫時照原樣放回去
+  const greetSt = () => (save.greet && typeof save.greet === 'object' ? save.greet : {});
+  const greetHost = id => /^sp\d$/.test(id);
+  const greetName = id => (greetHost(id) ? T(CHAPTER_STORY[+id[2]], 'speaker') : patronName(id));
+  function greetPeople() {
+    const done = save.clearedStages || [], ids = [];
+    for (let ch = 0; ch < CAMPAIGN_CHAPTERS; ch++) {
+      const all = STAGES.filter(st => (st.ch || 0) === ch).every(st => done.includes(st.id));
+      if (all || (ch < 9 && isChapterUnlocked(ch))) ids.push(`sp${ch}`);
+    }
+    return ids.concat(patronGuests());
+  }
+  // 招呼：好幾天沒來、半夜先關心一下；不然常客聊你最近的成績，老闆講自己的事
+  function greetHi(id, n, away, hour) {
+    if (away) return L('「好幾天沒看到你了，還好嗎？」', '「何日も見なかったけど、元気だった？」', '"Haven\'t seen you in days. You okay?"');
+    if (hour < 5) return L('「這麼晚還沒睡啊？打一局就好。」', '「こんな夜中まで？一回だけにしときな。」', '"Still up this late? Just one game, then."');
+    if (!greetHost(id)) return patronHubLine(id, n);
+    const h = HOST_HI[+id[2]];
+    return L(...h[n % h.length]);
+  }
+  // 提醒：只講現在真的能做的。前三種放著會忘記，一定先講；其餘輪流，不會每次都同一句
+  function greetTips() {
+    const go = (tab, view) => () => { activeTab = tab; if (tab === 'codex') codexView = view; else if (tab === 'shop') shopView = view; else hubStageView = view; renderHub(); };
+    const press = id => () => { const b = document.getElementById(id); if (b) b.click(); };
+    const cleared = save.clearedStages || [], must = [], more = [], fee = newestStageFee();
+    if (runSnap()) must.push({ id: 'resume', say: L('「你打到一半的那一局，還留著喔。」', '「途中の一局、そのまま残してあるよ。」', '"Your unfinished game is still here."'), btn: L('接著打', '続きから', 'Resume'), go: press('parlorResumeBtn') });
+    if (cleared.length >= 2) {
+      if (questOpenReward() || weekStampReady()) must.push({ id: 'quest', say: L('「懸賞做完了，金錠還沒領喔。」', '「懸賞は達成済み。金塊がまだだよ。」', '"Your bounty is done. Claim the ingots."'), btn: L('去領', '受け取る', 'Claim'), go: go('codex', 'quests') });
+      if (achReadyN()) must.push({ id: 'ach', say: L('「你有成就可以領獎，別忘了。」', '「受け取れる実績があるよ。忘れずに。」', '"You have an achievement prize waiting."'), btn: L('去領', '受け取る', 'Claim'), go: go('codex', 'ach') });
+    }
+    if (must.length) return must.map(t => ({ ...t, must: true }));
+    const up = featureOn('upgrades') && UPGRADES.map(u => [u, upgradeCost(u, (save.upgrades || {})[u.id] || 0)]).filter(([u, c]) => ((save.upgrades || {})[u.id] || 0) < u.max && save.gems >= c + fee).sort((a, b) => a[1] - b[1])[0];
+    if (up) more.push({ id: 'gear', say: L(`「你的金錠夠了，可以改造『${T(up[0])}』。」`, `「金塊が足りてる。『${T(up[0])}』を改造できるよ。」`, `"You can afford to upgrade ${T(up[0])}."`), btn: L('去改造', '改造する', 'Upgrade'), go: go('shop', 'upgrades') });
+    if (featureOn('daily') && save.dailyClearedDate !== getTodayKey()) more.push({ id: 'daily', say: L('「今天的每日番付換新台了，還沒過喔。」', '「本日の番付は新しい台だよ。まだクリアしてないね。」', '"There\'s a new Daily Board you haven\'t cleared."'), btn: L('去看看', '見に行く', 'Go see'), go: go('stages', 'challenge') });
+    if (featureOn('train') && !trainBest()) more.push({ id: 'train', say: L('「末班車今天換了一組零件，搭了嗎？」', '「終電の部品が今日は入れ替わったよ。乗った？」', '"The Last Train has new parts today. Ride it?"'), btn: L('去看看', '見に行く', 'Go see'), go: go('stages', 'challenge') });
+    const next = STAGES.find(st => isStageUnlocked(st) && !cleared.includes(st.id) && (st.ch || 0) < CAMPAIGN_CHAPTERS);
+    if (next && save.gems >= stageEntryFee(next)) {
+      const left = STAGES.filter(st => st.ch === next.ch && !cleared.includes(st.id)).length;
+      more.push({ id: 'next', say: L(`「再過 ${left} 關，這家店的債就還清了。」`, `「あと${left}台で、この店の借金は完済だ。」`, `"${left} more to clear and this shop is debt-free."`), btn: L('去打', '打ちに行く', 'Play'), go: press('parlorPlayBtn') });
+    }
+    return more;
+  }
+  function greetPick(now = Date.now()) {
+    const st = greetSt(), n = Math.max(0, Math.floor(Number(st.n) || 0)), all = greetPeople();
+    const pool = all.length > 1 ? all.filter(id => id !== st.who) : all;
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    if (!id) return null;
+    const tips = greetTips(), away = !!st.t && now - st.t > GREET_AWAY;
+    // 有東西忘了領就講提醒，其餘三次裡有兩次純聊天；上次講過的話題不連著講
+    const talk = !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
+    if (talk) {
+      let k = Math.floor(Math.random() * talk.length);
+      if (st.chat && st.chat[id] === k) k = (k + 1) % talk.length;
+      save.greet = { ...st, t: now, n: n + 1, who: id, chat: { ...(st.chat || {}), [id]: k } };
+      persist();
+      return { id, page: 0, lines: L(...talk[k]).split('|'), tip: null };
+    }
+    const fresh = tips.length > 1 ? tips.filter(t => t.id !== st.tip) : tips, tip = fresh[Math.floor(Math.random() * fresh.length)] || null;
+    const g = { id, page: 0, lines: [greetHi(id, n, away, new Date(now).getHours())].concat(tip ? tip.say : []), tip };
+    save.greet = { ...st, t: now, n: n + 1, who: id, tip: tip ? tip.id : '' };
+    persist();
+    return g;
+  }
+  // 簽到、新功能卡、導覽、劇情都先讓它們講完，主頁安靜一秒多才開口
+  let greetCalm = 0;
+  function greetTry() {
+    clearTimeout(greetTry.t);
+    if (!greetDue || globalThis.__SHOWA_HEADLESS) return;
+    if (run || !save.tutorialDone || !(save.clearedStages || []).length) { greetDue = false; return; }
+    const busy = titleUp || norenBusy || storyOpen || tourOpen() || document.hidden || !onHome() || hubView.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)');
+    greetCalm = busy ? 0 : greetCalm + 1;
+    if (greetCalm < 3) { greetTry.t = setTimeout(greetTry, 400); return; }
+    greetCalm = 0; greetDue = false;
+    greetNow = greetPick();
+    const hero = hubContent.querySelector('.parlor-hero-card');
+    if (hero && greetNow) greetMount(hero, true);
+  }
+  function greetMount(hero, enter) {
+    const g = greetNow, vista = hero.querySelector('#parlorVista');
+    if (!g || !vista) return;
+    hero.querySelectorAll('.greet-who, .greet-say').forEach(el => el.remove());
+    hero.classList.add('greeting'); // 窗邊的常客先讓位
+    const who = document.createElement('button'), say = document.createElement('div');
+    who.type = 'button'; who.className = 'greet-who'; who.setAttribute('aria-label', greetName(g.id));
+    who.innerHTML = '<canvas width="150" height="180"></canvas>';
+    say.className = 'guest-say greet-say'; say.setAttribute('role', 'status');
+    vista.appendChild(who); hero.appendChild(say);
+    if (window.drawStoryGuest) window.drawStoryGuest(who.firstChild, greetHost(g.id) ? g.id : PATRONS[g.id].face);
+    const leave = () => {
+      if (greetNow !== g) return;
+      clearTimeout(greetMount.t); greetNow = null;
+      say.remove(); who.disabled = true; who.classList.add('leave');
+      setTimeout(() => { who.remove(); hero.classList.remove('greeting'); }, stillMotion() ? 0 : 450);
+    };
+    const paint = pop => {
+      const last = g.page >= g.lines.length - 1, tip = last && g.tip;
+      say.innerHTML = `<b>${escHtml(greetName(g.id))}</b><span>${escHtml(g.lines[g.page]).replace(/[^，、。？！]+[，、。？！」]+/g, '<i>$&</i>')}</span>${tip ? `<button class="show-btn greet-go" type="button">${escHtml(tip.btn)}</button>` : ''}`;
+      if (tip) say.querySelector('.greet-go').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); greetNow = null; clearTimeout(greetMount.t); hero.classList.remove('greeting'); who.remove(); say.remove(); tip.go(); });
+      say.style.top = `${vista.offsetTop + Math.max(4, vista.offsetHeight - 14 - say.offsetHeight)}px`;
+      if (pop) { say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop'); }
+    };
+    // 沒點也會自己講下一句；閒聊講完就走，有按鈕的提醒留著等玩家點
+    const wait = () => { clearTimeout(greetMount.t); if (g.page < g.lines.length - 1 || !g.tip) greetMount.t = setTimeout(next, g.page < g.lines.length - 1 ? 4500 : 8000); };
+    const next = () => {
+      clearTimeout(greetMount.t);
+      if (greetNow !== g || !hero.isConnected) return;
+      if (g.page >= g.lines.length - 1) { leave(); return; }
+      g.page += 1; paint(true); wait();
+    };
+    const tap = e => { e.stopPropagation(); sfxWoodThud(); next(); };
+    who.addEventListener('click', tap); say.addEventListener('click', tap);
+    if (enter) who.classList.add('enter');
+    wait();
+    requestAnimationFrame(() => { if (say.isConnected) paint(enter); });
+  }
+  // 手機常常只是切出去再回來：離開半小時以上，也算重新打開一次
+  if (!globalThis.__SHOWA_HEADLESS) {
+    let hidAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hidAt = Date.now(); return; }
+      if (hidAt && Date.now() - hidAt >= GREET_IDLE && !run && !greetNow) { greetDue = true; greetTry(); }
+    });
   }
 
   function resolveSegmentCollision(b, x1, y1, x2, y2, bounce, sound = 'wood', isRamp = false) {
@@ -24915,7 +25135,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, nudgeCabinet, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

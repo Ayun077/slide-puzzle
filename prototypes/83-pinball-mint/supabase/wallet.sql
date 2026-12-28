@@ -109,7 +109,7 @@ alter table public.sp_wallets add column if not exists seen_at timestamptz;   --
 alter table public.sp_wallets add column if not exists room text;             -- 開著的線上對戰房號（4 位數）
 alter table public.sp_wallets add column if not exists room_at timestamptz;
 
--- 累計儲值回饋：spend 到了就送（gold = 御用金；item = 擁有物）。spend 0 的新手包御守走購買，不在這裡
+-- 累計儲值回饋：spend 到了就送（gold = 御用金；item = 擁有物）。spend 0 的支持包御守走購買，不在這裡
 create table if not exists public.sp_spend_tiers (
   spend int  not null,
   gold  int,
@@ -808,7 +808,7 @@ delete from public.sp_products where product = 'dojo_pass';
 -- 儲錢罐 2026-12-15 已從商店拿掉，12-18 連商品也下架
 delete from public.sp_products where product = 'piggy_open';
 
--- 新手包、破冰包的限定外觀：買不到也抽不到，只有對應的禮包會給
+-- 支持包、新手包的限定外觀：買不到也抽不到，只有對應的禮包會給
 insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
   ('seal:hatsu', null, null, null, null, null),
   ('crest:icebreaker', null, null, null, null, null)
