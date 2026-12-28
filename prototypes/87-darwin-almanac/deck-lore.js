@@ -35,7 +35,7 @@ const Lore = (function () {
   const bottomBtn = document.createElement("button");
   bottomBtn.type = "button";
   bottomBtn.className = "secondary-btn";
-  bottomBtn.innerHTML = `${TarotArt.icon("cards")} 牌底`;
+  bottomBtn.textContent = "牌底";
   document.querySelector(".ending-sub-actions").appendChild(bottomBtn);
   let bottom = null; // { after: 哪一局, id, face }
   function paintEnding() {

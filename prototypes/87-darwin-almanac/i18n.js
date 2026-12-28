@@ -65,7 +65,7 @@
       backToDrawBtn: "← 返回",
       playUndoBtn: "返回上一步",
       playRestartBtn: "重玩本案",
-      playHomeBtn: "返回",
+      playHomeBtn: "← 返回",
       historyBoxTitle: "事件檔案・改編",
       historyBoxName: "事件檔案・",
       source_report: "有報導",
@@ -1261,7 +1261,7 @@
     if (currentLang !== "zh" && Object.keys(COURT_SHORT).some((r) => tarot.roman === r || tarot.roman === MINOR_RANKS[r][currentLang])) {
       return tarot.name;
     }
-    return tarot.roman + (sep || " · ") + tarot.name;
+    return tarot.roman + (sep || (currentLang === "zh" ? "・" : " · ")) + tarot.name;
   }
 
   function getTarotName(cardOrCase) {
