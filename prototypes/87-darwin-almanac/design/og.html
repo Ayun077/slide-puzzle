@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- 分享預覽圖與分頁圖示的原稿：達爾文直接用首頁海報那張（index.html 的 #darwinPoster），海報改了要重新輸出。
+     要用本機伺服器開。1200×630 截圖存成 prototypes/shared/og/darwin-codex.jpg；網址加 ?icon，192×192 存成 darwin-codex-icon.png -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; overflow: hidden; background: #1b140e; color: #ede1c6; font-family: "Noto Serif TC", serif; }
+  #art { position: absolute; left: 0; top: 0; width: 500px; height: 630px; overflow: hidden; background: #ede1c6; }
+  #art svg { position: absolute; left: 0; bottom: 0; width: 500px; height: 630px; }
+  #text { position: absolute; left: 560px; right: 40px; top: 156px; }
+  h1 { margin: 0; font-size: 112px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+  p { margin: 26px 0 0; font-size: 45px; font-weight: 700; line-height: 1.5; }
+  b { display: inline-block; margin-top: 30px; padding: 4px 22px 8px; background: #a32c1b; font-size: 36px; }
+  .icon #text { display: none; }
+  .icon #art { width: 192px; height: 192px; }
+  .icon #art svg > :not(:first-child) { display: none; } /* 圖示不放想法泡泡 */
+  .icon #art svg { inset: 0; width: 192px; height: 192px; }
+</style>
+<div id="art"></div>
+<div id="text"><h1>達爾文牌冊</h1><p>三張塔羅牌在說誰？</p><b>猜他當年怎麼做</b></div>
+<script>
+  const icon = location.search === "?icon";
+  document.documentElement.classList.toggle("icon", icon);
+  fetch("../index.html").then((r) => r.text()).then((t) => {
+    const svg = new DOMParser().parseFromString(t, "text/html").getElementById("darwinPoster");
+    svg.setAttribute("viewBox", icon ? "72 150 440 440" : "0 20 720 930");
+    document.getElementById("art").append(svg);
+  });
+</script>

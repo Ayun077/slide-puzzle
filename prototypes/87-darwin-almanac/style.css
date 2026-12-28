@@ -2,13 +2,13 @@
 :root {
   --bg-page: #0f0a07;
   --bg-glow: #1d150f;
-  --shell-bg: #0e1017;
+  --shell-bg: #1b140e;
   --surface: #1b140e;
   --surface-elevated: #261c14;
   --surface-soft: rgba(255, 255, 255, 0.035);
   --border-main: rgba(214, 178, 94, 0.32);
   --border-subtle: rgba(214, 178, 94, 0.16);
-  --text-main: #f3ede2;
+  --text-main: #ede1c6;
   --text-sub: #c9bfab;
   --text-muted: #b5ae9f;
   --text-soft: #7d776c;
@@ -164,9 +164,7 @@ body {
   max-width: 430px;
   height: min(calc(100dvh - 24px), 840px);
   background: var(--shell-bg);
-  border: 1px solid var(--border-main);
   border-radius: var(--shell-radius);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -2114,7 +2112,7 @@ html, body { overflow-x: hidden; }
 #endingView .ending-sub-actions { grid-template-columns: repeat(3, 1fr); }
 #endingView .ending-sub-actions .secondary-btn { min-height: 44px; font-size: 13px; }
 #endingView .history-box { border: 0 !important; box-shadow: none !important; background: none; }
-.history-science { border-top-style: solid; }
+.history-science { border-top: 1px solid currentColor; }
 #endingView .history-box-head > span:first-child { white-space: nowrap; flex: none; }
 #endingView .history-year { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -2685,7 +2683,7 @@ html[lang="en"] .ticket span { font-size: 18px; }
 #endingView.is-turn .turn-peek svg { transform: rotate(180deg); }
 @keyframes turnPeek { 0%, 100% { transform: none; } 30%, 60% { transform: translateY(-5px) rotate(9deg); } }
 @media (max-height: 600px) { #endingView.is-turn .deck-btn { height: 78px; } }
-.turn-stage { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 28px; background: var(--bg-page); color: var(--wc-paper); font-family: var(--serif); text-align: center; }
+.turn-stage { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 28px; background: inherit; color: var(--wc-paper); font-family: var(--serif); text-align: center; }
 .turn-card { flex: 0 1 auto; min-height: 0; height: min(46%, 330px); aspect-ratio: 4 / 5; padding: 6px; background: var(--wc-paper); animation: turnUp 1.1s cubic-bezier(0.5, 0, 0.2, 1) 0.5s both; }
 .turn-card svg { display: block; width: 100%; height: 100%; }
 .turn-stage h2 { margin-top: 8px; font-size: 26px; font-weight: 900; line-height: 1.2; }
@@ -2778,3 +2776,8 @@ html[lang="en"] .ticket span { font-size: 18px; }
   #endingView.is-turn .history-box-head { min-height: 30px; }
 }
 .reset-btn.is-armed { color: #e2563f; font-weight: 700; }
+
+/* 拿在手上的大牌（牌底、愚者走完、把牌轉正）：跟桌上的牌同一種紙邊、厚度、影子 */
+.slip-card { padding: 0 9px 12px; border: 6px solid var(--wc-paper); }
+.slip-card, .turn-card { border-radius: 6px; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #a99a78, 4px 4px 0 #6f6248, 5px 5px 0 #1b140e, 12px 14px 0 rgba(5, 3, 1, 0.72); }
+.dossier-shell:not(.play-full) .top-bar .back-link { color: var(--wc-paper); }
