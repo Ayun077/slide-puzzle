@@ -6382,3 +6382,35 @@ html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell em.use { background
   #hubContent:has(> .stage-rack) > .chapter-vista-card:not(.open) > .vista-inner { height: 56px; }
   #hubContent:has(> .stage-rack) > .chapter-vista-card:not(.open) :is(.vista-art-img, .vista-fx-cv) { object-fit: cover; }
 }
+
+/* ===== 最後幾處換版畫：排行上半部、地圖外框、御守袋、季末獎 ===== */
+html[data-skin]:not(#_):not(#_) #hubContent:has(> .rank-page, > .japan-map-card) { background: var(--wall); border-color: #29211f; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) :is(.dojo-me, .rk-scene) { border-color: #29211f; box-shadow: none; background: #29211f; }
+html[data-skin]:not(#_):not(#_) :is(.dm-top, .rk-torii, .rk-week) { background: repeating-conic-gradient(from 4deg at 24% 60%, #352b28 0 9deg, #29211f 9deg 18deg); }
+html[data-skin]:not(#_):not(#_) :is(.dm-main, .rk-fig, .rk-week-main) { text-shadow: none; }
+html[data-skin]:not(#_):not(#_) :is(.dm-rating, .rk-fig b, .rk-cash, .dm-main p b, .dm-perk > b, .dm-mei, .dm-season em, .dm-season > b, .rk-week-main p b) { color: #f6c453; }
+html[data-skin]:not(#_):not(#_) .dm-bar { background: #17110d; border: 2px solid #eae3d0; }
+html[data-skin]:not(#_):not(#_) .dm-bar i { background: #f6c453; }
+html[data-skin]:not(#_):not(#_) .dm-plate::after { background: #f6c453; border: 2px solid #29211f; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) :is(.dm-rail, .dm-perk) { background: #29211f; border-top: 2px solid #94866c; }
+html[data-skin]:not(#_):not(#_) :is(.dm-rail::before, .bz-top::before) { background: #94866c; height: 6px; }
+html[data-skin]:not(#_):not(#_) .dm-tag:not(.up) { background: #3d55c2; color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .dm-tag.cur b { color: #a5332a; }
+html[data-skin]:not(#_):not(#_) .dm-tag.pick { outline-color: #f6c453; }
+html[data-skin]:not(#_):not(#_) .dm-season { background: #a5332a; border-color: #29211f; }
+html[data-skin]:not(#_):not(#_) .dm-season small { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .rk-noren { background: #29211f; }
+html[data-skin]:not(#_):not(#_) .bz-plate::before { background: #a5332a; }
+html[data-skin]:not(#_):not(#_) .japan-map-card { background: #29211f; border-color: #29211f; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .map-footer-bar { background: #29211f; border-top: 0; color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .map-footer-bar strong { color: #f6c453; }
+html[data-skin]:not(#_):not(#_) .bag-body { border-color: #29211f; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18'%3E%3Cg fill='none' stroke='%233349ab' stroke-width='2'%3E%3Ccircle cx='18' cy='18' r='17'/%3E%3Ccircle cx='18' cy='18' r='9'/%3E%3C/g%3E%3C/svg%3E") #3d55c2; }
+html[data-skin]:not(#_):not(#_) .bag-hang::before { border: 2px solid #29211f; background: #a5332a; }
+html[data-skin]:not(#_):not(#_) :is(.bag-head span, .bag-charm.on small) { color: #f6c453; }
+html[data-skin]:not(#_):not(#_) .bag-charm small { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .season-slip { background: #eae3d0; border: 3px solid #29211f; border-radius: 10px; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .season-slip .season-tags > * { background: #f6c453; color: #29211f; border-radius: 5px; }
+html[data-skin]:not(#_):not(#_) .home-friends { background-color: #3d55c2; border-color: #29211f; }
+html[data-skin="day"]:not(#_):not(#_) #hubContent:has(> .japan-map-card) .sub-pill { color: #29211f; }
+html[data-skin="night"]:not(#_):not(#_) #hubContent:has(> .japan-map-card) .sub-pill { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .bz-plate em { color: #a5332a; }
