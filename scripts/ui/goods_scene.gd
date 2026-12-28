@@ -4,6 +4,8 @@ extends "res://scripts/ui/items_scene.gd"
 
 const Cooking = preload("res://scripts/core/cooking.gd")
 const Visitors = preload("res://scripts/core/visitors.gd")
+const Fishing = preload("res://scripts/core/fishing.gd")
+const Garden = preload("res://scripts/core/garden.gd")
 const SELLER := {"山腳的松鼠": "squirrel", "旅行的狐狸": "fox", "雪山的兔子": "rabbit", "森林的刺蝟": "hedgehog"}
 
 static var _scrolls := {}  # 每一區捲到哪裡（買賣後重畫不會跳回最上面）
@@ -214,18 +216,71 @@ func show_market() -> void:
 	_text(_tr("賣出稀有物品"), 24, 13, gy - 12, 96, "ink")
 	var mine := _rares()
 	var bh := _bottom() - 8 - (gy + 7)
-	if mine.is_empty():
-		var l := _text(_tr("還沒有素材"), 26, 20, gy + bh / 2.0, W - 40, "ink")
-		l.set_meta("empty", true)
-		return
 	var g := _grid("mine", 14, gy + 7, W - 28, bh, 4)
 	for e: Array in mine:
 		var id := String(e[0])
-		var b := _good(id, Vector2((W - 28) / 4, 42), 140.0, 11, Ui.price_tag(Market.sell_price(id), 22, INK), _ask_sell.bind(id), Color("#f5d76a"), 32)
+		var b := _good(id, Vector2((W - 28) / 4, 41), 140.0, 11, Ui.price_tag(Market.sell_price(id), 22, INK), _ask_sell.bind(id), Color("#f5d76a"), 32)
 		b.set_meta("mine", id)
 		if int(e[1]) > 1:
 			_count(b, int(e[1]))
 		g.add_child(b)
+	for id: String in _missing_rares(mine):  # 還沒有的：影子＋收購價，看得出值多少
+		g.add_child(_ghost(id, Vector2((W - 28) / 4, 41), 140.0, 11, Color(0.35, 0.16, 0.12, 0.34), Ui.price_tag(Market.sell_price(id), 22, Ui.DIM), Color("#f3e3c6"), 32))
+
+
+## 手上沒有的東西畫成影子，點了只說去哪裡拿（跟物品圖鑑同一個做法）
+func _ghost(id: String, box: Vector2, px: float, low: int, shade: Color, tag: Control = null, face := Color("#fff6e0"), wide := 0) -> Button:
+	var b := _good(id, box, px, low, tag, _about_missing.bind(id), face, wide)
+	b.set_meta("ghost", id)
+	(b.get_meta("pic") as Control).modulate = shade
+	return b
+
+
+func _about_missing(id: String) -> void:
+	var kind := "fish" if Cooking.is_fish(id) else _kind_of(id)
+	var note := _rare(id)
+	var lock := _locked(id)
+	if lock > 0:
+		note += "\n" + _tr("第 %d 關開放") % lock
+	_tag_card(id, note, [], _from(kind, id))
+
+
+## 拿得到它的玩法還沒開放 → 過第幾關才開；已經開了是 0
+func _locked(id: String) -> int:
+	if not Market.ITEMS.has(id) or id.begins_with("specimen_"):
+		return 0
+	var f := "daily" if id == "carved_bird" else "expedition"
+	return 0 if Unlocks.is_open(SaveData.store, f) else Unlocks.need(f)
+
+
+## 手上沒有的稀有物品，現在就拿得到的排前面
+func _missing_rares(have: Array) -> Array:
+	var own := have.map(func(e: Array) -> String: return e[0])
+	var now := []
+	var later := []
+	for id: String in Market.ITEMS:
+		if not id in own:
+			(later if _locked(id) > 0 else now).append(id)
+	return now + later
+
+
+## 手上沒有的食材：今天池塘釣得到的魚和種得出來的菜交錯排，最多 n 種
+func _missing_food(have: Array, n: int) -> Array:
+	var own := have.map(func(e: Array) -> String: return e[0])
+	var fish := []
+	for f: Dictionary in Fishing._pool(m.adventure.today(), false, "pond"):
+		if Cooking.is_fish(String(f["id"])) and not String(f["id"]) in own:
+			fish.append(String(f["id"]))
+	var crops := []
+	for c: Dictionary in Garden.CROPS:
+		if Garden.unlocked(SaveData.store, c) and not String(c["id"]) in own:
+			crops.append(String(c["id"]))
+	var out := []
+	for i in maxi(fish.size(), crops.size()):
+		for l: Array in [fish, crops]:
+			if i < l.size() and out.size() < n:
+				out.append(l[i])
+	return out
 
 
 func _count(b: Button, n: int) -> void:
@@ -346,7 +401,8 @@ func show_bag() -> void:
 			baits.append(e)
 		elif not Market.ITEMS.has(sid):
 			food.append(e)
-	_pocket("rare", _rares(), 20, p[0], W - 40, p[1] - p[0], "還沒有素材")
+	var rares := _rares()
+	_pocket("rare", rares, _missing_rares(rares), 20, p[0], W - 40, p[1] - p[0])
 	for i in 3:  # 三種魚餌各有一個固定的小口袋
 		var id: String = ["bait_common", "bait_rare", "bait_gold"][i]
 		var n := int(st.data["bag"].get(id, 0))
@@ -359,7 +415,8 @@ func show_bag() -> void:
 			(b.get_meta("pic") as Control).modulate = Color(0.1, 0.2, 0.08, 0.35)
 			b.disabled = true
 		_view.add_child(b)
-	_pocket("food", food, 20, p[2], W - 40, p[3] - p[2], "還沒有食材")
+	var room := int((p[3] - p[2]) / 37.0) * 4
+	_pocket("food", food, _missing_food(food, maxi(0, room - food.size())), 20, p[2], W - 40, p[3] - p[2])
 	var y := _bottom() - 23
 	var both: bool = Unlocks.is_open(st, "market")
 	if both:
@@ -377,17 +434,15 @@ func _bag_rows() -> Array:
 	return [a, mid, mid + 36, z]
 
 
-func _pocket(key: String, list: Array, x: int, y: int, w: int, h: int, none: String) -> void:
-	if list.is_empty():
-		var l := _text(_tr(none), 26, x, y + h / 2.0 - 5, w, "light")
-		l.set_meta("empty", true)
-		return
+func _pocket(key: String, list: Array, missing: Array, x: int, y: int, w: int, h: int) -> void:
 	var g := _grid(key, x, y, w, h, 4)
 	for e: Array in list:
 		var b := _good(String(e[0]), Vector2(w / 4, 37), 148.0, 2, null, _about_good.bind(String(e[0]), int(e[1])))
 		if int(e[1]) > 1:
 			_count(b, int(e[1]))
 		g.add_child(b)
+	for id: String in missing:
+		g.add_child(_ghost(id, Vector2(w / 4, 37), 148.0, 2, Color(0.08, 0.04, 0.02, 0.5)))
 
 
 func _about_good(id: String, n: int) -> void:

@@ -1,7 +1,7 @@
 extends "res://tools/head_tap.gd"
 ## 第二階段五頁的點擊檢查（2026-12-29）：市集、背包、今日委託、人物、相簿都用滑鼠點一遍，順便截圖。
 ## --tool=goods_tap --pixel [--out=<資料夾>] [--lang=es] [--h=1600]；會讀寫相簿資料夾，先把 APPDATA 指到別處再跑。
-## 不截圖時加 --headless，不會跳出視窗
+## 不截圖時加 --headless，不會跳出視窗；要截圖時加 --away，並放一份 override.cfg（mode=1、no_focus=true），用完刪掉
 
 var _out := ""
 var _lang := "zh"
@@ -10,6 +10,10 @@ var _h := 1280
 
 func _ready() -> void:
 	SaveData.enabled = false
+	if "--away" in OS.get_cmdline_user_args():  # 引擎啟動時會把視窗拉回螢幕內，所以開好之後再移到螢幕外
+		get_window().position = Vector2i(-6000, 0)
+		get_window().mode = Window.MODE_WINDOWED
+		get_window().position = Vector2i(-6000, 0)
 	load("res://scripts/ui/cabin_view.gd").clock_hour = 12
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
@@ -86,9 +90,24 @@ func _shot(name: String) -> void:
 func _market() -> void:
 	var menu := await _page("market", 0)
 	await _shot("market_empty")
+	await _hit(_by(menu, "ghost", "resin"), "市集點影子")
+	_check("市集：影子只說去哪裡拿，不能賣", menu._dialog.find_children("*", "Button", true, false).size() == 1 and SaveData.store.gold() == 0)
+	await _shot("market_ghost")
+	await _hit(_key(menu, 0), "關閉")
 	await _hit(_by(menu, "listing"), "市集沒錢")
 	_check("市集：沒錢時吊牌只有關閉", menu._dialog.find_children("*", "Button", true, false).size() == 1)
 	await _shot("market_poor")
+	menu = await _page("market", 0, {}, func(st) -> void:  # 剛開市集的新玩家：森林探險還沒開
+		st.data["unlocked"] = []
+		st.data["cleared"]["a"] = (st.data["cleared"]["a"] as Array).slice(0, 10))
+	await _shot("market_new")
+	await _hit(_by(menu, "ghost", "resin"), "新玩家點影子")
+	var plain := func(t: String) -> String:  # 去掉換行處理加的不可見字元和空格
+		return t.replace(char(0x2060), "").replace(char(0xa0), "").replace(" ", "")
+	var words: Array = menu._dialog.find_children("*", "Label", true, false).map(func(l: Node) -> String: return l.text)
+	_check("市集：還沒開放的寫第幾關開", words.any(func(t: String) -> bool: return plain.call(tr("第 %d 關開放") % 18) in plain.call(t)))
+	_check("市集：現在拿得到的排前面", String(menu.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b.has_meta("ghost"))[0].get_meta("ghost")) == "specimen_goldfish")
+	await _shot("market_locked")
 	menu = await _page("market", 5000, {"pinecone": 2, "resin": 1})
 	await _hit(_by(menu, "listing"), "市集買")
 	await _shot("market_buy")
@@ -108,6 +127,13 @@ func _market() -> void:
 func _bag() -> void:
 	var menu := await _page("bag", 100)
 	await _shot("bag_empty")
+	for id: String in ["specimen_goldfish", "crucian"]:
+		await _hit(_by(menu, "ghost", id), "背包點影子 " + id)
+		_check("背包：影子 %s 有來源" % id, is_instance_valid(menu._dialog) and menu._dialog.find_children("*", "HBoxContainer", true, false).any(func(c: Node) -> bool: return c.has_meta("source")))
+		await _hit(_key(menu, 0), "關閉")
+	menu = await _page("bag", 100, {"pinecone": 1, "trout": 2})
+	_check("背包：有的不會再出現影子", _by(menu, "ghost", "pinecone") == null and _by(menu, "good", "pinecone") != null)
+	await _shot("bag_few")
 	var full := {}
 	for id in load("res://scripts/core/market.gd").ITEMS:
 		full[id] = 12
