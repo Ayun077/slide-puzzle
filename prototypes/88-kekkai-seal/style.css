@@ -10436,3 +10436,31 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
 .app-shell .tut-skip-btn::after { content: ''; position: absolute; inset: -14px -12px; }
 .app-shell .brush-switch .bs-btn { min-height: 36px; min-width: 40px; }
 .app-shell .stage-shelf .act-btn.undo-btn small { font-size: 11px; }
+
+/* =========================================================
+   2026-12-28：主頁換成無外框色塊（素材 tools/home_art.py → assets/home/）
+   只管主頁；其他彈窗與關卡畫面還是用 assets/ink 的粗黑線版
+   ========================================================= */
+.home-screen { --ink-line: url(assets/home/edge.webp) 20 / 5px stretch; background-image: url(assets/home/wall.webp); }
+.home-screen .shimenawa-svg .shide-sway rect { stroke: none; }
+.home-top .top-actions .hang-tag, .home-top .top-actions .hang-tag:hover, .home-top .top-actions .home-gear-btn.hang-tag[aria-expanded="true"],
+.home-perch .home-omikuji-btn { background-image: url(assets/home/tag.webp); }
+.home-screen .hang-tag::after { border: 0; }
+.home-moon::after { background-image: url(assets/home/window.webp); }
+.home-stage::after, .home-screen .cab-plank, .home-screen .shelf-tabbar .home-tab-plank { background-image: url(assets/home/shelf.webp); }
+.home-sill { border: 0; background-image: url(assets/home/shelf.webp); }
+.home-cabinet { background-image: url(assets/home/post.webp), url(assets/home/post.webp), url(assets/home/back.webp); }
+.home-next-btn::after { background-image: url(assets/home/pin.webp); }
+#homeModeRow .night-btn, #homeModeRow .night-btn:hover { border-image-source: url(assets/home/frame.webp); background-image: url(assets/home/street.webp); }
+#homeModeRow .night-btn.is-locked { background-image: url(assets/home/wall.webp); }
+.home-screen .shelf-tabbar .home-tab-name { background-image: url(assets/home/drawer.webp); }
+/* 稱號牌、夜巡牌、提燈、勾玉牌：不描黑框 */
+.home-screen .home-rank-group { border-image-source: url(assets/home/edge.webp); }
+.home-screen .home-rank-group::before, .home-screen .home-rank-group::after, .home-perch .home-omikuji-btn::after { border: 0; }
+.home-screen #homeModeRow .fb-tag { border-color: transparent; background-clip: border-box; }
+.home-screen .yl, .home-screen .home-tab-seal, .home-screen .home-coach-head b { border-color: transparent; background-clip: border-box; }
+/* 墨丸的對話泡泡 */
+.home-screen .home-cat-bubble, .home-screen .home-coach { border-image-source: url(assets/home/bubble.webp); }
+.home-screen .home-cat-bubble::before, .home-screen .home-coach::before { background-image: url(assets/home/ears.webp); }
+.home-screen .home-cat-bubble::after { background-image: url(assets/home/tail_down.webp); }
+.home-screen .home-cat-bubble.is-aside::after { background-image: url(assets/home/tail_side.webp); }
