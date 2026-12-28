@@ -2704,34 +2704,33 @@
     });
     const defs = createSvgEl('defs');
     const clipL = createSvgEl('clipPath', { id: `sumiEyeL-b${uid}` });
-    clipL.appendChild(createSvgEl('ellipse', { cx: 60, cy: 123, rx: 18.2, ry: 11.2, transform: 'rotate(5 60 123)' }));
+    clipL.appendChild(createSvgEl('path', { d: 'M37 114 Q53 104 69 113 L81 129 Q63 140 48 131 Z' }));
     const clipR = createSvgEl('clipPath', { id: `sumiEyeR-b${uid}` });
-    clipR.appendChild(createSvgEl('ellipse', { cx: 151.5, cy: 111.5, rx: 20.5, ry: 12.5, transform: 'rotate(-8 151.5 111.5)' }));
+    clipR.appendChild(createSvgEl('path', { d: 'M127 122 Q138 102 156 96 L175 97 Q173 112 165 120 Q147 129 132 124 Z' }));
     defs.append(clipL, clipR);
     eyeSvg.appendChild(defs);
 
-    const buildEye = (clipId, px, py, prx, pry, hx, hy, hr) => {
+    const buildEye = (clipId, px, py, prx, pry) => {
       const wrap = createSvgEl('g', { 'clip-path': `url(#${clipId})` });
       const pupilG = createSvgEl('g', { class: 'sumi-pupil-g' });
-      pupilG.appendChild(createSvgEl('ellipse', { cx: px, cy: py, rx: prx, ry: pry, fill: '#141210' }));
-      pupilG.appendChild(createSvgEl('circle', { cx: hx, cy: hy, r: hr, fill: '#fff6dc', opacity: '0.72' }));
+      pupilG.appendChild(createSvgEl('ellipse', { cx: px, cy: py, rx: prx, ry: pry, fill: '#241c26' }));
       wrap.appendChild(pupilG);
       return wrap;
     };
-    eyeSvg.appendChild(buildEye(`sumiEyeL-b${uid}`, 60, 122.5, 4.6, 9.2, 58.3, 119.2, 1.4));
-    eyeSvg.appendChild(buildEye(`sumiEyeR-b${uid}`, 151.5, 111.5, 5.0, 10.0, 149.7, 108.0, 1.5));
+    eyeSvg.appendChild(buildEye(`sumiEyeL-b${uid}`, 63, 120, 5.2, 11));
+    eyeSvg.appendChild(buildEye(`sumiEyeR-b${uid}`, 153.5, 109, 5.2, 12));
     const blinkG = createSvgEl('g', { class: 'sumi-blink-g' });
-    blinkG.appendChild(createSvgEl('ellipse', { cx: 60, cy: 123, rx: 23.5, ry: 15.5, transform: 'rotate(5 60 123)', fill: '#514d4c' }));
-    blinkG.appendChild(createSvgEl('path', { d: 'M40 122 Q59 132 78 124', fill: 'none', stroke: '#141210', 'stroke-width': 4.6, 'stroke-linecap': 'round' }));
-    blinkG.appendChild(createSvgEl('ellipse', { cx: 151.5, cy: 111.5, rx: 26.5, ry: 16.5, transform: 'rotate(-8 151.5 111.5)', fill: '#514d4c' }));
-    blinkG.appendChild(createSvgEl('path', { d: 'M129 113 Q151 122 173 109', fill: 'none', stroke: '#141210', 'stroke-width': 4.8, 'stroke-linecap': 'round' }));
+    blinkG.appendChild(createSvgEl('ellipse', { cx: 60, cy: 123, rx: 23.5, ry: 15.5, transform: 'rotate(5 60 123)', fill: '#4e4a54' }));
+    blinkG.appendChild(createSvgEl('path', { d: 'M40 122 Q59 132 78 124', fill: 'none', stroke: '#241c26', 'stroke-width': 5.6, 'stroke-linecap': 'round' }));
+    blinkG.appendChild(createSvgEl('ellipse', { cx: 151.5, cy: 111.5, rx: 26.5, ry: 16.5, transform: 'rotate(-8 151.5 111.5)', fill: '#4e4a54' }));
+    blinkG.appendChild(createSvgEl('path', { d: 'M129 113 Q151 122 173 109', fill: 'none', stroke: '#241c26', 'stroke-width': 5.6, 'stroke-linecap': 'round' }));
     eyeSvg.appendChild(blinkG);
     // 無言／微慍半閉眼皮（被圈進結界時）
     const annoyG = createSvgEl('g', { class: 'sumi-annoy-g' });
-    annoyG.appendChild(createSvgEl('path', { d: 'M36 105 L86 109 L83 123 L38 119 Z', fill: '#514d4c' }));
-    annoyG.appendChild(createSvgEl('path', { d: 'M38 119 L82 123', fill: 'none', stroke: '#141210', 'stroke-width': 5.2, 'stroke-linecap': 'round' }));
-    annoyG.appendChild(createSvgEl('path', { d: 'M124 96 L178 92 L175 107 L127 111 Z', fill: '#514d4c' }));
-    annoyG.appendChild(createSvgEl('path', { d: 'M127 111 L175 107', fill: 'none', stroke: '#141210', 'stroke-width': 5.4, 'stroke-linecap': 'round' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M32 102 L88 104 L84 124 L36 120 Z', fill: '#4e4a54' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M38 119 L82 123', fill: 'none', stroke: '#241c26', 'stroke-width': 5.2, 'stroke-linecap': 'round' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M122 91 L180 88 L177 108 L125 112 Z', fill: '#4e4a54' }));
+    annoyG.appendChild(createSvgEl('path', { d: 'M127 111 L175 107', fill: 'none', stroke: '#241c26', 'stroke-width': 5.4, 'stroke-linecap': 'round' }));
     eyeSvg.appendChild(annoyG);
     g.appendChild(eyeSvg);
     // 避 badge

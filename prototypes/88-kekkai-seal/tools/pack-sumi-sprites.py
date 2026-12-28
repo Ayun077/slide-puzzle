@@ -2,7 +2,7 @@
 """Pack Sumimaru body, tail, action pose, and walk PNGs into WebP sprite assets."""
 
 from pathlib import Path
-from PIL import Image, ImageChops, ImageDraw, features
+from PIL import Image, features
 
 ROOT = Path(__file__).resolve().parent.parent / "assets"
 WEAR_DIR = ROOT / "sumi_wear"
@@ -44,17 +44,9 @@ def save_webp(img: Image.Image, out_path: Path) -> int:
     return out_path.stat().st_size
 
 
-# 沿項圈與鈴鐺下緣切出走路圖的頭（含瞳孔），給「探頭」彩蛋用
-HEAD_CUT = [(10, 10), (212, 10), (212, 130), (205, 150), (192, 163), (180, 179), (165, 192), (148, 203), (132, 209),
-            (132, 218), (125, 227), (114, 229), (105, 222), (103, 211), (88, 206), (76, 196), (70, 190), (10, 160)]
-
-
 def pack_head() -> int:
-    im = Image.open(ROOT / "sumimaru_walk4.png").convert("RGBA")
-    mask = Image.new("L", (im.width * 4, im.height * 4), 0)
-    ImageDraw.Draw(mask).polygon([(x * 4, y * 4) for x, y in HEAD_CUT], fill=255)
-    im.putalpha(ImageChops.multiply(im.getchannel("A"), mask.resize(im.size, Image.LANCZOS)))
-    return save_webp(im.crop((14, 14, 214, 232)), OUT_DIR / "head_peek.webp")
+    """單獨的頭，給「探頭」彩蛋和小圖示用"""
+    return save_webp(Image.open(ROOT / "sumimaru_head.png").convert("RGBA"), OUT_DIR / "head_peek.webp")
 
 
 def main() -> None:
