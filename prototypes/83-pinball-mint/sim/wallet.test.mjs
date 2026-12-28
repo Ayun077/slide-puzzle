@@ -132,11 +132,11 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   api.save.feeKoban = false;
   check(api.ladderCanPayFee() === false, '金錠不夠、沒切御用金，擋下');
 
-  // 好友名冊：開房時公布房號、收起來送 null
+  // 好友名冊先收起來（FRIENDS_ON），不該再跟伺服器說房號
   api.friendRoomSet('1234'); api.friendRoomSet(null);
   await new Promise(r => setTimeout(r, 20));
   const rooms = srv.calls.filter(c => c.path.endsWith('/sp_room')).map(c => c.body.p_room);
-  check(rooms.includes('1234') && rooms.includes(null), '開房公布房號給好友、收起時送 null');
+  check(!rooms.length, '好友功能收起來了，開房不公布房號');
 
   // 伺服器回的錯誤訊息要帶到畫面上（以前只剩狀態碼，全部顯示成「連不上伺服器」）
   srv.gold = 0;

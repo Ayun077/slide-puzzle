@@ -7884,7 +7884,6 @@
               <strong>${L('關卡列表', '盤一覧', 'All stages')}</strong>
             </button>
           </div>
-          ${homeKitHtml()}
           ${snap ? `<button id="parlorResumeBtn" class="home-bounty resume" type="button"><b>${L('打到一半', '途中', 'Paused')}</b><span>${escHtml(snapName)}<small>${L(`第 ${snapRun.wave + 1} 波`, `${snapRun.wave + 1}波目`, `Wave ${snapRun.wave + 1}`)} $${comma(Math.floor(snapRun.cash))}</small></span><em>${L('接著打', '続きから', 'Resume')}</em></button>` : ''}
           <div class="home-ticket-wrap">
             <button id="parlorPlayBtn" class="home-ticket${canAffordNext ? '' : ' low-gems'}" type="button">
@@ -7904,10 +7903,6 @@
         pMarbleItem.addEventListener('click', () => {
           sfxWoodThud();
           openMarbleCard(mObj, featureOn('marbles') ? [{ label: L('換彈珠', '玉を替える', 'Change'), onClick: () => { activeTab = 'shop'; shopView = 'marbles'; renderHub(); } }] : []);
-        });
-        hero.querySelectorAll('[data-kitline]').forEach(btn => {
-          btn.querySelectorAll('canvas').forEach(drawKitIcon);
-          btn.addEventListener('click', () => { sfxWoodThud(); openKitSheet(btn.dataset.kitline); });
         });
         const pKsCv = hero.querySelector('#parlorKsCv');
         if (pKsCv && regArtInfo) {
@@ -8000,7 +7995,7 @@
         norenWrap.appendChild(modes);
         hubContent.appendChild(norenWrap);
 
-        if (walletOn() && featureOn('versus')) hubContent.appendChild(homeFriendsPanel());
+        if (FRIENDS_ON && walletOn() && featureOn('versus')) hubContent.appendChild(homeFriendsPanel());
       } else if (hubStageView === 'map') {
 
         const mapCard = document.createElement('div');
@@ -8116,7 +8111,12 @@
           });
           qmBar.appendChild(chip);
         });
-        hubContent.appendChild(qmBar);
+        const qmLine = document.createElement('div');
+        qmLine.className = 'qm-line';
+        qmLine.appendChild(qmBar);
+        const kitBtn = stageKitBtn();
+        if (kitBtn) qmLine.appendChild(kitBtn);
+        hubContent.appendChild(qmLine);
         { // 只排一行，左右滑；正在用的那顆捲到中間，滑鼠滾輪也能左右捲
           const on = qmBar.querySelector('.active');
           if (on) qmBar.scrollLeft = on.offsetLeft - qmBar.offsetLeft - (qmBar.clientWidth - on.offsetWidth) / 2;
@@ -9299,21 +9299,17 @@
   // 掛招牌＋一張紙。sheet() 可給：
   // lead 大字一句、facts [[項目, 內容]]、relics [緣起物 id]、goals 三段目標、info 其他行、rules 摺疊、
   // tags 木札按鈕（挑師傅）、deals 兌換台、buttons 一般按鈕、noBack 不放返回鈕
-  // 主頁「御守」：主線、地區、對戰各一排，各點各的；亮的有帶、暗的沒帶（2026-12-17 使用者要開局前就看得到，主線和對戰分開）
-  // 限定零件主線、對戰都會帶。那一排一個都沒有就不顯示，免得主頁多一排廣告；地區御守不用錢，加倍帳單開了就顯示；全滿測試一律顯示
-  const KIT_KIND = {
-    main: { all: () => MAIN_CHARMS, gift: true, name: ['主線', '本編', 'Main'], title: ['主線御守', 'ステージ御守', 'Stage Charms'], has: () => mainCharmsOwned().length || giftPartsOwned().length },
-    region: { all: () => REGION_CHARMS, name: ['地區', '地域', 'Region'], title: ['地區御守', '地域御守', 'Region Charms'], has: () => featureOn('double') },
-    vs: { all: () => VS_CHARMS, gift: true, name: ['對戰', '対戦', 'VS'], title: ['對戰御守', '対戦御守', 'Versus Charms'], has: () => featureOn('versus') && (vsCharmState().unlocked.length || giftPartsOwned().length) }
-  };
-  const kitIds = kind => Object.keys(KIT_KIND[kind].all()).concat(KIT_KIND[kind].gift ? Object.keys(GIFT_PART_BASE) : []);
-  const kitOn = (id, kind) => (GIFT_PART_BASE[id] ? giftPartsOwned() : kind === 'vs' ? vsMyCharmIds() : kind === 'region' ? regionCharmsOn() : mainCharmsOwned()).includes(id);
-  function homeKitHtml() {
-    const lines = Object.keys(KIT_KIND).filter(k => FULL_TEST || KIT_KIND[k].has()).map(k => {
-      const ids = kitIds(k), n = ids.filter(id => kitOn(id, k)).length, nm = L(...KIT_KIND[k].name);
-      return `<button type="button" data-kitline="${k}" aria-label="${nm}${L(`御守帶了 ${n} 個，共 ${ids.length} 個`, `お守り ${ids.length}個中${n}個`, ` charms: ${n} of ${ids.length} on`)}"><i>${nm}</i>${ids.map(id => `<canvas class="${kitOn(id, k) ? 'on' : ''}" data-kit="${id}" width="96" height="96"></canvas>`).join('')}</button>`;
-    }).join('');
-    return lines && `<div class="home-kit"><b>${L('御守', 'お守り', 'Charms')}</b><div>${lines}</div></div>`;
+  // 打主線帶的御守：選關頁彈珠那排的右邊（2026-12-28 從主頁搬來）。對戰的在天下一番的御守袋
+  const autoKit = () => mainCharmsOwned().concat(giftPartsOwned()); // 不用挑，自動帶上
+  function stageKitBtn() {
+    if (!FULL_TEST && !featureOn('double') && !autoKit().length) return null;
+    const on = regionCharmsOn(), b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'stage-kit';
+    b.innerHTML = `${(on.length ? on : autoKit().slice(0, 1)).map(id => `<canvas data-kit="${id}" width="96" height="96"></canvas>`).join('')}<b>${L('御守', 'お守り', 'Charms')}</b>`;
+    b.querySelectorAll('canvas').forEach(drawKitIcon);
+    b.addEventListener('click', () => { sfxWoodThud(); openStageKit(); });
+    return b;
   }
   function drawKitIcon(cv) {
     const c = cv.getContext('2d'), id = cv.dataset.kit;
@@ -9321,37 +9317,8 @@
     c.scale(2, 2);
     drawShowaPeg(c, id, 24, 24, 15, THEMES[0], 0, 0.3, false, 1);
   }
-  function openKitSheet(kind) {
-    if (kind === 'region') { openRegionCharms(); return; }
-    const vs = kind === 'vs';
-    const row = id => {
-      const on = kitOn(id, kind), pt = GIFT_PART_BASE[id] && PARTS[id], ch = vs ? VS_CHARMS[id] : MAIN_CHARMS[id];
-      const name = pt ? L(pt.name, pt.nameJa, pt.nameEn) : L(ch.zh, ch.ja, ch.en);
-      const fx = pt ? L(`開局多 1 個，撞到${PART_SHORT[id][0]}`, `開始時に1個、当たると${PART_SHORT[id][1]}`, `Start with 1. On hit: ${PART_SHORT[id][2]}`) : L(...ch.desc(ch.val));
-      return `<div class="kit-row${on ? ' on' : ''}"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(name)}</b><small>${escHtml(fx)}</small></span><em>${on ? L('有帶', '持込中', 'On') : L('沒帶', 'なし', 'Off')}</em></div>`;
-    };
-    const toRoad = () => {
-      goShop();
-      const road = document.querySelector('.charm-ladder');
-      if (road) road.scrollIntoView({ block: 'center' });
-    };
-    const toPouch = () => {
-      activeTab = 'stages'; hubStageView = 'versus'; renderHub();
-      const bag = document.querySelector('.omamori-bag');
-      if (bag) bag.scrollIntoView({ block: 'center' });
-    };
-    openModeSheet({
-      title: L(...KIT_KIND[kind].title),
-      sheet: () => ({
-        raw: kitIds(kind).map(row).join(''),
-        buttons: (vs ? [{ label: L('換御守', '付け替え', 'Change'), cls: 'primary', onClick: toPouch }] : [])
-          .concat({ label: L('到累計好禮', '累計特典へ', 'Milestone Gifts'), cls: vs ? '' : 'primary', onClick: toRoad })
-      })
-    });
-  }
-
   // 地區御守：點一下帶上／拿下；還沒拿到的寫進度
-  function openRegionCharms() {
+  function openStageKit() {
     const own = regionCharmsOwned(), on = regionCharmsOn();
     const row = id => {
       const ch = REGION_CHARMS[id], have = own.includes(id), worn = on.includes(id);
@@ -9359,16 +9326,22 @@
       const state = worn ? L('帶著', '装備中', 'On') : have ? L('沒帶', '外し中', 'Off') : `${regionShort(ch.ch)} ${n}/3`;
       return `<button type="button" class="kit-row${worn ? ' on' : ''}" data-regcharm="${id}" ${have ? '' : 'disabled'} aria-pressed="${worn}"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${escHtml(L(...ch.desc(ch.val)))}</small></span><em>${state}</em></button>`;
     };
+    const autoRow = id => {
+      const pt = GIFT_PART_BASE[id] && PARTS[id], ch = MAIN_CHARMS[id];
+      const name = pt ? T(pt, 'name') : L(ch.zh, ch.ja, ch.en);
+      const fx = pt ? L(`開局多 1 個，撞到${PART_SHORT[id][0]}`, `開始時に1個、当たると${PART_SHORT[id][1]}`, `Start with 1. On hit: ${PART_SHORT[id][2]}`) : L(...ch.desc(ch.val));
+      return `<div class="kit-row on"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(name)}</b><small>${escHtml(fx)}</small></span><em>${L('自動帶', '自動', 'Auto')}</em></div>`;
+    };
     openModeSheet({
-      title: L(...KIT_KIND.region.title),
+      title: L('主線御守', 'ステージ御守', 'Stage Charms'),
       sheet: () => ({
-        raw: `<p class="kit-how"><span>${L('一區 3 關都蓋「極」送 1 個', '1地域3台とも「極」で1個', 'x4 on all 3 stages of a region')}</span><b>${on.length}/${REGION_CHARM_MAX}</b></p>${Object.keys(REGION_CHARMS).map(row).join('')}`,
+        raw: (!FULL_TEST && !featureOn('double') ? '' : `<p class="kit-how"><span>${L('一區 3 關都蓋「極」送 1 個', '1地域3台とも「極」で1個', 'x4 on all 3 stages of a region')}</span><b>${on.length}/${REGION_CHARM_MAX}</b></p>${Object.keys(REGION_CHARMS).map(row).join('')}`) + autoKit().map(autoRow).join(''),
         buttons: []
       })
     });
     modeSheetEl.querySelectorAll('[data-regcharm]:not([disabled])').forEach(b => b.addEventListener('click', () => {
       if (!regionCharmToggle(b.dataset.regcharm)) { sfxLockClink(); walletToast(L(`最多帶 ${REGION_CHARM_MAX} 個，先拿下一個。`, `持てるのは${REGION_CHARM_MAX}個まで。先に1つ外してください。`, `Up to ${REGION_CHARM_MAX}. Take one off first.`)); return; }
-      sfxWoodThud(); persist(); renderHub(); openRegionCharms();
+      sfxWoodThud(); persist(); renderHub(); openStageKit();
     }));
   }
 
@@ -9704,7 +9677,7 @@
           buttons: [{ label: L('看排行榜', '番付を見る', 'View Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'ladder'; renderHub(); } }]
         })
       });
-      tiles.push({ icon: 'friends', title: L('好友名冊', '友達名簿', 'Friends'), tag: L('加好友・看誰開房', '友達・部屋', 'Add · join rooms'), open: () => openFriends() });
+      if (FRIENDS_ON) tiles.push({ icon: 'friends', title: L('好友名冊', '友達名簿', 'Friends'), tag: L('加好友・看誰開房', '友達・部屋', 'Add · join rooms'), open: () => openFriends() });
     }
     appendModeTiles(tiles);
     hubContent.appendChild(buildCharmPouch());
@@ -10084,7 +10057,8 @@
   // ---- 好友名冊：用好友碼互加；看位階、在線、開著的房號（點「加入」直接進房） ----
   const FRIEND_MAX = 50;
   let friendsEl = null, friendsData = null, friendsRecent = null, friendsTimer = 0, friendsDel = null, friendsInput = '', friendsFound = null;
-  function friendRoomSet(code) { if (walletOn()) ladderRpc('sp_room', { p_room: code }).catch(() => {}); }
+  const FRIENDS_ON = false; // 2026-12-28 使用者：用途還沒想好，先收起來。改成 true 就全部回來
+  function friendRoomSet(code) { if (FRIENDS_ON && walletOn()) ladderRpc('sp_room', { p_room: code }).catch(() => {}); }
   function openFriends() {
     if (!walletOn()) { walletToast(L('要連上伺服器才能用好友名冊。', 'サーバー接続が必要です。', 'Needs the server.')); return; }
     friendsFound = null;
@@ -13458,8 +13432,8 @@
     { id: 'codex', when: () => onHome() && (save.clearedStages || []).length >= 2, steps: () => [
       { target: '.b-tab[data-tab="codex"]', title: L('手帖開放了', '手帖が開いた', 'Your notebook is open'), body: L('每天三張懸賞，做到就領金錠', '毎日3枚の懸賞、達成で金塊', 'Three bounties a day, paid in ingots') }
     ] },
-    { id: 'kit', when: () => onHome() && mainCharmsWorn().length > 0, steps: () => [
-      { target: '.home-kit', title: L('御守：帶進場，整局有效', 'お守り：持ち込むと、ずっと効く', 'Charms work for the whole run'), body: L('點一列，看現在帶了哪些', '列を押すと、今の中身が見える', 'Tap a row to see what you carry') }
+    { id: 'kit', when: () => onRegion() && mainCharmsWorn().length > 0, steps: () => [
+      { target: '.stage-kit', title: L('御守：帶進場，整局有效', 'お守り：持ち込むと、ずっと効く', 'Charms work for the whole run'), body: L('點開，看現在帶了哪些', '押すと、今の中身が見える', 'Tap to see what you carry') }
     ] },
     { id: 'region', when: onRegion, steps: () => [
       { target: '.stage-tix:not(.boss)', title: L('由上往下，一關一關打', '上から順番に打っていく', 'Play from top to bottom'), body: L('點票根，看每一波帳單和名物', '券を押すと、請求額と名物が見える', 'Tap a ticket for its bills and keepsake') }
@@ -19127,6 +19101,7 @@
             ? L(`已綁定 Google${u && u.email ? `（${escHtml(u.email)}）` : ''}。換手機時用同一個帳號登入就能找回。`, `Google 連携済み${u && u.email ? `（${escHtml(u.email)}）` : ''}。機種変更時も同じアカウントで復元できます。`, `Linked to Google${u && u.email ? ` (${escHtml(u.email)})` : ''}. Sign in with it on a new device to recover everything.`)
             : L('資料只在這支手機', 'データはこの端末だけ', 'Your data lives only on this phone'),
           linked ? '' : `<span class="ms-note">${L(`綁定後換手機也找得回・送 ${LINK_BONUS} ${goldUnit()}`, `連携で機種変更も安心・${goldUnit()} ${LINK_BONUS}`, `Link to keep it on a new phone · +${LINK_BONUS} ${goldUnit()}`)}</span>`
+          , walletState().code ? L(`好友碼 ${escHtml(walletState().code)}`, `友達コード ${escHtml(walletState().code)}`, `Friend code ${escHtml(walletState().code)}`) : ''
         ].filter(Boolean),
         buttons: linked
           ? [
