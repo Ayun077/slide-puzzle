@@ -8152,7 +8152,7 @@
           // 和結算一致：重打第壹關給 28，其餘給 max(35, 首通的 72%)
           const repeatEst = repeatReward(st);
           const card = document.createElement('div');
-          card.className = `stage-tix${st.boss ? ' boss' : ''}${!stUnlocked ? ' locked' : cleared ? ' cleared' : ' next'}`;
+          card.className = `stage-tix${st.boss ? ' boss chief' : ''}${!stUnlocked ? ' locked' : cleared ? ' cleared' : ' next'}`;
           const artDrop = getStageArtifact(st.id);
           const hasArt = !!artDrop && (save.artifacts || []).includes(artDrop.piece.id);
           const bi = st.boss ? BOSS_INFO[st.boss] : null;
@@ -12414,7 +12414,7 @@
     // 畫的寬度＝畫面寬度，放在標題（88）和對話框（約 180）中間，上下由 story-art.js 接著長
     const W = win.offsetWidth || Math.min(560, window.innerWidth), H = storyScene.offsetHeight || window.innerHeight;
     const full = { top: (88 + (H - 88 - 180 - W) / 2) * 720 / W, h: H * 720 / W };
-    const ok = !!cv && window.drawStoryScene(cv, n, save.settings.lang, note, full);
+    const ok = !!cv && window.drawStoryScene(cv, n, save.settings.lang, note, full, storyTint);
     storyStage.classList.toggle('hidden', !ok);
     storyScene.classList.toggle('has-stage', ok);
     if (!ok) { win.innerHTML = ''; return; }
@@ -12432,6 +12432,7 @@
   let storyFull = '';
   let storyTyping = null;
   let storyDone = null;
+  let storyTint = '';
   function playStory(opts, onDone) {
     if (!storyScene || !opts.lines || !opts.lines.length) { if (onDone) onDone(); return; }
     storyOpen = true;
@@ -12445,6 +12446,7 @@
     if (storyStage) storyStage.querySelector('.story-stage-win').innerHTML = '';
     storyHint = opts.endHint || '';
     storyDone = onDone || null;
+    storyTint = opts.tint || '';
     storyBadge.textContent = opts.badge || '';
     storyBadge.classList.toggle('hidden', !opts.badge);
     storyTitle.textContent = opts.title || '';
@@ -12693,6 +12695,7 @@
       bossIntroOpen = true;
       playStory({
         bg: ch,
+        tint: ['#c8402a', '#7a221c'], // 首領登場：深紅的天、墨色剪影；打贏後回到平常的顏色
         badge: L('首領關', '大将戦', 'BOSS'),
         title: stageTitle(stage),
         lines: chapterIntroLines(ch),
@@ -13801,6 +13804,7 @@
     if (run.train) putText(stageShortTitle, L('末班車', '終電', 'Last Train'));
     else putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : run.dark ? ` · ${L('關燈', '消灯', 'Dark')}` : ''));
     gameView.classList.toggle('train-mode', !!run.train);
+    gameView.classList.toggle('boss-fight', run.mode === 'campaign' && (!!run.stage.boss || run.stage.id === 29)); // 首領關：墨底深紅
     putText(waveVal, run.train ? '' : `${run.wave + 1}/${totalWaves}`);
     waveVal.title = L(`第 ${run.wave + 1} 波`, `第 ${run.wave + 1} 波`, `Wave ${run.wave + 1}`);
 

@@ -13,4 +13,5 @@ T.forEach(([m, a], i) => {
 });
 assert.deepEqual(T[0], ['#3d55c2', '#ff7d6a'], '第一區沿用招牌藍紅');
 assert.match(GAME, /tint = own && tone === 'win' && run\.mode === 'campaign'/, '沒過關和其他玩法不換色');
+assert.match(GAME, /classList\.toggle\('boss-fight', run\.mode === 'campaign' && \(!!run\.stage\.boss \|\| run\.stage\.id === 29\)\)/, '首領關（含帝都社長台）才換墨底深紅');
 console.log('地區換色檢查通過：10 區');
