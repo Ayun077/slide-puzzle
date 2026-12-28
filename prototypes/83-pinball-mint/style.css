@@ -6329,3 +6329,45 @@ html[data-skin]:not(#_):not(#_) .rg .stage-tix:not(.locked) .stage-go :is(b, sma
 html[data-skin]:not(#_):not(#_) .region-arrival-stamp.rg .arrival-badge { background: var(--rg-m); color: #eae3d0; }
 html[data-skin]:not(#_):not(#_) .region-arrival-stamp.rg.bill::before { background: linear-gradient(var(--rg-m) 0 5px, transparent 5px), #fffaf0; }
 html[data-skin]:not(#_):not(#_) .region-arrival-stamp.rg.bill strong { color: var(--rg-m); }
+
+/* ===== 首領關：墨底深紅（盤面不動，只換盤面外的底、上下面板、帳單和選關那張票）===== */
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight { background: repeating-conic-gradient(from 4deg at 50% 46%, #7a221c 0 9deg, #651a16 9deg 18deg); }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .odo-panel { background: #29211f; border-color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight :is(.odo-row-top, .odo-tag) { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .odo-tag.bill { color: #ff7d6a; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .drum-group { background: #17110d; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .drum-digit { background: #17110d; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .mech-drawer { background: #29211f; border-color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .mech-drawer .drawer-grid { background: #17110d; border-color: #17110d; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight :is(.part-blank, .part-key.awaiting) { background: #4a3d37 !important; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .drawer-hint { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .region-arrival-stamp.bill .arrival-badge { background: #a5332a; color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .region-arrival-stamp.bill::before { background: linear-gradient(#ff7d6a 0 5px, transparent 5px), #29211f; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .region-arrival-stamp.bill strong { color: #ff7d6a; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .region-arrival-stamp.bill small { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) { background: #29211f; color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) :is(h3, .stage-chips) { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-chips .boss { color: #ff7d6a; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-no, html[data-skin]:not(#_):not(#_) .stage-tix.chief .tix-pic em { background: #a5332a; color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-go { background: #a5332a; border-left-color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-go :is(b, small) { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight #waveVal { color: #ff7d6a; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-more dt { color: #cfc19c; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-caret { border-color: #cfc19c; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) :is(.tix-seals, .tix-dark) i { color: #94866c; border-color: #94866c; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) :is(.tix-seals i.next, .tix-dark i) { color: #eae3d0; border-color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .tix-seals i.on { color: #ff7d6a; border-color: #ff7d6a; }
+
+/* ===== 兌換金、收藏：黃＋深綠（跟主頁、打珠的紅藍分開）。顏色：黃 #f6c453、深綠 #1f5a45 ===== */
+html[data-skin]:not(#_):not(#_) .hub-content.gold :is(.sub-pill.active, .kx-swap, .kx-price, .ks-go, .ks-plank em, .seal-all, .ach-fuda.ready) { background: #f6c453; color: #29211f; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .kx-pile { border-bottom-color: #f6c453; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold :is(.kx-rate, .kx-plan-body > b) { color: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .pass-card { background: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-road { border-top-color: #f6c453; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-cell-meta small { background: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold.till { background: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-cell.next .spend-cell-meta small { background: #f6c453; color: #29211f; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-cell::before { background: #f6c453; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .ach-fuda.half { background: var(--print-cuts), #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell.sel .mbox-well { box-shadow: 0 0 0 4px #f6c453; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell em.use { background: #f6c453; color: #29211f; }
