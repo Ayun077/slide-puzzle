@@ -6371,3 +6371,9 @@ html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-cell::before { backgrou
 html[data-skin]:not(#_):not(#_) .hub-content.gold .ach-fuda.half { background: var(--print-cuts), #1f5a45; }
 html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell.sel .mbox-well { box-shadow: 0 0 0 4px #f6c453; }
 html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell em.use { background: #f6c453; color: #29211f; }
+
+/* ===== 小手機排版：首領名字讓開頭像、集印帳的字收在格子裡、選關彈珠只排一行 ===== */
+.story-scene.has-stage:not(.film) .story-face:not(.hidden) ~ .story-name { top: auto; bottom: calc(100% - 15px); max-width: calc(100% - 26px - clamp(96px, 29vw, 132px)); text-wrap: balance; }
+#hubContent > .quick-marble-bar { flex: none; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; min-height: 50px; }
+.pass-row.title { padding: 0 2px; line-height: 1.05; overflow-wrap: anywhere; }
+@media (max-width: 375px) { .pass-row { gap: 2px; font-size: 13.5px; letter-spacing: -0.03em; } .pass-row.title { font-size: 11px; } .pass-row.big { gap: 1px; font-size: 12px; } }
