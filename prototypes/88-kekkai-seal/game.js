@@ -5129,7 +5129,7 @@
         g.type = 'button';
         g.className = 'decor-gramo';
         g.append(recordCover(cur));
-        g.insertAdjacentHTML('beforeend', `<img src="assets/ink/gramophone.webp" alt="" /><b>${cur.name}</b><small>${ownedRecords().length} / ${RECORD_STYLES.length} 張</small><span class="shop-badge use">挑唱片</span>`);
+        g.insertAdjacentHTML('beforeend', `<img src="assets/home/gramophone.webp" alt="" /><b>${cur.name}</b><small>${ownedRecords().length} / ${RECORD_STYLES.length} 張</small><span class="shop-badge use">挑唱片</span>`);
         g.addEventListener('click', () => { recordShop = true; renderShrineModal(); shrineList.scrollTop = 0; });
         col.appendChild(g);
       } else {
@@ -5201,7 +5201,7 @@
 
   const sumiIconImg = (id) => `<img src="assets/sumi_icons/${id}.png" alt="" />`;
   // 擺設會放上主頁，用跟留聲機同一套的粗黑線稿（tools/ink-art.py 產生）
-  const furnImg = (id) => `<img src="assets/ink/${id}.webp" alt="" />`;
+  const furnImg = (id) => `<img src="assets/home/${id}.webp" alt="" />`;
   const SUMI_SWATCH_SVGS = {
     acc_none: sumiIconImg('acc_none'),
     acc_ribbon: sumiIconImg('acc_ribbon'),
@@ -6252,7 +6252,7 @@
     const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
     // 平常只有兩條進度與點心；算分、位階表、今日上限都收進「？」
     homeRankPopover.innerHTML = `
-      <div class="rank-prog"><img src="assets/ink/ic_stamp.webp" alt="" /><span class="rank-bar"><i style="width:${pct}%"></i></span><b>${next ? `${score}／${next.score}` : score}</b><button class="rank-help" type="button" aria-label="分數怎麼來" aria-expanded="${rankHelpOpen}">？</button></div>
+      <div class="rank-prog"><img src="assets/home/ic_stamp.webp" alt="" /><span class="rank-bar"><i style="width:${pct}%"></i></span><b>${next ? `${score}／${next.score}` : score}</b><button class="rank-help" type="button" aria-label="分數怎麼來" aria-expanded="${rankHelpOpen}">？</button></div>
       <div class="rank-more${rankHelpOpen ? '' : ' hidden'}">
         <div class="rank-how"><span>封印一隻妖怪</span><b>+2</b><span>古社修繕一級</span><b>+2</b><span>夜巡最高每 3 夜</span><b>+1</b></div>
         ${RANK_TIERS.map((t) => `<div class="rank-tier${t.title === cur ? ' cur' : ''}"><span>${t.title}</span><span>${t.score}</span></div>`).join('')}
@@ -6270,7 +6270,7 @@
         const n = meta.items[s.id] || 0;
         return `<button type="button" class="rank-snack${n ? ' is-owned' : ''}" data-snack="${s.id}" aria-label="${s.name}">${SUMI_SNACK_SVGS[s.id]}<span>${n ? `<em>餵</em><b>×${n}</b>` : magatamaHtml(s.cost)}</span></button>`;
       }).join('')}</div>
-      <button type="button" class="rank-diary-btn${rankHelpOpen ? ' hidden' : ''}" data-open-diary="1"><img src="assets/ink/ic_book.webp" alt="" /><span>街角小記</span><b>${(meta.cat && Array.isArray(meta.cat.diary) ? meta.cat.diary.length : 0)}／12</b></button>`;
+      <button type="button" class="rank-diary-btn${rankHelpOpen ? ' hidden' : ''}" data-open-diary="1"><img src="assets/home/ic_book.webp" alt="" /><span>街角小記</span><b>${(meta.cat && Array.isArray(meta.cat.diary) ? meta.cat.diary.length : 0)}／12</b></button>`;
   }
   let rankHelpOpen = false;
   if (homeRankPopover) {
