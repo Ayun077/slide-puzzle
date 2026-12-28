@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>昭和遊技場 關卡畫面跟地區換色</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: #29211f; color: #eae3d0; font-family: "Noto Serif TC", "Songti TC", serif; }
+  .bar { flex: none; display: flex; max-width: 1240px; width: 100%; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
+  .bar button { flex: 1 0 auto; min-width: 52px; min-height: 44px; padding: 0 8px; border: 0; background: #29211f; color: #eae3d0; font: 900 16px "Noto Serif TC", serif; cursor: pointer; }
+  .bar.s button { background: #3d2f2a; }
+  .bar button[aria-pressed="true"] { background: #eae3d0; color: #29211f; }
+  .bar button:disabled { opacity: .35; cursor: default; }
+  .bar button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .bar.r button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .bar.r i { width: 9px; height: 20px; background: var(--m); border-right: 9px solid var(--a); box-sizing: content-box; border-radius: 3px; }
+  .show { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 12px; padding: 8px; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  figure[hidden] { display: none; }
+  figcaption { flex: none; height: 26px; font-weight: 900; font-size: 16px; }
+  .ph { position: relative; overflow: hidden; border-radius: 10px; }
+  iframe { width: 390px; height: 800px; border: 0; transform-origin: 0 0; display: block; }
+</style>
+</head>
+<body>
+<script>
+{
+  const Q = new URLSearchParams(location.search);
+  // 每一格都是真的遊戲（測試存檔，不碰玩家進度、不連伺服器），只換顏色
+  const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 50)); return s.replace(a, () => b); };
+  const PATCH = {
+    js(t) {
+      const s = swap(t.replace(/\r\n/g, '\n'), '  function getStageBackboardCanvas(stage, th) {', '  window.__g = { ev: s => eval(s) };\n  function getStageBackboardCanvas(stage, th) {');
+      return swap(s, "const FULL_TEST = /[?&]full=1(&|$)/.test(location.search || '');", 'const FULL_TEST = true;');
+    },
+    art: t => swap(t, 'function card(col,x=360,y=340,r=292){', 'function card(col,x=360,y=340,r=292){if(window.RG&&RG.card)col=RG.card;'),
+    html: (t, look, art, game) => t.replace('id="titleScreen"', 'id="noTitle"') // 不用先開燈
+      .replace(/<script src="\.\/(net-config|report|save-guard|feedback[\w-]*)\.js[^>]*><\/script>/g, '')
+      .replace(/<script[^>]*src="\.\/story-art\.js[^>]*><\/script>/, () => `<script src="${look}"><\/script><script src="${art}"><\/script>`)
+      .replace(/<script[^>]*src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${game}"><\/script>`)
+  };
+  window.PATCH = PATCH;
+  const boot = async () => {
+    const get = u => fetch(u, { cache: 'no-store' }).then(r => r.text()), url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+    const [html, js, art, look] = await Promise.all(['../index.html', '../game.js', '../story-art.js', './region-color.js'].map(get));
+    const out = PATCH.html(html, url(look), url(PATCH.art(art)), url(PATCH.js(js))).replace('<head>', `<head><base href="${new URL('../', location.href)}">`);
+    document.open(); document.write(out); document.close();
+  };
+  const page = () => {
+    const LOOKS = [['0', '現在'], ['A', 'A 點綴'], ['B', 'B 滿版'], ['all', '並排']];
+    const SCREENS = [['list', '選關'], ['fare', '新地區'], ['bill', '帳單'], ['win', '過關']];
+    const HIDE = "openGuest = () => {}; document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; localStorage.removeItem(RUN_KEY); clearTimeout(arrivalStampTimer); arrivalStampTimer = null; regionArrivalStamp.classList.add('hidden');";
+    const START = ch => `storyMark('ch${ch}'); startStage(${ch * 3 + 1}, 'campaign'); run.moveLesson = false; run.moveLes = null; closeStory(false); clearTimeout(arrivalStampTimer); arrivalStampTimer = null; regionArrivalStamp.classList.add('hidden'); boardRuleBanner.classList.add('hidden');`;
+    const GO = {
+      list: ch => `activeTab = 'stages'; hubStageView = 'region'; activeChapter = ${ch}; backToHub0(); renderHub();`,
+      fare: ch => `openUnlockModal(${ch});`,
+      bill: ch => `${START(ch)} showBillStamp(0); setTimeout(() => { clearTimeout(arrivalStampTimer); regionArrivalStamp.style.animation = 'none'; regionArrivalStamp.classList.remove('hidden'); regionArrivalStamp.classList.add('bill'); boardRuleBanner.classList.add('hidden'); }, 60);`,
+      win: ch => `${START(ch)} run.cash = 9999; run.wave = run.stage.bills.length - 1; finishRun(true);`
+    };
+    let tab = innerWidth >= 900 ? 'all' : 'B', at = 1, sc = 'win'; const cell = {};
+    document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="bar s"></div><div class="bar r"></div><div class="show"></div>');
+    const [b1, b2, b3] = document.querySelectorAll('.bar'), box = document.querySelector('.show');
+    const paint = id => { const g = cell[id].g; if (g) { cell[id].win.RG.set(id, at); g.ev(`${HIDE} const backToHub0 = () => { if (run) { run = null; } gameView.classList.add('hidden'); hubView.classList.remove('hidden'); }; ${GO[sc](at)} 1`); } };
+    const ready = id => {
+      if (cell[id]) return;
+      const f = document.createElement('figure'); f.innerHTML = `<figcaption>${LOOKS.find(l => l[0] === id)[1]}</figcaption><div class="ph"><iframe title="${id}"></iframe></div>`; f.style.order = 'AB'.indexOf(id) + 1;
+      box.append(f); const fr = f.querySelector('iframe'); cell[id] = { f, fr, g: null }; fr.src = window.FRAME || '?frame=1';
+      const w8 = setInterval(() => { const w = fr.contentWindow; if (!w || !w.__g || !w.RG || w.document.readyState !== 'complete') return; clearInterval(w8); setTimeout(() => { cell[id].win = w; cell[id].g = w.__g; paint(id); }, 900); }, 200);
+    };
+    const fit = () => {
+      const on = Object.values(cell).filter(c => !c.f.hidden), k = Math.min((box.clientHeight - 42) / 800, (box.clientWidth - 16 - 12 * (on.length - 1)) / on.length / 390);
+      on.forEach(c => { c.fr.style.transform = `scale(${k})`; c.fr.parentElement.style.cssText = `width:${390 * k}px;height:${800 * k}px`; });
+    };
+    const button = (bar, html, on, fn, off) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.disabled = !!off; b.setAttribute('aria-pressed', on); b.onclick = fn; bar.append(b); return b; };
+    const show = () => {
+      b1.innerHTML = b2.innerHTML = b3.innerHTML = '';
+      LOOKS.forEach(([id, n]) => button(b1, n, tab === id, () => { tab = id; show(); }));
+      SCREENS.forEach(([id, n]) => button(b2, n, sc === id, () => { sc = id; all(); show(); }, id === 'fare' && !at)); // 第一區一開始就開著，沒有車票
+      COLORS.forEach(([n, m, a], i) => button(b3, `<i style="--m:${m};--a:${a}"></i>${n}`, at === i, () => { at = i; if (!i && sc === 'fare') sc = 'list'; all(); show(); }));
+      (tab === 'all' ? ['0', 'A', 'B'] : [tab]).forEach(ready);
+      Object.entries(cell).forEach(([id, c]) => { c.f.hidden = tab !== 'all' && tab !== id; });
+      fit();
+    };
+    const all = () => Object.keys(cell).forEach(paint);
+    window.__page = { go: (s, i) => { sc = s; at = i; all(); show(); }, cell };
+    addEventListener('resize', fit); show();
+  };
+  let COLORS;
+  if (Q.get('frame')) boot(); else { const s = document.createElement('script'); s.src = window.LOOK_JS || './region-color.js'; s.onload = () => { COLORS = window.RG.C; page(); }; document.head.append(s); }
+}
+</script>
+</body>
+</html>

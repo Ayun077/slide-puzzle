@@ -6313,3 +6313,19 @@ html[data-skin]:not(#_):not(#_) .story-scene.film.talk .story-text { font-size: 
 html[data-skin]:not(#_):not(#_) .story-scene.film .story-name { position: static; display: block; max-width: none; margin-bottom: 6px; padding: 0; border: 0; background: none; color: #f6c453; font-size: 16px; }
 html[data-skin]:not(#_):not(#_) .story-scene.film .story-name.hidden { display: none; }
 html[data-skin]:not(#_):not(#_) .story-scene.film .story-next { color: #f6c453; }
+
+/* ===== 關卡畫面跟地區換色（使用者選的：選關、新地區、過關換整片底，帳單只換重點色）。--rg-m 深、--rg-a 亮，見 game.js 的 REGION_TONE ===== */
+html[data-skin]:not(#_):not(#_) :is(#unlockModal, #endModal).rg, html[data-skin]:not(#_):not(#_) #endModal.rg .show-tray, html[data-skin]:not(#_):not(#_) .hub-content.stages-layout.rg { background: var(--rg-m); }
+html[data-skin]:not(#_):not(#_) #endModal.rg { --veil: var(--rg-m); }
+html[data-skin]:not(#_):not(#_) .rg .fare-route b.to, html[data-skin]:not(#_):not(#_) .rg .fare-rule .ui-ico, html[data-skin]:not(#_):not(#_) #endModal.rg :is(.end-cash, .end-debt.paid em) { color: var(--rg-m); }
+html[data-skin]:not(#_):not(#_) .rg .fare-stamp, html[data-skin]:not(#_):not(#_) #endModal.rg .end-stamp { background: var(--rg-m); }
+html[data-skin]:not(#_):not(#_) #endModal.rg .end-stamp { box-shadow: 0 0 0 3px var(--rg-m), 0 5px 10px rgba(0, 0, 0, 0.35); }
+html[data-skin]:not(#_):not(#_) .rg :is(#unlockGoBtn, #modalNextBtn) { background: var(--rg-a); color: #29211f; }
+html[data-skin]:not(#_):not(#_) .rg .stage-tix:not(.locked) .stage-no { background: var(--rg-m); color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .rg .stage-tix .tix-pic em { background: var(--rg-m); }
+html[data-skin]:not(#_):not(#_) .rg .stage-chips .boss { color: var(--rg-m); }
+html[data-skin]:not(#_):not(#_) .rg .stage-tix:not(.locked) .stage-go { background: var(--rg-a); border-left-color: var(--rg-m); }
+html[data-skin]:not(#_):not(#_) .rg .stage-tix:not(.locked) .stage-go :is(b, small) { color: #29211f; }
+html[data-skin]:not(#_):not(#_) .region-arrival-stamp.rg .arrival-badge { background: var(--rg-m); color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .region-arrival-stamp.rg.bill::before { background: linear-gradient(var(--rg-m) 0 5px, transparent 5px), #fffaf0; }
+html[data-skin]:not(#_):not(#_) .region-arrival-stamp.rg.bill strong { color: var(--rg-m); }

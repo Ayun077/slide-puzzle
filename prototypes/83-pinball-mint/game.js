@@ -530,6 +530,16 @@
   }
 
   const CAMPAIGN_CHAPTERS = 10;
+  // 關卡畫面跟地區換色：[深的主色, 亮的配色]，從那一區的版畫風景挑，相鄰兩區不撞色。第一區沿用招牌藍紅。樣式在 style.css 的 .rg
+  const REGION_TONE = [['#3d55c2', '#ff7d6a'], ['#1c6375', '#ff9a5c'], ['#3c6b35', '#f6c25e'], ['#8a3a5c', '#f58fa0'], ['#a13d1f', '#f6a04d'],
+    ['#2f4a78', '#a9b8ea'], ['#4b3a6b', '#f2803c'], ['#a5332a', '#f6c453'], ['#14524e', '#6fc3a0'], ['#6b4a14', '#dd9a3c']];
+  // ch 給 -1（或沒有這一區）就換回平常的顏色
+  function setRegionTone(el, ch) {
+    const c = REGION_TONE[ch];
+    if (!el) return;
+    el.classList.toggle('rg', !!c);
+    if (c) { el.style.setProperty('--rg-m', c[0]); el.style.setProperty('--rg-a', c[1]); }
+  }
   const CHAPTER_I18N = [
     { zh: '壹·九州', ja: '一·九州', en: '1.Kyushu' },
     { zh: '貳·四國', ja: '二·四国', en: '2.Shikoku' },
@@ -7759,6 +7769,7 @@
     hubContent.classList.toggle('stages-layout', activeTab === 'stages');
     hubContent.classList.toggle('parlor-layout', activeTab === 'stages' && hubStageView === 'parlor');
     hubContent.classList.toggle('map-layout', activeTab === 'stages' && hubStageView === 'map');
+    setRegionTone(hubContent, activeTab === 'stages' && hubStageView === 'region' ? activeChapter : -1);
     hubContent.classList.toggle('mode-layout', (activeTab === 'stages' && (hubStageView === 'challenge' || hubStageView === 'versus')) || viewTab === 'shop');
 
     if (activeTab === 'stages') {
@@ -12659,6 +12670,7 @@
       if (arrivalRegionBadge) arrivalRegionBadge.textContent = L(`第 ${run.wave + 1} / ${total} 波`, `第 ${run.wave + 1} / ${total} 波`, `WAVE ${run.wave + 1} / ${total}`);
       if (arrivalRegionTitle) arrivalRegionTitle.textContent = L(`帳單 $${currentWaveBill().toLocaleString()}`, `請求 $${currentWaveBill().toLocaleString()}`, `BILL $${currentWaveBill().toLocaleString()}`);
       if (arrivalRegionSub) arrivalRegionSub.textContent = L(`珠 ${run.dropsLeft} 顆・達標後照樣賺`, `玉 ${run.dropsLeft} 個・達成後も稼げる`, `${run.dropsLeft} balls · keep earning past it`);
+      setRegionTone(regionArrivalStamp, run.mode === 'campaign' ? run.stage.ch : -1);
       regionArrivalStamp.classList.add('bill');
       regionArrivalStamp.classList.remove('hidden');
       regionArrivalStamp.style.animation = 'none';
@@ -12688,6 +12700,7 @@
       }, () => closeBossIntro());
       return;
     }
+    setRegionTone(regionArrivalStamp, ch);
     regionArrivalStamp.classList.remove('bill');
     if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
     if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
@@ -12758,6 +12771,7 @@
     const station = k => { const c = CHAPTER_I18N[k] || CHAPTER_I18N[0]; return L(c.zh, c.ja, c.en).split(/[·.]/).pop(); };
     const vi = CHAPTER_VISTA_INFO[chapterIdx] || CHAPTER_VISTA_INFO[0];
     const gm = REGION_GIMMICKS[chapterIdx] || REGION_GIMMICKS[0];
+    setRegionTone(unlockModal, chapterIdx);
     unlockSeal.textContent = L('開通', '開通', 'OPEN');
     unlockFrom.textContent = station(Math.max(0, chapterIdx - 1));
     unlockTitle.textContent = station(chapterIdx);
@@ -15171,7 +15185,9 @@
       const art = document.getElementById('endScene'), ch = run.stage.ch || 0, own = ch < CAMPAIGN_CHAPTERS;
       art.style.backgroundImage = `url('./vista_${own ? `ch${ch}` : 'challenge'}.webp')`;
       art.width = art.height = 720; // 重設尺寸順便清掉上一張
-      if (own && window.drawStoryScene) window.drawStoryScene(art, 10 + ch, save.settings.lang);
+      const tint = own && tone === 'win' && run.mode === 'campaign'; // 只有主線過關才換成地區色，沒過關維持灰
+      setRegionTone(endModal, tint ? ch : -1);
+      if (own && window.drawStoryScene) window.drawStoryScene(art, 10 + ch, save.settings.lang, undefined, undefined, tint ? REGION_TONE[ch][0] : '');
     }
     const capEl = document.getElementById('endCap');
     capEl.textContent = cap;
