@@ -6357,3 +6357,17 @@ html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-caret { bor
 html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) :is(.tix-seals, .tix-dark) i { color: #94866c; border-color: #94866c; }
 html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) :is(.tix-seals i.next, .tix-dark i) { color: #eae3d0; border-color: #eae3d0; }
 html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .tix-seals i.on { color: #ff7d6a; border-color: #ff7d6a; }
+
+/* ===== 兌換金、收藏：黃＋深綠（跟主頁、打珠的紅藍分開）。顏色：黃 #f6c453、深綠 #1f5a45 ===== */
+html[data-skin]:not(#_):not(#_) .hub-content.gold :is(.sub-pill.active, .kx-swap, .kx-price, .ks-go, .ks-plank em, .seal-all, .ach-fuda.ready) { background: #f6c453; color: #29211f; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .kx-pile { border-bottom-color: #f6c453; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold :is(.kx-rate, .kx-plan-body > b) { color: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .pass-card { background: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-road { border-top-color: #f6c453; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-cell-meta small { background: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold.till { background: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-cell.next .spend-cell-meta small { background: #f6c453; color: #29211f; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .spend-cell::before { background: #f6c453; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .ach-fuda.half { background: var(--print-cuts), #1f5a45; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell.sel .mbox-well { box-shadow: 0 0 0 4px #f6c453; }
+html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell em.use { background: #f6c453; color: #29211f; }

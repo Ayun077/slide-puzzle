@@ -7770,6 +7770,8 @@
     hubContent.classList.toggle('parlor-layout', activeTab === 'stages' && hubStageView === 'parlor');
     hubContent.classList.toggle('map-layout', activeTab === 'stages' && hubStageView === 'map');
     setRegionTone(hubContent, activeTab === 'stages' && hubStageView === 'region' ? activeChapter : -1);
+    hubContent.classList.toggle('gold', (activeTab === 'shop' && (shopView === 'store' || shopView === 'marbles')) || (activeTab === 'codex' && codexView !== 'quests')); // 兌換金和收藏：黃＋深綠
+    hubContent.classList.toggle('till', activeTab === 'shop' && shopView === 'store');
     hubContent.classList.toggle('mode-layout', (activeTab === 'stages' && (hubStageView === 'challenge' || hubStageView === 'versus')) || viewTab === 'shop');
 
     if (activeTab === 'stages') {
