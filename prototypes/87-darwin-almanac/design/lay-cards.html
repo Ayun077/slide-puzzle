@@ -56,12 +56,21 @@
 const need = /^\.\/(audio|cases[\w-]*|deck|tarot-art|woodcut|woodcut-(cups|swords|wands|pentacles|history|major)|i18n|daily)\.js/;
 // [答案, 混進來的人]。兩個人都要是主線前面解過的（用沒解過的會先洩漏主線答案），盡量挑相像的；
 // 挑的時候要念一遍：混進來的每張牌都不能比答案那張更像這個人
+// 第 1 題在主線解完 10 題後出現，之後每 5 題一次（10、15……70），所以兩個人都要排在那之前
 const PAIRS = [
   ["p19_drill_shell", "postage_due"],
-  ["x05_niagara_barrel", "w10_bathtub_charger"],
-  ["c04_train_chicken", "jato_rocket_car"],
   ["s12_barrel_peek", "desert_cactus"],
   ["p06_chimney_burglar", "cinder_block"],
+  ["c04_train_chicken", "jato_rocket_car"],
+  ["bungee_stretch", "s10_woodchipper_bar"],
+  ["x05_niagara_barrel", "w10_bathtub_charger"],
+  ["p20_tailor_coat", "s07_airbag_seat"],
+  ["bulletproof_test", "frozen_lake"],
+  ["storm_ritual", "cliff_selfie"],
+  ["s14_nohands_moto", "giant_catfish"],
+  ["p14_tide_park", "starry_roof"],
+  ["s04_elevator_crawl", "last_pillar"],
+  ["p10_tank_valve", "p08_scrap_boat"],
 ];
 const PEN = '<svg class="pen" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M58 4C22 0 3 22 4 52s22 46 50 44 44-24 42-50S70 3 40 7"/></svg>';
 let poster = "";
