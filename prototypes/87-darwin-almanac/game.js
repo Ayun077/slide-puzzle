@@ -1449,6 +1449,7 @@ function openCaseModal(caseId) {
   state.modalCaseId = caseId;
   renderBigCard();
   dom.almanacModal.classList.remove("hidden");
+  dom.bigCard.querySelector(".big-close").focus({ preventScroll: true });
 }
 
 function closeAlmanac() {
@@ -1487,7 +1488,7 @@ function renderBigCard() {
 
   dom.bigCard.classList.remove("is-reading");
   dom.bigCard.innerHTML = `
-    <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
+    <div class="big-paper">
     <div class="big-art ${isShown ? "is-got" : ""}">${sideArt()}</div>
     ${isShown ? `<button class="big-side" type="button">${otherSide()}</button>` : ""}
     <ul class="big-records"></ul>
@@ -1502,7 +1503,9 @@ function renderBigCard() {
       ${saidCount ? `<button class="big-count" type="button" data-list="said" aria-expanded="false">說過 ${saidCount} 人</button>` : ""}
       ${count ? `<button class="big-count" type="button" data-list="fact" aria-expanded="false" ${got.length ? "" : "disabled"}>${count}</button>` : ""}
     </div>
+    </div>
     <button class="big-play ticket" type="button"><span>${I18N.t("playThisCase")}</span><i>→</i></button>
+    <button class="big-close slip-x" type="button">${I18N.t("closeAlmanac")}</button>
   `;
   dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {

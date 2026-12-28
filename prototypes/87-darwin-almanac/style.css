@@ -1337,18 +1337,6 @@ html[lang="ja"] .prophecy-panel { min-height: 197px; }
   white-space: nowrap;
 }
 
-/* === 圖鑑彈窗 === */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(11, 7, 4, 0.86);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 12px;
-  z-index: 50;
-}
-
 .sync-pill {
   font-size: 10px;
   font-weight: 800;
@@ -1993,29 +1981,14 @@ html, body { overflow-x: hidden; }
   50% { box-shadow: 3px 3px 0 var(--wc-ink), 0 0 0 4px rgba(214, 178, 94, 0.28); }
 }
 
-/* 音量條 */
-.volume-pop {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: var(--surface-elevated);
-  border: 2px solid var(--wc-line);
-  box-shadow: var(--wc-print);
-}
+/* 音量條：一張紙籤，墨線上一塊紅木塊 */
+.volume-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 2px solid #1b140e; background: var(--wc-paper); color: #1b140e; box-shadow: 4px 5px 0 #0b0704; }
 .volume-pop.hidden { display: none; }
-.volume-pop input[type="range"] { width: 140px; accent-color: var(--accent); }
-.volume-val {
-  min-width: 26px;
-  text-align: right;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--accent);
-}
+.volume-pop input { -webkit-appearance: none; appearance: none; width: 140px; height: 44px; margin: 0; background: linear-gradient(#1b140e, #1b140e) 50% / 100% 3px no-repeat; cursor: pointer; }
+.volume-pop input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 26px; border: 2px solid #1b140e; border-radius: 0; background: var(--wc-vermilion); }
+.volume-pop input::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 26px; border: 2px solid #1b140e; border-radius: 0; background: var(--wc-vermilion); }
+.volume-pop input:focus-visible { outline: 2px solid var(--wc-vermilion); outline-offset: -4px; }
+.volume-val { min-width: 28px; text-align: right; font: 700 15px/1 var(--serif); }
 
 /* 木刻風補齊：其餘圓角元件一律方角 */
 .back-link,
@@ -2356,8 +2329,14 @@ html:is([lang="en"], [lang="ja"]) .colophon b { font-size: 21px; }
 .page-btn { padding: 0 2px; border: 0; background: none; color: var(--wc-paper); font-family: var(--serif); font-size: 15px; font-weight: 700; cursor: pointer; }
 .page-btn:hover { color: var(--accent); }
 
-/* 點開一張牌：就是那張牌放大，腰封是進場按鈕（跟首頁同一條紅紙） */
-.big-card { position: relative; width: min(100vw - 40px, 340px, (100dvh - 268px) * 0.8); min-width: 236px; max-height: calc(100dvh - 64px); display: flex; flex-direction: column; padding: 9px 9px 5px; background: var(--wc-paper); color: #1b140e; box-shadow: 7px 9px 0 #0b0704; font-family: var(--serif); }
+/* 點開一張牌＝把那張牌從桌上拿起來（跟牌底同一種拿法）：底下的版先收起來只留木桌，票根進場，「← 放回去」離開。不要變暗、不要叉叉 */
+.big-veil { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 46px 14px 4px; }
+.big-veil.hidden { display: none; }
+.dossier-shell:has(.big-veil:not(.hidden)) .view-section > * { visibility: hidden; }
+.big-card { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px, (100dvh - 340px) * 0.8); min-width: 236px; min-height: 0; max-height: 100%; font-family: var(--serif); animation: slipUp 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.big-paper { position: relative; flex: 0 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; padding: 9px 9px 0; border-radius: 6px; background: var(--wc-paper); color: #1b140e; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #a99a78, 4px 4px 0 #6f6248, 5px 5px 0 #1b140e, 12px 14px 0 rgba(5, 3, 1, 0.72); }
+.big-card > button { flex: none; }
+@media (prefers-reduced-motion: reduce) { .big-card { animation: none; } }
 /* 字太長時裁掉牌圖下緣，不擠出卡片 */
 .big-art { flex: 0 1 auto; min-height: 0; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid #1b140e; background: #1b140e; }
 .big-art :is(svg, img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
@@ -2367,7 +2346,6 @@ html:is([lang="en"], [lang="ja"]) .colophon b { font-size: 21px; }
 .big-side span { display: block; font-family: var(--serif); font-size: 13.5px; font-weight: 700; line-height: 22px; }
 .big-side:active { translate: 2px 2px; }
 .is-reading .big-side { display: none; }
-.big-close { position: absolute; top: 0; right: 0; z-index: 1; width: 46px; height: 46px; border: 0; background: var(--wc-paper); color: #1b140e; font-size: 17px; cursor: pointer; box-shadow: inset 2px -2px 0 #1b140e; }
 .big-text { flex: none; padding: 10px 4px 8px; text-align: center; }
 .big-text h2 { font-size: 27px; font-weight: 900; line-height: 1.2; }
 html[lang="en"] .big-text h2 { font-size: 24px; }
@@ -2375,8 +2353,10 @@ html[lang="ja"] .big-text h2 { font-size: 21px; }
 .big-prophecy { margin-top: 5px; font-size: 16px; line-height: 1.55; white-space: pre-line; text-wrap: balance; }
 .big-text.has-faces { display: grid; grid-template-columns: 50px 1fr 50px; column-gap: 6px; align-items: center; }
 .big-text.has-faces h2 { grid-area: 1 / 2; align-self: end; }
-.big-text.has-faces .big-prophecy { grid-area: 2 / 2; align-self: start; font-size: 15px; }
-@media (max-width: 340px) { .big-text.has-faces .big-prophecy { grid-area: 2 / 1 / 3 / 4; } .big-text.has-faces .face-mini { grid-row: 1; } }
+/* 寓意自己排一整行，不夾在兩張小牌中間：夾著會折成四、五行 */
+.big-text.has-faces .big-prophecy { grid-area: 2 / 1 / 3 / 4; }
+.big-text.has-faces .face-mini { grid-row: 1; }
+@media (max-width: 340px), (max-height: 700px) { .big-prophecy { font-size: 15px; } }
 .big-card :is(.face-name, .face-mini.is-got .face-name) { color: #5b4a37; }
 .big-card .face-art { border-color: #1b140e; }
 .big-card .face-mini { cursor: pointer; }
@@ -2391,17 +2371,14 @@ html[lang="ja"] .big-text h2 { font-size: 21px; }
 .big-count[aria-expanded="true"]::after { content: " ▴"; }
 .big-count:disabled { color: #5b4a37; cursor: default; }
 .big-count:disabled::after { content: none; }
-.ticket.big-play { flex: none; width: calc(100% + 10px); height: 54px; margin: 2px -5px -24px; }
-.ticket.big-play span { background: #a32c1b; color: #f6ecd4; }
-.ticket.big-play span::before { border-color: #f6ecd4; }
-.ticket.big-play i { background: #1b140e; }
+.big-card .big-play { width: min(100%, 262px); margin-top: 16px; }
+@media (max-height: 700px) { .big-veil { padding-top: 8px; } .big-side { top: -4px; } .dossier-shell:has(.big-veil:not(.hidden)) .top-bar { visibility: hidden; } .big-card .big-play { height: 50px; margin-top: 12px; } .big-card .big-close { margin-top: 2px; } }
 html:is([lang="en"], [lang="ja"]) .big-play span { font-size: 18px; letter-spacing: 0.03em; }
 /* 看收到的結局：蓋掉牌圖與寓意，不往下長 */
 .big-records { display: none; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
 .big-card.is-reading .big-records { display: block; aspect-ratio: 4 / 5; flex: 0 1 auto; border: 2px solid #1b140e; padding: 0 14px; scrollbar-width: thin; scrollbar-color: #5b4a37 transparent; }
 .big-card.is-reading .big-art { display: none; }
 .big-records li { padding: 14px 0; }
-.big-records li:first-child .cat-pill { margin-right: 40px; }
 .big-records li + li { border-top: 1px solid #1b140e; }
 .big-records h3 { margin: 6px 0 4px; font-size: 21px; font-weight: 900; line-height: 1.3; }
 .big-records p { font-size: 15.5px; line-height: 1.65; }
@@ -2671,7 +2648,7 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .rd-run { flex: none; margin: 0; color: var(--wc-paper); font-size: 15px; font-weight: 700; text-align: center; }
 /* 這張牌說過誰 */
 .big-count { white-space: nowrap; }
-.big-said h3 { margin: 0 40px 6px 0; color: var(--wc-vermilion); }
+.big-said h3 { margin: 0 0 6px; color: var(--wc-vermilion); }
 .big-said p { padding-left: 12px; border-left: 2px solid #1b140e; }
 .big-said p + p { margin-top: 6px; }
 /* 轉正：猜中真相後，那張倒著的牌從桌邊探出來，按下去整張牌轉過來 */
