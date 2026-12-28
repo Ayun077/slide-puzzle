@@ -55,6 +55,102 @@ static func _icon(kind: String, px: float) -> Control:
 	return load("res://scripts/ui/item_icon.gd").make(kind, px)
 
 
+## 木牌按鍵（標題列的「‹」「？」），所有頁面共用（2026-12-28 統一）
+static func wood_key(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(96, 76)
+	b.add_theme_font_size_override("font_size", 32)
+	PixelUi.key(b, PixelUi.WOOD, "wood")
+	Ui._add_press_feel(b)
+	b.pressed.connect(cb)
+	return b
+
+
+## 木牌上的字：奶油色加硬邊陰影
+static func wood_text(s: String, fs: int = 32) -> Label:
+	var l := Ui.label(s, fs, PixelUi.CREAM)
+	PixelUi.style_label(l, true)
+	return l
+
+
+## 標題列：木牌「‹」＋一塊木板（板上放什麼由各頁決定）＋可有可無的木牌「？」。
+## 回傳 [整列, 木板裡的橫排]
+static func head_row(back: Callable, ask: Callable = Callable()) -> Array:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(wood_key("‹", back))
+	var board := PanelContainer.new()
+	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := PixelUi.box(PixelUi.WOOD, "wood", 1)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 12
+	board.add_theme_stylebox_override("panel", sb)
+	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(board)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 8)
+	board.add_child(h)
+	if ask.is_valid():
+		row.add_child(wood_key("？", ask))
+	return [row, h]
+
+
+## 木板上的頁名：放不下先縮字，不會把整列撐寬（外文頁名很長）
+static func head_title(title: String) -> Label:
+	var t := wood_text(title)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Ui.fit_clip(t, 18)
+	return t
+
+
+## 選關頁的區域名稱：兩根木樁拉著一面布條。
+## 2026-12-28：原本是一塊有厚邊的橘色長條，跟主按鈕長得一樣，會以為可以按
+static func region_flag(text: String, color: Color, sz: Vector2) -> Control:
+	const U := 4.0
+	var c := Control.new()
+	c.size = sz
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		var w := floorf(sz.x / U)
+		var h := floorf(sz.y / U)
+		var r := func(x: float, y: float, rw: float, rh: float, col: Color) -> void:
+			c.draw_rect(Rect2(Vector2(x, y) * U, Vector2(rw, rh) * U), col)
+		for x: float in [0.0, w - 5.0]:  # 木樁
+			r.call(x, 0, 5, h, PixelUi.INK)
+			r.call(x + 1, 1, 3, h - 2, PixelUi.WOOD)
+			r.call(x + 1, 1, 1, h - 2, PixelUi.WOOD.lightened(0.2))
+			r.call(x + 3, 1, 1, h - 2, PixelUi.WOOD_DARK)
+		for x: float in [5.0, w - 8.0]:  # 綁布的繩子
+			r.call(x, 4, 3, 1, PixelUi.WOOD_DARK)
+			r.call(x, 13, 3, 1, PixelUi.WOOD_DARK)
+		# 布：下緣一格一格的三角形，一看就是布不是按鍵
+		var x0 := 8.0
+		var cw := w - 16.0
+		var body := h - 7.0
+		for i in int(cw):
+			var k := i % 12
+			var drop := float(mini(k, 11 - k))
+			var edge := i == 0 or i == int(cw) - 1
+			r.call(x0 + i, 2, 1, body + drop - 1, PixelUi.INK)
+			if not edge:
+				r.call(x0 + i, 3, 1, body + drop - 3, color)
+				r.call(x0 + i, body - 3, 1, 1, color.lightened(0.45))  # 縫線
+				r.call(x0 + i, 3, 1, 1, color.lightened(0.2)))
+	var l := Ui.label(text, 30, Ui.ink_for(color))
+	l.position = Vector2(10, 3) * U
+	l.size = Vector2(sz.x - 20 * U, (floorf(sz.y / U) - 13.0) * U)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(l)
+	Ui.fit_clip(l, 18)
+	l.ready.connect(func() -> void: Ui.fit_label.call_deferred(l, 18))  # 大小是固定的，不會觸發 resized，要自己縮一次
+	return c
+
+
 ## 紙卡片：把 content 包起來
 static func paper(content: Control, face: Color = PixelUi.PAPER) -> PanelContainer:
 	var p := PanelContainer.new()

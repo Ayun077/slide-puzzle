@@ -295,10 +295,12 @@ static func grid_cell_w(w: float, n: int) -> float:
 	return floorf(w * n / grid_cols(n))
 
 
-## 價格按鈕：金幣圖示＋數字，不寫「金幣／coins／monedas」（各語言一樣寬）
-static func price_button(price: int, min_size: Vector2, color: Color = PANEL) -> Button:
-	var b := button("", min_size, color)
-	b.add_child(price_tag(price, 22, ink_for(color) if color != PANEL else TEXT))
+## 購買鈕：金幣圖示＋數字，不寫「金幣／coins／monedas」（各語言一樣寬）。
+## 2026-12-28 統一：買得起＝橘色，金幣不夠＝米色。黃色只留給「賣出」；商店架上、營地木架的白紙牌是標價，不是購買鈕
+static func price_button(price: int, min_size: Vector2) -> Button:
+	var enough: bool = SaveData.store.gold() >= price
+	var b := button("", min_size, ACCENT if enough else PANEL)
+	b.add_child(price_tag(price, 22, ink_for(ACCENT) if enough else DIM))
 	return b
 
 

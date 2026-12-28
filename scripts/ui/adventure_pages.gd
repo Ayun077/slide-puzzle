@@ -328,7 +328,7 @@ func show_market() -> void:
 		row.add_child(_item_icon(String(it["id"])))
 		row.add_child(_name_box(tr(Market.name_of(it["id"])), String(it["id"]), tr(String(it["seller"]))))
 		var gone: bool = int(it["k"]) in sold
-		var bb := Ui.button(tr("已售出") if gone else tr("買 %s") % Scoring.comma(int(it["price"])), Vector2(190, 64), Ui.PANEL if gone else Ui.ACCENT)
+		var bb := Ui.button(tr("已售出"), Vector2(190, 64)) if gone else Ui.price_button(int(it["price"]), Vector2(190, 64))
 		bb.add_theme_font_size_override("font_size", 20)
 		bb.disabled = gone
 		bb.size_flags_vertical = Control.SIZE_SHRINK_CENTER

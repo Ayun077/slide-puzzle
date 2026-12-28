@@ -42,18 +42,9 @@ func show() -> void:
 	m._back_cb = m.show_main
 	m._show_tabs("store")
 	m._content.add_theme_constant_override("separation", 14)
-	var top := HBoxContainer.new()
-	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
-	back.pressed.connect(m.show_main)
-	top.add_child(back)
-	var t := Ui.label(tr("商店"), 34)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	var ask := Ui.button("？", Vector2(76, 76))  # 2026-12-14 開發者：文字太多 → 分類副標、商品介紹收掉，規則放這裡
-	ask.pressed.connect(_store_rules)
-	top.add_child(ask)
-	top.add_child(m._coin_badge())
-	m._content.add_child(top)
+	m._header(tr("商店"), m.show_main)
+	m.add_ask(_store_rules)  # 2026-12-14 開發者：文字太多 → 分類副標、商品介紹收掉，規則放這裡
+	m._content.get_child(-1).add_child(m._coin_badge())
 	if PixelUi.on():  # 2026-11-25：像素介面像一間店：紅白遮雨棚＋木頭貨架上的分類牌
 		m._content.add_child(load("res://scripts/ui/page_deco.gd").awning(56))
 		var shelf := PanelContainer.new()
@@ -329,7 +320,7 @@ func _gold_item_card(p: Dictionary) -> Control:
 	v.add_child(Ui.label(tr(p["name"]), 22, Ui.TEXT))
 	v.add_child(Ui.label(tr("目前 %d 個") % SaveData.item_count(String(p["item"])), 18, Ui.DIM))
 	var price := int(p["price_gold"])
-	var b := Ui.price_button(price, Vector2(0, 60), Ui.PALETTE[2] if SaveData.store.gold() >= price else Ui.PANEL)  # 2026-12-08：金幣圖示＋數字
+	var b := Ui.price_button(price, Vector2(0, 60))  # 2026-12-08：金幣圖示＋數字
 	b.add_theme_font_size_override("font_size", 20)
 	Ui.fit_button(b, 13)  # 西文「240 monedas」三張並排會擠：縮字，不撐寬整頁
 	b.pressed.connect(_buy_gold_item.bind(String(p["id"])))
@@ -601,7 +592,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		var price := int(p["price_gold"])
-		var gb := Ui.price_button(price, Vector2(0, 60), Ui.PALETTE[2] if st.gold() >= price else Ui.PANEL)
+		var gb := Ui.price_button(price, Vector2(0, 60))
 		gb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gb.add_theme_font_size_override("font_size", 20)
 		gb.pressed.connect(_confirm_gold.bind(id))

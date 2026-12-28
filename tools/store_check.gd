@@ -6,6 +6,7 @@ extends Node
 
 const StorePage = preload("res://scripts/ui/store_page.gd")
 const W := 720
+const Ui_PAL := [Color("#9fd0ea"), Color("#7cb668"), Color("#f5c84c")]  # 假照片的底色
 
 var _sv: SubViewport
 var _out := "res://docs/screenshots/store_check/"
@@ -93,6 +94,7 @@ func _use_long_locale() -> void:
 
 const PAGES := ["main", "cabin", "cabin_in", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
 	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "feedback_1", "feedback_2", "feedback_3", "feedback_4", "feedback_sent", "feedback_kept", "feedback_mail", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "expedition_dish", "expedition_feast", "exp_way", "exp_boss", "exp_top", "exp_last", "exp_chest", "exp_shop", "exp_event", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
+	"market", "market_poor", "map_region", "map_region_1", "map_region_2", "map_region_3", "map_region_4", "map_hard", "map_hard_region", "editor", "help", "help_album", "help_endless", "album_full", "bag_full", "character_try", "character_poor", "character_girl", "character_pets", "garden", "camp_edit", "attic", "cooking_full", "festival_wait",
 	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music",
 	"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect"]
 
@@ -159,9 +161,8 @@ func _open(menu: Node, pg: String) -> void:
 			pal.assign(U.PALETTE)
 			U.overlay(menu, tr(GA.INTROS[k][0]), tr(GA.INTRO_SHORT[k]), U.ACCENT, [[tr("知道了"), func(): pass, U.ACCENT], [tr("看更多"), func(): pass]], GA.intro_demo(k, pal))
 		"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music":  # 商店各分頁（2026-12-14）
+			StorePage.tab = pg.substr(6)
 			menu.show_store()
-			menu._store_page.tab = pg.substr(6)
-			menu._store_page.show()
 		"fish", "fish_reel", "fish_catch":  # 釣魚小遊戲三個階段（只擺畫面，不真的釣、不扣次數）
 			menu.show_cabin("out")
 			var g = load("res://scripts/ui/fishing_game.gd").new()
@@ -187,6 +188,65 @@ func _open(menu: Node, pg: String) -> void:
 				load("res://scripts/core/products.gd").give(SaveData.store, cid)
 			menu.forest._ctab = "hand"
 			menu.forest.show_character()
+		"market", "market_poor", "bag_full", "cooking_full":  # 有東西的背包、市集（錢夠／錢不夠，2026-12-28）
+			var bag: Dictionary = SaveData.store.data["bag"]
+			for bid in ["pinecone", "wild_berry", "resin", "bait_common", "dish_skewer", "trout"]:
+				bag[bid] = 3
+			SaveData.store.data["gold"] = 5 if pg == "market_poor" else 5000
+			match pg:
+				"bag_full": menu.adventure.show_bag()
+				"cooking_full": menu.adventure.show_cooking()
+				_: menu.adventure.show_market()
+		"festival_wait":  # 祭典期間外的那一頁
+			menu.adventure.date_override = "2026-12-05"
+			menu.adventure.show_festival()
+		"map_region", "map_region_1", "map_region_2", "map_region_3", "map_region_4", "map_hard", "map_hard_region":  # 選關頁、困難模式（2026-12-28）
+			if pg.begins_with("map_hard"):
+				for lv in range(1, 101):
+					SaveData.store.mark_cleared("a", lv, 3)
+			menu._map_region = -1 if pg == "map_hard" else int(pg.right(1))
+			menu.show_map("h" if pg.begins_with("map_hard") else "a")
+			await _frames(4)
+			if pg != "map_hard":
+				_find_scroll(menu).scroll_vertical = 0
+		"editor":
+			menu.add_child(load("res://scenes/editor_a.tscn").instantiate())
+		"help": menu.show_help()
+		"help_album", "help_endless":
+			if pg == "help_album":
+				menu.forest.show_album()
+			else:
+				menu.adventure.show_endless()
+			menu._show_help_card(pg.substr(5), menu._close_dialog)
+			await get_tree().create_timer(0.5).timeout
+		"album_full":  # 放三張假照片；請配合另外的 APPDATA 跑，才不會混進自己的相簿
+			for k in 3:
+				var im := Image.create(620, 380, false, Image.FORMAT_RGBA8)
+				im.fill(Ui_PAL[k])
+				load("res://scripts/core/photos.gd").save(im, "check_%d" % k)
+			menu.forest.show_album()
+			for k in 3:
+				load("res://scripts/core/photos.gd").remove("user://photos/check_%d.png" % k)
+		"character_try", "character_poor", "character_girl", "character_pets":  # 試穿中（錢夠／不夠）、女生、寵物分頁
+			SaveData.store.data["gold"] = 0 if pg == "character_poor" else 9999
+			SaveData.store.data["avatar"]["body"] = "girl" if pg == "character_girl" else ""
+			for cid in ["pet_orangecat", "pet_shiba"]:
+				load("res://scripts/core/products.gd").give(SaveData.store, cid)
+			menu.forest._ctab = "pets" if pg == "character_pets" else "outfit"
+			menu.forest.show_character()
+			if pg in ["character_try", "character_poor"]:
+				for p in load("res://scripts/core/products.gd").COSTUMES:
+					if String(p["slot"]) == "outfit" and not bool(p.get("code", false)):
+						menu.forest._pick_costume(String(p["id"]))
+						break
+		"garden": menu._cabin_tab("garden")
+		"camp_edit":
+			menu.show_cabin("out")
+			menu._cabin_edit = true
+			menu.show_cabin("out")
+		"attic":
+			SaveData.store.data["shop"]["expansions"] = ["attic", "pier", "boat"]
+			menu.show_cabin("attic")
 		"settings": menu.show_settings()
 		"feedback_1", "feedback_2", "feedback_3", "feedback_4", "feedback_sent", "feedback_kept", "feedback_mail":  # 寫信給木匠（2026-12-25）：只擺畫面，不會真的寄
 			var FP = load("res://scripts/ui/feedback_page.gd")

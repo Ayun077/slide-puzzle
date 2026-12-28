@@ -24,7 +24,8 @@ func _draw() -> void:
 		if kind == "calendar":
 			PixelUi.draw_calendar(self, Rect2(Vector2.ZERO, size), sub, text)
 			return
-		if PixelUi.has_icon(kind):
+		# 方塊圖示放很大時改畫真的方塊：16 格的小圖硬放大，外框會粗到 11 像素（2026-12-28）
+		if PixelUi.has_icon(kind) and not (kind == "blocks" and minf(size.x, size.y) >= 128.0):
 			PixelUi.draw_icon(self, kind, Rect2(Vector2.ZERO, size))
 			return
 	var c := size * 0.5

@@ -1221,7 +1221,7 @@ func _char_refresh() -> void:
 	var cur_body := String(SaveData.store.data["avatar"].get("body", ""))
 	for bd in [["", tr("男生")], ["girl", tr("女生")]]:
 		var key: String = bd[0]
-		var bb := Ui.button(bd[1], Vector2(0, 52), Ui.GOOD if key == cur_body else Ui.PANEL)
+		var bb := Ui.button(bd[1], Vector2(0, 52), Ui.ACCENT if key == cur_body else Ui.PANEL)
 		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bb.add_theme_font_size_override("font_size", 22)
 		bb.pressed.connect(_set_body.bind(key))
@@ -1279,8 +1279,7 @@ func _char_refresh() -> void:
 		var nl := Ui.label(tr("試穿：%s") % tr(String(p["name"])), 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(nl)
-		var enough: bool = SaveData.store.gold() >= price
-		var bb := Ui.price_button(price, Vector2(200, 56), Ui.PALETTE[2] if enough else Ui.PANEL)
+		var bb := Ui.price_button(price, Vector2(200, 56))
 		bb.add_theme_font_size_override("font_size", 20)
 		bb.pressed.connect(_buy_costume.bind(id))
 		row.add_child(bb)
@@ -1371,9 +1370,9 @@ func _pet_card(id: String) -> Control:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(Ui.grid_cell_w(124, 5), 178)
 	b.focus_mode = Control.FOCUS_NONE
-	var st := Ui.card_style(Color("#eef6e8") if on else Color("#e9e2d6"), 16)
+	var st := Ui.card_style(Color("#fde7c8") if on else Color("#e9e2d6"), 16)  # 選中跟時裝格子一樣是橘框
 	if on:
-		st.border_color = Ui.GOOD
+		st.border_color = Ui.ACCENT
 		st.set_border_width_all(4)
 	for k in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(k, st)

@@ -58,9 +58,8 @@ func _build(start_name: String) -> void:
 	bar.size = Vector2(vp.x - 48, 76)
 	bar.add_theme_constant_override("separation", 12)
 	add_child(bar)
-	var back := Ui.button(tr("‹ 返回"), Vector2(140, 72))
-	back.pressed.connect(_back)
-	bar.add_child(back)
+	var Deco = load("res://scripts/ui/page_deco.gd")
+	bar.add_child(Deco.wood_key("‹", _back))
 	_name_edit = LineEdit.new()
 	_name_edit.text = start_name
 	_name_edit.max_length = 12
@@ -68,9 +67,7 @@ func _build(start_name: String) -> void:
 	_name_edit.add_theme_font_size_override("font_size", 28)
 	_name_edit.placeholder_text = tr("作品名稱")
 	bar.add_child(_name_edit)
-	var clear := Ui.button(tr("清空"), Vector2(110, 72))
-	clear.pressed.connect(_clear_canvas)
-	bar.add_child(clear)
+	bar.add_child(Deco.wood_key(tr("清空"), _clear_canvas))
 
 	_canvas = Control.new()
 	_canvas.custom_minimum_size = Vector2(ACustom.MAX_W, ACustom.MAX_H) * CELL
@@ -106,7 +103,9 @@ func _build(start_name: String) -> void:
 	row.size = Vector2(vp.x - 48, 84)
 	add_child(row)
 	for key in ["easy", "normal", "hard"]:
-		var b := Ui.button(ACustom.DIFFICULTY_NAMES[key], Vector2(110, 80))
+		var b := Ui.button(tr(ACustom.DIFFICULTY_NAMES[key]), Vector2(130, 80))
+		b.add_theme_font_size_override("font_size", 30)  # 要先指定，不然會拿預設的小字當基準
+		Ui.fit_button(b, 18, true)  # 日文「むずかしい」會把右邊的主按鈕擠出畫面
 		b.pressed.connect(_set_difficulty.bind(key))
 		_diff_btns[key] = b
 		row.add_child(b)
@@ -208,7 +207,8 @@ func _update() -> void:
 				b.add_theme_stylebox_override(st, px)
 	for key in _diff_btns:
 		var b: Button = _diff_btns[key]
-		b.modulate = Color(1, 1, 1, 1.0 if key == difficulty else 0.45)
+		var on: bool = key == difficulty
+		load("res://scripts/ui/pixel_ui.gd").key(b, Ui.ACCENT if on else Ui.PANEL, "plain" if on else "paper")  # 選中＝橘色，跟其他頁一樣
 	var chk := ACustom.check(ACustom.crop(rows))
 	var parts := []
 	for ch in APictures.COLORS:

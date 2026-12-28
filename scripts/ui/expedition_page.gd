@@ -92,39 +92,15 @@ func show() -> void:
 
 # ================= 上面的木牌 =================
 
-func _wood_button(text: String, on_press: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(96, 76)
-	b.add_theme_font_size_override("font_size", 32)
-	PixelUi.key(b, PixelUi.WOOD, "wood")
-	b.pressed.connect(on_press)
-	return b
-
-
 func _hud(run: Dictionary, on_way: bool) -> Control:
-	var row := HBoxContainer.new()
+	var head: Array = PageDeco.head_row(m.show_challenges, _rules)
+	var row: HBoxContainer = head[0]
 	row.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	row.offset_left = 24
 	row.offset_right = -24
 	row.offset_top = 40 + Ui.safe_insets(m).x
-	row.add_theme_constant_override("separation", 12)
-	row.add_child(_wood_button("‹", m.show_challenges))
-	var board := PanelContainer.new()
-	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sb := PixelUi.box(PixelUi.WOOD, "wood", 1)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 12
-	board.add_theme_stylebox_override("panel", sb)
-	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(board)
-	var h := HBoxContainer.new()
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	var h: HBoxContainer = head[1]
 	h.add_theme_constant_override("separation", 4)
-	board.add_child(h)
 	if on_way:
 		for i in int(run["lives"]):
 			h.add_child(PageDeco._icon("heart", 48.0 if int(run["lives"]) <= 3 else 30.0))
@@ -133,15 +109,11 @@ func _hud(run: Dictionary, on_way: bool) -> Control:
 		h.add_child(PageDeco._icon("tower", 48.0))
 		h.add_child(_wood_text("%d / %d" % [int(run["floor"]) + 1, Exp.FLOORS]))
 	else:
-		var t := _wood_text(tr("森林探險"), 32)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		Ui.fit_clip(t, 18)
-		h.add_child(t)
+		h.add_child(PageDeco.head_title(tr("森林探險")))
 		var ex: Dictionary = Exp.state(SaveData.store)
 		var best := int(ex.get("best", 0)) if String(ex.get("week", "")) == Exp.week_of(_today()) else 0
 		h.add_child(PageDeco._icon("trophy", 40.0))
 		h.add_child(_wood_text("%d / %d" % [best, Exp.FLOORS], 26))
-	row.add_child(_wood_button("？", _rules))
 	return row
 
 
@@ -153,9 +125,7 @@ func _gap(w: float) -> Control:
 
 
 func _wood_text(s: String, fs: int = 30) -> Label:
-	var l := Ui.label(s, fs, PixelUi.CREAM)
-	PixelUi.style_label(l, true)
-	return l
+	return PageDeco.wood_text(s, fs)
 
 
 func _berry(px: float) -> Control:
