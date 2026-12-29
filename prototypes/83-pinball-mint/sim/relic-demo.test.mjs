@@ -39,5 +39,14 @@ const body = src.slice(src.indexOf('function drawPartCard('), src.indexOf('funct
   if (n && k !== 'saisen' && !wrote.some(w => nums(w).includes(n))) none.push(`${k} 沒演到 ${big}`);
 });
 ok(!none.length, `每種零件、每種補給都有自己的示範${none.length ? `：${none.join('、')}` : ''}`);
+// 齒輪超頻：卡面寫的要跟真的拿到的一樣
+const oc = gold => ({ kind: 'wild_overclock', gold }), sum = () => Object.values(api.run.inventory).reduce((a, n) => a + n, 0);
+ok(api.draftFace(oc())[0] === '★+1', '有零件能升星：卡面寫 ★+1');
+api.run.pegs.forEach(p => { if (!['empty', 'basic', 'pin', 'plank'].includes(p.type)) p.level = 3; });
+[[false, 2], [true, 4]].forEach(([gold, n]) => {
+  const was = sum(), face = api.draftFace(oc(gold));
+  api.applyDraftPick(oc(gold));
+  ok(face[0] === `${n} 個` && sum() - was === n, `沒零件能升星${gold ? '（雙倍）' : ''}：卡面「${face.join(' ')}」，拿到 ${sum() - was} 個`);
+});
 console.log(bad ? `FAIL ${bad}` : '全部通過');
 process.exit(bad ? 1 : 0);
