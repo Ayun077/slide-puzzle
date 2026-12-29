@@ -7836,6 +7836,7 @@
         const snap = runSnap(), snapRun = snap && snap.run;
         const snapName = !snap ? '' : snapRun.mode === 'endless' ? L('無盡千本', '無尽千本', 'Endless') : snapRun.mode === 'daily' ? L('每日番付', '本日の番付', 'Daily') : snapRun.mode === 'weekly' ? L('本週名台', '今週の名台', 'Weekly Table')
           : stageTitle(STAGES[snap.stage]).split(' · ').pop().replace(/^[IVXL]+\. /, '');
+        const held = brokerHeld();
         hero.innerHTML = `
           <div id="parlorVista" class="parlor-vista-wrap${fConquered ? ' conquered' : ''}" role="button" tabindex="0" aria-label="${L('地圖', '地図', 'Map')}">
             <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" style="object-position:${VISTA_FOCUS[displayCh] ?? 50}% 50%" alt="" />
@@ -7853,7 +7854,7 @@
             </div>
             ${fConquered ? '' : `<span class="vista-pips" role="img" aria-label="${L(`過了 ${fCleared} 關，共 ${fStages.length} 關`, `${fStages.length}台中${fCleared}台クリア`, `${fCleared} of ${fStages.length} cleared`)}">${fStages.map(st => `<i class="${(save.clearedStages || []).includes(st.id) ? 'on' : ''}"></i>`).join('')}</span>`}
           </div>
-          <div class="home-shelf">
+          <div class="home-shelf${held ? ' held' : ''}">
             <div class="shelf-item tappable" role="button" tabindex="0" id="parlorMarbleItem">
               <canvas id="parlorMarbleCv" width="144" height="144"></canvas>
               <strong>${T(mObj, 'name')}</strong>
@@ -7863,6 +7864,10 @@
               <strong>${T(regArtInfo.piece, 'name')}</strong>
               ${regArtOwned ? '' : `<em>$${comma(regArtInfo.piece.minScore)}</em>`}
             </div>` : ''}
+            ${held ? `<button id="parlorHeldItem" class="shelf-item tappable" type="button">
+              <canvas id="parlorHeldCv" width="168" height="168"></canvas>
+              <strong>${escHtml(T(held, 'name'))}</strong>
+            </button>` : ''}
             <button id="parlorRegionBtn" class="shelf-item tappable" type="button">
               ${uiIcon('stages')}
               <strong>${L('關卡列表', '盤一覧', 'All stages')}</strong>
@@ -7889,6 +7894,10 @@
           sfxWoodThud();
           openMarbleCard(mObj, featureOn('marbles') ? [{ label: L('換彈珠', '玉を替える', 'Change'), onClick: () => { activeTab = 'shop'; shopView = 'marbles'; renderHub(); } }] : []);
         });
+        if (held) {
+          drawRelicIcon(hero.querySelector('#parlorHeldCv').getContext('2d'), held.id, 84, 84, 70);
+          hero.querySelector('#parlorHeldItem').addEventListener('click', () => { sfxWoodThud(); openHeldCard(held); });
+        }
         const pKsCv = hero.querySelector('#parlorKsCv');
         if (pKsCv && regArtInfo) {
           const kc = pKsCv.getContext('2d');
@@ -20659,6 +20668,14 @@
       brokerNote(k, n + 1);
     }, 500);
   }
+  const brokerHeld = () => { const b = brokerBox(); return b && b.held ? RELICS.find(x => x.id === b.k) : null; }; // 買了還沒用掉的
+  function openHeldCard(r) {
+    openModeSheet({
+      title: T(r, 'name'),
+      draw: cv => { const c = cv.getContext('2d'); c.scale(4.5, 4.5); drawRelicIcon(c, r.id, 24, 24, 21); },
+      sheet: () => ({ lead: escHtml(T(r, 'desc')), facts: [], info: [L('打沒過的關時，自動帶上', '未クリアの台で、自動で持ち込む', 'Comes along on your next uncleared stage')], buttons: [] })
+    });
+  }
   function openBroker() {
     if (document.getElementById('brokerModal') || !brokerOpen()) return;
     const goods = brokerGoods(), price = brokerPrice(), item = k => RELICS.find(x => x.id === k);
@@ -25173,7 +25190,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

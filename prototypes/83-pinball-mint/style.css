@@ -4230,6 +4230,7 @@ html[data-lang="en"] .soul-cell small { font-size: 12px; }
 .shelf-item .ui-ico { padding: 5px; color: #e8c87a; }
 .shelf-item strong { max-width: 100%; margin-top: 4px; font-size: 13px; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shelf-item em { position: absolute; top: 37px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: 12px; font-style: normal; font-weight: 900; line-height: 1.5; color: #29211f; background: #f0d078; border-radius: 2px; }
+.home-shelf.held .shelf-item strong { font-size: 13px; white-space: normal; text-overflow: clip; text-wrap: balance; text-align: center; } html[data-lang="en"] .home-shelf.held .shelf-item strong { font-size: 11px; } /* 帶著小物時是四格，名字折兩行不切字 */
 .kit-row { display: flex; align-items: center; gap: 9px; padding: 6px 2px; text-align: left; color: #29211f; }
 .kit-row + .kit-row { border-top: 1px dashed rgba(138, 100, 50, 0.5); }
 .kit-row canvas { flex: none; width: 36px; height: 36px; opacity: 0.35; filter: grayscale(1); }
