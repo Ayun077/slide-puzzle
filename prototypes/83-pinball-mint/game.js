@@ -6832,7 +6832,7 @@
     return Promise.resolve();
   }
   // 手帖的「機台背面」：十張照地區排，捲到哪張才載哪張
-  const BACK_ROWS = [[0, 1], [2, 3, 4], [5, 6], [7, 8, 9]];
+  const BACK_ROWS = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]; // 一排兩張，三張太小看不清線路
   let backWatch = null;
   function buildBackWall() {
     const wall = document.createElement('div');
