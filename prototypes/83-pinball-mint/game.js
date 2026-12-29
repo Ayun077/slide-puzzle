@@ -14997,7 +14997,12 @@
     if (pk.kind === 'part') drawShowaPeg(c, pk.key, 0, 0, 14, run.theme, 2, 0.3, false, 1);
     else if (pk.kind === 'relic') drawRelicIcon(c, pk.relic.id, 0, 0, 16);
     else if (pk.kind === 'passive_balls') drawMarbleShowa(c, run.marble, 0, 0, 13, true);
-    else c.drawImage(uiIconCanvas({ passive_pins: 'marble', wild_golden_rain: 'cash', wild_overclock: 'gear', wild_mystery_box: 'starter' }[pk.kind], '#3a2618'), -12, -12, 24, 24);
+    else if (pk.kind === 'passive_pins') { // 跟盤面上一樣的銅釘，排成三角，其中一根擦得發亮
+      [[0, -8], [-9.5, 7], [9.5, 7]].forEach(([x, y]) => { c.save(); c.translate(x, y); c.scale(0.55, 0.55); drawShowaPeg(c, 'basic', 0, 0, 14, THEMES[0], 0, 0, false, 1); c.restore(); }); // 畫大再縮，黑邊跟影子才是盤面上的比例
+      c.fillStyle = '#fff8ea'; c.strokeStyle = '#29211f'; c.lineWidth = 1; c.lineJoin = 'round'; c.beginPath();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? 1.7 : 5.5; c.lineTo(6 + Math.cos(a) * q, -13 + Math.sin(a) * q); }
+      c.closePath(); c.fill(); c.stroke();
+    } else c.drawImage(uiIconCanvas({ wild_golden_rain: 'cash', wild_overclock: 'gear', wild_mystery_box: 'starter' }[pk.kind], '#3a2618'), -12, -12, 24, 24);
   }
 
   // 拿一張補給。金札份量加倍：零件的 amt 已經乘好，其他種類做兩次
