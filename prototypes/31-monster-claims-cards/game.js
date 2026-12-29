@@ -504,7 +504,7 @@ const RELICS = L([
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次藍章，勇者就退後一點。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完三件「魔界大小事」，就多一位保戶。' },
   { id: 'vipBell', name: '黃金搖鈴', desc: '辦成 VIP 的案子或抓到騙子，多拿一點現金。領到時也先給一點。' },
-  { id: 'slimeCrown', name: '史萊姆王冠', desc: '每週五開門，保戶滿 7 位就多拿一點現金。' }
+  { id: 'slimeCrown', name: '史萊姆王冠', desc: '每週五開門，保戶滿 6 位就多拿一點現金。領到時馬上多一位保戶。' }
 ]);
 
 // 2026-12-11 小物三派系：同派湊齊 2 件、3 件各啟動一個套裝效果
@@ -1932,9 +1932,11 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
     btn.innerHTML = `<i>${RELIC_ICONS[r.id] || ''}</i><div><b>${r.name}</b>${schHtml}<p>${r.desc}</p></div>`;
     btn.addEventListener('click', () => {
       if (Date.now() - openedAt < 350) return;  // 整頁都是按鈕，剛打開的那一下可能是上一個畫面的連點
+      if ($('relicModal').classList.contains('hidden')) return;  // 連點兩下只領一件
       state.relics.push(r.id);
       if (r.id === 'crowPerch' && state.m.t >= 5) changeMeters({ t: -1 });
       if (r.id === 'knife') changeMeters({ g: 1 });
+      if (r.id === 'slimeCrown') changeMeters({ c: 1 });
       if (r.id === 'vipBell') changeMeters({ g: 1 });
       if (isOnboarding) {
         if (r.id === 'skull') state.skullLeft = 2;
@@ -2376,7 +2378,7 @@ function startDay(isColdOpen = false) {
   if (isFinalDay() || state.day === 4) {
     const fridayCash = (id, text) => { changeMeters({ g: 1 }); showToast(RELICS.find(x => x.id === id).name, text); };
     if (hasRelic('knife')) fridayCash('knife', T('拆開一封信，裡面有現金'));
-    if (hasRelic('slimeCrown') && state.m.c >= 7) fridayCash('slimeCrown', T('保戶滿 7 位，皇室送來分紅'));
+    if (hasRelic('slimeCrown') && state.m.c >= 6) fridayCash('slimeCrown', T('保戶滿 6 位，皇室送來分紅'));
   }
   if (state.day === 4) remindDirective();
   const shutterTitle = state.daily
@@ -2815,7 +2817,7 @@ function drawComicPage() {
   $('proPage').className = `pro-page ${pg.grid}`;
   $('prologue').classList.toggle('full', !!pg.full);
   $('proPage').innerHTML = pg.panels.map(p =>
-    `<div class="pro-panel ${p.bg || ''}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${(p.say || []).map(s => `<p class="pro-say ${s.at}">${s.wb ? esc(T(s.t)).replace(s.wb, `<wbr>${s.wb}`) : esc(T(s.t))}</p>`).join('')}</div>`).join('');
+    `<div class="pro-panel ${p.bg || ''}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${(p.say || []).map(s => `<p class="pro-say ${s.at}"${s.pos ? ` style="${s.pos}"` : ''}>${s.wb ? esc(T(s.t)).replace(s.wb, `<wbr>${s.wb}`) : esc(T(s.t))}</p>`).join('')}</div>`).join('');
   comicRun.n = 0;
   nextPanel();
 }
@@ -2837,7 +2839,7 @@ function endComic() {
   $('proPage').innerHTML = '';
   if (f) f();
 }
-function openPrologue(done) { openComic(window.DESK_COMICS.prologue, () => { store.set(PROLOGUE_KEY, '1'); if (done) done(); }); }
+function openPrologue(done) { openComic(window.DESK_COMICS.prologueSolo, () => { store.set(PROLOGUE_KEY, '1'); if (done) done(); }); }
 $('prologue').addEventListener('click', nextPanel);
 $('proSkip').addEventListener('click', e => { e.stopPropagation(); SFX.tick(); endComic(); });
 
@@ -4275,7 +4277,7 @@ $('ofRoom').addEventListener('click', e => {
   if ((v = hit('wish'))) { const o = loadOffice(); o.wish = o.wish === v ? null : v; saveOffice(); SFX.tick(); renderOffice(); return; }
   if ((v = hit('paper'))) { ofState.paper = v; renderOffice(); SFX.tick(); return; }
   if ((v = hit('hint'))) { ofState.hint = ofState.hint === v ? null : v; renderOffice(); SFX.tick(); return; }
-  if ((v = hit('comic'))) { openComic(v === '0' ? window.DESK_COMICS.prologue : v === 'end' ? STORY.finale : chapterOf(+v).pages); return; }
+  if ((v = hit('comic'))) { openComic(v === '0' ? window.DESK_COMICS.prologueSolo : v === 'end' ? STORY.finale : chapterOf(+v).pages); return; }
   if ((v = hit('flip'))) { const ids = myIds(), i = ids.findIndex(x => x.id === pickedId); pickedId = ids[(Math.max(0, i) + +v + ids.length) % ids.length].id; store.set(PICK_KEY, pickedId); SFX.stamp('ok'); renderOffice(); return; }
   if ((v = hit('term'))) { termLog().n = +v; saveOffice(); SFX.stamp('ok'); renderOffice(); renderIntro(); return; }
   if ((v = hit('perk'))) return buyPerk(v);
@@ -4675,6 +4677,7 @@ const startShift = () => {
         state.relics.push(r.id);
         if (r.id === 'crowPerch' && state.m.t >= 5) changeMeters({ t: -1 });
         if (r.id === 'knife') changeMeters({ g: 1 });
+        if (r.id === 'slimeCrown') changeMeters({ c: 1 });
         if (r.id === 'vipBell') changeMeters({ g: 1 });
         renderRelics(r.id);
         showToast(T('分部經理到任'), T('從舊辦公室帶來「{0}」', r.name), r.desc);
@@ -4740,7 +4743,7 @@ $('setHelp').addEventListener('click', () => {
   $('setModal').classList.add('hidden');
   openLetter(null, true);
 });
-$('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openComic(window.DESK_COMICS.prologue); });
+$('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openComic(window.DESK_COMICS.prologueSolo); });
 $('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
 $('setSfx').addEventListener('click', () => { music.sfx = !music.sfx; store.set(SFX_KEY, music.sfx ? 'on' : 'off'); renderSettings(); SFX.tick(); });

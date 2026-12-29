@@ -516,3 +516,16 @@ html[lang="ja"] .full .pro-cap { word-break: normal; word-break: auto-phrase; ov
 #weekModal .end-more .np-text p { font-size: 14px; }
 .np-text .np-tag { color: #555; }
 .end-paper.more-open .np-photo, #weekModal .more-open .clause-picker, #endModal .more-open #endExtra { display: none; }
+
+/* ---------- 開場一格一頁（2026-12-29）：每格滿版直式大圖，從右邊推進來蓋住上一格 ---------- */
+#prologue .solo { display: block; position: relative; overflow: hidden; background: #111; }
+#prologue .solo .pro-panel { position: absolute; inset: 0; border-width: 0; }
+#prologue .solo .pro-panel.on { animation: proSlide .2s ease-out; }
+#prologue .solo .pro-cap { font-size: min(25px, 6.4cqw); padding: 7px 15px 10px; max-width: 86%; }
+#prologue .solo .pro-say { font-size: min(24px, 6.2cqw); padding: 13px 21px 15px; max-width: 74%; }
+#prologue .solo .pro-say.big { font-size: min(30px, 7.7cqw); padding: 16px 25px 18px; max-width: 84%; }
+/* 外文旁白會折成兩行，對話框跟著往下，不要寫死高度 */
+#prologue .solo .pro-cap, #prologue .solo .pro-cap + .pro-say { position: relative; width: fit-content; }
+#prologue .solo .pro-cap + .pro-say { margin: 14px 12px 0 auto; }
+@keyframes proSlide { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { #prologue .solo .pro-panel.on { animation: none; } }

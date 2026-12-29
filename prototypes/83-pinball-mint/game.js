@@ -2026,7 +2026,7 @@
     const newIdx = 1 - oldIdx;
     const oldDeck = bgmDecks[oldIdx];
     const newDeck = bgmDecks[newIdx];
-    const url = `./bgm_${recId}.mp3?v=20`;
+    const url = `./bgm_${recId}.mp3?v=21`;
     bgmSourceMode = 'file';
     if (!(save.settings.bgm || previewRecordId) || cgMuted || cgAdActive || oldDeck.paused) {
       oldDeck.pause();
@@ -2106,7 +2106,7 @@
       bgmSourceMode = 'checking';
       const lazy = !bgmTouched || !(save.settings.bgm || previewRecordId); // 還沒碰過畫面，或音樂關著：播的時候才下載
       bgmDecks[0].preload = lazy ? 'none' : 'auto';
-      bgmDecks[0].src = `./bgm_${rec.id}.mp3?v=20`;
+      bgmDecks[0].src = `./bgm_${rec.id}.mp3?v=21`;
       if (!lazy) bgmDecks[0].load();
     }
     applyBgmDeckVolumes();
@@ -2842,7 +2842,7 @@
     // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
     torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉は跳ね返らず通り抜け、玉価値 x1.45（★2 x1.7・★3 x2）、1玉1回', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
     omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
-    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '撞一下存 $40，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成', descJa: '当たるたびに $40 を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ', descEn: 'Banks $40 a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over' },
+    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', get desc() { return run && run.week ? '撞一下存 $40，有珠進正中央就全領' : '撞一下存珠子幣值的一半，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成'; }, get descJa() { return run && run.week ? '当たるたびに $40 を貯め、中央に入ると全額受け取る' : '当たるたびに玉の価値の半分を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ'; }, get descEn() { return run && run.week ? 'Banks $40 a hit. A center ball pays it all' : 'Banks half the ball value a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over'; } },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給錢越多，珠子也變值錢。提燈會一起變亮', descJa: '当たるほど灯りが増し、現金も玉の価値も上がる', descEn: 'Heats up each hit: more cash and ball value' }
   };
@@ -11825,7 +11825,7 @@
   const SECT_HOW = {
     split: [['珠子變多', '玉を増やす', 'More balls'], ['分出來的珠子，撞別的風車就加錢', '分かれた玉が別の風車に当たると増える', 'Split balls gain on other pinwheels'], ['每顆分珠', '分かれた玉', 'Split ball']],
     mult: [['倍率疊高', '倍率を重ねる', 'Stack multipliers'], ['同一顆珠撞越多面，倍率越高', '同じ玉が当たるほど倍率アップ', 'One ball, more drums, more multiplier'], ['一珠全撞', '1玉で全部', 'Hit all']],
-    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['先存著，珠子進正中央就全領', '貯めて、中央に入れば全額受取', 'A center ball pays out the bank'], ['每下存', '1回の貯金', 'Per hit']],
+    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['先存著，珠子進正中央就全領', '貯めて、中央に入れば全額受取', 'A center ball pays out the bank'], ['每下存幣值', '1回で玉価値の', 'Of ball value']],
     lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['一撞全部變亮，珠子也更值錢', '1つで全部明るく、玉の価値も上がる', 'Hit one, all heat up; the ball gains value'], ['每下共加', '1回の合計', 'Per hit']],
     omikuji: [['拚大吉', '大吉ねらい', 'Chase great luck'], ['裝 2 支就抽不到凶', '2本で凶が消える', 'Two remove bad luck'], ['大吉機率', '大吉の確率', 'Great luck']],
     gong: [['全場加值', '全玉を強く', 'Boost every ball'], ['敲響一次，場上每顆珠都加錢', '鳴らすと場の全玉が増額', 'One ring boosts every ball'], ['每次敲響', '1回鳴らすと', 'Per ring']]
@@ -11835,7 +11835,7 @@
   function sectNum(id, n) {
     if (id === 'split') return n < 2 ? '1→2' : `+$${PINWHEEL_WIND * (n - 1)}`;
     if (id === 'mult') { let v = 1; for (let i = 0; i < n; i++) v *= DRUM_SOLO[0] + MUL_STEP * i; return `x${n < 2 ? v : v.toFixed(1)}`; }
-    if (id === 'saisen') return `$${40 * n}`;
+    if (id === 'saisen') return `${Math.round(POT_VAL * 100 * n)}%`;
     if (id === 'lantern') return `+$${6 * n}`;
     if (id === 'omikuji') return `${Math.round((0.3 + OMI_STEP * (n - 1)) * 100)}%`;
     return `+$${15 * n}`;
@@ -14261,6 +14261,7 @@
     if (p && isModPeg(p)) payAdd(p.id, p.type, amt);
   }
   const saisenBoxes = () => sameParts('saisen');
+  const POT_VAL = 0.5; // 單機每下存珠子幣值的幾成（以前固定 $40，前期珠子便宜時太多）；名台照舊 $40
   const POT_SHARE = 1; // 賽錢箱派：存的錢乘上袋口倍率的幾成
   function payPot(pot) {
     const by = run.potBy || {}, sum = Object.values(by).reduce((a, v) => a + v, 0);
@@ -14706,7 +14707,7 @@
     plank: [['改道', '改道', 'Turn'], ['再點一次可翻轉', 'もう一度で反転', 'tap to flip']],
     torii: [['×1.45', '×1.45', '×1.45'], ['珠子穿過去', '玉がくぐる', 'pass through']],
     omikuji: [['×1.6', '×1.6', '×1.6'], ['大吉才有，小心凶', '大吉のとき。凶に注意', 'if lucky']],
-    saisen: [['+$40', '+$40', '+$40'], ['進中央，乘倍率全領', '中央で倍率ごと', 'center × slot']],
+    saisen: [['存 50%', '貯 50%', 'Bank 50%'], ['存幣值，進中央全領', '玉価値、中央で受取', 'ball value, center pays']],
     dohyo: [['+5 倍', '+5倍', '+x5'], ['推進正中央', '中央へ押し出す', 'shoved to center']],
     lantern: [['蓄熱', '蓄熱', 'Heat'], ['越撞越亮，越給錢', '当たるほど稼ぐ', 'more per hit']],
     passive_pins: [['+$4', '+$4', '+$4'], ['每撞一次銅釘', '銅釘に当たるたび', 'per brass pin']],
@@ -14728,7 +14729,7 @@
     if (!s.core.includes(pk.key)) return null;
     const n = sectPegs(pk.sect) + 1;
     if (n < 2) return null;
-    if (pk.sect === 'saisen') return [`+$${40 * n}`, L(`裝到 ${n} 箱，每下存`, `${n}箱で毎回貯金`, `per hit, ${n} boxes`)];
+    if (pk.sect === 'saisen') return [sectNum('saisen', n), L(`裝到 ${n} 箱，每下存幣值`, `${n}箱、玉価値を貯金`, `of ball value, ${n} boxes`)];
     if (pk.sect === 'mult') return [`×${((pk.key === 'raiko' ? 1.9 : DRUM_SOLO[0]) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, '')}`, L(`連撞第 ${n} 面`, `${n}面目`, `on drum ${n}`)];
     if (pk.sect === 'lantern') return [L(...DRAFT_FACE.lantern[0]), L(`${n} 盞一起變亮`, `${n}灯とも明るく`, `${n} heat up together`)];
     if (pk.sect === 'omikuji') return [sectNum('omikuji', n), L('大吉，抽不到凶', '大吉・凶なし', 'great, no bad')];
@@ -21352,7 +21353,7 @@
               sfxWoodThud();
             }
           } else if (p.type === 'saisen') {
-            const dep = Math.round(40 * starMul * saisenBoxes()); // 賽錢箱派：盤面上有幾個箱子，每下就存幾倍
+            const dep = Math.max(1, Math.round((soloExtras() ? b.val * POT_VAL : 40) * starMul * saisenBoxes())); // 賽錢箱派：盤面上有幾個箱子，每下就存幾倍
             run.saisenPot = (run.saisenPot || 0) + dep;
             addPopup(p.x, p.y, `${L('存', '貯', 'BANK')} +$${dep}`, '#5c3419');
             sfxBrassPin(b.combos + 1);
@@ -22717,10 +22718,11 @@
           }
 
           if (slotIdx === 2 && run.saisenPot > 0) { // 賽錢箱：中央大當一次領出；單機連袋口倍率一起乘
-            const pot = Math.round(run.saisenPot * (soloExtras() ? Math.max(1, mult * POT_SHARE) : 1));
+            let pot = Math.round(run.saisenPot * (soloExtras() ? Math.max(1, mult * POT_SHARE) : 1));
             run.saisenPot = 0;
+            const had = run.cash;
             addRunCash(pot);
-            if (!run.vs) payPot(pot);
+            if (!run.vs) { pot = run.cash - had; payPot(pot); } // 一筆有上限，記帳和跳字照真的進帳的
             addPopup(b.x, H - 132, `${L('賽錢箱 +$', '賽銭箱 +$', 'OFFERING +$')}${pot}`, '#a82b24');
           }
           let earned = Math.round(b.val * mult);
@@ -23220,7 +23222,7 @@
   const TRAIN_DAYS = [
     { bill: 65000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
     { bill: 82000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
-    { bill: 150000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
+    { bill: 130000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
     { bill: 55000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
     { bill: 50000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
     { bill: 68000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
