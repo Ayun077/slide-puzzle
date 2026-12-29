@@ -24,18 +24,20 @@ try { ids.forEach(id => [1, 2, 3].forEach(lv => { drew = 0; for (let t = 0; t < 
 ok(!empty.length, `每樣、每級從頭演到尾都畫得出來${empty.length ? `：${empty.join('、')}` : ''}`);
 // 零件卡：每種都演得出來，而且演的是自己的（不是最後那段通用的），卡面的大字要出現在示範裡
 api.startStage(3, 'campaign');
+const board = (api.run || api.getRun()).pegs;
+board.push({ ...board[0], type: 'mult', level: 1 }); // 有能升星的零件，超頻才演升星
 const wrote = [], pctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 40 }) : k === 'fillText' ? s => wrote.push(String(s)) : typeof k === 'string' && /^create/.test(k) ? () => ({ addColorStop() {} }) : () => { drew += 1; }), set: (t, k, v) => { t[k] = v; return true; } });
 const none = [], src = readFileSync(new URL('game.js', R), 'utf8');
 const body = src.slice(src.indexOf('function drawPartCard('), src.indexOf('function playDraftCard('));
-[...Object.keys(api.PARTS), 'senryo', 'raiko'].forEach(k => {
+[...new Set([...Object.keys(api.PARTS), 'senryo', 'raiko', 'wild_golden_rain', ...Object.keys(api.DRAFT_FACE)])].forEach(k => {
   wrote.length = 0; drew = 0;
-  const big = api.DRAFT_FACE[k][0][0];
+  const big = k === 'wild_golden_rain' ? '+$120' : api.DRAFT_FACE[k][0][0]; // 黃金雨的錢看帳單，卡面現算
   try { for (let t = 0; t < 2.6; t += 0.05) api.drawPartCard(pctx, k, big, t); } catch (e) { none.push(`${k} ${e.message}`); return; }
   const base = { senryo: 'gold', raiko: 'mult' }[k] || k;
   if (drew < 100 || !wrote.length || !body.includes(`base === '${base}'`)) none.push(k);
   const n = nums(big).pop(); // 磁石、提燈這類大字沒有數字；賽錢箱寫的是比例
   if (n && k !== 'saisen' && !wrote.some(w => nums(w).includes(n))) none.push(`${k} 沒演到 ${big}`);
 });
-ok(!none.length, `每種零件都有自己的示範${none.length ? `：${none.join('、')}` : ''}`);
+ok(!none.length, `每種零件、每種補給都有自己的示範${none.length ? `：${none.join('、')}` : ''}`);
 console.log(bad ? `FAIL ${bad}` : '全部通過');
 process.exit(bad ? 1 : 0);
