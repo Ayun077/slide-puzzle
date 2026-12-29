@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>昭和遊技場 末班車加料比較</title>
+<title>昭和遊技場 末班車與每日 試玩</title>
 <style>
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -18,37 +18,32 @@
 <body>
 <script>
 {
-  // 裡面那一格是真的遊戲（測試存檔，不碰玩家進度、不連伺服器），只在記憶體裡換末班車。?v=0|A|B 直接開那一案
+  // 裡面那一格是真的遊戲（測試存檔，不碰玩家進度、不連伺服器），直接開末班車或挑戰頁。?v=train|daily
   const Q = new URLSearchParams(location.search);
   const patch = t => {
     let s = t.replace(/\r\n/g, '\n');
     const swap = (a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 60)); s = s.replace(a, () => b); };
-    swap('  function getStageBackboardCanvas(stage, th) {', "  window.__g = { ev: s => eval(s), v: 'A' }; window.LOOK.use(window.__g);\n  function getStageBackboardCanvas(stage, th) {");
-    swap('const board = getStageBackboardCanvas(run.stage, th);\n    ctx.drawImage', 'const board = window.LOOK.board(run, tracePlayfieldArch) || getStageBackboardCanvas(run.stage, th);\n    ctx.drawImage');
-    swap('    drawRegionalGimmicks(ctx, run);\n\n    // Boss tax', '    window.LOOK.live(ctx, run);\n    drawRegionalGimmicks(ctx, run);\n\n    // Boss tax');
-    swap('    trainTrack();\n    if (u.left <= 0) trainShut();', "    window.LOOK.tick(run, { cash: addRunCash, popup: addPopup, bell: r => trainHit('bell', BELL_HAND, 0.12, r) });\n    trainTrack();\n    if (u.left <= 0) trainShut();");
-    swap("drawTrainTrack(cv.getContext('2d'), run.train.left, run.train.lamp);", "{ drawTrainTrack(cv.getContext('2d'), run.train.left, run.train.lamp); window.LOOK.track(cv.getContext('2d'), run); }");
-    swap("if (sh) sh.classList.add('down');", "if (sh && !window.LOOK.on(run)) sh.classList.add('down');"); // A、B 是電車開走，不拉鐵門
+    swap('  function getStageBackboardCanvas(stage, th) {', "  window.__g = { ev: s => eval(s), v: 'A' };\n  function getStageBackboardCanvas(stage, th) {");
     swap("const FULL_TEST = /[?&]full=1(&|$)/.test(location.search || '');", 'const FULL_TEST = true;');
     return s;
   };
   const boot = async () => {
     const get = u => fetch(u, { cache: 'no-store' }).then(r => r.text()), url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
-    const [html, js, look] = await Promise.all([get('../index.html'), get('../game.js'), get('./train-look.js')]);
+    const [html, js] = await Promise.all([get('../index.html'), get('../game.js')]);
     const out = html.replace('id="titleScreen"', 'id="noTitle"')
       .replace(/<script src="\.\/(net-config|report|save-guard|feedback[\w-]*)\.js[^>]*><\/script>/g, '')
-      .replace(/<script[^>]*src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${url(look)}"><\/script><script src="${url(patch(js))}"><\/script>`)
+      .replace(/<script[^>]*src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${url(patch(js))}"><\/script>`)
       .replace('<head>', `<head><base href="${new URL('../', location.href)}">`);
     document.open(); document.write(out); document.close();
   };
   const page = () => {
-    let v = Q.get('v') || 'A', g = null;
+    let v = Q.get('v') || 'train', g = null;
     document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><iframe title="實際打" src="?frame=1"></iframe>');
     const bar = document.querySelector('.bar'), fr = document.querySelector('iframe');
-    const start = () => { g.v = v; g.ev("document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; localStorage.removeItem(RUN_KEY); startStage(TRAIN_STAGE, 'train'); 1"); };
+    const start = () => g.ev(`document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; localStorage.removeItem(RUN_KEY); ${v === 'train' ? "startStage(TRAIN_STAGE, 'train')" : "run = null; hubView.classList.remove('hidden'); gameView.classList.add('hidden'); activeTab = 'challenge'; renderHub()"}; 1`);
     const show = () => {
       bar.innerHTML = '';
-      [['0', '現在'], ['A', 'A 月台'], ['B', 'B 月台＋臨停']].forEach(([id, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', v === id); b.onclick = () => { v = id; if (g) start(); show(); }; bar.append(b); });
+      [['train', '末班車'], ['daily', '挑戰頁']].forEach(([id, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', v === id); b.onclick = () => { v = id; if (g) start(); show(); }; bar.append(b); });
     };
     show();
     const wait = setInterval(() => { const w = fr.contentWindow; if (!w || !w.__g || w.document.readyState !== 'complete') return; clearInterval(wait); setTimeout(() => { g = w.__g; start(); }, 900); }, 200);
