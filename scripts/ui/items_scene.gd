@@ -250,11 +250,15 @@ func _piece(kind: String, id: String, box: Vector2) -> Button:
 	return b
 
 
+static var _flat_sh: Shader  # 只編譯一次：每張影子各編一份，十幾張就要將近一秒
+
+
 static func _flat(c: Color) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = "shader_type canvas_item; uniform vec4 ink : source_color; void fragment() { COLOR = vec4(ink.rgb, step(0.6, COLOR.a)); }"
+	if _flat_sh == null:
+		_flat_sh = Shader.new()
+		_flat_sh.code = "shader_type canvas_item; uniform vec4 ink : source_color; void fragment() { COLOR = vec4(ink.rgb, step(0.6, COLOR.a)); }"
 	var mat := ShaderMaterial.new()
-	mat.shader = sh
+	mat.shader = _flat_sh
 	mat.set_shader_parameter("ink", c)
 	return mat
 

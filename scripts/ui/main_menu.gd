@@ -1437,6 +1437,12 @@ func _toggle_setting(key: String) -> void:
 		show_settings()
 
 
+## 音樂盒的唱片牆：從主頁打開就回主頁，從小木屋打開就回小木屋
+func show_music_wall() -> void:
+	var home := is_instance_valid(_home_scene) and not _home_scene.is_queued_for_deletion()
+	forest.OutingScene.new(self).show_music(show_main if home else show_cabin.bind(""))
+
+
 # ---------- 每日挑戰 ----------
 
 ## 今天的每日挑戰關卡（第一次進入時產生，之後用快取）
@@ -1479,6 +1485,15 @@ var _on_daily_page := false
 
 func show_daily() -> void:
 	help_once.call_deferred("daily")  # 第一次打開跳說明卡（2026-11-30）
+	if PixelUi.on():
+		var wait: bool = Session.daily_cache.get("date", "") != Dates.today_utc()
+		forest.OutingScene.new(self).show_daily(wait)
+		if wait:  # 關卡還在背景產生：先掛著「準備中」，好了自動換成正式畫面
+			_on_daily_page = true
+			await _await_daily()
+			if _on_daily_page and is_inside_tree():
+				show_daily()
+		return
 	_clear()
 	(func(): Ui.wrap_long(_content, 560)).call_deferred()  # 外文長句換行，不撐寬整頁（2026-11-26）
 	_content.add_theme_constant_override("separation", 18)

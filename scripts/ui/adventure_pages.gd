@@ -99,6 +99,9 @@ func _endless_rules() -> void:
 func show_endless() -> void:
 	# 2026-12-14：進場時本來就有教學卡，這頁不再先跳一張一樣的
 	_close()
+	if PixelUi.on():
+		m.forest.OutingScene.new(m).show_endless()
+		return
 	m._clear()
 	m._content.add_theme_constant_override("separation", 16)
 	m._header(tr("無限模式"), m.show_challenges)  # 2026-12-01：入口收進「冒險」
@@ -156,6 +159,9 @@ func show_festival() -> void:
 	_close()
 	if not Festivals.current(today()).is_empty():
 		m.ScenePages.new(m).show_festival()
+		return
+	if PixelUi.on():
+		m.forest.OutingScene.new(m).show_festival_wait()
 		return
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)

@@ -193,11 +193,11 @@ func _ready() -> void:
 	st.data["cabin"].append("musicbox")
 	m.show_cabin("in")
 	await _wait(0.4)
-	var kids := _all_nodes()
-	await _click(m._room.musicbox_rect().get_center())
+	var cabin: Control = m._room
+	await _click(cabin.musicbox_rect().get_center())
 	await _wait(0.4)
 	_shot("music")
-	_ok("點音樂盒開唱片", _all_nodes() > kids + 5)
+	_ok("點音樂盒開唱片", not is_instance_valid(cabin))  # 換成整頁的唱片牆
 	await _press("關閉")
 	# 錢不夠
 	st.data["gold"] = 10

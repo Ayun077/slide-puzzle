@@ -1643,7 +1643,7 @@
  "過關、完成訪客委託都會累積經驗，每 100 點升一級，共 15 級，每一級都有獎勵。\n每個月換一期，經驗會重新開始。\n重玩關卡時，只有多拿到的星星才算經驗。": "Superar niveles y completar encargos de visitantes da experiencia. Cada 100 puntos es un nivel, hasta 15, y cada nivel tiene premio.\nCada mes empieza una temporada nueva y la experiencia se reinicia.\nAl repetir un nivel, solo cuentan las estrellas nuevas.",
  "方塊會一排排從上面掉下來，看你能撐多久、拿多少分。\n托盤爆滿會丟掉一塊並扣 1 顆愛心。\n每週的最高分都會記下來。": "Los bloques caen fila a fila desde arriba. Aguanta todo lo que puedas y suma puntos.\nSi la bandeja se desborda, se descarta un bloque y pierdes 1 corazón.\nSe guarda tu mejor puntuación de cada semana.",
  "晚上 6 點到早上 6 點才會出現。\n盤面會變暗，只看得到營火和提燈照亮的地方。\n每晚第一次完成有金幣獎勵。": "Solo aparece de 6 de la tarde a 6 de la mañana.\nEl tablero se oscurece: solo ves lo que iluminan la fogata y los faroles.\nTu primera victoria de cada noche da monedas.",
- "每年四次、每次一週。\n祭典期間有 5 張祭典關卡，每張第一次過關拿 3 枚祭典章。\n祭典章可以換限定家具；全部過關還送限定唱片。": "Cuatro veces al año, una semana cada vez.\nDurante el festival hay 5 niveles especiales; cada primera victoria da 3 insignias.\nCambia las insignias por muebles limitados y supéralos todos para ganar un disco limitado.",
+ "每個月一次、每次一週。\n祭典期間有 5 張祭典關卡，每張第一次過關拿 3 枚祭典章。\n祭典章可以換限定家具；全部過關還送限定唱片。": "Una vez al mes, una semana cada vez.\nDurante el festival hay 5 niveles especiales; cada primera victoria da 3 insignias.\nCambia las insignias por muebles limitados y supéralos todos para ganar un disco limitado.",
  "從山腳爬到山頂共 15 層，每天可以出發 2 次。\n每層選一條岔路：步道關卡、營地、小販、事件、寶箱或小遊戲。\n第 5、10、15 層有頭目。生命 3 條，用完這一趟就結束。\n路上拿到的稀有素材會放進背包。": "Sube 15 pisos desde el pie de la montaña hasta la cima. Puedes salir 2 veces al día.\nEn cada piso elige un camino: nivel de sendero, campamento, vendedor, evento, cofre o minijuego.\nLos pisos 5, 10 y 15 tienen jefes. Tienes 3 vidas; si se acaban, termina la excursión.\nLos materiales raros que encuentres van a tu mochila.",
  "你的各種成績都記在這裡：每日挑戰、總分和無限模式的最佳紀錄。": "Aquí se guardan todos tus resultados: tus mejores marcas del reto diario, la puntuación total y el modo infinito.",
  "遊戲說明": "Cómo jugar",
@@ -2166,5 +2166,6 @@
  "用手指拖到想放的地方": "Arrástralo donde quieras",
  "金幣夠買第一件家具囉！從木架上挑一件吧": "¡Ya puedes comprar tu primer mueble! Elige uno del estante",
  "小池塘擺好了！點池塘就能釣魚（每天 5 次）": "¡El estanque está listo! Tócalo para pescar (5 veces al día)",
- "打倒第 %d 關頭目": "Vence al jefe del nivel %d"
+ "打倒第 %d 關頭目": "Vence al jefe del nivel %d",
+ "關卡中也播": "También en niveles"
 }

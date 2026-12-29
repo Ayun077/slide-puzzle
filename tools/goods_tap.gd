@@ -29,7 +29,7 @@ func _ready() -> void:
 	await _request()
 	await _dress()
 	await _album()
-	print("第二階段點擊檢查完成：問題 %d 個" % _bad)
+	print("點擊檢查完成：問題 %d 個" % _bad)
 	get_tree().quit()
 
 
