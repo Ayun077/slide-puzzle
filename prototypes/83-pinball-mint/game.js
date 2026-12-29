@@ -14773,7 +14773,10 @@
     if (pk.sect === 'gong') return [`+$${15 * n}`, L('敲響一次，全場', '1回で全玉', 'all balls, per ring')];
     return ['1→2', L('分珠再撞 +$18', '分かれた玉 +$18', 'split balls +$18')];
   }
+  // 盤面上能升星的零件；一個都沒有時，齒輪超頻改成補零件，卡面、示範、效果都看這裡
+  const starable = () => run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && pg.type !== 'plank' && (pg.level || 1) < 3);
   function draftFace(pk) {
+    if (pk.kind === 'wild_overclock' && run && !starable().length) { const n = pk.gold ? 4 : 2; return [L(`${n} 個`, `${n}個`, `×${n}`), L(...DRAFT_FACE.wild_mystery_box[1])]; }
     if (pk.kind === 'wild_golden_rain') return [`+$${Math.max(40, Math.round(currentWaveBill() * 0.22)) * (pk.gold ? 2 : 1)}`, L('馬上入袋', '即受取', 'right now')];
     const g = pk.gold && DRAFT_FACE_GOLD[pk.kind];
     if (g) return [L(...g[0]), L(...g[1])];
@@ -14910,10 +14913,10 @@
       for (let i = 0; i < 10; i++) { const a = i * 0.09, row = i < 5 ? 0 : 1, q = Math.min(1, Math.max(0, (t - a) / 0.45)), y = -8 + (row ? 74 : 88) * q * q; if (t > a) fdBall(c, 10 + (i % 5) * 16 + row * 3, y, 7); }
       say(1, word, 9, 44, 32);
     } else if (base === 'wild_overclock') { // 升一顆星；盤面上沒有能升的，實際是補兩個零件
-      const up = run.pegs.some(q => !['empty', 'basic', 'pin', 'plank'].includes(q.type) && (q.level || 1) < 3), ks = ['mult', 'gold', 'piggy', 'magnet'];
+      const up = starable().length > 0, ks = ['mult', 'gold', 'piggy', 'magnet'];
       const at = n > 1 ? [[24, 44], [64, 44], [24, 74], [64, 74]] : [[24, 58], [64, 58]];
       at.forEach(([x, y], i) => { const a = 0.5 + i * 0.3, rr = n > 1 ? 9 : 14, q = fdEase(t, a, a + 0.3); if (up || q > 0) drawShowaPeg(c, ks[i], x, up ? y : 104 + (y - 104) * q, rr + (up && t > a ? 3 * (1 - Math.min(1, (t - a) / 0.25)) : 0), THEMES[0], 0, 0, false, up && t > a ? 2 : 1); });
-      say(0.5, up ? word : `+${2 * n}`, 9, 44, n > 1 ? 13 : 18, n > 1 ? 20 : 25);
+      say(0.5, word, 9, 44, n > 1 ? 13 : 18, n > 1 ? 20 : 25);
     } else if (base === 'wild_mystery_box') { // 袋口一開，零件跳出來
       const ks = ['mult', 'split', 'gold', 'piggy', 'magnet', 'fan'].slice(0, 3 * n), sh = t < 0.5 ? Math.sin(t * 40) * 1.5 : 0;
       c.save(); c.translate(44 + sh, 76); c.fillStyle = '#a5332a'; c.strokeStyle = '#29211f'; c.lineWidth = 2; c.beginPath(); c.moveTo(-9, -10); c.quadraticCurveTo(-24, 12, -12, 14); c.lineTo(12, 14); c.quadraticCurveTo(24, 12, 9, -10); c.closePath(); c.fill(); c.stroke();
@@ -15018,7 +15021,7 @@
         addRunCash(rainCash, BILL_CASH);
         run.extraLuckyNextWave = (run.extraLuckyNextWave || 0) + 1;
       } else if (pk.kind === 'wild_overclock') {
-        const modded = run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && pg.type !== 'plank' && (pg.level || 1) < 3);
+        const modded = starable();
         if (modded.length > 0) {
           for (let k = Math.min(2, modded.length); k > 0; k--) {
             const idx = Math.floor(Math.random() * modded.length);
@@ -25514,7 +25517,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, DRAFT_FACE, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, draftFace, DRAFT_FACE, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
