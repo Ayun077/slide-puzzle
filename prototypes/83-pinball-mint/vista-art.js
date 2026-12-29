@@ -72,12 +72,12 @@
     c.beginPath(); A.concat(B).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = col; c.fill();
   }
   // 煙：輪廓取樣固定，浪頭沿著煙往右跑；煙囪那端不動。q＝大小，go＝跟著車走
-  function plume(outline, inks, x0, y0, q, go) {
+  function plume(outline, inks, x0, y0, q, go, clip) {
     const ring = spl(outline, true), n = ring.length, sd = seed + 1, jit = ring.map((_, i) => { const o = seed; seed = sd; const v = [noise(i * 0.6), noise(i * 0.6 + 500)]; seed = o; return v; });
     const norm = ring.map((_, i) => { const a = ring[(i + n - 3) % n], b = ring[(i + 3) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / d, -(b[0] - a[0]) / d]; });
     const mid = ring.reduce((a, b) => a + b[1], 0) / n, L = inks.map(p => spl(p));
     const push = (x, t) => Math.max(0, Math.min(1, (x - x0 + 8) / (50 * q))) * q * (4.6 * Math.sin(TAU * (x - 15 * t) / (62 * q)) + 2.6 * Math.sin(TAU * (x - 11 * t) / (101 * q) + 1));
-    return { far: go, draw(c, t, k) {
+    return { far: go, clip, draw(c, t, k) {
       if (go) c.translate(go(t), 0);
       c.fillStyle = P; c.beginPath();
       ring.forEach(([x, y], i) => { const d = k * push(x + (y < mid ? 0 : 26 * q), t), px = x + norm[i][0] * d + jit[i][0], py = y + norm[i][1] * d + jit[i][1]; i ? c.lineTo(px, py) : c.moveTo(px, py); });
@@ -215,9 +215,11 @@
       grp(3); blob([[610, 250], [560, 214], [600, 150], [650, 96], [700, 50], [760, 14], [810, -6], [810, 250]], O); blob([[250, 250], [260, 110], [310, 126], [360, 160], [420, 210], [452, 250]], O); blob([[700, 250], [690, 180], [740, 110], [810, 70], [810, 250]], R);
       grp(4); blob([[448, 250], [478, 214], [510, 196], [536, 196], [530, 216], [560, 236], [572, 250]], '#6fb0c4'); sea([[486, 226, 34], [500, 212, 22], [476, 240, 30], [520, 238, 34]], P, 3);
       // 橋與火車
-      grp(5); box(392, 132, 300, 9, R); line([[404, 212], [450, 166], [536, 146], [622, 166], [672, 212]], 8, R, [1, 1]); for (let i = 0; i < 11; i++) { const x = 416 + i * 24, k = (x - 536) / 134; line([[x, 138], [x, 148 + k * k * 56]], 3.4, R, [1, 1]); }
-      grp(6); mv({ f(c, t, k) { c.translate(Math.sin(t * 9) * 0.5 * k, Math.abs(Math.sin(t * 6)) * -0.9 * k); } }, () => { box(500, 108, 48, 18, K); box(536, 98, 20, 28, K); box(506, 92, 8, 18, K); box(540, 103, 11, 10, Y); [510, 526, 544].forEach(x => disc(x, 128, 5.6, K)); [[562, 50], [616, 50], [670, 50]].forEach(([x, l]) => { box(x, 102, l, 25, K); [0, 1, 2].forEach(i => box(x + 6 + i * 14, 107, 9, 9, Y)); }); });
-      mv(plume([[508, 92], [500, 76], [520, 64], [552, 62], [590, 50], [640, 48], [644, 58], [600, 68], [564, 78], [524, 82]], [[[516, 82], [560, 70], [636, 53]]], 509, 90, 0.42), () => { blob([[508, 90], [500, 76], [520, 64], [552, 62], [590, 50], [640, 48], [644, 58], [600, 68], [564, 78], [524, 82]], P); line([[516, 82], [560, 70], [620, 56]], 2, K, [0.3, 0.1]); });
+      grp(5); box(250, 132, 442, 9, R); line([[404, 212], [450, 166], [536, 146], [622, 166], [672, 212]], 8, R, [1, 1]); for (let i = 0; i < 11; i++) { const x = 416 + i * 24, k = (x - 536) / 134; line([[x, 138], [x, 148 + k * k * 56]], 3.4, R, [1, 1]); }
+      // 往左開過鐵橋，躲進旅館後面，再從右邊的楓樹後出來
+      const go = travel(280, -530, 22, 3), hide = [196, 840];
+      grp(6); mv({ far: 1, clip: hide, f(c, t, k) { c.translate(go(t) + Math.sin(t * 9) * 0.5 * k, Math.abs(Math.sin(t * 6)) * -0.9 * k); } }, () => { box(500, 108, 48, 18, K); box(536, 98, 20, 28, K); box(506, 92, 8, 18, K); box(540, 103, 11, 10, Y); [510, 526, 544].forEach(x => disc(x, 128, 5.6, K)); [[562, 50], [616, 50], [670, 50]].forEach(([x, l]) => { box(x, 102, l, 25, K); [0, 1, 2].forEach(i => box(x + 6 + i * 14, 107, 9, 9, Y)); }); });
+      mv(plume([[508, 92], [500, 76], [520, 64], [552, 62], [590, 50], [640, 48], [644, 58], [600, 68], [564, 78], [524, 82]], [[[516, 82], [560, 70], [636, 53]]], 509, 90, 0.42, go, hide), () => { blob([[508, 90], [500, 76], [520, 64], [552, 62], [590, 50], [640, 48], [644, 58], [600, 68], [564, 78], [524, 82]], P); line([[516, 82], [560, 70], [620, 56]], 2, K, [0.3, 0.1]); });
       // 溫泉旅館
       grp(8); blob([[90, 250], [96, 160], [180, 166], [300, 158], [312, 250]], K); box(110, 66, 176, 100, K); roof(96, 76, 204, 34, V); roof(96, 122, 204, 16, V); lattice(126, 84, 68, 22, 5, 1, Y); lattice(206, 84, 68, 22, 5, 1, Y); lattice(126, 130, 68, 28, 5, 2, Y); lattice(206, 130, 68, 28, 5, 2, Y);
       // 楓樹團
@@ -415,9 +417,11 @@
       parts.forEach((o, i) => {
         if (sheets[i]) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(sheets[i], 0, 0); return; }
         cx.setTransform(z, 0, 0, z, ox, oy);
+        if (o.m && o.m.clip) { cx.save(); cx.beginPath(); cx.rect(o.m.clip[0], -10, o.m.clip[1] - o.m.clip[0], H + 20); cx.clip(); } // 只在這段裡看得到，兩頭有東西擋著
         if (!o.m) play(cx, o.list);
         else if (o.m.draw) o.m.draw(cx, t, q);
         else { o.m.f(cx, t, q); play(cx, o.list, o.m.swap && t > 2 && Math.sin(t * 2.3 + o.ph * 3) + Math.sin(t * 3.7 + o.ph) > 0.9 ? o.m.swap : null); }
+        if (o.m && o.m.clip) cx.restore();
       });
       cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(grain, 0, 0);
       const ms = performance.now() - a; stat.n++; stat.ms += ms; stat.max = Math.max(stat.max, ms);
