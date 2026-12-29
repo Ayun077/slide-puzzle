@@ -14,6 +14,7 @@ var _left := 0         # 內容從哪裡開始：網頁寬螢幕時置中
 var _pots := {}        # 顏色 -> 按鍵
 var _used := {}
 var _brush := ""
+var _wipe: Button
 var _msg: Label
 var _sum: Label
 
@@ -75,9 +76,19 @@ func _title(ed) -> LineEdit:
 	head[1].add_child(e)
 	var wipe := PageDeco.wood_key(_tr("清空"), ed._clear_canvas)
 	wipe.add_theme_font_size_override("font_size", 28)
+	wipe.custom_minimum_size.x = 132  # 有些語言的「復原」比較長
 	Ui.fit_button(wipe, 14, true)
 	row.add_child(wipe)
+	_wipe = wipe
 	return e
+
+
+## 清空後同一顆變成「復原」
+func wipe_key(undo: bool) -> void:
+	var s := _tr("復原" if undo else "清空")
+	if _wipe.text != s:
+		_wipe.text = s
+		Ui._fit_button_now(_wipe, 14)
 
 
 # ================= 紙 =================

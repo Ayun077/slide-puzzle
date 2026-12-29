@@ -19,6 +19,9 @@ var _palette_btns := {}
 var _diff_btns := {}
 var _painting := false
 var _erase_drag := false
+var _saved := []       # 剛打開時的圖、名稱、難度：跟現在不一樣＝有還沒存的改動
+var _wiped: Array = [] # 剛清空前的圖：還沒再畫之前可以復原
+var _ask: Control
 
 
 func _ready() -> void:
@@ -35,6 +38,7 @@ func _ready() -> void:
 	_scene = load("res://scripts/ui/editor_scene.gd").new(self)
 	_scene.easel(self)
 	_name_edit.text = nm
+	_saved = _now()
 	_update()
 
 
@@ -60,9 +64,30 @@ func _set_difficulty(key: String) -> void:
 	_update()
 
 
+## 清空，再按一次就復原
 func _clear_canvas() -> void:
-	rows = ACustom.empty_canvas()
+	if not _wiped.is_empty():
+		rows = _wiped
+		_wiped = []
+	elif not _blank():
+		_wiped = rows
+		rows = ACustom.empty_canvas()
 	_update()
+
+
+func _blank() -> bool:
+	return rows == ACustom.empty_canvas()
+
+
+func _now() -> Array:
+	return [rows.duplicate(), _name_edit.text, difficulty]
+
+
+## 有沒有還沒存的改動。新作品的紙還是空的就不算，沒有東西會不見
+func _unsaved() -> bool:
+	if Session.edit_index < 0 and _blank():
+		return false
+	return _now() != _saved
 
 
 func _canvas_input(e: InputEvent) -> void:
@@ -92,6 +117,7 @@ func _paint(p: Vector2) -> void:
 	var r := String(rows[c.y])
 	if r[c.x] == ch:
 		return
+	_wiped = []
 	rows[c.y] = r.substr(0, c.x) + ch + r.substr(c.x + 1)
 	_update()
 
@@ -100,6 +126,7 @@ func _update() -> void:
 	for key: String in _diff_btns:
 		var on := key == difficulty
 		PixelUi.key(_diff_btns[key], Ui.ACCENT if on else Ui.PANEL, "plain" if on else "paper")  # 選中＝橘色，跟其他頁一樣
+	_scene.wipe_key(not _wiped.is_empty())
 	_scene.refresh(brush, ACustom.check(ACustom.crop(rows)))
 	_canvas.queue_redraw()
 
@@ -135,6 +162,29 @@ func _save_and_play() -> void:
 
 
 func _back() -> void:
+	if not _unsaved():
+		_leave()
+		return
+	if is_instance_valid(_ask):
+		return
+	_name_edit.release_focus()  # 收起手機鍵盤
+	load("res://scripts/ui/sign_board.gd").use("hang")
+	_ask = Ui.overlay(self, tr("還沒存檔"), tr("離開後，這次畫的會不見。"), Ui.DANGER, [
+		[tr("離開"), _leave, Ui.DANGER], [tr("繼續畫"), _stay, Ui.PANEL]])
+
+
+func _stay() -> void:
+	if is_instance_valid(_ask):
+		_ask.queue_free()
+	_ask = null
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # 手機返回鍵：先關視窗
+		_stay()
+
+
+func _leave() -> void:
 	Session.edit_index = -1
 	Session.open_select = "custom"
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
