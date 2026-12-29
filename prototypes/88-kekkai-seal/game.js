@@ -33,6 +33,7 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PAD = 24;
   const CELL = 64;
+  const VB_CROP = 3; // 木框外面那圈空白裁掉，盤面才放得最大
 
   // 古社修繕：只留「獎勵實力」的永久升級，不再賣「讓謎題變簡單」的東西
   const SHRINE_DEFS = [
@@ -1488,6 +1489,8 @@
     const willShowAppear = !isDrill() && lvl.id !== lastAppearId && !!(lvl.yokai && YOKAI_BY_ID[lvl.yokai.id]);
     appearCardActive = willShowAppear;
     renderBoard();
+    fitToolShelf();
+    requestAnimationFrame(fitToolShelf); // 下面的工具列這時才全部顯示出來
 
     if (willShowAppear) {
       lastAppearId = lvl.id;
@@ -1748,7 +1751,7 @@
     const { rows, cols } = lvl;
     const width = cols * CELL + PAD * 2;
     const height = rows * CELL + PAD * 2;
-    boardSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    boardSvg.setAttribute('viewBox', `${VB_CROP} ${VB_CROP} ${width - VB_CROP * 2} ${height - VB_CROP * 2}`);
     boardSvg.innerHTML = '';
     let freshStamps = 0;
     const freshClueCoords = [];
@@ -3005,6 +3008,19 @@
     return !!yokaiAt(lvl, r, c);
   }
 
+  /** 盤面優先：盤面放到最寬還有剩的高度，工具才擺成層板；不夠就只留文字 */
+  function fitToolShelf() {
+    const vb = boardSvg.viewBox.baseVal;
+    if (appShell.classList.contains('hidden') || !vb || !vb.width) return;
+    appShell.classList.add('tool-shelf');
+    const need = boardWrap.clientWidth * vb.height / vb.width;
+    appShell.classList.toggle('tool-shelf', boardWrap.clientHeight >= need - 1);
+  }
+  if (window.ResizeObserver) {
+    // 同樣的高度算出來一定一樣，所以改了工具列最多再算一次就停
+    new ResizeObserver(fitToolShelf).observe(boardWrap);
+  }
+
   function getCellFromPointer(e) {
     const target = document.elementFromPoint(e.clientX, e.clientY);
     if (target) {
@@ -3016,8 +3032,8 @@
     const rect = boardSvg.getBoundingClientRect();
     const vb = boardSvg.viewBox && boardSvg.viewBox.baseVal;
     if (!rect.width || !rect.height || !vb || !vb.width || !vb.height) return null;
-    const sx = ((e.clientX - rect.left) / rect.width) * vb.width;
-    const sy = ((e.clientY - rect.top) / rect.height) * vb.height;
+    const sx = vb.x + ((e.clientX - rect.left) / rect.width) * vb.width;
+    const sy = vb.y + ((e.clientY - rect.top) / rect.height) * vb.height;
     const c = Math.floor((sx - PAD) / CELL);
     const r = Math.floor((sy - PAD) / CELL);
     if (r < 0 || r >= activeLevel.rows || c < 0 || c >= activeLevel.cols) return null;

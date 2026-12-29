@@ -163,7 +163,30 @@ def case():
     for y in (500, 1012): p.fill(box(0, y+30, 1080, y+62), (14, 16, 34)); p.fill(box(0, y, 1080, y+36), (58, 66, 108)); p.fill(box(0, y, 1080, y+12), (84, 94, 144))
     p.fill(box(0, 0, 1080, 36), (58, 66, 108)); p.fill(box(0, 26, 1080, 36), (40, 46, 82)); p.fill(box(0, 0, 34, 1066), (74, 84, 132)); p.fill(box(1046, 0, 1080, 1066), (50, 58, 98)); p.save('case', 84)
 def thread(): p = Art(720, 30, None, 52, .8); p.line([(6, 17), (240, 13), (480, 17), (714, 13)], 8, (214, 58, 56), tap=.22); p.save('thread', 92)
-ALL = [wall, back, post, shelf, drawer, pin, window, frame, street, tag, edge, bubble, ears, tail_down, tail_side, rope, ic_book, ic_stamp, ic_lantern, bell, gramophone, furn_mokugyo, furn_kappa, furn_kotatsu, furn_teaser, wall_lt, plank_lt, plank_dk, frame_dk, shade, edge_pap, cast, cast_on, books, case, thread]
+# 關卡頁層板上的五樣工具（46px 顯示，細節要少；底邊畫平在 y=178 才坐得住層板）
+def tl_seal():   # 圈＝紅線軸
+    p = Art(184, 184, None, 61, 1); b = p.fill([(46, 40), (138, 40), (134, 158), (50, 158)], RED); p.fill(box(112, 30, 150, 170), dark(RED, .72), b)
+    for y in (60, 84, 108, 132): p.line([(44, y+5), (92, y+1), (140, y-6)], 5, (232, 108, 92), b)
+    for y, h in ((14, 28), (152, 26)): c = p.fill([(28, y), (156, y), (158, y+h), (26, y+h)], W1); p.fill(box(0, y+h*.58, 184, y+h+9), W2, c)
+    p.line([(136, 132), (158, 140), (166, 158), (176, 176)], 6, RED); p.save('tl_seal', 90)
+def tl_safe():   # 不圈＝白玉環，跟盤面上的圈同形
+    p = Art(184, 184, None, 62, 1); im = Image.new('L', (184*SS, 184*SS)); d = ImageDraw.Draw(im); d.ellipse([v*SS for v in (18, 22, 166, 170)], fill=255); d.ellipse([v*SS for v in (62, 66, 122, 126)], fill=0)
+    m = p.lay(im, (214, 232, 248)); p.blob([(174, 60), (178, 130), (140, 176), (70, 180), (24, 150), (70, 156), (120, 150), (150, 116)], (146, 178, 214), m); p.line(oval(92, 96, 58, 58, 195, 255), 8, (246, 252, 255), m, .3)
+    p.fill([(50, 160), (134, 160), (144, 178), (40, 178)], W2); p.save('tl_safe', 90)
+def tl_memo():   # 記號＝筆筒
+    p = Art(184, 184, None, 63, 1); p.line([(84, 100), (66, 44)], 12, (214, 168, 104)); p.fill([(56, 50), (76, 44), (68, 24), (54, 4), (52, 28)], INK); p.line([(58, 50), (76, 44)], 8, RED)
+    p.line([(106, 100), (128, 36)], 12, W1); p.fill([(118, 34), (140, 42), (146, 20), (142, 6), (126, 18)], CREAM); p.line([(120, 38), (138, 44)], 8, RED)
+    b = p.fill([(44, 82), (140, 82), (134, 178), (50, 178)], (72, 104, 160)); p.fill(box(110, 70, 150, 184), (50, 74, 124), b); p.line([(40, 104), (144, 104)], 7, CREAM, b); p.save('tl_memo', 90)
+def tl_item():   # 道具＝束口袋
+    p = Art(184, 184, None, 64, 1); G = (62, 146, 128); p.fill([(58, 58), (40, 14), (70, 26), (92, 10), (114, 26), (146, 14), (126, 58)], G); p.fill([(96, 58), (114, 26), (146, 14), (126, 58)], dark(G, .74))
+    b = p.blob([(62, 56), (122, 56), (156, 104), (160, 150), (140, 178), (92, 180), (44, 178), (24, 150), (28, 104)], G); p.blob([(130, 50), (172, 104), (170, 170), (120, 186), (134, 140), (128, 90)], dark(G, .74), b)
+    p.line([(56, 60), (92, 65), (128, 60)], 11, RED); p.line([(94, 64), (84, 88)], 6, RED); p.line([(96, 64), (110, 86)], 6, RED); p.fill(oval(86, 128, 21), CREAM, b); p.save('tl_item', 90)
+def tl_guide():   # 指路＝木路標
+    p = Art(184, 184, None, 65, 1); b = p.fill(box(80, 8, 106, 178), W2); p.fill(box(96, 0, 112, 184), W3, b)
+    for q, c in (([(24, 28), (136, 24), (170, 52), (138, 80), (26, 78)], (226, 178, 112)), ([(160, 92), (62, 96), (22, 118), (62, 142), (162, 138)], W1)):
+        m = p.fill(q, c); lo = max(y for _, y in q); p.fill(box(0, lo-13, 184, lo+9), dark(c, .76), m)
+    p.line([(50, 50), (112, 50)], 9, RED); p.line([(96, 38), (114, 50), (96, 62)], 9, RED); p.save('tl_guide', 90)
+ALL = [wall, back, post, shelf, drawer, pin, window, frame, street, tag, edge, bubble, ears, tail_down, tail_side, rope, ic_book, ic_stamp, ic_lantern, bell, gramophone, furn_mokugyo, furn_kappa, furn_kotatsu, furn_teaser, wall_lt, plank_lt, plank_dk, frame_dk, shade, edge_pap, cast, cast_on, books, case, thread, tl_seal, tl_safe, tl_memo, tl_item, tl_guide]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for f in ALL:
