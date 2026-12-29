@@ -220,3 +220,36 @@ html[data-lang="ja"] .app-shell .tut-msg, html[data-lang="en"] .app-shell .tut-m
 .app-shell .tutorial-coach::before { top: -41px; }
 html:is([data-lang="en"], [data-lang="ja"]) .app-shell .tutorial-coach { min-height: 138px; }
 @media (max-height: 700px), (max-width: 370px) { html:is([data-lang="en"], [data-lang="ja"]) .app-shell .tutorial-coach { min-height: 128px; } }
+
+/* one room everywhere: same wood wall behind every screen, flat colour, no glow, no gradient */
+
+/* 1 關卡：近黑色空底換成主頁那面深藍木牆，盤面像掛在牆上 */
+body:has(.app-shell:not(.hidden)) .altar-backdrop { background: #1a1f3a url(assets/home/wall.webp) 50% 0 / 440px auto; }
+body:has(.app-shell:not(.hidden)) .altar-backdrop > * { display: none; }
+
+/* 2 盤面的布改成一整塊平塗，不要中間亮四周暗 */
+.board-svg .washi-tone-e { stop-color: var(--paper-c) !important; }
+
+/* 3 墨丸頭像拿掉黑圈 */
+.app-shell .cat-dialogue-bar .cat-avatar { box-shadow: none; border: 0; background: none; border-radius: 0; }
+
+/* 4 圖鑑上半截跟下面同一面牆 */
+#levelsOverlay .zukan-card, #levelsOverlay .zukan-card > .modal-header, #levelsOverlay .zukan-progress, #levelsOverlay .zukan-claim, #levelsOverlay .zukan-tabs { background-color: transparent !important; }
+#levelsOverlay .zukan-card { background: #1a1f3a url(assets/home/wall.webp) 50% 0 / 440px auto !important; }
+
+/* 5 夜巡挑符、岔路：同一面牆，不用漸層夜空 */
+.nt-scene { background: #1a1f3a url(assets/home/wall.webp) 50% 0 / 440px auto; }
+
+/* 6 天明：漸層天空改成四條平塗色帶，太陽和燈籠不發光 */
+#dawnOverlay { background: linear-gradient(180deg, #232a52 0 14%, #4a3a5e 14% 27%, #8d5560 27% 38%, #c9785a 38%); }
+.dawn-sun { box-shadow: none; }
+.dawn-head h2 { text-shadow: none; }
+.dawn-hill { background: radial-gradient(60% 100% at 25% 100%, #231b2c 58%, transparent 58.6%), radial-gradient(70% 100% at 80% 100%, #231b2c 58%, transparent 58.6%); }
+.dawn-hill::after { height: 70vh; background: #231b2c; -webkit-mask-image: none; mask-image: none; }
+.yl.lit, .yl.big { box-shadow: none; }
+.home-moon { box-shadow: none; }
+
+/* 7 說明小字跟標題同一種手寫楷體（數字不變） */
+.shop-good-desc, .shop-item-desc, .shop-item-sub, .license-sub, .license-perks li, .look-info, .look-info *, .rules-card, .rules-card *, .fail-desc, .nt-scene button, .dawn-stats, .cb-id small, .cb-head, .story-arch-card * { font-family: var(--wenkai), var(--font-serif) !important; }
+.nt-cards .nt-fu-d { color: #2c1f12; font-size: 15px; }
+.app-shell .stage-shelf .act-btn.hint-btn { filter: none; box-shadow: none !important; }

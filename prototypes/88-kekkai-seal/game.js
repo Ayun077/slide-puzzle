@@ -6384,8 +6384,7 @@
     homeIdleTimer = setTimeout(() => {
       if (homeScreen.classList.contains('hidden') || document.querySelector('.overlay.open')) return;
       if (homeCaseCat && homeCaseCat.matches('.coach-call, .is-beckon, .is-rubbing, .is-petted, .is-gazing')) { resetHomeIdleTimer(); return; } // 正在提醒或被摸，不打瞌睡
-      isCatDozing = true;
-      if (homeCaseCat) homeCaseCat.classList.add('is-dozing');
+      isCatDozing = true; // 下一個動作就去躺下睡（pickNextAction），不要坐著閉眼
     }, 90000); // 一分半沒人理才打瞌睡
   }
 
@@ -6393,7 +6392,6 @@
     const wasDozing = isCatDozing;
     if (isCatDozing) {
       isCatDozing = false;
-      if (homeCaseCat) homeCaseCat.classList.remove('is-dozing');
       if (showLine) {
         const line = (getCatCircadian() === 'day' && Math.random() < 0.5)
           ? '「……白天太陽刺眼，吵醒本貓幹嘛。」'
@@ -9955,6 +9953,11 @@
         return;
       }
 
+      if (isCatDozing) {
+        goNap(now);
+        return;
+      }
+
       if ((FURN_FAST || (now >= nextFurnAt && Math.random() < (getCatCircadian() === 'day' ? 0.16 : 0.3))) && !homeCoachActive()) {
         if (scratchMokugyo() || enterKota() || restOnKappa()) return;
       }
@@ -10834,6 +10837,7 @@
         } else if (state === 'stretch' || state === 'sleep') {
           setPose(state);
           tilt = 0;
+          if (state === 'sleep' && isCatDozing && now >= stateEndAt) stateEndAt = now + 6000; // 還是沒人理，繼續睡
           if (now >= stateEndAt || homeCaseCat.classList.contains('coach-call') || (state === 'sleep' && napOnFurn && furnDrag.active)) {
             if (state === 'sleep') {
               state = 'wake';
