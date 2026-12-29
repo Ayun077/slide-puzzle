@@ -32,6 +32,7 @@ const price = api.brokerPrice();
 save.gems = price - 1; ok(!api.brokerBuy(goods[0]) && save.gems === price - 1, '錢不夠：買不到也不扣錢');
 save.gems = 1000; ok(!api.brokerBuy('nope') && save.gems === 1000, '不在皮箱裡的買不到');
 ok(api.brokerBuy(goods[1]) && save.gems === 1000 - price, `買一樣扣 ${price} 錠`);
+ok(api.brokerHeld().id === goods[1], '主頁看得到帶著什麼');
 ok(!api.brokerBuy(goods[0]) && save.gems === 1000 - price && !api.brokerOpen(), '同一天不能再買');
 ok(!/好貨|看貨/.test([0, 1, 2].map(i => api.patronHubLine('broker', i)).join()), '賣完就不再說有貨');
 
@@ -41,6 +42,7 @@ api.startStage(0, 'endless'); ok(api.brokerBox().held, '無盡不會用掉');
 api.startStage(0, 'weekly'); ok(api.brokerBox().held && true, '名台不會用掉');
 ok(start(12).relicLevels[goods[1]] === 1 && !api.brokerBox().held, '打沒過的關：帶上，一級');
 ok(!start(12).relicLevels[goods[1]], '只帶一次');
+ok(!api.brokerHeld(), '用掉後主頁就收起來');
 save.brokerBox.d = '2000-01-01'; ok(api.brokerOpen(), '隔天又有貨');
 save.brokerBox = { d: '2000-01-01', k: goods[0], held: true }; ok(!api.brokerOpen(), '上次買的還沒用：先不賣');
 save.clearedStages = [...Array(30).keys()]; ok(start(5).relicLevels[goods[0]] === 1, '全部過了：任何一關都帶得上');
