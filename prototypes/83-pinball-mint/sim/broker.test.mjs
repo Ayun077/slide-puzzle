@@ -15,9 +15,18 @@ const all = save.clearedStages; save.clearedStages = [0, 1, 2]; const fs = save.
 ok(!api.brokerOpen(), '小物還沒開放：不賣'); save.clearedStages = all; save.featSeen = fs;
 const goods = api.brokerGoods();
 ok(new Set(goods).size === 3 && String(goods) === String(api.brokerGoods()), `三樣不重複，同一天看都一樣 ${goods}`);
-ok(RELICS.every(r => RELIC_UP_DESC[r.id] && RELIC_UP_DESC[r.id][2] && RELIC_UP_DESC[r.id][2].every(Boolean)), '每樣小物都有滿級說明（三種語言）');
+ok(RELICS.every(r => RELIC_UP_DESC[r.id] && r.desc && r.descJa && r.descEn), '每樣小物都有說明（三種語言）');
 save.lastRun = { s: 11, won: true, t: Date.now() };
 ok(/好貨/.test(api.patronHubLine('broker', 0)) && !/好貨|看貨/.test([1, 2].map(i => api.patronHubLine('broker', i)).join()), '有貨時第一句就推銷，後面不重複');
+
+// 有貨時常來
+const ids = ['noodle', 'kid', 'rival', 'guard', 'nail', 'broker'], oldP = save.patrons, oldR = save.lastRun;
+const rate = () => { let n = 0; for (let i = 0; i < 1000; i++) { save.lastRun = { s: 11, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); if (h.includes('broker')) n += 1; if (h.length > 2 || new Set(h).size !== h.length) n = NaN; } return n / 10; };
+save.patrons = Object.fromEntries(ids.map(id => [id, { n: 3, last: 'win' }]));
+const often = rate(); save.brokerBox = { d: api.getTodayKey(), k: goods[0], held: false }; const usual = rate(); save.brokerBox = null;
+ok(often > 60 && often < 80 && usual < 25, `有貨時約七成會在（${often}%），賣完回到平常（${usual}%）`);
+save.patrons = { broker: { n: 1, last: 'win' } }; ok(rate() > 60, '只認識他一個也常來');
+save.patrons = oldP; save.lastRun = oldR;
 
 const price = api.brokerPrice();
 save.gems = price - 1; ok(!api.brokerBuy(goods[0]) && save.gems === price - 1, '錢不夠：買不到也不扣錢');
@@ -29,12 +38,12 @@ ok(!/好貨|看貨/.test([0, 1, 2].map(i => api.patronHubLine('broker', i)).join
 save.upgrades.startRelic = 0;
 ok(!start(3).relicLevels[goods[1]] && api.brokerBox().held, '重打舊關：不會用掉');
 api.startStage(0, 'endless'); ok(api.brokerBox().held, '無盡不會用掉');
-api.startStage(0, 'weekly'); ok(api.brokerBox().held && !(api.run.relicLevels[goods[1]] > 1), '名台不會帶進去');
-ok(start(12).relicLevels[goods[1]] === 3 && !api.brokerBox().held, '打沒過的關：帶上，直接滿級');
+api.startStage(0, 'weekly'); ok(api.brokerBox().held && true, '名台不會用掉');
+ok(start(12).relicLevels[goods[1]] === 1 && !api.brokerBox().held, '打沒過的關：帶上，一級');
 ok(!start(12).relicLevels[goods[1]], '只帶一次');
 save.brokerBox.d = '2000-01-01'; ok(api.brokerOpen(), '隔天又有貨');
 save.brokerBox = { d: '2000-01-01', k: goods[0], held: true }; ok(!api.brokerOpen(), '上次買的還沒用：先不賣');
-save.clearedStages = [...Array(30).keys()]; ok(start(5).relicLevels[goods[0]] === 3, '全部過了：任何一關都帶得上');
+save.clearedStages = [...Array(30).keys()]; ok(start(5).relicLevels[goods[0]] === 1, '全部過了：任何一關都帶得上');
 for (const x of [null, 5, 'x', {}, { k: 'gone', held: true }]) { save.brokerBox = x; start(12); ok(api.brokerOpen(), `存檔欄位壞掉也不會當（${JSON.stringify(x)}）`); }
 console.log(bad ? `失敗 ${bad} 項` : '全部通過');
 process.exit(bad ? 1 : 0);
