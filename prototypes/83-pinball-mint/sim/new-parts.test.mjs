@@ -38,7 +38,7 @@ ok(seen.has(160) && seen.has(125) && seen.has(70), `御神籤：大吉 160／吉
 run.saisenPot = 0;
 ball.val = 100;
 drop('saisen', 1);
-ok(run.saisenPot === 50, `賽錢箱：$100 的珠子撞一次存一半（${run.saisenPot}）`);
+ok(run.saisenPot === 40, `賽錢箱：$100 的珠子撞一次存四成（${run.saisenPot}）`);
 ok(ball.val === 100, '賽錢箱：不改幣值');
 
 ball.val = 100; ball.dohyoLv = 0;

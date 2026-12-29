@@ -1,4 +1,4 @@
-// 2026-12-15 平衡：分身加值六成、太鼓同珠只倍乘一次、拍台要付代價
+// 2026-12-15 平衡：分身加值六成、太鼓同珠只倍乘一次
 // 用法：node sim/balance-1215.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -33,13 +33,5 @@ ball.thin = false; ball.val = 100; ball.pegHits = {};
 ok(hit('mult', 3) === 45, '★3 太鼓第一下（單機）：x1.45');
 ok(hit('mult', 3) === 0, '同一面太鼓第二下：只彈飛，不再倍乘');
 
-ball.val = 1000; run.nudgesLeft = 3; ball.inPlay = true;
-const tap = dir => { run.nudgeCd = 0; api.nudgeCabinet(dir); return ball.val; };
-const mid = (22 + 536) / 2;
-Object.assign(ball, { x: 120, y: 300, vx: 0, vy: 50, nudged: false });
-ok(tap(-1) === 1000 && run.nudgesLeft === 2, '拍台不扣幣值，只用掉一次');
-ok(ball.nudged && ball.vx > 0 && ball.x < mid, '拍哪一側都一樣：珠子往正中央偏');
-tap(1); tap(1); tap(1);
-ok(ball.val === 1000 && run.nudgesLeft === 0, '次數用完就不能拍，沒有故障');
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);

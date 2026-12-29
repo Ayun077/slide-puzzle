@@ -53,18 +53,17 @@ const f = load({ upgrades: { lossRefund: 3 } });
 ok(f.stageEntryFee(f.STAGES[29]) === 1500, '門票是原價');
 f.startStage(29, 'campaign'); const g0 = f.save.gems; f.run.wave = 3; f.finishRun(false);
 ok(f.save.gems === g0 + 1200 && f.run.lastReward + f.run.adBonus === 1500, '看廣告最多退到原價，不會倒賺');
-// 拍中大當：剛拍過進正中央才加倍率，過了時限不算；對戰、名台不套用
-const center = (lv, nudgeT, mode = 'campaign') => {
+// 中央連莊：同一波第 2 顆起進正中央才加倍率；名台不套用
+const center = (lv, before, mode = 'campaign') => {
   const x = load({ upgrades: { nudgeCap: lv } }); x.startStage(10, mode);
   const run = x.run; run.lesson = null; run.mutator = null; run.tulipOpen = 0; run.relicLevels = {}; run.dropsLeft = 5; x.launchFromPlunger(0.6);
-  const ball = run.balls[0]; run.balls.length = 1;
-  Object.assign(ball, { inPlay: true, x: 278, y: 900, vx: 0, vy: 60, val: 100, nudgeT });
+  const ball = run.balls[0]; run.balls.length = 1; run.centerN = before;
+  Object.assign(ball, { inPlay: true, x: 278, y: 900, vx: 0, vy: 60, val: 100 });
   const c0 = run.cash; x.stepPhysics(1 / 60); return run.cash - c0;
 };
 const gain = [0, 1, 2, 3].map(lv => center(lv, 1) - center(lv, 0));
-ok(gain[0] === 0 && gain[1] > 0 && gain[2] > gain[1] && gain[3] > gain[2], `拍中大當：幣值 100 多賺 ${gain}`);
-const nd = load({ upgrades: { nudgeCap: 3 } }); nd.startStage(10, 'campaign');
-ok(nd.run.nudgesLeft === 5, '每波拍台次數保留（2＋3）');
+ok(gain[0] === 0 && gain[1] > 0 && gain[2] > gain[1] && gain[3] > gain[2], `中央連莊：幣值 100 第二顆多賺 ${gain}`);
+ok(center(3, 1, 'weekly') === center(3, 0, 'weekly'), '名台不套用中央連莊');
 
 // 雙倍金札
 const gold = (lv, mode = 'campaign') => { const x = load({ upgrades: { draftSlots: lv } }); x.startStage(10, mode); return Array.from({ length: 200 }, () => x.buildDraftPicks()); };
