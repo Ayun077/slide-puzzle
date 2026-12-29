@@ -104,7 +104,7 @@ ok(f0.failTips().every(t => t.id !== 'link' && t.id !== 'gear'), '沒開放的�
 // ---- 每日番付 ----
 const d4 = load(4), d5 = load(5), d12 = load(12);
 ok(!d4.challengeOpen() && d5.challengeOpen() && !d5.featureOn('challenge') && d12.featureOn('challenge'), '過第 5 關開每日番付，第 12 關才開名台與無盡');
-ok(d5.getDailyConfig().stage.id < 5 && d5.getDailyConfig().bills[3] < load(30).getDailyConfig().bills[3], '前面的玩家只抽打過的台、帳單較低');
+ok(d5.getDailyConfig().stage.id < 5 && d5.getDailyConfig().bills[0] < load(30).getDailyConfig().bills[0], '前面的玩家只抽打過的台、帳單較低');
 const dc = d5.getDailyConfig().stage.id; d5.save.clearedStages = [...Array(30).keys()];
 ok(d5.getDailyConfig().stage.id === dc, '同一天不會因為過關換台');
 

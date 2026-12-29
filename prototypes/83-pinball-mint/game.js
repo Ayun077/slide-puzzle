@@ -7621,12 +7621,14 @@
   }
 
   // 每日番付的帳單：照過了幾關（養成）內插，再乘那張台好不好賺。用 sim/daily-fit.bench.mjs 量，改盤面或零件強度要重量
-  const DAILY_BILLS = [[5, [950, 3200, 7400, 15000]], [9, [1700, 5100, 10800, 21000]], [12, [1750, 7800, 25000, 66000]], [16, [2250, 11600, 40000, 100000]], [22, [3000, 15500, 52000, 133000]], [30, [5900, 31000, 106000, 262000]]];
-  const DAILY_FIT = [0.8, 0.67, 0.88, 0.84, 0.43, 1.09, 1.14, 0.87, 0.86, 0.99, 0.66, 0.86, 0.97, 0.77, 0.71, 1.5, 0.99, 1.22, 0.95, 1.81, 1.25, 1.43, 0.91, 1.59, 0.89, 0.82, 0.97, 1.18, 1.88, 1.65];
+  // 只打一波，會擺跟亂擺的機器人只差約 1.2 倍（多波才會滾大），所以帳單是亂打中位的 1.8 倍，不是名台那種 4～7 倍
+  const DAILY_BILLS = [[5, 14500], [9, 15000], [12, 16000], [16, 17500], [22, 20500], [30, 53000]];
+  const DAILY_FIT = [0.93, 0.84, 0.74, 0.7, 0.58, 0.96, 0.99, 0.85, 1.09, 1.15, 0.65, 0.99, 1.13, 0.86, 1.0, 1.47, 1.05, 1.46, 0.77, 1.5, 1.03, 1.02, 0.88, 1.47, 0.83, 0.83, 1.04, 1.0, 1.88, 1.42];
+  const DAY_DRAFTS = 3, DAY_BALLS = 10; // 一波定勝負：開局先挑幾次補給、這一波幾顆珠
   function dailyBills(n, stageId) {
     const T = DAILY_BILLS, x = Math.max(T[0][0], Math.min(T[T.length - 1][0], n)), i = Math.max(1, T.findIndex(r => r[0] >= x));
-    const [n0, a] = T[i - 1], [n1, b] = T[i], t = (x - n0) / (n1 - n0);
-    return a.map((v, w) => { const y = v * Math.pow(b[w] / v, t) * (DAILY_FIT[stageId] || 1), u = Math.pow(10, Math.max(1, Math.floor(Math.log10(y)) - 1)) / 2; return Math.round(y / u) * u; });
+    const [n0, a] = T[i - 1], [n1, b] = T[i];
+    return [Math.round(a * Math.pow(b / a, (x - n0) / (n1 - n0)) * (DAILY_FIT[stageId] || 1) / 500) * 500];
   }
   function getDailyConfig() {
     const today = getTodayKey();
@@ -7637,7 +7639,7 @@
     const stageIdx = Math.floor(rng() * (easy ? Math.max(5, save.dailyLv.n) : STAGES.length));
     const marbleIdx = Math.floor(rng() * MARBLES.length);
     // 番付全員同一組緣起物：要解鎖的不放進來，免得有人沒解鎖卻先拿到
-    const relicPool = [...RELICS].sort(() => rng() - 0.5).filter(r => !r.unlockWave);
+    const relicPool = [...RELICS].sort(() => rng() - 0.5).filter(r => !r.unlockWave && r.id !== 'koban_pouch'); // 千兩錢袋過波才給錢，只打一波沒有用
     return {
       today,
       stage: STAGES[stageIdx],
@@ -9235,12 +9237,12 @@
   // 入口牌圖示：跟主頁、頁籤同一套單色剪影（同機雙人＝兩支拉桿、排位＝頒獎台）；沒有剪影的才用彩色小圖
   const TILE_SIL = { local: 'versus', ladder: 'rank' };
   const TILE_PAPER = ['daily', 'endless', 'train']; // 圖示底是深色的那幾塊，剪影改紙色
-  function drawTileIcon(cv, id) {
+  function drawTileIcon(cv, id, ink = TILE_PAPER.includes(id) ? '#eae3d0' : INK) {
     const sil = TILE_SIL[id] || id;
     if (typeof sil !== 'string' || !UI_ICONS[sil]) { drawModeIcon(cv, id); return; }
     const c = cv.getContext('2d'), w = cv.width, pad = w * 0.1;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, w);
-    c.drawImage(uiIconCanvas(sil, TILE_PAPER.includes(id) ? '#eae3d0' : INK), pad, pad, w - pad * 2, w - pad * 2);
+    c.drawImage(uiIconCanvas(sil, ink), pad, pad, w - pad * 2, w - pad * 2);
   }
   const escHtml = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   // tile: { icon, title, tag, badge, jade, dim, sheet() → { info, rules, buttons: [{ label, sub, cls, disabled, onClick }] } }
@@ -9420,7 +9422,7 @@
         ${d.rules ? `<details class="ms-rules"><summary>${L('規則', 'ルール', 'Rules')}</summary>${tipsHtml(d.rules)}</details>` : ''}
       </div>${d.tags ? '<div class="ms-tags"></div>' : ''}`;
     const hc = body.querySelector('.ms-top canvas');
-    if (hc) { if (t.draw) t.draw(hc); else drawTileIcon(hc, t.icon); } // t.draw：自己畫圖示（儲值回饋用）
+    if (hc) { if (t.draw) t.draw(hc); else drawTileIcon(hc, t.icon, INK); } // t.draw：自己畫圖示（儲值回饋用）
     body.querySelectorAll('[data-kit]').forEach(drawKitIcon);
     body.querySelectorAll('[data-relic]').forEach(cv => drawRelicIcon(cv.getContext('2d'), cv.dataset.relic, 72, 72, 56));
     body.querySelectorAll('[data-good]').forEach(cv => d.goods[cv.dataset.good].draw(cv));
@@ -9547,7 +9549,7 @@
         },
         {
           icon: 'daily', wide: !featureOn('challenge'), title: L('每日番付', '本日の番付', 'Daily'),
-          tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('每天換一張台', '毎日一盤', 'New board daily'),
+          tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('一波定勝負', '一波勝負', 'One wave'),
           badge: dailyDone ? L('濟', '済', 'OK') : '+140', jade: dailyDone,
           sheet: () => ({
             badge: '', lead: dailyDone ? L('今天打通了', '本日クリア済み', 'Cleared today') : L('第一次打通 +140 金錠', '初クリアで金塊 +140', 'First clear: +140 ingots'),
@@ -9557,7 +9559,7 @@
               [L('最高', '最高', 'Best'), `$${dailyBest.toLocaleString()}`]
             ],
             relics: dc.relics,
-            rules: L('每天換盤面、彈珠和小物\n第一次過關 +140 金錠\n可以重打刷最高分', '毎日、盤面・玉・縁起物が変わる\n初回クリアで金塊 +140\n何度でも最高点に挑戦可', 'New board, marble and relics daily\nFirst clear: +140 ingots\nReplay for a high score'),
+            rules: L('先挑 3 次補給，再用一波付清帳單\n每天換盤面、彈珠和小物\n第一次過關 +140 金錠，可以重打', '補給を3回選び、一波で請求を払う\n毎日、盤面・玉・縁起物が変わる\n初回クリアで金塊 +140、再挑戦可', 'Pick 3 supplies, then pay the bill in one wave\nNew board, marble and relics daily\nFirst clear: +140 ingots. Replay anytime'),
             buttons: [{ label: dailyDone ? L('再打一次', '再挑戦', 'Play Again') : L('開始挑戰', '挑戦する', 'Play Daily'), onClick: () => enterStage(dc.stage.id, 'daily') }]
           })
         },
@@ -12254,7 +12256,7 @@
 
     const pickedMutator = week ? week.rule : (forceCoach || !save.tutorialDone || mode === 'versus' || (mode === 'campaign' && (stage.ch || 0) === 0) || !featureOn('twists'))
       ? null
-      : RUN_MUTATORS[Math.floor(Math.random() * RUN_MUTATORS.length)];
+      : (l => l[Math.floor(Math.random() * l.length)])(mode === 'daily' ? RUN_MUTATORS.filter(m => m.id !== 'penny_pincher') : RUN_MUTATORS); // 每日開局沒錢重抽
     const craftSetBonus = !week && hasArtifactSet('craft') ? 1 : 0;
     if (week && week.rule.parts) weekGiveParts(inv, week.rule.parts);
     const mutPullBonus = (pickedMutator && pickedMutator.id === 'craftsman_day') ? 1 : 0;
@@ -12286,7 +12288,7 @@
       extraLuckyNextWave: 0,
       wave: 0,
       week,
-      dropsLeft: 5 + (ups.extraDrops || 0) + ((week && week.rule.drops) || 0) + (mode === 'campaign' && !forceCoach && mainCharmsOwned().includes('pouch') ? MAIN_CHARMS.pouch.val : 0), // 添玉囊（主線御守）
+      dropsLeft: (mode === 'daily' ? DAY_BALLS : 5) + (ups.extraDrops || 0) + ((week && week.rule.drops) || 0) + (mode === 'campaign' && !forceCoach && mainCharmsOwned().includes('pouch') ? MAIN_CHARMS.pouch.val : 0), // 添玉囊（主線御守）
       ballsThisWave: 0,
       cash: 0,
       basicBonus: 0,
@@ -12381,8 +12383,13 @@
     hideBoardRuleBanner();
     if (run.coachStep) return;
     if (mode === 'train') return; // 不跳帳單紙：上面寫的「第幾波、剩幾顆」不適用
+    if (mode === 'daily') { run.openDrafts = DAY_DRAFTS; openWaveDraft(); return; } // 挑完補給才進盤面介紹
     runKeep();
-    const ch = stage.ch || 0;
+    stageIntro();
+  }
+  // 進場介紹：這一區的機關、首領、變異，看過就只蓋帳單大印
+  function stageIntro() {
+    const { mode, stage } = run, ch = stage.ch || 0;
     const seenRule = save.ruleSeen && typeof save.ruleSeen === 'object' ? save.ruleSeen : (save.ruleSeen = {});
     const bossIntro = mode === 'campaign' && stage.id % 3 === 2;
     const key = bossIntro ? `b${ch}` : mode === 'versus' ? `v${ch}` : `r${ch}`;
@@ -12746,8 +12753,8 @@
     if (!regionArrivalStamp || !run || run.vs || run.mode === 'endless') return;
     setTimeout(() => {
       if (!run || run.vs || (arrivalStampTimer && !regionArrivalStamp.classList.contains('hidden'))) return;
-      const total = run.week ? WEEK_WAVES : run.mode === 'daily' ? 4 : run.stage.bills.length;
-      if (arrivalRegionBadge) arrivalRegionBadge.textContent = L(`第 ${run.wave + 1} / ${total} 波`, `第 ${run.wave + 1} / ${total} 波`, `WAVE ${run.wave + 1} / ${total}`);
+      const total = run.week ? WEEK_WAVES : run.mode === 'daily' ? run.dayBills.length : run.stage.bills.length;
+      if (arrivalRegionBadge) arrivalRegionBadge.textContent = total === 1 ? L('一波定勝負', '一波勝負', 'ONE WAVE') : L(`第 ${run.wave + 1} / ${total} 波`, `第 ${run.wave + 1} / ${total} 波`, `WAVE ${run.wave + 1} / ${total}`);
       if (arrivalRegionTitle) arrivalRegionTitle.textContent = L(`帳單 $${currentWaveBill().toLocaleString()}`, `請求 $${currentWaveBill().toLocaleString()}`, `BILL $${currentWaveBill().toLocaleString()}`);
       if (arrivalRegionSub) arrivalRegionSub.textContent = L(`珠 ${run.dropsLeft} 顆・達標後照樣賺`, `玉 ${run.dropsLeft} 個・達成後も稼げる`, `${run.dropsLeft} balls · keep earning past it`);
       setRegionTone(regionArrivalStamp, run.mode === 'campaign' ? run.stage.ch : -1);
@@ -13858,13 +13865,13 @@
       gameView.style.setProperty('--wood-beam', `url(${woodTexture('beam')})`);
     }
     const stName = stageTitle(run.stage).split(' · ').pop().replace(/^[IVXL]+\. /, ''); // 木招牌只寫店名，關號在關卡票上看得到
-    const totalWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
+    const totalWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? run.dayBills.length : run.stage.bills.length);
     const modeTag = run.mode === 'endless' ? L('無盡', '無尽', 'Endless') : run.mode === 'daily' ? L('每日', '本日', 'Daily') : run.week ? L('名台', '名台', 'Weekly') : '';
     if (run.train) putText(stageShortTitle, L('末班車', '終電', 'Last Train'));
     else putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : run.dark ? ` · ${L('關燈', '消灯', 'Dark')}` : ''));
     gameView.classList.toggle('train-mode', !!run.train);
     gameView.classList.toggle('boss-fight', run.mode === 'campaign' && (!!run.stage.boss || run.stage.id === 29)); // 首領關：墨底深紅
-    putText(waveVal, run.train ? '' : `${run.wave + 1}/${totalWaves}`);
+    putText(waveVal, run.train || totalWaves === 1 ? '' : `${run.wave + 1}/${totalWaves}`);
     waveVal.title = L(`第 ${run.wave + 1} 波`, `第 ${run.wave + 1} 波`, `Wave ${run.wave + 1}`);
 
     const boss = currentBoss();
@@ -14540,6 +14547,10 @@
     ];
 
     const count = (hasRelic('golden_ticket') || (upNow().draftSlots || 0) >= 1) ? 4 : 3;
+    if (run && run.mode === 'daily') { // 只打一波、盤面還是空的：黃金雨等於直接付兩成帳單，超頻沒東西可升，千兩錢袋過波才給錢
+      wildcards.splice(0, 2);
+      [unownedRelics, upgradeRelics].forEach(l => l.splice(0, l.length, ...l.filter(x => x.relic.id !== 'koban_pouch')));
+    }
     if (!featureOn('relics')) { unownedRelics.length = 0; upgradeRelics.length = 0; }
     const picks = [];
     if (soloExtras() && !basicOnly) picks.push(...sectCards(partPool, [...upgradeRelics, ...unownedRelics]));
@@ -14640,6 +14651,7 @@
     if (pk.kind === 'wild_golden_rain') return [`+$${Math.max(40, Math.round(currentWaveBill() * 0.22)) * (pk.gold ? 2 : 1)}`, L('馬上入袋', '即受取', 'right now')];
     const g = pk.gold && DRAFT_FACE_GOLD[pk.kind];
     if (g) return [L(...g[0]), L(...g[1])];
+    if (run && run.mode === 'daily' && pk.kind === 'passive_balls') return [pk.gold ? '+4' : '+2', L('這一波多幾顆珠', 'この波の玉', 'balls this wave')];
     if (run && run.week && pk.key === 'saisen') return ['+$40', L('先存著，進中央全領', '貯めて中央で受取', 'banked, center pays')]; // 名台沒有三派規則
     if (run && run.week && pk.key === 'mult') return ['×1.45', L('彈飛珠子', '玉を弾く', 'bounces balls')];
     const more = pk.kind === 'part' && pk.sect ? sectNext(pk) : null;
@@ -14768,7 +14780,8 @@
         applyDraftPick(pk);
         pk.taken = true;
         paintDraftRecipe(); // 當場看到缺的那格亮起來
-        if (!more) { run.inDraft = false; run.offer = null; }
+        const again = !more && run.openDrafts > 1; // 每日開局連挑好幾批
+        if (!more) { run.openDrafts = again ? run.openDrafts - 1 : 0; run.inDraft = again; run.offer = null; }
         runKeep();
         sfxChinJara();
         if (more) {
@@ -14783,11 +14796,13 @@
         const picked = run;
         setTimeout(() => { // 蓋章演完才收
           if (run !== picked) return;
+          if (again) { renderPartDrawer(); updatePlayHUD(); openWaveDraft(); return; }
           draftModal.classList.add('hidden');
           renderPartDrawer();
           updatePlayHUD();
           const go = () => {
-            cgGameplayStart(); showBillStamp(250);
+            cgGameplayStart();
+            if (picked.mode === 'daily') stageIntro(); else showBillStamp(250);
             // 超頻升到 ★3 的也要能選甲乙，兩個以上就一個接一個問
             const grown = overclockFrom && playOn('branch') ? picked.pegs.filter(p => p.level === 3 && !p.branch && BRANCHES[p.type]) : [];
             const ask = () => { const p = grown.shift(); if (p && run === picked) openBranchPick(p, ask); };
@@ -14804,6 +14819,7 @@
     const cashEl = document.getElementById('draftCash');
     if (cashEl) cashEl.innerHTML = `${uiIcon('cash')}${Math.floor(run.cash)}`;
     draftRerollBtn.disabled = run.cash < cost;
+    draftRerollBtn.classList.toggle('hidden', !!run.openDrafts && run.cash < cost); // 開局還沒賺錢，不放按不動的鈕
     paintDraftRecipe();
     paintCloseEarly();
     runKeep();
@@ -14826,8 +14842,9 @@
   // 補給的標題與提示：能拿兩張時多一塊牌子，縮小看盤面時也看得到
   function paintDraftHead() {
     const two = run.draftPicksMax > 1, left = run.draftPicks, boss = currentBoss(), h = draftModal.querySelector('h2');
-    if (h) h.textContent = two ? L('過波！挑兩張', '突破！2枚選ぶ', 'Cleared! Pick two') : L('過波！挑一張', '突破！1枚選ぶ', 'Cleared! Pick one');
-    draftDesc.innerHTML = (two ? `<b class="draft-left">${left > 1 ? L('拿 2 張', '2枚', 'Take 2') : L('再拿 1 張', 'あと1枚', '1 more')}</b>` : '')
+    if (h) h.textContent = run.openDrafts ? L('開局補給', '開幕補給', 'Opening supply') : two ? L('過波！挑兩張', '突破！2枚選ぶ', 'Cleared! Pick two') : L('過波！挑一張', '突破！1枚選ぶ', 'Cleared! Pick one');
+    const no = `${DAY_DRAFTS + 1 - run.openDrafts}/${DAY_DRAFTS}`;
+    draftDesc.innerHTML = (run.openDrafts ? `<b class="draft-left">${L(`補給 ${no}`, `補給 ${no}`, `Pick ${no}`)}</b>` : '') + (two ? `<b class="draft-left">${left > 1 ? L('拿 2 張', '2枚', 'Take 2') : L('再拿 1 張', 'あと1枚', '1 more')}</b>` : '')
       + (boss && BOSS_INFO[boss] ? `${uiIcon('boss')}<span>${T(BOSS_INFO[boss], 'desc')}</span>` : '');
     draftDesc.classList.toggle('hidden', !draftDesc.innerHTML);
   }
@@ -14979,7 +14996,7 @@
     }
     let reward = 0;
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
-    const nearMiss = !won && !run.week && (run.mode === 'campaign' || run.mode === 'daily') && run.wave + 1 >= (run.mode === 'daily' ? 4 : run.stage.bills.length) && currentWaveBill() - run.cash < currentWaveBill() * 0.01;
+    const nearMiss = !won && !run.week && (run.mode === 'campaign' || run.mode === 'daily') && run.wave + 1 >= (run.mode === 'daily' ? run.dayBills.length : run.stage.bills.length) && currentWaveBill() - run.cash < currentWaveBill() * 0.01;
     let firstClear = false, debt = null, guest = null;
     let dailyFirst = false;
     let conquerInfo = null;
@@ -15014,7 +15031,7 @@
         save.stats.dailies = (save.stats.dailies || 0) + 1;
         reward = 140;
       } else {
-        reward = won ? 65 : Math.max(12, run.wave * 8);
+        reward = won ? 20 : 12; // 只有一波、可以免費重打，不能比重打主線好賺
       }
     } else {
       const alreadyCleared = save.clearedStages.includes(run.stage.id);
@@ -19520,7 +19537,7 @@
 
     // Overkill bonus carryover for clearing well above the bill
     const surplus = run.cash - waveBill;
-    if (surplus > 0 && !run.week && run.wave + 1 < (run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length))) {
+    if (surplus > 0 && !run.week && run.wave + 1 < (run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? run.dayBills.length : run.stage.bills.length))) {
       const overkillBonus = Math.min(Math.round(waveBill * 0.35), Math.round(surplus * 0.15));
       if (overkillBonus >= 10) {
         earn(L('超額紅利','超過ボーナス','OVERKILL'), overkillBonus, '#d48d1d');
@@ -19544,7 +19561,7 @@
       earn(L('特等券','特等券','VIP'), gtCash, '#a82b24');
     }
 
-    const maxWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
+    const maxWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? run.dayBills.length : run.stage.bills.length);
     const advance = () => {
       save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
       save.stats.waves = (save.stats.waves || 0) + 1;
@@ -25158,7 +25175,7 @@
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
-      getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, finishRun, checkWaveAdvance, PASS,
+      getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
     };
     return;

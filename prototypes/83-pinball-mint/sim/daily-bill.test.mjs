@@ -1,14 +1,26 @@
-// 每日番付帳單：照進度變難、照盤面加減、當天定下來不變；末波要比亂打的機器人賺的多（以前 8,800，誰都過）
+// 每日番付：開局挑 3 次補給、一波定勝負；帳單照進度變難、當天定下來不變；重打賺得比主線少
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const R = new URL('../', import.meta.url), G = readFileSync(new URL('game.js', R), 'utf8'), H = readFileSync(new URL('index.html', R), 'utf8');
-const load = n => loadShowaHeadless(G, H, { save: { tutorialDone: true, playerName: 't', gems: 9e6, storySeen: { prologue: 1 }, clearedStages: [...Array(n).keys()] } });
+const load = n => loadShowaHeadless(G, H, { save: { tutorialDone: true, playerName: 't', gems: 1000, storySeen: { prologue: 1 }, clearedStages: [...Array(n).keys()] } });
 let bad = 0; const ok = (c, t) => { console.log(`${c ? 'OK ' : 'NG '} ${t}`); if (!c) bad++; };
 const a = load(16);
-let up = true, wave = true;
-for (let s = 0; s < 30; s++) for (let n = 0; n <= 30; n++) { const b = a.dailyBills(n, s); if (b.length !== 4 || b.some(v => !(v > 0) || v % 5)) wave = false; if (b.some((v, w) => w && v <= b[w - 1])) wave = false; if (n && b.some((v, w) => v < a.dailyBills(n - 1, s)[w])) up = false; }
-ok(wave, '每一關四波都是正整數、一波比一波多'); ok(up, '過越多關帳單越高，不會倒退');
-ok(a.dailyBills(30, 2)[3] > 200000 && a.dailyBills(5, 2)[3] < 20000, '全破的人末波二十萬以上，新手不到兩萬');
+let one = true, up = true;
+for (let s = 0; s < 30; s++) for (let n = 0; n <= 30; n++) { const b = a.dailyBills(n, s); if (b.length !== 1 || !(b[0] > 0) || b[0] % 500) one = false; if (n && b[0] < a.dailyBills(n - 1, s)[0]) up = false; }
+ok(one, '每一關都只有一張帳單'); ok(up, '過越多關帳單越高，不會倒退');
 const dc = a.getDailyConfig(), was = dc.bills.join(); a.save.clearedStages.push(16, 17, 18); ok(a.getDailyConfig().bills.join() === was, '當天過了新的關也不會換帳單');
-a.startStage(dc.stage.id, 'daily'); ok(a.run.dayBills.join() === was, '開打用的就是今天的帳單');
+a.startStage(dc.stage.id, 'daily');
+ok(a.run.dayBills.join() === was && a.currentWaveBill() === Math.round(dc.bills[0] * (a.run.mutator && a.run.mutator.id === 'heavy_tax' ? 1.12 : 1)), '開打用的就是今天的帳單');
+ok(a.run.inDraft && a.run.openDrafts === a.DAY_DRAFTS && a.run.dropsLeft >= a.DAY_BALLS, '開局先挑補給，珠子十顆起');
+a.resumeRun(); ok(a.run.inDraft && a.run.openDrafts === a.DAY_DRAFTS, '挑到一半關掉，回來接著挑，次數不變');
+let junk = 0, pinch = 0;
+for (let i = 0; i < 300; i++) junk += a.buildDraftPicks().filter(p => ['wild_golden_rain', 'wild_overclock'].includes(p.kind) || p.kind === 'relic' && p.relic.id === 'koban_pouch').length;
+for (let i = 0; i < 60; i++) { a.startStage(dc.stage.id, 'daily'); if (a.run.mutator && a.run.mutator.id === 'penny_pincher') pinch++; }
+ok(!junk && !pinch, '開局不會給只打一波沒用、或直接付帳單的東西');
+const end = won => { a.startStage(dc.stage.id, 'daily'); a.run.inDraft = false; a.run.openDrafts = 0; const g = a.save.gems; a.run.cash = won ? 9e6 : 0; a.finishRun(won); return a.save.gems - g; };
+ok(end(false) === 12, '沒過給 12'); ok(end(true) === 140, '當天第一次過給 140'); ok(end(true) === 20, '重打過了給 20，不再給 140');
+a.startStage(dc.stage.id, 'daily'); a.run.inDraft = false; a.run.openDrafts = 0; a.run.cash = 9e6; a.run.dropsLeft = 0; a.checkWaveAdvance();
+for (let i = 0; i < 600 && !a.run.gameOver; i++) a.pegShowTick ? a.pegShowTick(1 / 60) : a.stepPhysics(1 / 60);
+ok(!a.run.inDraft && a.run.wave <= 1, '打完一波不會跳下一波補給');
+a.startStage(3, 'campaign'); ok(!a.run.openDrafts && !a.run.inDraft && a.run.dropsLeft < 10, '主線照舊：沒有開局補給、珠數不變');
 process.exit(bad ? 1 : 0);
