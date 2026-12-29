@@ -6738,6 +6738,31 @@
   function stopAllVistaFx() {
     activeVistaFxRafs.forEach(id => cancelAnimationFrame(id));
     activeVistaFxRafs = [];
+    if (vistaLive) { vistaLive.stop(); vistaLive = null; }
+  }
+  // 主頁風景會動：vista-art.js 開場後才下載；沒載到就照舊是靜止圖加光點
+  let vistaLive = null, vistaArt = null;
+  const vistaArtFetch = () => vistaArt || (vistaArt = new Promise(ok => {
+    if (globalThis.__SHOWA_HEADLESS) return;
+    const go = () => setTimeout(() => {
+      const s = document.createElement('script');
+      s.src = './vista-art.js?v=1';
+      s.onload = () => { if (window.VISTA) ok(window.VISTA); };
+      s.onerror = () => { vistaArt = null; };
+      document.head.appendChild(s);
+    }, 1500);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  }));
+  function startVistaLive(img, fxCv, ch) {
+    vistaArtFetch().then(V => {
+      if (!img.isConnected || img.parentNode.querySelector('.vista-live')) return;
+      const cv = document.createElement('canvas');
+      cv.className = 'vista-live';
+      if (!cv.getContext('2d')) return;
+      img.after(cv);
+      fxCv.remove(); // 光點讓位給真的會動的東西
+      vistaLive = V.live(cv, ch, VISTA_FOCUS[ch] ?? 50);
+    });
   }
   function stopParlorDemo() {
     if (parlorDemoRaf) {
@@ -7920,6 +7945,7 @@
           demoCv.height = fxCv.height = Math.round(390 * demoCv.clientHeight / demoCv.clientWidth);
           startParlorDemo(demoCv, displayCh, mObj);
           startRegionVistaFx(fxCv, displayCh, `./vista_ch${displayCh}.webp`, true);
+          startVistaLive(hero.querySelector('.parlor-vista-img'), fxCv, displayCh);
         });
         if (showPaging) {
           const curIdx = unlockedChapters.indexOf(displayCh);
