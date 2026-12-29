@@ -2,7 +2,7 @@
 // 門檻、名稱、效果都讀遊戲自己的 spendLadder()／spendRewardInfo()，這裡不另外抄數字。
 {
   const W = 360;
-  window.__kmdLook = window.__kmdLook || 'd'; // d 浮世繪、a 上一版（對照用）
+  window.__kmdLook = window.__kmdLook || 'p'; // 竹爪三種：p 寬竹片、q 細竹片、r 青竹色
   const css = document.createElement('style');
   css.textContent = `
     .kmd { grid-column: 1 / -1; position: relative; width: 100%; max-width: 420px; margin: 0 auto; }
@@ -37,19 +37,15 @@
   Object.keys(charmCv).filter(k => k.startsWith('rake:')).forEach(k => delete charmCv[k]);
 
   // ===== 外觀 =====
-  // 滿掛：大小不一、互相疊著，越貴越大、越靠中間
-  const PILE = {
-    2000: [180, 128, 62], 1300: [122, 96, 44], 6000: [240, 92, 48], 3600: [112, 154, 74], 2500: [252, 148, 82], 1000: [50, 150, 56], 1600: [314, 158, 58],
-    4400: [62, 218, 80], 5000: [298, 224, 74], 800: [22, 266, 44], 300: [338, 284, 44], 8000: [78, 304, 96], 9000: [284, 308, 78], 10000: [180, 322, 122],
-    30: [26, 356, 42], 60: [334, 354, 42], 600: [66, 384, 58], 450: [292, 384, 62], 150: [122, 396, 64], 200: [236, 398, 58], 0: [179, 404, 56]
-  };
   // 浮世繪：貴的塞在草繩上面，御用金一串串垂在草繩下面
   const EDO = {
-    3600: [212, 188, 68], 2000: [262, 178, 46], 1600: [312, 186, 50], 2500: [268, 234, 66], 5000: [322, 246, 60], 4400: [56, 316, 74], 9000: [124, 332, 64],
-    10000: [203, 316, 112], 8000: [288, 316, 82], 1000: [36, 254, 48], 600: [338, 312, 50], 150: [84, 384, 54], 0: [142, 394, 52], 200: [250, 384, 52], 450: [308, 374, 56],
+    3600: [122, 196, 72], 2000: [182, 184, 48], 1600: [240, 184, 52], 2500: [298, 212, 68], 1000: [62, 222, 50], 5000: [82, 276, 64], 10000: [184, 274, 128], 8000: [286, 294, 84], 600: [337, 262, 48],
+    4400: [52, 338, 74], 9000: [326, 350, 58], 150: [112, 390, 52], 0: [160, 396, 52], 200: [212, 392, 52], 450: [268, 378, 58],
     30: [40, 452, 42], 60: [84, 476, 42], 300: [130, 488, 42], 800: [230, 488, 42], 1300: [276, 474, 42], 6000: [320, 450, 46]
   };
-  const LOOKS = { a: { H: 570, slot: Object.fromEntries(Object.entries(PILE).map(([t, [x, y, s]]) => [t, [x, y + 52, s]])) }, d: { H: 572, slot: Object.fromEntries(Object.entries(EDO).map(([t, [x, y, s]]) => [t, [x, y - 38, s]])) } };
+  const SLOT = Object.fromEntries(Object.entries(EDO).map(([t, [x, y, s]]) => [t, [x, y - 18, s]]));
+  const LOOKS = { p: { n: 7, w: 17, gap: 40, reach: 72, skin: PRINT.U }, q: { n: 11, w: 10, gap: 25, reach: 62, skin: PRINT.U }, r: { n: 7, w: 17, gap: 40, reach: 72, skin: '#6f8f5a' } };
+  const TALL = 592;
   const look0 = () => LOOKS[window.__kmdLook];
 
   const line = (c, d, w, col, out = 5) => { const p = new Path2D(d); c.strokeStyle = PRINT.K; c.lineWidth = w + out; c.stroke(p); c.strokeStyle = col; c.lineWidth = w; c.stroke(p); };
@@ -57,97 +53,28 @@
   const GREEN = '#2c6b50', DEEP = '#a5332a';
   // ---- 竹耙本體 ----
   const BAM = { hi: '#ecd08a', mid: '#d6ad5c', lo: '#a97c38', in: '#8a5f2a' };
-  // 一片削平的竹片：從柄頭 (x0,y0) 到折彎處 (x1,y1)，越往外越寬；尖端朝看的人折下來，露出較暗的內側
-  function bamboo(c, x0, y0, x1, y1, w0, w1, claw, seed) {
-    const len = Math.hypot(x1 - x0, y1 - y0);
-    c.save(); c.translate(x0, y0); c.rotate(Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2); // 往上就是往尖端
-    const w = t => w0 + (w1 - w0) * t, at = t => -len * t;
-    c.lineJoin = 'round'; c.strokeStyle = PRINT.K;
-    const body = new Path2D(`M${-w0 / 2} 0L${-w1 / 2} ${at(1) + 6}Q${-w1 / 2} ${at(1) - 5} 0 ${at(1) - 5}Q${w1 / 2} ${at(1) - 5} ${w1 / 2} ${at(1) + 6}L${w0 / 2} 0Z`);
-    c.fillStyle = BAM.mid; c.fill(body);
-    c.save(); c.clip(body);
-    printPoly(c, [[-w0 / 2, 0], [-w1 / 2, at(1) - 6], [-w1 * 0.2, at(1) - 6], [-w0 * 0.2, 0]], BAM.hi);
-    printPoly(c, [[w0 / 2, 0], [w1 / 2, at(1) - 6], [w1 * 0.27, at(1) - 6], [w0 * 0.27, 0]], BAM.lo);
-    for (let i = 0; i < 5; i++) { const t = 0.12 + i * 0.18, x = printWob(seed + i, w1 * 0.24); printCut(c, x, at(t), x, at(t + 0.12), 0.7, BAM.in); }
-    c.restore();
-    c.lineWidth = 3; c.stroke(body);
-    // 竹節：略為鼓出的一圈
-    [0.42 + printWob(seed, 0.05), 0.72 + printWob(seed + 4, 0.05)].forEach(t => {
-      const h = w(t) / 2 + 1.6, y = at(t); c.fillStyle = PRINT.K; c.fillRect(-h, y - 2.6, h * 2, 5.2); c.fillStyle = BAM.hi; c.fillRect(-h + 1.8, y - 1, h * 2 - 3.6, 2);
-    });
-    if (claw) { // 折下來的爪：根部跟竹片同寬，往尖端收
-      const k = w1 / 2, y = at(1) - 1, d = new Path2D(`M${-k} ${y + 2}Q${-k} ${y - 6} 0 ${y - 6}Q${k} ${y - 6} ${k} ${y + 2}Q${k * 0.86} ${y + claw * 0.5} ${k * 0.12} ${y + claw}Q${-k * 0.7} ${y + claw * 0.62} ${-k} ${y + 2}Z`);
-      c.fillStyle = PRINT.K; c.save(); c.translate(2, 3); c.globalAlpha = 0.35; c.save(); c.clip(body); c.fill(d); c.restore(); c.restore(); // 爪落在竹片上的影子
-      c.fillStyle = BAM.lo; c.fill(d);
-      c.save(); c.clip(d); c.fillStyle = BAM.hi; c.fillRect(-k, y - 7, k * 2, 6.5); printCut(c, k * 0.45, y, k * 0.1, y + claw * 0.95, 2.6, BAM.in); c.restore(); // 折彎處最亮
-      c.lineWidth = 2.8; c.stroke(d);
-    }
-    c.restore();
-  }
   // 竹柄：一根圓竹，三節
   function pole(c, x, y0, y1, w) {
     c.fillStyle = BAM.mid; c.fillRect(x - w / 2, y0, w, y1 - y0); c.fillStyle = BAM.hi; c.fillRect(x - w * 0.34, y0, w * 0.2, y1 - y0); c.fillStyle = BAM.lo; c.fillRect(x + w * 0.2, y0, w * 0.3, y1 - y0);
     c.strokeStyle = PRINT.K; c.lineWidth = 3; c.strokeRect(x - w / 2, y0, w, y1 - y0);
   }
-  // 編竹片的繩：一段壓在竹片上、一段藏到後面；pts 是繩子經過每片竹片的位置
-  function weave(c, pts, off) {
-    const mid = pts.slice(1).map((q, i) => [(pts[i][0] + q[0]) / 2, (pts[i][1] + q[1]) / 2]);
-    pts.forEach((q, i) => {
-      const a = mid[i - 1] || [q[0] - 9, q[1] + 3], b = mid[i] || [q[0] + 9, q[1] + 3];
-      if (i % 2 === off) line(c, `M${a[0]} ${a[1]}Q${q[0]} ${q[1] - 3} ${b[0]} ${b[1]}`, 4.5, PRINT.RD, 3.6);
-    });
-  }
-  function pine(c, x, y, r, a) { // 一叢松針
-    c.save(); c.translate(x, y); c.rotate(a);
-    const pts = []; for (let i = 0; i <= 14; i++) { const t = -Math.PI * 0.62 + i / 14 * Math.PI * 1.24, q = i % 2 ? r : r * 0.8; pts.push([Math.sin(t) * q, -Math.cos(t) * q]); }
-    printPoly(c, [[-5, 8], ...pts, [5, 8]], GREEN); c.strokeStyle = PRINT.K; c.lineWidth = 3; c.stroke();
-    for (let i = 1; i < 14; i += 2) { const t = -Math.PI * 0.62 + i / 14 * Math.PI * 1.24; printCut(c, 0, 4, Math.sin(t) * r * 0.86, -Math.cos(t) * r * 0.86, 1.3, PRINT.PP); }
-    c.restore();
-  }
-  function plum(c, x, y, r, col) { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; blob(c, x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.46, r * 0.46, col, 2); } blob(c, x, y, r * 0.46, r * 0.46, col, 0); blob(c, x, y, r * 0.22, r * 0.22, PRINT.Y, 0); }
-  function okame(c, x, y, r) { // 阿龜：下巴寬、額頭窄、兩頰鼓，瞇眼笑
-    c.save(); c.translate(x, y); c.scale(r / 50, r / 50); c.lineJoin = c.lineCap = 'round';
-    const f = (d, col, w = 0) => { const p = new Path2D(d); if (col) { c.fillStyle = col; c.fill(p); } if (w) { c.strokeStyle = PRINT.K; c.lineWidth = w; c.stroke(p); } };
-    f('M0 -54C36 -56 50 -28 48 6C50 26 44 38 34 42H-34C-44 38 -50 26 -48 6C-50 -28 -36 -56 0 -54Z', PRINT.K);
-    f('M0 -38C22 -40 32 -22 40 -2C50 24 32 48 0 48C-32 48 -50 24 -40 -2C-32 -22 -22 -40 0 -38Z', '#fff8ea', 3);
-    f('M0 -39C-14 -36 -30 -22 -38 -4C-34 -30 -20 -42 0 -42C20 -42 34 -30 38 -4C30 -22 14 -36 0 -39Z', PRINT.K);
-    [-1, 1].forEach(s => { blob(c, s * 25, 18, 10.5, 9, PRINT.RD, 0); blob(c, s * 12, -21, 5, 3, PRINT.K, 0); c.strokeStyle = PRINT.K; c.lineWidth = 3.4; c.beginPath(); c.arc(s * 17, 2, 8.5, Math.PI * 1.12, Math.PI * 1.88); c.stroke(); });
-    c.lineWidth = 2.2; c.beginPath(); c.arc(-3, 14, 3, 0.2, 2.6); c.moveTo(6, 15.5); c.arc(3, 14, 3, 0.5, 2.9); c.stroke();
-    f('M-9 26Q-4 22 0 25Q4 22 9 26Q5 36 0 36Q-5 36 -9 26Z', DEEP, 1.6);
-    c.restore();
-  }
-  function rope(c, x1, x2, y, sag) {
-    line(c, `M${x1} ${y}Q${(x1 + x2) / 2} ${y + sag * 2} ${x2} ${y}`, 12, PRINT.PP, 5);
-    for (let i = 1; i < 16; i++) { const t = i / 16, x = x1 + (x2 - x1) * t, yy = y + 4 * sag * t * (1 - t); printCut(c, x - 4, yy + 6, x + 4, yy - 6, 1.3, PRINT.K); }
-  }
-  function pileRake(c) { // 滿掛的底：竹爪只露出尖端，松枝襯一圈，中間坐著阿龜
-    pole(c, 180, 430, 570, 24); [492, 498, 504].forEach(y => line(c, `M167 ${y}L193 ${y - 3}`, 3, PRINT.RD, 2.6));
-    const T = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => ({ i, x: 180 + i * 39.5, y: -34 + i * i * 6.4 })), on = (t, k) => [180 + i0(t) + (t.x - 180 - i0(t)) * k, 430 + (t.y - 430) * k];
-    function i0(t) { return t.i * 3; }
-    const cords = [0.86, 0.79].map(k => T.map(t => on(t, k)));
-    cords.forEach(p => line(c, 'M' + p.map(q => q.join(' ')).join('L'), 4.5, DEEP, 3.6)); // 先畫藏在後面的那一段
-    [-4, 4, -3, 3, -2, 2, -1, 1, 0].forEach(i => { const t = T[i + 4]; bamboo(c, 180 + i0(t), 430, t.x, t.y, 9, 22, 44, i + 9); });
-    cords.forEach((p, k) => weave(c, p, k));
-    for (let i = 0; i < 15; i++) { const a = -2.35 + i / 14 * 4.7; pine(c, 180 + Math.sin(a) * 132, 262 - Math.cos(a) * 132, 40 + printWob(i, 5), a); }
-    blob(c, 180, 264, 148, 156, PRINT.RD, 5);
-    c.save(); c.beginPath(); c.ellipse(180, 264, 145, 153, 0, 0, Math.PI * 2); c.clip();
-    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; printCut(c, 180 + Math.cos(a) * 60, 232 + Math.sin(a) * 60, 180 + Math.cos(a) * 180, 232 + Math.sin(a) * 180, 3, '#d9584b'); }
-    c.restore();
-    [[82, 112, 12, PRINT.PP], [282, 104, 12, PRINT.PP], [205, 176, 10, PRINT.PP], [28, 312, 12, PRINT.RD], [336, 238, 11, PRINT.RD], [118, 350, 10, PRINT.PP], [244, 352, 11, PRINT.PP], [20, 214, 11, PRINT.PP], [330, 116, 11, PRINT.RD]].forEach(p => plum(c, ...p));
-    okame(c, 180, 226, 50);
-    rope(c, 98, 262, 420, 9);
-  }
   // ---- 浮世繪的熊手：竹片又薄又扁，整排朝同一邊彎過去，外皮青、內側黃；整支微斜 ----
   const STRAW = { hi: '#efd793', mid: '#dcb864', lo: '#b98f42', in: '#8f6a2c' };
-  function hook(c, x0, y0, x, y) { // 一片竹：(x0,y0) 是根，(x,y) 開始彎，往左翻下來
-    const rib = new Path2D(`M${x0 - 4} ${y0}L${x - 7} ${y}L${x + 7} ${y}L${x0 + 4} ${y0}Z`);
-    c.lineJoin = 'round'; c.strokeStyle = PRINT.K; c.fillStyle = STRAW.mid; c.fill(rib);
-    printPoly(c, [[x0 + 1, y0], [x + 2, y], [x + 7, y], [x0 + 4, y0]], STRAW.lo); c.lineWidth = 2.6; c.stroke(rib);
-    const top = `M${x + 7} ${y + 2}C${x + 12} ${y - 40} ${x - 18} ${y - 66} ${x - 52} ${y - 54}C${x - 66} ${y - 49} ${x - 75} ${y - 38} ${x - 79} ${y - 24}`;
-    const all = new Path2D(`${top}C${x - 66} ${y - 34} ${x - 56} ${y - 38} ${x - 44} ${y - 38}C${x - 20} ${y - 38} ${x - 8} ${y - 22} ${x - 7} ${y + 2}Z`); // 整片
-    const skin = new Path2D(`${top}C${x - 68} ${y - 38} ${x - 56} ${y - 46} ${x - 42} ${y - 46}C${x - 14} ${y - 46} ${x} ${y - 26} ${x + 7} ${y + 2}Z`); // 青皮
-    c.fillStyle = STRAW.hi; c.fill(all); c.fillStyle = PRINT.U; c.fill(skin); c.lineWidth = 2; c.stroke(skin); c.lineWidth = 3; c.stroke(all);
-    c.save(); c.clip(skin); c.strokeStyle = PRINT.PP; c.lineWidth = 1.5; c.globalAlpha = 0.75; c.beginPath(); c.moveTo(x - 1, y - 32); c.bezierCurveTo(x - 12, y - 52, x - 34, y - 57, x - 54, y - 47); c.stroke(); c.restore(); // 一刀亮線
+  // 一片竹從根到尖同寬、末端平切：先直直上去，再彎過去垂下來。外側一條是竹皮，內側是竹肉
+  function hook(c, x0, y0, x, y, o) {
+    const P = [], bez = (a, b, d, e, n) => { for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; P.push([0, 1].map(k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * d[k] + t * t * t * e[k])); } };
+    P.push([x0, y0]); const m = 12; for (let i = 1; i <= m; i++) P.push([x0 + (x - x0) * i / m, y0 + (y - y0) * i / m]);
+    const k = (x - x0) / (y0 - y), R = o.reach, top = [x - R * 0.42, y - 50];
+    bez([x, y], [x + k * 30, y - 30], [x - R * 0.08, y - 50], top, 16); bez(top, [x - R * 0.68, y - 50], [x - R * 0.9, y - 42], [x - R * 1.08, y - 20], 16);
+    const N = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }); // 朝外（右、上）
+    const half = i => o.w / 2 * Math.min(1, 0.6 + 0.4 * i / m), edge = (i, f) => [P[i][0] + N[i][0] * half(i) * f, P[i][1] + N[i][1] * half(i) * f];
+    const strip = (i0, f, g) => { const p = new Path2D(), a = [], b = []; for (let i = i0; i < P.length; i++) { a.push(edge(i, f(i))); b.unshift(edge(i, g(i))); }
+      const e = P.length - 1, d = [N[e][1] * o.w * 0.45, -N[e][0] * o.w * 0.45]; a[a.length - 1] = a[a.length - 1].map((v, j) => v + d[j]); a.concat(b).forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0], q[1])); p.closePath(); return p; };
+    const all = strip(0, () => 1, () => -1), from = m - 1, skin = strip(from, () => 1, i => 1 - 1.35 * Math.min(1, (i - from) / 9));
+    c.lineJoin = 'round'; c.fillStyle = STRAW.hi; c.fill(all); c.fillStyle = STRAW.mid; c.fill(strip(0, () => 1, () => 0.1));
+    c.fillStyle = o.skin; c.fill(skin); c.strokeStyle = PRINT.K; c.lineWidth = 1.6; c.stroke(skin);
+    c.lineWidth = 3; c.stroke(all);
+    [m - 2, m + 15].forEach(i => { const a = edge(i, 1), b = edge(i, -1); c.lineWidth = 2; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); }); // 竹節
   }
   function bale(c, x, y, r) { // 米俵的圓頭
     blob(c, x, y, r, r, STRAW.mid, 3);
@@ -171,23 +98,21 @@
   }
   function edoRake(c, H) {
     c.fillStyle = PRINT.PP; c.fillRect(0, 0, W, H);
-    c.translate(0, -38);
+    c.translate(0, -18);
     blob(c, 196, 222, 158, 158, PRINT.RD, 0); // 背後一輪紅日
     c.save(); c.translate(180, 330); c.rotate(0.07); c.translate(-180, -330);
-    pole(c, 180, 520, H + 70, 20);
-    const X = [-3, -2, -1, 0, 1, 2, 3].map(i => [180 + i * 13, 202 + i * 42, 126 + i * i * 4]);
-    X.forEach(([x0, x, y]) => hook(c, x0, 545, x, y)); // 由左往右疊，後一片壓前一片
+    pole(c, 180, 520, H + 50, 20);
+    const o = look0(), X = Array.from({ length: o.n }, (_, j) => { const i = j - (o.n - 1) / 2, q = i / ((o.n - 1) / 2); return [180 + q * 40, 212 + i * o.gap, 122 + q * q * 34]; });
+    X.forEach(([x0, x, y]) => hook(c, x0, 545, x, y, o)); // 由左往右疊，後一片壓前一片
     c.restore();
     [[70, 214, 40], [312, 212, 44], [330, 288, 38], [34, 300, 36], [252, 202, 42], [196, 214, 40], [84, 344, 48], [292, 344, 50], [150, 330, 50], [226, 320, 54], [276, 268, 44]].forEach(b => bale(c, ...b));
     for (const [id, [x, y]] of Object.entries(EDO)) if (y > 430) { const t = x / W, ry = 392 + 4 * 34 * t * (1 - t); line(c, `M${x} ${ry}V${y - 14}`, 2.6, PRINT.RD, 2.4); }
     shide(c, 26, 408, -0.8); shide(c, 334, 402, 0.75);
     shimenawa(c, [12, 392], [180, 462], [348, 384], 17);
-    c.save(); c.translate(118, 236); c.rotate(-0.1); okame(c, 0, 0, 62); c.restore();
   }
   function drawRake(cv) {
-    const H = look0().H, c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); c.lineJoin = c.lineCap = 'round';
-    if (window.__kmdLook === 'd') { edoRake(c, H); return; }
-    c.fillStyle = PRINT.PP; c.fillRect(0, 0, W, H); for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2; printCut(c, 180 + Math.cos(a) * 190, 300 + Math.sin(a) * 200, 180 + Math.cos(a) * 460, 300 + Math.sin(a) * 460, 5 + printWob(i, 2), '#d8ceb2'); } c.translate(0, 52); pileRake(c);
+    const H = TALL, c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); c.lineJoin = c.lineCap = 'round';
+    edoRake(c, H);
   }
 
   // 御守不裝圓框，直接畫成一件東西：沿用遊戲的 CHARM_ART，改用版畫平塗色
@@ -218,7 +143,7 @@
     c.restore();
     if (own) return;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.86;
-    c.fillStyle = window.__kmdLook === 'd' ? '#a27a38' : '#8f3a30'; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#a27a38'; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
   const titleOf = t => t.ingot ? L(`御用金 ${t.ingot.toLocaleString()}`, `御用金 ${t.ingot.toLocaleString()}`, `${t.ingot.toLocaleString()} Koban`) : spendRewardInfo(t).name;
   const need = t => t.spend ? L(`累計 ${nt(t.spend)}，還差 ${nt(Math.max(0, t.spend - spentNow()))}`, `累計 ${nt(t.spend)}`, `At ${nt(t.spend)} total`) : L('買支持包附贈', '応援パックに付属', 'Comes with the Support Pack');
@@ -232,10 +157,10 @@
   buildCharmLadder = function () {
     const tiers = spendLadder(), next = tiers.find(t => t.spend && !owned(t)) || tiers.find(t => !owned(t));
     const el = document.createElement('div'); el.className = 'kmd';
-    el.innerHTML = `<div class="kmd-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><span>${L('累計', '累計', 'Total')} ${nt(spentNow())}</span></div><div class="kmd-rake"><canvas width="${W * 3}" height="${look0().H * 3}"></canvas></div>`;
-    const rake = el.lastChild, H = look0().H; rake.style.aspectRatio = `${W} / ${H}`; drawRake(rake.firstChild);
+    el.innerHTML = `<div class="kmd-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><span>${L('累計', '累計', 'Total')} ${nt(spentNow())}</span></div><div class="kmd-rake"><canvas width="${W * 3}" height="${TALL * 3}"></canvas></div>`;
+    const rake = el.lastChild, H = TALL; rake.style.aspectRatio = `${W} / ${H}`; drawRake(rake.firstChild);
     tiers.forEach(t => {
-      const s = look0().slot[t.spend]; if (!s) throw new Error(`熊手上沒有留位置：${t.spend}`);
+      const s = SLOT[t.spend]; if (!s) throw new Error(`熊手上沒有留位置：${t.spend}`);
       const own = owned(t) && !hidden.has(t.spend), b = document.createElement('button');
       b.type = 'button'; b.className = `kmd-it${own ? ' on' : t === next ? ' next' : ''}`; b.dataset.spend = t.spend;
       b.style.cssText = `left:${s[0] / W * 100}%;top:${s[1] / H * 100}%;width:${s[2] / W * 100}%;aspect-ratio:1`;
