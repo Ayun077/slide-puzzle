@@ -848,12 +848,6 @@ body[data-chapter="9"] {
   width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #29211f;
 }
 
-/* 珠子快掉進邊袋：能把它拍回中央的那一側亮起來 */
-
-/* 有珠在場：燈號換成這一下要扣的幣值 */
-
-/* 拍下去整台歪一下再彈回 */
-
 .playfield-bezel {
   position: relative;
   flex: 1;
@@ -5290,13 +5284,7 @@ html[data-lang="en"] .shout-list button { font-size: 16px; }
 
 .playfield-bezel { gap: 3px; }
 
-/* 上下兩個箭頭、中間一顆銅釘 */
-
-/* 細條不好點：往機台外側多吃 14px 也算拍到，不往盤面裡面延伸 */
-
 .game-view.vs-mode .playfield-bezel #mintCanvas { max-width: 100%; }
-
-/* 次數燈：珠管旁的小藥丸 */
 
 /* 主頁放不下時（2026-12-18）：以前店面卡會被硬壓，御守欄扁成一條線、開始票券躲到暖簾後面；改成只讓風景窗縮，其餘照原高，真的放不下就整頁捲 */
 .hub-content.parlor-layout > .parlor-hero-card { min-height: min-content !important; flex-shrink: 0 !important; }
