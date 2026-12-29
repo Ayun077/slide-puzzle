@@ -333,16 +333,17 @@ const FIT_FLOOR := 16
 static func fit_label(l: Label, min_fs: int = 14) -> void:
 	if l.size.x < 1.0:
 		return
+	var room := l.size.x - 4.0 - l.get_theme_stylebox("normal").get_minimum_size().x  # 有底板的標籤要扣掉內距
 	if not l.has_meta("_fs_base"):
 		l.set_meta("_fs_base", l.get_theme_font_size("font_size"))
 	var fs := body_fs(int(l.get_meta("_fs_base")))
 	var floor_fs := mini(fs, maxi(min_fs, FIT_FLOOR))
-	while fs > floor_fs and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x - 4.0:
+	while fs > floor_fs and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 1
 	if fs != l.get_theme_font_size("font_size"):
 		set_fit_fs(l, fs)
 	# 縮到下限還放不下：換行（最多兩行），不裁切
-	if l.autowrap_mode == TextServer.AUTOWRAP_OFF and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x - 4.0:
+	if l.autowrap_mode == TextServer.AUTOWRAP_OFF and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		l.custom_minimum_size.x = maxf(l.custom_minimum_size.x, l.size.x)
 		l.clip_text = false
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

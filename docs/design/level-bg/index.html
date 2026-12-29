@@ -10,7 +10,6 @@ button{font:inherit;color:#3a2414;background:#fffaf0;border:3px solid #3a2414;pa
 button[aria-pressed=true]{background:#e8823a;color:#fff}
 button:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
 main{display:flex;gap:24px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:18px 16px 32px}
-#play{width:min(414px,94vw);aspect-ratio:9/16;border:4px solid #3a2414;background:#222;display:block}
 #shots{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:14px}
 #shots button{padding:0;background:#7a4f2e;color:#fff6e4;text-align:center}
 #shots button[aria-pressed=true]{outline:5px solid #ffe066}
@@ -18,20 +17,18 @@ main{display:flex;gap:24px;justify-content:center;align-items:flex-start;flex-wr
 @media(min-width:1500px){#shots{grid-template-columns:repeat(4,minmax(0,250px))}}
 </style></head><body>
 <header><div class="g" id="kinds"></div><div class="g" id="areas"></div></header>
-<main><iframe id="play" src="game/index.html?garden=1&lbg=1" title="可以玩的關卡"></iframe><div id="shots"></div></main>
+<main><div id="shots"></div></main>
 <script>
-const K=[['','現在','old'],['A','A 草地','a'],['B','B 遠景','b'],['C','C 露營桌','c']];
+const K=[['','現在','old'],['A','A 草地','a'],['B','B 遠景（定案）','b'],['C','C 露營桌','c']];
 const R=[['木工房',8],['小鎮',18],['森林',28],['花園',38],['沙灘',48],['碼頭',58],['湖邊',68],['雪山',78],['夜空',88],['城堡',98],['頭目',20]];
-let k='A',lv=18;
+let k='B',lv=18;
 const $=i=>document.getElementById(i),btn=(t,on,cb)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=cb;return b};
-const game=()=>$('play').contentWindow;
-function setKind(v){k=v;game().bgPick=v;draw()}
-function setLevel(v){lv=v;game().bgLevel=v;draw()}
+function setKind(v){k=v;draw()}
+function setLevel(v){lv=v;draw()}
 function draw(){
  $('kinds').replaceChildren(...K.map(q=>btn(q[1],q[0]==k,()=>setKind(q[0]))));
  $('areas').replaceChildren(...R.map(q=>btn(q[0],q[1]==lv,()=>setLevel(q[1]))));
  $('shots').replaceChildren(...K.map(q=>{const b=btn(q[1],q[0]==k,()=>setKind(q[0])),i=new Image;i.src=`shots/${q[2]}_${lv}.webp`;i.alt=q[1];b.prepend(i);return b}));
 }
-$('play').onload=()=>{game().bgPick=k;game().bgLevel=lv};
 draw();
 </script></body></html>

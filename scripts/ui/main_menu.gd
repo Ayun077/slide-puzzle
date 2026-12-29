@@ -78,7 +78,6 @@ var _last_back_ms := 0
 
 func _ready() -> void:
 	get_tree().set_quit_on_go_back(false)
-	load("res://scripts/ui/level_bg.gd").boot(get_tree())  # 關卡背景比較頁（?lbg=1）
 	if "--screenshots" in OS.get_cmdline_user_args() and get_parent() == get_tree().root:
 		# 自動截圖模式：交給截圖工具，不顯示主選單
 		get_tree().root.add_child.call_deferred(load("res://tools/screenshot_runner.gd").new())

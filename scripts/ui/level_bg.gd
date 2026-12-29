@@ -1,70 +1,47 @@
 extends "res://scripts/ui/map_scene.gd"
-## 關卡背景提案（2026-12-29，比較用，還沒定案）：A 草地近看、B 遠處風景、C 露營桌。
-## 只有比較頁（網址 ?lbg=1）或參數 --lbg=A 才會開；kind 空字串＝現在的米色底，正式版不受影響。
+## 關卡背景（2026-12-29 開發者從三款裡選了「遠景」）：上面是天空和遠處的風景，地平線在盤面上緣，下面是乾淨的地面。
+## 主線跟著關卡的地景換（十種），祭典用那個祭典的天色。盤面下面和兩側不要放東西，會跟方塊搶眼睛。
 
-
-static var kind := ""
-static var trial := false
 static var _tex := {}
 
 const DUSK := {"night": ["#2b2a5c", "#5f5c9e"], "castle": ["#5d549c", "#d3a9cf"], "mountain": ["#9fcfee", "#eef6fb"]}
-const CLOTH := {"workshop": "#c96f4a", "town": "#5b8fb8", "forest": "#5e8f58", "garden": "#d98aa0", "sea": "#4f9dc0", "pier": "#4a78a0", "lake": "#5f9a94", "mountain": "#8597a8", "night": "#5a5794", "castle": "#7d68a8"}
+const DAY_LOOKS := ["town", "forest", "garden", "sea", "pier", "lake", "mountain"]  # 每日挑戰：一天換一種
 
 
-## 比較頁用：每 0.2 秒看外面選了哪一款、哪一關
-static func boot(tree: SceneTree) -> void:
-	if trial or not OS.has_feature("web"):
-		return
-	var q: Variant = JavaScriptBridge.eval("window.location.search", true)
-	if not (q is String and "lbg=1" in q):
-		return
-	trial = true
-	for k: String in load("res://scripts/ui/game_a.gd").INTROS:
-		SaveData.store.data["seen_intro"].append(k)
-	SaveData.store.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask", "tip_items"])
-	var ti := Timer.new()
-	ti.wait_time = 0.2
-	ti.autostart = true
-	ti.process_mode = Node.PROCESS_MODE_ALWAYS
-	ti.timeout.connect(func() -> void:
-		var want := String(JavaScriptBridge.eval("(window.bgPick||'')+'|'+(window.bgLevel||0)", true)).split("|")
-		var lv := int(want[1])
-		var go := lv > 0
-		if go:
-			JavaScriptBridge.eval("window.bgLevel=0", true)
-			Session.proto = "a"
-			Session.level = lv
-		if kind != want[0] or go:
-			kind = want[0]
-			if go:
-				tree.change_scene_to_file("res://scenes/game_a.tscn")
-			elif tree.current_scene and tree.current_scene.has_method("apply_bg"):
-				tree.current_scene.apply_bg())
-	tree.root.add_child.call_deferred(ti)
-
-
-## 這一關屬於哪個地景
-static func look_of(proto: String, lv: int) -> String:
-	var ch := maxi(0, lv - 1) / 10
-	if not proto in ["a", "h", "x"] or ch == 0:
+## 這一局用哪種地景。g = game_a.gd；祭典回傳 "fest:<祭典>"
+static func look_of(g: Node) -> String:
+	const S = preload("res://scripts/core/session.gd")
+	if g.is_night:
+		return "night"
+	if g.is_fest:
+		for id: String in FEST:
+			if id in String(S.festival["key"]):
+				return "fest:" + id
+		return "garden"
+	if g.is_tower:
+		return "mountain" if int(S.tower.get("floor", 1)) >= 11 else "forest"  # 跟音樂同一個分界
+	if g.is_daily:
+		return DAY_LOOKS[absi(hash(String(S.daily.get("date", "")))) % DAY_LOOKS.size()]
+	if g.is_endless:
+		return "forest"
+	if g.is_custom or not g.proto in ["a", "h", "x"]:
 		return "workshop"
-	if ch == 1:
-		return "town"
+	var ch := maxi(0, int(g.level_no) - 1) / 10
+	if ch < 2:
+		return ["workshop", "town"][ch]
 	return String(APictures.PICTURES[ch * 10]["series"]) if ch * 10 < APictures.PICTURES.size() else "town"
 
 
-static func texture(id: String, w: int, h: int, top: int, foot: int) -> ImageTexture:
-	var key := "%s|%s|%d|%d|%d" % [kind, id, w, h, foot]
+## top = 標題列上緣（格）
+static func texture(id: String, w: int, h: int, top: int) -> ImageTexture:
+	var key := "%s|%d|%d|%d" % [id, w, h, top]
 	if not _tex.has(key):
 		_tex.clear()
 		var p: RefCounted = load("res://scripts/ui/level_bg.gd").new(null)
 		p.W = w
 		p.H = h
 		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-		match kind:
-			"A": p._paint_field(img, id, top)
-			"B": p._paint_view(img, id, top)
-			_: p._paint_camp_table(img, id, top)
+		p._paint_view(img, id, top)
 		_tex[key] = ImageTexture.create_from_image(img)
 	return _tex[key]
 
@@ -81,46 +58,19 @@ func _tufts(img: Image, y0: int, soil: Color, n: int, s: int) -> void:
 		_px(img, x + 2, y, c)
 
 
-## A：選關頁那塊地的近看。中間留給盤面，東西只放在兩側和角落
-func _paint_field(img: Image, id: String, top: int) -> void:
-	var look: Dictionary = LOOK[id]
-	var soil := Color(String(look["soil"]))
-	img.fill(soil)
-	_tufts(img, 4, soil, W * H / 190, 5)
-	var wet := int(look.get("water", 0))
-	if wet != 0:
-		for y in H:
-			var w := 13 + roundi(sin(y * 0.045) * 5.0 + sin(y * 0.13) * 1.5)
-			for q: Array in [[4, Color("#f3dfa6")], [2, Color("#d9f1f8")], [0, SEA]]:
-				var ww: int = w + int(q[0])
-				_r(img, 0 if wet < 0 else W - ww, y, ww, 1, q[1])
-			if y % 14 == 0:
-				_r(img, 2 if wet < 0 else W - 8, y, 5, 1, SEA.lightened(0.3))
-	else:  # 路從下面角落斜斜穿過盤面底下
-		_long_road(img, [Vector2(W * 0.16, H + 8), Vector2(W * 0.3, H * 0.72), Vector2(W * 0.72, H * 0.42), Vector2(W * 0.62, top + 10), Vector2(W * 0.5, -8)], 13.0, 10.0, Color(String(look["road"])))
-	var list: Array = look["things"]
-	var k := 0
-	for y: int in [top + 46, top + 92, top + 138, top + 184]:
-		for side: int in [-1, 1]:
-			var t: String = list[k % list.size()]
-			k += 1
-			if side != wet and y < H:
-				var hw := _thing_size(t).x / 2
-				_put_thing(img, t, mini(hw - 2, 11) if side < 0 else W - mini(hw - 2, 11), y + (9 if side > 0 else 0))
-
-
-## B：上面天空和遠景，地平線在盤面上緣後面，下面是地面
+## 上面天空和遠景，地平線在盤面上緣後面，下面是地面
 func _paint_view(img: Image, id: String, top: int) -> void:
-	var soil := Color(String(LOOK[id]["soil"]))
+	var fest: Dictionary = FEST.get(id.trim_prefix("fest:"), {}) if id.begins_with("fest:") else {}
+	var soil := Color(String(fest["ground"] if not fest.is_empty() else LOOK[id]["soil"]))
 	var hz := top + 47
-	var sky: Array = DUSK.get(id, ["#86c8ec", "#dcf1f7"])
+	var sky: Array = fest["sky"] if not fest.is_empty() else DUSK.get(id, ["#86c8ec", "#dcf1f7"])
 	_sky(img, 0, hz, Color(String(sky[0])), Color(String(sky[1])))
-	if id in ["night", "castle"]:
+	if Color(String(sky[0])).get_luminance() < 0.35:
 		_stars(img, hz - 20, 9)
 	else:
 		_cloud(img, 40, top + 26)
 		_cloud(img, W - 26, top + 30)
-	var far := soil.lerp(Color(String(sky[1])), 0.45)
+	var far := Color(String(fest["hill"])) if not fest.is_empty() else soil.lerp(Color(String(sky[1])), 0.45)
 	if id in ["sea", "pier"]:
 		_r(img, 0, hz - 12, W, 14, SEA)
 		_r(img, 0, hz - 12, W, 1, SEA.lightened(0.4))
@@ -141,6 +91,11 @@ func _paint_view(img: Image, id: String, top: int) -> void:
 		_r(img, 0, hz + 9, W, 2, Color("#e0cb9c"))
 	_tufts(img, hz + 12, soil, W * (H - hz) / 230, 8)
 	# 看得到的空位只有縮圖和愛心之間、愛心和營火之間，高的東西放那兩處
+	if not fest.is_empty():
+		var t := String(fest["tree"])
+		for q: Array in [[12, 3], [44, 1], [128, 1], [146, 2], [172, 3]]:
+			_tree(img, t, int(q[0]) * W / 180, hz + int(q[1]))
+		return
 	match id:
 		"workshop": _place(img, [["pine", 12, 3], ["shop", 46, 2], ["green", 126, 0], ["green", 144, 2], ["pine", 172, 3]], hz)
 		"town": _place(img, [["red", 12, 3], ["blue", 46, 1], ["red", 132, 1], ["blue", 168, 3]], hz)
@@ -157,37 +112,3 @@ func _paint_view(img: Image, id: String, top: int) -> void:
 func _place(img: Image, list: Array, hz: int) -> void:
 	for q: Array in list:
 		_put_thing(img, q[0], int(q[1]) * W / 180, hz + int(q[2]))
-
-
-## C：露營桌的近看。桌面淡淡的木紋，中間鋪一塊地區色的布，布邊有縫線和流蘇
-func _paint_camp_table(img: Image, id: String, top: int) -> void:
-	var wood := Color("#dcb98d")
-	for y in H:
-		var b := y / 26
-		var c := wood.darkened(0.03 * (b % 3))
-		_r(img, 0, y, W, 1, c.darkened(0.22) if y % 26 == 0 else c.lightened(0.12) if y % 26 == 1 else c)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3
-	for i in H * W / 420:
-		var y := rng.randi_range(0, H - 1)
-		if y % 26 > 2:
-			_r(img, rng.randi_range(0, W - 12), y, rng.randi_range(5, 14), 1, wood.darkened(0.09))
-	var cloth := Color(String(CLOTH[id])).lerp(Color("#f3e4c8"), 0.35)
-	var y0 := top + 47
-	for x in range(4, W - 4):
-		if x % 4 < 2:
-			_r(img, x, y0 - 4, 1, 4, cloth.lightened(0.3))
-	_r(img, 3, y0 - 1, W - 6, H, cloth.darkened(0.35))
-	_r(img, 4, y0, W - 8, H, cloth)
-	for y in range(y0, H, 12):  # 淡淡的格子布
-		_r(img, 4, y, W - 8, 6, cloth.lightened(0.07))
-	for x in range(4, W - 4, 12):
-		for y in range(y0, H):
-			for k in 6:
-				if x + k < W - 4:
-					_px(img, x + k, y, img.get_pixel(x + k, y).lightened(0.07))
-	for x in range(8, W - 8, 5):
-		_r(img, x, y0 + 3, 3, 1, cloth.lightened(0.45))
-	for y in range(y0 + 3, H, 5):
-		_r(img, 7, y, 1, 3, cloth.lightened(0.45))
-		_r(img, W - 8, y, 1, 3, cloth.lightened(0.45))
