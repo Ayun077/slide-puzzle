@@ -1,6 +1,6 @@
 extends RefCounted
 ## 森林探險的畫面（2026-12-16 改版：山路地圖）：整頁是往上爬的地圖，先點地點看內容、再按「前進」。
-## 上面木牌是生命、果子、層數；下面面板在出發前選料理、路上看選中的地點；事件從下面滑出來，挑遺物和小販是滿版場景（relic_scene.gd）。
+## 上面木牌是生命、果子、層數；下面面板在出發前選料理、路上看選中的地點；挑遺物和小販（relic_scene.gd）、事件（event_scene.gd）是滿版場景。
 ## 由 adventure_pages.gd 建立。規則都在 core/expedition.gd。
 
 const Ui = preload("res://scripts/ui/ui.gd")
@@ -542,52 +542,6 @@ func _close() -> void:
 	_dlg = null
 
 
-## 底部面板：上緣壓著地點圖示，回傳放內容的直排容器
-func _drawer(kind: String, title: String, body: String = "", fade := true) -> VBoxContainer:
-	_close()
-	var root := ColorRect.new()
-	root.color = Color(0.16, 0.1, 0.04, 0.5)
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_STOP
-	m.add_child(root)
-	_dlg = root
-	var p := PanelContainer.new()
-	p.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var sb := _sheet_box()
-	sb.content_margin_top = 84
-	p.add_theme_stylebox_override("panel", sb)
-	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	root.add_child(p)
-	# 地點圖示壓在面板上緣中間
-	var badge := PanelContainer.new()
-	var bs := PixelUi.box(NODE_COLORS.get(kind, PICK), "paper")
-	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		bs.set_content_margin(side, 20)
-	badge.add_theme_stylebox_override("panel", bs)
-	badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_child(PageDeco.node_icon(kind, 96))
-	root.add_child(badge)
-	var place := func() -> void: badge.position = Vector2((root.size.x - badge.size.x) * 0.5, p.position.y - 68.0)
-	p.item_rect_changed.connect(place)
-	badge.resized.connect(place)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 16)
-	p.add_child(v)
-	var tl := Ui.label(title, 36, PixelUi.INK)
-	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(tl)
-	if body != "":
-		var b := Ui.label(body, 24, SUB)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(b)
-	if fade:
-		root.modulate.a = 0.0
-		root.create_tween().tween_property(root, "modulate:a", 1.0, 0.16)
-	return v
-
-
 ## 挑遺物的滿版場景（relic_scene.gd）
 func _relic_scene(kind: String, stock: Array, title: String, ok_text: String, on_ok: Callable, no: Array, fade := true) -> void:
 	_close()
@@ -617,22 +571,16 @@ func _start_relic_dialog(offer: Array) -> void:
 		show(), [])
 
 
-## 事件：二選一（果子不夠的選項不能按）
+## 事件：二選一，每個事件一個場景（event_scene.gd）
 func _event_dialog(ev: String) -> void:
-	var e: Dictionary = Exp.EVENTS[ev]
-	var v := _drawer("event", tr(String(e["title"])), tr(String(e["text"])))
-	for k in e["opts"].size():
-		var ok := Exp.can_choose(_run(), ev, k)
-		# 「動作（效果）」排成兩行，按鈕才放得下
-		var label := tr(String(e["opts"][k]["label"])).replace("（", "\n").replace("）", "") + ("" if ok else tr("・果子不夠"))
-		var b := Ui.button(label, Vector2(0, 108), PICK if ok else Color("#e3d8c0"))
-		b.add_theme_font_size_override("font_size", 24)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.pressed.connect(_choose_event.bind(ev, k) if ok else func() -> void: Ui.toast(m, tr("果子不夠")))
-		v.add_child(b)
+	_close()
+	var next := []
+	for o: Dictionary in Exp.EVENTS[ev]["opts"]:
+		next.append(_mods_text(o["eff"].get("mod", {})))
+	_dlg = load("res://scripts/ui/event_scene.gd").new(m).show_event(ev, _run(), next, _choose_event.bind(ev))
 
 
-func _choose_event(ev: String, k: int) -> void:
+func _choose_event(k: int, ev: String) -> void:
 	var r := Exp.choose_event(SaveData.store, ev, k)
 	SaveData.save_data()
 	Sfx.play("clear")

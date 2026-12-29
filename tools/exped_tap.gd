@@ -1,5 +1,5 @@
 extends "res://tools/goods_tap.gd"
-## 森林探險挑遺物、小販的點擊檢查（2026-12-29），順便截圖。用法和注意事項同 goods_tap
+## 森林探險挑遺物、小販、事件的點擊檢查（2026-12-29），順便截圖。用法和注意事項同 goods_tap
 ## --tool=exped_tap --pixel [--out=<資料夾>] [--lang=es] [--h=1600]
 
 const Exp = preload("res://scripts/core/expedition.gd")
@@ -82,8 +82,26 @@ func _request() -> void:  # 森林大餐
 	_check("大餐：拿到、還在第 1 層前面", _run()["relics"] == ["rope"] and int(_run()["floor"]) == 0 and not is_instance_valid(_ex._dlg))
 
 
-func _dress() -> void:
-	pass
+func _dress() -> void:  # 八個事件：每個選項都點一次，結果跟規則對
+	for ev: String in Exp.EVENTS:
+		for k in 2:
+			await _trip(5, 3, [3, 7, 11][(Exp.EVENTS.keys().find(ev)) % 3] if k else 3, ["stick"], [], "")
+			_ex._event_dialog(ev)
+			await _wait()
+			await _shot("ev_%s_%d" % [ev, k])
+			var eff: Dictionary = Exp.EVENTS[ev]["opts"][k]["eff"]
+			var fl := int(_run()["floor"])
+			await _hit(_by(_ex._dlg, "opt", k), "%s 選第 %d 個" % [ev, k + 1])
+			var r := _run()
+			_check("事件 %s-%d：生命、果子、遺物、層數" % [ev, k], int(r["lives"]) == 3 + int(eff.get("lives", 0)) and int(r["berries"]) == 5 + int(eff.get("berries", 0))
+				and (r["relics"] as Array).size() == 1 + int(eff.get("relic", 0)) and int(r["floor"]) == fl + 1 and r.get("mods", {}).is_empty() != eff.has("mod"))
+			_check("事件 %s-%d：場景收掉" % [ev, k], not is_instance_valid(_ex._dlg))
+	await _trip(1, 3, 3, ["stick"], [], "")
+	_ex._event_dialog("fox")
+	await _wait()
+	await _shot("ev_poor")
+	await _hit(_by(_ex._dlg, "opt", 0), "果子不夠還按")
+	_check("事件：果子不夠不能選", int(_run()["berries"]) == 1 and int(_run()["floor"]) == 3 and is_instance_valid(_ex._dlg))
 
 
 func _album() -> void:

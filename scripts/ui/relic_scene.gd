@@ -25,29 +25,11 @@ var _ok: Button
 ## stock = [[id, 價格]…]，id 空的＝賣掉了，位置留著；no 是空的就沒有離開鍵
 func show_relics(a_kind: String, run: Dictionary, stock: Array, title: String, ok_text: String, on_ok: Callable, no: Array, fade := true) -> Control:
 	kind = a_kind
-	_floor = int(run["floor"]) + 1
-	_measure()
-	_oy = ceili(Ui.safe_insets(m).x / U)
-	H = ceili(m.size.y / U)
+	_size(run)
 	_z = _bottom() - 34 - BOARD_H
 	_foot = _z - 24
 	_px_size = 112 if kind == "shop" else 168
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.clip_contents = true
-	root.set_meta("page", self)
-	m.add_child(root)
-	_view = root
-	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
-	_paint(img)
-	var bg := TextureRect.new()
-	bg.texture = ImageTexture.create_from_image(img)
-	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.size = Vector2(W, H) * U
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(bg)
+	var root := _frame()
 	_purse(run)
 	_folk()
 	_name = _text(title, 32, 14, _z + 15, W - 28, "ink")
@@ -68,8 +50,40 @@ func show_relics(a_kind: String, run: Dictionary, stock: Array, title: String, o
 	_ok.disabled = true
 	_ok.set_meta("ok", true)
 	if fade:
-		root.modulate.a = 0.0
-		root.create_tween().tween_property(root, "modulate:a", 1.0, 0.16)
+		_fade(root)
+	return root
+
+
+func _fade(root: Control) -> void:
+	root.modulate.a = 0.0
+	root.create_tween().tween_property(root, "modulate:a", 1.0, 0.16)
+
+
+func _size(run: Dictionary) -> void:
+	_floor = int(run["floor"]) + 1
+	_measure()
+	_oy = ceili(Ui.safe_insets(m).x / U)
+	H = ceili(m.size.y / U)
+
+
+## 蓋滿整頁的底：背景圖由 _paint 畫
+func _frame() -> Control:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.clip_contents = true
+	root.set_meta("page", self)
+	m.add_child(root)
+	_view = root
+	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	_paint(img)
+	var bg := TextureRect.new()
+	bg.texture = ImageTexture.create_from_image(img)
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.size = Vector2(W, H) * U
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg)
 	return root
 
 
@@ -180,20 +194,7 @@ func _pick(id: String, curse: bool, enough: bool, ok_text: String) -> void:
 # ================= 畫 =================
 
 func _paint(img: Image) -> void:
-	var snow := _floor > 10
-	var rock := _floor > 5
-	var soil := Color("#e3ecf1") if snow else Color("#a5b39a") if rock else Color("#86b862")
-	var hz := _foot - 82
-	_sky(img, 0, hz, Color("#7fc4ec"), Color("#e6f5fa"))
-	_cloud(img, 30, _oy + 48)
-	_cloud(img, W - 26, _oy + 60)
-	if rock and kind != "shop":  # 攤子會擋住，只剩山尖露出來
-		_mountain(img, 40, hz - 62, hz + 2, 52)
-		_mountain(img, W - 34, hz - 48, hz + 2, 46)
-	_hills(img, hz - 8, 7.0, 0.045, 0.6, hz + 4, soil.lerp(Color("#e6f5fa"), 0.35))
-	_ground(img, hz, soil, 17)
-	for q: Array in [[8, 2], [26, -2], [W - 24, -1], [W - 6, 3]]:
-		_pine(img, int(q[0]), hz + int(q[1]), snow, 2)
+	_backdrop(img, _foot - 82, kind != "shop")  # 攤子會擋住山，只剩山尖露出來
 	if kind == "shop":
 		_booth(img)
 	else:
@@ -206,6 +207,23 @@ func _paint(img: Image) -> void:
 	# 寫效果的木板
 	_slab(img, 6, _z - 2, W - 12, BOARD_H, false)
 	_box(img, 10, _z + 2, W - 20, BOARD_H - 9, Color("#fffaf0"))
+
+
+## 天空、遠山、地面、樹：跟著爬到的高度換；hz = 地平線
+func _backdrop(img: Image, hz: int, peaks: bool) -> void:
+	var snow := _floor > 10
+	var rock := _floor > 5
+	var soil := Color("#e3ecf1") if snow else Color("#a5b39a") if rock else Color("#86b862")
+	_sky(img, 0, hz, Color("#7fc4ec"), Color("#e6f5fa"))
+	_cloud(img, 30, _oy + 48)
+	_cloud(img, W - 26, _oy + 60)
+	if rock and peaks:
+		_mountain(img, 40, hz - 62, hz + 2, 52)
+		_mountain(img, W - 34, hz - 48, hz + 2, 46)
+	_hills(img, hz - 8, 7.0, 0.045, 0.6, hz + 4, soil.lerp(Color("#e6f5fa"), 0.35))
+	_ground(img, hz, soil, 17)
+	for q: Array in [[8, 2], [26, -2], [W - 24, -1], [W - 6, 3]]:
+		_pine(img, int(q[0]), hz + int(q[1]), snow, 2)
 
 
 func _stump_at(img: Image, cx: int) -> void:
