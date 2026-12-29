@@ -17,26 +17,19 @@ ok(F.every(f => !a0.featureOn(f.id)), '新玩家一項都還沒開');
 ok(F.every(f => { const b = load(f.at - 1), c = load(f.at); return !b.featureOn(f.id) && c.featureOn(f.id); }), '每一項都在排定的那關開放');
 
 a0.startStage(0, 'campaign', true);
-ok(a0.run.nudgesLeft === 0, '第一關還沒有拍台');
 ok(Object.values(a0.run.inventory).reduce((x, y) => x + y, 0) === 2, '第一關只有兩個零件');
 let basic = true;
 for (let i = 0; i < 60; i++) a0.buildDraftPicks().forEach(p => { if (p.kind === 'relic' || /^wild/.test(p.kind) || (p.kind === 'part' && (p.amt !== 1 || !['gold', 'split', 'mult', 'fan'].includes(p.key)))) basic = false; });
 ok(basic, '第一關的補給只有四種基本零件，各 1 個');
-const a1 = load(1);
-a1.startStage(1, 'campaign');
-ok(a1.run.nudgesLeft > 0, '過第一關後可以拍台');
 
 // 老玩家：已達成的不再跳卡；規則改過的注連連動再教一次
 const old = load(15, { featSeen: ['upgrades', 'marbles'] });
 old.featureMigrate();
 ok(old.save.featVer === 4 && F.filter(f => f.at <= 15).every(f => old.save.featSeen.includes(f.id)), '老存檔：已達成的全部當作看過');
 ok(!old.save.lessonDone.includes('link') && old.save.lessonDone.includes('branch'), '老存檔：清掉舊課，並補教新版注連連動');
-old.startStage(10, 'campaign');
-ok(old.run.lesson && old.run.lesson.id === 'nudge', '下一局先補教拍台');
-old.save.lessonDone.push('nudge');
 const v2 = load(5, { featVer: 3, featSeen: ['nudge', 'relics', 'grow', 'family'], lessonDone: ['nudge', 'relics', 'grow', 'family'] });
 v2.featureMigrate(); v2.featureMigrate();
-ok(v2.save.featVer === 4 && v2.save.lessonDone.join() === 'nudge,relics', '舊版存檔升到 v4，移除已刪除的成長與成套');
+ok(v2.save.featVer === 4 && v2.save.lessonDone.join() === 'relics', '舊版存檔升到 v4，移除已刪除的成長、成套與拍台');
 old.startStage(10, 'campaign');
 ok(old.run.lesson && old.run.lesson.id === 'link' && old.run.lesson.holes.length === 2, '下一局先教注連連動，標出兩個孔');
 ok(old.run.inventory.gold > 0 && old.run.inventory.abacus > 0, '教學要用的零件會送');

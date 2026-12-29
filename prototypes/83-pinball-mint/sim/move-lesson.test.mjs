@@ -9,7 +9,7 @@ const setup = (n = 1, hits = [0, 6]) => {
   const a = load(n); a.startStage(1, 'campaign');
   const r = a.run, [from, to] = r.pegs.filter(p => p.type === 'empty');
   Object.assign(from, { type: 'gold', level: 1, placedWave: 0 });
-  r.lesson = null; // 拍台那堂課先收掉
+  r.lesson = null;
   r.wave = 1; r.wrenchLeft = 1; r.near = { wave: 0, by: { [from.id]: hits[0], [to.id]: hits[1] } };
   r.pegPay = { wave: 0, by: { [from.id]: { type: 'gold', sum: 40 } } };
   return { a, r, from, to };

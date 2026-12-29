@@ -34,7 +34,7 @@ function flight(run, power) {
 
 // 最容易留很久的組合：玻璃珠（彈性 0.97）＋月面台（重力 -30%）＋彈得最兇的幾張盤
 const worst = [];
-for (const [stageId, marbleId, ruleId] of [[20, 'glass', 'wk_nudge'], [20, 'glass', 'wk_moon'], [7, 'glass', 'wk_moon'], [25, 'sakura', 'wk_moon'], [13, 'glass', 'wk_few']]) {
+for (const [stageId, marbleId, ruleId] of [[20, 'glass', 'wk_petal'], [20, 'glass', 'wk_moon'], [7, 'glass', 'wk_moon'], [25, 'sakura', 'wk_moon'], [13, 'glass', 'wk_few']]) {
   const rule = api.WEEK_RULES.find(r => r.id === ruleId);
   const marble = api.MARBLES.find(m => m.id === marbleId);
   let worstT = 0;
@@ -52,9 +52,9 @@ for (const [stageId, marbleId, ruleId] of [[20, 'glass', 'wk_nudge'], [20, 'glas
   check(worstT < LIMIT, `第 ${stageId} 盤 ${marbleId} ${rule.name}：最久的一顆 ${worstT.toFixed(1)} 秒（上限 ${LIMIT}）`);
 }
 
-// 交接文件記下的那一顆：第 20 盤、玻璃珠、拍台大會、力道 0.94
+// 交接文件記下的那一顆：第 20 盤、玻璃珠、力道 0.94
 {
-  const rule = api.WEEK_RULES.find(r => r.id === 'wk_nudge');
+  const rule = api.WEEK_RULES.find(r => r.id === 'wk_petal');
   api.startStage(20, 'campaign');
   api.run.marble = api.MARBLES.find(m => m.id === 'glass');
   api.run.mutator = rule;

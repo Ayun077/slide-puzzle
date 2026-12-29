@@ -52,7 +52,7 @@
   <script src="./title.js?v=7"></script>
   <!-- 樣式特意接在店門口後面：放回 <head> 會擋住第一個畫面 -->
   <link rel="stylesheet" href="./fonts.css?v=4" onload="window.showaFontsCss && showaFontsCss()" />
-  <link rel="stylesheet" href="./style.css?v=247" />
+  <link rel="stylesheet" href="./style.css?v=248" />
   <link rel="stylesheet" href="./feedback.css?v=2" />
   <div class="parlor-stage">
     <aside id="sidePanelLeft" class="side-panel"></aside>
@@ -190,16 +190,12 @@
             <div id="relicStrip" class="relic-strip"></div>
           </div>
           <div id="marbleRack" class="marble-rack"></div>
-          <!-- 拍台次數燈：放在珠管旁邊，拍板本身是盤面左右的細漆條 -->
-          <div id="nudgeDeck" class="nudge-deck"><span id="nudgeCountVal" class="nudge-count"></span></div>
         </div>
 
         <canvas id="trainTrack" width="640" height="52"></canvas>
         <div class="playfield-bezel" id="playfieldBezel">
           <div id="trainShut"></div>
-          <button id="nudgeLeftBtn" class="nudge-btn left" type="button" title="拍機台左側，珠子往左彈 (A / ←)"></button>
           <canvas id="mintCanvas" width="600" height="760"></canvas>
-          <button id="nudgeRightBtn" class="nudge-btn right" type="button" title="拍機台右側，珠子往右彈 (D / →)"></button>
           <div id="regionArrivalStamp" class="region-arrival-stamp hidden">
             <span id="arrivalRegionBadge" class="arrival-badge"></span>
             <strong id="arrivalRegionTitle"></strong>
@@ -586,7 +582,7 @@
   <script src="./net-config.js?v=3"></script>
   <script fetchpriority="low" src="./portraits.js?v=7"></script>
   <script fetchpriority="low" src="./story-art.js?v=11"></script>
-  <script fetchpriority="low" src="./game.js?v=386"></script>
+  <script fetchpriority="low" src="./game.js?v=387"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=2"></script>
 </body>
