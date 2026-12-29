@@ -8152,6 +8152,7 @@
   // ---------- 途中：進度列、隊伍、本領 ----------
   function updateNightStrip() {
     nightStrip.classList.toggle('hidden', !isEndlessMode);
+    appShell.classList.toggle('is-night', isEndlessMode);
     closeNightPop();
     peekWho = null;
     appShell.classList.remove('peeking');
