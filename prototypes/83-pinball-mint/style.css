@@ -6348,4 +6348,4 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 #brokerModal .show-actions { margin-top: 14px; }
 @media (max-height: 640px) { .bk-lid { width: 112px; } }
 .perk-tip small { white-space: pre-line; } /* 小物說明第二行：這局發動幾次 */
-@media (min-height: 641px) { #draftModal.peek .draft-card.relic > canvas { height: 58px; } } /* 小物卡會演發動示範，40px 看不清 */
+@media (min-height: 641px) { #draftModal.peek .draft-card > canvas { height: 58px; } } /* 卡片會演發動示範，40px 看不清 */
