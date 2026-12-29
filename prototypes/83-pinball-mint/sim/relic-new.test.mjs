@@ -132,5 +132,19 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
   check(withR > without, `三種御守 Lv.3 的營收比沒帶高（${without} → ${withR}）`);
 }
 
+// ---- 7. 發動演出：真的生效才算一次，沒帶的不算 ----
+{
+  const api = load();
+  api.startStage(0, 'campaign');
+  const run = api.run;
+  run.relicLevels = { heavy_anvil: 1, brass_polish: 1, tanuki_drum: 1 };
+  run.pegs.filter(p => p.type === 'empty' || p.type === 'basic').forEach(p => { p.type = 'gold'; p.level = 1; });
+  const balls = run.dropsLeft;
+  for (let n = 0; run.wave === 0 && run.dropsLeft > 0 && n < 200; n++) { api.launchFromPlunger(0.35 + (n % 7) * 0.09); for (let i = 0; i < 2400 && run.balls.some(b => !b.gone); i++) api.stepPhysics(1 / 120); }
+  const f = run.relicN;
+  check(f.heavy_anvil > 0 && f.heavy_anvil <= balls && f.brass_polish > 0 && f.tanuki_drum >= 1, `發動次數：鐵砧 ${f.heavy_anvil}（${balls} 顆珠）、研磨膏 ${f.brass_polish}、腹鼓 ${f.tanuki_drum}`);
+  check(Object.keys(f).every(k => run.relicLevels[k]), '沒帶的小物不會跳');
+}
+
 console.log(fail === 0 ? '\n全部通過' : `\n失敗 ${fail} 項`);
 process.exit(fail === 0 ? 0 : 1);
