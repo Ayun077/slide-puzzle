@@ -12344,7 +12344,7 @@
     if (run.dark && !save.darkTried) { save.darkTried = 1; persist(); }
     run.tulipOpen = tulipWithPin(run.tulipOpen); // 花簪（地區御守）：第一波
     starterRelics.forEach(rid => grantRelic(rid));
-    if (goods) { for (let i = 0; i < BROKER_LV; i++) grantRelic(goods); brokerNote(goods); }
+    if (goods) { grantRelic(goods); brokerNote(goods); }
     // 名匠釘拔券 2026-12-13 起不再販售（改成無盡解鎖）；之前買的照樣用得掉。第壹關不吃券
     run.pinPulls = pinPullMax();
     if (mode === 'campaign' && stage.id !== 0 && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
@@ -20482,6 +20482,7 @@
   const patronGuests = () => PATRON_IDS.filter(id => patronSt(id).n > 0);
   // 客人會來來去去：打完一局或過一個小時就換一批，可能沒人、一位或兩位；聊完的先走
   const guestKey = () => `${save.lastRun ? save.lastRun.t : 0}|${Math.floor(Date.now() / 36e5)}`;
+  const BROKER_COME = 65; // 有貨、本來沒輪到他時，再有這麼多 % 會來
   function patronHere() {
     const met = patronGuests(), key = guestKey();
     let h = 2166136261;
@@ -20489,7 +20490,9 @@
     h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0;
     const roll = h % 100, n = Math.min(met.length, roll < 40 ? 0 : roll < 85 ? 1 : 2), at = Math.floor(h / 100) % (met.length || 1);
     const gone = save.guestGone && save.guestGone.k === key ? save.guestGone.ids : [];
-    return met.map((_, i) => met[(at + i) % met.length]).slice(0, n).filter(id => !gone.includes(id));
+    const ids = met.map((_, i) => met[(at + i) % met.length]).slice(0, n);
+    if (brokerOpen() && !ids.includes('broker') && Math.floor(h / 1e6) % 100 < BROKER_COME) ids.splice(0, 1, 'broker'); // 黑市商人有貨時常來，佔掉一位的位子
+    return ids.filter(id => !gone.includes(id));
   }
   function patronLeave(id) {
     const k = guestKey(), g = save.guestGone;
@@ -20600,10 +20603,9 @@
     walletToast(L(`頭銜「${it.zh}」到手`, `称号「${it.ja}」を獲得`, `New title: ${it.en}`));
   }
 
-  // ---- 黑市商人的皮箱（2026-12-29 使用者：「讓他真的賣東西」）：他在主頁時可以看貨。三樣小物挑一樣、一天一樣，直接滿級，下次打沒過的關自動帶上 ----
-  // 一開始賣零件，量出來第 14 關以後沒用（佔位置，越多越差）；滿級小物各關都約多賺 25%
-  const BROKER_LV = 3;
-  const brokerPrice = () => Math.max(30, Math.round(newestStageFee() / 3 / 10) * 10); // 跟贏一次客人的賞金一樣
+  // ---- 黑市商人的皮箱（2026-12-29 使用者：「讓他真的賣東西」）：他在主頁時可以看貨。三樣小物挑一樣、一天一樣，一級，局內補給照樣能升，下次打沒過的關自動帶上 ----
+  // 一開始賣零件，量出來第 14 關以後沒用（佔位置，越多越差）
+  const brokerPrice = () => Math.max(20, Math.round(newestStageFee() / 8 / 10) * 10); // 一級約多賺 7%，照這個強度訂
   const brokerBox = () => (save.brokerBox && typeof save.brokerBox === 'object' && RELICS.some(x => x.id === save.brokerBox.k) ? save.brokerBox : null);
   const brokerOpen = () => { const b = brokerBox(); return patronSt('broker').n > 0 && featureOn('relics') && !(b && (b.held || b.d === getTodayKey())); };
   function brokerGoods() { // 同一天看都是這三樣；結緣紅線要有磁石才有用，不賣
@@ -20647,7 +20649,7 @@
     const el = document.createElement('div');
     el.id = 'brokerModal'; el.className = 'modal show-modal';
     el.innerHTML = `<div class="show-tray fit"><div class="bk-case"><div class="bk-lid"><canvas width="450" height="540"></canvas></div><div class="bk-goods">${goods.map((k, i) => `<button type="button" data-i="${i}"><canvas width="216" height="216"></canvas><b>${escHtml(T(item(k), 'name'))}</b></button>`).join('')}</div></div>
-      <p class="bk-say"><b></b><em></em><span></span></p><div class="show-actions"><button class="show-btn ghost" type="button" data-esc>${L('返回', '戻る', 'Back')}</button><button class="show-btn bk-buy" type="button"></button></div></div>`;
+      <p class="bk-say"><b></b><span></span></p><div class="show-actions"><button class="show-btn ghost" type="button" data-esc>${L('返回', '戻る', 'Back')}</button><button class="show-btn bk-buy" type="button"></button></div></div>`;
     vsModal.parentNode.appendChild(el);
     if (window.drawStoryGuest) window.drawStoryGuest(el.querySelector('.bk-lid canvas'), PATRONS.broker.face);
     const cells = [...el.querySelectorAll('[data-i]')], buy = el.querySelector('.bk-buy');
@@ -20658,7 +20660,6 @@
     const paint = () => {
       cells.forEach((b, i) => { b.classList.toggle('on', i === sel); b.classList.toggle('off', sold && i !== sel); b.setAttribute('aria-pressed', String(i === sel)); });
       el.querySelector('.bk-say b').textContent = T(item(goods[sel]), 'desc');
-      el.querySelector('.bk-say em').textContent = L('滿級：', '最大：', 'Max: ') + L(...RELIC_UP_DESC[goods[sel]][BROKER_LV - 1]);
       el.querySelector('.bk-say span').textContent = L('打沒過的關時，自動帶上', '未クリアの台で、自動で持ち込む', 'Comes along on your next uncleared stage');
       buy.disabled = sold || save.gems < price;
       buy.classList.toggle('worn', sold);

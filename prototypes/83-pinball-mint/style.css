@@ -6343,7 +6343,6 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .bk-goods b { display: flex; align-items: center; justify-content: center; min-height: 34px; font-size: 15px; font-weight: 900; line-height: 1.12; }
 .bk-say { margin: 16px 0 0; color: #eae3d0; text-align: center; }
 .bk-say b { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 17px; font-weight: 900; line-height: 1.3; text-wrap: balance; }
-.bk-say em { display: flex; align-items: center; justify-content: center; min-height: 40px; font-size: 15px; font-weight: 900; font-style: normal; line-height: 1.3; color: #f6c453; text-wrap: balance; }
 .bk-say span { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; }
 #brokerModal .show-actions { margin-top: 14px; }
 @media (max-height: 640px) { .bk-lid { width: 112px; } }
