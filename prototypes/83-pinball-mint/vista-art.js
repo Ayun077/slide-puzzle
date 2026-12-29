@@ -57,11 +57,12 @@
   const bob = (x, y, up, a, ph = 0, sp = 1.3) => ({ f(c, t, k) { c.translate(x, y + Math.sin(t * sp + ph) * up * k); c.rotate(Math.sin(t * sp + ph + 0.9) * a * k); c.translate(-x, -y); } });
   const nod = (x, y, i) => bob(x, y, 0.7, 0.035, i * 1.9, 1.1 + (i % 3) * 0.25); // 站著的人微微晃
   const glint = (x, y, l, i) => { const ph = hash(i * 7 + x) * TAU, sp = 0.7 + hash(i * 7 + y) * 0.5; return { f(c, t, k) { const b = Math.sin(t * sp + ph); c.translate(x + l / 2 + 9 * k * Math.sin(t * sp * 0.5 + ph), y + b * 1.3 * k); c.scale(1 + k * (0.36 * b - 0.3), 1 + k * (0.2 * b - 0.12)); c.translate(-x - l / 2, -y); } }; };
+  const mist = (i, far) => ({ far: 1, f(c, t, k) { c.translate(far * k * Math.sin(t * 0.11 + i * 1.7), 1.5 * k * Math.sin(t * 0.4 + i)); } });
   const cloud = (x, i) => ({ f(c, t, k) { c.translate(14 * k * Math.sin(t * 0.16 + i * 2.1 + x * 0.01), 0); } });
   const sea = (list, col, w) => list.forEach((d, i) => mv(glint(d[0], d[1], d[2], i), () => dash([d], col, w)));
   const clouds = (list, col, w) => list.forEach((d, i) => mv(cloud(d[0], i), () => dash([d], col, w)));
   // 往下飄：掉出下緣從上緣回來，左右也一樣
-  const fall = (x, y, vx, vy, i) => { const w = W + 40, h = H + 24, ph = hash(i * 11 + 5) * TAU; return { far: 1, f(c, t, k) { const nx = ((x + vx * t + 20) % w + w) % w - 20, ny = ((y + vy * t + 12) % h + h) % h - 12; c.translate(nx - x + 5 * k * Math.sin(t * 1.4 + ph), ny - y); } }; };
+  const fall = (x, y, vx, vy, i, tallH = H) => { const w = W + 40, h = tallH + 24, ph = hash(i * 11 + 5) * TAU; return { far: 1, f(c, t, k) { const nx = ((x + vx * t + 20) % w + w) % w - 20, ny = ((y + vy * t + 12) % h + h) % h - 12; c.translate(nx - x + 5 * k * Math.sin(t * 1.4 + ph), ny - y); } }; };
   // 開過去再從右邊回來；from～to 是往左走的範圍，hold 是走完停幾秒
   const travel = (from, to, v, hold = 0) => { const L = from - to, T = L / v + hold; return t => from - Math.min(L, ((t + from / v) % T) * v); };
   // far：會走很遠，不能用原本的位置判斷看不看得到
@@ -218,7 +219,7 @@
       grp(5); box(250, 132, 442, 9, R); line([[404, 212], [450, 166], [536, 146], [622, 166], [672, 212]], 8, R, [1, 1]); for (let i = 0; i < 11; i++) { const x = 416 + i * 24, k = (x - 536) / 134; line([[x, 138], [x, 148 + k * k * 56]], 3.4, R, [1, 1]); }
       // 往左開過鐵橋，躲進旅館後面，再從右邊的楓樹後出來
       const go = travel(280, -530, 22, 3), hide = [196, 840];
-      grp(6); mv({ far: 1, clip: hide, f(c, t, k) { c.translate(go(t) + Math.sin(t * 9) * 0.5 * k, Math.abs(Math.sin(t * 6)) * -0.9 * k); } }, () => { box(500, 108, 48, 18, K); box(536, 98, 20, 28, K); box(506, 92, 8, 18, K); box(540, 103, 11, 10, Y); [510, 526, 544].forEach(x => disc(x, 128, 5.6, K)); [[562, 50], [616, 50], [670, 50]].forEach(([x, l]) => { box(x, 102, l, 25, K); [0, 1, 2].forEach(i => box(x + 6 + i * 14, 107, 9, 9, Y)); }); });
+      grp(6); mv({ far: 1, clip: hide, f(c, t, k) { c.translate(go(t) + Math.sin(t * 9) * 0.5 * k, Math.abs(Math.sin(t * 6)) * -0.9 * k); } }, () => { box(500, 108, 48, 18, K); box(536, 98, 20, 28, K); box(506, 92, 8, 18, K); box(540, 103, 11, 10, Y); [510, 526, 544].forEach(x => disc(x, 128, 5.6, K)); [[562, 50], [616, 50], [670, 50]].forEach(([x, l]) => { box(x, 101, l, 22, K); [0, 1, 2].forEach(i => box(x + 6 + i * 14, 106, 9, 9, Y)); [9, 19, 31, 41].forEach(d => disc(x + d, 127.4, 4.8, K)); line([[x - 7, 121], [x + 2, 121]], 2.6, K, [1, 1]); }); });
       mv(plume([[508, 92], [500, 76], [520, 64], [552, 62], [590, 50], [640, 48], [644, 58], [600, 68], [564, 78], [524, 82]], [[[516, 82], [560, 70], [636, 53]]], 509, 90, 0.42, go, hide), () => { blob([[508, 90], [500, 76], [520, 64], [552, 62], [590, 50], [640, 48], [644, 58], [600, 68], [564, 78], [524, 82]], P); line([[516, 82], [560, 70], [620, 56]], 2, K, [0.3, 0.1]); });
       // 溫泉旅館
       grp(8); blob([[90, 250], [96, 160], [180, 166], [300, 158], [312, 250]], K); box(110, 66, 176, 100, K); roof(96, 76, 204, 34, V); roof(96, 122, 204, 16, V); lattice(126, 84, 68, 22, 5, 1, Y); lattice(206, 84, 68, 22, 5, 1, Y); lattice(126, 130, 68, 28, 5, 2, Y); lattice(206, 130, 68, 28, 5, 2, Y);
@@ -310,7 +311,7 @@
       grp(12); box(-5, 212, 810, 40, K); for (let i = 0; i < 14; i++) line([[8 + i * 60, 250], [12 + i * 60, 230], [36 + i * 60, 224], [58 + i * 60, 230], [62 + i * 60, 250]], 3, O, [1, 1]);
       // 火車往左開走，過幾秒再從右邊進站
       const go = travel(330, -830, 34, 4);
-      grp(13); mv({ far: 1, f(c, t, k) { c.translate(go(t), Math.abs(Math.sin(t * 6)) * -0.8 * k); } }, () => { box(488, 182, 80, 30, K); box(536, 166, 34, 46, K); box(500, 162, 18, 24, K); box(492, 186, 48, 20, G); box(540, 170, 26, 36, G); box(504, 166, 10, 20, G); box(546, 179, 12, 12, Y); disc(494, 196, 8, P); [504, 524, 546].forEach(x => { disc(x, 211, 7.6, K); disc(x, 211, 3, O); }); [[572, 74], [652, 74], [732, 74]].forEach(([x, l]) => { box(x, 178, l, 32, K); box(x, 200, l, 4, B); [0, 1, 2, 3].forEach(i => box(x + 7 + i * 16, 184, 10, 11, Y)); }); });
+      grp(13); mv({ far: 1, f(c, t, k) { c.translate(go(t), Math.abs(Math.sin(t * 6)) * -0.8 * k); } }, () => { box(488, 182, 80, 30, K); box(536, 166, 34, 46, K); box(500, 162, 18, 24, K); box(492, 186, 48, 20, G); box(540, 170, 26, 36, G); box(504, 166, 10, 20, G); box(546, 179, 12, 12, Y); disc(494, 196, 8, P); [504, 524, 546].forEach(x => { disc(x, 211, 7.6, K); disc(x, 211, 3, O); }); [[572, 74], [652, 74], [732, 74]].forEach(([x, l]) => { box(x, 175, l, 28, K); box(x, 196, l, 4, B); [0, 1, 2, 3].forEach(i => box(x + 7 + i * 16, 181, 10, 11, Y)); [12, 27, 48, 63].forEach(d => { disc(x + d, 208.5, 6.2, K); disc(x + d, 208.5, 2.5, O); }); line([[x - 8, 200], [x + 2, 200]], 3, K, [1, 1]); }); });
       mv(plume([[506, 166], [496, 150], [520, 136], [556, 140], [592, 126], [650, 122], [654, 134], [606, 146], [566, 158], [526, 158]], [], 509, 162, 0.42, go), () => { blob([[506, 166], [496, 150], [520, 136], [556, 140], [592, 126], [650, 122], [654, 134], [606, 146], [566, 158], [526, 158]], P); });
     },
     // 千本鳥居
@@ -319,19 +320,21 @@
       grp(1); box(-5, -5, 810, 250, P); disc(500, 40, 30, R);
       grp(2); for (let i = 0; i < 18; i++) { const x = i * 48, h = 34 + hash(i + 3) * 46; poly([[x - 26, 130], [x, 74 - h * 0.6], [x + 26, 130]], L); } box(-5, 118, 810, 130, L);
       grp(3); blob([[-10, 250], [-10, 120], [120, 96], [230, 120], [330, 104], [450, 88], [560, 60], [660, 70], [740, 100], [810, 92], [810, 250]], G);
-      grp(4); [[130, 86, 150], [480, 100, 90], [610, 84, 130]].forEach(([x, y, l]) => blob([[x, y], [x + l * 0.3, y - 13], [x + l * 0.7, y - 9], [x + l, y], [x + l * 0.7, y + 9], [x + l * 0.3, y + 8]], P));
+      grp(4); [[130, 86, 150], [480, 100, 90], [610, 84, 130]].forEach(([x, y, l], i) => mv(mist(i, 34), () => blob([[x, y], [x + l * 0.3, y - 13], [x + l * 0.7, y - 9], [x + l, y], [x + l * 0.7, y + 9], [x + l * 0.3, y + 8]], P)));
       // 山路上一座接一座，遠的先畫
       const N = 30, path = t => { const u = 1 - t; return [u * u * u * 470 + 3 * u * u * t * 590 + 3 * u * t * t * 660 + t * t * t * 350, u * u * u * 76 + 3 * u * u * t * 96 + 3 * u * t * t * 196 + t * t * t * 226, 0.2 + t * t * 0.62]; };
       for (let i = 0; i < N; i++) { grp(10 + i); const [x, y, k] = path(i / (N - 1) * 0.93), w = 44 * k + 5, h = 100 * k; if (i > 5) box(x - w * 0.8, y - h * 0.78, w * 1.6, h * 0.78, i % 2 ? K : '#7e2a22'); [-0.8, 0.8].forEach(d => line([[x + d * w, y + 3], [x + d * w, y - h]], 9 * k + 1.4, R, [1, 1])); line([[x - w * 1.25, y - h], [x, y - h + 2], [x + w * 1.25, y - h]], 11 * k + 1.6, R, [1, 1]); line([[x - w * 1.3, y - h - 6 * k], [x, y - h - 4 * k], [x + w * 1.3, y - h - 6 * k]], 5 * k + 1, K, [1, 1]); }
+      if (M) for (let i = 0; i < 4; i++) mv({ draw(c, t, k) { const u = (t / 34 + i / 4) % 1, [x, y, z] = path(0.86 - u * 0.86), e = k * Math.min(1, u * 9, (1 - u) * 9) * (0.92 + 0.08 * Math.sin(t * 5 + i * 2)), a = (1.6 + 7 * z) * e; [[a * 1.45, K], [a, '#f6c453']].forEach(([q, col]) => { c.fillStyle = col; c.beginPath(); c.ellipse(x + Math.sin(t * 2.2 + i) * 3 * z, y - 34 * z - 2, q, q * 1.25, 0, 0, TAU); c.fill(); }); } }, () => {}); // 提燈的人往山上走，只看得到燈
       // 最前面的大鳥居
       grp(50); poly([[238, 250], [238, 112], [392, 112], [392, 250]], K); for (let i = 0; i < 4; i++) { const d = 14 + i * 17; line([[238 + d, 250 - i * 9], [238 + d, 120 + i * 9]], 7 - i, R, [1, 1]); line([[392 - d, 250 - i * 9], [392 - d, 120 + i * 9]], 7 - i, R, [1, 1]); line([[238 + d, 122 + i * 9], [392 - d, 122 + i * 9]], 5 - i * 0.6, R, [1, 1]); } poly([[300, 214], [330, 214], [350, 250], [280, 250]], P);
       line([[234, 250], [238, 90]], 21, R, [1, 1]); line([[396, 250], [392, 90]], 21, R, [1, 1]); box(222, 238, 26, 14, K); box(384, 238, 26, 14, K); box(214, 118, 202, 13, R); box(302, 92, 26, 30, K); box(307, 97, 16, 20, P);
       blob([[196, 70], [196, 70], [250, 82], [315, 85], [380, 82], [434, 70], [434, 70], [430, 90], [380, 98], [315, 100], [250, 98], [200, 90]], R); blob([[186, 56], [186, 56], [250, 70], [315, 74], [380, 70], [444, 56], [444, 56], [440, 73], [380, 84], [315, 87], [250, 84], [190, 73]], K);
       // 石燈籠與狐狸
-      [[196, 246], [440, 246]].forEach(([x, y], i) => { grp(56 + i); box(x - 6, y - 30, 12, 32, P); box(x - 12, y - 46, 24, 18, P); box(x - 6, y - 42, 12, 11, R); poly([[x - 18, y - 45], [x, y - 60], [x + 18, y - 45]], K); });
+      [[196, 246], [440, 246]].forEach(([x, y], i) => { grp(56 + i); box(x - 6, y - 30, 12, 32, P); box(x - 12, y - 46, 24, 18, P); mv({ swap: { [R]: '#f6c453' }, f(c, t, k) { c.translate(x, y - 31); c.scale(1, 1 + 0.1 * k * Math.sin(t * 6 + i * 2)); c.translate(-x, 31 - y); } }, () => box(x - 6, y - 42, 12, 11, R)); poly([[x - 18, y - 45], [x, y - 60], [x + 18, y - 45]], K); });
       const trunk = (x, w, sd) => { grp(sd); blob([[x - w * 0.9, 256], [x - w * 0.55, 200], [x - w * 0.5, 90], [x - w * 0.5, -10], [x - w * 0.5, -10], [x + w * 0.5, -10], [x + w * 0.5, -10], [x + w * 0.5, 90], [x + w * 0.56, 200], [x + w, 256]], K); for (let i = 0; i < 4; i++) line([[x - w * 0.3 + i * w * 0.2, 6 + i * 20], [x - w * 0.28 + i * w * 0.2, 110], [x - w * 0.32 + i * w * 0.2, 180 + i * 10]], 2.6, L, [0.4, 0.2]); };
       trunk(34, 38, 60); trunk(134, 60, 62); trunk(690, 60, 64); trunk(774, 46, 66);
-      grp(70); [[20, 190, 180], [560, 220, 200], [660, 160, 150]].forEach(([x, y, l]) => blob([[x, y], [x + l * 0.3, y - 12], [x + l * 0.7, y - 8], [x + l, y + 2], [x + l * 0.7, y + 9], [x + l * 0.3, y + 8]], P));
+      grp(70); [[20, 190, 180], [560, 220, 200], [660, 160, 150]].forEach(([x, y, l], i) => mv(mist(i + 4, 46), () => blob([[x, y], [x + l * 0.3, y - 12], [x + l * 0.7, y - 8], [x + l, y + 2], [x + l * 0.7, y + 9], [x + l * 0.3, y + 8]], P)));
+      if (M) for (let i = 0; i < 16; i++) { grp(90 + i); const x = hash(i + 500) * 800, y = hash(i + 540) * 240 - 260, q = hash(i + 580); mv({ draw(c, t) { const Y = y + t * (13 + q * 9); if (Y < -12) return; const yy = (Y + 12) % 264 - 12, xx = ((x - t * (8 + q * 8) + 9 * Math.sin(t * 1.3 + i)) % 840 + 840) % 840 - 20; c.translate(xx, yy); c.rotate(t * 0.9 + i); c.fillStyle = i % 3 ? L : R; c.beginPath(); c.ellipse(0, 0, 3.4, 1.8, 0, 0, TAU); c.fill(); } }, () => {}); } // 落葉：動的時候才有
     },
     // 大阪：城、道頓堀、拱橋
     osaka() {
@@ -356,14 +359,14 @@
       // 道場
       grp(22); box(132, 134, 470, 104, K); box(120, 230, 496, 12, K); poly([[96, 142], [196, 60], [250, 6], [452, 6], [530, 62], [640, 138], [640, 150], [96, 152]], K); poly([[112, 134], [204, 60], [254, 14], [446, 14], [520, 64], [624, 134]], P); for (let i = 0; i < 13; i++) line([[262 + i * 15, 24], [230 + i * 21, 72], [150 + i * 36, 126]], 2.6, L, [0.4, 0.3]); line([[240, 10], [462, 10]], 11, K, [1, 1]); poly([[172, 118], [232, 48], [292, 118]], K); poly([[190, 114], [232, 64], [274, 114]], L); line([[232, 66], [232, 114]], 3, K, [1, 1]);
       lattice(156, 164, 76, 40, 7, 1, L); lattice(256, 160, 70, 68, 4, 4, Y); lattice(338, 160, 34, 68, 2, 4, Y); box(376, 158, 58, 72, P); lattice(438, 160, 34, 68, 2, 4, Y); lattice(494, 160, 80, 68, 5, 4, Y); [244, 484, 586].forEach(x => box(x - 5, 144, 10, 92, K)); box(384, 136, 44, 17, Y); line([[392, 145], [420, 144]], 4, K, [0.6, 0.6]);
-      box(380, 160, 50, 24, R); line([[405, 160], [405, 184]], 2.2, K); folk(404, 236, 1.7, U, 0, '#f3c9b0'); [246, 356, 456, 584].forEach(x => lamp(x, 170, 9, R));
+      mv(flap(380, 160, 0.6), () => { box(380, 160, 50, 24, R); line([[405, 160], [405, 184]], 2.2, K); }); mv(nod(404, 236, 1), () => folk(404, 236, 1.7, U, 0, '#f3c9b0')); [246, 356, 456, 584].forEach((x, i) => mv(sway(x, 151, 0.2, i * 1.1, 1, { [R]: '#ff8a63' }), () => lamp(x, 170, 9, R)));
       box(366, 240, 78, 8, K); box(356, 248, 98, 8, L);
       // 溪與橋
-      grp(30); blob([[330, 350], [370, 312], [450, 292], [560, 290], [680, 306], [810, 300], [810, 350]], U); dash([[420, 316, 60], [520, 306, 50], [560, 326, 90], [700, 322, 60], [450, 334, 70]], Y, 3.4); dash([[480, 322, 40], [640, 312, 40], [390, 332, 36], [670, 336, 60]], P);
+      grp(30); blob([[330, 350], [370, 312], [450, 292], [560, 290], [680, 306], [810, 300], [810, 350]], U); sea([[420, 316, 60], [520, 306, 50], [560, 326, 90], [700, 322, 60], [450, 334, 70]], Y, 3.4); sea([[480, 322, 40], [640, 312, 40], [390, 332, 36], [670, 336, 60]], P);
       grp(32); [470, 560, 640].forEach(x => box(x - 6, 276, 12, 52, K)); blob([[370, 310], [370, 310], [460, 274], [560, 262], [660, 276], [740, 310], [740, 310], [740, 324], [660, 292], [560, 278], [460, 290], [370, 324]], K); line([[376, 304], [460, 270], [560, 257], [660, 271], [734, 304]], 7, P, [0.8, 0.8]); line([[372, 288], [460, 252], [560, 240], [660, 253], [738, 288]], 5, K, [1, 1]); [380, 440, 500, 560, 620, 680, 730].forEach(x => { const y = 240 + ((x - 556) / 184) ** 2 * 48; line([[x, y - 4], [x, y + 26]], 6, K, [1, 1]); disc(x, y - 5, 5, P, 3); });
       const trunk = (x, w, sd) => { grp(sd); blob([[x - w, 320], [x - w * 0.56, 260], [x - w * 0.5, 120], [x - w * 0.5, -10], [x - w * 0.5, -10], [x + w * 0.5, -10], [x + w * 0.5, -10], [x + w * 0.5, 120], [x + w * 0.56, 260], [x + w, 320]], K); line([[x - w * 0.3, 0], [x - w * 0.32, 130], [x - w * 0.36, 280]], w * 0.24, P, [0.4, 0.4]); };
       trunk(28, 36, 40); trunk(112, 46, 42); trunk(776, 40, 44);
-      grp(50); dots(90, 0, 0, 800, 330, (x, y, q) => disc(x, y, 1.6 + q * 2.4, P));
+      grp(50); dots(90, 0, 0, 800, 330, (x, y, q) => mv(fall(x, y, -6 - q * 7, 16 + q * 18, x, 340), () => disc(x, y, 1.6 + q * 2.4, P)));
     }
   };
   const tall = id => id === 'dojo' ? 340 : H;
@@ -391,7 +394,7 @@
   const play = (cx, list, swap) => { for (const [p, col] of list) { cx.fillStyle = swap && swap[col] || col; cx.fill(p); } };
   // cv 蓋在原圖上，裁切方式跟原圖一樣（object-fit: cover，對準 focus%）
   function live(cv, id, focus = 50) {
-    const all = record(id), cx = cv.getContext('2d'), stat = { n: 0, ms: 0, max: 0 };
+    const all = record(id), HH = tall(id), cx = cv.getContext('2d'), stat = { n: 0, ms: 0, max: 0 };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let parts = [], sheets = [], grain = null, w = 0, h = 0, z = 1, ox = 0, oy = 0, last = -1, fps = 30, on = true, raf = 0;
     const sheet = fn => { const s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d'); x.setTransform(z, 0, 0, z, ox, oy); fn(x); return s; };
@@ -399,7 +402,7 @@
       const d = Math.min(2, devicePixelRatio || 1), nw = Math.round(cv.clientWidth * d), nh = Math.round(cv.clientHeight * d);
       if (!nw || !nh) return false;
       if (nw === w && nh === h) return true;
-      w = cv.width = nw; h = cv.height = nh; z = Math.max(w / W, h / H); ox = (w - W * z) * focus / 100; oy = (h - H * z) / 2; last = -1;
+      w = cv.width = nw; h = cv.height = nh; z = Math.max(w / W, h / HH); ox = (w - W * z) * focus / 100; oy = (h - HH * z) / 2; last = -1;
       // 窗外的不畫，中間沒東西動的底合成一張
       parts = [];
       for (const o of all) {
@@ -409,7 +412,7 @@
         else parts.push({ list: o.list });
       }
       sheets = parts.map(o => !o.m && o.list.length > 14 ? sheet(x => play(x, o.list)) : null); // 筆畫少的直接畫，省記憶體
-      grain = sheet(speckle);
+      grain = sheet(x => speckle(x, HH));
       return true;
     }
     function paint(t) {
@@ -417,7 +420,7 @@
       parts.forEach((o, i) => {
         if (sheets[i]) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(sheets[i], 0, 0); return; }
         cx.setTransform(z, 0, 0, z, ox, oy);
-        if (o.m && o.m.clip) { cx.save(); cx.beginPath(); cx.rect(o.m.clip[0], -10, o.m.clip[1] - o.m.clip[0], H + 20); cx.clip(); } // 只在這段裡看得到，兩頭有東西擋著
+        if (o.m && o.m.clip) { cx.save(); cx.beginPath(); cx.rect(o.m.clip[0], -10, o.m.clip[1] - o.m.clip[0], HH + 20); cx.clip(); } // 只在這段裡看得到，兩頭有東西擋著
         if (!o.m) play(cx, o.list);
         else if (o.m.draw) o.m.draw(cx, t, q);
         else { o.m.f(cx, t, q); play(cx, o.list, o.m.swap && t > 2 && Math.sin(t * 2.3 + o.ph * 3) + Math.sin(t * 3.7 + o.ph) > 0.9 ? o.m.swap : null); }
