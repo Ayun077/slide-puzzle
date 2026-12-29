@@ -3101,7 +3101,7 @@
     { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, mainPay: 2.15, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', hook: '三招齊發', hookJa: '三拍子', hookEn: 'Triple Threat', chips: [['撞擊', '衝突', 'Hit', '+$4'], ['袋口', '入賞', 'Pocket', '+3'], ['雙珠', '二玉', '2 balls', '25%']], stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
   // ---- 主線御守（2026-12-13 使用者拍板：強力御守是給主線用的，不進對戰）----
-  // 累計好禮拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
+  // 從商店的酉市熊手拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
   const MAIN_CHARMS = {
     banner: { zh: '開張旗', ja: '開店旗', en: 'Opening Banner', val: 2, spend: 150,
       tip: ['第一顆先養大再進袋，賺得最多。', '最初の一玉を育ててから入賞させるのがコツ。', 'Grow your first ball before it lands.'],
@@ -3115,7 +3115,7 @@
     bulwark: { zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: 2, spend: 4400,
       tip: ['手氣差的珠不會白白浪費，帳單緊的關卡最有感。', '外れ玉が無駄にならず、請求の厳しい台で頼れる。', 'Bad drops are not wasted; shines on tight bills.'],
       desc: v => [`每波有 ${v} 次，珠落入最低倍或封鎖袋時免費彈回重射`, `各波 ${v} 回、最低倍率・封鎖袋に落ちた玉を無料で再発射`, `${v} times per wave, a ball in the worst or locked pocket relaunches free`] },
-    rake: { zh: '金運熊手', ja: '金運熊手', en: 'Golden Rake', val: { mult: 1.6, cash: 100 }, spend: 8000,
+    rake: { zh: '大入袋', ja: '大入袋', en: 'Full-House Bag', val: { mult: 1.6, cash: 100 }, spend: 8000,
       tip: ['瞄準中央大當的打法，一進袋就翻一截。', '中央の大当りを狙う人ほど強い。', 'Aim for the center jackpot and cash in.'],
       desc: v => [`落入中央大當袋時進帳 x${v.mult}，再加 $${v.cash}`, `中央の大当り袋で収入 x${v.mult}、さらに +$${v.cash}`, `Center jackpot pays x${v.mult}, plus $${v.cash}`] }
   };
@@ -5886,9 +5886,8 @@
       q.f(q.e(50, 19, 13), CA.R, CA.Rd); q.n(q.e(45, 14, 3.6, 2.4, -0.6), CA.W); q.l('M26 30Q24 16 33 8M74 30Q76 16 67 8', CA.G, 5);
       [14, 32, 50, 68, 86].forEach(x => q.f(`M${x - 7} 50L${x} 36L${x + 7} 50V95H${x - 7}Z`, CA.S, CA.Sd, 3.8, 3)); q.f(q.b(4, 56, 92, 10, 3), CA.G, CA.Gd, 3.8, 3); q.f(q.b(4, 78, 92, 10, 3), CA.G, CA.Gd, 3.8, 3);
     },
-    rake(q) { // 熊手：竹爪掛滿小判和紅花
-      q.r('M50 48V96', CA.N, 6); [-34, -20.5, -7, 7, 20.5, 34].forEach(x => q.r(`M${50 + x * 0.32} 58L${50 + x} 20Q${50 + x} 8 ${50 + x * 0.8} 8`, CA.G, 4.4, 6));
-      q.f('M14 44Q50 24 86 44L80 58Q50 44 20 58Z', CA.R, CA.Rd, 3.8, 3); q.koban(26, 50, 18, -0.4); q.koban(74, 50, 18, 0.4); q.f(q.e(50, 48, 16.5), CA.W, CA.Wd, 3.8, 3); q.t('福', 50, 48, 22, CA.Rd); q.r('M44 68L36 84M56 68L64 84', CA.R, 4, 5);
+    rake(q) { // 大入袋：紅封套，中間白紙寫大入（代號是舊的，熊手上不再掛熊手）
+      q.f('M22 8H78V94H22Z', CA.R, CA.Rd, 3.8, 3); q.f('M32 34H68V86H32Z', CA.W, CA.Wd, 3, 2); q.r('M23 9L50 27L77 9', CA.N, 3); q.t('大', 50, 49, 24, CA.Rd); q.t('入', 50, 72, 24, CA.Rd);
     }
   };
   const charmCv = {};
@@ -8552,7 +8551,7 @@
       const items = bookKind === 'charm'
         ? Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)).map(id => {
           const ch = charmDef(id), own = mcOwn.includes(id);
-          const how = REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift');
+          const how = REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店的酉市熊手', 'ショップの熊手', 'Lucky Rake in the shop');
           return { id, own, name: L(ch.zh, ch.ja, ch.en), say: L(...ch.desc(ch.val)), how: own ? '' : how };
         })
         : RELICS.slice().sort((x, y) => found.includes(y.id) - found.includes(x.id)).map(rel => {
@@ -9787,16 +9786,12 @@
   // 2026-12-08 使用者拍板：不放商店裡買得到的東西，只有金錠和「回饋才有」的彈珠（GIFT_MARBLES）與零件（GIFT_PART_BASE）。
   // ingot = 金錠數；gmarble = 回饋限定彈珠；gpart = 回饋限定零件。之後由伺服器依累積消費發放。
   const SPEND_REWARDS = [
-    // 2026-12-13 使用者拍板：NT$150 / 450 / 2,500 / 4,400 / 8,000 這五檔是主線御守（開張旗、添玉囊、奪印鎚、鐵壁柵、金運熊手），門檻寫在 MAIN_CHARMS
+    // 2026-12-13 使用者拍板：NT$150 / 450 / 2,500 / 4,400 / 8,000 這五檔是主線御守（開張旗、添玉囊、奪印鎚、鐵壁柵、大入袋），門檻寫在 MAIN_CHARMS
     { spend: 30, ingot: 300 }, { spend: 60, ingot: 600 }, { spend: 300, ingot: 1200 }, { spend: 800, ingot: 2400 },
     { spend: 1000, gpart: 'senryo' }, { spend: 1300, ingot: 3000 }, { spend: 2000, gmarble: 'kinshachi' },
     { spend: 5000, gpart: 'raiko' }, { spend: 6000, ingot: 9000 },
     { spend: 9000, gmarble: 'goyo' }
   ];
-  const SPEND_KIND = {
-    charm: ['對戰御守', '対戦御守', 'VS Charm'], mcharm: ['主線御守', 'ステージ御守', 'Stage Charm'], ingot: ['御用金', '御用金', 'Koban'],
-    gmarble: ['限定彈珠', '限定玉', 'Gift Marble'], gpart: ['限定零件', '限定パーツ', 'Gift Part']
-  };
   // 全部檔位（御守＋其他回饋），依門檻由低到高
   function spendLadder() {
     const tiers = Object.keys(VS_CHARMS).map(id => ({ spend: VS_CHARMS[id].spend, charm: id }))
@@ -9807,15 +9802,14 @@
   // 一檔回饋的顯示資料：{ kind, name, draw(cv), lines }
   function spendRewardInfo(t) {
     const blank = cv => { const c = cv.getContext('2d'); const s = cv.width / 48; c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 48, 48); return c; };
-    const only = ''; // 「商店買不到」那行拿掉了：格子本身就在累計好禮裡
     if (t.charm) {
       const ch = VS_CHARMS[t.charm];
-      return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))] };
+      return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip)), L('只在對戰生效，自動帶上', '対戦だけで有効。自動で装備。', 'Versus only. Equipped automatically.')] };
     }
     if (t.mcharm) {
       const ch = MAIN_CHARMS[t.mcharm];
       return { kind: 'mcharm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.mcharm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip)),
-        L('只在主線闖關生效，自動帶上', '入手後、ステージ挑戦で毎回自動装備。対戦・無限・日替わりでは使えません。', 'Auto-equipped in every stage run. Not used in Versus, Endless or Daily.'), only] };
+        L('只在主線闖關生效，自動帶上', '入手後、ステージ挑戦で毎回自動装備。対戦・無限・日替わりでは使えません。', 'Auto-equipped in every stage run. Not used in Versus, Endless or Daily.')] };
     }
     if (t.ingot) {
       const icon = t.ingot >= 6000 ? 'ingot3' : t.ingot >= 1200 ? 'ingot2' : 'ingot';
@@ -9827,84 +9821,185 @@
       const pt = PARTS[t.gpart];
       return {
         kind: 'gpart', name: L(pt.name, pt.nameJa, pt.nameEn), draw: cv => drawShowaPeg(blank(cv), t.gpart, 24, 24, 15, THEMES[0], 0, 0.3, false, 1),
-        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L(`開局多帶 1 個；單機不再出${PARTS[GIFT_PART_BASE[t.gpart]].name}，全換成它`, '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.'), only]
+        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L(`開局多帶 1 個；單機不再出${PARTS[GIFT_PART_BASE[t.gpart]].name}，全換成它`, '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.')]
       };
     }
     const m = GIFT_MARBLES.find(x => x.id === t.gmarble);
     return {
       kind: 'gmarble', name: L(m.name, m.nameJa, m.nameEn), draw: cv => drawMarbleShowa(blank(cv), m, 24, 24, 15),
-      lines: [`${marbleHook(m)}<details class="marble-more"><summary>${L('詳細數值', '詳しい数値', 'Details')}</summary>${marbleTips(m)}</details>`, L('到彈珠分頁換上。所有模式都能用', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.'), only]
+      lines: [`${marbleHook(m)}<details class="marble-more"><summary>${L('詳細數值', '詳しい数値', 'Details')}</summary>${marbleTips(m)}</details>`, L('到彈珠分頁換上。所有模式都能用', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.')]
     };
   }
-  function buildCharmLadder() {
-    const st = vsCharmState();
-    const testMode = walletTest();
-    const spent = Math.max(0, Number(walletOn() ? walletState().spend : save.spendTotal) || 0); // 累計儲值：由伺服器給（Google Play 收據驗證後加）
-    const tiers = spendLadder();
-    const owns = t => t.charm ? st.unlocked.includes(t.charm)
+  // ===== 商店最下面的酉市熊手：累計儲值每到一檔，攤主多綁一件（2026-12-29 定案）=====
+  // 原圖在 design/kumade/draw.js。位置照 360×592 的版面：門檻 → [中心 x, 中心 y, 大小]
+  const KUMADE_SLOT = { 0: [166, 376, 56], 30: [30, 434, 44], 60: [66, 460, 44], 150: [116, 366, 58], 200: [217, 372, 56], 300: [102, 482, 44], 450: [270, 364, 64], 600: [341, 238, 50], 800: [256, 482, 44], 1000: [60, 206, 58], 1300: [292, 460, 44], 1600: [240, 164, 58], 2000: [182, 164, 54], 2500: [300, 190, 76], 3600: [122, 176, 78], 4400: [56, 332, 80], 5000: [84, 258, 68], 6000: [330, 434, 46], 8000: [292, 278, 92], 9000: [328, 336, 62], 10000: [186, 260, 146] };
+  const KUMADE_IDS = ['koban', 'wide', 'toll', 'free', 'spare', 'bell', 'chest', 'banner', 'pouch', 'hammer', 'bulwark', 'rake', 'senryo', 'raiko', 'kinshachi', 'goyo']; // kumade_goods.webp 的格子順序（4×4）
+  const kumadeId = t => t.charm || t.mcharm || t.gpart || t.gmarble || 'koban';
+  let kumadeGoods = null, kumadeBusy = false; // 掛的東西的圖；正在演「綁上去」
+  function kumadePaint(cv, t, own) {
+    if (!kumadeGoods) { kumadeGoods = new Image(); kumadeGoods.src = './kumade_goods.webp'; }
+    const draw = () => {
+      const c = cv.getContext('2d'), i = KUMADE_IDS.indexOf(kumadeId(t)), w = cv.width, h = cv.height;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+      c.drawImage(kumadeGoods, i % 4 * 384, Math.floor(i / 4) * 384, 384, 384, 0, 0, w, h);
+      if (own) return;
+      c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.93; c.fillStyle = '#b8955a'; c.fillRect(0, 0, w, h); // 還沒拿到的只留影子
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    };
+    if (kumadeGoods.complete && kumadeGoods.naturalWidth) draw(); else kumadeGoods.addEventListener('load', draw, { once: true });
+  }
+  const kumadeSpent = () => Math.max(0, Number(walletOn() ? walletState().spend : save.spendTotal) || 0); // 由伺服器給（Google Play 收據驗證後加）
+  function kumadeOwned(t) {
+    return t.charm ? vsCharmState().unlocked.includes(t.charm)
       : t.gmarble ? save.unlockedMarbles.includes(t.gmarble)
       : t.gpart ? giftPartsOwned().includes(t.gpart)
       : t.mcharm ? mainCharmsOwned().includes(t.mcharm)
-      : spent >= t.spend;
-    const next = tiers.find(t => !owns(t));
-    const money = n => `NT$${n.toLocaleString()}`;
-    const at = t => t.spend ? money(t.spend) : L('支持包', '応援用', 'Support');
-    const card = document.createElement('div');
-    card.className = 'charm-pouch charm-ladder full-span-card';
-    card.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('累計好禮', '累計特典', 'Milestone Gifts')}</strong><span>${L(`累計 ${money(spent)}`, `累計 ${money(spent)}`, `Total ${money(spent)}`)}</span></div>
-      <div class="spend-road"></div>`;
-    const road = card.querySelector('.spend-road');
-    let nextCell = null;
-    tiers.forEach(t => {
-      const own = owns(t);
-      const info = spendRewardInfo(t);
-      const gift = !!(t.gmarble || t.gpart || t.mcharm);
-      const cell = document.createElement('button');
-      cell.type = 'button';
-      cell.className = `spend-cell${t.charm ? ' charm' : ''}${gift ? ' gift' : ''} ${own ? 'on' : t === next ? 'next' : 'locked'}`;
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = 96;
-      info.draw(cv);
-      cell.appendChild(cv);
-      const meta = document.createElement('span');
-      meta.className = 'spend-cell-meta';
-      meta.innerHTML = `<i>${escHtml(L(...SPEND_KIND[info.kind]))}</i><b>${escHtml(info.name)}</b><small>${escHtml(own ? L('已拿到', '入手済み', 'Owned') : at(t))}</small>`;
-      cell.appendChild(meta);
-      const title = t.charm ? info.name : `${L(...SPEND_KIND[info.kind])}・${info.name}`;
-      // 試玩期間（還沒接帳單）：限定彈珠與零件可以先解鎖試用，也可以收回
-      const tryBtn = !gift || !testMode ? [] : [{
-        label: own ? L('試玩期間：收回', '試用をやめる', 'Stop trial') : L('試玩期間：先拿來試用', '試遊期間：試用する', 'Test period: try it'), cls: own ? 'secondary' : 'primary',
-        onClick: () => {
-          if (walletOn()) { walletDo('sp_test_toggle', { p_item: t.gmarble ? `marble:${t.gmarble}` : t.mcharm ? `relic:${t.mcharm}` : `gpart:${t.gpart}` }, () => { sfxChinJara(); renderHub(); }); return; }
-          if (t.gmarble) {
-            if (own) { save.unlockedMarbles = save.unlockedMarbles.filter(x => x !== t.gmarble); if (save.equippedMarble === t.gmarble) save.equippedMarble = 'brass'; }
-            else { save.unlockedMarbles.push(t.gmarble); save.equippedMarble = t.gmarble; }
-          } else if (t.mcharm) {
-            const mc = mainCharmsOwned();
-            if (own) save.mainCharms = mc.filter(x => x !== t.mcharm); else mc.push(t.mcharm);
-          } else {
-            const gp = giftPartsOwned();
-            if (own) save.giftParts = gp.filter(x => x !== t.gpart); else gp.push(t.gpart);
-          }
-          persist(); sfxChinJara(); renderHub();
+      : kumadeSpent() >= t.spend;
+  }
+  // 存檔記哪幾件已經演過「綁上去」。換帳號、換手機、剛改版：手上有的都算演過，不重播
+  function kumadeState() {
+    const who = walletOn() ? String(walletState().code || '') : '', got = spendLadder().filter(kumadeOwned).map(t => t.spend);
+    let k = save.kumade;
+    if (!k || !Array.isArray(k.seen) || k.who !== who) k = save.kumade = { who, seen: got, intro: !!(k && k.intro) };
+    k.seen = k.seen.filter(n => got.includes(n)); // 退款或收回試用的，下次拿到再演一次
+    return k;
+  }
+  const kumadeNt = n => `NT$${n.toLocaleString()}`;
+  const kumadeName = t => t.ingot ? (walletOn() ? L('御用金 ', '御用金 ', 'Koban ') : L('金錠 ', '金塊 ', 'Ingots ')) + t.ingot.toLocaleString() : spendRewardInfo(t).name;
+  const kumadeNeed = t => t.spend
+    ? L(`還差 ${kumadeNt(Math.max(0, t.spend - kumadeSpent()))}`, `あと ${kumadeNt(Math.max(0, t.spend - kumadeSpent()))}`, `${kumadeNt(Math.max(0, t.spend - kumadeSpent()))} to go`)
+    : L('買支持包附贈', '応援パックに付属', 'Comes with the Support Pack');
+  // 點任何一件（沒拿到的也行）：大圖、效果、用在哪、還差多少
+  function kumadeLook(t) {
+    const own = kumadeOwned(t), gift = !!(t.gmarble || t.gpart || t.mcharm);
+    // 試玩期間（還沒接帳單）：限定彈珠、零件、主線御守可以先拿來試用，也可以收回
+    const buttons = !gift || !walletTest() ? [] : [{
+      label: own ? L('收回試用', '試用をやめる', 'Stop trial') : L('先拿來試用', '試用する', 'Try it'), cls: own ? 'secondary' : 'primary',
+      onClick: () => {
+        const done = () => { const k = kumadeState(); if (!own && !k.seen.includes(t.spend)) k.seen.push(t.spend); persist(); sfxChinJara(); renderHub(); };
+        if (walletOn()) { walletDo('sp_test_toggle', { p_item: t.gmarble ? `marble:${t.gmarble}` : t.mcharm ? `relic:${t.mcharm}` : `gpart:${t.gpart}` }, done); return; }
+        if (t.gmarble) {
+          if (own) { save.unlockedMarbles = save.unlockedMarbles.filter(x => x !== t.gmarble); if (save.equippedMarble === t.gmarble) save.equippedMarble = 'brass'; }
+          else { save.unlockedMarbles.push(t.gmarble); save.equippedMarble = t.gmarble; }
+        } else if (t.mcharm) {
+          const mc = mainCharmsOwned();
+          if (own) save.mainCharms = mc.filter(x => x !== t.mcharm); else mc.push(t.mcharm);
+        } else {
+          const gp = giftPartsOwned();
+          if (own) save.giftParts = gp.filter(x => x !== t.gpart); else gp.push(t.gpart);
         }
-      }];
-      cell.addEventListener('click', () => openModeSheet({
-        draw: info.draw, title, badge: own ? L('已拿到', '入手済み', 'Owned') : at(t), jade: own,
-        sheet: () => ({
-          info: info.lines.filter(Boolean).concat(own ? [] : [`<span class="ms-note">${escHtml(t.spend
-            ? L(`累計儲值滿 ${money(t.spend)} 自動送。`, `累計 ${money(t.spend)} で進呈。`, `Granted at ${money(t.spend)} total top-up.`)
-            : L('支持包附贈。', '応援パックに付属。', 'Comes with the Support Pack.'))}</span>`]),
-          buttons: tryBtn
-        })
-      }));
-      road.appendChild(cell);
-      if (t === next) nextCell = cell;
+        done();
+      }
+    }];
+    openModeSheet({ draw: cv => kumadePaint(cv, t, true), title: kumadeName(t), badge: own ? L('已綁上', '付いています', 'Tied on') : kumadeNeed(t), jade: own, sheet: () => ({ info: spendRewardInfo(t).lines.filter(Boolean), buttons }) });
+  }
+  // 第一次看到熊手：三格圖三句話說明酉市；之後按標題旁的「？」重看。返回鍵走 closeTopModal 的 [data-esc]
+  function kumadeIntro() {
+    const old = document.getElementById('kumadeIntro'); if (old) old.remove();
+    const k = kumadeState(); if (!k.intro) { k.intro = true; persist(); }
+    const say = [L('十一月的酉日，淺草有夜市，<br>大家叫它「酉市」。', '十一月の酉の日、<br>浅草に立つのが「酉の市」。', 'In November, Asakusa holds<br>a night fair: Tori-no-Ichi.'),
+      L('熊手能把錢掃進店裡，<br>開店的人都來買。', '商売人は熊手を買い、<br>福とお金をかき込む。', 'Shopkeepers buy a rake there<br>to rake in money and luck.'),
+      L('累計儲值每到一檔，<br>攤主就多綁一件送你。', 'チャージ累計が届くたび、<br>縁起物がひとつ増える。', 'Each top-up total you reach<br>ties one more gift on yours.')];
+    const w = document.createElement('div');
+    w.id = 'kumadeIntro'; w.className = 'modal show-modal kumade-intro';
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', L('酉市熊手', '酉の市の熊手', 'Lucky Rake'));
+    w.innerHTML = `<div>${say.map((x, i) => `<i style="background-position:0 ${i * 50}%"></i><p>${x}</p>`).join('')}<button type="button" data-esc>${L('知道了', 'わかった', 'Got it')}</button></div>`;
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('button')) { sfxWoodThud(); w.remove(); } });
+    vsModal.parentNode.appendChild(w);
+  }
+  // 儲值到帳：一次秀一件，按「綁上去」才飛上熊手。同一次的御用金合成一件
+  function kumadeArrive() {
+    const k = kumadeState(), fresh = spendLadder().filter(t => kumadeOwned(t) && !k.seen.includes(t.spend));
+    if (!fresh.length) return;
+    const gold = fresh.filter(t => t.ingot), queue = fresh.filter(t => !t.ingot).map(t => [t]);
+    if (gold.length) queue.unshift(gold);
+    kumadeBusy = true;
+    const mark = list => { const s = kumadeState(); list.forEach(t => { if (!s.seen.includes(t.spend)) s.seen.push(t.spend); }); persist(); };
+    const center = () => { const r = hubContent.querySelector('.kumade-rake'); if (r) r.scrollIntoView({ block: 'center' }); };
+    const finish = () => { mark(fresh); kumadeBusy = false; renderHub(); requestAnimationFrame(center); };
+    const tie = (group, done) => {
+      const from = modeSheetEl.querySelector('.ms-top canvas').getBoundingClientRect();
+      mark(group); sfxWoodThud(); renderHub(); center();
+      group.forEach(t => {
+        const b = hubContent.querySelector(`.kumade-it[data-spend="${t.spend}"]`); if (!b) return;
+        const to = b.getBoundingClientRect(), f = document.createElement('canvas');
+        f.width = f.height = 288; kumadePaint(f, t, true); f.className = 'kumade-fly'; b.classList.add('hide');
+        // 說明紙關掉後量不到大小，就從畫面中間飛
+        const sw = from.width || 96, sx = from.width ? from.left + sw / 2 : innerWidth / 2, sy = from.width ? from.top + sw / 2 : innerHeight / 2;
+        f.style.cssText = `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;transform:translate(${sx - to.left - to.width / 2}px,${sy - to.top - to.height / 2}px) scale(${sw / to.width})`;
+        document.body.appendChild(f); void f.offsetWidth; f.style.transform = 'none';
+        setTimeout(() => { f.remove(); b.classList.remove('hide'); b.classList.add('tied'); }, 430);
+      });
+      setTimeout(sfxChinJara, 430); setTimeout(done, 950);
+    };
+    const step = () => {
+      const g = queue.shift(); if (!g) { finish(); return; }
+      const t = g[0], sum = g.reduce((n, x) => n + (x.ingot || 0), 0);
+      let picked = false;
+      const go = (list, next) => { picked = true; tie(list, next); };
+      const buttons = [{ label: L('綁上去', '結ぶ', 'Tie it on'), cls: 'primary', onClick: () => go(g, step) }];
+      if (queue.length >= 3) buttons.push({ label: L(`剩下 ${queue.length} 件一起綁`, `残り${queue.length}つもまとめて`, `Tie the other ${queue.length} too`), cls: 'secondary', onClick: () => go(g.concat(...queue.splice(0)), step) });
+      openModeSheet({ draw: cv => kumadePaint(cv, t, true), title: sum ? kumadeName({ ingot: sum }) : kumadeName(t),
+        sheet: () => ({ noBack: true, info: [sum ? L('已經加進去了', '加算しました', 'Already added') : spendRewardInfo(t).lines[0]], buttons }) });
+      // 點外面或按返回鍵：東西早就到手了，直接算綁好
+      const el = modeSheetEl, ob = new MutationObserver(() => {
+        if (!el.classList.contains('hidden')) return;
+        ob.disconnect(); setTimeout(() => { if (!picked) finish(); }, 0);
+      });
+      ob.observe(el, { attributes: true, attributeFilter: ['class'] });
+    };
+    step();
+  }
+  const kumadeQuiet = () => !kumadeBusy && !run && activeTab === 'shop' && !document.querySelector('.modal:not(.hidden)');
+  // 畫好之後：有剛到手的先演；沒有的話，第一次露出一半時跳說明
+  function kumadeWatch(rake) {
+    const k = kumadeState(), late = () => spendLadder().some(t => kumadeOwned(t) && !kumadeState().seen.includes(t.spend));
+    if (!kumadeBusy && late()) {
+      const wait = setInterval(() => {
+        if (!rake.isConnected || !late()) { clearInterval(wait); return; }
+        if (kumadeQuiet()) { clearInterval(wait); kumadeArrive(); }
+      }, 400);
+      return;
+    }
+    if (k.intro || kumadeBusy) return;
+    const ob = new IntersectionObserver(list => {
+      if (kumadeState().intro || !rake.isConnected) { ob.disconnect(); return; }
+      if (list.some(x => x.isIntersecting) && kumadeQuiet()) { ob.disconnect(); kumadeIntro(); }
+    }, { threshold: [0.5, 0.7, 0.9] });
+    ob.observe(rake);
+  }
+  function buildCharmLadder() {
+    const seen = kumadeState().seen, tiers = spendLadder(), has = t => kumadeOwned(t) && seen.includes(t.spend);
+    const next = tiers.find(t => t.spend && !kumadeOwned(t)) || tiers.find(t => !kumadeOwned(t));
+    const el = document.createElement('div');
+    el.className = 'kumade full-span-card';
+    el.innerHTML = `<div class="kumade-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><button type="button" class="kumade-q" aria-label="${L('酉市是什麼', '酉の市とは', 'What is this?')}">?</button><span>${L('累計', '累計', 'Total')} ${kumadeNt(kumadeSpent())}</span></div><div class="kumade-rake"></div>`;
+    const rake = el.querySelector('.kumade-rake');
+    tiers.forEach(t => {
+      const [x, y, size] = KUMADE_SLOT[t.spend], own = has(t), b = document.createElement('button'), cv = document.createElement('canvas');
+      b.type = 'button';
+      b.className = `kumade-it${own ? ' on' : t === next ? ' next' : ''}`;
+      b.dataset.spend = t.spend;
+      b.style.cssText = `left:${x / 3.6}%;top:${y / 5.92}%;width:${size / 3.6}%`;
+      cv.width = cv.height = Math.round(size * 3); kumadePaint(cv, t, own);
+      b.appendChild(cv);
+      b.setAttribute('aria-label', `${kumadeName(t)}・${own ? L('已綁上', '付いています', 'Tied on') : kumadeNeed(t)}`);
+      if (!own) b.insertAdjacentHTML('beforeend', `<small>${t.spend ? t.spend.toLocaleString() : L('支持包', '応援', 'Pack')}</small>`);
+      b.addEventListener('click', () => { sfxWoodThud(); kumadeLook(t); });
+      rake.appendChild(b);
     });
-    // 一打開就捲到下一檔
-    if (nextCell) requestAnimationFrame(() => { road.scrollLeft = Math.max(0, nextCell.offsetLeft - road.offsetLeft - 8); });
-    return card;
+    const tag = document.createElement('button');
+    tag.type = 'button'; tag.className = 'kumade-tag';
+    const left = next && next.spend ? kumadeNt(Math.max(0, next.spend - kumadeSpent())) : '';
+    tag.innerHTML = !next ? L('綁滿了', '満願', 'All tied on')
+      : !next.spend ? L(`只差支持包的<br>${kumadeName(next)}`, `あとは応援パックの<br>${kumadeName(next)}`, `Only the Support Pack's<br>${kumadeName(next)} left`)
+      : !kumadeSpent() ? L('常來光顧<br>攤主就多綁一件', 'ひいきにすると<br>縁起物がひとつ増える', 'Every visit,<br>one more charm')
+      : L(`再 <b>${left}</b><br>綁上${kumadeName(next)}`, `あと <b>${left}</b><br>${kumadeName(next)}`, `<b>${left}</b> more<br>${kumadeName(next)}`);
+    if (next) tag.addEventListener('click', () => { sfxWoodThud(); kumadeLook(next); }); else tag.disabled = true;
+    rake.appendChild(tag);
+    el.querySelector('.kumade-q').addEventListener('click', () => { sfxWoodThud(); kumadeIntro(); });
+    kumadeWatch(rake);
+    return el;
   }
 
   // ===== 伺服器記帳（supabase/wallet.sql）=====
@@ -9968,6 +10063,7 @@
     const giftIds = GIFT_MARBLES.map(m => m.id), gm = has('marble:').filter(id => giftIds.includes(id));
     save.unlockedMarbles = save.unlockedMarbles.filter(id => !giftIds.includes(id)).concat(gm);
     if (giftIds.includes(save.equippedMarble) && !gm.includes(save.equippedMarble)) save.equippedMarble = 'brass';
+    kumadeState(); // 熊手：換帳號時先記下手上有的
     // 通行證：付費線開通、付費線與免費線第 5／10 階的領取紀錄
     const ps = passState();
     if (w.season === ps.season) {
@@ -10736,7 +10832,7 @@
         btn.textContent = L('換上', '使う', 'Use');
         btn.addEventListener('click', () => { save.equippedMarble = m.id; persist(); sfxWoodThud(); renderHub(); });
       } else if (m.gift) {
-        btn.className += ' ghost'; btn.textContent = L('累計好禮送', '累計特典', 'Gift only'); btn.disabled = true;
+        btn.className += ' ghost'; btn.textContent = L('熊手附贈', '熊手の特典', 'Rake gift'); btn.disabled = true;
       } else {
         btn.innerHTML = `${L('買', '購入', 'Buy')}<span class="cost"><i class="pu ingot"></i>${m.price.toLocaleString()}</span>`;
         btn.disabled = save.gems < m.price;
@@ -10779,7 +10875,7 @@
       b.className = `mbox-cell${owned ? ' owned' : ''}${m.id === marbleSel ? ' sel' : ''}`;
       const tag = eq ? `<em class="use">${L('使用中', '使用中', 'In use')}</em>`
         : owned ? (lv ? `<em class="lv">${'<i></i>'.repeat(lv)}</em>` : '')
-        : m.gift ? `<em>${L('好禮', '特典', 'Gift')}</em>`
+        : m.gift ? `<em>${L('熊手', '熊手', 'Rake')}</em>`
         : `<em class="${save.gems >= m.price ? 'can' : ''}"><i class="pu ingot"></i>${m.price.toLocaleString()}</em>`;
       b.innerHTML = `<span class="mbox-well"><canvas width="198" height="198"></canvas>${tag}</span><b>${escHtml(T(m, 'name'))}</b>`;
       drawMarbleShowa(b.querySelector('canvas').getContext('2d'), m, 99, 99, 78);
@@ -22648,7 +22744,7 @@
           if (m.valMult && m.valMult > 1) boost(m.valMult); // 研磨等級加成
           const payM = run.mode === 'campaign' && m.mainPay || m.payMult; // mainPay 只在主線生效：名台、每日、無盡有排名，照舊用 payMult
           if (!run.vs && payM) earned = Math.round(earned * payM); // 彈珠落袋倍率（對戰另有 VS_MARBLE_VAL）
-          const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 金運熊手（主線御守）
+          const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 大入袋（主線御守）
           if (rakeV) {
             boost(rakeV.mult);
             addPopup(b.x, H - 108, `${L('熊手','熊手','RAKE')} x${rakeV.mult} +$${rakeV.cash}`, '#a82b24');
@@ -25147,7 +25243,7 @@
       vsBotThink,
       VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, DUEL_STAGES, GUESTS, guestRoll, guestLevel, guestPrize, guestSt, startGuest, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
       REGION_CHARMS, REGION_CHARM_MAX, regionCharmsOwned, regionCharmsOn, regionCharmToggle,
-      VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
+      VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo, KUMADE_SLOT, KUMADE_IDS, kumadeId, kumadeOwned, kumadeState, buildCharmLadder,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,
