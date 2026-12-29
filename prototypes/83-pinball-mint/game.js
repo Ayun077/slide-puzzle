@@ -1169,9 +1169,10 @@
       hit: ['慢慢來', 'ゆっくりな', 'No rush'], near: ['快湊到了！', 'もう少しだ！', 'Almost!'], win: ['錢貨兩清！', '毎度あり！', 'Paid in full!'], lose: ['那我拆走囉', 'じゃ、外すぜ', 'I\'ll take it back'],
       hub: {
         bye: ['「巡邏的要來了，我先閃，別說你看過我。」', '「見回りが来る。俺に会ったことは内緒だぜ。」', '"Patrol\'s coming. You never saw me."'],
-        near: ['「{w}第 {n} 關就差一點？缺零件就說一聲。」', '「{w}第{n}台、あと少しだったか？部品なら声をかけな。」', '"Just short on stage {n}? Tell me if you need parts."'],
+        sell: ['「今天有三樣好貨，只賣你一樣。」', '「今日はいい品が三つ。売るのは一つだけだ。」', '"Three fine goods today. I\'ll sell you just one."'], // 有貨可買時第一句，旁邊有「看貨」
+        near: ['「{w}第 {n} 關就差一點？別急，再試一次。」', '「{w}第{n}台、あと少しだったか？焦るな、もう一度だ。」', '"Just short on stage {n}? No rush. Try again."'],
         lose: ['「第 {n} 關沒過？那台我看過，零件要先補滿。」', '「第{n}台が駄目だったか。あの台は先に部品を揃えな。」', '"Stuck on stage {n}? Fill that board with parts first."'],
-        win: ['「第 {n} 關過了？那你現在一定有錢，要不要看貨？」', '「第{n}台を抜けた？なら金はあるな。品を見るか？」', '"Beat stage {n}? Then you have cash. Want to see my goods?"'],
+        win: ['「第 {n} 關過了？那你現在一定有錢，請我喝一杯吧。」', '「第{n}台を抜けた？なら金はあるな。一杯おごれよ。」', '"Beat stage {n}? Then you have cash. Buy me a drink."'],
         idle: ['「我的貨絕對乾淨。嗯，至少我有擦過。」', '「うちの品は綺麗なもんさ。まあ、拭いたからな。」', '"My goods are clean. Well, I wiped them, at least."'],
         gift: ['「你爺爺的手電筒還亮嗎？我才剛換過電池。」', '「爺さんの懐中電灯、まだ点くか？電池は替えたばかりだ。」', '"Does his flashlight still work? I just changed the battery."']
       }
@@ -12241,9 +12242,10 @@
     if (week) { stage = week.stage; marble = week.marble; week.relics.forEach(r => starterRelics.push(r)); }
     if (mode !== 'versus' && mode !== 'train') marble = souledMarble(marble); // 魂每個模式都生效；對戰在 vsMarble 依雙方各自的魂算
 
+    const goods = mode === 'campaign' && !forceCoach ? brokerTake(stage) : ''; // 黑市商人那裡買的
     const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
-      const unpicked = RELICS.filter(r => !starterRelics.includes(r.id) && relicUnlocked(r));
+      const unpicked = RELICS.filter(r => !starterRelics.includes(r.id) && r.id !== goods && relicUnlocked(r));
       if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
     }
 
@@ -12342,6 +12344,7 @@
     if (run.dark && !save.darkTried) { save.darkTried = 1; persist(); }
     run.tulipOpen = tulipWithPin(run.tulipOpen); // 花簪（地區御守）：第一波
     starterRelics.forEach(rid => grantRelic(rid));
+    if (goods) { for (let i = 0; i < BROKER_LV; i++) grantRelic(goods); brokerNote(goods); }
     // 名匠釘拔券 2026-12-13 起不再販售（改成無盡解鎖）；之前買的照樣用得掉。第壹關不吃券
     run.pinPulls = pinPullMax();
     if (mode === 'campaign' && stage.id !== 0 && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
@@ -20469,11 +20472,11 @@
 
   // ---- 店面的客人：見過面的常客會坐在店裡，點一下聊你最近的成績 ----
   let hubTalk = { id: '', i: 0 }, hubGreet = false;
-  function patronHubLine(id, i = 0) {
+  function patronHubLine(id, i = 0, pitch = true) {
     const h = PATRONS[id].hub, r = save.lastRun, hrs = r ? (Date.now() - r.t) / 36e5 : 1e9;
     const day = t => new Date(t).toDateString(), on = r ? day(r.t) : '';
     const w = hrs < 1 ? L('剛剛', 'さっき', '') : on === day(Date.now()) ? L('今天', '今日', '') : on === day(Date.now() - 864e5) ? L('昨天', '昨日', '') : L('上次', 'この前', '');
-    const kinds = [r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && 'gift'].filter(Boolean);
+    const kinds = [pitch && id === 'broker' && brokerOpen() && 'sell', r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && 'gift'].filter(Boolean);
     return L(...h[kinds[i % kinds.length]]).replace('{w}', w).replace('{n}', r ? r.s + 1 : '');
   }
   const patronGuests = () => PATRON_IDS.filter(id => patronSt(id).n > 0);
@@ -20597,6 +20600,80 @@
     walletToast(L(`頭銜「${it.zh}」到手`, `称号「${it.ja}」を獲得`, `New title: ${it.en}`));
   }
 
+  // ---- 黑市商人的皮箱（2026-12-29 使用者：「讓他真的賣東西」）：他在主頁時可以看貨。三樣小物挑一樣、一天一樣，直接滿級，下次打沒過的關自動帶上 ----
+  // 一開始賣零件，量出來第 14 關以後沒用（佔位置，越多越差）；滿級小物各關都約多賺 25%
+  const BROKER_LV = 3;
+  const brokerPrice = () => Math.max(30, Math.round(newestStageFee() / 3 / 10) * 10); // 跟贏一次客人的賞金一樣
+  const brokerBox = () => (save.brokerBox && typeof save.brokerBox === 'object' && RELICS.some(x => x.id === save.brokerBox.k) ? save.brokerBox : null);
+  const brokerOpen = () => { const b = brokerBox(); return patronSt('broker').n > 0 && featureOn('relics') && !(b && (b.held || b.d === getTodayKey())); };
+  function brokerGoods() { // 同一天看都是這三樣；結緣紅線要有磁石才有用，不賣
+    const rng = makeSeededRng('broker-' + getTodayKey()), pool = RELICS.filter(x => relicUnlocked(x) && x.id !== 'red_thread').map(x => x.id);
+    return [0, 1, 2].map(() => pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+  }
+  function brokerBuy(k) {
+    const price = brokerPrice();
+    if (!brokerOpen() || !brokerGoods().includes(k) || save.gems < price) return false;
+    save.gems -= price;
+    save.brokerBox = { d: getTodayKey(), k, held: true };
+    persist();
+    return true;
+  }
+  // 開局帶上：只用在還沒過的關（全部過了就任何一關），重打舊關不會浪費掉
+  function brokerTake(stage) {
+    const b = brokerBox(), done = save.clearedStages || [];
+    if (!b || !b.held || (done.includes(stage.id) && STAGES.some(st => (st.ch || 0) < CAMPAIGN_CHAPTERS && !done.includes(st.id)))) return '';
+    save.brokerBox = { ...b, held: false };
+    persist();
+    return b.k;
+  }
+  // 首領台詞、說明牌都講完，盤面露出來了才說帶了什麼
+  function brokerNote(k, n = 0) {
+    clearTimeout(brokerNote.t);
+    if (globalThis.__SHOWA_HEADLESS || n > 200) return;
+    brokerNote.t = setTimeout(() => {
+      if (!run) { if (n) return; }
+      else if (!storyOpen && boardRuleBanner.classList.contains('hidden') && regionArrivalStamp.classList.contains('hidden') && !document.querySelector('.modal:not(.hidden)')) {
+        const n = T(RELICS.find(x => x.id === k), 'name');
+        walletToast(L(`帶上 ${n}`, `${n} を持ち込み`, `Brought ${n}`));
+        return;
+      }
+      brokerNote(k, n + 1);
+    }, 500);
+  }
+  function openBroker() {
+    if (document.getElementById('brokerModal') || !brokerOpen()) return;
+    const goods = brokerGoods(), price = brokerPrice(), item = k => RELICS.find(x => x.id === k);
+    let sel = 0, sold = false;
+    const el = document.createElement('div');
+    el.id = 'brokerModal'; el.className = 'modal show-modal';
+    el.innerHTML = `<div class="show-tray fit"><div class="bk-case"><div class="bk-lid"><canvas width="450" height="540"></canvas></div><div class="bk-goods">${goods.map((k, i) => `<button type="button" data-i="${i}"><canvas width="216" height="216"></canvas><b>${escHtml(T(item(k), 'name'))}</b></button>`).join('')}</div></div>
+      <p class="bk-say"><b></b><em></em><span></span></p><div class="show-actions"><button class="show-btn ghost" type="button" data-esc>${L('返回', '戻る', 'Back')}</button><button class="show-btn bk-buy" type="button"></button></div></div>`;
+    vsModal.parentNode.appendChild(el);
+    if (window.drawStoryGuest) window.drawStoryGuest(el.querySelector('.bk-lid canvas'), PATRONS.broker.face);
+    const cells = [...el.querySelectorAll('[data-i]')], buy = el.querySelector('.bk-buy');
+    cells.forEach((b, i) => {
+      drawRelicIcon(b.querySelector('canvas').getContext('2d'), goods[i], 108, 108, 104);
+      b.addEventListener('click', () => { if (sold) return; sel = i; sfxWoodThud(); paint(); });
+    });
+    const paint = () => {
+      cells.forEach((b, i) => { b.classList.toggle('on', i === sel); b.classList.toggle('off', sold && i !== sel); b.setAttribute('aria-pressed', String(i === sel)); });
+      el.querySelector('.bk-say b').textContent = T(item(goods[sel]), 'desc');
+      el.querySelector('.bk-say em').textContent = L('滿級：', '最大：', 'Max: ') + L(...RELIC_UP_DESC[goods[sel]][BROKER_LV - 1]);
+      el.querySelector('.bk-say span').textContent = L('打沒過的關時，自動帶上', '未クリアの台で、自動で持ち込む', 'Comes along on your next uncleared stage');
+      buy.disabled = sold || save.gems < price;
+      buy.classList.toggle('worn', sold);
+      buy.innerHTML = sold ? L('買到了', '購入済み', 'Sold') : `${L('買', '買う', 'Buy')}<span class="cost"><i class="pu ingot"></i>${price.toLocaleString()}</span>`;
+    };
+    const close = () => { el.remove(); sfxWoodThud(); if (sold) renderHub(); };
+    el.querySelector('[data-esc]').addEventListener('click', close);
+    el.addEventListener('click', e => { if (e.target === el) close(); });
+    buy.addEventListener('click', () => {
+      if (sold || !brokerBuy(goods[sel])) return;
+      sold = true; hubGemsEl.textContent = save.gems; sfxChinJara(); triggerHaptic([18, 24, 40]); paint();
+    });
+    paint();
+  }
+
   function patronHubMount(hero) {
     const say = hero.querySelector('.guest-say');
     if (!say) return;
@@ -20604,8 +20681,10 @@
     hero.appendChild(say); // 放在窗框外面，才不會被切掉
     const talk = id => {
       hubTalk = hubTalk.id === id ? { id, i: hubTalk.i + 1 } : { id, i: 0 };
-      const bye = hubTalk.i >= (save.lastRun ? 2 : 1) + (patronGifted(id) ? 1 : 0); // 該聊的都聊完了
-      say.innerHTML = `<b>${escHtml(patronName(id))}</b>${escHtml(bye ? L(...PATRONS[id].hub.bye) : patronHubLine(id, hubTalk.i))}`;
+      const bye = hubTalk.i >= (save.lastRun ? 2 : 1) + (patronGifted(id) ? 1 : 0) + (id === 'broker' && brokerOpen() ? 1 : 0); // 該聊的都聊完了
+      const sell = id === 'broker' && !bye && brokerOpen();
+      say.innerHTML = `<b>${escHtml(patronName(id))}</b>${escHtml(bye ? L(...PATRONS[id].hub.bye) : patronHubLine(id, hubTalk.i))}${sell ? `<button class="show-btn greet-go" type="button">${L('看貨', '品を見る', 'See goods')}</button>` : ''}`;
+      if (sell) say.querySelector('.greet-go').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); say.classList.add('hidden'); openBroker(); });
       if (bye) {
         patronLeave(id);
         guests().forEach(b => { if (b.dataset.guest === id) { b.disabled = true; setTimeout(() => b.classList.add('leave'), 1500); setTimeout(() => b.remove(), 2300); } });
@@ -20616,7 +20695,7 @@
       void say.offsetWidth; say.classList.add('pop');
       guests().forEach(b => b.classList.toggle('on', b.dataset.guest === id));
       clearTimeout(patronHubMount.t);
-      patronHubMount.t = setTimeout(() => { say.classList.add('hidden'); guests().forEach(b => b.classList.remove('on')); }, 4200);
+      patronHubMount.t = setTimeout(() => { say.classList.add('hidden'); guests().forEach(b => b.classList.remove('on')); }, sell ? 9000 : 4200);
     };
     guests().forEach(b => {
       const id = b.dataset.guest, gg = b.querySelector('.gg');
@@ -20745,7 +20824,7 @@
   function greetHi(id, n, away, hour) {
     if (away) return L('「好幾天沒看到你了，還好嗎？」', '「何日も見なかったけど、元気だった？」', '"Haven\'t seen you in days. You okay?"');
     if (hour < 5) return L('「這麼晚還沒睡啊？打一局就好。」', '「こんな夜中まで？一回だけにしときな。」', '"Still up this late? Just one game, then."');
-    if (!greetHost(id)) return patronHubLine(id, n);
+    if (!greetHost(id)) return patronHubLine(id, n, false); // 推銷有自己的一句，旁邊才有「看貨」
     const h = HOST_HI[+id[2]];
     return L(...h[n % h.length]);
   }
@@ -20776,9 +20855,12 @@
     const pool = all.length > 1 ? all.filter(id => id !== st.who) : all;
     const id = pool[Math.floor(Math.random() * pool.length)];
     if (!id) return null;
-    const tips = greetTips(), away = !!st.t && now - st.t > GREET_AWAY;
+    let tips = greetTips();
+    const away = !!st.t && now - st.t > GREET_AWAY;
+    const sell = id === 'broker' && !(tips[0] && tips[0].must) && brokerOpen() && save.gems >= brokerPrice(); // 黑市商人有貨、你也買得起：一定問
+    if (sell) tips = [{ id: 'broker', say: L(...PATRONS.broker.hub.sell), btn: L('看貨', '品を見る', 'See goods'), go: openBroker }];
     // 有東西忘了領就講提醒，其餘三次裡有兩次純聊天；上次講過的話題不連著講
-    const talk = !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
+    const talk = !sell && !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
     if (talk) {
       let k = Math.floor(Math.random() * talk.length);
       if (st.chat && st.chat[id] === k) k = (k + 1) % talk.length;
@@ -20787,7 +20869,7 @@
       return { id, page: 0, lines: L(...talk[k]).split('|'), tip: null };
     }
     const fresh = tips.length > 1 ? tips.filter(t => t.id !== st.tip) : tips, tip = fresh[Math.floor(Math.random() * fresh.length)] || null;
-    const g = { id, page: 0, lines: [greetHi(id, n, away, new Date(now).getHours())].concat(tip ? tip.say : []), tip };
+    const g = { id, page: 0, lines: (sell ? [] : [greetHi(id, n, away, new Date(now).getHours())]).concat(tip ? tip.say : []), tip };
     save.greet = { ...st, t: now, n: n + 1, who: id, tip: tip ? tip.id : '' };
     persist();
     return g;
@@ -25073,7 +25155,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
