@@ -63,7 +63,7 @@
       cell.old.win.__g.ev(`${GIVE(spend)}; renderHub(); ${DOWN} 1`);
       cell.new.win.__g.ev(`{ const fresh = ${GIVE(spend)}; if (fresh.length) __kmdShow(fresh); else { renderHub(); ${DOWN} } } 1`);
     };
-    const reset = () => { spend = 0; Object.keys(cell).forEach(paint); };
+    const reset = () => { spend = 0; if (cell.new.win) cell.new.win.__kmdFresh(); Object.keys(cell).forEach(paint); };
     const ready = (id, name) => {
       const f = document.createElement('figure'); f.innerHTML = `<figcaption>${name}</figcaption><div class="ph"><iframe title="${name}" src="?frame=1"></iframe></div>`;
       box.append(f); const fr = f.querySelector('iframe'); cell[id] = { f, fr, win: null };

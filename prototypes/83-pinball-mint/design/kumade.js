@@ -19,6 +19,15 @@
     .kmd-it.tied { animation: kmdTie .5s cubic-bezier(.3,1.5,.5,1); }
     .kmd-tag { position: absolute; left: 50%; bottom: 2%; z-index: 2; transform: translateX(-50%); min-width: 176px; min-height: 44px; padding: 5px 14px; border: 3px solid #29211f; border-radius: 8px; background: #eae3d0; color: #29211f; font: 900 16px/1.3 var(--font-display); text-align: center; white-space: nowrap; cursor: pointer; }
     .kmd-tag b { color: #a5332a; }
+    .kmd-q { position: relative; flex: none; width: 28px; height: 28px; margin: 0 auto 0 8px; padding: 0; border: 2px solid #eae3d0; border-radius: 50%; background: none; color: #eae3d0; font: 900 16px/1 var(--font-display); cursor: pointer; }
+    .kmd-q::after { content: ''; position: absolute; inset: -10px; }
+    .kmd-intro { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(41,33,31,.82); }
+    .kmd-intro > div { width: 100%; max-width: 350px; max-height: 100%; overflow: auto; border: 3px solid #29211f; border-radius: 10px; background: #eae3d0; color: #29211f; font-family: var(--font-display); }
+    .kmd-intro canvas { display: block; width: 100%; }
+    .kmd-intro p { margin: 0; padding: 9px 14px 11px; font-size: 17px; font-weight: 900; line-height: 1.45; text-align: center; }
+    .kmd-intro button { display: block; width: calc(100% - 24px); min-height: 48px; margin: 2px 12px 12px; border: 3px solid #29211f; border-radius: 8px; background: #ff7d6a; color: #29211f; font: 900 18px var(--font-display); cursor: pointer; }
+    .kmd-intro button:focus-visible, .kmd-q:focus-visible { outline: 3px solid #3d55c2; outline-offset: 2px; }
+    @media (max-height: 640px) { .kmd-intro p { padding: 5px 10px 6px; font-size: 15px; } .kmd-intro button { min-height: 44px; margin-bottom: 8px; } }
     .kmd-fly { position: fixed; z-index: 9999; pointer-events: none; transition: transform .42s cubic-bezier(.5,0,.7,1); }
     @keyframes kmdTie { 0% { transform: translate(-50%, -50%) scale(1.5); } 55% { transform: translate(-50%, -50%) rotate(-9deg); } 100% { transform: translate(-50%, -50%); } }
     @media (prefers-reduced-motion: reduce) { .kmd-it.tied { animation: none; } .kmd-fly { transition: none; } }`;
@@ -89,19 +98,22 @@
     g.line(q.slice(2, bend).map((a, i) => [a[0] + 3, a[1]]), 2, BARK, [0.4, 0.2]); g.line(q.slice(bend + 5, -3).map((a, i) => [a[0] + N[bend + 5 + i][0] * o.w * 0.26, a[1] + N[bend + 5 + i][1] * o.w * 0.26]), 2, PRINT.PP, [0.3, 0.1]);
   }
   // 整幅畫：珊瑚色的天、一輪紙色的月，熊手的身體是一大片墨，底下是夜市和抬頭看的人
+  const folkOf = b => (x, y, z, col, hat) => {b.fill(`M${x - 5 * z} ${y}C${x - 8 * z} ${y - 14 * z} ${x - 5 * z} ${y - 19 * z} ${x} ${y - 19 * z}S${x + 8 * z} ${y - 14 * z} ${x + 5 * z} ${y}Z`, col); b.fill(oval(x, y - 23 * z, 4.6 * z), '#f3c9b0'); b.fill(oval(x, y - 25.5 * z, 5 * z, 3.4 * z), K); if (hat) b.line(`M${x - 8 * z} ${y - 26 * z}H${x + 8 * z}`, 3 * z, K, [1, 1]); };
   // 畫一次很花時間，畫好就留著，之後直接貼
   const kept = {}, keep = (id, cv, paint) => { if (!kept[id]) { const v = document.createElement('canvas'); v.width = cv.width; v.height = cv.height; paint(v); kept[id] = v; } const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(kept[id], 0, 0); };
-  function drawRake(cv) {
+  function drawRake(cv, bare) {
     const c = cv.getContext('2d'), k = cv.width / W; seed = 1;
     const layer = fn => { const v = document.createElement('canvas'); v.width = cv.width; v.height = cv.height; const x = v.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); fn(x, kit(x, 1, 3.4)); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(v, 0, 0); c.restore(); };
-    c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = SKY; c.fillRect(0, 0, W, TALL); const b = kit(c, 1.2);
+    c.setTransform(k, 0, 0, k, 0, 0); const b = kit(c, 1.2);
+    if (!bare) {
+    c.fillStyle = SKY; c.fillRect(0, 0, W, TALL);
     b.fill(oval(232, 142, 116), PRINT.PP); [[14, 40, 70], [40, 56, 40], [282, 26, 64], [8, 150, 34], [318, 110, 40]].forEach(([x, y, l]) => b.line(`M${x} ${y}L${x + l} ${y + 1}`, 4, PRINT.PP, [0.4, 0.2]));
     // 夜市：兩排攤位的屋頂和亮著的窗，前面是青石路
     b.fill([[-9, 470], [369, 470], [369, TALL + 9], [-9, TALL + 9]].flatMap((p, i, a) => { const n = a[(i + 1) % 4]; return Array.from({ length: 40 }, (_, j) => [p[0] + (n[0] - p[0]) * j / 40, p[1] + (n[1] - p[1]) * j / 40]); }), SEA);
     [[-14, 424, 78], [58, 442, 62], [240, 442, 62], [298, 424, 78]].forEach(([x, y, l], i) => { b.fill(`M${x - 6} ${y + 14}L${x + 8} ${y - 8}H${x + l - 8}L${x + l + 6} ${y + 14}L${x + l - 3} ${y + 15}V${y + 62}H${x + 3}V${y + 15}Z`, K); for (let j = 0; j < 3; j++) b.fill(`M${x + 9 + j * (l - 14) / 3} ${y + 24}h${(l - 32) / 3}v18h${-(l - 32) / 3}Z`, SKY); });
     [[20, 520, 60], [6, 552, 50], [96, 508, 34], [226, 506, 40], [290, 524, 60], [306, 560, 50], [110, 578, 70], [214, 574, 60]].forEach(([x, y, l]) => b.line(`M${x} ${y}L${x + l} ${y + 1}`, 3.4, PRINT.PP, [0.4, 0.2]));
-    const folk = (x, y, z, col, hat) => { b.fill(`M${x - 5 * z} ${y}C${x - 8 * z} ${y - 14 * z} ${x - 5 * z} ${y - 19 * z} ${x} ${y - 19 * z}S${x + 8 * z} ${y - 14 * z} ${x + 5 * z} ${y}Z`, col); b.fill(oval(x, y - 23 * z, 4.6 * z), '#f3c9b0'); b.fill(oval(x, y - 25.5 * z, 5 * z, 3.4 * z), K); if (hat) b.line(`M${x - 8 * z} ${y - 26 * z}H${x + 8 * z}`, 3 * z, K, [1, 1]); };
-    [[24, 566, 1.7, SKY], [50, 572, 1.6, PRINT.PP, 1], [74, 564, 1.3, K], [292, 566, 1.4, PRINT.Y], [316, 572, 1.7, K, 1], [342, 566, 1.5, PRINT.PP]].forEach(a => folk(...a));
+    [[24, 566, 1.7, SKY], [50, 572, 1.6, PRINT.PP, 1], [74, 564, 1.3, K], [292, 566, 1.4, PRINT.Y], [316, 572, 1.7, K, 1], [342, 566, 1.5, PRINT.PP]].forEach(a => folkOf(b)(...a));
+    }
     layer((x, g) => { // 竹柄與竹爪
       x.translate(180, 312); x.rotate(0.07); x.translate(-180, -312); g.fill(`M170 480H190V${TALL + 30}H170Z`, STRAW); g.line(`M186 500V${TALL + 20}`, 4, BARK, [1, 1]);
       for (let j = 0; j < CLAW.n; j++) { const i = j - (CLAW.n - 1) / 2, q = i / ((CLAW.n - 1) / 2); hook(g, 180 + q * 40, 527, 212 + i * CLAW.gap, 104 + q * q * 34, CLAW); }
@@ -110,9 +122,8 @@
     // 身體：一疊米俵，淺稻草色，正面一圈草繩、往中心收的稻草；俵跟俵疊在一起的地方留一道墨
     const BALES = [[190, 178, 44], [128, 184, 42], [250, 180, 46], [70, 202, 46], [308, 200, 48], [326, 272, 42], [36, 276, 42], [108, 256, 58], [262, 262, 62], [184, 256, 58], [322, 340, 42], [60, 336, 54], [286, 326, 58], [130, 330, 58], [208, 326, 64]];
     layer((x, g) => BALES.forEach(([X, Y, q], j) => {
-      g.f(oval(X, Y, q), HAY); g.line(oval(X, Y, q * 0.84).concat([[X + q * 0.84, Y]]), 3.4, STRAW, [1, 1]);
-      const n = Math.round(q / 2.4); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + j, z = 0.36 + hash(i + j * 31) * 0.16; g.line(`M${X + Math.cos(a) * q * 0.74} ${Y + Math.sin(a) * q * 0.74}L${X + Math.cos(a) * q * z} ${Y + Math.sin(a) * q * z}`, 2.2, i % 3 ? STRAW : BARK, [0.7, 0.15]); }
-      g.fill(oval(X, Y, q * 0.13), BARK);
+      g.f(oval(X, Y, q), HAY); [0.86, 0.66, 0.46, 0.27].forEach((z, m) => { const o = oval(X, Y, q * z), n = o.length; for (let a = Math.floor(hash(j * 7 + m) * 4); a < n - 3; a += 6 + m) g.line(o.slice(a, a + 5 + (m < 2)), 3, (a + m + j) % 4 ? STRAW : BARK, [0.6, 0.3]); });
+      g.at(X, Y, j * 0.7, () => { g.line(`M${-q * 0.95} 0Q0 3 ${q * 0.95} 0`, 4.4, BARK, [1, 1]); g.line(`M0 ${-q * 0.95}Q3 0 0 ${q * 0.95}`, 4.4, BARK, [1, 1]); });
     }));
     layer((x, g) => { // 掛小判的紅繩、紙垂、粗草繩
       for (const [px, py] of Object.values(SLOT)) if (py > 412) { const t = px / W; g.line(`M${px} ${374 + 136 * t * (1 - t)}V${py - 10}`, 3.4, PRINT.PP, [1, 1]); }
@@ -236,10 +247,53 @@
     openModeSheet({ draw: cv => paintItem(cv, t, true, 100), title: titleOf(t), badge: own ? L('已綁上', '付いています', 'Tied on') : need(t), jade: own, sheet: () => ({ info: info.lines.filter(Boolean) }) });
   };
 
+  // ---- 第一次看到時的說明：三格圖、三句話；之後按標題旁的「？」重看 ----
+  const PANELS = [
+    b => { // 夜市
+      b.fill('M-9 -9H369V139H-9Z', SEA); b.fill(oval(286, 32, 20), PRINT.PP); [[20, 20, 60], [130, 34, 44], [210, 16, 40]].forEach(([x, y, l]) => b.line(`M${x} ${y}L${x + l} ${y + 1}`, 3, PRINT.PP, [0.4, 0.2]));
+      b.fill('M-9 112H369V139H-9Z', K);
+      [[-12, 62, 100], [98, 54, 116], [224, 62, 146]].forEach(([x, y, l], i) => { b.fill(`M${x - 6} ${y + 14}L${x + 10} ${y - 10}H${x + l - 10}L${x + l + 6} ${y + 14}L${x + l - 3} ${y + 15}V118H${x + 3}V${y + 15}Z`, K); const n = i ? 4 : 3, w = (l - 16) / n; for (let j = 0; j < n; j++) b.fill(`M${x + 9 + j * w} ${y + 20}h${w - 4}v20h${4 - w}Z`, (i + j) % 2 ? PRINT.PP : SKY); });
+      [[40, 58], [156, 50], [296, 58]].forEach(([x, y]) => { b.fill(oval(x, y, 17, 20), K); b.fill(oval(x, y, 14.5, 17.5), PRINT.Y); b.t('酉', x, y, 19, K); });
+      [[24, SKY], [70, PRINT.PP, 1], [112, PRINT.Y], [146, SKY], [198, PRINT.PP], [236, SEA, 1], [270, PRINT.Y], [330, SKY]].forEach(([x, col, hat], i) => folkOf(b)(x, 128 - i % 2 * 3, 1.45, col, hat));
+    },
+    b => { // 店主拿熊手把錢耙進店裡
+      b.fill('M-9 -9H369V139H-9Z', SKY); b.fill('M-9 108H369V139H-9Z', PRINT.PP); b.fill('M-9 34L-9 8H92L112 34L104 36V112H-9Z', K); [0, 1, 2].forEach(i => b.fill(`M${8 + i * 29} 42h25v26h-25Z`, i % 2 ? PRINT.PP : SEA)); b.fill('M10 78h78v30h-78Z', PRINT.Y); b.line('M49 78V110', 4, K, [1, 1]);
+      folkOf(b)(150, 116, 3.1, SEA);
+      b.line('M140 74L254 96', 7, STRAW, [1, 1]); b.line('M246 80L238 112', 6, BARK, [1, 1]);
+      [0, 1, 2, 3, 4].forEach(i => { const x = 247 - i * 2, y = 79 + i * 7.6; b.line(`M${x} ${y}C${x + 18} ${y - 3} ${x + 27} ${y + 3} ${x + 22} ${y + 15}`, 5, BAMBOO, [1, 0.8]); });
+      [[214, 116, -0.9], [196, 124, 1.2], [288, 112, 0.9], [308, 120, -1.1], [276, 124, 1.4], [330, 110, 1.3], [344, 124, -1.3], [232, 125, 1.5]].forEach(([x, y, a]) => b.koban(x, y, 17, a));
+      [[262, 44, 50], [196, 26, 60], [300, 66, 36]].forEach(([x, y, l]) => b.line(`M${x} ${y}L${x + l} ${y + 1}`, 3, PRINT.PP, [0.4, 0.2]));
+    },
+    (b, c) => { // 攤主多綁一件
+      b.fill('M-9 -9H369V139H-9Z', PRINT.PP); b.fill(oval(238, 70, 86), SKY); b.fill('M-9 114H140V139H-9Z', SEA);
+      const v = document.createElement('canvas'); v.width = W * 2; v.height = TALL * 2; drawRake(v, true); const z = 0.52, x0 = 150, y0 = -26; c.drawImage(v, x0, y0, W * z, TALL * z);
+      const put = (id, x, y, q) => { const i = document.createElement('canvas'); i.width = i.height = Math.round(q * 3); paintItem(i, spendLadder().find(t => t.spend === id), true, q); c.drawImage(i, x - q / 2, y - q / 2, q, q); };
+      [10000, 8000, 5000, 2500, 1000].forEach(id => { const [x, y, q] = SLOT[id]; put(id, x0 + x * z, y0 + y * z, q * z * 1.1); });
+      folkOf(b)(50, 126, 3.3, DEEP, 1); b.line('M108 78Q140 46 178 58', 4, K, [0.3, 0.9]); b.fill('M176 48L190 63L171 68Z', K); put(3600, 98, 86, 52);
+    }
+  ];
+  let introSeen = false;
+  const introShut = () => document.querySelectorAll('.kmd-intro').forEach(e => e.remove());
+  const intro = () => {
+    introShut(); introSeen = true;
+    const say = [L('十一月的酉日，淺草有夜市，<br>大家叫它「酉市」。', '十一月の酉の日、<br>浅草に立つのが「酉の市」。', 'In November, Asakusa holds<br>a night fair: Tori-no-Ichi.'),
+      L('開店的人都來買熊手，<br>討個把錢耙進店裡的吉利。', '商売人は熊手を買い、<br>福とお金をかき込む。', 'Shopkeepers buy a rake there<br>to rake in money and luck.'),
+      L('累計儲值每到一檔，<br>攤主就多綁一件送你。', 'チャージ累計が届くたび、<br>縁起物がひとつ増える。', 'Each top-up total you reach<br>ties one more gift on yours.')];
+    const el = document.createElement('div'); el.className = 'kmd-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L('酉市熊手', '酉の市の熊手', 'Lucky Rake'));
+    el.innerHTML = `<div>${say.map(t => `<canvas width="1080" height="390"></canvas><p>${t}</p>`).join('')}<button type="button">${L('知道了', 'わかった', 'Got it')}</button></div>`;
+    document.body.append(el);
+    el.querySelectorAll('canvas').forEach((cv, i) => keep('intro' + i, cv, v => { seed = 40 + i; const c = v.getContext('2d'); c.setTransform(3, 0, 0, 3, 0, 0); PANELS[i](kit(c, 1, 3.4), c); grain(c); }));
+    el.addEventListener('click', e => { if (e.target === el || e.target.tagName === 'BUTTON') introShut(); }); el.querySelector('button').focus({ preventScroll: true });
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') introShut(); });
+  window.__kmdFresh = () => { introSeen = false; introShut(); };
+  // 熊手露出一半、又沒有別的視窗開著時才跳
+  const watch = rake => { if (introSeen) return; const ob = new IntersectionObserver(l => { if (introSeen || !rake.isConnected) { ob.disconnect(); return; } if (l.some(x => x.isIntersecting) && !document.querySelector('.modal:not(.hidden)') && (!modeSheetEl || modeSheetEl.classList.contains('hidden'))) { ob.disconnect(); intro(); } }, { threshold: [0.5, 0.7, 0.9] }); ob.observe(rake); };
+
   buildCharmLadder = function () {
     const tiers = spendLadder(), next = tiers.find(t => t.spend && !owned(t)) || tiers.find(t => !owned(t));
     const el = document.createElement('div'); el.className = 'kmd';
-    el.innerHTML = `<div class="kmd-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><span>${L('累計', '累計', 'Total')} ${nt(spentNow())}</span></div><div class="kmd-rake"><canvas width="${W * 3}" height="${TALL * 3}"></canvas></div>`;
+    el.innerHTML = `<div class="kmd-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><button type="button" class="kmd-q" aria-label="${L('酉市是什麼', '酉の市とは', 'What is this?')}">?</button><span>${L('累計', '累計', 'Total')} ${nt(spentNow())}</span></div><div class="kmd-rake"><canvas width="${W * 3}" height="${TALL * 3}"></canvas></div>`;
     const rake = el.lastChild, H = TALL; rake.style.aspectRatio = `${W} / ${H}`; keep('rake', rake.firstChild, drawRake);
     tiers.forEach(t => {
       const s = SLOT[t.spend]; if (!s) throw new Error(`熊手上沒有留位置：${t.spend}`);
@@ -255,12 +309,13 @@
     tag.innerHTML = !next ? L('綁滿了', '満願', 'All tied on') : !next.spend ? L(`只差支持包的<br>${titleOf(next)}`, `あとは応援パックの<br>${titleOf(next)}`, `Only the Support Pack's<br>${titleOf(next)} left`) : !spentNow() ? L('常來光顧<br>攤主就多綁一件', 'ひいきにすると<br>縁起物がひとつ増える', 'Every visit,<br>one more charm')
       : L(`再 <b>${nt(next.spend - spentNow())}</b><br>綁上${titleOf(next)}`, `あと <b>${nt(next.spend - spentNow())}</b><br>${titleOf(next)}`, `<b>${nt(next.spend - spentNow())}</b> more<br>${titleOf(next)}`);
     if (next) tag.addEventListener('click', () => look(next)); else tag.disabled = true;
-    rake.append(tag);
+    rake.append(tag); el.querySelector('.kmd-q').addEventListener('click', intro); watch(rake);
     return el;
   };
 
   // 儲值到帳後：一次秀一件，按下去就飛上熊手。同一次的御用金合成一件，免得連點六次
   window.__kmdShow = fresh => {
+    introSeen = true; introShut();
     const gold = fresh.filter(t => t.ingot), queue = fresh.filter(t => !t.ingot).map(t => [t]);
     if (gold.length) queue.unshift(gold);
     hidden = new Set(fresh.map(t => t.spend)); renderHub();
