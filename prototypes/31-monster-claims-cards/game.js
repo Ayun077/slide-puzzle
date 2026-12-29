@@ -4724,7 +4724,8 @@ function renderSettings() {
   $('setClose').textContent = home ? T('關閉') : T('回到窗口');
   const pro = PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0;  // 玩完一輪才推
   $('setPro').classList.toggle('hidden', !pro);
-  $('setModal').classList.toggle('even', home !== pro);  // 格子是雙數時申訴書只佔一格，單數時橫跨兩格
+  // 看得到的格子是雙數時申訴書只佔一格，單數時橫跨兩格（工坊網站沒有大廳，那格會藏起來，所以要用數的）
+  $('setModal').classList.toggle('even', [...$('setTiles').children].filter(el => getComputedStyle(el).display !== 'none').length % 2 === 0);
 }
 const openSettings = () => { renderSettings(); $('setModal').classList.remove('hidden'); $('setClose').focus({ preventScroll: true }); SFX.tick(); };
 $('introGear').addEventListener('click', openSettings);
