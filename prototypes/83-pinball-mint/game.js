@@ -14947,6 +14947,29 @@
   }
   // 盤面上能升星的零件；一個都沒有時，齒輪超頻改成補零件，卡面、示範、效果都看這裡
   const starable = () => run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && pg.type !== 'plank' && (pg.level || 1) < 3);
+  // 卡片說明的斷行：先在標點後面換行，一句放不下才在詞跟詞之間換，不從詞中間切開（2026-12-30 使用者指定）
+  // 瀏覽器的斷詞不認得遊戲用語，會切開的列在 WORD_KEEP；數字連著量詞；標點、助詞、單字尾巴跟著前一個詞。英文照空格換行，不處理
+  // 不要用往回看的正規表達式：舊的 iPhone 看到會整支程式讀不進來
+  const WORD_KEEP = /(細銅釘|小銅釘|銅釘|拔釘|釘抜き|四選一|邊角袋|角袋|第二袋|右二袋|大當袋|大當|分出來|吹回|重抽|小心|撞滿|撞到|連擊|珠子|彈珠|袋子|風車|風車分裂|正中央|中央|自帶|機率|落袋|過波|每波|每次|引き直し|当たる|抜ける|返魂印|大パーツ|大当り|配給玉|玉価値|開運ドラ|たび|とき|なり|毎に)/;
+  const TAIL = { zh: /^[的了時都下次顆個張成層根級倍上]$/, ja: /^([\u3041-\u309f]|[化回個番目数本層連毎時中後袋枠料撃甕][\u3041-\u309f]?$)/ };
+  const wordCut = {};
+  function phraseHtml(text) {
+    const lang = save.settings.lang === 'ja' ? 'ja' : 'zh';
+    if (/<|&/.test(text) || !/[\u3040-\u9fff]/.test(text) || typeof Intl === 'undefined' || !Intl.Segmenter) return text;
+    const cut = wordCut[lang] || (wordCut[lang] = new Intl.Segmenter(lang, { granularity: 'word' }));
+    const words = t => t.split(WORD_KEEP).flatMap((x, i) => (i % 2 ? [{ w: x, keep: true }] : [...cut.segment(x)].map(q => ({ w: q.segment }))));
+    return text.replace(/([\d.]) (?=[次顆下個張層根連])/g, '$1\u00a0').replace(/[，、。；：]/g, '$&\n').split('\n').filter(Boolean).map(part => {
+      const out = [];
+      // 日文先在助詞後面切一刀，再斷詞
+      (lang === 'ja' ? part.replace(/[をにはがでとへものどらて](?=[\u4e00-\u9fff\u30a0-\u30ff（「★])/g, '$&\n').split('\n') : [part]).forEach((bit, n) => words(bit).forEach(({ w, keep }, i) => {
+        if (!w) return;
+        const last = out[out.length - 1];
+        const glue = last && !(n && !i) && (/^[，、。；：）」％%・\u00a0]/.test(w) || (!keep && TAIL[lang].test(w)) || (lang === 'ja' && /\d$/.test(last) && /^[\u4e00-\u9fff\u30a0-\u30ff]/.test(w)) || /(^[最每再越沒不多各全]|[\u00a0（「])$/.test(last) || (/[!-~×★]$/.test(last) && /^[!-~×★]/.test(w)));
+        if (glue || w === ' ') out[Math.max(0, out.length - 1)] = (last || '') + w; else out.push(w);
+      }));
+      return `<span class="ph">${out.join('<wbr>')}</span>`;
+    }).join('');
+  }
   function draftFace(pk) {
     if (pk.kind === 'wild_overclock' && run && !starable().length) { const n = pk.gold ? 4 : 2; return [L(`${n} 個`, `${n}個`, `×${n}`), L(...DRAFT_FACE.wild_mystery_box[1])]; }
     if (pk.kind === 'wild_golden_rain') return [`+$${Math.max(40, Math.round(currentWaveBill() * 0.22)) * (pk.gold ? 2 : 1)}`, L('馬上入袋', '即受取', 'right now')];
@@ -15268,7 +15291,7 @@
       const tag = pk.kind === 'part' ? `${partIsNew(pk.key) ? L('新 ', '新 ', 'NEW ') : ''}${pk.amt > 1 ? `×${pk.amt}` : ''}`.trim() : pk.kind === 'relic' ? (up || pk.gold ? `Lv.${up + (pk.gold ? 2 : 1)}` : L('小物', '縁起物', 'Relic')) : '';
       const txt = document.createElement('div');
       txt.className = 'draft-txt';
-      txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${small}</span>`;
+      txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${phraseHtml(small)}</span>`;
       if (tag) { const tg = document.createElement('em'); tg.className = 'draft-tag'; tg.textContent = tag; btn.appendChild(tg); }
       if (pk.gold) { const gd = document.createElement('i'); gd.className = 'draft-gold'; gd.textContent = L('雙倍', '2倍', '×2'); btn.appendChild(gd); }
       const to = sectTag(pk);
@@ -25728,7 +25751,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

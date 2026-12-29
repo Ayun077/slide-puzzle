@@ -6381,3 +6381,4 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .back-view .show-actions { flex: none; width: 100%; max-width: 350px; margin: 12px auto 0; }
 #draftModal.peek .draft-card:has(.draft-sect) .draft-txt { padding-bottom: 10px; } /* 派別印有一截伸進卡片，說明文字讓開 */
 @media (max-height: 640px) { #draftModal:not(.peek) .draft-choices.four .draft-card:has(.draft-sect) > canvas { min-height: 40px; } } /* 矮螢幕：圖縮一點，第二行說明才不會被印蓋掉 */
+.draft-txt .ph { display: inline-block; word-break: keep-all; overflow-wrap: anywhere; } /* 一個子句一塊，見 phraseHtml */
