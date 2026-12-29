@@ -8812,6 +8812,35 @@
     weekRank.loading = false;
     if (activeTab === 'rank' && rankView === 'weekly' && !hubView.classList.contains('hidden')) renderHub();
   }
+  // ===== 每日番付排行榜（supabase/daily.sql）：比賺到帳單的幾倍，每個人的帳單照自己的進度算 =====
+  const dayRank = { me: null, top: null, last: null, loading: false, error: false, soon: false, stale: true, key: '' };
+  const DAY_PCT_MAX = 10000; // 伺服器最多收 100 倍，超過會整筆退回
+  const dayX = pct => `×${(Math.floor(pct) / 100).toFixed(2)}`;
+  const dayBestPct = () => save.dailyTop && save.dailyTop.d === getTodayKey() ? save.dailyTop.pct : 0;
+  const dayPct = r => { const b = r.dayBills ? currentWaveBill() : 0; return b > 0 ? Math.min(DAY_PCT_MAX, Math.floor(r.cash / b * 100)) : 0; };
+  async function dailySubmit(day, pct, secs) {
+    if (!netHasServer() || !(pct > 0)) return;
+    const mine = run;
+    try {
+      const r = await ladderRpc('daily_submit', { p_name: ladderName(), p_day: day, p_pct: pct, p_secs: secs });
+      dayRank.stale = true;
+      if (r && r.rank && endDesc && run === mine && !endModal.classList.contains('hidden')) endNote(L(`今日第 ${r.rank} 名`, `本日 ${r.rank}位`, `#${r.rank} today`));
+    } catch (_) { /* 連不上或後台還沒開榜就算了，下次打完再傳 */ }
+  }
+  async function dailyFetch() {
+    if (dayRank.loading || !netHasServer()) return;
+    dayRank.loading = true; dayRank.error = dayRank.soon = false; dayRank.stale = false;
+    const key = getTodayKey(), d = new Date(`${key}T12:00:00`);
+    d.setDate(d.getDate() - 1);
+    const last = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    try {
+      const { tok, call } = boardReader();
+      const [me, top, old] = await Promise.all([tok ? call('daily_me', { p_day: key }).catch(() => null) : Promise.resolve(null), call('daily_board', { p_day: key, p_limit: 50 }), call('daily_board', { p_day: last, p_limit: 3 })]);
+      dayRank.me = me; dayRank.top = top || []; dayRank.last = old || []; dayRank.key = key;
+    } catch (e) { if (/ 404$/.test(e && e.message)) dayRank.soon = true; else dayRank.error = true; } // 404＝後台還沒跑 daily.sql
+    dayRank.loading = false;
+    if (activeTab === 'rank' && rankView === 'daily' && !hubView.classList.contains('hidden')) renderHub();
+  }
   // 歷週最好的名次換頭銜；伺服器留著每週成績，換手機重裝也領得回來
   function weekGrantTitles(best) {
     if (!(best > 0)) return;
@@ -8832,11 +8861,13 @@
     page.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     page.style.setProperty('--wood-beam', `url(${woodTexture('beam')})`);
     hubContent.appendChild(page);
-    // 無盡千本與名台要等天下御免解鎖才有得比；只剩一頁就不放切換
-    if (!featureOn('challenge')) { rankView = 'ladder'; return page; }
+    // 還沒開放的模式不放；只剩一頁就不放切換
+    const views = [['ladder', L('排位', '対戦', 'Versus')], featureOn('daily') && ['daily', L('每日', '本日', 'Daily')], featureOn('challenge') && ['weekly', L('名台', '名台', 'Weekly')], featureOn('challenge') && ['endless', L('無盡', '無尽', 'Endless')]].filter(Boolean);
+    if (!views.some(v => v[0] === rankView)) rankView = 'ladder';
+    if (views.length < 2) return page;
     const sw = document.createElement('div');
     sw.className = 'rank-switch';
-    [['ladder', L('線上排位', 'オンライン', 'Versus')], ['weekly', L('本週名台', '今週の名台', 'Weekly')], ['endless', L('無盡千本', '無尽千本', 'Endless')]].forEach(([id, label]) => {
+    views.forEach(([id, label]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = rankView === id ? 'on' : '';
@@ -8908,7 +8939,8 @@
 
     let main = '', sub = '', act = o.play;
     const me = o.rank || 0;
-    if (o.state === 'offline') { main = L('沒有連線', '未接続', 'Offline'); act = null; }
+    if (o.state === 'soon') { main = L('還沒開榜', '準備中', 'Coming soon'); act = null; }
+    else if (o.state === 'offline') { main = L('沒有連線', '未接続', 'Offline'); act = null; }
     else if (o.state === 'error') { main = L('連不上排行', 'つながりません', 'No connection'); sub = L('再試一次', 'もう一度', 'Try again'); act = o.retry; }
     else if (o.state === 'loading') { main = L('讀取中…', '読み込み中…', 'Loading…'); act = null; }
     else if (!me) { main = L('還沒上榜', '番付外', 'Not ranked'); sub = o.locked || L('去打一場', '一戦いく', 'Play now'); if (o.locked) act = null; }
@@ -9037,6 +9069,39 @@
     });
   }
 
+  function renderDayRank(page) {
+    const online = netHasServer(), dc = getDailyConfig(), fresh = dayRank.key === dc.today; // 隔天舊名單不能當成今天的
+    if (online && (dayRank.stale || (dayRank.top && !fresh)) && !dayRank.loading) dailyFetch();
+    const me = fresh && dayRank.me && dayRank.me.rank ? dayRank.me : null, rows = fresh ? dayRank.top || [] : [];
+    const best = Math.max(dayBestPct(), me ? me.pct : 0), off = dayRank.error || dayRank.soon;
+    const scene = document.createElement('div');
+    scene.className = 'rk-scene rk-week rk-day';
+    scene.style.setProperty('--vista', `url('./vista_ch${dc.stage.ch || 0}.webp')`);
+    scene.innerHTML = '<div class="rk-cab"><canvas width="120" height="172"></canvas></div>' +
+      `<div class="rk-week-main"><strong>${escHtml(stageTitle(dc.stage))}</strong><small>${L('比賺到帳單的幾倍', '請求の何倍稼いだかで勝負', 'Cash earned ÷ your bill')}</small><b class="rk-cash">${dayX(best)}</b></div>`;
+    page.appendChild(scene);
+    const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0], cv = scene.querySelector('canvas');
+    const paint = () => drawStageMiniSchematic(cv, dc.stage, th);
+    paint();
+    const im = vistaOf(dc.stage.ch);
+    if (im && !im.complete) im.addEventListener('load', () => { if (cv.isConnected) paint(); }, { once: true });
+    let extra = null;
+    if (online && !off && fresh && dayRank.last && dayRank.last.length) {
+      extra = document.createElement('div');
+      extra.className = 'bz-last';
+      extra.innerHTML = `<strong>${L('昨天', '昨日', 'Yesterday')}</strong>${dayRank.last.slice(0, 3).map((r, i) => `<span><i>${i + 1}</i><b>${escHtml(r.name)}</b></span>`).join('')}`;
+    }
+    const diff = r => { const c = Math.abs(r.pct - me.pct); return c ? L(`${(c / 100).toFixed(2)} 倍`, `${(c / 100).toFixed(2)} 倍`, `${dayX(c)}`) : ''; };
+    rankBanzuke(page, {
+      board: 'daily', state: online && dayRank.soon ? 'soon' : online && !off && !fresh ? 'loading' : rankStateOf(dayRank, online), rank: me && me.rank, extra,
+      rows: rows.map(r => ({ ...r, val: dayX(r.pct) })),
+      gap: (r, who) => diff(r) ? rankGapText(diff(r), who) : rankTieText(who),
+      lead: r => { const who = `<u>${escHtml(r.name)}</u>`; return diff(r) ? rankLeadText(diff(r), who) : rankTieText(who); },
+      play: () => enterStage(dc.stage.id, 'daily'),
+      retry: () => { dayRank.stale = true; renderHub(); }
+    });
+  }
+
   // 木紋貼圖的畫法在 title.js（招牌也要用）
   const woodTexture = kind => (window.SHOWA_TITLE ? window.SHOWA_TITLE.wood(kind) : '');
 
@@ -9044,6 +9109,7 @@
     const page = rankPage();
     if (rankView === 'endless') { renderEndlessRank(page); return; }
     if (rankView === 'weekly') { renderWeekRank(page); return; }
+    if (rankView === 'daily') { renderDayRank(page); return; }
     const online = netHasServer();
     if (online && rankState.stale && !rankState.loading) rankFetch();
     const lad = save.ladder || null;
@@ -9558,18 +9624,19 @@
         },
         {
           icon: 'daily', wide: !featureOn('challenge'), title: L('每日番付', '本日の番付', 'Daily'),
-          tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('一波定勝負', '一波勝負', 'One wave'),
+          tag: dailyDone ? L(`今日最高 ${dayX(dayBestPct())}`, `本日最高 ${dayX(dayBestPct())}`, `Best ${dayX(dayBestPct())}`) : L('一波定勝負', '一波勝負', 'One wave'),
           badge: dailyDone ? L('濟', '済', 'OK') : '+140', jade: dailyDone,
           sheet: () => ({
             badge: '', lead: dailyDone ? L('今天打通了', '本日クリア済み', 'Cleared today') : L('第一次打通 +140 金錠', '初クリアで金塊 +140', 'First clear: +140 ingots'),
             facts: [
               [L('盤面', '盤面', 'Board'), escHtml(stageTitle(dc.stage))],
               [L('彈珠', '玉', 'Marble'), escHtml(T(dc.marble, 'name'))],
-              [L('最高', '最高', 'Best'), `$${dailyBest.toLocaleString()}`]
+              [L('最高', '最高', 'Best'), dailyBest ? `$${dailyBest.toLocaleString()}（${dayX(dayBestPct())}）` : '$0']
             ],
             relics: dc.relics,
-            rules: L('先挑 3 次補給，再用一波付清帳單\n每天換盤面、彈珠和小物\n第一次過關 +140 金錠，可以重打', '補給を3回選び、一波で請求を払う\n毎日、盤面・玉・縁起物が変わる\n初回クリアで金塊 +140、再挑戦可', 'Pick 3 supplies, then pay the bill in one wave\nNew board, marble and relics daily\nFirst clear: +140 ingots. Replay anytime'),
-            buttons: [{ label: dailyDone ? L('再打一次', '再挑戦', 'Play Again') : L('開始挑戰', '挑戦する', 'Play Daily'), onClick: () => enterStage(dc.stage.id, 'daily') }]
+            rules: L('先挑 3 次補給，再用一波付清帳單\n每天換盤面、彈珠和小物\n第一次過關 +140 金錠，可以重打\n排行比賺到帳單的幾倍', '補給を3回選び、一波で請求を払う\n毎日、盤面・玉・縁起物が変わる\n初回クリアで金塊 +140、再挑戦可\n番付は請求の何倍稼いだかで勝負', 'Pick 3 supplies, then pay the bill in one wave\nNew board, marble and relics daily\nFirst clear: +140 ingots. Replay anytime\nRanked by cash earned ÷ your bill'),
+            buttons: [{ label: dailyDone ? L('再打一次', '再挑戦', 'Play Again') : L('開始挑戰', '挑戦する', 'Play Daily'), onClick: () => enterStage(dc.stage.id, 'daily') },
+              { label: L('看排行', '番付を見る', 'Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'daily'; renderHub(); } }]
           })
         },
         featureOn('challenge') && {
@@ -12392,7 +12459,7 @@
     hideBoardRuleBanner();
     if (run.coachStep) return;
     if (mode === 'train') return; // 不跳帳單紙：上面寫的「第幾波、剩幾顆」不適用
-    if (mode === 'daily') { run.openDrafts = DAY_DRAFTS; openWaveDraft(); return; } // 挑完補給才進盤面介紹
+    if (mode === 'daily') { run.dayKey = getTodayKey(); run.openDrafts = DAY_DRAFTS; openWaveDraft(); return; } // 挑完補給才進盤面介紹
     runKeep();
     stageIntro();
   }
@@ -13562,7 +13629,7 @@
       { target: '.omamori-bag', title: L('對戰御守，開打前先挑好', '対戦のお守りは、始める前に選ぶ', 'Choose versus charms before you play'), body: '' }
     ] },
     { id: 'rank', when: () => activeTab === 'rank', steps: () => [
-      { target: '.rank-switch', title: L('三種排行，點這裡換', '3つの番付を切り替え', 'Three rankings, switch here'), body: '' }
+      { target: '.rank-switch', title: L('想看別的排行，點這裡換', 'ほかの番付はここで切り替え', 'Other rankings: switch here'), body: '' }
     ] }
   ];
   // 局內：用得到的那一刻才講（例：連按好幾次拉桿才教輕點），一波最多一段；拔零件由「換孔練習」教，機關由進場告示講；珠子在滾、印章或告示還在時都先等
@@ -15034,6 +15101,9 @@
       const today = getTodayKey();
       const prev = save.dailyBest[today] || 0;
       if (run.cash > prev) save.dailyBest[today] = Math.round(run.cash);
+      const pct = dayPct(run), day = run.dayKey || today;
+      if (day === today && pct > dayBestPct()) save.dailyTop = { d: today, pct };
+      dailySubmit(day, pct, Math.round((Date.now() - (run.t0 || Date.now())) / 1000));
       if (won && save.dailyClearedDate !== today) {
         save.dailyClearedDate = today;
         dailyFirst = true;
@@ -25192,7 +25262,7 @@
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
-      getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
+      getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
     };
     return;

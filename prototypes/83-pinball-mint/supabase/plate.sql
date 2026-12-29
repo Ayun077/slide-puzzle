@@ -71,6 +71,12 @@ begin
         from public.weekly_scores s where s.week = public.weekly_now()) x
       join public.vs_players p on p.auth_uid = x.auth_uid
       where x.name = $1 and x.n <= 200 order by abs(x.n - $2) limit 1' into v_id using p_name, p_rank;
+  elsif p_board = 'daily' and to_regclass('public.daily_scores') is not null then
+    execute 'select p.id from (
+        select s.auth_uid, s.name, row_number() over (order by s.pct desc, s.best_at asc) as n
+        from public.daily_scores s where s.day = (now() at time zone ''Asia/Taipei'')::date) x
+      join public.vs_players p on p.auth_uid = x.auth_uid
+      where x.name = $1 and x.n <= 200 order by abs(x.n - $2) limit 1' into v_id using p_name, p_rank;
   elsif p_board = 'endless' and to_regclass('public.endless_scores') is not null then
     execute 'select p.id from (
         select s.auth_uid, s.name, row_number() over (order by s.best_wave desc, s.best_cash desc, s.best_at asc) as n
