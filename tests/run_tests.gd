@@ -1348,10 +1348,19 @@ func _test_fishing_night() -> void:
 	var fish_ids := shapes.keys()
 	for i in fish_ids.size():
 		for j in range(i + 1, fish_ids.size()):
-			var gap := 0
-			for k in 256:
-				gap += int((shapes[fish_ids[i]][k] == ".") != (shapes[fish_ids[j]][k] == "."))
-			if gap < 9:
+			var gap := 256  # 移動幾格對齊後再比，不然同一條魚畫高一點就混過去
+			for dy in range(-2, 3):
+				for dx in range(-1, 2):
+					var n := 0
+					for y in range(-2, 18):
+						for x in range(-1, 17):
+							var a_on: bool = x >= 0 and x < 16 and y >= 0 and y < 16 and shapes[fish_ids[i]][y * 16 + x] != "."
+							var u := x + dx
+							var v := y + dy
+							var b_on: bool = u >= 0 and u < 16 and v >= 0 and v < 16 and shapes[fish_ids[j]][v * 16 + u] != "."
+							n += int(a_on != b_on)
+					gap = mini(gap, n)
+			if gap < 15:
 				twins.append("%s／%s" % [fish_ids[i], fish_ids[j]])
 	check(shapes.size() >= 15 and twins.is_empty(), "每條魚的外形都不同（太像：%s）" % "、".join(twins))
 	for c: Dictionary in F.catalog():
