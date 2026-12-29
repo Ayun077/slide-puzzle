@@ -51,7 +51,8 @@ ok(r.save.gems === paid, '接著打不再收入場費');
 r.launchFromPlunger(0.6); for (let t = 0; r.run.balls.length && t < 4000; t++) r.stepPhysics(1 / 60);
 ok(Number.isFinite(r.run.cash), '接回來可以繼續發射');
 const rnd = Math.random; Math.random = () => 0.95; // 這一波不要跳突發事件
-r.run.cash = 9e6; r.run.dropsLeft = 1; r.launchFromPlunger(0.6); for (let t = 0; r.run.balls.length && t < 4000; t++) r.stepPhysics(1 / 60);
+r.run.cash = 9e6; r.run.dropsLeft = 1;
+for (let n = 0; n < 8 && r.run.dropsLeft > 0 && !r.run.inDraft; n++) { r.launchFromPlunger(0.6); for (let t = 0; r.run.balls.length && t < 4000; t++) r.stepPhysics(1 / 60); } // 最後一顆偶爾會退回來，要打到真的沒珠
 Math.random = rnd;
 const tag = o => o && o.map(p => `${p.kind}:${p.key || (p.relic && p.relic.id) || ''}:${p.amt || ''}:${!!p.gold}`).join();
 if (r.run.offer) {
