@@ -513,7 +513,7 @@
     '換':'换','救':'救','溝':'沟','重':'重','微':'微','調':'调','搖':'摇','帶':'带','築':'筑','地':'地'
   };
   // 上表沒列到的字（'繁簡繁簡…' 成對排列）；缺字會讓簡中畫面繁簡混雜
-  '湊凑絕绝噓嘘囉啰髮发乾干惡恶撈捞癢痒謝谢蔥葱飯饭魚鱼鰻鳗噹当膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉嚇吓捨舍爐炉轎轿'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
+  '趕赶獸兽齋斋髏髅湊凑絕绝噓嘘囉啰髮发乾干惡恶撈捞癢痒謝谢蔥葱飯饭魚鱼鰻鳗噹当膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉嚇吓捨舍爐炉轎轿'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
   function toHans(str) {
     return String(str).replace(/./g, ch => HANS_MAP[ch] || ch);
   }
@@ -2449,12 +2449,12 @@
       const vc = signVinylCv.getContext('2d');
       vc.clearRect(0, 0, signVinylCv.width, signVinylCv.height);
       drawVinylRecord(vc, rec, 28, 28, 26);
-      const label = isAuto ? `${L('自動配樂', '自動選曲', 'Auto BGM')} · ${L(rec.name, rec.ja, rec.en)}` : L(rec.name, rec.ja, rec.en);
+      const label = isAuto ? `${L('隨關卡', '台に合わせて', 'By stage')} · ${L(rec.name, rec.ja, rec.en)}` : L(rec.name, rec.ja, rec.en);
       signVinylBtn.title = `${label} — ${L('點擊更換昭和黑膠曲目', 'クリックで昭和レコードを変更', 'Click to change Showa Vinyl')}`;
     }
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
     const tag = document.getElementById('signVinylTag');
-    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(isAuto ? L('自動配樂', '自動選曲', 'Auto BGM') : L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
+    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(isAuto ? L('隨關卡', '台に合わせて', 'By stage') : L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
     if (tag) tag.textContent = L('換曲', '選曲', 'Music');
     // 還沒開過點唱機、也沒買過唱片的人，唱盤上點一顆紅點
     signVinylBtn.classList.toggle('has-new', !(save.shopSeen && save.shopSeen.juke) && (save.unlockedRecords || []).length < 2);
@@ -6704,16 +6704,16 @@
   // ===== 機台背面：一區一張名畫，過一關亮一段，只當收藏 =====
   // 畫圖在 back-print.js，用到才下載。亮了沒直接看過關紀錄，不另外存
   const BACK_PRINTS = [
-    { zh: ['燕子花圖', '尾形光琳'], ja: ['燕子花図屏風', '尾形光琳'], en: ['Irises', 'Ogata Korin'] },
-    { zh: ['鳥獸戲畫', '高山寺藏'], ja: ['鳥獣戯画', '高山寺蔵'], en: ['Frolicking Animals', 'Kosan-ji'] },
-    { zh: ['紅白梅圖', '尾形光琳'], ja: ['紅白梅図屏風', '尾形光琳'], en: ['Red and White Plums', 'Ogata Korin'] },
-    { zh: ['相馬舊王城', '歌川國芳'], ja: ['相馬の古内裏', '歌川国芳'], en: ['The Skeleton Spectre', 'Utagawa Kuniyoshi'] },
-    { zh: ['凱風快晴', '葛飾北齋'], ja: ['凱風快晴', '葛飾北斎'], en: ['Red Fuji', 'Katsushika Hokusai'] },
-    { zh: ['蒲原夜之雪', '歌川廣重'], ja: ['蒲原 夜之雪', '歌川広重'], en: ['Evening Snow at Kanbara', 'Utagawa Hiroshige'] },
-    { zh: ['大橋驟雨', '歌川廣重'], ja: ['大はしあたけの夕立', '歌川広重'], en: ['Sudden Shower at Ohashi', 'Utagawa Hiroshige'] },
-    { zh: ['大谷鬼次', '東洲齋寫樂'], ja: ['三代目大谷鬼次', '東洲斎写楽'], en: ['Otani Oniji III', 'Toshusai Sharaku'] },
-    { zh: ['見返美人', '菱川師宣'], ja: ['見返り美人図', '菱川師宣'], en: ['Beauty Looking Back', 'Hishikawa Moronobu'] },
-    { zh: ['神奈川沖浪裏', '葛飾北齋'], ja: ['神奈川沖浪裏', '葛飾北斎'], en: ['The Great Wave', 'Katsushika Hokusai'] }
+    { zh: ['燕子花圖', '尾形光琳', '沒有水，也沒有橋。一片金光裡，只有燕子花靜靜開著。'], ja: ['燕子花図屏風', '尾形光琳', '水も橋も描かれていない。金色の光の中に、燕子花だけが静かに咲く。'], en: ['Irises', 'Ogata Korin', 'No water, no bridge. Only irises, blooming quietly in a field of gold.'] },
+    { zh: ['鳥獸戲畫', '高山寺藏', '這卷畫沒有寫一個字。兔子和青蛙，就這樣玩了八百多年。'], ja: ['鳥獣戯画', '高山寺蔵', '言葉はひとつも書かれていない。兎と蛙は、八百年あまり遊びつづけている。'], en: ['Frolicking Animals', 'Kosan-ji', 'Not one word is written here. Rabbit and frog have played on for 800 years.'] },
+    { zh: ['紅白梅圖', '尾形光琳', '河水打著漩渦流過。紅梅和白梅，隔著岸對望。'], ja: ['紅白梅図屏風', '尾形光琳', '渦を巻いて川が流れる。紅梅と白梅が、岸をへだてて向かいあう。'], en: ['Red and White Plums', 'Ogata Korin', 'The river swirls by. Red plum and white plum gaze across it.'] },
+    { zh: ['相馬舊王城', '歌川國芳', '荒廢的舊宮裡，公主念起咒語。黑暗中，大骷髏掀開了竹簾。'], ja: ['相馬の古内裏', '歌川国芳', '荒れた古い御所で、姫が呪文をとなえる。闇の中から、大きな骸骨が御簾を破る。'], en: ['The Skeleton Spectre', 'Utagawa Kuniyoshi', 'In a ruined palace, a princess chants. Out of the dark, a giant skeleton parts the blinds.'] },
+    { zh: ['凱風快晴', '葛飾北齋', '南風輕輕地吹，天空放晴。整座富士山，靜靜地紅了。'], ja: ['凱風快晴', '葛飾北斎', '南風がそっと吹き、空が晴れる。富士の山が、静かに赤く染まる。'], en: ['Red Fuji', 'Katsushika Hokusai', 'A soft south wind, a clear sky. All of Mount Fuji quietly turns red.'] },
+    { zh: ['蒲原夜之雪', '歌川廣重', '雪落在很少下雪的蒲原。夜裡好安靜，只聽見趕路的腳步聲。'], ja: ['蒲原 夜之雪', '歌川広重', 'めったに雪の降らない蒲原に、雪が積もる。静かな夜、旅人の足音だけがする。'], en: ['Evening Snow at Kanbara', 'Utagawa Hiroshige', 'Snow falls on Kanbara, where snow is rare. In the still night, only footsteps.'] },
+    { zh: ['大橋驟雨', '歌川廣重', '傍晚的雨說下就下。橋上的人縮著身子走，對岸只剩淡淡的影子。'], ja: ['大はしあたけの夕立', '歌川広重', '夕立がふいに降りだす。橋の人は身をちぢめ、向こう岸は淡い影になる。'], en: ['Sudden Shower at Ohashi', 'Utagawa Hiroshige', 'Evening rain, all at once. People hunch along the bridge; the far shore fades to a shadow.'] },
+    { zh: ['大谷鬼次', '東洲齋寫樂', '戲台上，他斜著眼，慢慢張開雙手。壞人出場了。'], ja: ['三代目大谷鬼次', '東洲斎写楽', '舞台の上、にらみをきかせ、ゆっくり両手を広げる。悪役の登場だ。'], en: ['Otani Oniji III', 'Toshusai Sharaku', 'On stage he glares, and slowly spreads his hands. The villain has arrived.'] },
+    { zh: ['見返美人', '菱川師宣', '走著走著，她忽然回頭。是誰叫了她，畫裡沒有說。'], ja: ['見返り美人図', '菱川師宣', '歩いていた彼女が、ふと振り返る。誰が呼んだのか、絵は語らない。'], en: ['Beauty Looking Back', 'Hishikawa Moronobu', 'Walking by, she suddenly looks back. Who called her, the painting never says.'] },
+    { zh: ['神奈川沖浪裏', '葛飾北齋', '大浪高高舉起，小船伏在浪底。遠遠的富士山，一動也不動。'], ja: ['神奈川沖浪裏', '葛飾北斎', '大波が高く立ち、小舟は波の底に伏せる。遠くの富士は、少しも動かない。'], en: ['The Great Wave', 'Katsushika Hokusai', 'The wave rears up; small boats crouch below. Far away, Mount Fuji does not move.'] }
   ];
   const backText = (ch, i) => { const p = BACK_PRINTS[ch]; return L(p.zh[i], p.ja[i], p.en[i]); };
   const backStages = ch => STAGES.filter(s => s.ch === ch);
@@ -6795,7 +6795,7 @@
     w.id = 'featModal';
     w.className = 'modal show-modal feat-modal back-view';
     w.innerHTML = `<div class="show-tray"><div class="bv-pic"><canvas></canvas></div>
-      <div class="bv-name"><b>${escHtml(backText(ch, 0))}</b><small>${escHtml(backText(ch, 1))}</small>${backPips(lit)}</div>
+      <div class="bv-name"><b>${escHtml(backText(ch, 0))}</b><small>${escHtml(backText(ch, 1))}</small>${backPips(lit)}</div><p class="bv-note">${escHtml(backText(ch, 2))}</p>
       ${any && !canSave ? `<p class="bv-shot">${L('截圖就能留著', 'スクリーンショットで保存', 'Take a screenshot to keep it')}</p>` : ''}
       <div class="show-actions">${any && canSave ? `<button type="button" class="show-btn ghost" data-save disabled>${L('存圖', '画像を保存', 'Save image')}</button>` : ''}<button type="button" class="show-btn" data-no="1">${L('關閉', '閉じる', 'Close')}</button></div></div>`;
     (eventModal.parentNode || document.body).appendChild(w);
@@ -25145,6 +25145,14 @@
   function buildJukeShelf() {
     jukeBuilt = save.settings.lang;
     jukeboxList.innerHTML = '';
+    const au = document.createElement('button'); // 第一條：跟著關卡放（以前藏在「再點一次」裡，玩家找不到）
+    au.type = 'button'; au.className = 'sleeve own by-stage'; au.dataset.rec = 'auto';
+    au.innerHTML = `<span class="sleeve-face"><canvas width="216" height="216"></canvas><em>${L('隨關卡', '台に合わせて', 'By stage')}</em><u></u></span>`;
+    const ac = au.querySelector('canvas').getContext('2d');
+    ac.fillStyle = '#3d55c2'; ac.fillRect(0, 0, 216, 216);
+    ac.drawImage(uiIconCanvas('stages', '#eae3d0'), 28, 28, 160, 160);
+    au.addEventListener('click', () => { equipRecord({ id: 'auto' }); renderJukeboxList(); });
+    jukeboxList.appendChild(au);
     RECORDS.forEach(rec => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'sleeve'; b.dataset.rec = rec.id;
@@ -25160,7 +25168,6 @@
   // 已有的唱片：點了直接換上；沒買的：點了試聽，再點一次停
   function pickRecord(rec) {
     if (!(save.unlockedRecords || ['parlour_funk']).includes(rec.id)) toggleRecordPreview(rec.id);
-    else if (save.equippedRecord === rec.id && save.settings.bgm && !previewRecordId) equipRecord({ id: 'auto' }); // 再點一次亮紅燈的那張：改回跟著關卡放
     else equipRecord(rec);
     renderJukeboxList();
   }
@@ -25232,9 +25239,11 @@
     jukeboxBgmToggle.setAttribute('aria-label', pw);
     plat.setAttribute('aria-label', pw);
 
-    // 紅燈亮在「平常會放的那張」：自動配樂時就是這一章輪到的唱片（試聽中先不亮）
-    const eqId = save.equippedRecord && save.equippedRecord !== 'auto' ? save.equippedRecord : (previewRecordId ? '' : rec.id);
-    jukeboxList.querySelectorAll('.sleeve').forEach(b => {
+    // 紅燈亮在選的那條；隨關卡時，正在放的那張只有底色變黃
+    const eqId = save.equippedRecord || 'auto';
+    jukeboxList.querySelector('.by-stage u').className = eqId === 'auto' ? 'now' : 'hidden';
+    jukeboxList.querySelector('.by-stage u').textContent = L('使用中', '使用中', 'In use');
+    jukeboxList.querySelectorAll('.sleeve:not(.by-stage)').forEach(b => {
       const r = RECORDS.find(q => q.id === b.dataset.rec), mine = owned.includes(r.id), eq = eqId === r.id;
       b.classList.toggle('out', r.id === rec.id);
       b.classList.toggle('own', mine);
