@@ -366,9 +366,18 @@ const PLATFORM = (() => {
   return api;
 })();
 
+// 滿版的一頁：上格是圖，下面內容和按鈕（特勤、續約、豪華包、節慶組共用 #proModal）
+function sheetTop(title, art, say = '') {
+  $('proTitle').textContent = title;
+  $('proArt').className = `sh-art ${art[0]}`;
+  $('proArt').innerHTML = art[1] + (say ? `<b class="sh-say">${say}</b>` : '');
+  $('proBody').scrollTop = 0;
+}
+const goodsArt = list => ART.sheet.goods(list.map(d => (x, y, z) => place(DECOR_ART(d.id), x, y, z)));
+
 function openAdSimModal(reason, onReward, onCancel) {
   const m = $('proModal');
-  $('proTitle').textContent = T('《魔界日報》工商時間');
+  sheetTop(T('《魔界日報》工商時間'), ART.sheet.ad(artAt));
   $('proBody').innerHTML = `<div class="ad-sim">${T('正在播放激勵廣告（本機試玩模擬）……')}<br><small>${T('上架 Google Play / CrazyGames 時自動切換為真實廣告 SDK')}</small></div>`;
   $('proActions').innerHTML = '';
   m.classList.remove('hidden');
@@ -381,8 +390,9 @@ function openAdSimModal(reason, onReward, onCancel) {
 function openSkuModal(sku, onSuccess) {
   const set = OFFICE.DECOR_SETS[sku.replace(/^set_/, '')];
   const m = $('proModal');
-  $('proTitle').textContent = set ? set.name : sku;
-  const items = OFFICE.DECOR.filter(d => 'set_' + d.set === sku).map(d => `<li>${d.name}</li>`).join('');
+  const goods = OFFICE.DECOR.filter(d => 'set_' + d.set === sku);
+  sheetTop(set ? set.name : sku, goodsArt(goods));
+  const items = goods.map(d => `<li>${d.name}</li>`).join('');
   $('proBody').innerHTML = `<p>${T('節慶限定，買下後永久保留（預定 {0}）：', set ? set.price : '')}</p><ul>${items}</ul>`;
   const box = $('proActions');
   box.innerHTML = '';
@@ -407,7 +417,7 @@ function openSkuModal(sku, onSuccess) {
 function openProModal(onSuccess) {
   const m = $('proModal');
   const isPro = PLATFORM.isPro();
-  $('proTitle').textContent = T('總務長豪華包');
+  sheetTop(T('總務長豪華包'), goodsArt(OFFICE.DECOR.filter(d => d.pro)));
   $('proBody').innerHTML = `<p>${T('買一次，永久有效（預定 NT$90 / US$2.99）')}</p>
     <ul>
       <li>${T('4 件豪華布置：夜光印泥、魔界黑函、魔王璽印、水晶吊燈')}</li>
@@ -1905,18 +1915,13 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
     if (same) picks[picks.length - 1] = same;
   }
 
-  $('relicIssue').textContent = isOnboarding ? T('首日下班配給') : T('第 {0} 週結算', state.week - 1);
-  $('relicDate').textContent = isOnboarding ? T('第 1 週・週一下班') : T('週五打烊後');
   $('relicSummary').innerHTML = dirOnly(summaryHtml);
-  $('relicPrompt').textContent = isOnboarding
-    ? T('總務處核發新人文具，挑選一件擺上理賠窗口：')
-    : T('本週結算完畢，挑選一件新的辦公桌小物：');
-
-  const box = $('relicChoices');
+  const box = $('relicChoices'), openedAt = Date.now();
   box.innerHTML = '';
   picks.forEach(r => {
     const btn = document.createElement('button');
-    btn.className = 'relic-opt';
+    btn.className = 'sh-relic';
+    btn.type = 'button';
     const sc = RELIC_SCHOOL[r.id];
     let schHtml = '';
     if (sc) {
@@ -1924,8 +1929,9 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
       const hint = nth === 2 ? SCHOOLS[sc].b2 : (nth === 3 ? SCHOOLS[sc].b3 : '');
       schHtml = `<em class="sch sch-${sc}">${T('{0}・第 {1} 件', SCHOOLS[sc].name, nth)}</em>${hint ? `<small class="sch-hint">${T('湊齊 {0} 件：{1}', nth, hint)}</small>` : ''}`;
     }
-    btn.innerHTML = `<span class="ro-ico">${RELIC_ICONS[r.id] || ''}</span><div><b>${r.name}</b>${schHtml}<span>${r.desc}</span></div>`;
+    btn.innerHTML = `<i>${RELIC_ICONS[r.id] || ''}</i><div><b>${r.name}</b>${schHtml}<p>${r.desc}</p></div>`;
     btn.addEventListener('click', () => {
+      if (Date.now() - openedAt < 350) return;  // 整頁都是按鈕，剛打開的那一下可能是上一個畫面的連點
       state.relics.push(r.id);
       if (r.id === 'crowPerch' && state.m.t >= 5) changeMeters({ t: -1 });
       if (r.id === 'knife') changeMeters({ g: 1 });
@@ -4130,12 +4136,12 @@ function ofTerm() {
 // 續約書：第 2 任起，上班前先簽。剛過關的那次要從兩份裡挑一份，輸了重來就照原本的約
 function openContract(done) {
   const t = termLog(), m = $('proModal'), box = $('proActions');
-  $('proTitle').textContent = T('續約第 {0} 任', t.n);
+  sheetTop(T('續約第 {0} 任', t.n), ART.sheet.term(artAt, !needPick()), needPick() ? T('挑一份簽') : T('你簽過的，都算數。'));
   const now = dealAt(t.n), drop = needPick() && now.length >= TERMS.KEEP_MAX ? now[0] : null;
   let pick = null;
   const old = now.length ? `<div class="deal-old">${now.map(id => `<${id === drop ? 's' : 'b'}>${ruleOf(id).name}</${id === drop ? 's' : 'b'}>`).join('')}</div>` : '';
   $('proBody').innerHTML = needPick()
-    ? `<p class="deal-ask">${T('挑一份簽')}</p><div class="deals">${dealOffer().map(id => `<button type="button" class="deal" data-deal="${id}">${dealHtml(ruleOf(id), t.ban)}</button>`).join('')}</div>${old}`
+    ? `<div class="deals">${dealOffer().map(id => `<button type="button" class="deal" data-deal="${id}">${dealHtml(ruleOf(id), t.ban)}</button>`).join('')}</div>${old}`
     : `<ul class="term-rules">${termRules(t.n, t.ban)}</ul>`;
   box.innerHTML = `<button class="btn primary" type="button">${T('簽名')}</button><button class="btn" type="button">${T('先不用')}</button>`;
   box.children[0].disabled = needPick();
@@ -4336,8 +4342,8 @@ function renderIntro() {
 function openDaily() {
   const dm = getTodayMod(todayKey()), res = dailyResult(todayKey()), m = $('proModal');
   const done = res && res.r !== 'play';
-  $('proTitle').textContent = T('今日特勤');
-  $('proBody').innerHTML = `<div class="daily-sheet"><b>${esc(dm.name)}</b><p>${esc(dirOnly(dm.desc))}</p>
+  sheetTop(T('今日特勤'), ART.sheet.daily(artAt), esc(dm.name));
+  $('proBody').innerHTML = `<div class="daily-sheet"><p>${esc(dirOnly(dm.desc))}</p>
     <div class="daily-goal">${ic('i-gold')}${T('五天後存到 {0}G', dm.quota)}</div>${dailyCalHtml()}
     ${done ? `<small>${res.r === 'win' ? T('今天已出勤：通關・結餘 +{0}G', res.s) : T('今天已出勤：沒撐過')}</small>` : ''}</div>`;
   const box = $('proActions');
@@ -4694,20 +4700,31 @@ if ($('dailyBtn')) {
 
 // ---------- 設定 ----------
 // 申訴書（feedback.js）要用的語言、音效、進度
-window.DESK_FEEDBACK = { lang: LANG, sfx: SFX, progress: () => `做過 ${loadOffice().runs || 0} 輪` };
+window.DESK_FEEDBACK = { lang: LANG, art: () => ART.set.mail(artAt), sfx: SFX, progress: () => `做過 ${loadOffice().runs || 0} 輪` };
+// 重新開始要按兩次：第一下換字，三秒後恢復，半秒內的連點不算
+let restartAt = 0, restartTimer = null;
+function disarmRestart() {
+  clearTimeout(restartTimer);
+  restartAt = 0;
+  $('setRestart').classList.remove('armed');
+  $('setRestart').querySelector('b').textContent = T('重新開始這一局');
+}
+document.querySelectorAll('#setModal [data-art]').forEach(el => { el.innerHTML = ART.set[el.dataset.art](artAt, artItem, (x, y, z) => place(DECOR_ART('l_crystal'), x, y, z)); });
 function renderSettings() {
-  $('setMusic').textContent = music.on ? T('開') : T('關');
-  $('setMusic').classList.toggle('off', !music.on);
-  $('setSfx').textContent = music.sfx ? T('開') : T('關');
-  $('setSfx').classList.toggle('off', !music.sfx);
+  [['setMusic', music.on], ['setSfx', music.sfx]].forEach(([id, on]) => {
+    $(id).querySelector('em').textContent = on ? T('開') : T('關');
+    $(id).classList.toggle('off', !on);
+    $(id).setAttribute('aria-pressed', String(!!on));
+  });
   $('setVol').value = Math.round(music.vol * 100);
-  $('setRestart').textContent = T('重新開始這一局');
-  $('setRestart').dataset.armed = '';
+  disarmRestart();
   // 從首頁打開時，沒有「這一局」可以重來，也沒有窗口可以回
   const home = !$('introModal').classList.contains('hidden');
   $('setRestart').classList.toggle('hidden', home);
   $('setClose').textContent = home ? T('關閉') : T('回到窗口');
-  $('setPro').classList.toggle('hidden', !(PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0));  // 玩完一輪才推
+  const pro = PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0;  // 玩完一輪才推
+  $('setPro').classList.toggle('hidden', !pro);
+  $('setModal').classList.toggle('even', home !== pro);  // 格子是雙數時申訴書只佔一格，單數時橫跨兩格
 }
 const openSettings = () => { renderSettings(); $('setModal').classList.remove('hidden'); $('setClose').focus({ preventScroll: true }); SFX.tick(); };
 $('introGear').addEventListener('click', openSettings);
@@ -4730,13 +4747,19 @@ $('setHelp').addEventListener('click', () => {
 });
 $('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openComic(window.DESK_COMICS.prologue); });
 $('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
-$('setModal').addEventListener('click', e => { if (e.target === $('setModal')) $('setModal').classList.add('hidden'); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
 $('setSfx').addEventListener('click', () => { music.sfx = !music.sfx; store.set(SFX_KEY, music.sfx ? 'on' : 'off'); renderSettings(); SFX.tick(); });
 $('setVol').addEventListener('input', e => setVolume(Number(e.target.value)));
 $('setRestart').addEventListener('click', () => {
-  const b = $('setRestart');
-  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = T('再按一次確認'); return; }
+  if (!restartAt) {
+    restartAt = Date.now();
+    $('setRestart').classList.add('armed');
+    $('setRestart').querySelector('b').textContent = T('再按一次確認');
+    restartTimer = setTimeout(disarmRestart, 3000);
+    return;
+  }
+  if (Date.now() - restartAt < 500) return;
+  disarmRestart();
   clearActiveRun();
   $('setModal').classList.add('hidden');
   initGame(); renderIntro(); $('introModal').classList.remove('hidden');
