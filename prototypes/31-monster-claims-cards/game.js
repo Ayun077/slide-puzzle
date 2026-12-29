@@ -1382,13 +1382,13 @@ function hideTapTip() {
   const el = $('tapTip');
   if (el) el.classList.add('hidden');
 }
-function showTapTip(title, body) {
+function showTapTip(title, body, ms = 3800) {
   const el = $('tapTip');
   if (!el) return;
   if (tapTipTimer) clearTimeout(tapTipTimer);
   el.innerHTML = `${title ? `<b>${title}</b>` : ''}${body}`;
   el.classList.remove('hidden');
-  tapTipTimer = setTimeout(hideTapTip, 3800);
+  tapTipTimer = setTimeout(hideTapTip, ms);
 }
 document.addEventListener('click', e => {
   const target = e.target.closest('.relic-chip, .proj-pin, .client, .meter, .goals-mini span');
@@ -1400,6 +1400,7 @@ document.addEventListener('click', e => {
     showTapTip(METER_NAME[k] || '', rule);
     return;
   }
+  if (target.dataset.relic) return;  // 小物的說明和台詞由 relicBar 自己顯示，這裡再顯示會把台詞蓋掉
   if (target.classList.contains('client')) { hideTapTip(); return; }  // 點名冊開的是 palBox
   const tip = target.getAttribute('title');
   if (!tip) return;
@@ -1993,7 +1994,7 @@ function renderRelics(popId = null) {
     if (id === 'skull') badge = `<span class="rc-cnt">${state.skullLeft}/2</span>`;
     else if (id === 'abacus') badge = `<span class="rc-cnt">${state.abacusLeft}/2</span>`;
     else if (id === 'piggy') badge = `<span class="rc-cnt">${state.piggyCount}/2</span>`;
-    return `<span class="relic-chip${id === popId ? ' pop' : ''}${RELIC_SCHOOL[id] ? ` sch-${RELIC_SCHOOL[id]}` : ''}" title="${r.name}：${r.desc}">${RELIC_ICONS[id] || ''}<span>${r.name}</span>${badge}</span>`;
+    return `<span class="relic-chip${id === popId ? ' pop' : ''}${RELIC_SCHOOL[id] ? ` sch-${RELIC_SCHOOL[id]}` : ''}" data-relic="${id}" title="${r.name}：${r.desc}">${RELIC_ICONS[id] || ''}<span>${r.name}</span>${badge}</span>`;
   }).join('') + schoolSumHtml();
   if (desk3d()) desk3d().syncRelics(state.relics);
   updateTraySummary();
@@ -4406,7 +4407,10 @@ const RELIC_QUIPS = L({
   goldStamp: '純金大印章沉甸甸的，蓋起來一定特別響亮！',
   memeBoard: '八卦佈告欄上貼著：「傳說骷髏將軍其實很怕癢」。',
   vipBell: '叮咚！清脆的黃金鈴聲讓窗口外排隊的魔物精神一振。',
-  slimeCrown: '史萊姆王冠Ｑ彈有光澤，戴上去感覺能多收兩成保費。'
+  slimeCrown: '史萊姆王冠Ｑ彈有光澤，戴上去感覺能多收兩成保費。',
+  incense: '湊近聞了一口，馬上打了個大呵欠。',
+  ledger: '翻了兩頁，數字整齊得有點可疑。',
+  slimePot: '澆了一點水，史萊姆舒服得咕嚕一聲。'
 });
 
 $('bellBtn').addEventListener('click', () => {
@@ -4448,14 +4452,13 @@ if ($('relicBar')) {
     chip.classList.remove('toy-bounce');
     void chip.offsetWidth;
     chip.classList.add('toy-bounce');
-    const idx = [...$('relicBar').querySelectorAll('.relic-chip')].indexOf(chip);
-    const id = state && state.relics ? state.relics[idx] : null;
+    const id = chip.dataset.relic;
     if (id) {
       if (id === 'piggy' || id === 'goldStamp') SFX.coin(1);
       else if (id === 'vipBell') SFX.bell();
       else SFX.tick();
       const r = RELICS.find(x => x.id === id);
-      if (r) showTapTip(r.name, RELIC_QUIPS[id] ? `${r.desc}｜${RELIC_QUIPS[id]}` : r.desc);
+      if (r) showTapTip(r.name, `${r.desc}<small>${RELIC_QUIPS[id]}</small>`, 6000);
     }
   });
 }
