@@ -366,9 +366,18 @@ const PLATFORM = (() => {
   return api;
 })();
 
+// 滿版的一頁：上格是圖，下面內容和按鈕（特勤、續約、豪華包、節慶組共用 #proModal）
+function sheetTop(title, art, say = '') {
+  $('proTitle').textContent = title;
+  $('proArt').className = `sh-art ${art[0]}`;
+  $('proArt').innerHTML = art[1] + (say ? `<b class="sh-say">${say}</b>` : '');
+  $('proBody').scrollTop = 0;
+}
+const goodsArt = list => ART.sheet.goods(list.map(d => (x, y, z) => place(DECOR_ART(d.id), x, y, z)));
+
 function openAdSimModal(reason, onReward, onCancel) {
   const m = $('proModal');
-  $('proTitle').textContent = T('《魔界日報》工商時間');
+  sheetTop(T('《魔界日報》工商時間'), ART.sheet.ad(artAt));
   $('proBody').innerHTML = `<div class="ad-sim">${T('正在播放激勵廣告（本機試玩模擬）……')}<br><small>${T('上架 Google Play / CrazyGames 時自動切換為真實廣告 SDK')}</small></div>`;
   $('proActions').innerHTML = '';
   m.classList.remove('hidden');
@@ -381,8 +390,9 @@ function openAdSimModal(reason, onReward, onCancel) {
 function openSkuModal(sku, onSuccess) {
   const set = OFFICE.DECOR_SETS[sku.replace(/^set_/, '')];
   const m = $('proModal');
-  $('proTitle').textContent = set ? set.name : sku;
-  const items = OFFICE.DECOR.filter(d => 'set_' + d.set === sku).map(d => `<li>${d.name}</li>`).join('');
+  const goods = OFFICE.DECOR.filter(d => 'set_' + d.set === sku);
+  sheetTop(set ? set.name : sku, goodsArt(goods));
+  const items = goods.map(d => `<li>${d.name}</li>`).join('');
   $('proBody').innerHTML = `<p>${T('節慶限定，買下後永久保留（預定 {0}）：', set ? set.price : '')}</p><ul>${items}</ul>`;
   const box = $('proActions');
   box.innerHTML = '';
@@ -407,7 +417,7 @@ function openSkuModal(sku, onSuccess) {
 function openProModal(onSuccess) {
   const m = $('proModal');
   const isPro = PLATFORM.isPro();
-  $('proTitle').textContent = T('總務長豪華包');
+  sheetTop(T('總務長豪華包'), goodsArt(OFFICE.DECOR.filter(d => d.pro)));
   $('proBody').innerHTML = `<p>${T('買一次，永久有效（預定 NT$90 / US$2.99）')}</p>
     <ul>
       <li>${T('4 件豪華布置：夜光印泥、魔界黑函、魔王璽印、水晶吊燈')}</li>
@@ -481,28 +491,28 @@ const RELIC_ICONS = {
 };
 
 const RELICS = L([
-  { id: 'skull', name: '骷髏紙鎮', desc: '每週前 2 次讓保戶減少的選擇，退保的會變少。' },
-  { id: 'lens', name: '稽查放大鏡', desc: '抓包無保單升級為「現金 +3、勇者 −1」，可疑申請書浮現墨漬。' },
-  { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶達 8 位以上時，每天打烊保費額外 +1。' },
-  { id: 'inkPad', name: '雙層法務印泥', desc: '每週法務藍章免費額度 +2、蓋藍章獲「現金 +1」，並標示可學新條款的「新判例」選項。' },
-  { id: 'crowPerch', name: '公關烏鴉架', desc: '週末勇者升級減為 +1（領取時勇者 ≥ 5 立即 −1）。' },
-  { id: 'abacus', name: '哥布林算盤', desc: '每週前 2 次大筆花費會打折。' },
-  { id: 'piggy', name: '寶箱怪存錢筒', desc: '每累積 2 次讓保戶增加的選擇自動獲「現金 +1」。' },
-  { id: 'incense', name: '安眠薰香爐', desc: '突襲理賠門檻提高 2 點（勇者 7 才 1 件突襲）。' },
-  { id: 'knife', name: '黑曜石裁紙刀', desc: '魔王指令達成額外 +2、未達成免扣（領取時現金 +1）。' },
-  { id: 'ledger', name: '會計骷髏的帳本', desc: '帳做得漂亮：每週五的修城費變少。' },
-  { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次法務藍章，勇者 −1。' },
-  { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完 3 件「魔界大小事」，保戶 +1。' },
-  { id: 'vipBell', name: '黃金搖鈴', desc: 'VIP 大單與抓詐保多拿現金 +1；領取時現金 +1。' },
-  { id: 'slimeCrown', name: '史萊姆王冠', desc: '保戶達 7 位以上時，每週五結算額外獲現金 +2。' }
+  { id: 'skull', name: '骷髏紙鎮', desc: '每週前兩次有保戶要走，都會少走一位。' },
+  { id: 'lens', name: '稽查放大鏡', desc: '騙子的申請書會有記號。抓到時罰金更多，勇者也退後一點。' },
+  { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶滿 8 位，每天打烊多收一點保費。' },
+  { id: 'inkPad', name: '雙層法務印泥', desc: '藍章每週多蓋兩次，每蓋一次還能收一點錢。' },
+  { id: 'crowPerch', name: '公關烏鴉架', desc: '每到週末，勇者少前進一點。領的時候勇者滿 5，會馬上退後一點。' },
+  { id: 'abacus', name: '哥布林算盤', desc: '每週前兩次花大錢，都會便宜一點。' },
+  { id: 'piggy', name: '寶箱怪存錢筒', desc: '保戶每增加兩次，就多一點現金。' },
+  { id: 'incense', name: '安眠薰香爐', desc: '勇者要再多 2 點，才會來突襲。' },
+  { id: 'knife', name: '黑曜石裁紙刀', desc: '領到時，馬上拿一點現金。' },
+  { id: 'ledger', name: '會計骷髏的帳本', desc: '每週五的修城費便宜一點。' },
+  { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次藍章，勇者就退後一點。' },
+  { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完三件「魔界大小事」，就多一位保戶。' },
+  { id: 'vipBell', name: '黃金搖鈴', desc: '辦成 VIP 的案子或抓到騙子，多拿一點現金。領到時也先給一點。' },
+  { id: 'slimeCrown', name: '史萊姆王冠', desc: '保戶滿 7 位，每週五多拿一點現金。' }
 ]);
 
 // 2026-12-11 小物三派系：同派湊齊 2 件、3 件各啟動一個套裝效果
 const RELIC_SCHOOL = { lens: 'audit', vipBell: 'audit', ledger: 'audit', knife: 'audit', inkPad: 'law', goldStamp: 'law', abacus: 'law', crowPerch: 'law', incense: 'law', slimePot: 'care', piggy: 'care', slimeCrown: 'care', skull: 'care', memeBoard: 'care' };
 const SCHOOLS = L({
-  audit: { name: '稽查派', b2: '每週多 1 件可疑申請', b3: '抓到詐保再 +1G、勇者 −1' },
-  law: { name: '法務派', b2: '每週藍章免費額度 +1', b3: '蓋藍章時勇者 −1' },
-  care: { name: '經營派', b2: '保戶 6 位以上時，每天打烊現金 +1', b3: '讓保戶增加的選項多 +1 保戶' }
+  audit: { name: '稽查派', b2: '每週多一個騙子可以抓', b3: '抓到騙子錢更多，勇者退後一點' },
+  law: { name: '法務派', b2: '藍章每週多蓋一次', b3: '每蓋一次藍章，勇者退後一點' },
+  care: { name: '經營派', b2: '保戶滿 6 位，每天打烊多一點現金', b3: '保戶增加時，再多一位' }
 });
 function schoolN(sc) { return state && state.relics ? state.relics.filter(id => RELIC_SCHOOL[id] === sc).length : 0; }
 function schoolMod(k) {
@@ -903,7 +913,7 @@ function chatDone(item, side) {
 function ofMe() {
   const me = meLog();
   const rows = CHATS.filter(c => me[c.id] && me[c.id].a).map(c => `<li>${portrait(c.who, 'happy', 'stamp_lite')}<span>${(me[c.id].a === 'L' ? c.left : c.right).tag}</span></li>`).join('');
-  return rows ? `<div class="of-sec">${ic('i-monster')}${T('大家眼中的你')}</div><ul class="of-me">${rows}</ul>` : '';
+  return rows ? `${orSec(T('大家眼中的你'))}<ul class="or-me">${rows}</ul>` : '';
 }
 // 布置：每件都有一位喜歡它的魔物，上班第一天就帶著交情來
 const decorFans = () => [...new Set(Object.keys(OFFICE.DECOR_CATS).map(c => (OFFICE.DECOR.find(d => d.id === decorOn(c)) || {}).fan).filter(k => CLIENT_POOL.includes(k)))];
@@ -1905,18 +1915,13 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
     if (same) picks[picks.length - 1] = same;
   }
 
-  $('relicIssue').textContent = isOnboarding ? T('首日下班配給') : T('第 {0} 週結算', state.week - 1);
-  $('relicDate').textContent = isOnboarding ? T('第 1 週・週一下班') : T('週五打烊後');
   $('relicSummary').innerHTML = dirOnly(summaryHtml);
-  $('relicPrompt').textContent = isOnboarding
-    ? T('總務處核發新人文具，挑選一件擺上理賠窗口：')
-    : T('本週結算完畢，挑選一件新的辦公桌小物：');
-
-  const box = $('relicChoices');
+  const box = $('relicChoices'), openedAt = Date.now();
   box.innerHTML = '';
   picks.forEach(r => {
     const btn = document.createElement('button');
-    btn.className = 'relic-opt';
+    btn.className = 'sh-relic';
+    btn.type = 'button';
     const sc = RELIC_SCHOOL[r.id];
     let schHtml = '';
     if (sc) {
@@ -1924,8 +1929,9 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
       const hint = nth === 2 ? SCHOOLS[sc].b2 : (nth === 3 ? SCHOOLS[sc].b3 : '');
       schHtml = `<em class="sch sch-${sc}">${T('{0}・第 {1} 件', SCHOOLS[sc].name, nth)}</em>${hint ? `<small class="sch-hint">${T('湊齊 {0} 件：{1}', nth, hint)}</small>` : ''}`;
     }
-    btn.innerHTML = `<span class="ro-ico">${RELIC_ICONS[r.id] || ''}</span><div><b>${r.name}</b>${schHtml}<span>${r.desc}</span></div>`;
+    btn.innerHTML = `<i>${RELIC_ICONS[r.id] || ''}</i><div><b>${r.name}</b>${schHtml}<p>${r.desc}</p></div>`;
     btn.addEventListener('click', () => {
+      if (Date.now() - openedAt < 350) return;  // 整頁都是按鈕，剛打開的那一下可能是上一個畫面的連點
       state.relics.push(r.id);
       if (r.id === 'crowPerch' && state.m.t >= 5) changeMeters({ t: -1 });
       if (r.id === 'knife') changeMeters({ g: 1 });
@@ -2877,24 +2883,19 @@ function storyStamped(n, side) {
   saveOffice();
 }
 // 第二部只在看過真結局以後才出現在檔案室
-function ofSequel(s, row) {
-  const base = STORY.chapters.length;
-  return `<div class="of-sec">${ic('i-scroll')}${T('魔王的弱點')}<em>${Math.max(0, s.seen - base)}/${STORY.sequel.length}</em></div><div class="of-chaps">${STORY.sequel.map((c, i) => {
-    const n = base + i + 1, hint = n !== s.seen + 1 ? ic('i-lock') : s.done < s.seen ? T('先處理上一章的申請書') : T('下次上班前');
-    return row(n, i + 1, c.title, s.seen >= n, hint);
-  }).join('')}</div>`;
-}
 function ofStory() {
   const s = storyLog(), all = STORY.chapters.length;
-  const row = (id, mark, title, ok, hint = '') => `<button type="button" class="of-chap${ok ? '' : ' lock'}" ${ok ? `data-comic="${id}"` : 'disabled'}><i>${T(String(mark))}</i><b>${ok ? T(title) : '？？？'}</b><span>${ok ? '▶' : hint}</span></button>`;
-  const rows = STORY.chapters.map((c, i) => {
-    const n = i + 1, ok = s.seen >= n;
-    let hint = ic('i-lock');
-    if (n === s.seen + 1) hint = s.done < s.seen ? T('先處理上一章的申請書') : careerRank() < i ? T('升到「{0}」', OFFICE.CAREER[i].title) : T('下次上班前');
-    return row(n, n, c.title, ok, hint);
+  // 看過的是漫畫封面，還沒看的是「？」，只有下一章寫怎麼解鎖
+  const cover = (id, mark, title, pages, ok, hint = '') => ok
+    ? `<button type="button" class="or-cover" data-comic="${id}">${ART.cover(artAt, pages)}<i>${T(String(mark))}</i><b>${T(title)}</b></button>`
+    : `<div class="or-cover lock">？${hint ? `<b>${hint}</b>` : ''}</div>`;
+  const chaps = (list, base) => list.map((c, i) => {
+    const n = base + i + 1;
+    const hint = n !== s.seen + 1 ? '' : s.done < s.seen ? T('先處理上一章的申請書') : !base && careerRank() < i ? T('升到「{0}」', OFFICE.CAREER[i].title) : T('下次上班前');
+    return cover(n, i + 1, c.title, c.pages, s.seen >= n, hint);
   }).join('');
-  return `<div class="of-sec">${ic('i-scroll')}${T('金庫每天少一枚金幣')}<em>${Math.min(s.seen, all)}/${all}</em></div><div class="of-chaps">
-    ${row('0', '序', '外地來的人', true)}${rows}${row('end', '終', '魔王的麵包店', s.end, s.done >= all ? T('決戰時老實說他休假') : ic('i-lock'))}</div>${s.end ? ofSequel(s, row) : ''}`;
+  return `${orSec(T('金庫每天少一枚金幣'), `${Math.min(s.seen, all)}/${all}`)}<div class="or-covers">${cover('0', '序', '外地來的人', window.DESK_COMICS.prologue.slice(1), true)}${chaps(STORY.chapters, 0)}${cover('end', '終', '魔王的麵包店', STORY.finale, s.end, s.done >= all ? T('決戰時老實說他休假') : '')}</div>
+    ${s.end ? `${orSec(T('魔王的弱點'), `${Math.max(0, s.seen - all)}/${STORY.sequel.length}`)}<div class="or-covers">${chaps(STORY.sequel, all)}</div>` : ''}`;
 }
 
 let letterDone = null;
@@ -3998,22 +3999,27 @@ function buyPerk(id) {
   showToast(T('人事申請核准'), pk.name, T(pk.desc, lv + 1));
   renderOffice();
 }
-const ofState = { tab: 'story', who: null, paper: null, tryOn: null };
+// 2026-12-29 改成漫畫頁：tab 是 null 時在入口（五格漫畫），點一格進內頁。圖在 office-art.js，樣式在 office.css
+const ofState = { tab: null, who: null, paper: null, tryOn: null, hint: null };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// 2026-12-11：檔案室減字，數字一律配圖示（見過＝眼睛、理賠＝金袋、識破＝放大鏡、後日談＝卷軸）
+// 數字一律配圖示（見過＝眼睛、理賠＝金袋、識破＝放大鏡、後日談＝卷軸）
 const ic = (id, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
-const num = (id, n, tip) => `<span class="of-num" title="${esc(tip)}">${ic(id)}${n}</span>`;
+const num = (id, n, tip) => `<span class="or-num" title="${esc(tip)}">${ic(id)}${n}</span>`;
+const orTag = s => `<span class="or-tag">${s}</span>`;
+const orSec = (s, n = '') => `<div class="or-sec">${orTag(`${s}${n ? ` ${n}` : ''}`)}</div>`;
+const ART = window.DESK_OFFICE_ART;
+const place = (s, x, y, z) => s.replace('<svg viewBox', `<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`);
+const artAt = (who, mood, x, y, z) => place(portrait(who, mood), x, y, z);
+const artItem = (cat, x, y, z) => place(DECOR_ART(decorOn(cat)), x, y, z);  // 入口和下排畫的是你現在用的燈和印章
 
 function mailBadge() {
   const m = todayMail();
   return !m.read || (m.done && !m.claimed);
 }
-function openOffice(tab = null) {
-  if (tab) ofState.tab = tab;
-  ofState.paper = null;
+function openOffice() {
+  Object.assign(ofState, { tab: null, paper: null, hint: null });
   renderOffice();
   $('officeModal').classList.remove('hidden');
-  $('ofBody').scrollTop = 0;
   SFX.tick();
 }
 function endTryOn() {
@@ -4021,63 +4027,69 @@ function endTryOn() {
   ofState.tryOn = null;
   applyDecor();
 }
+function goOffice(tab) {
+  endTryOn();
+  Object.assign(ofState, { tab, paper: null, hint: null });
+  renderOffice(true);
+  SFX.tick();
+}
 function closeOffice() {
   endTryOn();
   $('officeModal').classList.add('hidden');
   renderIntro();
 }
-function renderOffice() {
-  const o = loadOffice();
-  const r = careerRank();
-  $('ofRank').textContent = OFFICE.CAREER[r].title;
-  $('ofCash').innerHTML = `${ic('i-gold')}${o.cash}`;
-  $('ofCash').title = T('年終獎金 {0}', o.cash);
-  $('mailRow').innerHTML = mailRowHtml();
-  const mail = todayMail();
-  if (!mail.read) { mail.read = true; saveOffice(); }
-  $('ofTabs').innerHTML = OF_TABS.map(t => `<button type="button" class="${t.id === ofState.tab ? 'on' : ''}" data-tab="${t.id}">${ic(t.icon)}<span>${t.name}</span></button>`).join('');
-  const body = { story: ofStory, files: ofFiles, papers: ofPapers, career: ofCareer, decor: ofDecor }[ofState.tab] || ofFiles;
-  $('ofBody').innerHTML = body();
-  $('ofFoot').textContent = '';
+// 返回鍵一次退一層：剪報 → 內頁 → 入口 → 首頁
+function backOffice() {
+  if (ofState.paper) { ofState.paper = null; renderOffice(); } else if (ofState.tab) goOffice(null); else closeOffice();
+}
+// fresh：剛換到這一頁，從頭看；其他（買東西、選角色）留在原本捲到的地方
+function renderOffice(fresh = false) {
+  const room = $('ofRoom'), old = room.querySelector('.or-body'), top = !fresh && old ? old.scrollTop : 0, tab = ofState.tab;
+  const cash = `<span class="or-cash" title="${esc(T('年終獎金 {0}', loadOffice().cash))}">${ic('i-gold')}${loadOffice().cash}</span>`;
+  if (!tab) {
+    room.innerHTML = `<div class="or-hub">${OF_TABS.map(t => `<button type="button" class="or-pn ${t.id}" data-tab="${t.id}"><div class="or-fill ${ART.hub[t.id][0]}">${ART.hub[t.id][1](artAt, artItem)}</div>${orTag(t.name)}</button>`).join('')}</div>${cash}
+      <div class="or-foot"><button type="button" class="or-out" data-out="1">${T('離開')}</button>${mailHtml()}</div>`;
+    loadOffice().mail.read = true; saveOffice();  // 看到就算讀過，首頁的紅點消掉
+    return;
+  }
+  const body = { story: ofStory, files: ofFiles, papers: ofPapers, career: ofCareer, decor: ofDecor }[tab]();
+  const side = tab === 'career' || tab === 'decor' ? cash : tab === 'files' ? ofCount() : '';
+  room.innerHTML = `<div class="or-in ${tab}${fresh ? ' up' : ''}"><div class="or-head">${orTag(OF_TABS.find(t => t.id === tab).name)}${side}</div><div class="or-body">${body}</div></div>
+    <div class="or-strip"><button type="button" class="home" data-tab="">${T('整頁')}</button>${OF_TABS.map(t => `<button type="button" class="${t.id === tab ? 'on' : ''}" data-tab="${t.id}" aria-label="${esc(t.name)}">${ART.tab[t.id](artAt, artItem)}</button>`).join('')}</div>${ofState.paper ? ofReprint() : ''}`;
+  room.querySelector('.or-body').scrollTop = top;
 }
 
+function ofCount() {
+  const o = loadOffice(), keys = Object.keys(WHO);
+  return num('i-cabinet', `${keys.filter(k => (o.who[k] || {}).s).length}/${keys.length}`, T('建檔'));
+}
 function ofFiles() {
   const o = loadOffice();
   const keys = Object.keys(WHO);
-  const met = keys.filter(k => (o.who[k] || {}).s).length;
-  const aft = keys.filter(afterOpen).length;
   if (!ofState.who || !WHO[ofState.who]) ofState.who = keys.find(k => (o.who[k] || {}).s) || null;
   const sel = ofState.who;
-  let detail = '';
   const path = who => pathArcs(who).map(a => ({ a, ...pathOf(a) }));
+  let detail = '';
   if (sel) {
     const w = o.who[sel] || { s: 0, p: 0, c: 0 };
     const known = w.s > 0;
     const story = afterOpen(sel)
-      ? `<p class="of-after">${ic('i-scroll')}${OFFICE.AFTER[sel] || ''}</p>`
-      : `<p class="of-lock">${ic('i-lock')}${MAIN_ARC_WHO.has(sel) ? T('走完牠的主線') : T('理賠 3 次')}</p>`;
-    detail = `<div class="of-detail"><span class="of-ava big${known ? '' : ' unknown'}">${portrait(sel, known ? 'happy' : null)}</span><div>
-      <b>${known ? WHO[sel].name : T('？？？')}</b>
-      ${known ? `<div class="of-nums">${num('i-eye', w.s, T('見過'))}${num('i-gold', w.p || 0, T('理賠'))}${num('i-search', w.c || 0, T('識破'))}</div>${story}${whoCases(sel)}` : ''}</div>${known ? pathHtml(path(sel)) : ''}</div>`;
+      ? `<p class="or-note">${ic('i-scroll')}<span>${OFFICE.AFTER[sel] || ''}</span></p>`
+      : `<p class="or-note">${ic('i-lock')}<span>${MAIN_ARC_WHO.has(sel) ? T('走完牠的主線') : T('理賠 3 次')}</span></p>`;
+    detail = `<div class="or-star ${known ? 'ray' : 'un'}">${portrait(sel, known ? 'happy' : null)}${orTag(known ? WHO[sel].name : T('？？？'))}${known ? `<div class="or-nums">${num('i-eye', w.s, T('見過'))}${num('i-gold', w.p || 0, T('理賠'))}${num('i-search', w.c || 0, T('識破'))}</div>` : ''}</div>${known ? story + pathHtml(path(sel)) + whoCases(sel) : ''}`;
   }
-  const every = path();
   const grid = keys.map(k => {
-    const w = o.who[k] || { s: 0, p: 0, c: 0 };
-    const known = w.s > 0;
-    return `<button type="button" class="of-file${known ? '' : ' unknown'}${k === sel ? ' on' : ''}" data-who="${k}">
-      <span class="of-ava">${portrait(k, null)}</span>
-      <b>${known ? WHO[k].name : '？'}</b>
-      <span class="of-seals"><i class="${w.s ? 'on' : ''}">${ic('i-eye')}</i><i class="${w.p ? 'on' : ''}">${ic('i-gold')}</i><i class="${w.c ? 'on' : ''}">${ic('i-search')}</i></span>
-      ${afterOpen(k) ? `<em>${ic('i-scroll')}</em>` : ''}${known && path(k).some(x => x.todo) ? `<u title="${esc(T('還有路沒走過'))}">?</u>` : ''}</button>`;
+    const known = (o.who[k] || {}).s > 0;
+    return `<button type="button" class="${known ? '' : 'un'}${k === sel ? ' on' : ''}" data-who="${k}" aria-label="${esc(known ? WHO[k].name : T('？？？'))}">${portrait(k, known ? 'happy' : null)}${afterOpen(k) ? `<em>${ic('i-scroll')}</em>` : ''}${known && path(k).some(x => x.todo) ? `<u title="${esc(T('還有路沒走過'))}">?</u>` : ''}</button>`;
   }).join('');
-  return `<div class="of-nums top">${num('i-cabinet', `${met}/${keys.length}`, T('建檔'))}${num('i-scroll', `${aft}/${keys.length}`, T('後日談'))}<span class="of-num" title="${esc(T('走過的路'))}">←→ ${every.reduce((n, x) => n + x.done, 0)}/${every.reduce((n, x) => n + x.all, 0)}</span></div>${detail}<div class="of-grid">${grid}</div>`;
+  return `${detail}<div class="or-faces">${grid}</div>`;
 }
 
 // 每條故事線一排：走過的箭頭塗滿，沒遇過的段落是問號；下面寫一個還沒試過的回答，可以請牠下次先來
 function pathHtml(list) {
   const wish = loadOffice().wish;
-  return list.filter(x => x.met).map(x => `<div class="of-path"><div>${x.nodes.map(b => (b === null ? '<span class="q">?</span>' : `<span><i class="${b & 1 ? 'on' : ''}">←</i><i class="${b & 2 ? 'on' : ''}">→</i></span>`)).join('')}</div>${x.todo
-    ? `<p><small>${T('還沒試過')}</small>${x.todo}</p>${arcOpen(x.a) ? `<button type="button" class="btn${wish === x.a.id ? ' on' : ''}" data-wish="${x.a.id}">${wish === x.a.id ? '✓ ' : ''}${T('下次先來')}</button>` : ''}` : ''}</div>`).join('');
+  return list.filter(x => x.met).map(x => `<div class="or-path"><div>${x.nodes.map(b => (b === null ? '<span class="q">?</span>' : `<span><i class="${b & 1 ? 'on' : ''}">←</i><i class="${b & 2 ? 'on' : ''}">→</i></span>`)).join('')}</div>${x.todo
+    ? `<p>${x.todo}</p>${arcOpen(x.a) ? `<button type="button" class="or-wish${wish === x.a.id ? ' on' : ''}" data-wish="${x.a.id}">${wish === x.a.id ? '✓ ' : ''}${T('下次先來')}</button>` : ''}` : ''}</div>`).join('');
 }
 
 // 牠鑽過的漏洞（原判例集）：條款名＋那次的申請內容
@@ -4086,49 +4098,31 @@ function whoCases(k) {
   const rows = [];
   Object.entries(o.cases).forEach(([ck, list]) => list.map(resolveCase).filter(x => x && x.who === k)
     .forEach(x => rows.push(`<li><b>${ic('i-gavel')}${CLAUSES[ck] ? CLAUSES[ck].name : ''}</b>${esc(x.text)}</li>`)));
-  return rows.length ? `<ul class="of-whocases">${rows.join('')}</ul>` : '';
+  return rows.length ? `<ul class="or-cases">${rows.join('')}</ul>` : '';
 }
 
+// 剪報：剪到的是照片，沒剪到的是「？」，點了才出現小道消息
+const missHtml = list => {
+  const h = list.find(x => x[0] === ofState.hint);
+  return list.length ? `<div class="or-gone">${list.map(x => `<button type="button" class="${x[0] === ofState.hint ? 'on' : ''}" data-hint="${x[0]}" aria-label="${esc(T('還沒剪到'))}">？</button>`).join('')}</div>${h ? `<p class="or-note">${h[1]}</p>` : ''}` : '';
+};
+const endNews = k => NEWS[k] || { kicker: T('頭條'), head: ENDINGS[k].title, pics: ['king'], bg: 'castle', cap: '' };
+const clipHtml = (id, n, i) => `<button type="button" class="or-clip" data-paper="${id}"><div class="or-ph">${ART.photo(artAt, n.pics, n.bg, i)}</div><b>${n.head.split('　')[0]}</b></button>`;
 function ofPapers() {
-  if (ofState.paper) return ofReprint();
-  const seen = loadSeen();
-  const got = loadEndings();
-  const news = ALL_NEWS.map(n => {
-    const ok = (seen[`news:${n.id}`] || 0) > 0;
-    const hol = OFFICE.HOLIDAYS.find(h => h.news.id === n.id);
-    return `<button type="button" class="of-paper${ok ? '' : ' lock'}" ${ok ? `data-paper="n:${n.id}"` : 'disabled'}><i>${ok ? n.kicker : '？'}</i><span>${ok ? n.head : (hol ? hol.name : '')}</span></button>`;
-  }).join('');
-  const ends = Object.keys(ENDINGS).map(k => {
-    const ok = got.has(k);
-    const head = (NEWS[k] && NEWS[k].head) || ENDINGS[k].title;
-    return `<button type="button" class="of-paper${ok ? '' : ' lock'}" ${ok ? `data-paper="e:${k}"` : 'disabled'}><i>${ok ? ((NEWS[k] && NEWS[k].kicker) || T('頭條')) : '？'}</i><span>${ok ? head : (ENDING_HINTS[k] || '')}</span></button>`;
-  }).join('');
-  const nSeen = ALL_NEWS.filter(n => (seen[`news:${n.id}`] || 0) > 0).length;
-  return `<div class="of-sec">${ic('i-paper')}${T('週一早報')}<em>${nSeen}/${ALL_NEWS.length}</em></div><div class="of-papers">${news}</div>
-    <div class="of-sec">${ic('i-paper')}${T('結局頭版')}<em>${got.size}/${Object.keys(ENDINGS).length}</em></div><div class="of-papers">${ends}</div>`;
+  const seen = loadSeen(), got = loadEndings();
+  const ends = Object.keys(ENDINGS), have = ends.filter(k => got.has(k));
+  const news = ALL_NEWS.filter(n => (seen[`news:${n.id}`] || 0) > 0);
+  const holi = OFFICE.HOLIDAYS.filter(h => !news.includes(h.news)).map(h => [`h:${h.id}`, h.name]);
+  return `${orSec(T('結局頭版'), `${have.length}/${ends.length}`)}<div class="or-clips">${have.map((k, i) => clipHtml(`e:${k}`, endNews(k), i)).join('')}</div>${missHtml(ends.filter(k => !got.has(k)).map(k => [`e:${k}`, ENDING_HINTS[k] || T('還沒剪到')]))}
+    ${orSec(T('週一早報'), `${news.length}/${ALL_NEWS.length}`)}<div class="or-clips">${news.map((n, i) => clipHtml(`n:${n.id}`, n, i + 1)).join('')}</div>${missHtml(holi)}`;
 }
 function ofReprint() {
   const [t, id] = ofState.paper.split(':');
-  let n, text, band;
-  if (t === 'n') {
-    n = ALL_NEWS.find(x => x.id === id);
-    if (!n) { ofState.paper = null; return ofPapers(); }
-    text = `<p>${n.lede}</p><p class="np-lead">${n.body}</p>`;
-    band = T('晨間版・重印');
-  } else {
-    const e = ENDINGS[id];
-    if (!e) { ofState.paper = null; return ofPapers(); }
-    n = NEWS[id] || { kicker: T('頭條'), head: e.title, pics: ['king'], bg: 'castle', cap: '' };
-    text = `<p>${e.desc}</p>`;
-    band = T('號外・重印');
-  }
-  return `<button type="button" class="btn of-back" data-back="1">${T('← 回到剪報簿')}</button>
-    <div class="of-reprint"><div class="np-band"><span>${T('魔界日報')}</span><span>${band}</span></div>
-    <div class="np-kicker">${n.kicker}</div><h3 class="np-headline">${n.head}</h3>
-    <div class="np-body"><figure class="np-photo"><div>${newsPhoto(n.pics, n.bg, n.snow, n.props)}</div><figcaption>${n.cap || ''}</figcaption></figure><div class="np-text">${text}</div></div></div>`;
+  const n = t === 'n' ? ALL_NEWS.find(x => x.id === id) : ENDINGS[id] && endNews(id);
+  if (!n) { ofState.paper = null; return ''; }
+  return `<div class="or-page" data-close="1"><div><div class="or-ph">${ART.photo(artAt, n.pics, n.bg)}${orTag(n.kicker)}</div><h2>${n.head}</h2>${t === 'n' ? `<p>${n.lede}</p><p>${n.body}</p>` : `<p>${ENDINGS[id].desc}</p>`}${n.cap ? `<p class="cap">${n.cap}</p>` : ''}<button type="button" data-close="1">${T('關閉')}</button></div></div>`;
 }
 
-// 下次上班用哪張假履歷（原本在首頁）
 // 續約：做到第幾任、這一任有哪些規定；可以退回前面的任期重做
 const dealHtml = (x, ban) => `<b>${x.name}</b><span class="bad">${ruleBad(x, ban)}</span><span class="good">${x.good}</span>`;
 const termRules = (n, ban) => dealAt(n).map(ruleOf).filter(Boolean).reverse().map(x => `<li>${dealHtml(x, ban)}</li>`).join('');
@@ -4136,18 +4130,18 @@ function ofTerm() {
   const t = termLog();
   if (t.best < 2) return '';
   const from = Math.max(1, t.best - 5);
-  return `<div class="of-sec">${ic('i-stamp')}${T('合約')}</div><div class="of-terms">${Array.from({ length: t.best - from + 1 }, (_, i) => from + i).map(n =>
+  return `${orSec(T('合約'))}<div class="or-terms">${Array.from({ length: t.best - from + 1 }, (_, i) => from + i).map(n =>
     `<button type="button" class="${n === t.n ? 'on' : ''}" data-term="${n}">${T('第 {0} 任', n)}</button>`).join('')}</div>${t.n >= 2 ? `<ul class="term-rules">${termRules(t.n, t.ban)}</ul>` : ''}`;
 }
 // 續約書：第 2 任起，上班前先簽。剛過關的那次要從兩份裡挑一份，輸了重來就照原本的約
 function openContract(done) {
   const t = termLog(), m = $('proModal'), box = $('proActions');
-  $('proTitle').textContent = T('續約第 {0} 任', t.n);
+  sheetTop(T('續約第 {0} 任', t.n), ART.sheet.term(artAt, !needPick()), needPick() ? T('挑一份簽') : T('你簽過的，都算數。'));
   const now = dealAt(t.n), drop = needPick() && now.length >= TERMS.KEEP_MAX ? now[0] : null;
   let pick = null;
   const old = now.length ? `<div class="deal-old">${now.map(id => `<${id === drop ? 's' : 'b'}>${ruleOf(id).name}</${id === drop ? 's' : 'b'}>`).join('')}</div>` : '';
   $('proBody').innerHTML = needPick()
-    ? `<p class="deal-ask">${T('挑一份簽')}</p><div class="deals">${dealOffer().map(id => `<button type="button" class="deal" data-deal="${id}">${dealHtml(ruleOf(id), t.ban)}</button>`).join('')}</div>${old}`
+    ? `<div class="deals">${dealOffer().map(id => `<button type="button" class="deal" data-deal="${id}">${dealHtml(ruleOf(id), t.ban)}</button>`).join('')}</div>${old}`
     : `<ul class="term-rules">${termRules(t.n, t.ban)}</ul>`;
   box.innerHTML = `<button class="btn primary" type="button">${T('簽名')}</button><button class="btn" type="button">${T('先不用')}</button>`;
   box.children[0].disabled = needPick();
@@ -4166,44 +4160,37 @@ function openContract(done) {
   m.classList.remove('hidden');
 }
 
+// 下次上班用哪張假履歷：一次看一張，翻到哪張就用哪張
+const myIds = () => { const have = loadIds(); return IDENTITIES.filter(i => have.has(i.id)); };
 function idPickHtml() {
-  const ids = IDENTITIES.filter(i => loadIds().has(i.id));
+  const ids = myIds(), cur = ids.find(i => i.id === pickedId) || ids[0];
   if (ids.length < 2) return '';
-  return `<div class="of-sec">${ic('i-briefcase')}${T('下次用哪張假履歷')}</div><div class="of-ids">${ids.map(i =>
-    `<button type="button" class="clause-btn${i.id === pickedId ? ' on' : ''}" data-pick="${i.id}"><b>${i.name}</b><span>${i.desc}</span></button>`).join('')}</div>`;
+  return `<div class="or-fake"><button type="button" data-flip="-1" aria-label="${esc(T('上一張'))}">◀</button><div><small>${T('下次用哪張假履歷')} ${ids.indexOf(cur) + 1}/${ids.length}</small><b>${cur.name}</b><p>${cur.desc}</p></div><button type="button" data-flip="1" aria-label="${esc(T('下一張'))}">▶</button></div>`;
 }
 function ofCareer() {
   const o = loadOffice();
   const r = careerRank();
   const cur = OFFICE.CAREER[r], next = OFFICE.CAREER[r + 1];
   const pct = next ? Math.round(((o.xp - cur.xp) / (next.xp - cur.xp)) * 100) : 100;
-  const list = OFFICE.CAREER.map((c, i) => `<li class="${i < r ? 'done' : i === r ? 'now' : 'lock'}"><b>${c.title}</b><small>${c.xp}</small></li>`).join('');
-  const nextBox = next
-    ? `<div class="of-next">${ic('i-lock')}<div><b>${next.title}</b>${next.gain ? `<span>${next.gain}</span>` : ''}</div></div>`
-    : '';
-  return `<div class="of-rank-now">${ic('i-briefcase')}<div><b>${cur.title}</b>
-      <div class="of-bar"><i style="width:${pct}%"></i><span>${next ? `${o.xp}/${next.xp}` : o.xp}</span></div></div></div>
-    ${nextBox}${ofTerm()}${ofMe()}${idPickHtml()}
-    <ol class="of-ranks">${list}</ol>
-    <div class="of-sec">${ic('i-stamp')}${T('人事申請')}<em>${ic('i-gold')}${o.cash}</em></div>
-    <div class="of-perks">${PERKS.map(pk => {
-      const lv = (o.perks && o.perks[pk.id]) || 0;
-      const pips = Array.from({ length: pk.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
-      let act;
-      if (lv >= pk.max) act = `<span class="of-perk-max">✓</span>`;
-      else if (r < pk.rank[lv]) act = `<span class="of-trylock">${ic('i-lock')}${OFFICE.CAREER[pk.rank[lv]].title}</span>`;
-      else act = `<button type="button" class="btn${o.cash >= pk.price[lv] ? ' primary' : ' poor'}" data-perk="${pk.id}">${ic('i-gold')}${pk.price[lv]}</button>`;
-      return `<div class="of-perk"><div><b>${pk.name}<span class="of-pips">${pips}</span></b><small>${T(pk.desc, Math.max(1, lv + (lv < pk.max ? 1 : 0)))}</small></div>${act}</div>`;
-    }).join('')}</div>`;
+  const PERK_ICON = { reroll: 'i-scroll', client: 'i-monster', intern: 'i-briefcase' };
+  return `<div class="or-id"><div>${ART.me()}</div><div><h2>${cur.title}</h2><div class="or-bar"><i style="width:${pct}%"></i><span>${next ? `${o.xp}/${next.xp}` : o.xp}</span></div>
+      <div class="or-steps">${OFFICE.CAREER.map((c, i) => `<i class="${i <= r ? 'on' : ''}" title="${esc(c.title)}"></i>`).join('')}</div></div></div>
+    ${next ? `<p class="or-note">${ic('i-lock')}<span>${next.title}${next.gain ? `<br>${next.gain}` : ''}</span></p>` : ''}
+    ${idPickHtml()}
+    <div class="or-perks">${PERKS.map(pk => {
+      const lv = perkLv(pk.id), full = lv >= pk.max, low = !full && r < pk.rank[lv];
+      const act = full ? '<u>✓</u>' : low ? `<u class="rk">${ic('i-lock')}${OFFICE.CAREER[pk.rank[lv]].title}</u>` : `<u>${ic('i-gold')}${pk.price[lv]}</u>`;
+      return `<button type="button" class="or-perk${!full && !low && o.cash >= pk.price[lv] ? ' can' : ''}" ${full ? 'disabled' : `data-perk="${pk.id}"`}>${ic(PERK_ICON[pk.id])}${pk.name}<span class="or-pips">${Array.from({ length: pk.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${T(pk.desc, Math.max(1, lv + (full ? 0 : 1)))}</small>${act}</button>`;
+    }).join('')}</div>${ofTerm()}${ofMe()}`;
 }
 
-function mailRowHtml() {
+function mailHtml() {
   const m = todayMail();
   const reward = `${ic('i-gold')}+${MAIL_REWARD.cash}`;
   const act = m.claimed
-    ? `<span class="mail-ok">✓</span>`
-    : (m.done ? `<button type="button" class="btn primary mail-claim" data-claim="1">${T('領取')} ${reward}</button>` : `<span class="mail-rw">${reward}</span>`);
-  return `<span class="mail-ic">${ic('i-letter')}</span><span class="mail-task" title="${esc(m.letter.text)}"><em>${T('魔王交辦')}</em>${m.letter.task}</span>${act}`;
+    ? `<span class="or-done">✓</span>`
+    : (m.done ? `<button type="button" class="or-claim" data-claim="1">${T('領取')} ${reward}</button>` : `<span class="or-cash">${reward}</span>`);
+  return `<div class="or-mail" title="${esc(m.letter.text)}">${ic('i-letter')}<span>${m.letter.task}</span>${act}</div>`;
 }
 function claimMail() {
   const o = loadOffice();
@@ -4222,34 +4209,34 @@ function ofDecor() {
   const o = loadOffice();
   const r = careerRank();
   const pvFan = (OFFICE.DECOR.find(d => d.id === document.documentElement.dataset.dStamp) || {}).fan;
-  const pv = `<div class="of-pv"><div class="pv-ava">${portrait('goblin', 'happy')}</div><div class="lamp-slot">${DECOR_ART(document.documentElement.dataset.dLamp)}</div><div class="pv-text">${T('理賠申請')}</div><span class="pv-stamp ok">${pvFan ? `<i class="st-fan">${portrait(pvFan, 'happy', 'stamp_lite')}</i>` : ''}${T('核准')}</span><span class="pv-stamp deny">${T('駁回')}</span></div>`;
+  const pv = `<div class="of-pv ray"><div class="pv-ava">${portrait('goblin', 'happy')}</div><div class="lamp-slot">${DECOR_ART(document.documentElement.dataset.dLamp)}</div><div class="pv-text">${T('理賠申請')}</div><span class="pv-stamp ok">${pvFan ? `<i class="st-fan">${portrait(pvFan, 'happy', 'stamp_lite')}</i>` : ''}${T('核准')}</span></div>`;
   const cats = Object.entries(OFFICE.DECOR_CATS).map(([c, name]) => {
     const on = decorOn(c);
     const hol = activeHoliday();
     const items = OFFICE.DECOR.filter(d => d.cat === c && (!(d.pro || d.set) || decorOwned(d) || (PLATFORM.canBuyPro() && (d.pro || (hol && hol.id === d.set))))).map(d => {
       let tag, cls = '';
       if (d.id === on) { tag = '✓'; cls = ' on'; }
-      else if (decorOwned(d)) tag = '';
-      else if (d.rank && r < d.rank) { tag = `${ic('i-lock')}${OFFICE.CAREER[d.rank].title}`; cls = ' lock'; }
+      else if (decorOwned(d)) tag = T('換上');
+      else if (d.rank && r < d.rank) { tag = OFFICE.CAREER[d.rank].title; cls = ' lock'; }
       else if (d.pro) { tag = T('豪華版'); cls = ' pro'; }
-      else if (d.set) { tag = T('節慶組'); cls = ' pro set'; }
-      else { tag = `${ic('i-gold')}${d.price}`; cls = o.cash >= d.price ? ' buy' : ' poor'; }
+      else if (d.set) { tag = T('節慶組'); cls = ' pro'; }
+      else tag = `${ic('i-gold')}${d.price}`;
       if (d.id === ofState.tryOn) cls += ' trying';
-      return `<button type="button" class="of-item${cls}" data-decor="${d.id}" title="${esc(d.desc)}"><i class="sw">${DECOR_ART(d.id)}${d.fan ? `<u>${portrait(d.fan, 'happy', 'stamp_lite')}</u>` : ''}</i><b>${d.name}</b><span>${tag}</span></button>`;
+      return `<button type="button" class="or-good${cls}" data-decor="${d.id}" title="${esc(d.desc)}" aria-label="${esc(d.name)}"><i class="sw">${DECOR_ART(d.id)}${d.fan ? `<u>${portrait(d.fan, 'happy', 'stamp_lite')}</u>` : ''}</i><span>${tag}</span></button>`;
     }).join('');
-    return `<div class="of-cat"><div class="of-sec">${name}</div><div class="of-items">${items}</div></div>`;
+    return `${orSec(name)}<div class="or-goods">${items}</div>`;
   }).join('');
   const t = ofState.tryOn && OFFICE.DECOR.find(d => d.id === ofState.tryOn);
-  let bar = `<div class="of-trybar idle">${T('喜歡這些東西的魔物，上班第一天就會幫你')}</div>`;
+  let bar = T('喜歡這些東西的魔物，上班第一天就會幫你');
   if (t) {
     let act;
-    if (t.rank && r < t.rank) act = `<span class="of-trylock">${ic('i-lock')}${OFFICE.CAREER[t.rank].title}</span>`;
-    else if (t.pro) act = `<button type="button" class="btn primary" data-buy="${t.id}">${T('豪華版')}</button>`;
-    else if (t.set) { const st = OFFICE.DECOR_SETS[t.set]; act = `<button type="button" class="btn primary" data-buy="${t.id}">${T('{0}・{1}', st.name, st.price)}</button>`; }
-    else act = `<button type="button" class="btn primary${o.cash >= t.price ? '' : ' poor'}" data-buy="${t.id}">${ic('i-gold')}${t.price}</button>`;
-    bar = `<div class="of-trybar"><div><b>${t.name}</b><small>${t.fan ? T('{0}很喜歡，上班第一天就欠你一份情', WHO[t.fan].name) : t.desc}</small></div>${act}</div>`;
+    if (t.rank && r < t.rank) act = `<span>${ic('i-lock')}${OFFICE.CAREER[t.rank].title}</span>`;
+    else if (t.pro) act = `<button type="button" data-buy="${t.id}">${T('豪華版')}</button>`;
+    else if (t.set) { const st = OFFICE.DECOR_SETS[t.set]; act = `<button type="button" data-buy="${t.id}">${T('{0}・{1}', st.name, st.price)}</button>`; }
+    else act = `<button type="button" class="${o.cash >= t.price ? '' : 'poor'}" data-buy="${t.id}">${ic('i-gold')}${t.price}</button>`;
+    bar = `<div><b>${t.name}</b>${t.fan ? T('{0}很喜歡，上班第一天就欠你一份情', WHO[t.fan].name) : t.desc}</div>${act}`;
   }
-  return `<div class="of-pvwrap">${pv}${bar}</div>${cats}`;
+  return `<div class="or-show">${pv}<div class="or-try">${bar}</div></div>${cats}`;
 }
 function pickDecor(id) {
   const d = OFFICE.DECOR.find(x => x.id === id);
@@ -4285,40 +4272,25 @@ function buyDecor(id) {
   done();
 }
 
-$('ofTabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-tab]');
-  if (!b) return;
-  ofState.tab = b.dataset.tab;
-  ofState.paper = null;
-  endTryOn();
-  renderOffice();
-  $('ofBody').scrollTop = 0;
-  SFX.tick();
+$('ofRoom').addEventListener('click', e => {
+  const hit = k => { const b = e.target.closest(`[data-${k}]`); return b ? b.dataset[k] : null; };
+  let v;
+  if (ofState.paper) { if (e.target.closest('button') || e.target.classList.contains('or-page')) { SFX.tick(); backOffice(); } return; }
+  if (hit('out')) return closeOffice();
+  if ((v = hit('tab')) !== null) return goOffice(v || null);
+  if (hit('claim')) return claimMail();
+  if ((v = hit('who'))) { ofState.who = v; renderOffice(); $('ofRoom').querySelector('.or-body').scrollTop = 0; SFX.tick(); return; }
+  if ((v = hit('wish'))) { const o = loadOffice(); o.wish = o.wish === v ? null : v; saveOffice(); SFX.tick(); renderOffice(); return; }
+  if ((v = hit('paper'))) { ofState.paper = v; renderOffice(); SFX.tick(); return; }
+  if ((v = hit('hint'))) { ofState.hint = ofState.hint === v ? null : v; renderOffice(); SFX.tick(); return; }
+  if ((v = hit('comic'))) { openComic(v === '0' ? window.DESK_COMICS.prologue : v === 'end' ? STORY.finale : chapterOf(+v).pages); return; }
+  if ((v = hit('flip'))) { const ids = myIds(), i = ids.findIndex(x => x.id === pickedId); pickedId = ids[(Math.max(0, i) + +v + ids.length) % ids.length].id; store.set(PICK_KEY, pickedId); SFX.stamp('ok'); renderOffice(); return; }
+  if ((v = hit('term'))) { termLog().n = +v; saveOffice(); SFX.stamp('ok'); renderOffice(); renderIntro(); return; }
+  if ((v = hit('perk'))) return buyPerk(v);
+  if ((v = hit('buy'))) return buyDecor(v);
+  if ((v = hit('decor'))) pickDecor(v);
 });
-$('ofBody').addEventListener('click', e => {
-  const who = e.target.closest('[data-who]');
-  if (who) { ofState.who = who.dataset.who; renderOffice(); SFX.tick(); return; }
-  const wb = e.target.closest('[data-wish]');
-  if (wb) { const o = loadOffice(); o.wish = o.wish === wb.dataset.wish ? null : wb.dataset.wish; saveOffice(); SFX.tick(); renderOffice(); return; }
-  const paper = e.target.closest('[data-paper]');
-  if (paper) { ofState.paper = paper.dataset.paper; renderOffice(); $('ofBody').scrollTop = 0; SFX.tick(); return; }
-  if (e.target.closest('[data-back]')) { ofState.paper = null; renderOffice(); SFX.tick(); return; }
-  const cm = e.target.closest('[data-comic]');
-  if (cm) { const id = cm.dataset.comic; openComic(id === '0' ? window.DESK_COMICS.prologue : id === 'end' ? STORY.finale : chapterOf(+id).pages); return; }
-  const pick = e.target.closest('[data-pick]');
-  if (pick) { pickedId = pick.dataset.pick; store.set(PICK_KEY, pickedId); SFX.stamp('ok'); renderOffice(); return; }
-  const term = e.target.closest('[data-term]');
-  if (term) { termLog().n = +term.dataset.term; saveOffice(); SFX.stamp('ok'); renderOffice(); renderIntro(); return; }
-  const perk = e.target.closest('[data-perk]');
-  if (perk) { buyPerk(perk.dataset.perk); return; }
-  const buy = e.target.closest('[data-buy]');
-  if (buy) { buyDecor(buy.dataset.buy); return; }
-  const dec = e.target.closest('[data-decor]');
-  if (dec) pickDecor(dec.dataset.decor);
-});
-$('ofClose').addEventListener('click', closeOffice);
-$('officeBtn').addEventListener('click', () => openOffice());
-$('mailRow').addEventListener('click', e => { if (e.target.closest('[data-claim]')) claimMail(); });
+$('officeBtn').addEventListener('click', openOffice);
 
 // ---------- 開場：雙色木刻海報封面 ----------
 function posterSvg() {
@@ -4370,8 +4342,8 @@ function renderIntro() {
 function openDaily() {
   const dm = getTodayMod(todayKey()), res = dailyResult(todayKey()), m = $('proModal');
   const done = res && res.r !== 'play';
-  $('proTitle').textContent = T('今日特勤');
-  $('proBody').innerHTML = `<div class="daily-sheet"><b>${esc(dm.name)}</b><p>${esc(dirOnly(dm.desc))}</p>
+  sheetTop(T('今日特勤'), ART.sheet.daily(artAt), esc(dm.name));
+  $('proBody').innerHTML = `<div class="daily-sheet"><p>${esc(dirOnly(dm.desc))}</p>
     <div class="daily-goal">${ic('i-gold')}${T('五天後存到 {0}G', dm.quota)}</div>${dailyCalHtml()}
     ${done ? `<small>${res.r === 'win' ? T('今天已出勤：通關・結餘 +{0}G', res.s) : T('今天已出勤：沒撐過')}</small>` : ''}</div>`;
   const box = $('proActions');
@@ -4429,7 +4401,7 @@ const RELIC_QUIPS = L({
   lens: '拿放大鏡對著窗外照了一下——勇者看起來還是很遠。',
   knife: '魔王拆信刀閃過一道寒光，連空氣都被裁齊了。',
   goldStamp: '純金大印章沉甸甸的，蓋起來一定特別響亮！',
-  gossipBoard: '八卦佈告欄上貼著：「傳說骷髏將軍其實很怕癢」。',
+  memeBoard: '八卦佈告欄上貼著：「傳說骷髏將軍其實很怕癢」。',
   vipBell: '叮咚！清脆的黃金鈴聲讓窗口外排隊的魔物精神一振。',
   slimeCrown: '史萊姆王冠Ｑ彈有光澤，戴上去感覺能多收兩成保費。'
 });
@@ -4480,7 +4452,7 @@ if ($('relicBar')) {
       else if (id === 'vipBell') SFX.bell();
       else SFX.tick();
       const r = RELICS.find(x => x.id === id);
-      if (r) showTapTip(r.name, `${r.desc}｜${RELIC_QUIPS[id] || ''}`);
+      if (r) showTapTip(r.name, RELIC_QUIPS[id] ? `${r.desc}｜${RELIC_QUIPS[id]}` : r.desc);
     }
   });
 }
@@ -4647,7 +4619,7 @@ document.addEventListener('keydown', e => {
       if (m && !m.classList.contains('hidden')) {
         e.preventDefault();
         if (id === 'setModal') $('setClose').click();
-        else if (id === 'officeModal') closeOffice();
+        else if (id === 'officeModal') backOffice();
         else { const c = $('proActions').querySelector('button:last-child'); if (c) c.click(); } // 廣告模擬播放中沒有按鈕，不打斷
         return;
       }
@@ -4728,20 +4700,32 @@ if ($('dailyBtn')) {
 
 // ---------- 設定 ----------
 // 申訴書（feedback.js）要用的語言、音效、進度
-window.DESK_FEEDBACK = { lang: LANG, sfx: SFX, progress: () => `做過 ${loadOffice().runs || 0} 輪` };
+window.DESK_FEEDBACK = { lang: LANG, art: () => ART.set.mail(artAt), sfx: SFX, progress: () => `做過 ${loadOffice().runs || 0} 輪` };
+// 重新開始要按兩次：第一下換字，三秒後恢復，半秒內的連點不算
+let restartAt = 0, restartTimer = null;
+function disarmRestart() {
+  clearTimeout(restartTimer);
+  restartAt = 0;
+  $('setRestart').classList.remove('armed');
+  $('setRestart').querySelector('b').textContent = T('重新開始這一局');
+}
+document.querySelectorAll('#setModal [data-art]').forEach(el => { el.innerHTML = ART.set[el.dataset.art](artAt, artItem, (x, y, z) => place(DECOR_ART('l_crystal'), x, y, z)); });
 function renderSettings() {
-  $('setMusic').textContent = music.on ? T('開') : T('關');
-  $('setMusic').classList.toggle('off', !music.on);
-  $('setSfx').textContent = music.sfx ? T('開') : T('關');
-  $('setSfx').classList.toggle('off', !music.sfx);
+  [['setMusic', music.on], ['setSfx', music.sfx]].forEach(([id, on]) => {
+    $(id).querySelector('em').textContent = on ? T('開') : T('關');
+    $(id).classList.toggle('off', !on);
+    $(id).setAttribute('aria-pressed', String(!!on));
+  });
   $('setVol').value = Math.round(music.vol * 100);
-  $('setRestart').textContent = T('重新開始這一局');
-  $('setRestart').dataset.armed = '';
+  disarmRestart();
   // 從首頁打開時，沒有「這一局」可以重來，也沒有窗口可以回
   const home = !$('introModal').classList.contains('hidden');
   $('setRestart').classList.toggle('hidden', home);
   $('setClose').textContent = home ? T('關閉') : T('回到窗口');
-  $('setPro').classList.toggle('hidden', !(PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0));  // 玩完一輪才推
+  const pro = PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0;  // 玩完一輪才推
+  $('setPro').classList.toggle('hidden', !pro);
+  // 看得到的格子是雙數時申訴書只佔一格，單數時橫跨兩格（工坊網站沒有大廳，那格會藏起來，所以要用數的）
+  $('setModal').classList.toggle('even', [...$('setTiles').children].filter(el => getComputedStyle(el).display !== 'none').length % 2 === 0);
 }
 const openSettings = () => { renderSettings(); $('setModal').classList.remove('hidden'); $('setClose').focus({ preventScroll: true }); SFX.tick(); };
 $('introGear').addEventListener('click', openSettings);
@@ -4764,13 +4748,19 @@ $('setHelp').addEventListener('click', () => {
 });
 $('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openComic(window.DESK_COMICS.prologue); });
 $('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
-$('setModal').addEventListener('click', e => { if (e.target === $('setModal')) $('setModal').classList.add('hidden'); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
 $('setSfx').addEventListener('click', () => { music.sfx = !music.sfx; store.set(SFX_KEY, music.sfx ? 'on' : 'off'); renderSettings(); SFX.tick(); });
 $('setVol').addEventListener('input', e => setVolume(Number(e.target.value)));
 $('setRestart').addEventListener('click', () => {
-  const b = $('setRestart');
-  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = T('再按一次確認'); return; }
+  if (!restartAt) {
+    restartAt = Date.now();
+    $('setRestart').classList.add('armed');
+    $('setRestart').querySelector('b').textContent = T('再按一次確認');
+    restartTimer = setTimeout(disarmRestart, 3000);
+    return;
+  }
+  if (Date.now() - restartAt < 500) return;
+  disarmRestart();
   clearActiveRun();
   $('setModal').classList.add('hidden');
   initGame(); renderIntro(); $('introModal').classList.remove('hidden');

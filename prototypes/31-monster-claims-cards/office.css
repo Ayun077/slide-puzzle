@@ -1,0 +1,99 @@
+/* 檔案室：漫畫頁（2026-12-29 開發者選定 C）。入口是五格漫畫，點一格放大成整頁，下排直接換分頁。class 一律 or- 開頭 */
+#officeModal { z-index: 62; display: block; padding: 0; background: #111; backdrop-filter: none; }
+#officeModal.hidden { display: none; }
+.or, .or-fill { position: absolute; inset: 0; } .or { overflow: hidden; color: #111; font-weight: 900; line-height: 1.35; }
+.or button { font: inherit; color: inherit; border: 0; border-radius: 0; background: none; padding: 0; cursor: pointer; }
+.or svg { display: block; } .or .ic { flex: none; width: 22px; height: 22px; }
+.or-fill > svg { width: 100%; height: 100%; }
+.or .red { background: repeating-conic-gradient(from 0deg at 54% 60%, #e8112d 0 4deg, #fff 4deg 9deg); }
+.or .sun { background: #ffe100; }
+.or .ray { background: radial-gradient(circle at 50% 50%, #ffe100 0 30%, rgba(255,225,0,0) 55%), repeating-conic-gradient(from 0deg at 50% 50%, #111 0 1deg, #ffe100 1deg 5deg); }
+.or .night { background: #111; }
+.or-tag { display: inline-block; padding: 3px 13px 5px; background: #111; color: #fff; font-size: 20px; line-height: 1.3; transform: skewX(-8deg); }
+.or-cash { display: inline-flex; align-items: center; gap: 5px; padding: 1px 11px; border: 3px solid #111; background: #ffe100; font-size: 20px; }
+/* 入口五格 */
+.or-hub { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - 72px); }
+.or .or-pn { position: absolute; overflow: hidden; background: #fff; }
+.or-pn .or-tag { position: absolute; max-width: 86%; }
+.or-pn.story { left: 0; top: 0; width: 100%; height: 32%; clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%); } .or-pn.story .or-tag { left: 10px; top: 10px; }
+.or-pn.files { left: 0; top: 29.9%; width: 58%; height: 33%; clip-path: polygon(0 6%, 100% 0, 90% 100%, 0 100%); } .or-pn.files .or-tag { left: 10px; top: 32px; }
+.or-pn.career { left: 53.4%; top: 28.9%; width: 46.6%; height: 34%; clip-path: polygon(11% 3%, 100% -4%, 100% 100%, 0 100%); } .or-pn.career .or-tag { right: 10px; top: 16px; }
+.or-pn.decor { left: 0; top: 63.7%; width: 47%; height: 36.3%; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); } .or-pn.decor .or-tag { left: 10px; top: 10px; }
+.or-pn.papers { left: 42.4%; top: 63.7%; width: 57.6%; height: 36.3%; clip-path: polygon(10.5% 0, 100% 0, 100% 100%, 0 100%); } .or-pn.papers .or-tag { right: 10px; top: 10px; }
+.or > .or-cash { position: absolute; right: 12px; top: 12px; z-index: 3; }
+.or-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 10px; background: #fff; border-top: 5px solid #111; }
+.or .or-out { min-height: max(48px, var(--hit)); padding: 0 16px; border: 4px solid #111; font-size: 17px; }
+.or-mail { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: max(48px, var(--hit)); font-size: max(14px, var(--tx)); line-height: 1.25; }
+.or-mail > .ic { width: 34px; height: 34px; } .or-mail .or-cash { font-size: max(15px, var(--tx)); padding: 1px 7px; } .or-mail .ic + span { overflow-wrap: anywhere; }
+.or .or-claim { display: flex; align-items: center; gap: 4px; min-height: max(48px, var(--hit)); padding: 0 12px; background: #e8112d; color: #fff; border: 4px solid #111; font-size: max(16px, var(--tx)); }
+.or-done { font-size: 26px; color: #e8112d; }
+/* 內頁 */
+.or-in { position: absolute; inset: 0 0 82px; display: flex; flex-direction: column; background: #fff; }
+.or { --tx: calc(11.2px / var(--s, 1)); --hit: calc(44px / var(--s, 1)); }  /* 整個畫面會縮放，小手機上字和按鈕用這兩個下限 */
+.or-in.up { animation: orUp .2s ease-out; } @keyframes orUp { from { transform: translateY(7%); opacity: 0; } }
+.or-in.story { background: #fff radial-gradient(#b9b9b9 1.6px, transparent 1.8px) 0 0 / 9px 9px; }
+.or-in.files { background: #ffe100; }
+.or-in.career { background: repeating-conic-gradient(from 0deg at 50% 26%, #e8112d 0 4deg, #fff 4deg 9deg); }
+.or-in.papers { background: #fff radial-gradient(#e8112d 1.8px, transparent 2px) 0 0 / 10px 10px; }
+.or-head { flex: none; display: flex; justify-content: space-between; align-items: center; min-height: max(58px, var(--hit)); padding: 10px 14px 2px; } .or-head .or-tag { font-size: 27px; padding: 2px 17px 6px; }
+.or-note .ic, .or-perk .rk .ic, .or-try span .ic { padding: 2px; background: #fff; }  /* 圖示是墨線，黑底上要墊白 */
+.or-num { display: inline-flex; align-items: center; gap: 5px; padding: 1px 10px; border: 3px solid #111; background: #fff; font-size: 18px; }
+.or-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 22px; scrollbar-width: none; } .or-body::-webkit-scrollbar { display: none; }
+.or-sec { margin: 0 0 10px; } * + .or-sec { margin-top: 20px; } .or-sec .or-tag { font-size: 17px; }
+.or-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 82px; display: grid; grid-template-columns: 74px repeat(5, minmax(0, 1fr)); gap: 5px; padding: 5px; background: #111; }
+.or .or-strip button { position: relative; display: grid; place-items: center; background: #fff; overflow: hidden; transform: skewX(-6deg); } .or-strip svg { width: 52px; height: 52px; transform: skewX(6deg); }
+.or .or-strip .on { background: #ffe100; } .or .or-strip .home { background: #e8112d; color: #fff; font-size: max(16px, var(--tx)); }
+/* 主線：漫畫封面 */
+.or-covers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.or .or-cover { position: relative; aspect-ratio: 3 / 4; border: 4px solid #111; background: #fff; overflow: hidden; }
+.or-cover i { position: absolute; left: 0; top: 0; min-width: 32px; padding: 0 5px; background: #e8112d; color: #fff; font-style: normal; font-size: 20px; line-height: 32px; text-align: center; }
+.or-cover b { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 4px 5px; background: #111; color: #fff; font-size: max(14px, var(--tx)); line-height: 1.25; text-align: center; text-wrap: balance; }
+.or .or-cover.lock { display: grid; place-items: center; background: #111; color: #fff; font-size: 48px; cursor: default; } .or-cover.lock b { background: #ffe100; color: #111; font-size: max(13px, var(--tx)); }
+/* 檔案櫃 */
+.or-star { position: relative; height: 232px; border: 4px solid #111; overflow: hidden; } .or-star > svg { position: absolute; left: 50%; bottom: -14px; width: 216px; height: 216px; transform: translateX(-50%); }
+.or-star .or-tag { position: absolute; left: 10px; top: 10px; max-width: 70%; background: #e8112d; } .or-star.un { background: #111; } .or-star.un > svg { filter: brightness(0) invert(1); opacity: .28; }
+.or-nums { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+.or-note { margin: 0; padding: 8px 12px; background: #111; color: #fff; font-size: max(14.5px, var(--tx)); font-weight: 700; line-height: 1.5; display: flex; gap: 8px; align-items: flex-start; }
+.or-path { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 8px; padding: 9px 10px; border: 4px solid #111; background: #fff; font-size: max(15px, var(--tx)); }
+.or-path > div { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; } .or-path > div > span { display: flex; min-width: 48px; height: 26px; border: 3px solid #111; }
+.or-path i { flex: 1; display: grid; place-items: center; font-style: normal; font-size: max(13px, var(--tx)); color: #8a8a8a; } .or-path i.on { background: #111; color: #fff; } .or-path .q { justify-content: center; border-style: dashed; }
+.or-path p { margin: 0; } .or .or-wish { min-height: max(44px, var(--hit)); padding: 0 12px; background: #111; color: #fff; font-size: max(15px, var(--tx)); } .or .or-wish.on { background: #e8112d; }
+.or-cases { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; } .or-cases li { padding: 7px 10px; border: 3px solid #111; background: #fff; font-size: max(14px, var(--tx)); font-weight: 700; } .or-cases b { display: flex; align-items: center; gap: 5px; font-weight: 900; }
+.or-faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+.or .or-faces button { position: relative; aspect-ratio: 1; border: 3px solid #111; background: #fff; } .or-faces button > svg { width: 100%; height: 100%; }
+.or .or-faces .un { background: #111; } .or-faces .un > svg { filter: brightness(0) invert(1); opacity: .28; } .or .or-faces .on { outline: 4px solid #e8112d; }
+.or-faces u { position: absolute; left: -6px; top: -7px; width: 22px; height: 22px; border: 3px solid #111; background: #ffe100; font-size: max(13px, var(--tx)); line-height: 16px; text-align: center; text-decoration: none; } .or-faces em { position: absolute; right: -6px; top: -7px; } .or-faces em .ic { width: 24px; height: 24px; }
+/* 履歷 */
+.or-id { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 12px; border: 4px solid #111; background: #fff; } .or-id > div:first-child { height: 122px; border: 3px solid #111; overflow: hidden; } .or-id > div:first-child svg { width: 100%; height: 100%; }
+.or-id h2 { margin: 0; color: #e8112d; font-size: 29px; font-weight: 900; line-height: 1.15; }
+.or-bar { position: relative; height: 25px; margin-top: 8px; border: 3px solid #111; background: #fff; font-size: max(14px, var(--tx)); line-height: 19px; text-align: center; } .or-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #ffe100; } .or-bar span { position: relative; }
+.or-steps { display: flex; gap: 4px; margin-top: 8px; } .or-steps i { flex: 1; height: 10px; border: 2px solid #111; } .or-steps .on { background: #111; }
+.or-fake { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; align-items: stretch; min-height: 122px; margin-top: 12px; border: 4px solid #111; background: #ffe100; text-align: center; } .or .or-fake button { font-size: 26px; }
+.or-fake > div { align-self: center; padding: 8px 0; } .or-fake small { font-size: max(13px, var(--tx)); } .or-fake b { display: block; font-size: 24px; } .or-fake p { margin: 2px 0 0; font-size: max(14px, var(--tx)); font-weight: 700; }
+.or-perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
+.or .or-perk { display: flex; flex-direction: column; align-items: center; border: 4px solid #111; background: #fff; text-align: center; font-size: max(15px, var(--tx)); } .or-perk > .ic { width: 50px; height: 50px; margin-top: 7px; } .or-perk small { flex: 1; padding: 2px 6px 6px; font-size: max(12px, var(--tx)); font-weight: 700; line-height: 1.35; }
+.or-perk u { align-self: stretch; display: flex; justify-content: center; align-items: center; gap: 4px; min-height: max(38px, var(--hit)); padding: 2px 4px; background: #111; color: #fff; font-size: max(16px, var(--tx)); line-height: 1.15; text-decoration: none; } .or-perk.can u { background: #e8112d; } .or-perk .rk { font-size: max(13px, var(--tx)); }
+.or-pips { display: flex; gap: 3px; } .or-pips i { width: 11px; height: 11px; border: 2px solid #111; } .or-pips .on { background: #111; }
+.or .or-terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; } .or .or-terms button { min-height: max(44px, var(--hit)); border: 3px solid #111; background: #fff; font-size: max(15px, var(--tx)); } .or .or-terms .on { background: #ffe100; }
+.or-me { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .or-me li { display: flex; align-items: center; gap: 10px; padding: 3px 10px; border: 3px solid #111; background: #fff; font-size: max(15px, var(--tx)); } .or-me svg { flex: none; width: 38px; height: 38px; }
+/* 布置：預覽固定在上面，往下挑也看得到 */
+.or-show { position: sticky; top: -10px; z-index: 5; margin: -10px 0 12px; padding: 10px 0 8px; background: #fff; }
+.or-show .of-pv { height: 208px; border: 4px solid #111; } .or-show .of-pv.ray { background: radial-gradient(circle at 50% 50%, #ffe100 0 30%, rgba(255,225,0,0) 55%), repeating-conic-gradient(from 0deg at 50% 50%, #111 0 1deg, #ffe100 1deg 5deg); }
+.or-show .pv-ava { width: 152px; margin-left: -76px; top: 0; } .or-show .lamp-slot svg { width: 82px; height: 82px; } .or-show .pv-stamp { font-size: 21px; }
+.or-try { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: max(52px, var(--hit)); padding: 5px 5px 5px 12px; background: #111; color: #fff; font-size: max(13.5px, var(--tx)); font-weight: 700; } .or-try b { display: block; font-size: max(16px, var(--tx)); } .or-try span { display: flex; align-items: center; gap: 4px; }
+.or .or-try button { flex: none; display: flex; align-items: center; gap: 4px; min-height: max(44px, var(--hit)); padding: 0 14px; background: #e8112d; color: #fff; font-size: 17px; font-weight: 900; } .or .or-try .poor { background: #6a6a6a; }
+.or-goods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; }
+.or .or-good { position: relative; min-width: 0; padding: 4px 2px 6px; text-align: center; font-size: max(14px, var(--tx)); } .or-good .sw { width: 78px; height: 78px; margin: 0 auto 5px; } .or-good .sw u { position: absolute; right: 4px; top: 54px; width: 30px; height: 30px; border: 2px solid #111; border-radius: 50%; background: #fff; overflow: hidden; } .or-good .sw u svg { width: 100%; height: 100%; }
+.or-good > span { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 0 6px; border: 2px solid #111; background: #fff; line-height: 1.4; } .or-good > span .ic { width: 16px; height: 16px; } .or-good.on > span { background: #e8112d; color: #fff; } .or-good.lock > span, .or-good.pro > span { font-size: max(12px, var(--tx)); } .or-good.pro > span { background: #111; color: #fff; }
+.or .or-good.trying { background: #ffe100; outline: 4px solid #111; } .or-good.lock .sw > svg { filter: grayscale(1) opacity(.45); }
+/* 剪報簿 */
+.or-clips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+.or .or-clip { padding: 6px 6px 8px; border: 3px solid #111; background: #fff; text-align: left; } .or .or-clip:nth-child(3n+1) { transform: rotate(-1.2deg); } .or .or-clip:nth-child(3n) { transform: rotate(1.1deg); }
+.or-ph { position: relative; aspect-ratio: 16 / 10; border: 3px solid #111; overflow: hidden; } .or-clip b { display: block; margin-top: 6px; font-size: max(15px, var(--tx)); line-height: 1.3; }
+.or-gone { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 14px; } .or .or-gone button { aspect-ratio: 1; border: 3px dashed #111; background: #fff; font-size: 21px; } .or .or-gone .on { background: #ffe100; border-style: solid; } .or-gone + .or-note { margin-top: 9px; }
+.or-page { position: absolute; inset: 0; z-index: 6; display: grid; align-content: center; padding: 16px; background: rgba(17,17,17,.9); } .or-page > div { max-height: 100%; overflow-y: auto; padding: 14px; border: 5px solid #111; background: #fff; }
+.or-page h2 { margin: 12px 0 8px; font-size: 25px; font-weight: 900; line-height: 1.3; text-wrap: balance; } .or-page p { margin: 0 0 8px; font-size: max(16px, var(--tx)); font-weight: 700; line-height: 1.55; } .or-page .cap { color: #555; font-size: max(14px, var(--tx)); } .or-page .or-tag { position: absolute; left: 0; bottom: 0; background: #e8112d; font-size: max(15px, var(--tx)); transform: none; }
+.or .or-page button { width: 100%; min-height: max(50px, var(--hit)); margin-top: 4px; background: #e8112d; color: #fff; border: 4px solid #111; font-size: 18px; }
+html[lang="en"] .or-tag, html[lang="ko"] .or-tag { font-size: 18px; } html[lang="en"] .or-head .or-tag, html[lang="ko"] .or-head .or-tag { font-size: 24px; } html[lang="en"] .or-sec .or-tag { font-size: max(15px, var(--tx)); }
+@media (prefers-reduced-motion: reduce) { .or-in.up { animation: none; } }
+.or .term-rules { margin: 0; } .or .term-rules li { border: 3px solid #111; background: #fff; } .or .term-rules :is(b, span) { font-size: max(15px, var(--tx)); }

@@ -141,12 +141,10 @@ body::before { display: none; }
 
 /* ---------- 彈窗：白紙、圓角、粗框 ---------- */
 .newspaper { border: 3px solid var(--ink); border-radius: 18px; background: #fffaf0; box-shadow: none; }
-.set-paper { transform: none; }
 .np-title, .np-headline { font-family: var(--font-news); }
-.set-title, .poster-title, .office-title, .relic-title { font-family: var(--font); letter-spacing: 0; font-weight: 500; }
-#relicModal .np-meta, #relicModal .np-band, #officeModal .np-band span:first-child { display: none; }
+.set-title, .poster-title, .office-title { font-family: var(--font); letter-spacing: 0; font-weight: 500; }
+#officeModal .np-band span:first-child { display: none; }
 .btn, .btn.primary { border-radius: 12px; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-weight: 500; }
-.relic-opt { border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; }
 .clause-btn { border-radius: 12px; border-width: 2px; }
 .np-unlock { border: 0; padding: 2px 0; text-align: left; font-size: 12.5px; }
 .dbl-bonus { background: var(--sun); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); font-weight: 500; font-size: 16px; }
@@ -176,11 +174,6 @@ body::before { display: none; }
 @media (prefers-reduced-motion: reduce) { .avatar, .card.enter .avatar { animation: none; } }
 
 /* ---------- 收尾：配給單、週報、結算 ---------- */
-#relicModal .relic-summary { border: 0; background: none; padding: 0; margin: 0 0 4px; text-align: center; }
-#relicModal .relic-prompt { display: none; }
-.relic-opt { box-shadow: none; }
-.relic-opt .ro-ico { border: 0; border-radius: 12px; background: #ffe9ad; }
-.relic-opt .sch { margin-left: 0; padding: 1px 8px; }
 .reroll-btn { background: var(--blue); font-size: 15px; }
 .np-box.directive { border: 0; border-radius: 12px; box-shadow: none; background: var(--sun); text-align: center; font-size: 17px; }
 .np-text > p:first-child::first-letter { font-size: inherit; float: none; padding: 0; margin: 0; }
@@ -231,5 +224,3 @@ body::before { display: none; }
 .mail-row { border: 2px solid var(--ink); border-radius: 12px; }
 /* 週一第一張若是雙案，「本週上架保單」提示別貼到桌沿 */
 .rush-dual:not(.hidden) ~ .card-after { margin-bottom: 12px; padding: 8px 12px; }
-#proBody ul:not([class]) { list-style: none; border: 0; background: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
-#proBody ul:not([class]) li { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 9px 12px; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; }
