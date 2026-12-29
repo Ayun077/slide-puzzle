@@ -2810,7 +2810,7 @@
     // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
     torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉は跳ね返らず通り抜け、玉価値 x1.45（★2 x1.7・★3 x2）、1玉1回', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
     omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
-    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', get desc() { return run && run.week ? '撞一下存 $40，有珠進正中央就全領' : '撞一下存珠子幣值的一半，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成'; }, get descJa() { return run && run.week ? '当たるたびに $40 を貯め、中央に入ると全額受け取る' : '当たるたびに玉の価値の半分を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ'; }, get descEn() { return run && run.week ? 'Banks $40 a hit. A center ball pays it all' : 'Banks half the ball value a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over'; } },
+    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', get desc() { return run && run.week ? '撞一下存 $40，有珠進正中央就全領' : '撞一下存珠子幣值的四成，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成'; }, get descJa() { return run && run.week ? '当たるたびに $40 を貯め、中央に入ると全額受け取る' : '当たるたびに玉の価値の4割を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ'; }, get descEn() { return run && run.week ? 'Banks $40 a hit. A center ball pays it all' : 'Banks 40% of the ball value a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over'; } },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給錢越多，珠子也變值錢。提燈會一起變亮', descJa: '当たるほど灯りが増し、現金も玉の価値も上がる', descEn: 'Heats up each hit: more cash and ball value' }
   };
@@ -2939,16 +2939,15 @@
   const WEEK_UPS = Object.freeze({ extraDrops: 1, wrenchUses: 1, draftSlots: 1, tulipBoost: 1 });
   const WEEK_REWARDS = [80, 140, 220];
   // 達標分數用的強弱係數（sim/week-fit.bench.mjs 用自動玩家跑出來的，改盤面或彈珠數值後要重跑）
-  // 2026-12-15（分身加值六成、太鼓同珠一次、拍台要代價）：420 組各 10 局，組合誤差 0.120（ln），最大單局 $140,787。
-  // 2026-12-29 拿掉拍台：140 組各 3 局，整體是原本的 0.86 倍，只改 base（花開滿台的係數是這次估的）
-  // tier 是「達標分數 ÷ 預測營收」：0.85 大約是自動玩家四分之三打得到、1.25 是五分之一、2.0 要很好的一局。
+  // 2026-12-29（加注連繩、放長繩子）：拿掉拍台後 420 組各 5 局，組合誤差 0.165（ln），最大單局 $474,492。
+  // tier 是「達標分數 ÷ 自動玩家預測營收」。自動玩家亂射，真人約是它的四倍半以上，所以門檻是 2／4／7 倍；以前 0.85／1.25／2 太簡單
   const WEEK_FIT = {
-    base: 16300,
-    stage: [0.75, 0.96, 0.53, 1.21, 0.36, 1.02, 0.52, 0.82, 0.89, 0.87, 1.62, 0.88, 0.75, 1.05, 0.95,
-            1.01, 1.03, 3.19, 0.60, 0.83, 0.83, 0.93, 1.10, 1.31, 1.75, 0.82, 0.92, 1.06, 1.68, 3.74],
-    marble: { brass: 0.73, glass: 0.82, iron: 0.88, taichi: 1.02, koban: 1.07, amber: 1.02, jade: 1.19, sakura: 1.17, lucky7: 1.17, shogun: 1.05 },
-    rule: { wk_moon: 1.00, wk_few: 0.98, wk_rain: 0.97, wk_gold: 0.99, wk_center: 1.01, wk_petal: 1.00, wk_parts: 1.03 },
-    tier: [0.85, 1.25, 2.0]
+    base: 20038,
+    stage: [0.5, 0.85, 0.38, 2.46, 0.33, 1.08, 0.43, 0.58, 0.69, 0.74, 2.59, 1, 0.63, 0.86, 1.15,
+            0.96, 1.13, 6.61, 0.55, 0.81, 0.64, 0.77, 0.82, 1.15, 3.63, 0.71, 0.73, 1.05, 1.89, 6.13],
+    marble: { brass: 0.72, glass: 0.79, iron: 0.87, taichi: 1.01, koban: 0.95, amber: 1.04, jade: 1.14, sakura: 1.19, lucky7: 1.14, shogun: 1.34 },
+    rule: { wk_moon: 1.01, wk_few: 0.99, wk_rain: 0.97, wk_gold: 0.98, wk_center: 0.99, wk_petal: 1.03, wk_parts: 1.03 },
+    tier: [2, 4, 7]
   };
   // 台灣時間星期一零點換台。key 是那個星期一的日期，伺服器用同一個算法對
   function weekInfo(ms = Date.now()) {
@@ -7620,11 +7619,18 @@
     cabinetShell.style.background = `repeating-linear-gradient(92deg, rgba(255,220,170,0.03) 0px, rgba(255,220,170,0.03) 3px, transparent 3px, transparent 11px), linear-gradient(170deg, ${th.woodHi}, ${th.woodLo})`;
   }
 
-  const DAILY_BILLS = [650, 1850, 4400, 8800], DAILY_BILLS_EASY = [450, 1300, 2900, 5400];
+  // 每日番付的帳單：照過了幾關（養成）內插，再乘那張台好不好賺。用 sim/daily-fit.bench.mjs 量，改盤面或零件強度要重量
+  const DAILY_BILLS = [[5, [950, 3200, 7400, 15000]], [9, [1700, 5100, 10800, 21000]], [12, [1750, 7800, 25000, 66000]], [16, [2250, 11600, 40000, 100000]], [22, [3000, 15500, 52000, 133000]], [30, [5900, 31000, 106000, 262000]]];
+  const DAILY_FIT = [0.8, 0.67, 0.88, 0.84, 0.43, 1.09, 1.14, 0.87, 0.86, 0.99, 0.66, 0.86, 0.97, 0.77, 0.71, 1.5, 0.99, 1.22, 0.95, 1.81, 1.25, 1.43, 0.91, 1.59, 0.89, 0.82, 0.97, 1.18, 1.88, 1.65];
+  function dailyBills(n, stageId) {
+    const T = DAILY_BILLS, x = Math.max(T[0][0], Math.min(T[T.length - 1][0], n)), i = Math.max(1, T.findIndex(r => r[0] >= x));
+    const [n0, a] = T[i - 1], [n1, b] = T[i], t = (x - n0) / (n1 - n0);
+    return a.map((v, w) => { const y = v * Math.pow(b[w] / v, t) * (DAILY_FIT[stageId] || 1), u = Math.pow(10, Math.max(1, Math.floor(Math.log10(y)) - 1)) / 2; return Math.round(y / u) * u; });
+  }
   function getDailyConfig() {
     const today = getTodayKey();
     const rng = makeSeededRng('daily-' + today);
-    // 過第 12 關之前的玩家：只抽打到的那附近，帳單用另一張。當天第一次看到時定下來，白天過關不會換台
+    // 過第 12 關之前的玩家：只抽打到的那附近。當天第一次看到時定下來，白天過關不會換台
     if (!save.dailyLv || save.dailyLv.date !== today) save.dailyLv = { date: today, n: (save.clearedStages || []).length };
     const easy = save.dailyLv.n < 12;
     const stageIdx = Math.floor(rng() * (easy ? Math.max(5, save.dailyLv.n) : STAGES.length));
@@ -7635,7 +7641,7 @@
       today,
       stage: STAGES[stageIdx],
       marble: MARBLES[marbleIdx],
-      bills: easy ? DAILY_BILLS_EASY : DAILY_BILLS,
+      bills: dailyBills(save.dailyLv.n, STAGES[stageIdx].id),
       relics: [relicPool[0].id, relicPool[1].id]
     };
   }
@@ -7965,7 +7971,7 @@
           const lad = save.ladder;
           modes.innerHTML =
             card('versus', vOn, L('天下一番', '天下一番', 'Versus'), lad && lad.games > 0 ? `${ladderTierName(lad.rating)} ${lad.rating}${L(' 分', '', ' pts')}` : L('一台定勝負', '一台で決着', 'Win the board'), ' versus') +
-            card('challenge', cOn, L('挑戰', 'チャレンジ', 'Challenges'), featureOn('challenge') ? `${L('本週：', '', '')}${T(getWeekConfig().rule, 'name')}` : L('每天一張新台', '毎日ちがう台', 'New board daily'), '');
+            card('challenge', cOn, L('挑戰', 'チャレンジ', 'Challenges'), featureOn('train') && !trainPaid() ? L(`末班車 +${TRAIN_PAY}`, `終電 +${TRAIN_PAY}`, `Last Train +${TRAIN_PAY}`) : featureOn('challenge') ? `${L('本週：', '', '')}${T(getWeekConfig().rule, 'name')}` : L('每天一張新台', '毎日ちがう台', 'New board daily'), '');
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
           modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); openFeaturePreview(b.dataset.lock === 'challenge' ? 'daily' : b.dataset.lock); }));
         }
@@ -8774,7 +8780,7 @@
   async function weeklySubmit(key, cash, secs) {
     if (!netHasServer() || !(cash > 0)) return;
     try {
-      const r = await ladderRpc('weekly_submit', { p_name: ladderName(), p_week: key, p_cash: cash, p_secs: secs });
+      const r = await ladderRpc('weekly_submit', { p_name: ladderName(), p_week: key, p_cash: Math.min(2e6, cash), p_secs: secs }); // 伺服器只收到兩百萬，超過會整筆退回
       weekRank.stale = true;
       if (r && r.rank && endDesc && run && run.week && !endModal.classList.contains('hidden')) {
         endNote(L(`本週第 ${r.rank} 名`, `今週 ${r.rank}位`, `#${r.rank} this week`));
@@ -9526,6 +9532,18 @@
             ]
           })
         },
+        featureOn('train') && {
+          icon: 'train', wide: true, title: L('末班車', '終電', 'Last Train'),
+          tag: trainBest() ? L(`今日最高 $${trainBest().toLocaleString()}`, `本日最高 $${trainBest().toLocaleString()}`, `Today $${trainBest().toLocaleString()}`) : L('每天換一組零件', '部品は日替わり', 'New parts every day'),
+          badge: trainPaid() ? L('濟', '済', 'OK') : `+${TRAIN_PAY}`, jade: trainPaid(),
+          sheet: () => ({
+            lead: trainPaid() ? L('今天搭上了', '本日は乗車済み', 'You made it today') : L('六十秒內打到帳單', '60秒で請求に届け', 'Hit the bill in 60 seconds'),
+            facts: [[L('帳單', '請求', 'Bill'), `$${trainToday().bill.toLocaleString()}`], [L('今日最高', '本日最高', 'Best today'), `$${trainBest().toLocaleString()}`]],
+            goods: Object.entries(trainToday().parts).map(([k, n]) => ({ label: `×${n}`, draw: cv => { const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, 24, 24, 17, THEMES[0], 0, 0.3, false, 1); } })),
+            rules: L(`每天第一次搭上 +${TRAIN_PAY} 金錠，免費不限次\n第一顆射出才開始倒數\n每天換一組零件，自己的強化不算\n可拔 1 個零件、2 根細釘`, `毎日最初の乗車で金塊 +${TRAIN_PAY}、無料で何度でも\n最初の一球から計時\n部品は日替わり、自分の強化は無効\n釘抜きは部品1個、小釘2本`, `First ride each day: +${TRAIN_PAY} ingots. Free, unlimited\nThe clock starts with your first ball\nNew parts every day; your boosts are off\nPull 1 part and 2 fine pins`),
+            buttons: [{ label: L('開打', '挑戦する', 'Play'), onClick: () => enterStage(TRAIN_STAGE, 'train') }]
+          })
+        },
         {
           icon: 'daily', wide: !featureOn('challenge'), title: L('每日番付', '本日の番付', 'Daily'),
           tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('每天換一張台', '毎日一盤', 'New board daily'),
@@ -9555,18 +9573,6 @@
             buttons: eCan
               ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => enterStage(0, 'endless') }]
               : [earnButton(eFee - save.gems), { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }]
-          })
-        },
-        featureOn('train') && {
-          icon: 'train', wide: true, title: L('末班車', '終電', 'Last Train'),
-          tag: trainBest() ? L(`今日最高 $${trainBest().toLocaleString()}`, `本日最高 $${trainBest().toLocaleString()}`, `Today $${trainBest().toLocaleString()}`) : L('每天換一組零件', '部品は日替わり', 'New parts every day'),
-          badge: trainBest() >= trainToday().bill ? L('濟', '済', 'OK') : '', jade: true,
-          sheet: () => ({
-            lead: L('六十秒內打到帳單', '60秒で請求に届け', 'Hit the bill in 60 seconds'),
-            facts: [[L('帳單', '請求', 'Bill'), `$${trainToday().bill.toLocaleString()}`], [L('今日最高', '本日最高', 'Best today'), `$${trainBest().toLocaleString()}`]],
-            goods: Object.entries(trainToday().parts).map(([k, n]) => ({ label: `×${n}`, draw: cv => { const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, 24, 24, 17, THEMES[0], 0, 0.3, false, 1); } })),
-            rules: L('免費不限次\n第一顆射出才開始倒數\n每天換一組零件，自己的強化不算', '無料で何度でも\n最初の一球から計時\n部品は日替わり、自分の強化は無効', 'Free, unlimited\nThe clock starts with your first ball\nNew parts every day; your boosts are off'),
-            buttons: [{ label: L('開打', '挑戦する', 'Play'), onClick: () => enterStage(TRAIN_STAGE, 'train') }]
           })
         }
       ].filter(Boolean));
@@ -12041,7 +12047,7 @@
   // 整關的最後一張帳單：還沒到最後一波就先用原價算；沒有終點的模式回傳 0
   function finalBill() {
     if (!run || run.vs || run.week || run.mode === 'endless') return 0;
-    const bills = run.mode === 'daily' ? run.dayBills || DAILY_BILLS : run.stage.bills, last = bills.length - 1;
+    const bills = run.mode === 'daily' ? run.dayBills : run.stage.bills, last = bills.length - 1;
     if (run.wave === last) return currentWaveBill();
     const tier = run.mode === 'campaign' && run.billTier ? BILL_TIERS[run.billTier].mult : 1;
     return Math.round(bills[last] * tier * (run.mutator && run.mutator.id === 'heavy_tax' ? 1.12 : 1) * (mainCharmVal('rg_ferry') || 1));
@@ -12075,8 +12081,7 @@
     if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.7, run.wave)); // 改漲幅要同步 supabase/endless.sql 的上限；量測 sim/endless.bench.mjs
     else if (run.week) base = WEEK_BILLS[Math.min(run.wave, WEEK_WAVES - 1)];
     else if (run.mode === 'daily') {
-      const dailyBills = run.dayBills || DAILY_BILLS;
-      base = dailyBills[Math.min(run.wave, dailyBills.length - 1)];
+      base = run.dayBills[Math.min(run.wave, run.dayBills.length - 1)];
     } else {
       base = run.stage.bills[run.wave] * (run.billTier ? BILL_TIERS[run.billTier].mult : 1);
     }
@@ -14170,7 +14175,7 @@
     if (p && isModPeg(p)) payAdd(p.id, p.type, amt);
   }
   const saisenBoxes = () => sameParts('saisen');
-  const POT_VAL = 0.5; // 單機每下存珠子幣值的幾成（以前固定 $40，前期珠子便宜時太多）；名台照舊 $40
+  const POT_VAL = 0.4; // 單機每下存珠子幣值的幾成（以前固定 $40，前期珠子便宜時太多）；名台照舊 $40
   const POT_SHARE = 1; // 賽錢箱派：存的錢乘上袋口倍率的幾成
   function payPot(pot) {
     const by = run.potBy || {}, sum = Object.values(by).reduce((a, v) => a + v, 0);
@@ -14599,7 +14604,7 @@
     plank: [['改道', '改道', 'Turn'], ['再點一次可翻轉', 'もう一度で反転', 'tap to flip']],
     torii: [['×1.45', '×1.45', '×1.45'], ['珠子穿過去', '玉がくぐる', 'pass through']],
     omikuji: [['×1.6', '×1.6', '×1.6'], ['大吉才有，小心凶', '大吉のとき。凶に注意', 'if lucky']],
-    saisen: [['存 50%', '貯 50%', 'Bank 50%'], ['存幣值，進中央全領', '玉価値、中央で受取', 'ball value, center pays']],
+    saisen: [['存 40%', '貯 40%', 'Bank 40%'], ['存幣值，進中央全領', '玉価値、中央で受取', 'ball value, center pays']],
     dohyo: [['+5 倍', '+5倍', '+x5'], ['推進正中央', '中央へ押し出す', 'shoved to center']],
     lantern: [['蓄熱', '蓄熱', 'Heat'], ['越撞越亮，越給錢', '当たるほど稼ぐ', 'more per hit']],
     passive_pins: [['+$4', '+$4', '+$4'], ['每撞一次銅釘', '銅釘に当たるたび', 'per brass pin']],
@@ -20758,7 +20763,7 @@
     const up = featureOn('upgrades') && UPGRADES.map(u => [u, upgradeCost(u, (save.upgrades || {})[u.id] || 0)]).filter(([u, c]) => ((save.upgrades || {})[u.id] || 0) < u.max && save.gems >= c + fee).sort((a, b) => a[1] - b[1])[0];
     if (up) more.push({ id: 'gear', say: L(`「你的金錠夠了，可以改造『${T(up[0])}』。」`, `「金塊が足りてる。『${T(up[0])}』を改造できるよ。」`, `"You can afford to upgrade ${T(up[0])}."`), btn: L('去改造', '改造する', 'Upgrade'), go: go('shop', 'upgrades') });
     if (featureOn('daily') && save.dailyClearedDate !== getTodayKey()) more.push({ id: 'daily', say: L('「今天的每日番付換新台了，還沒過喔。」', '「本日の番付は新しい台だよ。まだクリアしてないね。」', '"There\'s a new Daily Board you haven\'t cleared."'), btn: L('去看看', '見に行く', 'Go see'), go: go('stages', 'challenge') });
-    if (featureOn('train') && !trainBest()) more.push({ id: 'train', say: L('「末班車今天換了一組零件，搭了嗎？」', '「終電の部品が今日は入れ替わったよ。乗った？」', '"The Last Train has new parts today. Ride it?"'), btn: L('去看看', '見に行く', 'Go see'), go: go('stages', 'challenge') });
+    if (featureOn('train') && !trainPaid()) more.push({ id: 'train', say: L('「末班車今天換了一組零件，搭了嗎？」', '「終電の部品が今日は入れ替わったよ。乗った？」', '"The Last Train has new parts today. Ride it?"'), btn: L('去看看', '見に行く', 'Go see'), go: go('stages', 'challenge') });
     const next = STAGES.find(st => isStageUnlocked(st) && !cleared.includes(st.id) && (st.ch || 0) < CAMPAIGN_CHAPTERS);
     if (next && save.gems >= stageEntryFee(next)) {
       const left = STAGES.filter(st => st.ch === next.ch && !cleared.includes(st.id)).length;
@@ -21228,7 +21233,7 @@
               addPopup(p.x, p.y, `${L('大吉', '大吉', 'GREAT')} x${gm2}`, '#a82b24');
               sfxChinJara();
             } else if (roll < 0.85 || brB(p) || lots > 1) {
-              const add = Math.round(25 * starMul);
+              const add = Math.round(soloExtras() ? Math.min(25 * starMul, b.val * OMI_CAP) : 25 * starMul);
               b.val = Math.min(9999, b.val + add);
               addPopup(p.x, p.y, `${L('吉', '吉', 'GOOD')} +${add}`, '#1c5e48');
               sfxBrassPin(b.combos + 2);
@@ -21525,7 +21530,7 @@
   // 提燈：撞到時珠子也變值錢，加的是這一下給的錢的幾成（只給現金吃不到袋口倍率，後段等於沒有）
   const LAMP_VAL = 0.4, LAMP_CAP = 0.3; // 一次最多加珠子幣值的三成：前期珠子才十幾元，一下加四十太多
   // 盤面上同款有幾個（單機；對戰、名台一律當 1 個）。神籤多一支，大吉機率多 OMI_STEP，而且沒有凶
-  const OMI_STEP = 0.08;
+  const OMI_STEP = 0.08, OMI_CAP = 0.3; // 單機：吉一次最多加珠子幣值的三成，前期珠子便宜時才不會一抽翻三倍
   const sameParts = k => (soloExtras() ? Math.max(1, run.pegs.filter(q => q.type === k).length) : 1);
   const mulStep = (b, v) => (soloExtras() ? Math.round((v + MUL_STEP * Math.max(0, Object.keys(b.mulHits || {}).length - 1)) * 100) / 100 : v);
   // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上，連鎖數寫在落袋大數字上面（不另外跳橫幅，免得同一筆錢出現兩次）
@@ -21714,7 +21719,7 @@
   const LINK_D = 125, LINK_MUL = 1.25;
   const linkBase = t => GIFT_PART_BASE[t] || t;
   const linkable = p => !p.pinSpot && isModPeg(p) && p.type !== 'plank';
-  const linkLive = () => soloExtras() && playOn('link');
+  const linkLive = () => !!run && !run.vs && playOn('link'); // 名台也有（2026-12-29 使用者要求）
   // 齒輪「注連繩加長」：每關多這麼多處可以牽。釘位間距每關差很多，照比例拉長有六關一條都不會多，
   // 所以改成由近到遠補滿固定處數，把那個距離當成這關的繩長
   const LINK_REACH = [0, 3, 6];
@@ -21730,8 +21735,7 @@
     ps.forEach((p, i) => { for (let j = i + 1; j < ps.length; j++) all.push([Math.hypot(p.x - ps[j].x, p.y - ps[j].y), p.hole && ps[j].hole]); });
     all.sort((a, b) => a[0] - b[0]);
     let d = LINK_D, cnt = all.filter(a => a[0] <= LINK_D).length, holes = all.filter(a => a[0] <= LINK_D && a[1]).length;
-    // 名台的達標分數是照原本繩長算的，不放長
-    if (soloExtras() && (cnt < LINK_MIN || !holes)) for (const a of all) {
+    if (!run.vs && (cnt < LINK_MIN || !holes)) for (const a of all) {
       if (a[0] <= d) continue;
       if (a[0] > LINK_FAR || (cnt >= LINK_MIN && holes >= LINK_MIN_HOLE)) break;
       d = a[0] + 0.01; cnt = all.filter(x => x[0] <= d).length; holes = all.filter(x => x[0] <= d && x[1]).length;
@@ -23108,20 +23112,23 @@
   const TRAIN_DAYS = [
     { bill: 55000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
     { bill: 54000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
-    { bill: 130000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
+    { bill: 100000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
     { bill: 55000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
     { bill: 40000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
     { bill: 68000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
-    { bill: 90000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
+    { bill: 73000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
   ];
   const trainToday = () => TRAIN_DAYS[new Date(`${getTodayKey()}T12:00:00`).getDay()];
   const trainBest = () => (save.trainDay && save.trainDay.d === getTodayKey() ? save.trainDay.best : 0); // 只比今天：每組零件的帳單不一樣
+  const TRAIN_PAY = 60; // 每天第一次搭上才給，重打不給：珠子不限，不能變成刷錢點
+  const trainPaid = () => !!(save.trainDay && save.trainDay.d === getTodayKey() && save.trainDay.paid);
   function trainMarble() { const m = marbleById('glass'); return { ...m, payMult: m.mainPay || m.payMult }; }
   function trainSetup() {
     const day = trainToday();
     run.train = { d: getTodayKey(), left: TRAIN_SECS, going: false, gap: 9, beep: 0, lamp: false, over: false };
     run.stage = { ...run.stage, bills: [day.bill], boss: null };
-    Object.assign(run, { mutator: null, synergyActive: false, dropsLeft: 9, wrenchLeft: 0, pinPulls: 0, starterSwap: null, tulipOpen: 0,
+    Object.assign(run, { mutator: null, synergyActive: false, dropsLeft: 9, wrenchLeft: 1, pinPulls: 2, // 拔釘人人一樣多，跟自己的改造無關
+      starterSwap: null, tulipOpen: 0,
       inventory: Object.fromEntries(Object.keys(PARTS).map(k => [k, day.parts[k] || 0])), selectedPeg: Object.keys(PARTS).find(k => day.parts[k]) });
     run.pegs.forEach(p => { if (p.type === 'pin') return; p.gold = false; p.lucky = false; if (p.type !== 'basic') p.type = 'empty'; });
     run.popups.length = 0; // 「金孔」那句不適用
@@ -23183,7 +23190,9 @@
     weekStampMark();
     logRun(won);
     const cash = Math.round(run.cash), bill = currentWaveBill(), old = save.trainDay && save.trainDay.d === run.train.d ? save.trainDay.best : 0, record = cash > old, best = Math.max(cash, old);
-    save.trainDay = { d: run.train.d, best }; // 跨過半夜才打完，算開打那天的
+    const was = !!(save.trainDay && save.trainDay.d === run.train.d && save.trainDay.paid), pay = won && !was ? TRAIN_PAY : 0;
+    save.gems += pay;
+    save.trainDay = { d: run.train.d, best, paid: was || pay > 0 }; // 跨過半夜才打完，算開打那天的
     persist();
     const face = document.createElement('canvas');
     face.width = 240; face.height = 300;
@@ -23196,9 +23205,10 @@
         c.fillStyle = won ? '#3d6b62' : '#4a4038'; c.fillRect(0, 0, 300, 170);
         c.drawImage(face, 20, 10, 128, 160);
         c.fillStyle = '#f3e6cb'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.font = canvasFont(900, 27); c.fillText(`$${cash.toLocaleString()}`, 222, 66);
+        c.font = canvasFont(900, 27); c.fillText(`$${cash.toLocaleString()}`, 222, pay ? 50 : 66);
         const n = (won ? bill : bill - cash).toLocaleString();
-        c.font = canvasFont(700, 15); c.fillText(won ? L(`帳單 $${n}`, `請求 $${n}`, `Bill $${n}`) : L(`還差 $${n}`, `あと $${n}`, `$${n} short`), 222, 100);
+        c.font = canvasFont(700, 15); c.fillText(won ? L(`帳單 $${n}`, `請求 $${n}`, `Bill $${n}`) : L(`還差 $${n}`, `あと $${n}`, `$${n} short`), 222, pay ? 80 : 100);
+        if (pay) { c.font = canvasFont(900, 20); c.fillStyle = '#f0d078'; c.fillText(L(`金錠 +${pay}`, `金塊 +${pay}`, `+${pay} ingots`), 222, 116); }
       },
       say: won ? L('「還沒開！快上車！」', '「間に合いました、早く乗って！」', '"You made it. Hop on!"') : L('「車開走了。再打一次，還有下一班！」', '「出ちゃいました。もう一回、次の電車がありますよ！」', '"It just left. Try again for the next one!"'),
       buttons: [[L('回店裡', '店に戻る', 'Back'), 'ghost', () => leaveToHub(), 1], [L('再一次', 'もう一度', 'Again'), '', () => runWithMidgameAd(() => { if (run) startStage(TRAIN_STAGE, 'train'); })]]
@@ -24503,9 +24513,8 @@
   }
   // 已有的唱片：點了直接換上；沒買的：點了試聽，再點一次停
   function pickRecord(rec) {
-    const cur = activeRecord();
     if (!(save.unlockedRecords || ['parlour_funk']).includes(rec.id)) toggleRecordPreview(rec.id);
-    else if (cur.id === rec.id && save.settings.bgm) return;
+    else if (save.equippedRecord === rec.id && save.settings.bgm && !previewRecordId) equipRecord({ id: 'auto' }); // 再點一次亮紅燈的那張：改回跟著關卡放
     else equipRecord(rec);
     renderJukeboxList();
   }
@@ -24570,7 +24579,8 @@
     plat.style.setProperty('--lab', rec.labelCol); plat.style.setProperty('--ring', rec.ringCol);
     $('jukeLabel').textContent = L(...SLEEVE[rec.id][0]);
     const [place, tune] = jukeName(rec);
-    $('jukeInfo').innerHTML = `${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>`;
+    const auto = !previewRecordId && save.equippedRecord === 'auto' ? L('隨關卡', '台に合わせて', 'By stage') : '';
+    $('jukeInfo').innerHTML = `${auto ? `<small>${auto}</small>` : ''}${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>`;
     const pw = L(on ? '停止' : '播放', on ? '停止' : '再生', on ? 'Stop' : 'Play');
     jukeboxBgmToggle.innerHTML = `<i class="${on ? 'ja-stop' : 'ja-play'}"></i>`;
     jukeboxBgmToggle.setAttribute('aria-label', pw);
@@ -25034,7 +25044,7 @@
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
       featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
-      TRAIN_DAYS, trainToday, TRAIN_STAGE, trainTick, trainShut, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
+      TRAIN_DAYS, TRAIN_PAY, trainPaid, trainToday, TRAIN_STAGE, trainTick, trainShut, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, darkCan, darkSeal, darkReward, darkFee, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
       startVersus,
@@ -25065,7 +25075,7 @@
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
-      getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
+      getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
     };
     return;

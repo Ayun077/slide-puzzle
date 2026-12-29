@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const hook = '  function shoutClose() {';
-const GAME = read('game.js').replace(hook, `  save.__t = { startStage, finishRun, trainTick, trainEnd, trainSetup, launchFromPlunger, stepPhysics, addRunCash, runKeep, runSnap, currentWaveBill, featureOn, hasArtifactSet, upNow, get TRAIN_DAYS() { return TRAIN_DAYS; }, trainToday: () => trainToday(), trainBest: () => trainBest(), holdHud: () => { hudHold = true; }, get TRAIN_STAGE() { return TRAIN_STAGE; }, run: () => run };\n${hook}`), HTML = read('index.html');
+const GAME = read('game.js').replace(hook, `  save.__t = { startStage, finishRun, trainTick, trainEnd, trainSetup, launchFromPlunger, stepPhysics, addRunCash, runKeep, runSnap, currentWaveBill, featureOn, hasArtifactSet, upNow, get TRAIN_DAYS() { return TRAIN_DAYS; }, TRAIN_PAY: 60, trainPaid: () => trainPaid(), trainToday: () => trainToday(), trainBest: () => trainBest(), holdHud: () => { hudHold = true; }, get TRAIN_STAGE() { return TRAIN_STAGE; }, run: () => run };\n${hook}`), HTML = read('index.html');
 const load = (n, extra = {}) => { const a = loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, storySeen: { prologue: 1 }, clearedStages: [...Array(n).keys()], ...extra } }); return Object.assign(a.save.__t, { save: a.save }); };
 let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
@@ -17,7 +17,8 @@ if (process.argv[2] === '--bench') { // 一組零件三種打法。畫面不更�
   const mix = a => { for (let k = a.length - 1; k > 0; k--) { const q = Math.floor(rnd() * (k + 1)); [a[k], a[q]] = [a[q], a[k]]; } return a; };
   const ride = (powerOf, mid) => {
     t.startStage(t.TRAIN_STAGE, 'train');
-    const r = t.run(), S = r.pegs.filter(p => p.type === 'empty');
+    const r = t.run();
+    const S = r.pegs.filter(p => p.type === 'empty');
     if (mid) S.sort((a, b) => Math.abs(a.x - 278) - Math.abs(b.x - 278)); else mix(S);
     const list = mix(Object.entries(D.parts).flatMap(([k, n]) => Array(n).fill(k)));
     Object.keys(r.inventory).forEach(k => { r.inventory[k] = 0; });
@@ -66,7 +67,9 @@ t.finishRun(false); ok(t.trainBest() === 30000, '沒趕上也記最高金額');
 ok(JSON.stringify(t.runSnap()) === kept, '主線那一局沒被蓋掉');
 t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 20000; t.finishRun(false); ok(t.trainBest() === 30000, '比較低不蓋掉紀錄');
 t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 70000; t.finishRun(true); ok(t.trainBest() === 70000, '破紀錄就更新');
-ok(t.save.clearedStages.length === cleared && t.save.gems === gems, '不算主線過關、不發金錠');
+ok(t.save.clearedStages.length === cleared && t.save.gems === gems + t.TRAIN_PAY && t.trainPaid(), `不算主線過關；今天第一次搭上給 ${t.TRAIN_PAY} 金錠`);
+t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 200000; t.finishRun(true); ok(t.save.gems === gems + t.TRAIN_PAY && t.trainPaid(), '同一天再搭不再給');
+t.startStage(t.TRAIN_STAGE, 'train'); ok(r().wrenchLeft === 1 && r().pinPulls === 2, '每個人都能拔 1 個零件、2 根細釘');
 // 珠子不限，懸賞與成就都不能靠它刷（那些會發金錠）
 t.startStage(t.TRAIN_STAGE, 'train');
 { const S = r().pegs.filter(p => p.type === 'empty'); ['gold', 'split', 'mult', 'lantern', 'gold', 'recycle'].forEach((k, n) => { S[n].type = k; }); Object.keys(r().inventory).forEach(k => { r().inventory[k] = 0; }); }

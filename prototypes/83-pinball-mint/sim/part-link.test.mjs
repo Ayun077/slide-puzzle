@@ -1,4 +1,4 @@
-// 注連繩球路接力：相鄰不同零件自動牽繩；同一顆珠兩頭都撞到多賺 25%＋觸發後端接力，一條繩一次；對戰與本週名台不套用
+// 注連繩球路接力：相鄰不同零件自動牽繩；同一顆珠兩頭都撞到多賺 25%＋觸發後端接力，一條繩一次；對戰不套用，本週名台有（2026-12-29）
 // 用法：node sim/part-link.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -63,7 +63,7 @@ for (const [k, m] of [['vs', '對戰'], ['week', '本週名台']]) {
   run[k] = { fake: true };
   const x = ball();
   api.partLink(x, p); api.partLink(x, q);
-  ok(x.val === 100, `${m}不套用`);
+  ok(k === 'vs' ? x.val === 100 : x.val > 100, `${m}${k === 'vs' ? '不套用' : '也有連動'}`);
   run[k] = null;
 }
 const early = load(1); // 注連連動 12-18 起第 2 關開
