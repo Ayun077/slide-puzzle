@@ -504,7 +504,7 @@ const RELICS = L([
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次藍章，勇者就退後一點。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完三件「魔界大小事」，就多一位保戶。' },
   { id: 'vipBell', name: '黃金搖鈴', desc: '辦成 VIP 的案子或抓到騙子，多拿一點現金。領到時也先給一點。' },
-  { id: 'slimeCrown', name: '史萊姆王冠', desc: '每週五開門，保戶滿 7 位就多拿一點現金。' }
+  { id: 'slimeCrown', name: '史萊姆王冠', desc: '每週五開門，保戶滿 6 位就多拿一點現金。' }
 ]);
 
 // 2026-12-11 小物三派系：同派湊齊 2 件、3 件各啟動一個套裝效果
@@ -2376,7 +2376,7 @@ function startDay(isColdOpen = false) {
   if (isFinalDay() || state.day === 4) {
     const fridayCash = (id, text) => { changeMeters({ g: 1 }); showToast(RELICS.find(x => x.id === id).name, text); };
     if (hasRelic('knife')) fridayCash('knife', T('拆開一封信，裡面有現金'));
-    if (hasRelic('slimeCrown') && state.m.c >= 7) fridayCash('slimeCrown', T('保戶滿 7 位，皇室送來分紅'));
+    if (hasRelic('slimeCrown') && state.m.c >= 6) fridayCash('slimeCrown', T('保戶滿 6 位，皇室送來分紅'));
   }
   if (state.day === 4) remindDirective();
   const shutterTitle = state.daily
