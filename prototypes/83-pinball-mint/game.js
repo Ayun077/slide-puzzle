@@ -6678,7 +6678,7 @@
   let ksSel = ''; // 名物架上選到哪一件；空的就先給看下一件要拿的
   const KS_GROUND = [PRINT.U, PRINT.K]; // 名物大圖的底色，一區一換
   let bookKind = 'relic', bookSel = 0; // 圖鑑現在看御守還是小物、選到第幾個
-  let codexView = 'quests'; // 手帖分頁：'quests' 懸賞 | 'ach' 成就 | 'keepsake' 名物 | 'book' 圖鑑（御守＋小物）
+  let codexView = 'quests'; // 手帖分頁：'quests' 懸賞 | 'ach' 成就 | 'keepsake' 名物 | 'back' 機台背面 | 'book' 圖鑑（御守＋小物）
   let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
   let parlorDisplayCh = null;
   let parlorDemoRaf = null;
@@ -6701,6 +6701,169 @@
     }, 1500);
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   }));
+  // ===== 機台背面：一區一張名畫，過一關亮一段，只當收藏 =====
+  // 畫圖在 back-print.js，用到才下載。亮了沒直接看過關紀錄，不另外存
+  const BACK_PRINTS = [
+    { zh: ['燕子花圖', '尾形光琳'], ja: ['燕子花図屏風', '尾形光琳'], en: ['Irises', 'Ogata Korin'] },
+    { zh: ['鳥獸戲畫', '高山寺藏'], ja: ['鳥獣戯画', '高山寺蔵'], en: ['Frolicking Animals', 'Kosan-ji'] },
+    { zh: ['紅白梅圖', '尾形光琳'], ja: ['紅白梅図屏風', '尾形光琳'], en: ['Red and White Plums', 'Ogata Korin'] },
+    { zh: ['相馬舊王城', '歌川國芳'], ja: ['相馬の古内裏', '歌川国芳'], en: ['The Skeleton Spectre', 'Utagawa Kuniyoshi'] },
+    { zh: ['凱風快晴', '葛飾北齋'], ja: ['凱風快晴', '葛飾北斎'], en: ['Red Fuji', 'Katsushika Hokusai'] },
+    { zh: ['蒲原夜之雪', '歌川廣重'], ja: ['蒲原 夜之雪', '歌川広重'], en: ['Evening Snow at Kanbara', 'Utagawa Hiroshige'] },
+    { zh: ['大橋驟雨', '歌川廣重'], ja: ['大はしあたけの夕立', '歌川広重'], en: ['Sudden Shower at Ohashi', 'Utagawa Hiroshige'] },
+    { zh: ['大谷鬼次', '東洲齋寫樂'], ja: ['三代目大谷鬼次', '東洲斎写楽'], en: ['Otani Oniji III', 'Toshusai Sharaku'] },
+    { zh: ['見返美人', '菱川師宣'], ja: ['見返り美人図', '菱川師宣'], en: ['Beauty Looking Back', 'Hishikawa Moronobu'] },
+    { zh: ['神奈川沖浪裏', '葛飾北齋'], ja: ['神奈川沖浪裏', '葛飾北斎'], en: ['The Great Wave', 'Katsushika Hokusai'] }
+  ];
+  const backText = (ch, i) => { const p = BACK_PRINTS[ch]; return L(p.zh[i], p.ja[i], p.en[i]); };
+  const backStages = ch => STAGES.filter(s => s.ch === ch);
+  const backLit = ch => backStages(ch).map(s => save.clearedStages.includes(s.id));
+  const backPips = lit => `<span class="bp-pips" role="img" aria-label="${L(`亮了 ${lit.filter(Boolean).length} 段，共 3 段`, `3段中${lit.filter(Boolean).length}段`, `${lit.filter(Boolean).length} of 3 lit`)}">${lit.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>`;
+  let backLoad = null;
+  const backFetch = () => backLoad || (backLoad = new Promise((ok, no) => {
+    if (globalThis.__SHOWA_HEADLESS) { no(new Error('headless')); return; }
+    const s = document.createElement('script');
+    s.src = './back-print.js?v=2';
+    s.onload = () => (window.BACK_PRINT ? ok(window.BACK_PRINT) : no(new Error('back-print')));
+    s.onerror = () => no(new Error('back-print'));
+    document.head.appendChild(s);
+  }).catch(e => { backLoad = null; throw e; }));
+  const backData = ch => backFetch().then(B => B.load(ch).then(d => ({ B, d })));
+  const backReady = {}; // 載好的先記著，過關當下不用等
+  const backWarm = ch => { if (BACK_PRINTS[ch] && !globalThis.__SHOWA_HEADLESS) backData(ch).then(r => { backReady[ch] = r; }).catch(() => {}); };
+  const backWarmRun = () => { const st = run && run.mode === 'campaign' && run.stage; if (st && !save.clearedStages.includes(st.id)) backWarm(st.ch || 0); }; // 打第一次的關：先把這一區的畫載好
+  const backFit = (cv, B, ch, w) => { cv.width = Math.max(1, Math.round(w * Math.min(3, window.devicePixelRatio || 1))); cv.height = Math.round(cv.width / B.ratio(ch)); };
+
+  // 第一次過關：盤面翻到背面，珠子沿著畫跑，亮起這一關的部分。點一下、返回鍵都能跳過；圖還沒載好就直接進結算
+  let backShowEnd = null;
+  function playBackShow(stage, done) {
+    const ch = stage.ch || 0, ready = backReady[ch], step = backStages(ch).findIndex(s => s.id === stage.id);
+    if (!ready || step < 0 || !document.body.animate) { done(); return; }
+    const { B, d } = ready, lit = backLit(ch), full = lit.every(Boolean), still = stillMotion(), first = !save.backSeen;
+    if (first) { save.backSeen = 1; persist(); }
+    const el = document.createElement('div');
+    el.id = 'backShow';
+    el.className = 'modal back-show';
+    el.innerHTML = `<div class="bs-stage"><canvas class="bs-front"></canvas><canvas class="bs-back"></canvas></div>
+      <div class="bs-name"><b>${escHtml(backText(ch, 0))}</b>${backPips(lit)}${first ? `<small>${L('過一關亮一段，手帖裡看得到', '1台クリアで1段つく。手帖で見られる', 'Each clear lights a part. See it in your notebook')}</small>` : ''}</div>`;
+    (endModal.parentNode || document.body).appendChild(el);
+    const front = el.querySelector('.bs-front'), back = el.querySelector('.bs-back'), box = el.querySelector('.bs-stage');
+    const bw = box.clientWidth, bh = box.clientHeight, w = Math.min(bw, bh * B.ratio(ch));
+    back.style.width = `${w}px`; back.style.height = `${w / B.ratio(ch)}px`;
+    backFit(back, B, ch, w);
+    const paint = B.runner(back, d, lit, step);
+    let raf = 0, timer = 0, over = false;
+    const end = () => {
+      if (over) return;
+      over = true; backShowEnd = null;
+      cancelAnimationFrame(raf); clearTimeout(timer); el.remove();
+      done();
+    };
+    backShowEnd = end;
+    const born = performance.now();
+    el.addEventListener('click', () => { if (performance.now() - born > 250) end(); }); // 打珠時的連點不算跳過
+    const hold = () => { timer = setTimeout(end, (full ? 1100 : 500) + (first ? 1600 : 0)); };
+    if (still) { front.remove(); paint(1); hold(); return; }
+    const fw = Math.min(bw, bh * canvas.width / canvas.height);
+    front.width = canvas.width; front.height = canvas.height; front.style.width = `${fw}px`;
+    front.getContext('2d').drawImage(canvas, 0, 0);
+    paint(0); back.style.visibility = 'hidden';
+    sfxWoodThud();
+    const turn = (n, a, b, ease) => n.animate([{ transform: `perspective(900px) rotateY(${a}deg)` }, { transform: `perspective(900px) rotateY(${b}deg)` }], { duration: 200, easing: ease, fill: 'both' });
+    turn(front, 0, 90, 'ease-in').onfinish = () => {
+      if (over) return;
+      front.remove(); back.style.visibility = '';
+      turn(back, -90, 0, 'ease-out').onfinish = () => {
+        if (over) return;
+        const t0 = performance.now(), tick = now => {
+          const t = Math.max(0.001, (now - t0) / 1400);
+          paint(Math.min(1, t));
+          if (t < 1) { raf = requestAnimationFrame(tick); return; }
+          if (full) sfxRegionUnlock(); else sfxBrassPin(2);
+          triggerHaptic(30);
+          hold();
+        };
+        raf = requestAnimationFrame(tick);
+      };
+    };
+  }
+  // 手帖點開：一張圖、名字、存圖
+  function openBackView(ch) {
+    const old = document.getElementById('featModal');
+    if (old) old.remove();
+    const lit = backLit(ch), any = lit.some(Boolean), w = document.createElement('div');
+    w.id = 'featModal';
+    w.className = 'modal show-modal feat-modal back-view';
+    w.innerHTML = `<div class="show-tray"><div class="bv-pic"><canvas></canvas></div>
+      <div class="bv-name"><b>${escHtml(backText(ch, 0))}</b><small>${escHtml(backText(ch, 1))}</small>${backPips(lit)}</div>
+      ${any && isCapacitorNative ? `<p class="bv-shot">${L('截圖就能留著', 'スクリーンショットで保存', 'Take a screenshot to keep it')}</p>` : ''}
+      <div class="show-actions">${any && !isCapacitorNative ? `<button type="button" class="show-btn ghost" data-save disabled>${L('存圖', '画像を保存', 'Save image')}</button>` : ''}<button type="button" class="show-btn" data-no="1">${L('關閉', '閉じる', 'Close')}</button></div></div>`;
+    (eventModal.parentNode || document.body).appendChild(w);
+    const close = () => { sfxWoodThud(); w.remove(); };
+    w.querySelector('[data-no]').addEventListener('click', close);
+    w.addEventListener('click', e => { if (e.target === w) close(); });
+    const pic = w.querySelector('.bv-pic'), cv = pic.querySelector('canvas'), saveBtn = w.querySelector('[data-save]');
+    sfxWoodThud();
+    backData(ch).then(({ B, d }) => {
+      if (!w.isConnected) return;
+      const pw = Math.min(pic.clientWidth, pic.clientHeight * B.ratio(ch));
+      cv.style.width = `${pw}px`; cv.style.height = `${pw / B.ratio(ch)}px`;
+      backFit(cv, B, ch, pw); B.draw(cv, d, lit);
+      if (!saveBtn) return;
+      saveBtn.disabled = false;
+      saveBtn.addEventListener('click', () => {
+        saveBtn.disabled = true;
+        B.png(d, lit).then(b => backSave(b, `${backText(ch, 0)}.png`)).catch(() => walletToast(L('圖沒存成，再試一次', '保存できませんでした', 'Could not save, try again'))).then(() => { saveBtn.disabled = false; });
+      });
+    }).catch(() => { if (w.isConnected) pic.innerHTML = `<p>${L('圖載不到，連上網路再看', '画像を読めません。通信を確認してください', 'Could not load. Check your connection')}</p>`; });
+  }
+  // 手機用系統的分享（可以存進相簿或傳給朋友），其他的直接下載
+  function backSave(blob, name) {
+    const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
+    const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const down = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+    if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') down(); });
+    down();
+    return Promise.resolve();
+  }
+  // 手帖的「機台背面」：十張照地區排，捲到哪張才載哪張
+  const BACK_ROWS = [[0, 1], [2, 3, 4], [5, 6], [7, 8, 9]];
+  let backWatch = null;
+  function buildBackWall() {
+    const wall = document.createElement('div');
+    wall.className = 'back-wall full-span-card';
+    setBackWall(wall);
+    if (backWatch) backWatch.disconnect();
+    const paint = b => {
+      const ch = Number(b.dataset.ch), cv = b.querySelector('canvas');
+      backData(ch).then(({ B, d }) => { if (!b.isConnected) return; backFit(cv, B, ch, cv.clientWidth); B.draw(cv, d, backLit(ch)); }).catch(() => {});
+    };
+    backWatch = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { backWatch.unobserve(e.target); paint(e.target); } }), { rootMargin: '80px' }) : null;
+    const cells = [];
+    BACK_ROWS.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'bw-row';
+      r.forEach(ch => {
+        const lit = backLit(ch), b = document.createElement('button');
+        b.type = 'button'; b.className = 'bw-item'; b.dataset.ch = ch;
+        b.setAttribute('aria-label', `${regionShort(ch)}：${backText(ch, 0)}`);
+        b.innerHTML = `<canvas></canvas><span>${regionShort(ch)}${backPips(lit)}</span>`;
+        b.addEventListener('click', () => openBackView(ch));
+        row.appendChild(b); cells.push(b);
+      });
+      wall.appendChild(row);
+    });
+    backFetch().then(B => {
+      cells.forEach(b => { const k = B.ratio(Number(b.dataset.ch)); b.style.flexGrow = k; b.querySelector('canvas').style.aspectRatio = k; });
+      cells.forEach(b => (backWatch ? backWatch.observe(b) : paint(b)));
+    }).catch(() => {});
+    return wall;
+  }
   function startVistaLive(img, fxCv, ch, focus = VISTA_FOCUS[ch] ?? 50) {
     vistaArtFetch().then(V => {
       if (!img.isConnected || img.parentNode.querySelector('.vista-live')) return;
@@ -8299,6 +8462,7 @@
         { id: 'quests', label: L('懸賞', '懸賞', 'Bounties'), dot: questReady },
         { id: 'ach', label: L('成就', '実績', 'Feats'), dot: achReadyN() > 0 },
         { id: 'keepsake', label: L('名物', '名物', 'Keepsakes') },
+        { id: 'back', label: L('名畫', '名画', 'Art') },
         { id: 'book', label: L('圖鑑', '図鑑', 'Book') }
       ].forEach(opt => {
         const b = document.createElement('button');
@@ -8316,6 +8480,7 @@
         return d;
       };
       ksWarm();
+      if (codexView === 'back') hubContent.appendChild(buildBackWall());
       if (codexView === 'keepsake') {
       // 名物陳列棚：上面一個大的（沒拿到的放那一區的版畫、門檻和出發鈕），下面三層架子，一層一套，點哪個換哪個
       const owned = save.artifacts || [];
@@ -12264,6 +12429,7 @@
     syncContextBgm();
     cgGameplayStart();
     closeBossIntro(false);
+    backWarmRun();
   }
 
   function startStage(stageId, mode = 'campaign', forceCoach = false, opts = {}) {
@@ -12459,6 +12625,7 @@
     lessonStart();
     // 說明只在第一次遇到時跳：同一區、同一個首領、同一種變異看過就不再擋畫面（上方標籤隨時點得開）
     hideBoardRuleBanner();
+    backWarmRun();
     if (run.coachStep) return;
     if (mode === 'train') return; // 不跳帳單紙：上面寫的「第幾波、剩幾顆」不適用
     if (mode === 'daily') { run.dayKey = getTodayKey(); run.openDrafts = DAY_DRAFTS; openWaveDraft(); return; } // 挑完補給才進盤面介紹
@@ -13150,6 +13317,7 @@
   }
   // Esc 與 Android 返回鍵共用：關掉最上面那個可以直接關的彈窗，有關到就回 true
   function closeTopModal() {
+    if (backShowEnd) { backShowEnd(); return true; }
     const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
     for (const [mid, bid] of ESC_CLOSE) {
       const m = document.getElementById(mid);
@@ -15619,6 +15787,7 @@
       if (over()) tray.classList.add('tight');
       if (over()) tray.classList.add('tighter');
     }
+    const finale = () => {
     if (guest) setTimeout(() => { if (run === ended && ended.gameOver && !endModal.classList.contains('hidden') && !storyOpen) openGuest(guest, ended); }, 1700); // 等金錠飛進錢包
     // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都社長台再接結局
     if (defeatStory) {
@@ -15637,6 +15806,10 @@
       if (conquerInfo) setTimeout(playConquerStamp, 420);
       endFinale(ended, debt);
     }
+    };
+    if (firstClear && (ended.stage.ch || 0) < CAMPAIGN_CHAPTERS) {
+      playBackShow(ended.stage, () => { if (run !== ended) return; endCountUp(document.getElementById('endCash'), big, cash); finale(); }); // 先翻背面，看完才開始跳金額、劃債
+    } else finale();
   }
 
   // 過關後的下一關：主線、開放了、付得起入場費才有
