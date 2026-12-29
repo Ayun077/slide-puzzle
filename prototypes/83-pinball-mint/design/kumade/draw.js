@@ -1,41 +1,10 @@
-// 酉市熊手（試作）：由 design/kumade.html 放進真的遊戲裡執行，只蓋掉商店最下面那一塊。
-// 門檻、名稱、效果都讀遊戲自己的 spendLadder()／spendRewardInfo()，這裡不另外抄數字。
-{
-  const W = 360;
-  const css = document.createElement('style');
-  css.textContent = `
-    .kmd { grid-column: 1 / -1; position: relative; width: 100%; max-width: 420px; margin: 0 auto; }
-    .kmd-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #29211f; color: #eae3d0; font-family: var(--font-display); }
-    .kmd-head strong { font-size: 19px; } .kmd-head span { font-size: 15px; font-weight: 900; color: #f6c453; }
-    .kmd-rake { position: relative; width: 100%; }
-    .kmd-rake > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .kmd-it { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-    .kmd-it::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
-    .kmd-it canvas { display: block; width: 100%; height: 100%; }
-    .kmd-it small { position: absolute; z-index: 1; left: 50%; bottom: 8%; transform: translateX(-50%); color: #fff8ea; font-size: 12px; font-weight: 900; line-height: 14px; white-space: nowrap; text-shadow: 0 0 2px #29211f, 0 0 2px #29211f, 0 0 3px #29211f; }
-    .kmd-it.next small { padding: 0 4px; background: #f6c453; color: #29211f; text-shadow: none; }
-    .kmd-it:focus-visible { outline: 3px solid #3d55c2; outline-offset: 2px; }
-    .kmd-it.hide canvas { visibility: hidden; }
-    .kmd-it.tied { animation: kmdTie .5s cubic-bezier(.3,1.5,.5,1); }
-    .kmd-tag { position: absolute; left: 50%; bottom: 2%; z-index: 2; transform: translateX(-50%); min-width: 176px; min-height: 44px; padding: 5px 14px; border: 3px solid #29211f; border-radius: 8px; background: #eae3d0; color: #29211f; font: 900 16px/1.3 var(--font-display); text-align: center; white-space: nowrap; cursor: pointer; }
-    .kmd-tag b { color: #a5332a; }
-    .kmd-q { position: relative; flex: none; width: 28px; height: 28px; margin: 0 auto 0 8px; padding: 0; border: 2px solid #eae3d0; border-radius: 50%; background: none; color: #eae3d0; font: 900 16px/1 var(--font-display); cursor: pointer; }
-    .kmd-q::after { content: ''; position: absolute; inset: -10px; }
-    .kmd-intro { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(41,33,31,.82); }
-    .kmd-intro > div { width: 100%; max-width: 350px; max-height: 100%; overflow: auto; border: 3px solid #29211f; border-radius: 10px; background: #eae3d0; color: #29211f; font-family: var(--font-display); }
-    .kmd-intro canvas { display: block; width: 100%; }
-    .kmd-intro p { margin: 0; padding: 9px 14px 11px; font-size: 17px; font-weight: 900; line-height: 1.45; text-align: center; }
-    .kmd-intro button { display: block; width: calc(100% - 24px); min-height: 48px; margin: 2px 12px 12px; border: 3px solid #29211f; border-radius: 8px; background: #ff7d6a; color: #29211f; font: 900 18px var(--font-display); cursor: pointer; }
-    .kmd-intro button:focus-visible, .kmd-q:focus-visible { outline: 3px solid #3d55c2; outline-offset: 2px; }
-    @media (max-height: 640px) { .kmd-intro p { padding: 5px 10px 6px; font-size: 15px; } .kmd-intro button { min-height: 44px; margin-bottom: 8px; } }
-    .kmd-fly { position: fixed; z-index: 9999; pointer-events: none; transition: transform .42s cubic-bezier(.5,0,.7,1); }
-    @keyframes kmdTie { 0% { transform: translate(-50%, -50%) scale(1.5); } 55% { transform: translate(-50%, -50%) rotate(-9deg); } 100% { transform: translate(-50%, -50%); } }
-    @media (prefers-reduced-motion: reduce) { .kmd-it.tied { animation: none; } .kmd-fly { transition: none; } }`;
-  document.head.append(css);
-
-  // 熊手上不再掛熊手：8,000 那檔改叫大入袋（中央大當加錢，效果不變）
-  Object.assign(MAIN_CHARMS.rake, { zh: '大入袋', ja: '大入袋', en: 'Full-House Bag' });
-  // ===== 外觀 =====
+// 酉市熊手的原稿：底圖、第一次看到的三格說明、十六件吉祥物。遊戲用的是輸出好的三張圖：
+//   kumade_bg.webp（1080×1776）、kumade_say.webp（三格上下疊，1080×1170）、kumade_goods.webp（4×4 格，每格 384）
+// 改圖改這支，再開 design/kumade/index.html 按「下載」換掉遊戲資料夾裡的圖。
+// 位置 SLOT 跟 game.js 的 KUMADE_SLOT 是同一份，IDS 跟 KUMADE_IDS 是同一份，改了要兩邊一起改。
+(() => {
+  const PRINT = { K: '#29211f', PP: '#eae3d0', U: '#3d55c2', RD: '#ff7d6a', Y: '#f6c453' }, W = 360;
+  function printWob(i, k = 1) { return (Math.sin(i * 12.9898) * 43758.5453 % 1) * k; } // 固定的手抖
   // 浮世繪：貴的塞在草繩上面，御用金一串串垂在草繩下面
   const EDO = {
     3600: [122, 194, 78], 2000: [182, 182, 54], 1600: [240, 182, 58], 2500: [300, 208, 76], 1000: [60, 224, 58], 5000: [84, 276, 68], 10000: [186, 278, 146], 8000: [292, 296, 92], 600: [341, 256, 50],
@@ -99,8 +68,6 @@
   }
   // 整幅畫：珊瑚色的天、一輪紙色的月，熊手的身體是一大片墨，底下是夜市和抬頭看的人
   const folkOf = b => (x, y, z, col, hat) => {b.fill(`M${x - 5 * z} ${y}C${x - 8 * z} ${y - 14 * z} ${x - 5 * z} ${y - 19 * z} ${x} ${y - 19 * z}S${x + 8 * z} ${y - 14 * z} ${x + 5 * z} ${y}Z`, col); b.fill(oval(x, y - 23 * z, 4.6 * z), '#f3c9b0'); b.fill(oval(x, y - 25.5 * z, 5 * z, 3.4 * z), K); if (hat) b.line(`M${x - 8 * z} ${y - 26 * z}H${x + 8 * z}`, 3 * z, K, [1, 1]); };
-  // 畫一次很花時間，畫好就留著，之後直接貼
-  const kept = {}, keep = (id, cv, paint) => { if (!kept[id]) { const v = document.createElement('canvas'); v.width = cv.width; v.height = cv.height; paint(v); kept[id] = v; } const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(kept[id], 0, 0); };
   function drawRake(cv, bare) {
     const c = cv.getContext('2d'), k = cv.width / W; seed = 1;
     const layer = fn => { const v = document.createElement('canvas'); v.width = cv.width; v.height = cv.height; const x = v.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); fn(x, kit(x, 1, 3.4)); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(v, 0, 0); c.restore(); };
@@ -218,36 +185,19 @@
     }
   };
 
-  const spentNow = () => Math.max(0, Number(walletState().spend) || 0);
-  const owned = t => t.charm ? vsCharmState().unlocked.includes(t.charm) : t.gmarble ? save.unlockedMarbles.includes(t.gmarble)
-    : t.gpart ? giftPartsOwned().includes(t.gpart) : t.mcharm ? mainCharmsOwned().includes(t.mcharm) : spentNow() >= t.spend;
-  const nt = n => `NT$${n.toLocaleString()}`;
-
-  // 還沒拿到的：同一個形狀的暗影，不另外畫框。size 是畫在 360 寬版面上的大小
-  const paintItem = (cv, t, own, size = SLOT[t.spend][2]) => keep([t.ingot ? 'koban' : t.spend, own, size, cv.width], cv, v => paintNow(v, t, own, size));
-  function paintNow(cv, t, own, size) {
+  // 圖檔裡的順序；size 是掛在 360 寬版面上的大小，筆畫粗細照它換算
+  const IDS = ['koban', 'wide', 'toll', 'free', 'spare', 'bell', 'chest', 'banner', 'pouch', 'hammer', 'bulwark', 'rake', 'senryo', 'raiko', 'kinshachi', 'goyo'];
+  const SIZE = { koban: 44, wide: 56, toll: 56, free: 50, spare: 58, bell: 78, chest: 146, banner: 58, pouch: 64, hammer: 76, bulwark: 80, rake: 92, senryo: 58, raiko: 68, kinshachi: 54, goyo: 62 };
+  function paintItem(cv, id, size) {
     const c = cv.getContext('2d'), k = cv.width / 100;
-    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 100, 100); c.save(); c.lineJoin = c.lineCap = 'round'; seed = t.spend + 7;
-    c.translate(3, 3); c.scale(0.94, 0.94); GOODS[t.charm || t.mcharm || t.gpart || t.gmarble || 'koban'](kit(c, Math.min(1.1, 50 / size), Math.min(7, 330 / size)));
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 100, 100); c.save(); c.lineJoin = c.lineCap = 'round'; seed = IDS.indexOf(id) + 7;
+    c.translate(3, 3); c.scale(0.94, 0.94); GOODS[id](kit(c, Math.min(1.1, 50 / size), Math.min(7, 330 / size)));
     c.restore();
-    if (own) { // 剪紙疊上去的影子：只落在右下，不是外框
+    { // 剪紙疊上去的影子：只落在右下，不是外框
       const v = document.createElement('canvas'); v.width = cv.width; v.height = cv.height; const x = v.getContext('2d'); x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#6b4a26'; x.fillRect(0, 0, v.width, v.height);
       grain(c); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-over'; const z = cv.width / size; c.drawImage(v, z * 1.5, z * 2); c.restore();
     }
-    if (own) return;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.93;
-    c.fillStyle = '#b8955a'; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
-  const titleOf = t => t.ingot ? L(`御用金 ${t.ingot.toLocaleString()}`, `御用金 ${t.ingot.toLocaleString()}`, `${t.ingot.toLocaleString()} Koban`) : spendRewardInfo(t).name;
-  const need = t => t.spend ? L(`累計 ${nt(t.spend)}，還差 ${nt(Math.max(0, t.spend - spentNow()))}`, `累計 ${nt(t.spend)}`, `At ${nt(t.spend)} total`) : L('買支持包附贈', '応援パックに付属', 'Comes with the Support Pack');
-
-  let hidden = new Set(); // 正要綁上去、還沒秀的
-  const look = t => {
-    const info = spendRewardInfo(t), own = owned(t);
-    openModeSheet({ draw: cv => paintItem(cv, t, true, 100), title: titleOf(t), badge: own ? L('已綁上', '付いています', 'Tied on') : need(t), jade: own, sheet: () => ({ info: info.lines.filter(Boolean) }) });
-  };
-
-  // ---- 第一次看到時的說明：三格圖、三句話；之後按標題旁的「？」重看 ----
   const PANELS = [
     b => { // 夜市
       b.fill('M-9 -9H369V139H-9Z', SEA); b.fill(oval(286, 32, 20), PRINT.PP); [[20, 20, 60], [130, 34, 44], [210, 16, 40]].forEach(([x, y, l]) => b.line(`M${x} ${y}L${x + l} ${y + 1}`, 3, PRINT.PP, [0.4, 0.2]));
@@ -267,86 +217,16 @@
     (b, c) => { // 攤主多綁一件
       b.fill('M-9 -9H369V139H-9Z', PRINT.PP); b.fill(oval(238, 70, 86), SKY); b.fill('M-9 114H140V139H-9Z', SEA);
       const v = document.createElement('canvas'); v.width = W * 2; v.height = TALL * 2; drawRake(v, true); const z = 0.52, x0 = 150, y0 = -26; c.drawImage(v, x0, y0, W * z, TALL * z);
-      const put = (id, x, y, q) => { const i = document.createElement('canvas'); i.width = i.height = Math.round(q * 3); paintItem(i, spendLadder().find(t => t.spend === id), true, q); c.drawImage(i, x - q / 2, y - q / 2, q, q); };
-      [10000, 8000, 5000, 2500, 1000].forEach(id => { const [x, y, q] = SLOT[id]; put(id, x0 + x * z, y0 + y * z, q * z * 1.1); });
-      folkOf(b)(50, 126, 3.3, DEEP, 1); b.line('M108 78Q140 46 178 58', 4, K, [0.3, 0.9]); b.fill('M176 48L190 63L171 68Z', K); put(3600, 98, 86, 52);
+      const put = (id, x, y, q) => { const i = document.createElement('canvas'); i.width = i.height = Math.round(q * 3); paintItem(i, id, q); c.drawImage(i, x - q / 2, y - q / 2, q, q); };
+      [['chest', 10000], ['rake', 8000], ['raiko', 5000], ['hammer', 2500], ['senryo', 1000]].forEach(([id, at]) => { const [x, y, q] = SLOT[at]; put(id, x0 + x * z, y0 + y * z, q * z * 1.1); });
+      folkOf(b)(50, 126, 3.3, DEEP, 1); b.line('M108 78Q140 46 178 58', 4, K, [0.3, 0.9]); b.fill('M176 48L190 63L171 68Z', K); put('bell', 98, 86, 52);
     }
   ];
-  let introSeen = false;
-  const introShut = () => document.querySelectorAll('.kmd-intro').forEach(e => e.remove());
-  const intro = () => {
-    introShut(); introSeen = true;
-    const say = [L('十一月的酉日，淺草有夜市，<br>大家叫它「酉市」。', '十一月の酉の日、<br>浅草に立つのが「酉の市」。', 'In November, Asakusa holds<br>a night fair: Tori-no-Ichi.'),
-      L('開店的人都來買熊手，<br>討個把錢耙進店裡的吉利。', '商売人は熊手を買い、<br>福とお金をかき込む。', 'Shopkeepers buy a rake there<br>to rake in money and luck.'),
-      L('累計儲值每到一檔，<br>攤主就多綁一件送你。', 'チャージ累計が届くたび、<br>縁起物がひとつ増える。', 'Each top-up total you reach<br>ties one more gift on yours.')];
-    const el = document.createElement('div'); el.className = 'kmd-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L('酉市熊手', '酉の市の熊手', 'Lucky Rake'));
-    el.innerHTML = `<div>${say.map(t => `<canvas width="1080" height="390"></canvas><p>${t}</p>`).join('')}<button type="button">${L('知道了', 'わかった', 'Got it')}</button></div>`;
-    document.body.append(el);
-    el.querySelectorAll('canvas').forEach((cv, i) => keep('intro' + i, cv, v => { seed = 40 + i; const c = v.getContext('2d'); c.setTransform(3, 0, 0, 3, 0, 0); PANELS[i](kit(c, 1, 3.4), c); grain(c); }));
-    el.addEventListener('click', e => { if (e.target === el || e.target.tagName === 'BUTTON') introShut(); }); el.querySelector('button').focus({ preventScroll: true });
+  const sheet = (w, h, fn) => { const v = document.createElement('canvas'); v.width = w; v.height = h; fn(v); return v; };
+  window.KUMADE = {
+    IDS, SLOT, TALL,
+    kumade_bg: () => sheet(1080, TALL * 3, v => drawRake(v)),
+    kumade_say: () => sheet(1080, 1170, v => PANELS.forEach((fn, i) => { const p = sheet(1080, 390, q => { seed = 40 + i; const c = q.getContext('2d'); c.setTransform(3, 0, 0, 3, 0, 0); fn(kit(c, 1, 3.4), c); grain(c); }); v.getContext('2d').drawImage(p, 0, i * 390); })),
+    kumade_goods: () => sheet(1536, 1536, v => IDS.forEach((id, i) => v.getContext('2d').drawImage(sheet(384, 384, q => paintItem(q, id, SIZE[id])), i % 4 * 384, Math.floor(i / 4) * 384)))
   };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') introShut(); });
-  window.__kmdFresh = () => { introSeen = false; introShut(); };
-  // 熊手露出一半、又沒有別的視窗開著時才跳
-  const watch = rake => { if (introSeen) return; const ob = new IntersectionObserver(l => { if (introSeen || !rake.isConnected) { ob.disconnect(); return; } if (l.some(x => x.isIntersecting) && !document.querySelector('.modal:not(.hidden)') && (!modeSheetEl || modeSheetEl.classList.contains('hidden'))) { ob.disconnect(); intro(); } }, { threshold: [0.5, 0.7, 0.9] }); ob.observe(rake); };
-
-  buildCharmLadder = function () {
-    const tiers = spendLadder(), next = tiers.find(t => t.spend && !owned(t)) || tiers.find(t => !owned(t));
-    const el = document.createElement('div'); el.className = 'kmd';
-    el.innerHTML = `<div class="kmd-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><button type="button" class="kmd-q" aria-label="${L('酉市是什麼', '酉の市とは', 'What is this?')}">?</button><span>${L('累計', '累計', 'Total')} ${nt(spentNow())}</span></div><div class="kmd-rake"><canvas width="${W * 3}" height="${TALL * 3}"></canvas></div>`;
-    const rake = el.lastChild, H = TALL; rake.style.aspectRatio = `${W} / ${H}`; keep('rake', rake.firstChild, drawRake);
-    tiers.forEach(t => {
-      const s = SLOT[t.spend]; if (!s) throw new Error(`熊手上沒有留位置：${t.spend}`);
-      const own = owned(t) && !hidden.has(t.spend), b = document.createElement('button');
-      b.type = 'button'; b.className = `kmd-it${own ? ' on' : t === next ? ' next' : ''}`; b.dataset.spend = t.spend;
-      b.style.cssText = `left:${s[0] / W * 100}%;top:${s[1] / H * 100}%;width:${s[2] / W * 100}%;aspect-ratio:1`;
-      const cv = document.createElement('canvas'); cv.width = cv.height = Math.round(s[2] * 3); paintItem(cv, t, own); b.append(cv);
-      b.setAttribute('aria-label', `${titleOf(t)}，${own ? L('已綁上', '付いています', 'Tied on') : need(t)}`);
-      if (!own) b.insertAdjacentHTML('beforeend', `<small>${t.spend ? t.spend.toLocaleString() : L('支持包', '応援', 'Pack')}</small>`);
-      b.addEventListener('click', () => look(t)); b.style.zIndex = t === next ? 1 : 0; rake.append(b);
-    });
-    const tag = document.createElement('button'); tag.type = 'button'; tag.className = 'kmd-tag';
-    tag.innerHTML = !next ? L('綁滿了', '満願', 'All tied on') : !next.spend ? L(`只差支持包的<br>${titleOf(next)}`, `あとは応援パックの<br>${titleOf(next)}`, `Only the Support Pack's<br>${titleOf(next)} left`) : !spentNow() ? L('常來光顧<br>攤主就多綁一件', 'ひいきにすると<br>縁起物がひとつ増える', 'Every visit,<br>one more charm')
-      : L(`再 <b>${nt(next.spend - spentNow())}</b><br>綁上${titleOf(next)}`, `あと <b>${nt(next.spend - spentNow())}</b><br>${titleOf(next)}`, `<b>${nt(next.spend - spentNow())}</b> more<br>${titleOf(next)}`);
-    if (next) tag.addEventListener('click', () => look(next)); else tag.disabled = true;
-    rake.append(tag); el.querySelector('.kmd-q').addEventListener('click', intro); watch(rake);
-    return el;
-  };
-
-  // 儲值到帳後：一次秀一件，按下去就飛上熊手。同一次的御用金合成一件，免得連點六次
-  window.__kmdShow = fresh => {
-    introSeen = true; introShut();
-    const gold = fresh.filter(t => t.ingot), queue = fresh.filter(t => !t.ingot).map(t => [t]);
-    if (gold.length) queue.unshift(gold);
-    hidden = new Set(fresh.map(t => t.spend)); renderHub();
-    const slot = t => document.querySelector(`.kmd-it[data-spend="${t.spend}"]`);
-    const center = () => { const r = document.querySelector('.kmd-rake'); if (r) r.scrollIntoView({ block: 'center' }); };
-    const finish = () => { hidden.clear(); renderHub(); requestAnimationFrame(center); };
-    const tie = (group, done) => {
-      group.forEach(t => hidden.delete(t.spend)); sfxWoodThud();
-      const from = modeSheetEl.querySelector('.ms-top canvas').getBoundingClientRect();
-      renderHub(); center();
-      let left = group.length;
-      group.forEach(t => {
-        const b = slot(t), to = b.getBoundingClientRect(), f = document.createElement('canvas');
-        b.classList.add('hide'); f.width = f.height = 300; paintItem(f, t, true); f.className = 'kmd-fly';
-        f.style.cssText = `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;transform:translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})`;
-        document.body.append(f); void f.offsetWidth; f.style.transform = 'none';
-        setTimeout(() => { f.remove(); b.classList.remove('hide'); b.classList.add('tied'); sfxChinJara(); if (!--left) setTimeout(done, 520); }, 430);
-      });
-    };
-    const step = () => {
-      const g = queue.shift(); if (!g) { finish(); return; }
-      const t = g[0], sum = g.reduce((n, x) => n + (x.ingot || 0), 0);
-      const buttons = [{ label: L('綁上去', '結ぶ', 'Tie it on'), onClick: () => tie(g, step) }];
-      if (queue.length >= 3) buttons.push({ label: L(`剩下 ${queue.length} 件一起綁`, `残り${queue.length}つもまとめて`, `Tie the other ${queue.length} too`), cls: 'secondary', onClick: () => tie(g.concat(...queue.splice(0)), step) });
-      openModeSheet({ draw: cv => paintItem(cv, t, true, 100), title: sum ? L(`御用金 ${sum.toLocaleString()}`, `御用金 ${sum.toLocaleString()}`, `${sum.toLocaleString()} Koban`) : titleOf(t),
-        sheet: () => ({ noBack: true, info: [sum ? L('直接加進御用金', 'そのまま加算', 'Added to your Koban') : spendRewardInfo(t).lines[0]], buttons }) });
-      // 點外面或返回鍵不會把東西弄丟：直接當作已綁上
-      const el = modeSheetEl, seen = () => { if (!el.classList.contains('hidden')) return; ob.disconnect(); setTimeout(() => { if (hidden.has(t.spend) && el.classList.contains('hidden')) { queue.length = 0; finish(); } }, 0); };
-      const ob = new MutationObserver(seen); ob.observe(el, { attributes: true, attributeFilter: ['class'] });
-    };
-    step();
-  };
-}
-1;
+})();
