@@ -482,7 +482,7 @@ const RELIC_ICONS = {
   abacus: '<svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" fill="#efe4cb" stroke="#241c15" stroke-width="2.2"/><path d="M4 12 H28 M4 20 H28" stroke="#241c15" stroke-width="1.5"/><circle cx="10" cy="12" r="2.6" fill="#9e2a22"/><circle cx="16" cy="12" r="2.6" fill="#9e2a22"/><circle cx="22" cy="20" r="2.6" fill="#b8893a"/><circle cx="12" cy="20" r="2.6" fill="#b8893a"/></svg>',
   piggy: '<svg viewBox="0 0 32 32"><rect x="6" y="11" width="20" height="15" rx="2" fill="#b8893a" stroke="#241c15" stroke-width="2"/><path d="M6 15 H26 M12 8 H20" stroke="#241c15" stroke-width="2.2"/><rect x="14" y="13" width="4" height="5" fill="#f3ecdb" stroke="#241c15" stroke-width="1.5"/></svg>',
   incense: '<svg viewBox="0 0 32 32"><path d="M8 20 Q8 28 16 28 Q24 28 24 20 Z" fill="#6b5c4d" stroke="#241c15" stroke-width="2"/><path d="M12 16 Q10 11 14 7 M19 16 Q21 10 17 5" fill="none" stroke="#8a7a66" stroke-width="2" stroke-linecap="round"/></svg>',
-  knife: '<svg viewBox="0 0 32 32"><path d="M6 26 L13 19 L25 5 L27 7 L15 21 Z" fill="#3a3538" stroke="#241c15" stroke-width="2" stroke-linejoin="round"/><path d="M5 27 L11 21" stroke="#9e2a22" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  knife: '<svg viewBox="0 0 32 32"><path d="M2 5 H14 L6 25 L27 17 V30.5 H2 Z" fill="#fff" stroke="#241c15" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 25.5 H24 M12 28 H24" stroke="#241c15" stroke-width="1.3"/><g transform="translate(18 13.5) rotate(45) scale(.84)"><path d="M0 20 L-3.2 14.5 L-2.8 11.5 L-5.2 8 L-4.4 4 L-5.8 0 L-4 -4 H4 L5.8 -.5 L4.5 3.5 L5.3 7.5 L3 11 L3.3 14.5 Z" fill="#17131f" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 18 L-2.4 14.2 L-2 11.2 L-4.2 7.8 L-3.5 4 L-4.7 0 L-3.4 -3 L-.6 -1 L.6 4 L-.6 9 Z" fill="#3d3558"/><path d="M-4.2 7.8 L-3.5 4 L.6 4 L-.6 9 L-2 11.2 Z" fill="#6b5f94"/><path d="M-4.5 0 L-3.4 -3 L-.6 -1 L-1.5 1.5 Z" fill="#fff"/><path d="M-3.3 7.2 L-1.2 5 L-1.6 9 Z" fill="#fff"/><path d="M4.5 -.4 L1.8 1.5 L3.5 3.3 Z M4.2 7.3 L1.8 7 L2.4 10.3 Z" fill="#4d4470"/><path d="M-2.7 -4 V-16 Q-2.7 -18.5 0 -18.5 Q2.7 -18.5 2.7 -16 V-4 Z" fill="#e8112d" stroke="#241c15" stroke-width="1.8"/><path d="M-2.7 -13.5 L2.7 -11.5 M-2.7 -9.8 L2.7 -7.8" stroke="#241c15" stroke-width="1.5"/><path d="M-4.3 -4.3 H4.3" stroke="#241c15" stroke-width="4.2" stroke-linecap="round"/><path d="M-4.3 -4.3 H4.3" stroke="#f5d35a" stroke-width="1.7" stroke-linecap="round"/></g></svg>',
   ledger: '<svg viewBox="0 0 32 32"><path d="M4 7 Q10 5 16 8 V26 Q10 23 4 25 Z" fill="#efe4cb" stroke="#241c15" stroke-width="2"/><path d="M28 7 Q22 5 16 8 V26 Q22 23 28 25 Z" fill="#e2d4b7" stroke="#241c15" stroke-width="2"/><circle cx="11" cy="15" r="3" fill="none" stroke="#9e2a22" stroke-width="1.8"/><circle cx="21" cy="15" r="3" fill="none" stroke="#9e2a22" stroke-width="1.8"/><path d="M14 15 h4 M7 21 h6 M19 21 h6" stroke="#241c15" stroke-width="1.5"/></svg>',
   goldStamp: '<svg viewBox="0 0 32 32"><path d="M12 5 Q12 2 16 2 Q20 2 20 5 L18 14 H14 Z" fill="#d4a24c" stroke="#241c15" stroke-width="1.8"/><rect x="5" y="15" width="22" height="6" rx="1" fill="#f5d35a" stroke="#241c15" stroke-width="2"/><rect x="7" y="21" width="18" height="4" fill="#9e2a22" stroke="#241c15" stroke-width="1.6"/></svg>',
   memeBoard: '<svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" fill="#c9a66b" stroke="#241c15" stroke-width="2"/><rect x="7" y="8" width="9" height="10" fill="#fbf5e8" stroke="#241c15" stroke-width="1.4"/><rect x="17" y="10" width="8" height="9" fill="#ffe27a" stroke="#241c15" stroke-width="1.4"/><circle cx="11" cy="8" r="1.5" fill="#9e2a22"/><circle cx="21" cy="10" r="1.5" fill="#9e2a22"/></svg>',
@@ -499,7 +499,7 @@ const RELICS = L([
   { id: 'abacus', name: '哥布林算盤', desc: '每週前兩次花大錢，都會便宜一點。' },
   { id: 'piggy', name: '寶箱怪存錢筒', desc: '保戶每增加兩次，就多一點現金。' },
   { id: 'incense', name: '安眠薰香爐', desc: '勇者要再多 2 點，才會來突襲。' },
-  { id: 'knife', name: '黑曜石裁紙刀', desc: '領到時，馬上拿一點現金。' },
+  { id: 'knife', name: '黑曜石裁紙刀', desc: '每週五開門，多一點現金。領到時也先給一點。' },
   { id: 'ledger', name: '會計骷髏的帳本', desc: '每週五的修城費便宜一點。' },
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次藍章，勇者就退後一點。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完三件「魔界大小事」，就多一位保戶。' },
@@ -2067,7 +2067,6 @@ function startWeek() {
     : (state.week === WEEKS
       ? `<p class="warn"><b>${T('決戰週！')}</b>${T('勇者每晚 +1，{0}攻城。', DAY_NAMES[finalDay()])}</p>`
       : '');
-  const bonus = 2 + mod('directiveBonus') + (hasRelic('knife') ? 2 : 0);
   const fc = forecastClauses();
   const fcHtml = (state.week > 1 && fc.length) ? `<p><b>${T('本週理賠風向：')}</b>${fc.join('、')}</p>` : '';
   $('weekBody').innerHTML = `<p class="np-lead">${n.body}</p>${dirOnly(phaseHtml)}
@@ -2377,6 +2376,11 @@ function startDay(isColdOpen = false) {
 
   if (isFinalDay()) q.push({ kind: 'finale', n: 1 }, { kind: 'finale', n: 2 }, { kind: 'finale', n: 3 });
   state.queue = q;
+  // 裁紙刀：週五一開門就給，第一週趕得上繳修城費，第二週趕得上決戰（決戰提早到週四就週四給）
+  if (hasRelic('knife') && (isFinalDay() || state.day === 4)) {
+    changeMeters({ g: 1 });
+    showToast(RELICS.find(x => x.id === 'knife').name, T('拆開一封信，裡面有現金'));
+  }
   const shutterTitle = state.daily
     ? T('◆ 今日特勤・{0}【{1}】', DAY_NAMES[state.day], state.dailyMod.name)
     : (state.endless
@@ -2393,15 +2397,14 @@ function judgeDirective() {
   const ok = state.directive.check(state);
   state.lastDirectiveOk = ok;
   if (ok) state.directivesDone += 1;
-  const bonus = 2 + mod('directiveBonus') + (hasRelic('knife') ? 2 : 0);
-  const penalty = hasRelic('knife') ? 0 : (2 + mod('directiveBonus') / 2);
+  const bonus = 2 + mod('directiveBonus'), penalty = 2 + mod('directiveBonus') / 2;
   if (ok) {
     changeMeters({ g: bonus });
   }
-  else if (penalty) changeMeters({ g: -penalty });
+  else changeMeters({ g: -penalty });
   let html = ok
     ? `<p class="good">${T('上週指令達成：現金 +{0}', bonus)}</p>`
-    : (penalty ? `<p class="bad">${T('上週指令沒達成：現金 −{0}', penalty)}</p>` : `<p>${T('上週指令未達成（裁紙刀免扣現金）')}</p>`);
+    : `<p class="bad">${T('上週指令沒達成：現金 −{0}', penalty)}</p>`;
   if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
     changeMeters({ g: 1 });
     html += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
