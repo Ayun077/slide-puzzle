@@ -1,4 +1,4 @@
-/** 昭和遊技場的回饋單：櫃檯的木頭意見箱。答案是紙札，填好投進箱子。核心在 feedback-core.js。 */
+/** 昭和遊技場的回饋單：櫃檯的意見箱。答案是紙札，填好投進箱子。核心在 feedback-core.js。 */
 (function () {
   'use strict';
   const LANG = { 'zh-Hant': 'zh', 'zh-Hans': 'cn', ja: 'ja', en: 'en' };
@@ -62,12 +62,12 @@
   // 一盤鋼珠：越過癮珠子越多
   const tray = n => {
     const at = [[50, 33], [32, 33], [68, 33], [41, 18], [59, 18], [14, 33], [86, 33]].slice(0, n);
-    return `<svg class="fb-art" viewBox="0 0 100 54" aria-hidden="true">${at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.6" fill="#b9bec4" stroke="#241912" stroke-width="2.4"/><path d="M${x - 4.6} ${y - 1}a5 5 0 0 1 3.6-3.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`).join('')}<path d="M2 36h96l-7 15H9z" fill="#a5332a" stroke="#241912" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+    return `<svg class="fb-art" viewBox="0 0 100 54" aria-hidden="true">${at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.6" fill="#eae3d0" stroke="#29211f" stroke-width="2.4"/>`).join('')}<path d="M2 36h96l-7 15H9z" fill="#a5332a" stroke="#29211f" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
   };
   // 一疊帳單：越繳不出來越厚
   const bills = n => `<svg class="fb-art" viewBox="0 0 100 54" aria-hidden="true">${Array.from({ length: n }, (_, i) => {
     const k = n - 1 - i;
-    return `<g transform="translate(${50 + (k % 2 ? 5 : -2) * (n > 1 ? 1 : 0)} ${30 - (n - 1) * 2.5 + k * 5}) rotate(${n > 1 ? (k % 2 ? 7 : -5) : 0})"><path d="M-21-14h42v24h-42z" fill="#fff8e6" stroke="#241912" stroke-width="2.4" stroke-linejoin="round"/><path d="M-21-14h42v6h-42z" fill="#a5332a" stroke="#241912" stroke-width="2.4" stroke-linejoin="round"/><path d="M-14-1h18M-14 4h11" stroke="#241912" stroke-width="2"/></g>`;
+    return `<g transform="translate(${50 + (k % 2 ? 5 : -2) * (n > 1 ? 1 : 0)} ${30 - (n - 1) * 2.5 + k * 5}) rotate(${n > 1 ? (k % 2 ? 7 : -5) : 0})"><path d="M-21-14h42v24h-42z" fill="#eae3d0" stroke="#29211f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-21-14h42v6h-42z" fill="#a5332a" stroke="#29211f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-14-1h18M-14 4h11" stroke="#29211f" stroke-width="2"/></g>`;
   }).reverse().join('')}</svg>`;
 
   const fb = window.FeedbackCore.create({
