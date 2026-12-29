@@ -122,6 +122,11 @@ func _album() -> void:  # 地圖下面的木牌：出發前、路上
 	for f in [7, 11]:
 		await _trip(12, 5, f, ["stick"], [], "")
 		await _shot("way_%d" % f)
+	for l in range(1, Exp.MAX_LIVES + 1):  # 上面木牌的愛心：3 條以內一顆一顆畫，再多用數字；果子和層數都是兩位數也要排得下
+		await _trip(88, l, 13, ["stick"], [], "")
+		var shown: Array = _ex._page.find_children("*", "Label", true, false).filter(func(x): return x.is_visible_in_tree() and x.text == str(l))
+		_check("上面木牌：%d 條生命%s數字" % [l, "有" if l > 3 else "沒有"], shown.size() == (1 if l > 3 else 0))
+		await _shot("lives_%d" % l)
 	var ids: Array = Exp.DISHES.keys()
 	await _trip(5, 3, 7, ["stick"], [], "")
 	_ex._giveup()

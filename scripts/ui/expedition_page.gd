@@ -103,10 +103,14 @@ func _hud(run: Dictionary, on_way: bool) -> Control:
 	var h: HBoxContainer = head[1]
 	h.add_theme_constant_override("separation", 4)
 	if on_way:
-		for i in int(run["lives"]):
-			h.add_child(PageDeco._icon("heart", 48.0 if int(run["lives"]) <= 3 else 30.0))
+		var lives := int(run["lives"])
+		for i in (lives if lives <= 3 else 1):  # 超過 3 條排不下：一顆大愛心加數字
+			h.add_child(PageDeco._icon("heart", 48.0))
+		if lives > 3:
+			h.add_child(_wood_text(str(lives)))
 		h.add_child(_berry(52))
 		h.add_child(_wood_text(str(int(run["berries"]))))
+		h.add_child(_gap(10))
 		h.add_child(PageDeco._icon("tower", 48.0))
 		h.add_child(_wood_text("%d / %d" % [int(run["floor"]) + 1, Exp.FLOORS]))
 	else:
