@@ -126,20 +126,6 @@ const TENT := [
 	"T.....................T",
 ]
 
-const MAILBOX := [
-	".XXXX..",
-	"XXXXXX.",
-	"XxxxXXZ",
-	"XXXXXXZ",
-	"XXXXXXZ",
-	"xxxxxx.",
-	"..TT...",
-	"..TT...",
-	"..Tt...",
-	"..Tt...",
-	".TTtt..",
-]
-
 const LOGS := [
 	"....TTTTTTTTEe..",
 	"....ttttttttEe..",
@@ -164,7 +150,7 @@ const FLAME := [
 ]
 
 const SPRITES := {"cloud": CLOUD, "cactus": CACTUS, "palm": PALM, "tree": TREE, "tent": TENT,
-	"mailbox": MAILBOX, "logs": LOGS, "campfire": CAMPFIRE, "flame": FLAME}
+	"logs": LOGS, "campfire": CAMPFIRE, "flame": FLAME}
 
 
 const Deco = preload("res://scripts/ui/pixel_deco.gd")

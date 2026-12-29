@@ -3863,7 +3863,7 @@ func _test_camp_harvest_landmarks() -> void:
 	var cmp_CI = load("res://scripts/core/cabin_items.gd")
 	var cmp_PD = load("res://scripts/ui/pixel_deco.gd")
 	for cmp_gid in ["camp_chair", "camp_lantern", "sleeping_bag", "smores", "tarp", "camp_table", "cooler", "backpack", "camp_sign"]:
-		check(not cmp_CI.find(cmp_gid).is_empty() and String(cmp_CI.find(cmp_gid)["area"]) == "out" and int(cmp_CI.find(cmp_gid)["price"]) > 0 and cmp_PD.has(cmp_gid), "露營裝備「%s」在商店賣、有像素圖" % cmp_gid)
+		check(not cmp_CI.find(cmp_gid).is_empty() and String(cmp_CI.find(cmp_gid)["area"]) == "out" and int(cmp_CI.find(cmp_gid)["price"]) > 0 and cmp_PD.has("tarp_big" if cmp_gid == "tarp" else cmp_gid), "露營裝備「%s」在商店賣、有像素圖" % cmp_gid)
 	var cmp_CVs = load("res://scripts/ui/cabin_view.gd")
 	cmp_CVs.clock_hour = 21
 	var cmp_late_a: bool = cmp_CVs.late_night()

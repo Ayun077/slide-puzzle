@@ -218,7 +218,7 @@ static func _lc(look: Dictionary, key: String) -> Color:
 ## c = 腳底中心，s = 大約頭的半徑（全身高約 s × 4.2）
 ## dancing：跟著音樂跳舞（上下彈、左右搖、雙手揮）
 ## phase：走路相位（弧度，跟著走過的距離）；沒給就用時間
-static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, dancing: bool = false, look: Dictionary = {}, phase: float = -1.0) -> void:
+static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, dancing: bool = false, look: Dictionary = {}, phase: float = -1.0, pose: String = "") -> void:
 	var skin := _lc(look, "skin")
 	var shirt := _lc(look, "shirt")
 	var pants := _lc(look, "pants")
@@ -264,7 +264,7 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 			frame = 0 if arms == 3 else (2 if arms == 1 else 1)
 			hop = 1 if absf(sin(t * 5.2)) > 0.6 else 0
 		PixelPerson.draw(ci, c, maxf(1.0, roundf(s * 0.14)), face, frame, hop, girl, outfit, head_style, acc,
-			{"skin": skin, "hair": hair, "hat": hat, "shirt": shirt, "pants": pants, "scarf": scarf}, true, moving, arms, hand)
+			{"skin": skin, "hair": hair, "hat": hat, "shirt": shirt, "pants": pants, "scarf": scarf}, pose != "lie", moving, arms, hand, pose)
 		return
 	_shadow(ci, c, s * 0.9)
 	var wp := phase if phase >= 0.0 else t * 8.0

@@ -7,6 +7,7 @@ const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
 const PixelOutdoor = preload("res://scripts/ui/pixel_outdoor.gd")
 const PixelIndoor = preload("res://scripts/ui/pixel_indoor.gd")
 const PixelAreas = preload("res://scripts/ui/pixel_areas.gd")
+const FurnitureUse = preload("res://scripts/ui/furniture_use.gd")
 const PixelSprites = preload("res://scripts/ui/pixel_sprites.gd")
 ## 小木屋（全部程式繪製，手作繪本風：每樣東西有深色描邊、亮面、地上陰影）。
 ## area = "in" 畫屋內房間，"out" 畫屋外營地；已買的家具畫在固定位置。
@@ -92,6 +93,8 @@ var own := false
 var wonders: Array = []
 signal wonder_tapped(id: String)
 static var lights_off := {}      # 關掉的燈 {家具 id: true}，重開遊戲會再亮
+var _use := FurnitureUse.new()   # 主角正在用哪件家具（坐、躺、烤火、聽音樂）
+var _person_at := Vector2.ZERO
 var _react := {}                 # 反應中的家具 id → 開始時刻
 var _tap_fx: Array = []          # 互動愛心／火星特效 [{kind, pos, t0, vx, vy}]
 
@@ -147,6 +150,8 @@ func _gui_input(event: InputEvent) -> void:
 	_press_at = Vector2(-1, -1)
 	if tapped:
 		accept_event()
+		if own:
+			FurnitureUse.later(self, "musicbox")  # 選完唱片回來，主角在旁邊跟著跳舞
 		var top: Control = self  # 視窗蓋在最外層的畫面上（主選單），不會被小木屋的框裁掉
 		while top.get_parent() is Control:
 			top = top.get_parent() as Control
@@ -170,11 +175,14 @@ func _camp_input(event: InputEvent) -> void:
 	if not what.begins_with("harvest:") and _hit_pet(mb.position) != "":
 		accept_event()
 		return
-	if what in ["", "house"] and _tap_item(mb.position):  # 小木屋前面的家具優先
+	var on_item := item_at(mb.position)  # 營火旁邊的睡袋、棉花糖架：點到誰就用誰
+	if (what in ["", "house"] or (what == "campfire" and on_item != "campfire" and FurnitureUse.USE.has(on_item))) and _tap_item(mb.position):  # 小木屋前面的家具優先
 		accept_event()
 		return
 	if what == "campfire":
 		_spawn_fx("spark", mb.position, 6)
+		if own:
+			FurnitureUse.later(self, "campfire")  # 點營火會開料理頁；回來時主角坐在火邊烤
 		_play_sfx("tap", 0.7)
 	elif what == "" and _has("tent") and Rect2(Vector2(size.x * 0.43, size.y * 0.44), Vector2(size.x * 0.26, size.y * 0.28)).has_point(mb.position - _off("tent") * size):
 		_spawn_fx("spark", mb.position, 4)
@@ -203,6 +211,9 @@ func item_rect(id: String) -> Rect2:
 		s = [g[0], float(g[1]) + (gs.y * 0.5 * px / size.y if g.size() > 2 else 0.0), gs.x, gs.y]
 	if s.is_empty():
 		return Rect2()
+	if id == "sleeping_bag" and not guests.has(id):  # 跟著帳篷擺（往下固定幾格），用比例換算在高螢幕會偏
+		var gh := ceilf(size.y / px)
+		s = [s[0], (floorf(gh * 0.52) + floorf(gh * 0.19) + 7.0) * px / size.y, s[2], s[3]]
 	var sz := Vector2(s[2], s[3]) * px
 	return Rect2(Vector2(size.x * float(s[0]) - sz.x * 0.5, size.y * float(s[1]) - sz.y) + _off(id) * size, sz)
 
@@ -233,6 +244,19 @@ func item_at(pos: Vector2) -> String:
 	return best
 
 
+## 給 furniture_use.gd 用：現在時刻、一格多大、主角現在站在哪
+func now() -> float:
+	return _t
+
+
+func px_unit() -> int:
+	return _px_unit()
+
+
+func person_pos() -> Vector2:
+	return _person_at
+
+
 func _tap_item(pos: Vector2) -> bool:
 	if not tap_items or not PixelPerson.enabled:
 		return false
@@ -240,6 +264,7 @@ func _tap_item(pos: Vector2) -> bool:
 	if id == "" or not React.REACT.has(id):
 		return false
 	react(id)
+	_use.start(self, id)
 	if id in wonders:
 		wonders.erase(id)
 		wonder_tapped.emit(id)
@@ -306,6 +331,8 @@ func _draw_item_fx() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if PixelPerson.enabled and solo == "" and not people.is_empty() and _person_at != Vector2.ZERO:
+		_use.step(self, delta)
 	for id: String in _react.keys():
 		if _t - float(_react[id]) > React.DUR:
 			_react.erase(id)
@@ -3968,18 +3995,19 @@ func _draw_scene(a: String) -> void:
 func _draw_people(y0: float, y1: float, s: float) -> void:
 	if people.is_empty():
 		return
+	var t := _t - _use.held  # 主角用家具時，平常走路的時鐘停住
 	var Critters = load("res://scripts/ui/critters.gd")
 	var w := size.x
 	var sz := s * person_scale
-	var dancing := music_on and _in_window(_t + 3.0, DANCE_EVERY, DANCE_FROM, DANCE_LEN)
+	var dancing := music_on and _in_window(t + 3.0, DANCE_EVERY, DANCE_FROM, DANCE_LEN)
 	var wr := walk_range(walk_from, walk_to, y0, y1)
 	var span := maxf(10.0, w * (wr.y - wr.x))
 	var drawn := []
 	for i in people.size():
 		# 2026-11-23 改：走路速度固定、腳步跟著走過的距離、跳舞和停下來時原地不動（原本會邊跳邊滑）
-		var pause_u := _t + i * 3.0
+		var pause_u := t + i * 3.0
 		var pausing := _in_window(pause_u, PAUSE_EVERY, PAUSE_FROM, PAUSE_LEN)
-		var moved_t := _t - (_window_total(_t + 3.0, DANCE_EVERY, DANCE_FROM, DANCE_LEN) if music_on else 0.0) - _window_total(pause_u, PAUSE_EVERY, PAUSE_FROM, PAUSE_LEN)
+		var moved_t := t - (_window_total(t + 3.0, DANCE_EVERY, DANCE_FROM, DANCE_LEN) if music_on else 0.0) - _window_total(pause_u, PAUSE_EVERY, PAUSE_FROM, PAUSE_LEN)
 		var speed := sz * (1.6 + 0.25 * float(i % 3))  # 每秒走幾個頭寬
 		var d := moved_t * speed + i * 137.0
 		var m := fmod(d, span * 2.0)
@@ -3992,8 +4020,13 @@ func _draw_people(y0: float, y1: float, s: float) -> void:
 	drawn.sort_custom(func(a, b): return a[0] < b[0])  # 後面的人先畫
 	for e in drawn:
 		var i: int = e[4]
-		var pausing := _in_window(_t + i * 3.0, PAUSE_EVERY, PAUSE_FROM, PAUSE_LEN)
-		Critters.person(self, Vector2(e[1], e[0]), sz, _t + i * 0.37, e[2], not pausing and not dancing, dancing, people[i], e[3])
+		var pausing := _in_window(t + i * 3.0, PAUSE_EVERY, PAUSE_FROM, PAUSE_LEN)
+		if i == 0:
+			_person_at = Vector2(e[1], e[0])
+			if _use.busy():
+				_use.draw(self, Critters, sz, people[0])
+				continue
+		Critters.person(self, Vector2(e[1], e[0]), sz, t + i * 0.37, e[2], not pausing and not dancing, dancing, people[i], e[3])
 
 
 ## 每 every 秒中，從 from 秒開始的 len 秒算「在窗內」

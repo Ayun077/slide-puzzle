@@ -296,6 +296,20 @@ const LEGS := {
 		"...KOOOOOKKKKKKKK...",
 		"...KKKKKK...........",
 	]],
+	# 坐著（2026-12-29）：兩腳往前伸、鞋底朝著畫面，蓋在身體前面
+	"boy_sit": [25, [
+		"..KBBBBBBKKBBBBBbK..",
+		"..KBBBBBBKKBBBBBbK..",
+		"..KOOOOOOKKOOOOOOK..",
+		"..KOooooOKKOooooOK..",
+		"..KKKKKKK..KKKKKKK..",
+	]],
+	"girl_sit": [26, [
+		"...KIIIIKKKKIIIiK...",
+		"...KOOOOK..KOOOOK...",
+		"...KOooOK..KOooOK...",
+		"...KKKKKK..KKKKKK...",
+	]],
 	"girl": [27, [
 		".....KIIK..KIiK.....",
 		"....KOOOK..KOOOK....",
@@ -572,13 +586,14 @@ const RAISE := [[12, ".KK."], [13, "KhhK"], [14, "KhhK"], [15, ".KsdK"], [16, ".
 ## 嘴巴顏色（2026-12-04 開發者：紅色小嘴「太紅了」→ 柔和的咖啡紅）
 static var mouth_color := "#b0655a"
 static var force_px := 0.0
+const LIE_ACC := ["freckles", "mustache", "star", "bandage", "blush", "beard"]  # 睡覺時留著的臉飾（眼鏡、口罩拿掉）
 static var _cache := {}
 
 
 ## 疊出整張格子，轉成「同色連續一段」的清單：[x, y, 長度, 代號]
 ## frame：0 站著、1 抬左腳、2 抬右腳；side：走路時眼睛嘴巴偏向前進方向；arms：1 舉左手、2 舉右手、3 兩手；hand：配件
-static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: int, side: bool = false, arms: int = 0, hand: String = "") -> Array:
-	var key := "%s|%s|%s|%s|%d|%s|%d|%s" % [girl, outfit, head, acc, frame, side, arms, hand]
+static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: int, side: bool = false, arms: int = 0, hand: String = "", pose: String = "") -> Array:
+	var key := "%s|%s|%s|%s|%d|%s|%d|%s|%s" % [girl, outfit, head, acc, frame, side, arms, hand, pose]
 	if _cache.has(key):
 		return _cache[key]
 	var buf := PackedByteArray()
@@ -590,6 +605,11 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 	var girl_legs := girl and torso_key == "girl"
 	_layer(buf, LEGS[("girl" if girl_legs else "boy") + ["", "_liftL", "_liftR"][clampi(frame, 0, 2)]])
 	_layer(buf, TORSO[torso_key])
+	if pose == "sit":
+		for r in range(26, 30):  # 先擦掉站著的腳（長袍、浴衣的下半截也一起收起來）
+			for x in W:
+				_put(buf, x, r, 46)
+		_layer(buf, LEGS["girl_sit" if girl_legs else "boy_sit"])
 	var fc: Array = FACE_GIRL if girl else FACE_BOY
 	_layer(buf, _side_face(fc) if side else fc)
 	var bare := head in BARE_HEADS
@@ -604,6 +624,11 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 	var hk := head if HEAD.has(head) else ("" if bare else "bucket")
 	if hk != "":
 		_layer(buf, HEAD[hk])
+	if pose == "lie":  # 閉眼：上面兩列眼睛擦掉，留最下面一條線
+		for r in [13, 14]:
+			for x in range(3, 17):
+				if _at(buf, x, r) in [69, 119]:  # E、w
+					_put(buf, x, r, 83)
 	if ACC.has(acc):
 		_layer(buf, ACC[acc], 1 if side else 0)
 	if hand == "redscarf":
@@ -840,7 +865,7 @@ static func tone(c: Color, step: int) -> Color:
 
 ## c = 腳底中心、px = 一顆像素多大；col 是已經決定好的顏色（skin、hair、hat、shirt、pants、legs、scarf）
 ## frame：0 站著、1 抬左腳、2 抬右腳；side：側臉；arms：舉手（1 左、2 右、3 兩手）；hand：配件（lightstick、redscarf）
-static func draw(ci: CanvasItem, c: Vector2, px: float, face: float, frame: int, bob: int, girl: bool, outfit: String, head: String, acc: String, col: Dictionary, shadow: bool = true, side: bool = false, arms: int = 0, hand: String = "") -> void:
+static func draw(ci: CanvasItem, c: Vector2, px: float, face: float, frame: int, bob: int, girl: bool, outfit: String, head: String, acc: String, col: Dictionary, shadow: bool = true, side: bool = false, arms: int = 0, hand: String = "", pose: String = "") -> void:
 	if force_px > 0.0:
 		px = force_px
 	c = (c / px).round() * px  # 對齊像素格子
@@ -859,7 +884,15 @@ static func draw(ci: CanvasItem, c: Vector2, px: float, face: float, frame: int,
 		var gr := Rect2(x0 + gx * px, y0 + (g.position.y - TOP) * px, g.size.x * px, g.size.y * px)
 		ci.draw_rect(gr.grow(px * 2), Color(1.0, 0.45, 0.72, 0.16))
 		ci.draw_rect(gr.grow(px), Color(1.0, 0.5, 0.75, 0.22))
-	for r in _runs(girl, outfit, head, acc, frame, side, arms, hand):
+	if pose == "lie":  # 躺著只畫頭（身體在棉被、睡袋裡）：整張轉九十度、頭頂朝左，c = 頭的中心
+		x0 = roundf(c.x) - 20 * px
+		y0 = roundf(c.y) - GW * px * 0.5
+		for r in _runs(girl, "", "bare", acc if acc in LIE_ACC else "", 0, false, 0, "", pose):
+			if int(r[1]) > 17 - TOP or not pal.has(r[3]):
+				continue
+			ci.draw_rect(Rect2(x0 + int(r[1]) * px, y0 + int(r[0]) * px, px, int(r[2]) * px), pal[r[3]])
+		return
+	for r in _runs(girl, outfit, head, acc, frame, side, arms, hand, pose):
 		var rx: int = r[0]
 		var ry: int = r[1]
 		var n: int = r[2]

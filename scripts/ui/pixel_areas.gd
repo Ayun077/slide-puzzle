@@ -599,18 +599,13 @@ func _boathouse() -> void:
 	var lamp := Vector2i(-1, -1)
 	if _has("boatlamp"):
 		var lx := int(w * 0.52)
-		var lt := wy - 3 - int(h * 0.2)
 		# 木燈柱（2026-12-22 加粗、有木色和底座，原本只是一條黑線）
-		_box(lx - 1, lt, 4, wy - 3 - lt, WOOD_L)
-		_box(lx - 3, wy - 6, 8, 3, WOOD_D)
-		_box(lx - 1, lt - 1, 8, 3, WOOD)
-		lamp = Vector2i(lx + 5, lt + 6)
+		PS.put(img, "boat_post", lx + 3, wy - 3, false, INK)
+		lamp = Vector2i(lx + 9, wy - 3 - PS.size_of("boat_post").y + 12)
 	_night_pass()
 	if lamp.x >= 0:
 		_glow(lamp.x, lamp.y, maxi(6, int(h * 0.12)), Color("#ffd27a"), 0.55 if bool(o.get("night", false)) else 0.35)
-		_box(lamp.x - 2, lamp.y - 3, 5, 6, Color("#ffe08a"))
-		_pp(lamp.x, lamp.y - 1, Color("#fff6c8"))
-		_rect(lamp.x - 1, lamp.y - 4, 3, 1, INK)
+		PS.put(img, "boat_lantern", lamp.x, lamp.y + 5, false, INK)
 	if _has("rowboat"):
 		anchors["rowboat"] = Vector2i(int(w * 0.25), wy + int(h * 0.2))
 		if o.get("mask", false):

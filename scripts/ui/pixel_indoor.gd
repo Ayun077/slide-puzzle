@@ -59,13 +59,14 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		_bed(Rect2i(int(w * 0.68), fy - int(h * 0.04), int(w * 0.3), int(h * 0.2)))
 	if _has("rug"):
 		_rug(int(w * 0.5), fy + int(h * 0.21), int(w * (0.12 if mask else 0.24)), maxi(3, int(h * 0.09)))
-	var table_top := fy + int(h * 0.03)
+	var table_foot := fy + int(h * 0.19)
+	var table_top := table_foot - 16
 	if _has("chair"):
 		PS.put(img, "chair", int(w * 0.155), fy + int(h * 0.19), false, INK, {"C": o.get("cushion", Color("#e89ab8")), "c": (o.get("cushion", Color("#e89ab8")) as Color).darkened(0.2)})
 	if _has("table"):
-		_table(Rect2i(int(w * 0.21), table_top, int(w * 0.19), int(h * 0.16)))
+		_table(int(w * 0.305), table_foot)
 	if _has("lamp"):
-		_lamp(int(w * 0.255), table_top, maxi(9, int(h * 0.15)))
+		_lamp(int(w * 0.255), table_top)
 	if _has("cat"):
 		_shade_ellipse(int(w * 0.5) + 1, fy + int(h * 0.2) + 4, 9, 1, 0.18)
 		PS.put(img, "cat_sleep", int(w * 0.5), fy + int(h * 0.2) + 4, false, INK)
@@ -687,45 +688,18 @@ func _rug(cx: int, cy: int, rx: int, ry: int) -> void:
 		_pp(cx + int(cos(a) * rx * rr), cy + int(sin(a) * ry * rr), Color("#fffaf0"))
 
 
-func _table(r: Rect2i) -> void:
-	_shade_ellipse(r.position.x + (r.size.x >> 1), r.end.y, int(r.size.x * 0.55), 1, 0.2)
-	# 桌腳（左亮右暗）→ 橫板 → 有厚度和木紋的桌面（2026-12-22 重畫，原本只剩一條深色線）
-	for lx: int in [r.position.x + 1, r.end.x - 6]:
-		_box(lx, r.position.y + 5, 5, r.size.y - 5, WOOD)
-		_rect(lx + 1, r.position.y + 6, 1, r.size.y - 7, WOOD_L)
-	_box(r.position.x + 5, r.position.y + 5, r.size.x - 10, 4, WOOD_D)
-	_box(r.position.x - 2, r.position.y, r.size.x + 4, 6, WOOD)
-	_rect(r.position.x - 1, r.position.y + 1, r.size.x + 2, 2, WOOD_L.lightened(0.12))
-	for x in range(r.position.x + 1, r.end.x - 1):
-		if (x * 5) % 13 < 4:
-			_pp(x, r.position.y + 2, WOOD_L.darkened(0.08))
-	var mx := r.position.x + int(r.size.x * 0.72)
-	PS.put(img, "mug", mx, r.position.y, false, INK)
-	anchors["steam"] = Vector2i(mx - 1, r.position.y - 6)
+## 桌腳站在 (cx, foot)；桌上的東西放在 foot - 16（桌面中間）
+func _table(cx: int, foot: int) -> void:
+	_shade_ellipse(cx, foot, 18, 1, 0.2)
+	PS.put(img, "small_table", cx, foot, false, INK)
+	PS.put(img, "mug", cx + 8, foot - 16, false, INK)
+	anchors["steam"] = Vector2i(cx + 7, foot - 22)
 
 
-func _lamp(bx: int, by: int, hgt: int) -> void:
-	_glow(bx, by - int(hgt * 0.75), int(hgt * 1.1), Color("#ffe28a"), 0.3)
-	for y in range(by - int(hgt * 0.6), by - 2):
-		_pp(bx - 1, y, INK)
-		_pp(bx, y, Color("#e0b04a"))
-		_pp(bx + 1, y, INK)
-	_box(bx - 3, by - 3, 7, 3, Color("#e0b04a"))
-	var top := by - hgt
-	var bot := by - int(hgt * 0.58)
-	for y in range(top, bot + 1):
-		var f := float(y - top) / float(maxi(1, bot - top))
-		var hw := int(lerpf(hgt * 0.18, hgt * 0.34, f))
-		for x in range(bx - hw, bx + hw + 1):
-			var c := Color("#f5c84c")
-			if x == bx - hw or x == bx + hw or y == top or y == bot:
-				c = INK
-			elif y == top + int((bot - top) * 0.45):
-				c = Color("#e8735a")
-			elif x < bx - hw + 2:
-				c = Color("#fde08a")
-			_pp(x, y, c)
-	anchors["lamp"] = Vector2i(bx, top + ((bot - top) >> 1))
+func _lamp(bx: int, by: int) -> void:
+	_glow(bx, by - 11, 16, Color("#ffe28a"), 0.3)
+	PS.put(img, "table_lamp", bx, by, false, INK)
+	anchors["lamp"] = Vector2i(bx, by - 11)
 
 
 # ================= 主題小物 =================
