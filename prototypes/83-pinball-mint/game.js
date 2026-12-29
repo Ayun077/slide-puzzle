@@ -21372,7 +21372,7 @@
             const gain = Math.round((12 + p.charge) * starMul);
             (soloExtras() ? run.pegs.filter(q => q.type === 'lantern') : [p]).forEach(q => { q.charge = Math.min(brB(q) ? 150 : 90, (q.charge || 0) + 6); }); // 提燈流：一盞撞到，全部一起變亮
             addRunCash(gain);
-            if (soloExtras()) b.val = Math.min(9999, b.val + Math.round(gain * LAMP_VAL));
+            if (soloExtras()) b.val = Math.min(9999, b.val + Math.round(Math.min(gain * LAMP_VAL, b.val * LAMP_CAP)));
             addPopup(p.x, p.y, `${L('點燈+$', '点灯+$', 'LANTERN+$')}${gain}`, '#c8342b');
             sfxBrassPin(b.combos + 1);
           } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
@@ -21638,7 +21638,7 @@
   const drumShow = () => (run && (run.vs || run.week) ? DRUM_OLD : DRUM_SOLO)[0]; // 說明文字用的★1 倍率
   const drumMul = p => (soloExtras() ? DRUM_SOLO : DRUM_OLD)[p.level === 3 ? (brA(p) ? 3 : 2) : p.level === 2 ? 1 : 0];
   // 提燈：撞到時珠子也變值錢，加的是這一下給的錢的幾成（只給現金吃不到袋口倍率，後段等於沒有）
-  const LAMP_VAL = 0.4;
+  const LAMP_VAL = 0.4, LAMP_CAP = 0.3; // 一次最多加珠子幣值的三成：前期珠子才十幾元，一下加四十太多
   // 盤面上同款有幾個（單機；對戰、名台一律當 1 個）。神籤多一支，大吉機率多 OMI_STEP，而且沒有凶
   const OMI_STEP = 0.08;
   const sameParts = k => (soloExtras() ? Math.max(1, run.pegs.filter(q => q.type === k).length) : 1);
@@ -23220,11 +23220,11 @@
   const TRAIN_STAGE = 12, TRAIN_SECS = 60, TRAIN_GAP = 0.72, TRAIN_BALLS = 30;
   // 每天換一組零件，七組照星期輪（從星期日起）；每組的帳單各自量過，改零件就要重量
   const TRAIN_DAYS = [
-    { bill: 65000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
-    { bill: 82000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
+    { bill: 55000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
+    { bill: 54000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
     { bill: 130000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
     { bill: 55000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
-    { bill: 50000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
+    { bill: 40000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
     { bill: 68000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
     { bill: 90000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
   ];

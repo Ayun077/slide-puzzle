@@ -55,14 +55,14 @@ ok(wk[1] === 0 && wk[0] < 250, `名台：照舊只領原額（$${wk[0]}）`);
   for (const id in a.SECTS) for (const t of [0.2, 0.5, 1.1, 1.6, 2]) a.drawSectDemo(any, id, a.SECTS[id].core[0], t);
 }
 // 新三派：提燈一起亮、兩支神籤沒有凶、銅鑼越多全場加越多；名台照舊
-function hit(type, n, mode = 'campaign', before = () => {}) {
+function hit(type, n, mode = 'campaign', before = () => {}, val = 100) {
   const r = go(10, mode), e = r.pegs.filter(p => p.type === 'empty').slice(0, n);
   e.forEach(p => { p.type = type; p.level = 1; p.hits = 0; p.charge = 0; });
   before(e);
   r.dropsLeft = 5; r.balls = []; a.launchFromPlunger(0.6);
   const b = r.balls[0], p = e[0];
   r.balls.length = 1;
-  Object.assign(b, { inPlay: true, x: p.x, y: p.y - p.r - b.r + 2, vx: 0, vy: 60, val: 100 });
+  Object.assign(b, { inPlay: true, x: p.x, y: p.y - p.r - b.r + 2, vx: 0, vy: 60, val });
   a.stepPhysics(1 / 120);
   return { e, b, hit: !!(b.pegHits && b.pegHits[p.id]) };
 }
@@ -70,8 +70,8 @@ function hit(type, n, mode = 'campaign', before = () => {}) {
   const l = hit('lantern', 3), lw = hit('lantern', 3, 'weekly');
   ok(l.hit && l.e.every(p => p.charge === 6), '提燈：撞一盞，三盞一起變亮');
   ok(lw.hit && lw.e.filter(p => p.charge > 0).length === 1, '名台：只亮撞到的那盞');
-  const hot = hit('lantern', 1, 'campaign', e => { e[0].charge = 90; });
-  ok(l.b.val === 105 && hot.b.val === 141 && lw.b.val === 100, `提燈：珠子也變值錢，越亮加越多，名台不加（${l.b.val}、${hot.b.val}、${lw.b.val}）`);
+  const hot = hit('lantern', 1, 'campaign', e => { e[0].charge = 90; }), low = hit('lantern', 1, 'campaign', e => { e[0].charge = 90; }, 12);
+  ok(l.b.val === 105 && hot.b.val === 130 && low.b.val === 16 && lw.b.val === 100, `提燈：珠子也變值錢，一次最多加三成，名台不加（${l.b.val}、${hot.b.val}、${low.b.val}、${lw.b.val}）`);
   const d3 = hit('mult', 1, 'campaign', e => { e[0].level = 3; }), d3w = hit('mult', 1, 'weekly', e => { e[0].level = 3; });
   ok(d3.b.val === 145 && d3w.b.val === 210, `太鼓 ★3：單機 x1.45、名台照舊 x2.1（${d3.b.val}、${d3w.b.val}）`);
   const one = hit('gong', 1, 'campaign', e => { e[0].hits = 3; }), three = hit('gong', 3, 'campaign', e => { e[0].hits = 3; }), gw = hit('gong', 3, 'weekly', e => { e[0].hits = 3; });
