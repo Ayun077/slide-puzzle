@@ -46,7 +46,7 @@ ok(wk[1] === 0 && wk[0] < 250, `名台：照舊只領原額（$${wk[0]}）`);
   const r = go(10), e = r.pegs.filter(p => p.type === 'empty');
   e[0].type = 'saisen';
   ok(a.sectOn().length === 0, '只有一個箱子：還不掛');
-  ok(/80/.test(a.draftFace({ kind: 'part', key: 'saisen', sect: 'saisen' })[0]), '補給卡大字寫裝到 2 箱每下 $80');
+  ok(/100%/.test(a.draftFace({ kind: 'part', key: 'saisen', sect: 'saisen' })[0]), '補給卡大字寫裝到 2 箱每下存幣值 100%');
   e[1].type = 'saisen';
   ok(a.sectOn().join() === 'saisen' && a.sectPegs('saisen') === 2, '第 2 個箱子裝上：掛出 ×2');
   e[0].type = 'mult'; e[1].type = 'mult';
