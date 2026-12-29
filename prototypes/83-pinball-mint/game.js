@@ -20869,7 +20869,7 @@
       return { id, page: 0, lines: L(...talk[k]).split('|'), tip: null };
     }
     const fresh = tips.length > 1 ? tips.filter(t => t.id !== st.tip) : tips, tip = fresh[Math.floor(Math.random() * fresh.length)] || null;
-    const g = { id, page: 0, lines: (sell ? [] : [greetHi(id, n, away, new Date(now).getHours())]).concat(tip ? tip.say : []), tip };
+    const g = { id, page: 0, lines: (sell && !away && new Date(now).getHours() >= 5 ? [] : [greetHi(id, n, away, new Date(now).getHours())]).concat(tip ? tip.say : []), tip };
     save.greet = { ...st, t: now, n: n + 1, who: id, tip: tip ? tip.id : '' };
     persist();
     return g;
