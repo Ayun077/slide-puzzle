@@ -1,6 +1,6 @@
 extends RefCounted
 ## 森林探險的畫面（2026-12-16 改版：山路地圖）：整頁是往上爬的地圖，先點地點看內容、再按「前進」。
-## 上面木牌是生命、果子、層數；下面面板在出發前選料理、路上看選中的地點；挑遺物、小販、事件從下面滑出來。
+## 上面木牌是生命、果子、層數；下面面板在出發前選料理、路上看選中的地點；事件從下面滑出來，挑遺物和小販是滿版場景（relic_scene.gd）。
 ## 由 adventure_pages.gd 建立。規則都在 core/expedition.gd。
 
 const Ui = preload("res://scripts/ui/ui.gd")
@@ -534,7 +534,7 @@ func _pick_node(node: Dictionary) -> void:
 			_shop_drawer(res["offer"])
 
 
-# ================= 從下面滑出來的面板：寶箱、小販、事件 =================
+# ================= 寶箱、小販、事件 =================
 
 func _close() -> void:
 	if is_instance_valid(_dlg):
@@ -567,7 +567,7 @@ func _drawer(kind: String, title: String, body: String = "", fade := true) -> VB
 	badge.add_theme_stylebox_override("panel", bs)
 	badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_child(ItemIcon.make("dish_feast", 96) if kind == "feast" else PageDeco.node_icon(kind, 96))
+	badge.add_child(PageDeco.node_icon(kind, 96))
 	root.add_child(badge)
 	var place := func() -> void: badge.position = Vector2((root.size.x - badge.size.x) * 0.5, p.position.y - 68.0)
 	p.item_rect_changed.connect(place)
@@ -588,125 +588,28 @@ func _drawer(kind: String, title: String, body: String = "", fade := true) -> VB
 	return v
 
 
-## 一排遺物卡：先點選、再按下面的確定鍵（誤觸不會直接拿走）。price > 0 時標果子價格。no = [文字, 動作]，空的就沒有
-func _relic_picker(v: VBoxContainer, offer: Array, price: int, ok_text: String, on_ok: Callable, no: Array) -> void:
-	var sel := [""]
-	var cards := {}
-	var ok := Ui.button(ok_text, Vector2(0, 100), Ui.ACCENT)
-	if not offer.is_empty():
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		v.add_child(row)
-		for id in offer:
-			var b := _relic_card(String(id), price)
-			cards[String(id)] = b
-			b.pressed.connect(func() -> void:
-				Sfx.play("slot")
-				sel[0] = String(id)
-				ok.disabled = false
-				for c in cards:
-					PixelUi.key(cards[c], _card_face(c, c == sel[0])))
-			row.add_child(b)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
-	v.add_child(h)
-	if not no.is_empty():
-		var nb := Ui.button(String(no[0]), Vector2(200, 100))
-		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL if offer.is_empty() else Control.SIZE_FILL
-		nb.add_theme_font_size_override("font_size", 30)
-		Ui.fit_button(nb, 16, true)
-		nb.pressed.connect(no[1])
-		h.add_child(nb)
-	if offer.is_empty():
-		ok.free()
-		return
-	ok.add_theme_font_size_override("font_size", 34)
-	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Ui.fit_button(ok, 18)
-	ok.disabled = true
-	ok.pressed.connect(func() -> void: on_ok.call(String(sel[0])))
-	h.add_child(ok)
-
-
-func _card_face(id: String, picked: bool) -> Color:
-	return PICK if picked else (CURSE if Exp.is_curse(id) else CARD)
-
-
-func _relic_card(id: String, price: int) -> Button:
-	var r: Dictionary = Exp.RELICS[id]
-	var b := Button.new()
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	PixelUi.key(b, _card_face(id, false))
-	var v := _inner(b, 10, 14, 18)
-	v.add_theme_constant_override("separation", 6)
-	v.add_child(RelicArt.view(id, 112))
-	var n := Ui.label(tr(String(r["name"])), 26, PixelUi.INK)
-	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Ui.fit_clip(n, 16)
-	v.add_child(n)
-	if Exp.is_curse(id):
-		var cl := Ui.label(tr("【詛咒】").strip_edges(), 20, Color("#7a3fa0"))
-		cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Ui.fit_clip(cl, 14)
-		v.add_child(cl)
-	var d := Ui.label(tr(String(r["desc"])), 20, SUB)
-	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	d.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(d)
-	if price > 0:
-		v.add_child(_price(price))
-	# 說明換行後比較高（外文、詛咒的兩句話）：卡片跟著長高，同一排一樣高
-	var grow := func() -> void: b.custom_minimum_size.y = maxf(300.0, v.get_combined_minimum_size().y + 36.0)
-	v.minimum_size_changed.connect(grow)
-	grow.call()
-	return b
-
-
-func _price(n: int) -> Control:
-	var h := HBoxContainer.new()
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", 4)
-	h.add_child(_berry(56))
-	var l := Ui.label(str(n), 24, PixelUi.INK)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(l)
-	return h
+## 挑遺物的滿版場景（relic_scene.gd）
+func _relic_scene(kind: String, stock: Array, title: String, ok_text: String, on_ok: Callable, no: Array, fade := true) -> void:
+	_close()
+	_dlg = load("res://scripts/ui/relic_scene.gd").new(m).show_relics(kind, _run(), stock, title, ok_text, on_ok, no, fade)
 
 
 func _chest_drawer(offer: Array) -> void:
-	_relic_picker(_drawer("chest", tr("挑一個遺物")), offer, 0, tr("就這個"), _take, [tr("不拿"), _leave])
+	_relic_scene("chest", offer.map(func(id) -> Array: return [id, 0]), tr("挑一個遺物"), tr("就這個"), _take, [tr("不拿"), _leave])
 
 
+## 愛心和遺物擺在同一個櫃檯上；買走的位置空著
 func _shop_drawer(offer: Array, fade := true) -> void:
 	var run := _run()
-	var v := _drawer("shop", tr("小販"), "", fade)
-	v.add_child(_price(int(run["berries"])))
-	if int(run["lives"]) < Exp.MAX_LIVES:
-		var life := Ui.button("", Vector2(0, 88), Color("#fbd9d5"))
-		var lv := _inner(life, 10, 6, 14)
-		lv.alignment = BoxContainer.ALIGNMENT_CENTER
-		var h := HBoxContainer.new()
-		h.alignment = BoxContainer.ALIGNMENT_CENTER
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.add_theme_constant_override("separation", 12)
-		h.add_child(PageDeco._icon("heart", 48.0))
-		h.add_child(Ui.label(tr("生命 +1"), 26, PixelUi.INK))
-		h.add_child(_price(Exp.SHOP_LIFE))
-		for c in h.get_children():
-			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lv.add_child(h)
-		life.pressed.connect(_shop.bind("life", offer))
-		v.add_child(life)
-	var left := offer.filter(func(id) -> bool: return not id in run["relics"])  # 已經買下的不再列出
-	_relic_picker(v, left, Exp.SHOP_RELIC, tr("買下"), _shop.bind(offer), [tr("離開"), _leave])
+	var stock := [["life" if int(run["lives"]) < Exp.MAX_LIVES else "", Exp.SHOP_LIFE]]
+	for id in offer:
+		stock.append(["" if id in run["relics"] else id, Exp.SHOP_RELIC])
+	_relic_scene("shop", stock, tr("小販"), tr("買下"), _shop.bind(offer), [tr("離開"), _leave], fade)
 
 
 ## 吃了森林大餐：出發先挑一個遺物（一定要挑，挑完才上路）
 func _start_relic_dialog(offer: Array) -> void:
-	_relic_picker(_drawer("feast", tr("挑一個遺物")), offer, 0, tr("就這個"), func(id: String) -> void:
+	_relic_scene("feast", offer.map(func(id) -> Array: return [id, 0]), tr("挑一個遺物"), tr("就這個"), func(id: String) -> void:
 		if not Exp.take_start_relic(SaveData.store, id):
 			return
 		SaveData.save_data()
