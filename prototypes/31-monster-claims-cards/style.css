@@ -873,7 +873,6 @@ html[lang="en"] .form-head, html[lang="ko"] .form-head { letter-spacing: .3px; }
 
 .paper-modal { overflow: hidden; place-items: start center; padding: 10px; }
 #introModal { z-index: 60; }
-#relicModal { z-index: 55; }
 .paper-wrap { width: 100%; max-width: 560px; display: grid; gap: 10px; transform-origin: top center; }
 .newspaper {
   position: relative; color: var(--ink); padding: 14px 16px 16px; border: 1.5px solid var(--ink); border-radius: 2px;
@@ -940,23 +939,6 @@ html[lang="en"] .form-head, html[lang="ko"] .form-head { letter-spacing: .3px; }
 .clause-btn.on { background: var(--ink); color: #f2ead7; }
 .clause-btn.on span { color: #d8ccb0; }
 
-/* 辦公桌小物配給單 */
-.relic-title { font-size: 26px; letter-spacing: 4px; }
-.relic-summary { margin: 6px 0; padding: 6px 9px; border: 1px solid var(--ink); background: rgba(255,255,255,.45); font-size: 12.5px; line-height: 1.5; }
-.relic-summary:empty { display: none; }
-.relic-prompt { font-size: 13.5px; font-weight: 900; margin: 6px 0 8px; }
-.relic-choices { display: grid; gap: 8px; }
-.relic-opt {
-  display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: center; text-align: left;
-  padding: 9px 10px; font-family: inherit; cursor: pointer; color: var(--ink);
-  background: #fbf5e8; border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 rgba(36,28,21,.35);
-}
-.relic-opt:hover { background: #fff9ec; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(36,28,21,.45); }
-.relic-opt:active { transform: translate(1px, 1px); }
-.relic-opt .ro-ico { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--ink); background: #efe4cb; }
-.relic-opt .ro-ico svg { width: 28px; height: 28px; }
-.relic-opt b { display: block; font-size: 14.5px; margin-bottom: 2px; }
-.relic-opt span { font-size: 12px; color: #4a3d30; line-height: 1.4; display: block; }
 
 /* 剪報簿 */
 .scrapbook { padding: 10px 12px 12px; border: 1.5px solid var(--ink); border-radius: 3px; color: var(--ink); background: linear-gradient(#4c3626, #38261a); box-shadow: 0 14px 40px rgba(0,0,0,.55); }
@@ -1055,10 +1037,6 @@ html[lang="en"] .form-head, html[lang="ko"] .form-head { letter-spacing: .3px; }
   text-align: center;
 }
 .endless-desc { font-size: 11px; line-height: 1.45; color: #5a4b3c; margin: -2px 0 4px; text-align: center; }
-.pro-body { font-size: 13px; line-height: 1.6; text-align: left; padding: 4px 0 6px; }
-.pro-body ul { list-style: none; display: grid; gap: 5px; margin: 8px 0; padding: 8px 10px; background: rgba(255,255,255,.5); border: 1px solid var(--ink); }
-.pro-body li { font-weight: 700; }
-.pro-body .ad-sim { text-align: center; padding: 14px 8px; border: 2px dashed var(--bad); background: #fff7e0; font-weight: 900; color: var(--bad); }
 .cal-endless {
   padding: 2px 6px; font-size: 11px; font-weight: 900; color: #fff6dc;
   background: #8a5612; border: 1px solid var(--ink); letter-spacing: 1px;
@@ -1067,16 +1045,7 @@ html[lang="en"] .form-head, html[lang="ko"] .form-head { letter-spacing: .3px; }
 .poster-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 .poster-foot { margin-top: 10px; padding-top: 8px; }
 html[lang=en] .poster-title, html[lang=ko] .poster-title { font-size: 28px; letter-spacing: 1px; }
-.set-modal { place-items: center; }
-.set-modal .paper-wrap { width: 340px; max-width: 100%; }
-.set-paper { width: 100%; animation: none; transform: rotate(-.8deg); }
 .set-title { font-size: 25px; text-align: center; border-bottom: 3px double var(--ink); padding-bottom: 5px; margin-bottom: 8px; }
-.set-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #8a7a66; font-size: 14.5px; }
-.set-tog { min-width: 60px; font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 4px 10px; cursor: pointer; background: var(--ink); color: #f2ead7; border: 1.5px solid var(--ink); }
-.set-tog.off { background: transparent; color: #7a6a58; border-color: #7a6a58; }
-.set-row input[type=range] { width: 145px; accent-color: var(--bad); }
-.set-actions { display: grid; gap: 7px; margin-top: 12px; }
-.set-actions .btn { text-align: center; }
 
 /* 英文、日文、韓文版面微調 */
 html[lang=ja] { --font: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif; }
@@ -1210,11 +1179,8 @@ html[lang=en] .board-mast h1 span, html[lang=ko] .board-mast h1 span { font-size
 /* 齒輪外觀維持 32px，可點範圍往外補到 44px */
 .gear-btn { position: relative; }
 .gear-btn::after { content: ""; position: absolute; inset: -6px; }
-.set-tog { min-height: 36px; position: relative; }
-.set-tog::after { content: ""; position: absolute; inset: -4px 0; }
-.set-actions .btn { min-height: 44px; }
 :focus-visible { outline: 3px solid #b8892b; outline-offset: 2px; }
-.btn:focus-visible, .set-tog:focus-visible, .gear-btn:focus-visible { outline-color: var(--bad); }
+.btn:focus-visible, .gear-btn:focus-visible { outline-color: var(--bad); }
 
 /* ---------- 人事檔案室（外圍系統） ---------- */
 #officeModal { z-index: 62; }
@@ -1521,8 +1487,6 @@ html[lang=en] .of-tabs button, html[lang=ko] .of-tabs button { font-size: 11px; 
 .sch-sum.sch-audit, .sch.sch-audit { color: #9e2a22; }
 .sch-sum.sch-law, .sch.sch-law { color: #264c73; }
 .sch-sum.sch-care, .sch.sch-care { color: #3f7a4b; }
-.relic-opt .sch { display: inline-block; font-style: normal; font-size: 11px; font-weight: 700; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 9px; }
-.relic-opt .sch-hint { display: block; font-size: 11px; color: #8a5612; font-weight: 700; margin: 2px 0; }
 
 /* 2026-12-11 結算頁：年終獎金領雙倍 */
 .dbl-bonus { display: block; width: 100%; margin: 6px 0; padding: 9px 10px; font-weight: 800; background: linear-gradient(135deg, #f5d35a, #d9a53a); border: 2px solid var(--ink); color: var(--ink); box-shadow: 3px 3px 0 rgba(36,28,21,.45); }

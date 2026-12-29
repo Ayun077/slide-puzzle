@@ -3940,6 +3940,7 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
   box-shadow: inset 0 0 0 2px #c9973b, 0 3px 0 #b59b76 !important;
 }
 .parlor-vista-wrap .parlor-vista-img { height: 100% !important; object-fit: cover !important; }
+.vista-live { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .parlor-vista-bottom { padding: 14px 12px 6px !important; }
 
 /* 雙圓徽章膠囊托盤 */
@@ -5983,8 +5984,8 @@ html[data-skin="day"] .shelf-item strong, html[data-skin="day"] .home-kit > b, h
 html[data-skin="day"] .shelf-item + .shelf-item::before { background: var(--sk-k) !important; } html[data-skin="day"] .home-kit button + button, html[data-skin="day"] .home-kit > b { border-color: var(--sk-k) !important; }
 html[data-skin="day"] .home-ticket { background: var(--sk-gl), linear-gradient(90deg, var(--sk-u) calc(100% - var(--stub, 92px)), var(--sk-r) calc(100% - var(--stub, 92px))) !important; }
 html[data-skin="day"] .ticket-main strong, html[data-skin="day"] .ticket-main small { color: var(--sk-p) !important; } html[data-skin="day"] .ticket-stub { border-left-color: var(--sk-k) !important; } html[data-skin="day"] .ticket-stub b, html[data-skin="day"] .ticket-stub small { color: var(--sk-k) !important; }
-html[data-skin="day"] .parlor-mode-card { background: var(--sk-gl), var(--sk-k) !important; } html[data-skin="day"] .parlor-mode-card.versus { background: var(--sk-gd), var(--sk-r) !important; }
-html[data-skin="day"] .parlor-mode-card b, html[data-skin="day"] .parlor-mode-card small, html[data-skin="day"] .parlor-mode-card .ui-ico { color: var(--sk-p) !important; } html[data-skin="day"] .parlor-mode-card.versus b, html[data-skin="day"] .parlor-mode-card.versus small, html[data-skin="day"] .parlor-mode-card.versus .ui-ico { color: var(--sk-k) !important; }
+html[data-skin="day"] .parlor-mode-card { background: var(--sk-gl), var(--sk-k) !important; } html[data-skin="day"] .parlor-mode-card.versus { background: var(--sk-gl), var(--sk-u) !important; }
+html[data-skin="day"] .parlor-mode-card b, html[data-skin="day"] .parlor-mode-card small, html[data-skin="day"] .parlor-mode-card .ui-ico { color: var(--sk-p) !important; }
 html[data-skin="day"] .b-tab { background: var(--sk-gd), #f3eddd !important; color: var(--sk-k) !important; border: 2px solid var(--sk-k) !important; } html[data-skin="day"] .b-tab.active { background: var(--sk-gl), var(--sk-k) !important; color: var(--sk-p) !important; }
 html[data-skin] .ui-ico { background-color: currentColor !important; }
 /* 白天的牆是深紙色：直接寫在牆上的字改墨色 */
