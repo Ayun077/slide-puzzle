@@ -539,7 +539,7 @@ const WEEK_NEWS = L([
   { id: 'recruit', kicker: '冒險', head: '冒險者公會擴大招生　新血湧入', lede: '冒險者公會降低入會門檻，一週內多了上百名新人。', body: '週一勇者 +2。', mod: { mondayT: 2 }, pics: ['guild:proud', 'hero:shock', 'union:nervous'], bg: 'village', cap: '公會招生攤位前大排長龍。' },
   { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', lede: '新成立的保護會表示，將逐件檢查保險公司的駁回紀錄。', body: '讓保戶減少的選項會流失更多。', mod: { denyExtra: 1 }, pics: ['mimicUnion:angry', 'imp:smug'], bg: 'castle', cap: '寶箱怪工會出席成立大會。' },
   { id: 'clean', kicker: '地方', head: '地城大掃除週　勇者找不到入口', lede: '地城管理處封閉所有入口大掃除，勇者們在外面繞了一整週。', body: '沒有突襲，但每天營運成本 +1。', mod: { noRaids: true, upkeepExtra: 1 }, pics: ['slime:nervous', 'mimic:sad'], props: ['mop'], bg: 'dungeon', cap: '史萊姆一家負責拖地。' },
-  { id: 'mood', kicker: '城內', head: '魔王親自巡視窗口　本週指令加碼', lede: '魔王本週將親自巡視各窗口。達成指令者另有重賞，未達成者後果自負。', body: '指令達成現金 +4，沒達成 −2。', mod: { directiveBonus: 2 }, pics: ['king:stern'], bg: 'castle', cap: '魔王在王座廳接見本報記者。' },
+  { id: 'mood', kicker: '城內', head: '魔王親自巡視窗口　本週指令加碼', lede: '魔王本週將親自巡視各窗口，達成指令的人另有重賞。', body: '達成本週指令，週五多拿一點現金。', mod: { directiveBonus: 2 }, pics: ['king:stern'], bg: 'castle', cap: '魔王在王座廳接見本報記者。' },
   { id: 'cold', kicker: '天氣', head: '寒流來襲　勇者窩在被窩裡', lede: '寒流籠罩新手村，勇者們整週不肯出門，魔物們的生意也跟著變冷。', body: '週一勇者 −2，但每天保費 −1。', mod: { mondayT: -2, incomeBonus: -1 }, pics: ['hero:sad'], props: ['blanket'], bg: 'village', snow: true, cap: '勇者阿爾文裹著棉被不出門。' },
   { id: 'lawWeek', kicker: '法務', head: '魔界法規宣導週　條款效力倍增', lede: '魔王城法務部舉辦巡迴講座，魔物們開始認真翻閱保單小字。', body: '本週法務藍章免費額度 +2。', mod: { clauseBonus: 2 }, pics: ['imp:proud', 'accountant:smug'], props: ['papers'], bg: 'office', cap: '法務部在窗口張貼免責條款大字報。' },
   { id: 'sale', kicker: '商業', head: '新手村武器大拍賣　勇者荷包大失血', lede: '鐵匠鋪推出買劍送盾活動，冒險者排隊搶購，沒空進地城。', body: '週一勇者 −1，但本週花現金的選項會花得更多。', mod: { mondayT: -1, payExtra: 1 }, pics: ['merchant:smug', 'hero:happy'], props: ['coins'], bg: 'village', cap: '新手村武器店外大排長龍。' },
@@ -757,7 +757,7 @@ const GOALS = L([
   { id: 'calm', text: '決戰那天，勇者出動量不超過 3', check: s => s.m.t <= 3 },
   { id: 'clauses', instant: true, text: '蓋 1 次藍章', check: s => s.clauseUsedTotal >= 1 },
   { id: 'frauds', instant: true, text: '識破至少 2 件無保單理賠', check: s => s.fraudsCaught >= 2 },
-  { id: 'orders', instant: true, text: '達成至少 2 週的魔王指令', check: s => s.directivesDone >= 2 },
+  { id: 'orders', instant: true, text: '達成魔王指令', check: s => s.directivesDone >= 1 },
   { id: 'quiet', text: '整局的突襲理賠不超過 4 件', check: s => s.raidsSeen <= 4 },
   { id: 'dragon', instant: true, text: '讓惡龍成為魔王城的盟友', need: 'dragon', check: s => !!s.flags.dragonAlly },
   { id: 'heroMom', instant: true, text: '幫勇者的媽媽投保', need: 'heroMom', check: s => !!s.flags.momClient },
@@ -1535,7 +1535,7 @@ function saveActiveRun(phase = 'card', extra = {}) {
       fraudDays: state.fraudDays, fraudsCaught: state.fraudsCaught, fraudsPaid: state.fraudsPaid, fraudsThisWeek: state.fraudsThisWeek,
       raidsSeen: state.raidsSeen, raidsThisWeek: state.raidsThisWeek,
       dirText: state.directive ? state.directive.text : null,
-      usedDirTexts: state.usedDirectives.map(d => d.text), directivesDone: state.directivesDone,
+      directivesDone: state.directivesDone,
       weekStart: state.weekStart,
       learnedThisWeek: state.learnedThisWeek, clauseUsedThisWeek: state.clauseUsedThisWeek,
       clauseUsedTotal: state.clauseUsedTotal,
@@ -1573,8 +1573,7 @@ function resumeActiveRun() {
   const runArcs = raw.runArcIds.map(id => ARCS.find(a => a.id === id)).filter(Boolean);
   const goals = raw.goalIds.map(id => GOALS.find(g => g.id === id)).filter(Boolean);
   const news = ALL_NEWS.find(n => n.id === raw.newsId) || nextNews(String(raw.newsId || '').replace(/^next_/, '')) || WEEK_NEWS[0];
-  const directive = DIRECTIVES.find(d => d.text === raw.dirText) || DIRECTIVES[0];
-  const usedDirectives = (raw.usedDirTexts || []).map(t => DIRECTIVES.find(d => d.text === t)).filter(Boolean);
+  const directive = DIRECTIVES.find(d => d.text === raw.dirText) || null;
   const queue = (raw.queue || []).map(decodeQueueItem).filter(Boolean);
   state = {
     rng, m: { ...raw.m }, memeN: raw.memeN || 0, gate: raw.gate || GATE_START,
@@ -1588,7 +1587,7 @@ function resumeActiveRun() {
     arcs: raw.arcs || {}, raidBag: [], fraudBag: [], rushBag: [],
     fraudDays: raw.fraudDays || [], fraudsCaught: raw.fraudsCaught || 0, fraudsPaid: raw.fraudsPaid || 0, fraudsThisWeek: raw.fraudsThisWeek || 0,
     raidsSeen: raw.raidsSeen || 0, raidsThisWeek: raw.raidsThisWeek || 0,
-    directive, usedDirectives, directivesDone: raw.directivesDone || 0,
+    directive, directivesDone: raw.directivesDone || 0,
     weekStart: raw.weekStart || { ...START },
     learnedThisWeek: raw.learnedThisWeek || 0, clauseUsedThisWeek: raw.clauseUsedThisWeek || 0,
     clauseUsedTotal: raw.clauseUsedTotal || 0,
@@ -1756,7 +1755,7 @@ function initGame(seedOverride = null) {
     saveOffice();
   }
   const ids = new Set(runArcs.map(a => a.id));
-  const availGoals = GOALS.filter(g => !g.need || ids.has(g.need));
+  const availGoals = GOALS.filter(g => (!g.need || ids.has(g.need)) && !(isDailySeed && g.id === 'orders'));  // 特勤沒有魔王指令
   const instGoals = rng.shuffle(availGoals.filter(g => g.instant));
   const endGoals = rng.shuffle(availGoals.filter(g => !g.instant));
   const goals = [...instGoals.slice(0, 2), ...endGoals.slice(0, 1)];
@@ -1777,7 +1776,7 @@ function initGame(seedOverride = null) {
     bonds: {}, links: [], usedLinks: [], helpDay: -1, chatDay: -9,
     raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsPaid: 0, fraudsThisWeek: 0,
     denyTotal: 0, denyStreak: 0, denyByWho: {}, grudgeWho: null,
-    raidsSeen: 0, raidsThisWeek: 0, directive: null, usedDirectives: [], directivesDone: 0,
+    raidsSeen: 0, raidsThisWeek: 0, directive: null, directivesDone: 0,
     weekStart: { ...START }, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
     lastWeekNote: '', formNo: 0,
     weekOffer: null, weekPickedClause: null, holiday: holArcs.length ? hol.id : null,
@@ -2034,12 +2033,8 @@ function startWeek() {
       }
     }
   }
-  const availDir = DIRECTIVES.filter(d => !state.usedDirectives.includes(d));
-  const pool = sortLeastSeen(availDir.length ? availDir : DIRECTIVES, d => d.text, 'dir', state.rng);
-  state.directive = pool[0];
-  state.usedDirectives.push(state.directive);
-  bumpSeen('dir', [state.directive.text]);
-  const availNews = WEEK_NEWS.filter(n => !state.usedNews.includes(n.id));
+  state.directive = null;  // 指令只在第一週：第二週週五就是決戰，獎勵用不到
+  const availNews = WEEK_NEWS.filter(n => !state.usedNews.includes(n.id) && n.id !== 'mood');
   const newsPool = sortLeastSeen(availNews.length ? availNews : WEEK_NEWS, n => n.id, 'news', state.rng);
   const holNews = isNextNews(state.news) && state.holiday && (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).news;
   state.news = holNews || newsPool[0];
@@ -2182,11 +2177,11 @@ function renderQueueSilhouettes() {
 
 function startFirstWeekColdOpen() {
   window.GameReport?.start('normal', state.isFirstRun ? '第一輪' : '之後');
-  const pool = sortLeastSeen(DIRECTIVES.filter(d => !state.usedDirectives.includes(d)), d => d.text, 'dir', state.rng);
-  state.directive = pool[0];
-  state.usedDirectives.push(state.directive);
-  bumpSeen('dir', [state.directive.text]);
-  const newsPool = sortLeastSeen(WEEK_NEWS.filter(n => !state.usedNews.includes(n.id)), n => n.id, 'news', state.rng);
+  if (!state.isFirstRun) {  // 第一局先專心學審單，不發指令
+    state.directive = sortLeastSeen(DIRECTIVES, d => d.text, 'dir', state.rng)[0];
+    bumpSeen('dir', [state.directive.text]);
+  }
+  const newsPool = sortLeastSeen(WEEK_NEWS.filter(n => state.directive || n.id !== 'mood'), n => n.id, 'news', state.rng);
   const holNews = state.holiday && (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).news;
   const nx = state.isFirstRun ? null : takeNext();
   state.news = nx || holNews || newsPool[0];
@@ -2222,7 +2217,7 @@ function startFirstWeekColdOpen() {
     renderRelics();
     startDay(true);
     if (isNextNews(state.news)) showToast(state.news.kicker, state.news.head, `${state.news.body}<br>${T('只到這週五')}`, true, 3600);
-    if (!state.isFirstRun) showToast(T('本週指令'), state.directive.text);
+    remindDirective();
   };
   go();
 }
@@ -2382,6 +2377,7 @@ function startDay(isColdOpen = false) {
     changeMeters({ g: 1 });
     showToast(RELICS.find(x => x.id === 'knife').name, T('拆開一封信，裡面有現金'));
   }
+  if (state.day === 4) remindDirective();
   const shutterTitle = state.daily
     ? T('◆ 今日特勤・{0}【{1}】', DAY_NAMES[state.day], state.dailyMod.name)
     : (state.endless
@@ -2394,24 +2390,18 @@ function startDay(isColdOpen = false) {
   showCard();
 }
 
+const directiveOk = () => !!state.directive && !!state.directive.check(state, weekQuota());
+function remindDirective() {
+  if (state.directive) showToast(T('魔王指令'), state.directive.text, T('達成的話，週五多一件小物可挑'), true, 3600);
+}
+// 週五交錢前判定：達成就多一件小物可挑，沒達成不罰
 function judgeDirective() {
-  const ok = state.directive.check(state);
-  state.lastDirectiveOk = ok;
-  if (ok) state.directivesDone += 1;
-  const bonus = 2 + mod('directiveBonus'), penalty = 2 + mod('directiveBonus') / 2;
-  if (ok) {
-    changeMeters({ g: bonus });
-  }
-  else changeMeters({ g: -penalty });
-  let html = ok
-    ? `<p class="good">${T('上週指令達成：現金 +{0}', bonus)}</p>`
-    : `<p class="bad">${T('上週指令沒達成：現金 −{0}', penalty)}</p>`;
-  if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
-    changeMeters({ g: 1 });
-    html += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
-  }
-  checkInstantGoals();
-  return html;
+  if (!state.directive) { state.lastDirectiveOk = false; return ''; }
+  const ok = state.lastDirectiveOk = directiveOk();
+  if (!ok) return `<p>${T('魔王指令沒達成')}</p>`;
+  state.directivesDone += 1;
+  if (mod('directiveBonus')) changeMeters({ g: mod('directiveBonus') });
+  return `<p class="good">${T('魔王指令達成！多一件小物可挑')}</p>`;
 }
 
 function endWeek() {
@@ -2439,9 +2429,11 @@ function endWeek() {
     ending('daily_win', T('今日特勤（{0}・{1}）通關！繳清 {2}G 後結餘 {3}G。', state.dailyKey, state.dailyMod.name, quota, surplus) + extra);
     return;
   }
+  const dirNote = judgeDirective();
   changeMeters({ g: -quota + 3 });
+  checkInstantGoals();
   SFX.goal();
-  let note = `<p class="good">${T('★ 第 {0} 週繳清修城費 {1}G！城牆的洞補好了，下週少賠幾間房子：現金 +3G', state.week, quota)}</p>`;
+  let note = dirNote + `<p class="good">${T('★ 第 {0} 週繳清修城費 {1}G！城牆的洞補好了，下週少賠幾間房子：現金 +3G', state.week, quota)}</p>`;
   if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
     changeMeters({ g: 1 });
     note += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
@@ -3637,7 +3629,7 @@ function renderTop() {
   renderGate();
   renderCalendar();
   renderMeterText();
-  $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
+  $('directiveText').textContent = state.directive ? `${directiveOk() ? '✓ ' : ''}${T('魔王指令：{0}', state.directive.text)}` : '';
   $('newsMini').textContent = state.news ? (isNextNews(state.news) ? `${state.news.kicker}: ${state.news.body}` : T('本週新聞：{0}', state.news.body)) : '';
   const cl = state.learned.size
     ? T('法務藍章：這週剩 {0} 次，已學 {1} 條', state.clauseLeft, state.learned.size)
@@ -3674,8 +3666,8 @@ function checkLose() {
 }
 
 function finale(side) {
-  const { g, c, t } = state.m;  // 用玩家按下去時看到的數字判定；指令的現金增減之後才算
-  judgeDirective();
+  const { g, c, t } = state.m;  // 用玩家按下去時看到的數字判定；王冠的分紅之後才算
+  if (hasRelic('slimeCrown') && c >= 7) changeMeters({ g: 1 });
   const got = loadEndings();
   // 同時滿足多個劇情結局條件時，優先挑「尚未剪下」的結局，避免全結局收集互蓋
   const specials = [];
