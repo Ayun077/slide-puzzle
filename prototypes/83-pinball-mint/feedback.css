@@ -1,10 +1,11 @@
 /* 意見箱：上面是木招牌和紙札，下面是投進去的箱子。顏色照 style.css「配色規則」：平塗，不放木紋、陰影、金邊 */
-.fb.show-modal { z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; }
-.fb-showa { position: relative; width: 100%; max-width: 350px; margin: auto 0; padding: 26px 8px 0; text-align: center; outline: 0; }
-.fb-showa .fb-head { position: relative; display: flex; justify-content: center; }
+.fb.show-modal { z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+.fb-showa { position: relative; width: 100%; max-width: 366px; min-height: 100%; flex: none; display: flex; flex-direction: column; box-sizing: border-box; padding: clamp(40px, 13vh, 118px) 14px clamp(30px, 12vh, 110px); text-align: center; outline: 0; }
+.fb-scene { position: absolute; z-index: 0; top: 0; max-width: none; pointer-events: none; }
+.fb-showa .fb-head { position: relative; z-index: 1; display: flex; justify-content: center; }
 .fb-showa .draft-sign { margin-bottom: 16px; }
 html[data-lang="en"] .fb-showa .draft-sign { padding-left: 18px; padding-right: 18px; font-size: 18px; }
-.fb-showa .fb-x { position: absolute; right: 0; top: 0; width: 44px; height: 44px; font-size: 20px; font-weight: 900; color: #eae3d0; background: none; border: 0; cursor: pointer; }
+.fb-showa .fb-x { position: absolute; right: 0; top: 0; width: 44px; height: 44px; font-size: 20px; font-weight: 900; color: #eae3d0; background: #29211f; border: 3px solid #29211f; border-radius: 8px; cursor: pointer; }
 .fb-showa .fb-main { z-index: 1; padding: 14px 14px 16px; }
 .fb-showa .fb-pips { display: flex; justify-content: center; gap: 7px; }
 .fb-showa .fb-pips i { width: 11px; height: 11px; border: 2px solid #29211f; border-radius: 50%; }
@@ -26,20 +27,19 @@ html[data-lang="en"] .fb-showa .draft-sign { padding-left: 18px; padding-right: 
 .fb-showa .fb-line input { display: block; width: 100%; height: 44px; padding: 0 6px; font-family: var(--font-body); font-size: 17px; font-weight: 700; color: #3d55c2; background: #dbd2ba; border: 0; border-bottom: 3px solid #29211f; border-radius: 5px 5px 0 0; outline: 0; }
 .fb-showa .fb-line input:focus { border-bottom-color: #3d55c2; }
 .fb-showa .fb-note { margin: 14px 0 0; font-family: var(--font-body); font-size: 13px; font-weight: 700; line-height: 1.45; color: #5a4f45; }
-.fb-showa .fb-foot { position: relative; z-index: 1; min-height: 48px; margin-top: 14px; }
+.fb-showa .fb-foot { position: relative; z-index: 1; min-height: 48px; margin: 14px 0; }
 .fb-showa .fb-btn.ghost { flex: 0 1 120px; }
 .fb-showa .fb-done .fb-ask { margin: 12px 0; }
 /* 箱子：藍色箱身、紙色箱蓋、一道墨色投入口 */
-.fb-box { position: relative; height: 92px; margin: 16px 12px 0; background: #3d55c2; border: 3px solid #29211f; border-radius: 0 0 10px 10px; }
+.fb-box { position: relative; z-index: 1; flex: none; width: 200px; height: 92px; margin: auto 18px 0 auto; top: 0; background: #3d55c2; border: 3px solid #29211f; border-radius: 0 0 10px 10px; }
 .fb-box::before { content: ''; position: absolute; left: -12px; right: -12px; top: -3px; height: 20px; background: #eae3d0; border: 3px solid #29211f; border-radius: 5px; }
 .fb-box i { position: absolute; left: 50%; top: 38px; width: 156px; height: 14px; margin-left: -78px; background: #29211f; border: 3px solid #eae3d0; border-radius: 5px; }
 html[data-skin="night"] .fb-box { border-color: #eae3d0; }
-html[data-skin="day"] .fb-showa .fb-x { color: #29211f; }
 .fb.is-sending .fb-main { animation: fbDrop 0.62s cubic-bezier(0.5, 0, 0.8, 0.5) forwards; }
 .fb.is-sending .fb-foot { visibility: hidden; }
-@keyframes fbDrop { 30% { transform: translateY(-10px) scale(0.72); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(210px) scale(0.36, 0.1); opacity: 0; } }
+@keyframes fbDrop { 30% { transform: translateY(-10px) scale(0.72); opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(var(--slide, 0), var(--drop, 210px)) scale(0.36, 0.1); opacity: 0; } }
 html[data-lang="en"] .fb-showa .fb-opt, html[data-lang="ja"] .fb-showa .fb-opt { font-size: 15px; }
-@media (max-height: 640px) { .fb-showa { padding-top: 14px; } .fb-showa .fb-opts { gap: 7px; } .fb-showa .fb-opt { min-height: 42px; } .fb-box { height: 52px; } .fb-box i { top: 23px; } }
+@media (max-height: 640px) { .fb-showa { padding-top: 34px; } .fb-showa .fb-opts { gap: 7px; } .fb-showa .fb-opt { min-height: 42px; } .fb-box { height: 52px; } .fb-box i { top: 23px; } }
 @media (prefers-reduced-motion: reduce) { .fb-showa .fb-opt.hit, .fb.is-sending .fb-main { animation: none; } }
 /* 店長回的紙條：橫線紙，玩家寫過的那句在上面；有沒看過的回信時，設定鍵和意見箱亮一顆紅點 */
 .fb-showa .fb-said { margin: 0 0 10px; font-family: var(--font-body); font-size: 14px; font-weight: 700; line-height: 1.45; color: #5a4f45; overflow-wrap: anywhere; }
