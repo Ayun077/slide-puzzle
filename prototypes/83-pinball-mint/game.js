@@ -2026,7 +2026,7 @@
     const newIdx = 1 - oldIdx;
     const oldDeck = bgmDecks[oldIdx];
     const newDeck = bgmDecks[newIdx];
-    const url = `./bgm_${recId}.mp3?v=19`;
+    const url = `./bgm_${recId}.mp3?v=20`;
     bgmSourceMode = 'file';
     if (!(save.settings.bgm || previewRecordId) || cgMuted || cgAdActive || oldDeck.paused) {
       oldDeck.pause();
@@ -2106,7 +2106,7 @@
       bgmSourceMode = 'checking';
       const lazy = !bgmTouched || !(save.settings.bgm || previewRecordId); // 還沒碰過畫面，或音樂關著：播的時候才下載
       bgmDecks[0].preload = lazy ? 'none' : 'auto';
-      bgmDecks[0].src = `./bgm_${rec.id}.mp3?v=19`;
+      bgmDecks[0].src = `./bgm_${rec.id}.mp3?v=20`;
       if (!lazy) bgmDecks[0].load();
     }
     applyBgmDeckVolumes();
