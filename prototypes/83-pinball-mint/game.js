@@ -14787,6 +14787,106 @@
   }
   // 紙札底圖：一色平塗＋放射光，零件朱、御守藍、其他金
   const DRAFT_TONE = { part: ['#a5332a', '#b8463a'], relic: ['#1f4752', '#2b5a66'], other: ['#b98a2c', '#c99b3e'] };
+  // ---- 小物卡的發動示範（2026-12-29 使用者：「挑小物的卡片加上發動示範動畫」）----
+  // 先看小物本人，再演一次它怎麼發動，圖蓋下去＋數字，跟局內 relicFire 同一套樣子。數字＝挑了之後那一級，改平衡要一起改（sim/relic-demo.test.mjs 會跟說明比對）
+  const RELIC_NUM = {
+    maneki: ['+$25', '+$50', '+$85'], fuku_mallet: ['+2', '+4', '+7'], daruma_eye: ['-1', '-2', 'x1.5'], koban_pouch: ['15%', '25%', '35%'],
+    kazaguruma: ['+$3', '+$6', '+$11'], kitsune_mask: ['x4', 'x6', 'x9'], brass_polish: ['+$5', '+$11', '+$18'], tulip_spring: ['2', '3', '4'],
+    heavy_anvil: ['x1.8', 'x2.3', 'x3'], red_thread: ['+$28', '+$55', '+$90'], lucky_dice: ['x1.5', 'x1.7', 'x2'], kugi_nuki: ['+1', '+2', '+3'],
+    golden_ticket: ['3→4', '+$120', '+$250'], tanuki_drum: ['+1', '+2', '+3'], oni_gawara: ['+$100', '+$180', '+$300'], ebisu_hook: ['+$60', '+$110', '+$180'],
+    kiwami_seal: ['+$12', '+$22', '+$36'], koi_nobori: ['x1.3', 'x1.4', 'x1.55'], kadomatsu: ['1', '2', '3'], hikeshi_matoi: ['x1.6', 'x2', 'x2.6'], tengu_uchiwa: ['1', '2', '3']
+  };
+  const RELIC_REST = 1.3, RELIC_LOOP = 3.9; // 秒：先停在小物本人，其餘時間演示範
+  function drawRelicDemo(c, id, lv, t) { // 畫面 88x88，t 從示範開始算起
+    const num = RELIC_NUM[id][lv - 1];
+    const peg = (k, x, y, rr, hitAt, star = 1, spin = 0) => drawShowaPeg(c, k, x, y, rr, THEMES[0], t > hitAt && t < hitAt + 0.18 ? 6 : 0, spin, false, star);
+    const ball = (pts, hop = 14) => { if (t >= pts[0][0] && t <= pts[pts.length - 1][0]) fdBall(c, ...fdPath(t, pts, hop), 7); };
+    const stamp = (at, text = num) => { // 小物蓋下去＋數字
+      if (t < at) return;
+      const k = Math.min(1, (t - at) / 0.13), z = 1.9 - 0.9 * k * k;
+      c.save(); c.globalAlpha = Math.min(1, k * 1.6); c.translate(18, 25); c.scale(z, z);
+      c.fillStyle = '#fbf5e6'; c.beginPath(); c.arc(0, 0, 17, 0, Math.PI * 2); c.fill(); drawRelicIcon(c, id, 0, 0, 14); c.restore();
+      if (!text) return;
+      c.font = canvasFont(900, 23); fdText(c, text, 61, 26, Math.min(23, 23 * 46 / c.measureText(text).width)); // 太長就縮到不切邊
+    };
+    const count = (n, x = 44, y = 77, px = 18) => fdText(c, String(n), x, y, px, '#29211f');
+    const slots = labels => labels.forEach((m, i) => { // 五個袋子
+      c.fillStyle = i === 2 ? '#a5332a' : '#29211f'; c.fillRect(1 + i * 17.4, 68, 16, 19);
+      c.fillStyle = '#eae3d0'; c.font = canvasFont(900, 11); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m, 9 + i * 17.4, 78);
+    });
+    const SL = ['x1', 'x2', 'x5', 'x2', 'x1'], swap = (i, m, at) => SL.map((v, j) => ((Array.isArray(i) ? i : [i]).includes(j) && t > at ? m : v));
+    const hit = (k, star, after) => { peg(k, 44, 62, 14, 0.5, star); ball([[0, 44, -8], [0.5, 44, 41]], 0); ball([[0.5, 44, 41], [1.2, 96, 60]], 26); stamp(0.5, after); };
+    if (id === 'heavy_anvil') hit('mult', 1);
+    else if (id === 'kiwami_seal') hit('gold', 2);
+    else if (id === 'red_thread') hit('magnet', 1);
+    else if (id === 'daruma_eye') { // 少撞幾下就開
+      const need = lv === 1 ? 2 : 1, open = need === 2 ? 1.1 : 0.5;
+      peg('piggy', 44, 60, 15, t > 0.9 ? 1.1 : 0.5);
+      ball(need === 2 ? [[0, 44, -8], [0.5, 44, 38], [1.1, 44, 38]] : [[0, 44, -8], [0.5, 44, 38]], 22); ball([[open, 44, 38], [open + 0.7, 96, 60]], 26);
+      if (t < open) count(`${t < 0.5 ? 0 : 1}/${need}`, 73, 62, 14);
+      stamp(open, lv === 3 ? num : `3→${need}`);
+    } else if (id === 'maneki' || id === 'koi_nobori') { // 撞滿幾下
+      const need = id === 'maneki' ? 5 : [12, 10, 8][lv - 1], at = 1.25, n = Math.min(need, Math.floor(t / at * need));
+      const side = Math.floor(t / 0.25) % 2;
+      peg('basic', 16, 60, 8, -1); peg('basic', 72, 60, 8, -1);
+      if (t < at) { const q = (t % 0.25) / 0.25, a = side ? 60 : 28, b = side ? 28 : 60; fdBall(c, a + (b - a) * q, 56 - Math.sin(q * Math.PI) * 9, 7); } else fdBall(c, 44, 58, 7);
+      count(n); stamp(at);
+    } else if (id === 'brass_polish') { // 每根細釘都加
+      [[24, 46], [46, 60], [66, 74]].forEach(([x, y], i) => { peg('pin', x, y, 6, 0.4 + i * 0.4); if (t > 0.4 + i * 0.4 && i) fdText(c, num, x - 22, y + 6, 13); });
+      ball([[0, 22, -8], [0.4, 24, 34], [0.8, 46, 48], [1.2, 66, 62], [1.6, 96, 84]], 7); stamp(0.4);
+    } else if (id === 'kazaguruma') {
+      peg('split', 44, 54, 14, 0.5, 1, t * 5); ball([[0, 44, -8], [0.5, 44, 33]], 0);
+      if (t >= 0.5) { const q = Math.min(1, (t - 0.5) / 0.5), y = 33 + 38 * q; [-1, 1].forEach(d => { fdBall(c, 44 + d * 28 * q, y, 7); if (q === 1) fdText(c, num, 44 + d * 24, 57, 13); }); }
+      stamp(0.5, '');
+    } else if (id === 'kitsune_mask') { slots(swap([0, 4], num, 0.4)); ball([[0.7, 40, -8], [1.5, 9, 66]], 6); stamp(0.4); }
+    else if (id === 'fuku_mallet') { slots(swap(2, `x${5 + +num}`, 0.4)); ball([[0.7, 60, -8], [1.5, 44, 66]], 6); stamp(0.4); }
+    else if (id === 'oni_gawara') { slots(SL); ball([[0, 52, -8], [0.8, 44, 66]], 6); stamp(0.8); }
+    else if (id === 'ebisu_hook') { slots(SL); ball([[0, 44, -8], [0.8, 26, 66]], 6); stamp(0.8); }
+    else if (id === 'lucky_dice') { slots(SL); ball([[0, 52, -8], [0.8, 61, 66]], 6); stamp(0.8); if (t > 0.8) fdText(c, `${[30, 45, 60][lv - 1]}%`, 61, 49, 15, '#29211f'); }
+    else if (id === 'tengu_uchiwa') { slots(SL); ball([[0, 60, -8], [0.8, 26, 62], [1.6, 50, -10]], 0); stamp(0.8, `×${num}`); }
+    else if (id === 'kadomatsu') { slots(['x0', ...SL.slice(1)]); ball([[0, 40, -8], [0.8, 9, 66]], 4); ball([[1.2, 70, -8], [2, 44, 66]], 4); stamp(0.9, `×${num}`); }
+    else if (id === 'tulip_spring') { // 花瓣一開局就張著
+      const n = +num, o = fdEase(t, 0.45, 0.8); slots(SL);
+      [-1, 1].forEach(d => { for (let i = 0; i < n; i++) { c.save(); c.translate(44 + d * 10, 67); c.rotate(d * (0.12 + o * (0.35 + i * 0.32))); c.fillStyle = o > 0.2 ? '#f6c453' : '#a5332a'; c.strokeStyle = '#29211f'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, 0); c.lineTo(d * 9, -24); c.lineTo(0, -18); c.closePath(); c.fill(); c.stroke(); c.restore(); } });
+      stamp(0.45, `×${num}`);
+    } else if (id === 'koban_pouch') { // 過波拿帳單的幾成
+      fdBox(c, 22, 40, 44, 42, '#fff8ea'); c.fillStyle = '#29211f'; [50, 58, 66].forEach(y => c.fillRect(29, y, y === 66 ? 18 : 30, 3));
+      if (t > 0.5) { c.save(); c.translate(54, 70); c.rotate(-0.15); fdBox(c, -12, -9, 24, 18, '#a5332a', '#a5332a'); fdText(c, '$', 0, 0, 14, '#a5332a'); c.restore(); }
+      stamp(0.8, `+${num}`);
+    } else if (id === 'hikeshi_matoi') { // 只剩最後一顆
+      const left = t < 0.3 ? 3 : t < 0.6 ? 2 : 1; for (let i = 0; i < left; i++) fdBall(c, 44 + (i - (left - 1) / 2) * 20, 62, left === 1 ? 11 : 7);
+      stamp(0.8);
+    } else if (id === 'tanuki_drum') { // 珠匣多幾顆
+      for (let i = 0; i < 5; i++) fdBall(c, 10 + i * 17, 54, 7);
+      for (let i = 0; i < +num; i++) { const q = fdEase(t, 0.5 + i * 0.15, 0.8 + i * 0.15); if (q > 0) fdBall(c, 27 + i * 17, 96 - 22 * q, 7); }
+      stamp(0.5);
+    } else if (id === 'kugi_nuki') { // 拔起來，留下洞
+      const q = fdEase(t, 0.5, 1); c.fillStyle = '#29211f'; c.beginPath(); c.arc(44, 74, 6, 0, Math.PI * 2); c.fill();
+      peg('pin', 18, 66, 7, -1); peg('pin', 70, 66, 7, -1); if (q < 1) { c.save(); c.globalAlpha = 1 - q * q; peg('pin', 44, 74 - 26 * q, 7, -1); c.restore(); }
+      stamp(0.5);
+    } else if (id === 'golden_ticket') { // 補給變四張
+      const q = fdEase(t, 0.5, 0.8), w = 17; for (let i = 0; i < 4; i++) { const x = i < 3 ? 14 - q * 10.5 + i * 21 : 66.5 + (1 - q) * 30; fdBox(c, x, 48, w, 30, i < 3 ? '#fff8ea' : '#f6c453', '#29211f', 2); }
+      stamp(0.5);
+    }
+  }
+  function playRelicCard(cv, btn, pk, lv, delay) {
+    if (stillMotion()) return;
+    const mine = run, t0 = performance.now() + delay;
+    let was = '';
+    const tick = now => {
+      if (!cv.isConnected || run !== mine || !run.offer || btn.classList.contains('chosen')) return;
+      requestAnimationFrame(tick);
+      const t = cv.offsetHeight < 48 ? -1 : Math.max(0, now - t0) / 1000 % RELIC_LOOP - RELIC_REST, key = t < 0 ? 'rest' : String(Math.floor(t * 30));
+      if (key === was || !cv.offsetWidth) return; // 停著的時候不重畫，動的時候一秒 30 張就夠
+      was = key;
+      if (t < 0) { drawDraftArt(cv, pk); return; }
+      const c = cv.getContext('2d'), k = cv.width / 88;
+      c.setTransform(k, 0, 0, k, 0, 0);
+      c.fillStyle = '#eae3d0'; c.fillRect(0, 0, 88, 88);
+      c.save(); c.beginPath(); c.rect(0, 0, 88, 88); c.clip(); drawRelicDemo(c, pk.relic.id, lv, t); c.restore();
+    };
+    requestAnimationFrame(tick);
+  }
   function drawDraftArt(cv, pk) {
     const S = 88; // 畫面上的寬高
     const k = 5;
@@ -14875,6 +14975,7 @@
       if (pk.taken) btn.classList.add('chosen'); // 續局：上次已經拿走的那張
       const cv = document.createElement('canvas');
       drawDraftArt(cv, pk);
+      if (pk.kind === 'relic' && !pk.taken) playRelicCard(cv, btn, pk, Math.min(3, relicLv(pk.relic.id) + (pk.gold ? 2 : 1)), picks.indexOf(pk) * 450);
       const [big, small] = draftFace(pk);
       const up = pk.kind === 'relic' ? relicLv(pk.relic.id) : 0;
       const name = pk.kind === 'part' ? T(PARTS[pk.key], 'name') : pk.kind === 'relic' ? T(pk.relic, 'name') : pk.title;
@@ -25326,7 +25427,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
