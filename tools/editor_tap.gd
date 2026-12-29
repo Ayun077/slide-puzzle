@@ -20,6 +20,10 @@ func _ready() -> void:
 func _market() -> void:
 	await _start(-1)
 	await _shot("empty")
+	await _dab([Vector2i(2, 2), Vector2i(3, 2)])  # 一打開就畫，什麼都沒按
+	await _start(-1, false)
+	_check("新圖：一打開就畫，重開還在", _count() == 2)
+	await _start(-1)
 	_inside()
 	for ch: String in APictures.COLORS.keys() + ["."]:
 		await _tap(_ed._palette_btns[ch])
@@ -56,17 +60,16 @@ func _market() -> void:
 	await _tap(_find(_ed, tr("清空")))
 	await _dab([Vector2i(0, 0)])
 	_check("清空後再畫，就變回清空", _count() == 1 and _find(_ed, tr("復原")) == null)
-	await _tap(_find(_ed, "‹"))
-	await _shot("ask")
-	_check("沒存會問", is_instance_valid(_ed._ask))
-	_ed.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
-	await _wait()
-	_check("返回鍵關掉視窗，圖還在", not is_instance_valid(_ed._ask) and _count() == 1)
-	await _tap(_find(_ed, "‹"))
-	await _tap(_find(_ed, tr("繼續畫")))
-	_check("繼續畫，圖還在", not is_instance_valid(_ed._ask) and _count() == 1)
+	await _start(-1, false)
+	_check("新圖：重開還在", _count() == 1)
+	await _tap(_find(_ed, tr("清空")))
+	await _start(-1, false)
+	_check("清空後重開，還能復原", _count() == 0 and _find(_ed, tr("復原")) != null)
+	await _tap(_find(_ed, tr("復原")))
+	_check("復原回來", _count() == 1)
+	await _tap(_ed._palette_btns["K"])  # 重開後顏料會回到第一個
 	await _dab([Vector2i(0, 0)])
-	_check("擦回空白不算改過", not _ed._unsaved())
+	_check("擦回空白就不留草稿", SaveData.store.data["draft"] == {})
 	await _tap(_find(_ed, tr("清空")))
 	_check("空白時清空沒反應", _find(_ed, tr("復原")) == null)
 	for key: String in ["hard", "easy", "normal"]:
@@ -87,22 +90,79 @@ func _bag() -> void:
 	await _start(0)
 	_check("編輯舊作品：名稱、難度、圖", _ed._name_edit.text == "我的小雞最喜歡吃玉米粒啊" and _ed.difficulty == "hard" and _count() > 0)
 	await _shot("edit")
-	_check("舊作品沒改不會問", not _ed._unsaved())
+	var work: Dictionary = SaveData.store.data["custom"][0]
+	var n := _count()
+	_ed._keep()
+	_check("舊作品沒改不留草稿", not work.has("draft"))
+	await _dab([Vector2i(7, 9)])
+	await _start(0, false)
+	_check("舊作品：一打開就畫，重開還在", _count() == n + 1)
+	await _dab([Vector2i(7, 9)])
+	_check("擦回原樣就不留", not work.has("draft"))
 	_ed._name_edit.text = "改名"
-	_check("改名會問", _ed._unsaved())
-	_ed._name_edit.text = _ed._saved[1]
+	_ed._name_edit.text_changed.emit("改名")
+	await get_tree().create_timer(0.7).timeout
 	await _tap(_ed._diff_btns["easy"])
-	_check("改難度會問", _ed._unsaved())
-	await _tap(_ed._diff_btns["hard"])
-	await _tap(_find(_ed, tr("清空")))
-	_check("舊作品清空會問", _ed._unsaved())
+	await _start(0, false)
+	_check("名稱、難度重開還在", _ed._name_edit.text == "改名" and _ed.difficulty == "easy" and _find(_ed, tr("清空")) != null)
+	await _tap(_ed._palette_btns["B"])
+	await _dab([Vector2i(0, 0)])
+	await _start(0, false)
+	_check("舊作品：圖重開還在", _count() == n + 1 and work["code"] == code)
+	await _shot("resume")
+	await _tap(_find(_ed, tr("原圖")))
+	_check("原圖", _count() == n)
 	await _tap(_find(_ed, tr("復原")))
-	_check("復原後不會問", not _ed._unsaved())
+	_check("原圖也能復原", _count() == n + 1)
+	await _start(0, false)
+	await _tap(_find(_ed, tr("原圖")))
+	_ed._name_edit.text = _ed._saved[1]
+	await _tap(_ed._diff_btns["hard"])
+	await _tap(_ed._palette_btns["B"])
+	await _dab([Vector2i(0, 0)])
+	await _dab([Vector2i(0, 0)])
+	_check("改回跟存好的一樣就不留草稿", not work.has("draft"))
 	_inside()
 
 
+## 作品列表：畫到一半的新圖貼在畫架上，改到一半的作品按鍵是「繼續畫」
 func _request() -> void:
-	pass
+	var menu := await _open("settings", 100)
+	_sv.size = Vector2i(_w, _h)
+	_sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	menu.show_custom()
+	await _wait()
+	_check("沒有半成品：畫新關卡", _word(menu, tr("畫新關卡")))
+	var half := ACustom.empty_canvas()
+	for y in 7:
+		half[y + 1] = (String(APictures.PICTURES[12]["rows"][y]) + "........").left(8)
+	var d := {"r": half, "n": "", "d": "normal", "w": []}
+	var code := ACustom.encode(APictures.PICTURES[5]["rows"], "西瓜", "normal")
+	SaveData.store.data["draft"] = d
+	SaveData.store.data["custom"] = [{"name": "西瓜", "code": code, "draft": d}, {"name": "西瓜 2", "code": code}]
+	menu.show_custom()
+	await _wait()
+	_check("有半成品：繼續畫", _word(menu, tr("繼續畫")) and not _word(menu, tr("畫新關卡")))
+	await _shot("list")
+	for i in 2:
+		load("res://scripts/ui/scene_pages.gd").new(menu)._work_dialog(i)
+		await _wait()
+		_check("作品 %d 的按鍵" % i, _find(menu._dialog, tr("繼續畫" if i == 0 else "編輯")) != null)
+		if i == 0:
+			await _shot("list_work")
+		menu._close_dialog()
+	for x: Array in [[10, "RRRRRRRR"], [1, "R......."]]:  # 整張塗滿也不會壓到字
+		var full := ACustom.empty_canvas()
+		for y in x[0]:
+			full[y] = x[1]
+		SaveData.store.data["draft"]["r"] = full
+		menu.show_custom()
+		await _wait()
+		await _shot("list_%d" % x[0])
+
+
+func _word(n: Node, text: String) -> bool:
+	return n.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == text and l.is_visible_in_tree() and not l.is_queued_for_deletion())
 
 
 func _dress() -> void:
@@ -113,8 +173,8 @@ func _album() -> void:
 	pass
 
 
-func _start(index: int) -> void:
-	if index < 0:
+func _start(index: int, fresh := true) -> void:
+	if index < 0 and fresh:
 		await _open("settings", 100)
 	_sv.size = Vector2i(_w, _h)
 	_sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS

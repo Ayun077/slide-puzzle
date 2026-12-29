@@ -504,6 +504,16 @@ func _test_a_custom() -> void:
 	d = ACustom.decode("  " + code + "\n")
 	check(code.begins_with(ACustom.CODE_PREFIX) and d.get("name") == "我的貓貓" and d.get("difficulty") == "hard" and d.get("rows") == ok_rows, "分享代碼往返（含中文名稱、前後空白）")
 	check(ACustom.decode("PX1-亂打的").is_empty() and ACustom.decode("hello").is_empty(), "壞掉的代碼回傳空")
+	var half := {"r": ACustom.empty_canvas(), "n": "畫一半", "d": "hard", "w": []}
+	half["r"][3] = "..RR...."
+	var st := SaveStore.new()
+	st.data["draft"] = half
+	st.data["custom"] = [{"name": "a", "code": code, "draft": half}, {"name": "b", "code": code}]
+	var st2 := SaveStore.new()
+	check(st2.from_json(st.to_json()) and ACustom.draft(st2.data["draft"]) == half and ACustom.draft(st2.data["custom"][0]["draft"]) == half, "草稿存讀往返（不合規則的圖也留得住）")
+	check(ACustom.draft(st2.data["custom"][1].get("draft")).is_empty() and ACustom.draft({}).is_empty(), "沒有草稿")
+	check(ACustom.draft({"r": ["RR"]}).is_empty() and ACustom.draft({"r": 3}).is_empty() and ACustom.draft({"r": ACustom.empty_canvas(), "n": 5, "d": 1, "w": "x"}) == {"r": ACustom.empty_canvas(), "n": "", "d": "normal", "w": []}, "壞掉的草稿不會出錯")
+	check(st2.from_json("{\"gold\": 1}") and st2.data["draft"] == {}, "舊存檔沒有草稿欄位")
 	check(ACustom.fnv1a("abc") == ACustom.fnv1a("abc") and ACustom.fnv1a("abc") != ACustom.fnv1a("abd"), "穩定雜湊")
 
 

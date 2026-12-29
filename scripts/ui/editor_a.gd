@@ -19,27 +19,68 @@ var _palette_btns := {}
 var _diff_btns := {}
 var _painting := false
 var _erase_drag := false
-var _saved := []       # 剛打開時的圖、名稱、難度：跟現在不一樣＝有還沒存的改動
+var _index := -1       # 正在改第幾個作品（-1＝新作品）
+var _saved := []       # 存好的圖、名稱、難度：跟現在不一樣＝要留半成品
 var _wiped: Array = [] # 剛清空前的圖：還沒再畫之前可以復原
-var _ask: Control
+var _resumed := false  # 打開的是改到一半的舊作品：可以換回原圖
+var _done := false     # 要離開了，不再寫半成品
+var _typing: Timer
 
 
 func _ready() -> void:
 	theme = Ui.theme()
 	rows = ACustom.empty_canvas()
-	var nm := tr("我的作品 %d") % (SaveData.store.data["custom"].size() + 1)
-	if Session.edit_index >= 0 and Session.edit_index < SaveData.store.data["custom"].size():
-		var e: Dictionary = SaveData.store.data["custom"][Session.edit_index]
-		var d := ACustom.decode(String(e["code"]))
+	var list: Array = SaveData.store.data["custom"]
+	var nm := tr("我的作品 %d") % (list.size() + 1)
+	if Session.edit_index >= 0 and Session.edit_index < list.size():
+		_index = Session.edit_index
+		var d := ACustom.decode(String(list[_index]["code"]))
 		if not d.is_empty():
 			nm = d["name"]
 			difficulty = d["difficulty"]
 			_paste(d["rows"])
+	_saved = [rows.duplicate(), nm, difficulty]  # 要複製一份，不然畫的時候會一起變
+	var dr := ACustom.draft(_kept())
+	if not dr.is_empty():  # 接著上次的畫
+		rows = dr["r"]
+		nm = dr["n"]
+		difficulty = dr["d"]
+		_wiped = dr["w"]
+		_resumed = _index >= 0 and rows != _saved[0]
 	_scene = load("res://scripts/ui/editor_scene.gd").new(self)
 	_scene.easel(self)
 	_name_edit.text = nm
-	_saved = _now()
+	_typing = Timer.new()
+	_typing.one_shot = true
+	_typing.wait_time = 0.5
+	_typing.timeout.connect(_keep)
+	add_child(_typing)
+	_name_edit.text_changed.connect(func(_t: String) -> void: _typing.start())
 	_update()
+
+
+## 存檔裡這張圖的半成品：新作品放在 draft，舊作品跟著那個作品走（刪掉作品就一起不見）
+func _kept() -> Variant:
+	return SaveData.store.data["draft"] if _index < 0 else SaveData.store.data["custom"][_index].get("draft", {})
+
+
+## 自動留著畫到一半的圖：畫完一筆、清空、改名稱或難度、切到背景、離開時都會叫；跟存好的一樣就不留
+func _keep() -> void:
+	if _done:
+		return
+	var same: bool = rows == _saved[0] if _index < 0 else [rows, _name_edit.text, difficulty] == _saved
+	var d := {}
+	if not same or not _wiped.is_empty():
+		d = {"r": rows.duplicate(), "n": _name_edit.text, "d": difficulty, "w": _wiped.duplicate()}
+	if d == _kept():
+		return
+	if _index < 0:
+		SaveData.store.data["draft"] = d
+	elif d.is_empty():
+		SaveData.store.data["custom"][_index].erase("draft")
+	else:
+		SaveData.store.data["custom"][_index]["draft"] = d
+	SaveData.save_data()
 
 
 ## 把裁切過的圖放回 8×10 畫布正中央
@@ -62,32 +103,23 @@ func _set_brush(ch: String) -> void:
 func _set_difficulty(key: String) -> void:
 	difficulty = key
 	_update()
+	_keep()
 
 
-## 清空，再按一次就復原
+## 右上角那顆：清空 → 再按一次復原；打開改到一半的舊作品時是「原圖」
 func _clear_canvas() -> void:
 	if not _wiped.is_empty():
 		rows = _wiped
 		_wiped = []
-	elif not _blank():
+	elif _resumed:
+		_wiped = rows
+		rows = _saved[0].duplicate()
+	elif rows != ACustom.empty_canvas():
 		_wiped = rows
 		rows = ACustom.empty_canvas()
+	_resumed = false
 	_update()
-
-
-func _blank() -> bool:
-	return rows == ACustom.empty_canvas()
-
-
-func _now() -> Array:
-	return [rows.duplicate(), _name_edit.text, difficulty]
-
-
-## 有沒有還沒存的改動。新作品的紙還是空的就不算，沒有東西會不見
-func _unsaved() -> bool:
-	if Session.edit_index < 0 and _blank():
-		return false
-	return _now() != _saved
+	_keep()
 
 
 func _canvas_input(e: InputEvent) -> void:
@@ -98,6 +130,8 @@ func _canvas_input(e: InputEvent) -> void:
 			var c := _cell_at(e.position)
 			_erase_drag = c.x >= 0 and String(rows[c.y])[c.x] == brush and brush != "."
 			_paint(e.position)
+		else:
+			_keep()
 	elif e is InputEventMouseMotion and _painting:
 		_paint(e.position)
 
@@ -118,6 +152,7 @@ func _paint(p: Vector2) -> void:
 	if r[c.x] == ch:
 		return
 	_wiped = []
+	_resumed = false
 	rows[c.y] = r.substr(0, c.x) + ch + r.substr(c.x + 1)
 	_update()
 
@@ -126,7 +161,7 @@ func _update() -> void:
 	for key: String in _diff_btns:
 		var on := key == difficulty
 		PixelUi.key(_diff_btns[key], Ui.ACCENT if on else Ui.PANEL, "plain" if on else "paper")  # 選中＝橘色，跟其他頁一樣
-	_scene.wipe_key(not _wiped.is_empty())
+	_scene.wipe_key("復原" if not _wiped.is_empty() else "原圖" if _resumed else "清空")
 	_scene.refresh(brush, ACustom.check(ACustom.crop(rows)))
 	_canvas.queue_redraw()
 
@@ -148,43 +183,30 @@ func _save_and_play() -> void:
 		return
 	var code := ACustom.encode(rows, nm, difficulty)
 	var list: Array = SaveData.store.data["custom"]
-	var entry := {"name": nm, "code": code}
-	var idx := Session.edit_index
-	if idx >= 0 and idx < list.size():
+	var entry := {"name": nm, "code": code}  # 沒有 draft：存成作品，半成品就不用了
+	var idx := _index
+	if idx >= 0:
 		list[idx] = entry
 	else:
 		list.append(entry)
 		idx = list.size() - 1
+		SaveData.store.data["draft"] = {}
+	_done = true
 	SaveData.save_data()
 	Session.edit_index = -1
 	Session.custom = {"name": nm, "level": level, "index": idx}
 	get_tree().change_scene_to_file("res://scenes/game_a.tscn")
 
 
+## 不用問要不要存：半成品都留著
 func _back() -> void:
-	if not _unsaved():
-		_leave()
-		return
-	if is_instance_valid(_ask):
-		return
-	_name_edit.release_focus()  # 收起手機鍵盤
-	load("res://scripts/ui/sign_board.gd").use("hang")
-	_ask = Ui.overlay(self, tr("還沒存檔"), tr("離開後，這次畫的會不見。"), Ui.DANGER, [
-		[tr("離開"), _leave, Ui.DANGER], [tr("繼續畫"), _stay, Ui.PANEL]])
-
-
-func _stay() -> void:
-	if is_instance_valid(_ask):
-		_ask.queue_free()
-	_ask = null
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # 手機返回鍵：先關視窗
-		_stay()
-
-
-func _leave() -> void:
+	_keep()
+	_done = true
 	Session.edit_index = -1
 	Session.open_select = "custom"
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and _scene != null:
+		_keep()

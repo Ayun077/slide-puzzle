@@ -83,9 +83,9 @@ func _title(ed) -> LineEdit:
 	return e
 
 
-## 清空後同一顆變成「復原」
-func wipe_key(undo: bool) -> void:
-	var s := _tr("復原" if undo else "清空")
+## 右上角那顆現在是「清空」「復原」還是「原圖」
+func wipe_key(word: String) -> void:
+	var s := _tr(word)
 	if _wipe.text != s:
 		_wipe.text = s
 		Ui._fit_button_now(_wipe, 14)
