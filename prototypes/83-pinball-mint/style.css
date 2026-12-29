@@ -6349,3 +6349,31 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 @media (max-height: 640px) { .bk-lid { width: 112px; } }
 .perk-tip small { white-space: pre-line; } /* 小物說明第二行：這局發動幾次 */
 @media (min-height: 641px) { #draftModal.peek .draft-card > canvas { height: 58px; } } /* 卡片會演發動示範，40px 看不清 */
+@media (min-height: 641px) { #draftModal.peek .draft-card.relic > canvas { height: 58px; } } /* 小物卡會演發動示範，40px 看不清 */
+
+/* 機台背面：過關翻面、手帖的一面牆、點開看大圖 */
+.back-show { z-index: 70; flex-direction: column; gap: 14px; padding: 16px 12px; background: #0f2c40; cursor: pointer; }
+.bs-stage { position: relative; flex: 0 1 68%; width: 100%; max-width: 760px; min-height: 0; }
+.bs-stage canvas { position: absolute; inset: 0; margin: auto; display: block; }
+.bs-name { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 84px; font-family: var(--font-display); color: #f1e6c6; text-align: center; }
+.bs-name b { font-size: 26px; font-weight: 900; line-height: 1.2; }
+.bs-name small { font-size: 15px; font-weight: 700; }
+.bp-pips { display: inline-flex; gap: 5px; vertical-align: middle; }
+.bp-pips i { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
+.bp-pips i.on { background: currentColor; }
+#hubContent:has(> .back-wall) > .codex-tabs { margin-bottom: 0; }
+#hubContent:has(> .codex-tabs) > .back-wall { margin: 0; }
+.back-wall { display: flex; flex-direction: column; gap: 10px; padding: 12px 10px 14px; background: var(--wood-back), var(--wall); }
+.bw-row { display: flex; gap: 10px; }
+.bw-item { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; padding: 0; font-family: var(--font-display); color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 3px; cursor: pointer; }
+.bw-item canvas { display: block; width: 100%; background: #16405c; }
+.bw-item span { font-size: 14px; font-weight: 900; line-height: 1.2; }
+.bw-item > span { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 7px; padding: 3px 2px 4px; }
+.bw-item:active { transform: translateY(2px); }
+.bw-item .bp-pips { gap: 3px; } .bw-item .bp-pips i { width: 8px; height: 8px; }
+.back-view .show-tray { display: flex; flex-direction: column; max-width: 720px; height: 100%; padding-top: 10px; }
+.bv-pic { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; color: #f1e6c6; }
+.bv-pic canvas { display: block; max-width: 100%; }
+.bv-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; margin-top: 10px; font-family: var(--font-display); color: #f1e6c6; }
+.bv-name b { font-size: 22px; font-weight: 900; } .bv-name small, .bv-shot { font-size: 15px; font-weight: 700; } .bv-shot { margin: 6px 0 0; color: #f1e6c6; }
+.back-view .show-actions { flex: none; width: 100%; max-width: 350px; margin: 12px auto 0; }
