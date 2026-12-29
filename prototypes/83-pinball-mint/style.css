@@ -6363,8 +6363,8 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .bp-pips i.on { background: currentColor; }
 #hubContent:has(> .back-wall) > .codex-tabs { margin-bottom: 0; }
 #hubContent:has(> .codex-tabs) > .back-wall { margin: 0; }
-.back-wall { display: flex; flex-direction: column; gap: 10px; padding: 12px 10px 14px; background: var(--wood-back), var(--wall); }
-.bw-row { display: flex; gap: 10px; }
+.back-wall { display: flex; flex-direction: column; gap: 8px; padding: 8px 6px 12px; background: var(--wood-back), var(--wall); }
+.bw-row { display: flex; gap: 6px; }
 .bw-item { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; padding: 0; font-family: var(--font-display); color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 3px; cursor: pointer; }
 .bw-item canvas { display: block; width: 100%; background: #16405c; }
 .bw-item span { font-size: 14px; font-weight: 900; line-height: 1.2; }
