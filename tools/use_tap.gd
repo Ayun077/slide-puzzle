@@ -102,6 +102,11 @@ func _ready() -> void:
 		await _tap(["chair", "bed", "fest_moon_chair"][k % 3])
 	_room()._use._leave(_room())
 	_ok("連點三十下後走得回來", await _until("", 20.0))
+	# 露營椅右半邊疊到池塘的點擊範圍：點椅子要坐下，點水面才是釣魚
+	await _open("out")
+	var cr: Rect2 = _room().item_rect("camp_chair")
+	await _click(_room().get_global_transform_with_canvas() * Vector2(cr.end.x - 12, cr.position.y + 16))
+	_ok("點露營椅右邊是坐下、不是釣魚", _room() != null and _room()._use.id == "camp_chair")
 	# 搬走的家具也跟得上
 	await _open("in")
 	_room().layout["chair"] = [0.4, 0.05]

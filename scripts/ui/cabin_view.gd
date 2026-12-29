@@ -175,8 +175,8 @@ func _camp_input(event: InputEvent) -> void:
 	if not what.begins_with("harvest:") and _hit_pet(mb.position) != "":
 		accept_event()
 		return
-	var on_item := item_at(mb.position)  # 營火旁邊的睡袋、棉花糖架：點到誰就用誰
-	if (what in ["", "house"] or (what == "campfire" and on_item != "campfire" and FurnitureUse.USE.has(on_item))) and _tap_item(mb.position):  # 小木屋前面的家具優先
+	var on_item := item_at(mb.position)  # 營火、池塘旁邊的椅子、睡袋、棉花糖架：點到誰就用誰
+	if (what in ["", "house"] or (what in ["campfire", "pond"] and on_item != "campfire" and FurnitureUse.USE.has(on_item))) and _tap_item(mb.position):  # 小木屋前面的家具優先
 		accept_event()
 		return
 	if what == "campfire":
