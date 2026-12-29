@@ -17,7 +17,7 @@ html[lang="ja"] .sh-say { word-break: auto-phrase; }
 .sh .sh-acts .primary:disabled { background: #6a6a6a; cursor: default; }
 .sh button:active, .sh a:active { transform: translateY(2px); }
 /* 配給單：一件一格，整格都能按 */
-.sh-sum { flex: none; max-height: 110px; overflow-y: auto; margin: 6px 14px 0; font-size: max(14.5px, var(--tx)); line-height: 1.45; } .sh-sum:empty { display: none; } .sh-sum p { margin: 0; }
+.sh-sum { flex: none; max-height: 124px; overflow-y: auto; margin: 6px 14px 0; font-size: max(14.5px, var(--tx)); line-height: 1.45; } .sh-sum:empty { display: none; } .sh-sum p { margin: 0; }
 .sh-relics { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9px; padding: 10px; overflow-y: auto; }
 .sh .sh-relic { flex: 1 0 auto; display: grid; grid-template-columns: 166px minmax(0, 1fr); min-height: 118px; border: 5px solid #111; background: #fff; text-align: left; overflow: hidden; }
 .sh-relic > i { display: grid; place-items: center; margin-right: -14px; background: #ffe100; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); } .sh-relic > i svg { width: 132px; height: 132px; margin-left: -10px; } .sh-relics:has(> :nth-child(4)) i svg { width: 104px; height: 104px; }

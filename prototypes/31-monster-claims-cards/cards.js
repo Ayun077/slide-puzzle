@@ -300,17 +300,14 @@ const FRAUDS = [
   { who: 'slime', mood: 'shock', text: '「我們一家六口都受傷了！其他五個在外面排隊，我先幫忙領。」', left: { label: '請大家都進來', fx: { c: -1 }, after: '牠出去用力分裂了半天，只分出兩隻。' }, right: { label: '賠六份', stamp: 'ok', fx: { g: -3, c: 1 }, after: '牠一出門，就把六份全吃掉了。' }, caught: '「名冊上沒有你們，外面也沒有人。」牠說，其他五個剛好去上廁所。' }
 ];
 
-// ---------- 魔王的每週指令 ----------
+// ---------- 魔王指令（第一週，週五交錢前判定；quota 是這週的修城費） ----------
 const DIRECTIVES = [
-  { text: '本週結束時，現金至少要有 6。', check: s => s.m.g >= 6 },
-  { text: '本週結束時，保戶至少要有 6 位。', check: s => s.m.c >= 6 },
-  { text: '本週結束時，勇者出動量不能超過 5。', check: s => s.m.t <= 5 },
-  { text: '本週學會 1 條新條款，或蓋出 2 次法務藍章。', check: s => s.learnedThisWeek > 0 || s.clauseUsedThisWeek >= 2 },
-  { text: '本週結束時，保戶要比週一還多。', check: s => s.m.c > s.weekStart.c },
-  { text: '本週至少識破 1 件無保單硬凹理賠。', check: s => s.fraudsThisWeek >= 1 },
-  { text: '本週結束時，現金要比週一還多（或維持 10）。', check: s => s.m.g > s.weekStart.g || s.m.g >= 10 },
-  { text: '本週結束時，現金與保戶皆至少為 5。', check: s => s.m.g >= 5 && s.m.c >= 5 },
-  { text: '本週整週突襲理賠不超過 2 件。', check: s => s.raidsThisWeek <= 2 }
+  { text: '週五交錢時，現金比修城費多 5 以上', check: (s, quota) => s.m.g - quota >= 5 },
+  { text: '週五打烊時，保戶有 7 位以上', check: s => s.m.c >= 7 },
+  { text: '週五打烊時，勇者不超過 3', check: s => s.m.t <= 3 },
+  { text: '這週學會 1 條新條款，或蓋 2 次藍章', check: s => s.learnedThisWeek > 0 || s.clauseUsedThisWeek >= 2 },
+  { text: '這週抓到 2 個騙子', check: s => s.fraudsThisWeek >= 2 },
+  { text: '這週的突襲理賠不超過 1 件', check: s => s.raidsThisWeek <= 1 }
 ];
 
 // ---------- 結局 ----------
