@@ -45,7 +45,7 @@
 
   const page = async () => {
     const kumade = await get('./kumade.js');
-    const cell = {}; let spend = 0, skin = 'day', one = 'new', look = 'a';
+    const cell = {}; let spend = 0, skin = 'day', one = 'new', look = 'd';
     document.body.insertAdjacentHTML('beforeend', '<div class="bar p"></div><div class="bar k"></div><div class="bar v"></div><div class="show"></div>');
     const [pay, kind, view] = document.querySelectorAll('.bar'), box = document.querySelector('.show');
     // 照累計金額把東西發好，跟伺服器 sp_sync 的規則一樣（支持包的寬口拉桿另外買，不發）
@@ -75,14 +75,14 @@
       pay.innerHTML = kind.innerHTML = view.innerHTML = '';
       const button = (bar, name, pressed, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; if (pressed != null) b.setAttribute('aria-pressed', pressed); b.onclick = fn; bar.append(b); };
       [30, 150, 1000, 3000, 10000].forEach(n => button(pay, `儲 ${n.toLocaleString()}`, null, () => topUp(n))); button(pay, '歸零', null, reset);
-      [['a', 'A 滿掛'], ['b', 'B 攤位'], ['c', 'C 吊串']].forEach(([id, n]) => button(kind, n, look === id, () => { look = id; one = 'new'; const c = cell.new; if (c.win) { c.win.__kmdLook = id; c.win.__g.ev(`${CLEAN} renderHub(); ${DOWN} 1`); } show(); }));
+      [['d', '新：浮世繪'], ['a', '上一版']].forEach(([id, n]) => button(kind, n, look === id, () => { look = id; one = 'new'; const c = cell.new; if (c.win) { c.win.__kmdLook = id; c.win.__g.ev(`${CLEAN} renderHub(); ${DOWN} 1`); } show(); }));
       [['day', '白天'], ['night', '晚上']].forEach(([id, n]) => button(view, n, skin === id, () => { skin = id; Object.values(cell).forEach(c => { if (c.win) { c.win.SHOWA_TITLE.skin = () => c.win.__skin(skin); c.win.__skin(skin); c.win.__g.ev(`renderHub(); ${DOWN} 1`); } }); show(); }));
       if (!wide()) [['old', '現在'], ['new', '熊手']].forEach(([id, n]) => button(view, n, one === id, () => { one = id; show(); }));
       Object.entries(cell).forEach(([id, c]) => { c.f.hidden = !wide() && id !== one; });
       const v = Object.values(cell).filter(c => !c.f.hidden), k = Math.min((box.clientHeight - 42) / 800, (box.clientWidth - 16 - 12 * (v.length - 1)) / v.length / 390);
       v.forEach(c => { c.fr.style.transform = `scale(${k})`; c.fr.parentElement.style.cssText = `width:${390 * k}px;height:${800 * k}px`; });
     };
-    window.__page = { cell, look: id => [...kind.children][{ a: 0, b: 1, c: 2 }[id]].click(), topUp, reset, spend: () => spend };
+    window.__page = { cell, look: id => [...kind.children][{ d: 0, a: 1 }[id]].click(), topUp, reset, spend: () => spend };
     ready('old', '現在'); ready('new', '酉市熊手');
     addEventListener('resize', show); show();
   };
