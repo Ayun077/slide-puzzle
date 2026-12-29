@@ -6740,13 +6740,13 @@
     activeVistaFxRafs = [];
     if (vistaLive) { vistaLive.stop(); vistaLive = null; }
   }
-  // 主頁和選關頁的風景會動：vista-art.js 開場後才下載；沒載到就照舊是靜止圖加光點
+  // 主頁、選關、挑戰、道場的風景會動：vista-art.js 開場後才下載；沒載到就照舊是靜止圖加光點
   let vistaLive = null, vistaArt = null;
   const vistaArtFetch = () => vistaArt || (vistaArt = new Promise(ok => {
     if (globalThis.__SHOWA_HEADLESS) return;
     const go = () => setTimeout(() => {
       const s = document.createElement('script');
-      s.src = './vista-art.js?v=2';
+      s.src = './vista-art.js?v=3';
       s.onload = () => { if (window.VISTA) ok(window.VISTA); };
       s.onerror = () => { vistaArt = null; };
       document.head.appendChild(s);
@@ -9544,6 +9544,7 @@
         </div>
       `;
       startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), 10, './vista_challenge.webp');
+      startVistaLive(vistaCard.querySelector('.vista-art-img'), vistaCard.querySelector('.vista-fx-cv'), 'challenge', 50);
       hubContent.appendChild(vistaCard);
       const dc = getDailyConfig();
       const dailyDone = save.dailyClearedDate === dc.today;
@@ -9634,6 +9635,7 @@
       </div>
     `;
     startRegionVistaFx(dojoCard.querySelector('.vista-fx-cv'), 5, './vista_dojo.webp');
+    startVistaLive(dojoCard.querySelector('.vista-art-img'), dojoCard.querySelector('.vista-fx-cv'), 'dojo', 50);
     hubContent.appendChild(dojoCard);
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
