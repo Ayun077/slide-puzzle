@@ -143,28 +143,14 @@
   #storyOverlay[data-bg="train"] .vn-scene { animation: none; }
 }
 
-/* Sumimaru acts out the opening: one drawing, place and size per line */
-.vn-cat-act { display: none; position: absolute; inset: 0; background: 50% 100% / 100% 100% no-repeat; }
-#storyPortrait[data-act] > :not(.vn-cat-act), #storyPortrait[data-act]::before { display: none; }
-#storyPortrait[data-act] > .vn-cat-act { display: block; }
-#storyPortrait[data-act="wake"] > .vn-cat-act { background-image: url(assets/story/wake.webp); }
-#storyPortrait[data-act="sniff"] > .vn-cat-act { background-image: url(assets/story/sniff.webp); }
-#storyPortrait[data-act="book"] > .vn-cat-act { background-image: url(assets/story/book.webp); }
-#storyPortrait[data-act="count"] > .vn-cat-act { background-image: url(assets/story/count.webp); }
-#storyPortrait[data-act="tangle"] > .vn-cat-act { background-image: url(assets/story/tangle.webp); }
-#storyPortrait[data-act="track"] > .vn-cat-act { background-image: url(assets/story/track.webp); }
-#storyPortrait[data-act="lounge"] > .vn-cat-act { background-image: url(assets/story/lounge.webp); }
-#storyPortrait[data-act] { animation: none; }
-#storyPortrait[data-enter="leap"] { animation: vnLeap 0.52s cubic-bezier(0.4, 0, 0.7, 1) both, vnSlap 0.36s ease-in 0.6s 3; }
-#storyPortrait[data-enter="rise"] { animation: vnRise 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
-#storyPortrait[data-enter="sniff"] { animation: vnSniff 1.6s ease-in-out infinite; }
-#storyPortrait[data-enter="shake"] { animation: vnTangle 0.16s linear 5; }
-@keyframes vnLeap { 0% { translate: 110% -30%; } 45% { translate: 45% -52%; } 100% { translate: 0 0; } }
-@keyframes vnSlap { 0%, 100% { translate: 0 0; } 45% { translate: 0 -7%; } 70% { translate: 0 1.5%; } }
-@keyframes vnRise { from { translate: 0 60%; } to { translate: 0 0; } }
-@keyframes vnSniff { 0%, 45%, 100% { translate: 0 0; } 12%, 32% { translate: -2% -3%; } 22% { translate: 0 -1%; } }
-@keyframes vnTangle { 0%, 100% { translate: 0 0; } 25% { translate: -2% 0; } 75% { translate: 2% 0; } }
-@media (prefers-reduced-motion: reduce) { #storyPortrait[data-enter], #storyPortrait > .vn-cat-act { animation: none !important; } }
+/* Sumimaru acts out the opening on the desk (story-cat.js); the desk is a second picture to the right of the office */
+.vn-bg[data-bg="office"]::before { content: ''; position: absolute; left: calc(100% - 1px); top: 0; width: 100%; height: 100%; background: url(assets/bg/office_desk.jpg) 0 0 / 100% 100% no-repeat; }
+.vn-bg[data-bg="office"]::after { right: -100%; }
+.vn-actor { position: absolute; inset: 0; }
+.vn-act { position: absolute; left: 0; top: 0; visibility: hidden; background-repeat: no-repeat; will-change: transform; }
+.vn-act-paper, .vn-act-scrap { transform-origin: 0 0; background: #f6ead0; }
+.vn-act-paper { width: 58px; height: 34px; margin: -17px 0 0 -29px; background: linear-gradient(#60505c, #60505c) 9px 10px / 34px 4px no-repeat, linear-gradient(#60505c, #60505c) 9px 19px / 22px 4px no-repeat, #f6ead0; }
+.vn-act-scrap { width: 17px; height: 15px; clip-path: polygon(0 10%, 45% 0, 100% 25%, 85% 60%, 100% 95%, 35% 85%, 5% 100%, 15% 50%); }
 
 /* one button language: red block = main action, plain underlined words = everything else */
 .letter-card .secondary-btn, #cloudOverlay .secondary-btn, .app-shell .victory-bar .act-btn, .nt-reroll, .rank-help, .hrp-shop, .fb-kk .fb-btn.ghost, .ad-sim-btn:not(.primary), #levelsOverlay .yokai-detail-box .zukan-gaiden-btn, #storyOverlay .vn-skip {
@@ -204,3 +190,66 @@ body:has(#storyOverlay.open) .home-screen * { animation-play-state: paused !impo
 .nt-how { gap: 0; }
 .nt-how-row { border: 0; }
 .nt-how-row + .nt-how-row { border-top: 1px dashed rgba(40, 22, 18, 0.4); }
+
+/* story box and tutorial box: flat torn paper; Sumimaru's lines use his own bubble with ears (same as the home screen) */
+#storyOverlay .vn-box[data-kind], .app-shell .tutorial-coach {
+  box-sizing: border-box; border: 20px solid transparent !important; border-image: url(assets/home/bubble.webp) 46 fill / 30px stretch !important;
+  background: linear-gradient(#fbf2da, #fbf2da) 50% 50% / calc(100% - 14px) calc(100% - 56px) no-repeat border-box, linear-gradient(#fbf2da, #fbf2da) 50% 50% / calc(100% - 56px) calc(100% - 16px) no-repeat border-box !important; /* 墊紙，九宮格接縫才不會透出細線 */
+  color: #17100d; font-family: var(--hand); filter: none;
+}
+#storyOverlay .vn-box[data-kind] { padding: 0; }
+#storyOverlay .vn-box[data-kind]:not([data-kind="cat"]) { border-image: url(assets/home/edge.webp) 20 / 8px stretch !important; background: linear-gradient(#fbf2da, #fbf2da) 50% 50% / calc(100% - 12px) calc(100% - 12px) no-repeat border-box !important; }
+#storyOverlay .vn-box[data-kind="msg"] { border-image-source: url(assets/home/edge_pap.webp) !important; background-image: linear-gradient(#d5ccb6, #d5ccb6) !important; }
+#storyOverlay .vn-box[data-kind="cat"]::before, .app-shell .tutorial-coach::before {
+  content: ''; position: absolute; left: 14px; top: -45px; width: 76px; height: 29px; background: url(assets/home/ears.webp) 0 0 / 100% 100% no-repeat; pointer-events: none;
+}
+#storyOverlay .vn-scene ~ .vn-box[data-kind][data-kind][data-kind] .vn-name { position: static; display: block; width: auto; margin: 0 0 4px; padding: 0; border: 0; background: none; color: #a52a22; font: 700 15px/1.3 var(--hand); letter-spacing: 0.04em; }
+#storyOverlay .vn-box[data-kind] .vn-text { font-family: var(--hand); font-weight: 700; }
+#storyOverlay .vn-next, .app-shell .tut-next-btn {
+  border: 0 !important; border-image: none !important; border-radius: 0 !important; min-height: 44px; padding: 0 18px 3px; font: 700 17px var(--hand); white-space: nowrap;
+  background: linear-gradient(0deg, #8f2822 5px, transparent 5px), #c83c32 !important; clip-path: polygon(0 3%, 22% 0, 55% 4%, 100% 1%, 99% 46%, 100% 97%, 68% 100%, 34% 96%, 1% 100%, 1.5% 52%);
+}
+.app-shell .tutorial-coach { overflow: visible; min-height: 122px; padding: 0 2px; gap: 10px; border-width: 16px !important; } /* 三行的高度，換句子時盤面才不會跳 */
+.app-shell.has-coach .stage-banner-slot { min-height: 144px; padding-top: 22px; }
+.app-shell .tut-avatar { display: none; }
+.app-shell .tut-msg { font: 700 15.5px/1.45 var(--hand); }
+.app-shell .tut-step-badge { padding: 0; border: 0; background: none; color: #a52a22; font: 700 15px/1.3 var(--hand); }
+.app-shell .tut-skip-btn { font: 700 14px/1.3 var(--hand); color: #55432f; text-underline-offset: 4px; }
+html[data-lang="ja"] .app-shell .tut-msg, html[data-lang="en"] .app-shell .tut-msg { font-size: 14.5px; }
+@media (max-height: 700px), (max-width: 370px) { html[data-lang] .app-shell .tut-msg { font-size: 14px; line-height: 1.4; } .app-shell .tutorial-coach { min-height: 108px; gap: 8px; border-width: 14px !important; } .app-shell .tut-next-btn { padding: 0 12px 3px; font-size: 15px; } .app-shell.has-coach .stage-banner-slot { min-height: 126px; padding-top: 18px; } }
+.app-shell .tutorial-coach::before { top: -41px; }
+html:is([data-lang="en"], [data-lang="ja"]) .app-shell .tutorial-coach { min-height: 138px; }
+@media (max-height: 700px), (max-width: 370px) { html:is([data-lang="en"], [data-lang="ja"]) .app-shell .tutorial-coach { min-height: 128px; } }
+
+/* one room everywhere: same wood wall behind every screen, flat colour, no glow, no gradient */
+
+/* 1 關卡：近黑色空底換成主頁那面深藍木牆，盤面像掛在牆上 */
+body:has(.app-shell:not(.hidden)) .altar-backdrop { background: #1a1f3a url(assets/home/wall.webp) 50% 0 / 440px auto; }
+body:has(.app-shell:not(.hidden)) .altar-backdrop > * { display: none; }
+
+/* 2 盤面的布改成一整塊平塗，不要中間亮四周暗 */
+.board-svg .washi-tone-e { stop-color: var(--paper-c) !important; }
+
+/* 3 墨丸頭像拿掉黑圈 */
+.app-shell .cat-dialogue-bar .cat-avatar { box-shadow: none; border: 0; background: none; border-radius: 0; }
+
+/* 4 圖鑑上半截跟下面同一面牆 */
+#levelsOverlay .zukan-card, #levelsOverlay .zukan-card > .modal-header, #levelsOverlay .zukan-progress, #levelsOverlay .zukan-claim, #levelsOverlay .zukan-tabs { background-color: transparent !important; }
+#levelsOverlay .zukan-card { background: #1a1f3a url(assets/home/wall.webp) 50% 0 / 440px auto !important; }
+
+/* 5 夜巡挑符、岔路：同一面牆，不用漸層夜空 */
+.nt-scene { background: #1a1f3a url(assets/home/wall.webp) 50% 0 / 440px auto; }
+
+/* 6 天明：漸層天空改成四條平塗色帶，太陽和燈籠不發光 */
+#dawnOverlay { background: linear-gradient(180deg, #232a52 0 14%, #4a3a5e 14% 27%, #8d5560 27% 38%, #c9785a 38%); }
+.dawn-sun { box-shadow: none; }
+.dawn-head h2 { text-shadow: none; }
+.dawn-hill { background: radial-gradient(60% 100% at 25% 100%, #231b2c 58%, transparent 58.6%), radial-gradient(70% 100% at 80% 100%, #231b2c 58%, transparent 58.6%); }
+.dawn-hill::after { height: 70vh; background: #231b2c; -webkit-mask-image: none; mask-image: none; }
+.yl.lit, .yl.big { box-shadow: none; }
+.home-moon { box-shadow: none; }
+
+/* 7 說明小字跟標題同一種手寫楷體（數字不變） */
+.shop-good-desc, .shop-item-desc, .shop-item-sub, .license-sub, .license-perks li, .look-info, .look-info *, .rules-card, .rules-card *, .fail-desc, .nt-scene button, .dawn-stats, .cb-id small, .cb-head, .story-arch-card * { font-family: var(--wenkai), var(--font-serif) !important; }
+.nt-cards .nt-fu-d { color: #2c1f12; font-size: 15px; }
+.app-shell .stage-shelf .act-btn.hint-btn { filter: none; box-shadow: none !important; }
