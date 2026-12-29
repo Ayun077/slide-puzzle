@@ -7784,7 +7784,7 @@
       hubKeepsakeBtn.classList.toggle('has-set', kSets > 0);
     }
     if (!tabUnlocked[activeTab]) activeTab = 'stages';
-    if (activeTab === 'shop' && !tabUnlocked[shopView] && shopView !== 'store') shopView = 'marbles';
+    if (activeTab === 'shop' && !tabUnlocked[shopView] && shopView !== 'store' && shopView !== 'rake') shopView = 'marbles';
     // 齒輪改造、彈珠收藏收在商店底下
     const viewTab = activeTab === 'shop' && shopView !== 'store' ? shopView : activeTab;
     if (activeTab === 'shop') markShopSeen(shopView);
@@ -8284,13 +8284,14 @@
         { id: 'upgrades', label: L('齒輪改造', '歯車改造', 'Upgrades') },
         { id: 'marbles', label: L('彈珠收藏', '玉', 'Marbles') },
         { id: 'cosmetics', label: L('對戰外觀', '対戦装飾', 'Looks') },
-        { id: 'store', label: walletOn() ? L('御用金兌換', '御用金両替', 'Koban') : L('金錠兌換', '金塊両替', 'Ingots') }
+        { id: 'store', label: L('兌換', '両替', walletOn() ? 'Koban' : 'Ingots') },
+        { id: 'rake', label: L('熊手', '熊手', 'Rake'), dot: kumadeLate() }
       ].forEach(o => {
         // 沒解鎖的也列出來（上鎖），讓玩家知道商店底下還有這一頁可以變強
-        const locked = o.id !== 'store' && !tabUnlocked[o.id];
+        const locked = o.id !== 'store' && o.id !== 'rake' && !tabUnlocked[o.id];
         const b = document.createElement('button');
-        b.className = `sub-pill ${shopView === o.id ? 'active' : ''}${locked ? ' locked' : ''}`;
-        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot' }[o.id])}<span>${escHtml(o.label)}</span>${locked ? `<small>${escHtml(featureWhere(o.id))}</small>` : ''}`;
+        b.className = `sub-pill ${shopView === o.id ? 'active' : ''}${locked ? ' locked' : ''}${o.dot ? ' has-dot' : ''}`;
+        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot', rake: 'ingot' }[o.id])}<span>${escHtml(o.label)}</span>${locked ? `<small>${escHtml(featureWhere(o.id))}</small>` : ''}`;
         b.addEventListener('click', () => {
           if (locked) { sfxWoodThud(); walletToast(L(`${featureWhere(o.id)}後開放`, `${featureWhere(o.id)}で開放`, `${featureWhere(o.id)} to unlock`)); return; }
           if (shopView !== o.id) { shopView = o.id; sfxWoodThud(); renderHub(); }
@@ -8308,6 +8309,8 @@
       renderRankTab();
     } else if (viewTab === 'shop') {
       renderShopTab();
+    } else if (viewTab === 'rake') {
+      hubContent.appendChild(buildCharmLadder());
     } else if (viewTab === 'cosmetics') {
       mountVsShop();
     } else if (viewTab === 'marbles') {
@@ -9830,7 +9833,7 @@
       lines: [`${marbleHook(m)}<details class="marble-more"><summary>${L('詳細數值', '詳しい数値', 'Details')}</summary>${marbleTips(m)}</details>`, L('到彈珠分頁換上。所有模式都能用', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.')]
     };
   }
-  // ===== 商店最下面的酉市熊手：累計儲值每到一檔，攤主多綁一件（2026-12-29 定案）=====
+  // ===== 商店「熊手」分頁：累計儲值每到一檔，攤主多綁一件（2026-12-29 定案）=====
   // 原圖在 design/kumade/draw.js。位置照 360×592 的版面：門檻 → [中心 x, 中心 y, 大小]
   const KUMADE_SLOT = { 0: [166, 376, 56], 30: [30, 434, 44], 60: [66, 460, 44], 150: [116, 366, 58], 200: [217, 372, 56], 300: [102, 482, 44], 450: [270, 364, 64], 600: [341, 238, 50], 800: [256, 482, 44], 1000: [60, 206, 58], 1300: [292, 460, 44], 1600: [240, 164, 58], 2000: [182, 164, 54], 2500: [300, 190, 76], 3600: [122, 176, 78], 4400: [56, 332, 80], 5000: [84, 258, 68], 6000: [330, 434, 46], 8000: [292, 278, 92], 9000: [328, 336, 62], 10000: [186, 260, 146] };
   const KUMADE_IDS = ['koban', 'wide', 'toll', 'free', 'spare', 'bell', 'chest', 'banner', 'pouch', 'hammer', 'bulwark', 'rake', 'senryo', 'raiko', 'kinshachi', 'goyo']; // kumade_goods.webp 的格子順序（4×4）
@@ -9950,13 +9953,14 @@
     };
     step();
   }
+  const kumadeLate = () => { const k = kumadeState(); return spendLadder().some(t => kumadeOwned(t) && !k.seen.includes(t.spend)); }; // 到手了還沒演
   const kumadeQuiet = () => !kumadeBusy && !run && activeTab === 'shop' && !document.querySelector('.modal:not(.hidden)');
-  // 畫好之後：有剛到手的先演；沒有的話，第一次露出一半時跳說明
+  // 畫好之後：有剛到手的先演；沒有的話，第一次翻到這頁時跳說明
   function kumadeWatch(rake) {
-    const k = kumadeState(), late = () => spendLadder().some(t => kumadeOwned(t) && !kumadeState().seen.includes(t.spend));
-    if (!kumadeBusy && late()) {
+    const k = kumadeState();
+    if (!kumadeBusy && kumadeLate()) {
       const wait = setInterval(() => {
-        if (!rake.isConnected || !late()) { clearInterval(wait); return; }
+        if (!rake.isConnected || !kumadeLate()) { clearInterval(wait); return; }
         if (kumadeQuiet()) { clearInterval(wait); kumadeArrive(); }
       }, 400);
       return;
@@ -11494,8 +11498,13 @@
       <span class="kx-price big">${escHtml(mPrice)}</span>`);
     hubContent.appendChild(plans);
     hubContent.appendChild(buildPassCard());
-    // 累計回饋卡放最下面：不放標題、不放說明文字，點格子才看細節
-    hubContent.appendChild(buildCharmLadder());
+    // 剛儲值到帳：翻到熊手那一頁，演綁上去
+    if (kumadeLate()) {
+      const page = hubContent.lastElementChild, wait = setInterval(() => {
+        if (!page.isConnected || !kumadeLate()) { clearInterval(wait); return; }
+        if (kumadeQuiet()) { clearInterval(wait); shopView = 'rake'; renderHub(); hubContent.scrollTop = 0; }
+      }, 400);
+    }
   }
 
   // 右上角金錠計數器：今天還有廣告可看就開電視，看完了就開商店

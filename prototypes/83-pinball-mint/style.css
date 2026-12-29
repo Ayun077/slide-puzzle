@@ -5748,7 +5748,7 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 @media (max-height: 720px) { .ks-hero small { font-size: 13px; line-height: 1.25; } .ks-hero p { margin: 1px 0 0; font-size: 13px; line-height: 1.3; } .ks-hero em { font-size: 20px; line-height: 1.15; } .ks-hero .ks-go { min-height: 32px; margin-top: 4px; font-size: 15px; } html[data-lang="en"] .ks-hero em { font-size: 18px; } html[data-lang="en"] .ks-shelf footer { gap: 0 9px; padding-left: 8px; padding-right: 4px; } html[data-lang="en"] .ks-shelf footer span { font-size: 11.5px; } }
 @media (max-height: 650px) { .ks-item { width: 44px; } .ks-cab { padding: 4px 0 5px; } }
 #hubContent > .codex-tabs .sub-pill.locked { padding: 3px 2px; font-size: 12px; line-height: 1.2; white-space: normal; color: #9a8564; }
-#hubContent > .shop-sub-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .shop-sub-bar .sub-pill { min-width: 0; padding-left: 1px; padding-right: 1px; } .shop-sub-bar .sub-pill.active { font-size: 16px; }
+#hubContent > .shop-sub-bar { display: flex; flex-wrap: nowrap; } .shop-sub-bar .sub-pill { min-width: 0; padding-left: 1px; padding-right: 1px; } .shop-sub-bar .sub-pill.active { font-size: 16px; }
 .shop-sub-bar .sub-pill small { display: block; font-size: 11px; white-space: nowrap; }
 
 /* ===== 整頁木牆：成就、劇情、選關、挑戰、天下一番（2026-12-22）===== */
@@ -6442,3 +6442,12 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .mei-tier i { font-size: max(11px, 5.3cqw); }
 .mei-tier small, html[data-lang="en"] .mei-tier i, html[data-lang="en"] .mei-tier small { font-size: max(11px, 4.3cqw); }
 .look-stage .mei-slip .name-title { font-size: max(11px, 1em); }
+
+/* 商店五個分頁：寬度照字數分。熊手那一頁整頁都是攤子 */
+.shop-sub-bar .sub-pill { flex: 1 1 auto; }
+#hubContent:has(> .kumade) > .codex-tabs { margin-bottom: 0; }
+#hubContent:has(> .kumade) { width: 100%; }
+#hubContent:has(> .codex-tabs) > .kumade { max-width: none; margin: 0; }
+.kumade .kumade-head { border-radius: 0; }
+.kumade .kumade-rake { display: flex; align-items: flex-end; justify-content: center; }
+.kumade .kumade-tag { position: sticky; left: auto; bottom: 8px; margin-bottom: 2%; transform: none; }
