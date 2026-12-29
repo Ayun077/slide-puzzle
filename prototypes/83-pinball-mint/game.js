@@ -15137,7 +15137,7 @@
     const tick = now => {
       if (!cv.isConnected || run !== mine || !run.offer || btn.classList.contains('chosen')) return;
       requestAnimationFrame(tick);
-      const t = cv.offsetHeight < 48 ? -1 : Math.max(0, now - t0) / 1000 % RELIC_LOOP - RELIC_REST, key = t < 0 ? 'rest' : String(Math.floor(t * 30));
+      const t = cv.offsetHeight < 40 ? -1 : Math.max(0, now - t0) / 1000 % RELIC_LOOP - RELIC_REST, key = t < 0 ? 'rest' : String(Math.floor(t * 30));
       if (key === was || !cv.offsetWidth) return; // 停著的時候不重畫，動的時候一秒 30 張就夠
       was = key;
       if (t < 0) { drawDraftArt(cv, pk); return; }
