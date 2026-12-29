@@ -310,5 +310,5 @@
     for (let i = 0; i < 7000; i++) { const r = hash(i * 3 + 5); c.fillStyle = r < 0.55 ? `rgba(234,227,208,${0.12 + r * 0.6})` : `rgba(40,30,30,${(r - 0.5) * 0.22})`; c.fillRect(hash(i * 3 + 6) * W, hash(i * 3 + 7) * tall(id), 0.6 + r * 0.8, 0.6 + r * 0.8); }
     c.restore();
   }
-  window.VISTA = { draw, tall, ids: Object.keys(SCENES) };
+  window.VISTA = { draw, tall, ids: Object.keys(SCENES), kit: { use: cx => { c = cx; rough = 1; }, grp, spl, noise, hash, blob, poly, box, disc, line, dash, roof, lamp, folk, K, P, W, H } };
 })();
