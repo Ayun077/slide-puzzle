@@ -504,7 +504,7 @@ const RELICS = L([
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次藍章，勇者就退後一點。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完三件「魔界大小事」，就多一位保戶。' },
   { id: 'vipBell', name: '黃金搖鈴', desc: '辦成 VIP 的案子或抓到騙子，多拿一點現金。領到時也先給一點。' },
-  { id: 'slimeCrown', name: '史萊姆王冠', desc: '保戶滿 7 位，每週五多拿一點現金。' }
+  { id: 'slimeCrown', name: '史萊姆王冠', desc: '每週五開門，保戶滿 7 位就多拿一點現金。' }
 ]);
 
 // 2026-12-11 小物三派系：同派湊齊 2 件、3 件各啟動一個套裝效果
@@ -2372,10 +2372,11 @@ function startDay(isColdOpen = false) {
 
   if (isFinalDay()) q.push({ kind: 'finale', n: 1 }, { kind: 'finale', n: 2 }, { kind: 'finale', n: 3 });
   state.queue = q;
-  // 裁紙刀：週五一開門就給，第一週趕得上繳修城費，第二週趕得上決戰（決戰提早到週四就週四給）
-  if (hasRelic('knife') && (isFinalDay() || state.day === 4)) {
-    changeMeters({ g: 1 });
-    showToast(RELICS.find(x => x.id === 'knife').name, T('拆開一封信，裡面有現金'));
+  // 裁紙刀、王冠：週五一開門就給，第一週趕得上繳修城費，第二週趕得上決戰（決戰提早到週四就週四給）
+  if (isFinalDay() || state.day === 4) {
+    const fridayCash = (id, text) => { changeMeters({ g: 1 }); showToast(RELICS.find(x => x.id === id).name, text); };
+    if (hasRelic('knife')) fridayCash('knife', T('拆開一封信，裡面有現金'));
+    if (hasRelic('slimeCrown') && state.m.c >= 7) fridayCash('slimeCrown', T('保戶滿 7 位，皇室送來分紅'));
   }
   if (state.day === 4) remindDirective();
   const shutterTitle = state.daily
@@ -2434,10 +2435,6 @@ function endWeek() {
   checkInstantGoals();
   SFX.goal();
   let note = dirNote + `<p class="good">${T('★ 第 {0} 週繳清修城費 {1}G！城牆的洞補好了，下週少賠幾間房子：現金 +3G', state.week, quota)}</p>`;
-  if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
-    changeMeters({ g: 1 });
-    note += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
-  }
   if (checkLose()) { ending(state.loseKind, T('撐到第 {0} 週{1}。', state.week, DAY_NAMES[Math.min(state.day, 4)])); return; }
   if (state.week < WEEKS || state.endless) {
     const baseUp = state.week >= 6 ? 4 : (state.rookieRun ? 2 : 3);
@@ -3666,8 +3663,7 @@ function checkLose() {
 }
 
 function finale(side) {
-  const { g, c, t } = state.m;  // 用玩家按下去時看到的數字判定；王冠的分紅之後才算
-  if (hasRelic('slimeCrown') && c >= 7) changeMeters({ g: 1 });
+  const { g, c, t } = state.m;  // 用玩家按下去時看到的數字判定
   const got = loadEndings();
   // 同時滿足多個劇情結局條件時，優先挑「尚未剪下」的結局，避免全結局收集互蓋
   const specials = [];
