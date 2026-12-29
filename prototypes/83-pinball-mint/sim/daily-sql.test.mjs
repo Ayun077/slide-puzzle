@@ -1,0 +1,41 @@
+// 每日番付排行榜 SQL 測試：用 PGlite 真的跑 ladder → account → wallet → season → plate → delete，再跑 daily.sql
+//   PGLITE_DIR=<裝了 @electric-sql/pglite@0.3 的資料夾> node sim/daily-sql.test.mjs（沒設就略過）
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+const dir = process.env.PGLITE_DIR;
+if (!dir) { console.log('SKIP 沒有設定 PGLITE_DIR'); process.exit(0); }
+const base = join(dir, 'node_modules', '@electric-sql', 'pglite', 'dist');
+const { PGlite } = await import(pathToFileURL(join(base, 'index.js')).href);
+const { pgcrypto } = await import(pathToFileURL(join(base, 'contrib', 'pgcrypto.js')).href);
+const db = new PGlite({ extensions: { pgcrypto } }), sql = f => readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8');
+await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin;
+  create schema if not exists extensions; create schema auth;
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+  create table auth.users (id uuid primary key); grant usage on schema public, auth, extensions to anon, authenticated, service_role;`);
+for (const f of ['ladder.sql', 'account.sql', 'wallet.sql', 'season.sql', 'delete.sql', 'daily.sql', 'daily.sql', 'plate.sql']) await db.exec(sql(f));
+let fail = 0; const ok = (c, t) => { if (!c) fail++; console.log(`${c ? 'OK ' : 'NG '} ${t}`); };
+const U = [1, 2, 3].map(n => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`);
+for (const u of U) await db.exec(`insert into auth.users values ('${u}')`);
+const run = (role, uid, q) => db.transaction(async tx => { await tx.exec(`set local role ${role}; select set_config('test.uid', '${uid || ''}', true);`); return (await tx.query(q)).rows; });
+const can = async (role, uid, q) => { try { await run(role, uid, q); return true; } catch { return false; } };
+const one = async (uid, q) => Object.values((await run('authenticated', uid, q))[0])[0];
+const D = n => `((now() at time zone 'UTC')::date + (${n}))`, sub = (pct, secs = 60, day = 0, nm = '甲') => `select public.daily_submit('${nm}', ${D(day)}, ${pct}, ${secs})`;
+const rest = () => db.exec("update public.daily_scores set updated_at = now() - interval '1 minute'");
+ok(!await can('authenticated', null, sub(100)) && !await can('anon', null, sub(100)), '沒登入不能傳');
+ok(!await can('authenticated', U[0], 'select * from public.daily_scores'), '前端不能直接讀表');
+ok(!await can('authenticated', U[0], `insert into public.daily_scores (day, auth_uid, pct) values (current_date, '${U[0]}', 999)`), '前端不能直接寫表');
+for (const [q, t] of [[sub(0), '0 倍'], [sub(10001), '超過 100 倍'], [sub(100, 9), '不到 10 秒'], [sub(100, 60, 2), '後天'], [sub(100, 60, -2), '前天']]) ok(!await can('authenticated', U[0], q), `${t}被擋`);
+let r = await one(U[0], sub(135)); ok(r.pct === 135 && r.rank === 1 && r.total === 1, '第一筆收下，第 1 名');
+ok(!await can('authenticated', U[0], sub(200)), '10 秒內連傳被擋');
+await rest(); r = await one(U[0], sub(50)); ok(r.pct === 135, '打比較低不會洗掉紀錄');
+await one(U[1], sub(135, 60, 0, '乙')); await one(U[2], sub(300, 60, 0, '丙'));
+const b = await run('anon', null, `select * from public.daily_board(${D(0)}, 10)`); ok(b.map(x => x.name).join() === '丙,甲,乙', '高的在前，同分先打到的在前；沒登入也看得到');
+ok((await one(U[0], `select public.daily_me(${D(0)})`)).rank === 2, '自己的名次');
+ok(!(await run('anon', null, `select * from public.daily_board(${D(1)}, 10)`)).length, '隔天是新的榜');
+await one(U[0], "select public.vs_register_auth('名札甲')"); await rest(); await one(U[0], sub(400));
+ok((await run('anon', null, `select * from public.daily_board(${D(0)}, 1)`))[0].name === '名札甲', '有名札就用名札的名字');
+await db.exec("update public.daily_scores set day = (now() at time zone 'Asia/Taipei')::date");
+ok((await one(U[1], "select public.vs_plate_at('daily', 1, '名札甲')")).name === '名札甲', '點榜上的名字看得到名札');
+await one(U[0], 'select public.sp_delete_account()'); ok((await db.query(`select count(*)::int n from public.daily_scores where auth_uid = '${U[0]}'`)).rows[0].n === 0 && (await db.query('select count(*)::int n from public.daily_scores')).rows[0].n === 2, '刪帳號跟著刪成績，別人的留著');
+console.log(fail ? `失敗 ${fail} 項` : '全部通過'); process.exit(fail ? 1 : 0);

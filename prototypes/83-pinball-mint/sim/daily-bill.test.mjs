@@ -22,5 +22,11 @@ ok(end(false) === 12, '沒過給 12'); ok(end(true) === 140, '當天第一次過
 a.startStage(dc.stage.id, 'daily'); a.run.inDraft = false; a.run.openDrafts = 0; a.run.cash = 9e6; a.run.dropsLeft = 0; a.checkWaveAdvance();
 for (let i = 0; i < 600 && !a.run.gameOver; i++) a.pegShowTick ? a.pegShowTick(1 / 60) : a.stepPhysics(1 / 60);
 ok(!a.run.inDraft && a.run.wave <= 1, '打完一波不會跳下一波補給');
+{ // 排行：比帳單的幾倍
+  a.startStage(dc.stage.id, 'daily'); a.run.inDraft = false; a.run.mutator = null; a.run.cash = dc.bills[0] * 1.355; ok(a.dayPct(a.run) === 135 && a.dayX(135) === '×1.35', '賺到帳單 1.355 倍記 135，顯示 ×1.35');
+  a.save.dailyTop = null; a.finishRun(true); const x = a.dayBestPct(); a.startStage(dc.stage.id, 'daily'); a.run.cash = 1000; a.finishRun(false); ok(x === 135 && a.dayBestPct() === 135, '今日最高留最好的那次');
+  a.startStage(dc.stage.id, 'daily'); a.run.cash = 9e12; ok(a.dayPct(a.run) === 10000, '最多記 100 倍，跟伺服器上限一致');
+  a.save.dailyTop = { d: '2000-01-01', pct: 900 }; ok(a.dayBestPct() === 0, '隔天重新算');
+}
 a.startStage(3, 'campaign'); ok(!a.run.openDrafts && !a.run.inDraft && a.run.dropsLeft < 10, '主線照舊：沒有開局補給、珠數不變');
 process.exit(bad ? 1 : 0);
