@@ -2817,7 +2817,7 @@ function drawComicPage() {
   $('proPage').className = `pro-page ${pg.grid}`;
   $('prologue').classList.toggle('full', !!pg.full);
   $('proPage').innerHTML = pg.panels.map(p =>
-    `<div class="pro-panel ${p.bg || ''}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${(p.say || []).map(s => `<p class="pro-say ${s.at}">${s.wb ? esc(T(s.t)).replace(s.wb, `<wbr>${s.wb}`) : esc(T(s.t))}</p>`).join('')}</div>`).join('');
+    `<div class="pro-panel ${p.bg || ''}">${p.art(at)}${p.cap ? `<p class="pro-cap">${esc(T(p.cap))}</p>` : ''}${(p.say || []).map(s => `<p class="pro-say ${s.at}"${s.pos ? ` style="${s.pos}"` : ''}>${s.wb ? esc(T(s.t)).replace(s.wb, `<wbr>${s.wb}`) : esc(T(s.t))}</p>`).join('')}</div>`).join('');
   comicRun.n = 0;
   nextPanel();
 }
@@ -2839,7 +2839,7 @@ function endComic() {
   $('proPage').innerHTML = '';
   if (f) f();
 }
-function openPrologue(done) { openComic(window.DESK_COMICS.prologue, () => { store.set(PROLOGUE_KEY, '1'); if (done) done(); }); }
+function openPrologue(done) { openComic(window.DESK_COMICS.prologueSolo, () => { store.set(PROLOGUE_KEY, '1'); if (done) done(); }); }
 $('prologue').addEventListener('click', nextPanel);
 $('proSkip').addEventListener('click', e => { e.stopPropagation(); SFX.tick(); endComic(); });
 
@@ -4277,7 +4277,7 @@ $('ofRoom').addEventListener('click', e => {
   if ((v = hit('wish'))) { const o = loadOffice(); o.wish = o.wish === v ? null : v; saveOffice(); SFX.tick(); renderOffice(); return; }
   if ((v = hit('paper'))) { ofState.paper = v; renderOffice(); SFX.tick(); return; }
   if ((v = hit('hint'))) { ofState.hint = ofState.hint === v ? null : v; renderOffice(); SFX.tick(); return; }
-  if ((v = hit('comic'))) { openComic(v === '0' ? window.DESK_COMICS.prologue : v === 'end' ? STORY.finale : chapterOf(+v).pages); return; }
+  if ((v = hit('comic'))) { openComic(v === '0' ? window.DESK_COMICS.prologueSolo : v === 'end' ? STORY.finale : chapterOf(+v).pages); return; }
   if ((v = hit('flip'))) { const ids = myIds(), i = ids.findIndex(x => x.id === pickedId); pickedId = ids[(Math.max(0, i) + +v + ids.length) % ids.length].id; store.set(PICK_KEY, pickedId); SFX.stamp('ok'); renderOffice(); return; }
   if ((v = hit('term'))) { termLog().n = +v; saveOffice(); SFX.stamp('ok'); renderOffice(); renderIntro(); return; }
   if ((v = hit('perk'))) return buyPerk(v);
@@ -4743,7 +4743,7 @@ $('setHelp').addEventListener('click', () => {
   $('setModal').classList.add('hidden');
   openLetter(null, true);
 });
-$('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openComic(window.DESK_COMICS.prologue); });
+$('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openComic(window.DESK_COMICS.prologueSolo); });
 $('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
 $('setSfx').addEventListener('click', () => { music.sfx = !music.sfx; store.set(SFX_KEY, music.sfx ? 'on' : 'off'); renderSettings(); SFX.tick(); });
