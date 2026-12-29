@@ -6347,3 +6347,4 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .bk-say span { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; }
 #brokerModal .show-actions { margin-top: 14px; }
 @media (max-height: 640px) { .bk-lid { width: 112px; } }
+.perk-tip small { white-space: pre-line; } /* 小物說明第二行：這局發動幾次 */
