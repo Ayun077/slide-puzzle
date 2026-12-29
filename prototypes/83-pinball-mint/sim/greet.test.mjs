@@ -33,6 +33,7 @@ save.claimedDailyQuests = []; save.dailyStats = {}; save.gems = 60;
 let prev = '', twice = 0, chat = 0, odd = 0; const seen = new Set();
 const must0 = greetTips().some(t => t.must);
 if (must0) { api.achClaimAll(); }
+const box0 = api.save.brokerBox; api.save.brokerBox = { d: api.getTodayKey(), k: 'oni_gawara', held: false }; // 量平常的比例：黑市商人有貨時一定推銷，會擠掉閒聊
 for (let i = 0; i < 300; i++) {
   const g = greetPick(NOON + i * 36e5 % (DAY / 3));
   if (g.id === prev) twice += 1;
@@ -40,6 +41,7 @@ for (let i = 0; i < 300; i++) {
   if (!g.tip) chat += 1;
   if (!g.lines.length || g.lines.some(l => !l || /undefined|NaN|[{}|]/.test(l))) odd += 1;
 }
+api.save.brokerBox = box0;
 ok(!twice, '不會連兩次同一位');
 ok(seen.size === 16, `每個人都輪得到（${seen.size} 位）`);
 ok(!odd, '沒有漏填的字');
