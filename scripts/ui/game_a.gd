@@ -207,6 +207,54 @@ static func _palette_of(d: Dictionary) -> Array[Color]:
 	return out
 
 
+## 關卡背景提案（level_bg.gd）：kind 空字串就是現在的米色底
+var _bg_nodes: Array = []
+
+
+func apply_bg() -> void:
+	var LevelBg = load("res://scripts/ui/level_bg.gd")
+	for n: Node in _bg_nodes:
+		n.queue_free()
+	_bg_nodes.clear()
+	var on: bool = LevelBg.kind != "" and PixelUi.on()
+	PixelUi.style_label(_title, on)
+	if not on:
+		_title.add_theme_color_override("font_color", Ui.TEXT)
+		_title.remove_theme_color_override("font_shadow_color")
+	_info.add_theme_color_override("font_color", Color("#3a2414") if on else Ui.DIM)
+	_info.add_theme_color_override("font_outline_color", Color("#fff8e8"))
+	_info.add_theme_constant_override("outline_size", 8 if on else 0)
+	if on:
+		var U := 4.0
+		var bg := TextureRect.new()
+		bg.texture = LevelBg.texture(LevelBg.look_of(proto, level_no), ceili(_vp.x / U), ceili(_vp.y / U), int(_top / U), int(_buffer_ctrl.position.y / U))
+		bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.size = (Vector2(ceilf(_vp.x / U), ceilf(_vp.y / U))) * U
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
+		move_child(bg, 1)
+		_bg_nodes.append(bg)
+		var plank := Panel.new()  # 標題放在木板上
+		plank.add_theme_stylebox_override("panel", PixelUi.box(PixelUi.WOOD, "wood", 1))
+		plank.position = Vector2(182, _top)
+		plank.size = Vector2(_vp.x - 182 - 256, 80)
+		plank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(plank)
+		move_child(plank, 2)
+		_bg_nodes.append(plank)
+		if _thumb:
+			var card := Panel.new()
+			card.add_theme_stylebox_override("panel", PixelUi.box(Ui.PANEL, "plain", 0))
+			card.position = _thumb.position - Vector2(10, 10)
+			card.size = _thumb.custom_minimum_size + Vector2(20, 20)
+			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(card)
+			move_child(card, 3)
+			_bg_nodes.append(card)
+	_buffer_ctrl.queue_redraw()
+
+
 func _build() -> void:
 	Ui.background(self)
 	var ins := Ui.safe_insets(self)
@@ -524,6 +572,7 @@ func start() -> void:
 		_next_ctrl.position = Vector2(view.position.x, view.position.y - NEXT_H)
 		_next_ctrl.size = Vector2(view.size.x, NEXT_H)
 	_update_slot_size()
+	apply_bg()
 	Leaderboard.set_place(_track_mode(), level_no)
 	_start_ms = Time.get_ticks_msec()
 	_end_ms = 0
@@ -1094,7 +1143,11 @@ func _draw_boss_box() -> void:
 	var w := _boss_box.size.x - x0
 	var f := Ui.font_at(_boss_box, 20)
 	var fs := Ui.body_fs(20)
+	if not _bg_nodes.is_empty():
+		_boss_box.draw_string_outline(f, Vector2(x0, 26), tr(String(_boss["name"])), HORIZONTAL_ALIGNMENT_LEFT, w - 90, fs, 8, Color("#fff8e8"))
 	_boss_box.draw_string(f, Vector2(x0, 26), tr(String(_boss["name"])), HORIZONTAL_ALIGNMENT_LEFT, w - 90, fs, Ui.DANGER.darkened(0.2))
+	if not _bg_nodes.is_empty():
+		_boss_box.draw_string_outline(f, Vector2(x0, 26), "%d / %d" % [hp, total], HORIZONTAL_ALIGNMENT_RIGHT, w, fs, 8, Color("#fff8e8"))
 	_boss_box.draw_string(f, Vector2(x0, 26), "%d / %d" % [hp, total], HORIZONTAL_ALIGNMENT_RIGHT, w, fs, Ui.DIM)
 	var r := Rect2(x0, 38, w, 10 * u)
 	_boss_box.draw_rect(r, PixelUi.INK)
@@ -1112,6 +1165,8 @@ func _draw_boss_box() -> void:
 	if _boss_full > 0.0:
 		var fs2 := Ui.body_fs(17)
 		var lab := tr("攻擊倒數 %d 秒") % ceili(_boss_left) if _boss_go else tr("攻擊倒數：點方塊開始")
+		if not _bg_nodes.is_empty():
+			_boss_box.draw_string_outline(f, Vector2(x0, 94), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 8, Color("#fff8e8"))
 		_boss_box.draw_string(f, Vector2(x0, 94), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Ui.DANGER if _boss_go and _boss_left <= _boss_full * 0.4 else Ui.DIM)
 		var px0 := x0 + 220.0
 		var tr2 := Rect2(px0, 80, _boss_box.size.x - px0, 14)
@@ -1978,7 +2033,11 @@ func _draw_buffer() -> void:
 	var hfs := Ui.body_fs(22)
 	while hfs > 12 and hfont.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hfs).x > ci.size.x:  # 長語言（西班牙文等）縮字，不超出畫面（2026-12-06）
 		hfs -= 1
-	ci.draw_string(hfont, Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, ci.size.x, hfs, Ui.DANGER if danger else Ui.DIM)  # 像素模式小字用內文字型
+	if not _bg_nodes.is_empty():  # 有風景的時候：格子放在一塊木托盤上，提示字描奶油色邊
+		var a := _slot_rect(0)
+		ci.draw_style_box(PixelUi.box(PixelUi.WOOD, "wood", 1), Rect2(a.position, _slot_rect(cap - 1).end - a.position).grow_individual(14, 7, 14, 12))
+		ci.draw_string_outline(hfont, Vector2(0, 13), hint, HORIZONTAL_ALIGNMENT_LEFT, ci.size.x, hfs, 8, Color("#fff8e8"))
+	ci.draw_string(hfont, Vector2(0, 22 if _bg_nodes.is_empty() else 13), hint, HORIZONTAL_ALIGNMENT_LEFT, ci.size.x, hfs, Ui.DANGER if danger else Ui.DIM)  # 像素模式小字用內文字型
 	# 托盤升溫（2026-12-08 開發者）：剩 2 格（一般是放到第 4 格之前）空格先變暖色、慢慢脈動；
 	# 剩最後 1 格整排變紅、快閃、左右抖，不靠上面那行字提醒
 	var heat := ABoard.tray_heat(_shown_buffer.size(), cap) if board.state == ABoard.State.PLAYING else 0
