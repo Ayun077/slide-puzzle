@@ -40,7 +40,7 @@
 
   // ---- 筆法跟風景圖（design/vista-print/draw.js）、人物立繪（portraits.js）同一套：
   // 不描外框、大塊平色、邊緣像刀刻的有點毛、細節用筆刷、最後灑紙的顆粒。兩塊同色疊在一起時，只在重疊處留一道墨 ----
-  const K = PRINT.K, SKY = PRINT.RD, SEA = PRINT.U, STRAW = '#e6bd62', BARK = '#8a6a34', BAMBOO = '#3f8a63';
+  const K = PRINT.K, SKY = PRINT.RD, SEA = PRINT.U, STRAW = '#e6bd62', BARK = '#8a6a34', BAMBOO = '#3f8a63', HAY = '#f0dfae';
   let seed = 1;
   const hash = n => { let t = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); t = Math.imul(t ^ t >>> 12, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) / 4294967296; };
   const noise = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(i + seed * 977) * (1 - u) + hash(i + 1 + seed * 977) * u) * 2 - 1; };
@@ -107,12 +107,13 @@
       for (let j = 0; j < CLAW.n; j++) { const i = j - (CLAW.n - 1) / 2, q = i / ((CLAW.n - 1) / 2); hook(g, 180 + q * 40, 527, 212 + i * CLAW.gap, 104 + q * q * 34, CLAW); }
       [494, 501, 508].forEach(y => g.line(`M136 ${y}Q180 ${y + 5} 224 ${y - 2}`, 4.6, DEEP, [0.9, 0.9]));
     });
-    // 身體：一疊米俵，全部是墨色，只在邊上刻幾道稻草
-    const BALES = [[72, 198, 46], [128, 186, 44], [190, 180, 46], [250, 180, 48], [306, 196, 48], [326, 268, 42], [36, 272, 42], [62, 326, 54], [130, 318, 60], [206, 310, 72], [286, 320, 60], [322, 340, 40], [110, 250, 62], [250, 250, 70]];
-    BALES.forEach(([x, y, q]) => b.fill(oval(x, y, q), K));
-    c.save(); c.beginPath(); BALES.forEach(([x, y, q]) => { c.moveTo(x + q - 2, y); c.arc(x, y, q - 2, 0, 7); }); c.clip();
-    BALES.slice(0, 9).concat(BALES.slice(10, 12)).forEach(([x, y, q], j) => { const n = Math.round(q / 2.6), a0 = Math.atan2(y - 262, x - 180); for (let i = 0; i < n; i++) { const a = a0 + (i / (n - 1) - 0.5) * 2.5; b.line(`M${x + Math.cos(a) * q * 0.94} ${y + Math.sin(a) * q * 0.94}L${x + Math.cos(a) * q * (0.66 + hash(i + j * 9) * 0.12)} ${y + Math.sin(a) * q * (0.66 + hash(i + j * 9) * 0.12)}`, 2.6, STRAW, [0.7, 0.15]); } });
-    c.restore();
+    // 身體：一疊米俵，淺稻草色，正面一圈草繩、往中心收的稻草；俵跟俵疊在一起的地方留一道墨
+    const BALES = [[190, 178, 44], [128, 184, 42], [250, 180, 46], [70, 202, 46], [308, 200, 48], [326, 272, 42], [36, 276, 42], [108, 256, 58], [262, 262, 62], [184, 256, 58], [322, 340, 42], [60, 336, 54], [286, 326, 58], [130, 330, 58], [208, 326, 64]];
+    layer((x, g) => BALES.forEach(([X, Y, q], j) => {
+      g.f(oval(X, Y, q), HAY); g.line(oval(X, Y, q * 0.84).concat([[X + q * 0.84, Y]]), 3.4, STRAW, [1, 1]);
+      const n = Math.round(q / 2.4); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + j, z = 0.36 + hash(i + j * 31) * 0.16; g.line(`M${X + Math.cos(a) * q * 0.74} ${Y + Math.sin(a) * q * 0.74}L${X + Math.cos(a) * q * z} ${Y + Math.sin(a) * q * z}`, 2.2, i % 3 ? STRAW : BARK, [0.7, 0.15]); }
+      g.fill(oval(X, Y, q * 0.13), BARK);
+    }));
     layer((x, g) => { // 掛小判的紅繩、紙垂、粗草繩
       for (const [px, py] of Object.values(SLOT)) if (py > 412) { const t = px / W; g.line(`M${px} ${374 + 136 * t * (1 - t)}V${py - 10}`, 3.4, PRINT.PP, [1, 1]); }
       [[26, 386, -1], [334, 380, 1]].forEach(([px, py, f]) => g.fill(`M${px} ${py}h${13 * f}v19h${9 * f}v20h${9 * f}v24h${-15 * f}v-21h${-9 * f}v-20h${-7 * f}Z`, PRINT.PP));
@@ -179,9 +180,9 @@
       [58, 77].forEach(y => { g.f(`M3 ${y - 5}Q50 ${y - 1} 97 ${y - 5}V${y + 4}Q50 ${y + 8} 3 ${y + 4}Z`, STRAW); for (let i = 0; i < 11; i++) g.cut(8 + i * 8.4, y + 5, 13 + i * 8.4, y - 3, BARK, 1); });
       g.ball(56, 15, 11, STEEL[0]); g.cut(30, 25, 41, 18, PRINT.K, 1.6); g.cut(82, 25, 71, 18, PRINT.K, 1.6);
     },
-    rake(g) { // 大入袋：紅邊紙袋、上頭翻蓋
-      g.f('M20 5L79 7L81 95L19 94Z', PAPER[0]); g.fill('M24 25L75 26L77 90L23 90Z', PRINT.RD); g.fill('M29 30L70 31L72 85L28 85Z', PAPER[0]);
-      g.t('大', 50, 45, 29); g.t('入', 50, 72, 29); g.f('M20 5L79 7L80 18L50 27L19.5 17Z', PAPER[0]); g.f(g.e(50, 17, 5), RED[0]);
+    rake(g) { // 大入袋：紅紙袋、紙色的字心
+      g.f('M20 5L79 7L81 95L19 94Z', DEEP); g.fill('M28 32L71 33L73 87L27 87Z', PRINT.PP); g.t('大', 50, 47, 28); g.t('入', 50, 73, 28);
+      g.f('M20 5L79 7L80 17L50 27L19.5 16Z', PRINT.RD); g.fill(g.e(50, 17, 4.5), PRINT.Y);
     },
     free(g) { // 免租符：木札
       g.cord('M50 20C34 0 66 0 50 20', 4); g.f('M50 12L80 26V95H20V26Z', WOOD[0]); [[27, 34, 27, 60], [73, 60, 72, 88], [31, 86, 50, 87]].forEach(k => g.cut(...k, WOOD[1], 1.5));
@@ -217,10 +218,14 @@
     const c = cv.getContext('2d'), k = cv.width / 100;
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 100, 100); c.save(); c.lineJoin = c.lineCap = 'round'; seed = t.spend + 7;
     c.translate(3, 3); c.scale(0.94, 0.94); GOODS[t.charm || t.mcharm || t.gpart || t.gmarble || 'koban'](kit(c, Math.min(1.1, 50 / size), Math.min(7, 330 / size)));
-    c.restore(); if (own) grain(c);
+    c.restore();
+    if (own) { // 剪紙疊上去的影子：只落在右下，不是外框
+      const v = document.createElement('canvas'); v.width = cv.width; v.height = cv.height; const x = v.getContext('2d'); x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#6b4a26'; x.fillRect(0, 0, v.width, v.height);
+      grain(c); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-over'; const z = cv.width / size; c.drawImage(v, z * 1.5, z * 2); c.restore();
+    }
     if (own) return;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.93;
-    c.fillStyle = '#5a4840'; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#b8955a'; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
   const titleOf = t => t.ingot ? L(`御用金 ${t.ingot.toLocaleString()}`, `御用金 ${t.ingot.toLocaleString()}`, `${t.ingot.toLocaleString()} Koban`) : spendRewardInfo(t).name;
   const need = t => t.spend ? L(`累計 ${nt(t.spend)}，還差 ${nt(Math.max(0, t.spend - spentNow()))}`, `累計 ${nt(t.spend)}`, `At ${nt(t.spend)} total`) : L('買支持包附贈', '応援パックに付属', 'Comes with the Support Pack');
