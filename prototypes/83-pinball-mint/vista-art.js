@@ -61,9 +61,10 @@
   const sea = (list, col, w) => list.forEach((d, i) => mv(glint(d[0], d[1], d[2], i), () => dash([d], col, w)));
   const clouds = (list, col, w) => list.forEach((d, i) => mv(cloud(d[0], i), () => dash([d], col, w)));
   // 往下飄：掉出下緣從上緣回來，左右也一樣
-  const fall = (x, y, vx, vy, i) => { const w = W + 40, h = H + 24, ph = hash(i * 11 + 5) * TAU; return { f(c, t, k) { const nx = ((x + vx * t + 20) % w + w) % w - 20, ny = ((y + vy * t + 12) % h + h) % h - 12; c.translate(nx - x + 5 * k * Math.sin(t * 1.4 + ph), ny - y); } }; };
+  const fall = (x, y, vx, vy, i) => { const w = W + 40, h = H + 24, ph = hash(i * 11 + 5) * TAU; return { far: 1, f(c, t, k) { const nx = ((x + vx * t + 20) % w + w) % w - 20, ny = ((y + vy * t + 12) % h + h) % h - 12; c.translate(nx - x + 5 * k * Math.sin(t * 1.4 + ph), ny - y); } }; };
   // 開過去再從右邊回來；from～to 是往左走的範圍，hold 是走完停幾秒
   const travel = (from, to, v, hold = 0) => { const L = from - to, T = L / v + hold; return t => from - Math.min(L, ((t + from / v) % T) * v); };
+  // far：會走很遠，不能用原本的位置判斷看不看得到
   // 固定取樣的筆畫：形狀每格都變，毛邊也不會亂跳
   function stroke(c, pts, w, col, ends = 0.3) {
     const n = pts.length - 1, A = [], B = [];
@@ -76,7 +77,7 @@
     const norm = ring.map((_, i) => { const a = ring[(i + n - 3) % n], b = ring[(i + 3) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / d, -(b[0] - a[0]) / d]; });
     const mid = ring.reduce((a, b) => a + b[1], 0) / n, L = inks.map(p => spl(p));
     const push = (x, t) => Math.max(0, Math.min(1, (x - x0 + 8) / (50 * q))) * q * (4.6 * Math.sin(TAU * (x - 15 * t) / (62 * q)) + 2.6 * Math.sin(TAU * (x - 11 * t) / (101 * q) + 1));
-    return { draw(c, t, k) {
+    return { far: go, draw(c, t, k) {
       if (go) c.translate(go(t), 0);
       c.fillStyle = P; c.beginPath();
       ring.forEach(([x, y], i) => { const d = k * push(x + (y < mid ? 0 : 26 * q), t), px = x + norm[i][0] * d + jit[i][0], py = y + norm[i][1] * d + jit[i][1]; i ? c.lineTo(px, py) : c.moveTo(px, py); });
@@ -103,8 +104,8 @@
       [[566, 70, 548, 104, 512, 138], [580, 70, 578, 100, 566, 140], [596, 70, 616, 104, 632, 140], [610, 74, 656, 112, 706, 140]].forEach(a => line([[a[0], a[1]], [a[2], a[3]], [a[4], a[5]]], 2.4, R, [0.5, 0.2]));
       grp(4); box(-5, 146, 810, 100, U); sea([[430, 158, 60], [520, 164, 90], [650, 157, 70], [390, 178, 44], [470, 186, 80], [600, 180, 60], [700, 190, 80], [560, 204, 70], [680, 216, 60], [392, 154, 52], [404, 168, 36]], P);
       // 小船：從右邊開進來，走到屋台後面，約一分半一趟
-      { const go = travel(160, -480, 7), ride = { f(c, t, k) { c.translate(go(t) + 690, 222 + Math.sin(t * 1.3) * 1.6 * k); c.rotate(Math.sin(t * 1.3 + 0.9) * 0.035 * k); c.translate(-690, -222); } };
-        grp(30); mv(ride, () => { blob([[640, 212], [640, 212], [742, 208], [742, 208], [726, 230], [660, 232]], K); line([[688, 212], [690, 134]], 4, K); poly([[696, 140], [740, 200], [696, 202]], P); poly([[683, 150], [683, 202], [652, 204]], R); }); mv({ f(c, t) { c.translate(go(t), 0); } }, () => dash([[628, 236, 60], [710, 234, 56]], P)); }
+      { const go = travel(160, -480, 7), ride = { far: 1, f(c, t, k) { c.translate(go(t) + 690, 222 + Math.sin(t * 1.3) * 1.6 * k); c.rotate(Math.sin(t * 1.3 + 0.9) * 0.035 * k); c.translate(-690, -222); } };
+        grp(30); mv(ride, () => { blob([[640, 212], [640, 212], [742, 208], [742, 208], [726, 230], [660, 232]], K); line([[688, 212], [690, 134]], 4, K); poly([[696, 140], [740, 200], [696, 202]], P); poly([[683, 150], [683, 202], [652, 204]], R); }); mv({ far: 1, f(c, t) { c.translate(go(t), 0); } }, () => dash([[628, 236, 60], [710, 234, 56]], P)); }
       // 山坡上的町家
       grp(5); blob([[-10, 250], [-10, 54], [60, 60], [150, 88], [240, 118], [300, 152], [340, 200], [350, 250]], K);
       [[4, 78, 74], [92, 98, 70], [178, 128, 66], [10, 126, 82], [112, 146, 78], [214, 164, 70], [16, 176, 90], [130, 192, 84]].forEach(([x, y, l], i) => { grp(6 + i); box(x + 3, y, l - 6, 30, K); roof(x, y, l, 17, U); [0, 1, 2].forEach(k => { if ((i + k) % 4) box(x + 10 + k * (l - 20) / 3, y + 7, 12, 12, (i + k) % 3 ? P : R); }); });
@@ -204,7 +205,7 @@
       // 迴廊
       grp(8); box(-5, 186, 330, 12, R); for (let i = 0; i < 9; i++) { box(6 + i * 38, 130, 9, 58, R); box(6 + i * 38, 198, 9, 40, K); } line([[-5, 170], [322, 170]], 4, R, [1, 1]); box(-5, 120, 326, 16, K); roof(-10, 126, 332, 30, R); poly([[-10, 104], [-10, 40], [90, 46], [146, 104]], K); for (let i = 0; i < 6; i++) line([[8 + i * 18, 56], [12 + i * 22, 98]], 2, R, [0.5, 0.3]);
       [[70, R], [150, P], [228, Y]].forEach(([x, col], i) => mv(nod(x, 186, i), () => folk(x, 186, 1.3, col, 0, '#f3c9b0'))); [44, 120, 196, 272].forEach((x, i) => mv(sway(x, 137, 0.22, i * 0.9), () => lamp(x, 150, 6, Y)));
-      grp(9); [[704, 168, 1], [764, 182, 1.3]].forEach(([x, y, k], i) => mv({ f(c, t, q) { c.translate(x - 30 * q * (1 - Math.cos(t * 0.09 + i * 0.4)), y + Math.sin(t * 1.2 + i * 2) * 1.5 * q); c.rotate(Math.sin(t * 1.2 + i * 2 + 0.9) * 0.04 * q); c.translate(-x, -y); } }, () => { blob([[x - 22 * k, y], [x - 22 * k, y], [x + 22 * k, y], [x + 22 * k, y], [x + 14 * k, y + 9 * k], [x - 14 * k, y + 9 * k]], K); poly([[x - 12 * k, y - 38 * k], [x + 13 * k, y - 38 * k], [x + 15 * k, y - 4], [x - 14 * k, y - 4]], P); line([[x, y], [x, y - 44 * k]], 2.6, K); }));
+      grp(9); [[704, 168, 1], [764, 182, 1.3]].forEach(([x, y, k], i) => mv({ far: 1, f(c, t, q) { c.translate(x - 30 * q * (1 - Math.cos(t * 0.09 + i * 0.4)), y + Math.sin(t * 1.2 + i * 2) * 1.5 * q); c.rotate(Math.sin(t * 1.2 + i * 2 + 0.9) * 0.04 * q); c.translate(-x, -y); } }, () => { blob([[x - 22 * k, y], [x - 22 * k, y], [x + 22 * k, y], [x + 22 * k, y], [x + 14 * k, y + 9 * k], [x - 14 * k, y + 9 * k]], K); poly([[x - 12 * k, y - 38 * k], [x + 13 * k, y - 38 * k], [x + 15 * k, y - 4], [x - 14 * k, y - 4]], P); line([[x, y], [x, y - 44 * k]], 2.6, K); }));
     },
     // 箱根：楓谷、鐵橋、蒸汽火車
     4() {
@@ -307,7 +308,7 @@
       grp(12); box(-5, 212, 810, 40, K); for (let i = 0; i < 14; i++) line([[8 + i * 60, 250], [12 + i * 60, 230], [36 + i * 60, 224], [58 + i * 60, 230], [62 + i * 60, 250]], 3, O, [1, 1]);
       // 火車往左開走，過幾秒再從右邊進站
       const go = travel(330, -830, 34, 4);
-      grp(13); mv({ f(c, t, k) { c.translate(go(t), Math.abs(Math.sin(t * 6)) * -0.8 * k); } }, () => { box(488, 182, 80, 30, K); box(536, 166, 34, 46, K); box(500, 162, 18, 24, K); box(492, 186, 48, 20, G); box(540, 170, 26, 36, G); box(504, 166, 10, 20, G); box(546, 179, 12, 12, Y); disc(494, 196, 8, P); [504, 524, 546].forEach(x => { disc(x, 211, 7.6, K); disc(x, 211, 3, O); }); [[572, 74], [652, 74], [732, 74]].forEach(([x, l]) => { box(x, 178, l, 32, K); box(x, 200, l, 4, B); [0, 1, 2, 3].forEach(i => box(x + 7 + i * 16, 184, 10, 11, Y)); }); });
+      grp(13); mv({ far: 1, f(c, t, k) { c.translate(go(t), Math.abs(Math.sin(t * 6)) * -0.8 * k); } }, () => { box(488, 182, 80, 30, K); box(536, 166, 34, 46, K); box(500, 162, 18, 24, K); box(492, 186, 48, 20, G); box(540, 170, 26, 36, G); box(504, 166, 10, 20, G); box(546, 179, 12, 12, Y); disc(494, 196, 8, P); [504, 524, 546].forEach(x => { disc(x, 211, 7.6, K); disc(x, 211, 3, O); }); [[572, 74], [652, 74], [732, 74]].forEach(([x, l]) => { box(x, 178, l, 32, K); box(x, 200, l, 4, B); [0, 1, 2, 3].forEach(i => box(x + 7 + i * 16, 184, 10, 11, Y)); }); });
       mv(plume([[506, 166], [496, 150], [520, 136], [556, 140], [592, 126], [650, 122], [654, 134], [606, 146], [566, 158], [526, 158]], [], 509, 162, 0.42, go), () => { blob([[506, 166], [496, 150], [520, 136], [556, 140], [592, 126], [650, 122], [654, 134], [606, 146], [566, 158], [526, 158]], P); });
     },
     // 千本鳥居
@@ -377,26 +378,34 @@
   const bits = {}, since = {};
   function record(id) {
     if (bits[id]) return bits[id];
-    const out = []; let cur = null, p;
-    const pen = { beginPath() { p = new Path2D(); }, moveTo(x, y) { p.moveTo(x, y); }, lineTo(x, y) { p.lineTo(x, y); }, closePath() { p.closePath(); }, fill() { cur.push([p, this.fillStyle]); } };
+    const out = []; let cur = null, p, lo = 0, hi = 0;
+    const pen = { beginPath() { p = new Path2D(); }, moveTo(x, y) { p.moveTo(x, y); lo = Math.min(lo, x); hi = Math.max(hi, x); }, lineTo(x, y) { p.lineTo(x, y); lo = Math.min(lo, x); hi = Math.max(hi, x); }, closePath() { p.closePath(); }, fill() { cur.push([p, this.fillStyle]); } };
     const still = () => { cur = []; out.push({ list: cur }); };
     c = pen; rough = 1; still();
-    M = (m, fn) => { const o = { m, list: [], ph: out.length }; cur = o.list; fn(); out.push(o); still(); };
+    M = (m, fn) => { const o = { m, list: [], ph: out.length }; cur = o.list; lo = 1e9; hi = -1e9; fn(); if (!m.far && hi >= lo) o.span = [lo - 30, hi + 30]; out.push(o); still(); };
     try { SCENES[id](); } finally { M = null; }
     return bits[id] = out.filter(o => o.m || o.list.length);
   }
   const play = (cx, list, swap) => { for (const [p, col] of list) { cx.fillStyle = swap && swap[col] || col; cx.fill(p); } };
   // cv 蓋在原圖上，裁切方式跟原圖一樣（object-fit: cover，對準 focus%）
   function live(cv, id, focus = 50) {
-    const parts = record(id), cx = cv.getContext('2d'), stat = { n: 0, ms: 0, max: 0 };
+    const all = record(id), cx = cv.getContext('2d'), stat = { n: 0, ms: 0, max: 0 };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let sheets = [], grain = null, w = 0, h = 0, z = 1, ox = 0, oy = 0, last = -1, fps = 30, on = true, raf = 0;
+    let parts = [], sheets = [], grain = null, w = 0, h = 0, z = 1, ox = 0, oy = 0, last = -1, fps = 30, on = true, raf = 0;
     const sheet = fn => { const s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d'); x.setTransform(z, 0, 0, z, ox, oy); fn(x); return s; };
     function fit() {
       const d = Math.min(2, devicePixelRatio || 1), nw = Math.round(cv.clientWidth * d), nh = Math.round(cv.clientHeight * d);
       if (!nw || !nh) return false;
       if (nw === w && nh === h) return true;
       w = cv.width = nw; h = cv.height = nh; z = Math.max(w / W, h / H); ox = (w - W * z) * focus / 100; oy = (h - H * z) / 2; last = -1;
+      // 窗外的不畫，中間沒東西動的底合成一張
+      parts = [];
+      for (const o of all) {
+        const end = parts[parts.length - 1];
+        if (o.m) { if (!o.span || (o.span[1] * z + ox > 0 && o.span[0] * z + ox < w)) parts.push(o); }
+        else if (end && !end.m) end.list = end.list.concat(o.list);
+        else parts.push({ list: o.list });
+      }
       sheets = parts.map(o => !o.m && o.list.length > 14 ? sheet(x => play(x, o.list)) : null); // 筆畫少的直接畫，省記憶體
       grain = sheet(speckle);
       return true;
