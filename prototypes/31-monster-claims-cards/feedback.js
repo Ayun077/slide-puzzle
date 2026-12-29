@@ -88,9 +88,9 @@
   const close = document.getElementById('setClose');
   if (!close) return;
   const b = document.createElement('button');
-  b.id = 'setFeedback'; b.className = 'btn'; b.type = 'button'; b.textContent = fb.text().entry;
+  b.id = 'setFeedback'; b.className = 'sh-pn'; b.type = 'button'; b.innerHTML = `<i>${H.art ? H.art() : ''}</i><b>${fb.text().entry}</b>`;
   b.addEventListener('click', fb.open);
-  close.before(b);
+  document.getElementById('setTiles').append(b);
   const p = document.createElement('a');
   p.className = 'fb-privacy'; p.href = './privacy.html'; p.target = '_blank'; p.rel = 'noopener';
   p.textContent = { cn: '隐私', en: 'Privacy', ja: 'プライバシー', ko: '개인정보' }[LANG[H.lang] || H.lang] || '隱私';

@@ -31,5 +31,27 @@ function photo(at, pics, bg, i = 0) {
 }
 // 主線封面：用那一章第一頁的最後一格
 const cover = (at, pages) => { const p = pages[0].panels[pages[0].panels.length - 1]; return `<div class="or-fill ${p.bg || ''}">${p.art(at)}</div>`; };
-return { hub, tab, me, photo, cover };
+// 特勤、續約、豪華包這幾張的上格：[底色, 圖]。圖貼齊底邊、整張都看得到，背景由底色鋪滿
+const wide = (w, h, body) => svg(w, h, body, 'xMidYMax meet');
+const desk = `<rect x="-600" y="312" width="1700" height="60" fill="#fff" ${L}/>`;
+const sheet = {
+  daily: at => ['ray', wide(450, 326, `${at('king', 'angry', -26, 6, 318)}${KIT.bell(354, 194, 1.75)}${desk}`)],
+  term: (at, signed) => ['red', wide(450, 326, `${at('king', 'smug', -26, 6, 318)}${KIT.paper(352, 204, 2.3, 7, signed ? 'ok' : '')}${desk}`)],
+  // 商品：兩個一排
+  goods: arts => ['ray', wide(450, 212 * Math.ceil(arts.length / 2) + 10, arts.map((put, i) => put(i === arts.length - 1 && i % 2 === 0 ? 125 : 15 + (i % 2) * 220, (i >> 1) * 212, 200)).join(''))],
+  ad: at => ['sun', wide(450, 326, `${at('merchant', 'happy', 66, 6, 318)}${desk}`)]
+};
+// 設定的每一格
+const pic = (body, fit = 'xMidYMid meet') => svg(160, 124, body, fit);
+const set = {
+  music: () => pic(`<path d="M62 92 V26 L116 14 V80" fill="none" stroke="#111" stroke-width="10" stroke-linejoin="round"/><path d="M62 44 L116 32" stroke="#111" stroke-width="10"/><ellipse cx="49" cy="94" rx="18" ry="14" fill="#e8112d" ${L}/><ellipse cx="103" cy="82" rx="18" ry="14" fill="#e8112d" ${L}/>`),
+  sfx: () => pic(`<path d="M30 42 H54 L88 14 V110 L54 82 H30 Z" fill="#e8112d" ${L}/><path d="M104 42 Q118 62 104 82 M120 28 Q144 62 120 96" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/>`),
+  pro: (at, item, crystal) => pic(crystal(20, 2, 120)),
+  story: at => cover(at, window.DESK_COMICS.prologue),
+  help: at => pic(`${KIT.paper(122, 58, 1.05, 8)}${at('king', 'smug', -8, 10, 118)}`, 'xMidYMax meet'),
+  restart: () => pic(`<path d="M103 34 A40 40 0 1 0 118 70" fill="none" stroke="#111" stroke-width="15"/><path d="M118 6 V48 H76 Z" fill="#e8112d" ${L}/>`),
+  lobby: () => pic(`<rect x="44" y="6" width="72" height="124" fill="#111"/><path d="M44 6 L94 24 V130 H44 Z" fill="#e8112d" ${L}/><circle cx="82" cy="78" r="6" fill="#ffe100"/>`, 'xMidYMax meet'),
+  mail: at => pic(`${at('king', 'stern', 46, 10, 118)}${KIT.paper(36, 74, 1, -10)}<path d="M64 24 L46 72 l-9 12 l0 -15 L54 20 Z" fill="#ffe100" ${L}/>`, 'xMidYMax meet')
+};
+return { hub, tab, me, photo, cover, sheet, set };
 })();
