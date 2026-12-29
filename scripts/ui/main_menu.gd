@@ -2606,6 +2606,15 @@ func show_map(mode: String = "") -> void:
 	if not SaveData.mode_unlocked(_map_mode, total) or LevelLib.count(_map_mode) == 0:
 		_map_mode = "a"
 	var mm := _map_mode
+	if PixelUi.on() and (_map_region < 0 or Themes.first_level(_map_region) > LevelLib.count(mm)):
+		_map_region = -1
+		var ms: RefCounted = load("res://scripts/ui/map_scene.gd").new(self)
+		ms.show_map(mm, total)
+		if mm == "a":
+			await get_tree().process_frame
+			if is_instance_valid(ms.rule) and ms.rule.is_inside_tree() and not ms.rule.is_queued_for_deletion():
+				_region_reward_popup(ms.rule)
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 12)
 	if _map_region >= 0:
