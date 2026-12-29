@@ -15087,8 +15087,7 @@
       say(0.5, word, 9, 44, n > 1 ? 13 : 18, n > 1 ? 20 : 25);
     } else if (base === 'wild_mystery_box') { // 袋口一開，零件跳出來
       const ks = ['mult', 'split', 'gold', 'piggy', 'magnet', 'fan'].slice(0, 3 * n), sh = t < 0.5 ? Math.sin(t * 40) * 1.5 : 0;
-      c.save(); c.translate(44 + sh, 76); c.fillStyle = '#a5332a'; c.strokeStyle = '#29211f'; c.lineWidth = 2; c.beginPath(); c.moveTo(-9, -10); c.quadraticCurveTo(-24, 12, -12, 14); c.lineTo(12, 14); c.quadraticCurveTo(24, 12, 9, -10); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#f6c453'; c.fillRect(-10, -9, 20, 4); c.strokeRect(-10, -9, 20, 4); c.restore();
+      c.save(); c.translate(44 + sh, 76); drawLuckyBag(c); c.restore();
       const at = n > 1 ? [[11, 40], [33, 40], [55, 40], [77, 40], [12, 68], [76, 68]] : [[16, 45], [44, 45], [72, 45]];
       ks.forEach((kk, i) => { const a = 0.5 + i * (n > 1 ? 0.14 : 0.25), q = Math.min(1, Math.max(0, (t - a) / 0.35)); if (q > 0) peg(44 + (at[i][0] - 44) * q, 64 + (at[i][1] - 64) * q - Math.sin(q * Math.PI) * 8, n > 1 ? 8 : 11, false, kk); });
       say(0.5, word, 9, 44, 15, 22);
@@ -15145,6 +15144,11 @@
     };
     requestAnimationFrame(tick);
   }
+  function drawLuckyBag(c) { // 福袋：紅布袋、黃繩，原點在袋子中間
+    c.fillStyle = '#a5332a'; c.strokeStyle = '#29211f'; c.lineWidth = 2; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-9, -10); c.quadraticCurveTo(-24, 12, -12, 14); c.lineTo(12, 14); c.quadraticCurveTo(24, 12, 9, -10); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#f6c453'; c.fillRect(-10, -9, 20, 4); c.strokeRect(-10, -9, 20, 4);
+  }
   function drawDraftArt(cv, pk) {
     const S = 88; // 畫面上的寬高
     const k = 5;
@@ -15170,7 +15174,22 @@
       c.fillStyle = '#fff8ea'; c.strokeStyle = '#29211f'; c.lineWidth = 1; c.lineJoin = 'round'; c.beginPath();
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? 1.7 : 5.5; c.lineTo(6 + Math.cos(a) * q, -13 + Math.sin(a) * q); }
       c.closePath(); c.fill(); c.stroke();
-    } else c.drawImage(uiIconCanvas({ wild_golden_rain: 'cash', wild_overclock: 'gear', wild_mystery_box: 'starter' }[pk.kind], '#3a2618'), -12, -12, 24, 24);
+    } else if (pk.kind === 'wild_golden_rain') { // 錢從上面落下來，底下堆了一排
+      c.strokeStyle = '#a5332a'; c.lineWidth = 1.1; c.lineCap = 'round'; c.beginPath();
+      [[-9, -5], [8, -8], [0, 3]].forEach(([x, y]) => [-2, 2].forEach(d => { c.moveTo(x + d, y - 11); c.lineTo(x + d, y - 7.5); })); c.stroke();
+      [[-9, -5], [8, -8], [0, 3], [-10, 13], [-3.3, 14.5], [3.3, 14.5], [10, 13]].forEach(([x, y]) => { c.save(); c.translate(x, y); c.scale(0.5, 0.5); fdBall(c, 0, 0, 9); c.restore(); });
+    } else if (pk.kind === 'wild_overclock' && !starable().length) { // 沒零件能升星：補零件，不畫星星
+      [['mult', -8, -4], ['gold', 8, 5]].forEach(([k2, x, y]) => { c.save(); c.translate(x, y); c.scale(0.7, 0.7); drawShowaPeg(c, k2, 0, 0, 12, THEMES[0], 0, 0, false, 1); c.restore(); });
+    } else if (pk.kind === 'wild_overclock') { // 太鼓升一顆星：上面蓋著大星星
+      c.save(); c.translate(-3, 4); drawShowaPeg(c, 'mult', 0, 0, 12, THEMES[0], 0, 0, false, 1); c.restore();
+      c.fillStyle = '#f6c453'; c.strokeStyle = '#29211f'; c.lineWidth = 1.4; c.lineJoin = 'round'; c.beginPath();
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? 3.6 : 8.5; c.lineTo(9 + Math.cos(a) * q, -9 + Math.sin(a) * q); }
+      c.closePath(); c.fill(); c.stroke();
+    } else if (pk.kind === 'wild_mystery_box') { // 袋口露出兩個零件
+      c.scale(0.88, 0.88); c.translate(0, 4);
+      [['split', -6, -11], ['gold', 6, -12]].forEach(([k2, x, y]) => { c.save(); c.translate(x, y); c.scale(0.55, 0.55); drawShowaPeg(c, k2, 0, 0, 12, THEMES[0], 0, 0.3, false, 1); c.restore(); });
+      drawLuckyBag(c);
+    }
   }
 
   // 拿一張補給。金札份量加倍：零件的 amt 已經乘好，其他種類做兩次
