@@ -491,28 +491,28 @@ const RELIC_ICONS = {
 };
 
 const RELICS = L([
-  { id: 'skull', name: '骷髏紙鎮', desc: '每週前 2 次讓保戶減少的選擇，退保的會變少。' },
-  { id: 'lens', name: '稽查放大鏡', desc: '抓包無保單升級為「現金 +3、勇者 −1」，可疑申請書浮現墨漬。' },
-  { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶達 8 位以上時，每天打烊保費額外 +1。' },
-  { id: 'inkPad', name: '雙層法務印泥', desc: '每週法務藍章免費額度 +2、蓋藍章獲「現金 +1」，並標示可學新條款的「新判例」選項。' },
-  { id: 'crowPerch', name: '公關烏鴉架', desc: '週末勇者升級減為 +1（領取時勇者 ≥ 5 立即 −1）。' },
-  { id: 'abacus', name: '哥布林算盤', desc: '每週前 2 次大筆花費會打折。' },
-  { id: 'piggy', name: '寶箱怪存錢筒', desc: '每累積 2 次讓保戶增加的選擇自動獲「現金 +1」。' },
-  { id: 'incense', name: '安眠薰香爐', desc: '突襲理賠門檻提高 2 點（勇者 7 才 1 件突襲）。' },
-  { id: 'knife', name: '黑曜石裁紙刀', desc: '魔王指令達成額外 +2、未達成免扣（領取時現金 +1）。' },
-  { id: 'ledger', name: '會計骷髏的帳本', desc: '帳做得漂亮：每週五的修城費變少。' },
-  { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次法務藍章，勇者 −1。' },
-  { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完 3 件「魔界大小事」，保戶 +1。' },
-  { id: 'vipBell', name: '黃金搖鈴', desc: 'VIP 大單與抓詐保多拿現金 +1；領取時現金 +1。' },
-  { id: 'slimeCrown', name: '史萊姆王冠', desc: '保戶達 7 位以上時，每週五結算額外獲現金 +2。' }
+  { id: 'skull', name: '骷髏紙鎮', desc: '每週前兩次有保戶要走，都會少走一位。' },
+  { id: 'lens', name: '稽查放大鏡', desc: '騙子的申請書會有記號。抓到時罰金更多，勇者也退後一點。' },
+  { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶滿 8 位，每天打烊多收一點保費。' },
+  { id: 'inkPad', name: '雙層法務印泥', desc: '藍章每週多蓋兩次，每蓋一次還能收一點錢。' },
+  { id: 'crowPerch', name: '公關烏鴉架', desc: '每到週末，勇者少前進一點。領的時候勇者滿 5，會馬上退後一點。' },
+  { id: 'abacus', name: '哥布林算盤', desc: '每週前兩次花大錢，都會便宜一點。' },
+  { id: 'piggy', name: '寶箱怪存錢筒', desc: '保戶每增加兩次，就多一點現金。' },
+  { id: 'incense', name: '安眠薰香爐', desc: '勇者要再多 2 點，才會來突襲。' },
+  { id: 'knife', name: '黑曜石裁紙刀', desc: '領到時，馬上拿一點現金。' },
+  { id: 'ledger', name: '會計骷髏的帳本', desc: '每週五的修城費便宜一點。' },
+  { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次藍章，勇者就退後一點。' },
+  { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完三件「魔界大小事」，就多一位保戶。' },
+  { id: 'vipBell', name: '黃金搖鈴', desc: '辦成 VIP 的案子或抓到騙子，多拿一點現金。領到時也先給一點。' },
+  { id: 'slimeCrown', name: '史萊姆王冠', desc: '保戶滿 7 位，每週五多拿一點現金。' }
 ]);
 
 // 2026-12-11 小物三派系：同派湊齊 2 件、3 件各啟動一個套裝效果
 const RELIC_SCHOOL = { lens: 'audit', vipBell: 'audit', ledger: 'audit', knife: 'audit', inkPad: 'law', goldStamp: 'law', abacus: 'law', crowPerch: 'law', incense: 'law', slimePot: 'care', piggy: 'care', slimeCrown: 'care', skull: 'care', memeBoard: 'care' };
 const SCHOOLS = L({
-  audit: { name: '稽查派', b2: '每週多 1 件可疑申請', b3: '抓到詐保再 +1G、勇者 −1' },
-  law: { name: '法務派', b2: '每週藍章免費額度 +1', b3: '蓋藍章時勇者 −1' },
-  care: { name: '經營派', b2: '保戶 6 位以上時，每天打烊現金 +1', b3: '讓保戶增加的選項多 +1 保戶' }
+  audit: { name: '稽查派', b2: '每週多一個騙子可以抓', b3: '抓到騙子錢更多，勇者退後一點' },
+  law: { name: '法務派', b2: '藍章每週多蓋一次', b3: '每蓋一次藍章，勇者退後一點' },
+  care: { name: '經營派', b2: '保戶滿 6 位，每天打烊多一點現金', b3: '保戶增加時，再多一位' }
 });
 function schoolN(sc) { return state && state.relics ? state.relics.filter(id => RELIC_SCHOOL[id] === sc).length : 0; }
 function schoolMod(k) {
@@ -4401,7 +4401,7 @@ const RELIC_QUIPS = L({
   lens: '拿放大鏡對著窗外照了一下——勇者看起來還是很遠。',
   knife: '魔王拆信刀閃過一道寒光，連空氣都被裁齊了。',
   goldStamp: '純金大印章沉甸甸的，蓋起來一定特別響亮！',
-  gossipBoard: '八卦佈告欄上貼著：「傳說骷髏將軍其實很怕癢」。',
+  memeBoard: '八卦佈告欄上貼著：「傳說骷髏將軍其實很怕癢」。',
   vipBell: '叮咚！清脆的黃金鈴聲讓窗口外排隊的魔物精神一振。',
   slimeCrown: '史萊姆王冠Ｑ彈有光澤，戴上去感覺能多收兩成保費。'
 });
@@ -4452,7 +4452,7 @@ if ($('relicBar')) {
       else if (id === 'vipBell') SFX.bell();
       else SFX.tick();
       const r = RELICS.find(x => x.id === id);
-      if (r) showTapTip(r.name, `${r.desc}｜${RELIC_QUIPS[id] || ''}`);
+      if (r) showTapTip(r.name, RELIC_QUIPS[id] ? `${r.desc}｜${RELIC_QUIPS[id]}` : r.desc);
     }
   });
 }

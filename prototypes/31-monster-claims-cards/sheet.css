@@ -24,6 +24,7 @@ html[lang="ja"] .sh-say { word-break: auto-phrase; }
 .sh-relic:nth-child(3n+1) > i { background: radial-gradient(circle, #ffe100 0 34%, rgba(255,225,0,0) 58%), repeating-conic-gradient(#111 0 1.5deg, #ffe100 1.5deg 8deg); } .sh-relic:nth-child(3n+2) > i { background: radial-gradient(circle, #fff 0 34%, rgba(255,255,255,0) 58%), repeating-conic-gradient(#e8112d 0 5deg, #fff 5deg 11deg); }
 .sh-relic > div { align-self: center; padding: 9px 12px 9px 20px; } .sh-relic b { display: block; font-size: 23px; line-height: 1.2; } .sh-relic p { margin: 5px 0 0; font-size: max(15px, var(--tx)); font-weight: 700; line-height: 1.4; }
 .sh-relic .sch { display: inline-block; margin-top: 5px; padding: 1px 8px; border: 2px solid; font-style: normal; font-size: max(13px, var(--tx)); } .sh-relic .sch-hint { display: block; margin-top: 3px; font-size: max(13px, var(--tx)); }
+.sh-relic :is(p, .sch-hint) { text-wrap: pretty; } html[lang="ko"] .sh-relic :is(p, .sch-hint) { word-break: keep-all; }
 /* 特勤 */
 .daily-sheet { display: grid; gap: 10px; } .daily-sheet p { margin: 0; line-height: 1.5; font-weight: 700; }
 .daily-goal { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 9px; border: 5px solid #111; background: #ffe100; font-size: 22px; } .daily-goal .ic { width: 30px; height: 30px; }
