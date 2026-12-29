@@ -15,6 +15,7 @@ var _pots := {}        # 顏色 -> 按鍵
 var _used := {}
 var _brush := ""
 var _wipe: Button
+var _undo: Button
 var _msg: Label
 var _sum: Label
 
@@ -76,14 +77,14 @@ func _title(ed) -> LineEdit:
 	head[1].add_child(e)
 	var wipe := PageDeco.wood_key(_tr("清空"), ed._clear_canvas)
 	wipe.add_theme_font_size_override("font_size", 28)
-	wipe.custom_minimum_size.x = 132  # 有些語言的「復原」比較長
+	wipe.custom_minimum_size.x = 132  # 有些語言的「原圖」比較長
 	Ui.fit_button(wipe, 14, true)
 	row.add_child(wipe)
 	_wipe = wipe
 	return e
 
 
-## 右上角那顆現在是「清空」「復原」還是「原圖」
+## 右上角那顆現在是「清空」還是「原圖」
 func wipe_key(word: String) -> void:
 	var s := _tr(word)
 	if _wipe.text != s:
@@ -135,6 +136,17 @@ func _paints(ed) -> void:
 		_pots[ch] = b
 		ed._palette_btns[ch] = b
 		i += 1
+	_undo = _touch(_left + 6 + i % PAL_COLS * POT.x, _tray + 3 + i / PAL_COLS * POT.y, POT.x, POT.y)  # 最後一格：退一步
+	_undo.set_meta("undo", true)
+	_undo.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+	_undo.draw.connect(func() -> void: _brick(_undo, Rect2(3 * U, 3 * U, 15 * U, 14 * U), Color("#fff3d6") if not _undo.disabled else Color("#b98d62")))
+	_undo.pressed.connect(ed._undo)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = "undo"
+	ic.position = Vector2(3 * U + 7, 3 * U + 5)
+	ic.size = Vector2(46, 46)
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_undo.add_child(ic)
 
 
 func _draw_pot(b: Control, ch: String) -> void:
@@ -160,7 +172,10 @@ func _draw_pot(b: Control, ch: String) -> void:
 
 
 ## 畫完一筆就更新：選中的顏色、每色還差幾格、能不能做成關卡
-func refresh(brush: String, chk: Dictionary) -> void:
+func refresh(brush: String, chk: Dictionary, can_undo: bool) -> void:
+	_undo.disabled = not can_undo
+	_undo.get_child(0).modulate.a = 1.0 if can_undo else 0.35
+	_undo.queue_redraw()
 	_brush = brush
 	_used = chk["counts"]
 	for ch: String in _pots:

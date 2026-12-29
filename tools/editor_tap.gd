@@ -55,23 +55,49 @@ func _market() -> void:
 	_check("清空", _count() == 0)
 	await _shot("wiped")
 	_inside()
-	await _tap(_find(_ed, tr("復原")))
+	await _tap(_back())
 	_check("復原", _count() == 23)
 	await _tap(_find(_ed, tr("清空")))
 	await _dab([Vector2i(0, 0)])
-	_check("清空後再畫，就變回清空", _count() == 1 and _find(_ed, tr("復原")) == null)
+	_check("清空後再畫", _count() == 1)
 	await _start(-1, false)
 	_check("新圖：重開還在", _count() == 1)
 	await _tap(_find(_ed, tr("清空")))
 	await _start(-1, false)
-	_check("清空後重開，還能復原", _count() == 0 and _find(_ed, tr("復原")) != null)
-	await _tap(_find(_ed, tr("復原")))
+	_check("清空後重開，還能復原", _count() == 0 and not _back().disabled)
+	await _tap(_back())
 	_check("復原回來", _count() == 1)
+	_check("重開後只能退一步", _back().disabled)
 	await _tap(_ed._palette_btns["K"])  # 重開後顏料會回到第一個
 	await _dab([Vector2i(0, 0)])
 	_check("擦回空白就不留草稿", SaveData.store.data["draft"] == {})
+	var steps: int = _ed._past.size()
 	await _tap(_find(_ed, tr("清空")))
-	_check("空白時清空沒反應", _find(_ed, tr("復原")) == null)
+	_check("空白時清空不算一步", _ed._past.size() == steps)
+	await _start(-1)
+	_check("還沒畫不能退", _back().disabled)
+	await _dab([Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1)])
+	await _dab([Vector2i(1, 1), Vector2i(2, 1)])  # 同色＝擦掉兩格
+	await _tap(_ed._palette_btns["B"])
+	await _dab([Vector2i(3, 1), Vector2i(4, 1)])
+	await _tap(_ed._palette_btns["."])
+	await _dab([Vector2i(7, 7)])  # 擦空白的地方不算一步
+	_check("三筆＝三步", _ed._past.size() == 3 and _count() == 2)
+	await _shot("undo")
+	await _tap(_back())
+	_check("退一筆蓋色", _count() == 1 and String(_ed.rows[1]) == "...R....")
+	await _tap(_back())
+	_check("退一筆擦除", _count() == 3)
+	await _start(-1, false)
+	_check("重開後還能退一步", _count() == 3)
+	await _tap(_back())
+	_check("退到空白，草稿也清掉", _count() == 0 and _back().disabled and SaveData.store.data["draft"] == {})
+	await _tap(_ed._palette_btns["B"])
+	for i in 60:
+		await _dab([Vector2i(i % 8, i / 8)])
+	for i in 60:
+		await _tap(_back())
+	_check("最多記 50 步", _count() == 10)
 	for key: String in ["hard", "easy", "normal"]:
 		await _tap(_ed._diff_btns[key])
 		_check("難度 " + key, _ed.difficulty == key)
@@ -112,7 +138,7 @@ func _bag() -> void:
 	await _shot("resume")
 	await _tap(_find(_ed, tr("原圖")))
 	_check("原圖", _count() == n)
-	await _tap(_find(_ed, tr("復原")))
+	await _tap(_back())
 	_check("原圖也能復原", _count() == n + 1)
 	await _start(0, false)
 	await _tap(_find(_ed, tr("原圖")))
@@ -185,6 +211,13 @@ func _start(index: int, fresh := true) -> void:
 	_ed = load("res://scenes/editor_a.tscn").instantiate()
 	_sv.add_child(_ed)
 	await _wait()
+
+
+func _back() -> Button:
+	for b: Button in _ed.find_children("*", "Button", true, false):
+		if b.has_meta("undo"):
+			return b
+	return null
 
 
 func _go() -> Button:

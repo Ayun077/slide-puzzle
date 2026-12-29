@@ -21,7 +21,9 @@ var _painting := false
 var _erase_drag := false
 var _index := -1       # 正在改第幾個作品（-1＝新作品）
 var _saved := []       # 存好的圖、名稱、難度：跟現在不一樣＝要留半成品
-var _wiped: Array = [] # 剛清空前的圖：還沒再畫之前可以復原
+var _past: Array = []  # 每一步之前的圖，最後一個最新；重開後只留最近一步
+var _stroke: Array = [] # 這一筆開始前的圖；整筆算一步
+var _swapped := false  # 上一步是清空或換回原圖：就算跟存好的一樣也要留著，才復原得回來
 var _resumed := false  # 打開的是改到一半的舊作品：可以換回原圖
 var _done := false     # 要離開了，不再寫半成品
 var _typing: Timer
@@ -45,8 +47,10 @@ func _ready() -> void:
 		rows = dr["r"]
 		nm = dr["n"]
 		difficulty = dr["d"]
-		_wiped = dr["w"]
-		_resumed = _index >= 0 and rows != _saved[0]
+		if not dr["w"].is_empty():
+			_past = [dr["w"]]
+		_swapped = rows == _saved[0]
+		_resumed = _index >= 0 and not _swapped
 	_scene = load("res://scripts/ui/editor_scene.gd").new(self)
 	_scene.easel(self)
 	_name_edit.text = nm
@@ -70,8 +74,8 @@ func _keep() -> void:
 		return
 	var same: bool = rows == _saved[0] if _index < 0 else [rows, _name_edit.text, difficulty] == _saved
 	var d := {}
-	if not same or not _wiped.is_empty():
-		d = {"r": rows.duplicate(), "n": _name_edit.text, "d": difficulty, "w": _wiped.duplicate()}
+	if not same or (_swapped and not _past.is_empty()):
+		d = {"r": rows.duplicate(), "n": _name_edit.text, "d": difficulty, "w": [] if _past.is_empty() else _past.back().duplicate()}
 	if d == _kept():
 		return
 	if _index < 0:
@@ -106,17 +110,30 @@ func _set_difficulty(key: String) -> void:
 	_keep()
 
 
-## 右上角那顆：清空 → 再按一次復原；打開改到一半的舊作品時是「原圖」
+## 右上角那顆：清空；打開改到一半的舊作品時是「原圖」
 func _clear_canvas() -> void:
-	if not _wiped.is_empty():
-		rows = _wiped
-		_wiped = []
-	elif _resumed:
-		_wiped = rows
-		rows = _saved[0].duplicate()
-	elif rows != ACustom.empty_canvas():
-		_wiped = rows
-		rows = ACustom.empty_canvas()
+	var to: Array = _saved[0].duplicate() if _resumed else ACustom.empty_canvas()
+	_resumed = false
+	if rows != to:
+		_remember(rows)
+		_swapped = true
+		rows = to
+	_update()
+	_keep()
+
+
+func _remember(before: Array) -> void:
+	_past.append(before.duplicate())
+	if _past.size() > 50:
+		_past.pop_front()
+
+
+## 退一步：一筆、清空、換回原圖都算一步
+func _undo() -> void:
+	if _past.is_empty():
+		return
+	rows = _past.pop_back()
+	_swapped = false
 	_resumed = false
 	_update()
 	_keep()
@@ -129,6 +146,7 @@ func _canvas_input(e: InputEvent) -> void:
 			# 在已經是同色的格子上按下 → 這一筆變成擦除，方便修改
 			var c := _cell_at(e.position)
 			_erase_drag = c.x >= 0 and String(rows[c.y])[c.x] == brush and brush != "."
+			_stroke = rows.duplicate()
 			_paint(e.position)
 		else:
 			_keep()
@@ -151,7 +169,10 @@ func _paint(p: Vector2) -> void:
 	var r := String(rows[c.y])
 	if r[c.x] == ch:
 		return
-	_wiped = []
+	if not _stroke.is_empty():  # 這一筆第一次改到圖
+		_remember(_stroke)
+		_stroke = []
+	_swapped = false
 	_resumed = false
 	rows[c.y] = r.substr(0, c.x) + ch + r.substr(c.x + 1)
 	_update()
@@ -161,8 +182,8 @@ func _update() -> void:
 	for key: String in _diff_btns:
 		var on := key == difficulty
 		PixelUi.key(_diff_btns[key], Ui.ACCENT if on else Ui.PANEL, "plain" if on else "paper")  # 選中＝橘色，跟其他頁一樣
-	_scene.wipe_key("復原" if not _wiped.is_empty() else "原圖" if _resumed else "清空")
-	_scene.refresh(brush, ACustom.check(ACustom.crop(rows)))
+	_scene.wipe_key("原圖" if _resumed else "清空")
+	_scene.refresh(brush, ACustom.check(ACustom.crop(rows)), not _past.is_empty())
 	_canvas.queue_redraw()
 
 

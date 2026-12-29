@@ -185,7 +185,6 @@
  "　✓ 可以做成關卡": " ✓ Ready to play",
  "[color=#%s]點選顏色後在畫布上塗，按著拖曳可以連續塗；在同色格子上按下會變成擦除[/color]": "[color=#%s]Pick a color and paint. Drag to paint more; press on the same color to erase.[/color]",
  "選顏色，在紙上塗": "Pick a color and paint",
- "復原": "Undo",
  "原圖": "Original",
  "繼續畫": "Keep painting",
  "；": "; ",
