@@ -6,7 +6,7 @@
   <script src="./save-guard.js?v=1" data-game="showa"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <!-- 店門口的字用這個檔；重建字型後網址會變，要跟 fonts.css 一致（sim/title.test.mjs 會查） -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="./fonts/shippori-800-core.woff2?v=e82e6f02" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="./fonts/shippori-800-core.woff2?v=b456b782" />
   <title>昭和遊技場 — 昭和レトロ彈珠台</title>
   <!-- 字型在 fonts/（tools/build_showa_fonts.py 裁的）；簡中、日文、英文，不能擋第一個畫面。CrazyGames 的程式只在它的網站上才載（別處測試加 ?cg=1） -->
   <script>
@@ -51,8 +51,8 @@
   <button id="titleScreen" class="title-screen hidden" type="button"><canvas id="titleCv"></canvas><span id="titleTip" class="title-tip"></span></button>
   <script src="./title.js?v=7"></script>
   <!-- 樣式特意接在店門口後面：放回 <head> 會擋住第一個畫面 -->
-  <link rel="stylesheet" href="./fonts.css?v=4" onload="window.showaFontsCss && showaFontsCss()" />
-  <link rel="stylesheet" href="./style.css?v=256" />
+  <link rel="stylesheet" href="./fonts.css?v=5" onload="window.showaFontsCss && showaFontsCss()" />
+  <link rel="stylesheet" href="./style.css?v=257" />
   <link rel="stylesheet" href="./feedback.css?v=2" />
   <div class="parlor-stage">
     <aside id="sidePanelLeft" class="side-panel"></aside>
@@ -582,7 +582,7 @@
   <script src="./net-config.js?v=3"></script>
   <script fetchpriority="low" src="./portraits.js?v=7"></script>
   <script fetchpriority="low" src="./story-art.js?v=11"></script>
-  <script fetchpriority="low" src="./game.js?v=398"></script>
+  <script fetchpriority="low" src="./game.js?v=401"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=2"></script>
 </body>
