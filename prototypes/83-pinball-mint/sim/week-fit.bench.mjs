@@ -59,7 +59,7 @@ function shoot(run, nudge) {
   const b = run.balls[0];
   let t = 0;
   while (run.balls.length && t < 180) {
-    if (nudge && Math.random() < 0.012) api.nudgeCabinet(Math.random() < 0.5 ? -1 : 1);
+
     api.stepPhysics(1 / 60); t += 1 / 60; clr(run);
   }
   if (t > 25) console.error('久', t.toFixed(0), '秒', run.stage.id, run.marble.id, run.mutator && run.mutator.id, '剩', run.balls.length, b && [b.x | 0, b.y | 0, b.launchPower.toFixed(2)].join());

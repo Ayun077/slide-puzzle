@@ -75,7 +75,7 @@ Object.keys(f.run.inventory).forEach(k => { f.run.inventory[k] = 0; });
 f.run.inventory.gold = 3;
 ok(ids()[0] === 'spare' && /3 個零件/.test(f.failTips()[0].t[0]), '零件沒裝完先提醒');
 Object.keys(f.run.inventory).forEach(k => { f.run.inventory[k] = 0; });
-f.run.nudgesUsed = 2; f.run.pockets = [1, 5, 1, 4, 1];
+f.run.pockets = [1, 5, 1, 4, 1];
 ok(ids()[0] === 'mid' && /只進 1 顆/.test(f.failTips()[0].t[0]), f.failTips()[0].t[0]);
 f.run.pockets = [5, 1, 2, 0, 4];
 ok(ids()[0] === 'side', f.failTips()[0].t[0]);

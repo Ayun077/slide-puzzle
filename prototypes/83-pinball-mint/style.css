@@ -847,46 +847,12 @@ body[data-chapter="9"] {
 .rack-coin {
   width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #29211f;
 }
-/* 拍台列：盤面正下方的兩塊大拍板 */
-.nudge-deck { display: flex; align-items: stretch; gap: 6px; flex-shrink: 0; height: 50px; }
-.nudge-btn {
-  position: relative; flex: 1; min-width: 0;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: 0.06em;
-  color: #eae3d0; background: #6b3a1f; border: 2px solid #29211f;
-  box-shadow: inset 0 2px 0 #95592f, inset 0 -6px 0 #43210f;
-  cursor: pointer; user-select: none; touch-action: none;
-}
-.nudge-btn i { font-style: normal; font-size: 22px; line-height: 1; color: var(--brass-hi); }
-/* 有珠子在場：拍板轉紅 */
-.nudge-btn.live { background: #a5332a; box-shadow: inset 0 2px 0 #d2564a, inset 0 -6px 0 #6f1813; }
+
 /* 珠子快掉進邊袋：能把它拍回中央的那一側亮起來 */
-.nudge-btn.aim { background: #f0c649; color: #3a1a0c; border-color: #fff3c0; box-shadow: inset 0 -6px 0 #b9861f, 0 0 14px rgba(253, 224, 71, 0.75); animation: nudgeAim 0.36s ease-in-out infinite alternate; }
-.nudge-btn.aim i { color: #a5332a; }
-.nudge-btn:active:not(:disabled), .nudge-btn.hit { transform: translateY(4px); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5); animation: none; }
-.nudge-btn:disabled { background: #33221a; color: #8d7861; box-shadow: none; cursor: not-allowed; }
-.nudge-btn:disabled i { color: #8d7861; }
-@keyframes nudgeAim { from { transform: scale(1); } to { transform: scale(1.035); } }
-.nudge-count {
-  flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  background: #23140d; border: 1.5px solid #4f3524;
-  color: var(--brass-hi); font-weight: 900; font-size: 12px; line-height: 1;
-}
-.nudge-lamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-.nudge-lamps b { width: 8px; height: 8px; border-radius: 50%; background: #4a3324; border: 1px solid #29211f; }
-.nudge-lamps b.on { background: #fde047; box-shadow: 0 0 5px rgba(253, 224, 71, 0.8); }
+
 /* 有珠在場：燈號換成這一下要扣的幣值 */
-.nudge-count.risk .nudge-lamps { display: none; }
-.nudge-count.risk::after { content: attr(data-cost); font-size: 14px; color: #ffb4a2; }
-.nudge-count.tilt { background: #a5332a; border-color: #fde047; }
-.nudge-count.tilt::after { color: #fff3c0; }
+
 /* 拍下去整台歪一下再彈回 */
-.game-view.slam-l .playfield-bezel { animation: slamL 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
-.game-view.slam-r .playfield-bezel { animation: slamR 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
-@keyframes slamL { 0% { transform: none; } 18% { transform: translateX(-11px) rotate(-1.3deg); } 55% { transform: translateX(4px) rotate(0.4deg); } 100% { transform: none; } }
-@keyframes slamR { 0% { transform: none; } 18% { transform: translateX(11px) rotate(1.3deg); } 55% { transform: translateX(-4px) rotate(-0.4deg); } 100% { transform: none; } }
-@media (max-height: 700px) { .nudge-deck { height: 42px; } .nudge-btn { font-size: 15px; } }
-@media (prefers-reduced-motion: reduce) { .nudge-btn.aim { animation: none; } .game-view.slam-l .playfield-bezel, .game-view.slam-r .playfield-bezel { animation: none; } }
 
 .playfield-bezel {
   position: relative;
@@ -2099,7 +2065,6 @@ html[data-lang="ja"] .hud-badge-bar {
 /* ===== 同機雙人對戰 ===== */
 .vs-plungers { display: none; }
 .game-view.vs-mode .plunger-btn,
-.game-view.vs-mode .nudge-deck,
 .game-view.vs-mode #wrenchBtn,
 .game-view.vs-mode .odo-drums-row,
 .game-view.vs-mode .marble-rack { display: none !important; }
@@ -2489,7 +2454,6 @@ html[data-lang="en"] .bounty-stamp { writing-mode: horizontal-tb; font-size: 18p
 
 /* ===== 齒輪改造：工坊 ===== */
 
-
 /* ---- 劇情回顧 ---- */
 .story-thumb { position: relative; flex: 0 0 112px; height: 64px; background-size: cover; background-position: center; border: 2px solid #29211f; }
 
@@ -2789,14 +2753,12 @@ html[data-lang="ja"] .b-tab::before {
 /* 位階落款：各位階的漆色、金雙框、兩側菱飾；番長是整塊金牌加流光 */
 /* 儲值回饋路：回饋限定的彈珠與零件，朱漆金框 */
 
-
 /* 全站捲軸：細、茶色、沒有上下箭頭（個別元件設 scrollbar-width: none 的照舊隱藏） */
 * { scrollbar-width: thin; scrollbar-color: rgba(122, 86, 52, 0.7) transparent; }
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(122, 86, 52, 0.7); border-radius: 3px; }
 ::-webkit-scrollbar-button { display: none; }
-
 
 /* 錢包操作的提示條 */
 .wallet-toast { position: fixed; left: 50%; bottom: 72px; z-index: 9999; transform: translate(-50%, 12px); max-width: 86vw; padding: 8px 14px; font-size: 12px; font-weight: 700; color: #fff8ea; background: rgba(36, 21, 13, 0.92); border: 1px solid #c9973b; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
@@ -2953,8 +2915,6 @@ html[data-lang="en"] .sign-title-col h1 { font-size: 12px; letter-spacing: 0; }
 
 /* 2026-12-09 支持包重排：右上折扣章、內容逐行、原價劃掉＋售價一排 */
 /* 價目牌價格按鈕：數字長（NT$1,190）時不超出按鈕 */
-
-
 
 /* 2026-12-09 月卡跑版：主頁格子的列高原本沒算進方塊的實際內容，說明字一換行就掉出方塊外、壓到下一個標題。
    列高改成照內容撐開；右上有價格章的方塊上方多留空，章不再蓋到圖示 */
@@ -3160,12 +3120,11 @@ ul.tips li::before { content: ''; position: absolute; left: 1px; top: 0.55em; wi
 .marble-more summary { cursor: pointer; color: #7a5a35; padding: 6px 0; }
 
 /* ---- 介面圖示（uiIcon）：取代難認的單字標籤 ---- */
-.ui-ico, .nudge-btn .ui-ico {
+.ui-ico {
   width: 1.4em; height: 1.4em; vertical-align: -0.35em; display: inline-block; flex: none; pointer-events: none;
   background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat;
 }
-.nudge-btn .ui-ico { color: #eae3d0; }
-.nudge-btn.aim .ui-ico { color: #a5332a; }
+
 .tray-lbl .ui-ico, .sign-name-btn .ui-ico { color: var(--brass-hi); }
 .b-tab::before { display: none !important; }
 .bottom-tabs .b-tab .ui-ico { width: 27px; height: 27px; }
@@ -3180,10 +3139,7 @@ ul.tips li::before { content: ''; position: absolute; left: 1px; top: 0.55em; wi
 .odo-tag .ui-ico { width: 17px; height: 17px; vertical-align: middle; }
 .tray-lbl .ui-ico { width: 18px; height: 18px; vertical-align: middle; }
 .gimmick-tag .ui-ico, .mutator-tag .ui-ico, .synergy-tag .ui-ico, .boss-tag .ui-ico { width: 15px; height: 15px; vertical-align: -3.5px; margin-right: 3px; }
-.nudge-btn .ui-ico { width: 36px; height: 36px; }
-.nudge-btn:disabled .ui-ico { opacity: 0.4; }
-.nudge-count .ui-ico { width: 24px; height: 24px; vertical-align: middle; margin-right: 2px; }
-.nudge-count { font-size: 13px; }
+
 .wrench-btn { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }
 .wrench-btn .ui-ico { width: 22px; height: 22px; }
 .plunger-lbl .ui-ico { display: block; width: 38px; height: 38px; margin: 0 auto; }
@@ -3436,31 +3392,8 @@ html[data-lang="en"] .end-stamp { width: 82px; }
 
 /* 名物陳列棚 */
 
-/* 拍台：左右大圓鈕，中間名稱＋燈號（使用者選 B） */
-.nudge-deck { height: 66px; align-items: center; justify-content: space-between; padding: 0 12px; }
-.nudge-btn, .nudge-btn.live, .nudge-btn.aim, .nudge-btn:disabled { flex: none; width: 62px; height: 56px; border: 3px solid #29211f; border-radius: 50%; }
-.nudge-btn { background: #6b3a1f; box-shadow: 0 5px 0 #3a1c0d, 0 0 0 3px #c9973b; top: -3px; }
-.nudge-btn.live { background: #a5332a; box-shadow: 0 5px 0 #6f1813, 0 0 0 3px #f0d078; }
-.nudge-btn.aim { background: #f0c649; box-shadow: 0 5px 0 #b9861f, 0 0 0 3px #fff3c0, 0 0 14px rgba(253, 224, 71, 0.75); }
-.nudge-btn:disabled { background: #33221a; box-shadow: 0 5px 0 #1a100b, 0 0 0 3px #5c4632; }
-.nudge-btn:active:not(:disabled), .nudge-btn.hit { transform: translateY(5px); box-shadow: 0 0 0 #3a1c0d, 0 0 0 3px #f0d078; }
-.nudge-btn::after { content: ""; position: absolute; inset: -8px -14px; }
-.nudge-btn .ui-ico { width: 34px; height: 34px; }
-.nudge-count, .nudge-count.tilt { flex: 1; height: 100%; gap: 7px; background: none; border: 0; cursor: pointer; }
-.nudge-name { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: #e6d3b3; }
-.nudge-name i { width: 17px; height: 17px; border-radius: 50%; font-style: normal; font-size: 12px; line-height: 17px; text-align: center; color: #29211f; background: #f0d078; }
-.nudge-count .nudge-lamps { gap: 6px; }
-.nudge-count .nudge-lamps b { width: 14px; height: 14px; }
-.nudge-count.risk .nudge-lamps { display: flex; }
-.nudge-count.risk .nudge-name { display: none; }
-.nudge-count.risk::after { font-size: 18px; }
-.nudge-deck.pulse-highlight { outline: none !important; box-shadow: none !important; }
-.nudge-deck.pulse-highlight .nudge-btn { animation: nudgeAim 0.36s ease-in-out infinite alternate; }
-@media (max-height: 700px) { .nudge-deck { height: 54px; } .nudge-btn, .nudge-btn.live, .nudge-btn.aim, .nudge-btn:disabled { width: 54px; height: 46px; } }
-
 /* 底部操作區 */
-.game-view.no-nudge .nudge-deck { display: none; }
-.nudge-count .ui-ico { margin-right: 0; }
+
 .mech-drawer { gap: 8px; padding: 6px; }
 .drawer-left { gap: 5px; }
 .drawer-bar { min-height: 30px; }
@@ -3501,7 +3434,7 @@ html[data-lang="en"] .plate-title { font-size: 28px; stroke-width: 6px; }
 .polish-btn > span:last-child { display: inline-flex; align-items: center; gap: 4px; }
 .enamel-btn > .pu.ingot { margin: 0 3px 0 2px; }
 
-/* 小螢幕（360 寬、600 高）：懸賞領取鈕、最終關結算、拍台教學不溢出 */
+/* 小螢幕（360 寬、600 高）：懸賞領取鈕、最終關結算不溢出 */
 
 html[data-lang="en"] .end-stamp.long { font-size: 15px; }
 @media (max-height: 640px) { .demo-cv { aspect-ratio: 300 / 150; object-fit: contain; } .demo-say { padding: 9px 10px 10px; } html[data-lang="en"] .demo-say, html[data-lang="ja"] .demo-say { font-size: 16px; } .end-line, .end-conquer { min-height: 40px; margin-top: 6px; padding: 4px 8px; } .end-conquer .conquer-stamp { width: 38px; height: 38px; } #endModal:has(.end-conquer:not(.hidden)):has(.end-line:not(.hidden)) .end-scene { aspect-ratio: 800 / 110; } }
@@ -5355,53 +5288,15 @@ html[data-lang="en"] .shout-list button { font-size: 16px; }
   .game-view .drum-group + .odo-slash + .odo-tag { margin-left: 3px; }
 }
 
-/* 拍台改成盤面左右的細漆條（2026-12-18 使用者選 C）：盤面下面那一列拿掉，高度讓給盤面；次數燈搬到珠管旁 */
 .playfield-bezel { gap: 3px; }
-.playfield-bezel #mintCanvas { max-width: calc(100% - 36px); }
-.game-view .nudge-btn, .game-view .nudge-btn.live, .game-view .nudge-btn.aim, .game-view .nudge-btn:disabled {
-  flex: none; align-self: center; width: 15px; height: var(--cvh, 100%); top: 0; padding: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
-  border: 1.5px solid #29211f; border-radius: 3px; transform: none; animation: none;
-  background: linear-gradient(90deg, #3a1c0d, #8a2a20 50%, #3a1c0d);
-  box-shadow: inset 0 0 0 1px rgba(240, 208, 120, 0.35);
-}
-.game-view .nudge-btn .ui-ico { display: none; }
+
 /* 上下兩個箭頭、中間一顆銅釘 */
-.game-view .nudge-btn::before { content: "‹"; position: static; font-family: var(--font-display); font-size: 15px; font-weight: 900; line-height: 1; color: #f0d078; }
-.game-view .nudge-btn.right::before { content: "›"; }
+
 /* 細條不好點：往機台外側多吃 14px 也算拍到，不往盤面裡面延伸 */
-.game-view .nudge-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30px; }
-.game-view .nudge-btn.left::after { left: -14px; right: auto; }
-.game-view .nudge-btn.right::after { right: -14px; left: auto; }
-.game-view .nudge-btn.live { background: linear-gradient(90deg, #6f1813, #e0473b 50%, #6f1813); }
-.game-view .nudge-btn.aim { background: linear-gradient(90deg, #b9861f, #fde047 50%, #b9861f); box-shadow: 0 0 10px rgba(253, 224, 71, 0.75); animation: nudgeRail 0.32s ease-in-out infinite alternate; }
-.game-view .nudge-btn.aim::before { color: #a5332a; }
-.game-view .nudge-btn:active:not(:disabled), .game-view .nudge-btn.hit { transform: none; filter: brightness(1.45); box-shadow: 0 0 12px rgba(253, 224, 71, 0.8); }
-.game-view .nudge-btn:disabled { background: #33221a; box-shadow: none; }
-.game-view .nudge-btn:disabled::before { color: #6b5643; }
-@keyframes nudgeRail { to { filter: brightness(1.3); } }
-.game-view:has(.nudge-deck.pulse-highlight) .nudge-btn { animation: nudgeRail 0.32s ease-in-out infinite alternate; }
-.game-view.no-nudge .nudge-btn, .game-view.vs-mode .nudge-btn { display: none; }
-.game-view.no-nudge .playfield-bezel #mintCanvas, .game-view.vs-mode .playfield-bezel #mintCanvas { max-width: 100%; }
+
+.game-view.vs-mode .playfield-bezel #mintCanvas { max-width: 100%; }
 
 /* 次數燈：珠管旁的小藥丸 */
-.game-view .tray-strip .nudge-deck, .game-view .tray-strip .nudge-deck.pulse-highlight { height: auto; padding: 0; margin-left: 5px; flex-shrink: 0; }
-.game-view .tray-strip .nudge-count, .game-view .tray-strip .nudge-count.tilt {
-  flex: none; height: auto; min-height: 22px; flex-direction: row; gap: 4px; padding: 2px 7px;
-  background: #2a170c; border: 2px solid #29211f; border-radius: 999px; box-shadow: inset 0 3px 0 #1a0d07, 0 1px 0 #8c5a30;
-}
-.game-view .tray-strip .nudge-count.tilt { background: #a5332a; }
-.game-view .tray-strip .nudge-name { gap: 3px; font-size: 12px; color: #f0d078; }
-.game-view .tray-strip .nudge-name i { display: none; }
-.game-view .tray-strip .nudge-count .nudge-lamps { flex-wrap: nowrap; gap: 3px; }
-.game-view .tray-strip .nudge-count .nudge-lamps b { width: 9px; height: 9px; }
-.game-view .tray-strip .nudge-count.risk::after { font-size: 12px; }
-/* 珠管列多了拍台燈：窄畫面珠子疊著排，讓出位置給左邊的珠匣 */
-@media (max-width: 400px) {
-  .game-view .tray-strip .marble-rack { gap: 0; padding-left: 6px; padding-right: 6px; }
-  .game-view .tray-strip .marble-rack > * + * { margin-left: -3px; }
-  .game-view .tray-strip .nudge-count { padding: 2px 6px; }
-}
 
 /* 主頁放不下時（2026-12-18）：以前店面卡會被硬壓，御守欄扁成一條線、開始票券躲到暖簾後面；改成只讓風景窗縮，其餘照原高，真的放不下就整頁捲 */
 .hub-content.parlor-layout > .parlor-hero-card { min-height: min-content !important; flex-shrink: 0 !important; }
@@ -5776,7 +5671,7 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 .game-view .relic-more { flex: 0 0 auto; min-width: 28px; font-family: inherit; font-weight: 900; }
 @media (min-height: 740px) { .game-view .tray-strip.own-row { flex-wrap: wrap; row-gap: 7px; } .game-view .tray-strip.own-row .tray-left { flex: 1 0 100%; } .game-view .tray-strip.own-row .relic-strip { flex: 1; } }
 #hubContent > .codex-head h3:empty { display: none; } #hubContent:has(> .ach-wall) > .codex-head { min-height: 34px; } .codex-head small, .seal-all { white-space: nowrap; }
-@media (max-height: 739px) { .game-view .tray-strip.own-row .tray-left { min-width: 68px; } .game-view .tray-strip.own-row .nudge-name { display: none; } }
+@media (max-height: 739px) { .game-view .tray-strip.own-row .tray-left { min-width: 68px; }  }
 @media (max-width: 400px) { .tix-seals { gap: 4px; } html[data-lang="en"] .tix-seals:last-child i { width: 27px; height: 27px; font-size: 14px; } }
 @media (max-width: 375px) { .tix-row { grid-template-columns: 78px minmax(0, 1fr) 76px; } .tix-row::before, .tix-row::after { right: 69px; } }
 
@@ -5784,9 +5679,8 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 @media (max-width: 480px) {
   .parlor-stage:has(#gameView:not(.hidden)) { padding-left: 3px; padding-right: 3px; }
   .parlor-stage:has(#gameView:not(.hidden)) .cabinet { padding-left: 3px; padding-right: 3px; }
-  .game-view .playfield-bezel { gap: 1px; } .game-view .playfield-bezel #mintCanvas { max-width: calc(100% - 28px); }
-  .game-view .nudge-btn, .game-view .nudge-btn.live, .game-view .nudge-btn.aim, .game-view .nudge-btn:disabled { width: 13px; }
-  .game-view .nudge-btn::after { width: 28px; } .game-view .nudge-btn.left::after { left: -9px; } .game-view .nudge-btn.right::after { right: -9px; }
+  .game-view .playfield-bezel { gap: 1px; }
+
   .game-view .mech-hud, .game-view .mech-drawer, .game-view .tray-strip { margin-left: 6px; margin-right: 6px; }
 }
 /* 三顆琴鍵：換曲、改名、帳號；最底下是清空存檔與完成 */
@@ -6158,12 +6052,9 @@ html[data-skin] .game-view :is(.odo-row-top, .odo-tag) { color: #29211f; } html[
 html[data-skin] .game-view .drum-group { background: #29211f; border: 0; }
 html[data-skin] .game-view .drum-digit { color: #f6c453; background: #29211f; border-left-color: #5a4f45; } html[data-skin] .game-view .drum-group.bill .drum-digit { color: #ff7d6a; }
 html[data-skin] .hud-slip { color: #29211f; background: #ff7d6a; border-color: #29211f; }
-/* 珠管、拍台 */
+/* 珠管 */
 html[data-skin] .game-view .marble-rack { background: #29211f; border: 2px solid #94866c; box-shadow: none; }
-html[data-skin] .game-view .nudge-btn { background: #29211f; border: 2px solid #94866c; box-shadow: none; } html[data-skin] .game-view .nudge-btn::before { color: #eae3d0; }
-html[data-skin] .game-view .nudge-btn.live { background: #ff7d6a; } html[data-skin] .game-view .nudge-btn.aim { background: #f6c453; box-shadow: none; } html[data-skin] .game-view .nudge-btn:is(.live, .aim)::before { color: #29211f; }
-html[data-skin] .game-view .nudge-btn:disabled { background: #29211f; border-color: #5a4f45; } html[data-skin] .game-view .nudge-btn:active:not(:disabled), html[data-skin] .game-view .nudge-btn.hit { filter: none; background: #eae3d0; box-shadow: none; }
-html[data-skin] .nudge-lamps b { background: #5a4f45; border-color: #29211f; } html[data-skin] .nudge-lamps b.on { background: #f6c453; box-shadow: none; }
+
 /* 零件抽屜、拉桿 */
 html[data-skin] .mech-drawer { border-color: #29211f; }
 html[data-skin] .mech-drawer .drawer-grid { background: #29211f; border-color: #29211f; }
@@ -6199,7 +6090,7 @@ html[data-skin] .vs-plunger-meter { background: #29211f; border-color: #29211f; 
 /* 圓角：開發者不要方框（2026-12-27） */
 html[data-skin] :is(.game-view .odo-panel, .mech-drawer, .mech-drawer .plunger-btn, .draft-card, .draft-close, .draft-reroll, .coach-banner, .board-rule-banner, .tour-card, .vs-draft-pool, .shout-pick) { border-radius: 10px; }
 html[data-skin] :is(.mech-drawer .drawer-grid, .mech-drawer .wrench-btn, .star-up-btn, .vs-ready-btn, .vs-draft-item, .shout-list button, .shout-say, .tour-next-btn, .auto-fire-btn) { border-radius: 8px; }
-html[data-skin] :is(.game-view .drum-group, .plunger-meter, .mech-drawer .part-key, .mech-drawer .part-blank, .game-view .nudge-btn, .coach-tag, .board-rule-badge, .vs-draft-item em) { border-radius: 5px; }
+html[data-skin] :is(.game-view .drum-group, .plunger-meter, .mech-drawer .part-key, .mech-drawer .part-blank, .coach-tag, .board-rule-badge, .vs-draft-item em) { border-radius: 5px; }
 html[data-skin] .vs-draft-item em { clip-path: none; }
 html[data-skin] .draft-card > canvas { border-radius: 7px 7px 0 0; }
 html[data-skin] .vs-tug { border-radius: 9px; }

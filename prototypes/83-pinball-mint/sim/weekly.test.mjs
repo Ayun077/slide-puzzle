@@ -89,11 +89,9 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
   check(run.stage.id === wk.stage.id, `盤面照本週指定（${run.stage.name || run.stage.id}）`);
   check(run.marble.id === wk.marble.id, `彈珠照本週指定（${run.marble.id}，不是自己裝的 goyo）`);
   check(!run.marble.lv || run.marble.lv === 1, '自己磨的彈珠等級不算');
-  const charm = id => (run.relics || []).filter(r => r === id).length; // 本週指定的御守也可能多給珠、多給拍台
+  const charm = id => (run.relics || []).filter(r => r === id).length; // 本週指定的御守也可能多給珠
   check(run.dropsLeft === 5 + U.extraDrops + (wk.rule.drops || 0) + charm('tanuki_drum'),
     `彈珠數照公定改造（${run.dropsLeft} = 5 + ${U.extraDrops}${wk.rule.drops ? ` + ${wk.rule.drops}` : ''}）`);
-  check(run.nudgesLeft === 2 + U.nudgeCap + (wk.rule.nudges || 0) + charm('oni_gawara'),
-    `拍台次數照公定改造（${run.nudgesLeft}）`);
   // 本週指定彈珠是開元方孔錢時，彈珠本身多給 1 次拔釘（人人相同）
   check(run.wrenchLeft === 1 + U.wrenchUses + (wk.marble.id === 'brass' ? 1 : 0), `拔釘次數照公定改造（${run.wrenchLeft}）`);
   check((run.relics || []).length === 2, `開局只有本週指定的 2 個御守（${(run.relics || []).length} 個）`);
