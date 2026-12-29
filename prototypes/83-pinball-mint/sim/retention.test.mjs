@@ -120,14 +120,14 @@ const win = (id, tier) => { b.startStage(id, 'campaign', false, { tier }); b.run
 const base = win(1, 0), first = win(1, 1), again = win(1, 1);
 ok(first === base + b.billTierReward(b.STAGES[1], 1) && again === base && b.stageSeal(1) === 1, `首次蓋印多給 ${first - base} 錠，再打不重給`);
 [0, 2].forEach(i => win(i, 1)); [0, 1].forEach(i => win(i, 2));
-ok(!b.vsCosOwned('crest', 'k_0'), '差一關還沒有珠紋');
+ok(!b.vsCosOwned('crest', 'k_0'), '差一關還沒有名札花紋');
 win(2, 2);
-ok(b.vsCosOwned('crest', 'k_0') && !b.vsCosOwned('title', 'g_0'), '一區三關都參倍：珠紋到手');
+ok(b.vsCosOwned('crest', 'k_0') && !b.vsCosOwned('title', 'g_0'), '一區三關都參倍：名札花紋到手');
 b.save.vsCos.equip[0].title = 'c_0'; [0, 1, 2].forEach(i => win(i, 3));
 ok(b.vsCosOwned('title', 'g_0') && b.save.vsCos.equip[0].title === 'g_0', '一區三關都極：頭銜變金色，掛著的自動換');
 b.startStage(0, 'campaign', false, { tier: 1 }); b.finishRun(false);
 ok(b.stageSeal(0) === 3, '輸了不會掉朱印');
-ok(['k_0', 'k_1', 'k_2', 'k_3'].every(k => b.KAMON[k]), '四區珠紋都有圖');
+ok(['k_0', 'k_1', 'k_2', 'k_3'].every(k => b.KAMON[k]), '四區名札花紋都有圖');
 // ---- 存檔：新關號的存檔重開不能再搬關號（2026-12-17 以前第二次開遊戲進度會錯位） ----
 {
   const all = [...Array(30).keys()];

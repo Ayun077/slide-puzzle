@@ -53,7 +53,7 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   const srv = fakeServer();
   const api = loadShowaHeadless(GAME, HTML, {
     save: { gems: 5000, tutorialDone: true, playerName: '測試',
-      vsCos: { owned: ['trail:ink', 'title:tamaun'], equip: [{ crest: 'none', trail: 'ink', seal: 'win', title: 'tamaun' }, {}] } },
+      vsCos: { owned: ['trail:ink', 'title:tamaun'], equip: [{ crest: 'none', trail: 'ink', title: 'tamaun' }, {}] } },
     net: NET, fetch: srv.fetch
   });
   await api.walletSync();
@@ -117,9 +117,9 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   check(api2.save.gems === 0 && api2.walletDev() !== dev, '另一支手機不會重領');
 
   // 收禮
-  srv.gifts.push({ item: 'seal:tenka', from: '阿明' });
+  srv.gifts.push({ item: 'trail:spark', from: '阿明' });
   await api.walletSync();
-  check(api.vsCosOwned('seal', 'tenka'), '朋友送的落款同步後到手');
+  check(api.vsCosOwned('trail', 'spark'), '朋友送的拖尾同步後到手');
 
 
   // 入場費：預設用金錠；切成御用金而且夠才用御用金

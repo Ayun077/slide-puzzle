@@ -10,11 +10,11 @@ const hit = (x, n) => { for (let i = 0; i < n; i++) x.joyaTick(); };
 
 clock('2026-12-30T23:00:00'); { const x = load(); x.startStage(3, 'campaign'); hit(x, 200); ok(!x.eggs().bell && !x.eggs().joya, '12/30 不計數'); }
 clock('2026-12-31T20:00:00'); {
-  const x = load(); x.startStage(3, 'campaign'); x.vsCosItem('seal', 'joya_26');
-  ok(!x.vsCosOwned('seal', 'joya_26'), '還沒響：沒有落款'); hit(x, x.JOYA_N - 1); ok(!x.eggs().joya, '第 107 下還沒響');
-  hit(x, 1); ok(x.vsCosOwned('seal', 'joya_26'), '第 108 下拿到落款'); hit(x, 300); ok(x.eggs().joya.length === 1, '只送一次');
+  const x = load(); x.startStage(3, 'campaign'); x.vsCosItem('title', 'joya_26');
+  ok(!x.vsCosOwned('title', 'joya_26'), '還沒響：沒有頭銜'); hit(x, x.JOYA_N - 1); ok(!x.eggs().joya, '第 107 下還沒響');
+  hit(x, 1); ok(x.vsCosOwned('title', 'joya_26'), '第 108 下拿到頭銜'); hit(x, 300); ok(x.eggs().joya.length === 1, '只送一次');
 }
-clock('2027-12-31T20:00:00'); { const x = load(); x.startStage(3, 'campaign'); hit(x, 300); ok(!x.eggs().joya, '沒有當年的落款就不響'); }
+clock('2027-12-31T20:00:00'); { const x = load(); x.startStage(3, 'campaign'); hit(x, 300); ok(!x.eggs().joya, '沒有當年的頭銜就不響'); }
 globalThis.Date = Real;
 const seal = (gap, wave, mode = 'campaign') => { const x = load(); x.startStage(3, mode); x.run.wave = wave ?? (mode === 'daily' ? 3 : x.run.stage.bills.length - 1); x.run.cash = x.currentWaveBill() * (1 - gap); x.finishRun(false); return x.endSeal.textContent; };
 for (const [gap, wave, mode, want] of [[.005, null, 'campaign', '差一點'], [.0099, null, 'daily', '差一點'], [.011, null, 'campaign', '破產'], [.005, 1, 'campaign', '破產']]) { const s = seal(gap, wave ?? undefined, mode); ok(s === want, `${mode} 差 ${(gap * 100).toFixed(1)}%${wave ? '、不是最後一波' : ''}：${s}`); }

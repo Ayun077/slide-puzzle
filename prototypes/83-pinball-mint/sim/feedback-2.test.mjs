@@ -115,7 +115,7 @@ const IDS = ['banner', 'pouch', 'hammer', 'bulwark', 'rake'];
     check(ch.zh && ch.ja && ch.en && ch.tip.length === 3 && d.length === 3 && d.every(Boolean), `${ch.zh}（NT$${ch.spend}）三語齊全：${d[0]}`);
     check(SQL.includes(`(${ch.spend}, null, 'relic:${id}')`), `wallet.sql 的 NT$${ch.spend} 發 relic:${id}`);
     const tier = api.spendLadder().find(t => t.mcharm === id);
-    check(tier && tier.spend === ch.spend && api.spendRewardInfo(tier).kind === 'mcharm', `累計好禮有「${ch.zh}」這一檔`);
+    check(tier && tier.spend === ch.spend && api.spendRewardInfo(tier).kind === 'mcharm', `熊手上有「${ch.zh}」這一檔`);
     check(!SQL.includes(`charm:${id}`), `wallet.sql 沒有殘留的對戰版 ${id}`);
   });
 }
@@ -153,7 +153,7 @@ const IDS = ['banner', 'pouch', 'hammer', 'bulwark', 'rake'];
     return { gain: run.cash - before, used: run.bulwarkUsed, balls: run.balls.length, run };
   };
   const plain = drop([], 2), raked = drop(['rake'], 2);
-  check(plain.gain > 0 && raked.gain === Math.round(plain.gain * 1.6) + 100, `金運熊手：中央大當 $${plain.gain} → $${raked.gain}`);
+  check(plain.gain > 0 && raked.gain === Math.round(plain.gain * 1.6) + 100, `大入袋：中央大當 $${plain.gain} → $${raked.gain}`);
   const first = drop(['banner'], 2);
   check(first.gain === plain.gain * 2 && first.run.bannerUsed, `開張旗：每波第一顆 $${plain.gain} → $${first.gain}`);
   {

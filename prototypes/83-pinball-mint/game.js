@@ -2026,7 +2026,7 @@
     const newIdx = 1 - oldIdx;
     const oldDeck = bgmDecks[oldIdx];
     const newDeck = bgmDecks[newIdx];
-    const url = `./bgm_${recId}.mp3?v=18`;
+    const url = `./bgm_${recId}.mp3?v=19`;
     bgmSourceMode = 'file';
     if (!(save.settings.bgm || previewRecordId) || cgMuted || cgAdActive || oldDeck.paused) {
       oldDeck.pause();
@@ -2106,7 +2106,7 @@
       bgmSourceMode = 'checking';
       const lazy = !bgmTouched || !(save.settings.bgm || previewRecordId); // 還沒碰過畫面，或音樂關著：播的時候才下載
       bgmDecks[0].preload = lazy ? 'none' : 'auto';
-      bgmDecks[0].src = `./bgm_${rec.id}.mp3?v=18`;
+      bgmDecks[0].src = `./bgm_${rec.id}.mp3?v=19`;
       if (!lazy) bgmDecks[0].load();
     }
     applyBgmDeckVolumes();
@@ -3101,7 +3101,7 @@
     { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, mainPay: 2.15, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', hook: '三招齊發', hookJa: '三拍子', hookEn: 'Triple Threat', chips: [['撞擊', '衝突', 'Hit', '+$4'], ['袋口', '入賞', 'Pocket', '+3'], ['雙珠', '二玉', '2 balls', '25%']], stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
   // ---- 主線御守（2026-12-13 使用者拍板：強力御守是給主線用的，不進對戰）----
-  // 累計好禮拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
+  // 從商店的酉市熊手拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
   const MAIN_CHARMS = {
     banner: { zh: '開張旗', ja: '開店旗', en: 'Opening Banner', val: 2, spend: 150,
       tip: ['第一顆先養大再進袋，賺得最多。', '最初の一玉を育ててから入賞させるのがコツ。', 'Grow your first ball before it lands.'],
@@ -3115,7 +3115,7 @@
     bulwark: { zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: 2, spend: 4400,
       tip: ['手氣差的珠不會白白浪費，帳單緊的關卡最有感。', '外れ玉が無駄にならず、請求の厳しい台で頼れる。', 'Bad drops are not wasted; shines on tight bills.'],
       desc: v => [`每波有 ${v} 次，珠落入最低倍或封鎖袋時免費彈回重射`, `各波 ${v} 回、最低倍率・封鎖袋に落ちた玉を無料で再発射`, `${v} times per wave, a ball in the worst or locked pocket relaunches free`] },
-    rake: { zh: '金運熊手', ja: '金運熊手', en: 'Golden Rake', val: { mult: 1.6, cash: 100 }, spend: 8000,
+    rake: { zh: '大入袋', ja: '大入袋', en: 'Full-House Bag', val: { mult: 1.6, cash: 100 }, spend: 8000,
       tip: ['瞄準中央大當的打法，一進袋就翻一截。', '中央の大当りを狙う人ほど強い。', 'Aim for the center jackpot and cash in.'],
       desc: v => [`落入中央大當袋時進帳 x${v.mult}，再加 $${v.cash}`, `中央の大当り袋で収入 x${v.mult}、さらに +$${v.cash}`, `Center jackpot pays x${v.mult}, plus $${v.cash}`] }
   };
@@ -5886,9 +5886,8 @@
       q.f(q.e(50, 19, 13), CA.R, CA.Rd); q.n(q.e(45, 14, 3.6, 2.4, -0.6), CA.W); q.l('M26 30Q24 16 33 8M74 30Q76 16 67 8', CA.G, 5);
       [14, 32, 50, 68, 86].forEach(x => q.f(`M${x - 7} 50L${x} 36L${x + 7} 50V95H${x - 7}Z`, CA.S, CA.Sd, 3.8, 3)); q.f(q.b(4, 56, 92, 10, 3), CA.G, CA.Gd, 3.8, 3); q.f(q.b(4, 78, 92, 10, 3), CA.G, CA.Gd, 3.8, 3);
     },
-    rake(q) { // 熊手：竹爪掛滿小判和紅花
-      q.r('M50 48V96', CA.N, 6); [-34, -20.5, -7, 7, 20.5, 34].forEach(x => q.r(`M${50 + x * 0.32} 58L${50 + x} 20Q${50 + x} 8 ${50 + x * 0.8} 8`, CA.G, 4.4, 6));
-      q.f('M14 44Q50 24 86 44L80 58Q50 44 20 58Z', CA.R, CA.Rd, 3.8, 3); q.koban(26, 50, 18, -0.4); q.koban(74, 50, 18, 0.4); q.f(q.e(50, 48, 16.5), CA.W, CA.Wd, 3.8, 3); q.t('福', 50, 48, 22, CA.Rd); q.r('M44 68L36 84M56 68L64 84', CA.R, 4, 5);
+    rake(q) { // 大入袋：紅封套，中間白紙寫大入（代號是舊的，熊手上不再掛熊手）
+      q.f('M22 8H78V94H22Z', CA.R, CA.Rd, 3.8, 3); q.f('M32 34H68V86H32Z', CA.W, CA.Wd, 3, 2); q.r('M23 9L50 27L77 9', CA.N, 3); q.t('大', 50, 49, 24, CA.Rd); q.t('入', 50, 72, 24, CA.Rd);
     }
   };
   const charmCv = {};
@@ -6738,6 +6737,31 @@
   function stopAllVistaFx() {
     activeVistaFxRafs.forEach(id => cancelAnimationFrame(id));
     activeVistaFxRafs = [];
+    if (vistaLive) { vistaLive.stop(); vistaLive = null; }
+  }
+  // 主頁、選關、挑戰、道場的風景會動：vista-art.js 開場後才下載；沒載到就照舊是靜止圖加光點
+  let vistaLive = null, vistaArt = null;
+  const vistaArtFetch = () => vistaArt || (vistaArt = new Promise(ok => {
+    if (globalThis.__SHOWA_HEADLESS) return;
+    const go = () => setTimeout(() => {
+      const s = document.createElement('script');
+      s.src = './vista-art.js?v=3';
+      s.onload = () => { if (window.VISTA) ok(window.VISTA); };
+      s.onerror = () => { vistaArt = null; };
+      document.head.appendChild(s);
+    }, 1500);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  }));
+  function startVistaLive(img, fxCv, ch, focus = VISTA_FOCUS[ch] ?? 50) {
+    vistaArtFetch().then(V => {
+      if (!img.isConnected || img.parentNode.querySelector('.vista-live')) return;
+      const cv = document.createElement('canvas');
+      cv.className = 'vista-live';
+      if (!cv.getContext('2d')) return;
+      img.after(cv);
+      fxCv.remove(); // 光點讓位給真的會動的東西
+      vistaLive = V.live(cv, ch, focus);
+    });
   }
   function stopParlorDemo() {
     if (parlorDemoRaf) {
@@ -7760,7 +7784,7 @@
       hubKeepsakeBtn.classList.toggle('has-set', kSets > 0);
     }
     if (!tabUnlocked[activeTab]) activeTab = 'stages';
-    if (activeTab === 'shop' && !tabUnlocked[shopView] && shopView !== 'store') shopView = 'marbles';
+    if (activeTab === 'shop' && !tabUnlocked[shopView] && shopView !== 'store' && shopView !== 'rake') shopView = 'marbles';
     // 齒輪改造、彈珠收藏收在商店底下
     const viewTab = activeTab === 'shop' && shopView !== 'store' ? shopView : activeTab;
     if (activeTab === 'shop') markShopSeen(shopView);
@@ -7920,6 +7944,7 @@
           demoCv.height = fxCv.height = Math.round(390 * demoCv.clientHeight / demoCv.clientWidth);
           startParlorDemo(demoCv, displayCh, mObj);
           startRegionVistaFx(fxCv, displayCh, `./vista_ch${displayCh}.webp`, true);
+          startVistaLive(hero.querySelector('.parlor-vista-img'), fxCv, displayCh);
         });
         if (showPaging) {
           const curIdx = unlockedChapters.indexOf(displayCh);
@@ -8145,6 +8170,7 @@
         `;
         vistaCard.addEventListener('click', () => vistaCard.classList.toggle('open'));
         startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), activeChapter, `./vista_ch${activeChapter}.webp`);
+        startVistaLive(vistaCard.querySelector('.vista-art-img'), vistaCard.querySelector('.vista-fx-cv'), activeChapter, 50);
         hubContent.appendChild(vistaCard);
 
         if (regionStages.some(st => isStageUnlocked(st) && stageEntryFee(st) > save.gems)) {
@@ -8258,13 +8284,14 @@
         { id: 'upgrades', label: L('齒輪改造', '歯車改造', 'Upgrades') },
         { id: 'marbles', label: L('彈珠收藏', '玉', 'Marbles') },
         { id: 'cosmetics', label: L('對戰外觀', '対戦装飾', 'Looks') },
-        { id: 'store', label: walletOn() ? L('御用金兌換', '御用金両替', 'Koban') : L('金錠兌換', '金塊両替', 'Ingots') }
+        { id: 'store', label: L('兌換', '両替', walletOn() ? 'Koban' : 'Ingots') },
+        { id: 'rake', label: L('熊手', '熊手', 'Rake'), dot: kumadeLate() }
       ].forEach(o => {
         // 沒解鎖的也列出來（上鎖），讓玩家知道商店底下還有這一頁可以變強
-        const locked = o.id !== 'store' && !tabUnlocked[o.id];
+        const locked = o.id !== 'store' && o.id !== 'rake' && !tabUnlocked[o.id];
         const b = document.createElement('button');
-        b.className = `sub-pill ${shopView === o.id ? 'active' : ''}${locked ? ' locked' : ''}`;
-        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot' }[o.id])}<span>${escHtml(o.label)}</span>${locked ? `<small>${escHtml(featureWhere(o.id))}</small>` : ''}`;
+        b.className = `sub-pill ${shopView === o.id ? 'active' : ''}${locked ? ' locked' : ''}${o.dot ? ' has-dot' : ''}`;
+        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot', rake: 'ingot' }[o.id])}<span>${escHtml(o.label)}</span>${locked ? `<small>${escHtml(featureWhere(o.id))}</small>` : ''}`;
         b.addEventListener('click', () => {
           if (locked) { sfxWoodThud(); walletToast(L(`${featureWhere(o.id)}後開放`, `${featureWhere(o.id)}で開放`, `${featureWhere(o.id)} to unlock`)); return; }
           if (shopView !== o.id) { shopView = o.id; sfxWoodThud(); renderHub(); }
@@ -8282,6 +8309,8 @@
       renderRankTab();
     } else if (viewTab === 'shop') {
       renderShopTab();
+    } else if (viewTab === 'rake') {
+      hubContent.appendChild(buildCharmLadder());
     } else if (viewTab === 'cosmetics') {
       mountVsShop();
     } else if (viewTab === 'marbles') {
@@ -8525,7 +8554,7 @@
       const items = bookKind === 'charm'
         ? Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)).map(id => {
           const ch = charmDef(id), own = mcOwn.includes(id);
-          const how = REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店累計好禮', 'ショップ累計特典', 'Shop milestone gift');
+          const how = REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店的酉市熊手', 'ショップの熊手', 'Lucky Rake in the shop');
           return { id, own, name: L(ch.zh, ch.ja, ch.en), say: L(...ch.desc(ch.val)), how: own ? '' : how };
         })
         : RELICS.slice().sort((x, y) => found.includes(y.id) - found.includes(x.id)).map(rel => {
@@ -9064,7 +9093,7 @@
     // ---- 自己的位階：道場牆上的木名札 ----
     ladderGrantRewards();
     const peakTi = LADDER_TIERS.indexOf(ladderTier(Math.max((lad && lad.peak) || 0, games > 0 ? rating : 0)));
-    const catShort = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title'), plate: L('名札', '名札', 'Plate') };
+    const catShort = { crest: L('名札花紋', '名札の紋', 'Plate crest'), trail: L('拖尾', '軌跡', 'Trail'), title: L('頭銜', '称号', 'Title'), plate: L('名札', '名札', 'Plate') };
     const frac = next ? Math.max(0, Math.min(1, (rating - tier.min) / (next.min - tier.min))) : 1;
     const losses = me ? me.losses : Math.max(0, games - wins);
     const record = games > 0
@@ -9395,7 +9424,7 @@
       title: L('加倍帳單', '倍の請求', 'Raised Bills'),
       sheet: () => ({
         raw: `<h3 class="tier-name">${escHtml(stageTitle(st))}</h3>${[1, 2, 3].map(row).join('')}
-          <div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`珠紋「${cr.zh}」`, `玉紋「${cr.ja}」`, `${cr.en} crest`)}</b></div>
+          <div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`名札花紋「${cr.zh}」`, `名札の紋「${cr.ja}」`, `${cr.en} plate crest`)}</b></div>
           <div class="tier-goal"><span>${L(`${nm} 3 關都「極」`, `${nm}3台とも「極」`, `All 3 in ${nm} at x4`)} <u>${count(3)}/3</u></span><b>${rc ? L(`御守「${rc.zh}」`, `御守「${rc.ja}」`, rc.en) : L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
         buttons: []
       })
@@ -9517,6 +9546,7 @@
         </div>
       `;
       startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), 10, './vista_challenge.webp');
+      startVistaLive(vistaCard.querySelector('.vista-art-img'), vistaCard.querySelector('.vista-fx-cv'), 'challenge', 50);
       hubContent.appendChild(vistaCard);
       const dc = getDailyConfig();
       const dailyDone = save.dailyClearedDate === dc.today;
@@ -9607,6 +9637,7 @@
       </div>
     `;
     startRegionVistaFx(dojoCard.querySelector('.vista-fx-cv'), 5, './vista_dojo.webp');
+    startVistaLive(dojoCard.querySelector('.vista-art-img'), dojoCard.querySelector('.vista-fx-cv'), 'dojo', 50);
     hubContent.appendChild(dojoCard);
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
@@ -9758,16 +9789,12 @@
   // 2026-12-08 使用者拍板：不放商店裡買得到的東西，只有金錠和「回饋才有」的彈珠（GIFT_MARBLES）與零件（GIFT_PART_BASE）。
   // ingot = 金錠數；gmarble = 回饋限定彈珠；gpart = 回饋限定零件。之後由伺服器依累積消費發放。
   const SPEND_REWARDS = [
-    // 2026-12-13 使用者拍板：NT$150 / 450 / 2,500 / 4,400 / 8,000 這五檔是主線御守（開張旗、添玉囊、奪印鎚、鐵壁柵、金運熊手），門檻寫在 MAIN_CHARMS
+    // 2026-12-13 使用者拍板：NT$150 / 450 / 2,500 / 4,400 / 8,000 這五檔是主線御守（開張旗、添玉囊、奪印鎚、鐵壁柵、大入袋），門檻寫在 MAIN_CHARMS
     { spend: 30, ingot: 300 }, { spend: 60, ingot: 600 }, { spend: 300, ingot: 1200 }, { spend: 800, ingot: 2400 },
     { spend: 1000, gpart: 'senryo' }, { spend: 1300, ingot: 3000 }, { spend: 2000, gmarble: 'kinshachi' },
     { spend: 5000, gpart: 'raiko' }, { spend: 6000, ingot: 9000 },
     { spend: 9000, gmarble: 'goyo' }
   ];
-  const SPEND_KIND = {
-    charm: ['對戰御守', '対戦御守', 'VS Charm'], mcharm: ['主線御守', 'ステージ御守', 'Stage Charm'], ingot: ['御用金', '御用金', 'Koban'],
-    gmarble: ['限定彈珠', '限定玉', 'Gift Marble'], gpart: ['限定零件', '限定パーツ', 'Gift Part']
-  };
   // 全部檔位（御守＋其他回饋），依門檻由低到高
   function spendLadder() {
     const tiers = Object.keys(VS_CHARMS).map(id => ({ spend: VS_CHARMS[id].spend, charm: id }))
@@ -9778,15 +9805,14 @@
   // 一檔回饋的顯示資料：{ kind, name, draw(cv), lines }
   function spendRewardInfo(t) {
     const blank = cv => { const c = cv.getContext('2d'); const s = cv.width / 48; c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 48, 48); return c; };
-    const only = ''; // 「商店買不到」那行拿掉了：格子本身就在累計好禮裡
     if (t.charm) {
       const ch = VS_CHARMS[t.charm];
-      return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))] };
+      return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip)), L('只在對戰生效，自動帶上', '対戦だけで有効。自動で装備。', 'Versus only. Equipped automatically.')] };
     }
     if (t.mcharm) {
       const ch = MAIN_CHARMS[t.mcharm];
       return { kind: 'mcharm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.mcharm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip)),
-        L('只在主線闖關生效，自動帶上', '入手後、ステージ挑戦で毎回自動装備。対戦・無限・日替わりでは使えません。', 'Auto-equipped in every stage run. Not used in Versus, Endless or Daily.'), only] };
+        L('只在主線闖關生效，自動帶上', '入手後、ステージ挑戦で毎回自動装備。対戦・無限・日替わりでは使えません。', 'Auto-equipped in every stage run. Not used in Versus, Endless or Daily.')] };
     }
     if (t.ingot) {
       const icon = t.ingot >= 6000 ? 'ingot3' : t.ingot >= 1200 ? 'ingot2' : 'ingot';
@@ -9798,84 +9824,186 @@
       const pt = PARTS[t.gpart];
       return {
         kind: 'gpart', name: L(pt.name, pt.nameJa, pt.nameEn), draw: cv => drawShowaPeg(blank(cv), t.gpart, 24, 24, 15, THEMES[0], 0, 0.3, false, 1),
-        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L(`開局多帶 1 個；單機不再出${PARTS[GIFT_PART_BASE[t.gpart]].name}，全換成它`, '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.'), only]
+        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L(`開局多帶 1 個；單機不再出${PARTS[GIFT_PART_BASE[t.gpart]].name}，全換成它`, '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.')]
       };
     }
     const m = GIFT_MARBLES.find(x => x.id === t.gmarble);
     return {
       kind: 'gmarble', name: L(m.name, m.nameJa, m.nameEn), draw: cv => drawMarbleShowa(blank(cv), m, 24, 24, 15),
-      lines: [`${marbleHook(m)}<details class="marble-more"><summary>${L('詳細數值', '詳しい数値', 'Details')}</summary>${marbleTips(m)}</details>`, L('到彈珠分頁換上。所有模式都能用', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.'), only]
+      lines: [`${marbleHook(m)}<details class="marble-more"><summary>${L('詳細數值', '詳しい数値', 'Details')}</summary>${marbleTips(m)}</details>`, L('到彈珠分頁換上。所有模式都能用', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.')]
     };
   }
-  function buildCharmLadder() {
-    const st = vsCharmState();
-    const testMode = walletTest();
-    const spent = Math.max(0, Number(walletOn() ? walletState().spend : save.spendTotal) || 0); // 累計儲值：由伺服器給（Google Play 收據驗證後加）
-    const tiers = spendLadder();
-    const owns = t => t.charm ? st.unlocked.includes(t.charm)
+  // ===== 商店「熊手」分頁：累計儲值每到一檔，攤主多綁一件（2026-12-29 定案）=====
+  // 原圖在 design/kumade/draw.js。位置照 360×592 的版面：門檻 → [中心 x, 中心 y, 大小]
+  const KUMADE_SLOT = { 0: [166, 376, 56], 30: [30, 434, 44], 60: [66, 460, 44], 150: [116, 366, 58], 200: [217, 372, 56], 300: [102, 482, 44], 450: [270, 364, 64], 600: [341, 238, 50], 800: [256, 482, 44], 1000: [60, 206, 58], 1300: [292, 460, 44], 1600: [240, 164, 58], 2000: [182, 164, 54], 2500: [300, 190, 76], 3600: [122, 176, 78], 4400: [56, 332, 80], 5000: [84, 258, 68], 6000: [330, 434, 46], 8000: [292, 278, 92], 9000: [328, 336, 62], 10000: [186, 260, 146] };
+  const KUMADE_IDS = ['koban', 'wide', 'toll', 'free', 'spare', 'bell', 'chest', 'banner', 'pouch', 'hammer', 'bulwark', 'rake', 'senryo', 'raiko', 'kinshachi', 'goyo']; // kumade_goods.webp 的格子順序（4×4）
+  const kumadeId = t => t.charm || t.mcharm || t.gpart || t.gmarble || 'koban';
+  let kumadeGoods = null, kumadeBusy = false; // 掛的東西的圖；正在演「綁上去」
+  function kumadePaint(cv, t, own) {
+    if (!kumadeGoods) { kumadeGoods = new Image(); kumadeGoods.src = './kumade_goods.webp'; }
+    const draw = () => {
+      const c = cv.getContext('2d'), i = KUMADE_IDS.indexOf(kumadeId(t)), w = cv.width, h = cv.height;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+      c.drawImage(kumadeGoods, i % 4 * 384, Math.floor(i / 4) * 384, 384, 384, 0, 0, w, h);
+      if (own) return;
+      c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.93; c.fillStyle = '#b8955a'; c.fillRect(0, 0, w, h); // 還沒拿到的只留影子
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    };
+    if (kumadeGoods.complete && kumadeGoods.naturalWidth) draw(); else kumadeGoods.addEventListener('load', draw, { once: true });
+  }
+  const kumadeSpent = () => Math.max(0, Number(walletOn() ? walletState().spend : save.spendTotal) || 0); // 由伺服器給（Google Play 收據驗證後加）
+  function kumadeOwned(t) {
+    return t.charm ? vsCharmState().unlocked.includes(t.charm)
       : t.gmarble ? save.unlockedMarbles.includes(t.gmarble)
       : t.gpart ? giftPartsOwned().includes(t.gpart)
       : t.mcharm ? mainCharmsOwned().includes(t.mcharm)
-      : spent >= t.spend;
-    const next = tiers.find(t => !owns(t));
-    const money = n => `NT$${n.toLocaleString()}`;
-    const at = t => t.spend ? money(t.spend) : L('支持包', '応援用', 'Support');
-    const card = document.createElement('div');
-    card.className = 'charm-pouch charm-ladder full-span-card';
-    card.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('累計好禮', '累計特典', 'Milestone Gifts')}</strong><span>${L(`累計 ${money(spent)}`, `累計 ${money(spent)}`, `Total ${money(spent)}`)}</span></div>
-      <div class="spend-road"></div>`;
-    const road = card.querySelector('.spend-road');
-    let nextCell = null;
-    tiers.forEach(t => {
-      const own = owns(t);
-      const info = spendRewardInfo(t);
-      const gift = !!(t.gmarble || t.gpart || t.mcharm);
-      const cell = document.createElement('button');
-      cell.type = 'button';
-      cell.className = `spend-cell${t.charm ? ' charm' : ''}${gift ? ' gift' : ''} ${own ? 'on' : t === next ? 'next' : 'locked'}`;
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = 96;
-      info.draw(cv);
-      cell.appendChild(cv);
-      const meta = document.createElement('span');
-      meta.className = 'spend-cell-meta';
-      meta.innerHTML = `<i>${escHtml(L(...SPEND_KIND[info.kind]))}</i><b>${escHtml(info.name)}</b><small>${escHtml(own ? L('已拿到', '入手済み', 'Owned') : at(t))}</small>`;
-      cell.appendChild(meta);
-      const title = t.charm ? info.name : `${L(...SPEND_KIND[info.kind])}・${info.name}`;
-      // 試玩期間（還沒接帳單）：限定彈珠與零件可以先解鎖試用，也可以收回
-      const tryBtn = !gift || !testMode ? [] : [{
-        label: own ? L('試玩期間：收回', '試用をやめる', 'Stop trial') : L('試玩期間：先拿來試用', '試遊期間：試用する', 'Test period: try it'), cls: own ? 'secondary' : 'primary',
-        onClick: () => {
-          if (walletOn()) { walletDo('sp_test_toggle', { p_item: t.gmarble ? `marble:${t.gmarble}` : t.mcharm ? `relic:${t.mcharm}` : `gpart:${t.gpart}` }, () => { sfxChinJara(); renderHub(); }); return; }
-          if (t.gmarble) {
-            if (own) { save.unlockedMarbles = save.unlockedMarbles.filter(x => x !== t.gmarble); if (save.equippedMarble === t.gmarble) save.equippedMarble = 'brass'; }
-            else { save.unlockedMarbles.push(t.gmarble); save.equippedMarble = t.gmarble; }
-          } else if (t.mcharm) {
-            const mc = mainCharmsOwned();
-            if (own) save.mainCharms = mc.filter(x => x !== t.mcharm); else mc.push(t.mcharm);
-          } else {
-            const gp = giftPartsOwned();
-            if (own) save.giftParts = gp.filter(x => x !== t.gpart); else gp.push(t.gpart);
-          }
-          persist(); sfxChinJara(); renderHub();
+      : kumadeSpent() >= t.spend;
+  }
+  // 存檔記哪幾件已經演過「綁上去」。換帳號、換手機、剛改版：手上有的都算演過，不重播
+  function kumadeState() {
+    const who = walletOn() ? String(walletState().code || '') : '', got = spendLadder().filter(kumadeOwned).map(t => t.spend);
+    let k = save.kumade;
+    if (!k || !Array.isArray(k.seen) || k.who !== who) k = save.kumade = { who, seen: got, intro: !!(k && k.intro) };
+    k.seen = k.seen.filter(n => got.includes(n)); // 退款或收回試用的，下次拿到再演一次
+    return k;
+  }
+  const kumadeNt = n => `NT$${n.toLocaleString()}`;
+  const kumadeName = t => t.ingot ? (walletOn() ? L('御用金 ', '御用金 ', 'Koban ') : L('金錠 ', '金塊 ', 'Ingots ')) + t.ingot.toLocaleString() : spendRewardInfo(t).name;
+  const kumadeNeed = t => t.spend
+    ? L(`還差 ${kumadeNt(Math.max(0, t.spend - kumadeSpent()))}`, `あと ${kumadeNt(Math.max(0, t.spend - kumadeSpent()))}`, `${kumadeNt(Math.max(0, t.spend - kumadeSpent()))} to go`)
+    : L('買支持包附贈', '応援パックに付属', 'Comes with the Support Pack');
+  // 點任何一件（沒拿到的也行）：大圖、效果、用在哪、還差多少
+  function kumadeLook(t) {
+    const own = kumadeOwned(t), gift = !!(t.gmarble || t.gpart || t.mcharm);
+    // 試玩期間（還沒接帳單）：限定彈珠、零件、主線御守可以先拿來試用，也可以收回
+    const buttons = !gift || !walletTest() ? [] : [{
+      label: own ? L('收回試用', '試用をやめる', 'Stop trial') : L('先拿來試用', '試用する', 'Try it'), cls: own ? 'secondary' : 'primary',
+      onClick: () => {
+        const done = () => { const k = kumadeState(); if (!own && !k.seen.includes(t.spend)) k.seen.push(t.spend); persist(); sfxChinJara(); renderHub(); };
+        if (walletOn()) { walletDo('sp_test_toggle', { p_item: t.gmarble ? `marble:${t.gmarble}` : t.mcharm ? `relic:${t.mcharm}` : `gpart:${t.gpart}` }, done); return; }
+        if (t.gmarble) {
+          if (own) { save.unlockedMarbles = save.unlockedMarbles.filter(x => x !== t.gmarble); if (save.equippedMarble === t.gmarble) save.equippedMarble = 'brass'; }
+          else { save.unlockedMarbles.push(t.gmarble); save.equippedMarble = t.gmarble; }
+        } else if (t.mcharm) {
+          const mc = mainCharmsOwned();
+          if (own) save.mainCharms = mc.filter(x => x !== t.mcharm); else mc.push(t.mcharm);
+        } else {
+          const gp = giftPartsOwned();
+          if (own) save.giftParts = gp.filter(x => x !== t.gpart); else gp.push(t.gpart);
         }
-      }];
-      cell.addEventListener('click', () => openModeSheet({
-        draw: info.draw, title, badge: own ? L('已拿到', '入手済み', 'Owned') : at(t), jade: own,
-        sheet: () => ({
-          info: info.lines.filter(Boolean).concat(own ? [] : [`<span class="ms-note">${escHtml(t.spend
-            ? L(`累計儲值滿 ${money(t.spend)} 自動送。`, `累計 ${money(t.spend)} で進呈。`, `Granted at ${money(t.spend)} total top-up.`)
-            : L('支持包附贈。', '応援パックに付属。', 'Comes with the Support Pack.'))}</span>`]),
-          buttons: tryBtn
-        })
-      }));
-      road.appendChild(cell);
-      if (t === next) nextCell = cell;
+        done();
+      }
+    }];
+    openModeSheet({ draw: cv => kumadePaint(cv, t, true), title: kumadeName(t), badge: own ? L('已綁上', '付いています', 'Tied on') : kumadeNeed(t), jade: own, sheet: () => ({ info: spendRewardInfo(t).lines.filter(Boolean), buttons }) });
+  }
+  // 第一次看到熊手：三格圖三句話說明酉市；之後按標題旁的「？」重看。返回鍵走 closeTopModal 的 [data-esc]
+  function kumadeIntro() {
+    const old = document.getElementById('kumadeIntro'); if (old) old.remove();
+    const k = kumadeState(); if (!k.intro) { k.intro = true; persist(); }
+    const say = [L('十一月的酉日，淺草有夜市，<br>大家叫它「酉市」。', '十一月の酉の日、<br>浅草に立つのが「酉の市」。', 'In November, Asakusa holds<br>a night fair: Tori-no-Ichi.'),
+      L('熊手能把錢掃進店裡，<br>開店的人都來買。', '商売人は熊手を買い、<br>福とお金をかき込む。', 'Shopkeepers buy a rake there<br>to rake in money and luck.'),
+      L('累計儲值每到一檔，<br>攤主就多綁一件送你。', 'チャージ累計が届くたび、<br>縁起物がひとつ増える。', 'Each top-up total you reach<br>ties one more gift on yours.')];
+    const w = document.createElement('div');
+    w.id = 'kumadeIntro'; w.className = 'modal show-modal kumade-intro';
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', L('酉市熊手', '酉の市の熊手', 'Lucky Rake'));
+    w.innerHTML = `<div>${say.map((x, i) => `<i style="background-position:0 ${i * 50}%"></i><p>${x}</p>`).join('')}<button type="button" data-esc>${L('知道了', 'わかった', 'Got it')}</button></div>`;
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('button')) { sfxWoodThud(); w.remove(); } });
+    vsModal.parentNode.appendChild(w);
+  }
+  // 儲值到帳：一次秀一件，按「綁上去」才飛上熊手。同一次的御用金合成一件
+  function kumadeArrive() {
+    const k = kumadeState(), fresh = spendLadder().filter(t => kumadeOwned(t) && !k.seen.includes(t.spend));
+    if (!fresh.length) return;
+    const gold = fresh.filter(t => t.ingot), queue = fresh.filter(t => !t.ingot).map(t => [t]);
+    if (gold.length) queue.unshift(gold);
+    kumadeBusy = true;
+    const mark = list => { const s = kumadeState(); list.forEach(t => { if (!s.seen.includes(t.spend)) s.seen.push(t.spend); }); persist(); };
+    const center = () => { const r = hubContent.querySelector('.kumade-rake'); if (r) r.scrollIntoView({ block: 'center' }); };
+    const finish = () => { mark(fresh); kumadeBusy = false; renderHub(); requestAnimationFrame(center); };
+    const tie = (group, done) => {
+      const from = modeSheetEl.querySelector('.ms-top canvas').getBoundingClientRect();
+      mark(group); sfxWoodThud(); renderHub(); center();
+      group.forEach(t => {
+        const b = hubContent.querySelector(`.kumade-it[data-spend="${t.spend}"]`); if (!b) return;
+        const to = b.getBoundingClientRect(), f = document.createElement('canvas');
+        f.width = f.height = 288; kumadePaint(f, t, true); f.className = 'kumade-fly'; b.classList.add('hide');
+        // 說明紙關掉後量不到大小，就從畫面中間飛
+        const sw = from.width || 96, sx = from.width ? from.left + sw / 2 : innerWidth / 2, sy = from.width ? from.top + sw / 2 : innerHeight / 2;
+        f.style.cssText = `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;transform:translate(${sx - to.left - to.width / 2}px,${sy - to.top - to.height / 2}px) scale(${sw / to.width})`;
+        document.body.appendChild(f); void f.offsetWidth; f.style.transform = 'none';
+        setTimeout(() => { f.remove(); b.classList.remove('hide'); b.classList.add('tied'); }, 430);
+      });
+      setTimeout(sfxChinJara, 430); setTimeout(done, 950);
+    };
+    const step = () => {
+      const g = queue.shift(); if (!g) { finish(); return; }
+      const t = g[0], sum = g.reduce((n, x) => n + (x.ingot || 0), 0);
+      let picked = false;
+      const go = (list, next) => { picked = true; tie(list, next); };
+      const buttons = [{ label: L('綁上去', '結ぶ', 'Tie it on'), cls: 'primary', onClick: () => go(g, step) }];
+      if (queue.length >= 3) buttons.push({ label: L(`剩下 ${queue.length} 件一起綁`, `残り${queue.length}つもまとめて`, `Tie the other ${queue.length} too`), cls: 'secondary', onClick: () => go(g.concat(...queue.splice(0)), step) });
+      openModeSheet({ draw: cv => kumadePaint(cv, t, true), title: sum ? kumadeName({ ingot: sum }) : kumadeName(t),
+        sheet: () => ({ noBack: true, info: [sum ? L('已經加進去了', '加算しました', 'Already added') : spendRewardInfo(t).lines[0]], buttons }) });
+      // 點外面或按返回鍵：東西早就到手了，直接算綁好
+      const el = modeSheetEl, ob = new MutationObserver(() => {
+        if (!el.classList.contains('hidden')) return;
+        ob.disconnect(); setTimeout(() => { if (!picked) finish(); }, 0);
+      });
+      ob.observe(el, { attributes: true, attributeFilter: ['class'] });
+    };
+    step();
+  }
+  const kumadeLate = () => { const k = kumadeState(); return spendLadder().some(t => kumadeOwned(t) && !k.seen.includes(t.spend)); }; // 到手了還沒演
+  const kumadeQuiet = () => !kumadeBusy && !run && activeTab === 'shop' && !document.querySelector('.modal:not(.hidden)');
+  // 畫好之後：有剛到手的先演；沒有的話，第一次翻到這頁時跳說明
+  function kumadeWatch(rake) {
+    const k = kumadeState();
+    if (!kumadeBusy && kumadeLate()) {
+      const wait = setInterval(() => {
+        if (!rake.isConnected || !kumadeLate()) { clearInterval(wait); return; }
+        if (kumadeQuiet()) { clearInterval(wait); kumadeArrive(); }
+      }, 400);
+      return;
+    }
+    if (k.intro || kumadeBusy) return;
+    const ob = new IntersectionObserver(list => {
+      if (kumadeState().intro || !rake.isConnected) { ob.disconnect(); return; }
+      if (list.some(x => x.isIntersecting) && kumadeQuiet()) { ob.disconnect(); kumadeIntro(); }
+    }, { threshold: [0.5, 0.7, 0.9] });
+    ob.observe(rake);
+  }
+  function buildCharmLadder() {
+    const seen = kumadeState().seen, tiers = spendLadder(), has = t => kumadeOwned(t) && seen.includes(t.spend);
+    const next = tiers.find(t => t.spend && !kumadeOwned(t)) || tiers.find(t => !kumadeOwned(t));
+    const el = document.createElement('div');
+    el.className = 'kumade full-span-card';
+    el.innerHTML = `<div class="kumade-head"><strong>${L('酉市熊手', '酉の市の熊手', 'Lucky Rake')}</strong><button type="button" class="kumade-q" aria-label="${L('酉市是什麼', '酉の市とは', 'What is this?')}">?</button><span>${L('累計', '累計', 'Total')} ${kumadeNt(kumadeSpent())}</span></div><div class="kumade-rake"></div>`;
+    const rake = el.querySelector('.kumade-rake');
+    tiers.forEach(t => {
+      const [x, y, size] = KUMADE_SLOT[t.spend], own = has(t), b = document.createElement('button'), cv = document.createElement('canvas');
+      b.type = 'button';
+      b.className = `kumade-it${own ? ' on' : t === next ? ' next' : ''}`;
+      b.dataset.spend = t.spend;
+      b.style.cssText = `left:${x / 3.6}%;top:${y / 5.92}%;width:${size / 3.6}%`;
+      cv.width = cv.height = Math.round(size * 3); kumadePaint(cv, t, own);
+      b.appendChild(cv);
+      b.setAttribute('aria-label', `${kumadeName(t)}・${own ? L('已綁上', '付いています', 'Tied on') : kumadeNeed(t)}`);
+      if (!own) b.insertAdjacentHTML('beforeend', `<small>${t.spend ? t.spend.toLocaleString() : L('支持包', '応援', 'Pack')}</small>`);
+      b.addEventListener('click', () => { sfxWoodThud(); kumadeLook(t); });
+      rake.appendChild(b);
     });
-    // 一打開就捲到下一檔
-    if (nextCell) requestAnimationFrame(() => { road.scrollLeft = Math.max(0, nextCell.offsetLeft - road.offsetLeft - 8); });
-    return card;
+    const tag = document.createElement('button');
+    tag.type = 'button'; tag.className = 'kumade-tag';
+    const left = next && next.spend ? kumadeNt(Math.max(0, next.spend - kumadeSpent())) : '';
+    tag.innerHTML = !next ? L('綁滿了', '満願', 'All tied on')
+      : !next.spend ? L(`只差支持包的<br>${kumadeName(next)}`, `あとは応援パックの<br>${kumadeName(next)}`, `Only the Support Pack's<br>${kumadeName(next)} left`)
+      : !kumadeSpent() ? L('常來光顧<br>攤主就多綁一件', 'ひいきにすると<br>縁起物がひとつ増える', 'Every visit,<br>one more charm')
+      : L(`再 <b>${left}</b><br>綁上${kumadeName(next)}`, `あと <b>${left}</b><br>${kumadeName(next)}`, `<b>${left}</b> more<br>${kumadeName(next)}`);
+    if (next) tag.addEventListener('click', () => { sfxWoodThud(); kumadeLook(next); }); else tag.disabled = true;
+    rake.appendChild(tag);
+    el.querySelector('.kumade-q').addEventListener('click', () => { sfxWoodThud(); kumadeIntro(); });
+    kumadeWatch(rake);
+    return el;
   }
 
   // ===== 伺服器記帳（supabase/wallet.sql）=====
@@ -9883,7 +10011,7 @@
   // 擁有物（外觀、頭銜、御守、回饋限定彈珠與零件、當月通行證付費線）以伺服器為準：
   // 每次同步把伺服器的清單蓋回存檔（save.vsCos.owned、save.vsCharms、save.unlockedMarbles、save.giftParts、save.pass、save.piggy），
   // 改存檔只能撐到下一次同步。沒有連伺服器的版本（netHasServer() 為 false）維持舊的本機邏輯。
-  const WALLET_CATS = ['crest', 'trail', 'seal', 'title', 'plate'];
+  const WALLET_CATS = ['crest', 'trail', 'title', 'plate'];
   const PASS_GOLD_FREE = [4, 9]; // 通行證免費線這兩階（第 5、10 階）給御用金，其餘是金錠
   function walletOn() { return netHasServer(); }
   function walletState() {
@@ -9911,7 +10039,8 @@
     if (!st || typeof st !== 'object' || !Array.isArray(st.owned)) return;
     const w = walletState();
     w.gold = Number(st.gold) || 0; w.piggy = Number(st.piggy) || 0; w.spend = Number(st.spend) || 0; w.peak = Number(st.peak) || 0;
-    w.owned = st.owned.slice(); w.passClaims = Array.isArray(st.pass_claims) ? st.pass_claims.slice() : [];
+    w.owned = st.owned.map(k => k === 'seal:hatsu' ? 'title:hatsu' : k); // 支持包的限定外觀：伺服器代號沒改
+    w.passClaims = Array.isArray(st.pass_claims) ? st.pass_claims.slice() : [];
     w.season = st.season || ''; w.test = st.test !== false; w.synced = Date.now();
     w.monthlyUntil = st.monthly_until || '';
     if (st.code) w.code = String(st.code);
@@ -9939,6 +10068,7 @@
     const giftIds = GIFT_MARBLES.map(m => m.id), gm = has('marble:').filter(id => giftIds.includes(id));
     save.unlockedMarbles = save.unlockedMarbles.filter(id => !giftIds.includes(id)).concat(gm);
     if (giftIds.includes(save.equippedMarble) && !gm.includes(save.equippedMarble)) save.equippedMarble = 'brass';
+    kumadeState(); // 熊手：換帳號時先記下手上有的
     // 通行證：付費線開通、付費線與免費線第 5／10 階的領取紀錄
     const ps = passState();
     if (w.season === ps.season) {
@@ -9948,7 +10078,7 @@
       ps.f = ps.f.filter(i => !PASS_GOLD_FREE.includes(i)).concat(claimed('f'));
     }
     piggyState().n = w.piggy;
-    // 新手包的金錠（單機用，伺服器不管金錠）：第一次看到珠紋到手就發
+    // 新手包的金錠（單機用，伺服器不管金錠）：第一次看到限定花紋到手就發
     if (w.owned.includes('crest:icebreaker') && !save.iceGems) {
       save.iceGems = true;
       save.gems += SHOP_ICEBREAKER.gems;
@@ -10707,7 +10837,7 @@
         btn.textContent = L('換上', '使う', 'Use');
         btn.addEventListener('click', () => { save.equippedMarble = m.id; persist(); sfxWoodThud(); renderHub(); });
       } else if (m.gift) {
-        btn.className += ' ghost'; btn.textContent = L('累計好禮送', '累計特典', 'Gift only'); btn.disabled = true;
+        btn.className += ' ghost'; btn.textContent = L('熊手附贈', '熊手の特典', 'Rake gift'); btn.disabled = true;
       } else {
         btn.innerHTML = `${L('買', '購入', 'Buy')}<span class="cost"><i class="pu ingot"></i>${m.price.toLocaleString()}</span>`;
         btn.disabled = save.gems < m.price;
@@ -10750,7 +10880,7 @@
       b.className = `mbox-cell${owned ? ' owned' : ''}${m.id === marbleSel ? ' sel' : ''}`;
       const tag = eq ? `<em class="use">${L('使用中', '使用中', 'In use')}</em>`
         : owned ? (lv ? `<em class="lv">${'<i></i>'.repeat(lv)}</em>` : '')
-        : m.gift ? `<em>${L('好禮', '特典', 'Gift')}</em>`
+        : m.gift ? `<em>${L('熊手', '熊手', 'Rake')}</em>`
         : `<em class="${save.gems >= m.price ? 'can' : ''}"><i class="pu ingot"></i>${m.price.toLocaleString()}</em>`;
       b.innerHTML = `<span class="mbox-well"><canvas width="198" height="198"></canvas>${tag}</span><b>${escHtml(T(m, 'name'))}</b>`;
       drawMarbleShowa(b.querySelector('canvas').getContext('2d'), m, 99, 99, 78);
@@ -11025,11 +11155,11 @@
   ];
   const SHOP_MONTHLY = { now: 500, daily: 50, price: 150 }; // 月卡：立刻 500＋每天 50×30＝2,000，約同價直購 825 的 2.4 倍
   // 2026-12-13 調降：原本 600＋120×30＝4,200（5.1 倍），月卡比最大包還划算 4 倍，三個大額包形同陳列品
-  // 支持包：御用金數與價格（NT$），另含御守一個、限定落款。
-  // 估價（御用金）：使用者定整包約 NT$600 → 御守 600＋落款 1,200（加上 1,500 御用金共 3,300）。
+  // 支持包：御用金數與價格（NT$），另含御守一個、限定頭銜。
+  // 估價（御用金）：使用者定整包約 NT$600 → 御守 600＋頭銜 1,200（加上 1,500 御用金共 3,300）。
   // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$600、75% OFF。
-  const SHOP_STARTER = { n: 1500, price: 150, charmVal: 600, sealVal: 1200 };
-  // 新手包（NT$30，限購一次）：御用金 300＋限定珠紋「初陣櫻」（估價照一般珠紋 800）＋金錠 1,500（單機用）
+  const SHOP_STARTER = { n: 1500, price: 150, charmVal: 600, titleVal: 1200 };
+  // 新手包（NT$30，限購一次）：御用金 300＋限定名札花紋「初陣櫻」（估價照一般花紋 800）＋金錠 1,500（單機用）
   // 金錠不經伺服器：手機同步看到 crest:icebreaker 時發一次（save.iceGems 記著，見 walletApply）
   const SHOP_ICEBREAKER = { n: 300, price: 30, crestVal: 800, gems: 1500 };
   const LINK_BONUS = 50; // 綁定 Google 送的御用金（伺服器 sp_link_bonus，每個帳號一次）
@@ -11240,18 +11370,18 @@
       const iRef = SHOP_INGOT_PACKS.find(p => p.price === iP) || SHOP_INGOT_PACKS[0];
       // 金錠照換匯比例（1 御用金＝XCH_RATE 金錠）折回御用金估價
       const iWorth = Math.round((iN + SHOP_ICEBREAKER.crestVal + iG / XCH_RATE) * iRef.price / iRef.n / 10) * 10;
-      const iSeal = `<span class="kx-seal"><i class="hanko-seal">初</i></span>`;
+      const iCrest = cv => { const c = cv.getContext('2d'), k = cv.width / 48; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 48, 48); drawVsCrest(c, 'icebreaker', 24, 24, 15); };
       const iGoods = [
         { draw: cv => drawModeIcon(cv, goldIcon('ingot')), label: `${U} ${iN.toLocaleString()}` },
         { draw: cv => drawModeIcon(cv, 'ingot2'), label: `${L('金錠', '金塊', 'Ingots')} ${iG.toLocaleString()}` },
-        { html: iSeal, label: L('限定珠紋', '限定玉紋', 'Crest') }
+        { draw: iCrest, label: L('限定名札花紋', '限定の名札紋', 'Plate crest') }
       ];
       const iOff = Math.round((1 - iP / iWorth) * 100);
       const ice = {
         icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: iapPriceLabel('icebreaker_pack', iP),
         sheet: shopPaidSheet([
           L(`價值 NT$${iWorth.toLocaleString()}・${iOff}% OFF`, `価値 NT$${iWorth.toLocaleString()}・${iOff}% OFF`, `Worth NT$${iWorth.toLocaleString()} · ${iOff}% off`),
-          `<span class="ms-note">${L('限購一次・珠紋在線上對戰顯示', '1回限り・玉紋は対戦で表示', 'Once only · crest shows in versus')}</span>`
+          `<span class="ms-note">${L('限購一次・花紋印在你的名札上', '1回限り・紋は名札に付く', 'Once only · crest goes on your name plate')}</span>`
         ], iP, 'icebreaker_pack', iGoods)
       };
       const card = document.createElement('button');
@@ -11262,10 +11392,11 @@
         <span class="kx-hero-items">
           <span><canvas width="144" height="144"></canvas><b>${iN.toLocaleString()}</b></span>
           <span><canvas width="144" height="144"></canvas><b>${L(`金錠 ${iG.toLocaleString()}`, `金塊 ${iG.toLocaleString()}`, `${iG.toLocaleString()} ingots`)}</b></span>
-          <span>${iSeal}<b>${L('初陣櫻紋', '初陣桜紋', 'Crest')}</b></span>
+          <span><canvas width="144" height="144"></canvas><b>${L('名札花紋', '名札の紋', 'Plate crest')}</b></span>
         </span>
         <span class="kx-price big">${escHtml(iapPriceLabel('icebreaker_pack', iP))}</span>`;
-      const [ic1, ic2] = card.querySelectorAll('canvas');
+      const [ic1, ic2, ic3] = card.querySelectorAll('canvas');
+      iCrest(ic3);
       drawModeIcon(ic1, goldIcon('ingot'));
       drawModeIcon(ic2, 'ingot2');
       card.addEventListener('click', () => openModeSheet(ice));
@@ -11273,35 +11404,34 @@
     }
 
     // 主打：支持包（限購一次，買過就不再擺出來）
-    // 折扣：整包估價（御用金＋御守＋落款，見 SHOP_STARTER）對售價打幾折
+    // 折扣：整包估價（御用金＋御守＋頭銜，見 SHOP_STARTER）對售價打幾折
     const sN = SHOP_STARTER.n, sP = SHOP_STARTER.price;
     const sRef = SHOP_INGOT_PACKS.find(p => p.price === sP) || SHOP_INGOT_PACKS[0];
-    const sWorth = Math.round((sN + SHOP_STARTER.charmVal + SHOP_STARTER.sealVal) * sRef.price / sRef.n / 10) * 10;
+    const sWorth = Math.round((sN + SHOP_STARTER.charmVal + SHOP_STARTER.titleVal) * sRef.price / sRef.n / 10) * 10;
     const sOff = Math.round((1 - sP / sWorth) * 100);
     const sBonusTxt = L(`價值 NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `価値 NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `Worth NT$${sWorth.toLocaleString()} · ${sOff}% off`);
-    const sSeal = VS_COS.seal.find(x => x.id === 'hatsu');
+    const sTitle = `<span class="kx-seal">${vsTitleHtmlOf(vsCosItem('title', 'hatsu'))}</span>`;
     const starter = {
       icon: 'starter', title: L('支持包', '応援パック', 'Support Pack'), badge: iapPriceLabel('starter_pack', sP),
       sheet: shopPaidSheet([
         sBonusTxt,
-        `<span class="ms-note">${L('限購一次・御守與落款用在線上對戰', '1回限り・御守と落款は対戦用', 'Once only · charm and seal are for versus')}</span>`
+        `<span class="ms-note">${L('限購一次・御守對戰用、頭銜掛名札', '1回限り・御守は対戦用、称号は名札に', 'Once only · charm for versus, title for your plate')}</span>`
       ], sP, 'starter_pack', [
         { draw: cv => drawModeIcon(cv, goldIcon('ingot3')), label: `${U} ${sN.toLocaleString()}` },
         { draw: cv => drawCharmBadge(cv, 'wide'), label: L('寬口拉桿', '広口レバー', 'Wide Plunger') },
-        { html: `<span class="kx-seal"><i class="hanko-seal vs-seal seal-hatsu">${escHtml(L(sSeal.zh, sSeal.ja, sSeal.en))}</i></span>`, label: L('限定落款', '限定落款', 'Win seal') }
+        { html: sTitle, label: L('限定頭銜', '限定称号', 'Title') }
       ])
     };
-    if (!vsCosOwned('seal', 'hatsu')) {
+    if (!vsCosOwned('title', 'hatsu')) {
       const hero = document.createElement('button');
       hero.type = 'button';
       hero.className = 'kx-hero full-span-card';
-      const hSeal = VS_COS.seal.find(x => x.id === 'hatsu');
       hero.innerHTML = `<span class="kx-hero-head"><strong>${escHtml(starter.title)}</strong><small>${L('限購一次', '1回限り', 'Once only')}</small></span>
         ${sOff > 0 ? `<span class="kx-off"><b>${sOff}%</b>OFF</span>` : ''}
         <span class="kx-hero-items">
           <span><canvas width="144" height="144"></canvas><b>${sN.toLocaleString()}</b></span>
           <span><canvas width="144" height="144"></canvas><b>${L('寬口拉桿', '広口レバー', 'Wide Plunger')}</b></span>
-          <span><span class="kx-seal"><i class="hanko-seal vs-seal seal-hatsu">${escHtml(L(hSeal.zh, hSeal.ja, hSeal.en))}</i></span><b>${L('限定落款', '限定落款', 'Win seal')}</b></span>
+          <span>${sTitle}<b>${L('限定頭銜', '限定称号', 'Title')}</b></span>
         </span>
         <span class="kx-price big">${escHtml(iapPriceLabel('starter_pack', sP))}</span>`;
       const [c1, c2] = hero.querySelectorAll('canvas');
@@ -11368,8 +11498,13 @@
       <span class="kx-price big">${escHtml(mPrice)}</span>`);
     hubContent.appendChild(plans);
     hubContent.appendChild(buildPassCard());
-    // 累計回饋卡放最下面：不放標題、不放說明文字，點格子才看細節
-    hubContent.appendChild(buildCharmLadder());
+    // 剛儲值到帳：翻到熊手那一頁，演綁上去
+    if (kumadeLate()) {
+      const page = hubContent.lastElementChild, wait = setInterval(() => {
+        if (!page.isConnected || !kumadeLate()) { clearInterval(wait); return; }
+        if (kumadeQuiet()) { clearInterval(wait); shopView = 'rake'; renderHub(); hubContent.scrollTop = 0; }
+      }, 400);
+    }
   }
 
   // 右上角金錠計數器：今天還有廣告可看就開電視，看完了就開商店
@@ -11935,7 +12070,7 @@
   }
 
   // 加倍帳單（第 1～12 關，過關後才能打）：三枚朱印依序蓋，首次各給一筆金錠。
-  // 一區三關都蓋到「參倍」送該區珠紋、都蓋到「極」送地區御守（REGION_CHARMS）、制霸頭銜換金色
+  // 一區三關都蓋到「參倍」送該區名札花紋、都蓋到「極」送地區御守（REGION_CHARMS）、制霸頭銜換金色
   const BILL_TIERS = [null,
     { mult: 2, name: ['倍', '倍', 'x2'], seal: ['倍', '倍', '×2'] },
     { mult: 3, name: ['參倍', '参倍', 'x3'], seal: ['參', '参', '×3'] },
@@ -15152,7 +15287,7 @@
         if (sealInfo) {
           const cr = VS_COS.crest.find(x => x.sealTri === sealInfo.ch), nm = regionShort(sealInfo.ch), rc = REGION_CHARMS[regionCharmOf(sealInfo.ch)];
           note = L(`朱印到手 +${sealInfo.amt} 錠`, `朱印を獲得 +${sealInfo.amt}`, `New seal: +${sealInfo.amt} ingots`)
-            + (sealInfo.crest && cr ? `\n${L(`珠紋「${cr.zh}」到手`, `玉紋「${cr.ja}」を獲得`, `Crest unlocked: ${cr.en}`)}` : '')
+            + (sealInfo.crest && cr ? `\n${L(`名札花紋「${cr.zh}」到手`, `名札の紋「${cr.ja}」を獲得`, `Plate crest unlocked: ${cr.en}`)}` : '')
             + (sealInfo.gold && rc ? `\n${L(`御守「${rc.zh}」到手`, `御守「${rc.ja}」を獲得`, `Charm unlocked: ${rc.en}`)}` : '')
             + (sealInfo.gold ? `\n${L(`「${nm}制霸」頭銜變金色`, `称号「${nm}制覇」が金色に`, `${nm} Champ title is now gold`)}` : '');
         }
@@ -15408,29 +15543,10 @@
       { id: 'q_ochiba', zh: '落葉', ja: '落葉', en: 'Falling Leaves', price: 2000 },
       { id: 'q_konayuki', zh: '粉雪', ja: '粉雪', en: 'Powder Snow', price: 2000 }
     ],
-    seal: [
-      { id: 'win', zh: '優勝', ja: '優勝', en: 'WIN', price: 0 },
-      { id: 'hatsu', zh: '初陣', ja: '初陣', en: '初陣', starter: true }, // 支持包限定（伺服器入帳時發 seal:hatsu）
-      { id: 'tenka', zh: '天下一', ja: '天下一', en: '天下一', price: 800 },
-      { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 800 },
-      { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 1500 },
-      { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 1800 },
-      { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 2000 },
-      { id: 'q_hanami', zh: '花見', ja: '花見', en: '花見', price: 1800 },
-      { id: 'q_matsuri', zh: '夏祭', ja: '夏祭', en: '夏祭', price: 1800 },
-      { id: 'q_tsukimi', zh: '月見', ja: '月見', en: '月見', price: 1800 },
-      { id: 'q_yukimi', zh: '雪見', ja: '雪見', en: '雪見', price: 1800 },
-      // 位階落款：不直接寫位階名，改用各自的勝利詞（升上該位階就送）
-      { id: 'r_itto', zh: '見事', ja: '見事', en: '見事', rank: 3 },
-      { id: 'r_meijin', zh: '妙手', ja: '妙手', en: '妙手', rank: 4 },
-      { id: 'r_tatsujin', zh: '神技', ja: '神技', en: '神技', rank: 5 },
-      { id: 'r_bancho', zh: '覇道', ja: '覇道', en: '覇道', rank: 6 },
-      // 隱藏的「除夜之鐘」（joya = 哪一年），手機自己判斷，見 joyaTick
-      { id: 'joya_26', zh: '除夜', ja: '除夜', en: '除夜', joya: 2026 }
-    ],
     // 頭銜：掛在名札前面，大廳、排行榜、對戰名條都會顯示，對手也看得到。帶 rank 的是位階獎勵、帶 ach 的是對戰成就，都買不到
     title: [
       { id: 'none', zh: '無頭銜', ja: 'なし', en: 'None', price: 0 },
+      { id: 'hatsu', zh: '初陣', ja: '初陣', en: 'First Battle', starter: true }, // 支持包限定（伺服器發的代號是 seal:hatsu，walletApply 認成這塊）
       { id: 'joren', zh: '常連客', ja: '常連客', en: 'Regular', ach: { k: 'games', n: 10 } },
       { id: 'tamaun', zh: '珠運亨通', ja: '玉運上々', en: 'Lucky Shot', ach: { k: 'streak', n: 3 } },
       { id: 'kanban', zh: '看板打手', ja: '看板打ち', en: 'Marquee Player', ach: { k: 'wins', n: 20 } },
@@ -15439,6 +15555,8 @@
       { id: 't_meijin', zh: '打珠名人', ja: '玉打ち名人', en: 'Master', rank: 4 },
       { id: 't_tatsujin', zh: '遊技達人', ja: '遊技達人', en: 'Grandmaster', rank: 5 },
       { id: 't_bancho', zh: '帝都番長', ja: '帝都番長', en: 'Boss of Teito', rank: 6 },
+      // 隱藏的「除夜之鐘」（joya = 哪一年），手機自己判斷，見 joyaTick
+      { id: 'joya_26', zh: '除夜', ja: '除夜', en: 'New Year Bell', joya: 2026 },
       // 本週名台的名次頭銜（week = 幾名以內）
       { id: 'w_1', zh: '名台之主', ja: '名台の主', en: 'Table Champion', week: 1 },
       { id: 'w_3', zh: '名台三傑', ja: '名台三傑', en: 'Weekly Top 3', week: 3 },
@@ -15467,7 +15585,7 @@
       // 加倍帳單：該區三關都蓋到「極」，制霸頭銜換成金色（sealMax = 地區編號）
       ...REGION_SHORT.slice(0, 4).map(([zh, ja, en], ch) => ({ id: `g_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, sealMax: ch }))
     ],
-    // 名札款式：整塊名札的材質。價格跟珠紋同一級；青瓷與老舖看板是單機掙的，不賣
+    // 名札款式：整塊名札的材質。價格跟花紋同一級；青瓷與老舖看板是單機掙的，不賣
     plate: [
       { id: 'wood', zh: '檜木', ja: '檜', en: 'Cypress', price: 0 },
       { id: 'aizome', zh: '藍染', ja: '藍染', en: 'Indigo Cloth', price: 800 },
@@ -15480,7 +15598,8 @@
       { id: 'kanban', zh: '老舖看板', ja: '老舗の看板', en: 'Old Signboard', chairs: true }
     ]
   };
-  const VS_COS_CATS = ['crest', 'trail', 'seal', 'title', 'plate'];
+  // crest 是名札右下角的花紋，跟名札放同一個分頁；落款 2026-12-29 拿掉
+  const VS_COS_CATS = ['crest', 'trail', 'title', 'plate'];
   // 季末頭銜 z_年月_位階（2 二等～6 番長、8 十傑、9 優勝）：每季都是新的一塊，前面的字是那一年的地支
   const SEASON_TITLE = { 2: ['二等', '二等', '2nd Class'], 3: ['一等', '一等', '1st Class'], 4: ['名人', '名人', 'Master'], 5: ['達人', '達人', 'Grandmaster'], 6: ['番長', '番長', 'Boss'], 8: ['十傑', '十傑', 'Top 10'], 9: ['優勝', '優勝', 'Champion'] };
   const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -15569,7 +15688,7 @@
   }
   function vsCos(o) { return (run && run.vs && run.vs.cos && run.vs.cos[o]) || vsCosSanitize(null); }
 
-  // 平塗筆：每一筆自己帶顏色，沒有漸層、沒有發光。珠紋（家紋）、拖尾、名物共用
+  // 平塗筆：每一筆自己帶顏色，沒有漸層、沒有發光。名札花紋（家紋）、拖尾、名物共用
   function flatPen(c) {
     const P = {
       fill(col, fn) { c.fillStyle = col; c.beginPath(); fn(c); c.fill(); },
@@ -15595,7 +15714,7 @@
     c.lineTo(0.05, 0.2); c.lineTo(0.07, 0.95); c.lineTo(-0.05, 0.95); c.closePath();
   };
   const flakeLines = (P, col, w, q) => { for (let i = 0; i < 6; i++) P.turn(0, 0, i * Math.PI / 3, () => { P.line(col, w, [[0, 0], [0, -q]]); P.line(col, w, [[-q * 0.3, -q * 0.86], [0, -q * 0.52], [q * 0.3, -q * 0.86]]); }); };
-  // 珠紋（2026-12-15 重畫，使用者嫌舊版俗氣）：家紋。草木染底色＋單色剪影，珠子半徑 = 1。
+  // 名札花紋（2026-12-15 重畫，使用者嫌舊版俗氣）：家紋。草木染底色＋單色剪影，珠子半徑 = 1。
   // 底色都用沉的；白紋是買的，金紋只給位階。mate＝外圈慢慢繞的小伴紋
   const KAMON_INK = '#f7ebd2', KAMON_GOLD = '#dcb765';
   const KAMON = {
@@ -15603,6 +15722,16 @@
     sakura: { dye: '#84364a', mate: 'petal', art(P, f, d, c) {
       for (let i = 0; i < 5; i++) P.turn(0, 0, i * Math.PI * 2 / 5, () => { c.save(); c.translate(0, -0.42); c.scale(0.62, 0.68); P.fill(f, PETAL); c.restore(); P.line(d, 0.045, [[0, -0.1], [0, -0.36]]); P.dot(d, 0, -0.38, 0.055); });
       P.dot(d, 0, 0, 0.1);
+    } },
+    // 新手包限定：兩支箭交叉，前面一朵櫻
+    icebreaker: { dye: '#a5332a', mate: 'petal', art(P, f, d, c) {
+      [-1, 1].forEach(s => P.turn(0, 0, s * Math.PI / 4, () => {
+        P.line(f, 0.07, [[0, 0.8], [0, -0.6]]); P.poly(f, [[0, -0.86], [0.12, -0.58], [-0.12, -0.58]]);
+        [0.5, 0.62, 0.74].forEach(y => { P.line(f, 0.055, [[-0.14, y + 0.1], [0, y], [0.14, y + 0.1]]); });
+      }));
+      P.dot(d, 0, 0, 0.56);
+      for (let i = 0; i < 5; i++) P.turn(0, 0, i * Math.PI * 2 / 5, () => { c.save(); c.translate(0, -0.29); c.scale(0.44, 0.48); P.fill(f, PETAL); c.restore(); P.line(d, 0.04, [[0, -0.08], [0, -0.27]]); });
+      P.dot(d, 0, 0, 0.08);
     } },
     fuku: { dye: '#4f5b2c', mate: 'dot', art(P, f, d) {
       P.dot(f, 0, 0.27, 0.44); P.dot(f, 0, -0.3, 0.28); P.poly(f, [[-0.14, -0.2], [0.14, -0.2], [0.18, 0.05], [-0.18, 0.05]]);
@@ -16752,7 +16881,7 @@
     c.lineWidth = 2.5;
     c.fillRect(mx - 15, knobY - 12, 30, 14);
     c.strokeRect(mx - 15, knobY - 12, 30, 14);
-    if (run.vs.drops[0] > 0) { const m0 = vsMarble(0); drawMarbleShowa(c, m0, mx, knobY - 14 - m0.r, m0.r); drawVsOwnerRing(c, 0, mx, knobY - 14 - m0.r, m0.r); drawVsCrest(c, vsCos(0).crest, mx, knobY - 14 - m0.r, m0.r); vsSoulOrbit(c, 0, mx, knobY - 14 - m0.r, m0.r); }
+    if (run.vs.drops[0] > 0) { const m0 = vsMarble(0); drawMarbleShowa(c, m0, mx, knobY - 14 - m0.r, m0.r); drawVsOwnerRing(c, 0, mx, knobY - 14 - m0.r, m0.r); vsSoulOrbit(c, 0, mx, knobY - 14 - m0.r, m0.r); }
   }
 
   // 這一方是不是由這台裝置的玩家操作（師傅、線上對手不畫瞄準線）
@@ -17120,8 +17249,8 @@
       const champ = vs.wins[0] > vs.wins[1] ? 0 : vs.wins[1] > vs.wins[0] ? 1 : (vs.cash[0] > vs.cash[1] ? 0 : vs.cash[1] > vs.cash[0] ? 1 : -1);
       vs.modal = {
         win: champ,
-        sealId: champ >= 0 ? vsCos(champ).seal : '',
-        seal: champ >= 0 ? (() => { const it = vsCosItem('seal', vsCos(champ).seal); return L(it.zh, it.ja, it.en); })() : L('和局', '引分', 'DRAW'),
+        sealId: champ >= 0 ? 'win' : '',
+        seal: champ >= 0 ? L('優勝', '優勝', 'WIN') : L('和局', '引分', 'DRAW'),
         title: vs.guest && champ >= 0 ? (champ === 0 ? L('你贏了！', 'あなたの勝ち！', 'You win!') : L('客人贏了！', 'お客の勝ち！', 'Customer wins!'))
           : champ >= 0 ? L(`${vsSideName(champ)}獲勝！`, `${vsSideName(champ)}の勝ち！`, `${vsSideName(champ)} wins!`) : L('平分秋色！', '引き分け！', "It's a draw!"),
         lines: [rcLine, winLine, totLine, stealLine],
@@ -17172,7 +17301,7 @@
     vsScoreEl.innerHTML = `<div class="score-sides">${side(0)}${side(1)}</div>`
       + (vs.round > 1 ? row(L('累計', '累計', 'Total'), o => usd(vs.cash[o])) : '')
       + row(L('奪台', '奪取', 'Steals'), o => vs.steals[o]);
-    // 整場打完才蓋贏家的落款，蓋在兩邊中間，不擋數字
+    // 整場打完才蓋「優勝」，蓋在兩邊中間，不擋數字
     vsBoard.classList.toggle('final', md.act !== 'next');
     const nf = vs.nextFirst;
     vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsSideName(nf)}先挑`, `次は${vsSideName(nf)}から指名`, `${vsSideName(nf)} picks first next`) : '';
@@ -17183,13 +17312,12 @@
     if (!md) { vsModal.classList.add('hidden'); return; }
     if (run && run.vs && run.vs.phase === 'over' && !run.dayTicked) { run.dayTicked = true; dayTick('versus'); weekStampMark(); persist(); }
     vsModalSeal.textContent = md.seal;
-    const fancySeal = md.sealId && md.sealId !== 'win' && VS_COS.seal.some(x => x.id === md.sealId);
-    const sealCls = `hanko-seal${md.sealId ? ` vs-seal seal-${fancySeal ? md.sealId : 'win'}` : ''}`;
+    const sealCls = `hanko-seal${md.sealId ? ' vs-seal seal-win' : ''}`;
     if (vsModalSeal.className !== sealCls || vsModalSeal.dataset.txt !== md.seal) {
       vsModalSeal.className = 'hanko-seal'; void vsModalSeal.offsetWidth; // 重新蓋一次章
       vsModalSeal.className = sealCls; vsModalSeal.dataset.txt = md.seal;
     }
-    vsModalSeal.style.color = vsModalSeal.style.borderColor = (md.win >= 0 && !fancySeal) ? VS_SIDES[md.win].col : '';
+    vsModalSeal.style.color = vsModalSeal.style.borderColor = md.win >= 0 ? VS_SIDES[md.win].col : '';
     vsModalTitle.textContent = md.title;
     renderVsScore(md);
     vsModalNextBtn.textContent = md.btn;
@@ -17653,7 +17781,7 @@
   function vsShopOpen() { return !!vsShopEl && vsShopEl.isConnected && !hubView.classList.contains('hidden'); }
   function openVsShop() { activeTab = 'shop'; shopView = 'cosmetics'; renderHub(); }
   // ===================== 展示名札 =====================
-  // 一塊牌子：愛用彈珠＋珠紋、頭銜、名字、最高位階。名字直接寫在底材上，所以花樣集中在珠子那邊和邊角，右邊留素
+  // 一塊牌子：愛用彈珠＋花紋、頭銜、名字、最高位階。名字直接寫在底材上，所以花樣集中在珠子那邊和邊角，右邊留素
   // ink＝字色、rim＝珠座圈色；mini＝主頁招牌上的長條版
   const PLATE_INK = {
     wood: ['#2a150a', '#8a4b20'], aizome: ['#f4f1e4', '#e8eef0'], take: ['#2c1e0c', '#5f7a35'], washi: ['#fff3e2', '#f3c64f'], kuro: ['#f1ead9', '#b9bdb8'],
@@ -17841,7 +17969,7 @@
       (p.games ? `<span class="mei-tier"><i style="background:${t.col}">${L(t.zh, t.ja, t.en)}</i><small>${L('最高', '最高', 'Best')} ${p.peak}</small></span>`
         : `<span class="mei-tier"><small>${L('尚未排位', '未ランク', 'Unranked')}</small></span>`) + '</div></div>';
   }
-  // 珠子比珠座大一圈地坐著；珠紋掛在右下。座標 88×88，中心 44
+  // 珠子比珠座大一圈地坐著；花紋掛在右下。座標 88×88，中心 44
   function platePaint(el, p) {
     const cv = el.querySelector('.mei-ball canvas'), c = cv.getContext('2d'), m = marbleById(p.mar || 'brass'), k = cv.width / 88; // 還不知道愛用哪顆：先放基本珠
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 88, 88);
@@ -17953,7 +18081,7 @@
   }
 
   // ===== 對戰外觀（2026-12-15 重做）：暖簾選種類、舞台試演、下面一盤貨挑款式 =====
-  let lookCat = 'crest';
+  let lookCat = 'plate'; // 'crest' 是名札分頁裡的花紋
   const lookSel = {}; // 各種類目前點著看的那一款；沒點過就看身上裝的
   function mountVsShop() {
     vsCosEnsure();
@@ -17967,7 +18095,7 @@
   }
   let vsShopPrevs = [];
   let vsShopRaf = 0;
-  // 珠紋與拖尾的動態預覽：w、h 是設計座標，畫布大小決定放大倍率
+  // 花紋與拖尾的動態預覽：w、h 是設計座標，畫布大小決定放大倍率
   function vsShopTick() {
     vsShopRaf = 0;
     if (!vsShopOpen()) return;
@@ -17977,9 +18105,7 @@
       pc.setTransform(k, 0, 0, k, 0, 0);
       pc.clearRect(0, 0, w, h);
       if (cat === 'crest') {
-        drawMarbleShowa(pc, MARBLES[0], w / 2, h / 2, 13);
-        drawVsOwnerRing(pc, 0, w / 2, h / 2, 13);
-        drawVsCrest(pc, id, w / 2, h / 2, 13);
+        drawVsCrest(pc, id, w / 2, h / 2, 14);
       } else {
         const pos = tt => ({ x: w / 2 + (w / 2 - 12) * Math.cos(tt * 2.1), y: h / 2 + (h / 2 - 10) * Math.sin(tt * 4.2) });
         const fake = { owner: 0, r: 6, trail: Array.from({ length: 10 }, (_, i) => pos(t - (9 - i) * 0.05)) };
@@ -18034,31 +18160,28 @@
     const sel = vsCosItem(cat, lookSel[cat] || eq[0][cat]), owned = vsCosOwned(cat, sel.id);
     const coin = `<i class="pu ${walletOn() ? 'koban' : 'ingot'}"></i>`;
 
-    const names = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title'), plate: L('名札', '名札', 'Plate') };
+    const names = { trail: L('拖尾', '軌跡', 'Trail'), title: L('頭銜', '称号', 'Title'), plate: L('名札', '名札', 'Plate') };
     const noren = $('.look-noren');
     noren.innerHTML = '';
-    VS_COS_CATS.forEach(k => {
+    const tab = cat === 'crest' ? 'plate' : cat;
+    ['plate', 'title', 'trail'].forEach(k => {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = names[k]; b.className = k === cat ? 'on' : '';
-      b.setAttribute('aria-pressed', String(k === cat));
+      b.type = 'button'; b.textContent = names[k]; b.className = k === tab ? 'on' : '';
+      b.setAttribute('aria-pressed', String(k === tab));
       b.addEventListener('click', () => { lookCat = k; sfxWoodThud(); renderVsShop(); });
       noren.appendChild(b);
     });
 
-    // 舞台：珠紋放大轉光環、拖尾滿場飛、落款蓋在紙上、頭銜掛上名牌
+    // 舞台：名札（連花紋一起）、頭銜掛上名牌、拖尾滿場飛
     const stage = $('.look-stage');
-    stage.innerHTML = ''; stage.className = `look-stage at-${cat}`;
-    const sealHtml = it => `<span class="hanko-seal vs-seal seal-${it.id}">${escHtml(L(it.zh, it.ja, it.en))}</span>`;
-    if (cat === 'crest' || cat === 'trail') stage.appendChild(lookCanvas(cat, sel.id, 120, 50, 8));
-    else if (cat === 'seal') {
-      stage.innerHTML = `<button type="button" class="look-paper" aria-label="${L('再蓋一次', 'もう一度押す', 'Stamp again')}">${sealHtml(sel)}</button>`;
-      stage.firstChild.addEventListener('click', () => { stage.firstChild.innerHTML = sealHtml(sel); sfxWoodThud(); });
-    } else if (cat === 'plate') { const p = plateMine(); p.cos.plate = sel.id; stage.innerHTML = plateHtml(p); platePaint(stage, p); }
+    stage.innerHTML = ''; stage.className = `look-stage at-${tab}`;
+    if (cat === 'trail') stage.appendChild(lookCanvas(cat, sel.id, 120, 50, 8));
+    else if (tab === 'plate') { const p = plateMine(); p.cos[cat] = sel.id; stage.innerHTML = plateHtml(p); platePaint(stage, p); }
     else stage.innerHTML = `<span class="look-plate">${vsTitleHtmlOf(sel)}<b>${escHtml(ladderName())}</b></span>`;
 
     // 名字＋一顆主按鈕
     const bar = $('.look-bar');
-    const pitch = { crest: L('印在你的珠子上', '玉に入る紋', 'Shown on your marble'), trail: L('珠子飛過的軌跡', '玉が残す軌跡', 'Follows your marble'), seal: L('贏了蓋在結算上', '勝つと結果に押される', 'Stamped when you win'), title: L('掛在名字前面', '名前の前に付く', 'Shown before your name'), plate: L('對手和好友都看得到', '対戦相手・番付・友達に見える', 'Seen by rivals, rankings and friends') };
+    const pitch = { crest: L('印在名札右下角', '名札の右下に付く', 'Bottom right of your plate'), trail: L('珠子飛過的軌跡', '玉が残す軌跡', 'Follows your marble'), title: L('掛在名字前面', '名前の前に付く', 'Shown before your name'), plate: L('對手和好友都看得到', '対戦相手・番付・友達に見える', 'Seen by rivals, rankings and friends') };
     const buyable = !owned && sel.price != null;
     bar.innerHTML = `<div class="look-name"><strong>${escHtml(L(sel.zh, sel.ja, sel.en))}</strong><span>${escHtml(cat === 'title' ? lookHow(sel) || pitch.title : owned || buyable ? pitch[cat] : lookHow(sel))}</span></div>`;
     const btn = (html, cls, fn) => {
@@ -18106,10 +18229,23 @@
     const tray = $('.look-tray');
     tray.className = `look-tray of-${cat}`; tray.innerHTML = '';
     const aim = seasonAim();
+    // 名札分頁有兩盤貨：款式、花紋。一次擺一盤，點下去上面的預覽才看得到
+    if (tab === 'plate') {
+      const sw = document.createElement('div');
+      sw.className = 'look-swap';
+      [['plate', L('款式', '柄', 'Style')], ['crest', L('花紋', '紋', 'Crest')]].forEach(([k, txt]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = txt; b.className = k === cat ? 'on' : '';
+        b.setAttribute('aria-pressed', String(k === cat));
+        b.addEventListener('click', () => { lookCat = k; sfxWoodThud(); renderVsShop(); });
+        sw.appendChild(b);
+      });
+      tray.appendChild(sw);
+    }
     VS_COS[cat].concat(cat === 'title' ? save.vsCos.owned.filter(k => /^title:z_/.test(k)).sort().reverse().map(k => seasonTitle(k.slice(6))).filter(Boolean) : [],
       cat === 'title' && aim && !vsCosOwned('title', aim.id) ? [aim] : []).forEach(it => {
       const own = vsCosOwned(cat, it.id), on = eq[0][cat] === it.id;
-      if (it.season && !own && !(save.seasonOn && it.season === passSeason().m)) return; // 季末珠紋：沒拿到的只列當月那一款
+      if (it.season && !own && !(save.seasonOn && it.season === passSeason().m)) return; // 季末花紋：沒拿到的只列當月那一款
       if (it.pass && !own && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
       if (it.chairs && !own && !chairsOpen()) return; // 打通主線前不劇透
       if (it.duel != null && !own && !duelOpen(it.duel)) return;
@@ -18124,9 +18260,8 @@
       b.setAttribute('aria-label', L(it.zh, it.ja, it.en));
       const pic = document.createElement('span');
       pic.className = 'look-pic';
-      if (cat === 'crest') pic.appendChild(lookCanvas(cat, it.id, 46, 46, 4));
+      if (cat === 'crest' && it.id !== 'none') pic.appendChild(lookCanvas(cat, it.id, 46, 46, 4));
       else if (cat === 'trail') pic.appendChild(lookCanvas(cat, it.id, 52, 38, 5));
-      else if (cat === 'seal') pic.innerHTML = sealHtml(it);
       else if (cat === 'plate') pic.innerHTML = `<i class="look-mei" style="background-image:url(${plateArt(it.id)})"></i>`;
       else pic.innerHTML = vsTitleHtmlOf(it) || `<em class="look-none">${escHtml(L(it.zh, it.ja, it.en))}</em>`;
       b.appendChild(pic);
@@ -20552,14 +20687,14 @@
     draw();
   }
 
-  // 除夜之鐘：12/31 當天單機累計撞零件 108 下，鐘響、送當年的「除夜」落款。每年要在 VS_COS.seal 補一款 joya 才會開
+  // 除夜之鐘：12/31 當天單機累計撞零件 108 下，鐘響、送當年的「除夜」頭銜。每年要在 VS_COS.title 補一款 joya 才會開
   const JOYA_N = 108;
   const BELL_JOYA = { modes: [[112, 5.2, 1], [113.1, 4.6, 0.7], [226, 3.4, 0.6], [301, 2.5, 0.42], [452, 1.5, 0.28], [688, 0.8, 0.18], [1015, 0.4, 0.1]], hits: [[0, 1]], soft: 0.7, wood: 0.12, grit: 0.3 };
   function joyaTick() {
     if (!run || run.vs) return;
     const d = new Date();
     if (d.getMonth() !== 11 || d.getDate() !== 31) return;
-    const y = d.getFullYear(), e = eggs(), it = VS_COS.seal.find(x => x.joya === y);
+    const y = d.getFullYear(), e = eggs(), it = VS_COS.title.find(x => x.joya === y);
     if (!it || (e.joya || []).includes(y)) return;
     if (!e.bell || e.bell.y !== y) e.bell = { y, n: 0 };
     e.bell.n += 1;
@@ -20568,7 +20703,7 @@
     persist();
     if (save.settings.sfx && sfxScale() > 0) { try { playHit(getAudio(), 'joya', BELL_JOYA, 0.6 * sfxScale()); } catch (_) {} }
     triggerHaptic([60, 80, 120]);
-    walletToast(L(`落款「${it.zh}」到手`, `落款「${it.ja}」を獲得`, `New seal: ${it.en}`));
+    walletToast(L(`頭銜「${it.zh}」到手`, `称号「${it.ja}」を獲得`, `New title: ${it.en}`));
   }
 
   function patronHubMount(hero) {
@@ -22619,7 +22754,7 @@
           if (m.valMult && m.valMult > 1) boost(m.valMult); // 研磨等級加成
           const payM = run.mode === 'campaign' && m.mainPay || m.payMult; // mainPay 只在主線生效：名台、每日、無盡有排名，照舊用 payMult
           if (!run.vs && payM) earned = Math.round(earned * payM); // 彈珠落袋倍率（對戰另有 VS_MARBLE_VAL）
-          const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 金運熊手（主線御守）
+          const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 大入袋（主線御守）
           if (rakeV) {
             boost(rakeV.mult);
             addPopup(b.x, H - 108, `${L('熊手','熊手','RAKE')} x${rakeV.mult} +$${rakeV.cash}`, '#a82b24');
@@ -23254,7 +23389,7 @@
     ctx.lineWidth = 2.5;
     ctx.fillRect(542, knobY - 12, 30, 14);
     ctx.strokeRect(542, knobY - 12, 30, 14);
-    if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); drawVsCrest(ctx, vsCos(1).crest, 557, knobY - 14 - m1.r, m1.r); vsSoulOrbit(ctx, 1, 557, knobY - 14 - m1.r, m1.r); } }
+    if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); vsSoulOrbit(ctx, 1, 557, knobY - 14 - m1.r, m1.r); } }
     else if (run.dropsLeft > 0) { drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r); if (m.souls) soulOrbit(ctx, m.souls, 557, knobY - 14 - m.r, m.r + 6, 5, performance.now() / 1000, true); }
     if (run.vs) drawVersusLeftLane(ctx, m);
 
@@ -23658,7 +23793,7 @@
       }
       drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
       if (!run.vs && m.souls) soulOrbit(ctx, m.souls, b.x, b.y, b.r + 6, 5, performance.now() / 1000, true);
-      if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); vsSoulOrbit(ctx, b.owner || 0, b.x, b.y, b.r); }
+      if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); vsSoulOrbit(ctx, b.owner || 0, b.x, b.y, b.r); }
     });
     if (run.vs) drawVsPowerBars(ctx);
 
@@ -25118,7 +25253,7 @@
       vsBotThink,
       VS_BOT_LEVELS, CHAIRS_ID, CHAIRS_STAGE, CHAIRS_STORY, DUELS, DUEL_STAGES, GUESTS, guestRoll, guestLevel, guestPrize, guestSt, startGuest, duelOpen, duelWon, duelStage, duelLines, duelOver, startDuel, duelOfBot, chairsLines, startChairs, chairsGear, fillFullSave,
       REGION_CHARMS, REGION_CHARM_MAX, regionCharmsOwned, regionCharmsOn, regionCharmToggle,
-      VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
+      VS_CHARMS, VS_CHARM_MAX, vsCharmToggle, vsMyCharmIds, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo, KUMADE_SLOT, KUMADE_IDS, kumadeId, kumadeOwned, kumadeState, buildCharmLadder,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,

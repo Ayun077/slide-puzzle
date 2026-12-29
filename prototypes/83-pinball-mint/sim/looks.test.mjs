@@ -1,0 +1,22 @@
+// 對戰外觀三種（2026-12-29）：落款拿掉、花紋只在名札上、支持包送頭銜、每一款花紋都有圖
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { loadShowaHeadless } from './headless.mjs';
+const here = dirname(fileURLToPath(import.meta.url));
+const GAME = readFileSync(join(here, '..', 'game.js'), 'utf8'), HTML = readFileSync(join(here, '..', 'index.html'), 'utf8');
+let bad = 0;
+const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
+const from = GAME.indexOf('  const VS_COS = {'), crests = GAME.slice(from, GAME.indexOf('    trail: [', from));
+const old = { gems: 10, tutorialDone: true, playerName: 'test', vsCos: { owned: ['seal:tenka', 'crest:star'], equip: [{ crest: 'star', trail: 'none', seal: 'tenka', title: 'none', plate: 'wood' }, {}] } };
+const a = loadShowaHeadless(GAME, HTML, { save: old });
+const ids = [...crests.matchAll(/id: '(\w+)'/g)].map(m => m[1]).filter(x => x !== 'none');
+ok(ids.length > 15 && ids.every(x => a.KAMON[x]), `每一款花紋都有圖（${ids.length} 款）${ids.filter(x => !a.KAMON[x])}`);
+ok(a.vsCosOwned('crest', 'star') && a.save.vsCos.equip[0].crest === 'star', '存檔裡有舊落款也照常打開，花紋還在');
+ok((GAME.match(/drawVsCrest\((c|ctx), vsCos/g) || []).length === 0, '珠子上不再印花紋');
+const srv = { owned: ['seal:hatsu', 'seal:r_itto', 'charm:wide'] };
+const b = loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 'test' } });
+b.walletApply({ gold: 0, piggy: 0, spend: 150, owned: srv.owned, pass_claims: [], season: '', test: true, code: 'abc234' });
+ok(b.vsCosOwned('title', 'hatsu'), '支持包：伺服器給 seal:hatsu，手機認成頭銜「初陣」');
+ok(!b.vsCosOwned('title', 'joya_26'), '沒拿到的不會跟著給');
+process.exit(bad ? 1 : 0);

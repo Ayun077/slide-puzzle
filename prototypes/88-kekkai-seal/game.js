@@ -33,6 +33,7 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PAD = 24;
   const CELL = 64;
+  const VB_CROP = 3; // 木框外面那圈空白裁掉，盤面才放得最大
 
   // 古社修繕：只留「獎勵實力」的永久升級，不再賣「讓謎題變簡單」的東西
   const SHRINE_DEFS = [
@@ -1488,6 +1489,8 @@
     const willShowAppear = !isDrill() && lvl.id !== lastAppearId && !!(lvl.yokai && YOKAI_BY_ID[lvl.yokai.id]);
     appearCardActive = willShowAppear;
     renderBoard();
+    fitToolShelf();
+    requestAnimationFrame(fitToolShelf); // 下面的工具列這時才全部顯示出來
 
     if (willShowAppear) {
       lastAppearId = lvl.id;
@@ -1748,7 +1751,7 @@
     const { rows, cols } = lvl;
     const width = cols * CELL + PAD * 2;
     const height = rows * CELL + PAD * 2;
-    boardSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    boardSvg.setAttribute('viewBox', `${VB_CROP} ${VB_CROP} ${width - VB_CROP * 2} ${height - VB_CROP * 2}`);
     boardSvg.innerHTML = '';
     let freshStamps = 0;
     const freshClueCoords = [];
@@ -3005,6 +3008,19 @@
     return !!yokaiAt(lvl, r, c);
   }
 
+  /** 盤面優先：盤面放到最寬還有剩的高度，工具才擺成層板；不夠就只留文字 */
+  function fitToolShelf() {
+    const vb = boardSvg.viewBox.baseVal;
+    if (appShell.classList.contains('hidden') || !vb || !vb.width) return;
+    appShell.classList.add('tool-shelf');
+    const need = boardWrap.clientWidth * vb.height / vb.width;
+    appShell.classList.toggle('tool-shelf', boardWrap.clientHeight >= need - 1);
+  }
+  if (window.ResizeObserver) {
+    // 同樣的高度算出來一定一樣，所以改了工具列最多再算一次就停
+    new ResizeObserver(fitToolShelf).observe(boardWrap);
+  }
+
   function getCellFromPointer(e) {
     const target = document.elementFromPoint(e.clientX, e.clientY);
     if (target) {
@@ -3016,8 +3032,8 @@
     const rect = boardSvg.getBoundingClientRect();
     const vb = boardSvg.viewBox && boardSvg.viewBox.baseVal;
     if (!rect.width || !rect.height || !vb || !vb.width || !vb.height) return null;
-    const sx = ((e.clientX - rect.left) / rect.width) * vb.width;
-    const sy = ((e.clientY - rect.top) / rect.height) * vb.height;
+    const sx = vb.x + ((e.clientX - rect.left) / rect.width) * vb.width;
+    const sy = vb.y + ((e.clientY - rect.top) / rect.height) * vb.height;
     const c = Math.floor((sx - PAD) / CELL);
     const r = Math.floor((sy - PAD) / CELL);
     if (r < 0 || r >= activeLevel.rows || c < 0 || c >= activeLevel.cols) return null;
@@ -5755,6 +5771,7 @@
   let storyIdx = 0;
   let storyOpts = {};
   let storyCatSeen = false;
+  let storyActor = false; // 開場：墨丸由 story-cat.js 演
   let typeTimer = null;
   let typeFull = '';
 
@@ -5766,7 +5783,7 @@
     underpass: 'assets/bg/underpass.jpg',
     shrine: 'assets/bg/shrine.jpg',
     inari: 'assets/bg/inari.jpg',
-    office: 'assets/bg/office.jpg?v=2',
+    office: 'assets/bg/office.jpg?v=3',
     mansion: 'assets/bg/mansion.jpg',
     forest: 'assets/bg/forest.jpg',
     harbor: 'assets/bg/harbor.jpg',
@@ -5874,26 +5891,26 @@
     storyOpts = opts;
     storyCatSeen = false;
     delete storyBg.dataset.bg;
+    storyActor = slides === STORY_DATA.prologue && !!window.KekkaiStoryCat;
     storyOverlay.classList.toggle('is-prologue', slides === STORY_DATA.prologue);
+    if (storyActor) window.KekkaiStoryCat.mount(storyPortrait.parentElement);
+    else if (window.KekkaiStoryCat) window.KekkaiStoryCat.unmount();
     storyOverlay.classList.add('open');
     renderStorySlide();
   }
 
-  /** 墨丸這一頁的動作（assets/story/ 的專用圖）、位置（整張背景的比例）與大小；沒寫就照舊坐在場景的固定位置 */
-  function setStoryCat(c) {
-    const st = storyPortrait.style;
-    ['left', 'top', 'w'].forEach((k) => st.removeProperty(`--cat-${k}`));
-    delete storyPortrait.dataset.act;
-    delete storyPortrait.dataset.enter;
-    if (!c) return;
-    st.setProperty('--cat-left', `${c.x}%`);
-    const seen = (storyBox.offsetTop - 16) / (storyBg.offsetHeight || 1) * 100;
-    st.setProperty('--cat-top', `${Math.min(c.y, seen)}%`);
-    st.setProperty('--cat-w', `${c.w}%`);
-    void storyPortrait.offsetWidth; // 讓登場動畫每一頁都重播
-    storyPortrait.dataset.act = c.act;
-    if (c.enter) storyPortrait.dataset.enter = c.enter;
+  /** 鏡頭：開場的墨丸由 story-cat.js 演，鏡頭跟著牠；其他頁照 shot 推近。只動 transform，手機才不會每格重畫整張背景 */
+  function aimStory() {
+    const s = storyQueue[storyIdx];
+    if (!s) return;
+    const [zoom, zx, zy] = s.shot || [1, 0, 0];
+    const cam = s.act && storyActor
+      ? window.KekkaiStoryCat.camera(s.act, storyBg, storyBg.parentElement.clientWidth, storyBox.offsetTop)
+      : `translate(${((1 - zoom) * zx).toFixed(2)}%, ${((1 - zoom) * zy).toFixed(2)}%) scale(${zoom})`;
+    storyBg.style.transform = cam;
+    storyPortrait.parentElement.style.transform = cam;
   }
+  window.addEventListener('resize', () => { if (storyOverlay.classList.contains('open')) aimStory(); });
 
   function renderStorySlide() {
     const s = storyQueue[storyIdx];
@@ -5902,20 +5919,14 @@
     storyBox.dataset.kind = kind;
     storySpeaker.textContent = kind === 'cat' ? '墨丸' : s.speaker;
     setStoryBg(slideBg(s));
-    // 鏡頭推近：只動 transform（位移＋縮放），手機才不會每格重畫整張背景
-    const [zoom, zx, zy] = s.shot || [1, 0, 0];
-    const cam = `translate(${((1 - zoom) * zx).toFixed(2)}%, ${((1 - zoom) * zy).toFixed(2)}%) scale(${zoom})`;
-    storyBg.style.transform = cam;
-    storyPortrait.parentElement.style.transform = cam;
     // 墨丸說話時站在前面；別人說話時若他已登場就退到暗處；旁白不出現
-    storyPortrait.classList.toggle('hidden', !(kind === 'cat' || (storyCatSeen && kind !== 'narration')));
+    storyPortrait.classList.toggle('hidden', storyActor || !(kind === 'cat' || (storyCatSeen && kind !== 'narration')));
     storyPortrait.classList.toggle('dim', kind !== 'cat');
     const soon = storyQueue[storyIdx + 1];
     // 下一頁的圖先載好、解碼好，換頁才不會頓一下
     if (soon && storyOpts.chapter) {
-      const next = [STORY_BGS[slideBg(soon)]];
-      if (soon.cat) next.push(`assets/story/${soon.cat.act}.webp`);
-      next.forEach((src) => { if (src) { const im = new Image(); im.src = src; im.decode().catch(() => {}); } });
+      const src = STORY_BGS[slideBg(soon)];
+      if (src) { const im = new Image(); im.src = src; im.decode().catch(() => {}); }
     }
     storyCounter.textContent = `${storyIdx + 1} / ${storyQueue.length}`;
     storySkipBtn.textContent = storyOpts.skipLabel || '略過';
@@ -5924,7 +5935,8 @@
     storyNextBtn.classList.toggle('show', isLast);
     playFx(s.fx);
     storyText.textContent = trText(s.text); // 先放整句量對話框多高，墨丸才不會被蓋住
-    setStoryCat(s.cat);
+    aimStory();
+    if (storyActor) window.KekkaiStoryCat.play(slideBg(s), s.act);
     typeText(s.text);
   }
 
@@ -5932,6 +5944,7 @@
     if (typeTimer) clearInterval(typeTimer);
     typeTimer = null;
     if (window.KekkaiStoryFx) window.KekkaiStoryFx.stop();
+    if (window.KekkaiStoryCat) window.KekkaiStoryCat.unmount();
     storyOverlay.classList.remove('open');
   }
 
@@ -6387,8 +6400,7 @@
     homeIdleTimer = setTimeout(() => {
       if (homeScreen.classList.contains('hidden') || document.querySelector('.overlay.open')) return;
       if (homeCaseCat && homeCaseCat.matches('.coach-call, .is-beckon, .is-rubbing, .is-petted, .is-gazing')) { resetHomeIdleTimer(); return; } // 正在提醒或被摸，不打瞌睡
-      isCatDozing = true;
-      if (homeCaseCat) homeCaseCat.classList.add('is-dozing');
+      isCatDozing = true; // 下一個動作就去躺下睡（pickNextAction），不要坐著閉眼
     }, 90000); // 一分半沒人理才打瞌睡
   }
 
@@ -6396,7 +6408,6 @@
     const wasDozing = isCatDozing;
     if (isCatDozing) {
       isCatDozing = false;
-      if (homeCaseCat) homeCaseCat.classList.remove('is-dozing');
       if (showLine) {
         const line = (getCatCircadian() === 'day' && Math.random() < 0.5)
           ? '「……白天太陽刺眼，吵醒本貓幹嘛。」'
@@ -8141,6 +8152,7 @@
   // ---------- 途中：進度列、隊伍、本領 ----------
   function updateNightStrip() {
     nightStrip.classList.toggle('hidden', !isEndlessMode);
+    appShell.classList.toggle('is-night', isEndlessMode);
     closeNightPop();
     peekWho = null;
     appShell.classList.remove('peeking');
@@ -9958,6 +9970,11 @@
         return;
       }
 
+      if (isCatDozing) {
+        goNap(now);
+        return;
+      }
+
       if ((FURN_FAST || (now >= nextFurnAt && Math.random() < (getCatCircadian() === 'day' ? 0.16 : 0.3))) && !homeCoachActive()) {
         if (scratchMokugyo() || enterKota() || restOnKappa()) return;
       }
@@ -10837,6 +10854,7 @@
         } else if (state === 'stretch' || state === 'sleep') {
           setPose(state);
           tilt = 0;
+          if (state === 'sleep' && isCatDozing && now >= stateEndAt) stateEndAt = now + 6000; // 還是沒人理，繼續睡
           if (now >= stateEndAt || homeCaseCat.classList.contains('coach-call') || (state === 'sleep' && napOnFurn && furnDrag.active)) {
             if (state === 'sleep') {
               state = 'wake';

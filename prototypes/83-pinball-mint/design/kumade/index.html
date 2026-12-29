@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>酉市熊手原稿</title>
+<link rel="stylesheet" href="../../fonts.css">
+<style>body { margin: 16px; background: #29211f; color: #eae3d0; font: 900 16px "Noto Serif TC", serif; } figure { display: inline-block; margin: 8px; vertical-align: top; } canvas { display: block; width: 340px; background: #5b4a40; } button { min-height: 40px; font: inherit; }</style></head>
+<body><script src="./draw.js"></script><script>
+document.fonts.load('900 40px "Noto Serif TC"', '千兩大入奪升免開租玉御酉').then(() => {
+  ['kumade_bg', 'kumade_say', 'kumade_goods'].forEach(name => {
+    const v = KUMADE[name](), f = document.createElement('figure'), b = document.createElement('button');
+    b.textContent = `下載 ${name}.webp`; b.onclick = () => { const a = document.createElement('a'); a.download = `${name}.webp`; a.href = v.toDataURL('image/webp', 0.86); a.click(); };
+    f.append(v, b); document.body.append(f); (window.OUT = window.OUT || {})[name] = v;
+  });
+  window.DONE = true;
+});
+</script></body></html>

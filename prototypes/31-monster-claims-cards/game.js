@@ -366,9 +366,18 @@ const PLATFORM = (() => {
   return api;
 })();
 
+// 滿版的一頁：上格是圖，下面內容和按鈕（特勤、續約、豪華包、節慶組共用 #proModal）
+function sheetTop(title, art, say = '') {
+  $('proTitle').textContent = title;
+  $('proArt').className = `sh-art ${art[0]}`;
+  $('proArt').innerHTML = art[1] + (say ? `<b class="sh-say">${say}</b>` : '');
+  $('proBody').scrollTop = 0;
+}
+const goodsArt = list => ART.sheet.goods(list.map(d => (x, y, z) => place(DECOR_ART(d.id), x, y, z)));
+
 function openAdSimModal(reason, onReward, onCancel) {
   const m = $('proModal');
-  $('proTitle').textContent = T('《魔界日報》工商時間');
+  sheetTop(T('《魔界日報》工商時間'), ART.sheet.ad(artAt));
   $('proBody').innerHTML = `<div class="ad-sim">${T('正在播放激勵廣告（本機試玩模擬）……')}<br><small>${T('上架 Google Play / CrazyGames 時自動切換為真實廣告 SDK')}</small></div>`;
   $('proActions').innerHTML = '';
   m.classList.remove('hidden');
@@ -381,8 +390,9 @@ function openAdSimModal(reason, onReward, onCancel) {
 function openSkuModal(sku, onSuccess) {
   const set = OFFICE.DECOR_SETS[sku.replace(/^set_/, '')];
   const m = $('proModal');
-  $('proTitle').textContent = set ? set.name : sku;
-  const items = OFFICE.DECOR.filter(d => 'set_' + d.set === sku).map(d => `<li>${d.name}</li>`).join('');
+  const goods = OFFICE.DECOR.filter(d => 'set_' + d.set === sku);
+  sheetTop(set ? set.name : sku, goodsArt(goods));
+  const items = goods.map(d => `<li>${d.name}</li>`).join('');
   $('proBody').innerHTML = `<p>${T('節慶限定，買下後永久保留（預定 {0}）：', set ? set.price : '')}</p><ul>${items}</ul>`;
   const box = $('proActions');
   box.innerHTML = '';
@@ -407,7 +417,7 @@ function openSkuModal(sku, onSuccess) {
 function openProModal(onSuccess) {
   const m = $('proModal');
   const isPro = PLATFORM.isPro();
-  $('proTitle').textContent = T('總務長豪華包');
+  sheetTop(T('總務長豪華包'), goodsArt(OFFICE.DECOR.filter(d => d.pro)));
   $('proBody').innerHTML = `<p>${T('買一次，永久有效（預定 NT$90 / US$2.99）')}</p>
     <ul>
       <li>${T('4 件豪華布置：夜光印泥、魔界黑函、魔王璽印、水晶吊燈')}</li>
@@ -467,12 +477,12 @@ const RELIC_ICONS = {
   skull: '<svg viewBox="0 0 32 32"><path d="M8 17 Q8 6 16 6 Q24 6 24 17 Q24 21 21 22 V26 H11 V22 Q8 21 8 17 Z" fill="#e6dac0" stroke="#241c15" stroke-width="2"/><circle cx="13" cy="15" r="2.2" fill="#241c15"/><circle cx="19" cy="15" r="2.2" fill="#241c15"/><path d="M14 23 v3 M18 23 v3" stroke="#241c15" stroke-width="1.6"/></svg>',
   lens: '<svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="8" fill="#dce7eb" stroke="#241c15" stroke-width="2.2"/><path d="M19 19 L27 27" stroke="#241c15" stroke-width="3.5" stroke-linecap="round"/><path d="M9 10 q3 -3 6 -1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
   slimePot: '<svg viewBox="0 0 32 32"><path d="M9 18 H23 L21 28 H11 Z" fill="#a86a42" stroke="#241c15" stroke-width="2"/><path d="M16 6 C20 10 23 13 23 16 C23 18 20 19 16 19 C12 19 9 18 9 16 C9 13 12 10 16 6 Z" fill="#5b966a" stroke="#241c15" stroke-width="2"/><circle cx="14" cy="14" r="1.4" fill="#241c15"/><circle cx="18" cy="14" r="1.4" fill="#241c15"/></svg>',
-  inkPad: '<svg viewBox="0 0 32 32"><rect x="4" y="14" width="24" height="12" rx="2" fill="#241c15"/><rect x="6" y="11" width="20" height="8" rx="1" fill="#264c73" stroke="#241c15" stroke-width="2"/><path d="M9 14 h14" stroke="#7ba4cc" stroke-width="2"/></svg>',
-  crowPerch: '<svg viewBox="0 0 32 32"><path d="M6 25 H26 M16 25 V19" stroke="#241c15" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="13" rx="6" ry="7" fill="#3b3532" stroke="#241c15" stroke-width="2"/><path d="M21 10 L27 12 L21 14 Z" fill="#d4a24c" stroke="#241c15" stroke-width="1.5"/><circle cx="18" cy="11" r="1.2" fill="#f3ecdb"/></svg>',
+  inkPad: '<svg viewBox="0 0 32 32"><path d="M13 1.5 L30.3 4 L28 18 L11 15.5 Z" fill="#fff" stroke="#241c15" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21.3" cy="8.7" r="4.3" fill="none" stroke="#1f5fae" stroke-width="1.7"/><path d="M19.3 8.7 L20.8 10.3 L23.5 7.2" fill="none" stroke="#1f5fae" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 23 V26.5 C3.5 31.8 25 31.8 25 26.5 V23 Z" fill="#c98b2e" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M2 16.5 V21 C2 26.8 26.5 26.8 26.5 21 V16.5 Z" fill="#f5d35a" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="14.25" cy="16.5" rx="12.25" ry="5" fill="#f5d35a" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.5 16.2 C5 13 10 14 11.5 12 C13.5 10 17 11 17.5 12.5 C20 13.5 24 13.5 24 16.5 C24 20 4.5 20.3 4.5 16.2 Z" fill="#1f5fae" stroke="#241c15" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 16 Q12 15.7 13.3 13.5" fill="none" stroke="#9fd0ff" stroke-width="1.5" stroke-linecap="round"/><path d="M17.5 19 H22.5 V23.5 Q21.3 25.5 20.3 23.3 V22.3 Q18.8 23.5 17.5 21.8 Z" fill="#1f5fae" stroke="#241c15" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18.2 18.5 H21.9 V20 H18.2 Z" fill="#1f5fae"/></svg>',
+  crowPerch: '<svg viewBox="0 0 32 32"><path d="M16 25 V29 M10 29.5 H22" fill="none" stroke="#241c15" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 24.5 H28" stroke="#241c15" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.3 24.5 H27.7" stroke="#c98b2e" stroke-width="2" stroke-linecap="round"/><path d="M8.5 17 L1.8 21.5 L4 22.5 L3.5 24.5 L11.5 21.5 Z" fill="#2c2838" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 17.5 C7 11.5 12 10.5 14 7.5 C15.5 2.8 23.5 2.2 24.8 7.8 C25.2 11 23.8 12.5 23.5 15 C23 20 19 22.3 14.5 22.3 C10 22.3 7 21 7 17.5 Z" fill="#2c2838" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 5.7 L31 7.5 L25 9.3 Z" fill="#f5d35a" stroke="#241c15" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M24.8 9.3 L29.3 10.5 L24.3 11.5 Z" fill="#f5d35a" stroke="#241c15" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 17.5 C9 13.5 13.5 13 17 13 C17.8 17.5 14.5 20.5 9.5 20 Z" fill="#5d5678" stroke="#241c15" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 17.8 H14.5 M12 15.5 H15.5" stroke="#241c15" stroke-width="1"/><circle cx="20.3" cy="7" r="2.1" fill="#fff"/><circle cx="20.9" cy="7" r="1" fill="#241c15"/><path d="M20.8 13.3 L17.8 11.5 V15.5 Z M20.8 13.3 L24.5 12 V16 Z" fill="#e8112d" stroke="#241c15" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13.5 22 V25.5 M18 21.5 V25.5" stroke="#241c15" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M13.5 22.5 V25.2 M18 22 V25.2" stroke="#f5d35a" stroke-width="1"/></svg>',
   abacus: '<svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" fill="#efe4cb" stroke="#241c15" stroke-width="2.2"/><path d="M4 12 H28 M4 20 H28" stroke="#241c15" stroke-width="1.5"/><circle cx="10" cy="12" r="2.6" fill="#9e2a22"/><circle cx="16" cy="12" r="2.6" fill="#9e2a22"/><circle cx="22" cy="20" r="2.6" fill="#b8893a"/><circle cx="12" cy="20" r="2.6" fill="#b8893a"/></svg>',
   piggy: '<svg viewBox="0 0 32 32"><rect x="6" y="11" width="20" height="15" rx="2" fill="#b8893a" stroke="#241c15" stroke-width="2"/><path d="M6 15 H26 M12 8 H20" stroke="#241c15" stroke-width="2.2"/><rect x="14" y="13" width="4" height="5" fill="#f3ecdb" stroke="#241c15" stroke-width="1.5"/></svg>',
-  incense: '<svg viewBox="0 0 32 32"><path d="M8 20 Q8 28 16 28 Q24 28 24 20 Z" fill="#6b5c4d" stroke="#241c15" stroke-width="2"/><path d="M12 16 Q10 11 14 7 M19 16 Q21 10 17 5" fill="none" stroke="#8a7a66" stroke-width="2" stroke-linecap="round"/></svg>',
-  knife: '<svg viewBox="0 0 32 32"><path d="M6 26 L13 19 L25 5 L27 7 L15 21 Z" fill="#3a3538" stroke="#241c15" stroke-width="2" stroke-linejoin="round"/><path d="M5 27 L11 21" stroke="#9e2a22" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  incense: '<svg viewBox="0 0 32 32"><path d="M9.5 17 L7.5 8 M16 17 V6.5 M22.5 17 L24.5 8" fill="none" stroke="#241c15" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.5 17 L7.5 8 M16 17 V6.5 M22.5 17 L24.5 8" fill="none" stroke="#c98b2e" stroke-width="1.5"/><circle cx="7.5" cy="8" r="1.9" fill="#e8112d" stroke="#241c15" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="6.8" r="1.9" fill="#e8112d" stroke="#241c15" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24.5" cy="8" r="1.9" fill="#e8112d" stroke="#241c15" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M7.3 5 C4.8 3.8 8.8 2.8 7 1 M15.8 4 C13.8 3.2 17.8 2.3 16.3 1 M24.7 5 C22.2 3.8 26.2 2.8 24.5 1" fill="none" stroke="#8d7bb8" stroke-width="1.6" stroke-linecap="round"/><path d="M9.5 26 L8 29.3 M22.5 26 L24 29.3" fill="none" stroke="#241c15" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.5 21 H2.5 V16.5 H5.5 M26.5 21 H29.5 V16.5 H26.5" fill="none" stroke="#241c15" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.5 21 H2.5 V16.5 H5.5 M26.5 21 H29.5 V16.5 H26.5" fill="none" stroke="#c98b2e" stroke-width="1.2"/><path d="M4.5 18 H27.5 Q28 28 16 28 Q4 28 4.5 18 Z" fill="#c98b2e" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.3 20 Q6.5 24.3 11 26 Q8.5 23 8.8 20 Z" fill="#f5d35a"/><path d="M8 16.5 Q16 12.5 24 16.5 Z" fill="#cfc9c0" stroke="#241c15" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 17.5 H28" stroke="#241c15" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.3 17.5 H27.7" stroke="#f5d35a" stroke-width="1.4" stroke-linecap="round"/><path d="M18.5 20 A3 3 0 1 0 19.5 24.8 A3.5 3.5 0 0 1 18.5 20 Z" fill="#fff" stroke="#241c15" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  knife: '<svg viewBox="0 0 32 32"><path d="M2 5 H14 L6 25 L27 17 V30.5 H2 Z" fill="#fff" stroke="#241c15" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 25.5 H24 M12 28 H24" stroke="#241c15" stroke-width="1.3"/><g transform="translate(18 13.5) rotate(45) scale(.84)"><path d="M0 20 L-3.2 14.5 L-2.8 11.5 L-5.2 8 L-4.4 4 L-5.8 0 L-4 -4 H4 L5.8 -.5 L4.5 3.5 L5.3 7.5 L3 11 L3.3 14.5 Z" fill="#17131f" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 18 L-2.4 14.2 L-2 11.2 L-4.2 7.8 L-3.5 4 L-4.7 0 L-3.4 -3 L-.6 -1 L.6 4 L-.6 9 Z" fill="#3d3558"/><path d="M-4.2 7.8 L-3.5 4 L.6 4 L-.6 9 L-2 11.2 Z" fill="#6b5f94"/><path d="M-4.5 0 L-3.4 -3 L-.6 -1 L-1.5 1.5 Z" fill="#fff"/><path d="M-3.3 7.2 L-1.2 5 L-1.6 9 Z" fill="#fff"/><path d="M4.5 -.4 L1.8 1.5 L3.5 3.3 Z M4.2 7.3 L1.8 7 L2.4 10.3 Z" fill="#4d4470"/><path d="M-2.7 -4 V-16 Q-2.7 -18.5 0 -18.5 Q2.7 -18.5 2.7 -16 V-4 Z" fill="#e8112d" stroke="#241c15" stroke-width="1.8"/><path d="M-2.7 -13.5 L2.7 -11.5 M-2.7 -9.8 L2.7 -7.8" stroke="#241c15" stroke-width="1.5"/><path d="M-4.3 -4.3 H4.3" stroke="#241c15" stroke-width="4.2" stroke-linecap="round"/><path d="M-4.3 -4.3 H4.3" stroke="#f5d35a" stroke-width="1.7" stroke-linecap="round"/></g></svg>',
   ledger: '<svg viewBox="0 0 32 32"><path d="M4 7 Q10 5 16 8 V26 Q10 23 4 25 Z" fill="#efe4cb" stroke="#241c15" stroke-width="2"/><path d="M28 7 Q22 5 16 8 V26 Q22 23 28 25 Z" fill="#e2d4b7" stroke="#241c15" stroke-width="2"/><circle cx="11" cy="15" r="3" fill="none" stroke="#9e2a22" stroke-width="1.8"/><circle cx="21" cy="15" r="3" fill="none" stroke="#9e2a22" stroke-width="1.8"/><path d="M14 15 h4 M7 21 h6 M19 21 h6" stroke="#241c15" stroke-width="1.5"/></svg>',
   goldStamp: '<svg viewBox="0 0 32 32"><path d="M12 5 Q12 2 16 2 Q20 2 20 5 L18 14 H14 Z" fill="#d4a24c" stroke="#241c15" stroke-width="1.8"/><rect x="5" y="15" width="22" height="6" rx="1" fill="#f5d35a" stroke="#241c15" stroke-width="2"/><rect x="7" y="21" width="18" height="4" fill="#9e2a22" stroke="#241c15" stroke-width="1.6"/></svg>',
   memeBoard: '<svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" fill="#c9a66b" stroke="#241c15" stroke-width="2"/><rect x="7" y="8" width="9" height="10" fill="#fbf5e8" stroke="#241c15" stroke-width="1.4"/><rect x="17" y="10" width="8" height="9" fill="#ffe27a" stroke="#241c15" stroke-width="1.4"/><circle cx="11" cy="8" r="1.5" fill="#9e2a22"/><circle cx="21" cy="10" r="1.5" fill="#9e2a22"/></svg>',
@@ -481,28 +491,28 @@ const RELIC_ICONS = {
 };
 
 const RELICS = L([
-  { id: 'skull', name: '骷髏紙鎮', desc: '每週前 2 次讓保戶減少的選擇，退保的會變少。' },
-  { id: 'lens', name: '稽查放大鏡', desc: '抓包無保單升級為「現金 +3、勇者 −1」，可疑申請書浮現墨漬。' },
-  { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶達 8 位以上時，每天打烊保費額外 +1。' },
-  { id: 'inkPad', name: '雙層法務印泥', desc: '每週法務藍章免費額度 +2、蓋藍章獲「現金 +1」，並標示可學新條款的「新判例」選項。' },
-  { id: 'crowPerch', name: '公關烏鴉架', desc: '週末勇者升級減為 +1（領取時勇者 ≥ 5 立即 −1）。' },
-  { id: 'abacus', name: '哥布林算盤', desc: '每週前 2 次大筆花費會打折。' },
-  { id: 'piggy', name: '寶箱怪存錢筒', desc: '每累積 2 次讓保戶增加的選擇自動獲「現金 +1」。' },
-  { id: 'incense', name: '安眠薰香爐', desc: '突襲理賠門檻提高 2 點（勇者 7 才 1 件突襲）。' },
-  { id: 'knife', name: '黑曜石裁紙刀', desc: '魔王指令達成額外 +2、未達成免扣（領取時現金 +1）。' },
-  { id: 'ledger', name: '會計骷髏的帳本', desc: '帳做得漂亮：每週五的修城費變少。' },
-  { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次法務藍章，勇者 −1。' },
-  { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完 3 件「魔界大小事」，保戶 +1。' },
-  { id: 'vipBell', name: '黃金搖鈴', desc: 'VIP 大單與抓詐保多拿現金 +1；領取時現金 +1。' },
-  { id: 'slimeCrown', name: '史萊姆王冠', desc: '保戶達 7 位以上時，每週五結算額外獲現金 +2。' }
+  { id: 'skull', name: '骷髏紙鎮', desc: '每週前兩次有保戶要走，都會少走一位。' },
+  { id: 'lens', name: '稽查放大鏡', desc: '騙子的申請書會有記號。抓到時罰金更多，勇者也退後一點。' },
+  { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶滿 8 位，每天打烊多收一點保費。' },
+  { id: 'inkPad', name: '雙層法務印泥', desc: '藍章每週多蓋兩次，每蓋一次還能收一點錢。' },
+  { id: 'crowPerch', name: '公關烏鴉架', desc: '每到週末，勇者少前進一點。領的時候勇者滿 5，會馬上退後一點。' },
+  { id: 'abacus', name: '哥布林算盤', desc: '每週前兩次花大錢，都會便宜一點。' },
+  { id: 'piggy', name: '寶箱怪存錢筒', desc: '保戶每增加兩次，就多一點現金。' },
+  { id: 'incense', name: '安眠薰香爐', desc: '勇者要再多 2 點，才會來突襲。' },
+  { id: 'knife', name: '黑曜石裁紙刀', desc: '每週五開門，多一點現金。領到時也先給一點。' },
+  { id: 'ledger', name: '會計骷髏的帳本', desc: '每週五的修城費便宜一點。' },
+  { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次藍章，勇者就退後一點。' },
+  { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完三件「魔界大小事」，就多一位保戶。' },
+  { id: 'vipBell', name: '黃金搖鈴', desc: '辦成 VIP 的案子或抓到騙子，多拿一點現金。領到時也先給一點。' },
+  { id: 'slimeCrown', name: '史萊姆王冠', desc: '保戶滿 7 位，每週五多拿一點現金。' }
 ]);
 
 // 2026-12-11 小物三派系：同派湊齊 2 件、3 件各啟動一個套裝效果
 const RELIC_SCHOOL = { lens: 'audit', vipBell: 'audit', ledger: 'audit', knife: 'audit', inkPad: 'law', goldStamp: 'law', abacus: 'law', crowPerch: 'law', incense: 'law', slimePot: 'care', piggy: 'care', slimeCrown: 'care', skull: 'care', memeBoard: 'care' };
 const SCHOOLS = L({
-  audit: { name: '稽查派', b2: '每週多 1 件可疑申請', b3: '抓到詐保再 +1G、勇者 −1' },
-  law: { name: '法務派', b2: '每週藍章免費額度 +1', b3: '蓋藍章時勇者 −1' },
-  care: { name: '經營派', b2: '保戶 6 位以上時，每天打烊現金 +1', b3: '讓保戶增加的選項多 +1 保戶' }
+  audit: { name: '稽查派', b2: '每週多一個騙子可以抓', b3: '抓到騙子錢更多，勇者退後一點' },
+  law: { name: '法務派', b2: '藍章每週多蓋一次', b3: '每蓋一次藍章，勇者退後一點' },
+  care: { name: '經營派', b2: '保戶滿 6 位，每天打烊多一點現金', b3: '保戶增加時，再多一位' }
 });
 function schoolN(sc) { return state && state.relics ? state.relics.filter(id => RELIC_SCHOOL[id] === sc).length : 0; }
 function schoolMod(k) {
@@ -529,7 +539,7 @@ const WEEK_NEWS = L([
   { id: 'recruit', kicker: '冒險', head: '冒險者公會擴大招生　新血湧入', lede: '冒險者公會降低入會門檻，一週內多了上百名新人。', body: '週一勇者 +2。', mod: { mondayT: 2 }, pics: ['guild:proud', 'hero:shock', 'union:nervous'], bg: 'village', cap: '公會招生攤位前大排長龍。' },
   { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', lede: '新成立的保護會表示，將逐件檢查保險公司的駁回紀錄。', body: '讓保戶減少的選項會流失更多。', mod: { denyExtra: 1 }, pics: ['mimicUnion:angry', 'imp:smug'], bg: 'castle', cap: '寶箱怪工會出席成立大會。' },
   { id: 'clean', kicker: '地方', head: '地城大掃除週　勇者找不到入口', lede: '地城管理處封閉所有入口大掃除，勇者們在外面繞了一整週。', body: '沒有突襲，但每天營運成本 +1。', mod: { noRaids: true, upkeepExtra: 1 }, pics: ['slime:nervous', 'mimic:sad'], props: ['mop'], bg: 'dungeon', cap: '史萊姆一家負責拖地。' },
-  { id: 'mood', kicker: '城內', head: '魔王親自巡視窗口　本週指令加碼', lede: '魔王本週將親自巡視各窗口。達成指令者另有重賞，未達成者後果自負。', body: '指令達成現金 +4，沒達成 −2。', mod: { directiveBonus: 2 }, pics: ['king:stern'], bg: 'castle', cap: '魔王在王座廳接見本報記者。' },
+  { id: 'mood', kicker: '城內', head: '魔王親自巡視窗口　本週指令加碼', lede: '魔王本週將親自巡視各窗口，達成指令的人另有重賞。', body: '達成本週指令，週五多拿一點現金。', mod: { directiveBonus: 2 }, pics: ['king:stern'], bg: 'castle', cap: '魔王在王座廳接見本報記者。' },
   { id: 'cold', kicker: '天氣', head: '寒流來襲　勇者窩在被窩裡', lede: '寒流籠罩新手村，勇者們整週不肯出門，魔物們的生意也跟著變冷。', body: '週一勇者 −2，但每天保費 −1。', mod: { mondayT: -2, incomeBonus: -1 }, pics: ['hero:sad'], props: ['blanket'], bg: 'village', snow: true, cap: '勇者阿爾文裹著棉被不出門。' },
   { id: 'lawWeek', kicker: '法務', head: '魔界法規宣導週　條款效力倍增', lede: '魔王城法務部舉辦巡迴講座，魔物們開始認真翻閱保單小字。', body: '本週法務藍章免費額度 +2。', mod: { clauseBonus: 2 }, pics: ['imp:proud', 'accountant:smug'], props: ['papers'], bg: 'office', cap: '法務部在窗口張貼免責條款大字報。' },
   { id: 'sale', kicker: '商業', head: '新手村武器大拍賣　勇者荷包大失血', lede: '鐵匠鋪推出買劍送盾活動，冒險者排隊搶購，沒空進地城。', body: '週一勇者 −1，但本週花現金的選項會花得更多。', mod: { mondayT: -1, payExtra: 1 }, pics: ['merchant:smug', 'hero:happy'], props: ['coins'], bg: 'village', cap: '新手村武器店外大排長龍。' },
@@ -747,7 +757,7 @@ const GOALS = L([
   { id: 'calm', text: '決戰那天，勇者出動量不超過 3', check: s => s.m.t <= 3 },
   { id: 'clauses', instant: true, text: '蓋 1 次藍章', check: s => s.clauseUsedTotal >= 1 },
   { id: 'frauds', instant: true, text: '識破至少 2 件無保單理賠', check: s => s.fraudsCaught >= 2 },
-  { id: 'orders', instant: true, text: '達成至少 2 週的魔王指令', check: s => s.directivesDone >= 2 },
+  { id: 'orders', instant: true, text: '達成魔王指令', check: s => s.directivesDone >= 1 },
   { id: 'quiet', text: '整局的突襲理賠不超過 4 件', check: s => s.raidsSeen <= 4 },
   { id: 'dragon', instant: true, text: '讓惡龍成為魔王城的盟友', need: 'dragon', check: s => !!s.flags.dragonAlly },
   { id: 'heroMom', instant: true, text: '幫勇者的媽媽投保', need: 'heroMom', check: s => !!s.flags.momClient },
@@ -1372,13 +1382,13 @@ function hideTapTip() {
   const el = $('tapTip');
   if (el) el.classList.add('hidden');
 }
-function showTapTip(title, body) {
+function showTapTip(title, body, ms = 3800) {
   const el = $('tapTip');
   if (!el) return;
   if (tapTipTimer) clearTimeout(tapTipTimer);
   el.innerHTML = `${title ? `<b>${title}</b>` : ''}${body}`;
   el.classList.remove('hidden');
-  tapTipTimer = setTimeout(hideTapTip, 3800);
+  tapTipTimer = setTimeout(hideTapTip, ms);
 }
 document.addEventListener('click', e => {
   const target = e.target.closest('.relic-chip, .proj-pin, .client, .meter, .goals-mini span');
@@ -1390,6 +1400,7 @@ document.addEventListener('click', e => {
     showTapTip(METER_NAME[k] || '', rule);
     return;
   }
+  if (target.dataset.relic) return;  // 小物的說明和台詞由 relicBar 自己顯示，這裡再顯示會把台詞蓋掉
   if (target.classList.contains('client')) { hideTapTip(); return; }  // 點名冊開的是 palBox
   const tip = target.getAttribute('title');
   if (!tip) return;
@@ -1524,7 +1535,7 @@ function saveActiveRun(phase = 'card', extra = {}) {
       fraudDays: state.fraudDays, fraudsCaught: state.fraudsCaught, fraudsPaid: state.fraudsPaid, fraudsThisWeek: state.fraudsThisWeek,
       raidsSeen: state.raidsSeen, raidsThisWeek: state.raidsThisWeek,
       dirText: state.directive ? state.directive.text : null,
-      usedDirTexts: state.usedDirectives.map(d => d.text), directivesDone: state.directivesDone,
+      directivesDone: state.directivesDone,
       weekStart: state.weekStart,
       learnedThisWeek: state.learnedThisWeek, clauseUsedThisWeek: state.clauseUsedThisWeek,
       clauseUsedTotal: state.clauseUsedTotal,
@@ -1562,8 +1573,7 @@ function resumeActiveRun() {
   const runArcs = raw.runArcIds.map(id => ARCS.find(a => a.id === id)).filter(Boolean);
   const goals = raw.goalIds.map(id => GOALS.find(g => g.id === id)).filter(Boolean);
   const news = ALL_NEWS.find(n => n.id === raw.newsId) || nextNews(String(raw.newsId || '').replace(/^next_/, '')) || WEEK_NEWS[0];
-  const directive = DIRECTIVES.find(d => d.text === raw.dirText) || DIRECTIVES[0];
-  const usedDirectives = (raw.usedDirTexts || []).map(t => DIRECTIVES.find(d => d.text === t)).filter(Boolean);
+  const directive = DIRECTIVES.find(d => d.text === raw.dirText) || null;
   const queue = (raw.queue || []).map(decodeQueueItem).filter(Boolean);
   state = {
     rng, m: { ...raw.m }, memeN: raw.memeN || 0, gate: raw.gate || GATE_START,
@@ -1577,7 +1587,7 @@ function resumeActiveRun() {
     arcs: raw.arcs || {}, raidBag: [], fraudBag: [], rushBag: [],
     fraudDays: raw.fraudDays || [], fraudsCaught: raw.fraudsCaught || 0, fraudsPaid: raw.fraudsPaid || 0, fraudsThisWeek: raw.fraudsThisWeek || 0,
     raidsSeen: raw.raidsSeen || 0, raidsThisWeek: raw.raidsThisWeek || 0,
-    directive, usedDirectives, directivesDone: raw.directivesDone || 0,
+    directive, directivesDone: raw.directivesDone || 0,
     weekStart: raw.weekStart || { ...START },
     learnedThisWeek: raw.learnedThisWeek || 0, clauseUsedThisWeek: raw.clauseUsedThisWeek || 0,
     clauseUsedTotal: raw.clauseUsedTotal || 0,
@@ -1745,7 +1755,7 @@ function initGame(seedOverride = null) {
     saveOffice();
   }
   const ids = new Set(runArcs.map(a => a.id));
-  const availGoals = GOALS.filter(g => !g.need || ids.has(g.need));
+  const availGoals = GOALS.filter(g => (!g.need || ids.has(g.need)) && !(isDailySeed && g.id === 'orders'));  // 特勤沒有魔王指令
   const instGoals = rng.shuffle(availGoals.filter(g => g.instant));
   const endGoals = rng.shuffle(availGoals.filter(g => !g.instant));
   const goals = [...instGoals.slice(0, 2), ...endGoals.slice(0, 1)];
@@ -1766,7 +1776,7 @@ function initGame(seedOverride = null) {
     bonds: {}, links: [], usedLinks: [], helpDay: -1, chatDay: -9,
     raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsPaid: 0, fraudsThisWeek: 0,
     denyTotal: 0, denyStreak: 0, denyByWho: {}, grudgeWho: null,
-    raidsSeen: 0, raidsThisWeek: 0, directive: null, usedDirectives: [], directivesDone: 0,
+    raidsSeen: 0, raidsThisWeek: 0, directive: null, directivesDone: 0,
     weekStart: { ...START }, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
     lastWeekNote: '', formNo: 0,
     weekOffer: null, weekPickedClause: null, holiday: holArcs.length ? hol.id : null,
@@ -1905,18 +1915,13 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
     if (same) picks[picks.length - 1] = same;
   }
 
-  $('relicIssue').textContent = isOnboarding ? T('首日下班配給') : T('第 {0} 週結算', state.week - 1);
-  $('relicDate').textContent = isOnboarding ? T('第 1 週・週一下班') : T('週五打烊後');
   $('relicSummary').innerHTML = dirOnly(summaryHtml);
-  $('relicPrompt').textContent = isOnboarding
-    ? T('總務處核發新人文具，挑選一件擺上理賠窗口：')
-    : T('本週結算完畢，挑選一件新的辦公桌小物：');
-
-  const box = $('relicChoices');
+  const box = $('relicChoices'), openedAt = Date.now();
   box.innerHTML = '';
   picks.forEach(r => {
     const btn = document.createElement('button');
-    btn.className = 'relic-opt';
+    btn.className = 'sh-relic';
+    btn.type = 'button';
     const sc = RELIC_SCHOOL[r.id];
     let schHtml = '';
     if (sc) {
@@ -1924,8 +1929,9 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
       const hint = nth === 2 ? SCHOOLS[sc].b2 : (nth === 3 ? SCHOOLS[sc].b3 : '');
       schHtml = `<em class="sch sch-${sc}">${T('{0}・第 {1} 件', SCHOOLS[sc].name, nth)}</em>${hint ? `<small class="sch-hint">${T('湊齊 {0} 件：{1}', nth, hint)}</small>` : ''}`;
     }
-    btn.innerHTML = `<span class="ro-ico">${RELIC_ICONS[r.id] || ''}</span><div><b>${r.name}</b>${schHtml}<span>${r.desc}</span></div>`;
+    btn.innerHTML = `<i>${RELIC_ICONS[r.id] || ''}</i><div><b>${r.name}</b>${schHtml}<p>${r.desc}</p></div>`;
     btn.addEventListener('click', () => {
+      if (Date.now() - openedAt < 350) return;  // 整頁都是按鈕，剛打開的那一下可能是上一個畫面的連點
       state.relics.push(r.id);
       if (r.id === 'crowPerch' && state.m.t >= 5) changeMeters({ t: -1 });
       if (r.id === 'knife') changeMeters({ g: 1 });
@@ -1987,7 +1993,7 @@ function renderRelics(popId = null) {
     if (id === 'skull') badge = `<span class="rc-cnt">${state.skullLeft}/2</span>`;
     else if (id === 'abacus') badge = `<span class="rc-cnt">${state.abacusLeft}/2</span>`;
     else if (id === 'piggy') badge = `<span class="rc-cnt">${state.piggyCount}/2</span>`;
-    return `<span class="relic-chip${id === popId ? ' pop' : ''}${RELIC_SCHOOL[id] ? ` sch-${RELIC_SCHOOL[id]}` : ''}" title="${r.name}：${r.desc}">${RELIC_ICONS[id] || ''}<span>${r.name}</span>${badge}</span>`;
+    return `<span class="relic-chip${id === popId ? ' pop' : ''}${RELIC_SCHOOL[id] ? ` sch-${RELIC_SCHOOL[id]}` : ''}" data-relic="${id}" title="${r.name}：${r.desc}">${RELIC_ICONS[id] || ''}<span>${r.name}</span>${badge}</span>`;
   }).join('') + schoolSumHtml();
   if (desk3d()) desk3d().syncRelics(state.relics);
   updateTraySummary();
@@ -2027,12 +2033,8 @@ function startWeek() {
       }
     }
   }
-  const availDir = DIRECTIVES.filter(d => !state.usedDirectives.includes(d));
-  const pool = sortLeastSeen(availDir.length ? availDir : DIRECTIVES, d => d.text, 'dir', state.rng);
-  state.directive = pool[0];
-  state.usedDirectives.push(state.directive);
-  bumpSeen('dir', [state.directive.text]);
-  const availNews = WEEK_NEWS.filter(n => !state.usedNews.includes(n.id));
+  state.directive = null;  // 指令只在第一週：第二週週五就是決戰，獎勵用不到
+  const availNews = WEEK_NEWS.filter(n => !state.usedNews.includes(n.id) && n.id !== 'mood');
   const newsPool = sortLeastSeen(availNews.length ? availNews : WEEK_NEWS, n => n.id, 'news', state.rng);
   const holNews = isNextNews(state.news) && state.holiday && (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).news;
   state.news = holNews || newsPool[0];
@@ -2061,7 +2063,6 @@ function startWeek() {
     : (state.week === WEEKS
       ? `<p class="warn"><b>${T('決戰週！')}</b>${T('勇者每晚 +1，{0}攻城。', DAY_NAMES[finalDay()])}</p>`
       : '');
-  const bonus = 2 + mod('directiveBonus') + (hasRelic('knife') ? 2 : 0);
   const fc = forecastClauses();
   const fcHtml = (state.week > 1 && fc.length) ? `<p><b>${T('本週理賠風向：')}</b>${fc.join('、')}</p>` : '';
   $('weekBody').innerHTML = `<p class="np-lead">${n.body}</p>${dirOnly(phaseHtml)}
@@ -2176,11 +2177,11 @@ function renderQueueSilhouettes() {
 
 function startFirstWeekColdOpen() {
   window.GameReport?.start('normal', state.isFirstRun ? '第一輪' : '之後');
-  const pool = sortLeastSeen(DIRECTIVES.filter(d => !state.usedDirectives.includes(d)), d => d.text, 'dir', state.rng);
-  state.directive = pool[0];
-  state.usedDirectives.push(state.directive);
-  bumpSeen('dir', [state.directive.text]);
-  const newsPool = sortLeastSeen(WEEK_NEWS.filter(n => !state.usedNews.includes(n.id)), n => n.id, 'news', state.rng);
+  if (!state.isFirstRun) {  // 第一局先專心學審單，不發指令
+    state.directive = sortLeastSeen(DIRECTIVES, d => d.text, 'dir', state.rng)[0];
+    bumpSeen('dir', [state.directive.text]);
+  }
+  const newsPool = sortLeastSeen(WEEK_NEWS.filter(n => state.directive || n.id !== 'mood'), n => n.id, 'news', state.rng);
   const holNews = state.holiday && (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).news;
   const nx = state.isFirstRun ? null : takeNext();
   state.news = nx || holNews || newsPool[0];
@@ -2216,7 +2217,7 @@ function startFirstWeekColdOpen() {
     renderRelics();
     startDay(true);
     if (isNextNews(state.news)) showToast(state.news.kicker, state.news.head, `${state.news.body}<br>${T('只到這週五')}`, true, 3600);
-    if (!state.isFirstRun) showToast(T('本週指令'), state.directive.text);
+    remindDirective();
   };
   go();
 }
@@ -2371,6 +2372,12 @@ function startDay(isColdOpen = false) {
 
   if (isFinalDay()) q.push({ kind: 'finale', n: 1 }, { kind: 'finale', n: 2 }, { kind: 'finale', n: 3 });
   state.queue = q;
+  // 裁紙刀：週五一開門就給，第一週趕得上繳修城費，第二週趕得上決戰（決戰提早到週四就週四給）
+  if (hasRelic('knife') && (isFinalDay() || state.day === 4)) {
+    changeMeters({ g: 1 });
+    showToast(RELICS.find(x => x.id === 'knife').name, T('拆開一封信，裡面有現金'));
+  }
+  if (state.day === 4) remindDirective();
   const shutterTitle = state.daily
     ? T('◆ 今日特勤・{0}【{1}】', DAY_NAMES[state.day], state.dailyMod.name)
     : (state.endless
@@ -2383,25 +2390,18 @@ function startDay(isColdOpen = false) {
   showCard();
 }
 
+const directiveOk = () => !!state.directive && !!state.directive.check(state, weekQuota());
+function remindDirective() {
+  if (state.directive) showToast(T('魔王指令'), state.directive.text, T('達成的話，週五多一件小物可挑'), true, 3600);
+}
+// 週五交錢前判定：達成就多一件小物可挑，沒達成不罰
 function judgeDirective() {
-  const ok = state.directive.check(state);
-  state.lastDirectiveOk = ok;
-  if (ok) state.directivesDone += 1;
-  const bonus = 2 + mod('directiveBonus') + (hasRelic('knife') ? 2 : 0);
-  const penalty = hasRelic('knife') ? 0 : (2 + mod('directiveBonus') / 2);
-  if (ok) {
-    changeMeters({ g: bonus });
-  }
-  else if (penalty) changeMeters({ g: -penalty });
-  let html = ok
-    ? `<p class="good">${T('上週指令達成：現金 +{0}', bonus)}</p>`
-    : (penalty ? `<p class="bad">${T('上週指令沒達成：現金 −{0}', penalty)}</p>` : `<p>${T('上週指令未達成（裁紙刀免扣現金）')}</p>`);
-  if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
-    changeMeters({ g: 1 });
-    html += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
-  }
-  checkInstantGoals();
-  return html;
+  if (!state.directive) { state.lastDirectiveOk = false; return ''; }
+  const ok = state.lastDirectiveOk = directiveOk();
+  if (!ok) return `<p>${T('魔王指令沒達成')}</p>`;
+  state.directivesDone += 1;
+  if (mod('directiveBonus')) changeMeters({ g: mod('directiveBonus') });
+  return `<p class="good">${T('魔王指令達成！多一件小物可挑')}</p>`;
 }
 
 function endWeek() {
@@ -2429,9 +2429,11 @@ function endWeek() {
     ending('daily_win', T('今日特勤（{0}・{1}）通關！繳清 {2}G 後結餘 {3}G。', state.dailyKey, state.dailyMod.name, quota, surplus) + extra);
     return;
   }
+  const dirNote = judgeDirective();
   changeMeters({ g: -quota + 3 });
+  checkInstantGoals();
   SFX.goal();
-  let note = `<p class="good">${T('★ 第 {0} 週繳清修城費 {1}G！城牆的洞補好了，下週少賠幾間房子：現金 +3G', state.week, quota)}</p>`;
+  let note = dirNote + `<p class="good">${T('★ 第 {0} 週繳清修城費 {1}G！城牆的洞補好了，下週少賠幾間房子：現金 +3G', state.week, quota)}</p>`;
   if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
     changeMeters({ g: 1 });
     note += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
@@ -3627,7 +3629,7 @@ function renderTop() {
   renderGate();
   renderCalendar();
   renderMeterText();
-  $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
+  $('directiveText').textContent = state.directive ? `${directiveOk() ? '✓ ' : ''}${T('魔王指令：{0}', state.directive.text)}` : '';
   $('newsMini').textContent = state.news ? (isNextNews(state.news) ? `${state.news.kicker}: ${state.news.body}` : T('本週新聞：{0}', state.news.body)) : '';
   const cl = state.learned.size
     ? T('法務藍章：這週剩 {0} 次，已學 {1} 條', state.clauseLeft, state.learned.size)
@@ -3664,8 +3666,8 @@ function checkLose() {
 }
 
 function finale(side) {
-  const { g, c, t } = state.m;  // 用玩家按下去時看到的數字判定；指令的現金增減之後才算
-  judgeDirective();
+  const { g, c, t } = state.m;  // 用玩家按下去時看到的數字判定；王冠的分紅之後才算
+  if (hasRelic('slimeCrown') && c >= 7) changeMeters({ g: 1 });
   const got = loadEndings();
   // 同時滿足多個劇情結局條件時，優先挑「尚未剪下」的結局，避免全結局收集互蓋
   const specials = [];
@@ -4130,12 +4132,12 @@ function ofTerm() {
 // 續約書：第 2 任起，上班前先簽。剛過關的那次要從兩份裡挑一份，輸了重來就照原本的約
 function openContract(done) {
   const t = termLog(), m = $('proModal'), box = $('proActions');
-  $('proTitle').textContent = T('續約第 {0} 任', t.n);
+  sheetTop(T('續約第 {0} 任', t.n), ART.sheet.term(artAt, !needPick()), needPick() ? T('挑一份簽') : T('你簽過的，都算數。'));
   const now = dealAt(t.n), drop = needPick() && now.length >= TERMS.KEEP_MAX ? now[0] : null;
   let pick = null;
   const old = now.length ? `<div class="deal-old">${now.map(id => `<${id === drop ? 's' : 'b'}>${ruleOf(id).name}</${id === drop ? 's' : 'b'}>`).join('')}</div>` : '';
   $('proBody').innerHTML = needPick()
-    ? `<p class="deal-ask">${T('挑一份簽')}</p><div class="deals">${dealOffer().map(id => `<button type="button" class="deal" data-deal="${id}">${dealHtml(ruleOf(id), t.ban)}</button>`).join('')}</div>${old}`
+    ? `<div class="deals">${dealOffer().map(id => `<button type="button" class="deal" data-deal="${id}">${dealHtml(ruleOf(id), t.ban)}</button>`).join('')}</div>${old}`
     : `<ul class="term-rules">${termRules(t.n, t.ban)}</ul>`;
   box.innerHTML = `<button class="btn primary" type="button">${T('簽名')}</button><button class="btn" type="button">${T('先不用')}</button>`;
   box.children[0].disabled = needPick();
@@ -4336,8 +4338,8 @@ function renderIntro() {
 function openDaily() {
   const dm = getTodayMod(todayKey()), res = dailyResult(todayKey()), m = $('proModal');
   const done = res && res.r !== 'play';
-  $('proTitle').textContent = T('今日特勤');
-  $('proBody').innerHTML = `<div class="daily-sheet"><b>${esc(dm.name)}</b><p>${esc(dirOnly(dm.desc))}</p>
+  sheetTop(T('今日特勤'), ART.sheet.daily(artAt), esc(dm.name));
+  $('proBody').innerHTML = `<div class="daily-sheet"><p>${esc(dirOnly(dm.desc))}</p>
     <div class="daily-goal">${ic('i-gold')}${T('五天後存到 {0}G', dm.quota)}</div>${dailyCalHtml()}
     ${done ? `<small>${res.r === 'win' ? T('今天已出勤：通關・結餘 +{0}G', res.s) : T('今天已出勤：沒撐過')}</small>` : ''}</div>`;
   const box = $('proActions');
@@ -4395,9 +4397,12 @@ const RELIC_QUIPS = L({
   lens: '拿放大鏡對著窗外照了一下——勇者看起來還是很遠。',
   knife: '魔王拆信刀閃過一道寒光，連空氣都被裁齊了。',
   goldStamp: '純金大印章沉甸甸的，蓋起來一定特別響亮！',
-  gossipBoard: '八卦佈告欄上貼著：「傳說骷髏將軍其實很怕癢」。',
+  memeBoard: '八卦佈告欄上貼著：「傳說骷髏將軍其實很怕癢」。',
   vipBell: '叮咚！清脆的黃金鈴聲讓窗口外排隊的魔物精神一振。',
-  slimeCrown: '史萊姆王冠Ｑ彈有光澤，戴上去感覺能多收兩成保費。'
+  slimeCrown: '史萊姆王冠Ｑ彈有光澤，戴上去感覺能多收兩成保費。',
+  incense: '湊近聞了一口，馬上打了個大呵欠。',
+  ledger: '翻了兩頁，數字整齊得有點可疑。',
+  slimePot: '澆了一點水，史萊姆舒服得咕嚕一聲。'
 });
 
 $('bellBtn').addEventListener('click', () => {
@@ -4439,14 +4444,13 @@ if ($('relicBar')) {
     chip.classList.remove('toy-bounce');
     void chip.offsetWidth;
     chip.classList.add('toy-bounce');
-    const idx = [...$('relicBar').querySelectorAll('.relic-chip')].indexOf(chip);
-    const id = state && state.relics ? state.relics[idx] : null;
+    const id = chip.dataset.relic;
     if (id) {
       if (id === 'piggy' || id === 'goldStamp') SFX.coin(1);
       else if (id === 'vipBell') SFX.bell();
       else SFX.tick();
       const r = RELICS.find(x => x.id === id);
-      if (r) showTapTip(r.name, `${r.desc}｜${RELIC_QUIPS[id] || ''}`);
+      if (r) showTapTip(r.name, `${r.desc}<small>${RELIC_QUIPS[id]}</small>`, 6000);
     }
   });
 }
@@ -4694,20 +4698,32 @@ if ($('dailyBtn')) {
 
 // ---------- 設定 ----------
 // 申訴書（feedback.js）要用的語言、音效、進度
-window.DESK_FEEDBACK = { lang: LANG, sfx: SFX, progress: () => `做過 ${loadOffice().runs || 0} 輪` };
+window.DESK_FEEDBACK = { lang: LANG, art: () => ART.set.mail(artAt), sfx: SFX, progress: () => `做過 ${loadOffice().runs || 0} 輪` };
+// 重新開始要按兩次：第一下換字，三秒後恢復，半秒內的連點不算
+let restartAt = 0, restartTimer = null;
+function disarmRestart() {
+  clearTimeout(restartTimer);
+  restartAt = 0;
+  $('setRestart').classList.remove('armed');
+  $('setRestart').querySelector('b').textContent = T('重新開始這一局');
+}
+document.querySelectorAll('#setModal [data-art]').forEach(el => { el.innerHTML = ART.set[el.dataset.art](artAt, artItem, (x, y, z) => place(DECOR_ART('l_crystal'), x, y, z)); });
 function renderSettings() {
-  $('setMusic').textContent = music.on ? T('開') : T('關');
-  $('setMusic').classList.toggle('off', !music.on);
-  $('setSfx').textContent = music.sfx ? T('開') : T('關');
-  $('setSfx').classList.toggle('off', !music.sfx);
+  [['setMusic', music.on], ['setSfx', music.sfx]].forEach(([id, on]) => {
+    $(id).querySelector('em').textContent = on ? T('開') : T('關');
+    $(id).classList.toggle('off', !on);
+    $(id).setAttribute('aria-pressed', String(!!on));
+  });
   $('setVol').value = Math.round(music.vol * 100);
-  $('setRestart').textContent = T('重新開始這一局');
-  $('setRestart').dataset.armed = '';
+  disarmRestart();
   // 從首頁打開時，沒有「這一局」可以重來，也沒有窗口可以回
   const home = !$('introModal').classList.contains('hidden');
   $('setRestart').classList.toggle('hidden', home);
   $('setClose').textContent = home ? T('關閉') : T('回到窗口');
-  $('setPro').classList.toggle('hidden', !(PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0));  // 玩完一輪才推
+  const pro = PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0;  // 玩完一輪才推
+  $('setPro').classList.toggle('hidden', !pro);
+  // 看得到的格子是雙數時申訴書只佔一格，單數時橫跨兩格（工坊網站沒有大廳，那格會藏起來，所以要用數的）
+  $('setModal').classList.toggle('even', [...$('setTiles').children].filter(el => getComputedStyle(el).display !== 'none').length % 2 === 0);
 }
 const openSettings = () => { renderSettings(); $('setModal').classList.remove('hidden'); $('setClose').focus({ preventScroll: true }); SFX.tick(); };
 $('introGear').addEventListener('click', openSettings);
@@ -4730,13 +4746,19 @@ $('setHelp').addEventListener('click', () => {
 });
 $('setStory').addEventListener('click', () => { $('setModal').classList.add('hidden'); openComic(window.DESK_COMICS.prologue); });
 $('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
-$('setModal').addEventListener('click', e => { if (e.target === $('setModal')) $('setModal').classList.add('hidden'); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
 $('setSfx').addEventListener('click', () => { music.sfx = !music.sfx; store.set(SFX_KEY, music.sfx ? 'on' : 'off'); renderSettings(); SFX.tick(); });
 $('setVol').addEventListener('input', e => setVolume(Number(e.target.value)));
 $('setRestart').addEventListener('click', () => {
-  const b = $('setRestart');
-  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = T('再按一次確認'); return; }
+  if (!restartAt) {
+    restartAt = Date.now();
+    $('setRestart').classList.add('armed');
+    $('setRestart').querySelector('b').textContent = T('再按一次確認');
+    restartTimer = setTimeout(disarmRestart, 3000);
+    return;
+  }
+  if (Date.now() - restartAt < 500) return;
+  disarmRestart();
   clearActiveRun();
   $('setModal').classList.add('hidden');
   initGame(); renderIntro(); $('introModal').classList.remove('hidden');

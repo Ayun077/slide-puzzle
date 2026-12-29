@@ -9,7 +9,7 @@ const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 
 const s = api.save;
 s.__ensure();
 const held = s.vsCos.equip;
-for (const [cat, id] of [['plate', 'seto'], ['title', 'c_0'], ['crest', 'star'], ['trail', 'none'], ['seal', 'none']]) {
+for (const [cat, id] of [['plate', 'seto'], ['title', 'c_0'], ['crest', 'star'], ['trail', 'none']]) {
   s.__ensure(); // 畫面重畫時會再整理一次
   held[0][cat] = id;
   s.__ensure();
