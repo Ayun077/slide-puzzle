@@ -287,3 +287,20 @@ body:has(.app-shell:not(.hidden)) .altar-backdrop > * { display: none; }
 .app-shell:not(.tool-shelf, .is-early) .seal-checklist { min-height: 23px; }
 .app-shell:not(.tool-shelf, .is-early) .memo-brush .seal-checklist { display: none; }
 @media (prefers-reduced-motion: reduce) { .tool-shelf .bs-btn::before { transition: none; } }
+
+/* night walk: every spare line goes to the board. route, team and pouch share one row; a tip stands in for the rule strip until it is read */
+.is-night .night-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 0 4px; border: 0; background: none; box-shadow: none; }
+.is-night .night-strip.hidden { display: none; }
+.is-night .ns-cap { display: contents; }
+.is-night #nightStripLeft { order: 0; }
+.is-night .ns-line { order: 1; flex: 1 1 116px; }
+.is-night .ns-team { order: 3; flex: 0 0 auto; min-width: 44px; min-height: 40px; }
+.is-night #nightStripRight { order: 2; }
+.is-night #nightStripRight > span:first-child { display: none; } /* the jade and its number say it already */
+.is-night .ns-incense { order: 4; flex: 1 1 100%; margin: 0; }
+.app-shell.is-night.has-coach .yokai-rule-bar:not(.tut-spotlight) { display: none; }
+.app-shell.is-night.has-coach .stage-banner-slot { min-height: 0; padding-top: 18px; }
+html[data-lang] .app-shell.is-night .tutorial-coach { min-height: 84px; }
+.is-night .tut-step-badge { display: none; }
+.app-shell.is-night .toolbar-upper .tap-legend { display: none; }
+.is-night:not(.tool-shelf) .toolbar-upper { flex-wrap: nowrap; }
