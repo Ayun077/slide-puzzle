@@ -253,3 +253,37 @@ body:has(.app-shell:not(.hidden)) .altar-backdrop > * { display: none; }
 .shop-good-desc, .shop-item-desc, .shop-item-sub, .license-sub, .license-perks li, .look-info, .look-info *, .rules-card, .rules-card *, .fail-desc, .nt-scene button, .dawn-stats, .cb-id small, .cb-head, .story-arch-card * { font-family: var(--wenkai), var(--font-serif) !important; }
 .nt-cards .nt-fu-d { color: #2c1f12; font-size: 15px; }
 .app-shell .stage-shelf .act-btn.hint-btn { filter: none; box-shadow: none !important; }
+
+/* the board comes first: as wide as the screen allows, hints float over the tools instead of keeping an empty line */
+.app-shell .board-wrap { margin: 0 -6px; }
+.app-shell .stage-toast-slot { flex-basis: 6px; height: 6px; }
+
+/* .tool-shelf (game.js fitToolShelf): only when the board is already at full width and there is height left, the tools stand on a shelf like the bottom row of the home screen */
+.tool-shelf .toolbar-upper { position: relative; align-items: flex-start; justify-content: space-around; gap: 4px 0; }
+.tool-shelf .toolbar-upper::before { content: ''; position: absolute; left: -16px; right: -16px; top: 44px; height: 13px; background: url(assets/home/shelf.webp) 60% 0 / auto 100% repeat-x; box-shadow: 0 5px 6px rgba(0, 0, 0, 0.4); filter: brightness(0.86) saturate(0.85); }
+.app-shell.tool-shelf .brush-switch { display: flex; flex: 3 1 0; }
+.app-shell.tool-shelf.is-early .brush-switch { display: flex !important; flex-grow: 2; }
+.app-shell.tool-shelf .brush-switch .bs-btn, .app-shell.tool-shelf .tool-chip { position: relative; flex: 1 1 0; min-width: 0; min-height: 80px; padding: 57px 0 2px; font: 700 15px/1.3 var(--hand); letter-spacing: 0.04em; text-align: center; white-space: nowrap; overflow: visible; filter: none; }
+.app-shell.tool-shelf .tool-chip { color: var(--cream) !important; }
+.tool-shelf .bs-btn::before, .tool-shelf .tool-chip::before { content: ''; position: absolute; left: 50%; top: 0; width: 44px; height: 44px; margin-left: -22px; background: var(--tool) 50% 100% / contain no-repeat; transition: transform 0.16s ease-out; }
+.bs-btn[data-brush="ink"] { --tool: url(assets/home/tl_seal.webp); }
+.bs-btn[data-brush="safe"] { --tool: url(assets/home/tl_safe.webp); }
+.bs-btn[data-brush="memo"] { --tool: url(assets/home/tl_memo.webp); }
+#itemBtn { --tool: url(assets/home/tl_item.webp); }
+#guideBtn { --tool: url(assets/home/tl_guide.webp); }
+.tool-shelf .bs-btn.is-on::before { transform: translateY(-4px); }
+.app-shell.tool-shelf .bs-btn.is-on { background-size: 34px 4px !important; }
+/* one line under the shelf: progress, or the legend while marking; blind boards keep the line empty so the board never jumps */
+.tool-shelf .tap-legend { display: none; order: 1; flex: 1 1 100%; justify-content: center; }
+.tool-shelf .tap-legend, .tool-shelf .seal-checklist { height: 23px; }
+.tool-shelf .seal-checklist, .tool-shelf .spirit-power { order: 2; }
+.app-shell.tool-shelf.is-early .tap-legend, .tool-shelf .memo-brush .tap-legend { display: flex; margin: 0; }
+.tool-shelf .memo-brush .seal-checklist { display: none; }
+.tool-shelf .toolbar-upper:has(.seal-checklist.hidden) .tap-legend { display: flex; }
+.tool-shelf .toolbar:not(.memo-brush) .toolbar-upper:has(.seal-checklist.hidden) .tap-legend { visibility: hidden; }
+/* without the shelf: a hidden legend must not push the tools onto a second line */
+.app-shell:not(.tool-shelf, .is-early) .toolbar-upper:not(:has(.seal-checklist.hidden)) .tap-legend { display: none; }
+.app-shell:not(.tool-shelf, .is-early) .memo-brush .toolbar-upper:not(:has(.seal-checklist.hidden)) .tap-legend { display: flex; order: 1; flex: 1 1 100%; justify-content: center; height: 23px; }
+.app-shell:not(.tool-shelf, .is-early) .seal-checklist { min-height: 23px; }
+.app-shell:not(.tool-shelf, .is-early) .memo-brush .seal-checklist { display: none; }
+@media (prefers-reduced-motion: reduce) { .tool-shelf .bs-btn::before { transition: none; } }
