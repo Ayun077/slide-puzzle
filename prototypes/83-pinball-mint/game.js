@@ -6791,13 +6791,13 @@
   function openBackView(ch) {
     const old = document.getElementById('featModal');
     if (old) old.remove();
-    const lit = backLit(ch), any = lit.some(Boolean), w = document.createElement('div');
+    const lit = backLit(ch), any = lit.some(Boolean), canSave = !isCapacitorNative || !!imageSaver(), w = document.createElement('div');
     w.id = 'featModal';
     w.className = 'modal show-modal feat-modal back-view';
     w.innerHTML = `<div class="show-tray"><div class="bv-pic"><canvas></canvas></div>
       <div class="bv-name"><b>${escHtml(backText(ch, 0))}</b><small>${escHtml(backText(ch, 1))}</small>${backPips(lit)}</div>
-      ${any && isCapacitorNative ? `<p class="bv-shot">${L('截圖就能留著', 'スクリーンショットで保存', 'Take a screenshot to keep it')}</p>` : ''}
-      <div class="show-actions">${any && !isCapacitorNative ? `<button type="button" class="show-btn ghost" data-save disabled>${L('存圖', '画像を保存', 'Save image')}</button>` : ''}<button type="button" class="show-btn" data-no="1">${L('關閉', '閉じる', 'Close')}</button></div></div>`;
+      ${any && !canSave ? `<p class="bv-shot">${L('截圖就能留著', 'スクリーンショットで保存', 'Take a screenshot to keep it')}</p>` : ''}
+      <div class="show-actions">${any && canSave ? `<button type="button" class="show-btn ghost" data-save disabled>${L('存圖', '画像を保存', 'Save image')}</button>` : ''}<button type="button" class="show-btn" data-no="1">${L('關閉', '閉じる', 'Close')}</button></div></div>`;
     (eventModal.parentNode || document.body).appendChild(w);
     const close = () => { sfxWoodThud(); w.remove(); };
     w.querySelector('[data-no]').addEventListener('click', close);
@@ -6817,8 +6817,12 @@
       });
     }).catch(() => { if (w.isConnected) pic.innerHTML = `<p>${L('圖載不到，連上網路再看', '画像を読めません。通信を確認してください', 'Could not load. Check your connection')}</p>`; });
   }
+  // Android App：自己寫的原生外掛 ImageSaver（在 Android 專案的 ImageSaverPlugin.java）；舊版 App 沒有它，就只提示截圖
+  const imageSaver = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ImageSaver;
+  const blobBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
   // 手機用系統的分享（可以存進相簿或傳給朋友），其他的直接下載
   function backSave(blob, name) {
+    if (isCapacitorNative) return blobBase64(blob).then(data => imageSaver().save({ data, name })).then(r => { if (r && r.saved) walletToast(L('存進相簿了', 'アルバムに保存しました', 'Saved to your photos')); });
     const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
     const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     const down = () => {
