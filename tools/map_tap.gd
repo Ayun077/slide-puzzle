@@ -58,7 +58,7 @@ func _market() -> void:
 	await _wait()
 	await _shot("map_south")
 	await _hit(_by(menu, "region", 0), "第 1 區")
-	_check("點第 1 區進路線", menu._map_region == 0 and _scroll(menu) == null)
+	_check("點第 1 區進路線", menu._map_region == 0 and _by(menu, "level", 1) != null)
 	menu = await _map(30)
 	await _see(menu, _by(menu, "market"))
 	await _hit(_by(menu, "market"), "市集")

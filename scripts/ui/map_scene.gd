@@ -19,45 +19,15 @@ static var _maps := {}
 var mode := "a"
 var rule: Control        # world_map.gd：只拿來問哪一區開了、過了幾關
 var _mh := 0
+var _sc: ScrollContainer
 
 
 func show_map(a_mode: String, total: int) -> void:
-	mode = a_mode
-	rule = WorldMap.new()
-	rule.mode = mode
-	rule.visible = false
-	_measure()
-	var top := _start("map", _tr("大陸地圖"), m.show_main, func(img: Image) -> void: img.fill(SEA), _help("map"))
-	_view.add_child(rule)  # 換頁時跟著消失
+	_ready_rule(a_mode)
 	_mh = _top_y() + 56 + 94 + (rule.regions() - 1) * BAND + SOUTH
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	sc.set_meta("map", true)
-	_put(sc, 0, 0, W, H)
-	_view.move_child(sc, 1)
-	var bank := TextureRect.new()  # 標題和難度牌後面的雲：名牌捲上去時不會從木牌的縫裡露出來
-	bank.texture = _bank(top + 24)
-	bank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bank.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bank.mouse_filter = Control.MOUSE_FILTER_STOP
-	_put(bank, 0, 0, W, top + 30)
-	_view.move_child(bank, 2)
-	_modes_row(top + 1, total)
+	var page_view := _sheet(_tr("大陸地圖"), m.show_main, total)
 	_tally()
-	var page_view := _view
-	var land := Control.new()
-	land.custom_minimum_size = Vector2(W, _mh) * U
-	land.mouse_filter = Control.MOUSE_FILTER_PASS
-	sc.add_child(land)
-	var tr := TextureRect.new()
-	tr.texture = _map_tex()
-	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.size = land.custom_minimum_size
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	land.add_child(tr)
-	_view = land
+	_view = _land(_map_tex())
 	var cur: int = Themes.of_level(rule.next_level())
 	for t: int in rule.regions():
 		if rule.region_total(t) > 0:
@@ -67,7 +37,56 @@ func show_map(a_mode: String, total: int) -> void:
 	if mode == "a":
 		_market_plate()
 	_view = page_view
-	var to := int((_center(mini(cur, rule.regions() - 1)).y + 10) * U - m.size.y * 0.52)
+	_go(int((_center(mini(cur, rule.regions() - 1)).y + 10) * U - m.size.y * 0.52))
+
+
+func _ready_rule(a_mode: String) -> void:
+	mode = a_mode
+	rule = WorldMap.new()  # world_map.gd 只拿來問規則，不顯示
+	rule.mode = mode
+	rule.visible = false
+	_measure()
+
+
+## 固定在上面的標題、難度牌和雲；回傳整頁（下面的地圖用 _land 放）
+func _sheet(title: String, back: Callable, total: int) -> Control:
+	var top := _start("map", title, back, func(img: Image) -> void: img.fill(SEA), _help("map"))
+	_view.add_child(rule)  # 換頁時跟著消失
+	_sc = ScrollContainer.new()
+	_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_sc.set_meta("map", true)
+	_put(_sc, 0, 0, W, H)
+	_view.move_child(_sc, 1)
+	var bank := TextureRect.new()  # 標題和難度牌後面的雲：名牌捲上去時不會從木牌的縫裡露出來
+	bank.texture = _bank(top + 24)
+	bank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bank.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bank.mouse_filter = Control.MOUSE_FILTER_STOP
+	_put(bank, 0, 0, W, top + 30)
+	_view.move_child(bank, 2)
+	_modes_row(top + 1, total)
+	return _view
+
+
+## 會捲的那張大圖
+func _land(tex: ImageTexture) -> Control:
+	var land := Control.new()
+	land.custom_minimum_size = Vector2(W, _mh) * U
+	land.mouse_filter = Control.MOUSE_FILTER_PASS
+	_sc.add_child(land)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.size = land.custom_minimum_size
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	land.add_child(tr)
+	return land
+
+
+func _go(to: int) -> void:
+	var sc := _sc
 	sc.sort_children.connect(func() -> void: sc.set_deferred("scroll_vertical", maxi(0, to)), CONNECT_ONE_SHOT)
 
 
@@ -184,7 +203,7 @@ func _map_tex() -> ImageTexture:
 		opens += str(int(rule.region_open(t)))
 	var key := "%s|%s|%d|%d" % ["a" if mode == "a" else "h", opens, W, _mh]
 	if not _maps.has(key):
-		if _maps.size() > 1:
+		if _maps.size() > 2:
 			_maps.clear()
 		var img := Image.create(W, _mh, false, Image.FORMAT_RGBA8)
 		_paint_map(img)
@@ -534,3 +553,258 @@ func _market_isle(img: Image) -> void:
 	_stall(img, c.x - 20, c.y - 32, 38, 34, Color("#e5484d"))
 	PS.put(img, "apple_basket", c.x + 27, c.y + 3, false, INK)
 	_posts(img, c)
+
+
+# ================= 一個區的選關路線 =================
+# 跟大陸地圖同一個方向：這一區的第 1 關在最下面，沿著路往北走。每 10 關換一種地景，段名是兩根木樁拉的布條
+
+const STEP_Y := 38     # 兩關隔多遠（格）
+const FLAG_H := 34
+const LOOK := {  # 地面、路的顏色；water = 哪一側是水；things = 路邊輪流放的東西
+	"workshop": {"soil": "#bccb80", "road": "#e6c993", "big": "shop", "things": ["green", "log_bench", "birdhouse", "green", "rocking_chair", "bush"]},
+	"town": {"soil": "#a7cc72", "road": "#dccfb4", "big": "wishing_well", "things": ["red", "green", "blue", "mailbox", "green", "bush"]},
+	"forest": {"soil": "#7fb463", "road": "#d9bd86", "things": ["oak", "pine", "mushroom_small", "green", "owl_totem", "pine", "rock"]},
+	"garden": {"soil": "#a4d27c", "road": "#e6c993", "big": "windmill", "things": ["beds", "sakura", "scarecrow", "beds", "harvest_basket", "bush"]},
+	"sea": {"soil": "#ecd79c", "road": "#fbeec6", "water": -1, "things": ["palm", "umbrella", "sandcastle", "palm", "crab", "watermelon", "starfish"], "float": ["fishing_boat", "seagull0", "seagull0"]},
+	"pier": {"soil": "#dcc08a", "road": "#c99a62", "water": -1, "big": "light", "things": ["anchor", "palm", "life_ring", "red", "crab", "rock"], "float": ["fishing_boat", "rowboat"]},
+	"lake": {"soil": "#a3c6a0", "road": "#e0cb9c", "water": 1, "big": "tent_big", "things": ["pine", "rodrack", "green", "pine", "rock", "bush"], "float": ["rowboat", "duck"]},
+	"mountain": {"soil": "#e6eef3", "road": "#bcc8d2", "big": "peak", "things": ["snow", "rock", "snow", "snowman", "snow", "telescope"]},
+	"night": {"soil": "#5d5a9a", "road": "#a9a2d2", "things": ["pine", "star_lamp", "pine", "telescope", "moon_chair", "rock", "firefly_jar"]},
+	"castle": {"soil": "#8478ba", "road": "#d8cfe8", "big": "castle", "things": ["pine", "tower", "star_lamp", "pine", "rock"]},
+}
+
+var _t0 := 0  # 正在看第幾區
+
+
+func show_region(t: int, a_mode: String, total: int) -> void:
+	_t0 = t
+	_ready_rule(a_mode)
+	var n := _levels()
+	var halves := ceili(n / 10.0)
+	_mh = _top_y() + 62 + n * STEP_Y + halves * FLAG_H + 12
+	var page_view := _sheet(_tr(String(Themes.info(t)["name"])), func() -> void:
+		m._map_region = -1
+		m.show_map(), total)
+	_view = _land(_route_tex())
+	var first := Themes.first_level(t)
+	var next: int = rule.next_level()
+	for h in halves:
+		var got := 0
+		var size := mini(10, n - h * 10)
+		for lv in range(first + h * 10, first + h * 10 + size):
+			got += int(SaveData.is_cleared(mode, lv))
+		var flag: Control = PageDeco.region_flag("%s　%d / %d" % [_tr(String(Themes.info(t)["halves"][h])), got, size], Color(String(Themes.info(t)["color"])), Vector2(128, 26) * U)
+		flag.position = Vector2(W / 2 - 64, _flag_y(h)) * U
+		_view.add_child(flag)
+	for k in range(n - 1, -1, -1):  # 由遠到近，下面的星星蓋得住上面的牌子
+		var at := _stop_at(k)
+		var b: Control = m._map_node(first + k, first + k == next)
+		b.position = Vector2(at) * U - Vector2.ONE * m.NODE * 0.5
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.set_meta("level", first + k)
+		_view.add_child(b)
+	var see := clampi(next - first, 0, n - 1) if next < first + n else 0  # 整區過完就從第 1 關看起
+	if next >= first and next < first + n:
+		var at := _stop_at(next - first)
+		var side := -1.0 if at.x > W / 2 else 1.0
+		_person(at.x + side * 28, at.y + 13, -side)
+	_view = page_view
+	_go(int(_stop_at(see).y * U - m.size.y * 0.58))
+
+
+func _levels() -> int:
+	return clampi(LevelLib.count(mode) - Themes.first_level(_t0) + 1, 0, Themes.SIZE)
+
+
+## 第 h 段布條的上緣（在那一段第 1 關的下面）
+func _flag_y(h: int) -> int:
+	return _mh - 12 - h * (10 * STEP_Y + FLAG_H) - 28
+
+
+func _stop_at(k: int) -> Vector2i:
+	var lv := Themes.first_level(_t0) + k
+	return Vector2i(W / 2 + roundi(sin(lv * 1.15) * 47.0), _mh - 12 - (k / 10 + 1) * FLAG_H - k * STEP_Y - 17)
+
+
+## 第 h 段的地景（跟那 10 關的圖同一個系列）
+func _look(h: int) -> Dictionary:
+	var ch := _t0 * 2 + h
+	var id := "town"
+	if ch < 2:
+		id = ["workshop", "town"][ch]
+	elif ch * 10 < APictures.PICTURES.size():
+		id = String(APictures.PICTURES[ch * 10]["series"])
+	return LOOK.get(id, LOOK["town"])
+
+
+func _route_tex() -> ImageTexture:
+	var key := "r%d|%d|%d|%d" % [_t0, _levels(), W, _mh]
+	if not _maps.has(key):
+		if _maps.size() > 2:
+			_maps.clear()
+		var img := Image.create(W, _mh, false, Image.FORMAT_RGBA8)
+		_paint_route(img)
+		_maps[key] = ImageTexture.create_from_image(img)
+	return _maps[key]
+
+
+func _paint_route(img: Image) -> void:
+	var n := _levels()
+	var halves := ceili(n / 10.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77 + _t0
+	var ends := []  # 每一段的 [上緣, 下緣]
+	for h in halves:
+		ends.append([_flag_y(h + 1) + 13 if h < halves - 1 else 0, _flag_y(h) + 13 if h > 0 else _mh])
+	for h in range(halves - 1, -1, -1):  # 地面：由遠到近，交界高高低低
+		var soil := Color(String(_look(h)["soil"]))
+		for x in W:
+			var wob := roundi(sin(x * 0.07) * 4.0 + sin(x * 0.19 + 1.0) * 2.0)
+			var y0: int = ends[h][0] + (wob if h < halves - 1 else 0)
+			_r(img, x, y0, 1, int(ends[h][1]) + 8 - y0, soil)
+		for i in (int(ends[h][1]) - int(ends[h][0])) * W / 170:  # 草叢
+			var x := rng.randi_range(2, W - 5)
+			var y := rng.randi_range(int(ends[h][0]) + 8, int(ends[h][1]) - 6)
+			var c := soil.lightened(0.22) if i % 3 == 0 else soil.darkened(0.1)
+			_px(img, x, y, c)
+			_px(img, x + 1, y - 1, c)
+			_px(img, x + 2, y, c)
+	var pts := [Vector2(W * 0.5, _mh + 6)]
+	for k in n:
+		pts.append(Vector2(_stop_at(k)))
+	pts.append(Vector2(W * 0.5, -6))
+	var dry := Image.create(1, _mh, false, Image.FORMAT_RGBA8)  # 先量路在哪裡，水才知道要讓開多少
+	var span := _long_road(dry, pts, 7.0, 7.0, INK)
+	var shore := {}
+	for h in halves:
+		var side := int(_look(h).get("water", 0))
+		if side != 0:
+			_water(img, span, side, ends[h][0], ends[h][1], shore)
+	for h in halves:  # 路：每段自己的顏色
+		var c := Color(String(_look(h)["road"]))
+		for y in range(int(ends[h][0]), int(ends[h][1])):
+			if span.has(y):
+				var x0 := roundi(span[y].x)
+				var x1 := roundi(span[y].y)
+				_r(img, x0 - 1, y, x1 - x0 + 3, 1, c.darkened(0.2))
+				_r(img, x0, y, x1 - x0 + 1, 1, c)
+				if y % 5 == 0:
+					_r(img, x0 + 2 + (y * 7) % maxi(1, x1 - x0 - 5), y, 2, 1, c.darkened(0.1))
+	var used := {-1: [], 1: []}  # 兩側各自已經放了什麼 [上緣, 下緣, 名稱]
+	for h in halves:  # 大景：每段一座，放在第一個放得下的地方
+		var big: Array = [_look(h)["big"]] if _look(h).has("big") else []
+		for k in range(h * 10 + 2, mini(n, h * 10 + 10)):
+			if _roadside(img, k, span, shore, used, big):
+				break
+	for k in range(n - 1, -1, -1):
+		_roadside(img, k, span, shore, used)
+	for k in n:  # 關卡牌子的影子
+		var at := _stop_at(k)
+		for y in 5:
+			var hw := 13 - absi(y - 1) * 2
+			for x in range(-hw, hw + 1):
+				if at.x + x >= 0 and at.x + x < W:
+					_px(img, at.x + x, at.y + 13 + y, img.get_pixel(at.x + x, at.y + 13 + y).darkened(0.18))
+
+
+## 沿著路的一側是水：路往另一邊彎的地方，水面就寬
+func _water(img: Image, span: Dictionary, side: int, y0: int, y1: int, shore: Dictionary) -> void:
+	for y in range(y0, y1):
+		if not span.has(y):
+			continue
+		var free: float = span[y].x if side < 0 else W - span[y].y
+		var ease_in := clampf(minf(y - y0 - 8, y1 - 12 - y) / 30.0, 0.0, 1.0)
+		var w := roundi((minf(free - 19.0, 62.0) + sin(y * 0.21) * 1.5) * sqrt(ease_in))
+		if w < 2:
+			continue
+		shore[y] = w
+		for q: Array in [[4, Color("#f3dfa6")], [2, Color("#d9f1f8")], [0, SEA]]:
+			var ww: int = w + int(q[0])
+			_r(img, 0 if side < 0 else W - ww, y, ww, 1, q[1])
+		if y % 9 == 0 and w > 14:
+			_r(img, (y * 7) % (w - 8) + (1 if side < 0 else W - w + 1), y, 6, 1, SEA.lightened(0.28))
+
+
+## 第 k 關兩旁的空地：量過路和牌子讓開多少，放得下才放
+func _roadside(img: Image, k: int, span: Dictionary, shore: Dictionary, used: Dictionary, big: Array = []) -> bool:
+	var at := _stop_at(k)
+	var look := _look(k / 10)
+	var wet := int(look.get("water", 0))
+	for side: int in [-1, 1]:
+		var foot := at.y + 14
+		if side == wet and not big.is_empty():
+			continue
+		var list: Array = big if not big.is_empty() else look["float"] if side == wet else look["things"]
+		var turn := k + (3 if side > 0 else 0)
+		for i in list.size():
+			var id: String = list[(turn + i) % list.size()]
+			var sz := _thing_size(id)
+			if not used[side].is_empty() and used[side][-1][2] == id:  # 同一側不連著放一樣的
+				continue
+			if used[side].any(func(u: Array) -> bool: return foot > int(u[0]) - 3 and foot - sz.y < int(u[1]) + 3):
+				continue
+			var room := W
+			for y in range(foot - sz.y - 1, foot + 3):
+				var free := W
+				if side == wet:
+					free = int(shore.get(y, 0)) - 1
+				elif span.has(y):
+					free = int(span[y].x if side < 0 else W - span[y].y) - 3
+				for q in [k - 1, k, k + 1]:
+					if q >= 0 and q < _levels() and side != wet:
+						var c := _stop_at(q)
+						if y > c.y - 23 and y < c.y + 19:
+							free = mini(free, (c.x if side < 0 else W - c.x) - 19)
+				room = mini(room, free)
+			if room < sz.x + 2:
+				continue
+			var x := maxi(sz.x / 2 + 1, mini(room / 2, 30))
+			_put_thing(img, id, x if side < 0 else W - x, foot)
+			used[side].append([foot - sz.y, foot, id])
+			if not big.is_empty():
+				return true
+			break
+	return false
+
+
+func _thing_size(id: String) -> Vector2i:
+	match id:
+		"shop": return Vector2i(38, 38)
+		"red", "blue": return Vector2i(30, 22)
+		"green", "sakura": return Vector2i(18, 20)
+		"pine", "snow": return Vector2i(18, 20)
+		"palm": return PS.size_of("palm")
+		"bush", "rock": return Vector2i(16, 10)
+		"beds": return Vector2i(30, 16)
+		"light": return Vector2i(16, 48)
+		"peak": return Vector2i(46, 34)
+		"castle": return Vector2i(56, 62)
+		"tower": return Vector2i(18, 36)
+	return PS.size_of(id)
+
+
+func _put_thing(img: Image, id: String, x: int, foot: int) -> void:
+	match id:
+		"shop": _cottage(img, x, foot, 30, Color("#c8553d"), Color("#dca76b"), true)
+		"red": _cottage(img, x, foot, 24, Color("#d1583f"), Color("#f4e6c8"))
+		"blue": _cottage(img, x, foot, 24, Color("#5b8fc0"), Color("#efe3cf"))
+		"green", "sakura", "pine", "snow", "palm": _tree(img, id, x, foot)
+		"bush": _bush(img, x, foot, Color("#7fae55"), false)
+		"rock": _rock(img, x, foot, Color("#a7adb5"), false)
+		"beds":
+			for row in 3:
+				for k in 5:
+					_flower(img, x - 12 + k * 6 + row % 2 * 3, foot - 12 + row * 5, Color(["#f48fb1", "#ffd257", "#ffffff"][row]))
+		"light": _lighthouse(img, x, foot)
+		"peak": _mountain(img, x, foot - 34, foot, 20)
+		"castle": _castle(img, x, foot)
+		"tower":
+			_box(img, x - 6, foot - 24, 13, 24, Color("#cfc6e6"))
+			_r(img, x + 3, foot - 23, 3, 22, Color("#b4aacf"))
+			_box(img, x - 2, foot - 18, 5, 7, Color("#ffe48a"))
+			for y in 12:
+				var hw := 8 * y / 11
+				_r(img, x - hw, foot - 35 + y, hw * 2 + 1, 1, INK)
+				if hw > 1:
+					_r(img, x - hw + 1, foot - 35 + y, hw * 2 - 1, 1, Color("#6a4fa0"))
+		_: PS.put(img, id, x, foot, false, INK)

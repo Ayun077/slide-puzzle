@@ -2606,9 +2606,12 @@ func show_map(mode: String = "") -> void:
 	if not SaveData.mode_unlocked(_map_mode, total) or LevelLib.count(_map_mode) == 0:
 		_map_mode = "a"
 	var mm := _map_mode
-	if PixelUi.on() and (_map_region < 0 or Themes.first_level(_map_region) > LevelLib.count(mm)):
-		_map_region = -1
+	if PixelUi.on():
 		var ms: RefCounted = load("res://scripts/ui/map_scene.gd").new(self)
+		if _map_region >= 0 and Themes.first_level(_map_region) <= LevelLib.count(mm):
+			ms.show_region(_map_region, mm, total)
+			return
+		_map_region = -1
 		ms.show_map(mm, total)
 		if mm == "a":
 			await get_tree().process_frame
@@ -2834,7 +2837,7 @@ func _draw_road(row: Control, k: int) -> void:
 
 
 ## 地圖上的關卡節點：圓形木牌＋圖的縮圖（沒過是剪影）＋星數；新元素第一次出現的關卡標「新！」
-func _map_node(lv: int) -> Control:
+func _map_node(lv: int, here := false) -> Control:
 	var done := SaveData.is_cleared(_map_mode, lv)
 	var d := LevelLib.load_level(_map_mode, lv)
 	var b := Button.new()
@@ -2845,6 +2848,8 @@ func _map_node(lv: int) -> Control:
 	var perfect := done and SaveData.store.is_perfect(_map_mode, lv)
 	if perfect:
 		face = Color("#fff0b8")
+	if here:  # 正在打的那一關：橘色
+		face = Color("#ffbe73")
 	var pxu := PixelUi.on()
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		if pxu:
