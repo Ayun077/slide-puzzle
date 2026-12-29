@@ -1,5 +1,5 @@
 extends "res://tools/goods_tap.gd"
-## 森林探險挑遺物、小販、事件的點擊檢查（2026-12-29），順便截圖。用法和注意事項同 goods_tap
+## 森林探險挑遺物、小販、事件、地圖下面木牌的點擊檢查（2026-12-29），順便截圖。用法和注意事項同 goods_tap
 ## --tool=exped_tap --pixel [--out=<資料夾>] [--lang=es] [--h=1600]
 
 const Exp = preload("res://scripts/core/expedition.gd")
@@ -104,5 +104,59 @@ func _dress() -> void:  # 八個事件：每個選項都點一次，結果跟規
 	_check("事件：果子不夠不能選", int(_run()["berries"]) == 1 and int(_run()["floor"]) == 3 and is_instance_valid(_ex._dlg))
 
 
-func _album() -> void:
-	pass
+func _album() -> void:  # 地圖下面的木牌：出發前、路上
+	await _trip(5, 3, 3, ["stick", "clover"], [], "")
+	await _shot("way")
+	_ex._show_info(5, 0)
+	await _wait()
+	_check("木牌：更上面的層沒有前進", _by(_ex._page, "go") == null)
+	await _shot("way_boss")
+	_ex._show_info(4, 1)
+	_run()["mods"] = {"buffer": -1, "feats": {"bombs": 1}, "double": true}
+	_ex.show()
+	await _wait()
+	await _shot("way_mods")
+	await _hit(_by(_ex._page, "quit"), "結束這一趟")
+	_check("木牌：結束會先問", is_instance_valid(_ex._dlg) and Exp.active(SaveData.store))
+	await _shot("way_quit")
+	for f in [7, 11]:
+		await _trip(12, 5, f, ["stick"], [], "")
+		await _shot("way_%d" % f)
+	var ids: Array = Exp.DISHES.keys()
+	await _trip(5, 3, 7, ["stick"], [], "")
+	_ex._giveup()
+	for k in 2:
+		SaveData.store.data["bag"][ids[k]] = k + 1
+	_ex.show()
+	await _wait()
+	await _shot("start_again")
+	await _hit(_by(_ex._page, "dish", ids[1]), "選料理")
+	_check("木桌：選了", _ex.dish == ids[1])
+	await _shot("start_pick")
+	await _hit(_by(_ex._page, "dish", ids[1]), "再點一次")
+	_check("木桌：再點取消", _ex.dish == "")
+	await _hit(_by(_ex._page, "dish", ids[3]), "點沒有的料理")
+	_check("木桌：沒有的不能選", _ex.dish == "")
+	await _hit(_by(_ex._page, "dish", ids[0]), "選第一道")
+	if Exp.can_start(SaveData.store, _ex._today()):
+		await _hit(_by(_ex._page, "go"), "出發")
+		_check("木桌：帶著料理出發", Exp.active(SaveData.store) and String(_run().get("dish", "")) == ids[0])
+	else:
+		_check("木桌：可以再出發", false)
+	while Exp.active(SaveData.store) or Exp.can_start(SaveData.store, _ex._today()):
+		if not Exp.active(SaveData.store):
+			Exp.start(SaveData.store, _ex._today(), Exp.week_of(_ex._today()), "")
+		_ex._giveup()
+	await _wait()
+	await _shot("start_none")
+	_check("木桌：次數用完沒有出發鍵", _by(_ex._page, "go") == null)
+	# 上一趟拿到很多東西＋登頂；看廣告多一次的按鍵（電腦上沒有廣告，直接叫木牌畫出來）
+	_run().merge({"won": true, "gold": 1250, "got": {"wild_berry": 12, "pinecone": 8, "honey": 2}, "furniture": String(load("res://scripts/core/cabin_items.gd").ITEMS[0]["id"])}, true)
+	_ex.show()
+	var old: Node = _ex._page.get_child(-1)
+	_ex._page.remove_child(old)
+	old.queue_free()
+	_ex._sign = _ex._new_sign()
+	_ex._sign.start(_ex._page, {}, false, 0, [tr("今天的出發次數用完了，明天再來"), tr("完成今天的每日挑戰，可以多出發 1 次")], "▶ " + tr("看廣告，今天多出發一次"), _ex._ad_run, "", _ex._pick_dish, _ex._start_run)
+	await _wait()
+	await _shot("start_ad")

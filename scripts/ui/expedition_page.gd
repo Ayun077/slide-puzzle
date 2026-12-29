@@ -1,6 +1,6 @@
 extends RefCounted
 ## 森林探險的畫面（2026-12-16 改版：山路地圖）：整頁是往上爬的地圖，先點地點看內容、再按「前進」。
-## 上面木牌是生命、果子、層數；下面面板在出發前選料理、路上看選中的地點；挑遺物和小販（relic_scene.gd）、事件（event_scene.gd）是滿版場景。
+## 上面木牌是生命、果子、層數；下面的木牌（trek_sign.gd）在出發前選料理、路上看選中的地點；挑遺物和小販（relic_scene.gd）、事件（event_scene.gd）是滿版場景。
 ## 由 adventure_pages.gd 建立。規則都在 core/expedition.gd。
 
 const Ui = preload("res://scripts/ui/ui.gd")
@@ -15,12 +15,9 @@ const ItemIcon = preload("res://scripts/ui/item_icon.gd")
 const RelicArt = preload("res://scripts/ui/relic_art.gd")
 const TrailMap = preload("res://scripts/ui/trail_map.gd")
 
-const SHEET := Color("#f6ead6")
 const CARD := Color("#fffaf0")
 const CURSE := Color("#e6d8f2")
 const SUB := Color("#7a5a3a")
-const PICK := Color("#ffd98a")
-const NODE_COLORS := {"level": Color("#9ccb78"), "boss": Color("#e58a83"), "camp": Color("#f0a868"), "shop": Color("#f0c860"), "event": Color("#c3b2e6"), "chest": Color("#e8b84a"), "game": Color("#a9c8ec")}
 const FEAT_NAMES := {"questions": "問號", "rotators": "轉向", "locks": "鎖", "chameleons": "變色龍", "bombs": "炸彈", "ties": "綁定", "rainbow": "彩虹"}
 const RELICS_SHOWN := 7  # 地圖左下角最多排幾個遺物，再多寫「+N」
 
@@ -28,7 +25,7 @@ var m  # 主選單
 var dish := ""  # 出發前選好的料理（沒選 = ""）
 var _page: Control
 var _map  # TrailMap
-var _info: Control  # 路上：面板裡會跟著選中地點換的那一塊
+var _sign  # 下面的木牌（trek_sign.gd）
 var _dlg: Control
 
 
@@ -81,11 +78,15 @@ func show() -> void:
 	view.add_child(_hud(run, on_way))
 	if on_way:
 		view.add_child(_relic_row(run))
-		_way_sheet(run)
+		_sign = _new_sign()
+		_sign.way(_page, run, _ask_giveup)
+		_show_info(int(run["floor"]) + 1, 0)
 		if not (run.get("offer", []) as Array).is_empty():
 			_start_relic_dialog(run["offer"])
 	else:
 		_start_sheet(run)
+		if not run.is_empty():
+			_last_trip(view, run)
 		_summit_sign()
 	m.help_once.call_deferred("expedition")  # 第一次打開跳說明卡（2026-11-30）
 
@@ -152,8 +153,8 @@ func _relic_row(run: Dictionary) -> Control:
 	row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	row.offset_left = 24
-	row.offset_bottom = -14
-	row.offset_top = -14
+	row.offset_bottom = -36  # 下面的草地會蓋上來一點
+	row.offset_top = -36
 	row.add_theme_constant_override("separation", 8)
 	var ids: Array = run["relics"]
 	for i in mini(ids.size(), RELICS_SHOWN):
@@ -185,29 +186,10 @@ func _relic_list() -> void:
 	m.rule_sheet(tr("遺物"), rows)
 
 
-# ================= 下面的面板 =================
+# ================= 下面的木牌 =================
 
-func _sheet_box() -> StyleBoxTexture:
-	var sb := PixelUi.box(SHEET, "paper")
-	sb.expand_margin_left = 12
-	sb.expand_margin_right = 12
-	sb.expand_margin_bottom = 12
-	sb.content_margin_left = 40
-	sb.content_margin_right = 40
-	sb.content_margin_top = 24
-	sb.content_margin_bottom = 24 + Ui.safe_insets(m).y
-	return sb
-
-
-func _add_sheet() -> VBoxContainer:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _sheet_box())
-	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_page.add_child(p)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	p.add_child(v)
-	return v
+func _new_sign():
+	return load("res://scripts/ui/trek_sign.gd").new(m)
 
 
 func _text(s: String, fs: int, col: Color = PixelUi.INK, wrap := true) -> Label:
@@ -239,35 +221,38 @@ func _summit_sign() -> void:
 
 func _start_sheet(run: Dictionary) -> void:
 	var st = SaveData.store
-	var v := _add_sheet()
-	if not run.is_empty():
-		_last_trip(v, run)
-	if Exp.can_start(st, _today()):
-		var head := HBoxContainer.new()
-		var t := _text(tr("帶一道料理"), 30, PixelUi.INK, false)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		Ui.fit_clip(t, 20)
-		head.add_child(t)
-		head.add_child(_text(tr("今天還能出發 %d 次") % Exp.runs_left(st, _today()), 20, SUB, false))
-		v.add_child(head)
-		_add_dishes(v)
-		var go := Ui.button(tr("出發！"), Vector2(0, 108), Ui.ACCENT)
-		go.add_theme_font_size_override("font_size", 38)
-		go.pressed.connect(_start_run)
-		v.add_child(go)
-	else:
-		v.add_child(_text(tr("今天的出發次數用完了，明天再來"), 26))
+	var can := Exp.can_start(st, _today())
+	if Cooking.count(st, dish) <= 0:
+		dish = ""
+	var lines := ["", ""]
+	if not can:
+		lines = [tr("今天的出發次數用完了，明天再來")]
 		if not load("res://scripts/core/daily_bonus.gd").lucky(st, _today()):
-			v.add_child(_text(tr("完成今天的每日挑戰，可以多出發 1 次"), 20, SUB))
-	_add_ad_run(v)
+			lines.append(tr("完成今天的每日挑戰，可以多出發 1 次"))
+	# 出發次數用完：看廣告多出發一次（每天一次，2026-11-26；精簡版沒有廣告就不顯示）
+	var ad := "▶ " + tr("看廣告，今天多出發一次") if AdManager.can_offer_rewarded() and Exp.can_ad_bonus(st, _today()) else ""
+	_sign = _new_sign()
+	_sign.start(_page, {}, can, Exp.runs_left(st, _today()), lines, ad, _ad_run, dish, _pick_dish, _start_run)
 
 
-## 上一趟的結果：爬到哪、金幣和素材用圖示
-func _last_trip(v: VBoxContainer, run: Dictionary) -> void:
+## 上一趟的結果：上面木牌底下的一張紙條，爬到哪、金幣和素材用圖示
+func _last_trip(view: Control, run: Dictionary) -> void:
 	var won := bool(run.get("won", false))
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", PixelUi.box(CARD, "paper", 1))
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	p.offset_left = 48
+	p.offset_right = -48
+	p.offset_top = 124 + Ui.safe_insets(m).x
+	view.add_child(p)
+	var v := VBoxContainer.new()
+	p.add_child(v)
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 8)
 	row.add_theme_constant_override("v_separation", 6)
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	row.add_child(_text(tr("登頂成功！") if won else tr("上一趟爬到第 %d 層") % int(run["floor"]), 24, Ui.GOOD.darkened(0.2) if won else PixelUi.INK, false))
 	row.add_child(_gap(6))
 	row.add_child(PageDeco._icon("coin", 32.0))
@@ -283,83 +268,23 @@ func _last_trip(v: VBoxContainer, run: Dictionary) -> void:
 		v.add_child(_text(tr("登頂獎勵：傳說家具「%s」擺進小木屋了！") % tr(String(CabinItems.find(String(run["furniture"]))["name"])), 20, Ui.GOOD.darkened(0.2)))
 
 
-## 出發次數用完：看廣告多出發一次（每天一次，2026-11-26；精簡版沒有廣告就不顯示）
-func _add_ad_run(parent: Control) -> void:
-	if not AdManager.can_offer_rewarded() or not Exp.can_ad_bonus(SaveData.store, _today()):
+func _ad_run() -> void:
+	if AdManager.is_busy():
 		return
-	var b := Ui.button("▶ " + tr("看廣告，今天多出發一次"), Vector2(0, 76), Color("#cfe8f5"))
-	b.add_theme_font_size_override("font_size", 24)
-	b.pressed.connect(func() -> void:
-		if AdManager.is_busy():
-			return
-		AdManager.show_rewarded("expedition", func() -> void:
-			if load("res://scripts/core/ad_rules.gd").use_bonus(SaveData.store, _today(), "expedition"):
-				SaveData.save_data()
-			show()))
-	parent.add_child(b)
+	AdManager.show_rewarded("expedition", func() -> void:
+		if load("res://scripts/core/ad_rules.gd").use_bonus(SaveData.store, _today(), "expedition"):
+			SaveData.save_data()
+		show())
 
 
-## 出發前帶一道料理（2026-12-15）：四格圖示，點一下選、再點一下取消；沒有的變淡
-func _add_dishes(parent: Control) -> void:
-	var st = SaveData.store
-	if Cooking.count(st, dish) <= 0:
-		dish = ""
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	parent.add_child(row)
-	var note := Ui.label("", 20, SUB)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parent.add_child(note)
-	var tiles := {}
-	var refresh := func() -> void:
-		for id in tiles:
-			PixelUi.key(tiles[id], PICK if id == dish else CARD, "paper")
-		note.text = tr("不帶也能出發") if dish == "" else tr(Cooking.name_of(dish)) + "：" + tr(String(Exp.DISHES[dish]["desc"]))
-	for id in Exp.DISHES:
-		var b := _dish_tile(String(id))
-		tiles[String(id)] = b
-		b.pressed.connect(func() -> void:
-			if Cooking.count(st, String(id)) <= 0:
-				Ui.toast(m, tr("還沒有「%s」，到營地的營火煮") % tr(Cooking.name_of(String(id))))
-				return
-			dish = "" if dish == String(id) else String(id)
-			refresh.call())
-		row.add_child(b)
-	refresh.call()
-
-
-func _dish_tile(id: String) -> Button:
-	var n := Cooking.count(SaveData.store, id)
-	var b := Ui.button("", Vector2(0, 172))
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := _inner(b, 4, 8, 12)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 0)
-	var icon: Control = ItemIcon.make(id, 84)
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(icon)
-	for e in [[tr(String(Exp.DISHES[id]["tag"])), 20], ["×%d" % n, 18]]:
-		var l := Ui.label(String(e[0]), int(e[1]), PixelUi.INK)
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Ui.fit_clip(l, 14)
-		v.add_child(l)
-	if n <= 0:
-		v.modulate.a = 0.45
-	return b
-
-
-## 按鈕裡面的直排內容（不攔點擊）
-func _inner(b: Button, side: float, top: float, bottom: float) -> VBoxContainer:
-	var v := VBoxContainer.new()
-	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	v.offset_left = side
-	v.offset_right = -side
-	v.offset_top = top
-	v.offset_bottom = -bottom
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(v)
-	return v
+## 出發前帶一道料理（2026-12-15）：點一下選、再點一下取消；沒有的變淡
+func _pick_dish(id: String) -> void:
+	if Cooking.count(SaveData.store, id) <= 0:
+		Ui.toast(m, tr("還沒有「%s」，到營地的營火煮") % tr(Cooking.name_of(id)))
+		return
+	dish = "" if dish == id else id
+	Sfx.play("slot")
+	_sign._pick_dish(dish)
 
 
 func _start_run() -> void:
@@ -376,70 +301,19 @@ func _start_run() -> void:
 
 # ---------------- 路上 ----------------
 
-func _way_sheet(run: Dictionary) -> void:
-	var v := _add_sheet()
-	_info = HBoxContainer.new()
-	_info.add_theme_constant_override("separation", 18)
-	_info.custom_minimum_size = Vector2(0, 132)  # 換地點時面板高度不要跳
-	v.add_child(_info)
-	var mods_txt := _mods_text(run.get("mods", {}))
-	if mods_txt != "":
-		v.add_child(_text(tr("下一關：%s") % mods_txt, 20, Ui.DANGER))
-	var quit := Button.new()
-	quit.text = tr("結束這一趟")
-	quit.custom_minimum_size = Vector2(0, 56)
-	for s in ["normal", "hover", "pressed", "focus"]:
-		quit.add_theme_stylebox_override(s, StyleBoxEmpty.new())
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		quit.add_theme_color_override(c, SUB)
-	quit.add_theme_font_size_override("font_size", 22)
-	quit.pressed.connect(_ask_giveup)
-	v.add_child(quit)
-	_show_info(int(run["floor"]) + 1, 0)
-
-
-## 面板換成這個地點：眼前這一層有「前進」，更上面的只能看
+## 木牌換成這個地點：眼前這一層有「前進」，更上面的只能看
 func _show_info(f: int, k: int) -> void:
-	if not is_instance_valid(_info):
+	if _sign == null or not is_instance_valid(_sign._spot):
 		return
-	for c in _info.get_children():
-		_info.remove_child(c)
-		c.queue_free()
 	var run := _run()
 	var node: Dictionary = Exp.layer(run, f)[k]
-	var t := String(node["type"])
-	var tile := PanelContainer.new()
-	var sb := PixelUi.box(NODE_COLORS[t], "plain")
-	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		sb.set_content_margin(side, 14)
-	tile.add_theme_stylebox_override("panel", sb)
-	tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tile.add_child(PageDeco.node_icon(t, 84))
-	_info.add_child(tile)
-	var tv := VBoxContainer.new()
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv.alignment = BoxContainer.ALIGNMENT_CENTER
-	tv.add_theme_constant_override("separation", 4)
-	var name_l := _text(_node_title(run, f, node), 32, PixelUi.INK, false)
-	Ui.fit_clip(name_l, 20)
-	tv.add_child(name_l)
-	tv.add_child(_text(_node_desc(run, f, node), 21, SUB))
-	_info.add_child(tv)
-	if f == int(run["floor"]) + 1:
-		var go := Ui.button(tr("前進"), Vector2(188, 108), Ui.ACCENT)
-		go.add_theme_font_size_override("font_size", 34)
-		go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		Ui.fit_button(go, 18)
-		go.pressed.connect(func() -> void:
+	var now := f == int(run["floor"]) + 1
+	_sign.spot(String(node["type"]), _node_title(run, f, node), _node_desc(run, f, node), _mods_text(run.get("mods", {})),
+		"" if now else tr("第 %d 層") % f, func() -> void:
 			if _map.walking:
 				return
 			Sfx.play("slot")
 			_map.walk(k, _pick_node.bind(node)))
-		_info.add_child(go)
-	else:
-		var l := _text(tr("第 %d 層") % f, 24, SUB, false)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		_info.add_child(l)
 
 
 func _node_title(run: Dictionary, f: int, node: Dictionary) -> String:
