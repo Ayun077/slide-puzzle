@@ -184,6 +184,7 @@
  "[color=#%s]共 %d 格（%d～%d）　每色要是 3 的倍數%s[/color]": "[color=#%s]%d casillas (%d–%d) · cada color múltiplo de 3%s[/color]",
  "　✓ 可以做成關卡": " ✓ Listo para jugar",
  "[color=#%s]點選顏色後在畫布上塗，按著拖曳可以連續塗；在同色格子上按下會變成擦除[/color]": "[color=#%s]Elige un color y pinta. Arrastra para seguir; pulsa el mismo color para borrar.[/color]",
+ "選顏色，在紙上塗": "Elige un color y pinta",
  "；": "; ",
  "我的作品": "Mi obra",
  "關卡產生中…": "Creando nivel…",
