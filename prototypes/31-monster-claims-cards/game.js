@@ -477,12 +477,12 @@ const RELIC_ICONS = {
   skull: '<svg viewBox="0 0 32 32"><path d="M8 17 Q8 6 16 6 Q24 6 24 17 Q24 21 21 22 V26 H11 V22 Q8 21 8 17 Z" fill="#e6dac0" stroke="#241c15" stroke-width="2"/><circle cx="13" cy="15" r="2.2" fill="#241c15"/><circle cx="19" cy="15" r="2.2" fill="#241c15"/><path d="M14 23 v3 M18 23 v3" stroke="#241c15" stroke-width="1.6"/></svg>',
   lens: '<svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="8" fill="#dce7eb" stroke="#241c15" stroke-width="2.2"/><path d="M19 19 L27 27" stroke="#241c15" stroke-width="3.5" stroke-linecap="round"/><path d="M9 10 q3 -3 6 -1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
   slimePot: '<svg viewBox="0 0 32 32"><path d="M9 18 H23 L21 28 H11 Z" fill="#a86a42" stroke="#241c15" stroke-width="2"/><path d="M16 6 C20 10 23 13 23 16 C23 18 20 19 16 19 C12 19 9 18 9 16 C9 13 12 10 16 6 Z" fill="#5b966a" stroke="#241c15" stroke-width="2"/><circle cx="14" cy="14" r="1.4" fill="#241c15"/><circle cx="18" cy="14" r="1.4" fill="#241c15"/></svg>',
-  inkPad: '<svg viewBox="0 0 32 32"><rect x="4" y="14" width="24" height="12" rx="2" fill="#241c15"/><rect x="6" y="11" width="20" height="8" rx="1" fill="#264c73" stroke="#241c15" stroke-width="2"/><path d="M9 14 h14" stroke="#7ba4cc" stroke-width="2"/></svg>',
-  crowPerch: '<svg viewBox="0 0 32 32"><path d="M6 25 H26 M16 25 V19" stroke="#241c15" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="13" rx="6" ry="7" fill="#3b3532" stroke="#241c15" stroke-width="2"/><path d="M21 10 L27 12 L21 14 Z" fill="#d4a24c" stroke="#241c15" stroke-width="1.5"/><circle cx="18" cy="11" r="1.2" fill="#f3ecdb"/></svg>',
+  inkPad: '<svg viewBox="0 0 32 32"><path d="M13 1.5 L30.3 4 L28 18 L11 15.5 Z" fill="#fff" stroke="#241c15" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21.3" cy="8.7" r="4.3" fill="none" stroke="#1f5fae" stroke-width="1.7"/><path d="M19.3 8.7 L20.8 10.3 L23.5 7.2" fill="none" stroke="#1f5fae" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 23 V26.5 C3.5 31.8 25 31.8 25 26.5 V23 Z" fill="#c98b2e" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M2 16.5 V21 C2 26.8 26.5 26.8 26.5 21 V16.5 Z" fill="#f5d35a" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="14.25" cy="16.5" rx="12.25" ry="5" fill="#f5d35a" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.5 16.2 C5 13 10 14 11.5 12 C13.5 10 17 11 17.5 12.5 C20 13.5 24 13.5 24 16.5 C24 20 4.5 20.3 4.5 16.2 Z" fill="#1f5fae" stroke="#241c15" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 16 Q12 15.7 13.3 13.5" fill="none" stroke="#9fd0ff" stroke-width="1.5" stroke-linecap="round"/><path d="M17.5 19 H22.5 V23.5 Q21.3 25.5 20.3 23.3 V22.3 Q18.8 23.5 17.5 21.8 Z" fill="#1f5fae" stroke="#241c15" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18.2 18.5 H21.9 V20 H18.2 Z" fill="#1f5fae"/></svg>',
+  crowPerch: '<svg viewBox="0 0 32 32"><path d="M16 25 V29 M10 29.5 H22" fill="none" stroke="#241c15" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 24.5 H28" stroke="#241c15" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.3 24.5 H27.7" stroke="#c98b2e" stroke-width="2" stroke-linecap="round"/><path d="M8.5 17 L1.8 21.5 L4 22.5 L3.5 24.5 L11.5 21.5 Z" fill="#2c2838" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 17.5 C7 11.5 12 10.5 14 7.5 C15.5 2.8 23.5 2.2 24.8 7.8 C25.2 11 23.8 12.5 23.5 15 C23 20 19 22.3 14.5 22.3 C10 22.3 7 21 7 17.5 Z" fill="#2c2838" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 5.7 L31 7.5 L25 9.3 Z" fill="#f5d35a" stroke="#241c15" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M24.8 9.3 L29.3 10.5 L24.3 11.5 Z" fill="#f5d35a" stroke="#241c15" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 17.5 C9 13.5 13.5 13 17 13 C17.8 17.5 14.5 20.5 9.5 20 Z" fill="#5d5678" stroke="#241c15" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 17.8 H14.5 M12 15.5 H15.5" stroke="#241c15" stroke-width="1"/><circle cx="20.3" cy="7" r="2.1" fill="#fff"/><circle cx="20.9" cy="7" r="1" fill="#241c15"/><path d="M20.8 13.3 L17.8 11.5 V15.5 Z M20.8 13.3 L24.5 12 V16 Z" fill="#e8112d" stroke="#241c15" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13.5 22 V25.5 M18 21.5 V25.5" stroke="#241c15" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M13.5 22.5 V25.2 M18 22 V25.2" stroke="#f5d35a" stroke-width="1"/></svg>',
   abacus: '<svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" fill="#efe4cb" stroke="#241c15" stroke-width="2.2"/><path d="M4 12 H28 M4 20 H28" stroke="#241c15" stroke-width="1.5"/><circle cx="10" cy="12" r="2.6" fill="#9e2a22"/><circle cx="16" cy="12" r="2.6" fill="#9e2a22"/><circle cx="22" cy="20" r="2.6" fill="#b8893a"/><circle cx="12" cy="20" r="2.6" fill="#b8893a"/></svg>',
   piggy: '<svg viewBox="0 0 32 32"><rect x="6" y="11" width="20" height="15" rx="2" fill="#b8893a" stroke="#241c15" stroke-width="2"/><path d="M6 15 H26 M12 8 H20" stroke="#241c15" stroke-width="2.2"/><rect x="14" y="13" width="4" height="5" fill="#f3ecdb" stroke="#241c15" stroke-width="1.5"/></svg>',
-  incense: '<svg viewBox="0 0 32 32"><path d="M8 20 Q8 28 16 28 Q24 28 24 20 Z" fill="#6b5c4d" stroke="#241c15" stroke-width="2"/><path d="M12 16 Q10 11 14 7 M19 16 Q21 10 17 5" fill="none" stroke="#8a7a66" stroke-width="2" stroke-linecap="round"/></svg>',
-  knife: '<svg viewBox="0 0 32 32"><path d="M6 26 L13 19 L25 5 L27 7 L15 21 Z" fill="#3a3538" stroke="#241c15" stroke-width="2" stroke-linejoin="round"/><path d="M5 27 L11 21" stroke="#9e2a22" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  incense: '<svg viewBox="0 0 32 32"><path d="M9.5 17 L7.5 8 M16 17 V6.5 M22.5 17 L24.5 8" fill="none" stroke="#241c15" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.5 17 L7.5 8 M16 17 V6.5 M22.5 17 L24.5 8" fill="none" stroke="#c98b2e" stroke-width="1.5"/><circle cx="7.5" cy="8" r="1.9" fill="#e8112d" stroke="#241c15" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="6.8" r="1.9" fill="#e8112d" stroke="#241c15" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24.5" cy="8" r="1.9" fill="#e8112d" stroke="#241c15" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M7.3 5 C4.8 3.8 8.8 2.8 7 1 M15.8 4 C13.8 3.2 17.8 2.3 16.3 1 M24.7 5 C22.2 3.8 26.2 2.8 24.5 1" fill="none" stroke="#8d7bb8" stroke-width="1.6" stroke-linecap="round"/><path d="M9.5 26 L8 29.3 M22.5 26 L24 29.3" fill="none" stroke="#241c15" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.5 21 H2.5 V16.5 H5.5 M26.5 21 H29.5 V16.5 H26.5" fill="none" stroke="#241c15" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.5 21 H2.5 V16.5 H5.5 M26.5 21 H29.5 V16.5 H26.5" fill="none" stroke="#c98b2e" stroke-width="1.2"/><path d="M4.5 18 H27.5 Q28 28 16 28 Q4 28 4.5 18 Z" fill="#c98b2e" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.3 20 Q6.5 24.3 11 26 Q8.5 23 8.8 20 Z" fill="#f5d35a"/><path d="M8 16.5 Q16 12.5 24 16.5 Z" fill="#cfc9c0" stroke="#241c15" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 17.5 H28" stroke="#241c15" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.3 17.5 H27.7" stroke="#f5d35a" stroke-width="1.4" stroke-linecap="round"/><path d="M18.5 20 A3 3 0 1 0 19.5 24.8 A3.5 3.5 0 0 1 18.5 20 Z" fill="#fff" stroke="#241c15" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  knife: '<svg viewBox="0 0 32 32"><path d="M2 5 H14 L6 25 L27 17 V30.5 H2 Z" fill="#fff" stroke="#241c15" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 25.5 H24 M12 28 H24" stroke="#241c15" stroke-width="1.3"/><g transform="translate(18 13.5) rotate(45) scale(.84)"><path d="M0 20 L-3.2 14.5 L-2.8 11.5 L-5.2 8 L-4.4 4 L-5.8 0 L-4 -4 H4 L5.8 -.5 L4.5 3.5 L5.3 7.5 L3 11 L3.3 14.5 Z" fill="#17131f" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 18 L-2.4 14.2 L-2 11.2 L-4.2 7.8 L-3.5 4 L-4.7 0 L-3.4 -3 L-.6 -1 L.6 4 L-.6 9 Z" fill="#3d3558"/><path d="M-4.2 7.8 L-3.5 4 L.6 4 L-.6 9 L-2 11.2 Z" fill="#6b5f94"/><path d="M-4.5 0 L-3.4 -3 L-.6 -1 L-1.5 1.5 Z" fill="#fff"/><path d="M-3.3 7.2 L-1.2 5 L-1.6 9 Z" fill="#fff"/><path d="M4.5 -.4 L1.8 1.5 L3.5 3.3 Z M4.2 7.3 L1.8 7 L2.4 10.3 Z" fill="#4d4470"/><path d="M-2.7 -4 V-16 Q-2.7 -18.5 0 -18.5 Q2.7 -18.5 2.7 -16 V-4 Z" fill="#e8112d" stroke="#241c15" stroke-width="1.8"/><path d="M-2.7 -13.5 L2.7 -11.5 M-2.7 -9.8 L2.7 -7.8" stroke="#241c15" stroke-width="1.5"/><path d="M-4.3 -4.3 H4.3" stroke="#241c15" stroke-width="4.2" stroke-linecap="round"/><path d="M-4.3 -4.3 H4.3" stroke="#f5d35a" stroke-width="1.7" stroke-linecap="round"/></g></svg>',
   ledger: '<svg viewBox="0 0 32 32"><path d="M4 7 Q10 5 16 8 V26 Q10 23 4 25 Z" fill="#efe4cb" stroke="#241c15" stroke-width="2"/><path d="M28 7 Q22 5 16 8 V26 Q22 23 28 25 Z" fill="#e2d4b7" stroke="#241c15" stroke-width="2"/><circle cx="11" cy="15" r="3" fill="none" stroke="#9e2a22" stroke-width="1.8"/><circle cx="21" cy="15" r="3" fill="none" stroke="#9e2a22" stroke-width="1.8"/><path d="M14 15 h4 M7 21 h6 M19 21 h6" stroke="#241c15" stroke-width="1.5"/></svg>',
   goldStamp: '<svg viewBox="0 0 32 32"><path d="M12 5 Q12 2 16 2 Q20 2 20 5 L18 14 H14 Z" fill="#d4a24c" stroke="#241c15" stroke-width="1.8"/><rect x="5" y="15" width="22" height="6" rx="1" fill="#f5d35a" stroke="#241c15" stroke-width="2"/><rect x="7" y="21" width="18" height="4" fill="#9e2a22" stroke="#241c15" stroke-width="1.6"/></svg>',
   memeBoard: '<svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" fill="#c9a66b" stroke="#241c15" stroke-width="2"/><rect x="7" y="8" width="9" height="10" fill="#fbf5e8" stroke="#241c15" stroke-width="1.4"/><rect x="17" y="10" width="8" height="9" fill="#ffe27a" stroke="#241c15" stroke-width="1.4"/><circle cx="11" cy="8" r="1.5" fill="#9e2a22"/><circle cx="21" cy="10" r="1.5" fill="#9e2a22"/></svg>',
@@ -499,7 +499,7 @@ const RELICS = L([
   { id: 'abacus', name: '哥布林算盤', desc: '每週前兩次花大錢，都會便宜一點。' },
   { id: 'piggy', name: '寶箱怪存錢筒', desc: '保戶每增加兩次，就多一點現金。' },
   { id: 'incense', name: '安眠薰香爐', desc: '勇者要再多 2 點，才會來突襲。' },
-  { id: 'knife', name: '黑曜石裁紙刀', desc: '領到時，馬上拿一點現金。' },
+  { id: 'knife', name: '黑曜石裁紙刀', desc: '每週五開門，多一點現金。領到時也先給一點。' },
   { id: 'ledger', name: '會計骷髏的帳本', desc: '每週五的修城費便宜一點。' },
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每蓋一次藍章，勇者就退後一點。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '每辦完三件「魔界大小事」，就多一位保戶。' },
@@ -1382,13 +1382,13 @@ function hideTapTip() {
   const el = $('tapTip');
   if (el) el.classList.add('hidden');
 }
-function showTapTip(title, body) {
+function showTapTip(title, body, ms = 3800) {
   const el = $('tapTip');
   if (!el) return;
   if (tapTipTimer) clearTimeout(tapTipTimer);
   el.innerHTML = `${title ? `<b>${title}</b>` : ''}${body}`;
   el.classList.remove('hidden');
-  tapTipTimer = setTimeout(hideTapTip, 3800);
+  tapTipTimer = setTimeout(hideTapTip, ms);
 }
 document.addEventListener('click', e => {
   const target = e.target.closest('.relic-chip, .proj-pin, .client, .meter, .goals-mini span');
@@ -1400,6 +1400,7 @@ document.addEventListener('click', e => {
     showTapTip(METER_NAME[k] || '', rule);
     return;
   }
+  if (target.dataset.relic) return;  // 小物的說明和台詞由 relicBar 自己顯示，這裡再顯示會把台詞蓋掉
   if (target.classList.contains('client')) { hideTapTip(); return; }  // 點名冊開的是 palBox
   const tip = target.getAttribute('title');
   if (!tip) return;
@@ -1993,7 +1994,7 @@ function renderRelics(popId = null) {
     if (id === 'skull') badge = `<span class="rc-cnt">${state.skullLeft}/2</span>`;
     else if (id === 'abacus') badge = `<span class="rc-cnt">${state.abacusLeft}/2</span>`;
     else if (id === 'piggy') badge = `<span class="rc-cnt">${state.piggyCount}/2</span>`;
-    return `<span class="relic-chip${id === popId ? ' pop' : ''}${RELIC_SCHOOL[id] ? ` sch-${RELIC_SCHOOL[id]}` : ''}" title="${r.name}：${r.desc}">${RELIC_ICONS[id] || ''}<span>${r.name}</span>${badge}</span>`;
+    return `<span class="relic-chip${id === popId ? ' pop' : ''}${RELIC_SCHOOL[id] ? ` sch-${RELIC_SCHOOL[id]}` : ''}" data-relic="${id}" title="${r.name}：${r.desc}">${RELIC_ICONS[id] || ''}<span>${r.name}</span>${badge}</span>`;
   }).join('') + schoolSumHtml();
   if (desk3d()) desk3d().syncRelics(state.relics);
   updateTraySummary();
@@ -2067,7 +2068,6 @@ function startWeek() {
     : (state.week === WEEKS
       ? `<p class="warn"><b>${T('決戰週！')}</b>${T('勇者每晚 +1，{0}攻城。', DAY_NAMES[finalDay()])}</p>`
       : '');
-  const bonus = 2 + mod('directiveBonus') + (hasRelic('knife') ? 2 : 0);
   const fc = forecastClauses();
   const fcHtml = (state.week > 1 && fc.length) ? `<p><b>${T('本週理賠風向：')}</b>${fc.join('、')}</p>` : '';
   $('weekBody').innerHTML = `<p class="np-lead">${n.body}</p>${dirOnly(phaseHtml)}
@@ -2377,6 +2377,11 @@ function startDay(isColdOpen = false) {
 
   if (isFinalDay()) q.push({ kind: 'finale', n: 1 }, { kind: 'finale', n: 2 }, { kind: 'finale', n: 3 });
   state.queue = q;
+  // 裁紙刀：週五一開門就給，第一週趕得上繳修城費，第二週趕得上決戰（決戰提早到週四就週四給）
+  if (hasRelic('knife') && (isFinalDay() || state.day === 4)) {
+    changeMeters({ g: 1 });
+    showToast(RELICS.find(x => x.id === 'knife').name, T('拆開一封信，裡面有現金'));
+  }
   const shutterTitle = state.daily
     ? T('◆ 今日特勤・{0}【{1}】', DAY_NAMES[state.day], state.dailyMod.name)
     : (state.endless
@@ -2393,15 +2398,14 @@ function judgeDirective() {
   const ok = state.directive.check(state);
   state.lastDirectiveOk = ok;
   if (ok) state.directivesDone += 1;
-  const bonus = 2 + mod('directiveBonus') + (hasRelic('knife') ? 2 : 0);
-  const penalty = hasRelic('knife') ? 0 : (2 + mod('directiveBonus') / 2);
+  const bonus = 2 + mod('directiveBonus'), penalty = 2 + mod('directiveBonus') / 2;
   if (ok) {
     changeMeters({ g: bonus });
   }
-  else if (penalty) changeMeters({ g: -penalty });
+  else changeMeters({ g: -penalty });
   let html = ok
     ? `<p class="good">${T('上週指令達成：現金 +{0}', bonus)}</p>`
-    : (penalty ? `<p class="bad">${T('上週指令沒達成：現金 −{0}', penalty)}</p>` : `<p>${T('上週指令未達成（裁紙刀免扣現金）')}</p>`);
+    : `<p class="bad">${T('上週指令沒達成：現金 −{0}', penalty)}</p>`;
   if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
     changeMeters({ g: 1 });
     html += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
@@ -4403,7 +4407,10 @@ const RELIC_QUIPS = L({
   goldStamp: '純金大印章沉甸甸的，蓋起來一定特別響亮！',
   memeBoard: '八卦佈告欄上貼著：「傳說骷髏將軍其實很怕癢」。',
   vipBell: '叮咚！清脆的黃金鈴聲讓窗口外排隊的魔物精神一振。',
-  slimeCrown: '史萊姆王冠Ｑ彈有光澤，戴上去感覺能多收兩成保費。'
+  slimeCrown: '史萊姆王冠Ｑ彈有光澤，戴上去感覺能多收兩成保費。',
+  incense: '湊近聞了一口，馬上打了個大呵欠。',
+  ledger: '翻了兩頁，數字整齊得有點可疑。',
+  slimePot: '澆了一點水，史萊姆舒服得咕嚕一聲。'
 });
 
 $('bellBtn').addEventListener('click', () => {
@@ -4445,14 +4452,13 @@ if ($('relicBar')) {
     chip.classList.remove('toy-bounce');
     void chip.offsetWidth;
     chip.classList.add('toy-bounce');
-    const idx = [...$('relicBar').querySelectorAll('.relic-chip')].indexOf(chip);
-    const id = state && state.relics ? state.relics[idx] : null;
+    const id = chip.dataset.relic;
     if (id) {
       if (id === 'piggy' || id === 'goldStamp') SFX.coin(1);
       else if (id === 'vipBell') SFX.bell();
       else SFX.tick();
       const r = RELICS.find(x => x.id === id);
-      if (r) showTapTip(r.name, RELIC_QUIPS[id] ? `${r.desc}｜${RELIC_QUIPS[id]}` : r.desc);
+      if (r) showTapTip(r.name, `${r.desc}<small>${RELIC_QUIPS[id]}</small>`, 6000);
     }
   });
 }
