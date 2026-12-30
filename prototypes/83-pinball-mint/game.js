@@ -2881,28 +2881,28 @@
 
   // 局內過波挑的東西，畫面上叫「小物」（縁起物／Relic），這局結束就沒了；「御守」只用在隨身帶進場的 MAIN_CHARMS、VS_CHARMS（2026-12-17 使用者嫌重名）
   const RELICS = [
-    { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    desc: '一顆珠每撞 5 下，+$25', descJa: '1玉が5回衝突するたび、即座に +$25 現金獲得。', descEn: '+$25 cash every 5 hits on a single ball.' },
-    { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   desc: '正中央倍率 +2', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
-    { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     desc: '達摩甕、銅鑼少撞 1 下就發動', descJa: '達磨の甕と開運ドラの必要衝突回数が各-1回。', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
-    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給帳單的 15%（無盡最多 $1,500）', descJa: '波クリアで、請求額の15%をもらう（無尽は最大 $1,500）', descEn: 'Wave clear: gain 15% of the bill (Endless: max $1,500)' },
-    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   desc: '風車分出來的珠子，各多值 $3', descJa: '六枚風車で分裂時、両方の玉価値が各 +$3。', descEn: 'Pinwheel splits add +$3 value to both balls.' },
-    { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   desc: '兩邊的袋子至少 x4，不會被封', descJa: '左右端の袋の基礎倍率が最低 x4、封鎖を無効化。', descEn: 'Edge pockets are at least x4 & immune to locks.' },
-    { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   desc: '撞到細銅釘多 $5', descJa: '盤面の全小銅釘が衝突ごとに追加 +$5 現金。', descEn: 'All fine brass pins grant +$5 cash per hit.' },
-    { id: 'tulip_spring',  name: '常開鬱金香', nameJa: '常開チューリップ', nameEn: 'Ever-Open Tulip', desc: '每波開局，中央花瓣先開 2 層', descJa: '各波の開始時に大当り花弁が2枚自動で開く。', descEn: 'Starts every wave with 2 tulip petals open.' },
-    { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    desc: '每顆珠第一次撞零件，價值 x1.8', descJa: '各玉が大パーツに初衝突時、玉価値が即 x1.8。', descEn: 'First major part hit per ball boosts value x1.8.' },
-    { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     desc: '磁石改成 +$28，珠子多值 $12', descJa: '招財磁石の衝突が +$28 現金＆玉価値 +$12 に変化。', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
-    { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   desc: '進袋有三成機會 x1.5', descJa: '玉の入賞時に30%の確率で「丁半大吉 x1.5」発動。', descEn: '30% chance on pocket drop for x1.5 payout.' },
-    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', unlockWave: 10, desc: '每波多拔 1 次；一局可多拔 1 根細釘（用 2 次）', descJa: '小銅釘も1回のプレイで1本多く抜ける（2回消費）。各波の釘抜き +1。', descEn: '+1 pull per wave. Can also remove 1 extra fine pin per run (2 pulls).' },
-    { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  desc: '補給四選一，每波第一次重抽免費', descJa: '波クリア補給が4択になり、各波初回引き直し無料。', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' },
+    { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    desc: '一顆珠每撞 5 下，+$25', descJa: '1玉が5回当たるたびに +$25', descEn: '+$25 cash every 5 hits on a single ball.' },
+    { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   desc: '正中央倍率 +2', descJa: '中央の倍率 +2', descEn: 'Center jackpot slot gains +2 multiplier.' },
+    { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     desc: '達摩甕、銅鑼少撞 1 下就發動', descJa: '達磨の甕と開運ドラ、必要回数 -1', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
+    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給帳單的 15%（無盡最多 $1,500）', descJa: '波クリアで請求額の15%がもらえる（無尽は最大 $1,500）', descEn: 'Wave clear: gain 15% of the bill (Endless: max $1,500)' },
+    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   desc: '風車分出來的珠子，各多值 $3', descJa: '風車で分かれた玉、価値 +$3', descEn: 'Pinwheel splits add +$3 value to both balls.' },
+    { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   desc: '兩邊的袋子至少 x4，不會被封', descJa: '両端の袋は最低 x4、封鎖無効', descEn: 'Edge pockets are at least x4 & immune to locks.' },
+    { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   desc: '撞到細銅釘多 $5', descJa: '小銅釘に当たると +$5', descEn: 'All fine brass pins grant +$5 cash per hit.' },
+    { id: 'tulip_spring',  name: '常開鬱金香', nameJa: '常開チューリップ', nameEn: 'Ever-Open Tulip', desc: '每波開局，中央花瓣先開 2 層', descJa: '各波、中央の花弁が2枚開いた状態で開始', descEn: 'Starts every wave with 2 tulip petals open.' },
+    { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    desc: '每顆珠第一次撞零件，價值 x1.8', descJa: '各玉、大パーツに初めて当たると価値 x1.8', descEn: 'First major part hit per ball boosts value x1.8.' },
+    { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     desc: '磁石改成 +$28，珠子多值 $12', descJa: '招財磁石に当たると +$28、玉の価値 +$12', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
+    { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   desc: '進袋有三成機會 x1.5', descJa: '袋に入ると30%の確率で x1.5', descEn: '30% chance on pocket drop for x1.5 payout.' },
+    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', unlockWave: 10, desc: '每波多拔 1 次；一局可多拔 1 根細釘（用 2 次）', descJa: '各波の釘抜き +1回。小銅釘も1プレイ1本多く抜ける（2回分）', descEn: '+1 pull per wave. Can also remove 1 extra fine pin per run (2 pulls).' },
+    { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  desc: '補給四選一，每波第一次重抽免費', descJa: '補給が4択に。各波1回、引き直し無料', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' },
     // 2026-12-13 追加 8 種（使用者回報 13 種太快收集完）。效果都掛在既有的撞擊／落袋／過波鉤子上
-    { id: 'tanuki_drum',   name: '狸囃子腹鼓', nameJa: '狸囃子の腹鼓',   nameEn: 'Tanuki Drum',    desc: '每波多 1 顆珠', descJa: '各波の配給玉 +1個（取得時にも即+1）。', descEn: '+1 ball per wave (and +1 right away).' },
-    { id: 'oni_gawara',    name: '鬼瓦面',     nameJa: '鬼瓦',           nameEn: 'Oni Roof Tile',  desc: '進正中央，多 $100', descJa: '中央の袋に入ると +$100 現金。', descEn: '+$100 cash when a ball lands in the center.' },
-    { id: 'ebisu_hook',    name: '惠比壽釣針', nameJa: '恵比寿の釣針',   nameEn: 'Ebisu Hook',     desc: '掉進左右第二袋，多 $60', descJa: '左右内側の袋（2・4番）への入賞で追加 +$60 現金。', descEn: '+$60 cash when a ball lands in the 2nd or 4th pocket.' },
-    { id: 'kiwami_seal',   name: '極印鎚',     nameJa: '極印の鎚',       nameEn: 'Hallmark Hammer',desc: '撞到 ★2 多 $12，★3 多 $26', descJa: '★2パーツ衝突で +$12、★3で +$26 現金。', descEn: '+$12 cash on ★2 part hits, +$26 on ★3.' },
-    { id: 'koi_nobori',    name: '鯉幟吹流',   nameJa: '鯉のぼり',       nameEn: 'Koi Streamer',   desc: '一顆珠撞滿 12 下，價值 x1.3', descJa: '1玉が12連鎖に達すると玉価値 ×1.30（玉ごと1回）。', descEn: 'At 12 combos a ball gains ×1.30 value (once per ball).' },
-    { id: 'kadomatsu',     name: '門松注連',   nameJa: '門松注連',       nameEn: 'New Year Pine',  desc: '每波第 1 顆珠，掉進最差的袋子可以重打', descJa: '各波の1玉目に返魂印を付与（最低倍率・封鎖袋で無料再発射）。', descEn: 'Wave\'s 1st ball carries a Rebirth mark (free relaunch from worst pockets).' },
-    { id: 'hikeshi_matoi', name: '火消纏',     nameJa: '火消の纏',       nameEn: 'Fire Standard',  desc: '每波最後一顆珠，價值 x1.6', descJa: 'その波の最後の1玉の価値 ×1.6。', descEn: 'The last ball of each wave gets ×1.6 value.' },
-    { id: 'tengu_uchiwa',  name: '天狗羽扇',   nameJa: '天狗の羽団扇',   nameEn: 'Tengu Fan',      desc: '每波 1 次，沒進中央的珠子吹回上面', descJa: '各波1回、中央を外した玉を上へあおぎ返す。', descEn: 'Once per wave, a ball that misses the center is fanned back up.' }
+    { id: 'tanuki_drum',   name: '狸囃子腹鼓', nameJa: '狸囃子の腹鼓',   nameEn: 'Tanuki Drum',    desc: '每波多 1 顆珠', descJa: '各波の玉 +1個', descEn: '+1 ball per wave (and +1 right away).' },
+    { id: 'oni_gawara',    name: '鬼瓦面',     nameJa: '鬼瓦',           nameEn: 'Oni Roof Tile',  desc: '進正中央，多 $100', descJa: '中央に入ると +$100', descEn: '+$100 cash when a ball lands in the center.' },
+    { id: 'ebisu_hook',    name: '惠比壽釣針', nameJa: '恵比寿の釣針',   nameEn: 'Ebisu Hook',     desc: '掉進左右第二袋，多 $60', descJa: '左右2番目の袋に入ると +$60', descEn: '+$60 cash when a ball lands in the 2nd or 4th pocket.' },
+    { id: 'kiwami_seal',   name: '極印鎚',     nameJa: '極印の鎚',       nameEn: 'Hallmark Hammer',desc: '撞到 ★2 多 $12，★3 多 $26', descJa: '★2に当たると +$12、★3なら +$26', descEn: '+$12 cash on ★2 part hits, +$26 on ★3.' },
+    { id: 'koi_nobori',    name: '鯉幟吹流',   nameJa: '鯉のぼり',       nameEn: 'Koi Streamer',   desc: '一顆珠撞滿 12 下，價值 x1.3', descJa: '1玉が12回当たると価値 x1.3', descEn: 'At 12 combos a ball gains ×1.30 value (once per ball).' },
+    { id: 'kadomatsu',     name: '門松注連',   nameJa: '門松注連',       nameEn: 'New Year Pine',  desc: '每波第 1 顆珠，掉進最差的袋子可以重打', descJa: '各波の1玉目は、最低の袋に入っても打ち直せる', descEn: 'Wave\'s 1st ball carries a Rebirth mark (free relaunch from worst pockets).' },
+    { id: 'hikeshi_matoi', name: '火消纏',     nameJa: '火消の纏',       nameEn: 'Fire Standard',  desc: '每波最後一顆珠，價值 x1.6', descJa: '各波、最後の玉は価値 x1.6', descEn: 'The last ball of each wave gets ×1.6 value.' },
+    { id: 'tengu_uchiwa',  name: '天狗羽扇',   nameJa: '天狗の羽団扇',   nameEn: 'Tengu Fan',      desc: '每波 1 次，沒進中央的珠子吹回上面', descJa: '各波1回、外れた玉をあおぎ返す', descEn: 'Once per wave, a ball that misses the center is fanned back up.' }
   ];
 
   const REGION_MARBLE_RECO = [
@@ -14762,26 +14762,26 @@
   }
 
   const RELIC_UP_DESC = { // 跟 Lv.1 的 desc 用同樣的詞；已經有這個小物了，條件不重講，只講變多少
-    maneki:        [null, ['每撞 5 下，+$50', '5回当たるごとに +$50', '+$50 per 5 hits by one ball'], ['每撞 5 下，+$85', '5回当たるごとに +$85', '+$85 per 5 hits by one ball']],
+    maneki:        [null, ['每撞 5 下，+$50', '5回当たるたびに +$50', '+$50 per 5 hits by one ball'], ['每撞 5 下，+$85', '5回当たるたびに +$85', '+$85 per 5 hits by one ball']],
     fuku_mallet:   [null, ['正中央倍率 +4', '中央の倍率 +4', 'Center slot +4x'], ['正中央倍率 +7', '中央の倍率 +7', 'Center slot +7x']],
-    daruma_eye:    [null, ['達摩甕、銅鑼少撞 2 下就發動', '達磨の甕とドラが2回早く発動', 'Daruma & Gong need 2 fewer hits'], ['達摩甕、銅鑼給 1.5 倍', '達磨の甕とドラの効果が1.5倍', 'Daruma & Gong pay x1.5']],
+    daruma_eye:    [null, ['達摩甕、銅鑼少撞 2 下就發動', '達磨の甕と開運ドラ、必要回数 -2', 'Daruma & Gong need 2 fewer hits'], ['達摩甕、銅鑼給 1.5 倍', '達磨の甕と開運ドラの効果 1.5倍', 'Daruma & Gong pay x1.5']],
     koban_pouch:   [null, ['過波多給帳單 25%（無盡最多 $2,500）', '波クリアで請求額の25%（無尽は最大 $2,500）', '+25% of the bill per clear (Endless: max $2,500)'], ['過波多給帳單 35%（無盡最多 $3,500）', '波クリアで請求額の35%（無尽は最大 $3,500）', '+35% of the bill per clear (Endless: max $3,500)']],
-    kazaguruma:    [null, ['分出來的珠子多值 $6', '風車で分かれた玉の価値 +$6', 'Split balls worth +$6'], ['分出來的珠子多值 $11', '風車で分かれた玉の価値 +$11', 'Split balls worth +$11']],
+    kazaguruma:    [null, ['分出來的珠子多值 $6', '風車で分かれた玉、価値 +$6', 'Split balls worth +$6'], ['分出來的珠子多值 $11', '風車で分かれた玉、価値 +$11', 'Split balls worth +$11']],
     kitsune_mask:  [null, ['兩邊的袋子至少 x6', '両端の袋は最低 x6', 'Edge pockets min x6'], ['兩邊的袋子至少 x9', '両端の袋は最低 x9', 'Edge pockets min x9']],
     brass_polish:  [null, ['撞到細銅釘多 $11', '小銅釘に当たると +$11', 'Fine pins +$11 per hit'], ['撞到細銅釘多 $18', '小銅釘に当たると +$18', 'Fine pins +$18 per hit']],
-    tulip_spring:  [null, ['每波花瓣先開 3 層', '各波、花弁が3枚開いて始まる', 'Waves start with 3 petals open'], ['每波花瓣先開 4 層', '各波、花弁が4枚開いて始まる', 'Waves start with 4 petals open']],
-    heavy_anvil:   [null, ['第一次撞零件，價值 x2.3', '最初の大パーツで価値 x2.3', 'First part hit: ball value x2.3'], ['第一次撞零件，價值 x3', '最初の大パーツで価値 x3', 'First part hit: ball value x3']],
-    red_thread:    [null, ['磁石 +$55，珠子多值 $24', '招財磁石が +$55、玉の価値 +$24', 'Magnet +$55, ball value +$24'], ['磁石 +$90，珠子多值 $40', '招財磁石が +$90、玉の価値 +$40', 'Magnet +$90, ball value +$40']],
-    lucky_dice:    [null, ['四成五機會 x1.7', '袋に入ると45%で x1.7', '45% chance of x1.7 in a pocket'], ['六成機會 x2', '袋に入ると60%で x2', '60% chance of x2 in a pocket']],
+    tulip_spring:  [null, ['每波花瓣先開 3 層', '各波、花弁が3枚開いた状態で開始', 'Waves start with 3 petals open'], ['每波花瓣先開 4 層', '各波、花弁が4枚開いた状態で開始', 'Waves start with 4 petals open']],
+    heavy_anvil:   [null, ['第一次撞零件，價值 x2.3', '大パーツに初めて当たると価値 x2.3', 'First part hit: ball value x2.3'], ['第一次撞零件，價值 x3', '大パーツに初めて当たると価値 x3', 'First part hit: ball value x3']],
+    red_thread:    [null, ['磁石 +$55，珠子多值 $24', '招財磁石に当たると +$55、玉の価値 +$24', 'Magnet +$55, ball value +$24'], ['磁石 +$90，珠子多值 $40', '招財磁石に当たると +$90、玉の価値 +$40', 'Magnet +$90, ball value +$40']],
+    lucky_dice:    [null, ['四成五機會 x1.7', '45%の確率で x1.7', '45% chance of x1.7 in a pocket'], ['六成機會 x2', '60%の確率で x2', '60% chance of x2 in a pocket']],
     kugi_nuki:     [null, ['每波多拔 2 次', '各波の釘抜き +2回', '+2 pulls per wave'], ['每波多拔 3 次', '各波の釘抜き +3回', '+3 pulls per wave']],
     golden_ticket: [null, ['每波免費重抽 2 次，過波多 $120', '引き直し2回無料、波クリアで +$120', '2 free rerolls a wave, +$120 per clear'], ['重抽都免費，過波多 $250', '引き直し全部無料、波クリアで +$250', 'All rerolls free, +$250 per clear']],
     tanuki_drum:   [null, ['每波多 2 顆珠', '各波の玉 +2個', '+2 balls per wave'], ['每波多 3 顆珠', '各波の玉 +3個', '+3 balls per wave']],
     oni_gawara:    [null, ['進正中央，多 $180', '中央に入ると +$180', 'Center pocket +$180'], ['進正中央，多 $300', '中央に入ると +$300', 'Center pocket +$300']],
-    ebisu_hook:    [null, ['左右第二袋，多 $110', '左右2番目の袋で +$110', '2nd/4th pockets +$110'], ['左右第二袋，多 $180', '左右2番目の袋で +$180', '2nd/4th pockets +$180']],
+    ebisu_hook:    [null, ['左右第二袋，多 $110', '左右2番目の袋に入ると +$110', '2nd/4th pockets +$110'], ['左右第二袋，多 $180', '左右2番目の袋に入ると +$180', '2nd/4th pockets +$180']],
     kiwami_seal:   [null, ['★2 多 $22，★3 多 $46', '★2は +$22、★3は +$46', '★2 hits +$22, ★3 +$46'], ['★2 多 $36，★3 多 $75', '★2は +$36、★3は +$75', '★2 hits +$36, ★3 +$75']],
     koi_nobori:    [null, ['撞滿 10 下，價值 x1.4', '10回当たると価値 x1.4', '10 hits: ball value x1.4'], ['撞滿 8 下，價值 x1.55', '8回当たると価値 x1.55', '8 hits: ball value x1.55']],
-    kadomatsu:     [null, ['前 2 顆珠，掉進最差的袋子可以重打', '最初の2玉は、最低の袋なら打ち直し', 'First 2 balls retry from worst pocket'], ['前 3 顆珠，掉進最差的袋子可以重打', '最初の3玉は、最低の袋なら打ち直し', 'First 3 balls retry from worst pocket']],
-    hikeshi_matoi: [null, ['最後一顆珠，價值 x2', '最後の玉、価値 x2', 'Last ball x2 value'], ['最後一顆珠，價值 x2.6', '最後の玉、価値 x2.6', 'Last ball x2.6 value']],
+    kadomatsu:     [null, ['前 2 顆珠，掉進最差的袋子可以重打', '最初の2玉は、最低の袋に入っても打ち直せる', 'First 2 balls retry from worst pocket'], ['前 3 顆珠，掉進最差的袋子可以重打', '最初の3玉は、最低の袋に入っても打ち直せる', 'First 3 balls retry from worst pocket']],
+    hikeshi_matoi: [null, ['最後一顆珠，價值 x2', '最後の玉は価値 x2', 'Last ball x2 value'], ['最後一顆珠，價值 x2.6', '最後の玉は価値 x2.6', 'Last ball x2.6 value']],
     tengu_uchiwa:  [null, ['每波吹回 2 次', '各波2回あおぎ返す', 'Fans back 2 misses per wave'], ['每波吹回 3 次', '各波3回あおぎ返す', 'Fans back 3 misses per wave']]
   };
 
