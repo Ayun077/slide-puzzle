@@ -31,6 +31,7 @@ const ForestPages = preload("res://scripts/ui/forest_pages.gd")
 const AdventurePages = preload("res://scripts/ui/adventure_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
 const HomeStyle = preload("res://scripts/ui/home_style.gd")
+const SettingsScene = preload("res://scripts/ui/settings_scene.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 const Carpenter = preload("res://scripts/core/carpenter.gd")
 const CloudSave = preload("res://scripts/core/cloud_save.gd")
@@ -1016,8 +1017,19 @@ var _settings_page := ""  # 目前在設定的哪一頁（切換開關後回同�
 var _account_slot: VBoxContainer  # 設定頁放 Google 帳號區塊的位置
 
 
+## 設定、更多設定的一張卡：像素風掛在木牆上（settings_scene.gd），舊畫面是紙卡
+func _set_card(box: VBoxContainer, content: Control) -> void:
+	if PixelUi.on():
+		SettingsScene.hang(content, box)
+	else:
+		box.add_child(load("res://scripts/ui/page_deco.gd").paper(content))
+
+
 func show_settings() -> void:
 	_settings_page = ""
+	if PixelUi.on():
+		_settings_wall()
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 20)
 	_header(tr("設定"), show_main)
@@ -1066,24 +1078,50 @@ func show_settings() -> void:
 		box.add_child(tb)
 
 
+## 像素風的設定頁（2026-12-31）：木板上只有開關，語言、寫信、說明、更多、致謝是桌上的東西
+func _settings_wall() -> void:
+	var sc: RefCounted = SettingsScene.new(self)
+	var box: VBoxContainer = sc.wall(tr("設定"), show_main, true)
+	_set_card(box, load("res://scripts/ui/settings_panel.gd").new())
+	if Release.ACCOUNT:
+		_account_slot = VBoxContainer.new()
+		_account_slot.add_child(_account_box())
+		_set_card(box, _account_slot)
+	_set_card(box, forest.redeem_row())
+	if _trial_on():
+		var tb := Ui.button("試做關卡（開發用）", Vector2(0, 64), Ui.PANEL)
+		tb.pressed.connect(show_trial)
+		box.add_child(tb)
+	SettingsScene.rest(box)
+	var Mail = load("res://scripts/ui/feedback_page.gd")
+	var things: Array = [["lang", String(I18n.NAMES.get(I18n.current, "English")), _pick_lang, false]]
+	if not Release.PORTAL:
+		things.append(["mail", tr("寫信"), Mail.open.bind(self), not Mail.Feedback.unread().is_empty()])
+	things.append_array([["help", tr("遊戲說明"), show_help, false], ["more", tr("更多設定"), show_settings_more, false], ["thanks", Ui.short("致謝與授權"), show_credits, false]])
+	sc.desk(things)
+
+
 ## 更多設定（2026-12-08 開發者：時間提醒與方塊音色放進二級頁）：方塊音色、季節與天氣、時間提醒
 func show_settings_more() -> void:
 	_settings_page = "more"
-	_clear()
-	_content.add_theme_constant_override("separation", 20)
-	_header(tr("更多設定"), show_settings)
-	var box := VBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 20)
-	_content.add_child(box)
+	var box: VBoxContainer
+	if PixelUi.on():
+		box = SettingsScene.new(self).wall(tr("更多設定"), show_settings, false)
+	else:
+		_clear()
+		_content.add_theme_constant_override("separation", 20)
+		_header(tr("更多設定"), show_settings)
+		box = VBoxContainer.new()
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.add_theme_constant_override("separation", 20)
+		_content.add_child(box)
 	var st: Dictionary = SaveData.store.data["settings"]
 	var sounds: VBoxContainer = load("res://scripts/ui/settings_panel.gd").new()
 	sounds.mode = "sounds"
-	var Deco = load("res://scripts/ui/page_deco.gd")
-	box.add_child(Deco.paper(sounds))
+	_set_card(box, sounds)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 16)
-	box.add_child(Deco.paper(rows))
+	_set_card(box, rows)
 	# 季節與天氣自動變化（原本樣子的小屋才看得到）
 	var srow := HBoxContainer.new()
 	var sl := Ui.label(tr("季節與天氣"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
@@ -1107,6 +1145,8 @@ func show_settings_more() -> void:
 		prow.add_child(pb)
 	rows.add_child(prow)
 	_add_privacy_rows(box)
+	if PixelUi.on():
+		SettingsScene.rest(box)
 
 
 # ---------- 隱私與線上（2026-12-09 上架前：Google Play 要求能關掉資料收集、能在遊戲內刪除線上資料、要有隱私權政策） ----------
@@ -1126,7 +1166,7 @@ func _add_privacy_rows(box: VBoxContainer) -> void:
 	var card := VBoxContainer.new()
 	card.add_theme_constant_override("separation", 10)
 	card.add_child(orow)
-	box.add_child(load("res://scripts/ui/page_deco.gd").paper(card))
+	_set_card(box, card)
 	var od := Ui.label(tr("會上傳通關時間、暱稱與遊玩統計"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	od.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(od)
@@ -1219,6 +1259,9 @@ func show_trial() -> void:
 # ---------- 致謝與授權（2026-11-25：OFL 字型與 Godot 的授權聲明） ----------
 
 func show_credits() -> void:
+	if PixelUi.on():
+		_credits_book()
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 20)
 	_header(tr("致謝與授權"), show_settings)
@@ -1244,12 +1287,41 @@ func show_credits() -> void:
 		box.add_child(card)
 
 
+## 筆記本上的致謝：授權名稱本身就是按鍵，不用每項再寫一次「查看授權全文」
+func _credits_book() -> void:
+	var box: VBoxContainer = SettingsScene.new(self).book(Ui.short("致謝與授權"), show_settings, "credits")
+	box.add_theme_constant_override("separation", 6)
+	for i in Credits.ENTRIES.size():
+		var e: Dictionary = Credits.ENTRIES[i]
+		if i > 0:
+			var line := ColorRect.new()
+			line.color = Color("#e0d0b0")
+			line.custom_minimum_size = Vector2(0, 4)
+			box.add_child(line)
+		box.add_child(_wrap_label(tr(String(e["title"])), 20, Ui.DIM))
+		var nm := _wrap_label(String(e["name"]), 28, Ui.TEXT)
+		box.add_child(nm)
+		box.add_child(_wrap_label(tr(String(e["credit"])), 20, Ui.TEXT))
+		if String(e["license_file"]) == "":
+			continue
+		var b := Ui.button(String(e["license"]) + " ›", Vector2(0, 72), Ui.PANEL)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.add_theme_font_size_override("font_size", 22)
+		b.pressed.connect(show_license.bind(i))
+		box.add_child(b)
+
+
 func show_license(i: int) -> void:
 	var e: Dictionary = Credits.ENTRIES[i]
-	_clear()
-	_content.add_theme_constant_override("separation", 20)
-	_header(String(e["name"]), show_credits)
-	var box := _scroll_box()
+	var box: VBoxContainer
+	if PixelUi.on():
+		box = SettingsScene.new(self).book(String(e["name"]), show_credits, "license")
+	else:
+		_clear()
+		_content.add_theme_constant_override("separation", 20)
+		_header(String(e["name"]), show_credits)
+		box = _scroll_box()
 	box.add_theme_constant_override("separation", 14)
 	var text := Credits.license_text(String(e["license_file"]))
 	if text == "":
@@ -2351,6 +2423,18 @@ func _help_icon(kind: String) -> Control:
 
 ## C. 設定 →「遊戲說明」：所有主題列成一排按鈕，點了看說明
 func show_help() -> void:
+	if PixelUi.on():
+		var sc: RefCounted = SettingsScene.new(self)
+		var page: VBoxContainer = sc.book(tr("遊戲說明"), show_settings, "help")
+		var tall: float = sc.topic_h(ceili(Onboarding.HELP_ORDER.size() / 3.0))
+		var list := GridContainer.new()
+		list.columns = 3
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page.add_child(list)
+		for key in Onboarding.HELP_ORDER:
+			var sp: Array = Onboarding.HELP[key]
+			list.add_child(SettingsScene.topic(String(sp[0]), tr(String(sp[1])), _show_help_card.bind(String(key), _close_dialog, true), tall))
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
 	_header(tr("遊戲說明"), show_settings)
