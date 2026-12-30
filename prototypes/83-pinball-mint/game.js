@@ -3289,7 +3289,9 @@
   }
   // 這一局主線要帶的：儲值的主線御守＋挑好的地區御守
   const mainCharmsWorn = () => Object.keys(MAIN_CHARMS).filter(id => mainCharmsOwned().includes(id)).concat(regionCharmsOn());
-  const tulipWithPin = n => { const v = mainCharmVal('rg_pin'); return v ? Math.min(3 + upg('tulipBoost'), n + v) : n; };
+  // 花瓣多開 n 層：到上限就停，已經開得比上限多的照舊（常開鬱金香 3 級開 4 層，撞達摩甕曾經變回 3 層）
+  const petalAdd = (n = 1, cap = 3 + upg('tulipBoost')) => { run.tulipOpen = Math.max(run.tulipOpen, Math.min(cap, run.tulipOpen + n)); };
+  const tulipWithPin = n => { const v = mainCharmVal('rg_pin'); return v ? Math.max(n, Math.min(3 + upg('tulipBoost'), n + v)) : n; };
   function marbleById(id) { return MARBLES.find(m => m.id === id) || GIFT_MARBLES.find(m => m.id === id); }
 
   // ---- 彈珠研磨（2026-12-13 使用者拍板：從 0 級開始、最多 3 級，用在主線闖關）----
@@ -10084,7 +10086,7 @@
               [L('最高', '最高', 'Best'), `${save.endlessBestWave} ${L('波', '波', 'waves')}・$${save.endlessBestCash.toLocaleString()}`],
               [L('入場', '入場料', 'Entry'), `<i class="pu ingot"></i>${eFee}`]
             ].concat(RELICS.filter(r => !relicUnlocked(r)).map(r => [L(`第 ${r.unlockWave} 波`, `${r.unlockWave}波`, `Wave ${r.unlockWave}`), L(`拿到「${r.name}」`, `「${r.nameJa}」解放`, `Unlocks ${r.nameEn}`)])),
-            rules: L('無限波次：每 3 波換盤面並加贈小物，每 4 波出現首領詞綴。', 'どこまでも続く波。3波ごとに盤面が変わって縁起物、4波ごとにボスルール。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
+            rules: L('每 3 波換一張台，裝上的零件不會帶走。\n每 4 波來一個首領。', '3波ごとに台が替わり、付けた部品は残らない。\n4波ごとにボスが来る。', 'New board every 3 waves; placed parts stay behind.\nA boss every 4 waves.'),
             buttons: eCan
               ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => enterStage(0, 'endless') }]
               : [earnButton(eFee - save.gems), { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }]
@@ -14020,16 +14022,26 @@
     const p = run && run.pegs.find(q => q.id === run.coachTargetId);
     return p && p.type !== 'plank' && PARTS[p.type] && (p.level || 1) < 3 && (run.inventory[p.type] || 0) > 0 ? p : null;
   }
-  // 裝好一個零件：補一個同款，接著教升星；沒有同款可疊（或裝的是導板）就直接結束
+  // 裝好第一個零件就先讓他打；升星留到下一波（starLesson），免得同一波連教兩件
   function coachPlaced(peg) {
     if (!run || run.coachStep !== 2) return;
     run.coachTargetId = peg.id;
-    if (!save.tutorialBonusUsed && peg.type !== 'plank') {
-      save.tutorialBonusUsed = true;
-      run.inventory[peg.type] = (run.inventory[peg.type] || 0) + 1;
-      persist();
-    }
-    coachGo(coachStarPeg() ? 3 : 4);
+    run.coachWave = run.forgotWave = run.wave;
+    coachGo(4);
+  }
+  // 升星：盤面上有零件的下一波開始時，送一個同款讓他疊。整個存檔一次；這局沒打到第三波，下一局補
+  function starLesson() {
+    if (run.mode !== 'campaign' || run.lesson || save.tutorialBonusUsed || !save.tutorialDone || run.coachStep || (run.ballsThisWave || 0) > 0 || run.coachWave === run.wave || (save.clearedStages || []).length > 5) return false;
+    const can = p => p && p.type !== 'plank' && isModPeg(p) && (p.level || 1) < 3;
+    const own = run.pegs.find(p => p.id === run.coachTargetId), peg = can(own) ? own : run.wave > 0 ? run.pegs.find(can) : null;
+    if (!peg) return false;
+    save.tutorialBonusUsed = true;
+    run.coachTargetId = peg.id;
+    run.inventory[peg.type] = (run.inventory[peg.type] || 0) + 1;
+    run.tourWave = run.forgotWave = run.wave;
+    renderPartDrawer();
+    coachGo(3);
+    return true;
   }
   function coachStarred() {
     if (run && (run.coachStep === 2 || run.coachStep === 3)) coachGo(4);
@@ -14123,28 +14135,19 @@
     blizzard: ['有風，中央也只剩一半\n打中紅花就會開', '横風と、中央は半分\n赤い花に当てれば開く', 'Wind, and a halved center\nHit the red flower to open'],
     tycoon: ['有風，還有兩道快擋板', '横風と、速い板が2枚', 'Wind and two fast blockers']
   })[b] || ['風會左右輪流吹\n看白線的方向再打', '風が左右交互に吹く\n白い線の向きを見て打とう', 'Wind blows left, then right\nWatch the white lines'];
+  // 第一關一波只教一件事（2026-12-30 使用者：「第一關教學太密，幫我合併或延後幾段」）：第一波發射＋連發、第二波裝零件、第三波升星；其餘第二關起
   const RUN_TOURS = [
     ...Object.keys(SECT_PATRON).map(id => ({ id: `pt:${id}`, sect: id, when: r => r.sect === id && !r.coachStep && r.wave > (r.sectWave ?? -1), steps: () => {
       const [who, ...say] = SECT_PATRON[id];
       return [{ target: '#pegShop', face: PATRONS[who].face, who: patronName(who), title: L(...say), body: '', demo: id }];
     } })),
-    { id: 'bill', when: r => r.coachStep === 1 && !r.coachAwaitLand, steps: () => [
-      { ...NAIL(), target: '#billBar', title: L('「賺到帳單這個數，就過一波。」', '「この請求額まで稼げばクリアさ。」', '"Earn as much as the bill to win."'), body: L(`我是釘師傅，教你玩這台\n${run.stage.bills.length} 波帳單都付清就過關`, `私は釘師。遊び方を教えるよ\n${run.stage.bills.length}波すべて払えばクリア`, `I'm the Nail Master\nPay all ${run.stage.bills.length} waves to clear`) }
-    ] },
     // 2026-12-30 使用者：「連射一開始就教學」。第一關自己拉過兩發就教，不用等到第二關
     { id: 'auto', when: r => (r.handShots || 0) >= 2 && !autoHeld(r), steps: () => [
-      { ...NAIL(), target: '#autoFireBtn', title: L('「開連發，它會自己一直打。」', '「連射を押せば、勝手に打ち続けるよ。」', '"Turn on AUTO and it keeps firing."'), body: L('照你上一發的力道\n再按一下就停', '前の一発と同じ強さ\nもう一度押すと止まる', 'Uses your last shot\'s power\nTap again to stop') },
-      { ...NAIL(), target: '#speedToggleBtn', title: L('「嫌太快，這裡可以關加速。」', '「速すぎるなら、ここで倍速を切りな。」', '"Too fast? Turn off 1.5x here."'), body: '' }
-    ] },
-    { id: 'draft', draft: true, when: () => true, steps: () => [
-      { ...NAIL(), target: '#draftChoices', title: L('「過波了，挑一張！」', '「波クリア！1枚もらいな。」', '"Wave cleared! Take one."'), body: L('零件要自己裝上去', '部品は、自分で盤面に付ける', 'You place parts on the board yourself') }
+      { ...NAIL(), target: '#autoFireBtn', title: L('「開連發，它會自己一直打。」', '「連射を押せば、勝手に打ち続けるよ。」', '"Turn on AUTO and it keeps firing."'), body: L('照上一發力道，再按就停\n太快就關掉旁邊的 1.5×', '前と同じ強さ。もう一度で停止\n速すぎるなら隣の1.5×を切る', 'Same power. Tap to stop\nToo fast? Turn off 1.5x') }
     ] },
     // 流派第一次出現：還沒選派、補給上掛著兩塊牌子時，釘師傅來講；老玩家（存檔裡有舊提示 sect2 的紀錄）不補講
     { id: 'sect1', draft: true, when: r => !SECTS[r.sect] && !tourSeen('sect2') && (r.offer || []).some(p => sectTag(p)), steps: () => [
       { ...NAIL(), target: '#draftChoices', title: L('「同一種零件，裝越多越賺。」', '「同じ部品は、付けるほど稼げる。」', '"The more of one part, the more it pays."'), body: L('「挑一種主打，叫流派。」\n「選掛牌的，我多留同款給你。」', '「主役を1つ決める。それが流派さ」\n「札付きを選べば、同じのを回すよ」', '"Pick one to build around."\n"Take a tagged card, I\'ll save more."'), demo: (run.offer || []).map(sectTag).find(Boolean) }
-    ] },
-    { id: 'wave', when: r => r.coachStep !== 3 && !r.coachPicked && r.wave >= 1, steps: () => [
-      { ...NAIL(), target: '#billBar', title: L('「帳單變高了，錢不會歸零。」', '「請求は上がる。売上は残るよ。」', '"Higher bill, but you keep your cash."'), body: L('先把新零件裝上去，賺得更快', '新しい部品を付ければ、もっと稼げる', 'Place your new part to earn faster') }
     ] },
     // 2026-12-30 玩家回饋：不知道粗的釘子能換成零件、分不出粗釘細釘、怕拔下來就沒了
     { id: 'pegs', when: r => !r.coachStep && r.stage.id >= 1, steps: () => [
@@ -14154,10 +14157,10 @@
     { id: 'boss', when: r => !!currentBoss(), steps: () => [
       { ...NAIL(), target: '#bossTag', title: L('「首領關，會多一條規則。」', '「ボスの台は、ルールが1つ増える。」', '"Boss stage: one extra rule."'), body: L(...BOSS_LINE(currentBoss())) }
     ] },
-    { id: 'tap', when: r => (r.handShots || 0) >= 6, steps: () => [
+    { id: 'tap', when: r => r.stage.id >= 1 && (r.handShots || 0) >= 6, steps: () => [
       { ...NAIL(), target: '#plungerBtn', title: L('「輕點一下，照上次的力道打。」', '「軽く押せば、前と同じ強さだよ。」', '"Tap to repeat your last shot."'), body: L('想換力道，再按住調', '強さを変える時は長押し', 'Hold to change the power') }
     ] },
-    { id: 'relic', when: r => r.relics.length > 0, steps: () => [
+    { id: 'relic', when: r => r.stage.id >= 1 && r.relics.length > 0, steps: () => [
       { ...NAIL(), target: '#relicStrip', title: L('「小物掛在這裡，整局有效。」', '「縁起物はここ。この回ずっと効く。」', '"Relics sit here and last all run."'), body: L('點一下，看效果', '押すと、効果が見える', 'Tap one to see what it does') }
     ] }
   ];
@@ -14210,13 +14213,14 @@
     // 連發要趁第一波還有珠子時教：玩家連著打，等不到靜一秒，珠子一落袋就講
     const quick = !drafting && !tourSeen('auto') && (run.handShots || 0) >= 2 && !autoHeld(run);
     if (runTourCalm < (quick ? 1 : 4)) return;
+    if (!drafting && starLesson()) return;
     if (!drafting && (run.moveLes || moveLesStart())) return;
     if (!drafting && run.dropsLeft <= 0) return; // 珠子用完了，教怎麼打也打不了
     const t = RUN_TOURS.find(x => !!x.draft === drafting && !tourSeen(x.id) && x.when(run) && x.steps().some(tourVisible));
     if (!t) return;
-    if (!drafting && t.id !== 'bill') run.tourWave = run.wave; // 第一關第一波講兩段：帳單、連發
+    if (!drafting) run.tourWave = run.wave;
     if (t.sect) tourMark(`sect:${t.sect}`); // 小動畫已經演過，湊成時不再自己跳一次
-    if (t.id === 'bill' || t.id === 'sect1' || t.id === 'pt:mult') save.nailMet = 1; // 之後她以常客身分來，第一句改成「又是我」
+    if (t.id === 'auto' || t.id === 'sect1' || t.id === 'pt:mult') save.nailMet = 1; // 之後她以常客身分來，第一句改成「又是我」
     tourMark(t.id);
     startTour(t.steps());
   }
@@ -14244,15 +14248,14 @@
     if (!regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)')) return null;
     const tag = `${Math.min(run.coachStep, COACH_LAST)}/${COACH_LAST}`;
     if (run.coachStep === 1) {
-      if (run.coachAwaitLand || run.coachFree || !tourSeen('bill')) return null;
-      return { tag, rect: plungerBtn.getBoundingClientRect(), title: L('「按住，放開就發射。」', '「長押しして、離すと発射だ。」', '"Hold, then release."'), body: L('按越久，打越遠', '長く押すほど遠くへ', 'Hold longer to shoot farther') };
+      if (run.coachAwaitLand || run.coachFree) return null;
+      return { tag, rect: plungerBtn.getBoundingClientRect(), title: L('「按住，放開就發射。」', '「長押しして、離すと発射だ。」', '"Hold, then release."'), body: L(`賺到 $${currentWaveBill()} 就過這一波`, `請求額 $${currentWaveBill()} まで稼げばクリア`, `Earn the $${currentWaveBill()} bill to beat the wave`) };
     }
     if (run.coachStep === 2) {
-      if (!tourSeen('wave')) return null; // 先講帳單變高，再教裝零件
       const hole = run.pegs.find(p => p.type === 'empty') || run.pegs.find(p => p.type === 'basic');
       const part = PARTS[run.selectedPeg] && (run.inventory[run.selectedPeg] || 0) > 0 ? run.selectedPeg : ''; // 卡片裡演選到的那一種，點別的就換
-      if (run.coachPicked && hole && (run.inventory[run.selectedPeg] || 0) > 0) return { tag, rect: pegsRect([hole]), title: L('「點發亮的孔，裝上去。」', '「光る穴を押して付けな。」', '"Tap the lit hole to place it."'), body: '', part };
-      return { tag, rect: pegShop.getBoundingClientRect(), title: L('「零件要自己裝，先選一個。」', '「部品は自分で付ける。まず選びな。」', '"You place parts yourself. Pick one."'), body: '', part };
+      if (run.coachPicked && hole && (run.inventory[run.selectedPeg] || 0) > 0) return { tag, rect: pegsRect([hole]), title: L('「裝到發亮的孔。」', '「光る穴を押して付けな。」', '"Tap the lit hole to place it."'), body: '', part };
+      return { tag, rect: pegShop.getBoundingClientRect(), title: L('「選一個零件來裝。」', '「部品は自分で付ける。まず選びな。」', '"Pick a part to place."'), body: L('帳單變高了，靠零件多賺', '請求が上がった。部品で稼ごう', 'Bigger bill. Parts earn more'), part };
     }
     if (run.coachStep === 3) {
       const p = coachStarPeg();
@@ -15696,6 +15699,7 @@
     const no = `${DAY_DRAFTS + 1 - run.openDrafts}/${DAY_DRAFTS}`;
     draftDesc.innerHTML = (run.openDrafts ? `<b class="draft-left">${L(`補給 ${no}`, `補給 ${no}`, `Pick ${no}`)}</b>` : '') + (two ? `<b class="draft-left">${left > 1 ? L('拿 2 張', '2枚', 'Take 2') : L('再拿 1 張', 'あと1枚', '1 more')}</b>` : '')
       + (boss && BOSS_INFO[boss] ? `${uiIcon('boss')}<span>${T(BOSS_INFO[boss], 'desc')}</span>` : '');
+    if (run.mode === 'endless' && run.wave > 0 && (run.wave % 3 === 2 || (run.wave % 3 === 0 && !boss))) draftDesc.innerHTML += `<span>${run.wave % 3 ? L('打完這波就換台，沒裝的零件會留著', '次で台が替わる。未使用の部品は残る', 'New board next. Unplaced parts stay') : L('換了一張台，零件要重裝', '台が替わった。部品を付け直そう', 'New board. Place your parts again')}</span>`; // 無盡每 3 波清盤面：前一波先講，才能把零件留在手上
     draftDesc.classList.toggle('hidden', !draftDesc.innerHTML);
   }
 
@@ -15744,6 +15748,7 @@
     renderDraftChoices();
     sfxDraftOpen();
     setWood(draftModal); setBackWall(draftModal);
+    draftModal.classList.toggle('first', run.stage.id === 0 && run.wave <= 1 && !(save.clearedStages || []).length); // 第一次補給：招牌直接寫「挑一張」，不另外跳教學
     draftModal.classList.remove('hidden');
     if (canCloseEarly() && tipOnce('close')) askClose();
   }
@@ -22502,7 +22507,7 @@
               addRunCash(Math.round(rtCash * starMul));
               relicFire('red_thread');
               b.val = Math.min(9999, b.val + Math.round(rtVal * starMul));
-              addPopup(p.x, p.y, `${L('紅線+$', '赤糸+$', 'THREAD+$')}${rtCash}`, '#a82b24');
+              addPopup(p.x, p.y, `${L('紅線+$', '赤糸+$', 'THREAD+$')}${Math.round(rtCash * starMul)}`, '#a82b24');
             } else {
               const g = Math.round(8 * starMul);
               addRunCash(g);
@@ -22542,7 +22547,7 @@
               if (deLv) relicFire('daruma_eye');
               const g = Math.round(90 * starMul * relicV('daruma_eye'));
               addRunCash(g);
-              run.tulipOpen = Math.min(3, run.tulipOpen + 1);
+              petalAdd(1, 3);
               run.shake = 6;
               addPopup(p.x, p.y, `${L('達摩+', '達磨+', 'DARUMA+')}${g}`, '#a82b24');
               sfxChinJara();
@@ -22620,7 +22625,7 @@
               run.balls.push({
                 owner: b.owner || 0,
                 x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
-                vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
+                vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : cIdx === 1 || run.vs ? -75 : cIdx === 2 ? 150 : -150), vy: b.vy, // 單機第 3 顆起錯開，不然跟第 2 顆完全重疊，看起來少一顆
                 r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, wind: true, mulHits: { ...b.mulHits }, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
                 anvilUsed: b.anvilUsed, taxed: b.taxed, taxDue: b.taxDue, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
                 steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, chainN: b.chainN || 0, inPlay: true,
@@ -23600,7 +23605,7 @@
             spawnSpark(278, 392, '#2a85a3', 8);
             addPopup(278, 368, `${L('渦潮+$', '渦潮+$', 'VORTEX+$')}${vortexGot}`, '#1f6f8b');
             if (run.synergyActive) {
-              run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
+              petalAdd();
               b.splitUsed = false;
               addPopup(278, 348, L('共鳴·開瓣重裂', '共鳴·開花再裂', 'RESONANCE!'), '#1c5e48');
             }
@@ -23617,7 +23622,7 @@
             spawnSpark(gx, 302, '#d13429', 7);
             addPopup(gx, 282, L(`鳥居×${toriiMul}`, `鳥居×${toriiMul}`, `TORII×${toriiMul}`), '#c8342b');
             if (run.synergyActive) {
-              run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
+              petalAdd();
               addPopup(gx, 264, L('共鳴開瓣', '共鳴開花', 'BLOOM!'), '#1c5e48');
             }
             sfxBrassPin(b.combos + 3);
@@ -23633,7 +23638,7 @@
               b.vx = (fIdx === 0 ? 95 : -95) + (simRand() - 0.5) * 70;
               run.gimmick.fanFlash[fIdx] = 1;
               const fanGot = addGimmickCash(35);
-              run.tulipOpen = Math.min(3, run.tulipOpen + 1);
+              petalAdd(1, 3);
               spawnSpark(fx, fy, '#d94862', 8);
               addPopup(fx, fy - 16, `${L('舞扇+$', '舞扇+$', 'FAN+$')}${fanGot}`, '#c94c6b');
               if (run.synergyActive) {
@@ -23809,7 +23814,7 @@
             run.tulipCd = 0.6;
             const maxT = Math.max(3 + upg('tulipBoost'), relicLv('tulip_spring') > 0 ? 1 + relicLv('tulip_spring') : 0);
             const addT = upg('tulipBoost') >= 2 ? 2 : 1;
-            run.tulipOpen = Math.min(maxT, run.tulipOpen + addT);
+            petalAdd(addT, maxT);
             addPopup(278, 555, L('花瓣開!','開花!','TULIP!'), '#a82b24');
             sfxChinJara();
           }
@@ -23853,6 +23858,7 @@
             sfxPlungerLaunch(0.6);
             continue;
           }
+          const bloomed = !run.vs && run.tulipOpen > 0; // 進中央會用掉一層，先記住進袋當下開著（夜櫻珠、夜櫻魂）
           let baseSlot = run.stage.slots[slotIdx];
           const kmLv = relicLv('kitsune_mask');
           if ((slotIdx === 0 || slotIdx === 4) && kmLv > 0) baseSlot = Math.max(relicV('kitsune_mask'), baseSlot);
@@ -23866,7 +23872,7 @@
 
           let mult = baseSlot + (baseSlot > 0 ? m.slotAdd + (run.eventSlotBonus || 0) : 0);
           if (run.mutator && run.mutator.id === 'risk_jackpot') {
-            if (slotIdx === 0 || slotIdx === 4) mult = Math.max(1, mult - 1);
+            if (slotIdx === 0 || slotIdx === 4) mult = Math.min(mult, Math.max(1, mult - 1));
             else if (slotIdx === 2) mult += 3;
           }
           if (run.week && run.week.rule.center) {
@@ -23881,7 +23887,7 @@
               run.gimmick.neonHit = slotIdx;
               const neonAdd = run.synergyActive ? 5 : 3;
               mult += neonAdd;
-              if (run.synergyActive) run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
+              if (run.synergyActive) petalAdd();
               addPopup(b.x, H - 96, L(`霓虹+x${neonAdd}`, `ネオン+x${neonAdd}`, `NEON+x${neonAdd}`), '#b02d6e');
             }
           }
@@ -23917,7 +23923,7 @@
               }
             }
           } else if (m.id === 'jade' && simRand() < 0.45) {
-            run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
+            petalAdd();
             addPopup(b.x, H - 84, L('翠玉開花', '翡翠開花', 'BLOOM!'), '#1c5e48');
           }
 
@@ -23966,7 +23972,7 @@
           let earned = Math.round(b.val * mult);
           if (run.mutator && run.mutator.id === 'heavy_tax') earned = Math.round(earned * 1.30);
           if (run.week && run.week.rule.pay) earned = Math.round(earned * run.week.rule.pay);
-          if (m.id === 'sakura' && run.tulipOpen > 0) earned = Math.round(earned * 1.65);
+          if (m.id === 'sakura' && (bloomed || run.tulipOpen > 0)) earned = Math.round(earned * 1.65);
           if (m.id === 'glass' && b.combos >= 12) {
             earned = Math.round(earned * 1.35);
             addPopup(b.x, H - 96, L('連擊 x1.35', '連鎖 x1.35', 'COMBO x1.35'), '#a82b24');
@@ -23976,7 +23982,7 @@
           const addUp = soloExtras();
           let plus = 1;
           const boost = v => { if (addUp) plus += v - 1; else earned = Math.round(earned * v); };
-          if (hasSoul(m, 'sakura') && run.tulipOpen > 0) {
+          if (hasSoul(m, 'sakura') && (bloomed || run.tulipOpen > 0)) {
             boost(SOULS.sakura.val);
             addPopup(b.x, H - 110, `${L('夜櫻魂', '夜桜魂', 'SOUL')} x${SOULS.sakura.val}`, SOULS.sakura.ink);
           }
@@ -24952,6 +24958,9 @@
 
       if (idx === 1 || idx === 3) baseSlot += relicV('ebisu_hook');
       let totalM = baseSlot + (baseSlot > 0 ? m.slotAdd + (run.eventSlotBonus || 0) : 0);
+      const edge = idx === 0 || idx === 4, wc = run.week && run.week.rule.center;
+      if (run.mutator && run.mutator.id === 'risk_jackpot') totalM = isCenter ? totalM + 3 : edge ? Math.min(totalM, Math.max(1, totalM - 1)) : totalM; // 大當豪賭局：跟落袋結算同一條
+      if (wc) totalM = isCenter ? totalM + wc : edge ? Math.min(1, totalM) : totalM; // 名台「只認中袋」
       const isNeonSpot = run.gimmick && run.gimmick.ch === 8 && idx === (Math.floor(gimmickClock(run) * 0.55) % 5);
       if (isNeonSpot) totalM += 3;
       if (isCenter) {
@@ -25507,6 +25516,7 @@
   }
   function chargeStart(by) {
     if (!run || run.vs || run.gameOver || run.charging || run.dropsLeft <= 0) return;
+    if (starLesson()) return; // 手快的人等不到自動檢查，按發射時補教
     if (partsForgot()) return;
     chargeBy = by;
     chargeT = performance.now();
@@ -25644,6 +25654,7 @@
     if (run.lesson && !run.coachStep) { lessonMark(run.lesson.id); lessonEnd(); return; }
     run.coachStep = 0;
     save.tutorialDone = true;
+    save.tutorialBonusUsed = true; // 略過的人，之後也不補教升星
     persist();
     updateCoachUI();
   });
@@ -26796,7 +26807,7 @@
       // 闖關模擬（逐關平衡檢查用）
       payBest, spawnLanding, landShown, landNote,
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
-      coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
+      coachPlaced, starLesson, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,

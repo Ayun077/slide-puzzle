@@ -32,6 +32,8 @@ ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.inclu
   ok(!T1.when(g.run), '老玩家不補講');
   const z = load(0); z.startStage(0, 'campaign', true); z.run.offer = z.buildDraftPicks();
   ok(!T1.when(z.run) && !z.RUN_TOURS[i].when(z.run), '第一關沒有流派，不講');
+  Object.assign(z.run, { coachStep: 0, handShots: 9, relics: [{ id: 'maneki', lv: 1 }], wave: 2 });
+  ok(z.RUN_TOURS.filter(x => x.when(z.run)).map(x => x.id).join() === 'auto' && z.RUN_TOURS.find(x => x.id === 'auto').steps().length === 1, '第一關要按「知道了」的只有連發一張');
 }
 { // 六位常客各教一派
   const g = load(4), pt = g.RUN_TOURS.filter(x => x.sect);
