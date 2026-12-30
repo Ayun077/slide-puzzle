@@ -263,9 +263,9 @@ func _paint_daily(img: Image) -> void:
 		var x := r.randi_range(0, 34) if i % 2 else r.randi_range(W - 38, W)
 		var lp := Vector2(x, r.randi_range(0, top + 1))
 		var rr := r.randf_range(5.0, 9.0)
-		_disc(img, lp.x, lp.y + 1, rr, Color("#2f6a3a"))
-		_disc(img, lp.x, lp.y, rr - 1.0, LEAF[i % 3])
-		_disc(img, lp.x - 1.5, lp.y - 2.0, rr * 0.4, LEAF[mini(i % 3 + 1, 2)].lightened(0.12))
+		_disc(img, lp.x, lp.y + 1, rr, Look.c(Color("#2f6a3a")))
+		_disc(img, lp.x, lp.y, rr - 1.0, Look.c(LEAF[i % 3]))
+		_disc(img, lp.x - 1.5, lp.y - 2.0, rr * 0.4, Look.c(LEAF[mini(i % 3 + 1, 2)]).lightened(0.12))
 	var y := top + 6
 	for x: int in [30, W - 32]:
 		_rope(img, x, top + 4, y + 1)
@@ -296,7 +296,7 @@ func _paint_daily(img: Image) -> void:
 		var t := (x - 8.0) / (W - 16.0)
 		var dip := int(sin(t * PI) * 4.0)
 		_r(img, x, py + dip, 1, 2, Color("#7d5530") if x % 3 else Color("#c99a5c"))
-	Wood.stump(img, W - 50, z - 16, 26, 12, Color("#5f9446"))
+	Wood.stump(img, W - 50, z - 16, 26, 12, Look.c(Color("#5f9446")))
 
 
 # ================= 無限模式 =================
@@ -390,7 +390,7 @@ func _paint_tower(img: Image, twist: String, n: int) -> void:
 	_hills(img, hz - 8, 9.0, 0.04, 0.6, hz + 4, Color("#a07a6a") if warm else Color("#9fc98a"))
 	_ground(img, hz, Color("#7f9a5a") if warm else Color("#86b862"), 13)
 	for t: Array in [[8, 8], [W - 10, 4], [W - 26, 10]]:
-		_pine(img, int(t[0]), hz + int(t[1]), false)
+		_pine(img, int(t[0]), hz + int(t[1]), Look.snowy())
 	if twist == "wind":
 		for g: Array in [[4, 60, 40], [58, 82, 30], [10, 118, 26], [70, 134, 44], [6, 168, 34]]:
 			var y := top + int(g[1])
@@ -399,7 +399,7 @@ func _paint_tower(img: Image, twist: String, n: int) -> void:
 				_r(img, int(g[0]) + int(g[2]) + int(q[0]), y + int(q[1]), 2, 2, Color("#ffffff"))
 	# 積木塔
 	var x0 := 47 - TB * 2
-	_r(img, x0 - 5, foot - 1, TB * 4 + 12, 4, Color("#6c9a4c") if not warm else Color("#64803f"))
+	_r(img, x0 - 5, foot - 1, TB * 4 + 12, 4, Look.c(Color("#6c9a4c") if not warm else Color("#64803f")))
 	_stack(img, x0, foot, n)
 	if twist == "bomb":  # 塔邊掛一串爆竹
 		var yy := foot - n * TB + 4

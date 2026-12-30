@@ -18,7 +18,7 @@ func make(g: Control, info: Dictionary, big: Array, small: Array) -> Control:
 	_meadow(img, String(info["twist"]) == "fever")
 	if low - _base_y > 12:
 		for q: Array in [[9, 2], [W - 10, -4], [W - 26, 6]]:
-			_pine(img, int(q[0]), low + int(q[1]), false, 2)
+			_pine(img, int(q[0]), low + int(q[1]), Look.snowy(), 2)
 	_layer(root, img, Vector2.ZERO)
 	_title_board(root, String(info["title"]))
 	var y := _oy + 36
@@ -66,8 +66,8 @@ func _meadow(img: Image, warm: bool) -> void:
 	_hills(img, hz - 7, 6.0, 0.06, 2.4, hz + 4, Color("#8f7a5a") if warm else Color("#9fc98a"))
 	_ground(img, hz, Color("#7f9a5a") if warm else Color("#86b862"), 13)
 	for t: Array in [[10, 4], [24, 1], [W - 10, 5], [W - 28, 1], [W - 44, 3]]:
-		_pine(img, int(t[0]), hz + int(t[1]), false)
-	_r(img, CX - TB * 2 - 5, _base_y - 1, TB * 4 + 12, 4, Color("#6c9a4c") if not warm else Color("#64803f"))
+		_pine(img, int(t[0]), hz + int(t[1]), Look.snowy())
+	_r(img, CX - TB * 2 - 5, _base_y - 1, TB * 4 + 12, 4, Look.c(Color("#6c9a4c") if not warm else Color("#64803f")))
 
 
 ## 積木從地上一排排疊到第 n 排，人跟著往上

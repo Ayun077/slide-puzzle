@@ -12,6 +12,7 @@ func _ready() -> void:
 	Leaderboard.set_online(false)
 	load("res://scripts/ui/cabin_view.gd").clock_hour = int(_arg("hour", "12"))
 	I18n.set_language(_arg("langs", "zh"), false)
+	load("res://scripts/ui/season_look.gd").force = _arg("season", "")
 	for pg: String in _arg("only", ALL).split(","):
 		var st = load("res://scripts/core/save_store.gd").new()
 		SaveData.store = st
@@ -53,7 +54,7 @@ func _ready() -> void:
 			"more": m.show_settings_more()
 			"editor": m._open_editor() if m.has_method("_open_editor") else m.show_custom()
 			"items": m._show_items() if m.has_method("_show_items") else m.show_gallery()
-			"feedback": m.show_settings()
+			"feedback": load("res://scripts/ui/feedback_page.gd").open(m)
 			_: m.call("show_" + pg)
 		if _arg("season", "") != "":
 			for v in m.find_children("*", "Control", true, false):

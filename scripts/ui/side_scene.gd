@@ -47,7 +47,7 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 			_paint_road(img, gy, hz)
 			if H - gy > 110:
 				for q: Array in [[9, 34], [W - 10, 28], [22, 52], [W - 24, 48]]:
-					_pine(img, int(q[0]), gy + int(q[1]), look == "mountain", 2)
+					_pine(img, int(q[0]), gy + int(q[1]), look == "mountain" or Look.snowy(), 2)
 			load("res://scripts/ui/relic_scene.gd")._chest(img, W / 2, gy - 10)
 		"night":
 			_glow(img, cx, gy - 14, 24, Color("#ffb35a"))

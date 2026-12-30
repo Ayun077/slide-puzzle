@@ -390,8 +390,8 @@ func _scenery(img: Image, id: String, c: Vector2i, t: int, rng: RandomNumberGene
 			_tree(img, "palm", c.x + 62, c.y + 34)
 			PS.put(img, "starfish", c.x + 44, c.y + 20, false, INK)
 		"lake":
-			_mountain(img, c.x + 24, c.y - 56, c.y - 16, 32)
-			_mountain(img, c.x - 22, c.y - 48, c.y - 16, 28)
+			_mountain(img, c.x + 24, c.y - 56, c.y - 16, 32, true)
+			_mountain(img, c.x - 22, c.y - 48, c.y - 16, 28, true)
 			_pool(img, c.x, c.y - 9, 40, 10, Color("#5fa9d2"))
 			PS.put(img, "rowboat", c.x + 6, c.y - 3, false, INK)
 			for q: Array in [[-52, -8], [-60, 6], [54, -6], [62, 8], [-56, 40], [50, 42]]:
@@ -638,7 +638,7 @@ func _look(h: int) -> Dictionary:
 
 
 func _route_tex() -> ImageTexture:
-	var key := "r%d|%d|%d|%d" % [_t0, _levels(), W, _mh]
+	var key := "r%d|%d|%d|%d|%s" % [_t0, _levels(), W, _mh, Look.season()]
 	if not _maps.has(key):
 		if _maps.size() > 2:
 			_maps.clear()
@@ -657,7 +657,7 @@ func _paint_route(img: Image) -> void:
 	for h in halves:
 		ends.append([_flag_y(h + 1) + 13 if h < halves - 1 else 0, _flag_y(h) + 13 if h > 0 else _mh])
 	for h in range(halves - 1, -1, -1):  # 地面：由遠到近，交界高高低低
-		var soil := Color(String(_look(h)["soil"]))
+		var soil := Look.c(Color(String(_look(h)["soil"])))
 		for x in W:
 			var wob := roundi(sin(x * 0.07) * 4.0 + sin(x * 0.19 + 1.0) * 2.0)
 			var y0: int = ends[h][0] + (wob if h < halves - 1 else 0)
@@ -788,9 +788,9 @@ func _put_thing(img: Image, id: String, x: int, foot: int) -> void:
 		"shop": _cottage(img, x, foot, 30, Color("#c8553d"), Color("#dca76b"), true)
 		"red": _cottage(img, x, foot, 24, Color("#d1583f"), Color("#f4e6c8"))
 		"blue": _cottage(img, x, foot, 24, Color("#5b8fc0"), Color("#efe3cf"))
-		"green", "sakura", "pine", "snow", "palm": _tree(img, id, x, foot)
-		"bush": _bush(img, x, foot, Color("#7fae55"), false)
-		"rock": _rock(img, x, foot, Color("#a7adb5"), false)
+		"green", "sakura", "pine", "snow", "palm": _tree(img, Look.tree(id), x, foot)
+		"bush": _bush(img, x, foot, Look.c(Color("#7fae55")), Look.snowy())
+		"rock": _rock(img, x, foot, Color("#a7adb5"), Look.snowy())
 		"beds":
 			for row in 3:
 				for k in 5:

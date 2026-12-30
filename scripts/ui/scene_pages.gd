@@ -3,6 +3,7 @@ extends RefCounted
 ## 背景畫在低解析度的圖上再放大（一顆像素 = U），按鍵和文字疊在上面。look 決定每頁用哪一版（空字串 = 舊畫面）。
 
 const Ui = preload("res://scripts/ui/ui.gd")
+const Look = preload("res://scripts/ui/season_look.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
 const Wood = preload("res://scripts/ui/pixel_woodcraft.gd")
@@ -69,7 +70,7 @@ func _open(key: String, title: String, back: Callable, paint: Callable, extra: A
 			p.queue_free())
 	W = ceili(m.size.x / U)
 	H = ceili(m.size.y / U)
-	var ck := "%s|%d|%d" % [key, W, H]
+	var ck := "%s|%d|%d|%s" % [key, W, H, Look.season()]
 	if not _cache.has(ck):
 		if _cache.size() > 5:
 			_cache.clear()
@@ -200,6 +201,8 @@ static func _glow(img: Image, cx: int, cy: int, r: int, c: Color) -> void:
 
 ## 天空：六個色階，交界用網點混
 static func _sky(img: Image, y0: int, y1: int, top: Color, bottom: Color) -> void:
+	top = Look.c(top)
+	bottom = Look.c(bottom)
 	for y in range(y0, y1):
 		var t := float(y - y0) / maxf(1.0, y1 - y0) * 6.0
 		for x in img.get_width():
@@ -215,6 +218,7 @@ static func _stars(img: Image, y1: int, s: int) -> void:
 
 
 static func _hills(img: Image, base: int, amp: float, wave: float, phase: float, to: int, c: Color) -> void:
+	c = Look.c(c)
 	for x in img.get_width():
 		var y := base - roundi((sin(x * wave + phase) * 0.6 + sin(x * wave * 2.3 + phase * 1.7) * 0.4) * amp)
 		_r(img, x, y, 1, to - y, c)
@@ -223,6 +227,7 @@ static func _hills(img: Image, base: int, amp: float, wave: float, phase: float,
 
 ## 地面：底色＋零星草叢（雪地是淺影）
 static func _ground(img: Image, y0: int, c: Color, s: int) -> void:
+	c = Look.c(c)
 	_r(img, 0, y0, img.get_width(), img.get_height() - y0, c)
 	_r(img, 0, y0, img.get_width(), 1, c.lightened(0.3))
 	var r := RandomNumberGenerator.new()
@@ -316,7 +321,7 @@ static func _plant(img: Image, kind: String, fx: int, fy: int) -> void:
 
 
 ## 山：左亮右暗，雪和草往下、往上伸出長短不一的尖角
-static func _mountain(img: Image, ax: int, top: int, base: int, half: int) -> void:
+static func _mountain(img: Image, ax: int, top: int, base: int, half: int, still := false) -> void:  # still = 山腳的草不跟著換季（大陸地圖）
 	var r := RandomNumberGenerator.new()
 	r.seed = half
 	var snow := {}
@@ -341,6 +346,8 @@ static func _mountain(img: Image, ax: int, top: int, base: int, half: int) -> vo
 				c = Color("#ffffff") if lit else Color("#d3e0ea")
 			elif t > float(grass.get(x, 0.8)):
 				c = Color("#6fa05c") if lit else Color("#55864a")
+				if not still:
+					c = Look.c(c)
 			elif (x * 5 + y * 3) % 23 == 0 or (x * 5 + y * 3) % 23 == 5:
 				c = c.darkened(0.12)
 			_px(img, ax + x, y, c.darkened(0.35) if absi(x) == hw else c)
@@ -778,10 +785,10 @@ func _paint_fork(img: Image) -> void:
 	_cloud(img, tx + 28, 56)
 	_cloud(img, tx + 14, 44)
 	for t: Array in [[6, 6], [22, 12], [106, 2], [96, 8], [174, 12]]:
-		_pine(img, int(t[0]) * W / 180, hz + int(t[1]), false)
+		_pine(img, int(t[0]) * W / 180, hz + int(t[1]), Look.snowy())
 	for t: Array in [[4, 0.8], [176, 0.7]]:
-		_pine(img, int(t[0]) * W / 180, int(H * float(t[1])), false, 2)
-	Wood.stump(img, 36, H - 52, 40, 22, Color("#5f9446"))
+		_pine(img, int(t[0]) * W / 180, int(H * float(t[1])), Look.snowy(), 2)
+	Wood.stump(img, 36, H - 52, 40, 22, Look.c(Color("#5f9446")))
 	_thing(img, "cup", 36, H - 49)
 	_small_easel(img, W - 37, H - 31)
 
@@ -1018,9 +1025,9 @@ func _paint_easel(img: Image) -> void:
 	_cloud(img, 158, 58)
 	_hills(img, 112, 8.0, 0.045, 1.2, 122, Color("#9fc98a"))
 	_ground(img, 118, Color("#86b862"), 8)
-	_pine(img, 8, 126, false)
-	_pine(img, 22, 122, false)
-	_pine(img, W - 4, 122, false)
+	_pine(img, 8, 126, Look.snowy())
+	_pine(img, 22, 122, Look.snowy())
+	_pine(img, W - 4, 122, Look.snowy())
 	var cx := int(W * 0.42)
 	for s: int in [-1, 1]:  # 畫架的腳
 		for y in range(40, 158):
@@ -1032,4 +1039,4 @@ func _paint_easel(img: Image) -> void:
 		_block(img, cx - 34 + k * 14, 112, 10, Color(BLOCKS[k]))
 	PS.put(img, "mailbox", W - 26, 130, false, INK)
 	for x: int in [1, W - 8]:
-		Wood.post(img, x, 164, H - 170, x + 3, Color("#5f9446"))
+		Wood.post(img, x, 164, H - 170, x + 3, Look.c(Color("#5f9446")))

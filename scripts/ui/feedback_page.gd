@@ -11,6 +11,8 @@ const PixelOutdoor = preload("res://scripts/ui/pixel_outdoor.gd")
 const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
 const ScenePages = preload("res://scripts/ui/scene_pages.gd")
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
+const Look = preload("res://scripts/ui/season_look.gd")
 
 const ASK := Feedback.ASK
 const FILL := Feedback.FILL
@@ -48,6 +50,8 @@ static func entry(menu: Node) -> Control:
 static func open(menu: Node) -> void:
 	menu._settings_page = ""
 	menu._clear()
+	if PixelUi.on():
+		_field(menu)
 	menu._content.add_theme_constant_override("separation", 20)
 	menu._header(menu.tr("寫信給木匠"), menu.show_settings)
 	var page = load("res://scripts/ui/feedback_page.gd").new()
@@ -55,6 +59,33 @@ static func open(menu: Node) -> void:
 	page.add_theme_constant_override("separation", 18)
 	page.menu = menu
 	menu._content.add_child(page)
+
+
+## 整頁的營地風景（2026-12-31：原本是米色底，只有上面一條風景）
+static func _field(menu: Node) -> void:
+	var p := ScenePages.new(menu)
+	var w := ceili(menu.size.x / 4.0)
+	var h := ceili(menu.size.y / 4.0)
+	var hz := 74 + int(Ui.safe_insets(menu).x / 4.0)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	p._sky(img, 0, hz, Color("#7fc4ec"), Color("#e6f5fa"))
+	p._cloud(img, 34, hz - 24)
+	p._cloud(img, w - 30, hz - 30)
+	p._hills(img, hz - 8, 8.0, 0.045, 0.6, hz + 4, Color("#9fc98a"))
+	p._ground(img, hz, Color("#86b862"), 41)
+	for q: Array in [[8, 3], [w - 8, 4], [w - 22, 0]]:
+		p._pine(img, int(q[0]), hz + int(q[1]), Look.snowy())
+	for q: Array in [[8, -34], [w - 10, -20]]:
+		p._pine(img, int(q[0]), h + int(q[1]), Look.snowy(), 2)
+	var t := TextureRect.new()
+	t.texture = ImageTexture.create_from_image(img)
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.size = Vector2(w, h) * 4.0
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(t)
+	menu.move_child(t, menu._margin.get_index())
+	menu._home_scene = t
 
 
 func _ready() -> void:
@@ -375,7 +406,7 @@ class Scene extends Control:
 		return Vector2(size.x * 0.66, size.y * 0.5)
 
 	func _paint() -> void:
-		if size.x < U or size.y < U:
+		if size.x < U or size.y < U or PixelUi.on():  # 像素風的風景鋪滿整頁
 			return
 		var pal := {"top": Color("#79b8ea"), "bottom": Color("#e6f4ff"), "hill1": Color("#9fd07a"), "hill2": Color("#86c266"), "pine": Color("#5f9e48"),
 			"grass": Color("#95d46e"), "grass2": Color("#8acb63"), "tuft": Color("#62a348")}
@@ -398,6 +429,8 @@ class Scene extends Control:
 		if _bg:
 			draw_texture_rect(_bg, Rect2(Vector2.ZERO, Vector2(_bg.get_size()) * U), false)
 		var foot := size.y - U * 5.0
+		if not _bg:
+			PS.draw_at(self, "tent_big", Vector2(size.x * 0.18, foot - U * 5.0), U, false, {}, INK)
 		PixelPets.draw(self, "bear", Vector2(roundf(size.x * 0.45 / U) * U, foot), U, _t, 1.0)
 		var up := roundf(absf(sin(_hop * PI * 2.0)) * 3.0 * _hop) * U
 		PS.draw_at(self, "mailbox", Vector2(size.x * 0.66, foot - up), U * 2, false, {}, INK)

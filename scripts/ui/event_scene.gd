@@ -203,12 +203,12 @@ func _trunk(img: Image, cx: int, w: int) -> void:
 			_r(img, x0 + 5 + y % 7, y, 5, 1, Color("#6e4529"))
 	var r := RandomNumberGenerator.new()
 	r.seed = 12
-	var leaf := [Color("#8fb3a4"), Color("#b9d0ca"), Color("#e8f1f4")] if _floor > 10 else LEAF
+	var leaf := [Color("#8fb3a4"), Color("#b9d0ca"), Color("#e8f1f4")] if _floor > 10 else [Look.c(LEAF[0]), Look.c(LEAF[1]), Look.c(LEAF[2])]
 	var spots := []
 	for i in 22:
 		spots.append(Vector3(cx + r.randf_range(-42, 42), top + r.randf_range(-16, 14), r.randf_range(9, 15)))
 	for q: Vector3 in spots:
-		_disc(img, q.x, q.y + 1, q.z + 1.5, Color("#2f6a3a"))
+		_disc(img, q.x, q.y + 1, q.z + 1.5, Look.c(Color("#2f6a3a")))
 	for i in spots.size():
 		var q: Vector3 = spots[i]
 		_disc(img, q.x, q.y, q.z, leaf[i % 2])
@@ -247,8 +247,8 @@ func _owl_tree(img: Image) -> void:
 		_r(img, x, y + 1, 1, 1, Color("#b07a48"))
 	_r(img, 69, _foot - 64, 1, 5, INK)
 	for q: Array in [[70, -70, 6], [76, -58, 5]]:
-		_disc(img, int(q[0]), _foot + int(q[1]), float(q[2]) + 1.0, Color("#2f6a3a"))
-		_disc(img, int(q[0]), _foot + int(q[1]), float(q[2]), LEAF[1])
+		_disc(img, int(q[0]), _foot + int(q[1]), float(q[2]) + 1.0, Look.c(Color("#2f6a3a")))
+		_disc(img, int(q[0]), _foot + int(q[1]), float(q[2]), Look.c(LEAF[1]))
 
 
 ## 古老石碑：刻著看不懂的字
@@ -292,8 +292,8 @@ func _berry_bush(img: Image) -> void:
 		_disc(img, int(q[0]), _foot - int(q[1]), int(q[2]) + 1.5, INK)
 	for i in lumps.size():
 		var q: Array = lumps[i]
-		_disc(img, int(q[0]), _foot - int(q[1]), int(q[2]), LEAF[0] if i < 4 else LEAF[1])
-		_disc(img, int(q[0]) - int(q[2]) * 0.25, _foot - int(q[1]) - int(q[2]) * 0.35, int(q[2]) * 0.45, LEAF[1] if i < 4 else LEAF[2])
+		_disc(img, int(q[0]), _foot - int(q[1]), int(q[2]), Look.c(LEAF[0] if i < 4 else LEAF[1]))
+		_disc(img, int(q[0]) - int(q[2]) * 0.25, _foot - int(q[1]) - int(q[2]) * 0.35, int(q[2]) * 0.45, Look.c(LEAF[1] if i < 4 else LEAF[2]))
 	_r(img, 62, _foot + 1, 116, 1, INK)
 	var r := RandomNumberGenerator.new()
 	r.seed = 4

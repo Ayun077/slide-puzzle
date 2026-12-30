@@ -336,7 +336,7 @@ func _paint_market(img: Image) -> void:
 	_hills(img, hz - 14, 8.0, 0.045, 0.6, hz + 4, Color("#9fc98a"))
 	_ground(img, hz, Color("#86b862"), 11)
 	for q: Array in [[3, 6], [W - 3, 4]]:
-		_pine(img, int(q[0]), hz + int(q[1]), false)
+		_pine(img, int(q[0]), hz + int(q[1]), Look.snowy())
 	var x0 := 7
 	var w := W - 14
 	var y1 := top + 16 + STALL_ROW * 2 + 6
@@ -694,7 +694,7 @@ func _paint_kitchen(img: Image, gifts: bool) -> void:
 	_hills(img, hz - 14, 8.0, 0.045, 1.6, hz + 4, Color("#9fc98a"))
 	_ground(img, hz, Color("#86b862"), 21)
 	for q: Array in [[4, 5, 1], [18, 2, 1], [W - 4, 3, 1], [W - 18, 6, 1]]:
-		_pine(img, int(q[0]), hz + int(q[1]), false)
+		_pine(img, int(q[0]), hz + int(q[1]), Look.snowy())
 	# 對話框
 	var x := 72
 	var w := W - x - 6

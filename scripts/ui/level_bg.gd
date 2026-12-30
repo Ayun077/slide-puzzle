@@ -34,7 +34,7 @@ static func look_of(g: Node) -> String:
 
 ## top = 標題列上緣（格）
 static func texture(id: String, w: int, h: int, top: int) -> ImageTexture:
-	var key := "%s|%d|%d|%d" % [id, w, h, top]
+	var key := "%s|%d|%d|%d|%s" % [id, w, h, top, Look.season()]
 	if not _tex.has(key):
 		_tex.clear()
 		var p: RefCounted = load("res://scripts/ui/level_bg.gd").new(null)
@@ -61,7 +61,7 @@ func _tufts(img: Image, y0: int, soil: Color, n: int, s: int) -> void:
 ## 上面天空和遠景，地平線在盤面上緣後面，下面是地面
 func _paint_view(img: Image, id: String, top: int) -> void:
 	var fest: Dictionary = FEST.get(id.trim_prefix("fest:"), {}) if id.begins_with("fest:") else {}
-	var soil := Color(String(fest["ground"] if not fest.is_empty() else LOOK[id]["soil"]))
+	var soil := Color(String(fest["ground"])) if not fest.is_empty() else Look.c(Color(String(LOOK[id]["soil"])))
 	var hz := top + 47
 	var sky: Array = fest["sky"] if not fest.is_empty() else DUSK.get(id, ["#86c8ec", "#dcf1f7"])
 	_sky(img, 0, hz, Color(String(sky[0])), Color(String(sky[1])))

@@ -49,6 +49,7 @@ func _picture(img: Image, parent: Control) -> TextureRect:
 
 func _paint_bank(img: Image) -> void:
 	var c := Color("#d2dfe8") if _floor > 10 else Color("#8f9c88") if _floor > 5 else Color("#6da04b")
+	c = Look.c(c)
 	_ground(img, LIP, c, 23)
 	for x in W:
 		var top := LIP - 2 - int(roundf(1.4 * sin(x * 0.07) + 0.8 * sin(x * 0.19)))

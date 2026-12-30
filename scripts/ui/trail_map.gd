@@ -11,6 +11,7 @@ const PixelSprites = preload("res://scripts/ui/pixel_sprites.gd")
 const PageDeco = preload("res://scripts/ui/page_deco.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const Critters = preload("res://scripts/ui/critters.gd")
+const Look = preload("res://scripts/ui/season_look.gd")
 
 const U := 4.0              # 一顆像素多大
 const GAP := 168.0          # 兩層之間的高度
@@ -203,7 +204,8 @@ func _draw_world() -> void:
 
 ## 地面：由下往上從樹林、岩石到雪地，相鄰兩色用網點混
 static func _ground() -> ImageTexture:
-	if not _tex.has("ground"):
+	var key := "ground|" + Look.season()
+	if not _tex.has(key):
 		var h := int(WORLD_H / U)
 		var img := Image.create(4, h, false, Image.FORMAT_RGBA8)
 		for y in h:
@@ -211,10 +213,10 @@ static func _ground() -> ImageTexture:
 			var k := int(t)
 			for x in 4:
 				var up := 1 if t - k > (BAYER[x + (y % 4) * 4] + 0.5) / 16.0 else 0
-				img.set_pixel(x, y, Color(String(GROUND[mini(k + up, GROUND.size() - 1)])))
+				img.set_pixel(x, y, Look.c(Color(String(GROUND[mini(k + up, GROUND.size() - 1)]))))
 		img.resize(int(4 * U), int(h * U), Image.INTERPOLATE_NEAREST)
-		_tex["ground"] = ImageTexture.create_from_image(img)
-	return _tex["ground"]
+		_tex[key] = ImageTexture.create_from_image(img)
+	return _tex[key]
 
 
 ## 山頂：兩旁露出天空，山越往上越窄
@@ -247,7 +249,7 @@ func _draw_scenery(w: float) -> void:
 		y += 62.0
 	for k in 46:  # 地上的小草、小石頭
 		var p := Vector2(r.randf_range(0.12, 0.88) * w, r.randf_range(430.0, WORLD_H - 20.0)).snapped(Vector2(U, U))
-		var c := Color("#b9c8d2") if p.y < WORLD_H * 0.34 else (Color("#8d9a92") if p.y < WORLD_H * 0.6 else Color("#5f9446"))
+		var c := Color("#b9c8d2") if p.y < WORLD_H * 0.34 else (Color("#8d9a92") if p.y < WORLD_H * 0.6 else Look.c(Color("#5f9446")))
 		_world.draw_rect(Rect2(p, Vector2(U, U)), c)
 		_world.draw_rect(Rect2(p + Vector2(U * 2, 0), Vector2(U, U)), c)
 		_world.draw_rect(Rect2(p + Vector2(U, U), Vector2(U, U)), c)
@@ -255,7 +257,7 @@ func _draw_scenery(w: float) -> void:
 		var at := Vector2(float(it[0]), float(it[1]))
 		var kind := "snowpine"
 		if at.y > WORLD_H * 0.62:
-			kind = "pine"
+			kind = "snowpine" if Look.snowy() else "pine"
 		elif at.y > WORLD_H * 0.36:
 			kind = "rock"
 		var t := _scenery(kind)
@@ -313,10 +315,11 @@ func _draw_paths(w: float) -> void:
 
 func _dots(a: Vector2, b: Vector2, s: float, alpha: float) -> void:
 	var n := int(a.distance_to(b) / 22.0)
+	var ink := Color("#9a7a50") if Look.snowy() else Color(1.0, 0.96, 0.86)  # 白點在雪地上看不到
 	for i in range(1, n):
 		var p := a.lerp(b, float(i) / n).snapped(Vector2(U, U)) - Vector2(s, s) * 0.5
 		_world.draw_rect(Rect2(p + Vector2(0, U), Vector2(s, s)), Color(0.2, 0.15, 0.08, 0.28 * alpha))
-		_world.draw_rect(Rect2(p, Vector2(s, s)), Color(1.0, 0.96, 0.86, alpha))
+		_world.draw_rect(Rect2(p, Vector2(s, s)), Color(ink, alpha))
 
 
 ## 還看不到的高度：一層層的雲
