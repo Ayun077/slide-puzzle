@@ -78,6 +78,7 @@ body[data-chapter="9"] {
 .hidden { display: none !important; }
 
 .parlor-stage {
+  position: relative;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
@@ -89,63 +90,26 @@ body[data-chapter="9"] {
   padding: 0 10px;
 }
 
-.side-panel {
-  display: none;
-  width: 240px;
-  height: calc(100dvh - 18px);
-  max-height: 700px;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  background: linear-gradient(175deg, #4b2b18, #27150c);
-  border: 2.5px solid var(--brass);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #1a0f09;
-  color: var(--paper);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-@media (min-width: 980px) {
-  .side-panel { display: flex; }
-}
-
-.side-card {
-  background: rgba(244, 232, 206, 0.96);
-  color: var(--ink);
-  border: 2px solid #29211f;
-  padding: 8px 9px;
-  box-shadow: inset 0 0 0 1px rgba(180, 134, 46, 0.45);
-}
-.side-card.dark {
-  background: #1b0f09;
-  color: #f4e6cb;
-  border-color: var(--brass);
-}
-.side-title {
-  font-size: 12px;
-  font-weight: 900;
-  color: var(--crimson);
-  border-bottom: 1.5px solid rgba(168, 43, 36, 0.28);
-  padding-bottom: 3px;
-  margin-bottom: 5px;
-}
-.side-card.dark .side-title {
-  color: #f0d078;
-  border-bottom-color: rgba(240, 208, 120, 0.25);
-}
-.side-body {
-  font-size: 12px;
-  line-height: 1.42;
-  font-family: var(--font-body);
-}
-.side-kv {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  padding: 2px 0;
-  border-bottom: 1px dashed rgba(36, 25, 18, 0.14);
-}
-.side-kv:last-child { border-bottom: none; }
+/* 電腦版兩側：後面是店裡的場景（paintStageScene），資訊寫在貼牆的紙上 */
+.stage-scene { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+@media (min-width: 640px) { .stage-scene { display: block; } }
+.parlor-stage > :not(.stage-scene) { position: relative; }
+.side-panel { display: none; width: 236px; align-self: flex-start; margin-top: max(92px, 13dvh); max-height: calc(84dvh - max(92px, 13dvh) - 20px); flex-direction: column; gap: 11px; overflow: hidden auto; scrollbar-width: none; flex-shrink: 0; }
+.side-panel::-webkit-scrollbar { display: none; }
+@media (min-width: 980px) { .side-panel { display: flex; } }
+.side-card { flex: none; padding: 11px 13px 12px; color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 10px; }
+.side-card.dark { color: #eae3d0; background: #3d55c2; }
+.side-title { margin-bottom: 6px; font-size: 17px; font-weight: 900; line-height: 1.25; }
+.side-body { font-size: 13px; line-height: 1.5; font-family: var(--font-body); }
+.side-kv { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 14px; border-top: 1.5px solid #cfc19c; }
+.side-ball { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 17px; line-height: 1.25; }
+.side-ball canvas { flex: none; width: 56px; height: 56px; }
+.side-charms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.side-charms span { position: relative; display: block; }
+.side-charms :is(img, canvas) { display: block; width: 100%; height: auto; margin: 0; }
+.side-charms i { position: absolute; right: -4px; bottom: -4px; min-width: 16px; padding: 0 3px; font-style: normal; font-size: 12px; line-height: 16px; text-align: center; color: #eae3d0; background: #29211f; border-radius: 5px; }
+.side-keys { display: flex; align-items: center; gap: 9px; }
+.side-keys kbd { flex: none; padding: 5px 12px; font: 900 13px/1.2 var(--font-display); color: #29211f; background: #eae3d0; border: 2px solid #29211f; border-radius: 5px; }
 
 .parlor-bg {
   /* 用父層寬度而不是 vw：部分 Android WebView 的 vw 比實際畫面寬，整台會被推出右邊（主頁看起來偏右） */
