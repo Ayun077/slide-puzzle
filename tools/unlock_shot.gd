@@ -59,23 +59,35 @@ func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
 	SaveData.enabled = false
 	print("shot 先去過營地 ", "OK 不再指" if not (is_instance_valid(m2._dialog) and "_tab" in m2._dialog and m2._dialog._tab != null) else "沒過：還在指")
-	# 營地第一次進去最多同時跳三條（金幣夠了、長出東西、點點看家具）：一條排一條
-	await get_tree().create_timer(2.6).timeout
-	m2._close_dialog()
-	st2.data["gold"] = 777
-	st2.data["growth_seen"] = []
+	# 第一次進營地：先只有松鼠那句，點掉之後其他的一次一條
+	var st3 = load("res://scripts/core/save_store.gd").new()
+	SaveData.store = st3
+	st3.mark_cleared("a", 1, 3)
+	st3.data["nickname"] = "Mori"
+	st3.data["gold"] = 777
+	st3.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask"])
+	var m3: Node = await _open("res://scenes/main_menu.tscn")
+	m3._close_dialog()
 	SaveData.enabled = true
-	m2.show_cabin("out")
+	m3.show_cabin("out")
+	Ui.announce_stickers(m3, load("res://scripts/core/achievements.gd").LIST.slice(0, 2).map(func(a: Dictionary) -> String: return a["id"]))
+	await get_tree().create_timer(2.0).timeout
 	SaveData.enabled = false
-	await get_tree().create_timer(0.6).timeout
-	m2._close_dialog()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var ts: Array = m2.get_children().filter(func(c: Node) -> bool: return c.has_meta("toast") and not c.is_queued_for_deletion())
-	var over := false
-	for a in ts.size():
-		for b in a:
-			over = over or ts[a].get_rect().intersects(ts[b].get_rect())
-	print("shot 三條提示 ", "OK 沒疊" if ts.size() == 3 and not over else "沒過 %d" % ts.size())
-	_sv.get_texture().get_image().save_png("%s/toast.png" % _arg("out", ""))
+	var tips := func() -> Array: return m3.get_children().filter(func(c: Node) -> bool: return c.has_meta("tip") and not c.is_queued_for_deletion())
+	print("shot 松鼠講話時 ", "OK 沒有別的提示" if tips.call().is_empty() and is_instance_valid(m3._dialog) else "沒過")
+	_sv.get_texture().get_image().save_png("%s/tip0.png" % _arg("out", ""))
+	SaveData.enabled = true
+	await _tap_at(Vector2(360, 160))
+	SaveData.enabled = false
+	var most := 0
+	var said: Array = []
+	for k in 100:
+		await get_tree().create_timer(0.1).timeout
+		var now: Array = tips.call()
+		most = maxi(most, now.size())
+		if not now.is_empty() and not now[0].get_instance_id() in said:
+			said.append(now[0].get_instance_id())
+			await get_tree().create_timer(0.7).timeout
+			_sv.get_texture().get_image().save_png("%s/tip%d.png" % [_arg("out", ""), said.size()])
+	print("shot 點掉之後 ", "OK 一次一條，共 3 條" if most == 1 and said.size() == 3 else "沒過 同時 %d 條，共 %d 條" % [most, said.size()])
 	get_tree().quit()

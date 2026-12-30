@@ -45,6 +45,7 @@ var show_hint := true            # 空蕩蕩時的提示文字（主頁橫幅不
 var people: Array = []           # 在這裡走動的人物外觀（第一個是玩家，其他是拜訪過的朋友）
 var music_on := true             # 音樂開著時人物會不時跳舞
 var growth: Array = []           # 屋外營地：過關長出來的小東西（CampGrowth.list，2026-12-01）
+var _growth_at := 0.0
 var growth_new: Array = []       # 這次才第一次看到的（關卡編號），閃幾秒
 var growth_ripe: Array = []      # 今天熟了可以採收的（關卡編號），頭上冒小泡泡
 var carvings := 0                # 木匠來訪送的小方塊有幾塊（visitors.gd blocks，2026-12-19）
@@ -1534,11 +1535,18 @@ func house_rect() -> Rect2:
 	return Rect2(Vector2(x0 - 3, base - 20 - 13) * px, Vector2(44 + 6, 20 + 13 + 1) * px)
 
 
+## 說「長出新東西」的那一刻才開始閃
+func show_growth(levels: Array) -> void:
+	growth_new = levels
+	_growth_at = _t
+
+
 ## 剛長出來的東西：頭上閃幾顆星、慢慢冒出來的感覺（前 6 秒）
 func _pixel_growth_fx(px: int, gw: int, gh: int) -> void:
-	if growth_new.is_empty() or _t > 6.0:
+	var age := _t - _growth_at
+	if growth_new.is_empty() or age > 6.0:
 		return
-	var a := clampf(1.0 - (_t - 4.0) / 2.0, 0.0, 1.0)
+	var a := clampf(1.0 - (age - 4.0) / 2.0, 0.0, 1.0)
 	for it: Dictionary in growth:
 		if not (int(it["level"]) in growth_new):
 			continue

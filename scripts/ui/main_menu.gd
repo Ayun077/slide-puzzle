@@ -505,7 +505,8 @@ func show_cabin(area: String = "") -> void:
 	if Badges.cabin_first_buy(SaveData.store):
 		SaveData.store.data["seen_intro"].append("first_furniture_tip")
 		SaveData.save_data()
-		Ui.toast(self, tr("金幣夠買第一件家具囉！從木架上挑一件吧" if CampRooms.on() else "金幣夠買第一件家具囉！往下滑挑一件擺進營地吧"), 3.0)
+		if "help_cabin" in SaveData.store.data["seen_intro"]:  # 第一次進來時松鼠正在講買家具，不用再講一次（2026-12-30）
+			queue_tip("buy", func() -> void: Ui.toast(self, tr("金幣夠買第一件家具囉！從木架上挑一件吧" if CampRooms.on() else "金幣夠買第一件家具囉！往下滑挑一件擺進營地吧"), 3.0))
 	var keep_scroll := area != "" and area == _cabin_area
 	if area != "" and area != _cabin_area:
 		_cabin_edit = false  # 換空間就離開擺放模式
@@ -540,10 +541,13 @@ func show_cabin(area: String = "") -> void:
 	if _cabin_area == "out":
 		var grown := CampGrowth.unseen(st.data["cleared"]["a"], st.data["growth_seen"])
 		if not grown.is_empty():
-			room.growth_new = grown
-			st.data["growth_seen"] = (st.data["cleared"]["a"] as Array).duplicate()
-			SaveData.save_data()
-			Ui.toast(self, tr("營地長出了 %d 樣新東西！") % grown.size(), 2.2)
+			queue_tip("grown", func() -> void:
+				if not is_instance_valid(room) or room.is_queued_for_deletion():
+					return  # 已經離開營地：沒記成看過，下次進來再說
+				room.show_growth(grown)
+				st.data["growth_seen"] = (st.data["cleared"]["a"] as Array).duplicate()
+				SaveData.save_data()
+				Ui.toast(self, tr("營地長出了「%s」！") % tr(CampGrowth.name_of(CampGrowth.kind_of(int(grown[0])))) if grown.size() == 1 else tr("營地長出了 %d 樣新東西！") % grown.size(), 2.2))
 		# 採收、點池塘／營火／信箱（2026-12-01 開發者：採收、收斂入口）
 		room.growth_ripe = CampGrowth.ripe(st, SaveData.today())
 		room.camp_tap = true
@@ -555,7 +559,7 @@ func show_cabin(area: String = "") -> void:
 		if PixelUi.on() and not "tap_items_tip" in st.data["seen_intro"] and "help_cabin" in st.data["seen_intro"]:
 			st.data["seen_intro"].append("tap_items_tip")
 			SaveData.save_data()
-			Ui.toast(self, tr("點點看家具，每件都有反應！"), 2.5)
+			queue_tip("tap", func() -> void: Ui.toast(self, tr("點點看家具，每件都有反應！"), 2.5))
 	room.frame_rows = _latest_picture()
 	if full:
 		top.queue_free()
@@ -2222,6 +2226,39 @@ func _show_unlock_guide() -> void:
 ## ---------- 遊戲說明（2026-11-30 開發者：「引導太少、功能說明不全」，資料在 scripts/core/onboarding.gd 的 HELP）----------
 
 ## A. 第一次打開某個功能：跳一次說明卡（已經有別的彈窗就這次先不跳，下次打開再說）
+## 提示排隊：松鼠或視窗還在、前一條還沒消失，就先等著，一次只出一條（2026-12-30）
+var _tips: Array = []
+var _tip_clock: Timer
+
+
+func queue_tip(id: String, show_it: Callable) -> void:
+	_tips = _tips.filter(func(t: Array) -> bool: return t[0] != id)
+	_tips.append([id, show_it])
+	if not _tip_clock:
+		_tip_clock = Timer.new()
+		_tip_clock.wait_time = 0.3
+		_tip_clock.timeout.connect(_next_tip)
+		add_child(_tip_clock)
+		_tip_clock.tree_exiting.connect(func() -> void:  # 還沒貼出來就去玩關卡：貼紙留到下次回主頁
+			for t: Array in _tips:
+				if String(t[0]).begins_with("sticker:"):
+					Session.held_stickers.append(String(t[0]).trim_prefix("sticker:")))
+	if _tip_clock.is_stopped():
+		_tip_clock.start()
+
+
+func _next_tip() -> void:
+	if _tips.is_empty():
+		_tip_clock.stop()
+		return
+	if is_instance_valid(_dialog) and not _dialog.is_queued_for_deletion():
+		return
+	for c in get_children():
+		if c.has_meta("tip") and not c.is_queued_for_deletion():
+			return
+	(_tips.pop_front()[1] as Callable).call()
+
+
 func help_once(key: String) -> void:
 	if SaveData.enabled and Unlocks.REQ.has(key):  # 自己先走進來過，回主頁就不用再說「新功能」（過關畫面的「回營地」）
 		_mark_guide_seen(key)

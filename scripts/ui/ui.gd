@@ -852,6 +852,9 @@ static func announce_stickers(parent: Control, ids: Array) -> void:
 		if load("res://scripts/core/achievements.gd").find(String(id)).is_empty():
 			continue
 		var sid := String(id)
+		if parent.has_method("queue_tip"):  # 主頁、營地：跟其他提示一起排隊
+			parent.queue_tip("sticker:" + sid, func() -> void: _sticker_toast(parent, sid))
+			continue
 		parent.get_tree().create_timer(0.3 + k * 1.8).timeout.connect(func(): if is_instance_valid(parent): _sticker_toast(parent, sid))
 		k += 1
 
@@ -907,6 +910,7 @@ static func _sticker_toast(parent: Control, id: String) -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _box(Color(0.29, 0.2, 0.12, 0.92), 24))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.set_meta("tip", true)
 	panel.add_child(sticker_row([id]))
 	parent.add_child(panel)
 	panel.reset_size()
@@ -948,6 +952,7 @@ static func toast(parent: Control, text: String, seconds: float = 2.0, top: bool
 		else:
 			panel.position.y = maxf(panel.position.y, c.position.y + c.size.y + 8.0)
 	panel.set_meta("toast", top)
+	panel.set_meta("tip", true)
 	panel.set_meta("said", text)
 	var tw := panel.create_tween()
 	tw.tween_interval(seconds)
