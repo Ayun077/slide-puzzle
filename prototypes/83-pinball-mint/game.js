@@ -2896,7 +2896,7 @@
   // ---------- Catalogs: 10 Parts, 21 Relics, 10 Marbles, 6 Themes, 8 Upgrades ----------
   const PARTS = {
     gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '撞一下，珠子多值 $18', descJa: '当たるたびに玉の価値 +$18（★で上がる）', descEn: '+$18 ball value per hit (scales with stars)' },
-    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に分かれる（★3は3玉、1玉1回）。分かれた玉は部品の加算が6割', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 60% from parts' },
+    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に分かれる（★3は3玉、1玉1回）。分かれた玉は部品の加算が4割', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 40% from parts' },
     mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  get short() { return `x${drumShow()}`; },  get desc() { return `彈飛珠子，價值 x${drumShow()}。同一顆珠撞到第 2 面起，每面再多 0.1`; }, get descJa() { return `玉を弾いて価値 x${drumShow()}。同じ玉が2面目から当たるごとに +0.1（同じ太鼓は1玉1回）`; }, get descEn() { return `Bounces the ball, value x${drumShow()}. Each extra drum the same ball hits adds +0.1`; } },
     piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆出 $90', descJa: '3回当たると +$90、中央の花弁も開く', descEn: '3 hits burst cash & open center tulip' },
     magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '把珠子吸過來，擦過就給錢', descJa: '玉を引き寄せ、触れると小銭', descEn: 'Pulls nearby balls & grants cash on graze' },
@@ -2908,7 +2908,7 @@
     // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
     torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉がくぐると価値 x1.45（★2 x1.7・★3 x2、1玉1回）', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
     omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびにくじ引き：大吉 x1.6／吉 +$25／凶 x0.7（★で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
-    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', get desc() { return run && run.week ? '撞一下存 $40，有珠進正中央就全領' : '撞一下存珠子幣值的四成，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成'; }, get descJa() { return run && run.week ? '当たるたびに $40 を貯め、中央に入ると全額受け取る' : '当たるたびに玉の価値の4割を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ'; }, get descEn() { return run && run.week ? 'Banks $40 a hit. A center ball pays it all' : 'Banks 40% of the ball value a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over'; } },
+    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', get desc() { return run && run.week ? '撞一下存 $40，有珠進正中央就全領' : '撞一下存珠子幣值的三成，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成'; }, get descJa() { return run && run.week ? '当たるたびに $40 を貯め、中央に入ると全額受け取る' : '当たるたびに玉の価値の3割を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ'; }, get descEn() { return run && run.week ? 'Banks $40 a hit. A center ball pays it all' : 'Banks 30% of the ball value a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over'; } },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押す。その玉が中央に入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給錢越多，珠子也變值錢。提燈會一起變亮', descJa: '当たるほど灯りが増し、現金も玉の価値も上がる', descEn: 'Heats up each hit: more cash and ball value' }
   };
@@ -2918,7 +2918,8 @@
   // 單機平衡（2026-12-15）：分裂過的珠子（母珠、分身、雙發的第 2 顆）撞零件，加值與賞金都打折，
   // 不然珠子越多、加值就跟著翻倍。對戰有自己的彈珠倍率校準，不吃這條。
   const SPLIT_SHARE = 0.6;
-  function partShare(b) { return b.thin && !run.vs ? SPLIT_SHARE : 1; }
+  const WIND_SHARE = 0.4, WIND_CAP = 0.5; // 主線：風車分出來的珠子撞零件只拿四成；順風一次最多加珠子幣值的一半（前期珠子才十幾元，固定加十幾等於翻倍）。名台、對戰照舊
+  function partShare(b) { return !b.thin || run.vs ? 1 : b.wind && soloExtras() ? WIND_SHARE : SPLIT_SHARE; }
   // 齒輪「中央連莊」（單機）：同一波第 2 顆起進正中央，倍率加這麼多。改造代號沿用 nudgeCap，買過的等級不會不見
   const CENTER_STREAK = [0, 2, 4, 6];
   const ONI_CENTER = [0, 100, 180, 300]; // 鬼瓦面：進正中央多給的現金
@@ -12155,7 +12156,7 @@
   const SECT_SAY = Object.fromEntries(Object.keys(SECT_HOW).map(id => [id, SECT_HOW[id][1]]));
   // 盤面裝 n 個時的數字（★1）。說明頁、補給卡共用，改平衡時跟著常數走
   function sectNum(id, n) {
-    if (id === 'split') return n < 2 ? '1→2' : `+$${PINWHEEL_WIND * (n - 1)}`;
+    if (id === 'split') return n < 2 ? '1→2' : `+$${Math.round(PINWHEEL_WIND * WIND_SHARE * (n - 1))}`;
     if (id === 'mult') { let v = 1; for (let i = 0; i < n; i++) v *= DRUM_SOLO[0] + MUL_STEP * i; return `x${n < 2 ? v : v.toFixed(1)}`; }
     if (id === 'saisen') return `${Math.round(POT_VAL * 100 * n)}%`;
     if (id === 'lantern') return `+$${6 * n}`;
@@ -12307,7 +12308,7 @@
       if (id === 'split') ball([[0.45, 30, 20], [1.2, 4, 96]]);
     }
     if (id === 'gong') fdBall(c, 58, 74, 6); // 場上另一顆珠：沒撞到也加錢
-    const [w1, w2] = { split: ['1→2', '+$18'], mult: [`x${DRUM_SOLO[0]}`, `x${DRUM_SOLO[0] + MUL_STEP}`], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
+    const [w1, w2] = { split: ['1→2', `+$${Math.round(PINWHEEL_WIND * WIND_SHARE)}`], mult: [`x${DRUM_SOLO[0]}`, `x${DRUM_SOLO[0] + MUL_STEP}`], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
     if (near(0.45, 1.0)) fdText(c, w1, 34, 14, 16);
     if (t > 1.0) { fdText(c, w2, 98, 22, 19); if (id === 'gong') fdText(c, w2, 34, 80, 15); }
   }
@@ -14543,7 +14544,7 @@
     if (p && isModPeg(p)) payAdd(p.id, p.type, amt);
   }
   const saisenBoxes = () => sameParts('saisen');
-  const POT_VAL = 0.4; // 單機每下存珠子幣值的幾成（以前固定 $40，前期珠子便宜時太多）；名台照舊 $40
+  const POT_VAL = 0.3; // 單機每下存珠子幣值的幾成（以前固定 $40，前期珠子便宜時太多）；名台照舊 $40
   const POT_SHARE = 1; // 賽錢箱派：存的錢乘上袋口倍率的幾成
   function payPot(pot) {
     const by = run.potBy || {}, sum = Object.values(by).reduce((a, v) => a + v, 0);
@@ -15020,7 +15021,7 @@
     plank: [['改道', '改道', 'Turn'], ['再點一次可翻轉', 'もう一度で反転', 'tap to flip']],
     torii: [['×1.45', '×1.45', '×1.45'], ['珠子穿過去', '玉がくぐる', 'pass through']],
     omikuji: [['×1.6', '×1.6', '×1.6'], ['大吉才有，小心凶', '大吉のとき。凶に注意', 'if lucky']],
-    saisen: [['存 40%', '貯 40%', 'Bank 40%'], ['存幣值，進中央全領', '玉の価値を貯めて、中央で受取', 'ball value, center pays']],
+    saisen: [['存 30%', '貯 30%', 'Bank 30%'], ['存幣值，進中央全領', '玉の価値を貯めて、中央で受取', 'ball value, center pays']],
     dohyo: [['+5 倍', '+5倍', '+x5'], ['推進正中央', '中央へ押し出す', 'shoved to center']],
     lantern: [['蓄熱', '蓄熱', 'Heat'], ['越撞越亮，越給錢', '当たるほど稼ぐ', 'more per hit']],
     passive_pins: [['+$4', '+$4', '+$4'], ['每撞一次銅釘', '銅釘に当たるたび', 'per brass pin']],
@@ -15047,7 +15048,7 @@
     if (pk.sect === 'lantern') return [L(...DRAFT_FACE.lantern[0]), L(`${n} 盞一起變亮`, `${n}灯とも明るく`, `${n} heat up together`)];
     if (pk.sect === 'omikuji') return [sectNum('omikuji', n), L('大吉，抽不到凶', '大吉・凶なし', 'great, no bad')];
     if (pk.sect === 'gong') return [`+$${15 * n}`, L('敲響一次，全場', '1回で全玉', 'all balls, per ring')];
-    return ['1→2', L('分珠再撞 +$18', '分かれた玉 +$18', 'split balls +$18')];
+    return ['1→2', L('分珠再撞 +$7', '分かれた玉 +$7', 'split balls +$7')];
   }
   // 盤面上能升星的零件；一個都沒有時，齒輪超頻改成補零件，卡面、示範、效果都看這裡
   const starable = () => run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && pg.type !== 'plank' && (pg.level || 1) < 3);
@@ -22098,7 +22099,7 @@
             sfxBrassPin(b.combos + 1);
           } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
             b.splitUsed = true;
-            b.thin = true;
+            b.thin = b.wind = true;
             if (!run.train) save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
             const kzLv = relicLv('kazaguruma');
             const kzAdd = kzLv === 3 ? 11 : kzLv === 2 ? 6 : kzLv === 1 ? 3 : 0;
@@ -22115,7 +22116,7 @@
                 owner: b.owner || 0,
                 x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                 vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
-                r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, mulHits: { ...b.mulHits }, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
+                r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, wind: true, mulHits: { ...b.mulHits }, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
                 anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
                 steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, chainN: b.chainN || 0, inPlay: true,
                 anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
@@ -22130,7 +22131,7 @@
             sfxPinwheel();
           } else if (p.type === 'split' && (b.pegHits[p.id] || 0) === 1) {
             // 順風：已經分裂過的珠子撞到另一個風車，改成加幣值（每個風車每顆珠只算第一次；剛分出來的那個已記過一次，不會重複拿）
-            const add = Math.round(PINWHEEL_WIND * starMul);
+            const add = Math.max(1, Math.round(soloExtras() ? Math.min(PINWHEEL_WIND * starMul, b.val * WIND_CAP) : PINWHEEL_WIND * starMul));
             b.val = Math.min(9999, b.val + add);
             addPopup(p.x, p.y, `${L('順風+', '追い風+', 'WIND+')}${add}`, '#1f5e63');
             sfxPinwheel();
@@ -23169,7 +23170,7 @@
                 x: px + (pIdx === 0 ? 14 : -14), y: py,
                 vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
                 r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
-                splitUsed: b.splitUsed, thin: true, mulHits: { ...b.mulHits }, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
+                splitUsed: b.splitUsed, thin: true, wind: b.wind, mulHits: { ...b.mulHits }, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
                 gimmickUsed: true, gatePassed: b.gatePassed, steamCount: 0, mintBoost: b.mintBoost || 1,
                 inPlay: true, anchorX: px, anchorY: py, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
                 pegCd: {}, pegHits: {}, trail: []
@@ -23960,11 +23961,11 @@
   const TRAIN_STAGE = 12, TRAIN_SECS = 60, TRAIN_GAP = 0.72, TRAIN_BALLS = 30;
   // 每天換一組零件，七組照星期輪（從星期日起）；每組的帳單各自量過，改零件就要重量
   const TRAIN_DAYS = [
-    { bill: 91000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
-    { bill: 87000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
-    { bill: 135000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
-    { bill: 95000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
-    { bill: 77000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
+    { bill: 86000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
+    { bill: 81000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
+    { bill: 125000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
+    { bill: 88000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
+    { bill: 75000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
     { bill: 97000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
     { bill: 106000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
   ];
@@ -26255,7 +26256,7 @@
       // 闖關模擬（逐關平衡檢查用）
       payBest, spawnLanding, landShown, landNote,
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
-      coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
+      coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronWaveEnd, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,

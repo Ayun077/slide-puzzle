@@ -1,6 +1,6 @@
 // 流派強度比較：同一個會打的玩家打完整局，只差補給挑哪一派
 // 用法：node sim/sect.bench.mjs <關,..> <每派局數> [另一份 game.js] ；環境變數 SET='MUL_STEP=0.3,POT_SHARE=0.5' 覆寫常數
-// GEAR=max：天下布武印三魂、改造全滿、沒有回饋品（使用者 2026-12-25 校準用的配備），★3 會選分支、用最熱的力道；AIM=1 像名人師傅一樣瞄準本派核心；BAN=零件或小物id,.. 不拿這些（找強的原因用）；DUO=1 開局就給 6 個本派核心（配 STACK=1 就是兩台★3，量「湊成之後多強」）；STACK=1 先疊到★3 再放新的（不加是先填滿孔，幾乎湊不到★3）；RAW=1 印每局原始數字好合併
+// GEAR=mid：養成途中；GEAR=max：天下布武印三魂、改造全滿、沒有回饋品（使用者 2026-12-25 校準用的配備），★3 會選分支、用最熱的力道；AIM=1 像名人師傅一樣瞄準本派核心；BAN=零件或小物id,.. 不拿這些（找強的原因用）；DUO=1 開局就給 6 個本派核心（配 STACK=1 就是兩台★3，量「湊成之後多強」）；STACK=1 先疊到★3 再放新的（不加是先填滿孔，幾乎湊不到★3）；RAW=1 印每局原始數字好合併
 // 印出整局賺的錢（中位數）與「湊到幾個本派零件」。一成內是雜訊
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -13,6 +13,7 @@ G = G.replace('const m = vsMarble(o);\r\n    if (!rows)', 'const m = run.vs ? vs
 const api = loadShowaHeadless(G, readFileSync(new URL('index.html', R), 'utf8'), { save: { tutorialDone: true, playerName: 't', gems: 9e6, clearedStages: [...Array(29).keys()] } });
 const MAX = process.env.GEAR === 'max';
 if (MAX) { api.fillFullSave(); Object.assign(api.save, { mainCharms: [], giftParts: [], artifacts: [], equippedMarble: 'shogun' }); api.save.marbleSouls.shogun = ['sakura', 'jade', 'koban']; }
+if (process.env.GEAR === 'mid') { Object.assign(api.save.upgrades, { extraDrops: 1, tulipBoost: 1, draftSlots: 1 }); api.save.unlockedMarbles = ['brass', 'jade']; api.save.equippedMarble = 'jade'; } // 養成途中：翠玉珠、三項改造各 1 級
 const S = {
   風車: [['split'], ['gold', 'abacus'], ['kazaguruma', 'maneki', 'koi_nobori']],
   太鼓: [['mult'], ['torii', 'gold'], ['heavy_anvil', 'hikeshi_matoi']],
