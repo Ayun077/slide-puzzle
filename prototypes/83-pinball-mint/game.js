@@ -7905,7 +7905,7 @@
       lblMixAudioNote.textContent = L('遊戲配樂會換成簡單版', 'ゲームの曲は簡易版になります', 'Game music switches to a simple version');
       lblMixAudioNote.classList.toggle('hidden', !save.settings.mixAudio || audioSessionSupported());
     }
-    openNameFromSetBtn.innerHTML = slipHtml('name', L('改名字', '名前変更', 'Rename'), escHtml(save.playerName || L('還沒取', '未設定', 'Not set')));
+    openNameFromSetBtn.innerHTML = slipHtml('name', L('名字・人像', '名前・人物', 'Name & face'), escHtml(save.playerName || L('還沒取', '未設定', 'Not set')));
     closeSettingsBtn.textContent = L('完成', '完了', 'Done');
     { const li = Math.max(0, [...langPills].findIndex(p => p.dataset.lang === (save.settings.lang || 'zh-Hant'))), nd = document.getElementById('dialNeedle'); if (nd) nd.style.setProperty('--at', li); }
     langPills.forEach(p => p.classList.toggle('active', p.dataset.lang === (save.settings.lang || 'zh-Hant')));
@@ -18697,7 +18697,7 @@
       return b;
     };
     add(L('收起來', '閉じる', 'Close'), 'ghost').dataset.esc = '';
-    if (mine) add(L('改名字', '名前変更', 'Rename'), 'ghost', openNameModal);
+    if (mine) add(L('名字・人像', '名前・人物', 'Name & face'), 'ghost', openNameModal);
     if (mine) add(L('換款式', '柄を替える', 'Style'), '', () => { lookCat = 'plate'; openVsShop(); });
     plateEl.classList.remove('hidden');
     if (load && netHasServer()) load().then(r => { if (r && plateEl.token === token) draw(plateClean(r)); }).catch(() => {}); // 伺服器沒裝 plate.sql：就用手上的資料
@@ -25404,11 +25404,11 @@
   // 人偶排成一列左右滑，點了就換，跟頭銜一樣不用按確定
   function renderNameDolls(center) {
     const box = document.getElementById('nameDolls'), cur = dollMine();
-    box.setAttribute('aria-label', L('對戰的人偶', '対戦の人形', 'Match character'));
+    box.setAttribute('aria-label', L('對戰的人像', '対戦の人物', 'Match portrait'));
     if (!box.children.length) DOLLS.forEach((id, i) => {
       const b = document.createElement('button'), cv = document.createElement('canvas');
       b.type = 'button'; b.className = 'name-doll'; b.dataset.id = id;
-      b.setAttribute('aria-label', L(`人偶 ${i + 1}`, `人形 ${i + 1}`, `Character ${i + 1}`));
+      b.setAttribute('aria-label', L(`人像 ${i + 1}`, `人物 ${i + 1}`, `Portrait ${i + 1}`));
       cv.width = 160; cv.height = 192; b.appendChild(cv);
       b.addEventListener('click', () => {
         if (save.doll === id) return;
