@@ -353,6 +353,25 @@ func show_endless() -> void:
 		_big(_tr("開始！"), 24, z - 42, W - 48, 27, go.bind({"week": wk})).set_meta("go", "new")
 
 
+## n 排積木，從地上往上疊（結束畫面 endless_end.gd 也用這個畫）
+static func _stack(img: Image, x0: int, foot: int, n: int) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 8
+	for row in n:
+		var shift := [0, 1, -1, 0][row % 4] as int
+		for k in 4:
+			var bx := x0 + k * TB + shift
+			var by := foot - (row + 1) * TB
+			var col := Color(BLOCKS[r.randi_range(0, 4)])
+			_block(img, bx, by, TB + 1, col)
+			var d := r.randi_range(0, 3)
+			for q: Array in [[0, -3], [-1, -2], [0, -2], [1, -2], [-2, -1], [0, -1], [2, -1], [0, 0], [0, 1], [0, 2]]:
+				var p := Vector2i(int(q[0]), int(q[1]))
+				for t in d:
+					p = Vector2i(-p.y, p.x)
+				_px(img, bx + 6 + p.x, by + 6 + p.y, Color("#fffaf0"))
+
+
 func _paint_tower(img: Image, twist: String, n: int) -> void:
 	var top := _top_y()
 	var foot := _tower_foot()
@@ -380,22 +399,8 @@ func _paint_tower(img: Image, twist: String, n: int) -> void:
 				_r(img, int(g[0]) + int(g[2]) + int(q[0]), y + int(q[1]), 2, 2, Color("#ffffff"))
 	# 積木塔
 	var x0 := 47 - TB * 2
-	var r := RandomNumberGenerator.new()
-	r.seed = 8
 	_r(img, x0 - 5, foot - 1, TB * 4 + 12, 4, Color("#6c9a4c") if not warm else Color("#64803f"))
-	for row in n:
-		var shift := [0, 1, -1, 0][row % 4] as int
-		for k in 4:
-			var bx := x0 + k * TB + shift
-			var by := foot - (row + 1) * TB
-			var col := Color(BLOCKS[r.randi_range(0, 4)])
-			_block(img, bx, by, TB + 1, col)
-			var d := r.randi_range(0, 3)
-			for q: Array in [[0, -3], [-1, -2], [0, -2], [1, -2], [-2, -1], [0, -1], [2, -1], [0, 0], [0, 1], [0, 2]]:
-				var p := Vector2i(int(q[0]), int(q[1]))
-				for t in d:
-					p = Vector2i(-p.y, p.x)
-				_px(img, bx + 6 + p.x, by + 6 + p.y, Color("#fffaf0"))
+	_stack(img, x0, foot, n)
 	if twist == "bomb":  # 塔邊掛一串爆竹
 		var yy := foot - n * TB + 4
 		var k := 0

@@ -2797,6 +2797,7 @@ func _show_detail(text: String, rank: bool = false) -> void:
 	var bs := [[tr("知道了"), func() -> void: box[0].queue_free(), Ui.ACCENT]]
 	if rank:
 		bs.append([tr("查看排行榜"), _to_level_rank])
+	load("res://scripts/ui/sign_board.gd").use("note")  # 記在筆記紙上，不再疊一間小木屋
 	box.append(Ui.overlay(self, tr("成績"), text, Ui.ACCENT, bs))
 
 
@@ -3106,8 +3107,6 @@ func _endless_over() -> void:
 		lines.append(tr("+%d 金幣") % gold)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
-	if new_best:
-		v.add_child(WinCard.medal_box())
 	v.add_child(Ui.label(Scoring.comma(eboard.score), 96, Color("#3a2414")))
 	if new_best:  # 破紀錄：標題就寫新紀錄，結束的原因收進「成績」（2026-12-30）
 		lines.push_front(String(why))
@@ -3117,7 +3116,12 @@ func _endless_over() -> void:
 	if Release.ONLINE:
 		small.append([tr("查看排行榜"), _to_leaderboard])
 	small.append([tr("成績"), _show_detail.bind("\n".join(lines))])
-	_overlay = Ui.overlay(self, best_line if new_best else String(why), "", Ui.GOOD if new_best else Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT], small], v)
+	if PixelUi.on():  # 滿版場景：積木塔就是這一局的成績（2026-12-30）
+		v.queue_free()
+		_overlay = load("res://scripts/ui/endless_end.gd").new(null).make(self, {"title": best_line if new_best else String(why), "score": eboard.score,
+			"best": int(e["week_best"]), "best_text": best_line, "record": new_best, "twist": String(EndlessBoard.twist_of(week)["id"])}, [tr("再玩一次"), request_start], small)
+	else:
+		_overlay = Ui.overlay(self, best_line if new_best else String(why), "", Ui.GOOD if new_best else Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT], small], v)
 	if new_best:
 		_celebrate()
 	else:
