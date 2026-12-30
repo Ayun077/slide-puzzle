@@ -1,4 +1,4 @@
-"""開場劇情專用的墨丸：逐格動作。用法：python tools/story_cat.py <輸出資料夾> [wake ...]；--install 寫進 assets/story/
+"""開場劇情專用的墨丸：逐格動作。用法：python tools/story_cat.py <輸出資料夾> [wake ...]；--install 寫進 assets/story/；--home 把首頁也會做的那幾個（HOME）連同六套換裝寫進 assets/sumi_home/
 每個動作一張圖，4 欄往下排，一格 460×427（原座標 384×356）。每格的參數在 SHEETS，播放順序與位置在 story-fx.js。
 紙堆、百鬼錄、算盤是獨立的東西，一直放在桌上，不跟著墨丸換頁消失；手（bookarm、countarm）蓋在書和算盤上面。
 不要畫背影（像雪人，被退過）。卷一尾聲以後各章的動作在 story_cat_more.py。"""
@@ -32,12 +32,19 @@ class T:
     def __setattr__(s, n, v): setattr(s._p, n, v)
 
 L, R = [(37, 114), (53, 108), (69, 113), (81, 128)], [(127, 121), (138, 104), (156, 96), (175, 97)]
+def suit(): return A.YEL if A.ACC == 'raincoat' else C  # 身體那塊的顏色：穿雨衣是黃的，手腳還是貓
+def dress(acc):
+    """換裝：外套、頭上的東西跟 sumi_art 同一套；貓又整隻換色"""
+    A.ACC = None if acc == 'none' else acc; pal = A.NEKO if acc == 'nekomata' else A.BASE
+    for d in (vars(A), vars(M_), globals()): d.update({k: v for k, v in pal.items() if k in d})
+    M_.MID = tuple((a+b)//2 for a, b in zip(pal['C'], pal['DK']))
 def face(p, mood, band=True):
     if mood in ('shout', 'squint', 'deaf', 'tired', 'sad', 'talk'):  # 耳朵往兩邊壓
         A.ears(p, ([(22, 104), (2, 74), (-12, 46), (-4, 38), (30, 48), (70, 62), (60, 96)], [(8, 56), (8, 56), (34, 66), (28, 72), (24, 78)]), ([(150, 62), (190, 36), (226, 24), (234, 32), (222, 66), (206, 98), (170, 92)], [(214, 42), (214, 42), (190, 58), (198, 62), (202, 70)]))
     else: A.EA(p)
-    p.fill(C, [(109, 35), (146, 38), (200, 72), (221, 110), (217, 140), (194, 167), (150, 191), (94, 201), (53, 193), (24, 174), (10, 140), (12, 106), (26, 82), (70, 50)])
-    if band:
+    A.head(p, [(109, 35), (146, 38), (200, 72), (221, 110), (217, 140), (194, 167), (150, 191), (94, 201), (53, 193), (24, 174), (10, 140), (12, 106), (26, 82), (70, 50)], [(113, 66), (156, 70), (192, 92), (207, 124), (197, 160), (165, 184), (112, 199), (60, 188), (29, 160), (20, 124), (33, 94), (68, 74)], (115, 118))
+    if A.ACC in ('raincoat', 'ribbon'): A.collar(p, [(66, 190), (94, 201), (150, 191), (198, 163), (200, 172), (186, 188), (152, 206), (112, 216), (78, 207)], [(68, 192), (94, 201), (150, 191), (196, 165)], (118, 221))
+    elif band:
         p.fill(RE, [(66, 190), (94, 201), (150, 191), (198, 163), (200, 172), (186, 188), (152, 206), (112, 216), (78, 207)]); ln(p, [(68, 192), (94, 201), (150, 191), (196, 165)], w=5, gap=1); bell(p, 118, 221)
     fine(p, .35)
     def eye(lid, low, c, r, brow=None):
@@ -106,13 +113,15 @@ def face(p, mood, band=True):
         eye(L, [(80, 131), (63, 137), (48, 131)], (60, 121), (5.2, 11)); eye(R, [(173, 109), (165, 120), (147, 126), (132, 124)], (150, 110), (5.2, 12)); nose()
         ln(p, [(82, 158), (92, 163), (103, 157), (118, 162), (134, 157)], w=8.5, col=K)
     fine(p, 1/.35)
-def arm(p, q, w=46, c=C): p.ln(q, w=w, col=c); p.oval(c, *q[-1], w*.6, w*.54); p.oval(c, *q[0], w*.5, w*.5)
+    if A.ACC: A.wear(p, (177, 48), [(18, 88), (80, 62), (150, 52)], ((58, 117), (155, 105)), 28, (104, 52, 1, -4), (106, 74))
+def arm(p, q, w=46, c=None): c = c or C; p.ln(q, w=w, col=c); p.oval(c, *q[-1], w*.6, w*.54); p.oval(c, *q[0], w*.5, w*.5)
 def pads(p, x, y, k=1.):
     p.oval(PAD, x, y+7*k, 12*k, 9*k)
     for dx, dy in ((-15, -5), (-5, -13), (7, -13), (16, -4)): p.oval(PAD, x+dx*k, y+dy*k, 4.6*k, 5.6*k)
 
-def paw(p, x, y, c=C, k=1.):
+def paw(p, x, y, c=None, k=1.):
     """攤平按在桌上的腳掌：四根圓腳趾連成一排，腳背往手腕收"""
+    c = c or C
     X = lambda q: [(x+k*u, y+k*v) for u, v in q]
     p.fill(c, X([(-14, -30), (14, -30), (24, -14), (37, -5), (40, 6), (32, 13), (22, 10), (16, 17), (4, 18), (-3, 12), (-10, 18), (-23, 16), (-28, 9), (-38, 9), (-42, -1), (-34, -10), (-22, -14)]))
     ln(p, X([(21, 9), (19, -3)]), X([(-3, 12), (-3, -2)]), X([(-27, 8), (-24, -3)]), w=5)
@@ -135,7 +144,7 @@ def sniff(p):
     """仰頭聞空氣，一隻腳停在半空"""
     w = A.WALK[4]; p.fill(DK, w['F']); tail(p, *[sw(q, k) for q, k in zip(w['t'], (.7, 1))])
     p.fill(DK, up([(104, 222), (78, 238), (58, 252), (46, 268), (50, 284), (66, 286), (78, 274), (96, 264), (126, 256)], g('pw'), 236, 284))
-    p.fill(C, [(96, 176), (170, 150), (235, 158), (270, 170), (290, 200), (299, 236), (298, 264), (268, 273), (240, 260), (200, 267), (150, 273), (110, 258), (90, 226)])
+    p.fill(suit(), [(96, 176), (170, 150), (235, 158), (270, 170), (290, 200), (299, 236), (298, 264), (268, 273), (240, 260), (200, 267), (150, 273), (110, 258), (90, 226)])
     p.fill(C, w['N']); p.fill(C, w['B']); ln(p, [(234, 241), (242, 256), (262, 271)], w=6); toes(p, *w['toe'])
     face(T(p, g('d', 24), k=.84, to=(118+g('x'), 118+g('y'))), g('mood', 'sniff'))
 def crouch(p): A.at(p, sy=.94, oy=20); A.crouch(p)
@@ -210,7 +219,7 @@ def track(p):
 def tangle(p):
     """被紅線纏住，氣呼呼"""
     tail(p, sw([(262, 284), (304, 262), (330, 208), (296, 152), (264, 104), (276, 64), (309, 46)], -.7), sw([(262, 278), (288, 240), (284, 198), (296, 162), (342, 122), (367, 64)], 1))
-    m = p.fill(C, [(206, 150), (240, 178), (262, 222), (276, 284), (268, 322), (238, 338), (180, 346), (100, 346), (74, 320), (68, 256), (70, 190), (120, 170)])
+    m = p.fill(suit(), [(206, 150), (240, 178), (262, 222), (276, 284), (268, 322), (238, 338), (180, 346), (100, 346), (74, 320), (68, 256), (70, 190), (120, 170)])
     ln(p, [(206, 262), (190, 290), (192, 330)], w=6, gap=1); toes(p, (104, 336), (152, 337), (212, 333))
     face(T(p, -4+g('d'), to=(115+g('x'), 118)), 'glare')
     p.ln([(60, 236), (120, 262), (200, 252), (272, 214)], [(58, 276), (130, 252), (210, 282), (282, 270)], [(62, 306), (140, 318), (220, 300), (282, 316)], w=11, col=RED, clip=m)
@@ -218,7 +227,7 @@ def tangle(p):
     a, b = g('a'), g('b'); arm(p, [(98, 268), (66+a*.5, 250+b*.5), (40+a, 226+b)], 38); toes(p, (26+a, 222+b), (38+a, 216+b)); p.ln([(48+a*.8, 216+b*.8), (62+a*.6, 232+b*.6), (56+a*.4, 262)], [(62+a*.8, 212+b*.8), (74+a*.6, 234+b*.6), (70+a*.4, 264)], w=10, col=RED)
 def lounge(p):
     """懶懶趴在座椅上斜眼看你，擺明不幫忙"""
-    p.fill(C, [(160, 196), (204, 166), (250, 158), (294, 170), (326, 200), (342, 240), (340, 282), (318, 310), (270, 324), (200, 328), (150, 318), (130, 270)])
+    p.fill(suit(), [(160, 196), (204, 166), (250, 158), (294, 170), (326, 200), (342, 240), (340, 282), (318, 310), (270, 324), (200, 328), (150, 318), (130, 270)])
     u = g('tl'); p.ln([(326, 296), (352, 306-u*.4), (364, 326-u), (354, 338-u*1.7), (336, 340-u*2)], w=26, col=DK); p.ln([(318, 300), (298, 330), (262, 344), (226, 338)], w=26, col=tuple((a+b)//2 for a, b in zip(C, DK)))
     ln(p, [(276, 232), (252, 250), (246, 280), (258, 304)], w=6, gap=1)
     p.fill(DK, [(150, 296), (206, 300), (204, 326), (150, 330)])
@@ -248,20 +257,29 @@ SHEETS = dict(
     lounge=[dict(tl=9*max(0, sn(i, 6)), y=1.5*sn(i, 6)) for i in range(6)]+[dict(shut=1)])
 FN = dict(wake=wake, sniff=sniff, crouch=crouch, jump=jump, book=book, bookprop=bookprop, bookarm=bookarm, count=count, countprop=countprop, countarm=countarm, pile=pile, track=track, tangle=tangle, lounge=lounge, **{f'walk{i}': A.walk(i) for i in (1, 2, 3, 4)})
 import story_cat_more as M_
-_f, _s = M_.make(g, T, face, sw, up, arm, paw, pads, lines, sn); FN.update(_f); SHEETS.update(_s)
+_f, _s = M_.make(g, T, face, sw, up, arm, paw, pads, lines, sn, suit); FN.update(_f); SHEETS.update(_s)
 FILES = {**{k: [k] for k in SHEETS if k not in ('crouch', 'jump') and not k.startswith('walk')}, 'move': ['crouch', 'jump', 'walk1', 'walk2', 'walk3', 'walk4']}
 FW, FH, COL = 460, 427, 4
+HOME = ['moth', 'groom', 'stretch', 'nap']  # 首頁也會做的動作，每套換裝各一張，一格縮成 320×297
 def frame(job):
-    n, i = job; P.clear(); P.update(SHEETS[n][i]); p = A.new(); p.t = 1; FN[n](p)
+    n, i, acc = job; dress(acc); P.clear(); P.update(SHEETS[n][i]); p = A.new(); p.t = 1; FN[n](p)
     a = np.dstack([np.clip(p.rgb, 0, 255), np.clip(p.a, 0, 1)*255]).astype('uint8')[:round(356*Q*S)]
     return Image.fromarray(a, 'RGBA').resize((FW, FH), Image.LANCZOS)
+def pack(fs, w, h, path, **k):
+    sh = Image.new('RGBA', (w*min(COL, len(fs)), h*-(-len(fs)//COL)))
+    for i, im in enumerate(fs): sh.paste(im.resize((w, h), Image.LANCZOS) if im.size != (w, h) else im, (i % COL*w, i//COL*h))
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True); sh.save(path, **k)
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
-    inst = '--install' in sys.argv; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'story') if inst else sys.argv[1]
-    os.makedirs(out, exist_ok=True); names = [n for n in sys.argv[2:] if n in FILES] or list(FILES)
-    jobs = [(f, n, i) for f in names for n in FILES[f] for i in range(len(SHEETS[n]))]
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); arg = sys.argv[2:]
+    home = sys.argv[1] == '--home'; inst = home or sys.argv[1] == '--install'
+    names = [n for n in arg if n in FILES] or (HOME if home else [n for n in FILES if n != 'moth'])
+    accs = ([a for a in arg if a in ('none', *A.OUT)] or ['none', *A.OUT]) if home else ['none']  # --home [動作] [換裝]：寫進 assets/sumi_home/
+    jobs = [(f, n, i, a) for a in accs for f in names for n in FILES[f] for i in range(len(SHEETS[n]))]
     with ProcessPoolExecutor(4) as ex: ims = list(ex.map(frame, [j[1:] for j in jobs]))
-    for f in names:
-        fs = [im for j, im in zip(jobs, ims) if j[0] == f]; sh = Image.new('RGBA', (FW*min(COL, len(fs)), FH*-(-len(fs)//COL)))
-        for k, im in enumerate(fs): sh.paste(im, (k % COL*FW, k//COL*FH))
-        sh.save(os.path.join(out, f+('.webp' if inst else '.png')), **(dict(quality=82, method=6) if inst else {})); print(f, len(fs))
+    for a in accs:
+        for f in names:
+            fs = [im for j, im in zip(jobs, ims) if (j[0], j[3]) == (f, a)]
+            if home: pack(fs, 320, 297, os.path.join(here, 'sumi_home', f'acc_{a}', f+'.webp'), quality=78, method=6)
+            else: pack(fs, FW, FH, os.path.join(here, 'story', f+'.webp') if inst else os.path.join(sys.argv[1], f+'.png'), **(dict(quality=82, method=6) if inst else {}))
+            print(a, f, len(fs))
