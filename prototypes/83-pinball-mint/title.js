@@ -393,7 +393,7 @@
     if (up && (!still || (t0 && !left))) raf = requestAnimationFrame(step); // 暖簾拉上之前都還在動
   };
   // 店裡的櫃檯（意見箱的背景）：上面暖簾和窗，後面一排彈珠台，下面檯面。base＝檯面高度，catX＝貓坐的位置
-  // 不會動的先畫好存著；回傳 tick(秒)，每格只重畫彈珠台和貓那一條
+  // 不會動的先畫好存著；回傳 tick(秒, 紙投出去幾秒)，每格只重畫彈珠台和貓那一條
   function drawCounter(cv, w, h, base, catX) {
     const back = c, r0 = rough, s0 = stare, night = skin !== 'day', P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', D = '#a5332a';
     const bg = document.createElement('canvas');
@@ -425,19 +425,24 @@
     brush([[-4, base - 12], [mid, base - 11], [w + 4, base - 12]], 4, K, [1, 1]); brush([[-4, base + 12], [mid, base + 13], [w + 4, base + 12]], 5, K, [1, 1]);
     for (let x = mid % 58; x < w; x += 58) brush([[x, base + 14], [x + 0.8, (base + h) / 2], [x, h + 4]], 2.6, K, [1, 0.8]);
     // 貓
-    const puss = t => { grp(74); put(catX, base + 3, 0, 0.92, () => cat({ slot: 'cat2', look: gaze(t, [[0.9, 0.5], [0.3, 0], [0.9, 0.7], [-0.8, 0.6]], 2.6, 0), fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
+    // 紙投出去的兩秒（sent）：先抬眼看紙，跟著落到投入口，身體歪過去；紙進箱時小跳一下，閉一下眼再回到平常
+    const puss = (t, sent = 0) => { grp(74);
+      const look = gaze(t, [[0.9, 0.5], [0.3, 0], [0.9, 0.7], [-0.8, 0.6]], 2.6, 0), v = sent > 0 && sent < 2 ? Math.min(1, sent / 0.12, (2 - sent) / 0.2) : 0;
+      if (v) { const f = Math.max(0, Math.min(1, (sent - 0.2) / 0.42)) ** 2; look.at = [0.5 + f * 0.5, f].map((to, i) => look.at[i] + (to - look.at[i]) * v); look.shut = sent > 1.3 && sent < 1.43; }
+      const hop = sent > 0.62 && sent < 0.88 ? Math.sin((sent - 0.62) / 0.26 * Math.PI) * 6 : 0;
+      put(catX, base + 3 - hop, v * 0.06, 0.92, () => cat({ slot: 'cat2', look, fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
     c = cv.getContext('2d', GPU); // 每格重畫；底圖 bg 只畫一次，放一般記憶體
     const lay = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.scale(2, 2); puss(0); };
     lay();
     c = back; rough = r0; stare = s0;
     cv.oncontextrestored = () => { const back = c; c = cv.getContext('2d'); lay(); c = back; };
     const y0 = base - 112, bh = 124; // 機台頂到貓腳底
-    return t => {
+    return (t, sent) => {
       const back = c, r0 = rough, s0 = stare;
       c = cv.getContext('2d'); rough = 1; stare = 0;
       c.drawImage(bg, 0, y0 * 2, bg.width, bh * 2, 0, y0, bg.width / 2, bh);
       clip(0, y0, w, base - 14 - y0, () => machines(t)); // 檯面擋住機台的腳
-      puss(t);
+      puss(t, sent);
       c = back; rough = r0; stare = s0;
     };
   }
