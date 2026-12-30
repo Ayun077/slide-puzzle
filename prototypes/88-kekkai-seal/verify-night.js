@@ -109,6 +109,10 @@ for (let s = 1; s <= 30; s++) {
   ok(JSON.stringify(JSON.parse(JSON.stringify(r))) === JSON.stringify(r), '狀態要能存檔');
 }
 
+const firstOdds = (tier) => new Set(Array.from({ length: 80 }, (_, s) => N.newRun(s + 1, { tier }).night.odd));
+ok(!firstOdds(5).has('heavy'), '五更第一夜不出逆風夜');
+ok(firstOdds(4).has('heavy'), '四更第一夜照樣有逆風夜');
+
 // 題目
 const trips = Number(process.argv[2]) || 6;
 let slow = 0;

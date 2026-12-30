@@ -157,7 +157,9 @@
     if (run.stage === 1 && run.tier < 4) return null; // 一更到三更的第一夜先暖身
     const rng = rngFor(run, `odd:${run.stage}`);
     const come = rng() < 0.6;
-    const id = ODD[Math.floor(rng() * ODD.length)].id;
+    // 五更只有 2 盞靈火：第一夜不出逆風夜，免得還沒準備就一次失誤整趟結束
+    const pool = run.stage === 1 && maxSpirit(run) <= 2 ? ODD.filter((o) => o.id !== 'heavy') : ODD;
+    const id = pool[Math.floor(rng() * pool.length)].id;
     return come || run.tier >= 4 || has(run, 'kaidan') ? id : null;
   }
 
