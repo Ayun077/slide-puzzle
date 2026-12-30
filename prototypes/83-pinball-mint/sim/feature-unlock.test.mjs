@@ -38,6 +38,15 @@ h1.type = 'gold'; h2.type = 'abacus';
 const b = { val: 100 };
 old.partLink(b, h1); old.partLink(b, h2);
 ok(old.run.lesson.until > 0 && old.save.lessonDone.includes('link'), '兩頭都撞到，這一課就過');
+{ // 教連動時手快亂裝：不能卡在「裝進發光的孔」卻沒有零件可裝
+  const go = () => { const g = load(5, { lessonDone: [], featSeen: ['link'] }); g.startStage(5, 'campaign'); const r = g.run; return { g, r, hs: r.lesson.holes.map(i => r.pegs.find(p => p.id === i)), far: r.pegs.filter(p => p.type === 'empty' && !r.lesson.holes.includes(p.id)) }; };
+  const empty = r => Object.keys(r.inventory).forEach(k => { r.inventory[k] = 0; }), sum = r => Object.values(r.inventory).reduce((x, y) => x + y, 0);
+  { const { g, r } = go(); empty(r); g.lessonTick(); ok(r.lesson && r.inventory.gold === 1 && r.inventory.abacus === 1, '兩個都裝到別孔：各補一個'); empty(r); g.lessonTick(); ok(!r.lesson && !sum(r) && !g.save.lessonDone.includes('link'), '又裝到別孔：收掉，不再送，下一台再教'); }
+  { const { g, r, hs } = go(); hs[0].type = 'gold'; empty(r); g.lessonTick(); ok(r.lesson && sum(r) === 1 && r.inventory.abacus === 1 && r.selectedPeg === 'abacus', '裝好一個、另一個裝錯：補一個不同款，而且已經選好'); }
+  { const { g, r, hs } = go(); hs[0].type = 'gold'; r.inventory.gold = 2; r.selectedPeg = 'gold'; g.lessonNextPart(); ok(r.selectedPeg === 'abacus', '手上還有同款也會換選另一款'); }
+  { const { g, r, hs } = go(); hs[0].type = hs[1].type = 'gold'; g.lessonTick(); ok(!r.lesson, '兩孔同一款牽不成繩：收掉'); }
+  { const { g, r } = go(), n = sum(r); g.lessonTick(); ok(r.lesson && sum(r) === n, '正常裝的時候不會多送'); }
+}
 old.startStage(0, 'versus');
 ok(!old.run.lesson, '對戰不會跳教學');
 

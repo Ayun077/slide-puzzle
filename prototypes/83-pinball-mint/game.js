@@ -14448,8 +14448,8 @@
     const mv = moveLesStep();
     if (mv) return { tag: L('換個孔', '穴を替える', 'Move it'), rect: mv.at ? pegsRect([mv.at]) : wrenchBtn.getBoundingClientRect(), title: mv.title, body: mv.body || '' };
     const le = run.lesson;
-    if (le && le.id === 'link' && !le.until && le.holes) {
-      const left = le.holes.map(id => run.pegs.find(p => p.id === id)).filter(p => p && !linkable(p)), f = FEATURES.find(x => x.id === 'link');
+    if (le && le.id === 'link' && !le.until && le.holes && !anyLinked(run)) {
+      const left = lessonHoles(false), f = FEATURES.find(x => x.id === 'link');
       if (left.length) return { tag: L(f.zh[0], f.ja[0], f.en[0]), rect: pegsRect(left), title: LESSONS.link.text(run), body: '' };
     }
     return null;
@@ -15381,6 +15381,13 @@
     if (!featureOn('relics')) { unownedRelics.length = 0; upgradeRelics.length = 0; }
     const picks = [];
     if (soloExtras() && !basicOnly) picks.push(...sectCards(partPool, [...upgradeRelics, ...unownedRelics]));
+    const tip = run && !run.tipGiven && tipPart();
+    if (tip) { // 上一局輸了釘師傅答應的那張
+      run.tipGiven = 1;
+      let t = picks.find(x => x.key === tip);
+      if (!t && (t = partPool.find(x => x.key === tip))) picks.push(t);
+      if (t) t.tip = 1;
+    }
     if (picks.some(x => x.kind === 'relic') || picks.length >= count - 1) {
       // 流派牌已經有小物、或已經佔兩張：不再固定多出一張小物，至少留一張給全隨機
     } else if (upgradeRelics.length > 0 && (unownedRelics.length === 0 || Math.random() < 0.45)) {
@@ -15823,7 +15830,13 @@
       txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${phraseHtml(small)}</span>`;
       if (tag) { const tg = document.createElement('em'); tg.className = 'draft-tag'; tg.textContent = tag; btn.appendChild(tg); }
       if (pk.gold) { const gd = document.createElement('i'); gd.className = 'draft-gold'; gd.textContent = L('雙倍', '2倍', '×2'); btn.appendChild(gd); }
-      const to = sectTag(pk);
+      const to = pk.tip ? '' : sectTag(pk);
+      if (pk.tip) {
+        const sc = document.createElement('i');
+        sc.className = 'draft-sect';
+        sc.textContent = L('釘師傅帶來', '釘師から', 'Nail Master');
+        btn.appendChild(sc);
+      }
       if (to) { // 認定後只蓋印；選路時才寫派名
         const sc = document.createElement('i');
         sc.className = 'draft-sect';
@@ -16028,8 +16041,9 @@
     const spare = Object.values(run.inventory || {}).reduce((a, b) => a + (b || 0), 0);
     const on = run.pegs.filter(p => isModPeg(p) && p.type !== 'plank');
     if (spare >= 2) add('spare', `手上還有 ${spare} 個零件沒裝`, `使っていない部品が ${spare} 個`, `${spare} parts were never placed`);
-    if (tot >= 5 && mid <= tot * 0.15 && !on.some(p => p.type === 'dohyo')) add('mid', `正中央只進 ${mid} 顆，試試土俵`, `中央は ${mid} 玉だけ。土俵を試そう`, `Only ${mid} reached the center. Try the Sumo Ring`);
-    if (tot >= 5 && side >= tot * 0.45) add('side', `${side} 顆掉進兩側，用導板推回中間`, `${side} 玉が端へ。導き板で中央へ`, `${side} went to the sides. Use a Guide Plank`);
+    const gives = run.mode === 'campaign' && !firstStageRun(run.mode); // 講得出零件就要拿得到：下一局第一次補給一定有（tipPart）
+    if (gives && tot >= 5 && mid <= tot * 0.15 && !on.some(p => p.type === 'dohyo')) add('mid', `正中央只進 ${mid} 顆`, `中央は ${mid} 玉だけ`, `Only ${mid} reached the center`);
+    if (gives && tot >= 5 && side >= tot * 0.45 && !run.pegs.some(p => p.type === 'plank')) add('side', `${side} 顆掉進兩側`, `${side} 玉が端へ`, `${side} went to the sides`);
     if (on.length >= 4 && !on.some(p => (p.level || 1) >= 2)) add('star', '零件全是 ★1，同款疊上去會升星', '部品が全部★1。同じ物を重ねて強化', 'All parts are ★1. Stack the same part to star up');
     if (playOn('link') && on.length >= 3 && !run.linksHit) add('link', '把不同的零件裝在隔壁，會牽繩連動', '違う部品を隣に置くと縄で連動', 'Put different parts side by side to link them');
     if (stuckShops().length) { // 下面已經有鈕，不再用文字講一次
@@ -16037,8 +16051,23 @@
     } else if (featureOn('upgrades') && !run.week) {
       const can = UPGRADES.some(u => (save.upgrades[u.id] || 0) < u.max && upgradeCost(u, save.upgrades[u.id] || 0) <= save.gems);
       add('gear', can ? '金錠夠了，去升一級齒輪改造' : '變強：商店 → 齒輪改造', can ? '金塊が足りる。歯車改造を上げよう' : '強化：売店 → 歯車改造', can ? 'You can afford a gear upgrade' : 'Get stronger: Shop → Upgrades');
-    } else add('layout', '換個擺法試試，或先打第壹關賺門票', '配置を変えて再挑戦、または第壱関で稼ごう', 'Try another layout or farm Stage 1');
+    } else if (run.mode === 'campaign' && run.stage.id > 0) add('layout', '換個擺法試試，或先打第壹關賺門票', '配置を変えて再挑戦、または第壱関で稼ごう', 'Try another layout or farm Stage 1');
+    else add('layout', '換個擺法試試', '配置を変えて再挑戦', 'Try another layout');
     return out;
+  }
+  // 輸了的建議提到哪個零件，釘師傅就在重打那一關的第一次補給帶來（只多一張可以挑的牌，不白送）
+  const TIP_PARTS = { mid: 'dohyo', side: 'plank' };
+  function tipPart() {
+    const r = save.lastRun;
+    return run && run.mode === 'campaign' && r && !r.won && r.s === run.stage.id && !firstStageRun(run.mode) ? TIP_PARTS[save.lastTip] || '' : '';
+  }
+  function paintTipPart(box, k) {
+    box.classList.toggle('hidden', !k);
+    box.innerHTML = k ? `<canvas width="132" height="132"></canvas><b>${escHtml(T(PARTS[k], 'name'))}<small>${escHtml(L(...PART_SHORT[k]))}</small></b><em>${L('釘師傅<br>下一局給你挑', '釘師から<br>次の回で選べる', 'In your next<br>first supply')}</em>` : '';
+    if (!k) return;
+    const c = box.querySelector('canvas').getContext('2d');
+    c.scale(3, 3);
+    drawShowaPeg(c, k, 22, 22, 16, THEMES[0], 0, 0.3, false, 1);
   }
   function failTip() {
     const tips = failTips(), pick = tips.find(t => t.id !== save.lastTip) || tips[0];
@@ -16305,6 +16334,7 @@
     endSeal.classList.toggle('near', nearMiss);
     endTitle.textContent = title;
     endDesc.textContent = note;
+    paintTipPart(document.getElementById('endTipPart'), tone === 'lose' ? tipPart() : '');
     { // 這一區的版畫（向量重畫，放大不糊）；挑戰關等沒有對應的用原本的風景圖
       const art = document.getElementById('endScene'), ch = run.stage.ch || 0, own = ch < CAMPAIGN_CHAPTERS;
       art.style.backgroundImage = `url('./vista_${own ? `ch${ch}` : 'challenge'}.webp')`;
@@ -23517,7 +23547,7 @@
         if (!best) return false; // 這台沒有夠近的兩個孔：下一台再教
         r.lesson.holes = [best[0].id, best[1].id];
       },
-      text: r => r.pegs.some(p => r.pegs.some(q => pegsLinked(p, q))) ? L('一顆珠，撞到兩頭', '1つの玉で両端に当てる', 'One ball, hit both ends') : L('裝進發光的兩個孔', '光る2つの穴に付ける', 'Fill the two glowing holes'),
+      text: r => anyLinked(r) ? L('同一顆珠，撞到繩子兩頭', '1つの玉で両端に当てる', 'One ball, hit both ends') : L('裝進發光的兩個孔', '光る2つの穴に付ける', 'Fill the two glowing holes'),
       ok: () => L('連動接力！任何異種零件相鄰都會牽繩', '連動発動！異なる部品が隣り合うと繋がる', 'Relay! Any two different adjacent parts link')
     },
     branch: { start(r) { const g = partFor('gold'); r.inventory[g] = Math.max(3, r.inventory[g] || 0); r.selectedPeg = g; }, text: () => L(`${PARTS[partFor('gold')].name}，同一孔疊三個`, `${PARTS[partFor('gold')].nameJa}を同じ穴に3つ`, 'Stack 3 Anvils in one hole'), ok: () => L('改裝完成！', '改造完了！', 'Mod installed!') }
@@ -23629,16 +23659,33 @@
   // 搭配教學：裝好一個，自動換選下一個要裝的
   function lessonNextPart() {
     const le = run.lesson;
-    if (!le || le.until || (run.inventory[run.selectedPeg] || 0) > 0) return;
-    const list = le.id === 'link' ? ['gold', 'abacus'] : [];
-    const k = list.find(x => run.inventory[x] > 0 && !run.pegs.some(p => p.type === x));
+    if (!le || le.until || le.id !== 'link' || !le.holes) return;
+    const on = lessonHoles(true).map(p => linkBase(p.type)), ok = k => run.inventory[k] > 0 && k !== 'plank' && !on.includes(linkBase(k));
+    if (ok(run.selectedPeg)) return;
+    const k = [partFor('gold'), 'abacus', ...Object.keys(run.inventory)].find(ok);
     if (k) run.selectedPeg = k;
+  }
+  const anyLinked = r => r.pegs.some(p => r.pegs.some(q => pegsLinked(p, q)));
+  const lessonHoles = done => run.lesson.holes.map(id => run.pegs.find(p => p.id === id)).filter(p => p && linkable(p) === done);
+  // 零件先裝到別的孔、或兩孔裝成同一款：遮罩會只剩按不動的孔。補一次零件，還是湊不成就收掉，下一台再教
+  function lessonUnstick(le) {
+    if (le.id !== 'link' || !le.holes || anyLinked(run)) return;
+    const on = lessonHoles(true).map(p => linkBase(p.type)), left = 2 - on.length;
+    const kinds = new Set(Object.keys(run.inventory).filter(k => run.inventory[k] > 0 && k !== 'plank' && !on.includes(linkBase(k))).map(linkBase));
+    if (left && kinds.size >= left) return;
+    if (!left || le.again) { lessonEnd(); return; }
+    le.again = 1;
+    [partFor('gold'), 'abacus'].filter(k => !on.includes(linkBase(k)) && !kinds.has(linkBase(k))).slice(0, left - kinds.size).forEach(k => { run.inventory[k] = (run.inventory[k] || 0) + 1; });
+    lessonNextPart();
+    renderPartDrawer();
   }
   function lessonTick() {
     const le = run && run.lesson;
     if (!le || run.coachStep) return;
     const now = performance.now();
     if (le.until && now > le.until) { lessonEnd(); return; }
+    if (!le.until) lessonUnstick(le);
+    if (!run.lesson) return;
     const busy = storyOpen || !boardRuleBanner.classList.contains('hidden') || !regionArrivalStamp.classList.contains('hidden');
     const text = busy ? '' : le.until ? (le.hold || LESSONS[le.id].ok()) : LESSONS[le.id].text(run);
     if (le.shown !== text) {
@@ -27132,7 +27179,7 @@
     globalThis.__SHOWA_HEADLESS.api = {
       featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       TRAIN_DAYS, TRAIN_PAY, trainPaid, trainToday, trainHeld, rideHold, TRAIN_STAGE, trainTick, trainShut, trainWant, trainCar, DAY_SEALS, daySealsOf, dayPower, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
-      failTips, failTip, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, darkCan, darkSeal, darkReward, darkFee, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
+      failTips, failTip, tipPart, lessonTick, lessonNextPart, coachMaskStep, buildDraftPicks, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, darkCan, darkSeal, darkReward, darkFee, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
       startVersus,
       openVsReview,
