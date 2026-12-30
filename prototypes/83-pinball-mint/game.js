@@ -1060,6 +1060,8 @@
         lose: ['「第 {n} 關是不是很難？我長大也要打打看！」', '「第{n}台って難しいの？大きくなったらやってみたい！」', '"Is stage {n} hard? I\'ll try it when I grow up!"'],
         win: ['「你{w}打過第 {n} 關了對不對？好厲害！」', '「{w}第{n}台をクリアしたんでしょ？すごい！」', '"You beat stage {n}, right? Awesome!"'],
         idle: ['「招財貓今天會出來嗎？我等好久了。」', '「今日は招き猫、出るかな？ずっと待ってるんだ。」', '"Will the lucky cat come out today? I\'ve been waiting."'],
+        lend: ['「我這顆彈珠借你，只能打一局喔！」', '「この玉、貸してあげる。一回だけだよ！」', '"You can borrow my marble. Just one game!"'], // 還有沒買的彈珠時第一句，旁邊有「借彈珠」
+        ask: ['「那顆彈珠好打嗎？店裡也有賣喔！」', '「あの玉、どうだった？お店でも売ってるよ！」', '"How was that marble? The shop sells it too!"'], // 用過之後問一次
         gift: ['「你爺爺那顆彈珠，有沒有收好？」', '「おじいさんの玉、大事にしてる？」', '"Are you taking good care of your grandpa\'s marble?"']
       }
     },
@@ -8022,7 +8024,7 @@
         const snap = runSnap(), snapRun = snap && snap.run;
         const snapName = !snap ? '' : snapRun.mode === 'endless' ? L('無盡千本', '無尽千本', 'Endless') : snapRun.mode === 'daily' ? L('每日番付', '本日の番付', 'Daily') : snapRun.mode === 'weekly' ? L('本週名台', '今週の名台', 'Weekly Table')
           : stageTitle(STAGES[snap.stage]).split(' · ').pop().replace(/^[IVXL]+\. /, '');
-        const held = brokerHeld();
+        const held = brokerHeld(), lentM = kidHeld(); // 借來的彈珠還沒打：架子上先換成它
         hero.innerHTML = `
           <div id="parlorVista" class="parlor-vista-wrap${fConquered ? ' conquered' : ''}" role="button" tabindex="0" aria-label="${L('地圖', '地図', 'Map')}">
             <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" style="object-position:${VISTA_FOCUS[displayCh] ?? 50}% 50%" alt="" />
@@ -8043,7 +8045,8 @@
           <div class="home-shelf${held ? ' held' : ''}">
             <div class="shelf-item tappable" role="button" tabindex="0" id="parlorMarbleItem">
               <canvas id="parlorMarbleCv" width="144" height="144"></canvas>
-              <strong>${T(mObj, 'name')}</strong>
+              <strong>${T(lentM || mObj, 'name')}</strong>
+              ${lentM ? `<em>${L('借的', '借り物', 'Lent')}</em>` : ''}
             </div>
             ${regArtInfo ? `<div class="shelf-item tappable" role="button" tabindex="0" id="parlorKsItem">
               <canvas id="parlorKsCv" width="144" height="144"></canvas>
@@ -8074,10 +8077,11 @@
         hubCatMount(hero);
         const pMarbleCtx = hero.querySelector('#parlorMarbleCv').getContext('2d');
         pMarbleCtx.scale(3, 3);
-        drawMarbleShowa(pMarbleCtx, mObj, 24, 24, 19, false);
+        drawMarbleShowa(pMarbleCtx, lentM || mObj, 24, 24, 19, false);
         const pMarbleItem = hero.querySelector('#parlorMarbleItem');
         pMarbleItem.addEventListener('click', () => {
           sfxWoodThud();
+          if (lentM) { openMarbleCard(lentM, [{ label: L('還他', '返す', 'Give back'), onClick: () => { if (kidHeld()) kidDone(); renderHub(); } }]); return; }
           openMarbleCard(mObj, featureOn('marbles') ? [{ label: L('換彈珠', '玉を替える', 'Change'), onClick: () => { activeTab = 'shop'; shopView = 'marbles'; renderHub(); } }] : []);
         });
         if (held) {
@@ -12503,6 +12507,8 @@
     }
 
     if (week) { stage = week.stage; marble = week.marble; week.relics.forEach(r => starterRelics.push(r)); }
+    const lent = mode === 'campaign' && !forceCoach && !opts.dark ? kidTake() : null; // 小學生借的：只有主線能用，沒有研磨
+    if (lent) marble = tunedMarble(lent, 0);
     if (mode !== 'versus' && mode !== 'train') marble = souledMarble(marble); // 魂每個模式都生效；對戰在 vsMarble 依雙方各自的魂算
 
     const goods = mode === 'campaign' && !forceCoach ? brokerTake(stage) : ''; // 黑市商人那裡買的
@@ -12544,6 +12550,7 @@
       dark: mode === 'campaign' && !!opts.dark && !opts.tier && darkCan(stage.id),
       dayBills,
       stage, marble, theme,
+      lent: lent ? lent.id : '',
       mutator: pickedMutator,
       synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
       extraLuckyNextWave: 0,
@@ -12609,7 +12616,8 @@
     if (run.dark && !save.darkTried) { save.darkTried = 1; persist(); }
     run.tulipOpen = tulipWithPin(run.tulipOpen); // 花簪（地區御守）：第一波
     starterRelics.forEach(rid => grantRelic(rid));
-    if (goods) { grantRelic(goods); brokerNote(goods); }
+    if (goods) grantRelic(goods);
+    if (goods || lent) brokerNote([lent && T(lent, 'name'), goods && T(RELICS.find(x => x.id === goods), 'name')].filter(Boolean).join(L('、', '、', ', ')));
     // 名匠釘拔券 2026-12-13 起不再販售（改成無盡解鎖）；之前買的照樣用得掉。第壹關不吃券
     run.pinPulls = pinPullMax();
     if (mode === 'campaign' && stage.id !== 0 && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
@@ -21062,12 +21070,13 @@
     const h = PATRONS[id].hub, r = save.lastRun, hrs = r ? (Date.now() - r.t) / 36e5 : 1e9;
     const day = t => new Date(t).toDateString(), on = r ? day(r.t) : '';
     const w = hrs < 1 ? L('剛剛', 'さっき', '') : on === day(Date.now()) ? L('今天', '今日', '') : on === day(Date.now() - 864e5) ? L('昨天', '昨日', '') : L('上次', 'この前', '');
-    const kinds = [pitch && id === 'broker' && brokerOpen() && 'sell', r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && 'gift'].filter(Boolean);
+    const kinds = [pitch && id === 'broker' && brokerOpen() && 'sell', pitch && id === 'kid' && (kidAsk() ? 'ask' : kidOpen() && 'lend'), r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && 'gift'].filter(Boolean);
     return L(...h[kinds[i % kinds.length]]).replace('{w}', w).replace('{n}', r ? r.s + 1 : '');
   }
   const patronGuests = () => PATRON_IDS.filter(id => patronSt(id).n > 0);
   // 客人會來來去去：打完一局或過一個小時就換一批，可能沒人、一位或兩位；聊完的先走
   const guestKey = () => `${save.lastRun ? save.lastRun.t : 0}|${Math.floor(Date.now() / 36e5)}`;
+  const KID_COME = 50; // 能借彈珠、本來沒輪到他時，再有這麼多 % 會來
   const BROKER_COME = 65; // 有貨、本來沒輪到他時，再有這麼多 % 會來
   function patronHere() {
     const met = patronGuests(), key = guestKey();
@@ -21078,7 +21087,11 @@
     const gone = save.guestGone && save.guestGone.k === key ? save.guestGone.ids : [];
     const ids = met.map((_, i) => met[(at + i) % met.length]).slice(0, n);
     if (brokerOpen() && !ids.includes('broker') && Math.floor(h / 1e6) % 100 < BROKER_COME) ids.splice(0, 1, 'broker'); // 黑市商人有貨時常來，佔掉一位的位子
-    return ids.filter(id => !gone.includes(id));
+    const ask = kidAsk() && !kidLoan().said;
+    if (!ids.includes('kid') && (ask || (kidOpen() && Math.floor(h / 1e4) % 100 < KID_COME))) { // 小學生可以借彈珠時也常來，不擠掉黑市商人
+      if (ids.length < 2) ids.push('kid'); else ids[ids[0] === 'broker' ? 1 : 0] = 'kid';
+    }
+    return ids.filter(id => !gone.includes(id) || (ask && id === 'kid'));
   }
   function patronLeave(id) {
     const k = guestKey(), g = save.guestGone;
@@ -21215,17 +21228,16 @@
     return b.k;
   }
   // 首領台詞、說明牌都講完，盤面露出來了才說帶了什麼
-  function brokerNote(k, n = 0) {
+  function brokerNote(what, n = 0) {
     clearTimeout(brokerNote.t);
     if (globalThis.__SHOWA_HEADLESS || n > 200) return;
     brokerNote.t = setTimeout(() => {
       if (!run) { if (n) return; }
       else if (!storyOpen && boardRuleBanner.classList.contains('hidden') && regionArrivalStamp.classList.contains('hidden') && !document.querySelector('.modal:not(.hidden)')) {
-        const n = T(RELICS.find(x => x.id === k), 'name');
-        walletToast(L(`帶上 ${n}`, `${n} を持ち込み`, `Brought ${n}`));
+        walletToast(L(`帶上 ${what}`, `${what} を持ち込み`, `Brought ${what}`));
         return;
       }
-      brokerNote(k, n + 1);
+      brokerNote(what, n + 1);
     }, 500);
   }
   const brokerHeld = () => { const b = brokerBox(); return b && b.held ? RELICS.find(x => x.id === b.k) : null; }; // 買了還沒用掉的
@@ -21269,6 +21281,54 @@
     paint();
   }
 
+  // ---- 小學生借彈珠（2026-12-30 開發者從五位常客的功能提案裡選的）：一天借一顆還沒買的，下一局主線自動用，打完問一次要不要去店裡看 ----
+  // 存檔 save.kidLoan = { d 哪天借的, id, st: held 還沒打／out 打過了／done 問完了, said 主動問過 }
+  const kidLoan = () => { const k = save.kidLoan; return k && typeof k === 'object' && MARBLES.some(m => m.id === k.id) ? k : null; };
+  const kidLacks = () => MARBLES.filter(m => !save.unlockedMarbles.includes(m.id)).sort((a, b) => a.price - b.price);
+  const kidHeld = () => { const k = kidLoan(); return k && k.st === 'held' && !save.unlockedMarbles.includes(k.id) ? marbleById(k.id) : null; };
+  const kidPlaying = () => { const s = runSnap(); return !!(s && s.run.lent); }; // 借來的那一局打到一半
+  function kidAsk() {
+    const k = kidLoan();
+    return !!k && k.st === 'out' && !save.unlockedMarbles.includes(k.id) && (!k.said || k.d === getTodayKey()) && !kidPlaying();
+  }
+  function kidOpen() {
+    const k = kidLoan();
+    return patronSt('kid').n > 0 && featureOn('marbles') && kidLacks().length > 0 && !kidHeld() && !(k && k.d === getTodayKey()) && !kidPlaying();
+  }
+  function kidMarble() { // 從最便宜的三顆裡挑：喜歡就買得起；同一天看都是同一顆
+    const pool = kidLacks().slice(0, 3);
+    return pool[Math.floor(makeSeededRng('kid-' + getTodayKey())() * pool.length)];
+  }
+  function kidBorrow() {
+    if (!kidOpen()) return false;
+    save.kidLoan = { d: getTodayKey(), id: kidMarble().id, st: 'held' };
+    persist();
+    return true;
+  }
+  function kidDone() { const k = kidLoan(); if (k) { save.kidLoan = { ...k, st: 'done' }; persist(); } }
+  function kidTake() { // 主線開局用掉；回傳借來的那顆
+    const m = kidHeld();
+    if (m) { save.kidLoan = { ...kidLoan(), st: 'out' }; persist(); }
+    return m;
+  }
+  function openKidLoan() {
+    if (!kidOpen()) return;
+    openMarbleCard(kidMarble(), [{ label: L('借一局', '一回借りる', 'Borrow'), onClick: () => { if (kidBorrow()) { sfxChinJara(); renderHub(); } } }]);
+  }
+  function kidShop() {
+    const k = kidLoan();
+    kidDone();
+    if (k) marbleSel = k.id;
+    activeTab = 'shop'; shopView = 'marbles'; renderHub();
+  }
+  // 常客話框裡的那顆按鈕：黑市商人看貨、小學生借彈珠
+  function patronAct(id) {
+    if (id === 'broker' && brokerOpen()) return { btn: L('看貨', '品を見る', 'See goods'), go: openBroker };
+    if (id === 'kid' && kidAsk()) return { btn: L('去看看', '見に行く', 'Go see'), go: kidShop };
+    if (id === 'kid' && kidOpen()) return { btn: L('借彈珠', '玉を借りる', 'Borrow it'), go: openKidLoan };
+    return null;
+  }
+
   function patronHubMount(hero) {
     const say = hero.querySelector('.guest-say');
     if (!say) return;
@@ -21276,11 +21336,12 @@
     hero.appendChild(say); // 放在窗框外面，才不會被切掉
     const talk = id => {
       hubTalk = hubTalk.id === id ? { id, i: hubTalk.i + 1 } : { id, i: 0 };
-      const bye = hubTalk.i >= (save.lastRun ? 2 : 1) + (patronGifted(id) ? 1 : 0) + (id === 'broker' && brokerOpen() ? 1 : 0); // 該聊的都聊完了
-      const sell = id === 'broker' && !bye && brokerOpen();
-      say.innerHTML = `<b>${escHtml(patronName(id))}</b>${escHtml(bye ? L(...PATRONS[id].hub.bye) : patronHubLine(id, hubTalk.i))}${sell ? `<button class="show-btn greet-go" type="button">${L('看貨', '品を見る', 'See goods')}</button>` : ''}`;
-      if (sell) say.querySelector('.greet-go').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); say.classList.add('hidden'); openBroker(); });
+      const bye = hubTalk.i >= (save.lastRun ? 2 : 1) + (patronGifted(id) ? 1 : 0) + (patronAct(id) ? 1 : 0); // 該聊的都聊完了
+      const act = bye ? null : patronAct(id);
+      say.innerHTML = `<b>${escHtml(patronName(id))}</b>${escHtml(bye ? L(...PATRONS[id].hub.bye) : patronHubLine(id, hubTalk.i))}${act ? `<button class="show-btn greet-go" type="button">${act.btn}</button>` : ''}`;
+      if (act) say.querySelector('.greet-go').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); say.classList.add('hidden'); act.go(); });
       if (bye) {
+        if (id === 'kid' && kidAsk()) kidDone();
         patronLeave(id);
         guests().forEach(b => { if (b.dataset.guest === id) { b.disabled = true; setTimeout(() => b.classList.add('leave'), 1500); setTimeout(() => b.remove(), 2300); } });
       }
@@ -21290,7 +21351,7 @@
       void say.offsetWidth; say.classList.add('pop');
       guests().forEach(b => b.classList.toggle('on', b.dataset.guest === id));
       clearTimeout(patronHubMount.t);
-      patronHubMount.t = setTimeout(() => { say.classList.add('hidden'); guests().forEach(b => b.classList.remove('on')); }, sell ? 9000 : 4200);
+      patronHubMount.t = setTimeout(() => { say.classList.add('hidden'); guests().forEach(b => b.classList.remove('on')); }, act ? 9000 : 4200);
     };
     guests().forEach(b => {
       const id = b.dataset.guest, gg = b.querySelector('.gg');
@@ -21305,9 +21366,13 @@
     });
     if (hubGreet) { // 剛打完一局回到店裡：有一位主動搭話
       hubGreet = false;
-      const ids = patronHere(), id = ids[Math.floor(Math.random() * ids.length)];
+      const ids = patronHere(), ask = kidAsk() && !kidLoan().said, id = ask ? 'kid' : ids[Math.floor(Math.random() * ids.length)];
       hubTalk = { id: '', i: 0 };
-      if (id) setTimeout(() => { if (!run && hero.isConnected && !storyOpen) talk(id); }, 900);
+      if (id) setTimeout(() => {
+        if (run || !hero.isConnected || storyOpen) return;
+        talk(id);
+        if (ask && kidLoan() && !hero.classList.contains('greeting')) { save.kidLoan = { ...kidLoan(), said: 1 }; persist(); }
+      }, 900);
     }
   }
 
@@ -21454,8 +21519,10 @@
     const away = !!st.t && now - st.t > GREET_AWAY;
     const sell = id === 'broker' && !(tips[0] && tips[0].must) && brokerOpen() && save.gems >= brokerPrice(); // 黑市商人有貨、你也買得起：一定問
     if (sell) tips = [{ id: 'broker', say: L(...PATRONS.broker.hub.sell), btn: L('看貨', '品を見る', 'See goods'), go: openBroker }];
+    const lend = id === 'kid' && !(tips[0] && tips[0].must) && kidOpen();
+    if (lend) tips = [{ id: 'lend', say: L(...PATRONS.kid.hub.lend), btn: L('借彈珠', '玉を借りる', 'Borrow it'), go: openKidLoan }];
     // 有東西忘了領就講提醒，其餘三次裡有兩次純聊天；上次講過的話題不連著講
-    const talk = !sell && !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
+    const talk = !sell && !lend && !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
     if (talk) {
       let k = Math.floor(Math.random() * talk.length);
       if (st.chat && st.chat[id] === k) k = (k + 1) % talk.length;
@@ -21464,7 +21531,7 @@
       return { id, page: 0, lines: L(...talk[k]).split('|'), tip: null };
     }
     const fresh = tips.length > 1 ? tips.filter(t => t.id !== st.tip) : tips, tip = fresh[Math.floor(Math.random() * fresh.length)] || null;
-    const g = { id, page: 0, lines: (sell && !away && new Date(now).getHours() >= 5 ? [] : [greetHi(id, n, away, new Date(now).getHours())]).concat(tip ? tip.say : []), tip };
+    const g = { id, page: 0, lines: ((sell || lend) && !away && new Date(now).getHours() >= 5 ? [] : [greetHi(id, n, away, new Date(now).getHours())]).concat(tip ? tip.say : []), tip };
     save.greet = { ...st, t: now, n: n + 1, who: id, tip: tip ? tip.id : '' };
     persist();
     return g;
@@ -25883,7 +25950,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

@@ -119,6 +119,7 @@ for (const r of [null, { s: 3, won: true, t: Date.now() }, { s: 3, won: false, n
 // ---- 客人會來來去去 ----
 save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 3, last: 'win' }]));
 save.brokerBox = { d: api.getTodayKey(), k: 'oni_gawara', held: false }; // 黑市商人沒貨時的平常樣子；有貨時見 broker.test
+save.kidLoan = { d: api.getTodayKey(), id: 'glass', st: 'done' }; // 小學生今天借過了；能借時見 kid-loan.test
 const crowd = [0, 0, 0], faces = new Set();
 for (let i = 0; i < 400; i++) { save.lastRun = { s: 3, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); crowd[h.length] += 1; h.forEach(x => faces.add(x)); }
 ok(crowd[0] > 110 && crowd[1] > 130 && crowd[2] > 30 && faces.size === 6, `打完一局就換一批：沒人／一位／兩位 ${crowd.join('／')}，六位都會來`);
