@@ -354,6 +354,82 @@ func _piling(x: int, top: int, bottom: int, water: int) -> void:
 			_pp(x + i, y, c)
 
 
+## 腳下的草岸（2026-12-31，原本人直接走在水上）：水花、濕沙、乾沙，再來是跟營地同一套的草地或雪地
+func _bank(top: int) -> void:
+	var pal: Dictionary = o["pal"]
+	var snowy := bool(o.get("snowy", false))
+	var g1: Color = SNOW if snowy else pal["grass"]
+	var g2: Color = SNOW_D if snowy else pal["grass2"]
+	var tuft: Color = Color("#c3d3e2") if snowy else pal["tuft"]
+	for x in w:
+		var t := top + roundi(sin(x * 0.07) * 2.0 + sin(x * 0.19 + 1.0) * 1.2)
+		for y in range(t - 1, h):
+			var d := y - t
+			var c := _ramp(g1, g2, float(d) / float(maxi(1, h - t)), x, y, 3)
+			if d < 0:
+				c = Color("#eaf6fb") if (x * 5) % 11 < 8 else _at(x, y)
+			elif d < 2:
+				c = Color("#b8935f")
+			elif d < 5 + (x * 7) % 3:
+				c = Color("#e6cf9a") if (x * 3 + y * 7) % 13 != 0 else Color("#cdb27a")
+			_pp(x, y, c)
+	var r := RandomNumberGenerator.new()
+	r.seed = 58
+	for k in int(w * (h - top) / 90.0):
+		var tx := r.randi_range(1, w - 3)
+		var ty := r.randi_range(top + 13, maxi(top + 14, h - 2))
+		for i: Vector2i in [Vector2i(0, 0), Vector2i(1, -1), Vector2i(2, 0)]:
+			_pp(tx + i.x, ty + i.y, tuft)
+	for k in 4:  # 岸邊幾顆石頭
+		_stone(int(w * [0.3, 0.36, 0.72, 0.93][k]), top + [7, 9, 8, 7][k], [5, 3, 6, 4][k], snowy)
+
+
+## 一顆圓石頭：左上亮、右下暗、有描邊；下雪時頂上積雪
+func _stone(cx: int, base: int, r: int, snowy: bool) -> void:
+	var rh := maxi(4, r)
+	for y in range(-rh, 1):
+		var half := roundi(r * sqrt(1.0 - pow(float(y + 1) / float(rh + 1), 2.0)))
+		var up := roundi(r * sqrt(maxf(0.0, 1.0 - pow(float(y) / float(rh + 1), 2.0)))) if y > -rh else 0
+		for x in range(-half, half + 1):
+			var c := Color("#8d95a2")
+			if absi(x) == half or y == -rh or y == 0 or absi(x) >= up:
+				c = INK
+			elif snowy and y < -rh + 1 + maxi(1, rh / 3):
+				c = SNOW
+			elif x < -half / 3 and y < -1:
+				c = Color("#aab2bd")
+			elif x > half / 2 or y == -1:
+				c = Color("#6f7784")
+			_pp(cx + x, base + y, c)
+
+
+## 腳下的棧板（海邊碼頭）：橫排木板，最前緣一條亮邊，兩根繫船柱
+func _dock(top: int) -> void:
+	_rect(0, top - 1, w, 1, INK)
+	_rect(0, top, w, 2, Color("#e6b57c"))
+	_rect(0, top + 2, w, 1, WOOD_D)
+	var y := top + 3
+	var k := 0
+	while y < h:
+		for x in w:
+			var c := WOOD_L if (x + k * 23) % 61 > 1 else WOOD_D
+			if (x * 11 + k * 37) % 53 < 7 and y % 3 == 0:
+				c = Color("#c88f58")
+			_pp(x, y, c)
+			if (y - top - 3) % 9 == 8:
+				_pp(x, y, WOOD_D)
+			elif (y - top - 3) % 9 == 0:
+				_pp(x, y, Color("#e2ae74"))
+		y += 1
+		if (y - top - 3) % 9 == 0:
+			k += 1
+	for f: float in [0.2, 0.9]:
+		var bx := int(w * f)
+		_box(bx - 3, top - 7, 7, 10, WOOD_D)
+		_box(bx - 4, top - 9, 9, 4, WOOD)
+		_rect(bx - 2, top - 3, 5, 2, Color("#f1e0b8"))
+
+
 # ================= 閣樓 =================
 
 func _attic() -> void:
@@ -804,7 +880,7 @@ func _lake() -> void:
 	# 小碼頭
 	var dy := int(h * 0.72)
 	for k in 3:
-		_piling(int(w * (0.66 + k * 0.11)), dy + 2, int(h * 0.86), dy + 3)
+		_piling(int(w * (0.66 + k * 0.11)), dy + 2, int(h * 0.82), dy + 3)
 	for xx in range(int(w * 0.62), w):
 		var seam := (xx - int(w * 0.62)) % 5 == 4
 		_pp(xx, dy - 1, INK)
@@ -813,7 +889,7 @@ func _lake() -> void:
 		_pp(xx, dy + 2, INK)
 	# 睡蓮
 	for k in 3:
-		var lp := Vector2i(int(w * (0.3 + k * 0.1)), int(h * (0.8 + 0.06 * (k % 2))))
+		var lp := Vector2i(int(w * (0.3 + k * 0.1)), int(h * (0.77 + 0.04 * (k % 2))))
 		for xx in range(-2, 3):
 			_pp(lp.x + xx, lp.y, Color("#5f9e48"))
 		_pp(lp.x - 1, lp.y - 1, Color("#7fbf5a"))
@@ -821,25 +897,30 @@ func _lake() -> void:
 		_pp(lp.x + 2, lp.y, _at(lp.x + 2, lp.y + 1))
 		if k == 1:
 			_pp(lp.x, lp.y - 2, Color("#f48fb1"))
-	# 蘆葦（左下角）
+	var bank := int(h * 0.85)
+	_bank(bank)
+	# 蘆葦（左下角，長在岸邊）
 	for k in 9:
 		var rx := int(w * 0.02) + k * 2
 		var rt := int(h * 0.72) - (k % 3) * 3
-		for y in range(rt, h):
+		for y in range(rt, bank + 5 + k % 3):
 			_pp(rx, y, Color("#5f8f48") if (y + k) % 4 != 0 else Color("#4a7a3a"))
 		_pp(rx + 1, rt + 5 + (k % 2), Color("#5f8f48"))
 		if k % 3 == 0:
 			_rect(rx - 1, rt - 1, 2, 4, Color("#8b5a3c"))
 			_pp(rx - 1, rt - 1, Color("#a8703f"))
 	_night_pass()
-	anchors["water"] = Vector2i(wy, h)
+	anchors["water"] = Vector2i(wy, bank - 4)
 
 
 # ================= 山頂 =================
 
 func _peak() -> void:
 	hz = int(h * 0.62)
-	_sky(Color("#6b7fc3"), Color("#f6b48a"))
+	if _late:
+		_open_sky(hz, Vector2i(int(w * 0.78), int(h * 0.3)))
+	else:
+		_sky(Color("#6b7fc3"), Color("#f6b48a"))
 	_rect(0, hz, w, h - hz, Color("#fde4b8"))
 	var r := RandomNumberGenerator.new()
 	r.seed = 61
@@ -849,6 +930,8 @@ func _peak() -> void:
 	var sr := maxi(5, int(h * 0.1))
 	var sc := Vector2i(int(w * 0.78), int(h * 0.42))
 	for y in range(-sr, sr + 1):
+		if _late:
+			break
 		for x in range(-sr, sr + 1):
 			var d := Vector2(x, y).length()
 			if d <= sr - 1:
@@ -866,32 +949,39 @@ func _peak() -> void:
 				return SNOW if left else Color("#dfe6f0")
 			return Color("#9aa2ae") if left else Color("#7a828e")
 		_fill_poly(PackedVector2Array([Vector2(bx - w * 0.18, h * 0.62), Vector2(bx, pk), Vector2(bx + w * 0.18, h * 0.62)]), rock, Color("#626a78"))
-	# 雲海（底下那層不動，上面再飄幾朵）
-	for x in w:
-		var ct := int(h * 0.62 + sin(x * 0.25) * 1.5 + sin(x * 0.09) * 2.0)
-		for y in range(ct, h):
-			var c := Color("#ffffff")
-			if y == ct:
-				c = Color("#fff6ee")
-			elif y > ct + 2 and (x + y) % 6 == 0:
-				c = Color("#f6e4ee")
-			_pp(x, y, c)
+	# 雲海：三層圓圓的雲，越近越白（2026-12-31，原本是一片斜線）
+	for k in 3:
+		var base := int(h * (0.62 + k * 0.05))
+		var body: Color = [Color("#e3d3e4"), Color("#f1e4ec"), Color("#fff9f4")][k]
+		var under: Color = [Color("#d3c0d8"), Color("#e2d0e0"), Color("#efe0e8")][k]
+		for x in w:
+			var up := 0.0
+			for j in 9:
+				var hx := fmod(j * 27.0 + k * 13.0, w + 20.0) - 10.0
+				var rr := 9.0 + (j * 5 + k * 3) % 8
+				var dx := absf(x - hx)
+				if dx < rr:
+					up = maxf(up, sqrt(rr * rr - dx * dx) * 0.7)
+			var ct := base - int(up)
+			for y in range(ct, h):
+				_pp(x, y, Color("#ffffff") if y < ct + 2 else _ramp(body, under, float(y - ct) / (h * 0.09), x, y, 3))
 	anchors["clouds"] = int(h * 0.6)
-	# 腳下的岩石
-	var stone := func(x: int, y: int) -> Color:
-		if (x * 7 + y * 13) % 17 == 0:
-			return Color("#666d7a")
-		if (x * 5 + y * 3) % 23 == 0:
-			return Color("#9098a5")
-		return Color("#7a8290")
-	_fill_poly(PackedVector2Array([Vector2(0, h), Vector2(0, h * 0.8), Vector2(w * 0.3, h * 0.7), Vector2(w * 0.55, h * 0.74), Vector2(w * 0.8, h * 0.82), Vector2(w, h * 0.78), Vector2(w, h)]), stone, INK)
-	var snx := int(w * 0.3)
-	var sny := int(h * 0.71)
-	for x in range(-int(w * 0.1), int(w * 0.1)):
-		var yy := sny + int(absf(x) * 0.08)
-		_pp(snx + x, yy, SNOW)
-		if absi(x) < int(w * 0.07):
-			_pp(snx + x, yy + 1, SNOW_D)
+	# 腳下的山頭：一片雪坡
+	var ridge := PackedVector2Array([Vector2(0, h * 0.8), Vector2(w * 0.3, h * 0.71), Vector2(w * 0.55, h * 0.74), Vector2(w * 0.8, h * 0.81), Vector2(w, h * 0.78)])
+	for x in w:
+		var j := 0
+		while j < 3 and x > ridge[j + 1].x:
+			j += 1
+		var t := int(lerpf(ridge[j].y, ridge[j + 1].y, (x - ridge[j].x) / (ridge[j + 1].x - ridge[j].x)) + sin(x * 0.4))
+		_pp(x, t - 1, INK)
+		for y in range(t, h):
+			var d := y - t
+			# 雪地有起伏：每道雪坡上緣亮、下面漸暗
+			var wave := posmod(d + roundi(sin(x * 0.045) * 6.0 + sin(x * 0.11 + 2.0) * 2.0), 24)
+			_pp(x, y, Color("#ffffff") if d < 2 else _ramp(SNOW, SNOW_D, float(wave) / 24.0, x, y, 4))
+	# 雪裡露出來的石頭
+	for q: Array in [[0.12, 0.88, 8], [0.5, 0.8, 6], [0.72, 0.87, 10], [0.9, 0.95, 7], [0.4, 0.96, 6]]:
+		_stone(int(w * q[0]), int(h * q[1]), q[2], true)
 	# 旗桿（旗子由 CabinView 畫）＋石堆
 	var fp := Vector2i(int(w * 0.32), int(h * 0.72))
 	var ftop := fp.y - int(h * 0.28)
@@ -900,6 +990,8 @@ func _peak() -> void:
 	_pp(fp.x, ftop - 1, Color("#f5c84c"))
 	for d: Vector2i in [Vector2i(-2, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(-1, -1), Vector2i(1, -1)]:
 		_pp(fp.x + d.x, fp.y + d.y, Color("#9aa2ac"))
+	if _late:
+		_night_pass()
 	anchors["flag"] = Vector2i(fp.x + 1, ftop)
 
 
@@ -944,7 +1036,11 @@ func _pier() -> void:
 		return WOOD if x % 5 == 0 else WOOD_L
 	_fill_poly(PackedVector2Array([Vector2(0, h * 0.68), Vector2(w * 0.6, h * 0.62), Vector2(w * 0.62, h * 0.67), Vector2(0, h * 0.76)]), deck, INK)
 	_fill_poly(PackedVector2Array([Vector2(0, h * 0.76), Vector2(w * 0.62, h * 0.67), Vector2(w * 0.62, h * 0.67 + 3), Vector2(0, h * 0.76 + 3)]), WOOD_D, INK)
+	var dock := int(h * 0.85)
+	_dock(dock)
+	if _late:
+		_lamps.append([Vector2i(lx, lt - 3), int(h * 0.12)])
 	_night_pass()
 	_glow(lx, lt - 3, maxi(5, int(h * 0.1)), Color("#fff1a8"), 0.5 if bool(o.get("night", false)) else 0.25)
-	anchors["fboat"] = Vector2i(int(w * 0.45), int(h * 0.86))
-	anchors["water"] = Vector2i(wy, h)
+	anchors["fboat"] = Vector2i(int(w * 0.8), int(h * 0.72))
+	anchors["water"] = Vector2i(wy, dock - 2)

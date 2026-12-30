@@ -1625,7 +1625,7 @@ func _pixel_growth_fx(px: int, gw: int, gh: int) -> void:
 
 func _area_opts(items: Array) -> Dictionary:
 	var pal := _pal()
-	var late := late_in() and area in ["attic", "tree", "boat"]
+	var late := late_in() and area in ["attic", "tree", "boat", "lake", "peak", "pier"]
 	if late:
 		pal["top"] = Color("#1f2a5c")
 		pal["bottom"] = Color("#46508f")
