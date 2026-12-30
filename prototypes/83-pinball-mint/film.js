@@ -64,12 +64,12 @@
   }
 
   // ---------- 圖層：不會動的先畫好存起來，播的時候只貼圖 ----------
-  const kept = new Map();
+  const kept = new Map(), GPU = { willReadFrequently: false }; // 圖層大又每格貼，放顯示卡；被收回時 game.js 會叫 free() 重畫
   const pic = (key, x, y, w, h, fn) => {
     let q = kept.get(key);
     if (!q) {
       q = document.createElement('canvas'); q.width = Math.ceil(w * Q); q.height = Math.ceil(h * Q);
-      const back = c, keep = seed; c = q.getContext('2d'); c.scale(Q, Q); c.translate(-x, -y); grp(key.split('').reduce((a, s) => (a * 31 + s.charCodeAt(0)) % 997, 7)); fn(); c = back; seed = keep; kept.set(key, q);
+      const back = c, keep = seed; c = q.getContext('2d', GPU); c.scale(Q, Q); c.translate(-x, -y); grp(key.split('').reduce((a, s) => (a * 31 + s.charCodeAt(0)) % 997, 7)); fn(); c = back; seed = keep; kept.set(key, q);
     }
     c.drawImage(q, x, y, w, h);
   };
@@ -370,7 +370,7 @@
 
   // 紙的顆粒
   let paper = null;
-  const grainTex = () => { if (paper) return paper; paper = document.createElement('canvas'); paper.width = 585; paper.height = 1266; const x = paper.getContext('2d'); for (let i = 0; i < 9000; i++) { const r = hash(i * 3 + 5); x.fillStyle = r < 0.5 ? `rgba(234,227,208,${0.08 + r * 0.5})` : `rgba(41,33,31,${(r - 0.4) * 0.22})`; x.fillRect(hash(i * 3 + 6) * 585, hash(i * 3 + 7) * 1266, 1 + r, 1 + r); } return paper; };
+  const grainTex = () => { if (paper) return paper; paper = document.createElement('canvas'); paper.width = 585; paper.height = 1266; const x = paper.getContext('2d', GPU); for (let i = 0; i < 9000; i++) { const r = hash(i * 3 + 5); x.fillStyle = r < 0.5 ? `rgba(234,227,208,${0.08 + r * 0.5})` : `rgba(41,33,31,${(r - 0.4) * 0.22})`; x.fillRect(hash(i * 3 + 6) * 585, hash(i * 3 + 7) * 1266, 1 + r, 1 + r); } return paper; };
   const which = t => { let i = SHOTS.length - 1; while (i && t < SHOTS[i].from) i--; return i; };
   // cx 的座標已經調成 390×844；t＝整段的秒數
   function draw(cx, t) {

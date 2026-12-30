@@ -1,6 +1,11 @@
 /** 昭和遊技場的開場店門口。特意獨立一支、排在 style.css 和 game.js 前面：先畫出來，其餘在背後載。
  *  這裡不能用 game.js 的東西；game.js 載好後呼叫 SHOWA_TITLE.attach() 接手音效與暖簾。樣式寫在 index.html 的 <head>。 */
 (() => {
+  // 手機收回顯示記憶體時，放在顯示卡上的圖會整張變空白，畫一次就留著的圖不會自己回來。
+  // 所以畫布預設放一般記憶體；每格都重畫的大畫布才在 getContext 自己寫 willReadFrequently: false。
+  const Canvas = window.HTMLCanvasElement, getCtx = Canvas && Canvas.prototype.getContext;
+  if (getCtx) Canvas.prototype.getContext = function (type, opt) { return getCtx.call(this, type, type === '2d' ? { willReadFrequently: true, ...opt } : opt); };
+
   const el = document.getElementById('titleScreen'), cv = document.getElementById('titleCv'), tip = document.getElementById('titleTip');
   const lessMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -152,11 +157,13 @@
     if (k.contour) { brush([[-20, -12], [-21, -25], [-4, -36], [15, -33], [22, -19]], 1.1, k.contour); brush([[-32, 60], [-30, 43], [-10, 32]], 1.1, k.contour); }
     k.knit(1);
   }
+  const GPU = { willReadFrequently: false }; // 店門口的圖層大，放顯示卡第一個畫面才快；被收回時由 contextrestored 丟掉重畫
+  let slotMem = GPU; // 進店後（意見箱）改放一般記憶體：把顯示卡上的圖貼進一般畫布，那張也會跟著被收回
   // 不會動的部分只畫一次，存成圖重複貼
   const kept = {};
   const layer = (key, w, h, fn) => {
     let q = kept[key];
-    if (!q || q.h0 !== h) { q = kept[key] = document.createElement('canvas'); q.width = w * 2; q.height = Math.round(h * 2); q.h0 = h; const back = c; c = q.getContext('2d'); c.scale(2, 2); fn(); c = back; }
+    if (!q || q.h0 !== h) { q = kept[key] = document.createElement('canvas'); q.width = w * 2; q.height = Math.round(h * 2); q.h0 = h; const back = c; c = q.getContext('2d', GPU); c.scale(2, 2); fn(); c = back; }
     c.drawImage(q, 0, 0, w, h);
   };
   // 很少變的小東西（人、貓、燈籠、窗框）：key 變了才重畫，平常貼上去就好
@@ -165,7 +172,7 @@
     let q = slots[name];
     if (!q || q.key !== key) {
       if (!q || q.w0 !== w || q.h0 !== h) { q = slots[name] = document.createElement('canvas'); q.width = Math.ceil(w * 2); q.height = Math.ceil(h * 2); q.w0 = w; q.h0 = h; }
-      const back = c; q.key = key; c = q.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, w, h); c.translate(-x, -y); fn(); c = back;
+      const back = c; q.key = key; c = q.getContext('2d', slotMem); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, w, h); c.translate(-x, -y); fn(); c = back;
     }
     c.drawImage(q, x, y, Math.ceil(w * 2) / 2, Math.ceil(h * 2) / 2);
   };
@@ -237,7 +244,7 @@
     if (paper && paper.h0 === h) return paper;
     if (!paperSoon) { setTimeout(() => { paperSoon = 'go'; if (up && !t0) paint(0); }, 120); paperSoon = true; }
     if (paperSoon !== 'go') return null;
-    const p = paper = document.createElement('canvas'); p.width = w * 2; p.height = Math.round(h * 2); p.h0 = h; const x = p.getContext('2d');
+    const p = paper = document.createElement('canvas'); p.width = w * 2; p.height = Math.round(h * 2); p.h0 = h; const x = p.getContext('2d', GPU);
     for (let i = 0; i < 15000; i++) { const r = hash(i * 3 + 5), a = hash(i * 3 + 6), b = hash(i * 3 + 7); x.fillStyle = r < 0.55 ? `rgba(234,227,208,${0.1 + r * 0.55})` : `rgba(40,30,30,${(r - 0.5) * 0.2})`; x.fillRect(a * p.width, b * p.height, 1 + r * 1.3, 1 + r * 1.3); }
     for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(234,227,208,.8)'; x.beginPath(); x.ellipse(hash(i + 9001) * p.width, hash(i + 9501) * p.height, 0.8 + hash(i + 9801) * 1.6, 0.8 + hash(i + 9901) * 3, hash(i + 77) * 3, 0, 7); x.fill(); }
     return p;
@@ -351,7 +358,7 @@
     if (!bw) { bw = el.clientWidth; bh = el.clientHeight; }
     const w = 390, h = Math.max(560, w * bh / Math.max(1, bw)), k = 2;
     if (cv.width !== w * k || cv.height !== Math.round(h * k)) { cv.width = w * k; cv.height = Math.round(h * k); }
-    const c = cv.getContext('2d');
+    const c = cv.getContext('2d', GPU);
     c.setTransform(k, 0, 0, k, 0, 0);
     drawTitleShop(c, w, h, lit, sec, push, look, petLook());
   };
@@ -364,8 +371,11 @@
   const leave = () => {
     if (done || !game) return;
     done = true;
-    game.leave(() => { cancelAnimationFrame(raf); el.classList.add('hidden'); up = false; window.removeEventListener('resize', resize); });
+    game.leave(() => { cancelAnimationFrame(raf); el.classList.add('hidden'); up = false; window.removeEventListener('resize', resize); free(); });
   };
+  // 進店後用不到了：圖層和畫布約 32MB，放掉
+  const drop = () => { [kept, slots].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); paper = null; };
+  const free = () => { drop(); slotMem = undefined; cv.width = cv.height = 1; };
   let last = -99;
   const step = now => {
     // 還在載、還沒點燈：一秒畫十二格就好，手機的力氣留給載入
@@ -416,9 +426,11 @@
     for (let x = mid % 58; x < w; x += 58) brush([[x, base + 14], [x + 0.8, (base + h) / 2], [x, h + 4]], 2.6, K, [1, 0.8]);
     // 貓
     const puss = t => { grp(74); put(catX, base + 3, 0, 0.92, () => cat({ slot: 'cat2', look: gaze(t, [[0.9, 0.5], [0.3, 0], [0.9, 0.7], [-0.8, 0.6]], 2.6, 0), fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
-    c = cv.getContext('2d'); c.drawImage(bg, 0, 0); c.scale(2, 2);
-    puss(0);
+    c = cv.getContext('2d', GPU); // 每格重畫；底圖 bg 只畫一次，放一般記憶體
+    const lay = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.scale(2, 2); puss(0); };
+    lay();
     c = back; rough = r0; stare = s0;
+    cv.oncontextrestored = () => { const back = c; c = cv.getContext('2d'); lay(); c = back; };
     const y0 = base - 112, bh = 124; // 機台頂到貓腳底
     return t => {
       const back = c, r0 = rough, s0 = stare;
@@ -456,6 +468,7 @@
   const css = new Promise(ok => { window.showaFontsCss = ok; }); // fonts.css 排在這支後面，載好會叫一聲
   if (document.fonts) css.then(() => window.SHOWA_FONTS).then(() => document.fonts.load(canvasFont(900, 45), '昭和遊技場 SHOWA PARLOR')).then(inkOn, inkOn); else inkOn();
   window.addEventListener('resize', resize);
+  cv.addEventListener('contextrestored', () => { if (up) { drop(); resize(); } }); // 減少動態時只畫一次，也要補畫
   if (!lessMotion()) raf = requestAnimationFrame(step);
   el.addEventListener('click', e => {
     if (!t0 && onCat(e)) { petN += 1; petAt = performance.now(); if (lessMotion()) paint(0); return; }
