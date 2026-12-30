@@ -19,7 +19,7 @@
   const hubKeepsakeBtn = document.getElementById('hubKeepsakeBtn');
   const openGuideBtn = document.getElementById('openGuideBtn');
   const bTabs = document.querySelectorAll('.b-tab');
-  const hubContent = document.getElementById('hubContent');
+  let hubContent = document.getElementById('hubContent'); // 只有 warmStore 會暫時換成替身
 
   const musicMenuBtn = document.getElementById('musicMenuBtn');
   const signVinylBtn = document.getElementById('signVinylBtn');
@@ -2560,18 +2560,44 @@
   }
   if (!globalThis.__SHOWA_HEADLESS) window.addEventListener('load', () => setTimeout(warmRadio, 6000), { once: true });
   // 進關第一格要用的小圖（御守、繞珠的小火）：在主頁閒著時一張一張先畫好，暖簾才不用等。畫過的會留著
+  // 兌換頁第一次開要組頁面、排版：主頁閒著時在看不見的替身裡先做一遍，做完就丟。兩段分開做，每段短一點
+  function warmStore() {
+    if (activeTab === 'shop' || (save.pass && !save.pass.v2)) return null; // 集印帳還有差額沒補：留到真的打開那頁再發
+    const real = hubContent, ghost = real.cloneNode(false);
+    ghost.scrollTop = 0;
+    ghost.style.cssText = 'position:absolute;inset:0;visibility:hidden;pointer-events:none';
+    const was = ['pass', 'kumade', 'vsCos'].map(k => [k, save[k] && JSON.stringify(save[k])]); // 組頁面會補存檔欄位：還沒真的打開，不算數
+    hubContent = ghost; warmStore.on = true;
+    try { renderShopTab(); } finally {
+      hubContent = real; warmStore.on = false;
+      was.forEach(([k, v]) => { if (!v) delete save[k]; else if (JSON.stringify(save[k]) !== v) save[k] = JSON.parse(v); });
+    }
+    return () => { real.after(ghost); ghost.getBoundingClientRect(); ghost.remove(); };
+  }
+  let lastTouch = -9999; // 手指剛碰過畫面就先別忙背後的事
+  for (const k of ['pointerdown', 'pointerup', 'wheel', 'scroll']) window.addEventListener(k, e => { if (e.isTrusted) lastTouch = performance.now(); }, { passive: true, capture: true });
   function warmBoard() {
     clearTimeout(warmBoard.t);
     if (globalThis.__SHOWA_HEADLESS) return;
+    const my = warmBoard.n = (warmBoard.n || 0) + 1; // 重新排隊時，舊的那一輪就停
     warmBoard.t = setTimeout(() => {
       const todo = mainCharmsWorn().filter(id => !(id in charmUrl)).map(id => () => charmImg(id));
-      for (const id of soulFit(save.equippedMarble)) for (let n = 0; n < SOUL_N; n++) if (!soulFrames[`${id}|5|1|${n}`]) todo.push(() => soulFrame(id, 5, (n + 0.5) / SOUL_N * SOUL_LOOP, true));
       if (window.drawStoryPortrait) DOLLS.filter(id => !dollCvs[id]).forEach(id => todo.push(() => dollCv(id)));
       const nk = [innerWidth, innerHeight, save.settings.lang, save.playerName, document.documentElement.dataset.skin].join();
-      if (warmName.key !== nk && !stillMotion()) todo.push(() => warmName(0), () => { warmName(1); warmName.key = nk; });
+      if (warmName.key !== nk && !stillMotion()) todo.push(() => { todo.unshift(...warmName(0)); }, () => { warmName(1); warmName.key = nk; });
       if (featureOn('versus')) VS_COS.plate.filter(p => !plateArtUrl[p.id]).forEach(p => todo.push(() => plateArt(p.id)));
+      if (!warmBoard.num) todo.push(() => { warmBoard.num = (1234).toLocaleString(); }); // 第一次把數字分節要載地區資料，慢手機要 0.16 秒
+      // 兌換、圖鑑、劇情三頁的圖；魂珠的動畫張數最多，放最後
+      PASS_STAMPS.filter(id => !(id in uiIconUrl)).forEach(id => todo.push(() => uiIcon(id)));
+      if ((save.clearedStages || []).length) {
+        const sk = [innerWidth, save.settings.lang, document.documentElement.dataset.skin].join();
+        if (warmStore.key !== sk) todo.push(() => { warmStore.key = sk; const lay = warmStore(); if (lay) todo.unshift(lay); });
+        [...Object.keys(MAIN_CHARMS), ...Object.keys(REGION_CHARMS), ...RELICS.map(r => r.id)].filter(id => !bookCvs[id]).forEach(id => todo.push(() => bookCv(id)));
+        storyThumbList().filter(n => !storyThumb.has(`${n}|${save.settings.lang}`)).forEach(n => todo.push(() => storyThumbOf(n)));
+      }
+      for (const id of soulFit(save.equippedMarble)) for (let n = 0; n < SOUL_N; n++) if (!soulFrames[`${id}|5|1|${n}`]) todo.push(() => soulFrame(id, 5, (n + 0.5) / SOUL_N * SOUL_LOOP, true));
       const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60));
-      const next = () => { if (!todo.length || run) return; if (hubCovered() || titleUp || document.querySelector('.modal:not(.hidden)')) { warmBoard.t = setTimeout(next, 1000); return; } todo.shift()(); idle(next); };
+      const next = () => { if (!todo.length || run || my !== warmBoard.n) return; if (hubCovered() || titleUp || document.querySelector('.modal:not(.hidden)') || performance.now() - lastTouch < 1200) { warmBoard.t = setTimeout(next, 1000); return; } todo.shift()(); idle(next); };
       idle(next);
     }, 1200);
   }
@@ -6097,6 +6123,12 @@
     }
     return charmCv[key] = v;
   }
+  // 圖鑑架上的圖：畫過就留著，換頁直接搬進新架子
+  const bookCvs = {};
+  function bookCv(id) {
+    if (!bookCvs[id]) { const v = bookCvs[id] = document.createElement('canvas'); v.width = v.height = 240; drawRelicIcon(v.getContext('2d'), id, 120, 120, 108); }
+    return bookCvs[id];
+  }
   // DOM 用的小圖（對局中的御守列、側欄）
   const charmUrl = {};
   function charmImg(id) {
@@ -6107,7 +6139,7 @@
   }
   // 圖上的字是線上字型，載好之前畫的先作廢，下次用到再重畫
   // 圖上的字只畫一次：先把用到的字載好（字型 CSS 不擋畫面，要等它到了才載得到）
-  if (document.fonts && document.fonts.load) Promise.resolve(window.SHOWA_FONTS).then(() => document.fonts.load('900 20px "Noto Serif TC"', '福兩特等收租免千開玉奪+1守七籤賽錢封日週御')).then(() => { [charmCv, charmUrl].forEach(o => Object.keys(o).forEach(k => delete o[k])); }).catch(() => {});
+  if (document.fonts && document.fonts.load) Promise.resolve(window.SHOWA_FONTS).then(() => document.fonts.load('900 20px "Noto Serif TC"', '福兩特等收租免千開玉奪+1守七籤賽錢封日週御')).then(() => { [charmCv, charmUrl, bookCvs].forEach(o => Object.keys(o).forEach(k => delete o[k])); }).catch(() => {});
   function drawRelicIcon(c, id, x, y, r) {
     const s = r * 2.15;
     c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(charmArt(id, false), x - s / 2, y - s / 2, s, s); c.restore();
@@ -9004,8 +9036,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.setAttribute('aria-label', it.own ? it.name : `${it.name}（${L('還沒拿到', '未入手', 'Locked')}）`);
-        b.innerHTML = '<canvas></canvas>';
-        paint(b.querySelector('canvas'), it);
+        b.appendChild(bookCv(it.id)).classList.toggle('shade', !it.own);
         b.addEventListener('click', () => { sfxWoodThud(); show(i); setDown(hero.querySelector('canvas')); });
         rack.lastElementChild.appendChild(b);
       });
@@ -9115,13 +9146,8 @@
       hubContent.appendChild(reel);
       // 畫過的縮圖整張留著；第一次先畫看得到的八張，下面的一格畫一張，換頁才不會停住
       const draw = ([box, scene]) => {
-        const key = `${scene}|${save.settings.lang}`;
-        let tc = storyThumb.get(key);
-        if (!tc) {
-          tc = document.createElement('canvas');
-          if (!window.drawStoryScene || !window.drawStoryScene(tc, scene, save.settings.lang)) return; // 畫不出來就留著原本的遠景圖
-          storyThumb.set(key, tc);
-        }
+        const tc = storyThumbOf(scene);
+        if (!tc) return; // 畫不出來就留著原本的遠景圖
         box.prepend(tc);
       };
       const late = thumbs.filter(([, scene], i) => i > 7 && !storyThumb.has(`${scene}|${save.settings.lang}`));
@@ -9131,6 +9157,17 @@
   }
 
   const storyThumb = new Map(); // 場景|語言 → 畫好的縮圖
+  function storyThumbOf(scene) {
+    const key = `${scene}|${save.settings.lang}`;
+    if (!storyThumb.has(key)) {
+      const tc = document.createElement('canvas');
+      if (!window.drawStoryScene || !window.drawStoryScene(tc, scene, save.settings.lang)) return null;
+      storyThumb.set(key, tc);
+    }
+    return storyThumb.get(key);
+  }
+  // 劇情頁會用到的縮圖，照排列順序
+  const storyThumbList = () => [1, ...CHAPTER_STORY.map((_, ch) => ((save.clearedStages || []).includes(ch * 3 + 2) ? 10 : 30) + ch), 20, 26, 29, ...PATRON_IDS.map(id => PATRONS[id].scene)];
 
   // ===== 排行榜分頁：自己的位階、位階表、線上前 50 名 =====
   // 資料來自線上排位（vs_me／vs_leaderboard），只讀不寫，打開這頁不會建立任何帳號。
@@ -10655,7 +10692,7 @@
   }
   // 畫面要用錢包時：超過 1 分鐘沒同步就背景同步，回來再重畫
   function walletRefresh(redraw) {
-    if (!walletOn() || walletPending || Date.now() - (walletState().synced || 0) < 60000) return;
+    if (warmStore.on || !walletOn() || walletPending || Date.now() - (walletState().synced || 0) < 60000) return;
     walletSync().then(() => { if (redraw) redraw(); }).catch(() => {});
   }
   // 錢包操作失敗時的提示
@@ -25872,7 +25909,9 @@
     const lay = (sel, name, fn) => m.querySelectorAll(sel).forEach(e => {
       const w = e.offsetWidth, h = e.offsetHeight;
       if (!w || !h) return;
-      const k = [sel, name, w, h, day].join(), url = room.ink[k] || (room.ink[k] = `url(${fn(w, h)})`);
+      const k = [sel, name, w, h, day].join();
+      if (room.jobs) { if (!room.ink[k]) room.jobs.push(() => { if (!room.ink[k]) room.ink[k] = `url(${fn(w, h)})`; }); return; } // 閒著時先畫：這裡只列清單
+      const url = room.ink[k] || (room.ink[k] = `url(${fn(w, h)})`);
       if (e.style.getPropertyValue(name) !== url) e.style.setProperty(name, url);
     });
     if (m.matches('.soul-modal')) {
@@ -25960,8 +25999,11 @@
   // 「你的名字」第一次開要排版、畫店景和十幾張貼圖：主頁閒著時先做一遍。開和關在同一瞬間，畫面上看不到
   function warmName(step) {
     openNameModal();
-    if (step) fitScreens(); else nameModal.getBoundingClientRect();
+    const jobs = room.jobs = step ? null : [];
+    if (step) fitScreens(); else popInk(nameModal);
+    room.jobs = null;
     nameModal.classList.add('hidden');
+    return jobs;
   }
 
   // 木名札：名字直接寫在牌上，字數多就縮小；左邊的圓印蓋第一個字
