@@ -1658,13 +1658,13 @@ body.purified-mode .altar-backdrop {
   top: 10px;
   transform: translateX(-50%);
   max-width: 86%;
-  padding: 8px 14px;
-  background: var(--bg-modal);
-  border: 1px solid var(--gold);
-  border-radius: 14px;
+  padding: 2px 8px;
+  border: 8px solid transparent;
+  border-image: url(assets/home/edge.webp) 20 / 8px stretch;
+  background: linear-gradient(#fbf2da, #fbf2da) 50% 50% / calc(100% - 12px) calc(100% - 12px) no-repeat border-box;
   font-family: var(--font-serif);
   font-size: 14px;
-  color: var(--text-main);
+  color: #2b2320;
   text-align: center;
   z-index: 4;
   pointer-events: none;
@@ -1674,7 +1674,7 @@ body.purified-mode .altar-backdrop {
 .yokai-seal-line .who {
   display: block;
   font-size: 11px;
-  color: var(--gold);
+  color: #a52a22;
   letter-spacing: 0.2em;
   margin-bottom: 2px;
 }
@@ -2802,6 +2802,8 @@ body { --thread: var(--vermilion); }
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
 }
 
+.home-shimenawa, .stage-shimenawa { position: relative; }
+.shide-piece { position: absolute; overflow: visible; will-change: transform; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
 .shide-sway {
   animation: shideSway 4.2s ease-in-out infinite;
 }
@@ -6716,10 +6718,10 @@ html[data-lang="ja"] .board-cat-say { word-break: normal; overflow-wrap: break-w
 }
 .home-gramophone svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .home-gramophone .rec-disc { transform-origin: 40px 78px; transform-box: view-box; }
-.home-gramophone.is-playing .rec-glint { animation: recGlint 1.6s linear infinite; transform-origin: 40px 78px; transform-box: view-box; }
+.home-gramophone.is-playing svg { animation: recGlint 1.6s linear infinite; will-change: transform; } /* 動整張小圖，不動 SVG 裡面的橢圓：後者每幀重畫 */
 @keyframes recGlint {
   0% { transform: translateX(0); opacity: 0.32; }
-  50% { transform: translateX(26px); opacity: 0.12; }
+  50% { transform: translateX(26%); opacity: 0.12; }
   100% { transform: translateX(0); opacity: 0.32; }
 }
 .home-gramophone.is-tapped { animation: recTap 0.32s ease-out; }
@@ -6784,7 +6786,7 @@ html[data-lang="ja"] .board-cat-say { word-break: normal; overflow-wrap: break-w
   cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-gramophone.is-playing .rec-glint, .home-gramophone.is-playing::after, .hrp-rec.is-on i { animation: none; }
+  .home-gramophone.is-playing svg, .home-gramophone.is-playing::after, .hrp-rec.is-on i { animation: none; }
 }
 
 /* =========================================================
@@ -8383,7 +8385,7 @@ html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 17px
    2026-12-15：場景物件統一成線稿（素材由 tools/ink-art.py 產生）
    注連繩、垂札、圓窗、層板、選單圖示、留聲機、稱號與羈絆、墨丸對話、夜巡列、盤面木框
    ========================================================= */
-.shimenawa-svg .shide-sway rect { stroke: #07080f; stroke-width: 0.8px; }
+.stage-shimenawa .shide-sway rect { stroke: #07080f; stroke-width: 0.8px; }
 /* 垂札 */
 .home-top .top-actions .hang-tag, .home-top .top-actions .hang-tag:hover,
 .stage-tag, .stage-tag:hover {
@@ -8940,8 +8942,8 @@ html[data-lang="en"] .nt-grid { height: min(42vh, 340px); }
   animation: tutTapBob 0.95s ease-in-out infinite;
 }
 @keyframes tutTapBob {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(0, -3px); }
+  0%, 100% { translate: 0 0; } /* 用 translate：寫 transform 會蓋掉 SVG 的 transform 屬性，圓點飛到盤面角落 */
+  50% { translate: 0 -3px; }
 }
 
 /* 3. Undo & Long-Press Reset button */
@@ -9841,8 +9843,6 @@ html[data-lang="en"] #homeModeRow .daily-btn { height: 96px; }
    ========================================================= */
 /* 背景羅盤細線只留在關卡頁 */
 body:has(#homeScreen:not(.hidden)) .altar-compass { display: none; }
-/* 稱號紙札兩條掛繩中間不再夾一串紙垂 */
-.home-shimenawa .shide-sway:first-of-type { display: none; }
 /* 剪影往下坐一點，不跟紅線吊飾疊在一起 */
 .home-moon-yokai { position: absolute; left: 19%; bottom: 5%; width: 62%; height: 60%; object-position: 50% 100%; }
 
@@ -10113,10 +10113,10 @@ html[data-lang="en"] #homeModeRow .daily-btn { height: 82px; }
 .home-cat-bubble.has-replies:not(.is-faded) { pointer-events: auto; }
 .cat-replies { display: flex; gap: 6px; margin-top: 6px; }
 .cat-replies button {
-  flex: 1 1 auto; min-height: 38px; padding: 4px 12px; border: 2.5px solid transparent; border-radius: 0; background: #fffaf0; color: #17100d;
+  flex: 1 1 auto; min-height: 38px; padding: 4px 12px; border: 2.5px solid transparent; border-radius: 0; background: none; color: #a52a22; text-decoration: underline; text-underline-offset: 4px;
   font: 700 14px var(--hand); white-space: nowrap; cursor: pointer;
 }
-.cat-replies button:first-child { background: #c83c32; color: #fff6e6; }
+.cat-replies button:first-child { background: #c83c32; color: #fff6e6; text-decoration: none; }
 .cat-replies button:focus-visible { outline: 3px solid #f2c14e; }
 
 /* =========================================================
@@ -10408,7 +10408,7 @@ html[data-lang="en"] .omikuji-rank { font-size: 22px; }
    只管主頁；其他彈窗與關卡畫面還是用 assets/ink 的粗黑線版
    ========================================================= */
 .home-screen { --ink-line: url(assets/home/edge.webp) 20 / 5px stretch; background-image: url(assets/home/wall.webp); }
-.home-screen .shimenawa-svg .shide-sway rect { stroke: none; }
+.home-screen .shide-sway rect { stroke: none; }
 .home-top .top-actions .hang-tag, .home-top .top-actions .hang-tag:hover, .home-top .top-actions .home-gear-btn.hang-tag[aria-expanded="true"],
 .home-perch .home-omikuji-btn { background-image: url(assets/home/tag.webp); }
 .home-screen .hang-tag::after { border: 0; }

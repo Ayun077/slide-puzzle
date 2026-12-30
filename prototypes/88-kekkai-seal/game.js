@@ -903,6 +903,8 @@
     window.addEventListener('resize', resize);
 
     let lastT = 0;
+    let dustTheme = null;
+    let goldCol = '#E9C46A';
     function loop(now) {
       if (storyCovers()) { lastT = 0; requestAnimationFrame(loop); return; }
       // 依實際經過時間移動（以 60fps 為 1），切後台回來時最多補 3 幀，粒子不會瞬間飛走；高更新率螢幕也不會變快
@@ -913,8 +915,11 @@
       const ctx = ambientCanvas.getContext('2d');
       ctx.clearRect(0, 0, w, h);
 
-      const goldCol = getThemeVar('--gold', '#E9C46A');
-      const cyanCol = getThemeVar('--cyan-bright', '#7ec4cf');
+      // 顏色換主題才重讀：每幀讀一次會逼瀏覽器每幀重算整頁樣式，手機會掉幀
+      if (dustTheme !== document.body.dataset.theme) {
+        dustTheme = document.body.dataset.theme;
+        goldCol = getThemeVar('--gold', '#E9C46A');
+      }
 
       // 解題時不飄光點，盤面背後要安靜（過關的火花照舊）
       for (const d of homeScreen.classList.contains('hidden') ? [] : dustParticles) {
@@ -7628,6 +7633,7 @@
       g.classList.remove('is-tapped');
       void g.offsetWidth;
       g.classList.add('is-tapped');
+      if (activePopover !== 'record') homeCatTune();
       setActivePopover(activePopover === 'record' ? null : 'record');
     });
     pop.addEventListener('click', (e) => {
@@ -7635,6 +7641,7 @@
       const rec = e.target.closest('[data-rec]');
       if (rec) {
         const def = RECORD_STYLES.find((d) => d.id === rec.dataset.rec);
+        if (def && meta.look.bgm !== def.id) homeCatTune();
         if (!def || meta.look.bgm === def.id) return;
         meta.look.bgm = def.id;
         saveMeta();
@@ -9710,6 +9717,8 @@
       st.x += (tx - st.x) * 0.16;
       st.y += (ty - st.y) * 0.16;
       const tStr = `translate(${st.x.toFixed(2)}px, ${st.y.toFixed(2)}px)`;
+      if (st.str === tStr) return;
+      st.str = tStr;
       const pupils = el.querySelectorAll('.sumi-pupil-g');
       for (let i = 0; i < pupils.length; i++) {
         pupils[i].style.transform = tStr;
@@ -9768,6 +9777,7 @@
   let isHomeCatOnBottomOrLower = () => false;
   let attractHomeCatToTeaser = () => false;
   let homeCatFurnTap = () => false; // 點擺設：木魚叫牠來抓、暖桌叫牠鑽進去
+  let homeCatTune = () => {}; // 點留聲機：牠跟著音樂晃頭
   let homeCatServe = () => false; // 把點心放上層板，墨丸走過去吃
   let homeCatGrip = () => null; // 牠正按住逗貓棒：回傳紙垂被按住的位置
   let homeCatKotaTap = () => false; // 牠在暖桌裡時點牠：探頭／出來
@@ -9818,6 +9828,7 @@
     let napNext = false; // 走到／跳到睡覺的位置後就躺下
     let napOnFurn = false; // 睡在家具上，醒來要先跳下來
     let lastNow = performance.now();
+    let lastAt = ''; // 上一次寫進畫面的位置
     let afterLand = null; // 跳到定點後要做的事
     let offSpot = false; // 站在窗台上，但不在平常坐的位置
     let nextFurnAt = 0; // 下次自己去玩擺設最早的時間
@@ -9971,12 +9982,12 @@
     const MOTH_GAP = 180000;
     let mothAt = 0;
     const ACT_DAY = {
-      day: ['groom', 'nap', 'stretch', 'moth'],
-      dusk: ['stretch', 'groom', 'moth', 'nap'],
-      evening: ['groom', 'stretch', 'nap', 'moth'],
-      late: ['groom', 'nap', 'moth', 'stretch']
+      day: ['doze', 'groom', 'lounge', 'nap', 'roll', 'stretch', 'sniff', 'moth'],
+      dusk: ['stretch', 'sniff', 'groom', 'roll', 'moth', 'lounge', 'nap', 'doze'],
+      evening: ['roll', 'groom', 'tune', 'stretch', 'lounge', 'sniff', 'nap', 'moth'],
+      late: ['sniff', 'groom', 'roll', 'nap', 'tune', 'moth', 'stretch', 'lounge']
     };
-    const ACT_MS = { moth: 5200, nap: 9000, groom: 6500, stretch: 4600 };
+    const ACT_MS = { moth: 5200, nap: 9000, groom: 6500, stretch: 4600, doze: 9400, roll: 6000, tune: 6700, lounge: 7000, sniff: 5400 };
     const ACT_TEST = new URLSearchParams(location.search).get('catact'); // 除錯：一直演這個動作（all＝輪流）
     const actLayer = homeCaseCat.querySelector('.sumi-act');
     const actReady = new Map(); // 圖的網址 → 可以播了沒
@@ -10046,6 +10057,19 @@
       return true;
     }
     setTimeout(() => actLoaded('moth'), 2500); // 先備好，不搶開首頁的下載
+    /** 點了留聲機：牠閉著眼跟著晃。音樂關著、正在忙或睡著就不理 */
+    homeCatTune = () => {
+      if (Audio.isMuted() || homeCoachActive() || !['idle', 'walk'].includes(state) || afterLand || platform === 'shelf_case') { actLoaded('tune'); return; }
+      const go = (tries) => {
+        if (state !== 'idle' && state !== 'walk') return;
+        if (!actLoaded('tune')) { if (tries) setTimeout(() => go(tries - 1), 200); return; }
+        clearHold();
+        homeCatBubble.classList.add('is-faded'); // 唱片清單會開在旁邊，別疊在一起
+        dir = -1; // 面向右邊的留聲機
+        goHold(actHold('tune'), performance.now());
+      };
+      go(8);
+    };
     /** 伸懶腰：有逐格圖就播逐格的 */
     function doStretch(now) {
       lastCozy = 'stretch';
@@ -10827,22 +10851,25 @@
       const { sw, cw } = getMetrics();
       const sh = stage.clientHeight || 210;
       const ch = homeCaseCat.offsetHeight || 110;
-      homeCaseCat.classList.toggle('is-lower-perch', y > 14);
-      homeCaseCat.dataset.spot = platform;
-      homeCaseCat.dataset.facing = dir === -1 ? 'right' : 'left';
-      homeCaseCat.style.setProperty('--cat-x', `${x.toFixed(1)}px`);
-      homeCaseCat.style.setProperty('--cat-y', `${y.toFixed(1)}px`);
-      homeCaseCat.style.setProperty('--cat-dir', String(dir));
-      homeCaseCat.style.setProperty('--cat-tilt', `${tilt.toFixed(2)}deg`);
-      homeCaseCat.style.setProperty('--cat-sx', '1');
-      homeCaseCat.style.setProperty('--cat-sy', '1');
+      // 位置沒變就不要寫：寫了又讀尺寸，瀏覽器一幀要重算好幾次樣式
+      const at = `${x.toFixed(1)},${y.toFixed(1)},${dir},${tilt.toFixed(2)},${platform}`;
+      if (at !== lastAt) {
+        lastAt = at;
+        homeCaseCat.classList.toggle('is-lower-perch', y > 14);
+        homeCaseCat.dataset.spot = platform;
+        homeCaseCat.dataset.facing = dir === -1 ? 'right' : 'left';
+        homeCaseCat.style.setProperty('--cat-x', `${x.toFixed(1)}px`);
+        homeCaseCat.style.setProperty('--cat-y', `${y.toFixed(1)}px`);
+        homeCaseCat.style.setProperty('--cat-dir', String(dir));
+        homeCaseCat.style.setProperty('--cat-tilt', `${tilt.toFixed(2)}deg`);
+      }
       if (homeCatBubble && !homeCatBubble.classList.contains('hidden')) {
         const bw = homeCatBubble.offsetWidth || 180;
         const bh = homeCatBubble.offsetHeight || 48;
         const headCenterX = x + cw * (dir === 1 ? 0.38 : 0.62);
         const catTopFromBottom = -y + ch;
         const aside = y <= 14; // 在櫃頂以上：放身旁的牆面，才不會蓋住月亮窗裡的妖怪
-        homeCatBubble.classList.toggle('is-aside', aside);
+        let sideTail = aside; // 尖角朝旁邊；最後才寫一次，不要每幀加了又拿掉
         let bLeft;
         let bBottom;
         if (y > 14) {
@@ -10866,7 +10893,7 @@
           // 兩邊都放不下（墨丸在中間）：移到頭上，臉才不會壓到字
           const over = Math.min(bLeft + bw, x + cw) - Math.max(bLeft, x);
           if (over > 14) {
-            homeCatBubble.classList.remove('is-aside'); // 尖角改朝下
+            sideTail = false; // 尖角改朝下
             bLeft = Math.max(6, Math.min(sw - bw - 6, headCenterX - bw * 0.5));
             bBottom = Math.max(bBottom, Math.min(sh - bh - 4, catTopFromBottom + 16));
           }
@@ -10875,6 +10902,7 @@
           bBottom = Math.max(4, Math.min(sh - bh - 4, catTopFromBottom + 16));
         }
         const tailX = Math.max(38, Math.min(bw - 38, headCenterX - bLeft));
+        homeCatBubble.classList.toggle('is-aside', sideTail);
         homeCatBubble.style.left = `${bLeft.toFixed(1)}px`;
         homeCatBubble.style.bottom = `${bBottom.toFixed(1)}px`;
         homeCatBubble.style.setProperty('--tail-x', `${tailX.toFixed(1)}px`);
