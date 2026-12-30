@@ -225,6 +225,7 @@
   function defaultSave() {
     return {
       playerName: '',
+      doll: '', // 對戰時代表自己的人像，見 DOLLS
       tutorialDone: false,
       tutorialBonusUsed: false,
       flowBgmMigrated: true,
@@ -7910,7 +7911,7 @@
       lblMixAudioNote.textContent = L('遊戲配樂會換成簡單版', 'ゲームの曲は簡易版になります', 'Game music switches to a simple version');
       lblMixAudioNote.classList.toggle('hidden', !save.settings.mixAudio || audioSessionSupported());
     }
-    openNameFromSetBtn.innerHTML = slipHtml('name', L('改名字', '名前変更', 'Rename'), escHtml(save.playerName || L('還沒取', '未設定', 'Not set')));
+    openNameFromSetBtn.innerHTML = slipHtml('name', L('名字・人像', '名前・人物', 'Name & face'), escHtml(save.playerName || L('還沒取', '未設定', 'Not set')));
     closeSettingsBtn.textContent = L('完成', '完了', 'Done');
     { const li = Math.max(0, [...langPills].findIndex(p => p.dataset.lang === (save.settings.lang || 'zh-Hant'))), nd = document.getElementById('dialNeedle'); if (nd) nd.style.setProperty('--at', li); }
     langPills.forEach(p => p.classList.toggle('active', p.dataset.lang === (save.settings.lang || 'zh-Hant')));
@@ -17898,7 +17899,10 @@
   function vsHomeSide() { const vs = run.vs; return net ? net.side : vs.bot ? 1 - vs.bot.side : 0; }
   function vsFaceOf(o) {
     const vs = run.vs, bot = vs.bot;
-    if (!bot || bot.side !== o || bot.shadow) return o ? 'vs_two' : 'vs_you';
+    if (o === vsHomeSide()) return dollMine();
+    if (net) return dollOf(net.peerDoll, net.peerName);
+    if (!bot) return DOLLS[(DOLLS.indexOf(dollMine()) + 7) % DOLLS.length]; // 同一台手機的第二個人：固定跟自己不同
+    if (bot.shadow) return dollOf(bot.shadow.doll, bot.shadow.name);
     if (vs.guest) return PATRONS[vs.guest.id].face;
     return { president: 'sp9', patron4: 'bs3', auditor7: 'bs6', broker9: 'bs8' }[bot.level] || `vs_${bot.level}`;
   }
@@ -17922,6 +17926,8 @@
     draw('.vs-cut', k => { k.poly([[-10, a], [400, r], [400, H + 10], [-10, H + 10]], side[me][0]); cuts(k, a + 48, side[me][1]); k.brush([[-10, a], [195, (a + r) / 2 - 1], [400, r]], 13, '#29211f', [1, 1]); });
     draw('.vs-band', k => k.poly([[-10, band / s + 10], [400, band / s - 6], [400, H + 10], [-10, H + 10]], '#29211f'));
   }
+  // 兩邊挑到同一個人像：對手左右翻過來，兩個人面對面
+  function vsTwin(cv) { cv.classList.toggle('twin', vsFaceOf(0) === vsFaceOf(1)); }
   function vsFig(cv, id) { if (cv.dataset.id !== id && window.drawStoryCut) { cv.dataset.id = id; window.drawStoryCut(cv, id); } }
   const vsDots = o => (run.vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < run.vs.wins[o] ? ' class="on"' : ''}></i>`).join('');
   const vsNameOf = o => net && net.side !== o ? net.peerName || vsSideName(o) : (!net && !run.vs.bot) ? vsSideName(o) : o === vsHomeSide() ? L('你', 'あなた', 'You') : vsSideName(o);
@@ -17939,7 +17945,7 @@
     const tag = (o, cls) => { const s = `$${Math.round(cash[o]).toLocaleString()}`; return `<div class="vs-tag ${cls} s${o}"><b>${escHtml(vsNameOf(o))}</b><strong${s.length > 7 ? ' class="long"' : ''}>${s}</strong><span class="vs-dots">${vsDots(o)}</span></div>`; };
     vsScoreEl.innerHTML = tag(1 - me, 'rival') + tag(me, 'mine');
     const op = vsModal.querySelector('.op'), mine = vsModal.querySelector('.vs-fig.me');
-    vsFig(op, vsFaceOf(1 - me)); vsFig(mine, vsFaceOf(me));
+    vsTwin(op); vsFig(op, vsFaceOf(1 - me)); vsFig(mine, vsFaceOf(me));
     op.classList.toggle('lost', md.win === me); mine.classList.toggle('lost', md.win === 1 - me);
     const nf = vs.nextFirst;
     vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsNameOf(nf)}先挑`, `次は${vsNameOf(nf)}から指名`, `Next: ${vsNameOf(nf)} first`) : '';
@@ -18015,7 +18021,7 @@
     vsMarbleEl.querySelector('.vs-tag b').textContent = vsNameOf(op);
     vsMarbleEl.querySelector('.vs-dots').innerHTML = vsDots(op);
     vsMarbleDesc.textContent = !net && !vs.bot ? L('別偷看', '見ないで', 'No peeking!') : vs.marLock[op] ? L('選好了', '決定済み', 'Ready') : L('還在選…', '選び中…', 'Choosing…');
-    vsFig(vsMarbleEl.querySelector('.op'), vsFaceOf(op));
+    vsTwin(vsMarbleEl.querySelector('.op')); vsFig(vsMarbleEl.querySelector('.op'), vsFaceOf(op));
     if (window.warmStoryCut) window.warmStoryCut([vsFaceOf(me)]); // 結算要用的先畫
     const pool = vsOwnedMarbles();
     if (who >= 0 && !pool.some(mo => mo.id === vsMarbleSel)) {
@@ -18604,9 +18610,21 @@
       mar: marbleById(String(s.mar)) ? String(s.mar) : '', cos: { crest: cos.crest, title: cos.title, plate: cos.plate }, bot: !!s.bot };
   }
   function plateMar() { return [save.plateMar, save.vsLastMar, save.equippedMarble].find(id => id && marbleById(id) && (id === 'brass' || save.unlockedMarbles.includes(id))) || 'brass'; }
+  // 對戰的人像：在名札頁挑，免費。沒挑過就照名字固定給一個並記下來，之後改名字也不會換人
+  const DOLLS = Array.from({ length: 20 }, (_, i) => `pl${String(i).padStart(2, '0')}`);
+  function dollOf(id, name) {
+    if (DOLLS.includes(id)) return id; // 對手傳來的編號也走這裡，不認得的不用
+    let h = 7;
+    for (const ch of String(name || '')) h = (h * 31 + ch.codePointAt(0)) % 9973;
+    return DOLLS[h % DOLLS.length];
+  }
+  function dollMine() {
+    if (!DOLLS.includes(save.doll)) save.doll = dollOf('', save.playerName);
+    return save.doll;
+  }
   function plateMine() {
     const l = save.ladder || {}, g = l.games || 0;
-    return { name: ladderName(), rating: g ? l.rating || 1000 : 0, peak: g ? Math.max(l.peak || 0, l.rating || 1000, walletOn() ? walletState().peak || 0 : 0) : 0, games: g, mar: plateMar(), cos: { ...netMyCos() } };
+    return { name: ladderName(), rating: g ? l.rating || 1000 : 0, peak: g ? Math.max(l.peak || 0, l.rating || 1000, walletOn() ? walletState().peak || 0 : 0) : 0, games: g, mar: plateMar(), doll: dollMine(), cos: { ...netMyCos() } };
   }
   // 名字字級：照字數縮；縮到太小就折成兩行
   function nameEm(name) { let w = 0; for (const ch of String(name)) w += ch.charCodeAt(0) < 256 ? 0.62 : 1.04; return Math.max(1, w); }
@@ -18691,7 +18709,7 @@
       return b;
     };
     add(L('收起來', '閉じる', 'Close'), 'ghost').dataset.esc = '';
-    if (mine) add(L('改名字', '名前変更', 'Rename'), 'ghost', openNameModal);
+    if (mine) add(L('名字・人像', '名前・人物', 'Name & face'), 'ghost', openNameModal);
     if (mine) add(L('換款式', '柄を替える', 'Style'), '', () => { lookCat = 'plate'; openVsShop(); });
     plateEl.classList.remove('hidden');
     if (load && netHasServer()) load().then(r => { if (r && plateEl.token === token) draw(plateClean(r)); }).catch(() => {}); // 伺服器沒裝 plate.sql：就用手上的資料
@@ -19460,6 +19478,7 @@
           net.peer = m.id;
           friendRoomSet(null); // 有人進來了，房號從好友名冊收起來
           net.peerCos = vsCosSanitize(m.cos);
+          net.peerDoll = m.card ? m.card.doll : '';
           net.peerName = m.card ? plateClean(m.card).name : ''; // 選珠、結算、記分牌都寫對手的名字
           net.peerCharms = Array.isArray(m.charms) ? m.charms : [];
           net.peerLid = ladderValidId(m.lid);
@@ -19500,6 +19519,7 @@
     if (m.t === 'welcome') {
       net.peer = 'host';
       net.peerName = m.card ? plateClean(m.card).name : '';
+      net.peerDoll = m.card ? m.card.doll : '';
       netModal.classList.add('hidden');
       startStage(m.stageId, 'versus');
       gameView.classList.add('net-mode');
@@ -25452,12 +25472,12 @@
   const FIT_MIN = 0.76;
   function fitBox(el, tray) {
     const st = el.style, over = () => el.scrollHeight > el.clientHeight + 1;
-    if (st.zoom) { st.zoom = ''; st.maxWidth = ''; st.marginLeft = ''; st.marginRight = ''; }
+    if (st.zoom || st.maxWidth) st.zoom = st.width = st.maxWidth = st.marginLeft = st.marginRight = ''; // 鎖過寬但沒縮的也要還原
     el.classList.remove('overfull');
     if (!el.clientHeight || !over()) return;
     const full = el.offsetWidth;
     for (const lock of [false, true]) { // 先讓內容攤寬；等比例的格子攤寬會變更高，就鎖住寬度整塊縮
-      if (lock) { st.maxWidth = `${full}px`; st.marginLeft = st.marginRight = 'auto'; }
+      if (lock) { st.width = '100%'; st.maxWidth = `${full}px`; st.marginLeft = st.marginRight = 'auto'; } // 左右 auto 會讓寬度縮成內容寬，要寫死 100%
       let z = 1;
       for (let i = 0; i < 5 && over(); i++) {
         z = z * el.clientHeight / el.scrollHeight - 0.002;
@@ -25467,7 +25487,7 @@
       if (!over()) return;
       st.zoom = '';
     }
-    st.maxWidth = st.marginLeft = st.marginRight = '';
+    st.width = st.maxWidth = st.marginLeft = st.marginRight = '';
     if (tray) el.classList.add('overfull');
   }
   function fitScreens() {
@@ -25569,6 +25589,7 @@
     renderNameTitlePick();
     nameModal.classList.remove('hidden');
     renderNamePlate(); // 字級照木牌實際寬度算，要先顯示
+    renderNameDolls(true);
   }
 
   // 木名札：名字直接寫在牌上，字數多就縮小；左邊的圓印蓋第一個字
@@ -25577,6 +25598,27 @@
     const wide = chars.reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0);
     playerNameInput.style.fontSize = `${Math.max(12, Math.min(34, Math.floor(((playerNameInput.clientWidth || 196) - 10) / Math.max(1, wide))))}px`;
     document.getElementById('nameSeal').textContent = chars.find(ch => ch.trim()) || '客';
+  }
+
+  // 人像排成一列左右滑，點了就換，跟頭銜一樣不用按確定
+  function renderNameDolls(center) {
+    const box = document.getElementById('nameDolls'), cur = dollMine();
+    box.setAttribute('aria-label', L('對戰的人像', '対戦の人物', 'Match portrait'));
+    if (!box.children.length) DOLLS.forEach((id, i) => {
+      const b = document.createElement('button'), cv = document.createElement('canvas');
+      b.type = 'button'; b.className = 'name-doll'; b.dataset.id = id;
+      b.setAttribute('aria-label', L(`人像 ${i + 1}`, `人物 ${i + 1}`, `Portrait ${i + 1}`));
+      cv.width = 160; cv.height = 192; b.appendChild(cv);
+      b.addEventListener('click', () => {
+        if (save.doll === id) return;
+        save.doll = id; persist(); sfxWoodThud(); renderNameDolls();
+      });
+      box.appendChild(b);
+      if (window.drawStoryPortrait) window.drawStoryPortrait(cv, id);
+    });
+    [...box.children].forEach(b => { const on = b.dataset.id === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const on = box.querySelector('.on');
+    if (center && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
   }
 
   // 頭銜是一排掛著的布牌，點一下就換到木牌上；還沒拿到任何頭銜就不顯示這一排
