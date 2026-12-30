@@ -2708,31 +2708,58 @@
     } catch (_) {}
   }
 
+  // 打珠時一直響的短音：第一次照原本的寫法現場合成，同時在背後錄成音檔，之後只播音檔（聲音一樣）。
+  // 珠子多時一格要響幾十聲，每聲現場做 4～15 個發聲元件，慢手機光這個就吃掉一半時間。
+  // 同一格裡的同一種聲音直接把音量加上去，不另外再播一份
+  const bakedSfx = {}, sfxNow = {};
+  let sfxTick = 0, pinAt = -1, pinKeys = []; // sfxTick：主迴圈每格加一
+  function bakeShort(ac, key, sec, build) {
+    if (bakedSfx[key] || typeof OfflineAudioContext === 'undefined') return;
+    if (Object.keys(bakedSfx).length > 80) for (const k in bakedSfx) { delete bakedSfx[k]; delete sfxNow[k]; } // 一直拉音量時不要越存越多
+    bakedSfx[key] = 1;
+    const off = new OfflineAudioContext(1, Math.ceil(sec * ac.sampleRate), ac.sampleRate);
+    build(off, off.destination, 0);
+    off.startRendering().then(b => { bakedSfx[key] = b; }).catch(() => {});
+  }
+  function playShort(key, sec, build) {
+    let hot = sfxNow[key];
+    if (hot && hot.t === sfxTick) { if (hot.n < 4) hot.g.gain.value = ++hot.n; return; } // 最多疊四份，免得突然很大聲
+    const ac = getAudio(), now = ac.currentTime;
+    if (!hot) { hot = sfxNow[key] = { g: ac.createGain(), n: 1 }; hot.g.connect(ac.destination); }
+    hot.t = sfxTick;
+    if (hot.n !== 1) hot.g.gain.value = hot.n = 1;
+    const g = hot.g, buf = bakedSfx[key];
+    if (buf && buf !== 1) { const s = ac.createBufferSource(); s.buffer = buf; s.connect(g); s.start(now); return; }
+    build(ac, g, now);
+    bakeShort(ac, key, sec, build);
+  }
+
+  const pinHz = combo => 1580 + Math.min(800, combo * 45);
+  const pinBuild = (base, sv) => (ac, out, now) => [base, base * 1.5].forEach((f, idx) => {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, now);
+    g.gain.setValueAtTime((idx === 0 ? 0.032 : 0.018) * sv, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+    o.connect(g); g.connect(out);
+    o.start(now); o.stop(now + 0.045);
+  });
   function sfxBrassPin(combo = 0) {
     if (!save.settings.sfx || sfxScale() <= 0) return;
     try {
-      const ac = getAudio();
-      const now = ac.currentTime;
-      const base = 1580 + Math.min(800, combo * 45);
       const sv = sfxScale();
-      [base, base * 1.5].forEach((f, idx) => {
-        const o = ac.createOscillator();
-        const g = ac.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(f, now);
-        g.gain.setValueAtTime((idx === 0 ? 0.032 : 0.018) * sv, now);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
-        o.connect(g); g.connect(ac.destination);
-        o.start(now); o.stop(now + 0.045);
-      });
+      if (sfxTick !== pinAt) { pinAt = sfxTick; pinKeys = []; }
+      let base = pinHz(combo);
+      if (!pinKeys.includes(base)) { if (pinKeys.length < 3) pinKeys.push(base); else base = pinKeys[2]; } // 同一格最多三種音高，再多耳朵也分不出來
+      playShort(`pin${base}_${sv}`, 0.05, pinBuild(base, sv));
     } catch (_) {}
   }
 
   function sfxWoodThud() {
     if (!save.settings.sfx || sfxScale() <= 0) return;
     try {
-      const ac = getAudio();
-      const now = ac.currentTime;
+      playShort(`wood_${sfxScale()}`, 0.07, (ac, out, now) => {
       const o = ac.createOscillator();
       const g = ac.createGain();
       o.type = 'triangle';
@@ -2740,24 +2767,25 @@
       o.frequency.exponentialRampToValueAtTime(75, now + 0.055);
       g.gain.setValueAtTime(0.06 * sfxScale(), now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-      o.connect(g); g.connect(ac.destination);
+      o.connect(g); g.connect(out);
       o.start(now); o.stop(now + 0.06);
+      });
     } catch (_) {}
   }
 
   function sfxPinwheel() {
     if (!save.settings.sfx || sfxScale() <= 0) return;
     try {
-      const ac = getAudio();
-      const now = ac.currentTime;
+      playShort(`wheel_${sfxScale()}`, 0.04, (ac, out, now) => {
       const o = ac.createOscillator();
       const g = ac.createGain();
       o.type = 'square';
       o.frequency.setValueAtTime(920, now);
       g.gain.setValueAtTime(0.025 * sfxScale(), now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
-      o.connect(g); g.connect(ac.destination);
+      o.connect(g); g.connect(out);
       o.start(now); o.stop(now + 0.028);
+      });
     } catch (_) {}
   }
 
@@ -2791,7 +2819,9 @@
     const add = (t0, f, t60, a) => {
       if (f > sr * 0.45 || a < 0.0005) return;
       const s = Math.floor(t0 * sr), m = Math.min(n - s, Math.ceil(t60 * 1.5 * sr)), k = -6.9 / (t60 * sr), w = Math.PI * 2 * f / sr;
-      for (let i = 0; i < m; i++) d[s + i] += Math.sin(w * i) * Math.exp(k * i) * a;
+      // 每個取樣都從前一個轉一小格再衰減一點，不用一直算 sin、exp（波形相同，快很多）
+      const cr = Math.cos(w) * Math.exp(k), ci = Math.sin(w) * Math.exp(k);
+      for (let i = 0, x = a, y = 0; i < m; i++) { d[s + i] += y; const nx = x * cr - y * ci; y = x * ci + y * cr; x = nx; }
     };
     // 接觸越久，高頻越出不來
     const dull = f => 1 / (1 + Math.pow(f * spec.soft / 1000 * 1.6, 2));
@@ -2824,6 +2854,22 @@
     for (let i = 0; i < n; i++) d[i] *= 0.95 / pk * Math.min(1, (n - 1 - i) / tail);
     const buf = ac.createBuffer(1, n, sr); buf.getChannelData(0).set(d);
     return (hitBufs[key] = buf);
+  }
+  // 進關後趁空檔先把這一局會用到的敲擊聲做好，一次一個，不要等撞到那一刻才做
+  function warmHits() {
+    if (globalThis.__SHOWA_HEADLESS || !save.settings.sfx || !audioCtx) return;
+    const list = [['launch', LAUNCH_HIT], ['bell', BELL_HAND], ['taiko', DRUM_TAIKO]], d = new Date();
+    if (d.getMonth() === 11 && d.getDate() === 31) list.push(['joya', BELL_JOYA]);
+    let c = 0;
+    const next = () => {
+      if (!run) return;
+      const x = list.shift(), sv = sfxScale();
+      if (x) hitBuffer(audioCtx, ...x);
+      else if (c <= 18 && sv > 0) { bakeShort(audioCtx, `pin${pinHz(c)}_${sv}`, 0.05, pinBuild(pinHz(c), sv)); c += 1; } // 叮叮聲每多一連擊高一點，18 以後就不再變高
+      else return;
+      setTimeout(next, x ? 120 : 40);
+    };
+    setTimeout(next, 300);
   }
   function playHit(ac, key, spec, vol, when = 0, rate = 1) {
     const s = ac.createBufferSource(), g = ac.createGain();
@@ -2865,8 +2911,7 @@
   function sfxChinJara() {
     if (!save.settings.sfx) return;
     try {
-      const ac = getAudio();
-      const now = ac.currentTime;
+      playShort('jara', 0.32, (ac, out, now) => {
       [1320, 1760, 2093, 2637, 3136].forEach((f, idx) => {
         const o = ac.createOscillator();
         const g = ac.createGain();
@@ -2875,8 +2920,9 @@
         o.frequency.setValueAtTime(f, t0);
         g.gain.setValueAtTime(0.04, t0);
         g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
-        o.connect(g); g.connect(ac.destination);
+        o.connect(g); g.connect(out);
         o.start(t0); o.stop(t0 + 0.12);
+      });
       });
     } catch (_) {}
   }
@@ -2957,8 +3003,7 @@
   function sfxShowaJackpot(intensity = 1) {
     if (!save.settings.sfx) return;
     try {
-      const ac = getAudio();
-      const now = ac.currentTime;
+      playShort(`jack_${intensity >= 2 ? 2 : 1}`, 0.45, (ac, out, now) => {
       const notes = intensity >= 2
         ? [1046.5, 1318.5, 1568.0, 2093.0, 2637.0, 3135.9, 4186.0]
         : [1174.7, 1568.0, 1975.5, 2349.3, 3135.9];
@@ -2970,8 +3015,9 @@
         o.frequency.setValueAtTime(f, t0);
         g.gain.setValueAtTime(intensity >= 2 ? 0.065 : 0.048, t0);
         g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.19);
-        o.connect(g); g.connect(ac.destination);
+        o.connect(g); g.connect(out);
         o.start(t0); o.stop(t0 + 0.19);
+      });
       });
     } catch (_) {}
   }
@@ -12942,7 +12988,7 @@
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0], t: 0 },
-      pegs: markGoldSocket(mode === 'versus' ? (stage.ownHoles ? (l => l) : vsExpandSockets)(stage.vsPegs ? stage.vsPegs() : stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
+      pegs: markGoldSocket(mode === 'versus' ? (stage.ownHoles ? (l => l) : vsExpandSockets)(stage.vsPegs ? stage.vsPegs() : stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => newPeg({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
       // 對戰拿掉高處的移動擋板：它會把拉桿瞄得到的洞幾乎全擋住
       movers: stage.movers.filter(mv => mode !== 'versus' || mv.y >= 300).map(mv => ({ ...mv })),
       balls: [],
@@ -13012,6 +13058,7 @@
     cgGameplayStart();
     closeBossIntro(false);
     lessonStart();
+    warmHits();
     // 說明只在第一次遇到時跳：同一區、同一個首領、同一種變異看過就不再擋畫面（上方標籤隨時點得開）
     hideBoardRuleBanner(); vsPullTipOff();
     backWarmRun();
@@ -15069,6 +15116,25 @@
     };
   }
 
+  // 珠子和釘子一做出來就帶齊所有欄位（沒值的先放 undefined）：打到一半才加欄位，每顆形狀不同，引擎會一直把算好的快路徑作廢，珠子多就卡。
+  // 新增欄位要一起寫進來
+  const ballBlank = () => ({
+    x: undefined, y: undefined, vx: undefined, vy: undefined, owner: undefined, r: undefined, val: undefined, combos: undefined, splitUsed: undefined, thin: undefined,
+    wind: undefined, mulHits: undefined, hasRecycle: undefined, recycleLeft: undefined, recycleBonus: undefined, recycleUsed: undefined, recycleId: undefined,
+    anvilUsed: undefined, taxed: undefined, taxDue: undefined, gimmickUsed: undefined, gimmickCd: undefined, gatePassed: undefined, steamCount: undefined,
+    gionFanHits: undefined, totalFanHits: undefined, gearHits: undefined, glassLifts: undefined, mintBoost: undefined, inPlay: undefined, launchPower: undefined,
+    chuteDist: undefined, twinSpread: undefined, anchorX: undefined, anchorY: undefined, anchorTime: undefined, escapeCount: undefined, phaseTimer: undefined,
+    aliveT: undefined, pegCd: undefined, pegHits: undefined, cdIdle: undefined, trail: undefined, chainN: undefined, dohyoLv: undefined, dohyoA: undefined,
+    dohyoId: undefined, holeId: undefined, nearId: undefined, koiUsed: undefined, jpFull: undefined, jpSlowTriggered: undefined, lava: undefined, linkDone: undefined,
+    linkHit: undefined, linkPrev: undefined, src: undefined, toriiIn: undefined, nid: undefined
+  });
+  const pegBlank = () => ({
+    id: undefined, x: undefined, y: undefined, r: undefined, type: undefined, hole: undefined, level: undefined, charge: undefined, hits: undefined, flash: undefined,
+    spin: undefined, spinVel: undefined, branch: undefined, dir: undefined, gold: undefined, grow: undefined, bent: undefined, lucky: undefined, owner: undefined,
+    pinSpot: undefined, placedWave: undefined, pulled: undefined, siege: undefined
+  });
+  const newBall = o => Object.assign(ballBlank(), o), newPeg = o => Object.assign(pegBlank(), o);
+
   function launchFromPlunger(power, owner = 0, valMult = 1) {
     if (!run || run.gameOver || run.dropsLeft <= 0 || !draftModal.classList.contains('hidden')) return;
     if (run.train && !trainFire()) return;
@@ -15087,7 +15153,7 @@
     const m = run.vs ? vsMarble(owner) : run.marble;
     const speedY = -(1020 + power * 580);
 
-    const makeBall = (dy) => ({
+    const makeBall = (dy) => newBall({
       x: 557,
       y: 650 + dy,
       vx: 0,
@@ -20758,7 +20824,7 @@
     if (run.mode === 'endless' && run.wave % 3 === 0) {
       const nextSt = STAGES[(run.wave / 3) % STAGES.length];
       run.stage = nextSt;
-      run.pegs = markGoldSocket(addSteamPins(nextSt.buildPegs(), nextSt, run.mode), nextSt, run.mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 }));
+      run.pegs = markGoldSocket(addSteamPins(nextSt.buildPegs(), nextSt, run.mode), nextSt, run.mode).map((p, idx) => newPeg({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 }));
       run.movers = nextSt.movers.map(mv => ({ ...mv }));
     }
 
@@ -22391,6 +22457,8 @@
   }
 
   function resolveSegmentCollision(b, x1, y1, x2, y2, bounce, sound = 'wood', isRamp = false) {
+    const far = b.r + 6; // 整段都離太遠就先跳過；多留 1 避開小數誤差，結果不變
+    if ((b.x < x1 - far && b.x < x2 - far) || (b.x > x1 + far && b.x > x2 + far) || (b.y < y1 - far && b.y < y2 - far) || (b.y > y1 + far && b.y > y2 + far)) return;
     const dx = x2 - x1;
     const dy = y2 - y1;
     const lenSq = dx * dx + dy * dy;
@@ -22511,7 +22579,7 @@
         if (hitCount >= maxHits) b.vy = Math.max(b.vy, 90);
 
         if ((b.pegCd[p.id] || 0) <= 0 && hitCount < maxHits) {
-          b.pegCd[p.id] = 0.18;
+          b.pegCd[p.id] = 0.18; b.cdIdle = false;
           b.pegHits[p.id] = hitCount + 1;
           joyaTick();
           if (run.vsReview) vsReviewHit(b, p);
@@ -22814,7 +22882,7 @@
             const cloneVal = Math.max(3, Math.round(baseV * cloneRate * (brB(p) ? 1.35 : 1)));
             const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0) + (brA(p) ? 1 : 0);
             for (let cIdx = 0; cIdx < countNew; cIdx++) {
-              run.balls.push({
+              run.balls.push(newBall({
                 owner: b.owner || 0,
                 x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                 vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : cIdx === 1 || run.vs ? -75 : cIdx === 2 ? 150 : -150), vy: b.vy, // 單機第 3 顆起錯開，不然跟第 2 顆完全重疊，看起來少一顆
@@ -22823,7 +22891,7 @@
                 steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, chainN: b.chainN || 0, inPlay: true,
                 anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
                 pegCd: { [p.id]: 0.22 }, pegHits: { [p.id]: 1 }, trail: []
-              });
+              }));
             }
             addPopup(p.x, p.y, p.level >= 3 ? L('三珠分流','三玉分裂','TRIPLE!') : L('分流','分裂','SPLIT!'), '#1f5e63');
             if (p.level >= 3) {
@@ -23612,6 +23680,527 @@
     if (b.x > W - b.r - 22) { b.x = W - b.r - 22; b.vx = -Math.abs(b.vx) * 0.82; }
   }
 
+  function coolPegs(b, subDt) { // 全部冷卻完就記下來，下次撞到零件前不用再翻一遍
+    let live = false;
+    for (const pid in b.pegCd) {
+      if (b.pegCd[pid] > 0) { b.pegCd[pid] = Math.max(0, b.pegCd[pid] - subDt); live = true; }
+    }
+    b.cdIdle = !live;
+  }
+  // 下面四段從 stepPhysics 拆出來（內容逐字相同）：八百多行的函式引擎沒辦法最佳化，珠子一多手機就卡
+  function ballPairs() {
+    for (let i = 0; i < run.balls.length; i++) {
+      for (let j = i + 1; j < run.balls.length; j++) {
+        const a = run.balls[i];
+        const b = run.balls[j];
+        if (!a.inPlay || !b.inPlay) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const minD = a.r + b.r;
+        if (dx >= minD || dx <= -minD || dy >= minD || dy <= -minD) continue; // 離太遠一定碰不到，不必開根號
+        const d = Math.hypot(dx, dy);
+        if (d < minD && d > 0.01) {
+          const nx = dx / d;
+          const ny = dy / d;
+          const overlap = (minD - d) * 0.5;
+          a.x -= nx * overlap; a.y -= ny * overlap;
+          b.x += nx * overlap; b.y += ny * overlap;
+          const dvx = a.vx - b.vx;
+          const dvy = a.vy - b.vy;
+          const imp = dvx * nx + dvy * ny;
+          if (imp > 0) {
+            a.vx -= imp * nx * 0.9; a.vy -= imp * ny * 0.9;
+            b.vx += imp * nx * 0.9; b.vy += imp * ny * 0.9;
+            sfxBrassPin(4);
+          }
+        }
+      }
+    }
+  }
+  function gimmickBall(b, subDt) {
+    const rCh = run.gimmick ? run.gimmick.ch : (run.stage.ch || 0);
+    if (b.gimmickCd > 0) b.gimmickCd = Math.max(0, b.gimmickCd - subDt);
+    if (rCh === 0) {
+      // 九州: 櫻島火口泉
+      const vents = [[128, 565], [428, 565]];
+      vents.forEach(([vx, vy], vIdx) => {
+        if ((b.gimmickCd || 0) <= 0 && Math.hypot(b.x - vx, b.y - vy) < 24 + b.r && b.vy > -120) {
+          b.gimmickCd = 0.75;
+          b.vy = -540;
+          b.vx += (vIdx === 0 ? 95 : -95) + (simRand() - 0.5) * 40;
+          run.gimmick.ventFlash[vIdx] = 1;
+          const ventGot = addGimmickCash(18);
+          spawnSpark(vx, vy - 8, '#e86830', 8);
+          addPopup(vx, vy - 18, `${L('噴泉+$', '噴泉+$', 'VENT+$')}${ventGot}`, '#c8342b');
+          if (run.synergyActive) {
+            b.combos += 2;
+            const ashGot = addGimmickCash(15);
+            run.rings.push({ x: vx, y: vy, r: 12, maxR: 72, color: '#f59e0b', life: 1 });
+            addPopup(vx, vy - 36, `${L('餘震+$', '余震+$', 'AFTERSHOCK+$')}${ashGot}`, '#d97706');
+          }
+          sfxPinwheel();
+        }
+      });
+    } else if (rCh === 1) {
+      // 四國: 鳴門大渦潮
+      const dx = 278 - b.x, dy = 392 - b.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 64 && dist > 1) {
+        b.vx += (dx / dist) * 240 * subDt;
+        b.vy += (dy / dist) * 240 * subDt;
+      }
+      if ((b.gimmickCd || 0) <= 0 && dist < 34 + b.r) {
+        b.gimmickCd = 1.05;
+        b.combos += 2;
+        b.vx = (b.x < 278 ? 1 : -1) * 230;
+        b.vy = -340;
+        run.gimmick.vortexFlash = 1;
+        const vortexGot = addGimmickCash(24);
+        spawnSpark(278, 392, '#2a85a3', 8);
+        addPopup(278, 368, `${L('渦潮+$', '渦潮+$', 'VORTEX+$')}${vortexGot}`, '#1f6f8b');
+        if (run.synergyActive) {
+          petalAdd();
+          b.splitUsed = false;
+          addPopup(278, 348, L('共鳴·開瓣重裂', '共鳴·開花再裂', 'RESONANCE!'), '#1c5e48');
+        }
+        sfxBrassPin(b.combos + 2);
+      }
+    } else if (rCh === 2) {
+      // 瀨戶: 嚴島潮汐門
+      const gx = 278 + Math.sin(gimmickClock(run) * 0.45) * 110;
+      if (!b.gatePassed && Math.abs(b.x - gx) < 38 && Math.abs(b.y - 302) < 16) {
+        b.gatePassed = true;
+        const toriiMul = run.synergyActive ? 1.65 : 1.35;
+        b.val = Math.min(9999, Math.round(b.val * toriiMul));
+        run.gimmick.gateFlash = 1;
+        spawnSpark(gx, 302, '#d13429', 7);
+        addPopup(gx, 282, L(`鳥居×${toriiMul}`, `鳥居×${toriiMul}`, `TORII×${toriiMul}`), '#c8342b');
+        if (run.synergyActive) {
+          petalAdd();
+          addPopup(gx, 264, L('共鳴開瓣', '共鳴開花', 'BLOOM!'), '#1c5e48');
+        }
+        sfxBrassPin(b.combos + 3);
+      }
+    } else if (rCh === 3) {
+      // 京阪: 花街舞扇賞 (cap per-ball triggers to prevent left-right infinite ping-pong)
+      const fans = [[126, 305], [430, 305]];
+      fans.forEach(([fx, fy], fIdx) => {
+        if ((b.gimmickCd || 0) <= 0 && (b.gionFanHits || 0) < 2 && Math.hypot(b.x - fx, b.y - fy) < 24 + b.r) {
+          b.gimmickCd = 1.35;
+          b.gionFanHits = (b.gionFanHits || 0) + 1;
+          b.vy = -430 - simRand() * 50;
+          b.vx = (fIdx === 0 ? 95 : -95) + (simRand() - 0.5) * 70;
+          run.gimmick.fanFlash[fIdx] = 1;
+          const fanGot = addGimmickCash(35);
+          petalAdd(1, 3);
+          spawnSpark(fx, fy, '#d94862', 8);
+          addPopup(fx, fy - 16, `${L('舞扇+$', '舞扇+$', 'FAN+$')}${fanGot}`, '#c94c6b');
+          if (run.synergyActive) {
+            b.combos += 3;
+            const modCount = run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin').length;
+            const flakeCash = addGimmickCash(Math.max(8, modCount * 8));
+            addPopup(fx, fy - 34, `${L('金箔+$', '金箔+$', 'GOLD+$')}${flakeCash}`, '#d48d1d');
+          }
+          sfxPinwheel();
+        }
+      });
+    } else if (rCh === 4) {
+      // 箱根: 湯本溫泉煙 (capped at 4 ticks per ball so it cannot float indefinitely)
+      if ((b.x < 96 || b.x > CHUTE_X - 74) && b.y > 250 && b.y < 560 && (b.steamCount || 0) < 4) {
+        b.vy -= (run.synergyActive ? 640 : 520) * subDt;
+        if ((b.gimmickCd || 0) <= 0) {
+          b.gimmickCd = 0.45;
+          b.steamCount = (b.steamCount || 0) + 1;
+          (run.gimmick.steamFlash = run.gimmick.steamFlash || [0, 0])[b.x < 278 ? 0 : 1] = 1;
+          const steamGot = addGimmickCash(10);
+          if (run.synergyActive) b.val = Math.min(9999, b.val + 8);
+          addPopup(b.x, b.y - 14, run.synergyActive ? `${L('湯煙+$', '湯煙+$', 'STEAM+$')}${steamGot} +8` : `${L('湯煙+$', '湯煙+$', 'STEAM+$')}${steamGot}`, '#3f8a78');
+          sfxBrassPin(b.combos + 1);
+        }
+      }
+    } else if (rCh === 5) {
+      // 北海道: 北國冰稜鏡
+      const prisms = [[192, 335], [364, 335]];
+      // 單機：判定跟放大後的菱形一樣大、不用冷卻（連發時常常穿過去沒反應）。對戰由伺服器重算，照舊（要改得連 VS_SIM_VER）
+      const prismR = run.vs ? 20 : 27;
+      prisms.forEach(([px, py], pIdx) => {
+        if (run.gimmick.cd <= 0 && !b.gimmickUsed && run.balls.length < 22 && Math.hypot(b.x - px, b.y - py) < prismR + b.r) {
+          if (run.vs) run.gimmick.cd = 2.6;
+          b.gimmickUsed = true;
+          run.gimmick.prismFlash[pIdx] = 1;
+          const mirrorRate = run.synergyActive ? 0.95 : 0.65;
+          run.balls.push(newBall({
+            owner: b.owner || 0,
+            x: px + (pIdx === 0 ? 14 : -14), y: py,
+            vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
+            r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
+            splitUsed: b.splitUsed, thin: true, wind: b.wind, mulHits: { ...b.mulHits }, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed, taxDue: b.taxDue,
+            gimmickUsed: true, gatePassed: b.gatePassed, steamCount: 0, mintBoost: b.mintBoost || 1,
+            inPlay: true, anchorX: px, anchorY: py, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
+            pegCd: {}, pegHits: {}, trail: []
+          }));
+          spawnSpark(px, py, '#5bc0eb', 8);
+          addPopup(px, py - 16, run.synergyActive ? L('共鳴冰鏡 95%', '共鳴氷鏡 95%', '95% MIRROR!') : L('冰鏡分珠', '氷鏡分裂', 'MIRROR SPLIT'), '#2d7fa3');
+          sfxPinwheel();
+        }
+      });
+    } else if (rCh === 6) {
+      // 下町: 江戶祭太鼓
+      const dx = b.x - 278, dy = b.y - 300;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 21 + b.r && dist > 0.01) {
+        const nx = dx / dist, ny = dy / dist;
+        b.x = 278 + nx * (21 + b.r);
+        b.y = 300 + ny * (21 + b.r);
+        const dot = b.vx * nx + b.vy * ny;
+        if (dot < 0) {
+          b.vx = (b.vx - 2 * dot * nx) * 1.18;
+          b.vy = (b.vy - 2 * dot * ny) * 1.18;
+        }
+        if ((b.gimmickCd || 0) <= 0) {
+          b.gimmickCd = 0.4;
+          run.gimmick.drumFlash = 1;
+          run.shake = 4;
+          const drumRadius = run.synergyActive ? 165 : 115;
+          let shocked = 0;
+          let chargedOne = false;
+          run.pegs.forEach(pg => {
+            if (pg.type !== 'pin' && pg.type !== 'empty' && shocked < (run.synergyActive ? 6 : 4) && Math.hypot(pg.x - 278, pg.y - 300) < drumRadius) {
+              pg.flash = 12;
+              shocked += 1;
+              if (run.synergyActive && !chargedOne && (pg.type === 'piggy' || pg.type === 'gong')) {
+                pg.charge = (pg.charge || 0) + 1;
+                chargedOne = true;
+              }
+            }
+          });
+          if (run.synergyActive) b.combos += 3;
+          const drumCash = Math.max(15, shocked * 10);
+          const drumGot = addGimmickCash(drumCash);
+          run.rings.push({ x: 278, y: 300, r: 21, maxR: drumRadius, color: '#c8342b', life: 1 });
+          addPopup(278, 276, `${L('太鼓+$', '太鼓+$', 'DRUM+$')}${drumGot}${chargedOne ? ' ★' : ''}`, '#b83227');
+          sfxWoodThud();
+        }
+      }
+    } else if (rCh === 9) {
+      // 帝都: 造幣金齒輪
+      const gears = [[198, 345], [358, 345]];
+      gears.forEach(([gx, gy], gIdx) => {
+        if ((b.gimmickCd || 0) <= 0 && (b.gearHits || 0) < 3 && (Math.hypot(b.x - gx, b.y - gy) < 22 + b.r || (!run.vs && Math.hypot(b.x - (gx + (gIdx ? 32 : -32)), b.y - (gy - 26)) < 15 + b.r))) { // 單機：旁邊的小齒輪碰到也算；對戰由伺服器重算，照舊
+          b.gimmickCd = 0.9;
+          b.gearHits = (b.gearHits || 0) + 1;
+          run.gimmick.gearFlash[gIdx] = 1;
+          const mintGot = addGimmickCash(45);
+          let gearMul = run.synergyActive ? 1.45 : 1.25;
+          // 一顆珠靠齒輪最多翻到 2.4 倍，重射也接著算（以前只記不擋，重射幾次能疊到 6 倍）
+          if (soloExtras()) gearMul = Math.min(gearMul, 2.4 / (b.mintBoost || 1));
+          b.mintBoost = Math.min(2.4, (b.mintBoost || 1) * gearMul);
+          b.val = Math.min(9999, Math.round(b.val * gearMul));
+          if (run.synergyActive) {
+            b.combos += 2;
+            run.rings.push({ x: gx, y: gy, r: 16, maxR: 78, color: '#f0d078', life: 1 });
+          }
+          b.vy = -330;
+          b.vx = (gIdx === 0 ? 125 : -125) + (simRand() - 0.5) * 60;
+          spawnSpark(gx, gy, '#e6b84d', 8);
+          addPopup(gx, gy - 18, `${L('造幣+$', '造幣+$', 'MINT+$')}${mintGot}`, '#b8861e');
+          sfxBrassPin(b.combos + 4);
+        }
+      });
+    }
+  }
+  function ballWalls(b, m, subDt, slotW, comboExtra) {
+    // Spatial anti-stuck
+    if (Math.hypot(b.x - b.anchorX, b.y - b.anchorY) > 36) {
+      if (b.y > b.anchorY + 30) b.escapeCount = 0;
+      b.anchorX = b.x;
+      b.anchorY = b.y;
+      b.anchorTime = 0;
+    } else {
+      b.anchorTime += subDt;
+      if (b.anchorTime > 0.6) {
+        b.vx = (b.x < CHUTE_X * 0.5 ? 1 : -1) * (150 + simRand() * 80);
+        b.vy = b.escapeCount >= 1 ? 220 : -210;
+        b.anchorTime = 0;
+        b.escapeCount += 1;
+        if (b.escapeCount >= 2) b.phaseTimer = 0.24;
+      }
+    }
+
+    if (b.phaseTimer <= 0) {
+      resolveSegmentCollision(b, 22, 340, 50, 405, 1.05, 'wood');
+      resolveSegmentCollision(b, 50, 405, 22, 470, 1.05, 'wood');
+      resolveSegmentCollision(b, CHUTE_X, 340, CHUTE_X - 28, 405, 1.05, 'wood');
+      resolveSegmentCollision(b, CHUTE_X - 28, 405, CHUTE_X, 470, 1.05, 'wood');
+
+      for (const w of run.stage.walls) resolveSegmentCollision(b, w[0], w[1], w[2], w[3], m.bounce, 'wood', true);
+      for (const mv of run.movers) resolveSegmentCollision(b, mv.x - mv.w / 2, mv.y, mv.x + mv.w / 2, mv.y, 1.1, 'wood');
+
+      for (let k = 1; k <= 4; k++) {
+        const dx = 22 + k * slotW;
+        resolveSegmentCollision(b, dx, H - 92, dx, H - 22, 0.72, 'wood');
+      }
+
+      if (run.tulipOpen > 0) {
+        const cx = 22 + 2.5 * slotW;
+        const span = 46 + upg('tulipBoost') * 9;
+        resolveSegmentCollision(b, cx - span, H - 118, cx - 24, H - 88, 0.78, 'wood');
+        resolveSegmentCollision(b, cx + span, H - 118, cx + 24, H - 88, 0.78, 'wood');
+      }
+
+      if (run.tulipCd <= 0 && Math.hypot(b.x - 278, b.y - 565) < 22) {
+        run.tulipCd = 0.6;
+        const maxT = Math.max(3 + upg('tulipBoost'), relicLv('tulip_spring') > 0 ? 1 + relicLv('tulip_spring') : 0);
+        const addT = upg('tulipBoost') >= 2 ? 2 : 1;
+        petalAdd(addT, maxT);
+        addPopup(278, 555, L('花瓣開!','開花!','TULIP!'), '#a82b24');
+        sfxChinJara();
+      }
+
+      collidePegs(b, m, subDt, comboExtra);
+      if (run.boardEv) collideBoardEv(b);
+    }
+  }
+  function landBall(b, i, m, slotW, boss) {
+    const hadCash = run.cash;
+    const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
+    if (slotIdx === 0 || slotIdx === 4) {
+      const sIdx = slotIdx === 0 ? 0 : 1;
+      if (run.edgeSpringsLeft && run.edgeSpringsLeft[sIdx] > 0) {
+        run.edgeSpringsLeft[sIdx] -= 1;
+        b.y = H - 56;
+        b.vy = -640;
+        b.vx = slotIdx === 0 ? 195 : -195;
+        spawnSpark(b.x, H - 52, '#fde047', 8);
+        addPopup(b.x, H - 74, L('護簧彈回!','ガード!','SAVED!'), '#c9973b');
+        sfxPlungerLaunch(0.6);
+        updatePlayHUD();
+        return;
+      }
+    }
+    // 天狗羽扇：沒進中央的珠子吹回上面再撞一輪，每波幾次＝等級
+    if (slotIdx !== 2 && !run.vs && (run.fanUsed || 0) < relicLv('tengu_uchiwa')) {
+      run.fanUsed = (run.fanUsed || 0) + 1;
+      b.y = H - 56;
+      b.vy = -980;
+      b.vx = Math.sign((22 + CHUTE_X) / 2 - b.x) * 120;
+      spawnSpark(b.x, H - 52, '#fde047', 8);
+      relicFire('tengu_uchiwa', b.x, H - 120, L('吹回去！', 'あおぎ返し！', 'UP!'));
+      sfxPlungerLaunch(0.6);
+      return;
+    }
+    const bloomed = !run.vs && run.tulipOpen > 0; // 進中央會用掉一層，先記住進袋當下開著（夜櫻珠、夜櫻魂）
+    let baseSlot = run.stage.slots[slotIdx];
+    const kmLv = relicLv('kitsune_mask');
+    if ((slotIdx === 0 || slotIdx === 4) && kmLv > 0) baseSlot = Math.max(relicV('kitsune_mask'), baseSlot);
+    else if ((slotIdx === 0 || slotIdx === 4) && bossEdges(boss)) baseSlot = 0;
+    if ((slotIdx === 0 || slotIdx === 4) && run.eventEdgeZero) baseSlot = 0;
+    else if ((slotIdx === 0 || slotIdx === 4) && kmLv > 0 && (baseSlot > run.stage.slots[slotIdx] || bossEdges(boss))) relicFire('kitsune_mask', b.x, H - 256, `+x${baseSlot - (bossEdges(boss) ? 0 : run.stage.slots[slotIdx])}`);
+    if (slotIdx === 2 && bossShuts(boss) && run.tulipOpen <= 0) baseSlot = Math.max(2, Math.floor(baseSlot / 2));
+
+    const ehAdd = slotIdx === 1 || slotIdx === 3 ? relicV('ebisu_hook') : 0; // 惠比壽釣針：左右第二袋加倍率，倍率牌上直接看得到
+    if (ehAdd) { baseSlot += ehAdd; relicFire('ebisu_hook', b.x, H - 256, `+x${ehAdd}`); }
+
+    let mult = baseSlot + (baseSlot > 0 ? m.slotAdd + (run.eventSlotBonus || 0) : 0);
+    if (run.mutator && run.mutator.id === 'risk_jackpot') {
+      if (slotIdx === 0 || slotIdx === 4) mult = Math.min(mult, Math.max(1, mult - 1));
+      else if (slotIdx === 2) mult += 3;
+    }
+    if (run.week && run.week.rule.center) {
+      if (slotIdx === 0 || slotIdx === 4) mult = Math.min(1, mult);
+      else if (slotIdx === 2) mult += run.week.rule.center;
+    }
+    if (run.vs && slotIdx === 2) mult += vsEv('center', 0);
+    if (run.gimmick && run.gimmick.ch === 8) {
+      const neonIdx = Math.floor(gimmickClock(run) * 0.55) % 5;
+      if (slotIdx === neonIdx) {
+        run.gimmick.neonFlash = 1;
+        run.gimmick.neonHit = slotIdx;
+        const neonAdd = run.synergyActive ? 5 : 3;
+        mult += neonAdd;
+        if (run.synergyActive) petalAdd();
+        addPopup(b.x, H - 96, L(`霓虹+x${neonAdd}`, `ネオン+x${neonAdd}`, `NEON+x${neonAdd}`), '#b02d6e');
+      }
+    }
+    let dohyoAdd = 0;
+    if (slotIdx === 2) {
+      run.jackpotsHit += 1;
+      if (!run.vs) dayTick('centers');
+      b.jpFull = run.tulipOpen > 0; // 下面會扣掉一層花瓣，先記住給音效用
+      if (b.dohyoLv) { // 土俵推過的珠子進中央：倍率再加
+        const dAdd = (b.dohyoLv === 3 ? 10 : b.dohyoLv === 2 ? 7 : 5) + (b.dohyoA ? 3 : 0);
+        mult += dAdd;
+        dohyoAdd = dAdd;
+        addPopup(b.x, H - 118, `${L('土俵', '土俵', 'SUMO')} +x${dAdd}`, '#5c3419');
+      }
+      run.centerN = (run.centerN || 0) + 1;
+      const csAdd = run.centerN > 1 && soloExtras() ? CENTER_STREAK[upg('nudgeCap')] || 0 : 0;
+      if (csAdd) {
+        mult += csAdd;
+        addPopup(b.x, H - 146, `${L('中央連莊', '中央連チャン', 'STREAK')} +x${csAdd}`, '#a82b24');
+      }
+      const fmLv = relicLv('fuku_mallet');
+      if (fmLv > 0) {
+        const fmAdd = relicV('fuku_mallet');
+        mult += fmAdd;
+        relicFire('fuku_mallet', b.x, H - 256, `+x${fmAdd}`);
+      }
+      if (run.tulipOpen > 0) {
+        mult += 2 + upg('tulipBoost') + relicV('tulip_spring');
+        if (!(m.id === 'sakura' && simRand() < 0.50)) {
+          run.tulipOpen -= 1;
+        } else {
+          addPopup(b.x, H - 102, L('夜櫻留瓣', '夜桜留弁', 'PETAL KEPT'), '#b84b68');
+        }
+      }
+    } else if (m.id === 'jade' && simRand() < 0.45) {
+      petalAdd();
+      addPopup(b.x, H - 84, L('翠玉開花', '翡翠開花', 'BLOOM!'), '#1c5e48');
+    }
+
+    const minSlot = Math.min(...run.stage.slots);
+    // 看袋子原本的倍數：狐面把兩側墊高、或關卡改了倍數，最低倍袋照樣算（以前用加成後的倍數比，戴狐面時永遠不會觸發）
+    const worstSlot = run.stage.slots[slotIdx] <= minSlot || baseSlot === 0;
+    // 鐵壁柵（主線御守）：珠子自己沒有返魂印時才用掉一次
+    if (worstSlot && !((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0) && run.bulwarkUsed < (mainCharmVal('bulwark') || 0)) {
+      run.bulwarkUsed += 1;
+      b.recycleLeft = 1;
+      addPopup(CHUTE_X / 2, H - 120, L('鐵壁柵！', '鉄壁柵！', 'BULWARK!'), '#24508f');
+    }
+    if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && worstSlot) {
+      const popX = b.x;
+      const addB = b.recycleBonus || 10;
+      b.recycleLeft = Math.max(0, (b.recycleLeft || 1) - 1);
+      b.recycleUsed = (b.recycleUsed || 0) + 1;
+      b.hasRecycle = b.recycleLeft > 0;
+      b.val = Math.min(9999, b.val + addB);
+      if (b.recycleId !== undefined && !run.vs) { // 返魂彈簧救回來的：還沒算給別的零件的幣值都算它的
+        const src = b.src || (b.src = {}), used = Object.values(src).reduce((a, v) => a + v, 0);
+        src[b.recycleId] = (src[b.recycleId] || 0) + Math.max(addB, b.val - used);
+      }
+      b.inPlay = false;
+      b.chuteDist = 0;
+      b.launchPower = 0.45 + simRand() * 0.35;
+      b.twinSpread = 0;
+      b.x = 557; b.y = 650; b.vx = 0; b.vy = -1250; b.trail = [];
+      b.anchorX = 557; b.anchorY = 650; b.anchorTime = 0; b.escapeCount = 0; b.phaseTimer = 0;
+      b.splitUsed = false; b.taxed = b.taxDue = false; b.gatePassed = false;
+      b.steamCount = 0; b.gionFanHits = 0; b.totalFanHits = 0; b.gearHits = 0; b.jpSlowTriggered = false; b.glassLifts = 0;
+      b.pegCd = {}; b.pegHits = {};
+      addPopup(popX, H - 70, `${L('返魂重射','返魂再射','REBIRTH!')} +$${addB}`, '#1c5e48');
+      sfxPlungerLaunch(0.7);
+      return;
+    }
+
+    if (slotIdx === 2 && run.saisenPot > 0) { // 賽錢箱：中央大當一次領出；單機連袋口倍率一起乘
+      let pot = Math.round(run.saisenPot * (soloExtras() ? Math.max(1, mult * POT_SHARE) : 1));
+      run.saisenPot = 0;
+      const had = run.cash;
+      addRunCash(pot);
+      if (!run.vs) { pot = run.cash - had; payPot(pot); } // 一筆有上限，記帳和跳字照真的進帳的
+      addPopup(b.x, H - 132, `${L('賽錢箱 +$', '賽銭箱 +$', 'OFFERING +$')}${pot}`, '#a82b24');
+    }
+    let earned = Math.round(b.val * mult);
+    if (run.mutator && run.mutator.id === 'heavy_tax') earned = Math.round(earned * 1.30);
+    if (run.week && run.week.rule.pay) earned = Math.round(earned * run.week.rule.pay);
+    if (m.id === 'sakura' && (bloomed || run.tulipOpen > 0)) earned = Math.round(earned * 1.65);
+    if (m.id === 'glass' && b.combos >= 12) {
+      earned = Math.round(earned * 1.35);
+      addPopup(b.x, H - 96, L('連擊 x1.35', '連鎖 x1.35', 'COMBO x1.35'), '#a82b24');
+    }
+    // 單機：養成來的落袋加成（魂、骰子、研磨、熊手、開張旗）用加的，不互相連乘：
+    // x1.6 和 x2 同時發動是 x2.6，不是 x3.2。只有一種時跟以前一樣。名台、對戰照舊連乘
+    const addUp = soloExtras();
+    let plus = 1;
+    const boost = v => { if (addUp) plus += v - 1; else earned = Math.round(earned * v); };
+    if (hasSoul(m, 'sakura') && (bloomed || run.tulipOpen > 0)) {
+      boost(SOULS.sakura.val);
+      addPopup(b.x, H - 110, `${L('夜櫻魂', '夜桜魂', 'SOUL')} x${SOULS.sakura.val}`, SOULS.sakura.ink);
+    }
+    if (hasSoul(m, 'glass') && b.combos >= 12) {
+      boost(SOULS.glass.val);
+      addPopup(b.x, H - 110, `${L('紅白魂', '紅白魂', 'SOUL')} x${SOULS.glass.val}`, SOULS.glass.ink);
+    }
+    const ldLv = relicLv('lucky_dice');
+    const ldChance = ldLv === 3 ? 0.60 : ldLv === 2 ? 0.45 : ldLv === 1 ? 0.30 : 0;
+    const ldMult = ldLv === 3 ? 2.0 : ldLv === 2 ? 1.7 : 1.5;
+    if (ldChance > 0 && simRand() < ldChance) {
+      boost(ldMult);
+      relicFire('lucky_dice', b.x, H - 256, `x${ldMult}`);
+    }
+    if (m.valMult && m.valMult > 1) boost(m.valMult); // 研磨等級加成
+    const payM = run.mode === 'campaign' && m.mainPay || m.payMult; // mainPay 只在主線生效：名台、每日、無盡有排名，照舊用 payMult
+    if (!run.vs && payM) earned = Math.round(earned * payM); // 彈珠落袋倍率（對戰另有 VS_MARBLE_VAL）
+    const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 大入袋（主線御守）
+    if (rakeV) {
+      boost(rakeV.mult);
+      addPopup(b.x, H - 108, `${L('熊手','熊手','RAKE')} x${rakeV.mult} +$${rakeV.cash}`, '#a82b24');
+    }
+    const bannerV = mainCharmVal('banner'); // 開張旗（主線御守）：每波第一顆有進帳的珠
+    if (bannerV && !run.bannerUsed && earned > 0) {
+      run.bannerUsed = true;
+      boost(bannerV);
+      addPopup(b.x, H - 120, `${L('開張', '開店', 'OPENING')} x${bannerV}`, '#a82b24');
+    }
+    const lavaV = b.lava && earned > 0 ? mainCharmVal('rg_lava') : null;
+    if (lavaV) {
+      boost(lavaV);
+      addPopup(b.x, H - 132, `${L('火山石', '火山石', 'LAVA')} x${lavaV}`, '#a82b24');
+    }
+    if (plus !== 1) earned = Math.round(earned * plus);
+    if (rakeV) earned += rakeV.cash;
+    if (b.taxDue && earned > 0) { // 首領抽的錢，在袋口講清楚少了多少
+      const cut = Math.round(earned * TAX_RATE);
+      earned -= cut;
+      addPopup(b.x, H - 150, `${boss === 'sekisho' ? L('盤查', '検問', 'FINE') : L('抽稅', '徴税', 'TAX')} −$${cut.toLocaleString()}`, '#a82b24');
+    }
+    const chained = chainLand(b, b.val, earned);
+    if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
+    const vsHad = run.vs ? run.vs.roundCash[run.vs.ctx] : 0;
+    addRunCash(earned);
+    payLand(b, earned, mult, dohyoAdd);
+    if (run.vs) vsReviewMoney(run.vs.ctx, 'pocket', run.vs.roundCash[run.vs.ctx] - vsHad);
+    if (slotIdx === 2 && hasRelic('oni_gawara')) { // 鬼瓦面：進中央，下一顆打出去的珠子更值錢
+      run.oniNext = relicV('oni_gawara');
+      relicFire('oni_gawara', b.x, H - 256, L(`下一顆 x${run.oniNext}`, `次の玉 x${run.oniNext}`, `Next x${run.oniNext}`));
+    }
+    if (slotIdx === 2) {
+      run.shake = 6;
+      run.feverFlash = 0.85;
+      run.rings.push({ x: b.x, y: H - 56, r: 16, maxR: 130, color: '#fde047', life: 1 });
+      spawnSpark(b.x, H - 48, '#fde047', 16);
+      triggerHaptic([24, 30, 56]);
+      sfxJackpotBell(b.jpFull);
+    } else if (mult >= 5) {
+      run.shake = 4.5;
+      triggerHaptic([20, 26, 48]);
+      sfxChinJara();
+    } else {
+      sfxBrassPin(6);
+    }
+    if (!run.vs) (run.pockets || (run.pockets = [0, 0, 0, 0, 0]))[slotIdx] += 1;
+    spawnLanding(slotIdx, earned, mult, { n: run.vs ? 0 : b.chainN || 0 });
+    spawnSpark(b.x, H - 48, '#c9973b', 10);
+    if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
+    run.balls.splice(i, 1);
+    featLand(slotIdx, earned, hadCash, b.combos || 0);
+    patronLand(slotIdx, b.combos);
+    moveLuckyPegs();
+    if (run.coachAwaitLand && run.balls.length === 0) {
+      run.coachAwaitLand = false;
+      if (run.coachStep === 1) { run.coachFree = true; updateCoachUI(); } // 第一波只管打珠；零件等過波再教
+    }
+    updatePlayHUD();
+    // 這一波最後一顆：先讓落袋特效演完再跳過波補給（以前同一刻就跳出來，把特效整個蓋掉）
+    if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) {
+      run.waveHold = chained || slotIdx === 2 || (run.patron && run.patron.done) ? 1.15 : 0.85;
+      const best = moveLesResult() || payBest(); // 落袋數字演完，再亮出這一波最賺的零件
+      if (best) { run.bestShow = { ...best, t: -run.waveHold }; run.waveHold += BEST_SHOW; }
+    }
+    else checkWaveAdvance();
+    if (run && !run.inDraft) runKeep();
+  }
+
   function stepPhysics(dt) {
     if (!run || run.gameOver) return;
     if (net && net.role === 'guest' && run.vs) { netGuestStep(dt); return; }
@@ -23664,33 +24253,7 @@
     });
 
     for (let s = 0; s < subSteps; s++) {
-      // Ball-to-Ball elastic collisions
-      for (let i = 0; i < run.balls.length; i++) {
-        for (let j = i + 1; j < run.balls.length; j++) {
-          const a = run.balls[i];
-          const b = run.balls[j];
-          if (!a.inPlay || !b.inPlay) continue;
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const d = Math.hypot(dx, dy);
-          const minD = a.r + b.r;
-          if (d < minD && d > 0.01) {
-            const nx = dx / d;
-            const ny = dy / d;
-            const overlap = (minD - d) * 0.5;
-            a.x -= nx * overlap; a.y -= ny * overlap;
-            b.x += nx * overlap; b.y += ny * overlap;
-            const dvx = a.vx - b.vx;
-            const dvy = a.vy - b.vy;
-            const imp = dvx * nx + dvy * ny;
-            if (imp > 0) {
-              a.vx -= imp * nx * 0.9; a.vy -= imp * ny * 0.9;
-              b.vx += imp * nx * 0.9; b.vy += imp * ny * 0.9;
-              sfxBrassPin(4);
-            }
-          }
-        }
-      }
+      ballPairs();
 
       for (let i = run.balls.length - 1; i >= 0; i--) {
         const b = run.balls[i];
@@ -23755,197 +24318,7 @@
 
         if (!b.inPlay) continue;
 
-        // Regional Board Mechanics (十國風土機關)
-        const rCh = run.gimmick ? run.gimmick.ch : (run.stage.ch || 0);
-        if (b.gimmickCd > 0) b.gimmickCd = Math.max(0, b.gimmickCd - subDt);
-        if (rCh === 0) {
-          // 九州: 櫻島火口泉
-          const vents = [[128, 565], [428, 565]];
-          vents.forEach(([vx, vy], vIdx) => {
-            if ((b.gimmickCd || 0) <= 0 && Math.hypot(b.x - vx, b.y - vy) < 24 + b.r && b.vy > -120) {
-              b.gimmickCd = 0.75;
-              b.vy = -540;
-              b.vx += (vIdx === 0 ? 95 : -95) + (simRand() - 0.5) * 40;
-              run.gimmick.ventFlash[vIdx] = 1;
-              const ventGot = addGimmickCash(18);
-              spawnSpark(vx, vy - 8, '#e86830', 8);
-              addPopup(vx, vy - 18, `${L('噴泉+$', '噴泉+$', 'VENT+$')}${ventGot}`, '#c8342b');
-              if (run.synergyActive) {
-                b.combos += 2;
-                const ashGot = addGimmickCash(15);
-                run.rings.push({ x: vx, y: vy, r: 12, maxR: 72, color: '#f59e0b', life: 1 });
-                addPopup(vx, vy - 36, `${L('餘震+$', '余震+$', 'AFTERSHOCK+$')}${ashGot}`, '#d97706');
-              }
-              sfxPinwheel();
-            }
-          });
-        } else if (rCh === 1) {
-          // 四國: 鳴門大渦潮
-          const dx = 278 - b.x, dy = 392 - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 64 && dist > 1) {
-            b.vx += (dx / dist) * 240 * subDt;
-            b.vy += (dy / dist) * 240 * subDt;
-          }
-          if ((b.gimmickCd || 0) <= 0 && dist < 34 + b.r) {
-            b.gimmickCd = 1.05;
-            b.combos += 2;
-            b.vx = (b.x < 278 ? 1 : -1) * 230;
-            b.vy = -340;
-            run.gimmick.vortexFlash = 1;
-            const vortexGot = addGimmickCash(24);
-            spawnSpark(278, 392, '#2a85a3', 8);
-            addPopup(278, 368, `${L('渦潮+$', '渦潮+$', 'VORTEX+$')}${vortexGot}`, '#1f6f8b');
-            if (run.synergyActive) {
-              petalAdd();
-              b.splitUsed = false;
-              addPopup(278, 348, L('共鳴·開瓣重裂', '共鳴·開花再裂', 'RESONANCE!'), '#1c5e48');
-            }
-            sfxBrassPin(b.combos + 2);
-          }
-        } else if (rCh === 2) {
-          // 瀨戶: 嚴島潮汐門
-          const gx = 278 + Math.sin(gimmickClock(run) * 0.45) * 110;
-          if (!b.gatePassed && Math.abs(b.x - gx) < 38 && Math.abs(b.y - 302) < 16) {
-            b.gatePassed = true;
-            const toriiMul = run.synergyActive ? 1.65 : 1.35;
-            b.val = Math.min(9999, Math.round(b.val * toriiMul));
-            run.gimmick.gateFlash = 1;
-            spawnSpark(gx, 302, '#d13429', 7);
-            addPopup(gx, 282, L(`鳥居×${toriiMul}`, `鳥居×${toriiMul}`, `TORII×${toriiMul}`), '#c8342b');
-            if (run.synergyActive) {
-              petalAdd();
-              addPopup(gx, 264, L('共鳴開瓣', '共鳴開花', 'BLOOM!'), '#1c5e48');
-            }
-            sfxBrassPin(b.combos + 3);
-          }
-        } else if (rCh === 3) {
-          // 京阪: 花街舞扇賞 (cap per-ball triggers to prevent left-right infinite ping-pong)
-          const fans = [[126, 305], [430, 305]];
-          fans.forEach(([fx, fy], fIdx) => {
-            if ((b.gimmickCd || 0) <= 0 && (b.gionFanHits || 0) < 2 && Math.hypot(b.x - fx, b.y - fy) < 24 + b.r) {
-              b.gimmickCd = 1.35;
-              b.gionFanHits = (b.gionFanHits || 0) + 1;
-              b.vy = -430 - simRand() * 50;
-              b.vx = (fIdx === 0 ? 95 : -95) + (simRand() - 0.5) * 70;
-              run.gimmick.fanFlash[fIdx] = 1;
-              const fanGot = addGimmickCash(35);
-              petalAdd(1, 3);
-              spawnSpark(fx, fy, '#d94862', 8);
-              addPopup(fx, fy - 16, `${L('舞扇+$', '舞扇+$', 'FAN+$')}${fanGot}`, '#c94c6b');
-              if (run.synergyActive) {
-                b.combos += 3;
-                const modCount = run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin').length;
-                const flakeCash = addGimmickCash(Math.max(8, modCount * 8));
-                addPopup(fx, fy - 34, `${L('金箔+$', '金箔+$', 'GOLD+$')}${flakeCash}`, '#d48d1d');
-              }
-              sfxPinwheel();
-            }
-          });
-        } else if (rCh === 4) {
-          // 箱根: 湯本溫泉煙 (capped at 4 ticks per ball so it cannot float indefinitely)
-          if ((b.x < 96 || b.x > CHUTE_X - 74) && b.y > 250 && b.y < 560 && (b.steamCount || 0) < 4) {
-            b.vy -= (run.synergyActive ? 640 : 520) * subDt;
-            if ((b.gimmickCd || 0) <= 0) {
-              b.gimmickCd = 0.45;
-              b.steamCount = (b.steamCount || 0) + 1;
-              (run.gimmick.steamFlash = run.gimmick.steamFlash || [0, 0])[b.x < 278 ? 0 : 1] = 1;
-              const steamGot = addGimmickCash(10);
-              if (run.synergyActive) b.val = Math.min(9999, b.val + 8);
-              addPopup(b.x, b.y - 14, run.synergyActive ? `${L('湯煙+$', '湯煙+$', 'STEAM+$')}${steamGot} +8` : `${L('湯煙+$', '湯煙+$', 'STEAM+$')}${steamGot}`, '#3f8a78');
-              sfxBrassPin(b.combos + 1);
-            }
-          }
-        } else if (rCh === 5) {
-          // 北海道: 北國冰稜鏡
-          const prisms = [[192, 335], [364, 335]];
-          // 單機：判定跟放大後的菱形一樣大、不用冷卻（連發時常常穿過去沒反應）。對戰由伺服器重算，照舊（要改得連 VS_SIM_VER）
-          const prismR = run.vs ? 20 : 27;
-          prisms.forEach(([px, py], pIdx) => {
-            if (run.gimmick.cd <= 0 && !b.gimmickUsed && run.balls.length < 22 && Math.hypot(b.x - px, b.y - py) < prismR + b.r) {
-              if (run.vs) run.gimmick.cd = 2.6;
-              b.gimmickUsed = true;
-              run.gimmick.prismFlash[pIdx] = 1;
-              const mirrorRate = run.synergyActive ? 0.95 : 0.65;
-              run.balls.push({
-                owner: b.owner || 0,
-                x: px + (pIdx === 0 ? 14 : -14), y: py,
-                vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
-                r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
-                splitUsed: b.splitUsed, thin: true, wind: b.wind, mulHits: { ...b.mulHits }, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed, taxDue: b.taxDue,
-                gimmickUsed: true, gatePassed: b.gatePassed, steamCount: 0, mintBoost: b.mintBoost || 1,
-                inPlay: true, anchorX: px, anchorY: py, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
-                pegCd: {}, pegHits: {}, trail: []
-              });
-              spawnSpark(px, py, '#5bc0eb', 8);
-              addPopup(px, py - 16, run.synergyActive ? L('共鳴冰鏡 95%', '共鳴氷鏡 95%', '95% MIRROR!') : L('冰鏡分珠', '氷鏡分裂', 'MIRROR SPLIT'), '#2d7fa3');
-              sfxPinwheel();
-            }
-          });
-        } else if (rCh === 6) {
-          // 下町: 江戶祭太鼓
-          const dx = b.x - 278, dy = b.y - 300;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 21 + b.r && dist > 0.01) {
-            const nx = dx / dist, ny = dy / dist;
-            b.x = 278 + nx * (21 + b.r);
-            b.y = 300 + ny * (21 + b.r);
-            const dot = b.vx * nx + b.vy * ny;
-            if (dot < 0) {
-              b.vx = (b.vx - 2 * dot * nx) * 1.18;
-              b.vy = (b.vy - 2 * dot * ny) * 1.18;
-            }
-            if ((b.gimmickCd || 0) <= 0) {
-              b.gimmickCd = 0.4;
-              run.gimmick.drumFlash = 1;
-              run.shake = 4;
-              const drumRadius = run.synergyActive ? 165 : 115;
-              let shocked = 0;
-              let chargedOne = false;
-              run.pegs.forEach(pg => {
-                if (pg.type !== 'pin' && pg.type !== 'empty' && shocked < (run.synergyActive ? 6 : 4) && Math.hypot(pg.x - 278, pg.y - 300) < drumRadius) {
-                  pg.flash = 12;
-                  shocked += 1;
-                  if (run.synergyActive && !chargedOne && (pg.type === 'piggy' || pg.type === 'gong')) {
-                    pg.charge = (pg.charge || 0) + 1;
-                    chargedOne = true;
-                  }
-                }
-              });
-              if (run.synergyActive) b.combos += 3;
-              const drumCash = Math.max(15, shocked * 10);
-              const drumGot = addGimmickCash(drumCash);
-              run.rings.push({ x: 278, y: 300, r: 21, maxR: drumRadius, color: '#c8342b', life: 1 });
-              addPopup(278, 276, `${L('太鼓+$', '太鼓+$', 'DRUM+$')}${drumGot}${chargedOne ? ' ★' : ''}`, '#b83227');
-              sfxWoodThud();
-            }
-          }
-        } else if (rCh === 9) {
-          // 帝都: 造幣金齒輪
-          const gears = [[198, 345], [358, 345]];
-          gears.forEach(([gx, gy], gIdx) => {
-            if ((b.gimmickCd || 0) <= 0 && (b.gearHits || 0) < 3 && (Math.hypot(b.x - gx, b.y - gy) < 22 + b.r || (!run.vs && Math.hypot(b.x - (gx + (gIdx ? 32 : -32)), b.y - (gy - 26)) < 15 + b.r))) { // 單機：旁邊的小齒輪碰到也算；對戰由伺服器重算，照舊
-              b.gimmickCd = 0.9;
-              b.gearHits = (b.gearHits || 0) + 1;
-              run.gimmick.gearFlash[gIdx] = 1;
-              const mintGot = addGimmickCash(45);
-              let gearMul = run.synergyActive ? 1.45 : 1.25;
-              // 一顆珠靠齒輪最多翻到 2.4 倍，重射也接著算（以前只記不擋，重射幾次能疊到 6 倍）
-              if (soloExtras()) gearMul = Math.min(gearMul, 2.4 / (b.mintBoost || 1));
-              b.mintBoost = Math.min(2.4, (b.mintBoost || 1) * gearMul);
-              b.val = Math.min(9999, Math.round(b.val * gearMul));
-              if (run.synergyActive) {
-                b.combos += 2;
-                run.rings.push({ x: gx, y: gy, r: 16, maxR: 78, color: '#f0d078', life: 1 });
-              }
-              b.vy = -330;
-              b.vx = (gIdx === 0 ? 125 : -125) + (simRand() - 0.5) * 60;
-              spawnSpark(gx, gy, '#e6b84d', 8);
-              addPopup(gx, gy - 18, `${L('造幣+$', '造幣+$', 'MINT+$')}${mintGot}`, '#b8861e');
-              sfxBrassPin(b.combos + 4);
-            }
-          });
-        }
+        gimmickBall(b, subDt); // 十國風土機關
 
         // Boss Tax / Sekisho Line at y = 400
         if (bossTaxes(boss) && !b.taxed && b.y >= 400) {
@@ -23955,65 +24328,9 @@
         }
 
         b.phaseTimer = Math.max(0, b.phaseTimer - subDt);
-        for (const pid in b.pegCd) {
-          if (b.pegCd[pid] > 0) b.pegCd[pid] = Math.max(0, b.pegCd[pid] - subDt);
-        }
+        if (!b.cdIdle) coolPegs(b, subDt);
 
-
-        // Spatial anti-stuck
-        if (Math.hypot(b.x - b.anchorX, b.y - b.anchorY) > 36) {
-          if (b.y > b.anchorY + 30) b.escapeCount = 0;
-          b.anchorX = b.x;
-          b.anchorY = b.y;
-          b.anchorTime = 0;
-        } else {
-          b.anchorTime += subDt;
-          if (b.anchorTime > 0.6) {
-            b.vx = (b.x < CHUTE_X * 0.5 ? 1 : -1) * (150 + simRand() * 80);
-            b.vy = b.escapeCount >= 1 ? 220 : -210;
-            b.anchorTime = 0;
-            b.escapeCount += 1;
-            if (b.escapeCount >= 2) b.phaseTimer = 0.24;
-          }
-        }
-
-        if (b.phaseTimer <= 0) {
-          resolveSegmentCollision(b, 22, 340, 50, 405, 1.05, 'wood');
-          resolveSegmentCollision(b, 50, 405, 22, 470, 1.05, 'wood');
-          resolveSegmentCollision(b, CHUTE_X, 340, CHUTE_X - 28, 405, 1.05, 'wood');
-          resolveSegmentCollision(b, CHUTE_X - 28, 405, CHUTE_X, 470, 1.05, 'wood');
-
-          run.stage.walls.forEach(([x1, y1, x2, y2]) => {
-            resolveSegmentCollision(b, x1, y1, x2, y2, m.bounce, 'wood', true);
-          });
-          run.movers.forEach(mv => {
-            resolveSegmentCollision(b, mv.x - mv.w / 2, mv.y, mv.x + mv.w / 2, mv.y, 1.1, 'wood');
-          });
-
-          for (let k = 1; k <= 4; k++) {
-            const dx = 22 + k * slotW;
-            resolveSegmentCollision(b, dx, H - 92, dx, H - 22, 0.72, 'wood');
-          }
-
-          if (run.tulipOpen > 0) {
-            const cx = 22 + 2.5 * slotW;
-            const span = 46 + upg('tulipBoost') * 9;
-            resolveSegmentCollision(b, cx - span, H - 118, cx - 24, H - 88, 0.78, 'wood');
-            resolveSegmentCollision(b, cx + span, H - 118, cx + 24, H - 88, 0.78, 'wood');
-          }
-
-          if (run.tulipCd <= 0 && Math.hypot(b.x - 278, b.y - 565) < 22) {
-            run.tulipCd = 0.6;
-            const maxT = Math.max(3 + upg('tulipBoost'), relicLv('tulip_spring') > 0 ? 1 + relicLv('tulip_spring') : 0);
-            const addT = upg('tulipBoost') >= 2 ? 2 : 1;
-            petalAdd(addT, maxT);
-            addPopup(278, 555, L('花瓣開!','開花!','TULIP!'), '#a82b24');
-            sfxChinJara();
-          }
-
-          collidePegs(b, m, subDt, comboExtra);
-          if (run.boardEv) collideBoardEv(b);
-        }
+        ballWalls(b, m, subDt, slotW, comboExtra);
 
         // Subtle golden flash on center jackpot dive without slowing framerate
         if (!b.jpSlowTriggered && b.vy > 40 && b.y > H - 150 && b.y <= H - 52 && b.x >= 22 + slotW * 2 + 6 && b.x <= 22 + slotW * 3 - 6) {
@@ -24022,245 +24339,7 @@
         }
 
         // Bottom Pocket Landing
-        if (b.y > H - 48) {
-          const hadCash = run.cash;
-          const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
-          if (slotIdx === 0 || slotIdx === 4) {
-            const sIdx = slotIdx === 0 ? 0 : 1;
-            if (run.edgeSpringsLeft && run.edgeSpringsLeft[sIdx] > 0) {
-              run.edgeSpringsLeft[sIdx] -= 1;
-              b.y = H - 56;
-              b.vy = -640;
-              b.vx = slotIdx === 0 ? 195 : -195;
-              spawnSpark(b.x, H - 52, '#fde047', 8);
-              addPopup(b.x, H - 74, L('護簧彈回!','ガード!','SAVED!'), '#c9973b');
-              sfxPlungerLaunch(0.6);
-              updatePlayHUD();
-              continue;
-            }
-          }
-          // 天狗羽扇：沒進中央的珠子吹回上面再撞一輪，每波幾次＝等級
-          if (slotIdx !== 2 && !run.vs && (run.fanUsed || 0) < relicLv('tengu_uchiwa')) {
-            run.fanUsed = (run.fanUsed || 0) + 1;
-            b.y = H - 56;
-            b.vy = -980;
-            b.vx = Math.sign((22 + CHUTE_X) / 2 - b.x) * 120;
-            spawnSpark(b.x, H - 52, '#fde047', 8);
-            relicFire('tengu_uchiwa', b.x, H - 120, L('吹回去！', 'あおぎ返し！', 'UP!'));
-            sfxPlungerLaunch(0.6);
-            continue;
-          }
-          const bloomed = !run.vs && run.tulipOpen > 0; // 進中央會用掉一層，先記住進袋當下開著（夜櫻珠、夜櫻魂）
-          let baseSlot = run.stage.slots[slotIdx];
-          const kmLv = relicLv('kitsune_mask');
-          if ((slotIdx === 0 || slotIdx === 4) && kmLv > 0) baseSlot = Math.max(relicV('kitsune_mask'), baseSlot);
-          else if ((slotIdx === 0 || slotIdx === 4) && bossEdges(boss)) baseSlot = 0;
-          if ((slotIdx === 0 || slotIdx === 4) && run.eventEdgeZero) baseSlot = 0;
-          else if ((slotIdx === 0 || slotIdx === 4) && kmLv > 0 && (baseSlot > run.stage.slots[slotIdx] || bossEdges(boss))) relicFire('kitsune_mask', b.x, H - 256, `+x${baseSlot - (bossEdges(boss) ? 0 : run.stage.slots[slotIdx])}`);
-          if (slotIdx === 2 && bossShuts(boss) && run.tulipOpen <= 0) baseSlot = Math.max(2, Math.floor(baseSlot / 2));
-
-          const ehAdd = slotIdx === 1 || slotIdx === 3 ? relicV('ebisu_hook') : 0; // 惠比壽釣針：左右第二袋加倍率，倍率牌上直接看得到
-          if (ehAdd) { baseSlot += ehAdd; relicFire('ebisu_hook', b.x, H - 256, `+x${ehAdd}`); }
-
-          let mult = baseSlot + (baseSlot > 0 ? m.slotAdd + (run.eventSlotBonus || 0) : 0);
-          if (run.mutator && run.mutator.id === 'risk_jackpot') {
-            if (slotIdx === 0 || slotIdx === 4) mult = Math.min(mult, Math.max(1, mult - 1));
-            else if (slotIdx === 2) mult += 3;
-          }
-          if (run.week && run.week.rule.center) {
-            if (slotIdx === 0 || slotIdx === 4) mult = Math.min(1, mult);
-            else if (slotIdx === 2) mult += run.week.rule.center;
-          }
-          if (run.vs && slotIdx === 2) mult += vsEv('center', 0);
-          if (run.gimmick && run.gimmick.ch === 8) {
-            const neonIdx = Math.floor(gimmickClock(run) * 0.55) % 5;
-            if (slotIdx === neonIdx) {
-              run.gimmick.neonFlash = 1;
-              run.gimmick.neonHit = slotIdx;
-              const neonAdd = run.synergyActive ? 5 : 3;
-              mult += neonAdd;
-              if (run.synergyActive) petalAdd();
-              addPopup(b.x, H - 96, L(`霓虹+x${neonAdd}`, `ネオン+x${neonAdd}`, `NEON+x${neonAdd}`), '#b02d6e');
-            }
-          }
-          let dohyoAdd = 0;
-          if (slotIdx === 2) {
-            run.jackpotsHit += 1;
-            if (!run.vs) dayTick('centers');
-            b.jpFull = run.tulipOpen > 0; // 下面會扣掉一層花瓣，先記住給音效用
-            if (b.dohyoLv) { // 土俵推過的珠子進中央：倍率再加
-              const dAdd = (b.dohyoLv === 3 ? 10 : b.dohyoLv === 2 ? 7 : 5) + (b.dohyoA ? 3 : 0);
-              mult += dAdd;
-              dohyoAdd = dAdd;
-              addPopup(b.x, H - 118, `${L('土俵', '土俵', 'SUMO')} +x${dAdd}`, '#5c3419');
-            }
-            run.centerN = (run.centerN || 0) + 1;
-            const csAdd = run.centerN > 1 && soloExtras() ? CENTER_STREAK[upg('nudgeCap')] || 0 : 0;
-            if (csAdd) {
-              mult += csAdd;
-              addPopup(b.x, H - 146, `${L('中央連莊', '中央連チャン', 'STREAK')} +x${csAdd}`, '#a82b24');
-            }
-            const fmLv = relicLv('fuku_mallet');
-            if (fmLv > 0) {
-              const fmAdd = relicV('fuku_mallet');
-              mult += fmAdd;
-              relicFire('fuku_mallet', b.x, H - 256, `+x${fmAdd}`);
-            }
-            if (run.tulipOpen > 0) {
-              mult += 2 + upg('tulipBoost') + relicV('tulip_spring');
-              if (!(m.id === 'sakura' && simRand() < 0.50)) {
-                run.tulipOpen -= 1;
-              } else {
-                addPopup(b.x, H - 102, L('夜櫻留瓣', '夜桜留弁', 'PETAL KEPT'), '#b84b68');
-              }
-            }
-          } else if (m.id === 'jade' && simRand() < 0.45) {
-            petalAdd();
-            addPopup(b.x, H - 84, L('翠玉開花', '翡翠開花', 'BLOOM!'), '#1c5e48');
-          }
-
-          const minSlot = Math.min(...run.stage.slots);
-          // 看袋子原本的倍數：狐面把兩側墊高、或關卡改了倍數，最低倍袋照樣算（以前用加成後的倍數比，戴狐面時永遠不會觸發）
-          const worstSlot = run.stage.slots[slotIdx] <= minSlot || baseSlot === 0;
-          // 鐵壁柵（主線御守）：珠子自己沒有返魂印時才用掉一次
-          if (worstSlot && !((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0) && run.bulwarkUsed < (mainCharmVal('bulwark') || 0)) {
-            run.bulwarkUsed += 1;
-            b.recycleLeft = 1;
-            addPopup(CHUTE_X / 2, H - 120, L('鐵壁柵！', '鉄壁柵！', 'BULWARK!'), '#24508f');
-          }
-          if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && worstSlot) {
-            const popX = b.x;
-            const addB = b.recycleBonus || 10;
-            b.recycleLeft = Math.max(0, (b.recycleLeft || 1) - 1);
-            b.recycleUsed = (b.recycleUsed || 0) + 1;
-            b.hasRecycle = b.recycleLeft > 0;
-            b.val = Math.min(9999, b.val + addB);
-            if (b.recycleId !== undefined && !run.vs) { // 返魂彈簧救回來的：還沒算給別的零件的幣值都算它的
-              const src = b.src || (b.src = {}), used = Object.values(src).reduce((a, v) => a + v, 0);
-              src[b.recycleId] = (src[b.recycleId] || 0) + Math.max(addB, b.val - used);
-            }
-            b.inPlay = false;
-            b.chuteDist = 0;
-            b.launchPower = 0.45 + simRand() * 0.35;
-            b.twinSpread = 0;
-            b.x = 557; b.y = 650; b.vx = 0; b.vy = -1250; b.trail = [];
-            b.anchorX = 557; b.anchorY = 650; b.anchorTime = 0; b.escapeCount = 0; b.phaseTimer = 0;
-            b.splitUsed = false; b.taxed = b.taxDue = false; b.gatePassed = false;
-            b.steamCount = 0; b.gionFanHits = 0; b.totalFanHits = 0; b.gearHits = 0; b.jpSlowTriggered = false; b.glassLifts = 0;
-            b.pegCd = {}; b.pegHits = {};
-            addPopup(popX, H - 70, `${L('返魂重射','返魂再射','REBIRTH!')} +$${addB}`, '#1c5e48');
-            sfxPlungerLaunch(0.7);
-            continue;
-          }
-
-          if (slotIdx === 2 && run.saisenPot > 0) { // 賽錢箱：中央大當一次領出；單機連袋口倍率一起乘
-            let pot = Math.round(run.saisenPot * (soloExtras() ? Math.max(1, mult * POT_SHARE) : 1));
-            run.saisenPot = 0;
-            const had = run.cash;
-            addRunCash(pot);
-            if (!run.vs) { pot = run.cash - had; payPot(pot); } // 一筆有上限，記帳和跳字照真的進帳的
-            addPopup(b.x, H - 132, `${L('賽錢箱 +$', '賽銭箱 +$', 'OFFERING +$')}${pot}`, '#a82b24');
-          }
-          let earned = Math.round(b.val * mult);
-          if (run.mutator && run.mutator.id === 'heavy_tax') earned = Math.round(earned * 1.30);
-          if (run.week && run.week.rule.pay) earned = Math.round(earned * run.week.rule.pay);
-          if (m.id === 'sakura' && (bloomed || run.tulipOpen > 0)) earned = Math.round(earned * 1.65);
-          if (m.id === 'glass' && b.combos >= 12) {
-            earned = Math.round(earned * 1.35);
-            addPopup(b.x, H - 96, L('連擊 x1.35', '連鎖 x1.35', 'COMBO x1.35'), '#a82b24');
-          }
-          // 單機：養成來的落袋加成（魂、骰子、研磨、熊手、開張旗）用加的，不互相連乘：
-          // x1.6 和 x2 同時發動是 x2.6，不是 x3.2。只有一種時跟以前一樣。名台、對戰照舊連乘
-          const addUp = soloExtras();
-          let plus = 1;
-          const boost = v => { if (addUp) plus += v - 1; else earned = Math.round(earned * v); };
-          if (hasSoul(m, 'sakura') && (bloomed || run.tulipOpen > 0)) {
-            boost(SOULS.sakura.val);
-            addPopup(b.x, H - 110, `${L('夜櫻魂', '夜桜魂', 'SOUL')} x${SOULS.sakura.val}`, SOULS.sakura.ink);
-          }
-          if (hasSoul(m, 'glass') && b.combos >= 12) {
-            boost(SOULS.glass.val);
-            addPopup(b.x, H - 110, `${L('紅白魂', '紅白魂', 'SOUL')} x${SOULS.glass.val}`, SOULS.glass.ink);
-          }
-          const ldLv = relicLv('lucky_dice');
-          const ldChance = ldLv === 3 ? 0.60 : ldLv === 2 ? 0.45 : ldLv === 1 ? 0.30 : 0;
-          const ldMult = ldLv === 3 ? 2.0 : ldLv === 2 ? 1.7 : 1.5;
-          if (ldChance > 0 && simRand() < ldChance) {
-            boost(ldMult);
-            relicFire('lucky_dice', b.x, H - 256, `x${ldMult}`);
-          }
-          if (m.valMult && m.valMult > 1) boost(m.valMult); // 研磨等級加成
-          const payM = run.mode === 'campaign' && m.mainPay || m.payMult; // mainPay 只在主線生效：名台、每日、無盡有排名，照舊用 payMult
-          if (!run.vs && payM) earned = Math.round(earned * payM); // 彈珠落袋倍率（對戰另有 VS_MARBLE_VAL）
-          const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 大入袋（主線御守）
-          if (rakeV) {
-            boost(rakeV.mult);
-            addPopup(b.x, H - 108, `${L('熊手','熊手','RAKE')} x${rakeV.mult} +$${rakeV.cash}`, '#a82b24');
-          }
-          const bannerV = mainCharmVal('banner'); // 開張旗（主線御守）：每波第一顆有進帳的珠
-          if (bannerV && !run.bannerUsed && earned > 0) {
-            run.bannerUsed = true;
-            boost(bannerV);
-            addPopup(b.x, H - 120, `${L('開張', '開店', 'OPENING')} x${bannerV}`, '#a82b24');
-          }
-          const lavaV = b.lava && earned > 0 ? mainCharmVal('rg_lava') : null;
-          if (lavaV) {
-            boost(lavaV);
-            addPopup(b.x, H - 132, `${L('火山石', '火山石', 'LAVA')} x${lavaV}`, '#a82b24');
-          }
-          if (plus !== 1) earned = Math.round(earned * plus);
-          if (rakeV) earned += rakeV.cash;
-          if (b.taxDue && earned > 0) { // 首領抽的錢，在袋口講清楚少了多少
-            const cut = Math.round(earned * TAX_RATE);
-            earned -= cut;
-            addPopup(b.x, H - 150, `${boss === 'sekisho' ? L('盤查', '検問', 'FINE') : L('抽稅', '徴税', 'TAX')} −$${cut.toLocaleString()}`, '#a82b24');
-          }
-          const chained = chainLand(b, b.val, earned);
-          if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
-          const vsHad = run.vs ? run.vs.roundCash[run.vs.ctx] : 0;
-          addRunCash(earned);
-          payLand(b, earned, mult, dohyoAdd);
-          if (run.vs) vsReviewMoney(run.vs.ctx, 'pocket', run.vs.roundCash[run.vs.ctx] - vsHad);
-          if (slotIdx === 2 && hasRelic('oni_gawara')) { // 鬼瓦面：進中央，下一顆打出去的珠子更值錢
-            run.oniNext = relicV('oni_gawara');
-            relicFire('oni_gawara', b.x, H - 256, L(`下一顆 x${run.oniNext}`, `次の玉 x${run.oniNext}`, `Next x${run.oniNext}`));
-          }
-          if (slotIdx === 2) {
-            run.shake = 6;
-            run.feverFlash = 0.85;
-            run.rings.push({ x: b.x, y: H - 56, r: 16, maxR: 130, color: '#fde047', life: 1 });
-            spawnSpark(b.x, H - 48, '#fde047', 16);
-            triggerHaptic([24, 30, 56]);
-            sfxJackpotBell(b.jpFull);
-          } else if (mult >= 5) {
-            run.shake = 4.5;
-            triggerHaptic([20, 26, 48]);
-            sfxChinJara();
-          } else {
-            sfxBrassPin(6);
-          }
-          if (!run.vs) (run.pockets || (run.pockets = [0, 0, 0, 0, 0]))[slotIdx] += 1;
-          spawnLanding(slotIdx, earned, mult, { n: run.vs ? 0 : b.chainN || 0 });
-          spawnSpark(b.x, H - 48, '#c9973b', 10);
-          if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
-          run.balls.splice(i, 1);
-          featLand(slotIdx, earned, hadCash, b.combos || 0);
-          patronLand(slotIdx, b.combos);
-          moveLuckyPegs();
-          if (run.coachAwaitLand && run.balls.length === 0) {
-            run.coachAwaitLand = false;
-            if (run.coachStep === 1) { run.coachFree = true; updateCoachUI(); } // 第一波只管打珠；零件等過波再教
-          }
-          updatePlayHUD();
-          // 這一波最後一顆：先讓落袋特效演完再跳過波補給（以前同一刻就跳出來，把特效整個蓋掉）
-          if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) {
-            run.waveHold = chained || slotIdx === 2 || (run.patron && run.patron.done) ? 1.15 : 0.85;
-            const best = moveLesResult() || payBest(); // 落袋數字演完，再亮出這一波最賺的零件
-            if (best) { run.bestShow = { ...best, t: -run.waveHold }; run.waveHold += BEST_SHOW; }
-          }
-          else checkWaveAdvance();
-          if (run && !run.inDraft) runKeep();
-        }
+        if (b.y > H - 48) landBall(b, i, m, slotW, boss);
       }
     }
 
@@ -25547,6 +25626,7 @@
   function loop(now) {
     const raw = Math.min(0.1, (now - last) / 1000), dt = Math.min(0.04, raw);
     last = now;
+    sfxTick += 1;
     const paused = soloPaused();
     if (paused && run.charging) run.charging = false; // 蓄力到一半跳出視窗：取消，不要自己射出去
     if (run && !gameView.classList.contains('hidden')) {
