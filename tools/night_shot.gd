@@ -1,5 +1,5 @@
 extends "res://tools/help_shot.gd"
-## 晚上的營地、擺滿的小木屋（--tool=night_shot --pixel --out=<資料夾> [--h=1600]）：家具擺滿、只有幾件、白天對照
+## 晚上的營地、擺滿的小木屋（--tool=night_shot --pixel --out=<資料夾> [--h=1600] [--themes=halloween,beach 只拍擺滿的小木屋換主題]）：家具擺滿、只有幾件、白天對照
 
 func _ready() -> void:
 	if get_tree().root.has_meta("dialog_shot"):
@@ -18,7 +18,9 @@ func _ready() -> void:
 	for it: Dictionary in Items.in_area("out"):
 		if int(it.get("price", 0)) > 0:
 			all.append(String(it["id"]))
-	for c: Array in [["full_night", 22, all], ["few_night", 22, ["mailbox", "flowers", "tree"]], ["full_day", 12, all], ["room_buy", 12, room], ["room_all", 12, room + Items.in_area("in").map(func(i: Dictionary) -> String: return String(i["id"]))]]:
+	var full: Array = room + Items.in_area("in").map(func(i: Dictionary) -> String: return String(i["id"]))
+	var themes: Array = Array(_arg("themes", "").split(",", false)).map(func(t: String) -> Array: return ["room_" + t, 12, full, t])
+	for c: Array in themes if not themes.is_empty() else [["full_night", 22, all], ["few_night", 22, ["mailbox", "flowers", "tree"]], ["full_day", 12, all], ["room_buy", 12, room], ["room_all", 12, full]]:
 		V.clock_hour = c[1]
 		var st = load("res://scripts/core/save_store.gd").new()
 		SaveData.store = st
@@ -26,6 +28,8 @@ func _ready() -> void:
 			st.mark_cleared("a", lv, 3)
 		st.data["nickname"] = "Mori"
 		st.data["gold"] = 90000
+		if c.size() > 3:
+			st.data["shop"]["theme"] = c[3]
 		for id: String in c[2]:
 			st.buy(id, 1)
 		st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask", "help_cabin", "tap_items_tip", "first_furniture_tip", "drag_tip"])

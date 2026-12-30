@@ -52,6 +52,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		_center("fish_trophy", int(w * 0.885), int(h * 0.51))
 	if _has("fireplace"):
 		_fireplace(Rect2i(int(w * 0.38), fy - int(h * 0.3), int(w * 0.22), int(h * 0.31)))
+	if _has("fest_wood_drum"):  # 壁爐左邊，在桌子後面
+		PS.put(img, "wood_drum", int(w * 0.34), fy + int(h * 0.04), false, INK)
 	# 矮書櫃放在窗台下，不擋窗（原本高書櫃蓋掉半扇窗）
 	var shelf := Rect2i(int(w * 0.01), int(h * 0.47), int(w * 0.17), fy + int(h * 0.07) - int(h * 0.47))
 	if _has("bookshelf"):
@@ -84,17 +86,22 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.put(img, "paper_pinwheel", int(w * 0.635), fy + 1, false, INK)
 	if _has("fest_harvest_basket"):
 		PS.put(img, "harvest_basket", int(w * 0.64), fy + int(h * 0.05), false, INK)
+	# 收藏品各有各的位置（2026-12-31：原本八件在最前面排成一直線，像在擺攤）：[id, 圖, x, 腳底離牆角線多遠]，由遠到近
+	for g: Array in [
+		["exp_mushroom_lamp", "mushroom_lamp", 0.05, 0.15],  # 書櫃腳邊
+		["fest_star_lamp", "star_lamp", 0.635, 0.155],  # 床頭
+		["fest_firefly_jar", "firefly_jar", 0.775, 0.215],  # 床前（床尾右邊留給主題擺設）
+		["fest_sakura_bonsai", "bonsai", 0.15, 0.31],
+		["fest_moon_chair", "moon_chair", 0.735, 0.345],  # 地毯角，靠著音樂盒
+		["fest_paper_umbrella", "paper_umbrella", 0.055, 0.365],
+		["fest_moon_rabbit", "moon_rabbit", 0.265, 0.365],
+	]:
+		if _has(String(g[0])):
+			PS.put(img, String(g[1]), int(w * float(g[2])), fy + int(h * float(g[3])), false, INK)
 	if _has("plant"):
 		PS.put(img, "plant", int(w * 0.945), fy + int(h * 0.34), false, INK)
 	if _has("musicbox"):
 		PS.put(img, "musicbox", int(w * 0.84), fy + int(h * 0.33), false, INK)
-	if _has("exp_mushroom_lamp"):
-		PS.put(img, "mushroom_lamp", int(w * 0.05), fy + int(h * 0.36), false, INK)
-	if _has("fest_sakura_bonsai"):
-		PS.put(img, "bonsai", int(w * 0.16), fy + int(h * 0.36), false, INK)
-	for g: Array in [["firefly_jar", 0.26], ["paper_umbrella", 0.36], ["star_lamp", 0.46], ["moon_rabbit", 0.57], ["moon_chair", 0.67], ["wood_drum", 0.765]]:  # 祭典家具：靠前面一排
-		if _has("fest_" + String(g[0])):
-			PS.put(img, String(g[0]), int(w * float(g[1])), fy + int(h * 0.36), false, INK)
 	if _has("dev_statue"):  # 開發者贊助包（2026-11-26）：壁爐檯面中間（蠟燭和極光瓶之間）；沒有壁爐就放地板
 		if _has("fireplace"):
 			PS.put(img, "dev_statue", int(w * 0.465), fy - int(h * 0.3), false, INK)
@@ -750,6 +757,7 @@ func _glow_mushroom(bx: int, by: int, s: int, col: Color) -> void:
 
 func _theme_inside(table_top: int) -> void:
 	var tx := int(w * 0.31)
+	var side := int(w * 0.235) if _has("fest_wood_drum") else tx  # 壁爐左邊有太鼓時，高的擺設往左站
 	match theme:
 		"desert":
 			PS.put(img, "pot", int(w * 0.62), fy + int(h * 0.3), false, INK)
@@ -759,7 +767,7 @@ func _theme_inside(table_top: int) -> void:
 			_bunting(int(w * 0.2), int(w * 0.98), 2, maxi(3, int(h * 0.05)), [Color("#d9534f"), Color("#fffaf0"), Color("#8dbf5a")])
 			PS.put(img, "picnic_basket", tx, table_top, false, INK)
 		"farm":
-			_center("horseshoe", int(w * 0.85), int(h * 0.42))
+			_center("horseshoe", int(w * 0.3), int(h * 0.48))
 			PS.put(img, "egg_basket", tx, table_top, false, INK)
 			PS.put(img, "chick", int(w * 0.37), table_top, false, INK)
 		"rainy":
@@ -775,7 +783,7 @@ func _theme_inside(table_top: int) -> void:
 			_glow_mushroom(tx, table_top, maxi(5, int(h * 0.1)), Color("#7fd6e8"))
 			_glow_mushroom(int(w * 0.95), fy + int(h * 0.17), maxi(4, int(h * 0.06)), Color("#c9a0f0"))
 		"beach":
-			_center("life_ring", int(w * 0.86), int(h * 0.45))
+			_center("life_ring", int(w * 0.3), int(h * 0.48))  # 窗下的牆（右邊有鐘擺和金魚擺飾）
 			PS.put(img, "shell_jar", tx, table_top, false, INK)
 			_center("starfish", int(w * 0.95), fy + int(h * 0.17))
 		"xmas":
@@ -784,19 +792,19 @@ func _theme_inside(table_top: int) -> void:
 			for k in 8:
 				var p: Vector2i = pts[int((k + 0.5) * w / 8.0)]
 				_ellipse(p.x, p.y + 3, 1, 1, balls[k % 3])
-			PS.put(img, "xmas_tree", tx, fy + int(h * 0.02), false, INK)
+			PS.put(img, "xmas_tree", side, fy + int(h * 0.02), false, INK)
 			if _has("fireplace"):
 				var m: Vector2i = anchors.get("mantel", Vector2i(int(w * 0.38), fy - int(h * 0.3)))
 				var socks := [Color("#d9534f"), Color("#3f8f48"), Color("#d9534f")]
 				for k in 3:
 					PS.blit(img, "stocking", m.x + 4 + k * int(w * 0.065), m.y + 4, false, INK, {"S": socks[k]})
 		"sakura":
-			PS.put(img, "vase_branch", tx, fy + int(h * 0.02), false, INK)
+			PS.put(img, "vase_branch", side, fy + int(h * 0.02), false, INK)
 		"halloween":
 			_bunting(int(w * 0.2), int(w * 0.98), 2, maxi(3, int(h * 0.08)), [Color("#f2994a"), Color("#8e6cc8"), Color("#2a2038")])
 			if _has("cat"):
 				PS.put(img, "witch_hat", int(w * 0.5) + 6, fy + int(h * 0.2) - 4, false, INK)
-			PS.put(img, "broom", int(w * 0.37), fy + int(h * 0.02), false, INK)
+			PS.put(img, "broom", side if _has("fest_wood_drum") else int(w * 0.37), fy + int(h * 0.02), false, INK)
 			PS.put(img, "cauldron", int(w * 0.3), table_top, false, INK)
 			PS.put(img, "pumpkin_lit", int(w * 0.95), fy + int(h * 0.16), false, INK)
 			PS.put(img, "pumpkin", int(w * 0.86), fy + int(h * 0.18), false, INK)
