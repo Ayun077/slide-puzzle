@@ -1040,6 +1040,7 @@
         lose: ['「{w}第 {n} 關不好打吧？坐下來休息一下。」', '「{w}第{n}台は手ごわいだろ？少し休んでいきな。」', '"Stage {n} is tough, huh? Sit down a while."'],
         win: ['「聽說你{w}打過第 {n} 關了？這碗麵我請！」', '「{w}第{n}台を抜けたって？この一杯はおごりだ！」', '"You beat stage {n}? This bowl\'s on me!"'],
         idle: ['「湯一直熱著，打完記得來吃。」', '「スープは温めてある。終わったら食べにおいで。」', '"Soup\'s hot. Come eat when you\'re done."'],
+        negi: ['「你爺爺的碗擦好了。他以前都偷偷把蔥挑掉。」', '「爺さんのどんぶり、拭いといたよ。いつもネギをこっそり除けてたな。」', '"Your grandpa\'s bowl is clean. He always picked out the scallions."'],
         gift: ['「你爺爺的麵碗，我每次來都會幫你擦一擦。」', '「爺さんのどんぶり、来るたびに拭いてるよ。」', '"I wipe down your grandpa\'s bowl every time I visit."']
       }
     },
@@ -21077,7 +21078,7 @@
     const h = PATRONS[id].hub, r = save.lastRun, hrs = r ? (Date.now() - r.t) / 36e5 : 1e9;
     const day = t => new Date(t).toDateString(), on = r ? day(r.t) : '';
     const w = hrs < 1 ? L('剛剛', 'さっき', '') : on === day(Date.now()) ? L('今天', '今日', '') : on === day(Date.now() - 864e5) ? L('昨天', '昨日', '') : L('上次', 'この前', '');
-    const kinds = [pitch && id === 'broker' && brokerOpen() && 'sell', pitch && id === 'kid' && (kidAsk() ? 'ask' : kidOpen() && 'lend'), r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && 'gift'].filter(Boolean);
+    const kinds = [id === 'noodle' && negiLeft() && 'negi', pitch && id === 'broker' && brokerOpen() && 'sell', pitch && id === 'kid' && (kidAsk() ? 'ask' : kidOpen() && 'lend'), r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && !(id === 'noodle' && negiLeft()) && 'gift'].filter(Boolean);
     return L(...h[kinds[i % kinds.length]]).replace('{w}', w).replace('{n}', r ? r.s + 1 : '');
   }
   const patronGuests = () => PATRON_IDS.filter(id => patronSt(id).n > 0);
@@ -21085,6 +21086,8 @@
   const guestKey = () => `${save.lastRun ? save.lastRun.t : 0}|${Math.floor(Date.now() / 36e5)}`;
   const KID_COME = 50; // 能借彈珠、本來沒輪到他時，再有這麼多 % 會來
   const BROKER_COME = 65; // 有貨、本來沒輪到他時，再有這麼多 % 會來
+  const NEGI_COME = 50; // 送了碗、蔥還沒挑完、本來沒輪到阿伯時，再有這麼多 % 會來
+  const negiLeft = () => patronGifted('noodle') && patronSt('noodle').n > 0 && !eggs().negi;
   function patronHere() {
     const met = patronGuests(), key = guestKey();
     let h = 2166136261;
@@ -21097,6 +21100,12 @@
     const ask = kidAsk() && !kidLoan().said;
     if (!ids.includes('kid') && (ask || (kidOpen() && Math.floor(h / 1e4) % 100 < KID_COME))) { // 小學生可以借彈珠時也常來，不擠掉黑市商人
       if (ids.length < 2) ids.push('kid'); else ids[ids[0] === 'broker' ? 1 : 0] = 'kid';
+    }
+    if (negiLeft() && !ids.includes('noodle')) { // 送碗後第一次一定在，跟他說過話才改成看機率；看機率時不擠掉黑市商人和小學生
+      const first = !eggs().bowl, seat = ids.findIndex(id => id !== 'broker' && id !== 'kid');
+      if (first || Math.floor(h / 1e5) % 100 < NEGI_COME) {
+        if (ids.length < 2) ids.push('noodle'); else if (seat >= 0) ids[seat] = 'noodle'; else if (first) ids[ids.indexOf(ask ? 'broker' : 'kid')] = 'noodle';
+      }
     }
     return ids.filter(id => !gone.includes(id) || (ask && id === 'kid'));
   }
@@ -21354,6 +21363,7 @@
       if (gg) gg.getContext('2d').drawImage(silCanvas(PATRON_GIFT_SIL[id], '#f0d078', 0, `pg_${id}`), 4, 4, 64, 64);
       b.addEventListener('click', e => {
         e.stopPropagation(); sfxWoodThud();
+        if (id === 'noodle' && negiLeft() && !eggs().bowl) { eggs().bowl = 1; persist(); }
         const r = gg && id === 'noodle' ? b.getBoundingClientRect() : null; // 點到右下角的麵碗：端近一點看
         if (r && e.clientX > r.left + r.width * 0.42 && e.clientY > r.top + r.height * 0.52) { openNegi(); return; }
         talk(id);
