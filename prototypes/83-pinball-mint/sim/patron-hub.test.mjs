@@ -60,7 +60,7 @@ ok(api.featureOn('train') === !!api.patronAct('guard') || api.trainPaid(), '車�
 { const c = save.clearedStages, f = save.featSeen; save.clearedStages = [0, 1, 2]; save.featSeen = []; ok(!api.rideOpen(), '還沒開放：不提'); save.clearedStages = c; save.featSeen = f; }
 
 // ---- 都有事時誰會來 ----
-save.bowl = null; save.rivalBet = null; save.kidLoan = null; save.brokerBox = null; const seen = {}; let none = 0;
+save.bowl = null; save.rivalBet = null; save.kidLoan = null; save.brokerBox = null; save.nailTip = { ...n, seen: undefined }; const seen = {}; let none = 0;
 for (let i = 0; i < 2000; i++) { save.lastRun = { s: 11, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); if (!h.length) none += 1; if (h.length > 2 || new Set(h).size !== h.length) bad += 1; h.forEach(x => { seen[x] = (seen[x] || 0) + 1; }); }
 ok(api.PATRON_IDS.every(id => seen[id] > 100), `六位都輪得到，最多兩位 ${JSON.stringify(seen)}，沒人 ${none}`);
 for (const x of [5, 'x', {}, { st: 'win' }, { s: 99, st: 'win', pay: 9 }]) { save.rivalBet = save.bowl = save.nailTip = x; api.patronHere(); four.forEach(id => { api.patronPitch(id); api.patronAct(id); api.patronHubLine(id, 0); }); ok(start(14) && !api.run.bet, `存檔欄位壞掉也不會當（${JSON.stringify(x)}）`); }
