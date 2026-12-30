@@ -82,6 +82,7 @@ signal layout_edited             # 放開手指（存檔用）
 signal item_picked(id: String, moved: bool)  # 在畫面上直接按住一件家具、放開之後（2026-12-30）
 var drag_hint := false           # 還沒搬過家具：畫一隻手示範拖動
 var _picked_now := false
+var _hung := ""                  # 最後落地的那件（吊床掛上去會晃）
 var _landed := ""                # 剛買、剛落地的家具（彈一下、揚灰塵）
 var _land_t := 0.0
 var _dragged := false
@@ -324,6 +325,7 @@ func land(id: String) -> void:
 	if not id in owned:
 		owned = owned + [id]
 	_landed = id
+	_hung = id
 	_land_t = _t
 	_play_sfx("push", 0.7)
 	_use.visit(self, id)
@@ -1696,9 +1698,10 @@ func _floating() -> Array:
 	for id: String in SEAT:
 		if here(id) and not id in out and _off(id) != Vector2.ZERO:
 			out.append(id)
-	if edit_mode and edit_item != "" and edit_item in owned and not edit_item in out:
+	# 吊床、小木船、搖椅是現場畫的，沒有圖層：浮起來會整件不見，留在背景裡畫
+	if edit_mode and edit_item != "" and edit_item in owned and not edit_item in out and can_move(edit_item):
 		out.append(edit_item)
-	if _landed != "" and here(_landed) and not _landed in out:
+	if _landed != "" and here(_landed) and not _landed in out and can_move(_landed):
 		out.append(_landed)
 	if own and not edit_mode:
 		for id: String in _react:
@@ -1872,6 +1875,33 @@ func picture(id: String) -> Dictionary:
 		return {}
 	var b: Rect2i = L["box"]
 	return {"tex": L["tex"], "rect": Rect2(Vector2(b.position) * px + (_off(id) * size / px).round() * px, Vector2(b.size) * px)}
+
+
+## 吊床、旗子是現場畫的，沒有現成的圖：從木架飛過去時照場景裡的樣子畫一張
+func live_picture(id: String) -> Dictionary:
+	if id == "rocking":  # 圖層裡只有影子，椅子是現場畫的：改用烤好的小圖
+		return {}
+	if not id in ["hammock", "flag"] or area != "tree":
+		return picture(id)
+	var px := _px_unit()
+	var gw := int(ceil(size.x / px))
+	var gh := int(ceil(size.y / px))
+	var an: Dictionary = _paint_full(area, [id], gw, gh)[1]
+	var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
+	var put := func(x: int, y: int, c: Color) -> void:
+		if x >= 0 and y >= 0 and x < gw and y < gh:
+			img.set_pixel(x, y, c)
+	if id == "hammock" and an.has("ham_a"):
+		_hammock_cells(an["ham_a"], an["ham_b"], gh, 0.0, put)
+	elif id == "flag" and an.has("flag"):
+		var L := _layer(area, id, gw, gh)
+		if not L.is_empty():
+			img.blit_rect((L["tex"] as ImageTexture).get_image(), Rect2i(Vector2i.ZERO, (L["box"] as Rect2i).size), (L["box"] as Rect2i).position)
+		_flag_cells(an["flag"], 8, 5, true, put)
+	var box := img.get_used_rect()
+	if box.size.x < 1:
+		return {}
+	return {"tex": ImageTexture.create_from_image(img.get_region(box)), "rect": Rect2(Vector2(box.position) * px + (_off(id) * size / px).round() * px, Vector2(box.size) * px)}
 
 
 ## 示範用哪一件：離畫面中間最近、不會發光的（發光的小圖連光暈一起）
@@ -2177,8 +2207,15 @@ func _pixel_ripples(y0: int, y1: int, gw: int, n: int, speed: float, fp: float) 
 
 ## 吊床：兩端綁在樹上，中間垂下來輕輕晃，紅黃條紋
 func _pixel_hammock(ha: Vector2i, hb: Vector2i, gh: int, fp: float) -> void:
-	var n := maxi(1, hb.x - ha.x)
 	var sw := sin(_t * 1.4) * 1.5
+	var hang := (_t - _land_t) / 1.2
+	if _hung == "hammock" and hang < 1.0:  # 剛掛上去：晃幾下才停
+		sw += sin(hang * TAU * 2.5) * 5.0 * (1.0 - hang)
+	_hammock_cells(ha, hb, gh, sw, func(x: int, y: int, c: Color) -> void: draw_rect(Rect2(x * fp, y * fp, fp, fp), c))
+
+
+static func _hammock_cells(ha: Vector2i, hb: Vector2i, gh: int, sw: float, put: Callable) -> void:
+	var n := maxi(1, hb.x - ha.x)
 	var sag := gh * 0.09
 	for i in n + 1:
 		var f := float(i) / float(n)
@@ -2186,13 +2223,18 @@ func _pixel_hammock(ha: Vector2i, hb: Vector2i, gh: int, fp: float) -> void:
 		var y := roundi(lerpf(ha.y, hb.y, f) + sin(f * PI) * sag)
 		var thick := 2 if (i > 2 and i < n - 2) else 1
 		var c := Color("#f5c84c") if (i >> 2) % 2 == 1 else Color("#e8735a")
-		draw_rect(Rect2(x * fp, (y - 1) * fp, fp, fp), PX_INK)
-		draw_rect(Rect2(x * fp, y * fp, fp, thick * fp), c)
-		draw_rect(Rect2(x * fp, (y + thick) * fp, fp, fp), PX_INK)
+		put.call(x, y - 1, PX_INK)
+		for k in thick:
+			put.call(x, y + k, c)
+		put.call(x, y + thick, PX_INK)
 
 
 ## 旗子：桿子右邊一面紅旗，越往外飄得越大
 func _pixel_flag(top: Vector2i, fp: float, fw: int, fh: int, dot: bool) -> void:
+	_flag_cells(top, fw, fh, dot, func(x: int, y: int, c: Color) -> void: draw_rect(Rect2(x * fp, y * fp, fp, fp), c))
+
+
+func _flag_cells(top: Vector2i, fw: int, fh: int, dot: bool, put: Callable) -> void:
 	for c in fw:
 		var dy := roundi(sin(_t * 5.0 - c * 0.7) * (c / float(fw)) * 1.5)
 		for r in fh:
@@ -2202,7 +2244,7 @@ func _pixel_flag(top: Vector2i, fp: float, fw: int, fh: int, dot: bool) -> void:
 			var plus := (absi(c - (fw >> 1)) <= 1 and r == (fh >> 1)) or (c == (fw >> 1) and absi(r - (fh >> 1)) <= 1)
 			if dot and plus:
 				col = Color("#fffaf0")
-			draw_rect(Rect2((top.x + c) * fp, (top.y + r + dy) * fp, fp, fp), col)
+			put.call(top.x + c, top.y + r + dy, col)
 
 
 ## 燈塔的光：左右掃過去的網點光束
