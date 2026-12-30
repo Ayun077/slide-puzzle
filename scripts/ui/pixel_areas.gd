@@ -66,6 +66,8 @@ func _late_pass() -> void:
 				continue  # 燈泡、亮著的窗戶
 			var lit := 0.0
 			for L: Array in [] if _far != null and y < hz and c == _far.get_pixel(x, y) else _lamps:
+				if L.size() > 2 and not (L[2] as Rect2i).has_point(Vector2i(x, y)):
+					continue  # 屋裡的燈照不到牆外面
 				var d := Vector2(x - (L[0] as Vector2i).x, y - (L[0] as Vector2i).y).length() / float(L[1])
 				if d < 1.0:
 					lit += (1.0 - d * d) * (1.0 - d * d) * 1.3
@@ -688,12 +690,8 @@ func _boathouse() -> void:
 	var dr := Rect2i(bx + int(bw * 0.2), by + int(bhh * 0.3), int(bw * 0.6), bhh - int(bhh * 0.3))
 	for y in range(dr.position.y, dr.end.y):
 		for x in range(dr.position.x, dr.end.x):
-			var c := Color("#3f2a1a")
-			if y > dr.end.y - 4 and (x + y) % 5 == 0:
-				c = Color("#5a7f9a")
-			if x == dr.position.x or x == dr.end.x - 1 or y == dr.position.y:
-				c = INK
-			_pp(x, y, c)
+			_pp(x, y, INK)
+	var hang := _boat_inside(dr.grow_individual(-1, -1, -1, 0), wy)
 	_reflect(wy, int(h * 0.16), 0.55)
 	# 木樁
 	for k in 4:
@@ -710,11 +708,6 @@ func _boathouse() -> void:
 		_pp(x, wy - 1, WOOD if not seam else WOOD_D)
 		_pp(x, wy, INK)
 	_wipe()
-	var inside := false
-	for id: String in o.get("guests", {}):
-		inside = inside or (_has(id) and int(o["guests"][id]) in [3, 4, 5])
-	if inside:  # 船屋裡有收藏：鋪一塊木板給它們站
-		_box(dr.position.x + 1, wy - 3, dr.size.x - 2, 4, WOOD)
 	_guests("boat")
 	if _has("rodrack"):
 		PS.put(img, "rodrack", int(w * 0.15), wy - 3, false, INK)
@@ -728,7 +721,11 @@ func _boathouse() -> void:
 		if _late:
 			_lamps.append([lamp, int(h * 0.3)])
 	_mark(1)
+	if _late:
+		_lamps.append([hang, int(h * 0.3), Rect2i(dr.position, dr.size + Vector2i(0, int(h * 0.12)))])
 	_night_pass()
+	if not _late:
+		_glow(hang.x, hang.y, maxi(6, int(h * 0.1)), Color("#ffd27a"), 0.5 if bool(o.get("night", false)) else 0.3)
 	if lamp.x >= 0:
 		if not _late:
 			_glow(lamp.x, lamp.y, maxi(6, int(h * 0.12)), Color("#ffd27a"), 0.55 if bool(o.get("night", false)) else 0.35)
@@ -738,6 +735,46 @@ func _boathouse() -> void:
 		if o.get("mask", false):
 			PS.put(img, "rowboat", int(w * 0.25), wy + int(h * 0.2), false, INK)
 	anchors["water"] = Vector2i(wy, h)
+
+
+## 船屋門裡面（2026-12-31，原本是一整片黑）：木板牆、划船的木板、救生圈、漁網、木桶、繩子，掛一盞小燈。回傳燈的位置
+func _boat_inside(r: Rect2i, wy: int) -> Vector2i:
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var c := Color("#7a5638") if ((x - r.position.x) / 6) % 2 == 0 else Color("#735034")
+			if (x - r.position.x) % 6 == 0:
+				c = Color("#583b25")
+			var f := float(y - r.position.y) / float(r.size.y)  # 上面和兩邊比較暗，看得出是在屋裡
+			var edge := minf(x - r.position.x, r.end.x - 1 - x)
+			_pp(x, y, c.darkened(clampf(0.34 - f * 0.5, 0.0, 0.34) + (0.16 if edge < 3 else 0.0)))
+	var mid := r.position.x + (r.size.x >> 1)
+	var foot := wy - 3
+	for x in range(r.position.x, r.end.x):  # 橫樑
+		var by := r.position.y + int(r.size.y * 0.16)
+		_pp(x, by, Color("#8b5a34"))
+		_pp(x, by + 1, Color("#6e4529"))
+		_pp(x, by + 2, Color("#4a2f1b"))
+	# 漁網：從左上角垂下來，掛著兩顆浮球
+	for x in 19:
+		var deep := int(r.size.y * 0.5 * (1.0 - x / 19.0)) + 5
+		for y in deep:
+			if (x + y) % 4 == 0 or (x - y + 400) % 4 == 0:
+				_pp(r.position.x + x, r.position.y + 4 + y, Color("#c9b98f"))
+	for b: Vector2i in [Vector2i(5, int(r.size.y * 0.42)), Vector2i(13, int(r.size.y * 0.25))]:
+		_box(r.position.x + b.x - 1, r.position.y + b.y, 4, 4, Color("#e8a03c"))
+	# 兩支划船的木板靠在右邊牆上、救生圈掛中間
+	PS.put(img, "oar", r.end.x - 5, foot, false, INK)
+	PS.put(img, "oar", r.end.x - 13, foot, false, INK)
+	PS.put(img, "boat_ring", mid - 2, r.position.y + int(r.size.y * 0.2) + 25, false, INK)
+	PS.put(img, "old_barrel", r.position.x + 9, foot, false, INK)
+	PS.put(img, "rope_coil", mid + 1, foot, false, INK)
+	_box(r.position.x, wy - 3, r.size.x, 4, WOOD)  # 門口的木板：東西和收藏品都站在上面
+	var lx := mid + 14
+	var ly := r.position.y + int(r.size.y * 0.16) + 6
+	for y in range(r.position.y, ly - 4):
+		_pp(lx, y, INK)
+	PS.put(img, "boat_lantern", lx, ly + 5, false, INK)
+	return Vector2i(lx, ly)
 
 
 # ================= 湖邊 =================
