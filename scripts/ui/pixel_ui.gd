@@ -778,29 +778,30 @@ static func icon(kind: String) -> ImageTexture:
 				img.set_pixel(8, y, INK)
 			_rect(img, 9, 0, 3, 1, Color("#e5484d"))
 			_rect(img, 9, 1, 2, 1, Color("#e5484d"))
-		"book":
-			_poly(img, PackedVector2Array([Vector2(0.5, 3.5), Vector2(8, 5), Vector2(8, 14.5), Vector2(0.5, 13)]), Color("#fffaf0"))
-			_poly(img, PackedVector2Array([Vector2(8, 5), Vector2(15.5, 3.5), Vector2(15.5, 13), Vector2(8, 14.5)]), Color("#f3e6cf"))
-			for y in range(5, 15):
-				img.set_pixel(8, y, Color("#d8c29a"))
-			img.set_pixel(3, 7, Color("#e8735a"))
-			img.set_pixel(4, 7, Color("#f5c84c"))
-			img.set_pixel(3, 8, Color("#3fa34d"))
-			img.set_pixel(4, 8, Color("#6baed6"))
-			img.set_pixel(5, 9, Color("#e8735a"))
-			for ry: int in [7, 9, 11]:
-				_rect(img, 10, ry, 4, 1, Color("#c9b593"))
-		"house":
-			_rect(img, 11, 1, 2, 3, Color("#8b5a3c"))
+		"book":  # 收藏：牆上掛的木框畫（2026-12-30，原本米白的書放在米白按鍵上看不出來）
+			_rect(img, 7, 1, 2, 2, Color("#8b5a3c"))
+			_rect(img, 1, 3, 14, 12, Color("#c98d55"))
+			_rect(img, 1, 3, 14, 1, Color("#e2ad74"))
+			_rect(img, 1, 14, 14, 1, Color("#9c6a3c"))
+			_rect(img, 3, 5, 10, 8, Color("#8fd3f4"))
+			_rect(img, 3, 11, 10, 2, Color("#5baa5a"))
+			_rect(img, 5, 7, 6, 4, Color("#e5484d"))
+			_rect(img, 6, 11, 4, 1, Color("#e5484d"))
+			_rect(img, 6, 7, 1, 2, Color("#ff9a8a"))
+			_rect(img, 8, 5, 1, 2, Color("#6b4226"))
+			_rect(img, 9, 5, 2, 1, Color("#3f8a42"))
+		"house":  # 小木屋：木瓦屋頂、原木牆，跟營地那間一樣（2026-12-30，原本是紅瓦白牆）
+			_rect(img, 11, 1, 2, 4, Color("#9aa2ac"))
 			for y in range(1, 8):
 				var hw := y + 1
-				_rect(img, 8 - hw, y, hw * 2, 1, Color("#c0563f") if y == 7 else Color("#e8735a"))
-			_rect(img, 2, 8, 12, 7, Color("#fff3dc"))
-			_rect(img, 13, 8, 1, 7, Color("#e8d8b8"))
-			_rect(img, 4, 10, 3, 5, Color("#8b5a3c"))
+				_rect(img, 8 - hw, y, hw * 2, 1, Color("#6b4a30") if y % 2 == 1 else Color("#86603f"))
+			_rect(img, 2, 8, 12, 7, Color("#d29a5f"))
+			for y: int in [9, 11, 13]:
+				_rect(img, 2, y, 12, 1, Color("#b07a45"))
+			_rect(img, 4, 10, 3, 5, Color("#6b4226"))
 			img.set_pixel(6, 12, gold)
-			_rect(img, 9, 9, 3, 3, Color("#8fd3f4"))
-			img.set_pixel(9, 9, Color.WHITE)
+			_rect(img, 9, 9, 4, 4, Color("#6b4226"))
+			_rect(img, 10, 10, 2, 2, Color("#ffe07a"))
 		"trophy":
 			_rect(img, 3, 1, 10, 5, gold)
 			_rect(img, 4, 6, 8, 1, gold)
