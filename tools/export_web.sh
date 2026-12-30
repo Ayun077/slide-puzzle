@@ -17,4 +17,7 @@ cp audio/music/boss.ogg.bin "$OUT/music/"
 if [ "$PRESET" = "Web CrazyGames" ]; then cp audio/music/menu.ogg.bin audio/music/daily.ogg.bin "$OUT/music/"; fi
 # 網頁外框：寬視窗時畫布直式置中、兩側畫森林（匯出設定 head_include 會載入它）
 cp web/bf_shell.js "$OUT/"
+# 外框改了玩家才會抓到新的：版本號用內容算（2026-12-31）
+sed -i "s/bf_shell\.js?v=[0-9a-z]*/bf_shell.js?v=$(md5sum web/bf_shell.js | cut -c1-8)/" "$OUT/index.html"
+grep -q "bf_shell.js?v=$(md5sum web/bf_shell.js | cut -c1-8)" "$OUT/index.html"
 echo "匯出完成：$OUT（唱片音樂 $(ls "$OUT/music" | wc -l) 首）"

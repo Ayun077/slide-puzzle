@@ -2,6 +2,22 @@
 // 1. 遊戲是 720×1280 直式：寬視窗（電腦瀏覽器）時把遊戲畫布縮成直式置中，手機直式照舊填滿
 //    （匯出設定 html/canvas_resize_policy=0：畫布大小由這支腳本決定，Godot 會跟著畫布大小調整）
 // 2. 兩側空白畫上像素風森林（全部用程式畫，沒有外部圖檔），取代原本的黑邊
+// 3. 第一次打開不用乾等（2026-12-31）：引擎一啟動就編譯 3D 場景的著色程式，電腦上要卡 13～19 秒，
+//    這款遊戲是純 2D，完全用不到 → 攔下來換成空程式。以後要是用了 3D 物件，要先拿掉這段
+(function () {
+  var G = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+  if (!G) { return; }
+  var orig = G.shaderSource;
+  G.shaderSource = function (sh, src) {
+    if (String(src).indexOf('MAX_DIRECTIONAL_LIGHT_DATA_STRUCTS') >= 0) {
+      src = this.getShaderParameter(sh, this.SHADER_TYPE) === this.VERTEX_SHADER
+        ? '#version 300 es\nvoid main() { gl_Position = vec4(0.0); }'
+        : '#version 300 es\nprecision mediump float;\nout vec4 c;\nvoid main() { c = vec4(0.0); }';
+    }
+    return orig.call(this, sh, src);
+  };
+})();
+
 (function () {
   var WIDE = 0.9;          // 跟 scripts/core/screen_fit.gd 的 WIDE_RATIO 一致：比這個寬才改成直式置中
   var ASPECT = 720 / 1280; // 遊戲畫面比例

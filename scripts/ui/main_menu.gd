@@ -137,7 +137,10 @@ func _ready() -> void:
 	add_child(_deco_front)
 	_margin = margin
 	_build_tabs(int(ins.y))
-	_prewarm_daily()  # 每日挑戰關卡先在背景產生，點進去才不會卡
+	if OS.has_feature("web"):  # 網頁版沒有背景執行緒，等主選單出現後再算（2026-12-31）
+		get_tree().create_timer(1.5).timeout.connect(_prewarm_daily)
+	else:
+		_prewarm_daily()  # 每日挑戰關卡先在背景產生，點進去才不會卡
 	if Garden.trial and Session.open_select in ["", "cabin"]:  # 試玩版直接看菜圃
 		Session.open_select = ""
 		show_cabin("garden")

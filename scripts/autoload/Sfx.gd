@@ -61,23 +61,41 @@ func _ready() -> void:
 	add_child(_music_alt)
 	apply_volume()
 	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
-	_ensure_style.call_deferred(slide_style())  # 目前選用的音色先合成好，第一次滑出才不會卡
+	_synth_rest()
+
+
+## 其他音效等主選單出現後，一格做一個（2026-12-31：以前開機時一口氣做完，網頁版要多等半秒）。還沒做好的先不出聲
+func _synth_rest() -> void:
+	var tr := get_tree()
+	for k in 3:
+		await tr.process_frame
 	# 星星彈出：明亮的叮
 	_streams["star"] = _make(0.5, func(t): return _env(t, 0.002, 0.3) * (0.3 * sin(TAU * 1046.5 * t) + 0.1 * sin(TAU * 2093.0 * t)))
+	await tr.process_frame
 	_streams["push"] = _make(0.14, func(t): return _env(t, 0.005, 0.09) * (0.26 * sin(TAU * 200.0 * t) + 0.08 * _soft_noise()))
+	await tr.process_frame
 	_streams["bump"] = _make(0.18, func(t): return _env(t, 0.003, 0.16) * (0.8 * sin(TAU * (150.0 - 200.0 * t) * t) + 0.25 * _noise()))
+	await tr.process_frame
 	_streams["clear"] = _make(0.5, func(t): return _chord(t, [1046.5, 1318.5, 1568.0], 0.06))
+	await tr.process_frame
 	_streams["win"] = _make(1.1, func(t): return _chord(t, [523.25, 659.25, 783.99, 1046.5], 0.11))
+	await tr.process_frame
 	_streams["lose"] = _make(0.6, func(t): return _env(t, 0.01, 0.55) * 0.5 * sin(TAU * (440.0 - 160.0 * t) * t))
+	await tr.process_frame
 	# 釣魚（2026-12-01 開發者：「釣魚的音效很怪，上鉤後更明顯」→ 原本借用撞方塊的聲音，改成釣魚專用）
 	# 咬鉤：浮標被拉下水的「啵、啵通」（音高快速往下掉的水滴聲兩下＋一點水聲）
 	_streams["fish_bite"] = _make(0.4, func(t): return _plop(t, 1.0) + _plop(t - 0.15, 0.7) + _env(t, 0.002, 0.08) * 0.10 * _soft_noise())
+	await tr.process_frame
 	# 拉竿：捲線器的「答答答」（很短的齒輪聲，慢慢變小）
 	_streams["fish_hook"] = _make(0.42, func(t): return _ratchet(t) * _env(t, 0.004, 0.42))
+	await tr.process_frame
 	# 釣起來：水花（柔和的水聲）＋一聲清亮的叮
 	_streams["fish_splash"] = _make(0.6, func(t): return _env(t, 0.004, 0.22) * 0.32 * _soft_noise() + _env(t - 0.08, 0.003, 0.3) * (0.22 * sin(TAU * 1318.5 * t) + 0.07 * sin(TAU * 2637.0 * t)) * (1.0 if t > 0.08 else 0.0))
+	await tr.process_frame
 	# 魚跑掉：低沉的「撲通」
 	_streams["fish_miss"] = _make(0.5, func(t): return _env(t, 0.003, 0.4) * 0.45 * sin(TAU * (90.0 * t + 170.0 * 0.12 * (1.0 - exp(-t / 0.12)))) + _env(t, 0.002, 0.06) * 0.08 * _soft_noise())
+	await tr.process_frame
+	_ensure_style(slide_style())  # 目前選用的音色先合成好，第一次滑出才不會卡
 
 
 ## 水滴「啵」：頻率從約 1100Hz 很快掉到 180Hz（相位照頻率積分，聽起來才是乾淨的滑音）；t < 0 時無聲
