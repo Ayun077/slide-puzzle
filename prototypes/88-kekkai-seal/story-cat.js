@@ -133,6 +133,14 @@
     shut: { n: 8, w: 285, go: [0, 0, 1, 1, 2, 3, 2, 3, 1], loop: [...r(4, 7), ...r(4, 7), ...r(4, 7), 2, 3, 2, 3], fps: [9, 6] },
     brush: { n: 9, w: 273, go: [0, 0, 0, 0, 1, 1, 1], loop: r(2, 7), shut: 8, fps: [5, 5] }
   };
+  /* 只有首頁會做的；lounge、sniff 借開場的圖 */
+  const HOME = {
+    doze: { n: 9, w: 285, go: [0, 0, 0, 1, 1, 1], loop: [...hold(2, 4), ...hold(3, 5), ...hold(4, 5), ...hold(5, 7), ...hold(6, 3), ...hold(7, 4), ...hold(8, 4)], fps: [5, 5] },
+    roll: { n: 8, w: 305, go: [], loop: [0, 1, 0, 1, 0, 1, 2, 2, 3, 4, 5, 5, 5, 6, 7, 0], fps: [8, 8] },
+    tune: { n: 10, w: 268, go: [8, 8, 9, 9], loop: r(0, 7), fps: [6, 6] },
+    lounge: { n: 7, w: W.lounge, go: [], loop: r(0, 5), shut: 6, fps: [6, 6] },
+    sniff: { n: 11, w: W.sniff, go: [0, 0, 1, 2], loop: r(3, 10), fps: [6, 6] }
+  };
   /* 每個場景站哪裡：要站在畫得出地面的地方。事務所用書桌中間那塊。k＝站遠一點（古潭那雙眼睛才不會疊在牠頭上） */
   const SPOT = { office: BOOK, shrine: { x: 300, y: 886 }, inari: { x: 300, y: 880 }, mansion: { x: 290, y: 860 }, forest: { x: 300, y: 900 }, harbor: { x: 150, y: 654 }, temple: { x: 240, y: 880 }, valley: { x: 300, y: 1000, k: 0.82 }, mountain: { x: 300, y: 890 } };
   /** 這個動作演到第 t 秒是哪一格 */
@@ -275,5 +283,5 @@
   }
   root.KekkaiStoryCat = { mount, unmount, play, camera, has: (n) => !!ACTS[n],
     /* 首頁借同一套動作（assets/sumi_home/，每套換裝一份）：第幾格、共幾格、比坐姿大多少 */
-    pose: (n, t) => ({ f: frameOf(MORE[n], t), n: SHEETS[n], k: W[n] / 262, cols: COL }) };
+    pose: (n, t) => { const m = HOME[n] || MORE[n]; return { f: frameOf(m, t), n: m.n, k: m.w / 262, cols: COL }; } };
 })(window);

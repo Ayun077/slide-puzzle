@@ -6,3 +6,8 @@
 *.tmp
 export_credentials.cfg
 *.lnk
+# 上架金鑰與密碼：絕對不要進 git
+*.jks
+*.keystore
+keystore.properties
+prototypes/*-android/keystore/

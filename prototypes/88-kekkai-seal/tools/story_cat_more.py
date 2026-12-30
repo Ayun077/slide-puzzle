@@ -256,6 +256,23 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         for x, y, u in ((172, 214, -8), (214, 206, 10)): arm(p, [(x, 262), (x+u*.4, 234-b), (x+u, y-b+g('w')*u*.1)], 30); toes(p, (x+u-8, y-8-b), (x+u+3, y-8-b))
         p.fill(suit(), [(120, 268), (170, 236-b), (236, 226-b), (290, 244), (322, 286), (318, 326), (270, 342), (170, 344), (110, 336)]); p.fill(MID, [(160, 262-b), (220, 246-b), (270, 262), (276, 292), (230, 306), (170, 300)])
         arm(p, [(278, 288), (312, 268), (336, 224+g('w')*.6)], 38); toes(p, (330, 212+g('w')*.6)); F(p, 116, 262, -62, .82)
+    def doze(p):
+        """首頁用：母雞蹲打瞌睡，頭越點越低，驚醒後裝沒事"""
+        p.ln(sw([(322, 292), (352, 286), (366, 256), (350, 228), (360, 202)], .6), w=28, col=DK)
+        p.fill(suit(), [(112, 226), (166, 184), (230, 166), (286, 176), (322, 210), (338, 254), (334, 296), (306, 326), (240, 338), (140, 338), (84, 330), (74, 284)])
+        p.ln([(318, 306), (292, 332), (244, 343), (206, 338)], w=25, col=MID); ln(p, [(284, 232), (258, 252), (252, 284), (264, 312)], w=6, gap=1)
+        for x in (96, 150): p.fill(C, [(x-24, 318), (x+24, 316), (x+28, 334), (x+16, 344), (x-18, 344), (x-30, 336)])
+        F(p, 132, 196, 0, .92)
+    def roll(p):
+        """首頁用：伸手撥紅線軸，線軸滾出去又被勾回來"""
+        x, l = g('sx'), g('l'); low(p)
+        p.ln([(x+14, 330), (118, 342), (214, 338), (300, 346), (352, 340)], w=7, col=RED)
+        t = T(p, g('sa'), (0, 0), .74, (x, 306)); spool(t, 0, 0)
+        a = g('ax'); paw_ = lambda: (arm(p, [(158, 254), (a*.5+80, 286-l*.5), (a, 318-l)], 34), toes(p, (a-12, 321-l), (a+1, 322-l)))
+        l < 20 and paw_(); F(p, 122, 204, -5, .86); l < 20 or paw_()  # 抬手那格手在臉前面，不然看不到
+    def tune(p):
+        """首頁用：閉眼聽唱片，頭跟著左右晃"""
+        sit(p); F(p, 122, 122, 0, .98)
     def pagecat(p, x, y, o, s):
         """書頁上的三花貓：o 睜一隻眼，s 尾巴挪開"""
         t = T(p, 0, (0, 0), 1, (x, y)); W_, OR, BL = (250, 240, 220), (214, 128, 62), (74, 62, 70)
@@ -282,7 +299,7 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         if g('ink'): p.ln([(108, 312), (134, 308)], [(112, 320), (120, 326)], [(134, 307), (131, 324), (144, 331)], [(122, 301), (119, 320), (106, 334)], w=5, col=RED)
         F(p, 126, 120, 0, .96); t = T(p, -10+g('d'), (0, 0), 1, (112+g('x'), 157+g('y'))); t.ln([(74, 6), (-52, -2)], w=10, col=WOOD); t.ln([(-48, -2), (-62, -2)], w=14, col=K); t.fill(RED, [(-60, -11), (-84, -8), (-104, 3), (-82, 9), (-60, 8)])
     R = range; W = lambda i, n, a=10, o=0: o+a*sn(i, n)
-    FN = dict(report=report, guard=guard, umbrella=umbrella, mask=mask, foxfire=foxfire, onbook=onbook, groom=groom, flop=flop, cover=cover, leash=leash, swat=swat, moth=moth, lampoff=lampoff, listen=listen, scrap=scrap, cold=cold, go=go, nose=nose, deaf=deaf, hiss=hiss, stretch=stretch, brace=brace, contract=contract, farewell=farewell, march=march, ready=ready, nap=nap, beside=beside, shut=shut, brush=brush)
+    FN = dict(report=report, guard=guard, umbrella=umbrella, mask=mask, foxfire=foxfire, onbook=onbook, groom=groom, flop=flop, cover=cover, leash=leash, swat=swat, moth=moth, lampoff=lampoff, listen=listen, scrap=scrap, cold=cold, go=go, nose=nose, deaf=deaf, hiss=hiss, stretch=stretch, brace=brace, contract=contract, farewell=farewell, march=march, ready=ready, nap=nap, beside=beside, shut=shut, brush=brush, doze=doze, roll=roll, tune=tune)
     SHEETS = dict(
         # 0～3 看紙 4～7 抬頭
         report=[dict(mood='down', y=5, d=-6, x=2*sn(i, 4), tl=W(i, 4), w=1.5*sn(i, 4)) for i in R(4)]+[dict(py=14, w=-3, tl=W(i, 4)) for i in R(4)],
@@ -302,6 +319,11 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         swat=[dict(a=(40, 0, -56, -20)[i], b=(-60, -20, 34, 0)[i], d=(-7, 0, 7, 0)[i], up=8*sn(i, 4), mx=5*np.cos(i*np.pi/2), m=i*np.pi/2, mood='watch', py=-5, tl=W(i, 4, 12)) for i in R(4)],
         # 0～5 蛾繞過頭頂、兩手輪流撈 6 7 兩手一起拍，沒拍到
         moth=[dict(a=a, b=b_, d=d, px=q, py=-5, fl=i % 2, mo=m, mood='watch', tl=W(i, 8, 12)) for i, (a, b_, d, q, m) in enumerate(((-24, 34, 8, 4, (326, 78)), (-10, 14, 6, 4, (290, 58)), (4, -6, 2, 1, (238, 42)), (18, -20, -3, -2, (170, 40)), (36, -34, -8, -4, (104, 52)), (18, -14, -4, -4, (74, 72)), (30, 26, 0, 0, (186, 46)), (46, 42, 0, 0, (186, 44))))],
+        # 0 1 半睡 2～5 越點越低 6 驚醒 7 8 裝沒事
+        doze=[dict(mood='away', y=3*i, tl=6*i) for i in R(2)]+[dict(mood='shut', y=(6, 14, 22, 26)[i], d=(-2, -5, -8, -9)[i], tl=(8, 4, 0, -2)[i]) for i in R(4)]+[dict(mood='watch', y=-9, d=5, tl=-14)]+[dict(mood='away', d=4, tl=3+9*i) for i in R(2)],
+        # 0 1 壓低盯著 2 抬手 3 拍出去 4 5 滾遠 6 7 勾回來
+        roll=[dict(mood='watch', px=-4, py=4, sx=(78, 78, 78, 66, 54, 50, 62, 74)[i], sa=(0, 0, 0, -30, -62, -74, -40, -8)[i], ax=(144, 144, 90, 106, 94, 90, 102, 116)[i], l=(0, 0, 44, 12, 0, 4, 8, 4)[i], d=(0, 2, -3, 3, 5, 5, 2, 0)[i], x=(0, 2, 3, -5, -7, -8, -4, 0)[i], y=(0, 3, -4, 4, 5, 5, 3, 0)[i], tl=(-10, 10, 14, -12, -6, 4, 10, 0)[i]) for i in R(8)],
+        tune=[dict(mood='shut', d=9*sn(i, 8), x=7*sn(i, 8), y=3*abs(sn(i, 8)), tl=-13*sn(i, 8)) for i in R(8)]+[dict(mood='soft', tl=6), dict(mood='soft', d=3, tl=-6)],
         lampoff=[dict(mood='sad', y=2*sn(i, 4), t=3*sn(i, 4)) for i in R(4)]+[dict(mood='shut', y=2)],
         listen=[dict(mood='watch', px=(-3, -3, 3, 3)[i], n=(1, 2, 3, 0)[i], tl=W(i, 4, 8), y=(0, 2, 3, 1)[i]) for i in R(4)]+[dict(mood='shut', n=2)],
         # 0～3 聞 4 5 抬頭
