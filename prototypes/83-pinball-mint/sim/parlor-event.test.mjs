@@ -81,5 +81,32 @@ ok(Object.keys(seen).length === 17, `17 種事件都抽到（${Object.keys(seen)
   const v = ['taichi', 'sakura', 'lucky7', 'shogun'].map(k => pay[k]);
   ok(!wrong && v.every((x, i) => x > (i ? v[i - 1] : 1)), `換珠越高級越貴，字條寫的就是拿到的：${v.join('／')}`);
 }
+{ // 猜硬幣、猜骰子：兩邊都能押，押哪邊都是一半一半，開出來的寫在標題上
+  const bet = doc.bet, c = {}, off = [];
+  for (let i = 0; i < 2500; i++) {
+    api.save.gems = 9999; api.startStage(10, 'campaign');
+    const run = api.run; run.wave = 2; run.cash = 90000; run.dropsLeft = 6; run.mutator = null;
+    api.openParlorEvent(() => {});
+    const t = doc.title.textContent; if (!/^猜/.test(t)) continue;
+    const side = i % 2, up = /骰子/.test(t) ? ['單數', '雙數'] : ['正面', '反面'], k = t + up[side], was = run.cash + run.dropsLeft;
+    (side ? bet : doc.accept).onclick();
+    const r = doc.title.textContent, win = run.cash + run.dropsLeft > was;
+    if (r.startsWith(up[side]) !== win || /猜中/.test(r) !== win) off.push(`${k} ${r} ${win}`);
+    (c[k] ||= []).push(win ? 1 : 0);
+  }
+  const v = Object.entries(c).map(([k, a]) => [k, a.reduce((x, y) => x + y, 0) / a.length]);
+  ok(v.length === 4 && !off.length && v.every(([, p]) => p > 0.3 && p < 0.7), `正／反、單／雙都能押：${v.map(([k, p]) => `${k} ${Math.round(p * 100)}%`).join('、')}${off.slice(0, 2)}`);
+}
+{ // 店主秘藏珠：跟著手上這顆珠的研磨等級和魂
+  let n = 0, off = 0;
+  for (let i = 0; i < 600; i++) {
+    api.save.gems = 9999; api.save.unlockedMarbles = ['brass', 'iron']; api.save.marbleLv = { brass: 2 }; api.save.equippedMarble = 'brass'; api.startStage(10, 'campaign');
+    const run = api.run; run.wave = 2; run.cash = 90000; run.marble = { ...run.marble, souls: ['iron'] };
+    api.openParlorEvent(() => {}); if (doc.title.textContent !== '店主秘藏珠') continue;
+    const say = doc.get.innerHTML; doc.accept.onclick(); n += 1;
+    if (run.marble.id === 'brass' || run.marble.lv !== 2 || !run.marble.souls.includes('iron') || !/研磨 2 級/.test(say)) off += 1;
+  }
+  ok(n && !off, `秘藏珠跟著原本的等級和魂（${n} 次，不對 ${off} 次）`);
+}
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);
