@@ -25108,6 +25108,50 @@
     document.querySelectorAll('.modal:not(.hidden) .show-tray, .modal:not(.hidden) .draft-tray, .modal:not(.hidden) .radio-scroll, .modal:not(.hidden) .ms-body, .modal:not(.hidden) .vs-rv-body').forEach(el => fitBox(el, el.classList.contains('show-tray')));
     const hub = document.getElementById('hubContent');
     if (hub && !hubView.classList.contains('hidden')) fitBox(hub, false);
+    popRoom();
+  }
+  // ---- 彈窗背後是店裡：暖簾、窗、彈珠台、貓在紙卡上緣後面，下面是櫃檯（title.js 的 drawCounter，跟意見箱同一套）。
+  // 框線也改用同一支筆刷。自己有滿版畫面的不套：結算、有放射紋的突發事件、名畫、挑零件、意見箱 ----
+  const ROOM_SKIP = '#endModal, #eventModal:is([data-mood="dark"], [data-mood="risk"]), #feedbackModal, #vsDraft, .back-view, .branch-modal, .kumade-intro';
+  const room = { cv: null, key: '', tick: null, raf: 0, last: 0, t0: 0, ink: {} };
+  function roomInk(e) {
+    const w = e.offsetWidth, h = e.offsetHeight;
+    if (!w || !h) return;
+    const k = [w, h].join();
+    const url = room.ink[k] || (room.ink[k] = `url(${window.SHOWA_TITLE.desk.frame(w, h, '#29211f')})`);
+    if (e.style.getPropertyValue('--ink') !== url) e.style.setProperty('--ink', url);
+    e.classList.add('inked');
+  }
+  function roomStep(now) {
+    room.raf = 0;
+    if (!room.tick || !room.cv.isConnected || !room.cv.offsetWidth || stillMotion()) return; // 關掉彈窗就停
+    if (now - room.last >= 33) { room.last = now; room.tick(Math.max(0, now - room.t0) / 1000, 0); }
+    room.raf = requestAnimationFrame(roomStep);
+  }
+  function popRoom() {
+    const T0 = window.SHOWA_TITLE;
+    if (!T0 || !T0.counter || !T0.desk) return;
+    const m = [...document.querySelectorAll('.show-modal:not(.hidden)')].filter(x => x.offsetWidth).sort((a, b) => (+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0)).pop();
+    const tray = m && !m.matches(ROOM_SKIP) && m.querySelector('.show-tray');
+    if (!tray) { if (m) m.classList.remove('room'); return; }
+    m.classList.add('room');
+    tray.style.top = '';
+    const w = m.clientWidth, h = m.clientHeight, at = e => e.getBoundingClientRect(), o = at(m), box = at(tray);
+    // 矮的彈窗往下放：上面露出店裡，按鈕也比較好按
+    const free = h - box.height, down = free > 60 ? Math.round(free / 2 - Math.min(74, free * 0.24)) : 0;
+    if (down) tray.style.top = `${down}px`;
+    const sign = tray.querySelector(':scope > .draft-sign'), first = [...tray.children].find(e => e !== sign && e.offsetHeight > 0);
+    if (!first) return;
+    const f = at(first), shelf = Math.round(f.top - o.top) + 5, base = Math.min(h + 30, Math.round(at(tray).bottom - o.top) + 14);
+    const catX = Math.round(f.right - o.left) - 40, s = sign && at(sign), cat = shelf > 120 && catX > w - 110 && (!s || s.right - o.left < catX - 30) ? catX : null;
+    const wall = m.matches('.rg') ? getComputedStyle(m).getPropertyValue('--rg-m').trim() : '';
+    const key = [w, h, shelf, base, cat, wall, document.documentElement.dataset.skin].join();
+    if (!room.cv) { room.cv = document.createElement('canvas'); room.cv.className = 'room-scene'; room.cv.setAttribute('aria-hidden', 'true'); }
+    if (key !== room.key) { room.key = key; room.tick = T0.counter(room.cv, w, h, base, cat, false, shelf, wall); }
+    if (room.cv.parentNode !== m) m.prepend(room.cv);
+    tray.querySelectorAll('.draft-sign, .show-paper, .season-slip, .show-btn:not(.wide)').forEach(roomInk);
+    if (!room.t0) room.t0 = performance.now();
+    if (!room.raf && !stillMotion()) room.raf = requestAnimationFrame(roomStep);
   }
   if (!globalThis.__SHOWA_HEADLESS && window.MutationObserver) {
     let fitLate = 0;

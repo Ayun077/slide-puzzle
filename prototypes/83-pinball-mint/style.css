@@ -6383,3 +6383,12 @@ html[data-skin]:not(#_) :is(.bw-item, .draft-recipe) { border-radius: 8px; }
 html[data-skin]:not(#_) .bw-item { overflow: hidden; }
 html[data-skin]:not(#_) .bv-pic canvas { border-radius: 8px; }
 html[data-skin]:not(#_) :is(.event-deal em, .draft-sect, .end-bar) { border-radius: 5px; }
+
+/* ===== 彈窗背後是店裡（2026-12-30）：場景和框線由 game.js 的 popRoom 照大小畫好 ===== */
+.room-scene { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: 12px; pointer-events: none; }
+.show-modal.room > .show-tray { position: relative; z-index: 1; }
+html[data-skin]:not(#_):not(#_) .room .inked { border-color: transparent; outline: 0; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .room :is(.draft-sign, .show-paper, .season-slip).inked { background: var(--ink) center / 100% 100% no-repeat border-box, linear-gradient(#eae3d0, #eae3d0) padding-box; }
+html[data-skin]:not(#_):not(#_) .room .show-btn.inked { position: relative; background-clip: padding-box !important; }
+html[data-skin]:not(#_):not(#_) .room .show-btn.inked::after { content: ""; position: absolute; inset: -3px; background: var(--ink) center / 100% 100% no-repeat; pointer-events: none; }
+html[data-skin="day"] .bk-say { color: #29211f; }
