@@ -14828,7 +14828,7 @@
     ctx.fillText(pp.text, x, pp.y + 1);
     ctx.restore();
   }
-  // 單機的飄字：同時最多 POP_MAX 個。只管畫面，錢在別處算
+  // 飄字（單機、對戰同一套）：同時最多 POP_MAX 個。只管畫面，錢在別處算
   const POP_MAX = 6;
   function popTrim() { // 滿了先拿掉最舊的小加分，再拿一般提示，倍率最後
     const free = q => !q.hold && q.life <= 40;
@@ -14840,18 +14840,28 @@
       run.popups.splice(i, 1);
     }
   }
-  function addSoloPopup(x, y, text, color) {
+  // 對戰的字：照字寬收進盤面、不進上面的橫幅，跟別的字會碰到就往下（上半部）或往上（下半部）挪一行
+  function vsPopPlace(pp) {
+    pp.half = [...pp.text].reduce((n, ch) => n + (ch.charCodeAt(0) > 0x2e80 ? 20 : 12), 8) / 2;
+    pp.x = Math.max(pp.half - 4, Math.min(VS_MIRROR + 4 - pp.half, pp.x));
+    pp.y = Math.max(122, pp.y);
+    const step = pp.y < H / 2 ? 26 : -26;
+    for (let k = 0; k < 6 && run.popups.some(q => !q.hold && Math.abs(q.x - pp.x) < (q.half || 60) + pp.half && Math.abs(q.y - pp.y) < 25); k++) pp.y += step;
+    pp.y0 = pp.y;
+  }
+  function addSoloPopup(x, y, text, color, by = '') { // by：對戰是哪一方的，紅藍各加各的
     const t = String(text);
     if (/^\+\d+$/.test(t) || /^\d+\D+!!$/.test(t) || /^(連動!|RELAY!)/.test(t)) return; // 普通加值零件會亮、連擊數上面有牌子、連動繩子會亮
     // 同一種加分：還在畫面上就往上加，不另外冒一個
     const gain = t.match(/^(.*\+\$?)(\d+)(?: \+\d+| ★)?$/);
     const pp = { x, y: y - 24, vx: 0, text: t, color, life: 40 };
     if (gain) {
-      pp.key = gain[1] + color; pp.sum = +gain[2]; pp.y0 = pp.y;
+      pp.key = gain[1] + color + by; pp.sum = +gain[2]; pp.y0 = pp.y;
       const old = run.popups.find(q => q.key === pp.key && !q.landed);
       if (old) { old.sum += pp.sum; old.text = gain[1] + old.sum; old.life = 40; old.y = old.y0; return; }
     } else run.popups = run.popups.filter(q => q.hold || q.text !== t);
     popTrim();
+    if (run.vs) { vsPopPlace(pp); run.popups.push(pp); return; }
     // 跟別的字太近就往上挪一行；落袋口附近的會自己疊在大數字上面，不挪
     for (let k = 0; k < 6 && pp.y > 110 && pp.y < H - 240 && run.popups.some(q => !q.hold && Math.abs(q.x - x) < 96 && Math.abs(q.y - pp.y) < 19); k++) pp.y -= 20;
     pp.y0 = pp.y;
@@ -14900,13 +14910,12 @@
       c.restore();
     });
   }
-  function addPopup(x, y, text, color) {
+  function addPopup(x, y, text, color, by) {
     if (!run.vs) { addSoloPopup(x, y, text, color); return; }
-    run.popups.push({
-      x, y: y - 24,
-      vx: (Math.random() - 0.5) * 18,
-      text, color, life: 36
-    });
+    const o = by == null ? (run.vs.ctx === 1 ? 1 : 0) : by;
+    // 線上：送沒合併過的原文，對手那邊自己併；送併好的會被重複加
+    if (net && net.role === 'host') { const q = net.pops || (net.pops = []); q.push([Math.round(x), Math.round(y), String(text), color, o]); if (q.length > 40) q.shift(); }
+    addSoloPopup(x, y, text, color, o);
   }
 
   // cap：一筆最多進多少。照帳單比例給的獎金傳 BILL_CASH，不然後段關卡會被截掉、跟字條寫的不一樣
@@ -17174,7 +17183,7 @@
     if (!grade) return spare;
     const wv = vsCharmVal(o, 'wide');
     const mult = grade === 'perfect' && wv ? wv.p : VS_SWEET_MULT[grade];
-    const label = grade === 'perfect' ? L('正中！', 'ど真ん中！', 'PERFECT!') : L('好球', 'ナイス', 'GOOD');
+    const label = grade === 'perfect' ? L('正中！', 'ど真ん中！', 'PERFECT! ') : L('好球 ', 'ナイス ', 'GOOD ');
     addPopup(o === 0 ? VS_MIRROR - 490 : 490, 160, `${label}${T(PARTS[z.type], 'name')} x${mult}`, VS_SIDES[o].col);
     return mult * spare;
   }
@@ -17634,7 +17643,6 @@
       run.vs.steals[o] += 1;
       run.rings.push({ x: p.x, y: p.y, r: p.r, maxR: p.r + 46, color: VS_SIDES[o].col, life: 1 });
       run.shake = Math.max(run.shake || 0, 4);
-      addPopup(p.x, p.y - 38, L('奪台！', '奪取！', 'STOLEN!'), VS_SIDES[o].col);
       sfxChinJara();
     }
   }
@@ -17847,10 +17855,13 @@
   function vsShowState() {
     return run.vsShow || (run.vsShow = { lead: -1, share: 0.5, cash: [0, 0], steals: [0, 0], phase: '', last: false, banner: null, flash: null, hurt: [0, 0] });
   }
+  const VS_BANNER_MIN = 0.7; // 一條橫幅至少看得到這麼久（秒）
   function vsBanner(text, sub, o, pri, dur = 1.1) {
     const sh = vsShowState();
     if (sh.banner && sh.banner.pri > pri) return; // 重要的字還在場上，小事不蓋過去
-    sh.banner = { text, sub, o, pri, t: 0, dur };
+    const bn = { text, sub, o, pri, t: 0, dur };
+    if (sh.banner && sh.banner.t < VS_BANNER_MIN) { if (!sh.next || sh.next.pri <= pri) sh.next = bn; return; } // 前一條才剛出來：排隊，不要一閃就被換掉
+    sh.banner = bn; sh.next = null;
   }
   // 領先要拉開一點才算數，避免兩邊差幾塊錢時一直喊逆轉
   function vsLeadGap(a, b) { return Math.max(40, Math.round(Math.max(a, b) * 0.04)); }
@@ -17901,7 +17912,7 @@
     const want = top > 0 ? 0.5 + ((a - b) / Math.max(200, top)) * 0.42 : 0.5;
     sh.flipCd = Math.max(0, (sh.flipCd || 0) - dt);
     sh.share += (want - sh.share) * Math.min(1, dt * 7);
-    if (sh.banner) { sh.banner.t += dt; if (sh.banner.t >= sh.banner.dur) sh.banner = null; }
+    if (sh.banner) { sh.banner.t += dt; if (sh.next && sh.banner.t >= VS_BANNER_MIN) { sh.banner = sh.next; sh.next = null; } else if (sh.banner.t >= sh.banner.dur) sh.banner = null; }
     if (sh.flash) { sh.flash.t -= dt; if (sh.flash.t <= 0) sh.flash = null; }
     if (vsTugEl) {
       const pct = `${(sh.share * 100).toFixed(1)}%`;
@@ -17968,7 +17979,7 @@
     const outT = Math.min(1, (bn.dur - bn.t) / 0.25);
     c.save();
     c.globalAlpha = Math.max(0, Math.min(inT, outT)) * 0.94;
-    c.translate(VS_MIRROR / 2, 112); // 放在拱頂：底下就是釘子，壓下去會擋住球路
+    c.translate(VS_MIRROR / 2, 55); // 貼著盤面最上緣：再低就壓到最上排釘子和加分小字
     c.scale(0.78, 0.78);
     c.fillStyle = bn.o >= 0 ? VS_SIDES[bn.o].col : '#2b1910';
     c.beginPath(); // 斜切的長條告示
@@ -19754,8 +19765,8 @@
     net.snapAt = now;
     const vs = run.vs;
     run.balls.forEach(b => { if (!b.nid) b.nid = ++netNid; });
-    const pops = [];
-    run.popups.forEach(pp => { if (!pp.sent) { pp.sent = true; pops.push([Math.round(pp.x), Math.round(pp.y + 24), pp.text, pp.color]); } });
+    const pops = net.pops || [];
+    net.pops = [];
     netSend({
       t: 'snap',
       seq: ++net.seq,
@@ -19852,7 +19863,7 @@
         trail: prev ? prev.trail : []
       };
     });
-    m.pop.forEach(pp => addPopup(pp[0], pp[1], pp[2], pp[3]));
+    m.pop.forEach(pp => addPopup(pp[0], pp[1], pp[2], pp[3], pp[4] === 1 ? 1 : 0));
     const myTurnToPlace = vs.phase === 'place' && vs.placer === net.side;
     if (myTurnToPlace && (prevPlacer !== vs.placer || prevPhase !== vs.phase || net.invKey !== invKey)) {
       run.inventory = vs.inv[net.side];
@@ -19897,7 +19908,7 @@
     run.particles = run.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
     run.coins = run.coins.filter(cn => { cn.vy += 760 * dt; cn.x += cn.vx * dt; cn.y += cn.vy * dt; cn.rot += cn.rotV * dt; cn.life -= dt; return cn.life > 0; });
     run.pillars = run.pillars.filter(pl => { pl.life -= dt * 1.9; return pl.life > 0; });
-    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
+    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 0.4; pp.life -= 1; return pp.life > 0; });
     stepLandings(dt);
   }
 
@@ -20722,6 +20733,7 @@
     });
   }
   function drawFeverSign(c, n) {
+    if (run && run.vsShow && run.vsShow.banner) return; // 對戰橫幅在同一個位置，橫幅先
     boardPlate(c, CHUTE_X / 2 - 68, 27, 136, 25, '#f6c453', PRINT.K, 3);
     c.fillStyle = PRINT.K;
     c.font = '900 12px "Noto Serif TC", serif';
@@ -24091,7 +24103,7 @@
     run.particles = run.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
     run.coins = run.coins.filter(cn => { cn.vy += 760 * dt; cn.x += cn.vx * dt; cn.y += cn.vy * dt; cn.rot += cn.rotV * dt; cn.life -= dt; return cn.life > 0; });
     run.pillars = run.pillars.filter(pl => { pl.life -= dt * 1.9; return pl.life > 0; });
-    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; if (!pp.hold) pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
+    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; if (!pp.hold) pp.y -= run.vs ? 0.4 : 1.05; pp.life -= 1; return pp.life > 0; });
     if (run.relicFx && run.relicFx.length) run.relicFx = run.relicFx.filter(f => { f.t += dt; return f.t < RELIC_FX; });
     stepLandings(dt);
     if (run.shake > 0) run.shake = Math.max(0, run.shake - 0.5);
@@ -25205,9 +25217,9 @@
       if (popupUnderSum(pp)) return; // 會壓到落袋大數字的，改由 drawLandingText 往上疊
       ctx.save();
       ctx.globalAlpha = Math.min(1, pp.life / 18);
-      ctx.font = '900 15px "Noto Serif TC", serif';
+      ctx.font = `900 ${run.vs ? 20 : 15}px "Noto Serif TC", serif`; // 對戰盤面比較寬、縮得比較小，字要大一號（手機上約 12px）
       ctx.textAlign = 'center';
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = run.vs ? 4.5 : 3.5;
       ctx.strokeStyle = '#fbf5e6';
       ctx.strokeText(pp.text, pp.x, pp.y);
       ctx.fillStyle = pp.color;
@@ -25226,7 +25238,7 @@
 
     // Live On-Board Combo Stamp
     const maxCombo = run.balls.reduce((mx, b) => Math.max(mx, b.combos || 0), 0);
-    if (maxCombo >= 3) {
+    if (maxCombo >= 3 && !(run.vsShow && run.vsShow.banner)) { // 對戰的橫幅跟這塊牌子同一個位置，橫幅先
       const near7 = m.id === 'lucky7' && maxCombo % 7 === 6;
       const hot = maxCombo >= 7 || near7;
       ctx.save();
