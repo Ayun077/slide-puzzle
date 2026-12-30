@@ -91,7 +91,7 @@ for (const id of PATRON_IDS) {
   const holes = run.pegs.filter(p => p.type === 'empty'), hot = holes[holes.length - 1];
   run.holeBy = { [holes[0].id]: 2, [hot.id]: 9, 9999: 50 };
   ok([...Array(20)].every(() => api.patronDeal('broker').peg === hot.id), '裝在珠子最常走的空孔');
-  run.holeBy = undefined; ok(holes.some(p => p.id === api.patronDeal('broker').peg), '沒有紀錄（舊的續局）：照樣挑得到空孔');
+  run.holeBy = undefined; const any = api.patronDeal('broker').peg; ok(holes.some(p => p.id === any), '沒有紀錄（舊的續局）：照樣挑得到空孔');
   run.holeBy = {}; run.balls.length = 0; api.launchFromPlunger(0.6);
   Object.assign(run.balls[0], { x: hot.x, y: hot.y - 8, vx: 0, vy: 60, inPlay: true }); for (let i = 0; i < 30; i++) api.stepPhysics(1 / 120);
   ok(run.holeBy[hot.id] === 1, '珠子經過空孔會記一次，不重複算'); }
