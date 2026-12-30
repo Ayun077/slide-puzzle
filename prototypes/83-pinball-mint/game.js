@@ -15,7 +15,7 @@
   const hubGemsEl = document.getElementById('hubGems');
   const hubEquippedMarble = document.getElementById('hubEquippedMarble');
     const hubPlayerName = document.getElementById('hubPlayerName');
-  const editNameBtn = document.getElementById('editNameBtn');
+  const editNameBtn = document.getElementById('signMe');
   const hubKeepsakeBtn = document.getElementById('hubKeepsakeBtn');
   const openGuideBtn = document.getElementById('openGuideBtn');
   const bTabs = document.querySelectorAll('.b-tab');
@@ -2486,15 +2486,14 @@
     const rec = resolveContextRecord();
     if (rec) {
       const vc = signVinylCv.getContext('2d');
-      vc.clearRect(0, 0, signVinylCv.width, signVinylCv.height);
+      vc.setTransform(2, 0, 0, 2, 0, 0); vc.clearRect(0, 0, 56, 56);
       drawVinylRecord(vc, rec, 28, 28, 26);
       const label = mode ? `${mode} · ${L(rec.name, rec.ja, rec.en)}` : L(rec.name, rec.ja, rec.en);
       signVinylBtn.title = `${label} — ${L('點擊更換昭和黑膠曲目', 'クリックで昭和レコードを変更', 'Click to change Showa Vinyl')}`;
     }
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
-    const tag = document.getElementById('signVinylTag');
     if (musicMenuBtn) musicMenuBtn.innerHTML = slipHtml('record', L('換音樂', '曲を選ぶ', 'Songs'), escHtml(mode || L(rec.name, rec.ja, rec.en)));
-    if (tag) tag.textContent = L('換曲', '選曲', 'Music');
+    signVinylBtn.setAttribute('aria-label', L('換曲', '選曲', 'Music'));
     // 還沒開過點唱機、也沒買過唱片的人，唱盤上點一顆紅點
     signVinylBtn.classList.toggle('has-new', !(save.shopSeen && save.shopSeen.juke) && (save.unlockedRecords || []).length < 2);
   }
@@ -7830,13 +7829,8 @@
     const sb = document.querySelector('.strip-back');
     if (sb) sb.textContent = L('‹ 返回大廳', '‹ ロビーへ戻る', '‹ Lobby');
     stripMark.textContent = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR');
-    document.querySelector('.sign-title-col h1').textContent = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR');
-    document.querySelector('.sign-sub').textContent = ((save && save.settings && save.settings.lang) === 'en') ? '昭和遊技場' : 'SHOWA PARLOR';
-    document.querySelector('.ingot-nums small').textContent = L('金錠', '金塊', 'INGOTS');
-    const ingotBox = document.querySelector('.ingot-box');
+    const ingotBox = document.querySelector('.sg-gold');
     if (ingotBox) ingotBox.title = L('持有金錠', '所持金塊', 'Ingots');
-    const kobanLbl = document.querySelector('#kobanBox small');
-    if (kobanLbl) kobanLbl.textContent = L('御用金', '御用金', 'KOBAN');
     const kobanBx = document.getElementById('kobanBox');
     if (kobanBx) kobanBx.title = L('持有御用金，點一下換金錠', '所持御用金。タップで金塊に両替', 'Koban. Tap to trade for ingots');
     if (editNameBtn) editNameBtn.title = L('我的名札', '自分の名札', 'My plate');
@@ -7845,8 +7839,7 @@
     setIcon(openGuideBtn, 'help', L('玩法說明', '遊び方', 'How to play'));
     setIcon(settingsBtn, 'gear', L('設定', '設定', 'Settings'));
     const hgb = document.getElementById('hubGuideBtn'), hsb = document.getElementById('hubSettingsBtn');
-    setIcon(hgb, 'help', L('玩法說明', '遊び方', 'How to play'));
-    setIcon(hsb, 'gear', L('設定', '設定', 'Settings'));
+    [[hgb, L('玩法說明', '遊び方', 'How to play')], [hsb, L('設定', '設定', 'Settings')]].forEach(([b, t]) => { if (b) { b.title = t; b.setAttribute('aria-label', t); } }); // 圖示由 paintSign 畫
     updateSignboardVinyl();
     const tabNames = {
       stages: L('關卡', 'ステージ', 'Stages'),
@@ -8043,7 +8036,7 @@
     updateHubKoban();
     { const pl = document.getElementById('ingotPlus'); if (pl) pl.classList.toggle('hidden', !(adTvOn() && adTvLeft() > 0)); }
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
-    paintHubPlate();
+    paintSign();
     hubEquippedMarble.textContent = T(mObj, 'name');
     { const lm = hubEquippedMarble.parentElement; if (lm && mObj.baseCol) lm.style.setProperty('--mcol', mObj.baseCol); }
 
@@ -11880,7 +11873,7 @@
   }
 
   // 右上角金錠計數器：今天還有廣告可看就開電視，看完了就開商店
-  const hubIngotBox = hubGemsEl.closest('.ingot-box');
+  const hubIngotBox = hubGemsEl.closest('.sg-gold');
 
   /** 記下這局要飛的金錠：要在結算框還開著時量位置 */
   function queueIngotFly() {
@@ -18663,28 +18656,54 @@
     drawMarbleShowa(c, m, 44, 44, 26, false);
     if (p.cos.crest !== 'none') drawVsCrest(c, p.cos.crest, 63, 63, 14);
   }
-  // 主頁招牌上的長條名札：珠子、頭銜、名字。放不下整塊頭銜就只留家紋，名字優先
-  function paintHubPlate() {
-    vsCosEnsure();
-    const inner = editNameBtn && editNameBtn.parentElement && editNameBtn.parentElement.parentElement;
-    if (!inner) return; // 驗證伺服器與測試沒有真的畫面
-    const p = plateMine(), it = vsCosItem('title', p.cos.title), title = vsTitleHtmlOf(it);
-    p.name = hubPlayerName.textContent;
-    const room = Math.min(300, (inner.clientWidth || 340) - 68) - 82, em = nameEm(p.name), big = /nt-rank/.test(title);
-    const tw = title ? nameEm(L(it.zh, it.ja, it.en)) * 13 + (big ? 32 : 14) : 0;
-    const full = !!title && (room - tw) / em >= 15, left = room - (full ? tw : title && big ? 34 : 0);
-    const key = JSON.stringify([p, room, save.settings.lang]);
-    if (editNameBtn.dataset.key === key) return;
-    editNameBtn.dataset.key = key;
-    editNameBtn.className = `sign-name-btn mei-mini m-${p.cos.plate}${full ? '' : ' tight'}`;
-    editNameBtn.style.cssText = meiVars(p, true);
-    editNameBtn.innerHTML = `<span class="mei-ball"><canvas width="156" height="156"></canvas></span>${full || big ? title : ''}`;
-    hubPlayerName.style.fontSize = `${Math.max(11, Math.min(22, left / em)).toFixed(1)}px`;
-    editNameBtn.appendChild(hubPlayerName);
-    editNameBtn.setAttribute('aria-label', `${L('我的名札', '自分の名札', 'My plate')}：${p.name}`);
-    editNameBtn.insertAdjacentHTML('beforeend', '<i class="mei-more">›</i>');
-    platePaint(editNameBtn, p);
+  // 主頁招牌：一字一塊木牌掛在橫桿上，下面是人像、名字、錢、唱盤。線跟店門口同一支筆刷，寬度或內容變了才重畫
+  let signKey = '';
+  function paintSign() {
+    vsCosEnsure(); // 進主頁就把對戰外觀的存檔補齊，過關換頭銜要用
+    const cv = document.getElementById('signCv'), head = cv && cv.parentElement, pen = window.SHOWA_TITLE && window.SHOWA_TITLE.pen;
+    if (!pen || globalThis.__SHOWA_HEADLESS || !head.clientWidth) return; // 驗證伺服器與測試沒有真的畫面
+    const w = head.clientWidth, h = head.clientHeight, day = document.documentElement.dataset.skin === 'day', name = hubPlayerName.textContent, doll = dollMine();
+    const shop = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR'), en = /[A-Z]/.test(shop), key = [w, h, day, name, doll, shop, !!window.drawStoryCut].join('|');
+    if (key === signKey) return;
+    signKey = key;
+    const K = PRINT.K, P = PRINT.PP, line = day ? K : P, words = en ? shop.split(' ') : [...shop], m = words.length, cw = (w - 104) / m;
+    const tilt = [-2, 1.5, -1, 2, -1.5], cols = en ? [PRINT.U, '#a5332a'] : [PRINT.U, '#a5332a', K, '#a5332a', PRINT.U];
+    const edge = (k, q, t, col) => q.forEach((a, i) => k.brush([a, q[(i + 1) % q.length]], t, col, [1, 1])); // 一邊一筆，角才不會彎成圈
+    cv.width = w * 2; cv.height = h * 2;
+    const c = cv.getContext('2d'); c.scale(2, 2);
+    pen(c, 0.5, k => {
+      k.grp(7);
+      k.brush([[2, 7], [w / 2, 6], [w - 2, 7]], 5, day ? K : PRINT.MUD, [1, 1]);
+      for (let i = 0; i < m; i++) {
+        const x = 8 + i * cw, t = tilt[i], q = [[x + 2, 18 + t], [x + cw - 3, 18 - t], [x + cw - 2, 69 - t], [x + 3, 69 + t]];
+        for (const s of [-9, 9]) k.brush([[x + cw / 2 + s, 6], [x + cw / 2 + s, 20]], 2, line, [1, 1]);
+        k.poly(q, cols[i]);
+        if (!day) edge(k, q, 2, P);
+      }
+      k.box(12, 80, 46, 52, PRINT.Y);
+    });
+    pen(c, 0.5, k => { k.grp(7); edge(k, [[12, 80], [58, 81], [57, 132], [12, 132]], 3, K); });
+    const face = document.getElementById('signFace'); // 圖晚到時 portraits.js 會自己補畫，所以要用頁面上的畫布
+    if (window.drawStoryCut && face.dataset.id !== doll) { face.dataset.id = doll; window.drawStoryCut(face, doll); }
+    const h1 = head.querySelector('.sg-shop');
+    h1.setAttribute('aria-label', shop);
+    h1.innerHTML = words.map((t, i) => `<span aria-hidden="true" style="left:${(8 + i * cw).toFixed(1)}px;width:${cw.toFixed(1)}px;transform:rotate(${-tilt[i]}deg);font-size:${Math.floor(en ? Math.min(23, cw / 5.1) : Math.min(35, cw * 0.72))}px">${t}</span>`).join('');
+    hubPlayerName.style.fontSize = `${Math.max(12, Math.min(22, (w - 134) / nameEm(name))).toFixed(1)}px`;
+    editNameBtn.setAttribute('aria-label', `${L('我的名札', '自分の名札', 'My plate')}：${name}`);
+    signIcon(document.getElementById('hubGuideBtn'), true, line, day ? P : K);
+    signIcon(document.getElementById('hubSettingsBtn'), false, line, day ? P : K);
   }
+  function signIcon(b, ask, col, ink) {
+    const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = cv.height = 72; c.scale(2, 2);
+    window.SHOWA_TITLE.pen(c, 0.3, k => {
+      k.grp(3); k.disc(18, 18, 15, col);
+      if (ask) { k.brush([[13, 14], [14, 10], [19, 9], [23, 12], [22, 16], [18, 19], [18, 22]], 3.2, ink, [0.8, 0.8]); k.disc(18, 27, 2, ink); return; }
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = Math.cos(a), y = Math.sin(a); k.brush([[18 + x * 5, 18 + y * 5], [18 + x * 11, 18 + y * 11]], 4, ink, [1, 1]); }
+      k.disc(18, 18, 7, ink); k.disc(18, 18, 3, col);
+    });
+    b.replaceChildren(cv);
+  }
+  if (window.ResizeObserver && !globalThis.__SHOWA_HEADLESS && document.getElementById('signCv')) new ResizeObserver(() => paintSign()).observe(document.getElementById('signCv').parentElement);
   let plateEl = null;
   function closePlate() { if (plateEl) { plateEl.classList.add('hidden'); plateEl.token = null; } }
   // 掛出一塊名札。load：伺服器那份慢慢來，先用手上有的資料畫
@@ -25603,7 +25622,7 @@
       cv.width = 160; cv.height = 192; b.appendChild(cv);
       b.addEventListener('click', () => {
         if (save.doll === id) return;
-        save.doll = id; persist(); sfxWoodThud(); renderNameDolls();
+        save.doll = id; persist(); sfxWoodThud(); renderNameDolls(); paintSign();
       });
       box.appendChild(b);
       if (window.drawStoryPortrait) window.drawStoryPortrait(cv, id);

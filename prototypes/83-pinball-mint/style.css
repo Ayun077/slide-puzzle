@@ -6464,3 +6464,26 @@ html[data-skin]:not(#_):not(#_) .show-modal.beside:not(.hidden) { overflow: visi
 html[data-skin]:not(#_) .beside .guide-nav span { padding: 3px 8px; text-align: center; color: #29211f; background: #eae3d0; border-radius: 5px; } /* 後面是機台，字要墊紙 */
 html[data-skin]:not(#_):not(#_) #cabinetShell:has(> .show-modal.beside:not(.hidden)) { border-color: transparent !important; }
 html:is([data-lang="ja"], [data-lang="en"]) .mode-sheet .stack .show-btn { height: auto; padding: 5px 4px; font-size: 13.5px; line-height: 1.2; }
+
+/* 主頁招牌：五塊木牌（2026-12-30 開發者從 design/sign-look.html 選 F）。牌子、人像、按鈕由 game.js 的 paintSign 畫，這裡只排位置 */
+.sg { position: relative; flex: none; height: 136px; margin: 0 0 6px; font-family: var(--font-display); font-weight: 900; color: #29211f; }
+html[data-skin="night"] .sg { color: #eae3d0; }
+.sg > * { position: absolute; margin: 0; } .sg button { padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.sg button:active { transform: translateY(2px); }
+.sg-cv { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sg-shop { inset: 0; font-size: 0; color: #eae3d0; pointer-events: none; }
+.sg-shop span { position: absolute; top: 18px; line-height: 51px; text-align: center; white-space: nowrap; }
+.sg .sg-me { left: 8px; right: 52px; top: 76px; height: 60px; text-align: left; }
+.sg-face { position: absolute; left: 6px; top: 6px; width: 42px; height: 48px; overflow: hidden; } .sg-face canvas { position: absolute; left: -13px; top: -3px; width: 66px; height: 66px; }
+.sg-me strong { position: absolute; left: 60px; top: 5px; line-height: 26px; white-space: nowrap; }
+.sg-purse { left: 68px; right: 0; top: 104px; display: flex; gap: 12px; pointer-events: none; }
+.sg-gold { position: relative; display: flex; align-items: center; gap: 6px; height: 30px; font-size: 17px; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; } .sg-gold.hidden { display: none; }
+.sg-gold::after { content: ""; position: absolute; inset: 0 -6px -7px; }
+.sg-gold #ingotIcon { width: 25px; height: 17px; } .sg-gold #kobanIcon { width: 14px; height: 19px; }
+.sg-gold.ingot-hit { animation: ingotHit 0.32s ease-out; }
+.sg-key { top: 21px; width: 44px; height: 44px; } .sg-key canvas { display: block; width: 36px; height: 36px; margin: 4px; }
+#hubGuideBtn { right: 42px; } #hubSettingsBtn { right: 2px; }
+.sg-rec { right: 1px; top: 66px; width: 46px; height: 46px; } .sg-rec canvas { display: block; width: 38px; height: 38px; margin: 4px; }
+.sg-rec.spinning canvas { animation: vinylSpin 4.2s linear infinite; } @media (prefers-reduced-motion: reduce) { .sg-rec canvas { animation: none !important; } }
+.sg-rec.has-new::after { content: ""; position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; background: #a5332a; border: 2px solid #eae3d0; border-radius: 50%; }
+@media (max-width: 345px) { .sg-purse { gap: 6px; } .sg-gold { gap: 4px; font-size: 14px; } }
