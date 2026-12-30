@@ -394,11 +394,11 @@
   };
   // 店裡的櫃檯（意見箱的背景）：上面暖簾和窗，後面一排彈珠台，下面檯面。base＝檯面高度，catX＝貓坐的位置
   // 不會動的先畫好存著；回傳 tick(秒, 紙投出去幾秒)，每格只重畫彈珠台和貓那一條
-  function drawCounter(cv, w, h, base, catX) {
+  function drawCounter(cv, w, h, base, catX, still) { // still：不會動的背景（電腦版兩側），直接畫在一般記憶體，不留底圖
     const back = c, r0 = rough, s0 = stare, night = skin !== 'day', P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', D = '#a5332a';
-    const bg = document.createElement('canvas');
+    const bg = still ? cv : document.createElement('canvas');
     cv.width = bg.width = Math.round(w * 2); cv.height = bg.height = Math.round(h * 2);
-    c = bg.getContext('2d'); c.scale(2, 2); rough = 1; stare = 0;
+    c = bg.getContext('2d', still ? { willReadFrequently: true } : undefined); c.scale(2, 2); rough = 1; stare = 0;
     const mid = w / 2, wall = night ? K : '#cfc19c', sky = night ? U : P, winB = Math.max(150, base - 112), side = Math.max(16, mid - 300);
     c.fillStyle = wall; c.fillRect(0, 0, w, h);
     // 窗：外面的天、月亮（白天是太陽）、遠處屋頂
@@ -431,6 +431,7 @@
       if (v) { const f = Math.max(0, Math.min(1, (sent - 0.2) / 0.42)) ** 2; look.at = [0.5 + f * 0.5, f].map((to, i) => look.at[i] + (to - look.at[i]) * v); look.shut = sent > 1.3 && sent < 1.43; }
       const hop = sent > 0.62 && sent < 0.88 ? Math.sin((sent - 0.62) / 0.26 * Math.PI) * 6 : 0;
       put(catX, base + 3 - hop, v * 0.06, 0.92, () => cat({ slot: 'cat2', look, fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
+    if (still) { const m0 = slotMem; slotMem = { willReadFrequently: true }; puss(0); slotMem = m0; c = back; rough = r0; stare = s0; return null; }
     c = cv.getContext('2d', GPU); // 每格重畫；底圖 bg 只畫一次，放一般記憶體
     const lay = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.scale(2, 2); puss(0); };
     lay();
