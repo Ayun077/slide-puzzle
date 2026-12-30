@@ -37,7 +37,7 @@ func _card(g: Node, name: String, record: bool) -> void:
 	if g._overlay == null:
 		return
 	var texts: Array = g._overlay.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text != "").map(func(l: Label) -> String: return l.text)
-	_ok("  破紀錄兩句（新紀錄、分數），沒破三句（原因、分數、本週最佳）", texts.size() == (2 if record else 3) and (tr("愛心用完了") in texts) != record, texts)
+	_ok("  破紀錄兩句（新紀錄、分數；再破一次多一句高了幾分），沒破三句（原因、分數、本週最佳）", texts.size() == ((2 if name == "new" else 3) if record else 3) and (tr("愛心用完了") in texts) != record, texts)
 	_ok("  分數是這一局的分數", load("res://scripts/core/scoring.gd").comma(g.eboard.score) in texts)
 	_ok("  有沒有破紀錄寫對", (tr("本週新紀錄！") in texts) == record)
 	_ok("  沒進狂熱就不寫狂熱", g.eboard.fever > 0 or g._pull_btn.text != tr("狂熱時間：不會掉新排"), g.eboard.fever)
@@ -77,6 +77,14 @@ func _all() -> void:
 	g._endless_over()
 	await _wait(2.6)
 	await _card(g, "near", false)
+	# 再破一次：舊紀錄的繩子留在下面，箭頭寫高了幾分；差 1 分、差很多都要放得下
+	for c: Array in [["again", first * 2], ["one", first * 2 + 1]]:
+		g._overlay.queue_free()
+		g._overlay = null
+		g.eboard.score = c[1]
+		g._endless_over()
+		await _wait(2.6)
+		await _card(g, c[0], true)
 	# 分數很大也放得下
 	g._overlay.queue_free()
 	g._overlay = null

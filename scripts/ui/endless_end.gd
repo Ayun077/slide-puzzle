@@ -33,7 +33,14 @@ func make(g: Control, info: Dictionary, big: Array, small: Array) -> Control:
 	var room := maxi(4, (_base_y - y - 26 - 36) / TB)
 	var n := mini(_floors(int(info["score"])), room)
 	if info["record"]:
-		n = maxi(n, room * 6 / 10)  # 破紀錄的塔一定要高，分數小也一樣
+		n = maxi(n, room * 8 / 10)  # 破紀錄的塔一定要高，分數小也一樣
+		var old := int(info["old"])
+		if old > 0:  # 舊紀錄的旗子繩留在下面，箭頭寫高了幾分
+			var on := clampi(roundi(n * float(old) / float(info["score"])), 2, n - 1)
+			_mark(root, on, "")
+			_gain(root, on, n, "+" + Scoring.comma(int(info["score"]) - old))
+		else:  # 這週第一次玩：繩子就拉在塔頂，下次要追的就是它
+			_mark(root, n, "")
 	else:
 		# 旗子繩固定拉在高處，塔照「這局是本週最佳的幾成」疊
 		var bn := maxi(2, room)
@@ -106,7 +113,34 @@ func _mark(root: Control, rows: int, text: String) -> void:
 		if x >= 9 and k < 9 and x - k + 9 <= W - 6:
 			_r(img, x, y + 1, 1, 9 - absi(k - 4) * 2, cols[(x - 9) / 13 % 4])
 	_layer(root, img, Vector2(0, top) * U).set_meta("flag", rows)
+	if text == "":
+		return
 	var l := _say(root, text, 26, Rect2(0, (top + 22) * U, 300, 44), INK, false)
 	l.add_theme_stylebox_override("normal", PixelUi.box(PixelUi.CREAM, "plain", 0))
 	l.size.x = minf(320.0, l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 28.0)
 	l.position.x = (W - 10) * U - l.size.x
+
+
+## 從舊紀錄的繩子往上量到塔頂的箭頭，塔疊好才出現
+func _gain(root: Control, from: int, to: int, text: String) -> void:
+	var h := (to - from) * TB
+	var img := Image.create(13, h, false, Image.FORMAT_RGBA8)
+	for k in 7:  # 箭頭：外圈深色、裡面紅色
+		_r(img, 6 - k, k, k * 2 + 1, 1, INK)
+		if k > 0 and k < 6:
+			_r(img, 7 - k, k, k * 2 - 1, 1, Color("#e5484d"))
+	_r(img, 4, 6, 5, h - 6, INK)
+	_r(img, 5, 6, 3, h - 7, Color("#e5484d"))
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(box)
+	var x := CX + TB * 2 + 10
+	var top := _base_y - to * TB
+	_layer(box, img, Vector2(x, top) * U)
+	var l := _say(box, text, 44, Rect2((x + 17) * U, (top + h * 0.5) * U - 34.0, 300, 68), INK, false)
+	l.add_theme_stylebox_override("normal", PixelUi.box(PixelUi.CREAM, "plain", 0))
+	l.size.x = l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 36.0
+	l.position.y = minf(l.position.y, (top + h) * U - l.size.y - 4.0)  # 只高一點點時不要壓到繩子
+	l.set_meta("gain", text)
+	box.modulate.a = 0.0
+	box.create_tween().tween_property(box, "modulate:a", 1.0, 0.2).set_delay(0.3 + 0.09 * to)

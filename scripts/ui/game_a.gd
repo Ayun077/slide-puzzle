@@ -3122,7 +3122,8 @@ func _endless_over() -> void:
 	if String(e.get("week", "")) != week:
 		e["week"] = week
 		e["week_best"] = 0
-	var new_best := eboard.score > int(e.get("week_best", 0))
+	var old_best := int(e.get("week_best", 0))
+	var new_best := eboard.score > old_best
 	e["week_best"] = maxi(int(e.get("week_best", 0)), eboard.score)
 	e["best"] = maxi(int(e.get("best", 0)), eboard.score)
 	e["games"] = int(e.get("games", 0)) + 1
@@ -3154,7 +3155,7 @@ func _endless_over() -> void:
 	if PixelUi.on():  # 滿版場景：積木塔就是這一局的成績（2026-12-30）
 		v.queue_free()
 		_overlay = load("res://scripts/ui/endless_end.gd").new(null).make(self, {"title": best_line if new_best else String(why), "score": eboard.score,
-			"best": int(e["week_best"]), "best_text": best_line, "record": new_best, "twist": String(EndlessBoard.twist_of(week)["id"])}, [tr("再玩一次"), request_start], small)
+			"best": int(e["week_best"]), "old": old_best, "best_text": best_line, "record": new_best, "twist": String(EndlessBoard.twist_of(week)["id"])}, [tr("再玩一次"), request_start], small)
 	else:
 		_overlay = Ui.overlay(self, best_line if new_best else String(why), "", Ui.GOOD if new_best else Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT], small], v)
 	if new_best:
