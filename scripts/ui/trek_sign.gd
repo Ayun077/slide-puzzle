@@ -31,7 +31,9 @@ func _base(parent: Control, run: Dictionary, h: int, paint: Callable) -> void:
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(_view)
 	var img := Image.create(W, h + low, false, Image.FORMAT_RGBA8)
+	Look.night = Look.late()
 	_paint_bank(img)
+	Look.night = false
 	paint.call(img)
 	_picture(img, _view)
 
@@ -49,8 +51,9 @@ func _picture(img: Image, parent: Control) -> TextureRect:
 
 func _paint_bank(img: Image) -> void:
 	var c := Color("#d2dfe8") if _floor > 10 else Color("#8f9c88") if _floor > 5 else Color("#6da04b")
-	c = Look.c(c)
+	c = Look.day(c)
 	_ground(img, LIP, c, 23)
+	c = Look.n(c)
 	for x in W:
 		var top := LIP - 2 - int(roundf(1.4 * sin(x * 0.07) + 0.8 * sin(x * 0.19)))
 		if _floor <= 10:  # 一撮一撮的草尖

@@ -26,7 +26,12 @@ const SWAP := {
 }
 const TREES := {"autumn": {"green": "maple"}, "winter": {"green": "snow", "pine": "snow", "sakura": "snow"}}
 
+## 晚上的天空和風景暗度，跟營地一樣（cabin_view.gd _out_opts、pixel_outdoor.gd _night_lights）
+const NIGHT_SKY := [Color("#1f2a5c"), Color("#46508f")]
+const TINT := Color(0.46, 0.5, 0.74)
+
 static var force := ""  # 拍圖、測試用
+static var night := false  # 正在畫夜景：scene_pages.gd _open 畫背景時才打開，關卡和過關畫面不會變暗
 
 
 static func season() -> String:
@@ -37,11 +42,26 @@ static func season() -> String:
 	return Seasons.season_of(SaveData.today())
 
 
+## 換成當季的顏色；正在畫夜景時再調暗
 static func c(col: Color) -> Color:
+	return n(day(col))
+
+
+static func day(col: Color) -> Color:
 	var s := season()
 	if not SWAP.has(s):
 		return col
 	return Color(String(SWAP[s].get(col.to_html(false), col.to_html())))
+
+
+## 夜裡風景的顏色，跟營地同一個暗度。木牌、紙和按鍵不調，字才看得清楚
+static func n(col: Color) -> Color:
+	return Color(col.r * TINT.r, col.g * TINT.g, col.b * TINT.b, col.a) if night else col
+
+
+## 現在是不是晚上（跟營地同一個時鐘）
+static func late() -> bool:
+	return load("res://scripts/ui/cabin_view.gd").late_night()
 
 
 static func tree(kind: String) -> String:

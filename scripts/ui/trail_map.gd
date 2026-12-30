@@ -183,6 +183,12 @@ func _process(delta: float) -> void:
 # ================= 畫地圖 =================
 
 func _draw_world() -> void:
+	Look.night = Look.late()
+	_draw_all()
+	Look.night = false
+
+
+func _draw_all() -> void:
 	var w := _world.size.x
 	_world.draw_texture_rect(_ground(), Rect2(0, 0, w, WORLD_H), true)
 	_draw_summit(w)
@@ -204,7 +210,7 @@ func _draw_world() -> void:
 
 ## 地面：由下往上從樹林、岩石到雪地，相鄰兩色用網點混
 static func _ground() -> ImageTexture:
-	var key := "ground|" + Look.season()
+	var key := "ground|%s|%s" % [Look.season(), Look.night]
 	if not _tex.has(key):
 		var h := int(WORLD_H / U)
 		var img := Image.create(4, h, false, Image.FORMAT_RGBA8)
@@ -224,7 +230,7 @@ func _draw_summit(w: float) -> void:
 	var peak := 148.0
 	for i in 90:
 		var y := i * U
-		var col := Color("#8ecbee").lerp(Color("#dff1f8"), floorf(i / 10.0) / 9.0)
+		var col := (Look.NIGHT_SKY[0] if Look.night else Color("#8ecbee")).lerp(Look.NIGHT_SKY[1] if Look.night else Color("#dff1f8"), floorf(i / 10.0) / 9.0)
 		var half := (y - peak) * 1.75 + float([0, 6, 2, 9][i % 4])
 		if y < peak:
 			_world.draw_rect(Rect2(0, y, w, U), col)
@@ -249,7 +255,7 @@ func _draw_scenery(w: float) -> void:
 		y += 62.0
 	for k in 46:  # 地上的小草、小石頭
 		var p := Vector2(r.randf_range(0.12, 0.88) * w, r.randf_range(430.0, WORLD_H - 20.0)).snapped(Vector2(U, U))
-		var c := Color("#b9c8d2") if p.y < WORLD_H * 0.34 else (Color("#8d9a92") if p.y < WORLD_H * 0.6 else Look.c(Color("#5f9446")))
+		var c := Look.n(Color("#b9c8d2") if p.y < WORLD_H * 0.34 else (Color("#8d9a92") if p.y < WORLD_H * 0.6 else Look.day(Color("#5f9446"))))
 		_world.draw_rect(Rect2(p, Vector2(U, U)), c)
 		_world.draw_rect(Rect2(p + Vector2(U * 2, 0), Vector2(U, U)), c)
 		_world.draw_rect(Rect2(p + Vector2(U, U), Vector2(U, U)), c)
@@ -261,7 +267,7 @@ func _draw_scenery(w: float) -> void:
 		elif at.y > WORLD_H * 0.36:
 			kind = "rock"
 		var t := _scenery(kind)
-		_world.draw_texture_rect(t, Rect2((at - Vector2(t.get_width() * 0.5, t.get_height())).snapped(Vector2(U, U)), t.get_size()), false)
+		_world.draw_texture_rect(t, Rect2((at - Vector2(t.get_width() * 0.5, t.get_height())).snapped(Vector2(U, U)), t.get_size()), false, Look.n(Color.WHITE))
 
 
 static func _scenery(kind: String) -> ImageTexture:
@@ -315,7 +321,7 @@ func _draw_paths(w: float) -> void:
 
 func _dots(a: Vector2, b: Vector2, s: float, alpha: float) -> void:
 	var n := int(a.distance_to(b) / 22.0)
-	var ink := Color("#9a7a50") if Look.snowy() else Color(1.0, 0.96, 0.86)  # 白點在雪地上看不到
+	var ink := Color("#9a7a50") if Look.snowy() and not Look.night else Color(1.0, 0.96, 0.86)  # 白點在雪地上看不到
 	for i in range(1, n):
 		var p := a.lerp(b, float(i) / n).snapped(Vector2(U, U)) - Vector2(s, s) * 0.5
 		_world.draw_rect(Rect2(p + Vector2(0, U), Vector2(s, s)), Color(0.2, 0.15, 0.08, 0.28 * alpha))

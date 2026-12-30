@@ -203,7 +203,7 @@ func _trunk(img: Image, cx: int, w: int) -> void:
 			_r(img, x0 + 5 + y % 7, y, 5, 1, Color("#6e4529"))
 	var r := RandomNumberGenerator.new()
 	r.seed = 12
-	var leaf := [Color("#8fb3a4"), Color("#b9d0ca"), Color("#e8f1f4")] if _floor > 10 else [Look.c(LEAF[0]), Look.c(LEAF[1]), Look.c(LEAF[2])]
+	var leaf := [Look.n(Color("#8fb3a4")), Look.n(Color("#b9d0ca")), Look.n(Color("#e8f1f4"))] if _floor > 10 else [Look.c(LEAF[0]), Look.c(LEAF[1]), Look.c(LEAF[2])]
 	var spots := []
 	for i in 22:
 		spots.append(Vector3(cx + r.randf_range(-42, 42), top + r.randf_range(-16, 14), r.randf_range(9, 15)))

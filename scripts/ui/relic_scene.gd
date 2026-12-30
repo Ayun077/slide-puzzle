@@ -76,7 +76,9 @@ func _frame() -> Control:
 	m.add_child(root)
 	_view = root
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	Look.night = Look.late()
 	_paint(img)
+	Look.night = false
 	var bg := TextureRect.new()
 	bg.texture = ImageTexture.create_from_image(img)
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -213,7 +215,7 @@ func _paint(img: Image) -> void:
 func _backdrop(img: Image, hz: int, peaks: bool) -> void:
 	var snow := _floor > 10
 	var rock := _floor > 5
-	var soil := Color("#e3ecf1") if snow else Color("#a5b39a") if rock else Look.c(Color("#86b862"))
+	var soil := Color("#e3ecf1") if snow else Color("#a5b39a") if rock else Look.day(Color("#86b862"))
 	_sky(img, 0, hz, Color("#7fc4ec"), Color("#e6f5fa"))
 	_cloud(img, 30, _oy + 48)
 	_cloud(img, W - 26, _oy + 60)
@@ -227,7 +229,7 @@ func _backdrop(img: Image, hz: int, peaks: bool) -> void:
 
 
 func _stump_at(img: Image, cx: int) -> void:
-	Wood.stump(img, cx, _foot - 4, 40, 18, Look.c(Color("#5f9446")) if _floor <= 10 else Color("#c4d3dc"))
+	Wood.stump(img, cx, _foot - 4, 40, 18, Look.c(Color("#5f9446")) if _floor <= 10 else Look.n(Color("#c4d3dc")))
 
 
 ## 打開的寶箱

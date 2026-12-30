@@ -70,12 +70,15 @@ func _open(key: String, title: String, back: Callable, paint: Callable, extra: A
 			p.queue_free())
 	W = ceili(m.size.x / U)
 	H = ceili(m.size.y / U)
-	var ck := "%s|%d|%d|%s" % [key, W, H, Look.season()]
+	var late: bool = Look.late() and not key.begins_with("fest|")  # 祭典有自己的天色
+	var ck := "%s|%d|%d|%s|%s" % [key, W, H, Look.season(), late]
 	if not _cache.has(ck):
 		if _cache.size() > 5:
 			_cache.clear()
 		var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+		Look.night = late
 		paint.call(img)
+		Look.night = false
 		_cache[ck] = ImageTexture.create_from_image(img)
 	var bg := TextureRect.new()
 	bg.texture = _cache[ck]
@@ -199,15 +202,31 @@ static func _glow(img: Image, cx: int, cy: int, r: int, c: Color) -> void:
 				_px(img, x, y, Color(c, 0.55))
 
 
+## 夜裡火旁邊的地面：越近越亮越暖，交界用網點、壓扁貼在地上（不要直接蓋黃點）
+static func _firelit(img: Image, cx: int, cy: int, r: int) -> void:
+	if not Look.night:
+		return
+	for y in range(maxi(0, cy - r / 2), mini(img.get_height(), cy + r / 2 + 1)):
+		for x in range(maxi(0, cx - r), mini(img.get_width(), cx + r + 1)):
+			var d := Vector2(x - cx, (y - cy) * 2.0).length() / r
+			if d < 1.0:
+				var t := (1.0 - d) * 4.0
+				var k := (floorf(t) + (1.0 if t - floorf(t) > (BAYER[x % 4 + (y % 4) * 4] + 0.5) / 16.0 else 0.0)) / 4.0 * 0.85
+				var c := img.get_pixel(x, y)
+				img.set_pixel(x, y, c.lerp(Color(minf(1.0, c.r / Look.TINT.r * 1.05), minf(1.0, c.g / Look.TINT.g * 0.78), minf(1.0, c.b / Look.TINT.b * 0.5)), k))
+
+
 ## 天空：六個色階，交界用網點混
 static func _sky(img: Image, y0: int, y1: int, top: Color, bottom: Color) -> void:
-	top = Look.c(top)
-	bottom = Look.c(bottom)
+	top = Look.NIGHT_SKY[0] if Look.night else Look.c(top)
+	bottom = Look.NIGHT_SKY[1] if Look.night else Look.c(bottom)
 	for y in range(y0, y1):
 		var t := float(y - y0) / maxf(1.0, y1 - y0) * 6.0
 		for x in img.get_width():
 			var k := floorf(t) + (1.0 if t - floorf(t) > (BAYER[x % 4 + (y % 4) * 4] + 0.5) / 16.0 else 0.0)
 			img.set_pixel(x, y, top.lerp(bottom, minf(k / 6.0, 1.0)))
+	if Look.night:
+		_stars(img, y1 - 12, 9)
 
 
 static func _stars(img: Image, y1: int, s: int) -> void:
@@ -243,6 +262,7 @@ static func _ground(img: Image, y0: int, c: Color, s: int) -> void:
 
 ## 小路：沿著平滑的彎線蓋圓。roads 每項 [點, 起點半寬, 終點半寬]；先畫完所有邊緣再填色，岔路口才不會有接縫
 static func _paths(img: Image, roads: Array, c: Color) -> void:
+	c = Look.n(c)
 	for pas in 2:
 		for road: Array in roads:
 			var pts: Array = road[0]
@@ -261,7 +281,7 @@ static func _paths(img: Image, roads: Array, c: Color) -> void:
 
 
 static func _pine(img: Image, fx: int, fy: int, snow: bool, s: int = 1) -> void:
-	_r(img, fx, fy - 3, 2, 3, Color("#6e4529"))
+	_r(img, fx, fy - 3, 2, 3, Look.n(Color("#6e4529")))
 	var rows := 16 if s == 1 else 26
 	for y in rows:
 		var hw := 1 + y % 5 + floori(y / 5.0) * 2
@@ -271,7 +291,7 @@ static func _pine(img: Image, fx: int, fy: int, snow: bool, s: int = 1) -> void:
 				c = Color("#254c30")
 			if snow and (y % 5 < 2 or y == rows - 1):
 				c = Color("#ffffff") if x <= 0 else Color("#cfdde8")
-			_px(img, fx + x, fy - 3 - rows + y, c)
+			_px(img, fx + x, fy - 3 - rows + y, Look.n(c))
 
 
 static func _tree(img: Image, kind: String, fx: int, fy: int) -> void:
@@ -347,13 +367,15 @@ static func _mountain(img: Image, ax: int, top: int, base: int, half: int, still
 			elif t > float(grass.get(x, 0.8)):
 				c = Color("#6fa05c") if lit else Color("#55864a")
 				if not still:
-					c = Look.c(c)
+					c = Look.day(c)
 			elif (x * 5 + y * 3) % 23 == 0 or (x * 5 + y * 3) % 23 == 5:
 				c = c.darkened(0.12)
+			c = Look.n(c)
 			_px(img, ax + x, y, c.darkened(0.35) if absi(x) == hw else c)
 
 
 static func _cloud(img: Image, cx: int, cy: int, c: Color = Color("#ffffff")) -> void:
+	c = Look.n(c)
 	for p: Array in [[-22, 0, 44, 7], [-16, -5, 32, 5], [-10, -9, 16, 4], [-19, 7, 38, 2]]:
 		_r(img, cx + int(p[0]), cy + int(p[1]), int(p[2]), int(p[3]), c if int(p[1]) < 7 else c.darkened(0.12))
 

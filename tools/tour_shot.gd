@@ -13,6 +13,7 @@ func _ready() -> void:
 	load("res://scripts/ui/cabin_view.gd").clock_hour = int(_arg("hour", "12"))
 	I18n.set_language(_arg("langs", "zh"), false)
 	load("res://scripts/ui/season_look.gd").force = _arg("season", "")
+	load("res://scripts/ui/cabin_view.gd").clock_hour = int(_arg("hour", "12"))
 	for pg: String in _arg("only", ALL).split(","):
 		var st = load("res://scripts/core/save_store.gd").new()
 		SaveData.store = st

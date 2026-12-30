@@ -68,6 +68,7 @@ static func _field(menu: Node) -> void:
 	var h := ceili(menu.size.y / 4.0)
 	var hz := 74 + int(Ui.safe_insets(menu).x / 4.0)
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	Look.night = Look.late()
 	p._sky(img, 0, hz, Color("#7fc4ec"), Color("#e6f5fa"))
 	p._cloud(img, 34, hz - 24)
 	p._cloud(img, w - 30, hz - 30)
@@ -77,6 +78,7 @@ static func _field(menu: Node) -> void:
 		p._pine(img, int(q[0]), hz + int(q[1]), Look.snowy())
 	for q: Array in [[8, -34], [w - 10, -20]]:
 		p._pine(img, int(q[0]), h + int(q[1]), Look.snowy(), 2)
+	Look.night = false
 	var t := TextureRect.new()
 	t.texture = ImageTexture.create_from_image(img)
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

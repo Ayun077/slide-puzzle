@@ -729,6 +729,7 @@ func _paint_kitchen(img: Image, gifts: bool) -> void:
 	for k in 6:
 		PixelUi._disc(fp, 5.0 + k * 6.0, 9.5, 3.4, Color("#9aa0a8") if k % 2 else Color("#b4bac2"))
 	PixelUi._outline(fp)
+	_firelit(img, W / 2, py - 5, 44)
 	img.blend_rect(fp, Rect2i(0, 0, 40, 14), Vector2i(W / 2 - 20, py - 12))
 	var g := Image.create(34, 34, false, Image.FORMAT_RGBA8)
 	_r(g, 11, 1, 12, 5, Color("#a8703f"))

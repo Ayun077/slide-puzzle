@@ -23,6 +23,8 @@ func _ready() -> void:
 			_lang = a.substr(7)
 		elif a.begins_with("--h="):
 			_h = int(a.substr(4))
+		elif a.begins_with("--hour="):
+			load("res://scripts/ui/cabin_view.gd").clock_hour = int(a.substr(7))
 	I18n.set_language(_lang, false)
 	await _market()
 	await _bag()
