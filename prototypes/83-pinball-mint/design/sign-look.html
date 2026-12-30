@@ -51,7 +51,7 @@
   const page = () => {
     const LOOKS = [['0', '現在'], ['A', 'A 暖簾'], ['B', 'B 對開'], ['C', 'C 立看板'], ['all', '並排']];
     const SET = { doll: 8, long: 0, skin: 'day', lang: 'zh-Hant' };
-    const HIDE = "openGuest = () => {}; document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.tours = Object.assign([], { includes: () => true }); [...document.querySelectorAll('div')].filter(d => d.textContent === '全滿測試').forEach(d => d.remove()); if (!document.getElementById('noTalk')) document.head.insertAdjacentHTML('beforeend', '<style id=noTalk>.hub-talk,.home-talk{display:none!important}</style>');";
+    const HIDE = "openGuest = () => {}; document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.tours = Object.assign([], { includes: () => true }); [...document.querySelectorAll('div')].filter(d => d.textContent === '全滿測試').forEach(d => d.remove()); if (!document.getElementById('noTalk')) document.head.insertAdjacentHTML('beforeend', '<style id=noTalk>.hub-talk,.home-talk,.tour-overlay{display:none!important}</style>');";
     let tab = innerWidth >= 900 ? 'all' : 'A'; const cell = {};
     document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="bar s"></div><div class="show"></div>');
     const [b1, b2] = document.querySelectorAll('.bar'), box = document.querySelector('.show');

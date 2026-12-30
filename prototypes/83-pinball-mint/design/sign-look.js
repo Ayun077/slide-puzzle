@@ -55,21 +55,21 @@
         k.brush([[-4, 7], [RW / 2, 8], [RW + 4, 7]], 8, K, [1, 1]); });
       fig(0, 0, 150, 106, 160, -12, 0);
       ink('fg', RW, k => { k.box(-4, 104, RW + 8, 40, K); k.brush([[0, 105], [RW / 2, 104], [RW, 105]], 3, LR, [0.7, 0.7]); });
-      text('shop', shop, { left: 142, top: 15, fontSize: /[a-z]/i.test(shop) ? '14px' : '17px', letterSpacing: /[a-z]/i.test(shop) ? '0' : '3px' });
+      text('shop', shop, { left: 142, top: 15, fontSize: /[a-z]/i.test(shop) ? '12px' : '17px', letterSpacing: /[a-z]/i.test(shop) ? '0' : '1px' });
       text('nm', name, { left: 148, top: 66, fontSize: fit(RW - 160, 34) + 'px', color: K }); if (title) text('ti', title, { left: 148, top: 45 }, true);
       me(); tools(4, 1, K, P, 12, 105, 6, 88);
     } else if (kind === 'B') { // 紅藍對開：跟對戰畫面同一套
       ink('bg', RW, k => { k.box(0, 0, RW, H, R); for (let i = 0; i < 6; i++) k.brush([[RW * 0.3, 40 + i * 26], [RW + 10, -14 + i * 26]], 4, DR); k.poly([[0, 0], [RW * 0.5, 0], [RW * 0.36, H], [0, H]], U); for (let i = 0; i < 6; i++) k.brush([[-6, 34 + i * 26], [RW * 0.4, 0 + i * 26]], 4, DU); k.brush([[RW * 0.5, -4], [RW * 0.43, H / 2], [RW * 0.36, H + 4]], 9, K, [1, 1]); });
       fig(0, 0, RW * 0.5, 106, 184, -26, -12);
       ink('fg', RW, k => k.poly([[-4, 104], [RW + 4, 98], [RW + 4, H + 4], [-4, H + 4]], K));
-      text('shop', shop, { left: RW * 0.5 + 10, top: 13, fontSize: '14px' });
+      text('shop', shop, { left: RW * 0.5 + 10, top: /[a-z]/i.test(shop) ? 7 : 13, fontSize: '14px', width: '84px', whiteSpace: 'normal', lineHeight: '16px' });
       text('nm', name, { left: RW * 0.47, top: 62, fontSize: fit(RW * 0.53 - 14, 36) + 'px' }); if (title) text('ti', title, { left: RW * 0.48, top: 41 }, true);
       me(); tools(2, 0, K, P, 12, 104, 6, 86);
     } else { // 立看板：直的店名招牌，人像襯一顆紅太陽
       ink('bg', RW, k => { k.box(0, 4, RW, H - 4, K); k.disc(104, 62, 50, LR); k.brush([[52, 104], [RW / 2, 103], [RW + 4, 104]], 3, P, [0.6, 0.6]); });
       fig(44, 0, 122, 103, 158, -20, -4);
       ink('fg', RW, k => { k.poly([[6, 0], [42, 1], [41, 128], [7, 127]], R); k.brush([[11, 5], [37, 6], [36, 123], [12, 122], [11, 5]], 2.2, P, [0.8, 0.8]); });
-      text('shop', shop, { left: 13, top: 10, width: '22px', height: '108px', writingMode: 'vertical-rl', textAlign: 'center', fontSize: /[a-z]/i.test(shop) ? '15px' : '19px', lineHeight: '22px' });
+      text('shop', shop, { left: 13, top: 10, width: '22px', height: '108px', writingMode: 'vertical-rl', textAlign: 'center', fontSize: /[a-z]/i.test(shop) ? '12px' : '19px', lineHeight: '22px' });
       text('nm', name, { left: 164, top: 62, fontSize: fit(RW - 176, 34) + 'px' }); if (title) text('ti', title, { left: 164, top: 42 }, true);
       me(); tools(2, 2, P, K, 54, 104, 6, 88);
     }
