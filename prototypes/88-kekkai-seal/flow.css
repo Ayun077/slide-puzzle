@@ -308,3 +308,6 @@ html[data-lang] .app-shell.is-night .tutorial-coach { min-height: 84px; }
 /* "lights off": the lamp goes out while Sumimaru curls up (story-cat.js) */
 .vn-scene::after { content: ''; position: absolute; inset: 0; background: #0b0a1c; opacity: 0; pointer-events: none; transition: opacity 0.18s; }
 .vn-scene.lamp-off::after { opacity: 0.68; }
+
+/* 首頁墨丸的逐格動作（圖跟劇情同一套，放大倍率由 game.js 給；0.84 跟 style.css 的 .sumi-pose-idle 同一個數，體型才會一樣） */
+.sumi-act { background-repeat: no-repeat; transform-origin: 50% 95.5%; transform: scale(calc(var(--act-k, 1) * 0.84)); }
