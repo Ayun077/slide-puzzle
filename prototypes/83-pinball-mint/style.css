@@ -319,8 +319,8 @@ body[data-chapter="9"] {
   padding-right: 2px;
 }
 .hub-content::-webkit-scrollbar { width: 5px; }
-.hub-content::-webkit-scrollbar-track { background: #e3d0ab; border: 1px solid #8a6d4b; }
-.hub-content::-webkit-scrollbar-thumb { background: #4a3121; }
+.hub-content::-webkit-scrollbar-track { background: transparent; }
+.hub-content::-webkit-scrollbar-thumb { background: #94866c; border-radius: 5px; }
 
 .hub-content.stages-layout {
   overflow-y: hidden;
@@ -4246,7 +4246,7 @@ html[data-lang="en"] .shelf-item strong { font-size: 12px; }
 .name-dice { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; color: #f0d078; background: #29211f; border: 2px solid #29211f; border-radius: 8px; box-shadow: 0 3px 0 #29211f; cursor: pointer; }
 .name-dice:active { transform: translateY(2px); box-shadow: 0 1px 0 #29211f; }
 .name-dice .ui-ico { width: 27px; height: 27px; }
-/* 對戰的人偶：一列左右滑，挑中的加粗紅框、往上抬，底下多一條紅線 */
+/* 對戰的人像：一列左右滑，挑中的加粗紅框、往上抬，底下多一條紅線 */
 .name-dolls { position: relative; display: flex; gap: 8px; margin-top: 20px; padding: 8px 2px 10px; overflow-x: auto; scrollbar-width: none; }
 /* 名札下面三顆按鈕照字數分寬度，不折行 */
 .plate-modal .show-actions .show-btn { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
@@ -6448,3 +6448,7 @@ html[data-lang="en"] .vs-stamp { font-size: 27px; }
 html[data-lang="en"] .shout-list button { font-size: 15px; line-height: 1; }
 .shout-mute { position: relative; display: block; min-height: 40px; margin: 4px auto 0; padding: 0 14px; font-family: var(--font-display); font-size: 15px; font-weight: 900; color: #eae3d0; background: none; border: 0; cursor: pointer; }
 .shout-mute.off { color: #ff7d6a; }
+
+/* 齒輪牆：視窗矮就把齒輪排小一點，不要等到整頁被縮窄；名牌壓低，不蓋到圖 */
+@media (min-height: 641px) { html:not([data-lang="en"]) .gwall-board { grid-template-columns: repeat(4, min(25%, max(70px, calc((100dvh - 466px) / 3)))); justify-content: center; } }
+html[data-skin] .gwall-tag { bottom: -3%; padding: 1px 5px 2px; }
