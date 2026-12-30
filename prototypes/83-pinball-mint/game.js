@@ -2486,13 +2486,78 @@
     }
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
     const tag = document.getElementById('signVinylTag');
-    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(mode || L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
+    if (musicMenuBtn) musicMenuBtn.innerHTML = slipHtml('record', L('換音樂', '曲を選ぶ', 'Songs'), escHtml(mode || L(rec.name, rec.ja, rec.en)));
     if (tag) tag.textContent = L('換曲', '選曲', 'Music');
     // 還沒開過點唱機、也沒買過唱片的人，唱盤上點一顆紅點
     signVinylBtn.classList.toggle('has-new', !(save.shopSeen && save.shopSeen.juke) && (save.unlockedRecords || []).length < 2);
   }
 
   // 收音機轉鈕：角度與數字跟著音量走（0 → -135 度、100 → +135 度）
+  // 設定底下的四顆琴鍵：上面大字是「按了做什麼」，下面小字是現在的狀態
+  const slipHtml = (ico, act, now) => `<i class="slip-ico ${ico}"></i><b>${act}</b><em>${now}</em>`;
+  // 收音機的線條跟意見箱、店門口同一支筆刷：照每一塊的大小畫好，貼成底圖。打開、換語言、轉螢幕時大小會變，就重貼
+  const radioInk = {};
+  function inkRadio(todo) { // todo 給陣列＝先不畫，只把還沒畫的列進去（見 warmRadio）
+    todo = Array.isArray(todo) ? todo : null;
+    const T = window.SHOWA_TITLE, box = settingsModal.querySelector('.radio');
+    if (!T || !T.radio || !box || !box.offsetWidth) return;
+    const day = document.documentElement.dataset.skin === 'day', K = '#29211f', P = '#eae3d0', line = day ? K : P;
+    const art = (kind, ...a) => { const k = kind + a; const make = () => radioInk[k] || (radioInk[k] = `url(${(T.radio[kind] || T.desk[kind])(...a)})`); if (todo && !radioInk[k]) { todo.push(make); return ''; } return make(); };
+    const lay = (sel, make) => box.querySelectorAll(sel).forEach(e => { const w = e.offsetWidth, h = e.offsetHeight; if (w && h) e.style.setProperty('--ink', make(w, h)); });
+    box.style.setProperty('--ink', art('body', box.offsetWidth, box.offsetHeight, day ? P : K, line));
+    lay('.radio-grille', (w, h) => art('grille', w, h));
+    lay('.radio-grille h2', (w, h) => art('sign', w, h));
+    lay('.radio-dial', (w, h) => art('dial', w, h));
+    lay('.dial-needle', (w, h) => art('needle', h));
+    lay('.radio-slip', (w, h) => art('frame', w, h, K, '#cfc19c'));
+    lay('#closeSettingsBtn', (w, h) => art('frame', w, h, K, '#ff7d6a'));
+    lay('#resetSaveBtn.armed', (w, h) => art('frame', w, h, day ? K : P, '#a5332a'));
+    lay('.radio-switches', w => art('fold', w, day ? '#6b6156' : '#a89f8e'));
+    const put = (n, v) => box.style.setProperty(n, v);
+    put('--ticks', art('ticks')); put('--knob', art('knob', line));
+    put('--lamp0', art('lamp', false, line)); put('--lamp1', art('lamp', true, line));
+    put('--lever0', art('lever', false, line)); put('--lever1', art('lever', true, line));
+    put('--bead0', art('bead', day ? '#6b6156' : '#a89f8e')); put('--bead1', art('bead', K));
+    ['record', 'name', 'key', 'post'].forEach(k => put('--ico-' + k, art(k)));
+    if (!todo) box.classList.add('inked');
+    radioScene(box, todo);
+  }
+  // 第一次畫要半秒（慢手機）：人在主頁閒著時一次畫一小塊存好，打開設定就不會頓
+  function warmRadio() {
+    const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60)), busy = () => run || titleUp || hubView.classList.contains('hidden') || !settingsModal.classList.contains('hidden');
+    if (busy()) { setTimeout(warmRadio, 3000); return; }
+    const todo = [];
+    settingsModal.classList.remove('hidden'); inkRadio(todo); settingsModal.classList.add('hidden'); // 同一口氣量完就收起來，畫面上不會出現
+    const next = () => { if (!todo.length) return; if (busy()) { setTimeout(next, 3000); return; } todo.shift()(); idle(next); };
+    idle(next);
+  }
+  if (!globalThis.__SHOWA_HEADLESS) window.addEventListener('load', () => setTimeout(warmRadio, 6000), { once: true });
+  // 設定的滿版背景：跟意見箱同一間店，收音機放在櫃檯上，貓坐在收音機頂上（上面太擠就不畫貓）
+  let rsCv = null, rsKey = '', rsTick = null, rsRaf = 0, rsLast = 0, rsBorn = 0;
+  function radioScene(box, todo) {
+    const draw = window.SHOWA_TITLE.counter, w = settingsModal.clientWidth, h = settingsModal.clientHeight;
+    if (!draw || !w || !h) return;
+    const m = settingsModal.getBoundingClientRect(), k = m.width / settingsModal.offsetWidth || 1, a = box.getBoundingClientRect();
+    const top = Math.round((a.top - m.top) / k), base = Math.round(Math.min(h - 14, (a.bottom - m.top) / k + 8)), right = Math.round((a.right - m.left) / k);
+    const sides = document.getElementById('stageScene'), seat = top > 92 && !(sides && sides.offsetWidth) ? top : null; // 電腦版兩側的店裡已經有貓，不畫第二隻
+    const key = [w, h, base, seat, right, document.documentElement.dataset.skin].join();
+    if (!rsCv) { rsCv = document.createElement('canvas'); rsCv.className = 'radio-scene'; rsCv.setAttribute('aria-hidden', 'true'); settingsModal.prepend(rsCv); }
+    const make = () => { if (key !== rsKey) { rsKey = key; rsTick = draw(rsCv, w, h, base, seat && right - 74, false, 0, '', seat); rsBorn = performance.now(); } };
+    if (todo) { todo.push(make); return; }
+    make();
+    if (!rsRaf && !lessMotion()) rsRaf = requestAnimationFrame(radioStep);
+  }
+  function radioStep(now) { // 一秒三十格；設定關掉就停，意見箱蓋在上面時先不畫
+    rsRaf = 0;
+    if (settingsModal.classList.contains('hidden') || lessMotion()) return;
+    const over = document.getElementById('feedbackModal');
+    if (now - rsLast >= 30 && !(over && over.offsetWidth)) { rsLast = now; rsTick(Math.max(0, now - rsBorn) / 1000); }
+    rsRaf = requestAnimationFrame(radioStep);
+  }
+  if (window.ResizeObserver && !globalThis.__SHOWA_HEADLESS) {
+    const ro = new ResizeObserver(inkRadio);
+    [settingsModal, ...settingsModal.querySelectorAll('.radio, .radio-grille h2, .radio-slips')].forEach(e => ro.observe(e));
+  }
   function syncKnobs() {
     [[bgmVolRange, bgmVolVal], [sfxVolRange, sfxVolVal]].forEach(([r, v]) => {
       v.textContent = r.value;
@@ -7803,7 +7868,7 @@
     const lever = (b, on) => { if (b) { b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); } };
     lblShake.textContent = L('震動', '振動', 'Shake');
     lever(shakeToggleBtn, save.settings.shake !== false);
-    if (lblMixAudio) lblMixAudio.textContent = L('邊聽自己的歌', '自分の曲も流す', 'Keep my music');
+    if (lblMixAudio) lblMixAudio.textContent = L('不打斷手機音樂', 'スマホの音楽を止めない', 'Keep phone music');
     const notifyBtn = document.getElementById('notifyToggleBtn');
     if (notifyBtn) {
       notifyBtn.classList.toggle('hidden', !notifyPlugin());
@@ -7815,7 +7880,7 @@
       lblMixAudioNote.textContent = L('遊戲配樂會換成簡單版', 'ゲームの曲は簡易版になります', 'Game music switches to a simple version');
       lblMixAudioNote.classList.toggle('hidden', !save.settings.mixAudio || audioSessionSupported());
     }
-    openNameFromSetBtn.innerHTML = `${uiIcon('account')}<b>${escHtml(save.playerName || L('取個名字', '名前を決める', 'Set a name'))}</b><em>${L('改名', '変更', 'Edit')}</em>`;
+    openNameFromSetBtn.innerHTML = slipHtml('name', L('改名字', '名前変更', 'Rename'), escHtml(save.playerName || L('還沒取', '未設定', 'Not set')));
     closeSettingsBtn.textContent = L('完成', '完了', 'Done');
     { const li = Math.max(0, [...langPills].findIndex(p => p.dataset.lang === (save.settings.lang || 'zh-Hant'))), nd = document.getElementById('dialNeedle'); if (nd) nd.style.setProperty('--at', li); }
     langPills.forEach(p => p.classList.toggle('active', p.dataset.lang === (save.settings.lang || 'zh-Hant')));
@@ -25109,8 +25174,8 @@
     popRoom();
   }
   // ---- 彈窗背後是店裡：暖簾、窗、彈珠台、貓在紙卡上緣後面，下面是櫃檯（title.js 的 drawCounter，跟意見箱同一套）。
-  // 框線也改用同一支筆刷。自己有滿版畫面的不套：結算、有放射紋的突發事件、名畫、挑零件、意見箱 ----
-  const ROOM_SKIP = '#endModal, #eventModal:is([data-mood="dark"], [data-mood="risk"]), #feedbackModal, #vsDraft, .back-view, .branch-modal, .kumade-intro';
+  // 框線也改用同一支筆刷。自己有滿版畫面的不套：結算、有放射紋的突發事件、名畫、挑零件、意見箱、設定（radioScene 自己排）----
+  const ROOM_SKIP = '#settingsModal, #endModal, #eventModal:is([data-mood="dark"], [data-mood="risk"]), #feedbackModal, #vsDraft, .back-view, .branch-modal, .kumade-intro';
   const room = { cv: null, key: '', tick: null, raf: 0, last: 0, t0: 0, ink: {} };
   function roomInk(e) {
     const w = e.offsetWidth, h = e.offsetHeight;
@@ -25725,6 +25790,7 @@
     applyLocale();
     renderAccountRow();
     settingsModal.classList.remove('hidden');
+    inkRadio();
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
   [[settingsModal, closeSettingsBtn], [guideModal, closeGuideBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
@@ -25756,7 +25822,7 @@
     authLoad();
     const linked = authLinked();
     b.classList.toggle('linked', linked);
-    b.innerHTML = `${uiIcon('lock')}<b>${linked ? L('已綁定', '連携済み', 'Linked') : L('訪客', 'ゲスト', 'Guest')}</b><em>${linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google')}</em>`;
+    b.innerHTML = slipHtml('key', linked ? L('帳號', 'アカウント', 'Account') : L('綁定帳號', 'アカウント', 'Account'), linked ? L('已綁定', '連携済み', 'Linked') : L('還沒綁定', '未連携', 'Not linked'));
   }
   document.getElementById('accountBtn').addEventListener('click', () => { settingsModal.classList.add('hidden'); openAccountSheet(); });
   langPills.forEach(p => {
@@ -25769,6 +25835,7 @@
       renderAccountRow();
       if (!run) renderHub();
       if (run) { renderPartDrawer(); updatePlayHUD(); updateCoachUI(); }
+      inkRadio(); // 重畫主頁時可能剛好換了日夜
     });
   });
   bgmVolRange.addEventListener('input', () => {
@@ -25811,6 +25878,7 @@
       resetArmed = true;
       resetSaveBtn.classList.add('armed');
       resetSaveBtn.textContent = L('全部刪掉？再點一次', '全部消す？もう一度', 'Erase all? Tap again');
+      inkRadio();
       return;
     }
     localStorage.removeItem(SAVE_KEY);
