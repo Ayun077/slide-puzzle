@@ -2537,16 +2537,39 @@
   function radioScene(box, todo) {
     const draw = window.SHOWA_TITLE.counter, w = settingsModal.clientWidth, h = settingsModal.clientHeight;
     if (!draw || !w || !h) return;
+    if (!rsCv) { rsCv = document.createElement('canvas'); rsCv.className = 'radio-scene'; rsCv.setAttribute('aria-hidden', 'true'); settingsModal.prepend(rsCv); }
+    const wide = document.getElementById('stageScene'), beside = !!(wide && wide.offsetWidth);
+    settingsModal.classList.toggle('beside', beside);
+    if (beside) { if (!todo) radioBeside(box, wide, w, h); return; }
+    settingsModal.style.removeProperty('--floor');
     const m = settingsModal.getBoundingClientRect(), k = m.width / settingsModal.offsetWidth || 1, a = box.getBoundingClientRect();
     const top = Math.round((a.top - m.top) / k), base = Math.round(Math.min(h - 14, (a.bottom - m.top) / k + 8)), right = Math.round((a.right - m.left) / k);
-    const sides = document.getElementById('stageScene'), seat = top > 92 && !(sides && sides.offsetWidth) ? top : null; // 電腦版兩側的店裡已經有貓，不畫第二隻
+    const seat = top > 92 ? top : null;
     const key = [w, h, base, seat, right, document.documentElement.dataset.skin].join();
-    if (!rsCv) { rsCv = document.createElement('canvas'); rsCv.className = 'radio-scene'; rsCv.setAttribute('aria-hidden', 'true'); settingsModal.prepend(rsCv); }
     const make = () => { if (key !== rsKey) { rsKey = key; rsTick = draw(rsCv, w, h, base, seat && right - 74, false, 0, '', seat); rsBorn = performance.now(); } };
     if (todo) { todo.push(make); return; }
     make();
     if (!rsRaf && !lessMotion()) rsRaf = requestAnimationFrame(radioStep);
   }
+  // 電腦版：兩側已經是同一間店，直接把那張切出中間這塊來貼，窗和檯面才接得起來；收音機站到同一條檯面上
+  function radioBeside(box, wide, w, h) {
+    paintStageScene();
+    const move = document.getElementById('stageMove'), a = settingsModal.getBoundingClientRect(), b = wide.getBoundingClientRect(), k = wide.width / b.width;
+    const x = a.left + settingsModal.clientLeft - b.left - RS_OUT, y = a.top + settingsModal.clientTop - b.top - RS_OUT, W = w + RS_OUT * 2, H = h + RS_OUT * 2;
+    // 檯面在畫面高度的 0.84；螢幕太矮、收音機放不下時才往下移
+    const floor = Math.max(24, Math.min(a.bottom - b.top - b.height * 0.84 - 2, h - box.offsetHeight - 22));
+    settingsModal.style.setProperty('--floor', `${Math.round(floor)}px`);
+    const key = ['beside', x, y, W, H, wide.width, wide.height, document.documentElement.dataset.skin].join();
+    if (key !== rsKey) {
+      rsKey = key; rsCv.width = Math.round(W * k); rsCv.height = Math.round(H * k);
+      const c = rsCv.getContext('2d', { willReadFrequently: false }), top = parseFloat(move.style.top) || 0;
+      c.drawImage(wide, -x * k, -y * k);
+      rsTick = () => c.drawImage(move, -x * k, (top - y) * k);
+      rsTick();
+    }
+    if (!rsRaf && !lessMotion()) rsRaf = requestAnimationFrame(radioStep);
+  }
+  const RS_OUT = 8; // 往外多畫一圈，蓋掉彈窗和機台殼的墨色邊
   function radioStep(now) { // 一秒三十格；設定關掉就停，意見箱蓋在上面時先不畫
     rsRaf = 0;
     if (settingsModal.classList.contains('hidden') || lessMotion()) return;
