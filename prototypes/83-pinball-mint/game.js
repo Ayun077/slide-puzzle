@@ -20908,6 +20908,7 @@
     try { return Math.max(1, currentWaveBill()); } finally { run.wave += 1; }
   }
   // 數字都照這一局算好，字條上寫多少就是多少
+  const BROKER_FEE = 0.15;
   function patronDeal(id) {
     const bill = currentWaveBill();
     const d = { id, need: PATRON_NEED[id], got: 0, done: '' };
@@ -20915,8 +20916,9 @@
     if (id === 'guard') d.cash = Math.round(bill * 0.10);
     if (id === 'nail') d.hits = patronHits();
     if (id === 'broker') {
-      const pool = ['gold', 'split', 'mult', 'abacus'], holes = run.pegs.filter(p => p.type === 'empty');
-      d.cash = Math.round(bill * 0.15);
+      const pool = ['gold', 'split', 'mult', 'abacus'], by = run.holeBy || {}, n = p => by[p.id] || 0;
+      const empty = run.pegs.filter(p => p.type === 'empty'), top = Math.max(0, ...empty.map(n)), holes = empty.filter(p => n(p) === top); // 珠子最常經過的空孔，裝了才有感
+      d.cash = Math.round(bill * BROKER_FEE);
       d.goal = Math.max(bill, Math.round(run.cash)) + d.cash;
       d.part = partFor(pool[Math.floor(Math.random() * pool.length)]);
       d.peg = holes.length ? holes[Math.floor(Math.random() * holes.length)].id : -1;
@@ -20936,7 +20938,7 @@
     eventSay.innerHTML = patronSay(id).map(t => `<span>${escHtml(t)}</span>`).join('');
     const row = (el, head, label, big) => { el.innerHTML = `<em>${escHtml(head)}</em><span>${escHtml(label)}</span><b>${escHtml(big)}</b>`; };
     row(eventGet, deal ? L('先裝', '先付け', 'Now') : bet ? L('打賭', '賭け', 'Bet') : L('拜託', 'お願い', 'Favor'),
-      deal ? L(`${T(PARTS[d.part], 'name')}，裝上空孔`, `${T(PARTS[d.part], 'name')}を空き穴へ`, `${T(PARTS[d.part], 'name')} in an empty slot`)
+      deal ? L(`${T(PARTS[d.part], 'name')}，裝在珠子最常走的孔`, `${T(PARTS[d.part], 'name')}を玉がよく通る穴へ`, `${T(PARTS[d.part], 'name')} in the busiest slot`)
         : nail ? L(`這一波，撞滿 ${d.hits} 下的珠子`, `この波で${d.hits}回当たった玉`, `Balls with ${d.hits}+ hits this wave`)
         : id === 'noodle' ? L('這一波打進左邊兩個袋子', 'この波で左の2つの袋へ', 'Left two pockets this wave')
         : id === 'kid' ? L('這一波撞到招財貓', 'この波で招き猫に当てる', 'Hit the lucky cat this wave')
@@ -22672,6 +22674,17 @@
   // ---- 換孔練習：上一波有零件幾乎沒被撞到，就帶玩家把它拔下來，裝到珠子常走的孔，波末看賺多少 ----
   // 教的是「裝哪裡比較賺」，順便教拔釘；只練一次，拔釘次數還給玩家
   const MOVE_NEAR = 16, MOVE_CLEARS = 9; // 打過這麼多關的老手不用教
+  // 這一局珠子從哪些空孔旁邊走過（黑市商人挑孔用）；他來過就不用記了
+  function holeTrack() {
+    if (run.vs || run.week || run.patronMet) return;
+    const by = run.holeBy || (run.holeBy = {});
+    run.balls.forEach(b => {
+      if (!b.inPlay) return;
+      const p = run.pegs.find(q => q.type === 'empty' && Math.hypot(q.x - b.x, q.y - b.y) < q.r + b.r + MOVE_NEAR);
+      if (p && b.holeId !== p.id) by[p.id] = (by[p.id] || 0) + 1;
+      b.holeId = p ? p.id : null;
+    });
+  }
   function moveLesTrack() {
     if (run.vs || run.mode !== 'campaign' || run.stage.id < 1 || tourSeen('move') || !run.balls.some(b => b.inPlay)) return; // 沒珠子時不動：上一波的紀錄要留到開講
     if (!run.near || run.near.wave !== run.wave) run.near = { wave: run.wave, by: {} };
@@ -23483,6 +23496,7 @@
   // 只影響畫面的逐幀更新（拖尾、閃光、粒子、飄字、震動）
   function stepVisuals(dt) {
     if (!run) return;
+    holeTrack();
     moveLesTrack();
     run.balls.forEach(b => { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 8) b.trail.shift(); });
     run.pegs.forEach(p => {
