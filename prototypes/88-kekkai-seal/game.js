@@ -1258,7 +1258,7 @@
       const firstCat = (lvl.cats || [])[0];
       const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
       failReason = meTrapped
-        ? '墨丸：「……你還真的發動了？我不是妖怪，快把紅線拿開！」'
+        ? '……你還真的發動了？我不是妖怪，快把紅線拿開！'
         : '我的貓形式神被你封進去了！紙貓跟我一樣，要留在線外。';
     } else if (!spiritsOk) {
       failReason = lvl.yokai2
@@ -3927,13 +3927,14 @@
       updateSpiritPowerUI();
       if (out.kind === 'dead') {
         meta.endless.fuStat.fail = (meta.endless.fuStat.fail || 0) + 1;
+        hideHintToast(); // 上一次「靈火還剩 1 盞」的泡泡別留在後面
         updateFailOverlayText();
         failOverlay.classList.add('open');
         showFailTails();
       } else if (out.kind === 'guard') showHintToast(`搭檔擋下了：「${res.failReason}」（不算失誤）`);
       else if (out.kind === 'free') showHintToast(`試印：「${res.failReason}」（這次不扣靈火）`);
       else if (out.kind === 'saved') showHintToast(`借命：「${res.failReason}」（留住最後 1 盞靈火）`);
-      else showHintToast(`墨丸：「${res.failReason}」（靈火還剩 ${spiritPower} 盞）`);
+      else showHintToast(`墨丸：「${res.failReason}靈火還剩 ${spiritPower} 盞。」`);
       endlessRun.night.grid = grid.map((r) => r.join('')).join('/');
       saveMeta();
     } else {
@@ -4002,7 +4003,7 @@
       failOverlay.classList.remove('open');
       updateSpiritPowerUI();
       renderBoard();
-      showHintToast('墨丸：「續命符燒掉了。這一夜再輸，就真的要從頭來了。」');
+      showHintToast('墨丸：「續命符燒掉了。這一趟再輸，就真的要從頭來了。」');
     });
   }
   const adReviveBtn = document.getElementById('adReviveBtn');
@@ -4022,7 +4023,7 @@
         failOverlay.classList.remove('open');
         updateSpiritPowerUI();
         renderBoard();
-        showHintToast('墨丸：「靈火借到了。這一夜再輸，就真的要從頭來了。」');
+        showHintToast('墨丸：「靈火借到了。這一趟再輸，就真的要從頭來了。」');
       });
     });
   }
@@ -4042,13 +4043,14 @@
       const st = endlessRun.stage;
       failBadge.textContent = '靈火燒盡・夜巡中斷';
       failTitle.textContent = `第 ${st} 夜 中斷`;
-      if (failDesc) failDesc.textContent = '靈火燃盡。墨丸把你拖回事務所了。';
+      if (failDesc) failDesc.textContent = canRevive() || canAdRevive() ? '現在續命，還能接著封這一夜。' : '墨丸把你拖回事務所了。';
       const row = (a, b, gold) => `<div><span>${a}</span>${gold ? `<b>${b}</b>` : `<span>${b}</span>`}</div>`;
+      // 是 0 的就不列：第一夜就倒，看到三個 0 只是白難過
       failKeep.innerHTML = [
-        row('袋裡的勾玉', String(endlessRun.pot)),
-        row('帶得回來', `+${Night.keptPot(endlessRun)}`, true),
-        row('最高紀錄', `第 ${meta.endless.best || 0} 夜`)
+        ...(endlessRun.pot ? [row('袋裡的勾玉', String(endlessRun.pot)), row('帶得回來', `+${Night.keptPot(endlessRun)}`, true)] : []),
+        ...(meta.endless.best ? [row('最高紀錄', `第 ${meta.endless.best} 夜`)] : [])
       ].join('');
+      failKeep.classList.toggle('hidden', !failKeep.innerHTML);
       if (endlessRun.unlocked) {
         document.getElementById('failUnlockNo').textContent = `第${endlessRun.unlocked}夜`;
         document.getElementById('failUnlockText').textContent = `下次可以直接從第 ${endlessRun.unlocked} 夜出發。`;
@@ -7942,7 +7944,21 @@
     nid('fuBookBtn').innerHTML = `夜符<small>${got}／${Night.FU.length}</small>`;
   }
 
+  /** 靈火燒盡、但還能續命：例如看續命廣告時遊戲被系統關掉 */
+  function deadCanRevive() {
+    const run = meta.endless.run;
+    return !!run && run.phase === 'dead' && !run.reviveUsed;
+  }
+
   function openNightPanel() {
+    if (deadCanRevive()) {
+      endlessRun = meta.endless.run;
+      showGame(0, 'endless');
+      updateFailOverlayText();
+      failOverlay.classList.add('open');
+      showFailTails();
+      return;
+    }
     if (meta.endless.run && meta.endless.run.phase === 'dead') settleNight();
     nightStartSel = meta.endless.lastStart || 1;
     nightTierSel = meta.endless.lastTier || 1;
@@ -8410,7 +8426,7 @@
     closeAllModals();
     if (Platform) Platform.gameplayStop();
     saveNightBoard();
-    if (meta.endless.run && meta.endless.run.phase === 'dead') settleNight();
+    if (meta.endless.run && meta.endless.run.phase === 'dead' && !deadCanRevive()) settleNight();
     closeNightResult();
     document.body.classList.remove('purified-mode');
     updateHomeUI();
