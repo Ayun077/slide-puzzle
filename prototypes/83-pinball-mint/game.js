@@ -870,6 +870,16 @@
     { scene: 29, bg: 7, zh: '店裡最後面有一台雙人彈珠台，是爺爺留下來的，前面擺著兩張椅子。', ja: '一番奥の台には、椅子が二つ並んでいる。', en: 'At the board in the back, there are two chairs.' },
     { scene: 20, bg: 7, zh: '爺爺的店，又開門做生意了。', ja: '祖父の店が、また開いた。', en: 'Grandpa\'s parlor is open again.' }
   ];
+  // 打贏社長、結局播完後的預告動畫（film.js 的 PAST）：通往「爺爺的年代」，內容之後才做。一句配一個鏡頭，最後一句是年輕的爺爺
+  const STORY_PAST = [
+    { scene: 25, bg: 7, zh: '打烊以後，店裡只剩下你。', ja: '店じまいのあと、残ったのは君ひとり。', en: 'After closing, only you are left.' },
+    { scene: 29, bg: 7, zh: '你在雙人台上打了一顆珠子。', ja: '祖父の二人台で、玉をひとつ打った。', en: 'You play one ball on Grandpa\'s board for two.' },
+    { scene: 22, bg: 7, zh: '珠子一直往下掉，怎麼都停不下來。', ja: '玉はどこまでも落ちて、止まらない。', en: 'It falls, and falls, and never stops.' },
+    { scene: 26, bg: 7, zh: '四十年前的冬天，店裡的燈還亮著。', ja: '四十年前の冬。店にはまだ灯がついていた。', en: 'Winter, forty years ago. The lights are still on.' },
+    { scene: 26, bg: 7, whoZh: '年輕的爺爺', whoJa: '若い頃の祖父', whoEn: 'Young Grandpa', zh: '「這麼晚還有客人啊。\n外面冷，進來打一局吧。」', ja: '「こんな時間に客か。\n外は寒い、一局打っていけ。」', en: '"A customer, this late?\nIt\'s cold out. Come in and play."' }
+  ];
+  const pastName = () => L('爺爺的年代', '祖父の時代', "GRANDPA'S DAYS");
+  const pastFilm = () => ({ reel: 'past', sign: pastName(), bg: 7, badge: L('預告', '予告', 'PREVIEW'), title: pastName(), lines: storyLines(STORY_PAST), endHint: L('製作中', '製作中', 'In the works') });
   // 終章「兩張椅子」：打通三十關後，跟社長補打四十年前約好的那一場。輸贏平手各有結尾，第一次遇到才自動播
   const CHAIRS_ID = 100;
   const CHAIRS_BOSS = { face: 'bs9', whoZh: '帝都造幣社長', whoJa: '帝都造幣社長', whoEn: 'Mint President' };
@@ -8789,7 +8799,7 @@
       const cleared = save.clearedStages || [];
       const entries = [{ kind: 'prologue' }];
       CHAPTER_STORY.forEach((st, ch) => entries.push({ kind: 'chapter', ch }));
-      entries.push({ kind: 'epilogue' }, { kind: 'chairs' });
+      entries.push({ kind: 'epilogue' }, { kind: 'past' }, { kind: 'chairs' });
       const NUM = ['壹', '貳', '參', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
       const info = e => {
         if (e.kind === 'prologue') return {
@@ -8807,6 +8817,15 @@
             open: on, parts: [{ on, t: L('結局', '結末', 'Ending') }],
             go: on && !done ? startChairs : null,
             play: () => ({ ...chairsHead(), lines: [...chairsLines('intro'), ...chairsLines(end)] })
+          };
+        }
+        if (e.kind === 'past') {
+          const on = cleared.includes(29);
+          return {
+            scene: 26, bg: 7, num: L('預告', '予告', 'Next'), title: on ? pastName() : L('？？？', '？？？', '???'),
+            sub: on ? L('四十年前的冬天', '四十年前の冬', 'Winter, forty years ago') : L('打倒帝都社長台後解鎖', '帝都社長台を倒すと開放', 'Defeat the President to unlock'),
+            open: on, parts: [{ on, t: L('製作中', '製作中', 'In the works') }],
+            film: true, play: pastFilm
           };
         }
         if (e.kind === 'epilogue') {
@@ -8865,7 +8884,7 @@
           sfxWoodThud();
           if (x.go) { x.go(); return; }
           const o = x.play();
-          (x.film ? playFilm : playStory)({ bg: x.bg, badge: o.badge, title: o.title, lines: o.lines });
+          (x.film ? playFilm : playStory)({ ...o, bg: x.bg });
         });
         reel.appendChild(card);
       });
@@ -12908,7 +12927,7 @@
   const filmFetch = () => filmLoad || (filmLoad = new Promise((ok, no) => {
     if (window.SHOWA_FILM) { ok(window.SHOWA_FILM); return; }
     const s = document.createElement('script');
-    s.src = './film.js?v=2';
+    s.src = './film.js?v=3';
     s.onload = () => (window.SHOWA_FILM ? ok(window.SHOWA_FILM) : no());
     s.onerror = no;
     document.head.appendChild(s);
@@ -12922,7 +12941,7 @@
     return true;
   };
   // 招牌的字要等字型到了再畫，不然會畫成系統字
-  const filmReady = () => Promise.all([filmFetch(), Promise.race([document.fonts ? document.fonts.load('900 30px "Shippori Mincho B1"', '昭和遊技場大當請求書帝造幣社博多麵酒×2$0123456789').catch(() => 0) : 0, new Promise(r => setTimeout(r, 2500))])]).then(([F]) => F);
+  const filmReady = () => Promise.all([filmFetch(), Promise.race([document.fonts ? document.fonts.load('900 30px "Shippori Mincho B1"', '昭和遊技場大當請求書帝造幣社博多麵酒年前爺的代祖父の時×2$0123456789').catch(() => 0) : 0, new Promise(r => setTimeout(r, 2500))])]).then(([F]) => F);
   const filmPrep = () => filmReady().then(F => {
     const go = () => { if (F && !film && filmWarmOne(F)) setTimeout(go, 40); };
     go();
@@ -12944,8 +12963,9 @@
     window.removeEventListener('resize', filmSize);
     film.cv.remove();
     film = null;
+    storySkipBtn.style.visibility = '';
     storyScene.classList.remove('film', 'talk', 'mute');
-    if (window.SHOWA_FILM) window.SHOWA_FILM.free();
+    if (window.SHOWA_FILM) { window.SHOWA_FILM.free(); window.SHOWA_FILM.use(); }
     filmAt = [0, 0];
   }
   // 點一下：換下一個鏡頭；最後一鏡先把話講完，再點才結束
@@ -12970,6 +12990,7 @@
       storyText.textContent = storyFull;
       if (line && line.who) storyText.style.minHeight = `${storyText.offsetHeight}px`; // 一個字一個字出來時，對話框不會長高
     }
+    storySkipBtn.style.visibility = F.SHOTS.length < 9 && line && line.who ? 'hidden' : ''; // 預告的最後一鏡：點一下就結束，略過鈕別壓到門簾
     if (!line || !line.who) return;
     const n = Math.ceil((u - s.delay) * 26), text = storyFull.slice(0, n);
     if (storyText.textContent !== text) storyText.textContent = text;
@@ -13010,6 +13031,8 @@
     filmReady().then(async F => {
       if (film !== me) return; // 等的時候已經略過
       if (!F) { filmStop(); playStory(opts, onDone); return; }
+      if (opts.reel) { F.free(); filmAt = [0, 0]; } // 店門口先備好的是序章
+      F.use(opts.reel, opts.sign);
       while (filmAt[0] < 2 && filmWarmOne(F)) { await new Promise(r => setTimeout(r)); if (film !== me) return; }
       me.F = F;
       filmSize();
@@ -15901,7 +15924,10 @@
         badge: isCampaignFinale ? L('終章', '終章', 'FINALE') : L('首領敗陣', '大将撃破', 'BOSS DOWN'),
         title: isCampaignFinale ? L('老店復興', '老舗復興', 'The Parlor Revived') : stageTitle(run.stage),
         lines
-      }, () => { if (conquerInfo) playConquerStamp(); endFinale(ended, debt); });
+      }, () => {
+        const go = () => { if (conquerInfo) playConquerStamp(); endFinale(ended, debt); };
+        if (dch === 9 && storyFresh('past')) { storyMark('past'); playFilm(pastFilm(), go); } else go();
+      });
     } else {
       if (conquerInfo) setTimeout(playConquerStamp, 420);
       endFinale(ended, debt);
@@ -26032,7 +26058,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
