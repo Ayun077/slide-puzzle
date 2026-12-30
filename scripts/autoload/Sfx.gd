@@ -12,6 +12,7 @@ const FREE_STYLES := ["marimba", "kalimba", "bubble", "wood"]  # musicbox、bell
 const SLIDE_NAMES := {"marimba": "木琴", "kalimba": "拇指琴", "bubble": "泡泡", "wood": "木頭（原本）", "musicbox": "音樂盒", "bell": "手搖鈴"}
 ## 音樂盒（小屋家具）放的唱片：程式合成的五首小曲（原創旋律，見下面 TUNES），唱片目錄與收集規則在 scripts/core/records.gd
 const Records = preload("res://scripts/core/records.gd")
+const WebMusic = preload("res://scripts/core/web_music.gd")  # 網頁版的音樂交給瀏覽器播，換歌不頓
 const NoteScale = preload("res://scripts/core/note_scale.gd")  # Do～Si 四個八度來回
 
 var _climb := 0  # 這一關目前爬到第幾個音
@@ -19,8 +20,8 @@ var _climb := 0  # 這一關目前爬到第幾個音
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
-var _music: AudioStreamPlayer
-var _music_alt: AudioStreamPlayer
+var _music: Node  # AudioStreamPlayer，網頁版是 WebMusic（用法一樣）
+var _music_alt: Node
 var _music_tween: Tween
 var _music_path := ""
 var _bg_muted := false
@@ -53,10 +54,10 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
-	_music = AudioStreamPlayer.new()
+	_music = WebMusic.make()
 	_music.volume_db = MUSIC_BASE_DB
 	add_child(_music)
-	_music_alt = AudioStreamPlayer.new()
+	_music_alt = WebMusic.make()
 	_music_alt.volume_db = -80.0
 	add_child(_music_alt)
 	apply_volume()
@@ -274,6 +275,7 @@ func play(name: String, pitch: float = 1.0) -> void:
 ## 同一首正在播就不重來；切歌時做平滑淡入淡出。
 func play_music(name: String) -> void:
 	_music_path = name
+	_waiting_for = ""
 	if not bool(SaveData.store.data["settings"].get("music", true)):
 		_stop_music_all()
 		return
@@ -310,6 +312,8 @@ func play_music(name: String) -> void:
 	if path == "":
 		_waiting_for = "res://audio/music/%s.ogg.bin" % name  # 網頁版：下載好就自動淡入切換
 		_want_download(_waiting_for, true)
+		if _music is WebMusic and _music.playing and _music.get_meta("track", "") != "":
+			return  # 下載好之前，原本那首繼續播
 		var fallback := _resolve_music("res://audio/music/game.ogg.bin")
 		if fallback != "":
 			if not (_music.playing and _music.get_meta("track", "") == "game"):
@@ -340,22 +344,24 @@ func _crossfade_to(stream: AudioStream, track_key: String, dur: float = 0.8) -> 
 		_music.volume_db = target_db
 		_music.play()
 		return
-	var had_prev := _music.playing and _music.stream != null
+	var had_prev: bool = _music.playing and _music.stream != null
 	if had_prev and _music_alt:
-		var old_p := _music
-		_music = _music_alt
-		_music_alt = old_p
+		if not (_music is WebMusic) or _music.sounding:  # 還在解、沒出聲的那個直接換歌，不要動到正在響的
+			var old_p := _music
+			_music = _music_alt
+			_music_alt = old_p
 		_music.stream = stream
 		_music.set_meta("track", track_key)
 		_music.volume_db = -40.0
 		_music.stream_paused = _bg_muted
 		_music.play()
-		_music_tween = create_tween().set_parallel(true)
-		_music_tween.tween_property(_music, "volume_db", target_db, dur)
-		_music_tween.tween_property(_music_alt, "volume_db", -45.0, dur)
-		_music_tween.chain().tween_callback(func():
-			if is_instance_valid(_music_alt):
-				_music_alt.stop())
+		if _music is WebMusic and not _music.sounding:  # 新的那首解好才開始淡，中間不會安靜
+			for p: Node in [_music, _music_alt]:
+				if p.heard.is_connected(_fade_over):
+					p.heard.disconnect(_fade_over)
+			_music.heard.connect(_fade_over.bind(dur), CONNECT_ONE_SHOT)
+		else:
+			_fade_over(dur)
 	else:
 		_music.stream = stream
 		_music.set_meta("track", track_key)
@@ -364,6 +370,17 @@ func _crossfade_to(stream: AudioStream, track_key: String, dur: float = 0.8) -> 
 		_music.play()
 		_music_tween = create_tween()
 		_music_tween.tween_property(_music, "volume_db", target_db, 0.35)
+
+
+func _fade_over(dur: float) -> void:
+	if _music_tween and _music_tween.is_valid():
+		_music_tween.kill()
+	_music_tween = create_tween().set_parallel(true)
+	_music_tween.tween_property(_music, "volume_db", _target_music_db(), dur)
+	_music_tween.tween_property(_music_alt, "volume_db", -45.0, dur)
+	_music_tween.chain().tween_callback(func():
+		if is_instance_valid(_music_alt):
+			_music_alt.stop())
 
 
 func record_in_game() -> bool:
@@ -467,10 +484,12 @@ func _file_stream(path: String) -> AudioStream:
 		var o := AudioStreamOggVorbis.load_from_buffer(bytes)
 		if o:
 			o.loop = true
+			o.set_meta("path", path)
 		return o
 	var s := AudioStreamMP3.new()
 	s.data = bytes
 	s.loop = true
+	s.set_meta("path", path)
 	return s
 
 
