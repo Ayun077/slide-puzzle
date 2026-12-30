@@ -9,6 +9,7 @@ var rows: Array = []
 var px := 8.0           # 每格像素
 var silhouette := false # 未解鎖：只畫剪影
 var reveal := 1.0       # 0～1，由上往下逐列顯示（過關演出用）
+var unit := 0  # 大於 0：方塊和框都用這麼大的像素畫（結束場景用 4），px 要是它的倍數
 var framed := false
 var frame_style := ""   # 相框造型，空字串 = 玩家目前使用的     # 是否畫木框底（白色格子在奶油色卡片上才看得清楚）
 var _fback: ImageTexture  # 像素模式的相框（框身、裝飾），大小或樣式變了才重畫
@@ -78,8 +79,21 @@ func set_reveal(v: float) -> void:
 
 
 ## 像素模式（--pixel）：相框一格 u 像素畫在 Image 上，框寬 5 格（約 14px）
+## 有亮邊暗邊的像素方塊，跟盤面的積木同一種（2026-12-30 開發者：結束畫面的圖「好像都沒像素」）
+func _chunk(r: Rect2, col: Color) -> void:
+	var u := float(unit)
+	var a := r.position
+	var n := r.size.x
+	draw_rect(r, col.darkened(0.45))
+	draw_rect(Rect2(a + Vector2(u, u), Vector2(n - u * 2, n - u * 2)), col)
+	draw_rect(Rect2(a + Vector2(u, u), Vector2(n - u * 2, u)), col.lightened(0.35))
+	draw_rect(Rect2(a + Vector2(u, u), Vector2(u, n - u * 2)), col.lightened(0.35))
+	draw_rect(Rect2(a + Vector2(u, n - u * 2), Vector2(n - u * 2, u)), col.darkened(0.22))
+	draw_rect(Rect2(a + Vector2(n - u * 2, u * 2), Vector2(u, n - u * 3)), col.darkened(0.22))
+
+
 func _pixel_frame() -> void:
-	var u := 3 if minf(size.x, size.y) >= 110.0 else 2
+	var u := unit if unit > 0 else (3 if minf(size.x, size.y) >= 110.0 else 2)
 	var bw := 5
 	var m := bw + 8  # 裝飾會超出框外（積雪、錨）
 	var inner := Vector2i(ceili(size.x / u), ceili(size.y / u))
@@ -128,7 +142,10 @@ func _draw() -> void:
 				if age < LIGHT_SEC:
 					later.append([r, col, age / LIGHT_SEC])
 					continue
-			draw_rect(r, col)
+			if unit > 0:
+				_chunk(Rect2(Vector2(x, y) * px, Vector2(px, px)), col)
+			else:
+				draw_rect(r, col)
 	for e in later:
 		var t: float = e[2]
 		var rr: Rect2 = e[0]

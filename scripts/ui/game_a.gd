@@ -2778,7 +2778,16 @@ func _check_end() -> void:
 		var ws_now := WinStreak.count(SaveData.store)
 		if ws_now >= 2 and not (is_custom or is_daily or is_night or is_tower or is_fest or is_endless or is_push):
 			why += "\n" + tr("主線連續過 %d 關要沒了，用道具就能保住！") % ws_now
-		_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns, _lose_picture())
+		if PixelUi.on():  # 滿版場景（2026-12-30）
+			var half: bool = _thumb != null and _thumb.progressive
+			if btns.size() >= 3:  # 有救援道具時，重來和離開併成一排小木片
+				var tail := btns.slice(-2)
+				btns = btns.slice(0, -2)
+				btns.append(tail.map(func(b: Array) -> Array: return b.slice(0, 2)))
+			_overlay = load("res://scripts/ui/lose_scene.gd").new(null).make(self, {"title": tr("營火熄了"), "note": why, "rows": level["picture"]["rows"] if half else [],
+				"lit": _thumb.lit.duplicate() if half else {}, "left": board.remaining(), "boss": String(_boss.get("kind", ""))}, btns)
+		else:
+			_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns, _lose_picture())
 		Sfx.play("lose")
 
 

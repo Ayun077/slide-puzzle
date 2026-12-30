@@ -148,8 +148,8 @@ func _ready() -> void:
 				SaveData.check_stickers()  # 之前的貼紙先領完，只看這一關新拿到的
 			if it in SIDE:
 				pass
-			elif wl > 0 or it in ["intro", "boss", "settings", "win", "lose"]:
-				var g: Node = await _open("res://scenes/game_a.tscn", wl if wl > 0 else (3 if it == "win" else 12))
+			elif wl > 0 or it in ["intro", "boss", "settings", "win", "lose", "loset", "loseb", "losen"]:
+				var g: Node = await _open("res://scenes/game_a.tscn", wl if wl > 0 else (3 if it == "win" else (30 if it == "loseb" else 12)))
 				if g._overlay:
 					g._close_overlay()
 				match "win" if wl > 0 else it:
@@ -168,6 +168,18 @@ func _ready() -> void:
 								g.view.tapped.emit(int(b))
 								await get_tree().create_timer(0.45).timeout
 						await get_tree().create_timer(3.0).timeout
+					"loset", "loseb", "losen":  # 照解答走一半再判輸：托盤滿（有救援道具）、頭目、沒有圖的關
+						var sol: Array = g.level["solution"]
+						for i in sol.size() / 2:
+							if g.board.state == 0 and g.board.is_alive(int(sol[i])):
+								g.view.tapped.emit(int(sol[i]))
+								await get_tree().create_timer(0.45).timeout
+						if it == "losen":
+							g._thumb = null
+						g.board.state = 2
+						g.board.lose_reason = {"loset": "buffer", "loseb": "boss", "losen": "leftover"}[it]
+						g._check_end()
+						await get_tree().create_timer(1.5).timeout
 					"lose":  # 一直亂點，撞到沒有愛心
 						for round in 60:
 							if g.board.state != 0:
@@ -210,5 +222,14 @@ func _ready() -> void:
 			_sv.get_texture().get_image().save_png("%s/%s_%s_%s.png" % [_arg("out", ""), _arg("tag", "new"), lang, it])
 			print("shot ", lang, " ", it, " ", "OK" if ok else "沒開", note)
 			if ok and "--tap" in OS.get_cmdline_user_args():
+				if it == "lose":  # 真的按撤銷：要關掉失敗畫面、接著玩
+					var g: Node = box.get_parent()
+					for b: Button in box.find_children("*", "Button", true, false):
+						if b.text.contains("撤銷"):
+							await _click(b)
+							break
+					await get_tree().create_timer(1.0).timeout
+					print("shot 按撤銷 ", "OK 接著玩" if g._overlay == null and g.board.state == 0 else "沒過")
+					continue
 				await _tap(box, it)
 	get_tree().quit()

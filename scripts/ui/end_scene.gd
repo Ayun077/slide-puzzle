@@ -3,6 +3,7 @@ extends "res://scripts/ui/level_bg.gd"
 ## 每一種結束各做各的場景：endless_end.gd（無限模式）、win_scene.gd（主線過關）。
 
 const WinCard = preload("res://scripts/ui/win_card.gd")
+const FRIENDS := ["squirrel", "rabbit"]  # 還沒有寵物時，來的是森林裡的動物
 
 
 func _stage(g: Control) -> Control:
@@ -74,3 +75,52 @@ func _say(root: Control, s: String, fs: int, r: Rect2, c: Color, edge := true) -
 	l.position = r.position
 	l.size = r.size
 	return l
+
+
+## 一張紙籤寫消息，底邊在 y；回傳上面還能用到哪裡
+func _note(root: Control, text: String, y: float) -> float:
+	if text == "":
+		return y
+	var l := Ui.label(Ui.no_orphan(text), 26, INK)
+	var f := l.get_theme_font("font")
+	var tw := minf(600.0, f.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 26).x + 96.0)  # 留寬一點，不然會多折一行壓到按鍵
+	var th := f.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, tw - 88.0, 26).y + 26.0
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_stylebox_override("normal", PixelUi.box(PixelUi.CREAM, "plain", 0))
+	l.set_meta("note", true)
+	root.add_child(l)
+	l.size = Vector2(tw, th)
+	l.set_deferred("size", Vector2(tw, th))  # 自動換行的字第一次會用寬度 0 算高度，等寬度定了再設一次
+	l.position = Vector2((W * U - tw) * 0.5, y - th)
+	return y - th - 16.0
+
+
+## 掛在畫下面的小牌子
+func _hang_tag(root: Control, inside: Control) -> Control:
+	var tag := PanelContainer.new()
+	var sb: StyleBox = PixelUi.box(PixelUi.CREAM, "plain", 0)
+	sb.content_margin_left = 20
+	sb.content_margin_right = 24
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 8
+	tag.add_theme_stylebox_override("panel", sb)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_child(inside)
+	root.add_child(tag)
+	tag.size = tag.get_combined_minimum_size()
+	return tag
+
+
+## 在場的動物：頭目關是頭目，其他是帶出門的寵物，不夠就請森林裡的動物
+func _guests(boss: String) -> Array:
+	if boss != "":
+		return [boss]
+	var kinds := []
+	for id: String in Products.active_pets(Products.shop(SaveData.store)):
+		if kinds.size() < 2 and CabinView.PET_KIND.has(id):
+			kinds.append(CabinView.PET_KIND[id])
+	for k: String in FRIENDS:
+		if kinds.size() < 2 and not k in kinds:
+			kinds.append(k)
+	return kinds
