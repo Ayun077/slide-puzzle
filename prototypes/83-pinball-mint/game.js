@@ -31,7 +31,7 @@
   const stripMark = document.getElementById('stripMark');
 
   const canvas = document.getElementById('mintCanvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: false }); // 每格重畫，放顯示卡；其他畫布見 title.js 開頭
   const W = canvas.width;   // 600
   const H = canvas.height;  // 760
   const CHUTE_X = 536;      // Main playfield x: 22..536 (width 514), shooter chute x: 536..578
@@ -513,7 +513,7 @@
     '換':'换','救':'救','溝':'沟','重':'重','微':'微','調':'调','搖':'摇','帶':'带','築':'筑','地':'地'
   };
   // 上表沒列到的字（'繁簡繁簡…' 成對排列）；缺字會讓簡中畫面繁簡混雜
-  '趕赶獸兽齋斋髏髅湊凑絕绝噓嘘囉啰髮发乾干惡恶撈捞癢痒謝谢蔥葱飯饭魚鱼鰻鳗噹当膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉嚇吓捨舍爐炉轎轿'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
+  '趕赶獸兽齋斋髏髅湊凑絕绝噓嘘囉啰髮发乾干惡恶撈捞癢痒謝谢蔥葱飯饭魚鱼鰻鳗噹当膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉嚇吓捨舍爐炉轎轿凱凯叢丛嶽岳歐欧瀧泷繡绣衛卫鮮鲜術术沖冲'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
   function toHans(str) {
     return String(str).replace(/./g, ch => HANS_MAP[ch] || ch);
   }
@@ -1060,6 +1060,8 @@
         lose: ['「第 {n} 關是不是很難？我長大也要打打看！」', '「第{n}台って難しいの？大きくなったらやってみたい！」', '"Is stage {n} hard? I\'ll try it when I grow up!"'],
         win: ['「你{w}打過第 {n} 關了對不對？好厲害！」', '「{w}第{n}台をクリアしたんでしょ？すごい！」', '"You beat stage {n}, right? Awesome!"'],
         idle: ['「招財貓今天會出來嗎？我等好久了。」', '「今日は招き猫、出るかな？ずっと待ってるんだ。」', '"Will the lucky cat come out today? I\'ve been waiting."'],
+        lend: ['「我這顆彈珠借你，只能打一局喔！」', '「この玉、貸してあげる。一回だけだよ！」', '"You can borrow my marble. Just one game!"'], // 還有沒買的彈珠時第一句，旁邊有「借彈珠」
+        ask: ['「那顆彈珠好打嗎？店裡也有賣喔！」', '「あの玉、どうだった？お店でも売ってるよ！」', '"How was that marble? The shop sells it too!"'], // 用過之後問一次
         gift: ['「你爺爺那顆彈珠，有沒有收好？」', '「おじいさんの玉、大事にしてる？」', '"Are you taking good care of your grandpa\'s marble?"']
       }
     },
@@ -6698,7 +6700,7 @@
     if (globalThis.__SHOWA_HEADLESS) return;
     const go = () => setTimeout(() => {
       const s = document.createElement('script');
-      s.src = './vista-art.js?v=3';
+      s.src = './vista-art.js?v=4';
       s.onload = () => { if (window.VISTA) ok(window.VISTA); };
       s.onerror = () => { vistaArt = null; };
       document.head.appendChild(s);
@@ -6708,16 +6710,16 @@
   // ===== 機台背面：一區一張名畫，過一關亮一段，只當收藏 =====
   // 畫圖在 back-print.js，用到才下載。亮了沒直接看過關紀錄，不另外存
   const BACK_PRINTS = [
-    { zh: ['燕子花圖', '尾形光琳', '沒有水，也沒有橋。一片金光裡，只有燕子花靜靜開著。'], ja: ['燕子花図屏風', '尾形光琳', '水も橋も描かれていない。金色の光の中に、燕子花だけが静かに咲く。'], en: ['Irises', 'Ogata Korin', 'No water, no bridge. Only irises, blooming quietly in a field of gold.'] },
-    { zh: ['鳥獸戲畫', '高山寺藏', '這卷畫沒有寫一個字。兔子和青蛙，就這樣玩了八百多年。'], ja: ['鳥獣戯画', '高山寺蔵', '言葉はひとつも書かれていない。兎と蛙は、八百年あまり遊びつづけている。'], en: ['Frolicking Animals', 'Kosan-ji', 'Not one word is written here. Rabbit and frog have played on for 800 years.'] },
-    { zh: ['紅白梅圖', '尾形光琳', '河水打著漩渦流過。紅梅和白梅，隔著岸對望。'], ja: ['紅白梅図屏風', '尾形光琳', '渦を巻いて川が流れる。紅梅と白梅が、岸をへだてて向かいあう。'], en: ['Red and White Plums', 'Ogata Korin', 'The river swirls by. Red plum and white plum gaze across it.'] },
-    { zh: ['相馬舊王城', '歌川國芳', '荒廢的舊宮裡，公主念起咒語。黑暗中，大骷髏掀開了竹簾。'], ja: ['相馬の古内裏', '歌川国芳', '荒れた古い御所で、姫が呪文をとなえる。闇の中から、大きな骸骨が御簾を破る。'], en: ['The Skeleton Spectre', 'Utagawa Kuniyoshi', 'In a ruined palace, a princess chants. Out of the dark, a giant skeleton parts the blinds.'] },
-    { zh: ['凱風快晴', '葛飾北齋', '南風輕輕地吹，天空放晴。整座富士山，靜靜地紅了。'], ja: ['凱風快晴', '葛飾北斎', '南風がそっと吹き、空が晴れる。富士の山が、静かに赤く染まる。'], en: ['Red Fuji', 'Katsushika Hokusai', 'A soft south wind, a clear sky. All of Mount Fuji quietly turns red.'] },
-    { zh: ['蒲原夜之雪', '歌川廣重', '雪落在很少下雪的蒲原。夜裡好安靜，只聽見趕路的腳步聲。'], ja: ['蒲原 夜之雪', '歌川広重', 'めったに雪の降らない蒲原に、雪が積もる。静かな夜、旅人の足音だけがする。'], en: ['Evening Snow at Kanbara', 'Utagawa Hiroshige', 'Snow falls on Kanbara, where snow is rare. In the still night, only footsteps.'] },
-    { zh: ['大橋驟雨', '歌川廣重', '傍晚的雨說下就下。橋上的人縮著身子走，對岸只剩淡淡的影子。'], ja: ['大はしあたけの夕立', '歌川広重', '夕立がふいに降りだす。橋の人は身をちぢめ、向こう岸は淡い影になる。'], en: ['Sudden Shower at Ohashi', 'Utagawa Hiroshige', 'Evening rain, all at once. People hunch along the bridge; the far shore fades to a shadow.'] },
-    { zh: ['大谷鬼次', '東洲齋寫樂', '戲台上，他斜著眼，慢慢張開雙手。壞人出場了。'], ja: ['三代目大谷鬼次', '東洲斎写楽', '舞台の上、にらみをきかせ、ゆっくり両手を広げる。悪役の登場だ。'], en: ['Otani Oniji III', 'Toshusai Sharaku', 'On stage he glares, and slowly spreads his hands. The villain has arrived.'] },
-    { zh: ['見返美人', '菱川師宣', '走著走著，她忽然回頭。是誰叫了她，畫裡沒有說。'], ja: ['見返り美人図', '菱川師宣', '歩いていた彼女が、ふと振り返る。誰が呼んだのか、絵は語らない。'], en: ['Beauty Looking Back', 'Hishikawa Moronobu', 'Walking by, she suddenly looks back. Who called her, the painting never says.'] },
-    { zh: ['神奈川沖浪裏', '葛飾北齋', '大浪高高舉起，小船伏在浪底。遠遠的富士山，一動也不動。'], ja: ['神奈川沖浪裏', '葛飾北斎', '大波が高く立ち、小舟は波の底に伏せる。遠くの富士は、少しも動かない。'], en: ['The Great Wave', 'Katsushika Hokusai', 'The wave rears up; small boats crouch below. Far away, Mount Fuji does not move.'] }
+    { zh: ['燕子花圖', '尾形光琳', '出自《伊勢物語》：男子離京遠行，在八橋看到燕子花，寫下想念妻子的歌。光琳家裡是京都的和服店，同一叢花重複出現，像用型紙印布。'], ja: ['燕子花図屏風', '尾形光琳', '『伊勢物語』の一場面。都を離れた男が八橋で燕子花を見て、妻を思う歌をよんだ。光琳の家は京都の呉服商。同じ花の形がくり返し出てくるのは、型紙で布を染めるのに似ている。'], en: ['Irises', 'Ogata Korin', 'From The Tales of Ise: far from Kyoto, a man sees irises at Yatsuhashi and writes a poem missing his wife. Korin came from a family of kimono merchants, and the same clumps repeat as if stenciled on cloth.'] },
+    { zh: ['鳥獸戲畫', '高山寺藏', '平安時代的墨筆長卷，傳到京都高山寺。畫上沒有文字，誰畫的、為什麼畫，到現在都沒有定論。'], ja: ['鳥獣戯画', '高山寺蔵', '平安時代に墨で描かれた絵巻で、京都の高山寺に伝わる。文字がなく、誰が何のために描いたのか、今もはっきりしない。'], en: ['Frolicking Animals', 'Kosan-ji', 'An ink scroll from the Heian period, handed down at Kosan-ji in Kyoto. It has no text, and nobody knows for sure who drew it or why.'] },
+    { zh: ['紅白梅圖', '尾形光琳', '光琳晚年的作品，原本是津輕家的收藏。他學宗達的畫法，把河放在正中間，紅梅白梅分在兩岸。'], ja: ['紅白梅図屏風', '尾形光琳', '光琳晩年の作で、もとは津軽家に伝わった。宗達に学び、川を真ん中に置いて、紅梅と白梅を両岸に分けた。'], en: ['Red and White Plums', 'Ogata Korin', 'A late work by Korin, once owned by the Tsugaru family. Learning from Sotatsu, he put the river in the middle and a plum tree on each bank, one red, one white.'] },
+    { zh: ['相馬舊王城', '歌川國芳', '平將門死後，女兒瀧夜叉姬躲在相馬的舊宮殿，用妖術召來骷髏，對付前來的武士光國。小說裡是一群骷髏，國芳畫成了一隻。'], ja: ['相馬の古内裏', '歌川国芳', '平将門の死後、娘の滝夜叉姫は相馬の古い御所にこもり、妖術で骸骨を呼び出して武士の光国と戦う。小説では骸骨の群れだが、国芳は大きな一体にした。'], en: ['The Skeleton Spectre', 'Utagawa Kuniyoshi', 'After the rebel Masakado dies, his daughter hides in his ruined palace and calls up skeletons against the warrior Mitsukuni. The novel has a crowd of them. Kuniyoshi drew one giant.'] },
+    { zh: ['凱風快晴', '葛飾北齋', '「凱風」就是南風。夏末秋初的清晨，富士山有時會被朝陽照紅。北齋七十多歲畫的《富嶽三十六景》之一，俗稱「赤富士」。'], ja: ['凱風快晴', '葛飾北斎', '「凱風」は南風のこと。夏の終わりから初秋の早朝、富士は朝日で赤く見えることがある。北斎が七十代で描いた「冨嶽三十六景」の一枚で、「赤富士」の名で知られる。'], en: ['Red Fuji', 'Katsushika Hokusai', 'The Japanese title means a south wind on a clear day. On early mornings around the end of summer, the sun can turn Fuji red. One of the Thirty-Six Views that Hokusai made in his seventies.'] },
+    { zh: ['蒲原夜之雪', '歌川廣重', '《東海道五十三次》的一站，在今天的靜岡。蒲原很少下雪，一般認為是廣重為了讓整套畫有變化，才加了這場雪。'], ja: ['蒲原 夜之雪', '歌川広重', '「東海道五十三次」の宿場のひとつで、今の静岡県にある。蒲原はめったに雪が降らない。揃いの絵に変化をつけるため、広重が雪景色にしたと考えられている。'], en: ['Evening Snow at Kanbara', 'Utagawa Hiroshige', 'A stop on the Tokaido road, in today’s Shizuoka. Kanbara rarely gets snow. Hiroshige is thought to have added it to give the series some variety.'] },
+    { zh: ['大橋驟雨', '歌川廣重', '廣重過世前一年的作品，畫隅田川上的新大橋。三十年後，梵谷在巴黎用油彩照著畫了一張。'], ja: ['大はしあたけの夕立', '歌川広重', '広重が亡くなる前の年の作。隅田川にかかる新大橋を描いた。三十年後、パリにいたゴッホが油絵で模写している。'], en: ['Sudden Shower at Ohashi', 'Utagawa Hiroshige', 'Made the year before Hiroshige died, showing the Shin-Ohashi bridge over the Sumida River. Thirty years later, Van Gogh copied it in oils in Paris.'] },
+    { zh: ['大谷鬼次', '東洲齋寫樂', '1794 年歌舞伎裡的惡棍江戶兵衛，由大谷鬼次飾演。寫樂不替演員美化，當時的人嫌太像，他一兩年就不畫了。'], ja: ['三代目大谷鬼次', '東洲斎写楽', '1794年の歌舞伎で、大谷鬼次が演じた悪党の江戸兵衛。写楽は役者を美化しなかった。真に迫りすぎて人気は続かず、一、二年で描くのをやめた。'], en: ['Otani Oniji III', 'Toshusai Sharaku', 'Actor Otani Oniji as the villain Edobei, in a kabuki play of 1794. Sharaku did not flatter his actors. People found it too real, and he stopped within a year or two.'] },
+    { zh: ['見返美人', '菱川師宣', '師宣原本做衣服的刺繡和貼箔，所以和服畫得特別細。帶子是當時流行的「吉彌結」，學自一位紅牌女形。'], ja: ['見返り美人図', '菱川師宣', '師宣はもともと着物に刺繍や箔をほどこす職人で、衣装の描写が細かい。帯は人気の女形、上村吉弥から広まった「吉弥結び」。'], en: ['Beauty Looking Back', 'Hishikawa Moronobu', 'Moronobu began as a craftsman, decorating kimono with embroidery and foil, and the robe shows it. Her sash is tied in a style made popular by a star kabuki actor.'] },
+    { zh: ['神奈川沖浪裏', '葛飾北齋', '和赤富士同一套。浪底下是往江戶送鮮魚的快船，遠處那座小小的山就是富士山。藍色用的是歐洲傳來的新顏料。'], ja: ['神奈川沖浪裏', '葛飾北斎', '赤富士と同じ「冨嶽三十六景」の一枚。波の下にいるのは江戸へ鮮魚を運ぶ舟で、遠くの小さな山が富士。青にはヨーロッパから来た新しい絵の具が使われている。'], en: ['The Great Wave', 'Katsushika Hokusai', 'From the same series as Red Fuji. The boats under the wave carried fresh fish to Edo, and the small peak far behind is Mount Fuji. The blue uses a new pigment from Europe.'] }
   ];
   const backText = (ch, i) => { const p = BACK_PRINTS[ch]; return L(p.zh[i], p.ja[i], p.en[i]); };
   const backStages = ch => STAGES.filter(s => s.ch === ch);
@@ -6727,7 +6729,7 @@
   const backFetch = () => backLoad || (backLoad = new Promise((ok, no) => {
     if (globalThis.__SHOWA_HEADLESS) { no(new Error('headless')); return; }
     const s = document.createElement('script');
-    s.src = './back-print.js?v=2';
+    s.src = './back-print.js?v=3';
     s.onload = () => (window.BACK_PRINT ? ok(window.BACK_PRINT) : no(new Error('back-print')));
     s.onerror = () => no(new Error('back-print'));
     document.head.appendChild(s);
@@ -6738,7 +6740,9 @@
   const backWarmRun = () => { const st = run && run.mode === 'campaign' && run.stage; if (st && !save.clearedStages.includes(st.id)) backWarm(st.ch || 0); }; // 打第一次的關：先把這一區的畫載好
   const backFit = (cv, B, ch, w) => { cv.width = Math.max(1, Math.round(w * Math.min(3, window.devicePixelRatio || 1))); cv.height = Math.round(cv.width / B.ratio(ch)); };
 
-  // 第一次過關：盤面翻到背面，珠子沿著畫跑，亮起這一關的部分。點一下、返回鍵都能跳過；圖還沒載好就直接進結算
+  // 名字、作者、亮幾段、介紹：手帖點開和整張亮完都用這一份
+  const backCard = (ch, lit) => `<div class="bv-card"><div class="bv-name"><b>${escHtml(backText(ch, 0))}</b><small>${escHtml(backText(ch, 1))}</small>${backPips(lit)}</div>${backText(ch, 2).match(/[^。.]+(?:。|\.(?= |$)|$)/g).map(t => `<p class="bv-note">${escHtml(t.trim())}</p>`).join('')}</div>`;
+  // 第一次過關：盤面翻到背面，珠子沿著畫跑，亮起這一關的部分。點一下、返回鍵都能跳過（第三關整張亮完要按「繼續」）；圖還沒載好就直接進結算
   let backShowEnd = null;
   function playBackShow(stage, done) {
     const ch = stage.ch || 0, ready = backReady[ch], step = backStages(ch).findIndex(s => s.id === stage.id);
@@ -6747,16 +6751,18 @@
     if (first) { save.backSeen = 1; persist(); }
     const el = document.createElement('div');
     el.id = 'backShow';
-    el.className = 'modal back-show';
+    el.className = `modal back-show${full ? ' full' : ''}`; // 整張亮完：底下是介紹，按「繼續」才走
     el.innerHTML = `<div class="bs-stage"><canvas class="bs-front"></canvas><canvas class="bs-back"></canvas></div>
-      <div class="bs-name"><b>${escHtml(backText(ch, 0))}</b>${backPips(lit)}${first ? `<small>${L('過一關亮一段，手帖裡看得到', '1台クリアで1段つく。手帖で見られる', 'Each clear lights a part. See it in your notebook')}</small>` : ''}</div>`;
+      ${full ? `<div class="bs-full">${backCard(ch, lit)}<div class="show-actions"><button type="button" class="show-btn" data-next>${L('繼續', '次へ', 'Continue')}</button></div></div>` : `<div class="bs-name"><b>${escHtml(backText(ch, 0))}</b>${backPips(lit)}${first ? `<small>${L('過一關亮一段，手帖裡看得到', '1台クリアで1段つく。手帖で見られる', 'Each clear lights a part. See it in your notebook')}</small>` : ''}</div>`}`;
     (endModal.parentNode || document.body).appendChild(el);
     const front = el.querySelector('.bs-front'), back = el.querySelector('.bs-back'), box = el.querySelector('.bs-stage');
-    const bw = box.clientWidth, bh = box.clientHeight, w = Math.min(bw, bh * B.ratio(ch));
-    back.style.width = `${w}px`; back.style.height = `${w / B.ratio(ch)}px`;
-    backFit(back, B, ch, w);
+    const bw = box.clientWidth, bh = box.clientHeight;
+    const fitBack = () => { const w = Math.min(box.clientWidth, box.clientHeight * B.ratio(ch)); back.style.width = `${w}px`; back.style.height = `${w / B.ratio(ch)}px`; backFit(back, B, ch, w); };
+    fitBack();
+    back.getContext('2d', { willReadFrequently: false }); // 每格重畫
     const paint = B.runner(back, d, lit, step);
-    let raf = 0, timer = 0, over = false;
+    let raf = 0, timer = 0, over = false, read = false;
+    back.addEventListener('contextrestored', () => { if (read || still) paint(1); }); // 停著讀介紹時沒在重畫
     const end = () => {
       if (over) return;
       over = true; backShowEnd = null;
@@ -6765,8 +6771,15 @@
     };
     backShowEnd = end;
     const born = performance.now();
-    el.addEventListener('click', () => { if (performance.now() - born > 250) end(); }); // 打珠時的連點不算跳過
-    const hold = () => { timer = setTimeout(end, (full ? 1100 : 500) + (first ? 1600 : 0)); };
+    // 整張亮完：動畫中點一下先跳到畫好，介紹出來後只有按鈕能走，免得打珠的連點把介紹點掉
+    const showRead = () => {
+      if (over || read) return;
+      read = true; cancelAnimationFrame(raf); front.remove(); back.getAnimations().forEach(a => a.cancel()); back.style.visibility = ''; fitBack(); paint(1); // 字型這時才載好，行數會變，圖重量一次
+      el.classList.add('read');
+      el.querySelector('[data-next]').addEventListener('click', () => { sfxWoodThud(); end(); });
+    };
+    el.addEventListener('click', () => { if (performance.now() - born > 250) { if (full) showRead(); else end(); } }); // 打珠時的連點不算跳過
+    const hold = () => { if (full) showRead(); else timer = setTimeout(end, 500 + (first ? 1600 : 0)); };
     if (still) { front.remove(); paint(1); hold(); return; }
     const fw = Math.min(bw, bh * canvas.width / canvas.height);
     front.width = canvas.width; front.height = canvas.height; front.style.width = `${fw}px`;
@@ -6775,10 +6788,10 @@
     sfxWoodThud();
     const turn = (n, a, b, ease) => n.animate([{ transform: `perspective(900px) rotateY(${a}deg)` }, { transform: `perspective(900px) rotateY(${b}deg)` }], { duration: 200, easing: ease, fill: 'both' });
     turn(front, 0, 90, 'ease-in').onfinish = () => {
-      if (over) return;
+      if (over || read) return;
       front.remove(); back.style.visibility = '';
       turn(back, -90, 0, 'ease-out').onfinish = () => {
-        if (over) return;
+        if (over || read) return;
         const t0 = performance.now(), tick = now => {
           const t = Math.max(0.001, (now - t0) / 1400);
           paint(Math.min(1, t));
@@ -6799,7 +6812,7 @@
     w.id = 'featModal';
     w.className = 'modal show-modal feat-modal back-view';
     w.innerHTML = `<div class="show-tray"><div class="bv-pic"><canvas></canvas></div>
-      <div class="bv-name"><b>${escHtml(backText(ch, 0))}</b><small>${escHtml(backText(ch, 1))}</small>${backPips(lit)}</div><p class="bv-note">${escHtml(backText(ch, 2))}</p>
+      ${backCard(ch, lit)}
       ${any && !canSave ? `<p class="bv-shot">${L('截圖就能留著', 'スクリーンショットで保存', 'Take a screenshot to keep it')}</p>` : ''}
       <div class="show-actions">${any && canSave ? `<button type="button" class="show-btn ghost" data-save disabled>${L('存圖', '画像を保存', 'Save image')}</button>` : ''}<button type="button" class="show-btn" data-no="1">${L('關閉', '閉じる', 'Close')}</button></div></div>`;
     (eventModal.parentNode || document.body).appendChild(w);
@@ -6877,7 +6890,7 @@
       if (!img.isConnected || img.parentNode.querySelector('.vista-live')) return;
       const cv = document.createElement('canvas');
       cv.className = 'vista-live';
-      if (!cv.getContext('2d')) return;
+      if (!cv.getContext('2d', { willReadFrequently: false })) return; // 每格重畫
       img.after(cv);
       fxCv.remove(); // 光點讓位給真的會動的東西
       vistaLive = V.live(cv, ch, focus);
@@ -6916,7 +6929,7 @@
   const VISTA_FOCUS = [72, 72, 85, 74, 74, 50, 50, 55, 52, 58]; // 店面風景裁切時對準各地主景（%）
   function startRegionVistaFx(cv, chIdx, imgSrc, overImg = false) { // overImg：底下已有原圖，只疊水光與飄落物
     if (!cv) return;
-    const vc = cv.getContext('2d');
+    const vc = cv.getContext('2d', { willReadFrequently: false }); // 每格重畫
     const vw = cv.width, vh = cv.height;
     const preset = VISTA_MOTION_PRESETS[chIdx] || VISTA_MOTION_PRESETS[0];
     const vistaImg = getVistaImage(imgSrc);
@@ -7053,7 +7066,7 @@
   function startParlorDemo(cv, chIdx, mObj) {
     stopParlorDemo();
     if (!cv) return;
-    const dCtx = cv.getContext('2d');
+    const dCtx = cv.getContext('2d', { willReadFrequently: false }); // 每格重畫
     const dw = cv.width, dh = cv.height;
     const pegs = [];
     for (let r = 0; r < 3; r++) {
@@ -8013,7 +8026,7 @@
         const snap = runSnap(), snapRun = snap && snap.run;
         const snapName = !snap ? '' : snapRun.mode === 'endless' ? L('無盡千本', '無尽千本', 'Endless') : snapRun.mode === 'daily' ? L('每日番付', '本日の番付', 'Daily') : snapRun.mode === 'weekly' ? L('本週名台', '今週の名台', 'Weekly Table')
           : stageTitle(STAGES[snap.stage]).split(' · ').pop().replace(/^[IVXL]+\. /, '');
-        const held = brokerHeld();
+        const held = brokerHeld(), lentM = kidHeld(); // 借來的彈珠還沒打：架子上先換成它
         hero.innerHTML = `
           <div id="parlorVista" class="parlor-vista-wrap${fConquered ? ' conquered' : ''}" role="button" tabindex="0" aria-label="${L('地圖', '地図', 'Map')}">
             <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" style="object-position:${VISTA_FOCUS[displayCh] ?? 50}% 50%" alt="" />
@@ -8034,7 +8047,8 @@
           <div class="home-shelf${held ? ' held' : ''}">
             <div class="shelf-item tappable" role="button" tabindex="0" id="parlorMarbleItem">
               <canvas id="parlorMarbleCv" width="144" height="144"></canvas>
-              <strong>${T(mObj, 'name')}</strong>
+              <strong>${T(lentM || mObj, 'name')}</strong>
+              ${lentM ? `<em>${L('借的', '借り物', 'Lent')}</em>` : ''}
             </div>
             ${regArtInfo ? `<div class="shelf-item tappable" role="button" tabindex="0" id="parlorKsItem">
               <canvas id="parlorKsCv" width="144" height="144"></canvas>
@@ -8065,10 +8079,11 @@
         hubCatMount(hero);
         const pMarbleCtx = hero.querySelector('#parlorMarbleCv').getContext('2d');
         pMarbleCtx.scale(3, 3);
-        drawMarbleShowa(pMarbleCtx, mObj, 24, 24, 19, false);
+        drawMarbleShowa(pMarbleCtx, lentM || mObj, 24, 24, 19, false);
         const pMarbleItem = hero.querySelector('#parlorMarbleItem');
         pMarbleItem.addEventListener('click', () => {
           sfxWoodThud();
+          if (lentM) { openMarbleCard(lentM, [{ label: L('還他', '返す', 'Give back'), onClick: () => { if (kidHeld()) kidDone(); renderHub(); } }]); return; }
           openMarbleCard(mObj, featureOn('marbles') ? [{ label: L('換彈珠', '玉を替える', 'Change'), onClick: () => { activeTab = 'shop'; shopView = 'marbles'; renderHub(); } }] : []);
         });
         if (held) {
@@ -11297,7 +11312,8 @@
     if (!ups.some(u => u.id === upgSel)) upgSel = (ups.find(u => lvOf(u) < u.max && save.gems >= upgradeCost(u, lvOf(u))) || ups.find(u => lvOf(u) < u.max) || ups[0]).id;
     const cells = {};
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isOdd = i => (i % 4 + Math.floor(i / 4)) % 2 === 1;
+    const cols = window.matchMedia && window.matchMedia(`(max-height: ${save.settings.lang === 'en' ? 720 : 640}px)`).matches ? 6 : 4; // 跟 style.css 的 .gwall-board 一致
+    const isOdd = i => (i % cols + Math.floor(i / cols)) % 2 === 1;
     // 相鄰兩顆反向轉，轉整數齒停下來還是咬著
     const spin = (teeth, ms) => {
       if (still) return;
@@ -11341,7 +11357,7 @@
     };
     ups.forEach((u, i) => {
       const b = document.createElement('button');
-      b.type = 'button';
+      b.type = 'button'; b.setAttribute('aria-label', T(u, 'name')); // 矮螢幕不掛名牌
       b.innerHTML = `<canvas class="gear" width="336" height="336"></canvas><canvas class="ico" width="168" height="168"></canvas><span class="gwall-dots"></span><span class="gwall-tag"><b>${escHtml(T(u, 'name'))}</b></span>`;
       cells[u.id] = b;
       drawUpgradeIcon(b.querySelector('.ico'), u.id);
@@ -12494,6 +12510,8 @@
     }
 
     if (week) { stage = week.stage; marble = week.marble; week.relics.forEach(r => starterRelics.push(r)); }
+    const lent = mode === 'campaign' && !forceCoach && !opts.dark ? kidTake() : null; // 小學生借的：只有主線能用，沒有研磨
+    if (lent) marble = tunedMarble(lent, 0);
     if (mode !== 'versus' && mode !== 'train') marble = souledMarble(marble); // 魂每個模式都生效；對戰在 vsMarble 依雙方各自的魂算
 
     const goods = mode === 'campaign' && !forceCoach ? brokerTake(stage) : ''; // 黑市商人那裡買的
@@ -12535,6 +12553,7 @@
       dark: mode === 'campaign' && !!opts.dark && !opts.tier && darkCan(stage.id),
       dayBills,
       stage, marble, theme,
+      lent: lent ? lent.id : '',
       mutator: pickedMutator,
       synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
       extraLuckyNextWave: 0,
@@ -12600,7 +12619,8 @@
     if (run.dark && !save.darkTried) { save.darkTried = 1; persist(); }
     run.tulipOpen = tulipWithPin(run.tulipOpen); // 花簪（地區御守）：第一波
     starterRelics.forEach(rid => grantRelic(rid));
-    if (goods) { grantRelic(goods); brokerNote(goods); }
+    if (goods) grantRelic(goods);
+    if (goods || lent) brokerNote([lent && T(lent, 'name'), goods && T(RELICS.find(x => x.id === goods), 'name')].filter(Boolean).join(L('、', '、', ', ')));
     // 名匠釘拔券 2026-12-13 起不再販售（改成無盡解鎖）；之前買的照樣用得掉。第壹關不吃券
     run.pinPulls = pinPullMax();
     if (mode === 'campaign' && stage.id !== 0 && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
@@ -12870,7 +12890,7 @@
   const filmFetch = () => filmLoad || (filmLoad = new Promise((ok, no) => {
     if (window.SHOWA_FILM) { ok(window.SHOWA_FILM); return; }
     const s = document.createElement('script');
-    s.src = './film.js?v=1';
+    s.src = './film.js?v=2';
     s.onload = () => (window.SHOWA_FILM ? ok(window.SHOWA_FILM) : no());
     s.onerror = no;
     document.head.appendChild(s);
@@ -12946,7 +12966,7 @@
     film.last = now;
     const i = F.which(film.t), u = film.t - F.SHOTS[i].from;
     F.SHOTS[i].hit.forEach(([a, name, vol, rate]) => { const w = F.SHOTS[i].from + a; if (w > was && w <= film.t) filmHit(name, vol, rate); });
-    const { cv } = film, x = cv.getContext('2d'), z = Math.max(cv.width / F.W, cv.height / F.H);
+    const { cv } = film, x = cv.getContext('2d', { willReadFrequently: false }), z = Math.max(cv.width / F.W, cv.height / F.H);
     x.setTransform(z, 0, 0, z, (cv.width - F.W * z) / 2, (cv.height - F.H * z) / 2);
     F.draw(x, film.t);
     filmWords(i, u);
@@ -12964,6 +12984,7 @@
     storySkipBtn.textContent = L('略過', 'スキップ', 'Skip');
     const cv = document.createElement('canvas');
     cv.className = 'story-film';
+    cv.addEventListener('contextrestored', () => { if (film && film.cv === cv && film.F) film.F.free(); });
     storyScene.prepend(cv);
     storyScene.classList.remove('hidden', 'story-in', 'has-stage');
     storyScene.classList.add('film', 'mute');
@@ -13900,6 +13921,7 @@
     runTourCalm = calm + 1;
     if (runTourCalm < 4) return;
     if (!drafting && (run.moveLes || moveLesStart())) return;
+    if (!drafting && run.dropsLeft <= 0) return; // 珠子用完了，教怎麼打也打不了
     const t = RUN_TOURS.find(x => !!x.draft === drafting && !tourSeen(x.id) && x.when(run) && x.steps().some(tourVisible));
     if (!t) return;
     if (!drafting) run.tourWave = run.wave;
@@ -15765,7 +15787,7 @@
       if (isCampaignFinale) note = L('十家店的錢，全部還清', '十枚の請求書、すべて完済', 'All ten bills are paid');
     } else {
       seal = L('破產', '破産', 'BUST');
-      title = L('差一點！', 'あと少し！', 'So close!');
+      title = shortfall <= currentWaveBill() * 0.2 ? L('差一點！', 'あと少し！', 'So close!') : L('錢不夠！', '足りない！', 'Not enough!'); // 跟常客說「差一點」同一條線
       if (nearMiss) { seal = L('差一點', 'あと少し', 'SO CLOSE'); title = L('可惜！', '惜しい！', 'Argh!'); } // 隱藏驚喜：最後一張帳單只差不到 1%
       cap = L('還差', 'あと', 'Short by');
       big = money(shortfall);
@@ -21053,12 +21075,13 @@
     const h = PATRONS[id].hub, r = save.lastRun, hrs = r ? (Date.now() - r.t) / 36e5 : 1e9;
     const day = t => new Date(t).toDateString(), on = r ? day(r.t) : '';
     const w = hrs < 1 ? L('剛剛', 'さっき', '') : on === day(Date.now()) ? L('今天', '今日', '') : on === day(Date.now() - 864e5) ? L('昨天', '昨日', '') : L('上次', 'この前', '');
-    const kinds = [pitch && id === 'broker' && brokerOpen() && 'sell', r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && 'gift'].filter(Boolean);
+    const kinds = [pitch && id === 'broker' && brokerOpen() && 'sell', pitch && id === 'kid' && (kidAsk() ? 'ask' : kidOpen() && 'lend'), r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && 'gift'].filter(Boolean);
     return L(...h[kinds[i % kinds.length]]).replace('{w}', w).replace('{n}', r ? r.s + 1 : '');
   }
   const patronGuests = () => PATRON_IDS.filter(id => patronSt(id).n > 0);
   // 客人會來來去去：打完一局或過一個小時就換一批，可能沒人、一位或兩位；聊完的先走
   const guestKey = () => `${save.lastRun ? save.lastRun.t : 0}|${Math.floor(Date.now() / 36e5)}`;
+  const KID_COME = 50; // 能借彈珠、本來沒輪到他時，再有這麼多 % 會來
   const BROKER_COME = 65; // 有貨、本來沒輪到他時，再有這麼多 % 會來
   function patronHere() {
     const met = patronGuests(), key = guestKey();
@@ -21069,7 +21092,11 @@
     const gone = save.guestGone && save.guestGone.k === key ? save.guestGone.ids : [];
     const ids = met.map((_, i) => met[(at + i) % met.length]).slice(0, n);
     if (brokerOpen() && !ids.includes('broker') && Math.floor(h / 1e6) % 100 < BROKER_COME) ids.splice(0, 1, 'broker'); // 黑市商人有貨時常來，佔掉一位的位子
-    return ids.filter(id => !gone.includes(id));
+    const ask = kidAsk() && !kidLoan().said;
+    if (!ids.includes('kid') && (ask || (kidOpen() && Math.floor(h / 1e4) % 100 < KID_COME))) { // 小學生可以借彈珠時也常來，不擠掉黑市商人
+      if (ids.length < 2) ids.push('kid'); else ids[ids[0] === 'broker' ? 1 : 0] = 'kid';
+    }
+    return ids.filter(id => !gone.includes(id) || (ask && id === 'kid'));
   }
   function patronLeave(id) {
     const k = guestKey(), g = save.guestGone;
@@ -21206,17 +21233,16 @@
     return b.k;
   }
   // 首領台詞、說明牌都講完，盤面露出來了才說帶了什麼
-  function brokerNote(k, n = 0) {
+  function brokerNote(what, n = 0) {
     clearTimeout(brokerNote.t);
     if (globalThis.__SHOWA_HEADLESS || n > 200) return;
     brokerNote.t = setTimeout(() => {
       if (!run) { if (n) return; }
       else if (!storyOpen && boardRuleBanner.classList.contains('hidden') && regionArrivalStamp.classList.contains('hidden') && !document.querySelector('.modal:not(.hidden)')) {
-        const n = T(RELICS.find(x => x.id === k), 'name');
-        walletToast(L(`帶上 ${n}`, `${n} を持ち込み`, `Brought ${n}`));
+        walletToast(L(`帶上 ${what}`, `${what} を持ち込み`, `Brought ${what}`));
         return;
       }
-      brokerNote(k, n + 1);
+      brokerNote(what, n + 1);
     }, 500);
   }
   const brokerHeld = () => { const b = brokerBox(); return b && b.held ? RELICS.find(x => x.id === b.k) : null; }; // 買了還沒用掉的
@@ -21260,6 +21286,54 @@
     paint();
   }
 
+  // ---- 小學生借彈珠（2026-12-30 開發者從五位常客的功能提案裡選的）：一天借一顆還沒買的，下一局主線自動用，打完問一次要不要去店裡看 ----
+  // 存檔 save.kidLoan = { d 哪天借的, id, st: held 還沒打／out 打過了／done 問完了, said 主動問過 }
+  const kidLoan = () => { const k = save.kidLoan; return k && typeof k === 'object' && MARBLES.some(m => m.id === k.id) ? k : null; };
+  const kidLacks = () => MARBLES.filter(m => !save.unlockedMarbles.includes(m.id)).sort((a, b) => a.price - b.price);
+  const kidHeld = () => { const k = kidLoan(); return k && k.st === 'held' && !save.unlockedMarbles.includes(k.id) ? marbleById(k.id) : null; };
+  const kidPlaying = () => { const s = runSnap(); return !!(s && s.run.lent); }; // 借來的那一局打到一半
+  function kidAsk() {
+    const k = kidLoan();
+    return !!k && k.st === 'out' && !save.unlockedMarbles.includes(k.id) && (!k.said || k.d === getTodayKey()) && !kidPlaying();
+  }
+  function kidOpen() {
+    const k = kidLoan();
+    return patronSt('kid').n > 0 && featureOn('marbles') && kidLacks().length > 0 && !kidHeld() && !(k && k.d === getTodayKey()) && !kidPlaying();
+  }
+  function kidMarble() { // 從最便宜的三顆裡挑：喜歡就買得起；同一天看都是同一顆
+    const pool = kidLacks().slice(0, 3);
+    return pool[Math.floor(makeSeededRng('kid-' + getTodayKey())() * pool.length)];
+  }
+  function kidBorrow() {
+    if (!kidOpen()) return false;
+    save.kidLoan = { d: getTodayKey(), id: kidMarble().id, st: 'held' };
+    persist();
+    return true;
+  }
+  function kidDone() { const k = kidLoan(); if (k) { save.kidLoan = { ...k, st: 'done' }; persist(); } }
+  function kidTake() { // 主線開局用掉；回傳借來的那顆
+    const m = kidHeld();
+    if (m) { save.kidLoan = { ...kidLoan(), st: 'out' }; persist(); }
+    return m;
+  }
+  function openKidLoan() {
+    if (!kidOpen()) return;
+    openMarbleCard(kidMarble(), [{ label: L('借一局', '一回借りる', 'Borrow'), onClick: () => { if (kidBorrow()) { sfxChinJara(); renderHub(); } } }]);
+  }
+  function kidShop() {
+    const k = kidLoan();
+    kidDone();
+    if (k) marbleSel = k.id;
+    activeTab = 'shop'; shopView = 'marbles'; renderHub();
+  }
+  // 常客話框裡的那顆按鈕：黑市商人看貨、小學生借彈珠
+  function patronAct(id) {
+    if (id === 'broker' && brokerOpen()) return { btn: L('看貨', '品を見る', 'See goods'), go: openBroker };
+    if (id === 'kid' && kidAsk()) return { btn: L('去看看', '見に行く', 'Go see'), go: kidShop };
+    if (id === 'kid' && kidOpen()) return { btn: L('借彈珠', '玉を借りる', 'Borrow it'), go: openKidLoan };
+    return null;
+  }
+
   function patronHubMount(hero) {
     const say = hero.querySelector('.guest-say');
     if (!say) return;
@@ -21267,21 +21341,22 @@
     hero.appendChild(say); // 放在窗框外面，才不會被切掉
     const talk = id => {
       hubTalk = hubTalk.id === id ? { id, i: hubTalk.i + 1 } : { id, i: 0 };
-      const bye = hubTalk.i >= (save.lastRun ? 2 : 1) + (patronGifted(id) ? 1 : 0) + (id === 'broker' && brokerOpen() ? 1 : 0); // 該聊的都聊完了
-      const sell = id === 'broker' && !bye && brokerOpen();
-      say.innerHTML = `<b>${escHtml(patronName(id))}</b>${escHtml(bye ? L(...PATRONS[id].hub.bye) : patronHubLine(id, hubTalk.i))}${sell ? `<button class="show-btn greet-go" type="button">${L('看貨', '品を見る', 'See goods')}</button>` : ''}`;
-      if (sell) say.querySelector('.greet-go').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); say.classList.add('hidden'); openBroker(); });
+      const bye = hubTalk.i >= (save.lastRun ? 2 : 1) + (patronGifted(id) ? 1 : 0) + (patronAct(id) ? 1 : 0); // 該聊的都聊完了
+      const act = bye ? null : patronAct(id);
+      say.innerHTML = `<b>${escHtml(patronName(id))}</b>${escHtml(bye ? L(...PATRONS[id].hub.bye) : patronHubLine(id, hubTalk.i))}${act ? `<button class="show-btn greet-go" type="button">${act.btn}</button>` : ''}`;
+      if (act) say.querySelector('.greet-go').addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); say.classList.add('hidden'); act.go(); });
       if (bye) {
+        if (id === 'kid' && kidAsk()) kidDone();
         patronLeave(id);
         guests().forEach(b => { if (b.dataset.guest === id) { b.disabled = true; setTimeout(() => b.classList.add('leave'), 1500); setTimeout(() => b.remove(), 2300); } });
       }
       say.classList.remove('hidden', 'pop');
-      const h = vista.offsetHeight; // 風景窗夠高就浮在客人頭上，太矮就放到窗子下面
-      say.style.top = `${vista.offsetTop + (h < 140 ? h + 4 : h - 56 - say.offsetHeight)}px`;
+      const h = vista.offsetHeight, up = h - hero.querySelector('.hub-guests').offsetHeight - 6 - say.offsetHeight; // 風景窗夠高就浮在客人頭上，太矮就放到窗子下面
+      say.style.top = `${vista.offsetTop + (up < -24 ? h + 4 : up)}px`;
       void say.offsetWidth; say.classList.add('pop');
       guests().forEach(b => b.classList.toggle('on', b.dataset.guest === id));
       clearTimeout(patronHubMount.t);
-      patronHubMount.t = setTimeout(() => { say.classList.add('hidden'); guests().forEach(b => b.classList.remove('on')); }, sell ? 9000 : 4200);
+      patronHubMount.t = setTimeout(() => { say.classList.add('hidden'); guests().forEach(b => b.classList.remove('on')); }, act ? 9000 : 4200);
     };
     guests().forEach(b => {
       const id = b.dataset.guest, gg = b.querySelector('.gg');
@@ -21296,9 +21371,13 @@
     });
     if (hubGreet) { // 剛打完一局回到店裡：有一位主動搭話
       hubGreet = false;
-      const ids = patronHere(), id = ids[Math.floor(Math.random() * ids.length)];
+      const ids = patronHere(), ask = kidAsk() && !kidLoan().said, id = ask ? 'kid' : ids[Math.floor(Math.random() * ids.length)];
       hubTalk = { id: '', i: 0 };
-      if (id) setTimeout(() => { if (!run && hero.isConnected && !storyOpen) talk(id); }, 900);
+      if (id) setTimeout(() => {
+        if (run || !hero.isConnected || storyOpen) return;
+        talk(id);
+        if (ask && kidLoan() && !hero.classList.contains('greeting')) { save.kidLoan = { ...kidLoan(), said: 1 }; persist(); }
+      }, 900);
     }
   }
 
@@ -21445,8 +21524,10 @@
     const away = !!st.t && now - st.t > GREET_AWAY;
     const sell = id === 'broker' && !(tips[0] && tips[0].must) && brokerOpen() && save.gems >= brokerPrice(); // 黑市商人有貨、你也買得起：一定問
     if (sell) tips = [{ id: 'broker', say: L(...PATRONS.broker.hub.sell), btn: L('看貨', '品を見る', 'See goods'), go: openBroker }];
+    const lend = id === 'kid' && !(tips[0] && tips[0].must) && kidOpen();
+    if (lend) tips = [{ id: 'lend', say: L(...PATRONS.kid.hub.lend), btn: L('借彈珠', '玉を借りる', 'Borrow it'), go: openKidLoan }];
     // 有東西忘了領就講提醒，其餘三次裡有兩次純聊天；上次講過的話題不連著講
-    const talk = !sell && !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
+    const talk = !sell && !lend && !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
     if (talk) {
       let k = Math.floor(Math.random() * talk.length);
       if (st.chat && st.chat[id] === k) k = (k + 1) % talk.length;
@@ -21455,7 +21536,7 @@
       return { id, page: 0, lines: L(...talk[k]).split('|'), tip: null };
     }
     const fresh = tips.length > 1 ? tips.filter(t => t.id !== st.tip) : tips, tip = fresh[Math.floor(Math.random() * fresh.length)] || null;
-    const g = { id, page: 0, lines: (sell && !away && new Date(now).getHours() >= 5 ? [] : [greetHi(id, n, away, new Date(now).getHours())]).concat(tip ? tip.say : []), tip };
+    const g = { id, page: 0, lines: ((sell || lend) && !away && new Date(now).getHours() >= 5 ? [] : [greetHi(id, n, away, new Date(now).getHours())]).concat(tip ? tip.say : []), tip };
     save.greet = { ...st, t: now, n: n + 1, who: id, tip: tip ? tip.id : '' };
     persist();
     return g;
@@ -23769,7 +23850,7 @@
     const a = darkOff() ? 0 : Math.max(0, Math.min(1, (d.t - d.lit - DARK_LIT) / DARK_FADE));
     if (a <= 0) return;
     if (!darkCv) { darkCv = document.createElement('canvas'); darkCv.width = W; darkCv.height = H; }
-    const k = darkCv.getContext('2d'), top = H - 95; // 底下的袋口留著看倍率
+    const k = darkCv.getContext('2d', { willReadFrequently: false }), top = H - 95; // 底下的袋口留著看倍率
     k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1;
     k.clearRect(0, 0, W, H);
     k.fillStyle = '#120d12'; k.fillRect(0, 0, CHUTE_X - 4, top);
@@ -25874,7 +25955,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

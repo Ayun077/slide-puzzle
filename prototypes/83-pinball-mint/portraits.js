@@ -481,7 +481,8 @@
 
   CAST.bs9 = CAST.sp9; // 第 10 區首領就是社長
 
-  const sheet = (w, h) => { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
+  // 背景執行緒的畫布也放一般記憶體，理由見 title.js 開頭（那邊的設定管不到這裡）
+  const sheet = (w, h) => { if (typeof document === 'undefined') { const o = new OffscreenCanvas(w, h); o.getContext('2d', { willReadFrequently: true }); return o; } const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
   // 紙面的顆粒（一張 128 的小圖重複鋪）
   let grainTile;
   function grain(cx, w, h) {

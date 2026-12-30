@@ -5364,8 +5364,10 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 /* 店面：見過面的常客坐在窗前 */
 .parlor-vista-wrap:has(.hub-guests) .parlor-vista-bottom:not(.expanded) { max-width: 106px; }
 .parlor-vista-wrap:has(.parlor-vista-bottom.expanded) .hub-guests { display: none; }
-.hub-guests { position: absolute; right: 56px; bottom: 0; z-index: 5; display: flex; align-items: flex-end; }
-.hub-guests button { position: relative; width: 42px; height: 50px; margin: 0 0 0 -7px; padding: 0; background: none; border: 0; cursor: pointer; transform-origin: 50% 100%; transition: transform 0.16s; }
+/* 窗邊常客和開店招呼同一個大小（2026-12-30 開發者要求統一），改尺寸只改 --guest-h */
+.parlor-vista-wrap { --guest-h: min(84px, 88%); }
+.hub-guests { position: absolute; right: 54px; bottom: 0; z-index: 5; display: flex; align-items: flex-end; height: var(--guest-h); }
+.hub-guests button { position: relative; height: 100%; aspect-ratio: 5 / 6; margin: 0 0 0 -14px; padding: 0; background: none; border: 0; cursor: pointer; transform-origin: 50% 100%; transition: transform 0.16s; }
 .hub-guests button canvas { display: block; width: 100%; height: 100%; }
 .hub-guests button.on { z-index: 2; transform: scale(1.14); }
 .hub-guests button.leave { opacity: 0; transform: translateX(26px); transition: transform 0.7s ease-in, opacity 0.7s ease-in; }
@@ -5378,20 +5380,21 @@ html[data-lang="en"] .auto-fire-btn.speed-tab { right: 74px; }
 .hub-guests button canvas:not(.gg) { transition: transform 0.22s ease-in-out; }
 .hub-guests button.on canvas:not(.gg) { transform: scaleX(-1); } /* 點到的客人轉過頭來 */
 .hub-cat { position: absolute; left: 36%; bottom: 0; z-index: 5; width: 56px; height: 32px; cursor: pointer; filter: drop-shadow(1px 0 0 #eae3d0) drop-shadow(-1px 0 0 #eae3d0) drop-shadow(0 -1px 0 #eae3d0); }
+.parlor-vista-wrap:has(.hub-guests button + button):has(.parlor-vista-bottom:not(.expanded)) .hub-cat { left: 34px; bottom: 69px; } /* 來了兩位客人，貓改趴到地名牌上 */
 .negi-bowl { display: block; width: min(100%, 46vh); aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
 .guest-say.negi-say { position: static; margin: 8px 6px 0; min-height: 52px; }
 .guest-say.negi-say.hidden { display: block !important; visibility: hidden; } /* 先留好位置，說話時碗不會跳 */
 .end-stamp.near, #endModal.lose .end-stamp.near { background: #a5332a; box-shadow: 0 0 0 3px #a5332a, 0 5px 10px rgba(0, 0, 0, 0.35); }
 html[data-lang^="zh"] .end-stamp.near { padding: 0; font-size: 22px; line-height: 1; letter-spacing: 0; white-space: nowrap; }
 .guest-say.pop { animation: guestPop 0.2s ease-out; }
-@media (max-width: 380px) { .hub-guests { right: 54px; } .hub-guests button { width: 36px; height: 43px; margin-left: -9px; } }
+@media (max-width: 380px) { .hub-guests button { margin-left: -20px; } }
 /* 開店招呼：人站在風景窗右邊，話框在左邊 */
 .greeting :is(.hub-guests, .hub-cat, .parlor-vista-nav, .parlor-vista-bottom), .greeting .guest-say:not(.greet-say) { display: none !important; } /* 說話時先讓位，點完就回來 */
-.greet-who { position: absolute; right: -4px; bottom: 0; z-index: 6; height: min(112px, 88%); aspect-ratio: 5 / 6; padding: 0; background: none; border: 0; cursor: pointer; }
+.greet-who { position: absolute; right: -4px; bottom: 0; z-index: 6; height: var(--guest-h); aspect-ratio: 5 / 6; padding: 0; background: none; border: 0; cursor: pointer; }
 .greet-who canvas { display: block; width: 100%; height: 100%; }
 .greet-who.enter { animation: greetIn 0.45s ease-out; }
 .greet-who.leave { opacity: 0; transform: translateX(26px); transition: transform 0.45s ease-in, opacity 0.45s ease-in; }
-.guest-say.greet-say { left: 14px; right: 100px; pointer-events: auto; cursor: pointer; } /* 右緣壓住人物的左肩，才看不到立繪的切邊 */
+.guest-say.greet-say { left: 14px; right: 76px; pointer-events: auto; cursor: pointer; } /* 右緣壓住人物的左肩，才看不到立繪的切邊 */
 .guest-say.greet-say { border-radius: 8px; }
 .greet-say span { display: block; text-wrap: balance; }
 .greet-say i { display: inline-block; font-style: normal; } /* 一小句一塊：在標點換行，不會斷在詞中間 */
@@ -5883,6 +5886,9 @@ html[data-skin] .gwall-fx b { color: #a5332a; }
 html[data-skin] .gwall-tag { color: #eae3d0; background: #29211f; border: 0; border-radius: 0; clip-path: var(--print-chip); padding: 3px 7px 4px; }
 html[data-skin] .gwall-cell.max .gwall-tag { color: #f6c453; }
 html[data-skin] .gwall-cell.sel .gwall-tag { color: #29211f; background: #ff7d6a; }
+/* 矮螢幕：名牌會蓋住齒輪圖，改一排六顆不掛名牌，名字看上面的大牌子 */
+@media (max-height: 640px) { .gwall-board { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gwall-board .gwall-tag { display: none; } .gwall-cell.sel::after { content: ''; position: absolute; inset: 15%; border: 3px solid #ff7d6a; border-radius: 50%; } }
+@media (max-height: 720px) { html[data-lang="en"] .gwall-board { grid-template-columns: repeat(6, minmax(0, 1fr)); } html[data-lang="en"] .gwall-board .gwall-tag { display: none; } html[data-lang="en"] .gwall-cell.sel::after { content: ''; position: absolute; inset: 15%; border: 3px solid #ff7d6a; border-radius: 50%; } }
 html[data-skin] .gwall-cell.sel .gear { filter: none; }
 html[data-skin] .gwall-cell.sel::before { content: ''; position: absolute; inset: 19%; background: #ff7d6a; border-radius: 50%; }
 html[data-skin] .gwall-cell > .gwall-dots { background: #29211f; border-radius: 0; clip-path: var(--print-chip); }
@@ -6017,7 +6023,8 @@ html[data-skin] .low-gems-banner { color: #29211f; background: #ff7d6a; border: 
 html[data-skin] .bounty-slip { color: #29211f; background: #eae3d0; border: 3px solid #29211f; box-shadow: 4px 4px 0 #29211f; }
 html[data-skin="night"] .bounty-slip { box-shadow: 4px 4px 0 #3d55c2; }
 html[data-skin] .bounty-slip::before { background: #ff7d6a; border-color: #29211f; }
-html[data-skin] .bounty-slip.ready .bounty-text { color: #29211f; background: #ff7d6a; }
+html[data-skin] .bounty-slip.ready .bounty-text, html[data-skin] .bounty-slip.ready .bounty-text :is(b, em) { color: #29211f; }
+html[data-skin] .bounty-slip.ready .bounty-text { background: #ff7d6a; }
 html[data-skin] .bounty-left { color: #eae3d0; background: #29211f; }
 html[data-skin] .rk-noren span.on { color: #29211f; background: #ff7d6a; }
 html[data-skin] :is(.rk-noren::before, .rk-cab) { box-shadow: none; }
@@ -6358,6 +6365,9 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .bs-name { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 84px; font-family: var(--font-display); color: #f1e6c6; text-align: center; }
 .bs-name b { font-size: 26px; font-weight: 900; line-height: 1.2; }
 .bs-name small { font-size: 15px; font-weight: 700; }
+.back-show.full .bs-stage { flex: 1 1 0; }
+.bs-full { flex: none; width: 100%; max-width: 350px; visibility: hidden; opacity: 0; cursor: default; } .back-show.read .bs-full { visibility: visible; opacity: 1; transition: opacity 0.25s; } /* 先佔好位置，出現時圖不會跳 */
+.bs-full .bv-card { margin-top: 0; } .bs-full .show-actions { margin: 16px 0 0; }
 .bp-pips { display: inline-flex; gap: 5px; vertical-align: middle; }
 .bp-pips i { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
 .bp-pips i.on { background: currentColor; }
@@ -6374,10 +6384,13 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .back-view .show-tray { display: flex; flex-direction: column; max-width: 720px; height: 100%; padding-top: 10px; }
 .bv-pic { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; color: #f1e6c6; }
 .bv-pic canvas { display: block; max-width: 100%; }
-.bv-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; margin-top: 10px; font-family: var(--font-display); color: #f1e6c6; }
-.bv-name b { font-size: 22px; font-weight: 900; } .bv-name small, .bv-shot { font-size: 15px; font-weight: 700; } .bv-shot { margin: 6px 0 0; color: #f1e6c6; }
-.bv-note { max-width: 350px; margin: 6px auto 0; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; text-wrap: balance; color: #f1e6c6; }
-.back-view .show-actions { flex: none; width: 100%; max-width: 350px; margin: 12px auto 0; }
+/* 說明直接寫在底上，不加框；白天底是米色用墨字，晚上用淺字 */
+.bv-card { flex: none; box-sizing: border-box; width: 100%; max-width: 350px; margin: 14px auto 0; padding: 0 6px; text-align: left; color: #f1e6c6; }
+.bv-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 7px; font-family: var(--font-display); }
+.bv-name b { font-size: 20px; font-weight: 900; } .bv-name small { font-size: 13px; font-weight: 700; } .bv-name .bp-pips { margin-left: auto; }
+.bv-note { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.7; letter-spacing: 0.02em; text-wrap: pretty; } .bv-note + .bv-note { margin-top: 5px; }
+.bv-shot { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: #f1e6c6; } html[data-skin="day"] .back-view :is(.bv-pic, .bv-card, .bv-shot) { color: #29211f; }
+.back-view .show-actions { flex: none; width: 100%; max-width: 350px; margin: 18px auto 0; }
 #draftModal.peek .draft-card:has(.draft-sect) .draft-txt { padding-bottom: 10px; } /* 派別印有一截伸進卡片，說明文字讓開 */
 @media (max-height: 640px) { #draftModal:not(.peek) .draft-choices.four .draft-card:has(.draft-sect) > canvas { min-height: 40px; } } /* 矮螢幕：圖縮一點，第二行說明才不會被印蓋掉 */
 .draft-txt .ph { display: inline-block; word-break: keep-all; overflow-wrap: anywhere; } /* 一個子句一塊，見 phraseHtml */
