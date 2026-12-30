@@ -20113,7 +20113,8 @@
     const cashWas = run.cash, notes = []; // 過波多了、少了哪幾筆：演的時候一張一張貼
     const note = (label, d, color) => { if (d) notes.push({ label, d, color }); };
     const earn = (label, amt, color) => { const had = run.cash; addRunCash(amt, BILL_CASH); note(label, run.cash - had, color); };
-    note(L('賭輸', '賭け負け', 'LOST BET'), -patronWaveEnd(), '#5c3419');
+    const labor = run.patron && run.patron.id === 'broker';
+    note(labor ? L('工錢', '手間賃', 'LABOR') : L('賭輸', '賭け負け', 'LOST BET'), -patronWaveEnd(), '#5c3419');
 
     // Overkill bonus carryover for clearing well above the bill
     const surplus = run.cash - waveBill;
@@ -20908,7 +20909,7 @@
     try { return Math.max(1, currentWaveBill()); } finally { run.wave += 1; }
   }
   // 數字都照這一局算好，字條上寫多少就是多少
-  const BROKER_FEE = 0.15;
+  const BROKER_FEE = 0.15, BROKER_LABOR = 0.08; // 付清的錢、拆走的工錢，都是帳單的幾成
   function patronDeal(id) {
     const bill = currentWaveBill();
     const d = { id, need: PATRON_NEED[id], got: 0, done: '' };
@@ -20919,6 +20920,7 @@
       const pool = ['gold', 'split', 'mult', 'abacus'], by = run.holeBy || {}, n = p => by[p.id] || 0;
       const empty = run.pegs.filter(p => p.type === 'empty'), top = Math.max(0, ...empty.map(n)), holes = empty.filter(p => n(p) === top); // 珠子最常經過的空孔，裝了才有感
       d.cash = Math.round(bill * BROKER_FEE);
+      d.labor = Math.round(bill * BROKER_LABOR);
       d.goal = Math.max(bill, Math.round(run.cash)) + d.cash;
       d.part = partFor(pool[Math.floor(Math.random() * pool.length)]);
       d.peg = holes.length ? holes[Math.floor(Math.random() * holes.length)].id : -1;
@@ -20945,7 +20947,7 @@
           : bet ? L('這一波現金達到', 'この波で所持金が', 'Cash this wave reaches') : L('這一波打進中央大當', 'この波で中央の大当たりへ', 'Center jackpot this wave'),
       deal ? '★2' : nail ? L(`${d.need} 顆`, `${d.need}個`, `${d.need}x`) : bet ? `$${d.goal.toLocaleString()}` : L(`${d.need} 次`, `${d.need}回`, `${d.need}x`));
     row(eventCost, deal ? L('後付', '後払い', 'Later') : bet ? L('輸贏', '勝ち負け', 'Stakes') : L('謝禮', 'お礼', 'Thanks'),
-      deal ? L(`現金到 $${d.goal.toLocaleString()} 就付，沒到就拆走`, `$${d.goal.toLocaleString()}で支払い、届かなければ撤去`, `Pay at $${d.goal.toLocaleString()}, or lose the part`)
+      deal ? L(`現金到 $${d.goal.toLocaleString()} 就付，沒到就拆走，收工錢 $${d.labor.toLocaleString()}`, `$${d.goal.toLocaleString()}で支払い。届かなければ撤去、手間賃 $${d.labor.toLocaleString()}`, `Pay at $${d.goal.toLocaleString()}. If short, he takes it back for $${d.labor.toLocaleString()}`)
         : nail ? L('盤上隨機 1 個 ★1 零件', '盤面の★1部品1個（ランダム）', '1 random ★1 part on board')
         : bet ? L('贏了拿，輸了付', '勝てばもらい、負ければ払う', 'Win it or pay it') : id === 'noodle' ? L('這一波彈珠', 'この波の玉', 'Balls this wave') : id === 'kid' ? L('零件（隨機）', '部品（ランダム）', 'Random part') : L('現金', '所持金', 'Cash'),
       deal ? `−$${d.cash.toLocaleString()}` : nail ? L('升 ★2', '★2に', 'To ★2') : bet ? `$${d.cash.toLocaleString()}` : id === 'noodle' ? L('+2 顆', '+2玉', '+2') : id === 'kid' ? L('1 個', '1個', '1 part') : `+$${d.cash.toLocaleString()}`);
@@ -21034,13 +21036,13 @@
     if (run.dropsLeft <= 0 && !run.balls.length) patronSettle(false);
     else paintPatron();
   }
-  // 過波結算：賭輸的錢付完帳單才扣，而且最多扣到剛好付得起，不會因為打賭而破產
+  // 過波結算：賭輸的錢、黑市商人拆走的工錢，付完帳單才扣，而且最多扣到剛好付得起，不會因此破產
   function patronWaveEnd() {
     const d = run.patron;
     let pay = 0;
     if (!d) return pay;
-    if (d.done === 'lose' && d.id === 'rival') {
-      pay = Math.max(0, Math.min(d.cash, Math.round(run.cash - currentWaveBill())));
+    if (d.done === 'lose' && patronByCash(d.id)) {
+      pay = Math.max(0, Math.min((d.id === 'broker' ? d.labor : d.cash) || 0, Math.round(run.cash - currentWaveBill())));
       run.cash -= pay;
     }
     run.patron = null;
@@ -25969,7 +25971,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronWaveEnd, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
