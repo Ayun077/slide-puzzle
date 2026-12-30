@@ -9,7 +9,7 @@ var rows: Array = []
 var px := 8.0           # 每格像素
 var silhouette := false # 未解鎖：只畫剪影
 var reveal := 1.0       # 0～1，由上往下逐列顯示（過關演出用）
-var unit := 0  # 大於 0：方塊和框都用這麼大的像素畫（結束場景用 4），px 要是它的倍數
+var as_board := false  # 結束場景的大畫：直接用關卡盤面的木盤和積木畫法，跟玩的時候一模一樣（2026-12-30）
 var framed := false
 var frame_style := ""   # 相框造型，空字串 = 玩家目前使用的     # 是否畫木框底（白色格子在奶油色卡片上才看得清楚）
 var _fback: ImageTexture  # 像素模式的相框（框身、裝飾），大小或樣式變了才重畫
@@ -79,21 +79,8 @@ func set_reveal(v: float) -> void:
 
 
 ## 像素模式（--pixel）：相框一格 u 像素畫在 Image 上，框寬 5 格（約 14px）
-## 有亮邊暗邊的像素方塊，跟盤面的積木同一種（2026-12-30 開發者：結束畫面的圖「好像都沒像素」）
-func _chunk(r: Rect2, col: Color) -> void:
-	var u := float(unit)
-	var a := r.position
-	var n := r.size.x
-	draw_rect(r, col.darkened(0.45))
-	draw_rect(Rect2(a + Vector2(u, u), Vector2(n - u * 2, n - u * 2)), col)
-	draw_rect(Rect2(a + Vector2(u, u), Vector2(n - u * 2, u)), col.lightened(0.35))
-	draw_rect(Rect2(a + Vector2(u, u), Vector2(u, n - u * 2)), col.lightened(0.35))
-	draw_rect(Rect2(a + Vector2(u, n - u * 2), Vector2(n - u * 2, u)), col.darkened(0.22))
-	draw_rect(Rect2(a + Vector2(n - u * 2, u * 2), Vector2(u, n - u * 3)), col.darkened(0.22))
-
-
 func _pixel_frame() -> void:
-	var u := unit if unit > 0 else (3 if minf(size.x, size.y) >= 110.0 else 2)
+	var u := 3 if minf(size.x, size.y) >= 110.0 else 2
 	var bw := 5
 	var m := bw + 8  # 裝飾會超出框外（積雪、錨）
 	var inner := Vector2i(ceili(size.x / u), ceili(size.y / u))
@@ -114,6 +101,9 @@ func _pixel_frame() -> void:
 
 
 func _draw() -> void:
+	if as_board and PixelPerson.enabled:
+		_draw_board()
+		return
 	var pixel := framed and PixelPerson.enabled
 	if pixel:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -142,10 +132,7 @@ func _draw() -> void:
 				if age < LIGHT_SEC:
 					later.append([r, col, age / LIGHT_SEC])
 					continue
-			if unit > 0:
-				_chunk(Rect2(Vector2(x, y) * px, Vector2(px, px)), col)
-			else:
-				draw_rect(r, col)
+			draw_rect(r, col)
 	for e in later:
 		var t: float = e[2]
 		var rr: Rect2 = e[0]
@@ -154,3 +141,30 @@ func _draw() -> void:
 		draw_texture_rect(_ffront, Rect2(_forg, Vector2(_ffront.get_size()) * _fu), false)
 	elif framed:
 		FrameSkin.draw_front(self, Rect2(Vector2.ZERO, size), frame_style)
+
+
+## 盤面的木盤＋積木（沒有箭頭）。買了別的相框就換成那個相框
+func _draw_board() -> void:
+	var BV = load("res://scripts/ui/a_board_view.gd")
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var own := FrameSkin.current != "frame_wood"
+	if own:
+		_pixel_frame()
+		draw_texture_rect(_fback, Rect2(_forg, Vector2(_fback.get_size()) * _fu), false)
+	else:
+		BV.draw_tray(self, Rect2(Vector2.ZERO, size))
+	var n := maxf(1.0, floorf((px - 2.0) / 16.0)) * 16.0  # 積木是 16 格的小圖，要整數倍放大
+	for y in rows.size():
+		var row := String(rows[y])
+		for x in row.length():
+			var c := (Vector2(x, y) + Vector2(0.5, 0.5)) * px
+			var on: bool = row[x] != "." and y < ceili(rows.size() * reveal)
+			var r := Rect2(c - Vector2(n, n) * 0.5, Vector2(n, n))
+			if on and (not progressive or lit.has(Vector2i(x, y))):
+				BV.draw_block(self, r, Color(String(APictures.COLORS.get(row[x], "#ff00ff"))), -1)
+				continue
+			if on:  # 還沒拆到的：凹下去的影子
+				draw_rect(r.grow(-4.0), Color(0.3, 0.18, 0.08, 0.28))
+			load("res://scripts/ui/pixel_board.gd").draw_dot(self, c, BV.tray_dot())
+	if own:
+		draw_texture_rect(_ffront, Rect2(_forg, Vector2(_ffront.get_size()) * _fu), false)

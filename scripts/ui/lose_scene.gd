@@ -1,11 +1,7 @@
 extends "res://scripts/ui/end_scene.gd"
 ## 失敗的滿版場景（2026-12-30）：天黑了，營火只剩煙，拼到一半的圖放在旁邊，主角坐在木頭上。
 
-const CampFire = preload("res://scripts/ui/camp_fire.gd")
 const NIGHT := Color(0.34, 0.4, 0.66)   # 整片風景乘上這個顏色就是晚上
-const DIM := Color(0.8, 0.82, 0.96)     # 站在前面的人和東西只暗一點，看得清楚
-
-var _clock := 0.0
 
 
 ## info：title、note、rows（圖，沒有就空陣列）、lit（已經拼好的格子）、left（剩幾塊）、boss
@@ -29,22 +25,14 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	var rows: Array = info["rows"]
 	var fire_x := sw * 0.5
 	if not rows.is_empty():
-		var cols := String(rows[0]).length()
-		var high := (_oy + 48) * U
-		var px := floorf(minf((foot - 24.0 - high) / rows.size(), 372.0 / cols) / U) * U
-		var pic: Control = PictureView.make(rows, px)
-		pic.unit = U
-		pic.framed = true
+		var pic := _side_pic(root, rows, foot)
 		pic.progressive = true
 		pic.lit = info["lit"]
 		pic.modulate = DIM
-		pic.position = (Vector2(44, foot - 24.0 - rows.size() * px) / U).floor() * U
-		root.add_child(pic)
 		fire_x = 584.0
 		if int(info["left"]) > 0:
-			var tag := _hang_tag(root, Ui.label(tr("剩 %d 塊") % int(info["left"]), 30, INK))
-			tag.position = Vector2(pic.position.x + (cols * px - tag.size.x) * 0.5, pic.position.y - tag.size.y - 28.0)
-	_camp(root, fire_x, foot, _guests(String(info["boss"])))
+			_over_pic(pic, _hang_tag(root, Ui.label(tr("剩 %d 塊") % int(info["left"]), 30, INK)))
+	_camp(root, fire_x, foot, _guests(String(info["boss"])), false)
 	return root
 
 
@@ -67,35 +55,3 @@ func _night_sky(hz: int) -> Image:
 			if dx * dx + dy * dy <= 84 and (dx + 5) * (dx + 5) + (dy + 3) * (dy + 3) > 66:
 				img.set_pixel(m.x + dx, m.y + dy, Color("#ffeeb0"))
 	return img
-
-
-## 主角坐在木頭上，熄掉的營火，旁邊陪著一隻動物
-func _camp(root: Control, fx: float, foot: float, kinds: Array) -> void:
-	var c := Control.new()
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	c.modulate = DIM
-	root.add_child(c)
-	var who: Dictionary = load("res://scripts/ui/forest_pages.gd").my_look()
-	c.draw.connect(func() -> void:
-		PS.draw_at(c, "logs", Vector2(fx - 92.0, foot - 24.0), U, false, {}, INK)
-		Critters.person(c, Vector2(fx - 92.0, foot - 32.0), 30.0, _clock, 1.0, false, false, who, -1.0, "sit")
-		Critters.draw_extra(c, String(kinds[0]), Vector2(fx + 84.0, foot - 24.0), 40.0, _clock, -1.0, false)
-		for k in 9:  # 一縷煙，越高越散越淡
-			var ph := fmod(_clock * 0.16 + k / 9.0, 1.0)
-			var at := Vector2(floorf(fx / U) + roundi(sin(ph * 7.0 + _clock * 0.6) * (1.0 + ph * 4.0)), floorf(foot / U) - 7 - int(ph * 52.0))
-			var n := 2 + int(ph * 4.0)
-			c.draw_rect(Rect2(at * U, Vector2(n, maxi(2, n - 1)) * U), Color(0.86, 0.88, 0.96, 0.75 * (1.0 - ph))))
-	var fire: Control = CampFire.new()
-	fire.size = Vector2(80, 84)
-	fire.position = (Vector2(fx - 40.0, foot - 80.0) / U).floor() * U
-	fire._lv = 0.0
-	fire._goal = 0.0
-	root.add_child(fire)
-	var ti := Timer.new()
-	ti.wait_time = 0.1
-	ti.autostart = true
-	ti.timeout.connect(func() -> void:
-		_clock += 0.1
-		c.queue_redraw())
-	root.add_child(ti)

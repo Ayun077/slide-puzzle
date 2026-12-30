@@ -4,9 +4,6 @@ extends "res://scripts/ui/end_scene.gd"
 
 const StarRow = preload("res://scripts/ui/star_row.gd")
 
-var _clock := 0.0
-
-
 ## info：title、rows（圖）、stars、total、gold、note（最多兩三行）、medal、boss（頭目種類，沒有就空字串）
 func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	var look := look_of(g)
@@ -25,9 +22,9 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	var cols := String(rows[0]).length()
 	var low := foot - 104.0
 	var high := stars_y + 64.0 + 40.0
-	var px := floorf(minf((low - high) / rows.size(), 460.0 / cols) / U) * U
+	var px := floorf(minf((low - high) / rows.size(), 460.0 / cols))
 	var pic: Control = PictureView.make(rows, px)
-	pic.unit = U
+	pic.as_board = true
 	pic.framed = true
 	var ps := Vector2(cols, rows.size()) * px
 	pic.position = (Vector2((sw - ps.x) * 0.5, high + (low - high - ps.y) * 0.6) / U).floor() * U

@@ -44,7 +44,8 @@ func _tap(box: Control, it: String) -> void:
 		for c: Callable in olds:
 			b.pressed.connect(c)
 		print("shot tap ", it, " ", "OK" if hit.size() == 1 else "NG", " ", b.text.left(12))
-	var last: Button = bs.filter(func(b: Button) -> bool: return b.has_meta("sign_key"))[0]
+	var keyed := bs.filter(func(b: Button) -> bool: return b.has_meta("sign_key"))
+	var last: Button = keyed[0] if not keyed.is_empty() else bs[0]
 	var nm := last.text
 	await _click(last)
 	await get_tree().create_timer(0.7).timeout
@@ -66,7 +67,8 @@ func _click(b: Button) -> void:
 
 
 ## 每日（day＝第一次、day3＝連續三天、day2＝練習）、祭典（fest、fest2＝拿過了）、營火之夜（night、night2＝領過了）、探險（tower、towerb＝頭目）
-const SIDE := ["day", "day3", "day2", "fest", "fest2", "night", "night2", "tower", "towerb", "custom"]
+const Fest0 = preload("res://scripts/core/festivals.gd")
+const SIDE := ["day", "day3", "day2", "fest", "fest2", "night", "night2", "tower", "towerb", "custom", "dayL", "nightL", "festL", "towerL", "towerLL"]
 
 func _side(it: String, st) -> void:
 	Session.daily = {}
@@ -91,6 +93,11 @@ func _side(it: String, st) -> void:
 			Session.custom = {"level": lv, "name": "帆船"}
 		"fest", "fest2":
 			var f: Dictionary = Fest.current(today)
+			if f.is_empty():  # 今天沒有祭典：借下一個祭典的風景，獎勵牌子另外擺上去看
+				f = Fest.next_after(today)
+				f["key"] = "%s-%s" % [f["id"], today.substr(0, 4)]
+				Session.festival = {"key": f["key"], "idx": 0, "level": 12}
+				return
 			if it == "fest2":
 				Fest.clear(st, f, 0)
 			Session.festival = {"key": f["key"], "idx": 0, "level": 12}
@@ -132,23 +139,37 @@ func _ready() -> void:
 				st.mark_cleared("a", lv, 3)
 				st.mark_perfect("a", lv)
 			if it in SIDE:
-				_side(it, st)
+				_side(it.trim_suffix("L").trim_suffix("L"), st)  # 尾巴的 L＝失敗；towerLL＝探險按了認輸
 				var g: Node = await _open("res://scenes/game_a.tscn", 12)
 				if g._overlay:
 					g._close_overlay()
-				for b in g.level["solution"]:
+				var plan: Array = g.level["solution"]
+				if it.ends_with("L"):
+					plan = plan.slice(0, plan.size() / 2)
+				for b in plan:
 					if g.board.state != 0:
 						break
 					if g.board.is_alive(int(b)):
 						g.view.tapped.emit(int(b))
 						await get_tree().create_timer(0.45).timeout
+				if it.ends_with("L"):
+					g.board.state = 2
+					g.board.lose_reason = "buffer"
+					g._check_end()
+					if it == "towerLL":
+						await get_tree().create_timer(0.5).timeout
+						await _click(g._overlay.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text.contains("認輸"))[0])
 				await get_tree().create_timer(2.5).timeout
+				if it == "fest" and g._overlay and Fest0.current(SaveData.today()).is_empty():
+					g._close_overlay()
+					g._side_win(tr("祭典關卡完成！"), "", "stamp", 3, "", [[tr("繼續"), g._to_menu, Ui.ACCENT]])
+					await get_tree().create_timer(1.5).timeout
 				box = g._overlay
 			elif wl > 0:
 				SaveData.check_stickers()  # 之前的貼紙先領完，只看這一關新拿到的
 			if it in SIDE:
 				pass
-			elif wl > 0 or it in ["intro", "boss", "settings", "win", "lose", "loset", "loseb", "losen"]:
+			elif wl > 0 or it in ["intro", "boss", "settings", "win", "lose", "loset", "loseb", "losen", "play"]:
 				var g: Node = await _open("res://scenes/game_a.tscn", wl if wl > 0 else (3 if it == "win" else (30 if it == "loseb" else 12)))
 				if g._overlay:
 					g._close_overlay()
@@ -168,6 +189,12 @@ func _ready() -> void:
 								g.view.tapped.emit(int(b))
 								await get_tree().create_timer(0.45).timeout
 						await get_tree().create_timer(3.0).timeout
+					"play":  # 玩到一半的盤面，拿來跟結束畫面比畫風
+						for i in 6:
+							g.view.tapped.emit(int(g.level["solution"][i]))
+							await get_tree().create_timer(0.45).timeout
+						await get_tree().create_timer(1.0).timeout
+						box = g
 					"loset", "loseb", "losen":  # 照解答走一半再判輸：托盤滿（有救援道具）、頭目、沒有圖的關
 						var sol: Array = g.level["solution"]
 						for i in sol.size() / 2:
@@ -189,7 +216,7 @@ func _ready() -> void:
 									g.view.tapped.emit(b)
 									await get_tree().create_timer(0.35).timeout
 						await get_tree().create_timer(3.0).timeout
-				box = g._overlay
+				box = g if it == "play" else g._overlay
 			else:
 				var m: Node = await _open("res://scenes/main_menu.tscn")
 				match it:

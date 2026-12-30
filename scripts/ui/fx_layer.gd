@@ -60,6 +60,10 @@ func _draw() -> void:
 		var c: Color = p[4]
 		c.a *= clampf(1.0 - t * t, 0.0, 1.0)
 		var s: float = p[5] * (1.0 - t * 0.4)
+		if p[8] < 500.0 and p[8] > 0.0 and load("res://scripts/ui/pixel_ui.gd").on():  # 像素風的彩帶：對齊格子、不斜著轉，翻面時變扁
+			c.a = 1.0 if t < 0.8 else 0.5
+			draw_rect(Rect2((Vector2(p[0]) / 4.0).floor() * 4.0, Vector2(12, 12 if sin(p[6]) > 0.3 else (8 if sin(p[6]) > -0.4 else 4))), c)
+			continue
 		draw_set_transform(p[0], p[6], Vector2(1.0, 0.6 if p[8] < 500.0 and p[8] > 0.0 else 1.0))
 		draw_rect(Rect2(Vector2(-s, -s) * 0.5, Vector2(s, s)), c)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -3,7 +3,11 @@ extends "res://scripts/ui/level_bg.gd"
 ## 每一種結束各做各的場景：endless_end.gd（無限模式）、win_scene.gd（主線過關）。
 
 const WinCard = preload("res://scripts/ui/win_card.gd")
+const CampFire = preload("res://scripts/ui/camp_fire.gd")
+const DIM := Color(0.8, 0.82, 0.96)     # 晚上站在前面的人和東西只暗一點，看得清楚
 const FRIENDS := ["squirrel", "rabbit"]  # 還沒有寵物時，來的是森林裡的動物
+
+var _clock := 0.0
 
 
 func _stage(g: Control) -> Control:
@@ -124,3 +128,60 @@ func _guests(boss: String) -> Array:
 		if kinds.size() < 2 and not k in kinds:
 			kinds.append(k)
 	return kinds
+
+
+## 靠左立在地上的大畫，右邊留給場景的主角道具
+func _side_pic(root: Control, rows: Array, foot: float) -> Control:
+	var cols := String(rows[0]).length()
+	var high := (_oy + 58) * U
+	var px := floorf(minf((foot - 24.0 - high) / rows.size(), 400.0 / cols))
+	var pic: Control = PictureView.make(rows, px)
+	pic.as_board = true
+	pic.position = (Vector2(36, foot - 24.0 - rows.size() * px) / U).floor() * U
+	root.add_child(pic)
+	return pic
+
+
+## 小牌子掛在大畫上緣
+func _over_pic(pic: Control, tag: Control) -> void:
+	tag.position = Vector2(pic.position.x + (pic.size.x - tag.size.x) * 0.5, pic.position.y - tag.size.y - 28.0)
+
+
+## 會動的一層，一秒重畫十次
+func _alive(root: Control, paint: Callable) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	root.add_child(c)
+	c.draw.connect(paint.bind(c))
+	var ti := Timer.new()
+	ti.wait_time = 0.1
+	ti.autostart = true
+	ti.timeout.connect(func() -> void:
+		_clock += 0.1
+		c.queue_redraw())
+	c.add_child(ti)
+	return c
+
+
+## 主角坐在木頭上，營火（burning：火很大，不然只剩一縷煙），旁邊陪著一隻動物
+func _camp(root: Control, fx: float, foot: float, kinds: Array, burning: bool) -> void:
+	var who: Dictionary = load("res://scripts/ui/forest_pages.gd").my_look()
+	var c := _alive(root, func(ci: Control) -> void:
+		PS.draw_at(ci, "logs", Vector2(fx - 92.0, foot - 24.0), U, false, {}, INK)
+		Critters.person(ci, Vector2(fx - 92.0, foot - 32.0), 30.0, _clock, 1.0, false, false, who, -1.0, "sit")
+		Critters.draw_extra(ci, String(kinds[0]), Vector2(fx + 84.0, foot - 24.0), 40.0, _clock, -1.0, false)
+		if burning:
+			return
+		for k in 9:  # 一縷煙，越高越散越淡
+			var ph := fmod(_clock * 0.16 + k / 9.0, 1.0)
+			var at := Vector2(floorf(fx / U) + roundi(sin(ph * 7.0 + _clock * 0.6) * (1.0 + ph * 4.0)), floorf(foot / U) - 7 - int(ph * 52.0))
+			var n := 2 + int(ph * 4.0)
+			ci.draw_rect(Rect2(at * U, Vector2(n, maxi(2, n - 1)) * U), Color(0.86, 0.88, 0.96, 0.75 * (1.0 - ph))))
+	c.modulate = Color(1.0, 0.95, 0.86) if burning else DIM
+	var fire: Control = CampFire.new()
+	fire.size = Vector2(80, 84)
+	fire.position = (Vector2(fx - 40.0, foot - 80.0) / U).floor() * U
+	fire._lv = 5.0 if burning else 0.0
+	fire._goal = fire._lv
+	root.add_child(fire)

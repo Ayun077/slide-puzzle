@@ -2513,7 +2513,8 @@ func _check_end() -> void:
 	if board.state != ABoard.State.WON and is_tower:
 		var rescue := _tower_rescue_buttons()
 		if not rescue.is_empty():
-			_overlay = Ui.overlay(self, tr("營火快熄了"), tr("還可以用道具救場，或認輸扣 1 條生命。"), Ui.DANGER, rescue)
+			var say := tr("還可以用道具救場，或認輸扣 1 條生命。")
+			_overlay = _lose_scene(tr("營火快熄了"), say, rescue) if PixelUi.on() else Ui.overlay(self, tr("營火快熄了"), say, Ui.DANGER, rescue)
 			Sfx.play("lose")
 			return
 		_tower_lose()
@@ -2779,16 +2780,21 @@ func _check_end() -> void:
 		if ws_now >= 2 and not (is_custom or is_daily or is_night or is_tower or is_fest or is_endless or is_push):
 			why += "\n" + tr("主線連續過 %d 關要沒了，用道具就能保住！") % ws_now
 		if PixelUi.on():  # 滿版場景（2026-12-30）
-			var half: bool = _thumb != null and _thumb.progressive
 			if btns.size() >= 3:  # 有救援道具時，重來和離開併成一排小木片
 				var tail := btns.slice(-2)
 				btns = btns.slice(0, -2)
 				btns.append(tail.map(func(b: Array) -> Array: return b.slice(0, 2)))
-			_overlay = load("res://scripts/ui/lose_scene.gd").new(null).make(self, {"title": tr("營火熄了"), "note": why, "rows": level["picture"]["rows"] if half else [],
-				"lit": _thumb.lit.duplicate() if half else {}, "left": board.remaining(), "boss": String(_boss.get("kind", ""))}, btns)
+			_overlay = _lose_scene(tr("營火熄了"), why, btns)
 		else:
 			_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns, _lose_picture())
 		Sfx.play("lose")
+
+
+## 失敗的滿版場景：天黑、營火熄了、拼到一半的圖
+func _lose_scene(title: String, why: String, btns: Array) -> Control:
+	var half: bool = _thumb != null and _thumb.progressive
+	return load("res://scripts/ui/lose_scene.gd").new(null).make(self, {"title": title, "note": why, "rows": level["picture"]["rows"] if half else [],
+		"lit": _thumb.lit.duplicate() if half else {}, "left": board.remaining(), "boss": String(_boss.get("kind", ""))}, btns)
 
 
 ## 失敗卡：拼到一半的圖＋還剩幾塊，看得出差多少（2026-12-24）
@@ -2894,6 +2900,13 @@ func _daily_win() -> void:
 
 ## 每日、祭典、營火之夜共用的過關卡：圖、獎勵、最多一句消息（主線的在 _check_end）
 func _side_win(title: String, body: String, icon: String, amount: int, news: String, btns: Array) -> void:
+	if PixelUi.on():  # 每種各有自己的滿版場景（2026-12-30）
+		var words := [news] if is_daily else [body, news]
+		_overlay = load("res://scripts/ui/side_scene.gd").new(null).make(self, {"kind": "day" if is_daily else ("night" if is_night else "fest"), "title": title, "big": body if is_daily else "",
+			"rows": level["picture"]["rows"] if level.has("picture") else [], "icon": icon, "amount": amount, "note": "\n".join(words.filter(func(w: String) -> bool: return w != "")),
+			"date": String(Session.daily.get("date", "")), "got": [], "boss": ""}, btns)
+		_celebrate()
+		return
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 20)
 	if level.has("picture"):
@@ -3054,7 +3067,10 @@ func _event_win() -> void:
 			lines.append(tr("頭目掉了遺物「%s」！") % tr(String(Exp.RELICS[r["relic"]]["name"])))
 		lines.append(tr("果子 +%d") % int(r["berries"]))
 		SaveData.save_data()
-		_overlay = Ui.overlay(self, title, "\n".join(lines) + _report_text(), Ui.GOOD, [[tr("繼續"), _to_menu, Ui.ACCENT]], load("res://scripts/ui/item_icon.gd").got_row(got))
+		if PixelUi.on():
+			_overlay = load("res://scripts/ui/side_scene.gd").new(null).make(self, {"kind": "tower", "title": title, "note": "\n".join(lines) + _report_text(), "got": got, "boss": String(_boss.get("kind", ""))}, [[tr("繼續"), _to_menu, Ui.ACCENT]])
+		else:
+			_overlay = Ui.overlay(self, title, "\n".join(lines) + _report_text(), Ui.GOOD, [[tr("繼續"), _to_menu, Ui.ACCENT]], load("res://scripts/ui/item_icon.gd").got_row(got))
 		_celebrate()
 		return
 	var F = load("res://scripts/core/festivals.gd")
@@ -3081,7 +3097,8 @@ func _tower_lose() -> void:
 	_track_run_end(Exp)
 	SaveData.save_data()
 	var body := tr("保溫瓶救了你一次，生命沒有減少") if bool(r.get("saved", false)) else (tr("生命用完了，這一趟結束") if bool(r["over"]) else (tr("碎鏡子的詛咒：生命 -2，換條路再試試") if int(r.get("lost", 1)) >= 2 else tr("生命 -1，換條路再試試")))
-	_overlay = Ui.overlay(self, tr("失敗"), body, Ui.DANGER, [[tr("返回探險"), _to_menu, Ui.ACCENT]])
+	var back := [[tr("返回探險"), _to_menu, Ui.ACCENT]]
+	_overlay = _lose_scene(tr("營火熄了"), body, back) if PixelUi.on() else Ui.overlay(self, tr("失敗"), body, Ui.DANGER, back)
 	Sfx.play("lose")
 
 
