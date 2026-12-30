@@ -982,6 +982,7 @@ func _buy(it: Dictionary) -> void:
 	if SaveData.buy(String(it["id"]), int(it["price"])):
 		Sfx.play("win")
 		_landing += 1
+		_hold_tip()
 		get_tree().create_timer(3.0).timeout.connect(func() -> void: _landing -= 1)
 		show_cabin(_cabin_area)
 		if CampRooms.on():  # 從木架跳進場景（2026-12-30），落地之後才說別的
@@ -2245,6 +2246,8 @@ func _show_unlock_guide() -> void:
 ## 提示排隊：松鼠或視窗還在、前一條還沒消失，就先等著，一次只出一條（2026-12-30）
 var _tips: Array = []
 var _tip_clock: Timer
+var _tip_now := []
+var _tip_panel: Node
 var _landing := 0  # 剛買的家具正在落地、主角在看：提示先等
 
 
@@ -2273,7 +2276,23 @@ func _next_tip() -> void:
 	for c in get_children():
 		if c.has_meta("tip") and not c.is_queued_for_deletion():
 			return
-	(_tips.pop_front()[1] as Callable).call()
+	_tip_now = _tips.pop_front()
+	(_tip_now[1] as Callable).call()
+	_tip_panel = null
+	for c in get_children():
+		if c.has_meta("tip") and not c.is_queued_for_deletion():
+			_tip_panel = c
+
+
+## 正在畫面上的提示先收起來，等一下再說一次（買家具時不能擋住落地）
+func _hold_tip() -> void:
+	if is_instance_valid(_tip_panel) and not _tip_panel.is_queued_for_deletion():
+		_tips.push_front(_tip_now)
+		if _tip_clock.is_stopped():
+			_tip_clock.start()
+	for c in get_children():
+		if c.has_meta("tip"):
+			c.queue_free()
 
 
 func help_once(key: String) -> void:

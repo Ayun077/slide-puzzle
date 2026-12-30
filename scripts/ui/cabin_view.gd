@@ -331,7 +331,8 @@ func _reacting(id: String) -> bool:
 func _draw_item_fx() -> void:
 	var px := float(_px_unit())
 	if _landed != "":
-		ItemLand.dust(self, item_rect(_landed), px, _t - _land_t)
+		if not _landed in ItemLand.HUNG:
+			ItemLand.dust(self, item_rect(_landed), px, _t - _land_t)
 		if _t - _land_t > 0.6:
 			_landed = ""
 	if _reacting("clock"):
@@ -1715,7 +1716,7 @@ func _draw_floating(ar: String, fl: Array, px: int, gw: int, gh: int, anch: Dict
 		var o: Vector2i = e[1]
 		var box: Rect2i = L["box"]
 		var r := Rect2(Vector2(box.position + o) * px, Vector2(box.size) * px)
-		if e[2] == _landed:
+		if e[2] == _landed and not _landed in ItemLand.HUNG:
 			var up := clampf((_t - _land_t) / 0.4, 0.0, 1.0)
 			r.position.y -= roundf(absf(sin(up * TAU)) * 4.0 * (1.0 - up)) * px
 		if own and not edit_mode:

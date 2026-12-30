@@ -1,5 +1,5 @@
 extends "res://tools/help_shot.gd"
-## 買家具的那一刻（--tool=buy_shot --pixel --out=<資料夾> [--h=1600] [--ids=tarp,fence]）：從木架跳出來、落地、主角走過去
+## 買家具的那一刻（--tool=buy_shot --pixel --out=<資料夾> [--h=1600] [--ids=tarp,fence] [--wait=1 等提示出來才買]）：從木架跳出來、落地、主角走過去
 
 func _press(m: Node, text: String) -> bool:
 	for b: Button in m.find_children("*", "Button", true, false):
@@ -34,8 +34,16 @@ func _ready() -> void:
 		for w: Button in m.find_children("*", "Button", true, false):
 			if String(w.get_meta("ware", "")) == id and not w.is_queued_for_deletion():
 				hit = w
+		if _arg("wait", "") != "":
+			await get_tree().create_timer(1.0).timeout
 		hit.pressed.emit()
 		await get_tree().create_timer(0.7).timeout
+		if _arg("wait", "") != "":  # 等提示已經在畫面上才買
+			for k in 40:
+				if m.get_children().any(func(c: Node) -> bool: return c.has_meta("tip")):
+					break
+				await get_tree().create_timer(0.1).timeout
+		var had: bool = m.get_children().any(func(c: Node) -> bool: return c.has_meta("tip"))
 		_press(m, "購買")
 		var r: Control = m._room
 		var shown_early: bool = id in r.owned
@@ -46,8 +54,9 @@ func _ready() -> void:
 			shots.append(_sv.get_texture().get_image())
 		for k in shots.size():
 			shots[k].save_png("%s/%s_%d.png" % [_arg("out", ""), id, k])
+		var held: bool = _arg("wait", "") == "" or had
 		var tips: Array = m.get_children().filter(func(c: Node) -> bool: return c.has_meta("tip"))
-		print("shot ", id, " ", "OK" if st.owns(id) and id in r.owned and not shown_early and r._use.id == id and r._use.phase != "" and tips.is_empty() else "沒過 %s" % [[st.owns(id), id in r.owned, shown_early, r._use.id, r._use.phase, tips.size()]])
+		print("shot ", id, " ", "OK" if st.owns(id) and id in r.owned and not shown_early and r._use.id == id and r._use.phase != "" and tips.is_empty() and held else "沒過 %s" % [[st.owns(id), id in r.owned, shown_early, r._use.id, r._use.phase, tips.size()]])
 		await get_tree().create_timer(1.2).timeout
 		print("shot ", id, " 看完才說別的 ", "OK" if m.get_children().any(func(c: Node) -> bool: return c.has_meta("tip")) else "沒過")
 	# 還在飛就點下一件再取消：兩件都要對；還在飛就離開：不能出錯，回來要看得到

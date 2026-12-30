@@ -39,16 +39,17 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	if _has("window"):
 		_window(Rect2i(int(w * 0.08), int(h * 0.08), int(w * 0.26), int(h * 0.3)))
 	if _has("clock"):
-		_clock(int(w * 0.89), int(h * 0.17), maxi(5, int(h * 0.065)))
+		_clock(int(w * 0.89), int(h * 0.31),  # 在「？」按鈕下面（2026-12-31：原本被蓋住半個）
+			 maxi(5, int(h * 0.065)))
 	if _has("frame"):
-		_frame(Rect2i(int(w * 0.62), int(h * 0.1), int(w * 0.15), int(h * 0.22)))
+		_frame(Rect2i(int(w * 0.62), int(h * 0.15), int(w * 0.15), int(h * 0.22)))
 	# 掛在床上方的牆面（2026-12-22：原本跟時鐘、感謝雕像疊在一起）
 	if _has("fest_summer_fan"):
 		_center("summer_fan", int(w * 0.755), int(h * 0.43))
 	if _has("fest_noren"):  # 壁爐上方的牆
 		_center("noren", int(w * 0.49), int(h * 0.13))
 	if _has("fish_trophy"):
-		_center("fish_trophy", int(w * 0.885), int(h * 0.45))
+		_center("fish_trophy", int(w * 0.885), int(h * 0.51))
 	if _has("fireplace"):
 		_fireplace(Rect2i(int(w * 0.38), fy - int(h * 0.3), int(w * 0.22), int(h * 0.31)))
 	# 矮書櫃放在窗台下，不擋窗（原本高書櫃蓋掉半扇窗）
@@ -101,8 +102,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 			PS.put(img, "dev_statue", int(w * 0.7), fy + int(h * 0.36), false, INK)
 	if _has("pass_aurora_jar"):  # 壁爐檯面上
 		PS.put(img, "aurora_jar", int(w * 0.545), fy - int(h * 0.3), false, INK)
-	if _has("pass_moon_chime"):  # 右上角掛著
-		PS.blit(img, "moon_chime", int(w * 0.965) - (PS.size_of("moon_chime").x >> 1), int(h * 0.05), false, INK)
+	if _has("pass_moon_chime"):  # 門簾和掛畫中間（右上角會被「？」蓋住）
+		PS.blit(img, "moon_chime", int(w * 0.578) - (PS.size_of("moon_chime").x >> 1), int(h * 0.05), false, INK)
 	_theme_inside(table_top)
 	if bool(o.get("night", false)) and not mask:
 		_night()

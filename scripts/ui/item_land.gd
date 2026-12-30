@@ -4,11 +4,13 @@ extends TextureRect
 
 const SoloIcons = preload("res://scripts/ui/solo_icons.gd")
 const TIME := 0.6
+const HUNG := ["clock", "window", "frame", "lanterns", "hammock", "birdhouse", "flag", "boatlamp"]  # 掛著的：不彈、沒有灰塵
 
 
 ## from：木架上那件的中心（畫面座標）
 static func fly(room: Control, id: String, from: Vector2) -> void:
 	var px := float(room.px_unit())
+	from.x = clampf(from.x, 60.0, room.size.x - 60.0)  # 木架捲到旁邊的也從畫面裡跳出來
 	var spot: Rect2 = room.item_rect(id)
 	var ic: Dictionary = SoloIcons.baked(id)
 	var real: Dictionary = {} if id in room.GLOWS else room.picture(id)  # 場景裡實際的樣子；會發光的連光暈一起，改用小圖

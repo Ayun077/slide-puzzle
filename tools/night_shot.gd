@@ -1,5 +1,5 @@
 extends "res://tools/help_shot.gd"
-## 晚上的營地（--tool=night_shot --pixel --out=<資料夾> [--h=1600]）：家具擺滿、只有幾件、白天對照
+## 晚上的營地、擺滿的小木屋（--tool=night_shot --pixel --out=<資料夾> [--h=1600]）：家具擺滿、只有幾件、白天對照
 
 func _ready() -> void:
 	if get_tree().root.has_meta("dialog_shot"):
@@ -11,10 +11,14 @@ func _ready() -> void:
 	var Items = load("res://scripts/core/cabin_items.gd")
 	var V = load("res://scripts/ui/cabin_view.gd")
 	var all := []
+	var room := []
+	for it: Dictionary in Items.in_area("in"):
+		if int(it.get("price", 0)) > 0:
+			room.append(String(it["id"]))
 	for it: Dictionary in Items.in_area("out"):
 		if int(it.get("price", 0)) > 0:
 			all.append(String(it["id"]))
-	for c: Array in [["full_night", 22, all], ["few_night", 22, ["mailbox", "flowers", "tree"]], ["full_day", 12, all]]:
+	for c: Array in [["full_night", 22, all], ["few_night", 22, ["mailbox", "flowers", "tree"]], ["full_day", 12, all], ["room_buy", 12, room], ["room_all", 12, room + Items.in_area("in").map(func(i: Dictionary) -> String: return String(i["id"]))]]:
 		V.clock_hour = c[1]
 		var st = load("res://scripts/core/save_store.gd").new()
 		SaveData.store = st
@@ -29,7 +33,7 @@ func _ready() -> void:
 		var m: Node = await _open("res://scenes/main_menu.tscn")
 		m._close_dialog()
 		var t0 := Time.get_ticks_msec()
-		m.show_cabin("out")
+		m.show_cabin("in" if String(c[0]).begins_with("room") else "out")
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var ms := Time.get_ticks_msec() - t0
