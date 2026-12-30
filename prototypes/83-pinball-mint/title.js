@@ -394,7 +394,7 @@
   };
   // 店裡的櫃檯（意見箱的背景）：上面暖簾和窗，後面一排彈珠台，下面檯面。base＝檯面高度，catX＝貓坐的位置
   // 不會動的先畫好存著；回傳 tick(秒, 紙投出去幾秒)，每格只重畫彈珠台和貓那一條
-  function drawCounter(cv, w, h, base, catX, still, shelf, paint, perch) { // still：不會動的背景（電腦版兩側），直接畫在一般記憶體，不留底圖；shelf：彈窗用，機台和貓移到紙卡上緣那一層，檯面照舊在 base；paint：牆換成這個顏色（換區車票）；perch：貓改坐在這個高度（設定頁的收音機頂上），catX 給 null 就不畫貓
+  function drawCounter(cv, w, h, base, catX, still, shelf, paint, perch) { // still：電腦版兩側。背景 cv 直接畫在一般記憶體、只畫一次；會動的機台和貓畫在 still 這條上；shelf：彈窗用，機台和貓移到紙卡上緣那一層，檯面照舊在 base；paint：牆換成這個顏色（換區車票）；perch：貓改坐在這個高度（設定頁的收音機頂上），catX 給 null 就不畫貓
     const back = c, r0 = rough, s0 = stare, night = skin !== 'day', P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', D = '#a5332a';
     const bg = still ? cv : document.createElement('canvas');
     cv.width = bg.width = Math.round(w * 2); cv.height = bg.height = Math.round(h * 2);
@@ -414,7 +414,7 @@
     if (night) brush([[side - 6, winB + 5], [mid, winB + 6], [w - side + 6, winB + 5]], 3, U, [0.8, 0.6]);
     // 後面的彈珠台
     grp(71); const n = Math.floor((w + 20) / 46), x0 = mid - (n - 1) * 23;
-    const machines = t => { if (tight) return; for (let i = 0; i < n; i++) machine(x0 + i * 46, foot - 8, i % 2 ? P : R, i % 2 ? U : P, K, i % 2 ? P : U, t + 2.2 + i * 0.41, 20 + i); };
+    const machines = (t, gap = -1) => { if (tight) return; for (let i = 0; i < n; i++) if (Math.abs(x0 + i * 46 - mid) > gap) machine(x0 + i * 46, foot - 8, i % 2 ? P : R, i % 2 ? U : P, K, i % 2 ? P : U, t + 2.2 + i * 0.41, 20 + i); };
     machines(0);
     // 暖簾
     grp(72); const m = Math.max(6, Math.round(w / 62)), nw = w / m;
@@ -432,7 +432,22 @@
       if (v) { const f = Math.max(0, Math.min(1, (sent - 0.2) / 0.42)) ** 2; look.at = [0.5 + f * 0.5, f].map((to, i) => look.at[i] + (to - look.at[i]) * v); look.shut = sent > 1.3 && sent < 1.43; }
       const hop = sent > 0.62 && sent < 0.88 ? Math.sin((sent - 0.62) / 0.26 * Math.PI) * 6 : 0;
       put(catX, (perch || foot) + (shelf ? -9 : 3) - hop, v * 0.06, 0.92, () => cat({ slot: 'cat2', look, fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
-    if (still) { const m0 = slotMem; slotMem = { willReadFrequently: true }; puss(0); slotMem = m0; c = back; rough = r0; stare = s0; return null; }
+    if (still) {
+      const mem = { willReadFrequently: true }, m0 = slotMem, top = base - 112, tall = 124, under = document.createElement('canvas');
+      still.width = under.width = cv.width; still.height = under.height = tall * 2;
+      still.style.top = top + 'px'; still.style.height = tall + 'px';
+      under.getContext('2d', mem).drawImage(cv, 0, -top * 2);
+      slotMem = mem; puss(0); slotMem = m0; c = back; rough = r0; stare = s0;
+      return t => {
+        const back = c, r0 = rough, s0 = stare, m0 = slotMem;
+        c = still.getContext('2d'); rough = 1; stare = 0; slotMem = mem;
+        c.setTransform(2, 0, 0, 2, 0, -top * 2);
+        c.drawImage(under, 0, top, under.width / 2, tall);
+        clip(0, top, w, base - 14 - top, () => machines(t, 200)); // 中間被遊戲擋住，不畫
+        puss(t);
+        c = back; rough = r0; stare = s0; slotMem = m0;
+      };
+    }
     c = cv.getContext('2d', GPU); // 每格重畫；底圖 bg 只畫一次，放一般記憶體
     const lay = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.scale(2, 2); puss(0); };
     lay();
