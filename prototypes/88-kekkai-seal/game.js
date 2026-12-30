@@ -3373,6 +3373,10 @@
 
   boardSvg.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  // 夜巡：墨丸的話蓋著妖術條，開始動手就收起來讓規則露出來
+  boardSvg.addEventListener('pointerdown', () => {
+    if (isEndlessMode && !yokaiRuleBar.classList.contains('hidden')) catDialogueBar.classList.add('collapsed');
+  });
   boardSvg.addEventListener('pointerdown', (e) => {
     if (isWon) return;
     const cell = getCellFromPointer(e);
@@ -4342,7 +4346,7 @@
       });
   }
 
-  /** clearCast：會碰到「結界發動」就往上移（夜巡失誤要能馬上再按） */
+  /** clearCast：會碰到「結界發動」（結案後是整條結算紙）就往上移 */
   function showHintToast(msg, clearCast) {
     const finalMsg = personalizeCatText(msg);
     const useGlobal = appShell.classList.contains('hidden') || !!document.querySelector('.overlay.open');
@@ -4358,7 +4362,7 @@
       target.classList.add('visible');
       target.style.marginTop = '';
       if (clearCast && target === hintToast) {
-        const over = hintToast.parentElement.getBoundingClientRect().top + hintToast.offsetTop + hintToast.offsetHeight + 2 - castBtn.getBoundingClientRect().top;
+        const over = hintToast.parentElement.getBoundingClientRect().top + hintToast.offsetTop + hintToast.offsetHeight + 2 - (isWon ? victoryToolbar : castBtn).getBoundingClientRect().top;
         if (over > 0) hintToast.style.marginTop = `${-Math.ceil(over)}px`;
       }
     }
@@ -4556,12 +4560,12 @@
           : `逢魔時・第 ${st} 夜結案（最高 第 ${meta.endless.best} 夜）`;
       } else {
         const top = nightRes.bonuses.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
-        victoryBannerText.innerHTML = `<span>袋裡 +${earned}</span>${top.map(([n, v]) => `<small>${n} ${pct(v)}</small>`).join('')}`;
+        victoryBannerText.innerHTML = `<span>袋裡 +${earned}</span>${top.map(([n, v]) => `<small><span>${n}</span> ${pct(v)}</small>`).join('')}`;
       }
       const news = nightRes.newFu.map((f) => `解開新夜符「${f.name}」`)
         .concat(nightRes.healed.map((n) => `${n}：靈火 +1`))
         .concat(nightRes.helper ? [`${yokaiName(nightRes.helper)}跟上來了，能幫一次忙。`] : []);
-      if (news.length) setTimeout(() => { if (isWon && isEndlessMode) showHintToast(news[0]); }, TRACE_MS + 300);
+      if (news.length) setTimeout(() => { if (isWon && isEndlessMode) showHintToast(news[0], true); }, TRACE_MS + 300);
       spiritPower = endlessRun.spirit;
       updateSpiritPowerUI();
       updateNightStrip();
@@ -7929,6 +7933,8 @@
     return `${Night.LIKES[p.vol].name}：報酬 ${pct(Night.LIKE_PAY)}`;
   }
 
+  let nightQuitTimer = null;
+  let nightQuitAt = 0; // 「放棄」第一下按下的時間
   function renderNightPanel() {
     const e = meta.endless;
     const run = e.run;
@@ -7947,9 +7953,13 @@
     nid('nightResume').classList.toggle('hidden', !run);
     nid('nightQuitBtn').classList.toggle('hidden', !run);
     nid('fuBookBtn').classList.toggle('hidden', !!run);
-    nid('nightGoBtn').textContent = run ? `回到第 ${run.stage} 夜` : '出發';
+    // 這一夜已經結案的，按鈕寫接下來要去哪
+    const done = run && (run.phase === 'next' || (run.phase === 'fu' && run.fuNext));
+    nid('nightGoBtn').textContent = !run ? '出發' : run.phase === 'lamp' ? '看結算' : done ? `前往第 ${run.stage + 1} 夜` : `回到第 ${run.stage} 夜`;
+    clearTimeout(nightQuitTimer);
+    nightQuitAt = 0;
     if (run) {
-      nid('nightQuitBtn').innerHTML = run.overtime ? '收工' : `放棄<small>帶走 ${Night.keptPot(run)}</small>`;
+      nid('nightQuitBtn').innerHTML = run.overtime ? '收工' : run.phase === 'lamp' ? `收工<small>帶走 ${run.pot}</small>` : `放棄<small>帶走 ${Night.keptPot(run)}</small>`;
       nid('nightResume').innerHTML = `<div class="nt-run"><div>${magatamaHtml(run.pot)}<small>袋裡</small></div><div><b>${run.spirit}</b><small>靈火</small></div></div>
         <div class="nt-run-team">${run.partner ? yokaiPic(run.partner.id) : ''}${run.helpers.map(yokaiPic).join('')}${run.fu.map((f) => Art.fu(f)).join('')}</div>`;
       return;
@@ -8043,8 +8053,22 @@
     nightGo();
   });
   nid('nightQuitBtn').addEventListener('click', () => {
-    if (!meta.endless.run) return;
-    settleNight();
+    const run = meta.endless.run;
+    if (!run) return;
+    // 停在點燈那一步還沒往下走：跟燈卡上的「收工」一樣全拿
+    const all = run.phase === 'lamp';
+    if (!all && !run.overtime) {
+      // 放棄會少拿一半：按兩次才算，半秒內的連點不算
+      const now = Date.now();
+      if (!nightQuitAt) {
+        nightQuitAt = now;
+        nid('nightQuitBtn').innerHTML = `再按一次<small>只帶走 ${Night.keptPot(run)}</small>`;
+        nightQuitTimer = setTimeout(renderNightPanel, 3000);
+        return;
+      }
+      if (now - nightQuitAt < 500) return;
+    }
+    settleNight(all);
     renderNightPanel();
     updateHomeUI();
   });
