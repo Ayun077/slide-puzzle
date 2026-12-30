@@ -54,7 +54,7 @@ def new(sx=1, sy=1, ox=0, oy=0):
     p = Ink(9); p.dx *= .55; p.dy *= .55; at(p, sx, sy, ox, oy); return p
 def at(p, sx=1, sy=1, ox=0, oy=0): p.k, p.o, p.t = np.array((sx, sy))*Q, np.array((ox, oy))*Q, (sx+sy)/2
 def ln(p, *q, w=6, col=LN, **k): p.ln(*q, w=w*p.t, col=col, **k)
-def tail(p, far, near): p.ln(far, w=33, col=DK); p.ln(near, w=33, col=C); wisps(p, far[-1], near[-1])
+def tail(p, far, near, w=33): p.ln(far, w=w, col=DK); p.ln(near, w=w, col=C); wisps(p, far[-1], near[-1])
 def wisps(p, *xy):
     if ACC == 'nekomata':
         for x, y in xy: x, y = min(x, 364), max(y, 36-p.o[1]/p.k[1]); p.fill((92, 206, 200), [(x-15, y+8), (x-13, y-8), (x-3, y-18), (x+1, y-32), (x+9, y-16), (x+16, y-2), (x+13, y+14), (x, y+20)]); p.fill((206, 250, 240), [(x-7, y+8), (x, y-8), (x+8, y+6), (x+1, y+14)])

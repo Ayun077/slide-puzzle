@@ -44,7 +44,7 @@
     }));
     return true;
   }
-  // 木板貼圖：版畫刻法，平色加幾道粗細不一的刀痕（固定算式，不用亂數）。light 掛牌、back 牆面、beam 橫樑
+  // 牆面、掛牌、橫樑的底：平塗加幾顆紙上的白點，不畫木紋（固定算式，不用亂數）。名字沿用 wood，叫的地方很多
   const woodCache = {};
   function woodTexture(kind) {
     const key = kind + skin;
@@ -57,17 +57,8 @@
       const [base, cut] = kind === 'light' ? ['#eae3d0', '#d3c8ab'] : skin === 'day' ? ['#cfc19c', '#bcac83'] : ['#29211f', '#40353a'];
       c.fillStyle = base; c.fillRect(0, 0, W, H);
       const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
-      const across = beam ? H : W, along = beam ? W : H, n = beam ? 4 : 11;
       c.fillStyle = cut;
-      for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) { // 每道刀痕中間粗、兩頭尖，斷成兩截
-        const p = (i + 0.3 + hash(i * 7 + k) * 0.4) * across / n, a = along * (k * 0.5 + hash(i * 7 + k + 50) * 0.14), b = a + along * (0.2 + hash(i * 7 + k + 90) * 0.28), w = 1 + hash(i * 7 + k + 130) * 2.2;
-        const pts = [];
-        for (let q = 0; q <= 14; q++) { const s = q / 14, at = a + (b - a) * s, mid = p + Math.sin(at * 0.014 + i) * across * 0.018, fat = w * Math.sin(Math.PI * s) * (0.75 + hash(i * 31 + q) * 0.5); pts.push([at, mid - fat, mid + fat]); }
-        c.beginPath();
-        pts.forEach(([at, x]) => beam ? c.lineTo(at, x) : c.lineTo(x, at));
-        pts.reverse().forEach(([at, , x]) => beam ? c.lineTo(at, x) : c.lineTo(x, at));
-        c.closePath(); c.fill();
-      }
+      for (let i = 0; i < (beam ? 14 : 46); i++) { c.beginPath(); c.arc(hash(i * 3) * W, hash(i * 3 + 1) * H, 0.7 + hash(i * 3 + 2) * 1.1, 0, 7); c.fill(); }
       url = cv.toDataURL('image/png');
     } catch (err) { url = ''; }
     return (woodCache[key] = url);
@@ -436,15 +427,16 @@
       const mem = { willReadFrequently: true }, m0 = slotMem, top = base - 112, tall = 124, under = document.createElement('canvas');
       still.width = under.width = cv.width; still.height = under.height = tall * 2;
       still.style.top = top + 'px'; still.style.height = tall + 'px';
+      const dim = () => { c.globalAlpha = night ? 0.66 : 0.6; c.fillStyle = wall; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }; // 蓋一層牆色：兩側只當背景，不跟中間搶眼
       under.getContext('2d', mem).drawImage(cv, 0, -top * 2);
-      slotMem = mem; puss(0); slotMem = m0; c = back; rough = r0; stare = s0;
+      slotMem = mem; puss(0); dim(); slotMem = m0; c = back; rough = r0; stare = s0;
       return t => {
         const back = c, r0 = rough, s0 = stare, m0 = slotMem;
         c = still.getContext('2d'); rough = 1; stare = 0; slotMem = mem;
         c.setTransform(2, 0, 0, 2, 0, -top * 2);
         c.drawImage(under, 0, top, under.width / 2, tall);
         clip(0, top, w, base - 14 - top, () => machines(t, 200)); // 中間被遊戲擋住，不畫
-        puss(t);
+        puss(t); dim();
         c = back; rough = r0; stare = s0; slotMem = m0;
       };
     }
@@ -508,6 +500,7 @@
 
   const deskArt = {
     frame: (w, h, line, fill = '') => art(w, h, 80 + Math.round(w + h) % 19, () => slab(2.4, 2.4, w - 4.8, h - 4.8, 8, fill, line, 3.6)),
+    nine: (line, r, t) => `url(${art(96, 96, 131, () => slab(3, 3, 90, 90, r, '', line, t))})`, // 九宮格框：給 CSS 的 border-image，多大的框都能用
     // 魂匣與名札板（game.js 的 popInk 照大小貼）
     rays: (w, h, line) => art(w, h, 140, () => { // 墨底藍放射紋，中心在珠子那裡
       c.save(); trace(rounded(2.4, 2.4, w - 4.8, h - 4.8, 8)); c.clip(); c.fillStyle = K0; c.fillRect(0, 0, w, h);

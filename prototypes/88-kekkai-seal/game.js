@@ -5771,7 +5771,7 @@
   let storyIdx = 0;
   let storyOpts = {};
   let storyCatSeen = false;
-  let storyActor = false; // 開場：墨丸由 story-cat.js 演
+  let storyActor = false, storyAct = ''; // 劇情裡的墨丸由 story-cat.js 演
   let typeTimer = null;
   let typeFull = '';
 
@@ -5891,9 +5891,12 @@
     storyOpts = opts;
     storyCatSeen = false;
     delete storyBg.dataset.bg;
-    storyActor = slides === STORY_DATA.prologue && !!window.KekkaiStoryCat;
+    // 墨丸有台詞的劇情都由 story-cat.js 演
+    const acts = slides.map((s) => s.act).filter(Boolean);
+    storyActor = acts.length > 0 && !!window.KekkaiStoryCat;
+    storyAct = '';
     storyOverlay.classList.toggle('is-prologue', slides === STORY_DATA.prologue);
-    if (storyActor) window.KekkaiStoryCat.mount(storyPortrait.parentElement);
+    if (storyActor) window.KekkaiStoryCat.mount(storyPortrait.parentElement, slides === STORY_DATA.prologue ? null : acts);
     else if (window.KekkaiStoryCat) window.KekkaiStoryCat.unmount();
     storyOverlay.classList.add('open');
     renderStorySlide();
@@ -5904,8 +5907,8 @@
     const s = storyQueue[storyIdx];
     if (!s) return;
     const [zoom, zx, zy] = s.shot || [1, 0, 0];
-    const cam = s.act && storyActor
-      ? window.KekkaiStoryCat.camera(s.act, storyBg, storyBg.parentElement.clientWidth, storyBox.offsetTop)
+    const cam = storyAct && storyActor
+      ? window.KekkaiStoryCat.camera(storyAct, storyBg, storyBg.parentElement.clientWidth, storyBox.offsetTop, slideBg(s))
       : `translate(${((1 - zoom) * zx).toFixed(2)}%, ${((1 - zoom) * zy).toFixed(2)}%) scale(${zoom})`;
     storyBg.style.transform = cam;
     storyPortrait.parentElement.style.transform = cam;
@@ -5935,8 +5938,11 @@
     storyNextBtn.classList.toggle('show', isLast);
     playFx(s.fx);
     storyText.textContent = trText(s.text); // 先放整句量對話框多高，墨丸才不會被蓋住
+    // 別人說話時，墨丸還在同一個地方就留在台上接著演
+    const before = storyQueue[storyIdx - 1];
+    storyAct = s.act || (storyAct && before && slideBg(before) === slideBg(s) && !storyOverlay.classList.contains('is-prologue') ? storyAct : '');
     aimStory();
-    if (storyActor) window.KekkaiStoryCat.play(slideBg(s), s.act);
+    if (storyActor) window.KekkaiStoryCat.play(slideBg(s), storyAct);
     typeText(s.text);
   }
 
@@ -9959,6 +9965,96 @@
       napNext = true;
     }
 
+    // ---------- 逐格動作：跟劇情同一套圖，照時段挑，穿什麼就播什麼。
+    // 撈紙蛾：進遊戲演一次，之後隔 MOTH_GAP 才會再演（開發者：別讓墨丸一直抓蛾）。
+    // 劇情裡生氣、難過、被纏住的動作不要放首頁 ----------
+    const MOTH_GAP = 180000;
+    let mothAt = 0;
+    const ACT_DAY = {
+      day: ['groom', 'nap', 'stretch', 'moth'],
+      dusk: ['stretch', 'groom', 'moth', 'nap'],
+      evening: ['groom', 'stretch', 'nap', 'moth'],
+      late: ['groom', 'nap', 'moth', 'stretch']
+    };
+    const ACT_MS = { moth: 5200, nap: 9000, groom: 6500, stretch: 4600 };
+    const ACT_TEST = new URLSearchParams(location.search).get('catact'); // 除錯：一直演這個動作（all＝輪流）
+    const actLayer = homeCaseCat.querySelector('.sumi-act');
+    const actReady = new Map(); // 圖的網址 → 可以播了沒
+    let actBag = ['moth']; // 進遊戲後第一個自己做的動作一定是撈紙蛾
+    let actFirst = true;
+    let actNow = null; // { name, t0, f }
+    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=1`;
+    /** 圖還沒好就先去拿，這次不演（不要讓牠消失一下） */
+    function actLoaded(name) {
+      if (!window.KekkaiStoryCat || !actLayer) return false;
+      const src = actSrc(name);
+      if (!actReady.has(src)) {
+        actReady.set(src, null);
+        const im = new Image();
+        im.src = src;
+        im.decode().then(() => actReady.set(src, im), () => actReady.delete(src));
+      }
+      return !!actReady.get(src);
+    }
+    function actHold(name) {
+      return {
+        pose: 'act', act: name, src: actSrc(name), ms: ACT_MS[name],
+        onStart: () => {
+          if (name === 'moth') { mothAt = performance.now(); homeCatBubble.classList.add('is-faded'); }
+          startAct(name);
+        }
+      };
+    }
+    /** 演一個動作。紙蛾會飛出身體外：先走到抽籤紙和擺設中間的空位 */
+    function goAct(h, now) {
+      const m = getMetrics();
+      const f = homeCatFurniture;
+      const room = f.offsetWidth > 0 ? f.offsetLeft - f.offsetWidth * 0.5 - m.cw : m.maxX; // 不要擋住擺設
+      const toX = Math.max(m.sw * 0.13, Math.min(spotX('ground', 0.37), room));
+      if (h.act === 'moth' && platform === 'ground' && Math.abs(toX - x) > 8) {
+        clearHold();
+        strollTo(toX);
+        afterLand = h;
+      } else goHold(h, now);
+    }
+    function startAct(name) {
+      const p = window.KekkaiStoryCat.pose(name, 0);
+      actNow = { name, t0: performance.now(), f: -1 };
+      actLayer.style.backgroundImage = `url("${actSrc(name)}")`;
+      actLayer.style.backgroundSize = `${p.cols * 100}% ${Math.ceil(p.n / p.cols) * 100}%`;
+      actLayer.style.setProperty('--act-k', p.k.toFixed(3));
+      drawAct(actNow.t0);
+    }
+    function drawAct(now) {
+      const p = window.KekkaiStoryCat.pose(actNow.name, Math.max(0, now - actNow.t0) / 1000);
+      if (p.f === actNow.f) return;
+      actNow.f = p.f;
+      const rows = Math.ceil(p.n / p.cols);
+      actLayer.style.backgroundPosition = `${(p.f % p.cols) * 100 / (p.cols - 1)}% ${rows > 1 ? Math.floor(p.f / p.cols) * 100 / (rows - 1) : 0}%`;
+    }
+    /** 一輪演完才會重複 */
+    function doAct(now) {
+      if (!actBag.length) actBag = (ACT_TEST === 'all' ? Object.keys(ACT_MS) : ACT_MS[ACT_TEST] ? [ACT_TEST] : ACT_DAY[getCatCircadian()]).slice();
+      if (actBag[0] === 'moth' && mothAt && now - mothAt < MOTH_GAP && !ACT_TEST) {
+        actBag.shift(); // 才剛抓過，這輪跳過
+        return false;
+      }
+      if (!actLoaded(actBag[0])) return false;
+      lastCozy = actBag.shift();
+      goAct(actHold(lastCozy), now);
+      actFirst = false;
+      return true;
+    }
+    setTimeout(() => actLoaded('moth'), 2500); // 先備好，不搶開首頁的下載
+    /** 伸懶腰：有逐格圖就播逐格的 */
+    function doStretch(now) {
+      lastCozy = 'stretch';
+      if (actLoaded('stretch')) { goHold(actHold('stretch'), now); return; }
+      state = 'stretch';
+      setPose('stretch');
+      stateEndAt = now + 2300 + Math.random() * 600;
+    }
+
     function pickNextAction(now) {
       const habit = CAT_DAY[getCatCircadian()];
       const m = getMetrics();
@@ -9975,6 +10071,9 @@
         return;
       }
 
+      // 委託書那層不久留，別擋著主按鈕
+      if (platform !== 'shelf_case' && (ACT_TEST || actFirst || Math.random() < 0.3) && !homeCoachActive() && doAct(now)) return;
+
       if ((FURN_FAST || (now >= nextFurnAt && Math.random() < (getCatCircadian() === 'day' ? 0.16 : 0.3))) && !homeCoachActive()) {
         if (scratchMokugyo() || enterKota() || restOnKappa()) return;
       }
@@ -9988,10 +10087,7 @@
             return;
           }
           if (r < habit.sleep + habit.stretch && lastCozy !== 'stretch') {
-            lastCozy = 'stretch';
-            state = 'stretch';
-            setPose('stretch');
-            stateEndAt = now + 2200 + Math.random() * 600;
+            doStretch(now);
             return;
           }
           if (r < 0.65 && strollOnFloor()) return;
@@ -10007,10 +10103,7 @@
           return;
         }
         if (r < habit.sleep + habit.stretch && lastCozy !== 'stretch') {
-          lastCozy = 'stretch';
-          state = 'stretch';
-          setPose('stretch');
-          stateEndAt = now + 2200 + Math.random() * 600;
+          doStretch(now);
           return;
         }
         lastCozy = 'jump';
@@ -10037,10 +10130,7 @@
       const r = Math.random();
       const napAt = habit.stretch + habit.sleep + (isRainyCh ? 0.06 : 0);
       if (r < habit.stretch && lastCozy !== 'stretch') {
-        lastCozy = 'stretch';
-        state = 'stretch';
-        setPose('stretch');
-        stateEndAt = now + 2400 + Math.random() * 700;
+        doStretch(now);
       } else if (r < napAt && lastCozy !== 'sleep') {
         goNap(now);
       } else if (r < 0.62 && strollOnFloor()) {
@@ -10071,6 +10161,7 @@
     function clearHold() {
       const h = hold;
       hold = null;
+      actNow = null;
       afterLand = null;
       walkTarget = null;
       napNext = false;
@@ -10103,6 +10194,7 @@
     }
 
     homeCatPerform = (kind, opts = {}) => {
+      if (hold && hold.act) homeCatEndHold(); // 自己在玩的時候有正事就先停
       if (state === 'air' || state === 'crouch' || state === 'land') return false;
       if (homeScreen.classList.contains('hidden')) return false;
       if ([hold, afterLand].some((h) => h && (h.furnLeft !== undefined || h.meal))) return false; // 正在玩擺設，提醒跟搭話等一下
@@ -10197,6 +10289,17 @@
       }
       if (kind === 'point' && opts.el) {
         if (isHomeCatAsleep()) return false;
+        if (actFirst && platform === 'ground' && state !== 'hold') {
+          // 剛進首頁：先玩一次紙蛾再去提醒，不然一坐就是十幾秒，玩家看不到牠玩
+          actFirst = false;
+          actBag = [];
+          actLoaded('moth');
+          clearHold();
+          pendingAction = null;
+          const remind = () => homeCatPerform('point', opts);
+          goHold({ pose: 'idle', ms: 2600, next: () => (actLoaded('moth') ? goAct({ ...actHold('moth'), next: remind }, performance.now()) : remind()) }, performance.now());
+          return true;
+        }
         // 提醒：跳到那個按鈕／卡片上（坐在前面甩尾巴），點牠直接帶過去
         const el = opts.el;
         const er = el.getBoundingClientRect();
@@ -10869,7 +10972,10 @@
         } else if (state === 'hold' && hold) {
           setPose(hold.pose || 'idle');
           tilt = 0;
-          if (hold.furnLeft !== undefined && (isCatAway || homeCatFurniture.offsetLeft !== hold.furnLeft)) {
+          if (actNow) drawAct(now);
+          if (hold.act && (hold.src !== actSrc(hold.act) || homeCaseCat.classList.contains('coach-call'))) {
+            homeCatEndHold(); // 換衣服了，或教學在等玩家點牠
+          } else if (hold.furnLeft !== undefined && (isCatAway || homeCatFurniture.offsetLeft !== hold.furnLeft)) {
             // 擺設被拖走或換掉了
             if (hold.kota) leaveKota();
             else homeCatEndHold();

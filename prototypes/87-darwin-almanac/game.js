@@ -36,6 +36,7 @@ const state = {
   nineFace: null, // 這一局是 "upright" 或 "reversed"；沒有正逆位的案子是 null
   drawFaces: {}, // 抽到的牌翻開是哪一面
   nineMisses: {}, // { caseId: [[第一步, 第二步], …] } 這次開遊戲猜錯的走法，猜中就清掉
+  nineWalked: {}, // { caseId: ["第一步第二步", …] } 這次開遊戲走過的路；轉正時劃掉，免得照抄看過的活路
   nineStrike: {}, // { caseId: { step, option } } 被紅筆劃掉的那個選項
   nineBest: {}, // { caseId: 0 | 1 | 2 }
   uprights: new Set(), // 收到正位的 caseId
@@ -1154,6 +1155,18 @@ function noteMiss(caseId, path) {
   const { step, option } = wrong.sort((a, b) => b.rank - a.rank)[0];
   state.nineStrike[caseId] = { step, option };
 }
+// 轉正時走過的路不能再走，當年那條也算（主線要先猜中才轉得了）。活路全走過的話，留最後走的那條，不會卡死
+// 每日解題大家條件要一樣，不劃；已經收到正位的案子隨便走
+function walkedOff(caseId) {
+  if (state.nineFace !== "upright" || Run.owns(caseId) || state.uprights.has(caseId)) return new Set();
+  const { endings, truth } = NINE_CASES[caseId];
+  const walked = [...(state.nineWalked[caseId] || [])];
+  const alive = endings.flatMap((row, a) => row.flatMap((e, b) => (e && e.alive ? [`${a}${b}`] : [])));
+  const off = new Set(walked);
+  if (state.nineBest[caseId] === 2) off.add(truth.join(""));
+  if (alive.every((way) => off.has(way))) off.delete(walked.filter((way) => alive.includes(way)).pop());
+  return off;
+}
 function renderNineChoices(step, face) {
   dom.choiceList.innerHTML = "";
   const prompt = document.createElement("p");
@@ -1161,8 +1174,11 @@ function renderNineChoices(step, face) {
   prompt.textContent = face === "upright" ? step.askUpright : step.ask;
   dom.choiceList.appendChild(prompt);
   const strike = face !== "upright" && !Run.owns(state.currentCaseId) && state.nineStrike[state.currentCaseId];
+  const off = walkedOff(state.currentCaseId);
+  const first = state.ninePath[0];
+  const walked = (i) => (first === undefined ? [0, 1, 2].every((b) => off.has(`${i}${b}`)) : off.has(`${first}${i}`));
   shuffleList(step.options.map((label, i) => ({ label, i }))).forEach((opt) => {
-    const struck = strike && strike.step === state.ninePath.length && strike.option === opt.i;
+    const struck = strike && strike.step === state.ninePath.length && strike.option === opt.i || walked(opt.i);
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice-btn";
@@ -1219,6 +1235,7 @@ function showNineEnding(fresh = false) {
   const goal = uprightGoal(caseId);
   if (fresh) window.GameReport?.end(won || survived, `猜中 ${hits}`);
 
+  if (fresh) state.nineWalked[caseId] = [...(state.nineWalked[caseId] || []).filter((way) => way !== path.join("")), path.join("")];
   if (fresh && !upright) {
     state.nineBest[caseId] = Math.max(hits, state.nineBest[caseId] || 0);
     saveNineBest();
@@ -1244,7 +1261,11 @@ function showNineEnding(fresh = false) {
 
   const legend = won && real.category === "legend";
   const cat = won ? (legend ? "legend" : "winner") : survived ? "winner" : "honorable";
-  SoundFX.playStamp(cat);
+  // 轉正活下來：先放他當年的下場，停一下抽走，再露出自己活著的那張、蓋章。還沒猜中當年、或每日解題，不可以露出來
+  const hisFate = fresh && survived && state.nineBest[caseId] === 2 && !Run.owns(caseId) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  dom.endingDossierCard.classList.toggle("has-fate", hisFate);
+  if (hisFate) setTimeout(() => SoundFX.playStamp(cat), 1250);
+  else SoundFX.playStamp(cat);
   dom.endingIdLabel.textContent = `${arcanaText(caseObj.tarot)}　${nine.place}`;
   dom.newUnlockPill.classList.toggle("hidden", !isNew);
   dom.newUnlockPill.textContent = typeof I18N !== "undefined" ? I18N.t("newUnlock") : "新收錄";
@@ -1252,6 +1273,7 @@ function showNineEnding(fresh = false) {
   // 結局版畫畫的是當年的下場，只有 2／2 才能看到
   dom.endingPlate.classList.remove("is-card");
   dom.endingPlate.innerHTML = WoodcutArt.ending(caseId, won, path[0] * 3 + path[1]);
+  if (hisFate) dom.endingPlate.insertAdjacentHTML("beforeend", `<span class="his-fate" aria-hidden="true">${WoodcutArt.ending(caseId, true)}<b>當年</b></span>`);
   WoodcutArt.settle(dom.endingPlate);
   dom.endingStamp.className = `rubber-stamp cat-${cat}`;
   dom.endingStamp.textContent = won ? (legend ? "都市傳說" : real.category === "honorable" ? "榮譽提名" : "正式得主") : upright ? (survived ? goal.yes : goal.no) : "落選";
@@ -1699,6 +1721,7 @@ function bindEvents() {
     state.nineBest = {};
     state.nineMisses = {};
     state.nineStrike = {};
+    state.nineWalked = {};
     state.uprights.clear();
     state.freshCard = null;
     Run.wipe();

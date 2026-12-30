@@ -225,6 +225,7 @@
   function defaultSave() {
     return {
       playerName: '',
+      doll: '', // 對戰時代表自己的人像，見 DOLLS
       tutorialDone: false,
       tutorialBonusUsed: false,
       flowBgmMigrated: true,
@@ -2559,21 +2560,27 @@
   }
   // 電腦版：兩側已經是同一間店，直接把那張切出中間這塊來貼，窗和檯面才接得起來；收音機站到同一條檯面上
   function radioBeside(box, wide, w, h) {
-    paintStageScene();
-    const move = document.getElementById('stageMove'), a = settingsModal.getBoundingClientRect(), b = wide.getBoundingClientRect(), k = wide.width / b.width;
-    const x = a.left + settingsModal.clientLeft - b.left - RS_OUT, y = a.top + settingsModal.clientTop - b.top - RS_OUT, W = w + RS_OUT * 2, H = h + RS_OUT * 2;
+    const a = settingsModal.getBoundingClientRect(), b = wide.getBoundingClientRect();
     // 檯面在畫面高度的 0.84；螢幕太矮、收音機放不下時才往下移
     const floor = Math.max(24, Math.min(a.bottom - b.top - b.height * 0.84 - 2, h - box.offsetHeight - 22));
     settingsModal.style.setProperty('--floor', `${Math.round(floor)}px`);
-    const key = ['beside', x, y, W, H, wide.width, wide.height, document.documentElement.dataset.skin].join();
-    if (key !== rsKey) {
-      rsKey = key; rsCv.width = Math.round(W * k); rsCv.height = Math.round(H * k);
-      const c = rsCv.getContext('2d', { willReadFrequently: false }), top = parseFloat(move.style.top) || 0;
-      c.drawImage(wide, -x * k, -y * k);
-      rsTick = () => c.drawImage(move, -x * k, (top - y) * k);
-      rsTick();
-    }
+    const s = stageSlice(settingsModal, rsCv, rsKey);
+    if (s) { rsKey = s.key; rsTick = s.tick; }
     if (!rsRaf && !lessMotion()) rsRaf = requestAnimationFrame(radioStep);
+  }
+  // 把兩側那張店景切出彈窗佔的那一塊，貼到彈窗自己的畫布 cv；回傳每格重畫的函式，沒變就回傳 null
+  function stageSlice(modal, cv, old) {
+    paintStageScene();
+    const wide = document.getElementById('stageScene'), move = document.getElementById('stageMove'), a = modal.getBoundingClientRect(), b = wide.getBoundingClientRect(), k = wide.width / b.width;
+    const x = a.left + modal.clientLeft - b.left - RS_OUT, y = a.top + modal.clientTop - b.top - RS_OUT, W = modal.clientWidth + RS_OUT * 2, H = modal.clientHeight + RS_OUT * 2;
+    const key = ['beside', x, y, W, H, wide.width, wide.height, document.documentElement.dataset.skin].join();
+    if (key === old) return null;
+    cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+    const c = cv.getContext('2d', { willReadFrequently: false }), top = parseFloat(move.style.top) || 0;
+    c.drawImage(wide, -x * k, -y * k);
+    const tick = () => c.drawImage(move, -x * k, (top - y) * k);
+    tick();
+    return { key, tick };
   }
   const RS_OUT = 8; // 往外多畫一圈，蓋掉彈窗和機台殼的墨色邊
   function radioStep(now) { // 一秒三十格；設定關掉就停，意見箱蓋在上面時先不畫
@@ -2584,7 +2591,7 @@
     rsRaf = requestAnimationFrame(radioStep);
   }
   if (window.ResizeObserver && !globalThis.__SHOWA_HEADLESS) {
-    const ro = new ResizeObserver(inkRadio);
+    const ro = new ResizeObserver(() => inkRadio());
     [settingsModal, ...settingsModal.querySelectorAll('.radio, .radio-grille h2, .radio-slips')].forEach(e => ro.observe(e));
   }
   function syncKnobs() {
@@ -5548,6 +5555,28 @@
     canvas.style.aspectRatio = `${cw} / ${H}`;
   }
 
+  // 盤面外框和發射道隔板：跟主頁、彈窗同一支筆刷的墨線。畫一次存起來，每格只貼圖
+  let rimArt = null;
+  function drawBoardRim(c) {
+    const pad = cabL < 0 ? VS_PAD : 0, brushOf = window.SHOWA_TITLE && window.SHOWA_TITLE.pen;
+    if (!brushOf || globalThis.__SHOWA_HEADLESS) return;
+    if (!rimArt || rimArt.pad !== pad) {
+      const cv = document.createElement('canvas'), q = 2, K = '#29211f', arc = (x, y, a) => Array.from({ length: 9 }, (_, i) => [x + Math.cos(a + i * Math.PI / 16) * 134, y + Math.sin(a + i * Math.PI / 16) * 134]);
+      cv.width = (W + pad) * q; cv.height = H * q;
+      const x = cv.getContext('2d'); x.scale(q, q); x.translate(pad, 0);
+      const down = (px, y0, y1) => Array.from({ length: 6 }, (_, i) => [px, y0 + (y1 - y0) * i / 5]);
+      brushOf(x, 0.6, k => {
+        k.grp(9);
+        k.brush([...down(cabL, H - 18, 175), ...arc(domeL, 155, Math.PI), [(domeL + W - 155) / 2, 21], ...arc(W - 155, 155, -Math.PI / 2), ...down(W - 21, 175, H - 18)], 9, K, [1, 1]);
+        k.brush([[cabL - 4, H - 21], [(cabL + W) / 2, H - 20], [W - 17, H - 21]], 10, K, [1, 1]);
+        k.brush(down(CHUTE_X, 145, H - 22), 7, K, [0.8, 1]);
+        if (pad) k.brush(down(VS_MIRROR - CHUTE_X, 145, H - 22), 7, K, [0.8, 1]);
+      });
+      rimArt = { pad, cv };
+    }
+    c.drawImage(rimArt.cv, -pad, 0, W + pad, H);
+  }
+
   function tracePlayfieldArch(c) {
     c.beginPath();
     c.moveTo(cabL, H - 21);
@@ -5583,13 +5612,6 @@
       g.addColorStop(1, th.boardDark);
       c.fillStyle = g;
       c.fillRect(-pad, 0, W + pad, H);
-    }
-
-    // Wood/paper grain
-    c.strokeStyle = 'rgba(36, 25, 18, 0.035)';
-    c.lineWidth = 2;
-    for (let x = -pad; x < W; x += 9) {
-      c.beginPath(); c.moveTo(x, 0); c.lineTo(x + Math.sin(x * 0.07) * 5, H); c.stroke();
     }
 
     if (!scenic) {
@@ -5639,17 +5661,6 @@
     c.fillRect(CHUTE_X, 140, W - CHUTE_X - 20, H - 160);
     if (pad) c.fillRect(VS_MIRROR - CHUTE_X - (W - CHUTE_X - 20), 140, W - CHUTE_X - 20, H - 160);
     c.restore();
-
-    // Crisp Outer Lacquer Rim + Inner Brass Arch Rim
-    c.strokeStyle = '#160d08';
-    c.lineWidth = 7;
-    tracePlayfieldArch(c);
-    c.stroke();
-
-    c.strokeStyle = '#c9973b';
-    c.lineWidth = 3.5;
-    tracePlayfieldArch(c);
-    c.stroke();
 
     boardCache.set(key, off);
     return off;
@@ -7910,7 +7921,7 @@
       lblMixAudioNote.textContent = L('遊戲配樂會換成簡單版', 'ゲームの曲は簡易版になります', 'Game music switches to a simple version');
       lblMixAudioNote.classList.toggle('hidden', !save.settings.mixAudio || audioSessionSupported());
     }
-    openNameFromSetBtn.innerHTML = slipHtml('name', L('改名字', '名前変更', 'Rename'), escHtml(save.playerName || L('還沒取', '未設定', 'Not set')));
+    openNameFromSetBtn.innerHTML = slipHtml('name', L('名字・人像', '名前・人物', 'Profile'), escHtml(save.playerName || L('還沒取', '未設定', 'Not set')));
     closeSettingsBtn.textContent = L('完成', '完了', 'Done');
     { const li = Math.max(0, [...langPills].findIndex(p => p.dataset.lang === (save.settings.lang || 'zh-Hant'))), nd = document.getElementById('dialNeedle'); if (nd) nd.style.setProperty('--at', li); }
     langPills.forEach(p => p.classList.toggle('active', p.dataset.lang === (save.settings.lang || 'zh-Hant')));
@@ -7963,7 +7974,15 @@
     el.animate([{ transform: 'translateY(-16px) rotate(-4deg)', opacity: 0.3 }, { transform: 'translateY(0) rotate(1.5deg)', opacity: 1, offset: 0.55 }, { transform: 'translateY(-3px) rotate(0)', offset: 0.75 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }
   let hubSeen = '';
+  // 全遊戲共用的筆刷框：畫一次放在根元素，style.css 用 border-image 貼到每個框
+  function brushVars() {
+    const d = window.SHOWA_TITLE && window.SHOWA_TITLE.desk, st = document.documentElement.style;
+    if (!d || !d.nine || globalThis.__SHOWA_HEADLESS || st.getPropertyValue('--brush')) return;
+    st.setProperty('--brush', d.nine('#29211f', 10, 4.2));
+    st.setProperty('--brush-s', d.nine('#29211f', 8, 3.2));
+  }
   function hubEnter() {
+    brushVars();
     const key = [activeTab, activeTab === 'shop' ? shopView : activeTab === 'codex' ? codexView : activeTab === 'stages' ? hubStageView : ''].join();
     if (key === hubSeen) return;
     const first = !hubSeen;
@@ -14177,7 +14196,7 @@
     sceneRaf = 0;
     if (!sceneTick || !sceneMq.matches || stillMotion()) return;
     sceneRaf = requestAnimationFrame(sceneStep);
-    if (now - sceneLast < 30 || window.SHOWA_TITLE.up()) return;
+    if (now - sceneLast < 30 || window.SHOWA_TITLE.up() || !gameView.classList.contains('hidden')) return; // 打珠時兩側停住，不搶盤面
     sceneLast = now; sceneTick(now / 1000);
   }
   function paintStageScene() {
@@ -17898,7 +17917,10 @@
   function vsHomeSide() { const vs = run.vs; return net ? net.side : vs.bot ? 1 - vs.bot.side : 0; }
   function vsFaceOf(o) {
     const vs = run.vs, bot = vs.bot;
-    if (!bot || bot.side !== o || bot.shadow) return o ? 'vs_two' : 'vs_you';
+    if (o === vsHomeSide()) return dollMine();
+    if (net) return dollOf(net.peerDoll, net.peerName);
+    if (!bot) return DOLLS[(DOLLS.indexOf(dollMine()) + 7) % DOLLS.length]; // 同一台手機的第二個人：固定跟自己不同
+    if (bot.shadow) return dollOf(bot.shadow.doll, bot.shadow.name);
     if (vs.guest) return PATRONS[vs.guest.id].face;
     return { president: 'sp9', patron4: 'bs3', auditor7: 'bs6', broker9: 'bs8' }[bot.level] || `vs_${bot.level}`;
   }
@@ -17922,6 +17944,8 @@
     draw('.vs-cut', k => { k.poly([[-10, a], [400, r], [400, H + 10], [-10, H + 10]], side[me][0]); cuts(k, a + 48, side[me][1]); k.brush([[-10, a], [195, (a + r) / 2 - 1], [400, r]], 13, '#29211f', [1, 1]); });
     draw('.vs-band', k => k.poly([[-10, band / s + 10], [400, band / s - 6], [400, H + 10], [-10, H + 10]], '#29211f'));
   }
+  // 兩邊挑到同一個人像：對手左右翻過來，兩個人面對面
+  function vsTwin(cv) { cv.classList.toggle('twin', vsFaceOf(0) === vsFaceOf(1)); }
   function vsFig(cv, id) { if (cv.dataset.id !== id && window.drawStoryCut) { cv.dataset.id = id; window.drawStoryCut(cv, id); } }
   const vsDots = o => (run.vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < run.vs.wins[o] ? ' class="on"' : ''}></i>`).join('');
   const vsNameOf = o => net && net.side !== o ? net.peerName || vsSideName(o) : (!net && !run.vs.bot) ? vsSideName(o) : o === vsHomeSide() ? L('你', 'あなた', 'You') : vsSideName(o);
@@ -17939,7 +17963,7 @@
     const tag = (o, cls) => { const s = `$${Math.round(cash[o]).toLocaleString()}`; return `<div class="vs-tag ${cls} s${o}"><b>${escHtml(vsNameOf(o))}</b><strong${s.length > 7 ? ' class="long"' : ''}>${s}</strong><span class="vs-dots">${vsDots(o)}</span></div>`; };
     vsScoreEl.innerHTML = tag(1 - me, 'rival') + tag(me, 'mine');
     const op = vsModal.querySelector('.op'), mine = vsModal.querySelector('.vs-fig.me');
-    vsFig(op, vsFaceOf(1 - me)); vsFig(mine, vsFaceOf(me));
+    vsTwin(op); vsFig(op, vsFaceOf(1 - me)); vsFig(mine, vsFaceOf(me));
     op.classList.toggle('lost', md.win === me); mine.classList.toggle('lost', md.win === 1 - me);
     const nf = vs.nextFirst;
     vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsNameOf(nf)}先挑`, `次は${vsNameOf(nf)}から指名`, `Next: ${vsNameOf(nf)} first`) : '';
@@ -18015,7 +18039,7 @@
     vsMarbleEl.querySelector('.vs-tag b').textContent = vsNameOf(op);
     vsMarbleEl.querySelector('.vs-dots').innerHTML = vsDots(op);
     vsMarbleDesc.textContent = !net && !vs.bot ? L('別偷看', '見ないで', 'No peeking!') : vs.marLock[op] ? L('選好了', '決定済み', 'Ready') : L('還在選…', '選び中…', 'Choosing…');
-    vsFig(vsMarbleEl.querySelector('.op'), vsFaceOf(op));
+    vsTwin(vsMarbleEl.querySelector('.op')); vsFig(vsMarbleEl.querySelector('.op'), vsFaceOf(op));
     if (window.warmStoryCut) window.warmStoryCut([vsFaceOf(me)]); // 結算要用的先畫
     const pool = vsOwnedMarbles();
     if (who >= 0 && !pool.some(mo => mo.id === vsMarbleSel)) {
@@ -18269,8 +18293,6 @@
     c.lineCap = 'round';
     [[lx, lx + 10], [CHUTE_X, CHUTE_X - 10]].forEach(([x, fx]) => {
       c.strokeStyle = '#2b1b12'; c.lineWidth = 6;
-      c.beginPath(); c.moveTo(x, 145); c.lineTo(x, H - 22); c.stroke();
-      c.strokeStyle = '#c9973b'; c.lineWidth = 2.5;
       c.beginPath(); c.moveTo(x, 145); c.lineTo(x, H - 22); c.stroke();
       c.strokeStyle = '#a82b24'; c.lineWidth = 3.5;
       c.beginPath(); c.moveTo(x, 145); c.lineTo(fx, 72); c.stroke();
@@ -18604,9 +18626,21 @@
       mar: marbleById(String(s.mar)) ? String(s.mar) : '', cos: { crest: cos.crest, title: cos.title, plate: cos.plate }, bot: !!s.bot };
   }
   function plateMar() { return [save.plateMar, save.vsLastMar, save.equippedMarble].find(id => id && marbleById(id) && (id === 'brass' || save.unlockedMarbles.includes(id))) || 'brass'; }
+  // 對戰的人像：在名札頁挑，免費。沒挑過就照名字固定給一個並記下來，之後改名字也不會換人
+  const DOLLS = Array.from({ length: 20 }, (_, i) => `pl${String(i).padStart(2, '0')}`);
+  function dollOf(id, name) {
+    if (DOLLS.includes(id)) return id; // 對手傳來的編號也走這裡，不認得的不用
+    let h = 7;
+    for (const ch of String(name || '')) h = (h * 31 + ch.codePointAt(0)) % 9973;
+    return DOLLS[h % DOLLS.length];
+  }
+  function dollMine() {
+    if (!DOLLS.includes(save.doll)) save.doll = dollOf('', save.playerName);
+    return save.doll;
+  }
   function plateMine() {
     const l = save.ladder || {}, g = l.games || 0;
-    return { name: ladderName(), rating: g ? l.rating || 1000 : 0, peak: g ? Math.max(l.peak || 0, l.rating || 1000, walletOn() ? walletState().peak || 0 : 0) : 0, games: g, mar: plateMar(), cos: { ...netMyCos() } };
+    return { name: ladderName(), rating: g ? l.rating || 1000 : 0, peak: g ? Math.max(l.peak || 0, l.rating || 1000, walletOn() ? walletState().peak || 0 : 0) : 0, games: g, mar: plateMar(), doll: dollMine(), cos: { ...netMyCos() } };
   }
   // 名字字級：照字數縮；縮到太小就折成兩行
   function nameEm(name) { let w = 0; for (const ch of String(name)) w += ch.charCodeAt(0) < 256 ? 0.62 : 1.04; return Math.max(1, w); }
@@ -18691,7 +18725,7 @@
       return b;
     };
     add(L('收起來', '閉じる', 'Close'), 'ghost').dataset.esc = '';
-    if (mine) add(L('改名字', '名前変更', 'Rename'), 'ghost', openNameModal);
+    if (mine) add(L('名字・人像', '名前・人物', 'Profile'), 'ghost', openNameModal);
     if (mine) add(L('換款式', '柄を替える', 'Style'), '', () => { lookCat = 'plate'; openVsShop(); });
     plateEl.classList.remove('hidden');
     if (load && netHasServer()) load().then(r => { if (r && plateEl.token === token) draw(plateClean(r)); }).catch(() => {}); // 伺服器沒裝 plate.sql：就用手上的資料
@@ -19460,6 +19494,7 @@
           net.peer = m.id;
           friendRoomSet(null); // 有人進來了，房號從好友名冊收起來
           net.peerCos = vsCosSanitize(m.cos);
+          net.peerDoll = m.card ? m.card.doll : '';
           net.peerName = m.card ? plateClean(m.card).name : ''; // 選珠、結算、記分牌都寫對手的名字
           net.peerCharms = Array.isArray(m.charms) ? m.charms : [];
           net.peerLid = ladderValidId(m.lid);
@@ -19500,6 +19535,7 @@
     if (m.t === 'welcome') {
       net.peer = 'host';
       net.peerName = m.card ? plateClean(m.card).name : '';
+      net.peerDoll = m.card ? m.card.doll : '';
       netModal.classList.add('hidden');
       startStage(m.stageId, 'versus');
       gameView.classList.add('net-mode');
@@ -24506,13 +24542,7 @@
       ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
-    // Shooter Lane Inner Divider + One-Way Flapper Gate
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(CHUTE_X, 145); ctx.lineTo(CHUTE_X, H - 22); ctx.stroke();
-    ctx.strokeStyle = '#c9973b';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(CHUTE_X, 145); ctx.lineTo(CHUTE_X, H - 22); ctx.stroke();
+    // One-Way Flapper Gate（隔板跟外框一起在 drawBoardRim 畫）
 
     ctx.strokeStyle = '#a82b24';
     ctx.lineWidth = 4;
@@ -24769,14 +24799,11 @@
         ctx.restore();
       }
 
-      ctx.fillStyle = baseSlot === 0 ? '#160e0a' : (isNeonSpot ? '#8c1d56' : (isJackpot ? '#a82b24' : '#26140b'));
+      ctx.fillStyle = baseSlot === 0 ? '#160e0a' : (isNeonSpot ? '#8c1d56' : (isJackpot ? '#a5332a' : PRINT.K));
       ctx.fillRect(px, py, pw, ph);
       ctx.strokeStyle = isNeonSpot ? '#ff8ec7' : INK;
       ctx.lineWidth = isNeonSpot ? 3 : 2.5;
       ctx.strokeRect(px, py, pw, ph);
-      ctx.strokeStyle = isJackpot ? '#f0d078' : 'rgba(243, 230, 203, 0.5)';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(px + 3, py + 3, pw - 6, ph - 6);
       // 場上有帶返魂印的珠：會觸發重射的袋子亮綠框，看得出掉哪裡會重射
       if (rcOn && (mult <= rcMin || baseSlot === 0)) {
         const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 160);
@@ -24800,12 +24827,10 @@
 
       if (idx > 0) {
         const dx = 22 + idx * slotW;
-        ctx.fillStyle = th.woodHi;
-        ctx.strokeStyle = INK;
+        ctx.strokeStyle = ctx.fillStyle = PRINT.K;
         ctx.lineWidth = 2.5;
         ctx.fillRect(dx - 4, H - 92, 8, 70);
-        ctx.strokeRect(dx - 4, H - 92, 8, 70);
-        ctx.fillStyle = '#c9973b';
+        ctx.fillStyle = PRINT.PP;
         ctx.beginPath(); ctx.arc(dx, H - 92, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
     });
@@ -25040,25 +25065,9 @@
 
     ctx.restore(); // End tracePlayfieldArch clip
 
-    // Re-stroke crisp arch rim on top of clipped interior (+ Tulip Fever Gold Aura)
-    if (run.tulipOpen > 0) {
-      const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.01);
-      ctx.save();
-      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + pulse * 0.45).toFixed(2)})`;
-      ctx.lineWidth = 8;
-      tracePlayfieldArch(ctx);
-      ctx.stroke();
-      drawFeverSign(ctx, run.tulipOpen);
-      ctx.restore();
-    }
-    ctx.strokeStyle = '#160d08';
-    ctx.lineWidth = 7;
-    tracePlayfieldArch(ctx);
-    ctx.stroke();
-    ctx.strokeStyle = run.tulipOpen > 0 ? '#fde047' : '#c9973b';
-    ctx.lineWidth = 3.5;
-    tracePlayfieldArch(ctx);
-    ctx.stroke();
+    // 花瓣全開只掛牌子，外框不再變黃（2026-12-30 開發者嫌黃框怪）
+    if (run.tulipOpen > 0) { ctx.save(); drawFeverSign(ctx, run.tulipOpen); ctx.restore(); }
+    drawBoardRim(ctx);
 
     drawCoachOverlay(ctx);
 
@@ -25452,12 +25461,12 @@
   const FIT_MIN = 0.76;
   function fitBox(el, tray) {
     const st = el.style, over = () => el.scrollHeight > el.clientHeight + 1;
-    if (st.zoom) { st.zoom = ''; st.maxWidth = ''; st.marginLeft = ''; st.marginRight = ''; }
+    if (st.zoom || st.maxWidth) st.zoom = st.width = st.maxWidth = st.marginLeft = st.marginRight = ''; // 鎖過寬但沒縮的也要還原
     el.classList.remove('overfull');
     if (!el.clientHeight || !over()) return;
     const full = el.offsetWidth;
     for (const lock of [false, true]) { // 先讓內容攤寬；等比例的格子攤寬會變更高，就鎖住寬度整塊縮
-      if (lock) { st.maxWidth = `${full}px`; st.marginLeft = st.marginRight = 'auto'; }
+      if (lock) { st.width = '100%'; st.maxWidth = `${full}px`; st.marginLeft = st.marginRight = 'auto'; } // 左右 auto 會讓寬度縮成內容寬，要寫死 100%
       let z = 1;
       for (let i = 0; i < 5 && over(); i++) {
         z = z * el.clientHeight / el.scrollHeight - 0.002;
@@ -25467,7 +25476,7 @@
       if (!over()) return;
       st.zoom = '';
     }
-    st.maxWidth = st.marginLeft = st.marginRight = '';
+    st.width = st.maxWidth = st.marginLeft = st.marginRight = '';
     if (tray) el.classList.add('overfull');
   }
   function fitScreens() {
@@ -25524,7 +25533,7 @@
     if (!T0 || !T0.counter || !T0.desk) return;
     const m = [...document.querySelectorAll('.show-modal:not(.hidden)')].filter(x => x.offsetWidth).sort((a, b) => (+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0)).pop();
     const tray = m && !m.matches(ROOM_SKIP) && m.querySelector('.show-tray');
-    if (!tray) { if (m) m.classList.remove('room'); return; }
+    if (!tray) { if (m) { m.classList.remove('room'); if (m !== settingsModal) m.classList.remove('beside'); } return; }
     m.classList.add('room');
     tray.style.top = '';
     const w = m.clientWidth, h = m.clientHeight, at = e => e.getBoundingClientRect(), o = at(m), box = at(tray);
@@ -25535,10 +25544,13 @@
     if (!first) return;
     const f = at(first), shelf = Math.round(f.top - o.top) + 5, base = Math.min(h + 30, Math.round(at(tray).bottom - o.top) + 14);
     const catX = Math.round(f.right - o.left) - 40, s = sign && at(sign), cat = shelf > 120 && catX > w - 110 && (!s || s.right - o.left < catX - 30) ? catX : null;
+    const wide = document.getElementById('stageScene'), beside = !!(wide && wide.offsetWidth && window.SHOWA_TITLE.counter); // 電腦版：直接用兩側那張店景
+    m.classList.toggle('beside', beside);
     const wall = m.matches('.rg') ? getComputedStyle(m).getPropertyValue('--rg-m').trim() : '';
     const key = [w, h, shelf, base, cat, wall, document.documentElement.dataset.skin].join();
     if (!room.cv) { room.cv = document.createElement('canvas'); room.cv.className = 'room-scene'; room.cv.setAttribute('aria-hidden', 'true'); }
-    if (key !== room.key) { room.key = key; room.tick = T0.counter(room.cv, w, h, base, cat, false, shelf, wall); }
+    if (beside) { const s = stageSlice(m, room.cv, room.key); if (s) { room.key = s.key; room.tick = s.tick; } }
+    else if (key !== room.key) { room.key = key; room.tick = T0.counter(room.cv, w, h, base, cat, false, shelf, wall); }
     if (room.cv.parentNode !== m) m.prepend(room.cv);
     tray.querySelectorAll('.draft-sign, .show-paper, .season-slip, .show-btn:not(.wide)').forEach(roomInk);
     popInk(m);
@@ -25569,6 +25581,7 @@
     renderNameTitlePick();
     nameModal.classList.remove('hidden');
     renderNamePlate(); // 字級照木牌實際寬度算，要先顯示
+    renderNameDolls(true);
   }
 
   // 木名札：名字直接寫在牌上，字數多就縮小；左邊的圓印蓋第一個字
@@ -25577,6 +25590,27 @@
     const wide = chars.reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0);
     playerNameInput.style.fontSize = `${Math.max(12, Math.min(34, Math.floor(((playerNameInput.clientWidth || 196) - 10) / Math.max(1, wide))))}px`;
     document.getElementById('nameSeal').textContent = chars.find(ch => ch.trim()) || '客';
+  }
+
+  // 人像排成一列左右滑，點了就換，跟頭銜一樣不用按確定
+  function renderNameDolls(center) {
+    const box = document.getElementById('nameDolls'), cur = dollMine();
+    box.setAttribute('aria-label', L('對戰的人像', '対戦の人物', 'Match portrait'));
+    if (!box.children.length) DOLLS.forEach((id, i) => {
+      const b = document.createElement('button'), cv = document.createElement('canvas');
+      b.type = 'button'; b.className = 'name-doll'; b.dataset.id = id;
+      b.setAttribute('aria-label', L(`人像 ${i + 1}`, `人物 ${i + 1}`, `Portrait ${i + 1}`));
+      cv.width = 160; cv.height = 192; b.appendChild(cv);
+      b.addEventListener('click', () => {
+        if (save.doll === id) return;
+        save.doll = id; persist(); sfxWoodThud(); renderNameDolls();
+      });
+      box.appendChild(b);
+      if (window.drawStoryPortrait) window.drawStoryPortrait(cv, id);
+    });
+    [...box.children].forEach(b => { const on = b.dataset.id === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const on = box.querySelector('.on');
+    if (center && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
   }
 
   // 頭銜是一排掛著的布牌，點一下就換到木牌上；還沒拿到任何頭銜就不顯示這一排
