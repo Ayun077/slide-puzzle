@@ -59,16 +59,22 @@
     }
   };
 
-  // 一盤鋼珠：越過癮珠子越多
-  const tray = n => {
-    const at = [[50, 33], [32, 33], [68, 33], [41, 18], [59, 18], [14, 33], [86, 33]].slice(0, n);
-    return `<svg class="fb-art" viewBox="0 0 100 54" aria-hidden="true">${at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.6" fill="#eae3d0" stroke="#29211f" stroke-width="2.4"/>`).join('')}<path d="M2 36h96l-7 15H9z" fill="#a5332a" stroke="#29211f" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-  };
-  // 一疊帳單：越繳不出來越厚
-  const bills = n => `<svg class="fb-art" viewBox="0 0 100 54" aria-hidden="true">${Array.from({ length: n }, (_, i) => {
-    const k = n - 1 - i;
-    return `<g transform="translate(${50 + (k % 2 ? 5 : -2) * (n > 1 ? 1 : 0)} ${30 - (n - 1) * 2.5 + k * 5}) rotate(${n > 1 ? (k % 2 ? 7 : -5) : 0})"><path d="M-21-14h42v24h-42z" fill="#eae3d0" stroke="#29211f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-21-14h42v6h-42z" fill="#a5332a" stroke="#29211f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-14-1h18M-14 4h11" stroke="#29211f" stroke-width="2"/></g>`;
-  }).reverse().join('')}</svg>`;
+  // 珠盤（越過癮珠子越多）、帳單（越繳不出來越厚）、框、箱子都用 title.js 的筆刷畫，線條才跟背景同一套
+  const desk = window.SHOWA_TITLE && window.SHOWA_TITLE.desk, inked = {};
+  const inkOf = (kind, ...a) => { const k = kind + a; return inked[k] || (inked[k] = desk ? desk[kind](...a) : ''); };
+  const pic = (kind, n) => `<img class="fb-art" src="${inkOf(kind, n)}" alt="" aria-hidden="true">`;
+  function inkFrames(card) {
+    if (!desk) return;
+    const night = document.documentElement.dataset.skin === 'night';
+    card.querySelectorAll('.draft-sign, .fb-x, .fb-main, .fb-opt, .fb-btn, .fb-reply').forEach(e => {
+      const w = e.offsetWidth, h = e.offsetHeight; if (!w || !h) return;
+      e.style.setProperty('--ink', `url(${inkOf('frame', w, h, e.matches('.fb-x') && !night ? '#eae3d0' : '#29211f')})`);
+      e.classList.add('inked');
+    });
+    card.querySelectorAll('.fb-line input').forEach(e => { e.style.setProperty('--ink', `url(${inkOf('rule', e.offsetWidth)})`); e.classList.add('ruled'); });
+    const bx = card.querySelector('.fb-box');
+    if (bx) { bx.style.setProperty('--ink', `url(${inkOf('chest', bx.offsetWidth, bx.offsetHeight, '#29211f')})`); bx.classList.add('inked'); }
+  }
 
   // 滿版背景：店裡的櫃檯（title.js 畫），箱子放在檯面上。大小、日夜沒變就沿用上一張
   let scene = null, drawn = '', tick = null, raf = 0, last = 0, born = 0, sentAt = 0;
@@ -84,6 +90,7 @@
   function paint() {
     const m = document.getElementById('feedbackModal'), card = m && m.querySelector('.fb-showa'), draw = window.SHOWA_TITLE && window.SHOWA_TITLE.counter;
     if (!card || !draw) return;
+    inkFrames(card);
     const a = card.getBoundingClientRect(), b = card.querySelector('.fb-box').getBoundingClientRect(), p = card.querySelector('.fb-main'), w = m.clientWidth, h = card.offsetHeight;
     const left = a.left - m.getBoundingClientRect().left, base = Math.round(b.bottom - a.top), catX = Math.round(left + b.left - a.left - 48);
     const key = [w, h, base, catX, document.documentElement.dataset.skin].join();
@@ -102,7 +109,7 @@
     lang: () => LANG[document.documentElement.dataset.lang] || 'zh',
     progress: H.progress,
     cls: { root: 'modal show-modal', card: 'fb-showa', title: 'draft-sign', main: 'show-paper', btn: 'show-btn', ghost: 'show-btn ghost', foot: 'show-actions' },
-    art: (step, i) => step === 0 ? tray([1, 3, 7][i]) : step === 1 ? bills([1, 2, 4][i]) : '',
+    art: (step, i) => step === 0 ? pic('tray', [1, 3, 7][i]) : step === 1 ? pic('bills', [1, 2, 4][i]) : '',
     bottom: () => { Promise.resolve().then(paint); return '<div class="fb-box" aria-hidden="true"><i></i></div>'; }, // 核心把畫面排好後才量得到位置
     sfx: k => { if (k === 'send') sentAt = performance.now(); const f = H.sfx && H.sfx[k]; if (f) f(); }
   });

@@ -41,6 +41,16 @@ html[data-skin="night"] .fb-box { border-color: #eae3d0; }
 html[data-lang="en"] .fb-showa .fb-opt, html[data-lang="ja"] .fb-showa .fb-opt { font-size: 15px; }
 @media (max-height: 640px) { .fb-showa { padding-top: 34px; } .fb-showa .fb-opts { gap: 7px; } .fb-showa .fb-opt { min-height: 42px; } .fb-box { height: 52px; } .fb-box i { top: 23px; } }
 @media (prefers-reduced-motion: reduce) { .fb-showa .fb-opt.hit, .fb.is-sending .fb-main { animation: none; } }
+/* 手刻的框線蓋在原本的框上（圖由 feedback.js 照大小畫好放進 --ink）；底色照舊，選中、停用的顏色不用另外畫 */
+#feedbackModal .inked:not(.fb-box) { position: relative; border-color: transparent; outline: 0 !important; background-clip: padding-box; }
+#feedbackModal .ruled:not(:focus) { border-bottom-color: transparent; background: var(--ink) left bottom / 100% 6px no-repeat border-box, #dbd2ba; }
+#feedbackModal .fb-x.inked { position: absolute; }
+#feedbackModal .draft-sign.inked { background: #eae3d0; box-shadow: none; }
+#feedbackModal .inked:not(.fb-box, .draft-sign, .fb-main)::after { content: ''; position: absolute; inset: -3px; background: var(--ink) center / 100% 100%; pointer-events: none; }
+#feedbackModal :is(.draft-sign, .fb-main).inked { background-image: var(--ink); background-origin: border-box; background-clip: border-box; background-size: 100% 100%; background-repeat: no-repeat; }
+#feedbackModal .fb-box.inked { background: none; border-color: transparent; }
+#feedbackModal .fb-box.inked i { display: none; }
+#feedbackModal .fb-box.inked::before { left: -15px; right: -15px; top: -3px; bottom: -3px; height: auto; border: 0; border-radius: 0; background: var(--ink) center / 100% 100% no-repeat; }
 /* 店長回的紙條：橫線紙，玩家寫過的那句在上面；有沒看過的回信時，設定鍵和意見箱亮一顆紅點 */
 .fb-showa .fb-said { margin: 0 0 10px; font-family: var(--font-body); font-size: 14px; font-weight: 700; line-height: 1.45; color: #5a4f45; overflow-wrap: anywhere; }
 .fb-showa .fb-reply { padding: 0 8px; font-size: 18px; font-weight: 900; line-height: 32px; text-align: left; color: #3d55c2; background: repeating-linear-gradient(#eae3d0 0 30px, #94866c 30px 32px); border: 3px solid #29211f; border-radius: 8px; overflow-wrap: anywhere; }

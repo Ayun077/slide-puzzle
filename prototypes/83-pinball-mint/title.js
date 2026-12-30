@@ -447,8 +447,39 @@
     };
   }
 
+  // 意見箱的框、箱子、珠盤、帳單：跟背景同一支筆刷，轉成圖檔給 feedback.js 貼
+  const art = (w, h, n, fn) => {
+    const cv = document.createElement('canvas'), back = c, r0 = rough;
+    cv.width = Math.round(w * 2); cv.height = Math.round(h * 2);
+    c = cv.getContext('2d'); c.scale(2, 2); rough = 0.8; grp(n); fn();
+    c = back; rough = r0;
+    return cv.toDataURL('image/png');
+  };
+  const rounded = (x, y, w, h, r) => { // 圓角框的一圈點，最後接回起點
+    const q = [], side = (ax, ay, bx, by) => { const k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 16)); for (let i = 0; i < k; i++) q.push([ax + (bx - ax) * i / k, ay + (by - ay) * i / k]); };
+    const turn = (cx, cy, a) => { for (let i = 0; i < 4; i++) { const b = a + i * Math.PI / 8; q.push([cx + Math.cos(b) * r, cy + Math.sin(b) * r]); } };
+    side(x + r, y, x + w - r, y); turn(x + w - r, y + r, -Math.PI / 2); side(x + w, y + r, x + w, y + h - r); turn(x + w - r, y + h - r, 0);
+    side(x + w - r, y + h, x + r, y + h); turn(x + r, y + h - r, Math.PI / 2); side(x, y + h - r, x, y + r); turn(x + r, y + r, Math.PI);
+    return q;
+  };
+  const slab = (x, y, w, h, r, fill, line, t) => { const q = rounded(x, y, w, h, r); if (fill) fillPts(q, fill); brush(q.concat([q[0], q[1]]), t, line, [0.9, 0.7], 0.3); };
+  const K0 = '#29211f', P0 = '#eae3d0', D0 = '#a5332a';
+  const deskArt = {
+    frame: (w, h, line) => art(w, h, 80 + Math.round(w + h) % 19, () => slab(2.4, 2.4, w - 4.8, h - 4.8, 8, '', line, 3.6)),
+    rule: w => art(w, 6, 100, () => brush([[1, 3], [w / 2, 3.4], [w - 1, 3]], 3.8, K0, [0.8, 0.5], 0.3)),
+    chest: (w, h, line) => art(w + 24, h, 110, () => { // 箱蓋兩邊各多出 12
+      const slot = h > 70 ? 40 : 25; slab(14, 8, w - 4, h - 11, 9, '#3d55c2', line, 3.8); slab(2.5, 2.5, w + 19, 18, 4, P0, line, 3.6);
+      slab(w / 2 - 66, slot, 156, 12, 5, K0, P0, 3.4);
+    }),
+    tray: n => art(100, 54, 120 + n, () => {
+      [[50, 32], [32, 32], [68, 32], [41, 17], [59, 17], [14, 32], [86, 32]].slice(0, n).forEach(([x, y]) => { disc(x, y, 9.6, K0); disc(x + 0.4, y - 0.3, 7.3, P0); });
+      poly([[1, 35], [99, 35], [91, 52], [9, 52]], K0); poly([[6, 37.6], [94, 37.6], [88.6, 49.4], [11.4, 49.4]], D0);
+    }),
+    bills: n => art(100, 54, 130 + n, () => { for (let k = n - 1; k >= 0; k--) put(50 + (n > 1 ? (k % 2 ? 5 : -2) : 0), 30 - (n - 1) * 2.5 + k * 5, (n > 1 ? (k % 2 ? 7 : -5) : 0) * Math.PI / 180, 1, () => { box(-22, -15, 44, 26, K0); box(-19.6, -12.8, 39.2, 21.4, P0); box(-19.6, -12.8, 39.2, 5.4, D0); brush([[-14, -1], [-4, -1.6], [5, -1]], 2.6, K0); brush([[-14, 4.4], [-3, 4]], 2.4, K0); }); })
+  };
+
   window.SHOWA_TITLE = {
-    counter: drawCounter,
+    counter: drawCounter, desk: deskArt,
     wood: woodTexture, skin: setSkin, draw: drawTitleShop,
     up: () => up, lit: () => t0 > 0, cat: () => petN >= 3,
     attach(g) {
