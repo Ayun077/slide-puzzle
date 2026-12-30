@@ -26,6 +26,7 @@
 
 1. 在 proto 改好、跑該遊戲的測試，commit（繁體中文訊息）。
 2. 推 proto → 把整個遊戲資料夾同步到 `D:/bf-master`（`git checkout origin/proto/ai-auction-and-upgrades -- prototypes/<遊戲>`；master 的 `tools/` 比較新，不要覆蓋）→ 推 master。
+   - **同步前先比對，每次推之前都重做**：`git fetch` 後跑 `git diff --stat origin/master origin/proto/ai-auction-and-upgrades -- prototypes/<遊戲> docs/games/<遊戲>.md`，只能出現自己改的檔案。多出別的檔，就是 master 有 proto 還沒有的改動，先把它補回 proto 再同步。commit 後、推之前再看一次 `git show --stat`，不要把 commit 和 push 串成一行。（2026-12-30 沒比對，把昭和 v408 蓋掉過一次。）
 3. **先推 proto、再推 master**（後推的會取消前一個部署）。
 4. 推 master 後在 `D:/bf-master` 跑 `python tools/build_studio.py`（先不帶 `--publish` 看 `build/studio` 的 git status），確認後 `--publish`，把 nearmiss-studio 對外網站也更新。
 5. 改了 JS／CSS 要把 `index.html` 裡的 `?v=N` 加一，否則玩家讀到舊快取。
