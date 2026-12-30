@@ -14137,14 +14137,25 @@
 
   // 電腦版：機台後面鋪滿一間店（跟意見箱同一張場景），兩側是貼在牆上的紙。手機看不到，不畫
   const sceneMq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 640px)') : null; // 跟 style.css 的 .stage-scene 同一個寬度
-  let sceneKey = '';
+  let sceneKey = '', sceneTick = null, sceneRaf = 0, sceneLast = 0;
+  // 機台和貓一秒動 30 格；店門口還蓋著、或玩家要求減少動態時不動
+  function sceneStep(now) {
+    sceneRaf = 0;
+    if (!sceneTick || !sceneMq.matches || stillMotion()) return;
+    sceneRaf = requestAnimationFrame(sceneStep);
+    if (now - sceneLast < 30 || window.SHOWA_TITLE.up()) return;
+    sceneLast = now; sceneTick(now / 1000);
+  }
   function paintStageScene() {
-    const cv = document.getElementById('stageScene'), shop = window.SHOWA_TITLE;
+    const cv = document.getElementById('stageScene'), move = document.getElementById('stageMove'), shop = window.SHOWA_TITLE;
     if (!cv || !sceneMq || !sceneMq.matches || !shop || !shop.counter) return;
     const w = window.innerWidth, h = window.innerHeight, key = [w, h, document.documentElement.dataset.skin].join();
+    if (!sceneRaf && sceneTick) sceneRaf = requestAnimationFrame(sceneStep);
     if (key === sceneKey) return;
     sceneKey = key;
-    shop.counter(cv, w, h, Math.round(h * 0.84), Math.max(60, w / 2 - (w >= 980 ? 360 : 280)), true);
+    sceneTick = shop.counter(cv, w, h, Math.round(h * 0.84), Math.max(60, w / 2 - (w >= 980 ? 360 : 280)), move);
+    sceneTick(0);
+    if (!sceneRaf) sceneRaf = requestAnimationFrame(sceneStep);
   }
   window.addEventListener('resize', () => { paintStageScene(); updateSidePanels(); });
   const sideCard = (title, body, dark) => `<div class="side-card${dark ? ' dark' : ''}"><div class="side-title">${title}</div>${body}</div>`;
