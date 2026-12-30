@@ -23,19 +23,19 @@ func _ready() -> void:
 			st.mark_cleared("a", lv, 3)
 		st.data["nickname"] = "Mori"
 		st.data["gold"] = 5000
-		st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask", "help_cabin", "tap_items_tip", "first_furniture_tip"])
+		st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask", "help_cabin", "first_furniture_tip"])  # 不先標「點點看家具」：第一次買時它不能蓋住落地
 		st.data["growth_seen"] = (st.data["cleared"]["a"] as Array).duplicate()
 		var it: Dictionary = Items.find(id)
 		var m: Node = await _open("res://scenes/main_menu.tscn")
 		m._close_dialog()
 		m.show_cabin(String(it.get("area", "in")))
-		await get_tree().create_timer(0.5).timeout
+		await get_tree().create_timer(0.1).timeout
 		var hit: Button = null
 		for w: Button in m.find_children("*", "Button", true, false):
 			if String(w.get_meta("ware", "")) == id and not w.is_queued_for_deletion():
 				hit = w
 		hit.pressed.emit()
-		await get_tree().create_timer(0.5).timeout
+		await get_tree().create_timer(0.7).timeout
 		_press(m, "購買")
 		var r: Control = m._room
 		var shown_early: bool = id in r.owned
@@ -46,9 +46,10 @@ func _ready() -> void:
 			shots.append(_sv.get_texture().get_image())
 		for k in shots.size():
 			shots[k].save_png("%s/%s_%d.png" % [_arg("out", ""), id, k])
-		var tips: Array = m.get_children().filter(func(c: Node) -> bool: return c.has_meta("toast"))
+		var tips: Array = m.get_children().filter(func(c: Node) -> bool: return c.has_meta("tip"))
 		print("shot ", id, " ", "OK" if st.owns(id) and id in r.owned and not shown_early and r._use.id == id and r._use.phase != "" and tips.is_empty() else "沒過 %s" % [[st.owns(id), id in r.owned, shown_early, r._use.id, r._use.phase, tips.size()]])
-		await get_tree().create_timer(1.0).timeout
+		await get_tree().create_timer(1.2).timeout
+		print("shot ", id, " 看完才說別的 ", "OK" if m.get_children().any(func(c: Node) -> bool: return c.has_meta("tip")) else "沒過")
 	# 還在飛就點下一件再取消：兩件都要對；還在飛就離開：不能出錯，回來要看得到
 	var st2 = load("res://scripts/core/save_store.gd").new()
 	SaveData.store = st2

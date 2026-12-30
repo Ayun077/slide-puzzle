@@ -981,6 +981,8 @@ func _buy(it: Dictionary) -> void:
 			from = w.get_global_rect().get_center() - Vector2(0, 30)
 	if SaveData.buy(String(it["id"]), int(it["price"])):
 		Sfx.play("win")
+		_landing += 1
+		get_tree().create_timer(3.0).timeout.connect(func() -> void: _landing -= 1)
 		show_cabin(_cabin_area)
 		if CampRooms.on():  # 從木架跳進場景（2026-12-30），落地之後才說別的
 			load("res://scripts/ui/item_land.gd").fly(_room, String(it["id"]), from)
@@ -2243,6 +2245,7 @@ func _show_unlock_guide() -> void:
 ## 提示排隊：松鼠或視窗還在、前一條還沒消失，就先等著，一次只出一條（2026-12-30）
 var _tips: Array = []
 var _tip_clock: Timer
+var _landing := 0  # 剛買的家具正在落地、主角在看：提示先等
 
 
 func queue_tip(id: String, show_it: Callable) -> void:
@@ -2265,7 +2268,7 @@ func _next_tip() -> void:
 	if _tips.is_empty():
 		_tip_clock.stop()
 		return
-	if _cabin_edit or (is_instance_valid(_dialog) and not _dialog.is_queued_for_deletion()):  # 正在擺家具也先不要插話
+	if _landing > 0 or _cabin_edit or (is_instance_valid(_dialog) and not _dialog.is_queued_for_deletion()):  # 正在擺家具也先不要插話
 		return
 	for c in get_children():
 		if c.has_meta("tip") and not c.is_queued_for_deletion():
