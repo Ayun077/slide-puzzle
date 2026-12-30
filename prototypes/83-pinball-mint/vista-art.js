@@ -398,8 +398,13 @@
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let parts = [], sheets = [], grain = null, w = 0, h = 0, z = 1, ox = 0, oy = 0, last = -1, fps = 30, on = true, raf = 0;
     const sheet = fn => { const s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d', GPU); x.setTransform(z, 0, 0, z, ox, oy); fn(x); return s; };
+    // 大小有變才量：每格都問 clientWidth 會逼瀏覽器每格重算版面
+    let cw = cv.clientWidth, ch = cv.clientHeight;
+    const ro = window.ResizeObserver ? new ResizeObserver(() => { cw = cv.clientWidth; ch = cv.clientHeight; }) : null;
+    if (ro) ro.observe(cv);
     function fit() {
-      const d = Math.min(2, devicePixelRatio || 1), nw = Math.round(cv.clientWidth * d), nh = Math.round(cv.clientHeight * d);
+      if (!ro || !cw) { cw = cv.clientWidth; ch = cv.clientHeight; }
+      const d = Math.min(2, devicePixelRatio || 1), nw = Math.round(cw * d), nh = Math.round(ch * d);
       if (!nw || !nh) return false;
       if (nw === w && nh === h) return true;
       w = cv.width = nw; h = cv.height = nh; z = Math.max(w / W, h / HH); ox = (w - W * z) * focus / 100; oy = (h - HH * z) / 2; last = -1;
@@ -431,7 +436,8 @@
       if (stat.n === 60 && stat.ms / 60 > 9) fps = 15; // 舊手機減半
     }
     const tick = now => {
-      if (!on || !cv.isConnected) return;
+      if (!on || !cv.isConnected) { if (ro) ro.disconnect(); return; }
+      if (window.VISTA.hold && window.VISTA.hold()) { raf = requestAnimationFrame(tick); return; } // 被蓋住時不畫
       if (since[id] === undefined) since[id] = now; // 主頁重畫時接著動，船不會跳回起點
       const n = Math.floor(now / 1000 * fps);
       if (n !== last && fit()) { last = n; paint(calm ? 0 : (now - since[id]) / 1000); if (calm) return; }
@@ -439,7 +445,7 @@
     };
     raf = requestAnimationFrame(tick);
     cv.addEventListener('contextrestored', () => { w = 0; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(tick); }); // 顯示記憶體被收回：圖層全部重畫
-    return { stop() { on = false; cancelAnimationFrame(raf); }, stat, still(t) { this.stop(); if (fit()) paint(t); } };
+    return { stop() { on = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); }, stat, still(t) { this.stop(); if (fit()) paint(t); } };
   }
   window.VISTA = { draw, tall, live, ids: Object.keys(SCENES) };
 })();

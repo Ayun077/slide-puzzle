@@ -35,7 +35,10 @@ const fresh = () => {
   const peg = api.run.pegs.find(p => p.type === 'empty');
   peg.type = 'gold'; api.run.inventory.gold = 0;
   api.coachPlaced(peg);
-  ok(api.run.coachStep === 3 && api.run.inventory.gold === 1, '裝好零件：送一個同款、進升星步驟');
+  ok(api.run.coachStep === 0 && api.save.tutorialDone && !api.run.inventory.gold, '裝好零件就讓他打，這一波不再教');
+  ok(!api.starLesson(), '同一波不接著教升星');
+  api.run.wave = 2; api.run.ballsThisWave = 0;
+  ok(api.starLesson() && api.run.coachStep === 3 && api.run.inventory.gold === 1, '下一波開始：送一個同款、教升星');
   ok(api.coachStarPeg() === peg, '升星提示指著剛裝好的零件');
   ok(api.soloStarUp(peg, 'gold') && peg.level === 2 && api.run.coachStep === 0 && api.save.tutorialDone, '升成 ★2 後教學結束');
 }
@@ -46,7 +49,8 @@ const fresh = () => {
   const peg = api.run.pegs.find(p => p.type === 'empty');
   peg.type = 'gold'; api.run.inventory.gold = 0;
   api.coachPlaced(peg);
-  ok(api.run.coachStep === 0, '手上沒有同款可疊：跳過升星，不會卡住');
+  api.run.wave = 2; api.run.ballsThisWave = 0;
+  ok(!api.starLesson() && api.run.coachStep === 0, '升星教過了：不再教，不會卡住');
 }
 {
   const api = fresh();

@@ -3050,7 +3050,7 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 @keyframes kamiIn { from { filter: brightness(0.45); } to { filter: none; } }
 .story-scene.has-stage .story-face { width: clamp(96px, 29vw, 132px); z-index: 3; }
 .story-thumb canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
-.story-scene.has-stage .story-bg { filter: blur(7px) brightness(0.42); }
+.story-scene.has-stage .story-bg { filter: blur(7px) brightness(0.42); animation: none; } /* 糊掉的底圖不移動：每格重新模糊很吃力 */
 @media (prefers-reduced-motion: reduce) { .story-stage-win canvas.out, .story-stage-win canvas.in { animation-duration: 0.01s; } }
 
 /* 本週名台 */
@@ -4892,6 +4892,10 @@ html[data-lang="en"] .mech-drawer .plunger-btn .plunger-lbl { font-size: 12px; }
 #eventModal:not(.result) .event-deal b { grid-column: 2; margin: 0; text-align: left; line-height: 1.25; }
 #eventModal:not(.result) .event-tags { grid-template-columns: 1fr; gap: 14px; }
 #eventModal:not(.result) #eventAcceptBtn { min-height: 68px; }
+#eventModal:not(.bets) #eventBetBtn { display: none; }
+#eventModal.bets:not(.result) .event-tags { grid-template-columns: 1fr 1fr; }
+#eventModal.bets #eventBetBtn { min-height: 68px; }
+#eventModal.bets #eventDeclineBtn { grid-column: 1 / 3; }
 #eventModal:not(.result) #eventDeclineBtn { justify-self: center; width: 62%; min-height: 48px; font-size: 17px; }
 @media (max-height: 700px) { #eventModal:not(.result) .event-face { width: 88px; height: 110px; } }
 .peg-show-cover { position: fixed; inset: 0; z-index: 9999; }
@@ -5209,7 +5213,7 @@ html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { displa
 
 /* ---- 2026-12-18 健檢：第一局只留發射鈕、連發開關 ---- */
 .game-view.coach-launch .drawer-left { visibility: hidden; }
-.game-view.first-stage #wrenchBtn, .game-view.first-stage .auto-fire-btn { display: none !important; }
+.game-view.first-stage #wrenchBtn { display: none !important; }
 /* 上次的力道：量表上一道金線，輕點就照這個打 */
 .plunger-meter { position: relative; }
 .plunger-btn.has-last .plunger-meter::before { content: ''; position: absolute; left: -3px; right: -3px; bottom: calc(var(--last) - 1px); height: 3px; z-index: 2; background: #fde047; box-shadow: 0 0 0 1px #29211f; pointer-events: none; }
@@ -5347,6 +5351,7 @@ html[data-lang^="zh"] .end-stamp.near { padding: 0; font-size: 22px; line-height
 .nw-half { position: absolute; top: 0; bottom: -14px; width: 50.2%; display: flex; background: #ff7d6a; clip-path: polygon(0 0, 100% 0, 100% 98.6%, 92% 99.3%, 81% 98.4%, 69% 99.6%, 58% 98.7%, 44% 99.4%, 33% 98.3%, 21% 99.5%, 9% 98.6%, 0 99.4%); transform: scaleX(0); transition: transform 0.3s cubic-bezier(0.5, 0, 0.7, 1); }
 .nw-half.l { left: 0; transform-origin: left center; }
 .nw-half.r { right: 0; transform-origin: right center; }
+.noren-wipe:not(.hidden) .nw-half { will-change: transform; }
 .nw-half::before { content: ''; position: absolute; inset: 0; background: var(--sk-gl); opacity: 0.7; }
 .nw-half i { flex: 1; position: relative; }
 .nw-half i::after { content: ''; position: absolute; top: 14px; bottom: 0; right: -5px; width: 11px; background: #29211f; clip-path: polygon(46% 0, 56% 0, 62% 18%, 74% 37%, 66% 55%, 88% 74%, 100% 100%, 0 100%, 16% 78%, 26% 58%, 20% 36%, 38% 17%); }
@@ -5600,7 +5605,8 @@ html:is([data-lang="en"], [data-lang="ja"]) .radio-slip b { font-size: 15px; }
 .radio .show-actions .show-btn { min-height: 44px; min-width: 0; margin: 0; }
 .radio #resetSaveBtn:not(.armed) { padding: 0 10px; font-size: 14px; color: var(--rt); background: none; border-color: transparent; box-shadow: none; }
 @media (max-height: 690px) { .radio-slip { min-height: 50px; padding-top: 2px; padding-bottom: 3px; } .radio-slips { gap: 6px; margin-top: 7px; } .radio .show-actions { margin-top: 8px; } }
-@media (max-width: 480px) and (max-height: 739px) { .game-view:not(.vs-mode) .playfield-bezel { box-sizing: border-box; padding-bottom: 14px; } }
+@media (max-width: 480px) { .game-view:not(.vs-mode):not(.train-mode) .playfield-bezel { box-sizing: border-box; padding-bottom: 26px; } } /* 1.5×／連發掛在零件盤上緣，讓出這一排才不會蓋住右邊袋子的倍率牌（360×800 曾蓋掉一半） */
+@media (max-width: 480px) and (max-height: 739px) { .game-view:not(.vs-mode):not(.train-mode) .playfield-bezel { padding-bottom: 20px; } .game-view.train-mode .playfield-bezel { box-sizing: border-box; padding-bottom: 14px; } }
 
 /* ===== 補給、結算滿版（v272，2026-12-22，照懸賞／圖鑑的做法）===== */
 #draftModal:not(.peek), #endModal { padding: 0; background: var(--wood-back), var(--wall); }
@@ -6070,8 +6076,8 @@ html[data-skin]:not(#_):not(#_) .region-arrival-stamp.rg.bill strong { color: va
 /* ===== 首領關：墨底深紅（盤面不動，只換盤面外的底、上下面板、帳單和選關那張票）===== */
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight { background: repeating-conic-gradient(from 4deg at 50% 46%, #7a221c 0 9deg, #651a16 9deg 18deg); }
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight .odo-panel { background: #29211f; border-color: #eae3d0; }
-html[data-skin]:not(#_):not(#_) .game-view.boss-fight :is(.odo-row-top, .odo-tag) { color: #eae3d0; }
-html[data-skin]:not(#_):not(#_) .game-view.boss-fight .odo-tag.bill { color: #ff7d6a; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .odo-row-top { color: #eae3d0; }
+
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight .drum-group { background: #17110d; }
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight .drum-digit { background: #17110d; }
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight .mech-drawer { background: #29211f; border-color: #eae3d0; }
@@ -6464,3 +6470,122 @@ html[data-skin]:not(#_):not(#_) .show-modal.beside:not(.hidden) { overflow: visi
 html[data-skin]:not(#_) .beside .guide-nav span { padding: 3px 8px; text-align: center; color: #29211f; background: #eae3d0; border-radius: 5px; } /* 後面是機台，字要墊紙 */
 html[data-skin]:not(#_):not(#_) #cabinetShell:has(> .show-modal.beside:not(.hidden)) { border-color: transparent !important; }
 html:is([data-lang="ja"], [data-lang="en"]) .mode-sheet .stack .show-btn { height: auto; padding: 5px 4px; font-size: 13.5px; line-height: 1.2; }
+
+/* 主頁招牌：五塊木牌（2026-12-30 開發者從 design/sign-look.html 選 F）。牌子、人像、按鈕由 game.js 的 paintSign 畫，這裡只排位置 */
+.sg { position: relative; flex: none; height: 136px; margin: 0 0 6px; font-family: var(--font-display); font-weight: 900; color: #29211f; }
+html[data-skin="night"] .sg { color: #eae3d0; }
+.sg > * { position: absolute; margin: 0; } .sg button { padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.sg button:active { transform: translateY(2px); }
+.sg-cv { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sg-shop { inset: 0; font-size: 0; color: #eae3d0; pointer-events: none; }
+.sg-shop span { position: absolute; top: 18px; line-height: 51px; text-align: center; white-space: nowrap; }
+.sg .sg-me { left: 8px; right: 52px; top: 76px; height: 60px; text-align: left; }
+.sg-face { position: absolute; left: 6px; top: 6px; width: 42px; height: 48px; overflow: hidden; } .sg-face canvas { position: absolute; left: -13px; top: -3px; width: 66px; height: 66px; }
+.sg-me strong { position: absolute; left: 60px; top: 5px; line-height: 26px; white-space: nowrap; }
+.sg-purse { left: 68px; right: 0; top: 104px; display: flex; gap: 12px; pointer-events: none; }
+.sg-gold { position: relative; display: flex; align-items: center; gap: 6px; height: 30px; font-size: 17px; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; } .sg-gold.hidden { display: none; }
+.sg-gold::after { content: ""; position: absolute; inset: 0 -6px -7px; }
+.sg-gold #ingotIcon { width: 25px; height: 17px; } .sg-gold #kobanIcon { width: 14px; height: 19px; }
+.sg-gold.ingot-hit { animation: ingotHit 0.32s ease-out; }
+.sg-key { top: 21px; width: 44px; height: 44px; } .sg-key canvas { display: block; width: 36px; height: 36px; margin: 4px; }
+#hubGuideBtn { right: 42px; } #hubSettingsBtn { right: 2px; }
+.sg-rec { right: 1px; top: 66px; width: 46px; height: 46px; } .sg-rec canvas { display: block; width: 38px; height: 38px; margin: 4px; }
+.sg-rec.spinning canvas { animation: vinylSpin 4.2s linear infinite; } @media (prefers-reduced-motion: reduce) { .sg-rec canvas { animation: none !important; } }
+.sg-rec.has-new::after { content: ""; position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; background: #a5332a; border: 2px solid #eae3d0; border-radius: 50%; }
+@media (max-width: 345px) { .sg-purse { gap: 6px; } .sg-gold { gap: 4px; font-size: 14px; } }
+/* 人像列：兩邊箭頭 */
+.doll-row { display: flex; align-items: center; gap: 4px; margin: 20px -7px 0; }
+.doll-row .name-dolls { flex: 1; min-width: 0; margin-top: 0; }
+.doll-go { position: relative; flex: none; width: 32px; height: 44px; padding: 0 0 3px; font: 900 24px/1 var(--font-display); color: #29211f; background: #eae3d0; border: 2px solid #29211f; border-radius: 8px; cursor: pointer; }
+.doll-go::after { content: ""; position: absolute; inset: -6px -4px; }
+.doll-go:active { transform: translateY(2px); } .doll-go:disabled { opacity: 0.35; cursor: default; }
+/* 電腦版彈窗：店景跟兩側同一張，但留著機台外框，遊戲才不會像消失了 */
+html[data-skin] #cabinetShell:has(> .show-modal.beside:not(.hidden))::after { content: ""; position: absolute; inset: -3px; z-index: 9999; pointer-events: none; border: 10px solid #4a3e3a; border-radius: 14px; outline: 6px solid #29211f; outline-offset: -1px; box-shadow: inset 0 0 0 3px #29211f !important; }
+html[data-skin="day"] #cabinetShell:has(> .show-modal.beside:not(.hidden))::after { border-color: #eae3d0; }
+/* 「＋」：圓的，跟怎麼玩、設定同一種 */
+html[data-skin]:not(#_) .koban-plus { width: 18px; height: 18px; font-size: 13px; border: 0; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; }
+/* 盤面的小物、彈珠列、1.5×／連發、零件格：跟招牌、「換一批」同一套，筆刷邊的紙牌（2026-12-30）。圓按鈕跟主頁的「？」同一種 */
+html[data-skin]:not(#_):not(#_) :is(.game-view .relic-chip.sect, .game-view .marble-rack, .auto-fire-btn, .mech-drawer .part-key, .mech-drawer .part-blank) { border: 1px solid transparent; border-image: var(--brush-s) 24 / 12px / 2px stretch; border-radius: 8px; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .game-view .relic-chip.sect { min-height: 30px; padding: 0 9px 0 6px; background: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .sect-pips i { background: #cfc19c; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; } html[data-skin]:not(#_):not(#_) .sect-pips i.on { background: #a5332a; }
+html[data-skin]:not(#_):not(#_) .game-view .relic-chip.relic-more, html[data-skin]:not(#_):not(#_) .game-view .relic-chip.pins { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view .relic-chip .charm-ico { border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; }
+html[data-skin]:not(#_):not(#_) .game-view .marble-rack { gap: 2px; min-height: 28px; padding: 2px 9px; background: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view .marble-rack .rack-coin { width: 17px; height: 17px; background: none center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .auto-fire-btn { height: 32px; top: -32px; color: #29211f; background: #cfc19c; }
+html[data-skin]:not(#_):not(#_) .auto-fire-btn.on { background: #f6c453; }
+html[data-skin]:not(#_):not(#_) .auto-fire-btn::before { width: 9px; height: 9px; background: #94866c; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; } html[data-skin]:not(#_):not(#_) .auto-fire-btn.on::before { background: #a5332a; }
+html[data-skin]:not(#_):not(#_) .mech-drawer .drawer-grid { gap: 3px; background: none; border-color: transparent; border-image: none; }
+html[data-skin]:not(#_):not(#_) .mech-drawer .part-key.active { border-image-source: var(--brush-r); }
+html[data-skin]:not(#_):not(#_) .game-view .brass-key { color: #29211f; background: #eae3d0; border: 0; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; }
+html[data-skin]:not(#_):not(#_) .game-view .brass-key:active { background: #ff7d6a; }
+html[data-skin]:not(#_):not(#_) .game-view .marble-rack { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+@media (max-width: 370px) { html[data-skin]:not(#_):not(#_) .game-view .marble-rack { gap: 1px; padding: 2px 7px; } html[data-skin]:not(#_):not(#_) .game-view .marble-rack .rack-coin { width: 13px; height: 13px; } }
+html[data-lang="en"] .auto-fire-btn.speed-tab { right: 80px; }
+@media (max-width: 370px) { html[data-skin]:not(#_):not(#_) .game-view .marble-rack:has(.rack-coin:nth-child(11)) .rack-coin + .rack-coin { margin-left: -5px; } } /* 珠子多就疊近，不蓋到小物 */
+
+/* 帳單列（2026-12-30 玩家回饋：「帳單和目前的錢不夠醒目」）：獨立一條，跟盤面同寬 */
+.bill-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 10px; margin: 4px 12px 2px; padding: 5px 12px 7px; background: #eae3d0; border-radius: 8px; color: #29211f; }
+.vs-mode .bill-bar { display: none; }
+.bb-side { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; } .bb-side:last-child { align-items: flex-end; }
+html[data-skin] .game-view .bill-bar .odo-tag { font-size: 13px; line-height: 1.25; color: #29211f; } html[data-skin] .game-view .bill-bar .odo-tag.bill { color: #a5332a; }
+html[data-skin] .game-view .bill-bar .drum-group { border-radius: 5px; }
+.game-view .bill-bar .drum-digit { width: 18px; height: 30px; font-size: 24px; }
+.game-view .bill-bar .drum-group:has(.drum-digit:nth-child(6)) .drum-digit { width: 15px; font-size: 20px; }
+.game-view .bill-bar .drum-group:has(.drum-digit:nth-child(7)) .drum-digit { width: 12.5px; font-size: 17px; }
+.bb-mid { position: relative; height: 30px; overflow: hidden; background: #cfc19c; border-radius: 5px; }
+.bb-mid i { position: absolute; inset: 0; background: #f6c453; transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.25s; }
+.bb-mid span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 16px/1 var(--font-display); white-space: nowrap; }
+.bill-bar.long .bb-mid span { font-size: 13px; }
+.bill-bar.paid .bb-mid i { background: #1c5e48; } .bill-bar.paid .bb-mid span { color: #fff8ea; }
+@media (max-height: 700px) { .bill-bar { margin-top: 2px; padding: 3px 10px 4px; } .game-view .bill-bar .drum-digit, .bb-mid { height: 25px; } .game-view .bill-bar .drum-digit { font-size: 21px; } }
+/* 排行：這張榜在比什麼 */
+.rank-what { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 2px; font-size: 14px; font-weight: 700; color: #eae3d0; }
+.rank-what button { flex: none; min-height: 36px; padding: 0 12px; font: 900 14px/1 var(--font-display); color: #29211f; background: #f6c453; border: 0; border-radius: 8px; cursor: pointer; }
+/* 電路板第一次：釘師傅先說 */
+.bs-talk { display: none; } .back-show.talking > :not(.bs-talk) { visibility: hidden; }
+.back-show.talking .bs-talk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 14px; width: min(350px, calc(100vw - 28px)); padding: 16px; background: #eae3d0; color: #29211f; border-radius: 12px; cursor: default; }
+.bs-talk canvas { flex: none; width: 96px; height: 120px; } .bs-talk b { font: 900 15px/1.3 var(--font-display); color: #a5332a; } .bs-talk p { margin: 4px 0 0; font: 700 16px/1.5 var(--font-display); text-align: left; } .bs-talk .show-btn { margin-top: 12px; }
+/* 第一關的補給：不跳教學卡，招牌直接寫「過波！挑一張」 */
+#draftModal.first.peek .draft-sign { display: block; order: 9; align-self: center; flex: none; margin: 0 0 8px; padding: 7px 22px; font-size: 20px; color: #29211f; background: #f6c453; border: 0; border-radius: 8px; } #draftModal.first.peek .draft-sign::before, #draftModal.first.peek .draft-sign::after { display: none; }
+/* 旁邊有立繪時卡片窄，零件示範改成上圖下字 */
+.tour-card.talk .cm-part { flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; } .tour-card.talk .cm-part span { width: 100%; min-width: 0; }
+/* ===== 對戰版面（2026-12-31 開發者：「把對戰盤面放大，上下空白補起來」）：盤面照比例撐滿左右、不留上下空白，剩下的高度全給拉桿和零件 ===== */
+.game-view.vs-mode .playfield-bezel { flex: 0 1 auto; aspect-ratio: 642 / 760; }
+.game-view.vs-mode .mech-drawer { flex: 1 0 104px; min-height: 0; max-height: 210px; container-type: size; }
+.game-view.vs-mode .mech-drawer:has(.dense-two-row) { flex-basis: 142px; } /* container-type 讓抽屜不會跟著內容長高，兩排零件要自己留 */
+.game-view.vs-mode .vs-knob { width: clamp(72px, 80cqh, 96px); height: clamp(72px, 80cqh, 96px); }
+.game-view.vs-mode .vs-knob i { font-size: clamp(25px, 28cqh, 36px); }
+.game-view.vs-mode .vs-knob .vs-plunger-sec { font-size: clamp(14px, 15cqh, 20px); }
+.game-view.vs-mode .vs-plunger-meter { height: clamp(26px, 34cqh, 44px); border-radius: 22px; }
+.game-view.vs-mode .vs-plunger.rival .vs-knob { width: 50px; height: 50px; }
+.game-view.vs-mode .vs-plunger.rival .vs-knob i { font-size: 18px; }
+.game-view.vs-mode .vs-plunger.rival .vs-plunger-meter { height: 16px; }
+@media (min-height: 741px) {
+  .game-view.vs-mode .drawer-left { justify-content: center; gap: 10px; }
+  .game-view.vs-mode .drawer-hint { font-size: 17px; }
+  .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-key, .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-blank { height: clamp(46px, 52cqh, 66px); }
+  .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-key canvas { width: clamp(40px, 42cqh, 54px); height: clamp(40px, 42cqh, 54px); }
+}
+.demo-say { white-space: pre-line; }
+.drawer-hint:has(.vs-ready-low) { justify-content: center; overflow: visible; }
+.vs-ready-low.vs-ready-low { flex: 1; max-width: 300px; min-height: 52px; margin: 0 10px 0 2px; font-size: 20px; }
+.shout-say.flat::before { display: none; }
+@media (max-height: 740px) { .shout-say:not(.shout-hint) { padding: 3px 12px 5px; font-size: 17px; } }
+.game-view.vs-mode .board-rule-banner { top: auto; bottom: 6px; } /* 掛在下半部：上半部是要擺零件的孔 */
+.game-view.vs-mode .board-rule-banner::before { display: none; }
+@media (max-width: 480px) { .game-view.vs-mode .playfield-bezel { margin: 0 -7px; } }
+/* 矮螢幕：記分板壓成三行（名字＋勝場、錢、珠子＋御守），省下的高度給盤面 */
+@media (max-height: 740px) {
+  .vs-bar { padding: 0 8px 1px; }
+  .vs-bar::before { display: none; }
+  .vs-side { padding: 3px 8px 5px; }
+  .vs-side-top { font-size: 14px; line-height: 16px; }
+  .vs-side .vs-who { padding-right: 28px; } .vs-blue .vs-who { padding: 0 0 0 28px; }
+  .vs-wins { top: 3px; bottom: auto; line-height: 16px; }
+  .vs-side-sub { min-height: 16px; }
+  .vs-side .vs-charm-slot:not(:empty) { position: absolute; right: 7px; bottom: 5px; margin: 0; gap: 1px; } .vs-blue .vs-charm-slot:not(:empty) { right: auto; left: 7px; }
+  .vs-side .charm-badge { width: 16px !important; height: 16px !important; }
+  .vs-mid { padding-top: 0; }
+  html[data-skin]:not(#_) .vs-side { border-radius: 8px; }
+}

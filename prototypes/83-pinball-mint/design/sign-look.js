@@ -1,4 +1,4 @@
-// 主頁招牌的三個提案（比較頁 sign-look.html 用）。畫面全用店門口那支筆刷；按鈕轉按原本的按鈕，所以都是真的能按
+// 主頁招牌第二輪三個提案：店名當主角（第一輪 A 暖簾、B 對開、C 立看板全被退；比較頁 sign-look.html 用）。畫面全用店門口那支筆刷；按鈕轉按原本的按鈕，所以都是真的能按
 (() => {
   const K = '#29211f', P = '#eae3d0', U = '#3d55c2', DU = '#2b3d92', R = '#a5332a', DR = '#8b2820', LR = '#ff7d6a', Y = '#f6c453', T = '#cfc19c';
   const H = 136;
@@ -31,7 +31,7 @@
     if (!head || !G) return;
     const lang = document.documentElement.dataset.lang || '', name = $('hubPlayerName').textContent, gold = $('hubGems').textContent, kob = $('hubKoban').textContent, hasK = !$('kobanBox').classList.contains('hidden');
     const doll = G.ev('dollMine()'), title = G.ev('vsTitleHtml()'), shop = head.querySelector('h1').textContent, spin = $('signVinylBtn').classList.contains('spinning'), W = Math.round(head.parentElement.clientWidth) + 2;
-    const key = [kind, lang, name, gold, kob, hasK, doll, title, shop, spin, W].join('|');
+    const key = [kind, document.documentElement.dataset.skin, lang, name, gold, kob, hasK, doll, title, shop, spin, W].join('|');
     if (key === last) return; last = key;
     if (el) el.remove();
     if (!$('sgCss')) { const s = document.createElement('style'); s.id = 'sgCss'; s.textContent = CSS; document.head.append(s); }
@@ -48,30 +48,40 @@
       if (hasK) { const k = btn('gold', '御用金', 'kobanBox'); k.append(copy($('kobanIcon')), kob); at(k, { left: gx + 104, top: gy }); }
     };
     const copy = src => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; };
-    if (kind === 'A') { // 暖簾：人站在櫃檯後面，從暖簾底下看出來
-      ink('bg', RW, k => { k.box(0, 0, RW, H, P); k.box(0, 60, RW, 50, T); });
-      ink('fg', RW, (k, x) => {
-        const n = 5, w = RW / n; for (let i = 0; i < n; i++) { const d = [38, 41, 37, 40, 38][i]; k.poly([[i * w + 1, 8], [(i + 1) * w - 1, 8], [(i + 1) * w - 2, d], [i * w + 2, d + 1]], U); k.brush([[i * w + w * 0.18, 12], [i * w + w * 0.15, d - 5]], 2.4, DU); }
-        k.brush([[-4, 7], [RW / 2, 8], [RW + 4, 7]], 8, K, [1, 1]); });
-      fig(0, 0, 150, 106, 160, -12, 0);
-      ink('fg', RW, k => { k.box(-4, 104, RW + 8, 40, K); k.brush([[0, 105], [RW / 2, 104], [RW, 105]], 3, LR, [0.7, 0.7]); });
-      text('shop', shop, { left: 142, top: 15, fontSize: /[a-z]/i.test(shop) ? '12px' : '17px', letterSpacing: /[a-z]/i.test(shop) ? '0' : '1px' });
-      text('nm', name, { left: 148, top: 66, fontSize: fit(RW - 160, 34) + 'px', color: K }); if (title) text('ti', title, { left: 148, top: 45 }, true);
-      me(); tools(4, 1, K, P, 12, 105, 6, 88);
-    } else if (kind === 'B') { // 紅藍對開：跟對戰畫面同一套
-      ink('bg', RW, k => { k.box(0, 0, RW, H, R); for (let i = 0; i < 6; i++) k.brush([[RW * 0.3, 40 + i * 26], [RW + 10, -14 + i * 26]], 4, DR); k.poly([[0, 0], [RW * 0.5, 0], [RW * 0.36, H], [0, H]], U); for (let i = 0; i < 6; i++) k.brush([[-6, 34 + i * 26], [RW * 0.4, 0 + i * 26]], 4, DU); k.brush([[RW * 0.5, -4], [RW * 0.43, H / 2], [RW * 0.36, H + 4]], 9, K, [1, 1]); });
-      fig(0, 0, RW * 0.5, 106, 184, -26, -12);
-      ink('fg', RW, k => k.poly([[-4, 104], [RW + 4, 98], [RW + 4, H + 4], [-4, H + 4]], K));
-      text('shop', shop, { left: RW * 0.5 + 10, top: /[a-z]/i.test(shop) ? 7 : 13, fontSize: '14px', width: '84px', whiteSpace: 'normal', lineHeight: '16px' });
-      text('nm', name, { left: RW * 0.47, top: 62, fontSize: fit(RW * 0.53 - 14, 36) + 'px' }); if (title) text('ti', title, { left: RW * 0.48, top: 41 }, true);
-      me(); tools(2, 0, K, P, 12, 104, 6, 86);
-    } else { // 立看板：直的店名招牌，人像襯一顆紅太陽
-      ink('bg', RW, k => { k.box(0, 4, RW, H - 4, K); k.disc(104, 62, 50, LR); k.brush([[52, 104], [RW / 2, 103], [RW + 4, 104]], 3, P, [0.6, 0.6]); });
-      fig(44, 0, 122, 103, 158, -20, -4);
-      ink('fg', RW, k => { k.poly([[6, 0], [42, 1], [41, 128], [7, 127]], R); k.brush([[11, 5], [37, 6], [36, 123], [12, 122], [11, 5]], 2.2, P, [0.8, 0.8]); });
-      text('shop', shop, { left: 13, top: 10, width: '22px', height: '108px', writingMode: 'vertical-rl', textAlign: 'center', fontSize: /[a-z]/i.test(shop) ? '12px' : '19px', lineHeight: '22px' });
-      text('nm', name, { left: 164, top: 62, fontSize: fit(RW - 176, 34) + 'px' }); if (title) text('ti', title, { left: 164, top: 42 }, true);
-      me(); tools(2, 2, P, K, 54, 104, 6, 88);
+    const day = document.documentElement.dataset.skin === 'day', en = /[a-z]/i.test(shop), chars = en ? shop.split(' ') : [...shop];
+    const edge = (k, q, w, col) => q.forEach((a, i) => k.brush([a, q[(i + 1) % q.length]], w, col, [1, 1])); // 一邊一筆，角才不會彎成圈
+    // 下面那一排三款共用：小人像、名字、金錠、唱片
+    const row = (y, col, back) => {
+      ink('fg', RW, k => k.box(12, y, 46, 52, back)); fig(12, y, 46, 52, 66, -11, -1);
+      ink('fg', RW, k => edge(k, [[12, y], [58, y + 1], [57, y + 52], [12, y + 52]], 3, K));
+      text('nm', name, { left: 68, top: y + 1, fontSize: fit(RW - 134, 22) + 'px', color: col }); me(); el.style.color = col;
+      return [68, y + 25, 6, y + 4];
+    };
+    const lamp = (b, what) => { b.querySelector('canvas').remove(); const cv = mk('canvas', '', b); cv.width = 80; cv.height = 96; cv.style.width = '40px'; cv.style.height = '48px'; const x = cv.getContext('2d'); x.scale(2, 2);
+      SHOWA_TITLE.pen(x, 0.4, k => { k.grp(5); k.brush([[20, 0], [20, 8]], 2.5, K, [1, 1]); const el = Array.from({ length: 20 }, (_, i) => [20 + Math.cos(i * Math.PI / 10) * 16, 25 + Math.sin(i * Math.PI / 10) * 17]); k.poly(el, LR); k.brush(el.concat([el[0], el[1]]), 2.6, K, [1, 1]); const cap = day ? K : P; k.box(12, 6, 16, 5, cap); k.box(12, 39, 16, 5, cap);
+        if (what === '?') { k.brush([[15, 21], [16, 17], [21, 16], [25, 19], [24, 23], [20, 26], [20, 29]], 3.2, K, [0.8, 0.8]); k.disc(20, 34, 2, K); }
+        else { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.brush([[20 + Math.cos(a) * 5, 25 + Math.sin(a) * 5], [20 + Math.cos(a) * 11, 25 + Math.sin(a) * 11]], 4, K, [1, 1]); } k.disc(20, 25, 7, K); k.disc(20, 25, 3, LR); } }); };
+    if (kind === 'D') { // 燈泡大招牌：跟店門口那塊同一塊
+      const SW = RW - 92;
+      ink('bg', RW, k => { k.box(0, 0, RW, H, K); k.box(8, 8, SW, 62, U); k.box(19, 19, SW - 22, 40, K);
+        const n = Math.round(SW / 23); for (let i = 0; i <= n; i++) for (const y of [13.5, 64.5]) k.disc(13.5 + i * (SW - 11) / n, y, 2.8, Y); for (const y of [30, 47]) { k.disc(13.5, y, 2.8, Y); k.disc(SW + 2.5, y, 2.8, Y); } });
+      text('shop', shop, { left: 8, width: SW + 'px', top: 19, lineHeight: '40px', textAlign: 'center', color: P, fontSize: en ? '21px' : '34px', letterSpacing: en ? '0px' : '4px', textIndent: en ? '1px' : '4px' });
+      const a = row(78, P, U); tools(2, 16, P, K, ...a);
+    } else if (kind === 'E') { // 屋簷和暖簾：抬頭看到的店門口，兩顆燈籠就是按鈕
+      ink('bg', RW, k => { k.box(0, 0, RW, H, day ? T : K); k.box(0, 0, RW, 22, K); const n = Math.round(RW / 22), w = RW / n;
+        for (let r = 0; r < 2; r++) for (let i = -1; i <= n; i++) { const x = (i + r / 2) * w; k.brush([[x + 2, 3 + r * 9], [x + w / 2, 9 + r * 9], [x + w - 2, 3 + r * 9]], 2.2, U, [0.7, 0.7]); }
+        const NW = RW - 100, m = en ? 2 : 5, cw = NW / m; for (let i = 0; i < m; i++) k.poly([[8 + i * cw + 1, 22], [8 + (i + 1) * cw - 1, 22], [8 + (i + 1) * cw - 2, [70, 73, 69, 72, 70][i]], [8 + i * cw + 2, [71, 70, 73, 70, 72][i]]], P);
+        k.brush([[2, 24], [RW / 2, 25], [RW - 2, 24]], 4, K, [1, 1]); });
+      const cw = (RW - 100) / chars.length; chars.forEach((c, i) => text('shop', c, { left: 8 + i * cw, width: cw + 'px', top: 28, lineHeight: '42px', textAlign: 'center', color: U, fontSize: en ? '24px' : '34px' }));
+      const a = row(80, day ? K : P, LR); tools(4, 25, P, K, ...a); const [q, g] = el.querySelectorAll('.key'); lamp(q, '?'); lamp(g, '*');
+    } else { // 一字一塊的木牌，沒有底色橫幅，直接掛在頁面上
+      const m = chars.length, W0 = RW - 104, cw = W0 / m, C = en ? [U, R] : [U, R, K, R, U];
+      const tilt = [-2, 1.5, -1, 2, -1.5], line = day ? K : P;
+      ink('bg', RW, k => { k.brush([[2, 7], [RW / 2, 6], [RW - 2, 7]], 5, day ? K : '#94866c', [1, 1]);
+        for (let i = 0; i < m; i++) { const x = 8 + i * cw, t = tilt[i]; k.brush([[x + cw / 2 - 9, 6], [x + cw / 2 - 9, 20]], 2, line, [1, 1]); k.brush([[x + cw / 2 + 9, 6], [x + cw / 2 + 9, 20]], 2, line, [1, 1]);
+          const q = [[x + 2, 18 + t], [x + cw - 3, 18 - t], [x + cw - 2, 69 - t], [x + 3, 69 + t]]; k.poly(q, C[i]); if (!day) edge(k, q, 2, P); } });
+      chars.forEach((c, i) => text('shop', c, { left: 8 + i * cw, width: cw + 'px', top: 18, lineHeight: '51px', textAlign: 'center', color: P, fontSize: en ? '23px' : '35px', transform: `rotate(${-tilt[i]}deg)` }));
+      const a = row(80, line, Y); tools(2, 21, line, day ? P : K, ...a);
     }
   }
   window.SG = { set(k) { kind = k; last = ''; if (k === '0') { if (el) { el.remove(); el = null; } const s = $('sgCss'); if (s) s.remove(); } else { build(); } } };

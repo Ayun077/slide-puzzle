@@ -84,7 +84,7 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
   check(last === Math.round(plain * 2.6), `最後一顆 Lv.3 ×2.6（${plain} → ${last}）`);
 }
 
-// ---- 5. 天狗羽扇：沒進中央的吹回去，每波幾次＝等級；鬼瓦面：進中央多給現金 ----
+// ---- 5. 天狗羽扇：沒進中央的吹回去，每波幾次＝等級；鬼瓦面：進中央，下一顆珠更值錢 ----
 {
   const api = load();
   api.startStage(0, 'campaign');
@@ -97,8 +97,11 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
   };
   check(land(278, { tengu_uchiwa: 2 }).cash > 0, '天狗羽扇：進中央的不吹');
   check(land(200, { tengu_uchiwa: 2 }).up && land(200, { tengu_uchiwa: 2 }).up && !land(200, { tengu_uchiwa: 2 }).up, '天狗羽扇 Lv.2：每波吹回 2 顆');
-  const plain = land(278, {}).cash, oni = [1, 2, 3].map(l => land(278, { oni_gawara: l }).cash - plain);
-  check(oni.join() === '100,180,300', `鬼瓦面：進中央多 ${oni}`);
+  const next = l => { land(278, l ? { oni_gawara: l } : {}); run.balls.length = 0; run.dropsLeft = 5; api.launchFromPlunger(0.6); const a = run.balls[0].val; run.balls.length = 0; api.launchFromPlunger(0.6); return [a, run.balls[0].val]; };
+  const [n0] = next(0), oni = [1, 2, 3].map(next);
+  check(oni.every(([a, b], i) => a === Math.round(n0 * api.RELIC_V.oni_gawara[i + 1]) && b === n0), `鬼瓦面：下一顆 ${n0} → ${oni.map(o => o[0])}，再下一顆照常`);
+  const hook = land(170, { ebisu_hook: 1 }).cash - land(170, {}).cash;
+  check(hook >= 100 * api.RELIC_V.ebisu_hook[1], `惠比壽釣針：第二袋多 ${hook}（倍率 +${api.RELIC_V.ebisu_hook[1]}）`);
 }
 
 // ---- 6. 極印鎚／鯉幟／惠比壽釣針：整波打下來真的有多賺 ----
