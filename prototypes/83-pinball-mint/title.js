@@ -466,6 +466,30 @@
   };
   const slab = (x, y, w, h, r, fill, line, t) => { const q = rounded(x, y, w, h, r); if (fill) fillPts(q, fill); brush(q.concat([q[0], q[1]]), t, line, [0.9, 0.7], 0.3); };
   const K0 = '#29211f', P0 = '#eae3d0', D0 = '#a5332a';
+  // 爺爺的麵碗（挑蔥）：碗只畫一次存起來，蔥每格重畫。座標 330x330，盤子在 (290,42)
+  let bowlArt = null;
+  function drawBowl(ctx, greens) { // greens：[x, y, 半徑, 第幾根]
+    const back = c, r0 = rough, P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', D = '#a5332a', Y = '#f4c04f', G = '#4f8f3a';
+    if (!bowlArt) {
+      bowlArt = document.createElement('canvas'); bowlArt.width = bowlArt.height = 990;
+      c = bowlArt.getContext('2d'); c.scale(3, 3); rough = 1.1; grp(90);
+      disc(165, 178, 146, P); disc(165, 178, 141, K); disc(165, 178, 135, U); // 最外圈留紙色，夜裡才看得出碗邊
+      for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9 + 0.1, q = (r, d) => [165 + Math.cos(a + d) * r, 178 + Math.sin(a + d) * r]; brush([q(119, -0.05), q(125, 0.01), q(131, 0.07)], 5, P); }
+      disc(165, 178, 116, K); disc(165, 178, 111, Y);
+      c.save(); trace(spl(ring(165, 178, 110), true)); c.clip();
+      for (let i = 0; i < 10; i++) { const y = 84 + i * 21, l = [[44, y + 8], [100, y - 9], [165, y + 7], [230, y + 15], [290, y - 4]]; brush(l, 12, K, [1, 1]); brush(l, 7.5, P, [1, 1]); }
+      put(236, 102, 0.12, 1, () => { box(-26, -36, 52, 72, K); [-14, 0, 13].forEach(x => brush([[x, -28], [x + 1, 0], [x, 28]], 1.8, U)); });
+      c.restore();
+      disc(110, 158, 34, K); disc(110, 158, 30, R); disc(108, 160, 19, D); brush([[96, 160], [108, 154], [119, 162]], 3.5, R);
+      disc(178, 204, 31, K); disc(178, 204, 27, P); disc(180, 206, 15, Y); brush([[172, 201], [177, 197], [184, 198]], 2.8, P);
+      disc(170, 97, 25, K); disc(170, 97, 21, P); brush(Array.from({ length: 13 }, (_, i) => [170 + Math.cos(i * 0.75) * (2 + i * 1.05), 97 + Math.sin(i * 0.75) * (2 + i * 1.05)]), 4, R);
+      disc(290, 42, 38, P); disc(290, 42, 35, K); disc(290, 42, 31, U); disc(290, 42, 24, P);
+    }
+    c = ctx; c.clearRect(0, 0, 330, 330); c.drawImage(bowlArt, 0, 0, 330, 330); rough = 0.7;
+    greens.forEach(([x, y, r, i]) => { grp(91 + i); disc(x, y, r + 2, K); disc(x, y, r, G); disc(x + 0.5, y, r * 0.6, P); disc(x + 0.5, y, r * 0.28, G); });
+    c = back; rough = r0;
+  }
+
   const deskArt = {
     frame: (w, h, line) => art(w, h, 80 + Math.round(w + h) % 19, () => slab(2.4, 2.4, w - 4.8, h - 4.8, 8, '', line, 3.6)),
     rule: w => art(w, 6, 100, () => brush([[1, 3], [w / 2, 3.4], [w - 1, 3]], 3.8, K0, [0.8, 0.5], 0.3)),
@@ -482,7 +506,7 @@
 
   window.SHOWA_TITLE = {
     pen(ctx, r, fn) { const back = c, r0 = rough; c = ctx; rough = r; try { fn({ grp, box, disc, brush, loop }); } finally { c = back; rough = r0; } }, // 借筆刷給別的畫面
-    counter: drawCounter, desk: deskArt,
+    counter: drawCounter, bowl: drawBowl, desk: deskArt,
     wood: woodTexture, skin: setSkin, draw: drawTitleShop,
     up: () => up, lit: () => t0 > 0, cat: () => petN >= 3,
     attach(g) {

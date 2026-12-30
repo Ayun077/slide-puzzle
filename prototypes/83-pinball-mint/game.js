@@ -21141,23 +21141,11 @@
   }
   // 挑蔥：麵攤阿伯在店裡時點爺爺的麵碗。八根挑完他說一句，之後端來的就沒有蔥了
   const NEGI = [[118, 128], [196, 112], [226, 164], [150, 176], [98, 190], [208, 222], [142, 236], [178, 146]];
-  function drawNegiBowl(c, left, t) {
-    const K = '#160e0a', disc = (x, y, r, col, line) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); if (line) { c.lineWidth = line; c.strokeStyle = K; c.stroke(); } };
-    c.clearRect(0, 0, 330, 330);
-    disc(165, 178, 138, '#a82b24', 4); disc(165, 178, 122, '#f7ebd2', 3); disc(165, 178, 110, '#d08a3c', 3);
-    c.save(); c.beginPath(); c.arc(165, 178, 108, 0, Math.PI * 2); c.clip();
-    [[9, '#9a5d22'], [5.5, '#f2d58a']].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(40, 120 + i * 17); c.bezierCurveTo(110, 90 + i * 19, 200, 170 + i * 13, 300, 118 + i * 17); c.stroke(); } });
-    c.fillStyle = '#1f2b22'; c.strokeStyle = K; c.lineWidth = 2.5; c.fillRect(212, 74, 46, 62); c.strokeRect(212, 74, 46, 62);
-    c.restore();
-    disc(112, 158, 30, '#c98058', 2.5); disc(112, 158, 17, '#e3ae86');
-    disc(178, 202, 27, '#fffaf0', 2.5); disc(178, 202, 14, '#eda03a');
-    disc(172, 96, 20, '#fffaf0', 2.5); c.strokeStyle = '#d8647a'; c.lineWidth = 4; c.beginPath(); for (let a = 0; a < 9; a += 0.3) c.lineTo(172 + Math.cos(a) * a * 1.35, 96 + Math.sin(a) * a * 1.35); c.stroke();
-    disc(290, 42, 34, '#24435a', 3); disc(290, 42, 25, '#dfe8e4', 2); // 放蔥的小盤
-    left.forEach((at, i) => {
+  function drawNegiBowl(c, left, t) { // 碗用 title.js 的手刻筆刷畫，跟後面的店同一種筆觸
+    window.SHOWA_TITLE.bowl(c, left.map((at, i) => {
       const [x0, y0] = NEGI[i], p = at ? Math.min(1, (t - at) / 380) : 0, a = i * 2.4, q = 1 - (1 - p) ** 2;
-      const x = x0 + (290 + Math.cos(a) * 13 - x0) * q, y = y0 + (42 + Math.sin(a) * 13 - y0) * q - Math.sin(p * Math.PI) * 26, r = 11 - q * 3.5;
-      disc(x, y, r, '#4f8f3a', 2.2); disc(x, y, r * 0.62, '#cfe39a'); disc(x, y, r * 0.3, '#4f8f3a');
-    });
+      return [x0 + (290 + Math.cos(a) * 13 - x0) * q, y0 + (42 + Math.sin(a) * 13 - y0) * q - Math.sin(p * Math.PI) * 26, 11 - q * 3.5, i];
+    }));
   }
   function openNegi() {
     if (document.getElementById('negiModal')) return;
