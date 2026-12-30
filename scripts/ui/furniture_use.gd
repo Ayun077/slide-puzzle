@@ -6,7 +6,7 @@ extends RefCounted
 ## 家具 → [姿勢, 位置（家具寬高的比例，坐：腳底、躺：頭的中心）, 臉朝哪邊]
 const USE := {
 	"chair": ["sit", 0.5, 0.78, 1.0], "camp_chair": ["sit", 0.5, 0.76, -1.0], "logs": ["sit", 0.5, 0.8, 1.0],
-	"rocking": ["sit", 0.66, 0.84, 1.0], "fest_moon_chair": ["sit", 0.45, 0.76, 1.0],
+	"rocking": ["sit", 0.56, 0.83, 1.0], "fest_moon_chair": ["sit", 0.45, 0.76, 1.0],
 	"bed": ["lie", 0.19, 0.12, 1.0], "sleeping_bag": ["lie", 0.14, 0.3, 1.0], "hammock": ["lie", 0.3, 0.35, 1.0],
 	"campfire": ["roast", 0.0, 1.0, 1.0], "smores": ["roast", 0.0, 1.0, 1.0],
 	"musicbox": ["dance", 0.0, 1.0, 1.0],
@@ -15,7 +15,7 @@ const USE := {
 const FRONT := {
 	"chair": ["chair", [0, 13, 3, 12], [14, 13, 3, 12]],
 	"camp_chair": ["camp_chair", [0, 7, 4, 6], [13, 7, 4, 6]],
-	"rocking": ["rocking_chair", [0, 0, 3, 9]],
+	"rocking": ["attic_rocker", [0, 0, 4, 17]],
 	"fest_moon_chair": ["moon_chair", [0, 5, 3, 5], [12, 0, 5, 11]],
 }
 const PS = preload("res://scripts/ui/pixel_sprites.gd")

@@ -1421,7 +1421,7 @@ func _pixel_area_dyn(a: String, an: Dictionary, px: int, gw: int, gh: int) -> vo
 			_pixel_window_fx(an["sky"], px)
 			if an.has("rock"):
 				var rp: Vector2i = an["rock"]
-				PixelSprites.draw_at(self, "rocking_chair", Vector2((rp.x + roundi(sin(_t * (9.0 if _reacting("rocking") else 1.6)) * (2.5 if _reacting("rocking") else 1.2))) * fp, rp.y * fp), fp, false, {}, PX_INK)
+				PixelSprites.draw_at(self, "attic_rocker", Vector2((rp.x + roundi(sin(_t * (9.0 if _reacting("rocking") else 1.6)) * (2.5 if _reacting("rocking") else 1.2))) * fp, rp.y * fp), fp, false, {}, PX_INK)
 		"tree":
 			if an.has("ham_a"):
 				_pixel_hammock(an["ham_a"], an["ham_b"], gh, fp)

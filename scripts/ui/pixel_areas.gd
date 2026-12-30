@@ -416,6 +416,7 @@ func _attic() -> void:
 	for x in w:
 		_pp(x, fy - 1, Color("#6e4529"))
 		_pp(x, fy - 2, WOOD_D)
+	_attic_clutter(fy, eave)
 	# 吊燈泡：電線＋網點光暈
 	var lx := int(w * 0.25)
 	var ly := int(h * 0.36)
@@ -431,20 +432,74 @@ func _attic() -> void:
 	_pp(lx, ly + 3, Color("#f5c84c"))
 	_wipe()
 	if _has("trunk"):
-		_shade(int(w * 0.17), int(fy + h * 0.12), 11, 1, 0.2)
-		PS.put(img, "trunk", int(w * 0.17), int(fy + h * 0.12), false, INK)
+		_shade(int(w * 0.17), int(fy + h * 0.12), 17, 1, 0.2)
+		PS.put(img, "attic_trunk", int(w * 0.17), int(fy + h * 0.12), false, INK)
 	if _has("telescope"):
-		_shade(cx, int(fy + h * 0.06), 6, 1, 0.2)
-		PS.put(img, "telescope", cx, int(fy + h * 0.06), false, INK)
+		_shade(cx, int(fy + h * 0.06), 11, 1, 0.2)
+		PS.put(img, "attic_scope", cx, int(fy + h * 0.06), false, INK)
 	if _has("rocking"):
-		_shade(int(w * 0.78), int(fy + h * 0.12), 9, 1, 0.2)
+		_shade(int(w * 0.78), int(fy + h * 0.12), 12, 1, 0.2)
 		anchors["rock"] = Vector2i(int(w * 0.78), int(fy + h * 0.12))
 		if o.get("mask", false):
-			PS.put(img, "rocking_chair", int(w * 0.78), int(fy + h * 0.12), false, INK)
+			PS.put(img, "attic_rocker", int(w * 0.78), int(fy + h * 0.12), false, INK)
 	_guests("attic")
 	if _late:
 		_mark(1)
 		_night_pass()
+
+
+## 閣樓本來就堆著的舊東西（2026-12-31，原本三件家具買齊了還是一大片空牆空地）。都用舊舊的顏色，不搶玩家買的家具
+func _attic_clutter(fy: int, eave: int) -> void:
+	# 地上舊地毯：先畫，家具站在上面
+	var cy := int(fy + h * 0.19)
+	var rx := int(w * 0.34)
+	var ry := maxi(6, int(h * 0.065))
+	var bands := [Color("#8a4f42"), Color("#c08a62"), Color("#6f8a7c"), Color("#cdb288"), Color("#a9685a"), Color("#c9a47c")]
+	for y in range(-ry, ry + 1):
+		for x in range(-rx, rx + 1):
+			var d := Vector2(float(x) / rx, float(y) / ry).length()
+			if d > 1.0:
+				continue
+			var rim := Vector2(float(absi(x) + 1) / rx, float(y) / ry).length() > 1.0 or Vector2(float(x) / rx, float(absi(y) + 1) / ry).length() > 1.0
+			var k := 0 if rim else 1 + int((1.0 - d) / 0.21)
+			var c: Color = bands[mini(k, 5)]
+			if (x * 7 + y * 13) % 29 == 0:
+				c = c.lightened(0.12)  # 磨舊的地方
+			_pp((w >> 1) + x, cy + y, c)
+	for y in range(-ry + 2, ry - 1, 2):  # 兩頭的流蘇
+		var ex := int(rx * sqrt(maxf(0.0, 1.0 - pow(float(y) / ry, 2.0))))
+		if absi(y) < ry * 0.6:
+			for k in 3:
+				_pp((w >> 1) - ex - 1 - k, cy + y, Color("#d8c39a"))
+				_pp((w >> 1) + ex + 1 + k, cy + y, Color("#d8c39a"))
+	# 左邊牆角：木箱疊兩層，上面一疊舊書
+	var foot := fy + 2
+	_shade(int(w * 0.13), foot, 24, 1, 0.2)
+	PS.put(img, "old_crate", int(w * 0.075), foot, false, INK)
+	PS.put(img, "old_crate_s", int(w * 0.2), foot, false, INK)
+	PS.put(img, "old_crate_s", int(w * 0.085), foot - 18, false, INK)
+	PS.put(img, "old_books", int(w * 0.205), foot - 14, false, INK)
+	# 右邊：蓋著布的舊沙發、靠牆的地毯捲
+	_shade(int(w * 0.665), foot, 18, 1, 0.2)
+	PS.put(img, "draped_sofa", int(w * 0.665), foot, false, INK)
+	_shade(int(w * 0.915), foot, 15, 1, 0.2)
+	PS.put(img, "carpet_rolls", int(w * 0.915), foot, false, INK)
+	# 右上角的蜘蛛網：貼著斜樑
+	var o0 := Vector2i(w - 1, eave + 3)
+	var silk := Color("#fff8ea")
+	for k in 4:
+		var a := lerpf(PI * 0.55, PI * 1.12, k / 3.0)
+		for i in range(1, 22):
+			var p := o0 + Vector2i(roundi(cos(a) * i), roundi(sin(a) * i))
+			if p.y > eave * (1.0 - absf(p.x - (w >> 1)) / (w * 0.5)) * -1.0 + eave + 2 and p.x < w:
+				_pp(p.x, p.y, _at(p.x, p.y).lerp(silk, 0.6))
+	for ring: int in [7, 13, 19]:
+		for i in 40:
+			var a := lerpf(PI * 0.55, PI * 1.12, i / 39.0)
+			var rr := ring - absf(sin((i / 39.0) * PI * 3.0)) * 2.0
+			var p := o0 + Vector2i(roundi(cos(a) * rr), roundi(sin(a) * rr))
+			if p.y > eave * (1.0 - absf(p.x - (w >> 1)) / (w * 0.5)) * -1.0 + eave + 2 and p.x < w:
+				_pp(p.x, p.y, _at(p.x, p.y).lerp(silk, 0.45))
 
 
 # ================= 樹屋 =================

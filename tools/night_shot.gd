@@ -32,6 +32,10 @@ func _ready() -> void:
 		themes.append(["boat_moved", 22, ["boatlamp", "rodrack"]])
 	if _arg("only", "") == "sky":  # 閣樓天窗：晴、雨、雪、看流星、晚上、夜晚主題、下雨主題
 		themes = [["attic_sun", 12, ["telescope"]], ["attic_rain", 12, []], ["attic_snow", 12, []], ["attic_star", 12, ["telescope"]], ["attic_night", 22, []], ["attic_summer", 12, [], "summer"], ["attic_rainy", 12, [], "rainy"], ["attic_xmas", 12, [], "xmas"]]
+	if _arg("only", "") == "attic":  # 閣樓：坐搖椅、收藏品搬滿九格
+		var got := ["telescope", "trunk", "rocking"]
+		var legends: Array = Items.ITEMS.map(func(i: Dictionary) -> String: return String(i["id"])).filter(func(i: String) -> bool: return Items.can_visit(i, "attic"))
+		themes = [["attic_sit", 12, got], ["attic_guests", 12, got + legends], ["attic_guests22", 22, got + legends]]
 	if _arg("only", "") == "evening":
 		themes = [["room_new", 22, []], ["room_lamp", 22, ["lamp", "table", "chair", "bookshelf"]], ["room_fire", 22, room], ["room_day", 12, room], ["room_moved", 22, ["lamp", "table", "fireplace"]], ["room_drag", 22, ["lamp", "table", "fireplace"]]]
 	for c: Array in themes if not themes.is_empty() else [["full_night", 22, all], ["few_night", 22, ["mailbox", "flowers", "tree"]], ["full_day", 12, all], ["room_buy", 12, room], ["room_all", 12, full]]:
@@ -44,7 +48,7 @@ func _ready() -> void:
 		st.data["gold"] = 90000
 		if c.size() > 3:
 			st.data["shop"]["theme"] = c[3]
-		if _arg("only", "") in ["areas", "sky"]:
+		if _arg("only", "") in ["areas", "sky", "attic"]:
 			for x: String in ["exp_attic", "exp_tree", "exp_boat"]:
 				load("res://scripts/core/products.gd").buy_with_gold(st, x)
 			st.data["gold"] = 90000
@@ -58,6 +62,10 @@ func _ready() -> void:
 			st.data["layout"] = {"boat": {"boatlamp": [-0.25, 0.0]}}
 		if c[0] in ["room_seatmove", "room_dragtable"]:
 			st.data["layout"] = {"in": {"table": [0.4, 0.08], "bookshelf": [0.12, 0.05], "fireplace": [0.2, 0.0]}}
+		if String(c[0]).begins_with("attic_guests"):
+			for id: String in c[2]:
+				if Items.can_visit(id, "attic"):
+					Items.move_to(st, id, "attic")
 		var m: Node = await _open("res://scenes/main_menu.tscn")
 		m._close_dialog()
 		var t0 := Time.get_ticks_msec()
@@ -71,6 +79,9 @@ func _ready() -> void:
 			if c[0] == "attic_star":
 				m._room.react("telescope") if m._room.has_method("react") else m._room._react.set("telescope", m._room._t)
 			await get_tree().create_timer(0.3).timeout
+		if c[0] == "attic_sit":  # 坐搖椅
+			m._room._use.start(m._room, "rocking")
+			await get_tree().create_timer(4.0).timeout
 		if c[0] == "room_off":
 			m._room.lights_off = {"lamp": true}
 			m._room.queue_redraw()
