@@ -70,11 +70,18 @@ func _all() -> void:
 	await _lose(g, 0)
 	await _card(g, "old", false)
 	_ok("  紀錄沒有被蓋掉", int(SaveData.store.data["endless"]["week_best"]) == first)
+	# 差一點就追上
+	g._overlay.queue_free()
+	g._overlay = null
+	g.eboard.score = maxi(1, first * 8 / 10)
+	g._endless_over()
+	await _wait(2.6)
+	await _card(g, "near", false)
 	# 分數很大也放得下
 	g._overlay.queue_free()
 	g._overlay = null
 	g.eboard.score = 1234567
 	g._endless_over()
-	await _wait(1.5)
+	await _wait(2.6)
 	await _card(g, "big", true)
 	Session.endless = {}

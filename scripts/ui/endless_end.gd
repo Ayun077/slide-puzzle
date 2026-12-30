@@ -1,6 +1,6 @@
 extends "res://scripts/ui/end_scene.gd"
 ## 無限模式結束的滿版場景（2026-12-30 開發者要求結束畫面不要都用同一個面板）：
-## 這一局的積木一排排疊起來，分數越高塔越高，人站在塔頂；沒破紀錄時，塔旁的旗子插在本週最佳的高度。
+## 這一局的積木一排排疊起來，分數越高塔越高，人站在塔頂；沒破紀錄時，高處拉一條旗子繩當本週最佳，塔疊到幾成就是追到幾成。
 
 const CX := 58  # 塔的中心（格）
 
@@ -32,9 +32,12 @@ func make(g: Control, info: Dictionary, big: Array, small: Array) -> Control:
 	# 塔最高只到分數下面，留人站的位置
 	var room := maxi(4, (_base_y - y - 26 - 36) / TB)
 	var n := mini(_floors(int(info["score"])), room)
-	if not info["record"]:
-		var bn := mini(_floors(int(info["best"])), room)
-		n = clampi(n, 1, maxi(1, bn - 1))
+	if info["record"]:
+		n = maxi(n, room * 6 / 10)  # 破紀錄的塔一定要高，分數小也一樣
+	else:
+		# 旗子繩固定拉在高處，塔照「這局是本週最佳的幾成」疊
+		var bn := maxi(2, room)
+		n = clampi(roundi(bn * float(info["score"]) / maxf(1.0, float(info["best"]))), 1, bn - 1)
 		_mark(root, bn, String(info["best_text"]))
 	_pile(root, n)
 	var keys := _keys([[big[0], big[1], Ui.ACCENT], small])
@@ -86,18 +89,24 @@ func _pile(root: Control, n: int) -> void:
 	c.set_meta("rows", n)
 
 
-## 本週最佳：一支旗子插在那個高度，字寫在旗子下面
+## 本週最佳：兩根桿子拉一條旗子繩，塔疊到繩子就追上了；字掛在繩子右邊
 func _mark(root: Control, rows: int, text: String) -> void:
-	var x := CX + TB * 2 + 14
-	var y := _base_y - rows * TB
-	var img := Image.create(28, _base_y - y + 4, false, Image.FORMAT_RGBA8)
-	_r(img, 0, 0, 4, _base_y - y + 4, INK)
-	_r(img, 1, 1, 2, _base_y - y + 2, Color("#c98d55"))
-	for k in 6:
-		_r(img, 4, 1 + k, 22 - k * 2, 1, Color("#e5484d"))
-		_r(img, 4, 12 - k, 22 - k * 2, 1, Color("#c23b35"))
-	_layer(root, img, Vector2(x, y) * U).set_meta("flag", rows)
-	# 字掛在旗桿旁的紙籤上，後面是樹也看得清楚
-	var l := _say(root, text, 26, Rect2((x + 4) * U, (y + 16) * U, (W - x - 6) * U, 44), INK, false)
+	var top := _base_y - rows * TB
+	var img := Image.create(W, rows * TB + 8, false, Image.FORMAT_RGBA8)
+	var foot := rows * TB + 4
+	for x: int in [2, W - 6]:
+		_r(img, x, 0, 4, foot, INK)
+		_r(img, x + 1, 1, 2, foot - 2, Color("#c98d55"))
+	var cols := [Color("#e5484d"), Color("#f2c14e"), Color("#4a8fe0"), Color("#4caf6a")]
+	for x in range(6, W - 6):
+		var t := (x - 6.0) / (W - 12.0)
+		var y := 3 + roundi(20.0 * t * (1.0 - t))
+		_r(img, x, y, 1, 1, INK)
+		var k := (x - 9) % 13  # 每 13 格一面小三角旗
+		if x >= 9 and k < 9 and x - k + 9 <= W - 6:
+			_r(img, x, y + 1, 1, 9 - absi(k - 4) * 2, cols[(x - 9) / 13 % 4])
+	_layer(root, img, Vector2(0, top) * U).set_meta("flag", rows)
+	var l := _say(root, text, 26, Rect2(0, (top + 22) * U, 300, 44), INK, false)
 	l.add_theme_stylebox_override("normal", PixelUi.box(PixelUi.CREAM, "plain", 0))
-	l.size.x = minf(l.size.x, l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 28.0)
+	l.size.x = minf(320.0, l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 28.0)
+	l.position.x = (W - 10) * U - l.size.x
