@@ -72,6 +72,10 @@ ok(pay(r, lv({ blockedEdges: [1] })) === 39 && pay(r) === 30, '搭檔脾氣 +30%
 ok(pay(at(run({ partner: { id: 'shuten', vol: 10, boss: true } }), 3)) === 24, '大妖抽兩成');
 r = at(run(), 3); r.overtime = true;
 ok(pay(r) === 0, '逢魔時不給勾玉');
+for (let s = 1; s <= 40; s++) {
+  const o = N.newRun(s); o.overtime = true;
+  ok(N.fuChoices(o, { fail: 9, hard: 9, odd: 9, pair: 9, last: 9, dawn: 9 }).every((id) => !/報酬|勾玉/.test(N.FU_BY_ID[id].desc) || id === 'tameshi'), '逢魔時不發只加勾玉的夜符');
+}
 ok(N.keptPot({ ...run(), pot: 101 }) === 50 && N.keptPot({ ...run({}, ['kiro']), pot: 101 }) === 101, '燒盡帶回一半；歸途全留');
 
 // 結案

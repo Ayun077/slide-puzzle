@@ -31,6 +31,8 @@
     { id: 'zanshoku', name: '殘燭', desc: '只剩 1 盞靈火時，報酬 +150%', stat: 'last', need: 3, how: '只剩 1 盞靈火結案 3 次' },
     { id: 'kanpeki', name: '一筆', desc: '零失誤的夜，報酬 +80%', stat: 'dawn', need: 1, how: '撐到天亮 1 次' }
   ];
+  /** 只跟勾玉有關的夜符：逢魔時不給勾玉，拿了等於白挑，不要發 */
+  const PAY_FU = ['yoku', 'mekakushi', 'kiro', 'kewashi', 'kaidan', 'zanshoku', 'kanpeki'];
   const FU_BY_ID = Object.fromEntries(FU.map((f) => [f.id, f]));
 
   const ODD = [
@@ -165,7 +167,7 @@
 
   /** 三張夜符（還沒帶在身上、已解鎖的） */
   function fuChoices(run, stats) {
-    const pool = FU.filter((f) => fuUnlocked(f, stats) && !has(run, f.id));
+    const pool = FU.filter((f) => fuUnlocked(f, stats) && !has(run, f.id) && !(run.overtime && PAY_FU.includes(f.id)));
     const rng = rngFor(run, `fu:${run.fuPicks}:${run.rolls}`);
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
