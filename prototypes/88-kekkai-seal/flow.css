@@ -316,3 +316,17 @@ html[data-lang="ja"] #homeModeRow .fb-tag { font-size: 12px; letter-spacing: 0; 
 /* 過關獎勵折行時，不要只掉「+150）」下去 */
 #victoryBannerText { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .fail-title, .fail-desc { text-wrap: balance; }
+/* 夜巡後段：台詞條要整條蓋住妖術條，不要露出半截；小燈不發光；夜符不滿三張時置中 */
+.app-shell.is-night .stage-banner-slot .cat-dialogue-bar:not(.hidden):not(.collapsed) { min-height: 100%; }
+.app-shell .yl.sm.lit, .overlay .yl.sm.lit { box-shadow: inset 0 2px 0 var(--vermilion), inset 0 -2px 0 var(--vermilion); }
+.app-shell .yl.sm.sun.lit, .overlay .yl.sm.sun.lit { box-shadow: none; }
+#fuCards { display: flex; justify-content: center; }
+#fuCards > button { flex: 0 1 calc((100% - 16px) / 3); min-width: 0; }
+#victoryBannerText small { color: #5a4630; white-space: nowrap; }
+#nightOverlay .nr-route .yl b { color: #17100d !important; }
+/* 矮螢幕：太陽往下縮小，不蓋住副標題 */
+@media (max-height: 700px) {
+  .dawn-head { top: 5%; }
+  .dawn-sun { width: 130px; height: 130px; top: 32%; }
+}
+#victoryBannerText > span { white-space: nowrap; }
