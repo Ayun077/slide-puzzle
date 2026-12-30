@@ -6361,6 +6361,9 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .bs-name { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 84px; font-family: var(--font-display); color: #f1e6c6; text-align: center; }
 .bs-name b { font-size: 26px; font-weight: 900; line-height: 1.2; }
 .bs-name small { font-size: 15px; font-weight: 700; }
+.back-show.full .bs-stage { flex: 1 1 0; }
+.bs-full { flex: none; width: 100%; max-width: 350px; visibility: hidden; opacity: 0; cursor: default; } .back-show.read .bs-full { visibility: visible; opacity: 1; transition: opacity 0.25s; } /* 先佔好位置，出現時圖不會跳 */
+.bs-full .bv-card { margin-top: 0; } .bs-full .show-actions { margin: 16px 0 0; }
 .bp-pips { display: inline-flex; gap: 5px; vertical-align: middle; }
 .bp-pips i { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
 .bp-pips i.on { background: currentColor; }
@@ -6382,7 +6385,7 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .bv-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 7px; font-family: var(--font-display); }
 .bv-name b { font-size: 20px; font-weight: 900; } .bv-name small { font-size: 13px; font-weight: 700; } .bv-name .bp-pips { margin-left: auto; }
 .bv-note { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.7; letter-spacing: 0.02em; text-wrap: pretty; } .bv-note + .bv-note { margin-top: 5px; }
-.bv-shot { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: #f1e6c6; } html[data-skin="day"] :is(.bv-pic, .bv-card, .bv-shot) { color: #29211f; }
+.bv-shot { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: #f1e6c6; } html[data-skin="day"] .back-view :is(.bv-pic, .bv-card, .bv-shot) { color: #29211f; }
 .back-view .show-actions { flex: none; width: 100%; max-width: 350px; margin: 18px auto 0; }
 #draftModal.peek .draft-card:has(.draft-sect) .draft-txt { padding-bottom: 10px; } /* 派別印有一截伸進卡片，說明文字讓開 */
 @media (max-height: 640px) { #draftModal:not(.peek) .draft-choices.four .draft-card:has(.draft-sect) > canvas { min-height: 40px; } } /* 矮螢幕：圖縮一點，第二行說明才不會被印蓋掉 */
