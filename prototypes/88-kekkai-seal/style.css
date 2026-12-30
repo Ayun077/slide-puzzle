@@ -2803,7 +2803,7 @@ body { --thread: var(--vermilion); }
 }
 
 .home-shimenawa, .stage-shimenawa { position: relative; }
-.shide-piece { position: absolute; overflow: visible; will-change: transform; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
+.shide-piece { position: absolute; overflow: visible; will-change: transform; }
 .shide-sway {
   animation: shideSway 4.2s ease-in-out infinite;
 }
@@ -3329,7 +3329,7 @@ body.light-theme .home-perch {
   opacity: 1;
 }
 .home-cat .sumimaru-rig {
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75));
+  /* 不掛 drop-shadow：尾巴、眼珠一動，整隻的模糊陰影就要重算，是主頁最重的一項 */
   transform-origin: 50% 100%;
   animation: homeCatIdle 3.6s ease-in-out infinite;
 }
@@ -5578,7 +5578,6 @@ html[data-lang="en"] #homeModeRow .fb-name { font-size: 14px; letter-spacing: 0;
   background: rgba(255, 238, 232, 0.55);
   box-shadow: inset 0 0 0 2px rgba(255, 245, 235, 0.8), inset 0 0 0 3.5px rgba(200, 60, 50, 0.55);
   transform: rotate(-4deg);
-  animation: homeGoBreath 2.6s ease-in-out infinite;
 }
 .home-next-go b { font: 800 19px var(--font-serif); letter-spacing: 0.12em; padding-left: 0.12em; line-height: 1.1; }
 .home-next-go small { font: 800 11px var(--font-serif); letter-spacing: 0.3em; padding-left: 0.3em; }
@@ -5587,11 +5586,6 @@ html[data-lang="en"] .home-next-go b,
 html[data-lang="ja"] .home-next-go b { font-size: 14px; letter-spacing: 0.02em; padding-left: 0; }
 html[data-lang="ja"] .home-next-go small { letter-spacing: 0.1em; padding-left: 0; }
 .home-next-btn:hover .home-next-go { background: rgba(255, 225, 215, 0.75); }
-@keyframes homeGoBreath {
-  0%, 100% { box-shadow: inset 0 0 0 2px rgba(255, 245, 235, 0.8), inset 0 0 0 3.5px rgba(200, 60, 50, 0.55), 0 0 0 rgba(230, 57, 70, 0); }
-  50% { box-shadow: inset 0 0 0 2px rgba(255, 245, 235, 0.8), inset 0 0 0 3.5px rgba(200, 60, 50, 0.55), 0 0 14px rgba(230, 57, 70, 0.45); }
-}
-@media (prefers-reduced-motion: reduce) { .home-next-go { animation: none; } }
 @media (max-height: 700px) {
   .home-next.home-next-btn { min-height: 72px; }
   .home-next-btn .home-next-thumb { flex-basis: 44px; height: 44px; }
@@ -5619,10 +5613,8 @@ html[data-lang="ja"] .home-next-go small { letter-spacing: 0.1em; padding-left: 
   background: linear-gradient(180deg, #f6eedb, #e3d3b0);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.55);
   transform-origin: 50% -16px;
-  animation: hangTagSway 4s ease-in-out infinite;
   cursor: pointer;
 }
-.home-top .top-actions .home-gear-btn.hang-tag { animation-delay: -1.6s; }
 .hang-tag::before {
   content: '';
   position: absolute;
@@ -5658,7 +5650,6 @@ html[data-lang="ja"] .hang-tag-txt { font-size: 11px; letter-spacing: 0; }
   0%, 100% { transform: rotate(-2deg); }
   50% { transform: rotate(2deg); }
 }
-@media (prefers-reduced-motion: reduce) { .home-top .top-actions .hang-tag { animation: none; } }
 
 .home-settings-row span { font-family: var(--font-serif); color: #f0c97a; }
 
@@ -9041,6 +9032,9 @@ html[data-lang="en"] .nt-grid { height: min(42vh, 340px); }
 .sumi-pose-layer[data-pose="stretch"] {
   background-position: 0% 100%;
 }
+/* 沒在睡就不要跑呼吸和 Zz；換成別的姿勢時，看不見的坐姿尾巴也停 */
+.home-cat .sumi-pose-idle:not(.active) .sumi-tails-wrap { animation: none; }
+.sumi-pose-sleep:not(.active) img, .sumi-pose-layer[data-pose="sleep"]:not(.active) .sumi-sprite-img, .sumi-pose-sleep:not(.active) .sumi-zzz i { animation: none !important; }
 .sumi-pose-layer[data-pose="sleep"] .sumi-sprite-img {
   background-position: 33.3333% 100%;
   transform-origin: 50% 96%;
@@ -9700,16 +9694,12 @@ html[data-lang="en"] .home-trophies .trophy-cap { writing-mode: horizontal-tb; w
   box-shadow: none;
   transform-origin: 50% 0;
   filter: drop-shadow(1px 3px 2px rgba(60, 40, 15, 0.45));
-  animation: trophySway 5s ease-in-out infinite;
+  rotate: -2deg; /* 平常不晃，點了才晃：五個一起晃，手機每幀都要重疊五層 */
 }
-.home-trophy-btn:nth-child(odd) { animation-delay: -2.1s; animation-duration: 5.8s; }
+.home-trophy-btn:nth-child(odd) { rotate: 2deg; }
 .home-trophy-btn svg { width: 100%; height: 100%; overflow: visible; }
 .home-trophy-btn:active { transform: none; }
 .home-trophy-btn.is-swing { animation: trophySwing 0.9s ease-out; }
-@keyframes trophySway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
-}
 @keyframes trophySwing {
   0% { transform: rotate(0); }
   25% { transform: rotate(16deg); }
