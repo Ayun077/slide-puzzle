@@ -52,7 +52,7 @@
   <script src="./title.js?v=21"></script>
   <!-- 樣式特意接在店門口後面：放回 <head> 會擋住第一個畫面 -->
   <link rel="stylesheet" href="./fonts.css?v=7" onload="window.showaFontsCss && showaFontsCss()" />
-  <link rel="stylesheet" href="./style.css?v=282" />
+  <link rel="stylesheet" href="./style.css?v=283" />
   <link rel="stylesheet" href="./feedback.css?v=5" />
   <div class="parlor-stage">
     <canvas id="stageScene" class="stage-scene" aria-hidden="true"></canvas>
@@ -117,13 +117,6 @@
               <span id="stageShortTitle">壹 · 博多屋台陣</span>
               <span id="waveVal">第 1/3 波</span>
             </div>
-            <div class="odo-drums-row">
-              <span class="odo-tag">收</span>
-              <div id="cashDrums" class="drum-group"></div>
-              <span class="odo-slash">/</span>
-              <span class="odo-tag bill">標</span>
-              <div id="billDrums" class="drum-group bill"></div>
-            </div>
           </div>
           <div class="mech-right-btns">
             <button id="vsShoutBtn" class="brass-key shout-btn hidden" type="button"></button>
@@ -132,6 +125,13 @@
             <button id="restartStageBtn" class="brass-key">重開</button>
           </div>
         </header>
+
+        <!-- 這一波的帳單：左邊現在的錢、中間還差多少、右邊要付的 -->
+        <div id="billBar" class="bill-bar">
+          <div class="bb-side"><span class="odo-tag">現在的錢</span><div id="cashDrums" class="drum-group"></div></div>
+          <div class="bb-mid"><i id="billFill"></i><span id="billNote"></span></div>
+          <div class="bb-side"><span class="odo-tag bill">帳單</span><div id="billDrums" class="drum-group bill"></div></div>
+        </div>
 
         <div id="vsBar" class="vs-bar hidden">
           <div class="vs-side vs-red" data-side="0">
@@ -456,6 +456,7 @@
           </div>
           <div class="event-tags">
             <button id="eventAcceptBtn" class="wood-tag" type="button"></button>
+            <button id="eventBetBtn" class="wood-tag" type="button"></button>
             <button id="eventDeclineBtn" class="wood-tag dark" type="button"></button>
           </div>
         </div>
@@ -510,6 +511,7 @@
   <div id="coachMask" class="tour-overlay hands-on hidden" aria-live="polite">
     <div id="coachMaskSpot" class="tour-spotlight"></div>
     <div id="coachMaskCard" class="tour-card">
+      <canvas id="coachMaskFace" class="tour-face hidden" width="240" height="300" aria-hidden="true"></canvas>
       <div class="tour-top">
         <span id="coachMaskTag" class="tour-tag"></span>
         <button id="coachMaskSkip" class="coach-mini-btn" type="button">略過</button>
@@ -545,7 +547,7 @@
   <script src="./net-config.js?v=3"></script>
   <script fetchpriority="low" src="./portraits.js?v=10"></script>
   <script fetchpriority="low" src="./story-art.js?v=11"></script>
-  <script fetchpriority="low" src="./game.js?v=446"></script>
+  <script fetchpriority="low" src="./game.js?v=447"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=9"></script>
 </body>

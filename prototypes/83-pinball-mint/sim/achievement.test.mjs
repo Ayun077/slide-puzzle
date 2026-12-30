@@ -31,7 +31,7 @@ const b = load(16, { claimedAch: ['ach_first', 'ach_alljapan'] });
 const st = by(b, 'stage');
 check(b.achState(st).ready === 2 && b.achState(st).goal === 5, '舊玩家過 16 關：第 1、15 關那兩級算領過，5、10 關可領');
 const bg = b.save.gems;
-check(b.achClaim(st) === 60 && b.achClaim(st) === 120 && b.achClaim(st) === 0 && b.save.gems === bg + 180, '依序領 60、120，再點不給');
+check(b.achClaim(st) === st.tiers[1][1] && b.achClaim(st) === st.tiers[2][1] && b.achClaim(st) === 0 && b.save.gems === bg + st.tiers[1][1] + st.tiers[2][1], `依序領 ${st.tiers[1][1]}、${st.tiers[2][1]}，再點不給`);
 check(b.achState(st).goal === 20, '下一個目標是 20 關');
 
 // 打珠、過波有累計

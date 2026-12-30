@@ -4892,6 +4892,10 @@ html[data-lang="en"] .mech-drawer .plunger-btn .plunger-lbl { font-size: 12px; }
 #eventModal:not(.result) .event-deal b { grid-column: 2; margin: 0; text-align: left; line-height: 1.25; }
 #eventModal:not(.result) .event-tags { grid-template-columns: 1fr; gap: 14px; }
 #eventModal:not(.result) #eventAcceptBtn { min-height: 68px; }
+#eventModal:not(.bets) #eventBetBtn { display: none; }
+#eventModal.bets:not(.result) .event-tags { grid-template-columns: 1fr 1fr; }
+#eventModal.bets #eventBetBtn { min-height: 68px; }
+#eventModal.bets #eventDeclineBtn { grid-column: 1 / 3; }
 #eventModal:not(.result) #eventDeclineBtn { justify-self: center; width: 62%; min-height: 48px; font-size: 17px; }
 @media (max-height: 700px) { #eventModal:not(.result) .event-face { width: 88px; height: 110px; } }
 .peg-show-cover { position: fixed; inset: 0; z-index: 9999; }
@@ -5209,7 +5213,7 @@ html.no-strip-back .parlor-bg:has(#hubView:not(.hidden)) .top-nav-strip { displa
 
 /* ---- 2026-12-18 健檢：第一局只留發射鈕、連發開關 ---- */
 .game-view.coach-launch .drawer-left { visibility: hidden; }
-.game-view.first-stage #wrenchBtn, .game-view.first-stage .auto-fire-btn { display: none !important; }
+.game-view.first-stage #wrenchBtn { display: none !important; }
 /* 上次的力道：量表上一道金線，輕點就照這個打 */
 .plunger-meter { position: relative; }
 .plunger-btn.has-last .plunger-meter::before { content: ''; position: absolute; left: -3px; right: -3px; bottom: calc(var(--last) - 1px); height: 3px; z-index: 2; background: #fde047; box-shadow: 0 0 0 1px #29211f; pointer-events: none; }
@@ -6071,8 +6075,8 @@ html[data-skin]:not(#_):not(#_) .region-arrival-stamp.rg.bill strong { color: va
 /* ===== 首領關：墨底深紅（盤面不動，只換盤面外的底、上下面板、帳單和選關那張票）===== */
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight { background: repeating-conic-gradient(from 4deg at 50% 46%, #7a221c 0 9deg, #651a16 9deg 18deg); }
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight .odo-panel { background: #29211f; border-color: #eae3d0; }
-html[data-skin]:not(#_):not(#_) .game-view.boss-fight :is(.odo-row-top, .odo-tag) { color: #eae3d0; }
-html[data-skin]:not(#_):not(#_) .game-view.boss-fight .odo-tag.bill { color: #ff7d6a; }
+html[data-skin]:not(#_):not(#_) .game-view.boss-fight .odo-row-top { color: #eae3d0; }
+
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight .drum-group { background: #17110d; }
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight .drum-digit { background: #17110d; }
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight .mech-drawer { background: #29211f; border-color: #eae3d0; }
@@ -6518,3 +6522,26 @@ html[data-skin]:not(#_):not(#_) .game-view .marble-rack { flex-wrap: wrap; justi
 @media (max-width: 370px) { html[data-skin]:not(#_):not(#_) .game-view .marble-rack { gap: 1px; padding: 2px 7px; } html[data-skin]:not(#_):not(#_) .game-view .marble-rack .rack-coin { width: 13px; height: 13px; } }
 html[data-lang="en"] .auto-fire-btn.speed-tab { right: 80px; }
 @media (max-width: 370px) { html[data-skin]:not(#_):not(#_) .game-view .marble-rack:has(.rack-coin:nth-child(11)) .rack-coin + .rack-coin { margin-left: -5px; } } /* 珠子多就疊近，不蓋到小物 */
+
+/* 帳單列（2026-12-30 玩家回饋：「帳單和目前的錢不夠醒目」）：獨立一條，跟盤面同寬 */
+.bill-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 10px; margin: 4px 12px 2px; padding: 5px 12px 7px; background: #eae3d0; border-radius: 8px; color: #29211f; }
+.vs-mode .bill-bar { display: none; }
+.bb-side { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; } .bb-side:last-child { align-items: flex-end; }
+html[data-skin] .game-view .bill-bar .odo-tag { font-size: 13px; line-height: 1.25; color: #29211f; } html[data-skin] .game-view .bill-bar .odo-tag.bill { color: #a5332a; }
+html[data-skin] .game-view .bill-bar .drum-group { border-radius: 5px; }
+.game-view .bill-bar .drum-digit { width: 18px; height: 30px; font-size: 24px; }
+.game-view .bill-bar .drum-group:has(.drum-digit:nth-child(6)) .drum-digit { width: 15px; font-size: 20px; }
+.game-view .bill-bar .drum-group:has(.drum-digit:nth-child(7)) .drum-digit { width: 12.5px; font-size: 17px; }
+.bb-mid { position: relative; height: 30px; overflow: hidden; background: #cfc19c; border-radius: 5px; }
+.bb-mid i { position: absolute; inset: 0; background: #f6c453; transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.25s; }
+.bb-mid span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 16px/1 var(--font-display); white-space: nowrap; }
+.bill-bar.long .bb-mid span { font-size: 13px; }
+.bill-bar.paid .bb-mid i { background: #1c5e48; } .bill-bar.paid .bb-mid span { color: #fff8ea; }
+@media (max-height: 700px) { .bill-bar { margin-top: 2px; padding: 3px 10px 4px; } .game-view .bill-bar .drum-digit, .bb-mid { height: 25px; } .game-view .bill-bar .drum-digit { font-size: 21px; } }
+/* 排行：這張榜在比什麼 */
+.rank-what { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 2px; font-size: 14px; font-weight: 700; color: #eae3d0; }
+.rank-what button { flex: none; min-height: 36px; padding: 0 12px; font: 900 14px/1 var(--font-display); color: #29211f; background: #f6c453; border: 0; border-radius: 8px; cursor: pointer; }
+/* 電路板第一次：釘師傅先說 */
+.bs-talk { display: none; } .back-show.talking > :not(.bs-talk) { visibility: hidden; }
+.back-show.talking .bs-talk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 14px; width: min(350px, calc(100vw - 28px)); padding: 16px; background: #eae3d0; color: #29211f; border-radius: 12px; cursor: default; }
+.bs-talk canvas { flex: none; width: 96px; height: 120px; } .bs-talk b { font: 900 15px/1.3 var(--font-display); color: #a5332a; } .bs-talk p { margin: 4px 0 0; font: 700 16px/1.5 var(--font-display); text-align: left; } .bs-talk .show-btn { margin-top: 12px; }
