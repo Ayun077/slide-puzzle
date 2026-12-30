@@ -19,7 +19,7 @@ const FRONT := {
 	"fest_moon_chair": ["moon_chair", [0, 5, 3, 5], [12, 0, 5, 11]],
 }
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
-const LAST := {"sit": 9.0, "lie": 12.0, "roast": 11.0, "dance": 8.0}  # 用多久（秒）
+const LAST := {"sit": 9.0, "lie": 12.0, "roast": 11.0, "dance": 8.0, "look": 2.6}  # 用多久（秒）
 const WALK := 62.0     # 走過去的速度（每秒幾格 ÷ 2，見 step）
 const IDLE_MIN := 16.0
 const IDLE_MAX := 30.0
@@ -65,6 +65,23 @@ func start(v: Control, what: String) -> bool:
 	return true
 
 
+## 新買的家具：能用的就去用，其他的走到旁邊看、開心一下
+func visit(v: Control, what: String) -> void:
+	if start(v, what) or v.people.is_empty() or v.item_rect(what).size.x <= 0.0:
+		return
+	if phase == "":
+		at = v.person_pos()
+		home = at
+	elif phase == "on":
+		at = _stand(v)
+	id = what
+	phase = "go"
+
+
+static func _how(what: String) -> Array:
+	return USE.get(what, ["look", 0.0, 1.0, 1.0])
+
+
 func _leave(v: Control) -> void:
 	if phase == "on":
 		at = _stand(v)
@@ -75,8 +92,11 @@ func _leave(v: Control) -> void:
 func _stand(v: Control) -> Vector2:
 	var r: Rect2 = v.item_rect(id)
 	var px := float(v.px_unit())
-	var u: Array = USE[id]
+	var u: Array = _how(id)
 	var x := r.position.x + r.size.x * float(u[1])
+	if u[0] == "look":  # 站在離自己近的那一邊；掛牆上的也只走到下面
+		x = r.position.x - 11.0 * px if home.x < r.get_center().x else r.end.x + 11.0 * px
+		return Vector2(clampf(x, 11.0 * px, v.size.x - 11.0 * px), home.y)
 	if u[0] in ["roast", "dance"]:
 		x = r.position.x - (13.0 if u[0] == "roast" else 12.0) * px
 	return Vector2(clampf(x, 11.0 * px, v.size.x - 11.0 * px), home.y if v.area in ["tree", "boat"] else r.end.y + px)
@@ -85,8 +105,8 @@ func _stand(v: Control) -> Vector2:
 ## 姿勢的位置：坐、烤、跳舞是腳底，躺是頭的中心
 func _spot(v: Control) -> Vector2:
 	var r: Rect2 = v.item_rect(id)
-	var u: Array = USE[id]
-	if u[0] in ["roast", "dance"]:
+	var u: Array = _how(id)
+	if u[0] in ["roast", "dance", "look"]:
 		return _stand(v)
 	return r.position + r.size * Vector2(u[1], u[2])
 
@@ -111,7 +131,7 @@ func step(v: Control, dt: float) -> void:
 	if v.item_rect(id).size.x <= 0.0 and phase != "back":
 		phase = "back"
 	if phase == "on":
-		if v.now() - t0 > float(LAST[USE[id][0]]):
+		if v.now() - t0 > float(LAST[_how(id)[0]]):
 			_leave(v)
 		return
 	var goal := _stand(v) if phase == "go" else home
@@ -138,7 +158,7 @@ func draw(v: Control, person: GDScript, sz: float, look: Dictionary) -> void:
 	if phase != "on":
 		person.person(v, at, sz, t, face, true, false, look, walked / (sz * 2.4) * PI)
 		return
-	var u: Array = USE[id]
+	var u: Array = _how(id)
 	var age := t - t0
 	var p := _spot(v)
 	if age < HOP:  # 跳上去
@@ -161,6 +181,8 @@ func draw(v: Control, person: GDScript, sz: float, look: Dictionary) -> void:
 		"roast":
 			person.person(v, p, sz, t, 1.0, false, false, look, -1.0, "sit")
 			_stick(v, p, age / float(LAST["roast"]), t, px)
+		"look":
+			person.person(v, p, sz, t, signf(v.item_rect(id).get_center().x - p.x), false, true, look)
 		"dance":
 			person.person(v, p, sz, t, 1.0, false, true, look)
 			_notes(v, v.item_rect(id), t, px)

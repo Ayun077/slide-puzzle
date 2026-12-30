@@ -975,9 +975,20 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 
 
 func _buy(it: Dictionary) -> void:
+	var from := Vector2(size.x * 0.5, size.y - 300.0)
+	for w: Button in find_children("*", "Button", true, false):  # 木架上那件在哪裡
+		if String(w.get_meta("ware", "")) == String(it["id"]) and not w.is_queued_for_deletion():
+			from = w.get_global_rect().get_center() - Vector2(0, 30)
 	if SaveData.buy(String(it["id"]), int(it["price"])):
 		Sfx.play("win")
 		show_cabin(_cabin_area)
+		if CampRooms.on():  # 從木架跳進場景（2026-12-30），落地之後才說別的
+			load("res://scripts/ui/item_land.gd").fly(_room, String(it["id"]), from)
+			await get_tree().create_timer(1.6).timeout
+			if String(it["id"]) == "pond":
+				queue_tip("pond", func() -> void: Ui.toast(self, tr("小池塘擺好了！點池塘就能釣魚（每天 5 次）"), 3.5))
+			check_stickers()
+			return
 		if String(it["id"]) == "pond":
 			# 2026-11-23 開發者問買了池塘要怎麼釣魚：直接提示
 			Ui.toast(self, tr("小池塘擺好了！點池塘就能釣魚（每天 5 次）" if CampRooms.on() else "小池塘擺好了！在「營地」按下方的「釣魚」就能釣魚（每天 5 次）"), 3.5)

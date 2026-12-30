@@ -1,4 +1,5 @@
 extends Control
+const ItemLand = preload("res://scripts/ui/item_land.gd")
 const MoveHint = preload("res://scripts/ui/move_hint.gd")
 const GLOWS := ["campfire", "tent", "camp_lantern", "lanterns", "lamp", "fireplace", "fest_rabbit_lantern"]
 const SoloIcons = preload("res://scripts/ui/solo_icons.gd")  # 預先畫好的家具小圖
@@ -81,6 +82,8 @@ signal layout_edited             # 放開手指（存檔用）
 signal item_picked(id: String, moved: bool)  # 在畫面上直接按住一件家具、放開之後（2026-12-30）
 var drag_hint := false           # 還沒搬過家具：畫一隻手示範拖動
 var _picked_now := false
+var _landed := ""                # 剛買、剛落地的家具（彈一下、揚灰塵）
+var _land_t := 0.0
 var _dragged := false
 signal camp_tapped(what: String)  # 屋外營地點到東西（2026-12-01）："harvest:<關卡>"、"pond"、"campfire"、"mailbox"
 var _drag_from := Vector2(-1, -1)
@@ -309,6 +312,17 @@ func _react_sound(e: Array) -> void:
 		_play_sfx(e[2], e[3])
 
 
+## 新買的家具落地：彈一下、揚灰塵，主角走過去看（椅子、床這類直接用用看）
+func land(id: String) -> void:
+	if not id in owned:
+		owned = owned + [id]
+	_landed = id
+	_land_t = _t
+	_play_sfx("push", 0.7)
+	_use.visit(self, id)
+	queue_redraw()
+
+
 func _reacting(id: String) -> bool:
 	return _react.has(id)
 
@@ -316,6 +330,10 @@ func _reacting(id: String) -> bool:
 ## 小鳥探頭、流星；今天還有驚喜的家具頭上一顆一閃一閃的星星
 func _draw_item_fx() -> void:
 	var px := float(_px_unit())
+	if _landed != "":
+		ItemLand.dust(self, item_rect(_landed), px, _t - _land_t)
+		if _t - _land_t > 0.6:
+			_landed = ""
 	if _reacting("clock"):
 		var c := item_rect("clock")
 		PixelSprites.draw_at(self, "bird", Vector2(c.get_center().x, c.position.y + 2 * px), px, false, {}, PX_INK)
@@ -1607,6 +1625,8 @@ func _floating() -> Array:
 			out.append(String(id))
 	if edit_mode and edit_item != "" and edit_item in owned and not edit_item in out:
 		out.append(edit_item)
+	if _landed != "" and here(_landed) and not _landed in out:
+		out.append(_landed)
 	if own and not edit_mode:
 		for id: String in _react:
 			if React.REACT[id][0] != "" and here(id) and not id in out:
@@ -1695,6 +1715,9 @@ func _draw_floating(ar: String, fl: Array, px: int, gw: int, gh: int, anch: Dict
 		var o: Vector2i = e[1]
 		var box: Rect2i = L["box"]
 		var r := Rect2(Vector2(box.position + o) * px, Vector2(box.size) * px)
+		if e[2] == _landed:
+			var up := clampf((_t - _land_t) / 0.4, 0.0, 1.0)
+			r.position.y -= roundf(absf(sin(up * TAU)) * 4.0 * (1.0 - up)) * px
 		if own and not edit_mode:
 			if e[2] == "lanterns" and lights_off.has("lanterns"):  # 串燈橫跨整個營地，小圖只有一段
 				draw_texture_rect(L["tex"], r, false, Color(0.62, 0.58, 0.68))
@@ -1734,10 +1757,9 @@ func _draw_edit_hint() -> void:
 	var on: bool = edit_item != "" and edit_item in owned
 	if on:
 		var r := item_rect(edit_item)
-		var pic := _layer(area, edit_item, int(ceil(size.x / px)), int(ceil(size.y / px)))
+		var pic := picture(edit_item)
 		if not edit_item in GLOWS and not pic.is_empty():  # 照實際畫出來的大小（地毯比點擊範圍大很多）
-			var pb: Rect2i = pic["box"]
-			r = Rect2(Vector2(pb.position) * px + (_off(edit_item) * size / px).round() * px, Vector2(pb.size) * px)
+			r = pic["rect"]
 		if r.size.x > 0.0:
 			MoveHint.corners(self, r, px, _t)
 	if not drag_hint or _drag_from.x >= 0.0:
@@ -1754,6 +1776,16 @@ func _draw_edit_hint() -> void:
 		var at := Vector2(box.position) * px + (_off(id) * size / px).round() * px + Vector2(gone, 0)
 		draw_texture_rect(L["tex"], Rect2(at, Vector2(box.size) * px), false, Color(1, 1, 1, 0.6))
 	MoveHint.hand(self, r2.get_center() + Vector2(gone, 0), px, _t)
+
+
+## 一件家具在場景裡實際畫出來的樣子：{tex, rect}；畫不出來回傳 {}
+func picture(id: String) -> Dictionary:
+	var px := _px_unit()
+	var L := _layer(area, id, int(ceil(size.x / px)), int(ceil(size.y / px)))
+	if L.is_empty():
+		return {}
+	var b: Rect2i = L["box"]
+	return {"tex": L["tex"], "rect": Rect2(Vector2(b.position) * px + (_off(id) * size / px).round() * px, Vector2(b.size) * px)}
 
 
 ## 示範用哪一件：離畫面中間最近、不會發光的（發光的小圖連光暈一起）

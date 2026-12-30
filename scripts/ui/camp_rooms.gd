@@ -689,13 +689,12 @@ func _ask_buy(it: Dictionary) -> void:
 	var price := int(it["price"])
 	var src := CabinItems.source(it)
 	var short: int = price - SaveData.store.gold() if src == "" else 0
-	var before: Array = _room.owned
-	_room.owned = before + [id]
+	_room.owned = _room.owned + [id]
 	_room.queue_redraw()
 	var close := func() -> void:
 		dlg[0].queue_free()
 		if is_instance_valid(_room):
-			_room.owned = before
+			_room.owned = _room.owned.filter(func(o: Variant) -> bool: return String(o) != id)  # 前一件可能還在飛，不能整份蓋回去
 			_room.queue_redraw()
 	var note := ""
 	if src != "":
@@ -709,7 +708,7 @@ func _ask_buy(it: Dictionary) -> void:
 	if src == "" and short <= 0:
 		btns.append(["%s　%s" % [TranslationServer.translate("購買"), Scoring.comma(price)], func() -> void:
 			dlg[0].queue_free()
-			_room.owned = before
+			_room.owned = _room.owned.filter(func(o: Variant) -> bool: return String(o) != id)  # 前一件可能還在飛，不能整份蓋回去
 			m._buy(it), Ui.ACCENT])
 	btns.append([TranslationServer.translate("取消" if not btns.is_empty() else "關閉"), close])
 	var Board = load("res://scripts/ui/sign_board.gd")
