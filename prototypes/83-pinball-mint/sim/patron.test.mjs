@@ -81,6 +81,12 @@ for (const id of PATRON_IDS) {
       const again = begin(id).run; again.balls.length = 0; again.dropsLeft = 0;
       ok(shown.prize < bill, '賭注比帳單小');
     } else { run.cash = bill + 5; api.checkWaveAdvance(); ok(!run.gameOver && run.wave === 3, '沒做到不影響過波'); }
+    if (loan) { // 拆走收工錢：付完帳單才扣，最多扣到剛好付得起
+      ok(Math.round(run.cash) === bill, `只多 5 塊就只收 5 塊（剩 ${Math.round(run.cash)}／帳單 ${bill}）`);
+      const pay = (cash, old) => { const r = begin(id).run, d = r.patron; if (old) delete d.labor; d.done = 'lose'; r.cash = cash; return [api.patronWaveEnd(), d.labor, r.cash]; };
+      const [got, labor, left] = pay(bill * 3); ok(labor > 0 && got === labor && left === bill * 3 - labor, `錢夠就收足工錢 ${labor}`);
+      const [none, , same] = pay(bill * 3, true); ok(none === 0 && same === bill * 3, '舊的續局沒寫工錢：不收');
+    }
     if (loan) ok(loan.type === 'empty' && loan.level === 1 && run.inventory[loanPart] === 1, '沒付清：拆走，玩家自己疊的那一個還他');
     ok(save.patrons[id].last === 'lose' && save.patrons[id].n === 2, '記下這次沒成');
   }
