@@ -9,6 +9,7 @@ const Road = preload("res://scripts/ui/pixel_road.gd")
 const Roof = preload("res://scripts/ui/roof.gd")
 const PixelGrowth = preload("res://scripts/ui/pixel_growth.gd")
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+const OWN_NIGHT := Color(0.78, 0.75, 0.88)  # 家具晚上的暗度，跟 home_ground 的 _dim 一樣
 const INK := Color("#3a2414")
 const LOG_L := Color("#d9a066")
 const LOG := Color("#b87c48")
@@ -23,6 +24,8 @@ var h := 0
 var hz := 0
 var o := {}
 var anchors := {}
+var _own := PackedByteArray()   # 晚上用：這一格是不是玩家的家具
+var _was := PackedByteArray()
 var lights := []  # 晚上會亮的光：[位置, 半徑, 顏色, 強度]（2026-12-02 營燈光暈）
 
 
@@ -64,8 +67,11 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	var mask := bool(o.get("mask", false))  # 只畫家具、背景透明（小圖去背用，2026-12-22）
 	if mask:
 		img.fill(Color(0, 0, 0, 0))
+	_own = PackedByteArray()
+	_mark(0)
 	if _has("fence"):
 		_fence(int(w * 0.34), int(w * 0.34) + 38 if mask else w, hz + int(h * 0.06))
+	_mark(1)
 	match theme:
 		"sakura":
 			PS.put(img, "tree", int(w * 0.42), hz + int(h * 0.06), false, INK, {"G": Color("#f7c6d9"), "g": Color("#e89ab8"), "H": Color("#fde4ee"), "R": Color("#e89ab8")})
@@ -73,26 +79,50 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 			PS.put(img, "tree", int(w * 0.42), hz + int(h * 0.06), false, INK)
 		"mushroom":
 			_glow_mushroom(int(w * 0.42), hz + int(h * 0.06), maxi(8, int(h * 0.2)), Color("#7fd6e8"))
+	_mark(0)
 	if _has("tree"):
 		_tree(int(w * 0.92), hz + int(h * 0.12))
+	_mark(1)
 	if not mask:
 		_house(maxi(3, int(w * 0.03) + 2), int(h * 0.62))
+	_mark(0)
 	if _has("lanterns"):
 		_lanterns(Vector2i(int(w * 0.32), int(h * 0.3)), Vector2i(int(w * 0.32) + 44 if mask else (int(w * 0.84) if _has("tree") else w - 1), int(h * 0.3)), 4 if mask else maxi(3, int(h * 0.07)))
 	if _has("flowers"):
 		_flowers(int(w * 0.02), hz + int(h * 0.1), int(w * 0.14), maxi(3, int(h * 0.08)))
+	_mark(1)
 	if _has("pond"):
 		_pond(int(w * 0.83), int(h * 0.87), int(w * 0.13), maxi(3, int(h * 0.08)))
+	_mark(0)  # 水面映著夜空，維持夜色
 	_gear()
+	_mark(1)
 	if theme == "desert":
 		var cs := PS.size_of("cactus")
 		PS.blit(img, "cactus", int(w * 0.47) - (cs.x >> 1), int(h * 0.93) - cs.y, false, Color("#2f5a2a"))
 		var ps := PS.size_of("palm")
 		PS.blit(img, "palm", int(w * 0.9) - (ps.x >> 1), int(h * 0.95) - ps.y, false, Color("#2f4a24"))
 	_theme_outside(theme)
+	_mark(0)
 	_night_lights()
 	anchors["hz"] = hz
 	return anchors
+
+
+## 上次記到現在，畫布上變了的格子記成家具（1）或不是（0）。只有真的晚上才需要
+func _mark(own: int) -> void:
+	if not (bool(o.get("night", false)) and bool(o.get("dark", false))) or o.get("no_fx", false):
+		return
+	var now := img.get_data()
+	if _own.is_empty():
+		_own.resize(w * h)
+	elif now != _was:
+		var n := now.size() / (w * h)
+		for i in w * h:
+			for k in 3:
+				if now[i * n + k] != _was[i * n + k]:
+					_own[i] = own
+					break
+	_was = now
 
 
 ## 帳篷腳踩的那條線
@@ -179,7 +209,9 @@ func _night_lights() -> void:
 					continue  # 星星、月亮不調暗（遠山最高到 hz × 0.65，整座都要調）
 				if c.r > 0.9 and c.g > 0.7 and c.b < 0.65:
 					continue  # 窗戶、燈、火這種暖色亮光本身不調暗
-				img.set_pixel(x, y, Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a))
+				# 家具只暗一點，看得出是木架上那一件（2026-12-31：紅信箱晚上變暗紫色）；跟主頁的木牌道具同一個暗度
+				var k := OWN_NIGHT if _own.size() > 0 and _own[y * w + x] == 1 else tint
+				img.set_pixel(x, y, Color(c.r * k.r, c.g * k.g, c.b * k.b, c.a))
 	_light_up(bool(o.get("dark", false)))
 
 
@@ -220,6 +252,8 @@ func _light_up(dark: bool) -> void:
 			if c.r > 0.9 and c.g > 0.7:
 				continue  # 窗戶、火焰本身已經是亮的
 			var k := Vector3(1.95, 1.75, 1.2) if dark else Vector3(1.22, 1.16, 1.1)
+			if dark and _own.size() > 0 and _own[i] == 1:
+				k = Vector3(1.3, 1.3, 1.1)  # 本來就沒暗多少，照到燈恢復白天的顏色就好
 			_pp(x, y, Color(minf(1.0, c.r * lerpf(1.0, k.x * t.r, lv)), minf(1.0, c.g * lerpf(1.0, k.y * t.g, lv)), minf(1.0, c.b * lerpf(1.0, k.z * t.b, lv)), c.a))
 
 
