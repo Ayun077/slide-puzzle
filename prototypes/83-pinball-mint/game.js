@@ -14646,7 +14646,7 @@
   }
   // 單機的飄字：同時最多 POP_MAX 個。只管畫面，錢在別處算
   const POP_MAX = 6;
-  function popRoom() { // 滿了先拿掉最舊的小加分，再拿一般提示，倍率最後
+  function popTrim() { // 滿了先拿掉最舊的小加分，再拿一般提示，倍率最後
     const free = q => !q.hold && q.life <= 40;
     while (run.popups.filter(q => !q.hold).length >= POP_MAX) {
       let i = run.popups.findIndex(q => free(q) && q.key);
@@ -14667,7 +14667,7 @@
       const old = run.popups.find(q => q.key === pp.key && !q.landed);
       if (old) { old.sum += pp.sum; old.text = gain[1] + old.sum; old.life = 40; old.y = old.y0; return; }
     } else run.popups = run.popups.filter(q => q.hold || q.text !== t);
-    popRoom();
+    popTrim();
     // 跟別的字太近就往上挪一行；落袋口附近的會自己疊在大數字上面，不挪
     for (let k = 0; k < 6 && pp.y > 110 && pp.y < H - 240 && run.popups.some(q => !q.hold && Math.abs(q.x - x) < 96 && Math.abs(q.y - pp.y) < 19); k++) pp.y -= 20;
     pp.y0 = pp.y;
