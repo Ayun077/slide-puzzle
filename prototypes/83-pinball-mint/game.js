@@ -17912,7 +17912,7 @@
   }
   function vsFig(cv, id) { if (cv.dataset.id !== id && window.drawStoryCut) { cv.dataset.id = id; window.drawStoryCut(cv, id); } }
   const vsDots = o => (run.vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < run.vs.wins[o] ? ' class="on"' : ''}></i>`).join('');
-  const vsNameOf = o => (net && net.side !== o) || (!net && !run.vs.bot) ? vsSideName(o) : o === vsHomeSide() ? L('你', 'あなた', 'You') : vsSideName(o);
+  const vsNameOf = o => net && net.side !== o ? net.peerName || vsSideName(o) : (!net && !run.vs.bot) ? vsSideName(o) : o === vsHomeSide() ? L('你', 'あなた', 'You') : vsSideName(o);
   function vsModalPaint() {
     const me = vsHomeSide(), h = vsModal.clientHeight, w = vsModal.clientWidth;
     if (!h) return;
@@ -18113,7 +18113,7 @@
       if (!panel) return;
       const nameEl = panel.querySelector('.vs-side-top strong');
       if (nameEl) {
-        nameEl.textContent = vsSideName(o);
+        nameEl.textContent = net && net.side !== o ? vsNameOf(o) : vsSideName(o);
         const th = vsTitleHtml(o);
         if (th) nameEl.insertAdjacentHTML('beforeend', th);
       }
@@ -19448,6 +19448,7 @@
           net.peer = m.id;
           friendRoomSet(null); // 有人進來了，房號從好友名冊收起來
           net.peerCos = vsCosSanitize(m.cos);
+          net.peerName = m.card ? plateClean(m.card).name : ''; // 選珠、結算、記分牌都寫對手的名字
           net.peerCharms = Array.isArray(m.charms) ? m.charms : [];
           net.peerLid = ladderValidId(m.lid);
           netModal.classList.add('hidden');
@@ -19486,6 +19487,7 @@
     if (m.t === 'ping' && typeof m.ts === 'number') { netSend({ t: 'pong', id: net.id, ts: m.ts }); return; }
     if (m.t === 'welcome') {
       net.peer = 'host';
+      net.peerName = m.card ? plateClean(m.card).name : '';
       netModal.classList.add('hidden');
       startStage(m.stageId, 'versus');
       gameView.classList.add('net-mode');
