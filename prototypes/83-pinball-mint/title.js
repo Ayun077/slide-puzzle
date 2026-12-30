@@ -394,17 +394,17 @@
   };
   // 店裡的櫃檯（意見箱的背景）：上面暖簾和窗，後面一排彈珠台，下面檯面。base＝檯面高度，catX＝貓坐的位置
   // 不會動的先畫好存著；回傳 tick(秒, 紙投出去幾秒)，每格只重畫彈珠台和貓那一條
-  function drawCounter(cv, w, h, base, catX, still) { // still：不會動的背景（電腦版兩側），直接畫在一般記憶體，不留底圖
+  function drawCounter(cv, w, h, base, catX, still, shelf, paint) { // still：不會動的背景（電腦版兩側），直接畫在一般記憶體，不留底圖；shelf：彈窗用，機台和貓移到紙卡上緣那一層，檯面照舊在 base；paint：牆換成這個顏色（換區車票）
     const back = c, r0 = rough, s0 = stare, night = skin !== 'day', P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', D = '#a5332a';
     const bg = still ? cv : document.createElement('canvas');
     cv.width = bg.width = Math.round(w * 2); cv.height = bg.height = Math.round(h * 2);
     c = bg.getContext('2d', still ? { willReadFrequently: true } : undefined); c.scale(2, 2); rough = 1; stare = 0;
-    const mid = w / 2, wall = night ? K : '#cfc19c', sky = night ? U : P, winB = Math.max(150, base - 112), side = Math.max(16, mid - 300);
+    const mid = w / 2, nh = Math.min(74, h * 0.095), tight = shelf && shelf < nh + 124, wall = paint || (night ? K : '#cfc19c'), sky = night ? U : P, foot = shelf || base, winB = shelf ? Math.max(8, shelf - (tight ? 12 : 112)) : Math.max(150, base - 112), side = Math.max(16, mid - 300);
     c.fillStyle = wall; c.fillRect(0, 0, w, h);
     // 窗：外面的天、月亮（白天是太陽）、遠處屋頂
     grp(70); box(side, -10, w - side * 2, winB + 10, sky);
     clip(side, 0, w - side * 2, winB, () => {
-      const mx = w >= 620 ? mid - 235 : Math.max(side + 40, mid - 134), my = Math.min(74, h * 0.095) + Math.min(48, h * 0.055); if (h > 680) { disc(mx, my, 23, night ? P : R); if (night) disc(mx + 7, my + 7, 7, R); } // 矮螢幕被招牌和紙擋住，不畫
+      const mx = w >= 620 ? mid - 235 : Math.max(side + 40, mid - 134), my = Math.min(74, h * 0.095) + Math.min(48, h * 0.055); if (h > 680 && winB > my + 40) { disc(mx, my, 23, night ? P : R); if (night) disc(mx + 7, my + 7, 7, R); } // 矮螢幕被招牌和紙擋住，不畫
       for (let x = side - 10, i = 0; x < w - side; i++) { const bw = 38 + hash(i + 300) * 34, up = 26 + hash(i + 340) * 46; box(x, winB - up, bw + 2, up + 10, night ? K : U); box(x + 10, winB - up + 10, 6, 8, i % 2 ? R : P); box(x + 23, winB - up + 10, 6, 8, i % 2 ? P : R); x += bw; }
     });
     const bars = Math.max(4, Math.round((w - side * 2) / 90));
@@ -414,35 +414,36 @@
     if (night) brush([[side - 6, winB + 5], [mid, winB + 6], [w - side + 6, winB + 5]], 3, U, [0.8, 0.6]);
     // 後面的彈珠台
     grp(71); const n = Math.floor((w + 20) / 46), x0 = mid - (n - 1) * 23;
-    const machines = t => { for (let i = 0; i < n; i++) machine(x0 + i * 46, base - 8, i % 2 ? P : R, i % 2 ? U : P, K, i % 2 ? P : U, t + 2.2 + i * 0.41, 20 + i); };
+    const machines = t => { if (tight) return; for (let i = 0; i < n; i++) machine(x0 + i * 46, foot - 8, i % 2 ? P : R, i % 2 ? U : P, K, i % 2 ? P : U, t + 2.2 + i * 0.41, 20 + i); };
     machines(0);
     // 暖簾
-    grp(72); const m = Math.max(6, Math.round(w / 62)), nw = w / m, nh = Math.min(74, h * 0.095);
+    grp(72); const m = Math.max(6, Math.round(w / 62)), nw = w / m;
     for (let i = 0; i < m; i++) { const x = i * nw, sw = i % 2 ? 2 : -2; poly([[x + 1, 0], [x + nw - 1, 0], [x + nw - 1 + sw, nh], [x + 1 + sw, nh]], night ? P : U); [0.3, 0.7].forEach(q => brush([[x + nw * q, nh * 0.42], [x + nw * q + sw / 2, nh * 0.74]], 2.4, night ? U : P)); brush([[x + sw, nh], [x + nw / 2 + sw, nh + 1.5], [x + nw + sw, nh]], 2.4, K); }
     box(-6, -8, w + 12, 18, K);
+    if (shelf > nh) { grp(75); box(-6, shelf - 12, w + 12, 14, P); brush([[-4, shelf - 12], [mid, shelf - 11], [w + 4, shelf - 12]], 4, K, [1, 1]); brush([[-4, shelf + 2], [mid, shelf + 3], [w + 4, shelf + 2]], 4, K, [1, 1]); }
     // 櫃檯
     grp(73); box(-6, base - 12, w + 12, h - base + 24, D); box(-6, base - 12, w + 12, 24, P);
     brush([[-4, base - 12], [mid, base - 11], [w + 4, base - 12]], 4, K, [1, 1]); brush([[-4, base + 12], [mid, base + 13], [w + 4, base + 12]], 5, K, [1, 1]);
     for (let x = mid % 58; x < w; x += 58) brush([[x, base + 14], [x + 0.8, (base + h) / 2], [x, h + 4]], 2.6, K, [1, 0.8]);
     // 貓
     // 紙投出去的兩秒（sent）：先抬眼看紙，跟著落到投入口，身體歪過去；紙進箱時小跳一下，閉一下眼再回到平常
-    const puss = (t, sent = 0) => { grp(74);
+    const puss = (t, sent = 0) => { if (catX == null) return; grp(74);
       const look = gaze(t, [[0.9, 0.5], [0.3, 0], [0.9, 0.7], [-0.8, 0.6]], 2.6, 0), v = sent > 0 && sent < 2 ? Math.min(1, sent / 0.12, (2 - sent) / 0.2) : 0;
       if (v) { const f = Math.max(0, Math.min(1, (sent - 0.2) / 0.42)) ** 2; look.at = [0.5 + f * 0.5, f].map((to, i) => look.at[i] + (to - look.at[i]) * v); look.shut = sent > 1.3 && sent < 1.43; }
       const hop = sent > 0.62 && sent < 0.88 ? Math.sin((sent - 0.62) / 0.26 * Math.PI) * 6 : 0;
-      put(catX, base + 3 - hop, v * 0.06, 0.92, () => cat({ slot: 'cat2', look, fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
+      put(catX, foot + (shelf ? -9 : 3) - hop, v * 0.06, 0.92, () => cat({ slot: 'cat2', look, fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
     if (still) { const m0 = slotMem; slotMem = { willReadFrequently: true }; puss(0); slotMem = m0; c = back; rough = r0; stare = s0; return null; }
     c = cv.getContext('2d', GPU); // 每格重畫；底圖 bg 只畫一次，放一般記憶體
     const lay = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.scale(2, 2); puss(0); };
     lay();
     c = back; rough = r0; stare = s0;
     cv.oncontextrestored = () => { const back = c; c = cv.getContext('2d'); lay(); c = back; };
-    const y0 = base - 112, bh = 124; // 機台頂到貓腳底
+    const y0 = foot - 112, bh = 124; // 機台頂到貓腳底
     return (t, sent) => {
       const back = c, r0 = rough, s0 = stare;
       c = cv.getContext('2d'); rough = 1; stare = 0;
       c.drawImage(bg, 0, y0 * 2, bg.width, bh * 2, 0, y0, bg.width / 2, bh);
-      clip(0, y0, w, base - 14 - y0, () => machines(t)); // 檯面擋住機台的腳
+      clip(0, y0, w, foot - 14 - y0, () => machines(t)); // 檯面擋住機台的腳
       puss(t, sent);
       c = back; rough = r0; stare = s0;
     };
@@ -465,6 +466,30 @@
   };
   const slab = (x, y, w, h, r, fill, line, t) => { const q = rounded(x, y, w, h, r); if (fill) fillPts(q, fill); brush(q.concat([q[0], q[1]]), t, line, [0.9, 0.7], 0.3); };
   const K0 = '#29211f', P0 = '#eae3d0', D0 = '#a5332a';
+  // 爺爺的麵碗（挑蔥）：碗只畫一次存起來，蔥每格重畫。座標 330x330，盤子在 (290,42)
+  let bowlArt = null;
+  function drawBowl(ctx, greens) { // greens：[x, y, 半徑, 第幾根]
+    const back = c, r0 = rough, P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', D = '#a5332a', Y = '#f4c04f', G = '#4f8f3a';
+    if (!bowlArt) {
+      bowlArt = document.createElement('canvas'); bowlArt.width = bowlArt.height = 990;
+      c = bowlArt.getContext('2d'); c.scale(3, 3); rough = 1.1; grp(90);
+      disc(165, 178, 146, P); disc(165, 178, 141, K); disc(165, 178, 135, U); // 最外圈留紙色，夜裡才看得出碗邊
+      for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9 + 0.1, q = (r, d) => [165 + Math.cos(a + d) * r, 178 + Math.sin(a + d) * r]; brush([q(119, -0.05), q(125, 0.01), q(131, 0.07)], 5, P); }
+      disc(165, 178, 116, K); disc(165, 178, 111, Y);
+      c.save(); trace(spl(ring(165, 178, 110), true)); c.clip();
+      for (let i = 0; i < 10; i++) { const y = 84 + i * 21, l = [[44, y + 8], [100, y - 9], [165, y + 7], [230, y + 15], [290, y - 4]]; brush(l, 12, K, [1, 1]); brush(l, 7.5, P, [1, 1]); }
+      put(236, 102, 0.12, 1, () => { box(-26, -36, 52, 72, K); [-14, 0, 13].forEach(x => brush([[x, -28], [x + 1, 0], [x, 28]], 1.8, U)); });
+      c.restore();
+      disc(110, 158, 34, K); disc(110, 158, 30, R); disc(108, 160, 19, D); brush([[96, 160], [108, 154], [119, 162]], 3.5, R);
+      disc(178, 204, 31, K); disc(178, 204, 27, P); disc(180, 206, 15, Y); brush([[172, 201], [177, 197], [184, 198]], 2.8, P);
+      disc(170, 97, 25, K); disc(170, 97, 21, P); brush(Array.from({ length: 13 }, (_, i) => [170 + Math.cos(i * 0.75) * (2 + i * 1.05), 97 + Math.sin(i * 0.75) * (2 + i * 1.05)]), 4, R);
+      disc(290, 42, 38, P); disc(290, 42, 35, K); disc(290, 42, 31, U); disc(290, 42, 24, P);
+    }
+    c = ctx; c.clearRect(0, 0, 330, 330); c.drawImage(bowlArt, 0, 0, 330, 330); rough = 0.7;
+    greens.forEach(([x, y, r, i]) => { grp(91 + i); disc(x, y, r + 2, K); disc(x, y, r, G); disc(x + 0.5, y, r * 0.6, P); disc(x + 0.5, y, r * 0.28, G); });
+    c = back; rough = r0;
+  }
+
   const deskArt = {
     frame: (w, h, line) => art(w, h, 80 + Math.round(w + h) % 19, () => slab(2.4, 2.4, w - 4.8, h - 4.8, 8, '', line, 3.6)),
     rule: w => art(w, 6, 100, () => brush([[1, 3], [w / 2, 3.4], [w - 1, 3]], 3.8, K0, [0.8, 0.5], 0.3)),
@@ -481,7 +506,7 @@
 
   window.SHOWA_TITLE = {
     pen(ctx, r, fn) { const back = c, r0 = rough; c = ctx; rough = r; try { fn({ grp, box, disc, brush, loop }); } finally { c = back; rough = r0; } }, // 借筆刷給別的畫面
-    counter: drawCounter, desk: deskArt,
+    counter: drawCounter, bowl: drawBowl, desk: deskArt,
     wood: woodTexture, skin: setSkin, draw: drawTitleShop,
     up: () => up, lit: () => t0 > 0, cat: () => petN >= 3,
     attach(g) {

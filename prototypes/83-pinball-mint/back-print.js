@@ -68,7 +68,7 @@
   }
 
   const SCENES = [
-    { id: 4, name: '凱風快晴', area: '箱根', by: '葛飾北齋', tone: { c: ['#c98b4e', '#eadfbd', '#d63a2b', 0, '#7fae86'], own: '#7fa6bd' }, steps: 3, at: [2, 2.45], plate: [48, 60, 34, 146], draw({ net, bus, rnd, walk }) {
+    { id: 4, name: '凱風快晴', area: '箱根', by: '葛飾北齋', tone: { c: ['#c98b4e', '#eae3d0', '#d63a2b', 0, '#7fae86'], own: '#6f86ee' }, steps: 3, at: [2, 2.45], plate: [48, 60, 34, 146], draw({ net, bus, rnd, walk }) {
       // 山稜照原畫：山頂偏右，左邊一條越往下越緩的長坡，右邊很快出畫面
       const left = walk(446, 196, 'S12 SW56 S16 SW48 S12 SW58 W10 SW58 W22 SW48 W28 SW36 W34 SW26 W60'), right = walk(488, 196, 'S12 SE36 S10 SE80'), ridge = [...left.slice().reverse(), ...right];
       const wood = x => 474 + (x - 230) * 0.62; // 樹海的上緣，往右下斜
@@ -83,7 +83,7 @@
       const sky = [[20, 20], [580, 20], [580, 320], ...ridge.slice().reverse()];
       for (let y = 44, k = 0; y < 600; y += 12, k++) { let x = 34 + (k % 3) * 14; while (x < 566) { const l = 26 + rnd() * 74 | 0; net([walk(x, y, k % 4 === 1 ? `E${l} SE6 E14` : `E${l}`)], { c: k % 2 ? 3 : 1, w: k % 2 ? 2 : 4.4, o: 0.1 + y / 900, pad: k % 2 ? 'b' : '', r: 3.8, min: 14, clip: sky }); x += l + 24 + rnd() * 24; } }
     } },
-    { id: 6, name: '大橋驟雨', area: '下町', by: '歌川廣重', tone: { c: ['#c98b4e', '#eadfbd', '#ec7a4f', 0, '#0b1c29'], own: '#7fa6bd' }, steps: 3, at: [1.75, 2.85], plate: [518, 126, 34, 146], draw({ net, bus, fill, rnd, walk, shift }) {
+    { id: 6, name: '大橋驟雨', area: '下町', by: '歌川廣重', tone: { c: ['#c98b4e', '#eae3d0', '#ff7d6a', 0, '#0f0b0a'], own: '#6f86ee' }, steps: 3, at: [1.75, 2.85], plate: [518, 126, 34, 146], draw({ net, bus, fill, rnd, walk, shift }) {
       // 橋照原畫：從左下往右上拱過去，遠近兩道欄杆夾著橋面
       const far = walk(20, 580, 'E14 NE24 E26 NE22 E32 NE20 E40 NE18 E50 NE16 E60 NE14 E70 NE12 E200'), near = walk(20, 700, 'E8 NE28 E18 NE28 E24 NE24 E30 NE22 E36 NE20 E44 NE18 E50 NE16 E60 NE14 E200');
       const on = (p, x) => { for (let i = 1; i < p.length; i++) if (p[i][0] >= x) { const [a, b] = p[i - 1], [c, d] = p[i]; return b + (d - b) * (x - a) / (c - a || 1); } return p[p.length - 1][1]; };
@@ -110,7 +110,7 @@
       // 雨：又細又密，微微往左斜
       for (let x = 38, k = 0; x < 640; x += 8, k++) { const a = 24 + (k * 53) % 90; net([walk(x, 118 + (k * 29) % 30, `S${a} SW7 S${70 + (k * 31) % 50} SW7 S${70 + (k * 17) % 50} SW7 S400`)], { c: k % 3 ? 0 : 1, w: 1.8, o: 2.9 + x / 9000, r: 3, min: 18 }); }
     } },
-    { id: 0, name: '燕子花圖', area: '九州', by: '尾形光琳', tone: { c: ['#c98b4e', '#8ea9e6', '#ec7a4f'], own: '#7fae86' }, steps: 3, at: [1.5, 2.4], plate: [518, 60, 34, 146], draw({ net, fill, dot, rnd, walk }) {
+    { id: 0, name: '燕子花圖', area: '九州', by: '尾形光琳', tone: { c: ['#c98b4e', '#7d92f2', '#ff7d6a'], own: '#7fae86' }, steps: 3, at: [1.5, 2.4], plate: [518, 60, 34, 146], draw({ net, fill, dot, rnd, walk }) {
       const bloom = (x, y, k, o) => { const f = p => p.map(([a, b]) => [x + a * k, y + b * k]);
         fill([f([[0, -22], [8, -10], [4, 2], [-4, 2], [-8, -10]]), f([[-3, -2], [-13, -12], [-24, -4], [-22, 10], [-12, 8]]), f([[3, -2], [13, -12], [24, -4], [22, 10], [12, 8]]), f([[0, 2], [9, 10], [6, 24], [-6, 24], [-9, 10]])], { c: 1, o, cuts: [[f([[0, 8], [0, 18]]), 2.4], [f([[-10, 0], [-18, 3]]), 2.4], [f([[10, 0], [18, 3]]), 2.4]] }); };
       const clump = (list, x0, x1, base, top, o) => {
@@ -214,7 +214,7 @@
       for (let y = 42, k = 0; y < 360; y += y < 160 ? 20 : 11, k++) { let x = 24 + rnd() * 30; while (x < 570) { const l = 50 + rnd() * 120 | 0; net([walk(x, y, `E${l} ${k % 2 ? 'SE' : 'NE'}5 E24`)], { c: 0, w: 2, o: 0.1 + y / 1000, r: 3.4, min: 20 }); x += l + 40 + rnd() * 30; } }
       for (let y = 646; y < 780; y += 19) { let x = 30 + rnd() * 60; while (x < 570) { const l = 30 + rnd() * 90 | 0; net([walk(x, y, `E${l}`)], { c: 0, w: 2, o: 1.9, min: 20, r: 3.4 }); x += l + 50 + rnd() * 50; } }
     } },
-    { id: 7, name: '大谷鬼次', area: '淺草', by: '東洲齋寫樂', tone: { own: '#0b1c29' }, steps: 3, at: [2, 2.35], plate: [48, 60, 34, 146], draw({ net, fill, rnd, walk }) {
+    { id: 7, name: '大谷鬼次', area: '淺草', by: '東洲齋寫樂', tone: { own: '#0f0b0a' }, steps: 3, at: [2, 2.35], plate: [48, 60, 34, 146], draw({ net, fill, rnd, walk }) {
       const m = p => p.map(([x, y]) => [(x - 20) * 0.71 + 28, (y - 90) * 0.7 + 46]); // 座標照原畫（802×1200）描
       const finger = (x, y, a, b, w = 14) => { const L = Math.hypot(a - x, b - y), u = (a - x) / L * w, v = (b - y) / L * w; return m([[x - v, y + u], [a - v - u, b + u - v], [a - v / 2, b + u / 2], [a + v / 2, b - u / 2], [a + v - u, b - u - v], [x + v, y - u]]); };
       // 兩隻手：五指張開
@@ -248,7 +248,7 @@
       for (let x = 100, k = 0; x < 570; x += 11, k++) net([walk(x, 40 + (k * 37) % 50, `S${60 + rnd() * 160 | 0} SE8 S${200 + rnd() * 200 | 0}`), walk(x, 790 - (k * 23) % 40, `N${60 + rnd() * 120 | 0}`)], { w: 1.8, o: 0.1 + x / 900, r: 3.6, min: 22 });
       for (let x = 40; x < 100; x += 11) net([walk(x, 232, 'S70')], { w: 1.8, o: 0.1, r: 3.6 });
     } },
-    { id: 8, name: '見返美人', area: '銀座', by: '菱川師宣', tone: { c: ['#c98b4e', '#eadfbd', '#cb3427', 0, '#4f8f6b', '#e5ad55'], own: '#0b1c29' }, steps: 3, at: [2.07, 2.7], plate: [48, 60, 34, 146], draw({ net, fill, oct, rnd, walk }) {
+    { id: 8, name: '見返美人', area: '銀座', by: '菱川師宣', tone: { c: ['#c98b4e', '#eae3d0', '#cb3427', 0, '#5a9a76', '#e5ad55'], own: '#0f0b0a' }, steps: 3, at: [2.07, 2.7], plate: [48, 60, 34, 146], draw({ net, fill, oct, rnd, walk }) {
       const m = p => p.map(([x, y]) => [(x - 775) * 1.36 + 306, (y - 280) * 1.17 + 78]), f = (x, y, r) => m(oct(x, y, r));
       const flower = (x, y) => [f(x, y - 9, 3.6), f(x + 9, y - 2, 3.6), f(x + 6, y + 8, 3.6), f(x - 6, y + 8, 3.6), f(x - 9, y - 2, 3.6)];
       fill([m([[874, 310], [870, 328], [878, 342], [872, 348], [872, 356], [862, 368], [846, 372], [836, 372], [848, 345], [852, 322]])], { c: 1, o: 2.8, cuts: [[m([[860, 333], [868, 335]]), 3.4], [m([[858, 324], [868, 326]]), 2.4], [m([[866, 354], [872, 354]]), 3.4]] });
@@ -263,7 +263,7 @@
       fill([m([[740, 832], [850, 844], [888, 836], [886, 846], [850, 854], [742, 842]])], { c: 1, o: 2.05 });
       for (let y = 42, k = 0; y < 780; y += 11, k++) { const a = 60 + rnd() * 170 | 0, b = 50 + rnd() * 160 | 0; net([walk(20, y, `E${a} ${k % 2 ? 'SE' : 'NE'}5 E${rnd() * 160 | 0}`), walk(580, y, `W${b} ${k % 2 ? 'SW' : 'NW'}5 W${rnd() * 160 | 0}`)], { o: 0.1 + y / 500, w: 2, r: 3.6, min: 22 }); }
     } },
-    { id: 9, name: '神奈川沖浪裏', area: '帝都', by: '葛飾北齋', tone: { own: '#7fa6bd' }, steps: 3, at: [1.9, 2.5], plate: [48, 60, 34, 216], draw({ net, bus, fill, dot, oct, rnd, walk, shift }) {
+    { id: 9, name: '神奈川沖浪裏', area: '帝都', by: '葛飾北齋', tone: { own: '#6f86ee' }, steps: 3, at: [1.9, 2.5], plate: [48, 60, 34, 216], draw({ net, bus, fill, dot, oct, rnd, walk, shift }) {
       // 船
       const boat = (x, y, o) => fill([[[x, y], [x + 26, y + 12], [x + 116, y + 12], [x + 156, y - 8], [x + 136, y + 26], [x + 26, y + 28]], ...[0, 1, 2, 3, 4].map(i => oct(x + 36 + i * 17, y + 4, 5.5))], { c: 2, o, cuts: [[[[x + 26, y + 20], [x + 128, y + 19]], 2.6]] });
       boat(404, 648, 1.8); boat(70, 560, 1.85);
@@ -288,7 +288,8 @@
     } }
   ].sort((a, b) => a.id - b.id);
   // 單張可以用 tone 換底色，own 是它自己多的一色（線的 c: 3）。浪裏的深淺兩種藍取自原畫，因為介紹寫了藍色顏料
-  const TONE = { bg: '#16405c', off: '#215069', edge: '#c98b4e', c: ['#c98b4e', '#eadfbd', '#ec7a4f'], ball: '#ffffff' };
+  // 底色、紙色、珊瑚紅、藍都跟遊戲的版畫同一組
+  const TONE = { bg: '#29211f', off: '#40353a', edge: '#c98b4e', c: ['#c98b4e', '#eae3d0', '#ff7d6a'], ball: '#ffffff' };
   const cache = [];
   const items = i => cache[i] || (cache[i] = layout(SCENES[i]));
 

@@ -137,12 +137,26 @@ save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 3, last: 'win' 
 save.brokerBox = { d: api.getTodayKey(), k: 'oni_gawara', held: false }; // 黑市商人沒貨時的平常樣子；有貨時見 broker.test
 save.kidLoan = { d: api.getTodayKey(), id: 'glass', st: 'done' }; // 小學生今天借過了；能借時見 kid-loan.test
 save.bowl = { d: api.getTodayKey() }; save.rivalBet = { d: api.getTodayKey(), s: 3, pay: 50, st: 'done' }; save.trainDay = { d: api.getTodayKey(), paid: true }; // 其他四位今天也沒事；有事時見 patron-hub.test
+save.eggs = { negi: 1 }; // 蔥已經挑完；還沒挑完時見下面
 const crowd = [0, 0, 0], faces = new Set();
 for (let i = 0; i < 400; i++) { save.lastRun = { s: 3, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); crowd[h.length] += 1; h.forEach(x => faces.add(x)); }
 ok(crowd[0] > 110 && crowd[1] > 130 && crowd[2] > 30 && faces.size === 6, `打完一局就換一批：沒人／一位／兩位 ${crowd.join('／')}，六位都會來`);
 for (let i = 0; !api.patronHere().length; i++) save.lastRun.t += 1 + i;
 const here = api.patronHere(); ok(String(api.patronHere()) === String(here), '同一段時間重畫主頁，客人不會亂跳');
 api.patronLeave(here[0]); ok(!api.patronHere().includes(here[0]), '聊完就走，不會馬上又出現');
+// 挑蔥：送了碗之後第一次一定在、之後常來、第一句給線索；挑完恢復平常
+{
+  const keep = [save.patrons, save.lastRun, save.guestGone, save.eggs, (save.storySeen || {}).pt_noodle];
+  save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 3, last: 'win' }])); save.guestGone = null; save.storySeen.pt_noodle = 1;
+  const rate = () => { let n = 0; for (let i = 0; i < 1000; i++) { save.lastRun = { s: 3, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); if (h.length > 2 || new Set(h).size !== h.length) return NaN; if (h.includes('noodle')) n += 1; } return n / 10; };
+  save.eggs = {}; const first = rate(), clue = api.patronHubLine('noodle', 0);
+  save.eggs = { bowl: 1 }; const often = rate();
+  save.eggs = { bowl: 1, negi: 1 }; const usual = rate();
+  ok(first === 100, `送碗後第一次阿伯一定在（${first}%）`);
+  ok(often > usual + 15 && often < 70, `蔥還沒挑完比較常來（${often}%，平常 ${usual}%）`);
+  ok(clue === PATRONS.noodle.hub.negi[0] && api.patronHubLine('noodle', 0) !== clue, '挑完前第一句是線索，挑完就不再講');
+  [save.patrons, save.lastRun, save.guestGone, save.eggs] = keep; if (keep[4] === undefined) delete save.storySeen.pt_noodle; else save.storySeen.pt_noodle = keep[4];
+}
 
 // ---- 釘師傅沒 ★1 零件、黑市商人沒空孔就不來 ----
 save.patrons = {}; api.startStage(10, 'campaign'); api.run.wave = 2;
