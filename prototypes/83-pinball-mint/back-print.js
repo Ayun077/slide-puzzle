@@ -235,7 +235,7 @@
       fill([m([[740, 832], [850, 844], [888, 836], [886, 846], [850, 854], [742, 842]])], { c: 1, o: 2.05 });
       for (let y = 42, k = 0; y < 780; y += 11, k++) { const a = 60 + rnd() * 170 | 0, b = 50 + rnd() * 160 | 0; net([walk(20, y, `E${a} ${k % 2 ? 'SE' : 'NE'}5 E${rnd() * 160 | 0}`), walk(580, y, `W${b} ${k % 2 ? 'SW' : 'NW'}5 W${rnd() * 160 | 0}`)], { o: 0.1 + y / 500, w: 2, r: 3.6, min: 22 }); }
     } },
-    { id: 9, name: '神奈川沖浪裏', area: '帝都', by: '葛飾北齋', steps: 3, at: [1.9, 2.5], plate: [48, 60, 34, 216], draw({ net, bus, fill, dot, oct, rnd, walk, shift }) {
+    { id: 9, name: '神奈川沖浪裏', area: '帝都', by: '葛飾北齋', tone: { bg: '#25415f', off: '#34536f', own: '#7fa6bd' }, steps: 3, at: [1.9, 2.5], plate: [48, 60, 34, 216], draw({ net, bus, fill, dot, oct, rnd, walk, shift }) {
       // 船
       const boat = (x, y, o) => fill([[[x, y], [x + 26, y + 12], [x + 116, y + 12], [x + 156, y - 8], [x + 136, y + 26], [x + 26, y + 28]], ...[0, 1, 2, 3, 4].map(i => oct(x + 36 + i * 17, y + 4, 5.5))], { c: 2, o, cuts: [[[[x + 26, y + 20], [x + 128, y + 19]], 2.6]] });
       boat(404, 648, 1.8); boat(70, 560, 1.85);
@@ -250,22 +250,23 @@
       [[440, 300], [440, 324], [424, 268], [398, 240], [370, 218], [330, 218], [286, 230], [254, 262], [222, 294]].forEach(([x, y], i) => claw(x, y, i < 4 ? ['E12 SE16 S12', [6, 0, 'NE14 E8']] : ['NW12 N10', [-2, -2, 'N16']], 2.8 + i * 0.02));
       // 浪肚
       const face = walk(352, 384, 'W26 SW50 S96 SE86 E30 SE46 E260');
-      for (let i = 0; i < 18; i++) net([shift(face, i * 10)], { c: i % 3 ? 0 : 1, w: i % 3 ? 2.4 : 4.4, o: 2 + i * 0.01, r: 4 });
+      for (let i = 0; i < 18; i++) net([shift(face, i * 10)], { c: i % 3 ? 3 : 1, w: i % 3 ? 3 : 4.4, o: 2 + i * 0.01, r: 4 });
       // 前浪
       const low = walk(20, 706, 'NE56 E26 NE40 E44 SE64 E30 SE26 E90 NE22 E50 NE26 E200');
-      for (let i = 0; i < 20; i++) net([shift(low, i * 10)], { c: i < 4 || i % 4 === 0 ? 1 : 0, w: i < 4 ? 4.6 : i % 4 ? 2.4 : 4, o: i < 4 ? 2.3 : 1 + i * 0.01, r: 4 });
+      for (let i = 0; i < 20; i++) net([shift(low, i * 10)], { c: i < 4 || i % 4 === 0 ? 1 : 3, w: i < 4 ? 4.6 : i % 4 ? 3 : 4, o: i < 4 ? 2.3 : 1 + i * 0.01, r: 4 });
       [[96, 640], [130, 624], [166, 604], [206, 612], [236, 640]].forEach(([x, y], i) => claw(x, y, i < 3 ? ['NW10 N12', [0, -4, 'N14']] : ['NE12 E8', [2, -2, 'N14']], 2.4 + i * 0.01));
       for (let i = 0; i < 46; i++) dot(450 + rnd() * 110, 340 + rnd() * 170, i % 3 ? 3.4 : 5, { c: 1, o: 2.95 });
       for (let y = 42, k = 0; y < 560; y += 12, k++) { const b = 40 + (k * 53) % 150; net([walk(580, y, `W${b} ${k % 2 ? 'SW' : 'NW'}8 W${40 + (k * 31) % 160}`), walk(20, y, `E${70 + (k * 47) % 130} SE8 E${(k * 29) % 90}`)], { o: 0.1 + y / 900, w: 2, r: 3.8, min: 22 }); }
     } }
   ].sort((a, b) => a.id - b.id);
+  // 單張可以用 tone 換底色，own 是它自己多的一色（線的 c: 3）。浪裏的深淺兩種藍取自原畫，因為介紹寫了藍色顏料
   const TONE = { bg: '#16405c', off: '#215069', edge: '#c98b4e', c: ['#c98b4e', '#eadfbd', '#ec7a4f'], ball: '#ffffff' };
   const cache = [];
   const items = i => cache[i] || (cache[i] = layout(SCENES[i]));
 
   // lit＝[第一關, 第二關, 第三關] 過了沒；step 那一關正接到 part（0～1）
   function paint(c, i, lit, step = -1, part = 0, only = false) { // only＝只畫正在接通的，底圖已經有了
-    const t = TONE, sc = SCENES[i], balls = [];
+    const sc = SCENES[i], t = { ...TONE, ...sc.tone }, hue = k => (k === 3 ? t.own : t.c[k]), balls = [];
     if (!only) { c.fillStyle = t.bg; c.fillRect(0, 0, W, H); } c.lineJoin = 'round'; c.lineCap = 'round';
     const ring = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = t.bg; c.beginPath(); c.arc(x, y, r * 0.45, 0, 7); c.fill(); };
     const one = (it, col, k) => {
@@ -279,7 +280,7 @@
     const list = items(i);
     const on = it => lit[it.step] && it.step !== step;
     if (!only) list.forEach(it => { if (!on(it)) one(it, t.off, 1); });
-    list.forEach(it => { if (on(it)) { if (!only) one(it, t.c[it.c], 1); } else if (it.step === step && part > 0 && (part > 0.6 || it.pts)) one(it, t.c[it.c], part); });
+    list.forEach(it => { if (on(it)) { if (!only) one(it, hue(it.c), 1); } else if (it.step === step && part > 0 && (part > 0.6 || it.pts)) one(it, hue(it.c), part); });
     balls.slice(0, 5).forEach(q => { c.fillStyle = t.ball; c.beginPath(); c.arc(q[0], q[1], 6, 0, 7); c.fill(); c.strokeStyle = '#29211f'; c.lineWidth = 1.6; c.stroke(); });
     if (only) return;
     c.strokeStyle = t.edge; c.lineWidth = 3; c.strokeRect(15, 15, W - 30, H - 30);
