@@ -3924,20 +3924,15 @@ html[data-lang="en"] .radio-grille h2 { letter-spacing: 0.03em; text-indent: 0; 
 .lever.on i::after { left: 24px; background: #29211f; }
 .radio-note { display: block; margin-top: 5px; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--rt); }
 .radio-note.hidden { display: none; }
-/* 名札與帳號 */
-.radio-slips { display: grid; gap: 8px; margin-top: 25px; }
-.radio-slip { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 46px; padding: 0 12px; font-family: inherit; text-align: left; color: #29211f; background: #eae3d0; border: 2px solid #29211f; border-radius: 5px; box-shadow: inset 0 0 0 1px #d9ae55, 0 3px 0 #29211f; cursor: pointer; }
+.radio-slip { min-width: 0; font-family: inherit; text-align: left; color: #29211f; cursor: pointer; }
 .radio-slip.hidden { display: none; }
-.radio-slip:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px #d9ae55, 0 1px 0 #29211f; }
-.radio-slip .ui-ico { width: 23px; height: 23px; flex-shrink: 0; color: #a5332a; }
-.radio-slip b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 900; }
-.radio-slip em { flex-shrink: 0; font-size: 15px; font-style: normal; font-weight: 900; color: #a5332a; }
+.radio-slip b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 900; } .radio-slip em { font-style: normal; font-weight: 900; }
 .radio-tray .show-actions { margin-top: 15px; }
 #resetSaveBtn.armed { color: #fff3dc; background: #7c1410; border-color: #ff8a6a; font-size: 15px; }
 @media (max-height: 690px) {
   .radio-tray { padding: 4px 8px 8px; } .radio { padding: 10px 12px 10px; } .radio-grille { height: 58px; } .radio-grille h2 { font-size: 19px; padding: 3px 22px 4px; }
   .radio-dial { height: 58px; margin-top: 10px; } .radio-dial .lang-pill { padding-top: 15px; } .radio-knobs { margin-top: 9px; } .radio-switches { margin-top: 1px; padding-top: 6px; }
-  .radio-slips { margin-top: 21px; gap: 7px; } .radio-slip { min-height: 44px; } .radio-tray .show-actions { margin-top: 12px; } .radio-tray .show-btn { min-height: 44px; }
+  .radio-tray .show-actions { margin-top: 12px; } .radio-tray .show-btn { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .dial-needle, .lever i::after { transition: none; } }
 
@@ -5054,7 +5049,7 @@ html[data-lang="en"] .star-up-btn { font-size: 14px; }
 .radio-scroll::-webkit-scrollbar { display: none; }
 .radio-tray .show-actions { flex: none; padding: 0 8px; }
 @media (max-height: 760px) {
-  .radio-grille { height: 64px; } .radio-slips { margin-top: 21px; gap: 7px; } .radio-slip { min-height: 44px; } .radio-tray .show-actions { margin-top: 10px; }
+  .radio-grille { height: 64px; } .radio-tray .show-actions { margin-top: 10px; }
 }
 .preview-steps { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 2px 0 13px; }
 .preview-steps i:not(.ui-ico) { width: 17px; height: 17px; border: 2px solid #29211f; border-radius: 50%; background: #ecd9b0; }
@@ -5635,18 +5630,20 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 
   .game-view .mech-hud, .game-view .mech-drawer, .game-view .tray-strip { margin-left: 6px; margin-right: 6px; }
 }
-/* 三顆琴鍵：換曲、改名、帳號；最底下是清空存檔與完成 */
-.radio-slips, .radio-slips:has(#accountBtn:not(.hidden)) { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: 11px; border: 2px solid #29211f; border-radius: 4px; background: #29211f; overflow: hidden; }
-.radio-slip, .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { flex-direction: column; justify-content: center; gap: 1px; min-height: 76px; padding: 6px 4px 9px; text-align: center; background: #cfc19c; border: 0; border-radius: 0; box-shadow: none; }
-.radio-slip + .radio-slip { margin-left: 2px; } #musicMenuBtn { grid-column: auto; }
-.radio-slip:active { transform: none; background: #bcac83; box-shadow: none; }
-.radio-slip b { flex: none; max-width: 100%; font-size: 14px; line-height: 1.25; } .radio-slip em { font-size: 14px; line-height: 1.25; }
+/* 四顆琴鍵（兩排兩顆）：大字是做什麼、小字是現在的狀態；最底下是清空存檔與完成 */
+.radio-slips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.radio-slip { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-content: center; align-items: center; column-gap: 9px; min-height: 60px; padding: 5px 8px 6px 9px; background: #cfc19c; border: 3px solid #29211f; border-radius: 10px; box-shadow: none; }
+.radio-slip:active { transform: translateY(2px); box-shadow: none; }
+.radio-slip .slip-ico { grid-row: 1 / 3; width: 34px; height: 34px; background: center / 100% 100% no-repeat; }
+.slip-ico.record { background-image: var(--ico-record); } .slip-ico.name { background-image: var(--ico-name); } .slip-ico.key { background-image: var(--ico-key); } .slip-ico.post { background-image: var(--ico-post); }
+.radio-slip b { font-size: 17px; line-height: 1.25; } .radio-slip em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.3; color: #5a4a2c; }
+html:is([data-lang="en"], [data-lang="ja"]) .radio-slip b { font-size: 15px; }
+@media (max-width: 385px) { .radio-slip { grid-template-columns: 28px minmax(0, 1fr); column-gap: 6px; padding-left: 5px; padding-right: 3px; } .radio-slip .slip-ico { width: 28px; height: 28px; } .radio-slip em { font-size: 12px; } .radio-dial .lang-pill[data-lang="en"] { font-size: 14px; } }
 .radio .show-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin-top: 12px; padding: 0; }
 .radio .show-actions .show-btn { min-height: 44px; min-width: 0; margin: 0; }
 .radio #resetSaveBtn:not(.armed) { padding: 0 10px; font-size: 14px; color: var(--rt); background: none; border-color: transparent; box-shadow: none; }
-@media (max-height: 690px) { .radio-slip, .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { min-height: 66px; padding: 4px 3px 8px; } .radio-slips { margin-top: 8px; } .radio .show-actions { margin-top: 9px; } }
+@media (max-height: 690px) { .radio-slip { min-height: 50px; padding-top: 2px; padding-bottom: 3px; } .radio-slips { gap: 6px; margin-top: 7px; } .radio .show-actions { margin-top: 8px; } }
 @media (max-width: 480px) and (max-height: 739px) { .game-view:not(.vs-mode) .playfield-bezel { box-sizing: border-box; padding-bottom: 14px; } }
-#accountBtn em { font-size: 12.5px; white-space: nowrap; letter-spacing: 0; }
 
 /* ===== 補給、結算滿版（v272，2026-12-22，照懸賞／圖鑑的做法）===== */
 #draftModal:not(.peek), #endModal { padding: 0; background: var(--wood-back), var(--wall); }
@@ -6070,13 +6067,12 @@ html[data-skin]:not(#_) .kx-plan > strong { border-radius: 7px 7px 0 0; }
 html[data-skin]:not(#_) :is(.bounty-art, .demo-paper .demo-cv, .score-name, .kami-card .story-thumb) { border-radius: 7px 7px 0 0; }
 html[data-skin] .xch-slide::-webkit-slider-runnable-track { border-radius: 6px; } html[data-skin] .xch-slide::-webkit-slider-thumb { border-radius: 6px; }
 html[data-skin] .xch-slide::-moz-range-track { border-radius: 6px; } html[data-skin] .xch-slide::-moz-range-thumb { border-radius: 6px; }
-html[data-skin]:not(#_) :is(.home-friends, .stage-tix, .japan-map-card, .mode-plaque, .look-stage, .radio-slips, .end-slip, .name-plate, .plate-board) { border-radius: 10px; }
+html[data-skin]:not(#_) :is(.home-friends, .stage-tix, .japan-map-card, .mode-plaque, .look-stage, .end-slip, .name-plate, .plate-board) { border-radius: 10px; }
 html[data-skin]:not(#_) :is(.japan-map-inner, .guide-nav button, .codex-head > :first-child, .pass-head > :first-child, .pass-cell, .end-purse, .relic-chip.sect, .radio-dial, .bz-wood, .dm-plate) { border-radius: 8px; }
 html[data-skin]:not(#_) :is(.home-friends b, .stage-no, .mode-plaque em, .kami-done, .dm-tag, .arrival-badge, #settingsTitle, .kit-row em) { border-radius: 5px; }
 html[data-skin]:not(#_) .stage-tix .stage-go { border-radius: 0 8px 8px 0; }
 html[data-skin]:not(#_) .vs-event-note small { border-radius: 7px 0 0 7px; }
 html[data-skin]:not(#_) .vs-side { clip-path: none; border-radius: 0 0 10px 10px; }
-html[data-skin]:not(#_) .radio-slips { overflow: hidden; }
 html[data-skin="night"] .feat-modal .show-btn.wide { color: #eae3d0; }
 html[data-skin]:not(#_) :is(.plate-hang, .plate-hang > :is(canvas, button, div)) { border-radius: 10px; }
 
@@ -6392,3 +6388,19 @@ html[data-skin]:not(#_):not(#_) .room :is(.draft-sign, .show-paper, .season-slip
 html[data-skin]:not(#_):not(#_) .room .show-btn.inked { position: relative; background-clip: padding-box !important; }
 html[data-skin]:not(#_):not(#_) .room .show-btn.inked::after { content: ""; position: absolute; inset: -3px; background: var(--ink) center / 100% 100% no-repeat; pointer-events: none; }
 html[data-skin="day"] .bk-say { color: #29211f; }
+
+/* 設定的收音機改用手刻筆刷線（2026-12-30）：圖由 game.js 的 inkRadio 照大小畫好；框線留著原本的寬度只是變透明，排版才不會動 */
+html[data-skin]:not(#_):not(#_) :is(.radio.inked, .radio.inked .radio-grille, .radio.inked .radio-grille h2, .radio.inked .radio-dial, .radio.inked .radio-slip, .radio.inked #closeSettingsBtn, .radio.inked #resetSaveBtn.armed) { background: var(--ink) left top / 100% 100% no-repeat border-box; border-color: transparent; box-shadow: none; }
+.radio.inked::before, .radio.inked::after { bottom: -12px; height: 10px; border-radius: 0; clip-path: polygon(0 0, 100% 0, 97% 86%, 62% 100%, 4% 92%); }
+.radio.inked .dial-needle { width: 8px; margin-left: -4px; background: var(--ink) center / 100% 100% no-repeat; }
+.radio.inked .knob::before { -webkit-mask: var(--ticks) center / 100% 100% no-repeat; mask: var(--ticks) center / 100% 100% no-repeat; }
+.radio.inked .knob i { inset: 14px; border: 0; background: var(--knob) center / 100% 100% no-repeat; } .radio.inked .knob i::after { display: none; }
+.radio.inked .radio-lamp i { width: 24px; height: 24px; border: 0; border-radius: 0; background: var(--lamp0) center / 100% 100% no-repeat; } .radio.inked .radio-lamp.on i { background-image: var(--lamp1); }
+.radio.inked .lever i { flex-basis: 52px; height: 30px; border: 0; border-radius: 0; background: var(--lever0) center / 100% 100% no-repeat; } .radio.inked .lever.on i { background-image: var(--lever1); }
+.radio.inked .lever i::after { top: 5px; left: 5px; width: 20px; height: 20px; border-radius: 0; background: var(--bead0) center / 100% 100% no-repeat; } .radio.inked .lever.on i::after { left: 27px; background-image: var(--bead1); }
+.radio.inked .radio-switches { border-top-color: transparent; background: var(--ink) left top / 100% 6px no-repeat border-box; }
+/* 設定的滿版場景（2026-12-30）：收音機放在櫃檯上，所以靠下、底下留一截檯面 */
+.radio-scene { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#settingsModal:not(.hidden) { display: flex; flex-direction: column; align-items: center; overflow: hidden; padding-top: 0; padding-bottom: 0; }
+#settingsModal::before { content: ''; flex: 1 1 0; } #settingsModal::after { content: ''; flex: 0 0 clamp(24px, calc(50vh - 400px), 110px); } /* 空間先留給上面，貓才坐得下 */
+#settingsModal > .radio-tray { position: relative; z-index: 1; flex: 0 1 auto; min-height: 0; padding-bottom: 0; }

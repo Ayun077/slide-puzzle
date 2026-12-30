@@ -6,7 +6,7 @@
 
   const text = {
     zh: {
-      entry: '意見箱', go: '寫一張', title: '意見箱',
+      entry: '寫意見', go: '給店長', title: '意見箱',
       q: [
         { key: '過癮嗎', ask: '今天打得過癮嗎？', opts: ['沒感覺', '還可以', '很過癮'] },
         { key: '帳單', ask: '帳單繳得出來嗎？', opts: ['太好繳', '剛剛好', '繳不出來'] },
@@ -19,7 +19,7 @@
       got: '店長回你了。', you: '你寫的：', take: '收下', again: '看回信'
     },
     cn: {
-      entry: '意见箱', go: '写一张', title: '意见箱',
+      entry: '写意见', go: '给店长', title: '意见箱',
       q: [
         { ask: '今天打得过瘾吗？', opts: ['没感觉', '还可以', '很过瘾'] },
         { ask: '账单付得出来吗？', opts: ['太好付', '刚刚好', '付不出来'] },
@@ -32,7 +32,7 @@
       got: '店长回你了。', you: '你写的：', take: '收下', again: '看回信'
     },
     ja: {
-      entry: 'ご意見箱', go: '書く', title: 'ご意見箱',
+      entry: '意見を書く', go: '店長へ', title: 'ご意見箱',
       q: [
         { ask: '今日は楽しく打てた？', opts: ['いまいち', 'まあまあ', '最高'] },
         { ask: '請求書は払える？', opts: ['楽勝', 'ぎりぎり', '払えない'] },
@@ -45,7 +45,7 @@
       got: '店長から返事です。', you: 'あなたの声：', take: '受け取る', again: '返事を見る'
     },
     en: {
-      entry: 'Feedback', go: 'Write', title: 'SUGGESTION BOX',
+      entry: 'Feedback', go: 'To the shop', title: 'SUGGESTION BOX',
       q: [
         { ask: 'Good session today?', opts: ['Meh', 'Not bad', 'Loved it'] },
         { ask: 'Can you pay the bills?', opts: ['Too easy', 'Just right', 'No way'] },
@@ -89,7 +89,7 @@
   }
   function paint() {
     const m = document.getElementById('feedbackModal'), card = m && m.querySelector('.fb-showa'), draw = window.SHOWA_TITLE && window.SHOWA_TITLE.counter;
-    if (!card || !draw) return;
+    if (!card || !draw || !card.offsetHeight) return; // 關著時轉螢幕，大小是 0，畫了會報錯
     inkFrames(card);
     const a = card.getBoundingClientRect(), b = card.querySelector('.fb-box').getBoundingClientRect(), p = card.querySelector('.fb-main'), w = m.clientWidth, h = card.offsetHeight;
     const left = a.left - m.getBoundingClientRect().left, base = Math.round(b.bottom - a.top), catX = Math.round(left + b.left - a.left - 48);
@@ -120,7 +120,7 @@
   window.addEventListener('resize', paint);
   const b = document.createElement('button');
   b.id = 'feedbackBtn'; b.type = 'button'; b.className = 'radio-slip';
-  const label = () => { const t = fb.text(); b.innerHTML = `${H.icon ? H.icon('shout') : ''}<b>${t.entry}</b><em>${t.go}</em>`; };
+  const label = () => { const t = fb.text(); b.innerHTML = `<i class="slip-ico post"></i><b>${t.entry}</b><em>${t.go}</em>`; };
   label();
   new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
   b.addEventListener('click', () => { fb.open(); if (H.wood) H.wood(document.getElementById('feedbackModal')); });
