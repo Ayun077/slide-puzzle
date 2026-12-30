@@ -2214,7 +2214,7 @@ func help_once(key: String) -> void:
 	if not Onboarding.take_help(SaveData.store, key):
 		return
 	SaveData.save_data()
-	_show_help_card(key, _close_dialog)
+	_say_help(key, _close_dialog, false)
 
 
 ## 要換場景的功能（釣魚、營火之夜）：還沒看過說明就先跳卡，按「知道了」才開始。回傳 true = 這次先跳卡
@@ -2222,10 +2222,18 @@ func help_gate(key: String, then: Callable) -> bool:
 	if not SaveData.enabled or is_instance_valid(_dialog) or not Onboarding.take_help(SaveData.store, key):
 		return false
 	SaveData.save_data()
-	_show_help_card(key, func() -> void:
+	_say_help(key, func() -> void:
 		_close_dialog()
-		then.call())
+		then.call(), true)
 	return true
+
+
+## 像素風：松鼠跳出來講一句話，不遮住頁面（help_say.gd，2026-12-30）；「？」才是整張說明
+func _say_help(key: String, on_ok: Callable, hold: bool) -> void:
+	if not PixelUi.on():
+		_show_help_card(key, on_ok)
+		return
+	_dialog = load("res://scripts/ui/help_say.gd").new().open(self, key, tr(String(Onboarding.HELP[key][3])), on_ok, _show_help_card.bind(key, on_ok, true), hold)
 
 
 ## full = false：只給一句話＋「看更多」（第一次打開功能時跳的卡）；true：完整說明（設定 →「遊戲說明」）
