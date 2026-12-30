@@ -6567,6 +6567,8 @@ html[data-skin] .game-view .bill-bar .drum-group { border-radius: 5px; }
   .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-key, .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-blank { height: clamp(46px, 52cqh, 66px); }
   .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-key canvas { width: clamp(40px, 42cqh, 54px); height: clamp(40px, 42cqh, 54px); }
 }
+.game-view.vs-mode .board-rule-banner { top: auto; bottom: 6px; } /* 掛在下半部：上半部是要擺零件的孔 */
+.game-view.vs-mode .board-rule-banner::before { display: none; }
 @media (max-width: 480px) { .game-view.vs-mode .playfield-bezel { margin: 0 -7px; } }
 /* 矮螢幕：記分板壓成三行（名字＋勝場、錢、珠子＋御守），省下的高度給盤面 */
 @media (max-height: 740px) {

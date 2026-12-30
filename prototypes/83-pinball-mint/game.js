@@ -12925,6 +12925,11 @@
     const mutKey = run.mutator && !run.week ? `m_${run.mutator.id}` : '';
     const mutNew = mutKey && !seenRule[mutKey];
     if (stage.id === 0 && firstStageRun(mode)) { showBillStamp(400); return; }
+    if (run.vs && (isNew || mutNew)) { // 對戰：先記著，擺零件時才掛說明牌（stepVsShow），真的掛出來才算看過
+      run.ruleDue = () => { if (isNew) seenRule[key] = 1; if (mutNew) seenRule[mutKey] = 1; persist(); };
+      if (isNew) showRegionArrivalStamp(ch, null); else showBillStamp(400);
+      return;
+    }
     if (isNew) seenRule[key] = 1;
     if (mutNew) seenRule[mutKey] = 1;
     if (isNew || mutNew) persist();
@@ -13460,6 +13465,7 @@
     }
     setTips(boardRuleBody, bodyText);
     boardRuleBanner.classList.remove('hidden');
+    if (run.vs && run.vs.phase === 'play') autoHideMs = 4500; // 對戰時間在走，自己點開的也會收
     if (autoHideMs > 0) {
       boardRuleTimer = setTimeout(() => hideBoardRuleBanner(), autoHideMs);
     }
@@ -17877,7 +17883,13 @@
         else if (vs.wins[0] !== vs.wins[1]) vsBanner(L(`${vsNameOf(mp)}聽牌！`, `${vsNameOf(mp)}が王手！`, `${vsNameOf(mp)}: MATCH POINT`), vsEventText(), mp, 3, 1.8);
         else vsBanner(L('開打！', '勝負！', 'FIGHT!'), vsEventText(), -1, 3, 1.8);
       }
+      if (vs.phase === 'place') { if (run.ruleDue) { showBoardRuleBanner(0); run.ruleDue(); run.ruleDue = null; sh.rule = true; } }
+      else hideBoardRuleBanner(); // 開打前一定收掉
       sh.phase = vs.phase;
+    }
+    if (sh.rule && vsLocalSide(vs.placer)) { // 對手先擺就掛著慢慢看；輪到自己再留幾秒
+      sh.rule = false;
+      if (!boardRuleBanner.classList.contains('hidden')) boardRuleTimer = setTimeout(hideBoardRuleBanner, 7000);
     }
     if (vs.phase === 'play') {
       [0, 1].forEach(o => { if (vs.roundCash[o] < sh.cash[o]) sh.hurt[o] = 0.35; });
