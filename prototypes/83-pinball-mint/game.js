@@ -225,6 +225,7 @@
   function defaultSave() {
     return {
       playerName: '',
+      doll: '', // 對戰時代表自己的人偶，見 DOLLS
       tutorialDone: false,
       tutorialBonusUsed: false,
       flowBgmMigrated: true,
@@ -17886,7 +17887,10 @@
   function vsHomeSide() { const vs = run.vs; return net ? net.side : vs.bot ? 1 - vs.bot.side : 0; }
   function vsFaceOf(o) {
     const vs = run.vs, bot = vs.bot;
-    if (!bot || bot.side !== o || bot.shadow) return o ? 'vs_two' : 'vs_you';
+    if (o === vsHomeSide()) return dollMine();
+    if (net) return dollOf(net.peerDoll, net.peerName);
+    if (!bot) return DOLLS[(DOLLS.indexOf(dollMine()) + 7) % DOLLS.length]; // 同一台手機的第二個人：固定跟自己不同
+    if (bot.shadow) return dollOf(bot.shadow.doll, bot.shadow.name);
     if (vs.guest) return PATRONS[vs.guest.id].face;
     return { president: 'sp9', patron4: 'bs3', auditor7: 'bs6', broker9: 'bs8' }[bot.level] || `vs_${bot.level}`;
   }
@@ -17910,6 +17914,8 @@
     draw('.vs-cut', k => { k.poly([[-10, a], [400, r], [400, H + 10], [-10, H + 10]], side[me][0]); cuts(k, a + 48, side[me][1]); k.brush([[-10, a], [195, (a + r) / 2 - 1], [400, r]], 13, '#29211f', [1, 1]); });
     draw('.vs-band', k => k.poly([[-10, band / s + 10], [400, band / s - 6], [400, H + 10], [-10, H + 10]], '#29211f'));
   }
+  // 兩邊挑到同一個人偶：對手左右翻過來，兩個人面對面
+  function vsTwin(cv) { cv.classList.toggle('twin', vsFaceOf(0) === vsFaceOf(1)); }
   function vsFig(cv, id) { if (cv.dataset.id !== id && window.drawStoryCut) { cv.dataset.id = id; window.drawStoryCut(cv, id); } }
   const vsDots = o => (run.vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < run.vs.wins[o] ? ' class="on"' : ''}></i>`).join('');
   const vsNameOf = o => net && net.side !== o ? net.peerName || vsSideName(o) : (!net && !run.vs.bot) ? vsSideName(o) : o === vsHomeSide() ? L('你', 'あなた', 'You') : vsSideName(o);
@@ -17927,7 +17933,7 @@
     const tag = (o, cls) => { const s = `$${Math.round(cash[o]).toLocaleString()}`; return `<div class="vs-tag ${cls} s${o}"><b>${escHtml(vsNameOf(o))}</b><strong${s.length > 7 ? ' class="long"' : ''}>${s}</strong><span class="vs-dots">${vsDots(o)}</span></div>`; };
     vsScoreEl.innerHTML = tag(1 - me, 'rival') + tag(me, 'mine');
     const op = vsModal.querySelector('.op'), mine = vsModal.querySelector('.vs-fig.me');
-    vsFig(op, vsFaceOf(1 - me)); vsFig(mine, vsFaceOf(me));
+    vsTwin(op); vsFig(op, vsFaceOf(1 - me)); vsFig(mine, vsFaceOf(me));
     op.classList.toggle('lost', md.win === me); mine.classList.toggle('lost', md.win === 1 - me);
     const nf = vs.nextFirst;
     vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsNameOf(nf)}先挑`, `次は${vsNameOf(nf)}から指名`, `Next: ${vsNameOf(nf)} first`) : '';
@@ -18003,7 +18009,7 @@
     vsMarbleEl.querySelector('.vs-tag b').textContent = vsNameOf(op);
     vsMarbleEl.querySelector('.vs-dots').innerHTML = vsDots(op);
     vsMarbleDesc.textContent = !net && !vs.bot ? L('別偷看', '見ないで', 'No peeking!') : vs.marLock[op] ? L('選好了', '決定済み', 'Ready') : L('還在選…', '選び中…', 'Choosing…');
-    vsFig(vsMarbleEl.querySelector('.op'), vsFaceOf(op));
+    vsTwin(vsMarbleEl.querySelector('.op')); vsFig(vsMarbleEl.querySelector('.op'), vsFaceOf(op));
     if (window.warmStoryCut) window.warmStoryCut([vsFaceOf(me)]); // 結算要用的先畫
     const pool = vsOwnedMarbles();
     if (who >= 0 && !pool.some(mo => mo.id === vsMarbleSel)) {
@@ -18592,9 +18598,21 @@
       mar: marbleById(String(s.mar)) ? String(s.mar) : '', cos: { crest: cos.crest, title: cos.title, plate: cos.plate }, bot: !!s.bot };
   }
   function plateMar() { return [save.plateMar, save.vsLastMar, save.equippedMarble].find(id => id && marbleById(id) && (id === 'brass' || save.unlockedMarbles.includes(id))) || 'brass'; }
+  // 對戰的人偶：在名札頁挑，免費。沒挑過就照名字固定給一個並記下來，之後改名字也不會換人
+  const DOLLS = Array.from({ length: 20 }, (_, i) => `pl${String(i).padStart(2, '0')}`);
+  function dollOf(id, name) {
+    if (DOLLS.includes(id)) return id; // 對手傳來的編號也走這裡，不認得的不用
+    let h = 7;
+    for (const ch of String(name || '')) h = (h * 31 + ch.codePointAt(0)) % 9973;
+    return DOLLS[h % DOLLS.length];
+  }
+  function dollMine() {
+    if (!DOLLS.includes(save.doll)) save.doll = dollOf('', save.playerName);
+    return save.doll;
+  }
   function plateMine() {
     const l = save.ladder || {}, g = l.games || 0;
-    return { name: ladderName(), rating: g ? l.rating || 1000 : 0, peak: g ? Math.max(l.peak || 0, l.rating || 1000, walletOn() ? walletState().peak || 0 : 0) : 0, games: g, mar: plateMar(), cos: { ...netMyCos() } };
+    return { name: ladderName(), rating: g ? l.rating || 1000 : 0, peak: g ? Math.max(l.peak || 0, l.rating || 1000, walletOn() ? walletState().peak || 0 : 0) : 0, games: g, mar: plateMar(), doll: dollMine(), cos: { ...netMyCos() } };
   }
   // 名字字級：照字數縮；縮到太小就折成兩行
   function nameEm(name) { let w = 0; for (const ch of String(name)) w += ch.charCodeAt(0) < 256 ? 0.62 : 1.04; return Math.max(1, w); }
@@ -19448,6 +19466,7 @@
           net.peer = m.id;
           friendRoomSet(null); // 有人進來了，房號從好友名冊收起來
           net.peerCos = vsCosSanitize(m.cos);
+          net.peerDoll = m.card ? m.card.doll : '';
           net.peerName = m.card ? plateClean(m.card).name : ''; // 選珠、結算、記分牌都寫對手的名字
           net.peerCharms = Array.isArray(m.charms) ? m.charms : [];
           net.peerLid = ladderValidId(m.lid);
@@ -19488,6 +19507,7 @@
     if (m.t === 'welcome') {
       net.peer = 'host';
       net.peerName = m.card ? plateClean(m.card).name : '';
+      net.peerDoll = m.card ? m.card.doll : '';
       netModal.classList.add('hidden');
       startStage(m.stageId, 'versus');
       gameView.classList.add('net-mode');
@@ -25370,6 +25390,7 @@
     renderNameTitlePick();
     nameModal.classList.remove('hidden');
     renderNamePlate(); // 字級照木牌實際寬度算，要先顯示
+    renderNameDolls(true);
   }
 
   // 木名札：名字直接寫在牌上，字數多就縮小；左邊的圓印蓋第一個字
@@ -25378,6 +25399,27 @@
     const wide = chars.reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0);
     playerNameInput.style.fontSize = `${Math.max(12, Math.min(34, Math.floor(((playerNameInput.clientWidth || 196) - 10) / Math.max(1, wide))))}px`;
     document.getElementById('nameSeal').textContent = chars.find(ch => ch.trim()) || '客';
+  }
+
+  // 人偶排成一列左右滑，點了就換，跟頭銜一樣不用按確定
+  function renderNameDolls(center) {
+    const box = document.getElementById('nameDolls'), cur = dollMine();
+    box.setAttribute('aria-label', L('對戰的人偶', '対戦の人形', 'Match character'));
+    if (!box.children.length) DOLLS.forEach((id, i) => {
+      const b = document.createElement('button'), cv = document.createElement('canvas');
+      b.type = 'button'; b.className = 'name-doll'; b.dataset.id = id;
+      b.setAttribute('aria-label', L(`人偶 ${i + 1}`, `人形 ${i + 1}`, `Character ${i + 1}`));
+      cv.width = 160; cv.height = 192; b.appendChild(cv);
+      b.addEventListener('click', () => {
+        if (save.doll === id) return;
+        save.doll = id; persist(); sfxWoodThud(); renderNameDolls();
+      });
+      box.appendChild(b);
+      if (window.drawStoryPortrait) window.drawStoryPortrait(cv, id);
+    });
+    [...box.children].forEach(b => { const on = b.dataset.id === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const on = box.querySelector('.on');
+    if (center && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
   }
 
   // 頭銜是一排掛著的布牌，點一下就換到木牌上；還沒拿到任何頭銜就不顯示這一排
