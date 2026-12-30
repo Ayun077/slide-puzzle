@@ -394,7 +394,7 @@
   };
   // 店裡的櫃檯（意見箱的背景）：上面暖簾和窗，後面一排彈珠台，下面檯面。base＝檯面高度，catX＝貓坐的位置
   // 不會動的先畫好存著；回傳 tick(秒, 紙投出去幾秒)，每格只重畫彈珠台和貓那一條
-  function drawCounter(cv, w, h, base, catX, still, shelf, paint) { // still：不會動的背景（電腦版兩側），直接畫在一般記憶體，不留底圖；shelf：彈窗用，機台和貓移到紙卡上緣那一層，檯面照舊在 base；paint：牆換成這個顏色（換區車票）
+  function drawCounter(cv, w, h, base, catX, still, shelf, paint, perch) { // still：電腦版兩側。背景 cv 直接畫在一般記憶體、只畫一次；會動的機台和貓畫在 still 這條上；shelf：彈窗用，機台和貓移到紙卡上緣那一層，檯面照舊在 base；paint：牆換成這個顏色（換區車票）；perch：貓改坐在這個高度（設定頁的收音機頂上），catX 給 null 就不畫貓
     const back = c, r0 = rough, s0 = stare, night = skin !== 'day', P = '#eae3d0', U = '#3d55c2', K = '#29211f', R = '#ff7d6a', D = '#a5332a';
     const bg = still ? cv : document.createElement('canvas');
     cv.width = bg.width = Math.round(w * 2); cv.height = bg.height = Math.round(h * 2);
@@ -414,7 +414,7 @@
     if (night) brush([[side - 6, winB + 5], [mid, winB + 6], [w - side + 6, winB + 5]], 3, U, [0.8, 0.6]);
     // 後面的彈珠台
     grp(71); const n = Math.floor((w + 20) / 46), x0 = mid - (n - 1) * 23;
-    const machines = t => { if (tight) return; for (let i = 0; i < n; i++) machine(x0 + i * 46, foot - 8, i % 2 ? P : R, i % 2 ? U : P, K, i % 2 ? P : U, t + 2.2 + i * 0.41, 20 + i); };
+    const machines = (t, gap = -1) => { if (tight) return; for (let i = 0; i < n; i++) if (Math.abs(x0 + i * 46 - mid) > gap) machine(x0 + i * 46, foot - 8, i % 2 ? P : R, i % 2 ? U : P, K, i % 2 ? P : U, t + 2.2 + i * 0.41, 20 + i); };
     machines(0);
     // 暖簾
     grp(72); const m = Math.max(6, Math.round(w / 62)), nw = w / m;
@@ -431,8 +431,23 @@
       const look = gaze(t, [[0.9, 0.5], [0.3, 0], [0.9, 0.7], [-0.8, 0.6]], 2.6, 0), v = sent > 0 && sent < 2 ? Math.min(1, sent / 0.12, (2 - sent) / 0.2) : 0;
       if (v) { const f = Math.max(0, Math.min(1, (sent - 0.2) / 0.42)) ** 2; look.at = [0.5 + f * 0.5, f].map((to, i) => look.at[i] + (to - look.at[i]) * v); look.shut = sent > 1.3 && sent < 1.43; }
       const hop = sent > 0.62 && sent < 0.88 ? Math.sin((sent - 0.62) / 0.26 * Math.PI) * 6 : 0;
-      put(catX, foot + (shelf ? -9 : 3) - hop, v * 0.06, 0.92, () => cat({ slot: 'cat2', look, fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
-    if (still) { const m0 = slotMem; slotMem = { willReadFrequently: true }; puss(0); slotMem = m0; c = back; rough = r0; stare = s0; return null; }
+      put(catX, (perch || foot) + (shelf ? -9 : 3) - hop, v * 0.06, 0.92, () => cat({ slot: 'cat2', look, fur: K, mark: P, white: P, iris: U, ink: K, blush: '#ec5f55', nose: R, collar: R, bell: P, contour: P }, t, true)); };
+    if (still) {
+      const mem = { willReadFrequently: true }, m0 = slotMem, top = base - 112, tall = 124, under = document.createElement('canvas');
+      still.width = under.width = cv.width; still.height = under.height = tall * 2;
+      still.style.top = top + 'px'; still.style.height = tall + 'px';
+      under.getContext('2d', mem).drawImage(cv, 0, -top * 2);
+      slotMem = mem; puss(0); slotMem = m0; c = back; rough = r0; stare = s0;
+      return t => {
+        const back = c, r0 = rough, s0 = stare, m0 = slotMem;
+        c = still.getContext('2d'); rough = 1; stare = 0; slotMem = mem;
+        c.setTransform(2, 0, 0, 2, 0, -top * 2);
+        c.drawImage(under, 0, top, under.width / 2, tall);
+        clip(0, top, w, base - 14 - top, () => machines(t, 200)); // 中間被遊戲擋住，不畫
+        puss(t);
+        c = back; rough = r0; stare = s0; slotMem = m0;
+      };
+    }
     c = cv.getContext('2d', GPU); // 每格重畫；底圖 bg 只畫一次，放一般記憶體
     const lay = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.scale(2, 2); puss(0); };
     lay();
@@ -443,6 +458,7 @@
       const back = c, r0 = rough, s0 = stare;
       c = cv.getContext('2d'); rough = 1; stare = 0;
       c.drawImage(bg, 0, y0 * 2, bg.width, bh * 2, 0, y0, bg.width / 2, bh);
+      if (perch) { const y = Math.max(0, perch - 112), k = perch + 12 - y; c.drawImage(bg, 0, y * 2, bg.width, k * 2, 0, y, bg.width / 2, k); }
       clip(0, y0, w, foot - 14 - y0, () => machines(t)); // 檯面擋住機台的腳
       puss(t, sent);
       c = back; rough = r0; stare = s0;
@@ -491,7 +507,17 @@
   }
 
   const deskArt = {
-    frame: (w, h, line) => art(w, h, 80 + Math.round(w + h) % 19, () => slab(2.4, 2.4, w - 4.8, h - 4.8, 8, '', line, 3.6)),
+    frame: (w, h, line, fill = '') => art(w, h, 80 + Math.round(w + h) % 19, () => slab(2.4, 2.4, w - 4.8, h - 4.8, 8, fill, line, 3.6)),
+    // 魂匣與名札板（game.js 的 popInk 照大小貼）
+    rays: (w, h, line) => art(w, h, 140, () => { // 墨底藍放射紋，中心在珠子那裡
+      c.save(); trace(rounded(2.4, 2.4, w - 4.8, h - 4.8, 8)); c.clip(); c.fillStyle = K0; c.fillRect(0, 0, w, h);
+      const x = w / 2, y = h * 0.56, r = w; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + hash(i + 700) * 0.16, b = a + 0.17 + hash(i + 740) * 0.12; poly([[x, y], [x + Math.cos(a) * r, y + Math.sin(a) * r], [x + Math.cos(b) * r, y + Math.sin(b) * r]], '#3d55c2'); }
+      c.restore(); slab(2.4, 2.4, w - 4.8, h - 4.8, 8, '', line, 3.6);
+    }),
+    plank: (w, h) => art(w, h, 150, () => { slab(2.4, 2.4, w - 4.8, h - 6.4, 9, '', K0, 3.6); brush([[8, h - 4], [w / 2, h - 3.4], [w - 8, h - 4]], 6.4, K0, [0.6, 0.5]); }), // 下緣粗一點，看得出木板厚度
+    rope: () => art(6, 34, 155, () => brush([[3, 0], [3.5, 17], [3, 34]], 4, D0, [1, 0.9])),
+    seal: () => art(44, 44, 160, () => disc(22, 22, 20.5, D0)),
+    rail: (w, line) => art(w, 8, 165, () => brush([[1, 4], [w / 2, 4.4], [w - 1, 3.8]], 6, line, [0.8, 0.6])),
     rule: w => art(w, 6, 100, () => brush([[1, 3], [w / 2, 3.4], [w - 1, 3]], 3.8, K0, [0.8, 0.5], 0.3)),
     chest: (w, h, line) => art(w + 24, h, 110, () => { // 箱蓋兩邊各多出 12
       const slot = h > 70 ? 40 : 25; slab(14, 8, w - 4, h - 11, 9, '#3d55c2', line, 3.8); slab(2.5, 2.5, w + 19, 18, 4, P0, line, 3.6);
@@ -504,7 +530,29 @@
     bills: n => art(100, 54, 130 + n, () => { for (let k = n - 1; k >= 0; k--) put(50 + (n > 1 ? (k % 2 ? 5 : -2) : 0), 30 - (n - 1) * 2.5 + k * 5, (n > 1 ? (k % 2 ? 7 : -5) : 0) * Math.PI / 180, 1, () => { box(-22, -15, 44, 26, K0); box(-19.6, -12.8, 39.2, 21.4, P0); box(-19.6, -12.8, 39.2, 5.4, D0); brush([[-14, -1], [-4, -1.6], [5, -1]], 2.6, K0); brush([[-14, 4.4], [-3, 4]], 2.4, K0); }); })
   };
 
+  // 設定的收音機：同一支筆刷。line 是機身的線（白天墨色、晚上紙色），貼在哪由 game.js 的 inkRadio 量
+  const B0 = '#3d55c2', R0 = '#ff7d6a', Y0 = '#f6c453';
+  const radioArt = {
+    body: (w, h, fill, line) => art(w, h, 200, () => slab(3, 3, w - 6, h - 6, 24, fill, line, 5)),
+    grille: (w, h) => art(w, h, 210, () => { slab(2.4, 2.4, w - 4.8, h - 4.8, 15, B0, K0, 3.6); for (let x = 12; x < w - 8; x += 9) { const e = Math.max(0, 16 - Math.min(x, w - x)) * 0.5; brush([[x, 5 + e], [x + 0.6, h / 2], [x, h - 5 - e]], 2.6, K0, [1, 0.7]); } }),
+    sign: (w, h) => art(w, h, 220, () => slab(2.4, 2.4, w - 4.8, h - 4.8, 8, R0, K0, 3.6)),
+    dial: (w, h) => art(w, h, 230, () => { slab(2.4, 2.4, w - 4.8, h - 4.8, 9, Y0, K0, 3.6); for (let i = 0, x = 12; x < w - 9; x += 9, i++) brush([[x, 7], [x, i % 4 ? 13 : 17]], i % 4 ? 2 : 2.8, K0, [1, 0.6]); }),
+    needle: h => art(8, h, 240, () => { brush([[4, 1], [4.3, 11], [4, 22]], 4.4, D0, [1, 0.6]); brush([[4, h - 10], [4, h - 1]], 4.4, D0, [0.6, 1]); }),
+    ticks: () => art(112, 112, 250, () => { for (let i = 0; i <= 20; i++) { const a = (-225 + i * 13.5) * Math.PI / 180, r = i % 5 ? 48.5 : 46; brush([[56 + Math.cos(a) * r, 56 + Math.sin(a) * r], [56 + Math.cos(a) * 55, 56 + Math.sin(a) * 55]], i % 5 ? 3 : 4, K0, [0.8, 1]); } }),
+    knob: line => art(84, 84, 260, () => { disc(42, 42, 41, line); disc(42, 42, 37.6, K0); disc(42, 42, 14, Y0); brush([[42, 7], [42.4, 16], [42, 25]], 6.4, P0, [0.9, 0.7]); }),
+    lamp: (on, line) => art(24, 24, 270, () => { disc(12, 12, 11, line); disc(12.2, 11.8, 8, on ? R0 : line === K0 ? P0 : K0); }),
+    lever: (on, line) => art(52, 30, 280, () => { slab(2.4, 2.4, 47.2, 25.2, 12.4, on ? R0 : '', line, 3.2); }),
+    bead: col => art(20, 20, 290, () => disc(10, 10, 9, col)),
+    fold: (w, line) => art(w, 6, 300, () => brush([[1, 3], [w / 3, 3.5], [w * 0.7, 2.6], [w - 1, 3]], 3.2, line, [0.7, 0.4], 0.3)),
+    // 四顆琴鍵上的東西：唱片、名札、鑰匙、投了紙的意見箱
+    record: () => art(36, 36, 310, () => { disc(18, 18, 16.4, K0); [12.4, 9.4].forEach(r => brush(ring(18, 18, r, r, 14).slice(0, 6), 1.3, P0)); disc(18, 18, 6.2, R0); disc(18, 18, 1.8, P0); }),
+    name: () => art(36, 36, 320, () => { brush([[18, 1], [18, 8]], 3, K0); slab(5, 6.5, 26, 27, 4, P0, K0, 3); box(6.8, 8.2, 22.4, 6, B0); brush([[11, 20], [18, 19.6], [25, 20]], 2.6, K0); brush([[11, 26.5], [16, 26.2], [21, 26.5]], 2.6, K0); }),
+    key: () => art(36, 36, 330, () => put(18, 18, -0.75, 1, () => { brush([[-2, 0], [6, 0.3], [17, 0]], 7, K0, [1, 1]); brush([[9, 0], [9, 8]], 5.4, K0, [1, 1]); brush([[15, 0], [15, 7]], 5.4, K0, [1, 1]); disc(-8, 0, 9.6, K0); disc(-8, 0, 6.8, Y0); disc(-9.4, 0, 2.6, K0); })),
+    post: () => art(36, 36, 340, () => { put(18, 10, 0.1, 1, () => { box(-8.5, -9.5, 17, 18, K0); box(-6.2, -7.3, 12.4, 14, P0); brush([[-3.6, -3], [3.6, -3.2]], 1.9, K0); }); slab(3, 16, 30, 17.5, 3.4, B0, K0, 3); box(8, 18.4, 20, 4, K0); })
+  };
+
   window.SHOWA_TITLE = {
+    radio: radioArt,
     pen(ctx, r, fn) { const back = c, r0 = rough; c = ctx; rough = r; try { fn({ grp, box, disc, brush, loop }); } finally { c = back; rough = r0; } }, // 借筆刷給別的畫面
     counter: drawCounter, bowl: drawBowl, desk: deskArt,
     wood: woodTexture, skin: setSkin, draw: drawTitleShop,

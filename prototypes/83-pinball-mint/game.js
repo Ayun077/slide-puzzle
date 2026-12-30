@@ -2492,13 +2492,78 @@
     }
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
     const tag = document.getElementById('signVinylTag');
-    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(mode || L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
+    if (musicMenuBtn) musicMenuBtn.innerHTML = slipHtml('record', L('換音樂', '曲を選ぶ', 'Songs'), escHtml(mode || L(rec.name, rec.ja, rec.en)));
     if (tag) tag.textContent = L('換曲', '選曲', 'Music');
     // 還沒開過點唱機、也沒買過唱片的人，唱盤上點一顆紅點
     signVinylBtn.classList.toggle('has-new', !(save.shopSeen && save.shopSeen.juke) && (save.unlockedRecords || []).length < 2);
   }
 
   // 收音機轉鈕：角度與數字跟著音量走（0 → -135 度、100 → +135 度）
+  // 設定底下的四顆琴鍵：上面大字是「按了做什麼」，下面小字是現在的狀態
+  const slipHtml = (ico, act, now) => `<i class="slip-ico ${ico}"></i><b>${act}</b><em>${now}</em>`;
+  // 收音機的線條跟意見箱、店門口同一支筆刷：照每一塊的大小畫好，貼成底圖。打開、換語言、轉螢幕時大小會變，就重貼
+  const radioInk = {};
+  function inkRadio(todo) { // todo 給陣列＝先不畫，只把還沒畫的列進去（見 warmRadio）
+    todo = Array.isArray(todo) ? todo : null;
+    const T = window.SHOWA_TITLE, box = settingsModal.querySelector('.radio');
+    if (!T || !T.radio || !box || !box.offsetWidth) return;
+    const day = document.documentElement.dataset.skin === 'day', K = '#29211f', P = '#eae3d0', line = day ? K : P;
+    const art = (kind, ...a) => { const k = kind + a; const make = () => radioInk[k] || (radioInk[k] = `url(${(T.radio[kind] || T.desk[kind])(...a)})`); if (todo && !radioInk[k]) { todo.push(make); return ''; } return make(); };
+    const lay = (sel, make) => box.querySelectorAll(sel).forEach(e => { const w = e.offsetWidth, h = e.offsetHeight; if (w && h) e.style.setProperty('--ink', make(w, h)); });
+    box.style.setProperty('--ink', art('body', box.offsetWidth, box.offsetHeight, day ? P : K, line));
+    lay('.radio-grille', (w, h) => art('grille', w, h));
+    lay('.radio-grille h2', (w, h) => art('sign', w, h));
+    lay('.radio-dial', (w, h) => art('dial', w, h));
+    lay('.dial-needle', (w, h) => art('needle', h));
+    lay('.radio-slip', (w, h) => art('frame', w, h, K, '#cfc19c'));
+    lay('#closeSettingsBtn', (w, h) => art('frame', w, h, K, '#ff7d6a'));
+    lay('#resetSaveBtn.armed', (w, h) => art('frame', w, h, day ? K : P, '#a5332a'));
+    lay('.radio-switches', w => art('fold', w, day ? '#6b6156' : '#a89f8e'));
+    const put = (n, v) => box.style.setProperty(n, v);
+    put('--ticks', art('ticks')); put('--knob', art('knob', line));
+    put('--lamp0', art('lamp', false, line)); put('--lamp1', art('lamp', true, line));
+    put('--lever0', art('lever', false, line)); put('--lever1', art('lever', true, line));
+    put('--bead0', art('bead', day ? '#6b6156' : '#a89f8e')); put('--bead1', art('bead', K));
+    ['record', 'name', 'key', 'post'].forEach(k => put('--ico-' + k, art(k)));
+    if (!todo) box.classList.add('inked');
+    radioScene(box, todo);
+  }
+  // 第一次畫要半秒（慢手機）：人在主頁閒著時一次畫一小塊存好，打開設定就不會頓
+  function warmRadio() {
+    const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60)), busy = () => run || titleUp || hubView.classList.contains('hidden') || !settingsModal.classList.contains('hidden');
+    if (busy()) { setTimeout(warmRadio, 3000); return; }
+    const todo = [];
+    settingsModal.classList.remove('hidden'); inkRadio(todo); settingsModal.classList.add('hidden'); // 同一口氣量完就收起來，畫面上不會出現
+    const next = () => { if (!todo.length) return; if (busy()) { setTimeout(next, 3000); return; } todo.shift()(); idle(next); };
+    idle(next);
+  }
+  if (!globalThis.__SHOWA_HEADLESS) window.addEventListener('load', () => setTimeout(warmRadio, 6000), { once: true });
+  // 設定的滿版背景：跟意見箱同一間店，收音機放在櫃檯上，貓坐在收音機頂上（上面太擠就不畫貓）
+  let rsCv = null, rsKey = '', rsTick = null, rsRaf = 0, rsLast = 0, rsBorn = 0;
+  function radioScene(box, todo) {
+    const draw = window.SHOWA_TITLE.counter, w = settingsModal.clientWidth, h = settingsModal.clientHeight;
+    if (!draw || !w || !h) return;
+    const m = settingsModal.getBoundingClientRect(), k = m.width / settingsModal.offsetWidth || 1, a = box.getBoundingClientRect();
+    const top = Math.round((a.top - m.top) / k), base = Math.round(Math.min(h - 14, (a.bottom - m.top) / k + 8)), right = Math.round((a.right - m.left) / k);
+    const sides = document.getElementById('stageScene'), seat = top > 92 && !(sides && sides.offsetWidth) ? top : null; // 電腦版兩側的店裡已經有貓，不畫第二隻
+    const key = [w, h, base, seat, right, document.documentElement.dataset.skin].join();
+    if (!rsCv) { rsCv = document.createElement('canvas'); rsCv.className = 'radio-scene'; rsCv.setAttribute('aria-hidden', 'true'); settingsModal.prepend(rsCv); }
+    const make = () => { if (key !== rsKey) { rsKey = key; rsTick = draw(rsCv, w, h, base, seat && right - 74, false, 0, '', seat); rsBorn = performance.now(); } };
+    if (todo) { todo.push(make); return; }
+    make();
+    if (!rsRaf && !lessMotion()) rsRaf = requestAnimationFrame(radioStep);
+  }
+  function radioStep(now) { // 一秒三十格；設定關掉就停，意見箱蓋在上面時先不畫
+    rsRaf = 0;
+    if (settingsModal.classList.contains('hidden') || lessMotion()) return;
+    const over = document.getElementById('feedbackModal');
+    if (now - rsLast >= 30 && !(over && over.offsetWidth)) { rsLast = now; rsTick(Math.max(0, now - rsBorn) / 1000); }
+    rsRaf = requestAnimationFrame(radioStep);
+  }
+  if (window.ResizeObserver && !globalThis.__SHOWA_HEADLESS) {
+    const ro = new ResizeObserver(inkRadio);
+    [settingsModal, ...settingsModal.querySelectorAll('.radio, .radio-grille h2, .radio-slips')].forEach(e => ro.observe(e));
+  }
   function syncKnobs() {
     [[bgmVolRange, bgmVolVal], [sfxVolRange, sfxVolVal]].forEach(([r, v]) => {
       v.textContent = r.value;
@@ -3094,7 +3159,7 @@
     { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         hook: '一發雙珠', hookJa: '一発二玉', hookEn: 'Double Shot', chips: [['雙發機率', '二玉確率', 'Chance', '35%']], stat: '35% 一次射 2 顆（第 2 顆 65% 初值） · 撞風車多分 1 顆', statJa: '35%で2玉発射（2玉目は価値65%）・風車でもう1玉増える', statEn: '35% to launch 2 balls (2nd at 65%) · +1 ball from pinwheels' },
     { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3, mainPay: 1.55,    tag: '零件印鈔', tagJa: '部品で直稼ぎ', tagEn: 'Cash Engine',   hook: '撞件噴錢', hookJa: '現金直撃', hookEn: 'Cash Splash', chips: [['每撞零件', '部品ごと', 'Per part hit', '+$30']], stat: '撞到零件立刻 +$30（★2 兩倍、★3 三倍）', statJa: '部品に当たるとすぐ +$30（★2は2倍、★3は3倍）', statEn: '+$30 cash per part hit (x2 at ★2, x3 at ★3)' },
     { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, mainPay: 1.3, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    hook: '細釘養珠', hookJa: '小釘育ち', hookEn: 'Pin Grinder', chips: [['細釘幣值', '小釘価値', 'Value per pin', '+8']], stat: '撞細銅釘：幣值 +8 · 另有 35% 機率 +$20', statJa: '小釘に当たると玉の価値 +8・35%で +$20', statEn: 'Fine pins: +8 value · 35% chance of +$20' },
-    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全ポケット強化',     tagEn: 'Slot Master',   hook: '袋袋加碼', hookJa: '全ポケット増額', hookEn: 'Every Pocket', chips: [['全ポケット倍率', '全ポケット倍率', 'All pockets', '+3']], stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・両端に入ると45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全ポケット強化',     tagEn: 'Slot Master',   hook: '袋袋加碼', hookJa: '全ポケット増額', hookEn: 'Every Pocket', chips: [['全袋倍率', '全ポケット倍率', 'All pockets', '+3']], stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・両端に入ると45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
     { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   hook: '花開爆賞', hookJa: '満開大当', hookEn: 'Full Bloom', chips: [['開花進袋', '開花入賞', 'In bloom', 'x1.65']], stat: '花瓣開著時落袋 x1.65 · 50% 不消耗花瓣', statJa: '開花中の入賞 x1.65・50%で花弁を消費しない', statEn: 'Pockets x1.65 while petals are open · 50% to keep the petal' },
     { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       hook: '七連大賞', hookJa: '七連大賞', hookEn: 'Lucky Sevens', chips: [['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$77']], stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごとに +$77・玉の価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
     { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5, mainPay: 1.55,    tag: '小物大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', hook: '小物加持', hookJa: '縁起全開', hookEn: 'Relic Power', chips: [['每級幣值', 'Lvごと価値', 'Value per Lv', '+6']], stat: '開局送 1 個小物 · 小物每 1 級，初值 +6 · 補給重抽半價', statJa: '開始時に縁起物 +1・縁起物1Lvごとに玉の価値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
@@ -3200,7 +3265,7 @@
     taichi: { name: '陰陽魂', nameJa: '陰陽の魂', nameEn: 'Twin Soul', fx: ['雙發', '二玉発射', 'Double shot', '15%'], col: '#7fe0dc', ink: '#1f5e63', val: 0.15 },
     koban:  { name: '小判魂', nameJa: '小判の魂', nameEn: 'Koban Soul', fx: ['每撞零件', '部品ごと', 'Per part hit', '+$12'], col: '#ffd75e', ink: '#9a6a10', val: 12 },
     amber:  { name: '琥珀魂', nameJa: '琥珀の魂', nameEn: 'Amber Soul', fx: ['細釘幣值', '小釘価値', 'Fine pin value', '+3'], col: '#ffa64d', ink: '#b0560f', val: 3 },
-    jade:   { name: '翠玉魂', nameJa: '翡翠の魂', nameEn: 'Jade Soul', fx: ['全ポケット倍率', '全ポケット倍率', 'All pockets', '+1'], col: '#7fe5ae', ink: '#1c5e48', val: 1 },
+    jade:   { name: '翠玉魂', nameJa: '翡翠の魂', nameEn: 'Jade Soul', fx: ['全袋倍率', '全ポケット倍率', 'All pockets', '+1'], col: '#7fe5ae', ink: '#1c5e48', val: 1 },
     sakura: { name: '夜櫻魂', nameJa: '夜桜の魂', nameEn: 'Sakura Soul', fx: ['開花進袋', '開花入賞', 'In bloom', 'x1.25'], col: '#ff9dbb', ink: '#b84b68', mul: 1, val: 1.25 },
     lucky7: { name: '七福魂', nameJa: '七福の魂', nameEn: 'Lucky Soul', fx: ['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$35'], col: '#ff7a3c', ink: '#9e1f1b', val: 35 }
   };
@@ -6765,7 +6830,7 @@
   const backFetch = () => backLoad || (backLoad = new Promise((ok, no) => {
     if (globalThis.__SHOWA_HEADLESS) { no(new Error('headless')); return; }
     const s = document.createElement('script');
-    s.src = './back-print.js?v=7';
+    s.src = './back-print.js?v=10';
     s.onload = () => (window.BACK_PRINT ? ok(window.BACK_PRINT) : no(new Error('back-print')));
     s.onerror = () => no(new Error('back-print'));
     document.head.appendChild(s);
@@ -7809,7 +7874,7 @@
     const lever = (b, on) => { if (b) { b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); } };
     lblShake.textContent = L('震動', '振動', 'Shake');
     lever(shakeToggleBtn, save.settings.shake !== false);
-    if (lblMixAudio) lblMixAudio.textContent = L('邊聽自己的歌', '自分の曲も流す', 'Keep my music');
+    if (lblMixAudio) lblMixAudio.textContent = L('不打斷手機音樂', 'スマホの音楽を止めない', 'Keep phone music');
     const notifyBtn = document.getElementById('notifyToggleBtn');
     if (notifyBtn) {
       notifyBtn.classList.toggle('hidden', !notifyPlugin());
@@ -7821,7 +7886,7 @@
       lblMixAudioNote.textContent = L('遊戲配樂會換成簡單版', 'ゲームの曲は簡易版になります', 'Game music switches to a simple version');
       lblMixAudioNote.classList.toggle('hidden', !save.settings.mixAudio || audioSessionSupported());
     }
-    openNameFromSetBtn.innerHTML = `${uiIcon('account')}<b>${escHtml(save.playerName || L('取個名字', '名前を決める', 'Set a name'))}</b><em>${L('改名', '変更', 'Edit')}</em>`;
+    openNameFromSetBtn.innerHTML = slipHtml('name', L('改名字', '名前変更', 'Rename'), escHtml(save.playerName || L('還沒取', '未設定', 'Not set')));
     closeSettingsBtn.textContent = L('完成', '完了', 'Done');
     { const li = Math.max(0, [...langPills].findIndex(p => p.dataset.lang === (save.settings.lang || 'zh-Hant'))), nd = document.getElementById('dialNeedle'); if (nd) nd.style.setProperty('--at', li); }
     langPills.forEach(p => p.classList.toggle('active', p.dataset.lang === (save.settings.lang || 'zh-Hant')));
@@ -14082,14 +14147,25 @@
 
   // 電腦版：機台後面鋪滿一間店（跟意見箱同一張場景），兩側是貼在牆上的紙。手機看不到，不畫
   const sceneMq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 640px)') : null; // 跟 style.css 的 .stage-scene 同一個寬度
-  let sceneKey = '';
+  let sceneKey = '', sceneTick = null, sceneRaf = 0, sceneLast = 0;
+  // 機台和貓一秒動 30 格；店門口還蓋著、或玩家要求減少動態時不動
+  function sceneStep(now) {
+    sceneRaf = 0;
+    if (!sceneTick || !sceneMq.matches || stillMotion()) return;
+    sceneRaf = requestAnimationFrame(sceneStep);
+    if (now - sceneLast < 30 || window.SHOWA_TITLE.up()) return;
+    sceneLast = now; sceneTick(now / 1000);
+  }
   function paintStageScene() {
-    const cv = document.getElementById('stageScene'), shop = window.SHOWA_TITLE;
+    const cv = document.getElementById('stageScene'), move = document.getElementById('stageMove'), shop = window.SHOWA_TITLE;
     if (!cv || !sceneMq || !sceneMq.matches || !shop || !shop.counter) return;
     const w = window.innerWidth, h = window.innerHeight, key = [w, h, document.documentElement.dataset.skin].join();
+    if (!sceneRaf && sceneTick) sceneRaf = requestAnimationFrame(sceneStep);
     if (key === sceneKey) return;
     sceneKey = key;
-    shop.counter(cv, w, h, Math.round(h * 0.84), Math.max(60, w / 2 - (w >= 980 ? 360 : 280)), true);
+    sceneTick = shop.counter(cv, w, h, Math.round(h * 0.84), Math.max(60, w / 2 - (w >= 980 ? 360 : 280)), move);
+    sceneTick(0);
+    if (!sceneRaf) sceneRaf = requestAnimationFrame(sceneStep);
   }
   window.addEventListener('resize', () => { paintStageScene(); updateSidePanels(); });
   const sideCard = (title, body, dark) => `<div class="side-card${dark ? ' dark' : ''}"><div class="side-title">${title}</div>${body}</div>`;
@@ -25308,8 +25384,8 @@
     popRoom();
   }
   // ---- 彈窗背後是店裡：暖簾、窗、彈珠台、貓在紙卡上緣後面，下面是櫃檯（title.js 的 drawCounter，跟意見箱同一套）。
-  // 框線也改用同一支筆刷。自己有滿版畫面的不套：結算、有放射紋的突發事件、名畫、挑零件、意見箱 ----
-  const ROOM_SKIP = '#endModal, #eventModal:is([data-mood="dark"], [data-mood="risk"]), #feedbackModal, #vsDraft, .back-view, .branch-modal, .kumade-intro';
+  // 框線也改用同一支筆刷。自己有滿版畫面的不套：結算、有放射紋的突發事件、名畫、挑零件、意見箱、設定（radioScene 自己排）----
+  const ROOM_SKIP = '#settingsModal, #endModal, #eventModal:is([data-mood="dark"], [data-mood="risk"]), #feedbackModal, #vsDraft, .back-view, .branch-modal, .kumade-intro';
   const room = { cv: null, key: '', tick: null, raf: 0, last: 0, t0: 0, ink: {} };
   function roomInk(e) {
     const w = e.offsetWidth, h = e.offsetHeight;
@@ -25318,6 +25394,31 @@
     const url = room.ink[k] || (room.ink[k] = `url(${window.SHOWA_TITLE.desk.frame(w, h, '#29211f')})`);
     if (e.style.getPropertyValue('--ink') !== url) e.style.setProperty('--ink', url);
     e.classList.add('inked');
+  }
+  // 魂匣、名札板：照每一塊的大小用筆刷畫好貼上，畫過的存著
+  function popInk(m) {
+    const T0 = window.SHOWA_TITLE.desk, day = document.documentElement.dataset.skin === 'day', K = '#29211f', line = day ? K : '#eae3d0', R = '#ff7d6a';
+    const lay = (sel, name, fn) => m.querySelectorAll(sel).forEach(e => {
+      const w = e.offsetWidth, h = e.offsetHeight;
+      if (!w || !h) return;
+      const k = [sel, name, w, h, day].join(), url = room.ink[k] || (room.ink[k] = `url(${fn(w, h)})`);
+      if (e.style.getPropertyValue(name) !== url) e.style.setProperty(name, url);
+    });
+    if (m.matches('.soul-modal')) {
+      lay('.soul-stage', '--ink', (w, h) => T0.rays(w, h, line));
+      lay('.soul-box', '--ink', (w, h) => T0.frame(w, h, line, K));
+      lay('.soul-cell', '--cut', (w, h) => T0.frame(w, h, K, K)); // 當遮罩用，底色照狀態換
+    } else if (m === nameModal) {
+      lay('.name-plate', '--ink', (w, h) => T0.plank(w, h));
+      lay('.name-plate', '--rope', () => T0.rope());
+      lay('.name-seal', '--ink', () => T0.seal());
+      lay('.name-dice', '--ink', (w, h) => T0.frame(w, h, K, K));
+      lay('.name-input', '--ink', w => T0.rail(w, '#6b6156'));
+      lay('.name-input', '--ink1', w => T0.rail(w, '#a5332a'));
+      lay('.name-cloth:not(.on)', '--rail', w => T0.rail(w, day ? K : '#a89f8e'));
+      lay('.name-cloth.on', '--rail', w => T0.rail(w, R));
+      lay('.name-cloth.on', '--ink', (w, h) => T0.frame(w + 4, h - 4, R));
+    }
   }
   function roomStep(now) {
     room.raf = 0;
@@ -25347,6 +25448,7 @@
     if (key !== room.key) { room.key = key; room.tick = T0.counter(room.cv, w, h, base, cat, false, shelf, wall); }
     if (room.cv.parentNode !== m) m.prepend(room.cv);
     tray.querySelectorAll('.draft-sign, .show-paper, .season-slip, .show-btn:not(.wide)').forEach(roomInk);
+    popInk(m);
     if (!room.t0) room.t0 = performance.now();
     if (!room.raf && !stillMotion()) room.raf = requestAnimationFrame(roomStep);
   }
@@ -25924,6 +26026,7 @@
     applyLocale();
     renderAccountRow();
     settingsModal.classList.remove('hidden');
+    inkRadio();
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
   [[settingsModal, closeSettingsBtn], [guideModal, closeGuideBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
@@ -25955,7 +26058,7 @@
     authLoad();
     const linked = authLinked();
     b.classList.toggle('linked', linked);
-    b.innerHTML = `${uiIcon('lock')}<b>${linked ? L('已綁定', '連携済み', 'Linked') : L('訪客', 'ゲスト', 'Guest')}</b><em>${linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google')}</em>`;
+    b.innerHTML = slipHtml('key', linked ? L('帳號', 'アカウント', 'Account') : L('綁定帳號', 'アカウント', 'Account'), linked ? L('已綁定', '連携済み', 'Linked') : L('還沒綁定', '未連携', 'Not linked'));
   }
   document.getElementById('accountBtn').addEventListener('click', () => { settingsModal.classList.add('hidden'); openAccountSheet(); });
   langPills.forEach(p => {
@@ -25968,6 +26071,7 @@
       renderAccountRow();
       if (!run) renderHub();
       if (run) { renderPartDrawer(); updatePlayHUD(); updateCoachUI(); }
+      inkRadio(); // 重畫主頁時可能剛好換了日夜
     });
   });
   bgmVolRange.addEventListener('input', () => {
@@ -26010,6 +26114,7 @@
       resetArmed = true;
       resetSaveBtn.classList.add('armed');
       resetSaveBtn.textContent = L('全部刪掉？再點一次', '全部消す？もう一度', 'Erase all? Tap again');
+      inkRadio();
       return;
     }
     localStorage.removeItem(SAVE_KEY);
