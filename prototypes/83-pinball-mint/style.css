@@ -5142,14 +5142,6 @@ html[data-lang="en"] .vs-who .name-title.nt-rank { font-size: 12px; }
 .shout-say.s1::before { left: auto; right: 18px; }
 @keyframes shoutIn { from { transform: translateY(-14px) scale(0.7); opacity: 0; } }
 @keyframes shoutOut { to { opacity: 0; } }
-.shout-pick { position: absolute; left: 50%; width: calc(100% - 44px); max-width: 350px; padding: 10px; background: var(--wood-back) center / 100% 100%; border: 3px solid #29211f; border-radius: 5px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45); transform: translateX(-50%); pointer-events: auto; }
-.shout-pick.mid { top: 50%; transform: translate(-50%, -50%); }
-.shout-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.shout-list button { min-height: 44px; padding: 3px 4px 5px; font-family: var(--font-display); font-size: 18px; font-weight: 900; line-height: 1.15; color: #29211f; background: #eae3d0; border: 2px solid #29211f; border-radius: 3px; box-shadow: 0 3px 0 #29211f; cursor: pointer; }
-.shout-list button:active { transform: translateY(3px); box-shadow: none; }
-html[data-lang="en"] .shout-list button { font-size: 16px; }
-.shout-mute { display: block; min-height: 40px; margin: 6px auto -4px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; color: #f0d8ac; background: none; border: 0; cursor: pointer; }
-.shout-mute.off { color: #f0a08c; }
 .mech-right-btns { display: flex; gap: 6px; }
 .shout-btn:disabled { filter: brightness(0.6) saturate(0.5); }
 .shout-chip { display: flex; align-items: center; gap: 6px; min-height: 42px; margin: 4px auto 0; padding: 3px 16px 5px; font-family: var(--font-display); font-size: 17px; font-weight: 900; color: #29211f; background: #e8bd55; border: 2px solid #29211f; border-radius: 4px; box-shadow: 0 3px 0 #29211f; cursor: pointer; }
@@ -5730,8 +5722,8 @@ html[data-skin="day"] .parlor-mode-card b, html[data-skin="day"] .parlor-mode-ca
 html[data-skin="day"] .b-tab { background: var(--sk-gd), #f3eddd !important; color: var(--sk-k) !important; border: 2px solid var(--sk-k) !important; } html[data-skin="day"] .b-tab.active { background: var(--sk-gl), var(--sk-k) !important; color: var(--sk-p) !important; }
 html[data-skin] .ui-ico { background-color: currentColor !important; }
 /* 白天的牆是深紙色：直接寫在牆上的字改墨色 */
-html[data-skin="day"] :is(.ks-cab .on, #hubContent .codex-head small, .ach-wall h4, .kx-pile em:not(.hot), .mbox-cell b, .look-name :is(strong, span), .drawer-hint, .drawer-hint b, .mech-drawer .drawer-hint, .net-door > b, .net-seek em, .shout-mute, .xch-purse, .wood-tag.dark, .show-say, .guide-tabs button, .guide-nav span, .plate-tip, .soul-say, .name-cloth-none, .ks-shelf footer span, #draftModal:not(.peek) #draftDesc) { color: #29211f; text-shadow: none; }
-html[data-skin="day"] :is(#shoutMute, .shout-mute.off, .soul-say.hot, .guide-tabs button.on) { color: #a5332a; border-color: #a5332a; }
+html[data-skin="day"] :is(.ks-cab .on, #hubContent .codex-head small, .ach-wall h4, .kx-pile em:not(.hot), .mbox-cell b, .look-name :is(strong, span), .drawer-hint, .drawer-hint b, .mech-drawer .drawer-hint, .net-door > b, .net-seek em, .xch-purse, .wood-tag.dark, .show-say, .guide-tabs button, .guide-nav span, .plate-tip, .soul-say, .name-cloth-none, .ks-shelf footer span, #draftModal:not(.peek) #draftDesc) { color: #29211f; text-shadow: none; }
+html[data-skin="day"] :is(#shoutMute, .soul-say.hot, .guide-tabs button.on) { color: #a5332a; border-color: #a5332a; }
 /* 藍色只留給小牌子：沒翻過來的木札、排行的分頁 */
 html[data-skin="day"] :is(.dm-tag:not(.up), .bz-plate.open .bz-wood, .rank-switch button:not(.on)) { background: #3d55c2; }
 html[data-skin="day"] :is(.dm-tag:not(.up), .bz-plate.open .bz-wood b, .rank-switch button:not(.on)) { color: #eae3d0; }
@@ -5900,7 +5892,7 @@ html[data-skin] .side-cloth[data-side="0"] { color: #eae3d0; background: #a5332a
 html[data-skin] .side-cloth[data-side="1"] { color: #eae3d0; background: #3d55c2; }
 html[data-skin] :is(.vs-event-note, .vs-ladder-line) { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
 html[data-skin] .vs-event-note small { color: #29211f; background: #f6c453; }
-html[data-skin] :is(.vs-draft-pool, .net-door, .net-seek, .shout-pick) { border-color: #29211f; border-radius: 0; box-shadow: none; }
+html[data-skin] :is(.vs-draft-pool, .net-door, .net-seek) { border-color: #29211f; border-radius: 0; box-shadow: none; }
 html[data-skin] .vs-draft-item { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
 html[data-skin] .vs-draft-item.taken { background: #a3977d; }
 html[data-skin] .vs-draft-item em { color: #eae3d0; background: #a5332a; border: 0; border-radius: 0; clip-path: var(--print-chip); }
@@ -5917,7 +5909,6 @@ html[data-skin] :is(.fr-go, .fr-cross.sure) { color: #29211f; background: #ff7d6
 html[data-skin] .fr-recent button { color: #3d55c2; border-color: #3d55c2; border-radius: 0; }
 html[data-skin] .fr-stamp { background: #94866c; }
 html[data-skin] .fr-line.on .fr-stamp, html[data-skin] .fr-stamp.on { background: #3d55c2; } html[data-skin] .fr-line.room .fr-stamp, html[data-skin] .fr-stamp.room { background: #a5332a; }
-html[data-skin] .shout-list button { color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
 html[data-skin] .shout-chip { color: #29211f; background: #f6c453; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
 html[data-skin] .shout-say, html[data-skin] .shout-say::before { background: #eae3d0; border-color: #29211f; border-radius: 0; box-shadow: none; }
 /* ===== 其他零碎：小提示條、懸賞紙、排行 ===== */
@@ -5985,8 +5976,8 @@ html[data-skin] .vs-ready-btn { color: #29211f; background: #ff7d6a; border: 3px
 html[data-skin] .vs-knob { background: #a5332a; border-color: #29211f; box-shadow: none; } html[data-skin] .vs-blue .vs-knob { background: #3d55c2; box-shadow: none; }
 html[data-skin] .vs-plunger-meter { background: #29211f; border-color: #29211f; box-shadow: 0 0 0 2px #94866c; }
 /* 圓角：開發者不要方框（2026-12-27） */
-html[data-skin] :is(.game-view .odo-panel, .mech-drawer, .mech-drawer .plunger-btn, .draft-card, .draft-close, .draft-reroll, .coach-banner, .board-rule-banner, .tour-card, .vs-draft-pool, .shout-pick) { border-radius: 10px; }
-html[data-skin] :is(.mech-drawer .drawer-grid, .mech-drawer .wrench-btn, .star-up-btn, .vs-ready-btn, .vs-draft-item, .shout-list button, .shout-say, .tour-next-btn, .auto-fire-btn) { border-radius: 8px; }
+html[data-skin] :is(.game-view .odo-panel, .mech-drawer, .mech-drawer .plunger-btn, .draft-card, .draft-close, .draft-reroll, .coach-banner, .board-rule-banner, .tour-card, .vs-draft-pool) { border-radius: 10px; }
+html[data-skin] :is(.mech-drawer .drawer-grid, .mech-drawer .wrench-btn, .star-up-btn, .vs-ready-btn, .vs-draft-item, .shout-say, .tour-next-btn, .auto-fire-btn) { border-radius: 8px; }
 html[data-skin] :is(.game-view .drum-group, .plunger-meter, .mech-drawer .part-key, .mech-drawer .part-blank, .coach-tag, .board-rule-badge, .vs-draft-item em) { border-radius: 5px; }
 html[data-skin] .vs-draft-item em { clip-path: none; }
 html[data-skin] .draft-card > canvas { border-radius: 7px 7px 0 0; }
@@ -6431,3 +6422,13 @@ html[data-lang="en"] .vs-stamp { font-size: 27px; }
 .vs-side .vs-who { display: block; } .vs-side .vs-who strong { display: block; }
 .vs-side .vs-charm-slot:not(:empty) { display: flex; gap: 2px; margin-top: 2px; } .vs-blue .vs-charm-slot { justify-content: flex-end; }
 .vs-side .charm-badge { flex: none; width: 18px !important; height: 18px !important; }
+/* 喊話盤：底和泡泡由 game.js 的 shoutInk 畫 */
+.shout-pick { position: absolute; left: 50%; width: calc(100% - 28px); max-width: 380px; padding: 24px 16px 8px; transform: translateX(-50%); pointer-events: auto; }
+.shout-pick.mid { left: 0; right: 0; bottom: 0; width: auto; max-width: none; padding: 32px max(20px, calc(50% - 210px)) 14px; transform: none; border-radius: 0 0 12px 12px; overflow: hidden; }
+.shout-pick > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shout-list { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.shout-list button { min-height: 52px; padding: 0 4px 9px; font-family: var(--font-display); font-size: 19px; font-weight: 900; line-height: 1.15; color: #29211f; background: none; border: 0; cursor: pointer; }
+.shout-list button:active { color: #a5332a; transform: translateY(2px); }
+html[data-lang="en"] .shout-list button { font-size: 15px; line-height: 1; }
+.shout-mute { position: relative; display: block; min-height: 40px; margin: 4px auto 0; padding: 0 14px; font-family: var(--font-display); font-size: 15px; font-weight: 900; color: #eae3d0; background: none; border: 0; cursor: pointer; }
+.shout-mute.off { color: #ff7d6a; }

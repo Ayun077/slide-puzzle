@@ -19373,14 +19373,29 @@
     box.appendChild(el);
     setTimeout(() => el.remove(), 6000);
   }
+  // 喊話盤：墨色底斜一邊，每句話是一顆紙色的對話泡泡，跟紅藍對開同一支筆刷
+  function shoutInk(el, mid) {
+    const cv = el.querySelector('canvas'), c = cv.getContext('2d'), pen = window.SHOWA_TITLE && window.SHOWA_TITLE.pen, w = el.clientWidth, h = el.clientHeight;
+    if (!c || !pen || !w) return;
+    const q = Math.min(2, window.devicePixelRatio || 1), o = el.getBoundingClientRect();
+    cv.width = w * q; cv.height = h * q; c.scale(q, q);
+    pen(c, 0.7, k => {
+      k.grp(9);
+      k.poly(mid ? [[-8, 18], [w + 8, 3], [w + 8, h + 8], [-8, h + 8]] : [[2, 12], [w - 2, 2], [w - 3, h - 10], [3, h - 2]], '#29211f');
+      el.querySelectorAll('[data-k]').forEach((b, i) => {
+        const r = b.getBoundingClientRect(), x = r.left - o.left, y = r.top - o.top, W = r.width, H = r.height - 8, t = i % 2 ? x + W - 26 : x + 26, d = i % 2 ? 8 : -8;
+        k.poly([[t - 7, y + H - 4], [t + 7, y + H - 4], [t + d, y + H + 8]], '#eae3d0');
+        k.poly([[x + 7, y + 1], [x + W - 8, y], [x + W, y + 8], [x + W - 1, y + H - 8], [x + W - 8, y + H], [x + 8, y + H - 1], [x, y + H - 8], [x + 1, y + 7]], '#eae3d0');
+      });
+    });
+  }
   function shoutOpen(mid) {
     const box = shoutBox(), hint = box.querySelector('.shout-hint');
     if (hint) hint.remove();
     if (box.querySelector('.shout-pick')) { shoutClose(); return; }
     const el = document.createElement('div'), base = box.getBoundingClientRect();
     el.className = `shout-pick${mid ? ' mid' : ''}`;
-    el.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    el.innerHTML = `<div class="shout-list">${SHOUTS.map((s, i) => `<button type="button" data-k="${i}">${escHtml(L(...s))}</button>`).join('')}</div>
+    el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="shout-list">${SHOUTS.map((s, i) => `<button type="button" data-k="${i}">${escHtml(L(...s))}</button>`).join('')}</div>
       <button type="button" class="shout-mute" role="switch"></button>`;
     if (!mid) el.style.top = `${document.getElementById('playfieldBezel').getBoundingClientRect().top - base.top + 4}px`;
     const mute = el.querySelector('.shout-mute');
@@ -19389,6 +19404,7 @@
     mute.addEventListener('click', () => { save.settings.shoutOff = !save.settings.shoutOff; persist(); sfxWoodThud(); paint(); });
     el.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { if (shoutSend(+b.dataset.k)) shoutClose(); }));
     box.appendChild(el);
+    shoutInk(el, mid);
     document.addEventListener('pointerdown', shoutOutside, true);
     sfxWoodThud();
   }
