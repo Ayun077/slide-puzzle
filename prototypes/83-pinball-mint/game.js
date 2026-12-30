@@ -14079,87 +14079,48 @@
     }
   }
 
+  // 電腦版：機台後面鋪滿一間店（跟意見箱同一張場景），兩側是貼在牆上的紙。手機看不到，不畫
+  const sceneMq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 640px)') : null; // 跟 style.css 的 .stage-scene 同一個寬度
+  let sceneKey = '';
+  function paintStageScene() {
+    const cv = document.getElementById('stageScene'), shop = window.SHOWA_TITLE;
+    if (!cv || !sceneMq || !sceneMq.matches || !shop || !shop.counter) return;
+    const w = window.innerWidth, h = window.innerHeight, key = [w, h, document.documentElement.dataset.skin].join();
+    if (key === sceneKey) return;
+    sceneKey = key;
+    shop.counter(cv, w, h, Math.round(h * 0.84), Math.max(60, w / 2 - (w >= 980 ? 360 : 280)), true);
+  }
+  window.addEventListener('resize', () => { paintStageScene(); updateSidePanels(); });
+  const sideCard = (title, body, dark) => `<div class="side-card${dark ? ' dark' : ''}"><div class="side-title">${title}</div>${body}</div>`;
+  const sideRow = (name, val) => `<div class="side-kv"><span>${name}</span><strong>${val}</strong></div>`;
   function updateSidePanels() {
+    paintStageScene();
     if (!sidePanelLeft || !sidePanelRight || (sidePanelMq && !sidePanelMq.matches)) return; // 窄螢幕看不到側欄，不用做
     const mObj = run ? run.marble : tunedMarble(marbleById(save.equippedMarble) || MARBLES[0]);
-    const st = run ? run.stage : STAGES[0];
-    const gm = REGION_GIMMICKS[st.ch || 0];
-    const boss = run ? currentBoss() : st.boss;
-    const selPart = run ? PARTS[run.selectedPeg] : null;
-
+    let left = '', right = sideCard(L('裝填彈珠', '装備中の玉', 'Your marble'), `<div class="side-ball"><canvas width="112" height="112"></canvas><strong>${T(mObj, 'name')}</strong></div>${marbleHook(mObj)}`);
     if (run) {
-      const mainCharmsHtml = run.mainCharms.map(id => `<div class="side-kv"><span>${charmImg(id)}${L(charmDef(id).zh, charmDef(id).ja, charmDef(id).en)}</span><strong>${L('主線','ステージ','Stage')}</strong></div>`).join('');
-      const relicsHtml = run.relics.length
-        ? run.relics.map(rid => {
-            const r = RELICS.find(x => x.id === rid);
-            const lv = relicLv(rid);
-            return r ? `<div class="side-kv"><span>${charmImg(rid)}${T(r, 'name')}</span><strong>Lv.${lv}</strong></div>` : '';
-          }).join('')
-        : `<div class="side-body">${L('尚未取得小物（突破波次後抽選）', 'まだ縁起物がありません', 'None yet — pick after clearing a wave!')}</div>`;
-
-      sidePanelLeft.innerHTML = `
-        <div class="side-card dark">
-          <div class="side-title">${stageTitle(st)}</div>
-          <div class="side-body">${gm ? `<strong>${L(gm.zh, gm.ja, gm.en)}</strong><br>${L(gm.descZh, gm.descJa, gm.descEn)}` : ''}</div>
-        </div>
-        ${boss && BOSS_INFO[boss] ? `
-          <div class="side-card">
-            <div class="side-title">${L('首領詞綴','ボス規則','Boss Rule')} · ${T(BOSS_INFO[boss], 'tag')}</div>
-            <div class="side-body">${T(BOSS_INFO[boss], 'desc')}</div>
-          </div>` : ''}
-        <div class="side-card">
-          <div class="side-title">${L('持有小物','所持縁起物','Active Relics')} (${run.relics.length})</div>
-          ${mainCharmsHtml}${relicsHtml}
-        </div>
-      `;
-      sidePanelRight.innerHTML = `
-        <div class="side-card">
-          <div class="side-title">${L('裝填彈珠','装備中の玉','Equipped Marble')}</div>
-          <div class="side-body"><strong>${T(mObj, 'name')}</strong>${marbleHook(mObj)}</div>
-        </div>
-        ${selPart ? `
-          <div class="side-card">
-            <div class="side-title">${L('選取零件','選択パーツ','Selected Part')} · ${T(selPart, 'name')}</div>
-            <div class="side-body">${T(selPart, 'desc')}</div>
-          </div>` : ''}
-        <div class="side-card dark">
-          <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
-          <div class="side-body">
-            • ${L('點空釘孔 / 大銅釘改裝，同款疊裝升 ★2/★3', '穴クリックで設置・同種重ねで★強化', 'Click sockets to build; stack to ★2/★3')}<br>
-            • ${L('按住拉桿或 Space 蓄力發射', 'レバーまたはSpace長押しで発射', 'Hold Plunger or Space to launch')}
-          </div>
-        </div>
-      `;
+      const st = run.stage, gm = REGION_GIMMICKS[st.ch || 0], boss = BOSS_INFO[currentBoss()], part = PARTS[run.selectedPeg];
+      const charms = run.mainCharms.map(id => `<span title="${escHtml(L(charmDef(id).zh, charmDef(id).ja, charmDef(id).en))}">${charmImg(id)}</span>`).join('');
+      const relics = run.relics.map(rid => { const r = RELICS.find(x => x.id === rid); return r ? `<span title="${escHtml(T(r, 'name'))}">${charmImg(rid)}<i>${relicLv(rid)}</i></span>` : ''; }).join('');
+      left = sideCard(stageTitle(st), gm ? `<div class="side-body"><strong>${L(gm.zh, gm.ja, gm.en)}</strong><br>${L(gm.descZh, gm.descJa, gm.descEn)}</div>` : '', true)
+        + (boss ? sideCard(T(boss, 'tag'), `<div class="side-body">${T(boss, 'desc')}</div>`) : '')
+        + (charms || relics ? sideCard(L('持有小物', '所持縁起物', 'Relics'), `<div class="side-charms">${charms}${relics}</div>`) : '');
+      if (part) right += sideCard(T(part, 'name'), `<div class="side-body">${T(part, 'desc')}</div>`);
     } else {
-      sidePanelLeft.innerHTML = `
-        <div class="side-card dark">
-          <div class="side-title">${L('昭和遊技場 · 巡業情報','昭和遊技場・案内','Showa Parlor · Tour')}</div>
-          <div class="side-kv"><span>${L('通關進度','クリア数','Stages')}</span><strong>${save.clearedStages.length}/${STAGES.length}</strong></div>
-          <div class="side-kv"><span>${L('解鎖彈珠','所持玉','Marbles')}</span><strong>${save.unlockedMarbles.length}/10</strong></div>
-          <div class="side-kv"><span>${L('小物圖鑑','縁起物','Relics')}</span><strong>${save.discoveredRelics.length}/${RELICS.length}</strong></div>
-          <div class="side-kv"><span>${L('地方名物','地方名物','Keepsakes')}</span><strong>${(save.artifacts || []).length}/9</strong></div>
-        </div>
-        <div class="side-card">
-          <div class="side-title">${L('賺金錠秘訣','稼ぎのコツ','Pro Tips')}</div>
-          <div class="side-body">
-            1. ${L('第壹關免費開台，金錠不足時可隨時重打賺取門票！', '第壱関は無料。金塊が足りない時はいつでも稼げます！', 'Stage 1 is FREE — replay anytime to earn entry fees!')}<br>
-            2. ${L('在「商店」升級齒輪改造或研磨彈珠，可大幅提升過關與賺金錠效率。', '「売店」で歯車改造や玉の研磨を進めると突破力が上がります。', 'Upgrade gears or polish marbles in the Shop to boost earnings.')}
-          </div>
-        </div>
-      `;
-      sidePanelRight.innerHTML = `
-        <div class="side-card">
-          <div class="side-title">${L('目前裝填彈珠','装備中の玉','Equipped Marble')}</div>
-          <div class="side-body"><strong>${T(mObj, 'name')}</strong>${marbleHook(mObj)}</div>
-        </div>
-        <div class="side-card dark">
-          <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
-          <div class="side-body">
-            • ${L('金錠不足時，可隨時免費重打第壹關賺取門票', '金塊不足時は無料の第壱関で入場料を稼げます', 'Short on ingots? Replay Stage 1 free for entry fees')}<br>
-            • ${L('Space 發射', 'Space発射', 'Space: Launch')}
-          </div>
-        </div>
-      `;
+      left = sideCard(L('巡業進度', '巡業の記録', 'Progress'),
+        sideRow(L('通關', 'クリア', 'Stages'), `${save.clearedStages.length}/${STAGES.length}`)
+        + sideRow(L('彈珠', '玉', 'Marbles'), `${MARBLES.filter(m => save.unlockedMarbles.includes(m.id)).length}/${MARBLES.length}`)
+        + sideRow(L('小物', '縁起物', 'Relics'), `${save.discoveredRelics.length}/${RELICS.length}`)
+        + sideRow(L('名物', '名物', 'Keepsakes'), `${(save.artifacts || []).length}/9`));
+    }
+    right += sideCard(L('發射', '発射', 'Launch'), `<div class="side-body side-keys"><kbd>Space</kbd>${L('按住蓄力，放開射出', '長押しで溜めて、離す', 'Hold, then release')}</div>`, true);
+    // 內容沒變就不碰，打珠時每次進帳都會走到這裡
+    if (sidePanelLeft.dataset.key !== left) { sidePanelLeft.dataset.key = left; sidePanelLeft.innerHTML = left; }
+    const key = mObj.id + right;
+    if (sidePanelRight.dataset.key !== key) {
+      sidePanelRight.dataset.key = key; sidePanelRight.innerHTML = right;
+      const cv = sidePanelRight.querySelector('.side-ball canvas'), c = cv && cv.getContext('2d');
+      if (c) { c.scale(2, 2); drawMarbleShowa(c, mObj, 28, 28, 22); }
     }
   }
 
@@ -25601,6 +25562,102 @@
     c.restore();
   }
 
+  // 圓標圖：唱盤中間那張大的，主角和配色跟小封面同一套，另外照圓形構圖、多刻細節。原點在圓心，半徑 38
+  function drawLabelArt(c, id) {
+    const K = '#29211f', W = '#eae3d0', U = '#3d55c2', C = '#ff7d6a', D = '#a5332a', Y = '#f6c453', T = Math.PI * 2;
+    const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    const O = (col, x, y, r, a = 0, b = T) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, a, b); c.fill(); };
+    const F = (col, d) => { c.fillStyle = col; c.fill(new Path2D(d)); };
+    const S = (col, w, d) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(new Path2D(d)); };
+    const cut = (col, w, x1, y1, x2, y2) => { const l = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / l * w, ny = (x2 - x1) / l * w, mx = (x1 + x2) / 2, my = (y1 + y2) / 2; F(col, `M${x1} ${y1}Q${mx + nx} ${my + ny} ${x2} ${y2}Q${mx - nx} ${my - ny} ${x1} ${y1}Z`); }; // 一刀：中間粗、兩頭尖
+    const ray = (col, w, x, y, r1, r2, n, a0 = 0) => { for (let i = 0; i < n; i++) { const a = a0 + i / n * T; cut(col, w, x + Math.cos(a) * r1, y + Math.sin(a) * r1, x + Math.cos(a) * r2, y + Math.sin(a) * r2); } };
+    const wins = (col, x, y, nx, ny, sx, sy, w, h, skip = 0) => { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (!skip || (i * 3 + j * 5 + nx) % skip) R(col, x + i * sx, y + j * sy, w, h); };
+    if (id === 'parlour_funk') { // 銀座鐘樓：窗、柱、簷口都刻出來
+      R(D, -40, -40, 80, 80);
+      for (let i = 0; i < 18; i++) { const a = i / 18 * T, b = a + T / 40; F(C, `M0 -7L${Math.cos(a) * 60} ${-7 + Math.sin(a) * 60}L${Math.cos(b) * 60} ${-7 + Math.sin(b) * 60}Z`); }
+      F(K, 'M-40 12H-27V7H-17V14H17V4H29V10H40V40H-40Z'); wins(Y, -36, 16, 4, 4, 4.6, 5, 2.2, 2.8, 4); wins(Y, 20, 13, 4, 5, 4.6, 5, 2.2, 2.8, 4);
+      F(K, 'M-17 40V12H-13V-19H-10V-24H10V-19H13V12H17V40Z'); F(K, 'M-9 -24C-8 -31 -3 -32 -1.4 -36H1.4C3 -32 8 -31 9 -24Z'); S(K, 1.4, 'M0 -34V-42');
+      S(W, 0.9, 'M-10.5 -20.5H10.5M-15 13H15M-9 -25H9M-15 16H15'); [-5, 0, 5].forEach(x => S(C, 0.8, `M${x * 0.5} -31.5L${x} -26`));
+      O(Y, 0, -7, 11); O(K, 0, -7, 9.6); O(W, 0, -7, 8.8); ray(K, 0.7, 0, -7, 6.4, 8.4, 12); S(K, 1.5, 'M0 -7V-13M0 -7L4 -4.4'); [[-10.5, -17], [10.5, -17], [-10.5, 5], [10.5, 5]].forEach(([x, y]) => O(Y, x, y, 1.1));
+      [-10, -3.3, 3.4, 10].forEach(x => { F(Y, `M${x - 2} 29V22.5A2 2 0 0 1 ${x + 2} 22.5V29Z`); S(K, 0.6, `M${x} 20.5V29M${x - 2} 25H${x + 2}`); S(W, 0.7, `M${x - 2.4} 30.4H${x + 2.4}`); });
+      S(W, 0.9, 'M-28 -15C-26 -17 -25 -17 -24 -15C-23 -17 -22 -17 -20 -15M21 -22C22.6 -24 24 -24 25 -22C26 -24 27 -24 29 -22');
+    } else if (id === 'asakusa_swing') { // 雷門大燈籠：骨架、金環、流蘇，巴紋在中間
+      R(U, -40, -40, 80, 80); for (let i = 0; i < 9; i++) cut(W, 0.7, -38 + (i % 3) * 4, -14 + i * 5.4, -27 + (i % 2) * 3, -14 + i * 5.4);
+      for (let i = 0; i < 9; i++) cut(W, 0.7, 27 - (i % 2) * 3, -12 + i * 5.4, 38 - (i % 3) * 4, -12 + i * 5.4);
+      R(K, -40, -40, 80, 11); R(D, -40, -29, 80, 3.4); for (let i = 0; i < 12; i++) R(Y, -37 + i * 6.4, -34, 3.2, 3.2); S(Y, 0.8, 'M-40 -30H40');
+      F(C, 'M-17 -19C-29 -8 -29 14 -17 25H17C29 14 29 -8 17 -19Z');
+      [-14, -8.5, -3, 3, 8.5, 14, 19].forEach(y => { const w = 25.6 - Math.abs(y - 3) * 0.32; S(D, 0.9, `M${-w} ${y}C${-w / 2} ${y + 1.6} ${w / 2} ${y + 1.6} ${w} ${y}`); });
+      [[-1, 1], [1, 1]].forEach(([s]) => { S(D, 0.8, `M${s * 9} -19C${s * 16} -8 ${s * 16} 14 ${s * 9} 25`); cut(W, 1, s * 21, -7, s * 21.4, 10); });
+      R(K, -18, -24, 36, 6); R(K, -18, 24, 36, 6); for (let i = 0; i < 7; i++) { O(Y, -15 + i * 5, -21, 1); O(Y, -15 + i * 5, 27, 1); } S(Y, 0.8, 'M-18 -18.4H18M-18 24.4H18');
+      O(K, 0, 3, 12.6); S(Y, 0.9, 'M-11 3A11 11 0 1 1 11 3A11 11 0 1 1 -11 3'); for (let i = 0; i < 3; i++) { c.save(); c.translate(0, 3); c.rotate(i * T / 3); F(Y, 'M0 -8.6C5.4 -8.6 8.4 -4 7.6 0.6C6.6 -2.6 4.4 -3.4 2 -2.6C-1.6 -1.6 -3.8 -8.4 0 -8.6Z'); c.restore(); }
+      for (let i = 0; i < 7; i++) cut(Y, 0.8, -4.5 + i * 1.5, 30, -5.4 + i * 1.8, 39);
+    } else if (id === 'neon_citypop') { // 新宿夜街：招牌、電線、車燈
+      R(U, -40, -40, 80, 80); O(W, 12, -24, 9); O(U, 8, -26.4, 7.8); [[-22, -28], [-8, -32], [27, -20], [-29, -17], [-2, -20]].forEach(([x, y]) => ray(W, 0.5, x, y, 0, 2, 4));
+      R(K, -40, -8, 15, 40); R(K, -27, -16, 10, 40); R(K, -14, -22 + 6, 17, 44); R(K, 6, -10, 13, 40); R(K, 21, -17, 19, 44); S(K, 1, 'M-22 -16V-23M-6 -16V-21M30 -17V-25M27 -21H33');
+      wins(Y, -36, -4, 3, 5, 3.4, 5, 1.8, 2.6, 3); wins(Y, -25, -12, 2, 6, 4, 5, 2, 2.6, 4); wins(W, 23, -13, 4, 3, 3.8, 4.4, 1.8, 2.2, 3);
+      S(C, 1.3, 'M-11.5 -12H0.5V0H-11.5Z'); S(W, 1.1, 'M-9 -9.4H-2L-5.5 -5.4ZM-5.5 -5.4V-2.4M-7.6 -2.4H-3.4'); O(Y, -3.4, -9.8, 0.9); // 酒杯招牌
+      S(W, 1.2, 'M8.4 -7H16.6V12H8.4Z'); [-4, 0, 4, 8].forEach((y, i) => S(i % 2 ? Y : C, 1.3, `M10.6 ${y}H14.4`)); S(C, 1.4, 'M23 4H35M31 1L35 4L31 7'); R(C, -11, 4, 11, 3); wins(Y, -11, 9, 4, 2, 3.2, 4, 2, 2.4);
+      S(K, 0.7, 'M-40 -19C-20 -12 0 -24 40 -27M-40 -15C-18 -8 6 -20 40 -23');
+      R(D, -40, 21, 80, 20); S(K, 1.2, 'M-40 21H40'); [[-30, 26, 12, W], [-9, 25, 14, C], [12, 27, 10, W], [24, 24.6, 9, Y], [-20, 34, 16, Y], [6, 35, 16, C]].forEach(([x, y, w, k]) => cut(k, 0.9, x, y, x + w, y));
+      F(K, 'M-15 29V24.6L-11 23.6L-8 19H4L8 23.6L13 24.8V29Z'); F(W, 'M-9 23.4L-6.8 20.4H-2.4V23.4ZM-1 23.4V20.4H3.2L5.6 23.4Z'); [-9, 7].forEach(x => { O(K, x, 29, 2.9); O(W, x, 29, 1.2); }); F(Y, 'M13 25.4L25 23V30L13 27.6Z');
+    } else if (id === 'ginza_bossa') { // 純喫茶：杯紋、湯匙、方糖、格子桌布
+      R(Y, -40, -40, 80, 80); O(C, 0, -7, 27); ray(D, 0.8, 0, -7, 28.6, 33, 36);
+      R(K, -40, 19, 80, 22); for (let j = 0; j < 4; j++) for (let i = 0; i < 15; i++) if ((i + j) % 2) R(W, -40 + i * 5.6, 20.4 + j * 5, 5.6, 5);
+      S(W, 2.4, 'M-9 -13C-14 -19 -4 -23 -9 -32M1 -13C-4 -20 6 -24 1 -34M11 -13C6 -19 16 -23 11 -32'); S(D, 0.7, 'M-6.4 -13C-11 -18 -2 -23 -6.4 -30M3.6 -13C-1 -20 8.6 -24 3.6 -32M13.6 -13C9 -19 18.4 -23 13.6 -30');
+      F(K, 'M-30 21C-22 30 22 30 30 21C24 17 -24 17 -30 21Z'); F(D, 'M-27.6 20.6C-20 27 20 27 27.6 20.6C20 17.6 -20 17.6 -27.6 20.6Z'); S(Y, 0.8, 'M-23 21.4C-14 25 14 25 23 21.4');
+      S(K, 3.4, 'M17 -4C29 -6 28 10 14 9.4'); F(K, 'M-20 -9H20C20 9 13 20 0 20S-20 9 -20 -9Z'); F(D, 'M-18 -9C-12 -12 12 -12 18 -9C12 -6.4 -12 -6.4 -18 -9Z'); S(W, 0.9, 'M-18 -9C-12 -12 12 -12 18 -9C12 -6.4 -12 -6.4 -18 -9');
+      S(Y, 0.9, 'M-18.6 -2C-8 1 8 1 18.6 -2M-16.6 6.6C-7 9.6 7 9.6 16.6 6.6'); for (let i = 0; i < 7; i++) { const x = -13.5 + i * 4.5, y = 3.4 - Math.abs(i - 3) * 0.35; F(i % 2 ? C : W, `M${x} ${y - 2.4}L${x + 1.7} ${y}L${x} ${y + 2.4}L${x - 1.7} ${y}Z`); } cut(W, 0.9, -15, 9, -8, 16.4);
+      S(W, 1.3, 'M12 23.6L30 14.6'); c.save(); c.translate(31, 14); c.rotate(-0.46); c.scale(1.7, 1); O(W, 0, 0, 2.4); c.restore();
+      [[-25, 13.4], [-20, 14.8]].forEach(([x, y]) => { R(K, x - 0.7, y - 0.7, 6.2, 6.2); R(W, x, y, 4.8, 4.8); S(C, 0.6, `M${x + 1} ${y + 3.6}H${x + 3.8}`); });
+    } else if (id === 'kyoto_matsuri') { // 祇園：花火、五重塔、燈籠串、金魚團扇
+      R(K, -40, -40, 80, 80);
+      const burst = (x, y, r, a, b) => { ray(a, r * 0.06, x, y, r * 0.55, r, 18); ray(b, r * 0.06, x, y, r * 0.2, r * 0.5, 12, 0.13); for (let i = 0; i < 18; i++) { const q = (i + 0.5) / 18 * T; O(b, x + Math.cos(q) * r * 0.9, y + Math.sin(q) * r * 0.9, r * 0.05); } O(a, x, y, r * 0.1); };
+      burst(-14, -19, 15, Y, C); burst(17, -24, 11, W, U); burst(30, -6, 6, C, Y);
+      F(U, 'M-40 14C-30 8 -20 12 -12 9C0 5 14 12 40 6V40H-40Z'); for (let i = 0; i < 5; i++) { const y = 0 + i * 6, w = 5 + i * 1.3; F(D, `M${-27 - w} ${y + 3.6}C${-27 - w * 0.5} ${y + 2} ${-27 - 2} ${y + 1} -27 ${y - 1.4}C-25 ${y + 1} ${-27 + w * 0.5} ${y + 2} ${-27 + w} ${y + 3.6}Z`); R(W, -30, y + 3.6, 6, 1.8); S(K, 0.6, `M-28 ${y + 3.6}V${y + 5.4}M-26 ${y + 3.6}V${y + 5.4}`); } S(D, 1, 'M-27 -1V-8');
+      S(W, 0.7, 'M-40 2C-20 13 14 12 40 -1'); [[-13, 9.4], [28, 4.6], [35, 1.6]].forEach(([x, y]) => { F(C, `M${x - 2.6} ${y}H${x + 2.6}L${x + 3} ${y + 5.6}H${x - 3}Z`); S(D, 0.6, `M${x - 2.8} ${y + 2}H${x + 2.8}M${x - 2.8} ${y + 3.8}H${x + 2.8}`); R(Y, x - 1.6, y - 1, 3.2, 1.2); });
+      S(Y, 3.4, 'M9 30L10.6 42'); c.save(); c.translate(7, 15); c.rotate(-0.12); O(K, 0, 0, 18.4); O(W, 0, 0, 17); for (let i = -7; i <= 7; i++) S('#cfc19c', 0.5, `M0 17L${Math.sin(i * 0.19) * 16.4} ${-Math.cos(i * 0.19) * 16.4 + 2}`);
+      S(U, 0.9, 'M-14 8C-11 5 -8 5 -5 8C-2 11 1 11 4 8C7 5 10 5 14 8M-11 12C-8 9.4 -5 9.4 -2 12C1 14.4 4 14.4 8 12'); F(C, 'M-9 -3C-5 -10 5 -9 7.4 -2.6C12 -8 15 -7 13.4 -2C15 3 11 4 7.4 0C4 5 -5 4 -9 -3Z'); F(D, 'M-1 -7.6C1 -12 6 -10.6 5 -6.6ZM-1.4 2C0 6 4 5 3.4 1.6Z'); O(W, -5.4, -3.4, 1.5); O(K, -5.6, -3.4, 0.8); S(D, 0.6, 'M-2.4 -6C-1 -4 -1 -1 -2.4 1M1.4 -5.6C2.6 -4 2.6 -2 1.4 0M9 -2.2L12.6 -4.6M9 -1L12.6 0.6'); c.restore();
+    } else if (id === 'teito_boss') { // 帝都怪盜：月面、屋頂、單片眼鏡、紙牌
+      R(U, -40, -40, 80, 80); O(Y, 0, -8, 30); [[-19, -14, 3.4], [21, -2, 2.6], [-22, 0, 2], [20, -19, 2.2], [-15, -25, 1.8]].forEach(([x, y, r]) => { O(C, x, y, r); O(Y, x + r * 0.35, y - r * 0.3, r * 0.75); });
+      F(K, 'M-40 14H-34V6H-31V10H-24V16H24V8H27V3L30 -1L33 3V8H40V40H-40Z'); wins(Y, -38, 17, 4, 3, 3.6, 4.6, 1.6, 2.4, 3); wins(Y, 26, 12, 4, 4, 3.4, 4.6, 1.6, 2.4, 3);
+      F(D, 'M-33 40C-32 22 -22 13 -10 9L-15 40ZM33 40C32 22 22 13 10 9L15 40Z'); F(K, 'M-30 40C-28 24 -20 15 -9 11L0 21L9 11C20 15 28 24 30 40Z'); F(K, 'M-9 10L-17 3L-15 16ZM9 10L17 3L15 16Z'); [[-24, 38, -15, 18], [-18, 39, -11, 20], [24, 38, 15, 18], [18, 39, 11, 20]].forEach(p => cut(C, 0.7, ...p));
+      F(W, 'M-6 13L0 21L6 13L4 38H-4Z'); [26, 31, 36].forEach(y => O(K, 0, y, 0.8)); F(W, 'M-12 -11H12V0C12 9 6.4 15 0 15S-12 9 -12 0Z'); F('#cfc19c', 'M5 -11H12V0C12 8 7 13.6 2 14.8C7 10 8 0 5 -11Z');
+      F(K, 'M-13.4 -8H13.4V-3C13.4 3 4 3.4 0 -1.4C-4 3.4 -13.4 3 -13.4 -3Z'); F(W, 'M-10 -3.6C-8 -6 -4.6 -6 -3 -3.2C-5 -1.6 -8 -1.4 -10 -3.6ZM10 -3.6C8 -6 4.6 -6 3 -3.2C5 -1.6 8 -1.4 10 -3.6Z'); O(K, -5.6, -3.6, 1.3); O(K, 7.2, -3.6, 1.3); S(Y, 0.9, 'M2.2 -3.4A4.2 4.2 0 1 1 10.6 -3.4A4.2 4.2 0 1 1 2.2 -3.4M10.4 -1.6C13 4 12 9 14 13');
+      S(K, 0.8, 'M0.6 0.6L1.6 5L-0.6 5.4'); F(K, 'M0 7.4C2 5.8 5 6.4 7.6 8.8C5 8.8 2 9.4 0 8.4C-2 9.4 -5 8.8 -7.6 8.8C-5 6.4 -2 5.8 0 7.4Z'); S(D, 0.9, 'M-2 11.2C-0.6 12 1.4 12 3 10.8');
+      F(K, 'M-13 -12L-14.6 -35H14.6L13 -12Z'); F(D, 'M-13.4 -18H13.4L13 -12.6H-13Z'); F(K, 'M-22 -13C-12 -9.4 12 -9.4 22 -13C20 -7 -20 -7 -22 -13Z'); S(W, 0.8, 'M-20 -12C-11 -9.4 0 -9 9 -10'); cut(W, 0.9, -10.6, -32, -9.4, -20); cut(U, 0.8, 10.6, -32, 9.6, -20); S(Y, 0.7, 'M-13.4 -17.6H13.4');
+      F(D, 'M0 19L-8 15V24ZM0 19L8 15V24Z'); O(Y, 0, 19.4, 1.7); c.save(); c.translate(20, 27); c.rotate(0.3); R(K, -4.4, -6.2, 8.8, 12.4); R(W, -3.7, -5.5, 7.4, 11); F(D, 'M0 -3.4L2.4 0L0 3.4L-2.4 0Z'); c.restore();
+    } else if (id === 'shonan_aor') { // 湘南：切條夕陽、富士、帆船、浪、椰子
+      R(Y, -40, -40, 80, 80); R(C, -40, -20, 80, 40); [[-34, -29, 20], [4, -31, 24], [-22, -24, 16], [16, -23, 20]].forEach(([x, y, w]) => cut(C, 1.3, x, y, x + w, y)); [[-38, -14, 18], [20, -12, 16], [-34, -6, 12]].forEach(([x, y, w]) => cut(Y, 1.1, x, y, x + w, y));
+      O(W, 6, 4, 19); [-7, -2.6, 1.4, 5].forEach((y, i) => R(C, -16, y, 44, 1 + i * 0.35)); F(D, 'M-40 10L-27 2L-20 -4L-15 -4L-8 3L6 10Z'); F(W, 'M-20 -4L-15 -4L-11.6 -0.6L-14 1L-16 -1L-18 1.4L-20 -0.6L-24 1Z');
+      R(U, -40, 10, 80, 32); S(K, 0.8, 'M-40 10H40'); [[-6, 12.4, 24], [-3, 15.4, 18], [-1, 18.4, 14], [1, 21, 10]].forEach(([x, y, w]) => cut(W, 0.9, x, y, x + w, y)); [[-34, 14, 12], [23, 14.6, 12], [-26, 18.4, 14], [20, 19.6, 14], [-36, 22, 12]].forEach(([x, y, w]) => cut(K, 0.7, x, y, x + w, y));
+      F(K, 'M20 9.6H32L30 12.4H22Z'); F(D, 'M25.4 -7V8.4H18.6Z'); F(K, 'M26.8 -4L32.4 8.4H26.8Z'); S(K, 0.7, 'M26 -6V9.6');
+      F(W, 'M-40 28C-28 22 -20 30 -10 26C2 22 10 30 20 26C28 23 34 27 40 25V42H-40Z'); F(Y, 'M-40 32C-28 26 -20 34 -10 30C2 26 10 34 20 30C28 27 34 31 40 29V42H-40Z'); S(U, 0.7, 'M-30 27C-26 26 -22 29 -17 29M4 26.4C9 27 12 29.6 17 28.4'); [[-6, 35], [2, 33.6], [8, 36], [14, 34]].forEach(([x, y]) => O(D, x, y, 0.6));
+      F(K, 'M-22.4 40C-22 22 -20 6 -14.6 -15L-12 -14.4C-16 6 -17 22 -16.6 40Z'); for (let i = 0; i < 9; i++) { const y = -8 + i * 5; S(C, 0.7, `M${-15.4 - i * 0.55} ${y}L${-13.8 - i * 0.5} ${y + 0.8}`); }
+      [[-3.2, 21], [-2.55, 20], [-1.9, 16], [-1.2, 17], [-0.5, 21], [0.15, 20], [0.75, 15]].forEach(([a, l]) => { c.save(); c.translate(-13.4, -15); c.rotate(a); F(K, `M0 -1C${l * 0.4} -5 ${l * 0.8} -3 ${l} 4C${l * 0.7} 0.6 ${l * 0.4} 0 0 1.4Z`); for (let i = 2; i < 7; i++) S(K, 0.9, `M${l * i / 8} ${-2 + i * 0.15}L${l * i / 8 + 0.6} ${2.6 + i * 0.3}`); S(U, 0.5, `M1.6 -0.6C${l * 0.4} -3 ${l * 0.7} -1.6 ${l * 0.86} 1.4`); c.restore(); }); [[-15.4, -12.6], [-11.6, -12]].forEach(([x, y]) => O(D, x, y, 1.7));
+    } else if (id === 'kamogawa_rain') { // 鴨川：紙傘、柳條、橋欄、水紋
+      R(U, -40, -40, 80, 80); for (let i = 0; i < 34; i++) { const x = -44 + (i * 17.3 % 84), y = -40 + (i * 29.7 % 62), l = 5 + i % 4 * 1.6; cut(W, 0.55, x, y, x - l * 0.3, y + l); }
+      [-37, -33, -29, -25, 37, 33, 29].forEach((x, i) => { const l = 26 + (i * 7 % 16), s = x < 0 ? 1 : -1; S(K, 0.8, `M${x} -40C${x + s} ${-40 + l * 0.5} ${x - s} ${-40 + l * 0.8} ${x + s * 1.4} ${-40 + l}`); for (let k = 1; k < 7; k++) cut(K, 0.8, x + s * 0.4, -40 + l * k / 7, x + (k % 2 ? 2.8 : -2.4), -36.6 + l * k / 7); });
+      F(K, 'M-40 19C-20 11 20 11 40 19V24C20 16 -20 16 -40 24Z'); for (let i = 0; i < 9; i++) { const x = -34 + i * 8.5, y = 19 - (1 - (x / 40) ** 2) * 5.4; R(K, x - 0.9, y - 7, 1.8, 8); O(Y, x, y - 7.4, 1.3); } S(K, 1.2, 'M-40 14.6C-20 6.6 20 6.6 40 14.6');
+      S(K, 2.2, 'M0 -34V17C0 21 5 21 5 17.4'); F(K, 'M-33 4C-31 -19 -15 -30 0 -30S31 -19 33 4C28 0.6 23 0.6 19.6 4C15 0 10 0 6.6 4C3 0.6 -3 0.6 -6.6 4C-10 0 -15 0 -19.6 4C-23 0.6 -28 0.6 -33 4Z'); F(C, 'M-31 1C-28 -18 -14 -28.6 0 -28.6S28 -18 31 1C27 -0.8 22.6 -0.4 19.4 2.2C15 -1.4 10 -1.4 6.6 2.2C3 -1 -3 -1 -6.6 2.2C-10 -1.4 -15 -1.4 -19.4 2.2C-22.6 -0.4 -27 -0.8 -31 1Z');
+      F(W, 'M-24.6 -13.6C-14 -20.6 14 -20.6 24.6 -13.6C26.6 -11 28 -8 29 -5C16 -13 -16 -13 -29 -5C-28 -8 -26.6 -11 -24.6 -13.6Z'); [[-19.4, 2, -13], [-13, -0.4, -8], [-6.6, 2, -4], [0, -0.4, 0], [6.6, 2, 4], [13, -0.4, 8], [19.4, 2, 13], [-26, -0.4, -17], [26, -0.4, 17]].forEach(([x, y, m]) => S(D, 0.8, `M0 -28.6Q${m * 1.05} -20 ${x} ${y}`)); F(K, 'M-3.4 -27.6L0 -34L3.4 -27.6Z'); R(Y, -2.4, -28, 4.8, 1.2);
+      R(D, -40, 27, 80, 14); [[-34, 28.6, 16], [-10, 27.6, 18], [14, 29, 18], [-26, 32.6, 18], [0, 33, 16], [-12, 36.6, 20]].forEach(([x, y, w], i) => cut(i % 3 ? W : C, 0.8, x, y, x + w, y)); [[-20, 24.6], [21, 25]].forEach(([x, y]) => S(W, 0.6, `M${x - 5} ${y}A5 1.5 0 1 0 ${x + 5} ${y}A5 1.5 0 1 0 ${x - 5} ${y}`));
+    } else if (id === 'shibuya_soul') { // 澀谷黃昏：樓群、行人走在琴鍵上
+      R(Y, -40, -40, 80, 80); ray(C, 1, 0, -5, 20.6, 46, 30); O(C, 0, -5, 18.6); [-12, -8, -4.6].forEach((y, i) => R(Y, -20, y, 40, 0.9 + i * 0.35));
+      R(D, -40, -3, 80, 20); F(D, 'M-40 -12H-30V-16H-24V-3H-40ZM22 -3V-12H29V-9H40V-3Z'); F(K, 'M-40 -22H-31V-8H-27V-14H-18V-2H-11V-8H-5V2H5V-5H12V-1H18V-17H27V-10H31V-25H40V17H-40Z'); S(K, 0.9, 'M-36 -22V-29M22 -17V-23M35 -25V-31M33 -28.4H37');
+      wins(Y, -38.6, -19, 3, 7, 2.8, 4.6, 1.4, 2.4, 3); wins(Y, -25, -11, 3, 5, 2.6, 4.4, 1.3, 2.2, 4); wins(W, 19.8, -14, 3, 6, 2.6, 4.4, 1.3, 2.2, 3); wins(Y, 32.6, -21, 3, 7, 2.6, 4.6, 1.3, 2.4, 4); R(C, -10, -5, 4, 10); S(W, 0.6, 'M-9 -3H-7M-9 -0.6H-7M-9 1.8H-7'); S(C, 1, 'M6.6 -2.4H11'); wins(Y, -4, 5, 4, 2, 2.4, 3.6, 1.2, 1.8);
+      R(K, -40, 13, 80, 28); for (let i = 0; i < 9; i++) { const a = -31.5 + i * 7, k = 1.32; F(W, `M${a + 0.5} 15.4H${a + 6.5}L${(a + 6.5) * k} 41H${(a + 0.5) * k}Z`); } [0, 1, 3, 4, 5, 7].forEach(i => { const a = -26.6 + i * 7, k = 1.18; F(K, `M${a} 14H${a + 4.2}L${(a + 4.2) * k} 28.6H${a * k}Z`); S(U, 0.7, `M${a + 1} 16.4L${(a + 0.9) * 1.13} 25.6`); });
+      [[-19, 21, 1, C], [-4, 24, 1.15, U], [8.6, 20.6, 0.95, D], [21, 24, 1.15, C]].forEach(([x, y, s, col], i) => { c.save(); c.translate(x, y); c.scale(i % 2 ? -s : s, s); O(K, 0, -13.2, 2.9); O(W, 0, -13.2, 2); F(K, 'M-2.6 -10.6H2.6L3.4 -2.6H-3.4Z'); F(col, 'M-1.9 -9.8H1.9L2.6 -3.4H-2.6Z'); S(K, 1.2, 'M-1 -3L-2.8 3.4M1 -3L3 3M2.4 -9.4L4.6 -5'); c.restore(); });
+    } else { // 箱根：赤富士、雲、鳥居、松、湯煙
+      R(D, -40, -40, 80, 80); [[-36, -27, 24], [8, -33, 20], [16, -14, 24], [-40, -15, 18]].forEach(([x, y, w]) => { cut(C, 1.2, x, y, x + w, y); cut(C, 0.8, x + 5, y + 2.6, x + w + 4, y + 2.6); });
+      O(W, 21, -25, 5.4); O(Y, 21, -25, 3.8); F(K, 'M-42 13C-24 4 -13 -10 -6.4 -27L-2 -28.6L2 -27L5.6 -28.2C12 -10 24 4 42 13Z'); F(W, 'M-6.4 -27L-2 -28.6L2 -27L5.6 -28.2C7.6 -22 10 -17 13 -12L9 -15L8.4 -10L4.6 -16L2.4 -8L-0.6 -15L-4 -9L-5.6 -14.6L-10.6 -11L-13.4 -12C-10.6 -16.4 -8.4 -21 -6.4 -27Z');
+      [[-12, -6, -20, 5], [-7, -5, -11, 6], [-1, -3, -1, 6], [6, -5, 9, 6], [12, -7, 20, 5]].forEach(p => cut(D, 1, ...p)); R(U, -40, 10, 80, 10); [[-36, 12.4, 14], [-14, 11.8, 18], [12, 13, 14], [22, 16, 14], [-30, 16.4, 12]].forEach(([x, y, w]) => cut(W, 0.7, x, y, x + w, y));
+      S(C, 1.9, 'M22.6 15V3.6M30 15V3.6'); S(C, 2, 'M19.4 1.4C24 2.6 29 2.6 33.2 1.4'); S(C, 1.2, 'M21.4 6H31.2'); [[-32, 14, 1], [-26.4, 15, 0.75]].forEach(([x, y, s]) => { [0, 1, 2, 3].forEach(i => F(K, `M${x} ${y - (17 - i * 3.6) * s}L${x + (3 + i * 1.1) * s} ${y - (10.6 - i * 3.6) * s}H${x - (3 + i * 1.1) * s}Z`)); S(K, 1.3 * s, `M${x} ${y}V${y + 4}`); });
+      F(K, 'M-28 17.4H28L24 40H-24Z'); F(Y, 'M-26.4 18.6H26.4L22.6 40H-22.6Z'); for (let i = 1; i < 9; i++) { const x = -26.4 + i * 5.87; S(K, 0.7, `M${x} 18.6L${x * 0.86} 40`); if (i % 2) cut(D, 0.6, x * 0.95 + 2.4, 23, x * 0.92 + 2.2, 28); } F(D, 'M-26 21.6H26L25.4 24H-25.4ZM-24.8 31H24.8L24.4 33.4H-24.4Z'); S(K, 0.6, 'M-26 21.6H26M-25.4 24H25.4M-24.8 31H24.8M-24.4 33.4H24.4');
+      F(W, 'M-26.4 18.6C-20 14.6 20 14.6 26.4 18.6C18 21 -18 21 -26.4 18.6Z'); S(U, 0.7, 'M-18 18.4C-13 17 -9 19.6 -4 18.2M5 18.6C10 17 14 19.4 19 18'); F(W, 'M10 14.6H20V26L17 24.6L13.6 26.4L10 25Z'); S(C, 0.8, 'M10.4 21.6H19.6M10.4 23H19.6');
+      S(W, 2.4, 'M-12 14C-18 7 -7 3 -12 -5M0 13C-6 6 5 2 0 -7M11 12C6 6 16 2 11 -5'); S(C, 0.6, 'M-9.8 13C-15 7 -4.6 3 -9.8 -3.4M2.2 12C-3 6 7.2 2 2.2 -5');
+    }
+  }
+
   let jukeBuilt = '';
   const jukeName = rec => {
     const s = L(rec.name, rec.ja, rec.en), m = /^(.+?)\s*[·・]\s*(.+)$/.exec(s);
@@ -25608,17 +25665,17 @@
   };
   // 封面過一次刀：邊緣抖一點、撒紙點。小封面用小張，圓標才用大張
   const sleeveCuts = {};
-  function sleevePrint(id, S) {
-    const key = id + S;
+  function sleevePrint(id, S, label) {
+    const key = id + S + (label ? 'L' : '');
     if (sleeveCuts[key]) return sleeveCuts[key];
     const mk = () => { const v = document.createElement('canvas'); v.width = v.height = S; return v; };
     const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
     const wob = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(i) * (1 - u) + hash(i + 1) * u) * 2 - 1; };
-    const raw = mk(), out = mk(), a = raw.getContext('2d', { willReadFrequently: true }), b = out.getContext('2d'), k = S / 800;
-    a.scale(S / 100, S / 100); drawSleeveArt(a, id);
+    const raw = mk(), out = mk(), a = raw.getContext('2d', { willReadFrequently: true }), b = out.getContext('2d'), k = S / 800, shake = label ? 2.4 : 5; // 圓標的線細，抖少一點
+    if (label) { a.scale(S / 76, S / 76); a.translate(38, 38); drawLabelArt(a, id); } else { a.scale(S / 100, S / 100); drawSleeveArt(a, id); }
     const from = new Uint32Array(a.getImageData(0, 0, S, S).data.buffer), img = b.createImageData(S, S), to = new Uint32Array(img.data.buffer);
     const lim = v => Math.max(0, Math.min(S - 1, v)), dy = [], dx = [];
-    for (let i = 0; i < S; i++) { dy[i] = Math.round(wob(i / k / 26) * 5 * k); dx[i] = Math.round(wob(i / k / 22 + 90) * 5 * k); }
+    for (let i = 0; i < S; i++) { dy[i] = Math.round(wob(i / k / 26) * shake * k); dx[i] = Math.round(wob(i / k / 22 + 90) * shake * k); }
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = lim(x - dx[y]); to[y * S + x] = from[lim(y - dy[u]) * S + u]; }
     b.putImageData(img, 0, 0);
     b.fillStyle = PRINT.PP; b.globalAlpha = 0.55;
@@ -25674,7 +25731,7 @@
       p.grp(80); p.disc(m, m, m - 3, PRINT.K);
       for (let r = m * 0.93, i = 0; r > l + m * 0.06; r -= m * 0.075, i++) { const a = i * 2.4; x.strokeStyle = i % 3 ? '#40353a' : '#5d504a'; x.lineWidth = q / 260 * (1 + (i * 0.618 % 1)); x.beginPath(); x.arc(m, m, r, a, a + 4.6 + (i * 0.37 % 1)); x.stroke(); }
       x.fillStyle = 'rgba(234, 227, 208, 0.16)'; [0.5, 0.5 + Math.PI].forEach(a => { x.beginPath(); x.moveTo(m, m); x.arc(m, m, m * 0.94, a, a + 0.26); x.fill(); });
-      x.save(); x.beginPath(); x.arc(m, m, l, 0, 7); x.clip(); x.drawImage(sleevePrint(id, 600), 150, 72, 450, 450, m - l, m - l, l * 2, l * 2); x.restore();
+      x.save(); x.beginPath(); x.arc(m, m, l, 0, 7); x.clip(); x.drawImage(sleevePrint(id, 640, true), m - l, m - l, l * 2, l * 2); x.restore();
       p.loop(m, m, l, l, q / 70, PRINT.PP); p.disc(m, m, q * 0.017, PRINT.PP); p.loop(m, m, q * 0.017, q * 0.017, q / 160, PRINT.K);
     });
   }
