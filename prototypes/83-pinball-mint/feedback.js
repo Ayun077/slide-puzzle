@@ -71,7 +71,15 @@
   }).reverse().join('')}</svg>`;
 
   // 滿版背景：店裡的櫃檯（title.js 畫），箱子放在檯面上。大小、日夜沒變就沿用上一張
-  let scene = null, drawn = '';
+  let scene = null, drawn = '', tick = null, raf = 0, last = 0, born = 0;
+  const lessMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // 珠子落、貓搖尾巴：一秒三十格；意見箱關掉就停
+  function step(now) {
+    raf = 0;
+    if (!tick || !scene.isConnected || lessMotion()) return;
+    if (now - last >= 30) { last = now; tick((now - born) / 1000); }
+    raf = requestAnimationFrame(step);
+  }
   function paint() {
     const m = document.getElementById('feedbackModal'), card = m && m.querySelector('.fb-showa'), draw = window.SHOWA_TITLE && window.SHOWA_TITLE.counter;
     if (!card || !draw) return;
@@ -79,9 +87,11 @@
     const left = a.left - m.getBoundingClientRect().left, base = Math.round(b.bottom - a.top), catX = Math.round(left + b.left - a.left - 48);
     const key = [w, h, base, catX, document.documentElement.dataset.skin].join();
     if (!scene) { scene = document.createElement('canvas'); scene.className = 'fb-scene'; scene.setAttribute('aria-hidden', 'true'); }
-    if (key !== drawn) { drawn = key; draw(scene, w, h, base, catX); }
+    if (key !== drawn) { drawn = key; tick = draw(scene, w, h, base, catX); }
     scene.style.cssText = `left:${-left}px;width:${w}px;height:${h}px`;
     card.prepend(scene);
+    if (!born) born = performance.now();
+    if (!raf && !lessMotion()) raf = requestAnimationFrame(step);
     card.style.setProperty('--drop', `${Math.round(b.top - a.top - p.offsetTop - p.offsetHeight / 2)}px`); // 紙要掉多遠才進投入口
     card.style.setProperty('--slide', `${Math.round(b.left + b.width / 2 - a.left - a.width / 2)}px`);
   }
