@@ -113,6 +113,7 @@
     cover: { n: 6, w: 285, go: [...r(0, 3), ...r(0, 3)], loop: [...hold(5, 7), 4, 5, 4, 5, ...hold(5, 5), ...r(0, 3)], fps: [8, 7] },
     leash: { n: 7, w: 291, go: [], loop: r(0, 5), shut: 6, fps: [6, 6] },
     swat: { n: 4, w: 345, go: [], loop: r(0, 3), fps: [7, 7] },
+    moth: { n: 8, w: 345, go: [], loop: [0, 0, 1, 2, 3, 4, 4, 5, 5, 4, 3, 2, 1, 0, 0, 1, 2, 6, 7, 7, 6, 3, 2, 1], fps: [8, 8] }, // 只有首頁用
     lampoff: { n: 5, w: 291, go: hold(0, 1), loop: r(0, 3), shut: 4, fps: [3, 3], dark: 3.4 },
     listen: { n: 5, w: 330, go: [], loop: [0, 1, 2, 3, 0, 1, 2, 3, 4, 4, 4], fps: [4, 4] },
     scrap: { n: 8, w: 312, go: [...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: r(4, 7), fps: [8, 5] },
@@ -134,6 +135,11 @@
   };
   /* 每個場景站哪裡：要站在畫得出地面的地方。事務所用書桌中間那塊。k＝站遠一點（古潭那雙眼睛才不會疊在牠頭上） */
   const SPOT = { office: BOOK, shrine: { x: 300, y: 886 }, inari: { x: 300, y: 880 }, mansion: { x: 290, y: 860 }, forest: { x: 300, y: 900 }, harbor: { x: 150, y: 654 }, temple: { x: 240, y: 880 }, valley: { x: 300, y: 1000, k: 0.82 }, mountain: { x: 300, y: 890 } };
+  /** 這個動作演到第 t 秒是哪一格 */
+  function frameOf(m, t) {
+    const u = t - m.go.length / m.fps[0];
+    return u > 0 && m.shut && u % 3.6 > 3.42 ? m.shut : u < 0 ? m.go[Math.floor(t * m.fps[0])] : beat(u, m.loop, m.fps[1]);
+  }
   const ENTER = 0.62;
   const far = (c, p) => (p.k ? { ...c, w: c.w * p.k } : c);
   Object.keys(MORE).forEach((name) => {
@@ -147,9 +153,7 @@
         if (t < ENTER) return { cat: far(cat('move', CROUCH, p.x, p.y), p) };
         t -= ENTER;
       }
-      const len = m.go.length / m.fps[0], u = t - len;
-      let f = u < 0 ? m.go[Math.floor(t * m.fps[0])] : beat(u, m.loop, m.fps[1]);
-      if (u > 0 && m.shut && u % 3.6 > 3.42) f = m.shut;
+      const len = m.go.length / m.fps[0], f = frameOf(m, t);
       const y = p.y - (stage.enter || t > 0.18 ? 0 : 10 * Math.sin(at(t, 0, 0.18) * Math.PI));
       return { cat: far(cat(name, f, p.x + (m.from ? m.from * (1 - at(t, 0, len)) : 0), y), p), dark: m.dark && t > m.dark };
     };
@@ -190,7 +194,7 @@
     layers = { pile: layer('pile', 1), cat: layer('cat', 2), book: layer('prop', 3), count: layer('prop', 3), arm: layer('arm', 4), papers: [], scraps: [] };
     for (let i = 0; i < 6; i++) layers.papers.push(layer('paper', 5));
     for (let i = 0; i < 4; i++) layers.scraps.push(layer('scrap', 5));
-    stage.imgs = (acts ? ['move', ...new Set(acts)] : OPENING).map((n) => { const im = new Image(); im.src = `assets/story/${n}.webp?v=2`; im.decode().catch(() => {}); return im; });
+    stage.imgs = (acts ? ['move', ...new Set(acts)] : OPENING).map((n) => { const im = new Image(); im.src = `assets/story/${n}.webp?v=3`; im.decode().catch(() => {}); return im; });
     size = 0; act = '';
     raf = root.requestAnimationFrame(tick);
   }
@@ -210,7 +214,7 @@
     if (l.sheet !== sheet || l.size !== size) {
       l.sheet = sheet; l.size = size;
       st.width = `${pw}px`; st.height = `${ph}px`;
-      st.backgroundImage = `url(assets/story/${sheet}.webp?v=2)`;
+      st.backgroundImage = `url(assets/story/${sheet}.webp?v=3)`;
       st.backgroundSize = `${pw * cols}px ${ph * Math.ceil(n / COL)}px`;
     }
     st.visibility = 'visible';
@@ -269,5 +273,7 @@
     const ty = Math.min(0, Math.max(floor + 40 - tall * z, floor - 34 - (base - Y0) * s * z));
     return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${z.toFixed(3)})`;
   }
-  root.KekkaiStoryCat = { mount, unmount, play, camera, has: (n) => !!ACTS[n] };
+  root.KekkaiStoryCat = { mount, unmount, play, camera, has: (n) => !!ACTS[n],
+    /* 首頁借同一套動作（assets/sumi_home/，每套換裝一份）：第幾格、共幾格、比坐姿大多少 */
+    pose: (n, t) => ({ f: frameOf(MORE[n], t), n: SHEETS[n], k: W[n] / 262, cols: COL }) };
 })(window);
