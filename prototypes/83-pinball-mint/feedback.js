@@ -70,36 +70,19 @@
     return `<g transform="translate(${50 + (k % 2 ? 5 : -2) * (n > 1 ? 1 : 0)} ${30 - (n - 1) * 2.5 + k * 5}) rotate(${n > 1 ? (k % 2 ? 7 : -5) : 0})"><path d="M-21-14h42v24h-42z" fill="#eae3d0" stroke="#29211f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-21-14h42v6h-42z" fill="#a5332a" stroke="#29211f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-14-1h18M-14 4h11" stroke="#29211f" stroke-width="2"/></g>`;
   }).reverse().join('')}</svg>`;
 
-  // 滿版背景：店裡的櫃檯（title.js 畫），箱子放在檯面上。大小、日夜沒變就沿用上一張
-  let scene = null, drawn = '';
-  function paint() {
-    const m = document.getElementById('feedbackModal'), card = m && m.querySelector('.fb-showa'), draw = window.SHOWA_TITLE && window.SHOWA_TITLE.counter;
-    if (!card || !draw) return;
-    const a = card.getBoundingClientRect(), b = card.querySelector('.fb-box').getBoundingClientRect(), p = card.querySelector('.fb-main'), w = m.clientWidth, h = card.offsetHeight;
-    const left = a.left - m.getBoundingClientRect().left, base = Math.round(b.bottom - a.top), catX = Math.round(left + b.left - a.left - 48);
-    const key = [w, h, base, catX, document.documentElement.dataset.skin].join();
-    if (!scene) { scene = document.createElement('canvas'); scene.className = 'fb-scene'; scene.setAttribute('aria-hidden', 'true'); }
-    if (key !== drawn) { drawn = key; draw(scene, w, h, base, catX); }
-    scene.style.cssText = `left:${-left}px;width:${w}px;height:${h}px`;
-    card.prepend(scene);
-    card.style.setProperty('--drop', `${Math.round(b.top - a.top - p.offsetTop - p.offsetHeight / 2)}px`); // 紙要掉多遠才進投入口
-    card.style.setProperty('--slide', `${Math.round(b.left + b.width / 2 - a.left - a.width / 2)}px`);
-  }
-
   const fb = window.FeedbackCore.create({
     game: 'showa', version: (document.querySelector('script[src*="/game.js"]') || { src: '' }).src.split('v=')[1], text,
     lang: () => LANG[document.documentElement.dataset.lang] || 'zh',
     progress: H.progress,
     cls: { root: 'modal show-modal', card: 'fb-showa', title: 'draft-sign', main: 'show-paper', btn: 'show-btn', ghost: 'show-btn ghost', foot: 'show-actions' },
     art: (step, i) => step === 0 ? tray([1, 3, 7][i]) : step === 1 ? bills([1, 2, 4][i]) : '',
-    bottom: () => { Promise.resolve().then(paint); return '<div class="fb-box" aria-hidden="true"><i></i></div>'; }, // 核心把畫面排好後才量得到位置
+    bottom: () => '<div class="fb-box" aria-hidden="true"><i></i></div>',
     sfx: k => { const f = H.sfx && H.sfx[k]; if (f) f(); }
   });
   window.GameFeedback = fb;
 
   const slips = document.querySelector('.radio-slips');
   if (!slips) return;
-  window.addEventListener('resize', paint);
   const b = document.createElement('button');
   b.id = 'feedbackBtn'; b.type = 'button'; b.className = 'radio-slip';
   const label = () => { const t = fb.text(); b.innerHTML = `${H.icon ? H.icon('shout') : ''}<b>${t.entry}</b><em>${t.go}</em>`; };
