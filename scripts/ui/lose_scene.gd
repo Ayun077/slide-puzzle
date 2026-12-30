@@ -15,21 +15,22 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	keys.position = Vector2((sw - 540) * 0.5, y)
 	y = _note(root, String(info["note"]), y - 20.0)
 	var foot := floorf(y / U) * U - 16.0
+	var rows: Array = info["rows"]
+	_plan(rows, foot, 46, 220.0)
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
-	_paint_view(img, look, int((foot - 120.0) / U) - 47)
+	_paint_view(img, look, _horizon - 47)
+	var pic: Control = null if rows.is_empty() else _side_pic(root, rows, img)
 	var bg := _layer(root, img, Vector2.ZERO)
 	bg.modulate = NIGHT
 	root.move_child(bg, 0)
-	root.move_child(_layer(root, _night_sky(int((foot - 120.0) / U) - 40), Vector2.ZERO), 1)
+	root.move_child(_layer(root, _night_sky(_horizon - 40), Vector2.ZERO), 1)
 	_title_board(root, String(info["title"]))
-	var rows: Array = info["rows"]
 	var fire_x := sw * 0.5
-	if not rows.is_empty():
-		var pic := _side_pic(root, rows, foot)
+	if pic:
 		pic.progressive = true
 		pic.lit = info["lit"]
 		pic.modulate = DIM
-		fire_x = 584.0
+		fire_x = sw * 0.5 if _stacked else 584.0
 		if int(info["left"]) > 0:
 			_over_pic(pic, _hang_tag(root, Ui.label(tr("剩 %d 塊") % int(info["left"]), 30, INK)))
 	_camp(root, fire_x, foot, _guests(String(info["boss"])), false)
@@ -49,7 +50,7 @@ func _night_sky(hz: int) -> Image:
 		if i % 9 == 0:
 			_r(img, x - 1, sy, 3, 1, c)
 			_r(img, x, sy - 1, 1, 3, c)
-	var m := Vector2i(W - 30, _oy + 56)
+	var m := Vector2i(W - (13 if _stacked else 30), _oy + (46 if _stacked else 56))
 	for dy in range(-9, 10):
 		for dx in range(-9, 10):
 			if dx * dx + dy * dy <= 84 and (dx + 5) * (dx + 5) + (dy + 3) * (dy + 3) > 66:

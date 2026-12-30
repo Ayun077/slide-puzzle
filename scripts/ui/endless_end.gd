@@ -12,8 +12,13 @@ var _up := 0.0  # 疊到第幾排
 func make(g: Control, info: Dictionary, big: Array, small: Array) -> Control:
 	var root := _stage(g)
 	_base_y = H - ceili(Ui.safe_insets(g).y / U) - 72
+	var low := _base_y
+	_base_y -= maxi(0, H - 330) * 2 / 5  # 長螢幕：塔往上搬，前面多一片草地
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	_meadow(img, String(info["twist"]) == "fever")
+	if low - _base_y > 12:
+		for q: Array in [[9, 2], [W - 10, -4], [W - 26, 6]]:
+			_pine(img, int(q[0]), low + int(q[1]), false, 2)
 	_layer(root, img, Vector2.ZERO)
 	_title_board(root, String(info["title"]))
 	var y := _oy + 36
@@ -33,7 +38,7 @@ func make(g: Control, info: Dictionary, big: Array, small: Array) -> Control:
 		_mark(root, bn, String(info["best_text"]))
 	_pile(root, n)
 	var keys := _keys([[big[0], big[1], Ui.ACCENT], small])
-	keys.position = Vector2((g.size.x - 540) * 0.5, (_base_y + 14) * U)
+	keys.position = Vector2((g.size.x - 540) * 0.5, (low + 14) * U)
 	root.add_child(keys)
 	return root
 

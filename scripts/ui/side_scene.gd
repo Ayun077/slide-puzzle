@@ -15,13 +15,19 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	keys.position = Vector2((sw - 540) * 0.5, y)
 	y = _note(root, String(info["note"]), y - 20.0)
 	var foot := floorf(y / U) * U - 16.0
-	var hz := int((foot - 120.0) / U)
+	var rows: Array = info.get("rows", [])
+	_plan(rows, foot, {"day": 60, "fest": 72, "night": 46}.get(kind, 0), {"day": 300.0, "fest": 320.0}.get(kind, 220.0))
+	if kind == "tower":  # 長螢幕：寶箱往上搬，前面多一段山路
+		foot = floorf((foot - maxf(0.0, foot - 860.0) * 0.4) / U) * U
+		_horizon = int((foot - 120.0) / U)
+	var hz := _horizon
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	_paint_view(img, look, hz - 47)
 	var gy := int(foot / U)
-	var cx := 146 * W / 180  # 右邊道具的中間（格）
+	var cx := (W / 2 if kind == "night" else 122) if _stacked else 146 * W / 180  # 道具的中間（格）
+	var pic: Control = null if rows.is_empty() else _side_pic(root, rows, img)
 	match kind:
-		"day": _paint_calendar(img, cx, gy - 6)
+		"day": _paint_calendar(img, cx, gy - 6, 14 if _stacked else 0)
 		"fest":
 			var id := look.trim_prefix("fest:")
 			var f: Dictionary = FEST.get(id, FEST["sakura"])
@@ -39,6 +45,9 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 				_petals(img, id)
 		"tower":
 			_paint_road(img, gy, hz)
+			if H - gy > 110:
+				for q: Array in [[9, 34], [W - 10, 28], [22, 52], [W - 24, 48]]:
+					_pine(img, int(q[0]), gy + int(q[1]), look == "mountain", 2)
 			load("res://scripts/ui/relic_scene.gd")._chest(img, W / 2, gy - 10)
 		"night":
 			_glow(img, cx, gy - 14, 24, Color("#ffb35a"))
@@ -50,19 +59,18 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 		return root
 	if String(info["big"]) != "":
 		_say(root, String(info["big"]), 64, Rect2(0, (_oy + 34) * U, sw, 80), INK)
-	if not (info["rows"] as Array).is_empty():
-		var pic := _side_pic(root, info["rows"], foot)
+	if pic:
 		pic.reveal = 0.0
 		pic.create_tween().tween_method(pic.set_reveal, 0.0, 1.0, 0.6).set_delay(0.15)
 		if String(info["icon"]) != "":
-			_over_pic(pic, _hang_tag(root, WinCard.reward(String(info["icon"]), "+%s" % Scoring.comma(int(info["amount"])))))
+			_over_pic(pic, _hang_tag(root, WinCard.reward(String(info["icon"]), "+%s" % Scoring.comma(int(info["amount"])))), 0.5 if kind == "night" else 0.2)
 	var px := float(cx * U)
 	match kind:
 		"night": _camp(root, px, foot, _guests(""), true)
 		"day":
-			_page(root, String(info["date"]), px, foot - 24.0)
-			_onlookers(root, foot, px - 60.0, px + 60.0, "")
-		"fest": _onlookers(root, foot, px - 54.0, px + 58.0, "")
+			_page(root, String(info["date"]), px, foot - 24.0 + (14 * U if _stacked else 0))
+			_onlookers(root, foot, px - (250.0 if _stacked else 60.0), px + (150.0 if _stacked else 60.0), "")
+		"fest": _onlookers(root, foot, px - (250.0 if _stacked else 54.0), px + (150.0 if _stacked else 58.0), "")
 	return root
 
 
@@ -77,9 +85,10 @@ func _onlookers(root: Control, foot: float, px: float, ax: float, boss: String) 
 
 
 ## 立在地上的大日曆：兩根木樁、紅色頁首、白紙
-func _paint_calendar(img: Image, cx: int, foot: int) -> void:
+func _paint_calendar(img: Image, cx: int, foot: int, low: int = 0) -> void:
 	for x: int in [cx - 17, cx + 13]:
-		_box(img, x, foot - 74, 5, 74, Color("#a8703f"))
+		_box(img, x, foot - 74 + low, 5, 74 - low, Color("#a8703f"))
+	foot += low
 	_box(img, cx - 26, foot - 80, 52, 60, Color("#fffaf0"))
 	_r(img, cx - 25, foot - 79, 50, 17, Color("#e5484d"))
 	_r(img, cx - 25, foot - 79, 50, 1, Color("#f79a94"))
@@ -122,7 +131,7 @@ func _paint_road(img: Image, gy: int, hz: int) -> void:
 
 
 ## 一件東西：圖、名字。珍貴的底紙換顏色（圖示本身的圓角光框不是像素風，不用）
-func _find(id: String, count: int) -> Control:
+func _find(id: String, count: int, big: int) -> Control:
 	var Col = load("res://scripts/core/collection.gd")
 	var kind: String = Col.kind_of(id)
 	var rare: int = Col.rarity(kind, id)
@@ -132,9 +141,9 @@ func _find(id: String, count: int) -> Control:
 	var Icon = load("res://scripts/ui/item_icon.gd")
 	box.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if rare == 0 else PixelUi.box(Color(Icon.RARITY_COL[rare]).lerp(PixelUi.CREAM, 0.45), "plain", 0))
 	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(Icon.make(id, 104))
+	box.add_child(Icon.make(id, big))
 	v.add_child(box)
-	v.add_child(Ui.label(tr(String(Col.name_of(kind, id))) + (" ×%d" % count if count > 1 else ""), 24, INK))
+	v.add_child(Ui.label(tr(String(Col.name_of(kind, id))) + (" ×%d" % count if count > 1 else ""), 30 if big > 104 else 24, INK))
 	return v
 
 
@@ -147,7 +156,7 @@ func _fly_out(root: Control, got: Array, foot: float) -> void:
 	var top := (_oy + 48) * U
 	var from := Vector2(W * U * 0.5, foot - 260.0)
 	for i in n:
-		var tag := _hang_tag(root, _find(String(got[i][0]), int(got[i][1])))
+		var tag := _hang_tag(root, _find(String(got[i][0]), int(got[i][1]), 144 if H > 360 else 104))
 		var row := i / per
 		var many := mini(per, n - row * per)
 		var step := minf(230.0, (W * U - 24.0) / many)

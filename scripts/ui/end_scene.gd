@@ -8,6 +8,10 @@ const DIM := Color(0.8, 0.82, 0.96)     # 晚上站在前面的人和東西只�
 const FRIENDS := ["squirrel", "rabbit"]  # 還沒有寵物時，來的是森林裡的動物
 
 var _clock := 0.0
+var _stacked := false  # 長螢幕的排法（_plan 決定）
+var _pitch := 0.0
+var _pic_at := Vector2.ZERO
+var _horizon := 0
 
 
 func _stage(g: Control) -> Control:
@@ -138,21 +142,49 @@ func _guests(boss: String) -> Array:
 	return kinds
 
 
-## 靠左立在地上的大畫，右邊留給場景的主角道具
-func _side_pic(root: Control, rows: Array, foot: float) -> Control:
+## 大畫放哪裡：短螢幕靠左立在地上、道具在右邊；長螢幕放大到整個寬度、用木樁撐在上面，道具在下面。
+## head＝標題和天空的字用到第幾格、prop＝長螢幕時下面道具要留多高（px）。要先算好才畫背景（_horizon 是地平線）
+func _plan(rows: Array, foot: float, head: int, prop: float) -> void:
+	_stacked = false
+	_horizon = int((foot - 120.0) / U)
+	if rows.is_empty():
+		return
 	var cols := String(rows[0]).length()
-	var high := (_oy + 58) * U
-	var px := floorf(minf((foot - 24.0 - high) / rows.size(), 400.0 / cols))
-	var pic: Control = PictureView.make(rows, px)
+	var n := rows.size()
+	var top := (_oy + head) * U
+	_pitch = floorf(minf((foot - 24.0 - (_oy + 58) * U) / n, 400.0 / cols))
+	_pic_at = Vector2(36, foot - 24.0 - n * _pitch)
+	var big := floorf(minf((foot - prop - top) / n, 540.0 / cols))
+	if big > _pitch + 2.0:
+		_stacked = true
+		_pitch = big
+		_pic_at = Vector2((W * U - cols * big) * 0.5, top + (foot - prop - top - n * big) * 0.5)
+		_horizon = int((_pic_at.y + n * big + 8.0) / U)
+	_pic_at = (_pic_at / U).floor() * U
+
+
+## 兩根木樁撐著畫：x0、x1、top 是畫的左右和上緣（px），fy 是地上的位置（格）
+func _stakes(img: Image, x0: float, x1: float, top: float, fy: int) -> void:
+	for x: float in [lerpf(x0, x1, 0.24), lerpf(x0, x1, 0.76)]:
+		var cx := int(x / U)
+		var y := int(top / U) - 8
+		_r(img, cx - 5, fy, 12, 2, Color(0.2, 0.12, 0.05, 1.0).lerp(img.get_pixel(clampi(cx, 0, W - 1), clampi(fy, 0, H - 1)), 0.7))
+		_box(img, cx - 2, y, 5, fy - y + 1, Color("#a8703f"))
+
+
+func _side_pic(root: Control, rows: Array, img: Image = null) -> Control:
+	var pic: Control = PictureView.make(rows, _pitch)
 	pic.as_board = true
-	pic.position = (Vector2(36, foot - 24.0 - rows.size() * px) / U).floor() * U
+	pic.position = _pic_at
 	root.add_child(pic)
+	if img and _stacked:
+		_stakes(img, _pic_at.x, _pic_at.x + pic.size.x, _pic_at.y, int((_pic_at.y + pic.size.y) / U) + 20)
 	return pic
 
 
-## 小牌子掛在大畫上緣
-func _over_pic(pic: Control, tag: Control) -> void:
-	tag.position = Vector2(pic.position.x + (pic.size.x - tag.size.x) * 0.5, pic.position.y - tag.size.y - 28.0)
+## 小牌子：短螢幕掛在大畫上緣，長螢幕掛在畫的下面（at＝左右位置，0.5 是中間）
+func _over_pic(pic: Control, tag: Control, at: float = 0.5) -> void:
+	tag.position = Vector2(pic.position.x + pic.size.x * (at if _stacked else 0.5) - tag.size.x * 0.5, pic.position.y + pic.size.y + 28.0 if _stacked else pic.position.y - tag.size.y - 28.0)
 
 
 ## 會動的一層，一秒重畫十次

@@ -22,7 +22,7 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	var cols := String(rows[0]).length()
 	var low := foot - 104.0
 	var high := stars_y + 64.0 + 40.0
-	var px := floorf(minf((low - high) / rows.size(), 460.0 / cols))
+	var px := floorf(minf((low - high) / rows.size(), (540.0 if H > 360 else 460.0) / cols))
 	var pic: Control = PictureView.make(rows, px)
 	pic.as_board = true
 	pic.framed = true
@@ -30,13 +30,7 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	pic.position = (Vector2((sw - ps.x) * 0.5, high + (low - high - ps.y) * 0.6) / U).floor() * U
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	_paint_view(img, look, int((foot - 120.0) / U) - 47)
-	# 兩根木樁撐著畫
-	for x: float in [pic.position.x + ps.x * 0.24, pic.position.x + ps.x * 0.76]:
-		var cx := int(x / U)
-		var top := int(pic.position.y / U) - 8
-		var fy := int(foot / U) - 6
-		_r(img, cx - 5, fy, 12, 2, Color(0.2, 0.12, 0.05, 1.0).lerp(img.get_pixel(clampi(cx, 0, W - 1), clampi(fy, 0, H - 1)), 0.7))
-		_box(img, cx - 2, top, 5, fy - top + 1, Color("#a8703f"))
+	_stakes(img, pic.position.x, pic.position.x + ps.x, pic.position.y, int(foot / U) - 6)
 	root.move_child(_layer(root, img, Vector2.ZERO), 0)
 	root.add_child(pic)
 	pic.reveal = 0.0
