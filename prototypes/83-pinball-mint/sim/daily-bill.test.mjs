@@ -18,10 +18,7 @@ for (let i = 0; i < 300; i++) junk += a.buildDraftPicks().filter(p => ['wild_gol
 for (let i = 0; i < 60; i++) { a.startStage(dc.stage.id, 'daily'); if (a.run.mutator && a.run.mutator.id === 'penny_pincher') pinch++; }
 ok(!junk && !pinch, '開局不會給只打一波沒用、或直接付帳單的東西');
 const end = won => { a.startStage(dc.stage.id, 'daily'); a.run.inDraft = false; a.run.openDrafts = 0; const g = a.save.gems; a.run.cash = won ? 9e6 : 0; a.finishRun(won); return a.save.gems - g; };
-const B = dc.bills[0], pay = x => { a.startStage(dc.stage.id, 'daily'); a.run.inDraft = false; a.run.openDrafts = 0; a.run.mutator = null; const g = a.save.gems; a.run.cash = B * x; a.finishRun(x >= 1); return a.save.gems - g; };
-ok(end(false) === 12, '沒過給 12'); ok(pay(1.2) === 60, '第一個印 60'); ok(pay(1.5) === 20, '沒有新的印給 20'); ok(pay(3.1) === 80, '一次補兩個印 80'); ok(end(true) === 20, '三個印領完，重打給 20');
-ok(a.DAY_SEALS.reduce((s, x) => s + x.pay, 0) === 140, '三個印合計照舊 140');
-{ const b = load(14), p0 = b.dayPower(); Object.assign(b.save.upgrades, { extraDrops: 3, starForge: 2, startRelic: 2, doubleDraft: 2, tulipBoost: 3, nudgeCap: 3, draftSlots: 2, linkReach: 2 }); ok(p0 === 14 && b.dayPower() > 25, '同樣過 14 關，改造買得多帳單比較高'); }
+ok(end(false) === 12, '沒過給 12'); ok(end(true) === 140, '當天第一次過給 140'); ok(end(true) === 20, '重打過了給 20，不再給 140');
 a.startStage(dc.stage.id, 'daily'); a.run.inDraft = false; a.run.openDrafts = 0; a.run.cash = 9e6; a.run.dropsLeft = 0; a.checkWaveAdvance();
 for (let i = 0; i < 600 && !a.run.gameOver; i++) a.pegShowTick ? a.pegShowTick(1 / 60) : a.stepPhysics(1 / 60);
 ok(!a.run.inDraft && a.run.wave <= 1, '打完一波不會跳下一波補給');

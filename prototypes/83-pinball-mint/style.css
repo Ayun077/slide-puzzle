@@ -4601,8 +4601,6 @@ html[data-lang="en"] .score-stamp .hanko-seal { font-size: 15px; }
 .ms-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 6px 0 0; padding: 0; list-style: none; counter-reset: none; }
 .ms-flow li { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; background: #ecd092; }
 .ms-flow li + li::before { content: '›'; position: absolute; left: -12px; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 900; color: #8a6a3c; }
-.ms-flow.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.day-seal { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 2px; font-size: 18px; font-style: normal; font-weight: 900; color: #a5332a; border: 2.5px solid #a5332a; }
 .ms-flow b { display: grid; place-items: center; width: 22px; height: 22px; font-size: 13px; color: #fff3dc; background: #a5332a; border-radius: 50%; }
 .ms-flow span { font-size: 13px; font-weight: 900; line-height: 1.2; text-align: center; }
 .ms-goods > span { padding: 7px 3px 6px; background: #eae3d0; border: 2px solid #29211f; box-shadow: inset 0 0 0 1px #d9ae55; }
@@ -5864,11 +5862,14 @@ html[data-skin="day"] :is(.kx-acc.linked, .kx-acc.linked .ui-ico) { color: #2921
 .xch-slide::-webkit-slider-thumb { background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; } .xch-slide::-moz-range-thumb { background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; }
 .xch-go { color: #29211f; background: #ff7d6a; border: 3px solid #29211f; border-radius: 0; box-shadow: none; }
 
-/* 末班車：盤面上方一條鐵軌 */
+/* 末班車：盤面上方一條鐵軌，時間到拉鐵門 */
 #trainTrack { display: none; width: 100%; height: 30px; flex-shrink: 0; }
 .train-mode #trainTrack { display: block; }
 .train-mode .tray-strip, .train-mode #boardRuleBanner { display: none !important; }
 .train-mode .playfield-bezel { overflow: hidden; }
+#trainShut { display: none; position: absolute; inset: 0; z-index: 30; pointer-events: none; transform: translateY(-101%); background: repeating-linear-gradient(#6d6a62 0 15px, #4d4a44 15px 18px); }
+.train-mode #trainShut { display: block; }
+#trainShut.down { transform: none; transition: transform 0.45s cubic-bezier(0.6, 0, 1, 0.7); }
 
 /* ===== 小東西換版畫：金錠、小判、齒輪、魂匣、本週蓋章、廣告、成就、名物（圖示的畫法在 game.js 的 PRINT）===== */
 :root { --print-chip: polygon(1% 3%, 32% 0, 67% 2%, 99% 0, 100% 48%, 98% 98%, 61% 100%, 30% 97%, 0 100%, 2% 55%); --print-cuts: var(--sk-gl); }
