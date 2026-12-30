@@ -2574,30 +2574,43 @@
     }
     return () => { real.after(ghost); ghost.getBoundingClientRect(); ghost.remove(); };
   }
+  // 改造頁：齒輪和圖示畫好、整面牆先排一遍
+  function warmGears() {
+    if (activeTab === 'shop') return;
+    const sel = upgSel, ghost = hubContent.cloneNode(false);
+    ghost.scrollTop = 0;
+    ghost.style.cssText = 'position:absolute;inset:0;visibility:hidden;pointer-events:none';
+    ghost.appendChild(buildGearWall());
+    upgSel = sel; // 還沒真的打開，選哪一個到時候再看錢夠不夠
+    hubContent.after(ghost); ghost.getBoundingClientRect(); ghost.remove();
+  }
   let lastTouch = -9999; // 手指剛碰過畫面就先別忙背後的事
   for (const k of ['pointerdown', 'pointerup', 'wheel', 'scroll']) window.addEventListener(k, e => { if (e.isTrusted) lastTouch = performance.now(); }, { passive: true, capture: true });
   function warmBoard() {
     clearTimeout(warmBoard.t);
     if (globalThis.__SHOWA_HEADLESS) return;
     const my = warmBoard.n = (warmBoard.n || 0) + 1; // 重新排隊時，舊的那一輪就停
+    const big = fn => { fn.big = true; return fn; }; // 一段就要排一次版的：只在主頁做，不跟切分頁搶
     warmBoard.t = setTimeout(() => {
       const todo = mainCharmsWorn().filter(id => !(id in charmUrl)).map(id => () => charmImg(id));
       if (window.drawStoryPortrait) DOLLS.filter(id => !dollCvs[id]).forEach(id => todo.push(() => dollCv(id)));
       const nk = [innerWidth, innerHeight, save.settings.lang, save.playerName, document.documentElement.dataset.skin].join();
-      if (warmName.key !== nk && !stillMotion()) todo.push(() => { todo.unshift(...warmName(0)); }, () => { warmName(1); warmName.key = nk; });
+      if (warmName.key !== nk && !stillMotion()) todo.push(big(() => { todo.unshift(...warmName(0)); }), big(() => { warmName(1); warmName.key = nk; }));
       if (featureOn('versus')) VS_COS.plate.filter(p => !plateArtUrl[p.id]).forEach(p => todo.push(() => plateArt(p.id)));
       if (!warmBoard.num) todo.push(() => { warmBoard.num = (1234).toLocaleString(); }); // 第一次把數字分節要載地區資料，慢手機要 0.16 秒
       // 兌換、圖鑑、劇情三頁的圖；魂珠的動畫張數最多，放最後
       PASS_STAMPS.filter(id => !(id in uiIconUrl)).forEach(id => todo.push(() => uiIcon(id)));
       if ((save.clearedStages || []).length) {
         const sk = [innerWidth, save.settings.lang, document.documentElement.dataset.skin].join();
-        if (warmStore.key !== sk) todo.push(() => { warmStore.key = sk; const lay = warmStore(); if (lay) todo.unshift(lay); });
+        if (warmStore.key !== sk) todo.push(big(() => { warmStore.key = sk; const lay = warmStore(); if (lay) todo.unshift(big(lay)); }), big(warmGears));
         [...Object.keys(MAIN_CHARMS), ...Object.keys(REGION_CHARMS), ...RELICS.map(r => r.id)].filter(id => !bookCvs[id]).forEach(id => todo.push(() => bookCv(id)));
-        storyThumbList().filter(n => !storyThumb.has(`${n}|${save.settings.lang}`)).forEach(n => todo.push(() => storyThumbOf(n)));
+        if (!mapCv) todo.push(() => mapCanvas());
+        Object.keys(KS_ART).filter(id => !ksPrints[id]).forEach(id => todo.push(() => ksPrint(id)));
+        [...new Set([...Object.values(bountyScenes(getDailyQuests())), 40, ...storyThumbList()])].filter(n => !storyThumb.has(`${n}|${save.settings.lang}`)).forEach(n => todo.push(() => storyThumbOf(n)));
       }
       for (const id of soulFit(save.equippedMarble)) for (let n = 0; n < SOUL_N; n++) if (!soulFrames[`${id}|5|1|${n}`]) todo.push(() => soulFrame(id, 5, (n + 0.5) / SOUL_N * SOUL_LOOP, true));
       const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60));
-      const next = () => { if (!todo.length || run || my !== warmBoard.n) return; if (hubCovered() || titleUp || document.querySelector('.modal:not(.hidden)') || performance.now() - lastTouch < 1200) { warmBoard.t = setTimeout(next, 1000); return; } todo.shift()(); idle(next); };
+      const next = () => { if (!todo.length || run || my !== warmBoard.n) return; if (hubCovered() || titleUp || document.querySelector('.modal:not(.hidden)') || performance.now() - lastTouch < 1200) { warmBoard.t = setTimeout(next, 1000); return; } if (activeTab !== 'stages' || hubStageView !== 'parlor') { const k = todo.findIndex(x => !x.big); if (k < 0) { warmBoard.t = setTimeout(next, 1000); return; } todo.unshift(...todo.splice(k, 1)); } todo.shift()(); idle(next); };
       idle(next);
     }, 1200);
   }
@@ -7477,6 +7490,12 @@
     return off;
   }
 
+  // 底圖每次都一樣：畫一張留著，開地圖時搬進去
+  let mapCv = null;
+  function mapCanvas() {
+    if (!mapCv) { mapCv = document.createElement('canvas'); mapCv.className = 'japan-map-cv'; mapCv.width = 820; mapCv.height = 860; drawShowaJapanMap(mapCv); }
+    return mapCv;
+  }
   function drawShowaJapanMap(cv) {
     const c = cv.getContext('2d');
     const W_M = cv.width;   // 820
@@ -7558,7 +7577,9 @@
 
   // 地圖邊線跟版畫同一套：直線切成小段、每點歪一點，像用刀刻的；弧線先換成點再歪
   const MAP_INK = '#29211f', MAP_PAPER = '#eae3d0';
-  function carvePath(d) {
+  const carved = {};
+  const carvePath = d => carved[d] || (carved[d] = carveNew(d));
+  function carveNew(d) {
     const tk = d.match(/[MLQAZ]|-?[\d.]+/g) || [], out = [], pts = [];
     let i = 0, x = 0, y = 0, cmd = '';
     const num = () => Number(tk[i++]);
@@ -8477,15 +8498,14 @@
 
         mapCard.innerHTML = `
           <div class="japan-map-inner">
-            <canvas class="japan-map-cv" width="820" height="860"></canvas>
           </div>
           <div class="map-footer-bar">
             <span id="mapStatusMsg">${defaultFooter}</span>
             <strong title="${L('制霸', '制覇', 'Conquered')}">${uiIcon('goal')}${conqueredCount()}/${CAMPAIGN_CHAPTERS}</strong>
           </div>
         `;
-        drawShowaJapanMap(mapCard.querySelector('canvas'));
         const inner = mapCard.querySelector('.japan-map-inner');
+        inner.appendChild(mapCanvas());
         const statusMsgEl = mapCard.querySelector('#mapStatusMsg');
 
         const svgMap = buildShowaJapanMapSvg(
@@ -8890,14 +8910,14 @@
         const goal = q.target >= 1000 ? `$${comma(cur)} / $${comma(q.target)}` : `${cur} / ${q.target}`;
         slip.innerHTML = `<span class="bounty-art"></span><span class="bounty-text"><strong>${escHtml(L(...q.what))}</strong><b>${done && !claimed ? L('點一下領', 'タップで受取', 'Tap to claim') : goal}</b>
           <em><canvas width="96" height="66"></canvas>+${q.reward}</em></span>${claimed ? `<span class="bounty-stamp">${L('領訖', '受取済', 'PAID')}</span>` : ''}`;
-        const art = document.createElement('canvas');
+        let art = document.createElement('canvas');
         if (q.mb) { // 指定彈珠的那張：把那顆珠畫大
           art.width = art.height = 300;
           const mc = art.getContext('2d');
           mc.fillStyle = '#f0e6cf'; mc.fillRect(0, 0, 300, 300);
           mc.fillStyle = '#1d4a5e'; mc.beginPath(); mc.arc(150, 150, 132, 0, Math.PI * 2); mc.fill();
           mc.scale(4, 4); drawMarbleShowa(mc, q.mb, 37.5, 37.5, 22, false);
-        } else if (window.drawStoryScene) window.drawStoryScene(art, arts[q.id], save.settings.lang);
+        } else { const tc = storyThumbOf(arts[q.id]); if (tc && !slips.contains(tc)) art = tc; else if (tc) window.drawStoryScene(art, arts[q.id], save.settings.lang); }
         slip.querySelector('.bounty-art').appendChild(art);
         const ic = slip.querySelector('em canvas').getContext('2d');
         ic.scale(3, 3); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round';
@@ -8916,8 +8936,7 @@
         strip.innerHTML = `<span class="week-art"></span><span class="week-text"><b>${L('本週蓋章', '今週の判子', 'This week')}</b>
           <span class="week-dots" role="img" aria-label="${L(`蓋了 ${n} 枚，共 ${WEEK_STAMP_N} 枚`, `${WEEK_STAMP_N}個中${n}個`, `${n} of ${WEEK_STAMP_N} stamps`)}">${Array.from({ length: WEEK_STAMP_N }, (_, i) => `<i${i < n ? ' class="on"' : ''}>${i < n ? L('印', '印', '✓') : i + 1}</i>`).join('')}</span>
           <span class="week-foot"><em>${w.got ? L('領訖', '受取済', 'PAID') : `${ready ? `${L('領', '受取', 'Claim')} ` : ''}<i class="pu ingot"></i>+${weekStampReward()}`}</em><small>${L('每天打一局', '1日1回', '1 run a day')}</small></span></span>`;
-        const bowl = document.createElement('canvas');
-        if (window.drawStoryScene) window.drawStoryScene(bowl, 40, save.settings.lang);
+        const bowl = storyThumbOf(40) || document.createElement('canvas');
         strip.querySelector('.week-art').appendChild(bowl);
         if (ready) { strip.type = 'button'; strip.addEventListener('click', () => { if (weekStampClaim()) { sfxChinJara(); renderHub(); } }); }
         board.appendChild(strip);
@@ -11627,6 +11646,13 @@
   const canPullPin = () => run.pinPulls > 0 || (relicPinLeft() && run.wrenchLeft >= 2);
   // 名匠釘拔：每級整局多拔 1 根細釘（拔了就不會長回來，不設上限會越拔越多孔）。名台盤面固定，照舊每波復原、不限
   const relicPinLeft = () => hasRelic('kugi_nuki') && (!soloExtras() || (run.relicPins || 0) < relicLv('kugi_nuki'));
+  // 改造頁的大畫布：畫過就留著，樣子變了才重畫
+  const gearCvs = {};
+  function gearCv(id, cls, size, look, draw) {
+    const key = `${id}|${cls}|${size}`, cv = gearCvs[key] || (gearCvs[key] = document.createElement('canvas'));
+    if (cv.look !== look) { cv.className = cls; cv.width = cv.height = size; draw(cv); cv.look = look; }
+    return cv;
+  }
   function buildGearWall() {
     const ups = GEAR_WALL.map(id => UPGRADES.find(u => u.id === id)).filter(Boolean);
     const lvOf = u => Math.min(u.max, save.upgrades[u.id] || 0);
@@ -11654,16 +11680,18 @@
     const paintCell = (u, i) => {
       const lv = lvOf(u), b = cells[u.id], max = lv >= u.max;
       b.className = `gwall-cell${max ? ' max' : lv ? ' on' : ''}${u.id === upgSel ? ' sel' : ''}`;
-      drawWallGear(b.querySelector('.gear'), max ? 'max' : lv ? 'on' : 'off', isOdd(i));
+      const st = max ? 'max' : lv ? 'on' : 'off', odd = isOdd(i);
+      const g = gearCv(u.id, 'gear', 336, st + odd, cv => drawWallGear(cv, st, odd));
+      if (g.parentNode !== b) b.prepend(g);
       b.querySelector('.gwall-dots').innerHTML = dots(lv, u.max);
     };
     const paintPlate = () => {
       const u = ups.find(x => x.id === upgSel), lv = lvOf(u), max = lv >= u.max, cost = upgradeCost(u, lv);
       const [lbl, val] = UPG_FX[u.id];
-      plate.innerHTML = `<div class="gwall-big"><canvas class="gear" width="480" height="480"></canvas><canvas class="ico" width="336" height="336"></canvas></div><div class="gwall-side"><div class="gwall-name"><h3>${escHtml(T(u, 'name'))}</h3><span class="gwall-dots">${dots(lv, u.max)}</span><button type="button" class="marble-q" aria-label="${L('說明', '説明', 'Details')}">?</button></div>
+      plate.innerHTML = `<div class="gwall-big"></div><div class="gwall-side"><div class="gwall-name"><h3>${escHtml(T(u, 'name'))}</h3><span class="gwall-dots">${dots(lv, u.max)}</span><button type="button" class="marble-q" aria-label="${L('說明', '説明', 'Details')}">?</button></div>
         <div class="gwall-row"><div class="gwall-fx"><small>${L(...lbl)}</small><b>${max ? val(lv) : `<s>${val(lv)}</s><i>➜</i>${val(lv + 1)}`}</b></div></div></div>`;
-      drawWallGear(plate.querySelector('.gear'), max ? 'max' : lv ? 'on' : 'off', false);
-      drawUpgradeIcon(plate.querySelector('.ico'), u.id);
+      const st = max ? 'max' : lv ? 'on' : 'off';
+      plate.querySelector('.gwall-big').append(gearCv('big', 'gear', 480, st, cv => drawWallGear(cv, st, false)), gearCv('big', 'ico', 336, u.id, cv => drawUpgradeIcon(cv, u.id)));
       plate.querySelector('.marble-q').addEventListener('click', () => { sfxWoodThud(); openUpgDemo(u, lv); });
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = `show-btn${max ? ' worn' : ''}`;
@@ -11684,9 +11712,9 @@
     ups.forEach((u, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.setAttribute('aria-label', T(u, 'name')); // 矮螢幕不掛名牌
-      b.innerHTML = `<canvas class="gear" width="336" height="336"></canvas><canvas class="ico" width="168" height="168"></canvas><span class="gwall-dots"></span><span class="gwall-tag"><b>${escHtml(T(u, 'name'))}</b></span>`;
+      b.innerHTML = `<span class="gwall-dots"></span><span class="gwall-tag"><b>${escHtml(T(u, 'name'))}</b></span>`;
       cells[u.id] = b;
-      drawUpgradeIcon(b.querySelector('.ico'), u.id);
+      b.prepend(gearCv(u.id, 'ico', 168, 'ico', cv => drawUpgradeIcon(cv, u.id)));
       b.addEventListener('click', () => {
         if (upgSel === u.id) return;
         upgSel = u.id;
