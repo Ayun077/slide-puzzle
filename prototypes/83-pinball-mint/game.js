@@ -550,16 +550,16 @@
   ];
 
   const REGION_GIMMICKS = [
-    { ch: 0, zh: '櫻島火口泉', ja: '桜島噴泉', en: 'Sakura Vent',    shortZh: '火山噴泉', shortJa: '噴泉', shortEn: 'Vents',  col: '#d95b2b', descZh: '碰到下方火山口：往上噴、+$18', descJa: '盤面下部の双火口噴泉：触れると上へ跳ね上げ +$18', descEn: 'Lower dual vents launch falling balls upward +$18' },
-    { ch: 1, zh: '鳴門大渦潮', ja: '鳴門大渦', en: 'Naruto Vortex',  shortZh: '鳴門渦潮', shortJa: '渦潮', shortEn: 'Vortex', col: '#1f6f8b', descZh: '捲進中央漩渦：+2 連擊、+$24', descJa: '盤面中央の青い渦潮：玉を吸い込み +2連鎖 & +$24', descEn: 'Center blue vortex pulls balls in for +2 combo & +$24' },
-    { ch: 2, zh: '嚴島潮汐門', ja: '厳島鳥居', en: 'Sea Torii',      shortZh: '潮汐鳥居', shortJa: '鳥居', shortEn: 'Torii',  col: '#c8342b', descZh: '穿過移動鳥居：幣值 x1.35', descJa: '中上段を巡航する朱の大鳥居：通過で珠値 ×1.35', descEn: 'Moving upper Torii gate: passing through boosts ball value x1.35' },
-    { ch: 3, zh: '花街舞扇賞', ja: '花街舞扇', en: 'Gion Fans',      shortZh: '花街舞扇', shortJa: '舞扇', shortEn: 'Fans',   col: '#c94c6b', descZh: '碰到兩側舞扇：+$35、張開中央花瓣', descJa: '左右の舞扇：玉を弾き返して +$35・大当り花弁を開放', descEn: 'Side fans bounce balls +$35 and open the center jackpot tulip' },
-    { ch: 4, zh: '湯本溫泉煙', ja: '湯本湯煙', en: 'Onsen Steam',    shortZh: '溫泉湯煙', shortJa: '湯煙', shortEn: 'Steam',  col: '#3f8a78', descZh: '經過兩側蒸氣：往上托、每次 +$10（每珠最多 4 次）', descJa: '左右の湯煙上昇気流：玉を浮かせて +$10（1玉最大4回）', descEn: 'Side steam zones gently lift balls +$10 (max 4 ticks/ball)' },
-    { ch: 5, zh: '北國冰稜鏡', ja: '北国氷鏡', en: 'Ice Prism',      shortZh: '冰晶分珠', shortJa: '氷鏡', shortEn: 'Prism',  col: '#2d7fa3', descZh: '碰到冰稜鏡：多分出 1 顆（65% 幣值，每珠 1 次）', descJa: '中段の双氷稜鏡：接触で 65% 価値の分身玉を複製（1玉1回）', descEn: 'Mid-board ice prisms clone a 65% value ball on contact (once per ball)' },
-    { ch: 6, zh: '江戶祭太鼓', ja: '江戸太鼓', en: 'Taiko Drum',     shortZh: '祭典太鼓', shortJa: '太鼓', shortEn: 'Taiko',  col: '#b83227', descZh: '撞中央太鼓：震響周圍銅釘，最高 +$40', descJa: '中央の祭太鼓：衝撃波で周囲の釘を鳴らし最大 +$40', descEn: 'Center drum emits shockwaves across nearby pegs up to +$40' },
-    { ch: 7, zh: '雷門大提燈', ja: '雷門提灯', en: 'Kaminari Gate',  shortZh: '雷門提燈', shortJa: '提灯', shortEn: 'Lantern',col: '#d13429', descZh: '撞大釘累計 6 次：放煙火、給賞金', descJa: '頂上の雷門提灯：6打毎に隅田川花火ボーナス発動', descEn: 'Top lantern charges on 6 peg hits to trigger Sumida fireworks' },
-    { ch: 8, zh: '銀座霓虹燈', ja: '銀座霓虹', en: 'Ginza Neon',     shortZh: '霓虹聚光', shortJa: '霓虹', shortEn: 'Neon',   col: '#b02d6e', descZh: '落入發光的袋口：倍率 +3', descJa: '底ポケットを巡る霓虹スポット：入賞で追加 +3倍', descEn: 'Moving spotlight on bottom pockets grants +x3 bonus multiplier' },
-    { ch: 9, zh: '造幣金齒輪', ja: '造幣歯車', en: 'Mint Gears',     shortZh: '造幣齒輪', shortJa: '歯車', shortEn: 'Gears',  col: '#b8861e', descZh: '碰到金齒輪：+$45、幣值 x1.25', descJa: '中段の双金歯車：接触で +$45＆珠値 ×1.25 強化', descEn: 'Twin spinning gold gears award +$45 & x1.25 ball value' }
+    { ch: 0, zh: '櫻島火口泉', ja: '桜島噴泉', en: 'Sakura Vent',    shortZh: '火山噴泉', shortJa: '噴泉', shortEn: 'Vents',  col: '#d95b2b', descZh: '碰到下方火山口：往上噴、+$18', descJa: '下の火口に当たると、上へ跳ねて +$18', descEn: 'Lower dual vents launch falling balls upward +$18' },
+    { ch: 1, zh: '鳴門大渦潮', ja: '鳴門大渦', en: 'Naruto Vortex',  shortZh: '鳴門渦潮', shortJa: '渦潮', shortEn: 'Vortex', col: '#1f6f8b', descZh: '捲進中央漩渦：+2 連擊、+$24', descJa: '中央の渦に入ると +2連鎖・+$24', descEn: 'Center blue vortex pulls balls in for +2 combo & +$24' },
+    { ch: 2, zh: '嚴島潮汐門', ja: '厳島鳥居', en: 'Sea Torii',      shortZh: '潮汐鳥居', shortJa: '鳥居', shortEn: 'Torii',  col: '#c8342b', descZh: '穿過移動鳥居：幣值 x1.35', descJa: '動く鳥居をくぐると玉の価値 x1.35', descEn: 'Moving upper Torii gate: passing through boosts ball value x1.35' },
+    { ch: 3, zh: '花街舞扇賞', ja: '花街舞扇', en: 'Gion Fans',      shortZh: '花街舞扇', shortJa: '舞扇', shortEn: 'Fans',   col: '#c94c6b', descZh: '碰到兩側舞扇：+$35、張開中央花瓣', descJa: '左右の舞扇に当たると +$35、中央の花弁も開く', descEn: 'Side fans bounce balls +$35 and open the center jackpot tulip' },
+    { ch: 4, zh: '湯本溫泉煙', ja: '湯本湯煙', en: 'Onsen Steam',    shortZh: '溫泉湯煙', shortJa: '湯煙', shortEn: 'Steam',  col: '#3f8a78', descZh: '經過兩側蒸氣：往上托、每次 +$10（每珠最多 4 次）', descJa: '左右の湯気で玉が浮いて +$10（1玉4回まで）', descEn: 'Side steam zones gently lift balls +$10 (max 4 ticks/ball)' },
+    { ch: 5, zh: '北國冰稜鏡', ja: '北国氷鏡', en: 'Ice Prism',      shortZh: '冰晶分珠', shortJa: '氷鏡', shortEn: 'Prism',  col: '#2d7fa3', descZh: '碰到冰稜鏡：多分出 1 顆（65% 幣值，每珠 1 次）', descJa: '氷の鏡に当たると玉が1個増える（価値65%、1玉1回）', descEn: 'Mid-board ice prisms clone a 65% value ball on contact (once per ball)' },
+    { ch: 6, zh: '江戶祭太鼓', ja: '江戸太鼓', en: 'Taiko Drum',     shortZh: '祭典太鼓', shortJa: '太鼓', shortEn: 'Taiko',  col: '#b83227', descZh: '撞中央太鼓：震響周圍銅釘，最高 +$40', descJa: '中央の太鼓に当たると周りの釘も鳴り、最大 +$40', descEn: 'Center drum emits shockwaves across nearby pegs up to +$40' },
+    { ch: 7, zh: '雷門大提燈', ja: '雷門提灯', en: 'Kaminari Gate',  shortZh: '雷門提燈', shortJa: '提灯', shortEn: 'Lantern',col: '#d13429', descZh: '撞大釘累計 6 次：放煙火、給賞金', descJa: '大釘に合計6回当たると、花火が上がって賞金', descEn: 'Top lantern charges on 6 peg hits to trigger Sumida fireworks' },
+    { ch: 8, zh: '銀座霓虹燈', ja: '銀座ネオン', en: 'Ginza Neon',     shortZh: '霓虹聚光', shortJa: 'ネオン', shortEn: 'Neon',   col: '#b02d6e', descZh: '落入發光的袋口：倍率 +3', descJa: '光るポケットに入ると倍率 +3', descEn: 'Moving spotlight on bottom pockets grants +x3 bonus multiplier' },
+    { ch: 9, zh: '造幣金齒輪', ja: '造幣歯車', en: 'Mint Gears',     shortZh: '造幣齒輪', shortJa: '歯車', shortEn: 'Gears',  col: '#b8861e', descZh: '碰到金齒輪：+$45、幣值 x1.25', descJa: '金の歯車に当たると +$45、玉の価値 x1.25', descEn: 'Twin spinning gold gears award +$45 & x1.25 ball value' }
   ];
 
   // 劇情《老店復興》：每區一段旅途說明（新區解鎖彈窗）＋首領開場一句（boss = 說話者）
@@ -1018,7 +1018,7 @@
       face: 'pt0', scene: 40, zh: '麵攤阿伯', ja: '屋台のおじさん', en: 'Noodle Cart Man',
       talk: [
         ['「我推著麵攤到處跑，今天擺在這家店的左邊。」|「左邊袋子一響，客人就會探頭來看，順便買麵。」',
-          '「屋台を引いて全国を回っててね。今日は店の左だ。」|「左の袋が鳴ると、客がのぞいて麺を買うんだ。」',
+          '「屋台を引いて全国を回っててね。今日は店の左だ。」|「左のポケットが鳴ると、客がのぞいて麺を買うんだ。」',
           '"I pull my noodle cart all over. Today it\'s on the left."|"When the left pockets ring, folks stop and buy."'],
         { win: ['「上次左邊響個不停，我的麵全部賣完了！今天再來一次吧。」', '「この前は左が鳴って、麺が売り切れたよ！今日も頼む。」', '"The left side kept ringing and I sold out! Once more?"'],
           lose: ['「上次左邊沒什麼聲音，麵剩了好多。今天再幫我一次？」', '「この前は左が静かで、麺が余ってね。もう一度頼めるかい？」', '"It was quiet last time, and I had leftovers. Try again?"'] },
@@ -2829,21 +2829,21 @@
 
   // ---------- Catalogs: 10 Parts, 21 Relics, 10 Marbles, 6 Themes, 8 Upgrades ----------
   const PARTS = {
-    gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '撞一下，珠子多值 $18', descJa: '衝突ごとに玉価値 +$18（星数で倍率上昇）', descEn: '+$18 ball value per hit (scales with stars)' },
-    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に（★3は3玉）、1玉1回。分裂後の玉は部品の加算が6割に', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 60% from parts' },
-    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  get short() { return `x${drumShow()}`; },  get desc() { return `彈飛珠子，價值 x${drumShow()}。同一顆珠撞到第 2 面起，每面再多 0.1`; }, get descJa() { return `玉を弾き返し玉価値 x${drumShow()}。同じ玉が2面目以降に当たるごとに +0.1、同じ太鼓は1玉1回`; }, get descEn() { return `Bounces the ball, value x${drumShow()}. Each extra drum the same ball hits adds +0.1`; } },
-    piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆出 $90', descJa: '3回衝突で賞金爆発＆大当り花弁を開放', descEn: '3 hits burst cash & open center tulip' },
-    magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '把珠子吸過來，擦過就給錢', descJa: '付近の玉を引き寄せ接触で小銭獲得', descEn: 'Pulls nearby balls & grants cash on graze' },
-    recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '掉進最差的袋子，免費重打', descJa: '返魂印を付与し、最低倍率／封鎖袋で無料再発射（星で強化）', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
-    gong:    { id: 'gong',    name: '開運銅鑼', nameJa: '開運ドラ',     nameEn: 'Lucky Gong',    short: '全體+15', desc: '撞 4 次，場上的珠都多值 $15。銅鑼越多，加越多', descJa: '4回衝突でドラを鳴らし全玉の価値を大幅強化', descEn: '4 hits ring gong, boosting all active balls' },
-    abacus:  { id: 'abacus',  name: '算盤珠夾', nameJa: 'そろばん釘',   nameEn: 'Abacus Pin',    short: '連擊計價', desc: '撞越多下，加越多錢', descJa: '玉の連鎖数に応じ1打 +$4 を加算', descEn: 'Adds +$4 value per ball combo count' },
-    fan:     { id: 'fan',     name: '招財團扇', nameJa: '招財うちわ',   nameEn: 'Fortune Fan',   short: '上升氣流', desc: '把珠子吹回上面，多值 $20', descJa: '玉を上へ吹き上げ再挑戦、玉価値 +$20', descEn: 'Blows ball upward +$20 value' },
-    plank:   { id: 'plank',   name: '導板',     nameJa: '導き板',       nameEn: 'Guide Plank',   short: '改道',    desc: '把珠子導向另一邊，不加錢。再點一次可翻轉', descJa: '玉を反対側へ流す（加算なし）。もう一度タップで反転', descEn: 'A slanted plank that steers balls; adds no value. Tap a placed plank again to flip it' },
+    gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '撞一下，珠子多值 $18', descJa: '当たるたびに玉の価値 +$18（★で上がる）', descEn: '+$18 ball value per hit (scales with stars)' },
+    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に分かれる（★3は3玉、1玉1回）。分かれた玉は部品の加算が6割', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 60% from parts' },
+    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  get short() { return `x${drumShow()}`; },  get desc() { return `彈飛珠子，價值 x${drumShow()}。同一顆珠撞到第 2 面起，每面再多 0.1`; }, get descJa() { return `玉を弾いて価値 x${drumShow()}。同じ玉が2面目から当たるごとに +0.1（同じ太鼓は1玉1回）`; }, get descEn() { return `Bounces the ball, value x${drumShow()}. Each extra drum the same ball hits adds +0.1`; } },
+    piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆出 $90', descJa: '3回当たると +$90、中央の花弁も開く', descEn: '3 hits burst cash & open center tulip' },
+    magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '把珠子吸過來，擦過就給錢', descJa: '玉を引き寄せ、触れると小銭', descEn: 'Pulls nearby balls & grants cash on graze' },
+    recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '掉進最差的袋子，免費重打', descJa: '最低や封鎖中のポケットに入っても、無料で打ち直せる', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
+    gong:    { id: 'gong',    name: '開運銅鑼', nameJa: '開運ドラ',     nameEn: 'Lucky Gong',    short: '全體+15', desc: '撞 4 次，場上的珠都多值 $15。銅鑼越多，加越多', descJa: '4回当たると鳴り、場の全玉の価値 +$15。ドラが多いほど増える', descEn: '4 hits ring gong, boosting all active balls' },
+    abacus:  { id: 'abacus',  name: '算盤珠夾', nameJa: 'そろばん釘',   nameEn: 'Abacus Pin',    short: '連擊計價', desc: '撞越多下，加越多錢', descJa: '当たるたびに玉の価値 +$4×連鎖数', descEn: 'Adds +$4 value per ball combo count' },
+    fan:     { id: 'fan',     name: '招財團扇', nameJa: '招財うちわ',   nameEn: 'Fortune Fan',   short: '上升氣流', desc: '把珠子吹回上面，多值 $20', descJa: '玉を上へ吹き戻し、価値 +$20', descEn: 'Blows ball upward +$20 value' },
+    plank:   { id: 'plank',   name: '導板',     nameJa: '導き板',       nameEn: 'Guide Plank',   short: '改道',    desc: '把珠子導向另一邊，不加錢。再點一次可翻轉', descJa: '玉を反対側へ流す（加算なし）。もう一度タップで向きが変わる', descEn: 'A slanted plank that steers balls; adds no value. Tap a placed plank again to flip it' },
     // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
-    torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉は跳ね返らず通り抜け、玉価値 x1.45（★2 x1.7・★3 x2）、1玉1回', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
-    omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
+    torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉がくぐると価値 x1.45（★2 x1.7・★3 x2、1玉1回）', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
+    omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびにくじ引き：大吉 x1.6／吉 +$25／凶 x0.7（★で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
     saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', get desc() { return run && run.week ? '撞一下存 $40，有珠進正中央就全領' : '撞一下存珠子幣值的四成，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成'; }, get descJa() { return run && run.week ? '当たるたびに $40 を貯め、中央に入ると全額受け取る' : '当たるたびに玉の価値の4割を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ'; }, get descEn() { return run && run.week ? 'Banks $40 a hit. A center ball pays it all' : 'Banks 40% of the ball value a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over'; } },
-    dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
+    dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押す。その玉が中央に入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給錢越多，珠子也變值錢。提燈會一起變亮', descJa: '当たるほど灯りが増し、現金も玉の価値も上がる', descEn: 'Heats up each hit: more cash and ball value' }
   };
 
@@ -2876,33 +2876,33 @@
     senryo: ['+$45', '+$45', '+$45'], raiko: ['價值 x1.9', '価値 x1.9', 'Value x1.9']
   };
   const GIFT_PART_BASE = { senryo: 'gold', raiko: 'mult' };
-  Object.defineProperty(PARTS, 'senryo', { enumerable: false, value: { id: 'senryo', name: '千兩砧', nameJa: '千両の金床', nameEn: 'Senryo Anvil', short: '+$45', desc: '每次撞擊幣值 +$45，是小判砧的 2.5 倍（升星倍率提升）', descJa: '衝突ごとに玉価値 +$45（小判の金床の2.5倍・星数で上昇）', descEn: '+$45 ball value per hit, 2.5x the Koban Anvil (scales with stars)' } });
-  Object.defineProperty(PARTS, 'raiko', { enumerable: false, value: { id: 'raiko', name: '雷神太鼓', nameJa: '雷神太鼓', nameEn: 'Thunder Drum', short: 'x1.9', desc: '彈飛彈珠並讓幣值 x1.9（二星 x2.3、三星 x2.8）', descJa: '玉を弾き返し玉価値 x1.9（★2 x2.3・★3 x2.8）', descEn: 'Bounces & multiplies ball value x1.9 (★2 x2.3, ★3 x2.8)' } });
+  Object.defineProperty(PARTS, 'senryo', { enumerable: false, value: { id: 'senryo', name: '千兩砧', nameJa: '千両の金床', nameEn: 'Senryo Anvil', short: '+$45', desc: '每次撞擊幣值 +$45，是小判砧的 2.5 倍（升星倍率提升）', descJa: '当たるたびに玉の価値 +$45（小判の金床の2.5倍、★で上がる）', descEn: '+$45 ball value per hit, 2.5x the Koban Anvil (scales with stars)' } });
+  Object.defineProperty(PARTS, 'raiko', { enumerable: false, value: { id: 'raiko', name: '雷神太鼓', nameJa: '雷神太鼓', nameEn: 'Thunder Drum', short: 'x1.9', desc: '彈飛彈珠並讓幣值 x1.9（二星 x2.3、三星 x2.8）', descJa: '玉を弾いて価値 x1.9（★2 x2.3・★3 x2.8）', descEn: 'Bounces & multiplies ball value x1.9 (★2 x2.3, ★3 x2.8)' } });
 
   // 局內過波挑的東西，畫面上叫「小物」（縁起物／Relic），這局結束就沒了；「御守」只用在隨身帶進場的 MAIN_CHARMS、VS_CHARMS（2026-12-17 使用者嫌重名）
   const RELICS = [
-    { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    desc: '一顆珠每撞 5 下，+$25', descJa: '1玉が5回衝突するたび、即座に +$25 現金獲得。', descEn: '+$25 cash every 5 hits on a single ball.' },
-    { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   desc: '正中央倍率 +2', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
-    { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     desc: '達摩甕、銅鑼少撞 1 下就發動', descJa: '達磨の甕と開運ドラの必要衝突回数が各-1回。', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
-    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給帳單的 15%（無盡最多 $1,500）', descJa: '波クリアで、請求額の15%をもらう（無尽は最大 $1,500）', descEn: 'Wave clear: gain 15% of the bill (Endless: max $1,500)' },
-    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   desc: '風車分出來的珠子，各多值 $3', descJa: '六枚風車で分裂時、両方の玉価値が各 +$3。', descEn: 'Pinwheel splits add +$3 value to both balls.' },
-    { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   desc: '兩邊的袋子至少 x4，不會被封', descJa: '左右端の袋の基礎倍率が最低 x4、封鎖を無効化。', descEn: 'Edge pockets are at least x4 & immune to locks.' },
-    { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   desc: '撞到細銅釘多 $5', descJa: '盤面の全小銅釘が衝突ごとに追加 +$5 現金。', descEn: 'All fine brass pins grant +$5 cash per hit.' },
-    { id: 'tulip_spring',  name: '常開鬱金香', nameJa: '常開チューリップ', nameEn: 'Ever-Open Tulip', desc: '每波開局，中央花瓣先開 2 層', descJa: '各波の開始時に大当り花弁が2枚自動で開く。', descEn: 'Starts every wave with 2 tulip petals open.' },
-    { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    desc: '每顆珠第一次撞零件，價值 x1.8', descJa: '各玉が大パーツに初衝突時、玉価値が即 x1.8。', descEn: 'First major part hit per ball boosts value x1.8.' },
-    { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     desc: '磁石改成 +$28，珠子多值 $12', descJa: '招財磁石の衝突が +$28 現金＆玉価値 +$12 に変化。', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
-    { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   desc: '進袋有三成機會 x1.5', descJa: '玉の入賞時に30%の確率で「丁半大吉 x1.5」発動。', descEn: '30% chance on pocket drop for x1.5 payout.' },
-    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', unlockWave: 10, desc: '每波多拔 1 次；一局可多拔 1 根細釘（用 2 次）', descJa: '小銅釘も1回のプレイで1本多く抜ける（2回消費）。各波の釘抜き +1。', descEn: '+1 pull per wave. Can also remove 1 extra fine pin per run (2 pulls).' },
-    { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  desc: '補給四選一，每波第一次重抽免費', descJa: '波クリア補給が4択になり、各波初回引き直し無料。', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' },
+    { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    desc: '一顆珠每撞 5 下，+$25', descJa: '1玉が5回当たるたびに +$25', descEn: '+$25 cash every 5 hits on a single ball.' },
+    { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   desc: '正中央倍率 +2', descJa: '中央の倍率 +2', descEn: 'Center jackpot slot gains +2 multiplier.' },
+    { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     desc: '達摩甕、銅鑼少撞 1 下就發動', descJa: '達磨の甕と開運ドラ、必要回数 -1', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
+    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給帳單的 15%（無盡最多 $1,500）', descJa: '波クリアで請求額の15%がもらえる（無尽は最大 $1,500）', descEn: 'Wave clear: gain 15% of the bill (Endless: max $1,500)' },
+    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   desc: '風車分出來的珠子，各多值 $3', descJa: '風車で分かれた玉、価値 +$3', descEn: 'Pinwheel splits add +$3 value to both balls.' },
+    { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   desc: '兩邊的袋子至少 x4，不會被封', descJa: '両端のポケットは最低 x4、封鎖無効', descEn: 'Edge pockets are at least x4 & immune to locks.' },
+    { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   desc: '撞到細銅釘多 $5', descJa: '小釘に当たると +$5', descEn: 'All fine brass pins grant +$5 cash per hit.' },
+    { id: 'tulip_spring',  name: '常開鬱金香', nameJa: '常開チューリップ', nameEn: 'Ever-Open Tulip', desc: '每波開局，中央花瓣先開 2 層', descJa: '各波、中央の花弁が2枚開いた状態で開始', descEn: 'Starts every wave with 2 tulip petals open.' },
+    { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    desc: '每顆珠第一次撞零件，價值 x1.8', descJa: '各玉、部品に初めて当たると価値 x1.8', descEn: 'First major part hit per ball boosts value x1.8.' },
+    { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     desc: '磁石改成 +$28，珠子多值 $12', descJa: '招財磁石に当たると +$28、玉の価値 +$12', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
+    { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   desc: '進袋有三成機會 x1.5', descJa: 'ポケットに入ると30%の確率で x1.5', descEn: '30% chance on pocket drop for x1.5 payout.' },
+    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', unlockWave: 10, desc: '每波多拔 1 次；一局可多拔 1 根細釘（用 2 次）', descJa: '各波の釘抜き +1回。小釘も1プレイ1本多く抜ける（2回分）', descEn: '+1 pull per wave. Can also remove 1 extra fine pin per run (2 pulls).' },
+    { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  desc: '補給四選一，每波第一次重抽免費', descJa: '補給が4択に。各波1回、引き直し無料', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' },
     // 2026-12-13 追加 8 種（使用者回報 13 種太快收集完）。效果都掛在既有的撞擊／落袋／過波鉤子上
-    { id: 'tanuki_drum',   name: '狸囃子腹鼓', nameJa: '狸囃子の腹鼓',   nameEn: 'Tanuki Drum',    desc: '每波多 1 顆珠', descJa: '各波の配給玉 +1個（取得時にも即+1）。', descEn: '+1 ball per wave (and +1 right away).' },
-    { id: 'oni_gawara',    name: '鬼瓦面',     nameJa: '鬼瓦',           nameEn: 'Oni Roof Tile',  desc: '進正中央，多 $100', descJa: '中央の袋に入ると +$100 現金。', descEn: '+$100 cash when a ball lands in the center.' },
-    { id: 'ebisu_hook',    name: '惠比壽釣針', nameJa: '恵比寿の釣針',   nameEn: 'Ebisu Hook',     desc: '掉進左右第二袋，多 $60', descJa: '左右内側の袋（2・4番）への入賞で追加 +$60 現金。', descEn: '+$60 cash when a ball lands in the 2nd or 4th pocket.' },
-    { id: 'kiwami_seal',   name: '極印鎚',     nameJa: '極印の鎚',       nameEn: 'Hallmark Hammer',desc: '撞到 ★2 多 $12，★3 多 $26', descJa: '★2パーツ衝突で +$12、★3で +$26 現金。', descEn: '+$12 cash on ★2 part hits, +$26 on ★3.' },
-    { id: 'koi_nobori',    name: '鯉幟吹流',   nameJa: '鯉のぼり',       nameEn: 'Koi Streamer',   desc: '一顆珠撞滿 12 下，價值 x1.3', descJa: '1玉が12連鎖に達すると玉価値 ×1.30（玉ごと1回）。', descEn: 'At 12 combos a ball gains ×1.30 value (once per ball).' },
-    { id: 'kadomatsu',     name: '門松注連',   nameJa: '門松注連',       nameEn: 'New Year Pine',  desc: '每波第 1 顆珠，掉進最差的袋子可以重打', descJa: '各波の1玉目に返魂印を付与（最低倍率・封鎖袋で無料再発射）。', descEn: 'Wave\'s 1st ball carries a Rebirth mark (free relaunch from worst pockets).' },
-    { id: 'hikeshi_matoi', name: '火消纏',     nameJa: '火消の纏',       nameEn: 'Fire Standard',  desc: '每波最後一顆珠，價值 x1.6', descJa: 'その波の最後の1玉の価値 ×1.6。', descEn: 'The last ball of each wave gets ×1.6 value.' },
-    { id: 'tengu_uchiwa',  name: '天狗羽扇',   nameJa: '天狗の羽団扇',   nameEn: 'Tengu Fan',      desc: '每波 1 次，沒進中央的珠子吹回上面', descJa: '各波1回、中央を外した玉を上へあおぎ返す。', descEn: 'Once per wave, a ball that misses the center is fanned back up.' }
+    { id: 'tanuki_drum',   name: '狸囃子腹鼓', nameJa: '狸囃子の腹鼓',   nameEn: 'Tanuki Drum',    desc: '每波多 1 顆珠', descJa: '各波の玉 +1個', descEn: '+1 ball per wave (and +1 right away).' },
+    { id: 'oni_gawara',    name: '鬼瓦面',     nameJa: '鬼瓦',           nameEn: 'Oni Roof Tile',  desc: '進正中央，多 $100', descJa: '中央に入ると +$100', descEn: '+$100 cash when a ball lands in the center.' },
+    { id: 'ebisu_hook',    name: '惠比壽釣針', nameJa: '恵比寿の釣針',   nameEn: 'Ebisu Hook',     desc: '掉進左右第二袋，多 $60', descJa: '左右2番目のポケットで +$60', descEn: '+$60 cash when a ball lands in the 2nd or 4th pocket.' },
+    { id: 'kiwami_seal',   name: '極印鎚',     nameJa: '極印の鎚',       nameEn: 'Hallmark Hammer',desc: '撞到 ★2 多 $12，★3 多 $26', descJa: '★2に当たると +$12、★3なら +$26', descEn: '+$12 cash on ★2 part hits, +$26 on ★3.' },
+    { id: 'koi_nobori',    name: '鯉幟吹流',   nameJa: '鯉のぼり',       nameEn: 'Koi Streamer',   desc: '一顆珠撞滿 12 下，價值 x1.3', descJa: '1玉が12回当たると価値 x1.3', descEn: 'At 12 combos a ball gains ×1.30 value (once per ball).' },
+    { id: 'kadomatsu',     name: '門松注連',   nameJa: '門松注連',       nameEn: 'New Year Pine',  desc: '每波第 1 顆珠，掉進最差的袋子可以重打', descJa: '各波の1玉目は、最低のポケットでも打ち直せる', descEn: 'Wave\'s 1st ball carries a Rebirth mark (free relaunch from worst pockets).' },
+    { id: 'hikeshi_matoi', name: '火消纏',     nameJa: '火消の纏',       nameEn: 'Fire Standard',  desc: '每波最後一顆珠，價值 x1.6', descJa: '各波、最後の玉は価値 x1.6', descEn: 'The last ball of each wave gets ×1.6 value.' },
+    { id: 'tengu_uchiwa',  name: '天狗羽扇',   nameJa: '天狗の羽団扇',   nameEn: 'Tengu Fan',      desc: '每波 1 次，沒進中央的珠子吹回上面', descJa: '各波1回、外れた玉をあおぎ返す', descEn: 'Once per wave, a ball that misses the center is fanned back up.' }
   ];
 
   const REGION_MARBLE_RECO = [
@@ -2919,25 +2919,25 @@
   ];
   const REGION_SYNERGY_REASON = [
     { shortZh: '火山餘震+2連擊+$15', shortJa: '噴火余震+2連鎖+$15', shortEn: 'Aftershock +2 Combo & +$15',
-      zh: '【風土共鳴】碰到噴泉再 +2 連擊、+$15', ja: '【風土共鳴】噴泉で火山余震が発動：+2連鎖＆追加賞金 +$15。', en: 'Resonance: Sakurajima Vents trigger an Aftershock (+2 combos & +$15).' },
+      zh: '【風土共鳴】碰到噴泉再 +2 連擊、+$15', ja: '【風土共鳴】火口でさらに +2連鎖・+$15', en: 'Resonance: Sakurajima Vents trigger an Aftershock (+2 combos & +$15).' },
     { shortZh: '渦潮開瓣+重置分裂', shortJa: '渦潮開花＋分裂再発動', shortEn: 'Vortex Petal + Reset Split',
-      zh: '【風土共鳴】捲進漩渦再開 1 層花瓣，並可再次分裂', ja: '【風土共鳴】鳴門大渦潮で大当り花弁が1層開き、分裂が再使用可能に。', en: 'Resonance: Naruto Vortex opens +1 Tulip petal & resets ball Split.' },
+      zh: '【風土共鳴】捲進漩渦再開 1 層花瓣，並可再次分裂', ja: '【風土共鳴】渦に入ると中央の花弁が1層開き、もう一度分裂できる', en: 'Resonance: Naruto Vortex opens +1 Tulip petal & resets ball Split.' },
     { shortZh: '鳥居×1.65+直接開瓣', shortJa: '鳥居×1.65＋花弁開放', shortEn: 'Torii ×1.65 + Open Petal',
-      zh: '【風土共鳴】鳥居改為 x1.65，並開 1 層花瓣', ja: '【風土共鳴】厳島鳥居の倍率が ×1.65 に上昇し、即座に花弁が1層開放。', en: 'Resonance: Torii Gate boosts value by ×1.65 (up from ×1.35) & opens +1 petal.' },
+      zh: '【風土共鳴】鳥居改為 x1.65，並開 1 層花瓣', ja: '【風土共鳴】鳥居が x1.65 になり、花弁も1層開く', en: 'Resonance: Torii Gate boosts value by ×1.65 (up from ×1.35) & opens +1 petal.' },
     { shortZh: '舞扇+3連擊+金箔飛雪', shortJa: '舞扇+3連鎖＋金箔賞', shortEn: 'Fan +3 Combo + Gold Flakes',
-      zh: '【風土共鳴】舞扇再 +3 連擊，場上每個零件 +$8', ja: '【風土共鳴】舞扇ヒットで +3連鎖＆改造パーツ数×$8の金箔賞金。', en: 'Resonance: Fans grant +3 combos & +$8 cash per modded peg on board.' },
-    { shortZh: '湯煙浮力強化+球值+$8', shortJa: '湯煙浮力増＋玉価値+$8', shortEn: 'Stronger Steam & +$8 Val',
-      zh: '【風土共鳴】蒸氣托得更高，每次幣值 +8', ja: '【風土共鳴】湯煙の浮力が増し、通過毎に玉価値 +$8 育成。', en: 'Resonance: Stronger steam lift & +$8 ball value per steam tick.' },
+      zh: '【風土共鳴】舞扇再 +3 連擊，場上每個零件 +$8', ja: '【風土共鳴】舞扇でさらに +3連鎖、場の部品1個につき +$8', en: 'Resonance: Fans grant +3 combos & +$8 cash per modded peg on board.' },
+    { shortZh: '湯煙浮力強化+球值+$8', shortJa: '湯煙浮力増＋玉の価値+$8', shortEn: 'Stronger Steam & +$8 Val',
+      zh: '【風土共鳴】蒸氣托得更高，每次幣值 +8', ja: '【風土共鳴】湯気がもっと高く持ち上げ、玉の価値 +$8', en: 'Resonance: Stronger steam lift & +$8 ball value per steam tick.' },
     { shortZh: '冰鏡95%分身+自帶返魂', shortJa: '氷鏡95%分裂＋返魂付', shortEn: '95% Mirror Clone + Rebirth',
-      zh: '【風土共鳴】分出的珠保留 95% 幣值，可免費重射 1 次', ja: '【風土共鳴】氷稜鏡の分身が価値95%継承＆返魂再発射1回付き！', en: 'Resonance: Ice Prism clones keep 95% value & gain 1 Rebirth relaunch.' },
+      zh: '【風土共鳴】分出的珠保留 95% 幣值，可免費重射 1 次', ja: '【風土共鳴】増えた玉が価値95%を保ち、1回無料で打ち直せる', en: 'Resonance: Ice Prism clones keep 95% value & gain 1 Rebirth relaunch.' },
     { shortZh: '太鼓廣域震波+零件充能', shortJa: '太鼓広域波＋充填+1', shortEn: 'Wide Drum +1 Part Charge',
-      zh: '【風土共鳴】震波更大、+3 連擊，附近達摩甕與銅鑼 +1 次', ja: '【風土共鳴】祭太鼓の衝撃波が拡大・+3連鎖し、周囲の達磨/ドラを+1充填。', en: 'Resonance: Wider Taiko shockwave (+3 combos) & +1 charge to nearby Jar/Gong.' },
-    { shortZh: '雷門雙倍點燈(3擊爆燈)', shortJa: '雷門点灯2倍(3撃発動)', shortEn: '2x Gate Lamps (3 Hits)',
-      zh: '【風土共鳴】撞 3 次就放煙火（原本 6 次）', ja: '【風土共鳴】パーツ衝突で雷門提灯が2灯ずつ点灯（3撃で花火爆発）！', en: 'Resonance: Modded hits light 2 Gate lamps at once (triggers every 3 hits).' },
-    { shortZh: '霓虹袋+x5+開瓣賞', shortJa: 'ネオン枠+x5＋開花', shortEn: 'Neon Slot +x5 + Petal',
-      zh: '【風土共鳴】發光袋口改為 +5，並開 1 層花瓣', ja: '【風土共鳴】ネオン点灯枠への入賞が +x5（通常+x3）＆花弁+1層。', en: 'Resonance: Lit Neon slot awards +x5 (up from +x3) & opens +1 petal.' },
+      zh: '【風土共鳴】震波更大、+3 連擊，附近達摩甕與銅鑼 +1 次', ja: '【風土共鳴】太鼓の響きが広がって +3連鎖、近くの達磨とドラも +1回', en: 'Resonance: Wider Taiko shockwave (+3 combos) & +1 charge to nearby Jar/Gong.' },
+    { shortZh: '雷門雙倍點燈(3擊爆燈)', shortJa: '雷門点灯2倍（3回で花火）', shortEn: '2x Gate Lamps (3 Hits)',
+      zh: '【風土共鳴】撞 3 次就放煙火（原本 6 次）', ja: '【風土共鳴】3回当たるだけで花火（通常は6回）', en: 'Resonance: Modded hits light 2 Gate lamps at once (triggers every 3 hits).' },
+    { shortZh: '霓虹袋+x5+開瓣賞', shortJa: 'ネオン +x5＋開花', shortEn: 'Neon Slot +x5 + Petal',
+      zh: '【風土共鳴】發光袋口改為 +5，並開 1 層花瓣', ja: '【風土共鳴】光るポケットが +x5（通常 +x3）になり、花弁も1層開く', en: 'Resonance: Lit Neon slot awards +x5 (up from +x3) & opens +1 petal.' },
     { shortZh: '造幣×1.45+2連擊震波', shortJa: '造幣×1.45＋2連鎖波', shortEn: 'Mint Gear ×1.45 + Wave',
-      zh: '【風土共鳴】金齒輪改為 x1.45，並 +2 連擊', ja: '【風土共鳴】造幣歯車の乗算が ×1.45（通常×1.25）＆ +2連鎖。', en: 'Resonance: Mint Gears boost ball value by ×1.45 (up from ×1.25) & +2 combos.' }
+      zh: '【風土共鳴】金齒輪改為 x1.45，並 +2 連擊', ja: '【風土共鳴】金の歯車が x1.45（通常 x1.25）になり、さらに +2連鎖', en: 'Resonance: Mint Gears boost ball value by ×1.45 (up from ×1.25) & +2 combos.' }
   ];
   // 2026-12-09 使用者拍板：拿掉關卡相性（玩起來像硬加的設定）。各區不再有推薦彈珠與風土共鳴加成，
   // 上面兩張表先留著不用；闖關、對戰、師傅選珠都走這裡，一律回 false。
@@ -2946,25 +2946,25 @@
   }
 
   const RUN_MUTATORS = [
-    { id: 'hot_brass',     name: '滾燙銅釘',   nameJa: '灼熱銅釘',   nameEn: 'Hot Brass',     desc: '全場細銅釘 +$3、彈珠初值 +2',         descJa: '全小銅釘 +$3・玉初値 +2',           descEn: 'Fine pins +$3 cash & +2 base value' },
-    { id: 'lucky_wind',    name: '順風和紙',   nameJa: '順風和紙',   nameEn: 'Tailwind',      desc: '重力減弱 8%、開局張開 1 層花瓣',       descJa: '重力8%軽減・開幕花弁 +1層',         descEn: '-8% gravity & +1 starting Tulip petal' },
+    { id: 'hot_brass',     name: '滾燙銅釘',   nameJa: '灼熱銅釘',   nameEn: 'Hot Brass',     desc: '全場細銅釘 +$3、彈珠初值 +2',         descJa: '全部の小釘 +$3・玉の価値 +2',           descEn: 'Fine pins +$3 cash & +2 base value' },
+    { id: 'lucky_wind',    name: '順風和紙',   nameJa: '順風和紙',   nameEn: 'Tailwind',      desc: '重力減弱 8%、開局張開 1 層花瓣',       descJa: '重力 -8%・開始時に花弁1層',         descEn: '-8% gravity & +1 starting Tulip petal' },
     { id: 'heavy_tax',     name: '昭和景氣稅', nameJa: '昭和好景気', nameEn: 'Boom & Tax',    desc: '各波帳單 +12%，但所有落袋現金 ×1.30', descJa: '請求額 +12%、入賞獲得現金 ×1.30',   descEn: '+12% wave bills, but +30% pocket cash' },
-    { id: 'golden_fever',  name: '黃金幸運夜', nameJa: '黄金幸運夜', nameEn: 'Golden Night',  desc: '每波額外 +1 顆幸運釘，單顆賞金升至 $50', descJa: '各波幸運釘 +1個・賞金 $50 に強化', descEn: '+1 Lucky Peg/wave & $50 Lucky Peg bounty' },
-    { id: 'craftsman_day', name: '職人駐店日', nameJa: '職人出勤日', nameEn: 'Master Craft',  desc: '開局多 1 次拔釘並隨機贈 1 個改裝零件', descJa: '開幕釘抜き +1・ランダムパーツ +1',   descEn: '+1 starting pull & +1 random modded part' },
-    { id: 'tulip_bloom',   name: '滿開夜櫻潮', nameJa: '満開夜桜',   nameEn: 'Full Bloom',    desc: '開局即張開 2 層大當花瓣，中袋更容易爆發', descJa: '開幕から大当り花弁 2層開放',       descEn: 'Start with 2 Tulip petals open' },
-    { id: 'penny_pincher', name: '番付特惠券', nameJa: '番付割引券', nameEn: 'Thrifty Draft', desc: '過波補給重抽費用永遠半價',               descJa: '波間補給の引き直し費用が常に半額',   descEn: 'Wave draft reroll costs 50% less' },
-    { id: 'risk_jackpot',  name: '大當豪賭局', nameJa: '大当り勝負', nameEn: 'All-In Center', desc: '左右邊袋倍率 -1（最低 x1），中央大當倍率 +3', descJa: '両端枠倍率 -1（最低1）・中央大当り +3', descEn: 'Edge slots -1 (min 1), Center slot +3' }
+    { id: 'golden_fever',  name: '黃金幸運夜', nameJa: '黄金幸運夜', nameEn: 'Golden Night',  desc: '每波額外 +1 顆幸運釘，單顆賞金升至 $50', descJa: '各波のラッキー釘 +1個・1個 $50', descEn: '+1 Lucky Peg/wave & $50 Lucky Peg bounty' },
+    { id: 'craftsman_day', name: '職人駐店日', nameJa: '職人出勤日', nameEn: 'Master Craft',  desc: '開局多 1 次拔釘並隨機贈 1 個改裝零件', descJa: '開始時に釘抜き +1・ランダムな部品 +1',   descEn: '+1 starting pull & +1 random modded part' },
+    { id: 'tulip_bloom',   name: '滿開夜櫻潮', nameJa: '満開夜桜',   nameEn: 'Full Bloom',    desc: '開局即張開 2 層大當花瓣，中袋更容易爆發', descJa: '最初から中央の花弁が2層開く',       descEn: 'Start with 2 Tulip petals open' },
+    { id: 'penny_pincher', name: '番付特惠券', nameJa: '番付割引券', nameEn: 'Thrifty Draft', desc: '過波補給重抽費用永遠半價',               descJa: '補給の引き直しがいつも半額',   descEn: 'Wave draft reroll costs 50% less' },
+    { id: 'risk_jackpot',  name: '大當豪賭局', nameJa: '大当り勝負', nameEn: 'All-In Center', desc: '左右邊袋倍率 -1（最低 x1），中央大當倍率 +3', descJa: '両端の倍率 -1（最低 x1）・中央 +3', descEn: 'Edge slots -1 (min 1), Center slot +3' }
   ];
 
   // 本週名台專用規則：一週一條，效果比平常的變異大，畫面上的標籤與說明沿用變異那一套
   const WEEK_RULES = [
     { id: 'wk_moon', name: '月面台', nameJa: '月面台', nameEn: 'Moon Table', desc: '重力少三成，彈珠飄得久、撞得多', descJa: '重力3割減。玉がゆっくり落ち、よく当たる', descEn: '30% less gravity: balls float longer and hit more', grav: 0.7 },
-    { id: 'wk_few', name: '一球入魂', nameJa: '一球入魂', nameEn: 'Make It Count', desc: '每波少 3 顆彈珠，落袋現金 ×1.9', descJa: '各波の玉 -3個、入賞現金 ×1.9', descEn: '3 fewer balls per wave, pockets pay ×1.9', drops: -3, pay: 1.9 },
-    { id: 'wk_rain', name: '玉雨', nameJa: '玉の雨', nameEn: 'Ball Rain', desc: '每波多 4 顆彈珠，落袋現金 ×0.8', descJa: '各波の玉 +4個、入賞現金 ×0.8', descEn: '4 extra balls per wave, pockets pay ×0.8', drops: 4, pay: 0.8 },
-    { id: 'wk_gold', name: '滿天金釘', nameJa: '満天の金釘', nameEn: 'Lucky Sky', desc: '每波多 5 顆幸運釘，每顆賞金 $80', descJa: '各波の幸運釘 +5個、1つ $80', descEn: '5 extra Lucky Pegs per wave, $80 each', lucky: 5, luckyPay: 80 },
-    { id: 'wk_center', name: '只認中袋', nameJa: '中央勝負', nameEn: 'Center or Bust', desc: '左右邊袋固定 ×1，中袋倍率 +6', descJa: '両端の枠は ×1、中央枠は倍率 +6', descEn: 'Edge pockets pay ×1, center pocket +6', center: 6 },
+    { id: 'wk_few', name: '一球入魂', nameJa: '一球入魂', nameEn: 'Make It Count', desc: '每波少 3 顆彈珠，落袋現金 ×1.9', descJa: '各波の玉 -3個、ポケットの賞金 x1.9', descEn: '3 fewer balls per wave, pockets pay ×1.9', drops: -3, pay: 1.9 },
+    { id: 'wk_rain', name: '玉雨', nameJa: '玉の雨', nameEn: 'Ball Rain', desc: '每波多 4 顆彈珠，落袋現金 ×0.8', descJa: '各波の玉 +4個、ポケットの賞金 x0.8', descEn: '4 extra balls per wave, pockets pay ×0.8', drops: 4, pay: 0.8 },
+    { id: 'wk_gold', name: '滿天金釘', nameJa: '満天の金釘', nameEn: 'Lucky Sky', desc: '每波多 5 顆幸運釘，每顆賞金 $80', descJa: '各波のラッキー釘 +5個、1個 $80', descEn: '5 extra Lucky Pegs per wave, $80 each', lucky: 5, luckyPay: 80 },
+    { id: 'wk_center', name: '只認中袋', nameJa: '中央勝負', nameEn: 'Center or Bust', desc: '左右邊袋固定 ×1，中袋倍率 +6', descJa: '両端は x1、中央は倍率 +6', descEn: 'Edge pockets pay ×1, center pocket +6', center: 6 },
     { id: 'wk_petal', name: '花開滿台', nameJa: '花ざかり', nameEn: 'In Full Flower', desc: '每波開始，中央花瓣先開 3 層', descJa: '各波の開始時、中央の花弁が3層開く', descEn: 'Every wave starts with 3 center petals open', petals: 3 },
-    { id: 'wk_parts', name: '零件大放送', nameJa: '部品大放出', nameEn: 'Parts Giveaway', desc: '開局多 5 個零件，之後每波再送 2 個', descJa: '開幕パーツ +5個、以降は各波 +2個', descEn: '5 extra parts at the start, 2 more every wave', parts: 5, waveParts: 2 }
+    { id: 'wk_parts', name: '零件大放送', nameJa: '部品大放出', nameEn: 'Parts Giveaway', desc: '開局多 5 個零件，之後每波再送 2 個', descJa: '開始時に部品 +5個、以降は各波 +2個', descEn: '5 extra parts at the start, 2 more every wave', parts: 5, waveParts: 2 }
   ];
   const WEEK_WAVES = 5;
   const WEEK_BILLS = [650, 1700, 3800, 7200, 12000]; // 不用來判定破產，只給「本波帳單幾成」的補給當基準
@@ -3021,7 +3021,7 @@
       id: 'folk',
       name: '西國海風錄', nameJa: '西国海風録', nameEn: 'Western Seas',
       bonusDesc: '每顆珠多值 $3 · 地區機關多給 20%',
-      bonusDescJa: '玉の初値 +3・地域からくり現金 +20%',
+      bonusDescJa: '玉の価値 +3・地域の仕掛けの賞金 +20%',
       bonusDescEn: 'Permanent +3 ball value & +20% gimmick cash',
       pieces: [
         { id: 'art_sakurajima',  stageId: 1, name: '櫻島熔岩印', nameJa: '桜島溶岩印',   nameEn: 'Sakurajima Seal' },
@@ -3032,7 +3032,7 @@
       id: 'craft',
       name: '職人匠心錄', nameJa: '職人匠心録', nameEn: 'Artisan Craft',
       bonusDesc: '每局開局拔釘 +1 · 開局大當花瓣 +1 層',
-      bonusDescJa: '毎局開幕釘抜き +1・大当り花弁 +1層',
+      bonusDescJa: '開始時に釘抜き +1・中央の花弁 +1層',
       bonusDescEn: '+1 starting pull & +1 opening Tulip petal',
       pieces: [
         { id: 'art_naruto',      stageId: 4, name: '鳴門漩渦貝', nameJa: '鳴門渦潮貝',   nameEn: 'Naruto Spiral Shell' },
@@ -3044,7 +3044,7 @@
       id: 'imperial', half: 2, // 湊到 2 件先給第一項加成，全齊才給第二項；2026-12-15 四件都提早，第 25 關就能集齊
       name: '北國・帝都秘寶錄', nameJa: '北国・帝都秘宝録', nameEn: 'Northern & Imperial',
       bonusDesc: '每波首次重抽補給免費 · 過關金錠獎勵 +15%',
-      bonusDescJa: '各波初回引き直し無料・クリア金塊 +15%',
+      bonusDescJa: '各波の初回は引き直し無料・クリア金塊 +15%',
       bonusDescEn: '1st draft reroll/wave free & +15% stage ingots',
       pieces: [
         { id: 'art_ezochi',      stageId: 15, name: '小樽冰結晶', nameJa: '小樽氷晶',     nameEn: 'Otaru Ice Prism' },
@@ -3081,22 +3081,22 @@
 
 
   const MARBLES = [
-    { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        hook: '改裝高手', hookJa: '改造職人', hookEn: 'Part Master', chips: [['每件幣值', '部品ごと価値', 'Value per part', '+2']], stat: '每波拔釘 +1 · 每裝 1 個零件，初值 +2', statJa: '各波の釘抜き +1・部品1個ごとに初値 +2', statEn: '+1 pull per wave · +2 base value per part' },
-    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 0.77,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        hook: '越彈越狂', hookJa: '跳ね放題', hookEn: 'Combo Crazy', chips: [['12 連擊', '12連鎖', '12 combos', 'x1.35']], stat: '每 4 連擊：彈高、幣值 x1.1（最多 3 次） · 滿 12 連擊：落袋 x1.35', statJa: '4連鎖ごと：上昇＆価値 x1.1（最大3回）・12連鎖以上：入賞 x1.35', statEn: 'Every 4 combos: lift & x1.1 value (max 3) · 12+ combos: pockets x1.35' },
-    { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       hook: '重砲破釘', hookJa: '重砲粉砕', hookEn: 'Peg Crusher', chips: [['大銅釘賞金', '大銅釘賞金', 'Big peg cash', 'x3']], stat: '不怕風雪 · 大銅釘賞金 x3 · 撞大銅釘或零件，幣值 +6', statJa: '風雪無効・大銅釘の賞金 x3・大銅釘か部品で玉価値 +6', statEn: 'Immune to wind · Big pegs pay x3 · +6 value per big peg or part' },
-    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         hook: '一發雙珠', hookJa: '一発二玉', hookEn: 'Double Shot', chips: [['雙發機率', '二玉確率', 'Chance', '35%']], stat: '35% 一次射 2 顆（第 2 顆 65% 初值） · 撞風車多分 1 顆', statJa: '35%で2玉発射（2玉目は初値65%）・風車で分身 +1', statEn: '35% to launch 2 balls (2nd at 65%) · +1 ball from pinwheels' },
-    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3, mainPay: 1.55,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   hook: '撞件噴錢', hookJa: '現金直撃', hookEn: 'Cash Splash', chips: [['每撞零件', '部品ごと', 'Per part hit', '+$30']], stat: '撞到零件立刻 +$30（★2 兩倍、★3 三倍）', statJa: '部品に当たると即 +$30（★2は2倍、★3は3倍）', statEn: '+$30 cash per part hit (x2 at ★2, x3 at ★3)' },
-    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, mainPay: 1.3, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    hook: '細釘養珠', hookJa: '小釘育ち', hookEn: 'Pin Grinder', chips: [['細釘幣值', '小銅釘価値', 'Value per pin', '+8']], stat: '撞細銅釘：幣值 +8 · 另有 35% 機率 +$20', statJa: '小銅釘：玉価値 +8・35%で +$20', statEn: 'Fine pins: +8 value · 35% chance of +$20' },
-    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   hook: '袋袋加碼', hookJa: '全袋増額', hookEn: 'Every Pocket', chips: [['全袋倍率', '全袋倍率', 'All pockets', '+3']], stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・端の入賞45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
+    { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        hook: '改裝高手', hookJa: '改造職人', hookEn: 'Part Master', chips: [['每件幣值', '部品ごとの価値', 'Value per part', '+2']], stat: '每波拔釘 +1 · 每裝 1 個零件，初值 +2', statJa: '各波の釘抜き +1・部品1個ごとに玉の価値 +2', statEn: '+1 pull per wave · +2 base value per part' },
+    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 0.77,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        hook: '越彈越狂', hookJa: '跳ね放題', hookEn: 'Combo Crazy', chips: [['12 連擊', '12連鎖', '12 combos', 'x1.35']], stat: '每 4 連擊：彈高、幣值 x1.1（最多 3 次） · 滿 12 連擊：落袋 x1.35', statJa: '4連鎖ごとに跳ね上がり価値 x1.1（3回まで）・12連鎖以上で入賞 x1.35', statEn: 'Every 4 combos: lift & x1.1 value (max 3) · 12+ combos: pockets x1.35' },
+    { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       hook: '重砲破釘', hookJa: '重砲粉砕', hookEn: 'Peg Crusher', chips: [['大銅釘賞金', '大釘賞金', 'Big peg cash', 'x3']], stat: '不怕風雪 · 大銅釘賞金 x3 · 撞大銅釘或零件，幣值 +6', statJa: '風雪無効・大釘の賞金 x3・大釘か部品で玉の価値 +6', statEn: 'Immune to wind · Big pegs pay x3 · +6 value per big peg or part' },
+    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         hook: '一發雙珠', hookJa: '一発二玉', hookEn: 'Double Shot', chips: [['雙發機率', '二玉確率', 'Chance', '35%']], stat: '35% 一次射 2 顆（第 2 顆 65% 初值） · 撞風車多分 1 顆', statJa: '35%で2玉発射（2玉目は価値65%）・風車でもう1玉増える', statEn: '35% to launch 2 balls (2nd at 65%) · +1 ball from pinwheels' },
+    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3, mainPay: 1.55,    tag: '零件印鈔', tagJa: '部品で直稼ぎ', tagEn: 'Cash Engine',   hook: '撞件噴錢', hookJa: '現金直撃', hookEn: 'Cash Splash', chips: [['每撞零件', '部品ごと', 'Per part hit', '+$30']], stat: '撞到零件立刻 +$30（★2 兩倍、★3 三倍）', statJa: '部品に当たるとすぐ +$30（★2は2倍、★3は3倍）', statEn: '+$30 cash per part hit (x2 at ★2, x3 at ★3)' },
+    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, mainPay: 1.3, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    hook: '細釘養珠', hookJa: '小釘育ち', hookEn: 'Pin Grinder', chips: [['細釘幣值', '小釘価値', 'Value per pin', '+8']], stat: '撞細銅釘：幣值 +8 · 另有 35% 機率 +$20', statJa: '小釘に当たると玉の価値 +8・35%で +$20', statEn: 'Fine pins: +8 value · 35% chance of +$20' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全ポケット強化',     tagEn: 'Slot Master',   hook: '袋袋加碼', hookJa: '全ポケット増額', hookEn: 'Every Pocket', chips: [['全ポケット倍率', '全ポケット倍率', 'All pockets', '+3']], stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・両端に入ると45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
     { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   hook: '花開爆賞', hookJa: '満開大当', hookEn: 'Full Bloom', chips: [['開花進袋', '開花入賞', 'In bloom', 'x1.65']], stat: '花瓣開著時落袋 x1.65 · 50% 不消耗花瓣', statJa: '開花中の入賞 x1.65・50%で花弁を消費しない', statEn: 'Pockets x1.65 while petals are open · 50% to keep the petal' },
-    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       hook: '七連大賞', hookJa: '七連大賞', hookEn: 'Lucky Sevens', chips: [['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$77']], stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごと：+$77・玉価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
-    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5, mainPay: 1.55,    tag: '小物大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', hook: '小物加持', hookJa: '縁起全開', hookEn: 'Relic Power', chips: [['每級幣值', 'Lvごと価値', 'Value per Lv', '+6']], stat: '開局送 1 個小物 · 小物每 1 級，初值 +6 · 補給重抽半價', statJa: '開幕に縁起物 +1・縁起物1Lvごとに初値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
+    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       hook: '七連大賞', hookJa: '七連大賞', hookEn: 'Lucky Sevens', chips: [['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$77']], stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごとに +$77・玉の価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5, mainPay: 1.55,    tag: '小物大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', hook: '小物加持', hookJa: '縁起全開', hookEn: 'Relic Power', chips: [['每級幣值', 'Lvごと価値', 'Value per Lv', '+6']], stat: '開局送 1 個小物 · 小物每 1 級，初值 +6 · 補給重抽半價', statJa: '開始時に縁起物 +1・縁起物1Lvごとに玉の価値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
   ];
 
   // 儲值回饋限定彈珠：闖關、無盡、每日番付、對戰都能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
   const GIFT_MARBLES = [
-    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, payMult: 1.5, mainPay: 2.25, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', hook: '撞袋雙賺', hookJa: '両取り', hookEn: 'Double Earner', chips: [['撞擊', '衝突', 'Hit', '+$2'], ['袋口', '入賞', 'Pocket', '+2']], stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
-    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, mainPay: 2.15, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', hook: '三招齊發', hookJa: '三拍子', hookEn: 'Triple Threat', chips: [['撞擊', '衝突', 'Hit', '+$4'], ['袋口', '入賞', 'Pocket', '+3'], ['雙珠', '二玉', '2 balls', '25%']], stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
+    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, payMult: 1.5, mainPay: 2.25, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', hook: '撞袋雙賺', hookJa: '両取り', hookEn: 'Double Earner', chips: [['撞擊', '当たり', 'Hit', '+$2'], ['袋口', '入賞', 'Pocket', '+2']], stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '玉の価値14・当たるたびに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
+    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, mainPay: 2.15, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', hook: '三招齊發', hookJa: '三拍子', hookEn: 'Triple Threat', chips: [['撞擊', '当たり', 'Hit', '+$4'], ['袋口', '入賞', 'Pocket', '+3'], ['雙珠', '二玉', '2 balls', '25%']], stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '玉の価値16・当たるたびに +$4・全ポケット倍率 +3・25%で2玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
   // ---- 主線御守（2026-12-13 使用者拍板：強力御守是給主線用的，不進對戰）----
   // 從商店的酉市熊手拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
@@ -3109,13 +3109,13 @@
       desc: v => [`每波多 ${v} 顆珠`, `各波の玉数 +${v}`, `+${v} ball every wave`] },
     hammer: { zh: '奪印鎚', ja: '奪印槌', en: 'Seal Hammer', val: 1, spend: 2500,
       tip: ['零件越早升星，後面幾波賺得越多。', '早く星を上げるほど後の波で稼げる。', 'Earlier stars pay off every later wave.'],
-      desc: v => [`每波第 ${v} 個撞到的零件，當場 +1 星（最高 ★3）`, `各波で最初に当たったパーツが即 +1星（最大★3）`, 'The first part hit each wave gains +1 star (max ★3)'] },
+      desc: v => [`每波第 ${v} 個撞到的零件，當場 +1 星（最高 ★3）`, `各波で最初に当たった部品がすぐ ★+1（最大★3）`, 'The first part hit each wave gains +1 star (max ★3)'] },
     bulwark: { zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: 2, spend: 4400,
       tip: ['手氣差的珠不會白白浪費，帳單緊的關卡最有感。', '外れ玉が無駄にならず、請求の厳しい台で頼れる。', 'Bad drops are not wasted; shines on tight bills.'],
-      desc: v => [`每波有 ${v} 次，珠落入最低倍或封鎖袋時免費彈回重射`, `各波 ${v} 回、最低倍率・封鎖袋に落ちた玉を無料で再発射`, `${v} times per wave, a ball in the worst or locked pocket relaunches free`] },
+      desc: v => [`每波有 ${v} 次，珠落入最低倍或封鎖袋時免費彈回重射`, `各波 ${v} 回、最低や封鎖中のポケットに入った玉を無料で打ち直せる`, `${v} times per wave, a ball in the worst or locked pocket relaunches free`] },
     rake: { zh: '大入袋', ja: '大入袋', en: 'Full-House Bag', val: { mult: 1.6, cash: 100 }, spend: 8000,
       tip: ['瞄準中央大當的打法，一進袋就翻一截。', '中央の大当りを狙う人ほど強い。', 'Aim for the center jackpot and cash in.'],
-      desc: v => [`落入中央大當袋時進帳 x${v.mult}，再加 $${v.cash}`, `中央の大当り袋で収入 x${v.mult}、さらに +$${v.cash}`, `Center jackpot pays x${v.mult}, plus $${v.cash}`] }
+      desc: v => [`落入中央大當袋時進帳 x${v.mult}，再加 $${v.cash}`, `中央の大当りで収入 x${v.mult}、さらに +$${v.cash}`, `Center jackpot pays x${v.mult}, plus $${v.cash}`] }
   };
   function mainCharmsOwned() { if (!Array.isArray(save.mainCharms)) save.mainCharms = []; return save.mainCharms; }
   // 這一局有帶就回傳效果值，沒帶回傳 null
@@ -3189,11 +3189,11 @@
   const SOUL_SLOTS = { brass: 1, glass: 1, iron: 1, taichi: 1, koban: 2, amber: 2, jade: 2, sakura: 2, lucky7: 3, shogun: 3, kinshachi: 3, goyo: 4 };
   const SOULS = {
     glass:  { name: '紅白魂', nameJa: '紅白の魂', nameEn: 'Glass Soul', fx: ['12 連擊', '12連鎖', '12 combos', 'x1.15'], col: '#ff8a70', ink: '#a82b24', mul: 1, val: 1.15 },
-    iron:   { name: '黑鐵魂', nameJa: '黒鉄の魂', nameEn: 'Iron Soul', fx: ['大銅釘幣值', '大銅釘価値', 'Big peg value', '+2'], col: '#a9bdd6', ink: '#3f444a', val: 2 },
+    iron:   { name: '黑鐵魂', nameJa: '黒鉄の魂', nameEn: 'Iron Soul', fx: ['大銅釘幣值', '大釘価値', 'Big peg value', '+2'], col: '#a9bdd6', ink: '#3f444a', val: 2 },
     taichi: { name: '陰陽魂', nameJa: '陰陽の魂', nameEn: 'Twin Soul', fx: ['雙發', '二玉発射', 'Double shot', '15%'], col: '#7fe0dc', ink: '#1f5e63', val: 0.15 },
     koban:  { name: '小判魂', nameJa: '小判の魂', nameEn: 'Koban Soul', fx: ['每撞零件', '部品ごと', 'Per part hit', '+$12'], col: '#ffd75e', ink: '#9a6a10', val: 12 },
-    amber:  { name: '琥珀魂', nameJa: '琥珀の魂', nameEn: 'Amber Soul', fx: ['細釘幣值', '小銅釘価値', 'Fine pin value', '+3'], col: '#ffa64d', ink: '#b0560f', val: 3 },
-    jade:   { name: '翠玉魂', nameJa: '翡翠の魂', nameEn: 'Jade Soul', fx: ['全袋倍率', '全袋倍率', 'All pockets', '+1'], col: '#7fe5ae', ink: '#1c5e48', val: 1 },
+    amber:  { name: '琥珀魂', nameJa: '琥珀の魂', nameEn: 'Amber Soul', fx: ['細釘幣值', '小釘価値', 'Fine pin value', '+3'], col: '#ffa64d', ink: '#b0560f', val: 3 },
+    jade:   { name: '翠玉魂', nameJa: '翡翠の魂', nameEn: 'Jade Soul', fx: ['全ポケット倍率', '全ポケット倍率', 'All pockets', '+1'], col: '#7fe5ae', ink: '#1c5e48', val: 1 },
     sakura: { name: '夜櫻魂', nameJa: '夜桜の魂', nameEn: 'Sakura Soul', fx: ['開花進袋', '開花入賞', 'In bloom', 'x1.25'], col: '#ff9dbb', ink: '#b84b68', mul: 1, val: 1.25 },
     lucky7: { name: '七福魂', nameJa: '七福の魂', nameEn: 'Lucky Soul', fx: ['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$35'], col: '#ff7a3c', ink: '#9e1f1b', val: 35 }
   };
@@ -3245,15 +3245,15 @@
 
   const UPGRADES = [
     { id: 'wrenchUses',    name: '拔釘巧手',   nameJa: '釘抜き名人',   nameEn: 'Master Puller',  max: 2, baseCost: 500, desc: '每局可拔 1 根細釘（2 級 2 根），空出來的小孔能裝零件（不牽繩）', descJa: '1回のプレイで小釘を1本（Lv2は2本）抜ける。跡に部品を置ける（縄は張らない）', descEn: 'Pull 1 fine pin per run (2 at Lv2) and fit a part in its place (no ropes)' },
-    { id: 'tulipBoost',    name: '花瓣擴孔',   nameJa: '花弁拡幅',     nameEn: 'Wide Tulip',     max: 3, baseCost: 180, desc: '大當花瓣張開幅度加寬攔球，穿環多開層數且大當 +1 倍', descJa: '大当り花弁の開きを広げ、大当り倍率 +1', descEn: 'Wider center tulip petals & +1 jackpot multiplier' },
-    { id: 'nudgeCap',      name: '中央連莊',   nameJa: '中央連チャン', nameEn: 'Center Streak',  max: 3, baseCost: 130, desc: '同一波第 2 顆起進正中央，倍率再 +2／+4／+6', descJa: '同じ波で2玉目から中央に入るたび、倍率 +2／+4／+6', descEn: 'From the 2nd center ball in a wave: +2 / +4 / +6 multiplier' },
-    { id: 'edgeSpring',    name: '邊溝護簧',   nameJa: '端溝ガード',   nameEn: 'Edge Bumpers',   max: 2, baseCost: 210, desc: '每波左右外側邊袋架設護簧（每級1次），落入邊溝彈回重打', descJa: '左右端ポケットに保護バネを設置（各Lv1回跳ね返し）', descEn: 'Install edge-pocket rescue springs (1 bounce/Lv)' },
-    { id: 'starForge',     name: '同款配對',   nameJa: '同種ペア支給', nameEn: 'Paired Kit',     max: 2, baseCost: 220, desc: '開局手頭零件保底成對同款（Lv1一對、Lv2兩對可直升二星）', descJa: '開幕パーツが同種ペア保証（Lv2で二組★2直結）', descEn: 'Guarantees matching starter part pairs for ★2' },
+    { id: 'tulipBoost',    name: '花瓣擴孔',   nameJa: '花弁拡幅',     nameEn: 'Wide Tulip',     max: 3, baseCost: 180, desc: '大當花瓣張開幅度加寬攔球，穿環多開層數且大當 +1 倍', descJa: '中央の花弁が広がり、大当り倍率 +1', descEn: 'Wider center tulip petals & +1 jackpot multiplier' },
+    { id: 'nudgeCap',      name: '中央連莊',   nameJa: '連チャン', nameEn: 'Center Streak',  max: 3, baseCost: 130, desc: '同一波第 2 顆起進正中央，倍率再 +2／+4／+6', descJa: '同じ波で2玉目から中央に入るたび、倍率 +2／+4／+6', descEn: 'From the 2nd center ball in a wave: +2 / +4 / +6 multiplier' },
+    { id: 'edgeSpring',    name: '邊溝護簧',   nameJa: '端溝ガード',   nameEn: 'Edge Bumpers',   max: 2, baseCost: 210, desc: '每波左右外側邊袋架設護簧（每級1次），落入邊溝彈回重打', descJa: '両端のポケットにバネを付け、入った玉を跳ね返す（各波、左右それぞれLvの回数）', descEn: 'Install edge-pocket rescue springs (1 bounce/Lv)' },
+    { id: 'starForge',     name: '同款配對',   nameJa: '部品ペア', nameEn: 'Paired Kit',     max: 2, baseCost: 220, desc: '開局手頭零件保底成對同款（Lv1一對、Lv2兩對可直升二星）', descJa: '開始時に同じ部品が2つそろう（Lv2は2組、すぐ★2にできる）', descEn: 'Guarantees matching starter part pairs for ★2' },
     { id: 'draftSlots',    name: '雙倍金札',   nameJa: '二倍の金札',   nameEn: 'Golden Cards',   max: 2, baseCost: 250, desc: '過波補給變 4 張，其中 1 張是金札，拿到的份量加倍；2 級有 2 張金札，每波首次重抽免費', descJa: '補給が4枚になり、1枚は中身2倍の金札。Lv2は金札2枚＋各波初回の引き直し無料', descEn: '4 draft cards, 1 golden with double contents; Lv2: 2 golden and the first reroll each wave is free' },
-    { id: 'extraDrops',    name: '珠匣擴容',   nameJa: '玉箱増量',     nameEn: 'Extra Marbles',  max: 3, baseCost: 160, desc: '每波多配發 1 枚彈珠，增加蓄力試探與觸發機關容錯', descJa: '各波の配給玉 +1個、試行回数と安定性向上', descEn: '+1 marble per wave' },
-    { id: 'startRelic',    name: '開局小物',   nameJa: '開幕縁起物',   nameEn: 'Starter Relic',  max: 2, baseCost: 340, desc: '進局隨機攜帶小物入場（每級 +1 枚），開局確立流派', descJa: '開始時にランダムな縁起物を1つ所持（Lvごと+1）', descEn: 'Start each run with +1 random relic per level' },
-    { id: 'linkReach',     name: '注連繩加長', nameJa: '注連縄のばし', nameEn: 'Longer Ropes',   max: 2, baseCost: 250, desc: '零件離遠一點也能牽繩，每關多 3／6 處', descJa: '離れた部品にも縄が届く：各台で +3か所、+6か所', descEn: 'Ropes reach farther: 3, then 6 more spots on every table' },
-    { id: 'tulipOpening',  name: '花見先開',   nameJa: '花見先開き',   nameEn: 'Pre-Open Tulip', max: 2, baseCost: 190, desc: '每波開局預先張開 1 層（Lv2 為 2 層）中央大當花瓣', descJa: '各波開始時に大当り花弁が1枚（Lv2で2枚）開放', descEn: 'Start each wave with 1 (Lv2: 2) tulip petals open' },
+    { id: 'extraDrops',    name: '珠匣擴容',   nameJa: '玉箱増量',     nameEn: 'Extra Marbles',  max: 3, baseCost: 160, desc: '每波多配發 1 枚彈珠，增加蓄力試探與觸發機關容錯', descJa: '各波の玉 +1個', descEn: '+1 marble per wave' },
+    { id: 'startRelic',    name: '開局小物',   nameJa: '縁起物つき',   nameEn: 'Starter Relic',  max: 2, baseCost: 340, desc: '進局隨機攜帶小物入場（每級 +1 枚），開局確立流派', descJa: '開始時にランダムな縁起物を1つ持つ（Lvごとに +1）', descEn: 'Start each run with +1 random relic per level' },
+    { id: 'linkReach',     name: '注連繩加長', nameJa: '縄のばし', nameEn: 'Longer Ropes',   max: 2, baseCost: 250, desc: '零件離遠一點也能牽繩，每關多 3／6 處', descJa: '離れた部品にも縄が届く：各台で +3か所、+6か所', descEn: 'Ropes reach farther: 3, then 6 more spots on every table' },
+    { id: 'tulipOpening',  name: '花見先開',   nameJa: '花見先開き',   nameEn: 'Pre-Open Tulip', max: 2, baseCost: 190, desc: '每波開局預先張開 1 層（Lv2 為 2 層）中央大當花瓣', descJa: '各波、中央の花弁が1枚開いた状態で開始（Lv2は2枚）', descEn: 'Start each wave with 1 (Lv2: 2) tulip petals open' },
     { id: 'doubleDraft',   name: '一次拿兩張', nameJa: '二枚取り',     nameEn: 'Double Pick',    max: 2, baseCost: 250, desc: '每局第 1 次過波補給可以拿 2 張；2 級是前 2 次都可以', descJa: '各回、最初の補給で2枚もらえる。Lv2は最初の2回', descEn: 'Take 2 cards from your first wave draft each run; Lv2: first two drafts' },
     { id: 'lossRefund',    name: '落敗退票',   nameJa: '敗退払戻',     nameEn: 'Loss Refund',    max: 3, baseCost: 200, desc: '闖關沒過時，門票至少退回 60%、70%、80%', descJa: '突破失敗時、入場料を最低 60%・70%・80% 返金', descEn: 'Fail a stage and get at least 60%, 70%, 80% of the fee back' }
   ];
@@ -3444,12 +3444,12 @@
 
 
   const BOSS_INFO = {
-    tax:      { tag: '稅吏抽成', tagJa: '税吏徴収', tagEn: 'Tax Line',     desc: '過中線時未滿 5 連擊：幣值 -12%', descJa: '税吏の目：中線通過時に5連鎖未満なら価値12%徴収', descEn: 'Below 5 combos at midline: -12% ball value tax' },
-    edgetrap: { tag: '邊袋封鎖', tagJa: '端袋封鎖', tagEn: 'Edge Lock',    desc: '最外側兩袋變 0 倍（開花瓣或有狐面可破）', descJa: '鉄壁の門番：最外端の袋が0倍（花弁開放・狐面で解除）', descEn: 'Outer edge slots pay 0 unless tulip open or Kitsune' },
+    tax:      { tag: '稅吏抽成', tagJa: '税吏徴収', tagEn: 'Tax Line',     desc: '過中線時未滿 5 連擊：幣值 -12%', descJa: '税吏の目：真ん中の線を5連鎖未満で越えると価値 -12%', descEn: 'Below 5 combos at midline: -12% ball value tax' },
+    edgetrap: { tag: '邊袋封鎖', tagJa: '両端封鎖', tagEn: 'Edge Lock',    desc: '最外側兩袋變 0 倍（開花瓣或有狐面可破）', descJa: '鉄壁の門番：両端のポケットが0倍（花弁か狐面で解除）', descEn: 'Outer edge slots pay 0 unless tulip open or Kitsune' },
     wind:     { tag: '黑市旋風', tagJa: '闇市旋風', tagEn: 'Crosswind',    desc: '左右輪流吹橫風', descJa: '闇市の突風：盤面に左右交互の横風が吹く', descEn: 'Alternating horizontal crosswinds push falling balls' },
-    curtain:  { tag: '御簾遮蔽', tagJa: '御簾遮蔽', tagEn: 'Curtain',      desc: '花瓣沒開時，中央大當倍率減半', descJa: '花街の御簾：花弁未開放時は中央大当りの基礎倍率半減', descEn: 'Center jackpot halved unless tulip petals are open' },
-    sekisho:  { tag: '關所盤查', tagJa: '関所改め', tagEn: 'Checkpoint',   desc: '最外側兩袋變 0 倍；過中線時未滿 5 連擊，幣值 -10%', descJa: '関所の検問：端袋0倍＆中線5連鎖未満で10%徴収', descEn: 'Outer slots 0 & -10% tax below 5 combos at midline' },
-    blizzard: { tag: '吹雪冰簾', tagJa: '吹雪氷簾', tagEn: 'Blizzard',     desc: '吹橫風；花瓣沒開時，中央大當倍率減半', descJa: '北国の吹雪：横風＋花弁未開放時は中央倍率半減', descEn: 'Crosswinds + center jackpot halved without tulip' },
+    curtain:  { tag: '御簾遮蔽', tagJa: '御簾遮蔽', tagEn: 'Curtain',      desc: '花瓣沒開時，中央大當倍率減半', descJa: '花街の御簾：花弁が閉じていると中央の倍率が半分', descEn: 'Center jackpot halved unless tulip petals are open' },
+    sekisho:  { tag: '關所盤查', tagJa: '関所改め', tagEn: 'Checkpoint',   desc: '最外側兩袋變 0 倍；過中線時未滿 5 連擊，幣值 -10%', descJa: '関所の検問：両端が0倍。真ん中の線を5連鎖未満で越えると価値 -10%', descEn: 'Outer slots 0 & -10% tax below 5 combos at midline' },
+    blizzard: { tag: '吹雪冰簾', tagJa: '吹雪氷簾', tagEn: 'Blizzard',     desc: '吹橫風；花瓣沒開時，中央大當倍率減半', descJa: '北国の吹雪：横風。花弁が閉じていると中央の倍率が半分', descEn: 'Crosswinds + center jackpot halved without tulip' },
     tycoon:   { tag: '社長雙煞', tagJa: '社長双壁', tagEn: 'Tycoon Guard', desc: '吹橫風，還有兩道快速擋板', descJa: '帝都社長：横風＋二段高速ブロックバー', descEn: 'Crosswinds + dual high-speed moving blockers' }
   };
 
@@ -4180,16 +4180,16 @@
     { id: 'q_cash', easy: 1, key: 'cashEarned', target: 2500, reward: 35, icon: 'cash', what: ['賺錢', '稼ぐ', 'Earn'], goal: ['$2,500', '$2,500', '$2,500'], tip: ['今天總共賺 $2,500', '今日 $2,500 を稼ぐ', 'Earn $2,500 today'] },
     { id: 'q_waves', easy: 1, key: 'wavesCleared', target: 6, reward: 40, icon: 'goal', what: ['過波', '波クリア', 'Clear'], goal: ['6 波', '6波', '6'], tip: ['今天過 6 波', '今日 6 波をクリア', 'Clear 6 waves today'] },
     { id: 'q_clear', easy: 1, key: 'clears', target: 2, reward: 40, icon: 'stages', what: ['過關', '台クリア', 'Beat'], goal: ['2 關', '2台', '2'], tip: ['今天過 2 關，重打也算', '今日 2 台クリア（再挑戦も可）', 'Beat 2 stages today, replays count'] },
-    { id: 'q_merge', key: 'mergesOrSplits', target: 4, reward: 30, icon: 'gear', what: ['升星、分裂', '強化・分裂', 'Star / Split'], goal: ['4 次', '4回', '4x'], tip: ['零件升星，或風車把珠子分裂，合計 4 次', 'パーツ強化か分裂を合計 4 回', 'Star up parts or split balls 4 times'] },
-    { id: 'q_center', key: 'centers', target: 5, reward: 35, icon: 'balls', what: ['進正中央', '中央入賞', 'Center'], goal: ['5 顆', '5玉', '5'], tip: ['5 顆珠子掉進正中央的袋子', '中央の枠に 5 玉入れる', 'Land 5 balls in the center pocket'] },
+    { id: 'q_merge', key: 'mergesOrSplits', target: 4, reward: 30, icon: 'gear', what: ['升星、分裂', '強化・分裂', 'Star / Split'], goal: ['4 次', '4回', '4x'], tip: ['零件升星，或風車把珠子分裂，合計 4 次', '部品強化か分裂を合計 4 回', 'Star up parts or split balls 4 times'] },
+    { id: 'q_center', key: 'centers', target: 5, reward: 35, icon: 'balls', what: ['進正中央', '中央入賞', 'Center'], goal: ['5 顆', '5玉', '5'], tip: ['5 顆珠子掉進正中央的袋子', '中央のポケットに 5 玉入れる', 'Land 5 balls in the center pocket'] },
     { id: 'q_lucky', key: 'lucky', target: 8, reward: 30, icon: 'dice', what: ['撞幸運釘', 'ラッキー釘', 'Lucky pegs'], goal: ['8 次', '8回', '8x'], tip: ['撞到發亮的幸運釘 8 次', '光るラッキー釘に 8 回当てる', 'Hit glowing lucky pegs 8 times'] },
-    { id: 'q_star', key: 'star3', target: 1, reward: 35, icon: 'art', what: ['升到 ★3', '★3 にする', 'Reach ★3'], goal: ['1 個', '1個', '1'], tip: ['把一個零件升到 ★3', 'パーツを 1 つ ★3 にする', 'Raise one part to ★3'] },
+    { id: 'q_star', key: 'star3', target: 1, reward: 35, icon: 'art', what: ['升到 ★3', '★3 にする', 'Reach ★3'], goal: ['1 個', '1個', '1'], tip: ['把一個零件升到 ★3', '部品を 1 つ ★3 にする', 'Raise one part to ★3'] },
     { id: 'q_relic', need: 'relics', key: 'relics', target: 3, reward: 35, icon: 'starter', what: ['挑小物', '縁起物', 'Relics'], goal: ['3 個', '3個', '3'], tip: ['過波時挑 3 次小物', '波クリアで縁起物を 3 回選ぶ', 'Pick a relic 3 times'] },
     { id: 'q_link', need: 'link', key: 'links', target: 10, reward: 35, icon: 'rope', what: ['注連連動', '注連連動', 'Rope Relay'], goal: ['10 次', '10回', '10x'], tip: ['觸發注連連動 10 次', '注連連動を 10 回発動', 'Trigger Rope Relay 10 times'] },
     { id: 'q_daily', need: 'daily', key: 'dailies', target: 1, reward: 40, icon: 'daily', what: ['每日番付', '本日の番付', 'Daily'], goal: ['打 1 場', '1回', '1 run'], tip: ['打一場每日番付', '本日の番付を 1 回遊ぶ', 'Play the Daily once'] },
     { id: 'q_versus', need: 'versus', key: 'versus', target: 1, reward: 40, icon: 'versus', what: ['天下一番', '天下一番', 'Versus'], goal: ['打 1 場', '1回', '1'], tip: ['打完一場天下一番，跟師傅打也算', '天下一番を 1 戦（師匠戦も可）', 'Finish one Versus match, masters count'] },
     { id: 'q_marble', need: 'marbles', marble: 1, target: 1, reward: 45, icon: 'marble', what: ['', '', ''], goal: ['過 1 關', '1台', 'Beat 1'], tip: ['', '', ''] },
-    { id: 'q_branch', need: 'branch', key: 'branches', target: 1, reward: 40, icon: 'edit', what: ['★3 改裝', '★3 改造', '★3 Mod'], goal: ['1 次', '1回', '1x'], tip: ['幫一個 ★3 零件選改裝', '★3 パーツを 1 つ改造', 'Mod one ★3 part'] },
+    { id: 'q_branch', need: 'branch', key: 'branches', target: 1, reward: 40, icon: 'edit', what: ['★3 改裝', '★3 改造', '★3 Mod'], goal: ['1 次', '1回', '1x'], tip: ['幫一個 ★3 零件選改裝', '★3 部品を 1 つ改造', 'Mod one ★3 part'] },
     { id: 'q_event', need: 'twists', key: 'events', target: 2, reward: 35, icon: 'story', what: ['接字條', '貼り紙を受ける', 'Offers'], goal: ['2 張', '2枚', '2'], tip: ['過波時跳出來的字條，接受 2 張', '波クリア後の貼り紙を 2 枚受ける', 'Accept 2 parlor offers between waves'] },
     { id: 'q_double', need: 'double', key: 'doubles', target: 1, reward: 45, icon: 'match', what: ['加倍帳單', '倍の請求', 'Raised bills'], goal: ['過 1 關', '1台', 'Beat 1'], tip: ['用加倍帳單過一關', '倍の請求で 1 台クリア', 'Beat a stage with raised bills'] },
     { id: 'q_week', need: 'challenge', key: 'weeklies', target: 1, reward: 40, icon: 'weekly', what: ['本週名台', '今週の名台', 'Weekly'], goal: ['打 1 場', '1回', '1 run'], tip: ['打一場本週名台', '今週の名台を 1 回遊ぶ', 'Play the Weekly Table once'] }
@@ -4268,7 +4268,7 @@
   // at＝打過第幾關就開放。一關最多開一項；開放時跳一張會動的示範卡（FEAT_DEMO），
   // 要在盤面上用的功能，下一局再帶著玩家做一次（LESSONS）。新功能請排進空的關數，不要疊在同一關。
   const FEATURES = [
-    { id: 'link', at: 2, zh: ['注連連動', '相鄰異種零件牽繩，連撞觸發接力'], ja: ['注連連動', '隣り合う別部品を縄で繋ぎ連続発動'], en: ['Rope Relay', 'Link different adjacent parts to echo'] },
+    { id: 'link', at: 2, zh: ['注連連動', '相鄰異種零件牽繩，連撞觸發接力'], ja: ['注連連動', '隣り合う違う部品が縄でつながり、続けて発動'], en: ['Rope Relay', 'Link different adjacent parts to echo'] },
     { id: 'upgrades', at: 3, go: 'shop:upgrades', cond: () => !!save.shopEarly, zh: ['齒輪改造', '花金錠，永久變強'], ja: ['歯車改造', '金塊でずっと強くなる'], en: ['Upgrades', 'Spend ingots, stay stronger for good'] },
     { id: 'marbles', at: 4, go: 'shop:marbles', cond: () => !!save.shopEarly, zh: ['彈珠收藏', '換一顆珠，換一種打法'], ja: ['玉コレクション', '玉を替えると、打ち方も変わる'], en: ['Marbles', 'New marble, new playstyle'] },
     { id: 'daily', at: 5, go: 'challenge', zh: ['每日番付', '10 顆珠，賺越多蓋越多印'], ja: ['本日の番付', '玉10個。稼ぐほど印が増える'], en: ['Daily Board', '10 balls. Earn more, get more seals'] },
@@ -9868,7 +9868,7 @@
               [L('最高', '最高', 'Best'), `${save.endlessBestWave} ${L('波', '波', 'waves')}・$${save.endlessBestCash.toLocaleString()}`],
               [L('入場', '入場料', 'Entry'), `<i class="pu ingot"></i>${eFee}`]
             ].concat(RELICS.filter(r => !relicUnlocked(r)).map(r => [L(`第 ${r.unlockWave} 波`, `${r.unlockWave}波`, `Wave ${r.unlockWave}`), L(`拿到「${r.name}」`, `「${r.nameJa}」解放`, `Unlocks ${r.nameEn}`)])),
-            rules: L('無限波次：每 3 波換盤面並加贈小物，每 4 波出現首領詞綴。', '無限ウェーブ：3波ごとに盤面変更と縁起物、4波ごとにボス規則。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
+            rules: L('無限波次：每 3 波換盤面並加贈小物，每 4 波出現首領詞綴。', 'どこまでも続く波。3波ごとに盤面が変わって縁起物、4波ごとにボスルール。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
             buttons: eCan
               ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => enterStage(0, 'endless') }]
               : [earnButton(eFee - save.gems), { label: L('去兌換', '両替所へ', 'Get Ingots'), cls: 'secondary', onClick: goShop }]
@@ -9897,7 +9897,7 @@
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
     const vsRules = L('每回合一個事件，雙方都受影響\n每顆珠限時 5 秒\n撞到對手零件付過路費・不同的 3 顆撞到就搶走\n零件放虛線圈、拉桿停金色區：營收 ×1.15～1.35',
-      '毎回イベント1つ、両者に適用\n1球5秒以内\n相手の部品に当たると通行料・別々の玉で3回で奪取\n点線の穴に置き金色ゾーンで離す：×1.15〜1.35',
+      '毎回イベント1つ、両者に適用\n1玉5秒以内\n相手の部品に当たると通行料・別々の玉で3回当てると奪える\n点線の穴に置き金色ゾーンで離す：×1.15〜1.35',
       'One shared event per round\n5 seconds per ball\nHitting a rival part costs a toll; 3 different balls steal it\nDashed hole + gold zone: x1.15-1.35');
     // 對戰流程四格（三回合兩勝寫在上面一行），規則其餘留在摺疊區
     const vsFlow = `<div class="ms-flow-head">${L('三回合兩勝・比每回合營收', '3回戦2本先取・各回の売上', 'Best of 3 · cash per round')}</div><ol class="ms-flow">${[
@@ -11063,9 +11063,9 @@
       // 「?」裡的數值：還能研磨就寫成「現在 → 磨完」，兩邊都是 0 的不列
       const nx = owned && lv < MARBLE_LV_MAX ? tunedMarble(m, lv + 1) : null;
       const statRows = [
-        [L('初值', '初値', 'Base'), x => String(x.baseVal)],
-        [L('每撞', '衝突毎', 'Per hit'), x => `+$${x.hitBonus || 0}`],
-        [L('每袋', '全袋', 'Slots'), x => `+${x.slotAdd || 0}`],
+        [L('初值', '玉の価値', 'Base'), x => String(x.baseVal)],
+        [L('每撞', '当たるたび', 'Per hit'), x => `+$${x.hitBonus || 0}`],
+        [L('每袋', '全ポケット', 'Slots'), x => `+${x.slotAdd || 0}`],
         [L('落袋', '入賞', 'Payout'), x => `x${Number((x.valMult * (x.mainPay || x.payMult || 1)).toFixed(2))}`]
       ].map(([k, f]) => [k, f(tm), f(nx || tm)]).filter(([, now, next]) => now !== next || (now !== '+$0' && now !== '+0'));
       stage.innerHTML = `
@@ -11162,10 +11162,10 @@
     linkReach:     [['每關多牽繩', '縄の追加／台', 'Extra ropes / table'], v => `+${LINK_REACH[v]}`],
     wrenchUses:    [['每局可拔細釘', '小釘抜き／回', 'Fine pins / run'], v => L(`${v} 根`, `${v}本`, `${v}`)],
     nudgeCap:      [['再進正中央', 'また中央へ', 'Center again'], v => `+${CENTER_STREAK[v]}`],
-    extraDrops:    [['每波彈珠', '配給玉／波', 'Marbles / wave'], v => `${5 + v}`],
-    starForge:     [['開局成對零件', '開幕の同種ペア', 'Starting pairs'], v => `${v}`],
+    extraDrops:    [['每波彈珠', '各波の玉', 'Marbles / wave'], v => `${5 + v}`],
+    starForge:     [['開局成對零件', '開始時の部品ペア', 'Starting pairs'], v => `${v}`],
     draftSlots:    [['補給的金札', '補給の金札', 'Golden cards'], v => L(`${v} 張`, `${v}枚`, `${v}`)],
-    startRelic:    [['開局小物', '開幕縁起物', 'Starting relics'], v => `${v}`],
+    startRelic:    [['開局小物', '開始時の縁起物', 'Starting relics'], v => `${v}`],
     doubleDraft:   [['一次拿兩張', '二枚取り', 'Double picks'], v => L(`${v} 次`, `${v}回`, `x${v}`)],
     lossRefund:    [['沒過關退票', '敗退時の返金', 'Refund on loss'], v => v ? `${Math.round(LOSS_REFUND[v] * 100)}%` : '25%']
   };
@@ -11177,8 +11177,8 @@
     linkReach:    ['離遠一點，也牽得到繩', '離れた部品にも縄が届く', 'Ropes reach farther parts'],
     wrenchUses:   ['拔掉細釘，空位裝零件', '小釘を抜いて部品を置く', 'Pull a fine pin, fit a part'],
     nudgeCap:     ['同一波再進中央，倍率更高', '同じ波でまた中央なら倍率アップ', 'Hit center again for more'],
-    extraDrops:   ['每一波多幾顆珠可以打', '毎波、打てる玉が増える', 'More marbles every wave'],
-    starForge:    ['開局就有一對，疊起來升星', '開幕から同じ部品が2つ', 'Start with pairs to stack'],
+    extraDrops:   ['每一波多幾顆珠可以打', '各波、打てる玉が増える', 'More marbles every wave'],
+    starForge:    ['開局就有一對，疊起來升星', '最初から同じ部品が2つ', 'Start with pairs to stack'],
     draftSlots:   ['補給變 4 張，金札份量加倍', '補給が4枚、金札は中身2倍', '4 cards; golden ones are doubled'],
     startRelic:   ['一開局就帶著小物', '縁起物を持って始まる', 'Start the run with relics'],
     doubleDraft:  ['過波挑補給，一次拿兩張', '補給を一度に2枚もらえる', 'Take two cards from a draft'],
@@ -11280,7 +11280,7 @@
       const t = s % 2.8;
       fdBox(c, 60, 64, 180, 74, '#3a2113');
       for (let i = 0; i < n; i++) { const k = fdEase(t, 0.4 + i * 0.5, 0.9 + i * 0.5); if (k > 0) drawRelicSeal(c, RELICS[i], 150 + (i - (n - 1) / 2) * 76, 101 - 130 * (1 - k), 29); }
-      fdText(c, L('開局', '開幕', 'Start'), 44, 34, 24, '#2b1b12');
+      fdText(c, L('開局', '開始時', 'Start'), 44, 34, 24, '#2b1b12');
     },
     doubleDraft(c, s, n) {
       const t = s % 3;
@@ -11751,7 +11751,7 @@
       ])
     }, `<strong>${L('月卡', '月パス', 'Monthly Card')}</strong>${leftTag(mLeft)}
       <span class="kx-plan-body"><small>${L('30 天合計', '30日合計', '30-day total')}</small><b>${mTotal.toLocaleString()}</b></span>
-      <span class="kx-plan-split"><span><small>${L('立刻', '即時', 'Now')}</small><b>${M.now}</b></span><i>＋</i><span><small>${L('每天', '毎日', 'Daily')}</small><b>${M.daily}</b></span></span>
+      <span class="kx-plan-split"><span><small>${L('立刻', 'すぐ', 'Now')}</small><b>${M.now}</b></span><i>＋</i><span><small>${L('每天', '毎日', 'Daily')}</small><b>${M.daily}</b></span></span>
       <span class="kx-price big">${escHtml(mPrice)}</span>`);
     hubContent.appendChild(plans);
     hubContent.appendChild(buildPassCard());
@@ -12081,7 +12081,7 @@
   const SECT_HOW = {
     split: [['珠子變多', '玉を増やす', 'More balls'], ['分出來的珠子，撞別的風車就加錢', '分かれた玉が別の風車に当たると増える', 'Split balls gain on other pinwheels'], ['每顆分珠', '分かれた玉', 'Split ball']],
     mult: [['倍率疊高', '倍率を重ねる', 'Stack multipliers'], ['同一顆珠撞越多面，倍率越高', '同じ玉が当たるほど倍率アップ', 'One ball, more drums, more multiplier'], ['一珠全撞', '1玉で全部', 'Hit all']],
-    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['先存著，珠子進正中央就全領', '貯めて、中央に入れば全額受取', 'A center ball pays out the bank'], ['每下存幣值', '1回で玉価値の', 'Of ball value']],
+    saisen: [['存錢搶中央', '貯めて中央へ', 'Bank, then center'], ['先存著，珠子進正中央就全領', '貯めて、中央に入れば全額受取', 'A center ball pays out the bank'], ['每下存幣值', '1回で玉の価値の', 'Of ball value']],
     lantern: [['越撞越亮', '灯りを育てる', 'Heat them up'], ['一撞全部變亮，珠子也更值錢', '1つで全部明るく、玉の価値も上がる', 'Hit one, all heat up; the ball gains value'], ['每下共加', '1回の合計', 'Per hit']],
     omikuji: [['拚大吉', '大吉ねらい', 'Chase great luck'], ['裝 2 支就抽不到凶', '2本で凶が消える', 'Two remove bad luck'], ['大吉機率', '大吉の確率', 'Great luck']],
     gong: [['全場加值', '全玉を強く', 'Boost every ball'], ['敲響一次，場上每顆珠都加錢', '鳴らすと場の全玉が増額', 'One ring boosts every ball'], ['每次敲響', '1回鳴らすと', 'Per ring']]
@@ -12155,7 +12155,7 @@
     mult: { torii: ['穿過也算一面', 'くぐっても1面', 'Counts as a drum'], gold: ['先加錢，再乘倍', '足してから倍に', 'Add, then multiply'], heavy_anvil: ['第一撞 ×1.8', '最初の1回 ×1.8', 'First hit ×1.8'], hikeshi_matoi: ['最後一顆 ×1.6', '最後の1玉 ×1.6', 'Last ball ×1.6'] },
     saisen: { dohyo: ['推進正中央', '中央へ押す', 'Shoves to center'], magnet: ['把珠子吸過來', '玉を吸い寄せる', 'Pulls balls in'], tulip_spring: ['中央花瓣先開', '花弁が先に開く', 'Petals start open'], fuku_mallet: ['中央倍率 +2', '中央の倍率 +2', 'Center +2'], oni_gawara: ['進中央 +$100', '中央で +$100', 'Center +$100'] },
     lantern: { fan: ['吹回去再撞', '戻してまた当てる', 'Blows balls back'], magnet: ['把珠子吸過來', '玉を吸い寄せる', 'Pulls balls in'], kiwami_seal: ['撞 ★2 多 $12', '★2で +$12', '★2 hits +$12'], tengu_uchiwa: ['吹回去再撞', 'あおいでまた当てる', 'Fans balls back up'] },
-    omikuji: { recycle: ['掉最差袋可重打', '最低の袋なら再発射', 'Worst pocket: retry'], torii: ['穿過 ×1.45', 'くぐると ×1.45', 'Pass: ×1.45'], lucky_dice: ['三成機會 ×1.5', '3割で ×1.5', '30%: ×1.5'], kadomatsu: ['第 1 顆可重打', '1玉目は再発射可', 'Ball 1 can retry'] },
+    omikuji: { recycle: ['掉最差袋可重打', '最低のポケットなら打ち直し', 'Worst pocket: retry'], torii: ['穿過 ×1.45', 'くぐると ×1.45', 'Pass: ×1.45'], lucky_dice: ['三成機會 ×1.5', '3割で ×1.5', '30%: ×1.5'], kadomatsu: ['第 1 顆可重打', '1玉目は打ち直せる', 'Ball 1 can retry'] },
     gong: { piggy: ['撞 3 下 +$90', '3回で +$90', '3 hits: +$90'], split: ['珠子多，加更多', '玉が多いほど得', 'More balls to boost'], daruma_eye: ['少撞 1 下就響', '1回少なく鳴る', 'Rings 1 hit sooner'], tanuki_drum: ['每波多 1 顆珠', '玉 +1個', '+1 ball a wave'] }
   };
   // 一派的完整介紹：怎麼賺（動畫）→ 主角裝 1／2／3 個各多少 → 每個幫手叫什麼、幫什麼。局內點開和「怎麼玩」共用
@@ -13730,9 +13730,9 @@
   // ---- 手習圖解：釘位四種、零件說明（場上提示與「？」導覽共用）----
   const PEG_KINDS = [
     { type: 'empty', zh: ['空釘孔', '珠子會直接穿過。裝上零件才有用'], ja: ['空き釘穴', '玉は素通り。部品を付けて使う'], en: ['Empty socket', 'Balls pass through. Put a part here'] },
-    { type: 'basic', zh: ['大銅釘', '撞到給小錢，也能換成零件'], ja: ['大銅釘', '当たると小銭。部品に交換も可'], en: ['Big brass peg', 'Small cash. Can be swapped for a part'] },
-    { type: 'pin', zh: ['細銅釘', '固定的，只負責讓珠子轉向'], ja: ['小銅釘', '固定。玉の向きを変えるだけ'], en: ['Fine pin', 'Fixed. Only steers the ball'] },
-    { type: 'lucky', zh: ['幸運釘 ★', '有亮圈，撞到多給一筆賞金'], ja: ['幸運釘 ★', '光る釘。当たると賞金追加'], en: ['Lucky peg ★', 'Glowing. Pays bonus cash once'] }
+    { type: 'basic', zh: ['大銅釘', '撞到給小錢，也能換成零件'], ja: ['大釘', '当たると小銭。部品に交換も可'], en: ['Big brass peg', 'Small cash. Can be swapped for a part'] },
+    { type: 'pin', zh: ['細銅釘', '固定的，只負責讓珠子轉向'], ja: ['小釘', '固定。玉の向きを変えるだけ'], en: ['Fine pin', 'Fixed. Only steers the ball'] },
+    { type: 'lucky', zh: ['幸運釘 ★', '有亮圈，撞到多給一筆賞金'], ja: ['ラッキー釘 ★', '光る釘。当たると賞金追加'], en: ['Lucky peg ★', 'Glowing. Pays bonus cash once'] }
   ];
   // kind：'pegs' 釘位四種；'part' 目前選的零件；'parts' 手頭零件清單；其他＝清空
   function renderCoachExtra(el, kind) {
@@ -14251,7 +14251,7 @@
         const chip = document.createElement('span');
         chip.className = 'relic-chip pins';
         chip.innerHTML = `${uiIcon('marble')}+${run.basicBonus}`;
-        chip.title = L('銅釘磨亮', '全銅釘研磨', 'Polished pins');
+        chip.title = L('銅釘磨亮', '銅釘みがき', 'Polished pins');
         chip.addEventListener('click', () => showPerkTip(uiIcon('marble'), chip.title, L(`撞到銅釘多 $${run.basicBonus}`, `銅釘に当たると +$${run.basicBonus}`, `+$${run.basicBonus} per brass pin`), chip));
         relicStrip.appendChild(chip);
       }
@@ -14762,26 +14762,26 @@
   }
 
   const RELIC_UP_DESC = { // 跟 Lv.1 的 desc 用同樣的詞；已經有這個小物了，條件不重講，只講變多少
-    maneki:        [null, ['每撞 5 下，+$50', '5回当たるごとに +$50', '+$50 per 5 hits by one ball'], ['每撞 5 下，+$85', '5回当たるごとに +$85', '+$85 per 5 hits by one ball']],
+    maneki:        [null, ['每撞 5 下，+$50', '5回当たるたびに +$50', '+$50 per 5 hits by one ball'], ['每撞 5 下，+$85', '5回当たるたびに +$85', '+$85 per 5 hits by one ball']],
     fuku_mallet:   [null, ['正中央倍率 +4', '中央の倍率 +4', 'Center slot +4x'], ['正中央倍率 +7', '中央の倍率 +7', 'Center slot +7x']],
-    daruma_eye:    [null, ['達摩甕、銅鑼少撞 2 下就發動', '達磨の甕とドラが2回早く発動', 'Daruma & Gong need 2 fewer hits'], ['達摩甕、銅鑼給 1.5 倍', '達磨の甕とドラの効果が1.5倍', 'Daruma & Gong pay x1.5']],
+    daruma_eye:    [null, ['達摩甕、銅鑼少撞 2 下就發動', '達磨の甕と開運ドラ、必要回数 -2', 'Daruma & Gong need 2 fewer hits'], ['達摩甕、銅鑼給 1.5 倍', '達磨の甕と開運ドラの効果 1.5倍', 'Daruma & Gong pay x1.5']],
     koban_pouch:   [null, ['過波多給帳單 25%（無盡最多 $2,500）', '波クリアで請求額の25%（無尽は最大 $2,500）', '+25% of the bill per clear (Endless: max $2,500)'], ['過波多給帳單 35%（無盡最多 $3,500）', '波クリアで請求額の35%（無尽は最大 $3,500）', '+35% of the bill per clear (Endless: max $3,500)']],
-    kazaguruma:    [null, ['分出來的珠子多值 $6', '風車で分かれた玉の価値 +$6', 'Split balls worth +$6'], ['分出來的珠子多值 $11', '風車で分かれた玉の価値 +$11', 'Split balls worth +$11']],
-    kitsune_mask:  [null, ['兩邊的袋子至少 x6', '両端の袋は最低 x6', 'Edge pockets min x6'], ['兩邊的袋子至少 x9', '両端の袋は最低 x9', 'Edge pockets min x9']],
-    brass_polish:  [null, ['撞到細銅釘多 $11', '小銅釘に当たると +$11', 'Fine pins +$11 per hit'], ['撞到細銅釘多 $18', '小銅釘に当たると +$18', 'Fine pins +$18 per hit']],
-    tulip_spring:  [null, ['每波花瓣先開 3 層', '各波、花弁が3枚開いて始まる', 'Waves start with 3 petals open'], ['每波花瓣先開 4 層', '各波、花弁が4枚開いて始まる', 'Waves start with 4 petals open']],
-    heavy_anvil:   [null, ['第一次撞零件，價值 x2.3', '最初の大パーツで価値 x2.3', 'First part hit: ball value x2.3'], ['第一次撞零件，價值 x3', '最初の大パーツで価値 x3', 'First part hit: ball value x3']],
-    red_thread:    [null, ['磁石 +$55，珠子多值 $24', '招財磁石が +$55、玉の価値 +$24', 'Magnet +$55, ball value +$24'], ['磁石 +$90，珠子多值 $40', '招財磁石が +$90、玉の価値 +$40', 'Magnet +$90, ball value +$40']],
-    lucky_dice:    [null, ['四成五機會 x1.7', '袋に入ると45%で x1.7', '45% chance of x1.7 in a pocket'], ['六成機會 x2', '袋に入ると60%で x2', '60% chance of x2 in a pocket']],
+    kazaguruma:    [null, ['分出來的珠子多值 $6', '風車で分かれた玉、価値 +$6', 'Split balls worth +$6'], ['分出來的珠子多值 $11', '風車で分かれた玉、価値 +$11', 'Split balls worth +$11']],
+    kitsune_mask:  [null, ['兩邊的袋子至少 x6', '両端のポケットは最低 x6', 'Edge pockets min x6'], ['兩邊的袋子至少 x9', '両端のポケットは最低 x9', 'Edge pockets min x9']],
+    brass_polish:  [null, ['撞到細銅釘多 $11', '小釘に当たると +$11', 'Fine pins +$11 per hit'], ['撞到細銅釘多 $18', '小釘に当たると +$18', 'Fine pins +$18 per hit']],
+    tulip_spring:  [null, ['每波花瓣先開 3 層', '各波、花弁が3枚開いた状態で開始', 'Waves start with 3 petals open'], ['每波花瓣先開 4 層', '各波、花弁が4枚開いた状態で開始', 'Waves start with 4 petals open']],
+    heavy_anvil:   [null, ['第一次撞零件，價值 x2.3', '部品に初めて当たると価値 x2.3', 'First part hit: ball value x2.3'], ['第一次撞零件，價值 x3', '部品に初めて当たると価値 x3', 'First part hit: ball value x3']],
+    red_thread:    [null, ['磁石 +$55，珠子多值 $24', '招財磁石に当たると +$55、玉の価値 +$24', 'Magnet +$55, ball value +$24'], ['磁石 +$90，珠子多值 $40', '招財磁石に当たると +$90、玉の価値 +$40', 'Magnet +$90, ball value +$40']],
+    lucky_dice:    [null, ['四成五機會 x1.7', '45%の確率で x1.7', '45% chance of x1.7 in a pocket'], ['六成機會 x2', '60%の確率で x2', '60% chance of x2 in a pocket']],
     kugi_nuki:     [null, ['每波多拔 2 次', '各波の釘抜き +2回', '+2 pulls per wave'], ['每波多拔 3 次', '各波の釘抜き +3回', '+3 pulls per wave']],
     golden_ticket: [null, ['每波免費重抽 2 次，過波多 $120', '引き直し2回無料、波クリアで +$120', '2 free rerolls a wave, +$120 per clear'], ['重抽都免費，過波多 $250', '引き直し全部無料、波クリアで +$250', 'All rerolls free, +$250 per clear']],
     tanuki_drum:   [null, ['每波多 2 顆珠', '各波の玉 +2個', '+2 balls per wave'], ['每波多 3 顆珠', '各波の玉 +3個', '+3 balls per wave']],
     oni_gawara:    [null, ['進正中央，多 $180', '中央に入ると +$180', 'Center pocket +$180'], ['進正中央，多 $300', '中央に入ると +$300', 'Center pocket +$300']],
-    ebisu_hook:    [null, ['左右第二袋，多 $110', '左右2番目の袋で +$110', '2nd/4th pockets +$110'], ['左右第二袋，多 $180', '左右2番目の袋で +$180', '2nd/4th pockets +$180']],
+    ebisu_hook:    [null, ['左右第二袋，多 $110', '左右2番目のポケットで +$110', '2nd/4th pockets +$110'], ['左右第二袋，多 $180', '左右2番目のポケットで +$180', '2nd/4th pockets +$180']],
     kiwami_seal:   [null, ['★2 多 $22，★3 多 $46', '★2は +$22、★3は +$46', '★2 hits +$22, ★3 +$46'], ['★2 多 $36，★3 多 $75', '★2は +$36、★3は +$75', '★2 hits +$36, ★3 +$75']],
     koi_nobori:    [null, ['撞滿 10 下，價值 x1.4', '10回当たると価値 x1.4', '10 hits: ball value x1.4'], ['撞滿 8 下，價值 x1.55', '8回当たると価値 x1.55', '8 hits: ball value x1.55']],
-    kadomatsu:     [null, ['前 2 顆珠，掉進最差的袋子可以重打', '最初の2玉は、最低の袋なら打ち直し', 'First 2 balls retry from worst pocket'], ['前 3 顆珠，掉進最差的袋子可以重打', '最初の3玉は、最低の袋なら打ち直し', 'First 3 balls retry from worst pocket']],
-    hikeshi_matoi: [null, ['最後一顆珠，價值 x2', '最後の玉、価値 x2', 'Last ball x2 value'], ['最後一顆珠，價值 x2.6', '最後の玉、価値 x2.6', 'Last ball x2.6 value']],
+    kadomatsu:     [null, ['前 2 顆珠，掉進最差的袋子可以重打', '最初の2玉は、最低のポケットでも打ち直せる', 'First 2 balls retry from worst pocket'], ['前 3 顆珠，掉進最差的袋子可以重打', '最初の3玉は、最低のポケットでも打ち直せる', 'First 3 balls retry from worst pocket']],
+    hikeshi_matoi: [null, ['最後一顆珠，價值 x2', '最後の玉は価値 x2', 'Last ball x2 value'], ['最後一顆珠，價值 x2.6', '最後の玉は価値 x2.6', 'Last ball x2.6 value']],
     tengu_uchiwa:  [null, ['每波吹回 2 次', '各波2回あおぎ返す', 'Fans back 2 misses per wave'], ['每波吹回 3 次', '各波3回あおぎ返す', 'Fans back 3 misses per wave']]
   };
 
@@ -14862,13 +14862,13 @@
       };
     });
     const passives = [
-      { kind: 'passive_pins', title: L('銅釘磨亮','全銅釘研磨','Polish All Pins'), desc: L('撞到銅釘多 $4','このプレイの全銅釘の獲得現金 +$4','All basic pegs grant +$4 per hit this run') },
-      { kind: 'passive_balls', title: L('備用彈珠補給','予備玉の補給','Extra Marbles'), desc: L('下一波多 2 顆珠','次の波で配給玉 +2個','Gain +2 extra balls next wave') }
+      { kind: 'passive_pins', title: L('銅釘磨亮','銅釘みがき','Polish All Pins'), desc: L('撞到銅釘多 $4','銅釘に当たると +$4','All basic pegs grant +$4 per hit this run') },
+      { kind: 'passive_balls', title: L('備用彈珠補給','予備の玉','Extra Marbles'), desc: L('下一波多 2 顆珠','次の波の玉 +2個','Gain +2 extra balls next wave') }
     ];
     const wildcards = [
-      { kind: 'wild_golden_rain', title: L('黃金雨','万能·黄金の驟雨','Wild: Golden Rain'), desc: L('馬上拿到帳單 22% 的現金','即座に請求額22%の現金＋次波の幸運釘 +1個','Gain 22% of wave bill now & +1 Lucky Peg next wave') },
-      { kind: 'wild_overclock',   title: L('齒輪超頻','万能·歯車超頻','Wild: Gear Overclock'), desc: L('隨機 2 個零件升一星','盤面の改造パーツ2個を+1★強化（不足時は補充）','Upgrade 2 random modded pegs +1★ (or +2 parts)') },
-      { kind: 'wild_mystery_box', title: L('福袋','万能·昭和福袋','Wild: Showa Lucky Bag'), desc: L('隨機 3 個零件','ランダムパーツ3個＋無料釘抜き +1回','Gain 3 random parts + 1 free peg pull') }
+      { kind: 'wild_golden_rain', title: L('黃金雨','黄金の雨','Wild: Golden Rain'), desc: L('馬上拿到帳單 22% 的現金','すぐに請求額の22%をもらえる。次の波のラッキー釘 +1個','Gain 22% of wave bill now & +1 Lucky Peg next wave') },
+      { kind: 'wild_overclock',   title: L('齒輪超頻','歯車強化','Wild: Gear Overclock'), desc: L('隨機 2 個零件升一星','ランダムな部品2個が ★+1（足りない分は部品をもらえる）','Upgrade 2 random modded pegs +1★ (or +2 parts)') },
+      { kind: 'wild_mystery_box', title: L('福袋','昭和福袋','Wild: Showa Lucky Bag'), desc: L('隨機 3 個零件','ランダムな部品3個と釘抜き +1回','Gain 3 random parts + 1 free peg pull') }
     ];
 
     const count = (hasRelic('golden_ticket') || (upNow().draftSlots || 0) >= 1) ? 4 : 3;
@@ -14936,14 +14936,14 @@
     get mult() { const x = `×${drumShow()}`; return [[x, x, x], ['連撞幾面，越乘越多', '続けて当たるほど増える', 'more per extra drum']]; },
     piggy: [['+$90', '+$90', '+$90'], ['撞滿 3 次', '3回当てる', 'after 3 hits']],
     magnet: [['吸珠子', '吸い寄せ', 'Pull'], ['擦過就給錢', '触れると小銭', 'cash on graze']],
-    recycle: [['重打', '再発射', 'Retry'], ['掉進最差的袋子時', '最低の袋に落ちたら', 'from worst pocket']],
+    recycle: [['重打', '打ち直し', 'Retry'], ['掉進最差的袋子時', '最低のポケットなら', 'from worst pocket']],
     gong: [['+$15', '+$15', '+$15'], ['撞 4 次，全場都加', '4回で全玉に', 'all balls, 4 hits']],
     abacus: [['連加', '連鎖', 'Combo'], ['撞越多下，加越多', '当たるほど増える', 'more per hit']],
     fan: [['+$20', '+$20', '+$20'], ['把珠子吹回上面', '玉を上へ戻す', 'blows ball up']],
     plank: [['改道', '改道', 'Turn'], ['再點一次可翻轉', 'もう一度で反転', 'tap to flip']],
     torii: [['×1.45', '×1.45', '×1.45'], ['珠子穿過去', '玉がくぐる', 'pass through']],
     omikuji: [['×1.6', '×1.6', '×1.6'], ['大吉才有，小心凶', '大吉のとき。凶に注意', 'if lucky']],
-    saisen: [['存 40%', '貯 40%', 'Bank 40%'], ['存幣值，進中央全領', '玉価値、中央で受取', 'ball value, center pays']],
+    saisen: [['存 40%', '貯 40%', 'Bank 40%'], ['存幣值，進中央全領', '玉の価値を貯めて、中央で受取', 'ball value, center pays']],
     dohyo: [['+5 倍', '+5倍', '+x5'], ['推進正中央', '中央へ押し出す', 'shoved to center']],
     lantern: [['蓄熱', '蓄熱', 'Heat'], ['越撞越亮，越給錢', '当たるほど稼ぐ', 'more per hit']],
     passive_pins: [['+$4', '+$4', '+$4'], ['每撞一次銅釘', '銅釘に当たるたび', 'per brass pin']],
@@ -14965,7 +14965,7 @@
     if (!s.core.includes(pk.key)) return null;
     const n = sectPegs(pk.sect) + 1;
     if (n < 2) return null;
-    if (pk.sect === 'saisen') return [sectNum('saisen', n), L(`裝到 ${n} 箱，每下存幣值`, `${n}箱、玉価値を貯金`, `of ball value, ${n} boxes`)];
+    if (pk.sect === 'saisen') return [sectNum('saisen', n), L(`裝到 ${n} 箱，每下存幣值`, `${n}箱、玉の価値を貯金`, `of ball value, ${n} boxes`)];
     if (pk.sect === 'mult') return [`×${((pk.key === 'raiko' ? 1.9 : DRUM_SOLO[0]) + MUL_STEP * (n - 1)).toFixed(2).replace(/0$/, '')}`, L(`連撞第 ${n} 面`, `${n}面目`, `on drum ${n}`)];
     if (pk.sect === 'lantern') return [L(...DRAFT_FACE.lantern[0]), L(`${n} 盞一起變亮`, `${n}灯とも明るく`, `${n} heat up together`)];
     if (pk.sect === 'omikuji') return [sectNum('omikuji', n), L('大吉，抽不到凶', '大吉・凶なし', 'great, no bad')];
@@ -14977,7 +14977,7 @@
   // 卡片說明的斷行：先在標點後面換行，一句放不下才在詞跟詞之間換，不從詞中間切開（2026-12-30 使用者指定）
   // 瀏覽器的斷詞不認得遊戲用語，會切開的列在 WORD_KEEP；數字連著量詞；標點、助詞、單字尾巴跟著前一個詞。英文照空格換行，不處理
   // 不要用往回看的正規表達式：舊的 iPhone 看到會整支程式讀不進來
-  const WORD_KEEP = /(細銅釘|小銅釘|銅釘|拔釘|釘抜き|四選一|邊角袋|角袋|第二袋|右二袋|大當袋|大當|分出來|吹回|重抽|重打|四成五|六成|三成|小心|撞滿|撞到|連擊|珠子|彈珠|袋子|風車|風車分裂|正中央|中央|自帶|機率|落袋|過波|每波|每次|引き直し|当たる|抜ける|返魂印|大パーツ|大当り|配給玉|玉価値|開運ドラ|たび|とき|なり|毎に)/;
+  const WORD_KEEP = /(細銅釘|小銅釘|銅釘|拔釘|釘抜き|四選一|邊角袋|角袋|第二袋|右二袋|大當袋|大當|分出來|吹回|重抽|重打|四成五|六成|三成|小心|撞滿|撞到|連擊|珠子|彈珠|袋子|風車|風車分裂|正中央|中央|自帶|機率|落袋|過波|每波|每次|引き直し|当たる|抜ける|返魂印|大当り|配給玉|玉の価値|部品|ポケット|ラッキー釘|開運ドラ|たび|とき|なり|毎に)/;
   const TAIL = { zh: /^[的了時都下次顆個張成層根級倍上]$/, ja: /^([\u3041-\u309f]|[化回個番目数本層連毎時中後袋枠料撃甕][\u3041-\u309f]?$)/ };
   const wordCut = {};
   function phraseHtml(text) {
@@ -14999,7 +14999,7 @@
   }
   function draftFace(pk) {
     if (pk.kind === 'wild_overclock' && run && !starable().length) { const n = pk.gold ? 4 : 2; return [L(`${n} 個`, `${n}個`, `×${n}`), L(...DRAFT_FACE.wild_mystery_box[1])]; }
-    if (pk.kind === 'wild_golden_rain') return [`+$${Math.max(40, Math.round(currentWaveBill() * 0.22)) * (pk.gold ? 2 : 1)}`, L('馬上入袋', '即受取', 'right now')];
+    if (pk.kind === 'wild_golden_rain') return [`+$${Math.max(40, Math.round(currentWaveBill() * 0.22)) * (pk.gold ? 2 : 1)}`, L('馬上入袋', 'すぐ受け取る', 'right now')];
     const g = pk.gold && DRAFT_FACE_GOLD[pk.kind];
     if (g) return [L(...g[0]), L(...g[1])];
     if (run && run.mode === 'daily' && pk.kind === 'passive_balls') return [pk.gold ? '+4' : '+2', L('這一波多幾顆珠', 'この波の玉', 'balls this wave')];
@@ -15405,7 +15405,7 @@
   // 補給的標題與提示：能拿兩張時多一塊牌子，縮小看盤面時也看得到
   function paintDraftHead() {
     const two = run.draftPicksMax > 1, left = run.draftPicks, boss = currentBoss(), h = draftModal.querySelector('h2');
-    if (h) h.textContent = run.openDrafts ? L('開局補給', '開幕補給', 'Opening supply') : two ? L('過波！挑兩張', '突破！2枚選ぶ', 'Cleared! Pick two') : L('過波！挑一張', '突破！1枚選ぶ', 'Cleared! Pick one');
+    if (h) h.textContent = run.openDrafts ? L('開局補給', '最初の補給', 'Opening supply') : two ? L('過波！挑兩張', '突破！2枚選ぶ', 'Cleared! Pick two') : L('過波！挑一張', '突破！1枚選ぶ', 'Cleared! Pick one');
     const no = `${DAY_DRAFTS + 1 - run.openDrafts}/${DAY_DRAFTS}`;
     draftDesc.innerHTML = (run.openDrafts ? `<b class="draft-left">${L(`補給 ${no}`, `補給 ${no}`, `Pick ${no}`)}</b>` : '') + (two ? `<b class="draft-left">${left > 1 ? L('拿 2 張', '2枚', 'Take 2') : L('再拿 1 張', 'あと1枚', '1 more')}</b>` : '')
       + (boss && BOSS_INFO[boss] ? `${uiIcon('boss')}<span>${T(BOSS_INFO[boss], 'desc')}</span>` : '');
@@ -15523,11 +15523,11 @@
     const pk = run.pockets || [0, 0, 0, 0, 0], tot = pk.reduce((a, b) => a + b, 0), mid = pk[2], side = pk[0] + pk[4];
     const spare = Object.values(run.inventory || {}).reduce((a, b) => a + (b || 0), 0);
     const on = run.pegs.filter(p => isModPeg(p) && p.type !== 'plank');
-    if (spare >= 2) add('spare', `手上還有 ${spare} 個零件沒裝`, `使っていないパーツが ${spare} 個`, `${spare} parts were never placed`);
+    if (spare >= 2) add('spare', `手上還有 ${spare} 個零件沒裝`, `使っていない部品が ${spare} 個`, `${spare} parts were never placed`);
     if (tot >= 5 && mid <= tot * 0.15 && !on.some(p => p.type === 'dohyo')) add('mid', `正中央只進 ${mid} 顆，試試土俵`, `中央は ${mid} 玉だけ。土俵を試そう`, `Only ${mid} reached the center. Try the Sumo Ring`);
     if (tot >= 5 && side >= tot * 0.45) add('side', `${side} 顆掉進兩側，用導板推回中間`, `${side} 玉が端へ。導き板で中央へ`, `${side} went to the sides. Use a Guide Plank`);
-    if (on.length >= 4 && !on.some(p => (p.level || 1) >= 2)) add('star', '零件全是 ★1，同款疊上去會升星', 'パーツが全部★1。同じ物を重ねて強化', 'All parts are ★1. Stack the same part to star up');
-    if (playOn('link') && on.length >= 3 && !run.linksHit) add('link', '把不同的零件裝在隔壁，會牽繩連動', '違うパーツを隣に置くと縄で連動', 'Put different parts side by side to link them');
+    if (on.length >= 4 && !on.some(p => (p.level || 1) >= 2)) add('star', '零件全是 ★1，同款疊上去會升星', '部品が全部★1。同じ物を重ねて強化', 'All parts are ★1. Stack the same part to star up');
+    if (playOn('link') && on.length >= 3 && !run.linksHit) add('link', '把不同的零件裝在隔壁，會牽繩連動', '違う部品を隣に置くと縄で連動', 'Put different parts side by side to link them');
     if (stuckShops().length) { // 下面已經有鈕，不再用文字講一次
       add('layout', '換個擺法，或先去變強', '配置を変えるか、先に強化しよう', 'Try another layout, or power up first');
     } else if (featureOn('upgrades') && !run.week) {
@@ -15984,7 +15984,7 @@
   const VS_SHOT_STEPS = 600; // 每顆珠限時 5 秒（每秒 120 步），時間到自動射出
   // 回合事件：每回合開始翻一張、雙方同享，同一場不重複。數值由 vsEv() 讀，沒有的欄位用預設值
   const VS_EVENTS = [
-    { id: 'center', center: 4, zh: '大當祭', ja: '大当祭', en: 'Jackpot Fair', desc: ['中袋倍率 +4', '中央枠の倍率 +4', 'Center pocket +4'] },
+    { id: 'center', center: 4, zh: '大當祭', ja: '大当祭', en: 'Jackpot Fair', desc: ['中袋倍率 +4', '中央の倍率 +4', 'Center pocket +4'] },
     { id: 'toll', toll: 2, zh: '租金漲價', ja: '通行料値上げ', en: 'Rent Hike', desc: ['過路費 ×2', '通行料 ×2', 'Tolls ×2'] },
     { id: 'moon', grav: 0.75, zh: '月夜台', ja: '月夜台', en: 'Moonlit Table', desc: ['重力變輕，珠子撞更多', '重力が軽く、玉がよく当たる', 'Low gravity, more hits'] },
     { id: 'gold', lucky: 4, zh: '滿天金釘', ja: '満天の金釘', en: 'Lucky Sky', desc: ['幸運釘多 4 顆', 'ラッキー釘 +4', '4 extra lucky pegs'] },
@@ -16476,8 +16476,8 @@
     // 自己零件收的過路費倍率
     toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', val: 1.15, spend: 200,
       brief: v => { const n = Math.round((v - 1) * 100); return [`過路費 +${n}%`, `通行料 +${n}%`, `Tolls +${n}%`]; },
-      tip: ['零件擺得多、守得住的人最划算。', 'パーツを多く守る人向け。', 'Best when you hold many parts.'],
-      desc: v => [`自己零件的過路費 x${v}`, `自分のパーツの通行料 x${v}`, `Your parts charge ${v}x toll`] },
+      tip: ['零件擺得多、守得住的人最划算。', '部品を多く守る人向け。', 'Best when you hold many parts.'],
+      desc: v => [`自己零件的過路費 x${v}`, `自分の部品の通行料 x${v}`, `Your parts charge ${v}x toll`] },
     // 剋收租印：自己的珠撞到對手零件時，對手收的過路費打折
     free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.8, spend: 600,
       brief: v => { const n = Math.round((1 - v) * 100); return [`少付 ${n}%`, `支払 -${n}%`, `Pay -${n}%`]; },
@@ -16922,7 +16922,7 @@
       const inv = vs.inv[o];
       if (!peg || peg.type === 'pin' || !part || (inv[part] || 0) <= 0) return false;
       if (isModPeg(peg) && peg.owner !== o) {
-        addPopup(peg.x, peg.y, L('對手的零件', '相手のパーツ', "Rival's part"), VS_SIDES[1 - o].col);
+        addPopup(peg.x, peg.y, L('對手的零件', '相手の部品', "Rival's part"), VS_SIDES[1 - o].col);
         return false;
       }
       if (peg.type === part) {
@@ -17913,7 +17913,7 @@
   const vsDraftPool = document.getElementById('vsDraftPool');
   // 選秀紙牌上的效果短語（比 PART_SHORT 更短，塞得進五欄）；沒列的是純數字，各語言通用
   const PART_TAG = {
-    split: ['1→2玉', '1→2 balls'], magnet: ['引寄せ+$8', 'Pull +$8'], recycle: ['再発射', 'Reshoot'], gong: ['全体+15', 'All +15'],
+    split: ['1→2玉', '1→2 balls'], magnet: ['引寄せ+$8', 'Pull +$8'], recycle: ['打ち直し', 'Reshoot'], gong: ['全体+15', 'All +15'],
     abacus: ['連鎖で増', 'Combo pay'], fan: ['吹き上げ', 'Updraft'], plank: ['流れ変え', 'Redirect'], torii: ['通過x1.45', 'Pass x1.45'],
     omikuji: ['くじ', 'Draw luck'], saisen: ['貯めて開箱', 'Save up'], dohyo: ['中央+5', 'Center +5'], lantern: ['灯して増', 'Heats up']
   };
@@ -20700,7 +20700,7 @@
       },
       {
         id: 'mystery_box',
-        title: L('神祕零件箱', '謎のパーツ箱', 'Mystery Crate'),
+        title: L('神祕零件箱', '謎の部品箱', 'Mystery Crate'),
         get: [L('風車、太鼓、算盤隨機抽', '風車・太鼓・そろばんから', 'Pinwheel, Taiko or Abacus'), L('2 個', '2個', '2 parts')],
         cost: [ballsL, L('−2 顆', '−2玉', '−2')],
         accept: L('開箱', '開ける', 'Open it'),
@@ -20940,7 +20940,7 @@
     row(eventGet, deal ? L('先裝', '先付け', 'Now') : bet ? L('打賭', '賭け', 'Bet') : L('拜託', 'お願い', 'Favor'),
       deal ? L(`${T(PARTS[d.part], 'name')}，裝在珠子最常走的孔`, `${T(PARTS[d.part], 'name')}を玉がよく通る穴へ`, `${T(PARTS[d.part], 'name')} in the busiest slot`)
         : nail ? L(`這一波，撞滿 ${d.hits} 下的珠子`, `この波で${d.hits}回当たった玉`, `Balls with ${d.hits}+ hits this wave`)
-        : id === 'noodle' ? L('這一波打進左邊兩個袋子', 'この波で左の2つの袋へ', 'Left two pockets this wave')
+        : id === 'noodle' ? L('這一波打進左邊兩個袋子', 'この波で左の2つのポケットへ', 'Left two pockets this wave')
         : id === 'kid' ? L('這一波撞到招財貓', 'この波で招き猫に当てる', 'Hit the lucky cat this wave')
           : bet ? L('這一波現金達到', 'この波で所持金が', 'Cash this wave reaches') : L('這一波打進中央大當', 'この波で中央の大当たりへ', 'Center jackpot this wave'),
       deal ? '★2' : nail ? L(`${d.need} 顆`, `${d.need}個`, `${d.need}x`) : bet ? `$${d.goal.toLocaleString()}` : L(`${d.need} 次`, `${d.need}回`, `${d.need}x`));
@@ -21065,7 +21065,7 @@
     if (patronDrawn !== d.id && window.drawStoryPortrait) { patronDrawn = d.id; window.drawStoryPortrait(patronSeat.querySelector('canvas'), p.face); }
     patronSeat.classList.toggle('win', d.done === 'win');
     patronSeat.classList.toggle('lose', d.done === 'lose');
-    const name = d.id === 'noodle' ? L('左袋', '左の袋', 'LEFT') : d.id === 'kid' ? L('招財貓', '招き猫', 'CAT') : patronByCash(d.id) ? `$${d.goal.toLocaleString()}` : d.id === 'nail' ? L(`撞 ${d.hits} 下`, `${d.hits}回当て`, `${d.hits} HITS`) : L('大當', '大当たり', 'CENTER');
+    const name = d.id === 'noodle' ? L('左袋', '左のポケット', 'LEFT') : d.id === 'kid' ? L('招財貓', '招き猫', 'CAT') : patronByCash(d.id) ? `$${d.goal.toLocaleString()}` : d.id === 'nail' ? L(`撞 ${d.hits} 下`, `${d.hits}回当て`, `${d.hits} HITS`) : L('大當', '大当たり', 'CENTER');
     patronSeat.querySelector('.ps-goal').innerHTML = `<b>${escHtml(name)}</b>${patronByCash(d.id) ? `<i class="ps-bar"><i style="width:${Math.round((d.done === 'win' ? 1 : Math.min(1, run.cash / d.goal)) * 100)}%"></i></i>`
       : `<span>${Array.from({ length: d.need }, (_, i) => `<i${i < d.got ? ' class="on"' : ''}></i>`).join('')}</span>`}`;
     patronSeat.querySelector('.ps-say').textContent = d.say ? L(...p[d.say]) : '';
@@ -21856,7 +21856,7 @@
             const luckyAmt = ((run.mutator && run.mutator.id === 'golden_fever') ? 50 : (run.week && run.week.rule.luckyPay) || 35) * (run.vs ? (vsCharmVal(run.vs.ctx === 1 ? 1 : 0, 'bell') || 1) : 1);
             addRunCash(luckyAmt);
             spawnSpark(p.x, p.y, '#fde047', 12);
-            addPopup(p.x, p.y - 16, `${L('幸運釘+$', '幸運釘+$', 'LUCKY+$')}${luckyAmt}`, '#d48d1d');
+            addPopup(p.x, p.y - 16, `${L('幸運釘+$', 'ラッキー釘+$', 'LUCKY+$')}${luckyAmt}`, '#d48d1d');
             sfxChinJara();
           }
 
@@ -22089,8 +22089,8 @@
       b: [['開眼', '開眼', 'Open Eyes'], ['少撞 1 次就爆', '1回少なく爆発', 'Bursts 1 hit sooner']] },
     magnet: { a: [['金磁', '金磁石', 'Gold Magnet'], ['現金 ×1.35', '現金 ×1.35', 'Cash ×1.35']],
       b: [['巨磁', '巨大磁石', 'Giant Magnet'], ['吸力範圍 ×1.5', '吸引範囲 ×1.5', 'Pull range ×1.5']] },
-    recycle: { a: [['回春', '若返り', 'Renewal'], ['重射加值 ×1.5', '再発射ボーナス ×1.5', 'Relaunch bonus ×1.5']],
-      b: [['輪迴', '輪廻', 'Rebirth'], ['重射次數 +1', '再発射 +1回', '+1 relaunch']] },
+    recycle: { a: [['回春', '若返り', 'Renewal'], ['重射加值 ×1.5', '打ち直しボーナス ×1.5', 'Relaunch bonus ×1.5']],
+      b: [['輪迴', '輪廻', 'Rebirth'], ['重射次數 +1', '打ち直し +1回', '+1 relaunch']] },
     gong: { a: [['大銅鑼', '大銅鑼', 'Great Gong'], ['全場加值 ×1.35', '全玉ボーナス ×1.35', 'All-ball bonus ×1.35']],
       b: [['急鳴', '早鳴り', 'Quick Ring'], ['少撞 1 次就響', '1回少なく鳴る', 'Rings 1 hit sooner']] },
     abacus: { a: [['金算盤', '金そろばん', 'Gold Abacus'], ['加值 ×1.35', '加算 ×1.35', 'Bonus ×1.35']],
