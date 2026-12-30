@@ -8237,6 +8237,8 @@
   [partnerOverlay, fuBookOverlay, nightHowOverlay].forEach((o) => o.addEventListener('click', (ev) => { if (ev.target === o) o.classList.remove('open'); }));
 
   // ---------- 途中：進度列、隊伍、本領 ----------
+  const SHORT_SCREEN = window.matchMedia('(max-height: 760px)'); // 跟 flow.css 夜巡矮螢幕同一個數
+  SHORT_SCREEN.addEventListener?.('change', () => { if (isEndlessMode) updateNightStrip(); });
   function updateNightStrip() {
     nightStrip.classList.toggle('hidden', !isEndlessMode);
     appShell.classList.toggle('is-night', isEndlessMode);
@@ -8262,7 +8264,8 @@
     nid('nightStripRight').innerHTML = run.overtime ? `最高 第 ${meta.endless.best || 0} 夜` : `<span>袋裡</span>${magatamaHtml(run.pot)}`;
     const tok = (id, n) => `<span class="nt-tok${n > 0 ? '' : ' off'}">${yokaiPic(id)}<b>${n}</b></span>`;
     // 一列最多擺五樣，放不下的夜符寫成 +N，點開都看得到
-    const room = 5 - (run.partner ? 1 : 0) - run.helpers.length;
+    // 矮螢幕只留四樣，才擠得進同一排，把高度讓給盤面
+    const room = (SHORT_SCREEN.matches ? 4 : 5) - (run.partner ? 1 : 0) - run.helpers.length;
     const shown = run.fu.length > room ? room - 1 : run.fu.length;
     nightTeam.innerHTML = `${run.partner ? tok(run.partner.id, run.partner.left) : ''}${run.helpers.map((id) => tok(id, 1)).join('')}${run.fu.slice(0, shown).map((f) => Art.fu(f)).join('')}${shown < run.fu.length ? `<em>+${run.fu.length - shown}</em>` : ''}`;
     tickIncense();

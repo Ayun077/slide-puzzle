@@ -330,3 +330,20 @@ html[data-lang="ja"] #homeModeRow .fb-tag { font-size: 12px; letter-spacing: 0; 
   .dawn-sun { width: 130px; height: 130px; top: 32%; }
 }
 #victoryBannerText > span { white-space: nowrap; }
+/* 夜巡矮螢幕：進度和隊伍併成一排，兩條妖術各寫一行，省下的高度全給盤面 */
+@media (max-height: 760px) {
+  .is-night .night-strip { gap: 0 7px; padding: 0 2px; }
+  .is-night #nightStripLeft > span { display: none; } /* 怪事夜留圖示，名字點隊伍看得到 */
+  .is-night #nightStripLeft:not(:has(.nt-ic)) { display: none; }
+  .is-night .ns-line { flex-basis: 112px; }
+  .app-shell.is-night .stage-toast-slot { flex-basis: 0; height: 0; margin: -3px 0; }
+  .is-night .ns-team { min-height: 36px; gap: 2px; }
+  .is-night .ns-team .nt-tok { width: 30px; height: 30px; }
+  .is-night .ns-team .nt-ic { width: 24px; height: 28px; }
+  .is-night .yokai-rule-bar:has(.yokai-rule-row + .yokai-rule-row) { padding: 3px 8px 3px 14px; }
+  .is-night .yokai-rule-bar:has(.yokai-rule-row + .yokai-rule-row) .yokai-rule-badge { display: none; }
+  .is-night .yokai-rule-row + .yokai-rule-row { margin-top: 2px; padding-top: 2px; }
+  .is-night .yokai-rule-row:has(+ .yokai-rule-row), .is-night .yokai-rule-row + .yokai-rule-row { gap: 7px; line-height: 1.3; }
+  html[data-lang="en"] .is-night .yokai-rule-row + .yokai-rule-row { padding-right: 46px; }
+  .is-night .yokai-rule-row:has(+ .yokai-rule-row) .yokai-rule-diagram, .is-night .yokai-rule-row + .yokai-rule-row .yokai-rule-diagram { width: 26px; height: 26px; flex-basis: 26px; }
+}
