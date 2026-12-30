@@ -49,10 +49,10 @@
 <body>
   <!-- 開場：打烊的店門口 -->
   <button id="titleScreen" class="title-screen hidden" type="button"><canvas id="titleCv"></canvas><span id="titleTip" class="title-tip"></span></button>
-  <script src="./title.js?v=19"></script>
+  <script src="./title.js?v=20"></script>
   <!-- 樣式特意接在店門口後面：放回 <head> 會擋住第一個畫面 -->
   <link rel="stylesheet" href="./fonts.css?v=7" onload="window.showaFontsCss && showaFontsCss()" />
-  <link rel="stylesheet" href="./style.css?v=275" />
+  <link rel="stylesheet" href="./style.css?v=277" />
   <link rel="stylesheet" href="./feedback.css?v=5" />
   <div class="parlor-stage">
     <canvas id="stageScene" class="stage-scene" aria-hidden="true"></canvas>
@@ -433,15 +433,13 @@
       </div>
 
       <!-- 對戰選珠：木盒裡挑一顆 -->
-      <div id="vsMarble" class="modal show-modal hidden">
-        <div class="show-tray fit">
-          <h2 id="vsMarbleTitle" class="draft-sign"></h2>
+      <div id="vsMarble" class="modal show-modal vs-split hidden">
+        <canvas class="vs-bg"></canvas><canvas class="vs-fig op" width="900" height="900"></canvas><canvas class="vs-cut"></canvas><canvas class="vs-band"></canvas>
+        <div class="vs-tag rival"><small id="vsMarbleTitle"></small><b></b><span class="vs-dots"></span><em id="vsMarbleDesc"></em></div>
+        <div class="vs-lower">
+          <div class="vs-pick"><canvas width="330" height="330"></canvas><div class="vs-marble-stat"></div></div>
           <div class="vs-event-note"></div>
-          <p id="vsMarbleDesc" class="side-cloth"></p>
-          <div class="mbox vs-mbox">
-            <div class="vs-marble-stat"></div>
-            <div id="vsMarbleGrid" class="mbox-tray"></div>
-          </div>
+          <div class="vs-mbox"><div id="vsMarbleGrid" class="mbox-tray"></div></div>
           <div class="show-actions"><button id="vsMarbleOk" class="show-btn" type="button"></button></div>
         </div>
       </div>
@@ -457,16 +455,15 @@
       </div>
 
       <!-- 對戰結算：記分板 -->
-      <div id="vsModal" class="modal show-modal hidden">
-        <div class="show-tray">
-          <h2 id="vsModalTitle" class="draft-sign"></h2>
-          <div id="vsBoard" class="score-board">
-            <div id="vsScore"></div>
-            <div class="score-stamp"><span id="vsModalSeal" class="hanko-seal"></span></div>
-          </div>
-          <p id="vsModalDesc" class="show-say"></p>
-          <button id="vsModalShoutBtn" class="shout-chip shout-btn hidden" type="button"></button>
+      <div id="vsModal" class="modal show-modal vs-split hidden">
+        <canvas class="vs-bg"></canvas><canvas class="vs-fig op" width="900" height="900"></canvas><canvas class="vs-cut"></canvas><canvas class="vs-fig me" width="900" height="900"></canvas><canvas class="vs-band"></canvas>
+        <h2 id="vsModalTitle"></h2>
+        <div id="vsScore"></div>
+        <span id="vsModalSeal"></span>
+        <div class="vs-lower">
+          <p id="vsModalDesc"></p>
           <div class="show-actions">
+            <button id="vsModalShoutBtn" class="show-btn ghost shout-btn hidden" type="button"></button>
             <button id="vsModalHomeBtn" class="show-btn ghost" type="button"></button>
             <button id="vsModalReviewBtn" class="show-btn ghost hidden" type="button"></button>
             <button id="vsModalNextBtn" class="show-btn" type="button"></button>
@@ -573,9 +570,9 @@
   <div id="norenWipe" class="noren-wipe hidden" aria-hidden="true"><div class="nw-half l"><i></i><i></i><b>昭</b></div><div class="nw-half r"><i></i><i></i><b>和</b></div><div class="nw-rod"></div></div>
 
   <script src="./net-config.js?v=3"></script>
-  <script fetchpriority="low" src="./portraits.js?v=8"></script>
+  <script fetchpriority="low" src="./portraits.js?v=9"></script>
   <script fetchpriority="low" src="./story-art.js?v=11"></script>
-  <script fetchpriority="low" src="./game.js?v=436"></script>
+  <script fetchpriority="low" src="./game.js?v=439"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=9"></script>
 </body>

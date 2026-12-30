@@ -2543,16 +2543,39 @@
   function radioScene(box, todo) {
     const draw = window.SHOWA_TITLE.counter, w = settingsModal.clientWidth, h = settingsModal.clientHeight;
     if (!draw || !w || !h) return;
+    if (!rsCv) { rsCv = document.createElement('canvas'); rsCv.className = 'radio-scene'; rsCv.setAttribute('aria-hidden', 'true'); settingsModal.prepend(rsCv); }
+    const wide = document.getElementById('stageScene'), beside = !!(wide && wide.offsetWidth);
+    settingsModal.classList.toggle('beside', beside);
+    if (beside) { if (!todo) radioBeside(box, wide, w, h); return; }
+    settingsModal.style.removeProperty('--floor');
     const m = settingsModal.getBoundingClientRect(), k = m.width / settingsModal.offsetWidth || 1, a = box.getBoundingClientRect();
     const top = Math.round((a.top - m.top) / k), base = Math.round(Math.min(h - 14, (a.bottom - m.top) / k + 8)), right = Math.round((a.right - m.left) / k);
-    const sides = document.getElementById('stageScene'), seat = top > 92 && !(sides && sides.offsetWidth) ? top : null; // 電腦版兩側的店裡已經有貓，不畫第二隻
+    const seat = top > 92 ? top : null;
     const key = [w, h, base, seat, right, document.documentElement.dataset.skin].join();
-    if (!rsCv) { rsCv = document.createElement('canvas'); rsCv.className = 'radio-scene'; rsCv.setAttribute('aria-hidden', 'true'); settingsModal.prepend(rsCv); }
     const make = () => { if (key !== rsKey) { rsKey = key; rsTick = draw(rsCv, w, h, base, seat && right - 74, false, 0, '', seat); rsBorn = performance.now(); } };
     if (todo) { todo.push(make); return; }
     make();
     if (!rsRaf && !lessMotion()) rsRaf = requestAnimationFrame(radioStep);
   }
+  // 電腦版：兩側已經是同一間店，直接把那張切出中間這塊來貼，窗和檯面才接得起來；收音機站到同一條檯面上
+  function radioBeside(box, wide, w, h) {
+    paintStageScene();
+    const move = document.getElementById('stageMove'), a = settingsModal.getBoundingClientRect(), b = wide.getBoundingClientRect(), k = wide.width / b.width;
+    const x = a.left + settingsModal.clientLeft - b.left - RS_OUT, y = a.top + settingsModal.clientTop - b.top - RS_OUT, W = w + RS_OUT * 2, H = h + RS_OUT * 2;
+    // 檯面在畫面高度的 0.84；螢幕太矮、收音機放不下時才往下移
+    const floor = Math.max(24, Math.min(a.bottom - b.top - b.height * 0.84 - 2, h - box.offsetHeight - 22));
+    settingsModal.style.setProperty('--floor', `${Math.round(floor)}px`);
+    const key = ['beside', x, y, W, H, wide.width, wide.height, document.documentElement.dataset.skin].join();
+    if (key !== rsKey) {
+      rsKey = key; rsCv.width = Math.round(W * k); rsCv.height = Math.round(H * k);
+      const c = rsCv.getContext('2d', { willReadFrequently: false }), top = parseFloat(move.style.top) || 0;
+      c.drawImage(wide, -x * k, -y * k);
+      rsTick = () => c.drawImage(move, -x * k, (top - y) * k);
+      rsTick();
+    }
+    if (!rsRaf && !lessMotion()) rsRaf = requestAnimationFrame(radioStep);
+  }
+  const RS_OUT = 8; // 往外多畫一圈，蓋掉彈窗和機台殼的墨色邊
   function radioStep(now) { // 一秒三十格；設定關掉就停，意見箱蓋在上面時先不畫
     rsRaf = 0;
     if (settingsModal.classList.contains('hidden') || lessMotion()) return;
@@ -2902,7 +2925,7 @@
   // ---------- Catalogs: 10 Parts, 21 Relics, 10 Marbles, 6 Themes, 8 Upgrades ----------
   const PARTS = {
     gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '撞一下，珠子多值 $18', descJa: '当たるたびに玉の価値 +$18（★で上がる）', descEn: '+$18 ball value per hit (scales with stars)' },
-    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に分かれる（★3は3玉、1玉1回）。分かれた玉は部品の加算が6割', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 60% from parts' },
+    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆）', descJa: '1玉が2玉に分かれる（★3は3玉、1玉1回）。分かれた玉は部品の加算が4割', descEn: 'One ball becomes 2 (★3: 3), once per ball. Split balls gain only 40% from parts' },
     mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  get short() { return `x${drumShow()}`; },  get desc() { return `彈飛珠子，價值 x${drumShow()}。同一顆珠撞到第 2 面起，每面再多 0.1`; }, get descJa() { return `玉を弾いて価値 x${drumShow()}。同じ玉が2面目から当たるごとに +0.1（同じ太鼓は1玉1回）`; }, get descEn() { return `Bounces the ball, value x${drumShow()}. Each extra drum the same ball hits adds +0.1`; } },
     piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆出 $90', descJa: '3回当たると +$90、中央の花弁も開く', descEn: '3 hits burst cash & open center tulip' },
     magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '把珠子吸過來，擦過就給錢', descJa: '玉を引き寄せ、触れると小銭', descEn: 'Pulls nearby balls & grants cash on graze' },
@@ -2914,7 +2937,7 @@
     // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
     torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子穿過去，價值 x1.45', descJa: '玉がくぐると価値 x1.45（★2 x1.7・★3 x2、1玉1回）', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
     omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '抽籤：大吉 x1.6、吉 +$25、凶 x0.7。裝 2 支就沒有凶', descJa: '当たるたびにくじ引き：大吉 x1.6／吉 +$25／凶 x0.7（★で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
-    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', get desc() { return run && run.week ? '撞一下存 $40，有珠進正中央就全領' : '撞一下存珠子幣值的四成，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成'; }, get descJa() { return run && run.week ? '当たるたびに $40 を貯め、中央に入ると全額受け取る' : '当たるたびに玉の価値の4割を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ'; }, get descEn() { return run && run.week ? 'Banks $40 a hit. A center ball pays it all' : 'Banks 40% of the ball value a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over'; } },
+    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', get desc() { return run && run.week ? '撞一下存 $40，有珠進正中央就全領' : '撞一下存珠子幣值的三成，箱子越多存越多。有珠進正中央就乘上倍率全領，沒領到的留三成'; }, get descJa() { return run && run.week ? '当たるたびに $40 を貯め、中央に入ると全額受け取る' : '当たるたびに玉の価値の3割を貯める。箱が多いほど増え、中央に入ると倍率ごと受け取る。残りは3割だけ次の波へ'; }, get descEn() { return run && run.week ? 'Banks $40 a hit. A center ball pays it all' : 'Banks 30% of the ball value a hit, more with more boxes. A center ball pays it all times the slot. 30% carries over'; } },
     dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '推向中央，進正中央倍率再 +5', descJa: '玉を中央へ押す。その玉が中央に入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '越撞越亮，給錢越多，珠子也變值錢。提燈會一起變亮', descJa: '当たるほど灯りが増し、現金も玉の価値も上がる', descEn: 'Heats up each hit: more cash and ball value' }
   };
@@ -2924,7 +2947,8 @@
   // 單機平衡（2026-12-15）：分裂過的珠子（母珠、分身、雙發的第 2 顆）撞零件，加值與賞金都打折，
   // 不然珠子越多、加值就跟著翻倍。對戰有自己的彈珠倍率校準，不吃這條。
   const SPLIT_SHARE = 0.6;
-  function partShare(b) { return b.thin && !run.vs ? SPLIT_SHARE : 1; }
+  const WIND_SHARE = 0.4, WIND_CAP = 0.5; // 主線：風車分出來的珠子撞零件只拿四成；順風一次最多加珠子幣值的一半（前期珠子才十幾元，固定加十幾等於翻倍）。名台、對戰照舊
+  function partShare(b) { return !b.thin || run.vs ? 1 : b.wind && soloExtras() ? WIND_SHARE : SPLIT_SHARE; }
   // 齒輪「中央連莊」（單機）：同一波第 2 顆起進正中央，倍率加這麼多。改造代號沿用 nudgeCap，買過的等級不會不見
   const CENTER_STREAK = [0, 2, 4, 6];
   const ONI_CENTER = [0, 100, 180, 300]; // 鬼瓦面：進正中央多給的現金
@@ -7825,7 +7849,7 @@
     bTabs.forEach(t => { const nm = tabNames[t.dataset.tab]; if (nm) t.innerHTML = `${uiIcon(t.dataset.tab)}<span>${nm}</span>`; });
     setIcon(backToHubBtn, 'home', L('回主頁', 'ホームへ', 'Home'));
     setIcon(vsShoutBtn, 'shout', L('喊話', '声をかける', 'Shout'));
-    vsModalShoutBtn.innerHTML = `${uiIcon('shout')}${L('喊話', '声をかける', 'Shout')}`;
+    vsModalShoutBtn.innerHTML = uiIcon('shout'); vsModalShoutBtn.setAttribute('aria-label', L('喊話', '声をかける', 'Shout'));
     setIcon(gameHelpBtn, 'help', L('玩法說明', '遊び方', 'How to play'));
     setIcon(document.getElementById('gameSettingsBtn'), 'gear', L('設定', '設定', 'Settings'));
     setIcon(restartStageBtn, 'retry', L('重新開始', 'やり直し', 'Restart'));
@@ -12161,7 +12185,7 @@
   const SECT_SAY = Object.fromEntries(Object.keys(SECT_HOW).map(id => [id, SECT_HOW[id][1]]));
   // 盤面裝 n 個時的數字（★1）。說明頁、補給卡共用，改平衡時跟著常數走
   function sectNum(id, n) {
-    if (id === 'split') return n < 2 ? '1→2' : `+$${PINWHEEL_WIND * (n - 1)}`;
+    if (id === 'split') return n < 2 ? '1→2' : `+$${Math.round(PINWHEEL_WIND * WIND_SHARE * (n - 1))}`;
     if (id === 'mult') { let v = 1; for (let i = 0; i < n; i++) v *= DRUM_SOLO[0] + MUL_STEP * i; return `x${n < 2 ? v : v.toFixed(1)}`; }
     if (id === 'saisen') return `${Math.round(POT_VAL * 100 * n)}%`;
     if (id === 'lantern') return `+$${6 * n}`;
@@ -12313,7 +12337,7 @@
       if (id === 'split') ball([[0.45, 30, 20], [1.2, 4, 96]]);
     }
     if (id === 'gong') fdBall(c, 58, 74, 6); // 場上另一顆珠：沒撞到也加錢
-    const [w1, w2] = { split: ['1→2', '+$18'], mult: [`x${DRUM_SOLO[0]}`, `x${DRUM_SOLO[0] + MUL_STEP}`], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
+    const [w1, w2] = { split: ['1→2', `+$${Math.round(PINWHEEL_WIND * WIND_SHARE)}`], mult: [`x${DRUM_SOLO[0]}`, `x${DRUM_SOLO[0] + MUL_STEP}`], lantern: ['+$12', '+$18'], omikuji: [L('吉', '吉', 'Good'), L('大吉', '大吉', 'Great')], gong: ['3/4', '+$30'] }[id];
     if (near(0.45, 1.0)) fdText(c, w1, 34, 14, 16);
     if (t > 1.0) { fdText(c, w2, 98, 22, 19); if (id === 'gong') fdText(c, w2, 34, 80, 15); }
   }
@@ -14553,7 +14577,7 @@
     if (p && isModPeg(p)) payAdd(p.id, p.type, amt);
   }
   const saisenBoxes = () => sameParts('saisen');
-  const POT_VAL = 0.4; // 單機每下存珠子幣值的幾成（以前固定 $40，前期珠子便宜時太多）；名台照舊 $40
+  const POT_VAL = 0.3; // 單機每下存珠子幣值的幾成（以前固定 $40，前期珠子便宜時太多）；名台照舊 $40
   const POT_SHARE = 1; // 賽錢箱派：存的錢乘上袋口倍率的幾成
   function payPot(pot) {
     const by = run.potBy || {}, sum = Object.values(by).reduce((a, v) => a + v, 0);
@@ -14632,7 +14656,7 @@
   }
   // 單機的飄字：同時最多 POP_MAX 個。只管畫面，錢在別處算
   const POP_MAX = 6;
-  function popRoom() { // 滿了先拿掉最舊的小加分，再拿一般提示，倍率最後
+  function popTrim() { // 滿了先拿掉最舊的小加分，再拿一般提示，倍率最後
     const free = q => !q.hold && q.life <= 40;
     while (run.popups.filter(q => !q.hold).length >= POP_MAX) {
       let i = run.popups.findIndex(q => free(q) && q.key);
@@ -14653,7 +14677,7 @@
       const old = run.popups.find(q => q.key === pp.key && !q.landed);
       if (old) { old.sum += pp.sum; old.text = gain[1] + old.sum; old.life = 40; old.y = old.y0; return; }
     } else run.popups = run.popups.filter(q => q.hold || q.text !== t);
-    popRoom();
+    popTrim();
     // 跟別的字太近就往上挪一行；落袋口附近的會自己疊在大數字上面，不挪
     for (let k = 0; k < 6 && pp.y > 110 && pp.y < H - 240 && run.popups.some(q => !q.hold && Math.abs(q.x - x) < 96 && Math.abs(q.y - pp.y) < 19); k++) pp.y -= 20;
     pp.y0 = pp.y;
@@ -15030,7 +15054,7 @@
     plank: [['改道', '改道', 'Turn'], ['再點一次可翻轉', 'もう一度で反転', 'tap to flip']],
     torii: [['×1.45', '×1.45', '×1.45'], ['珠子穿過去', '玉がくぐる', 'pass through']],
     omikuji: [['×1.6', '×1.6', '×1.6'], ['大吉才有，小心凶', '大吉のとき。凶に注意', 'if lucky']],
-    saisen: [['存 40%', '貯 40%', 'Bank 40%'], ['存幣值，進中央全領', '玉の価値を貯めて、中央で受取', 'ball value, center pays']],
+    saisen: [['存 30%', '貯 30%', 'Bank 30%'], ['存幣值，進中央全領', '玉の価値を貯めて、中央で受取', 'ball value, center pays']],
     dohyo: [['+5 倍', '+5倍', '+x5'], ['推進正中央', '中央へ押し出す', 'shoved to center']],
     lantern: [['蓄熱', '蓄熱', 'Heat'], ['越撞越亮，越給錢', '当たるほど稼ぐ', 'more per hit']],
     passive_pins: [['+$4', '+$4', '+$4'], ['每撞一次銅釘', '銅釘に当たるたび', 'per brass pin']],
@@ -15057,7 +15081,7 @@
     if (pk.sect === 'lantern') return [L(...DRAFT_FACE.lantern[0]), L(`${n} 盞一起變亮`, `${n}灯とも明るく`, `${n} heat up together`)];
     if (pk.sect === 'omikuji') return [sectNum('omikuji', n), L('大吉，抽不到凶', '大吉・凶なし', 'great, no bad')];
     if (pk.sect === 'gong') return [`+$${15 * n}`, L('敲響一次，全場', '1回で全玉', 'all balls, per ring')];
-    return ['1→2', L('分珠再撞 +$18', '分かれた玉 +$18', 'split balls +$18')];
+    return ['1→2', L('分珠再撞 +$7', '分かれた玉 +$7', 'split balls +$7')];
   }
   // 盤面上能升星的零件；一個都沒有時，齒輪超頻改成補零件，卡面、示範、效果都看這裡
   const starable = () => run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && pg.type !== 'plank' && (pg.level || 1) < 3);
@@ -16235,7 +16259,6 @@
   const vsModalTitle = document.getElementById('vsModalTitle');
   const vsModalDesc = document.getElementById('vsModalDesc');
   const vsScoreEl = document.getElementById('vsScore');
-  const vsBoard = document.getElementById('vsBoard');
   const vsModalNextBtn = document.getElementById('vsModalNextBtn');
   const vsModalHomeBtn = document.getElementById('vsModalHomeBtn');
   const vsModalReviewBtn = document.getElementById('vsModalReviewBtn');
@@ -17870,36 +17893,68 @@
     sfxRegionUnlock();
   }
 
-  // 記分板：數字直接讀 run.vs（線上加入者也有同步），不靠房主傳來的文字
+  // ---- 紅藍對開：選彈珠、回合結算、整場結算共用。上半是對手，下半是自己 ----
+  // 畫面上「自己」是哪一方：線上看座位，打師傅看另一邊；同機預設紅方
+  function vsHomeSide() { const vs = run.vs; return net ? net.side : vs.bot ? 1 - vs.bot.side : 0; }
+  function vsFaceOf(o) {
+    const vs = run.vs, bot = vs.bot;
+    if (!bot || bot.side !== o || bot.shadow) return o ? 'vs_two' : 'vs_you';
+    if (vs.guest) return PATRONS[vs.guest.id].face;
+    return { president: 'sp9', patron4: 'bs3', auditor7: 'bs6', broker9: 'bs8' }[bot.level] || `vs_${bot.level}`;
+  }
+  const vsSlope = a => Math.min(120, a * 0.42); // 斜線右端比左端高多少
+  // 底圖用寬 390 的座標畫；cut＝斜線左端的高度，band＝底部墨色從哪裡開始
+  function vsSplitPaint(el, me, cut, band) {
+    const w = el.clientWidth, h = el.clientHeight, pen = window.SHOWA_TITLE && window.SHOWA_TITLE.pen;
+    if (!w || !h || !pen) return;
+    const key = [w, h, me, cut, band].map(Math.round).join();
+    if (el.dataset.split === key) return;
+    el.dataset.split = key;
+    const s = w / 390, H = h / s, q = Math.min(2, window.devicePixelRatio || 1), side = [['#a5332a', '#8b2820'], ['#3d55c2', '#2b3d92']], a = cut / s, r = a - vsSlope(a);
+    const draw = (cls, fn) => {
+      const cv = el.querySelector(cls), x = cv && cv.getContext('2d');
+      if (!x) return;
+      cv.width = Math.round(w * q); cv.height = Math.round(h * q); x.scale(s * q, s * q);
+      pen(x, 0.5, k => { k.grp(5); fn(k); });
+    };
+    const cuts = (k, y, col) => { for (let i = 0; y + i * 48 < H + 90; i++) k.brush([[-20, y + i * 48], [180, y - (a - r) * 0.42 + i * 48], [410, y - (a - r) + i * 48]], 5, col, [0.5, 0.4]); };
+    draw('.vs-bg', k => { k.box(-10, -10, 410, H + 20, side[1 - me][0]); cuts(k, 40, side[1 - me][1]); });
+    draw('.vs-cut', k => { k.poly([[-10, a], [400, r], [400, H + 10], [-10, H + 10]], side[me][0]); cuts(k, a + 48, side[me][1]); k.brush([[-10, a], [195, (a + r) / 2 - 1], [400, r]], 13, '#29211f', [1, 1]); });
+    draw('.vs-band', k => k.poly([[-10, band / s + 10], [400, band / s - 6], [400, H + 10], [-10, H + 10]], '#29211f'));
+  }
+  function vsFig(cv, id) { if (cv.dataset.id !== id && window.drawStoryCut) { cv.dataset.id = id; window.drawStoryCut(cv, id); } }
+  const vsDots = o => (run.vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < run.vs.wins[o] ? ' class="on"' : ''}></i>`).join('');
+  const vsNameOf = o => net && net.side !== o ? net.peerName || vsSideName(o) : (!net && !run.vs.bot) ? vsSideName(o) : o === vsHomeSide() ? L('你', 'あなた', 'You') : vsSideName(o);
+  function vsModalPaint() {
+    const me = vsHomeSide(), h = vsModal.clientHeight, w = vsModal.clientWidth;
+    if (!h) return;
+    const band = vsModal.querySelector('.vs-lower').offsetTop, k = Math.min(w / 390, h / 760, 1.25);
+    vsModal.style.setProperty('--fig', `${Math.round(400 * k)}px`);
+    vsModal.style.setProperty('--band', `${band}px`);
+    vsSplitPaint(vsModal, me, band * 0.68, band);
+  }
+  // 數字直接讀 run.vs（線上加入者也有同步），不靠房主傳來的文字
   function renderVsScore(md) {
-    const vs = run.vs, usd = v => `$${Math.round(v).toLocaleString()}`;
-    setWood(vsModal);
-    vsModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    const long = vs.roundCash.some(v => usd(v).length > 5); // 兩邊同一種字級，贏家才不會反而比較小
-    const side = o => `<div class="score-side s${o}${md.win === o ? ' win' : ''}"><b class="score-name">${escHtml(vsSideName(o))}</b>
-      <span class="score-wins">${(vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < vs.wins[o] ? ' class="on"' : ''}></i>`).join('')}</span>
-      <strong${long ? ' class="long"' : ''}>${usd(vs.roundCash[o])}</strong></div>`;
-    const row = (label, f) => `<div class="score-row"><b>${f(0)}</b><span>${label}</span><b>${f(1)}</b></div>`;
-    vsScoreEl.innerHTML = `<div class="score-sides">${side(0)}${side(1)}</div>`
-      + (vs.round > 1 ? row(L('累計', '累計', 'Total'), o => usd(vs.cash[o])) : '')
-      + row(L('奪台', '奪取', 'Steals'), o => vs.steals[o]);
-    // 整場打完才蓋「優勝」，蓋在兩邊中間，不擋數字
-    vsBoard.classList.toggle('final', md.act !== 'next');
+    const vs = run.vs, me = vsHomeSide(), cash = md.act !== 'next' && vs.rounds > 1 && vs.wins[0] === vs.wins[1] ? vs.cash : vs.roundCash; // 大字放分出勝負的那個數：勝場相同才看累計，否則累計多的人反而輸會看不懂
+    const tag = (o, cls) => { const s = `$${Math.round(cash[o]).toLocaleString()}`; return `<div class="vs-tag ${cls} s${o}"><b>${escHtml(vsNameOf(o))}</b><strong${s.length > 7 ? ' class="long"' : ''}>${s}</strong><span class="vs-dots">${vsDots(o)}</span></div>`; };
+    vsScoreEl.innerHTML = tag(1 - me, 'rival') + tag(me, 'mine');
+    const op = vsModal.querySelector('.op'), mine = vsModal.querySelector('.vs-fig.me');
+    vsFig(op, vsFaceOf(1 - me)); vsFig(mine, vsFaceOf(me));
+    op.classList.toggle('lost', md.win === me); mine.classList.toggle('lost', md.win === 1 - me);
     const nf = vs.nextFirst;
-    vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsSideName(nf)}先挑`, `次は${vsSideName(nf)}から指名`, `${vsSideName(nf)} picks first next`) : '';
+    vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsNameOf(nf)}先挑`, `次は${vsNameOf(nf)}から指名`, `Next: ${vsNameOf(nf)} first`) : '';
     if (md.act === 'next' && vs.bot && vs.bot.level === 'president') vsModalDesc.textContent = L(...CHAIRS_SAY[md.win === 0 ? 'win' : md.win === 1 ? 'lose' : 'draw']);
     if (vs.guest && vs.guest.k) vsModalDesc.textContent = L(...GUESTS[vs.guest.id][vs.guest.k]) + (vs.guest.paid ? `\n${L(`金錠 +${vs.guest.prize}`, `金塊 +${vs.guest.prize}`, `+${vs.guest.prize} ingots`)}` : '');
   }
   function renderVsModal(md) {
     if (!md) { vsModal.classList.add('hidden'); return; }
     if (run && run.vs && run.vs.phase === 'over' && !run.dayTicked) { run.dayTicked = true; dayTick('versus'); weekStampMark(); persist(); }
-    vsModalSeal.textContent = md.seal;
-    const sealCls = `hanko-seal${md.sealId ? ' vs-seal seal-win' : ''}`;
-    if (vsModalSeal.className !== sealCls || vsModalSeal.dataset.txt !== md.seal) {
-      vsModalSeal.className = 'hanko-seal'; void vsModalSeal.offsetWidth; // 重新蓋一次章
-      vsModalSeal.className = sealCls; vsModalSeal.dataset.txt = md.seal;
+    const me = vsHomeSide(), seal = md.win < 0 ? L('和', '分', 'TIE') : L('勝', '勝', 'WIN');
+    const sealCls = `vs-stamp ${md.win < 0 ? 'mid' : md.win === me ? 'mine' : 'rival'}`, fresh = vsModal.classList.contains('hidden');
+    if (vsModalSeal.className !== sealCls || vsModalSeal.textContent !== seal || fresh) {
+      vsModalSeal.textContent = seal; vsModalSeal.className = ''; void vsModalSeal.offsetWidth; // 重新蓋一次章
+      vsModalSeal.className = sealCls;
     }
-    vsModalSeal.style.color = vsModalSeal.style.borderColor = md.win >= 0 ? VS_SIDES[md.win].col : '';
     vsModalTitle.textContent = md.title;
     renderVsScore(md);
     vsModalNextBtn.textContent = md.btn;
@@ -17910,6 +17965,7 @@
     const canReview = md.act === 'rematch' && vsReviewReady();
     vsModalReviewBtn.classList.toggle('hidden', !canReview);
     vsModal.classList.remove('hidden');
+    vsModalPaint();
   }
 
   function versusNextRound(firstPlacer) {
@@ -17931,6 +17987,7 @@
   const vsMarbleTitle = document.getElementById('vsMarbleTitle');
   const vsMarbleDesc = document.getElementById('vsMarbleDesc');
   const vsMarbleGrid = document.getElementById('vsMarbleGrid');
+  const vsMarbleBox = vsMarbleEl.querySelector('.vs-mbox');
   const vsMarbleOk = document.getElementById('vsMarbleOk');
   function vsMarbleChooser() {
     const vs = run.vs;
@@ -17948,22 +18005,23 @@
   function renderVsMarble() {
     const vs = run.vs;
     if (vs.phase !== 'marble') { vsMarbleEl.classList.add('hidden'); return; }
+    const fresh = vsMarbleEl.classList.contains('hidden');
     vsMarbleEl.classList.remove('hidden');
     const who = vsMarbleChooser();
+    const me = !net && !vs.bot && who === 1 ? 1 : vsHomeSide(), op = 1 - me; // 同機輪到藍方選時，上下對調
     renderVsEventNote(vsMarbleEl);
-    vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合 · 選彈珠`, `第${vs.round + 1}回戦・玉選び`, `Round ${vs.round + 1} · Marble`);
-    setWood(vsMarbleEl);
-    vsMarbleEl.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    vsMarbleDesc.dataset.side = who;
-    const rival = who >= 0 && vs.marLock[1 - who];
-    vsMarbleDesc.textContent = who < 0 ? L('等對手選…', '相手を待っています…', 'Waiting for your rival…')
-      : net ? L(`你是${vsSideName(who)}${rival ? '・對手選好了' : ''}`, `あなたは${vsSideName(who)}${rival ? '・相手は決定済み' : ''}`, `You are ${vsSideName(who)}${rival ? ' · rival is ready' : ''}`)
-        : vs.bot ? L('對手看不到你選哪顆', '相手には見えません', "Your rival can't see this")
-          : L(`輪到${vsSideName(who)}，${vsSideName(1 - who)}別偷看`, `${vsSideName(who)}の番。${vsSideName(1 - who)}は見ないで`, `${vsSideName(who)} picks. ${vsSideName(1 - who)}, no peeking!`);
+    vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合`, `第${vs.round + 1}回戦`, `Round ${vs.round + 1}`);
+    vsMarbleEl.querySelector('.vs-tag').classList.toggle('s0', op === 0);
+    vsMarbleEl.querySelector('.vs-tag b').textContent = vsNameOf(op);
+    vsMarbleEl.querySelector('.vs-dots').innerHTML = vsDots(op);
+    vsMarbleDesc.textContent = !net && !vs.bot ? L('別偷看', '見ないで', 'No peeking!') : vs.marLock[op] ? L('選好了', '決定済み', 'Ready') : L('還在選…', '選び中…', 'Choosing…');
+    vsFig(vsMarbleEl.querySelector('.op'), vsFaceOf(op));
+    if (window.warmStoryCut) window.warmStoryCut([vsFaceOf(me)]); // 結算要用的先畫
     const pool = vsOwnedMarbles();
     if (who >= 0 && !pool.some(mo => mo.id === vsMarbleSel)) {
       vsMarbleSel = pool.some(mo => mo.id === save.equippedMarble) ? save.equippedMarble : pool[0].id;
     }
+    const top = vsMarbleBox.scrollTop;
     vsMarbleGrid.innerHTML = '';
     pool.forEach(mo => {
       const btn = document.createElement('button');
@@ -17976,15 +18034,28 @@
       btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
       vsMarbleGrid.appendChild(btn);
     });
-    const sel = marbleById(vsMarbleSel);
-    vsMarbleOk.classList.toggle('hidden', who < 0);
-    vsMarbleOk.textContent = L('就用這顆', 'これで決定', 'Lock in');
-    vsMarbleOk.style.background = who >= 0 ? VS_SIDES[who].col : '';
+    vsMarbleBox.scrollTop = top;
+    const sel = marbleById(who < 0 ? vs.mar[me] : vsMarbleSel); // 等對手時，留著自己選好的那顆
+    vsMarbleOk.disabled = who < 0;
+    vsMarbleOk.textContent = who < 0 ? L('等對手選…', '相手を待っています…', 'Waiting…') : L('就用這顆', 'これで決定', 'Lock in');
     vsMarbleOk.dataset.side = who;
     const info = vsMarbleEl.querySelector('.vs-marble-stat');
-    info.classList.toggle('hidden', !sel || who < 0);
-    if (sel && who >= 0) info.innerHTML = `<small>${escHtml(T(sel, 'name'))}</small>${marbleHook(sel)}`;
+    if (sel) {
+      info.innerHTML = `<small>${escHtml(T(sel, 'name'))}</small>${marbleHook(sel)}`;
+      const cv = vsMarbleEl.querySelector('.vs-pick canvas'), c = cv.getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.scale(3, 3); drawMarbleShowa(c, sel, 55, 55, 46);
+    }
+    vsMarblePaint(me);
+    if (fresh) { const on = vsMarbleGrid.querySelector('.sel'); if (on) vsMarbleBox.scrollTop = on.offsetTop + on.offsetHeight - vsMarbleBox.clientHeight + 6; } // 選中的那顆要看得到
   }
+  function vsMarblePaint(me) {
+    const low = vsMarbleEl.querySelector('.vs-lower'), h = vsMarbleEl.clientHeight;
+    if (!h) return;
+    const w = vsMarbleEl.clientWidth, cut = low.offsetTop + 36, face = cut - vsSlope(cut * 390 / w) * w / 390 * 0.72; // 臉那一帶的斜線高度：下巴要露出來
+    vsMarbleEl.style.setProperty('--fig', `${Math.round(Math.min(440, w, face / 0.74))}px`);
+    vsSplitPaint(vsMarbleEl, me, cut, low.offsetTop + vsMarbleBox.offsetTop + vsMarbleBox.offsetHeight + 4);
+  }
+  window.addEventListener('resize', () => { if (run && run.vs) { run.vs.uiKey = ''; if (!vsModal.classList.contains('hidden')) vsModalPaint(); } });
   vsMarbleOk.addEventListener('click', () => {
     if (!run || !run.vs) return;
     const who = Number(vsMarbleOk.dataset.side);
@@ -18054,7 +18125,7 @@
       if (!panel) return;
       const nameEl = panel.querySelector('.vs-side-top strong');
       if (nameEl) {
-        nameEl.textContent = vsSideName(o);
+        nameEl.textContent = net && net.side !== o ? vsNameOf(o) : vsSideName(o);
         const th = vsTitleHtml(o);
         if (th) nameEl.insertAdjacentHTML('beforeend', th);
       }
@@ -19253,6 +19324,10 @@
     el.textContent = L(...SHOUTS[k]);
     el.style.top = `${flag.bottom - base.top + 2}px`;
     el.style[side ? 'right' : 'left'] = `${side ? base.right - flag.right : flag.left - base.left}px`;
+    if (!vsModal.classList.contains('hidden')) { // 結算時從人物旁邊說，不蓋到臉
+      const mine = side === vsHomeSide(), h = vsModal.clientHeight;
+      el.style.top = `${Math.round(h * (mine ? 0.72 : 0.36))}px`; el.style.left = mine ? '14px' : 'auto'; el.style.right = mine ? 'auto' : '14px';
+    }
     box.appendChild(el);
     setTimeout(() => el.remove(), SHOUT_SHOW);
   }
@@ -19310,14 +19385,29 @@
     box.appendChild(el);
     setTimeout(() => el.remove(), 6000);
   }
+  // 喊話盤：墨色底斜一邊，每句話是一顆紙色的對話泡泡，跟紅藍對開同一支筆刷
+  function shoutInk(el, mid) {
+    const cv = el.querySelector('canvas'), c = cv.getContext('2d'), pen = window.SHOWA_TITLE && window.SHOWA_TITLE.pen, w = el.clientWidth, h = el.clientHeight;
+    if (!c || !pen || !w) return;
+    const q = Math.min(2, window.devicePixelRatio || 1), o = el.getBoundingClientRect();
+    cv.width = w * q; cv.height = h * q; c.scale(q, q);
+    pen(c, 0.7, k => {
+      k.grp(9);
+      k.poly(mid ? [[-8, 18], [w + 8, 3], [w + 8, h + 8], [-8, h + 8]] : [[2, 12], [w - 2, 2], [w - 3, h - 10], [3, h - 2]], '#29211f');
+      el.querySelectorAll('[data-k]').forEach((b, i) => {
+        const r = b.getBoundingClientRect(), x = r.left - o.left, y = r.top - o.top, W = r.width, H = r.height - 8, t = i % 2 ? x + W - 26 : x + 26, d = i % 2 ? 8 : -8;
+        k.poly([[t - 7, y + H - 4], [t + 7, y + H - 4], [t + d, y + H + 8]], '#eae3d0');
+        k.poly([[x + 7, y + 1], [x + W - 8, y], [x + W, y + 8], [x + W - 1, y + H - 8], [x + W - 8, y + H], [x + 8, y + H - 1], [x, y + H - 8], [x + 1, y + 7]], '#eae3d0');
+      });
+    });
+  }
   function shoutOpen(mid) {
     const box = shoutBox(), hint = box.querySelector('.shout-hint');
     if (hint) hint.remove();
     if (box.querySelector('.shout-pick')) { shoutClose(); return; }
     const el = document.createElement('div'), base = box.getBoundingClientRect();
     el.className = `shout-pick${mid ? ' mid' : ''}`;
-    el.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    el.innerHTML = `<div class="shout-list">${SHOUTS.map((s, i) => `<button type="button" data-k="${i}">${escHtml(L(...s))}</button>`).join('')}</div>
+    el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="shout-list">${SHOUTS.map((s, i) => `<button type="button" data-k="${i}">${escHtml(L(...s))}</button>`).join('')}</div>
       <button type="button" class="shout-mute" role="switch"></button>`;
     if (!mid) el.style.top = `${document.getElementById('playfieldBezel').getBoundingClientRect().top - base.top + 4}px`;
     const mute = el.querySelector('.shout-mute');
@@ -19326,6 +19416,7 @@
     mute.addEventListener('click', () => { save.settings.shoutOff = !save.settings.shoutOff; persist(); sfxWoodThud(); paint(); });
     el.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { if (shoutSend(+b.dataset.k)) shoutClose(); }));
     box.appendChild(el);
+    shoutInk(el, mid);
     document.addEventListener('pointerdown', shoutOutside, true);
     sfxWoodThud();
   }
@@ -19369,6 +19460,7 @@
           net.peer = m.id;
           friendRoomSet(null); // 有人進來了，房號從好友名冊收起來
           net.peerCos = vsCosSanitize(m.cos);
+          net.peerName = m.card ? plateClean(m.card).name : ''; // 選珠、結算、記分牌都寫對手的名字
           net.peerCharms = Array.isArray(m.charms) ? m.charms : [];
           net.peerLid = ladderValidId(m.lid);
           netModal.classList.add('hidden');
@@ -19407,6 +19499,7 @@
     if (m.t === 'ping' && typeof m.ts === 'number') { netSend({ t: 'pong', id: net.id, ts: m.ts }); return; }
     if (m.t === 'welcome') {
       net.peer = 'host';
+      net.peerName = m.card ? plateClean(m.card).name : '';
       netModal.classList.add('hidden');
       startStage(m.stageId, 'versus');
       gameView.classList.add('net-mode');
@@ -22288,7 +22381,7 @@
             sfxBrassPin(b.combos + 1);
           } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
             b.splitUsed = true;
-            b.thin = true;
+            b.thin = b.wind = true;
             if (!run.train) save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
             const kzLv = relicLv('kazaguruma');
             const kzAdd = kzLv === 3 ? 11 : kzLv === 2 ? 6 : kzLv === 1 ? 3 : 0;
@@ -22305,7 +22398,7 @@
                 owner: b.owner || 0,
                 x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                 vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
-                r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, mulHits: { ...b.mulHits }, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
+                r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, wind: true, mulHits: { ...b.mulHits }, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
                 anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
                 steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, chainN: b.chainN || 0, inPlay: true,
                 anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
@@ -22320,7 +22413,7 @@
             sfxPinwheel();
           } else if (p.type === 'split' && (b.pegHits[p.id] || 0) === 1) {
             // 順風：已經分裂過的珠子撞到另一個風車，改成加幣值（每個風車每顆珠只算第一次；剛分出來的那個已記過一次，不會重複拿）
-            const add = Math.round(PINWHEEL_WIND * starMul);
+            const add = Math.max(1, Math.round(soloExtras() ? Math.min(PINWHEEL_WIND * starMul, b.val * WIND_CAP) : PINWHEEL_WIND * starMul));
             b.val = Math.min(9999, b.val + add);
             addPopup(p.x, p.y, `${L('順風+', '追い風+', 'WIND+')}${add}`, '#1f5e63');
             sfxPinwheel();
@@ -23359,7 +23452,7 @@
                 x: px + (pIdx === 0 ? 14 : -14), y: py,
                 vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
                 r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
-                splitUsed: b.splitUsed, thin: true, mulHits: { ...b.mulHits }, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
+                splitUsed: b.splitUsed, thin: true, wind: b.wind, mulHits: { ...b.mulHits }, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
                 gimmickUsed: true, gatePassed: b.gatePassed, steamCount: 0, mintBoost: b.mintBoost || 1,
                 inPlay: true, anchorX: px, anchorY: py, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
                 pegCd: {}, pegHits: {}, trail: []
@@ -24150,11 +24243,11 @@
   const TRAIN_STAGE = 12, TRAIN_SECS = 60, TRAIN_GAP = 0.72, TRAIN_BALLS = 30;
   // 每天換一組零件，七組照星期輪（從星期日起）；每組的帳單各自量過，改零件就要重量
   const TRAIN_DAYS = [
-    { bill: 91000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
-    { bill: 87000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
-    { bill: 135000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
-    { bill: 95000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
-    { bill: 77000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
+    { bill: 86000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
+    { bill: 81000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
+    { bill: 125000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
+    { bill: 88000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
+    { bill: 75000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
     { bill: 97000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
     { bill: 106000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
   ];
@@ -26454,7 +26547,7 @@
       // 闖關模擬（逐關平衡檢查用）
       payBest, spawnLanding, landShown, landNote,
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
-      coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
+      coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
