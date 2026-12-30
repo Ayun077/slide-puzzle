@@ -11,7 +11,7 @@ import { driverRng, playScripted } from './vs-driver.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const GAME = readFileSync(join(here, '..', 'game.js'), 'utf8');
 const HTML = readFileSync(join(here, '..', 'index.html'), 'utf8');
-const SAVE = { tutorialDone: true, playerName: 'test' };
+const SAVE = { tutorialDone: true, playerName: 'test', gems: 0 }; // 沒有 gems 整份存檔會被當成壞檔丟掉
 const fresh = () => loadShowaHeadless(GAME, HTML, { save: SAVE });
 
 // 用不規則幀率跑：模擬真機每幀呼叫 vsAdvance(幀間隔)，操作發生在幀與幀之間
