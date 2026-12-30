@@ -49,16 +49,16 @@
     document.open(); document.write(out); document.close();
   };
   const page = () => {
-    const LOOKS = [['0', '現在'], ['A', 'A 暖簾'], ['B', 'B 對開'], ['C', 'C 立看板'], ['all', '並排']];
+    const LOOKS = [['0', '現在'], ['D', 'D 燈泡招牌'], ['E', 'E 屋簷暖簾'], ['F', 'F 五塊木牌'], ['all', '並排']];
     const SET = { doll: 8, long: 0, skin: 'day', lang: 'zh-Hant' };
     const HIDE = "openGuest = () => {}; document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.tours = Object.assign([], { includes: () => true }); [...document.querySelectorAll('div')].filter(d => d.textContent === '全滿測試').forEach(d => d.remove()); if (!document.getElementById('noTalk')) document.head.insertAdjacentHTML('beforeend', '<style id=noTalk>.hub-talk,.home-talk,.tour-overlay{display:none!important}</style>');";
-    let tab = innerWidth >= 900 ? 'all' : 'A'; const cell = {};
+    let tab = innerWidth >= 900 ? 'all' : 'D'; const cell = {};
     document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="bar s"></div><div class="show"></div>');
     const [b1, b2] = document.querySelectorAll('.bar'), box = document.querySelector('.show');
     const paint = id => { const g = cell[id].g; if (!g) return; g.ev(`${HIDE} save.doll = DOLLS[${SET.doll}]; save.playerName = '${SET.long ? '京都一番街的彈珠大王呀' : '阿珠'}'; save.settings.lang = '${SET.lang}'; applyLang(); renderHub(); 1`); cell[id].win.document.documentElement.dataset.skin = SET.skin; cell[id].win.SG.set(id); };
     const ready = id => {
       if (cell[id]) return;
-      const f = document.createElement('figure'); f.innerHTML = `<figcaption>${LOOKS.find(l => l[0] === id)[1]}</figcaption><div class="ph"><iframe title="${id}"></iframe></div>`; f.style.order = 'ABC'.indexOf(id) + 1;
+      const f = document.createElement('figure'); f.innerHTML = `<figcaption>${LOOKS.find(l => l[0] === id)[1]}</figcaption><div class="ph"><iframe title="${id}"></iframe></div>`; f.style.order = 'DEF'.indexOf(id) + 1;
       box.append(f); const fr = f.querySelector('iframe'); cell[id] = { f, fr, g: null }; fr.src = window.FRAME || '?frame=1';
       const w8 = setInterval(() => { const w = fr.contentWindow; if (!w || !w.__g || !w.SG || w.document.readyState !== 'complete') return; clearInterval(w8); setTimeout(() => { cell[id].win = w; cell[id].g = w.__g; paint(id); }, 900); }, 200);
     };
@@ -75,7 +75,7 @@
       button(b2, '長名字', !!SET.long, flip(() => { SET.long ^= 1; }));
       button(b2, '夜間', SET.skin === 'night', flip(() => { SET.skin = SET.skin === 'day' ? 'night' : 'day'; }));
       button(b2, 'English', SET.lang === 'en', flip(() => { SET.lang = SET.lang === 'en' ? 'zh-Hant' : 'en'; }));
-      (tab === 'all' ? ['0', 'A', 'B', 'C'] : [tab]).forEach(ready);
+      (tab === 'all' ? ['0', 'D', 'E', 'F'] : [tab]).forEach(ready);
       Object.entries(cell).forEach(([id, c]) => { c.f.hidden = tab !== 'all' && tab !== id; });
       fit();
     };
