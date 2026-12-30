@@ -2,6 +2,7 @@ extends RefCounted
 ## 森林探險（爬塔）、季節祭典、背包與交易市集的畫面（2026-11-23）。由主選單建立：AdventurePages.new(menu)
 
 const EndlessBoard = preload("res://scripts/proto_a/a_endless_board.gd")
+const GoodsScene = preload("res://scripts/ui/goods_scene.gd")  # 要跟主選單一起載入：開頁才 load 會卡約 0.4 秒
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const Release = preload("res://scripts/core/release.gd")
@@ -17,15 +18,22 @@ const Session = preload("res://scripts/core/session.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 const PageDeco = preload("res://scripts/ui/page_deco.gd")
 const ItemIcon = preload("res://scripts/ui/item_icon.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
 var m
 var expedition  # 森林探險頁
+var scene  # 背包、市集、今日委託的滿版場景（goods_scene.gd，像素風一律用）
 var _dlg: Control
 
 
 func _init(menu) -> void:
 	m = menu
 	expedition = load("res://scripts/ui/expedition_page.gd").new(menu)
+
+
+func _goods() -> RefCounted:
+	scene = GoodsScene.new(m)
+	return scene
 
 
 var date_override := ""  # 截圖工具用：假裝是這一天（例如祭典期間）
@@ -91,6 +99,9 @@ func _endless_rules() -> void:
 func show_endless() -> void:
 	# 2026-12-14：進場時本來就有教學卡，這頁不再先跳一張一樣的
 	_close()
+	if PixelUi.on():
+		m.forest.OutingScene.new(m).show_endless()
+		return
 	m._clear()
 	m._content.add_theme_constant_override("separation", 16)
 	m._header(tr("無限模式"), m.show_challenges)  # 2026-12-01：入口收進「冒險」
@@ -148,6 +159,9 @@ func show_festival() -> void:
 	_close()
 	if not Festivals.current(today()).is_empty():
 		m.ScenePages.new(m).show_festival()
+		return
+	if PixelUi.on():
+		m.forest.OutingScene.new(m).show_festival_wait()
 		return
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
@@ -226,6 +240,9 @@ func show_bag() -> void:
 	_cook_page = false
 	m.help_once.call_deferred("bag")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
+	if PixelUi.on():
+		_goods().show_bag()
+		return
 	var st = SaveData.store
 	var d := today()
 	m._clear()
@@ -282,6 +299,9 @@ func show_bag() -> void:
 func show_market() -> void:
 	m.help_once.call_deferred("market")
 	_close()
+	if PixelUi.on():
+		_goods().show_market()
+		return
 	var st = SaveData.store
 	var d := today()
 	m._clear()
@@ -328,7 +348,7 @@ func show_market() -> void:
 		row.add_child(_item_icon(String(it["id"])))
 		row.add_child(_name_box(tr(Market.name_of(it["id"])), String(it["id"]), tr(String(it["seller"]))))
 		var gone: bool = int(it["k"]) in sold
-		var bb := Ui.button(tr("已售出") if gone else tr("買 %s") % Scoring.comma(int(it["price"])), Vector2(190, 64), Ui.PANEL if gone else Ui.ACCENT)
+		var bb := Ui.button(tr("已售出"), Vector2(190, 64)) if gone else Ui.price_button(int(it["price"]), Vector2(190, 64))
 		bb.add_theme_font_size_override("font_size", 20)
 		bb.disabled = gone
 		bb.size_flags_vertical = Control.SIZE_SHRINK_CENTER

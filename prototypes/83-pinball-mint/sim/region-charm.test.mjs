@@ -30,8 +30,9 @@ ok(only('rg_ferry').currentWaveBill() === Math.round(bill * 0.95), `渡船牌：
   ok(y === x + 1, `花簪：開局花瓣 ${x} → ${y}`);
 }
 {
-  const a = only('').run.nudgesLeft, b = only('rg_bell').run.nudgesLeft;
-  ok(b === a + 1, `遍路鈴：每波拍台 ${a} → ${b}`);
+  const R0 = Math.random; Math.random = () => 0.3; // 變異也會多給幸運釘，關掉隨機再比
+  const n = id => only(id).run.pegs.filter(p => p.lucky).length, a = n(''), b = n('rg_bell'); Math.random = R0;
+  ok(b === a + 1, `遍路鈴：每波幸運釘 ${a} → ${b}`);
 }
 {
   const api = only('rg_lava'), flags = []; api.run.dropsLeft = 3;

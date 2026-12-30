@@ -3,7 +3,7 @@
 const ASK = "這三張牌在說誰？<small>只能選一次</small>";
 const DAILY_STORAGE_KEY = "darwin_almanac_v1_daily"; // 舊的每日解牌紀錄：{ 日期: 選了哪一案 }，讀一次就併進下面那份
 const READING_STORAGE_KEY = "darwin_almanac_v1_daily_extra"; // { 答案: 選了哪一案 }
-const SEAL_STORAGE_KEY = "darwin_almanac_v1_sealed"; // { ids: 解對過的案子（牌冊蓋印，重來也不會不見）, run: 現在連對幾題, last: 剛解完、還沒換題的那一案, seen: 每日解題看過真相的案子，先看的在前 }
+const SEAL_STORAGE_KEY = "darwin_almanac_v1_sealed"; // { ids: 解對過的案子（牌冊蓋印，重來也不會不見）, run: 現在連對幾題, last: 剛解完、還沒換題的那一案, seen: 每日解題看過真相的案子，先看的在前, lay: 換你排牌的紀錄 }
 
 const READING_SPOTS = ["他是誰", "他為了什麼", "他怎麼結束"];
 
@@ -663,6 +663,12 @@ const Reading = (function () {
   } catch {
     // 忽略讀取失敗
   }
+  // 換你排牌（lay.js）的紀錄：{ done: 排過或跳過的題, at: 那時解了幾題 }
+  const laid = () => (seal.lay && Array.isArray(seal.lay.done) ? seal.lay : { done: [], at: 0 });
+  function setLaid(lay) {
+    seal.lay = lay;
+    save();
+  }
   const sealed = (id) => seal.ids.includes(id);
   // 這張牌在解過的題目裡說過誰：同一個牌義收在一起 { 牌義: [人…] }
   function told(suit, i) {
@@ -721,6 +727,7 @@ const Reading = (function () {
   let daily = false; // 第一次看到桌角的日曆：圈到點過為止
   function enter() {
     state.desk = "reading";
+    if (Lay.resume()) return;
     const dealt = index === null;
     if (dealt) {
       // 解完還沒猜他怎麼做就關掉的人，回來接著猜，不要跳過真相
@@ -736,6 +743,7 @@ const Reading = (function () {
   // 解完了才換下一題；還沒解就留在這一題
   function next() {
     if (index !== null && solved[answerAt(index)]) {
+      if (!trial && Lay.cut()) return; // 每隔幾題換你排牌，排完再回來這裡
       index = pick();
       turned = 0;
       front = 0;
@@ -886,7 +894,8 @@ const Reading = (function () {
     localStorage.removeItem(READING_STORAGE_KEY);
     seal = { ids: [], run: 0 };
     localStorage.removeItem(SEAL_STORAGE_KEY);
+    Lay.wipe();
   }
 
-  return { endLine, enter, next, saw, sealed, told, shareOut: share, wipe };
+  return { count, endLine, enter, has: (id) => Boolean(solved[id]), laid, next, saw, sealed, setLaid, told, shareOut: share, wipe };
 })();

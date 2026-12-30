@@ -250,21 +250,15 @@ func _notification(what: int) -> void:
 
 func _header(title: String, back_to: Callable) -> void:
 	_back_cb = back_to
-	var top := HBoxContainer.new()
-	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
-	back.pressed.connect(back_to)
-	top.add_child(back)
-	var t := Ui.label(title, 34)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	_content.add_child(top)
+	var Deco = load("res://scripts/ui/page_deco.gd")
+	var head: Array = Deco.head_row(back_to)  # 2026-12-28：跟冒險、我的紀錄同一種木牌
+	head[1].add_child(Deco.head_title(title))
+	_content.add_child(head[0])
 
 
 ## 頁首右上角的「？」：規則不放在頁面上，點了才看（2026-12-14 開發者：「文字量還是很多」）
 func add_ask(on_press: Callable) -> void:
-	var ask := Ui.button("？", Vector2(76, 76))
-	ask.pressed.connect(on_press)
-	_content.get_child(-1).add_child(ask)
+	_content.get_child(-1).add_child(load("res://scripts/ui/page_deco.gd").wood_key("？", on_press))
 
 
 ## 「？」的內容：一列一件事。rows 每項 [圖示（字串或做好的元件）, 說明, 右邊的數字（可空）, 數字前的圖示（可空）]
@@ -1443,6 +1437,12 @@ func _toggle_setting(key: String) -> void:
 		show_settings()
 
 
+## 音樂盒的唱片牆：從主頁打開就回主頁，從小木屋打開就回小木屋
+func show_music_wall() -> void:
+	var home := is_instance_valid(_home_scene) and not _home_scene.is_queued_for_deletion()
+	forest.OutingScene.new(self).show_music(show_main if home else show_cabin.bind(""))
+
+
 # ---------- 每日挑戰 ----------
 
 ## 今天的每日挑戰關卡（第一次進入時產生，之後用快取）
@@ -1485,6 +1485,15 @@ var _on_daily_page := false
 
 func show_daily() -> void:
 	help_once.call_deferred("daily")  # 第一次打開跳說明卡（2026-11-30）
+	if PixelUi.on():
+		var wait: bool = Session.daily_cache.get("date", "") != Dates.today_utc()
+		forest.OutingScene.new(self).show_daily(wait)
+		if wait:  # 關卡還在背景產生：先掛著「準備中」，好了自動換成正式畫面
+			_on_daily_page = true
+			await _await_daily()
+			if _on_daily_page and is_inside_tree():
+				show_daily()
+		return
 	_clear()
 	(func(): Ui.wrap_long(_content, 560)).call_deferred()  # 外文長句換行，不撐寬整頁（2026-11-26）
 	_content.add_theme_constant_override("separation", 18)
@@ -2261,6 +2270,8 @@ func show_help() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if PixelUi.has_icon(String(spec[0])):
 			b.icon = PixelUi.icon_scaled(String(spec[0]), 40)
+		b.add_theme_font_size_override("font_size", 30)  # 要先指定，不然會拿預設的小字當基準
+		Ui.fit_button(b, 18, true)  # 外文主題名較長，不縮會把整頁連標題列一起撐寬
 		b.pressed.connect(_show_help_card.bind(String(key), _close_dialog, true))
 		grid.add_child(b)
 
@@ -2595,6 +2606,18 @@ func show_map(mode: String = "") -> void:
 	if not SaveData.mode_unlocked(_map_mode, total) or LevelLib.count(_map_mode) == 0:
 		_map_mode = "a"
 	var mm := _map_mode
+	if PixelUi.on():
+		var ms: RefCounted = load("res://scripts/ui/map_scene.gd").new(self)
+		if _map_region >= 0 and Themes.first_level(_map_region) <= LevelLib.count(mm):
+			ms.show_region(_map_region, mm, total)
+			return
+		_map_region = -1
+		ms.show_map(mm, total)
+		if mm == "a":
+			await get_tree().process_frame
+			if is_instance_valid(ms.rule) and ms.rule.is_inside_tree() and not ms.rule.is_queued_for_deletion():
+				_region_reward_popup(ms.rule)
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 12)
 	if _map_region >= 0:
@@ -2610,8 +2633,6 @@ func show_map(mode: String = "") -> void:
 		var open: bool = SaveData.mode_unlocked(spec[0], total) and LevelLib.count(spec[0]) > 0
 		var label: String = tr(spec[1])
 		var col := Ui.ACCENT if spec[0] == mm else (Ui.PANEL if open else Ui.BG2)
-		if spec[0] == mm and spec[0] != "a":
-			col = Color("#8e3a2a") if spec[0] == "x" else Color("#c0563f")
 		var tb := Ui.button(label, Vector2(0, 60), col)
 		if not open:
 			tb.icon = PixelUi.icon_scaled("lock", 24)  # 鎖頭圖示（原本的鎖頭表情符號在網頁版顯示不出來）
@@ -2665,19 +2686,13 @@ func show_map(mode: String = "") -> void:
 	for ch in range(_map_region * 2, mini(chapters, _map_region * 2 + 2)):  # 這一區的兩段（各 10 關）
 		# 章節橫幅
 		var info: Dictionary = {"name": Themes.half_name(ch * 10 + 1), "color": Themes.info(ch / 2)["color"]}
-		var banner := PanelContainer.new()
-		var sb := Ui.card_style(Color(String(info["color"])), 26)
-		sb.border_color = Color(String(info["color"])).darkened(0.25)
-		sb.border_width_bottom = 8
-		banner.add_theme_stylebox_override("panel", sb)
-		banner.position = Vector2(20, y)
-		banner.size = Vector2(width - 40, BANNER_H - 30)
 		var got := 0
 		for i in range(ch * 10 + 1, mini(n, ch * 10 + 10) + 1):
 			if SaveData.is_cleared(mm, i):
 				got += 1
-		var bl := Ui.label("%s　%d / %d" % [tr(String(info["name"])), got, mini(n, ch * 10 + 10) - ch * 10], 30, Ui.ink_for(Color(String(info["color"]))))
-		banner.add_child(bl)
+		var banner: Control = load("res://scripts/ui/page_deco.gd").region_flag("%s　%d / %d" % [tr(String(info["name"])), got, mini(n, ch * 10 + 10) - ch * 10],
+			Color(String(info["color"])), Vector2(width - 40, BANNER_H - 16))
+		banner.position = Vector2(20, y)
 		map.add_child(banner)
 		y += BANNER_H
 		# 這一章的 10 個關卡節點，沿蜿蜒小路左右擺動
@@ -2822,7 +2837,7 @@ func _draw_road(row: Control, k: int) -> void:
 
 
 ## 地圖上的關卡節點：圓形木牌＋圖的縮圖（沒過是剪影）＋星數；新元素第一次出現的關卡標「新！」
-func _map_node(lv: int) -> Control:
+func _map_node(lv: int, here := false) -> Control:
 	var done := SaveData.is_cleared(_map_mode, lv)
 	var d := LevelLib.load_level(_map_mode, lv)
 	var b := Button.new()
@@ -2833,6 +2848,8 @@ func _map_node(lv: int) -> Control:
 	var perfect := done and SaveData.store.is_perfect(_map_mode, lv)
 	if perfect:
 		face = Color("#fff0b8")
+	if here:  # 正在打的那一關：橘色
+		face = Color("#ffbe73")
 	var pxu := PixelUi.on()
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		if pxu:

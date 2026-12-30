@@ -91,22 +91,53 @@ const { K, Y, R, L, svg, page, bricks, coin, burst, speed, floor, you, back, pap
 // 要緊的東西放在下面：一列格 250、半格 220、大格 320（都從底邊算起）；每頁最下面 60 是按鈕的位置，只放地板或桌子
 const prologue = [
   { full: 1, grid: 'g3', panels: [
-    { bg: 'red', cap: '勇者每天來城外的地城練功。', art: at => svg(430, 320,
+    { bg: 'red', cap: '勇者每天來打魔物。', art: at => svg(430, 320,
       `<path d="M-10 -10 H440 V96 L418 58 L400 128 L376 48 L352 84 L330 34 L300 62 L276 22 L236 46 L200 16 L168 50 L140 26 L112 70 L88 40 L62 116 L38 54 L14 98 L-10 60 Z" fill="${K}"/><path d="M-10 272 L30 262 L70 274 L130 264 L200 276 L270 262 L330 274 L390 264 L440 272 V330 H-10 Z" fill="${K}"/>${speed(168, 262, [150, 176, 236, 258])}${at('hero', 'happy', -22, 84, 236)}${burst(250, 206, 1.75)}${at('slime', 'shock', 276, 76, 116)}${at('mimic', 'sad', 304, 178, 132)}<path d="M196 300 l16 -16 l18 14 Z M268 304 l10 -12 l14 12 Z" fill="#fff" ${L}/>`) },
-    { bg: 'sun', say: [{ t: '我家又被拆了！', at: 'tl' }, { t: '好好好，我來想辦法。', at: 'br' }], art: at => svg(430, 320,
+    { bg: 'sun', cap: '魔物的家被打壞了。', say: [{ t: '好好好，我來賠。', at: 'br' }], art: at => svg(430, 320,
       `<path d="M8 330 V176 L36 146 L52 164 L70 120 L104 92 L122 118 L142 104 L160 142 L178 132 L214 172 V330 Z" fill="#fff" ${L}/><path d="M-8 182 L36 140 L30 126 L104 66 L116 88" fill="none" stroke="${R}" stroke-width="14" stroke-linejoin="round"/><path d="M58 330 V214 H102 V330 Z" fill="${K}"/><path d="M150 182 h34 v32 h-34 Z M167 182 v32 M150 198 h34" fill="${Y}" ${L}/>${smoke(168, 104, .8)}<rect x="-10" y="298" width="450" height="40" fill="${K}"/>${at('skeleton', 'angry', 70, 158, 104)}${at('mimic', 'angry', -10, 192, 124)}${at('slime', 'sad', 126, 210, 104)}${at('king', 'nervous', 208, 66, 236)}`) },
-    { cap: '魔王開了保險公司，讓魔物顧窗口。', say: [{ t: '都是鄰居，賠吧！', at: 'tr' }], art: at => svg(430, 320,
+    { cap: '魔王開了保險公司，每一件都賠。', say: [{ t: '又賠了！謝謝！', at: 'tr' }], art: at => svg(430, 320,
       `<rect x="-10" y="-10" width="450" height="340" fill="${Y}"/>${bricks(430, -4, 190, '#fff', '#c9c9c9')}<rect x="14" y="92" width="196" height="150" fill="${K}"/>${at('skeleton', 'happy', 36, 88, 156)}<path d="M14 92 H210 V242 H14 Z" fill="none" stroke="${R}" stroke-width="12"/>${at('slime', 'happy', 226, 134, 122)}${at('goblin', 'happy', 322, 126, 124)}<rect x="-10" y="238" width="450" height="100" fill="${R}" ${L}/><path d="M-10 252 H440" stroke="#fff" stroke-width="5"/>${paper(64, 246, .5, 82)}${coin(196, 158, -20)}${coin(222, 122, 24)}${coin(236, 176, 8)}${coin(206, 206, -8)}${coin(262, 244, 14)}${coin(150, 246, -12)}`) }
   ] },
   { full: 1, grid: 'g13', panels: [
-    { bg: 'red', cap: '三個月後。', say: [{ t: '金庫怎麼空了？！', at: 'tr' }], art: at => svg(430, 280,
+    { bg: 'red', cap: '三個月後，錢賠光了。', say: [{ t: '金庫怎麼空了？！', at: 'tr' }], art: at => svg(430, 280,
       `<rect x="-10" y="236" width="450" height="60" fill="${K}"/><circle cx="228" cy="174" r="80" fill="${K}" ${L}/><circle cx="228" cy="174" r="64" fill="#333" stroke="#fff" stroke-width="4"/><path d="M183 129 L228 174 M228 110 V174 M273 129 L228 174 M196 142 Q228 158 260 142 M206 152 Q228 162 250 152" fill="none" stroke="#aaa" stroke-width="2.5"/>${coin(228, 222, 10)}${at('king', 'shock', -2, 84, 190)}${at('accountant', 'nervous', 288, 134, 136)}`) },
-    { say: [{ t: '您好，我是賣保險的。', at: 'tc' }], art: () => svg(215, 285,
+    { bg: 'sun', say: [{ t: '都是鄰居，我不敢說「不賠」。', at: 'tc', wb: '我不敢' }], art: at => svg(215, 285, `<path d="M14 290 V110 H201 V290 Z" fill="#ffc400" ${L}/>${at('skeleton', 'nervous', 36, 100, 144)}<rect x="-10" y="240" width="240" height="60" fill="${R}" ${L}/>${paper(60, 246, .7, -10)}${paper(150, 250, .7, 8)}`) },
+    { cap: '這時候，你來了。', say: [{ t: '您好，我是賣保險的。', at: 'br' }], art: () => svg(215, 285,
       `<rect width="215" height="285" fill="${K}"/><path d="M28 285 V120 Q108 20 188 120 V285 Z" fill="${Y}"/><path d="M28 285 V120 Q108 20 188 120 V285" fill="none" stroke="#fff" stroke-width="5"/>${you(108, 134, 1.05)}<path d="M154 236 V228 Q154 220 162 220 H178 Q186 220 186 228 V236" fill="none" stroke="#fff" stroke-width="5"/><rect x="138" y="236" width="64" height="44" fill="${R}" stroke="#fff" stroke-width="4"/>`) },
-    { bg: 'sun', say: [{ t: '你在城裡有熟人嗎？', at: 'tc', wb: '有熟人' }], art: at => svg(215, 285, `<path d="M20 290 V96 L46 60 L74 96 L108 44 L142 96 L170 60 L196 96 V290 Z" fill="${R}" ${L}/>${at('king', 'stern', 2, 98, 210)}`) },
-    { bg: 'ray', say: [{ t: '都不認識？太好了。', at: 'tl w' }, { t: '窗口給你顧，該拒絕就拒絕。', at: 'br big' }], art: at => svg(430, 420, `${at('king', 'happy', 150, 88, 236)}<rect x="-10" y="336" width="450" height="100" fill="${R}" ${L}/><path d="M-10 350 H440" stroke="#fff" stroke-width="5"/>${back(60, 226, 1.35)}`) }
-  ] }
+    { bg: 'ray', say: [{ t: '你在這裡沒有熟人？太好了！', at: 'tl w', wb: '太好了' }, { t: '你來當理賠員！', at: 'br big' }], art: at => svg(430, 420, `${at('king', 'happy', 150, 88, 236)}<rect x="-10" y="336" width="450" height="100" fill="${R}" ${L}/><path d="M-10 350 H440" stroke="#fff" stroke-width="5"/>${back(60, 226, 1.35)}`) }
+  ] },
+  // 第三頁（2026-12-29）：你要做什麼、什麼時候結束、撐過去有什麼
+  page({ grid: 'g3', panels: [
+    { set: 'counter', bg: 'sun', cap: '你的工作：該賠的賠，不該賠的拒絕。', art: at => `<g transform="translate(172 118)"><rect x="-42" y="-54" width="84" height="108" fill="#fff" ${L}/><circle r="27" fill="none" stroke="${R}" stroke-width="10"/></g><g transform="translate(268 118)"><rect x="-42" y="-54" width="84" height="108" fill="#fff" ${L}/><path d="M-24 -24 L24 24 M24 -24 L-24 24" stroke="${K}" stroke-width="12" stroke-linecap="round"/></g>${at('slime', 'happy', 4, 72, 122)}${at('goblin', 'angry', 306, 72, 122)}${floor(430, 184, R)}` },
+    { set: 'wall', bg: 'red', cap: '兩週後，勇者會來總攻擊。', say: [{ t: '要存錢修城牆！', at: 'tr' }], art: at => `${at('hero', 'happy', 14, 30, 180)}${at('king', 'nervous', 224, 30, 180)}` },
+    { set: 'hall', bg: 'sun', say: [{ t: '撐過這兩週，就正式錄用你。', at: 'br' }], art: at => `${at('king', 'happy', 210, -14, 196)}${back(66, 62, 1.15)}${`<g transform="translate(-18 -64) rotate(-12 196 120)"><path d="M178 150 V122 Q168 112 168 98 Q168 78 192 78 Q216 78 216 98 Q216 112 206 122 V150 Z" fill="#b5793f" ${L}/><rect x="158" y="148" width="68" height="22" fill="${K}" ${L}/><path d="M164 174 H220" stroke="${R}" stroke-width="8" stroke-linecap="round"/></g>`}` }
+  ] })
 ];
+
+// 開場一格一頁（2026-12-29 開發者選定，比較頁 design/opening-comic.html）：文字和順序讀上面的 prologue，只換成直式滿版大圖
+// 畫布 430×930 貼齊底邊，矮手機裁掉上面；y 850 以下留給按鈕。有旁白的格子，對話框自動排在旁白下面；沒旁白的用 say 寫位置
+const prologueSolo = (() => {
+const H = 930, tall = b => svg(430, H, b);
+const desk=(y,f=R)=>`<rect x="-10" y="${y}" width="450" height="${H-y+20}" fill="${f}" ${L}/><path d="M-10 ${y+15} H440" stroke="#fff" stroke-width="5"/>`;
+const cave=`<path d="M-10 -10 H440 V150 L416 96 L394 214 L366 84 L340 146 L314 60 L280 108 L250 44 L204 88 L164 36 L128 124 L98 70 L64 206 L36 98 L12 176 L-10 110 Z" fill="${K}"/>`;
+const cloud=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-50 14 Q-62 -8 -38 -12 Q-30 -36 -4 -28 Q18 -44 32 -18 Q58 -18 50 14 Z" fill="#ffc400" stroke="#d99a00" stroke-width="3"/>`;
+const stamp=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 -20 V-48 Q-24 -58 -24 -72 Q-24 -92 0 -92 Q24 -92 24 -72 Q24 -58 14 -48 V-20 Z" fill="#b5793f" ${L}/><rect x="-34" y="-22" width="68" height="22" fill="${K}" ${L}/><path d="M-28 6 H28" stroke="${R}" stroke-width="8" stroke-linecap="round"/></g>`;
+const form=(x,y,s,ok)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-42" y="-54" width="84" height="108" fill="#fff" ${L}/>${ok?`<circle r="27" fill="none" stroke="${R}" stroke-width="10"/>`:`<path d="M-24 -24 L24 24 M24 -24 L-24 24" stroke="${K}" stroke-width="12" stroke-linecap="round"/>`}</g>`;
+const banner=x=>`<path d="M${x} -10 V330 l38 34 l38 -34 V-10 Z" fill="#ffc400" stroke="#d99a00" stroke-width="4"/>`;
+const ART = [
+ { say: [], art: at => tall(`${cave}<path d="M-10 838 L60 822 L140 842 L230 824 L330 844 L440 826 V940 H-10 Z" fill="${K}"/>${burst(330,452,2.3)}${at('hero','happy',-92,330,450)}${at('slime','shock',250,196,176)}${at('mimic','sad',266,694,164)}`)},
+ { say: [], art: at => tall(`${cloud(90,190,1.5)}${cloud(330,120,1.2)}<g transform="translate(-6 330) scale(1.72)"><path d="M8 330 V176 L36 146 L52 164 L70 120 L104 92 L122 118 L142 104 L160 142 L178 132 L214 172 V330 Z" fill="#fff" ${L}/><path d="M-8 182 L36 140 L30 126 L104 66 L116 88" fill="none" stroke="${R}" stroke-width="14" stroke-linejoin="round"/><path d="M150 182 h34 v32 h-34 Z M167 182 v32 M150 198 h34" fill="${Y}" ${L}/></g>${smoke(300,470,1.3)}<rect x="-10" y="846" width="450" height="100" fill="${K}"/>${at('king','nervous',150,520,336)}${at('skeleton','angry',28,560,150)}${at('mimic','angry',-24,700,166)}${at('slime','sad',116,722,142)}`)},
+ { say: [], art: at => tall(`<rect x="-10" y="-10" width="450" height="950" fill="${Y}"/>${bricks(430,-10,760,'#fff','#c9c9c9')}<rect x="26" y="400" width="378" height="380" fill="${K}"/>${at('skeleton','happy',58,440,316)}<rect x="26" y="400" width="378" height="380" fill="none" stroke="${R}" stroke-width="16"/>${desk(752)}${at('slime','happy',-26,640,190)}${at('goblin','happy',252,634,200)}${paper(200,770,1,82)}${[[66,470,-20],[120,430,24],[360,500,8],[330,440,-8],[210,420,14],[196,690,-12],[240,720,20]].map(c=>coin(c[0],c[1],c[2],1.4)).join('')}`)},
+ { say: [], art: at => tall(`<rect x="-10" y="800" width="450" height="140" fill="${K}"/><circle cx="215" cy="430" r="196" fill="${K}" ${L}/><circle cx="215" cy="430" r="166" fill="#333" stroke="#fff" stroke-width="6"/><path d="M98 312 L215 430 M215 264 V430 M332 312 L215 430 M130 350 Q215 392 300 350 M158 380 Q215 404 272 380" fill="none" stroke="#aaa" stroke-width="4"/>${at('king','shock',-34,470,360)}${at('accountant','nervous',246,620,206)}${coin(216,846,10,1.5)}`)},
+ { say:['left:0;right:0;margin:0 auto;width:fit-content;top:16px'], art: at => tall(`<path d="M34 940 V330 H396 V940 Z" fill="#ffc400" ${L}/>${at('skeleton','nervous',28,430,374)}${desk(782)}${paper(80,800,1.25,-10)}${paper(196,812,1.25,6)}${paper(330,802,1.25,-5)}`)},
+ { say: [], art: at => tall(`<rect x="-10" y="-10" width="450" height="950" fill="${K}"/><path d="M50 940 V640 Q215 420 380 640 V940 Z" fill="${Y}" stroke="#fff" stroke-width="7"/>${you(215,640,1.75)}<path d="M292 800 V790 Q292 780 302 780 H324 Q334 780 334 790 V800" fill="none" stroke="#fff" stroke-width="6"/><rect x="266" y="800" width="94" height="62" fill="${R}" stroke="#fff" stroke-width="5"/>`)},
+ { say:['left:12px;top:22px','right:12px;top:128px'], art: at => tall(`${at('king','happy',66,330,400)}${desk(760)}${back(86,560,2)}`)},
+ { say: [], art: at => tall(`${bricks(430,-10,800,'#ffe100','#ffc400')}<rect x="30" y="270" width="370" height="540" fill="#ffc400" stroke="${K}" stroke-width="10"/>${form(130,410,1.6,1)}${form(300,410,1.6,0)}${at('slime','happy',14,560,214)}${at('goblin','angry',204,556,224)}${desk(764)}`)},
+ { say: [], art: at => tall(`<g opacity=".55">${castle(215,640,2.1,false,'#f7a3ae')}</g><path d="M-10 940 V650 H20 v-40 h52 v40 h50 v-40 h52 v40 h50 v-40 h52 v40 h50 v-40 h52 v40 h50 v-40 h72 V940 Z" fill="#fff" ${L}/><path d="M-10 712 H440 M-10 772 H440 M60 650 v62 M180 650 v62 M300 650 v62 M120 712 v60 M240 712 v60 M360 712 v60" stroke="${K}" stroke-width="3"/>${at('hero','happy',-40,540,286)}${at('king','nervous',196,560,266)}<rect x="-10" y="820" width="450" height="120" fill="${K}"/>`)},
+ { say:['right:12px;top:22px'], art: at => tall(`${banner(30)}${banner(177)}${banner(324)}${at('king','happy',84,320,410)}${stamp(120,690,1.5)}${desk(770)}${back(360,700,1.6)}`)}
+];
+return [{ full: 1, grid: 'solo', panels: prologue.flatMap(p => p.panels).map((p, i) => ({ ...p, art: ART[i].art, say: (p.say || []).map((s, j) => ({ ...s, at: /big/.test(s.at) ? 'big' : '', pos: ART[i].say[j] })) })) }];
+})();
 
 // ---------- 決戰過場：先演你下的決定，再演發生什麼事 ----------
 const order = {
@@ -181,5 +212,5 @@ const opening = {
 };
 // 過場一頁：你的決定＋那個結局的兩格
 const battlePage = (side, kind) => battle[kind] ? [page({ grid: 'g3b', panels: [(opening[kind] && opening[kind][side]) || order[side], ...battle[kind]] })] : [];
-return { prologue, order, opening, battle, battlePage };
+return { prologue, prologueSolo, order, opening, battle, battlePage };
 })();

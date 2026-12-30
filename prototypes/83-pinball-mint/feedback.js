@@ -1,4 +1,4 @@
-/** 昭和遊技場的回饋單：櫃檯的木頭意見箱。答案是紙札，填好投進箱子。核心在 feedback-core.js。 */
+/** 昭和遊技場的回饋單：櫃檯的意見箱。答案是紙札，填好投進箱子。核心在 feedback-core.js。 */
 (function () {
   'use strict';
   const LANG = { 'zh-Hant': 'zh', 'zh-Hans': 'cn', ja: 'ja', en: 'en' };
@@ -6,7 +6,7 @@
 
   const text = {
     zh: {
-      entry: '意見箱', go: '寫一張', title: '意見箱',
+      entry: '寫意見', go: '給店長', title: '意見箱',
       q: [
         { key: '過癮嗎', ask: '今天打得過癮嗎？', opts: ['沒感覺', '還可以', '很過癮'] },
         { key: '帳單', ask: '帳單繳得出來嗎？', opts: ['太好繳', '剛剛好', '繳不出來'] },
@@ -19,7 +19,7 @@
       got: '店長回你了。', you: '你寫的：', take: '收下', again: '看回信'
     },
     cn: {
-      entry: '意见箱', go: '写一张', title: '意见箱',
+      entry: '写意见', go: '给店长', title: '意见箱',
       q: [
         { ask: '今天打得过瘾吗？', opts: ['没感觉', '还可以', '很过瘾'] },
         { ask: '账单付得出来吗？', opts: ['太好付', '刚刚好', '付不出来'] },
@@ -32,7 +32,7 @@
       got: '店长回你了。', you: '你写的：', take: '收下', again: '看回信'
     },
     ja: {
-      entry: 'ご意見箱', go: '書く', title: 'ご意見箱',
+      entry: '意見を書く', go: '店長へ', title: 'ご意見箱',
       q: [
         { ask: '今日は楽しく打てた？', opts: ['いまいち', 'まあまあ', '最高'] },
         { ask: '請求書は払える？', opts: ['楽勝', 'ぎりぎり', '払えない'] },
@@ -45,7 +45,7 @@
       got: '店長から返事です。', you: 'あなたの声：', take: '受け取る', again: '返事を見る'
     },
     en: {
-      entry: 'Feedback', go: 'Write', title: 'SUGGESTION BOX',
+      entry: 'Feedback', go: 'To the shop', title: 'SUGGESTION BOX',
       q: [
         { ask: 'Good session today?', opts: ['Meh', 'Not bad', 'Loved it'] },
         { ask: 'Can you pay the bills?', opts: ['Too easy', 'Just right', 'No way'] },
@@ -59,33 +59,68 @@
     }
   };
 
-  // 一盤鋼珠：越過癮珠子越多
-  const tray = n => {
-    const at = [[50, 33], [32, 33], [68, 33], [41, 18], [59, 18], [14, 33], [86, 33]].slice(0, n);
-    return `<svg class="fb-art" viewBox="0 0 100 54" aria-hidden="true">${at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.6" fill="#b9bec4" stroke="#241912" stroke-width="2.4"/><path d="M${x - 4.6} ${y - 1}a5 5 0 0 1 3.6-3.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`).join('')}<path d="M2 36h96l-7 15H9z" fill="#a5332a" stroke="#241912" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-  };
-  // 一疊帳單：越繳不出來越厚
-  const bills = n => `<svg class="fb-art" viewBox="0 0 100 54" aria-hidden="true">${Array.from({ length: n }, (_, i) => {
-    const k = n - 1 - i;
-    return `<g transform="translate(${50 + (k % 2 ? 5 : -2) * (n > 1 ? 1 : 0)} ${30 - (n - 1) * 2.5 + k * 5}) rotate(${n > 1 ? (k % 2 ? 7 : -5) : 0})"><path d="M-21-14h42v24h-42z" fill="#fff8e6" stroke="#241912" stroke-width="2.4" stroke-linejoin="round"/><path d="M-21-14h42v6h-42z" fill="#a5332a" stroke="#241912" stroke-width="2.4" stroke-linejoin="round"/><path d="M-14-1h18M-14 4h11" stroke="#241912" stroke-width="2"/></g>`;
-  }).reverse().join('')}</svg>`;
+  // 珠盤（越過癮珠子越多）、帳單（越繳不出來越厚）、框、箱子都用 title.js 的筆刷畫，線條才跟背景同一套
+  const desk = window.SHOWA_TITLE && window.SHOWA_TITLE.desk, inked = {};
+  const inkOf = (kind, ...a) => { const k = kind + a; return inked[k] || (inked[k] = desk ? desk[kind](...a) : ''); };
+  const pic = (kind, n) => `<img class="fb-art" src="${inkOf(kind, n)}" alt="" aria-hidden="true">`;
+  function inkFrames(card) {
+    if (!desk) return;
+    const night = document.documentElement.dataset.skin === 'night';
+    card.querySelectorAll('.draft-sign, .fb-x, .fb-main, .fb-opt, .fb-btn, .fb-reply').forEach(e => {
+      const w = e.offsetWidth, h = e.offsetHeight; if (!w || !h) return;
+      e.style.setProperty('--ink', `url(${inkOf('frame', w, h, e.matches('.fb-x') && !night ? '#eae3d0' : '#29211f')})`);
+      e.classList.add('inked');
+    });
+    card.querySelectorAll('.fb-line input').forEach(e => { e.style.setProperty('--ink', `url(${inkOf('rule', e.offsetWidth)})`); e.classList.add('ruled'); });
+    const bx = card.querySelector('.fb-box');
+    if (bx) { bx.style.setProperty('--ink', `url(${inkOf('chest', bx.offsetWidth, bx.offsetHeight, '#29211f')})`); bx.classList.add('inked'); }
+  }
+
+  // 滿版背景：店裡的櫃檯（title.js 畫），箱子放在檯面上。大小、日夜沒變就沿用上一張
+  let scene = null, drawn = '', tick = null, raf = 0, last = 0, born = 0, sentAt = 0;
+  const lessMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // 珠子落、貓搖尾巴：一秒三十格；意見箱關掉就停
+  function step(now) {
+    raf = 0;
+    if (!tick || !scene.isConnected || lessMotion()) return;
+    // now 是這一格開始的時間，可能比 born 早一點點，不能算出負數
+    if (now - last >= 30) { last = now; tick(Math.max(0, now - born) / 1000, sentAt ? (now - sentAt) / 1000 : 0); }
+    raf = requestAnimationFrame(step);
+  }
+  function paint() {
+    const m = document.getElementById('feedbackModal'), card = m && m.querySelector('.fb-showa'), draw = window.SHOWA_TITLE && window.SHOWA_TITLE.counter;
+    if (!card || !draw || !card.offsetHeight) return; // 關著時轉螢幕，大小是 0，畫了會報錯
+    inkFrames(card);
+    const a = card.getBoundingClientRect(), b = card.querySelector('.fb-box').getBoundingClientRect(), p = card.querySelector('.fb-main'), w = m.clientWidth, h = card.offsetHeight;
+    const left = a.left - m.getBoundingClientRect().left, base = Math.round(b.bottom - a.top), catX = Math.round(left + b.left - a.left - 48);
+    const key = [w, h, base, catX, document.documentElement.dataset.skin].join();
+    if (!scene) { scene = document.createElement('canvas'); scene.className = 'fb-scene'; scene.setAttribute('aria-hidden', 'true'); }
+    if (key !== drawn) { drawn = key; tick = draw(scene, w, h, base, catX); }
+    scene.style.cssText = `left:${-left}px;width:${w}px;height:${h}px`;
+    card.prepend(scene);
+    if (!born) born = performance.now();
+    if (!raf && !lessMotion()) raf = requestAnimationFrame(step);
+    card.style.setProperty('--drop', `${Math.round(b.top - a.top - p.offsetTop - p.offsetHeight / 2)}px`); // 紙要掉多遠才進投入口
+    card.style.setProperty('--slide', `${Math.round(b.left + b.width / 2 - a.left - a.width / 2)}px`);
+  }
 
   const fb = window.FeedbackCore.create({
     game: 'showa', version: (document.querySelector('script[src*="/game.js"]') || { src: '' }).src.split('v=')[1], text,
     lang: () => LANG[document.documentElement.dataset.lang] || 'zh',
     progress: H.progress,
     cls: { root: 'modal show-modal', card: 'fb-showa', title: 'draft-sign', main: 'show-paper', btn: 'show-btn', ghost: 'show-btn ghost', foot: 'show-actions' },
-    art: (step, i) => step === 0 ? tray([1, 3, 7][i]) : step === 1 ? bills([1, 2, 4][i]) : '',
-    bottom: () => '<div class="fb-box" aria-hidden="true"><i></i></div>',
-    sfx: k => { const f = H.sfx && H.sfx[k]; if (f) f(); }
+    art: (step, i) => step === 0 ? pic('tray', [1, 3, 7][i]) : step === 1 ? pic('bills', [1, 2, 4][i]) : '',
+    bottom: () => { Promise.resolve().then(paint); return '<div class="fb-box" aria-hidden="true"><i></i></div>'; }, // 核心把畫面排好後才量得到位置
+    sfx: k => { if (k === 'send') sentAt = performance.now(); const f = H.sfx && H.sfx[k]; if (f) f(); }
   });
   window.GameFeedback = fb;
 
   const slips = document.querySelector('.radio-slips');
   if (!slips) return;
+  window.addEventListener('resize', paint);
   const b = document.createElement('button');
   b.id = 'feedbackBtn'; b.type = 'button'; b.className = 'radio-slip';
-  const label = () => { const t = fb.text(); b.innerHTML = `${H.icon ? H.icon('shout') : ''}<b>${t.entry}</b><em>${t.go}</em>`; };
+  const label = () => { const t = fb.text(); b.innerHTML = `<i class="slip-ico post"></i><b>${t.entry}</b><em>${t.go}</em>`; };
   label();
   new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
   b.addEventListener('click', () => { fb.open(); if (H.wood) H.wood(document.getElementById('feedbackModal')); });

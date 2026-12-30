@@ -20,6 +20,7 @@ const tester = (x, n) => {
 let rs = 1; // 亂數固定：同一份程式每次結果都一樣，不會時過時不過
 const seedRandom = v => { rs = v; Math.random = () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 seedRandom(20261226);
+Date.now = () => 1798300800000; // 對戰種子（vsNewSeed）混了現在時間，時鐘也要固定，不然亂數固定了還是會飄
 const IDS = ['noodle', 'kid', 'rival', 'guard', 'nail', 'broker'];
 const fight = (n, id, seed, stage = 7, x = load(n, gear(n).save)) => {
   tester(x, n);
@@ -60,7 +61,7 @@ if (!process.env.RATE) {
   ok(w && l, `一回合打完、贏才發一次賞金（贏 ${w}、輸 ${l}）`);
   { const { x } = fight(12, 'nail', 'after'); x.startVersus(7, 'z', 'skilled'); ok(!x.run.vs.guest && x.run.vs.rounds === 3 && x.run.vs.inv[1].gold === 1, '之後的一般對戰還是三回合、開局零件沒變'); }
 }
-const N = +(process.env.N || 24);
+const N = +(process.env.N || 48);
 for (const n of (process.env.AT || '6,16,30').split(',').map(Number)) {
   const x = load(n, gear(n).save); // 同一份載入連打，快很多
   let w = 0; for (let i = 0; i < N; i++) { seedRandom(7000 + i * 31); w += fight(n, IDS[i % 6], `w${i}`, [4, 7, 10, 13][(i / 6 | 0) % 4], x).vs.modal.win === 0 ? 1 : 0; }

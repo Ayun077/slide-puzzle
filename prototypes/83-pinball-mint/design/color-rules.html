@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>昭和遊技場 配色五項</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: #29211f; color: #eae3d0; font-family: "Noto Serif TC", "Songti TC", serif; }
+  .bar { flex: none; display: flex; max-width: 1240px; width: 100%; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
+  .bar button { flex: 1 0 auto; min-width: 52px; min-height: 44px; padding: 0 8px; border: 0; background: #29211f; color: #eae3d0; font: 900 16px "Noto Serif TC", serif; cursor: pointer; }
+  .bar.s button { background: #3d2f2a; }
+  .bar button[aria-pressed="true"] { background: #eae3d0; color: #29211f; }
+  .bar.c button { color: #a89f8e; } .bar.c button[aria-pressed="true"] { background: #ff7d6a; color: #29211f; }
+  .bar button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .show { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 12px; padding: 8px; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  figure[hidden] { display: none; }
+  figcaption { flex: none; height: 26px; font-weight: 900; font-size: 16px; }
+  .ph { position: relative; overflow: hidden; border-radius: 10px; }
+  iframe { width: 390px; height: 800px; border: 0; transform-origin: 0 0; display: block; }
+</style>
+</head>
+<body>
+<script>
+{
+  // 每一格都是真的遊戲（全滿測試存檔，不碰玩家進度、不連伺服器），只換顏色
+  const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 50)); return s.replace(a, () => b); };
+  const js = t => {
+    let s = swap(t.replace(/\r\n/g, '\n'), '  function getStageBackboardCanvas(stage, th) {', '  window.__g = { ev: s => eval(s) };\n  function getStageBackboardCanvas(stage, th) {');
+    s = swap(s, "const FULL_TEST = /[?&]full=1(&|$)/.test(location.search || '');", 'const FULL_TEST = true;');
+    return swap(s, '(!FULL_TEST && window.SHOWA_NET) || {}', "{ supabaseUrl: 'http://127.0.0.1:9', anonKey: 'x' }"); // 連不到的假位址，兌換所才會照正式版排
+  };
+  // 第 5 項：相近的舊色收成一個。要買的名札、落款、頭銜、位階牌是商品，不換
+  const OLD = { '#f7ebd2': '#eae3d0', '#241912': '#29211f', '#160e0a': '#29211f', '#a82b24': '#a5332a', '#b8322a': '#a5332a', '#c8342b': '#a5332a' };
+  const GOODS = /--nt-|--rk-|\.nt-|\.rk-|vs-seal|seal-|vs-title|name-title|title-tag|name-plate|name-cloth/;
+  const merge = t => t.split('\n').map(l => GOODS.test(l) ? l : l.replace(/#[0-9a-f]{6}\b/gi, c => OLD[c.toLowerCase()] || c)).join('\n');
+
+  const boot = async () => {
+    const get = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
+    const [html, game, css, rules] = await Promise.all(['../index.html', '../game.js', '../style.css', './color-rules.css'].map(get));
+    const src = URL.createObjectURL(new Blob([js(game)], { type: 'text/javascript' }));
+    const out = html.replace('id="titleScreen"', 'id="noTitle"') // 不用先開燈
+      .replace(/<script src="\.\/(net-config|report|save-guard|feedback[\w-]*)\.js[^>]*><\/script>/g, '')
+      .replace(/<link[^>]*href="\.\/style\.css[^>]*>/, () => `<style id="cOld">${css}</style><style id="cNew" media="not all">${merge(css)}</style><style>${rules}</style>`)
+      .replace(/<script[^>]*src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${src}"><\/script>`)
+      .replace('<head>', `<head><base href="${new URL('../', location.href)}">`);
+    document.open(); document.write(out); document.close();
+  };
+
+  const page = () => {
+    const hub = (tab, view) => `activeTab = '${tab}'; ${view || ''} goHub(); renderHub();`;
+    const SCREENS = {
+      home: ['主頁', hub('stages', "hubStageView = 'parlor';")], region: ['選關', hub('stages', "hubStageView = 'region'; activeChapter = 0;")],
+      quests: ['懸賞', hub('codex', "codexView = 'quests';")], keep: ['名物', hub('codex', "codexView = 'keepsake';")],
+      gear: ['齒輪', hub('shop', "shopView = 'upgrades';")], marble: ['彈珠', hub('shop', "shopView = 'marbles';")],
+      look: ['外觀', hub('shop', "shopView = 'cosmetics';")], store: ['兌換', hub('shop', "shopView = 'store';")],
+      story: ['劇情', hub('story')], rank: ['排行', hub('rank', "rankView = 'ladder';")],
+      lose: ['結算', "startStage(1, 'campaign'); run.moveLesson = false; run.moveLes = null; closeStory(false); finishRun(false);"]
+    };
+    // 打開一項就跳到最看得出來的那一頁
+    const ITEMS = [['1 分頁', 'marble', 'day'], ['2 夜底', 'home', 'night'], ['3 做完', 'gear', ''], ['4 紅點', 'home', 'night'], ['5 舊色', 'region', 'day']];
+    const on = new Set([1, 2, 3, 4, 5]), cell = {};
+    let sc = 'home', skin = 'night', one = '1';
+    document.body.insertAdjacentHTML('beforeend', '<div class="bar c"></div><div class="bar s"></div><div class="bar v"></div><div class="show"></div>');
+    const [b1, b2, b3] = document.querySelectorAll('.bar'), box = document.querySelector('.show');
+    const dress = id => {
+      const w = cell[id].win; if (!w) return;
+      const use = id === '1' ? [...on] : [], d = w.document;
+      d.documentElement.dataset.c = use.join(' ');
+      d.getElementById('cNew').media = use.includes(5) ? 'all' : 'not all'; d.getElementById('cOld').media = use.includes(5) ? 'not all' : 'all';
+    };
+    const paint = id => {
+      const w = cell[id].win; if (!w) return;
+      w.SHOWA_TITLE.skin = () => w.__skin(skin); w.__skin(skin); dress(id);
+      w.__g.ev(`openGuest = () => {}; document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); save.settings.lang = 'zh-Hant'; localStorage.removeItem(RUN_KEY); const goHub = () => { run = null; gameView.classList.add('hidden'); hubView.classList.remove('hidden'); }; ${SCREENS[sc][1]} 1`);
+    };
+    const all = () => Object.keys(cell).forEach(paint);
+    const ready = (id, name) => {
+      const f = document.createElement('figure'); f.innerHTML = `<figcaption>${name}</figcaption><div class="ph"><iframe title="${name}" src="?frame=1"></iframe></div>`;
+      box.append(f); const fr = f.querySelector('iframe'); cell[id] = { f, fr, win: null };
+      const t = setInterval(() => { const w = fr.contentWindow; if (!w || !w.__g || !w.SHOWA_TITLE || w.document.readyState !== 'complete') return; clearInterval(t); setTimeout(() => { w.__skin = w.SHOWA_TITLE.skin; cell[id].win = w; paint(id); }, 900); }, 200);
+    };
+    const wide = () => innerWidth >= 700;
+    const fit = () => {
+      Object.entries(cell).forEach(([id, c]) => { c.f.hidden = !wide() && id !== one; });
+      const v = Object.values(cell).filter(c => !c.f.hidden), k = Math.min((box.clientHeight - 42) / 800, (box.clientWidth - 16 - 12 * (v.length - 1)) / v.length / 390);
+      v.forEach(c => { c.fr.style.transform = `scale(${k})`; c.fr.parentElement.style.cssText = `width:${390 * k}px;height:${800 * k}px`; });
+    };
+    const button = (bar, name, pressed, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', pressed); b.onclick = fn; bar.append(b); };
+    const show = () => {
+      b1.innerHTML = b2.innerHTML = b3.innerHTML = '';
+      ITEMS.forEach(([n, s, k], i) => button(b1, n, on.has(i + 1), () => {
+        if (on.delete(i + 1)) Object.keys(cell).forEach(dress); else { on.add(i + 1); sc = s; skin = k || skin; all(); }
+        show();
+      }));
+      Object.entries(SCREENS).forEach(([id, [n]]) => button(b2, n, sc === id, () => { sc = id; all(); show(); }));
+      [['day', '白天'], ['night', '晚上']].forEach(([id, n]) => button(b3, n, skin === id, () => { skin = id; all(); show(); }));
+      if (!wide()) [['0', '現在'], ['1', '改後']].forEach(([id, n]) => button(b3, n, one === id, () => { one = id; show(); }));
+      fit();
+    };
+    window.__page = { cell, go: (s, k, items) => { sc = s; skin = k; on.clear(); items.forEach(i => on.add(i)); all(); show(); } };
+    ready('0', '現在'); ready('1', '改後');
+    addEventListener('resize', show); show();
+  };
+  if (new URLSearchParams(location.search).get('frame')) boot(); else page();
+}
+</script>
+</body>
+</html>

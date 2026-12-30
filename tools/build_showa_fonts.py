@@ -2,7 +2,7 @@
 用法：python tools/build_showa_fonts.py <原始字型資料夾>（要 pip install fonttools brotli）
   原始字型：github.com/google/fonts 的 ofl/ 底下（都是 OFL 授權），改名放同一個資料夾：
     shipporiminchob1/ShipporiMinchoB1-Bold.ttf → SMB-700.ttf、ShipporiMinchoB1-ExtraBold.ttf → SMB-800.ttf
-    notoseriftc/NotoSerifTC[wght].ttf → NotoSerifTC.ttf、notosanstc/NotoSansTC[wght].ttf → NotoSansTC.ttf
+    notoseriftc/NotoSerifTC[wght].ttf → NotoSerifTC.ttf
 每種字型分兩包：core 是開場到主頁會用到的字（tools/showa_font_core.txt），rest 是其餘的字，畫面真的用到才下載。
 新增畫面文字後要重跑；漏跑的話 sim/fonts.test.mjs 會列出缺哪些字。
 """
@@ -21,7 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAME = ROOT / "prototypes" / "83-pinball-mint"
 SRC = pathlib.Path(sys.argv[1])
 OUT = GAME / "fonts"
-SOURCES = ("game.js", "title.js", "index.html", "style.css", "portraits.js", "story-art.js", "feedback.js", "feedback-core.js")
+SOURCES = ("game.js", "title.js", "index.html", "style.css", "portraits.js", "story-art.js", "film.js", "feedback.js", "feedback-core.js")
 
 read = lambda name: set((GAME / name).read_text(encoding="utf-8"))
 used = set().union(*(read(n) for n in SOURCES))
@@ -42,8 +42,6 @@ FACES = [
     ("Shippori Mincho B1", 800, "shippori-800", "SMB-800.ttf", core, used),
     ("Noto Serif TC", 700, "serif-700", "NotoSerifTC.ttf", no_shippori, used),
     ("Noto Serif TC", 900, "serif-900", "NotoSerifTC.ttf", core | drawn | no_shippori, used),
-    ("Noto Sans TC", 500, "sans-500", "NotoSansTC.ttf", core, used),
-    ("Noto Sans TC", 700, "sans-700", "NotoSansTC.ttf", core, used),
 ]
 
 

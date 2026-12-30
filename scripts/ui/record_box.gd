@@ -17,6 +17,9 @@ func _init(parent: Control) -> void:
 
 
 func open() -> Control:
+	if load("res://scripts/ui/pixel_ui.gd").on() and _parent.has_method("show_music_wall"):  # 主選單裡：整面唱片牆
+		_parent.show_music_wall()
+		return null
 	var st = SaveData.store
 	if not Records.sync(st).is_empty():  # 森林探險達成條件送的唱片
 		SaveData.save_data()

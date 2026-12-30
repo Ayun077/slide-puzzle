@@ -37,9 +37,25 @@ html[lang="en"] .fb-da .fb-head h2 { font-size: 18px; letter-spacing: 0.02em; }
 .fb-da .fb-line input:focus { border-bottom-color: #a32c1b; }
 .fb-da .fb-note { margin: 12px 20px 0; font-family: var(--sans); font-size: 13px; line-height: 1.5; color: #5a4b36; }
 .fb-da .fb-foot { display: flex; gap: 10px; min-height: 76px; padding: 12px 20px 16px; }
-.fb-da .fb-btn { flex: 1; min-height: 48px; font-family: inherit; font-size: 18px; font-weight: 700; color: #f6ecd4; background: #a32c1b; border: 2px solid #1b140e; cursor: pointer; }
-.fb-da .fb-btn.ghost { flex: 0 1 110px; color: #1b140e; background: none; }
+/* 寄出、收下＝票根，跟遊戲裡的入場券同一張；上一題只有字（不可以有純方框按鈕） */
+.fb-da .fb-btn { position: relative; flex: 1; min-height: 52px; padding: 0 60px 0 8px; font-family: inherit; font-size: 20px; font-weight: 900; letter-spacing: 0.1em; color: #f6ecd4; border: 0; cursor: pointer; background: linear-gradient(90deg, #a32c1b calc(100% - 56px), #1b140e 0); -webkit-mask: radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px) 100% 0 / 51% 100% no-repeat; }
+.fb-da .fb-btn::before { content: ''; position: absolute; inset: 5px 64px 5px 14px; border: solid #f6ecd4; border-width: 2px 0; }
+.fb-da .fb-btn::after { content: '→'; position: absolute; top: 0; right: 0; bottom: 0; width: 56px; display: grid; place-content: center; font-size: 22px; letter-spacing: 0; border-left: 2px dashed #f6ecd4; }
+.fb-da .fb-btn.ghost { flex: 0 0 auto; padding: 0 12px 0 0; font-size: 16px; font-weight: 700; letter-spacing: 0; color: #1b140e; background: none; -webkit-mask: none; mask: none; }
+.fb-da .fb-btn.ghost::before { content: none; }
+.fb-da .fb-btn.ghost::after { content: none; }
+.fb-da .fb-btn[data-fb="back"]::before { content: '← '; position: static; border: 0; }
 .fb-da .fb-btn:disabled { opacity: 0.6; }
+/* 五個選項＝題目頁那種一行一行的字，中間一條線 */
+.fb-da .fb-opts.n5 { gap: 0; }
+.fb-da .n5 .fb-opt { padding: 6px 4px; text-align: left; background: none; border: 0; border-top: 1px solid #1b140e; box-shadow: none; }
+.fb-da .n5 .fb-opt:last-child { border-bottom: 1px solid #1b140e; }
+.fb-da .n5 .fb-opt.on { padding-left: 12px; color: #f6ecd4; background: #a32c1b; }
+.fb-da .n5 .fb-opt.hit { animation: none; }
+/* 三張牌、信紙：有紙的厚度 */
+.fb-da .n3 .fb-opt { box-shadow: inset 0 0 0 3px #f6ecd4, inset 0 0 0 4px #1b140e, 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 4px 4px 0 #6f6248; }
+.fb-da .n3 .fb-opt.on { box-shadow: inset 0 0 0 3px #a32c1b, inset 0 0 0 4px #f6ecd4, 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 4px 4px 0 #6f6248; }
+.fb-da .fb-fill { border: 0; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 4px 4px 0 #6f6248; }
 .fb-da .fb-done { padding-top: 30px; }
 .fb-da .fb-stamp { display: inline-block; padding: 4px 18px; font-size: 32px; font-weight: 700; letter-spacing: 0.1em; color: #a32c1b; border: 4px double currentColor; transform: rotate(-8deg); animation: fbStamp 0.26s cubic-bezier(0.2, 1.3, 0.4, 1); }
 @keyframes fbStamp { from { transform: rotate(-8deg) scale(1.8); opacity: 0; } }
@@ -53,3 +69,4 @@ html[lang="en"] .fb-da .fb-head h2 { font-size: 18px; letter-spacing: 0.02em; }
 .fb-mail .fb-entry { color: #ede1c6; }
 .fb-mail .fb-entry::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; background: #d5402b; transform: rotate(45deg); vertical-align: 1px; }
 .fb-privacy { display: inline-block; padding: 12px 0; font-size: 14px; line-height: 20px; color: #a9a291; }
+@media (max-width: 340px) { .fb-da .n3 .fb-opt { padding-left: 2px; padding-right: 2px; font-size: 16px; } }

@@ -207,10 +207,53 @@ static func _palette_of(d: Dictionary) -> Array[Color]:
 	return out
 
 
+var _scenic := false  # 後面是風景（像素風）：直接寫在風景上的字要描奶油色邊
+
+
+## 後面的風景（level_bg.gd）、縮圖的紙卡
+func _build_scenery() -> void:
+	const U := 4.0
+	_scenic = true
+	var LevelBg = load("res://scripts/ui/level_bg.gd")
+	var bg := TextureRect.new()
+	bg.texture = LevelBg.texture(LevelBg.look_of(self), ceili(_vp.x / U), ceili(_vp.y / U), int(_top / U))
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.size = Vector2(ceilf(_vp.x / U), ceilf(_vp.y / U)) * U
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	if level.has("picture"):
+		var rows: Array = level["picture"]["rows"]
+		var px := floorf(84.0 / maxf(rows.size(), String(rows[0]).length()))
+		var card := Panel.new()
+		card.add_theme_stylebox_override("panel", PixelUi.box(Ui.PANEL, "plain", 0))
+		card.position = Vector2(20, _top + 90)
+		card.size = Vector2(String(rows[0]).length(), rows.size()) * px + Vector2(20, 20)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(card)
+
+
+func _edge(l: Label) -> void:
+	if _scenic:
+		l.add_theme_color_override("font_color", PixelUi.INK)
+		l.add_theme_color_override("font_outline_color", PixelUi.CREAM)
+		l.add_theme_constant_override("outline_size", 8)
+
+
+## 寫在風景上的字：先描一圈奶油色邊
+func _edge_text(ci: Control, f: Font, at: Vector2, s: String, al: HorizontalAlignment, w: float, fs: int, c: Color) -> void:
+	if _scenic:
+		ci.draw_string_outline(f, at, s, al, w, fs, 8, PixelUi.CREAM)
+	ci.draw_string(f, at, s, al, w, fs, PixelUi.INK if _scenic and c == Ui.DIM else c)
+
+
 func _build() -> void:
-	Ui.background(self)
 	var ins := Ui.safe_insets(self)
 	_top = 24.0 + ins.x
+	if PixelUi.on():
+		_build_scenery()
+	else:
+		Ui.background(self)
 	var bar := HBoxContainer.new()
 	bar.position = Vector2(24, _top)
 	bar.size = Vector2(_vp.x - 48, 84)
@@ -223,6 +266,15 @@ func _build() -> void:
 	_title = Ui.label("", 34)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Ui.fit_clip(_title, 20)  # 2026-11-27 上方列多了齒輪：關卡名稱長的時候縮小字，不要被切掉
+	if _scenic:
+		PixelUi.style_label(_title, true)
+		var wood := PixelUi.box(PixelUi.WOOD, "wood", 1)  # 標題自己就是木板：外文按鈕變寬時會跟著縮
+		wood.content_margin_left = 8
+		wood.content_margin_right = 8
+		wood.content_margin_top = 4
+		wood.content_margin_bottom = 8
+		_title.add_theme_stylebox_override("normal", wood)
+		_title.size_flags_vertical = Control.SIZE_FILL
 	bar.add_child(_title)
 	# 關卡中也能調設定（2026-11-27 開發者）：音效、音樂、震動、方塊音色、色弱標記；開著時計時暫停
 	var gear := Ui.button("" if PixelUi.on() else "⚙", Vector2(80, 80))
@@ -279,6 +331,7 @@ func _build() -> void:
 	_info.position = Vector2(118, _top + 148)
 	_info.size = Vector2(_vp.x - (236 if _fire != null else 130), 36)
 	_info.clip_text = true
+	_edge(_info)
 	add_child(_info)
 	_star_row = Control.new()
 	_star_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -311,6 +364,7 @@ func _build() -> void:
 			b.visible = false
 	if is_daily:
 		_no_items = Ui.label(tr("每日挑戰不能使用道具・每天 %d 次機會") % SaveData.DAILY_TRIES, 24, Ui.DIM)
+		_edge(_no_items)
 		add_child(_no_items)
 	if is_endless:
 		# 2026-11-25 第二版：道具列換成「提早掉落」；盤面上方預告下一排
@@ -926,6 +980,8 @@ func _draw_goal() -> void:
 	var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var x := floorf(ci.size.x - tw - s - 8.0)
 	var r := Rect2(x, y, s, s)
+	if _scenic:
+		ci.draw_style_box(PixelUi.box(Ui.PANEL, "plain", 0), Rect2(x - 8.0, y - 4.0, tw + s + 20.0, s + 8.0))
 	match String(board.goal["type"]):
 		"lantern":
 			ABoardView.draw_lantern(ci, r, true)
@@ -952,7 +1008,7 @@ func _draw_next() -> void:
 	var left := _next_left()
 	var total := eboard.interval()
 	var x0 := floorf((_next_ctrl.size.x - lw - 12.0 - total * 24.0 + 4.0) * 0.5)
-	_next_ctrl.draw_string(f, Vector2(x0, 14), tr("下一排"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Ui.TEXT)
+	_edge_text(_next_ctrl, f, Vector2(x0, 14), tr("下一排"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Ui.TEXT)
 	for k in total:
 		_draw_pip(_next_ctrl, Vector2(x0 + lw + 12.0 + k * 24.0, -4), k < left, Ui.DANGER if left <= 1 else Color("#f5a623"), 0.4 if eboard.fever > 0 else 1.0)
 	var origin := view.cell_rect(Vector2i(0, 0)).position
@@ -996,7 +1052,7 @@ func _draw_score() -> void:
 	var nw := f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 	var w := nw + (16.0 + EndlessBoard.FEVER_LEN * 24.0 - 4.0 if hot else 0.0)
 	var x := floorf((_score_ctrl.size.x - w) * 0.5)
-	_score_ctrl.draw_string(f, Vector2(x, 38.0 - roundf(sin(_score_hop * PI) * 3.0) * 2.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Ui.DANGER if hot else Ui.TEXT)
+	_edge_text(_score_ctrl, f, Vector2(x, 38.0 - roundf(sin(_score_hop * PI) * 3.0) * 2.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Ui.DANGER if hot else Ui.TEXT)
 	if hot:
 		for k in EndlessBoard.FEVER_LEN:
 			_draw_pip(_score_ctrl, Vector2(x + nw + 16.0 + k * 24.0, 14), k < eboard.fever, Ui.DANGER)
@@ -1140,8 +1196,8 @@ func _draw_boss_box() -> void:
 	var w := _boss_box.size.x - x0
 	var f := Ui.font_at(_boss_box, 20)
 	var fs := Ui.body_fs(20)
-	_boss_box.draw_string(f, Vector2(x0, 26), tr(String(_boss["name"])), HORIZONTAL_ALIGNMENT_LEFT, w - 90, fs, Ui.DANGER.darkened(0.2))
-	_boss_box.draw_string(f, Vector2(x0, 26), "%d / %d" % [hp, total], HORIZONTAL_ALIGNMENT_RIGHT, w, fs, Ui.DIM)
+	_edge_text(_boss_box, f, Vector2(x0, 26), tr(String(_boss["name"])), HORIZONTAL_ALIGNMENT_LEFT, w - 90, fs, Ui.DANGER.darkened(0.2))
+	_edge_text(_boss_box, f, Vector2(x0, 26), "%d / %d" % [hp, total], HORIZONTAL_ALIGNMENT_RIGHT, w, fs, Ui.DIM)
 	var r := Rect2(x0, 38, w, 10 * u)
 	_boss_box.draw_rect(r, PixelUi.INK)
 	var inner := r.grow(-u)
@@ -1158,7 +1214,7 @@ func _draw_boss_box() -> void:
 	if _boss_full > 0.0:
 		var fs2 := Ui.body_fs(17)
 		var lab := tr("攻擊倒數 %d 秒") % ceili(_boss_left) if _boss_go else tr("攻擊倒數：點方塊開始")
-		_boss_box.draw_string(f, Vector2(x0, 94), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Ui.DANGER if _boss_go and _boss_left <= _boss_full * 0.4 else Ui.DIM)
+		_edge_text(_boss_box, f, Vector2(x0, 94), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Ui.DANGER if _boss_go and _boss_left <= _boss_full * 0.4 else Ui.DIM)
 		var px0 := x0 + 220.0
 		var tr2 := Rect2(px0, 80, _boss_box.size.x - px0, 14)
 		_boss_box.draw_rect(tr2, PixelUi.INK)
@@ -1306,7 +1362,7 @@ func _draw_star_row() -> void:
 	if pips < 0:
 		return
 	x += 124.0
-	_star_row.draw_string(f, Vector2(x, 26), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Ui.TEXT)
+	_edge_text(_star_row, f, Vector2(x, 26), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Ui.TEXT)
 	x += ww + 10.0
 	for k in ABoard.STAR_STREAK:
 		var o := Rect2(x + k * 24.0, 8, 20, 20)
@@ -2084,7 +2140,10 @@ func _draw_buffer() -> void:
 	var hfs := Ui.body_fs(22)
 	while hfs > 12 and hfont.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hfs).x > ci.size.x:  # 長語言（西班牙文等）縮字，不超出畫面（2026-12-06）
 		hfs -= 1
-	ci.draw_string(hfont, Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, ci.size.x, hfs, Ui.DANGER if danger else Ui.DIM)  # 像素模式小字用內文字型
+	if _scenic:  # 有風景的時候：格子放在一塊木托盤上，提示字描奶油色邊
+		var a := _slot_rect(0)
+		ci.draw_style_box(PixelUi.box(PixelUi.WOOD, "wood", 1), Rect2(a.position, _slot_rect(cap - 1).end - a.position).grow_individual(14, 7, 14, 12))
+	_edge_text(ci, hfont, Vector2(0, 13 if _scenic else 22), hint, HORIZONTAL_ALIGNMENT_LEFT, ci.size.x, hfs, Ui.DANGER if danger else Ui.DIM)  # 像素模式小字用內文字型
 	# 托盤升溫（2026-12-08 開發者）：剩 2 格（一般是放到第 4 格之前）空格先變暖色、慢慢脈動；
 	# 剩最後 1 格整排變紅、快閃、左右抖，不靠上面那行字提醒
 	var heat := ABoard.tray_heat(_shown_buffer.size(), cap) if board.state == ABoard.State.PLAYING else 0

@@ -295,10 +295,12 @@ static func grid_cell_w(w: float, n: int) -> float:
 	return floorf(w * n / grid_cols(n))
 
 
-## 價格按鈕：金幣圖示＋數字，不寫「金幣／coins／monedas」（各語言一樣寬）
-static func price_button(price: int, min_size: Vector2, color: Color = PANEL) -> Button:
-	var b := button("", min_size, color)
-	b.add_child(price_tag(price, 22, ink_for(color) if color != PANEL else TEXT))
+## 購買鈕：金幣圖示＋數字，不寫「金幣／coins／monedas」（各語言一樣寬）。
+## 2026-12-28 統一：買得起＝橘色，金幣不夠＝米色。黃色只留給「賣出」；商店架上、營地木架的白紙牌是標價，不是購買鈕
+static func price_button(price: int, min_size: Vector2) -> Button:
+	var enough: bool = SaveData.store.gold() >= price
+	var b := button("", min_size, ACCENT if enough else PANEL)
+	b.add_child(price_tag(price, 22, ink_for(ACCENT) if enough else DIM))
 	return b
 
 
@@ -331,16 +333,17 @@ const FIT_FLOOR := 16
 static func fit_label(l: Label, min_fs: int = 14) -> void:
 	if l.size.x < 1.0:
 		return
+	var room := l.size.x - 4.0 - l.get_theme_stylebox("normal").get_minimum_size().x  # 有底板的標籤要扣掉內距
 	if not l.has_meta("_fs_base"):
 		l.set_meta("_fs_base", l.get_theme_font_size("font_size"))
 	var fs := body_fs(int(l.get_meta("_fs_base")))
 	var floor_fs := mini(fs, maxi(min_fs, FIT_FLOOR))
-	while fs > floor_fs and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x - 4.0:
+	while fs > floor_fs and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 1
 	if fs != l.get_theme_font_size("font_size"):
 		set_fit_fs(l, fs)
 	# 縮到下限還放不下：換行（最多兩行），不裁切
-	if l.autowrap_mode == TextServer.AUTOWRAP_OFF and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x - 4.0:
+	if l.autowrap_mode == TextServer.AUTOWRAP_OFF and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		l.custom_minimum_size.x = maxf(l.custom_minimum_size.x, l.size.x)
 		l.clip_text = false
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

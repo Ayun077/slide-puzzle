@@ -2,13 +2,13 @@
 :root {
   --bg-page: #0f0a07;
   --bg-glow: #1d150f;
-  --shell-bg: #0e1017;
+  --shell-bg: #1b140e;
   --surface: #1b140e;
   --surface-elevated: #261c14;
   --surface-soft: rgba(255, 255, 255, 0.035);
   --border-main: rgba(214, 178, 94, 0.32);
   --border-subtle: rgba(214, 178, 94, 0.16);
-  --text-main: #f3ede2;
+  --text-main: #ede1c6;
   --text-sub: #c9bfab;
   --text-muted: #b5ae9f;
   --text-soft: #7d776c;
@@ -164,9 +164,7 @@ body {
   max-width: 430px;
   height: min(calc(100dvh - 24px), 840px);
   background: var(--shell-bg);
-  border: 1px solid var(--border-main);
   border-radius: var(--shell-radius);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1339,18 +1337,6 @@ html[lang="ja"] .prophecy-panel { min-height: 197px; }
   white-space: nowrap;
 }
 
-/* === 圖鑑彈窗 === */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(11, 7, 4, 0.86);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 12px;
-  z-index: 50;
-}
-
 .sync-pill {
   font-size: 10px;
   font-weight: 800;
@@ -1995,29 +1981,14 @@ html, body { overflow-x: hidden; }
   50% { box-shadow: 3px 3px 0 var(--wc-ink), 0 0 0 4px rgba(214, 178, 94, 0.28); }
 }
 
-/* 音量條 */
-.volume-pop {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: var(--surface-elevated);
-  border: 2px solid var(--wc-line);
-  box-shadow: var(--wc-print);
-}
+/* 音量條：一張紙籤，墨線上一塊紅木塊 */
+.volume-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 2px solid #1b140e; background: var(--wc-paper); color: #1b140e; box-shadow: 4px 5px 0 #0b0704; }
 .volume-pop.hidden { display: none; }
-.volume-pop input[type="range"] { width: 140px; accent-color: var(--accent); }
-.volume-val {
-  min-width: 26px;
-  text-align: right;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--accent);
-}
+.volume-pop input { -webkit-appearance: none; appearance: none; width: 140px; height: 44px; margin: 0; background: linear-gradient(#1b140e, #1b140e) 50% / 100% 3px no-repeat; cursor: pointer; }
+.volume-pop input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 26px; border: 2px solid #1b140e; border-radius: 0; background: var(--wc-vermilion); }
+.volume-pop input::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 26px; border: 2px solid #1b140e; border-radius: 0; background: var(--wc-vermilion); }
+.volume-pop input:focus-visible { outline: 2px solid var(--wc-vermilion); outline-offset: -4px; }
+.volume-val { min-width: 28px; text-align: right; font: 700 15px/1 var(--serif); }
 
 /* 木刻風補齊：其餘圓角元件一律方角 */
 .back-link,
@@ -2114,7 +2085,7 @@ html, body { overflow-x: hidden; }
 #endingView .ending-sub-actions { grid-template-columns: repeat(3, 1fr); }
 #endingView .ending-sub-actions .secondary-btn { min-height: 44px; font-size: 13px; }
 #endingView .history-box { border: 0 !important; box-shadow: none !important; background: none; }
-.history-science { border-top-style: solid; }
+.history-science { border-top: 1px solid currentColor; }
 #endingView .history-box-head > span:first-child { white-space: nowrap; flex: none; }
 #endingView .history-year { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -2358,8 +2329,14 @@ html:is([lang="en"], [lang="ja"]) .colophon b { font-size: 21px; }
 .page-btn { padding: 0 2px; border: 0; background: none; color: var(--wc-paper); font-family: var(--serif); font-size: 15px; font-weight: 700; cursor: pointer; }
 .page-btn:hover { color: var(--accent); }
 
-/* 點開一張牌：就是那張牌放大，腰封是進場按鈕（跟首頁同一條紅紙） */
-.big-card { position: relative; width: min(100vw - 40px, 340px, (100dvh - 268px) * 0.8); min-width: 236px; max-height: calc(100dvh - 64px); display: flex; flex-direction: column; padding: 9px 9px 5px; background: var(--wc-paper); color: #1b140e; box-shadow: 7px 9px 0 #0b0704; font-family: var(--serif); }
+/* 點開一張牌＝把那張牌從桌上拿起來（跟牌底同一種拿法）：底下的版先收起來只留木桌，票根進場，「← 放回去」離開。不要變暗、不要叉叉 */
+.big-veil { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 46px 14px 4px; }
+.big-veil.hidden { display: none; }
+.dossier-shell:has(.big-veil:not(.hidden)) .view-section > * { visibility: hidden; }
+.big-card { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px, (100dvh - 340px) * 0.8); min-width: 268px; min-height: 0; max-height: 100%; font-family: var(--serif); animation: slipUp 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.big-paper { position: relative; flex: 0 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; padding: 9px 9px 0; border-radius: 6px; background: var(--wc-paper); color: #1b140e; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #a99a78, 4px 4px 0 #6f6248, 5px 5px 0 #1b140e, 12px 14px 0 rgba(5, 3, 1, 0.72); }
+.big-card > button { flex: none; }
+@media (prefers-reduced-motion: reduce) { .big-card { animation: none; } }
 /* 字太長時裁掉牌圖下緣，不擠出卡片 */
 .big-art { flex: 0 1 auto; min-height: 0; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid #1b140e; background: #1b140e; }
 .big-art :is(svg, img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
@@ -2369,7 +2346,6 @@ html:is([lang="en"], [lang="ja"]) .colophon b { font-size: 21px; }
 .big-side span { display: block; font-family: var(--serif); font-size: 13.5px; font-weight: 700; line-height: 22px; }
 .big-side:active { translate: 2px 2px; }
 .is-reading .big-side { display: none; }
-.big-close { position: absolute; top: 0; right: 0; z-index: 1; width: 46px; height: 46px; border: 0; background: var(--wc-paper); color: #1b140e; font-size: 17px; cursor: pointer; box-shadow: inset 2px -2px 0 #1b140e; }
 .big-text { flex: none; padding: 10px 4px 8px; text-align: center; }
 .big-text h2 { font-size: 27px; font-weight: 900; line-height: 1.2; }
 html[lang="en"] .big-text h2 { font-size: 24px; }
@@ -2377,8 +2353,10 @@ html[lang="ja"] .big-text h2 { font-size: 21px; }
 .big-prophecy { margin-top: 5px; font-size: 16px; line-height: 1.55; white-space: pre-line; text-wrap: balance; }
 .big-text.has-faces { display: grid; grid-template-columns: 50px 1fr 50px; column-gap: 6px; align-items: center; }
 .big-text.has-faces h2 { grid-area: 1 / 2; align-self: end; }
-.big-text.has-faces .big-prophecy { grid-area: 2 / 2; align-self: start; font-size: 15px; }
-@media (max-width: 340px) { .big-text.has-faces .big-prophecy { grid-area: 2 / 1 / 3 / 4; } .big-text.has-faces .face-mini { grid-row: 1; } }
+/* 寓意自己排一整行，不夾在兩張小牌中間：夾著會折成四、五行 */
+.big-text.has-faces .big-prophecy { grid-area: 2 / 1 / 3 / 4; }
+.big-text.has-faces .face-mini { grid-row: 1; }
+@media (max-width: 340px), (max-height: 700px) { .big-prophecy { font-size: 15px; } }
 .big-card :is(.face-name, .face-mini.is-got .face-name) { color: #5b4a37; }
 .big-card .face-art { border-color: #1b140e; }
 .big-card .face-mini { cursor: pointer; }
@@ -2393,17 +2371,14 @@ html[lang="ja"] .big-text h2 { font-size: 21px; }
 .big-count[aria-expanded="true"]::after { content: " ▴"; }
 .big-count:disabled { color: #5b4a37; cursor: default; }
 .big-count:disabled::after { content: none; }
-.ticket.big-play { flex: none; width: calc(100% + 10px); height: 54px; margin: 2px -5px -24px; }
-.ticket.big-play span { background: #a32c1b; color: #f6ecd4; }
-.ticket.big-play span::before { border-color: #f6ecd4; }
-.ticket.big-play i { background: #1b140e; }
+.big-card .big-play { width: min(100%, 262px); margin-top: 16px; }
+@media (max-height: 700px) { .big-veil { padding-top: 8px; } .big-side { top: -4px; } .dossier-shell:has(.big-veil:not(.hidden)) .top-bar { visibility: hidden; } .big-card .big-play { height: 50px; margin-top: 12px; } .big-card .big-close { margin-top: 2px; } }
 html:is([lang="en"], [lang="ja"]) .big-play span { font-size: 18px; letter-spacing: 0.03em; }
 /* 看收到的結局：蓋掉牌圖與寓意，不往下長 */
 .big-records { display: none; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
 .big-card.is-reading .big-records { display: block; aspect-ratio: 4 / 5; flex: 0 1 auto; border: 2px solid #1b140e; padding: 0 14px; scrollbar-width: thin; scrollbar-color: #5b4a37 transparent; }
 .big-card.is-reading .big-art { display: none; }
 .big-records li { padding: 14px 0; }
-.big-records li:first-child .cat-pill { margin-right: 40px; }
 .big-records li + li { border-top: 1px solid #1b140e; }
 .big-records h3 { margin: 6px 0 4px; font-size: 21px; font-weight: 900; line-height: 1.3; }
 .big-records p { font-size: 15.5px; line-height: 1.65; }
@@ -2673,7 +2648,7 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .rd-run { flex: none; margin: 0; color: var(--wc-paper); font-size: 15px; font-weight: 700; text-align: center; }
 /* 這張牌說過誰 */
 .big-count { white-space: nowrap; }
-.big-said h3 { margin: 0 40px 6px 0; color: var(--wc-vermilion); }
+.big-said h3 { margin: 0 0 6px; color: var(--wc-vermilion); }
 .big-said p { padding-left: 12px; border-left: 2px solid #1b140e; }
 .big-said p + p { margin-top: 6px; }
 /* 轉正：猜中真相後，那張倒著的牌從桌邊探出來，按下去整張牌轉過來 */
@@ -2685,7 +2660,7 @@ html[lang="en"] .ticket span { font-size: 18px; }
 #endingView.is-turn .turn-peek svg { transform: rotate(180deg); }
 @keyframes turnPeek { 0%, 100% { transform: none; } 30%, 60% { transform: translateY(-5px) rotate(9deg); } }
 @media (max-height: 600px) { #endingView.is-turn .deck-btn { height: 78px; } }
-.turn-stage { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 28px; background: var(--bg-page); color: var(--wc-paper); font-family: var(--serif); text-align: center; }
+.turn-stage { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 28px; background: inherit; color: var(--wc-paper); font-family: var(--serif); text-align: center; }
 .turn-card { flex: 0 1 auto; min-height: 0; height: min(46%, 330px); aspect-ratio: 4 / 5; padding: 6px; background: var(--wc-paper); animation: turnUp 1.1s cubic-bezier(0.5, 0, 0.2, 1) 0.5s both; }
 .turn-card svg { display: block; width: 100%; height: 100%; }
 .turn-stage h2 { margin-top: 8px; font-size: 26px; font-weight: 900; line-height: 1.2; }
@@ -2778,3 +2753,47 @@ html[lang="en"] .ticket span { font-size: 18px; }
   #endingView.is-turn .history-box-head { min-height: 30px; }
 }
 .reset-btn.is-armed { color: #e2563f; font-weight: 700; }
+
+/* 拿在手上的大牌（牌底、愚者走完、把牌轉正）：跟桌上的牌同一種紙邊、厚度、影子 */
+.slip-card { padding: 0 9px 12px; border: 6px solid var(--wc-paper); }
+.slip-card, .turn-card { border-radius: 6px; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #a99a78, 4px 4px 0 #6f6248, 5px 5px 0 #1b140e, 12px 14px 0 rgba(5, 3, 1, 0.72); }
+.dossier-shell:not(.play-full) .top-bar .back-link { color: var(--wc-paper); }
+
+/* 換你排牌（2026-12-28，lay.js）：上面是人，下面兩排牌，三格各挑一張 */
+#layView { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 8px; overflow: hidden auto; font-family: var(--serif); color: var(--wc-paper); }
+#layView.hidden { display: none; }
+#layView h2 { flex: none; display: flex; justify-content: space-between; margin: 0; font: 700 20px/26px var(--serif); color: var(--wc-paper); }
+.lay-skip { position: relative; padding: 0 2px; border: 0; background: none; color: #d9cfb8; font: 400 15px/26px var(--serif); cursor: pointer; }
+.lay-skip::after { content: ""; position: absolute; inset: -9px -12px; }
+.lay-who { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border: 4px solid var(--wc-paper); border-radius: 2px; background: var(--wc-paper); color: #1b140e; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 6px 7px 0 #0b0704; }
+.lay-who > span:not(.rubber-stamp) { flex: 1; min-height: 0; border: 1.5px solid #1b140e; overflow: hidden; }
+.lay-who svg { display: block; width: 100%; height: 100%; }
+.lay-who > .lay-eyes { flex: 0 0 38% !important; border-bottom: 0 !important; }
+.lay-who p { flex: none; margin: 0; padding: 5px 4px 2px; font: 700 18px/1.35 var(--serif); text-align: center; }
+#layView .rubber-stamp { position: absolute; left: 14px; top: 14px; right: auto; bottom: auto; padding: 4px 12px; border: 2px solid var(--wc-vermilion); background: var(--wc-vermilion); color: var(--wc-paper); font: 900 22px/1.3 var(--serif); }
+.lay-spots { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; margin-top: 4px; font: 700 14.5px/22px var(--serif); text-align: center; }
+.lay-spots > span { position: relative; justify-self: center; }
+.lay-spots > span .pen { inset: -3px -9px; width: calc(100% + 18px); height: calc(100% + 6px); }
+.lay-card { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 0 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.lay-card:disabled { cursor: default; }
+.lay-flip { position: relative; width: min(84%, 11.2dvh); aspect-ratio: 4 / 5; perspective: 600px; transition: translate 0.18s, opacity 0.18s; }
+.lay-flip > span { position: absolute; inset: 0; border: 3px solid var(--wc-paper); border-radius: 4px; background: #1b140e; overflow: hidden; backface-visibility: hidden; transition: transform 0.4s; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 5px 6px 0 #0b0704; }
+.lay-flip :is(img, .lay-back svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.is-rev .lay-front img { rotate: 180deg; }
+.lay-back { transform: rotateY(180deg); }
+.is-out .lay-back { transform: none; }
+.is-out .lay-front { transform: rotateY(-180deg); }
+.lay-card em { min-height: 38px; margin-top: 6px; font: 600 13.5px/1.4 var(--serif); text-wrap: balance; }
+.is-out em { visibility: hidden; }
+.lay-flip .pen { inset: -3px -8px; width: calc(100% + 16px); height: calc(100% + 8px); animation: none !important; }
+.lay-flip .pen.is-new { animation: penIn 0.25s ease-out both !important; }
+.lay-card.is-rest { opacity: 0.45; }
+.is-on .lay-flip { translate: 0 -4px; }
+.is-wrong em { color: #ef7a62; }
+.lay-card:focus-visible { outline: 2px solid var(--wc-paper); outline-offset: 1px; }
+#layView .ticket { flex: none; }
+#layView .ticket:disabled { visibility: hidden; }
+.lay-tip { position: absolute; left: 0; right: 0; bottom: 26px; margin: 0; font-size: 18px; font-weight: 700; line-height: 26px; text-align: center; pointer-events: none; }
+@media (max-height: 700px) { #layView { gap: 5px; } .lay-who p { font-size: 16px; padding-top: 3px; } #layView .ticket { height: 46px; } }
+@media (max-height: 600px) { .lay-who > .lay-eyes { flex-basis: 28% !important; } }
+@media (prefers-reduced-motion: reduce) { .lay-flip, .lay-flip > span { transition: none; } .lay-flip .pen.is-new { animation: none !important; } }

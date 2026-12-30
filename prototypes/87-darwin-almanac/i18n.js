@@ -65,7 +65,7 @@
       backToDrawBtn: "← 返回",
       playUndoBtn: "返回上一步",
       playRestartBtn: "重玩本案",
-      playHomeBtn: "返回",
+      playHomeBtn: "← 返回",
       historyBoxTitle: "事件檔案・改編",
       historyBoxName: "事件檔案・",
       source_report: "有報導",
@@ -87,7 +87,7 @@
       backToLobby: "返回大廳",
       viewIntro: "查看遊戲介紹",
       flipPages: "牌冊翻頁",
-      closeAlmanac: "關閉圖鑑",
+      closeAlmanac: "← 放回去",
       seeWoodcut: "版畫",
       seeTarot: "牌面",
       cardGot: "已收到",
@@ -164,7 +164,7 @@
       backToLobby: "Back to lobby",
       viewIntro: "About this game",
       flipPages: "Turn pages",
-      closeAlmanac: "Close",
+      closeAlmanac: "← Put it back",
       seeWoodcut: "Case",
       seeTarot: "Tarot",
       cardGot: "collected",
@@ -241,7 +241,7 @@
       backToLobby: "ロビーへ戻る",
       viewIntro: "ゲーム紹介を見る",
       flipPages: "ページをめくる",
-      closeAlmanac: "閉じる",
+      closeAlmanac: "← 戻す",
       seeWoodcut: "版画",
       seeTarot: "カード",
       cardGot: "入手済み",
@@ -1261,7 +1261,7 @@
     if (currentLang !== "zh" && Object.keys(COURT_SHORT).some((r) => tarot.roman === r || tarot.roman === MINOR_RANKS[r][currentLang])) {
       return tarot.name;
     }
-    return tarot.roman + (sep || " · ") + tarot.name;
+    return tarot.roman + (sep || (currentLang === "zh" ? "・" : " · ")) + tarot.name;
   }
 
   function getTarotName(cardOrCase) {

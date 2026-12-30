@@ -1,10 +1,10 @@
 // 末班車：開放時機、人人同條件、倒數、手點上限、鐵門後不算錢、紀錄、不碰主線續局
-// 用法：node sim/train.test.mjs；--bench <第幾組 0～6> [秒數] 量難度，中括號是 10/30/50/70/90 百分位（千元）
+// 用法：node sim/train.test.mjs；--bench <第幾組 0～6> [秒數] [drag] 量難度[hold]（drag 只量亂打＋拖車，hold 再加車掌小姐多攔的五秒；差一點＝賺到帳單的 85～100%），中括號是 10/30/50/70/90 百分位（千元）
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const hook = '  function shoutClose() {';
-const GAME = read('game.js').replace(hook, `  save.__t = { startStage, finishRun, trainTick, trainEnd, trainSetup, launchFromPlunger, stepPhysics, addRunCash, runKeep, runSnap, currentWaveBill, featureOn, hasArtifactSet, upNow, get TRAIN_DAYS() { return TRAIN_DAYS; }, trainToday: () => trainToday(), trainBest: () => trainBest(), holdHud: () => { hudHold = true; }, get TRAIN_STAGE() { return TRAIN_STAGE; }, run: () => run };\n${hook}`), HTML = read('index.html');
+const GAME = read('game.js').replace(hook, `  save.__t = { startStage, finishRun, trainTick, trainWant: x => trainWant(x), trainCar: u => trainCar(u), trainEnd, trainSetup, launchFromPlunger, stepPhysics, addRunCash, runKeep, runSnap, currentWaveBill, featureOn, hasArtifactSet, upNow, get TRAIN_DAYS() { return TRAIN_DAYS; }, TRAIN_PAY: 60, trainPaid: () => trainPaid(), trainToday: () => trainToday(), trainBest: () => trainBest(), holdHud: () => { hudHold = true; }, get TRAIN_STAGE() { return TRAIN_STAGE; }, run: () => run };\n${hook}`), HTML = read('index.html');
 const load = (n, extra = {}) => { const a = loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, storySeen: { prologue: 1 }, clearedStages: [...Array(n).keys()], ...extra } }); return Object.assign(a.save.__t, { save: a.save }); };
 let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
@@ -15,23 +15,35 @@ if (process.argv[2] === '--bench') { // 一組零件三種打法。畫面不更�
   const t = load(13), rnd = Math.random, i = Number(process.argv[3]), SECS = Number(process.argv[4]) || 55, D = t.TRAIN_DAYS[i], out = [];
   const any = () => 0.22 + rnd() * 0.78, near = p => () => p + (rnd() + rnd() - 1) * 0.06;
   const mix = a => { for (let k = a.length - 1; k > 0; k--) { const q = Math.floor(rnd() * (k + 1)); [a[k], a[q]] = [a[q], a[k]]; } return a; };
-  const ride = (powerOf, mid) => {
+  let rides = 0, firsts = [];
+  const ride = (powerOf, mid, drive) => { // drive：像人一樣每 0.35 秒看一次，追最快要掉到車上的那顆
     t.startStage(t.TRAIN_STAGE, 'train');
-    const r = t.run(), S = r.pegs.filter(p => p.type === 'empty');
+    const r = t.run();
+    r.train.hold = process.argv[6] === 'hold'; // 車掌小姐多攔五秒
+    const S = r.pegs.filter(p => p.type === 'empty');
     if (mid) S.sort((a, b) => Math.abs(a.x - 278) - Math.abs(b.x - 278)); else mix(S);
     const list = mix(Object.entries(D.parts).flatMap(([k, n]) => Array(n).fill(k)));
     Object.keys(r.inventory).forEach(k => { r.inventory[k] = 0; });
     list.forEach((k, n) => { S[n].type = k; });
     t.holdHud();
-    let next = 0;
-    for (let s = 0; s < 59.9; s += 1 / 60) { r.train.gap += 1 / 60; if (s >= next) { t.launchFromPlunger(powerOf()); next = s + 0.75; } step(t); }
+    let next = 0, look = 0, first = 0;
+    for (let s = 0; s < (process.argv[6] === 'hold' ? 64.9 : 59.9); s += 1 / 60) {
+      t.trainTick(1 / 60);
+      if (s >= next) { t.launchFromPlunger(powerOf()); next = s + 0.75; }
+      const car = drive && s >= look && t.trainCar(r.train);
+      if (car) { look = s + 0.35; const b = r.balls.filter(q => q.rode !== car.i && q.y < 370 && q.x < 530).sort((p, q) => q.y - p.y)[0]; if (b) t.trainWant(b.x + b.vx * 0.15); }
+      if (!first && r.train.rides) first = s;
+      step(t);
+    }
+    if (first) firsts.push(first);
+    rides += r.train.rides || 0;
     return r.cash;
   };
-  for (const [n, p, mid] of [['亂放', any, 0], ['放中間', any, 1], ['中間+瞄準', near(0.4), 1]]) {
-    const a = [], end = Date.now() + SECS * 1000 / 3;
-    while (Date.now() < end) a.push(ride(p, mid));
+  for (const [n, p, mid, drive] of [['放中間不拖車', any, 1, 0], ['放中間拖車', any, 1, 1], ['中間+瞄準+拖車', near(0.4), 1, 1]].filter((_, k) => process.argv[5] !== 'drag' || k === 1)) {
+    rides = 0; firsts = []; const a = [], end = Date.now() + SECS * 1000 / (process.argv[5] === 'drag' ? 1 : 3);
+    while (Date.now() < end) a.push(ride(p, mid, drive));
     a.sort((x, y) => x - y);
-    out.push(`${n} ${a.length}局 過${Math.round(a.filter(x => x >= D.bill).length / a.length * 100)}% [${[0.1, 0.3, 0.5, 0.7, 0.9].map(q => Math.round(a[Math.floor(a.length * q)] / 1000)).join(' ')}]`);
+    out.push(`${n} ${a.length}局 載${Math.round(rides / a.length)} 首接${firsts.sort((x, y) => x - y)[firsts.length >> 1]?.toFixed(1)}秒 過${Math.round(a.filter(x => x >= D.bill).length / a.length * 100)}% 差一點${Math.round(a.filter(x => x >= D.bill * 0.85 && x < D.bill).length / a.length * 100)}% [${[0.1, 0.3, 0.5, 0.7, 0.9].map(q => Math.round(a[Math.floor(a.length * q)] / 1000)).join(' ')}]`);
   }
   console.log(i, D.bill, out.join(' | '));
   process.exit(0);
@@ -66,7 +78,9 @@ t.finishRun(false); ok(t.trainBest() === 30000, '沒趕上也記最高金額');
 ok(JSON.stringify(t.runSnap()) === kept, '主線那一局沒被蓋掉');
 t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 20000; t.finishRun(false); ok(t.trainBest() === 30000, '比較低不蓋掉紀錄');
 t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 70000; t.finishRun(true); ok(t.trainBest() === 70000, '破紀錄就更新');
-ok(t.save.clearedStages.length === cleared && t.save.gems === gems, '不算主線過關、不發金錠');
+ok(t.save.clearedStages.length === cleared && t.save.gems === gems + t.TRAIN_PAY && t.trainPaid(), `不算主線過關；今天第一次搭上給 ${t.TRAIN_PAY} 金錠`);
+t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 200000; t.finishRun(true); ok(t.save.gems === gems + t.TRAIN_PAY && t.trainPaid(), '同一天再搭不再給');
+t.startStage(t.TRAIN_STAGE, 'train'); ok(r().wrenchLeft === 1 && r().pinPulls === 2, '每個人都能拔 1 個零件、2 根細釘');
 // 珠子不限，懸賞與成就都不能靠它刷（那些會發金錠）
 t.startStage(t.TRAIN_STAGE, 'train');
 { const S = r().pegs.filter(p => p.type === 'empty'); ['gold', 'split', 'mult', 'lantern', 'gold', 'recycle'].forEach((k, n) => { S[n].type = k; }); Object.keys(r().inventory).forEach(k => { r().inventory[k] = 0; }); }
@@ -74,6 +88,15 @@ const tally = () => JSON.stringify([t.save.stats, t.save.dailyStats]), was = tal
 for (let s = 0; s < 900; s++) { t.trainTick(1 / 60); t.launchFromPlunger(0.3 + (s % 7) / 10); step(t); }
 if (tally() !== was) console.log(was + '\n' + tally());
 ok(r().ballsThisWave > 15 && r().cash > 0 && tally() === was, `打 ${r().ballsThisWave} 顆、賺 $${r().cash}，成就和懸賞的次數都沒動`);
+{ // 臨停車：拖得動、接到加錢、同一顆珠子一班只算一次、鐵軌上沒車時不算
+  t.startStage(t.TRAIN_STAGE, 'train'); const q = r(), u = q.train; ok(!t.trainCar(u), '開打前沒有車');
+  t.launchFromPlunger(0.5); for (let i = 0; i < 66; i++) t.trainTick(1 / 60); ok(t.trainCar(u).open, '射出第一顆，一秒多車就停好能拖');
+  u.left = 53; q.cash = 0; q.balls = []; t.trainTick(1 / 60); const x0 = t.trainCar(u).x; t.trainWant(400); for (let i = 0; i < 60; i++) t.trainTick(1 / 60);
+  ok(x0 < 150 && t.trainCar(u).x === 400, '手指到哪，車就跑到哪');
+  t.trainWant(-999); for (let i = 0; i < 60; i++) t.trainTick(1 / 60); ok(t.trainCar(u).x >= 90, '拖出盤面會停在邊上');
+  q.balls = [{ x: t.trainCar(u).x, y: 340, vx: 0, vy: 0, r: 8 }]; t.trainTick(1 / 60); const c = q.cash; t.trainTick(1 / 60); ok(c > 0 && q.cash === c && u.rides === 1, '接到珠子加錢，同一顆不重複算');
+  u.left = 39.5; const c2 = q.cash; q.balls = [{ x: 110, y: 340, vx: 0, vy: 0, r: 8 }]; t.trainTick(1 / 60); ok(q.cash === c2, '兩班之間沒有車，不加錢'); q.balls = [];
+}
 t.save.trainDay = { d: '2000-01-01', best: 99999 }; ok(t.trainBest() === 0, '隔天重新記最高');
 t.startStage(t.TRAIN_STAGE, 'train'); r().train.d = '2000-01-02'; r().cash = 5; t.finishRun(false); ok(t.save.trainDay.d === '2000-01-02' && t.trainBest() === 0, '跨過半夜打完，算開打那天');
 t.startStage(3, 'campaign'); ok(!r().train && r().stage.bills.length > 1, '打完回主線一切照舊');

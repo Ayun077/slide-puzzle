@@ -349,17 +349,17 @@ check(s.test === false && s.import_ok === false, '同步回報試玩已關');
   s = await as(UP, 'select public.sp_sync()');
   check(s.gold === afterFirst && s.spend === 150 && Number(s.pending_buys) === 0, '假收據退回：一毛都沒加、累計儲值沒動');
 
-  // 新手包限購一次
+  // 支持包限購一次
   await as(UP, `select public.sp_purchase_claim('starter_pack', 'tok-dddddddd', null)`);
   await svc(`select public.sp_purchase_done('tok-dddddddd', true, null)`);
   s = await as(UP, 'select public.sp_sync()');
-  check(s.owned.includes('charm:wide') && s.owned.includes('seal:hatsu'), '新手包：御守＋限定落款都給了');
+  check(s.owned.includes('charm:wide') && s.owned.includes('seal:hatsu'), '支持包：御守＋限定落款都給了');
   const afterStarter = s.gold;
   await as(UP, `select public.sp_purchase_claim('starter_pack', 'tok-eeeeeeee', null)`);
   await svc(`select public.sp_purchase_done('tok-eeeeeeee', true, null)`);
-  check((await as(UP, 'select public.sp_sync()')).gold === afterStarter, '新手包買第二次不會再給');
+  check((await as(UP, 'select public.sp_sync()')).gold === afterStarter, '支持包買第二次不會再給');
 
-  // 破冰包：御用金 300＋限定珠紋，限購一次（另開一個帳號測，不影響下面的帳）
+  // 新手包：御用金 300＋限定珠紋，限購一次（另開一個帳號測，不影響下面的帳）
   {
     const UQ = '66666666-6666-4666-8666-666666666666';
     await as(UQ, 'select public.sp_sync()');
@@ -368,11 +368,11 @@ check(s.test === false && s.import_ok === false, '同步回報試玩已關');
     await svc(`select public.sp_purchase_done('tok-ice00001', true, null)`);
     let q = await as(UQ, 'select public.sp_sync()');
     const ledIce = await svc(`select sum(delta)::int from public.sp_ledger where uid = '${UQ}' and ref like '%tok-ice00001%'`);
-    check(ledIce === 300 && q.owned.includes('crest:icebreaker'), '破冰包：御用金 300＋限定珠紋');
+    check(ledIce === 300 && q.owned.includes('crest:icebreaker'), '新手包：御用金 300＋限定珠紋');
     const g1 = q.gold; // 第一次儲值會順便拿到儲值回饋，之後以這裡為準
     await as(UQ, `select public.sp_purchase_claim('icebreaker_pack', 'tok-ice00002', null)`);
     await svc(`select public.sp_purchase_done('tok-ice00002', true, null)`);
-    check((await as(UQ, 'select public.sp_sync()')).gold === g1, '破冰包買第二次不會再給');
+    check((await as(UQ, 'select public.sp_sync()')).gold === g1, '新手包買第二次不會再給');
 
     // 綁定 Google 送 50：訪客不給、綁了給一次
     await db.exec(`alter table auth.users add column if not exists is_anonymous boolean default true`);

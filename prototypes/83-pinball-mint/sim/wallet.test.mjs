@@ -53,7 +53,7 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   const srv = fakeServer();
   const api = loadShowaHeadless(GAME, HTML, {
     save: { gems: 5000, tutorialDone: true, playerName: '測試',
-      vsCos: { owned: ['trail:ink', 'title:tamaun'], equip: [{ crest: 'none', trail: 'ink', seal: 'win', title: 'tamaun' }, {}] } },
+      vsCos: { owned: ['trail:ink', 'title:tamaun'], equip: [{ crest: 'none', trail: 'ink', title: 'tamaun' }, {}] } },
     net: NET, fetch: srv.fetch
   });
   await api.walletSync();
@@ -117,9 +117,9 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   check(api2.save.gems === 0 && api2.walletDev() !== dev, '另一支手機不會重領');
 
   // 收禮
-  srv.gifts.push({ item: 'seal:tenka', from: '阿明' });
+  srv.gifts.push({ item: 'trail:spark', from: '阿明' });
   await api.walletSync();
-  check(api.vsCosOwned('seal', 'tenka'), '朋友送的落款同步後到手');
+  check(api.vsCosOwned('trail', 'spark'), '朋友送的拖尾同步後到手');
 
 
   // 入場費：預設用金錠；切成御用金而且夠才用御用金
@@ -132,11 +132,11 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   api.save.feeKoban = false;
   check(api.ladderCanPayFee() === false, '金錠不夠、沒切御用金，擋下');
 
-  // 好友名冊：開房時公布房號、收起來送 null
+  // 好友名冊先收起來（FRIENDS_ON），不該再跟伺服器說房號
   api.friendRoomSet('1234'); api.friendRoomSet(null);
   await new Promise(r => setTimeout(r, 20));
   const rooms = srv.calls.filter(c => c.path.endsWith('/sp_room')).map(c => c.body.p_room);
-  check(rooms.includes('1234') && rooms.includes(null), '開房公布房號給好友、收起時送 null');
+  check(!rooms.length, '好友功能收起來了，開房不公布房號');
 
   // 伺服器回的錯誤訊息要帶到畫面上（以前只剩狀態碼，全部顯示成「連不上伺服器」）
   srv.gold = 0;
@@ -145,17 +145,17 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   check(err && /not enough/.test(err.message) && /御用金不夠/.test(api.walletErrText(err)), '伺服器錯誤訊息帶到提示（御用金不夠）');
 }
 
-// 破冰包：伺服器只發御用金與珠紋，金錠由手機第一次看到珠紋時發一次
+// 新手包：伺服器只發御用金與珠紋，金錠由手機第一次看到珠紋時發一次
 {
   const srv = fakeServer();
   const api = loadShowaHeadless(GAME, HTML, { save: { gems: 100, tutorialDone: true, playerName: '測試' }, net: NET, fetch: srv.fetch });
   await api.walletSync();
-  check(api.save.gems === 100, '沒買破冰包：金錠不變');
+  check(api.save.gems === 100, '沒買新手包：金錠不變');
   srv.owned.push('crest:icebreaker');
   await api.walletSync();
-  check(api.save.gems === 1600 && api.save.iceGems === true, '買了破冰包：金錠 +1500');
+  check(api.save.gems === 1600 && api.save.iceGems === true, '買了新手包：金錠 +1500');
   await api.walletSync();
-  check(api.save.gems === 1600, '破冰包金錠只發一次');
+  check(api.save.gems === 1600, '新手包金錠只發一次');
 }
 
 // 5. 沒有伺服器

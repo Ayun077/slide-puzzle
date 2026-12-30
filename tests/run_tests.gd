@@ -504,6 +504,16 @@ func _test_a_custom() -> void:
 	d = ACustom.decode("  " + code + "\n")
 	check(code.begins_with(ACustom.CODE_PREFIX) and d.get("name") == "我的貓貓" and d.get("difficulty") == "hard" and d.get("rows") == ok_rows, "分享代碼往返（含中文名稱、前後空白）")
 	check(ACustom.decode("PX1-亂打的").is_empty() and ACustom.decode("hello").is_empty(), "壞掉的代碼回傳空")
+	var half := {"r": ACustom.empty_canvas(), "n": "畫一半", "d": "hard", "w": []}
+	half["r"][3] = "..RR...."
+	var st := SaveStore.new()
+	st.data["draft"] = half
+	st.data["custom"] = [{"name": "a", "code": code, "draft": half}, {"name": "b", "code": code}]
+	var st2 := SaveStore.new()
+	check(st2.from_json(st.to_json()) and ACustom.draft(st2.data["draft"]) == half and ACustom.draft(st2.data["custom"][0]["draft"]) == half, "草稿存讀往返（不合規則的圖也留得住）")
+	check(ACustom.draft(st2.data["custom"][1].get("draft")).is_empty() and ACustom.draft({}).is_empty(), "沒有草稿")
+	check(ACustom.draft({"r": ["RR"]}).is_empty() and ACustom.draft({"r": 3}).is_empty() and ACustom.draft({"r": ACustom.empty_canvas(), "n": 5, "d": 1, "w": "x"}) == {"r": ACustom.empty_canvas(), "n": "", "d": "normal", "w": []}, "壞掉的草稿不會出錯")
+	check(st2.from_json("{\"gold\": 1}") and st2.data["draft"] == {}, "舊存檔沒有草稿欄位")
 	check(ACustom.fnv1a("abc") == ACustom.fnv1a("abc") and ACustom.fnv1a("abc") != ACustom.fnv1a("abd"), "穩定雜湊")
 
 
@@ -1339,6 +1349,30 @@ func _test_fishing_night() -> void:
 	var cat_ids := {}
 	var sprites_ok := true
 	var PIt = load("res://scripts/ui/pixel_items.gd")
+	# 2026-12-29：圖鑑和背包的影子只看得出外形，魚不能只換顏色
+	var shapes := {}
+	for f: Dictionary in load("res://scripts/core/fishing.gd").catalog():
+		if PIt.SPRITES.has(String(f["id"])):
+			shapes[String(f["id"])] = "".join(PackedStringArray(PIt.SPRITES[String(f["id"])]["rows"]))
+	var twins := []
+	var fish_ids := shapes.keys()
+	for i in fish_ids.size():
+		for j in range(i + 1, fish_ids.size()):
+			var gap := 256  # 移動幾格對齊後再比，不然同一條魚畫高一點就混過去
+			for dy in range(-2, 3):
+				for dx in range(-1, 2):
+					var n := 0
+					for y in range(-2, 18):
+						for x in range(-1, 17):
+							var a_on: bool = x >= 0 and x < 16 and y >= 0 and y < 16 and shapes[fish_ids[i]][y * 16 + x] != "."
+							var u := x + dx
+							var v := y + dy
+							var b_on: bool = u >= 0 and u < 16 and v >= 0 and v < 16 and shapes[fish_ids[j]][v * 16 + u] != "."
+							n += int(a_on != b_on)
+					gap = mini(gap, n)
+			if gap < 15:
+				twins.append("%s／%s" % [fish_ids[i], fish_ids[j]])
+	check(shapes.size() >= 15 and twins.is_empty(), "每條魚的外形都不同（太像：%s）" % "、".join(twins))
 	for c: Dictionary in F.catalog():
 		cat_ids[String(c["id"])] = true
 		sprites_ok = sprites_ok and PIt.SPRITES.has(String(c["id"]))
@@ -3839,7 +3873,7 @@ func _test_camp_harvest_landmarks() -> void:
 	var cmp_CI = load("res://scripts/core/cabin_items.gd")
 	var cmp_PD = load("res://scripts/ui/pixel_deco.gd")
 	for cmp_gid in ["camp_chair", "camp_lantern", "sleeping_bag", "smores", "tarp", "camp_table", "cooler", "backpack", "camp_sign"]:
-		check(not cmp_CI.find(cmp_gid).is_empty() and String(cmp_CI.find(cmp_gid)["area"]) == "out" and int(cmp_CI.find(cmp_gid)["price"]) > 0 and cmp_PD.has(cmp_gid), "露營裝備「%s」在商店賣、有像素圖" % cmp_gid)
+		check(not cmp_CI.find(cmp_gid).is_empty() and String(cmp_CI.find(cmp_gid)["area"]) == "out" and int(cmp_CI.find(cmp_gid)["price"]) > 0 and cmp_PD.has("tarp_big" if cmp_gid == "tarp" else cmp_gid), "露營裝備「%s」在商店賣、有像素圖" % cmp_gid)
 	var cmp_CVs = load("res://scripts/ui/cabin_view.gd")
 	cmp_CVs.clock_hour = 21
 	var cmp_late_a: bool = cmp_CVs.late_night()

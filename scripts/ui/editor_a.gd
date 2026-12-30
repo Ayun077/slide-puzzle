@@ -1,5 +1,5 @@
 extends Control
-## 畫自己的關卡：在 8×10 畫布上塗色 → 選難度 → 產生關卡並試玩／儲存
+## 畫自己的關卡：在 8×10 的紙上塗色 → 選難度 → 產生關卡並試玩／儲存
 ## 規則提示：每種顏色的格數要是 3 的倍數（三消才能清空），總共 6～54 格。
 
 const Ui = preload("res://scripts/ui/ui.gd")
@@ -7,34 +7,84 @@ const Session = preload("res://scripts/core/session.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 
-const CELL := 60.0
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
+var _scene  # editor_scene.gd：畫面都在那裡
 var rows: Array = []
 var brush := "R"
 var difficulty := "normal"
 var _canvas: Control
-var _status: RichTextLabel
 var _name_edit: LineEdit
 var _palette_btns := {}
 var _diff_btns := {}
 var _painting := false
 var _erase_drag := false
+var _index := -1       # 正在改第幾個作品（-1＝新作品）
+var _saved := []       # 存好的圖、名稱、難度：跟現在不一樣＝要留半成品
+var _past: Array = []  # 每一步之前的圖，最後一個最新；重開後只留最近一步
+var _stroke: Array = [] # 這一筆開始前的圖；整筆算一步
+var _swapped := false  # 上一步是清空或換回原圖：就算跟存好的一樣也要留著，才復原得回來
+var _resumed := false  # 打開的是改到一半的舊作品：可以換回原圖
+var _done := false     # 要離開了，不再寫半成品
+var _typing: Timer
 
 
 func _ready() -> void:
 	theme = Ui.theme()
-	Ui.background(self)
 	rows = ACustom.empty_canvas()
-	var nm := tr("我的作品 %d") % (SaveData.store.data["custom"].size() + 1)
-	if Session.edit_index >= 0 and Session.edit_index < SaveData.store.data["custom"].size():
-		var e: Dictionary = SaveData.store.data["custom"][Session.edit_index]
-		var d := ACustom.decode(String(e["code"]))
+	var list: Array = SaveData.store.data["custom"]
+	var nm := tr("我的作品 %d") % (list.size() + 1)
+	if Session.edit_index >= 0 and Session.edit_index < list.size():
+		_index = Session.edit_index
+		var d := ACustom.decode(String(list[_index]["code"]))
 		if not d.is_empty():
 			nm = d["name"]
 			difficulty = d["difficulty"]
 			_paste(d["rows"])
-	_build(nm)
+	_saved = [rows.duplicate(), nm, difficulty]  # 要複製一份，不然畫的時候會一起變
+	var dr := ACustom.draft(_kept())
+	if not dr.is_empty():  # 接著上次的畫
+		rows = dr["r"]
+		nm = dr["n"]
+		difficulty = dr["d"]
+		if not dr["w"].is_empty():
+			_past = [dr["w"]]
+		_swapped = rows == _saved[0]
+		_resumed = _index >= 0 and not _swapped
+	_scene = load("res://scripts/ui/editor_scene.gd").new(self)
+	_scene.easel(self)
+	_name_edit.text = nm
+	_typing = Timer.new()
+	_typing.one_shot = true
+	_typing.wait_time = 0.5
+	_typing.timeout.connect(_keep)
+	add_child(_typing)
+	_name_edit.text_changed.connect(func(_t: String) -> void: _typing.start())
 	_update()
+
+
+## 存檔裡這張圖的半成品：新作品放在 draft，舊作品跟著那個作品走（刪掉作品就一起不見）
+func _kept() -> Variant:
+	return SaveData.store.data["draft"] if _index < 0 else SaveData.store.data["custom"][_index].get("draft", {})
+
+
+## 自動留著畫到一半的圖：畫完一筆、清空、改名稱或難度、切到背景、離開時都會叫；跟存好的一樣就不留
+func _keep() -> void:
+	if _done:
+		return
+	var same: bool = rows == _saved[0] if _index < 0 else [rows, _name_edit.text, difficulty] == _saved
+	var d := {}
+	if not same or (_swapped and not _past.is_empty()):
+		d = {"r": rows.duplicate(), "n": _name_edit.text, "d": difficulty, "w": [] if _past.is_empty() else _past.back().duplicate()}
+	if d == _kept():
+		return
+	if _index < 0:
+		SaveData.store.data["draft"] = d
+	elif d.is_empty():
+		SaveData.store.data["custom"][_index].erase("draft")
+	else:
+		SaveData.store.data["custom"][_index]["draft"] = d
+	SaveData.save_data()
 
 
 ## 把裁切過的圖放回 8×10 畫布正中央
@@ -49,91 +99,6 @@ func _paste(src: Array) -> void:
 		rows[oy + y] = row.substr(0, ox) + s + row.substr(ox + w)
 
 
-func _build(start_name: String) -> void:
-	var ins := Ui.safe_insets(self)
-	var vp := get_viewport_rect().size
-	var top := 20.0 + ins.x
-	var bar := HBoxContainer.new()
-	bar.position = Vector2(24, top)
-	bar.size = Vector2(vp.x - 48, 76)
-	bar.add_theme_constant_override("separation", 12)
-	add_child(bar)
-	var back := Ui.button(tr("‹ 返回"), Vector2(140, 72))
-	back.pressed.connect(_back)
-	bar.add_child(back)
-	_name_edit = LineEdit.new()
-	_name_edit.text = start_name
-	_name_edit.max_length = 12
-	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_name_edit.add_theme_font_size_override("font_size", 28)
-	_name_edit.placeholder_text = tr("作品名稱")
-	bar.add_child(_name_edit)
-	var clear := Ui.button(tr("清空"), Vector2(110, 72))
-	clear.pressed.connect(_clear_canvas)
-	bar.add_child(clear)
-
-	_canvas = Control.new()
-	_canvas.custom_minimum_size = Vector2(ACustom.MAX_W, ACustom.MAX_H) * CELL
-	_canvas.size = _canvas.custom_minimum_size
-	_canvas.position = Vector2((vp.x - _canvas.size.x) * 0.5, top + 92)
-	_canvas.draw.connect(_draw_canvas)
-	_canvas.gui_input.connect(_canvas_input)
-	add_child(_canvas)
-
-	# 調色盤：14 色 + 橡皮擦，兩排
-	var pal := GridContainer.new()
-	pal.columns = 8
-	pal.add_theme_constant_override("h_separation", 8)
-	pal.add_theme_constant_override("v_separation", 8)
-	pal.position = Vector2(24, _canvas.position.y + _canvas.size.y + 14)
-	add_child(pal)
-	for ch in APictures.COLORS:
-		pal.add_child(_palette_button(ch))
-	pal.add_child(_palette_button("."))
-
-	_status = RichTextLabel.new()
-	_status.bbcode_enabled = true
-	_status.fit_content = true
-	_status.scroll_active = false
-	_status.add_theme_font_size_override("normal_font_size", 24)
-	_status.position = Vector2(28, pal.position.y + 150)
-	_status.size = Vector2(vp.x - 56, 110)
-	add_child(_status)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.position = Vector2(24, vp.y - 100 - ins.y)
-	row.size = Vector2(vp.x - 48, 84)
-	add_child(row)
-	for key in ["easy", "normal", "hard"]:
-		var b := Ui.button(ACustom.DIFFICULTY_NAMES[key], Vector2(110, 80))
-		b.pressed.connect(_set_difficulty.bind(key))
-		_diff_btns[key] = b
-		row.add_child(b)
-	var go := Ui.button(tr("儲存並試玩"), Vector2(0, 80), Ui.ACCENT)
-	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	go.pressed.connect(_save_and_play)
-	row.add_child(go)
-
-
-func _palette_button(ch: String) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(76, 64)
-	b.text = tr("擦") if ch == "." else ""
-	var sb := StyleBoxFlat.new()
-	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
-	sb.bg_color = Ui.PANEL if ch == "." else Color(String(APictures.COLORS[ch]))
-	sb.set_corner_radius_all(12)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sb)
-	b.add_theme_stylebox_override("pressed", sb)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.set_meta("face", sb.bg_color)
-	b.pressed.connect(_set_brush.bind(ch))
-	_palette_btns[ch] = b
-	return b
-
-
 func _set_brush(ch: String) -> void:
 	brush = ch
 	_update()
@@ -142,11 +107,36 @@ func _set_brush(ch: String) -> void:
 func _set_difficulty(key: String) -> void:
 	difficulty = key
 	_update()
+	_keep()
 
 
+## 右上角那顆：清空；打開改到一半的舊作品時是「原圖」
 func _clear_canvas() -> void:
-	rows = ACustom.empty_canvas()
+	var to: Array = _saved[0].duplicate() if _resumed else ACustom.empty_canvas()
+	_resumed = false
+	if rows != to:
+		_remember(rows)
+		_swapped = true
+		rows = to
 	_update()
+	_keep()
+
+
+func _remember(before: Array) -> void:
+	_past.append(before.duplicate())
+	if _past.size() > 50:
+		_past.pop_front()
+
+
+## 退一步：一筆、清空、換回原圖都算一步
+func _undo() -> void:
+	if _past.is_empty():
+		return
+	rows = _past.pop_back()
+	_swapped = false
+	_resumed = false
+	_update()
+	_keep()
 
 
 func _canvas_input(e: InputEvent) -> void:
@@ -156,13 +146,16 @@ func _canvas_input(e: InputEvent) -> void:
 			# 在已經是同色的格子上按下 → 這一筆變成擦除，方便修改
 			var c := _cell_at(e.position)
 			_erase_drag = c.x >= 0 and String(rows[c.y])[c.x] == brush and brush != "."
+			_stroke = rows.duplicate()
 			_paint(e.position)
+		else:
+			_keep()
 	elif e is InputEventMouseMotion and _painting:
 		_paint(e.position)
 
 
 func _cell_at(p: Vector2) -> Vector2i:
-	var c := Vector2i(floori(p.x / CELL), floori(p.y / CELL))
+	var c := Vector2i(floori(p.x / _scene.cell), floori(p.y / _scene.cell))
 	if c.x < 0 or c.y < 0 or c.x >= ACustom.MAX_W or c.y >= ACustom.MAX_H:
 		return Vector2i(-1, -1)
 	return c
@@ -176,50 +169,21 @@ func _paint(p: Vector2) -> void:
 	var r := String(rows[c.y])
 	if r[c.x] == ch:
 		return
+	if not _stroke.is_empty():  # 這一筆第一次改到圖
+		_remember(_stroke)
+		_stroke = []
+	_swapped = false
+	_resumed = false
 	rows[c.y] = r.substr(0, c.x) + ch + r.substr(c.x + 1)
 	_update()
 
 
-func _draw_canvas() -> void:
-	_canvas.draw_rect(Rect2(Vector2(-6, -6), _canvas.size + Vector2(12, 12)), Ui.BG2)
-	for y in ACustom.MAX_H:
-		var r := String(rows[y])
-		for x in ACustom.MAX_W:
-			var rect := Rect2(Vector2(x, y) * CELL, Vector2(CELL, CELL)).grow(-2)
-			var ch := r[x]
-			if ch == ".":
-				_canvas.draw_rect(rect, Ui.PANEL.darkened(0.2))
-			else:
-				_canvas.draw_rect(rect, Color(String(APictures.COLORS[ch])))
-
-
 func _update() -> void:
-	for ch in _palette_btns:
-		var b: Button = _palette_btns[ch]
-		var sb := b.get_theme_stylebox("normal")
-		if sb is StyleBoxFlat:
-			(sb as StyleBoxFlat).set_border_width_all(5 if ch == brush else 0)
-			(sb as StyleBoxFlat).border_color = Color.WHITE
-		else:  # 像素模式：樣式已換成像素九宮格，選中的顏色用橘色外框
-			var PU = load("res://scripts/ui/pixel_ui.gd")
-			var on: bool = ch == brush   # 選中：按下去（沉下）＋橘色外框；其他是凸起的按鍵
-			var px: StyleBox = PU.box(b.get_meta("face"), "plain", 2, on, Color("#d9541e") if on else PU.INK)
-			for st in ["normal", "hover", "pressed"]:
-				b.add_theme_stylebox_override(st, px)
-	for key in _diff_btns:
-		var b: Button = _diff_btns[key]
-		b.modulate = Color(1, 1, 1, 1.0 if key == difficulty else 0.45)
-	var chk := ACustom.check(ACustom.crop(rows))
-	var parts := []
-	for ch in APictures.COLORS:
-		if chk["counts"].has(ch):
-			var n := int(chk["counts"][ch])
-			var m := ACustom.missing(n)
-			var tag := "" if m == 0 else tr("[color=#%s]（差 %d）[/color]") % [Ui.DANGER.to_html(false), m]
-			parts.append("[color=%s]■[/color]%d%s" % [APictures.COLORS[ch], n, tag])
-	var head := tr("[color=#%s]共 %d 格（%d～%d）　每色要是 3 的倍數%s[/color]") % [
-		(Ui.GOOD if chk["ok"] else Ui.DIM).to_html(false), chk["total"], ACustom.MIN_BLOCKS, ACustom.MAX_BLOCKS, tr("　✓ 可以做成關卡") if chk["ok"] else ""]
-	_status.text = head + "\n" + (tr("　").join(parts) if not parts.is_empty() else tr("[color=#%s]點選顏色後在畫布上塗，按著拖曳可以連續塗；在同色格子上按下會變成擦除[/color]") % Ui.DIM.to_html(false))
+	for key: String in _diff_btns:
+		var on := key == difficulty
+		PixelUi.key(_diff_btns[key], Ui.ACCENT if on else Ui.PANEL, "plain" if on else "paper")  # 選中＝橘色，跟其他頁一樣
+	_scene.wipe_key("原圖" if _resumed else "清空")
+	_scene.refresh(brush, ACustom.check(ACustom.crop(rows)), not _past.is_empty())
 	_canvas.queue_redraw()
 
 
@@ -240,20 +204,30 @@ func _save_and_play() -> void:
 		return
 	var code := ACustom.encode(rows, nm, difficulty)
 	var list: Array = SaveData.store.data["custom"]
-	var entry := {"name": nm, "code": code}
-	var idx := Session.edit_index
-	if idx >= 0 and idx < list.size():
+	var entry := {"name": nm, "code": code}  # 沒有 draft：存成作品，半成品就不用了
+	var idx := _index
+	if idx >= 0:
 		list[idx] = entry
 	else:
 		list.append(entry)
 		idx = list.size() - 1
+		SaveData.store.data["draft"] = {}
+	_done = true
 	SaveData.save_data()
 	Session.edit_index = -1
 	Session.custom = {"name": nm, "level": level, "index": idx}
 	get_tree().change_scene_to_file("res://scenes/game_a.tscn")
 
 
+## 不用問要不要存：半成品都留著
 func _back() -> void:
+	_keep()
+	_done = true
 	Session.edit_index = -1
 	Session.open_select = "custom"
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and _scene != null:
+		_keep()

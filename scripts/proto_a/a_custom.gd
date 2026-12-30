@@ -129,6 +129,30 @@ static func make_level(rows: Array, name: String, difficulty: String) -> Diction
 	return best
 
 
+# ---------- 半成品 ----------
+
+## 讀半成品：回傳 {r, n, d, w}，沒有或壞掉就回傳空字典。半成品可以不合規則（格數不是 3 的倍數也行）
+static func draft(v: Variant) -> Dictionary:
+	if not v is Dictionary or not _full(v.get("r")):
+		return {}
+	var diff := String(v["d"]) if v.get("d") is String else "normal"
+	return {"r": v["r"].duplicate(), "n": String(v["n"]).left(12) if v.get("n") is String else "",
+		"d": diff if DIFFICULTY.has(diff) else "normal", "w": v["w"].duplicate() if _full(v.get("w")) else []}
+
+
+## 是不是一整張 8×10 的圖
+static func _full(rows: Variant) -> bool:
+	if not rows is Array or rows.size() != MAX_H:
+		return false
+	for r in rows:
+		if not r is String or r.length() != MAX_W:
+			return false
+		for ch in r:
+			if ch != "." and not APictures.COLORS.has(ch):
+				return false
+	return true
+
+
 # ---------- 分享代碼 ----------
 
 static func encode(rows: Array, name: String, difficulty: String) -> String:

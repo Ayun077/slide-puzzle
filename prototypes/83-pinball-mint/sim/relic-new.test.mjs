@@ -29,16 +29,14 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
   check(noUp.length === 0, `每種都有 Lv2／Lv3 升階文案${noUp.length ? `（缺：${noUp.map(r => r.id)}）` : ''}`);
 }
 
-// ---- 2. 狸囃子腹鼓／鬼瓦面：拿到當下就補，升到 Lv3 為止 ----
+// ---- 2. 狸囃子腹鼓：拿到當下就補，升到 Lv3 為止 ----
 {
   const api = load();
   api.startStage(0, 'campaign');
   const run = api.run;
-  const drops0 = run.dropsLeft, nudge0 = run.nudgesLeft;
+  const drops0 = run.dropsLeft;
   api.grantRelic('tanuki_drum');
-  api.grantRelic('oni_gawara');
   check(run.dropsLeft === drops0 + 1, `狸囃子：當下彈珠 ${drops0} → ${run.dropsLeft}`);
-  check(run.nudgesLeft === nudge0 + 1, `鬼瓦面：當下拍台 ${nudge0} → ${run.nudgesLeft}`);
   for (let i = 0; i < 5; i++) api.grantRelic('tanuki_drum');
   check(api.relicLv('tanuki_drum') === 3, '升階上限 Lv.3');
 }
@@ -86,23 +84,21 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
   check(last === Math.round(plain * 2.6), `最後一顆 Lv.3 ×2.6（${plain} → ${last}）`);
 }
 
-// ---- 5. 天狗羽扇：拍台生錢，而且托得更高 ----
+// ---- 5. 天狗羽扇：沒進中央的吹回去，每波幾次＝等級；鬼瓦面：進中央多給現金 ----
 {
   const api = load();
   api.startStage(0, 'campaign');
   const run = api.run;
-  run.relicLevels = { tengu_uchiwa: 2 };
-  run.balls.length = 0;
-  api.launchFromPlunger(0.9);
-  for (let i = 0; i < 400 && !run.balls.some(b => b.inPlay); i++) api.stepPhysics(1 / 120);
-  check(run.balls.some(b => b.inPlay), '彈珠已經進盤面');
-  const cashBefore = run.cash;
-  const vyBefore = run.balls.find(b => b.inPlay).vy;
-  run.nudgeCd = 0;
-  api.nudgeCabinet(-1);
-  const vyAfter = run.balls.find(b => b.inPlay).vy;
-  check(run.cash === cashBefore + 30, `Lv.2 拍台 +$30（${cashBefore} → ${run.cash}）`);
-  check(vyAfter <= vyBefore - 68 - 92 + 1, `多托了一截（vy ${Math.round(vyBefore)} → ${Math.round(vyAfter)}）`);
+  run.mutator = null;
+  const land = (x, lv) => {
+    run.relicLevels = lv; run.relics = Object.keys(lv); run.balls.length = 0; run.dropsLeft = 5; api.launchFromPlunger(0.6); run.balls.length = 1;
+    Object.assign(run.balls[0], { inPlay: true, x, y: 900, vx: 0, vy: 60, val: 100 });
+    const c = run.cash; api.stepPhysics(1 / 120); return { cash: run.cash - c, up: !!run.balls.length && run.balls[0].vy < -500 };
+  };
+  check(land(278, { tengu_uchiwa: 2 }).cash > 0, '天狗羽扇：進中央的不吹');
+  check(land(200, { tengu_uchiwa: 2 }).up && land(200, { tengu_uchiwa: 2 }).up && !land(200, { tengu_uchiwa: 2 }).up, '天狗羽扇 Lv.2：每波吹回 2 顆');
+  const plain = land(278, {}).cash, oni = [1, 2, 3].map(l => land(278, { oni_gawara: l }).cash - plain);
+  check(oni.join() === '100,180,300', `鬼瓦面：進中央多 ${oni}`);
 }
 
 // ---- 6. 極印鎚／鯉幟／惠比壽釣針：整波打下來真的有多賺 ----
@@ -134,6 +130,20 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
   }
   Math.random = realRandom;
   check(withR > without, `三種御守 Lv.3 的營收比沒帶高（${without} → ${withR}）`);
+}
+
+// ---- 7. 發動演出：真的生效才算一次，沒帶的不算 ----
+{
+  const api = load();
+  api.startStage(0, 'campaign');
+  const run = api.run;
+  run.relicLevels = { heavy_anvil: 1, brass_polish: 1, tanuki_drum: 1 };
+  run.pegs.filter(p => p.type === 'empty' || p.type === 'basic').forEach(p => { p.type = 'gold'; p.level = 1; });
+  const balls = run.dropsLeft;
+  for (let n = 0; run.wave === 0 && run.dropsLeft > 0 && n < 200; n++) { api.launchFromPlunger(0.35 + (n % 7) * 0.09); for (let i = 0; i < 2400 && run.balls.some(b => !b.gone); i++) api.stepPhysics(1 / 120); }
+  const f = run.relicN;
+  check(f.heavy_anvil > 0 && f.heavy_anvil <= balls && f.brass_polish > 0 && f.tanuki_drum >= 1, `發動次數：鐵砧 ${f.heavy_anvil}（${balls} 顆珠）、研磨膏 ${f.brass_polish}、腹鼓 ${f.tanuki_drum}`);
+  check(Object.keys(f).every(k => run.relicLevels[k]), '沒帶的小物不會跳');
 }
 
 console.log(fail === 0 ? '\n全部通過' : `\n失敗 ${fail} 項`);

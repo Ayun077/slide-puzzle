@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>開場漫畫出現方式比較</title>
+<!-- 開場漫畫比較頁：文字、順序直接讀遊戲的 comics.js，只換「怎麼出現」。不碰玩家存檔。
+     網址可帶 ?v=now|A|B|C 和 &n=1～10（直接看第幾格） -->
+<link rel="stylesheet" href="../comic.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#cfcfcf;color:#111;font:900 15px/1.35 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pick{height:52px;display:flex;justify-content:center;background:#fff;border-bottom:4px solid #111}
+#pick button{flex:0 1 112px;border-right:3px solid #111}#pick button:first-child{border-left:3px solid #111}#pick [aria-pressed=true]{background:#ffe100}
+#phone{position:relative;width:min(100vw,430px);height:min(calc(100dvh - 52px),880px);margin:0 auto;overflow:hidden;background:#111}
+#prologue{cursor:pointer;user-select:none}#prologue .pro-bar{z-index:50}
+#end{position:absolute;inset:0;z-index:90;display:grid;place-items:center;background:#ffe100}#end[hidden]{display:none}
+#end button{min-height:56px;padding:0 30px;background:#e8112d;color:#fff;border:4px solid #111;font-size:20px}
+/* A 先暗著：整頁一開始就在，沒輪到的格子壓暗、不出字 */
+.A .pro-panel{visibility:visible;filter:grayscale(1) brightness(.24)}
+.A .pro-panel.on{filter:none}
+.A .pro-panel:not(.on) :is(.pro-cap,.pro-say){visibility:hidden}
+/* B、C 共用的直式大圖 */
+.pro-panel>.bg{display:none;position:absolute;inset:0}.pro-panel>.bg>svg{position:absolute;inset:0;width:100%;height:100%}
+.pro-panel.big>:not(.bg){display:none}.pro-panel.big>.bg{display:block}
+#prologue .bg .pro-cap{font-size:min(25px,6.4cqw);padding:7px 15px 10px;max-width:86%}
+#prologue .bg .pro-say{font-size:min(24px,6.2cqw);padding:13px 21px 15px;max-width:74%;inset:auto}
+#prologue .bg .pro-say.big{font-size:min(30px,7.7cqw);max-width:84%;padding:16px 25px 18px}
+/* B 一格一頁 */
+.B .pro-page,.C .pro-page{display:block;position:relative;background:#111}
+.B .pro-panel{position:absolute;inset:0;border-width:0}
+.B .pro-panel.on{animation:none}.B .pro-panel.on.new{animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(100%)}}
+/* C 越疊越滿：新的一格占滿剩下的地方，看過的縮回自己的位置 */
+.C .pro-panel{position:absolute;transition:left .24s ease-out,top .24s ease-out,width .24s ease-out,height .24s ease-out}
+.C .pro-panel.on{animation:none}.C .pro-panel.on.new{animation:rise .24s ease-out}
+@keyframes rise{from{transform:translateY(60%)}}
+#phone.still .pro-panel,#phone.still .pro-panel.on.new{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.pro-panel,.pro-panel.on.new{animation:none!important;transition:none!important}}
+</style>
+<nav id="pick"><button data-v="now">現在</button><button data-v="A">A 先暗著</button><button data-v="B">B 一格一頁</button><button data-v="C">C 越疊越滿</button></nav>
+<div id="phone"><div id="prologue" class="prologue full"><div id="proPage" class="pro-page"></div><div class="pro-bar"><button id="proSkip" type="button">略過</button><b>點一下繼續 →</b></div></div>
+<div id="end" hidden><button type="button">再看一次</button></div></div>
+<script src="../cards.js"></script><script src="../events.js"></script><script src="../portraits.js"></script><script src="../comics.js"></script>
+<script>
+const KIT=window.DESK_COMIC_KIT,{K,Y,R,L,svg,bricks,coin,burst,you,back,paper,castle,smoke,vault}=KIT,PAGES=window.DESK_COMICS.prologue;
+const COL={king:'#9b6fd6',hero:'#f0d27a',slime:'#62c983',skeleton:'#d8d4c6',mimic:'#e0b25a',goblin:'#7fa05a',accountant:'#cfc9b8'};
+const at=(who,mood,x,y,z)=>window.DESK_PORTRAIT(who,COL[who],undefined,mood).replace('<svg viewBox',`<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`);
+// 直式大圖：430×930，貼齊底邊；第二格以後在 C 會先裁掉上面，要緊的東西放在 y>430
+const W=430,H=930,T=b=>svg(W,H,b);
+const desk=(y,f=R)=>`<rect x="-10" y="${y}" width="450" height="${H-y+20}" fill="${f}" ${L}/><path d="M-10 ${y+15} H440" stroke="#fff" stroke-width="5"/>`;
+const cave=`<path d="M-10 -10 H440 V150 L416 96 L394 214 L366 84 L340 146 L314 60 L280 108 L250 44 L204 88 L164 36 L128 124 L98 70 L64 206 L36 98 L12 176 L-10 110 Z" fill="${K}"/>`;
+const cloud=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-50 14 Q-62 -8 -38 -12 Q-30 -36 -4 -28 Q18 -44 32 -18 Q58 -18 50 14 Z" fill="#ffc400" stroke="#d99a00" stroke-width="3"/>`;
+const stamp=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 -20 V-48 Q-24 -58 -24 -72 Q-24 -92 0 -92 Q24 -92 24 -72 Q24 -58 14 -48 V-20 Z" fill="#b5793f" ${L}/><rect x="-34" y="-22" width="68" height="22" fill="${K}" ${L}/><path d="M-28 6 H28" stroke="${R}" stroke-width="8" stroke-linecap="round"/></g>`;
+const form=(x,y,s,ok)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-42" y="-54" width="84" height="108" fill="#fff" ${L}/>${ok?`<circle r="27" fill="none" stroke="${R}" stroke-width="10"/>`:`<path d="M-24 -24 L24 24 M24 -24 L-24 24" stroke="${K}" stroke-width="12" stroke-linecap="round"/>`}</g>`;
+const banner=x=>`<path d="M${x} -10 V330 l38 34 l38 -34 V-10 Z" fill="#ffc400" stroke="#d99a00" stroke-width="4"/>`;
+// say：每個泡泡的位置（跟 comics.js 的 say 同順序）
+const BIG=[[
+ {say:[],art:()=>T(`${cave}<path d="M-10 838 L60 822 L140 842 L230 824 L330 844 L440 826 V940 H-10 Z" fill="${K}"/>${burst(330,452,2.3)}${at('hero','happy',-92,330,450)}${at('slime','shock',250,196,176)}${at('mimic','sad',266,694,164)}`)},
+ {say:['right:12px;top:66px'],art:()=>T(`${cloud(90,190,1.5)}${cloud(330,120,1.2)}<g transform="translate(-6 330) scale(1.72)"><path d="M8 330 V176 L36 146 L52 164 L70 120 L104 92 L122 118 L142 104 L160 142 L178 132 L214 172 V330 Z" fill="#fff" ${L}/><path d="M-8 182 L36 140 L30 126 L104 66 L116 88" fill="none" stroke="${R}" stroke-width="14" stroke-linejoin="round"/><path d="M150 182 h34 v32 h-34 Z M167 182 v32 M150 198 h34" fill="${Y}" ${L}/></g>${smoke(300,470,1.3)}<rect x="-10" y="846" width="450" height="100" fill="${K}"/>${at('king','nervous',150,520,336)}${at('skeleton','angry',28,560,150)}${at('mimic','angry',-24,700,166)}${at('slime','sad',116,722,142)}`)},
+ {say:['right:12px;top:66px'],art:()=>T('')}
+],[
+ {say:['right:14px;top:74px'],art:()=>T(`<rect x="-10" y="800" width="450" height="140" fill="${K}"/><circle cx="215" cy="430" r="196" fill="${K}" ${L}/><circle cx="215" cy="430" r="166" fill="#333" stroke="#fff" stroke-width="6"/><path d="M98 312 L215 430 M215 264 V430 M332 312 L215 430 M130 350 Q215 392 300 350 M158 380 Q215 404 272 380" fill="none" stroke="#aaa" stroke-width="4"/>${at('king','shock',-34,470,360)}${at('accountant','nervous',246,620,206)}${coin(216,846,10,1.5)}`)},
+ {say:['left:0;right:0;margin:0 auto;width:fit-content;top:16px'],art:()=>T(`<path d="M34 940 V330 H396 V940 Z" fill="#ffc400" ${L}/>${at('skeleton','nervous',28,430,374)}${desk(782)}${paper(80,800,1.25,-10)}${paper(196,812,1.25,6)}${paper(330,802,1.25,-5)}`)},
+ {say:['right:12px;top:66px'],art:()=>T(`<rect x="-10" y="-10" width="450" height="950" fill="${K}"/><path d="M50 940 V640 Q215 420 380 640 V940 Z" fill="${Y}" stroke="#fff" stroke-width="7"/>${you(215,640,1.75)}<path d="M292 800 V790 Q292 780 302 780 H324 Q334 780 334 790 V800" fill="none" stroke="#fff" stroke-width="6"/><rect x="266" y="800" width="94" height="62" fill="${R}" stroke="#fff" stroke-width="5"/>`)},
+ {say:['left:12px;top:22px','right:12px;top:128px'],art:()=>T(`${at('king','happy',66,330,400)}${desk(760)}${back(86,560,2)}`)}
+],[
+ {say:[],art:()=>T(`${bricks(430,-10,800,'#ffe100','#ffc400')}<rect x="30" y="270" width="370" height="540" fill="#ffc400" stroke="${K}" stroke-width="10"/>${form(130,410,1.6,1)}${form(300,410,1.6,0)}${at('slime','happy',14,560,214)}${at('goblin','angry',204,556,224)}${desk(764)}`)},
+ {say:['right:12px;top:66px'],art:()=>T(`<g opacity=".55">${castle(215,640,2.1,false,'#f7a3ae')}</g><path d="M-10 940 V650 H20 v-40 h52 v40 h50 v-40 h52 v40 h50 v-40 h52 v40 h50 v-40 h52 v40 h50 v-40 h72 V940 Z" fill="#fff" ${L}/><path d="M-10 712 H440 M-10 772 H440 M60 650 v62 M180 650 v62 M300 650 v62 M120 712 v60 M240 712 v60 M360 712 v60" stroke="${K}" stroke-width="3"/>${at('hero','happy',-40,540,286)}${at('king','nervous',196,560,266)}<rect x="-10" y="820" width="450" height="120" fill="${K}"/>`)},
+ {say:['right:12px;top:22px'],art:()=>T(`${banner(30)}${banner(177)}${banner(324)}${at('king','happy',84,320,410)}${stamp(120,690,1.5)}${desk(770)}${back(360,700,1.6)}`)}
+]];
+BIG[0][2].art=()=>T(`<rect x="-10" y="-10" width="450" height="950" fill="${Y}"/>${bricks(430,-10,760,'#fff','#c9c9c9')}<rect x="26" y="400" width="378" height="380" fill="${K}"/>${at('skeleton','happy',58,440,316)}<rect x="26" y="400" width="378" height="380" fill="none" stroke="${R}" stroke-width="16"/>${desk(752)}${at('slime','happy',-26,640,190)}${at('goblin','happy',252,634,200)}${paper(200,770,1,82)}${[[66,470,-20],[120,430,24],[360,500,8],[330,440,-8],[210,420,14],[196,690,-12],[240,720,20]].map(c=>coin(c[0],c[1],c[2],1.4)).join('')}`);
+// C 第二頁的第二格會先橫著放一下，用橫式構圖
+const WIDE=()=>svg(430,280,`<rect x="-10" y="-10" width="450" height="300" fill="#ffc400"/>${at('skeleton','nervous',4,52,190)}${desk(224).replace(/height="\d+"/,'height="80"')}${paper(250,226,.8,-8)}${paper(350,230,.8,8)}`);
+// C 的位置：第 n 格出現時，前 n 格各在哪（左、上、寬、高 %）；b＝大圖、w＝橫圖、s＝原本的小圖
+const a=1000/31,b1=200/7.2;
+const LAY={g3:[[[0,0,100,100,'b']],[[0,0,100,a,'s'],[0,a,100,100-a,'b']],[[0,0,100,a,'s'],[0,a,100,a,'s'],[0,2*a,100,100-2*a,'s']]],
+ g13:[[[0,0,100,100,'b']],[[0,0,100,b1,'s'],[0,b1,100,100-b1,'b']],[[0,0,100,b1,'s'],[0,b1,100,b1,'w'],[0,2*b1,100,100-2*b1,'b']],[[0,0,100,b1,'s'],[0,b1,50,b1,'s'],[50,b1,50,b1,'s'],[0,2*b1,100,100-2*b1,'s']]]};
+
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
+let v=q.get('v')||'now',pg=0,n=0,last=0;
+// B 十格連著播，不分頁，換頁時背後才不會閃黑
+const pages=()=>v==='B'?[{grid:'g3',panels:PAGES.flatMap(p=>p.panels)}]:PAGES,big=()=>v==='B'?[BIG.flat()]:BIG;
+const wrap=s=>s.wb?s.t.replace(s.wb,'<wbr>'+s.wb):s.t;
+const cap=p=>p.cap?`<p class="pro-cap">${p.cap}</p>`:'';
+function page(){
+ const P=pages()[pg];$('#proPage').className='pro-page '+P.grid;
+ $('#proPage').innerHTML=P.panels.map((p,i)=>`<div class="pro-panel ${p.bg||''}">${p.art(at)}${cap(p)}${(p.say||[]).map(s=>`<p class="pro-say ${s.at}">${wrap(s)}</p>`).join('')}${v==='B'||v==='C'?`<div class="bg"><div class="art"></div>${cap(p)}${(p.say||[]).map((s,j)=>`<p class="pro-say ${/big/.test(s.at)?'big':''}" style="${big()[pg][i].say[j]}">${wrap(s)}</p>`).join('')}</div>`:''}</div>`).join('');
+ if(v==='B'||v==='C')[...$('#proPage').children].forEach((el,i)=>{el.querySelector('.art').outerHTML=big()[pg][i].art()});
+ n=0;step();
+}
+function step(){
+ const l=[...$('#proPage').children];l.forEach(e=>e.classList.remove('new'));
+ l[n].classList.add('on');if(n)l[n].classList.add('new');n++;
+ if(v==='B')l.forEach((e,i)=>{e.classList.toggle('big',true);e.style.zIndex=i});
+ if(v==='C')LAY[PAGES[pg].grid][n-1].forEach((r,i)=>{const e=l[i],g=2.5;
+  e.style.left=`calc(${r[0]}% + ${r[0]?g:0}px)`;e.style.top=`calc(${r[1]}% + ${r[1]?g:0}px)`;
+  e.style.width=`calc(${r[2]}% - ${r[2]<100?g:0}px)`;e.style.height=`calc(${r[3]}% - ${r[3]<100?g:0}px)`;
+  e.classList.toggle('big',r[4]!=='s');
+  if(pg===1&&n===3&&i===2)e.querySelector('.bg .pro-say').style.cssText='right:8px;top:8px;max-width:50%;font-size:min(19px,5cqw);padding:9px 14px 11px';
+  if(r[4]==='w'){const s=e.querySelector('.bg>svg');s.outerHTML=WIDE();const t=e.querySelector('.bg .pro-say');t.style.cssText='right:10px;top:12px;max-width:54%;font-size:min(20px,5.2cqw)'}});
+}
+function next(){if(Date.now()-last<200)return;last=Date.now();
+ if(n<pages()[pg].panels.length)return step();
+ if(++pg<pages().length)return page();
+ $('#end').hidden=false}
+function start(){pg=0;last=0;$('#end').hidden=true;$('#prologue').className='prologue full '+v;document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));page()}
+$('#pick').onclick=e=>{const b=e.target.closest('button');if(b){v=b.dataset.v;start()}};
+$('#prologue').onclick=next;$('#proSkip').onclick=e=>{e.stopPropagation();$('#end').hidden=false};$('#end').onclick=start;
+if(q.get('n'))$('#phone').classList.add('still');start();for(let i=1;i<(+q.get('n')||1);i++){last=0;next()}setTimeout(()=>{document.querySelectorAll('.new').forEach(e=>e.classList.remove('new'));$('#phone').classList.remove('still')},300);
+</script></html>

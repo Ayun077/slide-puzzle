@@ -226,6 +226,8 @@ func _piece(kind: String, id: String, box: Vector2) -> Button:
 	if not have and not hidden:
 		if kind == "pet":  # 皇冠疊在身上，用半透明會變成一塊黑：整隻塗成同一個顏色
 			pic.material = _flat(Color("#56766f"))
+		elif id.begins_with("specimen_"):
+			pic.material = _plaque(Color("#5f827a"), Color("#304a44"))
 		else:
 			pic.modulate = Color(0.45, 0.55, 0.52, 0.7) if kind in ["theme", "expansion"] else Color(0.14, 0.24, 0.22, 0.5)
 	var need := pic.custom_minimum_size
@@ -248,12 +250,35 @@ func _piece(kind: String, id: String, box: Vector2) -> Button:
 	return b
 
 
+static var _flat_sh: Shader  # 只編譯一次：每張影子各編一份，十幾張就要將近一秒
+
+
 static func _flat(c: Color) -> ShaderMaterial:
+	if _flat_sh == null:
+		_flat_sh = Shader.new()
+		_flat_sh.code = "shader_type canvas_item; uniform vec4 ink : source_color; void fragment() { COLOR = vec4(ink.rgb, step(0.6, COLOR.a)); }"
+	var mat := ShaderMaterial.new()
+	mat.shader = _flat_sh
+	mat.set_shader_parameter("ink", c)
+	return mat
+
+
+## 標本的影子：整塊塗成單色只剩一個方塊，所以木牌和魚分兩個顏色
+static func _plaque(wood: Color, fish: Color) -> ShaderMaterial:
 	var sh := Shader.new()
-	sh.code = "shader_type canvas_item; uniform vec4 ink : source_color; void fragment() { COLOR = vec4(ink.rgb, step(0.6, COLOR.a)); }"
+	sh.code = """shader_type canvas_item;
+uniform vec4 wood : source_color;
+uniform vec4 fish : source_color;
+void fragment() {
+	vec3 c = COLOR.rgb;
+	float d = min(min(distance(c, vec3(0.545, 0.353, 0.204)), distance(c, vec3(0.788, 0.608, 0.404))), distance(c, vec3(0.42)));
+	bool is_fish = d > 0.12 && max(c.r, max(c.g, c.b)) > 0.4;
+	COLOR = vec4(is_fish ? fish.rgb : wood.rgb, step(0.6, COLOR.a));
+}"""
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
-	mat.set_shader_parameter("ink", c)
+	mat.set_shader_parameter("wood", wood)
+	mat.set_shader_parameter("fish", fish)
 	return mat
 
 
@@ -347,6 +372,8 @@ func _about(kind: String, id: String) -> void:
 		cc.add_child(pic)
 		if not have and kind == "pet":
 			pic.material = _flat(Color("#8a6845"))
+		elif not have and id.begins_with("specimen_"):
+			pic.material = _plaque(Color("#a07c52"), Color("#5e4227"))
 		elif not have:
 			cc.modulate = Color(0.25, 0.17, 0.1, 0.5)
 		var v := VBoxContainer.new()

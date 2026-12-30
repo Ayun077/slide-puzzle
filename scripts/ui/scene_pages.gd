@@ -88,51 +88,21 @@ func _open(key: String, title: String, back: Callable, paint: Callable, extra: A
 	return page
 
 
-func _wood_key(text: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(96, 76)
-	b.add_theme_font_size_override("font_size", 32)
-	PixelUi.key(b, PixelUi.WOOD, "wood")
-	b.pressed.connect(cb)
-	return b
-
-
 func _hud(title: String, back: Callable, extra: Array, ask: Callable) -> Control:
-	var row := HBoxContainer.new()
+	var head: Array = PageDeco.head_row(back, ask)
+	var row: HBoxContainer = head[0]
 	row.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	row.offset_left = 24
 	row.offset_right = -24
 	row.offset_top = 40 + Ui.safe_insets(m).x
-	row.add_theme_constant_override("separation", 12)
-	row.add_child(_wood_key("‹", back))
-	var board := PanelContainer.new()
-	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sb := PixelUi.box(PixelUi.WOOD, "wood", 1)
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 12
-	board.add_theme_stylebox_override("panel", sb)
-	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(board)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	board.add_child(h)
-	var t := _cream(title, 32)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Ui.fit_clip(t, 18)
-	h.add_child(t)
+	head[1].add_child(PageDeco.head_title(title))
 	for e in extra:
-		h.add_child(e)
-	if ask.is_valid():
-		row.add_child(_wood_key("？", ask))
+		head[1].add_child(e)
 	return row
 
 
 func _cream(s: String, fs: int) -> Label:
-	var l := Ui.label(s, fs, PixelUi.CREAM)
-	PixelUi.style_label(l, true)
-	return l
+	return PageDeco.wood_text(s, fs)
 
 
 func _put(c: Control, x: float, y: float, w: float, h: float) -> Control:
@@ -902,7 +872,7 @@ func _paint_shelf(img: Image, items: Array) -> void:
 
 func show_custom() -> void:
 	var list: Array = SaveData.store.data["custom"]
-	_open("cus", tr("我的關卡"), m.show_challenges, _paint_easel, [], func() -> void:
+	_open("cus" + "|".join(_half_done()), tr("我的關卡"), m.show_challenges, _paint_easel, [], func() -> void:
 		m.rule_sheet(tr("怎麼玩"), [["brush", tr("畫一張像素圖，就會自動變成保證有解的關卡！")], ["blocks", tr("每種顏色的格數要是 3 的倍數。")]]))
 	var cw := 74
 	var cx := int(W * 0.42) - cw / 2
@@ -912,7 +882,7 @@ func show_custom() -> void:
 	t.size = Vector2(cw, 20) * U
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(t)
-	_two_lines(t, tr("畫新關卡"), "", false, 28)
+	_two_lines(t, tr("畫新關卡" if _half_done().is_empty() else "繼續畫"), "", false, 28)
 	_hot(W - 48, 74, 44, 62, _import_dialog)
 	_sign(W - 48, 131, 44, 17, tr("匯入"), "", _import_dialog)
 	var scroll := ScrollContainer.new()
@@ -986,7 +956,7 @@ func _work_dialog(i: int) -> void:
 		m._close_dialog()
 		cb.call(i)
 	m._dialog = Ui.overlay(m, String(e["name"]), "", Ui.ACCENT, [
-		[tr("玩"), act.bind(m._play_custom), Ui.ACCENT], [tr("編輯"), act.bind(m._open_editor)],
+		[tr("玩"), act.bind(m._play_custom), Ui.ACCENT], [tr("繼續畫" if not ACustom.draft(e.get("draft")).is_empty() else "編輯"), act.bind(m._open_editor)],
 		[tr("分享"), act.bind(m._share_custom)], [tr("刪除"), act.bind(m._ask_delete_custom)], [tr("返回"), m._close_dialog]], pic)
 
 
@@ -1004,18 +974,41 @@ func _import_dialog() -> void:
 			m._close_dialog(), Ui.ACCENT], [tr("取消"), m._close_dialog]], ed)
 
 
-## 畫紙：淡藍方格＋一個大加號
-static func _canvas(img: Image, x: int, y: int, s: int) -> void:
+## 畫到一半的新圖（沒有就是空的）
+func _half_done() -> Array:
+	return ACustom.crop(ACustom.draft(SaveData.store.data["draft"]).get("r", []))
+
+
+## 畫紙：淡藍方格＋一個大加號；有畫到一半的圖就畫那張圖
+static func _canvas(img: Image, x: int, y: int, s: int, rows: Array = []) -> void:
 	_box(img, x, y, s, s, Color("#fffdf6"))
 	for k in range(6, s - 2, 6):
 		_r(img, x + k, y + 1, 1, s - 2, Color("#dbe8ee"))
 		_r(img, x + 1, y + k, s - 2, 1, Color("#dbe8ee"))
 	var c := Vector2i(x + s / 2, y + 27)
+	if not rows.is_empty():
+		var o := c - Vector2i(String(rows[0]).length(), rows.size()) * 2
+		for edge: bool in [true, false]:  # 先描邊再上色
+			for j in rows.size():
+				for i in String(rows[j]).length():
+					var ch := String(rows[j])[i]
+					if ch == ".":
+						continue
+					if edge:
+						_r(img, o.x + i * 4 - 1, o.y + j * 4 - 1, 6, 6, INK)
+					else:
+						_block_dot(img, o + Vector2i(i, j) * 4, Color(String(ACustom.APictures.COLORS[ch])))
+		return
 	_r(img, c.x - 5, c.y - 14, 10, 28, INK)
 	_r(img, c.x - 14, c.y - 5, 28, 10, INK)
 	_r(img, c.x - 4, c.y - 13, 8, 26, Color("#e8823a"))
 	_r(img, c.x - 13, c.y - 4, 26, 8, Color("#e8823a"))
 	_r(img, c.x - 4, c.y - 13, 2, 26, Color("#f7a663"))
+
+
+static func _block_dot(img: Image, at: Vector2i, c: Color) -> void:
+	_r(img, at.x, at.y, 4, 4, c)
+	_r(img, at.x, at.y, 4, 1, c.lightened(0.35))
 
 
 ## 草地上的畫架，信箱收朋友的關卡，作品夾在曬衣繩上
@@ -1033,7 +1026,7 @@ func _paint_easel(img: Image) -> void:
 		for y in range(40, 158):
 			_r(img, cx + s * (4 + (y - 40) * 40 / 118) - 2, y, 5, 1, INK)
 			_r(img, cx + s * (4 + (y - 40) * 40 / 118) - 1, y, 3, 1, Color("#b87c48"))
-	_canvas(img, cx - 37, 48, 74)
+	_canvas(img, cx - 37, 48, 74, _half_done())
 	_box(img, cx - 42, 121, 84, 6, Color("#e0ad74"))
 	for k in 5:  # 顏料
 		_block(img, cx - 34 + k * 14, 112, 10, Color(BLOCKS[k]))

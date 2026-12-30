@@ -1,0 +1,17 @@
+/* 配色五項提案：<html data-c="1 2 3 4 5"> 有哪個號碼就開哪一項；5（收掉舊色）在 color-rules.html 裡直接換 style.css 的色碼 */
+
+/* 1 選中的一律淺紅，黃色留給錢和可以領的 */
+html[data-skin][data-c~="1"]:not(#_):not(#_):not(#_) :is(#hubContent > .codex-tabs .sub-pill.active, .rank-switch button.on) { background: #ff7d6a; color: #29211f; }
+html[data-skin="day"][data-c~="1"]:not(#_):not(#_):not(#_) .b-tab.active { background: #ff7d6a !important; color: #29211f !important; }
+html[data-skin][data-c~="1"]:not(#_):not(#_):not(#_) .hub-content.gold .mbox-cell.sel .mbox-well { box-shadow: 0 0 0 4px #ff7d6a; }
+html[data-skin][data-c~="1"]:not(#_):not(#_):not(#_) .hub-content.gold .mbox-cell em.use { background: #ff7d6a; }
+
+/* 2 晚上最底層也暗下來，比元件的墨色亮一階 */
+html[data-skin="night"][data-c~="2"]:not(#_):not(#_):not(#_) .hub-view { background: #4a3e3a !important; }
+
+/* 3 做完、使用中：紙底細框淡墨字（還能按的「拿下」不算） */
+html[data-skin][data-c~="3"]:not(#_):not(#_):not(#_) .show-btn.worn:disabled { background: #eae3d0; color: #6b5139; border: 2px solid #94866c; box-shadow: none; opacity: 1; }
+html[data-skin="night"][data-c~="3"]:not(#_):not(#_):not(#_) .look-bar .show-btn.worn:disabled { background: transparent; color: #cfc19c; border-color: #6b5f58; } /* 這一顆直接放在墨色牆上，亮紙底會比主按鈕還搶眼 */
+
+/* 4 晚上的新消息點用黃色 */
+html[data-skin="night"][data-c~="4"]:not(#_):not(#_):not(#_) :is(.b-tab.has-new, .sub-pill.has-dot)::after { background: #f6c453; border-color: #29211f; box-shadow: none; }

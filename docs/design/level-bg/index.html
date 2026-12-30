@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方塊露營 關卡背景比較</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#3f5d3a;color:#fff6e4;font:16px/1.5 "Microsoft JhengHei",sans-serif}
+header{position:sticky;top:0;z-index:2;background:#7a4f2e;border-bottom:4px solid #3a2414;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center}
+.g{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;color:#3a2414;background:#fffaf0;border:3px solid #3a2414;padding:5px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#e8823a;color:#fff}
+button:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+main{display:flex;gap:24px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:18px 16px 32px}
+#shots{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:14px}
+#shots button{padding:0;background:#7a4f2e;color:#fff6e4;text-align:center}
+#shots button[aria-pressed=true]{outline:5px solid #ffe066}
+#shots img{width:100%;display:block}
+@media(min-width:1500px){#shots{grid-template-columns:repeat(4,minmax(0,250px))}}
+</style></head><body>
+<header><div class="g" id="kinds"></div><div class="g" id="areas"></div></header>
+<main><div id="shots"></div></main>
+<script>
+const K=[['','現在','old'],['A','A 草地','a'],['B','B 遠景（定案）','b'],['C','C 露營桌','c']];
+const R=[['木工房',8],['小鎮',18],['森林',28],['花園',38],['沙灘',48],['碼頭',58],['湖邊',68],['雪山',78],['夜空',88],['城堡',98],['頭目',20]];
+let k='B',lv=18;
+const $=i=>document.getElementById(i),btn=(t,on,cb)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=cb;return b};
+function setKind(v){k=v;draw()}
+function setLevel(v){lv=v;draw()}
+function draw(){
+ $('kinds').replaceChildren(...K.map(q=>btn(q[1],q[0]==k,()=>setKind(q[0]))));
+ $('areas').replaceChildren(...R.map(q=>btn(q[0],q[1]==lv,()=>setLevel(q[1]))));
+ $('shots').replaceChildren(...K.map(q=>{const b=btn(q[1],q[0]==k,()=>setKind(q[0])),i=new Image;i.src=`shots/${q[2]}_${lv}.webp`;i.alt=q[1];b.prepend(i);return b}));
+}
+draw();
+</script></body></html>

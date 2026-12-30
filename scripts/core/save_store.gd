@@ -41,7 +41,8 @@ static func defaults() -> Dictionary:
 		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
 		"star_claimed": [],                               # 已經發過的星星獎勵（要幾顆星，見 star_rewards.gd，2026-12-17）
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
-		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
+		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]；改到一半的多一個 draft（格式同下）
+		"draft": {},                                        # 還沒存成作品的新圖 {r 圖, n 名稱, d 難度, w 上一步的圖}（2026-12-30）
 		"shop": Products.default_shop(),                   # 商店：移除廣告、主題、方塊造型
 		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 75, "music_vol": 55, "play_mode": "offwork", "colorblind": false, "frame_level": 0, "notify": true, "idle_hint": true},
 		"win_streak": 0,                                                               # 主線連勝次數

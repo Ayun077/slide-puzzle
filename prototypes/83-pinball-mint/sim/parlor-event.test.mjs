@@ -14,11 +14,11 @@ for (let i = 0; i < 1200; i++) {
   api.save.gems = 9999; // 入場費會扣金錠
   api.startStage(10, 'campaign');
   const run = api.run;
-  run.wave = 2; run.cash = 90896; run.nudgesLeft = 5; run.wrenchLeft = 2; run.dropsLeft = 6;
+  run.wave = 2; run.cash = 90896; run.wrenchLeft = 2; run.dropsLeft = 6;
   api.grantRelic('maneki');
   run.pegs.filter(p => p.type === 'empty').slice(0, 3).forEach(p => { p.type = 'gold'; p.level = 1; });
   run.pegs.filter(p => p.type === 'empty').slice(0, 1).forEach(p => { p.type = 'split'; p.level = 2; });
-  const before = { cash: run.cash, bill: api.currentWaveBill(), balls: run.dropsLeft, nudge: run.nudgesLeft, pull: run.wrenchLeft };
+  const before = { cash: run.cash, bill: api.currentWaveBill(), balls: run.dropsLeft, pull: run.wrenchLeft };
   const pins = run.pinPulls || 0;
   let done = 0;
   api.openParlorEvent(() => { done += 1; });
@@ -39,11 +39,11 @@ for (let i = 0; i < 1200; i++) {
   if (title === '猜骰子單雙') need((dCash === num(get) || dCash === num(cost)) && num(get) === -num(cost) && run.wrenchLeft === before.pull, `賭局要賺賠一樣多 ${dCash}`);
   else if (/帳單/.test(all)) need(api.currentWaveBill() - before.bill === (/帳單/.test(doc0.cost) ? num(cost) : num(get)), `帳單 ${api.currentWaveBill() - before.bill}／${cost}`);
   else if (/現金/.test(all)) need(dCash === (/\$/.test(cost) ? num(cost) : num(get)), `現金 ${dCash}`);
-  if (title === '店長招待') need(run.nudgesLeft - before.nudge === num(cost), '拍台次數');
+  if (title === '店長招待') need(run.eventSlotBonus === 1, '每個袋子 +1 倍');
   const dBall = run.dropsLeft - before.balls;
   if (title === '猜硬幣正反面') need(dBall === 3 || dBall === -2, `猜硬幣 ${dBall}`);
   else if (/這一波彈珠</.test(all)) need(dBall === (/這一波彈珠</.test(doc0.cost) ? num(cost) : num(get)), `彈珠數 ${dBall}`);
-  if (title === '店貓跳上機台') need(run.nudgesLeft === 0, '拍台歸零');
+  if (title === '店貓跳上機台') need(dBall === 2 && dCash === num(cost), `貓：珠 ${dBall}、現金 ${dCash}`);
   if (title === '學徒來幫忙') need(run.pinPulls === pins + 1, '細釘多一根');
   need(run.pegs.every(p => p.type !== 'empty' || (p.level || 1) === 1), '拿走的孔要乾淨');
 }

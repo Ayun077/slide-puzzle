@@ -115,21 +115,21 @@ func _gear() -> void:
 		["tarp", "tarp_big", tx + 40, ty + 1, false],
 		["camp_table", "camp_table", tx + 40, ty + 3, false],
 		["backpack", "backpack", tx + 22, ty + 5, false],
-		["camp_lantern", "camp_lantern", tx + 61, ty + 4, false],
-		["sleeping_bag", "sleeping_bag", tx - 15, ty + 7, false],
-		["camp_sign", "camp_sign", int(w * 0.385), hz + int(h * 0.25), false],
+		["camp_lantern", "camp_lantern", tx + 10, ty + 6, false],
+		["sleeping_bag", "sleeping_bag", tx - 12, ty + 7, false],
+		["camp_sign", "camp_sign", int(w * 0.37), hz + int(h * 0.25), false],
 		["logs", "log_bench", int(w * 0.455), int(h * 0.895), false],
 		["campfire", "firepit", tx, fire, false],
-		["camp_chair", "camp_chair", int(w * 0.67), int(h * 0.9), true],
+		["camp_chair", "camp_chair", int(w * 0.685), int(h * 0.9), true],
 		["cooler", "cooler", int(w * 0.6), int(h * 0.99), false],
 		["code_motorbike", "motorbike", int(w * 0.17), int(h * 0.8), false],
-		["pass_windmill", "windmill", int(w * 0.95), int(h * 0.76), false],
-		["pass_fox_statue", "fox_statue", int(w * 0.045), int(h * 0.82), false],
-		["fest_sakura_lantern", "stone_lantern", int(w * 0.965), int(h * 0.98), false],
-		["pass_wishing_well", "wishing_well", int(w * 0.055), int(h * 0.985), false],
-		["anchor", "anchor", int(w * 0.7), int(h * 0.985), false],
+		["pass_windmill", "windmill", int(w * 0.925), int(h * 0.76), false],
+		["pass_fox_statue", "fox_statue", int(w * 0.065), int(h * 0.785), false],
+		["fest_sakura_lantern", "stone_lantern", int(w * 0.935), int(h * 0.98), false],
+		["pass_wishing_well", "wishing_well", int(w * 0.08), int(h * 0.985), false],
+		["anchor", "anchor", int(w * 0.8), int(h * 0.985), false],
 		["code_stone_grandpa", "stone_grandpa", int(w * 0.38), int(h * 0.995), false],
-		["fest_snow_lantern", "snow_lantern", int(w * 0.53), int(h * 0.995), false],
+		["fest_snow_lantern", "snow_lantern", int(w * 0.5), int(h * 0.995), false],
 		["fest_koi_flag", "koi_flag", int(w * 0.5), hz + int(h * 0.09), false],
 		["fest_bamboo_lantern", "bamboo_lantern", int(w * 0.335), int(h * 0.87), false],
 		["fest_stone_frog", "stone_frog", int(w * 0.87), int(h * 0.84), false],
@@ -152,7 +152,7 @@ func _gear() -> void:
 			"tent":
 				lights.append([Vector2i(tx, ty - 5), maxi(16, int(h * 0.2)), Color("#ffc46b"), 0.65])
 			"camp_lantern":
-				lights.append([Vector2i(g[2], top + 4), maxi(10, int(h * 0.13)), Color("#ffe27a"), 0.6])
+				lights.append([Vector2i(g[2], top + 7), maxi(10, int(h * 0.13)), Color("#ffe27a"), 0.6])
 			"campfire":
 				anchors["fire"] = Vector2i(tx, fire - 3)
 				lights.append([Vector2i(tx, fire - 5), maxi(14, int(h * 0.2)), Color("#ffa64d"), 0.6])
@@ -161,7 +161,7 @@ func _gear() -> void:
 			"fest_sakura_lantern", "fest_snow_lantern", "fest_rabbit_lantern", "fest_bamboo_lantern", "fest_wood_torch":
 				lights.append([Vector2i(g[2], top + 6), 9, Color("#ffe9a8"), 0.5])
 	if _has("smores"):  # 插在營火旁、棉花糖伸到火上
-		PS.blit(img, "smores", tx + 3, fire - 12, false, INK)
+		PS.blit(img, "smores", tx, fire - 18, false, INK)
 	if int(o.get("carvings", 0)) > 0:
 		load("res://scripts/ui/carved_block.gd").paint(img, int(o["carvings"]), int(w * 0.165), int(h * 0.985))
 
@@ -544,13 +544,16 @@ func _lanterns(a: Vector2i, b: Vector2i, sag: int) -> void:
 		var f := float(i) / float(n)
 		var y := int(lerpf(a.y, b.y, f) + sin(f * PI) * sag)
 		_pp(a.x + i, y, INK)
-		if i % 7 == 3:
-			var c: Color = cols[int(i / 7.0) % cols.size()]
-			for dy in range(1, 3):
-				_pp(a.x + i, y + dy, c)
-				_pp(a.x + i + 1, y + dy, c.darkened(0.15))
-			_pp(a.x + i, y + 1, c.lightened(0.4))
-			lights.append([Vector2i(a.x + i, y + 2), 4, c.lightened(0.3), 0.5])
+		_pp(a.x + i, y - 1, Color("#7d5530"))
+		if i % 9 == 4:  # 3 格寬的燈泡，描邊才看得出形狀
+			var c: Color = cols[int(i / 9.0) % cols.size()]
+			var x0 := a.x + i - 1
+			var bulb := [".KKK.", "KHCCK", "KCCCK", "KCCcK", ".KKK."]
+			for by in 5:
+				for bx in 5:
+					if bulb[by][bx] != ".":
+						_pp(x0 - 1 + bx, y + 1 + by, {"K": INK, "H": c.lightened(0.6), "C": c, "c": c.darkened(0.18)}[bulb[by][bx]])
+			lights.append([Vector2i(x0 + 1, y + 3), 6, c.lightened(0.3), 0.5])
 
 
 func _flowers(x0: int, y0: int, fw: int, fh: int) -> void:

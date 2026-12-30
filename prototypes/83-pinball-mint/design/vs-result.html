@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>昭和遊技場：對戰結算比較</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+  :root { --P: #eae3d0; --U: #3d55c2; --N: #2b3d92; --K: #29211f; --R: #ff7d6a; --D: #a5332a; --Y: #f6c453; --M: #cfc19c; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #4a403b; color: var(--P); font-family: 'Shippori Mincho B1', 'Noto Serif TC', serif; font-weight: 800; }
+  nav { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; padding: 10px; background: var(--K); }
+  nav div { display: flex; gap: 5px; }
+  nav button { min-height: 40px; padding: 0 11px; font: inherit; font-size: 15px; color: var(--P); background: none; border: 2px solid #6b5f58; border-radius: 8px; cursor: pointer; }
+  nav button.on { color: var(--K); background: var(--Y); border-color: var(--Y); }
+  main { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; padding: 16px 0 30px; }
+  figure { width: 390px; } figcaption { padding: 0 4px 8px; font-size: 17px; }
+  .ph { position: relative; width: 390px; height: 760px; overflow: hidden; border-radius: 10px; background: var(--K); color: var(--K); }
+  .ph > canvas, .ph > img.now { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ph .who { position: absolute; }
+  .ph .lost { filter: grayscale(1) contrast(0.92); }
+  .btns { position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; gap: 9px; }
+  .btns button { flex: 1; min-height: 50px; font: inherit; font-size: 18px; color: var(--K); background: var(--P); border: 3px solid var(--K); border-radius: 8px; cursor: pointer; }
+  .btns button:last-child { flex: 1.7; background: var(--R); } .btns button:active { transform: translateY(2px); }
+  .dots { display: inline-flex; gap: 6px; } .dots i { width: 15px; height: 15px; border: 3px solid currentColor; border-radius: 50%; } .dots i.on { background: currentColor; }
+  .num { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; }
+  .seal { position: absolute; display: grid; place-items: center; writing-mode: vertical-rl; font-weight: 900; line-height: 1; color: var(--D); border: 5px solid var(--D); border-radius: 8px; background: var(--P); transform: rotate(-9deg); }
+  .go .seal { animation: slam 0.34s 0.75s cubic-bezier(0.3, 0, 0.6, 1) both; }
+  @keyframes slam { 0% { transform: rotate(-24deg) scale(2.6); opacity: 0; } 70% { transform: rotate(-9deg) scale(0.94); opacity: 1; } 100% { transform: rotate(-9deg); } }
+
+  /* 甲：隔著台子對坐 */
+  .a .title { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); padding: 9px 26px 11px; font-size: 30px; font-weight: 900; white-space: nowrap; background: var(--P); border: 4px solid var(--K); border-radius: 8px; }
+  .a .op { width: 412px; left: 41px; top: 104px; }
+  .a .me { left: -34px; top: 262px; width: 240px; height: 300px; }
+  .a .say { position: absolute; left: 14px; top: 108px; width: 124px; padding: 9px 10px; font-size: 16px; line-height: 1.4; color: var(--P); background: var(--K); border-radius: 8px; }
+  .a .slip { position: absolute; left: 18px; right: 18px; top: 520px; height: 138px; display: grid; grid-template-columns: 1fr 1fr; background: var(--P); border: 4px solid var(--K); border-radius: 10px; overflow: hidden; }
+  .a .slip > div { display: grid; justify-items: center; align-content: start; gap: 11px; } .a .slip > div + div { border-left: 4px solid var(--K); }
+  .a .slip b { width: 100%; padding: 5px 0 7px; font-size: 18px; text-align: center; color: var(--P); background: var(--D); } .a .slip > div + div b { background: var(--U); }
+  .a .slip .l .num { opacity: 0.62; } .a .slip > div { padding: 0 0 10px; }
+  .a .seal { width: 54px; height: 84px; font-size: 30px; top: 566px; left: 168px; }
+  .go.a .op { animation: rise 0.5s ease-out both; } @keyframes rise { from { transform: translateY(46px); } }
+
+  /* 乙：紅藍對開 */
+  .b .op { width: 400px; right: -76px; top: 24px; } .b .me { width: 400px; left: -80px; top: 288px; }
+  .b .tag { position: absolute; color: var(--P); } .b .tag b { display: block; font-size: 23px; } .b .num { font-size: 37px; margin: 7px 0 9px; }
+  .b .t1 { left: 20px; top: 30px; } .b .t2 { right: 20px; top: 474px; text-align: right; }
+  .b .seal { width: 86px; height: 86px; font-size: 54px; writing-mode: horizontal-tb; border-radius: 50%; }
+  .b .seal.w0 { right: 24px; top: 376px; } .b .seal.w1 { left: 24px; top: 158px; } .b .seal.d { left: 152px; top: 312px; }
+  .go.b .op { animation: fromR 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; } .go.b .me { animation: fromL 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  @keyframes fromR { from { transform: translateX(110%); } } @keyframes fromL { from { transform: translateX(-110%); } }
+
+  /* 丙：號外 */
+  .c .ext { position: absolute; left: 20px; top: 24px; width: 66px; height: 132px; display: grid; place-items: center; writing-mode: vertical-rl; font-size: 46px; font-weight: 900; line-height: 1; color: var(--P); background: var(--D); border-radius: 5px; }
+  .c .head { position: absolute; left: 20px; top: 172px; width: 66px; height: 330px; writing-mode: vertical-rl; display: flex; align-items: center; font-size: 45px; font-weight: 900; line-height: 66px; letter-spacing: 0.02em; white-space: nowrap; }
+  .c .pic { position: absolute; left: 100px; top: 24px; width: 270px; height: 478px; overflow: hidden; border: 4px solid var(--K); border-radius: 5px; }
+  .c .pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .c .op { width: 400px; left: -62px; bottom: 40px; } .c .me { width: 184px; left: -42px; bottom: -4px; }
+  .c .pic.sw .op { width: 184px; left: 114px; } .c .pic.sw .me { width: 400px; left: -80px; bottom: 40px; } .c .pic.sw .op { z-index: 2; } .c .pic:not(.sw) .me { z-index: 2; } .c .pic::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 1; background: var(--K); }
+  .c table { position: absolute; left: 20px; right: 20px; top: 516px; width: 350px; border-collapse: collapse; border-top: 4px solid var(--K); border-bottom: 4px solid var(--K); }
+  .c td { height: 62px; font-size: 21px; } .c tr + tr td { border-top: 2px solid var(--K); } .c td:nth-child(2) { text-align: center; } .c td:last-child { text-align: right; } .c .num { font-size: 33px; }
+  .c .seal { width: 52px; height: 82px; font-size: 29px; right: 14px; top: 408px; z-index: 3; }
+  .go.c { animation: news 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both; } @keyframes news { from { transform: rotate(200deg) scale(0.1); } }
+  @media (max-width: 830px) { main:not(.all) figure:not(.show) { display: none; } main { padding-top: 10px; } figcaption { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .ph, .ph * { animation: none !important; } }
+</style>
+</head>
+<body>
+<nav><div id="n1"></div><div id="n2"></div><div id="n3"></div></nav>
+<main id="m"></main>
+<script src="vs-result/brush.js"></script>
+<script>
+// 贏輸、對手一換，四格一起換。「現在」是遊戲裡的真實截圖（只有熟手師傅）
+const V = [['now', '現在（熟手師傅，遊戲截圖）'], ['a', '甲・隔台對坐'], ['b', '乙・紅藍對開'], ['c', '丙・號外']];
+const OP = {
+  vs_novice: ['見習師傅', '我、我贏了嗎？', '再讓我練一下！', '平手啊！'],
+  vs_skilled: ['熟手師傅', '下次早點放手。', '手感不錯嘛。', '再來一場？'],
+  vs_master: ['名人師傅', '你急了。', '這一手，我記住了。', '難分高下。'],
+  vs_shihan: ['師範', '還早得很。', '呵，總算有人來了。', '坐下，再打。']
+};
+const RES = { win: ['你贏了！', [1480, 1120], [2, 1]], lose: ['你輸了', [1120, 1480], [1, 2]], draw: ['平手', [1300, 1300], [1, 1]] };
+const q = new URLSearchParams(location.search), S = { v: q.get('v') || 'a', op: q.get('op') || 'vs_skilled', r: q.get('r') || 'win' };
+const B = VS_BRUSH, { P, U, N, K, R, D, Y, M } = B, $ = v => '$' + v.toLocaleString();
+const dots = n => `<span class="dots">${[0, 1].map(i => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+const btns = '<div class="btns"><button>離開</button><button>覆盤</button><button data-again>再戰一局</button></div>';
+const img = (id, cls) => `<img class="who ${cls}" src="vs-result/${id}.webp" alt="">`;
+
+const DRAW = {
+  a(x) { // 夜裡的店，燈打在對手身上，前面是你們打的那張台
+    B.box(-10, -10, 410, 780, N); [-6, 44, 346, 396].forEach(X => { B.blob([[X - 25, 500], [X - 25, 500], [X - 25, 268], [X, 222], [X + 25, 268], [X + 25, 500], [X + 25, 500]], K); B.disc(X, 316, 17, U, 40); });
+    B.poly([[190, -10], [300, -10], [420, 520], [60, 520]], Y);
+    B.poly([[-10, 478], [400, 478], [400, 770], [-10, 770]], K); B.poly([[-10, 490], [400, 490], [400, 770], [-10, 770]], D);
+    B.poly([[34, 500], [356, 500], [400, 700], [-10, 700]], K); B.poly([[42, 507], [348, 507], [388, 692], [2, 692]], M);
+    for (let r = 0; r < 5; r++) for (let i = 0; i < 9; i++) { const k = 0.8 + r * 0.06, X = 195 + (i - 4 + (r % 2) / 2) * 44 * k; B.disc(X, 520 + r * 40, 4.6, K); }
+  },
+  b() { // 一刀斜切：上半藍（對手）、下半紅（你）
+    B.box(-10, -10, 410, 780, U); for (let i = 0; i < 9; i++) B.brush([[-20, 40 + i * 52], [180, 20 + i * 50], [410, -20 + i * 48]], 5, N, [0.5, 0.4]);
+  },
+  b2() { B.poly([[-10, 452], [400, 296], [400, 770], [-10, 770]], D); for (let i = 0; i < 9; i++) B.brush([[-20, 500 + i * 46], [180, 428 + i * 46], [410, 340 + i * 46]], 5, '#8b2820', [0.5, 0.4]); B.brush([[-10, 452], [195, 374], [400, 296]], 15, K, [1, 1]); },
+  b3() { B.poly([[-10, 672], [400, 656], [400, 770], [-10, 770]], K); },
+  c() { B.box(-10, -10, 410, 780, P); for (let i = 0; i < 7; i++) B.brush([[-10, 60 + i * 112], [180, 66 + i * 112], [400, 58 + i * 112]], 2, '#dcd3ba', [0.4, 0.3]); },
+  c2(x, win) { const bg = win ? R : U, ray = win ? Y : N; x.fillStyle = bg; x.fillRect(0, 0, 270, 478); x.fillStyle = ray; for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; x.beginPath(); x.moveTo(135, 200); x.lineTo(135 + Math.cos(a) * 600, 200 + Math.sin(a) * 600); x.lineTo(135 + Math.cos(a + 0.2) * 600, 200 + Math.sin(a + 0.2) * 600); x.fill(); } }
+};
+function scene(cv, w, h, fn, ...a) { cv.width = w * 2; cv.height = h * 2; const x = cv.getContext('2d'); x.scale(2, 2); B.use(x); B.grp(5); fn(x, ...a); }
+
+const HTML = {
+  now: () => `<img class="now" src="vs-result/now-${S.r}.webp" alt="">`,
+  a([name, w, l, d], [t, m, n]) {
+    return `<canvas data-d="a"></canvas>${img(S.op, 'op')}<canvas class="who me" data-back></canvas><div class="title">${t}</div><p class="say">${S.r === 'win' ? l : S.r === 'lose' ? w : d}</p>
+      <div class="slip"><div class="${S.r === 'lose' ? 'l' : ''}"><b>你</b><span class="num">${$(m[0])}</span>${dots(n[0])}</div><div class="${S.r === 'win' ? 'l' : ''}"><b>${name}</b><span class="num">${$(m[1])}</span>${dots(n[1])}</div></div>${btns}`;
+  },
+  b([name], [t, m, n]) {
+    return `<canvas data-d="b"></canvas>${img(S.op, 'op' + (S.r === 'win' ? ' lost' : ''))}<canvas data-d="b2"></canvas>${img('vs_you', 'me' + (S.r === 'lose' ? ' lost' : ''))}<canvas data-d="b3"></canvas>
+      <div class="tag t1"><b>${name}</b><div class="num">${$(m[1])}</div>${dots(n[1])}</div><div class="tag t2"><b>你</b><div class="num">${$(m[0])}</div>${dots(n[0])}</div>
+      <div class="seal ${S.r === 'win' ? 'w0' : S.r === 'lose' ? 'w1' : 'd'}">${S.r === 'draw' ? '和' : '勝'}</div>${btns}`;
+  },
+  c([name], [t, m, n]) {
+    const h = S.r === 'win' ? `${name}落敗` : S.r === 'lose' ? `${name}獲勝` : '不分勝負';
+    return `<canvas data-d="c"></canvas><div class="ext">號外</div><div class="head">${h}</div><div class="pic${S.r === 'win' ? ' sw' : ''}"><canvas data-c2></canvas>${img(S.op, 'op' + (S.r === 'win' ? ' lost' : ''))}${img('vs_you', 'me' + (S.r === 'lose' ? ' lost' : ''))}</div>
+      <table><tr><td>你</td><td>${dots(n[0])}</td><td class="num">${$(m[0])}</td></tr><tr><td>${name}</td><td>${dots(n[1])}</td><td class="num">${$(m[1])}</td></tr></table>${btns}`;
+  }
+};
+function render() {
+  const m = document.getElementById('m');
+  m.innerHTML = V.map(([k, t]) => `<figure class="${S.v === k ? 'show' : ''}"><figcaption>${t}</figcaption><div class="ph ${k} go">${HTML[k](OP[S.op], RES[S.r])}</div></figure>`).join('');
+  m.querySelectorAll('canvas[data-d]').forEach(cv => scene(cv, 390, 760, DRAW[cv.dataset.d]));
+  m.querySelectorAll('canvas[data-c2]').forEach(cv => scene(cv, 270, 478, DRAW.c2, S.r === 'win'));
+  m.querySelectorAll('canvas[data-back]').forEach(cv => scene(cv, 240, 300, x => { x.translate(120, 372); x.scale(1.36, 1.36); B.back(); }));
+  m.querySelectorAll('[data-again]').forEach(b => b.onclick = () => { S.r = ['win', 'lose', 'draw'][(['win', 'lose', 'draw'].indexOf(S.r) + 1) % 3]; go(); });
+}
+function nav(id, list, key) { document.getElementById(id).innerHTML = list.map(([k, t]) => `<button class="${S[key] === k ? 'on' : ''}" data-k="${k}">${t}</button>`).join(''); document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { S[key] = b.dataset.k; go(); }); }
+function go() { nav('n1', V.map(([k, t]) => [k, t.split(/[・（]/)[0]]), 'v'); nav('n2', Object.entries(OP).map(([k, v]) => [k, v[0].replace('師傅', '')]), 'op'); nav('n3', [['win', '贏'], ['lose', '輸'], ['draw', '平手']], 'r'); render(); }
+document.fonts.ready.then(go);
+</script>
+</body>
+</html>

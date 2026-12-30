@@ -368,7 +368,7 @@ function getCaseById(caseId) {
 function guessResultHtml(caseId, short = false) {
   if (isNineCase(caseId)) {
     const n = state.nineBest[caseId];
-    return n == null ? "" : `<span class="guess-chip">${short ? `${n}/2` : `最佳 ${n}／2`}</span>`;
+    return n == null ? "" : `<span class="guess-chip">${short ? `${n}／2` : `最佳 ${n}／2`}</span>`;
   }
   const best = state.guessBest[caseId];
   if (!best) return "";
@@ -389,7 +389,7 @@ function getSuitCards(suitKey) {
 function updateTopBadge() {
   const { unlockedArcana } = getArcanaStats();
   const totalDeck = TAROT_DECK.length;
-  dom.almanacCountBadge.textContent = `${unlockedArcana}/${totalDeck}`;
+  dom.almanacCountBadge.textContent = `${unlockedArcana}／${totalDeck}`;
 
 }
 
@@ -399,7 +399,7 @@ function deckHtml(text) {
 }
 
 // 結局頁最大的那顆：猜當年沒全中就是「再猜一次」（正位沒活下來是「再走一次」），「再解一題」讓到左下角；其他時候對調。每日解題一張只能猜一次，不給重猜
-const onwardHtml = () => `${TarotArt.icon("cards")} ${I18N.t("endingNextBtn")}`;
+const onwardHtml = () => I18N.t("endingNextBtn"); // 木板上那排只刻字，不放小圖示
 function paintEndingMain() {
   const res = state.nineResult;
   const nine = res && NINE_CASES[res.caseId];
@@ -408,7 +408,7 @@ function paintEndingMain() {
   const retry = Boolean(res) && res.caseId === state.currentCaseId && (upright ? !made : res.path.some((p, i) => p !== nine.truth[i]));
   dom.endingView.classList.toggle("is-retry", retry);
   dom.endingHomeBtn.innerHTML = deckHtml(retry && upright ? "再走一次" : I18N.t(retry ? "retryBtn" : "endingNextBtn"));
-  dom.endingRestartBtn.innerHTML = retry ? onwardHtml() : `${TarotArt.icon("shuffle")} ${I18N.t("replayBtn")}`;
+  dom.endingRestartBtn.innerHTML = retry ? onwardHtml() : I18N.t("replayBtn");
 }
 
 function applyI18nUI() {
@@ -463,22 +463,13 @@ function applyI18nUI() {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("undo") : "";
     dom.undoBtn.innerHTML = `${ic} ${I18N.t("playUndoBtn")}`;
   }
-  if (dom.restartCaseBtn) {
-    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("shuffle") : "";
-    dom.restartCaseBtn.innerHTML = `${ic} ${I18N.t("playRestartBtn")}`;
-  }
-  if (dom.backHomeBtn) {
-    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
-    dom.backHomeBtn.innerHTML = `${ic} ${I18N.t("playHomeBtn")}`;
-  }
+  if (dom.restartCaseBtn) dom.restartCaseBtn.textContent = I18N.t("playRestartBtn");
+  if (dom.backHomeBtn) dom.backHomeBtn.textContent = I18N.t("playHomeBtn");
   if (dom.endingShareBtn && !dom.endingShareBtn.disabled) {
     dom.endingShareBtn.textContent = I18N.t("shareBtn");
   }
   if (dom.endingUndoBtn) dom.endingUndoBtn.textContent = I18N.t("undoBtn");
-  if (dom.endingAlmanacBtn) {
-    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("book") : "";
-    dom.endingAlmanacBtn.innerHTML = `${ic} ${I18N.t("viewCodexBtn")}`;
-  }
+  if (dom.endingAlmanacBtn) dom.endingAlmanacBtn.textContent = I18N.t("viewCodexBtn");
   paintEndingMain();
 
   renderHistoryHead();
@@ -501,6 +492,7 @@ function switchView(viewName) {
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
   document.getElementById("readingView").classList.toggle("hidden", viewName !== "reading");
+  document.getElementById("layView").classList.toggle("hidden", viewName !== "lay");
   document.getElementById("editionView").classList.toggle("hidden", viewName !== "edition");
   if (viewName !== "play") {
     setFullPlay(false);
@@ -958,7 +950,7 @@ function renderPlayNode() {
   dom.playCaseBadge.textContent = `${arcanaText(caseObj.tarot)}`;
   dom.playCaseTitle.textContent = nine ? nine.place : `${caseObj.year} ${caseObj.location}`;
   const stepIds = Object.keys(nine ? nine.steps : caseObj.nodes);
-  dom.playStepPill.textContent = (state.nineFace && nine ? (state.nineFace === "upright" ? `${uprightGoal(state.currentCaseId).name}　` : "猜當年　") : "") + `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
+  dom.playStepPill.textContent = (state.nineFace && nine ? (state.nineFace === "upright" ? `${uprightGoal(state.currentCaseId).name}　` : "猜當年　") : "") + `${stepIds.indexOf(state.currentNodeId) + 1}／${stepIds.length}`;
 
   dom.tagsItems.innerHTML = "";
   state.tags.forEach((tag) => {
@@ -998,10 +990,6 @@ function renderPlayNode() {
   dom.restartCaseBtn.disabled = false;
   dom.restartCaseBtn.classList.remove("hidden");
   dom.backHomeBtn.disabled = false;
-  if (typeof I18N !== "undefined") {
-    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
-    dom.backHomeBtn.innerHTML = `${ic} ${I18N.t("playHomeBtn")}`;
-  }
 }
 
 function handleGuess(picked, clickedBtn, truth) {
@@ -1461,6 +1449,7 @@ function openCaseModal(caseId) {
   state.modalCaseId = caseId;
   renderBigCard();
   dom.almanacModal.classList.remove("hidden");
+  dom.bigCard.querySelector(".big-close").focus({ preventScroll: true });
 }
 
 function closeAlmanac() {
@@ -1499,7 +1488,7 @@ function renderBigCard() {
 
   dom.bigCard.classList.remove("is-reading");
   dom.bigCard.innerHTML = `
-    <button class="big-close" type="button" aria-label="${I18N.t("closeAlmanac")}">✕</button>
+    <div class="big-paper">
     <div class="big-art ${isShown ? "is-got" : ""}">${sideArt()}</div>
     ${isShown ? `<button class="big-side" type="button">${otherSide()}</button>` : ""}
     <ul class="big-records"></ul>
@@ -1514,7 +1503,9 @@ function renderBigCard() {
       ${saidCount ? `<button class="big-count" type="button" data-list="said" aria-expanded="false">說過 ${saidCount} 人</button>` : ""}
       ${count ? `<button class="big-count" type="button" data-list="fact" aria-expanded="false" ${got.length ? "" : "disabled"}>${count}</button>` : ""}
     </div>
+    </div>
     <button class="big-play ticket" type="button"><span>${I18N.t("playThisCase")}</span><i>→</i></button>
+    <button class="big-close slip-x" type="button">${I18N.t("closeAlmanac")}</button>
   `;
   dom.bigCard.querySelector(".big-close").addEventListener("click", closeAlmanac);
   dom.bigCard.querySelector(".big-play").addEventListener("click", () => {

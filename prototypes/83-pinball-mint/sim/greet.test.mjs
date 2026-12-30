@@ -1,0 +1,70 @@
+// 開店招呼：每次打開遊戲，主頁有一位熟人說兩句（閒聊昭和的事，或打招呼＋提醒一件能做的事）
+// 用法：node sim/greet.test.mjs
+import { readFileSync } from 'node:fs';
+import { loadShowaHeadless } from './headless.mjs';
+const R = new URL('../', import.meta.url);
+const read = f => readFileSync(new URL(f, R), 'utf8');
+const api = loadShowaHeadless(read('game.js'), read('index.html'), { save: { tutorialDone: true, playerName: 't', gems: 60, storySeen: { prologue: 1 }, clearedStages: [0] } });
+let bad = 0;
+const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
+const { HOST_HI, GREET_CHAT, PATRON_IDS, STAGES, save, greetPick, greetPeople, greetTips } = api;
+const NOON = new Date(2027, 0, 5, 12).getTime(), DAY = 864e5;
+
+// ---- 台詞 ----
+const everyone = [...Array(10).keys()].map(i => `sp${i}`).concat(PATRON_IDS);
+ok(everyone.every(id => GREET_CHAT[id] && GREET_CHAT[id].length === 2) && HOST_HI.length === 10, '十位老闆、六位常客都有兩個閒聊話題');
+const chats = Object.values(GREET_CHAT).flat(), all = chats.concat(HOST_HI.flat());
+ok(all.every(t => t.length === 3 && t.every(Boolean)), '每句都有三種語言');
+ok(chats.every(t => t.every(x => x.split('|').length === 2)), '閒聊都分前後兩句');
+const long = all.flatMap(t => t[0].split('|')).filter(t => t.replace(/[「」]/g, '').length > 24);
+ok(!long.length, `中文每句 24 字內 ${long}`);
+ok(!/保人|借據|保証人|借用書/.test(JSON.stringify(all)), '沒有洩漏主線答案');
+
+// ---- 誰會來 ----
+ok(String(greetPeople()) === 'sp0', '剛開始只有博多老闆');
+save.clearedStages = [...Array(29).keys()];
+ok(!greetPeople().includes('sp9') && greetPeople().includes('sp8'), '還沒還清：社長不會來串門子');
+save.clearedStages = [...Array(30).keys()];
+save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 1, last: 'win' }]));
+ok(greetPeople().length === 16, '全部還清：十位老闆＋六位常客');
+
+// ---- 連開很多次 ----
+save.claimedDailyQuests = []; save.dailyStats = {}; save.gems = 60;
+let prev = '', twice = 0, chat = 0, odd = 0; const seen = new Set();
+const must0 = greetTips().some(t => t.must);
+if (must0) { api.achClaimAll(); }
+const box0 = api.save.brokerBox; api.save.brokerBox = { d: api.getTodayKey(), k: 'oni_gawara', held: false }; // 量平常的比例：黑市商人有貨時一定推銷，會擠掉閒聊
+for (let i = 0; i < 300; i++) {
+  const g = greetPick(NOON + i * 36e5 % (DAY / 3));
+  if (g.id === prev) twice += 1;
+  prev = g.id; seen.add(g.id);
+  if (!g.tip) chat += 1;
+  if (!g.lines.length || g.lines.some(l => !l || /undefined|NaN|[{}|]/.test(l))) odd += 1;
+}
+api.save.brokerBox = box0;
+ok(!twice, '不會連兩次同一位');
+ok(seen.size === 16, `每個人都輪得到（${seen.size} 位）`);
+ok(!odd, '沒有漏填的字');
+ok(chat >= 180 && chat <= 220, `約三分之二是閒聊（${chat}／300）`);
+
+// ---- 特別的時候 ----
+save.greet = { t: NOON - 5 * DAY, n: 0 };
+ok(/好幾天沒看到你/.test(greetPick(NOON).lines[0]), '五天沒來：先關心一下');
+save.greet = { t: NOON, n: 2 };
+ok(/這麼晚/.test(greetPick(new Date(2027, 0, 6, 2).getTime()).lines[0]), '半夜兩點：叫你早點睡');
+const q = api.getDailyQuests()[0]; save.dailyStats[q.key] = q.target;
+save.greet = { t: NOON, n: 0 };
+{ const g = greetPick(NOON); ok(g.tip && g.tip.id === 'quest' && /懸賞/.test(g.lines[1]), '懸賞沒領：不閒聊，直接提醒'); }
+save.claimedDailyQuests = [q.id];
+ok(!greetTips().some(t => t.id === 'quest'), '領過就不再提醒');
+
+// ---- 提醒要是真的 ----
+save.gems = 0;
+ok(!greetTips().some(t => t.id === 'gear' || t.id === 'next'), '沒錢時不叫人去改造或打下一關');
+save.clearedStages = [0, 1]; save.gems = 5000;
+ok(!greetTips().some(t => ['gear', 'daily', 'train'].includes(t.id)), '還沒開放的功能不會提到');
+const nx = greetTips().find(t => t.id === 'next');
+ok(nx && /再過 1 關/.test(nx.say), `關數正確：${nx && nx.say}`);
+
+console.log(bad ? `失敗 ${bad} 項` : '全部通過');
+process.exit(bad ? 1 : 0);

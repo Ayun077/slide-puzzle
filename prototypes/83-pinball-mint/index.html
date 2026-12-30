@@ -6,7 +6,7 @@
   <script src="./save-guard.js?v=1" data-game="showa"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <!-- 店門口的字用這個檔；重建字型後網址會變，要跟 fonts.css 一致（sim/title.test.mjs 會查） -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="./fonts/shippori-800-core.woff2?v=b22d93ce" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="./fonts/shippori-800-core.woff2?v=b456b782" />
   <title>昭和遊技場 — 昭和レトロ彈珠台</title>
   <!-- 字型在 fonts/（tools/build_showa_fonts.py 裁的）；簡中、日文、英文，不能擋第一個畫面。CrazyGames 的程式只在它的網站上才載（別處測試加 ?cg=1） -->
   <script>
@@ -49,12 +49,14 @@
 <body>
   <!-- 開場：打烊的店門口 -->
   <button id="titleScreen" class="title-screen hidden" type="button"><canvas id="titleCv"></canvas><span id="titleTip" class="title-tip"></span></button>
-  <script src="./title.js?v=7"></script>
+  <script src="./title.js?v=20"></script>
   <!-- 樣式特意接在店門口後面：放回 <head> 會擋住第一個畫面 -->
-  <link rel="stylesheet" href="./fonts.css?v=2" onload="window.showaFontsCss && showaFontsCss()" />
-  <link rel="stylesheet" href="./style.css?v=225" />
-  <link rel="stylesheet" href="./feedback.css?v=2" />
+  <link rel="stylesheet" href="./fonts.css?v=7" onload="window.showaFontsCss && showaFontsCss()" />
+  <link rel="stylesheet" href="./style.css?v=277" />
+  <link rel="stylesheet" href="./feedback.css?v=5" />
   <div class="parlor-stage">
+    <canvas id="stageScene" class="stage-scene" aria-hidden="true"></canvas>
+    <canvas id="stageMove" class="stage-scene" aria-hidden="true"></canvas>
     <aside id="sidePanelLeft" class="side-panel"></aside>
     <div class="parlor-bg">
     <div class="top-nav-strip">
@@ -190,16 +192,11 @@
             <div id="relicStrip" class="relic-strip"></div>
           </div>
           <div id="marbleRack" class="marble-rack"></div>
-          <!-- 拍台次數燈：放在珠管旁邊，拍板本身是盤面左右的細漆條 -->
-          <div id="nudgeDeck" class="nudge-deck"><span id="nudgeCountVal" class="nudge-count"></span></div>
         </div>
 
         <canvas id="trainTrack" width="640" height="52"></canvas>
         <div class="playfield-bezel" id="playfieldBezel">
-          <div id="trainShut"></div>
-          <button id="nudgeLeftBtn" class="nudge-btn left" type="button" title="拍機台左側，珠子往左彈 (A / ←)"></button>
           <canvas id="mintCanvas" width="600" height="760"></canvas>
-          <button id="nudgeRightBtn" class="nudge-btn right" type="button" title="拍機台右側，珠子往右彈 (D / →)"></button>
           <div id="regionArrivalStamp" class="region-arrival-stamp hidden">
             <span id="arrivalRegionBadge" class="arrival-badge"></span>
             <strong id="arrivalRegionTitle"></strong>
@@ -293,26 +290,18 @@
       </div>
 
       <!-- 昭和黑膠點唱機彈窗 -->
-      <div id="musicModal" class="modal show-modal hidden">
-        <div class="show-tray juke">
+      <div id="musicModal" class="modal juke-modal hidden">
+        <div id="jukeDeck" class="juke">
+          <canvas id="jukeScene" class="juke-scene" aria-hidden="true"></canvas>
+          <button id="jukePlatter" class="juke-platter" type="button"><canvas></canvas></button>
+          <svg class="juke-arm" viewBox="0 0 120 330" width="120" height="330" aria-hidden="true"><g><path d="M92 32L92 170L40 262" fill="none" stroke="#29211f" stroke-width="17" stroke-linejoin="round"/><path d="M92 32L92 170L40 262" fill="none" stroke="#eae3d0" stroke-width="9" stroke-linejoin="round"/><path d="M44 236L64 248L40 292L18 280Z" fill="#ff7d6a" stroke="#29211f" stroke-width="5" stroke-linejoin="round"/><rect x="77" y="2" width="30" height="22" rx="4" fill="#29211f"/></g><circle cx="92" cy="40" r="23" fill="#eae3d0" stroke="#29211f" stroke-width="6"/><circle cx="92" cy="40" r="7" fill="#29211f"/></svg>
+          <button id="closeMusicBtn" class="juke-back" type="button" aria-label="返回"></button>
           <div class="juke-purse"><i class="jukebox-ingot"></i><b id="jukeboxGemsVal">0</b></div>
-          <h2 id="jukeboxTitle" class="draft-sign">黑膠點唱機</h2>
-          <div id="jukeDeck" class="juke-deck">
-            <div class="juke-top">
-              <button id="jukePlatter" class="juke-platter" type="button"><span class="juke-disc"><b id="jukeLabel"></b></span></button>
-              <i class="juke-arm" aria-hidden="true"></i>
-              <div id="jukeInfo" class="juke-info"></div>
-            </div>
-            <div class="juke-ctrl">
-              <button id="jukeboxBgmToggle" class="juke-play" type="button"></button>
-              <input id="jukeboxVolRange" class="showa-range" type="range" min="0" max="100" value="80" />
-            </div>
-          </div>
-          <p id="jukeMix" class="juke-mix hidden"></p>
-          <div id="jukeShelf" class="juke-shelf"><div id="jukeboxList" class="juke-sleeves"></div></div>
-          <div class="show-actions">
-            <button id="closeMusicBtn" class="show-btn ghost" type="button">返回</button>
-            <button id="jukeBuy" class="show-btn" type="button"></button>
+          <div id="jukeLow" class="juke-low">
+            <div class="juke-line"><div id="jukeInfo" class="juke-info"></div><button id="jukeBuy" class="juke-buy" type="button"></button></div>
+            <p id="jukeMix" class="juke-mix hidden"></p>
+            <div class="juke-line"><button id="jukeboxBgmToggle" class="juke-play" type="button"></button><input id="jukeboxVolRange" class="juke-vol" type="range" min="0" max="100" value="80" /></div>
+            <div id="jukeboxList" class="juke-sleeves"></div>
           </div>
         </div>
       </div>
@@ -347,7 +336,7 @@
             </div>
             <div class="radio-switches">
               <button id="shakeToggleBtn" class="lever" type="button" role="switch"><i></i><span id="lblShake">震動</span></button>
-              <button id="mixAudioToggleBtn" class="lever" type="button" role="switch"><i></i><span id="lblMixAudio">邊聽自己的歌</span></button>
+              <button id="mixAudioToggleBtn" class="lever" type="button" role="switch"><i></i><span id="lblMixAudio">不打斷手機音樂</span></button>
               <button id="notifyToggleBtn" class="lever hidden" type="button" role="switch"><i></i><span id="lblNotify">通知</span></button>
             </div>
             <small id="lblMixAudioNote" class="radio-note hidden"></small>
@@ -444,15 +433,13 @@
       </div>
 
       <!-- 對戰選珠：木盒裡挑一顆 -->
-      <div id="vsMarble" class="modal show-modal hidden">
-        <div class="show-tray fit">
-          <h2 id="vsMarbleTitle" class="draft-sign"></h2>
+      <div id="vsMarble" class="modal show-modal vs-split hidden">
+        <canvas class="vs-bg"></canvas><canvas class="vs-fig op" width="900" height="900"></canvas><canvas class="vs-cut"></canvas><canvas class="vs-band"></canvas>
+        <div class="vs-tag rival"><small id="vsMarbleTitle"></small><b></b><span class="vs-dots"></span><em id="vsMarbleDesc"></em></div>
+        <div class="vs-lower">
+          <div class="vs-pick"><canvas width="330" height="330"></canvas><div class="vs-marble-stat"></div></div>
           <div class="vs-event-note"></div>
-          <p id="vsMarbleDesc" class="side-cloth"></p>
-          <div class="mbox vs-mbox">
-            <div class="vs-marble-stat"></div>
-            <div id="vsMarbleGrid" class="mbox-tray"></div>
-          </div>
+          <div class="vs-mbox"><div id="vsMarbleGrid" class="mbox-tray"></div></div>
           <div class="show-actions"><button id="vsMarbleOk" class="show-btn" type="button"></button></div>
         </div>
       </div>
@@ -468,16 +455,15 @@
       </div>
 
       <!-- 對戰結算：記分板 -->
-      <div id="vsModal" class="modal show-modal hidden">
-        <div class="show-tray">
-          <h2 id="vsModalTitle" class="draft-sign"></h2>
-          <div id="vsBoard" class="score-board">
-            <div id="vsScore"></div>
-            <div class="score-stamp"><span id="vsModalSeal" class="hanko-seal"></span></div>
-          </div>
-          <p id="vsModalDesc" class="show-say"></p>
-          <button id="vsModalShoutBtn" class="shout-chip shout-btn hidden" type="button"></button>
+      <div id="vsModal" class="modal show-modal vs-split hidden">
+        <canvas class="vs-bg"></canvas><canvas class="vs-fig op" width="900" height="900"></canvas><canvas class="vs-cut"></canvas><canvas class="vs-fig me" width="900" height="900"></canvas><canvas class="vs-band"></canvas>
+        <h2 id="vsModalTitle"></h2>
+        <div id="vsScore"></div>
+        <span id="vsModalSeal"></span>
+        <div class="vs-lower">
+          <p id="vsModalDesc"></p>
           <div class="show-actions">
+            <button id="vsModalShoutBtn" class="show-btn ghost shout-btn hidden" type="button"></button>
             <button id="vsModalHomeBtn" class="show-btn ghost" type="button"></button>
             <button id="vsModalReviewBtn" class="show-btn ghost hidden" type="button"></button>
             <button id="vsModalNextBtn" class="show-btn" type="button"></button>
@@ -584,10 +570,10 @@
   <div id="norenWipe" class="noren-wipe hidden" aria-hidden="true"><div class="nw-half l"><i></i><i></i><b>昭</b></div><div class="nw-half r"><i></i><i></i><b>和</b></div><div class="nw-rod"></div></div>
 
   <script src="./net-config.js?v=3"></script>
-  <script fetchpriority="low" src="./portraits.js?v=7"></script>
-  <script fetchpriority="low" src="./story-art.js?v=9"></script>
-  <script fetchpriority="low" src="./game.js?v=359"></script>
+  <script fetchpriority="low" src="./portraits.js?v=9"></script>
+  <script fetchpriority="low" src="./story-art.js?v=11"></script>
+  <script fetchpriority="low" src="./game.js?v=439"></script>
   <script src="./feedback-core.js?v=2"></script>
-  <script src="./feedback.js?v=2"></script>
+  <script src="./feedback.js?v=9"></script>
 </body>
 </html>

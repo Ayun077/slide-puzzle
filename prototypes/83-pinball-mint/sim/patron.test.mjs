@@ -81,10 +81,26 @@ for (const id of PATRON_IDS) {
       const again = begin(id).run; again.balls.length = 0; again.dropsLeft = 0;
       ok(shown.prize < bill, '賭注比帳單小');
     } else { run.cash = bill + 5; api.checkWaveAdvance(); ok(!run.gameOver && run.wave === 3, '沒做到不影響過波'); }
+    if (loan) { // 拆走收工錢：付完帳單才扣，最多扣到剛好付得起
+      ok(Math.round(run.cash) === bill, `只多 5 塊就只收 5 塊（剩 ${Math.round(run.cash)}／帳單 ${bill}）`);
+      const pay = (cash, old) => { const r = begin(id).run, d = r.patron; if (old) delete d.labor; d.done = 'lose'; r.cash = cash; return [api.patronWaveEnd(), d.labor, r.cash]; };
+      const [got, labor, left] = pay(bill * 3); ok(labor > 0 && got === labor && left === bill * 3 - labor, `錢夠就收足工錢 ${labor}`);
+      const [none, , same] = pay(bill * 3, true); ok(none === 0 && same === bill * 3, '舊的續局沒寫工錢：不收');
+    }
     if (loan) ok(loan.type === 'empty' && loan.level === 1 && run.inventory[loanPart] === 1, '沒付清：拆走，玩家自己疊的那一個還他');
     ok(save.patrons[id].last === 'lose' && save.patrons[id].n === 2, '記下這次沒成');
   }
 }
+
+// ---- 黑市商人挑孔：珠子最常經過的那個空孔 ----
+{ save.patrons = {}; api.startStage(10, 'campaign'); const run = api.run; run.wave = 2;
+  const holes = run.pegs.filter(p => p.type === 'empty'), hot = holes[holes.length - 1];
+  run.holeBy = { [holes[0].id]: 2, [hot.id]: 9, 9999: 50 };
+  ok([...Array(20)].every(() => api.patronDeal('broker').peg === hot.id), '裝在珠子最常走的空孔');
+  run.holeBy = undefined; const any = api.patronDeal('broker').peg; ok(holes.some(p => p.id === any), '沒有紀錄（舊的續局）：照樣挑得到空孔');
+  run.holeBy = {}; run.balls.length = 0; api.launchFromPlunger(0.6);
+  Object.assign(run.balls[0], { x: hot.x, y: hot.y - 8, vx: 0, vy: 60, inPlay: true }); for (let i = 0; i < 30; i++) api.stepPhysics(1 / 120);
+  ok(run.holeBy[hot.id] === 1, '珠子經過空孔會記一次，不重複算'); }
 
 // ---- 三次見面 → 送東西 → 之後只說 again ----
 save.patrons = {}; save.storySeen = { prologue: 1 };
@@ -118,12 +134,29 @@ for (const r of [null, { s: 3, won: true, t: Date.now() }, { s: 3, won: false, n
 }
 // ---- 客人會來來去去 ----
 save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 3, last: 'win' }]));
+save.brokerBox = { d: api.getTodayKey(), k: 'oni_gawara', held: false }; // 黑市商人沒貨時的平常樣子；有貨時見 broker.test
+save.kidLoan = { d: api.getTodayKey(), id: 'glass', st: 'done' }; // 小學生今天借過了；能借時見 kid-loan.test
+save.bowl = { d: api.getTodayKey() }; save.rivalBet = { d: api.getTodayKey(), s: 3, pay: 50, st: 'done' }; save.trainDay = { d: api.getTodayKey(), paid: true }; // 其他四位今天也沒事；有事時見 patron-hub.test
+save.eggs = { negi: 1 }; // 蔥已經挑完；還沒挑完時見下面
 const crowd = [0, 0, 0], faces = new Set();
 for (let i = 0; i < 400; i++) { save.lastRun = { s: 3, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); crowd[h.length] += 1; h.forEach(x => faces.add(x)); }
 ok(crowd[0] > 110 && crowd[1] > 130 && crowd[2] > 30 && faces.size === 6, `打完一局就換一批：沒人／一位／兩位 ${crowd.join('／')}，六位都會來`);
 for (let i = 0; !api.patronHere().length; i++) save.lastRun.t += 1 + i;
 const here = api.patronHere(); ok(String(api.patronHere()) === String(here), '同一段時間重畫主頁，客人不會亂跳');
 api.patronLeave(here[0]); ok(!api.patronHere().includes(here[0]), '聊完就走，不會馬上又出現');
+// 挑蔥：送了碗之後第一次一定在、之後常來、第一句給線索；挑完恢復平常
+{
+  const keep = [save.patrons, save.lastRun, save.guestGone, save.eggs, (save.storySeen || {}).pt_noodle];
+  save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 3, last: 'win' }])); save.guestGone = null; save.storySeen.pt_noodle = 1;
+  const rate = () => { let n = 0; for (let i = 0; i < 1000; i++) { save.lastRun = { s: 3, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); if (h.length > 2 || new Set(h).size !== h.length) return NaN; if (h.includes('noodle')) n += 1; } return n / 10; };
+  save.eggs = {}; const first = rate(), clue = api.patronHubLine('noodle', 0);
+  save.eggs = { bowl: 1 }; const often = rate();
+  save.eggs = { bowl: 1, negi: 1 }; const usual = rate();
+  ok(first === 100, `送碗後第一次阿伯一定在（${first}%）`);
+  ok(often > usual + 15 && often < 70, `蔥還沒挑完比較常來（${often}%，平常 ${usual}%）`);
+  ok(clue === PATRONS.noodle.hub.negi[0] && api.patronHubLine('noodle', 0) !== clue, '挑完前第一句是線索，挑完就不再講');
+  [save.patrons, save.lastRun, save.guestGone, save.eggs] = keep; if (keep[4] === undefined) delete save.storySeen.pt_noodle; else save.storySeen.pt_noodle = keep[4];
+}
 
 // ---- 釘師傅沒 ★1 零件、黑市商人沒空孔就不來 ----
 save.patrons = {}; api.startStage(10, 'campaign'); api.run.wave = 2;
