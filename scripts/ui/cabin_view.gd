@@ -1144,7 +1144,8 @@ func _draw_inside_pixel() -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var fl := _floating()
-	var key := "%d|%d|%d|%s|%s|%s|%s|%s|%s|%d|F%s" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), str(sets), frame_style, frame_rows.hash(), ",".join(fl)]
+	var lit := _moved_lights(fl, gw, gh)
+	var key := "%s|%d|%d|%d|%s|%s|%s|%s|%s|%s|%d|F%s" % [str(late_in()) + str(lit), px, gw, gh, cabin_theme, season, weather, ",".join(ids), str(sets), frame_style, frame_rows.hash(), ",".join(fl)]
 	if (key != _ikey or _itex == null) and _bg_cache.has("in|" + key):
 		_ikey = key
 		_itex = _bg_cache["in|" + key][0]
@@ -1152,7 +1153,7 @@ func _draw_inside_pixel() -> void:
 	if key != _ikey or _itex == null:
 		_ikey = key
 		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
-		_ianch = PixelIndoor.new().paint(img, _in_opts(_without(fl)))
+		_ianch = PixelIndoor.new().paint(img, _in_opts(_without(fl)).merged({"lights": lit}))
 		_itex = ImageTexture.create_from_image(img)
 		_cache_bg("in|" + key, _itex, _ianch)
 	draw_texture_rect(_itex, Rect2(0, 0, gw * px, gh * px), false)
@@ -1453,7 +1454,7 @@ func _in_opts(items: Array) -> Dictionary:
 		sky = [pal["top"], pal["bottom"]]
 	if cabin_theme == "xmas":
 		sky = [Color("#9fb8d6"), Color("#e8eef6")]
-	return {"theme": cabin_theme, "owned": items, "night": cabin_theme in NIGHT_THEMES,
+	return {"theme": cabin_theme, "owned": items, "night": cabin_theme in NIGHT_THEMES, "late": late_in(),
 		"season": season, "weather": _weather(), "sky": sky, "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
 		"curtain": _fs_col("curtain", Color("#e8735a")),
 		"quilt": _fs_cols("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")]),
@@ -1480,6 +1481,26 @@ func _out_opts(items: Array) -> Dictionary:
 static func late_night() -> bool:
 	var hr: int = clock_hour if clock_hour >= 0 else int(Time.get_datetime_dict_from_system()["hour"])
 	return hr >= 19 or hr < 6
+
+
+## 晚上小木屋裡搬動過（或正在落地）的檯燈、壁爐照在哪裡：[[什麼燈, 位置]]。正在搬的那一件先不照，放好才亮
+func _moved_lights(fl: Array, gw: int, gh: int) -> Array:
+	var out := []
+	if not late_in():
+		return out
+	for e: Array in [["lamp", "lamp"], ["fireplace", "fire"]]:
+		if not e[0] in fl or (edit_mode and edit_item == e[0]):
+			continue
+		var an: Dictionary = _layer("in", e[0], gw, gh).get("anch", {})
+		if an.has(e[1]):
+			var o := _off(e[0])
+			out.append([e[1], (an[e[1]] as Vector2i) + Vector2i(roundi(o.x * gw), roundi(o.y * gh))])
+	return out
+
+
+## 小木屋裡要不要畫成晚上（夜晚主題本來就有自己的夜色）
+func late_in() -> bool:
+	return late_night() and not (cabin_theme in NIGHT_THEMES)
 
 
 ## 長出來的東西換了才重畫背景
@@ -1600,7 +1621,7 @@ func _paint_full(ar: String, items: Array, gw: int, gh: int) -> Array:
 	var an: Dictionary
 	match ar:
 		"in":
-			an = PixelIndoor.new().paint(img, _in_opts(items))
+			an = PixelIndoor.new().paint(img, _in_opts(items).merged({"no_light": true}))  # 圖層只畫家具，光由背景照（_moved_lights）
 		"out":
 			an = PixelOutdoor.new().paint(img, _out_opts(items))
 		_:
@@ -1651,7 +1672,7 @@ func _without(fl: Array) -> Array:
 
 ## 一件家具的圖層：{tex, box（格子範圍）, anch（這件家具多出來的會動部分的錨點）}；畫不出來回傳 {}
 func _layer(ar: String, id: String, gw: int, gh: int) -> Dictionary:
-	var ctx := "%s|%d|%d|%s|%s|%s|%s|%s|%d|%s" % [ar, gw, gh, cabin_theme, season, _weather(), frame_style, str(sets), frame_rows.hash(), _has("lanterns")]
+	var ctx := "%s|%d|%d|%s|%s|%s|%s|%s|%d|%s" % [ar + str(late_night()), gw, gh, cabin_theme, season, _weather(), frame_style, str(sets), frame_rows.hash(), _has("lanterns")]
 	var key := "%s@%s|%s" % [id, guests.get(id, ""), ctx]
 	if _layer_cache.has(key):
 		return _layer_cache[key]

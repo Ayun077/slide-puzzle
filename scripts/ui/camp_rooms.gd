@@ -91,6 +91,7 @@ func _stage(area: String, room: Control, props: Array) -> Control:
 	W = ceili(m.size.x / U)
 	H = ceili((m.size.y - _top_h) / U)
 	_dark = area == "out" and room.late_night()
+	var late_in: bool = area == "in" and room.late_in()
 	_view = Control.new()
 	_view.position = Vector2(0, _top_h)
 	_view.size = Vector2(W, H) * U
@@ -102,7 +103,7 @@ func _stage(area: String, room: Control, props: Array) -> Control:
 	bg.size = Vector2(W, H) * U
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view.add_child(bg)
-	var key := "%s|%d|%d|%s|%s|%s" % [area, W, H, _dark, props.map(func(p: Array) -> String: return p[0]), [room.cabin_theme, room.season, room._weather()] if area != "garden" else room.season]
+	var key := "%s|%d|%d|%s|%s|%s" % [area, W, H, _dark or late_in, props.map(func(p: Array) -> String: return p[0]), [room.cabin_theme, room.season, room._weather()] if area != "garden" else room.season]
 	if _ground_cache.has(key):
 		bg.texture = _ground_cache[key]
 	else:
@@ -116,6 +117,17 @@ func _stage(area: String, room: Control, props: Array) -> Control:
 					_paint_ground(img, room)
 				"in", "attic":
 					_paint_floor(img)
+					if area == "in" and room.cabin_theme in room.NIGHT_THEMES:  # 夜晚主題的房間偏紫，地板也要
+						var tint: Color = load("res://scripts/ui/pixel_indoor.gd").NIGHT_TINT
+						for y in H:
+							for x in W:
+								img.set_pixel(x, y, img.get_pixel(x, y).lerp(tint, 0.26))
+					if late_in:  # 跟上面房間的地板一樣暗
+						var k: Color = load("res://scripts/ui/pixel_indoor.gd").ROOM_NIGHT
+						for y in H:
+							for x in W:
+								var c := img.get_pixel(x, y)
+								img.set_pixel(x, y, Color(c.r * k.r, c.g * k.g, c.b * k.b))
 				"garden":
 					_paint_field(img, room)
 				_:

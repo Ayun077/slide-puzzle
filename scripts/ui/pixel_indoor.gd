@@ -10,6 +10,8 @@ const INK := Color("#3a2414")
 const WOOD := Color("#b07a4a")
 const WOOD_D := Color("#8b5a3c")
 const WOOD_L := Color("#d39a63")
+const ROOM_NIGHT := Color(0.66, 0.62, 0.78)  # 晚上的牆和地板
+const OWN_NIGHT := Color(0.86, 0.83, 0.92)  # 晚上的家具：只暗一點，認得出是木架上那一件
 const NIGHT_TINT := Color("#1a1446")
 
 var img: Image
@@ -33,6 +35,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	anchors = {"fy": fy, "candles": []}
 	_wall()
 	_floor()
+	var late := _late()
+	var shell := img.duplicate() as Image if late else null
 	var mask := bool(o.get("mask", false))  # 只畫家具、背景透明（小圖去背用，2026-12-22）
 	if mask:
 		img.fill(Color(0, 0, 0, 0))
@@ -114,6 +118,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	_theme_inside(table_top)
 	if bool(o.get("night", false)) and not mask:
 		_night()
+	elif late:
+		_evening(shell)
 	return anchors
 
 
@@ -391,7 +397,8 @@ func _floor() -> void:
 # ================= 窗 =================
 
 func _window(r: Rect2i) -> void:
-	var night := bool(o.get("night", false))
+	var late := _late()
+	var night := bool(o.get("night", false)) or late
 	var weather := String(o.get("weather", ""))
 	var season := String(o.get("season", ""))
 	# 窗外透進來的光（棋盤網點）
@@ -404,12 +411,14 @@ func _window(r: Rect2i) -> void:
 		var rr := int(lerpf(x1, x1 + w * 0.14, f))
 		for x in range(l, rr):
 			if (x + y) % 2 == 0:
-				_pp(x, y, _px_at(x, y).lerp(beam, 0.18))
+				_pp(x, y, _px_at(x, y).lerp(beam, 0.09 if late else 0.18))
 	# 窗框
 	_box(r.position.x - 3, r.position.y - 3, r.size.x + 6, r.size.y + 6, WOOD_D)
 	_rect(r.position.x - 2, r.position.y - 2, r.size.x + 4, 1, WOOD_L)
 	# 天空
 	var sky: Array = o.get("sky", [Color("#9fd3f0"), Color("#e6f6fb")])
+	if late:  # 跟營地的夜空同一組顏色
+		sky = [Color("#1f2a5c"), Color("#46508f")]
 	var ta: Color = sky[0]
 	var tb: Color = sky[1]
 	for y in r.size.y:
@@ -419,7 +428,7 @@ func _window(r: Rect2i) -> void:
 			_pp(r.position.x + x, r.position.y + y, ta.lerp(tb, k / 4.0))
 	var sun := Vector2i(r.position.x + int(r.size.x * 0.74), r.position.y + int(r.size.y * 0.3))
 	var rr_sun := maxi(2, int(r.size.y * (0.16 if night else 0.12)))
-	if not theme in ["rainy", "xmas"] and not weather in ["rain", "snow"]:
+	if late or not theme in ["rainy", "xmas"] and not weather in ["rain", "snow"]:
 		_ellipse(sun.x, sun.y, rr_sun, rr_sun, Color("#fff1c9") if night else Color("#fff1a8"))
 		if night:
 			_ellipse(sun.x + 1, sun.y - 1, rr_sun - 1, rr_sun - 1, ta)
@@ -439,12 +448,13 @@ func _window(r: Rect2i) -> void:
 	elif theme == "" and season == "winter":
 		ground = 0.2
 	if ground > 0.0:
-		_rect(r.position.x, r.end.y - int(r.size.y * ground), r.size.x, int(r.size.y * ground) + 1, Color("#f4f8fc"))
+		_rect(r.position.x, r.end.y - int(r.size.y * ground), r.size.x, int(r.size.y * ground) + 1, Color("#7079b0") if late else Color("#f4f8fc"))
 	if theme == "beach":
 		var sy := r.position.y + int(r.size.y * 0.55)
 		for y in range(sy, r.end.y):
 			for x in range(r.position.x, r.end.x):
-				_pp(x, y, Color("#e8f6ff") if ((y - sy) % 3 == 1 and (x + y * 3) % 7 < 2) else Color("#4fa8d8"))
+				var foam := (y - sy) % 3 == 1 and (x + y * 3) % 7 < 2
+				_pp(x, y, (Color("#8f9cd0") if foam else Color("#2f4f8c")) if late else (Color("#e8f6ff") if foam else Color("#4fa8d8")))
 	anchors["window"] = r
 	# 窗格＋反光
 	var mx := r.position.x + (r.size.x >> 1)
@@ -831,6 +841,42 @@ func _theme_inside(table_top: int) -> void:
 		"summer":
 			PS.blit(img, "wind_chime", int(w * 0.5) - 3, 0, false, INK)
 			PS.put(img, "watermelon_plate", tx, table_top, false, INK)
+
+
+## 真的晚上（19:00～6:00）。去背的家具小圖永遠照白天畫
+func _late() -> bool:
+	return bool(o.get("late", false)) and not o.get("mask", false) and not o.get("no_fx", false)
+
+
+## 晚上的小木屋（2026-12-31：營地是晚上，走進屋裡窗外卻是白天）：牆和地板暗、家具只暗一點；
+## 檯燈、壁爐照到的地方恢復原本的顏色再偏暖一點，不蓋黃霧。窗外的天空不動
+func _evening(shell: Image) -> void:
+	var win: Rect2i = anchors.get("window", Rect2i())
+	var lamps := []
+	var on: Array = o.get("lights", []).duplicate()
+	for k: String in ["lamp", "fire"]:
+		if anchors.has(k):
+			on.append([k, anchors[k]])
+	for L: Array in on if not o.get("no_light", false) else []:
+		lamps.append([L[1], int(h * 0.27)] if L[0] == "lamp" else [(L[1] as Vector2i) - Vector2i(0, 4), int(h * 0.34)])
+	for y in h:
+		for x in w:
+			var c := img.get_pixel(x, y)
+			if win.has_point(Vector2i(x, y)):
+				continue
+			var lit := 0.0
+			for L: Array in lamps:
+				var d := Vector2(x - (L[0] as Vector2i).x, y - (L[0] as Vector2i).y).length() / float(L[1])
+				if d < 1.0:
+					lit += (1.0 - d * d) * (1.0 - d * d) * 1.3
+			var a := minf(1.0, lit) * 5.0
+			var lv := floorf(a)
+			lv = (lv + (1.0 if a - lv > 0.35 + 0.3 * _bayer(x, y) else 0.0)) / 5.0
+			var k := ROOM_NIGHT if c == shell.get_pixel(x, y) else OWN_NIGHT
+			k = k.lerp(Color(1.04, 1.0, 0.92), lv)
+			if c.r > 0.9 and c.g > 0.7 and c.b < 0.65:
+				continue  # 火、燈罩這種亮光本身不調暗
+			img.set_pixel(x, y, Color(minf(1.0, c.r * k.r), minf(1.0, c.g * k.g), minf(1.0, c.b * k.b), c.a))
 
 
 ## 夜晚主題：整片調暗偏紫，燈和壁爐附近再亮回來
