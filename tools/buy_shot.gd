@@ -26,6 +26,10 @@ func _ready() -> void:
 		st.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask", "help_cabin", "first_furniture_tip"])  # 不先標「點點看家具」：第一次買時它不能蓋住落地
 		st.data["growth_seen"] = (st.data["cleared"]["a"] as Array).duplicate()
 		var it: Dictionary = Items.find(id)
+		if it.get("area", "") in ["attic", "tree", "boat"]:  # 擴建空間要先解鎖
+			st.data["gold"] = 90000
+			load("res://scripts/core/products.gd").buy_with_gold(st, "exp_" + String(it["area"]))
+			st.data["gold"] = 5000
 		var m: Node = await _open("res://scenes/main_menu.tscn")
 		m._close_dialog()
 		m.show_cabin(String(it.get("area", "in")))

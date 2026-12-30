@@ -17,6 +17,12 @@ func paint_area(target: Image, area: String, opts: Dictionary) -> Dictionary:
 	h = img.get_height()
 	o = opts
 	anchors = {}
+	_late = bool(o.get("late", false)) and not o.get("mask", false) and not o.get("no_fx", false)
+	_inside = area == "attic"
+	if _late:  # 真的晚上：天空有星星月亮，調暗改用 _late_pass
+		o = o.duplicate()
+		o["night"] = true
+		o["dark"] = true
 	match area:
 		"attic":
 			_attic()
@@ -34,6 +40,41 @@ func paint_area(target: Image, area: String, opts: Dictionary) -> Dictionary:
 
 
 # ================= 小工具 =================
+
+var _late := false
+var _inside := false  # 閣樓在屋裡，暗度跟小木屋一樣；樹屋、船屋在外面，跟營地一樣
+var _air: Image       # 剛畫好的天空：還是天空的格子不調暗
+var _far: Image       # 遠山：會暗，但燈照不到
+var _lamps := []      # [位置, 半徑]
+
+
+## 晚上的閣樓、樹屋、船屋（2026-12-31）：背景暗、家具只暗一點，燈照到的地方恢復原色
+func _late_pass() -> void:
+	var room: Color = load("res://scripts/ui/pixel_indoor.gd").ROOM_NIGHT if _inside else Road.NIGHT
+	var mine: Color = load("res://scripts/ui/pixel_indoor.gd").OWN_NIGHT if _inside else OWN_NIGHT
+	var sky: Rect2i = anchors.get("sky", Rect2i())
+	for L: Array in o.get("lights", []):
+		_lamps.append([L[1], int(h * 0.3)])
+	if o.get("no_light", false):
+		_lamps.clear()
+	for y in h:
+		for x in w:
+			var c := img.get_pixel(x, y)
+			if sky.has_point(Vector2i(x, y)) or (_air != null and c == _air.get_pixel(x, y)):
+				continue
+			if c.r > 0.9 and c.g > 0.7 and c.b < 0.65:
+				continue  # 燈泡、亮著的窗戶
+			var lit := 0.0
+			for L: Array in [] if _far != null and y < hz and c == _far.get_pixel(x, y) else _lamps:
+				var d := Vector2(x - (L[0] as Vector2i).x, y - (L[0] as Vector2i).y).length() / float(L[1])
+				if d < 1.0:
+					lit += (1.0 - d * d) * (1.0 - d * d) * 1.3
+			var a := minf(1.0, lit) * 5.0
+			var lv := floorf(a)
+			lv = (lv + (1.0 if a - lv > 0.35 + 0.3 * _bay(x, y) else 0.0)) / 5.0
+			var k := mine if _own.size() > 0 and _own[y * w + x] == 1 else room
+			k = k.lerp(Color(1.04, 1.0, 0.92), lv)
+			img.set_pixel(x, y, Color(minf(1.0, c.r * k.r), minf(1.0, c.g * k.g), minf(1.0, c.b * k.b), c.a))
 
 var _mute := false  # 小圖去背：家具之後才畫的背景（樹屋的小屋、平台）先不畫
 
@@ -82,6 +123,7 @@ func _guests(area: String) -> void:
 
 ## 小圖去背：背景畫完、家具還沒畫的時候整張清成透明
 func _wipe() -> void:
+	_mark(0)  # 從這裡開始畫的是家具
 	if o.get("mask", false):
 		img.fill(Color(0, 0, 0, 0))
 
@@ -185,6 +227,8 @@ func _open_sky(horizon: int, sun: Vector2i) -> void:
 		_sun(sun.x, sun.y, maxi(3, int(h * 0.06)))
 		PS.blit(img, "cloud", int(w * 0.38), int(hz * 0.12))
 		PS.blit(img, "cloud", int(w * 0.7), int(hz * 0.04), true)
+	if _late:
+		_air = img.duplicate() as Image
 
 
 ## 水面：上淺下深的網點漸層＋零星亮線，岸邊一排亮色
@@ -221,6 +265,9 @@ func _reflect(top: int, depth: int, mix: float) -> void:
 
 ## 夜晚主題：整片調暗偏藍（燈光之後再用網點打亮）
 func _night_pass() -> void:
+	if _late:
+		_late_pass()
+		return
 	if not bool(o.get("night", false)):
 		return
 	for y in h:
@@ -367,7 +414,10 @@ func _attic() -> void:
 	# 吊燈泡：電線＋網點光暈
 	var lx := int(w * 0.25)
 	var ly := int(h * 0.36)
-	_glow(lx, ly + 1, maxi(6, int(h * 0.14)), Color("#ffe08a"), 0.45)
+	if _late:
+		_lamps.append([Vector2i(lx, ly + 1), int(h * 0.38)])
+	else:
+		_glow(lx, ly + 1, maxi(6, int(h * 0.14)), Color("#ffe08a"), 0.45)
 	for y in range(int(eave * 0.5) + 1, ly - 1):
 		_pp(lx, y, INK)
 	_rect(lx - 1, ly - 1, 3, 1, Color("#9aa2ac"))
@@ -387,6 +437,9 @@ func _attic() -> void:
 		if o.get("mask", false):
 			PS.put(img, "rocking_chair", int(w * 0.78), int(fy + h * 0.12), false, INK)
 	_guests("attic")
+	if _late:
+		_mark(1)
+		_night_pass()
 
 
 # ================= 樹屋 =================
@@ -438,6 +491,7 @@ func _treehouse() -> void:
 			_line(Vector2i(int(w * 0.57), bh.y + 2), Vector2i(w - 1, bh.y), INK)
 		PS.put(img, "birdhouse", bh.x, bh.y, false, INK)
 		anchors["bird"] = Vector2i(bh.x - 9, bh.y)
+	_mark(1)
 	_mute = bool(o.get("mask", false))
 	# 平台下的斜撐
 	_line(Vector2i(int(w * 0.2), py + 3), Vector2i(int(w * 0.44), py + int(h * 0.16)), WOOD_D, 2)
@@ -509,6 +563,9 @@ func _treehouse() -> void:
 			_pp(x, y + 1, INK)
 	# 旗桿（旗子由 CabinView 畫）
 	_mute = false
+	_mark(0)
+	if _late:
+		_lamps.append([win.position + win.size / 2, int(h * 0.2)])
 	if _has("flag"):
 		var fx := hx + hw - 5
 		var rh := int(h * 0.14)
@@ -518,8 +575,11 @@ func _treehouse() -> void:
 			_pp(fx, y, INK)
 		_pp(fx, top - 1, Color("#f5c84c"))
 		anchors["flag"] = Vector2i(fx + 1, top)
+	_mark(1)
 	_night_pass()
-	if bool(o.get("night", false)):
+	if _late and not o.get("no_light", false):
+		_rect(win.position.x + 1, win.position.y + 1, win.size.x - 2, win.size.y - 2, Color("#ffe08a"))
+	elif bool(o.get("night", false)) and not _late:
 		_glow(win.position.x + (win.size.x >> 1), win.position.y + (win.size.y >> 1), maxi(5, int(h * 0.1)), Color("#ffd27a"), 0.4)
 		_rect(win.position.x + 1, win.position.y + 1, win.size.x - 2, win.size.y - 2, Color("#ffe08a"))
 	if _has("hammock"):
@@ -536,6 +596,8 @@ func _boathouse() -> void:
 	var hill := func(x: int, y: int) -> Color:
 		return _ramp(Color("#a3d184"), Color("#6f9f5a"), float(y - top) / float(maxi(1, wy - top)), x, y, 3)
 	_fill_poly(PackedVector2Array([Vector2(0, wy), Vector2(w * 0.2, wy - h * 0.2), Vector2(w * 0.38, wy - h * 0.08), Vector2(w * 0.6, top), Vector2(w, wy - h * 0.05), Vector2(w, wy)]), hill)
+	if _late:
+		_far = img.duplicate() as Image
 	_water(wy, Color("#6fb6de"), Color("#3a7fb0"))
 	# 船屋：牆（橫木板）＋藍屋頂＋大門
 	var bx := int(w * 0.5)
@@ -602,9 +664,14 @@ func _boathouse() -> void:
 		# 木燈柱（2026-12-22 加粗、有木色和底座，原本只是一條黑線）
 		PS.put(img, "boat_post", lx + 3, wy - 3, false, INK)
 		lamp = Vector2i(lx + 9, wy - 3 - PS.size_of("boat_post").y + 12)
+		anchors["boatlamp"] = lamp
+		if _late:
+			_lamps.append([lamp, int(h * 0.3)])
+	_mark(1)
 	_night_pass()
 	if lamp.x >= 0:
-		_glow(lamp.x, lamp.y, maxi(6, int(h * 0.12)), Color("#ffd27a"), 0.55 if bool(o.get("night", false)) else 0.35)
+		if not _late:
+			_glow(lamp.x, lamp.y, maxi(6, int(h * 0.12)), Color("#ffd27a"), 0.55 if bool(o.get("night", false)) else 0.35)
 		PS.put(img, "boat_lantern", lamp.x, lamp.y + 5, false, INK)
 	if _has("rowboat"):
 		anchors["rowboat"] = Vector2i(int(w * 0.25), wy + int(h * 0.2))

@@ -91,7 +91,7 @@ func _stage(area: String, room: Control, props: Array) -> Control:
 	W = ceili(m.size.x / U)
 	H = ceili((m.size.y - _top_h) / U)
 	_dark = area == "out" and room.late_night()
-	var late_in: bool = area == "in" and room.late_in()
+	var late_in: bool = area in ["in", "attic", "tree", "boat"] and room.late_in()
 	_view = Control.new()
 	_view.position = Vector2(0, _top_h)
 	_view.size = Vector2(W, H) * U
@@ -122,16 +122,16 @@ func _stage(area: String, room: Control, props: Array) -> Control:
 						for y in H:
 							for x in W:
 								img.set_pixel(x, y, img.get_pixel(x, y).lerp(tint, 0.26))
-					if late_in:  # 跟上面房間的地板一樣暗
-						var k: Color = load("res://scripts/ui/pixel_indoor.gd").ROOM_NIGHT
-						for y in H:
-							for x in W:
-								var c := img.get_pixel(x, y)
-								img.set_pixel(x, y, Color(c.r * k.r, c.g * k.g, c.b * k.b))
 				"garden":
 					_paint_field(img, room)
 				_:
 					_paint_deck(img)
+			if late_in:  # 跟上面的地板一樣暗
+				var k: Color = load("res://scripts/ui/pixel_indoor.gd").ROOM_NIGHT if area in ["in", "attic"] else Road.NIGHT
+				for y in H:
+					for x in W:
+						var c := img.get_pixel(x, y)
+						img.set_pixel(x, y, Color(c.r * k.r, c.g * k.g, c.b * k.b))
 			_paint_props(img, props)
 			if not area in CabinItems.SCENES:
 				_paint_rack(img)

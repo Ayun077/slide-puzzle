@@ -1313,7 +1313,8 @@ func _draw_area_pixel(a: String) -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var fl := _floating()
-	var key := "%s|%d|%d|%d|%s|%s|%s|%s|F%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids) + str(guests), ",".join(fl)]
+	var lit := _moved_lights(fl, gw, gh)
+	var key := "%s|%d|%d|%d|%s|%s|%s|%s|F%s" % [a + str(late_in()) + str(lit), px, gw, gh, cabin_theme, season, weather, ",".join(ids) + str(guests), ",".join(fl)]
 	if (key != _akey or _atex == null) and _bg_cache.has("area|" + key):
 		_akey = key
 		_atex = _bg_cache["area|" + key][0]
@@ -1321,7 +1322,7 @@ func _draw_area_pixel(a: String) -> void:
 	if key != _akey or _atex == null:
 		_akey = key
 		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
-		_aanch = PixelAreas.new().paint_area(img, a, _area_opts(_without(fl)))
+		_aanch = PixelAreas.new().paint_area(img, a, _area_opts(_without(fl)).merged({"lights": lit}))
 		_atex = ImageTexture.create_from_image(img)
 		_cache_bg("area|" + key, _atex, _aanch)
 	draw_texture_rect(_atex, Rect2(0, 0, gw * px, gh * px), false)
@@ -1495,10 +1496,10 @@ func _moved_lights(fl: Array, gw: int, gh: int) -> Array:
 	var out := []
 	if not late_in():
 		return out
-	for e: Array in [["lamp", "lamp"], ["fireplace", "fire"]]:
+	for e: Array in [["lamp", "lamp"], ["fireplace", "fire"], ["boatlamp", "boatlamp"]]:
 		if not e[0] in fl or lights_off.has(e[0]) or (edit_mode and edit_item in [e[0], SEAT.get(e[0], "-")]):
 			continue
-		var an: Dictionary = _layer("in", e[0], gw, gh).get("anch", {})
+		var an: Dictionary = _layer(area, e[0], gw, gh).get("anch", {})
 		if an.has(e[1]):
 			var o := _off(e[0])
 			out.append([e[1], (an[e[1]] as Vector2i) + Vector2i(roundi(o.x * gw), roundi(o.y * gh))])
@@ -1619,7 +1620,12 @@ func _pixel_growth_fx(px: int, gw: int, gh: int) -> void:
 
 
 func _area_opts(items: Array) -> Dictionary:
-	return {"pal": _pal(), "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
+	var pal := _pal()
+	var late := late_in() and area in ["attic", "tree", "boat"]
+	if late:
+		pal["top"] = Color("#1f2a5c")
+		pal["bottom"] = Color("#46508f")
+	return {"pal": pal, "late": late, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
 		"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items, "guests": guests}
 
 
@@ -1632,7 +1638,7 @@ func _paint_full(ar: String, items: Array, gw: int, gh: int) -> Array:
 		"out":
 			an = PixelOutdoor.new().paint(img, _out_opts(items))
 		_:
-			an = PixelAreas.new().paint_area(img, ar, _area_opts(items))
+			an = PixelAreas.new().paint_area(img, ar, _area_opts(items).merged({"no_light": true}))
 	return [img, an]
 
 
