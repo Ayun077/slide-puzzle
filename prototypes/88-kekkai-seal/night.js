@@ -102,7 +102,7 @@
     const start = opts.start || 1;
     const run = {
       v: 1,
-      pool: 2, // 妖怪名單版本（見 daily.js 的 buildNightLevel）
+      pool: 3, // 出題版本（見 daily.js 的 buildNightLevel）：2 加了新妖怪、3 是三更起逐更變難
       seed: seed >>> 0,
       stage: start,
       start,
@@ -368,6 +368,25 @@
     });
   }
 
+  /** 認一題用的鑰匙：同一把鑰匙一定是同一題 */
+  function levelKey(run, route) {
+    const roll = phaseOf(run.stage) === 1 ? (run.night.roll !== undefined ? run.night.roll : run.rolls) : 0;
+    return [run.seed, run.stage, run.tier, run.pool || 1, route || run.night.route || 'main', roll].join(':');
+  }
+
+  /** 接下來會用到的題目 [{ run, route }]：cleared 是正在解的這題，給了就算解完之後的下一夜 */
+  function levelsAhead(run, cleared) {
+    const c = JSON.parse(JSON.stringify(run));
+    if (cleared) {
+      if (cleared.yokai) c.seen.push(cleared.yokai.id);
+      advance(c);
+    } else if (['next', 'lamp', 'dawn'].includes(c.phase) || c.fuNext) {
+      advance(c);
+    }
+    const routes = c.night.route ? [c.night.route] : ['easy', 'hard'];
+    return routes.map((route) => ({ run: c, route }));
+  }
+
   function pickRoute(run, route) {
     run.night.route = route;
     run.night.roll = run.rolls;
@@ -377,7 +396,7 @@
   const api = {
     DAWN, NIGHT_PAY, FU, FU_BY_ID, ODD, ODD_BY_ID, TIERS, SKILLS, SKILL_OF, LIKES, LIKE_PAY, BOSS_CUT, FAMILIAR, REPEAT_RATE,
     skillOf, phaseOf, newRun, partnerUses, has, maxSpirit, fuUnlocked, fuChoices, takeFu, incenseMs, factsOf, payBonuses, payFor,
-    castFail, revive, keptPot, heal, clearNight, advance, spendSkill, rerollWho, reroll, levelFor, pickRoute
+    castFail, revive, keptPot, heal, clearNight, advance, spendSkill, rerollWho, reroll, levelFor, levelKey, levelsAhead, pickRoute
   };
   root.KekkaiNight = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

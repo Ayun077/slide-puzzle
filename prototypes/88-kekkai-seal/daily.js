@@ -339,6 +339,7 @@
         cfg.keepRatio = Math.max(0, cfg.keepRatio - 0.15);
         cfg.minDeep += 1;
       }
+      const steep = opts.pool >= 3 ? Math.max(0, tier - 2) : 0; // 三更起每一更再多想一格
       if (boss) {
         cfg.yokaiId = pickFrom(NIGHT_BOSS);
         cfg.cats = Math.min(cfg.cats, 2);
@@ -350,6 +351,7 @@
       } else {
         cfg.yokaiId = pickFrom(fit(cfg.rows >= 6 && rng() < 0.4 ? allMid : allSmall, cfg.rows));
       }
+      cfg.minDeep += steep;
       const level = Generator.generatePuzzle(rng, cfg);
       if (!level) continue;
       level.id = `night-${runSeed}-${stage}-${route}-${opts.roll || 0}`;
