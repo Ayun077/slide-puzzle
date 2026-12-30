@@ -3153,7 +3153,7 @@
     { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         hook: '一發雙珠', hookJa: '一発二玉', hookEn: 'Double Shot', chips: [['雙發機率', '二玉確率', 'Chance', '35%']], stat: '35% 一次射 2 顆（第 2 顆 65% 初值） · 撞風車多分 1 顆', statJa: '35%で2玉発射（2玉目は価値65%）・風車でもう1玉増える', statEn: '35% to launch 2 balls (2nd at 65%) · +1 ball from pinwheels' },
     { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3, mainPay: 1.55,    tag: '零件印鈔', tagJa: '部品で直稼ぎ', tagEn: 'Cash Engine',   hook: '撞件噴錢', hookJa: '現金直撃', hookEn: 'Cash Splash', chips: [['每撞零件', '部品ごと', 'Per part hit', '+$30']], stat: '撞到零件立刻 +$30（★2 兩倍、★3 三倍）', statJa: '部品に当たるとすぐ +$30（★2は2倍、★3は3倍）', statEn: '+$30 cash per part hit (x2 at ★2, x3 at ★3)' },
     { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, mainPay: 1.3, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    hook: '細釘養珠', hookJa: '小釘育ち', hookEn: 'Pin Grinder', chips: [['細釘幣值', '小釘価値', 'Value per pin', '+8']], stat: '撞細銅釘：幣值 +8 · 另有 35% 機率 +$20', statJa: '小釘に当たると玉の価値 +8・35%で +$20', statEn: 'Fine pins: +8 value · 35% chance of +$20' },
-    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全ポケット強化',     tagEn: 'Slot Master',   hook: '袋袋加碼', hookJa: '全ポケット増額', hookEn: 'Every Pocket', chips: [['全ポケット倍率', '全ポケット倍率', 'All pockets', '+3']], stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・両端に入ると45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全ポケット強化',     tagEn: 'Slot Master',   hook: '袋袋加碼', hookJa: '全ポケット増額', hookEn: 'Every Pocket', chips: [['全袋倍率', '全ポケット倍率', 'All pockets', '+3']], stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・両端に入ると45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
     { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   hook: '花開爆賞', hookJa: '満開大当', hookEn: 'Full Bloom', chips: [['開花進袋', '開花入賞', 'In bloom', 'x1.65']], stat: '花瓣開著時落袋 x1.65 · 50% 不消耗花瓣', statJa: '開花中の入賞 x1.65・50%で花弁を消費しない', statEn: 'Pockets x1.65 while petals are open · 50% to keep the petal' },
     { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       hook: '七連大賞', hookJa: '七連大賞', hookEn: 'Lucky Sevens', chips: [['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$77']], stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごとに +$77・玉の価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
     { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5, mainPay: 1.55,    tag: '小物大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', hook: '小物加持', hookJa: '縁起全開', hookEn: 'Relic Power', chips: [['每級幣值', 'Lvごと価値', 'Value per Lv', '+6']], stat: '開局送 1 個小物 · 小物每 1 級，初值 +6 · 補給重抽半價', statJa: '開始時に縁起物 +1・縁起物1Lvごとに玉の価値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
@@ -3259,7 +3259,7 @@
     taichi: { name: '陰陽魂', nameJa: '陰陽の魂', nameEn: 'Twin Soul', fx: ['雙發', '二玉発射', 'Double shot', '15%'], col: '#7fe0dc', ink: '#1f5e63', val: 0.15 },
     koban:  { name: '小判魂', nameJa: '小判の魂', nameEn: 'Koban Soul', fx: ['每撞零件', '部品ごと', 'Per part hit', '+$12'], col: '#ffd75e', ink: '#9a6a10', val: 12 },
     amber:  { name: '琥珀魂', nameJa: '琥珀の魂', nameEn: 'Amber Soul', fx: ['細釘幣值', '小釘価値', 'Fine pin value', '+3'], col: '#ffa64d', ink: '#b0560f', val: 3 },
-    jade:   { name: '翠玉魂', nameJa: '翡翠の魂', nameEn: 'Jade Soul', fx: ['全ポケット倍率', '全ポケット倍率', 'All pockets', '+1'], col: '#7fe5ae', ink: '#1c5e48', val: 1 },
+    jade:   { name: '翠玉魂', nameJa: '翡翠の魂', nameEn: 'Jade Soul', fx: ['全袋倍率', '全ポケット倍率', 'All pockets', '+1'], col: '#7fe5ae', ink: '#1c5e48', val: 1 },
     sakura: { name: '夜櫻魂', nameJa: '夜桜の魂', nameEn: 'Sakura Soul', fx: ['開花進袋', '開花入賞', 'In bloom', 'x1.25'], col: '#ff9dbb', ink: '#b84b68', mul: 1, val: 1.25 },
     lucky7: { name: '七福魂', nameJa: '七福の魂', nameEn: 'Lucky Soul', fx: ['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$35'], col: '#ff7a3c', ink: '#9e1f1b', val: 35 }
   };
@@ -25196,6 +25196,31 @@
     if (e.style.getPropertyValue('--ink') !== url) e.style.setProperty('--ink', url);
     e.classList.add('inked');
   }
+  // 魂匣、名札板：照每一塊的大小用筆刷畫好貼上，畫過的存著
+  function popInk(m) {
+    const T0 = window.SHOWA_TITLE.desk, day = document.documentElement.dataset.skin === 'day', K = '#29211f', line = day ? K : '#eae3d0', R = '#ff7d6a';
+    const lay = (sel, name, fn) => m.querySelectorAll(sel).forEach(e => {
+      const w = e.offsetWidth, h = e.offsetHeight;
+      if (!w || !h) return;
+      const k = [sel, name, w, h, day].join(), url = room.ink[k] || (room.ink[k] = `url(${fn(w, h)})`);
+      if (e.style.getPropertyValue(name) !== url) e.style.setProperty(name, url);
+    });
+    if (m.matches('.soul-modal')) {
+      lay('.soul-stage', '--ink', (w, h) => T0.rays(w, h, line));
+      lay('.soul-box', '--ink', (w, h) => T0.frame(w, h, line, K));
+      lay('.soul-cell', '--cut', (w, h) => T0.frame(w, h, K, K)); // 當遮罩用，底色照狀態換
+    } else if (m === nameModal) {
+      lay('.name-plate', '--ink', (w, h) => T0.plank(w, h));
+      lay('.name-plate', '--rope', () => T0.rope());
+      lay('.name-seal', '--ink', () => T0.seal());
+      lay('.name-dice', '--ink', (w, h) => T0.frame(w, h, K, K));
+      lay('.name-input', '--ink', w => T0.rail(w, '#6b6156'));
+      lay('.name-input', '--ink1', w => T0.rail(w, '#a5332a'));
+      lay('.name-cloth:not(.on)', '--rail', w => T0.rail(w, day ? K : '#a89f8e'));
+      lay('.name-cloth.on', '--rail', w => T0.rail(w, R));
+      lay('.name-cloth.on', '--ink', (w, h) => T0.frame(w + 4, h - 4, R));
+    }
+  }
   function roomStep(now) {
     room.raf = 0;
     if (!room.tick || !room.cv.isConnected || !room.cv.offsetWidth || stillMotion()) return; // 關掉彈窗就停
@@ -25224,6 +25249,7 @@
     if (key !== room.key) { room.key = key; room.tick = T0.counter(room.cv, w, h, base, cat, false, shelf, wall); }
     if (room.cv.parentNode !== m) m.prepend(room.cv);
     tray.querySelectorAll('.draft-sign, .show-paper, .season-slip, .show-btn:not(.wide)').forEach(roomInk);
+    popInk(m);
     if (!room.t0) room.t0 = performance.now();
     if (!room.raf && !stillMotion()) room.raf = requestAnimationFrame(roomStep);
   }

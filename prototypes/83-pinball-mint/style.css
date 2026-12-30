@@ -6404,3 +6404,20 @@ html[data-skin]:not(#_):not(#_) :is(.radio.inked, .radio.inked .radio-grille, .r
 #settingsModal:not(.hidden) { display: flex; flex-direction: column; align-items: center; overflow: hidden; padding-top: 0; padding-bottom: 0; }
 #settingsModal::before { content: ''; flex: 1 1 0; } #settingsModal::after { content: ''; flex: 0 0 clamp(24px, calc(50vh - 400px), 110px); } /* 空間先留給上面，貓才坐得下 */
 #settingsModal > .radio-tray { position: relative; z-index: 1; flex: 0 1 auto; min-height: 0; padding-bottom: 0; }
+
+/* 魂匣與名札板改用手刻筆刷線（2026-12-30）：圖由 game.js 的 popInk 照大小畫好；框線留寬度只變透明，排版不動 */
+html[data-skin]:not(#_):not(#_) .room :is(.soul-stage, .soul-box) { background: var(--ink) left top / 100% 100% no-repeat border-box; border-color: transparent; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .room .soul-box { padding: 8px; }
+html[data-skin]:not(#_):not(#_) .room .soul-cell { border-radius: 0; -webkit-mask: var(--cut) center / 100% 100% no-repeat; mask: var(--cut) center / 100% 100% no-repeat; }
+html[data-skin]:not(#_):not(#_) .room .soul-cell.hint { animation-name: soulHintInk; }
+@keyframes soulHintInk { to { background-color: #f6c453; } }
+html[data-skin]:not(#_):not(#_) .room .name-plate { background: var(--ink) left top / 100% 100% no-repeat border-box, var(--wood) center / 100% 100% padding-box; border-color: transparent; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .room .name-plate:is(::before, ::after) { width: 6px; background: var(--rope) center / 100% 100% no-repeat; }
+html[data-skin]:not(#_):not(#_) .room .name-seal { background: var(--ink) center / 100% 100% no-repeat; border-radius: 0; }
+html[data-skin]:not(#_):not(#_) .room .name-dice { background: var(--ink) left top / 100% 100% no-repeat border-box; border-color: transparent; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .room .name-input { border-bottom-color: transparent; background: var(--ink) left bottom / 100% 6px no-repeat border-box; }
+html[data-skin]:not(#_):not(#_) .room .name-input:focus { background-image: var(--ink1); }
+html[data-skin]:not(#_):not(#_) .room .name-cloth { border-top-color: transparent; background: var(--rail) center top / 100% 8px no-repeat border-box; }
+html[data-skin]:not(#_):not(#_) .room .name-cloth.on :is(.name-title, .name-cloth-none) { outline: 0; }
+html[data-skin]:not(#_):not(#_) .room .name-cloth.on::after { content: ""; position: absolute; inset: 4px -2px -5px; height: auto; background: var(--ink) center / 100% 100% no-repeat; pointer-events: none; }
+html[data-skin="day"]:not(#_):not(#_) .room .name-how { color: #29211f; }
