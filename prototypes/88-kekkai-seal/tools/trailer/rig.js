@@ -50,7 +50,7 @@ async function open({ w = 360, h = 640, scale = 3, clock = true, port = 8791, mo
     r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
   }).listen(port, '127.0.0.1');
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'trailer-'));
-  const cp = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port + 1}`, `--user-data-dir=${prof}`, '--no-first-run', '--hide-scrollbars', '--mute-audio', '--force-color-profile=srgb', 'about:blank'], { stdio: 'ignore' });
+  const cp = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port + 1}`, `--user-data-dir=${prof}`, '--no-first-run', '--disable-extensions', '--hide-scrollbars', '--mute-audio', '--force-color-profile=srgb', 'about:blank'], { stdio: 'ignore' });
   // 暫時的 Chrome 設定檔一個可達 400MB，用完一定要刪；錄到一半出錯中斷也會清
   const gone = new Promise((z) => cp.once('exit', z)), within = (ms) => Promise.race([gone, new Promise((z) => setTimeout(z, ms))]);
   const wipe = () => { try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { console.log('暫存沒刪乾淨，請手動刪', prof, e.code); } };
