@@ -67,7 +67,7 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	if _has("rug"):
 		_rug(int(w * 0.5), fy + int(h * 0.21), int(w * (0.12 if mask else 0.24)), maxi(3, int(h * 0.09)))
 	var table_foot := fy + int(h * 0.19)
-	var table_top := table_foot - 16
+	var table_top := table_foot - 16  # 檯燈固定照桌面高度畫，沒有桌子時由 CabinView._perch 移到地上
 	if _has("chair"):
 		PS.put(img, "chair", int(w * 0.155), fy + int(h * 0.19), false, INK, {"C": o.get("cushion", Color("#e89ab8")), "c": (o.get("cushion", Color("#e89ab8")) as Color).darkened(0.2)})
 	if _has("table"):
@@ -106,16 +106,13 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.put(img, "plant", int(w * 0.945), fy + int(h * 0.34), false, INK)
 	if _has("musicbox"):
 		PS.put(img, "musicbox", int(w * 0.84), fy + int(h * 0.33), false, INK)
-	if _has("dev_statue"):  # 開發者贊助包（2026-11-26）：壁爐檯面中間（蠟燭和極光瓶之間）；沒有壁爐就放地板
-		if _has("fireplace"):
-			PS.put(img, "dev_statue", int(w * 0.465), fy - int(h * 0.3), false, INK)
-		else:
-			PS.put(img, "dev_statue", int(w * 0.7), fy + int(h * 0.36), false, INK)
+	if _has("dev_statue"):  # 有壁爐時由 CabinView._perch 移到檯面中間（蠟燭和極光瓶之間）
+		PS.put(img, "dev_statue", int(w * 0.7), fy + int(h * 0.36), false, INK)
 	if _has("pass_aurora_jar"):  # 壁爐檯面上
 		PS.put(img, "aurora_jar", int(w * 0.545), fy - int(h * 0.3), false, INK)
 	if _has("pass_moon_chime"):  # 門簾和掛畫中間（右上角會被「？」蓋住）
 		PS.blit(img, "moon_chime", int(w * 0.578) - (PS.size_of("moon_chime").x >> 1), int(h * 0.05), false, INK)
-	_theme_inside(table_top)
+	_theme_inside(table_top if bool(o.get("table_on", true)) else table_foot)
 	if bool(o.get("night", false)) and not mask:
 		_night()
 	elif late:
@@ -127,7 +124,7 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 func _mantel_taken(x: int) -> bool:
 	var half := (PS.size_of("candle").x >> 1) + 1
 	for spec in [["dev_statue", "dev_statue", 0.465], ["pass_aurora_jar", "aurora_jar", 0.545]]:
-		if _has(String(spec[0])) and absi(x - int(w * float(spec[2]))) <= half + (PS.size_of(String(spec[1])).x >> 1):
+		if String(spec[0]) in o.get("mantel", o.get("owned", [])) and absi(x - int(w * float(spec[2]))) <= half + (PS.size_of(String(spec[1])).x >> 1):
 			return true
 	return false
 
@@ -715,7 +712,8 @@ func _table(cx: int, foot: int) -> void:
 
 
 func _lamp(bx: int, by: int) -> void:
-	_glow(bx, by - 11, 16, Color("#ffe28a"), 0.3)
+	if not o.get("no_light", false):  # 單獨畫成圖層時只要燈，光暈會連牆腳線一起被搬走
+		_glow(bx, by - 11, 16, Color("#ffe28a"), 0.3)
 	PS.put(img, "table_lamp", bx, by, false, INK)
 	anchors["lamp"] = Vector2i(bx, by - 11)
 

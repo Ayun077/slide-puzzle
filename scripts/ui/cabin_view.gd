@@ -224,6 +224,13 @@ func item_rect(id: String) -> Rect2:
 	if id == "sleeping_bag" and not guests.has(id):  # 跟著帳篷擺（往下固定幾格），用比例換算在高螢幕會偏
 		var gh := ceilf(size.y / px)
 		s = [s[0], (floorf(gh * 0.52) + floorf(gh * 0.19) + 7.0) * px / size.y, s[2], s[3]]
+	if id in ["lamp", "bottle", "exp_star_hourglass"] and not guests.has(id):  # 桌面、窗台也是固定幾格，要照 pixel_indoor 算（關掉的檯燈會往上飄）
+		var gh := ceilf(size.y / px)
+		var y := floorf(gh * 0.62) + floorf(gh * 0.19) - 16.0 if id == "lamp" else floorf(gh * 0.08) + floorf(gh * 0.3) + 3.0
+		s = [s[0], y * px / size.y, s[2], s[3]]
+	var mid: float = {"fish_trophy": 0.51, "fest_noren": 0.13, "fest_summer_fan": 0.43, "pass_moon_chime": 0.05}.get(id, 0.0)
+	if mid > 0.0 and not guests.has(id):  # 掛牆上的對的是中間（風鈴是上緣），不是腳底：高螢幕點擊範圍才不會偏
+		s = [s[0], (floorf(ceilf(size.y / px) * mid) + float(s[3]) * (1.0 if id == "pass_moon_chime" else 0.5)) * px / size.y, s[2], s[3]]
 	var sz := Vector2(s[2], s[3]) * px
 	return Rect2(Vector2(size.x * float(s[0]) - sz.x * 0.5, size.y * float(s[1]) - sz.y) + _off(id) * size, sz)
 
@@ -1145,7 +1152,7 @@ func _draw_inside_pixel() -> void:
 		ids.append(str(id))
 	var fl := _floating()
 	var lit := _moved_lights(fl, gw, gh)
-	var key := "%s|%d|%d|%d|%s|%s|%s|%s|%s|%s|%d|F%s" % [str(late_in()) + str(lit), px, gw, gh, cabin_theme, season, weather, ",".join(ids), str(sets), frame_style, frame_rows.hash(), ",".join(fl)]
+	var key := "%s|%d|%d|%d|%s|%s|%s|%s|%s|%s|%d|F%s" % [str(late_in()) + str(_table_on()) + str(lit), px, gw, gh, cabin_theme, season, weather, ",".join(ids), str(sets), frame_style, frame_rows.hash(), ",".join(fl)]
 	if (key != _ikey or _itex == null) and _bg_cache.has("in|" + key):
 		_ikey = key
 		_itex = _bg_cache["in|" + key][0]
@@ -1454,7 +1461,7 @@ func _in_opts(items: Array) -> Dictionary:
 		sky = [pal["top"], pal["bottom"]]
 	if cabin_theme == "xmas":
 		sky = [Color("#9fb8d6"), Color("#e8eef6")]
-	return {"theme": cabin_theme, "owned": items, "night": cabin_theme in NIGHT_THEMES, "late": late_in(),
+	return {"theme": cabin_theme, "owned": items, "night": cabin_theme in NIGHT_THEMES, "late": late_in(), "table_on": _table_on(), "mantel": owned,
 		"season": season, "weather": _weather(), "sky": sky, "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
 		"curtain": _fs_col("curtain", Color("#e8735a")),
 		"quilt": _fs_cols("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")]),
@@ -1489,7 +1496,7 @@ func _moved_lights(fl: Array, gw: int, gh: int) -> Array:
 	if not late_in():
 		return out
 	for e: Array in [["lamp", "lamp"], ["fireplace", "fire"]]:
-		if not e[0] in fl or (edit_mode and edit_item == e[0]):
+		if not e[0] in fl or lights_off.has(e[0]) or (edit_mode and edit_item in [e[0], SEAT.get(e[0], "-")]):
 			continue
 		var an: Dictionary = _layer("in", e[0], gw, gh).get("anch", {})
 		if an.has(e[1]):
@@ -1634,7 +1641,42 @@ func _off(id: String) -> Vector2:
 	var v: Variant = layout.get(id)
 	if v is Array and v.size() >= 2:
 		return Vector2(float(v[0]), float(v[1]))
+	return _perch(id)
+
+
+## 小木屋裡放在別件家具上的擺飾（2026-12-31：先買檯燈、還沒買桌子，燈就浮在半空）：{擺飾: 放在誰上面}。
+## 那件不在就站到地上；在的話跟著它走，搬桌子時檯燈一起搬。自己搬動過的照搬的位置
+const SEAT := {"lamp": "table", "fest_snowglobe": "bookshelf", "pass_aurora_jar": "fireplace", "dev_statue": "fireplace",
+	"bottle": "window", "exp_star_hourglass": "window"}
+
+
+func _perch(id: String) -> Vector2:
+	if not SEAT.has(id) or area != "in" or guests.has(id):
+		return Vector2.ZERO
+	var gw := ceilf(size.x / _px_unit())
+	var gh := ceilf(size.y / _px_unit())
+	if SEAT[id] in owned:
+		var up := Vector2.ZERO
+		if id == "dev_statue":  # 平常畫在地上，有壁爐才上檯面
+			up = Vector2(int(gw * 0.465) - int(gw * 0.7), -int(gh * 0.3) - int(gh * 0.36)) / Vector2(gw, gh)
+		return _off(SEAT[id]) + up
+	match id:
+		"lamp":
+			return Vector2(0, 9.0 / gh)
+		"fest_snowglobe":
+			return Vector2(0, 0.21)
+		"pass_aurora_jar":
+			return Vector2(0, 0.35)
+		"bottle":
+			return Vector2(0.07, 0.23)
+		"exp_star_hourglass":
+			return Vector2(0.02, 0.23)
 	return Vector2.ZERO
+
+
+## 桌子在原位：主題的野餐籃、茶具才放桌上，不然放地上
+func _table_on() -> bool:
+	return "table" in owned and _off("table") == Vector2.ZERO
 
 
 ## 不畫進背景、改成圖層的家具：移動過的＋正在搬的
@@ -1645,6 +1687,9 @@ func _floating() -> Array:
 	for id: Variant in layout:
 		if String(id) in owned and _off(String(id)) != Vector2.ZERO:
 			out.append(String(id))
+	for id: String in SEAT:
+		if here(id) and not id in out and _off(id) != Vector2.ZERO:
+			out.append(id)
 	if edit_mode and edit_item != "" and edit_item in owned and not edit_item in out:
 		out.append(edit_item)
 	if _landed != "" and here(_landed) and not _landed in out:
@@ -1672,7 +1717,7 @@ func _without(fl: Array) -> Array:
 
 ## 一件家具的圖層：{tex, box（格子範圍）, anch（這件家具多出來的會動部分的錨點）}；畫不出來回傳 {}
 func _layer(ar: String, id: String, gw: int, gh: int) -> Dictionary:
-	var ctx := "%s|%d|%d|%s|%s|%s|%s|%s|%d|%s" % [ar + str(late_night()), gw, gh, cabin_theme, season, _weather(), frame_style, str(sets), frame_rows.hash(), _has("lanterns")]
+	var ctx := "%s|%d|%d|%s|%s|%s|%s|%s|%d|%s" % [ar + str(late_night()), gw, gh, cabin_theme, season, _weather(), frame_style, str(sets), frame_rows.hash(), str(_has("lanterns")) + str(_table_on())]
 	var key := "%s@%s|%s" % [id, guests.get(id, ""), ctx]
 	if _layer_cache.has(key):
 		return _layer_cache[key]
@@ -1731,12 +1776,25 @@ func _draw_floating(ar: String, fl: Array, px: int, gw: int, gh: int, anch: Dict
 			continue
 		var o := Vector2i(roundi(_off(id).x * gw), roundi(_off(id).y * gh))
 		items.append([L, o, id])
-	items.sort_custom(func(p: Array, q: Array) -> bool: return String(q[2]) == edit_item if edit_mode and edit_item in [p[2], q[2]] else (p[0]["box"] as Rect2i).end.y + (p[1] as Vector2i).y < (q[0]["box"] as Rect2i).end.y + (q[1] as Vector2i).y)
+	var foot := {}  # 腳底越低越前面；選中的最前面；放在別件上面的緊跟在那件後面畫
+	for e: Array in items:
+		foot[e[2]] = (e[0]["box"] as Rect2i).end.y + (e[1] as Vector2i).y + (100000 if edit_mode and e[2] == edit_item else 0)
+	for id: String in SEAT:
+		if ar == "in" and foot.has(id) and foot.has(SEAT[id]) and not layout.has(id) and not (edit_mode and id == edit_item):
+			foot[id] = foot[SEAT[id]] + 0.5
+	items.sort_custom(func(p: Array, q: Array) -> bool: return foot[p[2]] < foot[q[2]])
 	for e: Array in items:
 		var L: Dictionary = e[0]
 		var o: Vector2i = e[1]
 		var box: Rect2i = L["box"]
 		var r := Rect2(Vector2(box.position + o) * px, Vector2(box.size) * px)
+		if ar == "in" and SEAT.has(e[2]) and not SEAT[e[2]] in owned and not layout.has(e[2]):  # 站在地上的要有影子，不然像飄著
+			var sp := item_rect(e[2])
+			var at := (sp.position / px).round() * px
+			var wd := roundf(sp.size.x / px) * px
+			var by := roundf(sp.end.y / px) * px
+			draw_rect(Rect2(at.x - px, by - px, wd + 2 * px, px), Color(0.13, 0.07, 0.03, 0.42))
+			draw_rect(Rect2(at.x + px, by, wd - 2 * px, px), Color(0.13, 0.07, 0.03, 0.42))
 		if e[2] == _landed and not _landed in ItemLand.HUNG:
 			var up := clampf((_t - _land_t) / 0.4, 0.0, 1.0)
 			r.position.y -= roundf(absf(sin(up * TAU)) * 4.0 * (1.0 - up)) * px

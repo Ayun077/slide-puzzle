@@ -1,5 +1,5 @@
 extends "res://tools/help_shot.gd"
-## 晚上的營地、擺滿的小木屋（--tool=night_shot --pixel --out=<資料夾> [--h=1600] [--themes=halloween,beach 只拍擺滿的小木屋換主題] [--hour=22 那幾張拍晚上]、[--only=evening 晚上的小木屋]）：家具擺滿、只有幾件、白天對照
+## 晚上的營地、擺滿的小木屋（--tool=night_shot --pixel --out=<資料夾> [--h=1600] [--themes=halloween,beach 只拍擺滿的小木屋換主題] [--hour=22 那幾張拍晚上]、[--only=evening 晚上的小木屋]、[--only=seat 桌上檯面上的擺飾]）：家具擺滿、只有幾件、白天對照
 
 func _ready() -> void:
 	if get_tree().root.has_meta("dialog_shot"):
@@ -20,6 +20,10 @@ func _ready() -> void:
 			all.append(String(it["id"]))
 	var full: Array = room + Items.in_area("in").map(func(i: Dictionary) -> String: return String(i["id"]))
 	var themes: Array = Array(_arg("themes", "").split(",", false)).map(func(t: String) -> Array: return ["room_" + t, int(_arg("hour", "12")), full, t])
+	if _arg("only", "") == "seat":  # 放在別件上面的擺飾：沒有底下那件、有、底下那件搬走
+		var tops := ["lamp", "fest_snowglobe", "pass_aurora_jar", "dev_statue", "bottle", "exp_star_hourglass"]
+		var under := ["table", "bookshelf", "fireplace"]
+		themes = [["room_bare", 12, tops], ["room_seated", 12, tops + under], ["room_seatmove", 12, tops + under], ["room_bare22", 22, tops, "picnic"], ["room_dragtable", 22, tops + under], ["room_off", 22, tops + under]]
 	if _arg("only", "") == "evening":
 		themes = [["room_new", 22, []], ["room_lamp", 22, ["lamp", "table", "chair", "bookshelf"]], ["room_fire", 22, room], ["room_day", 12, room], ["room_moved", 22, ["lamp", "table", "fireplace"]], ["room_drag", 22, ["lamp", "table", "fireplace"]]]
 	for c: Array in themes if not themes.is_empty() else [["full_night", 22, all], ["few_night", 22, ["mailbox", "flowers", "tree"]], ["full_day", 12, all], ["room_buy", 12, room], ["room_all", 12, full]]:
@@ -38,6 +42,8 @@ func _ready() -> void:
 		st.data["growth_seen"] = (st.data["cleared"]["a"] as Array).duplicate()
 		if String(c[0]) in ["room_moved", "room_drag"]:  # 燈和壁爐搬過家
 			st.data["layout"] = {"in": {"lamp": [0.45, 0.1], "fireplace": [0.2, 0.0]}}
+		if c[0] in ["room_seatmove", "room_dragtable"]:
+			st.data["layout"] = {"in": {"table": [0.4, 0.08], "bookshelf": [0.12, 0.05], "fireplace": [0.2, 0.0]}}
 		var m: Node = await _open("res://scenes/main_menu.tscn")
 		m._close_dialog()
 		var t0 := Time.get_ticks_msec()
@@ -46,11 +52,22 @@ func _ready() -> void:
 		await get_tree().process_frame
 		var ms := Time.get_ticks_msec() - t0
 		await get_tree().create_timer(0.8).timeout
-		if c[0] == "room_drag":
-			m._room.edit_mode = true
-			m._room.edit_item = "lamp"
+		if c[0] == "room_off":
+			m._room.lights_off = {"lamp": true}
 			m._room.queue_redraw()
 			await get_tree().create_timer(0.3).timeout
+		if c[0] in ["room_drag", "room_dragtable"]:
+			m._room.edit_mode = true
+			m._room.edit_item = "lamp" if c[0] == "room_drag" else "table"
+			m._room.queue_redraw()
+			await get_tree().create_timer(0.3).timeout
+		if String(c[0]).begins_with("room") and int(c[1]) == 12:  # 點擊框的腳底要跟畫出來的對上
+			for id: String in m._room.owned:
+				var pic: Dictionary = m._room.picture(id) if m._room.here(id) and not id in m._room.GLOWS and id != "window" else {}  # 窗戶的圖連地上的光一起
+				if not pic.is_empty():
+					var gap: float = m._room.item_rect(id).end.y - (pic["rect"] as Rect2).end.y
+					if absf(gap) > 14.0:
+						print("shot ", c[0], " 沒對上 ", id, " ", roundi(gap))
 		_sv.get_texture().get_image().save_png("%s/%s.png" % [_arg("out", ""), c[0]])
 		print("shot ", c[0], " ", ms, "ms")
 	get_tree().quit()
