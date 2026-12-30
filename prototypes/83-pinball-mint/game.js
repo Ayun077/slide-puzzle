@@ -31,7 +31,7 @@
   const stripMark = document.getElementById('stripMark');
 
   const canvas = document.getElementById('mintCanvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: false }); // 每格重畫，放顯示卡；其他畫布見 title.js 開頭
   const W = canvas.width;   // 600
   const H = canvas.height;  // 760
   const CHUTE_X = 536;      // Main playfield x: 22..536 (width 514), shooter chute x: 536..578
@@ -6700,7 +6700,7 @@
     if (globalThis.__SHOWA_HEADLESS) return;
     const go = () => setTimeout(() => {
       const s = document.createElement('script');
-      s.src = './vista-art.js?v=3';
+      s.src = './vista-art.js?v=4';
       s.onload = () => { if (window.VISTA) ok(window.VISTA); };
       s.onerror = () => { vistaArt = null; };
       document.head.appendChild(s);
@@ -6729,7 +6729,7 @@
   const backFetch = () => backLoad || (backLoad = new Promise((ok, no) => {
     if (globalThis.__SHOWA_HEADLESS) { no(new Error('headless')); return; }
     const s = document.createElement('script');
-    s.src = './back-print.js?v=2';
+    s.src = './back-print.js?v=3';
     s.onload = () => (window.BACK_PRINT ? ok(window.BACK_PRINT) : no(new Error('back-print')));
     s.onerror = () => no(new Error('back-print'));
     document.head.appendChild(s);
@@ -6759,8 +6759,10 @@
     const bw = box.clientWidth, bh = box.clientHeight;
     const fitBack = () => { const w = Math.min(box.clientWidth, box.clientHeight * B.ratio(ch)); back.style.width = `${w}px`; back.style.height = `${w / B.ratio(ch)}px`; backFit(back, B, ch, w); };
     fitBack();
+    back.getContext('2d', { willReadFrequently: false }); // 每格重畫
     const paint = B.runner(back, d, lit, step);
     let raf = 0, timer = 0, over = false, read = false;
+    back.addEventListener('contextrestored', () => { if (read || still) paint(1); }); // 停著讀介紹時沒在重畫
     const end = () => {
       if (over) return;
       over = true; backShowEnd = null;
@@ -6888,7 +6890,7 @@
       if (!img.isConnected || img.parentNode.querySelector('.vista-live')) return;
       const cv = document.createElement('canvas');
       cv.className = 'vista-live';
-      if (!cv.getContext('2d')) return;
+      if (!cv.getContext('2d', { willReadFrequently: false })) return; // 每格重畫
       img.after(cv);
       fxCv.remove(); // 光點讓位給真的會動的東西
       vistaLive = V.live(cv, ch, focus);
@@ -6927,7 +6929,7 @@
   const VISTA_FOCUS = [72, 72, 85, 74, 74, 50, 50, 55, 52, 58]; // 店面風景裁切時對準各地主景（%）
   function startRegionVistaFx(cv, chIdx, imgSrc, overImg = false) { // overImg：底下已有原圖，只疊水光與飄落物
     if (!cv) return;
-    const vc = cv.getContext('2d');
+    const vc = cv.getContext('2d', { willReadFrequently: false }); // 每格重畫
     const vw = cv.width, vh = cv.height;
     const preset = VISTA_MOTION_PRESETS[chIdx] || VISTA_MOTION_PRESETS[0];
     const vistaImg = getVistaImage(imgSrc);
@@ -7064,7 +7066,7 @@
   function startParlorDemo(cv, chIdx, mObj) {
     stopParlorDemo();
     if (!cv) return;
-    const dCtx = cv.getContext('2d');
+    const dCtx = cv.getContext('2d', { willReadFrequently: false }); // 每格重畫
     const dw = cv.width, dh = cv.height;
     const pegs = [];
     for (let r = 0; r < 3; r++) {
@@ -11310,7 +11312,8 @@
     if (!ups.some(u => u.id === upgSel)) upgSel = (ups.find(u => lvOf(u) < u.max && save.gems >= upgradeCost(u, lvOf(u))) || ups.find(u => lvOf(u) < u.max) || ups[0]).id;
     const cells = {};
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isOdd = i => (i % 4 + Math.floor(i / 4)) % 2 === 1;
+    const cols = window.matchMedia && window.matchMedia(`(max-height: ${save.settings.lang === 'en' ? 720 : 640}px)`).matches ? 6 : 4; // 跟 style.css 的 .gwall-board 一致
+    const isOdd = i => (i % cols + Math.floor(i / cols)) % 2 === 1;
     // 相鄰兩顆反向轉，轉整數齒停下來還是咬著
     const spin = (teeth, ms) => {
       if (still) return;
@@ -11354,7 +11357,7 @@
     };
     ups.forEach((u, i) => {
       const b = document.createElement('button');
-      b.type = 'button';
+      b.type = 'button'; b.setAttribute('aria-label', T(u, 'name')); // 矮螢幕不掛名牌
       b.innerHTML = `<canvas class="gear" width="336" height="336"></canvas><canvas class="ico" width="168" height="168"></canvas><span class="gwall-dots"></span><span class="gwall-tag"><b>${escHtml(T(u, 'name'))}</b></span>`;
       cells[u.id] = b;
       drawUpgradeIcon(b.querySelector('.ico'), u.id);
@@ -12887,7 +12890,7 @@
   const filmFetch = () => filmLoad || (filmLoad = new Promise((ok, no) => {
     if (window.SHOWA_FILM) { ok(window.SHOWA_FILM); return; }
     const s = document.createElement('script');
-    s.src = './film.js?v=1';
+    s.src = './film.js?v=2';
     s.onload = () => (window.SHOWA_FILM ? ok(window.SHOWA_FILM) : no());
     s.onerror = no;
     document.head.appendChild(s);
@@ -12963,7 +12966,7 @@
     film.last = now;
     const i = F.which(film.t), u = film.t - F.SHOTS[i].from;
     F.SHOTS[i].hit.forEach(([a, name, vol, rate]) => { const w = F.SHOTS[i].from + a; if (w > was && w <= film.t) filmHit(name, vol, rate); });
-    const { cv } = film, x = cv.getContext('2d'), z = Math.max(cv.width / F.W, cv.height / F.H);
+    const { cv } = film, x = cv.getContext('2d', { willReadFrequently: false }), z = Math.max(cv.width / F.W, cv.height / F.H);
     x.setTransform(z, 0, 0, z, (cv.width - F.W * z) / 2, (cv.height - F.H * z) / 2);
     F.draw(x, film.t);
     filmWords(i, u);
@@ -12981,6 +12984,7 @@
     storySkipBtn.textContent = L('略過', 'スキップ', 'Skip');
     const cv = document.createElement('canvas');
     cv.className = 'story-film';
+    cv.addEventListener('contextrestored', () => { if (film && film.cv === cv && film.F) film.F.free(); });
     storyScene.prepend(cv);
     storyScene.classList.remove('hidden', 'story-in', 'has-stage');
     storyScene.classList.add('film', 'mute');
@@ -13917,6 +13921,7 @@
     runTourCalm = calm + 1;
     if (runTourCalm < 4) return;
     if (!drafting && (run.moveLes || moveLesStart())) return;
+    if (!drafting && run.dropsLeft <= 0) return; // 珠子用完了，教怎麼打也打不了
     const t = RUN_TOURS.find(x => !!x.draft === drafting && !tourSeen(x.id) && x.when(run) && x.steps().some(tourVisible));
     if (!t) return;
     if (!drafting) run.tourWave = run.wave;
@@ -15782,7 +15787,7 @@
       if (isCampaignFinale) note = L('十家店的錢，全部還清', '十枚の請求書、すべて完済', 'All ten bills are paid');
     } else {
       seal = L('破產', '破産', 'BUST');
-      title = L('差一點！', 'あと少し！', 'So close!');
+      title = shortfall <= currentWaveBill() * 0.2 ? L('差一點！', 'あと少し！', 'So close!') : L('錢不夠！', '足りない！', 'Not enough!'); // 跟常客說「差一點」同一條線
       if (nearMiss) { seal = L('差一點', 'あと少し', 'SO CLOSE'); title = L('可惜！', '惜しい！', 'Argh!'); } // 隱藏驚喜：最後一張帳單只差不到 1%
       cap = L('還差', 'あと', 'Short by');
       big = money(shortfall);
@@ -23859,7 +23864,7 @@
     const a = darkOff() ? 0 : Math.max(0, Math.min(1, (d.t - d.lit - DARK_LIT) / DARK_FADE));
     if (a <= 0) return;
     if (!darkCv) { darkCv = document.createElement('canvas'); darkCv.width = W; darkCv.height = H; }
-    const k = darkCv.getContext('2d'), top = H - 95; // 底下的袋口留著看倍率
+    const k = darkCv.getContext('2d', { willReadFrequently: false }), top = H - 95; // 底下的袋口留著看倍率
     k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1;
     k.clearRect(0, 0, W, H);
     k.fillStyle = '#120d12'; k.fillRect(0, 0, CHUTE_X - 4, top);

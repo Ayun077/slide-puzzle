@@ -71,13 +71,14 @@
   }).reverse().join('')}</svg>`;
 
   // 滿版背景：店裡的櫃檯（title.js 畫），箱子放在檯面上。大小、日夜沒變就沿用上一張
-  let scene = null, drawn = '', tick = null, raf = 0, last = 0, born = 0;
+  let scene = null, drawn = '', tick = null, raf = 0, last = 0, born = 0, sentAt = 0;
   const lessMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   // 珠子落、貓搖尾巴：一秒三十格；意見箱關掉就停
   function step(now) {
     raf = 0;
     if (!tick || !scene.isConnected || lessMotion()) return;
-    if (now - last >= 30) { last = now; tick((now - born) / 1000); }
+    // now 是這一格開始的時間，可能比 born 早一點點，不能算出負數
+    if (now - last >= 30) { last = now; tick(Math.max(0, now - born) / 1000, sentAt ? (now - sentAt) / 1000 : 0); }
     raf = requestAnimationFrame(step);
   }
   function paint() {
@@ -103,7 +104,7 @@
     cls: { root: 'modal show-modal', card: 'fb-showa', title: 'draft-sign', main: 'show-paper', btn: 'show-btn', ghost: 'show-btn ghost', foot: 'show-actions' },
     art: (step, i) => step === 0 ? tray([1, 3, 7][i]) : step === 1 ? bills([1, 2, 4][i]) : '',
     bottom: () => { Promise.resolve().then(paint); return '<div class="fb-box" aria-hidden="true"><i></i></div>'; }, // 核心把畫面排好後才量得到位置
-    sfx: k => { const f = H.sfx && H.sfx[k]; if (f) f(); }
+    sfx: k => { if (k === 'send') sentAt = performance.now(); const f = H.sfx && H.sfx[k]; if (f) f(); }
   });
   window.GameFeedback = fb;
 
