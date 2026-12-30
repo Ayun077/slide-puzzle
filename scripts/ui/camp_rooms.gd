@@ -37,6 +37,14 @@ func open(area: String, room: Control) -> void:
 		room.edit_mode = true
 		room.edit_item = m._edit_item
 		room.layout_edited.connect(func() -> void: SaveData.save_data())
+		room.people = []  # 人和寵物走來走去會擋住家具
+		room.pets = []
+		room.drag_hint = not "drag_tip" in SaveData.store.data["seen_intro"]
+		room.item_picked.connect(func(id: String, moved: bool) -> void:
+			if moved and room.drag_hint:
+				SaveData.store.data["seen_intro"].append("drag_tip")
+				SaveData.save_data()
+			_pick.call_deferred(id))
 	var props := [] if _edit else _props(area)
 	var root := _stage(area, room, props)
 	if _edit:
@@ -222,7 +230,7 @@ const SPOTS_OUT := {
 	5: [[17, 44, 33], [49, 35, 31], [118, 36, 26], [143, 45, 24], [167, 36, 23]],
 }
 ## 長螢幕：小路右邊放不下三樣一排，拍照站後面、相簿和木頭工具站前面（2026-12-30）
-const SPOTS_TALL := [[20, 82, 36], [50, 41, 32], [143, 41, 34], [122, 82, 30], [164, 82, 30]]
+const SPOTS_TALL := [[20, 80, 36], [50, 40, 32], [143, 40, 34], [122, 80, 30], [164, 80, 30]]
 
 func _spot(i: int, n: int) -> Array:
 	if _area == "out" and n == 5 and _gap >= 40:
@@ -634,7 +642,7 @@ func _edit_keys() -> void:
 			_redo()])
 	if _area in ["in", "out"] and not (load("res://scripts/core/products.gd").shop(st)["themes"] as Array).is_empty():
 		keys.append([TranslationServer.translate("換主題"), _themes])
-	_text(TranslationServer.translate("先選木架上的家具，再到上面拖動" if id == "" or hidden else "用手指拖到想放的地方"), 24, 5, 14 + _pgap, W - 10, "light" if _dark or _light() else "dark")
+	_text("" if hidden else TranslationServer.translate("用手指拖到想放的地方"), 24, 5, 14 + _pgap, W - 10, "light" if _dark or _light() else "dark")
 	var WinCard = load("res://scripts/ui/win_card.gd")
 	if not keys.is_empty():
 		var wide := minf(W * U - 48.0, 180.0 * keys.size())

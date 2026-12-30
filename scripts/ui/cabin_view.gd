@@ -1,4 +1,6 @@
 extends Control
+const MoveHint = preload("res://scripts/ui/move_hint.gd")
+const GLOWS := ["campfire", "tent", "camp_lantern", "lanterns", "lamp", "fireplace", "fest_rabbit_lantern"]
 const SoloIcons = preload("res://scripts/ui/solo_icons.gd")  # 預先畫好的家具小圖
 const CampFire = preload("res://scripts/ui/camp_fire.gd")
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
@@ -76,6 +78,10 @@ var layout := {}
 var edit_mode := false           # 擺放模式：在畫面上拖動 edit_item
 var edit_item := ""
 signal layout_edited             # 放開手指（存檔用）
+signal item_picked(id: String, moved: bool)  # 在畫面上直接按住一件家具、放開之後（2026-12-30）
+var drag_hint := false           # 還沒搬過家具：畫一隻手示範拖動
+var _picked_now := false
+var _dragged := false
 signal camp_tapped(what: String)  # 屋外營地點到東西（2026-12-01）："harvest:<關卡>"、"pond"、"campfire"、"mailbox"
 var _drag_from := Vector2(-1, -1)
 var _drag_off := Vector2.ZERO
@@ -349,7 +355,7 @@ func _process(delta: float) -> void:
 		if _since_draw < 1.0 / anim_fps:
 			return
 		_since_draw = 0.0
-	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_") or (solo != "" and PixelPerson.enabled) or not _tap_fx.is_empty() or not _pet_hop.is_empty() or not _react.is_empty() or not wonders.is_empty():
+	if edit_mode or cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_") or (solo != "" and PixelPerson.enabled) or not _tap_fx.is_empty() or not _pet_hop.is_empty() or not _react.is_empty() or not wonders.is_empty():
 		queue_redraw()  # 煙囪的煙一直在飄
 		return
 	for id in ANIMATED:
@@ -376,6 +382,8 @@ func _draw() -> void:
 		if PixelPerson.enabled:
 			_draw_item_fx()
 		_draw_tap_fx()
+		if edit_mode and PixelPerson.enabled:
+			_draw_edit_hint()
 
 
 func _play_sfx(sfx_name: String, pitch: float = 1.0) -> void:
@@ -1681,7 +1689,7 @@ func _draw_floating(ar: String, fl: Array, px: int, gw: int, gh: int, anch: Dict
 			continue
 		var o := Vector2i(roundi(_off(id).x * gw), roundi(_off(id).y * gh))
 		items.append([L, o, id])
-	items.sort_custom(func(p: Array, q: Array) -> bool: return (p[0]["box"] as Rect2i).end.y + (p[1] as Vector2i).y < (q[0]["box"] as Rect2i).end.y + (q[1] as Vector2i).y)
+	items.sort_custom(func(p: Array, q: Array) -> bool: return String(q[2]) == edit_item if edit_mode and edit_item in [p[2], q[2]] else (p[0]["box"] as Rect2i).end.y + (p[1] as Vector2i).y < (q[0]["box"] as Rect2i).end.y + (q[1] as Vector2i).y)
 	for e: Array in items:
 		var L: Dictionary = e[0]
 		var o: Vector2i = e[1]
@@ -1704,9 +1712,13 @@ func _draw_floating(ar: String, fl: Array, px: int, gw: int, gh: int, anch: Dict
 				r.position += Vector2(ps[0]) * px
 				if ps[1]:
 					r = Rect2(r.position, Vector2(-r.size.x, r.size.y))
+		if edit_mode and String(e[2]) == edit_item:  # 選中的排在最後畫：先把其他的壓暗，它就亮出來
+			var y0 := roundf(size.y * 0.7 / px) * px
+			draw_rect(Rect2(0, 0, size.x, y0), Color(0.1, 0.07, 0.16, 0.42))
+			for k in 10:  # 往下慢慢變淡，跟下半部的地面接得起來
+				var y1 := roundf(lerpf(y0, size.y, k / 10.0) / px) * px
+				draw_rect(Rect2(0, y1, size.x, roundf(lerpf(y0, size.y, (k + 1) / 10.0) / px) * px - y1), Color(0.1, 0.07, 0.16, 0.42 * (1.0 - (k + 1) / 11.0)))
 		draw_texture_rect(L["tex"], r, false)
-		if edit_mode and String(e[2]) == edit_item:
-			_edit_frame(r.grow(px))
 		for k: Variant in L["anch"]:
 			var sv: Variant = _shift(L["anch"][k], o)
 			if sv is Array and merged.get(k) is Array:
@@ -1716,20 +1728,47 @@ func _draw_floating(ar: String, fl: Array, px: int, gw: int, gh: int, anch: Dict
 	return merged
 
 
-## 正在搬的家具：外面一圈黃色虛線框
-func _edit_frame(r: Rect2) -> void:
-	var c := Color("#ffd23f")
-	var d := 8.0
-	var x := r.position.x
-	while x < r.end.x:
-		draw_rect(Rect2(x, r.position.y, minf(d, r.end.x - x), 3), c)
-		draw_rect(Rect2(x, r.end.y - 3, minf(d, r.end.x - x), 3), c)
-		x += d * 2
-	var y := r.position.y
-	while y < r.end.y:
-		draw_rect(Rect2(r.position.x, y, 3, minf(d, r.end.y - y)), c)
-		draw_rect(Rect2(r.end.x - 3, y, 3, minf(d, r.end.y - y)), c)
-		y += d * 2
+## 選中的家具四角框起來；還沒搬過的玩家，再畫一隻手示範拖動（2026-12-30，原本是一圈黃色虛線）
+func _draw_edit_hint() -> void:
+	var px := _px_unit()
+	var on: bool = edit_item != "" and edit_item in owned
+	if on:
+		var r := item_rect(edit_item)
+		var pic := _layer(area, edit_item, int(ceil(size.x / px)), int(ceil(size.y / px)))
+		if not edit_item in GLOWS and not pic.is_empty():  # 照實際畫出來的大小（地毯比點擊範圍大很多）
+			var pb: Rect2i = pic["box"]
+			r = Rect2(Vector2(pb.position) * px + (_off(edit_item) * size / px).round() * px, Vector2(pb.size) * px)
+		if r.size.x > 0.0:
+			MoveHint.corners(self, r, px, _t)
+	if not drag_hint or _drag_from.x >= 0.0:
+		return
+	var id := edit_item if on else _hint_item()
+	var r2 := item_rect(id)
+	if id == "" or r2.size.x <= 0.0:
+		return
+	var far := 24 if r2.end.x + 30 * px < size.x else -24
+	var gone := MoveHint.shift(_t, far) * px
+	var L := _layer(area, id, int(ceil(size.x / px)), int(ceil(size.y / px)))
+	if gone != 0 and not L.is_empty():
+		var box: Rect2i = L["box"]
+		var at := Vector2(box.position) * px + (_off(id) * size / px).round() * px + Vector2(gone, 0)
+		draw_texture_rect(L["tex"], Rect2(at, Vector2(box.size) * px), false, Color(1, 1, 1, 0.6))
+	MoveHint.hand(self, r2.get_center() + Vector2(gone, 0), px, _t)
+
+
+## 示範用哪一件：離畫面中間最近、不會發光的（發光的小圖連光暈一起）
+func _hint_item() -> String:
+	var best := ""
+	var near := 1e9
+	for v: Variant in owned:
+		var r := item_rect(String(v))
+		if r.size.x <= 0.0 or String(v) in GLOWS or not can_move(String(v)):
+			continue
+		var d := r.get_center().distance_to(size * Vector2(0.5, 0.7))
+		if d < near:
+			near = d
+			best = String(v)
+	return best
 
 
 ## 這件家具能不能搬（像素模式、畫得出圖層）
@@ -1758,11 +1797,21 @@ func _edit_input(event: InputEvent) -> void:
 	if mb and mb.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		if mb.pressed:
+			# 按到哪件就搬哪件；按在選中的那件上或空地，還是搬選中的（小東西被手指遮住時方便）
+			var hit := item_at(mb.position)
+			_picked_now = hit != "" and hit != edit_item and not (edit_item in owned and item_rect(edit_item).grow(6.0).has_point(mb.position))
+			if _picked_now:
+				edit_item = hit
+				_play_sfx("tap")
+				queue_redraw()
+			_dragged = false
 			_drag_from = mb.position
 			_drag_off = _off(edit_item)
 		elif _drag_from.x >= 0.0:
 			_drag_from = Vector2(-1, -1)
 			layout_edited.emit()
+			if _picked_now or _dragged:
+				item_picked.emit(edit_item, _dragged)
 		return
 	var mm := event as InputEventMouseMotion
 	if mm and _drag_from.x >= 0.0 and edit_item != "" and size.x > 0.0 and can_move(edit_item):
@@ -1772,6 +1821,7 @@ func _edit_input(event: InputEvent) -> void:
 			layout.erase(edit_item)
 		else:
 			layout[edit_item] = [snappedf(o.x, 0.0001), snappedf(o.y, 0.0001)]
+		_dragged = _dragged or mm.position.distance_to(_drag_from) > 8.0
 		queue_redraw()
 
 

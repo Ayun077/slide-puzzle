@@ -65,7 +65,7 @@ func open(menu: Control, key: String, text: String, done: Callable, more: Callab
 	card.pivot_offset = Vector2(0, high)
 	var t := create_tween()
 	t.tween_property(card, "scale", Vector2.ONE, 0.12)
-	t.tween_property(man, "position", Vector2(76, 4), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(man, "position", Vector2(200 if key == "cabin" else 76, 4), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return self
 
 

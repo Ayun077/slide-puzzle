@@ -373,6 +373,9 @@ func _visit_items(a: String) -> Array:
 
 
 func _start_layout() -> void:
+	for c in get_children():  # 還掛著的提示字會擋住要搬的家具
+		if c.has_meta("tip"):
+			c.queue_free()
 	_cabin_edit = true
 	_edit_item = ""
 	show_cabin(_cabin_area)
@@ -2251,7 +2254,7 @@ func _next_tip() -> void:
 	if _tips.is_empty():
 		_tip_clock.stop()
 		return
-	if is_instance_valid(_dialog) and not _dialog.is_queued_for_deletion():
+	if _cabin_edit or (is_instance_valid(_dialog) and not _dialog.is_queued_for_deletion()):  # 正在擺家具也先不要插話
 		return
 	for c in get_children():
 		if c.has_meta("tip") and not c.is_queued_for_deletion():
