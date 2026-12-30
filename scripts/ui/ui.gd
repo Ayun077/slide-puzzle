@@ -939,6 +939,16 @@ static func toast(parent: Control, text: String, seconds: float = 2.0, top: bool
 	parent.add_child(panel)
 	panel.reset_size()
 	panel.position = Vector2((parent.size.x - panel.size.x) * 0.5, safe_insets(parent).x + 16.0 if top else parent.size.y * 0.32)
+	# 前一條還在就排在它下面，不要疊在一起（2026-12-30）；同一句、或已經有兩條，就把舊的收掉
+	var live := parent.get_children().filter(func(c: Node) -> bool: return c != panel and c.has_meta("toast") and c.get_meta("toast") == top and not c.is_queued_for_deletion())
+	var others := live.filter(func(c: Node) -> bool: return c.get_meta("said") != text)
+	for c: Control in live:
+		if not c in others or others.size() > 1:
+			c.queue_free()
+		else:
+			panel.position.y = c.position.y + c.size.y + 8.0
+	panel.set_meta("toast", top)
+	panel.set_meta("said", text)
 	var tw := panel.create_tween()
 	tw.tween_interval(seconds)
 	tw.tween_property(panel, "modulate:a", 0.0, 0.3)

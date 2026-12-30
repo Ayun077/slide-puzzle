@@ -2223,6 +2223,8 @@ func _show_unlock_guide() -> void:
 
 ## A. 第一次打開某個功能：跳一次說明卡（已經有別的彈窗就這次先不跳，下次打開再說）
 func help_once(key: String) -> void:
+	if SaveData.enabled and Unlocks.REQ.has(key):  # 自己先走進來過，回主頁就不用再說「新功能」（過關畫面的「回營地」）
+		_mark_guide_seen(key)
 	if not SaveData.enabled or not is_inside_tree() or is_instance_valid(_dialog):
 		return
 	if not Onboarding.take_help(SaveData.store, key):

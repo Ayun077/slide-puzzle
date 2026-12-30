@@ -43,4 +43,25 @@ func _ready() -> void:
 				var said: bool = is_instance_valid(m._dialog) and "_more" in m._dialog and m._dialog._more != null
 				note += (" 進去了，也講了那句話" if said else " 沒過：沒進去") if c[2] != "away" else (" 只收掉" if not is_instance_valid(m._dialog) and m.get_tree().get_nodes_in_group("next_unlock").all(func(n: Node) -> bool: return n.visible) else " 沒過：沒收掉")
 			print("shot ", lang, " ", c[0], " ", c[2], " ", "OK" if ok else "沒開", note)
+	# 先自己走進營地，回主頁不能再說「新功能：營地」；兩條提示不能疊在一起
+	var st2 = load("res://scripts/core/save_store.gd").new()
+	SaveData.store = st2
+	st2.mark_cleared("a", 1, 3)
+	st2.data["nickname"] = "Mori"
+	st2.data["seen_intro"].append_array(["opening_l1", "ftue_l1", "ftue_welcome", "name_ask"])
+	var m2: Node = await _open("res://scenes/main_menu.tscn")
+	m2._close_dialog()
+	SaveData.enabled = true
+	m2.show_cabin("out")
+	await get_tree().create_timer(0.3).timeout
+	m2._close_dialog()
+	m2.show_main()
+	await get_tree().create_timer(0.5).timeout
+	SaveData.enabled = false
+	print("shot 先去過營地 ", "OK 不再指" if not (is_instance_valid(m2._dialog) and "_tab" in m2._dialog and m2._dialog._tab != null) else "沒過：還在指")
+	Ui.toast(m2, "甲")
+	Ui.toast(m2, "乙")
+	Ui.toast(m2, "乙")
+	var ts: Array = m2.get_children().filter(func(c: Node) -> bool: return c.has_meta("toast") and not c.is_queued_for_deletion() and c.get_meta("said") in ["甲", "乙"])
+	print("shot 兩條提示 ", "OK 沒疊" if ts.size() == 2 and not ts[0].get_rect().intersects(ts[1].get_rect()) else "沒過 %d" % ts.size())
 	get_tree().quit()
