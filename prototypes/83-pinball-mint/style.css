@@ -6499,3 +6499,22 @@ html[data-skin] #cabinetShell:has(> .show-modal.beside:not(.hidden))::after { co
 html[data-skin="day"] #cabinetShell:has(> .show-modal.beside:not(.hidden))::after { border-color: #eae3d0; }
 /* 「＋」：圓的，跟怎麼玩、設定同一種 */
 html[data-skin]:not(#_) .koban-plus { width: 18px; height: 18px; font-size: 13px; border: 0; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; }
+/* 盤面的小物、彈珠列、1.5×／連發、零件格：跟招牌、「換一批」同一套，筆刷邊的紙牌（2026-12-30）。圓按鈕跟主頁的「？」同一種 */
+html[data-skin]:not(#_):not(#_) :is(.game-view .relic-chip.sect, .game-view .marble-rack, .auto-fire-btn, .mech-drawer .part-key, .mech-drawer .part-blank) { border: 1px solid transparent; border-image: var(--brush-s) 24 / 12px / 2px stretch; border-radius: 8px; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .game-view .relic-chip.sect { min-height: 30px; padding: 0 9px 0 6px; background: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .sect-pips i { background: #cfc19c; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; } html[data-skin]:not(#_):not(#_) .sect-pips i.on { background: #a5332a; }
+html[data-skin]:not(#_):not(#_) .game-view .relic-chip.relic-more, html[data-skin]:not(#_):not(#_) .game-view .relic-chip.pins { color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view .relic-chip .charm-ico { border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; }
+html[data-skin]:not(#_):not(#_) .game-view .marble-rack { gap: 2px; min-height: 28px; padding: 2px 9px; background: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .game-view .marble-rack .rack-coin { width: 17px; height: 17px; background: none center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none; }
+html[data-skin]:not(#_):not(#_) .auto-fire-btn { height: 32px; top: -32px; color: #29211f; background: #cfc19c; }
+html[data-skin]:not(#_):not(#_) .auto-fire-btn.on { background: #f6c453; }
+html[data-skin]:not(#_):not(#_) .auto-fire-btn::before { width: 9px; height: 9px; background: #94866c; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; } html[data-skin]:not(#_):not(#_) .auto-fire-btn.on::before { background: #a5332a; }
+html[data-skin]:not(#_):not(#_) .mech-drawer .drawer-grid { gap: 3px; background: none; border-color: transparent; border-image: none; }
+html[data-skin]:not(#_):not(#_) .mech-drawer .part-key.active { border-image-source: var(--brush-r); }
+html[data-skin]:not(#_):not(#_) .game-view .brass-key { color: #29211f; background: #eae3d0; border: 0; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; }
+html[data-skin]:not(#_):not(#_) .game-view .brass-key:active { background: #ff7d6a; }
+html[data-skin]:not(#_):not(#_) .game-view .marble-rack { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+@media (max-width: 370px) { html[data-skin]:not(#_):not(#_) .game-view .marble-rack { gap: 1px; padding: 2px 7px; } html[data-skin]:not(#_):not(#_) .game-view .marble-rack .rack-coin { width: 13px; height: 13px; } }
+html[data-lang="en"] .auto-fire-btn.speed-tab { right: 80px; }
+@media (max-width: 370px) { html[data-skin]:not(#_):not(#_) .game-view .marble-rack:has(.rack-coin:nth-child(11)) .rack-coin + .rack-coin { margin-left: -5px; } } /* 珠子多就疊近，不蓋到小物 */

@@ -6779,6 +6779,18 @@
   }
 
   // 小物列放不下就只排放得下的整顆，最後一格寫還有幾個，點了換下一批（原本會切掉半顆）
+  // 剩幾顆珠：排在紙牌上的就是現在打的那顆，每種珠只畫一次
+  const rackArts = {};
+  function rackArt(m) {
+    if (globalThis.__SHOWA_HEADLESS) return '';
+    if (!rackArts[m.id]) {
+      const cv = document.createElement('canvas'), c = cv.getContext('2d');
+      cv.width = cv.height = 60; c.scale(3, 3);
+      drawMarbleShowa(c, m, 10, 10, 8.4);
+      rackArts[m.id] = `url(${cv.toDataURL()})`;
+    }
+    return rackArts[m.id];
+  }
   function fitRelics(from) {
     const old = relicStrip.querySelector('.relic-more');
     if (old) old.remove();
@@ -6794,6 +6806,7 @@
     const gap = 7, wide = chips.map(c => c.offsetWidth + gap), left = room - 32;
     let end = from, used = 0;
     while (end < chips.length && (end === from || used + wide[end] - gap <= left - gap)) used += wide[end++];
+    if (end - from >= chips.length) return; // 全都放得下，沒有藏起來的就不寫「+0」
     chips.forEach((c, i) => { if (i < from || i >= end) c.style.display = 'none'; });
     const more = document.createElement('button');
     more.type = 'button'; more.className = 'relic-chip relic-more';
@@ -7987,6 +8000,7 @@
     if (!d || !d.nine || globalThis.__SHOWA_HEADLESS || st.getPropertyValue('--brush')) return;
     st.setProperty('--brush', d.nine('#29211f', 10, 4.2));
     st.setProperty('--brush-s', d.nine('#29211f', 8, 3.2));
+    st.setProperty('--brush-r', d.nine('#ff7d6a', 8, 6));
   }
   function hubEnter() {
     brushVars();
@@ -14412,7 +14426,7 @@
       for (let i = marbleRack.children.length; i < run.dropsLeft; i++) {
         const dot = document.createElement('span');
         dot.className = 'rack-coin';
-        dot.style.background = run.marble.baseCol;
+        dot.style.backgroundImage = rackArt(run.marble);
         marbleRack.appendChild(dot);
       }
       // 打掉的珠子先藏著，不拆元素（拆了會整頁重算樣式）
