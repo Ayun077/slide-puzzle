@@ -905,8 +905,14 @@
     let lastT = 0;
     let dustTheme = null;
     let goldCol = '#E9C46A';
+    let blank = false; // 畫布已經清空，不用再清
     function loop(now) {
-      if (storyCovers()) { lastT = 0; requestAnimationFrame(loop); return; }
+      requestAnimationFrame(loop);
+      const dust = !homeScreen.classList.contains('hidden');
+      if (storyCovers() || (!dust && !burstParticles.length && blank)) { lastT = 0; return; }
+      // 光點飄得慢，一秒畫 30 次就夠；過關的火花照舊每幀畫
+      if (!burstParticles.length && lastT && now - lastT < 30) return;
+      blank = !dust && !burstParticles.length;
       // 依實際經過時間移動（以 60fps 為 1），切後台回來時最多補 3 幀，粒子不會瞬間飛走；高更新率螢幕也不會變快
       const dt = lastT ? Math.min((now - lastT) / 16.667, 3) : 1;
       lastT = now;
@@ -922,7 +928,7 @@
       }
 
       // 解題時不飄光點，盤面背後要安靜（過關的火花照舊）
-      for (const d of homeScreen.classList.contains('hidden') ? [] : dustParticles) {
+      for (const d of dust ? dustParticles : []) {
         d.x += d.vx * dt;
         d.y += d.vy * dt;
         if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
@@ -951,7 +957,6 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
   }
@@ -1253,7 +1258,7 @@
       const firstCat = (lvl.cats || [])[0];
       const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
       failReason = meTrapped
-        ? '墨丸：「……你還真的發動了？我不是妖怪，快把紅線拿開！」'
+        ? '……你還真的發動了？我不是妖怪，快把紅線拿開！'
         : '我的貓形式神被你封進去了！紙貓跟我一樣，要留在線外。';
     } else if (!spiritsOk) {
       failReason = lvl.yokai2
@@ -3922,13 +3927,14 @@
       updateSpiritPowerUI();
       if (out.kind === 'dead') {
         meta.endless.fuStat.fail = (meta.endless.fuStat.fail || 0) + 1;
+        hideHintToast(); // 上一次「靈火還剩 1 盞」的泡泡別留在後面
         updateFailOverlayText();
         failOverlay.classList.add('open');
         showFailTails();
       } else if (out.kind === 'guard') showHintToast(`搭檔擋下了：「${res.failReason}」（不算失誤）`);
       else if (out.kind === 'free') showHintToast(`試印：「${res.failReason}」（這次不扣靈火）`);
       else if (out.kind === 'saved') showHintToast(`借命：「${res.failReason}」（留住最後 1 盞靈火）`);
-      else showHintToast(`墨丸：「${res.failReason}」（靈火還剩 ${spiritPower} 盞）`);
+      else showHintToast(`墨丸：「${res.failReason}靈火還剩 ${spiritPower} 盞。」`);
       endlessRun.night.grid = grid.map((r) => r.join('')).join('/');
       saveMeta();
     } else {
@@ -3997,7 +4003,7 @@
       failOverlay.classList.remove('open');
       updateSpiritPowerUI();
       renderBoard();
-      showHintToast('墨丸：「續命符燒掉了。這一夜再輸，就真的要從頭來了。」');
+      showHintToast('墨丸：「續命符燒掉了。這一趟再輸，就真的要從頭來了。」');
     });
   }
   const adReviveBtn = document.getElementById('adReviveBtn');
@@ -4017,7 +4023,7 @@
         failOverlay.classList.remove('open');
         updateSpiritPowerUI();
         renderBoard();
-        showHintToast('墨丸：「靈火借到了。這一夜再輸，就真的要從頭來了。」');
+        showHintToast('墨丸：「靈火借到了。這一趟再輸，就真的要從頭來了。」');
       });
     });
   }
@@ -4037,13 +4043,14 @@
       const st = endlessRun.stage;
       failBadge.textContent = '靈火燒盡・夜巡中斷';
       failTitle.textContent = `第 ${st} 夜 中斷`;
-      if (failDesc) failDesc.textContent = '靈火燃盡。墨丸把你拖回事務所了。';
+      if (failDesc) failDesc.textContent = canRevive() || canAdRevive() ? '現在續命，還能接著封這一夜。' : '墨丸把你拖回事務所了。';
       const row = (a, b, gold) => `<div><span>${a}</span>${gold ? `<b>${b}</b>` : `<span>${b}</span>`}</div>`;
+      // 是 0 的就不列：第一夜就倒，看到三個 0 只是白難過
       failKeep.innerHTML = [
-        row('袋裡的勾玉', String(endlessRun.pot)),
-        row('帶得回來', `+${Night.keptPot(endlessRun)}`, true),
-        row('最高紀錄', `第 ${meta.endless.best || 0} 夜`)
+        ...(endlessRun.pot ? [row('袋裡的勾玉', String(endlessRun.pot)), row('帶得回來', `+${Night.keptPot(endlessRun)}`, true)] : []),
+        ...(meta.endless.best ? [row('最高紀錄', `第 ${meta.endless.best} 夜`)] : [])
       ].join('');
+      failKeep.classList.toggle('hidden', !failKeep.innerHTML);
       if (endlessRun.unlocked) {
         document.getElementById('failUnlockNo').textContent = `第${endlessRun.unlocked}夜`;
         document.getElementById('failUnlockText').textContent = `下次可以直接從第 ${endlessRun.unlocked} 夜出發。`;
@@ -7937,7 +7944,21 @@
     nid('fuBookBtn').innerHTML = `夜符<small>${got}／${Night.FU.length}</small>`;
   }
 
+  /** 靈火燒盡、但還能續命：例如看續命廣告時遊戲被系統關掉 */
+  function deadCanRevive() {
+    const run = meta.endless.run;
+    return !!run && run.phase === 'dead' && !run.reviveUsed;
+  }
+
   function openNightPanel() {
+    if (deadCanRevive()) {
+      endlessRun = meta.endless.run;
+      showGame(0, 'endless');
+      updateFailOverlayText();
+      failOverlay.classList.add('open');
+      showFailTails();
+      return;
+    }
     if (meta.endless.run && meta.endless.run.phase === 'dead') settleNight();
     nightStartSel = meta.endless.lastStart || 1;
     nightTierSel = meta.endless.lastTier || 1;
@@ -8405,7 +8426,7 @@
     closeAllModals();
     if (Platform) Platform.gameplayStop();
     saveNightBoard();
-    if (meta.endless.run && meta.endless.run.phase === 'dead') settleNight();
+    if (meta.endless.run && meta.endless.run.phase === 'dead' && !deadCanRevive()) settleNight();
     closeNightResult();
     document.body.classList.remove('purified-mode');
     updateHomeUI();
@@ -9714,8 +9735,8 @@
         st = { x: 0, y: 0 };
         rigState.set(el, st);
       }
-      st.x += (tx - st.x) * 0.16;
-      st.y += (ty - st.y) * 0.16;
+      st.x += (tx - st.x) * 0.3;
+      st.y += (ty - st.y) * 0.3;
       const tStr = `translate(${st.x.toFixed(2)}px, ${st.y.toFixed(2)}px)`;
       if (st.str === tStr) return;
       st.str = tStr;
@@ -9725,8 +9746,18 @@
       }
     }
 
+    let eyesAt = 0;
+    const rigBox = new WeakMap();
+    let rigs = [];
+    let rigsAt = -1e9;
+    const allRigs = (now) => { // 換畫面才會多出新的墨丸，一秒找兩次就夠
+      if (now - rigsAt > 500 || Array.prototype.some.call(rigs, (el) => !el.isConnected)) { rigsAt = now; rigs = document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes'); }
+      return rigs;
+    };
     function tick(now) {
-      if (!document.hidden) {
+      // 眼珠一秒動 30 次就夠順，省下一半的位置量測
+      if (!document.hidden && now - eyesAt >= 30) {
+        eyesAt = now;
         const forced = forcedGaze && now < forcedGazeUntil;
         const usePointer = !forced && pointerX !== null && (now - lastPointerAt) < 2600;
         if (forced) {
@@ -9751,10 +9782,13 @@
           nextIdleAt = now + 2200 + Math.random() * 2300;
         }
 
-        const targets = storyCovers() ? (storyPortrait.dataset.act ? [] : [storyPortrait]) : document.querySelectorAll('[data-sumimaru-rig], .sumimaru-board-eyes');
+        const targets = storyCovers() ? (storyPortrait.dataset.act ? [] : [storyPortrait]) : allRigs(now);
         targets.forEach((el) => {
-          if (el.classList.contains('hidden')) return;
-          const rect = el.getBoundingClientRect();
+          if (el.classList.contains('hidden') || el.classList.contains('pose-action')) return; // 換成別的姿勢時坐姿的眼珠看不見
+          // 位置一秒量 6 次就夠：每次量都會逼瀏覽器重算動畫
+          let box = rigBox.get(el);
+          if (!box || now - box.at > 160) { box = { at: now, rect: el.getBoundingClientRect() }; rigBox.set(el, box); }
+          const rect = box.rect;
           if (rect.width <= 0 || rect.height <= 0) return;
           updatePupilsForElement(el, rect, usePointer, now);
         });
@@ -9829,12 +9863,23 @@
     let napOnFurn = false; // 睡在家具上，醒來要先跳下來
     let lastNow = performance.now();
     let lastAt = ''; // 上一次寫進畫面的位置
+    let bubbleSize = { key: '', w: 180, h: 48 };
+    let lastBubble = ''; // 上一次擺泡泡時的狀態
     let afterLand = null; // 跳到定點後要做的事
     let offSpot = false; // 站在窗台上，但不在平常坐的位置
     let nextFurnAt = 0; // 下次自己去玩擺設最早的時間
     let hold = null; // 劇本動作：{ pose, ms, cls, onStart, onEnd, next, beckon }
 
+    // 動畫在跑的時候量尺寸，瀏覽器會把整頁動畫重算一次；一秒量 8 次就夠
+    let metrics = null;
+    let metricsAt = 0;
+    window.addEventListener('resize', () => { metrics = null; });
     function getMetrics() {
+      const t = performance.now();
+      if (!metrics || t - metricsAt > 120) { metrics = measure(); metricsAt = t; }
+      return metrics;
+    }
+    function measure() {
       const sw = stage.clientWidth || 360;
       const cw = homeCaseCat.offsetWidth || 110;
       const maxX = Math.max(0, sw - cw);
@@ -9858,7 +9903,7 @@
         rightLandX = Math.max(0, Math.min(maxX, perchRightEl.offsetLeft + perchRightEl.offsetWidth * 0.5 - cw * 0.5));
       }
 
-      return { sw, cw, maxX, ch, pawPad, leftTopY, leftLandX, rightTopY, rightLandX };
+      return { shelf: {}, sh: stage.clientHeight || 210, sw, cw, maxX, ch, pawPad, leftTopY, leftLandX, rightTopY, rightLandX };
     }
 
     // 櫃子的三層板：墨丸站在板子上。spots＝停下來的位置（占寬度的比例），都挑沒有字的地方
@@ -9871,10 +9916,12 @@
 
     function shelfY(key) {
       if (key === 'ground') return 0;
+      const m = getMetrics();
+      if (key in m.shelf) return m.shelf[key];
       const el = SHELVES[key] && SHELVES[key].el;
       const r = el ? el.getBoundingClientRect() : null;
-      if (!r || !r.height) return null; // 急件還沒開放時那一層不在
-      return r.top - stage.getBoundingClientRect().bottom + 4 + getMetrics().pawPad;
+      // 急件還沒開放時那一層不在
+      return m.shelf[key] = !r || !r.height ? null : r.top - stage.getBoundingClientRect().bottom + 4 + m.pawPad;
     }
     function spotX(key, ratio) {
       const m = getMetrics();
@@ -10848,24 +10895,28 @@
     };
 
     function applyTransform() {
-      const { sw, cw } = getMetrics();
-      const sh = stage.clientHeight || 210;
-      const ch = homeCaseCat.offsetHeight || 110;
+      const { sw, cw, ch, sh } = getMetrics();
       // 位置沒變就不要寫：寫了又讀尺寸，瀏覽器一幀要重算好幾次樣式
       const at = `${x.toFixed(1)},${y.toFixed(1)},${dir},${tilt.toFixed(2)},${platform}`;
       if (at !== lastAt) {
         lastAt = at;
         homeCaseCat.classList.toggle('is-lower-perch', y > 14);
-        homeCaseCat.dataset.spot = platform;
-        homeCaseCat.dataset.facing = dir === -1 ? 'right' : 'left';
+        const facing = dir === -1 ? 'right' : 'left';
+        if (homeCaseCat.dataset.spot !== platform) homeCaseCat.dataset.spot = platform;
+        if (homeCaseCat.dataset.facing !== facing) homeCaseCat.dataset.facing = facing;
         homeCaseCat.style.setProperty('--cat-x', `${x.toFixed(1)}px`);
         homeCaseCat.style.setProperty('--cat-y', `${y.toFixed(1)}px`);
         homeCaseCat.style.setProperty('--cat-dir', String(dir));
         homeCaseCat.style.setProperty('--cat-tilt', `${tilt.toFixed(2)}deg`);
       }
-      if (homeCatBubble && !homeCatBubble.classList.contains('hidden')) {
-        const bw = homeCatBubble.offsetWidth || 180;
-        const bh = homeCatBubble.offsetHeight || 48;
+      // 泡泡也一樣：牠沒動、話沒換，就不用重算位置
+      const bubbleSig = () => `${at}|${homeCatBubble.className}|${homeCatBubble.textContent}|${metricsAt - metricsAt % 480}`;
+      if (homeCatBubble && !homeCatBubble.classList.contains('hidden') && bubbleSig() !== lastBubble) {
+        // 牠邊走邊說話時，泡泡大小沒變就用上次量的
+        const sizeKey = `${homeCatBubble.classList.contains('has-replies')}${homeCatBubble.textContent}|${metricsAt - metricsAt % 480}`;
+        if (bubbleSize.key !== sizeKey) bubbleSize = { key: sizeKey, w: homeCatBubble.offsetWidth || 180, h: homeCatBubble.offsetHeight || 48 };
+        const bw = bubbleSize.w;
+        const bh = bubbleSize.h;
         const headCenterX = x + cw * (dir === 1 ? 0.38 : 0.62);
         const catTopFromBottom = -y + ch;
         const aside = y <= 14; // 在櫃頂以上：放身旁的牆面，才不會蓋住月亮窗裡的妖怪
@@ -10906,13 +10957,17 @@
         homeCatBubble.style.left = `${bLeft.toFixed(1)}px`;
         homeCatBubble.style.bottom = `${bBottom.toFixed(1)}px`;
         homeCatBubble.style.setProperty('--tail-x', `${tailX.toFixed(1)}px`);
+        lastBubble = bubbleSig();
       }
       if (homeCoach && !homeCoach.classList.contains('hidden')) {
         homeCoach.classList.toggle('align-right', x + cw * 0.5 < sw * 0.5);
       }
     }
 
+    const CALM = ['idle', 'sleep', 'stretch', 'settle', 'wake', 'poked'];
     function step(now) {
+      // 牠坐著或睡著時位置不動，一秒檢查 30 次就夠；走路、跳、玩擺設照舊每幀
+      if (now - lastNow < 30 && (CALM.includes(state) || (state === 'hold' && hold && !hold.tick))) { requestAnimationFrame(step); return; }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
       const homeVisible = homeScreen && !homeScreen.classList.contains('hidden');
