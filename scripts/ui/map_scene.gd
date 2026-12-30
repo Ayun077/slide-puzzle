@@ -16,6 +16,8 @@ const SOIL := {"town": "#a7cc72", "garden": "#8dc466", "harbor": "#ecd79c", "lak
 const MIST := Color("#dde6ee")
 
 static var _maps := {}
+static var _glows := {}          # 地圖的鑰匙 → 晚上亮著的燈那一層
+static var _lamps: Variant = null  # 正在畫地圖時記下燈在哪裡：[位置, 照多遠]；畫關卡背景時不記
 
 var mode := "a"
 var rule: Control        # world_map.gd：只拿來問哪一區開了、過了幾關
@@ -51,7 +53,7 @@ func _ready_rule(a_mode: String) -> void:
 
 ## 固定在上面的標題、難度牌和雲；回傳整頁（下面的地圖用 _land 放）
 func _sheet(title: String, back: Callable, total: int) -> Control:
-	var top := _start("map", title, back, func(img: Image) -> void: img.fill(SEA), _help("map"))
+	var top := _start("map", title, back, func(img: Image) -> void: img.fill(Look.n(SEA)), _help("map"))
 	_view.add_child(rule)  # 換頁時跟著消失
 	_sc = ScrollContainer.new()
 	_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -63,6 +65,7 @@ func _sheet(title: String, back: Callable, total: int) -> Control:
 	bank.texture = _bank(top + 24)
 	bank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bank.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bank.modulate = Look.TINT if Look.late() else Color.WHITE
 	bank.mouse_filter = Control.MOUSE_FILTER_STOP
 	_put(bank, 0, 0, W, top + 30)
 	_view.move_child(bank, 2)
@@ -83,6 +86,15 @@ func _land(tex: ImageTexture) -> Control:
 	tr.size = land.custom_minimum_size
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	land.add_child(tr)
+	if Look.late():  # 晚上：整張調暗，亮著的燈再疊一層（地圖不用重畫）
+		tr.modulate = Look.TINT
+		var key: Variant = _maps.find_key(tex)
+		if not _glows.has(key) or _glows[key] is Array:
+			_glows[key] = _glow_tex(tex.get_image(), _glows.get(key, []))
+		var lit: TextureRect = tr.duplicate()
+		lit.modulate = Color.WHITE
+		lit.texture = _glows[key]
+		land.add_child(lit)
 	return land
 
 
@@ -206,10 +218,41 @@ func _map_tex() -> ImageTexture:
 	if not _maps.has(key):
 		if _maps.size() > 2:
 			_maps.clear()
+			_glows.clear()
 		var img := Image.create(W, _mh, false, Image.FORMAT_RGBA8)
+		_lamps = []
 		_paint_map(img)
+		_glows[key] = _lamps
+		_lamps = null
 		_maps[key] = ImageTexture.create_from_image(img)
 	return _maps[key]
+
+
+## 晚上亮著的燈：窗戶、燈塔本身是白天的顏色，旁邊的東西照亮偏暖，交界用網點
+func _glow_tex(day: Image, lamps: Array) -> ImageTexture:
+	var img := Image.create(day.get_width(), day.get_height(), false, Image.FORMAT_RGBA8)
+	for L: Array in lamps:
+		var at: Vector2i = L[0]
+		var rad: int = L[1]
+		for y in range(maxi(0, at.y - rad), mini(day.get_height(), at.y + rad + 1)):
+			for x in range(maxi(0, at.x - rad), mini(day.get_width(), at.x + rad + 1)):
+				var d := Vector2(x - at.x, y - at.y).length() / rad
+				if d >= 1.0:
+					continue
+				var c := day.get_pixel(x, y)
+				if c.r > 0.98 and c.g > 0.85 and c.b < 0.9:  # 燈、窗戶、星星自己
+					img.set_pixel(x, y, c)
+					continue
+				var t := (1.0 - d) * 4.0
+				var a := (floorf(t) + (1.0 if t - floorf(t) > (BAYER[x % 4 + (y % 4) * 4] + 0.5) / 16.0 else 0.0)) / 4.0 * 0.8
+				if a > img.get_pixel(x, y).a:
+					img.set_pixel(x, y, Color(c.r, c.g * 0.86, c.b * 0.6, a))
+	return ImageTexture.create_from_image(img)
+
+
+static func _lamp(x: int, y: int, r: int) -> void:
+	if _lamps != null:
+		_lamps.append([Vector2i(x, y), r])
 
 
 ## 標題後面的雲
@@ -299,6 +342,7 @@ func _paint_map(img: Image) -> void:
 			mist_to = _edge(t - 1)
 			break
 	if mist_to > 0:
+		_lamps = _lamps.filter(func(L: Array) -> bool: return L[0].y > mist_to + 12)  # 霧裡的燈看不到
 		var fog := Image.create(W, mist_to, false, Image.FORMAT_RGBA8)
 		fog.fill(Color(MIST, 0.68))
 		img.blend_rect(fog, Rect2i(0, 0, W, mist_to), Vector2i.ZERO)
@@ -412,6 +456,7 @@ static func _spark(img: Image, x: int, y: int) -> void:
 	_r(img, x - 2, y, 5, 1, Color("#ffe9a0"))
 	_r(img, x, y - 2, 1, 5, Color("#ffe9a0"))
 	_px(img, x, y, Color("#ffffff"))
+	_lamp(x, y, 5)
 
 
 static func _flower(img: Image, x: int, y: int, c: Color) -> void:
@@ -468,6 +513,7 @@ static func _cottage(img: Image, cx: int, foot: int, w: int, roof: Color, wall: 
 	_px(img, cx + 1, foot - 5, Color("#f5c84c"))
 	for wx: int in ([x0 + 3, x0 + w - 8] if w > 23 else [x0 + 2]):
 		_box(img, wx, foot - 9, 5, 5, Color("#ffe48a"))
+		_lamp(wx + 2, foot - 7, 9)
 
 
 ## 木匠的小屋：跟營地那間同一套圓木牆、木片屋頂、石頭煙囪（pixel_outdoor.gd _house），只是小一號
@@ -493,6 +539,7 @@ static func _cabin(img: Image, cx: int, foot: int, w: int, still := false) -> vo
 		_r(img, x0, top + y, w, 1, [Hut.LOG_L, Hut.LOG, Hut.LOG_D][band])
 	_r(img, x0 - 1, foot - 1, w + 2, 1, INK)
 	_box(img, x0 + 4, top + 3, 9, 7, Color("#ffe48a"))  # 窗
+	_lamp(x0 + 8, top + 6, 12)
 	_r(img, x0 + 8, top + 4, 1, 5, Hut.LOG_D)
 	_r(img, x0 + 5, top + 6, 7, 1, Hut.LOG_D)
 	_box(img, x0 + w - 12, foot - 11, 8, 11, Color("#7a4a2a"))  # 門
@@ -517,6 +564,7 @@ static func _lighthouse(img: Image, cx: int, foot: int) -> void:
 	_r(img, cx - 7, foot - 1, 15, 1, INK)
 	_box(img, cx - 7, foot - 36, 15, 3, Color("#8a929e"))
 	_box(img, cx - 4, foot - 43, 9, 8, Color("#ffe48a"))
+	_lamp(cx, foot - 39, 24)
 	_r(img, cx - 1, foot - 42, 3, 6, Color("#fff8d8"))
 	for y in 5:
 		_r(img, cx - 1 - y, foot - 48 + y, 3 + y * 2, 1, INK)
@@ -543,6 +591,7 @@ static func _castle(img: Image, cx: int, foot: int) -> void:
 		_r(img, x + w / 2, foot - h + 13 - rh - 6, 1, 7, INK)
 		_r(img, x + w / 2 + 1, foot - h + 13 - rh - 6, 5, 3, Color("#f5c84c"))
 		_box(img, x + w / 2 - 2, foot - h + 17, 5, 7, Color("#ffe48a"))
+		_lamp(x + w / 2, foot - h + 20, 9)
 	_box(img, cx - 25, foot - 13, 51, 13, stone.darkened(0.05))  # 城牆
 	for k in 9:
 		_box(img, cx - 25 + k * 6, foot - 16, 4, 5, stone.darkened(0.05))
@@ -582,6 +631,7 @@ func _market_isle(img: Image) -> void:
 		_px(img, c.x - 13, y, INK)
 		_px(img, c.x + 1, y, INK)
 	_stall(img, c.x - 20, c.y - 32, 38, 34, Color("#e5484d"))
+	_lamp(c.x - 1, c.y - 14, 22)
 	PS.put(img, "apple_basket", c.x + 27, c.y + 3, false, INK)
 	_posts(img, c)
 
@@ -673,8 +723,12 @@ func _route_tex() -> ImageTexture:
 	if not _maps.has(key):
 		if _maps.size() > 2:
 			_maps.clear()
+			_glows.clear()
 		var img := Image.create(W, _mh, false, Image.FORMAT_RGBA8)
+		_lamps = []
 		_paint_route(img)
+		_glows[key] = _lamps
+		_lamps = null
 		_maps[key] = ImageTexture.create_from_image(img)
 	return _maps[key]
 
@@ -815,6 +869,8 @@ func _thing_size(id: String) -> Vector2i:
 
 
 func _put_thing(img: Image, id: String, x: int, foot: int) -> void:
+	if id in ["star_lamp", "firefly_jar", "tent_big"]:
+		_lamp(x, foot - PS.size_of(id).y / 2, 14)
 	match id:
 		"shop": _cabin(img, x, foot, 32)
 		"red": _cottage(img, x, foot, 24, Color("#d1583f"), Color("#f4e6c8"))
