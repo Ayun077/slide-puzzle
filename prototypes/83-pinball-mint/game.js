@@ -609,7 +609,7 @@
     },
     {
       speaker: '淺草町內會長', speakerJa: '浅草の町会長', speakerEn: 'Asakusa Elder',
-      note: '第八家店在淺草，就是爺爺留給你的那家店。大門已經關了三個月。', noteJa: '八軒目、浅草。祖父の店。', noteEn: 'Shop eight: Asakusa. Grandpa\'s own parlor.',
+      note: '第八家店在淺草，就是爺爺留給你的那家店。大門已經關了快半年。', noteJa: '八軒目、浅草。祖父の店。', noteEn: 'Shop eight: Asakusa. Grandpa\'s own parlor.',
       boss: '土藏番', bossJa: '土蔵番', bossEn: 'Storehouse Keeper',
       bossQuote: '「地契就鎖在裡面，你先有辦法開門再說。」', bossQuoteJa: '「権利書は中だ。まず扉を開けてみろ。」', bossQuoteEn: '"The deed is inside. Open the door first."',
     },
@@ -659,7 +659,7 @@
       { zh: '「把這裡的債還清，下一站就是你爺爺的店了。」', ja: '「ここを抜ければ、次は爺さんの店だ。」', en: '"Get past this one, and next is your grandpa\'s parlor."' }
     ],
     [
-      { zh: '「店門口的燈籠三個月沒亮了，就等你回來點。」', ja: '「提灯は三か月消えたままだ。お前が灯すのを待っておるよ。」', en: '"The lantern\'s been dark three months. It\'s waiting for you."' },
+      { zh: '「店門口的燈籠快半年沒亮了，就等你回來點。」', ja: '「提灯は半年近く消えたままだ。お前が灯すのを待っておるよ。」', en: '"The lantern\'s been dark almost six months. It\'s waiting for you."' },
       { zh: '「店的地契被帝都的人鎖在倉庫裡，贏了他就能拿回來。」', ja: '「権利書は帝都の土蔵の中だ。勝てば取り戻せる。」', en: '"The deed is locked in the Mint\'s storehouse. Win and it\'s yours."' }
     ],
     [
@@ -777,7 +777,7 @@
         { zh: '「門口的燈籠，你爺爺每天都自己擦。」', ja: '「店先の提灯は、毎日自分で拭いておったよ。」', en: '"He wiped that lantern himself, every single day."' },
         { zh: '「你小時候都坐在櫃檯後面，幫他數彈珠，還記得嗎？」', ja: '「小さい頃のお前は、帳場の奥で玉を数えておったな。」', en: '"When you were little, you sat behind the counter counting marbles for him."' }
       ],
-      intro: { zh: '「這三個月來，你是第一個來敲門的人。」', ja: '「この扉を叩く者は、三か月ぶりだ。」', en: '"No one has knocked on this door in three months."' },
+      intro: { zh: '「這半年來，你是第一個來敲門的人。」', ja: '「この扉を叩く者は、半年ぶりだ。」', en: '"No one has knocked on this door in half a year."' },
       after: [
         { by: 'bs', scene: 24, zh: '「地契還你，這家店是你的了。裡面還有一疊信，也拿去吧。」', ja: '「権利書だ。店はお前のもの。中に手紙の束もあるぞ。」', en: '"Take the deed. The parlor is yours. There\'s a pile of letters, too."' },
         { by: 'bs', scene: 24, zh: '「信都是我們社長寫的，每一封都說，想再跟你爺爺比一場。」', ja: '「全部、社長からだ。どれにも、もう一度勝負を、とある。」', en: '"All from the President. Every one asks for a rematch."' },
@@ -809,7 +809,7 @@
       after: [
         { by: 'bs', scene: 39, zh: '「我輸了……你打彈珠的樣子，真的很像你爺爺。」', ja: '「……打ち方が、祖父さんにそっくりだ。」', en: '"...You play just like your grandfather."' },
         { by: 'bs', scene: 28, zh: '「我會買下那些借據，只是想逼他出來，再跟我比一場。」', ja: '「借金を買ったのは、もう一度彼に来てほしかったからだ。」', en: '"I bought those debts to make him come back. That\'s all."' },
-        { by: 'bs', scene: 28, zh: '「規矩是我訂的。我以為這樣，他就會來打。」', ja: '「請求額まで打てば帳消し。あの決まりは、彼に来てほしくて作った。」', en: '"Earn the bill, clear the debt. I made that rule to bring him to the board."' },
+        { by: 'bs', scene: 28, zh: '「打到帳單就算還清，這個規矩也是我訂的，就是想等他來打。」', ja: '「請求額まで打てば帳消し。あの決まりは、彼に来てほしくて作った。」', en: '"Earn the bill, clear the debt. I made that rule to bring him to the board."' },
         { by: 'bs', scene: 25, zh: '「結果我沒有等到他，只等到他過世的消息。」', ja: '「だが届いたのは、彼が亡くなったという知らせだった。」', en: '"What came instead was the news that he had died."' },
         { by: 'note', scene: 22, zh: '那年有一根|釘子歪了，|我才會贏。|下次應該|換他贏。', ja: 'あの時、|釘が一本|曲がってた。|運がよかった|だけだ。', en: 'One pin was bent that day. I just got lucky. Next time he wins.' },
         { by: 'bs', scene: 26, zh: '「原來是釘子歪了……那一場我想了四十年，一直想不通。」', ja: '「釘が曲がっていたのか……なぜ負けたのか、四十年考え続けていた。」', en: '"So the nail was crooked... Forty years I wondered why I lost."' }
@@ -857,7 +857,7 @@
     { scene: 17, bg: 7, zh: '你小時候，天天都待在這裡。', ja: '子どものころは、毎日ここで過ごした。', en: 'As a child, you spent every day here.' },
     { scene: 1, bg: 7, zh: '三個月前爺爺過世，留下這間店，還有一大筆債。', ja: '三か月前に祖父が亡くなった。遊技場と、大きな借金が残った。', en: 'Three months ago he passed away, leaving you the parlor and a huge debt.' },
     { scene: 2, bg: 7, zh: '造幣社鎖了店門。半年內沒還清，店就是他們的。', ja: '造幣社が店に鍵をかけた。半年で返せなければ、店は彼らのものだ。', en: 'The Mint locked its doors. Pay within six months, or they keep it.' },
-    { scene: 6, bg: 7, zh: '要把十家老店的債都還清，才拿得回店。', ja: '老舗十軒の借金をすべて返せば、店は戻ってくる。', en: 'Clear the debts of all ten old shops, and you get it back.' },
+    { scene: 6, bg: 7, zh: '十家老店都欠了債。先還清前面七家，才輪到爺爺的店。', ja: '借金のある老舗は十軒。先に七軒返せば、祖父の店の番だ。', en: 'Ten old shops are in debt. Clear seven, and Grandpa\'s comes next.' },
     { scene: 6, bg: 7, zh: '從最遠的博多，一路還回淺草。', ja: '一番遠い博多から、浅草まで返していこう。', en: 'Start in Hakata, the farthest, and work your way home.' },
     { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你是老師傅的孫子吧？\n造幣社說，誰能在這台上\n打到帳單的數字，債就一筆勾銷。」', ja: '「あの人の孫か。造幣社が言うには、この台で請求額まで稼げば、借金は帳消しだ。」', en: '"You\'re his grandkid? The Mint says anyone who earns the bill on this board wipes out our debt."' }
   ];
@@ -1318,9 +1318,9 @@
     art_gion: { zh: '祇園茶屋傳了三代的金扇。', ja: '祇園の茶屋に三代伝わる金の扇。', en: 'A gold fan passed down three generations in Gion.' },
     art_hakone: { zh: '箱根掌櫃拼的機關盒，開法只有他知道。', ja: '箱根の番頭が組んだからくり箱。開け方は彼だけが知る。', en: 'A puzzle box only the Hakone innkeeper can open.' },
     art_ezochi: { zh: '小樽木匠在雪夜裡磨出來的冰晶。', ja: '小樽の棟梁が雪の夜に磨いた氷晶。', en: 'An ice prism polished on a snowy Otaru night.' },
-    art_shitamachi: { zh: '爺爺送去修的懷錶，修好時他已經不在了。', ja: '祖父が修理に出した懐中時計。直った時、彼はもういなかった。', en: 'Grandpa\'s watch. He was gone by the time it was fixed.' },
+    art_shitamachi: { zh: '爺爺的懷錶，慢了五分鐘，他一直不肯調。', ja: '祖父の懐中時計。五分遅れのまま、直させなかった。', en: 'Grandpa\'s watch. Five minutes slow, and he liked it that way.' },
     art_asakusa: { zh: '掛在爺爺店門口三十年的小燈籠。', ja: '祖父の店先で三十年灯っていた小提灯。', en: 'The little lantern that hung at Grandpa\'s door for thirty years.' },
-    art_ginza: { zh: '社長第一次輸給爺爺的時候，留下來的金幣。', ja: '社長が初めて祖父に負けた時の賭け金。', en: 'What the President wagered the first time he lost to Grandpa.' }
+    art_ginza: { zh: '四十年前，社長輸給爺爺時留下的金幣。', ja: '四十年前、社長が祖父に負けた時の賭け金。', en: 'What the President lost to Grandpa forty years ago.' }
   };
 
   const MODE_STORY = {
@@ -12693,7 +12693,7 @@
       hitStop: 0, slowMoTimer: 0, shake: 0, feverFlash: 0, charging: false, plungerPull: 0, wrenchMode: false, waveHold: 0
     };
     showCabinet();
-    hideBoardRuleBanner();
+    hideBoardRuleBanner(); vsPullTipOff();
     if (run.inDraft) {
       const offer = d.offer && d.offer.map(p => ({ ...p, relic: p.rid ? RELICS.find(r => r.id === p.rid) : undefined }));
       draftResume = offer && offer.every(p => p.kind !== 'relic' || p.relic) ? offer : null;
@@ -12927,7 +12927,7 @@
     closeBossIntro(false);
     lessonStart();
     // 說明只在第一次遇到時跳：同一區、同一個首領、同一種變異看過就不再擋畫面（上方標籤隨時點得開）
-    hideBoardRuleBanner();
+    hideBoardRuleBanner(); vsPullTipOff();
     backWarmRun();
     if (run.coachStep) return;
     if (mode === 'train') return; // 不跳帳單紙：上面寫的「第幾波、剩幾顆」不適用
@@ -13471,7 +13471,7 @@
     const boss = currentBoss();
     if (boardRuleBadge) boardRuleBadge.textContent = L('風土機關', '風土からくり', 'Board Rule');
     if (boardRuleTitle && gm) boardRuleTitle.textContent = L(gm.zh, gm.ja, gm.en);
-    if (boardRuleCloseBtn) boardRuleCloseBtn.textContent = L('知悉', '了解', 'OK');
+    if (boardRuleCloseBtn) boardRuleCloseBtn.textContent = L('知道了', '了解', 'OK');
     let bodyText = gm ? L(gm.descZh, gm.descJa, gm.descEn) : '';
     if (run.mutator) {
       bodyText += `\n【${T(run.mutator, 'name')}】${T(run.mutator, 'desc')}`;
@@ -17467,6 +17467,7 @@
     const vs = run.vs;
     const o = bot.side;
     const cfg = VS_BOT_LEVELS[bot.level];
+    if (run.vsCalm && vs.phase === 'play') return; // 等玩家拉第一次，師傅也不先打
     if (vs.phase === 'play') vsBotWatch(bot);
     if (bot.phase !== vs.phase) { bot.phase = vs.phase; bot.wait = vsBotRange(bot, cfg.think); }
     const c = vs.charge[o];
@@ -17550,7 +17551,7 @@
   // 限時：時間到就用當下的力道射出（還沒拉桿就是最小力道，吃不到金色區）
   function vsStepClock() {
     const vs = run.vs;
-    if (vs.phase !== 'play') return;
+    if (vs.phase !== 'play' || run.vsCalm) return;
     [0, 1].forEach(o => {
       if (vs.drops[o] <= 0) return;
       vs.clock[o] -= 1;
@@ -17892,6 +17893,34 @@
     if (shoutLayer) shoutLayer.querySelectorAll('.shout-say').forEach(e => e.remove()); // 別壓在卡片上
     openDemoPaper({ title: L('搶零件', '部品の奪い合い', 'Steal Parts'), tag: L('三回合兩勝', '2本先取', 'Best of 3'), say: L(p[1], p[2], p[3]), demo: BASIC_DEMO.steal, buttons: [[L('知道了', 'わかった', 'Got it'), '', rule]] });
   }
+  // 第一次跟店內師傅打：第一顆珠不倒數，先說金色區是什麼，拉過一次才開始計時。
+  // 只有這裡會設 run.vsCalm；替身、客人、首領、線上都不設，要送伺服器重算的對局完全照舊
+  function vsCalmStart() {
+    const vs = run.vs, bot = vs.bot;
+    if (net || !bot || bot.shadow || vs.guest || VS_BOT_LEVELS[bot.level].hidden || duelOfBot(bot) != null || (save.tipSeen || []).includes('pull') || !vsModal.parentNode) return;
+    run.vsCalm = vs.drops[0];
+    const el = document.createElement('div');
+    el.className = 'vs-pull-tip';
+    el.setAttribute('role', 'status');
+    el.innerHTML = vsZones(0).length
+      ? `<b>${L('按住，停在<i>金色</i>放開', '長押しして、<i>金色</i>で放す', 'Hold, let go in the <i>gold</i>')}</b><span>${L('這顆多賺 15～35%', 'この玉の稼ぎ +15〜35%', 'This ball earns +15-35%')}</span>`
+      : `<b>${L('按住，放開就發射', '長押しして、放すと発射', 'Hold, then let go')}</b>`;
+    shoutBox().appendChild(el);
+  }
+  function vsPullTipOff() { const e = shoutLayer && shoutLayer.querySelector('.vs-pull-tip'); if (e) e.remove(); } // 教到一半離開，別留在主頁
+  function vsCalmStep() {
+    const el = shoutLayer && shoutLayer.querySelector('.vs-pull-tip'), vs = run.vs;
+    if (run.vsCalm && (vs.phase !== 'play' || vs.drops[0] < run.vsCalm)) {
+      run.vsCalm = 0;
+      vs.clock = [VS_SHOT_STEPS, VS_SHOT_STEPS];
+      tipOnce('pull'); // 真的拉過才算教過
+    }
+    if (!el) return;
+    if (!run.vsCalm) { el.remove(); return; }
+    const m = document.querySelector('#vsPlunger0 .vs-plunger-meter').getBoundingClientRect(), base = shoutBox().getBoundingClientRect();
+    el.style.left = `${Math.round(m.left - base.left - 6)}px`;
+    el.style.top = `${Math.round(m.top - base.top - el.offsetHeight - 15)}px`;
+  }
   const VS_BANNER_MIN = 0.7; // 一條橫幅至少看得到這麼久（秒）
   function vsBanner(text, sub, o, pri, dur = 1.1) {
     const sh = vsShowState();
@@ -17916,8 +17945,10 @@
       }
       if (vs.phase === 'place') vsPlaceLesson(sh);
       else hideBoardRuleBanner(); // 開打前一定收掉
+      if (vs.phase === 'play') vsCalmStart();
       sh.phase = vs.phase;
     }
+    vsCalmStep();
     if (sh.rule && vsLocalSide(vs.placer)) { // 對手先擺就掛著慢慢看；輪到自己再留幾秒
       sh.rule = false;
       if (!boardRuleBanner.classList.contains('hidden')) boardRuleTimer = setTimeout(hideBoardRuleBanner, 7000);
@@ -17971,7 +18002,7 @@
       const fill = btn.querySelector('.vs-plunger-fill');
       if (fill) fill.style.transform = `scaleX(${vs.charge[o].on ? vs.charge[o].pull.toFixed(4) : 0})`;
       const sec = btn.querySelector('.vs-plunger-sec');
-      const left = vs.phase === 'play' && vs.drops[o] > 0 ? Math.min(5, Math.ceil(vs.clock[o] / 120)) : 0;
+      const left = vs.phase === 'play' && vs.drops[o] > 0 && !run.vsCalm ? Math.min(5, Math.ceil(vs.clock[o] / 120)) : 0;
       const txt = left ? L(`${left} 秒`, `${left}秒`, `${left}s`) : '';
       if (sec && sec.textContent !== txt) { sec.textContent = txt; sec.classList.toggle('hot', left > 0 && left <= 2); }
     });
@@ -18002,7 +18033,7 @@
     }
     // 發射道上的倒數圈：圈越短時間越少，剩 2 秒變紅
     const vs = run.vs;
-    if (vs.phase === 'play') [0, 1].forEach(o => {
+    if (vs.phase === 'play' && !run.vsCalm) [0, 1].forEach(o => {
       if (vs.drops[o] <= 0) return;
       const k = Math.max(0, Math.min(1, vs.clock[o] / VS_SHOT_STEPS));
       const hot = vs.clock[o] <= 240;
@@ -25587,7 +25618,9 @@
     if (!Object.values(run.inventory).some(n => n > 0) || !run.pegs.some(p => p.type === 'empty')) return false;
     run.forgotWave = run.wave;
     tourMark(['forgot1', 'forgot2', 'forgot3'].find(x => !tourSeen(x))); // 提醒過三次就不再講
-    return startTour([{ ...NAIL(), target: '#pegShop', title: L('「手上還有零件，先裝上去。」', '「部品が残ってるよ。先に付けな。」', '"You still have parts. Place them."'), body: L('點一個零件，再點盤面的孔', '部品を押して、盤面の穴を押す', 'Tap a part, then a hole') }]);
+    const rule = boardRuleBanner && !boardRuleBanner.classList.contains('hidden'); // 帳單告示、機關牌先收，講完再把機關牌掛回來
+    hideBoardRuleBanner(); if (regionArrivalStamp) regionArrivalStamp.classList.add('hidden');
+    return startTour([{ ...NAIL(), target: '#pegShop', title: L('「手上還有零件，先裝上去。」', '「部品が残ってるよ。先に付けな。」', '"You still have parts. Place them."'), body: L('點一個零件，再點盤面的孔', '部品を押して、盤面の穴を押す', 'Tap a part, then a hole') }], () => { if (rule && run && !run.balls.length) showBoardRuleBanner(6000); });
   }
   function chargeStart(by) {
     if (!run || run.vs || run.gameOver || run.charging || run.dropsLeft <= 0) return;
@@ -25737,7 +25770,7 @@
   // ---- 不要無意義的捲動（2026-12-22 使用者）：差一點就裝得下的畫面，縮到剛好一頁；縮太多字會看不清，
   // 真的很長的清單照舊捲，但視窗的按鈕一定釘在底下 ----
   const FIT_MIN = 0.76;
-  function fitBox(el, tray) {
+  function fitBox(el, tray, min = FIT_MIN) {
     const st = el.style, over = () => el.scrollHeight > el.clientHeight + 1;
     if (st.zoom || st.maxWidth) st.zoom = st.width = st.maxWidth = st.marginLeft = st.marginRight = ''; // 鎖過寬但沒縮的也要還原
     el.classList.remove('overfull');
@@ -25748,7 +25781,8 @@
       let z = 1;
       for (let i = 0; i < 5 && over(); i++) {
         z = z * el.clientHeight / el.scrollHeight - 0.002;
-        if (z < FIT_MIN) break;
+        if (z < min && !i && !lock) return void (tray && el.classList.add('overfull')); // 太長，鎖寬再量一次也一樣，省兩次排版
+        if (z < min) break;
         st.zoom = z.toFixed(4);
       }
       if (!over()) return;
@@ -25760,7 +25794,7 @@
   function fitScreens() {
     document.querySelectorAll('.modal:not(.hidden) .show-tray, .modal:not(.hidden) .draft-tray, .modal:not(.hidden) .radio-scroll, .modal:not(.hidden) .ms-body, .modal:not(.hidden) .vs-rv-body').forEach(el => fitBox(el, el.classList.contains('show-tray')));
     const hub = document.getElementById('hubContent');
-    if (hub && !hubView.classList.contains('hidden')) fitBox(hub, false);
+    if (hub && !hubView.classList.contains('hidden')) fitBox(hub, false, activeTab === 'codex' && codexView === 'keepsake' ? 0.92 : FIT_MIN); // 名物頁字小，再縮就看不清
     popRoom();
   }
   // ---- 彈窗背後是店裡：暖簾、窗、彈珠台、貓在紙卡上緣後面，下面是櫃檯（title.js 的 drawCounter，跟意見箱同一套）。
@@ -26593,6 +26627,7 @@
     ladderReportRetry(claim.matchId, claim.me, claim.opp, claim.opp, 3);
   }, true);
   const leaveBoard = () => {
+    vsPullTipOff();
     cgGameplayStop();
     hubStageView = (run && run.mode !== 'campaign' && !(run.vs && run.vs.guest)) ? 'challenge' : 'parlor';
     if (hubStageView === 'parlor') parlorDisplayCh = null;
