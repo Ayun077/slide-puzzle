@@ -1281,6 +1281,27 @@
         : `閃紅的 ${left} 張符紙條數不對。像寫 ${firstBadClue.val} 的那張，現在有 ${firstBadClue.cnt} 條紅線。`;
     }
 
+    // 夜巡：失誤提示只講重點，才不會長到蓋住「結界發動」
+    if (isEndlessMode && failReason) {
+      const meFirst = (list) => {
+        const f = (lvl.cats || [])[0];
+        return f && list.some(([r, c]) => r === f[0] && c === f[1]);
+      };
+      if (!hasEdges) failReason = '先點格子圈起來。';
+      else if (!singleLoop) {
+        if (enclosedCats.length) failReason = meFirst(enclosedCats) ? '快開個口放我出去！' : '紙貓要留在紅線外面。';
+        else if (loopIssue === 'knot') failReason = '紅線打結了，不能只有角碰角。';
+        else if (loopIssue === 'hole') failReason = '中間破洞了，要圈成實心。';
+        else failReason = '圈成好幾塊了，要連成一塊。';
+      } else if (!catsOk) failReason = meFirst(trappedCats) ? '我不是妖怪，快把紅線拿開！' : '紙貓要留在紅線外面。';
+      else if (!spiritsOk) failReason = lvl.yokai2 ? '兩隻妖怪都要圈進來。' : '妖怪要整隻圈進來。';
+      else if (linkBroken) failReason = linkBroken.same !== false ? '紅繩兩頭要同在圈內或圈外。' : '斷緣符兩頭要一內一外。';
+      else if (ruleBroken) failReason = `「${brokenRule.name}」${brokenRule.short}。`;
+      else if (toriiBroken) failReason = '紅線一定要走金色鳥居那條邊。';
+      else if (waterCrossed) failReason = '紅線不能走青色水流（✕）。';
+      else if (!cluesOk) failReason = firstBadClue.liar ? `狐面符說謊，寫 ${firstBadClue.val} 就不能是 ${firstBadClue.cnt} 條。` : `閃紅的 ${talismanTotal - talismanOk} 張條數不對。`;
+    }
+
     if (!isWon && !isBlindCast() && solved) {
       statusText = '結界齊備・點擊發動！';
       statusClass = 'ready';
@@ -3892,7 +3913,7 @@
       Audio.playError();
       triggerHaptic([28, 30, 28]);
       setSumimaruMood('shock', 850, 'board');
-      showHintToast(res.failReason);
+      showHintToast(res.failReason, isEndlessMode);
       return;
     }
 
@@ -3912,7 +3933,8 @@
       meta.items.katashiro = Math.max(0, (meta.items.katashiro || 0) - 1);
       saveMeta();
       updateItemBtn();
-      showHintToast(`身代紙人碎了，替你擋下這一次：「${res.failReason}」（不算失誤）`);
+      if (isEndlessMode) showHintToast(`紙人擋下了：${res.failReason}不算失誤。`, true);
+      else showHintToast(`身代紙人碎了，替你擋下這一次：「${res.failReason}」（不算失誤）`);
       return;
     }
 
@@ -3931,10 +3953,10 @@
         updateFailOverlayText();
         failOverlay.classList.add('open');
         showFailTails();
-      } else if (out.kind === 'guard') showHintToast(`搭檔擋下了：「${res.failReason}」（不算失誤）`);
-      else if (out.kind === 'free') showHintToast(`試印：「${res.failReason}」（這次不扣靈火）`);
-      else if (out.kind === 'saved') showHintToast(`借命：「${res.failReason}」（留住最後 1 盞靈火）`);
-      else showHintToast(`墨丸：「${res.failReason}靈火還剩 ${spiritPower} 盞。」`);
+      } else if (out.kind === 'guard') showHintToast(`搭檔擋下了：${res.failReason}不算失誤。`, true);
+      else if (out.kind === 'free') showHintToast(`試印：${res.failReason}不扣靈火。`, true);
+      else if (out.kind === 'saved') showHintToast(`借命：${res.failReason}留住最後 1 盞靈火。`, true);
+      else showHintToast(`墨丸：「${res.failReason}剩 ${spiritPower} 盞靈火。」`, true);
       endlessRun.night.grid = grid.map((r) => r.join('')).join('/');
       saveMeta();
     } else {
@@ -4320,7 +4342,8 @@
       });
   }
 
-  function showHintToast(msg) {
+  /** clearCast：會碰到「結界發動」就往上移（夜巡失誤要能馬上再按） */
+  function showHintToast(msg, clearCast) {
     const finalMsg = personalizeCatText(msg);
     const useGlobal = appShell.classList.contains('hidden') || !!document.querySelector('.overlay.open');
     const target = (useGlobal && globalToast) ? globalToast : hintToast;
@@ -4330,8 +4353,14 @@
       // 墨丸的話：泡泡後面探出牠的頭；系統提示維持和紙條
       const byCat = /^墨丸：|^「[^「」]*」$/.test(finalMsg);
       target.classList.toggle('is-cat', byCat);
-      target.textContent = byCat ? catSpeech(finalMsg) : finalMsg;
+      // clearCast 等一下要量高度，先翻好再放（平常是放進畫面後才翻）
+      target.textContent = byCat ? catSpeech(finalMsg) : (clearCast && window.KekkaiI18n?.tr(finalMsg)) || finalMsg;
       target.classList.add('visible');
+      target.style.marginTop = '';
+      if (clearCast && target === hintToast) {
+        const over = hintToast.parentElement.getBoundingClientRect().top + hintToast.offsetTop + hintToast.offsetHeight + 2 - castBtn.getBoundingClientRect().top;
+        if (over > 0) hintToast.style.marginTop = `${-Math.ceil(over)}px`;
+      }
     }
     if (hintTimer) clearTimeout(hintTimer);
     // 天眼通的說明比較長：字多就留久一點
