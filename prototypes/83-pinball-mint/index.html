@@ -52,7 +52,7 @@
   <script src="./title.js?v=21"></script>
   <!-- 樣式特意接在店門口後面：放回 <head> 會擋住第一個畫面 -->
   <link rel="stylesheet" href="./fonts.css?v=7" onload="window.showaFontsCss && showaFontsCss()" />
-  <link rel="stylesheet" href="./style.css?v=279" />
+  <link rel="stylesheet" href="./style.css?v=280" />
   <link rel="stylesheet" href="./feedback.css?v=5" />
   <div class="parlor-stage">
     <canvas id="stageScene" class="stage-scene" aria-hidden="true"></canvas>
@@ -77,45 +77,17 @@
       <!-- 主頁：昭和番付台帳 -->
       <section id="hubView" class="hub-view">
         <canvas id="hubBackdropCv" class="hub-backdrop-cv" width="430" height="580"></canvas>
-        <header class="signboard">
-          <div class="sign-bulbs" aria-hidden="true">
-            <span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span>
-            <span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span>
+        <header class="sg">
+          <canvas id="signCv" class="sg-cv" aria-hidden="true"></canvas>
+          <h1 class="sg-shop">昭和遊技場</h1>
+          <button id="signMe" class="sg-me" type="button"><span class="sg-face"><canvas id="signFace" width="900" height="900"></canvas></span><strong id="hubPlayerName">昭和打珠師</strong></button>
+          <div class="sg-purse">
+            <div class="sg-gold"><canvas id="ingotIcon" width="32" height="22"></canvas><strong id="hubGems">120</strong><span id="ingotPlus" class="koban-plus hidden" aria-hidden="true">＋</span></div>
+            <div id="kobanBox" class="sg-gold hidden"><canvas id="kobanIcon" width="32" height="44"></canvas><strong id="hubKoban">0</strong><span class="koban-plus" aria-hidden="true">＋</span></div>
           </div>
-          <div class="signboard-inner">
-            <div class="sign-title-col">
-              <h1>昭和遊技場</h1>
-              <span class="sign-sub">SHOWA PARLOR</span>
-              <button id="editNameBtn" class="inline-tag-btn sign-name-btn" type="button"><strong id="hubPlayerName">昭和打珠師</strong></button>
-            </div>
-            <button id="signVinylBtn" class="sign-vinyl-btn" type="button" title="點擊更換昭和黑膠曲目">
-              <span class="sign-vinyl-disc-wrap">
-                <canvas id="signVinylCv" width="56" height="56"></canvas>
-                <span class="sign-vinyl-arm" aria-hidden="true"></span>
-              </span>
-              <span id="signVinylTag" class="sign-vinyl-tag">換曲</span>
-            </button>
-            <div class="purse-col">
-            <div class="ingot-box" title="持有金錠">
-              <canvas id="ingotIcon" width="32" height="22"></canvas>
-              <div class="ingot-nums">
-                <small>金錠</small>
-                <strong id="hubGems">120</strong>
-              </div><span id="ingotPlus" class="koban-plus hidden" aria-hidden="true">＋</span>
-            </div>
-            <div id="kobanBox" class="ingot-box koban-box hidden" title="持有御用金，點一下換金錠">
-              <canvas id="kobanIcon" width="32" height="44"></canvas>
-              <div class="ingot-nums">
-                <small>御用金</small>
-                <strong id="hubKoban">0</strong>
-              </div><span class="koban-plus" aria-hidden="true">＋</span>
-            </div>
-            </div>
-            <div class="sign-keys">
-              <button id="hubGuideBtn" class="sign-key" type="button">？</button>
-              <button id="hubSettingsBtn" class="sign-key" type="button">設定</button>
-            </div>
-          </div>
+          <button id="hubGuideBtn" class="sg-key" type="button"></button>
+          <button id="hubSettingsBtn" class="sg-key" type="button"></button>
+          <button id="signVinylBtn" class="sg-rec" type="button"><canvas id="signVinylCv" width="112" height="112"></canvas></button>
         </header>
 
         <!-- 舊名札列：名札移到招牌、手習移到頂列、名物改由店面名物格進入；元素留著給程式更新文字 -->
@@ -573,7 +545,7 @@
   <script src="./net-config.js?v=3"></script>
   <script fetchpriority="low" src="./portraits.js?v=10"></script>
   <script fetchpriority="low" src="./story-art.js?v=11"></script>
-  <script fetchpriority="low" src="./game.js?v=441"></script>
+  <script fetchpriority="low" src="./game.js?v=442"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=9"></script>
 </body>
