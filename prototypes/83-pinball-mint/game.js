@@ -5567,6 +5567,24 @@
   }
 
   // 盤面外框和發射道隔板：跟主頁、彈窗同一支筆刷的墨線。畫一次存起來，每格只貼圖
+  // 盤面上的牌子（倍率格、FEVER、連擊、橫桿、小籤）：筆刷邊的紙牌，跟外框同一支筆。一種大小顏色只畫一次
+  const plates = {};
+  function boardPlate(c, x, y, w, h, fill, line = PRINT.K, t = 3.4) {
+    const pen = window.SHOWA_TITLE && window.SHOWA_TITLE.pen;
+    if (!pen || globalThis.__SHOWA_HEADLESS) return;
+    const key = [Math.round(w), Math.round(h), fill, line, t].join(), m = 4;
+    if (!plates[key]) {
+      const cv = document.createElement('canvas'), q = 3, z = Math.min(2.4, h * 0.1), a = [m + z, m], b = [m + w - z, m + 0.6], d = [m + w, m + h - z], e = [m + z * 0.6, m + h];
+      cv.width = (w + m * 2) * q; cv.height = (h + m * 2) * q;
+      const k2 = cv.getContext('2d'); k2.scale(q, q);
+      printPoly(k2, [a, b, [m + w + 0.4, m + z], d, [m + w - z, m + h + 0.3], e, [m - 0.3, m + h - z], [m, m + z]], fill);
+      pen(k2, 0.7, k => { k.grp(Math.round(w + h) % 17 + 3); [[a, b], [b, d], [d, e], [e, a]].forEach(([p, o]) => k.brush([p, [(p[0] + o[0]) / 2, (p[1] + o[1]) / 2], o], t, line, [1, 1])); });
+      plates[key] = cv;
+    }
+    c.drawImage(plates[key], x - m, y - m, w + m * 2, h + m * 2);
+  }
+  // 倍率格：平常紙底墨字，大當紅底，收零的暗掉，霓虹燈照到的粉紅
+  const slotLook = (zero, jack, neon) => zero ? ['#3b302b', '#94866c'] : neon ? ['#8c1d56', '#fff3f8'] : jack ? ['#a5332a', '#fbeeda'] : [PRINT.PP, PRINT.K];
   let rimArt = null;
   function drawBoardRim(c) {
     const pad = cabL < 0 ? VS_PAD : 0, brushOf = window.SHOWA_TITLE && window.SHOWA_TITLE.pen;
@@ -18348,9 +18366,9 @@
     c.textBaseline = 'middle';
     slots.forEach((mult, idx) => {
       const px = 22 + idx * slotW + 12, py = H - 62, pw = slotW - 24, ph = 36;
-      c.fillStyle = idx === 2 ? '#a82b24' : '#2b1b12';
-      c.fillRect(px, py, pw, ph);
-      c.fillStyle = '#fff8ea';
+      const [bg, tx] = slotLook(false, idx === 2);
+      boardPlate(c, px, py, pw, ph, bg);
+      c.fillStyle = tx;
       c.font = '900 17px "Noto Serif TC", serif';
       c.fillText(idx === 2 ? `${L('大當', '大当', 'JP')} x${mult}` : `x${mult}`, px + pw / 2, py + ph / 2 + 1);
       if (idx > 0) {
@@ -20588,14 +20606,9 @@
     });
   }
   function drawFeverSign(c, n) {
-    c.fillStyle = 'rgba(168, 43, 36, 0.92)';
-    c.strokeStyle = '#fde047';
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.roundRect(CHUTE_X / 2 - 58, 30, 116, 20, 5);
-    c.fill(); c.stroke();
-    c.fillStyle = '#fde047';
-    c.font = '900 10.5px "Noto Serif TC", serif';
+    boardPlate(c, CHUTE_X / 2 - 68, 27, 136, 25, '#f6c453', PRINT.K, 3);
+    c.fillStyle = PRINT.K;
+    c.font = '900 12px "Noto Serif TC", serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(`FEVER · ${L('花瓣全開','花弁開放','TULIP')} x${n}`, CHUTE_X / 2, 40.5);
   }
@@ -20763,10 +20776,9 @@
       c.save();
       c.translate(22 + (i + 0.5) * slotW, H - 44);
       c.scale(1.1 + pop, (1.25 + pop) * Math.max(0.06, k > 0 && k < 1 ? Math.abs(Math.cos(k * Math.PI)) : 1));
-      c.fillStyle = now2 ? '#fde047' : o.zero ? '#160e0a' : o.jack ? '#a82b24' : '#26140b';
-      c.strokeStyle = INK; c.lineWidth = 2.5;
-      c.fillRect(-slotW / 2 + 12, -18, slotW - 24, 36); c.strokeRect(-slotW / 2 + 12, -18, slotW - 24, 36);
-      c.fillStyle = now2 ? INK : '#f3e6cb';
+      const [bg, tx] = now2 ? ['#fde047', PRINT.K] : slotLook(o.zero, o.jack);
+      boardPlate(c, -slotW / 2 + 12, -18, slotW - 24, 36, bg);
+      c.fillStyle = tx;
       c.font = '900 25px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(`x${o.total}`, 0, 1);
       c.restore();
@@ -24629,8 +24641,7 @@
     ctx.fillStyle = '#a82b24';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.5;
-    ctx.fillRect(542, knobY - 12, 30, 14);
-    ctx.strokeRect(542, knobY - 12, 30, 14);
+    boardPlate(ctx, 542, knobY - 12, 30, 14, '#a5332a', PRINT.K, 3);
     if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); vsSoulOrbit(ctx, 1, 557, knobY - 14 - m1.r, m1.r); } }
     else if (run.dropsLeft > 0) { drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r); if (m.souls) soulOrbit(ctx, m.souls, 557, knobY - 14 - m.r, m.r + 6, 5, performance.now() / 1000, true); }
     if (run.vs) drawVersusLeftLane(ctx, m);
@@ -24664,10 +24675,7 @@
       ctx.strokeStyle = 'rgba(28, 21, 16, 0.32)';
       ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(mv.minX - 35, mv.y); ctx.lineTo(mv.maxX + 35, mv.y); ctx.stroke();
-      ctx.fillStyle = '#c9973b';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.roundRect(mv.x - mv.w / 2, mv.y - mv.h / 2, mv.w, mv.h, 7); ctx.fill(); ctx.stroke();
+      boardPlate(ctx, mv.x - mv.w / 2, mv.y - mv.h / 2, mv.w, mv.h, '#e0a83c');
     });
 
     // 落袋光柱（畫在釘子與彈珠之後面，像是從袋口往上透出來的光）
@@ -24754,7 +24762,7 @@
         ctx.save();
         ctx.fillStyle = p.branch === 'a' ? '#a82b24' : '#1c5e48';
         ctx.strokeStyle = '#fff8ea'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(p.x + p.r - 2, p.y - p.r - 6, 15, 13, 3); ctx.fill(); ctx.stroke();
+        boardPlate(ctx, p.x + p.r - 2, p.y - p.r - 6, 15, 14, ctx.fillStyle, PRINT.K, 2.2);
         ctx.fillStyle = '#fff8ea'; ctx.font = '900 10px "Noto Serif TC", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(p.branch === 'a' ? L('甲', '甲', 'A') : L('乙', '乙', 'B'), p.x + p.r + 5.5, p.y - p.r + 1);
         ctx.restore();
@@ -24799,12 +24807,7 @@
         ctx.arc(p.x, p.y, p.r + 6 + pulse * 3, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#a82b24';
-        ctx.strokeStyle = '#f5dc8c';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.roundRect(p.x - 14, p.y - p.r - 20, 28, 14, 3);
-        ctx.fill(); ctx.stroke();
+        boardPlate(ctx, p.x - 15, p.y - p.r - 21, 30, 16, '#a5332a', PRINT.K, 2.4);
         ctx.fillStyle = '#fff8ea';
         ctx.font = '900 9px "Shippori Mincho B1", "Noto Serif TC", serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -24858,25 +24861,21 @@
           if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
         }
         ctx.stroke();
-        ctx.fillStyle = '#fde047';
+        boardPlate(ctx, px + pw / 2 - 22, py - 33, 44, 18, '#f6c453', PRINT.K, 2.6);
+        ctx.fillStyle = PRINT.K;
         ctx.font = '900 12px "Noto Serif TC", serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${L('簧x', 'バネx', 'SPRx')}${cnt}`, px + pw / 2, py - 18);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${L('簧x', 'バネx', 'SPRx')}${cnt}`, px + pw / 2, py - 23.5);
         ctx.restore();
       }
 
-      ctx.fillStyle = baseSlot === 0 ? '#160e0a' : (isNeonSpot ? '#8c1d56' : (isJackpot ? '#a5332a' : PRINT.K));
-      ctx.fillRect(px, py, pw, ph);
-      ctx.strokeStyle = isNeonSpot ? '#ff8ec7' : INK;
-      ctx.lineWidth = isNeonSpot ? 3 : 2.5;
-      ctx.strokeRect(px, py, pw, ph);
+      const [slotBg, slotInk] = slotLook(baseSlot === 0, isJackpot, isNeonSpot);
+      boardPlate(ctx, px, py, pw, ph, slotBg, isNeonSpot ? '#ff8ec7' : PRINT.K);
       // 場上有帶返魂印的珠：會觸發重射的袋子亮綠框，看得出掉哪裡會重射
       if (rcOn && (mult <= rcMin || baseSlot === 0)) {
         const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 160);
         ctx.save();
-        ctx.strokeStyle = `rgba(120, 230, 170, ${pulse})`;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(px - 2, py - 2, pw + 4, ph + 4);
+        ctx.globalAlpha = pulse; boardPlate(ctx, px - 2, py - 2, pw + 4, ph + 4, 'rgba(0, 0, 0, 0)', '#3f8a78', 4.6); ctx.globalAlpha = 1;
         ctx.fillStyle = '#1c5e48'; ctx.strokeStyle = '#f5dc8c'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(px + pw - 2, py + 2, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#fff8ea'; ctx.font = '900 9px "Noto Serif TC", serif';
@@ -24885,8 +24884,8 @@
         ctx.restore();
       }
 
-      ctx.fillStyle = baseSlot === 0 ? '#8c765c' : (isJackpot ? '#f5dc8c' : '#f3e6cb');
-      ctx.font = '900 15px "Noto Serif TC", serif';
+      ctx.fillStyle = slotInk;
+      ctx.font = '900 16px "Noto Serif TC", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(isJackpot ? `${L('大當','大当','JP')} x${totalM}` : `x${totalM}`, 22 + (idx + 0.5) * slotW, py + ph / 2 + 1);
@@ -24895,7 +24894,7 @@
         const dx = 22 + idx * slotW;
         ctx.strokeStyle = ctx.fillStyle = PRINT.K;
         ctx.lineWidth = 2.5;
-        ctx.fillRect(dx - 4, H - 92, 8, 70);
+        boardPlate(ctx, dx - 3, H - 92, 6, 70, PRINT.K);
         ctx.fillStyle = PRINT.PP;
         ctx.beginPath(); ctx.arc(dx, H - 92, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
@@ -25099,16 +25098,11 @@
       const near7 = m.id === 'lucky7' && maxCombo % 7 === 6;
       const hot = maxCombo >= 7 || near7;
       ctx.save();
-      ctx.fillStyle = hot ? 'rgba(168, 43, 36, 0.92)' : 'rgba(34, 18, 10, 0.88)';
-      ctx.strokeStyle = maxCombo >= 12 ? '#fde047' : '#f0d078';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(CHUTE_X / 2 - 43, 46, 108, 28, 6); // 放在拱頂正中：左上角會被拱形邊框切掉
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = maxCombo >= 12 ? '#fde047' : '#fff8ea';
+      boardPlate(ctx, CHUTE_X / 2 - 54, 53, 108, 27, maxCombo >= 12 ? '#f6c453' : hot ? '#a5332a' : PRINT.PP);
+      ctx.fillStyle = hot && maxCombo < 12 ? '#fbeeda' : PRINT.K;
       ctx.font = '900 13px "Noto Serif TC", serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(near7 ? `${L('連擊','連鎖','COMBO')} x${maxCombo}!` : `${L('連擊','連鎖','COMBO')} x${maxCombo}`, CHUTE_X / 2 + 11, 60);
+      ctx.fillText(near7 ? `${L('連擊','連鎖','COMBO')} x${maxCombo}!` : `${L('連擊','連鎖','COMBO')} x${maxCombo}`, CHUTE_X / 2, 67);
       ctx.restore();
     }
 
