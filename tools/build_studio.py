@@ -7,10 +7,17 @@
     python tools/build_studio.py            只打包到 build/studio/
     python tools/build_studio.py --publish  打包後 commit 並推上線
     python tools/build_studio.py --home --publish  只更新首頁（工作室官網），不動遊戲
+    加 --allow-delete                       真的要下架遊戲或一次刪很多檔時才加
+
+好幾個對話共用 build/studio：同時跑會自動排隊；要推的內容少了遊戲或少一大批檔就拒絕推
+（2026-12-30 兩邊撞在一起，把五款遊戲從線上刪掉約 6 分鐘）。
 """
+import contextlib
+import msvcrt
 import shutil
 import subprocess
 import sys
+import time
 
 import build_portfolio as bp
 
@@ -19,6 +26,8 @@ OUT = bp.ROOT / "build" / "studio"
 REPO = "https://github.com/nearmiss-studio/nearmiss-studio.github.io.git"
 CAMP_REPO = "https://github.com/Ayun077/blockforest.git"
 CAMP = bp.ROOT / "build" / "blockforest-web"
+LOCK_WAIT = 600  # 排隊最多等幾秒
+MAX_DELETE = 20  # 一次刪超過這麼多檔就當成出錯
 
 # 網址名稱 -> 原始資料夾
 GAMES = {
@@ -38,6 +47,44 @@ CAMP_TITLE = ("<title>方塊露營 Block Camp</title>\n"
 
 def git(*args, cwd=OUT) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True, encoding="utf-8").stdout
+
+
+@contextlib.contextmanager
+def only_one():
+    """整段打包＋推送只准一個在跑。鎖由系統管，程式當掉會自動放開。"""
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with open(OUT.parent / "studio.lock", "a+b") as f:
+        end, told = time.time() + LOCK_WAIT, False
+        while True:
+            try:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                if time.time() > end:
+                    raise SystemExit("等太久了：另一個對話還在更新工坊網站，晚點再跑")
+                if not told:
+                    print("另一個對話正在更新工坊網站，排隊中…", flush=True)
+                    told = True
+                time.sleep(1)
+        try:
+            yield
+        finally:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def check_not_gutted() -> None:
+    """推之前跟線上比：少了哪款遊戲、或少一大批檔，就不推。"""
+    if "--allow-delete" in sys.argv:
+        return
+    lost = [s for s in ["", *GAMES, "block-camp"] if not (OUT / s / "index.html").is_file()]
+    if lost:
+        raise SystemExit("沒有推：缺少 " + "、".join(s or "首頁" for s in lost) + " 的 index.html，重跑一次完整打包")
+    git("fetch", "-q", "origin", "main")
+    gone = git("diff", "--cached", "--no-renames", "--diff-filter=D", "--name-only", "origin/main").splitlines()
+    if len(gone) > MAX_DELETE:
+        raise SystemExit(f"沒有推：會從線上刪掉 {len(gone)} 個檔（例如 {gone[0]}）。確定要刪就加 --allow-delete")
 
 
 def build() -> None:
@@ -104,6 +151,8 @@ def publish() -> None:
     git("config", "user.email", "nearmiss-studio@users.noreply.github.com")
     git("config", "core.autocrlf", "false")
     git("add", "-A")
+    if git("ls-remote", "--heads", "origin", "main"):
+        check_not_gutted()
     if git("status", "--porcelain"):
         git("commit", "-q", "-m", "更新遊戲")
     git("push", "-q", "-u", "origin", "main")
@@ -111,8 +160,9 @@ def publish() -> None:
 
 
 if __name__ == "__main__":
-    if "--home" not in sys.argv:
-        build()
-    home()
-    if "--publish" in sys.argv:
-        publish()
+    with only_one():
+        if "--home" not in sys.argv:
+            build()
+        home()
+        if "--publish" in sys.argv:
+            publish()
