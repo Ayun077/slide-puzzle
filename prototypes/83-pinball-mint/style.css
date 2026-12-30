@@ -6362,14 +6362,16 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 @media (min-height: 641px) { #draftModal.peek .draft-card > canvas { height: 58px; } } /* 卡片會演發動示範，40px 看不清 */
 @media (min-height: 641px) { #draftModal.peek .draft-card.relic > canvas { height: 58px; } } /* 小物卡會演發動示範，40px 看不清 */
 
-/* 機台背面：過關翻面、手帖的一面牆、點開看大圖 */
-.back-show { z-index: 70; flex-direction: column; gap: 14px; padding: 16px 12px; background: #0f2c40; cursor: pointer; }
+/* 電路板名畫：過關拿出一塊板子、手帖的一面牆、點開看大圖 */
+.back-show { z-index: 70; flex-direction: column; gap: 14px; padding: 16px 12px; background: rgba(11, 24, 34, 0.94); cursor: pointer; }
 .bs-stage { position: relative; flex: 0 1 68%; width: 100%; max-width: 760px; min-height: 0; }
-.bs-stage canvas { position: absolute; inset: 0; margin: auto; display: block; }
+.bs-board { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding-bottom: 14px; }
+.bs-board canvas { position: relative; display: block; box-shadow: 0 0 0 2px #0c2230; }
+.bs-board::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 0; height: 14px; background: repeating-linear-gradient(90deg, #c98b4e 0 7px, #16405c 7px 11px); } /* 插進機台的那排金色接點 */
 .bs-name { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 84px; font-family: var(--font-display); color: #f1e6c6; text-align: center; }
 .bs-name b { font-size: 26px; font-weight: 900; line-height: 1.2; }
 .bs-name small { font-size: 15px; font-weight: 700; }
-.back-show.full .bs-stage { flex: 1 1 0; }
+.back-show.full .bs-stage { flex: 1 1 0; } .back-show.read { background: #0b1822; } /* 讀介紹時後面不透字 */
 .bs-full { flex: none; width: 100%; max-width: 350px; visibility: hidden; opacity: 0; cursor: default; } .back-show.read .bs-full { visibility: visible; opacity: 1; transition: opacity 0.25s; } /* 先佔好位置，出現時圖不會跳 */
 .bs-full .bv-card { margin-top: 0; } .bs-full .show-actions { margin: 16px 0 0; }
 .bp-pips { display: inline-flex; gap: 5px; vertical-align: middle; }
