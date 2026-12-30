@@ -1,6 +1,6 @@
 // 流派強度比較：同一個會打的玩家打完整局，只差補給挑哪一派
 // 用法：node sim/sect.bench.mjs <關,..> <每派局數> [另一份 game.js] ；環境變數 SET='MUL_STEP=0.3,POT_SHARE=0.5' 覆寫常數
-// GEAR=max：天下布武印三魂、改造全滿、沒有回饋品（使用者 2026-12-25 校準用的配備），★3 會選分支、用最熱的力道；AIM=1 像名人師傅一樣瞄準本派核心；BAN=零件或小物id,.. 不拿這些（找強的原因用）；STACK=1 先疊到★3 再放新的（不加是先填滿孔，幾乎湊不到★3）；RAW=1 印每局原始數字好合併
+// GEAR=max：天下布武印三魂、改造全滿、沒有回饋品（使用者 2026-12-25 校準用的配備），★3 會選分支、用最熱的力道；AIM=1 像名人師傅一樣瞄準本派核心；BAN=零件或小物id,.. 不拿這些（找強的原因用）；DUO=1 開局就給 6 個本派核心（配 STACK=1 就是兩台★3，量「湊成之後多強」）；STACK=1 先疊到★3 再放新的（不加是先填滿孔，幾乎湊不到★3）；RAW=1 印每局原始數字好合併
 // 印出整局賺的錢（中位數）與「湊到幾個本派零件」。一成內是雜訊
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -64,7 +64,7 @@ for (const id of ids) {
   const by = (a, b) => (h[b.id] || 0) - (h[a.id] || 0);
   for (const name in S) for (let n = 0; n < N; n++) {
     api.DRAFT = (picks, r) => { const p = picks.sort((a, b) => score(b, S[name]) - score(a, S[name]))[0]; if (p.road) r.sect = p.road; if (p.kind === 'part') r.inventory[p.key] = (r.inventory[p.key] || 0) + p.amt; else if (p.kind === 'relic') api.grantRelic(p.relic.id); };
-    api.save.gems = 9e6; api.startStage(id, 'campaign'); run = api.run;
+    api.save.gems = 9e6; api.startStage(id, 'campaign'); run = api.run; if (process.env.DUO && S[name]) run.inventory[S[name][0][0]] = 6;
     run.mutator = null;
     run.stage = { ...run.stage, bills: run.stage.bills.map(() => 1) };
     for (let g = 0; g < 200 && !run.gameOver; g++) {

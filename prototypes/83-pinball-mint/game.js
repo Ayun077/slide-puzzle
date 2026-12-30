@@ -14926,9 +14926,9 @@
     while (picks.length < count && restPool.length > 0) {
       picks.push(restPool.shift());
     }
-    // 齒輪「雙倍金札」（單機）：導板多了沒用、御守已經 2 級以上加倍會浪費，這兩種不變金
+    // 齒輪「雙倍金札」（單機）：導板多了沒用、御守已經 2 級以上加倍會浪費、黃金雨加倍等於直接付掉快半張帳單，這三種不變金
     if (soloExtras()) {
-      picks.filter(x => x.key !== 'plank' && !(x.kind === 'relic' && relicLv(x.relic.id) >= 2))
+      picks.filter(x => x.key !== 'plank' && x.kind !== 'wild_golden_rain' && !(x.kind === 'relic' && relicLv(x.relic.id) >= 2))
         .sort(() => Math.random() - 0.5).slice(0, upg('draftSlots')).forEach(x => {
           x.gold = true;
           if (x.amt) x.amt *= 2;
