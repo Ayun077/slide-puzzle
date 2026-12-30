@@ -86,16 +86,24 @@ func _note(root: Control, text: String, y: float) -> float:
 	if text == "":
 		return y
 	var l := Ui.label(Ui.no_orphan(text), 26, INK)
-	var f := l.get_theme_font("font")
-	var tw := minf(600.0, f.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 26).x + 96.0)  # 留寬一點，不然會多折一行壓到按鍵
-	var th := f.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, tw - 88.0, 26).y + 26.0
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_stylebox_override("normal", PixelUi.box(PixelUi.CREAM, "plain", 0))
 	l.set_meta("note", true)
 	root.add_child(l)
+	# 寬度從字寬開始慢慢加，加到不多折行為止；高度照真的排出來的行數（自己先算會跟實際差一點，折行就壓到按鍵）
+	var fs := l.get_theme_font_size("font_size")
+	var want := text.count("\n") + 1
+	var tw := minf(600.0, l.get_theme_font("font").get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x + 64.0)
+	l.size = Vector2(tw, 40)
+	while l.get_line_count() > want and tw < 600.0:
+		tw = minf(600.0, tw + 16.0)
+		l.size = Vector2(tw, 40)
+	tw = minf(600.0, tw + 24.0)
+	l.size = Vector2(tw, 40)
+	var th := ceilf(maxf(l.get_line_count() * (l.get_line_height() + l.get_theme_constant("line_spacing")) + 22.0, l.get_combined_minimum_size().y))
 	l.size = Vector2(tw, th)
-	l.set_deferred("size", Vector2(tw, th))  # 自動換行的字第一次會用寬度 0 算高度，等寬度定了再設一次
+	l.set_deferred("size", Vector2(tw, th))
 	l.position = Vector2((W * U - tw) * 0.5, y - th)
 	return y - th - 16.0
 

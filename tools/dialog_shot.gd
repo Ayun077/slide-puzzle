@@ -169,7 +169,7 @@ func _ready() -> void:
 				SaveData.check_stickers()  # 之前的貼紙先領完，只看這一關新拿到的
 			if it in SIDE:
 				pass
-			elif wl > 0 or it in ["intro", "boss", "settings", "win", "lose", "loset", "loseb", "losen", "play"]:
+			elif wl > 0 or it in ["intro", "boss", "settings", "win", "lose", "loset", "loseb", "losen", "loseh", "losem", "play"]:
 				var g: Node = await _open("res://scenes/game_a.tscn", wl if wl > 0 else (3 if it == "win" else (30 if it == "loseb" else 12)))
 				if g._overlay:
 					g._close_overlay()
@@ -195,7 +195,7 @@ func _ready() -> void:
 							await get_tree().create_timer(0.45).timeout
 						await get_tree().create_timer(1.0).timeout
 						box = g
-					"loset", "loseb", "losen":  # 照解答走一半再判輸：托盤滿（有救援道具）、頭目、沒有圖的關
+					"loset", "loseb", "losen", "loseh", "losem":  # 照解答走一半再判輸：托盤滿（有救援道具）、頭目、沒有圖的關
 						var sol: Array = g.level["solution"]
 						for i in sol.size() / 2:
 							if g.board.state == 0 and g.board.is_alive(int(sol[i])):
@@ -204,7 +204,7 @@ func _ready() -> void:
 						if it == "losen":
 							g._thumb = null
 						g.board.state = 2
-						g.board.lose_reason = {"loset": "buffer", "loseb": "boss", "losen": "leftover"}[it]
+						g.board.lose_reason = {"loset": "buffer", "loseb": "boss", "losen": "leftover", "loseh": "hearts", "losem": "bomb"}[it]
 						g._check_end()
 						await get_tree().create_timer(1.5).timeout
 					"lose":  # 一直亂點，撞到沒有愛心
