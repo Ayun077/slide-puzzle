@@ -219,14 +219,17 @@ const SPOTS := {
 ## 營地中間有小路，讓開
 const SPOTS_OUT := {
 	4: [[18, 44, 34], [54, 36, 34], [128, 36, 34], [161, 45, 34]],
-	5: [[17, 44, 33], [50, 35, 31], [114, 36, 28], [140, 45, 28], [166, 36, 26]],
+	5: [[17, 44, 33], [49, 35, 31], [118, 36, 26], [143, 45, 24], [167, 36, 23]],
 }
+## 長螢幕：小路右邊放不下三樣一排，拍照站後面、相簿和木頭工具站前面（2026-12-30）
+const SPOTS_TALL := [[20, 82, 36], [50, 41, 32], [143, 41, 34], [122, 82, 30], [164, 82, 30]]
 
 func _spot(i: int, n: int) -> Array:
+	if _area == "out" and n == 5 and _gap >= 40:
+		var t: Array = SPOTS_TALL[i]
+		return [(W - 180) / 2 + int(t[0]), int(t[1]) + int((_gap - 60) * (0.6 if int(t[1]) > 60 else 0.2)), int(t[2])]
 	var e: Array = SPOTS_OUT[n][i] if _area == "out" and SPOTS_OUT.has(n) else SPOTS[clampi(n, 3, 6)][i]
 	var x := int(e[0])
-	if _area == "out" and _pgap > 10 and i >= n - 3 and n == 5:  # 長螢幕的道具比較低，小路在那裡偏右
-		x += [9, 5, 1][i - n + 3]
 	return [(W - 180) / 2 + x, int(e[1]) + _pgap, int(e[2])]
 
 
@@ -329,15 +332,15 @@ func _tool(img: Image, kind: String, at: Vector2i) -> void:
 				R.call(12, 4 + k, 15 - absi(k - 6) * 2, 1, "#e5484d" if k < 7 else "#c03a40")
 			R.call(5, 27, 14, 6, "#a9afb8")
 			R.call(5, 27, 14, 2, "#c9ced6")
-		"mallet":  # 靠著一截木頭的工具
-			R.call(4, 26, 24, 7, "#a8703f")
-			R.call(4, 26, 24, 2, "#c99a5e")
-			for k in 19:
-				R.call(9 + k / 2, 27 - k, 3, 1, "#d9a368")
-			R.call(11, 3, 17, 9, "#8a5a34")
-			R.call(11, 3, 17, 2, "#b07a4a")
-			R.call(13, 3, 2, 9, "#c9ced6")
-			R.call(24, 3, 2, 9, "#c9ced6")
+		"mallet":  # 立在木頭上的木頭工具（直的，才不會太寬被切到）
+			R.call(8, 26, 17, 7, "#a8703f")
+			R.call(8, 26, 17, 2, "#c99a5e")
+			R.call(15, 12, 3, 15, "#d9a368")
+			R.call(17, 12, 1, 15, "#a8703f")
+			R.call(7, 3, 19, 10, "#8a5a34")
+			R.call(7, 3, 19, 2, "#b07a4a")
+			R.call(9, 3, 2, 10, "#c9ced6")
+			R.call(22, 3, 2, 10, "#c9ced6")
 	PixelUi._outline(g)
 	img.blend_rect(g, Rect2i(0, 0, 32, 34), Vector2i(at.x - 16, at.y - 33))
 

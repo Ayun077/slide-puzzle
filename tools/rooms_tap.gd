@@ -86,7 +86,11 @@ func _ready() -> void:
 		P.buy_with_gold(st, id)
 	P.equip(st, "")
 	sv = SubViewport.new()
-	sv.size = Vector2i(720, 1280)
+	var tall := 1280  # --h=1600：長螢幕只點道具，後面的買賣流程用 1280 跑
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--h="):
+			tall = int(a.substr(4))
+	sv.size = Vector2i(720, tall)
 	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(sv)
 	m = load("res://scenes/main_menu.tscn").instantiate()
@@ -116,6 +120,10 @@ func _ready() -> void:
 			for c: Callable in olds:
 				b.pressed.connect(c)
 		_ok("%s 點了 %d 個 %s" % [area, n, miss], miss.is_empty())
+	if tall != 1280:
+		print("shot 沒過 %d 項" % bad if bad else "shot 全部過")
+		get_tree().quit()
+		return
 	# 去別處 → 小木屋 → 買
 	m.show_cabin("out")
 	await _wait(0.3)
