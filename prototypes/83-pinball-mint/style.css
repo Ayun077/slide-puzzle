@@ -5593,7 +5593,7 @@ html[data-lang="en"] .ks-hero b { font-size: 18px; } html[data-lang="en"] .ks-he
 .radio-slip:active { transform: translateY(2px); box-shadow: none; }
 .radio-slip .slip-ico { grid-row: 1 / 3; width: 34px; height: 34px; background: center / 100% 100% no-repeat; }
 .slip-ico.record { background-image: var(--ico-record); } .slip-ico.name { background-image: var(--ico-name); } .slip-ico.key { background-image: var(--ico-key); } .slip-ico.post { background-image: var(--ico-post); }
-.radio-slip b { font-size: 17px; line-height: 1.25; } .radio-slip em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.3; color: #5a4a2c; }
+.radio-slip b { font-size: 15.5px; line-height: 1.3; } .radio-slip em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.3; color: #5a4a2c; }
 html:is([data-lang="en"], [data-lang="ja"]) .radio-slip b { font-size: 15px; }
 @media (max-width: 385px) { .radio-slip { grid-template-columns: 28px minmax(0, 1fr); column-gap: 6px; padding-left: 5px; padding-right: 3px; } .radio-slip .slip-ico { width: 28px; height: 28px; } .radio-slip em { font-size: 12px; } .radio-dial .lang-pill[data-lang="en"] { font-size: 14px; } }
 .radio .show-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin-top: 12px; padding: 0; }
@@ -6355,8 +6355,8 @@ html[data-skin]:not(#_):not(#_) :is(.radio.inked, .radio.inked .radio-grille, .r
 .radio.inked .radio-switches { border-top-color: transparent; background: var(--ink) left top / 100% 6px no-repeat border-box; }
 /* 設定的滿版場景（2026-12-30）：收音機放在櫃檯上，所以靠下、底下留一截檯面 */
 .radio-scene { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#settingsModal.beside:not(.hidden) { overflow: visible; } .beside > .radio-scene { inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); max-width: none; } /* 電腦版：切兩側那張來貼 */
-#cabinetShell:has(> #settingsModal.beside:not(.hidden)) { border-color: transparent; overflow: clip; overflow-clip-margin: 8px; }
+.show-modal.beside:not(.hidden) { overflow: visible; } .beside > :is(.radio-scene, .room-scene) { inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); max-width: none; } /* 電腦版：切兩側那張來貼 */
+#cabinetShell:has(> .show-modal.beside:not(.hidden)) { border-color: transparent; overflow: clip; overflow-clip-margin: 8px; }
 #settingsModal:not(.hidden) { display: flex; flex-direction: column; align-items: center; overflow: hidden; padding-top: 0; padding-bottom: 0; }
 #settingsModal::before { content: ''; flex: 1 1 0; } #settingsModal::after { content: ''; flex: 0 0 var(--floor, clamp(24px, calc(50vh - 400px), 110px)); } /* 空間先留給上面，貓才坐得下 */
 #settingsModal > .radio-tray { position: relative; z-index: 1; flex: 0 1 auto; min-height: 0; padding-bottom: 0; }
@@ -6452,3 +6452,15 @@ html[data-lang="en"] .shout-list button { font-size: 15px; line-height: 1; }
 /* 齒輪牆：視窗矮就把齒輪排小一點，不要等到整頁被縮窄；名牌壓低，不蓋到圖 */
 @media (min-height: 641px) { html:not([data-lang="en"]) .gwall-board { grid-template-columns: repeat(4, min(25%, max(70px, calc((100dvh - 466px) / 3)))); justify-content: center; } }
 html[data-skin] .gwall-tag { bottom: -3%; padding: 1px 5px 2px; }
+
+/* 全遊戲的框換成筆刷線（2026-12-30，開發者：「木紋底加框線屬於舊版」）：框畫好放在 --brush、--brush-s（game.js 的 brushVars），這裡用九宮格貼。
+   新的框加進這兩串就好，不要再寫等粗的直線框、木紋底、底下的厚影 */
+html[data-skin] :is(#hubContent:not(.parlor-layout), .mode-plaque, .kami-card, .bounty-slip, .week-strip, .japan-map-card, .home-shelf, .kx-sign, .kx-plan, .pass-card, .look-stage, .bz-me, .mei, .odo-panel, .mech-drawer, .board-rule-banner, .stage-card, .side-card) { border-image: var(--brush) 28 / 14px / 2.5px stretch; }
+html[data-skin] :is(.b-tab, .bw-item, .look-swap, .look-cell:not(.sel), .pass-cell, .bz-wood, .name-doll:not(.on), .drawer-grid, .wrench-btn, .plunger-btn, .kumade-tag, .guest-say, .fare-view) { border-image: var(--brush-s) 24 / 12px / 2px stretch; }
+html[data-skin]:not(#_) :is(.mode-plaque, .kami-card, .mei, .wrench-btn, .odo-panel, .home-shelf) { box-shadow: none; }
+html[data-skin]:not(#_) #hubContent { box-shadow: none; }
+html[data-skin] .wrench-btn { border-image-outset: 3px; }
+html[data-skin]:not(#_):not(#_) .show-modal.beside:not(.hidden) { overflow: visible; box-shadow: none; }
+html[data-skin]:not(#_) .beside .guide-nav span { padding: 3px 8px; text-align: center; color: #29211f; background: #eae3d0; border-radius: 5px; } /* 後面是機台，字要墊紙 */
+html[data-skin]:not(#_):not(#_) #cabinetShell:has(> .show-modal.beside:not(.hidden)) { border-color: transparent !important; }
+html:is([data-lang="ja"], [data-lang="en"]) .mode-sheet .stack .show-btn { height: auto; padding: 5px 4px; font-size: 13.5px; line-height: 1.2; }
