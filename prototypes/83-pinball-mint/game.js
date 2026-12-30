@@ -21946,10 +21946,19 @@
       if (st.chat && st.chat[id] === k) k = (k + 1) % talk.length;
       save.greet = { ...st, t: now, n: n + 1, who: id, chat: { ...(st.chat || {}), [id]: k } };
       persist();
-      return { id, page: 0, lines: L(...talk[k]).split('|'), tip: null };
+      const g = { id, page: 0, tip: null, say: () => { g.lines = L(...talk[k]).split('|'); } };
+      g.say();
+      return g;
     }
     const fresh = tips.length > 1 ? tips.filter(t => t.id !== st.tip) : tips, tip = fresh[Math.floor(Math.random() * fresh.length)] || null;
-    const g = { id, page: 0, lines: ((sell || lend) && !away && new Date(now).getHours() >= 5 ? [] : [greetHi(id, n, away, new Date(now).getHours())]).concat(tip ? tip.say : []), tip };
+    const hour = new Date(now).getHours(), g = { id, page: 0, tip, say: () => { // 換語言時同一句重講一次，不換話題
+      if (g.lines && tip) {
+        const same = sell ? { say: L(...PATRONS.broker.hub.sell), btn: L('看貨', '品を見る', 'See goods') } : lend ? { say: L(...PATRONS.kid.hub.lend), btn: L('借彈珠', '玉を借りる', 'Borrow it') } : own ? { say: patronHubLine(id, 0), btn: (patronAct(id) || own).btn } : greetTips().find(t => t.id === tip.id);
+        if (same) { tip.say = same.say; tip.btn = same.btn; }
+      }
+      g.lines = ((sell || lend) && !away && hour >= 5 ? [] : [greetHi(id, n, away, hour)]).concat(tip ? tip.say : []);
+    } };
+    g.say();
     save.greet = { ...st, t: now, n: n + 1, who: id, tip: tip ? tip.id : '' };
     persist();
     return g;
@@ -26210,6 +26219,7 @@
   langPills.forEach(p => {
     p.addEventListener('click', () => {
       save.settings.lang = p.dataset.lang;
+      if (greetNow) greetNow.say();
       persist();
       applyLocale();
       resetArmed = false; resetSaveBtn.classList.remove('armed');
