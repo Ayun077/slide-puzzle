@@ -11,7 +11,7 @@ globalThis.requestAnimationFrame = () => 1; globalThis.cancelAnimationFrame = ()
 globalThis.Path2D = class { moveTo(...a) { num(...a); } lineTo(...a) { num(...a); } closePath() {} };
 const note = (...a) => { num(...a); moves += a.map(v => v.toFixed(2)).join() + ';'; };
 const ctx = () => ({ setTransform: num, translate: note, rotate: note, scale: note, transform: note, moveTo: note, lineTo: note, arc: num, ellipse: note, beginPath() {}, closePath() {}, fill() {}, fillRect: num, drawImage() {}, save() {}, restore() {}, rect: num, clip() {} });
-const canvas = () => { const c = ctx(); return { width: 0, height: 0, clientWidth: 304, clientHeight: 240, isConnected: true, getContext: () => c }; };
+const canvas = () => { const c = ctx(); return { width: 0, height: 0, clientWidth: 304, clientHeight: 240, isConnected: true, addEventListener() {}, getContext: () => c }; };
 globalThis.document = { createElement: canvas };
 (0, eval)(read('vista-art.js'));
 for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'challenge', 'dojo']) {
