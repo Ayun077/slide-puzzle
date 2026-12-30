@@ -68,7 +68,7 @@
   }
 
   const SCENES = [
-    { id: 4, name: '凱風快晴', area: '箱根', by: '葛飾北齋', steps: 3, at: [2, 2.45], plate: [48, 60, 34, 146], draw({ net, bus, dot, rnd, walk }) {
+    { id: 4, name: '凱風快晴', area: '箱根', by: '葛飾北齋', tone: { own: '#7fa6bd' }, steps: 3, at: [2, 2.45], plate: [48, 60, 34, 146], draw({ net, bus, dot, rnd, walk }) {
       // 樹海
       for (let r = 0; r < 4; r++) for (let x = 52 + (r % 2) * 17; x < 560; x += 34) { const y = 594 + r * 44; net([walk(x, y, 'S34'), walk(x - 10, y + 16, 'NE10 SE10'), walk(x - 10, y + 27, 'NE10 SE10')], { c: 1, o: 1 + r * 0.05, w: 2.6, pad: 's', r: 3.6, min: 8 }); }
       // 山稜：左緩右陡
@@ -79,9 +79,9 @@
       for (let i = -21; i < 20; i++) { const x = 353 + i * 13, a = Math.abs(i), s = i < 0 ? 'SW' : 'SE'; net([walk(x, 290 + a * 5, `S${20 + rnd() * 40 | 0} ${s}12 S${40 + rnd() * 50 | 0} ${s}12 S260`)], { c: 2, w: 2, o: 2.5 + a * 0.01, r: 3.6 }); }
       for (let x = 300; x < 410; x += 13) net([walk(x, 366 + (x * 7) % 40, 'S60 SE6 S200')], { c: 2, w: 2, o: 2.6, r: 3.6 });
       // 鱗雲
-      for (let y = 44, k = 0; y < 560; y += 12, k++) { let x = 34 + (k % 3) * 14; while (x < 566) { const l = 26 + rnd() * 74 | 0; net([walk(x, y, k % 4 === 1 ? `E${l} SE6 E14` : `E${l}`)], { c: k % 3 ? 0 : 1, w: k % 3 ? 2 : 3.4, o: 0.1 + y / 900, pad: 'b', r: 3.8, min: 14 }); x += l + 24 + rnd() * 24; } }
+      for (let y = 44, k = 0; y < 560; y += 12, k++) { let x = 34 + (k % 3) * 14; while (x < 566) { const l = 26 + rnd() * 74 | 0; net([walk(x, y, k % 4 === 1 ? `E${l} SE6 E14` : `E${l}`)], { c: k % 3 ? 3 : 1, w: k % 3 ? 2 : 3.4, o: 0.1 + y / 900, pad: 'b', r: 3.8, min: 14 }); x += l + 24 + rnd() * 24; } }
     } },
-    { id: 6, name: '大橋驟雨', area: '下町', by: '歌川廣重', steps: 3, at: [1.75, 2.85], plate: [48, 148, 34, 146], draw({ net, bus, fill, box, rnd, walk }) {
+    { id: 6, name: '大橋驟雨', area: '下町', by: '歌川廣重', tone: { own: '#7fa6bd' }, steps: 3, at: [1.75, 2.85], plate: [48, 148, 34, 146], draw({ net, bus, fill, box, rnd, walk }) {
       // 橋上的人：斗笠或傘，低頭趕路
       const man = (x, y, u, c) => { fill([u ? [[x - 21, y - 40], [x - 9, y - 52], [x + 9, y - 52], [x + 21, y - 40]] : [[x - 13, y - 36], [x, y - 46], [x + 13, y - 36]], [[x - 6, y - 36], [x + 6, y - 36], [x + 9, y - 14], [x - 8, y - 14]], [[x - 7, y - 14], [x - 2, y - 14], [x - 7, y - 1], [x - 11, y - 1]], [[x + 3, y - 14], [x + 8, y - 14], [x + 12, y - 1], [x + 8, y - 1]]], { c, o: 2.6 }); };
       man(118, 494, 1, 2); man(196, 474, 0, 1); man(238, 474, 1, 2); man(352, 456, 0, 2); man(436, 456, 1, 1); man(520, 470, 0, 2);
@@ -95,17 +95,17 @@
       bus(walk(20, 372, 'E70 NE10 E60 SE10 E50 NE16 E80 SE8 E90 NE12 E60 SE10 E200'), 4, 7, { c: 1, w: 3, o: 1.2 });
       // 烏雲
       for (let i = 0; i < 7; i++) net([walk(20, 40 + i * 11, `E${60 + (i * 67) % 150} SE11 E${120 + (i * 41) % 120} NE11 E400`)], { w: 6.4, o: 0.1 + i * 0.01, min: 30 });
-      for (let y = 560; y < 780; y += 11) { let x = 30 + rnd() * 30; while (x < 570) { const l = 40 + rnd() * 110; net([walk(x, y, `E${l | 0}`)], { c: 1, w: 2, o: 1 + y / 9000, pad: rnd() < 0.4 ? 'e' : '', r: 3.6 }); x += l + 14; } }
+      for (let y = 560; y < 780; y += 11) { let x = 30 + rnd() * 30; while (x < 570) { const l = 40 + rnd() * 110; net([walk(x, y, `E${l | 0}`)], { c: 3, w: 2, o: 1 + y / 9000, pad: rnd() < 0.4 ? 'e' : '', r: 3.6 }); x += l + 14; } }
       // 雨
       for (let x = 38, k = 0; x < 566; x += 9, k++) { const a = 30 + rnd() * 150 | 0; net([walk(x, 118 + (k * 29) % 34, `S${a} SW9 S400`)], { c: k % 3 ? 0 : 1, w: 1.8, o: 2.9 + x / 9000, r: 3.4 }); }
     } },
-    { id: 0, name: '燕子花圖', area: '九州', by: '尾形光琳', steps: 3, at: [1.5, 2.4], plate: [518, 60, 34, 146], draw({ net, fill, dot, rnd, walk }) {
+    { id: 0, name: '燕子花圖', area: '九州', by: '尾形光琳', tone: { c: ['#c98b4e', '#8ea9e6', '#ec7a4f'], own: '#7fae86' }, steps: 3, at: [1.5, 2.4], plate: [518, 60, 34, 146], draw({ net, fill, dot, rnd, walk }) {
       const bloom = (x, y, k, o) => { const f = p => p.map(([a, b]) => [x + a * k, y + b * k]);
         fill([f([[0, -22], [8, -10], [4, 2], [-4, 2], [-8, -10]]), f([[-3, -2], [-13, -12], [-24, -4], [-22, 10], [-12, 8]]), f([[3, -2], [13, -12], [24, -4], [22, 10], [12, 8]]), f([[0, 2], [9, 10], [6, 24], [-6, 24], [-9, 10]])], { c: 1, o, cuts: [[f([[0, 8], [0, 18]]), 2.4], [f([[-10, 0], [-18, 3]]), 2.4], [f([[10, 0], [18, 3]]), 2.4]] }); };
       const clump = (list, x0, x1, base, top, o) => {
         list.forEach(([x, y, k], i) => bloom(x, y, k || 1, o + 0.5 + i * 0.01));
-        net(list.map(([x, y, k]) => walk(x, y + 32 * (k || 1), `S${Math.max(20, base - y - 40)}`)), { w: 4, o, c: 0 });
-        for (let x = x0, i = 0; x < x1; x += 8.5, i++) { const t = top(x) + rnd() * 46, d = i % 3 - 1; net([walk(x + d * 12, t, `S${16 + rnd() * 20 | 0} ${d < 0 ? 'SE12' : d > 0 ? 'SW12' : 'S12'} S${base - t}`)].map(p => p.map(q => [q[0], Math.min(q[1], base - (i % 4) * 7)])), { w: i % 2 ? 2 : 3.2, o: o + 0.2 + i * 0.001, r: 3.6, min: 24 }); }
+        net(list.map(([x, y, k]) => walk(x, y + 32 * (k || 1), `S${Math.max(20, base - y - 40)}`)), { w: 4, o, c: 3 });
+        for (let x = x0, i = 0; x < x1; x += 8.5, i++) { const t = top(x) + rnd() * 46, d = i % 3 - 1; net([walk(x + d * 12, t, `S${16 + rnd() * 20 | 0} ${d < 0 ? 'SE12' : d > 0 ? 'SW12' : 'S12'} S${base - t}`)].map(p => p.map(q => [q[0], Math.min(q[1], base - (i % 4) * 7)])), { c: 3, w: i % 2 ? 2 : 3.2, o: o + 0.2 + i * 0.001, r: 3.6, min: 24 }); }
       };
       clump([[330, 268], [392, 226, 1.1], [452, 262], [520, 298], [368, 324], [430, 334, 1.1], [494, 366], [552, 372, 0.8]], 300, 572, 500, x => 300 + Math.abs(x - 420) * 0.35, 1);
       clump([[66, 480], [122, 440, 1.1], [184, 470], [92, 548, 1.1], [152, 530], [218, 540], [270, 590, 1.1], [330, 618], [390, 652], [446, 640, 0.9]], 36, 480, 768, x => 520 + Math.max(0, x - 200) * 0.45, 2);
