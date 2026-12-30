@@ -6377,10 +6377,13 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .back-view .show-tray { display: flex; flex-direction: column; max-width: 720px; height: 100%; padding-top: 10px; }
 .bv-pic { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; color: #f1e6c6; }
 .bv-pic canvas { display: block; max-width: 100%; }
-.bv-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; margin-top: 10px; font-family: var(--font-display); color: #f1e6c6; }
-.bv-name b { font-size: 22px; font-weight: 900; } .bv-name small, .bv-shot { font-size: 15px; font-weight: 700; } .bv-shot { margin: 6px 0 0; color: #f1e6c6; }
-.bv-note { max-width: 350px; margin: 6px auto 0; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; text-wrap: balance; color: #f1e6c6; }
-.back-view .show-actions { flex: none; width: 100%; max-width: 350px; margin: 12px auto 0; }
+/* 說明直接寫在底上，不加框；白天底是米色用墨字，晚上用淺字 */
+.bv-card { flex: none; box-sizing: border-box; width: 100%; max-width: 350px; margin: 14px auto 0; padding: 0 6px; text-align: left; color: #f1e6c6; }
+.bv-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 7px; font-family: var(--font-display); }
+.bv-name b { font-size: 20px; font-weight: 900; } .bv-name small { font-size: 13px; font-weight: 700; } .bv-name .bp-pips { margin-left: auto; }
+.bv-note { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.7; letter-spacing: 0.02em; text-wrap: pretty; } .bv-note + .bv-note { margin-top: 5px; }
+.bv-shot { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: #f1e6c6; } html[data-skin="day"] :is(.bv-pic, .bv-card, .bv-shot) { color: #29211f; }
+.back-view .show-actions { flex: none; width: 100%; max-width: 350px; margin: 18px auto 0; }
 #draftModal.peek .draft-card:has(.draft-sect) .draft-txt { padding-bottom: 10px; } /* 派別印有一截伸進卡片，說明文字讓開 */
 @media (max-height: 640px) { #draftModal:not(.peek) .draft-choices.four .draft-card:has(.draft-sect) > canvas { min-height: 40px; } } /* 矮螢幕：圖縮一點，第二行說明才不會被印蓋掉 */
 .draft-txt .ph { display: inline-block; word-break: keep-all; overflow-wrap: anywhere; } /* 一個子句一塊，見 phraseHtml */
