@@ -508,6 +508,16 @@
 
   const deskArt = {
     frame: (w, h, line, fill = '') => art(w, h, 80 + Math.round(w + h) % 19, () => slab(2.4, 2.4, w - 4.8, h - 4.8, 8, fill, line, 3.6)),
+    // 魂匣與名札板（game.js 的 popInk 照大小貼）
+    rays: (w, h, line) => art(w, h, 140, () => { // 墨底藍放射紋，中心在珠子那裡
+      c.save(); trace(rounded(2.4, 2.4, w - 4.8, h - 4.8, 8)); c.clip(); c.fillStyle = K0; c.fillRect(0, 0, w, h);
+      const x = w / 2, y = h * 0.56, r = w; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + hash(i + 700) * 0.16, b = a + 0.17 + hash(i + 740) * 0.12; poly([[x, y], [x + Math.cos(a) * r, y + Math.sin(a) * r], [x + Math.cos(b) * r, y + Math.sin(b) * r]], '#3d55c2'); }
+      c.restore(); slab(2.4, 2.4, w - 4.8, h - 4.8, 8, '', line, 3.6);
+    }),
+    plank: (w, h) => art(w, h, 150, () => { slab(2.4, 2.4, w - 4.8, h - 6.4, 9, '', K0, 3.6); brush([[8, h - 4], [w / 2, h - 3.4], [w - 8, h - 4]], 6.4, K0, [0.6, 0.5]); }), // 下緣粗一點，看得出木板厚度
+    rope: () => art(6, 34, 155, () => brush([[3, 0], [3.5, 17], [3, 34]], 4, D0, [1, 0.9])),
+    seal: () => art(44, 44, 160, () => disc(22, 22, 20.5, D0)),
+    rail: (w, line) => art(w, 8, 165, () => brush([[1, 4], [w / 2, 4.4], [w - 1, 3.8]], 6, line, [0.8, 0.6])),
     rule: w => art(w, 6, 100, () => brush([[1, 3], [w / 2, 3.4], [w - 1, 3]], 3.8, K0, [0.8, 0.5], 0.3)),
     chest: (w, h, line) => art(w + 24, h, 110, () => { // 箱蓋兩邊各多出 12
       const slot = h > 70 ? 40 : 25; slab(14, 8, w - 4, h - 11, 9, '#3d55c2', line, 3.8); slab(2.5, 2.5, w + 19, 18, 4, P0, line, 3.6);
