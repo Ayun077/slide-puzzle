@@ -14784,28 +14784,28 @@
     updatePlayHUD();
   }
 
-  const RELIC_UP_DESC = {
-    maneki:        [null, ['每 5 擊改為 +$50 現金', '5ヒット毎に +$50 現金', '+$50 cash every 5 hits'], ['每 5 擊改為 +$85 現金', '5ヒット毎に +$85 現金', '+$85 cash every 5 hits']],
-    fuku_mallet:   [null, ['中央大當袋改為額外 +4', '中央大当り枠が +4 に増加', 'Center jackpot slot +4'], ['中央大當袋改為額外 +7', '中央大当り枠が +7 に増加', 'Center jackpot slot +7']],
-    daruma_eye:    [null, ['達摩甕與銅鑼所需次數再 -1（最低1/2）', '達磨と銅鑼の必要回数 -1（最小1/2）', 'Daruma & Gong hits needed -1 (min 1/2)'], ['達摩甕與銅鑼爆發賞金與加成 ×1.5', '達磨と銅鑼の報酬と強化 ×1.5', 'Daruma & Gong burst bonus ×1.5']],
-    koban_pouch:   [null, ['過波多給帳單的 25%（無盡最多 $2,500）', '波クリアで、請求額の25%をもらう（無尽は最大 $2,500）', 'Wave clear: gain 25% of the bill (Endless: max $2,500)'], ['過波多給帳單的 35%（無盡最多 $3,500）', '波クリアで、請求額の35%をもらう（無尽は最大 $3,500）', 'Wave clear: gain 35% of the bill (Endless: max $3,500)']],
-    kazaguruma:    [null, ['風車分裂加成改為 +$6', '風車分裂強化が +$6 に上昇', 'Split bonus +$6'], ['風車分裂加成改為 +$11', '風車分裂強化が +$11 に上昇', 'Split bonus +$11']],
-    kitsune_mask:  [null, ['左右邊角袋基礎倍率至少 x6', '左右端ポケットの基礎倍率 最低 x6', 'Edge pockets min base x6'], ['左右邊角袋基礎倍率至少 x9', '左右端ポケットの基礎倍率 最低 x9', 'Edge pockets min base x9']],
-    brass_polish:  [null, ['全場細銅釘每次額外 +$11 現金', '全ての小銅釘ヒット毎に +$11', 'All fine pins +$11 cash per hit'], ['全場細銅釘每次額外 +$18 現金', '全ての小銅釘ヒット毎に +$18', 'All fine pins +$18 cash per hit']],
-    tulip_spring:  [null, ['每波開局自動張開 3 層大當花瓣', '各波開始時に大当り花弁が3層開放', 'Start each wave with 3 Tulip levels'], ['每波開局自動張開 4 層大當花瓣', '各波開始時に大当り花弁が4層開放', 'Start each wave with 4 Tulip levels']],
-    heavy_anvil:   [null, ['首擊大零件幣值倍率升至 x2.3', '大パーツ初撃の価値倍率 x2.3', 'First modded peg hit x2.3 value'], ['首擊大零件幣值倍率升至 x3.0', '大パーツ初撃の価値倍率 x3.0', 'First modded peg hit x3.0 value']],
-    red_thread:    [null, ['吸金磁石改為 +$55 現金且幣值 +$24', '招財磁石が +$55 現金＆価値 +$24 に強化', 'Gold Magnet grants +$55 cash & +$24 val'], ['吸金磁石改為 +$90 現金且幣值 +$40', '招財磁石が +$90 現金＆価値 +$40 に強化', 'Gold Magnet grants +$90 cash & +$40 val']],
-    lucky_dice:    [null, ['落袋 45% 機率觸發「丁半 x1.7」', '入賞時45%で「丁半 x1.7」発動', '45% chance on pocket for Cho-Han x1.7'], ['落袋 60% 機率觸發「丁半 x2.0」', '入賞時60%で「丁半 x2.0」発動', '60% chance on pocket for Cho-Han x2.0']],
-    kugi_nuki:     [null, ['每波拔釘改為 +2', '各波の釘抜き +2', '+2 pulls per wave'], ['每波拔釘改為 +3', '各波の釘抜き +3', '+3 pulls per wave']],
-    golden_ticket: [null, ['每波前 2 次重抽免費，且過波贈 +$120', '各波2回まで引き直し無料＆波クリア +$120', '2 free rerolls/wave & +$120 wave bonus'], ['全場重抽永久免費，且過波贈 +$250', '全波で引き直し永久無料＆波クリア +$250', 'Unlimited free rerolls & +$250 wave bonus']],
-    tanuki_drum:   [null, ['每波配給彈珠改為 +2 顆', '各波の配給玉 +2個', '+2 balls per wave'], ['每波配給彈珠改為 +3 顆', '各波の配給玉 +3個', '+3 balls per wave']],
-    oni_gawara:    [null, ['進正中央改為 +$180', '中央の袋が +$180 に', 'Center gives +$180'], ['進正中央改為 +$300', '中央の袋が +$300 に', 'Center gives +$300']],
-    ebisu_hook:    [null, ['左二、右二袋改為 +$110 現金', '2・4番袋が +$110 現金に', '2nd/4th pockets give +$110'], ['左二、右二袋改為 +$180 現金', '2・4番袋が +$180 現金に', '2nd/4th pockets give +$180']],
-    kiwami_seal:   [null, ['★2 +$22、★3 +$46 現金', '★2 +$22・★3 +$46 現金', '★2 +$22, ★3 +$46 cash'], ['★2 +$36、★3 +$75 現金', '★2 +$36・★3 +$75 現金', '★2 +$36, ★3 +$75 cash']],
-    koi_nobori:    [null, ['提前到 10 連擊，幣值 ×1.40', '10連鎖で発動・価値 ×1.40', 'Triggers at 10 combos, ×1.40'], ['提前到 8 連擊，幣值 ×1.55', '8連鎖で発動・価値 ×1.55', 'Triggers at 8 combos, ×1.55']],
-    kadomatsu:     [null, ['每波前 2 顆彈珠自帶返魂印', '各波の2玉目まで返魂印', 'First 2 balls per wave carry Rebirth'], ['每波前 3 顆彈珠自帶返魂印', '各波の3玉目まで返魂印', 'First 3 balls per wave carry Rebirth']],
-    hikeshi_matoi: [null, ['最後一顆彈珠幣值 ×2.0', '最後の1玉の価値 ×2.0', 'Last ball ×2.0 value'], ['最後一顆彈珠幣值 ×2.6', '最後の1玉の価値 ×2.6', 'Last ball ×2.6 value']],
-    tengu_uchiwa:  [null, ['每波可以吹回 2 次', '各波2回あおぎ返す', 'Fans back 2 balls per wave'], ['每波可以吹回 3 次', '各波3回あおぎ返す', 'Fans back 3 balls per wave']]
+  const RELIC_UP_DESC = { // 跟 Lv.1 的 desc 用同樣的詞；已經有這個小物了，條件不重講，只講變多少
+    maneki:        [null, ['每撞 5 下，+$50', '5回当たるごとに +$50', '+$50 per 5 hits by one ball'], ['每撞 5 下，+$85', '5回当たるごとに +$85', '+$85 per 5 hits by one ball']],
+    fuku_mallet:   [null, ['正中央倍率 +4', '中央の倍率 +4', 'Center slot +4x'], ['正中央倍率 +7', '中央の倍率 +7', 'Center slot +7x']],
+    daruma_eye:    [null, ['達摩甕、銅鑼少撞 2 下就發動', '達磨の甕とドラが2回早く発動', 'Daruma & Gong need 2 fewer hits'], ['達摩甕、銅鑼給 1.5 倍', '達磨の甕とドラの効果が1.5倍', 'Daruma & Gong pay x1.5']],
+    koban_pouch:   [null, ['過波多給帳單 25%（無盡最多 $2,500）', '波クリアで請求額の25%（無尽は最大 $2,500）', '+25% of the bill per clear (Endless: max $2,500)'], ['過波多給帳單 35%（無盡最多 $3,500）', '波クリアで請求額の35%（無尽は最大 $3,500）', '+35% of the bill per clear (Endless: max $3,500)']],
+    kazaguruma:    [null, ['分出來的珠子多值 $6', '風車で分かれた玉の価値 +$6', 'Split balls worth +$6'], ['分出來的珠子多值 $11', '風車で分かれた玉の価値 +$11', 'Split balls worth +$11']],
+    kitsune_mask:  [null, ['兩邊的袋子至少 x6', '両端の袋は最低 x6', 'Edge pockets min x6'], ['兩邊的袋子至少 x9', '両端の袋は最低 x9', 'Edge pockets min x9']],
+    brass_polish:  [null, ['撞到細銅釘多 $11', '小銅釘に当たると +$11', 'Fine pins +$11 per hit'], ['撞到細銅釘多 $18', '小銅釘に当たると +$18', 'Fine pins +$18 per hit']],
+    tulip_spring:  [null, ['每波花瓣先開 3 層', '各波、花弁が3枚開いて始まる', 'Waves start with 3 petals open'], ['每波花瓣先開 4 層', '各波、花弁が4枚開いて始まる', 'Waves start with 4 petals open']],
+    heavy_anvil:   [null, ['第一次撞零件，價值 x2.3', '最初の大パーツで価値 x2.3', 'First part hit: ball value x2.3'], ['第一次撞零件，價值 x3', '最初の大パーツで価値 x3', 'First part hit: ball value x3']],
+    red_thread:    [null, ['磁石 +$55，珠子多值 $24', '招財磁石が +$55、玉の価値 +$24', 'Magnet +$55, ball value +$24'], ['磁石 +$90，珠子多值 $40', '招財磁石が +$90、玉の価値 +$40', 'Magnet +$90, ball value +$40']],
+    lucky_dice:    [null, ['四成五機會 x1.7', '袋に入ると45%で x1.7', '45% chance of x1.7 in a pocket'], ['六成機會 x2', '袋に入ると60%で x2', '60% chance of x2 in a pocket']],
+    kugi_nuki:     [null, ['每波多拔 2 次', '各波の釘抜き +2回', '+2 pulls per wave'], ['每波多拔 3 次', '各波の釘抜き +3回', '+3 pulls per wave']],
+    golden_ticket: [null, ['每波免費重抽 2 次，過波多 $120', '引き直し2回無料、波クリアで +$120', '2 free rerolls a wave, +$120 per clear'], ['重抽都免費，過波多 $250', '引き直し全部無料、波クリアで +$250', 'All rerolls free, +$250 per clear']],
+    tanuki_drum:   [null, ['每波多 2 顆珠', '各波の玉 +2個', '+2 balls per wave'], ['每波多 3 顆珠', '各波の玉 +3個', '+3 balls per wave']],
+    oni_gawara:    [null, ['進正中央，多 $180', '中央に入ると +$180', 'Center pocket +$180'], ['進正中央，多 $300', '中央に入ると +$300', 'Center pocket +$300']],
+    ebisu_hook:    [null, ['左右第二袋，多 $110', '左右2番目の袋で +$110', '2nd/4th pockets +$110'], ['左右第二袋，多 $180', '左右2番目の袋で +$180', '2nd/4th pockets +$180']],
+    kiwami_seal:   [null, ['★2 多 $22，★3 多 $46', '★2は +$22、★3は +$46', '★2 hits +$22, ★3 +$46'], ['★2 多 $36，★3 多 $75', '★2は +$36、★3は +$75', '★2 hits +$36, ★3 +$75']],
+    koi_nobori:    [null, ['撞滿 10 下，價值 x1.4', '10回当たると価値 x1.4', '10 hits: ball value x1.4'], ['撞滿 8 下，價值 x1.55', '8回当たると価値 x1.55', '8 hits: ball value x1.55']],
+    kadomatsu:     [null, ['前 2 顆珠，掉進最差的袋子可以重打', '最初の2玉は、最低の袋なら打ち直し', 'First 2 balls retry from worst pocket'], ['前 3 顆珠，掉進最差的袋子可以重打', '最初の3玉は、最低の袋なら打ち直し', 'First 3 balls retry from worst pocket']],
+    hikeshi_matoi: [null, ['最後一顆珠，價值 x2', '最後の玉、価値 x2', 'Last ball x2 value'], ['最後一顆珠，價值 x2.6', '最後の玉、価値 x2.6', 'Last ball x2.6 value']],
+    tengu_uchiwa:  [null, ['每波吹回 2 次', '各波2回あおぎ返す', 'Fans back 2 misses per wave'], ['每波吹回 3 次', '各波3回あおぎ返す', 'Fans back 3 misses per wave']]
   };
 
   // ---- 流派（2026-12-22 使用者）：風車分珠、太鼓倍率、賽錢箱搶中央、提燈蓄熱、神籤拚大吉、銅鑼全場。只在單機（名台全員同規則，不動）----
@@ -15000,7 +15000,7 @@
   // 卡片說明的斷行：先在標點後面換行，一句放不下才在詞跟詞之間換，不從詞中間切開（2026-12-30 使用者指定）
   // 瀏覽器的斷詞不認得遊戲用語，會切開的列在 WORD_KEEP；數字連著量詞；標點、助詞、單字尾巴跟著前一個詞。英文照空格換行，不處理
   // 不要用往回看的正規表達式：舊的 iPhone 看到會整支程式讀不進來
-  const WORD_KEEP = /(細銅釘|小銅釘|銅釘|拔釘|釘抜き|四選一|邊角袋|角袋|第二袋|右二袋|大當袋|大當|分出來|吹回|重抽|小心|撞滿|撞到|連擊|珠子|彈珠|袋子|風車|風車分裂|正中央|中央|自帶|機率|落袋|過波|每波|每次|引き直し|当たる|抜ける|返魂印|大パーツ|大当り|配給玉|玉価値|開運ドラ|たび|とき|なり|毎に)/;
+  const WORD_KEEP = /(細銅釘|小銅釘|銅釘|拔釘|釘抜き|四選一|邊角袋|角袋|第二袋|右二袋|大當袋|大當|分出來|吹回|重抽|重打|四成五|六成|三成|小心|撞滿|撞到|連擊|珠子|彈珠|袋子|風車|風車分裂|正中央|中央|自帶|機率|落袋|過波|每波|每次|引き直し|当たる|抜ける|返魂印|大パーツ|大当り|配給玉|玉価値|開運ドラ|たび|とき|なり|毎に)/;
   const TAIL = { zh: /^[的了時都下次顆個張成層根級倍上]$/, ja: /^([\u3041-\u309f]|[化回個番目数本層連毎時中後袋枠料撃甕][\u3041-\u309f]?$)/ };
   const wordCut = {};
   function phraseHtml(text) {
