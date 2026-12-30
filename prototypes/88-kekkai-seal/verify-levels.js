@@ -161,6 +161,15 @@ for (const k of [
   const slides = Array.isArray(STORY_DATA[k]) ? STORY_DATA[k] : [STORY_DATA[k]];
   if (!slides.length || slides.some((x) => !x || !x.text)) fail(`STORY_DATA.${k}: FAIL - 缺少`);
 }
+// 墨丸每句劇情台詞都要有自己的動作，圖也要在
+const catJs = fs.readFileSync(path.join(__dirname, 'story-cat.js'), 'utf8');
+for (const [k, v] of Object.entries(STORY_DATA)) {
+  for (const x of Array.isArray(v) ? v : [v]) {
+    if (!x || (!x.act && !(x.speaker || '').includes('墨丸'))) continue;
+    if (!x.act || !new RegExp(`\\b${x.act}[:(]`).test(catJs)) fail(`STORY_DATA.${k}: FAIL - 墨丸這句沒有動作：${x.text.slice(0, 16)}`);
+    else if (!fs.existsSync(path.join(__dirname, 'assets', 'story', `${x.act}.webp`))) fail(`STORY_DATA.${k}: FAIL - 缺少動作圖 ${x.act}.webp`);
+  }
+}
 // 5. 妖怪：每關的妖怪都在圖鑑裡、每隻都有圖、生成器知道牠的大小；第二章不重複出場
 const Gen = require(path.join(__dirname, 'generator.js'));
 const catIds = new Set(YOKAI_CATALOG.map((y) => y.id));
