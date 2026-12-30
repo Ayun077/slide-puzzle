@@ -250,7 +250,7 @@ body:has(.app-shell:not(.hidden)) .altar-backdrop > * { display: none; }
 .home-moon { box-shadow: none; }
 
 /* 7 說明小字跟標題同一種手寫楷體（數字不變） */
-.shop-good-desc, .shop-item-desc, .shop-item-sub, .license-sub, .license-perks li, .look-info, .look-info *, .rules-card, .rules-card *, .fail-desc, .nt-scene button, .dawn-stats, .cb-id small, .cb-head, .story-arch-card * { font-family: var(--wenkai), var(--font-serif) !important; }
+.shop-good-desc, .shop-item-desc, .shop-item-sub, .license-sub, .license-perks li, .look-info, .look-info *, .rules-card, .rules-card *, .fail-desc, .nt-scene button, .dawn-stats, .cb-id small, .cb-head, .story-arch-card *, .home-next-no, .home-record-pop *, #stampOverlay small, .stamp-reward-text, #stampOverlay .ledger-note, #stampOverlay .month-head, #stampOverlay .ledger-legend span, #nightOverlay span, .nt-how-row span, #partnerOverlay span { font-family: var(--wenkai), var(--font-serif) !important; }
 .nt-cards .nt-fu-d { color: #2c1f12; font-size: 15px; }
 .app-shell .stage-shelf .act-btn.hint-btn { filter: none; box-shadow: none !important; }
 
@@ -311,3 +311,5 @@ html[data-lang] .app-shell.is-night .tutorial-coach { min-height: 84px; }
 
 /* 首頁墨丸的逐格動作（圖跟劇情同一套，放大倍率由 game.js 給；0.84 跟 style.css 的 .sumi-pose-idle 同一個數，體型才會一樣） */
 .sumi-act { background-repeat: no-repeat; transform-origin: 50% 95.5%; transform: scale(calc(var(--act-k, 1) * 0.84)); }
+/* 日文「本日の急件」五個字，14px 直排會切掉最後一字 */
+html[data-lang="ja"] #homeModeRow .fb-tag { font-size: 12px; letter-spacing: 0; }

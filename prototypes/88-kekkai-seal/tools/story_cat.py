@@ -260,7 +260,7 @@ import story_cat_more as M_
 _f, _s = M_.make(g, T, face, sw, up, arm, paw, pads, lines, sn, suit); FN.update(_f); SHEETS.update(_s)
 FILES = {**{k: [k] for k in SHEETS if k not in ('crouch', 'jump') and not k.startswith('walk')}, 'move': ['crouch', 'jump', 'walk1', 'walk2', 'walk3', 'walk4']}
 FW, FH, COL = 460, 427, 4
-HOME = ['moth', 'groom', 'stretch', 'nap']  # 首頁也會做的動作，每套換裝各一張，一格縮成 320×297
+HOME = ['moth', 'groom', 'stretch', 'nap', 'doze', 'roll', 'tune', 'lounge', 'sniff']  # 首頁也會做的動作，每套換裝各一張，一格縮成 320×297
 def frame(job):
     n, i, acc = job; dress(acc); P.clear(); P.update(SHEETS[n][i]); p = A.new(); p.t = 1; FN[n](p)
     a = np.dstack([np.clip(p.rgb, 0, 255), np.clip(p.a, 0, 1)*255]).astype('uint8')[:round(356*Q*S)]
@@ -273,7 +273,7 @@ if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); arg = sys.argv[2:]
     home = sys.argv[1] == '--home'; inst = home or sys.argv[1] == '--install'
-    names = [n for n in arg if n in FILES] or (HOME if home else [n for n in FILES if n != 'moth'])
+    names = [n for n in arg if n in FILES] or (HOME if home else [n for n in FILES if n not in ('moth', 'doze', 'roll', 'tune')])
     accs = ([a for a in arg if a in ('none', *A.OUT)] or ['none', *A.OUT]) if home else ['none']  # --home [動作] [換裝]：寫進 assets/sumi_home/
     jobs = [(f, n, i, a) for a in accs for f in names for n in FILES[f] for i in range(len(SHEETS[n]))]
     with ProcessPoolExecutor(4) as ex: ims = list(ex.map(frame, [j[1:] for j in jobs]))
