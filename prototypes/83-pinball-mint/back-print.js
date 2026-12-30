@@ -211,10 +211,12 @@
       // 雪山
       bus(walk(60, 400, 'E20 NE70 E26 NE46 E44 SE50 E16 SE60'), 3, 9, { c: 1, w: 3.6, o: 0.8 });
       bus(walk(216, 268, 'NE46 E46 SE40 S20 SE50 S10 SE30'), 3, 9, { c: 1, w: 3.6, o: 0.7 });
-      for (let x = 90, k = 0; x < 420; x += 12, k++) net([walk(x, 300 + (k * 17) % 30, `S${26 + (k * 31) % 40} ${k % 2 ? 'SE' : 'SW'}8 S140`)], { c: 0, w: 1.8, o: 0.85, r: 3.4, min: 18 });
-      // 雪片先佔位，夜空的線會繞開
-      for (let i = 0; i < 150; i++) dot(40 + rnd() * 520, 44 + rnd() * 720, i % 4 ? 3.4 : 5, { c: 1, o: 2.8 });
-      for (let y = 42, k = 0; y < 360; y += y < 160 ? 20 : 11, k++) { let x = 24 + rnd() * 30; while (x < 570) { const l = 50 + rnd() * 120 | 0; net([walk(x, y, `E${l} ${k % 2 ? 'SE' : 'NE'}5 E24`)], { c: 0, w: 2, o: 0.1 + y / 1000, r: 3.4, min: 20 }); x += l + 40 + rnd() * 30; } }
+      for (let x = 90, k = 0; x < 420; x += 24, k++) net([walk(x, 300 + (k * 17) % 30, `S${26 + (k * 31) % 40} ${k % 2 ? 'SE' : 'SW'}8 S140`)], { c: 0, w: 1.8, o: 0.85, r: 3.4, min: 18 });
+      // 雪片大小不一、彼此離遠一點；先佔位，夜空的線會繞開
+      const snow = [];
+      for (let i = 0; i < 900 && snow.length < 105; i++) { const x = 42 + rnd() * 516, y = 44 + rnd() * 712, r = [5, 6.5, 5, 8.5][snow.length % 4]; if (snow.every(([a, b]) => Math.hypot(a - x, b - y) > 34)) { snow.push([x, y]); dot(x, y, r, { c: 1, o: 2.8 }); } }
+      // 夜空只在最上面密，越往下越空，留給雪
+      [42, 52, 63, 76, 92, 112, 137, 168, 206].forEach((y, k) => { let x = 24 + rnd() * 30 + k * 6; while (x < 570) { const l = 150 - k * 9 + rnd() * 90 | 0; net([walk(x, y, `E${l}`)], { c: 0, w: 2.6 - k * 0.1, o: 0.1 + y / 1000, r: 3.4, min: 24 }); x += l + 26 + k * 16 + rnd() * 30; } });
       for (let y = 646; y < 780; y += 19) { let x = 30 + rnd() * 60; while (x < 570) { const l = 30 + rnd() * 90 | 0; net([walk(x, y, `E${l}`)], { c: 0, w: 2, o: 1.9, min: 20, r: 3.4 }); x += l + 50 + rnd() * 50; } }
     } },
     { id: 7, name: '大谷鬼次', area: '淺草', by: '東洲齋寫樂', tone: { own: '#0f0b0a' }, steps: 3, at: [2, 2.35], plate: [48, 60, 34, 146], draw({ net, fill, rnd, walk }) {

@@ -6824,7 +6824,7 @@
   const backFetch = () => backLoad || (backLoad = new Promise((ok, no) => {
     if (globalThis.__SHOWA_HEADLESS) { no(new Error('headless')); return; }
     const s = document.createElement('script');
-    s.src = './back-print.js?v=9';
+    s.src = './back-print.js?v=10';
     s.onload = () => (window.BACK_PRINT ? ok(window.BACK_PRINT) : no(new Error('back-print')));
     s.onerror = () => no(new Error('back-print'));
     document.head.appendChild(s);
