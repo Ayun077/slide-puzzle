@@ -59,9 +59,23 @@ func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
 	SaveData.enabled = false
 	print("shot 先去過營地 ", "OK 不再指" if not (is_instance_valid(m2._dialog) and "_tab" in m2._dialog and m2._dialog._tab != null) else "沒過：還在指")
-	Ui.toast(m2, "甲")
-	Ui.toast(m2, "乙")
-	Ui.toast(m2, "乙")
-	var ts: Array = m2.get_children().filter(func(c: Node) -> bool: return c.has_meta("toast") and not c.is_queued_for_deletion() and c.get_meta("said") in ["甲", "乙"])
-	print("shot 兩條提示 ", "OK 沒疊" if ts.size() == 2 and not ts[0].get_rect().intersects(ts[1].get_rect()) else "沒過 %d" % ts.size())
+	# 營地第一次進去最多同時跳三條（金幣夠了、長出東西、點點看家具）：一條排一條
+	await get_tree().create_timer(2.6).timeout
+	m2._close_dialog()
+	st2.data["gold"] = 777
+	st2.data["growth_seen"] = []
+	SaveData.enabled = true
+	m2.show_cabin("out")
+	SaveData.enabled = false
+	await get_tree().create_timer(0.6).timeout
+	m2._close_dialog()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var ts: Array = m2.get_children().filter(func(c: Node) -> bool: return c.has_meta("toast") and not c.is_queued_for_deletion())
+	var over := false
+	for a in ts.size():
+		for b in a:
+			over = over or ts[a].get_rect().intersects(ts[b].get_rect())
+	print("shot 三條提示 ", "OK 沒疊" if ts.size() == 3 and not over else "沒過 %d" % ts.size())
+	_sv.get_texture().get_image().save_png("%s/toast.png" % _arg("out", ""))
 	get_tree().quit()
