@@ -25,7 +25,7 @@ const server = createServer((q, r) => {
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 
 const profile = mkdtempSync(join(tmpdir(), 'lobby-check-'));
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-extensions', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 
 // 這段在頁面裡執行
 function audit(MIN_FONT, MIN_TAP, MIN_CONTRAST, MIN_CONTRAST_LARGE) {
