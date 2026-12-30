@@ -6550,3 +6550,35 @@ html[data-skin] .game-view .bill-bar .drum-group { border-radius: 5px; }
 #draftModal.first.peek .draft-sign { display: block; order: 9; align-self: center; flex: none; margin: 0 0 8px; padding: 7px 22px; font-size: 20px; color: #29211f; background: #f6c453; border: 0; border-radius: 8px; } #draftModal.first.peek .draft-sign::before, #draftModal.first.peek .draft-sign::after { display: none; }
 /* 旁邊有立繪時卡片窄，零件示範改成上圖下字 */
 .tour-card.talk .cm-part { flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; } .tour-card.talk .cm-part span { width: 100%; min-width: 0; }
+/* ===== 對戰版面（2026-12-31 開發者：「把對戰盤面放大，上下空白補起來」）：盤面照比例撐滿左右、不留上下空白，剩下的高度全給拉桿和零件 ===== */
+.game-view.vs-mode .playfield-bezel { flex: 0 1 auto; aspect-ratio: 642 / 760; }
+.game-view.vs-mode .mech-drawer { flex: 1 0 104px; min-height: 0; max-height: 210px; container-type: size; }
+.game-view.vs-mode .mech-drawer:has(.dense-two-row) { flex-basis: 142px; } /* container-type 讓抽屜不會跟著內容長高，兩排零件要自己留 */
+.game-view.vs-mode .vs-knob { width: clamp(72px, 80cqh, 96px); height: clamp(72px, 80cqh, 96px); }
+.game-view.vs-mode .vs-knob i { font-size: clamp(25px, 28cqh, 36px); }
+.game-view.vs-mode .vs-knob .vs-plunger-sec { font-size: clamp(14px, 15cqh, 20px); }
+.game-view.vs-mode .vs-plunger-meter { height: clamp(26px, 34cqh, 44px); border-radius: 22px; }
+.game-view.vs-mode .vs-plunger.rival .vs-knob { width: 50px; height: 50px; }
+.game-view.vs-mode .vs-plunger.rival .vs-knob i { font-size: 18px; }
+.game-view.vs-mode .vs-plunger.rival .vs-plunger-meter { height: 16px; }
+@media (min-height: 741px) {
+  .game-view.vs-mode .drawer-left { justify-content: center; gap: 10px; }
+  .game-view.vs-mode .drawer-hint { font-size: 17px; }
+  .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-key, .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-blank { height: clamp(46px, 52cqh, 66px); }
+  .game-view.vs-mode .drawer-grid:not(.dense-two-row) .part-key canvas { width: clamp(40px, 42cqh, 54px); height: clamp(40px, 42cqh, 54px); }
+}
+@media (max-width: 480px) { .game-view.vs-mode .playfield-bezel { margin: 0 -7px; } }
+/* 矮螢幕：記分板壓成三行（名字＋勝場、錢、珠子＋御守），省下的高度給盤面 */
+@media (max-height: 740px) {
+  .vs-bar { padding: 0 8px 1px; }
+  .vs-bar::before { display: none; }
+  .vs-side { padding: 3px 8px 5px; }
+  .vs-side-top { font-size: 14px; line-height: 16px; }
+  .vs-side .vs-who { padding-right: 28px; } .vs-blue .vs-who { padding: 0 0 0 28px; }
+  .vs-wins { top: 3px; bottom: auto; line-height: 16px; }
+  .vs-side-sub { min-height: 16px; }
+  .vs-side .vs-charm-slot:not(:empty) { position: absolute; right: 7px; bottom: 5px; margin: 0; gap: 1px; } .vs-blue .vs-charm-slot:not(:empty) { right: auto; left: 7px; }
+  .vs-side .charm-badge { width: 16px !important; height: 16px !important; }
+  .vs-mid { padding-top: 0; }
+  html[data-skin]:not(#_) .vs-side { border-radius: 8px; }
+}
