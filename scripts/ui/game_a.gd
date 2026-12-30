@@ -2725,8 +2725,17 @@ func _check_end() -> void:
 			body = body.strip_edges()
 		if not small.is_empty():
 			btns.append(small)
-		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
-		star_row.animate(0.7)
+		if PixelUi.on() and pic:  # 滿版場景（2026-12-30）
+			extra.free()
+			if is_custom:  # 自製關沒有「成績」，補一顆，明細不要全擠在畫面上
+				btns = [btns[0], [btns[1], [tr("成績"), _show_detail.bind(body)]]]
+				body = ""
+			var note := "\n".join(news) + ("\n" + body if not news.is_empty() and body != "" else body)
+			_overlay = load("res://scripts/ui/win_scene.gd").new(null).make(self, {"title": title, "rows": level["picture"]["rows"], "stars": stars, "total": ABoard.MAX_HEARTS,
+				"gold": 0 if is_custom else _coins + star_gold + boss_bonus, "note": note, "medal": perfect and stars == 3 and not brief, "boss": String(_boss.get("kind", ""))}, btns)
+		else:
+			_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
+			star_row.animate(0.7)
 		_celebrate(not pre_win_played)
 	else:
 		# 2026-12-05 試玩檢查：失敗畫面不要只是冷冰冰的「失敗／愛心用完了」

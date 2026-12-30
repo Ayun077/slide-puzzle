@@ -66,13 +66,14 @@ func _click(b: Button) -> void:
 
 
 ## 每日（day＝第一次、day3＝連續三天、day2＝練習）、祭典（fest、fest2＝拿過了）、營火之夜（night、night2＝領過了）、探險（tower、towerb＝頭目）
-const SIDE := ["day", "day3", "day2", "fest", "fest2", "night", "night2", "tower", "towerb"]
+const SIDE := ["day", "day3", "day2", "fest", "fest2", "night", "night2", "tower", "towerb", "custom"]
 
 func _side(it: String, st) -> void:
 	Session.daily = {}
 	Session.night = {}
 	Session.festival = {}
 	Session.tower = {}
+	Session.custom = {}
 	var lv: Dictionary = load("res://scripts/core/level_library.gd").load_level("a", 12)
 	var today: String = SaveData.today()
 	var Fest = load("res://scripts/core/festivals.gd")
@@ -86,6 +87,8 @@ func _side(it: String, st) -> void:
 				for back in [2, 1]:
 					SaveData.record_daily(Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(d) - 86400 * back), 3900, 3, 40000)
 			Session.daily = {"date": d, "level": lv}
+		"custom":  # 自製關過關
+			Session.custom = {"level": lv, "name": "帆船"}
 		"fest", "fest2":
 			var f: Dictionary = Fest.current(today)
 			if it == "fest2":
@@ -200,6 +203,10 @@ func _ready() -> void:
 				for c: Control in box.find_children("*", "Control", true, false):
 					if (c is Button or c is Label) and c.is_visible_in_tree() and not Rect2(Vector2.ZERO, _sv.size).encloses(c.get_global_rect()):
 						note += " 超出:" + String(c.text).left(8)
+					if c.has_meta("note"):  # 過關場景的紙籤不能壓到按鍵（2026-12-30）
+						for b: Button in box.find_children("*", "Button", true, false):
+							if b.get_global_rect().intersects(c.get_global_rect()):
+								note += " 壓到:" + b.text
 			_sv.get_texture().get_image().save_png("%s/%s_%s_%s.png" % [_arg("out", ""), _arg("tag", "new"), lang, it])
 			print("shot ", lang, " ", it, " ", "OK" if ok else "沒開", note)
 			if ok and "--tap" in OS.get_cmdline_user_args():
