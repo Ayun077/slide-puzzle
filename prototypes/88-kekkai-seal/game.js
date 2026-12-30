@@ -792,14 +792,84 @@
 
   const endlessCache = new Map(); // 岔路要先看兩邊的題目，最近幾題留著
   function getEndlessLevel(route) {
-    const run = endlessRun;
-    const r = route || run.night.route || 'main';
-    const key = [run.seed, run.stage, run.tier, r, run.night.roll !== undefined ? run.night.roll : run.rolls].join(':');
-    if (!endlessCache.has(key)) {
-      if (endlessCache.size > 6) endlessCache.clear();
-      endlessCache.set(key, Night.levelFor(run, r));
-    }
+    const key = Night.levelKey(endlessRun, route);
+    if (!endlessCache.has(key)) keepEndlessLevel(key, Night.levelFor(endlessRun, route));
     return endlessCache.get(key);
+  }
+  function keepEndlessLevel(key, level) {
+    endlessCache.set(key, level);
+    if (endlessCache.size > 16) endlessCache.delete(endlessCache.keys().next().value);
+  }
+
+  // 背景出題：玩家還在解這一夜，就先把下一夜（岔路兩邊）算好，主畫面不用停下來等。
+  // 開不起來的裝置就照舊在主畫面算。
+  const NIGHT_WAIT_MS = 45000;
+  let nightWorker = null;
+  let nightWorkerDead = typeof Worker === 'undefined';
+  let nightJob = null; // 正在算的那一題
+  let nightJobs = []; // 排隊的
+  let nightWaiter = null; // 等著要玩的：{ keys, go }
+
+  function startNightWorker() {
+    if (nightWorker || nightWorkerDead) return;
+    try {
+      const scripts = ['solver', 'generator', 'daily', 'night'].map((n) => document.querySelector(`script[src^="${n}.js"]`).src);
+      nightWorker = new Worker('night-worker.js?v=1');
+      nightWorker.onmessage = (ev) => {
+        nightJob = null;
+        keepEndlessLevel(ev.data.key, ev.data.level);
+        runNightJob();
+        checkNightWaiter();
+      };
+      nightWorker.onerror = (ev) => { ev.preventDefault(); dropNightWorker(); };
+      nightWorker.postMessage({ scripts });
+    } catch { dropNightWorker(); }
+  }
+  function dropNightWorker() {
+    if (nightWorker) nightWorker.terminate();
+    nightWorker = null;
+    nightWorkerDead = true;
+    nightJob = null;
+    nightJobs = [];
+    checkNightWaiter();
+  }
+  function runNightJob() {
+    if (nightJob || !nightWorker || !nightJobs.length) return;
+    nightJob = nightJobs.shift();
+    nightWorker.postMessage(nightJob);
+  }
+  /** list：Night.levelsAhead 的結果；urgent 插到最前面 */
+  function queueNightLevels(list, urgent = false) {
+    startNightWorker();
+    if (nightWorkerDead) return;
+    const jobs = list.map(({ run, route }) => ({ key: Night.levelKey(run, route), run, route }))
+      .filter((j) => !endlessCache.has(j.key) && !(nightJob && nightJob.key === j.key));
+    const keys = new Set(jobs.map((j) => j.key));
+    const rest = nightJobs.filter((j) => !keys.has(j.key));
+    nightJobs = urgent ? jobs.concat(rest) : rest.concat(jobs);
+    runNightJob();
+  }
+  /** 題目備好才往下走；還沒好就先蓋上「往下一夜」，畫面不會凍住 */
+  function whenNightReady(go) {
+    const list = Night.levelsAhead(endlessRun);
+    const keys = list.map((x) => Night.levelKey(x.run, x.route));
+    cancelNightWait();
+    if (keys.every((k) => endlessCache.has(k))) { go(); return; }
+    queueNightLevels(list, true);
+    if (nightWorkerDead) { go(); return; }
+    nightWaiter = { keys, go, timer: setTimeout(dropNightWorker, NIGHT_WAIT_MS) };
+    nid('nightWait').classList.remove('hidden');
+  }
+  function checkNightWaiter() {
+    const w = nightWaiter;
+    if (!w || !(nightWorkerDead || w.keys.every((k) => endlessCache.has(k)))) return;
+    cancelNightWait();
+    w.go();
+  }
+  function cancelNightWait() {
+    if (nightWaiter) clearTimeout(nightWaiter.timer);
+    nightWaiter = null;
+    nid('nightWait').classList.add('hidden');
   }
 
   /** 今天哪幾夜的報酬領過了；跨日就重置 */
@@ -1352,6 +1422,7 @@
       activeLevel = getDailyData().level;
     } else if (isEndlessMode) {
       activeLevel = getEndlessLevel();
+      if (endlessRun.phase === 'play') queueNightLevels(Night.levelsAhead(endlessRun, activeLevel));
     } else if (isCatalogMode) {
       catalogYokaiId = idx;
       const ym = YOKAI_BY_ID[idx];
@@ -7935,6 +8006,7 @@
 
   let nightQuitTimer = null;
   let nightQuitAt = 0; // 「放棄」第一下按下的時間
+  let nightSeed = 0; // 下一趟的種子：打開面板就定好，才能先把第一夜的題目出好
   function renderNightPanel() {
     const e = meta.endless;
     const run = e.run;
@@ -7959,6 +8031,7 @@
     clearTimeout(nightQuitTimer);
     nightQuitAt = 0;
     if (run) {
+      if (run.phase !== 'dead') queueNightLevels(Night.levelsAhead(run));
       nid('nightQuitBtn').innerHTML = run.overtime ? '收工' : run.phase === 'lamp' ? `收工<small>帶走 ${run.pot}</small>` : `放棄<small>帶走 ${Night.keptPot(run)}</small>`;
       nid('nightResume').innerHTML = `<div class="nt-run"><div>${magatamaHtml(run.pot)}<small>袋裡</small></div><div><b>${run.spirit}</b><small>靈火</small></div></div>
         <div class="nt-run-team">${run.partner ? yokaiPic(run.partner.id) : ''}${run.helpers.map(yokaiPic).join('')}${run.fu.map((f) => Art.fu(f)).join('')}</div>`;
@@ -7981,6 +8054,8 @@
       : '<span class="t"><b>自己去</b></span><em>挑</em>';
     const got = Night.FU.filter((f) => Night.fuUnlocked(f, nightStats())).length;
     nid('fuBookBtn').innerHTML = `夜符<small>${got}／${Night.FU.length}</small>`;
+    nightSeed = nightSeed || Date.now() % 2147483647;
+    queueNightLevels(Night.levelsAhead(Night.newRun(nightSeed, { start: nightStartSel, tier: nightTierSel })), true);
   }
 
   /** 靈火燒盡、但還能續命：例如看續命廣告時遊戲被系統關掉 */
@@ -8046,7 +8121,8 @@
     if (!meta.endless.run) {
       Object.assign(meta.endless, { lastStart: nightStartSel, lastTier: nightTierSel, lastPartner: nightPartnerSel });
       // 種子只決定這一趟的題目、夜符與怪事；之後的亂數都由它推出來
-      endlessRun = Night.newRun(Date.now() % 2147483647, { start: nightStartSel, tier: nightTierSel, partner: nightPartnerSel ? partnerInfo(nightPartnerSel) : null });
+      endlessRun = Night.newRun(nightSeed || Date.now() % 2147483647, { start: nightStartSel, tier: nightTierSel, partner: nightPartnerSel ? partnerInfo(nightPartnerSel) : null });
+      nightSeed = 0;
       meta.endless.run = endlessRun;
       saveMeta();
     }
@@ -8094,9 +8170,9 @@
     if (run.phase === 'next') Night.advance(run);
     if (run.phase === 'fu' && !Night.fuChoices(run, nightStats()).length) fuDone();
     saveMeta();
-    if (run.phase === 'play') showGame(0, 'endless');
+    if (run.phase === 'play') whenNightReady(() => showGame(0, 'endless'));
     else if (run.phase === 'fu') openFuPick();
-    else if (run.phase === 'fork') openFork();
+    else if (run.phase === 'fork') whenNightReady(openFork);
     else if (run.phase === 'lamp') showLampCard(run.lit - 1);
     else openNightPanel();
   }
@@ -8158,6 +8234,7 @@
     }).join('');
     rerollBtn(nid('forkReroll'));
     forkOverlay.classList.add('open');
+    if (Night.rerollWho(run)) queueNightLevels(Night.levelsAhead({ ...run, rolls: run.rolls + 1 })); // 換籤的那兩題也先備著
   }
   nid('forkCards').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-route]');
@@ -8169,9 +8246,9 @@
     nightGo();
   });
   nid('forkReroll').addEventListener('click', () => {
-    if (!Night.reroll(endlessRun)) return;
+    if (nightWaiter || !Night.reroll(endlessRun)) return;
     saveMeta();
-    openFork();
+    whenNightReady(openFork);
   });
   [fuOverlay, forkOverlay].forEach((o) => o.querySelector('.nt-leave').addEventListener('click', () => {
     o.classList.remove('open');
@@ -8475,6 +8552,7 @@
   });
 
   function showHome() {
+    cancelNightWait();
     if (!lastStageMemory && stageCircledSumimaru && !appShell.classList.contains('hidden')) {
       lastStageMemory = { circledSumimaru: true, retreated: true };
     }

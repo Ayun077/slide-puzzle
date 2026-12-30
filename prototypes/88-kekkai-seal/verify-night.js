@@ -123,6 +123,8 @@ const deep = {};
 for (let s = 1; s <= trips; s++) {
   const tier = ((s - 1) % 5) + 1;
   r = N.newRun(s * 7919, { tier });
+  let ahead = null;
+  let last = null;
   for (let st = 1; st <= 11; st++) {
     let easyId = '';
     for (const route of N.phaseOf(st) === 1 ? ['easy', 'hard'] : ['main']) {
@@ -132,6 +134,7 @@ for (let s = 1; s <= trips; s++) {
       slow = Math.max(slow, ms); total += ms; cnt++;
       const sols = Solver.solveLevel(level, 2);
       const logic = Solver.solveLevel(level, 1, { logicOnly: true });
+      ok(!ahead || ahead[route] === JSON.stringify(level), `種子 ${s} 第 ${st} 夜 ${route} 背景先出的題目不一樣`);
       ok(level.id.startsWith('night-'), `種子 ${s} 第 ${st} 夜 ${route} 用了備援題`);
       ok(Solver.satisfiesLevel(level, level.solution) && sols.length === 1, `種子 ${s} 第 ${st} 夜 ${route} 不是唯一解`);
       ok(logic && logic.deducible, `種子 ${s} 第 ${st} 夜 ${route} 要用猜的`);
@@ -142,8 +145,12 @@ for (let s = 1; s <= trips; s++) {
       const k = st > 9 ? 'ot' : `${st}${route === 'main' ? '' : route[0]}`;
       (deep[k] = deep[k] || []).push(logic.probes);
       if (route !== 'easy') r.night.route = route;
-      if (route !== 'easy') r.seen.push(level.yokai.id);
+      if (route !== 'easy') { r.seen.push(level.yokai.id); last = level; }
     }
+    // 解這一夜時先出好的下一夜，要跟真的走到時一樣（只抽兩趟，免得每題都算兩次）
+    r.seen.pop(); r.phase = 'play';
+    ahead = s <= 2 ? Object.fromEntries(N.levelsAhead(r, last).map((x) => [x.route, JSON.stringify(N.levelFor(x.run, x.route))])) : null;
+    r.seen.push(last.yokai.id);
     N.advance(r);
   }
 }

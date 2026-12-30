@@ -347,3 +347,9 @@ html[data-lang="ja"] #homeModeRow .fb-tag { font-size: 12px; letter-spacing: 0; 
   html[data-lang="en"] .is-night .yokai-rule-row + .yokai-rule-row { padding-right: 46px; }
   .is-night .yokai-rule-row:has(+ .yokai-rule-row) .yokai-rule-diagram, .is-night .yokai-rule-row + .yokai-rule-row .yokai-rule-diagram { width: 26px; height: 26px; flex-basis: 26px; }
 }
+/* 下一夜的題目還沒算好：先擋住點擊，超過 0.2 秒才蓋上木牆 */
+.night-wait { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #1a1f3a url(assets/home/wall.webp) 50% 0 / 440px auto; color: #f3e6c8; font: 17px var(--wenkai), var(--font-serif); animation: nightWaitIn .2s .2s both; }
+.night-wait.hidden { display: none; }
+.night-wait i { width: 34px; height: 44px; border: solid #1c1512; border-width: 5px 0; background: #ffd27a; animation: nightWaitLamp 1.2s ease-in-out infinite alternate; }
+@keyframes nightWaitIn { from { opacity: 0; } }
+@keyframes nightWaitLamp { to { background: #c98a45; } }
