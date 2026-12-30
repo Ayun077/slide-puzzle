@@ -2566,6 +2566,10 @@
     warmBoard.t = setTimeout(() => {
       const todo = mainCharmsWorn().filter(id => !(id in charmUrl)).map(id => () => charmImg(id));
       for (const id of soulFit(save.equippedMarble)) for (let n = 0; n < SOUL_N; n++) if (!soulFrames[`${id}|5|1|${n}`]) todo.push(() => soulFrame(id, 5, (n + 0.5) / SOUL_N * SOUL_LOOP, true));
+      if (window.drawStoryPortrait) DOLLS.filter(id => !dollCvs[id]).forEach(id => todo.push(() => dollCv(id)));
+      const nk = [innerWidth, innerHeight, save.settings.lang, save.playerName, document.documentElement.dataset.skin].join();
+      if (warmName.key !== nk && !stillMotion()) todo.push(() => warmName(0), () => { warmName(1); warmName.key = nk; });
+      if (featureOn('versus')) VS_COS.plate.filter(p => !plateArtUrl[p.id]).forEach(p => todo.push(() => plateArt(p.id)));
       const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60));
       const next = () => { if (!todo.length || run) return; if (hubCovered() || titleUp || document.querySelector('.modal:not(.hidden)')) { warmBoard.t = setTimeout(next, 1000); return; } todo.shift()(); idle(next); };
       idle(next);
@@ -9090,15 +9094,15 @@
       setWall();
       reel.className = 'kami-rack full-span-card';
       reel.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+      const thumbs = [];
       infos.forEach(x => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = `kami-card${x.open ? '' : ' locked'}`;
         const boss = x.parts[1];
         card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')">${x.open ? '' : uiIcon('lock')}${boss && boss.on ? `<i class="kami-done">${L('制霸', '制覇', 'Beaten')}</i>` : ''}</span><b>${x.title}</b>${x.meet && !x.open ? `<small>${x.sub}</small>` : ''}`;
-        // 縮圖跟劇情裡同一套剪影畫；畫不出來就留著原本的遠景圖
-        const tc = document.createElement('canvas');
-        if (window.drawStoryScene && window.drawStoryScene(tc, x.scene || 10 + x.bg, save.settings.lang)) card.querySelector('.story-thumb').prepend(tc);
+        // 縮圖跟劇情裡同一套剪影畫，排好再畫
+        thumbs.push([card.querySelector('.story-thumb'), x.scene || 10 + x.bg]);
         card.addEventListener('click', () => {
           if (!x.open) { sfxLockClink(); if (x.meet) walletToast(featureOn('twists') ? L('過波時會來找你，答應他 3 次就送你東西', '波クリア後に来ます。3回引き受けると贈り物', 'May visit after a wave. Help 3 times for a gift') : L('打過第 9 關，常客就會來', '第9台クリアで常連が来る', 'Clear stage 9 and regulars will visit')); return; }
           sfxWoodThud();
@@ -9109,7 +9113,24 @@
         reel.appendChild(card);
       });
       hubContent.appendChild(reel);
+      // 畫過的縮圖整張留著；第一次先畫看得到的八張，下面的一格畫一張，換頁才不會停住
+      const draw = ([box, scene]) => {
+        const key = `${scene}|${save.settings.lang}`;
+        let tc = storyThumb.get(key);
+        if (!tc) {
+          tc = document.createElement('canvas');
+          if (!window.drawStoryScene || !window.drawStoryScene(tc, scene, save.settings.lang)) return; // 畫不出來就留著原本的遠景圖
+          storyThumb.set(key, tc);
+        }
+        box.prepend(tc);
+      };
+      const late = thumbs.filter(([, scene], i) => i > 7 && !storyThumb.has(`${scene}|${save.settings.lang}`));
+      thumbs.filter(x => !late.includes(x)).forEach(draw);
+      const step = () => { if (late.length && reel.isConnected) { draw(late.shift()); requestAnimationFrame(step); } };
+      if (late.length) requestAnimationFrame(step);
   }
+
+  const storyThumb = new Map(); // 場景|語言 → 畫好的縮圖
 
   // ===== 排行榜分頁：自己的位階、位階表、線上前 50 名 =====
   // 資料來自線上排位（vs_me／vs_leaderboard），只讀不寫，打開這頁不會建立任何帳號。
@@ -25770,22 +25791,58 @@
   // ---- 不要無意義的捲動（2026-12-22 使用者）：差一點就裝得下的畫面，縮到剛好一頁；縮太多字會看不清，
   // 真的很長的清單照舊捲，但視窗的按鈕一定釘在底下 ----
   const FIT_MIN = 0.76;
+  // 內容的指紋：往下三層每塊的位置和高度。讀的時候版面已經排好，很便宜
+  const fitSign = el => {
+    const out = [el.clientWidth, el.clientHeight, el.scrollHeight];
+    const walk = (e, d) => { for (const k of e.children) { out.push(k.offsetTop | 0, k.offsetHeight | 0); if (d) walk(k, d - 1); } };
+    walk(el, 2);
+    return out.join();
+  };
+  const fitDone = new WeakMap(), fitSeen = new Map(), fitMemo = new Map(); // 現在是哪一頁、縮完的樣子；每一頁上次怎麼縮；同樣的內容縮多少
+  // 一次換頁會叫三次、每次要重排好幾遍，是切分頁會頓的主因（2026-12-31 量過）：內容沒變就不重量，看過的頁直接套上次的比例，指紋一樣才算數
   function fitBox(el, tray, min = FIT_MIN) {
+    const st = el.style, page = `${min}|${document.documentElement.dataset.lang}|${el.id === 'hubContent' ? [activeTab, shopView, codexView, rankView, hubStageView].join() : ''}`;
+    const last = fitDone.get(el), seen = el.id === 'hubContent' && fitSeen.get(page);
+    if (last && last.page === page) { if (last.sign === fitSign(el)) return; }
+    else if (seen) {
+      [st.zoom, st.width, st.maxWidth, st.marginLeft, st.marginRight] = seen.css;
+      el.classList.toggle('overfull', seen.full);
+      if (seen.sign === fitSign(el)) { fitDone.set(el, seen); return; }
+    }
+    fitRun(el, tray, min);
+    const now = { page, sign: fitSign(el), css: [st.zoom, st.width, st.maxWidth, st.marginLeft, st.marginRight], full: el.classList.contains('overfull') };
+    fitDone.set(el, now);
+    if (el.id === 'hubContent') fitSeen.set(page, now);
+  }
+  function fitRun(el, tray, min) {
     const st = el.style, over = () => el.scrollHeight > el.clientHeight + 1;
     if (st.zoom || st.maxWidth) st.zoom = st.width = st.maxWidth = st.marginLeft = st.marginRight = ''; // 鎖過寬但沒縮的也要還原
     el.classList.remove('overfull');
     if (!el.clientHeight || !over()) return;
-    const full = el.offsetWidth;
+    const full = el.offsetWidth, key = `${min}|${fitSign(el)}`, old = fitMemo.get(key);
+    const lockW = () => { st.width = '100%'; st.maxWidth = `${full}px`; st.marginLeft = st.marginRight = 'auto'; }; // 左右 auto 會讓寬度縮成內容寬，要寫死 100%
+    if (old) {
+      if (old[1]) lockW();
+      st.zoom = old[0];
+      if (!over()) return;
+      st.zoom = st.width = st.maxWidth = st.marginLeft = st.marginRight = '';
+    }
     for (const lock of [false, true]) { // 先讓內容攤寬；等比例的格子攤寬會變更高，就鎖住寬度整塊縮
-      if (lock) { st.width = '100%'; st.maxWidth = `${full}px`; st.marginLeft = st.marginRight = 'auto'; } // 左右 auto 會讓寬度縮成內容寬，要寫死 100%
-      let z = 1;
+      if (lock) lockW();
+      let z = 1, gap0 = 0;
       for (let i = 0; i < 5 && over(); i++) {
+        const gap = el.scrollHeight / el.clientHeight - 1;
+        if (!i) gap0 = gap; else if (i === 2 && !lock && gap > gap0 * 0.37) break; // 縮了兩次還差這麼多：內容跟著變寬變高，五次也追不上，直接鎖寬
         z = z * el.clientHeight / el.scrollHeight - 0.002;
         if (z < min && !i && !lock) return void (tray && el.classList.add('overfull')); // 太長，鎖寬再量一次也一樣，省兩次排版
         if (z < min) break;
         st.zoom = z.toFixed(4);
       }
-      if (!over()) return;
+      if (!over()) {
+        if (fitMemo.size > 80) fitMemo.clear();
+        fitMemo.set(key, [st.zoom, lock]);
+        return;
+      }
       st.zoom = '';
     }
     st.width = st.maxWidth = st.marginLeft = st.marginRight = '';
@@ -25900,6 +25957,13 @@
     renderNameDolls(true);
   }
 
+  // 「你的名字」第一次開要排版、畫店景和十幾張貼圖：主頁閒著時先做一遍。開和關在同一瞬間，畫面上看不到
+  function warmName(step) {
+    openNameModal();
+    if (step) fitScreens(); else nameModal.getBoundingClientRect();
+    nameModal.classList.add('hidden');
+  }
+
   // 木名札：名字直接寫在牌上，字數多就縮小；左邊的圓印蓋第一個字
   function renderNamePlate() {
     const chars = Array.from(playerNameInput.value);
@@ -25908,21 +25972,28 @@
     document.getElementById('nameSeal').textContent = chars.find(ch => ch.trim()) || '客';
   }
 
+  const dollCvs = {}; // 主頁閒著時先畫好（warmBoard），第一次開這頁才不會停住
+  function dollCv(id) {
+    if (dollCvs[id]) return dollCvs[id];
+    const cv = dollCvs[id] = document.createElement('canvas');
+    cv.width = 160; cv.height = 192;
+    if (window.drawStoryPortrait) window.drawStoryPortrait(cv, id);
+    return cv;
+  }
   // 人像排成一列左右滑，點了就換，跟頭銜一樣不用按確定
   function renderNameDolls(center) {
     const box = document.getElementById('nameDolls'), cur = dollMine();
     box.setAttribute('aria-label', L('對戰的人像', '対戦の人物', 'Match portrait'));
     if (!box.children.length) DOLLS.forEach((id, i) => {
-      const b = document.createElement('button'), cv = document.createElement('canvas');
+      const b = document.createElement('button');
       b.type = 'button'; b.className = 'name-doll'; b.dataset.id = id;
       b.setAttribute('aria-label', L(`人像 ${i + 1}`, `人物 ${i + 1}`, `Portrait ${i + 1}`));
-      cv.width = 160; cv.height = 192; b.appendChild(cv);
+      b.appendChild(dollCv(id));
       b.addEventListener('click', () => {
         if (save.doll === id) return;
         save.doll = id; persist(); sfxWoodThud(); renderNameDolls(); paintSign();
       });
       box.appendChild(b);
-      if (window.drawStoryPortrait) window.drawStoryPortrait(cv, id);
     });
     [...box.children].forEach(b => { const on = b.dataset.id === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     const on = box.querySelector('.on');
