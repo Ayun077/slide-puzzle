@@ -128,7 +128,6 @@
   const closeGuideBtn = document.getElementById('closeGuideBtn');
 
   const musicModal = document.getElementById('musicModal');
-  const jukeboxTitle = document.getElementById('jukeboxTitle');
   const jukeboxBgmToggle = document.getElementById('jukeboxBgmToggle');
   const jukeboxGemsVal = document.getElementById('jukeboxGemsVal');
   const jukeboxVolRange = document.getElementById('jukeboxVolRange');
@@ -871,6 +870,16 @@
     { scene: 29, bg: 7, zh: '店裡最後面有一台雙人彈珠台，是爺爺留下來的，前面擺著兩張椅子。', ja: '一番奥の台には、椅子が二つ並んでいる。', en: 'At the board in the back, there are two chairs.' },
     { scene: 20, bg: 7, zh: '爺爺的店，又開門做生意了。', ja: '祖父の店が、また開いた。', en: 'Grandpa\'s parlor is open again.' }
   ];
+  // 打贏社長、結局播完後的預告動畫（film.js 的 PAST）：通往「爺爺的年代」，內容之後才做。一句配一個鏡頭，最後一句是年輕的爺爺
+  const STORY_PAST = [
+    { scene: 25, bg: 7, zh: '打烊以後，店裡只剩下你。', ja: '店じまいのあと、残ったのは君ひとり。', en: 'After closing, only you are left.' },
+    { scene: 29, bg: 7, zh: '你在雙人台上打了一顆珠子。', ja: '祖父の二人台で、玉をひとつ打った。', en: 'You play one ball on Grandpa\'s board for two.' },
+    { scene: 22, bg: 7, zh: '珠子一直往下掉，怎麼都停不下來。', ja: '玉はどこまでも落ちて、止まらない。', en: 'It falls, and falls, and never stops.' },
+    { scene: 26, bg: 7, zh: '四十年前的冬天，店裡的燈還亮著。', ja: '四十年前の冬。店にはまだ灯がついていた。', en: 'Winter, forty years ago. The lights are still on.' },
+    { scene: 26, bg: 7, whoZh: '年輕的爺爺', whoJa: '若い頃の祖父', whoEn: 'Young Grandpa', zh: '「這麼晚還有客人啊。\n外面冷，進來打一局吧。」', ja: '「こんな時間に客か。\n外は寒い、一局打っていけ。」', en: '"A customer, this late?\nIt\'s cold out. Come in and play."' }
+  ];
+  const pastName = () => L('爺爺的年代', '祖父の時代', "GRANDPA'S DAYS");
+  const pastFilm = () => ({ reel: 'past', sign: pastName(), bg: 7, badge: L('預告', '予告', 'PREVIEW'), title: pastName(), lines: storyLines(STORY_PAST), endHint: L('製作中', '製作中', 'In the works') });
   // 終章「兩張椅子」：打通三十關後，跟社長補打四十年前約好的那一場。輸贏平手各有結尾，第一次遇到才自動播
   const CHAIRS_ID = 100;
   const CHAIRS_BOSS = { face: 'bs9', whoZh: '帝都造幣社長', whoJa: '帝都造幣社長', whoEn: 'Mint President' };
@@ -1879,6 +1888,10 @@
 
   function resolveContextRecord() {
     if (previewRecordId) return RECORDS.find(r => r.id === previewRecordId) || RECORDS[0];
+    if (save.equippedRecord === 'shuffle') {
+      if (!ownedRecords().includes(shuffleId)) shuffleNext();
+      return RECORDS.find(r => r.id === shuffleId) || RECORDS[0];
+    }
     if (save.equippedRecord && save.equippedRecord !== 'auto') {
       return RECORDS.find(r => r.id === save.equippedRecord) || RECORDS[0];
     }
@@ -1896,6 +1909,21 @@
       targetId = CHAPTER_BGM[((ch % CHAPTER_BGM.length) + CHAPTER_BGM.length) % CHAPTER_BGM.length];
     }
     return RECORDS.find(r => r.id === targetId) || RECORDS[0];
+  }
+
+  // 隨機：只放自己有的唱片，洗一輪、每張都放過才重洗，不會連放同一張
+  let shuffleId = '', shuffleBag = [];
+  const ownedRecords = () => RECORDS.map(r => r.id).filter(id => (save.unlockedRecords || ['parlour_funk']).includes(id));
+  const shuffling = () => save.equippedRecord === 'shuffle' && !previewRecordId && ownedRecords().length > 1;
+  function shuffleNext() {
+    const own = ownedRecords();
+    shuffleBag = shuffleBag.filter(id => own.includes(id) && id !== shuffleId);
+    if (!shuffleBag.length) {
+      shuffleBag = own.filter(id => id !== shuffleId);
+      for (let i = shuffleBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffleBag[i], shuffleBag[j]] = [shuffleBag[j], shuffleBag[i]]; }
+    }
+    shuffleId = shuffleBag.pop() || own[0] || 'parlour_funk';
+    return shuffleId;
   }
 
   function activeRecord() {
@@ -1996,6 +2024,7 @@
     deck.addEventListener('ended', () => {
       if (idx !== bgmActiveIdx) return;
       if ((save.settings.bgm || previewRecordId) && !bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom')) {
+        if (shuffling()) { switchBgmTo(shuffleNext()); updateSignboardVinyl(); return; }
         deck.currentTime = 0;
         deck.volume = bgmTargetVol();
         deck.play().catch(() => {});
@@ -2037,7 +2066,7 @@
       oldDeck.pause();
       oldDeck.volume = 0;
       newDeck.src = url;
-      newDeck.loop = true;
+      newDeck.loop = !shuffling();
       newDeck.currentTime = 0;
       newDeck.volume = bgmTargetVol();
       newDeck.load();
@@ -2050,7 +2079,7 @@
       return;
     }
     newDeck.src = url;
-    newDeck.loop = true;
+    newDeck.loop = !shuffling();
     newDeck.currentTime = 0;
     newDeck.volume = 0;
     newDeck.load();
@@ -2092,7 +2121,7 @@
     bgmCrossfading = false;
     if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
     bgmActiveIdx = 0;
-    bgmDecks.forEach(d => { d.pause(); d.currentTime = 0; d.loop = true; });
+    bgmDecks.forEach(d => { d.pause(); d.currentTime = 0; d.loop = !shuffling(); });
     if (bgmCustomUrl) { URL.revokeObjectURL(bgmCustomUrl); bgmCustomUrl = null; }
     if (bgmSynthOnly()) {
       // 並存模式：連唱片都不用載（省流量），直接走合成配樂
@@ -2451,18 +2480,18 @@
 
   function updateSignboardVinyl() {
     if (!signVinylBtn || !signVinylCv) return;
-    const isAuto = save.equippedRecord === 'auto';
+    const mode = save.equippedRecord === 'auto' ? L('隨關卡', '台に合わせて', 'By stage') : save.equippedRecord === 'shuffle' ? L('隨機', 'ランダム', 'Shuffle') : '';
     const rec = resolveContextRecord();
     if (rec) {
       const vc = signVinylCv.getContext('2d');
       vc.clearRect(0, 0, signVinylCv.width, signVinylCv.height);
       drawVinylRecord(vc, rec, 28, 28, 26);
-      const label = isAuto ? `${L('隨關卡', '台に合わせて', 'By stage')} · ${L(rec.name, rec.ja, rec.en)}` : L(rec.name, rec.ja, rec.en);
+      const label = mode ? `${mode} · ${L(rec.name, rec.ja, rec.en)}` : L(rec.name, rec.ja, rec.en);
       signVinylBtn.title = `${label} — ${L('點擊更換昭和黑膠曲目', 'クリックで昭和レコードを変更', 'Click to change Showa Vinyl')}`;
     }
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
     const tag = document.getElementById('signVinylTag');
-    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(isAuto ? L('隨關卡', '台に合わせて', 'By stage') : L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
+    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(mode || L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
     if (tag) tag.textContent = L('換曲', '選曲', 'Music');
     // 還沒開過點唱機、也沒買過唱片的人，唱盤上點一顆紅點
     signVinylBtn.classList.toggle('has-new', !(save.shopSeen && save.shopSeen.juke) && (save.unlockedRecords || []).length < 2);
@@ -6735,7 +6764,7 @@
   const backFetch = () => backLoad || (backLoad = new Promise((ok, no) => {
     if (globalThis.__SHOWA_HEADLESS) { no(new Error('headless')); return; }
     const s = document.createElement('script');
-    s.src = './back-print.js?v=4';
+    s.src = './back-print.js?v=6';
     s.onload = () => (window.BACK_PRINT ? ok(window.BACK_PRINT) : no(new Error('back-print')));
     s.onerror = () => no(new Error('back-print'));
     document.head.appendChild(s);
@@ -7766,7 +7795,6 @@
       if (startPracticeBtn) startPracticeBtn.textContent = L('去練習', '練習する', 'Practice');
       if (closeGuideBtn) closeGuideBtn.textContent = L('關閉', '閉じる', 'Close');
     }
-    if (closeMusicBtn) closeMusicBtn.textContent = L('關閉', '閉じる', 'Close');
     document.querySelectorAll('.modal-back').forEach(b => { b.textContent = modalBackText(); });
     if (draftModal) {
       const h = draftModal.querySelector('h2');
@@ -8777,7 +8805,7 @@
       const cleared = save.clearedStages || [];
       const entries = [{ kind: 'prologue' }];
       CHAPTER_STORY.forEach((st, ch) => entries.push({ kind: 'chapter', ch }));
-      entries.push({ kind: 'epilogue' }, { kind: 'chairs' });
+      entries.push({ kind: 'epilogue' }, { kind: 'past' }, { kind: 'chairs' });
       const NUM = ['壹', '貳', '參', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
       const info = e => {
         if (e.kind === 'prologue') return {
@@ -8795,6 +8823,15 @@
             open: on, parts: [{ on, t: L('結局', '結末', 'Ending') }],
             go: on && !done ? startChairs : null,
             play: () => ({ ...chairsHead(), lines: [...chairsLines('intro'), ...chairsLines(end)] })
+          };
+        }
+        if (e.kind === 'past') {
+          const on = cleared.includes(29);
+          return {
+            scene: 26, bg: 7, num: L('預告', '予告', 'Next'), title: on ? pastName() : L('？？？', '？？？', '???'),
+            sub: on ? L('四十年前的冬天', '四十年前の冬', 'Winter, forty years ago') : L('打倒帝都社長台後解鎖', '帝都社長台を倒すと開放', 'Defeat the President to unlock'),
+            open: on, parts: [{ on, t: L('製作中', '製作中', 'In the works') }],
+            film: true, play: pastFilm
           };
         }
         if (e.kind === 'epilogue') {
@@ -8853,7 +8890,7 @@
           sfxWoodThud();
           if (x.go) { x.go(); return; }
           const o = x.play();
-          (x.film ? playFilm : playStory)({ bg: x.bg, badge: o.badge, title: o.title, lines: o.lines });
+          (x.film ? playFilm : playStory)({ ...o, bg: x.bg });
         });
         reel.appendChild(card);
       });
@@ -12900,7 +12937,7 @@
   const filmFetch = () => filmLoad || (filmLoad = new Promise((ok, no) => {
     if (window.SHOWA_FILM) { ok(window.SHOWA_FILM); return; }
     const s = document.createElement('script');
-    s.src = './film.js?v=2';
+    s.src = './film.js?v=3';
     s.onload = () => (window.SHOWA_FILM ? ok(window.SHOWA_FILM) : no());
     s.onerror = no;
     document.head.appendChild(s);
@@ -12914,7 +12951,7 @@
     return true;
   };
   // 招牌的字要等字型到了再畫，不然會畫成系統字
-  const filmReady = () => Promise.all([filmFetch(), Promise.race([document.fonts ? document.fonts.load('900 30px "Shippori Mincho B1"', '昭和遊技場大當請求書帝造幣社博多麵酒×2$0123456789').catch(() => 0) : 0, new Promise(r => setTimeout(r, 2500))])]).then(([F]) => F);
+  const filmReady = () => Promise.all([filmFetch(), Promise.race([document.fonts ? document.fonts.load('900 30px "Shippori Mincho B1"', '昭和遊技場大當請求書帝造幣社博多麵酒年前爺的代祖父の時×2$0123456789').catch(() => 0) : 0, new Promise(r => setTimeout(r, 2500))])]).then(([F]) => F);
   const filmPrep = () => filmReady().then(F => {
     const go = () => { if (F && !film && filmWarmOne(F)) setTimeout(go, 40); };
     go();
@@ -12936,8 +12973,9 @@
     window.removeEventListener('resize', filmSize);
     film.cv.remove();
     film = null;
+    storySkipBtn.style.visibility = '';
     storyScene.classList.remove('film', 'talk', 'mute');
-    if (window.SHOWA_FILM) window.SHOWA_FILM.free();
+    if (window.SHOWA_FILM) { window.SHOWA_FILM.free(); window.SHOWA_FILM.use(); }
     filmAt = [0, 0];
   }
   // 點一下：換下一個鏡頭；最後一鏡先把話講完，再點才結束
@@ -12962,6 +13000,7 @@
       storyText.textContent = storyFull;
       if (line && line.who) storyText.style.minHeight = `${storyText.offsetHeight}px`; // 一個字一個字出來時，對話框不會長高
     }
+    storySkipBtn.style.visibility = F.SHOTS.length < 9 && line && line.who ? 'hidden' : ''; // 預告的最後一鏡：點一下就結束，略過鈕別壓到門簾
     if (!line || !line.who) return;
     const n = Math.ceil((u - s.delay) * 26), text = storyFull.slice(0, n);
     if (storyText.textContent !== text) storyText.textContent = text;
@@ -13002,6 +13041,8 @@
     filmReady().then(async F => {
       if (film !== me) return; // 等的時候已經略過
       if (!F) { filmStop(); playStory(opts, onDone); return; }
+      if (opts.reel) { F.free(); filmAt = [0, 0]; } // 店門口先備好的是序章
+      F.use(opts.reel, opts.sign);
       while (filmAt[0] < 2 && filmWarmOne(F)) { await new Promise(r => setTimeout(r)); if (film !== me) return; }
       me.F = F;
       filmSize();
@@ -14776,28 +14817,28 @@
     updatePlayHUD();
   }
 
-  const RELIC_UP_DESC = {
-    maneki:        [null, ['每 5 擊改為 +$50 現金', '5ヒット毎に +$50 現金', '+$50 cash every 5 hits'], ['每 5 擊改為 +$85 現金', '5ヒット毎に +$85 現金', '+$85 cash every 5 hits']],
-    fuku_mallet:   [null, ['中央大當袋改為額外 +4', '中央大当り枠が +4 に増加', 'Center jackpot slot +4'], ['中央大當袋改為額外 +7', '中央大当り枠が +7 に増加', 'Center jackpot slot +7']],
-    daruma_eye:    [null, ['達摩甕與銅鑼所需次數再 -1（最低1/2）', '達磨と銅鑼の必要回数 -1（最小1/2）', 'Daruma & Gong hits needed -1 (min 1/2)'], ['達摩甕與銅鑼爆發賞金與加成 ×1.5', '達磨と銅鑼の報酬と強化 ×1.5', 'Daruma & Gong burst bonus ×1.5']],
-    koban_pouch:   [null, ['過波多給帳單的 25%（無盡最多 $2,500）', '波クリアで、請求額の25%をもらう（無尽は最大 $2,500）', 'Wave clear: gain 25% of the bill (Endless: max $2,500)'], ['過波多給帳單的 35%（無盡最多 $3,500）', '波クリアで、請求額の35%をもらう（無尽は最大 $3,500）', 'Wave clear: gain 35% of the bill (Endless: max $3,500)']],
-    kazaguruma:    [null, ['風車分裂加成改為 +$6', '風車分裂強化が +$6 に上昇', 'Split bonus +$6'], ['風車分裂加成改為 +$11', '風車分裂強化が +$11 に上昇', 'Split bonus +$11']],
-    kitsune_mask:  [null, ['左右邊角袋基礎倍率至少 x6', '左右端ポケットの基礎倍率 最低 x6', 'Edge pockets min base x6'], ['左右邊角袋基礎倍率至少 x9', '左右端ポケットの基礎倍率 最低 x9', 'Edge pockets min base x9']],
-    brass_polish:  [null, ['全場細銅釘每次額外 +$11 現金', '全ての小銅釘ヒット毎に +$11', 'All fine pins +$11 cash per hit'], ['全場細銅釘每次額外 +$18 現金', '全ての小銅釘ヒット毎に +$18', 'All fine pins +$18 cash per hit']],
-    tulip_spring:  [null, ['每波開局自動張開 3 層大當花瓣', '各波開始時に大当り花弁が3層開放', 'Start each wave with 3 Tulip levels'], ['每波開局自動張開 4 層大當花瓣', '各波開始時に大当り花弁が4層開放', 'Start each wave with 4 Tulip levels']],
-    heavy_anvil:   [null, ['首擊大零件幣值倍率升至 x2.3', '大パーツ初撃の価値倍率 x2.3', 'First modded peg hit x2.3 value'], ['首擊大零件幣值倍率升至 x3.0', '大パーツ初撃の価値倍率 x3.0', 'First modded peg hit x3.0 value']],
-    red_thread:    [null, ['吸金磁石改為 +$55 現金且幣值 +$24', '招財磁石が +$55 現金＆価値 +$24 に強化', 'Gold Magnet grants +$55 cash & +$24 val'], ['吸金磁石改為 +$90 現金且幣值 +$40', '招財磁石が +$90 現金＆価値 +$40 に強化', 'Gold Magnet grants +$90 cash & +$40 val']],
-    lucky_dice:    [null, ['落袋 45% 機率觸發「丁半 x1.7」', '入賞時45%で「丁半 x1.7」発動', '45% chance on pocket for Cho-Han x1.7'], ['落袋 60% 機率觸發「丁半 x2.0」', '入賞時60%で「丁半 x2.0」発動', '60% chance on pocket for Cho-Han x2.0']],
-    kugi_nuki:     [null, ['每波拔釘改為 +2', '各波の釘抜き +2', '+2 pulls per wave'], ['每波拔釘改為 +3', '各波の釘抜き +3', '+3 pulls per wave']],
-    golden_ticket: [null, ['每波前 2 次重抽免費，且過波贈 +$120', '各波2回まで引き直し無料＆波クリア +$120', '2 free rerolls/wave & +$120 wave bonus'], ['全場重抽永久免費，且過波贈 +$250', '全波で引き直し永久無料＆波クリア +$250', 'Unlimited free rerolls & +$250 wave bonus']],
-    tanuki_drum:   [null, ['每波配給彈珠改為 +2 顆', '各波の配給玉 +2個', '+2 balls per wave'], ['每波配給彈珠改為 +3 顆', '各波の配給玉 +3個', '+3 balls per wave']],
-    oni_gawara:    [null, ['進正中央改為 +$180', '中央の袋が +$180 に', 'Center gives +$180'], ['進正中央改為 +$300', '中央の袋が +$300 に', 'Center gives +$300']],
-    ebisu_hook:    [null, ['左二、右二袋改為 +$110 現金', '2・4番袋が +$110 現金に', '2nd/4th pockets give +$110'], ['左二、右二袋改為 +$180 現金', '2・4番袋が +$180 現金に', '2nd/4th pockets give +$180']],
-    kiwami_seal:   [null, ['★2 +$22、★3 +$46 現金', '★2 +$22・★3 +$46 現金', '★2 +$22, ★3 +$46 cash'], ['★2 +$36、★3 +$75 現金', '★2 +$36・★3 +$75 現金', '★2 +$36, ★3 +$75 cash']],
-    koi_nobori:    [null, ['提前到 10 連擊，幣值 ×1.40', '10連鎖で発動・価値 ×1.40', 'Triggers at 10 combos, ×1.40'], ['提前到 8 連擊，幣值 ×1.55', '8連鎖で発動・価値 ×1.55', 'Triggers at 8 combos, ×1.55']],
-    kadomatsu:     [null, ['每波前 2 顆彈珠自帶返魂印', '各波の2玉目まで返魂印', 'First 2 balls per wave carry Rebirth'], ['每波前 3 顆彈珠自帶返魂印', '各波の3玉目まで返魂印', 'First 3 balls per wave carry Rebirth']],
-    hikeshi_matoi: [null, ['最後一顆彈珠幣值 ×2.0', '最後の1玉の価値 ×2.0', 'Last ball ×2.0 value'], ['最後一顆彈珠幣值 ×2.6', '最後の1玉の価値 ×2.6', 'Last ball ×2.6 value']],
-    tengu_uchiwa:  [null, ['每波可以吹回 2 次', '各波2回あおぎ返す', 'Fans back 2 balls per wave'], ['每波可以吹回 3 次', '各波3回あおぎ返す', 'Fans back 3 balls per wave']]
+  const RELIC_UP_DESC = { // 跟 Lv.1 的 desc 用同樣的詞；已經有這個小物了，條件不重講，只講變多少
+    maneki:        [null, ['每撞 5 下，+$50', '5回当たるごとに +$50', '+$50 per 5 hits by one ball'], ['每撞 5 下，+$85', '5回当たるごとに +$85', '+$85 per 5 hits by one ball']],
+    fuku_mallet:   [null, ['正中央倍率 +4', '中央の倍率 +4', 'Center slot +4x'], ['正中央倍率 +7', '中央の倍率 +7', 'Center slot +7x']],
+    daruma_eye:    [null, ['達摩甕、銅鑼少撞 2 下就發動', '達磨の甕とドラが2回早く発動', 'Daruma & Gong need 2 fewer hits'], ['達摩甕、銅鑼給 1.5 倍', '達磨の甕とドラの効果が1.5倍', 'Daruma & Gong pay x1.5']],
+    koban_pouch:   [null, ['過波多給帳單 25%（無盡最多 $2,500）', '波クリアで請求額の25%（無尽は最大 $2,500）', '+25% of the bill per clear (Endless: max $2,500)'], ['過波多給帳單 35%（無盡最多 $3,500）', '波クリアで請求額の35%（無尽は最大 $3,500）', '+35% of the bill per clear (Endless: max $3,500)']],
+    kazaguruma:    [null, ['分出來的珠子多值 $6', '風車で分かれた玉の価値 +$6', 'Split balls worth +$6'], ['分出來的珠子多值 $11', '風車で分かれた玉の価値 +$11', 'Split balls worth +$11']],
+    kitsune_mask:  [null, ['兩邊的袋子至少 x6', '両端の袋は最低 x6', 'Edge pockets min x6'], ['兩邊的袋子至少 x9', '両端の袋は最低 x9', 'Edge pockets min x9']],
+    brass_polish:  [null, ['撞到細銅釘多 $11', '小銅釘に当たると +$11', 'Fine pins +$11 per hit'], ['撞到細銅釘多 $18', '小銅釘に当たると +$18', 'Fine pins +$18 per hit']],
+    tulip_spring:  [null, ['每波花瓣先開 3 層', '各波、花弁が3枚開いて始まる', 'Waves start with 3 petals open'], ['每波花瓣先開 4 層', '各波、花弁が4枚開いて始まる', 'Waves start with 4 petals open']],
+    heavy_anvil:   [null, ['第一次撞零件，價值 x2.3', '最初の大パーツで価値 x2.3', 'First part hit: ball value x2.3'], ['第一次撞零件，價值 x3', '最初の大パーツで価値 x3', 'First part hit: ball value x3']],
+    red_thread:    [null, ['磁石 +$55，珠子多值 $24', '招財磁石が +$55、玉の価値 +$24', 'Magnet +$55, ball value +$24'], ['磁石 +$90，珠子多值 $40', '招財磁石が +$90、玉の価値 +$40', 'Magnet +$90, ball value +$40']],
+    lucky_dice:    [null, ['四成五機會 x1.7', '袋に入ると45%で x1.7', '45% chance of x1.7 in a pocket'], ['六成機會 x2', '袋に入ると60%で x2', '60% chance of x2 in a pocket']],
+    kugi_nuki:     [null, ['每波多拔 2 次', '各波の釘抜き +2回', '+2 pulls per wave'], ['每波多拔 3 次', '各波の釘抜き +3回', '+3 pulls per wave']],
+    golden_ticket: [null, ['每波免費重抽 2 次，過波多 $120', '引き直し2回無料、波クリアで +$120', '2 free rerolls a wave, +$120 per clear'], ['重抽都免費，過波多 $250', '引き直し全部無料、波クリアで +$250', 'All rerolls free, +$250 per clear']],
+    tanuki_drum:   [null, ['每波多 2 顆珠', '各波の玉 +2個', '+2 balls per wave'], ['每波多 3 顆珠', '各波の玉 +3個', '+3 balls per wave']],
+    oni_gawara:    [null, ['進正中央，多 $180', '中央に入ると +$180', 'Center pocket +$180'], ['進正中央，多 $300', '中央に入ると +$300', 'Center pocket +$300']],
+    ebisu_hook:    [null, ['左右第二袋，多 $110', '左右2番目の袋で +$110', '2nd/4th pockets +$110'], ['左右第二袋，多 $180', '左右2番目の袋で +$180', '2nd/4th pockets +$180']],
+    kiwami_seal:   [null, ['★2 多 $22，★3 多 $46', '★2は +$22、★3は +$46', '★2 hits +$22, ★3 +$46'], ['★2 多 $36，★3 多 $75', '★2は +$36、★3は +$75', '★2 hits +$36, ★3 +$75']],
+    koi_nobori:    [null, ['撞滿 10 下，價值 x1.4', '10回当たると価値 x1.4', '10 hits: ball value x1.4'], ['撞滿 8 下，價值 x1.55', '8回当たると価値 x1.55', '8 hits: ball value x1.55']],
+    kadomatsu:     [null, ['前 2 顆珠，掉進最差的袋子可以重打', '最初の2玉は、最低の袋なら打ち直し', 'First 2 balls retry from worst pocket'], ['前 3 顆珠，掉進最差的袋子可以重打', '最初の3玉は、最低の袋なら打ち直し', 'First 3 balls retry from worst pocket']],
+    hikeshi_matoi: [null, ['最後一顆珠，價值 x2', '最後の玉、価値 x2', 'Last ball x2 value'], ['最後一顆珠，價值 x2.6', '最後の玉、価値 x2.6', 'Last ball x2.6 value']],
+    tengu_uchiwa:  [null, ['每波吹回 2 次', '各波2回あおぎ返す', 'Fans back 2 misses per wave'], ['每波吹回 3 次', '各波3回あおぎ返す', 'Fans back 3 misses per wave']]
   };
 
   // ---- 流派（2026-12-22 使用者）：風車分珠、太鼓倍率、賽錢箱搶中央、提燈蓄熱、神籤拚大吉、銅鑼全場。只在單機（名台全員同規則，不動）----
@@ -14918,9 +14959,9 @@
     while (picks.length < count && restPool.length > 0) {
       picks.push(restPool.shift());
     }
-    // 齒輪「雙倍金札」（單機）：導板多了沒用、御守已經 2 級以上加倍會浪費，這兩種不變金
+    // 齒輪「雙倍金札」（單機）：導板多了沒用、御守已經 2 級以上加倍會浪費、黃金雨加倍等於直接付掉快半張帳單，這三種不變金
     if (soloExtras()) {
-      picks.filter(x => x.key !== 'plank' && !(x.kind === 'relic' && relicLv(x.relic.id) >= 2))
+      picks.filter(x => x.key !== 'plank' && x.kind !== 'wild_golden_rain' && !(x.kind === 'relic' && relicLv(x.relic.id) >= 2))
         .sort(() => Math.random() - 0.5).slice(0, upg('draftSlots')).forEach(x => {
           x.gold = true;
           if (x.amt) x.amt *= 2;
@@ -14992,7 +15033,7 @@
   // 卡片說明的斷行：先在標點後面換行，一句放不下才在詞跟詞之間換，不從詞中間切開（2026-12-30 使用者指定）
   // 瀏覽器的斷詞不認得遊戲用語，會切開的列在 WORD_KEEP；數字連著量詞；標點、助詞、單字尾巴跟著前一個詞。英文照空格換行，不處理
   // 不要用往回看的正規表達式：舊的 iPhone 看到會整支程式讀不進來
-  const WORD_KEEP = /(細銅釘|小銅釘|銅釘|拔釘|釘抜き|四選一|邊角袋|角袋|第二袋|右二袋|大當袋|大當|分出來|吹回|重抽|小心|撞滿|撞到|連擊|珠子|彈珠|袋子|風車|風車分裂|正中央|中央|自帶|機率|落袋|過波|每波|每次|引き直し|当たる|抜ける|返魂印|大パーツ|大当り|配給玉|玉価値|開運ドラ|たび|とき|なり|毎に)/;
+  const WORD_KEEP = /(細銅釘|小銅釘|銅釘|拔釘|釘抜き|四選一|邊角袋|角袋|第二袋|右二袋|大當袋|大當|分出來|吹回|重抽|重打|四成五|六成|三成|小心|撞滿|撞到|連擊|珠子|彈珠|袋子|風車|風車分裂|正中央|中央|自帶|機率|落袋|過波|每波|每次|引き直し|当たる|抜ける|返魂印|大パーツ|大当り|配給玉|玉価値|開運ドラ|たび|とき|なり|毎に)/;
   const TAIL = { zh: /^[的了時都下次顆個張成層根級倍上]$/, ja: /^([\u3041-\u309f]|[化回個番目数本層連毎時中後袋枠料撃甕][\u3041-\u309f]?$)/ };
   const wordCut = {};
   function phraseHtml(text) {
@@ -15895,7 +15936,10 @@
         badge: isCampaignFinale ? L('終章', '終章', 'FINALE') : L('首領敗陣', '大将撃破', 'BOSS DOWN'),
         title: isCampaignFinale ? L('老店復興', '老舗復興', 'The Parlor Revived') : stageTitle(run.stage),
         lines
-      }, () => { if (conquerInfo) playConquerStamp(); endFinale(ended, debt); });
+      }, () => {
+        const go = () => { if (conquerInfo) playConquerStamp(); endFinale(ended, debt); };
+        if (dch === 9 && storyFresh('past')) { storyMark('past'); playFilm(pastFilm(), go); } else go();
+      });
     } else {
       if (conquerInfo) setTimeout(playConquerStamp, 420);
       endFinale(ended, debt);
@@ -25490,23 +25534,23 @@
     startStage(0, 'campaign', true);
   });
 
-  // ===== 黑膠點唱機：上面一台唱盤、下面一架唱片；點封套就放上去聽 =====
-  // 封套上的地名（兩個字）與三樣樂器，取代原本的長說明
+  // ===== 黑膠點唱機：滿版的大唱盤，下面兩排封面；點封面就放上去聽 =====
+  // 封面底下的地名（兩個字）
   const SLEEVE = {
-    parlour_funk: [['銀座', '銀座', 'GINZA'], ['小號・鐵琴・三味線', 'トランペット・鉄琴・三味線', 'Trumpet, vibes, shamisen']],
-    asakusa_swing: [['淺草', '浅草', 'ASAKUSA'], ['銅管・貝斯・電風琴', 'ブラス・ベース・オルガン', 'Brass, bass, organ']],
-    neon_citypop: [['新宿', '新宿', 'SHINJUKU'], ['弱音小號・電鋼琴・吉他', 'トランペット・エレピ・ギター', 'Trumpet, Rhodes, guitar']],
-    ginza_bossa: [['琥珀', '琥珀', 'KOHAKU'], ['手風琴・吉他・小號', 'アコーディオン・ギター', 'Accordion, guitar, trumpet']],
-    kyoto_matsuri: [['祇園', '祇園', 'GION'], ['三味線・篠笛・太鼓', '三味線・篠笛・太鼓', 'Shamisen, flute, taiko']],
-    teito_boss: [['帝都', '帝都', 'TEITO'], ['薩克斯風・銅管・貝斯', 'サックス・ブラス・ベース', 'Sax, brass, bass']],
-    shonan_aor: [['湘南', '湘南', 'SHONAN'], ['吉他・薩克斯風・合成器', 'ギター・サックス・シンセ', 'Guitar, sax, synth']],
-    kamogawa_rain: [['鴨川', '鴨川', 'KAMO'], ['長笛・小提琴・古箏', 'フルート・バイオリン・箏', 'Flute, violin, koto']],
-    shibuya_soul: [['澀谷', '渋谷', 'SHIBUYA'], ['鋼琴・鐵琴・長笛', 'ピアノ・鉄琴・フルート', 'Piano, vibes, flute']],
-    hakone_lounge: [['箱根', '箱根', 'HAKONE'], ['尺八・鐵琴・電鋼琴', '尺八・鉄琴・エレピ', 'Shakuhachi, vibes, Rhodes']],
+    parlour_funk: ['銀座', '銀座', 'Ginza'],
+    asakusa_swing: ['淺草', '浅草', 'Asakusa'],
+    neon_citypop: ['新宿', '新宿', 'Shinjuku'],
+    ginza_bossa: ['琥珀', '琥珀', 'Kohaku'],
+    kyoto_matsuri: ['祇園', '祇園', 'Gion'],
+    teito_boss: ['帝都', '帝都', 'Teito'],
+    shonan_aor: ['湘南', '湘南', 'Shonan'],
+    kamogawa_rain: ['鴨川', '鴨川', 'Kamo'],
+    shibuya_soul: ['澀谷', '渋谷', 'Shibuya'],
+    hakone_lounge: ['箱根', '箱根', 'Hakone'],
   };
-  // 封套圖：100x100 的平塗剪影，左邊 24 留給地名書腰
+  // 封套圖：100x100 的平塗剪影，只用版畫六色（墨、紙、藍、淺紅、深紅、黃），主角在右邊 76 格
   function drawSleeveArt(c, id) {
-    const K = '#1d1410';
+    const K = '#29211f';
     const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
     const O = (col, x, y, r, a = 0, b = Math.PI * 2) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, a, b); c.fill(); };
     const P = (col, ...p) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fill(); };
@@ -25515,51 +25559,51 @@
     const rays = (col, x, y, n) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = a + Math.PI / n; P(col, x, y, x + Math.cos(a) * 150, y + Math.sin(a) * 150, x + Math.cos(b) * 150, y + Math.sin(b) * 150); } };
     c.save(); c.beginPath(); c.rect(0, 0, 100, 100); c.clip();
     if (id === 'parlour_funk') { // 鐘樓與放射光
-      R('#a82b24', 0, 0, 100, 100); rays('#c8463a', 62, 44, 12);
+      R('#a5332a', 0, 0, 100, 100); rays('#ff7d6a', 62, 44, 12);
       R(K, 34, 66, 66, 34); R(K, 46, 40, 32, 30); R(K, 52, 22, 20, 20); P(K, 49, 23, 62, 8, 75, 23);
-      O('#f0d078', 62, 49, 11); O('#fff6dd', 62, 49, 8); S(K, 2.2, 'M62 43V49L67 52');
-      for (let i = 0; i < 5; i++) R('#f0d078', 40 + i * 11, 76, 6, 13);
+      O('#f6c453', 62, 49, 11); O('#eae3d0', 62, 49, 8); S(K, 2.2, 'M62 43V49L67 52');
+      for (let i = 0; i < 5; i++) R('#f6c453', 40 + i * 11, 76, 6, 13);
     } else if (id === 'asakusa_swing') { // 大燈籠
-      R('#1c5e48', 0, 0, 100, 100); R('#f5dc8c', 24, 12, 76, 5); R(K, 24, 4, 76, 8);
-      F('#d8452f', 'M42 32C30 44 30 70 42 82H82C94 70 94 44 82 32Z');
-      S('#8e2418', 2, 'M35 45H89M33 57H91M35 69H89');
-      R(K, 44, 25, 36, 8); R(K, 44, 81, 36, 8); R('#f5dc8c', 60, 89, 4, 11); R(K, 53, 41, 18, 32); R('#f5dc8c', 56, 45, 12, 3); R('#f5dc8c', 56, 53, 12, 3); R('#f5dc8c', 60.5, 45, 3, 24);
+      R('#3d55c2', 0, 0, 100, 100); R('#f6c453', 24, 12, 76, 5); R(K, 24, 4, 76, 8);
+      F('#ff7d6a', 'M42 32C30 44 30 70 42 82H82C94 70 94 44 82 32Z');
+      S('#a5332a', 2, 'M35 45H89M33 57H91M35 69H89');
+      R(K, 44, 25, 36, 8); R(K, 44, 81, 36, 8); R('#f6c453', 60, 89, 4, 11); R(K, 53, 41, 18, 32); R('#f6c453', 56, 45, 12, 3); R('#f6c453', 56, 53, 12, 3); R('#f6c453', 60.5, 45, 3, 24);
     } else if (id === 'neon_citypop') { // 霓虹夜街
-      R('#16243f', 0, 0, 100, 100); O('#f4c9d6', 72, 26, 13); O('#16243f', 66, 22, 11);
-      R('#0b1222', 24, 50, 18, 50); R('#0b1222', 46, 36, 18, 64); R('#0b1222', 70, 46, 28, 54);
-      [[28, 56], [34, 56], [28, 66], [51, 60], [57, 68], [51, 76], [76, 70], [88, 78], [82, 62]].forEach(([x, y]) => R('#f5dc8c', x, y, 4, 5));
-      S('#ff6a9b', 3, 'M50 42H60V54H50Z'); S('#5fe0d0', 3, 'M75 52H93'); S('#5fe0d0', 3, 'M33 72V90'); S('#ff6a9b', 3, 'M77 90H93');
+      R('#3d55c2', 0, 0, 100, 100); O('#eae3d0', 72, 26, 13); O('#3d55c2', 66, 22, 11);
+      R('#29211f', 24, 50, 18, 50); R('#29211f', 46, 36, 18, 64); R('#29211f', 70, 46, 28, 54);
+      [[28, 56], [34, 56], [28, 66], [51, 60], [57, 68], [51, 76], [76, 70], [88, 78], [82, 62]].forEach(([x, y]) => R('#f6c453', x, y, 4, 5));
+      S('#ff7d6a', 3, 'M50 42H60V54H50Z'); S('#eae3d0', 3, 'M75 52H93'); S('#eae3d0', 3, 'M33 72V90'); S('#ff7d6a', 3, 'M77 90H93');
     } else if (id === 'ginza_bossa') { // 咖啡杯
-      R('#d8a24a', 0, 0, 100, 100); O('#eec77c', 62, 48, 34);
-      S('#fff3d6', 4, 'M52 38C46 30 58 26 52 16M66 38C60 30 72 26 66 16');
-      F('#5b2d14', 'M38 46H80C80 66 74 76 59 76S38 66 38 46Z'); S('#5b2d14', 5, 'M79 51C92 50 90 66 75 66');
-      F('#2b140a', 'M30 80H88C82 88 36 88 30 80Z'); R('#f0d078', 43, 53, 32, 3);
+      R('#f6c453', 0, 0, 100, 100); O('#ff7d6a', 62, 48, 34);
+      S('#eae3d0', 4, 'M52 38C46 30 58 26 52 16M66 38C60 30 72 26 66 16');
+      F('#29211f', 'M38 46H80C80 66 74 76 59 76S38 66 38 46Z'); S('#29211f', 5, 'M79 51C92 50 90 66 75 66');
+      F('#a5332a', 'M30 80H88C82 88 36 88 30 80Z'); R('#f6c453', 43, 53, 32, 3);
     } else if (id === 'kyoto_matsuri') { // 花火與團扇
-      R('#4b1f3d', 0, 0, 100, 100);
+      R('#29211f', 0, 0, 100, 100);
       const burst = (x, y, r, col) => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; S(col, 2, `M${x + Math.cos(a) * r * 0.35} ${y + Math.sin(a) * r * 0.35}L${x + Math.cos(a) * r} ${y + Math.sin(a) * r}`); } };
-      burst(46, 24, 16, '#f7c948'); burst(83, 20, 11, '#8fe0d4');
-      R('#e9c48a', 59, 80, 6, 20); O('#fff3e4', 62, 62, 25); O('#e0506f', 62, 62, 14); S('#c99a5c', 2, 'M62 87V76');
+      burst(46, 24, 16, '#f6c453'); burst(83, 20, 11, '#eae3d0');
+      R('#f6c453', 59, 80, 6, 20); O('#eae3d0', 62, 62, 25); O('#ff7d6a', 62, 62, 14); S('#29211f', 2, 'M62 87V76');
     } else if (id === 'teito_boss') { // 怪盜與月
-      R('#23282e', 0, 0, 100, 100); O('#f0d078', 62, 46, 32);
-      R(K, 48, 14, 28, 22); R('#a82b24', 48, 29, 28, 5); R(K, 38, 35, 48, 6);
-      F('#f1dcc0', 'M49 41H75V50C75 60 69 66 62 66S49 60 49 50Z'); F(K, 'M47 44H77V49C77 55 66 55 62 50C58 55 47 55 47 49Z'); O('#fff', 55, 48, 2.4); O('#fff', 69, 48, 2.4);
-      F(K, 'M24 100C28 76 42 68 52 64L62 74L72 64C82 68 96 76 100 100Z'); P('#a82b24', 62, 74, 53, 69, 53, 80); P('#a82b24', 62, 74, 71, 69, 71, 80);
+      R('#3d55c2', 0, 0, 100, 100); O('#f6c453', 62, 46, 32);
+      R(K, 48, 14, 28, 22); R('#a5332a', 48, 29, 28, 5); R(K, 38, 35, 48, 6);
+      F('#eae3d0', 'M49 41H75V50C75 60 69 66 62 66S49 60 49 50Z'); F(K, 'M47 44H77V49C77 55 66 55 62 50C58 55 47 55 47 49Z'); O('#eae3d0', 55, 48, 2.4); O('#eae3d0', 69, 48, 2.4);
+      F(K, 'M24 100C28 76 42 68 52 64L62 74L72 64C82 68 96 76 100 100Z'); P('#a5332a', 62, 74, 53, 69, 53, 80); P('#a5332a', 62, 74, 71, 69, 71, 80);
     } else if (id === 'shonan_aor') { // 夕陽海面與椰子樹
-      R('#f58a4b', 0, 0, 100, 100); R('#f9b95c', 0, 0, 100, 26); O('#fff0a3', 64, 56, 24); R('#0e7490', 0, 60, 100, 40);
-      [[50, 66, 30], [56, 74, 24], [46, 82, 34]].forEach(([x, y, w]) => R('#fde9a0', x, y, w, 3));
+      R('#ff7d6a', 0, 0, 100, 100); R('#f6c453', 0, 0, 100, 26); O('#eae3d0', 64, 56, 24); R('#3d55c2', 0, 60, 100, 40);
+      [[50, 66, 30], [56, 74, 24], [46, 82, 34]].forEach(([x, y, w]) => R('#eae3d0', x, y, w, 3));
       S(K, 4, 'M36 100C38 74 40 56 46 34'); [['M46 34C36 24 30 30 28 38'], ['M46 34C40 20 32 18 26 22'], ['M46 34C50 20 60 18 66 24'], ['M46 34C58 28 64 34 66 42']].forEach(([d]) => S(K, 5, d));
     } else if (id === 'kamogawa_rain') { // 雨中紙傘
-      R('#1f5d5a', 0, 0, 100, 100); [[30, 8], [44, 2], [60, 8], [76, 2], [92, 10], [34, 66], [92, 64], [84, 82], [40, 86]].forEach(([x, y]) => S('#9fd0c6', 1.8, `M${x} ${y}L${x - 4} ${y + 13}`));
-      F('#c8463a', 'M28 56C32 32 48 22 62 22S92 32 96 56Z'); S('#8e2418', 2, 'M62 22L44 56M62 22V56M62 22L80 56'); S('#f3e6cb', 3, 'M34 45C48 37 76 37 90 45');
-      S(K, 4, 'M62 16V90'); R('#17403f', 24, 90, 76, 10);
+      R('#3d55c2', 0, 0, 100, 100); [[30, 8], [44, 2], [60, 8], [76, 2], [92, 10], [34, 66], [92, 64], [84, 82], [40, 86]].forEach(([x, y]) => S('#eae3d0', 1.8, `M${x} ${y}L${x - 4} ${y + 13}`));
+      F('#ff7d6a', 'M28 56C32 32 48 22 62 22S92 32 96 56Z'); S('#a5332a', 2, 'M62 22L44 56M62 22V56M62 22L80 56'); S('#eae3d0', 3, 'M34 45C48 37 76 37 90 45');
+      S(K, 4, 'M62 16V90'); R('#29211f', 24, 90, 76, 10);
     } else if (id === 'shibuya_soul') { // 黃昏與鋼琴鍵
-      R('#e8793a', 0, 0, 100, 100); R('#c9502b', 0, 44, 100, 56); O('#ffe08a', 62, 44, 20, Math.PI, 0);
-      R('#5a1f14', 24, 34, 12, 30); R('#5a1f14', 84, 26, 16, 38); R('#5a1f14', 38, 46, 10, 18); R('#5a1f14', 74, 44, 10, 20);
-      R(K, 24, 62, 76, 38); for (let i = 0; i < 6; i++) R('#fff3dc', 26 + i * 12.4, 66, 11, 34); [0, 1, 3, 4].forEach(i => R(K, 34.5 + i * 12.4, 66, 7, 19));
+      R('#f6c453', 0, 0, 100, 100); R('#a5332a', 0, 44, 100, 56); O('#ff7d6a', 62, 44, 20, Math.PI, 0);
+      R('#29211f', 24, 34, 12, 30); R('#29211f', 84, 26, 16, 38); R('#29211f', 38, 46, 10, 18); R('#29211f', 74, 44, 10, 20);
+      R(K, 24, 62, 76, 38); for (let i = 0; i < 6; i++) R('#eae3d0', 26 + i * 12.4, 66, 11, 34); [0, 1, 3, 4].forEach(i => R(K, 34.5 + i * 12.4, 66, 7, 19));
     } else { // 箱根：山與湯煙
-      R('#2c5347', 0, 0, 100, 100); O('#f3e6cb', 80, 20, 8); P('#16302a', 22, 62, 62, 18, 102, 62); P('#f3e6cb', 50, 31, 62, 18, 74, 31, 67, 36, 62, 31, 56, 37);
-      S('#d8f3e6', 4.5, 'M46 64C38 54 52 50 46 40M62 64C54 54 68 50 62 42M78 64C70 54 84 50 78 40');
-      F('#b98a4e', 'M30 66H94L88 94H36Z'); S('#5b3a1c', 2.5, 'M32 74H92M34 84H90M48 67L50 93M62 67V93M76 67L74 93');
+      R('#a5332a', 0, 0, 100, 100); O('#eae3d0', 80, 20, 8); P('#29211f', 22, 62, 62, 18, 102, 62); P('#eae3d0', 50, 31, 62, 18, 74, 31, 67, 36, 62, 31, 56, 37);
+      S('#eae3d0', 4.5, 'M46 64C38 54 52 50 46 40M62 64C54 54 68 50 62 42M78 64C70 54 84 50 78 40');
+      F('#f6c453', 'M30 66H94L88 94H36Z'); S('#29211f', 2.5, 'M32 74H92M34 84H90M48 67L50 93M62 67V93M76 67L74 93');
     }
     c.restore();
   }
@@ -25569,27 +25613,76 @@
     const s = L(rec.name, rec.ja, rec.en), m = /^(.+?)\s*[·・]\s*(.+)$/.exec(s);
     return m ? [m[1], m[2]] : ['', s];
   };
+  // 封面過一次刀：邊緣抖一點、撒紙點。小封面用小張，圓標才用大張
+  const sleeveCuts = {};
+  function sleevePrint(id, S) {
+    const key = id + S;
+    if (sleeveCuts[key]) return sleeveCuts[key];
+    const mk = () => { const v = document.createElement('canvas'); v.width = v.height = S; return v; };
+    const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+    const wob = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(i) * (1 - u) + hash(i + 1) * u) * 2 - 1; };
+    const raw = mk(), out = mk(), a = raw.getContext('2d', { willReadFrequently: true }), b = out.getContext('2d'), k = S / 800;
+    a.scale(S / 100, S / 100); drawSleeveArt(a, id);
+    const from = new Uint32Array(a.getImageData(0, 0, S, S).data.buffer), img = b.createImageData(S, S), to = new Uint32Array(img.data.buffer);
+    const lim = v => Math.max(0, Math.min(S - 1, v)), dy = [], dx = [];
+    for (let i = 0; i < S; i++) { dy[i] = Math.round(wob(i / k / 26) * 5 * k); dx[i] = Math.round(wob(i / k / 22 + 90) * 5 * k); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = lim(x - dx[y]); to[y * S + x] = from[lim(y - dy[u]) * S + u]; }
+    b.putImageData(img, 0, 0);
+    b.fillStyle = PRINT.PP; b.globalAlpha = 0.55;
+    for (let i = 0; i < 90; i++) { b.beginPath(); b.arc(hash(i) * S, hash(i + 400) * S, (0.8 + hash(i + 800) * 2.4) * k, 0, 7); b.fill(); }
+    return (sleeveCuts[key] = out);
+  }
   function buildJukeShelf() {
     jukeBuilt = save.settings.lang;
     jukeboxList.innerHTML = '';
-    const au = document.createElement('button'); // 第一條：跟著關卡放（以前藏在「再點一次」裡，玩家找不到）
-    au.type = 'button'; au.className = 'sleeve own by-stage'; au.dataset.rec = 'auto';
-    au.innerHTML = `<span class="sleeve-face"><canvas width="216" height="216"></canvas><em>${L('隨關卡', '台に合わせて', 'By stage')}</em><u></u></span>`;
-    const ac = au.querySelector('canvas').getContext('2d');
-    ac.fillStyle = '#3d55c2'; ac.fillRect(0, 0, 216, 216);
-    ac.drawImage(uiIconCanvas('stages', '#eae3d0'), 28, 28, 160, 160);
-    au.addEventListener('click', () => { equipRecord({ id: 'auto' }); renderJukeboxList(); });
-    jukeboxList.appendChild(au);
-    RECORDS.forEach(rec => {
-      const b = document.createElement('button');
+    // 前兩格：跟著關卡放（以前藏在「再點一次」裡，玩家找不到）、隨機
+    const modes = { auto: ['stages', PRINT.U, L('隨關卡', 'おまかせ', 'Auto')], shuffle: ['dice', '#a5332a', L('隨機', 'ランダム', 'Shuffle')] };
+    [{ id: 'auto' }, { id: 'shuffle' }, ...RECORDS].forEach(rec => {
+      const mode = modes[rec.id], b = document.createElement('button');
       b.type = 'button'; b.className = 'sleeve'; b.dataset.rec = rec.id;
-      b.style.setProperty('--lab', rec.labelCol); b.style.setProperty('--ring', rec.ringCol);
-      b.innerHTML = `<span class="sleeve-face"><canvas width="216" height="216"></canvas><em>${escHtml(L(...SLEEVE[rec.id][0]))}</em><u></u></span>`;
+      b.innerHTML = `<canvas width="168" height="168"></canvas><em>${escHtml(mode ? mode[2] : L(...SLEEVE[rec.id]))}</em><u class="hidden"></u>`;
       const c = b.querySelector('canvas').getContext('2d');
-      c.scale(2.16, 2.16);
-      drawSleeveArt(c, rec.id);
-      b.addEventListener('click', () => pickRecord(rec));
+      if (mode) { c.fillStyle = mode[1]; c.fillRect(0, 0, 168, 168); c.drawImage(uiIconCanvas(mode[0], PRINT.PP), 22, 22, 124, 124); }
+      else c.drawImage(sleevePrint(rec.id, 224), 50, 20, 174, 174, 0, 0, 168, 168);
+      b.addEventListener('click', () => {
+        if (!mode) { pickRecord(rec); return; }
+        if (rec.id === 'shuffle') shuffleNext(); // 已經在隨機，再點一次就換下一首
+        equipRecord(rec); renderJukeboxList();
+      });
       jukeboxList.appendChild(b);
+    });
+  }
+  // 唱盤從上往下看，大到超出畫面左邊；下半（曲名、音量、封面）多高，唱盤就用剩下的高度
+  let jukeSize = '';
+  function paintJukeDeck(id) {
+    const shop = window.SHOWA_TITLE, room = document.getElementById('jukeDeck'), plat = document.getElementById('jukePlatter');
+    const w = room.clientWidth, h = room.clientHeight, night = document.documentElement.dataset.skin !== 'day';
+    if (!w || !shop || !shop.pen) return;
+    const H = h - document.getElementById('jukeLow').offsetHeight - 30, rad = Math.min(w * 0.54, H * 0.53, 260), cx = w * 0.4, cy = H - rad * 0.96, size = [w, h, H, night].join();
+    if (size !== jukeSize) {
+      jukeSize = size;
+      const cv = document.getElementById('jukeScene'), x = cv.getContext('2d');
+      cv.width = w * 2; cv.height = h * 2; x.scale(2, 2);
+      shop.pen(x, 1, p => {
+        p.grp(86); p.box(-6, -6, w + 12, h + 12, night ? PRINT.K : '#cfc19c'); p.box(-6, -6, w + 12, H + 6, night ? '#a5332a' : PRINT.PP);
+        for (let i = 0; i < 20; i++) { const y = H * (i + 0.5) / 20, a = (i * 0.618 % 1) * w * 0.5, l = w * (0.2 + (i * 0.37 % 1) * 0.3); p.brush([[a, y], [a + l / 2, y + 2], [a + l, y]], 2.4, night ? '#8c2a22' : '#d3c8ab', [0.2, 0.1]); }
+        p.brush([[-4, H], [w / 2, H + 1.5], [w + 4, H]], 6, night ? PRINT.PP : PRINT.K, [1, 1]);
+        p.disc(cx, cy, rad + 15, PRINT.K); p.disc(cx, cy, rad + 11, night ? PRINT.PP : PRINT.U);
+        for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; p.disc(cx + Math.cos(a) * (rad + 5.5), cy + Math.sin(a) * (rad + 5.5), 1.9, night ? PRINT.K : PRINT.PP); }
+      });
+      Object.assign(plat.style, { left: `${cx - rad}px`, top: `${cy - rad}px`, width: `${rad * 2}px`, height: `${rad * 2}px` });
+      room.querySelector('.juke-arm').style.transform = `scale(${Math.min(1.1, (H - 70) / 320)})`;
+    }
+    const cv = plat.querySelector('canvas'), q = Math.round(rad * 4), key = id + q;
+    if (cv.dataset.key === key) return;
+    cv.dataset.key = key; cv.width = cv.height = q;
+    const x = cv.getContext('2d'), m = q / 2, l = m * 0.4;
+    shop.pen(x, 1.2, p => {
+      p.grp(80); p.disc(m, m, m - 3, PRINT.K);
+      for (let r = m * 0.93, i = 0; r > l + m * 0.06; r -= m * 0.075, i++) { const a = i * 2.4; x.strokeStyle = i % 3 ? '#40353a' : '#5d504a'; x.lineWidth = q / 260 * (1 + (i * 0.618 % 1)); x.beginPath(); x.arc(m, m, r, a, a + 4.6 + (i * 0.37 % 1)); x.stroke(); }
+      x.fillStyle = 'rgba(234, 227, 208, 0.16)'; [0.5, 0.5 + Math.PI].forEach(a => { x.beginPath(); x.moveTo(m, m); x.arc(m, m, m * 0.94, a, a + 0.26); x.fill(); });
+      x.save(); x.beginPath(); x.arc(m, m, l, 0, 7); x.clip(); x.drawImage(sleevePrint(id, 600), 150, 72, 450, 450, m - l, m - l, l * 2, l * 2); x.restore();
+      p.loop(m, m, l, l, q / 70, PRINT.PP); p.disc(m, m, q * 0.017, PRINT.PP); p.loop(m, m, q * 0.017, q * 0.017, q / 160, PRINT.K);
     });
   }
   // 已有的唱片：點了直接換上；沒買的：點了試聽，再點一次停
@@ -25636,10 +25729,6 @@
     const $ = id => document.getElementById(id);
     const rec = activeRecord(), owned = save.unlockedRecords || ['parlour_funk'], has = owned.includes(rec.id);
     const on = !!(save.settings.bgm || previewRecordId), vol = save.settings.bgmVol ?? 80;
-    jukeboxTitle.textContent = L('黑膠點唱機', 'レコード喫茶', 'Jukebox');
-    setWood(jukeboxTitle);
-    $('jukeDeck').style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    $('jukeShelf').style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     jukeboxGemsVal.textContent = save.gems;
     jukeboxVolRange.value = String(vol);
     jukeboxVolRange.setAttribute('aria-label', L('音量', '音量', 'Volume'));
@@ -25649,53 +25738,53 @@
     mix.classList.toggle('hidden', !(save.settings.mixAudio && !audioSessionSupported()));
     mix.textContent = L('與手機音樂並存中：唱片只有試聽會響', '他アプリの音楽と共存中：レコードは試聴のみ', 'Phone music mode: records only play as previews');
 
-    // 唱盤：換片才重播落片動畫，其他更新不打斷轉動
     const deck = $('jukeDeck'), plat = $('jukePlatter');
     deck.classList.toggle('on', on);
-    if (plat.dataset.rec !== rec.id) {
-      plat.dataset.rec = rec.id;
-      plat.classList.remove('drop'); void plat.offsetWidth; plat.classList.add('drop');
-    }
-    plat.style.setProperty('--lab', rec.labelCol); plat.style.setProperty('--ring', rec.ringCol);
-    $('jukeLabel').textContent = L(...SLEEVE[rec.id][0]);
     const [place, tune] = jukeName(rec);
-    const auto = !previewRecordId && save.equippedRecord === 'auto' ? L('隨關卡', '台に合わせて', 'By stage') : '';
-    $('jukeInfo').innerHTML = `${auto ? `<small>${auto}</small>` : ''}${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>`;
+    $('jukeInfo').innerHTML = `${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>`;
     const pw = L(on ? '停止' : '播放', on ? '停止' : '再生', on ? 'Stop' : 'Play');
     jukeboxBgmToggle.innerHTML = `<i class="${on ? 'ja-stop' : 'ja-play'}"></i>`;
     jukeboxBgmToggle.setAttribute('aria-label', pw);
     plat.setAttribute('aria-label', pw);
 
-    // 紅燈亮在選的那條；隨關卡時，正在放的那張只有底色變黃
-    const eqId = save.equippedRecord || 'auto';
-    jukeboxList.querySelector('.by-stage u').className = eqId === 'auto' ? 'now' : 'hidden';
-    jukeboxList.querySelector('.by-stage u').textContent = L('使用中', '使用中', 'In use');
-    jukeboxList.querySelectorAll('.sleeve:not(.by-stage)').forEach(b => {
-      const r = RECORDS.find(q => q.id === b.dataset.rec), mine = owned.includes(r.id), eq = eqId === r.id;
+    // 淺紅框＝選的那張（試聽中就是試聽那張）；隨關卡時，正在放的那張只有框變粗
+    const pick = previewRecordId || save.equippedRecord || 'auto';
+    jukeboxList.querySelectorAll('.sleeve').forEach(b => {
+      const r = RECORDS.find(q => q.id === b.dataset.rec), sel = b.dataset.rec === pick;
+      b.classList.toggle('sel', sel);
+      b.setAttribute('aria-pressed', String(sel));
+      if (!r) return;
+      const mine = owned.includes(r.id), tag = b.querySelector('u');
       b.classList.toggle('out', r.id === rec.id);
-      b.classList.toggle('own', mine);
-      const tag = b.querySelector('u');
-      tag.className = mine ? (eq ? 'now' : 'hidden') : '';
-      tag.innerHTML = mine ? L('使用中', '使用中', 'In use') : `<i class="jukebox-ingot"></i>${r.price}`;
+      tag.classList.toggle('hidden', mine);
+      tag.innerHTML = `<i class="jukebox-ingot"></i>${r.price}`;
       b.setAttribute('aria-label', `${L(r.name, r.ja, r.en)}${mine ? '' : ` ${r.price}`}`);
     });
 
     const buy = $('jukeBuy'), lack = rec.price - save.gems;
     buy.disabled = has || lack > 0;
-    buy.classList.toggle('worn', has);
     buy.classList.toggle('hidden', has);
-    buy.innerHTML = has ? L('使用中', '使用中', 'In use')
-      : `${lack > 0 ? L('還差', 'あと', 'Need') : L('買下', '購入', 'Buy')}<span class="cost"><i class="jukebox-ingot"></i>${lack > 0 ? lack : rec.price}</span>`;
-    closeMusicBtn.textContent = L('返回', '戻る', 'Back');
+    buy.innerHTML = `${lack > 0 ? L('還差', 'あと', 'Need') : L('買下', '購入', 'Buy')}<span class="cost"><i class="jukebox-ingot"></i>${lack > 0 ? lack : rec.price}</span>`;
+    closeMusicBtn.setAttribute('aria-label', L('返回', '戻る', 'Back'));
+
+    // 換片：唱臂抬起來、新唱片落下、唱臂再放下；其他更新不打斷轉動
+    paintJukeDeck(rec.id);
+    if (plat.dataset.rec !== rec.id) {
+      plat.dataset.rec = rec.id;
+      deck.classList.remove('swap'); void plat.offsetWidth; deck.classList.add('swap');
+      clearTimeout(jukeSwapT); jukeSwapT = setTimeout(() => deck.classList.remove('swap'), 420);
+    }
   }
+  let jukeSwapT = 0;
 
   function openMusicModal() {
     settingsModal.classList.add('hidden');
     if (!(save.shopSeen && save.shopSeen.juke)) { save.shopSeen = { ...(save.shopSeen || {}), juke: 1 }; persist(); updateSignboardVinyl(); }
+    musicModal.classList.remove('hidden'); // 先打開才量得到大小
     renderJukeboxList();
-    musicModal.classList.remove('hidden');
   }
 
+  window.addEventListener('resize', () => { if (!musicModal.classList.contains('hidden')) renderJukeboxList(); });
   if (musicMenuBtn) musicMenuBtn.addEventListener('click', openMusicModal);
   if (signVinylBtn) signVinylBtn.addEventListener('click', openMusicModal);
   jukeboxBgmToggle.addEventListener('click', toggleJukePower);
@@ -26155,7 +26244,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronWaveEnd, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, STAGE_ENTRY_FEES, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, ONI_CENTER, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

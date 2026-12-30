@@ -20,6 +20,9 @@ api.save.settings.lang = 'zh';
   const b = bits(api.phraseHtml(t));
   ok(keep.every(k => b.some(x => x.includes(k))), `「${t}」→ ${b.join('｜')}`);
 });
+// 升級說明：看到的人已經有這個小物，只講變多少；專有名詞、「改為」這種公文字不要再寫回來
+const ups = Object.values(api.RELIC_UP_DESC).flatMap(r => [r[1][0], r[2][0]]), wordy = ups.filter(t => t.replace(/（.*?）/, '').length > 20 || /改為|額外|升至|觸發|自帶|贈|幣值|加成/.test(t));
+ok(ups.length === 42 && !wordy.length, `升級說明都短、口語${wordy.length ? `：${wordy.join('｜')}` : ''}`);
 api.save.settings.lang = 'en';
 ok(api.phraseHtml('per brass pin') === 'per brass pin', '英文不動');
 ok(!/\(\?<[=!]/.test(readFileSync(new URL('game.js', R), 'utf8')), 'game.js 沒有往回看的正規表達式（iOS 16.4 以前會整支讀不進來）');
