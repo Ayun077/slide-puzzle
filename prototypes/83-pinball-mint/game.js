@@ -4835,6 +4835,25 @@
       c.fillText(tap ? L('過關！', 'クリア！', 'Cleared!') : L('提早打烊', '早じまい', 'Close Early'), 150, 124);
       c.globalAlpha = 1;
     },
+    steal(c, s) { // 三顆紅珠先後撞同一個藍零件：每撞一次付一次錢、亮一點，第三顆搶過來
+      const t = s % 4.6, step = 1.05, hits = [0, 1, 2].filter(i => t >= i * step + 0.6).length, since = hits ? t - ((hits - 1) * step + 0.6) : 9, won = hits === 3;
+      [[14, '#a5332a', 120 - hits * 30], [196, '#3d55c2', 60 + hits * 30]].forEach(([x, col, n], i) => {
+        c.fillStyle = col; c.fillRect(x + (i === 0 && since < 0.25 ? Math.sin(since * 60) * 3 : 0), 8, 90, 38);
+        c.fillStyle = '#eae3d0'; c.font = canvasFont(900, 21); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`$${n}`, x + 45, 28);
+      });
+      if (since < 0.45) { const k = since / 0.45; fdText(c, '$30', 104 + 92 * k, 28, 18); }
+      const x = 150, y = 108, pop = won && since < 0.3 ? 1 + 0.35 * Math.sin(since / 0.3 * Math.PI) : 1;
+      c.strokeStyle = won ? '#a5332a' : '#3d55c2'; c.lineWidth = 6; c.beginPath(); c.arc(x, y, 29 * pop, 0, 7); c.stroke();
+      fdPeg(c, 'mult', x, y, 21 * pop);
+      [0, 1, 2].forEach(i => { c.beginPath(); c.arc(x - 18 + i * 18, 156, 6, 0, 7); c.fillStyle = i < hits ? '#a5332a' : '#eae3d0'; c.fill(); c.strokeStyle = '#29211f'; c.lineWidth = 2.5; c.stroke(); });
+      [0, 1, 2].forEach(i => {
+        const a = t - i * step, side = i % 2 ? -1 : 1;
+        if (a < 0 || a > 1.25) return;
+        const [bx, by] = fdPath(a, [[0, x - side * 74, 52], [0.6, x - side * 24, 84], [1.25, x - side * 96, 182]], 14);
+        fdBall(c, bx, by, 9, 1);
+      });
+      if (won) fdText(c, L('搶到！', '奪取！', 'STOLEN!'), x + 84, 104, 22);
+    },
     shout(c, s) { // 我喊一句，對手回一句
       const t = s % 3.6, flag = (x, col) => { c.fillStyle = col; c.fillRect(x, 0, 92, 52); };
       flag(22, '#a5332a'); flag(186, '#3d55c2');
@@ -4922,6 +4941,7 @@
     ['gimmick', '點上面的牌子，看這關規則', '上の札で、この台のルール', 'Tap the tags up top for stage rules'],
     ['close', '錢夠付最後一波，可以提早打烊', '最後の請求額に届けば、早じまいできる', 'Enough for the last bill? Close early'],
     ['patron', '常客來拜託你，做到就有謝禮', '常連さんの頼みをかなえると、お礼', 'Do a regular a favor, get a thank-you'],
+    ['steal', '撞到對手的零件要付錢\n三顆珠撞過就搶走', '相手の部品に当たると支払い\n3玉当てれば奪える', 'Hit a rival part and you pay\n3 balls steal it'],
     ['shout', '對戰時點話框，喊一句給對手聽', '対戦中は吹き出しで声をかけよう', 'In Versus, tap the bubble to shout']
   ];
   // 只教一次的小提示：看過就記下來
@@ -14114,8 +14134,8 @@
     ] },
     { id: 'versus', when: () => activeTab === 'stages' && hubStageView === 'versus', steps: () => [
       { target: '.mode-plaque', title: L('先跟店內師傅練習', 'まず店の師匠と練習', 'Practice with the shop master first'), body: L('兩個人輪流裝零件，搶同一張台', '交互に部品を置き、一台を奪い合う', 'Take turns placing parts on one board') },
-      { target: '.omamori-bag', title: L('對戰御守，開打前先挑好', '対戦のお守りは、始める前に選ぶ', 'Choose versus charms before you play'), body: '' }
-    ] },
+      (save.vsCharms && save.vsCharms.unlocked || []).length ? { target: '.omamori-bag', title: L('對戰御守，開打前先挑好', '対戦のお守りは、始める前に選ぶ', 'Choose versus charms before you play'), body: '' } : null // 一個都沒有就別叫人挑
+    ].filter(Boolean) },
     { id: 'rank', when: () => activeTab === 'rank', steps: () => [
       { target: '.rank-switch', title: L('想看別的排行，點這裡換', 'ほかの番付はここで切り替え', 'Other rankings: switch here'), body: '' }
     ] }
@@ -14495,7 +14515,7 @@
       const html = run.wrenchMode
         ? `<b>${run.pinPulls > 0 ? run.wrenchLeft > 0 ? L(`零件 ${run.wrenchLeft}・細釘 ${run.pinPulls}`, `部品 ${run.wrenchLeft}・小釘 ${run.pinPulls}`, `Parts ${run.wrenchLeft} · Pins ${run.pinPulls}`) : L(`細釘 ${run.pinPulls}`, `小釘 ${run.pinPulls}`, `Pins ${run.pinPulls}`) : relicPinLeft() ? L('點零件或細釘拆掉', '部品か小釘を外す', 'Tap a part or fine pin') : L('點零件拆回', '部品を押して回収', 'Tap a part to take it back')}</b>`
         : k && inv[k] > 0 && PARTS[k] ? `<b>${escHtml(T(PARTS[k], 'name'))}</b>${sh ? `<span>${escHtml(L(...sh))}</span>` : ''}${linkLive() && LINK_ECHO[k] ? `<em>${uiIcon('rope')}${linkEchoText(k)}</em>` : ''}`
-          : Object.keys(inv).some(x => inv[x] > 0) ? `<span>${L('選一個零件', '部品を選ぶ', 'Pick a part')}</span>` : run.vs ? (run.vs.phase === 'place' && vsLocalSide(run.vs.placer) ? `<span>${L('按上面的「擺好了」', '上の「配置完了」を押す', 'Tap Ready above')}</span>` : '') : run.train ? `<span>${save.settings.autoFire ? L('連發中', '連射中', 'Auto-firing') : L('一直射！', 'どんどん打て！', 'Keep shooting!')}</span>` : `<span>${L('零件用完了', '部品なし', 'No parts left')}</span>`;
+          : Object.keys(inv).some(x => inv[x] > 0) ? `<span>${L('選一個零件', '部品を選ぶ', 'Pick a part')}</span>` : run.vs ? (run.vs.phase === 'place' && vsLocalSide(run.vs.placer) ? `<button type="button" class="show-btn vs-ready-low">${L('擺好了', '配置完了', 'Ready')}</button>` : '') : run.train ? `<span>${save.settings.autoFire ? L('連發中', '連射中', 'Auto-firing') : L('一直射！', 'どんどん打て！', 'Keep shooting!')}</span>` : `<span>${L('零件用完了', '部品なし', 'No parts left')}</span>`;
       if (drawerHint.dataset.k !== html) { drawerHint.dataset.k = html; drawerHint.innerHTML = html; }
     }
 
@@ -17861,6 +17881,17 @@
   function vsShowState() {
     return run.vsShow || (run.vsShow = { lead: -1, share: 0.5, cash: [0, 0], steals: [0, 0], phase: '', last: false, banner: null, flash: null, hurt: [0, 0] });
   }
+  // 第一次對戰輪到擺零件：先演「撞到付錢、三顆搶走」，關掉後才掛機關說明牌。線上對手在等，不跳這張
+  function vsPlaceLesson(sh) {
+    const mine = run, rule = () => {
+      if (run !== mine || run.vs.phase !== 'place' || !run.ruleDue) return;
+      showBoardRuleBanner(0); run.ruleDue(); run.ruleDue = null; sh.rule = true;
+    };
+    if (net || !tipOnce('steal')) { rule(); return; }
+    const p = BASIC_PAGES.find(x => x[0] === 'steal');
+    if (shoutLayer) shoutLayer.querySelectorAll('.shout-say').forEach(e => e.remove()); // 別壓在卡片上
+    openDemoPaper({ title: L('搶零件', '部品の奪い合い', 'Steal Parts'), tag: L('三回合兩勝', '2本先取', 'Best of 3'), say: L(p[1], p[2], p[3]), demo: BASIC_DEMO.steal, buttons: [[L('知道了', 'わかった', 'Got it'), '', rule]] });
+  }
   const VS_BANNER_MIN = 0.7; // 一條橫幅至少看得到這麼久（秒）
   function vsBanner(text, sub, o, pri, dur = 1.1) {
     const sh = vsShowState();
@@ -17883,7 +17914,7 @@
         else if (vs.wins[0] !== vs.wins[1]) vsBanner(L(`${vsNameOf(mp)}聽牌！`, `${vsNameOf(mp)}が王手！`, `${vsNameOf(mp)}: MATCH POINT`), vsEventText(), mp, 3, 1.8);
         else vsBanner(L('開打！', '勝負！', 'FIGHT!'), vsEventText(), -1, 3, 1.8);
       }
-      if (vs.phase === 'place') { if (run.ruleDue) { showBoardRuleBanner(0); run.ruleDue(); run.ruleDue = null; sh.rule = true; } }
+      if (vs.phase === 'place') vsPlaceLesson(sh);
       else hideBoardRuleBanner(); // 開打前一定收掉
       sh.phase = vs.phase;
     }
@@ -18385,8 +18416,9 @@
       vsPhaseText.textContent = L(`等${vsNameOf(vs.placer)}擺…`, `${vsNameOf(vs.placer)}の番…`, `${vsNameOf(vs.placer)}…`);
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'place') {
-      vsPhaseText.textContent = L('擺進虛線圈', '点線の穴へ', 'Use dashed holes');
-      vsReadyBtn.classList.remove('hidden');
+      const left = Object.values(vs.inv[vs.placer]).some(n => n > 0);
+      vsPhaseText.textContent = left ? L('擺進虛線圈', '点線の穴へ', 'Use dashed holes') : L('準備開打', '準備OK？', 'All set');
+      vsReadyBtn.classList.toggle('hidden', !left); // 擺完了：同一顆按鈕改放在底下零件的位置，手不用伸到最上面
       vsReadyBtn.textContent = L('擺好了', '配置完了', 'Ready');
       vsReadyBtn.style.background = VS_SIDES[vs.placer].col;
     } else {
@@ -19580,7 +19612,7 @@
     }
   }
   function shoutShow(side, k) {
-    if (!shoutOn() || !SHOUTS[k] || !vsModal.parentNode || (vsReviewEl && !vsReviewEl.classList.contains('hidden'))) return; // 看覆盤時不冒泡泡，會蓋到標題
+    if (!shoutOn() || !SHOUTS[k] || !vsModal.parentNode || document.getElementById('featModal') || (vsReviewEl && !vsReviewEl.classList.contains('hidden'))) return; // 看覆盤時不冒泡泡，會蓋到標題
     const box = shoutBox(), old = box.querySelector(`.shout-say.s${side}`);
     if (old) old.remove();
     const el = document.createElement('div');
@@ -25932,7 +25964,7 @@
   // 怎麼玩：「玩法」一張一張翻（基本＋已開放的功能），「零件」點圖看效果
   let guideTab = 'play', guideIdx = 0, guidePart = 'gold', guideSect = 'split';
   function guidePages() {
-    return BASIC_PAGES.filter(p => (p[0] !== 'shout' || featureOn('versus')) && (p[0] !== 'patron' || featureOn('twists'))).map(p => ({ id: p[0], say: L(p[1], p[2], p[3]), demo: BASIC_DEMO[p[0]] }))
+    return BASIC_PAGES.filter(p => (!['shout', 'steal'].includes(p[0]) || featureOn('versus')) && (p[0] !== 'patron' || featureOn('twists'))).map(p => ({ id: p[0], say: L(p[1], p[2], p[3]), demo: BASIC_DEMO[p[0]] }))
       .concat(FEATURES.filter(f => featureOn(f.id)).map(f => ({ id: f.id, name: L(f.zh[0], f.ja[0], f.en[0]), say: L(f.zh[1], f.ja[1], f.en[1]), demo: FEAT_DEMO[f.id] })));
   }
   function guideTurn(d) {
@@ -26026,7 +26058,8 @@
   });
   closeGuideBtn.addEventListener('click', () => guideModal.classList.add('hidden'));
   // 打到一半點零件列那行的繩結 → 直接翻到連動頁
-  drawerHint.addEventListener('click', () => {
+  drawerHint.addEventListener('click', e => {
+    if (run && run.vs && e.target.closest('.vs-ready-low')) { vsInput(run.vs.placer, 'ready'); return; }
     if (!run || !linkLive() || !drawerHint.querySelector('em')) return;
     sfxWoodThud();
     guideTab = 'link';
