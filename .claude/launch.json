@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "showa-color",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8097", "--bind", "127.0.0.1", "--directory", "D:/wt-showa-color/prototypes/83-pinball-mint"],
+      "port": 8097
+    },
+    {
       "name": "web",
       "runtimeExecutable": "python",
       "runtimeArgs": [
@@ -28,6 +34,177 @@
         "build/web"
       ],
       "port": 8060
+    },
+    {
+      "name": "crazygames",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8061",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "build/crazygames"
+      ],
+      "port": 8061
+    },
+    {
+      "name": "trial",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8063",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "build/trial"
+      ],
+      "port": 8063
+    },
+    {
+      "name": "portfolio",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8064",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/bf-master/build/portfolio"
+      ],
+      "port": 8064
+    },
+    {
+      "name": "protos",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8065",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes"
+      ],
+      "port": 8065
+    },
+    {
+      "name": "protos-alt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8069",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes"
+      ],
+      "port": 8069,
+      "autoPort": false
+    },
+    {
+      "name": "kekkai",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8066",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/88-kekkai-seal"
+      ],
+      "port": 8066
+    },
+    {
+      "name": "kekkai-alt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8068",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/88-kekkai-seal"
+      ],
+      "port": 8068,
+      "autoPort": false
+    },
+    {
+      "name": "kekkai-b",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8070",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/88-kekkai-seal"
+      ],
+      "port": 8070,
+      "autoPort": false
+    },
+    {
+      "name": "block-camp-combo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8072",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/bf-master/build/combo_web"
+      ],
+      "port": 8072
+    },
+    {
+      "name": "codex-wt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8074",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/wt-codex/prototypes/83-pinball-mint"
+      ],
+      "port": 8074
+    },
+    {
+      "name": "studio",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8076",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/bf-master/build/studio"
+      ],
+      "port": 8076
+    },
+    {
+      "name": "studio-home",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8078",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/bf-master/build/studio-home"
+      ],
+      "port": 8078
     }
   ]
 }

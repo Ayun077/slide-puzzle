@@ -7,7 +7,7 @@ const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.json': 'application/json' };
 
 const CLOCK = `(() => {
-  const T0 = new Date(2026, 11, 15, 23, 58, 0).getTime();
+  const T0 = ${process.env.T0 ? `new Date('${process.env.T0}').getTime()` : 'new Date(2026, 11, 15, 23, 58, 0).getTime()'};
   let now = 0, id = 1; const timers = new Map(); let rafs = new Map();
   const RD = Date;
   window.Date = class extends RD { constructor(...a) { a.length ? super(...a) : super(T0 + now); } static now() { return T0 + now; } };
