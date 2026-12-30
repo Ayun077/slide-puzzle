@@ -6123,6 +6123,18 @@ html[data-skin]:not(#_) .radio-slips { overflow: hidden; }
 html[data-skin="night"] .feat-modal .show-btn.wide { color: #eae3d0; }
 html[data-skin]:not(#_) :is(.plate-hang, .plate-hang > :is(canvas, button, div)) { border-radius: 10px; }
 
+/* ===== 劇情對話（2026-12-30）：沒有框，畫面底下整片墨色、上緣一條斜線，人站在後面；序章動畫的字幕另有一套（.film） ===== */
+.story-scene:not(.film) .story-box { min-height: 150px; margin: 0 -14px calc(-1 * max(22px, env(safe-area-inset-bottom))); padding: 26px 22px calc(26px + max(14px, env(safe-area-inset-bottom))); color: #eae3d0; background: none; border: 0; outline: 0; box-shadow: none; animation: none; }
+.story-scene:not(.film) .story-box::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #17110d; clip-path: polygon(0 16px, 100% 0, 100% 100%, 0 100%); }
+.story-scene:not(.film) .story-box { z-index: 2; }
+.story-scene:not(.film) .story-box > .story-name:not(#_) { position: static; display: block; max-width: none; margin: 0 0 4px; padding: 0; color: #f6c453; background: none; border: 0; font-size: 15px; font-weight: 900; text-wrap: balance; }
+.story-scene:not(.film) .story-box > .story-name.hidden:not(#_) { display: none; }
+.story-scene:not(.film) .story-text { color: #eae3d0; font-size: clamp(17px, 4.8vw, 20px); line-height: 1.6; text-wrap: pretty; }
+.story-scene:not(.film) .story-next { right: 22px; bottom: calc(10px + env(safe-area-inset-bottom)); color: #f6c453; }
+.story-scene:not(.film) .story-box > .story-face { right: 18px; bottom: calc(100% - 14px); z-index: -2; width: clamp(104px, 32vw, 150px); filter: none; border-radius: 10px 10px 0 0; }
+.story-scene:not(.film) :is(.story-title, .story-skip) { border-radius: 8px; }
+.story-scene:not(.film) .story-badge { border-radius: 5px; }
+
 /* ===== 序章動畫（film.js）：畫面滿版，字幕是底下一塊墨色圓角牌 ===== */
 .story-film { position: absolute; top: 0; bottom: 0; left: 50%; width: min(100%, 62vh); height: 100%; transform: translateX(-50%); }
 html[data-skin]:not(#_) .story-scene.film { background: #1b1513; }
@@ -6193,7 +6205,6 @@ html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell.sel .mbox-well { bo
 html[data-skin]:not(#_):not(#_) .hub-content.gold .mbox-cell em.use { background: #f6c453; color: #29211f; }
 
 /* ===== 小手機排版：首領名字讓開頭像、集印帳的字收在格子裡、選關彈珠只排一行 ===== */
-.story-scene.has-stage:not(.film) .story-face:not(.hidden) ~ .story-name { top: auto; bottom: calc(100% - 15px); max-width: calc(100% - 26px - clamp(96px, 29vw, 132px)); text-wrap: balance; }
 #hubContent > .qm-line > .quick-marble-bar { flex: none; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; min-height: 50px; }
 .pass-row.title { padding: 0 2px; line-height: 1.05; overflow-wrap: anywhere; }
 @media (max-width: 375px) { .pass-row { gap: 2px; font-size: 13.5px; letter-spacing: -0.03em; } .pass-row.title { font-size: 11px; } .pass-row.big { gap: 1px; font-size: 12px; } }
@@ -6394,3 +6405,22 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 #draftModal.peek .draft-card:has(.draft-sect) .draft-txt { padding-bottom: 10px; } /* 派別印有一截伸進卡片，說明文字讓開 */
 @media (max-height: 640px) { #draftModal:not(.peek) .draft-choices.four .draft-card:has(.draft-sect) > canvas { min-height: 40px; } } /* 矮螢幕：圖縮一點，第二行說明才不會被印蓋掉 */
 .draft-txt .ph { display: inline-block; word-break: keep-all; overflow-wrap: anywhere; } /* 一個子句一塊，見 phraseHtml */
+
+/* ===== 剩下的直角框（2026-12-30，開發者：整個遊戲還有許多類似方框）：外框和彈窗底板 12px、內容區 10px、小塊 5～8px ===== */
+html[data-skin]:not(#_) :is(#hubView, .show-modal, #draftModal, #gameView) { border-radius: 12px; }
+html[data-skin]:not(#_) #hubContent { border-radius: 10px; }
+html[data-skin]:not(#_) :is(.dojo-me, .rk-scene) { border-radius: 10px 10px 0 0; }
+html[data-skin]:not(#_) .dojo-me { overflow: hidden; }
+html[data-skin]:not(#_) .rk-scene:last-child { border-radius: 10px; }
+html[data-skin]:not(#_) .bz-top { border-radius: 0 0 10px 10px; }
+html[data-skin]:not(#_) .fare-ticket { border-radius: 10px; }
+html[data-skin]:not(#_) :is(.fare-view, .look-swap) { border-radius: 8px; }
+html[data-skin]:not(#_) .look-swap { overflow: hidden; }
+html[data-skin]:not(#_) .tier-row { border-radius: 8px; }
+html[data-skin]:not(#_) .tier-row > i { border-radius: 5px; }
+html[data-skin]:not(#_) #cabinetShell { border-radius: 14px; }
+html[data-skin]:not(#_) .show-modal { box-shadow: 0 0 0 6px #1b1513; } /* 圓角外那一小塊補墨色，不會露出後面的盤面 */
+html[data-skin]:not(#_) :is(.bw-item, .draft-recipe) { border-radius: 8px; }
+html[data-skin]:not(#_) .bw-item { overflow: hidden; }
+html[data-skin]:not(#_) .bv-pic canvas { border-radius: 8px; }
+html[data-skin]:not(#_) :is(.event-deal em, .draft-sect, .end-bar) { border-radius: 5px; }
