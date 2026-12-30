@@ -2011,6 +2011,8 @@ func _solo_paint(ar: String, items: Array, mask: bool = false) -> Array:
 ## 這件家具的小圖資料（所有卡片共用快取）：empty、tex、box（家具所在的格子範圍）、anch
 func _solo_data(ar: String) -> Dictionary:
 	var key := "%s|%s|%s|%s|%d" % [solo, ar, season, frame_style, frame_rows.hash()]
+	if solo_icon and _solo_cache.has("icon|" + key):
+		return _solo_cache["icon|" + key]
 	if _solo_cache.has(key):
 		return _solo_cache[key]
 	# 2026-11-25：一格畫面最多新畫一張小圖（一張 50～90ms），其他卡片下一格再畫，打開清單時不會一次卡一兩秒
@@ -2021,6 +2023,11 @@ func _solo_data(ar: String) -> Dictionary:
 	if _solo_painted >= 1:
 		return {}
 	_solo_painted += 1
+	if solo_icon:  # 去背小圖只要畫這件東西，不必連房間畫三次（2026-12-31，切到小木屋會頓）
+		var only := _solo_icon(_solo_paint(ar, [solo], true)[0])
+		if int(only.get("n", 0)) >= ICON_MIN:
+			_solo_cache["icon|" + key] = {"empty": false, "icon": only}
+			return _solo_cache["icon|" + key]
 	# 「什麼都沒有」的那張每件家具都一樣，也快取起來（2026-11-25：原本每張卡片都重畫一次，開小木屋頁會卡）
 	var bkey := "base|%s|%s|%s|%d" % [ar, season, frame_style, frame_rows.hash()]
 	if not _solo_cache.has(bkey):

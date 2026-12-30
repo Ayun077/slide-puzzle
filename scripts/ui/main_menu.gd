@@ -78,6 +78,7 @@ var _last_back_ms := 0
 
 
 func _ready() -> void:
+	get_tree().root.set_meta("page_pack", [PagePack, get_script()])  # 進關卡時主選單會被放掉，留著才不用重載
 	get_tree().set_quit_on_go_back(false)
 	if "--screenshots" in OS.get_cmdline_user_args() and get_parent() == get_tree().root:
 		# 自動截圖模式：交給截圖工具，不顯示主選單
@@ -2583,6 +2584,7 @@ const ScenePages = preload("res://scripts/ui/scene_pages.gd")
 const HomeGround = preload("res://scripts/ui/home_ground.gd")
 const CampRooms = preload("res://scripts/ui/camp_rooms.gd")
 const GiftWindow = preload("res://scripts/ui/gift_window.gd")
+const PagePack = preload("res://scripts/ui/page_pack.gd")  # 各頁一起載入，第一次打開才不會頓
 
 
 func show_store() -> void:

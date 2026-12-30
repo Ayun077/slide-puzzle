@@ -1,0 +1,32 @@
+extends RefCounted
+## 跟主選單一起載入的頁面（2026-12-31）。開頁才 load 的話，每一支都會把牽連的腳本整串重讀，
+## 第一次打開會頓 0.4～2 秒。新增滿版頁面時，把檔案加進這裡。
+const PAGES := [
+	preload("res://scripts/ui/game_a.gd"),
+	preload("res://scripts/ui/expedition_page.gd"),
+	preload("res://scripts/ui/event_scene.gd"),
+	preload("res://scripts/ui/relic_scene.gd"),
+	preload("res://scripts/ui/trek_sign.gd"),
+	preload("res://scripts/ui/side_scene.gd"),
+	preload("res://scripts/ui/memory_game.gd"),
+	preload("res://scripts/ui/fishing_game.gd"),
+	preload("res://scripts/ui/carpenter_scene.gd"),
+	preload("res://scripts/ui/critter_view.gd"),
+	preload("res://scripts/ui/garden_page.gd"),
+	preload("res://scripts/ui/collection_page.gd"),
+	preload("res://scripts/ui/gallery_scene.gd"),
+	preload("res://scripts/ui/items_scene.gd"),
+	preload("res://scripts/ui/tray_preview.gd"),
+	preload("res://scripts/ui/skin_preview.gd"),
+	preload("res://scripts/ui/store_scene.gd"),
+	preload("res://scripts/ui/item_demo.gd"),
+	preload("res://scripts/ui/map_scene.gd"),
+	preload("res://scripts/ui/map_backdrop.gd"),
+	preload("res://scripts/ui/world_map.gd"),
+	preload("res://scripts/ui/settings_panel.gd"),
+	preload("res://scripts/ui/feedback_page.gd"),
+	preload("res://scripts/ui/help_say.gd"),
+	preload("res://scripts/ui/win_scene.gd"),
+	preload("res://scripts/ui/lose_scene.gd"),
+	preload("res://scripts/ui/endless_end.gd"),
+]

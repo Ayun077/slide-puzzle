@@ -59,7 +59,15 @@ func _ready() -> void:
 			d = v._solo_data(String(it.get("area", "in")))
 			if d.is_empty():
 				await get_tree().process_frame
-		if d.has("icon"):
+		if id in ["hammock", "flag"]:  # 會動的這兩件：用樹屋裡第一格的樣子
+			v.area = "tree"
+			v.size = Vector2(720, 640)
+			var src: Image = (v.live_picture(id)["tex"] as ImageTexture).get_image()
+			if id == "flag":  # 旗桿太長，小圖裡旗面會縮到看不清楚
+				src = src.get_region(Rect2i(0, 0, src.get_width(), 13))
+			var one: Dictionary = v._solo_icon(src)
+			list.append([id, (one["tex"] as ImageTexture).get_image()])
+		elif d.has("icon"):
 			list.append([id, (d["icon"]["tex"] as ImageTexture).get_image()])
 		else:
 			live.append(id)
