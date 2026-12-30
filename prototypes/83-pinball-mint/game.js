@@ -23791,13 +23791,13 @@
   const TRAIN_STAGE = 12, TRAIN_SECS = 60, TRAIN_GAP = 0.72, TRAIN_BALLS = 30;
   // 每天換一組零件，七組照星期輪（從星期日起）；每組的帳單各自量過，改零件就要重量
   const TRAIN_DAYS = [
-    { bill: 81000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
-    { bill: 75000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
-    { bill: 110000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
-    { bill: 80000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
-    { bill: 62000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
-    { bill: 82000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
-    { bill: 97000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
+    { bill: 91000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
+    { bill: 87000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
+    { bill: 135000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
+    { bill: 95000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
+    { bill: 77000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
+    { bill: 97000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
+    { bill: 106000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
   ];
   const trainToday = () => TRAIN_DAYS[new Date(`${getTodayKey()}T12:00:00`).getDay()];
   const trainBest = () => (save.trainDay && save.trainDay.d === getTodayKey() ? save.trainDay.best : 0); // 只比今天：每組零件的帳單不一樣
@@ -23837,14 +23837,14 @@
   }
   // ---- 停站的車：一局三班，停站時跟著手指左右跑，接到的珠子算一位乘客（同一顆珠子一班只算一次）----
   // 使用者 2026-12-30：「好像就只能在那看他連射」。連發時手是空的，這是給手做的事
-  const TRAIN_STOPS = [{ at: 55, x: 110 }, { at: 38, x: 446 }, { at: 21, x: 110 }], TRAIN_STAY = 14, TRAIN_RIDE = 0.006, TRAIN_SEATS = 8;
+  const TRAIN_STOPS = [{ at: 60, x: 110, stay: 19 }, { at: 38, x: 446, stay: 14 }, { at: 21, x: 110, stay: 14 }], TRAIN_RIDE = 0.006, TRAIN_SEATS = 8;
   const TRAIN_CAR = { w: 96, h: 46, y: 318, speed: 900 };
   let trainDragBy = null;
-  const trainStop = u => (u.over ? -1 : TRAIN_STOPS.findIndex(s => u.left <= s.at && u.left > s.at - TRAIN_STAY));
+  const trainStop = u => (u.over || !u.going ? -1 : TRAIN_STOPS.findIndex(s => u.left <= s.at && u.left > s.at - s.stay)); // 第一班跟著第一顆珠子進站
   function trainCar(u) { // 進站、離站各一秒，門關著不能載
     const i = trainStop(u);
     if (i < 0) return null;
-    const t = TRAIN_STOPS[i].at - u.left, off = t < 1 ? (1 - t) ** 2 : t > TRAIN_STAY - 1 ? (t - TRAIN_STAY + 1) ** 2 : 0;
+    const { at, stay } = TRAIN_STOPS[i], t = at - u.left, off = t < 1 ? (1 - t) ** 2 : t > stay - 1 ? (t - stay + 1) ** 2 : 0;
     return { i, open: off === 0, x: (u.carX || TRAIN_STOPS[i].x) + (TRAIN_STOPS[i].x > 279 ? 1 : -1) * off * 560 };
   }
   const trainWant = x => { run.train.want = Math.max(100, Math.min(CHUTE_X - 78, x)); };
