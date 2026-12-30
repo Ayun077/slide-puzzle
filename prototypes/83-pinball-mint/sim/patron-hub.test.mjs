@@ -59,6 +59,16 @@ r = start(3); { const p = r.pegs.find(q => q.type === 'empty'); Object.assign(p,
 ok(api.featureOn('train') === !!api.patronAct('guard') || api.trainPaid(), '車掌小姐：末班車開放、今天還沒搭上才帶路');
 { const c = save.clearedStages, f = save.featSeen; save.clearedStages = [0, 1, 2]; save.featSeen = []; ok(!api.rideOpen(), '還沒開放：不提'); save.clearedStages = c; save.featSeen = f; }
 
+{ const old = save.trainDay; save.trainDay = undefined;
+  ok(!api.trainHeld(), '沒找車掌：不多攔');
+  api.rideHold(); ok(api.trainHeld() && !api.trainPaid(), '從她那裡去搭：今天多攔五秒');
+  const go = () => { api.startStage(api.TRAIN_STAGE, 'train'); const r = api.run, u = r.train; u.going = true; let n = 0, last = null; while (!u.over && n < 6000) { const c = api.trainCar(u); if (u.left < 12 && u.hold) last = c && c.open; api.trainTick(1 / 60); n++; if (u.left <= 0) break; } return [n / 60, last]; };
+  const [sec, open] = go(); ok(Math.abs(sec - 65) < 0.5, `一共六十五秒，只攔一次（${sec.toFixed(1)}）`); ok(open, '攔的時候車還停著、門開著');
+  ok(save.trainDay.best === 0 && api.trainHeld(), '沒搭上：再打還是有');
+  save.trainDay.paid = true; ok(!api.trainHeld() && Math.abs(go()[0] - 60) < 0.5, '搭上以後回到六十秒');
+  save.trainDay = { d: '2020-01-01', best: 5, hold: 1 }; ok(!api.trainHeld(), '隔天要再找她');
+  save.trainDay = old; }
+
 // ---- 都有事時誰會來 ----
 save.bowl = null; save.rivalBet = null; save.kidLoan = null; save.brokerBox = null; save.nailTip = { ...n, seen: undefined }; const seen = {}; let none = 0;
 for (let i = 0; i < 2000; i++) { save.lastRun = { s: 11, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); if (!h.length) none += 1; if (h.length > 2 || new Set(h).size !== h.length) bad += 1; h.forEach(x => { seen[x] = (seen[x] || 0) + 1; }); }

@@ -1,5 +1,5 @@
 // 末班車：開放時機、人人同條件、倒數、手點上限、鐵門後不算錢、紀錄、不碰主線續局
-// 用法：node sim/train.test.mjs；--bench <第幾組 0～6> [秒數] [drag] 量難度（drag 只量亂打＋拖車；差一點＝賺到帳單的 85～100%），中括號是 10/30/50/70/90 百分位（千元）
+// 用法：node sim/train.test.mjs；--bench <第幾組 0～6> [秒數] [drag] 量難度[hold]（drag 只量亂打＋拖車，hold 再加車掌小姐多攔的五秒；差一點＝賺到帳單的 85～100%），中括號是 10/30/50/70/90 百分位（千元）
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -19,6 +19,7 @@ if (process.argv[2] === '--bench') { // 一組零件三種打法。畫面不更�
   const ride = (powerOf, mid, drive) => { // drive：像人一樣每 0.35 秒看一次，追最快要掉到車上的那顆
     t.startStage(t.TRAIN_STAGE, 'train');
     const r = t.run();
+    r.train.hold = process.argv[6] === 'hold'; // 車掌小姐多攔五秒
     const S = r.pegs.filter(p => p.type === 'empty');
     if (mid) S.sort((a, b) => Math.abs(a.x - 278) - Math.abs(b.x - 278)); else mix(S);
     const list = mix(Object.entries(D.parts).flatMap(([k, n]) => Array(n).fill(k)));
@@ -26,7 +27,7 @@ if (process.argv[2] === '--bench') { // 一組零件三種打法。畫面不更�
     list.forEach((k, n) => { S[n].type = k; });
     t.holdHud();
     let next = 0, look = 0, first = 0;
-    for (let s = 0; s < 59.9; s += 1 / 60) {
+    for (let s = 0; s < (process.argv[6] === 'hold' ? 64.9 : 59.9); s += 1 / 60) {
       t.trainTick(1 / 60);
       if (s >= next) { t.launchFromPlunger(powerOf()); next = s + 0.75; }
       const car = drive && s >= look && t.trainCar(r.train);

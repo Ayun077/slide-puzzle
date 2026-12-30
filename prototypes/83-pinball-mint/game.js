@@ -1129,7 +1129,7 @@
       gift: ['爺爺的小鐵鎚', '祖父の金づち', "Grandpa's Hammer"],
       hit: ['好好聽！', 'いい音！', 'Lovely!'], near: ['再一次！', 'もう一度！', 'Once more!'], win: ['叮噹！出發！', 'チン！出発！', 'Ding! Off we go!'], lose: ['啊，要開車了', 'あ、発車です', 'Oh, time to go'],
       hub: {
-        ride: ['「今天的末班車還有位子，要不要搭？」', '「今日の終電、まだ席がありますよ。乗りますか？」', '"There\'s still a seat on today\'s last train. Coming?"'],
+        ride: ['「今天的末班車，我幫你多攔五秒。」', '「今日の終電、五秒だけ待ってもらいますね。」', '"I\'ll hold today\'s last train five seconds for you."'],
         bye: ['「火車要開了，我先走一步。」', '「発車の時間です。お先に失礼します。」', '"My train is leaving. I have to go."'],
         near: ['「{w}第 {n} 關只差一站就到了，再搭一次吧。」', '「{w}第{n}台、あと一駅でしたね。もう一度どうぞ。」', '"Stage {n} was just one stop away. Ride again?"'],
         lose: ['「第 {n} 關沒過也沒關係，下一班車還會來。」', '「第{n}台が駄目でも大丈夫。次の汽車が来ますよ。」', '"Missed stage {n}? There\'s always another train."'],
@@ -9846,7 +9846,7 @@
           tag: trainBest() ? L(`今日最高 $${trainBest().toLocaleString()}`, `本日最高 $${trainBest().toLocaleString()}`, `Today $${trainBest().toLocaleString()}`) : L('每天換一組零件', '部品は日替わり', 'New parts every day'),
           badge: trainPaid() ? L('濟', '済', 'OK') : `+${TRAIN_PAY}`, jade: trainPaid(),
           sheet: () => ({
-            lead: trainPaid() ? L('今天搭上了', '本日は乗車済み', 'You made it today') : L('六十秒內打到帳單', '60秒で請求に届け', 'Hit the bill in 60 seconds'),
+            lead: trainPaid() ? L('今天搭上了', '本日は乗車済み', 'You made it today') : trainHeld() ? L('六十秒內打到帳單<br><b>車掌小姐多攔 5 秒</b>', '60秒で請求に届け<br><b>車掌さんが5秒待たせます</b>', 'Hit the bill in 60 seconds<br><b>+5 from the conductor</b>') : L('六十秒內打到帳單', '60秒で請求に届け', 'Hit the bill in 60 seconds'),
             facts: [[L('帳單', '請求', 'Bill'), `$${trainToday().bill.toLocaleString()}`], [L('今日最高', '本日最高', 'Best today'), `$${trainBest().toLocaleString()}`]],
             goods: Object.entries(trainToday().parts).map(([k, n]) => ({ label: `×${n}`, draw: cv => { const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, 24, 24, 17, THEMES[0], 0, 0.3, false, 1); } })),
             rules: L(`每天第一次搭上 +${TRAIN_PAY} 金錠，免費不限次\n第一顆射出才開始倒數\n電車進站時左右拖，接到珠子就加錢\n每天換一組零件，自己的強化不算\n可拔 1 個零件、2 根細釘`, `毎日最初の乗車で金塊 +${TRAIN_PAY}、無料で何度でも\n最初の一球から計時\n駅に来た電車を左右に動かし、玉を拾うと加算\n部品は日替わり、自分の強化は無効\n釘抜きは部品1個、小釘2本`, `First ride each day: +${TRAIN_PAY} ingots. Free, unlimited\nThe clock starts with your first ball\nDrag the train while it is in to catch balls for cash\nNew parts every day; your boosts are off\nPull 1 part and 2 fine pins`),
@@ -21481,9 +21481,15 @@
     renderHub();
   }
 
-  // ---- 車掌小姐帶路：今天的末班車還沒搭上 ----
+  // ---- 車掌小姐：今天的末班車還沒搭上，從她這裡去搭就替你多攔五秒，到搭上為止都算（save.trainDay.hold）----
   const rideOpen = () => patronSt('guard').n > 0 && featureOn('train') && !trainPaid();
+  function rideHold() {
+    if (!rideOpen()) return;
+    save.trainDay = { d: getTodayKey(), best: trainBest(), paid: false, hold: 1 };
+    persist();
+  }
   function rideGo() {
+    rideHold();
     activeTab = 'stages'; hubStageView = 'challenge'; renderHub();
     const el = hubContent.querySelector('[data-mode="train"]');
     if (el) el.click();
@@ -24081,9 +24087,12 @@
   const TRAIN_PAY = 60; // 每天第一次搭上才給，重打不給：珠子不限，不能變成刷錢點
   const trainPaid = () => !!(save.trainDay && save.trainDay.d === getTodayKey() && save.trainDay.paid);
   function trainMarble() { const m = marbleById('glass'); return { ...m, payMult: m.mainPay || m.payMult }; }
+  // 車掌小姐答應多攔的五秒：最後一班車正要關門時倒數加回去，車就停著不走
+  const TRAIN_HOLD = 5, TRAIN_HOLD_AT = 8;
+  const trainHeld = () => !!(save.trainDay && save.trainDay.d === getTodayKey() && save.trainDay.hold && !save.trainDay.paid);
   function trainSetup() {
     const day = trainToday();
-    run.train = { d: getTodayKey(), left: TRAIN_SECS, going: false, gap: 9, beep: 0, lamp: false, over: false };
+    run.train = { d: getTodayKey(), hold: trainHeld(), left: TRAIN_SECS, going: false, gap: 9, beep: 0, lamp: false, over: false };
     run.stage = { ...run.stage, bills: [day.bill], boss: null };
     Object.assign(run, { mutator: null, synergyActive: false, dropsLeft: 9, wrenchLeft: 1, pinPulls: 2, // 拔釘人人一樣多，跟自己的改造無關
       starterSwap: null, tulipOpen: 0,
@@ -24107,6 +24116,12 @@
     u.gap += dt;
     if (!u.going) return;
     u.left = Math.max(0, u.left - dt);
+    if (u.hold && u.left <= TRAIN_HOLD_AT) {
+      u.hold = false; u.left += TRAIN_HOLD;
+      [0, 160, 320].forEach(t => setTimeout(() => trainHit('bell', BELL_HAND, 0.14, 1.2), t));
+      addPopup(CHUTE_X / 2, TRAIN_CAR.y - 40, L('車掌小姐：再等五秒！', '車掌さん「あと五秒！」', 'Conductor: 5 more seconds!'), '#a82b24');
+      Object.assign(run.popups[run.popups.length - 1], { vx: 0, life: 150 });
+    }
     if (u.left <= 10 && (u.beep -= dt) <= 0) { u.beep = 0.5; u.lamp = !u.lamp; trainHit('bell', BELL_HAND, 0.12, u.lamp ? 0.62 : 0.55); }
     trainCarTick(u, dt);
     trainTrack();
@@ -24255,7 +24270,7 @@
     const cash = Math.round(run.cash), bill = currentWaveBill(), old = save.trainDay && save.trainDay.d === run.train.d ? save.trainDay.best : 0, record = cash > old, best = Math.max(cash, old);
     const was = !!(save.trainDay && save.trainDay.d === run.train.d && save.trainDay.paid), pay = won && !was ? TRAIN_PAY : 0;
     save.gems += pay;
-    save.trainDay = { d: run.train.d, best, paid: was || pay > 0 }; // 跨過半夜才打完，算開打那天的
+    save.trainDay = { d: run.train.d, best, paid: was || pay > 0, ...(save.trainDay && save.trainDay.d === run.train.d && save.trainDay.hold ? { hold: 1 } : {}) }; // 跨過半夜才打完，算開打那天的
     persist();
     const face = document.createElement('canvas');
     face.width = 240; face.height = 300;
@@ -26307,7 +26322,7 @@
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
       featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
-      TRAIN_DAYS, TRAIN_PAY, trainPaid, trainToday, TRAIN_STAGE, trainTick, trainShut, trainWant, trainCar, DAY_SEALS, daySealsOf, dayPower, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
+      TRAIN_DAYS, TRAIN_PAY, trainPaid, trainToday, trainHeld, rideHold, TRAIN_STAGE, trainTick, trainShut, trainWant, trainCar, DAY_SEALS, daySealsOf, dayPower, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, darkCan, darkSeal, darkReward, darkFee, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
       startVersus,
