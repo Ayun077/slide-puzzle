@@ -87,9 +87,9 @@
   "地下道的海報牆": "The Underpass Poster Wall",
   "墨丸": "Sumimaru",
   "墨丸說這次的氣味很新，不是《百鬼錄》裡的老面孔偷溜出來，就是有新的怪談正在成形。": "Sumimaru says the scent is fresh: either an old face slipped out of the codex, or a brand-new ghost story is taking shape.",
-  "墨丸：「{0}」（靈火還剩 {1} 盞）": "Sumimaru: \"{0}\" ({1} spirit flames left)",
-  "墨丸：「續命符燒掉了。這一夜再輸，就真的要從頭來了。」": "Sumimaru: \"The Revival Charm is burned. Lose this night again and it's back to the start for real.\"",
-  "墨丸：「靈火借到了。這一夜再輸，就真的要從頭來了。」": "Sumimaru: \"Borrowed some spirit flame. Lose this night again and it's back to the start for real.\"",
+  "墨丸：「{0}靈火還剩 {1} 盞。」": "Sumimaru: \"{0} {1} spirit flames left.\"",
+  "墨丸：「續命符燒掉了。這一趟再輸，就真的要從頭來了。」": "Sumimaru: \"The Revival Charm is burned. Lose again on this patrol and it's back to the start for real.\"",
+  "墨丸：「靈火借到了。這一趟再輸，就真的要從頭來了。」": "Sumimaru: \"Borrowed some spirit flame. Lose again on this patrol and it's back to the start for real.\"",
   "夜市收攤後": "After the Night Market Closes",
   "大天狗": "Great Tengu",
   "大妖": "Great Yokai",
@@ -411,7 +411,7 @@
   "路口的燈亮了，離天亮還有六夜。": "The lantern at the crossroads glows. Six nights until dawn.",
   "逢魔時・第 {0} 夜結案・新紀錄": "Witching Hour · Night {0} cleared · New record",
   "逢魔時・第 {0} 夜結案（最高 第 {1} 夜）": "Witching Hour · Night {0} cleared (Best: Night {1})",
-  "靈火燃盡。墨丸把你拖回事務所了。": "Your spirit flames burned out. Sumimaru dragged you back to the office.",
+  "墨丸把你拖回事務所了。": "Sumimaru dragged you back to the office.",
   "靈火燒盡・夜巡中斷": "Flames Spent · Patrol Ended",
   "首次天亮：事務所多了一捲「曙線」": "First dawn: a Daybreak Thread arrives at the office",
   "卷一": "Vol. 1",
@@ -3658,7 +3658,7 @@
   "墨丸被圍住了": "Sumimaru is trapped!",
   "墨丸：「……你把我圍在紅線裡面了。快開個口放我出去。」": "Sumimaru: \"...You trapped me inside the red thread. Open a gap and let me out.\"",
   "墨丸：「……你認真的？我身上寫著『避』，快把紅線拿開。」": "Sumimaru: \"...Are you serious? My badge says OUT. Take the red thread off me.\"",
-  "墨丸：「……你還真的發動了？我不是妖怪，快把紅線拿開！」": "Sumimaru: \"...You actually cast it? I'm not a yokai—get this red thread off me!\"",
+  "……你還真的發動了？我不是妖怪，快把紅線拿開！": "...You actually cast it? I'm not a yokai—get this red thread off me!",
   "墨丸：「每日急件？先把第 3 話的妖怪收乾淨再說。」": "Sumimaru: \"Daily Urgent? Clear Case 3 first.\"",
   "妖怪和「避」字貓的格子不必做記號。": "Yokai and OUT-badged cat cells don't need memo marks.",
   "完成卷一後解鎖": "Unlocks after Vol. 1",
@@ -4074,5 +4074,6 @@
   "「你摸一下就正了，很方便吧。」": "\"One tap and it's back up. Handy, right?\"",
   "「我只翻，不偷。」": "\"I only flip things. I don't steal.\"",
   "去封印": "Seal it",
-  "讓牠住": "Let it stay"
+  "讓牠住": "Let it stay",
+  "現在續命，還能接著封這一夜。": "Revive now to keep sealing this night."
 }
