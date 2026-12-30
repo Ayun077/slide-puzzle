@@ -3050,12 +3050,15 @@ func _endless_over() -> void:
 	if new_best:
 		v.add_child(WinCard.medal_box())
 	v.add_child(Ui.label(Scoring.comma(eboard.score), 96, Color("#3a2414")))
-	v.add_child(Ui.label(best_line, 30, Ui.GOOD if new_best else Ui.DIM))
+	if new_best:  # 破紀錄：標題就寫新紀錄，結束的原因收進「成績」（2026-12-30）
+		lines.push_front(String(why))
+	else:
+		v.add_child(Ui.label(best_line, 30, Ui.DIM))
 	var small := [[tr("返回"), _to_menu]]
 	if Release.ONLINE:
 		small.append([tr("查看排行榜"), _to_leaderboard])
 	small.append([tr("成績"), _show_detail.bind("\n".join(lines))])
-	_overlay = Ui.overlay(self, String(why), "", Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT], small], v)
+	_overlay = Ui.overlay(self, best_line if new_best else String(why), "", Ui.GOOD if new_best else Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT], small], v)
 	if new_best:
 		_celebrate()
 	else:

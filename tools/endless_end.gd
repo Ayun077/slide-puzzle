@@ -37,7 +37,7 @@ func _card(g: Node, name: String, record: bool) -> void:
 	if g._overlay == null:
 		return
 	var texts: Array = g._overlay.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text != "").map(func(l: Label) -> String: return l.text)
-	_ok("  卡上只有三句：原因、分數、紀錄", texts.size() == 3, texts)
+	_ok("  破紀錄兩句（新紀錄、分數），沒破三句（原因、分數、本週最佳）", texts.size() == (2 if record else 3) and (tr("愛心用完了") in texts) != record, texts)
 	_ok("  分數是這一局的分數", load("res://scripts/core/scoring.gd").comma(g.eboard.score) in texts)
 	_ok("  有沒有破紀錄寫對", (tr("本週新紀錄！") in texts) == record)
 	_ok("  沒進狂熱就不寫狂熱", g.eboard.fever > 0 or g._pull_btn.text != tr("狂熱時間：不會掉新排"), g.eboard.fever)
@@ -61,6 +61,7 @@ func _all() -> void:
 	var all := ""
 	for l: Label in g.find_children("*", "Label", true, false):
 		all += l.text.replace("\u2060", "").replace("\u00a0", " ") + "\n"  # 斷行用的看不見字元先拿掉
+	_ok("  成績裡有結束的原因", tr("愛心用完了") in all)
 	_ok("  成績裡有組數、波次、歷史最佳、金幣", (tr("到第 %d 波・最高連擊 %d") % [g.eboard.wave(), g.eboard.best_combo]) in all and (tr("+%d 金幣") % gold) in all and (tr("・歷史最佳 %s 分") % str(first)).lstrip("・· ") in all)
 	await _press(g, tr("知道了"))
 	_ok("  關掉成績就回到結束卡", is_instance_valid(card) and card.is_visible_in_tree() and _btn(g, tr("知道了")) == null)
