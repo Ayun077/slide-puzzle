@@ -6401,8 +6401,10 @@ html[data-skin]:not(#_):not(#_) :is(.radio.inked, .radio.inked .radio-grille, .r
 .radio.inked .radio-switches { border-top-color: transparent; background: var(--ink) left top / 100% 6px no-repeat border-box; }
 /* 設定的滿版場景（2026-12-30）：收音機放在櫃檯上，所以靠下、底下留一截檯面 */
 .radio-scene { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#settingsModal.beside:not(.hidden) { overflow: visible; } .beside > .radio-scene { inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); max-width: none; } /* 電腦版：切兩側那張來貼 */
+#cabinetShell:has(> #settingsModal.beside:not(.hidden)) { border-color: transparent; overflow: clip; overflow-clip-margin: 8px; }
 #settingsModal:not(.hidden) { display: flex; flex-direction: column; align-items: center; overflow: hidden; padding-top: 0; padding-bottom: 0; }
-#settingsModal::before { content: ''; flex: 1 1 0; } #settingsModal::after { content: ''; flex: 0 0 clamp(24px, calc(50vh - 400px), 110px); } /* 空間先留給上面，貓才坐得下 */
+#settingsModal::before { content: ''; flex: 1 1 0; } #settingsModal::after { content: ''; flex: 0 0 var(--floor, clamp(24px, calc(50vh - 400px), 110px)); } /* 空間先留給上面，貓才坐得下 */
 #settingsModal > .radio-tray { position: relative; z-index: 1; flex: 0 1 auto; min-height: 0; padding-bottom: 0; }
 
 /* 魂匣與名札板改用手刻筆刷線（2026-12-30）：圖由 game.js 的 popInk 照大小畫好；框線留寬度只變透明，排版不動 */
