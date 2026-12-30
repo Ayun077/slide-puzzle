@@ -7843,7 +7843,7 @@
     bTabs.forEach(t => { const nm = tabNames[t.dataset.tab]; if (nm) t.innerHTML = `${uiIcon(t.dataset.tab)}<span>${nm}</span>`; });
     setIcon(backToHubBtn, 'home', L('回主頁', 'ホームへ', 'Home'));
     setIcon(vsShoutBtn, 'shout', L('喊話', '声をかける', 'Shout'));
-    vsModalShoutBtn.innerHTML = `${uiIcon('shout')}${L('喊話', '声をかける', 'Shout')}`;
+    vsModalShoutBtn.innerHTML = uiIcon('shout'); vsModalShoutBtn.setAttribute('aria-label', L('喊話', '声をかける', 'Shout'));
     setIcon(gameHelpBtn, 'help', L('玩法說明', '遊び方', 'How to play'));
     setIcon(document.getElementById('gameSettingsBtn'), 'gear', L('設定', '設定', 'Settings'));
     setIcon(restartStageBtn, 'retry', L('重新開始', 'やり直し', 'Restart'));
@@ -14646,7 +14646,7 @@
   }
   // 單機的飄字：同時最多 POP_MAX 個。只管畫面，錢在別處算
   const POP_MAX = 6;
-  function popRoom() { // 滿了先拿掉最舊的小加分，再拿一般提示，倍率最後
+  function popTrim() { // 滿了先拿掉最舊的小加分，再拿一般提示，倍率最後
     const free = q => !q.hold && q.life <= 40;
     while (run.popups.filter(q => !q.hold).length >= POP_MAX) {
       let i = run.popups.findIndex(q => free(q) && q.key);
@@ -14667,7 +14667,7 @@
       const old = run.popups.find(q => q.key === pp.key && !q.landed);
       if (old) { old.sum += pp.sum; old.text = gain[1] + old.sum; old.life = 40; old.y = old.y0; return; }
     } else run.popups = run.popups.filter(q => q.hold || q.text !== t);
-    popRoom();
+    popTrim();
     // 跟別的字太近就往上挪一行；落袋口附近的會自己疊在大數字上面，不挪
     for (let k = 0; k < 6 && pp.y > 110 && pp.y < H - 240 && run.popups.some(q => !q.hold && Math.abs(q.x - x) < 96 && Math.abs(q.y - pp.y) < 19); k++) pp.y -= 20;
     pp.y0 = pp.y;
@@ -16247,7 +16247,6 @@
   const vsModalTitle = document.getElementById('vsModalTitle');
   const vsModalDesc = document.getElementById('vsModalDesc');
   const vsScoreEl = document.getElementById('vsScore');
-  const vsBoard = document.getElementById('vsBoard');
   const vsModalNextBtn = document.getElementById('vsModalNextBtn');
   const vsModalHomeBtn = document.getElementById('vsModalHomeBtn');
   const vsModalReviewBtn = document.getElementById('vsModalReviewBtn');
@@ -17882,36 +17881,68 @@
     sfxRegionUnlock();
   }
 
-  // 記分板：數字直接讀 run.vs（線上加入者也有同步），不靠房主傳來的文字
+  // ---- 紅藍對開：選彈珠、回合結算、整場結算共用。上半是對手，下半是自己 ----
+  // 畫面上「自己」是哪一方：線上看座位，打師傅看另一邊；同機預設紅方
+  function vsHomeSide() { const vs = run.vs; return net ? net.side : vs.bot ? 1 - vs.bot.side : 0; }
+  function vsFaceOf(o) {
+    const vs = run.vs, bot = vs.bot;
+    if (!bot || bot.side !== o || bot.shadow) return o ? 'vs_two' : 'vs_you';
+    if (vs.guest) return PATRONS[vs.guest.id].face;
+    return { president: 'sp9', patron4: 'bs3', auditor7: 'bs6', broker9: 'bs8' }[bot.level] || `vs_${bot.level}`;
+  }
+  const vsSlope = a => Math.min(120, a * 0.42); // 斜線右端比左端高多少
+  // 底圖用寬 390 的座標畫；cut＝斜線左端的高度，band＝底部墨色從哪裡開始
+  function vsSplitPaint(el, me, cut, band) {
+    const w = el.clientWidth, h = el.clientHeight, pen = window.SHOWA_TITLE && window.SHOWA_TITLE.pen;
+    if (!w || !h || !pen) return;
+    const key = [w, h, me, cut, band].map(Math.round).join();
+    if (el.dataset.split === key) return;
+    el.dataset.split = key;
+    const s = w / 390, H = h / s, q = Math.min(2, window.devicePixelRatio || 1), side = [['#a5332a', '#8b2820'], ['#3d55c2', '#2b3d92']], a = cut / s, r = a - vsSlope(a);
+    const draw = (cls, fn) => {
+      const cv = el.querySelector(cls), x = cv && cv.getContext('2d');
+      if (!x) return;
+      cv.width = Math.round(w * q); cv.height = Math.round(h * q); x.scale(s * q, s * q);
+      pen(x, 0.5, k => { k.grp(5); fn(k); });
+    };
+    const cuts = (k, y, col) => { for (let i = 0; y + i * 48 < H + 90; i++) k.brush([[-20, y + i * 48], [180, y - (a - r) * 0.42 + i * 48], [410, y - (a - r) + i * 48]], 5, col, [0.5, 0.4]); };
+    draw('.vs-bg', k => { k.box(-10, -10, 410, H + 20, side[1 - me][0]); cuts(k, 40, side[1 - me][1]); });
+    draw('.vs-cut', k => { k.poly([[-10, a], [400, r], [400, H + 10], [-10, H + 10]], side[me][0]); cuts(k, a + 48, side[me][1]); k.brush([[-10, a], [195, (a + r) / 2 - 1], [400, r]], 13, '#29211f', [1, 1]); });
+    draw('.vs-band', k => k.poly([[-10, band / s + 10], [400, band / s - 6], [400, H + 10], [-10, H + 10]], '#29211f'));
+  }
+  function vsFig(cv, id) { if (cv.dataset.id !== id && window.drawStoryCut) { cv.dataset.id = id; window.drawStoryCut(cv, id); } }
+  const vsDots = o => (run.vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < run.vs.wins[o] ? ' class="on"' : ''}></i>`).join('');
+  const vsNameOf = o => net && net.side !== o ? net.peerName || vsSideName(o) : (!net && !run.vs.bot) ? vsSideName(o) : o === vsHomeSide() ? L('你', 'あなた', 'You') : vsSideName(o);
+  function vsModalPaint() {
+    const me = vsHomeSide(), h = vsModal.clientHeight, w = vsModal.clientWidth;
+    if (!h) return;
+    const band = vsModal.querySelector('.vs-lower').offsetTop, k = Math.min(w / 390, h / 760, 1.25);
+    vsModal.style.setProperty('--fig', `${Math.round(400 * k)}px`);
+    vsModal.style.setProperty('--band', `${band}px`);
+    vsSplitPaint(vsModal, me, band * 0.68, band);
+  }
+  // 數字直接讀 run.vs（線上加入者也有同步），不靠房主傳來的文字
   function renderVsScore(md) {
-    const vs = run.vs, usd = v => `$${Math.round(v).toLocaleString()}`;
-    setWood(vsModal);
-    vsModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    const long = vs.roundCash.some(v => usd(v).length > 5); // 兩邊同一種字級，贏家才不會反而比較小
-    const side = o => `<div class="score-side s${o}${md.win === o ? ' win' : ''}"><b class="score-name">${escHtml(vsSideName(o))}</b>
-      <span class="score-wins">${(vs.rounds > 1 ? [0, 1] : [0]).map(i => `<i${i < vs.wins[o] ? ' class="on"' : ''}></i>`).join('')}</span>
-      <strong${long ? ' class="long"' : ''}>${usd(vs.roundCash[o])}</strong></div>`;
-    const row = (label, f) => `<div class="score-row"><b>${f(0)}</b><span>${label}</span><b>${f(1)}</b></div>`;
-    vsScoreEl.innerHTML = `<div class="score-sides">${side(0)}${side(1)}</div>`
-      + (vs.round > 1 ? row(L('累計', '累計', 'Total'), o => usd(vs.cash[o])) : '')
-      + row(L('奪台', '奪取', 'Steals'), o => vs.steals[o]);
-    // 整場打完才蓋「優勝」，蓋在兩邊中間，不擋數字
-    vsBoard.classList.toggle('final', md.act !== 'next');
+    const vs = run.vs, me = vsHomeSide(), cash = md.act !== 'next' && vs.rounds > 1 && vs.wins[0] === vs.wins[1] ? vs.cash : vs.roundCash; // 大字放分出勝負的那個數：勝場相同才看累計，否則累計多的人反而輸會看不懂
+    const tag = (o, cls) => { const s = `$${Math.round(cash[o]).toLocaleString()}`; return `<div class="vs-tag ${cls} s${o}"><b>${escHtml(vsNameOf(o))}</b><strong${s.length > 7 ? ' class="long"' : ''}>${s}</strong><span class="vs-dots">${vsDots(o)}</span></div>`; };
+    vsScoreEl.innerHTML = tag(1 - me, 'rival') + tag(me, 'mine');
+    const op = vsModal.querySelector('.op'), mine = vsModal.querySelector('.vs-fig.me');
+    vsFig(op, vsFaceOf(1 - me)); vsFig(mine, vsFaceOf(me));
+    op.classList.toggle('lost', md.win === me); mine.classList.toggle('lost', md.win === 1 - me);
     const nf = vs.nextFirst;
-    vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsSideName(nf)}先挑`, `次は${vsSideName(nf)}から指名`, `${vsSideName(nf)} picks first next`) : '';
+    vsModalDesc.textContent = md.act === 'next' && nf >= 0 ? L(`下回合${vsNameOf(nf)}先挑`, `次は${vsNameOf(nf)}から指名`, `Next: ${vsNameOf(nf)} first`) : '';
     if (md.act === 'next' && vs.bot && vs.bot.level === 'president') vsModalDesc.textContent = L(...CHAIRS_SAY[md.win === 0 ? 'win' : md.win === 1 ? 'lose' : 'draw']);
     if (vs.guest && vs.guest.k) vsModalDesc.textContent = L(...GUESTS[vs.guest.id][vs.guest.k]) + (vs.guest.paid ? `\n${L(`金錠 +${vs.guest.prize}`, `金塊 +${vs.guest.prize}`, `+${vs.guest.prize} ingots`)}` : '');
   }
   function renderVsModal(md) {
     if (!md) { vsModal.classList.add('hidden'); return; }
     if (run && run.vs && run.vs.phase === 'over' && !run.dayTicked) { run.dayTicked = true; dayTick('versus'); weekStampMark(); persist(); }
-    vsModalSeal.textContent = md.seal;
-    const sealCls = `hanko-seal${md.sealId ? ' vs-seal seal-win' : ''}`;
-    if (vsModalSeal.className !== sealCls || vsModalSeal.dataset.txt !== md.seal) {
-      vsModalSeal.className = 'hanko-seal'; void vsModalSeal.offsetWidth; // 重新蓋一次章
-      vsModalSeal.className = sealCls; vsModalSeal.dataset.txt = md.seal;
+    const me = vsHomeSide(), seal = md.win < 0 ? L('和', '分', 'TIE') : L('勝', '勝', 'WIN');
+    const sealCls = `vs-stamp ${md.win < 0 ? 'mid' : md.win === me ? 'mine' : 'rival'}`, fresh = vsModal.classList.contains('hidden');
+    if (vsModalSeal.className !== sealCls || vsModalSeal.textContent !== seal || fresh) {
+      vsModalSeal.textContent = seal; vsModalSeal.className = ''; void vsModalSeal.offsetWidth; // 重新蓋一次章
+      vsModalSeal.className = sealCls;
     }
-    vsModalSeal.style.color = vsModalSeal.style.borderColor = md.win >= 0 ? VS_SIDES[md.win].col : '';
     vsModalTitle.textContent = md.title;
     renderVsScore(md);
     vsModalNextBtn.textContent = md.btn;
@@ -17922,6 +17953,7 @@
     const canReview = md.act === 'rematch' && vsReviewReady();
     vsModalReviewBtn.classList.toggle('hidden', !canReview);
     vsModal.classList.remove('hidden');
+    vsModalPaint();
   }
 
   function versusNextRound(firstPlacer) {
@@ -17943,6 +17975,7 @@
   const vsMarbleTitle = document.getElementById('vsMarbleTitle');
   const vsMarbleDesc = document.getElementById('vsMarbleDesc');
   const vsMarbleGrid = document.getElementById('vsMarbleGrid');
+  const vsMarbleBox = vsMarbleEl.querySelector('.vs-mbox');
   const vsMarbleOk = document.getElementById('vsMarbleOk');
   function vsMarbleChooser() {
     const vs = run.vs;
@@ -17960,22 +17993,23 @@
   function renderVsMarble() {
     const vs = run.vs;
     if (vs.phase !== 'marble') { vsMarbleEl.classList.add('hidden'); return; }
+    const fresh = vsMarbleEl.classList.contains('hidden');
     vsMarbleEl.classList.remove('hidden');
     const who = vsMarbleChooser();
+    const me = !net && !vs.bot && who === 1 ? 1 : vsHomeSide(), op = 1 - me; // 同機輪到藍方選時，上下對調
     renderVsEventNote(vsMarbleEl);
-    vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合 · 選彈珠`, `第${vs.round + 1}回戦・玉選び`, `Round ${vs.round + 1} · Marble`);
-    setWood(vsMarbleEl);
-    vsMarbleEl.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    vsMarbleDesc.dataset.side = who;
-    const rival = who >= 0 && vs.marLock[1 - who];
-    vsMarbleDesc.textContent = who < 0 ? L('等對手選…', '相手を待っています…', 'Waiting for your rival…')
-      : net ? L(`你是${vsSideName(who)}${rival ? '・對手選好了' : ''}`, `あなたは${vsSideName(who)}${rival ? '・相手は決定済み' : ''}`, `You are ${vsSideName(who)}${rival ? ' · rival is ready' : ''}`)
-        : vs.bot ? L('對手看不到你選哪顆', '相手には見えません', "Your rival can't see this")
-          : L(`輪到${vsSideName(who)}，${vsSideName(1 - who)}別偷看`, `${vsSideName(who)}の番。${vsSideName(1 - who)}は見ないで`, `${vsSideName(who)} picks. ${vsSideName(1 - who)}, no peeking!`);
+    vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合`, `第${vs.round + 1}回戦`, `Round ${vs.round + 1}`);
+    vsMarbleEl.querySelector('.vs-tag').classList.toggle('s0', op === 0);
+    vsMarbleEl.querySelector('.vs-tag b').textContent = vsNameOf(op);
+    vsMarbleEl.querySelector('.vs-dots').innerHTML = vsDots(op);
+    vsMarbleDesc.textContent = !net && !vs.bot ? L('別偷看', '見ないで', 'No peeking!') : vs.marLock[op] ? L('選好了', '決定済み', 'Ready') : L('還在選…', '選び中…', 'Choosing…');
+    vsFig(vsMarbleEl.querySelector('.op'), vsFaceOf(op));
+    if (window.warmStoryCut) window.warmStoryCut([vsFaceOf(me)]); // 結算要用的先畫
     const pool = vsOwnedMarbles();
     if (who >= 0 && !pool.some(mo => mo.id === vsMarbleSel)) {
       vsMarbleSel = pool.some(mo => mo.id === save.equippedMarble) ? save.equippedMarble : pool[0].id;
     }
+    const top = vsMarbleBox.scrollTop;
     vsMarbleGrid.innerHTML = '';
     pool.forEach(mo => {
       const btn = document.createElement('button');
@@ -17988,15 +18022,28 @@
       btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
       vsMarbleGrid.appendChild(btn);
     });
-    const sel = marbleById(vsMarbleSel);
-    vsMarbleOk.classList.toggle('hidden', who < 0);
-    vsMarbleOk.textContent = L('就用這顆', 'これで決定', 'Lock in');
-    vsMarbleOk.style.background = who >= 0 ? VS_SIDES[who].col : '';
+    vsMarbleBox.scrollTop = top;
+    const sel = marbleById(who < 0 ? vs.mar[me] : vsMarbleSel); // 等對手時，留著自己選好的那顆
+    vsMarbleOk.disabled = who < 0;
+    vsMarbleOk.textContent = who < 0 ? L('等對手選…', '相手を待っています…', 'Waiting…') : L('就用這顆', 'これで決定', 'Lock in');
     vsMarbleOk.dataset.side = who;
     const info = vsMarbleEl.querySelector('.vs-marble-stat');
-    info.classList.toggle('hidden', !sel || who < 0);
-    if (sel && who >= 0) info.innerHTML = `<small>${escHtml(T(sel, 'name'))}</small>${marbleHook(sel)}`;
+    if (sel) {
+      info.innerHTML = `<small>${escHtml(T(sel, 'name'))}</small>${marbleHook(sel)}`;
+      const cv = vsMarbleEl.querySelector('.vs-pick canvas'), c = cv.getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.scale(3, 3); drawMarbleShowa(c, sel, 55, 55, 46);
+    }
+    vsMarblePaint(me);
+    if (fresh) { const on = vsMarbleGrid.querySelector('.sel'); if (on) vsMarbleBox.scrollTop = on.offsetTop + on.offsetHeight - vsMarbleBox.clientHeight + 6; } // 選中的那顆要看得到
   }
+  function vsMarblePaint(me) {
+    const low = vsMarbleEl.querySelector('.vs-lower'), h = vsMarbleEl.clientHeight;
+    if (!h) return;
+    const w = vsMarbleEl.clientWidth, cut = low.offsetTop + 36, face = cut - vsSlope(cut * 390 / w) * w / 390 * 0.72; // 臉那一帶的斜線高度：下巴要露出來
+    vsMarbleEl.style.setProperty('--fig', `${Math.round(Math.min(440, w, face / 0.74))}px`);
+    vsSplitPaint(vsMarbleEl, me, cut, low.offsetTop + vsMarbleBox.offsetTop + vsMarbleBox.offsetHeight + 4);
+  }
+  window.addEventListener('resize', () => { if (run && run.vs) { run.vs.uiKey = ''; if (!vsModal.classList.contains('hidden')) vsModalPaint(); } });
   vsMarbleOk.addEventListener('click', () => {
     if (!run || !run.vs) return;
     const who = Number(vsMarbleOk.dataset.side);
@@ -18066,7 +18113,7 @@
       if (!panel) return;
       const nameEl = panel.querySelector('.vs-side-top strong');
       if (nameEl) {
-        nameEl.textContent = vsSideName(o);
+        nameEl.textContent = net && net.side !== o ? vsNameOf(o) : vsSideName(o);
         const th = vsTitleHtml(o);
         if (th) nameEl.insertAdjacentHTML('beforeend', th);
       }
@@ -19265,6 +19312,10 @@
     el.textContent = L(...SHOUTS[k]);
     el.style.top = `${flag.bottom - base.top + 2}px`;
     el.style[side ? 'right' : 'left'] = `${side ? base.right - flag.right : flag.left - base.left}px`;
+    if (!vsModal.classList.contains('hidden')) { // 結算時從人物旁邊說，不蓋到臉
+      const mine = side === vsHomeSide(), h = vsModal.clientHeight;
+      el.style.top = `${Math.round(h * (mine ? 0.72 : 0.36))}px`; el.style.left = mine ? '14px' : 'auto'; el.style.right = mine ? 'auto' : '14px';
+    }
     box.appendChild(el);
     setTimeout(() => el.remove(), SHOUT_SHOW);
   }
@@ -19322,14 +19373,29 @@
     box.appendChild(el);
     setTimeout(() => el.remove(), 6000);
   }
+  // 喊話盤：墨色底斜一邊，每句話是一顆紙色的對話泡泡，跟紅藍對開同一支筆刷
+  function shoutInk(el, mid) {
+    const cv = el.querySelector('canvas'), c = cv.getContext('2d'), pen = window.SHOWA_TITLE && window.SHOWA_TITLE.pen, w = el.clientWidth, h = el.clientHeight;
+    if (!c || !pen || !w) return;
+    const q = Math.min(2, window.devicePixelRatio || 1), o = el.getBoundingClientRect();
+    cv.width = w * q; cv.height = h * q; c.scale(q, q);
+    pen(c, 0.7, k => {
+      k.grp(9);
+      k.poly(mid ? [[-8, 18], [w + 8, 3], [w + 8, h + 8], [-8, h + 8]] : [[2, 12], [w - 2, 2], [w - 3, h - 10], [3, h - 2]], '#29211f');
+      el.querySelectorAll('[data-k]').forEach((b, i) => {
+        const r = b.getBoundingClientRect(), x = r.left - o.left, y = r.top - o.top, W = r.width, H = r.height - 8, t = i % 2 ? x + W - 26 : x + 26, d = i % 2 ? 8 : -8;
+        k.poly([[t - 7, y + H - 4], [t + 7, y + H - 4], [t + d, y + H + 8]], '#eae3d0');
+        k.poly([[x + 7, y + 1], [x + W - 8, y], [x + W, y + 8], [x + W - 1, y + H - 8], [x + W - 8, y + H], [x + 8, y + H - 1], [x, y + H - 8], [x + 1, y + 7]], '#eae3d0');
+      });
+    });
+  }
   function shoutOpen(mid) {
     const box = shoutBox(), hint = box.querySelector('.shout-hint');
     if (hint) hint.remove();
     if (box.querySelector('.shout-pick')) { shoutClose(); return; }
     const el = document.createElement('div'), base = box.getBoundingClientRect();
     el.className = `shout-pick${mid ? ' mid' : ''}`;
-    el.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    el.innerHTML = `<div class="shout-list">${SHOUTS.map((s, i) => `<button type="button" data-k="${i}">${escHtml(L(...s))}</button>`).join('')}</div>
+    el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="shout-list">${SHOUTS.map((s, i) => `<button type="button" data-k="${i}">${escHtml(L(...s))}</button>`).join('')}</div>
       <button type="button" class="shout-mute" role="switch"></button>`;
     if (!mid) el.style.top = `${document.getElementById('playfieldBezel').getBoundingClientRect().top - base.top + 4}px`;
     const mute = el.querySelector('.shout-mute');
@@ -19338,6 +19404,7 @@
     mute.addEventListener('click', () => { save.settings.shoutOff = !save.settings.shoutOff; persist(); sfxWoodThud(); paint(); });
     el.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { if (shoutSend(+b.dataset.k)) shoutClose(); }));
     box.appendChild(el);
+    shoutInk(el, mid);
     document.addEventListener('pointerdown', shoutOutside, true);
     sfxWoodThud();
   }
@@ -19381,6 +19448,7 @@
           net.peer = m.id;
           friendRoomSet(null); // 有人進來了，房號從好友名冊收起來
           net.peerCos = vsCosSanitize(m.cos);
+          net.peerName = m.card ? plateClean(m.card).name : ''; // 選珠、結算、記分牌都寫對手的名字
           net.peerCharms = Array.isArray(m.charms) ? m.charms : [];
           net.peerLid = ladderValidId(m.lid);
           netModal.classList.add('hidden');
@@ -19419,6 +19487,7 @@
     if (m.t === 'ping' && typeof m.ts === 'number') { netSend({ t: 'pong', id: net.id, ts: m.ts }); return; }
     if (m.t === 'welcome') {
       net.peer = 'host';
+      net.peerName = m.card ? plateClean(m.card).name : '';
       netModal.classList.add('hidden');
       startStage(m.stageId, 'versus');
       gameView.classList.add('net-mode');
