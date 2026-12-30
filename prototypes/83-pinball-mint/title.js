@@ -553,7 +553,7 @@
 
   window.SHOWA_TITLE = {
     radio: radioArt,
-    pen(ctx, r, fn) { const back = c, r0 = rough; c = ctx; rough = r; try { fn({ grp, box, disc, brush, loop }); } finally { c = back; rough = r0; } }, // 借筆刷給別的畫面
+    pen(ctx, r, fn) { const back = c, r0 = rough; c = ctx; rough = r; try { fn({ grp, box, poly, disc, brush, loop }); } finally { c = back; rough = r0; } }, // 借筆刷給別的畫面
     counter: drawCounter, bowl: drawBowl, desk: deskArt,
     wood: woodTexture, skin: setSkin, draw: drawTitleShop,
     up: () => up, lit: () => t0 > 0, cat: () => petN >= 3,
