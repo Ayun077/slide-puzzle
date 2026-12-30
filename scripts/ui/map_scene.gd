@@ -11,6 +11,7 @@ const BAND := 112      # 一區多高（格）
 const SOUTH := 154     # 第 1 區中心離地圖最下面多遠（下面放市集小島和木牌）
 const PLATE := Vector2(54, 21)
 const SEA := Color("#6fb9dc")
+const Hut = preload("res://scripts/ui/pixel_outdoor.gd")
 const SOIL := {"town": "#a7cc72", "garden": "#8dc466", "harbor": "#ecd79c", "lake": "#a3c6a0", "castle": "#8478ba"}
 const MIST := Color("#dde6ee")
 
@@ -361,7 +362,7 @@ func _scenery(img: Image, id: String, c: Vector2i, t: int, rng: RandomNumberGene
 			_tree(img, "green", c.x - 4, c.y - 34)
 			_cottage(img, c.x - 29, c.y - 20, 24, Color("#d1583f"), Color("#f4e6c8"))
 			_cottage(img, c.x + 19, c.y - 25, 22, Color("#5b8fc0"), Color("#efe3cf"))
-			_cottage(img, c.x - 4, c.y, 32, Color("#c8553d"), Color("#dca76b"), true)
+			_cabin(img, c.x - 4, c.y, 32, true)
 			PS.put(img, "log_bench", c.x + 30, c.y + 1, false, INK)
 			_tree(img, "green", c.x - 46, c.y + 1)
 			for q: Array in [[-58, 24], [64, 30], [-44, 42]]:
@@ -448,21 +449,14 @@ static func _pool(img: Image, cx: int, cy: int, rx: int, ry: int, c: Color) -> v
 		_r(img, cx + int(rx * float(q[0])), cy + int(ry * float(q[1])), 6, 1, c.lightened(0.4))
 
 
-## 小房子：斜屋頂、門、亮著燈的窗；shop = 木工房（煙囪冒煙、門口掛鋸子招牌）
-static func _cottage(img: Image, cx: int, foot: int, w: int, roof: Color, wall: Color, shop := false) -> void:
+## 小房子：斜屋頂、門、亮著燈的窗
+static func _cottage(img: Image, cx: int, foot: int, w: int, roof: Color, wall: Color) -> void:
 	var x0 := cx - w / 2
-	var hh := 13 if shop else 11
-	var rh := 12 if shop else 9
+	var hh := 11
+	var rh := 9
 	_r(img, x0 - 2, foot, w + 5, 2, Color(0.2, 0.15, 0.05, 1).lerp(Color("#8fae60"), 0.7))
-	if shop:
-		_box(img, x0 + w - 9, foot - hh - rh - 4, 5, 9, Color("#a7a29a"))
-		for q: Array in [[0, 6, 2], [1, 10, 2]]:
-			_disc(img, x0 + w - 6 + int(q[0]), foot - hh - rh - int(q[1]) + 1, int(q[2]), Color("#ffffff"))
 	_box(img, x0, foot - hh, w, hh, wall)
 	_r(img, x0 + w - 4, foot - hh + 1, 3, hh - 2, wall.darkened(0.12))
-	if shop:
-		for y in range(foot - hh + 3, foot - 1, 3):
-			_r(img, x0 + 1, y, w - 2, 1, wall.darkened(0.2))
 	for y in rh:  # 屋頂：上窄下寬，一排瓦一條暗線
 		var ex := 3 - (rh - 1 - y) * 6 / rh
 		var a := x0 - ex
@@ -474,6 +468,43 @@ static func _cottage(img: Image, cx: int, foot: int, w: int, roof: Color, wall: 
 	_px(img, cx + 1, foot - 5, Color("#f5c84c"))
 	for wx: int in ([x0 + 3, x0 + w - 8] if w > 23 else [x0 + 2]):
 		_box(img, wx, foot - 9, 5, 5, Color("#ffe48a"))
+
+
+## 木匠的小屋：跟營地那間同一套圓木牆、木片屋頂、石頭煙囪（pixel_outdoor.gd _house），只是小一號
+static func _cabin(img: Image, cx: int, foot: int, w: int, still := false) -> void:  # still = 不跟著換季（大陸地圖）
+	var snowy := not still and Look.snowy()
+	var shade := Color("#6c9a4c")
+	var x0 := cx - w / 2
+	var hh := 14
+	var rh := 11
+	var top := foot - hh
+	_r(img, x0 - 2, foot, w + 5, 2, shade if still else Look.c(shade))
+	_box(img, x0 + w - 10, top - rh - 4, 5, 9, Color("#8d929c"))  # 煙囪和煙
+	_r(img, x0 + w - 9, top - rh - 1, 3, 1, Color("#6f747e"))
+	if snowy:
+		_r(img, x0 + w - 10, top - rh - 5, 5, 1, Hut.SNOW)
+	for q: Array in [[0, 7, 2], [1, 11, 2]]:
+		_disc(img, x0 + w - 7 + int(q[0]), top - rh - int(q[1]) + 1, int(q[2]), Color("#ffffff"))
+	for y in hh:  # 一根圓木三排：亮、中、暗，兩頭露出切面
+		var band := y % 3
+		_r(img, x0 - (2 if band == 1 else 1), top + y, w + (4 if band == 1 else 2), 1, INK)
+		if band == 1:
+			_r(img, x0 - 1, top + y, w + 2, 1, Hut.LOG_END)
+		_r(img, x0, top + y, w, 1, [Hut.LOG_L, Hut.LOG, Hut.LOG_D][band])
+	_r(img, x0 - 1, foot - 1, w + 2, 1, INK)
+	_box(img, x0 + 4, top + 3, 9, 7, Color("#ffe48a"))  # 窗
+	_r(img, x0 + 8, top + 4, 1, 5, Hut.LOG_D)
+	_r(img, x0 + 5, top + 6, 7, 1, Hut.LOG_D)
+	_box(img, x0 + w - 12, foot - 11, 8, 11, Color("#7a4a2a"))  # 門
+	_r(img, x0 + w - 9, foot - 10, 1, 9, Color("#5e3820"))
+	_px(img, x0 + w - 6, foot - 5, Color("#f5c84c"))
+	for y in rh:
+		var half := w / 2 + 3 - (rh - 1 - y) * 8 / (rh - 1)
+		for x in range(cx - half, cx + half + 1):
+			var c := Roof.shingle(x - x0 + 8, y, 4)
+			if snowy and (y < 3 or (y == 3 and (x * 7) % 5 < 2)):
+				c = Hut.SNOW if y < 2 else Hut.SNOW_D
+			_px(img, x, top - rh + y + 1, INK if y in [0, rh - 1] or absi(x - cx) == half else c)
 
 
 static func _lighthouse(img: Image, cx: int, foot: int) -> void:
@@ -785,7 +816,7 @@ func _thing_size(id: String) -> Vector2i:
 
 func _put_thing(img: Image, id: String, x: int, foot: int) -> void:
 	match id:
-		"shop": _cottage(img, x, foot, 30, Color("#c8553d"), Color("#dca76b"), true)
+		"shop": _cabin(img, x, foot, 32)
 		"red": _cottage(img, x, foot, 24, Color("#d1583f"), Color("#f4e6c8"))
 		"blue": _cottage(img, x, foot, 24, Color("#5b8fc0"), Color("#efe3cf"))
 		"green", "sakura", "pine", "snow", "palm": _tree(img, Look.tree(id), x, foot)
