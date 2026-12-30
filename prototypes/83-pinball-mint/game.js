@@ -2530,7 +2530,7 @@
   }
   // 第一次畫要半秒（慢手機）：人在主頁閒著時一次畫一小塊存好，打開設定就不會頓
   function warmRadio() {
-    const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60)), busy = () => run || titleUp || hubView.classList.contains('hidden') || !settingsModal.classList.contains('hidden');
+    const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60)), busy = () => run || titleUp || storyOpen || norenBusy || !norenEl.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)') || hubView.classList.contains('hidden') || !settingsModal.classList.contains('hidden');
     if (busy()) { setTimeout(warmRadio, 3000); return; }
     const todo = [];
     settingsModal.classList.remove('hidden'); inkRadio(todo); settingsModal.classList.add('hidden'); // 同一口氣量完就收起來，畫面上不會出現
@@ -2538,6 +2538,18 @@
     idle(next);
   }
   if (!globalThis.__SHOWA_HEADLESS) window.addEventListener('load', () => setTimeout(warmRadio, 6000), { once: true });
+  // 進關第一格要用的小圖（御守、繞珠的小火）：在主頁閒著時一張一張先畫好，暖簾才不用等。畫過的會留著
+  function warmBoard() {
+    clearTimeout(warmBoard.t);
+    if (globalThis.__SHOWA_HEADLESS) return;
+    warmBoard.t = setTimeout(() => {
+      const todo = mainCharmsWorn().filter(id => !(id in charmUrl)).map(id => () => charmImg(id));
+      for (const id of soulFit(save.equippedMarble)) for (let n = 0; n < SOUL_N; n++) if (!soulFrames[`${id}|5|1|${n}`]) todo.push(() => soulFrame(id, 5, (n + 0.5) / SOUL_N * SOUL_LOOP, true));
+      const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60));
+      const next = () => { if (!todo.length || run) return; if (hubCovered() || titleUp || document.querySelector('.modal:not(.hidden)')) { warmBoard.t = setTimeout(next, 1000); return; } todo.shift()(); idle(next); };
+      idle(next);
+    }, 1200);
+  }
   // 設定的滿版背景：跟意見箱同一間店，收音機放在櫃檯上，貓坐在收音機頂上（上面太擠就不畫貓）
   let rsCv = null, rsKey = '', rsTick = null, rsRaf = 0, rsLast = 0, rsBorn = 0;
   function radioScene(box, todo) {
@@ -6835,7 +6847,7 @@
     if (globalThis.__SHOWA_HEADLESS) return;
     const go = () => setTimeout(() => {
       const s = document.createElement('script');
-      s.src = './vista-art.js?v=4';
+      s.src = './vista-art.js?v=5';
       s.onload = () => { if (window.VISTA) ok(window.VISTA); };
       s.onerror = () => { vistaArt = null; };
       document.head.appendChild(s);
@@ -7021,6 +7033,7 @@
       if (!cv.getContext('2d', { willReadFrequently: false })) return; // 每格重畫
       img.after(cv);
       fxCv.remove(); // 光點讓位給真的會動的東西
+      V.hold = hubCovered;
       vistaLive = V.live(cv, ch, focus);
     });
   }
@@ -7219,6 +7232,7 @@
       }
       const dt = Math.min(0.04, (now - lastTs) / 1000);
       lastTs = now;
+      if (hubCovered()) { parlorDemoRaf = requestAnimationFrame(tick); return; }
       spawnTimer -= dt;
       if (spawnTimer <= 0 && balls.length < 3) {
         spawnTimer = 1.45;
@@ -8037,6 +8051,7 @@
     { const pl = document.getElementById('ingotPlus'); if (pl) pl.classList.toggle('hidden', !(adTvOn() && adTvLeft() > 0)); }
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     paintSign();
+    warmBoard();
     hubEquippedMarble.textContent = T(mObj, 'name');
     { const lm = hubEquippedMarble.parentElement; if (lm && mObj.baseCol) lm.style.setProperty('--mcol', mObj.baseCol); }
 
@@ -12831,6 +12846,9 @@
   const NOREN_SHUT = 300, NOREN_HOLD = 130, NOREN_OPEN = 380;
   const norenEl = document.getElementById('norenWipe');
   let norenBusy = false;
+  // 主頁被劇情、暖簾或滿版彈窗整個蓋住：後面的風景先停，不搶過場的時間
+  const hubCovered = () => storyOpen || norenBusy || !!document.querySelector('.show-modal.room:not(.hidden)');
+  let refitNow = () => {};
   const lessMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function norenWipe(fn, shut = false) {
     if (globalThis.__SHOWA_HEADLESS || !norenEl || lessMotion()) { fn(); return; }
@@ -12843,14 +12861,20 @@
     if (!shut) sfxWoodThud();
     setTimeout(() => {
       try { fn(); } finally {
-        setTimeout(() => {
+        // 新畫面先在布後面排好、真的畫出來，才拉開；不然拉到一半會停住。分頁在背景時沒有畫格，最多等 0.7 秒
+        let gone = false;
+        const open = () => {
+          if (gone) return;
+          gone = true;
           norenEl.classList.remove('still');
           void norenEl.offsetWidth;
           norenEl.classList.add('open');
           norenEl.classList.remove('shut');
           norenBusy = false;
           setTimeout(() => { if (!norenBusy) norenEl.classList.add('hidden'); }, NOREN_OPEN + 20);
-        }, NOREN_HOLD);
+        };
+        setTimeout(() => { refitNow(); requestAnimationFrame(() => requestAnimationFrame(open)); }, NOREN_HOLD);
+        setTimeout(open, 700);
       }
     }, shut ? 0 : NOREN_SHUT);
   }
@@ -25189,6 +25213,7 @@
     }
   }
 
+  let storyFrames = 0;
   function loop(now) {
     const raw = Math.min(0.1, (now - last) / 1000), dt = Math.min(0.04, raw);
     last = now;
@@ -25215,7 +25240,8 @@
       if (run && !run.vs && !paused) { stepReach(dt); autoFireTick(dt); trainTick(raw); }
       if (run && run.vs) stepVsShow(dt);
       hudFlush();
-      if (run) renderPlay();
+      if (!storyOpen) storyFrames = 0;
+      if (run && (run.vs || !storyOpen || storyFrames++ < 2)) renderPlay(); // 劇情蓋滿整個畫面時，盤面畫好兩格就停，不搶過場
       if (run && run.vs) { updateVersusUI(false); if (net) netTick(); }
     }
     requestAnimationFrame(loop);
@@ -25587,8 +25613,12 @@
   }
   if (!globalThis.__SHOWA_HEADLESS && window.MutationObserver) {
     let fitLate = 0;
-    const refit = () => { fitScreens(); mo.takeRecords(); };
-    const mo = new MutationObserver(() => {
+    const refit = () => { clearTimeout(fitLate); fitScreens(); mo.takeRecords(); };
+    refitNow = refit;
+    // 劇情逐字、暖簾開合、招呼話框都不影響主頁和彈窗的高度：不重量，過場才不會頓
+    const quiet = m => { const e = m.target.nodeType === 1 ? m.target : m.target.parentElement; return !!e && !!e.closest('#storyScene, #norenWipe, .greet-say, .guest-say, .parlor-vista-wrap'); };
+    const mo = new MutationObserver(list => {
+      if (list.every(quiet)) return;
       if (hubView.classList.contains('hidden') && !document.querySelector('.modal:not(.hidden)')) return; // 打珠時不量
       if (!titleUp) { fitScreens(); mo.takeRecords(); } // 還在店門口後面：等安定了量一次就好
       clearTimeout(fitLate); fitLate = setTimeout(refit, 220); // 字型、圖片晚到會把內容撐高，再量一次
@@ -25639,6 +25669,22 @@
     [...box.children].forEach(b => { const on = b.dataset.id === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     const on = box.querySelector('.on');
     if (center && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+    dollEnds();
+  }
+  // 滑鼠拉不動橫排：兩邊放箭頭，滾輪也能捲；到底的那一邊變淡
+  function dollEnds() {
+    const box = document.getElementById('nameDolls'), max = box.scrollWidth - box.clientWidth;
+    box.parentElement.querySelectorAll('.doll-go').forEach(b => {
+      const back = b.dataset.go < 0;
+      b.disabled = back ? box.scrollLeft < 4 : box.scrollLeft > max - 4;
+      b.setAttribute('aria-label', back ? L('前面的人像', '前の人物', 'Previous portraits') : L('後面的人像', '次の人物', 'More portraits'));
+    });
+  }
+  if (!globalThis.__SHOWA_HEADLESS) {
+    const box = document.getElementById('nameDolls');
+    box.addEventListener('scroll', dollEnds, { passive: true });
+    box.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); box.scrollLeft += e.deltaY; } }, { passive: false });
+    box.parentElement.querySelectorAll('.doll-go').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); box.scrollBy({ left: b.dataset.go * 272, behavior: stillMotion() ? 'auto' : 'smooth' }); }));
   }
 
   // 頭銜是一排掛著的布牌，點一下就換到木牌上；還沒拿到任何頭銜就不顯示這一排
