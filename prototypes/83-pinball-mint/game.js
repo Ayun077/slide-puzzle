@@ -6271,6 +6271,31 @@
     c.restore();
   }
 
+  // 盤面上重複出現的東西（零件、彈珠、小判、連鎖字）第一次畫成小圖，之後直接貼。內容常變的字（飄字、金額）不要放進來，每次都重做一張反而慢
+  const inkArt = new Map();
+  function inkSprite(key, w, h, q, paint) {
+    let cv = inkArt.get(key);
+    if (!cv) {
+      if (inkArt.size > 260) inkArt.delete(inkArt.keys().next().value); // 滿了丟最舊的一張
+      cv = document.createElement('canvas');
+      cv.width = Math.ceil(w * q); cv.height = Math.ceil(h * q);
+      const k = cv.getContext('2d'); k.scale(q, q); paint(k);
+      inkArt.set(key, cv);
+    }
+    return cv;
+  }
+  // 字型比較晚到：到了就整批重畫，不要一直用備用字型
+  if (!globalThis.__SHOWA_HEADLESS && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => inkArt.clear());
+  function drawPegArt(c, type, x, y, r, th, hits, spin, pulse, level, dir) {
+    if (spin || (type === 'empty' && pulse)) { drawShowaPeg(c, type, x, y, r, th, hits, spin, pulse, level, dir); return; }
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, m = Math.ceil(r * 1.4) + (type === 'plank' ? 44 : 10);
+    const cv = inkSprite(`p${type}|${r}|${fx.toFixed(2)}|${fy.toFixed(2)}|${th.id}|${hits || 0}|${level}|${dir}`, m * 2 + 1, m * 2 + 1, 1, k => drawShowaPeg(k, type, m + fx, m + fy, r, th, hits, 0, false, level, dir));
+    c.drawImage(cv, x0 - m, y0 - m);
+  }
+  function drawMarbleArt(c, m, x, y, r, rec) {
+    const h = Math.ceil(r + 8);
+    c.drawImage(inkSprite(`m${m.id}|${m.baseCol}|${m.hiCol}|${r}|${rec ? 1 : 0}`, h * 2, h * 2, 2, k => drawMarbleShowa(k, m, h, h, r, rec)), x - h, y - h, h * 2, h * 2);
+  }
   function drawShowaPeg(c, type, x, y, r, th, hits = 0, spin = 0, pulse = false, level = 1, dir = 1) {
     const giftType = GIFT_PART_BASE[type] ? type : null;
     if (giftType) type = GIFT_PART_BASE[type]; // 回饋限定零件：外形沿用，最後加金環
@@ -23151,16 +23176,16 @@
   }
   function drawChain(c) {
     if (!run || run.vs) return;
-    c.save();
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     run.balls.forEach(b => {
       if (!b.inPlay || (b.chainN || 0) < 5) return;
-      c.font = `900 ${Math.min(22, 12 + b.chainN)}px "Noto Serif TC", serif`;
-      c.lineWidth = 3.5; c.strokeStyle = '#fbf5e6'; c.fillStyle = '#a82b24';
-      const tx = `${b.chainN}${L('連鎖', '連鎖', ' chain')}`;
-      c.strokeText(tx, b.x, b.y - b.r - 14); c.fillText(tx, b.x, b.y - b.r - 14);
+      const tx = `${b.chainN}${L('連鎖', '連鎖', ' chain')}`, w = 150, h = 36;
+      c.drawImage(inkSprite(`c${tx}`, w, h, 2, k => {
+        k.textAlign = 'center'; k.textBaseline = 'middle'; k.lineJoin = 'round';
+        k.font = `900 ${Math.min(22, 12 + b.chainN)}px "Noto Serif TC", serif`;
+        k.lineWidth = 3.5; k.strokeStyle = '#fbf5e6'; k.fillStyle = '#a82b24';
+        k.strokeText(tx, w / 2, h / 2); k.fillText(tx, w / 2, h / 2);
+      }), b.x - w / 2, b.y - b.r - 14 - h / 2, w, h);
     });
-    c.restore();
   }
 
   // ---- 達標演出（單機、有帳單的模式）：只影響畫面快慢，不動錢和機率 ----
@@ -25007,14 +25032,14 @@
     if (bossWinds(boss) && !run.vs) drawBossWind(ctx);
 
     // 14 Incandescent Rim Bulbs
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
     for (let i = 0; i < 14; i++) {
       const t = i / 13;
       const bx = (cabL + 77) + t * (W - 98 - (cabL + 77));
       const by = 46 - Math.sin(t * Math.PI) * 12;
       const lit = Math.floor(run.bulbTimer) % 4 === i % 4 || run.tulipOpen > 0;
       ctx.fillStyle = lit ? '#fde047' : '#5c4328';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
@@ -25146,7 +25171,7 @@
         });
         ctx.restore();
       }
-      drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, showHoles, p.level || 1, p.dir || 1);
+      drawPegArt(ctx, p.type, p.x, p.y, rad, th, p.hits, p.type === 'split' ? p.spin : 0, showHoles, p.level || 1, p.dir || 1);
       if (sealNow && isModPeg(p) && sectsOf(p.type).includes(sealNow)) { // 正在湊的那派：盤面零件右下角蓋印，珠子在跑時收起來
         ctx.save();
         ctx.beginPath(); ctx.arc(p.x + p.r * 0.85, p.y + p.r * 0.85, 11, 0, Math.PI * 2);
@@ -25157,13 +25182,12 @@
       }
       if (p.level === 3 && p.branch && !run.vs) {
         // ★3 改裝分支小牌：甲朱紅、乙深綠
-        ctx.save();
-        ctx.fillStyle = p.branch === 'a' ? '#a82b24' : '#1c5e48';
-        ctx.strokeStyle = '#fff8ea'; ctx.lineWidth = 1.5;
-        boardPlate(ctx, p.x + p.r - 2, p.y - p.r - 6, 15, 14, ctx.fillStyle, PRINT.K, 2.2);
-        ctx.fillStyle = '#fff8ea'; ctx.font = '900 10px "Noto Serif TC", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(p.branch === 'a' ? L('甲', '甲', 'A') : L('乙', '乙', 'B'), p.x + p.r + 5.5, p.y - p.r + 1);
-        ctx.restore();
+        const tx = p.branch === 'a' ? L('甲', '甲', 'A') : L('乙', '乙', 'B');
+        boardPlate(ctx, p.x + p.r - 2, p.y - p.r - 6, 15, 14, p.branch === 'a' ? '#a82b24' : '#1c5e48', PRINT.K, 2.2);
+        ctx.drawImage(inkSprite(`b${tx}`, 16, 16, 2, k => {
+          k.fillStyle = '#fff8ea'; k.font = '900 10px "Noto Serif TC", serif'; k.textAlign = 'center'; k.textBaseline = 'middle';
+          k.fillText(tx, 8, 8);
+        }), p.x + p.r - 2.5, p.y - p.r - 7, 16, 16);
       }
       if (p.type === 'saisen' && run.saisenPot > 0) {
         ctx.save();
@@ -25188,12 +25212,11 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r + 7.5 + lPulse * 2.5, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = '#fde047';
-        ctx.font = '900 10px "Shippori Mincho B1", "Noto Serif TC", serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('★', p.x, p.y - p.r - 8);
         ctx.restore();
+        ctx.drawImage(inkSprite('lucky', 20, 20, 2, k => {
+          k.fillStyle = '#fde047'; k.font = '900 10px "Shippori Mincho B1", "Noto Serif TC", serif'; k.textAlign = 'center'; k.textBaseline = 'middle';
+          k.fillText('★', 10, 10);
+        }), p.x - 10, p.y - p.r - 18, 20, 20);
       }
       if (!run.wrenchMode && hasStock && run.selectedPeg && p.type === run.selectedPeg && (p.level || 1) < 3) {
         const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.009);
@@ -25428,7 +25451,7 @@
         b.trail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
         ctx.stroke();
       }
-      drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
+      drawMarbleArt(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
       if (!run.vs && m.souls) soulOrbit(ctx, m.souls, b.x, b.y, b.r + 6, 5, performance.now() / 1000, true);
       if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); vsSoulOrbit(ctx, b.owner || 0, b.x, b.y, b.r); }
     });
@@ -25439,33 +25462,29 @@
       ctx.fillStyle = pt.color;
       ctx.globalAlpha = pt.life / pt.maxLife;
       ctx.fillRect(pt.x - 2.5, pt.y - 2.5, 5, 5);
-      ctx.globalAlpha = 1;
     });
+    ctx.globalAlpha = 1;
 
     drawLandingFlash(ctx);
     // 落袋噴出的小判（橢圓金幣，隨翻轉改變寬度）
-    run.coins.forEach(cn => {
-      const a = Math.min(1, cn.life / 0.42);
+    if (run.coins.length) {
+      const coin = inkSprite('coin', 24, 24, 3, k => {
+        k.translate(12, 12);
+        k.fillStyle = '#f2c34a'; k.strokeStyle = '#9a6b1c'; k.lineWidth = 1;
+        k.beginPath(); k.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2); k.fill(); k.stroke();
+        k.fillStyle = 'rgba(255, 249, 214, 0.75)';
+        k.beginPath(); k.ellipse(-2.4, -1.8, 3.2, 1.9, 0, 0, Math.PI * 2); k.fill();
+      });
       ctx.save();
-      ctx.globalAlpha = a;
-      ctx.translate(cn.x, cn.y);
-      const squash = Math.abs(Math.cos(cn.rot));
-      ctx.scale(0.35 + squash * 0.65, 1);
-      ctx.rotate(Math.sin(cn.rot) * 0.35);
-      ctx.fillStyle = '#f2c34a';
-      ctx.strokeStyle = '#9a6b1c';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255, 249, 214, 0.75)';
-      ctx.beginPath();
-      ctx.ellipse(-2.4, -1.8, 3.2, 1.9, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const { e, f } = ctx.getTransform(); // 盤面只有平移（對戰留邊、震動）
+      run.coins.forEach(cn => {
+        const sx = 0.35 + Math.abs(Math.cos(cn.rot)) * 0.65, a = Math.sin(cn.rot) * 0.35, co = Math.cos(a), si = Math.sin(a);
+        ctx.globalAlpha = Math.min(1, cn.life / 0.42);
+        ctx.setTransform(sx * co, si, -sx * si, co, e + cn.x, f + cn.y);
+        ctx.drawImage(coin, -12, -12, 24, 24);
+      });
       ctx.restore();
-      ctx.globalAlpha = 1;
-    });
+    }
 
     const popFrom = run.popups.length - 26; // 多球時一次會冒六七十個字，又擠又慢：只畫最新的，久留的提示照畫
     run.popups.forEach((pp, i) => {
