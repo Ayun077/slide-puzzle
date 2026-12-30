@@ -141,6 +141,8 @@ func _ready() -> void:
 		get_tree().create_timer(1.5).timeout.connect(_prewarm_daily)
 	else:
 		_prewarm_daily()  # 每日挑戰關卡先在背景產生，點進去才不會卡
+	if PixelUi.on():
+		get_tree().create_timer(2.5).timeout.connect(_warm_map)
 	if Garden.trial and Session.open_select in ["", "cabin"]:  # 試玩版直接看菜圃
 		Session.open_select = ""
 		show_cabin("garden")
@@ -1554,6 +1556,11 @@ func _today_level() -> Dictionary:
 ## 進主選單就在背景執行緒先算好；點進去時還沒好就顯示「準備中」，算完自動顯示。
 static var _daily_task := -1
 static var _daily_box := {}
+
+
+## 大陸地圖先在背景畫好，第一次打開才不會頓（2026-12-31）
+func _warm_map() -> void:
+	load("res://scripts/ui/map_scene.gd").new(self).warm("a")
 
 
 func _prewarm_daily() -> void:

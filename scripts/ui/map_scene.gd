@@ -22,12 +22,15 @@ static var _lamps: Variant = null  # 正在畫地圖時記下燈在哪裡：[位
 var mode := "a"
 var rule: Control        # world_map.gd：只拿來問哪一區開了、過了幾關
 var _mh := 0
+var _slow := false  # 背景慢慢畫
+var _wobs := []   # 兩區交界的波浪，每一欄一個
+var _soils := []  # 每一區的地面顏色
 var _sc: ScrollContainer
 
 
 func show_map(a_mode: String, total: int) -> void:
 	_ready_rule(a_mode)
-	_mh = _top_y() + 56 + 94 + (rule.regions() - 1) * BAND + SOUTH
+	_mh = _map_h()
 	var page_view := _sheet(_tr("大陸地圖"), m.show_main, total)
 	_tally()
 	_view = _land(_map_tex())
@@ -41,6 +44,43 @@ func show_map(a_mode: String, total: int) -> void:
 		_market_plate()
 	_view = page_view
 	_go(int((_center(mini(cur, rule.regions() - 1)).y + 10) * U - m.size.y * 0.52))
+
+
+func _map_h() -> int:
+	return _top_y() + 56 + 94 + (rule.regions() - 1) * BAND + SOUTH
+
+
+static var _warming: RefCounted = null  # 正在背景畫地圖的那一個（留著它，畫到一半才不會被收掉）
+
+
+## 主頁沒事的時候先把大陸地圖畫好，一次畫一小段；玩家先打開地圖的話，那邊會自己畫完，這邊就停手
+func warm(a_mode: String) -> void:
+	if _warming:
+		return
+	_ready_rule(a_mode)
+	_mh = _map_h()
+	var key := _map_key()
+	if not _maps.has(key):
+		_warming = self
+		_slow = true
+		var img := Image.create(W, _mh, false, Image.FORMAT_RGBA8)
+		_lamps = []
+		await _paint_map(img)
+		if not _maps.has(key):
+			_keep(key, img)
+		_lamps = null
+		_slow = false
+		_warming = null
+	rule.free()
+
+
+## 背景畫的時候，每一段之間讓出兩格；別的畫面這時候也可能在畫，燈的清單先收起來
+func _rest() -> void:
+	var mine: Variant = _lamps
+	_lamps = null
+	for i in 2:
+		await Engine.get_main_loop().process_frame
+	_lamps = mine
 
 
 func _ready_rule(a_mode: String) -> void:
@@ -211,21 +251,29 @@ func _tally() -> void:
 
 ## 一格一個像素的整張地圖；開放的區不同就重畫，最多留兩張（簡單、困難）
 func _map_tex() -> ImageTexture:
-	var opens := ""
-	for t: int in rule.regions():
-		opens += str(int(rule.region_open(t)))
-	var key := "%s|%s|%d|%d" % ["a" if mode == "a" else "h", opens, W, _mh]
+	var key := _map_key()
 	if not _maps.has(key):
-		if _maps.size() > 2:
-			_maps.clear()
-			_glows.clear()
 		var img := Image.create(W, _mh, false, Image.FORMAT_RGBA8)
 		_lamps = []
 		_paint_map(img)
-		_glows[key] = _lamps
+		_keep(key, img)
 		_lamps = null
-		_maps[key] = ImageTexture.create_from_image(img)
 	return _maps[key]
+
+
+func _map_key() -> String:
+	var opens := ""
+	for t: int in rule.regions():
+		opens += str(int(rule.region_open(t)))
+	return "%s|%s|%d|%d" % ["a" if mode == "a" else "h", opens, W, _mh]
+
+
+static func _keep(key: String, img: Image) -> void:
+	if _maps.size() > 2:
+		_maps.clear()
+		_glows.clear()
+	_glows[key] = _lamps
+	_maps[key] = ImageTexture.create_from_image(img)
 
 
 ## 晚上亮著的燈：窗戶、燈塔本身是白天的顏色，旁邊的東西照亮偏暖，交界用網點
@@ -283,6 +331,7 @@ func _coast(y0: int, y1: int) -> Dictionary:
 
 
 func _paint_map(img: Image) -> void:
+	var opened := range(rule.regions()).map(func(t: int) -> bool: return rule.region_open(t))  # 背景畫到一半存檔變了，也照開始時的樣子畫完
 	img.fill(SEA)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261229
@@ -313,7 +362,11 @@ func _paint_map(img: Image) -> void:
 		var s: Vector2i = coast[y]
 		if coast.has(y + 3) and coast.has(y - 2):
 			_soil(img, s.x + 2, s.y - 2, y)
+	if _slow:
+		await _rest()
 	for i in (south - north) * W / 14:  # 草色深淺的碎點
+		if _slow and i % 1500 == 1499:
+			await _rest()
 		var y := rng.randi_range(north + 3, south - 4)
 		if coast.has(y):
 			var s: Vector2i = coast[y]
@@ -331,14 +384,18 @@ func _paint_map(img: Image) -> void:
 			pts.append(Vector2(W * 0.5 + side * 24, c.y - BAND * 0.5))
 	_long_road(img, pts, 5.0, 5.0, Color("#e6c993"))
 	for t in range(n - 1, -1, -1):
+		if _slow:
+			await _rest()
 		_scenery(img, String(Themes.info(t)["id"]), _center(t), t, rng)
+	if _slow:
+		await _rest()
 	# 名牌的木樁
 	for t in n:
 		_posts(img, _center(t))
 	# 沒開放的區：罩一層霧，看得到隱約的輪廓
 	var mist_to := -1
 	for t in n:
-		if not rule.region_open(t):
+		if not opened[t]:
 			mist_to = _edge(t - 1)
 			break
 	if mist_to > 0:
@@ -349,7 +406,7 @@ func _paint_map(img: Image) -> void:
 		for i in 9:
 			_puff(img, i * W / 8, mist_to + [0, 3, -2, 4, 1][i % 5], 13 + i % 3 * 2)
 		for t in n:
-			if not rule.region_open(t):
+			if not opened[t]:
 				var c := _center(t)
 				for q: Array in [[-66, -34, 11], [58, -22, 12], [-52, 34, 10], [66, 40, 11]]:
 					_puff(img, c.x + int(q[0]), c.y + int(q[1]), int(q[2]))
@@ -358,6 +415,8 @@ func _paint_map(img: Image) -> void:
 	for q: Array in [[-24, -4, 11], [22, -2, 12], [0, -11, 15], [-9, 0, 12], [12, 1, 11]]:
 		_puff(img, f.x + int(q[0]), f.y + int(q[1]), int(q[2]))
 	_posts(img, f)
+	if _slow:
+		await _rest()
 	_sea_things(img, south)
 	if mode == "a":
 		_market_isle(img)
@@ -377,13 +436,29 @@ func _soil(img: Image, x0: int, x1: int, y: int) -> void:
 	if a == _soil_of(at - 6.0 / BAND):
 		_r(img, x0, y, x1 - x0 + 1, 1, a)
 		return
-	for x in range(x0, x1 + 1):
-		_px(img, x, y, _soil_of(at - (sin(x * 0.07) * 4.0 + sin(x * 0.19 + 1.0) * 2.0) / BAND))
+	var run := x0  # 同色的連成一段一起填
+	var was := _soil_of(at - _wob(x0))
+	for x in range(x0 + 1, x1 + 1):
+		var c := _soil_of(at - _wob(x))
+		if c != was:
+			_r(img, run, y, x - run, 1, was)
+			run = x
+			was = c
+	_r(img, run, y, x1 - run + 1, 1, was)
+
+
+func _wob(x: int) -> float:
+	while _wobs.size() <= x:
+		var i := _wobs.size()
+		_wobs.append((sin(i * 0.07) * 4.0 + sin(i * 0.19 + 1.0) * 2.0) / BAND)
+	return _wobs[x]
 
 
 func _soil_of(at: float) -> Color:
 	var t := clampi(floori(at), 0, rule.regions() - 1)
-	return Color(String(SOIL.get(String(Themes.info(t)["id"]), "#a7cc72")))
+	if _soils.size() != rule.regions():
+		_soils = range(rule.regions()).map(func(k: int) -> Color: return Color(String(SOIL.get(String(Themes.info(k)["id"]), "#a7cc72"))))
+	return _soils[t]
 
 
 static func _posts(img: Image, at: Vector2i) -> void:

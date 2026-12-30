@@ -187,10 +187,19 @@ static func _box(img: Image, x: int, y: int, w: int, h: int, c: Color) -> void:
 
 
 static func _disc(img: Image, cx: float, cy: float, r: float, c: Color) -> void:
-	for y in range(floori(cy - r), ceili(cy + r) + 1):
-		for x in range(floori(cx - r), ceili(cx + r) + 1):
-			if Vector2(x + 0.5 - cx, y + 0.5 - cy).length() <= r:
-				_px(img, x, y, c)
+	if c.a < 1.0:
+		for y in range(floori(cy - r), ceili(cy + r) + 1):
+			for x in range(floori(cx - r), ceili(cx + r) + 1):
+				if Vector2(x + 0.5 - cx, y + 0.5 - cy).length() <= r:
+					_px(img, x, y, c)
+		return
+	for y in range(floori(cy - r), ceili(cy + r) + 1):  # 一列一列填，比一點一點快很多
+		var dy := y + 0.5 - cy
+		var hw := r * r - dy * dy
+		if hw >= 0.0:
+			hw = sqrt(hw)
+			var x0 := ceili(cx - 0.5 - hw)
+			_r(img, x0, y, floori(cx - 0.5 + hw) - x0 + 1, 1, c)
 
 
 ## 光暈：網點由密到散，不用半透明漸層

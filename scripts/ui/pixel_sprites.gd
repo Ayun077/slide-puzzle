@@ -178,7 +178,30 @@ static func color_of(name: String, ch: String, recolor: Dictionary = {}) -> Colo
 
 
 ## 貼到 Image 上（左上角 x, y）；outline 不透明時圖案外圍自動描一圈；recolor 可以把某個代號換成別的顏色
+static var _stamps := {}
+
+
 static func blit(img: Image, name: String, x: int, y: int, flip: bool = false, outline: Color = Color(0, 0, 0, 0), recolor: Dictionary = {}) -> void:
+	if img.get_format() == Image.FORMAT_RGBA8:
+		var key := "%s|%s|%s|%s" % [name, flip, outline.to_rgba32(), recolor]
+		if not _stamps.has(key):  # 同一張圖只逐點畫一次，之後整塊貼上
+			var sz := size_of(name) + Vector2i(2, 2)
+			var st := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
+			_blit_slow(st, name, 1, 1, flip, outline, recolor)
+			var data := st.get_data()
+			for i in range(3, data.size(), 4):
+				if data[i] != 0 and data[i] != 255:  # 有半透明的照舊逐點畫
+					st = null
+					break
+			_stamps[key] = st
+		var stamp: Image = _stamps[key]
+		if stamp:
+			img.blend_rect(stamp, Rect2i(Vector2i.ZERO, stamp.get_size()), Vector2i(x - 1, y - 1))
+			return
+	_blit_slow(img, name, x, y, flip, outline, recolor)
+
+
+static func _blit_slow(img: Image, name: String, x: int, y: int, flip: bool, outline: Color, recolor: Dictionary) -> void:
 	var rs := rows(name)
 	var h := rs.size()
 	var w := String(rs[0]).length()
