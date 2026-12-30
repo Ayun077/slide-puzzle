@@ -6738,7 +6738,9 @@
   const backWarmRun = () => { const st = run && run.mode === 'campaign' && run.stage; if (st && !save.clearedStages.includes(st.id)) backWarm(st.ch || 0); }; // 打第一次的關：先把這一區的畫載好
   const backFit = (cv, B, ch, w) => { cv.width = Math.max(1, Math.round(w * Math.min(3, window.devicePixelRatio || 1))); cv.height = Math.round(cv.width / B.ratio(ch)); };
 
-  // 第一次過關：盤面翻到背面，珠子沿著畫跑，亮起這一關的部分。點一下、返回鍵都能跳過；圖還沒載好就直接進結算
+  // 名字、作者、亮幾段、介紹：手帖點開和整張亮完都用這一份
+  const backCard = (ch, lit) => `<div class="bv-card"><div class="bv-name"><b>${escHtml(backText(ch, 0))}</b><small>${escHtml(backText(ch, 1))}</small>${backPips(lit)}</div>${backText(ch, 2).match(/[^。.]+(?:。|\.(?= |$)|$)/g).map(t => `<p class="bv-note">${escHtml(t.trim())}</p>`).join('')}</div>`;
+  // 第一次過關：盤面翻到背面，珠子沿著畫跑，亮起這一關的部分。點一下、返回鍵都能跳過（第三關整張亮完要按「繼續」）；圖還沒載好就直接進結算
   let backShowEnd = null;
   function playBackShow(stage, done) {
     const ch = stage.ch || 0, ready = backReady[ch], step = backStages(ch).findIndex(s => s.id === stage.id);
@@ -6747,16 +6749,16 @@
     if (first) { save.backSeen = 1; persist(); }
     const el = document.createElement('div');
     el.id = 'backShow';
-    el.className = 'modal back-show';
+    el.className = `modal back-show${full ? ' full' : ''}`; // 整張亮完：底下是介紹，按「繼續」才走
     el.innerHTML = `<div class="bs-stage"><canvas class="bs-front"></canvas><canvas class="bs-back"></canvas></div>
-      <div class="bs-name"><b>${escHtml(backText(ch, 0))}</b>${backPips(lit)}${first ? `<small>${L('過一關亮一段，手帖裡看得到', '1台クリアで1段つく。手帖で見られる', 'Each clear lights a part. See it in your notebook')}</small>` : ''}</div>`;
+      ${full ? `<div class="bs-full">${backCard(ch, lit)}<div class="show-actions"><button type="button" class="show-btn" data-next>${L('繼續', '次へ', 'Continue')}</button></div></div>` : `<div class="bs-name"><b>${escHtml(backText(ch, 0))}</b>${backPips(lit)}${first ? `<small>${L('過一關亮一段，手帖裡看得到', '1台クリアで1段つく。手帖で見られる', 'Each clear lights a part. See it in your notebook')}</small>` : ''}</div>`}`;
     (endModal.parentNode || document.body).appendChild(el);
     const front = el.querySelector('.bs-front'), back = el.querySelector('.bs-back'), box = el.querySelector('.bs-stage');
-    const bw = box.clientWidth, bh = box.clientHeight, w = Math.min(bw, bh * B.ratio(ch));
-    back.style.width = `${w}px`; back.style.height = `${w / B.ratio(ch)}px`;
-    backFit(back, B, ch, w);
+    const bw = box.clientWidth, bh = box.clientHeight;
+    const fitBack = () => { const w = Math.min(box.clientWidth, box.clientHeight * B.ratio(ch)); back.style.width = `${w}px`; back.style.height = `${w / B.ratio(ch)}px`; backFit(back, B, ch, w); };
+    fitBack();
     const paint = B.runner(back, d, lit, step);
-    let raf = 0, timer = 0, over = false;
+    let raf = 0, timer = 0, over = false, read = false;
     const end = () => {
       if (over) return;
       over = true; backShowEnd = null;
@@ -6765,8 +6767,15 @@
     };
     backShowEnd = end;
     const born = performance.now();
-    el.addEventListener('click', () => { if (performance.now() - born > 250) end(); }); // 打珠時的連點不算跳過
-    const hold = () => { timer = setTimeout(end, (full ? 1100 : 500) + (first ? 1600 : 0)); };
+    // 整張亮完：動畫中點一下先跳到畫好，介紹出來後只有按鈕能走，免得打珠的連點把介紹點掉
+    const showRead = () => {
+      if (over || read) return;
+      read = true; cancelAnimationFrame(raf); front.remove(); back.getAnimations().forEach(a => a.cancel()); back.style.visibility = ''; fitBack(); paint(1); // 字型這時才載好，行數會變，圖重量一次
+      el.classList.add('read');
+      el.querySelector('[data-next]').addEventListener('click', () => { sfxWoodThud(); end(); });
+    };
+    el.addEventListener('click', () => { if (performance.now() - born > 250) { if (full) showRead(); else end(); } }); // 打珠時的連點不算跳過
+    const hold = () => { if (full) showRead(); else timer = setTimeout(end, 500 + (first ? 1600 : 0)); };
     if (still) { front.remove(); paint(1); hold(); return; }
     const fw = Math.min(bw, bh * canvas.width / canvas.height);
     front.width = canvas.width; front.height = canvas.height; front.style.width = `${fw}px`;
@@ -6775,10 +6784,10 @@
     sfxWoodThud();
     const turn = (n, a, b, ease) => n.animate([{ transform: `perspective(900px) rotateY(${a}deg)` }, { transform: `perspective(900px) rotateY(${b}deg)` }], { duration: 200, easing: ease, fill: 'both' });
     turn(front, 0, 90, 'ease-in').onfinish = () => {
-      if (over) return;
+      if (over || read) return;
       front.remove(); back.style.visibility = '';
       turn(back, -90, 0, 'ease-out').onfinish = () => {
-        if (over) return;
+        if (over || read) return;
         const t0 = performance.now(), tick = now => {
           const t = Math.max(0.001, (now - t0) / 1400);
           paint(Math.min(1, t));
@@ -6799,7 +6808,7 @@
     w.id = 'featModal';
     w.className = 'modal show-modal feat-modal back-view';
     w.innerHTML = `<div class="show-tray"><div class="bv-pic"><canvas></canvas></div>
-      <div class="bv-card"><div class="bv-name"><b>${escHtml(backText(ch, 0))}</b><small>${escHtml(backText(ch, 1))}</small>${backPips(lit)}</div>${backText(ch, 2).match(/[^。.]+(?:。|\.(?= |$)|$)/g).map(t => `<p class="bv-note">${escHtml(t.trim())}</p>`).join('')}</div>
+      ${backCard(ch, lit)}
       ${any && !canSave ? `<p class="bv-shot">${L('截圖就能留著', 'スクリーンショットで保存', 'Take a screenshot to keep it')}</p>` : ''}
       <div class="show-actions">${any && canSave ? `<button type="button" class="show-btn ghost" data-save disabled>${L('存圖', '画像を保存', 'Save image')}</button>` : ''}<button type="button" class="show-btn" data-no="1">${L('關閉', '閉じる', 'Close')}</button></div></div>`;
     (eventModal.parentNode || document.body).appendChild(w);
