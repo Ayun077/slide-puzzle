@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&family=Klee+One:wght@600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=183" />
+  <link rel="stylesheet" href="style.css?v=184" />
   <link rel="stylesheet" href="feedback.css?v=4" />
-  <link rel="stylesheet" href="flow.css?v=17">
+  <link rel="stylesheet" href="flow.css?v=18">
   <link rel="stylesheet" href="movein.css?v=1">
 </head>
 <body data-theme="kachiiro-yakou">
@@ -44,26 +44,10 @@
       <svg class="shimenawa-svg" viewBox="0 0 420 64" preserveAspectRatio="none">
         <!-- 雙股交錯粗草繩 -->
         <image href="assets/home/rope.webp" x="0" y="3" width="420" height="28" preserveAspectRatio="none" />
-        <!-- 3 張垂掛的紙垂（最右邊的位置掛法則／設定兩張垂札） -->
-        <g class="shide-sway" style="transform-origin: 62px 17px;">
-          <rect x="56" y="17" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="61" y="27" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="54" y="37" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="59" y="47" width="9" height="11" rx="0.5" fill="#f3ecda" />
-        </g>
-        <g class="shide-sway shide-delay-1" style="transform-origin: 152px 21px;">
-          <rect x="146" y="21" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="151" y="31" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="144" y="41" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="149" y="51" width="9" height="11" rx="0.5" fill="#f3ecda" />
-        </g>
-        <g class="shide-sway shide-delay-2" style="transform-origin: 268px 21px;">
-          <rect x="262" y="21" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="267" y="31" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="260" y="41" width="9" height="10" rx="0.5" fill="#f3ecda" />
-          <rect x="265" y="51" width="9" height="11" rx="0.5" fill="#f3ecda" />
-        </g>
       </svg>
+      <!-- 紙垂各自一張圖，擺動交給顯示卡；畫在繩子那張 SVG 裡會每幀重畫整條，手機掉幀 -->
+      <svg class="shide-piece shide-sway shide-delay-1" viewBox="143 21 18 42" preserveAspectRatio="none" style="left:34.05%;width:4.29%;top:32.81%;height:65.62%;transform-origin:50.0% 0.0%"><rect x="146" y="21" width="9" height="10" rx="0.5" fill="#f3ecda" /><rect x="151" y="31" width="9" height="10" rx="0.5" fill="#f3ecda" /><rect x="144" y="41" width="9" height="10" rx="0.5" fill="#f3ecda" /><rect x="149" y="51" width="9" height="11" rx="0.5" fill="#f3ecda" /></svg>
+      <svg class="shide-piece shide-sway shide-delay-2" viewBox="259 21 18 42" preserveAspectRatio="none" style="left:61.67%;width:4.29%;top:32.81%;height:65.62%;transform-origin:50.0% 0.0%"><rect x="262" y="21" width="9" height="10" rx="0.5" fill="#f3ecda" /><rect x="267" y="31" width="9" height="10" rx="0.5" fill="#f3ecda" /><rect x="260" y="41" width="9" height="10" rx="0.5" fill="#f3ecda" /><rect x="265" y="51" width="9" height="11" rx="0.5" fill="#f3ecda" /></svg>
     </div>
 
     <header class="home-top">
@@ -108,7 +92,7 @@
         <button class="home-omikuji-btn hidden" id="homeOmikujiBtn" type="button" aria-label="百鬼御神籤" title="每日百鬼御神籤"><span class="omikuji-lbl">籤</span><span class="omikuji-tag">抽籤</span></button>
         <button class="home-gramophone" id="homeGramophone" type="button" aria-label="留聲機" title="留聲機">
           <img src="assets/home/gramophone.webp" alt="" />
-          <svg viewBox="0 0 100 112" aria-hidden="true"><ellipse class="rec-glint" cx="27" cy="76" rx="6" ry="1.3" fill="#fff6dc" opacity="0.28" /></svg>
+          <svg viewBox="0 0 100 112" aria-hidden="true"><ellipse class="rec-glint" cx="27" cy="76" rx="6" ry="1.3" fill="#fff6dc" /></svg>
         </button>
       </div>
       <div class="home-record-pop hidden" id="homeRecordPop" role="dialog" aria-label="留聲機"></div>
@@ -227,9 +211,10 @@
     <div class="stage-shimenawa" aria-hidden="true">
       <svg class="shimenawa-svg" viewBox="0 0 420 46" preserveAspectRatio="none">
         <image href="assets/home/rope.webp" x="0" y="-1" width="420" height="28" preserveAspectRatio="none" />
-        <g class="shide-sway" style="transform-origin: 57px 15px;"><rect x="53" y="15" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /><rect x="57" y="23" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /><rect x="52" y="31" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /></g>
-        <g class="shide-sway shide-delay-1" style="transform-origin: 272px 16px;"><rect x="268" y="16" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /><rect x="272" y="24" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /><rect x="267" y="32" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /></g>
       </svg>
+      <!-- 紙垂各自一張圖，擺動交給顯示卡；畫在繩子那張 SVG 裡會每幀重畫整條，手機掉幀 -->
+      <svg class="shide-piece shide-sway" viewBox="51 15 14.5 25.5" preserveAspectRatio="none" style="left:12.14%;width:3.45%;top:15.0px;height:25.5px;transform-origin:41.4% 0.0%"><rect x="53" y="15" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /><rect x="57" y="23" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /><rect x="52" y="31" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /></svg>
+      <svg class="shide-piece shide-sway shide-delay-1" viewBox="266 16 14.5 25.5" preserveAspectRatio="none" style="left:63.33%;width:3.45%;top:16.0px;height:25.5px;transform-origin:41.4% 0.0%"><rect x="268" y="16" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /><rect x="272" y="24" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /><rect x="267" y="32" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" /></svg>
     </div>
 
     <header class="altar-header">
@@ -865,7 +850,7 @@
 
   <div class="global-toast" id="globalToast" aria-live="polite"></div>
 
-  <script src="levels.js?v=42"></script>
+  <script src="levels.js?v=43"></script>
   <script src="gaiden.js?v=19"></script>
   <script src="clients.js?v=1"></script>
   <script src="solver.js?v=31"></script>
@@ -889,13 +874,13 @@
     })();
     (function (src) {
       if (src) document.write('<script src="' + src + '"><\/script>');
-    })({ en: 'i18n/en.js?v=105', ja: 'i18n/ja.js?v=104' }[window.KEKKAI_LANG]);
+    })({ en: 'i18n/en.js?v=106', ja: 'i18n/ja.js?v=105' }[window.KEKKAI_LANG]);
   </script>
   <script src="i18n/i18n.js?v=8"></script>
   <script src="story-fx.js?v=1"></script>
-  <script src="story-cat.js?v=3"></script>
+  <script src="story-cat.js?v=4"></script>
   <script src="movein.js?v=1"></script>
-  <script src="game.js?v=199"></script>
+  <script src="game.js?v=200"></script>
   <script src="cloud.js?v=4"></script>
   <script src="feedback-core.js?v=2"></script>
   <script src="feedback.js?v=2"></script>
