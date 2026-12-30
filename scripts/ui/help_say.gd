@@ -14,6 +14,9 @@ var _hold := false  # true：先看完才開始（釣魚、營火之夜），那
 var _more: Button
 var _man: Control
 var _age := 0.0
+var _tab: Button  # 新功能：指著的那個分頁
+var _card: Control
+var _go: Callable
 
 
 func open(menu: Control, key: String, text: String, done: Callable, more: Callable, hold: bool) -> Control:
@@ -66,13 +69,93 @@ func open(menu: Control, key: String, text: String, done: Callable, more: Callab
 	return self
 
 
+## 解鎖新功能：牌子尖角指著最下面那排新長出來的分頁，松鼠站在牌子上。點牌子或分頁就進去，點別處收掉
+func point(menu: Control, tab: Button, text: String, go: Callable, done: Callable) -> Control:
+	_done = done
+	_go = go
+	_tab = tab
+	set_anchors_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	menu.add_child(self)
+	visible = false
+	_place.call_deferred(text)
+	return self
+
+
+func _place(text: String) -> void:
+	await get_tree().process_frame  # 分頁排好才知道在哪裡
+	if not is_instance_valid(_tab) or is_queued_for_deletion():
+		return
+	visible = true
+	_age = 0.0
+	get_tree().set_group("next_unlock", "visible", false)  # 「再過幾關解鎖」跟牌子疊在一起，收掉再出現
+	var at := _tab.get_global_rect()
+	var l := Ui.label(text, 34, PixelUi.INK)
+	l.mouse_filter = MOUSE_FILTER_IGNORE
+	var wide := l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 64.0
+	var tip := at.get_center().x
+	var c := Control.new()
+	c.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(c)
+	c.position = Vector2(roundf(clampf(tip - wide * 0.5, 16.0, size.x - wide - 16.0) / 4.0) * 4.0, roundf((at.position.y - 128.0) / 4.0) * 4.0)
+	var card := Panel.new()
+	card.add_theme_stylebox_override("panel", PixelUi.box(PixelUi.CREAM, "plain", 0))
+	card.mouse_filter = MOUSE_FILTER_IGNORE
+	card.size = Vector2(wide, 80)
+	c.add_child(card)
+	_card = card
+	card.add_child(l)
+	l.size = card.size
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var x := roundf((tip - c.position.x) / 4.0) * 4.0
+	var beak := Control.new()
+	beak.mouse_filter = MOUSE_FILTER_IGNORE
+	beak.draw.connect(func() -> void:
+		for k in 6:  # 尖角：一排排往下收窄
+			beak.draw_rect(Rect2(x - (6 - k) * 4.0, 76.0 + k * 4.0, (6 - k) * 8.0, 4.0), PixelUi.INK)
+			if k < 5:
+				beak.draw_rect(Rect2(x - (5 - k) * 4.0, 76.0 + k * 4.0, (5 - k) * 8.0, 4.0), PixelUi.CREAM))
+	c.add_child(beak)
+	_man = Control.new()
+	_man.mouse_filter = MOUSE_FILTER_IGNORE
+	_man.texture_filter = TEXTURE_FILTER_NEAREST
+	_man.draw.connect(func() -> void: Critters.draw_extra(_man, "squirrel", Vector2.ZERO, 40.0, _age, 1.0, false))
+	c.add_child(_man)
+	_man.position = Vector2(-c.position.x - 60.0, -60)
+	create_tween().tween_property(_man, "position", Vector2(60, 4), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# 牌子和分頁一起輕輕跳，一格四點，才不會糊
+	var y0 := c.position.y
+	var t0 := _tab.position.y
+	var hop := create_tween().set_loops()
+	hop.tween_method(func(v: float) -> void:
+		var k := roundf(absf(sin(v)) * 2.0) * 4.0
+		c.position.y = y0 - k
+		if is_instance_valid(_tab):
+			_tab.position.y = t0 - k, 0.0, PI, 0.5)
+	hop.tween_interval(0.7)
+	tree_exiting.connect(func() -> void:
+		get_tree().set_group("next_unlock", "visible", true)
+		if is_instance_valid(_tab):
+			_tab.position.y = t0)
+
+
 func _process(d: float) -> void:
 	_age += d
-	_man.queue_redraw()
+	if _man:
+		_man.queue_redraw()
 
 
 func _input(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or is_queued_for_deletion():
+		return
+	if _tab:
+		if visible and _age > 0.4:
+			var hit := is_instance_valid(_card) and _card.get_global_rect().has_point(e.position)
+			if hit:
+				get_viewport().set_input_as_handled()
+			_done.call()
+			if hit:
+				_go.call()
 		return
 	if _more.get_global_rect().has_point(e.position):
 		return

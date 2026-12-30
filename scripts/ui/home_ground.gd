@@ -420,4 +420,5 @@ func _labels(items: Array) -> void:
 		var nx := Unlocks.next_locked(SaveData.store)
 		if not nx.is_empty():
 			var l := _text(TranslationServer.translate("再過 %d 關解鎖「%s」") % [int(nx[1]) - Unlocks.cleared_count(SaveData.store), TranslationServer.translate(String(Unlocks.NAMES.get(String(nx[0]), nx[0])))], 24, 6, foot + 3, W - 12, mode)
+			l.add_to_group("next_unlock")  # 指新分頁時先藏起來（help_say.gd）
 			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -1874,6 +1874,7 @@ func _show_tabs(active: String) -> void:
 		var go: Callable = s[6]
 		var b := _dock_btn(s[1], s[2], (func() -> void: pass) if here else go, Color("#ffd98a") if here else Ui.PANEL, Ui.LINE)
 		b.custom_minimum_size = Vector2(0, 0)
+		b.set_meta("tab", s[0])
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var v: VBoxContainer = b.get_child(0)
 		v.offset_top = 4
@@ -2178,6 +2179,14 @@ func _show_new_record() -> void:
 		[[tr("打開音樂盒"), open_box, Ui.ACCENT], [tr("知道了"), _close_dialog]], ItemIcon.make(String(ids[0]), 96))
 
 
+## 最下面那排的某個分頁（還沒解鎖就沒有）
+func _tab_btn(id: String) -> Button:
+	for b: Button in _tabs.find_children("*", "Button", true, false):
+		if String(b.get_meta("tab", "")) == id and not b.is_queued_for_deletion():
+			return b
+	return null
+
+
 ## 一次回主頁最多跳一張（2026-11-28：以前按「知道了」會接著跳下一張，前幾關會連跳好幾張）
 func _show_unlock_guide() -> void:
 	if is_instance_valid(_dialog) or not is_inside_tree():
@@ -2191,6 +2200,11 @@ func _show_unlock_guide() -> void:
 		return
 	st.data["seen_intro"].append("unlock_" + feat)
 	st.data["guide_last"] = Unlocks.cleared_count(st)
+	var tab := _tab_btn({"cabin": "camp"}.get(feat, feat))
+	if PixelUi.on() and tab:  # 松鼠跳到新分頁上面指給你看，不跳視窗；那一頁在做什麼，進去才講（2026-12-30）
+		SaveData.save_data()
+		_dialog = load("res://scripts/ui/help_say.gd").new().point(self, tab, tr("新功能：%s") % tr(String(Unlocks.NAMES.get(feat, feat))), _unlock_open(feat), _close_dialog)
+		return
 	var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
 	var text := String(spec[1])
 	if Onboarding.HELP.has(feat):
