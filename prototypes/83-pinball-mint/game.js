@@ -1040,6 +1040,7 @@
         lose: ['「{w}第 {n} 關不好打吧？坐下來休息一下。」', '「{w}第{n}台は手ごわいだろ？少し休んでいきな。」', '"Stage {n} is tough, huh? Sit down a while."'],
         win: ['「聽說你{w}打過第 {n} 關了？這碗麵我請！」', '「{w}第{n}台を抜けたって？この一杯はおごりだ！」', '"You beat stage {n}? This bowl\'s on me!"'],
         idle: ['「湯一直熱著，打完記得來吃。」', '「スープは温めてある。終わったら食べにおいで。」', '"Soup\'s hot. Come eat when you\'re done."'],
+        negi: ['「你爺爺的碗擦好了。他以前都偷偷把蔥挑掉。」', '「爺さんのどんぶり、拭いといたよ。いつもネギをこっそり除けてたな。」', '"Your grandpa\'s bowl is clean. He always picked out the scallions."'],
         gift: ['「你爺爺的麵碗，我每次來都會幫你擦一擦。」', '「爺さんのどんぶり、来るたびに拭いてるよ。」', '"I wipe down your grandpa\'s bowl every time I visit."']
       }
     },
@@ -21077,7 +21078,7 @@
     const h = PATRONS[id].hub, r = save.lastRun, hrs = r ? (Date.now() - r.t) / 36e5 : 1e9;
     const day = t => new Date(t).toDateString(), on = r ? day(r.t) : '';
     const w = hrs < 1 ? L('剛剛', 'さっき', '') : on === day(Date.now()) ? L('今天', '今日', '') : on === day(Date.now() - 864e5) ? L('昨天', '昨日', '') : L('上次', 'この前', '');
-    const kinds = [pitch && id === 'broker' && brokerOpen() && 'sell', pitch && id === 'kid' && (kidAsk() ? 'ask' : kidOpen() && 'lend'), r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && 'gift'].filter(Boolean);
+    const kinds = [id === 'noodle' && negiLeft() && 'negi', pitch && id === 'broker' && brokerOpen() && 'sell', pitch && id === 'kid' && (kidAsk() ? 'ask' : kidOpen() && 'lend'), r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && !(id === 'noodle' && negiLeft()) && 'gift'].filter(Boolean);
     return L(...h[kinds[i % kinds.length]]).replace('{w}', w).replace('{n}', r ? r.s + 1 : '');
   }
   const patronGuests = () => PATRON_IDS.filter(id => patronSt(id).n > 0);
@@ -21085,6 +21086,8 @@
   const guestKey = () => `${save.lastRun ? save.lastRun.t : 0}|${Math.floor(Date.now() / 36e5)}`;
   const KID_COME = 50; // 能借彈珠、本來沒輪到他時，再有這麼多 % 會來
   const BROKER_COME = 65; // 有貨、本來沒輪到他時，再有這麼多 % 會來
+  const NEGI_COME = 50; // 送了碗、蔥還沒挑完、本來沒輪到阿伯時，再有這麼多 % 會來
+  const negiLeft = () => patronGifted('noodle') && patronSt('noodle').n > 0 && !eggs().negi;
   function patronHere() {
     const met = patronGuests(), key = guestKey();
     let h = 2166136261;
@@ -21097,6 +21100,12 @@
     const ask = kidAsk() && !kidLoan().said;
     if (!ids.includes('kid') && (ask || (kidOpen() && Math.floor(h / 1e4) % 100 < KID_COME))) { // 小學生可以借彈珠時也常來，不擠掉黑市商人
       if (ids.length < 2) ids.push('kid'); else ids[ids[0] === 'broker' ? 1 : 0] = 'kid';
+    }
+    if (negiLeft() && !ids.includes('noodle')) { // 送碗後第一次一定在，跟他說過話才改成看機率；看機率時不擠掉黑市商人和小學生
+      const first = !eggs().bowl, seat = ids.findIndex(id => id !== 'broker' && id !== 'kid');
+      if (first || Math.floor(h / 1e5) % 100 < NEGI_COME) {
+        if (ids.length < 2) ids.push('noodle'); else if (seat >= 0) ids[seat] = 'noodle'; else if (first) ids[ids.indexOf(ask ? 'broker' : 'kid')] = 'noodle';
+      }
     }
     return ids.filter(id => !gone.includes(id) || (ask && id === 'kid'));
   }
@@ -21141,23 +21150,11 @@
   }
   // 挑蔥：麵攤阿伯在店裡時點爺爺的麵碗。八根挑完他說一句，之後端來的就沒有蔥了
   const NEGI = [[118, 128], [196, 112], [226, 164], [150, 176], [98, 190], [208, 222], [142, 236], [178, 146]];
-  function drawNegiBowl(c, left, t) {
-    const K = '#160e0a', disc = (x, y, r, col, line) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); if (line) { c.lineWidth = line; c.strokeStyle = K; c.stroke(); } };
-    c.clearRect(0, 0, 330, 330);
-    disc(165, 178, 138, '#a82b24', 4); disc(165, 178, 122, '#f7ebd2', 3); disc(165, 178, 110, '#d08a3c', 3);
-    c.save(); c.beginPath(); c.arc(165, 178, 108, 0, Math.PI * 2); c.clip();
-    [[9, '#9a5d22'], [5.5, '#f2d58a']].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(40, 120 + i * 17); c.bezierCurveTo(110, 90 + i * 19, 200, 170 + i * 13, 300, 118 + i * 17); c.stroke(); } });
-    c.fillStyle = '#1f2b22'; c.strokeStyle = K; c.lineWidth = 2.5; c.fillRect(212, 74, 46, 62); c.strokeRect(212, 74, 46, 62);
-    c.restore();
-    disc(112, 158, 30, '#c98058', 2.5); disc(112, 158, 17, '#e3ae86');
-    disc(178, 202, 27, '#fffaf0', 2.5); disc(178, 202, 14, '#eda03a');
-    disc(172, 96, 20, '#fffaf0', 2.5); c.strokeStyle = '#d8647a'; c.lineWidth = 4; c.beginPath(); for (let a = 0; a < 9; a += 0.3) c.lineTo(172 + Math.cos(a) * a * 1.35, 96 + Math.sin(a) * a * 1.35); c.stroke();
-    disc(290, 42, 34, '#24435a', 3); disc(290, 42, 25, '#dfe8e4', 2); // 放蔥的小盤
-    left.forEach((at, i) => {
+  function drawNegiBowl(c, left, t) { // 碗用 title.js 的手刻筆刷畫，跟後面的店同一種筆觸
+    window.SHOWA_TITLE.bowl(c, left.map((at, i) => {
       const [x0, y0] = NEGI[i], p = at ? Math.min(1, (t - at) / 380) : 0, a = i * 2.4, q = 1 - (1 - p) ** 2;
-      const x = x0 + (290 + Math.cos(a) * 13 - x0) * q, y = y0 + (42 + Math.sin(a) * 13 - y0) * q - Math.sin(p * Math.PI) * 26, r = 11 - q * 3.5;
-      disc(x, y, r, '#4f8f3a', 2.2); disc(x, y, r * 0.62, '#cfe39a'); disc(x, y, r * 0.3, '#4f8f3a');
-    });
+      return [x0 + (290 + Math.cos(a) * 13 - x0) * q, y0 + (42 + Math.sin(a) * 13 - y0) * q - Math.sin(p * Math.PI) * 26, 11 - q * 3.5, i];
+    }));
   }
   function openNegi() {
     if (document.getElementById('negiModal')) return;
@@ -21366,6 +21363,7 @@
       if (gg) gg.getContext('2d').drawImage(silCanvas(PATRON_GIFT_SIL[id], '#f0d078', 0, `pg_${id}`), 4, 4, 64, 64);
       b.addEventListener('click', e => {
         e.stopPropagation(); sfxWoodThud();
+        if (id === 'noodle' && negiLeft() && !eggs().bowl) { eggs().bowl = 1; persist(); }
         const r = gg && id === 'noodle' ? b.getBoundingClientRect() : null; // 點到右下角的麵碗：端近一點看
         if (r && e.clientX > r.left + r.width * 0.42 && e.clientY > r.top + r.height * 0.52) { openNegi(); return; }
         talk(id);
@@ -25108,6 +25106,50 @@
     document.querySelectorAll('.modal:not(.hidden) .show-tray, .modal:not(.hidden) .draft-tray, .modal:not(.hidden) .radio-scroll, .modal:not(.hidden) .ms-body, .modal:not(.hidden) .vs-rv-body').forEach(el => fitBox(el, el.classList.contains('show-tray')));
     const hub = document.getElementById('hubContent');
     if (hub && !hubView.classList.contains('hidden')) fitBox(hub, false);
+    popRoom();
+  }
+  // ---- 彈窗背後是店裡：暖簾、窗、彈珠台、貓在紙卡上緣後面，下面是櫃檯（title.js 的 drawCounter，跟意見箱同一套）。
+  // 框線也改用同一支筆刷。自己有滿版畫面的不套：結算、有放射紋的突發事件、名畫、挑零件、意見箱 ----
+  const ROOM_SKIP = '#endModal, #eventModal:is([data-mood="dark"], [data-mood="risk"]), #feedbackModal, #vsDraft, .back-view, .branch-modal, .kumade-intro';
+  const room = { cv: null, key: '', tick: null, raf: 0, last: 0, t0: 0, ink: {} };
+  function roomInk(e) {
+    const w = e.offsetWidth, h = e.offsetHeight;
+    if (!w || !h) return;
+    const k = [w, h].join();
+    const url = room.ink[k] || (room.ink[k] = `url(${window.SHOWA_TITLE.desk.frame(w, h, '#29211f')})`);
+    if (e.style.getPropertyValue('--ink') !== url) e.style.setProperty('--ink', url);
+    e.classList.add('inked');
+  }
+  function roomStep(now) {
+    room.raf = 0;
+    if (!room.tick || !room.cv.isConnected || !room.cv.offsetWidth || stillMotion()) return; // 關掉彈窗就停
+    if (now - room.last >= 33) { room.last = now; room.tick(Math.max(0, now - room.t0) / 1000, 0); }
+    room.raf = requestAnimationFrame(roomStep);
+  }
+  function popRoom() {
+    const T0 = window.SHOWA_TITLE;
+    if (!T0 || !T0.counter || !T0.desk) return;
+    const m = [...document.querySelectorAll('.show-modal:not(.hidden)')].filter(x => x.offsetWidth).sort((a, b) => (+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0)).pop();
+    const tray = m && !m.matches(ROOM_SKIP) && m.querySelector('.show-tray');
+    if (!tray) { if (m) m.classList.remove('room'); return; }
+    m.classList.add('room');
+    tray.style.top = '';
+    const w = m.clientWidth, h = m.clientHeight, at = e => e.getBoundingClientRect(), o = at(m), box = at(tray);
+    // 矮的彈窗往下放：上面露出店裡，按鈕也比較好按
+    const free = h - box.height, down = free > 60 ? Math.round(free / 2 - Math.min(74, free * 0.24)) : 0;
+    if (down) tray.style.top = `${down}px`;
+    const sign = tray.querySelector(':scope > .draft-sign'), first = [...tray.children].find(e => e !== sign && e.offsetHeight > 0);
+    if (!first) return;
+    const f = at(first), shelf = Math.round(f.top - o.top) + 5, base = Math.min(h + 30, Math.round(at(tray).bottom - o.top) + 14);
+    const catX = Math.round(f.right - o.left) - 40, s = sign && at(sign), cat = shelf > 120 && catX > w - 110 && (!s || s.right - o.left < catX - 30) ? catX : null;
+    const wall = m.matches('.rg') ? getComputedStyle(m).getPropertyValue('--rg-m').trim() : '';
+    const key = [w, h, shelf, base, cat, wall, document.documentElement.dataset.skin].join();
+    if (!room.cv) { room.cv = document.createElement('canvas'); room.cv.className = 'room-scene'; room.cv.setAttribute('aria-hidden', 'true'); }
+    if (key !== room.key) { room.key = key; room.tick = T0.counter(room.cv, w, h, base, cat, false, shelf, wall); }
+    if (room.cv.parentNode !== m) m.prepend(room.cv);
+    tray.querySelectorAll('.draft-sign, .show-paper, .season-slip, .show-btn:not(.wide)').forEach(roomInk);
+    if (!room.t0) room.t0 = performance.now();
+    if (!room.raf && !stillMotion()) room.raf = requestAnimationFrame(roomStep);
   }
   if (!globalThis.__SHOWA_HEADLESS && window.MutationObserver) {
     let fitLate = 0;
