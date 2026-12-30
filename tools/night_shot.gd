@@ -30,6 +30,8 @@ func _ready() -> void:
 			var its: Array = Items.in_area(a).map(func(i: Dictionary) -> String: return String(i["id"]))
 			themes.append_array([[a + "_new", 22, []], [a + "_full", 22, its], [a + "_day", 12, its]])
 		themes.append(["boat_moved", 22, ["boatlamp", "rodrack"]])
+	if _arg("only", "") == "sky":  # 閣樓天窗：晴、雨、雪、看流星、晚上、夜晚主題、下雨主題
+		themes = [["attic_sun", 12, ["telescope"]], ["attic_rain", 12, []], ["attic_snow", 12, []], ["attic_star", 12, ["telescope"]], ["attic_night", 22, []], ["attic_summer", 12, [], "summer"], ["attic_rainy", 12, [], "rainy"], ["attic_xmas", 12, [], "xmas"]]
 	if _arg("only", "") == "evening":
 		themes = [["room_new", 22, []], ["room_lamp", 22, ["lamp", "table", "chair", "bookshelf"]], ["room_fire", 22, room], ["room_day", 12, room], ["room_moved", 22, ["lamp", "table", "fireplace"]], ["room_drag", 22, ["lamp", "table", "fireplace"]]]
 	for c: Array in themes if not themes.is_empty() else [["full_night", 22, all], ["few_night", 22, ["mailbox", "flowers", "tree"]], ["full_day", 12, all], ["room_buy", 12, room], ["room_all", 12, full]]:
@@ -42,7 +44,7 @@ func _ready() -> void:
 		st.data["gold"] = 90000
 		if c.size() > 3:
 			st.data["shop"]["theme"] = c[3]
-		if _arg("only", "") == "areas":
+		if _arg("only", "") in ["areas", "sky"]:
 			for x: String in ["exp_attic", "exp_tree", "exp_boat"]:
 				load("res://scripts/core/products.gd").buy_with_gold(st, x)
 			st.data["gold"] = 90000
@@ -64,6 +66,11 @@ func _ready() -> void:
 		await get_tree().process_frame
 		var ms := Time.get_ticks_msec() - t0
 		await get_tree().create_timer(0.8).timeout
+		if String(c[0]) in ["attic_sun", "attic_rain", "attic_snow", "attic_star"]:
+			m._room.weather = String(c[0]).trim_prefix("attic_").replace("star", "sun")
+			if c[0] == "attic_star":
+				m._room.react("telescope") if m._room.has_method("react") else m._room._react.set("telescope", m._room._t)
+			await get_tree().create_timer(0.3).timeout
 		if c[0] == "room_off":
 			m._room.lights_off = {"lamp": true}
 			m._room.queue_redraw()

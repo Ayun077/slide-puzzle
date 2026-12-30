@@ -353,7 +353,7 @@ func _draw_item_fx() -> void:
 			var q := a - k * 0.05
 			if q > 0.0 and q < 1.0:
 				var at := (Vector2(lerpf(0.41, 0.57, q), lerpf(0.12, 0.26, q)) * size / px).floor() * px
-				draw_rect(Rect2(at, Vector2(px, px)), Color(1, 1, 0.8, 1.0 - k * 0.15))
+				draw_rect(Rect2(at, Vector2(px, px)), Color(Color(1, 1, 0.8) if late_night() or cabin_theme in NIGHT_THEMES else Color("#f08a1c"), 1.0 - k * 0.15))  # 白天的天空淺，流星換深一點的橘
 	for id: Variant in wonders:
 		var r := item_rect(String(id))
 		if r.size.x <= 0.0:
@@ -1416,6 +1416,8 @@ func _pixel_area_dyn(a: String, an: Dictionary, px: int, gw: int, gh: int) -> vo
 				if b > 0.9 and i % 3 == 0:
 					for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 						draw_rect(Rect2((s.x + d.x) * fp, (s.y + d.y) * fp, fp, fp), Color(1, 1, 0.85, 0.5))
+			if an.has("puffs"):
+				_pixel_puffs(an["puffs"], fp)
 			_pixel_window_fx(an["sky"], px)
 			if an.has("rock"):
 				var rp: Vector2i = an["rock"]
@@ -1627,7 +1629,7 @@ func _area_opts(items: Array) -> Dictionary:
 	if late:
 		pal["top"] = Color("#1f2a5c")
 		pal["bottom"] = Color("#46508f")
-	return {"pal": pal, "late": late, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
+	return {"pal": pal, "late": late, "glass": _in_opts([])["sky"], "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
 		"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items, "guests": guests}
 
 
@@ -2227,6 +2229,19 @@ static func _hammock_cells(ha: Vector2i, hb: Vector2i, gh: int, sw: float, put: 
 		for k in thick:
 			put.call(x, y + k, c)
 		put.call(x, y + thick, PX_INK)
+
+
+## 閣樓白天的天窗：兩朵雲慢慢飄過去，被窗框和中間的直條擋住
+func _pixel_puffs(sk: Rect2i, fp: float) -> void:
+	var bar := sk.position.x + (sk.size.x >> 1)
+	for k in 2:
+		var x0 := sk.position.x - 14 + int(fmod(_t * (0.7 + k * 0.25) + 12.0 + k * 24.0, float(sk.size.x + 16)))
+		var y0 := sk.position.y + int(sk.size.y * (0.22 + k * 0.38))
+		for row: Array in [[4, 5, 0], [2, 10, 1], [0, 13, 2], [1, 12, 3]]:
+			for i in int(row[1]):
+				var x: int = x0 + int(row[0]) + i
+				if x >= sk.position.x and x < sk.end.x and x != bar:
+					draw_rect(Rect2(x * fp, (y0 + int(row[2])) * fp, fp, fp), Color("#d3e6f2") if row[2] == 3 else Color("#ffffff"))
 
 
 ## 旗子：桿子右邊一面紅旗，越往外飄得越大

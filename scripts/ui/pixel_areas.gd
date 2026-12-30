@@ -374,20 +374,25 @@ func _attic() -> void:
 		var c := INK if t == 2 else (WOOD if t == 0 else WOOD_D)
 		_line(Vector2i(0, eave + t - 1), Vector2i(cx, t - 1), c)
 		_line(Vector2i(w - 1, eave + t - 1), Vector2i(cx, t - 1), c)
-	# 天窗：深藍夜空＋星星（閃爍由 CabinView 畫）
+	# 天窗：白天跟小木屋窗外同一個天色，晚上深藍夜空＋星星（閃爍的星星、飄的雲由 CabinView 畫）
+	var night := bool(o.get("night", false))
+	var glass: Array = [Color("#1f2a55"), Color("#34487e")] if night else o.get("glass", [Color("#9fd3f0"), Color("#e6f6fb")])
 	var sk := Rect2i(int(w * 0.4), int(h * 0.1), int(w * 0.2), int(h * 0.2))
 	for y in range(sk.position.y, sk.end.y):
 		for x in range(sk.position.x, sk.end.x):
-			_pp(x, y, _ramp(Color("#1f2a55"), Color("#34487e"), float(y - sk.position.y) / float(sk.size.y), x, y, 3))
+			_pp(x, y, _ramp(glass[0], glass[1], float(y - sk.position.y) / float(sk.size.y), x, y, 3))
 	var stars := []
 	var r := RandomNumberGenerator.new()
 	r.seed = 23
-	for k in 9:
+	for k in 9 if night else 0:
 		var s := Vector2i(r.randi_range(sk.position.x + 1, sk.end.x - 2), r.randi_range(sk.position.y + 1, sk.end.y - 2))
 		stars.append(s)
 		_pp(s.x, s.y, Color("#8e9ac8"))
 	anchors["stars"] = stars
 	anchors["sky"] = sk
+	var sunny := not night and not String(o.get("weather", "")) in ["rain", "snow"] and not String(o.get("theme", "")) in ["rainy", "xmas"]  # 有雲、陽光是暖的
+	if sunny:
+		anchors["puffs"] = sk
 	# 天窗灑下來的光（網點）
 	var beam := PackedVector2Array([Vector2(sk.position.x, sk.end.y), Vector2(sk.end.x, sk.end.y), Vector2(sk.end.x + w * 0.08, fy + h * 0.12), Vector2(sk.position.x - w * 0.08, fy + h * 0.12)])
 	_planks(fy)
@@ -397,7 +402,7 @@ func _attic() -> void:
 	for y in range(int(bb.position.y), mini(h, int(bb.end.y))):
 		for x in range(maxi(0, int(bb.position.x)), mini(w, int(bb.end.x) + 1)):
 			if _bay(x, y) < 0.3 and Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), beam):
-				_pp(x, y, _at(x, y).lerp(Color("#e6ecff"), 0.28))
+				_pp(x, y, _at(x, y).lerp(Color("#fff8dc") if sunny else Color("#e6ecff"), 0.45 if sunny else 0.28))
 	# 窗框＋中間的直條
 	for y in range(sk.position.y - 2, sk.end.y + 2):
 		for x in range(sk.position.x - 2, sk.end.x + 2):
