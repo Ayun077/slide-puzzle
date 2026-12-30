@@ -77,7 +77,7 @@
   function step(now) {
     raf = 0;
     if (!tick || !scene.isConnected || lessMotion()) return;
-    if (now - last >= 30) { last = now; tick((now - born) / 1000); }
+    if (now - last >= 30) { last = now; tick(Math.max(0, now - born) / 1000); }
     raf = requestAnimationFrame(step);
   }
   function paint() {

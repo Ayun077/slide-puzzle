@@ -5886,6 +5886,9 @@ html[data-skin] .gwall-fx b { color: #a5332a; }
 html[data-skin] .gwall-tag { color: #eae3d0; background: #29211f; border: 0; border-radius: 0; clip-path: var(--print-chip); padding: 3px 7px 4px; }
 html[data-skin] .gwall-cell.max .gwall-tag { color: #f6c453; }
 html[data-skin] .gwall-cell.sel .gwall-tag { color: #29211f; background: #ff7d6a; }
+/* 矮螢幕：名牌會蓋住齒輪圖，改一排六顆不掛名牌，名字看上面的大牌子 */
+@media (max-height: 640px) { .gwall-board { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gwall-board .gwall-tag { display: none; } .gwall-cell.sel::after { content: ''; position: absolute; inset: 15%; border: 3px solid #ff7d6a; border-radius: 50%; } }
+@media (max-height: 720px) { html[data-lang="en"] .gwall-board { grid-template-columns: repeat(6, minmax(0, 1fr)); } html[data-lang="en"] .gwall-board .gwall-tag { display: none; } html[data-lang="en"] .gwall-cell.sel::after { content: ''; position: absolute; inset: 15%; border: 3px solid #ff7d6a; border-radius: 50%; } }
 html[data-skin] .gwall-cell.sel .gear { filter: none; }
 html[data-skin] .gwall-cell.sel::before { content: ''; position: absolute; inset: 19%; background: #ff7d6a; border-radius: 50%; }
 html[data-skin] .gwall-cell > .gwall-dots { background: #29211f; border-radius: 0; clip-path: var(--print-chip); }
@@ -6020,7 +6023,8 @@ html[data-skin] .low-gems-banner { color: #29211f; background: #ff7d6a; border: 
 html[data-skin] .bounty-slip { color: #29211f; background: #eae3d0; border: 3px solid #29211f; box-shadow: 4px 4px 0 #29211f; }
 html[data-skin="night"] .bounty-slip { box-shadow: 4px 4px 0 #3d55c2; }
 html[data-skin] .bounty-slip::before { background: #ff7d6a; border-color: #29211f; }
-html[data-skin] .bounty-slip.ready .bounty-text { color: #29211f; background: #ff7d6a; }
+html[data-skin] .bounty-slip.ready .bounty-text, html[data-skin] .bounty-slip.ready .bounty-text :is(b, em) { color: #29211f; }
+html[data-skin] .bounty-slip.ready .bounty-text { background: #ff7d6a; }
 html[data-skin] .bounty-left { color: #eae3d0; background: #29211f; }
 html[data-skin] .rk-noren span.on { color: #29211f; background: #ff7d6a; }
 html[data-skin] :is(.rk-noren::before, .rk-cab) { box-shadow: none; }

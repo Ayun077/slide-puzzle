@@ -394,10 +394,10 @@
   const play = (cx, list, swap) => { for (const [p, col] of list) { cx.fillStyle = swap && swap[col] || col; cx.fill(p); } };
   // cv 蓋在原圖上，裁切方式跟原圖一樣（object-fit: cover，對準 focus%）
   function live(cv, id, focus = 50) {
-    const all = record(id), HH = tall(id), cx = cv.getContext('2d'), stat = { n: 0, ms: 0, max: 0 };
+    const all = record(id), HH = tall(id), GPU = { willReadFrequently: false }, cx = cv.getContext('2d', GPU), stat = { n: 0, ms: 0, max: 0 };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let parts = [], sheets = [], grain = null, w = 0, h = 0, z = 1, ox = 0, oy = 0, last = -1, fps = 30, on = true, raf = 0;
-    const sheet = fn => { const s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d'); x.setTransform(z, 0, 0, z, ox, oy); fn(x); return s; };
+    const sheet = fn => { const s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d', GPU); x.setTransform(z, 0, 0, z, ox, oy); fn(x); return s; };
     function fit() {
       const d = Math.min(2, devicePixelRatio || 1), nw = Math.round(cv.clientWidth * d), nh = Math.round(cv.clientHeight * d);
       if (!nw || !nh) return false;
@@ -438,6 +438,7 @@
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
+    cv.addEventListener('contextrestored', () => { w = 0; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(tick); }); // 顯示記憶體被收回：圖層全部重畫
     return { stop() { on = false; cancelAnimationFrame(raf); }, stat, still(t) { this.stop(); if (fit()) paint(t); } };
   }
   window.VISTA = { draw, tall, live, ids: Object.keys(SCENES) };
