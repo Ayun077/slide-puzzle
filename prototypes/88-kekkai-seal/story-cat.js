@@ -1,9 +1,10 @@
-/* 開場劇情裡的墨丸：在書桌上的動作、跟著牠走的鏡頭。圖與每格參數在 tools/story_cat.py。
+/* 劇情裡的墨丸：開場在書桌上的動作、其他章節一句一個動作、跟著牠走的鏡頭。圖與每格參數在 tools/story_cat.py、story_cat_more.py。
    座標跟 tools/bg_art.py 相同（一個場景寬 600；書桌往右接到 1190）。墨丸從頭到尾一樣大，要特寫就推鏡頭。 */
 (function (root) {
   'use strict';
   const X0 = 5, Y0 = 8, SPAN = 590, FEET = 340 / 356, RATIO = 427 / 460, COL = 4, FPS = 12;
   const SHEETS = { wake: 6, sniff: 11, move: 6, book: 11, bookprop: 5, bookarm: 5, count: 9, countprop: 4, countarm: 5, pile: 3, track: 8, tangle: 9, lounge: 7 };
+  const OPENING = Object.keys(SHEETS);
   const CROUCH = 0, JUMP = 1, WALK = [2, 3, 4, 5];
   /* 桌上三個位置，由右往左走：紙堆 → 百鬼錄 → 算盤 */
   const PILE = { x: 1030, y: 790, w: 290 }, TOP = 724, BOOK = { x: 842, y: 782 }, COUNT = { x: 634, y: 784 }, AISLE = { x: 284, y: 806 };
@@ -97,12 +98,74 @@
       return { cat: cat('lounge', t % 3.6 > 3.42 ? 6 : Math.floor(t * 6) % 6, AISLE.x, AISLE.y + 4 - (t < 0.22 ? 16 * (1 - at(t, 0, 0.22) ** 2) : 0)) };
     }
   };
+  /* 其他章節：每句一個動作。n＝格數，w＝寬（讓每個動作的頭一樣大），go＝先演一次的格子，loop＝之後一直演，shut＝偶爾眨眼那格；fps 是 go、loop 的速度 */
+  const r = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const hold = (f, n) => Array(n).fill(f);
+  const MORE = {
+    report: { n: 8, w: 291, go: [...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: r(4, 7), fps: [7, 5] },
+    guard: { n: 6, w: 305, go: [0, 0, 1, 1, 0, 0, 1, 1], loop: r(2, 5), fps: [9, 5] },
+    umbrella: { n: 6, w: 400, go: [0, 1, 0, 1, 0, 1, 2, 3, 4, 5], loop: [...r(2, 5), ...r(2, 5), ...r(2, 5), ...r(2, 5), 0, 1, 0, 1, 0, 1], fps: [10, 8] },
+    mask: { n: 8, w: 268, go: [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3], loop: r(4, 7), fps: [7, 4] },
+    foxfire: { n: 8, w: 336, go: [], loop: r(0, 7), fps: [7, 7] },
+    onbook: { n: 7, w: 298, go: [], loop: [...r(0, 5), ...r(0, 5), ...r(0, 5), 6, 6, 6, 6], fps: [6, 6] },
+    groom: { n: 6, w: 273, go: [...r(0, 3), ...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: [4, 4, 4, 5, 5, 5], fps: [7, 7] },
+    flop: { n: 7, w: 285, go: [], loop: r(0, 5), shut: 6, fps: [4, 4] },
+    cover: { n: 6, w: 285, go: [...r(0, 3), ...r(0, 3)], loop: [...hold(5, 7), 4, 5, 4, 5, ...hold(5, 5), ...r(0, 3)], fps: [8, 7] },
+    leash: { n: 7, w: 291, go: [], loop: r(0, 5), shut: 6, fps: [6, 6] },
+    swat: { n: 4, w: 345, go: [], loop: r(0, 3), fps: [7, 7] },
+    lampoff: { n: 5, w: 291, go: hold(0, 1), loop: r(0, 3), shut: 4, fps: [3, 3], dark: 3.4 },
+    listen: { n: 5, w: 330, go: [], loop: [0, 1, 2, 3, 0, 1, 2, 3, 4, 4, 4], fps: [4, 4] },
+    scrap: { n: 8, w: 312, go: [...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: r(4, 7), fps: [8, 5] },
+    cold: { n: 6, w: 291, go: [], loop: [...r(0, 3), ...r(0, 3), ...r(0, 3), ...r(0, 3), 4, 5, 4, 5, 4, 5, 4, 5], fps: [11, 11] },
+    go: { n: 6, w: 291, go: [...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: [4, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, ...r(0, 3), ...r(0, 3)], fps: [9, 8] },
+    nose: { n: 6, w: 273, go: [...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: [4, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, ...r(0, 3)], fps: [8, 6] },
+    deaf: { n: 4, w: 273, go: [], loop: r(0, 3), fps: [7, 7] },
+    hiss: { n: 6, w: 312, go: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], loop: [...r(2, 5), ...r(2, 5), ...r(2, 5), 0, 1, 0, 1, 0, 1, 0, 1], fps: [12, 8] },
+    stretch: { n: 8, w: 312, go: [0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 2, 2, 3, 1, 0], loop: r(4, 7), fps: [7, 4] },
+    brace: { n: 4, w: 268, go: [], loop: [0, 1, 0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2, 3, 2, 3], fps: [10, 10] },
+    contract: { n: 7, w: 298, go: [0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2], loop: r(3, 6), fps: [9, 5] },
+    farewell: { n: 7, w: 291, go: [], loop: r(0, 5), shut: 6, fps: [4, 4] },
+    march: { n: 9, w: 305, go: [...r(0, 3), ...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: r(4, 7), shut: 8, fps: [8, 5], from: 130 },
+    ready: { n: 6, w: 285, go: [], loop: [...r(2, 5), ...r(2, 5), ...r(2, 5), 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1], fps: [8, 8] },
+    nap: { n: 7, w: 318, go: [0, 0, 1, 1, 1, 1, 1, 2, 2, 0], loop: r(3, 6), fps: [6, 3] },
+    beside: { n: 10, w: 318, go: [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4], loop: r(5, 8), shut: 9, fps: [4, 4] },
+    shut: { n: 8, w: 285, go: [0, 0, 1, 1, 2, 3, 2, 3, 1], loop: [...r(4, 7), ...r(4, 7), ...r(4, 7), 2, 3, 2, 3], fps: [9, 6] },
+    brush: { n: 9, w: 273, go: [0, 0, 0, 0, 1, 1, 1], loop: r(2, 7), shut: 8, fps: [5, 5] }
+  };
+  /* 每個場景站哪裡：要站在畫得出地面的地方。事務所用書桌中間那塊。k＝站遠一點（古潭那雙眼睛才不會疊在牠頭上） */
+  const SPOT = { office: BOOK, shrine: { x: 300, y: 886 }, inari: { x: 300, y: 880 }, mansion: { x: 290, y: 860 }, forest: { x: 300, y: 900 }, harbor: { x: 150, y: 654 }, temple: { x: 240, y: 880 }, valley: { x: 300, y: 1000, k: 0.82 }, mountain: { x: 300, y: 890 } };
+  const ENTER = 0.62;
+  const far = (c, p) => (p.k ? { ...c, w: c.w * p.k } : c);
+  Object.keys(MORE).forEach((name) => {
+    const m = MORE[name];
+    SHEETS[name] = m.n; W[name] = m.w;
+    ACTS[name] = (t) => {
+      const p = SPOT[stage.scene] || SPOT.shrine;
+      /* 牠本來不在畫面上：從你腳邊（對話框後面）跳到前面，不要從側面的牆走進來 */
+      if (stage.enter) {
+        if (t < 0.46) return { cat: far(hop(at(t, 0, 0.46), { x: p.x + 150, y: p.y + 250 }, p, 90), p) };
+        if (t < ENTER) return { cat: far(cat('move', CROUCH, p.x, p.y), p) };
+        t -= ENTER;
+      }
+      const len = m.go.length / m.fps[0], u = t - len;
+      let f = u < 0 ? m.go[Math.floor(t * m.fps[0])] : beat(u, m.loop, m.fps[1]);
+      if (u > 0 && m.shut && u % 3.6 > 3.42) f = m.shut;
+      const y = p.y - (stage.enter || t > 0.18 ? 0 : 10 * Math.sin(at(t, 0, 0.18) * Math.PI));
+      return { cat: far(cat(name, f, p.x + (m.from ? m.from * (1 - at(t, 0, len)) : 0), y), p), dark: m.dark && t > m.dark };
+    };
+  });
+
   /* 鏡頭：看哪裡（中心 x、腳底 y）、要看到多寬多高 */
   const LOOK = {
     wake: [1020, 800, 330, 370], sniff: [1015, 800, 330, 360], book: [842, 794, 340, 330], count: [640, 796, 330, 330],
     track: [300, 818, 560, 700], tangle: [300, 818, 560, 700], lounge: [300, 818, 560, 700]
   };
   const DESK = ['wake', 'sniff', 'book', 'count'];
+  const look = (name, scene) => {
+    if (LOOK[name]) return LOOK[name];
+    const p = SPOT[scene] || SPOT.shrine;
+    return scene === 'office' ? [p.x, p.y + 14, 360, 350] : scene === 'harbor' ? [p.x + 60, p.y + 26, 440, 480] : [p.x, p.y + 18, 520, 640];
+  };
 
   let stage = null, layers = null, act = '', start = 0, raf = 0, size = 0;
   const still = () => root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,25 +178,26 @@
     return { el, last: '' };
   }
   /* 圖先放進各自的層裡，換動作時才不會閃一下 */
-  function mount(parent) {
+  /** acts：這段劇情會用到的動作；開場不傳，桌上的紙堆、書、算盤也只有開場有 */
+  function mount(parent, acts) {
     unmount();
     const box = document.createElement('div');
     box.className = 'vn-actor';
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', '墨丸');
     parent.appendChild(box);
-    stage = { parent, box };
+    stage = { parent, box, props: !acts, scene: '', enter: false };
     layers = { pile: layer('pile', 1), cat: layer('cat', 2), book: layer('prop', 3), count: layer('prop', 3), arm: layer('arm', 4), papers: [], scraps: [] };
     for (let i = 0; i < 6; i++) layers.papers.push(layer('paper', 5));
     for (let i = 0; i < 4; i++) layers.scraps.push(layer('scrap', 5));
-    stage.imgs = Object.keys(SHEETS).map((n) => { const im = new Image(); im.src = `assets/story/${n}.webp?v=2`; im.decode().catch(() => {}); return im; });
+    stage.imgs = (acts ? ['move', ...new Set(acts)] : OPENING).map((n) => { const im = new Image(); im.src = `assets/story/${n}.webp?v=2`; im.decode().catch(() => {}); return im; });
     size = 0; act = '';
     raf = root.requestAnimationFrame(tick);
   }
   function unmount() {
     if (raf) root.cancelAnimationFrame(raf);
     raf = 0; act = '';
-    if (stage) stage.box.remove();
+    if (stage) { stage.box.remove(); stage.parent.parentElement.classList.remove('lamp-off'); }
     stage = layers = null;
   }
   function put(l, sheet, f, x, y, w) {
@@ -160,8 +224,9 @@
   function draw(t) {
     size = stage.box.clientWidth / SPAN;
     if (!size) return;
-    const desk = stage.scene === 'office';
+    const desk = stage.props && stage.scene === 'office';
     const s = act ? ACTS[act](t) : {};
+    if (!!s.dark !== !!stage.dark) { stage.dark = !!s.dark; stage.parent.parentElement.classList.toggle('lamp-off', stage.dark); }
     put(layers.pile, desk && 'pile', s.pile || 0, PILE.x, PILE.y, PILE.w);
     put(layers.book, desk && 'bookprop', s.book || 0, BOOK.x, BOOK.y, W.book);
     put(layers.count, desk && 'countprop', s.count || 0, COUNT.x, COUNT.y + (s.kick || 0), W.count);
@@ -182,20 +247,23 @@
   function tick(ts) {
     raf = root.requestAnimationFrame(tick);
     if (!start) start = ts;
-    draw(still() ? 4 : (ts - start) / 1000);
+    draw(still() ? 6 : (ts - start) / 1000);
   }
   /** scene：現在的場景；name：這一頁的動作，沒有就只擺道具 */
   function play(scene, name) {
     if (!stage) return;
+    const next = ACTS[name] ? name : '';
+    if (!stage.props && next && next === act && scene === stage.scene) return; // 同一個動作接著演，不要從頭來
+    stage.enter = !stage.props && !act && scene === stage.scene && scene !== 'office' && !still();
     stage.scene = scene;
-    act = ACTS[name] ? name : '';
+    act = next;
     start = 0;
     draw(0);
   }
   /** 鏡頭的 transform：把墨丸放在對話框上面那塊的中間，任何螢幕比例都不會被框蓋住、也不會拍到場景外 */
-  function camera(name, bg, view, floor) {
-    const [cx, base, w, h] = LOOK[name], s = bg.offsetWidth / SPAN, left = bg.offsetLeft;
-    const wide = DESK.includes(name) ? 2 : 1, full = bg.offsetWidth, tall = bg.offsetHeight;
+  function camera(name, bg, view, floor, scene) {
+    const [cx, base, w, h] = look(name, scene), s = bg.offsetWidth / SPAN, left = bg.offsetLeft;
+    const wide = DESK.includes(name) || scene === 'office' ? 2 : 1, full = bg.offsetWidth, tall = bg.offsetHeight;
     const z = Math.max(1, Math.min(1.8, view / (w * s), (floor - 46) / (h * s)));
     const tx = Math.min(-left, Math.max(view - left - full * wide * z, view / 2 - left - (cx - X0) * s * z));
     const ty = Math.min(0, Math.max(floor + 40 - tall * z, floor - 34 - (base - Y0) * s * z));
