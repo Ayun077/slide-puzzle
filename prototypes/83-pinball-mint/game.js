@@ -128,7 +128,6 @@
   const closeGuideBtn = document.getElementById('closeGuideBtn');
 
   const musicModal = document.getElementById('musicModal');
-  const jukeboxTitle = document.getElementById('jukeboxTitle');
   const jukeboxBgmToggle = document.getElementById('jukeboxBgmToggle');
   const jukeboxGemsVal = document.getElementById('jukeboxGemsVal');
   const jukeboxVolRange = document.getElementById('jukeboxVolRange');
@@ -1873,6 +1872,10 @@
 
   function resolveContextRecord() {
     if (previewRecordId) return RECORDS.find(r => r.id === previewRecordId) || RECORDS[0];
+    if (save.equippedRecord === 'shuffle') {
+      if (!ownedRecords().includes(shuffleId)) shuffleNext();
+      return RECORDS.find(r => r.id === shuffleId) || RECORDS[0];
+    }
     if (save.equippedRecord && save.equippedRecord !== 'auto') {
       return RECORDS.find(r => r.id === save.equippedRecord) || RECORDS[0];
     }
@@ -1890,6 +1893,21 @@
       targetId = CHAPTER_BGM[((ch % CHAPTER_BGM.length) + CHAPTER_BGM.length) % CHAPTER_BGM.length];
     }
     return RECORDS.find(r => r.id === targetId) || RECORDS[0];
+  }
+
+  // 隨機：只放自己有的唱片，洗一輪、每張都放過才重洗，不會連放同一張
+  let shuffleId = '', shuffleBag = [];
+  const ownedRecords = () => RECORDS.map(r => r.id).filter(id => (save.unlockedRecords || ['parlour_funk']).includes(id));
+  const shuffling = () => save.equippedRecord === 'shuffle' && !previewRecordId && ownedRecords().length > 1;
+  function shuffleNext() {
+    const own = ownedRecords();
+    shuffleBag = shuffleBag.filter(id => own.includes(id) && id !== shuffleId);
+    if (!shuffleBag.length) {
+      shuffleBag = own.filter(id => id !== shuffleId);
+      for (let i = shuffleBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffleBag[i], shuffleBag[j]] = [shuffleBag[j], shuffleBag[i]]; }
+    }
+    shuffleId = shuffleBag.pop() || own[0] || 'parlour_funk';
+    return shuffleId;
   }
 
   function activeRecord() {
@@ -1990,6 +2008,7 @@
     deck.addEventListener('ended', () => {
       if (idx !== bgmActiveIdx) return;
       if ((save.settings.bgm || previewRecordId) && !bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom')) {
+        if (shuffling()) { switchBgmTo(shuffleNext()); updateSignboardVinyl(); return; }
         deck.currentTime = 0;
         deck.volume = bgmTargetVol();
         deck.play().catch(() => {});
@@ -2031,7 +2050,7 @@
       oldDeck.pause();
       oldDeck.volume = 0;
       newDeck.src = url;
-      newDeck.loop = true;
+      newDeck.loop = !shuffling();
       newDeck.currentTime = 0;
       newDeck.volume = bgmTargetVol();
       newDeck.load();
@@ -2044,7 +2063,7 @@
       return;
     }
     newDeck.src = url;
-    newDeck.loop = true;
+    newDeck.loop = !shuffling();
     newDeck.currentTime = 0;
     newDeck.volume = 0;
     newDeck.load();
@@ -2086,7 +2105,7 @@
     bgmCrossfading = false;
     if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
     bgmActiveIdx = 0;
-    bgmDecks.forEach(d => { d.pause(); d.currentTime = 0; d.loop = true; });
+    bgmDecks.forEach(d => { d.pause(); d.currentTime = 0; d.loop = !shuffling(); });
     if (bgmCustomUrl) { URL.revokeObjectURL(bgmCustomUrl); bgmCustomUrl = null; }
     if (bgmSynthOnly()) {
       // 並存模式：連唱片都不用載（省流量），直接走合成配樂
@@ -2445,18 +2464,18 @@
 
   function updateSignboardVinyl() {
     if (!signVinylBtn || !signVinylCv) return;
-    const isAuto = save.equippedRecord === 'auto';
+    const mode = save.equippedRecord === 'auto' ? L('隨關卡', '台に合わせて', 'By stage') : save.equippedRecord === 'shuffle' ? L('隨機', 'ランダム', 'Shuffle') : '';
     const rec = resolveContextRecord();
     if (rec) {
       const vc = signVinylCv.getContext('2d');
       vc.clearRect(0, 0, signVinylCv.width, signVinylCv.height);
       drawVinylRecord(vc, rec, 28, 28, 26);
-      const label = isAuto ? `${L('隨關卡', '台に合わせて', 'By stage')} · ${L(rec.name, rec.ja, rec.en)}` : L(rec.name, rec.ja, rec.en);
+      const label = mode ? `${mode} · ${L(rec.name, rec.ja, rec.en)}` : L(rec.name, rec.ja, rec.en);
       signVinylBtn.title = `${label} — ${L('點擊更換昭和黑膠曲目', 'クリックで昭和レコードを変更', 'Click to change Showa Vinyl')}`;
     }
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
     const tag = document.getElementById('signVinylTag');
-    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(isAuto ? L('隨關卡', '台に合わせて', 'By stage') : L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
+    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(mode || L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
     if (tag) tag.textContent = L('換曲', '選曲', 'Music');
     // 還沒開過點唱機、也沒買過唱片的人，唱盤上點一顆紅點
     signVinylBtn.classList.toggle('has-new', !(save.shopSeen && save.shopSeen.juke) && (save.unlockedRecords || []).length < 2);
@@ -7760,7 +7779,6 @@
       if (startPracticeBtn) startPracticeBtn.textContent = L('去練習', '練習する', 'Practice');
       if (closeGuideBtn) closeGuideBtn.textContent = L('關閉', '閉じる', 'Close');
     }
-    if (closeMusicBtn) closeMusicBtn.textContent = L('關閉', '閉じる', 'Close');
     document.querySelectorAll('.modal-back').forEach(b => { b.textContent = modalBackText(); });
     if (draftModal) {
       const h = draftModal.querySelector('h2');
@@ -25304,23 +25322,23 @@
     startStage(0, 'campaign', true);
   });
 
-  // ===== 黑膠點唱機：上面一台唱盤、下面一架唱片；點封套就放上去聽 =====
-  // 封套上的地名（兩個字）與三樣樂器，取代原本的長說明
+  // ===== 黑膠點唱機：滿版的大唱盤，下面兩排封面；點封面就放上去聽 =====
+  // 封面底下的地名（兩個字）
   const SLEEVE = {
-    parlour_funk: [['銀座', '銀座', 'GINZA'], ['小號・鐵琴・三味線', 'トランペット・鉄琴・三味線', 'Trumpet, vibes, shamisen']],
-    asakusa_swing: [['淺草', '浅草', 'ASAKUSA'], ['銅管・貝斯・電風琴', 'ブラス・ベース・オルガン', 'Brass, bass, organ']],
-    neon_citypop: [['新宿', '新宿', 'SHINJUKU'], ['弱音小號・電鋼琴・吉他', 'トランペット・エレピ・ギター', 'Trumpet, Rhodes, guitar']],
-    ginza_bossa: [['琥珀', '琥珀', 'KOHAKU'], ['手風琴・吉他・小號', 'アコーディオン・ギター', 'Accordion, guitar, trumpet']],
-    kyoto_matsuri: [['祇園', '祇園', 'GION'], ['三味線・篠笛・太鼓', '三味線・篠笛・太鼓', 'Shamisen, flute, taiko']],
-    teito_boss: [['帝都', '帝都', 'TEITO'], ['薩克斯風・銅管・貝斯', 'サックス・ブラス・ベース', 'Sax, brass, bass']],
-    shonan_aor: [['湘南', '湘南', 'SHONAN'], ['吉他・薩克斯風・合成器', 'ギター・サックス・シンセ', 'Guitar, sax, synth']],
-    kamogawa_rain: [['鴨川', '鴨川', 'KAMO'], ['長笛・小提琴・古箏', 'フルート・バイオリン・箏', 'Flute, violin, koto']],
-    shibuya_soul: [['澀谷', '渋谷', 'SHIBUYA'], ['鋼琴・鐵琴・長笛', 'ピアノ・鉄琴・フルート', 'Piano, vibes, flute']],
-    hakone_lounge: [['箱根', '箱根', 'HAKONE'], ['尺八・鐵琴・電鋼琴', '尺八・鉄琴・エレピ', 'Shakuhachi, vibes, Rhodes']],
+    parlour_funk: ['銀座', '銀座', 'Ginza'],
+    asakusa_swing: ['淺草', '浅草', 'Asakusa'],
+    neon_citypop: ['新宿', '新宿', 'Shinjuku'],
+    ginza_bossa: ['琥珀', '琥珀', 'Kohaku'],
+    kyoto_matsuri: ['祇園', '祇園', 'Gion'],
+    teito_boss: ['帝都', '帝都', 'Teito'],
+    shonan_aor: ['湘南', '湘南', 'Shonan'],
+    kamogawa_rain: ['鴨川', '鴨川', 'Kamo'],
+    shibuya_soul: ['澀谷', '渋谷', 'Shibuya'],
+    hakone_lounge: ['箱根', '箱根', 'Hakone'],
   };
-  // 封套圖：100x100 的平塗剪影，左邊 24 留給地名書腰
+  // 封套圖：100x100 的平塗剪影，只用版畫六色（墨、紙、藍、淺紅、深紅、黃），主角在右邊 76 格
   function drawSleeveArt(c, id) {
-    const K = '#1d1410';
+    const K = '#29211f';
     const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
     const O = (col, x, y, r, a = 0, b = Math.PI * 2) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, a, b); c.fill(); };
     const P = (col, ...p) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fill(); };
@@ -25329,51 +25347,51 @@
     const rays = (col, x, y, n) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = a + Math.PI / n; P(col, x, y, x + Math.cos(a) * 150, y + Math.sin(a) * 150, x + Math.cos(b) * 150, y + Math.sin(b) * 150); } };
     c.save(); c.beginPath(); c.rect(0, 0, 100, 100); c.clip();
     if (id === 'parlour_funk') { // 鐘樓與放射光
-      R('#a82b24', 0, 0, 100, 100); rays('#c8463a', 62, 44, 12);
+      R('#a5332a', 0, 0, 100, 100); rays('#ff7d6a', 62, 44, 12);
       R(K, 34, 66, 66, 34); R(K, 46, 40, 32, 30); R(K, 52, 22, 20, 20); P(K, 49, 23, 62, 8, 75, 23);
-      O('#f0d078', 62, 49, 11); O('#fff6dd', 62, 49, 8); S(K, 2.2, 'M62 43V49L67 52');
-      for (let i = 0; i < 5; i++) R('#f0d078', 40 + i * 11, 76, 6, 13);
+      O('#f6c453', 62, 49, 11); O('#eae3d0', 62, 49, 8); S(K, 2.2, 'M62 43V49L67 52');
+      for (let i = 0; i < 5; i++) R('#f6c453', 40 + i * 11, 76, 6, 13);
     } else if (id === 'asakusa_swing') { // 大燈籠
-      R('#1c5e48', 0, 0, 100, 100); R('#f5dc8c', 24, 12, 76, 5); R(K, 24, 4, 76, 8);
-      F('#d8452f', 'M42 32C30 44 30 70 42 82H82C94 70 94 44 82 32Z');
-      S('#8e2418', 2, 'M35 45H89M33 57H91M35 69H89');
-      R(K, 44, 25, 36, 8); R(K, 44, 81, 36, 8); R('#f5dc8c', 60, 89, 4, 11); R(K, 53, 41, 18, 32); R('#f5dc8c', 56, 45, 12, 3); R('#f5dc8c', 56, 53, 12, 3); R('#f5dc8c', 60.5, 45, 3, 24);
+      R('#3d55c2', 0, 0, 100, 100); R('#f6c453', 24, 12, 76, 5); R(K, 24, 4, 76, 8);
+      F('#ff7d6a', 'M42 32C30 44 30 70 42 82H82C94 70 94 44 82 32Z');
+      S('#a5332a', 2, 'M35 45H89M33 57H91M35 69H89');
+      R(K, 44, 25, 36, 8); R(K, 44, 81, 36, 8); R('#f6c453', 60, 89, 4, 11); R(K, 53, 41, 18, 32); R('#f6c453', 56, 45, 12, 3); R('#f6c453', 56, 53, 12, 3); R('#f6c453', 60.5, 45, 3, 24);
     } else if (id === 'neon_citypop') { // 霓虹夜街
-      R('#16243f', 0, 0, 100, 100); O('#f4c9d6', 72, 26, 13); O('#16243f', 66, 22, 11);
-      R('#0b1222', 24, 50, 18, 50); R('#0b1222', 46, 36, 18, 64); R('#0b1222', 70, 46, 28, 54);
-      [[28, 56], [34, 56], [28, 66], [51, 60], [57, 68], [51, 76], [76, 70], [88, 78], [82, 62]].forEach(([x, y]) => R('#f5dc8c', x, y, 4, 5));
-      S('#ff6a9b', 3, 'M50 42H60V54H50Z'); S('#5fe0d0', 3, 'M75 52H93'); S('#5fe0d0', 3, 'M33 72V90'); S('#ff6a9b', 3, 'M77 90H93');
+      R('#3d55c2', 0, 0, 100, 100); O('#eae3d0', 72, 26, 13); O('#3d55c2', 66, 22, 11);
+      R('#29211f', 24, 50, 18, 50); R('#29211f', 46, 36, 18, 64); R('#29211f', 70, 46, 28, 54);
+      [[28, 56], [34, 56], [28, 66], [51, 60], [57, 68], [51, 76], [76, 70], [88, 78], [82, 62]].forEach(([x, y]) => R('#f6c453', x, y, 4, 5));
+      S('#ff7d6a', 3, 'M50 42H60V54H50Z'); S('#eae3d0', 3, 'M75 52H93'); S('#eae3d0', 3, 'M33 72V90'); S('#ff7d6a', 3, 'M77 90H93');
     } else if (id === 'ginza_bossa') { // 咖啡杯
-      R('#d8a24a', 0, 0, 100, 100); O('#eec77c', 62, 48, 34);
-      S('#fff3d6', 4, 'M52 38C46 30 58 26 52 16M66 38C60 30 72 26 66 16');
-      F('#5b2d14', 'M38 46H80C80 66 74 76 59 76S38 66 38 46Z'); S('#5b2d14', 5, 'M79 51C92 50 90 66 75 66');
-      F('#2b140a', 'M30 80H88C82 88 36 88 30 80Z'); R('#f0d078', 43, 53, 32, 3);
+      R('#f6c453', 0, 0, 100, 100); O('#ff7d6a', 62, 48, 34);
+      S('#eae3d0', 4, 'M52 38C46 30 58 26 52 16M66 38C60 30 72 26 66 16');
+      F('#29211f', 'M38 46H80C80 66 74 76 59 76S38 66 38 46Z'); S('#29211f', 5, 'M79 51C92 50 90 66 75 66');
+      F('#a5332a', 'M30 80H88C82 88 36 88 30 80Z'); R('#f6c453', 43, 53, 32, 3);
     } else if (id === 'kyoto_matsuri') { // 花火與團扇
-      R('#4b1f3d', 0, 0, 100, 100);
+      R('#29211f', 0, 0, 100, 100);
       const burst = (x, y, r, col) => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; S(col, 2, `M${x + Math.cos(a) * r * 0.35} ${y + Math.sin(a) * r * 0.35}L${x + Math.cos(a) * r} ${y + Math.sin(a) * r}`); } };
-      burst(46, 24, 16, '#f7c948'); burst(83, 20, 11, '#8fe0d4');
-      R('#e9c48a', 59, 80, 6, 20); O('#fff3e4', 62, 62, 25); O('#e0506f', 62, 62, 14); S('#c99a5c', 2, 'M62 87V76');
+      burst(46, 24, 16, '#f6c453'); burst(83, 20, 11, '#eae3d0');
+      R('#f6c453', 59, 80, 6, 20); O('#eae3d0', 62, 62, 25); O('#ff7d6a', 62, 62, 14); S('#29211f', 2, 'M62 87V76');
     } else if (id === 'teito_boss') { // 怪盜與月
-      R('#23282e', 0, 0, 100, 100); O('#f0d078', 62, 46, 32);
-      R(K, 48, 14, 28, 22); R('#a82b24', 48, 29, 28, 5); R(K, 38, 35, 48, 6);
-      F('#f1dcc0', 'M49 41H75V50C75 60 69 66 62 66S49 60 49 50Z'); F(K, 'M47 44H77V49C77 55 66 55 62 50C58 55 47 55 47 49Z'); O('#fff', 55, 48, 2.4); O('#fff', 69, 48, 2.4);
-      F(K, 'M24 100C28 76 42 68 52 64L62 74L72 64C82 68 96 76 100 100Z'); P('#a82b24', 62, 74, 53, 69, 53, 80); P('#a82b24', 62, 74, 71, 69, 71, 80);
+      R('#3d55c2', 0, 0, 100, 100); O('#f6c453', 62, 46, 32);
+      R(K, 48, 14, 28, 22); R('#a5332a', 48, 29, 28, 5); R(K, 38, 35, 48, 6);
+      F('#eae3d0', 'M49 41H75V50C75 60 69 66 62 66S49 60 49 50Z'); F(K, 'M47 44H77V49C77 55 66 55 62 50C58 55 47 55 47 49Z'); O('#eae3d0', 55, 48, 2.4); O('#eae3d0', 69, 48, 2.4);
+      F(K, 'M24 100C28 76 42 68 52 64L62 74L72 64C82 68 96 76 100 100Z'); P('#a5332a', 62, 74, 53, 69, 53, 80); P('#a5332a', 62, 74, 71, 69, 71, 80);
     } else if (id === 'shonan_aor') { // 夕陽海面與椰子樹
-      R('#f58a4b', 0, 0, 100, 100); R('#f9b95c', 0, 0, 100, 26); O('#fff0a3', 64, 56, 24); R('#0e7490', 0, 60, 100, 40);
-      [[50, 66, 30], [56, 74, 24], [46, 82, 34]].forEach(([x, y, w]) => R('#fde9a0', x, y, w, 3));
+      R('#ff7d6a', 0, 0, 100, 100); R('#f6c453', 0, 0, 100, 26); O('#eae3d0', 64, 56, 24); R('#3d55c2', 0, 60, 100, 40);
+      [[50, 66, 30], [56, 74, 24], [46, 82, 34]].forEach(([x, y, w]) => R('#eae3d0', x, y, w, 3));
       S(K, 4, 'M36 100C38 74 40 56 46 34'); [['M46 34C36 24 30 30 28 38'], ['M46 34C40 20 32 18 26 22'], ['M46 34C50 20 60 18 66 24'], ['M46 34C58 28 64 34 66 42']].forEach(([d]) => S(K, 5, d));
     } else if (id === 'kamogawa_rain') { // 雨中紙傘
-      R('#1f5d5a', 0, 0, 100, 100); [[30, 8], [44, 2], [60, 8], [76, 2], [92, 10], [34, 66], [92, 64], [84, 82], [40, 86]].forEach(([x, y]) => S('#9fd0c6', 1.8, `M${x} ${y}L${x - 4} ${y + 13}`));
-      F('#c8463a', 'M28 56C32 32 48 22 62 22S92 32 96 56Z'); S('#8e2418', 2, 'M62 22L44 56M62 22V56M62 22L80 56'); S('#f3e6cb', 3, 'M34 45C48 37 76 37 90 45');
-      S(K, 4, 'M62 16V90'); R('#17403f', 24, 90, 76, 10);
+      R('#3d55c2', 0, 0, 100, 100); [[30, 8], [44, 2], [60, 8], [76, 2], [92, 10], [34, 66], [92, 64], [84, 82], [40, 86]].forEach(([x, y]) => S('#eae3d0', 1.8, `M${x} ${y}L${x - 4} ${y + 13}`));
+      F('#ff7d6a', 'M28 56C32 32 48 22 62 22S92 32 96 56Z'); S('#a5332a', 2, 'M62 22L44 56M62 22V56M62 22L80 56'); S('#eae3d0', 3, 'M34 45C48 37 76 37 90 45');
+      S(K, 4, 'M62 16V90'); R('#29211f', 24, 90, 76, 10);
     } else if (id === 'shibuya_soul') { // 黃昏與鋼琴鍵
-      R('#e8793a', 0, 0, 100, 100); R('#c9502b', 0, 44, 100, 56); O('#ffe08a', 62, 44, 20, Math.PI, 0);
-      R('#5a1f14', 24, 34, 12, 30); R('#5a1f14', 84, 26, 16, 38); R('#5a1f14', 38, 46, 10, 18); R('#5a1f14', 74, 44, 10, 20);
-      R(K, 24, 62, 76, 38); for (let i = 0; i < 6; i++) R('#fff3dc', 26 + i * 12.4, 66, 11, 34); [0, 1, 3, 4].forEach(i => R(K, 34.5 + i * 12.4, 66, 7, 19));
+      R('#f6c453', 0, 0, 100, 100); R('#a5332a', 0, 44, 100, 56); O('#ff7d6a', 62, 44, 20, Math.PI, 0);
+      R('#29211f', 24, 34, 12, 30); R('#29211f', 84, 26, 16, 38); R('#29211f', 38, 46, 10, 18); R('#29211f', 74, 44, 10, 20);
+      R(K, 24, 62, 76, 38); for (let i = 0; i < 6; i++) R('#eae3d0', 26 + i * 12.4, 66, 11, 34); [0, 1, 3, 4].forEach(i => R(K, 34.5 + i * 12.4, 66, 7, 19));
     } else { // 箱根：山與湯煙
-      R('#2c5347', 0, 0, 100, 100); O('#f3e6cb', 80, 20, 8); P('#16302a', 22, 62, 62, 18, 102, 62); P('#f3e6cb', 50, 31, 62, 18, 74, 31, 67, 36, 62, 31, 56, 37);
-      S('#d8f3e6', 4.5, 'M46 64C38 54 52 50 46 40M62 64C54 54 68 50 62 42M78 64C70 54 84 50 78 40');
-      F('#b98a4e', 'M30 66H94L88 94H36Z'); S('#5b3a1c', 2.5, 'M32 74H92M34 84H90M48 67L50 93M62 67V93M76 67L74 93');
+      R('#a5332a', 0, 0, 100, 100); O('#eae3d0', 80, 20, 8); P('#29211f', 22, 62, 62, 18, 102, 62); P('#eae3d0', 50, 31, 62, 18, 74, 31, 67, 36, 62, 31, 56, 37);
+      S('#eae3d0', 4.5, 'M46 64C38 54 52 50 46 40M62 64C54 54 68 50 62 42M78 64C70 54 84 50 78 40');
+      F('#f6c453', 'M30 66H94L88 94H36Z'); S('#29211f', 2.5, 'M32 74H92M34 84H90M48 67L50 93M62 67V93M76 67L74 93');
     }
     c.restore();
   }
@@ -25383,27 +25401,76 @@
     const s = L(rec.name, rec.ja, rec.en), m = /^(.+?)\s*[·・]\s*(.+)$/.exec(s);
     return m ? [m[1], m[2]] : ['', s];
   };
+  // 封面過一次刀：邊緣抖一點、撒紙點。小封面用小張，圓標才用大張
+  const sleeveCuts = {};
+  function sleevePrint(id, S) {
+    const key = id + S;
+    if (sleeveCuts[key]) return sleeveCuts[key];
+    const mk = () => { const v = document.createElement('canvas'); v.width = v.height = S; return v; };
+    const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+    const wob = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(i) * (1 - u) + hash(i + 1) * u) * 2 - 1; };
+    const raw = mk(), out = mk(), a = raw.getContext('2d', { willReadFrequently: true }), b = out.getContext('2d'), k = S / 800;
+    a.scale(S / 100, S / 100); drawSleeveArt(a, id);
+    const from = new Uint32Array(a.getImageData(0, 0, S, S).data.buffer), img = b.createImageData(S, S), to = new Uint32Array(img.data.buffer);
+    const lim = v => Math.max(0, Math.min(S - 1, v)), dy = [], dx = [];
+    for (let i = 0; i < S; i++) { dy[i] = Math.round(wob(i / k / 26) * 5 * k); dx[i] = Math.round(wob(i / k / 22 + 90) * 5 * k); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = lim(x - dx[y]); to[y * S + x] = from[lim(y - dy[u]) * S + u]; }
+    b.putImageData(img, 0, 0);
+    b.fillStyle = PRINT.PP; b.globalAlpha = 0.55;
+    for (let i = 0; i < 90; i++) { b.beginPath(); b.arc(hash(i) * S, hash(i + 400) * S, (0.8 + hash(i + 800) * 2.4) * k, 0, 7); b.fill(); }
+    return (sleeveCuts[key] = out);
+  }
   function buildJukeShelf() {
     jukeBuilt = save.settings.lang;
     jukeboxList.innerHTML = '';
-    const au = document.createElement('button'); // 第一條：跟著關卡放（以前藏在「再點一次」裡，玩家找不到）
-    au.type = 'button'; au.className = 'sleeve own by-stage'; au.dataset.rec = 'auto';
-    au.innerHTML = `<span class="sleeve-face"><canvas width="216" height="216"></canvas><em>${L('隨關卡', '台に合わせて', 'By stage')}</em><u></u></span>`;
-    const ac = au.querySelector('canvas').getContext('2d');
-    ac.fillStyle = '#3d55c2'; ac.fillRect(0, 0, 216, 216);
-    ac.drawImage(uiIconCanvas('stages', '#eae3d0'), 28, 28, 160, 160);
-    au.addEventListener('click', () => { equipRecord({ id: 'auto' }); renderJukeboxList(); });
-    jukeboxList.appendChild(au);
-    RECORDS.forEach(rec => {
-      const b = document.createElement('button');
+    // 前兩格：跟著關卡放（以前藏在「再點一次」裡，玩家找不到）、隨機
+    const modes = { auto: ['stages', PRINT.U, L('隨關卡', 'おまかせ', 'Auto')], shuffle: ['dice', '#a5332a', L('隨機', 'ランダム', 'Shuffle')] };
+    [{ id: 'auto' }, { id: 'shuffle' }, ...RECORDS].forEach(rec => {
+      const mode = modes[rec.id], b = document.createElement('button');
       b.type = 'button'; b.className = 'sleeve'; b.dataset.rec = rec.id;
-      b.style.setProperty('--lab', rec.labelCol); b.style.setProperty('--ring', rec.ringCol);
-      b.innerHTML = `<span class="sleeve-face"><canvas width="216" height="216"></canvas><em>${escHtml(L(...SLEEVE[rec.id][0]))}</em><u></u></span>`;
+      b.innerHTML = `<canvas width="168" height="168"></canvas><em>${escHtml(mode ? mode[2] : L(...SLEEVE[rec.id]))}</em><u class="hidden"></u>`;
       const c = b.querySelector('canvas').getContext('2d');
-      c.scale(2.16, 2.16);
-      drawSleeveArt(c, rec.id);
-      b.addEventListener('click', () => pickRecord(rec));
+      if (mode) { c.fillStyle = mode[1]; c.fillRect(0, 0, 168, 168); c.drawImage(uiIconCanvas(mode[0], PRINT.PP), 22, 22, 124, 124); }
+      else c.drawImage(sleevePrint(rec.id, 224), 50, 20, 174, 174, 0, 0, 168, 168);
+      b.addEventListener('click', () => {
+        if (!mode) { pickRecord(rec); return; }
+        if (rec.id === 'shuffle') shuffleNext(); // 已經在隨機，再點一次就換下一首
+        equipRecord(rec); renderJukeboxList();
+      });
       jukeboxList.appendChild(b);
+    });
+  }
+  // 唱盤從上往下看，大到超出畫面左邊；下半（曲名、音量、封面）多高，唱盤就用剩下的高度
+  let jukeSize = '';
+  function paintJukeDeck(id) {
+    const shop = window.SHOWA_TITLE, room = document.getElementById('jukeDeck'), plat = document.getElementById('jukePlatter');
+    const w = room.clientWidth, h = room.clientHeight, night = document.documentElement.dataset.skin !== 'day';
+    if (!w || !shop || !shop.pen) return;
+    const H = h - document.getElementById('jukeLow').offsetHeight - 30, rad = Math.min(w * 0.54, H * 0.53, 260), cx = w * 0.4, cy = H - rad * 0.96, size = [w, h, H, night].join();
+    if (size !== jukeSize) {
+      jukeSize = size;
+      const cv = document.getElementById('jukeScene'), x = cv.getContext('2d');
+      cv.width = w * 2; cv.height = h * 2; x.scale(2, 2);
+      shop.pen(x, 1, p => {
+        p.grp(86); p.box(-6, -6, w + 12, h + 12, night ? PRINT.K : '#cfc19c'); p.box(-6, -6, w + 12, H + 6, night ? '#a5332a' : PRINT.PP);
+        for (let i = 0; i < 20; i++) { const y = H * (i + 0.5) / 20, a = (i * 0.618 % 1) * w * 0.5, l = w * (0.2 + (i * 0.37 % 1) * 0.3); p.brush([[a, y], [a + l / 2, y + 2], [a + l, y]], 2.4, night ? '#8c2a22' : '#d3c8ab', [0.2, 0.1]); }
+        p.brush([[-4, H], [w / 2, H + 1.5], [w + 4, H]], 6, night ? PRINT.PP : PRINT.K, [1, 1]);
+        p.disc(cx, cy, rad + 15, PRINT.K); p.disc(cx, cy, rad + 11, night ? PRINT.PP : PRINT.U);
+        for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; p.disc(cx + Math.cos(a) * (rad + 5.5), cy + Math.sin(a) * (rad + 5.5), 1.9, night ? PRINT.K : PRINT.PP); }
+      });
+      Object.assign(plat.style, { left: `${cx - rad}px`, top: `${cy - rad}px`, width: `${rad * 2}px`, height: `${rad * 2}px` });
+      room.querySelector('.juke-arm').style.transform = `scale(${Math.min(1.1, (H - 70) / 320)})`;
+    }
+    const cv = plat.querySelector('canvas'), q = Math.round(rad * 4), key = id + q;
+    if (cv.dataset.key === key) return;
+    cv.dataset.key = key; cv.width = cv.height = q;
+    const x = cv.getContext('2d'), m = q / 2, l = m * 0.4;
+    shop.pen(x, 1.2, p => {
+      p.grp(80); p.disc(m, m, m - 3, PRINT.K);
+      for (let r = m * 0.93, i = 0; r > l + m * 0.06; r -= m * 0.075, i++) { const a = i * 2.4; x.strokeStyle = i % 3 ? '#40353a' : '#5d504a'; x.lineWidth = q / 260 * (1 + (i * 0.618 % 1)); x.beginPath(); x.arc(m, m, r, a, a + 4.6 + (i * 0.37 % 1)); x.stroke(); }
+      x.fillStyle = 'rgba(234, 227, 208, 0.16)'; [0.5, 0.5 + Math.PI].forEach(a => { x.beginPath(); x.moveTo(m, m); x.arc(m, m, m * 0.94, a, a + 0.26); x.fill(); });
+      x.save(); x.beginPath(); x.arc(m, m, l, 0, 7); x.clip(); x.drawImage(sleevePrint(id, 600), 150, 72, 450, 450, m - l, m - l, l * 2, l * 2); x.restore();
+      p.loop(m, m, l, l, q / 70, PRINT.PP); p.disc(m, m, q * 0.017, PRINT.PP); p.loop(m, m, q * 0.017, q * 0.017, q / 160, PRINT.K);
     });
   }
   // 已有的唱片：點了直接換上；沒買的：點了試聽，再點一次停
@@ -25450,10 +25517,6 @@
     const $ = id => document.getElementById(id);
     const rec = activeRecord(), owned = save.unlockedRecords || ['parlour_funk'], has = owned.includes(rec.id);
     const on = !!(save.settings.bgm || previewRecordId), vol = save.settings.bgmVol ?? 80;
-    jukeboxTitle.textContent = L('黑膠點唱機', 'レコード喫茶', 'Jukebox');
-    setWood(jukeboxTitle);
-    $('jukeDeck').style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    $('jukeShelf').style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     jukeboxGemsVal.textContent = save.gems;
     jukeboxVolRange.value = String(vol);
     jukeboxVolRange.setAttribute('aria-label', L('音量', '音量', 'Volume'));
@@ -25463,53 +25526,53 @@
     mix.classList.toggle('hidden', !(save.settings.mixAudio && !audioSessionSupported()));
     mix.textContent = L('與手機音樂並存中：唱片只有試聽會響', '他アプリの音楽と共存中：レコードは試聴のみ', 'Phone music mode: records only play as previews');
 
-    // 唱盤：換片才重播落片動畫，其他更新不打斷轉動
     const deck = $('jukeDeck'), plat = $('jukePlatter');
     deck.classList.toggle('on', on);
-    if (plat.dataset.rec !== rec.id) {
-      plat.dataset.rec = rec.id;
-      plat.classList.remove('drop'); void plat.offsetWidth; plat.classList.add('drop');
-    }
-    plat.style.setProperty('--lab', rec.labelCol); plat.style.setProperty('--ring', rec.ringCol);
-    $('jukeLabel').textContent = L(...SLEEVE[rec.id][0]);
     const [place, tune] = jukeName(rec);
-    const auto = !previewRecordId && save.equippedRecord === 'auto' ? L('隨關卡', '台に合わせて', 'By stage') : '';
-    $('jukeInfo').innerHTML = `${auto ? `<small>${auto}</small>` : ''}${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>`;
+    $('jukeInfo').innerHTML = `${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>`;
     const pw = L(on ? '停止' : '播放', on ? '停止' : '再生', on ? 'Stop' : 'Play');
     jukeboxBgmToggle.innerHTML = `<i class="${on ? 'ja-stop' : 'ja-play'}"></i>`;
     jukeboxBgmToggle.setAttribute('aria-label', pw);
     plat.setAttribute('aria-label', pw);
 
-    // 紅燈亮在選的那條；隨關卡時，正在放的那張只有底色變黃
-    const eqId = save.equippedRecord || 'auto';
-    jukeboxList.querySelector('.by-stage u').className = eqId === 'auto' ? 'now' : 'hidden';
-    jukeboxList.querySelector('.by-stage u').textContent = L('使用中', '使用中', 'In use');
-    jukeboxList.querySelectorAll('.sleeve:not(.by-stage)').forEach(b => {
-      const r = RECORDS.find(q => q.id === b.dataset.rec), mine = owned.includes(r.id), eq = eqId === r.id;
+    // 淺紅框＝選的那張（試聽中就是試聽那張）；隨關卡時，正在放的那張只有框變粗
+    const pick = previewRecordId || save.equippedRecord || 'auto';
+    jukeboxList.querySelectorAll('.sleeve').forEach(b => {
+      const r = RECORDS.find(q => q.id === b.dataset.rec), sel = b.dataset.rec === pick;
+      b.classList.toggle('sel', sel);
+      b.setAttribute('aria-pressed', String(sel));
+      if (!r) return;
+      const mine = owned.includes(r.id), tag = b.querySelector('u');
       b.classList.toggle('out', r.id === rec.id);
-      b.classList.toggle('own', mine);
-      const tag = b.querySelector('u');
-      tag.className = mine ? (eq ? 'now' : 'hidden') : '';
-      tag.innerHTML = mine ? L('使用中', '使用中', 'In use') : `<i class="jukebox-ingot"></i>${r.price}`;
+      tag.classList.toggle('hidden', mine);
+      tag.innerHTML = `<i class="jukebox-ingot"></i>${r.price}`;
       b.setAttribute('aria-label', `${L(r.name, r.ja, r.en)}${mine ? '' : ` ${r.price}`}`);
     });
 
     const buy = $('jukeBuy'), lack = rec.price - save.gems;
     buy.disabled = has || lack > 0;
-    buy.classList.toggle('worn', has);
     buy.classList.toggle('hidden', has);
-    buy.innerHTML = has ? L('使用中', '使用中', 'In use')
-      : `${lack > 0 ? L('還差', 'あと', 'Need') : L('買下', '購入', 'Buy')}<span class="cost"><i class="jukebox-ingot"></i>${lack > 0 ? lack : rec.price}</span>`;
-    closeMusicBtn.textContent = L('返回', '戻る', 'Back');
+    buy.innerHTML = `${lack > 0 ? L('還差', 'あと', 'Need') : L('買下', '購入', 'Buy')}<span class="cost"><i class="jukebox-ingot"></i>${lack > 0 ? lack : rec.price}</span>`;
+    closeMusicBtn.setAttribute('aria-label', L('返回', '戻る', 'Back'));
+
+    // 換片：唱臂抬起來、新唱片落下、唱臂再放下；其他更新不打斷轉動
+    paintJukeDeck(rec.id);
+    if (plat.dataset.rec !== rec.id) {
+      plat.dataset.rec = rec.id;
+      deck.classList.remove('swap'); void plat.offsetWidth; deck.classList.add('swap');
+      clearTimeout(jukeSwapT); jukeSwapT = setTimeout(() => deck.classList.remove('swap'), 420);
+    }
   }
+  let jukeSwapT = 0;
 
   function openMusicModal() {
     settingsModal.classList.add('hidden');
     if (!(save.shopSeen && save.shopSeen.juke)) { save.shopSeen = { ...(save.shopSeen || {}), juke: 1 }; persist(); updateSignboardVinyl(); }
+    musicModal.classList.remove('hidden'); // 先打開才量得到大小
     renderJukeboxList();
-    musicModal.classList.remove('hidden');
   }
 
+  window.addEventListener('resize', () => { if (!musicModal.classList.contains('hidden')) renderJukeboxList(); });
   if (musicMenuBtn) musicMenuBtn.addEventListener('click', openMusicModal);
   if (signVinylBtn) signVinylBtn.addEventListener('click', openMusicModal);
   jukeboxBgmToggle.addEventListener('click', toggleJukePower);
