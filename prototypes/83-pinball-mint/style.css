@@ -6261,6 +6261,12 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .bk-goods button.off { opacity: 0.3; }
 .bk-goods canvas { display: block; width: 72px; max-width: 86%; margin: 0 auto 4px; }
 .bk-goods b { display: flex; align-items: center; justify-content: center; min-height: 34px; font-size: 15px; font-weight: 900; line-height: 1.12; }
+.nail-tip { text-align: center; }
+.nail-tip canvas { display: block; width: auto; height: min(46vh, 340px); margin: 0 auto 10px; border: 2px solid #29211f; border-radius: 5px; }
+.nail-tip p { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 0; font-size: 16px; font-weight: 900; }
+.nail-tip p small { margin-left: auto; font-size: 14px; font-weight: 700; }
+.nail-tip .no { color: #a82b24; }
+.nail-tip .yes { align-self: center; width: 13px; height: 13px; border: 3px solid #1f5f4a; border-radius: 50%; }
 .bk-say { margin: 16px 0 0; color: #eae3d0; text-align: center; }
 .bk-say b { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 17px; font-weight: 900; line-height: 1.3; text-wrap: balance; }
 .bk-say span { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; }

@@ -5771,7 +5771,7 @@
   let storyIdx = 0;
   let storyOpts = {};
   let storyCatSeen = false;
-  let storyActor = false; // 開場：墨丸由 story-cat.js 演
+  let storyActor = false, storyAct = ''; // 劇情裡的墨丸由 story-cat.js 演
   let typeTimer = null;
   let typeFull = '';
 
@@ -5891,9 +5891,12 @@
     storyOpts = opts;
     storyCatSeen = false;
     delete storyBg.dataset.bg;
-    storyActor = slides === STORY_DATA.prologue && !!window.KekkaiStoryCat;
+    // 墨丸有台詞的劇情都由 story-cat.js 演
+    const acts = slides.map((s) => s.act).filter(Boolean);
+    storyActor = acts.length > 0 && !!window.KekkaiStoryCat;
+    storyAct = '';
     storyOverlay.classList.toggle('is-prologue', slides === STORY_DATA.prologue);
-    if (storyActor) window.KekkaiStoryCat.mount(storyPortrait.parentElement);
+    if (storyActor) window.KekkaiStoryCat.mount(storyPortrait.parentElement, slides === STORY_DATA.prologue ? null : acts);
     else if (window.KekkaiStoryCat) window.KekkaiStoryCat.unmount();
     storyOverlay.classList.add('open');
     renderStorySlide();
@@ -5904,8 +5907,8 @@
     const s = storyQueue[storyIdx];
     if (!s) return;
     const [zoom, zx, zy] = s.shot || [1, 0, 0];
-    const cam = s.act && storyActor
-      ? window.KekkaiStoryCat.camera(s.act, storyBg, storyBg.parentElement.clientWidth, storyBox.offsetTop)
+    const cam = storyAct && storyActor
+      ? window.KekkaiStoryCat.camera(storyAct, storyBg, storyBg.parentElement.clientWidth, storyBox.offsetTop, slideBg(s))
       : `translate(${((1 - zoom) * zx).toFixed(2)}%, ${((1 - zoom) * zy).toFixed(2)}%) scale(${zoom})`;
     storyBg.style.transform = cam;
     storyPortrait.parentElement.style.transform = cam;
@@ -5935,8 +5938,11 @@
     storyNextBtn.classList.toggle('show', isLast);
     playFx(s.fx);
     storyText.textContent = trText(s.text); // 先放整句量對話框多高，墨丸才不會被蓋住
+    // 別人說話時，墨丸還在同一個地方就留在台上接著演
+    const before = storyQueue[storyIdx - 1];
+    storyAct = s.act || (storyAct && before && slideBg(before) === slideBg(s) && !storyOverlay.classList.contains('is-prologue') ? storyAct : '');
     aimStory();
-    if (storyActor) window.KekkaiStoryCat.play(slideBg(s), s.act);
+    if (storyActor) window.KekkaiStoryCat.play(slideBg(s), storyAct);
     typeText(s.text);
   }
 

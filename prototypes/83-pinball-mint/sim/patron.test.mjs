@@ -136,6 +136,7 @@ for (const r of [null, { s: 3, won: true, t: Date.now() }, { s: 3, won: false, n
 save.patrons = Object.fromEntries(PATRON_IDS.map(id => [id, { n: 3, last: 'win' }]));
 save.brokerBox = { d: api.getTodayKey(), k: 'oni_gawara', held: false }; // 黑市商人沒貨時的平常樣子；有貨時見 broker.test
 save.kidLoan = { d: api.getTodayKey(), id: 'glass', st: 'done' }; // 小學生今天借過了；能借時見 kid-loan.test
+save.bowl = { d: api.getTodayKey() }; save.rivalBet = { d: api.getTodayKey(), s: 3, pay: 50, st: 'done' }; save.trainDay = { d: api.getTodayKey(), paid: true }; // 其他四位今天也沒事；有事時見 patron-hub.test
 save.eggs = { negi: 1 }; // 蔥已經挑完；還沒挑完時見下面
 const crowd = [0, 0, 0], faces = new Set();
 for (let i = 0; i < 400; i++) { save.lastRun = { s: 3, won: true, t: 1e12 + i * 98765 }; const h = api.patronHere(); crowd[h.length] += 1; h.forEach(x => faces.add(x)); }
