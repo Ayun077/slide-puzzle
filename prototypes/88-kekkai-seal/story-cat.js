@@ -5,6 +5,10 @@
   const X0 = 5, Y0 = 8, SPAN = 590, FEET = 340 / 356, RATIO = 427 / 460, COL = 4, FPS = 12;
   const SHEETS = { wake: 6, sniff: 11, move: 6, book: 11, bookprop: 5, bookarm: 5, count: 9, countprop: 4, countarm: 5, pile: 3, track: 8, tangle: 9, lounge: 7 };
   const OPENING = Object.keys(SHEETS);
+  /* 補畫的中間格（story-frames.js，由 tools/story_cat.py 產生）：n＝總格數，p['3-4']＝[從第幾格開始, 補幾張, 幾毫秒接完, 倒著播] */
+  const FRAMES = root.KEKKAI_STORY_FRAMES || {}, SCOL = 8, VER = 4;
+  const url = (n) => `assets/story/${n}.webp?v=${VER}`;
+  const ALSO = { book: ['bookarm'], count: ['countarm'] };
   const CROUCH = 0, JUMP = 1, WALK = [2, 3, 4, 5];
   /* 桌上三個位置，由右往左走：紙堆 → 百鬼錄 → 算盤 */
   const PILE = { x: 1030, y: 790, w: 290 }, TOP = 724, BOOK = { x: 842, y: 782 }, COUNT = { x: 634, y: 784 }, AISLE = { x: 284, y: 806 };
@@ -200,11 +204,33 @@
     parent.appendChild(box);
     stage = { parent, box, props: !acts, scene: '', enter: false };
     layers = { pile: layer('pile', 1), cat: layer('cat', 2), book: layer('prop', 3), count: layer('prop', 3), arm: layer('arm', 4), papers: [], scraps: [] };
-    for (let i = 0; i < 6; i++) layers.papers.push(layer('paper', 5));
+    for (let i = 0; i < 6; i++) layers.papers.push(layer(i % 3 === 2 ? 'paper is-back' : 'paper', 5));
     for (let i = 0; i < 4; i++) layers.scraps.push(layer('scrap', 5));
-    stage.imgs = (acts ? ['move', ...new Set(acts)] : OPENING).map((n) => { const im = new Image(); im.src = `assets/story/${n}.webp?v=3`; im.decode().catch(() => {}); return im; });
+    stage.imgs = {};
+    warm(acts ? ['move'] : ['pile', 'bookprop', 'countprop', 'move']);
     size = 0; act = '';
     raf = root.requestAnimationFrame(tick);
+  }
+  /** 先把接下來要用的圖載好、解開；一次只留幾張，整段一起放會吃掉手機一兩百 MB 記憶體 */
+  function warm(names) {
+    if (!stage) return;
+    names.filter(Boolean).flatMap((n) => [n, ...(ALSO[n] || [])]).forEach((n) => {
+      if (!SHEETS[n]) return;
+      const im = stage.imgs[n] || new Image();
+      delete stage.imgs[n];
+      stage.imgs[n] = im;
+      if (!im.src) { im.src = url(n); im.decode().catch(() => {}); }
+    });
+    Object.keys(stage.imgs).slice(0, -10).forEach((n) => delete stage.imgs[n]);
+  }
+  /** 換格時不直接跳過去，先走完補畫的中間格 */
+  function tween(l, sheet, f, t) {
+    if (l.on !== sheet || t < l.t0) { l.on = sheet; l.f = f; l.tw = null; l.t0 = t; }
+    if (f !== l.f) { l.tw = ((FRAMES[sheet] || {}).p || {})[`${l.f}-${f}`]; l.f = f; l.t0 = t; }
+    if (!l.tw) return f;
+    const [from, n, ms, back] = l.tw, j = Math.floor((t - l.t0) * 1000 / ms * (n + 1));
+    if (j >= n) { l.tw = null; return f; }
+    return from + (back ? n - 1 - j : j);
   }
   function unmount() {
     if (raf) root.cancelAnimationFrame(raf);
@@ -212,21 +238,22 @@
     if (stage) { stage.box.remove(); stage.parent.parentElement.classList.remove('lamp-off'); }
     stage = layers = null;
   }
-  function put(l, sheet, f, x, y, w) {
+  function put(l, sheet, f, x, y, w, t) {
+    if (sheet) f = tween(l, sheet, f, t); else l.on = '';
     const key = sheet ? `${sheet},${f},${x.toFixed(1)},${y.toFixed(1)},${size}` : '';
     if (l.last === key) return;
     l.last = key;
     const st = l.el.style;
     if (!sheet) { st.visibility = 'hidden'; return; }
-    const n = SHEETS[sheet], pw = w * size, ph = pw * RATIO, cols = Math.min(COL, n);
+    const n = (FRAMES[sheet] || {}).n || SHEETS[sheet], pw = w * size, ph = pw * RATIO;
     if (l.sheet !== sheet || l.size !== size) {
       l.sheet = sheet; l.size = size;
       st.width = `${pw}px`; st.height = `${ph}px`;
-      st.backgroundImage = `url(assets/story/${sheet}.webp?v=3)`;
-      st.backgroundSize = `${pw * cols}px ${ph * Math.ceil(n / COL)}px`;
+      st.backgroundImage = `url(${url(sheet)})`;
+      st.backgroundSize = `${pw * Math.min(SCOL, n)}px ${ph * Math.ceil(n / SCOL)}px`;
     }
     st.visibility = 'visible';
-    st.backgroundPosition = `${-(f % COL) * pw}px ${-Math.floor(f / COL) * ph}px`;
+    st.backgroundPosition = `${-(f % SCOL) * pw}px ${-Math.floor(f / SCOL) * ph}px`;
     st.transform = `translate(${(x - X0) * size - pw / 2}px, ${(y - Y0) * size - ph * FEET}px)`;
   }
   function bit(l, on, x, y, a, k) {
@@ -239,13 +266,13 @@
     const desk = stage.props && stage.scene === 'office';
     const s = act ? ACTS[act](t) : {};
     if (!!s.dark !== !!stage.dark) { stage.dark = !!s.dark; stage.parent.parentElement.classList.toggle('lamp-off', stage.dark); }
-    put(layers.pile, desk && 'pile', s.pile || 0, PILE.x, PILE.y, PILE.w);
-    put(layers.book, desk && 'bookprop', s.book || 0, BOOK.x, BOOK.y, W.book);
-    put(layers.count, desk && 'countprop', s.count || 0, COUNT.x, COUNT.y + (s.kick || 0), W.count);
+    put(layers.pile, desk && 'pile', s.pile || 0, PILE.x, PILE.y, PILE.w, t);
+    put(layers.book, desk && 'bookprop', s.book || 0, BOOK.x, BOOK.y, W.book, t);
+    put(layers.count, desk && 'countprop', s.count || 0, COUNT.x, COUNT.y + (s.kick || 0), W.count, t);
     const c = s.cat;
     layers.cat.el.style.zIndex = s.behind ? 0 : 2;
-    put(layers.cat, c && c.sheet, c && c.f, c && c.x, c && c.y, c && c.w);
-    put(layers.arm, s.arm && c && s.arm[0], s.arm && s.arm[1], c && c.x, c && c.y + (s.kick || 0), c && c.w);
+    put(layers.cat, c && c.sheet, c && c.f, c && c.x, c && c.y, c && c.w, t);
+    put(layers.arm, s.arm && c && s.arm[0], s.arm && s.arm[1], c && c.x, c && c.y + (s.kick || 0), c && c.w, t);
     /* 被掀起來的求救紙：往上噴、翻著飄下來 */
     layers.papers.forEach((l, i) => {
       const u = (s.papers || 0) - i * 0.03, d = i % 2 ? 1 : -1;
@@ -262,14 +289,17 @@
     draw(still() ? 6 : (ts - start) / 1000);
   }
   /** scene：現在的場景；name：這一頁的動作，沒有就只擺道具 */
-  function play(scene, name) {
+  /** soon：再下一頁的動作，先載 */
+  function play(scene, name, soon) {
     if (!stage) return;
+    warm([name, ...(soon || [])]);
     const next = ACTS[name] ? name : '';
     if (!stage.props && next && next === act && scene === stage.scene) return; // 同一個動作接著演，不要從頭來
     stage.enter = !stage.props && !act && scene === stage.scene && scene !== 'office' && !still();
     stage.scene = scene;
     act = next;
     start = 0;
+    [layers.pile, layers.book, layers.count, layers.cat, layers.arm].forEach((l) => { l.t0 = 0; });
     draw(0);
   }
   /** 鏡頭的 transform：把墨丸放在對話框上面那塊的中間，任何螢幕比例都不會被框蓋住、也不會拍到場景外 */
@@ -281,7 +311,7 @@
     const ty = Math.min(0, Math.max(floor + 40 - tall * z, floor - 34 - (base - Y0) * s * z));
     return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${z.toFixed(3)})`;
   }
-  root.KekkaiStoryCat = { mount, unmount, play, camera, has: (n) => !!ACTS[n],
+  root.KekkaiStoryCat = { mount, unmount, play, camera, has: (n) => !!ACTS[n], dev: { ACTS, MORE, OPENING },
     /* 首頁借同一套動作（assets/sumi_home/，每套換裝一份）：第幾格、共幾格、比坐姿大多少 */
     pose: (n, t) => { const m = HOME[n] || MORE[n]; return { f: frameOf(m, t), n: m.n, k: m.w / 262, cols: COL }; } };
 })(window);
