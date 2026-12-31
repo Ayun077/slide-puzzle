@@ -12,7 +12,7 @@ const TITLE = { dullahan: '頭被踢走了', werewolf: '投保的是人', yeti: 
 const ARCS = [
   { id: 'dullahan', who: 'dullahan', nodes: {
     start: { mood: 'sad', text: '「勇者把我的頭當球踢走了，我找了一個下午才撿回來。頭填了一張申請，身體也填了一張。」',
-      left: { label: '頭要自己抱好', stamp: 'deny', fx: DENY, after: '他回去練習抱緊一點。抱得太緊，鼻子有點歪。', next: 'neck' },
+      left: { label: '頭要自己抱好', stamp: 'deny', fx: DENY, after: '他回去練習抱緊一點。抱得太緊，面罩都歪了。', next: 'neck' },
       right: { label: '賠你看醫生', fx: { g: -1, c: 1 }, after: '醫生請他躺下。身體躺下了，頭還坐在椅子上看。', next: 'neck' },
       clause: { key: 'K1', label: '照條款：每戶一份', fx: {}, after: '頭看完條款，叫身體把兩張申請釘在一起。', next: 'neck' } },
     neck: { noVerify: true, mood: 'nervous', text: '「我怕又被踢走，就把頭綁回脖子上了。可是我三百年都抱在手上看，現在這樣好高，我會怕。」',

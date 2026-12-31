@@ -52,7 +52,7 @@ function eyesShape(y, gap = 13, style = 'round', cx = 50) {
     if (style === 'hollow') return `<ellipse cx="${x}" cy="${y}" rx="6" ry="7" fill="${INK}"/>`;
     if (style === 'wide') return `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" ${S}/><circle cx="${x}" cy="${y}" r="1.6" fill="${INK}"/>`;
     if (style === 'teary') return `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" ${S}/><circle cx="${x}" cy="${y + 1.5}" r="2.6" fill="${INK}"/><path d="M${x + 3} ${y + 6} q2 5 0 7 q-2 -2 0 -7" fill="#8fd0ff" stroke="${INK}" stroke-width="1.5"/>`;
-    return `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" ${S}/><circle cx="${x + 1}" cy="${y + 1}" r="2.6" fill="${INK}"/>`;
+    return `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" ${S}/><circle cx="${x}" cy="${y}" r="2.6" fill="${INK}"/>`;
   }).join('');
 }
 // 獨眼：一顆大眼睛，表情跟 eyes() 同一套
