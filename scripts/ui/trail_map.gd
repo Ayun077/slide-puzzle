@@ -34,6 +34,8 @@ var sel := 0                # 眼前這一層選中第幾個（-1 = 沒有）
 var touchable := true       # 出發前只能看、不能點
 var _world: Control
 var _person: Control
+var _lamp: Control   # 晚上：主角身邊的燈光，墊在按鍵下面
+var _bugs: Control   # 晚上：飄來飄去的螢火蟲
 var _foot := Vector2.ZERO
 var walking := false
 var _time := 0.0
@@ -57,6 +59,15 @@ func _ready() -> void:
 	_world.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_world.draw.connect(_draw_world)
 	add_child(_world)
+	if Look.late():
+		_lamp = Control.new()
+		_lamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_lamp.draw.connect(func() -> void: _shine(_lamp, Vector2(0, -20), 1.0))
+		_world.add_child(_lamp)
+		_bugs = Control.new()
+		_bugs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bugs.draw.connect(_draw_bugs)
+		_world.add_child(_bugs)
 	_person = Control.new()
 	_person.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_person.draw.connect(func() -> void:
@@ -66,7 +77,7 @@ func _ready() -> void:
 		Critters.person(_person, Vector2.ZERO, PERSON, _time, face, walking, false, look))
 	_world.resized.connect(_layout)
 	resized.connect(func() -> void: center_on(_here().y))
-	set_process(false)
+	set_process(_lamp != null)
 
 
 # ================= 位置 =================
@@ -104,10 +115,10 @@ func _layout() -> void:
 	if _world.size.x < 1.0:
 		return
 	for c in _world.get_children():
-		if c != _person:
+		if c != _person and c != _lamp and c != _bugs:
 			c.queue_free()
 	_foot = _here()
-	_person.position = _foot
+	_place()
 	var cur := int(run.get("floor", 0)) + 1
 	if run.has("seed"):
 		for f in range(maxi(1, cur - 3), Exp.seen_to(run) + 1):
@@ -119,6 +130,9 @@ func _layout() -> void:
 	if _person.get_parent() == null:
 		_world.add_child(_person)
 	_world.move_child(_person, -1)
+	if _bugs != null:
+		_bugs.size = _world.size  # 大小是零的話，捲上去之後整層會被略過不畫
+		_world.move_child(_bugs, -1)
 	_person.queue_redraw()
 	_world.queue_redraw()
 	center_on(_foot.y)
@@ -138,6 +152,8 @@ func _node_button(f: int, k: int, nodes: Array, cur: int) -> Control:
 	icon.position = (Vector2(s, s - 8.0) - icon.custom_minimum_size) * 0.5
 	icon.size = icon.custom_minimum_size
 	b.add_child(icon)
+	if Look.late() and not now:  # 晚上：遠的站牌暗一點，眼前能選的最亮
+		b.modulate = Color(0.72, 0.75, 0.94)
 	if done and not went:
 		b.modulate.a = 0.5
 	if done or not touchable:
@@ -168,16 +184,24 @@ func walk(k: int, then: Callable) -> void:
 	tw.tween_property(self, "_foot", _goal, 0.5)
 	tw.tween_callback(func() -> void:
 		walking = false
-		set_process(false)
-		_person.position = _foot
+		set_process(_lamp != null)
+		_place()
 		_person.queue_redraw()
 		then.call())
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_person.position = _foot
+	_place()
 	_person.queue_redraw()
+	if _bugs != null:
+		_bugs.queue_redraw()
+
+
+func _place() -> void:
+	_person.position = _foot
+	if _lamp != null:
+		_lamp.position = _foot.snapped(Vector2(U, U))
 
 
 # ================= 畫地圖 =================
@@ -198,6 +222,10 @@ func _draw_all() -> void:
 		PixelSprites.draw_at(_world, "tent", Vector2(w * 0.5 + 150, WORLD_H - CAMP + 8), 6.0, false, {}, PixelUi.INK)
 	_draw_clouds(w)
 	var cur := int(run.get("floor", 0)) + 1
+	if Look.night and run.has("seed") and touchable:
+		var near := Exp.layer(run, cur).size()
+		for k in near:
+			_shine(_world, spot(cur, k, near), 0.8)
 	for f in [5, 10, 15]:
 		_flag(f, cur)
 	if touchable and sel >= 0 and run.has("seed"):
@@ -240,6 +268,19 @@ func _draw_summit(w: float) -> void:
 			break
 		_world.draw_rect(Rect2(0, y, side, U), col)
 		_world.draw_rect(Rect2(w - side, y, side, U), col)
+	if not Look.night:
+		return
+	var r := RandomNumberGenerator.new()
+	r.seed = 7
+	for i in 90:  # 星星只在山的兩旁
+		var at := Vector2(r.randf_range(0.0, w), r.randf_range(0.0, 360.0)).snapped(Vector2(U, U))
+		if at.y < peak - 12.0 or absf(at.x - w * 0.5) > (at.y - peak) * 1.75 + 24.0:
+			_world.draw_rect(Rect2(at, Vector2(U, U)), Color("#fff6d0") if i % 3 else Color("#b9c8ec"))
+	var moon := Vector2(w - 92.0, 220.0).snapped(Vector2(U, U))
+	for y in range(-9, 10):
+		for x in range(-9, 10):
+			if Vector2(x, y).length() <= 9.2 and Vector2(x - 5, y + 3).length() > 8.2:
+				_world.draw_rect(Rect2(moon + Vector2(x, y) * U, Vector2(U, U)), Color("#fff4c8"))
 
 
 ## 兩旁的樹和石頭（固定種子，避開地點）
@@ -259,15 +300,21 @@ func _draw_scenery(w: float) -> void:
 		_world.draw_rect(Rect2(p, Vector2(U, U)), c)
 		_world.draw_rect(Rect2(p + Vector2(U * 2, 0), Vector2(U, U)), c)
 		_world.draw_rect(Rect2(p + Vector2(U, U), Vector2(U, U)), c)
+	if Look.night:  # 晚上路的兩旁多一排暗的樹影，路才看得出是從林子裡穿過去的
+		for it: Array in items.duplicate():
+			_tree_at(Vector2(float(it[0]) + (-26.0 if float(it[0]) < w * 0.5 else 26.0), float(it[1]) - 30.0), Look.n(Color(0.62, 0.66, 0.78)))
 	for it in items:
-		var at := Vector2(float(it[0]), float(it[1]))
-		var kind := "snowpine"
-		if at.y > WORLD_H * 0.62:
-			kind = "snowpine" if Look.snowy() else "pine"
-		elif at.y > WORLD_H * 0.36:
-			kind = "rock"
-		var t := _scenery(kind)
-		_world.draw_texture_rect(t, Rect2((at - Vector2(t.get_width() * 0.5, t.get_height())).snapped(Vector2(U, U)), t.get_size()), false, Look.n(Color.WHITE))
+		_tree_at(Vector2(float(it[0]), float(it[1])), Look.n(Color.WHITE))
+
+
+func _tree_at(at: Vector2, tint: Color) -> void:
+	var kind := "snowpine"
+	if at.y > WORLD_H * 0.62:
+		kind = "snowpine" if Look.snowy() else "pine"
+	elif at.y > WORLD_H * 0.36:
+		kind = "rock"
+	var t := _scenery(kind)
+	_world.draw_texture_rect(t, Rect2((at - Vector2(t.get_width() * 0.5, t.get_height())).snapped(Vector2(U, U)), t.get_size()), false, tint)
 
 
 static func _scenery(kind: String) -> ImageTexture:
@@ -342,7 +389,41 @@ func _draw_clouds(w: float) -> void:
 
 func _cloud(c: Vector2) -> void:
 	for part in [[-88, 0, 176, 28], [-64, -20, 128, 20], [-40, -36, 64, 16], [-76, 28, 152, 8]]:
-		_world.draw_rect(Rect2(c + Vector2(part[0], part[1]), Vector2(part[2], part[3])), Color(1, 1, 1, 0.9) if part[1] < 28 else Color("#cfdde6", 0.9))
+		var col := Color(1, 1, 1, 0.9) if part[1] < 28 else Color("#cfdde6", 0.9)
+		if Look.night:
+			col = Color("#a3addb", 0.94) if part[1] < -20 else Color("#8791c4", 0.94) if part[1] < 28 else Color("#626ca3", 0.94)
+		_world.draw_rect(Rect2(c + Vector2(part[0], part[1]), Vector2(part[2], part[3])), col)
+
+
+## 一圈暖色的燈光：越近越亮，交界用網點
+func _shine(c: Control, at: Vector2, power: float) -> void:
+	if not _tex.has("shine"):
+		var img := Image.create(64, 44, false, Image.FORMAT_RGBA8)
+		for y in 44:
+			for x in 64:
+				var t := (1.0 - Vector2((x - 31.5) / 32.0, (y - 21.5) / 22.0).length()) * 4.0
+				if t > 0.0:
+					var k := floorf(t) + (1.0 if t - floorf(t) > (BAYER[x % 4 + (y % 4) * 4] + 0.5) / 16.0 else 0.0)
+					img.set_pixel(x, y, Color(1.0, 0.78, 0.46, k * 0.13))
+		_tex["shine"] = ImageTexture.create_from_image(img)
+	var full := Vector2(64, 44)
+	c.draw_texture_rect(_tex["shine"], Rect2((at - full * U * 0.5).snapped(Vector2(U, U)), full * U), false, Color(1, 1, 1, power))
+
+
+## 螢火蟲：只飄在樹林那一段，一明一暗；冬天、雪地和岩石上沒有
+func _draw_bugs() -> void:
+	if Look.snowy():
+		return
+	var w := _world.size.x
+	for i in 26:
+		var on := sin(_time * (1.3 + i % 4 * 0.35) + i * 2.1)
+		if on < -0.2:
+			continue
+		var home := Vector2(fmod(i * 173.0, w), WORLD_H * 0.64 + fmod(i * 397.0, WORLD_H * 0.35))
+		var at := (home + Vector2(sin(_time * 0.5 + i) * 34.0, cos(_time * 0.7 + i * 1.7) * 20.0)).snapped(Vector2(U, U))
+		_bugs.draw_rect(Rect2(at - Vector2(U, 0), Vector2(U * 3, U)), Color(0.9, 1.0, 0.5, 0.25))
+		_bugs.draw_rect(Rect2(at - Vector2(0, U), Vector2(U, U * 3)), Color(0.9, 1.0, 0.5, 0.25))
+		_bugs.draw_rect(Rect2(at, Vector2(U, U)), Color("#f4ff9a") if on > 0.4 else Color("#c9d86a"))
 
 
 ## 頭目的旗子和層數：整座山都看得到，知道還有多遠
