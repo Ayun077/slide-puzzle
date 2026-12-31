@@ -104,31 +104,40 @@ func _build_px() -> void:
 	kit._title_board(self, _title())
 	if Look.late():
 		_actor.modulate = kit.DIM
-	_foot = VBoxContainer.new()
-	_foot.add_theme_constant_override("separation", 16)
-	_foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(_foot)
-	_foot.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_foot.offset_left = -270
-	_foot.offset_right = 270
-	_foot.offset_bottom = -40 - Ui.safe_insets(self).y
-	_foot.offset_top = _foot.offset_bottom
+	var f := foot(self, tr("等浮標沉下去……"), _on_press)
+	_foot = f[0]
+	_msg = f[1]
+	_btn = f[2]
+	_key(tr("拉竿！"), false)
+
+
+## 滿版小遊戲最下面那一塊（採蘑菇也用）：一張紙條、一顆按鍵。回傳 [整塊, 紙條的字, 按鍵]
+static func foot(host: Control, text: String, cb: Callable) -> Array:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	host.add_child(box)
+	box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	box.offset_left = -270
+	box.offset_right = 270
+	box.offset_bottom = -40 - Ui.safe_insets(host).y
+	box.offset_top = box.offset_bottom
 	var note := PanelContainer.new()
 	var sb: StyleBox = PixelUi.box(PixelUi.PAPER, "plain")
 	sb.set_content_margin_all(16)
 	note.add_theme_stylebox_override("panel", sb)
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_foot.add_child(note)
+	box.add_child(note)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	note.add_child(v)
-	_msg = Ui.label(tr("等浮標沉下去……"), 28, PixelUi.INK)
-	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(_msg)
-	_btn = Ui.button("", Vector2(540, 96), Ui.PANEL)
-	_btn.pressed.connect(_on_press)
-	_foot.add_child(_btn)
-	_key(tr("拉竿！"), false)
+	var l := Ui.label(text, 28, PixelUi.INK)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(l)
+	var b := Ui.button("", Vector2(540, 96), Ui.PANEL)
+	b.pressed.connect(cb)
+	box.add_child(b)
+	return [box, l, b]
 
 
 ## 換按鍵上的字；該按的時候變橘色
