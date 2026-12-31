@@ -30,13 +30,12 @@ func open_box(menu: Control, o: Dictionary, pick: Callable) -> Control:
 	var view := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	var water: Image = load("res://scripts/ui/fishing_game.gd")._bg_img(W, int(dock / 0.55), o["spot"])
 	view.blit_rect(water, Rect2i(0, 0, W, mini(dock, water.get_height())), Vector2i.ZERO)
-	if Look.late():  # 晚上把太陽蓋掉：補旁邊那塊天空
-		var sun := Vector2i(int(W * 0.8) - 6, maxi(0, int(int(water.get_height() * 0.3) * 0.32) - 6))
-		view.blit_rect(view, Rect2i(sun.x - 16, sun.y, 13, 13), sun)
-	_planks(view, dock)
-	var back := _layer(root, view, Vector2.ZERO)
+	_layer(root, view, Vector2.ZERO)
+	var floor_img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	_planks(floor_img, dock)
+	var boards := _layer(root, floor_img, Vector2.ZERO)
 	if Look.late():
-		back.modulate = Look.TINT
+		boards.modulate = Look.TINT
 	_title_board(root, root.tr("要用魚餌嗎？"))
 	var x0 := (W - BOX_W) / 2
 	var me := _alive(root, func(ci: Control) -> void:  # 主角在箱子後面看

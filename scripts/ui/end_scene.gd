@@ -43,7 +43,12 @@ func _stage(g: Control) -> Control:
 
 ## 標題寫在兩條繩子吊著的木板上
 func _title_board(root: Control, title: String) -> int:
-	var tl := _say(root, title, 44, Rect2(0, (_oy + 13) * U, W * U, 72), INK, false)
+	var tl := _say(root, title, 44, Rect2(5 * U, (_oy + 13) * U, (W - 10) * U, 72), INK, false)
+	var fs := tl.get_theme_font_size("font_size")
+	while fs > 18 and tl.get_theme_font("font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > (W - 28) * U:  # 進了畫面才量得準（像素字型）
+		fs -= 2
+		tl.add_theme_font_size_override("font_size", fs)
+	tl.size = Vector2((W - 10) * U, 72)  # 字縮小了，框也要跟著縮回來才會置中
 	var tw := mini(W - 8, ceili(tl.get_theme_font("font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, tl.get_theme_font_size("font_size")).x / U) + 20)
 	var bd := Image.create(tw + 4, _oy + 34, false, Image.FORMAT_RGBA8)
 	for x: int in [12, tw - 12]:
