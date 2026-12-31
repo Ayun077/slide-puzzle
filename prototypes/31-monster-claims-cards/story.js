@@ -32,7 +32,7 @@ const chapters = [
     { set: 'books', say: [{ t: '星期三……沒有少？', at: 'br big' }], art: at => `${at('accountant', 'nervous', 10, 16, 250)}${book(330, 110, 1.4)}` }
   ] }), page({ grid: 'g12', panels: [
     { set: 'books', bg: 'sun', say: [{ t: '星期三怎麼了？', at: 'tc' }], art: () => you(105, 138, 1.2) },
-    { set: 'books', say: [{ t: '那天來的，你全都賠了。', at: 'tc' }], art: at => at('accountant', 'stern', 12, 104, 186) },
+    { set: 'books', say: [{ t: '星期二來的，你全都賠了。', at: 'tc' }], art: at => at('accountant', 'stern', 12, 104, 186) },
     { set: 'books', bg: 'red', say: [{ t: '只要你蓋「不賠」，', at: 'tl w' }, { t: '隔天就會少一枚。', at: 'br big' }], art: at => `${at('accountant', 'shock', -6, 84, 250)}${paper(322, 170, 2, 8)}<g transform="rotate(-14 322 190)"><rect x="268" y="166" width="108" height="50" fill="none" stroke="${R}" stroke-width="8"/><path d="M290 178 L354 204 M354 178 L290 204" stroke="${R}" stroke-width="8" stroke-linecap="round"/></g>` }
   ] })],
     card: { who: 'imp', mood: 'smug', text: '「稽查處聽說金庫短少。這個月進城的新人，只有你一個。你有什麼要說的？」',
@@ -55,7 +55,7 @@ const chapters = [
 
   { title: '半夜的金庫', pages: [page({ grid: 'g13', panels: [
     { set: 'plate', bg: 'night', cap: '半夜三點，你躲在金庫裡。', art: () => `${vault(214, 124, 1.15)}<rect x="28" y="140" width="112" height="80" fill="${R}" stroke="#fff" stroke-width="4"/><path d="M28 162 H140" stroke="#fff" stroke-width="4"/><rect x="36" y="146" width="96" height="13" fill="${K}"/><circle cx="72" cy="152" r="4.5" fill="#fff"/><circle cx="96" cy="152" r="4.5" fill="#fff"/>` },
-    { set: 'steel', bg: 'sun', cap: '門開了。', art: () => shade },
+    { set: 'steel', bg: 'sun', cap: '有人用備用鑰匙開門。', art: () => shade },
     { set: 'steel', cap: '他只拿一枚。', art: () => `<path d="M-10 220 L52 150 Q70 132 92 140 L128 152 Q140 160 128 168 L98 168 L150 176 Q160 188 146 194 L84 200 L60 220 Z" fill="#b49bd6" ${L}/>${coin(122, 118, -14, 2.8)}` },
     { set: 'steel', bg: 'ray', say: [{ t: '你怎麼還沒下班？', at: 'br big' }], art: at => `${at('king', 'nervous', 70, 0, 290)}${coin(66, 214, -12, 2)}` }
   ] }), page({ grid: 'g12', panels: [
@@ -119,14 +119,14 @@ const finale = [
 const sequel = [
   { title: '沒人接的任務', pages: [page({ grid: 'g3', panels: [
     { set: 'bakery', bg: 'sun', cap: '麵包店開張一個月。', say: [{ t: '今天也賣完了。', at: 'tr' }], art: at => `${at('king', 'happy', 8, 34, 176)}${at('hero', 'happy', 236, 92, 116)}${at('isekai', 'happy', 326, 92, 116)}` },
-    { set: 'village', bg: 'red', cap: '公會的任務板。', say: [{ t: '打魔王的任務，沒人接？！', at: 'tr' }], art: at => `${at('guild', 'stern', 8, 34, 176)}${paper(262, 146, 1.1, -6)}${paper(346, 150, 1.1, 5)}` },
+    { set: 'village', bg: 'red', cap: '公會的任務板。', say: [{ t: '除了總攻擊，沒人去打魔王？！', at: 'tr' }], art: at => `${at('guild', 'stern', 8, 34, 176)}${paper(262, 146, 1.1, -6)}${paper(346, 150, 1.1, 5)}` },
     { set: 'village', say: [{ t: '小布，你去查清楚！', at: 'tl' }, { t: '我嗎？', at: 'mr' }], art: at => `${at('guild', 'stern', 6, 50, 160)}${at('rookie', 'shock', 250, 66, 144)}` }
   ] }), page({ grid: 'g12', panels: [
     { set: 'counter', cap: '三天後。', say: [{ t: '請問，這裡是魔王城嗎？', at: 'br' }], art: at => at('rookie', 'nervous', 24, 44, 164) },
     { set: 'counter', bg: 'sun', say: [{ t: '對。你有預約嗎？', at: 'tc' }], art: () => you(105, 138, 1.2) },
     { set: 'counter', say: [{ t: '沒有。', at: 'tl' }, { t: '可以先借我坐一下嗎？', at: 'br big' }], art: at => `${at('rookie', 'teary', 40, 84, 290)}` }
   ] })],
-    card: { who: 'rookie', mood: 'nervous', text: '「公會叫我來查，為什麼大家都不打魔王了。我可以在你旁邊坐幾天嗎？」',
+    card: { who: 'rookie', mood: 'nervous', text: '「公會叫我來查，為什麼大家平常都不打魔王了。我可以在你旁邊坐幾天嗎？」',
       left: { label: '椅子在那邊', fx: { g: -1 }, stamp: 'ok', after: '椅子是你買的。小布坐下來，腳碰不到地，劍靠在牆上，一直滑下去。' },
       right: { label: '順便幫忙發號碼牌', fx: { c: 1, g: -1 }, stamp: 'ok', after: '小布發得很認真，還會問每一位「你哪裡痛」。午餐你請。' } } },
 
