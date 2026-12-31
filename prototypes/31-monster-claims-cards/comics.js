@@ -10,8 +10,8 @@ const coin = (x, y, r = 0, s = 1) => `<g transform="translate(${x} ${y}) rotate(
 const burst = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -40 L9 -16 L32 -28 L20 -6 L44 4 L19 11 L28 34 L7 19 L-6 42 L-11 17 L-36 26 L-21 6 L-44 -6 L-19 -11 L-26 -34 L-7 -18 Z" fill="${Y}" ${L}/>`;
 const speed = (x1, x2, ys) => ys.map(y => `<path d="M${x1} ${y} H${x2}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`).join('');
 const floor = (w, y, fill = K) => `<rect x="-60" y="${y}" width="${w + 120}" height="200" fill="${fill}" ${L}/>`;
-// 你：只給剪影，不畫長相。you＝正面（領帶），back＝背影
-const body = `<path d="M-46 118 Q-46 62 -14 56 L14 56 Q46 62 46 118 V190 H-46 Z" fill="${K}"/><circle cy="26" r="29" fill="${K}"/><path d="M-30 22 Q-30 -10 2 -8 Q34 -8 30 24 Q18 6 -30 22 Z" fill="${K}"/>`;
+// 你：只給剪影，不畫長相；頭是正圓（2026-12-31），別加頭髮，同色會黏成方頭。you＝正面（領帶），back＝背影
+const body = `<path d="M-46 118 Q-46 62 -14 56 L14 56 Q46 62 46 118 V190 H-46 Z" fill="${K}"/><circle cy="26" r="29" fill="${K}"/>`;
 const tie = `<path d="M-13 57 L0 72 L13 57 Z" fill="#fff"/><path d="M-5 68 H5 L8 100 L0 110 L-8 100 Z" fill="${R}"/>`;
 const put = (g, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`;
 const you = (x, y, s = 1) => put(body + tie, x, y, s);
