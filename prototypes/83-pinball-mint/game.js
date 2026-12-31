@@ -8829,7 +8829,7 @@
                   ${artDrop ? `<span class="ks" role="button" aria-label="${T(artDrop.piece, 'name')}"><canvas class="keepsake-mini-cv" data-ks="${artDrop.piece.id}" data-owned="${hasArt ? 1 : 0}" width="44" height="44"></canvas></span>` : ''}
                   <i class="stage-caret"></i>
                 </div>
-                ${sealOn ? '<div class="tix-marks">' : ''}${sealOn ? `<button type="button" class="tix-seals" aria-label="${L('加倍帳單', '倍の請求', 'Raised bills')}">${[1, 2, 3].map(i => `<i class="${i <= got ? 'on' : i === got + 1 ? 'next' : ''}">${L(...BILL_TIERS[i].seal)}</i>`).join('')}</button>` : ''}${sealOn ? '</div>' : ''}
+                ${sealOn ? '<div class="tix-marks">' : ''}${sealOn ? `<button type="button" class="tix-seals" aria-label="${L('加倍帳單', '倍の請求', 'Raised bills')}">${[1, 2, 3].map(i => `<i class="${i <= got ? 'on' : i === got + 1 ? 'next' : ''}">${L(...tiersOf(st)[i].seal)}</i>`).join('')}</button>` : ''}${sealOn ? '</div>' : ''}
               </div>
               <button class="stage-go" ${stUnlocked ? '' : 'disabled'} aria-label="${stUnlocked ? L('開始', '開始', 'Play') : L('先過上一關', '前の盤をクリア', 'Clear the previous stage')}">${
                 !stUnlocked
@@ -10125,9 +10125,9 @@
   }
   function openBillTier(st) {
     const got = stageSeal(st.id), ch = st.ch || 0, cr = VS_COS.crest.find(x => x.sealTri === ch), nm = regionShort(ch), fee = stageEntryFee(st);
-    const rc = REGION_CHARMS[regionCharmOf(ch)], three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
+    const top = tiersOf(st)[3].name, rc = REGION_CHARMS[regionCharmOf(ch)], three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
     const row = i => {
-      const t = BILL_TIERS[i], ok = billTierCan(st.id, i), last = st.bills[st.bills.length - 1] * t.mult;
+      const t = tiersOf(st)[i], ok = billTierCan(st.id, i), last = Math.round(st.bills[st.bills.length - 1] * t.mult);
       return `<button type="button" class="tier-row${i <= got ? ' got' : ''}" data-tier="${i}" ${ok ? '' : 'disabled'}><i>${L(...t.seal)}</i>
         <span><b>${L('帳單', '請求', 'Bills')} ×${t.mult}</b><small>${L('最後一波', '最終波', 'Last wave')} $${last.toLocaleString()}</small></span>
         <em>${!ok ? uiIcon('lock') : i <= got ? L('再打', '再挑戦', 'Again') : `<i class="pu ingot"></i>+${billTierReward(st, i)}`}</em></button>`;
@@ -10136,8 +10136,8 @@
       title: L('加倍帳單', '倍の請求', 'Raised Bills'),
       sheet: () => ({
         raw: `<h3 class="tier-name">${escHtml(stageTitle(st))}</h3>${[1, 2, 3].map(row).join('')}
-          <div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`名札花紋「${cr.zh}」`, `名札の紋「${cr.ja}」`, `${cr.en} plate crest`)}</b></div>
-          <div class="tier-goal"><span>${L(`${nm} 3 關都「極」`, `${nm}3台とも「極」`, `All 3 in ${nm} at x4`)} <u>${count(3)}/3</u></span><b>${rc ? L(`御守「${rc.zh}」`, `御守「${rc.ja}」`, rc.en) : L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
+          ${cr ? `<div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`名札花紋「${cr.zh}」`, `名札の紋「${cr.ja}」`, `${cr.en} plate crest`)}</b></div>` : ''}
+          <div class="tier-goal"><span>${L(`${nm} 3 關都「${top[0]}」`, `${nm}3台とも「${top[1]}」`, `All 3 in ${nm} at ${top[2]}`)} <u>${count(3)}/3</u></span><b>${rc ? L(`御守「${rc.zh}」`, `御守「${rc.ja}」`, rc.en) : L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
         buttons: []
       })
     });
@@ -12801,26 +12801,30 @@
     return true;
   }
 
-  // 加倍帳單（第 1～12 關，過關後才能打）：三枚朱印依序蓋，首次各給一筆金錠。
+  // 加倍帳單（主線 30 關，過關後才能打）：三枚朱印依序蓋，首次各給一筆金錠。
   // 一區三關都蓋到「參倍」送該區名札花紋、都蓋到「極」送地區御守（REGION_CHARMS）、制霸頭銜換金色
   const BILL_TIERS = [null,
     { mult: 2, name: ['倍', '倍', 'x2'], seal: ['倍', '倍', '×2'] },
     { mult: 3, name: ['參倍', '参倍', 'x3'], seal: ['參', '参', '×3'] },
     { mult: 4, name: ['極', '極', 'x4'], seal: ['極', '極', '×4'] } // 養成拉滿、沒儲值的熟手在第 7～9 關剛好打得到；再高就沒人過得了
   ];
-  const BILL_TIER_STAGES = 12;
+  // 第 9、10 區帳單本來就緊，倍率另外定，印改「梅竹松」（2026-12-31 量 120 局：養成拉滿、沒儲值，最高那枚約兩成過，見 sim/bill-tier.bench.mjs）
+  const PLUM = [['梅', '梅', 'I'], ['竹', '竹', 'II'], ['松', '松', 'III']], plumSet = ms => [null, ...ms.map((mult, i) => ({ mult, name: PLUM[i], seal: PLUM[i] }))];
+  const BILL_TIERS_LATE = { 8: plumSet([1.5, 2, 3]), 9: plumSet([1.2, 1.5, 2]) };
+  const tiersOf = st => BILL_TIERS_LATE[st.ch || 0] || BILL_TIERS;
+  const BILL_TIER_STAGES = 30;
   const stageSeal = id => Math.min(3, Number((save.stageSeals || {})[id]) || 0);
   const billTierCan = (id, tier) => id < BILL_TIER_STAGES && tier >= 1 && tier <= 3 && featureOn('double') && (save.clearedStages || []).includes(id) && stageSeal(id) >= tier - 1;
   // 一區三關共同達到的等級（取最低的那一關）
   const regionSeal = ch => { const st = STAGES.filter(x => x.ch === ch); return st.length && st.every(x => x.id < BILL_TIER_STAGES) ? Math.min(...st.map(x => stageSeal(x.id))) : 0; };
-  const billTierReward = (st, tier) => Math.max(60, Math.round(st.reward * tier / 2 / 10) * 10);
+  const billTierReward = (st, tier) => Math.max(60, Math.round(st.reward * tier / (st.id < 12 ? 2 : 8) / 10) * 10); // 第 13 關起只給四分之一（2026-12-31 使用者定案），照舊公式會發 8.6 萬錠
 
   // 整關的最後一張帳單：還沒到最後一波就先用原價算；沒有終點的模式回傳 0
   function finalBill() {
     if (!run || run.vs || run.week || run.mode === 'endless') return 0;
     const bills = run.mode === 'daily' ? run.dayBills : run.stage.bills, last = bills.length - 1;
     if (run.wave === last) return currentWaveBill();
-    const tier = run.mode === 'campaign' && run.billTier ? BILL_TIERS[run.billTier].mult : 1;
+    const tier = run.mode === 'campaign' && run.billTier ? tiersOf(run.stage)[run.billTier].mult : 1;
     return Math.round(bills[last] * tier * (run.mutator && run.mutator.id === 'heavy_tax' ? 1.12 : 1) * (mainCharmVal('rg_ferry') || 1));
   }
   // 主線營收加成（2026-12-18 使用者定案）：最後營收是最後帳單的幾倍，過關金錠多幾成；封頂 3 成，免得回頭刷舊關賺太多
@@ -12855,7 +12859,7 @@
     else if (run.mode === 'daily') {
       base = run.dayBills[Math.min(run.wave, run.dayBills.length - 1)];
     } else {
-      base = run.stage.bills[run.wave] * (run.billTier ? BILL_TIERS[run.billTier].mult : 1);
+      base = run.stage.bills[run.wave] * (run.billTier ? tiersOf(run.stage)[run.billTier].mult : 1);
     }
     const mutMult = (run.mutator && run.mutator.id === 'heavy_tax') ? 1.12 : 1;
     return Math.round(base * (run.eventBillMult || 1) * mutMult * (mainCharmVal('rg_ferry') || 1)); // 渡船牌（地區御守）
@@ -14684,7 +14688,7 @@
     const modeTag = run.mode === 'endless' ? L('無盡', '無尽', 'Endless') : run.mode === 'daily' ? L('每日', '本日', 'Daily') : run.week ? L('名台', '名台', 'Weekly') : '';
     if (run.train) putText(stageShortTitle, L('末班車', '終電', 'Last Train'));
     else if (run.lamp) putText(stageShortTitle, L('停電夜', '停電の夜', 'Blackout'));
-    else putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : ''));
+    else putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...tiersOf(run.stage)[run.billTier].name)}` : ''));
     gameView.classList.toggle('train-mode', !!run.train);
     gameView.classList.toggle('boss-fight', run.mode === 'campaign' && (!!run.stage.boss || run.stage.id === 29)); // 首領關：墨底深紅
     putText(waveVal, run.train || totalWaves === 1 ? '' : `${run.wave + 1}/${totalWaves}`);
@@ -16369,7 +16373,7 @@
       cap = newBest ? L('個人新高', '自己ベスト', 'New best') : L('賺了', '売上', 'Earned');
       big = money(cash);
       if (run.billTier) {
-        seal = L(...BILL_TIERS[run.billTier].name);
+        seal = L(...tiersOf(run.stage)[run.billTier].name);
         if (sealInfo) {
           const cr = VS_COS.crest.find(x => x.sealTri === sealInfo.ch), nm = regionShort(sealInfo.ch), rc = REGION_CHARMS[regionCharmOf(sealInfo.ch)];
           note = L(`朱印到手 +${sealInfo.amt} 錠`, `朱印を獲得 +${sealInfo.amt}`, `New seal: +${sealInfo.amt} ingots`)
@@ -16687,7 +16691,7 @@
       // 地區制霸頭銜：該區 3 關全過就有（region = 地區編號），手機自己判斷，伺服器不管
       ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `c_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, region: ch })),
       // 加倍帳單：該區三關都蓋到「極」，制霸頭銜換成金色（sealMax = 地區編號）
-      ...REGION_SHORT.slice(0, 4).map(([zh, ja, en], ch) => ({ id: `g_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, sealMax: ch }))
+      ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `g_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, sealMax: ch }))
     ],
     // 名札款式：整塊名札的材質。價格跟花紋同一級；青瓷與老舖看板是單機掙的，不賣
     plate: [
@@ -19369,7 +19373,7 @@
   function lookHow(it) {
     if (it.region != null) return L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
     if (it.sealTri != null) return L(`${regionShort(it.sealTri)} 3 關都過「參倍」送`, `${regionShort(it.sealTri)}3台すべて「参倍」で進呈`, `Beat all 3 in ${regionShort(it.sealTri)} at x3`);
-    if (it.sealMax != null) return L(`${regionShort(it.sealMax)} 3 關都過「極」送`, `${regionShort(it.sealMax)}3台すべて「極」で進呈`, `Beat all 3 in ${regionShort(it.sealMax)} at x4`);
+    if (it.sealMax != null) { const top = tiersOf({ ch: it.sealMax })[3].name; return L(`${regionShort(it.sealMax)} 3 關都過「${top[0]}」送`, `${regionShort(it.sealMax)}3台すべて「${top[1]}」で進呈`, `Beat all 3 in ${regionShort(it.sealMax)} at ${top[2]}`); }
     if (it.ym && (it.stier > 6 || it.ym !== passSeason().id)) { // 過去的季，或名次頭銜
       const [y, m] = it.ym.split('-'), t = SEASON_TITLE[it.stier], mn = PASS_MONTHS[m - 1];
       if (it.stier > 6) return L(`${y} 年${mn[0]}場所${it.stier === 9 ? '第 1 名' : '前 10 名'}`, `${y}年${mn[1]}場所 ${it.stier === 9 ? '優勝' : '10位以内'}`, `${MONTH_EN[m - 1]} ${y} season: ${it.stier === 9 ? '1st place' : 'top 10'}`);
@@ -27386,7 +27390,7 @@
     globalThis.__SHOWA_HEADLESS.api = {
       featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       TRAIN_DAYS, TRAIN_PAY, trainPaid, trainToday, trainHeld, rideHold, TRAIN_STAGE, trainTick, trainShut, trainWant, trainCar, DAY_SEALS, daySealsOf, dayPower, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
-      failTips, failTip, tipPart, lessonTick, lessonNextPart, coachMaskStep, buildDraftPicks, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, lampNight, lampPaid, LAMP_PAY, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
+      failTips, failTip, tipPart, lessonTick, lessonNextPart, coachMaskStep, buildDraftPicks, stuckNote, stuckShops, BILL_TIERS, tiersOf, billTierCan, billTierReward, stageSeal, lampNight, lampPaid, LAMP_PAY, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
       startVersus,
       openVsReview,

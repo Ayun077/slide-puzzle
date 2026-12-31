@@ -124,7 +124,12 @@ ok(d5.getDailyConfig().stage.id === dc, '同一天不會因為過關換台');
 
 // ---- 加倍帳單 ----
 const b = load(12);
-ok(b.billTierCan(0, 1) && !b.billTierCan(0, 2) && !b.billTierCan(12, 1) && !load(10).billTierCan(0, 1), '照順序開、只到第 12 關、過第 11 關才開放');
+ok(b.billTierCan(0, 1) && !b.billTierCan(0, 2) && !b.billTierCan(12, 1) && load(13).billTierCan(12, 1) && load(30).billTierCan(29, 1) && !load(10).billTierCan(0, 1), '照順序開、三十關都有、沒過的關不行、過第 11 關才開放');
+{ const z = load(30), S = z.STAGES.filter(s => s.id < 30), sum = a => a.reduce((n, s) => n + [1, 2, 3].reduce((m, i) => m + z.billTierReward(s, i), 0), 0);
+  ok([0, 4, 7].every(ch => z.tiersOf({ ch }).slice(1).map(x => x.mult).join() === '2,3,4') && z.tiersOf({ ch: 8 }).slice(1).map(x => x.mult).join() === '1.5,2,3' && z.tiersOf({ ch: 9 }).slice(1).map(x => x.mult).join() === '1.2,1.5,2', '第 9、10 區倍率另外定');
+  const late = sum(S.filter(s => s.id >= 12)); ok(late > 18000 && late < 24000, `第 13～30 關三枚印共 ${late} 錠（約 2.1 萬）`);
+  z.startStage(29, 'campaign'); const p = z.currentWaveBill(); z.save.stageSeals = { 29: 0 }; z.startStage(29, 'campaign', false, { tier: 1 }); ok(z.run.billTier === 1 && Math.abs(z.currentWaveBill() / p - 1.2) < 0.13, '第 30 關「梅」帳單 1.2 倍');
+  z.save.stageSeals = { 27: 3, 28: 3, 29: 3 }; ok(z.vsCosOwned('title', 'g_9') && !z.vsCosOwned('title', 'g_8'), '帝都三關都「松」：頭銜變金色'); }
 b.startStage(0, 'campaign'); const b1 = b.currentWaveBill();
 b.startStage(0, 'campaign', false, { tier: 1 });
 ok(b.currentWaveBill() === b1 * b.BILL_TIERS[1].mult, '帳單照倍數');
