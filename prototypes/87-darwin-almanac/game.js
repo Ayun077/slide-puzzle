@@ -1261,11 +1261,7 @@ function showNineEnding(fresh = false) {
 
   const legend = won && real.category === "legend";
   const cat = won ? (legend ? "legend" : "winner") : survived ? "winner" : "honorable";
-  // 轉正活下來：先放他當年的下場，停一下抽走，再露出自己活著的那張、蓋章。還沒猜中當年、或每日解題，不可以露出來
-  const hisFate = fresh && survived && state.nineBest[caseId] === 2 && !Run.owns(caseId) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  dom.endingDossierCard.classList.toggle("has-fate", hisFate);
-  if (hisFate) setTimeout(() => SoundFX.playStamp(cat), 1250);
-  else SoundFX.playStamp(cat);
+  SoundFX.playStamp(cat);
   dom.endingIdLabel.textContent = `${arcanaText(caseObj.tarot)}　${nine.place}`;
   dom.newUnlockPill.classList.toggle("hidden", !isNew);
   dom.newUnlockPill.textContent = typeof I18N !== "undefined" ? I18N.t("newUnlock") : "新收錄";
@@ -1273,7 +1269,6 @@ function showNineEnding(fresh = false) {
   // 結局版畫畫的是當年的下場，只有 2／2 才能看到
   dom.endingPlate.classList.remove("is-card");
   dom.endingPlate.innerHTML = WoodcutArt.ending(caseId, won, path[0] * 3 + path[1]);
-  if (hisFate) dom.endingPlate.insertAdjacentHTML("beforeend", `<span class="his-fate" aria-hidden="true">${WoodcutArt.ending(caseId, true)}<b>當年</b></span>`);
   WoodcutArt.settle(dom.endingPlate);
   dom.endingStamp.className = `rubber-stamp cat-${cat}`;
   dom.endingStamp.textContent = won ? (legend ? "都市傳說" : real.category === "honorable" ? "榮譽提名" : "正式得主") : upright ? (survived ? goal.yes : goal.no) : "落選";
