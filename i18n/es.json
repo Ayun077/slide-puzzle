@@ -1576,8 +1576,6 @@
  "領取": "Reclamar",
  "用自動名字": "Usar un nombre automático",
  "輸入名字": "Escribe un nombre",
- "排行榜上的名字，最多 %d 個字": "El nombre que se muestra en la clasificación, hasta %d caracteres",
- "已改名為「%s」": "Nombre cambiado a «%s»",
  "請輸入名字": "Escribe un nombre",
  "名字太長了，最多 %d 個字": "Demasiado largo: hasta %d caracteres",
  "有些字不能用，換別的字吧": "Hay letras que no se pueden usar.",

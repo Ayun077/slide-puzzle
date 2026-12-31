@@ -1629,8 +1629,6 @@ T = {
     "領到了：%s": ("Received: %s", "受け取りました：%s", "Recibido: %s"),
     "用自動名字": ("Use an automatic name", "自動の名前にする", "Usar un nombre automático"),
     "輸入名字": ("Enter a name", "名前を入力", "Escribe un nombre"),
-    "排行榜上的名字，最多 %d 個字": ("The name shown on leaderboards, up to %d characters", "ランキングに表示される名前（%d文字まで）", "El nombre que se muestra en la clasificación, hasta %d caracteres"),
-    "已改名為「%s」": ("Renamed to \"%s\"", "「%s」に変更しました", "Nombre cambiado a «%s»"),
     "請輸入名字": ("Please enter a name", "名前を入力してください", "Escribe un nombre"),
     "名字太長了，最多 %d 個字": ("Too long — up to %d characters", "長すぎます（%d文字まで）", "Demasiado largo: hasta %d caracteres"),
     "有些字不能用，換別的字吧": ("Some characters can't be used. Try others.", "使えない文字があります。別の文字にしてください", "Hay letras que no se pueden usar."),

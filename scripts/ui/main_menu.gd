@@ -3601,29 +3601,23 @@ func _fill_my_name(nl: Label) -> void:
 		nl.text = tr("你的名字：%s") % (n if n != "" else tr("玩家"))
 
 
+## 選關卡片的「改名」：和第一次取名字同一塊木牌，牌子上先寫著現在的名字
 func _ask_rename(proto: String, level: int) -> void:
-	var edit := LineEdit.new()
-	edit.text = String(SaveData.store.data.get("nickname", ""))
-	edit.placeholder_text = tr("輸入名字")
-	edit.max_length = PlayerName.NameChars.MAX_LEN
-	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	edit.custom_minimum_size = Vector2(440, 76)
-	edit.add_theme_font_size_override("font_size", 28)
-	edit.text_submitted.connect(func(_t: String) -> void: _do_rename(edit, proto, level))
 	_close_dialog()
-	_dialog = Ui.overlay(self, tr("改名"), tr("排行榜上的名字，最多 %d 個字") % PlayerName.NameChars.MAX_LEN, Ui.ACCENT, [
-		[tr("好"), _do_rename.bind(edit, proto, level), Ui.ACCENT], [tr("取消"), _level_rank.bind(proto, level)]], edit)
-	edit.grab_focus.call_deferred()
+	var back := _level_rank.bind(proto, level)
+	var page = load("res://scripts/ui/name_scene.gd").new(null)
+	_dialog = page.make(self, PlayerName.NameChars.MAX_LEN, _submit_name.bind(page, back), back,
+		{"title": tr("改名"), "no": tr("取消"), "now": String(SaveData.store.data.get("nickname", ""))})
 
 
 ## 過完第 1 關取名字（排行榜用）→ 接著 then。畫面在 name_scene.gd；可以選「用自動名字」跳過
 func _ask_first_name(then: Callable) -> void:
 	_close_dialog()
 	var page = load("res://scripts/ui/name_scene.gd").new(null)
-	_dialog = page.make(self, PlayerName.NameChars.MAX_LEN, _submit_first_name.bind(page, then), _finish_first_name.bind(then))
+	_dialog = page.make(self, PlayerName.NameChars.MAX_LEN, _submit_name.bind(page, _finish_first_name.bind(then)), _finish_first_name.bind(then))
 
 
-func _submit_first_name(text: String, page: RefCounted, then: Callable) -> void:
+func _submit_name(text: String, page: RefCounted, then: Callable) -> void:
 	if _renaming:
 		return
 	var n := PlayerName.clean(text)
@@ -3639,7 +3633,7 @@ func _submit_first_name(text: String, page: RefCounted, then: Callable) -> void:
 	if not r["ok"]:
 		page.say(_name_reason(String(r["reason"])))
 		return
-	page.cheer(String(r["name"]), _finish_first_name.bind(then))
+	page.cheer(String(r["name"]), then)
 
 
 func _finish_first_name(then: Callable) -> void:
@@ -3647,24 +3641,6 @@ func _finish_first_name(then: Callable) -> void:
 		SaveData.store.data["seen_intro"].append("name_ask")
 		SaveData.save_data()
 	then.call()
-
-
-func _do_rename(edit: LineEdit, proto: String, level: int) -> void:
-	if _renaming or not is_instance_valid(edit):
-		return
-	var n := PlayerName.clean(edit.text)
-	var why := PlayerName.check(n)
-	if why != "":
-		Ui.toast(self, _name_reason(why), 2.5)
-		return
-	_renaming = true
-	var r: Dictionary = await Leaderboard.set_my_name(n)
-	_renaming = false
-	if not r["ok"]:
-		Ui.toast(self, _name_reason(String(r["reason"])), 2.5)
-		return
-	Ui.toast(self, tr("已改名為「%s」") % String(r["name"]))
-	_level_rank(proto, level)
 
 
 func _name_reason(why: String) -> String:

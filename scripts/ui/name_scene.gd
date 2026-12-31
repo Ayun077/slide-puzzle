@@ -1,5 +1,5 @@
 extends "res://scripts/ui/intro_scene.gd"
-## 幫自己取名字（2026-12-31，原本是一張有輸入框的說明視窗）：營地裡吊著的木牌，名字直接寫在牌子上，打一個字主角和小動物就輪流跳一下。
+## 幫自己取名字、改名（2026-12-31，原本是一張有輸入框的說明視窗）：營地裡吊著的木牌，名字直接寫在牌子上，打一個字主角和小動物就輪流跳一下。
 ## 牌子和按鍵都在畫面上半部，手機鍵盤跳出來才不會擋住；不收的原因寫在名字下面，不用彈出訊息。
 
 const SIGN_Y := 196.0  # 牌子上緣（點）
@@ -15,8 +15,8 @@ var _me := Vector2.ZERO
 var _busy := false
 
 
-## ok(名字)、auto()＝用自動名字
-func make(menu: Control, max_len: int, ok: Callable, auto: Callable) -> Control:
+## ok(名字)、no()＝第二顆按鍵（第一次是「用自動名字」）；改名時 o 換標題、按鍵的字，now＝現在的名字
+func make(menu: Control, max_len: int, ok: Callable, no: Callable, o: Dictionary = {}) -> Control:
 	var root := _stage(menu)
 	_root2 = root
 	root.z_index = 40
@@ -39,18 +39,20 @@ func make(menu: Control, max_len: int, ok: Callable, auto: Callable) -> Control:
 	W = full.x
 	H = full.y
 	var top := SIGN_Y + Ui.safe_insets(menu).x
+	var tw := mini(148, _title_board(root, o.get("title", root.tr("幫自己取個名字"))))
 	var rope := Image.create(W, 92, false, Image.FORMAT_RGBA8)  # 一塊吊著一塊：標題 → 名字 → 兩顆按鍵
-	for x: int in [W / 2 - 40, W / 2 + 38]:
+	for x: int in [(W - tw) / 2 + 12, (W - tw) / 2 + tw - 12]:
 		_r(rope, x, 0, 2, 92, Color("#7d5530"))
-	_layer(root, rope, Vector2(0, top - 20 * U))
+	root.move_child(_layer(root, rope, Vector2(0, top - 20 * U)), world.get_index() + 1)
 	var bd := Image.create(150, 43, false, Image.FORMAT_RGBA8)
 	_slab(bd, 0, 0, 148, 42, false)
 	_box(bd, 8, 6, 132, 19, Color("#fff1d6"))  # 寫名字的那塊
 	_layer(root, bd, Vector2((W - 148) / 2 * U, top))
-	_title_board(root, root.tr("幫自己取個名字"))
 	edit = LineEdit.new()
 	edit.placeholder_text = root.tr("輸入名字")
 	edit.max_length = max_len
+	edit.text = o.get("now", "")
+	edit.caret_column = edit.text.length()
 	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	edit.add_theme_font_size_override("font_size", 44)
 	edit.add_theme_color_override("font_color", INK)
@@ -68,7 +70,7 @@ func make(menu: Control, max_len: int, ok: Callable, auto: Callable) -> Control:
 	edit.text_submitted.connect(func(_t: String) -> void: ok.call(edit.text))
 	_hint = _say(root, "", 24, Rect2((menu.size.x - 540.0) * 0.5, top + 26 * U, 540, 13 * U), INK, false)
 	say("")
-	var keys := _keys([[root.tr("好"), func() -> void: ok.call(edit.text), Ui.ACCENT], [root.tr("用自動名字"), auto]])
+	var keys := _keys([[root.tr("好"), func() -> void: ok.call(edit.text), Ui.ACCENT], [o.get("no", root.tr("用自動名字")), no]])
 	keys.position = Vector2((menu.size.x - 540.0) * 0.5, top + 46 * U)
 	root.add_child(keys)
 	var fx := Control.new()  # 主角和小動物
@@ -91,6 +93,7 @@ func say(why: String) -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_font_size_override("font_size", fs)
 	_hint.add_theme_color_override("font_color", Color("#a3261f") if why != "" else INK)
+	_hint.add_theme_constant_override("line_spacing", -12)  # 折成兩行也留在牌子裡
 	_hint.text = s
 	if why != "":
 		Sfx.play("bump")

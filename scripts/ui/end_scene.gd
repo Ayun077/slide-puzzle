@@ -29,7 +29,7 @@ func _stage(g: Control) -> Control:
 
 
 ## 標題寫在兩條繩子吊著的木板上
-func _title_board(root: Control, title: String) -> void:
+func _title_board(root: Control, title: String) -> int:
 	var tl := _say(root, title, 44, Rect2(0, (_oy + 13) * U, W * U, 72), INK, false)
 	var tw := mini(W - 8, ceili(tl.get_theme_font("font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, tl.get_theme_font_size("font_size")).x / U) + 20)
 	var bd := Image.create(tw + 4, _oy + 34, false, Image.FORMAT_RGBA8)
@@ -37,6 +37,7 @@ func _title_board(root: Control, title: String) -> void:
 		_r(bd, x, 0, 2, _oy + 13, Color("#7d5530"))
 	_slab(bd, 0, _oy + 11, tw, 21, false)
 	root.move_child(_layer(root, bd, Vector2(floorf((W - tw) * 0.5), 0) * U), tl.get_index())
+	return tw  # 牌子多寬（格）
 
 
 ## 按鍵清單跟 Ui.overlay 一樣：[字, 動作, 顏色]，放一個陣列就是一排小木片
