@@ -353,3 +353,62 @@ html[data-lang="ja"] #homeModeRow .fb-tag { font-size: 12px; letter-spacing: 0; 
 .night-wait i { width: 34px; height: 44px; border: solid #1c1512; border-width: 5px 0; background: #ffd27a; animation: nightWaitLamp 1.2s ease-in-out infinite alternate; }
 @keyframes nightWaitIn { from { opacity: 0; } }
 @keyframes nightWaitLamp { to { background: #c98a45; } }
+
+/* 首頁的紙蛾（位置由 game.js 每幀給） */
+.home-moth { position: absolute; left: -19px; top: -17px; z-index: 26; width: 38px; height: 35px; background: url(assets/sumi_home/papermoth.webp) 0 0 / 300% 100% no-repeat; pointer-events: none; will-change: transform; }
+
+/* 籤筒：放在窗台左端（開發者：籤紙釘在牆上很怪） */
+#homeOmikujiBtn { left: calc(50% - 126px); right: auto; top: calc(var(--sill) - 45px); width: 36px; height: 50px; padding: 0; background: url(assets/sumi_icons/it_kuji.png) 50% 100% / contain no-repeat; filter: none; transform-origin: 50% 100%; animation: kujiNudge 5s ease-in-out infinite; }
+#homeOmikujiBtn::after { content: ''; top: -4px; left: -6px; width: auto; right: -6px; bottom: -4px; height: auto; margin: 0; background: none; }
+#homeOmikujiBtn .omikuji-lbl { position: absolute; left: 0; right: 0; bottom: 9px; display: block; width: auto; height: auto; border: 0; background: none; color: #17100d; font: 700 12px/1 var(--font-serif); text-align: center; }
+#homeOmikujiBtn.is-shaking { animation: kujiShake 0.16s linear 3; }
+@keyframes kujiNudge { 0%, 88%, 100% { transform: none; } 91%, 97% { transform: rotate(-5deg); } 94% { transform: rotate(5deg); } }
+@keyframes kujiShake { 0%, 100% { transform: rotate(-9deg) translateY(-3px); } 50% { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) { #homeOmikujiBtn { animation: none; } }
+
+/* 抽籤：籤從籤筒飛到眼前，翻過來才看到結果。一張籤、獎勵、一顆按鈕，不用底板 */
+#omikujiOverlay .omikuji-card { gap: 18px; border: 0; border-image: none; background: none !important; box-shadow: none; perspective: 700px; animation: none; }
+.omikuji-slip { position: relative; transform-origin: 50% 50%; }
+.omikuji-back { position: absolute; inset: 30px 0 0; display: grid; place-items: center; color: #17100d; font: 700 40px/1.1 var(--font-serif); writing-mode: vertical-rl; white-space: nowrap; }
+html[data-lang="en"] .omikuji-back { font-size: 30px; }
+#omikujiOverlay .omikuji-rank, #omikujiOverlay .omikuji-reward, #omikujiOverlay .omikuji-ok-btn { opacity: 0; }
+#omikujiOverlay .omikuji-reward { background: none; color: var(--cream); font-size: 22px; }
+#omikujiOverlay .omikuji-reward b { color: #f3cf86; }
+#omikujiOverlay .omikuji-ok-btn { max-width: 220px; pointer-events: none; }
+#omikujiOverlay.is-flying .omikuji-slip { animation: omiFly 0.62s cubic-bezier(0.3, 0.7, 0.3, 1) both, omiTurn 0.3s ease-in 0.86s forwards; }
+#omikujiOverlay.is-shown .omikuji-slip { animation: omiOpen 0.34s ease-out both; }
+#omikujiOverlay.is-shown .omikuji-back { display: none; }
+#omikujiOverlay.is-shown .omikuji-rank { opacity: 1; }
+#omikujiOverlay.is-shown .omikuji-reward { opacity: 1; transition: opacity 0.25s 0.35s; }
+#omikujiOverlay.is-shown .omikuji-ok-btn { opacity: 1; pointer-events: auto; transition: opacity 0.25s 0.5s; }
+@keyframes omiFly { from { transform: translate(var(--fx), var(--fy)) scale(var(--fk)); } 70% { transform: translateY(-8px) rotate(5deg); } to { transform: none; } }
+@keyframes omiTurn { from { transform: none; } to { transform: rotateY(90deg); } }
+@keyframes omiOpen { from { transform: rotateY(-90deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #omikujiOverlay .omikuji-slip { animation: none !important; } }
+
+/* 事務所的道具、補給：跟外觀、墨丸分頁同一種看法，上面看一件、下面點圖 */
+.item-info { min-height: 118px; }
+.item-info > div { flex: 1; }
+.item-info small { font: 700 12.5px/1.3 var(--hand); color: #f3cf86 !important; }
+.item-pic { flex: none; width: 72px; height: 84px; }
+.item-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+html[data-lang="en"] .item-info, html[data-lang="ja"] .item-info { min-height: 132px; padding: 3px 0; }
+html[data-lang="en"] .item-pic, html[data-lang="ja"] .item-pic { width: 58px; }
+.item-h { margin: 9px 0 6px; }
+#shrineOverlay :is(.look-info, .scm-acts, .license-card) .shop-badge.buy { border: 0; border-image: none; padding: 9px 14px; background: #c83c32; color: #fff6e6 !important; }
+#shrineOverlay :is(.look-info, .scm-acts) .shop-badge.own:disabled { border: 0; border-image: none; background: none; }
+.look-grid.item-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.item-grid .cat-tile > i { font-style: normal; }
+#shrineOverlay .pack-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#shrineOverlay .pack-tile { padding: 6px 0; }
+#shrineOverlay .pack-tile .magatama-val.pack { flex-direction: column; gap: 4px; font-size: 17px; }
+#shrineOverlay .pack-tile .magatama-val.pack .magatama-icon { width: 34px; height: 34px; }
+#shrineOverlay .pack-price { padding: 0; font-size: 13px; }
+#shrineOverlay .pack-note { margin: 2px 0 0; }
+#shrineOverlay .license-card { margin-top: 4px; padding-top: 4px; padding-bottom: 4px; }
+#shrineOverlay .license-note { margin-top: 0; }
+@media (max-height: 700px) {
+  .item-info, html[data-lang] .item-info { min-height: 92px; }
+  .item-pic { width: 54px; height: 64px; }
+  .item-h { margin: 6px 0 4px; }
+}
