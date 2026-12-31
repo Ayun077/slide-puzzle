@@ -982,6 +982,7 @@
       draw: ['「平手最沒意思了，再賭一場。」', '「引き分けが一番つまらん。もう一勝負だ。」', '"A draw is the dullest thing. Bet again."']
     }
   };
+  const retryHtml = () => `${uiIcon('retry')}<span>${L('再打一次', 'もう一度', 'Retry')}</span>`;
   const duelStage = ch => 100 + ch; // DUEL_STAGES 的編號
   const duelOpen = ch => !!DUELS[ch] && (save.clearedStages || []).includes(ch * 3 + 2);
   const duelWon = ch => !storyFresh(`duel${ch}_win`);
@@ -8209,7 +8210,7 @@
       if (h) h.textContent = L('過波！挑一張', '突破！1枚選ぶ', 'Cleared! Pick one');
     }
     if (modalHubBtn) modalHubBtn.innerHTML = `${uiIcon('home')}<span>${L('回主頁', 'ホームへ', 'Home')}</span>`;
-    if (modalRetryBtn) modalRetryBtn.innerHTML = `${uiIcon('retry')}<span>${L('再打一次', 'もう一度', 'Retry')}</span>`;
+    if (modalRetryBtn) modalRetryBtn.innerHTML = retryHtml();
     if (modalReviveAdBtn) modalReviveAdBtn.textContent = L('看廣告復活 (+2 彈珠)', '広告で復活 (+2玉)', 'Watch Ad: Revive (+2 Balls)');
     if (modalDoubleAdBtn) modalDoubleAdBtn.textContent = doubleAdText();
 
@@ -16444,6 +16445,11 @@
     passEl.innerHTML = passPts ? `${uiIcon('pass')}<strong>+${passPts}</strong>` : '';
     modalHubBtn.classList.toggle('ghost', tone === 'lose' || !!nextSt);
     modalRetryBtn.classList.toggle('ghost', tone !== 'lose');
+    { // 第一次打贏能對打的首領：「再打一次」這一格換成「跟他對打」，不多加一顆
+      const ch = run.stage.ch || 0;
+      run.duelNext = firstClear && run.mode === 'campaign' && run.stage.id === ch * 3 + 2 && duelOpen(ch) ? ch : null;
+      modalRetryBtn.innerHTML = run.duelNext != null ? `${uiIcon('versus')}<span>${L('跟他對打', '差しで勝負', 'Duel')}</span>` : retryHtml();
+    }
     run.lastReward = reward;
     run.adFullRefund = !won && run.mode === 'campaign' && run.entryFee > 0;
     run.adBonus = run.adFullRefund ? Math.max(0, run.entryFee - reward) : reward;
@@ -27247,6 +27253,7 @@
   });
   modalRetryBtn.addEventListener('click', () => {
     if (!run) return;
+    if (run.duelNext != null) { const ch = run.duelNext; sfxWoodThud(); logFlush(); startDuel(ch); return; }
     runWithMidgameAd(() => {
       if (run) startStage(run.stage.id, run.mode, false, { tier: run.billTier, lamp: !!run.lamp });
     });
