@@ -80,6 +80,19 @@ f.run.pockets = [1, 5, 1, 4, 1];
 ok(ids()[0] === 'mid' && /只進 1 顆/.test(f.failTips()[0].t[0]), f.failTips()[0].t[0]);
 f.run.pockets = [5, 1, 2, 0, 4];
 ok(ids()[0] === 'side', f.failTips()[0].t[0]);
+{ // 建議提到的零件，重打那一關的第一次補給一定有，而且只有一次
+  for (const [tip, part] of [['mid', 'dohyo'], ['side', 'plank']]) for (let i = 0; i < 40; i++) {
+    const a = load(9); a.save.lastRun = { s: 5, won: false, t: 1 }; a.save.lastTip = tip; a.startStage(5, 'campaign');
+    const p = a.buildDraftPicks(), mine = p.filter(x => x.key === part);
+    if (mine.length !== 1 || !mine[0].tip || p.length !== 3 || a.buildDraftPicks().some(x => x.tip)) { ok(false, `${tip} 第 ${i} 次：${p.map(x => x.key || x.kind)}`); break; }
+    if (i === 39) ok(true, `${tip}：40 次都有 ${part}，換一批就不再保證`);
+  }
+  const no = (set, why, id = 5, mode = 'campaign', done = 9) => { const a = load(done); a.save.lastRun = { s: 5, won: false, t: 1 }; a.save.lastTip = 'mid'; set(a.save); a.startStage(id, mode); ok(!a.tipPart(), why); };
+  no(s => { s.lastRun.won = true; }, '過關後不再給');
+  no(() => {}, '換別關不給', 4);
+  no(s => { s.lastTip = 'star'; }, '建議沒提到零件就不給');
+  no(s => { s.lastRun.s = 0; }, '第一關只有四種基本零件，不給', 0, 'campaign', 0);
+}
 const t1 = f.failTip(), t2 = f.failTip();
 ok(t1 !== t2, '連輸兩次不會講同一句');
 const f0 = load(1); f0.startStage(1, 'campaign');

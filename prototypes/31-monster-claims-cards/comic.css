@@ -60,7 +60,7 @@ body { background: #fff; }
 .rush-pane .rush-txt { font-weight: 900; }
 .rush-pane .rush-miss { border-radius: 0; background: #111; color: #fff; font-weight: 700; }
 .toast-banner { border: 4px solid #111 !important; border-radius: 0 !important; box-shadow: none !important; }
-.stamp, .ghost-stamp { border-radius: 0; font-weight: 900; }
+.stamp, .ghost-stamp { border-radius: 0; font-weight: 900; } .stamp.clause { color: #1f55c4; } .ink-dot.clause { background: #1f55c4; }
 
 /* 展開的桌面抽屜 */
 .tray-drawer-btn.open { background: #111; color: #fff; }
