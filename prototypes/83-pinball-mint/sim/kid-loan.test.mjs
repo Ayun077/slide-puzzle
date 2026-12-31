@@ -16,7 +16,15 @@ ok(/借你/.test(api.patronHubLine('kid', 0)) && !/借你/.test(api.patronHubLin
 { const c = save.clearedStages, f = save.featSeen; save.clearedStages = [0, 1]; save.featSeen = []; ok(!api.kidOpen(), '彈珠收藏還沒開放：不借'); save.clearedStages = c; save.featSeen = f; }
 save.unlockedMarbles = MARBLES.map(m => m.id); ok(!api.kidOpen() && !api.patronAct('kid'), '彈珠都有了：不借'); save.unlockedMarbles = JSON.parse(own);
 const m = api.kidMarble();
-ok(m === api.kidMarble() && !save.unlockedMarbles.includes(m.id) && api.kidLacks().indexOf(m) < 3, `同一天都是同一顆，從最便宜的三顆挑（${m.name}）`);
+const topOwn = () => Math.max(...MARBLES.filter(x => save.unlockedMarbles.includes(x.id)).map(x => x.price || 0));
+ok(m === api.kidMarble() && !save.unlockedMarbles.includes(m.id) && m.price > topOwn(), `同一天都是同一顆，比手上的都貴（${m.name}）`);
+{ // 就算同一天的輪次一直算到同一格，也不會跟上次借的一樣
+  const seen = [], want = api.kidLacks().filter(x => x.price > topOwn()).length;
+  for (let i = 0; i < 30; i++) { save.kidLoan = seen.length ? { d: '2000-01-01', id: seen.at(-1), st: 'done' } : null; seen.push(api.kidMarble().id); }
+  save.kidLoan = null;
+  ok(seen.every((x, i) => !i || x !== seen[i - 1]), `連續借不會同一顆（${want} 顆可借）`);
+}
+save.unlockedMarbles = [...JSON.parse(own), 'shogun']; ok(!api.kidOpen(), '最貴的已經有了：不借便宜的'); save.unlockedMarbles = JSON.parse(own);
 
 ok(api.kidBorrow() && api.kidHeld() === m && !api.kidBorrow() && !api.kidOpen(), '借一顆，不能再借');
 for (const mode of ['daily', 'weekly', 'endless']) { const r = start(0, mode); ok(!r.lent && api.kidHeld(), `${mode} 不會用掉`); }

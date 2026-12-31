@@ -17,5 +17,6 @@ ok(rain > 50 && rainGold === 0, `黃金雨出現 ${rain} 次，雙倍 ${rainGold
 ok(short < rain * 0.2, `有黃金雨時，金札照樣給別張（不足兩張 ${short} 次）`);
 const c = api.run.cash; api.applyDraftPick({ kind: 'wild_golden_rain' });
 ok(api.draftFace({ kind: 'wild_golden_rain' })[0] === `+$${api.run.cash - c}`, `卡面跟實拿一樣：+$${api.run.cash - c}`);
+ok(api.run.cash - c === Math.max(40, Math.round(api.currentWaveBill() * 0.1)), '給下一張帳單的一成');
 console.log(bad ? `FAIL ${bad}` : '全部通過');
 process.exit(bad ? 1 : 0);
