@@ -629,6 +629,15 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 			for x in range(3, 17):
 				if _at(buf, x, r) in [69, 119]:  # E、w
 					_put(buf, x, r, 83)
+	if pose == "joy":  # 開心：眼睛笑成彎彎的、嘴巴張開（畫在鬍子、眼鏡下面）
+		for r in range(13, 17):
+			for x in range(4, 16):
+				if _at(buf, x, r) in [69, 119, 57, 75]:  # E、w、9、睫毛
+					_put(buf, x, r, 83)
+		for q: Array in [[5, 13], [6, 13], [4, 14], [7, 14], [13, 13], [14, 13], [12, 14], [15, 14]]:
+			_put(buf, q[0], q[1], 69)
+		for q: Array in [[8, 15], [9, 15], [10, 15], [11, 15], [9, 16], [10, 16]]:
+			_put(buf, q[0], q[1], 57)
 	if ACC.has(acc):
 		_layer(buf, ACC[acc], 1 if side else 0)
 	if hand == "redscarf":

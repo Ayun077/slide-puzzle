@@ -218,7 +218,7 @@ static func _lc(look: Dictionary, key: String) -> Color:
 ## c = 腳底中心，s = 大約頭的半徑（全身高約 s × 4.2）
 ## dancing：跟著音樂跳舞（上下彈、左右搖、雙手揮）
 ## phase：走路相位（弧度，跟著走過的距離）；沒給就用時間
-static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, dancing: bool = false, look: Dictionary = {}, phase: float = -1.0, pose: String = "") -> void:
+static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, dancing: bool = false, look: Dictionary = {}, phase: float = -1.0, pose: String = "", act: Dictionary = {}) -> void:  # act：指定動作 {arms, frame, hop}（過關歡呼）
 	var skin := _lc(look, "skin")
 	var shirt := _lc(look, "shirt")
 	var pants := _lc(look, "pants")
@@ -263,6 +263,10 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 			arms = 3 if posmod(beat, 4) == 3 else (1 if posmod(beat, 2) == 0 else 2)
 			frame = 0 if arms == 3 else (2 if arms == 1 else 1)
 			hop = 1 if absf(sin(t * 5.2)) > 0.6 else 0
+		elif not act.is_empty():
+			arms = act["arms"]
+			frame = act["frame"]
+			hop = act["hop"]
 		PixelPerson.draw(ci, c, maxf(1.0, roundf(s * 0.14)), face, frame, hop, girl, outfit, head_style, acc,
 			{"skin": skin, "hair": hair, "hat": hat, "shirt": shirt, "pants": pants, "scarf": scarf}, pose != "lie", moving, arms, hand, pose)
 		return
@@ -928,9 +932,9 @@ static func _quad(ci: CanvasItem, c: Vector2, s: float, t: float, f: float, movi
 	ci.draw_circle(h + Vector2(f * s * 0.1, s * 0.07), s * 0.035, INK, true, -1.0, false)
 
 
-static func draw_extra(ci: CanvasItem, kind: String, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false) -> void:
+static func draw_extra(ci: CanvasItem, kind: String, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, lift: int = 0) -> void:  # lift：跳起來幾格，影子留在地上
 	if PixelPerson.enabled and PixelPets.has(kind):  # 像素風（--pixel）
-		PixelPets.draw(ci, kind, c, maxf(1.0, roundf(s * 0.1)), t, face, moving)
+		PixelPets.draw(ci, kind, c, maxf(1.0, roundf(s * 0.1)), t, face, moving, false, lift)
 		return
 	_shadow(ci, c, s * 0.7)
 	var hop := absf(sin(t * 7.0)) * s * 0.1 if moving else 0.0

@@ -443,7 +443,7 @@ static func _frame(kind: String, step: bool, alt: bool) -> Array:
 
 
 ## c = 腳底中心、px = 一顆像素多大、face = 1 朝右 / -1 朝左；glow = 晚上眼睛發亮
-static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, face: float = 1.0, moving: bool = false, glow: bool = false) -> void:
+static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, face: float = 1.0, moving: bool = false, glow: bool = false, lift: int = 0) -> void:
 	if not KINDS.has(kind):
 		return
 	if force_px > 0.0:
@@ -466,6 +466,7 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 				bob = 2 if absf(sin(t * 7.0)) > 0.5 else 0
 			elif fmod(t + 1.7, 5.3) < 0.28:
 				bob = 1  # 站著時偶爾輕輕跳一下（2026-12-02 開發者：「小松鼠定格在那很怪」）
+	bob += lift
 	var fr := _frame(kind, step, alt)
 	var gw: int = fr[0]
 	var gh: int = fr[1]

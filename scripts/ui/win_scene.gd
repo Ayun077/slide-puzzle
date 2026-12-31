@@ -43,7 +43,7 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	sr.size = sr.get_combined_minimum_size()
 	sr.position = Vector2((sw - sr.size.x) * 0.5, maxf(stars_y, pic.position.y - 40.0 - 64.0))
 	sr.animate(0.7)
-	_crowd(root, foot, String(info["boss"]))
+	_crowd(root, foot, String(info["boss"]), int(info["stars"]))
 	if int(info["gold"]) > 0:
 		var cr := WinCard.reward("coin", "+%s" % Scoring.comma(int(info["gold"])))
 		var tag := _hang_tag(root, cr)
@@ -52,25 +52,12 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 
 
 ## 左邊主角，右邊頭目或寵物（最多兩隻）
-func _crowd(root: Control, foot: float, boss: String) -> void:
+func _crowd(root: Control, foot: float, boss: String, stars: int) -> void:
 	var kinds := _guests(boss)
-	var c := Control.new()
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	c.set_meta("crowd", kinds)
-	root.add_child(c)
 	var who: Dictionary = load("res://scripts/ui/forest_pages.gd").my_look()
 	var w := W * U
 	var spots := [Vector2(w - 116.0, foot - 4.0)] if kinds.size() == 1 else [Vector2(w - 158.0, foot), Vector2(w - 64.0, foot - 20.0)]
-	c.draw.connect(func() -> void:
-		Critters.person(c, Vector2(108, foot), 30.0, _clock, 1.0, false, false, who)
+	_alive(root, func(ci: Control) -> void:
+		_cheer(ci, Vector2(108, foot), who, stars)
 		for i in range(kinds.size() - 1, -1, -1):
-			var hop := maxf(0.0, sin(_clock * 5.0 + i * 1.7)) * 8.0 if _clock < 3.0 else 0.0
-			Critters.draw_extra(c, String(kinds[i]), spots[i] - Vector2(0, floorf(hop / U) * U), 50.0 if boss != "" else 40.0, _clock, -1.0, false))
-	var ti := Timer.new()
-	ti.wait_time = 0.1
-	ti.autostart = true
-	ti.timeout.connect(func() -> void:
-		_clock += 0.1
-		c.queue_redraw())
-	root.add_child(ti)
+			_hop_along(ci, String(kinds[i]), spots[i], 50.0 if boss != "" else 40.0, i, stars, boss != ""), 0.05)

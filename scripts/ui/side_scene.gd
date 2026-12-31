@@ -79,9 +79,8 @@ func _onlookers(root: Control, foot: float, px: float, ax: float, boss: String) 
 	var who: Dictionary = load("res://scripts/ui/forest_pages.gd").my_look()
 	var pal := String(_guests(boss)[0])
 	_alive(root, func(ci: Control) -> void:
-		var hop := maxf(0.0, sin(_clock * 5.0)) * 8.0 if _clock < 3.0 else 0.0
-		Critters.person(ci, Vector2(px, foot + 8.0), 30.0, _clock, 1.0, false, false, who)
-		Critters.draw_extra(ci, pal, Vector2(ax, foot + 8.0 - floorf(hop / U) * U), 40.0, _clock, -1.0, false))
+		_cheer(ci, Vector2(px, foot + 8.0), who, 0)
+		_hop_along(ci, pal, Vector2(ax, foot + 8.0), 40.0, 0, 0, boss != ""), 0.05)
 
 
 ## 立在地上的大日曆：兩根木樁、紅色頁首、白紙

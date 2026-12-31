@@ -187,18 +187,82 @@ func _over_pic(pic: Control, tag: Control, at: float = 0.5) -> void:
 	tag.position = Vector2(pic.position.x + pic.size.x * (at if _stacked else 0.5) - tag.size.x * 0.5, pic.position.y + pic.size.y + 28.0 if _stacked else pic.position.y - tag.size.y - 28.0)
 
 
-## 會動的一層，一秒重畫十次
-func _alive(root: Control, paint: Callable) -> Control:
+## 過關歡呼（2026-12-31）。每一跳：[起跳時間, 跳多久, 多高（格）, 舉哪隻手]。
+## 星星亮一顆小跳一下（star_row.gd：0.7 秒起、每顆隔 0.28 秒），最後一聲再大跳；三顆星跳兩次，沒有星星的關卡（stars 傳 0）大跳一次
+static func jumps(stars: int) -> Array:
+	var out := []
+	for k in stars:
+		out.append([0.7 + k * 0.28, 0.24, 3, [1, 2, 3][k % 3]])
+	var t := 0.8 + stars * 0.28
+	if stars != 1:
+		out.append([t, 0.5, 9, 3])
+	if stars >= 3:
+		out.append([t + 0.6, 0.5, 9, 3])
+	return out
+
+
+## 主角跳完還舉著手笑一下，之後站著，每隔幾秒揮揮手
+func _cheer(ci: Control, at: Vector2, who: Dictionary, stars: int) -> void:
+	var list := jumps(stars)
+	var last: Array = list[-1]
+	var over := float(last[0]) + float(last[1])
+	var act := {"arms": 0, "frame": 0, "hop": 0}
+	var joy: bool = _clock >= float(list[0][0]) and _clock < over + 1.6
+	for i in list.size():
+		var j: Array = list[i]
+		var p := (_clock - float(j[0])) / float(j[1])
+		if p < 0.0:
+			break
+		act["arms"] = j[3]
+		if p < 1.0:
+			act["hop"] = roundi(4.0 * p * (1.0 - p) * float(j[2]))
+			act["frame"] = 1 + i % 2
+		else:
+			act["hop"] = 0
+			act["frame"] = 0
+			if int(j[2]) > 5:
+				_dust(ci, at, _clock - float(j[0]) - float(j[1]))
+	if _clock > over + 0.7:
+		act["arms"] = 0
+		var w := fmod(_clock - over - 0.7, 5.0) - 3.0  # 揮手：舉、放、舉、放
+		if w > 0.0 and w < 1.2:
+			joy = true
+			act["arms"] = 2 if int(w / 0.3) % 2 == 0 else 0
+	Critters.person(ci, at, 30.0, _clock, 1.0, false, false, who, -1.0, "joy" if joy else "", act)
+
+
+## 落地時腳邊揚起兩小撮塵土
+func _dust(ci: Control, at: Vector2, age: float) -> void:
+	if age > 0.25:
+		return
+	var n := int(age / 0.08)
+	for s: int in [-1, 1]:
+		var p := (at / U).floor() + Vector2(s * (9 + n * 2) - 1, -2 - n)
+		ci.draw_rect(Rect2(p * U, Vector2(3 - mini(n, 2), 2 if n == 0 else 1) * U), Color("#fffaf0"))
+
+
+## 動物跟著主角的大跳一起蹦，晚一點點；認輸的頭目只小小跳一下
+func _hop_along(ci: Control, kind: String, at: Vector2, s: float, i: int, stars: int, boss: bool) -> void:
+	var lift := 0
+	for j: Array in jumps(stars):
+		var p := (_clock - float(j[0]) - 0.1 * (i + 1)) / 0.4
+		if p > 0.0 and p < 1.0 and (int(j[2]) > 5 or stars == 1):
+			lift = roundi(4.0 * p * (1.0 - p) * (2.0 if boss else 5.0))
+	Critters.draw_extra(ci, kind, at, s, _clock, -1.0, false, lift)
+
+
+## 會動的一層，一秒重畫 1 / step 次
+func _alive(root: Control, paint: Callable, step := 0.1) -> Control:
 	var c := Control.new()
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	root.add_child(c)
 	c.draw.connect(paint.bind(c))
 	var ti := Timer.new()
-	ti.wait_time = 0.1
+	ti.wait_time = step
 	ti.autostart = true
 	ti.timeout.connect(func() -> void:
-		_clock += 0.1
+		_clock += step
 		c.queue_redraw())
 	c.add_child(ti)
 	return c
