@@ -473,35 +473,22 @@ func _watch_visitor_ad() -> void:
 			Ui.toast(m, tr("再得 %d 金幣！") % g))
 
 
-func _show_letter(letter: Dictionary, new_block: bool, fresh: bool, on_close: Callable = Callable()) -> void:
-	var extra: Control = load("res://scripts/ui/critter_view.gd").new()
-	extra.kind = String(letter["v"])
-	extra.custom_minimum_size = Vector2(300, 150)
-	if extra.kind == Visitors.BEAR:  # 木匠旁邊放這次刻的小方塊
-		extra.custom_minimum_size.x = 160
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 20)
-		row.add_child(extra)
-		var cb: Control = load("res://scripts/ui/carved_block.gd").new()
-		cb.k = int(letter["k"])
-		cb.custom_minimum_size = Vector2(126, 150)
-		row.add_child(cb)
-		extra = row
+func _show_letter(letter: Dictionary, _new_block: bool, fresh: bool, on_close: Callable = Callable()) -> void:
 	var fact := ""
 	if letter.has("f"):
 		fact = "\n\n" + tr("附記：") + tr(Visitors.fact_text(int(letter["f"])))
-	var body := tr(Visitors.letter_text(letter)) + fact + "\n\n" + tr("—— %s　%s") % [tr(Visitors.visitor_name(String(letter["v"]))), String(letter["date"])]
-	if new_block:
-		body += "\n" + tr("木匠的小方塊 %d／6") % Visitors.blocks(SaveData.store) + "　" + tr("擺到營地了")
-	if fresh:
-		body += "\n" + tr("+%d 金幣") % int(letter.get("g", Visitors.REWARD_GOLD))
 	_close()
 	var close_cb := func() -> void:
 		_close()
 		if on_close.is_valid():
 			on_close.call()
-	load("res://scripts/ui/sign_board.gd").use("note")
-	_dlg = Ui.overlay(m, tr("收到一封信"), body, Ui.TEXT, [[tr("收進信箱"), close_cb, Ui.ACCENT]], extra)
+	var who := String(letter["v"])
+	var whose := tr(Visitors.visitor_name(who))
+	_dlg = load("res://scripts/ui/letter_scene.gd").new(null).open_letter(m, {"who": who, "fresh": fresh,
+		"title": tr("收到一封信") if fresh else whose,
+		"text": tr(Visitors.letter_text(letter)) + fact, "sign": tr("—— %s　%s") % [whose, String(letter["date"])],
+		"gold": int(letter.get("g", Visitors.REWARD_GOLD)) if fresh else 0,
+		"block": int(letter["k"]) if who == Visitors.BEAR else -1, "blocks": Visitors.blocks(SaveData.store)}, close_cb)
 
 
 ## 信箱併進「今日委託」（2026-12-08）
@@ -852,12 +839,7 @@ func _bottle_note() -> void:
 	SaveData.store.data["seen_intro"].append(Carpenter.BOTTLE_KEY)
 	SaveData.save_data()
 	_close()
-	var sprites = load("res://scripts/ui/pixel_sprites.gd")
-	var pic := Control.new()
-	pic.custom_minimum_size = Vector2(sprites.size_of("bottle") + Vector2i(2, 2)) * 10.0
-	pic.draw.connect(func() -> void: sprites.draw(pic, "bottle", Vector2(10, 10), 10.0, false, {}, Color("#3a2414")))
-	load("res://scripts/ui/sign_board.gd").use("note")
-	_dlg = Ui.overlay(m, tr("瓶中信"), tr(Carpenter.BOTTLE) + "\n\n—— " + tr(Carpenter.NAME), Ui.TEXT, [[tr("知道了"), _close, Ui.ACCENT]], pic)
+	_dlg = load("res://scripts/ui/letter_scene.gd").new(null).open_bottle(m, {"text": tr(Carpenter.BOTTLE), "sign": "—— " + tr(Carpenter.NAME), "bait": false}, _close)
 
 
 # ---------- 兌換碼 ----------

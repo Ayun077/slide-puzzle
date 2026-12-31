@@ -762,9 +762,8 @@ func _on_wonder(id: String) -> void:
 		return
 	SaveData.save_data()
 	if got.has("note"):
-		var dlg := [null]
-		load("res://scripts/ui/sign_board.gd").use("note")
-		dlg[0] = Ui.overlay(self, tr("瓶中信"), tr(String(got["note"])) + "\n\n" + tr("蚯蚓魚餌") + " +1", Ui.TEXT, [[tr("收下"), func() -> void: dlg[0].queue_free(), Ui.ACCENT]])
+		_close_dialog()
+		_dialog = load("res://scripts/ui/letter_scene.gd").new(null).open_bottle(self, {"text": tr(String(got["note"])), "bait": true}, _close_dialog)
 		return
 	Ui.toast(self, (tr("看到流星了！金幣 +%d") if id == "telescope" else tr("許願井送你金幣 +%d")) % int(got["gold"]))
 	for l: Label in find_children("*", "Label", true, false):
