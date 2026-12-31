@@ -267,8 +267,8 @@ import story_cat_more as M_
 _f, _s = M_.make(g, T, face, sw, up, arm, paw, pads, lines, sn, suit); FN.update(_f); SHEETS.update(_s)
 FILES = {**{k: [k] for k in SHEETS if k not in ('crouch', 'jump') and not k.startswith('walk')}, 'move': ['crouch', 'jump', 'walk1', 'walk2', 'walk3', 'walk4']}
 FW, FH, COL = 460, 427, 4
-HOME = ['moth', 'groom', 'stretch', 'nap', 'doze', 'roll', 'tune', 'lounge', 'sniff']  # 首頁也會做的動作，每套換裝各一張，一格縮成 320×297
-CAT = {'mood', 'shut', 'hide', 'ink', 'lick', 'f'}  # 不能取中間值的參數：過半就換
+HOME = ['moth', 'groom', 'stretch', 'nap', 'doze', 'roll', 'tune', 'lounge', 'sniff', 'stroll', 'claw']  # 首頁也會做的動作，每套換裝各一張，一格縮成 320×297
+CAT = {'mood', 'shut', 'hide', 'ink', 'lick', 'f', 'st', 'lead'}  # 不能取中間值的參數：過半就換
 def blend(a, b, u):
     """走路兩個姿勢的中間：每塊形狀照點位內插，點數不同就先補到一樣多"""
     def L(x, y):
@@ -349,7 +349,7 @@ if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); arg = sys.argv[2:]
     home = sys.argv[1] == '--home'; inst = home or sys.argv[1] == '--install'
-    names = [n for n in arg if n in FILES] or (HOME if home else [n for n in FILES if n not in ('moth', 'papermoth', 'doze', 'roll', 'tune')])
+    names = [n for n in arg if n in FILES] or (HOME if home else [n for n in FILES if n not in ('moth', 'papermoth', 'doze', 'roll', 'tune', 'stroll', 'claw')])
     if inst and not home:
         if arg == ['bits']: bits(os.path.join(here, 'story', 'bits.webp')); sys.exit()
         with ProcessPoolExecutor(6) as ex: story(names, os.path.join(here, 'story'), ex)

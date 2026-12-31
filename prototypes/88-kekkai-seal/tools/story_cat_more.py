@@ -3,10 +3,11 @@
 import numpy as np
 import sumi_art as A
 from sumi_art import C, DK, LN, GO, RE, EAR, K, ln, tail, toes
+WOOD2 = (104, 64, 46)
 CR, CR2, RED, RED2, WOOD, INK, PAD = (246, 234, 208), (222, 206, 178), (206, 56, 46), (150, 38, 38), (150, 98, 62), (96, 80, 92), (214, 150, 140)
 MID = tuple((a+b)//2 for a, b in zip(C, DK)); MIST = (64, 46, 78)
 def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
-    def arm(p, q, w=36, c=None):
+    def arm(p, q, w=36, c=None, edge=True):
         """手臂：從肩膀順順收細到手腕，肩膀跟身體連成一片，前臂旁邊一道暗面把手跟身體分開"""
         c = c or C; q = np.array(q, float); n = 18; u = np.linspace(0, 1, n); k = len(q)-1
         if k == 2: a = 2*q[1]-(q[0]+q[2])/2; pts = np.outer((1-u)**2, q[0])+np.outer(2*u*(1-u), a)+np.outer(u*u, q[2])
@@ -18,7 +19,7 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         t = np.gradient(pts, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]+1e-6; d = np.stack([-t[:, 1], t[:, 0]], 1); r = w*(.5+.34*(1-u)**2)*np.minimum(1, .3+u*3.2)  # 肩膀那頭收尖，藏在身體裡
         def shape(o, g0):
             R_ = (r+o)[g0:, None]; L = pts[g0:]+d[g0:]*R_; M = pts[g0:]-d[g0:]*R_; return [tuple(v) for v in L]+[tuple(v) for v in M[::-1]]
-        S_ = p.a.copy(); p.fill(DK, shape(6, 7), clip=S_); p.oval(DK, *q[-1], w*.62+6, w*.56+6, clip=S_); p.fill(c, shape(0, 0)); p.oval(c, *q[-1], w*.62, w*.56)
+        S_ = p.a.copy(); edge and (p.fill(DK, shape(6, 7), clip=S_), p.oval(DK, *q[-1], w*.62+6, w*.56+6, clip=S_)); p.fill(c, shape(0, 0)); p.oval(c, *q[-1], w*.62, w*.56)
     TF, TN = [(262, 284), (304, 262), (330, 208), (296, 152), (264, 104), (276, 64), (309, 46)], [(262, 278), (288, 240), (284, 198), (296, 162), (342, 122), (367, 64)]
     def bare(fn, p):
         """只畫身體，頭另外擺"""
@@ -171,6 +172,123 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
     def moth(p):
         """首頁用：站起來撈紙蛾。蛾是另外一張圖（papermoth），由 game.js 帶著飛；mo 是這一格手伸到的地方"""
         swat(p, False)
+    def limb(p, q, c, tilt=0, w=(46, 34, 27, 26)):
+        """走路的一條腿：上面粗、往腳踝收細，腳掌朝左；tilt＝腳尖往下幾度"""
+        e = np.array([q[0], *q, q[-1]], float); z = np.linspace(0, 1, 9)[:-1, None]
+        d = np.concatenate([(2*e[i]+(e[i+1]-e[i-1])*z+(2*e[i-1]-5*e[i]+4*e[i+1]-e[i+2])*z*z+(3*e[i]-e[i-1]-3*e[i+1]+e[i+2])*z**3)/2 for i in range(1, len(q))]+[e[-1:]]); n = len(d); v = np.gradient(d, axis=0); v /= np.hypot(*v.T)[:, None]+1e-6
+        r = np.interp(np.linspace(0, len(w)-1, n), range(len(w)), w)[:, None]/2; o = np.stack([-v[:, 1], v[:, 0]], 1)*r
+        [p.fill(c, [tuple(a) for a in np.concatenate([(d+o)[k], (d-o)[k][::-1]])], smooth=False) for k in (slice(0, 17), slice(16, n))];  # 分兩截，腳踝彎的地方才不會破洞
+        p.oval(c, *q[0], w[0]/2, w[0]/2); p.oval(c, *q[2], w[2]/2, w[2]/2)
+        t = T(p, -tilt, (0, 0), 1, q[-1]); t.fill(c, [(13, -12), (15, 3), (9, 11), (-14, 12), (-26, 8), (-27, -1), (-16, -10), (0, -15)])
+        if c != DK: toes(t, (-20, 1), (-9, 2))
+    STEP, STAND = 108, .64  # 腳踩在地上往後推多遠、踩地占一輪的多少（game.js 的 walkFrame 用 STEP/STAND）
+    def step(u):
+        """一隻腳在一輪裡的位置：踩地時等速往後，離地時收腳往前跨。回傳（前後、離地 0~1、腳尖往下）"""
+        u %= 1
+        if u < STAND: k = max(0, u/STAND-.82)/.18; return STEP*(u/STAND-.5), 0, 20*k*k  # 快離地時先提腳跟
+        v = (u-STAND)/(1-STAND); e = v*v*(3-2*v); return STEP*(.5-e), np.sin(np.pi*v**.85), 20+38*np.sin(np.pi*min(1, v*1.25))-20*min(1, v*1.25) if v < .8 else -8*np.sin(np.pi*(v-.8)/.2)
+    def stroll(p):
+        """側面走路。同一側後腳先落地、前腳接著（近後、近前、遠後、遠前）；肩膀和屁股像兩顆錯開的球輪流起伏，頭幾乎不動"""
+        u = g('u'); st = g('st'); wave = lambda k, o: 0 if st else np.cos(2*np.pi*k*(u-o))
+        pace = (lambda v, o: ({0: 6, .25: -8, .5: 12, .75: 4}[o], 0, 0)) if st else lambda v, o: step(v)  # st＝站定
+        hipY, chY = -4*wave(2, .32), -4*wave(2, .57)  # 腿站直時最高：後半身、前半身差四分之一輪
+        hipS, chS = 5*wave(1, .32), 6*wave(1, .57)  # 近的那側踩著，那側的骨頭頂起來
+        def fore(o, c, x, s):
+            dx, h, a = pace(u-o, o); f = (x+dx-4, 329-22*h); t = (x+6+dx*.2, 216+chY-s)
+            limb(p, [t, (x+15+dx*.42-9*h, 262+chY*.5-8*h), (f[0]+7+5*h, f[1]-26+3*h), f], c, a, (52, 36, 26, 25))
+        def hind(o, c, x, s):
+            dx, h, a = pace(u-o, o); f = (x+dx, 329-20*h); t = (x-4+dx*.1, 214+hipY-s)
+            limb(p, [t, (x-19+dx*.46-7*h, 263+hipY*.5-6*h), (f[0]+15-3*h, f[1]-31+4*h), f], c, a, (70, 48, 27, 25))
+        hind(.5, DK, 262, -hipS*.5); fore(.75, DK, 134, -chS*.5)
+        if g('lead'): p.ln(sw([(272, 188), (312, 206), (338, 246), (352, 290), (372, 312)], .5), w=30, col=DK); p.ln(sw([(274, 184), (310, 176), (344, 196), (364, 236), (376, 262)], 1), w=30, col=C)
+        else:
+            lag = lambda q, k: [(x+13*(i/4)**1.4*np.sin(2*np.pi*(u-i*.1)+k), y+hipY*(1-i/4)) for i, (x, y) in enumerate(q)]  # 尾巴像波浪，尾端慢半拍
+            tail(p, lag([(296, 192), (326, 176), (338, 142), (322, 108), (310, 72)], .9), lag([(294, 188), (322, 160), (330, 122), (346, 90), (366, 74)], 0), 27)
+        R0 = lambda k: [(98, 196+chY), (128, 176+chY-chS), (162, 170+chY-chS*1.4), (206, 178+(chY+hipY)*.5), (252, 170+hipY-hipS*1.3), (288, 182+hipY-hipS), (306, 214+hipY), (300, 252+hipY*.6), (264, 262+hipY*.4), (214, 258), (160, 266+chY*.5), (118, 262+chY*.6), (94, 234+chY)]
+        p.fill(suit(), R0(0))
+        hind(0, C, 270, hipS); fore(.25, C, 146, chS)
+        if A.ACC == 'raincoat':
+            p.fill(A.YEL, [(x, y-1) for x, y in R0(0)[:8]]+[(302, 266+hipY*.5), (262, 274+hipY*.4), (212, 270), (160, 276+chY*.5), (112, 272+chY*.6), (90, 238+chY)]); ln(p, [(214, 184+hipY*.5), (222, 222), (216, 264)], [(262, 178+hipY), (272, 216+hipY), (266, 266)], w=6, col=A.YD)
+        else:  # 大腿、肩膀各一筆，腿在動才看得出來
+            a = step(u)[0]*.12 if not st else 0; b = step(u-.25)[0]*.12 if not st else 0
+            p.ln([(236+a, 212+hipY-hipS), (230+a*1.6, 236+hipY), (240+a*2.4, 258+hipY*.5)], [(176+b, 206+chY-chS), (180+b*1.6, 228+chY), (174+b*2.4, 250+chY*.5)], w=5, col=DK)
+        if g('lead'): F(p, 114, 124, 0, .85); return
+        F(p, 98, 148+chY*.45, -2+1.5*wave(2, .7), .8, 'claw')
+    def claw(p):
+        """站起來抓木魚：兩隻前腳輪流，一隻往下扒的時候另一隻收回來舉高"""
+        u = g('u')
+        def hand(v):
+            v %= 1
+            if v < .5: e = v/.5; e = e*e*(3-2*e); return 62+10*e, 164+82*e  # 貼著木魚往下扒
+            e = (v-.5)/.5; e = e*e*(3-2*e); return 72-10*e+34*np.sin(np.pi*e), 246-82*e  # 離開木魚、舉回去
+        a, b = hand(u), hand(u+.5); d = (a[1]-b[1])/82  # 哪邊的肩膀低
+        tail(p, sw([(262, 312), (300, 306), (324, 266), (312, 224), (334, 192)], .8), sw([(262, 320), (314, 320), (350, 288), (346, 246), (364, 220)]), 26)
+        p.fill(DK, [(150, 306), (200, 300), (204, 334), (194, 344), (138, 344), (132, 332)])
+        arm(p, [(176, 214-4*d), ((176+b[0])/2+6, (214+b[1])/2+14), b], 29, DK)
+        p.fill(suit(), [(152, 184), (216, 166), (262, 200), (288, 262), (284, 318), (226, 338), (170, 326), (150, 278), (142, 226)])
+        p.fill(C, [(206, 296), (264, 288), (276, 318), (262, 344), (196, 346), (180, 335), (192, 322)]); toes(p, (192, 335), (206, 336))
+        F(p, 200-2*d, 142+2*d, -6+3*d, .74, 'claw')
+        arm(p, [(182, 226+5*d), ((182+a[0])/2+4, (226+a[1])/2+18), a], 29, None, False); toes(p, (a[0]-12, a[1]-7), (a[0]-1, a[1]-10))
+    # ---- 每卷中間那一段（第 5、15…95 話之後）
+    def trail(p):
+        """伸手碰還燙著的狐狸腳印，縮回來"""
+        for x, y, k in ((30, 336, 1.), (84, 322, .8)):
+            for dx, dy, a, b in ((0, 0, 13, 7), (-13, -9, 5, 4), (-4, -13, 5, 4), (6, -13, 5, 4), (15, -8, 5, 4)): p.oval((226, 110, 52), x+dx*k, y+dy*k, a*k, b*k)
+        u = g('st'); p.ln([(22, 308-u), (28, 298-u), (22, 288-u)], [(38, 304-u), (44, 294-u), (38, 284-u)], w=5, col=(226, 110, 52))
+        low(T(p, 0, (0, 0), .86, (52, 47))); h = g('h'); F(p, 146, 196, -4, .84)
+        arm(p, [(190, 268), (146, 288-h*.5), (108-h*.1, 316-h)], 32); toes(p, (96-h*.1, 319-h), (108-h*.1, 321-h))
+    def wring(p):
+        """抱著淋濕的尾巴擰水，臉別開"""
+        p.ln(sw([(258, 290), (306, 262), (326, 208), (300, 156), (310, 110)], .8), w=31, col=DK); torso(p, False)
+        w = g('w'); q = [(284, 300), (244, 330), (186, 318-w), (140, 282+w), (92, 254-w), (38, 250+w), (16, 226+w)]; p.ln(q, w=43, col=DK, clip=p.a.copy()); p.ln(q, w=32, col=C); p.ln([(128, 262), (146, 278)], [(150, 280), (166, 298)], w=5, col=DK)
+        F(p, 142, 122, 3)
+        arm(p, [(112, 226), (92, 250), (110, 276+w)], 34); toes(p, (98, 278+w), (111, 280+w)); arm(p, [(216, 230), (212, 272), (184, 306-w)], 34); toes(p, (172, 309-w), (185, 311-w))
+        for i, (x, y) in enumerate(((136, 306), (152, 318), (122, 298))): v = (g('dr')+i/3) % 1; p.oval((150, 184, 206), x, y+v*34, 4.5*(1-v*.4), 7.5*(1-v*.4))
+    def turnmask(p):
+        """把盯著牠看的狐面翻過去，按住"""
+        torso(p); F(p, 164, 122, 4); b = g('b'); a = g('l')
+        if b < .5: fox(p, 66, 292, -8-b*50, .98-b*.3)
+        else:
+            t = T(p, -14, (0, 0), .98, (66, 306)); t.fill(CR2, [(-46, -14), (-34, -26), (0, -32), (34, -26), (46, -14), (38, 14), (14, 26), (-14, 26), (-38, 14)]); t.ln([(-42, -4), (-14, 8), (18, 6), (42, -6)], w=6, col=RED)
+        arm(p, [(138, 230), (116, 250-a*.6), (84, 282-a)], 36); toes(p, (72, 286-a), (85, 288-a)); arm(p, [(214, 230), (222, 276), (206, 326)], 38); toes(p, (194, 331), (208, 332))
+    def tug(p):
+        """項圈的紅線被書往後扯，爪子扣著地不走"""
+        x = g('x'); o = T(p, 0, (0, 0), .92, (20+x*.5, 26)); low(o)
+        p.ln([(150+x, 274), (260+x, 238+g('s')), (384, 206)], w=9, col=RED)
+        F(p, 128, 218, 9, .88)
+        for (a, b), (c, d) in (((184, 276), (96, 320)), ((140, 288), (44, 324))): arm(p, [(a+x, b), ((a+c)/2+x*.5, (b+d)/2+4), (c, d)], 32); toes(p, (c-12, d+2), (c, d+3))
+        for a in (22, 72): p.ln([(a, 342), (a+26, 341)], w=4.5, col=CR2)
+    def lookup(p):
+        """抬頭看屋簷，舉到一半的手停在那裡"""
+        torso(p); l = g('l'); F(p, 138, 120, 0)
+        arm(p, [(214, 230), (220, 276), (200, 326)], 38); toes(p, (188, 331), (202, 332)); arm(p, [(112, 232), (88, 272-l*.5), (98, 326-l)], 36); toes(p, (86, 330-l), (99, 331-l))
+    def scarf(p):
+        """嘴上說不要，兩手抓著圍巾不放"""
+        torso(p); h = g('h'); F(p, 142, 124-h*.3, 1); Y, D = A.YEL, A.YD
+        p.fill(Y, [(62, 178-h), (92, 194-h), (140, 200-h), (196, 188-h), (226, 164-h), (240, 186-h*.5), (232, 212), (190, 232), (138, 240), (88, 230), (58, 206)]); p.ln([(72, 200-h*.6), (104, 216-h*.6), (144, 220-h*.6), (196, 208-h*.6), (230, 186-h*.6)], w=5, col=D)
+        a = g('a'); arm(p, [(96, 256), (82, 286-a*.3), (112, 300-a)], 34); toes(p, (100, 304-a), (113, 305-a)); arm(p, [(216, 256), (218, 288-a*.3), (174, 304-a)], 34); toes(p, (162, 307-a), (175, 309-a))
+        p.fill(Y, [(190, 214), (226, 212), (236, 262), (240, 312), (204, 316), (198, 262)], smooth=False); p.ln([(200, 296), (238, 292)], [(199, 282), (236, 278)], w=6, col=RED); p.ln(*[[(207+i*9, 315), (208+i*9, 327)] for i in range(4)], w=5, col=Y)
+    def clogs(p):
+        """聞排在酒窖門口的濕木屐"""
+        for x, y in ((92, 326), (40, 336)):
+            for a in (-20, 14): p.fill(WOOD2, [(x+a, y-6), (x+a+10, y-6), (x+a+10, y+9), (x+a, y+9)], smooth=False)
+            p.fill(WOOD, [(x-36, y-16), (x+34, y-16), (x+37, y-4), (x-39, y-4)], smooth=False); p.ln([(x-22, y-16), (x-2, y-30), (x+18, y-16)], w=7, col=RED)
+        low(T(p, 0, (0, 0), .86, (54, 47))); F(p, 148, 196, -8, .84); arm(p, [(208, 270), (188, 296), (166, 326)], 32); toes(p, (154, 330), (167, 331))
+    def lead(p):
+        """尾巴伸給你抓著走，臉別開"""
+        stroll(p)
+    def bellpaw(p):
+        """用手托起自己的項圈鈴鐺給犬神看"""
+        torso(p); l = g('l'); F(p, 146, 122, 0)
+        arm(p, [(214, 230), (222, 276), (206, 326)], 38); toes(p, (194, 331), (208, 332)); arm(p, [(100, 240), (80, 288-l*.12), (92+l*.36, 322-l)], 34); toes(p, (80+l*.36, 326-l), (93+l*.36, 327-l))
+    def lastline(p):
+        """按著快用完的線軸滾一滾"""
+        w = g('w'); low(T(p, 0, (0, 0), .86, (54, 47)))
+        X = lambda q: [(74+w+a, 300+b) for a, b in q]
+        p.ln([(60+w, 326), (30, 338), (6, 334)], w=6, col=RED); p.fill((178, 128, 88), X([(-22, -36), (22, -36), (22, 36), (-22, 36)]), smooth=False)
+        for i in range(3): p.ln(X([(-22, 6+i*8), (22, i*8)]), w=5, col=RED)
+        for y in (-44, 32): p.fill(WOOD, X([(-40, y), (40, y), (40, y+12), (-40, y+12)]), smooth=False)
+        F(p, 168, 178, -3, .84); l = g('l'); arm(p, [(196, 262), (150, 250-l), (92+w, 254-l)], 32); toes(p, (80+w, 256-l), (93+w, 257-l))
     def papermoth(p):
         """紙蛾本身，三格拍翅膀：張開、半收、收起。淡藍色，飛過米色的月亮才看得見"""
         w = g('fl'); t = T(p, 0, (0, 0), 4.2, (192, 190))
@@ -353,4 +471,28 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         # 0 跳起來 1 壓下 2 3 書往上頂 4～7 瞪你
         shut=[dict(h=22, o=34, mood='glare'), dict(h=-2, mood='glare'), dict(o=12, h=3, mood='glare', d=-3), dict(o=0, mood='glare', d=3)]+[dict(mood='grump', tl=W(i, 4, 14)) for i in R(4)],
         brush=[dict(mood='down', y=10, d=-10, ink=0), dict(mood='down', y=14, d=-6, ink=1)]+[dict(mood='away', ink=1, tl=W(i, 6, 14), d=2) for i in R(6)]+[dict(mood='shut', ink=1)])
+    FN.update(trail=trail, wring=wring, turnmask=turnmask, tug=tug, lookup=lookup, scarf=scarf, clogs=clogs, lead=lead, bellpaw=bellpaw, lastline=lastline)
+    SHEETS.update(
+        # 0 伸手 1 碰到 2 3 縮手 4～7 盯著前面
+        trail=[dict(mood='down', h=12), dict(mood='down', h=0, st=4), dict(mood='squint', h=44, d=5, y=-6, st=8), dict(mood='squint', h=36, d=3, y=-4, st=2)]+[dict(mood='glare', h=22, st=W(i, 4, 5), tl=W(i, 4, 12)) for i in R(4)],
+        # 0～5 擰 6 閉眼
+        wring=[dict(mood='away', w=5*sn(i, 6), dr=i/6, d=2*sn(i, 6), tl=W(i, 6, 6)) for i in R(6)]+[dict(mood='shut', dr=.5)],
+        # 0 1 對看 2 翻 3～6 按著
+        turnmask=[dict(mood='watch', px=-3, l=30), dict(mood='glare', l=14), dict(mood='glare', l=2, b=.4)]+[dict(mood='glare', b=1, l=-6+2*sn(i, 4), tl=W(i, 4, 14), d=1.5*sn(i, 4)) for i in R(4)],
+        # 0～3 被扯著撐住 4 5 往前搶回來一點
+        tug=[dict(mood='squint', x=4+5*sn(i, 4), s=5*sn(i, 2), d=2*sn(i, 4), tl=8) for i in R(4)]+[dict(mood='shout', m=.7, x=-6, tl=-6), dict(mood='shout', m=1., x=-10, d=-3, tl=-10)],
+        # 0～3 往上看 4～7 裝沒事 8 閉眼
+        lookup=[dict(mood='watch', d=9, y=-5, px=2*sn(i, 4), py=-4, l=34+2*sn(i, 4), tl=0) for i in R(4)]+[dict(mood='away', d=0, l=0, tl=W(i, 4, 10)) for i in R(4)]+[dict(mood='shut')],
+        # 0 1 嫌棄 2 3 抓住 4～7 把臉埋進去 8 閉眼
+        scarf=[dict(mood='grump', a=0), dict(mood='grump', a=4, d=-4), dict(mood='away', a=62, d=2), dict(mood='away', a=70, h=4)]+[dict(mood='soft', a=68+2*sn(i, 4), h=14+2*sn(i, 4), tl=W(i, 4, 12), d=1.5*sn(i, 4)) for i in R(4)]+[dict(mood='shut', a=68, h=14)],
+        # 0～3 聞 4～7 抬頭
+        clogs=[dict(mood='sniff', y=12+4*sn(i, 4), x=-4+3*sn(i, 4), d=-2) for i in R(4)]+[dict(mood='glare', y=-4, d=4, tl=W(i, 4, 12)) for i in R(4)],
+        # 0～9 走進來 10～13 站著等你抓尾巴 14 閉眼
+        lead=[dict(lead=1, mood='away', u=i/10, tl=4*sn(i, 10)) for i in R(10)]+[dict(lead=1, st=1, u=1, mood='away', tl=-4+12*sn(i, 4)) for i in R(4)]+[dict(lead=1, st=1, u=1, mood='shut', tl=-4)],
+        # 0 1 舉手 2～5 托著鈴鐺 6 閉眼
+        bellpaw=[dict(mood='watch', l=0), dict(mood='watch', l=50)]+[dict(mood='soft', l=74+2.5*sn(i, 4), d=2*sn(i, 4), tl=W(i, 4, 10)) for i in R(4)]+[dict(mood='shut', l=74)],
+        # 0～3 滾線軸 4～7 抬頭
+        lastline=[dict(mood='down', w=7*sn(i, 4), l=3+3*np.cos(np.pi*i/2)) for i in R(4)]+[dict(mood='grave', y=-6, d=3, tl=W(i, 4, 12)) for i in R(4)])
+    # 首頁用：走路一輪 20 格、抓木魚一輪 12 格，時間都平均分
+    FN.update(stroll=stroll, claw=claw); SHEETS.update(stroll=[dict(u=i/24) for i in R(24)], claw=[dict(u=i/12, tl=7*sn(i, 12)) for i in R(12)])
     return FN, SHEETS
