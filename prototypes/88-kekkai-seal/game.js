@@ -74,7 +74,7 @@
   const REVIVE_COST = ITEM_BY_ID.revive.cost;
 
   const HINT_COST = 30;
-  // 激勵廣告：古社每天可看 3 次、每次 40 勾玉
+  // 激勵廣告：古社每天可看 3 次、每次 20 勾玉
   // 盤面和紙：只換紙的顏色，格線、符紙、妖怪都不變
   const PAPER_STYLES = [
     { id: 'ai', name: '藍染', desc: '事務所一直在用的靛藍和紙。', cost: 0 },
@@ -166,7 +166,7 @@
   // 委託人名簿（clients.js）：結案後登記，之後隨主線進度長出回訪
   const CLIENTS = (window.KEKKAI_CLIENTS && window.KEKKAI_CLIENTS.CLIENTS) || [];
   const CLIENT_REWARD = (window.KEKKAI_CLIENTS && window.KEKKAI_CLIENTS.CLIENT_REWARD) || 50;
-  const AD_MAGATAMA = 40;
+  const AD_MAGATAMA = 20;
   const AD_DAILY_MAX = 3;
   // 永久執照：一次性買斷，之後所有「看廣告」都直接算看完，並附贈一條線、一顆印
   const SKU_NO_ADS = 'remove_ads';
@@ -174,7 +174,7 @@
   const LICENSE_PRICE_FALLBACK = 'NT$150';
   const LICENSE_LOOKS = ['shiju', 'menkyo'];
   // 直購勾玉（消耗型，可重複買）：一律 NT$1 換 20 勾玉，price 是商店還沒回報當地價格時的預設顯示
-  const MAGATAMA_PER_NTD = 20;
+  const MAGATAMA_PER_NTD = 5; // 開發者 12-31 由 20 改 5：20 太便宜
   const PAID_TOKENS_MAX = 30;
   const MAGATAMA_PACKS = [30, 90, 150, 300].map((ntd) => ({
     sku: `magatama_${ntd * MAGATAMA_PER_NTD}`,
@@ -5392,7 +5392,6 @@
     const grid = document.createElement('div');
     grid.className = 'look-grid';
     grid.dataset.kind = lookKind;
-    const napDef = catNapDef(lookKind);
     defs.forEach((def) => {
       const owned = meta.look.owned.includes(def.id) || (def.cost === 0 && !def.unlock);
       const on = meta.look[lookKind] === def.id;
@@ -5409,9 +5408,7 @@
       if (on) tag.textContent = '✓';
       else if (!owned) tag.innerHTML = def.unlock ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="5.5" width="8" height="5.5" fill="currentColor"/></svg>' : magatamaHtml(def.cost, 'sm');
       b.append(ic, tag);
-      if (def === napDef) putCatNap(b);
       b.addEventListener('click', () => {
-        if (b.classList.contains('is-napped')) { wakeCatNap(b, def); return; }
         shopTry = { ...(shopTry || {}), [lookKind]: def.id };
         renderShrineModal();
         if (lookKind === 'fx') playSealFx(shopPreview, def.id);
@@ -5518,7 +5515,8 @@
     return meta.magatama >= cost ? shopBadge(magatamaHtml(cost, 'sm'), 'buy', false, onBuy) : shortBadge(cost);
   }
 
-  /** 道具分頁（續命符、古社修繕）與補給分頁（香油錢、勾玉直購）共用同一種列 */
+  let itemSel = ''; // 道具分頁正在看哪一件
+  /** 道具分頁（隨身道具、古社修繕）與補給分頁（香油錢、勾玉直購） */
   function renderShopItems(supply) {
     if (meta.refund > 0 && !meta.refundSeen) {
       const note = document.createElement('div');
@@ -5528,136 +5526,70 @@
       meta.refundSeen = true;
       saveMeta();
     }
-    const SHOP_ITEM_ICONS = {
-      revive: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <path d="M13 5h18v31l-9 4-9-4Z" fill="#fbf3df" stroke="#6f4d2f" stroke-width="1.5" stroke-linejoin="round"/>
-        <rect x="13" y="5" width="18" height="6" fill="#c83c32"/>
-        <path d="M18 5V2.8c0-.9 1.6-1.3 4-1.3s4 .4 4 1.3V5" fill="none" stroke="#c83c32" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M22 14.5c2.6 2.8 4 5.1 4 7.3a4 4 0 0 1-8 0c0-2.2 1.4-4.5 4-7.3Z" fill="#e65c2e" stroke="#8c2319" stroke-width="1"/>
-        <path d="M22 17.5c1.3 1.5 2 2.8 2 4a2 2 0 0 1-4 0c0-1.2.7-2.5 2-4Z" fill="#ffd978"/>
-        <path d="M17.5 29.5h9M19 33h6" stroke="#3c2b1c" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>`,
-      saisen: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <path d="M7 22h30l-2 15H9Z" fill="#7d5232" stroke="#472b18" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M10 22v15M18 22v15M26 22v15M34 22v15" stroke="#472b18" stroke-width="1.3"/>
-        <rect x="6" y="19" width="32" height="4.2" rx="1" fill="#9c6a43" stroke="#472b18" stroke-width="1.3"/>
-        <circle cx="22" cy="11.5" r="6.8" fill="#f3c85c" stroke="#996818" stroke-width="1.4"/>
-        <rect x="20.1" y="9.6" width="3.8" height="3.8" fill="#fdf8ec" stroke="#996818" stroke-width="1"/>
-        <path d="M10 9.5l1.2-2.2 1.2 2.2 2.2 1.2-2.2 1.2-1.2 2.2-1.2-2.2-2.2-1.2ZM33 8l.9-1.6.9 1.6 1.6.9-1.6.9-.9 1.6-.9-1.6-1.6-.9Z" fill="#f5c64f"/>
-      </svg>`,
-      stele: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <rect x="8" y="34" width="28" height="5.5" rx="1.5" fill="#6b6e75" stroke="#363940" stroke-width="1.4"/>
-        <path d="M13 34V11.5c0-3.2 4-5.5 9-5.5s9 2.3 9 5.5V34Z" fill="#8b9099" stroke="#363940" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M12.2 16.5c6.5 2.1 13.1 2.1 19.6 0" fill="none" stroke="#c89e4c" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M15.5 17.8l-1.4 3.5 1.8.6-.9 3M28.5 17.8l1.4 3.5-1.8.6.9 3" fill="none" stroke="#fbf5e6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="22" cy="25.5" r="3.8" fill="none" stroke="#c83c32" stroke-width="1.5"/>
-        <path d="M22 23.2v4.6M19.7 25.5h4.6" stroke="#c83c32" stroke-width="1.3" stroke-linecap="round"/>
-      </svg>`,
-      // 身代紙人：剪成人形的白紙，胸口一道朱線
-      katashiro: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <path d="M22 4.5a4 4 0 0 1 4 4v1.2l6.5 2.4c1 .4 1.6 1.3 1.6 2.3v6.1a1.8 1.8 0 0 1-2.4 1.7l-4.2-1.5v18.8a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5V20.7l-4.2 1.5A1.8 1.8 0 0 1 9.9 20.5v-6.1c0-1 .6-1.9 1.6-2.3L18 9.7V8.5a4 4 0 0 1 4-4Z" fill="#fbf6ea" stroke="#8d7a5d" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M17 26.5h10" stroke="#c83c32" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="19.4" cy="14.2" r="1.1" fill="#3c2b1c"/>
-        <circle cx="24.6" cy="14.2" r="1.1" fill="#3c2b1c"/>
-      </svg>`,
-      // 照膽鏡：銅鏡，鏡面映出一點光
-      kagami: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <path d="M21 29.5h2.4l1.6 11.2h-5.6Z" fill="#8a6a3a" stroke="#4e3a1d" stroke-width="1.2" stroke-linejoin="round"/>
-        <circle cx="22" cy="18" r="13" fill="#caa75f" stroke="#6b4f23" stroke-width="1.6"/>
-        <circle cx="22" cy="18" r="9.4" fill="#dff1f4" stroke="#6b4f23" stroke-width="1.1"/>
-        <path d="M16.5 22.5c1.8-5.2 5.2-8 10.2-8.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
-        <circle cx="26.5" cy="12.6" r="1.7" fill="#fff"/>
-      </svg>`,
-      // 淨鹽：三角盛鹽與碟子
-      shio: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <path d="M22 10.5 33 31H11Z" fill="#fbfbf6" stroke="#9aa3ad" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M22 14.5 29.5 28h-15Z" fill="#eef3f7" opacity="0.9"/>
-        <ellipse cx="22" cy="32.5" rx="15" ry="3.6" fill="#b9c3cc" stroke="#6d7781" stroke-width="1.3"/>
-        <path d="M15 8.5l.9-2 .9 2 2 .9-2 .9-.9 2-.9-2-2-.9ZM29 6l.7-1.5.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5L27.3 6.7Z" fill="#e9c46a"/>
-      </svg>`,
-      // 社務所書庫：擺著卷軸的書架
-      shoin: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <rect x="6" y="7" width="32" height="30" rx="2" fill="#6f4a2b" stroke="#3c2616" stroke-width="1.6"/>
-        <path d="M6 21h32M6 29h32" stroke="#3c2616" stroke-width="1.4"/>
-        <rect x="9.5" y="10" width="4" height="9" fill="#e4d6b4"/>
-        <rect x="14.5" y="10" width="3.4" height="9" fill="#c83c32"/>
-        <rect x="19" y="11.5" width="4" height="7.5" fill="#dcc98f"/>
-        <rect x="9.5" y="23" width="3.6" height="5" fill="#dcc98f"/>
-        <rect x="14" y="23" width="4.4" height="5" fill="#e4d6b4"/>
-        <circle cx="27" cy="25.5" r="3.4" fill="#f3e3bd" stroke="#3c2616" stroke-width="1.1"/>
-        <path d="M24 33.5h12" stroke="#e9c46a" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>`,
-      // 紅線蔵：捲滿紅線的線軸
-      kura: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <rect x="9" y="6" width="26" height="4.5" rx="1.4" fill="#8a6a3a" stroke="#4e3a1d" stroke-width="1.3"/>
-        <rect x="9" y="33.5" width="26" height="4.5" rx="1.4" fill="#8a6a3a" stroke="#4e3a1d" stroke-width="1.3"/>
-        <rect x="13" y="10.5" width="18" height="23" fill="#c83c32" stroke="#7e221b" stroke-width="1.3"/>
-        <path d="M13 15h18M13 20h18M13 25h18M13 30h18" stroke="#e8655a" stroke-width="1.2"/>
-        <path d="M31 22c5 1.5 6.5 5 5 9" fill="none" stroke="#e8655a" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>`,
-      // 繪馬掛：五角形繪馬
-      ema: `<svg viewBox="0 0 44 44" aria-hidden="true">
-        <path d="M6 32h32" stroke="#6f4a2b" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M22 5.5 32 12v13H12V12Z" fill="#e9d6ac" stroke="#6f4a2b" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M22 5.5 32 12H12Z" fill="#c83c32" stroke="#6f4a2b" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M16.5 17h11M16.5 21h8" stroke="#6f4a2b" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M18 25v7M26 25v7" stroke="#b03a2e" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>`,
-      magatama: MAGATAMA_SVG
-    };
-
-    const addRow = (iconKey, name, sub, desc, badge) => {
-      const row = document.createElement('div');
-      row.className = 'shop-item';
-      const ic = document.createElement('span');
-      ic.className = 'shop-item-ic';
-      ic.dataset.icon = iconKey;
-      ic.innerHTML = SHOP_ITEM_ICONS[iconKey] || iconKey;
+    const pic = (id) => `<img src="assets/sumi_icons/it_${id}.png" alt="" />`;
+    /** 上面那塊：大圖、名字、持有數、說明、按鈕（跟外觀、墨丸分頁同一種看法） */
+    const showItem = (id, name, sub, desc, badge) => {
       const info = document.createElement('div');
-      info.className = 'shop-item-info';
-      const nm = document.createElement('div');
-      nm.className = 'shop-item-name';
-      nm.textContent = name;
-      const sb = document.createElement('span');
-      sb.className = 'shop-item-sub';
-      sb.textContent = sub;
-      nm.appendChild(sb);
-      const ds = document.createElement('div');
-      ds.className = 'shop-item-desc';
-      ds.textContent = desc;
-      info.append(nm, ds);
-      row.append(ic, info, badge);
-      shrineList.appendChild(row);
+      info.className = 'look-info item-info';
+      info.innerHTML = `<span class="item-pic">${pic(id)}</span><div><b>${name}</b><small>${sub}</small><p>${desc}</p></div>`;
+      info.appendChild(badge);
+      shrineList.appendChild(info);
+    };
+    const addHead = (text) => {
+      const h = document.createElement('div');
+      h.className = 'decor-h item-h';
+      h.textContent = text;
+      shrineList.appendChild(h);
     };
 
-    // 道具：全部可重複購買，持有上限受「紅線蔵」影響
+    // 道具：上面看一件，下面點圖。隨身道具可重複購買（持有上限受「紅線蔵」影響），古社修繕是永久升級
     if (!supply) {
-      const secItem = document.createElement('div');
-      secItem.className = 'shop-sec';
-      secItem.textContent = '隨身道具';
-      shrineList.appendChild(secItem);
-      ITEM_DEFS.forEach((def) => {
-        const have = meta.items[def.id] || 0;
-        const max = itemMax(def);
-        const full = have >= max;
-        addRow(def.id, def.name, `持有 ${have}/${max}`, def.desc,
-          full ? shopBadge('已帶滿', 'own', true) : costBadge(def.cost, () => {
-            meta.magatama -= def.cost;
-            meta.items[def.id] = have + 1;
-            afterShopChange();
-          }));
+      const sel = ITEM_BY_ID[itemSel] || SHRINE_DEFS.find((d) => d.id === itemSel) || ITEM_DEFS[0];
+      const stateOf = (def) => {
+        if (ITEM_BY_ID[def.id]) {
+          const have = meta.items[def.id] || 0;
+          const max = itemMax(def);
+          return { n: have, full: have >= max, cost: def.cost, sub: `持有 ${have}/${max}`, done: '已帶滿', buy: () => { meta.items[def.id] = have + 1; } };
+        }
+        const lv = meta.shrine[def.id] || 0;
+        const top = def.costs.length;
+        return { n: lv, full: lv >= top, cost: def.costs[lv], sub: `Lv.${lv}/${top}`, done: '已圓滿', buy: () => { meta.shrine[def.id] = lv + 1; } };
+      };
+      const st = stateOf(sel);
+      showItem(sel.id, sel.name, st.sub, sel.desc, st.full ? shopBadge(st.done, 'own', true) : costBadge(st.cost, () => {
+        meta.magatama -= st.cost;
+        st.buy();
+        afterShopChange();
+      }));
+      [['隨身道具', ITEM_DEFS], ['古社修繕', SHRINE_DEFS]].forEach(([label, defs]) => {
+        addHead(label);
+        const grid = document.createElement('div');
+        grid.className = 'look-grid item-grid';
+        defs.forEach((def) => {
+          const s = stateOf(def);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `cat-tile${def === sel ? ' is-sel' : ''}`;
+          b.setAttribute('aria-label', def.name);
+          b.setAttribute('aria-pressed', String(def === sel));
+          b.innerHTML = `<span class="cat-tile-ic">${pic(def.id)}</span><span class="cat-tile-tag">${s.full ? '✓' : magatamaHtml(s.cost, 'sm')}</span>${s.n ? `<i data-no-i18n>${s.n}</i>` : ''}`;
+          b.addEventListener('click', () => { itemSel = def.id; renderShrineModal(); });
+          grid.appendChild(b);
+        });
+        shrineList.appendChild(grid);
       });
+      return;
     }
 
     // 激勵廣告：每天限 AD_DAILY_MAX 次
     const today = getTodayKey();
     const used = meta.adDaily.date === today ? meta.adDaily.n : 0;
     const left = Math.max(0, AD_DAILY_MAX - used);
-    if (supply) addRow('saisen', '香油錢', `今日剩 ${left}/${AD_DAILY_MAX}`,
+    showItem('saisen', '香油錢', `今日剩 ${left}/${AD_DAILY_MAX}`,
       hasNoAds()
         ? `有永久執照，不用看廣告：每次 +${AD_MAGATAMA} 勾玉。`
         : `看一段廣告，參拜的人會多投一點：每次 +${AD_MAGATAMA} 勾玉。`,
-      shopBadge(left <= 0 ? '明天再來' : (hasNoAds() ? '領取' : '看廣告'), 'own', left <= 0, () => {
+      shopBadge(left <= 0 ? '明天再來' : (hasNoAds() ? '領取' : '看廣告'), left <= 0 ? 'own' : 'buy', left <= 0, () => {
         watchAd('magatama').then((ok) => {
           if (!ok) return;
           const d = getTodayKey();
@@ -5670,10 +5602,8 @@
       }));
 
     // 直購勾玉：這個平台有賣東西才顯示。2×2 價格磚，說明只寫一次
-    if (supply && Platform && Platform.canPurchase) {
-      const sec = document.createElement('div');
-      sec.className = 'shop-sec';
-      sec.textContent = '勾玉直購';
+    if (Platform && Platform.canPurchase) {
+      addHead('勾玉直購');
       const grid = document.createElement('div');
       grid.className = 'pack-grid';
       MAGATAMA_PACKS.forEach((pack) => {
@@ -5704,25 +5634,8 @@
       const note = document.createElement('div');
       note.className = 'pack-note';
       note.textContent = '付款完成後立刻入帳，可重複購買。';
-      shrineList.append(sec, grid, note);
+      shrineList.append(grid, note);
     }
-    if (supply) return;
-
-    const secShrine = document.createElement('div');
-    secShrine.className = 'shop-sec';
-    secShrine.textContent = '古社修繕';
-    shrineList.appendChild(secShrine);
-    SHRINE_DEFS.forEach((def) => {
-      const curLv = meta.shrine[def.id] || 0;
-      const isMax = curLv >= def.costs.length;
-      const cost = isMax ? 0 : def.costs[curLv];
-      addRow(def.id, def.name, `Lv.${curLv}/${def.costs.length}`, def.desc,
-        isMax ? shopBadge('已圓滿', 'own', true) : costBadge(cost, () => {
-          meta.magatama -= cost;
-          meta.shrine[def.id] = curLv + 1;
-          afterShopChange();
-        }));
-    });
   }
 
   /** 給／收回永久執照（連同附贈外觀）。回傳狀態有沒有變 */
@@ -5793,10 +5706,6 @@
   function renderShopLicense() {
     const owned = hasNoAds();
     const price = (Platform && Platform.priceOf(SKU_NO_ADS)) || LICENSE_PRICE_FALLBACK;
-    const licSec = document.createElement('div');
-    licSec.className = 'shop-sec';
-    licSec.textContent = '執照';
-    shrineList.appendChild(licSec);
     const card = document.createElement('div');
     card.className = `license-card${owned ? ' is-owned' : ''}`;
     const head = document.createElement('div');
@@ -7107,15 +7016,50 @@
       if (pick.bond) addCatBond(pick.bond, 'play');
       if (pick.shio) meta.items.shio = (meta.items.shio || 0) + pick.shio;
       saveMeta();
-      updateHomeUI();
-      if (Audio && Audio.playHint) Audio.playHint();
+      const from = homeOmikujiBtn.getBoundingClientRect();
       if (omikujiRank) omikujiRank.textContent = pick.rank;
       if (omikujiReward) omikujiReward.innerHTML = omikujiRewardHtml(pick);
-      if (omikujiOverlay) omikujiOverlay.classList.add('open');
+      // 籤筒先搖兩下，籤再飛出來
+      homeOmikujiBtn.classList.add('is-shaking');
+      if (Audio && Audio.playKnock) Audio.playKnock();
+      triggerHaptic([10, 60, 10, 60, 10]);
+      setTimeout(() => {
+        homeOmikujiBtn.classList.remove('is-shaking');
+        updateHomeUI(); // 今天抽過了，籤筒收起來
+        drawOmikuji(from);
+      }, eggReduced() ? 0 : 480);
     });
   }
-  if (omikujiOkBtn) omikujiOkBtn.addEventListener('click', () => omikujiOverlay && omikujiOverlay.classList.remove('open'));
-  if (omikujiOverlay) omikujiOverlay.addEventListener('click', (e) => { if (e.target === omikujiOverlay) omikujiOverlay.classList.remove('open'); });
+  // 抽籤：籤從籤筒飛到眼前（背面朝上）→ 翻過來看到大字 → 才出現獎勵和「收下」
+  const omikujiSlip = omikujiOverlay && omikujiOverlay.querySelector('.omikuji-slip');
+  let omikujiTimers = [];
+  function showOmikuji() { // 翻到正面；等不及的人點一下畫面就直接看
+    omikujiTimers.forEach(clearTimeout);
+    omikujiTimers = [];
+    if (omikujiOverlay.classList.contains('is-shown')) return;
+    omikujiOverlay.classList.add('is-shown');
+    if (Audio && Audio.playHint) Audio.playHint();
+    triggerHaptic(12);
+  }
+  function drawOmikuji(from) {
+    omikujiTimers.forEach(clearTimeout);
+    omikujiOverlay.classList.remove('is-shown', 'is-flying');
+    omikujiOverlay.classList.add('open');
+    if (eggReduced()) { showOmikuji(); return; }
+    const w = omikujiSlip.offsetWidth;
+    const to = omikujiSlip.getBoundingClientRect();
+    omikujiSlip.style.setProperty('--fx', `${(from.left + from.width / 2 - to.left - to.width / 2).toFixed(1)}px`);
+    omikujiSlip.style.setProperty('--fy', `${(from.top + from.height / 2 - to.top - to.height / 2).toFixed(1)}px`);
+    omikujiSlip.style.setProperty('--fk', (from.width * 0.3 / w).toFixed(3));
+    omikujiOverlay.classList.add('is-flying');
+    omikujiTimers = [setTimeout(showOmikuji, 1150)];
+  }
+  function closeOmikuji() {
+    if (!omikujiOverlay.classList.contains('is-shown')) { showOmikuji(); return; } // 還在翻：先讓他看到抽到什麼
+    omikujiOverlay.classList.remove('open');
+  }
+  if (omikujiOkBtn) omikujiOkBtn.addEventListener('click', closeOmikuji);
+  if (omikujiOverlay) omikujiOverlay.addEventListener('click', (e) => { if (e.target !== omikujiOkBtn && (e.target === omikujiOverlay || !omikujiOverlay.classList.contains('is-shown'))) closeOmikuji(); });
 
   function updateHomeCatBubble(isPoke = false, zone = '') {
     if (!homeCatBubble) return;
@@ -10175,7 +10119,7 @@
     let actBag = ['moth']; // 進遊戲後第一個自己做的動作一定是撈紙蛾
     let actFirst = true;
     let actNow = null; // { name, t0, f }
-    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=1`;
+    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${name === 'moth' ? 2 : 1}`;
     /** 圖還沒好就先去拿，這次不演（不要讓牠消失一下） */
     function actLoaded(name) {
       if (!window.KekkaiStoryCat || !actLayer) return false;
@@ -10189,10 +10133,10 @@
       return !!actReady.get(src);
     }
     function actHold(name) {
+      if (name === 'moth') return mothHold();
       return {
         pose: 'act', act: name, src: actSrc(name), ms: ACT_MS[name],
         onStart: () => {
-          if (name === 'moth') { mothAt = performance.now(); homeCatBubble.classList.add('is-faded'); }
           startAct(name);
         }
       };
@@ -10207,7 +10151,142 @@
         clearHold();
         strollTo(toX);
         afterLand = h;
-      } else goHold(h, now);
+      } else if (h.act === 'moth' && platform !== 'ground') arcThen(toX, 0, 'ground', 44, 0.56, h); // 櫃子裡太擠，跳上櫃頂再玩
+      else goHold(h, now);
+    }
+
+    // ---------- 紙蛾：從左邊、右邊或上面飛進來 → 墨丸看到、轉頭盯著 → 飛近了伸手撈 → 停在牠頭上或直接飛走，牠目送 ----------
+    const MOTH_HAND = [[326, 78], [290, 58], [238, 42], [170, 40], [104, 52], [74, 72], [186, 40], [186, 22]]; // 每一格手伸到的地方（圖是 384×356）
+    const MOTH_PLAY = [4, 4, 5, 5, 4, 3, 2, 1, 0, 0, 1, 2, 6, 7, 7, 6, 3, 4, 5, 4, 3, 2, 6, 7, 7];
+    const MOTH_TEST = new URLSearchParams(location.search).get('moth'); // 除錯：left／right／top 指定從哪邊來
+    let moth = null; // { el, x, y, vx, vy, t, phase, at, side, seen }，x、y 是 stage 裡的位置
+    let mothSides = [];
+    let mothPerch = Math.random() < 0.5; // 這次會不會停在頭上，輪流
+    /** 圖上的一點換成 stage 裡的位置 */
+    function mothSpot([u, v], k) {
+      const { cw, ch, sh } = getMetrics();
+      return { x: x + cw * (0.5 + (u / 384 - 0.5) * k * dir), y: sh + y - ch * (0.045 + (0.955 - v / 356) * k) };
+    }
+    function mothSteer(to, speed, turn, dt) {
+      const dx = to.x - moth.x;
+      const dy = to.y - moth.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const go = Math.min(speed, d * 5);
+      const k = Math.min(1, dt * turn);
+      moth.vx += (dx / d * go - moth.vx) * k;
+      moth.vy += (dy / d * go - moth.vy) * k;
+      moth.x += moth.vx * dt;
+      moth.y += moth.vy * dt;
+      return d;
+    }
+    function mothIn() {
+      if (moth) moth.el.remove();
+      const { sw, sh } = getMetrics();
+      if (!mothSides.length) mothSides = ['left', 'right', 'top'].sort(() => Math.random() - 0.5);
+      const side = MOTH_TEST || mothSides.shift();
+      const el = document.createElement('i');
+      el.className = 'home-moth';
+      stage.appendChild(el);
+      const start = {
+        left: { x: -30, y: sh * 0.42 },
+        right: { x: sw + 30, y: sh * 0.42 },
+        top: { x: sw * 0.62, y: -stage.getBoundingClientRect().top - 30 }
+      }[side];
+      moth = { el, ...start, vx: 0, vy: 0, t: 0, phase: 'in', at: 0, side, leg: 0 };
+      mothPerch = !mothPerch;
+    }
+    function mothOut() {
+      if (!moth || moth.phase === 'out') return;
+      const { sw, sh } = getMetrics();
+      moth.phase = 'out';
+      moth.to = moth.side === 'right' ? { x: -60, y: sh * 0.2 } : { x: sw + 60, y: sh * 0.2 }; // 從另一邊離開
+    }
+    /** 每幀讓蛾飛一點；墨丸中途被叫走，蛾也會自己飛走，不會突然不見 */
+    function mothFly(dt) {
+      const { sw, sh, cw } = getMetrics();
+      moth.t += dt;
+      moth.at += dt;
+      if (moth.phase === 'in') {
+        // 先在半空繞一下，再飛到牠頭旁邊
+        const near = mothSpot(MOTH_HAND[4], 1.1); // 臉的前面
+        const to = moth.leg === 0 ? { x: Math.max(cw * 0.9, sw * 0.6), y: sh * 0.5 } : near;
+        if (mothSteer(to, 135, 3, dt) < 26) moth.leg++;
+      } else if (moth.phase === 'play') {
+        const i = MOTH_PLAY[Math.min(MOTH_PLAY.length - 1, Math.floor((moth.at + 0.14) * 6))]; // 蛾比手快一點
+        mothSteer(mothSpot(MOTH_HAND[i], moth.k), 420, 11, dt);
+      } else if (moth.phase === 'perch') {
+        mothSteer(mothSpot([112, 6], 0.84), 160, 9, dt);
+      } else if (moth.phase === 'out') {
+        mothSteer(moth.to, 170, 2.6, dt);
+        if (moth.x < -45 || moth.x > sw + 45) { moth.el.remove(); moth = null; return; }
+      }
+      const rest = moth.phase === 'perch' && Math.hypot(moth.vx, moth.vy) < 14;
+      const wing = rest ? (moth.t % 1.1 < 0.8 ? 2 : 1) : [0, 1, 2, 1][Math.floor(moth.t * 16) % 4];
+      const wave = rest ? 0 : 1;
+      const px = moth.x + Math.sin(moth.t * 4.7) * 5 * wave;
+      const py = moth.y + Math.sin(moth.t * 8.3) * 6 * wave;
+      moth.el.style.backgroundPosition = `${wing * 50}% 0`;
+      moth.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) rotate(${Math.max(-26, Math.min(26, moth.vx * 0.16)).toFixed(1)}deg)`;
+    }
+    function mothHold() {
+      const src = actSrc('moth');
+      const h = { pose: 'idle', act: 'moth', src, ms: 40000 };
+      let box = null;
+      let frame = -1;
+      h.onStart = () => {
+        mothAt = performance.now();
+        homeCatBubble.classList.add('is-faded');
+        mothIn();
+        box = stage.getBoundingClientRect();
+        const p = window.KekkaiStoryCat.pose('moth', 0);
+        moth.k = p.k * 0.84; // 0.84：flow.css 的 .sumi-act
+        actLayer.style.backgroundImage = `url("${src}")`;
+        actLayer.style.backgroundSize = `${p.cols * 100}% ${Math.ceil(p.n / p.cols) * 100}%`;
+        actLayer.style.setProperty('--act-k', p.k.toFixed(3));
+      };
+      h.onEnd = () => {
+        mothOut();
+        setSumimaruGaze(null, 0);
+      };
+      h.tick = (now) => {
+        if (!moth) { stateEndAt = now; return; } // 飛走了
+        const { cw } = getMetrics();
+        if (moth.phase !== 'play') {
+          hold.pose = 'idle'; // 要改 hold：提醒那條路會複製一份 h
+          if (moth.t > 0.7) { // 過一下才發現
+            setSumimaruGaze({ x: box.left + moth.x, y: box.top + moth.y }, 260);
+            const gap = moth.x - x - cw * 0.5;
+            if ((moth.phase === 'out' || !moth.leg) && Math.abs(gap) > cw * 0.35) dir = gap > 0 ? -1 : 1; // 轉過去看
+            if (!moth.seen) {
+              moth.seen = true;
+              setSumimaruMood('curious', 2600, 'home');
+              replayClass(homeCaseCat, 'tilt');
+            }
+          }
+          if (moth.phase === 'in' && moth.leg > 1) {
+            moth.phase = 'play';
+            moth.at = 0;
+          } else if (moth.phase === 'perch' && moth.at > 2.6) {
+            replayClass(homeCaseCat, 'tilt'); // 甩甩頭
+            mothOut();
+          }
+          return;
+        }
+        hold.pose = 'act';
+        const n = Math.floor(moth.at * 6);
+        if (n >= MOTH_PLAY.length) {
+          moth.at = 0;
+          if (mothPerch) {
+            moth.phase = 'perch';
+            setSumimaruMood('curious', 2600, 'home');
+          } else mothOut();
+          return;
+        }
+        if (MOTH_PLAY[n] === frame) return;
+        frame = MOTH_PLAY[n];
+        actLayer.style.backgroundPosition = `${(frame % 4) * 100 / 3}% ${Math.floor(frame / 4) * 100}%`;
+      };
+      return h;
     }
     function startAct(name) {
       const p = window.KekkaiStoryCat.pose(name, 0);
@@ -10399,6 +10478,7 @@
     }
 
     homeCatPerform = (kind, opts = {}) => {
+      if (kind === 'talk' && moth) return false; // 蛾還在飛：玩完再開口
       if (hold && hold.act) homeCatEndHold(); // 自己在玩的時候有正事就先停
       if (state === 'air' || state === 'crouch' || state === 'land') return false;
       if (homeScreen.classList.contains('hidden')) return false;
@@ -11101,7 +11181,7 @@
     const CALM = ['idle', 'sleep', 'stretch', 'settle', 'wake', 'poked'];
     function step(now) {
       // 牠坐著或睡著時位置不動，一秒檢查 30 次就夠；走路、跳、玩擺設照舊每幀
-      if (now - lastNow < 30 && (CALM.includes(state) || (state === 'hold' && hold && !hold.tick))) { requestAnimationFrame(step); return; }
+      if (!moth && now - lastNow < 30 && (CALM.includes(state) || (state === 'hold' && hold && !hold.tick))) { requestAnimationFrame(step); return; }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
       const homeVisible = homeScreen && !homeScreen.classList.contains('hidden');
@@ -11110,6 +11190,7 @@
         const m = getMetrics();
         if (x > m.maxX) x = m.maxX;
         tryMeal(now);
+        if (moth) mothFly(dt);
 
         if (state === 'idle' && napOnFurn && platform === 'ground' && y < -2) {
           // 在家具上醒來（自己醒、被戳醒都一樣）：跳到旁邊的櫃頂
@@ -11280,7 +11361,7 @@
 
   // =========================================================
   // 墨丸的痕跡（彩蛋）：盤邊的貓掌、失敗時的尾巴、書頁爪印、咬過的委託書、
-  // 壓著商品睡、唱片跳針、夜巡牆上的影子、凌晨偷吃。?egg=paw,shadow,skip,snack 可以馬上看
+  // 唱片跳針、夜巡牆上的影子、凌晨偷吃。?egg=paw,shadow,skip,snack 可以馬上看
   // =========================================================
   const EGG_NOW = new Set((new URLSearchParams(location.search).get('egg') || '').split(',').filter(Boolean));
   const eggReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -11370,42 +11451,6 @@
   function updateCaseTraces(idx) {
     homeStartBtn.classList.toggle('is-bitten', idx > 0 && idx % 3 === 0);
     homeStartBtn.classList.toggle('is-furry', idx > 0 && idx % 5 === 2);
-  }
-
-  // 事務所：每天挑一件外觀商品壓著睡，戳醒才看得到下面的東西
-  const dayHash = () => [...getTodayKey()].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  function catNapDef(kind) {
-    if (meta.cat && meta.cat.napWoken === getTodayKey()) return null;
-    const pool = SHOP_SECTIONS.look.flatMap(([k]) => LOOK_KINDS[k].defs
-      .filter((d) => d.cost > 0 && !meta.look.owned.includes(d.id)).map((d) => ({ k, d })));
-    // 一進事務所就看得到的那一類優先
-    const first = pool.filter((p) => p.k === SHOP_SECTIONS.look[0][0]);
-    const list = first.length ? first : pool;
-    if (!list.length) return null;
-    const hit = list[dayHash() % list.length];
-    return hit.k === kind ? hit.d : null;
-  }
-  function putCatNap(tile) {
-    tile.classList.add('is-napped');
-    tile.setAttribute('aria-label', '墨丸睡在上面');
-    const nap = document.createElement('span');
-    nap.className = 'egg-nap';
-    nap.style.backgroundImage = `url("assets/sumi_sprites/poses_${meta.look.catAcc || 'acc_none'}.webp")`;
-    tile.appendChild(nap);
-  }
-  function wakeCatNap(tile, def) {
-    const nap = tile.querySelector('.egg-nap');
-    if (!nap || nap.classList.contains('is-woken')) return;
-    nap.classList.add('is-woken');
-    Audio.playMew('belly');
-    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null, giftDate: '' };
-    meta.cat.napWoken = getTodayKey();
-    saveMeta();
-    setTimeout(() => {
-      tile.classList.remove('is-napped');
-      tile.setAttribute('aria-label', def.name);
-      nap.remove();
-    }, eggReduced() ? 0 : 620);
   }
 
   // 凌晨零點到五點第一次回主頁：撞見墨丸在偷吃

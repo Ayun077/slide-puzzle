@@ -1752,12 +1752,13 @@ html, body { overflow-x: hidden; }
 .stage-frame.has-woodcut .woodcut-stage { display: block; }
 /* 版畫微動（2026-12-23）：連續動，不用 steps()，跳格會被看成卡頓；轉圈和雨雪等速、首尾相接，其他來回慢進慢出。結局不動，事情已經定了 */
 :is(.woodcut-stage, .big-art) .mv { animation: 3s ease-in-out infinite alternate; }
-:is(.woodcut-stage, .big-art) :is(.mv-beams, .mv-crank, .mv-clock, .mv-rain, .mv-snow, .mv-gust) { animation-timing-function: linear; }
+:is(.woodcut-stage, .big-art) :is(.mv-crank, .mv-clock, .mv-rain, .mv-snow, .mv-gust) { animation-timing-function: linear; }
 :is(.woodcut-stage, .big-art) .mv-sway { animation-name: mvSway; animation-duration: 1.5s; }
 :is(.woodcut-stage, .big-art) .mv-wave { animation-name: mvWave; animation-duration: 0.7s; }
 :is(.woodcut-stage, .big-art) .mv-flail { animation-name: mvWave; animation-duration: 0.35s; }
 :is(.woodcut-stage, .big-art) .mv-drift { animation-name: mvDrift; animation-duration: 12s; }
-:is(.woodcut-stage, .big-art) .mv-beams { animation-name: mvBeams; animation-duration: 6s; animation-direction: normal; }
+:is(.woodcut-stage, .big-art) .mv-beams { animation-name: mvBeams; animation-duration: 1.8s; }
+:is(.woodcut-stage, .big-art) .mv-beams-b { animation-direction: alternate-reverse; }
 :is(.woodcut-stage, .big-art) .mv-swing { animation-name: mvSwing; animation-duration: 2.2s; }
 :is(.woodcut-stage, .big-art) .mv-gust { animation-name: mvGust; animation-duration: 1.6s; animation-direction: normal; }
 :is(.woodcut-stage, .big-art) .mv-waves { animation-name: mvWaves; animation-duration: 1.6s; }
@@ -1777,7 +1778,7 @@ html, body { overflow-x: hidden; }
 @keyframes mvSway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
 @keyframes mvWave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 @keyframes mvDrift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
-@keyframes mvBeams { to { transform: rotate(18deg); } }
+@keyframes mvBeams { from { transform: scale(0.94); } to { transform: scale(1.1); } }
 @keyframes mvSwing { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
 @keyframes mvGust { from { transform: translateX(-12px); opacity: 0; } 20% { opacity: 1; } 70% { opacity: 1; } to { transform: translateX(22px); opacity: 0; } }
 @keyframes mvWaves { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
@@ -2797,11 +2798,3 @@ html[lang="en"] .ticket span { font-size: 18px; }
 @media (max-height: 700px) { #layView { gap: 5px; } .lay-who p { font-size: 16px; padding-top: 3px; } #layView .ticket { height: 46px; } }
 @media (max-height: 600px) { .lay-who > .lay-eyes { flex-basis: 28% !important; } }
 @media (prefers-reduced-motion: reduce) { .lay-flip, .lay-flip > span { transition: none; } .lay-flip .pen.is-new { animation: none !important; } }
-
-/* 轉正活下來：先看到他當年的下場，抽走以後才是自己的 */
-.ending-sheet .ending-plate .his-fate { position: absolute; inset: 0; z-index: 1; background: var(--wc-paper); border: 2px solid #1b140e; animation: hisFateOut 0.35s ease-in 0.95s forwards; }
-.ending-sheet .ending-plate .his-fate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.his-fate b { position: absolute; left: 0; top: 0; padding: 2px 12px 3px; background: var(--wc-paper); border: solid #1b140e; border-width: 0 2px 2px 0; color: #1b140e; font: 700 17px/1.4 var(--serif); }
-@keyframes hisFateOut { to { transform: translateX(104%); visibility: hidden; } }
-.has-fate :is(.rubber-stamp, #endingTitle, #endingOutcome, .ending-picks, #syncBanner) { animation: endingFade 0.2s 1.2s both; }
-.has-fate .rubber-stamp { animation: stampSlam 0.3s 1.25s both; }

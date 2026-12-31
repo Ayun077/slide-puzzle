@@ -57,12 +57,12 @@
       return big;
     }
     let s = `<circle cx="${cx}" cy="${cy}" r="${r + 24}" fill="${PAPER}"/>`;
-    let beams = "";
+    const beams = ["", ""]; // 單數、雙數兩組光芒輪流伸長；整圈轉會像齒輪
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2;
-      beams += line([[cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)], [cx + Math.cos(a) * (r + 18), cy + Math.sin(a) * (r + 18)]], 2.2);
+      beams[i % 2] += line([[cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)], [cx + Math.cos(a) * (r + 18), cy + Math.sin(a) * (r + 18)]], 2.2);
     }
-    return s + move("beams", beams, cx, cy) + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${RED}" stroke="${INK}" stroke-width="2"/>`;
+    return s + move("beams", beams[0], cx, cy) + move("beams mv-beams-b", beams[1], cx, cy) + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${RED}" stroke="${INK}" stroke-width="2"/>`;
   }
   function ground(path) {
     let s = `<path d="${path || `M8 ${G} L${W - 8} ${G} L${W - 8} ${H - 8} L8 ${H - 8} Z`}" fill="${INK}"/>`;
