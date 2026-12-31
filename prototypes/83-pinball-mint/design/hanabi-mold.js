@@ -1,7 +1,7 @@
-// 花火模子試玩：引擎直接用遊戲的 ../hanabi.js，載入時補一種「最後整片天空演一場」，不改遊戲本體
+// 花火模子試玩：引擎直接用改版畫前的 ./hanabi-old.js，載入時補一種「最後整片天空演一場」，不改遊戲本體
 (async () => {
   'use strict';
-  let src = await (await fetch('../hanabi.js?v=1')).text();
+  let src = await (await fetch('./hanabi-old.js')).text();
   const cut = (a, b) => { if (src.split(a).length !== 2) throw new Error('hanabi.js 改過了，這裡要跟著改：' + a.slice(0, 40)); src = src.replace(a, () => b); };
   // 演出：每格算出火花位置蓋章；炸開、水花、噴水用引擎原本的火花
   cut('  function crown(x, y, R) {', `  let play = null, sparks = [];

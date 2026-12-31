@@ -231,6 +231,7 @@
       flowBgmMigrated: true,
       themesRemovedMigrated: true,
       gems: 80,
+      glass: { own: [], on: '' }, // 玻璃珠：買過哪幾顆、現在用哪一顆（只換外觀）
       hanabi: { seen: [], pend: null }, // 全服花火：看過的花火 id、送出去還沒確認的那一發
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
@@ -8905,19 +8906,21 @@
       const sBar = document.createElement('div');
       sBar.className = 'sub-filter-bar codex-tabs shop-sub-bar';
       [
-        { id: 'upgrades', label: L('齒輪改造', '歯車改造', 'Upgrades') },
-        { id: 'marbles', label: L('彈珠收藏', '玉', 'Marbles') },
-        { id: 'cosmetics', label: L('對戰外觀', '対戦装飾', 'Looks') },
+        { id: 'upgrades', label: hbOpenTo() ? L('改造', '改造', 'Gears') : L('齒輪改造', '歯車改造', 'Upgrades') },
+        { id: 'marbles', label: hbOpenTo() ? L('彈珠', '玉', 'Marbles') : L('彈珠收藏', '玉', 'Marbles') },
+        { id: 'cosmetics', label: hbOpenTo() ? L('外觀', '装飾', 'Looks') : L('對戰外觀', '対戦装飾', 'Looks') },
+        ...(hbOpenTo() ? [{ id: 'hanabi', label: L('花火', '花火', 'Hanabi'), dot: hbLeft() > 0 }] : []), // 2026-12-31 從主頁移過來
         { id: 'store', label: L('兌換', '両替', walletOn() ? 'Koban' : 'Ingots') },
         { id: 'rake', label: L('熊手', '熊手', 'Rake'), dot: kumadeLate() }
       ].forEach(o => {
         // 沒解鎖的也列出來（上鎖），讓玩家知道商店底下還有這一頁可以變強
-        const locked = o.id !== 'store' && o.id !== 'rake' && !tabUnlocked[o.id];
+        const locked = !['store', 'rake', 'hanabi'].includes(o.id) && !tabUnlocked[o.id];
         const b = document.createElement('button');
         b.className = `sub-pill ${shopView === o.id ? 'active' : ''}${locked ? ' locked' : ''}${o.dot ? ' has-dot' : ''}`;
-        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot', rake: 'ingot' }[o.id])}<span>${escHtml(o.label)}</span>${locked ? `<small>${escHtml(featureWhere(o.id))}</small>` : ''}`;
+        b.innerHTML = `${uiIcon({ upgrades: 'gear', marbles: 'marble', cosmetics: 'fan', store: 'ingot', rake: 'ingot', hanabi: 'fan' }[o.id])}<span>${escHtml(o.label)}</span>${locked ? `<small>${escHtml(featureWhere(o.id))}</small>` : ''}`;
         b.addEventListener('click', () => {
           if (locked) { sfxWoodThud(); walletToast(L(`${featureWhere(o.id)}後開放`, `${featureWhere(o.id)}で開放`, `${featureWhere(o.id)} to unlock`)); return; }
+          if (o.id === 'hanabi') { sfxWoodThud(); hbOpen(); return; } // 整頁的，按返回回到原本那一頁
           if (shopView !== o.id) { shopView = o.id; sfxWoodThud(); renderHub(); }
         });
         sBar.appendChild(b);
@@ -10731,6 +10734,15 @@
       : L(`再 <b>${left}</b><br>綁上${kumadeName(next)}`, `あと <b>${left}</b><br>${kumadeName(next)}`, `<b>${left}</b> more<br>${kumadeName(next)}`);
     if (next) tag.addEventListener('click', () => { sfxWoodThud(); kumadeLook(next); }); else tag.disabled = true;
     rake.appendChild(tag);
+    // 一頁看完不捲動：畫面矮就先裁掉天空和竹柄，再不夠才把上下間距壓扁；下面的牌子改放標題那一排
+    const TOP = 132, NEED = 376, FULL = 560, lay = () => {
+      const w = rake.clientWidth, h = rake.clientHeight; if (!w || !h) return;
+      const u = h * 360 / w, short = u < FULL, v0 = short ? Math.max(0, TOP * Math.min(1, (FULL - u) / (FULL - NEED))) : Math.max(0, 592 - u), k = u < NEED ? u / NEED : Math.max(1, u / 592);
+      rake.style.backgroundSize = `100% ${592 * k * w / 360}px`; rake.style.backgroundPosition = `0 ${-v0 * k * w / 360}px`;
+      rake.querySelectorAll('.kumade-it').forEach(b => { b.style.top = `${(KUMADE_SLOT[b.dataset.spend][1] - v0) * k * 100 / u}%`; });
+      el.classList.toggle('short', short); const home = short ? el.firstChild : rake; if (tag.parentNode !== home) home.insertBefore(tag, short ? home.lastChild : null);
+    };
+    if (window.ResizeObserver) new ResizeObserver(lay).observe(rake);
     el.querySelector('.kumade-q').addEventListener('click', () => { sfxWoodThud(); kumadeIntro(); });
     kumadeWatch(rake);
     return el;
@@ -11524,12 +11536,121 @@
     const far = h => rgb(h).reduce((t, v, i) => t + (v - a[i]) ** 2, 0);
     return [PRINT.U, PRINT.RD, PRINT.Y].reduce((x, y) => (far(y) > far(x) ? y : x));
   }
+  // ===== 玻璃珠（2026-12-31）：每天三顆、只賣今天，買了一直是你的。只換闖關時珠子的樣子，數值還是裝著的那顆名珠 =====
+  // 畫法在 glass.js（WebGL 立體，用到才下載）；盤面上滾的姿勢只有畫面在算，不碰物理
+  const GLASS_NAMES = { // 主題 → 三種顏色的 [中, 日, 英]
+    suika: [['紅肉西瓜', '赤い西瓜', 'Red Melon'], ['黃肉西瓜', '黄色い西瓜', 'Yellow Melon'], ['墨皮西瓜', '黒皮西瓜', 'Black Melon']],
+    daruma: [['紅達摩', '赤だるま', 'Red Daruma'], ['白達摩', '白だるま', 'White Daruma'], ['墨達摩', '黒だるま', 'Black Daruma']],
+    temari: [['紅線手鞠', '赤い手まり', 'Red Temari'], ['藍線手鞠', '青い手まり', 'Blue Temari'], ['紫線手鞠', '紫の手まり', 'Violet Temari']],
+    ball: [['紅線野球', '赤糸の野球', 'Baseball'], ['藍線野球', '青糸の野球', 'Blue Baseball'], ['泥土野球', '泥んこ野球', 'Muddy Baseball']],
+    kasa: [['紅蛇目傘', '赤い蛇の目傘', 'Red Wagasa'], ['藍蛇目傘', '青い蛇の目傘', 'Blue Wagasa'], ['紫蛇目傘', '紫の蛇の目傘', 'Violet Wagasa']],
+    neko: [['三花貓', '三毛猫', 'Calico'], ['黑貓', '黒猫', 'Black Cat'], ['橘貓', '茶トラ', 'Orange Cat']],
+    fuji: [['赤富士', '赤富士', 'Red Fuji'], ['青富士', '青富士', 'Blue Fuji'], ['月夜富士', '月夜の富士', 'Moonlit Fuji']],
+    nami: [['藍大浪', '青い大波', 'Blue Wave'], ['朱大浪', '朱の大波', 'Red Wave'], ['夜大浪', '夜の大波', 'Night Wave']],
+    nekome: [['金貓眼', '金の猫目', 'Gold Cat-Eye'], ['翠貓眼', '緑の猫目', 'Green Cat-Eye'], ['青貓眼', '青の猫目', 'Blue Cat-Eye']],
+    tsubaki: [['紅椿', '赤い椿', 'Red Camellia'], ['白椿', '白い椿', 'White Camellia'], ['黃菊', '黄菊', 'Yellow Mum']],
+    record: [['紅標唱片', '赤ラベル盤', 'Red Record'], ['藍標唱片', '青ラベル盤', 'Blue Record'], ['黃標唱片', '黄ラベル盤', 'Gold Record']],
+    chochin: [['紅燈籠', '赤い提灯', 'Red Lantern'], ['白燈籠', '白い提灯', 'White Lantern'], ['藍燈籠', '青い提灯', 'Blue Lantern']],
+    kinu: [['金魚絹絲', '金魚の絹糸', 'Goldfish Silk'], ['夜空絹絲', '夜空の絹糸', 'Night Silk'], ['薄荷絹絲', '薄荷の絹糸', 'Mint Silk']],
+    kingyo: [['紅金魚', '赤い金魚', 'Red Goldfish'], ['墨金魚', '黒い金魚', 'Black Goldfish'], ['黃金魚', '黄色い金魚', 'Gold Goldfish']],
+    yuki: [['雪國小屋', '雪国の家', 'Snow Hut'], ['夕雪小屋', '夕雪の家', 'Sunset Hut'], ['夜雪小屋', '夜雪の家', 'Night Hut']],
+    hanabi: [['金花火', '金の花火', 'Gold Burst'], ['紅花火', '赤い花火', 'Red Burst'], ['青花火', '青い花火', 'Blue Burst']],
+    usagi: [['月見兔', '月見うさぎ', 'Moon Rabbit'], ['赤月兔', '赤月うさぎ', 'Red Moon Rabbit'], ['青月兔', '青月うさぎ', 'Blue Moon Rabbit']],
+    tsuru: [['紅紙鶴', '赤い折鶴', 'Red Crane'], ['金紙鶴', '金の折鶴', 'Gold Crane'], ['藍紙鶴', '青い折鶴', 'Blue Crane']],
+    soda: [['青瓶汽水', '青いラムネ', 'Blue Soda'], ['草莓汽水', 'いちごラムネ', 'Berry Soda'], ['蜜柑汽水', 'みかんラムネ', 'Orange Soda']]
+  };
+  let glassTab = false, glassSel = '', glassArt = null, GL = null, glassRaf = 0;
+  const glassFetch = () => glassArt || (glassArt = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = './glass.js?v=1'; s.onload = () => { GL = window.SHOWA_GLASS; if (!GL) { no(new Error('glass')); return; } ok(GL); if (document.fonts) document.fonts.load('900 40px "Shippori Mincho B1"', '昭和祭酒福').then(() => GL.redo()).catch(() => {}); };
+    s.onerror = () => { glassArt = null; s.remove(); no(new Error('glass')); };
+    document.head.appendChild(s);
+  }));
+  const glassSave = () => { const q = save.glass; return q && Array.isArray(q.own) ? q : (save.glass = { own: [], on: '' }); };
+  const glassName = id => { const n = (GLASS_NAMES[id.slice(0, -1)] || [])[+id.slice(-1)]; return n ? L(...n) : ''; };
+  const glassDay = () => Math.floor(Date.parse(getTodayKey() + 'T00:00:00Z') / 864e5);
+  // 這一局的珠子要不要換成玻璃珠：回傳那顆，還沒下載好就先畫原本的
+  function glassNow() {
+    const id = run && !run.vs && save.glass && save.glass.on; if (!id || globalThis.__SHOWA_HEADLESS) return null;
+    if (!GL) { glassFetch().catch(() => {}); return null; }
+    return GL.byId(id);
+  }
+  const glassAt = new WeakMap(); // 珠子 → 上次畫的位置和姿勢（不放在珠子上，存局才不會多東西）
+  function glassRoll(b) { // 跟著位移滾；一下子跳很遠（傳送、重射）就不轉
+    const o = glassAt.get(b) || { x: b.x, y: b.y, m: GL.pose() }, dx = b.x - o.x, dy = b.y - o.y;
+    if (Math.abs(dx) + Math.abs(dy) < 90) o.m = GL.spin(o.m, dx / b.r * 0.6, dy / b.r * 0.6);
+    o.x = b.x; o.y = b.y; glassAt.set(b, o); return o.m;
+  }
+  function glassTabs() {
+    const el = document.createElement('div'); el.className = 'glass-tabs';
+    [[false, L('名珠', '名玉', 'Marbles')], [true, L('玻璃珠', 'ビー玉', 'Glass')]].forEach(([k, t]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = glassTab === k ? 'on' : ''; b.setAttribute('aria-pressed', glassTab === k);
+      b.addEventListener('click', () => { if (glassTab === k) return; glassTab = k; sfxWoodThud(); renderHub(); }); el.appendChild(b);
+    });
+    return el;
+  }
+  function buildGlass(box) {
+    box.classList.add('glass');
+    box.insertAdjacentHTML('beforeend', '<div class="mbox-stage"><div class="mbox-cushion"><canvas width="480" height="480"></canvas></div><div class="mbox-info"><h3></h3><p></p><small></small></div><div class="mbox-acts"><button type="button" class="show-btn"></button></div></div><div class="mbox-tray"></div>');
+    const $q = s => box.querySelector(s), hero = $q('.mbox-cushion canvas'), btn = $q('.mbox-acts button'), tray = $q('.mbox-tray');
+    glassFetch().then(A => {
+      const day = glassDay(), goods = A.today(day), q = glassSave(), own = () => q.own.filter(id => A.byId(id));
+      let M = null, vx = 0, vy = 0, drag = null, cur = null, last = 0, guard = 0;
+      const cells = [];
+      const paint = () => {
+        const got = q.own.includes(cur.id), on = q.on === cur.id, sale = goods.includes(cur);
+        $q('h3').textContent = glassName(cur.id); $q('.mbox-info p').textContent = L('只換樣子', '見た目だけ変わる', 'Looks only');
+        $q('.mbox-cushion').style.backgroundColor = heroGround(cur.pal[0]);
+        btn.className = `show-btn${got && !on ? '' : on ? ' ghost' : ''}`;
+        if (got) btn.textContent = on ? L('拿下', '外す', 'Take off') : L('換上', '使う', 'Use'); else btn.innerHTML = `${L('買', '購入', 'Buy')}<span class="cost"><i class="pu ingot"></i>${cur.price.toLocaleString()}</span>`;
+        btn.disabled = !got && (!sale || save.gems < cur.price);
+        cells.forEach(([b, id, em]) => { const o = q.own.includes(id); b.className = `mbox-cell${o ? ' owned' : ''}${id === cur.id ? ' sel' : ''}`; em.className = q.on === id ? 'use' : ''; if (q.on === id) em.textContent = L('使用中', '使用中', 'In use'); else if (o) em.textContent = L('已有', '所持', 'Owned'); else em.innerHTML = `<i class="pu ingot"></i>${A.byId(id).price.toLocaleString()}`; });
+        clock();
+      };
+      const clock = () => { // 過了半夜換貨
+        if (glassDay() !== day) { renderHub(); return; }
+        const t = new Date(), s = 86400 - (t.getHours() * 3600 + t.getMinutes() * 60 + t.getSeconds()), h = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`;
+        $q('.mbox-info small').textContent = q.own.includes(cur.id) ? '' : L(`只賣今天 ${h}`, `今日だけ ${h}`, `Today only ${h}`);
+      };
+      const pick = id => { cur = A.byId(id); glassSel = id; M = A.pose(cur); vx = vy = 0; paint(); };
+      const cell = id => {
+        const g = A.byId(id), b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span class="mbox-well"><canvas width="198" height="198"></canvas><em></em></span><b>${escHtml(glassName(id))}</b>`;
+        A.draw(b.querySelector('canvas').getContext('2d'), g, A.pose(g), 99, 99, 84, true, 0.85);
+        b.addEventListener('click', () => { if (cur.id === id) return; sfxMarbleKnock('glass'); pick(id); }); cells.push([b, id, b.querySelector('em')]); tray.appendChild(b);
+      };
+      goods.forEach(g => cell(g.id)); own().filter(id => !goods.some(g => g.id === id)).reverse().forEach(cell);
+      btn.addEventListener('click', () => {
+        if (performance.now() < guard) return;
+        if (q.own.includes(cur.id)) { q.on = q.on === cur.id ? '' : cur.id; persist(); sfxWoodThud(); paint(); return; }
+        if (!goods.includes(cur) || glassDay() !== day || save.gems < cur.price) return;
+        save.gems -= cur.price; q.own.push(cur.id); q.on = cur.id; persist(); sfxChinJara(); vx = 0.42; guard = performance.now() + 600; // 連點不會順手拿下來
+        if (hubGemsEl) hubGemsEl.textContent = save.gems; paint();
+      });
+      const look = $q('.mbox-cushion');
+      look.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, performance.now()]; look.setPointerCapture(e.pointerId); vx = vy = 0; });
+      look.addEventListener('pointermove', e => { if (!drag) return; const k = 2 / hero.clientWidth, dx = (e.clientX - drag[0]) * k, dy = (e.clientY - drag[1]) * k; M = A.spin(M, dx, dy); vx = vx * 0.5 + dx * 0.5; vy = vy * 0.5 + dy * 0.5; drag = [e.clientX, e.clientY, performance.now()]; });
+      ['pointerup', 'pointercancel'].forEach(n => look.addEventListener(n, () => { if (drag && performance.now() - drag[2] > 80) vx = vy = 0; drag = null; }));
+      const hx = hero.getContext('2d'), still = stillMotion();
+      const loop = t => {
+        if (!box.isConnected) { if (last) return; } else {
+          const f = Math.min(3, (t - (last || t)) / 16.7 || 1); if (!last || t - last > 1000) last = t; if (Math.floor(t / 1000) !== Math.floor(last / 1000)) clock(); last = t;
+          if (!drag) { M = A.spin(M, vx * f, vy * f); vx += ((still ? 0 : Math.cos(t / 1100) * 0.0075) - vx) * 0.05 * f; vy *= Math.pow(0.95, f); }
+          if (!document.hidden && !hubView.classList.contains('hidden')) { hx.clearRect(0, 0, 480, 480); A.draw(hx, cur, M, 240, 240, 236, false); }
+        }
+        glassRaf = requestAnimationFrame(loop);
+      };
+      pick(A.byId(glassSel) && (q.own.includes(glassSel) || goods.some(g => g.id === glassSel)) ? glassSel : goods[1].id);
+      cancelAnimationFrame(glassRaf); glassRaf = requestAnimationFrame(loop);
+    }).catch(() => { $q('h3').textContent = L('連線後再來看', 'つながったら見られます', 'Connect to see today’s'); btn.hidden = true; });
+  }
   function buildMarbleBox() {
     const list = MARBLES.concat(GIFT_MARBLES).filter(m => featureOn('marbles') || m.id === 'brass' || m.id === 'glass' || save.unlockedMarbles.includes(m.id));
     const box = document.createElement('section');
     box.className = 'mbox full-span-card';
     box.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    box.innerHTML = '<div class="mbox-stage"></div><div class="mbox-tray"></div>';
+    if (featureOn('marbles')) box.appendChild(glassTabs());
+    if (glassTab && featureOn('marbles')) { buildGlass(box); return box; }
+    box.insertAdjacentHTML('beforeend', '<div class="mbox-stage"></div><div class="mbox-tray"></div>');
     const stage = box.querySelector('.mbox-stage'), tray = box.querySelector('.mbox-tray');
     const cells = {};
     const paintStage = roll => {
@@ -16970,52 +17091,31 @@
     } },
     ban: { dye: '#17120e', gold: 3, art(P, f, d) { const dia = q => [[0, -q], [q, 0], [0, q], [-q, 0]]; P.poly(f, dia(0.8)); P.poly(d, dia(0.68)); P.poly(f, dia(0.58)); P.poly(d, dia(0.25)); } }
   };
-  const KAMON_MATE = {
-    dot(P, f) { P.dot(f, 0, 0, 1.5); },
-    dash(P, f) { P.line(f, 1.5, [[-2.6, 0], [2.6, 0]]); },
-    tri(P, f) { P.poly(f, [[0, -2.4], [2.3, 1.7], [-2.3, 1.7]]); },
-    petal(P, f, c) { c.scale(4.4, 4.4); P.fill(f, PETAL); },
-    leaf(P, f, c) { c.scale(3.6, 3.6); P.fill(f, MAPLE); }
-  };
+  // 花紋的底（2026-12-31 換版畫，使用者：「拖尾跟花紋沒統一到」）：平塗亮色、墨邊、圖案放大；形狀分來源——
+  // 買的＝圓、地區＝繪馬、季末＝花札、位階＝花邊（越高花邊越多）。原本外圈繞著跑的小圖拿掉
+  const KAMON_BASE = { star: ['#2b3b8f', 1], sakura: ['#e0503f'], icebreaker: ['#b8392d', 1], fuku: ['#2f7a62', 1], sho: ['#3d55c2'], ryu: ['#2f6a55'], rai: ['#29211f', 1], q_cho: ['#6a4a9c'], q_hanabi: ['#2b3b8f', 1], q_momiji: ['#eae3d0', 2], q_yuki: ['#3d55c2'],
+    mei: ['#6a4a9c', 1], tatsu: ['#b8392d', 1], ban: ['#29211f', 1], k_0: ['#e0503f'], k_1: ['#3d55c2'], k_2: ['#eae3d0', 2], k_3: ['#6a4a9c', 1],
+    m_01: ['#2f7a62'], m_02: ['#b8392d'], m_03: ['#e0503f'], m_04: ['#6a4a9c'], m_05: ['#3d55c2'], m_06: ['#b8392d'], m_07: ['#8a3b6b'], m_08: ['#29211f', 1], m_09: ['#c9602a', 1], m_10: ['#b8392d', 1], m_11: ['#2f6a55'], m_12: ['#6a4a9c', 1] };
   function drawVsCrest(c, crestId, x, y, r) {
     const it = vsCosItem('crest', crestId), k = KAMON[it.id];
     if (!k) return;
-    const t = performance.now() / 1000, TAU = Math.PI * 2, P = flatPen(c);
-    const f = k.gold ? KAMON_GOLD : KAMON_INK, R = r + 7.5; // 外圈半徑：在紅藍歸屬圈外面
-    c.save();
-    c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'butt';
-    P.dot(k.dye, 0, 0, r * 0.97);
-    P.ring(f, Math.max(0.8, r * 0.06), 0, 0, r * 0.9);
-    c.save(); c.scale(r, r); if (k.season) { c.beginPath(); c.arc(0, 0, 0.86, 0, TAU); c.clip(); } k.art(P, f, k.dye, c); c.restore();
-    if (k.gold) {
-      // 位階越高、外圈的弧越長：一道、兩道、整圈加四顆釘
-      const span = [0, 0.9, 1.35, TAU / 4 - 0.3][k.gold], n = [0, 2, 2, 4][k.gold];
-      for (let i = 0; i < n; i++) {
-        const a = t * 0.5 + i * TAU / n;
-        P.stroke('rgba(23, 18, 14, 0.75)', 3.2, () => c.arc(0, 0, R, a, a + span)); P.stroke(f, 1.7, () => c.arc(0, 0, R, a, a + span));
-        if (k.gold > 1) P.turn(Math.cos(a - 0.15) * R, Math.sin(a - 0.15) * R, a, () => { P.poly('#17120e', [[0, -3.4], [3.4, 0], [0, 3.4], [-3.4, 0]]); P.poly(f, [[0, -2.2], [2.2, 0], [0, 2.2], [-2.2, 0]]); });
-      }
-    } else if (k.season) {
-      for (let i = 0; i < 12; i++) { const a = t * 0.35 + i * TAU / 12, q = i % 3 ? 1.1 : 2; P.dot(k.dye, Math.cos(a) * R, Math.sin(a) * R, q + 1); P.dot(f, Math.cos(a) * R, Math.sin(a) * R, q); }
-    } else {
-      for (let i = 0; i < 3; i++) {
-        const a = t * 0.6 + i * TAU / 3;
-        [[k.dye, 1.6], [f, 1]].forEach(([col, sc]) => P.turn(Math.cos(a) * R, Math.sin(a) * R, a + Math.PI / 2, () => { c.scale(sc, sc); KAMON_MATE[k.mate](P, col, c); }));
-      }
-    }
-    c.restore();
+    const K = '#29211f', TAU = Math.PI * 2, [dye, ink = 0] = KAMON_BASE[it.id], f = ['#eae3d0', '#f6c453', '#b8392d'][ink], P = flatPen(c), thin = P.stroke;
+    P.stroke = (col, w, fn) => thin(col, Math.max(w, 0.07), fn); // 細線在小圖上會糊掉
+    const lobes = [0, 8, 12, 16][k.gold || 0], wob = i => ((i * 37 % 11) / 10 - 0.5) * 0.05;
+    const base = k.season ? [[-1.02, -1.3], [1, -1.33], [1.04, 1.3], [-1, 1.33]] : it.sealTri != null ? [[-1.22, -0.68], [0, -1.36], [1.22, -0.7], [1.17, 1.13], [-1.18, 1.1]]
+      : Array.from({ length: 64 }, (_, i) => { const a = i / 64 * TAU, q = (lobes ? 1.24 + 0.12 * Math.abs(Math.sin(a * lobes / 2)) : 1.22) + wob(i); return [Math.cos(a) * q, Math.sin(a) * q]; });
+    c.save(); c.translate(x, y); c.scale(r, r); c.lineJoin = 'round'; c.lineCap = 'butt';
+    const path = () => { c.beginPath(); base.forEach(q => c.lineTo(q[0], q[1])); c.closePath(); };
+    path(); c.strokeStyle = K; c.lineWidth = 0.3; c.stroke(); c.fillStyle = dye; c.fill(); path(); c.clip();
+    if (k.season) c.translate(0, 0.06); else if (it.sealTri != null) c.translate(0, 0.08);
+    c.scale(1.14, 1.14); k.art(P, f, dye, c); c.restore();
   }
 
-  // 拖尾（2026-12-15 重畫）：一筆越後面越細的筆觸，加上少少的東西飄著；顏色都用沉的，不發光
+  // 拖尾（2026-12-31 換版畫）：一條墨邊的實色帶子，越後面越細，旁邊兩三個大塊、有墨邊的東西。不用半透明，不撒小碎片
   function drawVsTrail(c, b, styleOverride) {
     const o = b.owner || 0, style = styleOverride || vsCos(o).trail, tr = b.trail, n = tr.length;
     c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
-    if (!style || style === 'plain') {
-      c.strokeStyle = VS_SIDES[o].trail; c.lineWidth = b.r * 1.1;
-      c.beginPath(); tr.forEach(pt => c.lineTo(pt.x, pt.y)); c.stroke(); c.restore();
-      return;
-    }
     const P = flatPen(c), now = performance.now() / 1000;
     // 整筆畫成一個從細到粗的形狀，才不會一節一節疊出圓點。off＝往旁邊偏多少（毛筆的飛白）
     const nrm = i => { const a = tr[Math.max(0, i - 1)], d = tr[Math.min(n - 1, i + 1)], len = Math.hypot(d.x - a.x, d.y - a.y) || 1; return [-(d.y - a.y) / len, (d.x - a.x) / len]; };
@@ -17029,36 +17129,29 @@
       });
       c.globalAlpha = 1;
     };
-    // 沿路撒東西：step＝隔幾點放一個；往後越淡、越往下飄
-    const strew = (step, spread, fn) => {
-      for (let i = 0; i < n; i += step) {
-        const k = (i + 1) / n, h1 = ((i * 37) % 11) / 10 - 0.5, h2 = ((i * 23 + 5) % 13) / 12 - 0.5;
-        c.globalAlpha = 0.5 + 0.5 * k;
-        P.turn(tr[i].x + h1 * b.r * spread, tr[i].y + h2 * b.r * spread + (1 - k) * 5, 0, () => fn(i, k, h1, h2));
-      }
-      c.globalAlpha = 1;
-    };
-    if (style === 'ink') {
-      brush('#1b1512', 1.6, 0.66); brush('#1b1512', 0.26, 0.5, b.r * 0.95); brush('#1b1512', 0.16, 0.45, -b.r * 1.0);
+    const K = '#29211f', PP = '#eae3d0', Y = '#f6c453', S = '#ff7d6a', V = '#b8392d';
+    const band = (col, w) => { brush(K, w + 4.4 / b.r, 1); brush(col, w, 1); };
+    // 有墨邊的一塊：k＝放大幾倍
+    const piece = (col, k, fn) => { c.scale(k, k); c.lineWidth = 2.6 / k; c.strokeStyle = K; c.beginPath(); fn(c); c.stroke(); c.fillStyle = col; c.fill(); };
+    // 沿路放三塊，左右交錯，越後面越小
+    const strew = fn => { for (let j = 0; j < 3; j++) { const i = Math.round((n - 1) * [0.68, 0.4, 0.14][j]); if (n < 4) return; const v = nrm(i), s = j % 2 ? -1 : 1, q = b.r * 1.6; P.turn(tr[i].x + v[0] * q * s, tr[i].y + v[1] * q * s, 0, () => { const z = b.r / 7 * [1, 0.86, 0.7][j]; c.scale(z, z); fn(j); }); } };
+    if (style === 'ink') { // 一筆濃墨，中間兩道飛白
+      brush(K, 2, 1); brush(PP, 0.3, 1, b.r * 0.28); brush(PP, 0.18, 1, -b.r * 0.34); strew(j => P.ell(K, 0, 0, 3.4, 2.4, j));
     } else if (style === 'spark') {
-      brush('#9a5a2c', 0.9, 0.6);
-      strew(2, 1.2, i => { const sd = i * 1.7 + Math.floor(now * 9 + i) * 2.1; for (let j = 0; j < 5; j++) { const a = sd + j * 1.257, q = 3 + ((i + j * 3) % 4) * 1.3; P.line('#d98f45', 0.9, [[Math.cos(a) * 1.2, Math.sin(a) * 1.2], [Math.cos(a) * q, Math.sin(a) * q]]); P.dot('#f4dcae', Math.cos(a) * q, Math.sin(a) * q, 0.8); } });
+      band('#f0a03c', 0.6);
+      strew(j => { const sd = Math.floor(now * 7 + j) * 1.3; [[K, 4.2, 9.2], [Y, 1.9, 8.2]].forEach(([col, w, q]) => { for (let i = 0; i < 6; i++) { const a = sd + i * Math.PI / 3; P.line(col, w, [[Math.cos(a) * 2, Math.sin(a) * 2], [Math.cos(a) * q, Math.sin(a) * q]]); } }); P.dot(PP, 0, 0, 2.4); });
     } else if (style === 'nishiki') {
-      brush('#a07a30', 1.2, 0.5);
-      strew(1, 2.8, (i, k, h1, h2) => { c.rotate(i * 1.3 + now * 0.8); c.scale(0.35 + 0.65 * Math.abs(Math.cos(now * 1.6 + i)), 1); const q = 2.8 + (h1 + 0.5) * 2.4; P.poly(['#c99a3f', '#e6cc86', '#a87a2a'][i % 3], [[-q, -q * 0.5], [q * 0.4, -q], [q, q * 0.3], [-q * 0.3, q * 0.8]]); });
+      band(Y, 1.1); brush(PP, 0.22, 1, -b.r * 0.12);
+      strew(j => { c.rotate(j * 1.3 + now * 1.6); piece(j === 1 ? PP : Y, 1, () => { c.moveTo(-5.5, -4); c.lineTo(3, -6); c.lineTo(6, 3); c.lineTo(-3, 5.5); c.closePath(); }); });
     } else if (style === 'q_fubuki') {
-      brush('#c98d95', 1.2, 0.4);
-      strew(1, 2.8, i => { c.rotate(now * 1.4 + i * 1.1); c.scale(6, 7); P.fill(i % 3 ? '#e3aeb3' : '#b9616f', PETAL); });
-    } else if (style === 'q_hotaru') {
-      brush('#4b5a36', 1.2, 0.45);
-      strew(2, 2.6, i => { const bl = 0.5 + 0.5 * Math.sin(now * 2.6 + i * 1.3), al = c.globalAlpha; c.globalAlpha = al * 0.3 * bl; P.dot('#c9d685', 0, 0, 6); c.globalAlpha = al * (0.45 + 0.55 * bl); P.dot('#eef3bd', 0, 0, 2.2); });
+      band('#ffb9ac', 1); strew(j => { c.rotate(now * 1.6 + j * 2); piece(j === 1 ? PP : S, 11, () => { PETAL(c); c.closePath(); }); });
+    } else if (style === 'q_hotaru') { // 黑身體，尾巴的黃燈一明一暗
+      band('#2f6a55', 1); strew(j => { c.rotate(j * 1.4 - 0.5); piece(K, 1, () => c.ellipse(0, -4, 3.4, 4, 0, 0, Math.PI * 2)); [-1, 1].forEach(q => P.ell(PP, q * 4.4, -2.4, 1.8, 4, q * -0.6)); piece(Math.sin(now * 4 + j * 2) > -0.3 ? Y : '#7fae8a', 1, () => c.arc(0, 3, 4.2, 0, Math.PI * 2)); });
     } else if (style === 'q_ochiba') {
-      brush('#8f5a34', 1.2, 0.4);
-      strew(2, 2.6, i => { c.rotate(now * 1.1 + i); c.scale(6.4, 6.4); P.fill(['#a8482a', '#7d2c22', '#bd8538'][(i / 2) % 3], MAPLE); });
+      band('#c9602a', 0.9); strew(j => { c.rotate(now * 1.2 + j * 1.7); piece([V, Y, S][j], 10, () => MAPLE(c)); });
     } else if (style === 'q_konayuki') {
-      brush('#6f9299', 1.3, 0.45);
-      strew(1, 3, (i, k, h1) => { if (i % 4) P.dot('#fbf7ec', 0, 0, 1.5 + (h1 + 0.5) * 1.7); else { c.rotate(i + now * 0.4); flakeLines(P, '#fbf7ec', 1.1, 5.4); } });
-    }
+      band('#8fb4e6', 1.1); strew(j => { c.rotate(j + now * 0.5); [[K, 4.4], [PP, 2]].forEach(([col, w]) => { for (let i = 0; i < 3; i++) P.turn(0, 0, i * Math.PI / 3, () => { c.lineCap = 'round'; P.line(col, w, [[0, -8.5], [0, 8.5]]); P.line(col, w * 0.8, [[-2.8, -7.4], [0, -4.6], [2.8, -7.4]]); P.line(col, w * 0.8, [[-2.8, 7.4], [0, 4.6], [2.8, 7.4]]); }); }); });
+    } else band(VS_SIDES[o].col, 1);
     c.restore();
   }
 
@@ -19371,6 +19464,9 @@
       pc.clearRect(0, 0, w, h);
       if (cat === 'crest') {
         drawVsCrest(pc, id, w / 2, h / 2, 14);
+      } else if (w < 60) { // 小格：一筆完整的，不動，才看得出是哪一種
+        const fake = { owner: 0, r: 5, trail: Array.from({ length: 10 }, (_, i) => ({ x: 5 + i * 4.3, y: 30 - i * 2 + Math.sin(i * 0.62) * 5 })) }, p = fake.trail[9];
+        drawVsTrail(pc, fake, id); drawMarbleShowa(pc, MARBLES[0], p.x, p.y, 5);
       } else {
         const pos = tt => ({ x: w / 2 + (w / 2 - 12) * Math.cos(tt * 2.1), y: h / 2 + (h / 2 - 10) * Math.sin(tt * 4.2) });
         const fake = { owner: 0, r: 6, trail: Array.from({ length: 10 }, (_, i) => pos(t - (9 - i) * 0.05)) };
@@ -22624,7 +22720,7 @@
   const hbSee = id => { const h = hbSave(); if (!h.seen.includes(id)) h.seen = h.seen.concat(id).slice(-30); persist(); };
   const hbFetch = () => hbArt || (hbArt = new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = './hanabi.js?v=1'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
+    s.src = './hanabi.js?v=2'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
     s.onerror = () => { hbArt = null; s.remove(); no(new Error('hanabi')); };
     document.head.appendChild(s);
   }));
@@ -22657,26 +22753,8 @@
       if (r && r.ok && !(r.again && hbSave().seen.includes(s.id))) { s.tip = true; save.gems += HB_TIP; hbSee(s.id); }
     }).catch(() => {}));
   }
-  // 主頁架子上的花火玉：放花火的入口，花火夜時順便顯示還剩多久
-  function hbShelf(hero) {
-    const box = hero && hero.querySelector('.home-shelf'); if (!box) return;
-    let b = box.querySelector('#parlorHanabiBtn');
-    const show = hbOpenTo() && !box.classList.contains('held') && (save.gems >= HB_KINDS[0].cost || hbLeft() > 0 || hb.my.length > 0);
-    if (!show) { if (b) b.remove(); box.classList.remove('four'); return; }
-    if (!b) {
-      b = document.createElement('button'); b.id = 'parlorHanabiBtn'; b.type = 'button'; b.className = 'shelf-item tappable';
-      b.innerHTML = '<canvas width="180" height="180"></canvas><strong></strong><em></em>';
-      b.addEventListener('click', () => { sfxWoodThud(); hbOpen(); });
-      box.insertBefore(b, box.querySelector('#parlorRegionBtn')); box.classList.toggle('four', box.children.length > 3);
-      hbFetch().then(A => A.ball(b.firstChild, 4, L(...HB_KINDS[4].name))).catch(() => {});
-    }
-    const on = hbLeft() > 0, t = on ? hbClock() : '', n = on ? L('花火夜', '花火の夜', 'Fireworks') : L('花火', '花火', 'Fireworks');
-    if (b.children[1].textContent !== n) b.children[1].textContent = n;
-    if (b.children[2].textContent !== t) b.children[2].textContent = t;
-  }
   // 主頁重畫時把正在演的那扇窗接回去
   function hbMount(hero) {
-    hbShelf(hero);
     const w = hb.win; if (!w) return;
     hero.classList.add('greeting', 'hanabi'); hero.querySelector('#parlorVista').appendChild(w.el); if (w.chute) hero.appendChild(w.chute);
   }
@@ -22736,7 +22814,6 @@
     if (!home && !hb.page) return;
     if (Date.now() - hb.at > 60000 && !hb.poll) hbPoll().catch(() => {});
     if (hb.page) { hb.page.tick(); return; }
-    hbShelf(hubContent.querySelector('.parlor-hero-card'));
     const busy = hb.win || greetDue || greetNow || hubCovered() || tourOpen() || document.querySelector('.modal:not(.hidden), #featModal');
     hb.calm = busy ? 0 : hb.calm + 1;
     const s = hb.calm >= 2 && save.tutorialDone && hbNext(); if (s) { hb.calm = 0; hbPlay(s); }
@@ -22819,8 +22896,8 @@
     hbFetch().then(A => {
       if (hb.page !== me) return;
       HB_KINDS.forEach((k, i) => {
-        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', L(...k.name)); b.innerHTML = '<canvas width="180" height="180"></canvas><span></span>';
-        A.ball(b.firstChild, i, L(...k.name)); b.addEventListener('click', () => { if (hold || hb.firing) return; pick = i; note = ''; sfxWoodThud(); paint(); }); $q('.hb-rack').appendChild(b);
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', L(...k.name)); b.innerHTML = '<canvas width="180" height="180"></canvas><b></b><span></span>'; b.children[1].textContent = L(...k.name);
+        A.ball(b.firstChild, i); b.addEventListener('click', () => { if (hold || hb.firing) return; pick = i; note = ''; sfxWoodThud(); paint(); }); $q('.hb-rack').appendChild(b);
       });
       E = A.create($q('.hb-stage'), { still: stillMotion(), sound: hbSound(1), buzz: hbBuzz, tip: HB_TIP, word: L('接住！', 'キャッチ！', 'Catch!'), hold: () => document.hidden, caught: () => { hbCaught(null); paint(); } });
       if (window.warmStoryCut) window.warmStoryCut([dollMine()]);
@@ -25564,7 +25641,7 @@
     ctx.lineWidth = 2.5;
     boardPlate(ctx, 542, knobY - 12, 30, 14, '#a5332a', PRINT.K, 3);
     if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); vsSoulOrbit(ctx, 1, 557, knobY - 14 - m1.r, m1.r); } }
-    else if (run.dropsLeft > 0) { drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r); if (m.souls) soulOrbit(ctx, m.souls, 557, knobY - 14 - m.r, m.r + 6, 5, performance.now() / 1000, true); }
+    else if (run.dropsLeft > 0) { const gn = glassNow(); if (gn) GL.draw(ctx, gn, GL.pose(gn), 557, knobY - 14 - m.r, m.r * 1.09, true, 0.85); else drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r); if (m.souls) soulOrbit(ctx, m.souls, 557, knobY - 14 - m.r, m.r + 6, 5, performance.now() / 1000, true); }
     if (run.vs) drawVersusLeftLane(ctx, m);
 
     // Side triangular rubber bumpers
@@ -25940,6 +26017,8 @@
     if (run.vs) { drawVersusPegOwners(ctx); drawVsAim(ctx); drawVsHint(ctx); }
 
     // Trails & Marbles
+    const gls = run.balls.length ? glassNow() : null, glsAt = gls && new Map(run.balls.map((b, i) => [b, i]));
+    if (gls) GL.sheet(gls, run.balls.map(glassRoll));
     run.balls.forEach(b => {
       if (b.trail.length > 1 && run.vs) {
         drawVsTrail(ctx, b);
@@ -25951,7 +26030,8 @@
         b.trail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
         ctx.stroke();
       }
-      drawMarbleArt(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
+      if (gls) { if (b.hasRecycle) { ctx.strokeStyle = '#1c5e48'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4, 0, Math.PI * 2); ctx.stroke(); } GL.stamp(ctx, gls, glsAt.get(b), b.x, b.y, b.r * 1.09); }
+      else drawMarbleArt(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
       if (!run.vs && m.souls) soulOrbit(ctx, m.souls, b.x, b.y, b.r + 6, 5, performance.now() / 1000, true);
       if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); vsSoulOrbit(ctx, b.owner || 0, b.x, b.y, b.r); }
     });
