@@ -12,7 +12,7 @@ on(); const base = many(start);
 const diff = id => { on(id); return many(start).map((v, i) => +(v - base[i]).toFixed(2)); }, near = (a, b, t) => assert.ok(Math.abs(a - b) < 0.35, `${t}：差 ${a}，應該 ${b}`);
 near(diff('kiku')[0], 1, '菊多 1 顆珠'); near(diff('yanagi')[1], 3, '柳多開 3 層花瓣'); near(diff('senrin')[2], 2, '千輪多 2 個零件'); near(diff('shaku')[3], 1, '尺玉多 1 件小物');
 on('kingyo'); const cut = start(); assert.equal(cut.bill, 0.95, '金魚帳單 95 折'); on(...HB_KINDS.map(k => k.id)); const all = start(); assert.ok(all.drops >= 6 && all.bill === 0.95 && all.relics >= 1, '不同種同時算');
-for (const m of ['daily', 'endless']) { on(); const a = start(4, m).drops; on(...HB_KINDS.map(k => k.id)); const b = start(4, m); assert.ok(b.drops === a && b.bill === 1, `${m} 不算花火`); }
+for (const m of ['daily', 'endless']) { const least = () => Math.min(...Array.from({ length: 20 }, () => start(4, m).drops)); on(); const a = least(); /* 每日約 5% 機率開局多一顆，只比一次會誤報 */ on(...HB_KINDS.map(k => k.id)); const b = start(4, m); assert.ok(least() === a && b.bill === 1, `${m} 不算花火`); }
 hb.lit = { kiku: Date.now() - 1 }; assert.equal(start().bill, 1); assert.equal(api.hbLeft('kiku'), 0, '熄了就沒有');
 assert.ok(HB_KINDS.length === 5 && HB_KINDS.every(k => k.cost >= 3000 && k.seats * 50 * 2 === k.cost), '五種、三千起跳、打賞是一半');
 // 送出後斷線：伺服器有收到就補扣一次，沒收到就不扣
