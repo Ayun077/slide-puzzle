@@ -635,7 +635,7 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 			for x in range(3, 17):
 				if _at(buf, x, r) in [69, 119]:  # E、w
 					_put(buf, x, r, 83)
-	var mood := {"joy": "joy", "sit_sad": "sad", "sit_blow": "blow", "sit_soft": "soft"}.get(pose, "") as String
+	var mood := {"joy": "joy", "sit_sad": "sad", "sit_blow": "blow", "sit_soft": "soft", "sit_joy": "joy"}.get(pose, "") as String
 	if mood != "":  # 表情（畫在鬍子、眼鏡下面）：先擦掉眼睛和嘴巴，再畫
 		for r in range(13, 17):
 			for x in range(4, 16):

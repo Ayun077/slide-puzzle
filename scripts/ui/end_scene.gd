@@ -293,6 +293,26 @@ static func mope(t: float, here: float) -> Dictionary:
 	return m
 
 
+## 營火之夜過關：火一下子變大，主角坐著舉手歡呼，然後烤棉花糖、吃掉、笑一下，一直輪
+const ROAST_AT := 3.0
+static func feast(t: float) -> Dictionary:
+	var m := {"pose": "sit", "arms": 0, "hop": 0, "roast": -1.0}
+	if t < 0.7:
+		return m
+	if t < ROAST_AT:
+		m["pose"] = "sit_joy"
+		for j: Array in jumps(2):
+			var p := (t - float(j[0])) / float(j[1])
+			if p >= 0.0:
+				m["arms"] = j[3] if t < 2.5 else 0
+				m["hop"] = roundi(4.0 * p * (1.0 - p) * minf(j[2], 4.0)) if p < 1.0 else 0
+		return m
+	m["roast"] = fmod(t - ROAST_AT, 13.0) / 11.0  # 0.8 收回來吃、0.93 吃完
+	if m["roast"] > 0.93:
+		m["pose"] = "sit_soft"
+	return m
+
+
 ## 誰來陪主角：帶出門的寵物或森林裡的動物，不能跟頭目同一種
 func _friend(boss: String) -> String:
 	for k: String in _guests("") + FRIENDS:
@@ -331,12 +351,21 @@ func _camp(root: Control, fx: float, foot: float, burning: bool, boss: String = 
 	var from := Vector2(W * U + 40.0 if boss != "" else fx + 68.0, foot - 24.0)
 	var to := Vector2(me.x + 12.0 + load("res://scripts/ui/pixel_pets.gd")._frame(pal, false, false)[0] * U * 0.5, foot - 4.0)
 	var here := COME_AT + clampf((from.x - to.x) / 110.0, 1.0, 2.6)
+	var use: RefCounted = load("res://scripts/ui/furniture_use.gd").new() if burning else null  # 借營地烤棉花糖的畫法
 	var c := _alive(root, func(ci: Control) -> void:
 		PS.draw_at(ci, "logs", me + Vector2(0, 8.0), U, false, {}, INK)
-		var m := {"pose": "sit", "hop": 0} if burning else mope(_clock, here)
-		Critters.person(ci, me, 30.0, _clock, 1.0, false, false, who, -1.0, m["pose"], {"arms": 0, "frame": 0, "hop": m["hop"]})
+		var m := feast(_clock) if burning else mope(_clock, here)
+		Critters.person(ci, me, 30.0, _clock, 1.0, false, false, who, -1.0, m["pose"], {"arms": m.get("arms", 0), "frame": 0, "hop": m["hop"]})
 		if burning:
-			Critters.draw_extra(ci, pal, Vector2(fx + 84.0, foot - 24.0), 40.0, _clock, -1.0, false)
+			var at := Vector2(fx + 84.0, foot - 24.0)
+			if _clock < ROAST_AT:
+				_hop_along(ci, pal, at, 40.0, 0, 2, false)
+				return
+			var u: float = m["roast"]
+			if u < 0.93:
+				use._stick(ci, me, u, _clock, U)
+			var beg := fmod((u - 0.72) * 11.0, 0.5) / 0.4  # 快烤好時，小動物跳兩下討吃
+			Critters.draw_extra(ci, pal, at, 40.0, _clock, -1.0, false, roundi(12.0 * beg * (1.0 - beg)) if u > 0.72 and u < 0.81 and beg < 1.0 else 0)
 			return
 		if boss != "":
 			Critters.draw_extra(ci, boss, Vector2(fx + 72.0, foot - 32.0), 40.0, _clock, -1.0, false)
@@ -357,10 +386,15 @@ func _camp(root: Control, fx: float, foot: float, burning: bool, boss: String = 
 	var fire: Control = CampFire.new()
 	fire.size = Vector2(80, 84)
 	fire.position = (Vector2(fx - 40.0, foot - 80.0) / U).floor() * U
-	fire._lv = 5.0 if burning else 1.6
+	fire._lv = 1.6
 	fire._goal = fire._lv
 	root.add_child(fire)
 	if burning:
+		var tw := fire.create_tween()
+		tw.tween_interval(0.7)
+		tw.tween_callback(func() -> void:
+			fire._goal = 5.0
+			fire._burst = 1.0)
 		return
 	var front := Control.new()  # 小動物走在營火前面
 	front.mouse_filter = Control.MOUSE_FILTER_IGNORE

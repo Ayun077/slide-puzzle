@@ -63,7 +63,7 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 		pic.reveal = 0.0
 		pic.create_tween().tween_method(pic.set_reveal, 0.0, 1.0, 0.6).set_delay(0.15)
 		if String(info["icon"]) != "":
-			_over_pic(pic, _hang_tag(root, WinCard.reward(String(info["icon"]), "+%s" % Scoring.comma(int(info["amount"])))), 0.5 if kind == "night" else 0.2)
+			_over_pic(pic, _hang_tag(root, WinCard.reward(String(info["icon"]), "+%s" % Scoring.comma(int(info["amount"])))), 0.64 if kind == "night" else 0.2)
 	var px := float(cx * U)
 	match kind:
 		"night": _camp(root, px, foot, true)
