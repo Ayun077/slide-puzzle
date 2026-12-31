@@ -268,36 +268,84 @@ func _alive(root: Control, paint: Callable, step := 0.1) -> Control:
 	return c
 
 
-## 失敗時主角在做什麼（2026-12-31）：火熄的那一下嚇一跳，低著頭坐一下，然後對著營火吹氣，小火苗亮一下又熄。每 7 秒吹一次
+## 失敗時主角在做什麼（2026-12-31）：火熄的那一下嚇一跳，低著頭坐著；小動物走過來（here＝走到的時間）碰碰他，他笑一下；
+## 之後一起看著營火，每 7 秒吹一次氣，小火苗亮一下又熄
 const OUT_AT := 0.7     # 火熄掉的時間
+const COME_AT := 1.7    # 小動物開始走過來
 const BLOW_EVERY := 7.0
-static func mope(t: float) -> Dictionary:
+static func mope(t: float, here: float) -> Dictionary:
+	var m := {"pose": "sit", "hop": 0, "fire": 0.0, "puff": -1.0}
 	if t < OUT_AT:
-		return {"pose": "sit", "hop": 0, "fire": 1.6, "puff": -1.0}
-	var c := fmod(t - OUT_AT, BLOW_EVERY)
-	var blow := c >= 3.0 and c < 4.4
-	return {"pose": "sit_blow" if blow else ("sit" if c >= 4.4 and c < 5.8 or t < OUT_AT + 0.3 else "sit_sad"),
-		"hop": 2 if t < OUT_AT + 0.15 else 0, "fire": 0.9 if c >= 3.6 and c < 5.4 else 0.0, "puff": c - 3.0 if blow else -1.0}
+		m["fire"] = 1.6
+	elif t < here + 0.5:
+		m["hop"] = 2 if t < OUT_AT + 0.15 else 0
+		m["pose"] = "sit" if t < OUT_AT + 0.3 else "sit_sad"
+	elif t < here + 2.4:
+		m["pose"] = "sit_soft"
+	else:
+		var c := fmod(t - here - 2.4, BLOW_EVERY)
+		if c >= 0.8 and c < 2.2:
+			m["pose"] = "sit_blow"
+			m["puff"] = c - 0.8
+		elif c >= 2.2 and c < 3.4:
+			m["pose"] = "sit_soft"
+		m["fire"] = 0.9 if c >= 1.4 and c < 3.4 else 0.0
+	return m
 
 
-## 主角坐在木頭上，營火（burning：火很大，不然只剩一縷煙），旁邊陪著一隻動物
-func _camp(root: Control, fx: float, foot: float, kinds: Array, burning: bool) -> void:
+## 誰來陪主角：帶出門的寵物或森林裡的動物，不能跟頭目同一種
+func _friend(boss: String) -> String:
+	for k: String in _guests("") + FRIENDS:
+		if k != boss:
+			return k
+	return FRIENDS[0]
+
+
+const HEART := [".X.X.", "XXXXX", ".XXX.", "..X.."]
+
+
+## 小動物走到主角腳邊，碰他兩下、冒一顆愛心，然後坐著陪他
+func _comfort(ci: Control, kind: String, from: Vector2, to: Vector2, here: float) -> void:
+	var p := clampf((_clock - COME_AT) / (here - COME_AT), 0.0, 1.0)
+	var at := Vector2(lerpf(from.x, to.x, p), lerpf(from.y, to.y, p) + minf(1.0, minf(p, 1.0 - p) * 5.0) * 20.0)  # 從營火前面繞過去，不要踩到火
+	var age := _clock - here
+	if age > 0.0 and age < 1.0 and fmod(age, 0.5) < 0.2:
+		at.x -= U
+	Critters.draw_extra(ci, kind, at, 40.0, _clock, -1.0, p > 0.0 and p < 1.0)
+	if age > 0.4 and age < 2.0:
+		var o := ((to + Vector2(4.0, -84.0 - (age - 0.4) * 22.0)) / U).floor()
+		for y in HEART.size():
+			for x in 5:
+				if HEART[y][x] == "X":
+					ci.draw_rect(Rect2((o + Vector2(x, y)) * U, Vector2.ONE * U), Color("#ff9db0") if x == 1 and y == 1 else Color("#f0566e"))
+
+
+## 主角坐在木頭上，營火（burning：火很大，不然只剩一縷煙），旁邊陪著一隻動物。
+## 失敗時營火放遠一點，中間留給走過來的小動物；boss＝打贏的頭目，坐在另一邊不過來
+func _camp(root: Control, fx: float, foot: float, burning: bool, boss: String = "") -> void:
 	var who: Dictionary = load("res://scripts/ui/forest_pages.gd").my_look()
-	var fire: Control = CampFire.new()
+	var pal := _friend(boss)
+	var me := Vector2(fx - 92.0, foot - 32.0)
+	if not burning:
+		fx += 28.0
+	var from := Vector2(W * U + 40.0 if boss != "" else fx + 68.0, foot - 24.0)
+	var to := Vector2(me.x + 12.0 + load("res://scripts/ui/pixel_pets.gd")._frame(pal, false, false)[0] * U * 0.5, foot - 4.0)
+	var here := COME_AT + clampf((from.x - to.x) / 110.0, 1.0, 2.6)
 	var c := _alive(root, func(ci: Control) -> void:
-		PS.draw_at(ci, "logs", Vector2(fx - 92.0, foot - 24.0), U, false, {}, INK)
-		var m := {"pose": "sit", "hop": 0} if burning else mope(_clock)
-		Critters.person(ci, Vector2(fx - 92.0, foot - 32.0), 30.0, _clock, 1.0, false, false, who, -1.0, m["pose"], {"arms": 0, "frame": 0, "hop": m["hop"]})
-		Critters.draw_extra(ci, String(kinds[0]), Vector2(fx + 84.0, foot - 24.0), 40.0, _clock, -1.0, false)
+		PS.draw_at(ci, "logs", me + Vector2(0, 8.0), U, false, {}, INK)
+		var m := {"pose": "sit", "hop": 0} if burning else mope(_clock, here)
+		Critters.person(ci, me, 30.0, _clock, 1.0, false, false, who, -1.0, m["pose"], {"arms": 0, "frame": 0, "hop": m["hop"]})
 		if burning:
+			Critters.draw_extra(ci, pal, Vector2(fx + 84.0, foot - 24.0), 40.0, _clock, -1.0, false)
 			return
-		fire._goal = m["fire"]
+		if boss != "":
+			Critters.draw_extra(ci, boss, Vector2(fx + 72.0, foot - 32.0), 40.0, _clock, -1.0, false)
 		if float(m["puff"]) >= 0.0:  # 吹出來的氣：三小團白白的，往營火飄
 			for k in 3:
 				var q := float(m["puff"]) * 1.6 - k * 0.35
 				if q > 0.0 and q < 1.0:
 					var n := 1 + int(q * 2.0)
-					ci.draw_rect(Rect2((Vector2(fx - 60.0 + q * 44.0, foot - 80.0 + q * 32.0) / U).floor() * U, Vector2(n + 1, n) * U), Color(0.95, 0.97, 1.0, 0.85 * (1.0 - q * 0.6)))
+					ci.draw_rect(Rect2((Vector2(lerpf(me.x + 32.0, fx - 12.0, q), foot - 80.0 + q * 32.0) / U).floor() * U, Vector2(n + 1, n) * U), Color(0.95, 0.97, 1.0, 0.85 * (1.0 - q * 0.6)))
 		if _clock < OUT_AT + 0.2:
 			return
 		for k in 9:  # 一縷煙，越高越散越淡
@@ -306,8 +354,19 @@ func _camp(root: Control, fx: float, foot: float, kinds: Array, burning: bool) -
 			var n := 2 + int(ph * 4.0)
 			ci.draw_rect(Rect2(at * U, Vector2(n, maxi(2, n - 1)) * U), Color(0.86, 0.88, 0.96, 0.75 * (1.0 - ph))))
 	c.modulate = Color(1.0, 0.95, 0.86) if burning else DIM
+	var fire: Control = CampFire.new()
 	fire.size = Vector2(80, 84)
 	fire.position = (Vector2(fx - 40.0, foot - 80.0) / U).floor() * U
 	fire._lv = 5.0 if burning else 1.6
 	fire._goal = fire._lv
 	root.add_child(fire)
+	if burning:
+		return
+	var front := Control.new()  # 小動物走在營火前面
+	front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	front.modulate = DIM
+	root.add_child(front)
+	front.draw.connect(func() -> void: _comfort(front, pal, from, to, here))
+	c.draw.connect(func() -> void:
+		fire._goal = mope(_clock, here)["fire"]
+		front.queue_redraw())

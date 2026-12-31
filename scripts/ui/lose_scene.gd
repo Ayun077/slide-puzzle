@@ -33,7 +33,7 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 		fire_x = sw * 0.5 if _stacked else 584.0
 		if int(info["left"]) > 0:
 			_over_pic(pic, _hang_tag(root, Ui.label(tr("剩 %d 塊") % int(info["left"]), 30, INK)))
-	_camp(root, fire_x, foot, _guests(String(info["boss"])), false)
+	_camp(root, fire_x, foot, false, String(info["boss"]))
 	return root
 
 

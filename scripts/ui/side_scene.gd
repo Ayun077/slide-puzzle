@@ -66,7 +66,7 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 			_over_pic(pic, _hang_tag(root, WinCard.reward(String(info["icon"]), "+%s" % Scoring.comma(int(info["amount"])))), 0.5 if kind == "night" else 0.2)
 	var px := float(cx * U)
 	match kind:
-		"night": _camp(root, px, foot, _guests(""), true)
+		"night": _camp(root, px, foot, true)
 		"day":
 			_page(root, String(info["date"]), px, foot - 24.0 + (14 * U if _stacked else 0))
 			_onlookers(root, foot, px - (250.0 if _stacked else 60.0), px + (150.0 if _stacked else 60.0), "")
