@@ -1,5 +1,5 @@
 // 拖燈籠：真的一局（一波六顆、開局零件），三種打法各賺多少、過不過、打多久
-// 用法：node sim/lamp.bench.mjs <關id> <秒數> <改造等級 0～3> <彈珠>
+// 用法：node sim/lamp.bench.mjs <關id：16 或 1> <秒數> <改造等級 0～3>
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const R = new URL('../', import.meta.url), [id, secs, lv] = process.argv.slice(2, 5).map(Number), mar = process.argv[5] || 'taichi';
