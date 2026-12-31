@@ -586,6 +586,11 @@ const RAISE := [[12, ".KK."], [13, "KhhK"], [14, "KhhK"], [15, ".KsdK"], [16, ".
 ## 嘴巴顏色（2026-12-04 開發者：紅色小嘴「太紅了」→ 柔和的咖啡紅）
 static var mouth_color := "#b0655a"
 static var force_px := 0.0
+const MOODS := {  # [眼睛, 嘴巴]。joy 笑彎的眼睛、張嘴；sad 八字眉（要跟眼睛隔一列，黏在一起會像生氣）、嘴角垂下；blow 閉眼嘟嘴吹氣
+	"joy": [[[5, 13], [6, 13], [4, 14], [7, 14], [13, 13], [14, 13], [12, 14], [15, 14]], [[8, 15], [9, 15], [10, 15], [11, 15], [9, 16], [10, 16]]],
+	"sad": [[[4, 12], [5, 12], [6, 11], [7, 11], [5, 14], [6, 14], [5, 15], [6, 15], [15, 12], [14, 12], [13, 11], [12, 11], [13, 14], [14, 14], [13, 15], [14, 15]], [[8, 16], [9, 15], [10, 15], [11, 16]]],
+	"blow": [[[4, 14], [5, 14], [6, 14], [7, 14], [12, 14], [13, 14], [14, 14], [15, 14]], [[10, 15], [11, 15], [10, 16], [11, 16]]],
+}
 const LIE_ACC := ["freckles", "mustache", "star", "bandage", "blush", "beard"]  # 睡覺時留著的臉飾（眼鏡、口罩拿掉）
 static var _cache := {}
 
@@ -605,7 +610,7 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 	var girl_legs := girl and torso_key == "girl"
 	_layer(buf, LEGS[("girl" if girl_legs else "boy") + ["", "_liftL", "_liftR"][clampi(frame, 0, 2)]])
 	_layer(buf, TORSO[torso_key])
-	if pose == "sit":
+	if pose.begins_with("sit"):
 		for r in range(26, 30):  # 先擦掉站著的腳（長袍、浴衣的下半截也一起收起來）
 			for x in W:
 				_put(buf, x, r, 46)
@@ -629,19 +634,29 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 			for x in range(3, 17):
 				if _at(buf, x, r) in [69, 119]:  # E、w
 					_put(buf, x, r, 83)
-	if pose == "joy":  # 開心：眼睛笑成彎彎的、嘴巴張開（畫在鬍子、眼鏡下面）
+	var mood := {"joy": "joy", "sit_sad": "sad", "sit_blow": "blow"}.get(pose, "") as String
+	if mood != "":  # 表情（畫在鬍子、眼鏡下面）：先擦掉眼睛和嘴巴，再畫
 		for r in range(13, 17):
 			for x in range(4, 16):
 				if _at(buf, x, r) in [69, 119, 57, 75]:  # E、w、9、睫毛
 					_put(buf, x, r, 83)
-		for q: Array in [[5, 13], [6, 13], [4, 14], [7, 14], [13, 13], [14, 13], [12, 14], [15, 14]]:
+		for q: Array in MOODS[mood][0]:
 			_put(buf, q[0], q[1], 69)
-		for q: Array in [[8, 15], [9, 15], [10, 15], [11, 15], [9, 16], [10, 16]]:
+		for q: Array in MOODS[mood][1]:
 			_put(buf, q[0], q[1], 57)
 	if ACC.has(acc):
 		_layer(buf, ACC[acc], 1 if side else 0)
 	if hand == "redscarf":
 		_layer(buf, RED_SCARF)
+	if mood == "sad":  # 垂頭：整顆頭往下沉兩格，蓋住領巾
+		for r in range(19, TOP + 1, -1):
+			for x in range(-PAD, W + PAD):
+				var up := _at(buf, x, r - 2)
+				if up != 46 or r < 18:
+					_put(buf, x, r, up)
+		for x in range(-PAD, W + PAD):
+			_put(buf, x, TOP, 46)
+			_put(buf, x, TOP + 1, 46)
 	if arms & 1:
 		_raise(buf, false)
 	if arms & 2:

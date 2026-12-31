@@ -268,14 +268,37 @@ func _alive(root: Control, paint: Callable, step := 0.1) -> Control:
 	return c
 
 
+## 失敗時主角在做什麼（2026-12-31）：火熄的那一下嚇一跳，垂頭喪氣坐一會兒，然後對著炭火吹氣，小火苗亮一下又熄。每 7 秒吹一次
+const OUT_AT := 0.7     # 火熄掉的時間
+const BLOW_EVERY := 7.0
+static func mope(t: float) -> Dictionary:
+	if t < OUT_AT:
+		return {"pose": "sit", "hop": 0, "fire": 1.6, "puff": -1.0}
+	var c := fmod(t - OUT_AT, BLOW_EVERY)
+	var blow := c >= 3.0 and c < 4.4
+	return {"pose": "sit_blow" if blow else ("sit" if c >= 4.4 and c < 5.8 or t < OUT_AT + 0.3 else "sit_sad"),
+		"hop": 2 if t < OUT_AT + 0.15 else 0, "fire": 0.9 if c >= 3.6 and c < 5.4 else 0.0, "puff": c - 3.0 if blow else -1.0}
+
+
 ## 主角坐在木頭上，營火（burning：火很大，不然只剩一縷煙），旁邊陪著一隻動物
 func _camp(root: Control, fx: float, foot: float, kinds: Array, burning: bool) -> void:
 	var who: Dictionary = load("res://scripts/ui/forest_pages.gd").my_look()
+	var fire: Control = CampFire.new()
 	var c := _alive(root, func(ci: Control) -> void:
 		PS.draw_at(ci, "logs", Vector2(fx - 92.0, foot - 24.0), U, false, {}, INK)
-		Critters.person(ci, Vector2(fx - 92.0, foot - 32.0), 30.0, _clock, 1.0, false, false, who, -1.0, "sit")
+		var m := {"pose": "sit", "hop": 0} if burning else mope(_clock)
+		Critters.person(ci, Vector2(fx - 92.0, foot - 32.0), 30.0, _clock, 1.0, false, false, who, -1.0, m["pose"], {"arms": 0, "frame": 0, "hop": m["hop"]})
 		Critters.draw_extra(ci, String(kinds[0]), Vector2(fx + 84.0, foot - 24.0), 40.0, _clock, -1.0, false)
 		if burning:
+			return
+		fire._goal = m["fire"]
+		if float(m["puff"]) >= 0.0:  # 吹出來的氣：三小團白白的，往炭火飄
+			for k in 3:
+				var q := float(m["puff"]) * 1.6 - k * 0.35
+				if q > 0.0 and q < 1.0:
+					var n := 1 + int(q * 2.0)
+					ci.draw_rect(Rect2((Vector2(fx - 60.0 + q * 44.0, foot - 80.0 + q * 32.0) / U).floor() * U, Vector2(n + 1, n) * U), Color(0.95, 0.97, 1.0, 0.85 * (1.0 - q * 0.6)))
+		if _clock < OUT_AT + 0.2:
 			return
 		for k in 9:  # 一縷煙，越高越散越淡
 			var ph := fmod(_clock * 0.16 + k / 9.0, 1.0)
@@ -283,9 +306,8 @@ func _camp(root: Control, fx: float, foot: float, kinds: Array, burning: bool) -
 			var n := 2 + int(ph * 4.0)
 			ci.draw_rect(Rect2(at * U, Vector2(n, maxi(2, n - 1)) * U), Color(0.86, 0.88, 0.96, 0.75 * (1.0 - ph))))
 	c.modulate = Color(1.0, 0.95, 0.86) if burning else DIM
-	var fire: Control = CampFire.new()
 	fire.size = Vector2(80, 84)
 	fire.position = (Vector2(fx - 40.0, foot - 80.0) / U).floor() * U
-	fire._lv = 5.0 if burning else 0.0
+	fire._lv = 5.0 if burning else 1.6
 	fire._goal = fire._lv
 	root.add_child(fire)
