@@ -1,13 +1,14 @@
 // 請大家看花火（試玩，其他玩家是假的）：花金錠放一發，全部在線的人都看得到是誰請的。
-// 打賞＝固定人數的紅包（先到先領），發出去的一定比花掉的少，不會讓金錠變多；加成＝全服十分鐘每局多 1 顆珠，可以接力延長
+// 打賞＝固定人數的紅包（先到先領），發出去的一定比花掉的少，不會讓金錠變多；加成＝全服每局多 1 顆珠，越貴越久，可以接力延長
+// 價錢是使用者定的：3,000 起跳，屬於額外開銷，不是日常花費
 (() => {
   const $ = id => document.getElementById(id), W = 390;
   const INK = '#29211f', PAPER = '#eae3d0', RED = '#ff7d6a', BLUE = '#7f93f0', DEEP = '#3d55c2', GOLD = '#f0b84a', GREEN = '#6fae8c', SKY = '#1b1a2b';
-  const START = 3000, TIP = 20, BUFF = 600, BUFF_MAX = 1800; // 試玩給的金錠、每人領多少、加成幾秒、最多疊到幾秒
+  const START = 30000, TIP = 50, BUFF_MAX = 3600; // 試玩給的金錠、每人領多少、加成最多疊到幾秒
   const KINDS = [ // seats＝幾個人領得到。seats × TIP 一定要小於 cost
-    { id: 'kiku', name: '菊', cost: 200, seats: 5, col: [GOLD, RED] },
-    { id: 'senrin', name: '千輪', cost: 500, seats: 15, col: [BLUE, GREEN] },
-    { id: 'shaku', name: '尺玉', cost: 1200, seats: 40, col: [GOLD, BLUE] }
+    { id: 'kiku', name: '菊', cost: 3000, seats: 30, mins: 10, col: [GOLD, RED] },
+    { id: 'senrin', name: '千輪', cost: 6000, seats: 60, mins: 20, col: [BLUE, GREEN] },
+    { id: 'shaku', name: '尺玉', cost: 12000, seats: 120, mins: 30, col: [GOLD, BLUE] }
   ];
   const NAMES = ['小林', '阿哲', '豆花', '夜貓子', '老王', '米粒'];
 
@@ -119,13 +120,13 @@
   const RISE = 1.55, yAt = (t, k) => waterY() + 14 - (waterY() + 14 - Math.min(low(), TOP[k])) * (1 - Math.pow(1 - Math.min(1, t / RISE), 1.8)), xAt = s => s.x0 + (s.x1 - s.x0) * out(s.t / RISE * 1.25);
   function burst(s) {
     const k = KINDS[s.k], b = { k: s.k, x: xAt(s), y: yAt(s.t, s.k), sd: s.sd, t: 0 };
-    bursts.push(b); buff = Math.min(BUFF_MAX, buff + BUFF); noise('bang', k.cost / 2);
+    bursts.push(b); buff = Math.min(BUFF_MAX, buff + k.mins * 60); noise('bang', k.cost / 20);
     if (navigator.vibrate) navigator.vibrate(30);
     // 紅包飛向河堤上的人：一枚就是一個人領到
-    const who = heads.slice().sort(() => Math.random() - 0.5).slice(0, s.who ? k.seats - 1 : k.seats);
+    const who = heads.slice().sort(() => Math.random() - 0.5).slice(0, k.seats / 2);
     who.forEach((p, i) => coins.push({ x: b.x, y: b.y, p, t: -0.35 - i / who.length * 1.6 }));
     if (s.who) { guest = s.who; card(`${s.who} 請大家看${k.name}`, `前 ${k.seats} 人有打賞`, true); }
-    else card(`你請大家看${k.name}`, `${k.seats} 人領到打賞`, false);
+    else card(`你請大家看${k.name}`, `${k.seats} 人有打賞・全服 ${k.mins} 分鐘加成`, false);
   }
   function card(a, b, take) { const el = $('card'); el.children[0].textContent = a; el.children[1].textContent = b; el.children[2].classList.toggle('hidden', !take); el.classList.remove('hidden'); cardOff = now + (take ? 8 : 3.4); }
   $('card').children[2].onclick = () => { if (!guest) return; gold += TIP; paintTop(); card(`+${TIP}`, `謝謝${guest}！`, false); guest = null; cardOff = now + 1.6; };
@@ -174,7 +175,7 @@
   function ball(v, k, lock) { const x = v.getContext('2d'), [a, b] = KINDS[k].col, r = 27 + k * 5; x.setTransform(1, 0, 0, 1, 50, 50); x.clearRect(-50, -50, 100, 100); dot(x, 0, 0, r + 4, INK); dot(x, 0, 0, r, lock ? '#6b6258' : '#cfc19c'); x.save(); x.beginPath(); x.arc(0, 0, r, 0, 7); x.clip(); if (!lock) { cut(x, -50, 8, 50, -5, 13, 12, a); cut(x, -8, -50, 7, 50, 8, 9, b); } x.restore(); cut(x, 0, -r + 2, 5, -r - 11, 5, 3.4, lock ? '#6b6258' : PAPER); }
   function rack() {
     const el = $('rack');
-    if (!el.children.length) KINDS.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<canvas width="100" height="100"></canvas><span></span><small></small>'; b.onclick = () => { pick = i; rack(); }; el.appendChild(b); ball(b.children[0], i); b.children[1].textContent = `${k.name} ${k.cost.toLocaleString()}`; b.children[2].textContent = `打賞 ${k.seats} 人`; });
+    if (!el.children.length) KINDS.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<canvas width="100" height="100"></canvas><span></span><small></small>'; b.onclick = () => { pick = i; rack(); }; el.appendChild(b); ball(b.children[0], i); b.children[1].textContent = `${k.name} ${k.cost.toLocaleString()}`; b.children[2].textContent = `${k.mins} 分・${k.seats} 人`; });
     [...el.children].forEach((b, i) => { b.className = i === pick ? 'on' : ''; b.setAttribute('aria-pressed', i === pick); });
   }
   const paintTop = () => { $('gold').lastChild.textContent = gold.toLocaleString(); };
