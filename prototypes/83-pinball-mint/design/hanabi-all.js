@@ -10,7 +10,7 @@
     { id: 'senrin', name: '千輪', cost: 6000, seats: 60, mins: 20 },
     { id: 'shaku', name: '尺玉', cost: 12000, seats: 120, mins: 30 }
   ];
-  const NAMES = ['小林', '豆花', '夜貓子', '老王', '米粒'];
+  const FACES = { 小林: 'pl01', 豆花: 'pl06', 夜貓子: 'pl09', 老王: 'pl12', 米粒: 'pl15' }, NAMES = Object.keys(FACES);
 
   let H = 844, S = 1, P = 214, gold = START, pick = 2, now = 0, last = 0, buff = 0, nextGuest = 14, show = null, light = 0, seed = 7, falls = 0;
   let jobs = [], shells = [], bursts = [], chutes = [], pops = [], smoke = [];
@@ -125,8 +125,8 @@
   const send = (t, x, y, f) => at(t, () => { shells.push({ x0: BOAT, x, y, t: 0, f }); whistle(); });
   function perform(k, who) {
     const z = big(), top = h => hub ? 24 + (waterY() - 24) * h : 74 - EX + (waterY() + EX - 74) * h, K = KINDS[k];
-    show = { who, k, t: 0, end: [6.8, 9.6, 17][k], sign: signs(`${who || '你'}請客`) }; $('app').classList.add('show');
-    { const v = $('who'), q = show.sign; v.width = q.width; v.height = q.height; v.getContext('2d').drawImage(q, 0, 0); v.style.width = `${q.w * 0.92}px`; v.setAttribute('aria-label', `${who || '你'}請客`); } $('who').classList.toggle('hidden', !hub);
+    show = { who, k, t: 0, end: [6.8, 9.6, 17][k] }; $('app').classList.add('show');
+at(0.15, () => say(who, '「今晚我請客！」', 2.8));
     let main;
     if (k === 0) { at(0.1, () => tail(5, 0.8, GOLD)); send(0.2, 110, top(0.45), (x, y) => kiku(x, y, 78 * z, 1)); send(1.2, 200, top(0.6), (x, y) => palm(x, y, 74 * z)); send(0.8, 285, top(0.38), (x, y) => kiku(x, y, 82 * z, 2)); send(1.7, 195, top(0.3), (x, y) => kiku(x, y, 146 * z, 0)); main = 4.2; }
     else if (k === 1) { at(0.2, () => tail(7, 1.1, RED)); send(0.9, 95, top(0.5), (x, y) => kiku(x, y, 66 * z, 3)); send(1.2, 300, top(0.5), (x, y) => kiku(x, y, 66 * z, 1)); send(2.1, 130, top(0.3), (x, y) => senrin(x, y, 92 * z)); send(2.7, 275, top(0.26), (x, y) => senrin(x, y, 92 * z)); send(3.7, 200, top(0.38), (x, y) => senrin(x, y, 150 * z)); send(4.1, 70, top(0.62), (x, y) => palm(x, y, 70 * z)); send(4.1, 320, top(0.62), (x, y) => palm(x, y, 70 * z)); main = 7; }
@@ -136,7 +136,7 @@
       send(6.9, 195, top(0.36), (x, y) => crown(x, y, 208 * z)); // 先停一拍再送最大的
       send(7.7, 74, top(0.56), (x, y) => palm(x, y, 96 * z)); send(7.85, 318, top(0.56), (x, y) => palm(x, y, 96 * z)); at(9.9, () => { falls = 3.8; light = 0.95; crackle(3); }); main = 12.6;
     }
-    at(main, () => { buff = Math.min(BUFF_MAX, buff + K.mins * 60); gifts(who, K); });
+    at(main, () => { buff = Math.min(BUFF_MAX, buff + K.mins * 60); gifts(who, K); if (who) say(who, '「接好，這是給你的！」', 3); });
   }
   // 打賞用小降落傘飄下來：大的那個是你的，點一下接住，沒點到落地也算領到
   function gifts(who, K) {
@@ -159,7 +159,7 @@
     const v = $('chute'), x = v.getContext('2d'); v.dataset.on = 1; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 99, 99); drawTo(x, () => drawChute({ x: 45, y: 34, p: -now * 1.7, z: 1.9, mine: true })); v.classList.remove('fall'); void v.offsetWidth; v.classList.add('fall');
   }
   function take() { const v = $('chute'); if (!v.dataset.on) return; delete v.dataset.on; const r = v.getBoundingClientRect(), a = $('app').getBoundingClientRect(), b = $('plus'); v.classList.remove('fall'); gold += TIP; paintTop(); b.style.left = `${r.left - a.left + 14}px`; b.style.top = `${r.top - a.top}px`; b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); }
-  function view(h) { hub = h; $('app').classList.toggle('hub', h); $('vMine').setAttribute('aria-pressed', !h); $('vHub').setAttribute('aria-pressed', h); show = null; jobs = []; shells = []; bursts = []; chutes = []; smoke = []; falls = light = 0; $('app').classList.remove('show'); $('who').classList.add('hidden'); delete $('chute').dataset.on; $('chute').classList.remove('fall'); drop(); size(); nextGuest = now + (h ? 0.8 : 16); }
+  function view(h) { hub = h; $('app').classList.toggle('hub', h); $('vMine').setAttribute('aria-pressed', !h); $('vHub').setAttribute('aria-pressed', h); show = null; jobs = []; shells = []; bursts = []; chutes = []; smoke = []; falls = light = 0; $('app').classList.remove('show'); $('say').classList.remove('on'); delete $('chute').dataset.on; $('chute').classList.remove('fall'); drop(); size(); nextGuest = now + (h ? 0.8 : 16); }
 
   // ---- 夜景畫兩張：平常的、被花火照亮的。炸開時把亮的那張疊上去 ----
   function scene(x, L) {
@@ -233,21 +233,12 @@
     [fx, over].forEach(v => { v.width = Math.round(W * S); v.height = Math.round(H * S); }); if (GL) GL.size(fx.width, fx.height);
     [[dark, scene, 0], [lit, scene, 1], [crowdD, folk, 0], [crowdL, folk, 1]].forEach(([v, f, L]) => { v.width = Math.round(W * S2); v.height = Math.round((H + EX) * S2); v.style.height = `${(H + EX) / H * 100}%`; const x = v.getContext('2d'); x.setTransform(S2, 0, 0, S2, 0, EX * S2); f(x, L); });
   }
-  // 誰請客：一字一塊木牌歪歪掛在繩子上，跟主頁「昭和遊技場」招牌同一支筆、同一組顏色（直幡加紅邊像百鬼注連，被退）
-  function signs(text, T = 42) {
-    const pen = window.SHOWA_TITLE && window.SHOWA_TITLE.pen, v = document.createElement('canvas'), m = [...text], w = m.length * T + 16, h = T + 26, tilt = [-2, 1.5, -1, 2, -1.5, 1], cols = ['#3d55c2', '#a5332a', '#29211f', '#a5332a', '#3d55c2', '#29211f'];
-    v.width = w * 3; v.height = h * 3; v.w = w; v.h = h; const x = v.getContext('2d'); x.scale(3, 3); if (!pen) return v;
-    pen(x, 0.5, k => { k.grp(7); k.brush([[0, 6], [w / 2, 8], [w, 6]], 3.4, '#9b8a72', [1, 1]);
-      m.forEach((_, i) => { const a = 8 + i * T, t = tilt[i % 6], q = [[a + 2, 17 + t], [a + T - 3, 17 - t], [a + T - 2, 17 + T - t], [a + 3, 17 + T + t]]; for (const d of [-8, 8]) k.brush([[a + T / 2 + d, 7], [a + T / 2 + d, 19]], 1.8, PAPER, [1, 1]); k.poly(q, cols[i % 6]); q.forEach((e, n) => k.brush([e, q[(n + 1) % 4]], 1.9, PAPER, [1, 1])); }); });
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = PAPER; x.font = `800 ${T * 0.7}px "Shippori Mincho B1", "Noto Serif TC", serif`;
-    m.forEach((ch, i) => { x.save(); x.translate(8 + i * T + T / 2, 17.5 + T / 2); x.rotate(-tilt[i % 6] * 0.035); x.fillText(ch, 0, 1); x.restore(); });
-    return v;
-  }
-  function banner() {
-    if (!show || hub) return; const u = Math.min(1, show.t / 0.7), o = Math.min(1, Math.max(0, (show.end - show.t) / 0.5)), v = show.sign, z = Math.min(1, 262 / v.w), e = (1 - Math.pow(1 - u, 3)) * o, y = bankY() - 66;
-    c.save(); c.translate(-6 - (1 - e) * 290, y); c.rotate(Math.sin(now * 1.6) * 0.008);
-    if (v.w * z < 268) cut(c, v.w * z - 4, 6 * z, 278, 8, 3.4 * z, 3, '#9b8a72'); // 繩子另一頭綁在麵攤上
-    c.drawImage(v, 0, 0, v.w * z, v.h * z); c.restore();
+  // 請客的人自己出來講一句，幾秒就退場：排法跟主頁常客講話一樣（右邊半身像、左邊紙條）。掛旗子、掛牌子都被退過
+  let sayOff = 0;
+  function say(who, line, secs) {
+    const el = $('say'), doll = who ? FACES[who] : 'pl03', v = el.querySelector('canvas');
+    if (window.drawStoryCut && v.dataset.id !== doll) { v.dataset.id = doll; window.drawStoryCut(v, doll); }
+    el.querySelector('b').textContent = who || '你'; el.querySelector('span').textContent = line; el.classList.add('on'); sayOff = now + secs;
   }
 
   // ---- 聲音：全用雜訊（正式的要另外做試聽頁給人選） ----
@@ -270,8 +261,9 @@
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; now += dt;
     jobs = jobs.filter(j => { if (j.t > now) return true; j.f(); return false; });
-    if (show && (show.t += dt) > show.end) { show = null; $('app').classList.remove('show'); $('who').classList.add('hidden'); nextGuest = now + (hub ? 3 : 16); }
+    if (show && (show.t += dt) > show.end) { show = null; $('app').classList.remove('show'); nextGuest = now + (hub ? 3 : 16); }
     if (!show && !hold && now > nextGuest) perform(hub ? (turn++ + 2) % 3 : Math.floor(Math.random() * 3), NAMES[Math.floor(Math.random() * NAMES.length)]);
+    if (now > sayOff) $('say').classList.remove('on');
     buff = Math.max(0, buff - dt); paintBuff();
     light = Math.max(0, light - dt * (light > 0.7 ? 1.1 : 0.42)); const L = Math.min(1, light);
     const wide = cv.clientWidth / W, layer = (a, b, dy = 0) => { const y = `translateY(${((cam - EX + dy) * wide).toFixed(1)}px)`; a.style.transform = b.style.transform = y; b.style.opacity = L.toFixed(3); };
@@ -292,7 +284,7 @@
     if (GL && GL.ok) { if (bursts.length || GL.used) GL.draw(bursts); GL.used = bursts.length > 0; } else bursts.forEach(drawBurst);
     bursts = bursts.filter(b => { if (b.t < b.life * 1.16) return true; if (GL) GL.free(b); return false; });
     chutes.forEach(q => { if ((q.t += dt) < 0) return; q.y += q.v * dt * (q.mine ? 1 : 1.5); if (!q.mine) drawChute(q); if (q.y > q.end) { if (q.mine) catchIt(q); q.dead = true; } });
-    banner(); cheer = Math.max(0, cheer - dt * 1.4); layer(crowdD, crowdL, 5 - 7 * Math.sin(Math.min(1, cheer) * Math.PI) * Math.min(1, cheer + 0.3)); // 大朵炸開，人群跟著一動
+    cheer = Math.max(0, cheer - dt * 1.4); layer(crowdD, crowdL, 5 - 7 * Math.sin(Math.min(1, cheer) * Math.PI) * Math.min(1, cheer + 0.3)); // 大朵炸開，人群跟著一動
     if (overUsed || pops.length || chutes.some(q => q.mine)) drawTo(oc, () => {
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, over.width, over.height); c.setTransform(S, 0, 0, S, 0, Math.round(cam * S)); overUsed = pops.length > 0 || chutes.some(q => q.mine);
       chutes.forEach(q => { if (q.mine && q.t > 0 && !q.dead) { drawChute(q); if (q.t < 2.4) word('接住！', q.x, q.y - 32, 20, PAPER); } }); chutes = chutes.filter(q => !q.dead);

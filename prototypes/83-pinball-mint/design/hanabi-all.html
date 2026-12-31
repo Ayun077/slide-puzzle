@@ -39,7 +39,14 @@
   #app.hub #stage { inset: auto; left: 10%; top: calc(min(100vw, 480px) * .492); width: 80%; height: calc(min(100vw, 480px) * .625); border-radius: 46% 46% 3% 3% / 13% 13% 3% 3%; }
   #app.hub #views { top: auto; bottom: 0; left: 0; right: 0; justify-content: center; padding: 2px 0 8px; background: #14121c; }
   #hubGold { position: absolute; display: none; left: 31.6%; top: calc(min(100vw, 480px) * .343); padding-right: 14px; font-size: 18px; line-height: 1.2; background: #483d3b; } #app.hub #hubGold { display: block; }
-  #who { position: absolute; left: 50%; top: calc(min(100vw, 480px) * .478); transform: translateX(-50%); }
+  /* 跟主頁常客講話同一種排法 */
+  #say { position: absolute; z-index: 3; right: 0; bottom: 0; width: 100%; height: 190px; pointer-events: none; opacity: 0; transform: translateX(40px); transition: transform .4s ease-in, opacity .4s ease-in; }
+  #say.on { opacity: 1; transform: none; transition-timing-function: ease-out; }
+  #say canvas { position: absolute; right: 2px; bottom: 0; height: 100%; aspect-ratio: 5 / 6; }
+  #say p { position: absolute; right: 146px; bottom: 58px; margin: 0; padding: 9px 16px 11px; font-size: 19px; line-height: 1.45; color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 8px; }
+  #say b { display: block; font-size: 14px; color: #a5332a; }
+  #app.hub #say { bottom: auto; top: calc(min(100vw, 480px) * .862); height: calc(min(100vw, 480px) * .255); right: 10%; width: 80%; }
+  #app.hub #say p { right: calc(min(100vw, 480px) * .19); bottom: 14px; padding: 6px 12px 8px; font-size: 16px; }
   #chute { position: absolute; left: 50%; top: calc(min(100vw, 480px) * .62); width: 90px; height: 120px; margin-left: -45px; visibility: hidden; touch-action: none; }
   #chute.fall { visibility: visible; animation: fall 6.5s linear forwards; }
   @keyframes fall { 0% { transform: translate(0, 0) scale(.35); } 15% { transform: translate(14px, 24px) scale(1) rotate(7deg); } 40% { transform: translate(-20px, 105px) rotate(-7deg); } 65% { transform: translate(18px, 190px) rotate(7deg); } 100% { transform: translate(-8px, 330px) rotate(-3deg); } }
@@ -53,11 +60,11 @@
   <img id="hub" src="./hanabi-hub.webp" alt="">
   <div id="stage"></div>
   <div class="top"><div id="gold"><canvas id="ingot" width="60" height="36" style="width:30px;height:18px"></canvas><span></span></div><div id="buff" class="hidden"><b></b><small>每局多 1 顆珠</small></div></div>
-  <div id="hubGold"></div><canvas id="who" class="hidden"></canvas><canvas id="chute" width="180" height="240"></canvas><div id="plus">+50</div>
+  <div id="hubGold"></div><div id="say"><p><b></b><span></span></p><canvas width="240" height="300"></canvas></div><canvas id="chute" width="180" height="240"></canvas><div id="plus">+50</div>
   <div id="views"><button type="button" id="vMine" aria-pressed="true">你放花火</button><button type="button" id="vHub" aria-pressed="false">別人的主頁（示範）</button></div>
   <div id="panel"><div id="rack"></div><div id="info"></div><button type="button" id="fire"><i></i><span></span></button></div>
 </div>
-<script src="../title.js"></script>
+<script src="../portraits.js"></script>
 <script src="./hanabi-all.js"></script>
 </body>
 </html>
