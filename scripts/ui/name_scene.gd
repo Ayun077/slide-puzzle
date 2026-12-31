@@ -29,8 +29,9 @@ func make(menu: Control, max_len: int, ok: Callable, no: Callable, o: Dictionary
 	_me = Vector2(W - 26, foot)
 	_pal = _friend("")
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
-	_paint_view(img, "workshop", hz - 47)
-	_far_hills(img, hz)
+	_outside(func() -> void:
+		_paint_view(img, "workshop", hz - 47)
+		_far_hills(img, hz))
 	var world := Control.new()
 	world.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world.scale = Vector2(ZOOM, ZOOM)
@@ -77,6 +78,7 @@ func make(menu: Control, max_len: int, ok: Callable, no: Callable, o: Dictionary
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx.scale = Vector2(ZOOM, ZOOM)
 	root.add_child(fx)
+	_dim_late(fx)
 	_alive(fx, _paint, 0.05)
 	if not DisplayServer.is_touchscreen_available():
 		edit.grab_focus.call_deferred()  # 手機先讓他看到畫面，點牌子才跳鍵盤

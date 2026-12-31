@@ -78,10 +78,10 @@ func _paint_view(img: Image, id: String, top: int, side := 0) -> void:
 		_cloud(img, W - 26, top + 30)
 	var far := Color(String(fest["hill"])) if not fest.is_empty() else soil.lerp(Color(String(sky[1])), 0.45)
 	if id in ["sea", "pier"]:
-		_r(img, 0, hz - 12, W, 14, SEA)
-		_r(img, 0, hz - 12, W, 1, SEA.lightened(0.4))
+		_r(img, 0, hz - 12, W, 14, Look.n(SEA))
+		_r(img, 0, hz - 12, W, 1, Look.n(SEA.lightened(0.4)))
 		for i in 12:
-			_r(img, (i * 37) % W, hz - 9 + i % 4 * 2, 7, 1, SEA.lightened(0.3))
+			_r(img, (i * 37) % W, hz - 9 + i % 4 * 2, 7, 1, Look.n(SEA.lightened(0.3)))
 	elif id in ["lake", "mountain"]:
 		for q: Array in [[20, 36, 34], [70, 26, 26], [120, 40, 38], [168, 30, 30]]:
 			_mountain(img, int(q[0]), hz - int(q[1]), hz + 2, int(q[2]))
@@ -93,8 +93,8 @@ func _paint_view(img: Image, id: String, top: int, side := 0) -> void:
 		_r(img, x, y, 1, H - y, soil)
 		_r(img, x, y, 1, 1, soil.lightened(0.25))
 	if id == "lake":
-		_r(img, 0, hz, W, 9, Color("#5fa9d2"))
-		_r(img, 0, hz + 9, W, 2, Color("#e0cb9c"))
+		_r(img, 0, hz, W, 9, Look.n(Color("#5fa9d2")))
+		_r(img, 0, hz + 9, W, 2, Look.n(Color("#e0cb9c")))
 	_tufts(img, hz + 12, soil, W * (H - hz) / 230, 8)
 	# 看得到的空位只有縮圖和愛心之間、愛心和營火之間，高的東西放那兩處
 	if side > 0:

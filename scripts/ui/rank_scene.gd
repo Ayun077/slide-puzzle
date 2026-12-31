@@ -31,12 +31,13 @@ func make(menu: Control, level: int, rename: Callable, back: Callable) -> Contro
 	var foot := int(low / U) - 8
 	_me = Vector2(W - 28, foot)
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
-	_paint_view(img, "workshop", foot - 78)
-	_far_hills(img, foot - 26)
+	_outside(func() -> void:
+		_paint_view(img, "workshop", foot - 78)
+		_far_hills(img, foot - 26))
 	for x: int in [22, W - 30]:  # 兩根柱子插在地上
 		_box(img, x, t - 6, 8, foot - 10 - t + 6, Color("#a8703f"))
 		_r(img, x + 1, t - 5, 2, foot - 12 - t + 6, Color("#c98d55"))
-		_r(img, x - 3, foot - 12, 14, 3, Look.c(Color("#6c9a4c")))
+		_outside(func() -> void: _r(img, x - 3, foot - 12, 14, 3, Look.c(Color("#6c9a4c"))))
 	_slab(img, 8, t, W - 16, tall, false)
 	_box(img, 14, t + 6, W - 28, ROW_H * 11 + 2, Color("#a8703f"))
 	for k in 10:  # 十格空位，讀到名次再釘上去
@@ -57,6 +58,7 @@ func make(menu: Control, level: int, rename: Callable, back: Callable) -> Contro
 	var fx := Control.new()
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(fx)
+	_dim_late(fx)
 	_alive(fx, _paint, 0.05)
 	var keys := _keys([[[root.tr("返回"), back], [root.tr("改名"), rename]]] if rename.is_valid() else [[root.tr("返回"), back]])
 	keys.position = Vector2((menu.size.x - 540.0) * 0.5, low)

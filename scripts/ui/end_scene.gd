@@ -14,6 +14,19 @@ var _pic_at := Vector2.ZERO
 var _horizon := 0
 
 
+## 從主頁、地圖打開的場景：晚上跟營地一樣是夜景（關卡和過關畫面維持白天）。只包住畫風景那幾行，木板和方塊不調暗
+func _outside(paint: Callable) -> void:
+	Look.night = Look.late()
+	paint.call()
+	Look.night = false
+
+
+## 晚上站在前面的人和動物只暗一點
+func _dim_late(c: CanvasItem) -> void:
+	if Look.late():
+		c.modulate = DIM
+
+
 func _stage(g: Control) -> Control:
 	W = ceili(g.size.x / U)
 	H = ceili(g.size.y / U)
