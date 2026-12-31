@@ -7,7 +7,7 @@ const G = read('game.js').replace('globalThis.__SHOWA_HEADLESS.api = {', 'global
 const api = loadShowaHeadless(G, read('index.html'), { save: { tutorialDone: true, playerName: 't', gems: 9e5, clearedStages: [...Array(12).keys()], unlockedMarbles: ['brass'], equippedMarble: 'brass' } });
 const { hb, HB_KINDS } = api, save = api.getSave(), on = (...ids) => { hb.lit = Object.fromEntries(ids.map(k => [k, Date.now() + 6e5])); };
 const parts = () => Object.values(api.run.inventory).reduce((a, b) => a + b, 0), start = (id = 4, mode = 'campaign') => { api.startStage(id, mode); const r = api.run; return { drops: r.dropsLeft, petals: r.tulipOpen, parts: parts(), relics: r.relics.length, bill: r.hbBill }; };
-const many = f => { let s = [0, 0, 0, 0, 0]; for (let i = 0; i < 300; i++) Object.values(f()).forEach((v, j) => { s[j] += v / 300; }); return s; }; // 今日規則會隨機加東西，看平均
+const many = f => { let s = [0, 0, 0, 0, 0]; for (let i = 0; i < 1500; i++) Object.values(f()).forEach((v, j) => { s[j] += v / 1500; }); return s; }; // 今日規則會隨機加東西，看平均
 on(); const base = many(start);
 const diff = id => { on(id); return many(start).map((v, i) => +(v - base[i]).toFixed(2)); }, near = (a, b, t) => assert.ok(Math.abs(a - b) < 0.35, `${t}：差 ${a}，應該 ${b}`);
 near(diff('kiku')[0], 1, '菊多 1 顆珠'); near(diff('yanagi')[1], 3, '柳多開 3 層花瓣'); near(diff('senrin')[2], 2, '千輪多 2 個零件'); near(diff('shaku')[3], 1, '尺玉多 1 件小物');
