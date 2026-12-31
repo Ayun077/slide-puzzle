@@ -10028,13 +10028,32 @@
       const toX = spotX(to);
       pendingAction = { type: 'arc', toX, toY: shelfY(to), nextPlatform: to, apexExtra: 40, dur: 0.56 };
       lastCozy = 'jump';
-      dir = toX >= x ? -1 : 1;
-      state = 'crouch';
-      setPose('crouch');
-      stateEndAt = now + 180;
+      leapReady(toX, 180);
       return true;
     }
-    function strollTo(toX) {
+    /** 轉身：坐著的時候先轉到面向 d 再做 then；不是坐著、已經面向那邊、圖還沒好就直接做。
+        前半段播側面到正面，正面那格翻面，後半段倒著播回側面 */
+    const TURN_MS = 400;
+    const turnFrame = (ms) => { const f = Math.max(0, Math.min(7, Math.floor(ms / TURN_MS * 8))); return f < 4 ? f : 7 - f; };
+    let turning = null; // { to, then }
+    function turnThen(d, then) {
+      if (d === dir || currentPose !== 'idle' || !actLoaded('turn')) { dir = d; then(performance.now()); return; }
+      turning = { to: d, then };
+      state = 'turn';
+      setPose('act', true);
+      startAct('turn', turnFrame);
+      stateEndAt = actNow.t0 + TURN_MS;
+    }
+    /** 起跳前：轉過去，蹲一下 */
+    function leapReady(toX, ms) {
+      turnThen(toX >= x ? -1 : 1, (at) => {
+        state = 'crouch';
+        setPose('crouch');
+        stateEndAt = at + ms;
+      });
+    }
+    function strollTo(toX) { turnThen(toX >= x ? -1 : 1, () => walkTo(toX)); }
+    function walkTo(toX) {
       const legs = actLoaded('stroll'); // 圖還沒好就先坐著滑過去
       const rise = legs && currentPose === 'idle' && actLoaded('sitdown');
       walkTarget = { toX, speed: legs ? 46 : 68, legs, gone: 0 };
@@ -10116,10 +10135,7 @@
       if (!napOnFurn && platform === 'ground') strollTo(toX);
       else {
         pendingAction = { type: 'arc', toX, toY, nextPlatform: 'ground', apexExtra: 44, dur: 0.56 };
-        dir = toX >= x ? -1 : 1;
-        state = 'crouch';
-        setPose('crouch');
-        stateEndAt = now + 180;
+        leapReady(toX, 180);
       }
       napNext = true;
     }
@@ -10261,6 +10277,9 @@
         homeCatBubble.classList.add('is-faded');
         mothIn();
         box = stage.getBoundingClientRect();
+        sheet();
+      };
+      const sheet = () => {
         const p = window.KekkaiStoryCat.pose('moth', 0);
         moth.k = p.k * 0.84; // 0.84：flow.css 的 .sumi-act
         actLayer.style.backgroundImage = `url("${src}")`;
@@ -10274,12 +10293,32 @@
       h.tick = (now) => {
         if (!moth) { hold.tick = null; stateEndAt = now; return; } // 飛走了：拿掉 tick，step 才會走到收尾那段
         const { cw } = getMetrics();
+        if (hold.look) { // 正在轉過去看
+          const ms = now - hold.look.t0;
+          if (ms >= TURN_MS / 2) dir = hold.look.to;
+          if (ms < TURN_MS) return;
+          hold.look = null;
+          actNow = null;
+          setPose('idle', true);
+          sheet();
+          frame = -1;
+        }
         if (moth.phase !== 'play') {
           hold.pose = 'idle'; // 要改 hold：提醒那條路會複製一份 h
           if (moth.t > 0.7) { // 過一下才發現
             setSumimaruGaze({ x: box.left + moth.x, y: box.top + moth.y }, 260);
             const gap = moth.x - x - cw * 0.5;
-            if ((moth.phase === 'out' || !moth.leg) && Math.abs(gap) > cw * 0.35) dir = gap > 0 ? -1 : 1; // 轉過去看
+            if ((moth.phase === 'out' || !moth.leg) && Math.abs(gap) > cw * 0.35) { // 轉過去看
+              const to = gap > 0 ? -1 : 1;
+              if (to !== dir && currentPose === 'idle' && actLoaded('turn')) {
+                hold.look = { to, t0: now };
+                hold.pose = 'act';
+                setPose('act', true);
+                startAct('turn', turnFrame);
+                return;
+              }
+              dir = to;
+            }
             if (!moth.seen) {
               moth.seen = true;
               setSumimaruMood('curious', 2600, 'home');
@@ -10352,7 +10391,7 @@
       actFirst = false;
       return true;
     }
-    setTimeout(() => ['stroll', 'sitdown', 'moth'].forEach(actLoaded), 2500); // 先備好，不搶開首頁的下載
+    setTimeout(() => ['stroll', 'sitdown', 'turn', 'moth'].forEach(actLoaded), 2500); // 先備好，不搶開首頁的下載
     /** 點了留聲機：牠閉著眼跟著晃。音樂關著、正在忙或睡著就不理 */
     homeCatTune = () => {
       if (Audio.isMuted() || homeCoachActive() || !['idle', 'walk'].includes(state) || afterLand || platform === 'shelf_case') { actLoaded('tune'); return; }
@@ -10361,8 +10400,7 @@
         if (!actLoaded('tune')) { if (tries) setTimeout(() => go(tries - 1), 200); return; }
         clearHold();
         homeCatBubble.classList.add('is-faded'); // 唱片清單會開在旁邊，別疊在一起
-        dir = -1; // 面向右邊的留聲機
-        goHold(actHold('tune'), performance.now());
+        goHold({ ...actHold('tune'), face: -1 }, performance.now()); // 面向右邊的留聲機
       };
       go(8);
     };
@@ -10429,7 +10467,6 @@
         lastCozy = 'jump';
         // Leap down gracefully from the high bookshelf to the ground
         const dropX = m.maxX * (0.24 + Math.random() * 0.48);
-        dir = dropX >= x ? -1 : 1;
         pendingAction = {
           type: 'arc',
           toX: dropX,
@@ -10438,9 +10475,7 @@
           apexExtra: 34,
           dur: 0.56
         };
-        state = 'crouch';
-        setPose('crouch');
-        stateEndAt = now + 180;
+        leapReady(dropX, 180);
         return;
       }
 
@@ -10471,16 +10506,14 @@
           apexExtra: 44,
           dur: 0.56
         };
-        dir = perchX >= x ? -1 : 1;
-        state = 'crouch';
-        setPose('crouch');
-        stateEndAt = now + 180;
+        leapReady(perchX, 180);
       }
     }
 
     function clearHold() {
       const h = hold;
       hold = null;
+      turning = null;
       actNow = null;
       afterLand = null;
       walkTarget = null;
@@ -10489,7 +10522,14 @@
       if (h && h.cls) homeCaseCat.classList.remove(h.cls);
       if (h && h.onEnd) h.onEnd();
     }
+    /** h.face：要面向哪邊才開始（1 左、-1 右） */
     function goHold(h, now) {
+      if (h.face && h.face !== dir) {
+        if (currentPose === 'crouch') setPose('idle'); // 剛跳上來
+        afterLand = h; // 轉身的時候也算正要去玩，提醒和搭話才會等
+        turnThen(h.face, (at) => { afterLand = null; goHold(h, at); });
+        return;
+      }
       hold = h;
       if (h.cls !== 'is-petted') wakeHomeCat(false); // 做動作時醒著
       state = 'hold';
@@ -10502,10 +10542,7 @@
       clearHold();
       pendingAction = { type: 'arc', toX, toY, nextPlatform, apexExtra, dur };
       afterLand = then || null;
-      dir = toX >= x ? -1 : 1;
-      state = 'crouch';
-      setPose('crouch');
-      stateEndAt = performance.now() + 160;
+      leapReady(toX, 160);
     }
     function stageXOf(el, cw) {
       const sr = stage.getBoundingClientRect();
@@ -10516,7 +10553,7 @@
     homeCatPerform = (kind, opts = {}) => {
       if (kind === 'talk' && moth) return false; // 蛾還在飛：玩完再開口
       if (hold && hold.act) homeCatEndHold(); // 自己在玩的時候有正事就先停
-      if (state === 'air' || state === 'crouch' || state === 'land') return false;
+      if (['air', 'turn', 'crouch', 'land'].includes(state)) return false;
       if (homeScreen.classList.contains('hidden')) return false;
       if ([hold, afterLand].some((h) => h && (h.furnLeft !== undefined || h.meal))) return false; // 正在玩擺設，提醒跟搭話等一下
       const m = getMetrics();
@@ -10670,7 +10707,7 @@
       const now = performance.now();
       if (phase === 'start') {
         if (hold && hold.kota) return false; // 在暖桌裡摸不到
-        if (state === 'air' || state === 'crouch' || state === 'land') return false;
+        if (['air', 'turn', 'crouch', 'land'].includes(state)) return false;
         const asleep = state === 'sleep' || state === 'settle';
         pendingAction = null;
         clearHold();
@@ -10703,7 +10740,7 @@
     // 戳擊：換成指定姿勢一小段時間再回到待機（所有裝扮都有 crouch／stretch 圖）
     let pokePose = 'crouch';
     triggerHomeCatPokePose = (pose, ms) => {
-      if (state === 'air' || state === 'crouch' || state === 'land') return false;
+      if (['air', 'turn', 'crouch', 'land'].includes(state)) return false;
       clearHold();
       pendingAction = null;
       pokePose = pose;
@@ -10720,7 +10757,7 @@
     function furnFree(id) {
       return meta.look.catFurn === id && homeCatFurniture.offsetWidth > 0 && !furnDrag.active && !isCatAway
         && !homeScreen.classList.contains('hidden')
-        && !['air', 'crouch', 'land', 'sleep', 'settle'].includes(state)
+        && !['air', 'turn', 'crouch', 'land', 'sleep', 'settle'].includes(state)
         && !(napOnFurn && y < -2)
         && !homeCatBubble.matches('.has-replies:not(.is-faded):not(.hidden)') // 正在等玩家回答
         && !(hold && (hold.kota || hold.meal || hold.cls === 'is-petted' || hold.cls === 'is-scratching'));
@@ -10774,12 +10811,12 @@
       };
       nextFurnAt = performance.now() + 40000;
       goBeside(toX, toY, onPerch ? surf : 'ground', {
+        face: fromLeft ? -1 : 1,
         pose: 'act', // 不寫 act：有寫的會被急件提醒打斷
         ms: CLAW.wait + CLAW.round * CLAW.rounds,
         cls: 'is-scratching',
         furnLeft: kx,
         onStart: () => {
-          dir = fromLeft ? -1 : 1;
           homeCatBubble.classList.add('is-faded'); // 別擋住木魚
           offSpot = onPerch;
           startAct('claw', clawFrame);
@@ -10842,7 +10879,7 @@
       const meal = meals[0];
       if (!meal || isCatAway || now < mealCheckAt || document.querySelector('.overlay.open')) return;
       mealCheckAt = now + 200;
-      if (['air', 'crouch', 'land'].includes(state) || afterLand || furnDrag.active) return;
+      if (['air', 'turn', 'crouch', 'land'].includes(state) || afterLand || furnDrag.active) return;
       if (hold) {
         if (hold.kota) {
           if (hold.kota.phase === 'tails') { hold.kota.leaving = true; kotaPhase(hold.kota, 'peek'); }
@@ -11000,7 +11037,7 @@
     /** 正在跳的話等落地再去 */
     function callToFurn(go, tries = 4) {
       clearTimeout(callTimer);
-      if (go() || tries <= 0 || !['air', 'crouch', 'land'].includes(state)) return;
+      if (go() || tries <= 0 || !['air', 'turn', 'crouch', 'land'].includes(state)) return;
       callTimer = setTimeout(() => callToFurn(go, tries - 1), 250);
     }
     homeCatFurnTap = (id) => {
@@ -11109,7 +11146,7 @@
     };
 
     triggerHomeCatPokeJump = () => {
-      if (state === 'air' || state === 'crouch') return;
+      if (state === 'air' || state === 'crouch' || state === 'turn') return;
       clearHold();
       const m = getMetrics();
       if (SHELVES[platform]) {
@@ -11367,6 +11404,20 @@
             setPose('idle');
             stateEndAt = now + 4000 + Math.random() * 3500;
           }
+        } else if (state === 'turn' && !turning) {
+          state = 'idle';
+        } else if (state === 'turn') {
+          tilt = 0;
+          drawAct(now);
+          if (now >= stateEndAt - TURN_MS / 2) dir = turning.to;
+          if (now >= stateEndAt) {
+            const { then } = turning;
+            turning = null;
+            actNow = null;
+            state = 'idle';
+            setPose('idle', true);
+            then(now);
+          }
         } else if (state === 'crouch') {
           setPose('crouch');
           tilt = 0;
@@ -11408,9 +11459,9 @@
           } else if (now >= stateEndAt) {
             state = 'idle';
             setPose('idle');
-            if (platform === 'left_perch') dir = -1; // face inward right
-            else if (platform === 'right_perch') dir = 1; // face inward left
-            stateEndAt = now + (platform === 'ground' ? (4000 + Math.random() * 3500) : (4200 + Math.random() * 3200));
+            const rest = platform === 'ground' ? (4000 + Math.random() * 3500) : (4200 + Math.random() * 3200);
+            // 跳上兩邊的小層板：轉過來面向中間
+            turnThen(platform === 'left_perch' ? -1 : platform === 'right_perch' ? 1 : dir, (at) => { stateEndAt = at + rest; });
           }
         }
 
