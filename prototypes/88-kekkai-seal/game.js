@@ -74,7 +74,7 @@
   const REVIVE_COST = ITEM_BY_ID.revive.cost;
 
   const HINT_COST = 30;
-  // 激勵廣告：古社每天可看 3 次、每次 40 勾玉
+  // 激勵廣告：古社每天可看 3 次、每次 20 勾玉
   // 盤面和紙：只換紙的顏色，格線、符紙、妖怪都不變
   const PAPER_STYLES = [
     { id: 'ai', name: '藍染', desc: '事務所一直在用的靛藍和紙。', cost: 0 },
@@ -166,7 +166,7 @@
   // 委託人名簿（clients.js）：結案後登記，之後隨主線進度長出回訪
   const CLIENTS = (window.KEKKAI_CLIENTS && window.KEKKAI_CLIENTS.CLIENTS) || [];
   const CLIENT_REWARD = (window.KEKKAI_CLIENTS && window.KEKKAI_CLIENTS.CLIENT_REWARD) || 50;
-  const AD_MAGATAMA = 40;
+  const AD_MAGATAMA = 20;
   const AD_DAILY_MAX = 3;
   // 永久執照：一次性買斷，之後所有「看廣告」都直接算看完，並附贈一條線、一顆印
   const SKU_NO_ADS = 'remove_ads';
