@@ -126,7 +126,7 @@
   function perform(k, who) {
     const z = big(), top = h => hub ? 24 + (waterY() - 24) * h : 74 - EX + (waterY() + EX - 74) * h, K = KINDS[k];
     show = { who, k, t: 0, end: [6.8, 9.6, 17][k] }; $('app').classList.add('show');
-at(0.15, () => say(who, '「今晚我請客！」', 2.8));
+at(0.15, () => say(who, '「一起看花火吧！」', 2.8));
     let main;
     if (k === 0) { at(0.1, () => tail(5, 0.8, GOLD)); send(0.2, 110, top(0.45), (x, y) => kiku(x, y, 78 * z, 1)); send(1.2, 200, top(0.6), (x, y) => palm(x, y, 74 * z)); send(0.8, 285, top(0.38), (x, y) => kiku(x, y, 82 * z, 2)); send(1.7, 195, top(0.3), (x, y) => kiku(x, y, 146 * z, 0)); main = 4.2; }
     else if (k === 1) { at(0.2, () => tail(7, 1.1, RED)); send(0.9, 95, top(0.5), (x, y) => kiku(x, y, 66 * z, 3)); send(1.2, 300, top(0.5), (x, y) => kiku(x, y, 66 * z, 1)); send(2.1, 130, top(0.3), (x, y) => senrin(x, y, 92 * z)); send(2.7, 275, top(0.26), (x, y) => senrin(x, y, 92 * z)); send(3.7, 200, top(0.38), (x, y) => senrin(x, y, 150 * z)); send(4.1, 70, top(0.62), (x, y) => palm(x, y, 70 * z)); send(4.1, 320, top(0.62), (x, y) => palm(x, y, 70 * z)); main = 7; }
