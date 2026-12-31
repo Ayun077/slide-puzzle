@@ -1620,7 +1620,7 @@ T = {
     "你的名字：%s": ("Your name: %s", "あなたの名前：%s", "Tu nombre: %s"),
     "改名": ("Rename", "名前を変更", "Cambiar nombre"),
     "幫自己取個名字": ("Choose your name", "名前を決めよう", "Elige tu nombre"),
-    "排行榜上會用這個名字，之後也可以在選關卡片改名": ("This name appears on leaderboards. You can change it later from any level card.", "ランキングに表示される名前です。あとでステージカードから変更できます", "Este nombre aparece en la clasificación. Puedes cambiarlo luego desde la tarjeta de cualquier nivel."),
+    "排行榜上會用這個名字": ("Shown on the leaderboards", "ランキングに表示される名前です", "Aparecerá en la clasificación"),
     # ---------- 2026-11-28 新手見面禮 ----------
     "新手見面禮": ("Welcome gifts", "ウェルカムギフト", "Regalos de bienvenida"),
     "前三個回來玩的日子，每天都有一份禮物，第三天送寵物「小兔子」！": ("A gift on each of the first three days you play — a pet bunny on day 3!", "最初の3日間、遊びに来るたびにプレゼント。3日目はペットの「うさぎ」！", "¡Un regalo cada uno de los tres primeros días que juegues; el tercero, un conejito!"),
@@ -1633,7 +1633,7 @@ T = {
     "已改名為「%s」": ("Renamed to \"%s\"", "「%s」に変更しました", "Nombre cambiado a «%s»"),
     "請輸入名字": ("Please enter a name", "名前を入力してください", "Escribe un nombre"),
     "名字太長了，最多 %d 個字": ("Too long — up to %d characters", "長すぎます（%d文字まで）", "Demasiado largo: hasta %d caracteres"),
-    "有些字遊戲裡沒有收錄（變成方框或空白的字），請換成別的字": ("Some characters aren't supported (the ones shown as boxes or blanks). Please use others.", "使えない文字があります（四角や空白で表示される文字）。別の文字にしてください", "Algunos caracteres no son compatibles (los que aparecen como cuadros o en blanco). Usa otros."),
+    "有些字不能用，換別的字吧": ("Some characters can't be used. Try others.", "使えない文字があります。別の文字にしてください", "Hay letras que no se pueden usar."),
     "這個名字不能用，換一個吧": ("That name isn't allowed. Try another one.", "この名前は使えません。別の名前にしてください", "Ese nombre no está permitido. Prueba otro."),
     "改太快了，等幾秒再試": ("Too fast — wait a few seconds and try again", "変更が早すぎます。数秒後にもう一度どうぞ", "Demasiado rápido: espera unos segundos"),
     "連不上排行榜，稍後再試": ("Can't reach the leaderboard. Try again later.", "ランキングに接続できません。あとでもう一度どうぞ", "No se pudo conectar a la clasificación. Inténtalo más tarde."),

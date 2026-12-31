@@ -34,7 +34,7 @@ static func reason_text(reason: String) -> String:
 		"long":
 			return "名字太長了，最多 %d 個字"  # 畫面層 tr 之後再填 MAX_LEN
 		"chars":
-			return "有些字遊戲裡沒有收錄（變成方框或空白的字），請換成別的字"
+			return "有些字不能用，換別的字吧"
 		"banned":
 			return "這個名字不能用，換一個吧"
 		"wait":

@@ -3616,36 +3616,30 @@ func _ask_rename(proto: String, level: int) -> void:
 	edit.grab_focus.call_deferred()
 
 
-## 第一次開遊戲：取名字（排行榜用）→ 接著 then（開場故事）。可以選「用自動名字」跳過
+## 過完第 1 關取名字（排行榜用）→ 接著 then。畫面在 name_scene.gd；可以選「用自動名字」跳過
 func _ask_first_name(then: Callable) -> void:
-	var edit := LineEdit.new()
-	edit.placeholder_text = tr("輸入名字")
-	edit.max_length = PlayerName.NameChars.MAX_LEN
-	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	edit.custom_minimum_size = Vector2(440, 76)
-	edit.add_theme_font_size_override("font_size", 28)
-	edit.text_submitted.connect(func(_t: String) -> void: _submit_first_name(edit, then))
 	_close_dialog()
-	_dialog = Ui.overlay(self, tr("幫自己取個名字"), tr("排行榜上會用這個名字，之後也可以在選關卡片改名"), Ui.ACCENT, [
-		[tr("好"), _submit_first_name.bind(edit, then), Ui.ACCENT], [tr("用自動名字"), _finish_first_name.bind(then)]], edit)
-	edit.grab_focus.call_deferred()
+	var page = load("res://scripts/ui/name_scene.gd").new(null)
+	_dialog = page.make(self, PlayerName.NameChars.MAX_LEN, _submit_first_name.bind(page, then), _finish_first_name.bind(then))
 
 
-func _submit_first_name(edit: LineEdit, then: Callable) -> void:
-	if _renaming or not is_instance_valid(edit):
+func _submit_first_name(text: String, page: RefCounted, then: Callable) -> void:
+	if _renaming:
 		return
-	var n := PlayerName.clean(edit.text)
+	var n := PlayerName.clean(text)
 	var why := PlayerName.check(n)
 	if why != "":
-		Ui.toast(self, _name_reason(why), 2.5)
+		page.say(_name_reason(why))
 		return
 	_renaming = true
 	var r: Dictionary = await Leaderboard.set_my_name(n)
 	_renaming = false
+	if not is_instance_valid(page.edit):
+		return  # 等的時候按返回收掉了
 	if not r["ok"]:
-		Ui.toast(self, _name_reason(String(r["reason"])), 2.5)
+		page.say(_name_reason(String(r["reason"])))
 		return
-	_finish_first_name(then)
+	page.cheer(String(r["name"]), _finish_first_name.bind(then))
 
 
 func _finish_first_name(then: Callable) -> void:
