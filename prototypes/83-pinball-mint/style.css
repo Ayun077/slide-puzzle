@@ -6254,6 +6254,14 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .kumade .kumade-head { border-radius: 0; }
 .kumade .kumade-rake { display: flex; align-items: flex-end; justify-content: center; }
 .kumade .kumade-tag { position: sticky; left: auto; bottom: 8px; margin-bottom: 2%; transform: none; }
+#hubContent:has(> .kumade) { display: flex; flex-direction: column; }
+#hubContent > .kumade { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+.kumade .kumade-rake { flex: 1 1 0; min-height: 230px; aspect-ratio: auto; overflow: hidden; }
+.kumade.short .kumade-head { gap: 8px; padding: 4px 8px; }
+.kumade.short .kumade-head strong { display: none; }
+.kumade.short .kumade-q { margin: 0; }
+.kumade.short .kumade-tag { position: static; flex: 1; min-width: 0; min-height: 40px; margin: 0; padding: 2px 4px; font-size: 13px; line-height: 1.2; }
+.kumade.short .kumade-head span { font-size: 13px; }
 /* 黑市商人的皮箱：他站在箱子後面，三樣貨擺在紅布上 */
 #brokerModal .show-tray { padding-top: 6px; }
 .bk-lid { position: relative; z-index: 1; width: 150px; margin: 0 auto -6px; }
@@ -6605,34 +6613,35 @@ html[data-lang="en"] .mode-plaque small .nb { white-space: normal; }
 .end-tip-part small { display: block; font-size: 13px; color: #4f3c2d; }
 .end-tip-part em { font-style: normal; font-weight: 700; font-size: 13px; line-height: 1.35; text-align: right; color: #a82b24; }
 /* 請大家看花火（2026-12-31）：主頁那扇窗、整頁大畫面 */
-.hb-win { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #0f0e1a; }
+.hb-win { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #2b3b8f; }
 .hb-win canvas, .hb-stage canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
 .parlor-hero-card.hanabi .parlor-vista-wrap > :not(.hb-win, .hb-who) { visibility: hidden; }
 .hb-chute { position: absolute; left: 50%; top: var(--hb-top, 40px); z-index: 13; width: 90px; height: 120px; margin-left: -45px; cursor: pointer; touch-action: none; animation: hbFall 6.5s linear forwards; }
 @keyframes hbFall { 0% { transform: translate(0, 0) scale(.35); } 15% { transform: translate(14px, 24px) rotate(7deg); } 40% { transform: translate(-20px, 105px) rotate(-7deg); } 65% { transform: translate(18px, 190px) rotate(7deg); } 100% { transform: translate(-8px, 330px) rotate(-3deg); } }
-.hb-plus { position: fixed; z-index: 9999; font: 900 30px var(--font-display); color: #f6c35a; pointer-events: none; -webkit-text-stroke: 5px #14121c; paint-order: stroke fill; animation: hbUp 1.1s forwards; }
+.hb-plus { position: fixed; z-index: 9999; font: 900 30px var(--font-display); color: #f6c453; pointer-events: none; -webkit-text-stroke: 5px #29211f; paint-order: stroke fill; animation: hbUp 1.1s forwards; }
 @keyframes hbUp { 0%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
-#hanabiPage { position: fixed; inset: 0; z-index: 900; background: #0d0c16; font-family: var(--font-display); font-weight: 800; color: #eae3d0; user-select: none; -webkit-user-select: none; }
+#hanabiPage { position: fixed; inset: 0; z-index: 900; background: #29211f; font-family: var(--font-display); font-weight: 800; color: #eae3d0; user-select: none; -webkit-user-select: none; }
 #hanabiPage button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .hb-app { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; }
 .hb-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 .hb-top { position: absolute; left: 14px; right: 14px; top: max(8px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-#hanabiPage .hb-back { min-width: 64px; min-height: 44px; font-size: 17px; text-align: left; pointer-events: auto; }
-.hb-side { padding-top: 9px; text-align: right; }
-.hb-gold { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 20px; line-height: 28px; }
+#hanabiPage .hb-back { min-width: 72px; min-height: 44px; font-size: 17px; background: #29211f; pointer-events: auto; clip-path: polygon(0 5%, 3% 0, 24% 3%, 51% 0, 77% 4%, 98% 0, 100% 9%, 99% 48%, 100% 93%, 96% 100%, 70% 97%, 45% 100%, 20% 97%, 2% 100%, 0 90%, 1% 47%); }
+.hb-side { text-align: right; }
+.hb-gold { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 44px; padding: 0 13px; font-size: 19px; background: #29211f; clip-path: polygon(0 5%, 3% 0, 24% 3%, 51% 0, 77% 4%, 98% 0, 100% 9%, 99% 48%, 100% 93%, 96% 100%, 70% 97%, 45% 100%, 20% 97%, 2% 100%, 0 90%, 1% 47%); }
 .hb-gold .pu.ingot { width: 27px; height: 16px; }
 .hb-gold.no { color: #ff7d6a; animation: hbNo .3s; }
 @keyframes hbNo { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-.hb-panel { position: absolute; left: 0; right: 0; bottom: 0; height: 214px; padding: 6px 14px max(12px, env(safe-area-inset-bottom)); background: #14121c; transition: transform .45s; }
+.hb-panel { position: absolute; left: 0; right: 0; bottom: 0; height: 214px; padding: 13px 8px max(12px, env(safe-area-inset-bottom)); background: #29211f; clip-path: polygon(0 5px, 8% 1px, 21% 6px, 37% 2px, 52% 5px, 68% 0, 83% 5px, 94% 1px, 100% 6px, 100% 100%, 0 100%); transition: transform .45s; }
 .hb-app.show .hb-panel { transform: translateY(100%); }
-.hb-rack { display: flex; height: 112px; }
-#hanabiPage .hb-rack button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font-size: 17px; opacity: .55; }
-#hanabiPage .hb-rack button.on { opacity: 1; color: #f0b84a; }
-.hb-rack canvas { width: min(100%, 82px); height: auto; }
-#hanabiPage .hb-rack button.lit { opacity: 1; color: #7fcfa0; }
-.hb-info { height: 26px; font-size: 14px; line-height: 26px; text-align: center; white-space: nowrap; }
-#hanabiPage .hb-fire { position: relative; display: block; width: 100%; height: 50px; overflow: hidden; font-size: 20px; color: #fff6e0; background: #a5332a; border-radius: 12px 9px 13px 10px; touch-action: none; }
-.hb-fire i { position: absolute; inset: 0; background: #d48a35; transform: scaleX(0); transform-origin: 0 50%; }
+.hb-rack { display: flex; align-items: flex-end; gap: 5px; height: 110px; }
+#hanabiPage .hb-rack button { flex: 1; min-width: 0; height: 102px; font-size: 15px; line-height: 17px; color: #29211f; background: #eae3d0; transition: height .14s; clip-path: polygon(0 5%, 3% 0, 24% 3%, 51% 0, 77% 4%, 98% 0, 100% 9%, 99% 48%, 100% 93%, 96% 100%, 70% 97%, 45% 100%, 20% 97%, 2% 100%, 0 90%, 1% 47%); }
+#hanabiPage .hb-rack button.on { height: 110px; background: #ff7d6a; }
+.hb-rack canvas { display: block; width: 62px; max-width: 98%; height: auto; margin: 0 auto -2px; }
+.hb-rack b, .hb-rack span { display: block; } .hb-rack b { font-size: 13px; line-height: 15px; }
+#hanabiPage .hb-rack button.lit { background: #9cc79a; }
+.hb-info { height: 27px; font-size: 14px; line-height: 27px; text-align: center; white-space: nowrap; }
+#hanabiPage .hb-fire { position: relative; display: block; width: 100%; height: 50px; overflow: hidden; font-size: 20px; color: #29211f; background: #ff7d6a; clip-path: polygon(0 7%, 1% 0, 30% 4%, 60% 0, 99% 5%, 100% 50%, 99% 96%, 66% 100%, 33% 96%, 1% 100%, 0 60%); touch-action: none; }
+.hb-fire i { position: absolute; inset: 0; background: #f6c453; transform: scaleX(0); transform-origin: 0 50%; }
 .hb-fire.hold i { transform: scaleX(1); transition: transform .9s linear; }
 .hb-fire span { position: relative; }
 .hb-say { position: absolute; right: 0; bottom: 0; z-index: 3; width: 100%; height: 190px; pointer-events: none; opacity: 0; transform: translateX(40px); transition: transform .4s ease-in, opacity .4s ease-in; }
@@ -6641,3 +6650,15 @@ html[data-lang="en"] .mode-plaque small .nb { white-space: normal; }
 .hb-say p { position: absolute; right: 146px; bottom: 58px; max-width: calc(100% - 156px); margin: 0; padding: 9px 14px 11px; font-size: 19px; line-height: 1.4; color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 8px; }
 .hb-say span { display: block; text-wrap: balance; }
 .hb-say b { display: block; font-size: 14px; color: #a5332a; }
+/* 彈珠盒的「名珠／玻璃珠」（2026-12-31） */
+.glass-tabs { display: flex; background: #29211f; }
+.glass-tabs button { flex: 1; min-height: 40px; border: 0; padding: 0; background: #cfc19c; color: #29211f; font: 900 16px var(--font-display); cursor: pointer; }
+.glass-tabs button.on { background: #3d55c2; color: #eae3d0; }
+.mbox.glass .mbox-cushion { touch-action: none; cursor: grab; }
+.mbox.glass .mbox-cushion canvas { width: 132px; height: 132px; margin: 0; }
+.mbox.glass .mbox-info :is(h3, p, small) { margin: 0; text-align: left; color: #29211f; }
+.mbox.glass .mbox-info h3 { font-size: 23px; line-height: 1.25; }
+.mbox.glass .mbox-info p { margin: 5px 0 3px; font: 700 14px var(--font-display); }
+.mbox.glass .mbox-info small { display: block; min-height: 20px; font: 900 15px/20px var(--font-display); color: #a5332a; }
+.mbox.glass .mbox-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
+#hubContent .mbox.glass .mbox-cell canvas { width: 84px; height: 84px; background: none; }
