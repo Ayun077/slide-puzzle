@@ -1059,12 +1059,16 @@ func _paint_music(img: Image) -> void:
 	_slab(img, 82, z - 29, W - 90, 17, false)  # 曲名牌
 	for x: int in [92, W - 22]:
 		_box(img, x, z - 13, 5, 6, Color("#a8703f"))
-	# 留聲機：箱子、唱盤、喇叭
-	_box(img, 10, z - 14, 60, 13, Color("#a8703f"))
-	_r(img, 11, z - 13, 58, 2, Color("#c98d55"))
-	_r(img, 11, z - 4, 58, 2, Color("#8b5a34"))
-	_box(img, 37, z - 9, 6, 4, Color("#f5c84c"))
-	_disc(img, 40, z - 17, 1.0, INK)
+	gramophone(img, 10, z)
+
+
+## 留聲機：箱子、唱盤、喇叭。x0 = 箱子左邊，z = 桌面；唱盤中心在 (x0 + 30, z - 19)（拿到新唱片的畫面也用）
+static func gramophone(img: Image, x0: int, z: int) -> void:
+	_box(img, x0, z - 14, 60, 13, Color("#a8703f"))
+	_r(img, x0 + 1, z - 13, 58, 2, Color("#c98d55"))
+	_r(img, x0 + 1, z - 4, 58, 2, Color("#8b5a34"))
+	_box(img, x0 + 27, z - 9, 6, 4, Color("#f5c84c"))
+	_disc(img, x0 + 30, z - 17, 1.0, INK)
 	var horn := Image.create(46, 34, false, Image.FORMAT_RGBA8)
 	for x in 30:  # 喇叭口朝左上
 		var hw := 2 + int(pow((29 - x) / 29.0, 1.7) * 13.0)
@@ -1076,4 +1080,4 @@ func _paint_music(img: Image) -> void:
 			horn.set_pixel(6 + x, 15 + y, Color("#8a5a20") if absi(x) < ew else Color("#fff1a8"))
 	PixelUi._rect(horn, 34, 21, 4, 12, Color("#b8842c"))
 	PixelUi._outline(horn)
-	img.blend_rect(horn, Rect2i(0, 0, 46, 34), Vector2i(30, z - 52))
+	img.blend_rect(horn, Rect2i(0, 0, 46, 34), Vector2i(x0 + 20, z - 52))

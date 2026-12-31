@@ -2237,25 +2237,20 @@ func _mark_guide_seen(feat: String) -> void:
 		SaveData.save_data()
 
 
-## 拿到新唱片（2026-12-01 開發者：「玩家很容易不知道唱片可以換音樂」）：回主頁跳一次，直接打開音樂盒
+## 拿到新唱片（2026-12-01 開發者：「玩家很容易不知道唱片可以換音樂」）：回主頁演一次，唱片放上留聲機直接播給你聽。
+## 一次只演一張，還有別張就下次回主頁再演
 func _show_new_record() -> void:
 	if is_instance_valid(_dialog) or not is_inside_tree():
 		return
-	var st = SaveData.store
-	var ids := Records.untold(st)
+	var ids := Records.untold(SaveData.store)
 	if ids.is_empty():
 		return
-	Records.mark_told(st, ids)
+	var id := String(ids[0])
+	Records.mark_told(SaveData.store, [id])
 	SaveData.save_data()
-	var names := []
-	for id in ids:
-		names.append(tr(String(Records.find(id).get("name", id))))
-	var open_box := func() -> void:
-		_close_dialog()
-		load("res://scripts/ui/record_box.gd").new(self).open()
-	_dialog = Ui.overlay(self, tr("拿到新唱片！"), tr("「%s」
-放進音樂盒，主頁和小木屋的背景音樂就會換成這首。還沒拿到的唱片也能先試聽整首。") % "、".join(names), Ui.ACCENT,
-		[[tr("打開音樂盒"), open_box, Ui.ACCENT], [tr("知道了"), _close_dialog]], ItemIcon.make(String(ids[0]), 96))
+	_dialog = load("res://scripts/ui/record_scene.gd").new(null).make(self, id, func() -> void:
+		Sfx.set_record(id)
+		_close_dialog(), _close_dialog)
 
 
 ## 最下面那排的某個分頁（還沒解鎖就沒有）
