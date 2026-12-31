@@ -759,64 +759,22 @@ func _watch_fish_ad() -> void:
 ## 有魚餌時先選：用免費次數，或用哪一種魚餌（越稀有越容易釣到好東西）
 func _bait_dialog() -> void:
 	var Fishing = load("res://scripts/core/fishing.gd")
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	var left: int = Fishing.left(SaveData.store, today())
-	var fb := Ui.button(tr("不用魚餌（今天剩 %d 次）") % left, Vector2(480, 70), Ui.PANEL)
-	fb.disabled = left <= 0
-	fb.pressed.connect(_cast_with.bind(""))
-	v.add_child(fb)
-	if AdManager.can_offer_rewarded() and Fishing.can_ad_bonus(SaveData.store, today()):
-		var ab := Ui.button("▶ " + tr("看廣告，多釣 %d 次") % int(load("res://scripts/core/ad_rules.gd").FISH_BONUS), Vector2(480, 70), Color("#cfe8f5"))
-		ab.pressed.connect(_watch_fish_ad)
-		v.add_child(ab)
-	for b in Fishing.BAITS:
-		var n: int = Fishing.bait_count(SaveData.store, b)
-		if n <= 0:
-			continue
-		var col: Color = {"bait_common": Color("#e8d4b0"), "bait_rare": Color("#bcd9f0"), "bait_gold": Color("#f5c84c")}[b]
-		var bb := Ui.button(tr("%s ×%d") % [tr(String(Fishing.BAITS[b]["name"])), n], Vector2(480, 70), col)
-		bb.pressed.connect(_cast_with.bind(String(b)))
-		v.add_child(bb)
-	var body := tr("越稀有的魚餌，越容易釣到大魚和稀有家具") if v.get_child_count() > 1 else ""
-	var lures: Array = Fishing.lures(SaveData.store, _spot) if left > 0 else []
-	if not lures.is_empty():
-		v.add_child(Ui.label(tr("用作物引來一種魚"), 20, Ui.DIM))
-		var g := GridContainer.new()
-		g.columns = 2
-		g.add_theme_constant_override("h_separation", 10)
-		g.add_theme_constant_override("v_separation", 8)
-		for id in lures:
-			g.add_child(_lure_button(String(id), Fishing.lure_fish(id, _spot), Fishing.bait_count(SaveData.store, id)))
-		v.add_child(g)
+	var st = SaveData.store
+	var left: int = Fishing.left(st, today())
+	var keys := []
+	if left > 0:
+		keys.append([tr("不用魚餌（今天剩 %d 次）") % left, _cast_with.bind(""), Ui.ACCENT])
+	elif AdManager.can_offer_rewarded() and Fishing.can_ad_bonus(st, today()):
+		keys.append(["▶ " + tr("看廣告，多釣 %d 次") % int(load("res://scripts/core/ad_rules.gd").FISH_BONUS), _watch_fish_ad])  # 跟旁邊同樣式（CrazyGames 規定）
+	keys.append([tr("取消"), _close])
+	var baits := {}
+	for b: String in Fishing.BAITS:
+		baits[b] = Fishing.bait_count(st, b)
+	var crops := []
+	for id: String in (Fishing.lures(st, _spot) if left > 0 else []):
+		crops.append([id, String(Fishing.lure_fish(id, _spot)["id"]), Fishing.bait_count(st, id)])
 	_close()
-	_dlg = Ui.overlay(m, tr("要用魚餌嗎？"), body, Ui.ACCENT, [[tr("取消"), _close]], v)
-
-
-## 一格：作物 ×幾個 → 引來的魚
-func _lure_button(id: String, fish: Dictionary, n: int) -> Button:
-	const PageDeco = preload("res://scripts/ui/page_deco.gd")
-	var b := Ui.button("", Vector2(235, 62), Ui.PANEL)
-	var h := HBoxContainer.new()
-	h.set_anchors_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 10
-	h.offset_right = -10
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_theme_constant_override("separation", 4)
-	h.add_child(PageDeco._icon(id, 44.0))
-	h.add_child(Ui.label("×%d →" % n, 18, Ui.DIM))
-	h.add_child(PageDeco._icon(String(fish["id"]), 44.0))
-	var l := Ui.label(tr(String(fish["name"])), 18, Ui.TEXT)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	Ui.fit_clip(l, 11)
-	h.add_child(l)
-	for c in h.get_children():
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(h)
-	b.pressed.connect(_cast_with.bind(id))
-	return b
+	_dlg = load("res://scripts/ui/bait_scene.gd").new(null).open_box(m, {"spot": _spot, "baits": baits, "crops": crops, "keys": keys}, _cast_with)
 
 
 func _cast_with(bait: String) -> void:
