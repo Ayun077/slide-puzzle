@@ -6640,10 +6640,10 @@ html[data-lang="en"] .mode-plaque small .nb { white-space: normal; }
 .hb-rack b, .hb-rack span { display: block; } .hb-rack b { font-size: 13px; line-height: 15px; }
 #hanabiPage .hb-rack button.lit { background: #9cc79a; }
 .hb-info { height: 27px; font-size: 14px; line-height: 27px; text-align: center; white-space: nowrap; }
-#hanabiPage .hb-fire { position: relative; display: block; width: 100%; height: 50px; overflow: hidden; font-size: 20px; color: #29211f; background: #ff7d6a; clip-path: polygon(0 7%, 1% 0, 30% 4%, 60% 0, 99% 5%, 100% 50%, 99% 96%, 66% 100%, 33% 96%, 1% 100%, 0 60%); touch-action: none; }
-.hb-fire i { position: absolute; inset: 0; background: #f6c453; transform: scaleX(0); transform-origin: 0 50%; }
-.hb-fire.hold i { transform: scaleX(1); transition: transform .9s linear; }
-.hb-fire span { position: relative; }
+.hb-act { display: flex; gap: 6px; }
+#hanabiPage .hb-act button { height: 50px; font-size: 19px; clip-path: polygon(0 7%, 30% 4%, 60% 0, 99% 5%, 100% 50%, 99% 96%, 66% 100%, 33% 96%, 1% 100%); }
+#hanabiPage .hb-look { width: 34%; background: #3d55c2; }
+#hanabiPage .hb-fire { flex: 1; color: #29211f; background: #ff7d6a; }
 .hb-say { position: absolute; right: 0; bottom: 0; z-index: 3; width: 100%; height: 190px; pointer-events: none; opacity: 0; transform: translateX(40px); transition: transform .4s ease-in, opacity .4s ease-in; }
 .hb-say.on { opacity: 1; transform: none; transition-timing-function: ease-out; }
 .hb-say canvas { position: absolute; right: 2px; bottom: 0; height: 100%; aspect-ratio: 5 / 6; }
@@ -6662,3 +6662,14 @@ html[data-lang="en"] .mode-plaque small .nb { white-space: normal; }
 .mbox.glass .mbox-info small { display: block; min-height: 20px; font: 900 15px/20px var(--font-display); color: #a5332a; }
 .mbox.glass .mbox-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
 #hubContent .mbox.glass .mbox-cell canvas { width: 84px; height: 84px; background: none; }
+/* 首頁風景窗（2027-01-01 使用者：「制霸風格沒統一」「地區介紹不搭」）：地名是貼上去的紙條，點開變成寫著說明的紙；制霸是手蓋的朱印 */
+html[data-skin]:not(#_) .parlor-vista-bottom.parlor-vista-bottom { margin: auto 0 8px 9px; padding: 5px 9px 6px !important; max-width: calc(100% - 74px) !important; background: #eae3d0 !important; color: #29211f; border: 2px solid #29211f; border-image: var(--brush-s) 24 / 12px / 2px stretch; border-radius: 5px; }
+html[data-skin]:not(#_) .parlor-vista-bottom strong { display: flex; align-items: center; gap: 6px; padding: 0 !important; margin: 0 !important; background: none !important; color: #29211f !important; font-size: 14px; line-height: 1.25; white-space: nowrap; }
+html[data-skin]:not(#_) .parlor-vista-bottom .vista-more { display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; margin: 0; border-radius: 50%; background: #f6c453; color: #29211f; font: 900 12px/1 var(--font-display); opacity: 1; }
+html[data-skin]:not(#_) .parlor-vista-bottom.expanded .vista-more { display: none; }
+html[data-skin]:not(#_) .parlor-vista-bottom.expanded strong { color: #a5332a !important; font-size: 13px; }
+html[data-skin]:not(#_) .parlor-vista-bottom small { color: #29211f; font: 700 14px/1.4 var(--font-display); margin-top: 1px; text-wrap: balance; }
+html[data-skin]:not(#_) .parlor-vista-wrap:has(.hub-guests button + button) .parlor-vista-bottom:not(.expanded) .vista-more { display: none; }
+html[data-skin]:not(#_) .vista-conquer-seal { width: 50px; height: 50px; right: 10px; bottom: 9px; font-size: 18px; line-height: 1; color: #eae3d0; background: #d63f33 !important; border: 0 !important; outline: 0; opacity: 1; transform: rotate(-9deg); border-radius: 52% 48% 46% 54% / 47% 54% 46% 53% !important; }
+html[data-skin][data-lang="en"]:not(#_) .vista-conquer-seal { font-size: 14px; }
+.glass-note { grid-column: 1 / -1; margin: 0; padding: 0 10px 9px; font: 700 13px/1.35 var(--font-display); text-align: center; color: #29211f; }

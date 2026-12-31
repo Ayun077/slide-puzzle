@@ -160,7 +160,7 @@
       petals(7, 30, 0.035, 195, top(0.36), 178, (waterY() + (hub ? 0 : EX)) * 0.3, [PAPER, GOLD]); // 小白花之後停一拍，再送最大的
       send(9.6, 195, top(0.22), (x, y) => kamuro(x, y, 196 * z, 1500)); send(10.5, 62, top(0.34), (x, y) => kamuro(x, y, 138 * z, 700)); send(10.75, 330, top(0.31), (x, y) => kamuro(x, y, 142 * z, 700)); at(12.4, () => { falls = 3.8; }); main = 14.6;
     }
-    at(main, () => gifts(K, !!(ev.main && ev.main())));
+    if (!ev.demo) at(main, () => gifts(K, !!(ev.main && ev.main()))); // 先看：沒有打賞
   }
   // 打賞用小降落傘飄下來：大的那個是你的，點一下接住，沒點到落地也算領到
   function gifts(K, mine) {
@@ -292,7 +292,8 @@
   const eye = window.ResizeObserver ? new ResizeObserver(size) : null; if (eye) eye.observe(cv);
   function destroy() { if (dead) return; dead = true; show = null; jobs = []; if (eye) eye.disconnect(); if (GL) GL.kill(); cv.replaceChildren(); }
   size(); requestAnimationFrame(frame);
-  return { perform, destroy, chute, get idle() { return !show; }, get chutes() { return chutes; }, get sparks() { return bursts.reduce((a, b) => a + b.d.length, 0); } };
+  const stop = () => { if (show) show.t = show.end; jobs = []; shells = []; bursts.forEach(b => { b.t = 1e3; }); chutes = []; falls = 0; };
+  return { perform, stop, destroy, chute, get idle() { return !show; }, get chutes() { return chutes; }, get sparks() { return bursts.reduce((a, b) => a + b.d.length, 0); } };
   }
   window.SHOWA_HANABI = { create, ball };
 })();
