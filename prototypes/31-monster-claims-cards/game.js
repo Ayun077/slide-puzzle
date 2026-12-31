@@ -4312,7 +4312,31 @@ function posterSvg() {
   </svg>`;
 }
 
+// 首頁會刪掉進行中那一局的按鈕（重新到職、特勤出勤）要按兩次：第一下換字，三秒後恢復，半秒內的連點不算
+let wipeArm = null;
+function disarmWipe() {
+  if (!wipeArm) return;
+  clearTimeout(wipeArm.timer);
+  wipeArm.btn.textContent = wipeArm.text;
+  wipeArm.btn.classList.remove('armed');
+  wipeArm = null;
+}
+function wipeOk(btn) {
+  if (!loadActiveRun()) return true;
+  if (wipeArm && wipeArm.btn === btn) {
+    if (Date.now() - wipeArm.at < 500) return false;
+    disarmWipe();
+    return true;
+  }
+  disarmWipe();
+  wipeArm = { btn, text: btn.textContent, at: Date.now(), timer: setTimeout(disarmWipe, 3000) };
+  btn.textContent = T('再按一次確認');
+  btn.classList.add('armed');
+  SFX.tick();
+  return false;
+}
 function renderIntro() {
+  disarmWipe();
   $('posterArt').innerHTML = posterSvg();
   $('posterSeal').classList.remove('show');
   $('introBtn').disabled = false;
@@ -4342,7 +4366,7 @@ function openDaily() {
     ${done ? `<small>${res.r === 'win' ? T('今天已出勤：通關・結餘 +{0}G', res.s) : T('今天已出勤：沒撐過')}</small>` : ''}</div>`;
   const box = $('proActions');
   box.innerHTML = `<button class="btn primary" type="button">${done ? T('再練習一次') : T('出勤')}</button><button class="btn" type="button">${T('先不用')}</button>`;
-  box.children[0].addEventListener('click', () => { m.classList.add('hidden'); SFX.stamp('ok'); startDailyShift(); });
+  box.children[0].addEventListener('click', e => { if (!wipeOk(e.currentTarget)) return; m.classList.add('hidden'); SFX.stamp('ok'); startDailyShift(); });
   box.children[1].addEventListener('click', () => m.classList.add('hidden'));
   m.classList.remove('hidden');
 }
@@ -4690,7 +4714,7 @@ const startShift = () => {
     if (store.get(PROLOGUE_KEY)) playStory(begin); else openPrologue(begin);
   }, 300);
 };
-$('introBtn').addEventListener('click', () => { if (loadOffice().runs > 0 && termLog().n >= 2) { SFX.tick(); openContract(startShift); } else startShift(); });
+$('introBtn').addEventListener('click', () => { if (!wipeOk($('introBtn'))) return; if (loadOffice().runs > 0 && termLog().n >= 2) { SFX.tick(); openContract(startShift); } else startShift(); });
 if ($('dailyBtn')) {
   $('dailyBtn').addEventListener('click', () => { SFX.tick(); openDaily(); });
 }
