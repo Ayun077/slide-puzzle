@@ -29,4 +29,10 @@ const PAGES := [
 	preload("res://scripts/ui/win_scene.gd"),
 	preload("res://scripts/ui/lose_scene.gd"),
 	preload("res://scripts/ui/endless_end.gd"),
+	# 主頁一出現就要用的，一起載才不會各自再重讀一次（2026-12-31）
+	preload("res://scripts/ui/home_deco.gd"),
+	preload("res://scripts/ui/icon_view.gd"),
+	preload("res://scripts/ui/paper_bg.gd"),
+	preload("res://scripts/core/daily_table.gd"),
+	preload("res://scripts/core/screen_fit.gd"),
 ]

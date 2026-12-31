@@ -267,6 +267,11 @@ func _pp(x: int, y: int, c: Color) -> void:
 		img.set_pixel(x, y, c)
 
 
+## 整排填滿（從第 y 列起 n 列）
+func _fill(y: int, n: int, c: Color) -> void:
+	img.fill_rect(Rect2i(0, y, w, n), c)
+
+
 func _bayer(x: int, y: int) -> float:
 	return (float(BAYER[(x % 4) + (y % 4) * 4]) + 0.5) / 16.0
 
@@ -278,9 +283,13 @@ func _sky(top: Color, bottom: Color) -> void:
 		var f := float(y) / float(maxi(1, hz)) * (n - 1)
 		var b := int(f)
 		var fr := f - b
-		for x in w:
-			var k := mini(b + (1 if fr > _bayer(x, y) else 0), n - 1)
-			_pp(x, y, top.lerp(bottom, float(k) / float(n - 1)))
+		# 先整列填底色，再點上網點（一格一格算顏色，網頁版光天空就要 60 毫秒）
+		_fill(y, 1, top.lerp(bottom, float(mini(b, n - 1)) / float(n - 1)))
+		var dot := top.lerp(bottom, float(mini(b + 1, n - 1)) / float(n - 1))
+		for k in 4:
+			if fr > _bayer(k, y):
+				for x in range(k, w, 4):
+					_pp(x, y, dot)
 
 
 func _sun(cx: int, cy: int, r: int) -> void:
@@ -405,14 +414,12 @@ func _ground(pal: Dictionary) -> void:
 		g1 = SNOW
 		g2 = SNOW_D
 		tuft = Color("#bccbdb")
-	for y in range(hz, h):
+	_fill(hz, h - hz, g1)
+	_fill(hz, 2, g2)
+	for y in range(hz + 2, hz + 6):
 		for x in w:
-			var c := g1
-			if y < hz + 2:
-				c = g2
-			elif y < hz + 6 and _bayer(x, y) > float(y - hz - 2) / 4.0:
-				c = g2
-			_pp(x, y, c)
+			if _bayer(x, y) > float(y - hz - 2) / 4.0:
+				_pp(x, y, g2)
 	var r := RandomNumberGenerator.new()
 	r.seed = 2411
 	for _k in int(w * (h - hz) / 110.0):
