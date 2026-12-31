@@ -64,7 +64,9 @@ window.GLASS_ART = (() => {
     { n: ['青瓶汽水', '草莓汽水', '蜜柑汽水'], pal: [['#f3e2b8', '#6cc4d8', '#c8ecf2', '#e0b45c'], ['#c6ecdc', '#f07a8c', '#ffd3da', '#7fc4ac'], ['#6a9fd0', '#f0953a', '#ffdca0', '#3f70a4']], k: 'in', fx: 'bubble', wig: 0,
       a(k, p) { k.f(p[1], 'M-.16,-.72L.16,-.72L.16,-.44C.16,-.3 .1,-.28 .12,-.2C.34,-.06 .36,.02 .36,.16L.36,.86L-.36,.86L-.36,.16C-.36,.02 -.34,-.06 -.12,-.2C-.1,-.28 -.16,-.3 -.16,-.44Z'); k.f(p[2], 'M-.28,.12C-.26,.02 -.2,-.04 -.12,-.08L-.12,.8L-.28,.8Z'); k.s(INK, 0.05, 'M-.16,-.72L.16,-.72L.16,-.44C.16,-.3 .1,-.28 .12,-.2C.34,-.06 .36,.02 .36,.16L.36,.86L-.36,.86L-.36,.16C-.36,.02 -.34,-.06 -.12,-.2C-.1,-.28 -.16,-.3 -.16,-.44Z'); k.p('#2f55b8', [[-0.2, -0.92], [0.2, -0.92], [0.2, -0.72], [-0.2, -0.72]], 0.045); k.e(0, -0.36, 0.1, 0.1, '#fff', 0, 0.035); k.p(PP, [[-0.36, 0.3], [0.36, 0.3], [0.36, 0.64], [-0.36, 0.64]], 0.04); k.e(0, 0.47, 0.1, 0.1, '#d2402f'); } }
   ];
-  const LIST = [EASY, MID, TOP];
+  // 2026-12-31 使用者：唱片留 1,500、花火留 3,000，這兩檔其餘的對調
+  const disc = MID.find(d => d.n[0] === '紅標唱片'), hana = TOP.find(d => d.k === 'burst');
+  const LIST = [EASY, [disc, ...TOP.filter(d => d !== hana)], [hana, ...MID.filter(d => d !== disc)]];
   function texture(d, v) { // face、wrap：1024×512；in：512×512
     const cv = document.createElement('canvas'), c = cv.getContext('2d'), p = d.pal[v]; cv.width = d.k === 'in' ? 512 : 1024; cv.height = 512; c.scale(2, 2);
     const one = (x, w, sx, f) => { c.save(); c.beginPath(); c.rect(x, 0, w, 256); c.clip(); c.translate(x + w / 2, 128); c.scale(sx, 128); f(kit(c), p); c.restore(); };

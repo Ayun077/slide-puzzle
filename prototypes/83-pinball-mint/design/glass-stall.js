@@ -94,7 +94,7 @@
   const clink = (v, up = 1) => knock([3150 * up, 5420 * up, 8130 * up], v, 34), wood = v => knock([310, 640], v, 9);
 
   // ---- 狀態 ----
-  const KEY = 'showa-glass-demo2', today0 = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const KEY = 'showa-glass-demo3', today0 = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   let sv = { gems: 8000, own: [], use: '', skip: 0 }; try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.own)) sv = { ...sv, ...o }; } catch (_) { /* 新的 */ }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (_) { /* 無痕模式 */ } };
   let goods = [], cur = null, M = pose(), vx = 0, vy = 0, drag = null;
