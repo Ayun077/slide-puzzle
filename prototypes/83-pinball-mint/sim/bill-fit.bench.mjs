@@ -9,7 +9,7 @@ const HTML = readFileSync(new URL('index.html', R), 'utf8');
 const rep = (a, b) => { if (!G.includes(a)) throw Error('no ' + a.slice(0, 40)); G = G.replace(a, () => b); };
 rep('  function openWaveDraft() {', '  function openWaveDraft() { if (globalThis.__SHOWA_HEADLESS.api.DRAFT) { globalThis.__SHOWA_HEADLESS.api.DRAFT(buildDraftPicks(), run, grantRelic, currentWaveBill); return; }');
 rep("(run.eventsSeen || 0) < (run.mode === 'endless' ? 3 + Math.floor(run.wave / 4) : 3) && Math.random() < 0.70", 'false');
-rep('          let earned = Math.round(b.val * mult);', '          globalThis.__SHOWA_HEADLESS.api.LAND.push([run.wave, Object.keys(b.linkDone || {}).length, b.val, b.recycleUsed || 0, b.mlog || {}, Math.round(b.val * mult)]);\n          let earned = Math.round(b.val * mult);');
+rep('    let earned = Math.round(b.val * mult);', '    globalThis.__SHOWA_HEADLESS.api.LAND.push([run.wave, Object.keys(b.linkDone || {}).length, b.val, b.recycleUsed || 0, b.mlog || {}, Math.round(b.val * mult)]);\n          let earned = Math.round(b.val * mult);');
 // 記帳：每顆珠被哪一行乘了幾倍（取 log 相加）
 globalThis.MN = {};
 G = G.replace(/b\.val = Math\.min\(9999, Math\.round\(b\.val \* ([\w.]+)\)\);/g, (m, x) => `{ b.mlog = { ...(b.mlog || {}) }; b.mlog['${x}'] = (b.mlog['${x}'] || 0) + Math.log(${x}); ${m} }`);
