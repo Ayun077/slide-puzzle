@@ -148,9 +148,9 @@
 .vn-bg[data-bg="office"]::after { right: -100%; }
 .vn-actor { position: absolute; inset: 0; }
 .vn-act { position: absolute; left: 0; top: 0; visibility: hidden; background-repeat: no-repeat; will-change: transform; }
-.vn-act-paper, .vn-act-scrap { transform-origin: 0 0; background: #f6ead0; }
-.vn-act-paper { width: 58px; height: 34px; margin: -17px 0 0 -29px; background: linear-gradient(#60505c, #60505c) 9px 10px / 34px 4px no-repeat, linear-gradient(#60505c, #60505c) 9px 19px / 22px 4px no-repeat, #f6ead0; }
-.vn-act-scrap { width: 17px; height: 15px; clip-path: polygon(0 10%, 45% 0, 100% 25%, 85% 60%, 100% 95%, 35% 85%, 5% 100%, 15% 50%); }
+.vn-act-paper, .vn-act-scrap { transform-origin: 50% 50%; width: 80px; height: 60px; margin: -30px 0 0 -40px; background: url(assets/story/bits.webp?v=1) -320px 0 / 400px 120px no-repeat; }
+.vn-act-paper.is-back { background-position: 0 -60px; }
+.vn-act-scrap { background-position: -80px -60px; }
 
 /* one button language: red block = main action, plain underlined words = everything else */
 .letter-card .secondary-btn, #cloudOverlay .secondary-btn, .app-shell .victory-bar .act-btn, .nt-reroll, .rank-help, .hrp-shop, .fb-kk .fb-btn.ghost, .ad-sim-btn:not(.primary), #levelsOverlay .yokai-detail-box .zukan-gaiden-btn, #storyOverlay .vn-skip {

@@ -1,4 +1,4 @@
-"""開場劇情專用的墨丸：逐格動作。用法：python tools/story_cat.py <輸出資料夾> [wake ...]；--install 寫進 assets/story/；--home 把首頁也會做的那幾個（HOME）連同六套換裝寫進 assets/sumi_home/
+"""開場劇情專用的墨丸：逐格動作。用法：python tools/story_cat.py <輸出資料夾> [wake ...]；--install 寫進 assets/story/（會照時間表補中間格，並更新 story-frames.js；--install bits 是紙條和雨滴）；--home 把首頁也會做的那幾個（HOME）連同六套換裝寫進 assets/sumi_home/
 每個動作一張圖，4 欄往下排，一格 460×427（原座標 384×356）。每格的參數在 SHEETS，播放順序與位置在 story-fx.js。
 紙堆、百鬼錄、算盤是獨立的東西，一直放在桌上，不跟著墨丸換頁消失；手（bookarm、countarm）蓋在書和算盤上面。
 不要畫背影（像雪人，被退過）。卷一尾聲以後各章的動作在 story_cat_more.py。"""
@@ -12,7 +12,10 @@ CR, RED, WOOD, WD = (246, 234, 208), (206, 56, 46), (150, 98, 62), (104, 64, 46)
 PAD, MOUTH = (214, 150, 140), (120, 34, 40)
 CR2, INK = (222, 206, 178), (96, 80, 92)
 P = {}  # 這一格的參數
-g = lambda k, d=0: P.get(k, d)
+DEF = {}  # 這個動作沒寫的參數用多少（補中間格要知道）
+def g(k, d=0):
+    if k not in P: DEF[k] = d
+    return P.get(k, d)
 def sw(q, k=1.):
     """尾巴擺動：越靠尾端擺越多"""
     s = g('tl')*k; n = len(q)-1; return [(x+s*(i/n)**1.5, y+abs(s)*.25*(i/n)) for i, (x, y) in enumerate(q)]
@@ -159,16 +162,16 @@ def book(p):
 def lines(p, *q): p.ln(*q, w=4.5, col=INK)
 def bookprop(p):
     """百鬼錄：f 0 攤開、1～3 一頁翻過去、4 翻到被撕掉的那頁"""
-    f = g('f'); p.fill((132, 34, 36), [(6, 330), (30, 280), (196, 280), (216, 330), (206, 344), (14, 344)], smooth=False)
+    f = g('f'); pg = g('pg', f % 4); p.fill((132, 34, 36), [(6, 330), (30, 280), (196, 280), (216, 330), (206, 344), (14, 344)], smooth=False)
     LP = [(16, 326), (38, 278), (80, 270), (108, 282), (106, 332), (70, 322)]
     RP = ([(112, 282), (140, 271), (186, 276), (206, 326), (150, 322), (106, 332)],) if f < 4 else ([(112, 282), (128, 274), (134, 286), (126, 294), (138, 303), (126, 312), (136, 322), (130, 327), (106, 332)], [(160, 272), (186, 276), (206, 326), (172, 322), (166, 312), (174, 304), (160, 296), (170, 286)])
     for m in (LP, *RP): p.fill(CR, m, smooth=False)
     lines(p, [(42, 290), (92, 288)], [(38, 301), (92, 300)], [(34, 312), (76, 311)])
     if f < 4: lines(p, [(126, 288), (176, 288)], [(126, 300), (182, 300)], [(124, 312), (166, 312)])
     else: lines(p, [(180, 288), (190, 290)], [(184, 300), (194, 302)])
-    if f in (1, 2, 3):
-        o = {1: [(172, 236), (194, 284)], 2: [(112, 212), (106, 262)], 3: [(48, 232), (28, 284)]}[f]
-        p.fill(CR2 if f > 1 else (250, 240, 218), [(110, 282), ((110+o[0][0])/2+4, (282+o[0][1])/2-12), o[0], o[1], ((106+o[1][0])/2+4, (332+o[1][1])/2-8), (106, 332)], smooth=False)
+    if 0 < pg < 4:  # 翻到一半的那頁：0 平放在右邊、4 平放在左邊
+        KP = np.array([[(186, 276), (206, 326)], [(172, 236), (194, 284)], [(112, 212), (106, 262)], [(48, 232), (28, 284)], [(38, 278), (16, 326)]], float); i = min(3, int(pg)); o = KP[i]+(KP[i+1]-KP[i])*(pg-i)
+        p.fill(CR2 if pg >= 1.5 else (250, 240, 218), [(110, 282), ((110+o[0][0])/2+4, (282+o[0][1])/2-12), o[0], o[1], ((106+o[1][0])/2+4, (332+o[1][1])/2-8), (106, 332)], smooth=False)
     p.ln([(110, 282), (106, 332)], w=4, col=CR2)
 def bookarm(p):
     x, y = g('to', (112, 292)); arm(p, [(150, 254), ((150+x)/2+3, (254+y)/2+3), (x, y)], 34); toes(p, (x-12, y+4), (x+2, y+6))
@@ -182,14 +185,18 @@ def countprop(p):
     q = T(p, -4, (150, 300), 1, (150, 300)); f = g('f')
     q.fill(WD, [(14, 256), (288, 256), (288, 344), (14, 344)], smooth=False); q.fill((236, 208, 160), [(25, 267), (277, 267), (277, 333), (25, 333)], smooth=False)
     q.ln([(22, 286), (280, 286)], w=7, col=WD)
-    U = ((0, 1, 0, 0, 1, 1, 0, 1), (1, 1, 0, 0, 1, 1, 0, 0), (1, 0, 0, 1, 1, 0, 1, 0), (0, 0, 1, 1, 0, 0, 1, 1))[f]; D = (0, 2, 1, 3)[f]
+    def beads(f):
+        U = ((0, 1, 0, 0, 1, 1, 0, 1), (1, 1, 0, 0, 1, 1, 0, 0), (1, 0, 0, 1, 1, 0, 1, 0), (0, 0, 1, 1, 0, 0, 1, 1))[f]; D = (0, 2, 1, 3)[f]
+        return np.array([[272+6*U[i]]+[298+j*11+(5 if j > (i+D*(i in (1, 2, 5, 6))) % 3 else 0) for j in range(3)] for i in range(8)], float)
+    YS = beads(f)+(beads(g('f2', f))-beads(f))*g('v')
     for i in range(8):
         x = 42+i*31; q.ln([(x, 266), (x, 334)], w=3.5, col=WOOD)
-        for y in [272+6*U[i]]+[298+j*11+(5 if j > (i+D*(i in (1, 2, 5, 6))) % 3 else 0) for j in range(3)]: q.fill(RED if i % 3 == 1 else (64, 122, 110), [(x-12, y), (x, y-6), (x+12, y), (x, y+6)], smooth=False)
+        for y in YS[i]: q.fill(RED if i % 3 == 1 else (64, 122, 110), [(x-12, y), (x, y-6), (x+12, y), (x, y+6)], smooth=False)
 def countarm(p):
     l, r_, a, b = g('l'), g('r'), g('a'), g('b')
     arm(p, [(80, 232), (72+a*.4, 262-l*.5), (92+a, 288-l)], 38); toes(p, (84+a, 294-l), (98+a, 295-l)); arm(p, [(238, 226), (252+b*.4, 252-r_*.5), (226+b, 280-r_)], 38); toes(p, (214+b, 285-r_), (228+b, 286-r_))
 
+SEAL = [(-8, 14), (9, 12)], [(1, 12), (-3, 30), (6, 38), (-5, 50), (3, 62)]  # 求救紙上的紅字，跟牆上符紙同一筆
 def pile(p):
     """求救紙堆：一疊歪七扭八的紙，q＝被踩扁多少"""
     k = 1-g('q'); r_ = np.random.default_rng(5); Y = lambda q: [(x, 340+(y-340)*k) for x, y in q]
@@ -202,7 +209,7 @@ def pile(p):
     lines(p, Y([(150, 242), (232, 241)]), Y([(144, 251), (206, 251)]), Y([(270, 238), (302, 239)]), Y([(274, 247), (312, 248)]))
     for x, y, a in ((58, 262, 7), (276, 258, -6)):
         t = T(p, a, (0, 0), 1, (x, 340+(y-340)*k)); f = t.fill(CR, [(-27, 0), (27, 0), (29, 74*k), (-25, 78*k)], smooth=False)
-        t.ln([(-15, 14*k), (14, 14*k)], [(-15, 25*k), (4, 25*k)], w=4.5, col=INK); t.ln([(2, 38*k), (13, 50*k), (2, 62*k), (-9, 50*k), (2, 38*k)], w=4.5, col=RED)
+        t.ln([(-15, 14*k), (14, 14*k)], [(-15, 25*k), (4, 25*k)], w=4.5, col=INK); t.ln(*[[(2+u*.8, (32+v*.62)*k) for u, v in q] for q in SEAL], w=5, col=RED)
 def track(p):
     """鼻子貼地聞紅線，一隻前腳按住線"""
     p.fill(DK, [(228, 290), (262, 286), (257, 314), (246, 326), (226, 327), (217, 319), (231, 309)])
@@ -261,19 +268,92 @@ _f, _s = M_.make(g, T, face, sw, up, arm, paw, pads, lines, sn, suit); FN.update
 FILES = {**{k: [k] for k in SHEETS if k not in ('crouch', 'jump') and not k.startswith('walk')}, 'move': ['crouch', 'jump', 'walk1', 'walk2', 'walk3', 'walk4']}
 FW, FH, COL = 460, 427, 4
 HOME = ['moth', 'groom', 'stretch', 'nap', 'doze', 'roll', 'tune', 'lounge', 'sniff']  # 首頁也會做的動作，每套換裝各一張，一格縮成 320×297
+CAT = {'mood', 'shut', 'hide', 'ink', 'lick', 'f'}  # 不能取中間值的參數：過半就換
+def blend(a, b, u):
+    """走路兩個姿勢的中間：每塊形狀照點位內插，點數不同就先補到一樣多"""
+    def L(x, y):
+        x, y = np.array(x, float), np.array(y, float); n = max(len(x), len(y)); f = lambda q: np.stack([np.interp(np.linspace(0, len(q)-1, n), range(len(q)), q[:, k]) for k in (0, 1)], 1)
+        return [tuple(v) for v in f(x)*(1-u)+f(y)*u]
+    a, b = A.WALK[a], A.WALK[b]; return {k: a[k]+(b[k]-a[k])*u if k == 'd' else tuple(L(x, y) for x, y in zip(a[k], b[k])) if k == 't' else L(a[k], b[k]) for k in a}
+def between(n, a, b, u, df):
+    """第 a 格到第 b 格走到 u 的參數"""
+    A_, B_ = SHEETS[n][a], SHEETS[n][b]; o = dict(A_ if u < .5 else B_)
+    for k in {*A_, *B_}:
+        x, y = A_.get(k, df.get(k, 0)), B_.get(k, df.get(k, 0))
+        if k in CAT or (n, k) in (('beside', 'o'), ('listen', 'n')) or isinstance(x, (str, bool)) or isinstance(y, (str, bool)): continue
+        if (n, k) in (('swat', 'm'), ('foxfire', 'a')): y = x+(y-x+np.pi) % (2*np.pi)-np.pi  # 角度走近的那邊
+        o[k] = tuple(np.array(x)*(1-u)+np.array(y)*u) if isinstance(x, tuple) else x+(y-x)*u
+    if n == 'bookprop': o.update(f=b if b == 4 else 0, pg=a+(1 if b == a+1 else 4-a)*u)
+    if n == 'countprop': o.update(f=a, f2=b, v=u)
+    if n == 'march' and A_['i'] != B_['i']:
+        i = A_['i']+(((B_['i']-A_['i']+1) % 4)-1)*u+1e-6; A.WALK[i+1] = blend(A_['i']+1, B_['i']+1, u); o['i'] = i
+    return o
+_ink = {}
+def ink():
+    """毛邊的雜訊每張都一樣，一個程序只算一次"""
+    if not _ink: p = A.new(); _ink.update({k: (v.copy() if hasattr(v, 'copy') else v) for k, v in vars(p).items() if k != 'rng'}, rng=p.rng.bit_generator.state); return p
+    p = A.Ink.__new__(A.Ink); vars(p).update({k: v.copy() if hasattr(v, 'copy') and k not in ('xx', 'yy') else v for k, v in _ink.items() if k != 'rng'}); p.rng = np.random.default_rng(); p.rng.bit_generator.state = _ink['rng']; return p
 def frame(job):
-    n, i, acc = job; dress(acc); P.clear(); P.update(SHEETS[n][i]); p = A.new(); p.t = 1; FN[n](p)
+    n, i, acc = job[:3]; dress(acc); P.clear(); fn = FN[n]
+    if isinstance(i, tuple):
+        a, b, u = i
+        if n.startswith('walk'): w = blend(a, b, u); A.WALK[0] = w; fn = A.walk(0)
+        else: P.update(between(n, a, b, u, job[3]))
+    else: P.update(SHEETS[n][i])
+    p = ink(); p.t = 1; fn(p)
     a = np.dstack([np.clip(p.rgb, 0, 255), np.clip(p.a, 0, 1)*255]).astype('uint8')[:round(356*Q*S)]
     return Image.fromarray(a, 'RGBA').resize((FW, FH), Image.LANCZOS)
-def pack(fs, w, h, path, **k):
-    sh = Image.new('RGBA', (w*min(COL, len(fs)), h*-(-len(fs)//COL)))
-    for i, im in enumerate(fs): sh.paste(im.resize((w, h), Image.LANCZOS) if im.size != (w, h) else im, (i % COL*w, i//COL*h))
+def keyframe(job): DEF.clear(); im = frame(job); return im, dict(DEF)
+def pack(fs, w, h, path, col=COL, **k):
+    sh = Image.new('RGBA', (w*min(col, len(fs)), h*-(-len(fs)//col)))
+    for i, im in enumerate(fs): sh.paste(im.resize((w, h), Image.LANCZOS) if im.size != (w, h) else im, (i % col*w, i//col*h))
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True); sh.save(path, **k)
+TCOL = 8  # 劇情用的圖一列幾格；前面是原本的格子，後面接補出來的中間格
+def story(names, out, ex):
+    """劇情的圖：照 story-cat.js 的時間表，在會接在一起的兩格之間補畫中間格。對照表寫進 story-frames.js"""
+    import json, subprocess
+    here = os.path.dirname(os.path.abspath(__file__)); js = os.path.join(here, '..', 'story-frames.js')
+    pairs = json.loads(subprocess.run(['node', os.path.join(here, 'story_pairs.mjs')], capture_output=True, text=True, check=True).stdout)
+    table = json.loads(open(js, encoding='utf8').read().split('=', 1)[1].rstrip().rstrip(';')) if os.path.exists(js) else {}
+    keys = {f: [ex.submit(keyframe, (n, i, 'none')) for n in FILES[f] for i in range(len(SHEETS[n]))] for f in names}; todo = {}
+    for f in names:
+        r = [k.result() for k in keys[f]]; fs, df = [x[0] for x in r], {k: v for x in r for k, v in x[1].items()}; n0 = len(fs); jobs, t = [], {}
+        for k, (ms, m) in pairs.get(f, {}).items():
+            a, b = map(int, k.split('-'))
+            if f == 'move' and min(a, b) < 2 or f != 'move' and (SHEETS[f][a].get('shut') or SHEETS[f][b].get('shut')): continue  # 眨眼、起跳就是要一下子
+            if f'{b}-{a}' in t and f not in ('bookprop', 'march'): s = t[f'{b}-{a}']; t[k] = [s[0], s[1], ms, 1]; continue
+            t[k] = [n0+len(jobs), m, ms]
+            jobs += [(f'walk{a-1}', (a-1, b-1, (j+1)/(m+1)), 'none', df) if f == 'move' else (f, (a, b, (j+1)/(m+1)), 'none', df) for j in range(m)]
+        todo[f] = (fs, [ex.submit(frame, j) for j in jobs], t)
+    for f, (fs, tw, t) in todo.items():
+        fs += [x.result() for x in tw]; table[f] = dict(n=len(fs), p=t)
+        path = os.path.join(out, f+'.webp'); pack(fs, FW, FH, path, TCOL, quality=74, method=6); print(f, len(fs), os.path.getsize(path)//1024, 'KB', flush=True)
+        open(js, 'w', encoding='utf8', newline='\n').write('window.KEKKAI_STORY_FRAMES = '+json.dumps(table, separators=(',', ':'))+';\n')
+def bits(path):
+    """求救紙條上的字和紅字、掀起來的紙、撕掉的紙屑、雨滴：跟事務所背景同一支筆。一格 80×60（座標同背景），輸出兩倍大"""
+    import bg_art as B
+    out = Image.new('RGBA', (160*5, 120*2)); r_ = np.random.default_rng(3); I = (90, 78, 92); BL = (150, 170, 214)
+    for i in range(10):
+        p = B.new(20+i, (0, 0, 0)); p.a[:] = 0; X = lambda q: [(x+300, y+300) for x, y in q]
+        if i < 3: p.ln(*[X([(-25, y), (0, y+r_.uniform(-1.5, 1.5)), (e, y+r_.uniform(-1, 1))]) for y, e in (((-9, 25), (9, 9)), ((-9, 18), (9, 24)), ((-9, 25), (9, 0)))[i]], w=5, col=I)
+        elif i == 3: p.ln(*[X([(x*.95, (y-37)*.62) for x, y in q]) for q in SEAL], w=6, col=B.RED)
+        elif i in (4, 5):
+            s = 1 if i == 4 else -1; f = p.fill(CR if i == 4 else CR2, X([(-30, -16*s), (28, -19*s), (31, 16*s), (-27, 19*s)]), smooth=False)
+            if i == 4: p.ln(X([(-20, -8), (6, -9)]), X([(-19, 1), (0, 0)]), X([(-19, 10), (4, 9)]), w=4.5, col=I, clip=f); p.ln(*[X([(17+x*.6, (y-37)*.42) for x, y in q]) for q in SEAL], w=4.5, col=B.RED, clip=f)
+        elif i == 6: p.fill(CR, X([(-9, -6), (-1, -8), (9, -4), (6, 1), (9, 7), (-3, 6), (-8, 8), (-6, 0)]), smooth=False)
+        else: h = (13, 18, 25)[i-7]; p.ln(X([(h*.16, -h), (-h*.16, h)]), w=3.6, col=BL)
+        a = np.dstack([np.clip(p.rgb/np.maximum(p.a, .02)[..., None], 0, 255), np.clip(p.a, 0, 1)*255]).astype('uint8')[270*S:330*S, 260*S:340*S]
+        out.paste(Image.fromarray(a, 'RGBA').resize((160, 120), Image.LANCZOS), (i % 5*160, i//5*120))
+    out.save(path, quality=90, method=6)
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); arg = sys.argv[2:]
     home = sys.argv[1] == '--home'; inst = home or sys.argv[1] == '--install'
     names = [n for n in arg if n in FILES] or (HOME if home else [n for n in FILES if n not in ('moth', 'papermoth', 'doze', 'roll', 'tune')])
+    if inst and not home:
+        if arg == ['bits']: bits(os.path.join(here, 'story', 'bits.webp')); sys.exit()
+        with ProcessPoolExecutor(6) as ex: story(names, os.path.join(here, 'story'), ex)
+        sys.exit()
     accs = ([a for a in arg if a in ('none', *A.OUT)] or ['none', *A.OUT]) if home else ['none']  # --home [動作] [換裝]：寫進 assets/sumi_home/
     jobs = [(f, n, i, a) for a in accs for f in names for n in FILES[f] for i in range(len(SHEETS[n]))]
     with ProcessPoolExecutor(4) as ex: ims = list(ex.map(frame, [j[1:] for j in jobs]))
