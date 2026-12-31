@@ -151,7 +151,7 @@ func _beside_put(img: Image, id: String, x: int, foot: int, fest: bool) -> void:
 		_tree(img, id, x, foot)
 		return
 	match id:
-		"small_shop": _cabin(img, x, foot, 20)
+		"small_shop": _cabin(img, x, foot, 18)
 		"small_red": _cottage(img, x, foot, 16, Color("#d1583f"), Color("#f4e6c8"))
 		"small_blue": _cottage(img, x, foot, 16, Color("#5b8fc0"), Color("#efe3cf"))
 		_: _put_thing(img, id, x, foot)

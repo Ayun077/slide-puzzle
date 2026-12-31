@@ -479,8 +479,8 @@ func _scenery(img: Image, id: String, c: Vector2i, t: int, rng: RandomNumberGene
 	match id:
 		"town":
 			_tree(img, "green", c.x - 4, c.y - 34)
-			_cottage(img, c.x - 29, c.y - 20, 24, Color("#d1583f"), Color("#f4e6c8"))
-			_cottage(img, c.x + 19, c.y - 25, 22, Color("#5b8fc0"), Color("#efe3cf"))
+			_cottage(img, c.x - 29, c.y - 20, 24, Color("#d1583f"), Color("#f4e6c8"), true)
+			_cottage(img, c.x + 19, c.y - 25, 22, Color("#5b8fc0"), Color("#efe3cf"), true)
 			_cabin(img, c.x - 4, c.y, 32, true)
 			PS.put(img, "log_bench", c.x + 30, c.y + 1, false, INK)
 			_tree(img, "green", c.x - 46, c.y + 1)
@@ -570,25 +570,108 @@ static func _pool(img: Image, cx: int, cy: int, rx: int, ry: int, c: Color) -> v
 
 
 ## 小房子：斜屋頂、門、亮著燈的窗
-static func _cottage(img: Image, cx: int, foot: int, w: int, roof: Color, wall: Color) -> void:
+static func _cottage(img: Image, cx: int, foot: int, w: int, roof: Color, wall: Color, still := false) -> void:  # still 同 _cabin
+	var snowy := not still and Look.snowy()
 	var x0 := cx - w / 2
 	var hh := 11
 	var rh := 9
-	_r(img, x0 - 2, foot, w + 5, 2, Color(0.2, 0.15, 0.05, 1).lerp(Color("#8fae60"), 0.7))
+	var shade := Color("#6c9a4c")
+	_r(img, x0 - 2, foot, w + 5, 2, shade if still else Look.c(shade))
 	_box(img, x0, foot - hh, w, hh, wall)
-	_r(img, x0 + w - 4, foot - hh + 1, 3, hh - 2, wall.darkened(0.12))
-	for y in rh:  # 屋頂：上窄下寬，一排瓦一條暗線
+	for y in range(foot - hh + 1, foot - 1):  # 牆：屋簷的影子、有深有淺的灰泥、右邊背光、石頭牆腳
+		for x in range(x0 + 1, x0 + w - 1):
+			var c := wall
+			if y >= foot - 3:
+				var k := x - x0 + (2 if y == foot - 2 else 0)
+				c = Color("#8d8a86") if k % 5 == 0 else Color("#b9b4ac") if k % 5 < 3 else Color("#a5a099")
+			elif y == foot - hh + 1:
+				c = wall.darkened(0.24)
+			elif x > x0 + w - 5:
+				c = wall.darkened(0.12)
+			elif Road._h(x * 3, y * 5) > 0.84:
+				c = wall.darkened(0.08)
+			_px(img, x, y, c)
+	for x: int in [x0 + 1, x0 + w - 2]:  # 木頭角柱
+		_r(img, x, foot - hh + 1, 1, hh - 2, Color("#9a6238"))
+	for y in rh:  # 屋頂：上窄下寬，一片一片錯開的瓦
 		var ex := 3 - (rh - 1 - y) * 6 / rh
 		var a := x0 - ex
 		var ww := w + ex * 2
-		_r(img, a, foot - hh - rh + y + 1, ww, 1, INK)
-		if y > 0 and y < rh - 1:
-			_r(img, a + 1, foot - hh - rh + y + 1, ww - 2, 1, roof.lightened(0.18) if y < 3 else roof.darkened(0.16) if y % 3 == 0 else roof)
-	_box(img, cx - 3, foot - 9, 7, 9, Color("#7a4b2a"))
+		var yy := foot - hh - rh + y + 1
+		_r(img, a, yy, ww, 1, INK)
+		if y == 0 or y == rh - 1:
+			continue
+		for x in range(a + 1, a + ww - 1):
+			var row := (y - 1) / 3
+			var sub := (y - 1) % 3
+			var u := posmod(x - x0 + row * 2, 4)
+			var c := roof.darkened(0.1 * float(Road._h(x - u, row) > 0.6))
+			if sub == 2:
+				c = roof.darkened(0.3) if u != 1 else roof.darkened(0.12)
+			elif u == 0:
+				c = roof.darkened(0.2)
+			elif sub == 0 and u < 3:
+				c = roof.lightened(0.22)
+			if snowy and (y < 3 or (y == 3 and Road._h(x, 7) > 0.45)):
+				c = Hut.SNOW if y < 3 else Hut.SNOW_D
+			_px(img, x, yy, c)
+	_box(img, cx - 3, foot - 9, 7, 9, Color("#8a5a34"))
+	_r(img, cx, foot - 8, 1, 7, Color("#63401f"))
+	_r(img, cx - 2, foot - 8, 5, 1, Color("#63401f"))
 	_px(img, cx + 1, foot - 5, Color("#f5c84c"))
-	for wx: int in ([x0 + 3, x0 + w - 8] if w > 23 else [x0 + 2]):
+	for wx: int in ([x0 + 3, x0 + w - 8] if w > 23 else [x0 + 1]):
 		_box(img, wx, foot - 9, 5, 5, Color("#ffe48a"))
+		_px(img, wx + 1, foot - 8, Color("#fff6cf"))
+		_px(img, wx + 3, foot - 6, Color("#eebf5e"))
 		_lamp(wx + 2, foot - 7, 9)
+
+
+## 石磚牆：外框描線，磚一塊一塊錯開，右邊背光
+static func _stones(img: Image, x0: int, y0: int, w: int, h: int, stone: Color) -> void:
+	_box(img, x0, y0, w, h, stone)
+	for y in range(1, h - 1):
+		for x in range(1, w - 1):
+			var row := (y - 1) / 3
+			var u := x + (row % 2) * 3
+			var c := stone
+			if (y - 1) % 3 == 2 or u % 6 == 0:
+				c = stone.darkened(0.13)
+			elif (y - 1) % 3 == 0 and u % 6 < 4:
+				c = stone.lightened(0.28)
+			elif Road._h(u / 6 + x0, row) > 0.7:
+				c = stone.darkened(0.06)
+			if x > w - 5:
+				c = c.darkened(0.12)
+			_px(img, x0 + x, y0 + y, c)
+
+
+## 一座石塔，尖屋頂是一圈一圈的瓦
+static func _tower(img: Image, x: int, foot: int) -> void:
+	_stones(img, x - 6, foot - 24, 13, 24, Color("#cfc6e6"))
+	_box(img, x - 2, foot - 18, 5, 7, Color("#ffe48a"))
+	_r(img, x, foot - 17, 1, 5, Color("#b98a4a"))
+	_r(img, x - 1, foot - 15, 3, 1, Color("#b98a4a"))
+	_lamp(x, foot - 15, 9)
+	for y in 12:
+		var hw := 8 * y / 11
+		_r(img, x - hw, foot - 35 + y, hw * 2 + 1, 1, INK)
+		if y < 11:
+			for k in range(-hw + 1, hw):
+				_px(img, x + k, foot - 35 + y, _spire(k + hw, k, y, hw))
+
+
+## 紫色尖屋頂：左邊受光、右邊背光，每三排一道瓦的影子
+static func _spire(u: int, k: int, y: int, hw: int) -> Color:
+	var c := Color("#6a4fa0")
+	if y % 3 == 2:
+		c = Color("#543c86")
+	elif (k + y / 3 * 2 + 40) % 4 == 0:
+		c = Color("#5d4493")
+	if u == 1 or (k < -hw / 3 and y % 3 == 0):
+		c = Color("#9a80cc")
+	elif k > hw / 2:
+		c = c.darkened(0.16)
+	return c
 
 
 ## 木匠的小屋：跟營地那間同一套圓木牆、木片屋頂、石頭煙囪（pixel_outdoor.gd _house），只是小一號
@@ -613,10 +696,13 @@ static func _cabin(img: Image, cx: int, foot: int, w: int, still := false) -> vo
 			_r(img, x0 - 1, top + y, w + 2, 1, Hut.LOG_END)
 		_r(img, x0, top + y, w, 1, [Hut.LOG_L, Hut.LOG, Hut.LOG_D][band])
 	_r(img, x0 - 1, foot - 1, w + 2, 1, INK)
-	_box(img, x0 + 4, top + 3, 9, 7, Color("#ffe48a"))  # 窗
-	_lamp(x0 + 8, top + 6, 12)
-	_r(img, x0 + 8, top + 4, 1, 5, Hut.LOG_D)
-	_r(img, x0 + 5, top + 6, 7, 1, Hut.LOG_D)
+	var wide := w >= 26
+	var wx := x0 + (4 if wide else 1)
+	var ww := 9 if wide else 5
+	_box(img, wx, top + 3, ww, 7, Color("#ffe48a"))  # 窗
+	_lamp(wx + ww / 2, top + 6, 12)
+	_r(img, wx + ww / 2, top + 4, 1, 5, Hut.LOG_D)
+	_r(img, wx + 1, top + 6, ww - 2, 1, Hut.LOG_D)
 	_box(img, x0 + w - 12, foot - 11, 8, 11, Color("#7a4a2a"))  # 門
 	_r(img, x0 + w - 9, foot - 10, 1, 9, Color("#5e3820"))
 	_px(img, x0 + w - 6, foot - 5, Color("#f5c84c"))
@@ -634,8 +720,15 @@ static func _lighthouse(img: Image, cx: int, foot: int) -> void:
 		var hw := 4 + y / 11
 		var c := Color("#e5484d") if (y / 7) % 2 else Color("#fffaf0")
 		_r(img, cx - hw - 1, foot - 34 + y, hw * 2 + 3, 1, INK)
-		_r(img, cx - hw, foot - 34 + y, hw * 2 + 1, 1, c)
-		_r(img, cx + hw - 1, foot - 34 + y, 2, 1, c.darkened(0.14))
+		for x in range(-hw, hw + 1):  # 磚縫、左邊受光、右邊背光
+			var b := c
+			if (y % 4 == 3 and (x + 40) % 5 != 0) or (y % 4 != 3 and (x + 40 + y / 4 * 2) % 5 == 0):
+				b = c.darkened(0.09)
+			if x == -hw + 1:
+				b = c.lightened(0.3)
+			elif x > hw - 2:
+				b = c.darkened(0.2)
+			_px(img, cx + x, foot - 34 + y, b)
 	_r(img, cx - 7, foot - 1, 15, 1, INK)
 	_box(img, cx - 7, foot - 36, 15, 3, Color("#8a929e"))
 	_box(img, cx - 4, foot - 43, 9, 8, Color("#ffe48a"))
@@ -645,7 +738,8 @@ static func _lighthouse(img: Image, cx: int, foot: int) -> void:
 		_r(img, cx - 1 - y, foot - 48 + y, 3 + y * 2, 1, INK)
 		if y > 0 and y < 4:
 			_r(img, cx - y, foot - 48 + y, 1 + y * 2, 1, Color("#c8553d"))
-	_box(img, cx - 2, foot - 9, 5, 9, Color("#7a4b2a"))
+	_box(img, cx - 2, foot - 9, 5, 9, Color("#8a5a34"))
+	_r(img, cx, foot - 8, 1, 7, Color("#63401f"))
 
 
 static func _castle(img: Image, cx: int, foot: int) -> void:
@@ -654,24 +748,21 @@ static func _castle(img: Image, cx: int, foot: int) -> void:
 		var x := cx + int(q[0])
 		var h := int(q[1])
 		var w := int(q[2])
-		_box(img, x, foot - h + 12, w, h - 12, stone)
-		_r(img, x + w - 4, foot - h + 13, 3, h - 14, stone.darkened(0.13))
+		_stones(img, x, foot - h + 12, w, h - 12, stone)
 		var rh := 15 if w > 12 else 12
 		for y in rh:
 			var hw := (w / 2 + 2) * y / (rh - 1)
 			_r(img, x + w / 2 - hw, foot - h + 13 - rh + y, hw * 2 + 1, 1, INK)
-			if hw > 1:
-				_r(img, x + w / 2 - hw + 1, foot - h + 13 - rh + y, hw * 2 - 1, 1, Color("#6a4fa0") if y % 4 else Color("#543c86"))
-				_r(img, x + w / 2 - hw + 1, foot - h + 13 - rh + y, 1, 1, Color("#9a80cc"))
+			if y < rh - 1:
+				for k in range(-hw + 1, hw):
+					_px(img, x + w / 2 + k, foot - h + 13 - rh + y, _spire(k + hw, k, y, hw))
 		_r(img, x + w / 2, foot - h + 13 - rh - 6, 1, 7, INK)
 		_r(img, x + w / 2 + 1, foot - h + 13 - rh - 6, 5, 3, Color("#f5c84c"))
 		_box(img, x + w / 2 - 2, foot - h + 17, 5, 7, Color("#ffe48a"))
 		_lamp(x + w / 2, foot - h + 20, 9)
-	_box(img, cx - 25, foot - 13, 51, 13, stone.darkened(0.05))  # 城牆
+	_stones(img, cx - 25, foot - 13, 51, 13, stone.darkened(0.05))  # 城牆
 	for k in 9:
 		_box(img, cx - 25 + k * 6, foot - 16, 4, 5, stone.darkened(0.05))
-	for q: Array in [[-20, -8], [-14, -4], [12, -8], [18, -4]]:
-		_r(img, cx + int(q[0]), foot + int(q[1]), 4, 1, stone.darkened(0.2))
 	_box(img, cx - 5, foot - 11, 11, 11, Color("#7a4b2a"))
 	_r(img, cx, foot - 10, 1, 9, INK)
 
@@ -1057,13 +1148,5 @@ func _put_thing(img: Image, id: String, x: int, foot: int) -> void:
 		"light": _lighthouse(img, x, foot)
 		"peak": _mountain(img, x, foot - 34, foot, 20)
 		"castle": _castle(img, x, foot)
-		"tower":
-			_box(img, x - 6, foot - 24, 13, 24, Color("#cfc6e6"))
-			_r(img, x + 3, foot - 23, 3, 22, Color("#b4aacf"))
-			_box(img, x - 2, foot - 18, 5, 7, Color("#ffe48a"))
-			for y in 12:
-				var hw := 8 * y / 11
-				_r(img, x - hw, foot - 35 + y, hw * 2 + 1, 1, INK)
-				if hw > 1:
-					_r(img, x - hw + 1, foot - 35 + y, hw * 2 - 1, 1, Color("#6a4fa0"))
+		"tower": _tower(img, x, foot)
 		_: PS.put(img, id, x, foot, false, INK)
