@@ -7,7 +7,7 @@
   const OPENING = Object.keys(SHEETS);
   /* 補畫的中間格（story-frames.js，由 tools/story_cat.py 產生）：n＝總格數，p['3-4']＝[從第幾格開始, 補幾張, 幾毫秒接完, 倒著播] */
   const FRAMES = root.KEKKAI_STORY_FRAMES || {}, SCOL = 8, VER = 4;
-  const url = (n) => `assets/story/${n}.webp?v=${VER}`;
+  const url = (n) => `assets/story/${n}.webp?v=${n === 'lead' ? 5 : VER}`;
   const ALSO = { book: ['bookarm'], count: ['countarm'] };
   const CROUCH = 0, JUMP = 1, WALK = [2, 3, 4, 5];
   /* 桌上三個位置，由右往左走：紙堆 → 百鬼錄 → 算盤 */
@@ -154,6 +154,8 @@
     roll: { n: 8, w: 305, go: [], loop: [0, 1, 0, 1, 0, 1, 2, 2, 3, 4, 5, 5, 5, 6, 7, 0], fps: [8, 8] },
     tune: { n: 10, w: 268, go: [8, 8, 9, 9], loop: r(0, 7), fps: [6, 6] },
     stroll: { n: 24, w: 310, go: [], loop: r(0, 23), fps: [20, 20] }, // 第幾格由 game.js 照走了多遠決定
+    turn: { n: 4, w: 262, go: [], loop: r(0, 3), fps: [20, 20] }, // 坐著轉身：側面到正面，後半段翻面倒著播
+    sitdown: { n: 16, w: 314, go: [], loop: r(0, 7), fps: [20, 20] }, // 走路停下來坐好；8～15 是左右腳對調的，倒著播就是起身
     claw: { n: 12, w: 345, go: [], loop: r(0, 11), fps: [24, 24] }, // 同上，照敲木魚的節奏
     lounge: { n: 7, w: W.lounge, go: [], loop: r(0, 5), shut: 6, fps: [6, 6] },
     sniff: { n: 11, w: W.sniff, go: [0, 0, 1, 2], loop: r(3, 10), fps: [6, 6] }
