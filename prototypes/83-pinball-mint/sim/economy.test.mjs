@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const hook = '  function shoutClose() {';
-const G = read('game.js').replace(hook, `  save.__t = { get x() { return { WEEK_REWARDS, DAY_SEALS, TRAIN_PAY, LAMP_PAY, questReward, weekStampReward, newestStageFee, guestPrize, ARTIFACT_SETS }; }, startStage, finishRun, closeReward, cur: () => run };\n${hook}`), HTML = read('index.html');
+const G = read('game.js').replace(hook, `  save.__t = { get x() { return { WEEK_REWARDS, DAY_SEALS, TRAIN_PAY, LAMP_PAY, questReward, weekStampReward, newestStageFee, guestPrize, ARTIFACT_SETS }; }, startStage, finishRun, closeReward, runKeep, runSnap, cur: () => run };\n${hook}`), HTML = read('index.html');
 let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
 const load = (n, gems, extra = {}) => loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName: 't', gems, storySeen: { prologue: 1 }, clearedStages: [...Array(n).keys()], ...extra } });
@@ -22,6 +22,7 @@ a.save.dailyStats = {}; ok(a.replayKind() === 'first', '隔天又有一次');
 const b = load(20, 90000), fee = () => b.save.__t.x.newestStageFee(); play(b, 10); ok(b.replayKind() === 'thin', '錢夠：第二次起只退門票');
 b.save.gems = fee() - 1; ok(b.replayKind() === 'poor' && b.repeatReward(b.STAGES[10]) === Math.round(b.STAGES[10].reward * 0.72), '付不起下一關：照舊全額');
 { let n = 0; b.save.gems = 0; while (b.save.gems < fee() && n < 30) { const e = b.earnStage(); play(b, e.id); n += 1; } ok(b.save.gems >= fee(), `0 錠也賺得到下一關門票（重打 ${n} 次）`); }
+{ const k = load(30, 90000, {}); play(k, 29); const t = k.save.__t; t.startStage(29, 'campaign'); t.runKeep(); const d = t.runSnap(); ok(d && d.run.replay === 'thin', '打到一半關掉再接回來，還是只退門票'); }
 const z = load(30, 0, { dailyStats: { replays: 1 } }); ok(z.replayKind() !== 'poor', '30 關都過了：花光錢也不能無限刷');
 { const f = load(3, 9000); const g = f.save.gems; f.save.__t.startStage(3, 'campaign'); const r = f.save.__t.cur(); r.mutator = null; r.cash = f.STAGES[3].bills.at(-1); f.save.__t.finishRun(true); ok(f.save.gems - g + f.stageEntryFee(f.STAGES[3]) >= f.STAGES[3].reward && !(f.save.dailyStats || {}).replays, '第一次過關照舊，也不算重打'); }
 
