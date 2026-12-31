@@ -111,6 +111,11 @@ func _draw() -> void:
 		draw_texture_rect(_fback, Rect2(_forg, Vector2(_fback.get_size()) * _fu), false)
 	elif framed:
 		FrameSkin.draw_back(self, Rect2(Vector2.ZERO, size), frame_style)
+	if PixelPerson.enabled:
+		_draw_cells()
+		if pixel:
+			draw_texture_rect(_ffront, Rect2(_forg, Vector2(_ffront.get_size()) * _fu), false)
+		return
 	var gap := maxf(1.0, px * 0.08)
 	var shown := ceili(rows.size() * reveal)
 	var now := Time.get_ticks_msec()
@@ -141,6 +146,50 @@ func _draw() -> void:
 		draw_texture_rect(_ffront, Rect2(_forg, Vector2(_ffront.get_size()) * _fu), false)
 	elif framed:
 		FrameSkin.draw_front(self, Rect2(Vector2.ZERO, size), frame_style)
+
+
+## 像素風的小圖：一格一塊小積木，左上亮、右下暗，中間不留細縫（2027-01-01，原本是平塗方塊加不到一格寬的縫）。
+## 夠大時每一塊的邊長是 4 的倍數，跟畫面其他東西同一種像素；很小的縮圖一格就是一個像素
+func _draw_cells() -> void:
+	var s := floorf(px / 4.0) * 4.0 if px >= 8.0 else maxf(1.0, floorf(px))
+	var cols := String(rows[0]).length() if not rows.is_empty() else 0
+	var org := ((size - Vector2(cols, rows.size()) * s) * 0.5).round()
+	if s >= 8.0:  # 對齊畫面的像素格
+		var g := get_global_position()
+		org = ((g + org) / 4.0).round() * 4.0 - g
+	var now := Time.get_ticks_msec()
+	var later := []
+	for y in mini(ceili(rows.size() * reveal), rows.size()):
+		var row := String(rows[y])
+		for x in row.length():
+			if row[x] == ".":
+				continue
+			var r := Rect2(org + Vector2(x, y) * s, Vector2(s, s))
+			var col := Color("#cdb791") if silhouette else Color(String(APictures.COLORS.get(row[x], "#ff00ff")))
+			if progressive:
+				var key := Vector2i(x, y)
+				if not lit.has(key):
+					draw_rect(r, Color("#8a6238", 0.45) if framed else Color("#cdb791", 0.55))
+					continue
+				var age := float(now - int(lit[key])) / 1000.0
+				if age < LIGHT_SEC:
+					later.append([r, col, age / LIGHT_SEC])
+					continue
+			draw_rect(r, col)
+			if s < 8.0:
+				continue
+			var far := Vector2(s - 4.0, s - 4.0)
+			if s < 16.0:  # 三格以下的小塊：左上一點亮、右下一點暗就好，整條亮暗邊會像磚牆
+				draw_rect(Rect2(r.position, Vector2(4, 4)), col.lightened(0.3 if s >= 12.0 else 0.16))
+				draw_rect(Rect2(r.position + far, Vector2(4, 4)), col.darkened(0.2 if s >= 12.0 else 0.12))
+				continue
+			draw_rect(Rect2(r.position + Vector2(0, far.y), Vector2(s, 4)), col.darkened(0.22))
+			draw_rect(Rect2(r.position + Vector2(far.x, 0), Vector2(4, s)), col.darkened(0.22))
+			draw_rect(Rect2(r.position, Vector2(s - 4.0, 4)), col.lightened(0.25))
+			draw_rect(Rect2(r.position, Vector2(4, s - 4.0)), col.lightened(0.25))
+	for e in later:
+		var t: float = e[2]
+		draw_rect((e[0] as Rect2).grow(roundf(s * 0.3 * (1.0 - t))), (e[1] as Color).lerp(Color.WHITE, 0.85 * (1.0 - t)))
 
 
 ## 盤面的木盤＋積木（沒有箭頭）。買了別的相框就換成那個相框

@@ -3,6 +3,7 @@ extends "res://scripts/ui/pixel_outdoor.gd"
 ## 沿用屋外的天空、太陽、月亮、星星、雲；會動的東西（星星閃、搖椅、吊床、小鳥、旗子、小船、鴨子、
 ## 燈塔的光、雲海、水波、海鷗）由 CabinView 每格另外畫，這裡只回傳它們的位置。
 
+const Look = preload("res://scripts/ui/season_look.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const WOOD_L := Color("#d9a066")
 const WOOD := Color("#b87c48")
@@ -730,10 +731,18 @@ func _treehouse() -> void:
 func _boathouse() -> void:
 	var wy := int(h * 0.62)
 	_open_sky(wy, Vector2i(int(w * 0.22), int(h * 0.16)))
-	var top := wy - int(h * 0.25)
-	var hill := func(x: int, y: int) -> Color:
-		return _ramp(Color("#a3d184"), Color("#6f9f5a"), float(y - top) / float(maxi(1, wy - top)), x, y, 3)
-	_fill_poly(PackedVector2Array([Vector2(0, wy), Vector2(w * 0.2, wy - h * 0.2), Vector2(w * 0.38, wy - h * 0.08), Vector2(w * 0.6, top), Vector2(w, wy - h * 0.05), Vector2(w, wy)]), hill)
+	# 遠處的小山坡：兩層，跟著季節換色，稜線上長著小樹
+	for k in 2:
+		var soil: Color = Look.day(Color("#b4d6a6") if k == 0 else Color("#9fc98a"))
+		for x in w:
+			var t := wy - int(h * (0.17 - k * 0.07) + sin(x * (0.045 + k * 0.02) + 1.0 + k * 2.0) * h * 0.045)
+			for y in range(t, wy):
+				_pp(x, y, soil.lightened(0.2) if y == t else (soil.darkened(0.08) if (x * 5 + y * 3) % 23 in [0, 5] else soil))
+			if x % 13 == 4 + k * 3:
+				var leaf: Color = Look.day(Color("#4e8f4a")).lerp(soil, 0.35 - k * 0.2)
+				for q in 5:
+					for a in range(-(q >> 1), (q >> 1) + 1):
+						_pp(x + a, t - 4 + q, leaf.lightened(0.15) if a < 0 else leaf)
 	if _late:
 		_far = img.duplicate() as Image
 	_water(wy, Color("#6fb6de"), Color("#3a7fb0"))
@@ -853,18 +862,17 @@ func _boat_inside(r: Rect2i, wy: int) -> Vector2i:
 	return Vector2i(lx, ly)
 
 
+func _peaks(ax: int, top: int, base: int, half: int) -> void:
+	load("res://scripts/ui/scene_pages.gd")._mountain(img, ax, top, base, half)
+
+
 # ================= 湖邊 =================
 
 func _lake() -> void:
 	var wy := int(h * 0.5)
 	_open_sky(wy, Vector2i(int(w * 0.78), int(h * 0.16)))
-	var top := wy - int(h * 0.3)
-	var snow_y := wy - int(h * 0.21)
-	var mtn := func(x: int, y: int) -> Color:
-		if y < snow_y + (x * 5) % 3:
-			return SNOW if (x + y) % 5 != 0 else SNOW_D
-		return _ramp(Color("#93b0c4"), Color("#6a8aa3"), float(y - top) / float(maxi(1, wy - top)), x, y, 3)
-	_fill_poly(PackedVector2Array([Vector2(0, wy), Vector2(w * 0.15, wy - h * 0.22), Vector2(w * 0.32, wy - h * 0.1), Vector2(w * 0.55, top), Vector2(w * 0.8, wy - h * 0.12), Vector2(w, wy - h * 0.2), Vector2(w, wy)]), mtn)
+	for q: Array in [[0.12, 0.22, 0.24], [0.94, 0.21, 0.24], [0.55, 0.31, 0.34]]:  # 山跟冒險頁同一種畫法：岩紋、參差的雪線
+		_peaks(int(w * float(q[0])), wy - int(h * float(q[1])), wy, int(w * float(q[2])))
 	# 對岸的一排小松樹
 	var r := RandomNumberGenerator.new()
 	r.seed = 52
@@ -938,17 +946,9 @@ func _peak() -> void:
 				_pp(sc.x + x, sc.y + y, Color("#fff1c9"))
 			elif d <= sr:
 				_pp(sc.x + x, sc.y + y, Color("#ffe0a0"))
-	# 遠方雪峰：左亮右暗、山頂積雪
-	for k in 4:
-		var bx := int(w * (0.1 + k * 0.28))
-		var pk := int(h * (0.26 + (k % 2) * 0.08))
-		var cap := int(h * (0.4 + (k % 2) * 0.06))
-		var rock := func(x: int, y: int) -> Color:
-			var left := x < bx
-			if y < cap - ((x * 7) % 3) - (2 if absi(x - bx) < 2 else 0):
-				return SNOW if left else Color("#dfe6f0")
-			return Color("#9aa2ae") if left else Color("#7a828e")
-		_fill_poly(PackedVector2Array([Vector2(bx - w * 0.18, h * 0.62), Vector2(bx, pk), Vector2(bx + w * 0.18, h * 0.62)]), rock, Color("#626a78"))
+	# 遠方雪峰：跟冒險頁的山同一種畫法
+	for k: int in [1, 3, 0, 2]:
+		_peaks(int(w * (0.1 + k * 0.28)), int(h * (0.26 + (k % 2) * 0.08)), int(h * 0.68), int(w * 0.23))
 	# 雲海：三層圓圓的雲，越近越白（2026-12-31，原本是一片斜線）
 	for k in 3:
 		var base := int(h * (0.62 + k * 0.05))

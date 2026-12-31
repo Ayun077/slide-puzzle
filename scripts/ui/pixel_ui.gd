@@ -511,6 +511,11 @@ static func box(face: Color, kind: String = "paper", depth: int = 0, pressed: bo
 	return sb
 
 
+## 跳出來的小提示：深色木牌（2027-01-01，原本是平滑圓角、細金線、半透明的框，整個遊戲只有它不是像素）
+static func tip_box() -> StyleBoxTexture:
+	return box(Color("#5a3d26"), "wood")
+
+
 ## 細長條（滑桿軌道、進度條）：內距縮到和外框一樣，條才不會被撐粗
 static func bar_box(face: Color) -> StyleBoxTexture:
 	var sb := box(face, "plain", 0)

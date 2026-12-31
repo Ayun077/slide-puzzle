@@ -1212,10 +1212,14 @@ func _draw_boss_box() -> void:
 		_boss_box.draw_rect(inner, Color(1, 1, 1, _boss_hit * 1.6))
 	# 攻擊倒數（2026-11-27）：幾秒內沒消除頭目就攻擊；剩 5 秒內變紅。還沒開始點方塊時顯示「點方塊開始」
 	if _boss_full > 0.0:
-		var fs2 := Ui.body_fs(17)
 		var lab := tr("攻擊倒數 %d 秒") % ceili(_boss_left) if _boss_go else tr("攻擊倒數：點方塊開始")
+		var fs2 := fs  # 再小就會缺筆畫；真的太長（外文）才縮
+		var tw := f.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x
+		if tw > w * 0.7:
+			fs2 = Ui.body_fs(17)
+			tw = f.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x
 		_edge_text(_boss_box, f, Vector2(x0, 94), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Ui.DANGER if _boss_go and _boss_left <= _boss_full * 0.4 else Ui.DIM)
-		var px0 := x0 + 220.0
+		var px0 := x0 + ceilf(maxf(200.0, tw + 14.0) / u) * u
 		var tr2 := Rect2(px0, 80, _boss_box.size.x - px0, 14)
 		_boss_box.draw_rect(tr2, PixelUi.INK)
 		var tin := tr2.grow(-u)
@@ -2329,7 +2333,7 @@ func _tip_show(text: String) -> void:
 		sb.set_corner_radius_all(14)
 		sb.border_color = Color("#f2c14e")
 		sb.set_border_width_all(3)
-		_tip_panel.add_theme_stylebox_override("panel", sb)
+		_tip_panel.add_theme_stylebox_override("panel", PixelUi.tip_box() if PixelUi.on() else sb)
 		_tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tip_panel.clip_contents = true
 		var l := Ui.label("", 26, Color("#fff6e6"))
@@ -2372,7 +2376,7 @@ const OPENING_ROW_GAP := 0.07  # 下一列晚多久開始落（由下往上）
 func _begin_observe() -> void:
 	_observe = OBSERVE_SEC
 	_observe_box = PanelContainer.new()
-	_observe_box.add_theme_stylebox_override("panel", Ui._box(Color(0.29, 0.2, 0.12, 0.92), 20))
+	_observe_box.add_theme_stylebox_override("panel", PixelUi.tip_box() if PixelUi.on() else Ui._box(Color(0.29, 0.2, 0.12, 0.92), 20))
 	_observe_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_observe_box.z_index = 30
 	_observe_lbl = Ui.label(_observe_text(), 26, Color("#fff6e6"))

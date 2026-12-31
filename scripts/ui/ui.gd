@@ -933,7 +933,8 @@ static func no_orphan(text: String) -> String:
 ## top = true：貼在畫面最上面（結算視窗開著時用，不蓋住像素畫和按鈕）
 static func toast(parent: Control, text: String, seconds: float = 2.0, top: bool = false) -> void:
 	var panel := PanelContainer.new()
-	var sb := _box(Color(0.29, 0.2, 0.12, 0.92), 20)
+	var PU = load("res://scripts/ui/pixel_ui.gd")
+	var sb: StyleBox = PU.tip_box() if PU.on() else _box(Color(0.29, 0.2, 0.12, 0.92), 20)
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := label(no_orphan(text), 26, Color("#fff6e6"))
