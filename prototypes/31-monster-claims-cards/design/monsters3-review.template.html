@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五隻新魔物試讀</title>
+<style>
+*{box-sizing:border-box;margin:0}body{background:#cfcfcf;color:#111;font:900 17px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}svg{display:block;width:100%}
+main{max-width:430px;min-height:100vh;margin:auto;background:#fff radial-gradient(#c4c4c4 1.6px,transparent 1.8px) 0 0/9px 9px;padding-bottom:20px}
+.ray{background:radial-gradient(circle at 50% 50%,#ffe100 0 30%,#ffe10000 55%),repeating-conic-gradient(from 0deg at 50% 50%,#111 0 1deg,#ffe100 1deg 5deg)}.red{background:radial-gradient(circle,#fff 0 30%,#fff0 55%),repeating-conic-gradient(#e8112d 0 4deg,#fff 4deg 9deg)}.sun{background:#ffe100}
+.tag{display:inline-block;background:#111;color:#fff;padding:2px 13px 4px;transform:skewX(-8deg);font-size:21px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#111;padding:6px 0}.top button{position:relative;overflow:hidden;height:205px;display:flex;align-items:flex-end;justify-content:center}.top svg{width:190px;height:190px}.top button:first-child{grid-column:1/3}.top button:first-child svg{width:205px;height:205px}.top .tag{position:absolute;left:8px;top:8px;font-size:18px}
+.stage{position:relative;height:250px;border-bottom:6px solid #111;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.stage svg{width:236px;height:236px}.stage .tag{position:absolute;left:10px;top:10px}.back{position:absolute;right:10px;top:10px;background:#fff;border:4px solid #111;min-height:44px;padding:0 14px}
+.box{margin:12px 12px 0;border:4px solid #111;background:#fff;padding:10px 14px}.box small{display:block;font-size:14px;color:#e8112d}.say{font-size:19px}
+.go{display:block;width:calc(100% - 24px);margin:12px 12px 0;min-height:62px;background:#e8112d;color:#fff;font-size:21px;text-align:center}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 12px 0;border:4px solid #111;background:#fff}.moods svg{padding:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;background:#111;padding:6px 0}.two button{min-height:92px;padding:8px;color:#fff;text-align:center;font-size:19px;line-height:1.3}.two button:first-child{background:#e8112d}.two small,.blue small{display:block;font-size:15px;margin-top:4px}
+.blue{display:block;width:100%;background:#1f55c4;color:#fff;min-height:58px;text-align:center;padding:6px;margin-top:12px}.blue+.two{margin-top:0}
+button:disabled{opacity:.3;cursor:default}button.on:disabled{opacity:1}.re{border-left:12px solid #e8112d}.nx{display:grid;grid-template-columns:1fr 2fr;gap:6px;background:#111;padding:6px;margin-top:12px}.nx button{min-height:60px;background:#fff;text-align:center}.nx button+button{background:#e8112d;color:#fff;font-size:20px}
+</style></head><body><main id="m"></main>
+<!--DATA-->
+<script>
+const N=DESK_MONSTERS3,W={...DESK_DATA.WHO,...DESK_EVENTS.WHO,...DESK_NEWCOMERS.WHO,...N.WHO},m=document.getElementById('m'),pic=(k,d)=>DESK_PORTRAIT(k,W[k].color,'woodcut',d);
+const fx=f=>{const a=Object.entries(f||{}).map(([k,v])=>({g:'現金',c:'保戶',t:'勇者'})[k]+(v>0?'↑':'↓').repeat(Math.abs(v)>1?2:1));return a.length?a.join('　'):'不變'};
+const BG=['ray','red','sun','red','ray'],K=Object.keys(N.WHO);let act={};
+const on=(h,a)=>{m.innerHTML=h;act=a;scrollTo(0,0)};
+function home(){on(`<div class="top">${K.map((k,i)=>`<button class="${BG[i]}" data-k="w${k}">${pic(k)}<span class="tag">${W[k].name}</span></button>`).join('')}</div>`,Object.fromEntries(K.map(k=>['w'+k,()=>who(k)])))}
+function who(k){const h=N.HELP[k];on(`<div class="stage ${BG[K.indexOf(k)]}">${pic(k)}<span class="tag">${W[k].name}</span><button class="back" data-k="b">← 五隻</button></div><button class="go" data-k="s">看牠的故事：${N.TITLE[k]}</button>
+<div class="moods">${DESK_PORTRAIT.moods.map(d=>pic(k,d)).join('')}${pic(k)}</div><p class="box"><small>點牠</small>「${N.POKE[k][0]}」「${N.POKE[k][1]}」</p><p class="box"><small>請牠幫忙：${h.label}（${h.skip?'這件改天':fx(h.fx)}）</small>${h.after}</p><p class="box"><small>你拒絕過牠，下一局</small>${N.SORE[k]}</p><p class="box"><small>你幫過牠，下一局</small>${N.FOND[k]}</p><p class="box"><small>故事看完以後</small>${N.AFTER[k]}</p>`,{b:home,s:()=>arc(N.ARCS.find(a=>a.id===k),'start')})}
+function card(k,n,tag,back,pick){on(`<div class="stage ray">${pic(k,n.mood)}<span class="tag">${W[k].name}</span><button class="back" data-k="b">← 回去</button></div><p class="box say">${tag?`<small>${tag}</small>`:''}${n.text}</p>${n.clause?`<button class="blue" data-k="clause">藍章　${n.clause.label}<small>${fx(n.clause.fx)}</small></button>`:''}<div class="two"><button data-k="left">${n.left.label}<small>${fx(n.left.fx)}</small></button><button data-k="right">${n.right.label}<small>${fx(n.right.fx)}</small></button></div>`,{b:back,left:()=>pick('left'),right:()=>pick('right'),clause:()=>pick('clause')})}
+function result(s,o,label,next,redo,b){m.querySelectorAll('[data-k]').forEach(e=>{if(e.dataset.k!=='b')e.disabled=true;if(e.dataset.k===s)e.classList.add('on')});m.insertAdjacentHTML('beforeend',`<p class="box re">${o.after}</p><div class="nx"><button data-k="r">選別的看看</button><button data-k="n">${label}</button></div>`);act={b,r:redo,n:next};scrollTo({top:9999,behavior:'smooth'})}
+function arc(a,k){const n=a.nodes[k],b=()=>who(a.id),l0=s=>N.LINKS.find(l=>l.on.includes(`${a.id}.${k}.${{left:'L',right:'R',clause:'S'}[s]}`));
+ card(a.who,n,Object.keys(a.nodes).indexOf(k)+1+'／'+Object.keys(a.nodes).length,b,s=>{const o=n[s],l=l0(s),go=()=>o.next?arc(a,o.next):end(a);result(s,o,l?'隔天，鄰居來了':o.next?'過幾天':'看完了',l?()=>link(l,go,b):go,()=>arc(a,k),b)})}
+function link(l,go,b){card(l.who,l,`因為${W[l.by].name}`,b,s=>result(s,l[s],'繼續',go,()=>link(l,go,b),b))}
+function end(a){const k=K[(K.indexOf(a.id)+1)%5];on(`<div class="stage sun">${pic(a.who,'happy')}<span class="tag">後來</span></div><p class="box say">${N.AFTER[a.id]}</p><button class="go" data-k="n">下一隻：${W[k].name}</button><button class="go" style="background:#111" data-k="h">回到五隻</button>`,{n:()=>who(k),h:home})}
+document.onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled&&act[b.dataset.k])act[b.dataset.k]()};home();
+</script></body></html>
