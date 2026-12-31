@@ -1617,7 +1617,6 @@ T = {
     "連不上排行榜，先列出自己的紀錄": ("Can't reach the leaderboard — showing your own record", "ランキングに接続できません。自分の記録を表示しています", "No se pudo conectar a la clasificación; se muestra tu récord"),
     "共 %d 位玩家完美通關": ("%d players got a perfect clear", "%d 人がパーフェクトクリア", "%d jugadores lograron un despeje perfecto"),
     # ---------- 2026-11-28 自訂排行榜名字 ----------
-    "你的名字：%s": ("Your name: %s", "あなたの名前：%s", "Tu nombre: %s"),
     "改名": ("Rename", "名前を変更", "Cambiar nombre"),
     "幫自己取個名字": ("Choose your name", "名前を決めよう", "Elige tu nombre"),
     "排行榜上會用這個名字": ("Shown on the leaderboards", "ランキングに表示される名前です", "Aparecerá en la clasificación"),
@@ -2049,7 +2048,6 @@ T = {
     "%d 顆星": ("%d stars", "スター %d 個", "%d estrellas"),
     "過關時自動送": ("Sent automatically when you clear a level", "クリア時に自動でもらえます", "Se entregan solos al superar un nivel"),
     "全部拿完了！": ("All collected!", "全部もらいました！", "¡Ya los tienes todos!"),
-    "連消 −%d 秒": ("chain −%ds", "連続消し −%d秒", "cadena −%d s"),
     # ---------- 手遊邏輯健檢（2026-12-18） ----------
     "再按一次返回離開遊戲": ("Press Back again to exit", "もう一度戻るを押すと終了します", "Pulsa Atrás otra vez para salir"),
     "結束這一戰？": ("End this fight?", "この戦いをやめますか？", "¿Terminar este combate?"),

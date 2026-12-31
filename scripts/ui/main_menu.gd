@@ -3488,91 +3488,51 @@ func _level_panel(proto: String, level: int) -> void:
 		[tr("完美通關排行"), _level_rank.bind(proto, level)], [tr("返回"), _close_dialog]], box)
 
 
+## 完美通關排行（2026-12-09 開發者：「把關卡通關時間跟連擊分合算，重新排行，只顯示前十名及自己」）。畫面在 rank_scene.gd
 func _level_rank(proto: String, level: int) -> void:
 	_close_dialog()
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(508, 0)
-	box.add_theme_constant_override("separation", 8)
 	var online := Leaderboard.level_online()
-	box.add_child(Ui.label(tr("完美通關排行") + ("" if online else "（" + tr("我的紀錄") + "）"), 26, Color("#b8860b")))
-	# 2026-12-09 開發者：「把關卡通關時間跟連擊分合算，重新排行，只顯示前十名及自己」
-	var rule := Ui.label(tr("成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你"), 18, Ui.DIM)
-	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(rule)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 4)
-	box.add_child(rows)
-	if online:
-		box.add_child(_name_row(proto, level))
-	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("返回"), _level_panel.bind(proto, level)]], box)
+	var page = load("res://scripts/ui/rank_scene.gd").new(null)
+	_dialog = page.make(self, level, _ask_rename.bind(proto, level) if online else Callable(), _level_panel.bind(proto, level))
+	page.name_tag(tr("你"))
 	var mine := SaveData.store.perfect_time(proto, level)
-	var my_chain := SaveData.store.perfect_chain(proto, level)
+	var chain := SaveData.store.perfect_chain(proto, level)
 	if not online:
-		_fill_level_times(rows, {"entries": [{"rank": 1, "name": tr("你"), "ms": mine, "chain": my_chain, "me": true}] if mine > 0 else []}, mine, my_chain)
+		page.state(tr("我的紀錄"))
+		_fill_level_times(page, {"entries": [{"rank": 1, "name": tr("你"), "ms": mine, "chain": chain, "me": true}] if mine > 0 else []}, mine, chain)
 		return
-	rows.add_child(Ui.label(tr("讀取中…"), 22, Ui.DIM))
+	page.state(tr("讀取中…"))
+	_fill_my_name(page)
 	var res: Dictionary = await Leaderboard.load_level_times(proto, level)
-	if is_instance_valid(rows):
-		_fill_level_times(rows, res, mine, my_chain)
+	if is_instance_valid(page.board):
+		_fill_level_times(page, res, mine, chain)
 
 
-func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int, my_chain: int = 0) -> void:
-	for c in rows.get_children():
-		c.queue_free()
-	var entries: Array = res.get("entries", [])
-	if bool(res.get("offline", false)):
+func _fill_level_times(page: RefCounted, res: Dictionary, mine: int, my_chain: int = 0) -> void:
+	var off := bool(res.get("offline", false))
+	if off:
 		# 錯誤代碼（登入讀取/直接讀取的 HTTP 狀態，0 = 網路不通）方便回報（2026-11-28）
 		var err := String(res.get("error", ""))
-		rows.add_child(Ui.label(tr("連不上排行榜，先列出自己的紀錄") + ("（%s）" % err if err != "" else ""), 20, Ui.DANGER))
-	elif int(res.get("total", 0)) > 1:
-		rows.add_child(Ui.label(tr("共 %d 位玩家完美通關") % int(res["total"]), 20, Ui.DIM))
-	# 沒登入也讀到了排行：標不出哪筆是自己，用本機紀錄補一行「你」
-	var own_line := not bool(res.get("offline", false)) and not bool(res.get("signed_in", true)) and mine > 0
-	if entries.is_empty():
-		if own_line:
-			rows.add_child(_rank_row("…", tr("你"), mine, my_chain, true))
-			return
-		var hint := tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時托盤也消光") if mine <= 0 else ""
-		if hint != "":
-			var hl := Ui.label(hint, 20, Ui.DIM)
-			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			rows.add_child(hl)
-		return
+		page.state(tr("連不上排行榜，先列出自己的紀錄") + ("（%s）" % err if err != "" else ""), true)
+	elif Leaderboard.level_online():
+		page.state(tr("共 %d 位玩家完美通關") % int(res["total"]) if int(res.get("total", 0)) > 1 else "")
+	var entries: Array = res.get("entries", [])
+	var list: Array = []
 	for e in entries.slice(0, LB.LEVEL_TOP):
 		var me := bool(e.get("me", false))
 		var who := String(e["name"])
 		if me and who != tr("你"):
 			who += "（" + tr("你") + "）"
-		rows.add_child(_rank_row(str(int(e["rank"])), who, int(e["ms"]), int(e.get("chain", 0)), me))
+		list.append([str(int(e["rank"])), who, LB.rank_ms(int(e["ms"]), int(e.get("chain", 0))), me])
 	var my: Dictionary = res.get("me", {})
 	if not my.is_empty() and int(my["rank"]) > mini(LB.LEVEL_TOP, entries.size()):
-		rows.add_child(_rank_row(str(int(my["rank"])), tr("你"), int(my["ms"]), int(my.get("chain", 0)), true))
-	elif own_line:
-		rows.add_child(_rank_row("…", tr("你"), mine, my_chain, true))
-
-
-## 排行榜的一列（2026-12-17 固定寬欄）：名次靠左、名字、連消扣的秒數、成績靠右，每一列都對齊
-func _rank_row(rank: String, who: String, ms: int, chain: int, me: bool) -> Control:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	var col := Ui.GOOD if me else Ui.TEXT
-	var rl := Ui.label(rank, 24, col, HORIZONTAL_ALIGNMENT_LEFT)
-	rl.custom_minimum_size.x = 48
-	h.add_child(rl)
-	var nl := Ui.label(who, 24, col, HORIZONTAL_ALIGNMENT_LEFT)
-	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nl.clip_text = true
-	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	h.add_child(nl)
-	var cl := Ui.label(tr("連消 −%d 秒") % chain if chain > 0 else "", 17, Ui.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
-	cl.custom_minimum_size.x = 124
-	cl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(cl)
-	var tl := Ui.label(fmt_ms_tenths(LB.rank_ms(ms, chain)), 24, col, HORIZONTAL_ALIGNMENT_RIGHT)
-	tl.custom_minimum_size.x = 104
-	h.add_child(tl)
-	return h
-
+		list.append([str(int(my["rank"])), tr("你"), LB.rank_ms(int(my["ms"]), int(my.get("chain", 0))), true])
+	elif not off and not bool(res.get("signed_in", true)) and mine > 0:
+		# 沒登入也讀到了排行：標不出哪筆是自己，用本機紀錄補一行「你」
+		list.append(["…", tr("你"), LB.rank_ms(mine, my_chain), true])
+	page.fill(list)
+	if list.is_empty() and mine <= 0:
+		page.paper(tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時托盤也消光"))
 
 
 # ---------- 自訂排行榜名字（2026-11-28 開發者：名字「自由輸入」） ----------
@@ -3580,25 +3540,10 @@ func _rank_row(rank: String, who: String, ms: int, chain: int, me: bool) -> Cont
 var _renaming := false
 
 
-## 選關卡片底下「你的名字：○○　[改名]」
-func _name_row(proto: String, level: int) -> Control:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	var nl := Ui.label(tr("你的名字：%s") % "…", 20, Ui.DIM)
-	row.add_child(nl)
-	var b := Ui.button(tr("改名"), Vector2(110, 52))
-	b.add_theme_font_size_override("font_size", 20)
-	b.pressed.connect(_ask_rename.bind(proto, level))
-	row.add_child(b)
-	_fill_my_name(nl)
-	return row
-
-
-func _fill_my_name(nl: Label) -> void:
+func _fill_my_name(page: RefCounted) -> void:
 	var n: String = await Leaderboard.my_name()
-	if is_instance_valid(nl):
-		nl.text = tr("你的名字：%s") % (n if n != "" else tr("玩家"))
+	if is_instance_valid(page.board):
+		page.name_tag(n if n != "" else tr("玩家"))
 
 
 ## 選關卡片的「改名」：和第一次取名字同一塊木牌，牌子上先寫著現在的名字
