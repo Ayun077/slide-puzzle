@@ -6650,3 +6650,15 @@ html[data-lang="en"] .mode-plaque small .nb { white-space: normal; }
 .hb-say p { position: absolute; right: 146px; bottom: 58px; max-width: calc(100% - 156px); margin: 0; padding: 9px 14px 11px; font-size: 19px; line-height: 1.4; color: #29211f; background: #eae3d0; border: 3px solid #29211f; border-radius: 8px; }
 .hb-say span { display: block; text-wrap: balance; }
 .hb-say b { display: block; font-size: 14px; color: #a5332a; }
+/* 彈珠盒的「名珠／玻璃珠」（2026-12-31） */
+.glass-tabs { display: flex; background: #29211f; }
+.glass-tabs button { flex: 1; min-height: 40px; border: 0; padding: 0; background: #cfc19c; color: #29211f; font: 900 16px var(--font-display); cursor: pointer; }
+.glass-tabs button.on { background: #3d55c2; color: #eae3d0; }
+.mbox.glass .mbox-cushion { touch-action: none; cursor: grab; }
+.mbox.glass .mbox-cushion canvas { width: 132px; height: 132px; margin: 0; }
+.mbox.glass .mbox-info :is(h3, p, small) { margin: 0; text-align: left; color: #29211f; }
+.mbox.glass .mbox-info h3 { font-size: 23px; line-height: 1.25; }
+.mbox.glass .mbox-info p { margin: 5px 0 3px; font: 700 14px var(--font-display); }
+.mbox.glass .mbox-info small { display: block; min-height: 20px; font: 900 15px/20px var(--font-display); color: #a5332a; }
+.mbox.glass .mbox-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
+#hubContent .mbox.glass .mbox-cell canvas { width: 84px; height: 84px; background: none; }
