@@ -11,7 +11,8 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0c16; }
   body { font-family: "Shippori Mincho B1", "Noto Serif TC", "Songti TC", serif; font-weight: 800; color: #eae3d0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #app { position: relative; width: 100%; max-width: 480px; height: 100dvh; margin: 0 auto; overflow: hidden; }
-  #sky { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #0d0c16; }
+  #stage canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: none; }
   .top { position: absolute; left: 14px; right: 14px; top: max(12px, env(safe-area-inset-top)); display: flex; justify-content: space-between; pointer-events: none; }
   #gold { display: flex; align-items: center; gap: 6px; height: 28px; font-size: 20px; }
@@ -29,17 +30,34 @@
   #fire { position: relative; display: block; width: 100%; height: 52px; overflow: hidden; font-size: 20px; background: #a5332a; border-radius: 12px 9px 13px 10px; }
   #fire i { position: absolute; inset: 0; background: #f0b84a; transform: scaleX(0); transform-origin: 0 50%; }
   #fire span { position: relative; }
-  #fake { position: absolute; left: 14px; top: calc(max(12px, env(safe-area-inset-top)) + 30px); font-size: 12px; opacity: .8; pointer-events: none; }
+  #views { position: absolute; z-index: 5; left: 14px; top: calc(max(12px, env(safe-area-inset-top)) + 28px); display: flex; gap: 14px; font-size: 13px; }
+  #views button { min-height: 36px; opacity: .6; } #views button[aria-pressed=true] { opacity: 1; border-bottom: 2px solid #f0b84a; }
+  #app.show:not(.hub) #views { visibility: hidden; }
+  /* 別人的主頁：真的主頁截圖，窗的位置換成花火 */
+  #hub { position: absolute; left: 0; top: 0; width: 100%; display: none; }
+  #app.hub { background: #201c1c; } #app.hub #hub { display: block; } #app.hub .top, #app.hub #panel { display: none; }
+  #app.hub #stage { inset: auto; left: 10%; top: calc(min(100vw, 480px) * .492); width: 80%; height: calc(min(100vw, 480px) * .625); border-radius: 46% 46% 3% 3% / 13% 13% 3% 3%; }
+  #app.hub #views { top: auto; bottom: 0; left: 0; right: 0; justify-content: center; padding: 2px 0 8px; background: #14121c; }
+  #hubGold { position: absolute; display: none; left: 31.6%; top: calc(min(100vw, 480px) * .343); padding-right: 14px; font-size: 18px; line-height: 1.2; background: #483d3b; } #app.hub #hubGold { display: block; }
+  #who { position: absolute; left: 50%; top: calc(min(100vw, 480px) * .478); transform: translateX(-50%); }
+  #chute { position: absolute; left: 50%; top: calc(min(100vw, 480px) * .62); width: 90px; height: 120px; margin-left: -45px; visibility: hidden; touch-action: none; }
+  #chute.fall { visibility: visible; animation: fall 6.5s linear forwards; }
+  @keyframes fall { 0% { transform: translate(0, 0) scale(.35); } 15% { transform: translate(14px, 24px) scale(1) rotate(7deg); } 40% { transform: translate(-20px, 105px) rotate(-7deg); } 65% { transform: translate(18px, 190px) rotate(7deg); } 100% { transform: translate(-8px, 330px) rotate(-3deg); } }
+  #plus { position: absolute; font-size: 30px; color: #f6c35a; opacity: 0; pointer-events: none; -webkit-text-stroke: 5px #14121c; paint-order: stroke fill; }
+  #plus.up { animation: up 1.1s; } @keyframes up { 0%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
   .hidden { visibility: hidden; }
 </style>
 </head>
 <body>
 <div id="app">
-  <canvas id="sky"></canvas>
+  <img id="hub" src="./hanabi-hub.webp" alt="">
+  <div id="stage"></div>
   <div class="top"><div id="gold"><canvas id="ingot" width="60" height="36" style="width:30px;height:18px"></canvas><span></span></div><div id="buff" class="hidden"><b></b><small>每局多 1 顆珠</small></div></div>
-  <div id="fake">示範：其他玩家是假的</div>
+  <div id="hubGold"></div><canvas id="who" class="hidden"></canvas><canvas id="chute" width="180" height="240"></canvas><div id="plus">+50</div>
+  <div id="views"><button type="button" id="vMine" aria-pressed="true">你放花火</button><button type="button" id="vHub" aria-pressed="false">別人的主頁（示範）</button></div>
   <div id="panel"><div id="rack"></div><div id="info"></div><button type="button" id="fire"><i></i><span></span></button></div>
 </div>
+<script src="../title.js"></script>
 <script src="./hanabi-all.js"></script>
 </body>
 </html>
