@@ -231,6 +231,7 @@
       flowBgmMigrated: true,
       themesRemovedMigrated: true,
       gems: 80,
+      hanabi: { seen: [], pend: null }, // 全服花火：看過的花火 id、送出去還沒確認的那一發
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
       marbleLv: {},
@@ -8542,6 +8543,7 @@
         patronHubMount(hero);
         greetMount(hero);
         hubCatMount(hero);
+        hbMount(hero);
         const pMarbleCtx = hero.querySelector('#parlorMarbleCv').getContext('2d');
         pMarbleCtx.scale(3, 3);
         drawMarbleShowa(pMarbleCtx, lentM || mObj, 24, 24, 19, false);
@@ -8612,7 +8614,7 @@
         if (farmBtn) farmBtn.addEventListener('click', () => { activeTab = 'codex'; codexView = 'quests'; sfxWoodThud(); renderHub(); });
         // 整張店面圖就是地圖入口；左右換區的箭頭、機關說明各做各的事
         const vista = hero.querySelector('#parlorVista');
-        const openMap = () => { hubStageView = 'map'; sfxWoodThud(); renderHub(); };
+        const openMap = () => { if (hb.win) { hbOpen(hb.win.s); return; } hubStageView = 'map'; /* 窗外正在放花火：點窗就去看大的 */ sfxWoodThud(); renderHub(); };
         vista.addEventListener('click', e => { if (!e.target.closest('.parlor-vista-nav, #parlorVistaBottom')) openMap(); });
         vista.addEventListener('keydown', e => { if (e.target === vista && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMap(); } });
         // 機關說明平常只顯示一行，點一下展開全文
@@ -12867,7 +12869,7 @@
       base = run.stage.bills[run.wave] * (run.billTier ? tiersOf(run.stage)[run.billTier].mult : 1);
     }
     const mutMult = (run.mutator && run.mutator.id === 'heavy_tax') ? 1.12 : 1;
-    return Math.round(base * (run.eventBillMult || 1) * mutMult * (mainCharmVal('rg_ferry') || 1)); // 渡船牌（地區御守）
+    return Math.round(base * (run.eventBillMult || 1) * (run.hbBill || 1) * mutMult * (mainCharmVal('rg_ferry') || 1)); // 渡船牌（地區御守）
   }
 
   function currentBoss() {
@@ -12984,6 +12986,7 @@
     const week = mode === 'weekly' ? getWeekConfig() : null;
     const ups = week ? WEEK_UPS : mode === 'train' || mode === 'versus' ? {} : (save.upgrades || {});
 
+    const hbOn = mode === 'campaign' && !forceCoach && save.tutorialDone && STAGES[stageId] ? hbLit() : [], hbHas = id => hbOn.some(k => k.id === id); // 全服花火夜：只算主線，開局那一刻亮著的才算
     let entryFee = 0, lateFee = 0, replay = '';
     if (mode === 'endless' && !forceCoach) {
       const fee = endlessEntryFee();
@@ -13026,7 +13029,7 @@
     if (mode !== 'versus' && mode !== 'train') marble = souledMarble(marble); // 魂每個模式都生效；對戰在 vsMarble 依雙方各自的魂算
 
     const goods = mode === 'campaign' && !forceCoach ? brokerTake(stage) : ''; // 黑市商人那裡買的
-    const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
+    const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0) + (hbHas('shaku') ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
       const unpicked = RELICS.filter(r => !starterRelics.includes(r.id) && r.id !== goods && relicUnlocked(r));
       if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
@@ -13040,6 +13043,7 @@
       : (l => l[Math.floor(Math.random() * l.length)])(mode === 'daily' ? RUN_MUTATORS.filter(m => m.id !== 'penny_pincher') : RUN_MUTATORS); // 每日開局沒錢重抽
     const craftSetBonus = !week && mode !== 'versus' && hasArtifactSet('craft') ? 1 : 0;
     if (week && week.rule.parts) weekGiveParts(inv, week.rule.parts);
+    if (hbHas('senrin')) for (let i = 0; i < 2; i++) { const l = randomPartKeys(true), k = l[Math.floor(Math.random() * l.length)]; inv[k] = (inv[k] || 0) + 1; }
     const mutPullBonus = (pickedMutator && pickedMutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (pickedMutator && pickedMutator.id === 'tulip_bloom') ? 2 : (pickedMutator && pickedMutator.id === 'lucky_wind') ? 1 : 0;
     if (pickedMutator && pickedMutator.id === 'craftsman_day') {
@@ -13070,7 +13074,7 @@
       extraLuckyNextWave: 0,
       wave: 0,
       week,
-      dropsLeft: (mode === 'daily' ? DAY_BALLS : 5) + (ups.extraDrops || 0) + ((week && week.rule.drops) || 0) + (mode === 'campaign' && !forceCoach && mainCharmsOwned().includes('pouch') ? MAIN_CHARMS.pouch.val : 0), // 添玉囊（主線御守）
+      dropsLeft: (mode === 'daily' ? DAY_BALLS : 5) + (ups.extraDrops || 0) + ((week && week.rule.drops) || 0) + (mode === 'campaign' && !forceCoach && mainCharmsOwned().includes('pouch') ? MAIN_CHARMS.pouch.val : 0) + (hbHas('kiku') ? 1 : 0), // 添玉囊（主線御守）、花火夜
       ballsThisWave: 0,
       cash: 0,
       basicBonus: 0,
@@ -13095,7 +13099,7 @@
       plungerPull: 0,
       plungerDir: 1,
       charging: false,
-      tulipOpen: Math.max((ups.tulipOpening || 0) + craftSetBonus + mutTulipBonus, (week && week.rule.petals) || 0),
+      tulipOpen: Math.max((ups.tulipOpening || 0) + craftSetBonus + mutTulipBonus + (hbHas('yanagi') ? 3 : 0), (week && week.rule.petals) || 0),
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0], t: 0 },
@@ -13117,6 +13121,7 @@
       slowMoTimer: 0,
       slowMoScale: 1,
       feverFlash: 0,
+      hbBill: hbHas('kingyo') ? 0.95 : 1, // 金魚：整局帳單少 5%
       eventBillMult: 1,
       eventSlotBonus: 0,
       eventEdgeZero: false,
@@ -13135,7 +13140,7 @@
     bossShutPetals();
     starterRelics.forEach(rid => grantRelic(rid));
     if (goods) grantRelic(goods);
-    if (goods || lent || run.bowl) brokerNote([run.bowl && L(`麵：每波 +${run.bowl} 顆珠`, `麺：毎波 玉 +${run.bowl}`, `Noodles: +${run.bowl} ball a wave`), lent && T(lent, 'name'), goods && T(RELICS.find(x => x.id === goods), 'name')].filter(Boolean).join(L('、', '、', ', ')));
+    if (goods || lent || run.bowl || hbOn.length) brokerNote([hbOn.length && `${L('花火', '花火', 'fireworks')}：${hbOn.map(k => L(...k.tag)).join(' ')}`, run.bowl && L(`麵：每波 +${run.bowl} 顆珠`, `麺：毎波 玉 +${run.bowl}`, `Noodles: +${run.bowl} ball a wave`), lent && T(lent, 'name'), goods && T(RELICS.find(x => x.id === goods), 'name')].filter(Boolean).join(L('、', '、', ', ')));
     // 名匠釘拔券 2026-12-13 起不再販售（改成無盡解鎖）；之前買的照樣用得掉。第壹關不吃券
     run.pinPulls = pinPullMax();
     if (mode === 'campaign' && stage.id !== 0 && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
@@ -13211,7 +13216,7 @@
   const norenEl = document.getElementById('norenWipe');
   let norenBusy = false;
   // 主頁被劇情、暖簾或滿版彈窗整個蓋住：後面的風景先停，不搶過場的時間
-  const hubCovered = () => storyOpen || norenBusy || !!document.querySelector('.show-modal.room:not(.hidden)');
+  const hubCovered = () => storyOpen || norenBusy || !!hb.page || !!document.querySelector('.show-modal.room:not(.hidden)');
   let refitNow = () => {};
   const lessMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function norenWipe(fn, shut = false) {
@@ -13884,6 +13889,7 @@
   // Esc 與 Android 返回鍵共用：關掉最上面那個可以直接關的彈窗，有關到就回 true
   function closeTopModal() {
     if (backShowEnd) { backShowEnd(); return true; }
+    if (hb.page) { hb.page.close(); return true; }
     const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
     for (const [mid, bid] of ESC_CLOSE) {
       const m = document.getElementById(mid);
@@ -22597,6 +22603,232 @@
     wait();
     requestAnimationFrame(() => { if (say.isConnected) paint(enter); });
   }
+  // ---- 請大家看花火（2026-12-31 定案）：花金錠放一發，全部在線的人主頁窗外都看得到，領得到打賞；五種花火各有各的全服主線效果 ----
+  // 同一種還亮著就不能再放（不疊加、不延長），不同種可以同時亮（使用者同日定）
+  // 放、領、加成的規則在 supabase/hanabi.sql；演出在 hanabi.js（要用到才下載）。後台沒裝或沒網路就整個不出現
+  const HB_KINDS = [
+    { id: 'kiku', name: ['菊', '菊', 'KIKU'], cost: 3000, seats: 30, mins: 10, fx: ['開局多 1 顆珠', '最初の波 玉+1', '+1 marble to start'], tag: ['珠+1', '玉+1', '+1 marble'] },
+    { id: 'yanagi', name: ['柳', '柳', 'YANAGI'], cost: 4500, seats: 45, mins: 15, fx: ['開局多開 3 層花瓣', '最初の花弁+3枚', '+3 petals to start'], tag: ['花瓣+3', '花弁+3', '+3 petals'] },
+    { id: 'senrin', name: ['千輪', '千輪', 'SENRIN'], cost: 6000, seats: 60, mins: 20, fx: ['開局多 2 個零件', '最初の部品+2', '+2 parts to start'], tag: ['零件+2', '部品+2', '+2 parts'] },
+    { id: 'kingyo', name: ['金魚', '金魚', 'KINGYO'], cost: 9000, seats: 90, mins: 25, fx: ['帳單少 5%', '請求額 5%引き', 'Bills −5%'], tag: ['帳單−5%', '請求額−5%', 'bills −5%'] },
+    { id: 'shaku', name: ['尺玉', '尺玉', 'SHAKU'], cost: 12000, seats: 120, mins: 30, fx: ['開局送 1 件小物', '最初に縁起物ひとつ', '1 free relic to start'], tag: ['小物+1', '縁起物+1', '+1 relic'] }
+  ];
+  const HB_TIP = 50, HB_DAY = 3; // 每人領多少、一天放幾發（伺服器也擋）
+  const hb = { ok: false, dead: false, at: 0, off: 0, lit: {}, my: [], shots: [], poll: null, firing: false, win: null, page: null, calm: 0 };
+  let hbRpc = ladderRpc, hbArt = null;
+  const hbSave = () => { const h = save.hanabi; return h && Array.isArray(h.seen) ? h : (save.hanabi = { seen: [], pend: null }); };
+  const hbNow = () => Date.now() + hb.off; // 用伺服器的時間，手機時鐘不準也沒關係
+  const hbLeft = id => Math.max(0, ...(id ? [id] : Object.keys(hb.lit)).map(k => (hb.lit[k] || 0) - hbNow())); // 沒給種類＝亮最久的那一種
+  const hbLit = () => HB_KINDS.filter(k => hbLeft(k.id) > 0);
+  const hbClock = id => { const s = Math.ceil(hbLeft(id) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const hbSee = id => { const h = hbSave(); if (!h.seen.includes(id)) h.seen = h.seen.concat(id).slice(-30); persist(); };
+  const hbFetch = () => hbArt || (hbArt = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = './hanabi.js?v=1'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
+    s.onerror = () => { hbArt = null; s.remove(); no(new Error('hanabi')); };
+    document.head.appendChild(s);
+  }));
+  // 扣錢只有這一處：伺服器說那一發真的放出去了才扣，扣過就清掉 pend，不會扣兩次
+  function hbCharge(id) {
+    const p = hbSave().pend; if (!p || p.id !== id) return;
+    const k = HB_KINDS.find(x => x.id === p.kind);
+    save.gems = Math.max(0, save.gems - (k ? k.cost : 0)); save.hanabi.pend = null; persist();
+    if (hubGemsEl) hubGemsEl.textContent = save.gems;
+  }
+  function hbPoll() {
+    if (hb.dead) return Promise.reject(new Error('off'));
+    const asked = hbSave().pend; // 問的當下還沒送出的那一發，這次的回答不算數
+    return hb.poll || (hb.poll = hbRpc('hanabi_now', {}).then(d => {
+      hb.at = Date.now(); hb.ok = true; hb.off = Date.parse(d.now) - Date.now(); hb.lit = Object.fromEntries(Object.entries(d.lit || {}).map(([k, t]) => [k, Date.parse(t)])); hb.my = d.my || []; hb.shots = d.shots || [];
+      const p = hbSave().pend; // 上次送出後斷線：伺服器有收到就補扣，沒收到就當沒發生
+      if (p && !hb.firing) { if (hb.my.includes(p.id)) hbCharge(p.id); else if (asked && asked.id === p.id) { save.hanabi.pend = null; persist(); } }
+    }, e => { hb.at = Date.now(); if (/ 404\b/.test(String(e && e.message))) hb.dead = true; throw e; }).finally(() => { hb.poll = null; }));
+  }
+  const hbOpenTo = () => hb.ok && !hb.dead && save.tutorialDone && (save.clearedStages || []).length >= 3;
+  const hbNext = () => hb.shots.filter(s => !s.mine && !hbSave().seen.includes(s.id) && hbNow() - Date.parse(s.at) < 6e5).pop(); // 舊的先看
+  const hbLine = tip => (tip ? L('「接好，這是給你的！」', '「ほら、受け取って！」', '“Catch! This one’s yours.”') : L('「一起看花火吧！」', '「一緒に花火を見よう！」', '“Come watch the fireworks!”'));
+  const hbSound = loud => () => (save.settings.sfx && audioCtx ? { ac: audioCtx, vol: sfxScale() * loud } : null);
+  const hbBuzz = p => { if (save.settings.shake && navigator.vibrate) navigator.vibrate(p); };
+  // 回覆 again＝以前領過，那次沒收到回覆才補。
+  // 領打賞：開演就先跟伺服器要名額，要到了當場入帳，看到一半離開也不會不見
+  function hbClaim(s) {
+    if (s.claim) return s.claim;
+    return (s.claim = s.mine || (s.left <= 0 && !s.took) ? Promise.resolve() : hbRpc('hanabi_take', { p_id: s.id }).then(r => {
+      if (r && r.ok && !(r.again && hbSave().seen.includes(s.id))) { s.tip = true; save.gems += HB_TIP; hbSee(s.id); }
+    }).catch(() => {}));
+  }
+  // 主頁架子上的花火玉：放花火的入口，花火夜時順便顯示還剩多久
+  function hbShelf(hero) {
+    const box = hero && hero.querySelector('.home-shelf'); if (!box) return;
+    let b = box.querySelector('#parlorHanabiBtn');
+    const show = hbOpenTo() && !box.classList.contains('held') && (save.gems >= HB_KINDS[0].cost || hbLeft() > 0 || hb.my.length > 0);
+    if (!show) { if (b) b.remove(); box.classList.remove('four'); return; }
+    if (!b) {
+      b = document.createElement('button'); b.id = 'parlorHanabiBtn'; b.type = 'button'; b.className = 'shelf-item tappable';
+      b.innerHTML = '<canvas width="180" height="180"></canvas><strong></strong><em></em>';
+      b.addEventListener('click', () => { sfxWoodThud(); hbOpen(); });
+      box.insertBefore(b, box.querySelector('#parlorRegionBtn')); box.classList.toggle('four', box.children.length > 3);
+      hbFetch().then(A => A.ball(b.firstChild, 4, L(...HB_KINDS[4].name))).catch(() => {});
+    }
+    const on = hbLeft() > 0, t = on ? hbClock() : '', n = on ? L('花火夜', '花火の夜', 'Fireworks') : L('花火', '花火', 'Fireworks');
+    if (b.children[1].textContent !== n) b.children[1].textContent = n;
+    if (b.children[2].textContent !== t) b.children[2].textContent = t;
+  }
+  // 主頁重畫時把正在演的那扇窗接回去
+  function hbMount(hero) {
+    hbShelf(hero);
+    const w = hb.win; if (!w) return;
+    hero.classList.add('greeting', 'hanabi'); hero.querySelector('#parlorVista').appendChild(w.el); if (w.chute) hero.appendChild(w.chute);
+  }
+  function hbSay(hero, s, tip, secs) { // 排法和常客招呼同一套
+    const vista = hero.querySelector('#parlorVista'); if (!vista) return;
+    hero.querySelectorAll('.hb-who, .hb-line').forEach(x => x.remove());
+    const who = document.createElement('div'), say = document.createElement('div');
+    who.className = 'greet-who hb-who enter'; who.innerHTML = '<canvas width="150" height="180"></canvas>';
+    say.className = 'guest-say greet-say hb-line pop'; say.setAttribute('role', 'status');
+    say.innerHTML = `<b>${escHtml(s.name)}</b><span>${escHtml(hbLine(tip))}</span>`;
+    vista.appendChild(who); hero.appendChild(say);
+    if (window.drawStoryGuest) window.drawStoryGuest(who.firstChild, s.doll);
+    say.style.top = `${vista.offsetTop + Math.max(4, vista.offsetHeight - 14 - say.offsetHeight)}px`;
+    setTimeout(() => { say.remove(); who.classList.add('leave'); setTimeout(() => who.remove(), 450); }, secs * 1000);
+  }
+  function hbStop() {
+    const w = hb.win; if (!w) return;
+    hb.win = null; if (w.E) w.E.destroy(); w.el.remove(); if (w.chute) w.chute.remove();
+    document.querySelectorAll('.hb-who, .hb-line').forEach(x => x.remove());
+    document.querySelectorAll('.parlor-hero-card.hanabi').forEach(x => x.classList.remove('greeting', 'hanabi'));
+  }
+  function hbCaught(el) {
+    sfxChinJara(); if (hubGemsEl) hubGemsEl.textContent = save.gems;
+    if (!el) return;
+    const a = el.getBoundingClientRect(), p = document.createElement('div'); p.className = 'hb-plus'; p.textContent = `+${HB_TIP}`; p.style.left = `${a.left + 14}px`; p.style.top = `${a.top + 20}px`;
+    document.body.appendChild(p); setTimeout(() => p.remove(), 1100);
+  }
+  async function hbPlay(s) {
+    const w = hb.win = { s, el: document.createElement('div') };
+    w.el.className = 'hb-win';
+    try {
+      const A = await hbFetch(), hero = hubContent.querySelector('.parlor-hero-card');
+      if (hb.win !== w) return;
+      if (!hero || run || !onHome()) { hbStop(); return; }
+      hbClaim(s); hbMount(hero);
+      const at = () => w.el.closest('.parlor-hero-card');
+      w.E = A.create(w.el, { hub: true, still: stillMotion(), hold: () => hubCovered() || document.hidden, sound: hbSound(0.4), gone: hbStop });
+      w.E.perform(s.kind, {
+        open: () => { const h = at(); if (h) hbSay(h, s, false, 2.8); },
+        main: () => {
+          hbSee(s.id); const h = at(); if (!h || !s.tip) return false;
+          hbSay(h, s, true, 3);
+          const c = w.chute = document.createElement('canvas'); c.width = 180; c.height = 240; c.className = 'hb-chute'; w.E.chute(c);
+          const take = e => { if (e) e.stopPropagation(); if (s.got) return; s.got = true; hbCaught(c); c.remove(); w.chute = null; };
+          c.addEventListener('pointerdown', take); c.addEventListener('click', e => e.stopPropagation()); c.addEventListener('animationend', () => take());
+          c.style.setProperty('--hb-top', `${h.querySelector('#parlorVista').offsetTop + 10}px`); h.appendChild(c);
+          return true;
+        },
+        end: () => { if (!w.chute) { hbStop(); return; } const z = setInterval(() => { if (hb.win !== w) clearInterval(z); else if (!w.chute) { clearInterval(z); hbStop(); } }, 300); }
+      });
+    } catch (_) { hbStop(); hbSee(s.id); }
+  }
+  // 每秒看一次：在主頁閒著才問伺服器、才開演；打珠、看劇情、開著彈窗都不打斷
+  function hbTick() {
+    if (hb.dead || document.hidden || run || !authBooted || titleUp) return;
+    const home = onHome() && !hubView.classList.contains('hidden');
+    if (!home && !hb.page) return;
+    if (Date.now() - hb.at > 60000 && !hb.poll) hbPoll().catch(() => {});
+    if (hb.page) { hb.page.tick(); return; }
+    hbShelf(hubContent.querySelector('.parlor-hero-card'));
+    const busy = hb.win || greetDue || greetNow || hubCovered() || tourOpen() || document.querySelector('.modal:not(.hidden), #featModal');
+    hb.calm = busy ? 0 : hb.calm + 1;
+    const s = hb.calm >= 2 && save.tutorialDone && hbNext(); if (s) { hb.calm = 0; hbPlay(s); }
+  }
+  if (!globalThis.__SHOWA_HEADLESS) setInterval(hbTick, 1000);
+
+  // 大畫面：下面五顆花火玉，按住 0.9 秒點火。貴的東西不能一碰就花掉
+  function hbOpen(watch) {
+    if (hb.page) return;
+    hbStop();
+    const el = document.createElement('div'); el.id = 'hanabiPage'; el.setAttribute('role', 'dialog');
+    el.innerHTML = `<div class="hb-app"><div class="hb-stage"></div>
+      <div class="hb-top"><button class="hb-back" type="button">‹ ${L('返回', '戻る', 'Back')}</button><div class="hb-side"><div class="hb-gold"><i class="pu ingot"></i><span></span></div></div></div>
+      <div class="hb-say"><p><b></b><span></span></p><canvas width="240" height="300"></canvas></div>
+      <div class="hb-panel"><div class="hb-rack"></div><div class="hb-info"></div><button class="hb-fire" type="button"><i></i><span></span></button></div></div>`;
+    document.body.appendChild(el);
+    const $q = c => el.querySelector(c), app = $q('.hb-app'), fire = $q('.hb-fire'), say = $q('.hb-say');
+    let E = null, pick = 0, hold = 0, note = '', sayT = 0, wait = 2;
+    HB_KINDS.forEach((k, i) => { if (save.gems >= k.cost && !hbLeft(k.id)) pick = i; });
+    const full = () => hb.my.length >= HB_DAY;
+    const paint = () => {
+      const k = HB_KINDS[pick], lit = hbLeft(k.id) > 0;
+      $q('.hb-gold span').textContent = comma(save.gems);
+      [...$q('.hb-rack').children].forEach((b, i) => { b.className = i === pick ? 'on' : ''; b.setAttribute('aria-pressed', i === pick); const on = hbLeft(HB_KINDS[i].id) > 0; b.classList.toggle('lit', on); b.lastChild.textContent = on ? hbClock(HB_KINDS[i].id) : comma(HB_KINDS[i].cost); });
+      $q('.hb-info').textContent = note || (lit ? L(...k.fx) : L(`全服${k.fx[0]}・${k.mins} 分鐘`, `全員 ${k.fx[1]}・${k.mins}分`, `Everyone: ${k.fx[2]} · ${k.mins} min`));
+      fire.children[1].textContent = hb.firing ? '…' : lit ? L('還亮著', 'まだ咲いてます', 'Still lit') : full() ? L('明天再放', 'また明日', 'Back tomorrow') : L('按住點火', '長押しで点火', 'Hold to light');
+    };
+    const speak = (name, doll, tip, secs) => {
+      const v = say.querySelector('canvas'); if (window.drawStoryCut && v.dataset.id !== doll) { v.dataset.id = doll; window.drawStoryCut(v, doll); }
+      say.querySelector('b').textContent = name; say.querySelector('span').textContent = hbLine(tip); say.classList.add('on');
+      clearTimeout(sayT); sayT = setTimeout(() => say.classList.remove('on'), secs * 1000);
+    };
+    const play = (s, kind) => {
+      app.classList.add('show'); if (s) hbClaim(s);
+      E.perform(kind, {
+        open: () => speak(s ? s.name : ladderName(), s ? s.doll : dollMine(), false, 2.8),
+        main: () => { if (!s) return false; hbSee(s.id); const tip = !!s.tip && !s.got; if (tip) { s.got = true; speak(s.name, s.doll, true, 3); } return tip; },
+        end: () => { app.classList.remove('show'); say.classList.remove('on'); wait = 2; paint(); }
+      });
+    };
+    const shake = () => { const g = $q('.hb-gold'); g.classList.remove('no'); void g.offsetWidth; g.classList.add('no'); };
+    const drop = () => { clearTimeout(hold); hold = 0; fire.classList.remove('hold'); };
+    async function light() {
+      drop(); const k = HB_KINDS[pick]; if (hb.firing || save.gems < k.cost || hbLeft(k.id) > 0) return;
+      const cut = L('連不上，連線後再確認', 'つながりません。あとで確認します', 'No connection. We’ll check later');
+      if (hbSave().pend) { await hbPoll().catch(() => {}); if (hbSave().pend) { note = cut; paint(); return; } if (hb.page !== me || save.gems < k.cost || hbLeft(k.id) > 0) { paint(); return; } } // 上一發還不知道有沒有送到，先問清楚
+      hb.firing = true; note = ''; paint();
+      const id = crypto.randomUUID(); let sent = false;
+      try {
+        save.hanabi = { ...hbSave(), pend: { id, kind: k.id } }; persist(); // 先記下來再送：送到一半斷線，下次問伺服器就知道要不要扣
+        const r = await hbRpc('hanabi_fire', { p_id: id, p_kind: k.id, p_name: ladderName(), p_doll: dollMine() });
+        hbCharge(id); hb.lit = { ...hb.lit, [k.id]: Date.parse(r.until) }; hb.my = hb.my.concat(id); sent = true;
+      } catch (e) {
+        const m = String(e && e.message);
+        if (/daily limit/.test(m)) { save.hanabi.pend = null; persist(); hb.at = 0; note = L('今天放滿 3 發了', '今日はもう3発打ちました', 'That’s all 3 for today'); }
+        else if (/still lit/.test(m)) { save.hanabi.pend = null; persist(); note = L('剛剛有人放了這種', 'ひと足先に誰かが打ちました', 'Someone just lit this one'); }
+        else { hb.at = 0; note = cut; }
+      }
+      hb.firing = false;
+      if (!sent) { // 不確定有沒有送到：馬上再問一次，問到了才知道該不該扣
+        await hbPoll().then(() => { if (hb.my.includes(id)) { sent = true; note = ''; } else if (note === cut) note = L('沒放成，沒有扣金錠', '打てませんでした。金塊は減っていません', 'It didn’t go off. Nothing was charged'); }).catch(() => {});
+      }
+      if (hb.page !== me) return;
+      paint(); if (sent) play(null, k.id);
+    }
+    fire.addEventListener('pointerdown', e => {
+      e.preventDefault(); getAudio(); if (hold || hb.firing || !E || !E.idle || full() || hbLeft(HB_KINDS[pick].id) > 0) return;
+      if (save.gems < HB_KINDS[pick].cost) { shake(); return; }
+      note = ''; paint(); fire.classList.add('hold'); hold = setTimeout(light, 900);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => fire.addEventListener(n, drop));
+    fire.addEventListener('contextmenu', e => e.preventDefault());
+    const blur = () => { if (document.hidden) drop(); }; document.addEventListener('visibilitychange', blur);
+    const me = hb.page = {
+      drop, get E() { return E; },
+      tick() { paint(); if (!E || !E.idle || hold || hb.firing) return; if (wait > 0) { wait -= 1; return; } const s = hbNext(); if (s) play(s, s.kind); },
+      close() { drop(); clearTimeout(sayT); document.removeEventListener('visibilitychange', blur); if (E) E.destroy(); el.remove(); hb.page = null; renderHub(); }
+    };
+    $q('.hb-back').addEventListener('click', () => { sfxWoodThud(); me.close(); });
+    hbFetch().then(A => {
+      if (hb.page !== me) return;
+      HB_KINDS.forEach((k, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', L(...k.name)); b.innerHTML = '<canvas width="180" height="180"></canvas><span></span>';
+        A.ball(b.firstChild, i, L(...k.name)); b.addEventListener('click', () => { if (hold || hb.firing) return; pick = i; note = ''; sfxWoodThud(); paint(); }); $q('.hb-rack').appendChild(b);
+      });
+      E = A.create($q('.hb-stage'), { still: stillMotion(), sound: hbSound(1), buzz: hbBuzz, tip: HB_TIP, word: L('接住！', 'キャッチ！', 'Catch!'), hold: () => document.hidden, caught: () => { hbCaught(null); paint(); } });
+      if (window.warmStoryCut) window.warmStoryCut([dollMine()]);
+      paint(); if (watch) play(watch, watch.kind);
+    }).catch(() => { if (hb.page === me) me.close(); });
+    paint();
+  }
+
   // 手機常常只是切出去再回來：離開半小時以上，也算重新打開一次
   if (!globalThis.__SHOWA_HEADLESS) {
     let hidAt = 0;
