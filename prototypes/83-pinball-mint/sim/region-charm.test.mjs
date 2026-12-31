@@ -1,4 +1,4 @@
-// 地區御守：一區 3 關都蓋「極」才有、最多帶 3 個、只在主線生效、四個效果都有作用
+// 地區御守：一區 3 關都蓋「松」才有、最多帶 3 個、只在主線生效、四個效果都有作用
 // 用法：node sim/region-charm.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -9,8 +9,8 @@ const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 
 const seals = (n, t = 3) => Object.fromEntries([...Array(n).keys()].map(i => [i, t]));
 const load = (stageSeals, off = []) => loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, clearedStages: [...Array(30).keys()], storySeen: { prologue: 1 }, stageSeals, regionCharmOff: off } });
 
-ok(load(seals(2)).regionCharmsOwned().length === 0 && load(seals(12, 2)).regionCharmsOwned().length === 0, '三關沒蓋滿、或只到參倍：沒有');
-ok(load(seals(3)).regionCharmsOwned().join() === 'rg_lava', '九州 3 關都「極」：火山石');
+ok(load(seals(2)).regionCharmsOwned().length === 0 && load(seals(12, 2)).regionCharmsOwned().length === 0, '三關沒蓋滿、或只到「竹」：沒有');
+ok(load(seals(3)).regionCharmsOwned().join() === 'rg_lava', '九州 3 關都「松」：火山石');
 const a = load(seals(12));
 ok(a.regionCharmsOwned().length === 4 && a.regionCharmsOn().length === 3 && a.REGION_CHARM_MAX === 3, '四個全拿到，只帶 3 個');
 const last = a.regionCharmsOwned().find(x => !a.regionCharmsOn().includes(x)), first = a.regionCharmsOn()[0];

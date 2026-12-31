@@ -3352,7 +3352,7 @@
   function mainCharmsOwned() { if (!Array.isArray(save.mainCharms)) save.mainCharms = []; return save.mainCharms; }
   // 這一局有帶就回傳效果值，沒帶回傳 null
   function mainCharmVal(id) { return run && run.mainCharms && run.mainCharms.includes(id) ? charmDef(id).val : null; }
-  // ---- 地區御守（2026-12-17 使用者拍板：一區 3 關都蓋到「極」送一個，最多帶 REGION_CHARM_MAX 個）----
+  // ---- 地區御守（2026-12-17 使用者拍板：一區 3 關都蓋到「松」送一個，最多帶 REGION_CHARM_MAX 個）----
   // 不用儲值；跟主線御守一樣只在主線闖關生效，另外算名額。有沒有拿到直接看朱印（regionSeal），不另外存
   const REGION_CHARM_MAX = 3;
   const REGION_CHARMS = {
@@ -4858,10 +4858,10 @@
       fdBall(c, x, y);
       if (hit) fdText(c, '$$$', 168, 36, 30);
     },
-    double(c, s) { // 帳單蓋上朱印：倍 → 參 → 極
+    double(c, s) { // 帳單蓋上朱印：梅 → 竹 → 松
       const t = s % 3.6, n = Math.min(3, Math.floor(t / 0.9) + 1), k = t % 0.9;
       c.fillStyle = '#eae3d0'; c.strokeStyle = '#29211f'; c.lineWidth = 3; c.fillRect(54, 18, 192, 134); c.strokeRect(54, 18, 192, 134);
-      fdText(c, `$${(400 * BILL_TIERS[n].mult).toLocaleString()}`, 150, 50, 30, '#29211f');
+      fdText(c, `$${(400 * tiersOf({ ch: 1 })[n].mult).toLocaleString()}`, 150, 50, 30, '#29211f');
       [1, 2, 3].forEach((z, i) => {
         const x = 94 + i * 56, on = i < n, pop = on && i === n - 1 && t < 2.7 ? 1 + 0.6 * Math.max(0, 1 - k / 0.18) : 1;
         c.save(); c.translate(x, 112); c.scale(pop, pop);
@@ -9176,7 +9176,7 @@
       const items = bookKind === 'charm'
         ? Object.keys(MAIN_CHARMS).concat(Object.keys(REGION_CHARMS)).map(id => {
           const ch = charmDef(id), own = mcOwn.includes(id);
-          const how = REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「極」`, `${regionShort(ch.ch)}3台とも「極」`, `All 3 in ${regionShort(ch.ch)} at x4`) : L('商店的酉市熊手', 'ショップの熊手', 'Lucky Rake in the shop');
+          const how = REGION_CHARMS[id] ? L(`${regionShort(ch.ch)} 3 關都「松」`, `${regionShort(ch.ch)}3台とも「松」`, `All 3 in ${regionShort(ch.ch)} at III`) : L('商店的酉市熊手', 'ショップの熊手', 'Lucky Rake in the shop');
           return { id, own, name: L(ch.zh, ch.ja, ch.en), say: L(...ch.desc(ch.val)), how: own ? '' : how };
         })
         : RELICS.slice().sort((x, y) => found.includes(y.id) - found.includes(x.id)).map(rel => {
@@ -10097,7 +10097,7 @@
     openModeSheet({
       title: L('主線御守', 'ステージ御守', 'Stage Charms'),
       sheet: () => ({
-        raw: (!FULL_TEST && !featureOn('double') ? '' : `<p class="kit-how"><span>${L('一區 3 關都蓋「極」送 1 個', '1地域3台とも「極」で1個', 'x4 on all 3 stages of a region')}</span><b>${on.length}/${REGION_CHARM_MAX}</b></p>${Object.keys(REGION_CHARMS).map(row).join('')}`) + autoKit().map(autoRow).join(''),
+        raw: (!FULL_TEST && !featureOn('double') ? '' : `<p class="kit-how"><span>${L('一區 3 關都蓋「松」送 1 個', '1地域3台とも「松」で1個', 'Seal III on all 3 stages of a region')}</span><b>${on.length}/${REGION_CHARM_MAX}</b></p>${Object.keys(REGION_CHARMS).map(row).join('')}`) + autoKit().map(autoRow).join(''),
         buttons: []
       })
     });
@@ -10131,7 +10131,7 @@
   }
   function openBillTier(st) {
     const got = stageSeal(st.id), ch = st.ch || 0, cr = VS_COS.crest.find(x => x.sealTri === ch), nm = regionShort(ch), fee = stageEntryFee(st);
-    const top = tiersOf(st)[3].name, rc = REGION_CHARMS[regionCharmOf(ch)], three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
+    const top = tiersOf(st)[3].name, mid = tiersOf(st)[2].name, rc = REGION_CHARMS[regionCharmOf(ch)], three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
     const row = i => {
       const t = tiersOf(st)[i], ok = billTierCan(st.id, i), last = Math.round(st.bills[st.bills.length - 1] * t.mult);
       return `<button type="button" class="tier-row${i <= got ? ' got' : ''}" data-tier="${i}" ${ok ? '' : 'disabled'}><i>${L(...t.seal)}</i>
@@ -10142,7 +10142,7 @@
       title: L('加倍帳單', '倍の請求', 'Raised Bills'),
       sheet: () => ({
         raw: `<h3 class="tier-name">${escHtml(stageTitle(st))}</h3>${[1, 2, 3].map(row).join('')}
-          ${cr ? `<div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`名札花紋「${cr.zh}」`, `名札の紋「${cr.ja}」`, `${cr.en} plate crest`)}</b></div>` : ''}
+          ${cr ? `<div class="tier-goal"><span>${L(`${nm} 3 關都「${mid[0]}」`, `${nm}3台とも「${mid[1]}」`, `All 3 in ${nm} at ${mid[2]}`)} <u>${count(2)}/3</u></span><b>${L(`名札花紋「${cr.zh}」`, `名札の紋「${cr.ja}」`, `${cr.en} plate crest`)}</b></div>` : ''}
           <div class="tier-goal"><span>${L(`${nm} 3 關都「${top[0]}」`, `${nm}3台とも「${top[1]}」`, `All 3 in ${nm} at ${top[2]}`)} <u>${count(3)}/3</u></span><b>${rc ? L(`御守「${rc.zh}」`, `御守「${rc.ja}」`, rc.en) : L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
         buttons: []
       })
@@ -12808,16 +12808,13 @@
   }
 
   // 加倍帳單（主線 30 關，過關後才能打）：三枚朱印依序蓋，首次各給一筆金錠。
-  // 一區三關都蓋到「參倍」送該區名札花紋、都蓋到「極」送地區御守（REGION_CHARMS）、制霸頭銜換金色
-  const BILL_TIERS = [null,
-    { mult: 2, name: ['倍', '倍', 'x2'], seal: ['倍', '倍', '×2'] },
-    { mult: 3, name: ['參倍', '参倍', 'x3'], seal: ['參', '参', '×3'] },
-    { mult: 4, name: ['極', '極', 'x4'], seal: ['極', '極', '×4'] } // 養成拉滿、沒儲值的熟手在第 7～9 關剛好打得到；再高就沒人過得了
-  ];
-  // 第 9、10 區帳單本來就緊，倍率另外定，印改「梅竹松」（2026-12-31 量 120 局：養成拉滿、沒儲值，最高那枚約兩成過，見 sim/bill-tier.bench.mjs）
+  // 一區三關都蓋到第二枚送該區名札花紋、都蓋滿第三枚送地區御守（REGION_CHARMS）、制霸頭銜換金色
+  // 印一律「梅竹松」，倍率照關量出來訂（2026-12-31，sim/bill-tier.bench.mjs）：越前面帳單越鬆，倍率要越高才有挑戰
   const PLUM = [['梅', '梅', 'I'], ['竹', '竹', 'II'], ['松', '松', 'III']], plumSet = ms => [null, ...ms.map((mult, i) => ({ mult, name: PLUM[i], seal: PLUM[i] }))];
-  const BILL_TIERS_LATE = { 8: plumSet([1.5, 2, 3]), 9: plumSet([1.2, 1.5, 2]) };
-  const tiersOf = st => BILL_TIERS_LATE[st.ch || 0] || BILL_TIERS;
+  const BILL_TIERS = plumSet([2, 3, 4]); // 第 13～24 關
+  const BILL_TIERS_CH = { 0: plumSet([10, 30, 80]), 1: plumSet([5, 15, 40]), 2: plumSet([5, 12, 30]), 3: plumSet([3, 5, 8]), 8: plumSet([1.5, 2, 3]), 9: plumSet([1.2, 1.5, 2]) };
+  const BILL_TIERS_ID = { 9: plumSet([4, 10, 20]) }; // 第 10 關比同區的第 11、12 關鬆很多，自己一組
+  const tiersOf = st => BILL_TIERS_ID[st.id] || BILL_TIERS_CH[st.ch || 0] || BILL_TIERS;
   const BILL_TIER_STAGES = 30;
   const stageSeal = id => Math.min(3, Number((save.stageSeals || {})[id]) || 0);
   const billTierCan = (id, tier) => id < BILL_TIER_STAGES && tier >= 1 && tier <= 3 && featureOn('double') && (save.clearedStages || []).includes(id) && stageSeal(id) >= tier - 1;
@@ -14350,7 +14347,7 @@
       { target: '.region-nav-bar', title: L('左右箭頭，換地區', '左右の矢印で地域を替える', 'Arrows switch regions'), body: '' }
     ] },
     { id: 'double', when: () => onRegion() && featureOn('double'), steps: () => [
-      { target: '.tix-seals', title: L('打過的關，可以加倍帳單', 'クリア済みの台は、倍の請求に挑める', 'Raise the bills on cleared stages'), body: L('過了就蓋一個朱印\n一區三關都蓋到「極」，送地區御守', 'クリアで朱印を1つ\n3台すべて「極」で地域のお守り', 'Each win stamps a red seal\nMax all three for a region charm') }
+      { target: '.tix-seals', title: L('打過的關，可以加倍帳單', 'クリア済みの台は、倍の請求に挑める', 'Raise the bills on cleared stages'), body: L('過了就蓋一個朱印\n一區三關都蓋到「松」，送地區御守', 'クリアで朱印を1つ\n3台すべて「松」で地域のお守り', 'Each win stamps a red seal\nMax all three for a region charm') }
     ] },
     { id: 'upgrades', when: () => activeTab === 'shop' && shopView === 'upgrades', steps: () => [
       { target: '.gwall-board', title: L('挑一顆齒輪', '歯車を1つ選ぶ', 'Pick a gear'), body: '' },
@@ -16641,7 +16638,7 @@
       { id: 'mei', zh: '名人紋', ja: '名人紋', en: 'Master Crest', rank: 4, g: '名' },
       { id: 'tatsu', zh: '達人紋', ja: '達人紋', en: 'Grandmaster Crest', rank: 5, g: '達' },
       { id: 'ban', zh: '番長紋', ja: '番長紋', en: 'Boss Crest', rank: 6, g: '番' },
-      // 加倍帳單：該區三關都蓋到「參倍」送（sealTri = 地區編號），手機自己判斷
+      // 加倍帳單：該區三關都蓋到「竹」送（sealTri = 地區編號），手機自己判斷
       { id: 'k_0', zh: '阿蘇', ja: '阿蘇', en: 'Mt. Aso', sealTri: 0, g: '山' },
       { id: 'k_1', zh: '鳴門', ja: '鳴門', en: 'Naruto', sealTri: 1, g: '渦' },
       { id: 'k_2', zh: '嚴島', ja: '厳島', en: 'Itsukushima', sealTri: 2, g: '鳥' },
@@ -16700,7 +16697,7 @@
       { id: 'd_8', zh: '銀座賭王', ja: '銀座の勝負師', en: 'Ginza High Roller', duel: 8 },
       // 地區制霸頭銜：該區 3 關全過就有（region = 地區編號），手機自己判斷，伺服器不管
       ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `c_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, region: ch })),
-      // 加倍帳單：該區三關都蓋到「極」，制霸頭銜換成金色（sealMax = 地區編號）
+      // 加倍帳單：該區三關都蓋到「松」，制霸頭銜換成金色（sealMax = 地區編號）
       ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `g_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, sealMax: ch }))
     ],
     // 名札款式：整塊名札的材質。價格跟花紋同一級；青瓷與老舖看板是單機掙的，不賣
@@ -19382,7 +19379,7 @@
   // 買不到的款式：怎麼拿到
   function lookHow(it) {
     if (it.region != null) return L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
-    if (it.sealTri != null) return L(`${regionShort(it.sealTri)} 3 關都過「參倍」送`, `${regionShort(it.sealTri)}3台すべて「参倍」で進呈`, `Beat all 3 in ${regionShort(it.sealTri)} at x3`);
+    if (it.sealTri != null) { const mid = tiersOf({ ch: it.sealTri })[2].name; return L(`${regionShort(it.sealTri)} 3 關都過「${mid[0]}」送`, `${regionShort(it.sealTri)}3台すべて「${mid[1]}」で進呈`, `Beat all 3 in ${regionShort(it.sealTri)} at ${mid[2]}`); }
     if (it.sealMax != null) { const top = tiersOf({ ch: it.sealMax })[3].name; return L(`${regionShort(it.sealMax)} 3 關都過「${top[0]}」送`, `${regionShort(it.sealMax)}3台すべて「${top[1]}」で進呈`, `Beat all 3 in ${regionShort(it.sealMax)} at ${top[2]}`); }
     if (it.ym && (it.stier > 6 || it.ym !== passSeason().id)) { // 過去的季，或名次頭銜
       const [y, m] = it.ym.split('-'), t = SEASON_TITLE[it.stier], mn = PASS_MONTHS[m - 1];
