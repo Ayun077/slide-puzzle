@@ -28,6 +28,17 @@
     }
     return 150;
   }
+  const tapeTilt = (y) => Math.atan2(tapeX(y - 12) - tapeX(y + 12), 24);
+  /* 紙條正面：出紙口到翻過去的摺邊 */
+  const FRONT = [[262, 588], [262, 536], [252, 502], [306, 452], [334, 492], [340, 548], [340, 588]];
+  /* 字、紅字、雨滴都是跟背景同一支筆畫的小圖（python tools/story_cat.py --install bits），一格 80×60 */
+  const bits = new Image();
+  function bit(c, i, x, y, a) {
+    if (!bits.naturalWidth) return;
+    c.save(); c.translate(x, y); if (a) c.rotate(a);
+    c.drawImage(bits, i % 5 * 160, Math.floor(i / 5) * 120, 160, 120, -40, -30, 80, 60);
+    c.restore();
+  }
   const ARCH = [[128, 600], [132, 520], [150, 474], [174, 440], [210, 424], [250, 417], [290, 424], [322, 446], [346, 500], [350, 600]];
   function office(c, t) {
     c.save();
@@ -39,37 +50,38 @@
     ARCH.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])));
     c.closePath(); c.clip('evenodd');
     for (let i = 0; i < 40; i++) {
-      const len = 26 + rnd(i) * 34;
       const y = 80 + ((rnd(i + 50) * 420 + t * (520 + rnd(i + 90) * 220)) % 430);
-      const x = 40 + rnd(i + 200) * 250;
-      line(c, [x + 8, y], [x, y + len], 3.2, 'rgb(176,192,224)');
+      bit(c, 7 + i % 3, 44 + rnd(i + 200) * 250, y + 20);
     }
     c.restore();
 
-    const run = (t * 74) % 78;
+    /* 紙條上的字：從出紙口往上走、翻過去、再從左邊垂下來，全用同一支筆的字 */
+    const roll = Math.floor(t * 74 / 78), run = (t * 74) % 78;
+    const mark = (n) => ((n % 3) + 3) % 3;
+    c.save();
+    c.beginPath(); c.rect(90, 582, 130, 500); c.clip();
     for (let i = -1; i < 8; i++) {
-      const y = 590 + i * 78 + run;
-      for (let j = 0; j < 2; j++) {
-        const yy = y + j * 18;
-        if (yy < 578 || yy > 1070) continue;
-        const x = tapeX(yy) - 25;
-        line(c, [x, yy], [x + (j ? 34 : 50), yy + 1], 5, INK);
-      }
-      const s = y + 48;
-      if ((i + 100 - Math.floor(t * 74 / 78)) % 3 === 0 && s > 590 && s < 1060) {
-        const x = tapeX(s);
-        c.lineWidth = 5; c.strokeStyle = RED;
-        poly(c, [[x - 11, s], [x, s - 10], [x + 11, s], [x, s + 10]]); c.stroke();
-      }
+      const y = 599 + i * 78 + run, n = i - roll;
+      bit(c, mark(n), tapeX(y), y, tapeTilt(y));
+      if (mark(n) === 0) bit(c, 3, tapeX(y + 39), y + 39, tapeTilt(y + 39));
     }
+    c.restore();
+    c.save();
+    poly(c, FRONT); c.clip();
+    for (let i = -1; i < 3; i++) {
+      const y = 632 - i * 78 - run, n = i - roll;
+      bit(c, mark(n), 303, y);
+      if (mark(n) === 0) bit(c, 3, 303, y - 39);
+    }
+    c.restore();
 
     const beat = Math.floor(t * 9);
     for (let n = 0; n < 2; n++) {
       const k = Math.floor(rnd(beat + n * 31) * 15), i = k % 5, j = Math.floor(k / 5);
       c.fillStyle = '#365a68';
-      c.fillRect(225 + i * 22 - j * 4, 613 + j * 11, 16, 9);
+      c.fillRect(224 + i * 22 - j * 4, 612 + j * 11, 18, 11);
     }
-    if (Math.floor(t * 2.4) % 2) { c.fillStyle = RED; c.fillRect(351, 617, 26, 16); }
+    if (Math.floor(t * 2.4) % 2) { c.fillStyle = RED; c.fillRect(353, 619, 22, 12); }
 
     const f = rnd(Math.floor(t * 11));
     if (t % 5.2 < 0.9 && f > 0.45) {
@@ -140,7 +152,8 @@
     const c = canvas.getContext('2d');
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, canvas.width, canvas.height);
-    c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    const kx = canvas.width / (W - 10), ky = canvas.height / (H - 16);
+    c.setTransform(kx, 0, 0, ky, -5 * kx, -8 * ky); // 底圖四邊各裁掉 5、8（bg_art.py 的 render）
     c.lineCap = 'butt';
     SCENES[key](c, now);
   }
@@ -163,6 +176,7 @@
       canvas.className = 'vn-fx';
       canvas.setAttribute('aria-hidden', 'true');
     }
+    if (!bits.src) bits.src = 'assets/story/bits.webp?v=1';
     box.appendChild(canvas);
     key = name; start = 0;
     if (still()) root.requestAnimationFrame(() => { if (key) paint(3); });

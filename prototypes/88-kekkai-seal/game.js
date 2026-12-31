@@ -5808,7 +5808,7 @@
     underpass: 'assets/bg/underpass.jpg',
     shrine: 'assets/bg/shrine.jpg',
     inari: 'assets/bg/inari.jpg',
-    office: 'assets/bg/office.jpg?v=3',
+    office: 'assets/bg/office.jpg?v=4',
     mansion: 'assets/bg/mansion.jpg',
     forest: 'assets/bg/forest.jpg',
     harbor: 'assets/bg/harbor.jpg',
@@ -5967,7 +5967,7 @@
     const before = storyQueue[storyIdx - 1];
     storyAct = s.act || (storyAct && before && slideBg(before) === slideBg(s) && !storyOverlay.classList.contains('is-prologue') ? storyAct : '');
     aimStory();
-    if (storyActor) window.KekkaiStoryCat.play(slideBg(s), storyAct);
+    if (storyActor) window.KekkaiStoryCat.play(slideBg(s), storyAct, storyQueue.slice(storyIdx + 1).map((q) => q.act).filter(Boolean).slice(0, 2));
     typeText(s.text);
   }
 
