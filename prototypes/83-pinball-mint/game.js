@@ -1238,7 +1238,7 @@
       win: ['「拿去吧，這些錢是乾淨的。」', '「持っていけ。これは綺麗な金だ。」', '"Take it. This money\'s clean."'],
       lose: ['「我贏了。別擔心，不收你錢。」', '「俺の勝ちだ。安心しろ、金は取らん。」', '"I win. Don\'t worry, no charge."'] }
   };
-  const guestPrize = () => Math.max(30, Math.round(newestStageFee() / GUEST_PER_DAY / 10) * 10); // 三次約等於最新一關的門票
+  const guestPrize = () => Math.max(30, Math.round(rewardFee() / GUEST_PER_DAY / 10) * 10); // 三次約等於最新一關的門票，500 封頂
   function guestSt() {
     const g = save.guest && typeof save.guest === 'object' ? save.guest : (save.guest = { miss: 0, d: '', n: 0, prev: '' });
     if (g.d !== getTodayKey()) { g.d = getTodayKey(); g.n = 0; }
@@ -3200,7 +3200,7 @@
   const WEEK_WAVES = 5;
   const WEEK_BILLS = [650, 1700, 3800, 7200, 12000]; // 不用來判定破產，只給「本波帳單幾成」的補給當基準
   const WEEK_UPS = Object.freeze({ extraDrops: 1, wrenchUses: 1, draftSlots: 1, tulipBoost: 1 });
-  const WEEK_REWARDS = [80, 140, 220];
+  const WEEK_REWARDS = [160, 280, 460];
   // 達標分數用的強弱係數（sim/week-fit.bench.mjs 用自動玩家跑出來的，改盤面或彈珠數值後要重跑）
   // 2026-12-29（加注連繩、放長繩子）：拿掉拍台後 420 組各 5 局，組合誤差 0.165（ln），最大單局 $474,492。
   // tier 是「達標分數 ÷ 自動玩家預測營收」。自動玩家亂射，真人約是它的四倍半以上，所以門檻是 2／4／7 倍；以前 0.85／1.25／2 太簡單
@@ -3651,7 +3651,13 @@
   function stage0FarmReward(alreadyCleared) {
     return alreadyCleared ? 30 : STAGES[0].reward;
   }
-  const repeatReward = st => (st.id === 0 ? stage0FarmReward(true) : Math.max(35, Math.round(st.reward * 0.72)));
+  // 重打：每天第一次照給，之後退門票再加 REPLAY_TIP（2026-12-31 使用者定案：金錠要限縮，讓人去玩挑戰頁）
+  // 還有主線沒過、又付不起下一關門票時照舊全額，不然會卡關。first＝今天第一次、poor＝缺門票、thin＝只退門票
+  const REPLAY_TIP = 30;
+  const replayKind = () => (save.gems < newestStageFee() && STAGES.some(s => (s.ch || 0) < CAMPAIGN_CHAPTERS && !save.clearedStages.includes(s.id)) ? 'poor' : (save.dailyStats || {}).replays ? 'thin' : 'first');
+  const replayBase = (st, kind) => (kind === 'thin' ? stageEntryFee(st) + REPLAY_TIP : Math.max(35, Math.round(st.reward * 0.72)));
+  const repeatReward = st => (st.id === 0 ? stage0FarmReward(true) : replayBase(st, replayKind()));
+  const rewardFee = () => Math.min(500, newestStageFee()); // 懸賞、客人、蓋章照門票放大，到 500 封頂
   // 錢不夠付最新一關時，推薦一關已經過的「先打後付」：不先收門票，過關才從獎金扣，沒過就沒有獎金也不欠錢
   // 挑期望值最高的。把握＝上次賺超過帳單多少＋離最新進度多遠（養成變強了）。首領關不推薦：難，而且客人不會來
   // 取前三名裡淨賺差不多的（至少第一名的六成），推薦最久沒過的那關：過一次就換，不會一直刷同一關
@@ -4504,7 +4510,7 @@
     return n;
   }
   // 懸賞金錠跟著最新一關入場費走：三張合計約七成入場費；前期至少給底價的兩倍（底價＝上面表裡的 reward）
-  function questReward(base) { return Math.max(base * 2, Math.round(newestStageFee() * base / 150 / 10) * 10); }
+  function questReward(base) { return Math.max(base * 2, Math.round(rewardFee() * base / 150 / 10) * 10); }
 
   // 地區制霸：一區 3 關全過，當下發制霸賞＋送頭銜。舊的九州／四國／京阪制霸成就併進這裡（領過的不重發金錠）
   // ---- 功能照通關進度一項一項開（2026-12-15 重排，使用者：「功能都按通關進度解鎖，解鎖時提供教學」）----
@@ -8252,7 +8258,7 @@
   const DAILY_BILLS = [[5, 14500], [9, 15000], [12, 16000], [16, 17500], [22, 20500], [30, 53000]];
   const DAILY_FIT = [0.93, 0.84, 0.74, 0.7, 0.58, 0.96, 0.99, 0.85, 1.09, 1.15, 0.65, 0.99, 1.13, 0.86, 1.0, 1.47, 1.05, 1.46, 0.77, 1.5, 1.03, 1.02, 0.88, 1.47, 0.83, 0.83, 1.04, 1.0, 1.88, 1.42];
   // 一局三個印，賺到帳單的幾倍就蓋到哪。以前只有「過／沒過」，強的人一定過（2026-12-30 使用者：「每日挑戰太簡單」）；金錠總數照舊 140
-  const DAY_SEALS = [{ x: 1, pay: 60, zh: ['過', '済', 'PASS'] }, { x: 2, pay: 40, zh: ['倍', '倍', '×2'] }, { x: 3, pay: 40, zh: ['參', '参', '×3'] }];
+  const DAY_SEALS = [{ x: 1, pay: 100, zh: ['過', '済', 'PASS'] }, { x: 2, pay: 70, zh: ['倍', '倍', '×2'] }, { x: 3, pay: 70, zh: ['參', '参', '×3'] }];
   const daySealsOf = pct => DAY_SEALS.filter(s => pct >= s.x * 100).length;
   const dayTargets = bill => DAY_SEALS.map(s => bill * s.x);
   // 帳單照過了幾關，也看改造買到哪：同樣過 14 關，改造全滿的人賺得比別人多好幾倍
@@ -8829,7 +8835,7 @@
                   ${artDrop ? `<span class="ks" role="button" aria-label="${T(artDrop.piece, 'name')}"><canvas class="keepsake-mini-cv" data-ks="${artDrop.piece.id}" data-owned="${hasArt ? 1 : 0}" width="44" height="44"></canvas></span>` : ''}
                   <i class="stage-caret"></i>
                 </div>
-                ${sealOn ? '<div class="tix-marks">' : ''}${sealOn ? `<button type="button" class="tix-seals" aria-label="${L('加倍帳單', '倍の請求', 'Raised bills')}">${[1, 2, 3].map(i => `<i class="${i <= got ? 'on' : i === got + 1 ? 'next' : ''}">${L(...BILL_TIERS[i].seal)}</i>`).join('')}</button>` : ''}${sealOn ? '</div>' : ''}
+                ${sealOn ? '<div class="tix-marks">' : ''}${sealOn ? `<button type="button" class="tix-seals" aria-label="${L('加倍帳單', '倍の請求', 'Raised bills')}">${[1, 2, 3].map(i => `<i class="${i <= got ? 'on' : i === got + 1 ? 'next' : ''}">${L(...tiersOf(st)[i].seal)}</i>`).join('')}</button>` : ''}${sealOn ? '</div>' : ''}
               </div>
               <button class="stage-go" ${stUnlocked ? '' : 'disabled'} aria-label="${stUnlocked ? L('開始', '開始', 'Play') : L('先過上一關', '前の盤をクリア', 'Clear the previous stage')}">${
                 !stUnlocked
@@ -10125,9 +10131,9 @@
   }
   function openBillTier(st) {
     const got = stageSeal(st.id), ch = st.ch || 0, cr = VS_COS.crest.find(x => x.sealTri === ch), nm = regionShort(ch), fee = stageEntryFee(st);
-    const rc = REGION_CHARMS[regionCharmOf(ch)], three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
+    const top = tiersOf(st)[3].name, rc = REGION_CHARMS[regionCharmOf(ch)], three = STAGES.filter(x => x.ch === ch), count = t => three.filter(x => stageSeal(x.id) >= t).length;
     const row = i => {
-      const t = BILL_TIERS[i], ok = billTierCan(st.id, i), last = st.bills[st.bills.length - 1] * t.mult;
+      const t = tiersOf(st)[i], ok = billTierCan(st.id, i), last = Math.round(st.bills[st.bills.length - 1] * t.mult);
       return `<button type="button" class="tier-row${i <= got ? ' got' : ''}" data-tier="${i}" ${ok ? '' : 'disabled'}><i>${L(...t.seal)}</i>
         <span><b>${L('帳單', '請求', 'Bills')} ×${t.mult}</b><small>${L('最後一波', '最終波', 'Last wave')} $${last.toLocaleString()}</small></span>
         <em>${!ok ? uiIcon('lock') : i <= got ? L('再打', '再挑戦', 'Again') : `<i class="pu ingot"></i>+${billTierReward(st, i)}`}</em></button>`;
@@ -10136,8 +10142,8 @@
       title: L('加倍帳單', '倍の請求', 'Raised Bills'),
       sheet: () => ({
         raw: `<h3 class="tier-name">${escHtml(stageTitle(st))}</h3>${[1, 2, 3].map(row).join('')}
-          <div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`名札花紋「${cr.zh}」`, `名札の紋「${cr.ja}」`, `${cr.en} plate crest`)}</b></div>
-          <div class="tier-goal"><span>${L(`${nm} 3 關都「極」`, `${nm}3台とも「極」`, `All 3 in ${nm} at x4`)} <u>${count(3)}/3</u></span><b>${rc ? L(`御守「${rc.zh}」`, `御守「${rc.ja}」`, rc.en) : L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
+          ${cr ? `<div class="tier-goal"><span>${L(`${nm} 3 關都「參倍」`, `${nm}3台とも「参倍」`, `All 3 in ${nm} at x3`)} <u>${count(2)}/3</u></span><b>${L(`名札花紋「${cr.zh}」`, `名札の紋「${cr.ja}」`, `${cr.en} plate crest`)}</b></div>` : ''}
+          <div class="tier-goal"><span>${L(`${nm} 3 關都「${top[0]}」`, `${nm}3台とも「${top[1]}」`, `All 3 in ${nm} at ${top[2]}`)} <u>${count(3)}/3</u></span><b>${rc ? L(`御守「${rc.zh}」`, `御守「${rc.ja}」`, rc.en) : L('頭銜變金色', '称号が金色に', 'Gold title')}</b></div>`,
         buttons: []
       })
     });
@@ -12801,31 +12807,36 @@
     return true;
   }
 
-  // 加倍帳單（第 1～12 關，過關後才能打）：三枚朱印依序蓋，首次各給一筆金錠。
+  // 加倍帳單（主線 30 關，過關後才能打）：三枚朱印依序蓋，首次各給一筆金錠。
   // 一區三關都蓋到「參倍」送該區名札花紋、都蓋到「極」送地區御守（REGION_CHARMS）、制霸頭銜換金色
   const BILL_TIERS = [null,
     { mult: 2, name: ['倍', '倍', 'x2'], seal: ['倍', '倍', '×2'] },
     { mult: 3, name: ['參倍', '参倍', 'x3'], seal: ['參', '参', '×3'] },
     { mult: 4, name: ['極', '極', 'x4'], seal: ['極', '極', '×4'] } // 養成拉滿、沒儲值的熟手在第 7～9 關剛好打得到；再高就沒人過得了
   ];
-  const BILL_TIER_STAGES = 12;
+  // 第 9、10 區帳單本來就緊，倍率另外定，印改「梅竹松」（2026-12-31 量 120 局：養成拉滿、沒儲值，最高那枚約兩成過，見 sim/bill-tier.bench.mjs）
+  const PLUM = [['梅', '梅', 'I'], ['竹', '竹', 'II'], ['松', '松', 'III']], plumSet = ms => [null, ...ms.map((mult, i) => ({ mult, name: PLUM[i], seal: PLUM[i] }))];
+  const BILL_TIERS_LATE = { 8: plumSet([1.5, 2, 3]), 9: plumSet([1.2, 1.5, 2]) };
+  const tiersOf = st => BILL_TIERS_LATE[st.ch || 0] || BILL_TIERS;
+  const BILL_TIER_STAGES = 30;
   const stageSeal = id => Math.min(3, Number((save.stageSeals || {})[id]) || 0);
   const billTierCan = (id, tier) => id < BILL_TIER_STAGES && tier >= 1 && tier <= 3 && featureOn('double') && (save.clearedStages || []).includes(id) && stageSeal(id) >= tier - 1;
   // 一區三關共同達到的等級（取最低的那一關）
   const regionSeal = ch => { const st = STAGES.filter(x => x.ch === ch); return st.length && st.every(x => x.id < BILL_TIER_STAGES) ? Math.min(...st.map(x => stageSeal(x.id))) : 0; };
-  const billTierReward = (st, tier) => Math.max(60, Math.round(st.reward * tier / 2 / 10) * 10);
+  const billTierReward = (st, tier) => Math.max(60, Math.round(st.reward * tier / (st.id < 12 ? 2 : 8) / 10) * 10); // 第 13 關起只給四分之一（2026-12-31 使用者定案），照舊公式會發 8.6 萬錠
 
   // 整關的最後一張帳單：還沒到最後一波就先用原價算；沒有終點的模式回傳 0
   function finalBill() {
     if (!run || run.vs || run.week || run.mode === 'endless') return 0;
     const bills = run.mode === 'daily' ? run.dayBills : run.stage.bills, last = bills.length - 1;
     if (run.wave === last) return currentWaveBill();
-    const tier = run.mode === 'campaign' && run.billTier ? BILL_TIERS[run.billTier].mult : 1;
+    const tier = run.mode === 'campaign' && run.billTier ? tiersOf(run.stage)[run.billTier].mult : 1;
     return Math.round(bills[last] * tier * (run.mutator && run.mutator.id === 'heavy_tax' ? 1.12 : 1) * (mainCharmVal('rg_ferry') || 1));
   }
   // 主線營收加成（2026-12-18 使用者定案）：最後營收是最後帳單的幾倍，過關金錠多幾成；封頂 3 成，免得回頭刷舊關賺太多
   const CASH_BONUS = [[1.5, 0.1], [2, 0.2], [3, 0.3]];
   function cashBonus() {
+    if (run && run.replay === 'thin') return { rate: 0, next: null }; // 退的門票不能再乘加成
     const bill = run && run.mode === 'campaign' && run.stage.id !== 0 ? finalBill() : 0; // 第 1 關太好打，再加成會變刷錢點
     const hit = bill > 0 ? CASH_BONUS.filter(b => run.cash >= bill * b[0]) : [];
     return { rate: hit.length ? hit[hit.length - 1][1] : 0, next: bill > 0 && CASH_BONUS[hit.length] ? { cash: Math.ceil(bill * CASH_BONUS[hit.length][0]), rate: CASH_BONUS[hit.length][1] } : null };
@@ -12855,7 +12866,7 @@
     else if (run.mode === 'daily') {
       base = run.dayBills[Math.min(run.wave, run.dayBills.length - 1)];
     } else {
-      base = run.stage.bills[run.wave] * (run.billTier ? BILL_TIERS[run.billTier].mult : 1);
+      base = run.stage.bills[run.wave] * (run.billTier ? tiersOf(run.stage)[run.billTier].mult : 1);
     }
     const mutMult = (run.mutator && run.mutator.id === 'heavy_tax') ? 1.12 : 1;
     return Math.round(base * (run.eventBillMult || 1) * mutMult * (mainCharmVal('rg_ferry') || 1)); // 渡船牌（地區御守）
@@ -12975,7 +12986,7 @@
     const week = mode === 'weekly' ? getWeekConfig() : null;
     const ups = week ? WEEK_UPS : mode === 'train' || mode === 'versus' ? {} : (save.upgrades || {});
 
-    let entryFee = 0, lateFee = 0;
+    let entryFee = 0, lateFee = 0, replay = '';
     if (mode === 'endless' && !forceCoach) {
       const fee = endlessEntryFee();
       if (save.gems < fee) {
@@ -12988,6 +12999,7 @@
       }
       entryFee = fee;
     } else if (mode === 'campaign' && !forceCoach) {
+      if (stage.id !== 0 && save.clearedStages.includes(stage.id)) replay = replayKind(); // 付門票前先看，結算照這個算
       lateFee = !opts.tier && payLater(stage) ? stageEntryFee(stage) : 0; // 先打後付
       const fee = lateFee ? 0 : stageEntryFee(stage);
       if (fee > 0) {
@@ -13050,6 +13062,7 @@
       mode,
       entryFee,
       lateFee,
+      replay, // 重打的獎金怎麼算（replayKind）
       billTier: mode === 'campaign' && billTierCan(stage.id, opts.tier) ? opts.tier : 0,
       dayBills,
       stage, marble, theme,
@@ -14684,7 +14697,7 @@
     const modeTag = run.mode === 'endless' ? L('無盡', '無尽', 'Endless') : run.mode === 'daily' ? L('每日', '本日', 'Daily') : run.week ? L('名台', '名台', 'Weekly') : '';
     if (run.train) putText(stageShortTitle, L('末班車', '終電', 'Last Train'));
     else if (run.lamp) putText(stageShortTitle, L('停電夜', '停電の夜', 'Blackout'));
-    else putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...BILL_TIERS[run.billTier].name)}` : ''));
+    else putText(stageShortTitle, (modeTag ? `${modeTag} · ${stName}` : stName) + (run.billTier ? ` · ${L(...tiersOf(run.stage)[run.billTier].name)}` : ''));
     gameView.classList.toggle('train-mode', !!run.train);
     gameView.classList.toggle('boss-fight', run.mode === 'campaign' && (!!run.stage.boss || run.stage.id === 29)); // 首領關：墨底深紅
     putText(waveVal, run.train || totalWaves === 1 ? '' : `${run.wave + 1}/${totalWaves}`);
@@ -16008,8 +16021,8 @@
   // 現在打烊會拿到的金錠，算法跟 finishRun 的主線過關一樣（sim/close-early.test.mjs 會比對）
   function closeReward() {
     const st = run.stage, done = save.clearedStages.includes(st.id);
-    const base = st.id === 0 ? stage0FarmReward(done) : done ? Math.max(35, Math.round(st.reward * 0.72)) : st.reward;
-    return Math.round(base * (hasArtifactSet('imperial') ? 1.15 : 1)) + Math.round(base * cashBonus().rate)
+    const base = st.id === 0 ? stage0FarmReward(done) : done ? replayBase(st, run.replay) : st.reward;
+    return Math.round(base * (hasArtifactSet('imperial') && run.replay !== 'thin' ? 1.15 : 1)) + Math.round(base * cashBonus().rate)
       + (run.billTier > stageSeal(st.id) ? billTierReward(st, run.billTier) : 0) - (run.lateFee || 0);
   }
   // 錢夠付完剩下的帳單，補給上就掛出一塊紅暖簾；按了先攤開紙札講清楚，再按一次才打烊，免得手滑少打好幾波
@@ -16217,7 +16230,8 @@
       if (won) {
         reward = run.stage.id === 0
           ? stage0FarmReward(alreadyCleared)
-          : (alreadyCleared ? Math.max(35, Math.round(run.stage.reward * 0.72)) : run.stage.reward);
+          : (alreadyCleared ? replayBase(run.stage, run.replay) : run.stage.reward);
+        if (alreadyCleared && run.replay === 'first') dayTick('replays');
       } else {
         const wavesCleared = Math.max(0, run.wave - 1);
         reward = run.lateFee ? 0 : run.entryFee > 0
@@ -16269,7 +16283,7 @@
     if (run.cash > save.stats.maxCashRun) save.stats.maxCashRun = Math.round(run.cash);
     if (run.jackpotsHit > save.stats.maxJackpotsRun) save.stats.maxJackpotsRun = run.jackpotsHit;
     const baseReward = reward;
-    if (won && run.mode === 'campaign' && hasArtifactSet('imperial')) {
+    if (won && run.mode === 'campaign' && hasArtifactSet('imperial') && run.replay !== 'thin') {
       reward = Math.round(reward * 1.15);
     }
     if (sealInfo) reward += sealInfo.amt;
@@ -16369,7 +16383,7 @@
       cap = newBest ? L('個人新高', '自己ベスト', 'New best') : L('賺了', '売上', 'Earned');
       big = money(cash);
       if (run.billTier) {
-        seal = L(...BILL_TIERS[run.billTier].name);
+        seal = L(...tiersOf(run.stage)[run.billTier].name);
         if (sealInfo) {
           const cr = VS_COS.crest.find(x => x.sealTri === sealInfo.ch), nm = regionShort(sealInfo.ch), rc = REGION_CHARMS[regionCharmOf(sealInfo.ch)];
           note = L(`朱印到手 +${sealInfo.amt} 錠`, `朱印を獲得 +${sealInfo.amt}`, `New seal: +${sealInfo.amt} ingots`)
@@ -16439,7 +16453,7 @@
     modalDoubleAdBtn.classList.toggle('gold', !!nextSt); // 朱紅只留給下一關
     modalNextBtn.innerHTML = nextSt ? `${L('下一關', '次の台へ', 'Next stage')}${nextFee ? `<span class="cost"><i class="pu ingot"></i>${nextFee}</span>` : ''}` : '';
     document.getElementById('endActions').classList.toggle('stack', !!nextSt);
-    document.getElementById('endGemNote').textContent = !won && run.entryFee > 0 && reward > 0 ? L('退還門票', '入場料返還', 'fee refund') : run.lateFee ? (won ? L('已扣門票', '入場料差引', 'after fee') : L('沒有扣錢', '支払いなし', 'nothing lost')) : cashUp.rate ? L(`營收加成 ${cashUp.rate * 100}%`, `売上ボーナス ${cashUp.rate * 100}%`, `${cashUp.rate * 100}% earnings bonus`) : '';
+    document.getElementById('endGemNote').textContent = !won && run.entryFee > 0 && reward > 0 ? L('退還門票', '入場料返還', 'fee refund') : run.lateFee ? (won ? L('已扣門票', '入場料差引', 'after fee') : L('沒有扣錢', '支払いなし', 'nothing lost')) : won && run.replay === 'thin' ? L(`退門票 +${REPLAY_TIP}`, `入場料返還 +${REPLAY_TIP}`, `fee back +${REPLAY_TIP}`) : cashUp.rate ? L(`營收加成 ${cashUp.rate * 100}%`, `売上ボーナス ${cashUp.rate * 100}%`, `${cashUp.rate * 100}% earnings bonus`) : '';
     const passEl = document.getElementById('endPassGain');
     passEl.classList.toggle('hidden', !passPts);
     passEl.innerHTML = passPts ? `${uiIcon('pass')}<strong>+${passPts}</strong>` : '';
@@ -16452,7 +16466,7 @@
     }
     run.lastReward = reward;
     run.adFullRefund = !won && run.mode === 'campaign' && run.entryFee > 0;
-    run.adBonus = run.adFullRefund ? Math.max(0, run.entryFee - reward) : reward;
+    run.adBonus = won && run.replay === 'thin' ? 0 : run.adFullRefund ? Math.max(0, run.entryFee - reward) : reward;
     run.doubledReward = false;
     if (won && run.mode === 'campaign') cloudSavePush(false);
     if (won && (run.stage.boss || run.stage.id === 29)) cgHappytime();
@@ -16687,7 +16701,7 @@
       // 地區制霸頭銜：該區 3 關全過就有（region = 地區編號），手機自己判斷，伺服器不管
       ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `c_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, region: ch })),
       // 加倍帳單：該區三關都蓋到「極」，制霸頭銜換成金色（sealMax = 地區編號）
-      ...REGION_SHORT.slice(0, 4).map(([zh, ja, en], ch) => ({ id: `g_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, sealMax: ch }))
+      ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `g_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, sealMax: ch }))
     ],
     // 名札款式：整塊名札的材質。價格跟花紋同一級；青瓷與老舖看板是單機掙的，不賣
     plate: [
@@ -19369,7 +19383,7 @@
   function lookHow(it) {
     if (it.region != null) return L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
     if (it.sealTri != null) return L(`${regionShort(it.sealTri)} 3 關都過「參倍」送`, `${regionShort(it.sealTri)}3台すべて「参倍」で進呈`, `Beat all 3 in ${regionShort(it.sealTri)} at x3`);
-    if (it.sealMax != null) return L(`${regionShort(it.sealMax)} 3 關都過「極」送`, `${regionShort(it.sealMax)}3台すべて「極」で進呈`, `Beat all 3 in ${regionShort(it.sealMax)} at x4`);
+    if (it.sealMax != null) { const top = tiersOf({ ch: it.sealMax })[3].name; return L(`${regionShort(it.sealMax)} 3 關都過「${top[0]}」送`, `${regionShort(it.sealMax)}3台すべて「${top[1]}」で進呈`, `Beat all 3 in ${regionShort(it.sealMax)} at ${top[2]}`); }
     if (it.ym && (it.stier > 6 || it.ym !== passSeason().id)) { // 過去的季，或名次頭銜
       const [y, m] = it.ym.split('-'), t = SEASON_TITLE[it.stier], mn = PASS_MONTHS[m - 1];
       if (it.stier > 6) return L(`${y} 年${mn[0]}場所${it.stier === 9 ? '第 1 名' : '前 10 名'}`, `${y}年${mn[1]}場所 ${it.stier === 9 ? '優勝' : '10位以内'}`, `${MONTH_EN[m - 1]} ${y} season: ${it.stier === 9 ? '1st place' : 'top 10'}`);
@@ -24928,7 +24942,7 @@
 
   // ---- 停電夜（取代關燈打，2026-12-31 使用者：「關燈打根本毫無難度，裝好零件給他連射就好了」）：拖燈籠，照到的地方才算錢 ----
   // 跟末班車同一套規矩：盤面、零件、彈珠固定，自己的強化不算，所以帳單只要一個（sim/lamp.bench.mjs 量）
-  const LAMP_R = 120, LAMP_UP = 62, LAMP_SPEED = 0.6, LAMP_BALLS = 6, LAMP_BILL = 5000, LAMP_PAY = 40, LAMP_KIT = { gold: 2, mult: 1, abacus: 1, lantern: 1 }; // 燈掛在手指上方，才不會被手擋住
+  const LAMP_R = 120, LAMP_UP = 62, LAMP_SPEED = 0.6, LAMP_BALLS = 6, LAMP_BILL = 5000, LAMP_PAY = 100, LAMP_KIT = { gold: 2, mult: 1, abacus: 1, lantern: 1 }; // 燈掛在手指上方，才不會被手擋住
   // 只在會停電的地方打：九州落灰、北海道大雪，一天換一台。save.darkTried 記今天領過沒（日期）
   const LAMP_NIGHTS = [
     { ch: 5, stage: 16, place: ['北海道', '北海道', 'Hokkaido'], short: ['大雪壓斷了電線', '大雪で電線が切れた', 'Snow cut the power line'], why: ['「雪把電線壓斷了，整條街都停電。」', '「雪で電線が切れてね。町じゅう停電だ。」', '"The snow snapped the power line. The whole street is dark."'] },
@@ -25056,7 +25070,7 @@
   ];
   const trainToday = () => TRAIN_DAYS[new Date(`${getTodayKey()}T12:00:00`).getDay()];
   const trainBest = () => (save.trainDay && save.trainDay.d === getTodayKey() ? save.trainDay.best : 0); // 只比今天：每組零件的帳單不一樣
-  const TRAIN_PAY = 60; // 每天第一次搭上才給，重打不給：珠子不限，不能變成刷錢點
+  const TRAIN_PAY = 120; // 每天第一次搭上才給，重打不給：珠子不限，不能變成刷錢點
   const trainPaid = () => !!(save.trainDay && save.trainDay.d === getTodayKey() && save.trainDay.paid);
   function trainMarble() { const m = marbleById('glass'); return { ...m, payMult: m.mainPay || m.payMult }; }
   // 車掌小姐答應多攔的五秒：最後一班車正要關門時倒數加回去，車就停著不走
@@ -27386,7 +27400,7 @@
     globalThis.__SHOWA_HEADLESS.api = {
       featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       TRAIN_DAYS, TRAIN_PAY, trainPaid, trainToday, trainHeld, rideHold, TRAIN_STAGE, trainTick, trainShut, trainWant, trainCar, DAY_SEALS, daySealsOf, dayPower, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
-      failTips, failTip, tipPart, lessonTick, lessonNextPart, coachMaskStep, buildDraftPicks, stuckNote, stuckShops, BILL_TIERS, billTierCan, billTierReward, stageSeal, lampNight, lampPaid, LAMP_PAY, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
+      failTips, failTip, tipPart, lessonTick, lessonNextPart, coachMaskStep, buildDraftPicks, stuckNote, stuckShops, BILL_TIERS, tiersOf, billTierCan, billTierReward, stageSeal, lampNight, lampPaid, LAMP_PAY, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
       startVersus,
       openVsReview,
@@ -27411,7 +27425,7 @@
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
       payBest, spawnLanding, landShown, landNote,
-      startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
+      startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, replayKind, replayBase, rewardFee, REPLAY_TIP, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, starLesson, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
