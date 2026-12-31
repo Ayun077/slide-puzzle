@@ -10044,11 +10044,22 @@
       startAct('turn', turnFrame);
       stateEndAt = actNow.t0 + TURN_MS;
     }
+    /** 跳躍的逐格圖演到第 f 格；圖還沒好就用原本那張固定姿勢 */
+    let leapF = 0;
+    function leapPose(f, still) {
+      if (!actLoaded('leap')) { setPose(still); return; }
+      leapF = f;
+      setPose('act', true);
+      if (!actNow || actNow.name !== 'leap') startAct('leap', () => leapF);
+      else drawAct(performance.now());
+    }
+    const LAND_MS = 110; // 著地壓低
+    const RISE_MS = 220; // 再坐回來
     /** 起跳前：轉過去，蹲一下 */
     function leapReady(toX, ms) {
       turnThen(toX >= x ? -1 : 1, (at) => {
         state = 'crouch';
-        setPose('crouch');
+        leapPose(0, 'crouch');
         stateEndAt = at + ms;
       });
     }
@@ -10096,7 +10107,7 @@
       if (homeCatBubble && toY > 0) homeCatBubble.classList.add('is-faded');
       dir = toX >= x ? -1 : 1;
       state = 'air';
-      setPose('jump');
+      leapPose(4, 'jump');
     }
 
     // 照時段過日子：白天愛睡、傍晚伸懶腰，入夜後活潑少睡
@@ -10391,7 +10402,7 @@
       actFirst = false;
       return true;
     }
-    setTimeout(() => ['stroll', 'sitdown', 'turn', 'moth'].forEach(actLoaded), 2500); // 先備好，不搶開首頁的下載
+    setTimeout(() => ['stroll', 'sitdown', 'turn', 'leap', 'moth'].forEach(actLoaded), 2500); // 先備好，不搶開首頁的下載
     /** 點了留聲機：牠閉著眼跟著晃。音樂關著、正在忙或睡著就不理 */
     homeCatTune = () => {
       if (Audio.isMuted() || homeCoachActive() || !['idle', 'walk'].includes(state) || afterLand || platform === 'shelf_case') { actLoaded('tune'); return; }
@@ -11137,7 +11148,7 @@
           afterLand = gripTeaser();
           dir = target.toX >= x ? -1 : 1;
           state = 'crouch';
-          setPose('crouch');
+          leapPose(0, 'crouch');
           stateEndAt = now + 110;
           return true;
         }
@@ -11187,7 +11198,7 @@
       }
       dir = pendingAction.toX >= x ? -1 : 1;
       state = 'crouch';
-      setPose('crouch');
+      leapPose(0, 'crouch');
       stateEndAt = performance.now() + 130;
     };
 
@@ -11419,7 +11430,7 @@
             then(now);
           }
         } else if (state === 'crouch') {
-          setPose('crouch');
+          leapPose(Math.max(0, Math.min(3, 3 - Math.floor((stateEndAt - now - 25) / 32))), 'crouch');
           tilt = 0;
           if (now >= stateEndAt && pendingAction && pendingAction.type === 'arc') {
             const p = pendingAction;
@@ -11427,13 +11438,13 @@
             startArcJump(p.toX, p.toY, p.nextPlatform, p.apexExtra, p.dur);
           }
         } else if (state === 'air' && arc) {
-          setPose('jump');
-          const t = Math.min(1, (now - arc.startTime) / (arc.dur * 1000));
+          const t = Math.max(0, Math.min(1, (now - arc.startTime) / (arc.dur * 1000)));
+          leapPose(4 + Math.min(13, Math.floor(t * 14)), 'jump');
           const omt = 1 - t;
           x = arc.startX + (arc.endX - arc.startX) * t;
           y = omt * omt * arc.startY + 2 * omt * t * arc.ctrlY + t * t * arc.endY;
           const dyDt = 2 * omt * (arc.ctrlY - arc.startY) + 2 * t * (arc.endY - arc.ctrlY);
-          tilt = Math.max(-10, Math.min(10, dyDt * 0.045));
+          tilt = currentPose === 'act' ? 0 : Math.max(-10, Math.min(10, dyDt * 0.045)); // 逐格的已經畫了抬頭、低頭
           if (t >= 1) {
             x = arc.endX;
             y = arc.endY;
@@ -11441,13 +11452,25 @@
             arc = null;
             tilt = 0;
             state = 'land';
-            setPose('crouch');
-            stateEndAt = now + 140;
+            leapPose(18, 'crouch');
+            stateEndAt = now + (currentPose === 'act' ? LAND_MS : 140);
           }
         } else if (state === 'land') {
-          setPose('crouch');
           tilt = 0;
           if (now >= stateEndAt && afterLand && afterLand.when && !afterLand.when()) afterLand = null; // 撲空
+          const over = now - stateEndAt;
+          const low = napNext || !!(afterLand && afterLand.pose === 'crouch' && (afterLand.face || dir) === dir); // 接下來就是趴低的
+          if (currentPose !== 'act') setPose('crouch');
+          else if (over < 0) leapPose(over < -LAND_MS / 2 ? 18 : 19, 'crouch');
+          else if (!low && over < RISE_MS) {
+            leapPose(20 + Math.floor(over / RISE_MS * 4), 'crouch'); // 接下來要坐著：慢慢坐直
+            applyTransform();
+            requestAnimationFrame(step);
+            return;
+          } else {
+            actNow = null;
+            setPose(low ? 'crouch' : 'idle', true);
+          }
           if (now >= stateEndAt && afterLand) {
             const h = afterLand;
             afterLand = null;
