@@ -10906,12 +10906,12 @@
       }
       homeCatBubble.classList.add('is-faded');
       const h = {
+        face: -1, // 盤子在右邊
         pose: 'crouch',
         ms: 600000,
         cls: 'is-eating',
         meal,
         onStart: () => {
-          dir = -1;
           meal.t0 = performance.now() - meal.bites * 750;
         },
         tick: (at) => {
@@ -10969,13 +10969,13 @@
       const stay = (day ? 18000 : 10000) + Math.random() * (day ? 10000 : 5000);
       nextFurnAt = performance.now() + 60000;
       goBeside(kotaX(k, 0.97), 0, 'ground', {
+        face: side,
         pose: 'crouch',
         ms: 600000,
         cls: 'is-kota',
         furnLeft: kx,
         kota: k,
         onStart: () => {
-          dir = side;
           homeCatBubble.classList.add('is-faded');
           k.until = performance.now() + stay;
           kotaPhase(k, 'in');
@@ -11313,7 +11313,7 @@
             if (now >= walkTarget.riseEnd) { walkTarget.riseEnd = 0; startAct('stroll', walkFrame); }
           }
           const there = !walkTarget.riseEnd && Math.abs(dx) <= stepPx + (walkTarget.legs ? 0.3 : 1.5);
-          if (there && walkTarget.legs && !walkTarget.sitEnd && !napNext && !(afterLand && afterLand.pose === 'crouch') && actLoaded('sitdown')) {
+          if (there && walkTarget.legs && !walkTarget.sitEnd && !napNext && !(afterLand && afterLand.pose === 'crouch' && (afterLand.face || dir) === dir) && actLoaded('sitdown')) {
             x = walkTarget.toX;
             walkTarget.sitEnd = now + SIT_MS;
             startAct('sitdown', sitFrame);
