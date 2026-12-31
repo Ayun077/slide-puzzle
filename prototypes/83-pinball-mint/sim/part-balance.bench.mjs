@@ -12,6 +12,7 @@ const N = Number(process.argv[5]);
 const KINDS = process.env.KINDS ? process.env.KINDS.split(',') : ['empty', 'gold', 'split', 'mult', 'piggy', 'magnet', 'recycle', 'gong', 'abacus', 'fan', 'lantern', 'torii', 'omikuji', 'saisen', 'dohyo', 'split+gold', 'gold+mult'];
 // 風車放最熱的孔、其餘 4 孔裝別的：看風車的連動
 const FX = ['particles', 'popups', 'rings', 'coins', 'pillars'];
+// 帳單設成天文數字，盤面事件會照比例發 50 萬、蓋掉零件的差別，所以每格都關掉 boardEv
 function begin(id, mid) {
   api.save.gems = 9e6;
   api.startStage(id, 'campaign');
@@ -22,10 +23,10 @@ function begin(id, mid) {
   return run;
 }
 function shoot(run) {
-  run.dropsLeft = 50;
+  run.dropsLeft = 50; run.boardEv = null;
   api.launchFromPlunger(0.25 + Math.random() * 0.75);
   let t = 0;
-  while (run.balls.length && t < 30) { api.stepPhysics(1 / 60); t += 1 / 60; for (const q of FX) run[q].length = 0; }
+  while (run.balls.length && t < 30) { run.boardEv = null; api.stepPhysics(1 / 60); t += 1 / 60; for (const q of FX) run[q].length = 0; }
   run.balls.length = 0;
 }
 const out = {};
@@ -37,10 +38,10 @@ for (const [mid, lv] of mar) for (const star of stars) for (const id of ids) {
   let run = begin(id, mid);
   const heat = {};
   for (let k = 0; k < 120; k++) {
-    run.dropsLeft = 50;
+    run.dropsLeft = 50; run.boardEv = null;
     api.launchFromPlunger(0.25 + Math.random() * 0.75);
     const b = run.balls[0]; let t = 0;
-    while (run.balls.length && t < 30) { api.stepPhysics(1 / 60); t += 1 / 60; for (const q of FX) run[q].length = 0; }
+    while (run.balls.length && t < 30) { run.boardEv = null; api.stepPhysics(1 / 60); t += 1 / 60; for (const q of FX) run[q].length = 0; }
     run.balls.length = 0;
     for (const p in b.pegHits) heat[p] = (heat[p] || 0) + b.pegHits[p];
   }
