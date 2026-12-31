@@ -22,6 +22,22 @@
     ['dohyo', '土俵', '踏在土上', 0.5, { modes: [[104, 0.09, 1], [187, 0.06, 0.7], [330, 0.035, 0.35]], hits: [[0, 1]], bend: [0.3, 0.025], soft: 0.6, wood: 0.25, grit: 1, air: [0.12, 0.04] }],
     ['lantern', '赤提燈', '小風鈴', 0.17, { modes: [[2480, 0.4, 1], [2494, 0.36, 0.5], [5210, 0.2, 0.35], [7050, 0.1, 0.2]], hits: [[0, 1]], soft: 0.07, wood: 0.05, grit: 0.12 }]
   ];
+  // 第二輪（2026-12-31 使用者聽完：5、10、11、13 重做）。第一版一次敲五六下、雜訊又多，聽起來碎；改成最多三下、聽得出音高
+  const wood = (f, d) => [[f, d, 1], [f * 2.76, d * 0.5, 0.4], [f * 5.4, d * 0.25, 0.15]];
+  const REDO = window.PART_REDO = {
+    split: [['竹片輕敲兩下', 0.3, { modes: wood(620, 0.11), hits: [[0, 1], [0.075, 0.6, 1.19]], soft: 0.16, wood: 0.25, grit: 0.12 }],
+      ['木琴往上三聲', 0.27, { modes: [[523, 0.2, 1], [2050, 0.05, 0.3]], hits: [[0, 0.8], [0.065, 0.85, 1.25], [0.13, 1, 1.5]], soft: 0.2, wood: 0.12, grit: 0.08 }],
+      ['風車頓一下', 0.34, { modes: wood(410, 0.13), hits: [[0, 1]], bend: [0.18, 0.04], soft: 0.22, wood: 0.4, grit: 0.15 }]],
+    abacus: [['一顆木珠扣上', 0.32, { modes: wood(880, 0.075), hits: [[0, 1]], soft: 0.14, wood: 0.45, grit: 0.12 }],
+      ['兩顆木珠相碰', 0.3, { modes: wood(740, 0.08), hits: [[0, 0.7, 1.12], [0.07, 1]], soft: 0.15, wood: 0.4, grit: 0.12 }],
+      ['推到底扣住', 0.32, { modes: wood(560, 0.09), hits: [[0, 0.4, 1.5], [0.05, 0.5, 1.33], [0.11, 1, 0.9]], soft: 0.17, wood: 0.6, grit: 0.15 }]],
+    fan: [['扇子啪地合上', 0.34, { modes: wood(470, 0.06), hits: [[0, 0.35, 1.3], [0.022, 1]], soft: 0.14, wood: 0.6, grit: 0.3 }],
+      ['扇面拍手心', 0.42, { modes: [[235, 0.09, 1], [410, 0.06, 0.6], [760, 0.03, 0.3]], hits: [[0, 1]], bend: [0.2, 0.02], soft: 0.3, wood: 0.3, grit: 0.4 }],
+      ['招財小鈴', 0.17, { modes: [[1568, 0.3, 1], [1574, 0.26, 0.4], [4230, 0.1, 0.22]], hits: [[0, 0.7], [0.085, 1, 1.335]], soft: 0.12, wood: 0.1, grit: 0.06 }]],
+    omikuji: [['籤筒搖兩下', 0.34, { modes: wood(345, 0.12), hits: [[0, 0.75], [0.12, 1, 1.12]], soft: 0.2, wood: 0.5, grit: 0.25 }],
+      ['竹籤掉出來', 0.3, { modes: wood(1010, 0.09), hits: [[0, 1], [0.13, 0.4, 1.06]], soft: 0.13, wood: 0.3, grit: 0.1 }],
+      ['神社鈴', 0.17, { modes: [[1180, 0.24, 1], [1765, 0.2, 0.6], [2950, 0.12, 0.3]], hits: [[0, 0.8], [0.09, 0.6, 1.12], [0.17, 1, 0.94]], soft: 0.12, wood: 0.1, grit: 0.1 }]]
+  };
   const bufs = {};
   function build(ac, k, s) {
     if (bufs[k]) return bufs[k];
@@ -36,13 +52,16 @@
   }
   window.buildPartSound = build;
   const app = document.getElementById('app'); if (!app) return;
-  let ac = null, busy = 0; const no = new Set((localStorage.getItem('showa-part-sounds') || '').split(',').filter(Boolean));
+  let ac = null, busy = 0; const KEY = 'showa-part-sounds-2', NO = 3, WORD = ['甲', '乙', '丙'];
+  let pick = {}; try { pick = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 存檔壞了就重選 */ }
   const AC = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); return ac; };
-  const play = (i, when = 0, rate = 1, vol = 1) => { const [k, , , v, s] = S[i], a = AC(), n = a.createBufferSource(), g = a.createGain(); n.buffer = build(a, k, s); n.playbackRate.value = rate; g.gain.value = v * vol * 1.6; n.connect(g); g.connect(a.destination); n.start(a.currentTime + when); };
-  const flash = (i, when = 0) => setTimeout(() => { const c = grid.children[i].firstChild; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); }, when * 1000);
-  const grid = document.getElementById('grid'), mix = document.getElementById('mix'), out = document.getElementById('out');
-  const paint = () => { [...grid.children].forEach((e, i) => { const x = no.has(S[i][0]); e.classList.toggle('no', x); e.lastChild.textContent = x ? '重做' : '可以'; e.lastChild.setAttribute('aria-pressed', x); }); out.textContent = no.size ? `要重做：${S.map((s, i) => no.has(s[0]) ? i + 1 : 0).filter(Boolean).join('、')}` : '不喜歡的按一下「可以」'; localStorage.setItem('showa-part-sounds', [...no]); };
-  S.forEach(([k, name, like], i) => { const e = document.createElement('div'); e.className = 'cell'; e.innerHTML = `<button type="button" class="hear"><img src="./part-sounds/${k}.webp" alt=""><b>${i + 1} ${name}</b><small>${like}</small></button><button type="button" class="mark"></button>`; e.firstChild.onclick = () => { play(i); flash(i); }; e.lastChild.onclick = () => { no.has(k) ? no.delete(k) : no.add(k); paint(); }; grid.appendChild(e); });
-  mix.onclick = () => { if (busy > Date.now()) return; let t = 0; for (let j = 0; j < 26; j++) { const i = Math.floor(Math.random() * 16); play(i, t, 0.97 + Math.random() * 0.06, 0.85); flash(i, t); t += 0.09 + Math.random() * 0.22; } busy = Date.now() + t * 1000; };
+  const ring = (key, v, s, when = 0, rate = 1, vol = 1) => { const a = AC(), n = a.createBufferSource(), g = a.createGain(); n.buffer = build(a, key, s); n.playbackRate.value = rate; g.gain.value = v * vol * 1.6; n.connect(g); g.connect(a.destination); n.start(a.currentTime + when); };
+  const play = (i, when, rate, vol) => { const [k, , , v, s] = S[i], r = REDO[k]; if (!r) { ring(k, v, s, when, rate, vol); return; } const j = pick[k] < NO ? pick[k] : 0; ring(k + j, r[j][1], r[j][2], when, rate, vol); };
+  const rows = document.getElementById('rows'), mix = document.getElementById('mix'), out = document.getElementById('out'), nums = Object.keys(REDO).map(k => [k, S.findIndex(s => s[0] === k)]);
+  const flash = (e, when = 0) => setTimeout(() => { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }, when * 1000);
+  const paint = () => { nums.forEach(([k], r) => [...rows.children[r].querySelectorAll('button')].forEach((b, j) => { b.classList.toggle('on', pick[k] === j); b.setAttribute('aria-pressed', pick[k] === j); })); const got = nums.filter(([k]) => k in pick).map(([k, i]) => `${i + 1}${pick[k] === NO ? '都不行' : WORD[pick[k]]}`); out.textContent = got.length ? got.join('、') : '點了就播，最後點的就是你選的'; localStorage.setItem(KEY, JSON.stringify(pick)); };
+  nums.forEach(([k, i]) => { const e = document.createElement('section'); e.innerHTML = `<div class="who"><img src="./part-sounds/${k}.webp" alt=""><b>${i + 1} ${S[i][1]}</b></div><div class="opts">${REDO[k].map((o, j) => `<button type="button"><b>${WORD[j]}</b><span>${o[0]}</span></button>`).join('')}<button type="button" class="none">都不行</button></div>`;
+    [...e.querySelectorAll('button')].forEach((b, j) => { b.onclick = () => { pick[k] = j; if (j < NO) { ring(k + j, REDO[k][j][1], REDO[k][j][2]); flash(e.querySelector('img')); } paint(); }; }); rows.appendChild(e); });
+  mix.onclick = () => { if (busy > Date.now()) return; let t = 0; for (let j = 0; j < 26; j++) { const r = Math.random() < 0.5 ? nums[Math.floor(Math.random() * 4)] : null, i = r ? r[1] : Math.floor(Math.random() * 16); play(i, t, 0.97 + Math.random() * 0.06, 0.85); const q = nums.findIndex(n => n[1] === i); if (q >= 0) flash(rows.children[q].querySelector('img'), t); t += 0.09 + Math.random() * 0.22; } busy = Date.now() + t * 1000; };
   paint();
 })();
