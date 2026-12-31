@@ -4530,7 +4530,7 @@
     { id: 'soul', at: 10, go: 'shop:marbles', zh: ['魂匣', '磨滿、用 10 局得\u2060魂，裝到別顆珠'], ja: ['魂匣', '磨き切って10回使うと魂が宿る。別の玉へ'], en: ['Soul Box', 'Max a marble and play it 10 times. Its soul fits another'] },
     { id: 'double', at: 11, go: 'stages', zh: ['加倍帳單', '過關的台再打一次，帳單加倍蓋朱印'], ja: ['倍の請求', 'クリア済みの台を、倍の請求で'], en: ['Raised Bills', 'Replay cleared stages for red seals'] },
     { id: 'challenge', at: 12, go: 'challenge', zh: ['名台與無盡', '跟大家比分數，看誰排前面'], ja: ['名台と無尽', 'みんなと点数を競おう'], en: ['Weekly & Endless', 'Compete with everyone for rank'] },
-    { id: 'train', at: 13, go: 'challenge', zh: ['末班車', '珠子一直射，你來拖電車接珠子'], ja: ['終電', '玉は連射。電車を動かして拾おう'], en: ['Last Train', 'Balls keep firing. Drag the train to catch them'] },
+    { id: 'train', at: 13, go: 'challenge', zh: ['末班車', '會跑的 ×15 袋：拖電車去接珠子'], ja: ['終電', '走る ×15。電車を動かして玉を受けよう'], en: ['Last Train', 'A moving ×15 pocket. Drag the train under the balls'] },
     { id: 'dark', at: 16, go: 'challenge', zh: ['停電夜', '拖燈追珠子，越照越值錢'], ja: ['停電の夜', '灯りで玉を追うほど高くなる'], en: ['Blackout', 'Drag the lantern. Light makes the ball worth more'] }
   ];
   const challengeOpen = () => featureOn('daily') || featureOn('challenge'); // 挑戰頁：先有每日番付，之後才多名台與無盡
@@ -4871,14 +4871,14 @@
         fdText(c, L(...BILL_TIERS[z].seal), 0, 1, 22, on ? '#a5332a' : 'rgba(41,33,31,.3)'); c.restore();
       });
     },
-    train(c, s) { // 手指拖著電車左右跑，接到珠子就加錢
+    train(c, s) { // 手指拖著電車左右跑，接到的都算 ×15
       const t = s % 3;
       c.save(); c.scale(300 / 640, 300 / 640); drawTrainTrack(c, 60 * (1 - t / 3), 0); c.restore();
       fdSlots(c);
       const at = [70, 220, 145], i = Math.floor(t), f = t - i, from = at[(i + 2) % 3], cx = from + (at[i] - from) * Math.min(1, f / 0.55); // 車先到，珠子才落下來
       drawTrainCar(c, cx, 100, true, 78, 31);
       [[40, 62], [108, 58], [182, 58], [256, 62]].forEach(([x, y]) => fdPeg(c, 'basic', x, y, 8));
-      if (f < 0.75) fdBall(c, at[i] + Math.sin(f * 9) * 5, 34 + f / 0.75 * 72, 7); else fdText(c, '+$', at[i], 80, 22);
+      if (f < 0.75) fdBall(c, at[i] + Math.sin(f * 9) * 5, 34 + f / 0.75 * 72, 7); else fdText(c, `×${TRAIN_RIDE}`, at[i], 80, 22);
     },
     dark(c, s) { // 手指拖著燈追珠子，照著的數字一直漲
       const pegs = [[60, 40], [112, 78], [166, 46], [212, 92], [92, 128], [156, 124], [252, 48], [246, 140]], t = s % 3;
@@ -10306,7 +10306,7 @@
             lead: trainPaid() ? L('今天搭上了', '本日は乗車済み', 'You made it today') : trainHeld() ? L('六十秒內打到帳單<br><b>車掌小姐多攔 5 秒</b>', '60秒で請求に届け<br><b>車掌さんが5秒待たせます</b>', 'Hit the bill in 60 seconds<br><b>+5 from the conductor</b>') : L('六十秒內打到帳單', '60秒で請求に届け', 'Hit the bill in 60 seconds'),
             facts: [[L('帳單', '請求', 'Bill'), `$${trainToday().bill.toLocaleString()}`], [L('今日最高', '本日最高', 'Best today'), `$${trainBest().toLocaleString()}`]],
             goods: Object.entries(trainToday().parts).map(([k, n]) => ({ label: `×${n}`, draw: cv => { const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, 24, 24, 17, THEMES[0], 0, 0.3, false, 1); } })),
-            rules: L(`每天第一次搭上 +${TRAIN_PAY} 金錠，免費不限次\n第一顆射出才開始倒數\n左右拖電車，接到珠子就加錢\n每天換一組零件，自己的強化不算\n可拔 1 個零件、2 根細釘`, `毎日最初の乗車で金塊 +${TRAIN_PAY}、無料で何度でも\n最初の一球から計時\n電車を左右に動かし、玉を拾うと加算\n部品は日替わり、自分の強化は無効\n釘抜きは部品1個、小釘2本`, `First ride each day: +${TRAIN_PAY} ingots. Free, unlimited\nThe clock starts with your first ball\nDrag the train while it is in to catch balls for cash\nNew parts every day; your boosts are off\nPull 1 part and 2 fine pins`),
+            rules: L(`每天第一次搭上 +${TRAIN_PAY} 金錠，免費不限次\n第一顆射出才開始倒數\n左右拖電車，掉進車裡的珠子都算 ×15\n每天換一組零件，自己的強化不算\n可拔 1 個零件、2 根細釘`, `毎日最初の乗車で金塊 +${TRAIN_PAY}、無料で何度でも\n最初の一球から計時\n電車を左右に動かし、受けた玉はどれも ×15\n部品は日替わり、自分の強化は無効\n釘抜きは部品1個、小釘2本`, `First ride each day: +${TRAIN_PAY} ingots. Free, unlimited\nThe clock starts with your first ball\nDrag the train: every ball it catches pays ×15\nNew parts every day; your boosts are off\nPull 1 part and 2 fine pins`),
             buttons: [{ label: L('開打', '挑戦する', 'Play'), onClick: () => enterStage(TRAIN_STAGE, 'train') }]
           })
         },
@@ -24423,7 +24423,8 @@
   function landBall(b, i, m, slotW, boss) {
     const hadCash = run.cash;
     const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
-    if (slotIdx === 0 || slotIdx === 4) {
+    const rode = !!run.train && b.rode !== undefined; // 末班車：掉進車裡的，不管底下哪一袋都算 ×15
+    if (!rode && (slotIdx === 0 || slotIdx === 4)) {
       const sIdx = slotIdx === 0 ? 0 : 1;
       if (run.edgeSpringsLeft && run.edgeSpringsLeft[sIdx] > 0) {
         run.edgeSpringsLeft[sIdx] -= 1;
@@ -24460,6 +24461,7 @@
     const ehAdd = slotIdx === 1 || slotIdx === 3 ? relicV('ebisu_hook') : 0; // 惠比壽釣針：左右第二袋加倍率，倍率牌上直接看得到
     if (ehAdd) { baseSlot += ehAdd; relicFire('ebisu_hook', b.x, H - 256, `+x${ehAdd}`); }
 
+    if (rode) baseSlot = Math.max(TRAIN_RIDE, baseSlot);
     let mult = baseSlot + (baseSlot > 0 ? m.slotAdd + (run.eventSlotBonus || 0) : 0);
     if (run.mutator && run.mutator.id === 'risk_jackpot') {
       if (slotIdx === 0 || slotIdx === 4) mult = Math.min(mult, Math.max(1, mult - 1));
@@ -24519,7 +24521,7 @@
 
     const minSlot = Math.min(...run.stage.slots);
     // 看袋子原本的倍數：狐面把兩側墊高、或關卡改了倍數，最低倍袋照樣算（以前用加成後的倍數比，戴狐面時永遠不會觸發）
-    const worstSlot = run.stage.slots[slotIdx] <= minSlot || baseSlot === 0;
+    const worstSlot = !rode && (run.stage.slots[slotIdx] <= minSlot || baseSlot === 0);
     // 鐵壁柵（主線御守）：珠子自己沒有返魂印時才用掉一次
     if (worstSlot && !((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0) && run.bulwarkUsed < (mainCharmVal('bulwark') || 0)) {
       run.bulwarkUsed += 1;
@@ -25294,13 +25296,13 @@
   const TRAIN_STAGE = 12, TRAIN_SECS = 60, TRAIN_GAP = 0.72, TRAIN_BALLS = 30;
   // 每天換一組零件，七組照星期輪（從星期日起）；每組的帳單各自量過，改零件就要重量
   const TRAIN_DAYS = [
-    { bill: 97000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
-    { bill: 85000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
-    { bill: 115000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
-    { bill: 80000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
-    { bill: 73000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
-    { bill: 92000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
-    { bill: 106000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
+    { bill: 103000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
+    { bill: 97000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
+    { bill: 153000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
+    { bill: 113000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
+    { bill: 91000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
+    { bill: 167000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
+    { bill: 176000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
   ];
   const trainToday = () => TRAIN_DAYS[new Date(`${getTodayKey()}T12:00:00`).getDay()];
   const trainBest = () => (save.trainDay && save.trainDay.d === getTodayKey() ? save.trainDay.best : 0); // 只比今天：每組零件的帳單不一樣
@@ -25349,8 +25351,8 @@
   }
   // ---- 要拖的車：跟著手指左右跑，接到的珠子算一位乘客（同一顆珠子只算一次）。2026-12-31 使用者：看不懂電車在做什麼，三班停站改成整局都在----
   // 使用者 2026-12-30：「好像就只能在那看他連射」。連發時手是空的，這是給手做的事
-  const TRAIN_STOPS = [{ at: 60, x: 150, stay: 61 }], TRAIN_RIDE = 0.005; // 全場只有這一台車，從第一顆珠子待到關門
-  const TRAIN_CAR = { w: 96, h: 46, y: 318, speed: 900 };
+  const TRAIN_STOPS = [{ at: 60, x: 150, stay: 61 }], TRAIN_RIDE = 15; // 全場只有這一台車，從第一顆珠子待到關門。它就是一個會跑的袋子：掉進車裡的不管底下哪一袋都算 ×15，所以要去接快掉進旁邊的（落袋加倍的話，停中央不動就跟認真拖一樣賺；×9 拖了只多一成多）
+  const TRAIN_CAR = { w: 96, h: 46, y: 618, speed: 900 }; // 在袋口正上方的軌道上：以前飄在半空，珠子穿過去跳一個小數字，使用者兩次說看不懂
   let trainDragBy = null;
   const trainStop = u => (u.over || !u.going ? -1 : TRAIN_STOPS.findIndex(s => u.left <= s.at && u.left > s.at - s.stay)); // 第一班跟著第一顆珠子進站
   function trainCar(u) { // 進站、離站各一秒，門關著不能載
@@ -25359,7 +25361,7 @@
     const { at, stay } = TRAIN_STOPS[i], t = at - u.left, off = t < 1 ? (1 - t) ** 2 : t > stay - 1 ? (t - stay + 1) ** 2 : 0;
     return { i, open: off === 0, x: (u.carX || TRAIN_STOPS[i].x) + (TRAIN_STOPS[i].x > 279 ? 1 : -1) * off * 560 };
   }
-  const trainWant = x => { run.train.want = Math.max(100, Math.min(CHUTE_X - 78, x)); };
+  const trainWant = x => { run.train.want = Math.max(74, Math.min(CHUTE_X - 52, x)); };
   function trainGrab(e, pos) { // 手上還有零件或正在拔釘時，要按在車上才算拖車
     if (!run.train || !run.train.going || run.train.over || run.wrenchMode) return false;
     const car = trainCar(run.train); // 車還沒停好就先按著也算，停好就跟過來
@@ -25383,11 +25385,9 @@
     const step = TRAIN_CAR.speed * dt;
     u.carX += Math.max(-step, Math.min(step, u.want - u.carX));
     run.balls.forEach(b => {
-      if (b.rode === i || Math.abs(b.x - u.carX) > TRAIN_CAR.w / 2 || b.y < TRAIN_CAR.y || b.y > TRAIN_CAR.y + TRAIN_CAR.h) return;
+      if (b.rode === i || Math.abs(b.x - u.carX) > TRAIN_CAR.w / 2 || b.y < TRAIN_CAR.y || b.y > H - 48) return;
       b.rode = i; u.pop = 0.16; u.rides = (u.rides || 0) + 1;
-      const pay = Math.round(currentWaveBill() * TRAIN_RIDE / 10) * 10;
-      addRunCash(pay);
-      addPopup(b.x, TRAIN_CAR.y - 14, `+$${pay}`, '#a82b24');
+      addPopup(b.x, TRAIN_CAR.y - 14, `×${TRAIN_RIDE}`, '#a82b24');
       trainHit('bell', BELL_HAND, 0.1, 1);
     });
     u.pop = Math.max(0, (u.pop || 0) - dt);
@@ -25415,7 +25415,7 @@
   function drawTrainStation(c) {
     const u = run.train, box = (col, ...a) => { c.fillStyle = col; c.fillRect(...a); }, INK2 = '#8a6a58';
     const dot = (col, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); };
-    box('#cbb08c', 34, 578, 490, 5); // 鐵軌
+    box('#8a6a58', 22, 676, CHUTE_X - 22, 5); // 鐵軌，車在袋口正上方跑
     const kx = 279, ky = 114, r = 32, a = -Math.PI / 2 + (1 - u.left / TRAIN_SECS) * Math.PI * 2; // 站鐘：一圈六十秒
     box(INK2, kx - 3, 40, 6, 44); dot(INK2, kx, ky, r + 6); dot('#f7ecd2', kx, ky, r);
     if (u.left > 0) { c.beginPath(); c.moveTo(kx, ky); c.arc(kx, ky, r - 4, a, Math.PI * 1.5); c.closePath(); c.fillStyle = u.left <= 10 && !u.lamp ? '#d8402f' : '#e8a58f'; c.fill(); }
@@ -25433,8 +25433,9 @@
   function drawTrainCar(c, x, y, open, w = TRAIN_CAR.w, h = TRAIN_CAR.h) {
     const box = (col, ...a) => { c.fillStyle = col; c.fillRect(...a); }, k = w / 150;
     box('#29211f', x - w / 2 - 4 * k, y - 6 * k, w + 8 * k, h + 12 * k); box('#d8604c', x - w / 2, y, w, h); box('#f7ecd2', x - w / 2, y, w, h * 0.56);
-    [-64, -36, 16, 44].forEach(q => box(open ? '#f6c453' : '#5c5248', x + q * k, y + 8 * k, 20 * k, 20 * k));
-    box(open ? '#29211f' : '#eae3d0', x - 9 * k, y + 7 * k, 18 * k, h - 7 * k);
+    [-68, 48].forEach(q => box(open ? '#f6c453' : '#5c5248', x + q * k, y + 8 * k, 20 * k, 22 * k));
+    box('#29211f', x - 43 * k, y + 5 * k, 86 * k, h - 10 * k); // 車身的牌子：掉進來就加倍
+    c.save(); c.font = canvasFont(900, Math.round(42 * k)); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f6c453'; c.fillText(`×${TRAIN_RIDE}`, x, y + h / 2 + 2 * k); c.restore();
     [-48, 48].forEach(q => { c.beginPath(); c.arc(x + q * k, y + h + 8 * k, 8 * k, 0, Math.PI * 2); c.fillStyle = '#29211f'; c.fill(); });
     if (open) [-1, 1].forEach(s => { c.beginPath(); c.moveTo(x + s * (w / 2 + 24 * k), y + h / 2); c.lineTo(x + s * (w / 2 + 10 * k), y + h / 2 - 11 * k); c.lineTo(x + s * (w / 2 + 10 * k), y + h / 2 + 11 * k); c.fillStyle = '#a82b24'; c.fill(); }); // 兩側箭頭：可以左右拖
   }
@@ -25514,8 +25515,8 @@
     drawStageAtmosphere(ctx, run.stage, th);
     if (run.train) drawTrainStation(ctx);
     drawRegionalGimmicks(ctx, run);
-    { const u = run.train, go = u && u.goAt ? Math.min(1, (performance.now() - u.goAt) / 1200) : 0, car = u && (trainCar(u) || (u.goAt ? { x: u.carX - go * go * 640 } : null)); // 時間到就開走
-      if (car) drawTrainCar(ctx, car.x, TRAIN_CAR.y - (u.pop || 0) * 25, car.open); }
+    const trainCarDraw = () => { const u = run.train, go = u && u.goAt ? Math.min(1, (performance.now() - u.goAt) / 1200) : 0, car = u && (trainCar(u) || (u.goAt ? { x: u.carX - go * go * 640 } : null)); // 時間到就開走
+      if (car) drawTrainCar(ctx, car.x, TRAIN_CAR.y - (u.pop || 0) * 25, car.open); }; // 畫在珠子上面，珠子才像掉進車裡
 
     // Boss tax / sekisho line visual indicator
     if (bossTaxes(boss)) {
@@ -25956,6 +25957,7 @@
     });
     if (run.vs) drawVsPowerBars(ctx);
 
+    if (run.train) trainCarDraw(); // 蓋住珠子，但不蓋住跳出來的錢
     // Sparks & Outlined Popups
     run.particles.forEach(pt => {
       ctx.fillStyle = pt.color;
