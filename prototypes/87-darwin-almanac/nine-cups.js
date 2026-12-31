@@ -46,7 +46,7 @@ Object.assign(NINE_CASES, {
     place: "荒漠・營地",
     truth: [0, 0],
     upright: {
-      prophecy: "想留住牠的樣子，眼睛就夠了。",
+      prophecy: "拍得到就好，不必抱在手上。",
       truthEnding: { title: "捏住了", text: "你捏住牠的頭，湊上去親。你的手有汗，牠從你手裡滑出來，先親到你。" },
     },
     steps: {
@@ -415,7 +415,7 @@ Object.assign(NINE_CASES, {
       [
         { title: "低頭", text: "野牛打架前會先低頭。你壓低身子，又蹲了下來，牠以為你準備好了。" },
         { title: "腳下", text: "你眼角顧著牛，腳下沒顧到，滑了一跤。牠低頭過來看你，用的是角。" },
-        { title: "再近一點", text: "幫忙拍照的人說再近一點，你就再近一點。牛也走近了一點。" },
+        { title: "再近一點", text: "幫忙拍照的人說再近一點，你就再近一點。牛也走近了一點，用跑的。" },
       ],
     ],
   },
@@ -424,7 +424,7 @@ Object.assign(NINE_CASES, {
     place: "冬天半夜・河邊",
     truth: [0, 0],
     upright: {
-      prophecy: "慢慢來的人，酒會先醒。",
+      prophecy: "走得歪的人，有時候剛好走回家。",
       truthEnding: { title: "三十公尺", text: "你用力游了十公尺。剩下的路，是河帶你走的。" },
     },
     steps: {
