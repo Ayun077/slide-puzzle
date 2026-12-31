@@ -26,7 +26,12 @@ static func look_of(g: Node) -> String:
 		return "forest"
 	if g.is_custom or not g.proto in ["a", "h", "x"]:
 		return "workshop"
-	var ch := maxi(0, int(g.level_no) - 1) / 10
+	return look_no(int(g.level_no))
+
+
+## 主線第 n 關在哪一區
+static func look_no(n: int) -> String:
+	var ch := maxi(0, n - 1) / 10
 	if ch < 2:
 		return ["workshop", "town"][ch]
 	return String(APictures.PICTURES[ch * 10]["series"]) if ch * 10 < APictures.PICTURES.size() else "town"

@@ -3469,23 +3469,18 @@ func _import_code() -> void:
 	Ui.toast(self, tr("已匯入「%s」") % d["name"])
 
 
-## 選關卡片（2026-11-27 開發者：「每一關的選關頁面根據每一玩家的第一次完美通關耗時列排行榜」）：
-## 星數、最佳分數、「最快完美通關」排行榜（只算每位玩家第一次完美過關的耗時，越快越前面）＋開始按鈕。
-## 有填 Supabase 設定（OnlineConfig）就列全部玩家；沒有設定時只列自己的紀錄
-## 選關卡片（2026-12-08 開發者：排行榜與改名不要擋在「開始」前面）：只留星星、最佳分數、開始；
-## 最快完美通關排行與改名搬到 _level_rank（從這裡按一下、或過關面板「看排行榜」進去才讀取）
+## 選關卡片（2026-12-08 開發者：排行榜與改名不要擋在「開始」前面）：只留星星、最佳分數、開始。畫面在 level_scene.gd
 func _level_panel(proto: String, level: int) -> void:
 	_close_dialog()
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(508, 0)
-	box.add_theme_constant_override("separation", 8)
-	box.add_child(StarRow.make(SaveData.stars(proto, level), 40.0))
 	var best := SaveData.store.best_score(proto, level)
-	box.add_child(Ui.label(tr("最佳分數 %s") % (Scoring.comma(best) if best > 0 else "—"), 24, Ui.TEXT))
-	if proto in ["a", "h"] and ABoard.chain_star_level(LevelLib.load_level(proto, level), level):
-		box.add_child(Ui.label(tr("三星：不撞牆＋連擊 ×%d") % ABoard.STAR_STREAK, 20, Ui.DIM))  # 2026-12-08 主線連消、2026-12-13 改看連擊
-	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT],
-		[tr("完美通關排行"), _level_rank.bind(proto, level)], [tr("返回"), _close_dialog]], box)
+	var data := LevelLib.load_level(proto, level)
+	var got := SaveData.stars(proto, level)
+	var goal := proto in ["a", "h"] and got < 3 and ABoard.chain_star_level(data, level)
+	_dialog = load("res://scripts/ui/level_scene.gd").new(null).make(self, {
+		"title": tr("第 %d 關") % level, "rows": data["picture"]["rows"], "look": load("res://scripts/ui/level_bg.gd").look_no(level),
+		"stars": got, "best": tr("最佳分數 %s") % Scoring.comma(best) if best > 0 else "", "medal": SaveData.store.is_perfect(proto, level),
+		"note": tr("三星：不撞牆＋連擊 ×%d") % ABoard.STAR_STREAK if goal else ""},
+		[[tr("開始"), _start.bind(proto, level), Ui.ACCENT], [[tr("返回"), _close_dialog], [tr("排行榜"), _level_rank.bind(proto, level)]]])
 
 
 ## 完美通關排行（2026-12-09 開發者：「把關卡通關時間跟連擊分合算，重新排行，只顯示前十名及自己」）。畫面在 rank_scene.gd
