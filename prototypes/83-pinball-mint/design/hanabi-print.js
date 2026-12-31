@@ -1,7 +1,7 @@
-// 花火那頁的版畫版：引擎用遊戲的 ../hanabi.js，載入時換掉顏色、火花筆觸、河岸和人群。「現在」就是原封不動的那份
+// 花火那頁的版畫版：引擎用改版畫前的 ./hanabi-old.js，載入時換掉顏色、火花筆觸、河岸和人群。「現在」就是原封不動的那份
 (async () => {
   'use strict';
-  const raw = await (await fetch('../hanabi.js?v=1')).text();
+  const raw = await (await fetch('./hanabi-old.js')).text();
   const art = `
   const VK = '#29211f', VP = '#eae3d0', VU = '#3d55c2', VS = '#ff7d6a', VY = '#f6c453', VR = '#b8392d';
   const hsh = n => { const t = Math.sin(n * 12.9898) * 43758.5453; return t - Math.floor(t); };

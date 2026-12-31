@@ -22624,7 +22624,7 @@
   const hbSee = id => { const h = hbSave(); if (!h.seen.includes(id)) h.seen = h.seen.concat(id).slice(-30); persist(); };
   const hbFetch = () => hbArt || (hbArt = new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = './hanabi.js?v=1'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
+    s.src = './hanabi.js?v=2'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
     s.onerror = () => { hbArt = null; s.remove(); no(new Error('hanabi')); };
     document.head.appendChild(s);
   }));
@@ -22668,7 +22668,7 @@
       b.innerHTML = '<canvas width="180" height="180"></canvas><strong></strong><em></em>';
       b.addEventListener('click', () => { sfxWoodThud(); hbOpen(); });
       box.insertBefore(b, box.querySelector('#parlorRegionBtn')); box.classList.toggle('four', box.children.length > 3);
-      hbFetch().then(A => A.ball(b.firstChild, 4, L(...HB_KINDS[4].name))).catch(() => {});
+      hbFetch().then(A => A.ball(b.firstChild, 4)).catch(() => {});
     }
     const on = hbLeft() > 0, t = on ? hbClock() : '', n = on ? L('花火夜', '花火の夜', 'Fireworks') : L('花火', '花火', 'Fireworks');
     if (b.children[1].textContent !== n) b.children[1].textContent = n;
@@ -22819,8 +22819,8 @@
     hbFetch().then(A => {
       if (hb.page !== me) return;
       HB_KINDS.forEach((k, i) => {
-        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', L(...k.name)); b.innerHTML = '<canvas width="180" height="180"></canvas><span></span>';
-        A.ball(b.firstChild, i, L(...k.name)); b.addEventListener('click', () => { if (hold || hb.firing) return; pick = i; note = ''; sfxWoodThud(); paint(); }); $q('.hb-rack').appendChild(b);
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', L(...k.name)); b.innerHTML = '<canvas width="180" height="180"></canvas><b></b><span></span>'; b.children[1].textContent = L(...k.name);
+        A.ball(b.firstChild, i); b.addEventListener('click', () => { if (hold || hb.firing) return; pick = i; note = ''; sfxWoodThud(); paint(); }); $q('.hb-rack').appendChild(b);
       });
       E = A.create($q('.hb-stage'), { still: stillMotion(), sound: hbSound(1), buzz: hbBuzz, tip: HB_TIP, word: L('接住！', 'キャッチ！', 'Catch!'), hold: () => document.hidden, caught: () => { hbCaught(null); paint(); } });
       if (window.warmStoryCut) window.warmStoryCut([dollMine()]);
