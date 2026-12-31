@@ -268,7 +268,7 @@ func _alive(root: Control, paint: Callable, step := 0.1) -> Control:
 	return c
 
 
-## 失敗時主角在做什麼（2026-12-31）：火熄的那一下嚇一跳，垂頭喪氣坐一會兒，然後對著炭火吹氣，小火苗亮一下又熄。每 7 秒吹一次
+## 失敗時主角在做什麼（2026-12-31）：火熄的那一下嚇一跳，低著頭坐一下，然後對著營火吹氣，小火苗亮一下又熄。每 7 秒吹一次
 const OUT_AT := 0.7     # 火熄掉的時間
 const BLOW_EVERY := 7.0
 static func mope(t: float) -> Dictionary:
@@ -292,7 +292,7 @@ func _camp(root: Control, fx: float, foot: float, kinds: Array, burning: bool) -
 		if burning:
 			return
 		fire._goal = m["fire"]
-		if float(m["puff"]) >= 0.0:  # 吹出來的氣：三小團白白的，往炭火飄
+		if float(m["puff"]) >= 0.0:  # 吹出來的氣：三小團白白的，往營火飄
 			for k in 3:
 				var q := float(m["puff"]) * 1.6 - k * 0.35
 				if q > 0.0 and q < 1.0:
