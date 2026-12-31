@@ -22755,7 +22755,7 @@
   const hbSee = id => { const h = hbSave(); if (!h.seen.includes(id)) h.seen = h.seen.concat(id).slice(-30); persist(); };
   const hbFetch = () => hbArt || (hbArt = new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = './hanabi.js?v=2'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
+    s.src = './hanabi.js?v=3'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
     s.onerror = () => { hbArt = null; s.remove(); no(new Error('hanabi')); };
     document.head.appendChild(s);
   }));
@@ -22864,7 +22864,7 @@
       <div class="hb-top"><button class="hb-back" type="button">‹ ${L('返回', '戻る', 'Back')}</button><div class="hb-side"><div class="hb-gold"><i class="pu ingot"></i><span></span></div></div></div>
       <div class="hb-say"><p><b></b><span></span></p><canvas width="240" height="300"></canvas></div>
       <div class="hb-panel"><div class="hb-rack"></div><div class="hb-info"></div><button class="hb-fire" type="button"><i></i><span></span></button></div></div>`;
-    document.body.appendChild(el);
+    document.body.appendChild(el); document.body.classList.add('hb-on');
     const $q = c => el.querySelector(c), app = $q('.hb-app'), fire = $q('.hb-fire'), say = $q('.hb-say');
     let E = null, pick = 0, hold = 0, note = '', sayT = 0, wait = 2;
     HB_KINDS.forEach((k, i) => { if (save.gems >= k.cost && !hbLeft(k.id)) pick = i; });
@@ -22925,7 +22925,7 @@
     const me = hb.page = {
       drop, get E() { return E; },
       tick() { paint(); if (!E || !E.idle || hold || hb.firing) return; if (wait > 0) { wait -= 1; return; } const s = hbNext(); if (s) play(s, s.kind); },
-      close() { drop(); clearTimeout(sayT); document.removeEventListener('visibilitychange', blur); if (E) E.destroy(); el.remove(); hb.page = null; renderHub(); }
+      close() { drop(); clearTimeout(sayT); document.removeEventListener('visibilitychange', blur); if (E) E.destroy(); el.remove(); document.body.classList.remove('hb-on'); hb.page = null; renderHub(); }
     };
     $q('.hb-back').addEventListener('click', () => { sfxWoodThud(); me.close(); });
     hbFetch().then(A => {

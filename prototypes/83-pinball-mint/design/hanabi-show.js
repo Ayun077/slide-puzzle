@@ -1,7 +1,7 @@
 // 花火演出試看：引擎直接用遊戲的 ../hanabi.js，載入時多接一段「演一場」，不改遊戲本體
 (async () => {
   'use strict';
-  let src = await (await fetch('../hanabi.js?v=2')).text();
+  let src = await (await fetch('./hanabi-woodcut.js')).text();
   const cut = (a, b) => { if (src.split(a).length !== 2) throw new Error('hanabi.js 改過了，這裡要跟著改：' + a.slice(0, 40)); src = src.replace(a, () => b); };
   cut('  function crown(x, y, R) {', `  let play = null, frontUsed = false;
   function runAct(dt) {
