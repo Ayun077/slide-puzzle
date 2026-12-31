@@ -2798,11 +2798,3 @@ html[lang="en"] .ticket span { font-size: 18px; }
 @media (max-height: 700px) { #layView { gap: 5px; } .lay-who p { font-size: 16px; padding-top: 3px; } #layView .ticket { height: 46px; } }
 @media (max-height: 600px) { .lay-who > .lay-eyes { flex-basis: 28% !important; } }
 @media (prefers-reduced-motion: reduce) { .lay-flip, .lay-flip > span { transition: none; } .lay-flip .pen.is-new { animation: none !important; } }
-
-/* 轉正活下來：先看到他當年的下場，抽走以後才是自己的 */
-.ending-sheet .ending-plate .his-fate { position: absolute; inset: 0; z-index: 1; background: var(--wc-paper); border: 2px solid #1b140e; animation: hisFateOut 0.35s ease-in 0.95s forwards; }
-.ending-sheet .ending-plate .his-fate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.his-fate b { position: absolute; left: 0; top: 0; padding: 2px 12px 3px; background: var(--wc-paper); border: solid #1b140e; border-width: 0 2px 2px 0; color: #1b140e; font: 700 17px/1.4 var(--serif); }
-@keyframes hisFateOut { to { transform: translateX(104%); visibility: hidden; } }
-.has-fate :is(.rubber-stamp, #endingTitle, #endingOutcome, .ending-picks, #syncBanner) { animation: endingFade 0.2s 1.2s both; }
-.has-fate .rubber-stamp { animation: stampSlam 0.3s 1.25s both; }
