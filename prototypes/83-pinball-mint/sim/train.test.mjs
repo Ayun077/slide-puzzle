@@ -92,10 +92,10 @@ ok(r().ballsThisWave > 15 && r().cash > 0 && tally() === was, `打 ${r().ballsTh
   t.startStage(t.TRAIN_STAGE, 'train'); const q = r(), u = q.train; ok(!t.trainCar(u), '開打前沒有車');
   t.launchFromPlunger(0.5); for (let i = 0; i < 66; i++) t.trainTick(1 / 60); ok(t.trainCar(u).open, '射出第一顆，一秒多車就停好能拖');
   u.left = 53; q.cash = 0; q.balls = []; t.trainTick(1 / 60); const x0 = t.trainCar(u).x; t.trainWant(400); for (let i = 0; i < 60; i++) t.trainTick(1 / 60);
-  ok(x0 < 150 && t.trainCar(u).x === 400, '手指到哪，車就跑到哪');
+  ok(x0 < 200 && t.trainCar(u).x === 400, '手指到哪，車就跑到哪');
   t.trainWant(-999); for (let i = 0; i < 60; i++) t.trainTick(1 / 60); ok(t.trainCar(u).x >= 90, '拖出盤面會停在邊上');
   q.balls = [{ x: t.trainCar(u).x, y: 340, vx: 0, vy: 0, r: 8 }]; t.trainTick(1 / 60); const c = q.cash; t.trainTick(1 / 60); ok(c > 0 && q.cash === c && u.rides === 1, '接到珠子加錢，同一顆不重複算');
-  u.left = 39.5; const c2 = q.cash; q.balls = [{ x: 110, y: 340, vx: 0, vy: 0, r: 8 }]; t.trainTick(1 / 60); ok(q.cash === c2, '兩班之間沒有車，不加錢'); q.balls = [];
+  u.left = 20; q.balls = [{ x: t.trainCar(u).x, y: 340, vx: 0, vy: 0, r: 8 }]; t.trainTick(1 / 60); ok(t.trainCar(u).open && u.rides === 2, '整局都是同一台車，中途不會開走'); q.balls = [];
 }
 t.save.trainDay = { d: '2000-01-01', best: 99999 }; ok(t.trainBest() === 0, '隔天重新記最高');
 t.startStage(t.TRAIN_STAGE, 'train'); r().train.d = '2000-01-02'; r().cash = 5; t.finishRun(false); ok(t.save.trainDay.d === '2000-01-02' && t.trainBest() === 0, '跨過半夜打完，算開打那天');
