@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const hook = '  function shoutClose() {';
-const GAME = read('game.js').replace(hook, `  save.__t = { startStage, finishRun, trainTick, trainWant: x => trainWant(x), trainCar: u => trainCar(u), trainEnd, trainSetup, launchFromPlunger, stepPhysics, addRunCash, runKeep, runSnap, currentWaveBill, featureOn, hasArtifactSet, upNow, get TRAIN_DAYS() { return TRAIN_DAYS; }, TRAIN_PAY: 60, trainPaid: () => trainPaid(), trainToday: () => trainToday(), trainBest: () => trainBest(), holdHud: () => { hudHold = true; }, get TRAIN_STAGE() { return TRAIN_STAGE; }, run: () => run };\n${hook}`), HTML = read('index.html');
+const GAME = read('game.js').replace(hook, `  save.__t = { startStage, finishRun, trainTick, trainWant: x => trainWant(x), trainCar: u => trainCar(u), trainEnd, trainSetup, launchFromPlunger, stepPhysics, addRunCash, runKeep, runSnap, currentWaveBill, featureOn, hasArtifactSet, upNow, get TRAIN_DAYS() { return TRAIN_DAYS; }, get TRAIN_PAY() { return TRAIN_PAY; }, trainPaid: () => trainPaid(), trainToday: () => trainToday(), trainBest: () => trainBest(), holdHud: () => { hudHold = true; }, get TRAIN_STAGE() { return TRAIN_STAGE; }, run: () => run };\n${hook}`), HTML = read('index.html');
 const load = (n, extra = {}) => { const a = loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, storySeen: { prologue: 1 }, clearedStages: [...Array(n).keys()], ...extra } }); return Object.assign(a.save.__t, { save: a.save }); };
 let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
@@ -73,7 +73,7 @@ t.startStage(t.TRAIN_STAGE, 'train'); t.runKeep(); t.launchFromPlunger(0.5); r()
 for (let i = 0; i < 700; i++) t.trainTick(0.1);
 ok(r().train.over && r().train.left === 0, '六十秒到就關門');
 t.addRunCash(9999); t.launchFromPlunger(0.5); ok(r().cash === 30000 && r().ballsThisWave === 1, '關門後不能射、落袋的不算');
-const cleared = t.save.clearedStages.length, gems = t.save.gems;
+t.save.gems = 90000; const cleared = t.save.clearedStages.length, gems = t.save.gems;
 t.finishRun(false); ok(t.trainBest() === 30000, '沒趕上也記最高金額');
 ok(JSON.stringify(t.runSnap()) === kept, '主線那一局沒被蓋掉');
 t.startStage(t.TRAIN_STAGE, 'train'); r().cash = 20000; t.finishRun(false); ok(t.trainBest() === 30000, '比較低不蓋掉紀錄');
