@@ -169,9 +169,12 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         a, b = g('a'), g('b'); arm(p, [(146, 210), (108, 182-a*.5), (90, 140-a)], 29); toes(p, (79, 133-a), (90, 130-a)); arm(p, [(228, 208), (266, 178-b*.5), (284, 134-b)], 29); toes(p, (275, 126-b), (286, 127-b))
         F(p, 186, 142, 10, .74)
     def moth(p):
-        """首頁用：站起來拍一隻飛來飛去的紙蛾"""
-        x, y = g('mo'); w = g('fl'); swat(p, False); t = T(p, 12*w, (0, 0), 1.4, (x, y))
-        for m in (1, -1): X = lambda q: [(m*a*(1 if w else .5), b) for a, b in q]; t.fill(CR, X([(3, -4), (26, -26), (38, -12), (30, 4), (6, 6)]), smooth=False); t.fill(CR2, X([(4, 4), (26, 6), (22, 24), (6, 14)]), smooth=False)
+        """首頁用：站起來撈紙蛾。蛾是另外一張圖（papermoth），由 game.js 帶著飛；mo 是這一格手伸到的地方"""
+        swat(p, False)
+    def papermoth(p):
+        """紙蛾本身，三格拍翅膀：張開、半收、收起。淡藍色，飛過米色的月亮才看得見"""
+        w = g('fl'); t = T(p, 0, (0, 0), 4.2, (192, 190))
+        for m in (1, -1): X = lambda q: [(m*a*w, b) for a, b in q]; t.fill((206, 224, 238), X([(3, -4), (26, -26), (38, -12), (30, 4), (6, 6)]), smooth=False); t.fill((150, 178, 206), X([(4, 4), (26, 6), (22, 24), (6, 14)]), smooth=False)
         t.ln([(0, -9), (0, 13)], w=7, col=INK)
     def lampoff(p):
         """低頭蜷著，尾巴圈住自己"""
@@ -299,7 +302,7 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         if g('ink'): p.ln([(108, 312), (134, 308)], [(112, 320), (120, 326)], [(134, 307), (131, 324), (144, 331)], [(122, 301), (119, 320), (106, 334)], w=5, col=RED)
         F(p, 126, 120, 0, .96); t = T(p, -10+g('d'), (0, 0), 1, (112+g('x'), 157+g('y'))); t.ln([(74, 6), (-52, -2)], w=10, col=WOOD); t.ln([(-48, -2), (-62, -2)], w=14, col=K); t.fill(RED, [(-60, -11), (-84, -8), (-104, 3), (-82, 9), (-60, 8)])
     R = range; W = lambda i, n, a=10, o=0: o+a*sn(i, n)
-    FN = dict(report=report, guard=guard, umbrella=umbrella, mask=mask, foxfire=foxfire, onbook=onbook, groom=groom, flop=flop, cover=cover, leash=leash, swat=swat, moth=moth, lampoff=lampoff, listen=listen, scrap=scrap, cold=cold, go=go, nose=nose, deaf=deaf, hiss=hiss, stretch=stretch, brace=brace, contract=contract, farewell=farewell, march=march, ready=ready, nap=nap, beside=beside, shut=shut, brush=brush, doze=doze, roll=roll, tune=tune)
+    FN = dict(report=report, guard=guard, umbrella=umbrella, mask=mask, foxfire=foxfire, onbook=onbook, groom=groom, flop=flop, cover=cover, leash=leash, swat=swat, moth=moth, papermoth=papermoth, lampoff=lampoff, listen=listen, scrap=scrap, cold=cold, go=go, nose=nose, deaf=deaf, hiss=hiss, stretch=stretch, brace=brace, contract=contract, farewell=farewell, march=march, ready=ready, nap=nap, beside=beside, shut=shut, brush=brush, doze=doze, roll=roll, tune=tune)
     SHEETS = dict(
         # 0～3 看紙 4～7 抬頭
         report=[dict(mood='down', y=5, d=-6, x=2*sn(i, 4), tl=W(i, 4), w=1.5*sn(i, 4)) for i in R(4)]+[dict(py=14, w=-3, tl=W(i, 4)) for i in R(4)],
@@ -319,6 +322,7 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         swat=[dict(a=(40, 0, -56, -20)[i], b=(-60, -20, 34, 0)[i], d=(-7, 0, 7, 0)[i], up=8*sn(i, 4), mx=5*np.cos(i*np.pi/2), m=i*np.pi/2, mood='watch', py=-5, tl=W(i, 4, 12)) for i in R(4)],
         # 0～5 蛾繞過頭頂、兩手輪流撈 6 7 兩手一起拍，沒拍到
         moth=[dict(a=a, b=b_, d=d, px=q, py=-5, fl=i % 2, mo=m, mood='watch', tl=W(i, 8, 12)) for i, (a, b_, d, q, m) in enumerate(((-24, 34, 8, 4, (326, 78)), (-10, 14, 6, 4, (290, 58)), (4, -6, 2, 1, (238, 42)), (18, -20, -3, -2, (170, 40)), (36, -34, -8, -4, (104, 52)), (18, -14, -4, -4, (74, 72)), (30, 26, 0, 0, (186, 46)), (46, 42, 0, 0, (186, 44))))],
+        papermoth=[dict(fl=v) for v in (1, .66, .3)],
         # 0 1 半睡 2～5 越點越低 6 驚醒 7 8 裝沒事
         doze=[dict(mood='away', y=3*i, tl=6*i) for i in R(2)]+[dict(mood='shut', y=(6, 14, 22, 26)[i], d=(-2, -5, -8, -9)[i], tl=(8, 4, 0, -2)[i]) for i in R(4)]+[dict(mood='watch', y=-9, d=5, tl=-14)]+[dict(mood='away', d=4, tl=3+9*i) for i in R(2)],
         # 0 1 壓低盯著 2 抬手 3 拍出去 4 5 滾遠 6 7 勾回來
