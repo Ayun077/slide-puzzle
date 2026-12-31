@@ -6600,3 +6600,10 @@ html[data-lang="en"] .mode-plaque small .nb { white-space: normal; }
   .vs-mid { padding-top: 0; }
   html[data-skin]:not(#_) .vs-side { border-radius: 8px; }
 }
+/* 輸了的建議：零件圖、用途、誰會帶來 */
+.end-tip-part { display: flex; align-items: center; gap: 8px; margin: 6px 12px 0; color: #29211f; }
+.end-tip-part.hidden { display: none; }
+.end-tip-part canvas { flex: none; width: 44px; height: 44px; }
+.end-tip-part b { flex: 1; text-align: left; font-size: 17px; line-height: 1.25; }
+.end-tip-part small { display: block; font-size: 13px; color: #4f3c2d; }
+.end-tip-part em { font-style: normal; font-weight: 700; font-size: 13px; line-height: 1.35; text-align: right; color: #a82b24; }
