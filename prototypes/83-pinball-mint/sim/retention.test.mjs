@@ -135,7 +135,7 @@ b.startStage(0, 'campaign', false, { tier: 1 });
 ok(b.currentWaveBill() === b1 * b.BILL_TIERS[1].mult, '帳單照倍數');
 b.startStage(0, 'campaign', false, { tier: 3 });
 ok(b.run.billTier === 0, '跳級不給打');
-const win = (id, tier) => { b.startStage(id, 'campaign', false, { tier }); b.run.cash = 100; const g0 = b.save.gems; b.finishRun(true); return b.save.gems - g0; };
+const win = (id, tier) => { b.save.dailyStats = {}; b.startStage(id, 'campaign', false, { tier }); b.run.cash = 100; const g0 = b.save.gems; b.finishRun(true); return b.save.gems - g0; };
 const base = win(1, 0), first = win(1, 1), again = win(1, 1);
 ok(first === base + b.billTierReward(b.STAGES[1], 1) && again === base && b.stageSeal(1) === 1, `首次蓋印多給 ${first - base} 錠，再打不重給`);
 [0, 2].forEach(i => win(i, 1)); [0, 1].forEach(i => win(i, 2));
