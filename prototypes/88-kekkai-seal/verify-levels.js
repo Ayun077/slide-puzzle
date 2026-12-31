@@ -147,16 +147,16 @@ for (const level of levels) {
   if (level.draft) fail(`Level ${level.id}: FAIL - 仍有暫代台詞 draft`);
 }
 for (const k of [
-  'prologue', 'ch1Epilogue',
-  'ch2Prologue', 'ch2Epilogue',
-  'ch3Prologue', 'ch3Epilogue',
-  'ch4Prologue', 'ch4Epilogue',
-  'ch5Prologue', 'ch5Epilogue',
-  'ch6Prologue', 'ch6Epilogue',
-  'ch7Prologue', 'ch7Epilogue',
-  'ch8Prologue', 'ch8Epilogue',
-  'ch9Prologue', 'ch9Nekomata', 'ch9Epilogue',
-  'ch10Prologue', 'finale'
+  'prologue', 'ch1Mid', 'ch1Epilogue',
+  'ch2Prologue', 'ch2Mid', 'ch2Epilogue',
+  'ch3Prologue', 'ch3Mid', 'ch3Epilogue',
+  'ch4Prologue', 'ch4Mid', 'ch4Epilogue',
+  'ch5Prologue', 'ch5Mid', 'ch5Epilogue',
+  'ch6Prologue', 'ch6Mid', 'ch6Epilogue',
+  'ch7Prologue', 'ch7Mid', 'ch7Epilogue',
+  'ch8Prologue', 'ch8Mid', 'ch8Epilogue',
+  'ch9Prologue', 'ch9Mid', 'ch9Nekomata', 'ch9Epilogue',
+  'ch10Prologue', 'ch10Mid', 'finale'
 ]) {
   const slides = Array.isArray(STORY_DATA[k]) ? STORY_DATA[k] : [STORY_DATA[k]];
   if (!slides.length || slides.some((x) => !x || !x.text)) fail(`STORY_DATA.${k}: FAIL - 缺少`);

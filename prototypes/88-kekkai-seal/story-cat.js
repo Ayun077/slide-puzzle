@@ -135,13 +135,26 @@
     nap: { n: 7, w: 318, go: [0, 0, 1, 1, 1, 1, 1, 2, 2, 0], loop: r(3, 6), fps: [6, 3] },
     beside: { n: 10, w: 318, go: [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4], loop: r(5, 8), shut: 9, fps: [4, 4] },
     shut: { n: 8, w: 285, go: [0, 0, 1, 1, 2, 3, 2, 3, 1], loop: [...r(4, 7), ...r(4, 7), ...r(4, 7), 2, 3, 2, 3], fps: [9, 6] },
-    brush: { n: 9, w: 273, go: [0, 0, 0, 0, 1, 1, 1], loop: r(2, 7), shut: 8, fps: [5, 5] }
+    brush: { n: 9, w: 273, go: [0, 0, 0, 0, 1, 1, 1], loop: r(2, 7), shut: 8, fps: [5, 5] },
+    /* 每卷中段 */
+    trail: { n: 8, w: 312, go: [0, 0, 0, 1, 2, 3, 2, 3, 2, 3], loop: r(4, 7), fps: [7, 5] },
+    wring: { n: 7, w: 262, go: [], loop: r(0, 5), shut: 6, fps: [7, 7] },
+    turnmask: { n: 7, w: 262, go: [0, 0, 0, 0, 0, 1, 1, 1, 2], loop: r(3, 6), fps: [7, 4] },
+    tug: { n: 6, w: 298, go: [], loop: [...r(0, 3), ...r(0, 3), ...r(0, 3), 4, 5, 5, 5, 5, 4], fps: [10, 10] },
+    lookup: { n: 9, w: 262, go: [...r(0, 3), ...r(0, 3), ...r(0, 2)], loop: r(4, 7), shut: 8, fps: [5, 4] },
+    scarf: { n: 9, w: 262, go: [0, 1, 0, 1, 0, 1, 2, 3, 2, 3], loop: r(4, 7), shut: 8, fps: [5, 4] },
+    clogs: { n: 8, w: 312, at: { x: 176, y: 654, k: 0.8 }, /* 碼頭窄，站原位木屐會出畫面 */ go: [...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: r(4, 7), fps: [8, 5] },
+    lead: { n: 15, w: 305, go: r(0, 9), loop: r(10, 13), shut: 14, fps: [11, 5], from: 118 },
+    bellpaw: { n: 7, w: 262, go: [0, 0, 0, 1], loop: r(2, 5), shut: 6, fps: [7, 4] },
+    lastline: { n: 8, w: 312, go: [...r(0, 3), ...r(0, 3), ...r(0, 3)], loop: r(4, 7), fps: [8, 5] }
   };
   /* 只有首頁會做的；lounge、sniff 借開場的圖 */
   const HOME = {
     doze: { n: 9, w: 285, go: [0, 0, 0, 1, 1, 1], loop: [...hold(2, 4), ...hold(3, 5), ...hold(4, 5), ...hold(5, 7), ...hold(6, 3), ...hold(7, 4), ...hold(8, 4)], fps: [5, 5] },
     roll: { n: 8, w: 305, go: [], loop: [0, 1, 0, 1, 0, 1, 2, 2, 3, 4, 5, 5, 5, 6, 7, 0], fps: [8, 8] },
     tune: { n: 10, w: 268, go: [8, 8, 9, 9], loop: r(0, 7), fps: [6, 6] },
+    stroll: { n: 24, w: 310, go: [], loop: r(0, 23), fps: [20, 20] }, // 第幾格由 game.js 照走了多遠決定
+    claw: { n: 12, w: 345, go: [], loop: r(0, 11), fps: [24, 24] }, // 同上，照敲木魚的節奏
     lounge: { n: 7, w: W.lounge, go: [], loop: r(0, 5), shut: 6, fps: [6, 6] },
     sniff: { n: 11, w: W.sniff, go: [0, 0, 1, 2], loop: r(3, 10), fps: [6, 6] }
   };
@@ -158,7 +171,7 @@
     const m = MORE[name];
     SHEETS[name] = m.n; W[name] = m.w;
     ACTS[name] = (t) => {
-      const p = SPOT[stage.scene] || SPOT.shrine;
+      const p = m.at || SPOT[stage.scene] || SPOT.shrine;
       /* 牠本來不在畫面上：從你腳邊（對話框後面）跳到前面，不要從側面的牆走進來 */
       if (stage.enter) {
         if (t < 0.46) return { cat: far(hop(at(t, 0, 0.46), { x: p.x + 150, y: p.y + 250 }, p, 90), p) };
