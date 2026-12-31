@@ -124,21 +124,28 @@ ok(d5.getDailyConfig().stage.id === dc, '同一天不會因為過關換台');
 
 // ---- 加倍帳單 ----
 const b = load(12);
-ok(b.billTierCan(0, 1) && !b.billTierCan(0, 2) && !b.billTierCan(12, 1) && !load(10).billTierCan(0, 1), '照順序開、只到第 12 關、過第 11 關才開放');
+ok(b.billTierCan(0, 1) && !b.billTierCan(0, 2) && !b.billTierCan(12, 1) && load(13).billTierCan(12, 1) && load(30).billTierCan(29, 1) && !load(10).billTierCan(0, 1), '照順序開、三十關都有、沒過的關不行、過第 11 關才開放');
+{ const z = load(30), S = z.STAGES.filter(s => s.id < 30), sum = a => a.reduce((n, s) => n + [1, 2, 3].reduce((m, i) => m + z.billTierReward(s, i), 0), 0);
+  ok([[6, '5,12,30'], [8, '5,12,30'], [9, '4,10,20'], [10, '3,5,8'], [11, '3,5,8'], [0, '10,30,80'], [2, '10,30,80'], [3, '5,15,40'], [5, '5,15,40'], [12, '2,3,4']].every(([i, w]) => z.tiersOf(z.STAGES[i]).slice(1).map(x => x.mult).join() === w) && z.tiersOf({ ch: 3 })[2].name[0] === '竹', '第 1～12 關倍率照關調高');
+  ok(z.STAGES.filter(s => s.id < 30).every(s => z.tiersOf(s).slice(1).map(x => x.name[0]).join('') === '梅竹松'), '三十關的印都叫梅竹松');
+  ok([4, 5, 6, 7].every(ch => z.tiersOf({ ch }).slice(1).map(x => x.mult).join() === '2,3,4') && z.tiersOf({ ch: 8 }).slice(1).map(x => x.mult).join() === '1.5,2,3' && z.tiersOf({ ch: 9 }).slice(1).map(x => x.mult).join() === '1.2,1.5,2', '第 9、10 區倍率另外定');
+  const late = sum(S.filter(s => s.id >= 12)); ok(late > 18000 && late < 24000, `第 13～30 關三枚印共 ${late} 錠（約 2.1 萬）`);
+  z.startStage(29, 'campaign'); const p = z.currentWaveBill(); z.save.stageSeals = { 29: 0 }; z.startStage(29, 'campaign', false, { tier: 1 }); ok(z.run.billTier === 1 && Math.abs(z.currentWaveBill() / p - 1.2) < 0.13, '第 30 關「梅」帳單 1.2 倍');
+  z.save.stageSeals = { 27: 3, 28: 3, 29: 3 }; ok(z.vsCosOwned('title', 'g_9') && !z.vsCosOwned('title', 'g_8'), '帝都三關都「松」：頭銜變金色'); }
 b.startStage(0, 'campaign'); const b1 = b.currentWaveBill();
 b.startStage(0, 'campaign', false, { tier: 1 });
-ok(b.currentWaveBill() === b1 * b.BILL_TIERS[1].mult, '帳單照倍數');
+ok(b.currentWaveBill() === b1 * b.tiersOf(b.STAGES[0])[1].mult, '帳單照倍數');
 b.startStage(0, 'campaign', false, { tier: 3 });
 ok(b.run.billTier === 0, '跳級不給打');
-const win = (id, tier) => { b.startStage(id, 'campaign', false, { tier }); b.run.cash = 100; const g0 = b.save.gems; b.finishRun(true); return b.save.gems - g0; };
+const win = (id, tier) => { b.save.dailyStats = {}; b.startStage(id, 'campaign', false, { tier }); b.run.cash = 100; const g0 = b.save.gems; b.finishRun(true); return b.save.gems - g0; };
 const base = win(1, 0), first = win(1, 1), again = win(1, 1);
 ok(first === base + b.billTierReward(b.STAGES[1], 1) && again === base && b.stageSeal(1) === 1, `首次蓋印多給 ${first - base} 錠，再打不重給`);
 [0, 2].forEach(i => win(i, 1)); [0, 1].forEach(i => win(i, 2));
 ok(!b.vsCosOwned('crest', 'k_0'), '差一關還沒有名札花紋');
 win(2, 2);
-ok(b.vsCosOwned('crest', 'k_0') && !b.vsCosOwned('title', 'g_0'), '一區三關都參倍：名札花紋到手');
+ok(b.vsCosOwned('crest', 'k_0') && !b.vsCosOwned('title', 'g_0'), '一區三關都「竹」：名札花紋到手');
 b.save.vsCos.equip[0].title = 'c_0'; [0, 1, 2].forEach(i => win(i, 3));
-ok(b.vsCosOwned('title', 'g_0') && b.save.vsCos.equip[0].title === 'g_0', '一區三關都極：頭銜變金色，掛著的自動換');
+ok(b.vsCosOwned('title', 'g_0') && b.save.vsCos.equip[0].title === 'g_0', '一區三關都「松」：頭銜變金色，掛著的自動換');
 b.startStage(0, 'campaign', false, { tier: 1 }); b.finishRun(false);
 ok(b.stageSeal(0) === 3, '輸了不會掉朱印');
 ok(['k_0', 'k_1', 'k_2', 'k_3'].every(k => b.KAMON[k]), '四區名札花紋都有圖');

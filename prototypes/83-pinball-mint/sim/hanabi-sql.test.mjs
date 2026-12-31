@@ -1,0 +1,53 @@
+// 請大家看花火 SQL 測試：用 PGlite 真的跑一遍
+//   PGLITE_DIR=<裝了 @electric-sql/pglite@0.3 的資料夾> node sim/hanabi-sql.test.mjs（沒設就略過）
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+const dir = process.env.PGLITE_DIR;
+if (!dir) { console.log('SKIP 沒有設定 PGLITE_DIR'); process.exit(0); }
+const base = join(dir, 'node_modules', '@electric-sql', 'pglite', 'dist');
+const { PGlite } = await import(pathToFileURL(join(base, 'index.js')).href);
+const { pgcrypto } = await import(pathToFileURL(join(base, 'contrib', 'pgcrypto.js')).href);
+const db = new PGlite({ extensions: { pgcrypto } }), sql = f => readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8');
+await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin;
+  create schema if not exists extensions; create schema auth;
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+  create table auth.users (id uuid primary key); grant usage on schema public, auth, extensions to anon, authenticated, service_role;`);
+for (const f of ['ladder.sql', 'account.sql', 'wallet.sql', 'season.sql', 'delete.sql', 'hanabi.sql', 'hanabi.sql']) await db.exec(sql(f));
+let fail = 0; const ok = (c, t) => { if (!c) fail++; console.log(`${c ? 'OK ' : 'NG '} ${t}`); };
+const U = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`);
+for (const u of U) await db.exec(`insert into auth.users values ('${u}')`);
+const run = (role, uid, q) => db.transaction(async tx => { await tx.exec(`set local role ${role}; select set_config('test.uid', '${uid || ''}', true);`); return (await tx.query(q)).rows; });
+const can = async (role, uid, q) => { try { await run(role, uid, q); return true; } catch { return false; } };
+const one = async (uid, q) => Object.values((await run('authenticated', uid, q))[0])[0];
+const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, fire = (n, k = 'kiku') => `select public.hanabi_fire('${id(n)}', '${k}', '甲', 'pl07')`, take = n => `select public.hanabi_take('${id(n)}')`;
+const mins = r => Math.round((new Date(r.until) - Date.now()) / 6e4), q1 = async q => (await db.query(q)).rows[0], NOW = 'select public.hanabi_now()';
+ok(!await can('authenticated', null, fire(1)) && !await can('anon', null, fire(1)) && !await can('anon', null, take(1)), '沒登入不能放也不能領');
+ok(!await can('authenticated', U[0], 'select * from public.hanabi_shots') && !await can('authenticated', U[0], 'update public.hanabi_shots set seats = 999'), '前端不能直接讀寫表');
+ok(!await can('authenticated', U[0], fire(1, 'big')), '沒有的花火被擋');
+let r = await one(null, NOW).catch(() => null); r = Object.values((await run('anon', null, NOW))[0])[0]; ok(Object.keys(r.lit).length === 0 && r.shots.length === 0, '沒人放時沒有加成');
+r = await one(U[0], fire(1)); ok(mins(r) === 10, '菊：亮 10 分鐘');
+r = await one(U[0], fire(1)); ok(mins(r) === 10 && (await q1('select count(*)::int n from public.hanabi_shots')).n === 1, '重送不會變兩發');
+ok(!await can('authenticated', U[1], fire(1)), '不能拿別人的編號重送');
+r = await one(U[1], fire(2, 'shaku')); ok(mins(r) === 30, '不同種可以同時亮，各算各的時間');
+ok(!await can('authenticated', U[1], fire(3)) && !await can('authenticated', U[1], fire(3, 'shaku')), '同一種還亮著就不能再放');
+r = await one(U[2], NOW); ok(Object.keys(r.lit).sort().join() === 'kiku,shaku' && mins({ until: r.lit.kiku }) === 10, '看得到哪幾種亮著、亮到幾點');
+const out = () => db.exec(`update public.hanabi_shots set buff_until = now() - interval '1 second'`);
+await out(); await one(U[1], fire(3, 'shaku')); ok(true, '熄了就能再放同一種');
+await out(); await one(U[1], fire(4)); await out(); ok(!await can('authenticated', U[1], fire(5)), '一天第四發被擋');
+ok(!await can('authenticated', U[0], take(1)), '不能領自己的');
+r = await one(U[0], NOW); ok(r.my.length === 1 && r.my[0] === id(1) && r.shots.find(x => x.id === id(1)).doll === 'pl07', '看得到自己今天放過哪幾發、請客的人像');
+ok((await one(U[2], NOW)).my.length === 0, '別人放的不算我的');
+await out(); await db.exec('begin'); await db.exec(`select set_config('test.uid', '${U[5]}', true); select public.hanabi_fire('${id(99)}', 'kiku', '乙', '<img>')`); ok((await q1(`select doll from public.hanabi_shots where id = '${id(99)}'`)).doll === 'pl00', '亂填的人像換成預設'); await db.exec('rollback');
+r = await one(U[2], take(1)); ok(r.ok && !r.again && r.gems === 50, '別人領得到 50');
+r = await one(U[2], take(1)); ok(r.again && (await q1(`select taken from public.hanabi_shots where id = '${id(1)}'`)).taken === 1, '重領不多佔名額');
+r = await one(U[2], NOW); const s1 = r.shots.find(x => x.id === id(1)); ok(s1.took && s1.left === 29 && !s1.mine && !JSON.stringify(r).includes(U[0]), '看得到剩幾個名額、自己領過，不露出帳號編號');
+await db.exec(`update public.hanabi_shots set taken = seats - 1 where id = '${id(2)}'`); await one(U[2], take(2)); ok(!await can('authenticated', U[3], take(2)), '名額滿了就沒有');
+await one(U[2], take(3)); await one(U[2], take(4)); for (const [n, u] of [[6, 3], [7, 4]]) { await out(); await one(U[u], fire(n)); }
+await one(U[2], take(6)); ok(!await can('authenticated', U[2], take(7)), '一天第六次領被擋');
+await db.exec(`update public.hanabi_shots set at = now() - interval '11 minutes' where id = '${id(7)}'`); ok(!await can('authenticated', U[3], take(7)), '十分鐘後不能領');
+const G = readFileSync(new URL('../game.js', import.meta.url), 'utf8'), kinds = Object.fromEntries([...G.matchAll(/id: '(\w+)', name: \[[^\]]+\], cost: (\d+), seats: (\d+), mins: (\d+), fx/g)].map(m => [m[1], m.slice(2).map(Number)]));
+await out(); let same = Object.keys(kinds).length === 5, z = 20; for (const [k, [, seats, m]] of Object.entries(kinds)) { r = await one(U[z > 22 ? 6 : 5], fire(++z, k)); same = same && mins(r) === m && (await q1(`select seats from public.hanabi_shots where id = '${id(z)}'`)).seats === seats; } ok(same, '五種的人數和時間，遊戲和後台一樣');
+ok((await db.query('select distinct kind, seats from public.hanabi_shots')).rows.every(x => x.seats * 50 * 2 === kinds[x.kind][0]) , '打賞總額是價錢的一半');
+await one(U[0], 'select public.sp_delete_account()'); ok((await q1(`select count(*)::int n from public.hanabi_shots where auth_uid = '${U[0]}'`)).n === 0, '刪帳號時花火一起刪');
+console.log(fail ? `失敗 ${fail} 項` : '全部通過'); process.exit(fail ? 1 : 0);

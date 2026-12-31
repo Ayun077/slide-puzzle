@@ -47,7 +47,7 @@ if (!process.env.RATE) {
   { const b = load(12); b.save.guest = { miss: 0, d: b.guestSt().d, n: 0, prev: '' }; let met = 0;
     for (let i = 0; i < 40; i++) { b.startStage(3, 'campaign'); b.run.cash = 1e9; const m0 = b.save.guest.miss; b.finishRun(true); met += b.save.guest.miss !== m0 ? 1 : 0; if (b.save.guest.miss === 4) b.save.guest.miss = 0; }
     ok(met > 20, '真的走過結算會抽'); const m = b.save.guest.miss; b.startStage(3, 'campaign'); b.finishRun(false); ok(b.save.guest.miss === m, '輸了不抽'); }
-  for (const n of [6, 12, 21, 30]) { const b = load(n); ok(Math.abs(b.guestPrize() * 3 - b.newestStageFee()) <= 15 || b.guestPrize() === 30, `過 ${n} 關：賞金 ${b.guestPrize()}，三次約等於門票 ${b.newestStageFee()}`); }
+  for (const n of [6, 12, 21, 30]) { const b = load(n); ok(Math.abs(b.guestPrize() * 3 - Math.min(300, b.newestStageFee())) <= 15 || b.guestPrize() === 30, `過 ${n} 關：賞金 ${b.guestPrize()}，三次約等於門票 ${b.newestStageFee()}（300 封頂）`); }
   let w = 0, l = 0;
   for (let i = 0; i < 12; i++) {
     const { x, vs, gain } = fight(12, IDS[i % 6], `p${i}`), won = vs.modal.win === 0, wins = JSON.stringify(x.save.vsBotWins || {});

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>花火模子　試玩</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0c16; }
+  body { font-family: "Shippori Mincho B1", "Noto Serif TC", "Songti TC", serif; font-weight: 800; color: #eae3d0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #app { position: relative; width: 100%; max-width: 480px; height: 100dvh; margin: 0 auto; overflow: hidden; }
+  #stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #0d0c16; }
+  #stage canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: none; }
+  .top { position: absolute; left: 14px; right: 14px; top: max(12px, env(safe-area-inset-top)); display: flex; justify-content: space-between; pointer-events: none; }
+  #gold { display: flex; align-items: center; gap: 6px; height: 28px; font-size: 20px; }
+  #gold.no { color: #ff7d6a; animation: no .3s; }
+  @keyframes no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  #buff { text-align: right; font-size: 20px; line-height: 1.2; color: #f0b84a; }
+  #buff small { display: block; font-size: 13px; color: #eae3d0; }
+  #panel { position: absolute; left: 0; right: 0; bottom: 0; height: 224px; padding: 8px 14px max(12px, env(safe-area-inset-bottom)); background: #14121c; transition: transform .45s; }
+  #app.show #panel { transform: translateY(100%); }
+  #rack { display: flex; align-items: flex-end; justify-content: center; height: 118px; }
+  #rack button { flex: 1; font-size: 15px; opacity: .55; }
+  #rack canvas { display: block; width: 84px; height: 84px; margin: 0 auto -2px; transform-origin: 50% 90%; transform: scale(.86); transition: transform .16s; }
+  #rack .on { opacity: 1; } #rack .on canvas { transform: scale(1.08); }
+  #info { height: 22px; text-align: center; font-size: 13px; }
+  #fire { position: relative; display: block; width: 100%; height: 52px; overflow: hidden; font-size: 20px; background: #a5332a; border-radius: 12px 9px 13px 10px; }
+  #fire i { position: absolute; inset: 0; background: #f0b84a; transform: scaleX(0); transform-origin: 0 50%; }
+  #fire span { position: relative; }
+  #name { height: 26px; text-align: center; font-size: 17px; }
+  #rack button { opacity: .8; min-width: 0; padding: 0 1px; } #rack canvas { width: 62px; height: 62px; transform: scale(.94); } #rack .on canvas { transform: scale(1.16); }
+  #rack { height: 96px; } #rack span { display: block; height: 22px; line-height: 24px; font-size: 14px; } #rack .on span { color: #f0b84a; }
+  .purse { display: flex; gap: 16px; font-size: 18px; } .purse div { display: flex; align-items: center; gap: 6px; } .purse .no { color: #ff7d6a; animation: no .3s; }
+  .g, .k { display: inline-block; position: static; flex: none; } .g { width: 22px; height: 11px; background: #f0b84a; clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); } .k { width: 13px; height: 20px; background: #f0b84a; border-radius: 50%; }
+  #fire span { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; } #fire span i { position: static; transform: none; background: #f6d07a; } #fire.buy { background: #3d55c2; }
+  #more { display: block; margin: 0 auto; min-height: 36px; padding: 0 12px; font-size: 12px; opacity: .75; }
+  .hidden { visibility: hidden; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"></div>
+  <div class="top"><div class="purse"><div><i class="g"></i><span id="gems"></span></div><div><i class="k"></i><span id="koban"></span></div></div></div>
+  <div id="panel"><div id="name"></div><div id="rack"></div><button type="button" id="fire"><i></i><span></span></button><button type="button" id="more">試玩用：加錢</button></div>
+</div>
+<script src="./hanabi-acts.js?v=2"></script>
+<script src="./hanabi-mold.js?v=3"></script>
+</body>
+</html>

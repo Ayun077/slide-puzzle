@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>玻璃攤　試玩</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #12162b; }
+  body { font-family: "Shippori Mincho B1", "Noto Serif TC", "Songti TC", serif; font-weight: 800; color: #eae3d0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  #app { position: relative; width: 100%; max-width: 480px; height: 100dvh; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .top { position: relative; display: flex; justify-content: space-between; align-items: center; height: 48px; margin-top: env(safe-area-inset-top); padding: 0 14px; background: #29211f; font-size: 18px; }
+  .top button { min-height: 44px; padding-right: 12px; }
+  #gold { display: flex; align-items: center; gap: 6px; font-size: 20px; }
+  #gold.no { color: #ff7d6a; animation: no .3s; } @keyframes no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  #look { position: relative; flex: 1; min-height: 0; margin-top: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
+  #hero { width: min(72vw, 330px, 36dvh, 100dvh - 430px); aspect-ratio: 1; }
+  #hero.in { animation: in .42s cubic-bezier(.2,.7,.3,1); } @keyframes in { from { transform: translateX(120%); } 78% { transform: translateX(-5%); } }
+  #name { margin: 10px 0 0; font-size: 26px; line-height: 1.2; }
+  #left { font-size: 14px; height: 20px; color: #f6c453; }
+  #tray { position: relative; display: flex; justify-content: center; gap: 4px; height: 142px; padding: 14px 10px 0; }
+  #tray button { flex: 1; max-width: 132px; }
+  #tray canvas { display: block; width: 78px; height: 78px; margin: 0 auto; }
+  #tray span { display: inline-block; margin-top: 4px; padding: 2px 10px 3px; font-size: 17px; color: #29211f; background: #eae3d0; border-radius: 3px 5px 4px 2px; }
+  #tray .on span { background: #f6c453; } #tray .got span { background: none; color: #eae3d0; }
+  #acts { position: relative; display: flex; gap: 10px; padding: 8px 14px 6px; }
+  #acts button { height: 54px; font-size: 20px; border-radius: 10px 8px 11px 9px; }
+  #try { flex: 0 0 32%; border: 2px solid #eae3d0 !important; }
+  #buy { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: #a5332a; }
+  #buy.worn { background: #3b4a40; } #buy.poor { opacity: .55; }
+  #test { position: relative; display: flex; justify-content: center; gap: 26px; padding-bottom: env(safe-area-inset-bottom); font-size: 13px; opacity: .75; }
+  #test button { min-height: 36px; padding: 0 8px; }
+  .page { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; background: #1f5a45; }
+  .page.on { display: flex; }
+  #box { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 12px 4px; padding: 16px 10px; }
+  #box button { font-size: 13px; line-height: 1.3; } #box canvas { display: block; width: 72px; height: 72px; margin: 0 auto 2px; }
+  #box .worn { color: #f6c453; } #box p { grid-column: 1 / -1; text-align: center; font-size: 18px; margin-top: 30vh; }
+  #roll { background: #29211f; } #board { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  #roll > button { margin: 6px 14px max(16px, env(safe-area-inset-bottom)); height: 54px; font-size: 20px; background: #a5332a; border-radius: 10px 8px 11px 9px; }
+  @media (max-height: 700px) { #tray { height: 128px; padding-top: 6px; } #name { font-size: 22px; margin-top: 4px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div class="top"><button id="mine">我的珠 <b>0</b></button><div id="gold"><canvas width="60" height="40" style="width:30px;height:20px"></canvas><span></span></div></div>
+  <div id="look"><canvas id="hero" width="560" height="560"></canvas><p id="name"></p><div id="left"></div></div>
+  <div id="tray"></div>
+  <div id="acts"><button id="try">試滾</button><button id="buy"></button></div>
+  <div id="test"><button id="next">試玩用：隔天</button><button id="rich">金錠＋5,000</button></div>
+  <div class="page" id="bag"><div class="top"><button class="back">‹ 返回</button></div><div id="box"></div></div>
+  <div class="page" id="roll"><div class="top"><button class="back">‹ 返回</button></div><canvas id="board" width="1200" height="1520"></canvas><button id="again">再滾一顆</button></div>
+</div>
+<script src="./glass-art.js?v=3"></script>
+<script src="./glass-stall.js?v=5"></script>
+</body>
+</html>
