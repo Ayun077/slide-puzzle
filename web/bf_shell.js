@@ -173,7 +173,11 @@
     '#status-progress::-webkit-progress-bar{background:#e6d3ac}' +
     '#status-progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#e8823a 0 12px,#d96a2b 12px 16px);box-shadow:inset 0 5px 0 #f7b25a}' +
     '#status-progress::-moz-progress-bar{background:repeating-linear-gradient(90deg,#e8823a 0 12px,#d96a2b 12px 16px);box-shadow:inset 0 5px 0 #f7b25a}' +
-    '#bf-fire{position:absolute;width:40px;height:44px;margin:-34px 0 0 -20px;image-rendering:pixelated;pointer-events:none;z-index:2}';
+    // 兩格火焰輪流顯示：用瀏覽器自己播的動畫，引擎啟動時頁面程式停住也照樣燒（2026-12-31）
+    '#bf-fire{position:absolute;width:40px;height:44px;margin:-34px 0 0 -20px;pointer-events:none;z-index:2}' +
+    '#bf-fire img{position:absolute;left:0;top:0;width:40px;height:44px;image-rendering:pixelated;will-change:opacity;animation:bf-burn .44s steps(1) infinite}' +
+    '#bf-fire img+img{animation-delay:-.22s}' +
+    '@keyframes bf-burn{0%{opacity:1}50%{opacity:0}100%{opacity:0}}';
   document.head.appendChild(css);
 
   var FIRE = [
@@ -193,15 +197,19 @@
   function campfire() {
     var bar = document.getElementById('status-progress');
     if (!bar) { return; }
-    var im = document.createElement('img');
+    var im = document.createElement('div');
     im.id = 'bf-fire';
-    im.alt = '';
+    FIRE.forEach(function (src) {
+      var f = document.createElement('img');
+      f.alt = '';
+      f.src = src;
+      im.appendChild(f);
+    });
     bar.parentNode.appendChild(im);
     var timer = setInterval(function () {
       if (!bar.isConnected) { clearInterval(timer); return; }  // 載入完 Godot 會把整塊移除
       var on = bar.offsetWidth > 0 && getComputedStyle(bar).display !== 'none';
       im.style.display = on ? 'block' : 'none';
-      im.src = FIRE[Math.floor(Date.now() / 220) % 2];
       im.style.left = (bar.offsetLeft + 4 + (bar.offsetWidth - 8) * (bar.hasAttribute('value') ? bar.position : 0)) + 'px';
       im.style.top = bar.offsetTop + 'px';
     }, 80);
