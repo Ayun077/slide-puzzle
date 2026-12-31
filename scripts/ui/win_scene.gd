@@ -22,14 +22,14 @@ func make(g: Control, info: Dictionary, btns: Array) -> Control:
 	var cols := String(rows[0]).length()
 	var low := foot - 104.0
 	var high := stars_y + 64.0 + 40.0
-	var px := floorf(minf((low - high) / rows.size(), (540.0 if H > 360 else 460.0) / cols))
+	var px := floorf(minf((low - high) / rows.size(), (480.0 if H > 360 else 460.0) / cols))
 	var pic: Control = PictureView.make(rows, px)
 	pic.as_board = true
 	pic.framed = true
 	var ps := Vector2(cols, rows.size()) * px
 	pic.position = (Vector2((sw - ps.x) * 0.5, high + (low - high - ps.y) * 0.6) / U).floor() * U
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
-	_paint_view(img, look, int((foot - 120.0) / U) - 47)
+	_paint_view(img, look, int((foot - 120.0) / U) - 47, int(pic.position.x / U) - 3)
 	_stakes(img, pic.position.x, pic.position.x + ps.x, pic.position.y, int(foot / U) - 6)
 	root.move_child(_layer(root, img, Vector2.ZERO), 0)
 	root.add_child(pic)

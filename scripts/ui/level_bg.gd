@@ -59,7 +59,8 @@ func _tufts(img: Image, y0: int, soil: Color, n: int, s: int) -> void:
 
 
 ## 上面天空和遠景，地平線在盤面上緣後面，下面是地面
-func _paint_view(img: Image, id: String, top: int) -> void:
+## side：中間擺著大木板時，左右各空出幾格（0＝照關卡裡的排法）
+func _paint_view(img: Image, id: String, top: int, side := 0) -> void:
 	var fest: Dictionary = FEST.get(id.trim_prefix("fest:"), {}) if id.begins_with("fest:") else {}
 	var soil := Color(String(fest["ground"])) if not fest.is_empty() else Look.c(Color(String(LOOK[id]["soil"])))
 	var hz := top + 47
@@ -91,6 +92,11 @@ func _paint_view(img: Image, id: String, top: int) -> void:
 		_r(img, 0, hz + 9, W, 2, Color("#e0cb9c"))
 	_tufts(img, hz + 12, soil, W * (H - hz) / 230, 8)
 	# 看得到的空位只有縮圖和愛心之間、愛心和營火之間，高的東西放那兩處
+	if side > 0:
+		var tree := String(fest["tree"]) if not fest.is_empty() else String(SIDES[id][2])
+		for k in 2:
+			_beside(img, "" if not fest.is_empty() else String(SIDES[id][k]), tree, not fest.is_empty(), k == 1, side, hz)
+		return
 	if not fest.is_empty():
 		var t := String(fest["tree"])
 		for q: Array in [[12, 3], [44, 1], [128, 1], [146, 2], [172, 3]]:
@@ -107,6 +113,48 @@ func _paint_view(img: Image, id: String, top: int) -> void:
 		"mountain": _place(img, [["snow", 10, 4], ["snow", 42, 1], ["snowman", 130, 2], ["snow", 146, 1], ["snow", 172, 4]], hz)
 		"night": _place(img, [["pine", 10, 4], ["pine", 36, 1], ["pine", 50, 3], ["telescope", 130, 2], ["pine", 148, 1], ["pine", 170, 4]], hz)
 		"castle": _place(img, [["castle", 46, 1], ["tower", 128, 1], ["pine", 146, 2], ["pine", 170, 4]], hz)
+
+
+## 過關畫面木板兩旁：[左邊的代表物, 右邊的, 樹]。整個放得下才放，不讓木板或畫面邊切掉一半（2026-12-31）
+const SIDES := {
+	"workshop": ["shop", "green", "pine"], "town": ["red", "blue", "green"], "forest": ["green", "pine", "pine"],
+	"garden": ["windmill", "beds", "sakura"], "sea": ["palm", "umbrella", "palm"], "pier": ["palm", "light", "palm"],
+	"lake": ["pine", "rowboat", "pine"], "mountain": ["snow", "snowman", "snow"], "night": ["pine", "telescope", "pine"],
+	"castle": ["castle", "tower", "pine"],
+}
+
+
+func _beside(img: Image, thing: String, tree: String, fest: bool, right: bool, side: int, hz: int) -> void:
+	var left := side
+	var edge := 1  # 從畫面邊往木板排
+	var used := false
+	for q: Array in [[thing, 2], ["small_" + thing, 2], [tree, 0]]:  # 房子放不下就換小一號
+		if String(q[0]) == "" or (String(q[0]).begins_with("small_") and (used or not thing in ["shop", "red", "blue"])):
+			continue
+		var t := Image.create(100, 100, false, Image.FORMAT_RGBA8)  # 先畫在空白上量多寬
+		_beside_put(t, String(q[0]), 50, 90, fest)
+		var r := t.get_used_rect()
+		if r.size.x + 2 > left:
+			continue
+		var gap := (left - r.size.x) / 2 if left < r.size.x * 2 or String(q[0]) == tree else 1
+		var x := edge + gap - r.position.x + 50
+		if right:
+			x = W - edge - gap - r.end.x + 50
+		_beside_put(img, String(q[0]), x, hz + int(q[1]), fest)
+		used = true
+		edge += gap + r.size.x
+		left -= gap + r.size.x
+
+
+func _beside_put(img: Image, id: String, x: int, foot: int, fest: bool) -> void:
+	if fest:
+		_tree(img, id, x, foot)
+		return
+	match id:
+		"small_shop": _cabin(img, x, foot, 20)
+		"small_red": _cottage(img, x, foot, 16, Color("#d1583f"), Color("#f4e6c8"))
+		"small_blue": _cottage(img, x, foot, 16, Color("#5b8fc0"), Color("#efe3cf"))
+		_: _put_thing(img, id, x, foot)
 
 
 func _place(img: Image, list: Array, hz: int) -> void:
