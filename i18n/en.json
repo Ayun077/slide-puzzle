@@ -328,6 +328,7 @@
  "碼頭綿羊": "Pier Sheep",
  "咩～跟得上我的節奏嗎？": "Baa~ Can you keep up with my rhythm?",
  "頭目技能：%s": "Boss skill: %s",
+ "%d 秒沒點方塊，愛心 -1": "No tap for %d s: lose 1 heart",
  "頭目戰": "Boss battle",
  "點第一塊方塊後，頭目開始「攻擊倒數」。\n倒數歸零前沒有點下一塊方塊，頭目就會攻擊、扣 1 顆愛心。\n每動一塊方塊倒數就重來，越後面的頭目越急！": "After your first tap, the boss starts an attack countdown.\nIf you don't tap the next block before it hits zero, the boss attacks and you lose 1 heart.\nEvery move restarts the countdown, and later bosses are faster!",
  "變色把戲：方塊會一直換顏色": "Color trick: some blocks keep changing color",

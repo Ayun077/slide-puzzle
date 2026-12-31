@@ -672,7 +672,7 @@ func start() -> void:
 	_teach_item()
 	if not board.goal.is_empty() and _overlay == null:
 		_tip(_goal_text(), 2.4)
-	if not _boss.is_empty():
+	if not _boss.is_empty() and _boss_key(level_no) in SaveData.store.data["seen_intro"] and _met != level_no:  # 第一次遇到有滿版登場
 		var sk := String(_boss.get("skill", ""))
 		_tip(tr("頭目登場！%s：「%s」") % [tr(String(_boss["name"])), tr(String(_boss["line"]))] + ("
 " + tr("頭目技能：%s") % tr(sk) if sk != "" else ""), 3.0)
@@ -868,7 +868,7 @@ func _show_intro() -> void:
 	var key := String(level.get("intro", ""))
 	if key == "" or key in SaveData.store.data["seen_intro"]:
 		key = _auto_intro()
-	var boss_new: bool = not _boss.is_empty() and not "boss" in SaveData.store.data["seen_intro"]
+	var boss_new: bool = not _boss.is_empty() and not _boss_key(level_no) in SaveData.store.data["seen_intro"]
 	if key == "" or not INTROS.has(key) or key in SaveData.store.data["seen_intro"]:
 		if boss_new:
 			_show_boss_card()
@@ -1256,15 +1256,25 @@ func _boss_attack() -> void:
 		_check_end()
 
 
-## 第一次遇到頭目：說明頭目戰規則（有其他新元素說明卡時，看完那張再跳）
+static var _met := 0  # 剛演過登場的關卡：進去後不再重複同一句話
+
+
+static func _boss_key(lv: int) -> String:
+	return "boss_%d" % lv
+
+
+## 每個頭目第一次遇到：滿版登場（boss_scene.gd；有其他新元素說明卡時，看完那張再演）
 func _show_boss_card() -> void:
-	if "boss" in SaveData.store.data["seen_intro"]:
-		return
-	SaveData.store.data["seen_intro"].append("boss")
+	if not _boss_key(level_no) in SaveData.store.data["seen_intro"]:
+		_boss_enters(level_no, _close_overlay)
+
+
+func _boss_enters(lv: int, go: Callable) -> void:
+	SaveData.store.data["seen_intro"].append(_boss_key(lv))
 	SaveData.save_data()
+	_met = lv
 	_close_overlay()
-	load("res://scripts/ui/sign_board.gd").use("note")
-	_overlay = Ui.overlay(self, tr(INTROS["boss"][0]), tr(INTROS["boss"][1]), Ui.DANGER, [[tr("知道了"), _close_overlay, Ui.ACCENT]])
+	_overlay = load("res://scripts/ui/boss_scene.gd").new(null).make(self, ChapterBoss.of("a", lv), load("res://scripts/ui/level_bg.gd").look_no(lv), int(ChapterBoss.attack_seconds(lv)), go)
 
 
 func _close_intro() -> void:
@@ -3009,13 +3019,9 @@ func _next() -> void:
 		_ad_due = AdRules.defer_on_next(SaveData.store)
 		SaveData.save_data()
 	await _maybe_interstitial()
-	# 2026-12-02 開發者同意：第 5 關同時介紹鎖和第一個頭目太擠 → 下一關是第一次遇到頭目時，先在這裡看頭目戰說明
-	if proto == "a" and not is_custom and not ChapterBoss.of(proto, level_no + 1).is_empty() and not "boss" in SaveData.store.data["seen_intro"]:
-		SaveData.store.data["seen_intro"].append("boss")
-		SaveData.save_data()
-		_close_overlay()
-		load("res://scripts/ui/sign_board.gd").use("note")
-		_overlay = Ui.overlay(self, tr(INTROS["boss"][0]), tr("下一關有頭目！") + "\n" + tr(INTROS["boss"][1]), Ui.DANGER, [[tr("知道了"), _go_next, Ui.ACCENT]])
+	# 2026-12-02 開發者同意：第 5 關同時介紹鎖和第一個頭目太擠 → 下一關是沒遇過的頭目時，先在這裡看登場
+	if proto == "a" and not is_custom and not ChapterBoss.of(proto, level_no + 1).is_empty() and not _boss_key(level_no + 1) in SaveData.store.data["seen_intro"]:
+		_boss_enters(level_no + 1, _go_next)
 		return
 	_go_next()
 

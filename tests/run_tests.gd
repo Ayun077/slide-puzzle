@@ -3940,7 +3940,7 @@ func _test_camp_harvest_landmarks() -> void:
 	check("forest.show_request" in req_mm and not ("adventure.show_cooking" in req_mm) and not ("forest.show_mailbox" in req_mm), "營地只剩一顆「今日委託」，不再分營火料理和信箱")
 	check("if full and key == \"cabin\":" in req_mm and String(cmp_OB.HELP["cabin"][2]).length() <= 22, "營地說明的「看更多」開圖示卡，不再是一大段字")
 	var cmp_ga := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
-	check("ChapterBoss.of(proto, level_no + 1)" in cmp_ga and "tr(\"下一關有頭目！\")" in cmp_ga, "第一次遇到頭目前，先在上一關按「下一關」時看頭目說明（第 5 關只跳鎖的說明）")
+	check("ChapterBoss.of(proto, level_no + 1)" in cmp_ga and "_boss_enters(level_no + 1, _go_next)" in cmp_ga, "第一次遇到頭目前，先在上一關按「下一關」時看頭目登場（第 5 關只跳鎖的說明）")
 	# 2026-12-02 主頁訪客：像素泡泡取代文字框、會走動
 	var cmp_fp2 := FileAccess.get_file_as_string("res://scripts/ui/forest_pages.gd")
 	check(not ("bubble_text" in cmp_fp2) and "cv.bubble = \"ask\"" in cmp_fp2 and "cv.wander = " in cmp_fp2, "主頁訪客頭上是像素泡泡（不是「有委託！」文字框），而且會走動")

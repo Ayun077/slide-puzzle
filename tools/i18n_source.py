@@ -347,6 +347,7 @@ T = {
     "碼頭綿羊": ("Pier Sheep", "港のヒツジ", "Oveja del Muelle"),
     "咩～跟得上我的節奏嗎？": ("Baa~ Can you keep up with my rhythm?", "メェ～ぼくのリズムについてこれる？", "Beee~ ¿Sigues mi ritmo?"),
     "頭目技能：%s": ("Boss skill: %s", "ボスの技：%s", "Habilidad del jefe: %s"),
+    "%d 秒沒點方塊，愛心 -1": ("No tap for %d s: lose 1 heart", "%d秒さわらないとハート-1", "%d s sin tocar: pierdes 1 corazón"),
     "頭目戰": ("Boss battle", "ボス戦", "Batalla de jefe"),
     "點第一塊方塊後，頭目開始「攻擊倒數」。\n倒數歸零前沒有點下一塊方塊，頭目就會攻擊、扣 1 顆愛心。\n每動一塊方塊倒數就重來，越後面的頭目越急！": ("After your first tap, the boss starts an attack countdown.\nIf you don't tap the next block before it hits zero, the boss attacks and you lose 1 heart.\nEvery move restarts the countdown, and later bosses are faster!", "最初のブロックをタップすると、ボスの「攻撃カウント」が始まります。\n0になるまでに次のブロックをタップしないと、ボスの攻撃でハート−1。\n動かすたびにカウントはやり直し、後のボスほど速い！", "Al tocar el primer bloque, el jefe empieza la cuenta atrás de su ataque.\nSi no tocas el siguiente bloque antes de que llegue a cero, ataca y pierdes 1 corazón.\n¡Cada movimiento reinicia la cuenta, y los jefes posteriores son más rápidos!"),
     "變色把戲：方塊會一直換顏色": ("Color trick: some blocks keep changing color", "色変えのいたずら：色が変わり続けるブロック", "Truco de color: bloques que cambian de color"),

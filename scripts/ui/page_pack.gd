@@ -27,6 +27,7 @@ const PAGES := [
 	preload("res://scripts/ui/feedback_page.gd"),
 	preload("res://scripts/ui/help_say.gd"),
 	preload("res://scripts/ui/win_scene.gd"),
+	preload("res://scripts/ui/boss_scene.gd"),
 	preload("res://scripts/ui/lose_scene.gd"),
 	preload("res://scripts/ui/intro_scene.gd"),
 	preload("res://scripts/ui/record_scene.gd"),
