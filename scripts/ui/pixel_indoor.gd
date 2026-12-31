@@ -652,36 +652,109 @@ func _bookshelf(r: Rect2i) -> void:
 
 
 func _bed(r: Rect2i) -> void:
-	_shade_ellipse(r.position.x + (r.size.x >> 1), r.end.y, int(r.size.x * 0.55), 1, 0.2)
-	# 床頭板（圓頂）
+	var x0 := r.position.x
+	var x1 := r.end.x
+	_shade_ellipse(x0 + (r.size.x >> 1), r.end.y, int(r.size.x * 0.55), 1, 0.2)
 	var hb_h := int(r.size.y * 1.65)
 	var hb_y := r.end.y - hb_h
-	_box(r.position.x, hb_y, 4, hb_h, WOOD_D)
-	_ellipse(r.position.x + 1, hb_y, 2, 2, INK)
-	_ellipse(r.position.x + 1, hb_y, 1, 1, WOOD_D)
-	# 床架
 	var fr_y := r.position.y + int(r.size.y * 0.45)
-	_box(r.position.x, fr_y, r.size.x, r.end.y - fr_y, WOOD)
-	# 床墊
-	_box(r.position.x + 3, r.position.y - 2, r.size.x - 5, int(r.size.y * 0.5) + 2, Color("#fffaf0"))
-	# 拼布被
-	var qc: Array = o.get("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")])
-	var qx := r.position.x + int(r.size.x * 0.34)
-	var qy := r.position.y - 3
-	var qw := r.end.x - 1 - qx
-	var qh := int(r.size.y * 0.62)
-	for y in range(qy, qy + qh):
-		for x in range(qx, qx + qw):
-			var i := int((x - qx) * 4 / float(qw))
-			var j := int((y - qy) * 2 / float(qh))
-			var c: Color = qc[(i + j * 2) % qc.size()]
-			if x == qx or y == qy or x == qx + qw - 1 or y == qy + qh - 1:
-				c = INK
+	# 床頭板：兩根柱子，中間拱形的木板
+	_box(x0, hb_y + 3, 5, hb_h - 3, WOOD_D)
+	for y in range(hb_y + 4, r.end.y - 1):
+		_pp(x0 + 1, y, WOOD_D.lightened(0.22))
+		_pp(x0 + 3, y, WOOD_D.darkened(0.18))
+	_ellipse(x0 + 2, hb_y + 2, 3, 3, INK)
+	_ellipse(x0 + 2, hb_y + 2, 2, 2, WOOD)
+	_pp(x0 + 1, hb_y + 1, WOOD.lightened(0.35))
+	# 床架：長條木紋、兩個節眼，上緣受光、下緣暗
+	_box(x0, fr_y, r.size.x, r.end.y - fr_y - 2, WOOD)
+	for y in range(fr_y + 1, r.end.y - 3):
+		for x in range(x0 + 1, x1 - 1):
+			var g := (x + y * 11) % 19
+			var c := WOOD
+			if (y - fr_y) % 4 == 3 and g < 13:
+				c = WOOD.darkened(0.13)
+			elif (y - fr_y) % 4 == 1 and g > 12:
+				c = WOOD.lightened(0.1)
+			if y >= r.end.y - 4:
+				c = WOOD.darkened(0.2)
 			_pp(x, y, c)
-	# 枕頭
-	_box(r.position.x + 5, r.position.y - 5, maxi(5, int(r.size.x * 0.22)), 4, Color.WHITE)
+	for x: int in [x0 + int(r.size.x * 0.24), x0 + int(r.size.x * 0.7)]:
+		_pp(x, r.end.y - 6, WOOD_D)
+		_pp(x + 1, r.end.y - 6, WOOD_D)
+	for x: int in [x0, x1 - 5]:  # 床腳
+		_box(x, r.end.y - 4, 5, 4, WOOD_D)
+	# 床墊：側面有一道縫線
+	var mt := r.position.y - 2
+	var mh := int(r.size.y * 0.5) + 2
+	_box(x0 + 4, mt, r.size.x - 6, mh, Color("#fffaf0"))
+	for x in range(x0 + 5, x1 - 3):
+		_pp(x, mt + mh - 2, Color("#d9cbb2"))
+		if x % 3 == 0:
+			_pp(x, mt + mh - 4, Color("#e6dac4"))
+	# 枕頭：鼓鼓的，下面和右邊有影子
+	var pw := maxi(9, int(r.size.x * 0.23))
+	var px := x0 + 6
+	var py := mt - 4
+	for y in 8:
+		for x in pw:
+			if (x in [0, pw - 1]) and (y in [0, 7]):
+				continue
+			var edge: bool = x in [0, pw - 1] or y in [0, 7]
+			var c := INK if edge else Color.WHITE
+			if not edge and (y == 6 or x == pw - 2 or (y == 5 and x % 2 == 0)):
+				c = Color("#d8dfe8")
+			_pp(px + x, py + y, c)
+	_pp(px + 3, py + 3, Color("#d8dfe8"))
+	_pp(px + 4, py + 4, Color("#d8dfe8"))
+	# 拼布被：每塊布一種花樣，縫線、上緣翻摺，下緣垂過床架
+	var qc: Array = o.get("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")])
+	var qx := x0 + int(r.size.x * 0.34)
+	var qy := r.position.y - 3
+	var qw := x1 - 1 - qx
+	var qh := int(r.size.y * 0.62) + 2
+	for y in qh:
+		for x in qw:
+			var last := qh - 1 - (1 if x % 8 in [0, 7] else 0)  # 下緣一波一波
+			if y > last or (x in [0, qw - 1] and y == 0):
+				continue
+			if x == 0 or y == 0 or x == qw - 1 or y == last:
+				_pp(qx + x, qy + y, INK)
+				continue
+			var i := int(x * 4 / float(qw))
+			var j := int(y * 2 / float(qh))
+			var c: Color = qc[(i + j * 2) % qc.size()]
+			var u := x - int(ceilf(i * qw / 4.0))
+			var v := y - int(ceilf(j * qh / 2.0))
+			match (i + j) % 3:
+				0:  # 小點點
+					if u % 4 == 2 and v % 4 == 2:
+						c = c.lightened(0.5)
+				1:  # 格子
+					if u % 4 == 1 or v % 4 == 1:
+						c = c.darkened(0.1)
+				2:  # 斜紋
+					if (u + v) % 4 == 0:
+						c = c.lightened(0.22)
+			if (u == 0 and i > 0 and y % 2 == 0) or (v == 0 and j > 0 and x % 2 == 0):  # 縫線
+				c = Color("#fffaf0")
+			if x < 5:  # 翻出來的被裡
+				c = Color("#fffaf0") if x < 4 else (qc[0] as Color).darkened(0.3)
+				if x == 3:
+					c = Color("#e6dac4")
+			elif y == 1:
+				c = c.lightened(0.28)
+			elif y >= last - 1 or x >= qw - 2:
+				c = c.darkened(0.18)
+			elif (x - y / 2) % 17 == 9 and y > 3:  # 布的摺痕
+				c = c.darkened(0.12)
+			_pp(qx + x, qy + y, c)
 	# 床尾板
-	_box(r.end.x - 3, r.position.y - int(r.size.y * 0.15), 4, r.end.y - r.position.y + int(r.size.y * 0.15), WOOD_D)
+	var ft := r.position.y - int(r.size.y * 0.15)
+	_box(x1 - 4, ft, 5, r.end.y - ft, WOOD_D)
+	for y in range(ft + 1, r.end.y - 1):
+		_pp(x1 - 3, y, WOOD_D.lightened(0.22))
+		_pp(x1 - 1, y, WOOD_D.darkened(0.18))
 
 
 func _rug(cx: int, cy: int, rx: int, ry: int) -> void:

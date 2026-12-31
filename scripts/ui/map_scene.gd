@@ -705,10 +705,107 @@ func _market_isle(img: Image) -> void:
 		_r(img, c.x - 12, y, 13, 1, INK if k == 0 else Color("#c98d55") if k < 3 else Color("#a8703f"))
 		_px(img, c.x - 13, y, INK)
 		_px(img, c.x + 1, y, INK)
-	_stall(img, c.x - 20, c.y - 32, 38, 34, Color("#e5484d"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	for i in 70:  # 小島上的草也要有深淺碎點
+		var q := Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0))
+		if q.length() < 0.93:
+			_px(img, c.x + int(q.x * 34), c.y + 6 + int(q.y * 19), Color("#a4c065") if i % 3 else Color("#cce294"))
+	_market_stall(img, c.x - 1, c.y + 2)
 	_lamp(c.x - 1, c.y - 14, 22)
 	PS.put(img, "apple_basket", c.x + 27, c.y + 3, false, INK)
 	_posts(img, c)
+
+
+
+const STALL_GOODS := [  # 架上和檯面的小東西：每個字一種顏色（見 _market_stall）
+	"..g.....k......yy...",
+	".rrr...kwk....yyyy..",
+	"rwrrr..bbb...oyyyyo.",
+	"rrrrr..bwb...oooooo.",
+	".rrr...bbb....oooo..",
+]
+const COUNTER_GOODS := [
+	"...g...g........gg........",
+	"..rrr.ooo......gGGg...sss.",
+	".rwrrrowoo..p.gGgGGg.swssS",
+	".rrrrrooooopp.GGgGGG.sssSS",
+	"nNnNnNnNnNnNn.nNnNnN.nNnNn",
+]
+
+
+## 市集的攤位：遮雨棚有斜面和波浪邊，架上、檯面擺著貨。cx 是中間、foot 是地面
+func _market_stall(img: Image, cx: int, foot: int) -> void:
+	const HW := 21
+	var y0 := foot - 37
+	var pal := {"r": "#d9483f", "w": "#fff4e0", "g": "#5f9a45", "G": "#8cc063", "k": "#5a3a24", "b": "#5b8fc4", "y": "#f3cb62", "o": "#e08a3c", "p": "#8d6bb5", "s": "#8fb6c9", "S": "#5f8aa3", "n": "#a8703f", "N": "#d19a60"}
+	var goods := func(rows: Array, gx: int, gy: int) -> void:
+		for j in rows.size():
+			for i in String(rows[j]).length():
+				var ch := String(rows[j])[i]
+				if ch != ".":
+					_px(img, gx + i, gy + j, Color(String(pal[ch])))
+	_r(img, cx - HW - 2, foot, HW * 2 + 6, 2, Color("#92ab55"))  # 影子
+	# 裡面：木板牆、一層架子
+	_r(img, cx - HW + 3, y0 + 10, HW * 2 - 5, 18, Color("#6d4527"))
+	for x in range(cx - HW + 7, cx + HW - 3, 6):
+		_r(img, x, y0 + 10, 1, 18, Color("#5a3820"))
+	_r(img, cx - HW + 3, y0 + 14, HW * 2 - 5, 2, Color("#4d2f1b"))  # 棚子的影子
+	goods.call(STALL_GOODS, cx - 10, y0 + 15)
+	_r(img, cx - HW + 4, y0 + 20, HW * 2 - 7, 1, Color("#c98d55"))
+	_r(img, cx - HW + 4, y0 + 21, HW * 2 - 7, 1, INK)
+	for s: int in [-1, 1]:  # 柱子
+		var px := cx + s * (HW - 3) - 1
+		_r(img, px - 1, y0 + 10, 5, 27, INK)
+		_r(img, px, y0 + 10, 3, 26, Color("#a8703f"))
+		_r(img, px, y0 + 10, 1, 26, Color("#d19a60"))
+		_px(img, px + 1, y0 + 26, Color("#7f5230"))
+	# 遮雨棚：上窄下寬，每條布一道亮邊、一道暗邊，下緣一片一片的圓邊
+	for y in 13:
+		var half := HW - 4 + mini(y, 8) * 6 / 8
+		_r(img, cx - half - 1, y0 + y, half * 2 + 3, 1, INK)
+		if y == 0:
+			continue
+		for x in range(-half, half + 1):
+			var u := (x + half) * 7.0 / (half * 2 + 1)
+			var k := int(u)
+			var f := u - k
+			if y > 9 and (f < 0.14 * (y - 9) or f > 1.0 - 0.14 * (y - 9)):
+				_px(img, cx + x, y0 + y, INK)
+				continue
+			var c := Color("#e0524a") if k % 2 == 0 else Color("#fff1d8")
+			if y == 1:
+				c = c.lightened(0.3)
+			elif f < 0.17:
+				c = c.lightened(0.16)
+			elif f > 0.8 or y == 8 or (y == 7 and (x + y) % 2 == 0):
+				c = c.darkened(0.14)
+			_px(img, cx + x, y0 + y, c)
+	for x in range(cx - HW - 1, cx + HW + 2):  # 圓邊下面的描線
+		var u := (x - cx + HW + 2) * 7.0 / (HW * 2 + 5)
+		if absf(u - int(u) - 0.5) < 0.22:
+			_px(img, x, y0 + 13, INK)
+	# 檯子：厚木板檯面，前面直板有木紋和節眼
+	goods.call(COUNTER_GOODS, cx - 13, y0 + 21)
+	_r(img, cx - HW - 1, y0 + 26, HW * 2 + 3, 4, INK)
+	_r(img, cx - HW, y0 + 27, HW * 2 + 1, 1, Color("#f2cb95"))
+	_r(img, cx - HW, y0 + 28, HW * 2 + 1, 1, Color("#d19a60"))
+	_r(img, cx - HW + 1, y0 + 30, HW * 2 - 1, 8, INK)
+	for x in range(cx - HW + 2, cx + HW - 1):
+		var k := (x - cx + HW - 2) % 6
+		for y in range(y0 + 30, y0 + 37):
+			var c := Color("#8b5a34") if k == 5 else Color("#c98d55") if k == 0 else Color("#b87c48")
+			if y == y0 + 30:
+				c = c.darkened(0.22)
+			elif k in [2, 3] and (y * 3 + x) % 7 == 0:
+				c = Color("#a36b3c")
+			_px(img, x, y, c)
+	# 正面掛一塊金幣牌
+	_r(img, cx - 4, y0 + 30, 9, 7, INK)
+	_r(img, cx - 3, y0 + 31, 7, 5, Color("#fff1d8"))
+	_r(img, cx - 1, y0 + 31, 3, 5, Color("#e0a63a"))
+	_r(img, cx - 2, y0 + 32, 5, 3, Color("#f5c84c"))
+	_px(img, cx - 1, y0 + 32, Color("#fff4c8"))
 
 
 # ================= 一個區的選關路線 =================

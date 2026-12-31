@@ -1571,19 +1571,45 @@ func _run_auto_finish(auto: Array[int]) -> void:
 		var res := board.tap(bid)
 		if String(res.get("type", "")) != "exit":
 			break
-		Sfx.play_slide()
-		await _anim_exit(res, true)
+		var more: Array = res.get("more", [])
+		if more.is_empty():
+			_fly_auto(res)
+			await get_tree().create_timer(AUTO_GAP).timeout
+		else:  # 整串一起滑出：等前面的落定再走
+			while _flights > 0 and run == _run:
+				await get_tree().process_frame
+			if run != _run:
+				return
+			Sfx.play_slide()
+			await _anim_train([res] + more)
+			if run != _run:
+				return
+			_set_busy(true)
+			_after_exit(res, bool(res["cleared"]))
+			_refresh()
 		if run != _run:
 			return
-		_after_exit(res, bool(res["cleared"]))
-		_refresh()
-		if board.state != ABoard.State.PLAYING:
-			break
-		await get_tree().create_timer(0.06).timeout
-		if run != _run:
-			return
+	while _flights > 0 and run == _run:
+		await get_tree().process_frame
+	if run != _run:
+		return
 	_set_busy(false)
 	_check_end()
+
+
+const AUTO_GAP := 0.07  # 自動收尾：隔多久放下一塊。不等前一塊飛完，跟玩家連點一樣（原本一塊約半秒，太慢）
+
+
+func _fly_auto(res: Dictionary) -> void:
+	var run := _run
+	_flights += 1
+	Sfx.play_slide()
+	await _anim_exit(res, true)
+	if run != _run:
+		return
+	_flights -= 1
+	_after_exit(res, bool(res["cleared"]))
+	_refresh()
 
 
 ## 方塊落進托盤之後：蜂蜜罐、連擊跳字
