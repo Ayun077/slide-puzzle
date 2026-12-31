@@ -29,7 +29,7 @@ save.unlockedMarbles = [...JSON.parse(own), 'shogun']; ok(!api.kidOpen(), '最�
 ok(api.kidBorrow() && api.kidHeld() === m && !api.kidBorrow() && !api.kidOpen(), '借一顆，不能再借');
 for (const mode of ['daily', 'weekly', 'endless']) { const r = start(0, mode); ok(!r.lent && api.kidHeld(), `${mode} 不會用掉`); }
 save.featSeen = [...(save.featSeen || []), 'dark'];
-{ const r = start(5, 'campaign', { dark: true }); ok(!r.lent && api.kidHeld(), '摸黑打不會用掉'); }
+{ const r = start(1, 'train', { lamp: true }); ok(!r.lent && api.kidHeld(), '停電夜不會用掉'); }
 let r = start(12);
 ok(r.lent === m.id && r.marble.id === m.id && r.marble.lv === 0, '下一局主線：用借來的，沒有研磨');
 ok(!r.useMarble, '不算自己的彈珠用過一次');

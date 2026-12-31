@@ -4920,13 +4920,9 @@ html[data-lang="en"] .home-bounty.resume span { font-size: 15px; }
 .home-bounty.resume em { flex: none; color: #fff3dc; background: #a5332a; white-space: nowrap; }
 .stage-main:has(.tix-marks) { padding-top: 9px; }
 .tix-marks { display: flex; align-items: center; }
-.tix-dark { min-width: 44px; margin: 2px 0 6px -6px; padding: 6px; background: none; border: 0; font-family: inherit; cursor: pointer; }
 /* 三枚朱印旁邊再放一枚：四枚一起縮小才放得下；右邊多留的是手指按的範圍 */
 .tix-marks .tix-seals:not(:last-child) { gap: 2px; padding-right: 2px; }
-.tix-marks .tix-seals:not(:last-child) i, .tix-seals + .tix-dark i { width: 23px; height: 23px; font-size: 13px; }
-.tix-marks .tix-seals + .tix-dark { min-width: 0; margin: 2px -14px 6px 0; padding: 10px 14px 10px 0; }
-.tix-dark i { display: grid; place-items: center; width: 30px; height: 30px; font-size: 16px; font-style: normal; font-weight: 900; line-height: 1; color: #29211f; border: 1.5px dashed #29211f; border-radius: 2px; }
-.tix-dark.on i { color: #f3e6cb; background: #120d12; border-style: solid; transform: rotate(4deg); }
+.tix-marks .tix-seals:not(:last-child) i { width: 23px; height: 23px; font-size: 13px; }
 .tix-seals { display: inline-flex; gap: 7px; margin: 2px 0 6px -6px; padding: 6px; background: none; border: 0; font-family: inherit; cursor: pointer; }
 .tix-seals i { display: grid; place-items: center; width: 30px; height: 30px; font-size: 16px; font-style: normal; font-weight: 900; line-height: 1; color: #b7a07a; border: 1.5px dashed #b7a07a; border-radius: 2px; }
 .tix-seals i.next { color: #6b4a2c; border-color: #6b4a2c; }
@@ -6097,8 +6093,8 @@ html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-go :is(b, s
 html[data-skin]:not(#_):not(#_) .game-view.boss-fight #waveVal { color: #ff7d6a; }
 html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-more dt { color: #cfc19c; }
 html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .stage-caret { border-color: #cfc19c; }
-html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) :is(.tix-seals, .tix-dark) i { color: #94866c; border-color: #94866c; }
-html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) :is(.tix-seals i.next, .tix-dark i) { color: #eae3d0; border-color: #eae3d0; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .tix-seals i { color: #94866c; border-color: #94866c; }
+html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .tix-seals i.next { color: #eae3d0; border-color: #eae3d0; }
 html[data-skin]:not(#_):not(#_) .stage-tix.chief:not(.locked) .tix-seals i.on { color: #ff7d6a; border-color: #ff7d6a; }
 
 /* ===== 兌換金、收藏：黃＋深綠（跟主頁、打珠的紅藍分開）。顏色：黃 #f6c453、深綠 #1f5a45 ===== */
@@ -6167,6 +6163,8 @@ html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="train"] canvas { backgro
 html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="weekly"] em { background: #f6c453; color: #29211f; }
 html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="daily"] em { background: #3d55c2; }
 html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="train"] em { background: #1f5a45; }
+html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="dark"] :is(canvas, em) { background: #ff7d6a; color: #29211f; }
+html[data-skin]:not(#_):not(#_) .mode-plaque[data-mode="dark"] canvas { border-radius: 8px; }
 html[data-skin]:not(#_):not(#_):not([data-lang^="zh"]) #eventModal:not(.result) .event-deal em { padding: 0; font-size: 12px; letter-spacing: -0.02em; line-height: 1.9; }
 /* 選關頁：彈珠一排＋右邊的御守 */
 .qm-line { grid-column: 1 / -1; flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; }
