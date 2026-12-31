@@ -11,6 +11,7 @@
     { id: 'shaku', name: '尺玉', cost: 12000, seats: 120, mins: 30 }
   ];
   const FACES = { 小林: 'pl01', 豆花: 'pl06', 夜貓子: 'pl09', 老王: 'pl12', 米粒: 'pl15' }, NAMES = Object.keys(FACES);
+  if (window.warmStoryCut) window.warmStoryCut(['pl03', ...Object.values(FACES)]); // 人像是現畫的，先備好才趕得上開場那句話
 
   let H = 844, S = 1, P = 214, gold = START, pick = 2, now = 0, last = 0, buff = 0, nextGuest = 14, show = null, light = 0, seed = 7, falls = 0;
   let jobs = [], shells = [], bursts = [], chutes = [], pops = [], smoke = [];
