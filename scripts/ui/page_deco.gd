@@ -295,6 +295,10 @@ const NODE_ICONS := {
 		"..........", ".KKKKKKKK.", "KBBBBBBBBK", "KBBBBBBBBK", "KKKKYYKKKK",
 		"KBBBYYBBBK", "KBBBBBBBBK", "KBBBBBBBBK", ".KKKKKKKK.", "..........",
 	]},
+	"memory": {"pal": {"R": "#e5484d", "r": "#b8363b", "W": "#fffaf0", "w": "#d9c9ac"}, "rows": [  # 小遊戲：採蘑菇
+		"...RRRR...", "..RWWRRR..", ".RRWWRRRr.", ".RRRRRWWr.", "RWWRRRWWRr",
+		"RWWRRRRRRr", "rrrrrrrrrr", "...WWWw...", "...WWWw...", "..WWWWww..",
+	]},
 	"game": {"pal": {"B": "#5b8fd6", "T": "#3b6fb6", "K": "#1a1a1a"}, "rows": [
 		"..........", "..........", "...BBBB...", "T.BBBBBBB.", "TTBBBBBKBB",
 		"TTBBBBBBBB", "T.BBBBBBB.", "...BBBB...", "..........", "..........",

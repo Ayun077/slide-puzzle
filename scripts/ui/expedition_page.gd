@@ -312,7 +312,7 @@ func _show_info(f: int, k: int) -> void:
 	var run := _run()
 	var node: Dictionary = Exp.layer(run, f)[k]
 	var now := f == int(run["floor"]) + 1
-	_sign.spot(String(node["type"]), _node_title(run, f, node), _node_desc(run, f, node), _mods_text(run.get("mods", {})),
+	_sign.spot("memory" if String(node.get("game", "")) == "memory" else String(node["type"]), _node_title(run, f, node), _node_desc(run, f, node), _mods_text(run.get("mods", {})),
 		"" if now else tr("第 %d 層") % f, func() -> void:
 			if _map.walking:
 				return

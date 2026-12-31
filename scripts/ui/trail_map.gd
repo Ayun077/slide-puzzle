@@ -134,7 +134,7 @@ func _node_button(f: int, k: int, nodes: Array, cur: int) -> Control:
 	b.position = spot(f, k, nodes.size()) - Vector2(s, s) * 0.5
 	var face := PixelUi.PAPER if now else (Color("#a9c48d") if went else Color("#dccfb2"))
 	PixelUi.key(b, face)
-	var icon := PageDeco.node_icon(String(nodes[k]["type"]), 84.0 if now else 60.0)
+	var icon := PageDeco.node_icon("memory" if String(nodes[k].get("game", "")) == "memory" else String(nodes[k]["type"]), 84.0 if now else 60.0)
 	icon.position = (Vector2(s, s - 8.0) - icon.custom_minimum_size) * 0.5
 	icon.size = icon.custom_minimum_size
 	b.add_child(icon)
