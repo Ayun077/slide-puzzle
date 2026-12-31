@@ -2413,8 +2413,17 @@ func _tip_once(key: String) -> bool:
 	return true
 
 
+var _intro_done := false  # 開場動畫演過了，不用再出現那張畫的卡片
+var _intro: RefCounted  # 正在演的開場動畫
+
 func _play_opening(first_hint: String) -> void:
 	_set_busy(true)
+	_intro = null
+	if PixelUi.on() and not _intro_done:  # 開場動畫（2026-12-31），演完接著掉方塊
+		_intro_done = true
+		_intro = load("res://scripts/ui/intro_scene.gd").new(null)
+		_intro.play(self, level["picture"]["rows"], _play_opening.bind(first_hint))
+		return
 	view.clip_contents = true  # 方塊從盤面上緣外落下，超出盤面的部分不畫
 	var drop := {}
 	for i in board.block_count():
@@ -2445,16 +2454,10 @@ func _play_opening(first_hint: String) -> void:
 		if down and is_instance_valid(tw) and tw.is_running():
 			tw.custom_step(60.0))  # 直接跳到最後（方塊落定、提示出現）
 	# ① 像素畫彈出
-	tw.tween_callback(Sfx.play.bind("star", 1.0))
-	tw.tween_property(dim, "color:a", 0.45, 0.2)
-	tw.parallel().tween_property(card, "modulate:a", 1.0, 0.15)
-	tw.parallel().tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(1.0)
-	# ② 縮小飛向左上角的小圖
-	tw.tween_property(card, "position", thumb_at - card.size * 0.5, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(card, "scale", Vector2(0.12, 0.12), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(card, "modulate:a", 0.0, 0.35).set_delay(0.15)
-	tw.parallel().tween_property(dim, "color:a", 0.0, 0.3)
+	if _intro_done:
+		card.visible = false
+	else:
+		_show_opening_card(tw, dim, card, thumb_at)
 	# ③ 方塊由下往上一列列彈落
 	tw.tween_callback(Sfx.play_slide)
 	var first := true
@@ -2477,6 +2480,19 @@ func _play_opening(first_hint: String) -> void:
 		_start_ms = Time.get_ticks_msec()  # 開場不算進過關時間
 		_set_busy(false)
 		_ftue_say(first_hint))
+
+
+## 開場的畫彈出來，再縮小飛向左上角的小圖（沒有開場動畫時才用）
+func _show_opening_card(tw: Tween, dim: ColorRect, card: Control, thumb_at: Vector2) -> void:
+	tw.tween_callback(Sfx.play.bind("star", 1.0))
+	tw.tween_property(dim, "color:a", 0.45, 0.2)
+	tw.parallel().tween_property(card, "modulate:a", 1.0, 0.15)
+	tw.parallel().tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(1.0)
+	tw.tween_property(card, "position", thumb_at - card.size * 0.5, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(card, "scale", Vector2(0.12, 0.12), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(card, "modulate:a", 0.0, 0.35).set_delay(0.15)
+	tw.parallel().tween_property(dim, "color:a", 0.0, 0.3)
 
 
 ## 開場的像素畫卡片：大張的目標像素畫＋一句說明
@@ -3317,6 +3333,8 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if BreakTimer.is_open():
 			BreakTimer.dismiss()
+		elif _intro != null:
+			_intro.skip()
 		elif _overlay != null:
 			if _pause_at > 0:
 				_close_settings()

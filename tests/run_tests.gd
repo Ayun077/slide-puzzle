@@ -3159,13 +3159,12 @@ func _test_story_unlock_guide() -> void:
 	var UL = load("res://scripts/core/unlocks.gd")
 	var story: Array = MM.STORY
 	var guide: Dictionary = MM.UNLOCK_GUIDE
-	check(story.size() == 3, "開場故事有 3 頁")
+	check(story.size() == 3 and story.size() == load("res://scripts/ui/intro_scene.gd").BEATS.size(), "開場故事有 3 段，跟動畫對得上")
 	for k in UL.REQ:
 		check(guide.has(k) and String(guide[k][1]) != "", "解鎖功能「%s」有說明卡" % k)
 	var texts: Array[String] = ["下一步", "略過", "新功能：%s", "去看看", "知道了"]
 	for pg in story:
-		texts.append(String(pg[0]))
-		texts.append(String(pg[1]))
+		texts.append(String(pg))
 	for k in guide:
 		texts.append(String(guide[k][1]))
 	for lang in ["en", "ja", "es", "cn", "ko"]:

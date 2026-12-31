@@ -2182,31 +2182,6 @@ func _claim_welcome_gift() -> void:
 ", "、"), 2.5)
 
 
-## 開場故事三頁（資料在 scripts/core/onboarding.gd）
-func _story_page(i: int) -> void:
-	_close_dialog()
-	var extra: Control = null
-	if i == 0:
-		var cv: Control = CabinView.new()
-		cv.area = "out"
-		cv.show_hint = false
-		cv.custom_minimum_size = Vector2(460, 250)
-		cv.clip_contents = true
-		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		extra = cv
-	elif i == 1:
-		var lv := LevelLib.load_level("a", 1)
-		if lv.has("picture"):
-			extra = load("res://scripts/ui/picture_view.gd").make(lv["picture"]["rows"], 16.0)
-	var buttons: Array
-	if i < Onboarding.STORY.size() - 1:
-		buttons = [[tr("下一步"), _story_page.bind(i + 1), Ui.ACCENT], [tr("略過"), _story_page.bind(Onboarding.STORY.size() - 1)]]
-	else:
-		buttons = [[tr("開始第 1 關"), _start_ftue_level, Ui.ACCENT], [tr("先逛逛主頁"), _close_dialog]]
-	load("res://scripts/ui/sign_board.gd").use("note")
-	_dialog = Ui.overlay(self, tr(String(Onboarding.STORY[i][0])), tr(String(Onboarding.STORY[i][1])), Ui.ACCENT, buttons, extra)
-
-
 func _start_ftue_level() -> void:
 	_close_dialog()
 	_start("a", 1)
