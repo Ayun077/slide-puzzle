@@ -6613,7 +6613,7 @@ html[data-lang="en"] .mode-plaque small .nb { white-space: normal; }
 .end-tip-part small { display: block; font-size: 13px; color: #4f3c2d; }
 .end-tip-part em { font-style: normal; font-weight: 700; font-size: 13px; line-height: 1.35; text-align: right; color: #a82b24; }
 /* 請大家看花火（2026-12-31）：主頁那扇窗、整頁大畫面 */
-.hb-win { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #2b3b8f; }
+.hb-win { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #0e1230; }
 .hb-win canvas, .hb-stage canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
 .parlor-hero-card.hanabi .parlor-vista-wrap > :not(.hb-win, .hb-who) { visibility: hidden; }
 .hb-chute { position: absolute; left: 50%; top: var(--hb-top, 40px); z-index: 13; width: 90px; height: 120px; margin-left: -45px; cursor: pointer; touch-action: none; animation: hbFall 6.5s linear forwards; }
@@ -6625,14 +6625,14 @@ html[data-lang="en"] .mode-plaque small .nb { white-space: normal; }
 .hb-app { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; }
 .hb-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 .hb-top { position: absolute; left: 14px; right: 14px; top: max(8px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-#hanabiPage .hb-back { min-width: 72px; min-height: 44px; font-size: 17px; background: #29211f; pointer-events: auto; clip-path: polygon(0 5%, 3% 0, 24% 3%, 51% 0, 77% 4%, 98% 0, 100% 9%, 99% 48%, 100% 93%, 96% 100%, 70% 97%, 45% 100%, 20% 97%, 2% 100%, 0 90%, 1% 47%); }
+#hanabiPage .hb-back { min-width: 72px; min-height: 44px; font-size: 17px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%2329211f' d='M0,5 3,0 24,3 51,0 77,4 98,0 100,9 99,48 100,93 96,100 70,97 45,100 20,97 2,100 0,90 1,47z'/%3E%3C/svg%3E") 0 0 / 100% 100%; pointer-events: auto;  }
 .hb-side { text-align: right; }
-.hb-gold { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 44px; padding: 0 13px; font-size: 19px; background: #29211f; clip-path: polygon(0 5%, 3% 0, 24% 3%, 51% 0, 77% 4%, 98% 0, 100% 9%, 99% 48%, 100% 93%, 96% 100%, 70% 97%, 45% 100%, 20% 97%, 2% 100%, 0 90%, 1% 47%); }
+.hb-gold { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 44px; padding: 0 13px; font-size: 19px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%2329211f' d='M0,5 3,0 24,3 51,0 77,4 98,0 100,9 99,48 100,93 96,100 70,97 45,100 20,97 2,100 0,90 1,47z'/%3E%3C/svg%3E") 0 0 / 100% 100%;  }
 .hb-gold .pu.ingot { width: 27px; height: 16px; }
 .hb-gold.no { color: #ff7d6a; animation: hbNo .3s; }
 @keyframes hbNo { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .hb-panel { position: absolute; left: 0; right: 0; bottom: 0; height: 214px; padding: 13px 8px max(12px, env(safe-area-inset-bottom)); background: #29211f; clip-path: polygon(0 5px, 8% 1px, 21% 6px, 37% 2px, 52% 5px, 68% 0, 83% 5px, 94% 1px, 100% 6px, 100% 100%, 0 100%); transition: transform .45s; }
-.hb-app.show .hb-panel { transform: translateY(100%); }
+/* 蓋住的東西也會拖慢花火：主頁藏起來、面板收完就真的收掉、花火上面的牌子不用 clip-path（2027-01-01 量到慢三倍）*/ .hb-on .parlor-stage { visibility: hidden; } .hb-app.show .hb-panel { transform: translateY(100%); visibility: hidden; transition: transform .45s, visibility 0s .45s; }
 .hb-rack { display: flex; align-items: flex-end; gap: 5px; height: 110px; }
 #hanabiPage .hb-rack button { flex: 1; min-width: 0; height: 102px; font-size: 15px; line-height: 17px; color: #29211f; background: #eae3d0; transition: height .14s; clip-path: polygon(0 5%, 3% 0, 24% 3%, 51% 0, 77% 4%, 98% 0, 100% 9%, 99% 48%, 100% 93%, 96% 100%, 70% 97%, 45% 100%, 20% 97%, 2% 100%, 0 90%, 1% 47%); }
 #hanabiPage .hb-rack button.on { height: 110px; background: #ff7d6a; }

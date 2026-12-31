@@ -1,7 +1,7 @@
 // 花火一場（2027-01-01）：天上不放圖案，只有花火。引擎用遊戲的 ../hanabi.js，載入時改三件事：夜更暗、火花細而密、整片天都用上
 (async () => {
   'use strict';
-  let src = await (await fetch('../hanabi.js?v=2')).text();
+  let src = await (await fetch('./hanabi-woodcut.js')).text();
   const cut = (a, b, n = 1) => { if (src.split(a).length !== n + 1) throw new Error('hanabi.js 改過了，這裡要跟著改：' + a.slice(0, 50)); src = src.split(a).join(b); };
   // 火花：fine 的不縮量不加粗；一次最多 8000 根
   cut("    o = o.pts ? {", "    o = o.fine ? o : o.pts ? {");
