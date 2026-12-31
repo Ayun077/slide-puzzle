@@ -2,77 +2,74 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), INK = '#29211f', PAPER = '#eae3d0';
-  // 顏色：底、花一、花二、花三
-  const PAL = [
-    ['朝燒', '#e8694a', '#f6c453', '#eae3d0', '#8c2f3a'], ['深海', '#234a8c', '#6cc4d8', '#eae3d0', '#101f44'], ['抹茶', '#5f8a3c', '#e0dd92', '#eae3d0', '#2b4a24'], ['牡丹', '#b8375a', '#ffb9c8', '#f6c453', '#561730'],
-    ['藤花', '#6b4f9e', '#cdb8ea', '#eae3d0', '#33205c'], ['薄荷', '#3f9c86', '#c6ecdc', '#f6c453', '#174a40'], ['夜空', '#2f2d4a', '#8a93d6', '#f6c453', '#eae3d0'], ['紅茶', '#93451f', '#edb56c', '#eae3d0', '#471c10'],
-    ['雪國', '#a9c8dc', '#f7f3e8', '#3d55c2', '#5b7d9c'], ['檸檬', '#e3b81f', '#fff1a8', '#3f7a5c', '#a5332a'], ['金魚', '#d63a2a', '#f7efe0', '#f6c453', '#7a1717'], ['瑠璃', '#2b56c8', '#8fd0ff', '#f6c453', '#152a6e'],
-    ['若葉', '#7fb04a', '#eaf2b8', '#b8375a', '#34602c'], ['葡萄', '#56296a', '#c07fc0', '#a9d07a', '#24102f'], ['汽水', '#6cc4d8', '#eef8f5', '#ff7d6a', '#2a7f97'], ['柿子', '#d9782b', '#ffd9a0', '#3f6b46', '#7a3413']
-  ];
-  // 花紋：t 是畫法；一格價位三種，隔天一定換一種
-  const KIND = [
-    [{ t: 6, n: '蛇目' }, { t: 1, n: '渦卷' }, { t: 2, n: '水玉' }],
-    [{ t: 0, n: '貓眼' }, { t: 3, n: '花散' }, { t: 4, n: '流雲' }],
-    [{ t: 8, n: '玉中玉' }, { t: 5, n: '絹絲' }, { t: 7, n: '金箔' }]
-  ];
   const PRICE = [800, 1500, 3000], comma = n => n.toLocaleString();
   const rnd = s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  // 同一格 48 天內不會出現同名的；形狀參數跟日期走，同名也不會一模一樣
-  function glass(day, k) {
-    const r = rnd(day * 31 + k * 977), i = ((day % 48) + 48) % 48, kd = KIND[k][i % 3], p = PAL[(Math.floor(i / 3) * 7 + (i % 3) * 3 + k * 5) % 16];
-    return { id: `${day}-${k}`, day, k, price: PRICE[k], name: p[0] + kd.n, t: kd.t, pal: p.slice(1), a: r(), b: r(), c: r() };
+  const A = window.GLASS_ART, made = new Map(), MODE = { face: 1, wrap: 2, in: 3, burst: 4, silk: 5 }, FXN = { bubble: 1, snow: 2, star: 3 };
+  // 一顆珠的編號＝價位-主題-顏色；每天換一個主題，三種顏色輪完才會再看到同一顆
+  function byId(id) {
+    if (made.has(id)) return made.get(id);
+    const [k, i, v] = id.split('-').map(Number), d = A.LIST[k][i], g = { id, k, price: PRICE[k], name: d.n[v], pal: d.pal[v], mode: MODE[d.k], fx: FXN[d.fx] || 0, wig: d.wig || 0, d, v, tex: null };
+    made.set(id, g); return g;
   }
-  const byId = id => glass(...id.split('-').map(Number));
+  const glass = (day, k) => { const n = A.LIST[k].length, x = day + k * 2; return byId(`${k}-${x % n}-${Math.floor(x / n) % 3}`); };
 
   // ---- 玻璃珠 ----
   const glc = document.createElement('canvas'); glc.width = glc.height = 560;
   const gl = glc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }), U = {};
   const FS = `precision highp float;
-  uniform float S,T,A,B,C,L; uniform mat3 M; uniform vec3 P0,P1,P2,P3;
-  float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72))+A*50.)*43758.5);}
-  float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-    return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-  vec4 near(vec3 q,float n){float bd=-2.,bi=0.;vec3 bp=vec3(0);for(int i=0;i<30;i++){float k=float(i);if(k>=n)break;float z=1.-(2.*k+1.)/n,a=k*2.39996+A*6.;vec3 p=vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z);float d=dot(p,q);if(d>bd){bd=d;bp=p;bi=k;}}
-    vec3 u=normalize(cross(bp,vec3(.31,.52,.79))),v=cross(bp,u);return vec4(dot(q,u),dot(q,v),bd,bi);}
-  // 表面的花：-1＝透明，看得到裡面
-  float surf(vec3 q){
-    float a=atan(q.y,q.x),z=q.z;
-    if(T==1.){float n=3.+floor(B*3.),s=fract((a+(2.+C*2.5)*z)/6.28318*n);return s<.34?1.:s<.46?3.:s<.6?2.:0.;}
-    if(T==2.){vec4 d=near(q,12.+floor(B*10.));float r=length(d.xy),w=.2+C*.06;return d.z<0.?0.:r<w*.45?2.:r<w?1.:0.;}
-    if(T==3.){vec4 d=near(q,11.+floor(B*4.));float r=length(d.xy),pe=.2+.11*abs(cos(atan(d.y,d.x)*2.5));return r<.08?2.:r<pe?1.:0.;}
-    if(T==4.){vec3 p=q*(1.5+B*.7);p+=1.1*vec3(ns(p+3.),ns(p+7.),ns(p+11.));float s=ns(p*1.5);return s<.36?3.:s<.47?0.:s<.6?1.:s<.67?2.:0.;}
-    if(T==6.){float s=acos(clamp(z,-1.,1.))/3.14159*(5.+floor(B*3.));float f=fract(s),m=mod(floor(s),2.);return f<.42?(m<1.?1.:2.):f<.54?3.:0.;}
-    return -1.;}
-  // 玻璃裡面的東西
-  float inner(vec3 q){
-    float r=length(q.xy),a=atan(q.y,q.x),l=length(q);
-    if(T==0.){float n=3.+floor(B*2.),e=.62*sqrt(max(0.,1.-q.z*q.z*1.5)),k=(a+(.5+C*1.)*q.z)/6.28318*n,f=abs(fract(k)-.5)/n*6.28318*r;return r<e&&f<.05?(mod(floor(k+n*4.),2.)<1.?1.:2.):-1.;}
-    if(T==5.){if(l<.36)return fract((a+3.*q.z)/6.28318*4.)<.5?2.:3.;float n=9.,k=(a+(2.6+C)*q.z)/6.28318*n,e=.82*sqrt(max(0.,1.-q.z*q.z)),f=abs(fract(k)-.5)/n*6.28318*r;return abs(r-e)<.05&&f<.055?1.:-1.;}
-    if(T==7.){vec3 g=q*4.2,i=floor(g);float s=h(i);if(s>.52&&l<.86){vec3 o=vec3(h(i+5.),h(i+9.),h(i+13.))*.5+.25,d=fract(g)-o;float w=.16+.2*h(i+17.);if(abs(d.x)+abs(d.y)*1.4+abs(d.z)*.8<w)return s>.9?2.:4.;}if(l<.3)return 1.;return -1.;}
-    if(T==8.){if(l<.56){float s=fract((atan(q.z,q.x)+2.2*q.y)/6.28318*(3.+floor(B*3.)));return s<.42?1.:s<.54?2.:3.;}return -1.;}
-    return -1.;}
+  uniform float S,T,FX,WIG,L,TM; uniform mat3 M; uniform vec3 P0,P1,P2,P3; uniform sampler2D X;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
+  vec2 ball(vec3 o,vec3 d,float k){float b=dot(o,d),e=b*b-dot(o,o)+k*k;return e<0.?vec2(-1.):vec2(-b-sqrt(e),-b+sqrt(e));}
+  float band(vec3 q,float n,float w){q=normalize(q);return fract((atan(q.y,q.x)+w*q.z)/6.28318*n);}
+  float silk(vec3 q){return abs(normalize(q).z)>.985||band(q,9.,1.7)<.2?1.:0.;}
+  // 玻璃裡飄的：泡泡往上、雪往下、星星不動。一律照螢幕的上下，珠子怎麼滾雪都往下掉
+  float bits(vec2 u,float k){float sp=FX<1.5?-.16:FX<2.5?.2:0.;vec2 g=u*k+vec2(FX<2.5?sin(TM*1.3+u.y*3.)*.12:0.,TM*sp*k),i=floor(g),f=fract(g)-.5;float a=h(i+k);if(a<.62)return 0.;f+=vec2(h(i+3.)-.5,h(i+7.)-.5)*.5;float l=length(f),w=.12+.12*h(i+11.);if(FX<1.5)return l<w&&(l>w*.62)?1.:0.;return l<w*(FX>2.5?.6:.8)?1.:0.;}
+  vec3 shade(vec2 p,float R,float W){
+    vec2 u=p/(R-W*.5);float z=sqrt(max(0.,1.-dot(u,u)));vec3 n=vec3(u,z),q=M*n,c=P0;bool solid=false;
+    if(T==1.){vec2 t=q.xy/(1.+abs(q.z));if(q.z<0.)t.x=-t.x;t=vec2(t.x*.496,-t.y*.99)*.5+vec2(q.z<0.?.75:.25,.5);c=texture2D(X,t).rgb;solid=true;}
+    else if(T==2.){c=texture2D(X,vec2(atan(q.x,q.z)/6.28318+.5,acos(clamp(q.y,-1.,1.))/3.14159)).rgb;solid=true;}
+    else{
+      vec3 d=refract(vec3(0,0,-1),n,.78),D=M*d;
+      if(u.y*.8-u.x*.35<-.42)c=mix(P0,P3,.6);
+      if(T==5.){vec2 e=ball(q,D,.86),k=ball(q,D,.4);
+        if(e.x>0.&&silk(q+D*e.x)>.5)c=P1;else if(k.x>0.)c=band(q+D*k.x,3.,1.2)<.5?P2:P3;else if(e.y>0.&&silk(q+D*e.y)>.5)c=mix(P0,P1,.38);}
+      else if(T==4.){ // 花火：從中間炸開、垂下、再一次
+        float t=fract(TM*.42),ro=(1.-exp(-5.*t))*.9,fa=smoothstep(1.,.62,t);
+        for(int i=0;i<34;i++){float k=float(i),y=1.-(2.*k+1.)/34.,a=k*2.39996;vec3 v=vec3(sqrt(1.-y*y)*vec2(cos(a),sin(a)),y)*M;vec2 e=v.xy*ro-vec2(0.,t*t*.22),s=e*max(0.,1.-1.5*(1.-t*.5));float o=clamp(dot(u-s,e-s)/max(dot(e-s,e-s),1e-4),0.,1.),w=mix(.012,.036,o)*mix(1.,1.7,L)*fa;
+          if(length(u-mix(s,e,o))<w)c=v.z<-.2?mix(P0,P1,.5):mod(k,3.)<1.?P3:P1;if(length(u-e)<.045*fa*mix(1.,1.5,L))c=v.z<-.2?P1:P2;}}
+      else{
+        if(FX>.5){if(bits(u*1.1,5.)>.5&&length(u)<.93)c=mix(c,vec3(.97,.95,.89),.55);}
+        float s=sin(TM*1.1)*.22*WIG,cs=cos(s),sn=sin(s);vec3 o=vec3(q.x*cs-q.z*sn,q.y,q.x*sn+q.z*cs),e=vec3(D.x*cs-D.z*sn,D.y,D.x*sn+D.z*cs);
+        float H=.12+.1*WIG,iz=abs(e.z)<1e-3?1e3:1./e.z,t0=(-H-o.z)*iz,t1=(H-o.z)*iz,a=max(0.,min(t0,t1)),b=min(max(t0,t1),-2.*dot(o,e)),st=(b-a)/30.;
+        if(b>a)for(int i=0;i<30;i++){vec3 g=o+e*(a+st*(float(i)+.01));float bend=WIG*.1*sin(TM*5.-g.x*3.)*smoothstep(-.3,.8,g.x);vec2 t=g.xy/.8;if(abs(g.z-bend)>.12||max(abs(t.x),abs(t.y))>1.)continue;vec4 m=texture2D(X,vec2(t.x*.953,-t.y*.953)*.5+.5);if(m.a>.5){c=m.rgb/m.a;if(.12-abs(g.z-bend)>.022+st*abs(e.z))c=mix(P1,vec3(.161,.129,.122),.45);break;}}
+        if(FX>.5&&FX<2.5&&bits(u*.9+.3,3.4)>.5&&length(u)<.9)c=vec3(.97,.96,.92);
+      }
+    }
+    if(solid&&dot(n,vec3(-.45,.6,.62))<.02)c*=vec3(.74,.71,.82);
+    vec2 g=mat2(.8,.6,-.6,.8)*(u-vec2(-.5,.6));if(length(g*vec2(1.,2.3))<mix(.2,.24,L))c=vec3(.98,.96,.91);
+    if(L<.5&&length(u-vec2(.56,-.62))<.05)c=mix(c,vec3(.98,.96,.91),.75);return c;}
   void main(){
     vec2 p=(gl_FragCoord.xy/S*2.-1.);float r=length(p),px=2./S,R=.985,W=mix(.045,.15,L);
     float al=clamp((R-r)/px,0.,1.);if(al<=0.){gl_FragColor=vec4(0);return;}
-    vec2 u=p/(R-W*.5);float z=sqrt(max(0.,1.-dot(u,u)));vec3 n=vec3(u,z);float id=surf(M*n);bool deep=false;
-    if(id<0.){vec3 d=refract(vec3(0,0,-1),n,.78),o=n;for(int i=1;i<84;i++){vec3 q=o+d*float(i)*.024;if(dot(q,q)>1.)break;id=inner(M*q);if(id>=0.){deep=true;break;}}}
-    vec3 c=id<0.?P0:id<.5?P0:id<1.5?P1:id<2.5?P2:id<3.5?P3:vec3(.965,.769,.325);
-    if(id<0.&&T!=8.)c=mix(c,P3,step(.0,-(u.y*.8-u.x*.35)-.42)*.45);
-    if(!deep&&dot(n,vec3(-.45,.6,.62))<.02)c*=vec3(.72,.69,.8);
-    vec2 g=mat2(.8,.6,-.6,.8)*(u-vec2(-.4,.5));float hl=length(g*vec2(1.,2.1));if(hl<mix(.27,.34,L))c=vec3(.97,.95,.89);
-    if(L<.5&&length(u-vec2(.5,-.56))<.06)c=mix(c,vec3(.97,.95,.89),.75);
+    vec3 c=.25*(shade(p+px*vec2(.25,.1),R,W)+shade(p+px*vec2(-.1,.25),R,W)+shade(p+px*vec2(-.25,-.1),R,W)+shade(p+px*vec2(.1,-.25),R,W));
     c=mix(c,vec3(.161,.129,.122),clamp((r-(R-W))/px+.5,0.,1.));gl_FragColor=vec4(c*al,al);}`;
   if (gl) {
     const pr = gl.createProgram(); [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, FS]].forEach(([t, src]) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); gl.attachShader(pr, s); });
     gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
-    'S T A B C L M P0 P1 P2 P3'.split(' ').forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+    'S T FX WIG L TM M P0 P1 P2 P3'.split(' ').forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+  }
+  function bind(g) { // 每種花色的貼圖第一次用到才畫
+    if (g.mode > 3) return;
+    if (!g.tex) { g.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, g.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, A.texture(g.d, g.v)); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+    gl.bindTexture(gl.TEXTURE_2D, g.tex);
   }
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  let still = null; // 小格子裡的珠子停在好看的那一刻
   // 把一顆珠畫到 2D 畫布的 (x,y) 半徑 r；small＝盤面和小格，墨線粗一點才看得清楚
   function draw(c, g, m, x, y, r, small) {
     if (!gl || gl.isContextLost()) { c.fillStyle = g.pal[0]; c.strokeStyle = INK; c.lineWidth = r * 0.15; c.beginPath(); c.arc(x, y, r * 0.92, 0, 7); c.fill(); c.stroke(); c.fillStyle = g.pal[1]; c.beginPath(); c.arc(x, y, r * 0.45, 0, 7); c.fill(); return; }
     const s = Math.min(560, Math.ceil(r * (r < 100 ? 4 : 2 * fine)));
-    gl.viewport(0, 0, s, s); gl.uniform1f(U.S, s); gl.uniform1f(U.T, g.t); gl.uniform1f(U.A, g.a); gl.uniform1f(U.B, g.b); gl.uniform1f(U.C, g.c); gl.uniform1f(U.L, small ? (r < 40 ? 1 : 0.35) : 0);
+    gl.viewport(0, 0, s, s); gl.uniform1f(U.S, s); gl.uniform1f(U.T, g.mode); gl.uniform1f(U.FX, g.fx); gl.uniform1f(U.WIG, g.wig); gl.uniform1f(U.TM, still ?? performance.now() / 1000 % 600); bind(g); gl.uniform1f(U.L, small ? (r < 40 ? 1 : 0.35) : 0);
     gl.uniformMatrix3fv(U.M, false, m); g.pal.forEach((h, i) => gl.uniform3fv(U[`P${i}`], rgb(h)));
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); c.drawImage(glc, 0, 560 - s, s, s, x - r, y - r, r * 2, r * 2);
   }
@@ -83,7 +80,7 @@
     const x = dy / a, y = dx / a, c = Math.cos(-a), s = Math.sin(-a), t = 1 - c; // 轉軸在畫面平面上；反轉視線方向＝珠子往前滾
     return mul(m, [t * x * x + c, t * x * y, -s * y, t * x * y, t * y * y + c, s * x, s * y, -s * x, c]);
   }
-  const pose = () => spin([1, 0, 0, 0, 1, 0, 0, 0, 1], 0.55, 1.05);
+  const pose = g => spin([1, 0, 0, 0, 1, 0, 0, 0, 1], (g && g.d.yaw) || -0.22, 0.12); // 正面，稍微側一點
 
   // ---- 聲音：短雜訊敲共振器，玻璃碰玻璃、碰木頭 ----
   let ac = null, fine = 1, slow = 0;
@@ -94,17 +91,17 @@
       freqs.forEach((f, i) => { const s = ac.createBufferSource(), p = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; p.type = 'bandpass'; p.frequency.value = f * (0.985 + Math.random() * 0.03); p.Q.value = q; g.gain.value = vol * 9 / (1 + i * 0.7); s.connect(p); p.connect(g); g.connect(ac.destination); s.start(t); });
     } catch (_) { /* 沒聲音就算了 */ }
   }
-  const clink = v => knock([2310, 3870, 5640], v, 42), wood = v => knock([310, 640], v, 9);
+  const clink = (v, up = 1) => knock([3150 * up, 5420 * up, 8130 * up], v, 34), wood = v => knock([310, 640], v, 9);
 
   // ---- 狀態 ----
-  const KEY = 'showa-glass-demo', today0 = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const KEY = 'showa-glass-demo2', today0 = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   let sv = { gems: 8000, own: [], use: '', skip: 0 }; try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.own)) sv = { ...sv, ...o }; } catch (_) { /* 新的 */ }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (_) { /* 無痕模式 */ } };
-  let goods = [], cur = null, M = pose(), vx = 0.012, vy = 0, drag = null;
+  let goods = [], cur = null, M = pose(), vx = 0, vy = 0, drag = null;
   const hero = $('hero'), hx = hero.getContext('2d');
 
   function stock() { const d = today0 + sv.skip; goods = [0, 1, 2].map(k => glass(d, k)); }
-  function pick(g, roll) { cur = g; M = pose(); vx = 0.012; vy = 0; if (roll) { vx = -0.3; hero.classList.remove('in'); void hero.offsetWidth; hero.classList.add('in'); } paint(); }
+  function pick(g, roll) { cur = g; M = pose(g); vx = 0; vy = 0; if (roll) { hero.classList.remove('in'); void hero.offsetWidth; hero.classList.add('in'); } paint(); }
   function paint() {
     $('gold').lastChild.textContent = comma(sv.gems); $('mine').children[0].textContent = sv.own.length;
     $('name').textContent = cur.name;
@@ -112,7 +109,7 @@
     [...tray.children].forEach((b, i) => {
       const g = goods[i], got = sv.own.includes(g.id), c = b.firstChild.getContext('2d'); b.className = `${g.id === cur.id ? 'on' : ''}${got ? ' got' : ''}`; b.setAttribute('aria-label', g.name);
       c.clearRect(0, 0, 234, 234); c.fillStyle = '#133b2d'; c.beginPath(); c.ellipse(117, 132, 98, 84, 0, 0, 7); c.fill(); if (g.id === cur.id) { c.strokeStyle = '#f6c453'; c.lineWidth = 7; c.stroke(); }
-      draw(c, g, pose(), 117, g.id === cur.id ? 100 : 112, 86, true); b.lastChild.textContent = got ? '已買' : comma(g.price);
+      still = 0.85; draw(c, g, pose(g), 117, g.id === cur.id ? 100 : 112, 86, true); still = null; b.lastChild.textContent = got ? '已買' : comma(g.price);
     });
     const own = sv.own.includes(cur.id), use = sv.use === cur.id, buy = $('buy'); buy.className = use ? 'worn' : own || sv.gems >= cur.price ? '' : 'poor';
     buy.textContent = use ? '使用中' : own ? '換上' : `買　${comma(cur.price)}`;
@@ -124,6 +121,7 @@
     if (today0 !== Math.floor((Date.now() - t.getTimezoneOffset() * 6e4) / 864e5)) location.reload(); // 過了半夜換貨
   }
   setInterval(clock, 1000);
+  if (document.fonts && document.fonts.load) document.fonts.load('900 40px "Shippori Mincho B1"', '昭和祭酒福').then(() => { made.forEach(g => { g.tex = null; }); paint(); }).catch(() => {}); // 字型晚到，貼圖上的字重畫
   $('buy').addEventListener('click', () => {
     if (sv.use === cur.id) return;
     if (sv.own.includes(cur.id)) { sv.use = cur.id; keep(); wood(0.8); paint(); return; }
@@ -143,7 +141,7 @@
   // ---- 我的珠 ----
   $('mine').addEventListener('click', () => {
     const box = $('box'); box.innerHTML = sv.own.length ? '' : '<p>還沒有買</p>';
-    [...sv.own].reverse().forEach(id => { const g = byId(id), b = document.createElement('button'); b.innerHTML = '<canvas width="216" height="216"></canvas><span></span>'; b.lastChild.textContent = g.name; if (id === sv.use) { b.className = 'worn'; b.lastChild.textContent = `✓ ${g.name}`; } const c = b.firstChild.getContext('2d'); c.fillStyle = '#133b2d'; c.beginPath(); c.ellipse(108, 120, 98, 88, 0, 0, 7); c.fill(); draw(c, g, pose(), 108, 104, 84, true); b.addEventListener('click', () => { shut(); clink(0.5); pick(g, true); }); box.appendChild(b); });
+    [...sv.own].reverse().forEach(id => { const g = byId(id), b = document.createElement('button'); b.innerHTML = '<canvas width="216" height="216"></canvas><span></span>'; b.lastChild.textContent = g.name; if (id === sv.use) { b.className = 'worn'; b.lastChild.textContent = `✓ ${g.name}`; } const c = b.firstChild.getContext('2d'); c.fillStyle = '#133b2d'; c.beginPath(); c.ellipse(108, 120, 98, 88, 0, 0, 7); c.fill(); still = 0.85; draw(c, g, pose(g), 108, 104, 84, true); still = null; b.addEventListener('click', () => { shut(); clink(0.5); pick(g, true); }); box.appendChild(b); });
     $('bag').classList.add('on');
   });
   const shut = () => { document.querySelectorAll('.page').forEach(p => p.classList.remove('on')); balls = []; };
@@ -153,23 +151,42 @@
   const PEGS = [[150,185,14],[278,185,14],[406,185,14],[118,280,14],[438,280,14],[100,380,14],[168,445,14],[388,445,14],[456,380,14],[120,510,14],[215,510,14],[341,510,14],[436,510,14],[450,155,5.5],[75,215,5.5],[210,215,5.5],[346,215,5.5],[482,215,5.5],[68,315,5.5],[488,315,5.5],[484,465,5.5],[65,585,5.5],[122,585,5.5],[182,585,5.5],[374,585,5.5],[434,585,5.5]];
   const SEG = [[278, 250, 222, 335], [278, 250, 334, 335], [24, 345, 50, 405], [50, 405, 24, 465], [534, 345, 508, 405], [508, 405, 534, 465], [125, 668, 125, 736], [228, 668, 228, 736], [330, 668, 330, 736], [433, 668, 433, 736]];
   const bx = $('board').getContext('2d'), bg = new Image(); bg.src = './glass-board.webp?v=1';
-  let balls = [], acc = 0;
-  const toss = () => { if (balls.length > 5) balls.shift(); balls.push({ x: 180 + Math.random() * 200, y: 70, vx: (Math.random() - 0.5) * 160, vy: 0, m: pose(), rest: 0 }); };
+  let balls = [], acc = 0, fx = [];
+  const BOUNCE = 0.97, R = 10.5; // 遊戲裡玻璃珠（昭和紅白玉）的彈性和大小
+  const toss = () => { if (balls.length > 5) balls.shift(); balls.push({ x: 518, y: 118, vx: -330 - Math.random() * 330, vy: -150 - Math.random() * 120, m: pose(), n: 0, cd: {}, hits: {} }); wood(0.4); };
   $('try').addEventListener('click', () => { $('roll').classList.add('on'); balls = []; toss(); });
   $('again').addEventListener('click', toss); $('board').addEventListener('pointerdown', toss);
-  function hit(b, nx, ny, e, snd) { const v = b.vx * nx + b.vy * ny; if (v >= 0) return; b.vx -= (1 + e) * v * nx; b.vy -= (1 + e) * v * ny; if (v < -70) snd(Math.min(0.6, -v / 900)); }
+  function bounce(b, nx, ny, e) { const v = b.vx * nx + b.vy * ny; if (v >= 0) return 0; b.vx = (b.vx - 2 * v * nx) * e; b.vy = (b.vy - 2 * v * ny) * e; if (ny < -0.94 && Math.abs(nx) < 0.12) b.vx += (Math.random() < 0.5 ? -1 : 1) * 32; return -v; }
   function step(dt) {
-    const R = 12;
+    fx.forEach(f => { f.t += dt; }); fx = fx.filter(f => f.t < f.d);
     balls.forEach((b, i) => {
       b.vy += 680 * dt; const ox = b.x, oy = b.y; b.x += b.vx * dt; b.y += b.vy * dt;
-      PEGS.forEach(([x, y, r]) => { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1, k = r + R; if (d < k) { const nx = dx / d + (Math.random() - 0.5) * 0.04; b.x = x + dx / d * k; b.y = y + dy / d * k; hit(b, nx, dy / d, 0.72, clink); } });
-      SEG.forEach(([x1, y1, x2, y2]) => { const ux = x2 - x1, uy = y2 - y1, t = Math.max(0, Math.min(1, ((b.x - x1) * ux + (b.y - y1) * uy) / (ux * ux + uy * uy))), dx = b.x - x1 - ux * t, dy = b.y - y1 - uy * t, d = Math.hypot(dx, dy) || 1, k = R + 5; if (d < k) { b.x += dx / d * (k - d); b.y += dy / d * (k - d); hit(b, dx / d, dy / d, 0.45, wood); } });
-      if (b.x < 28 + R) { b.x = 28 + R; hit(b, 1, 0, 0.6, wood); } if (b.x > 530 - R) { b.x = 530 - R; hit(b, -1, 0, 0.6, wood); }
-      if (b.y > 735 - R) { b.y = 735 - R; hit(b, 0, -1, 0.35, wood); b.vx *= 0.985; b.rest += dt; }
-      for (let j = 0; j < i; j++) { const o = balls[j], dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy) || 1; if (d < R * 2) { const nx = dx / d, ny = dy / d, p = (R * 2 - d) / 2, v = ((b.vx - o.vx) * nx + (b.vy - o.vy) * ny) * 0.9; b.x += nx * p; b.y += ny * p; o.x -= nx * p; o.y -= ny * p; if (v < 0) { b.vx -= v * nx; b.vy -= v * ny; o.vx += v * nx; o.vy += v * ny; } } }
-      b.m = spin(b.m, (b.x - ox) / R * 0.7, (b.y - oy) / R * 0.7);
+      PEGS.forEach(([x, y, r], k) => {
+        const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; if (d >= r + R) return;
+        const nx = dx / d, ny = dy / d; b.x = x + nx * (r + R); b.y = y + ny * (r + R);
+        const v = bounce(b, nx, ny, BOUNCE); b.vx += (Math.random() - 0.5) * 16; b.hits[k] = (b.hits[k] || 0) + 1; if (b.hits[k] > 4) b.vy = Math.max(b.vy, 90); // 同一根釘彈四下就往下掉，和遊戲一樣
+        if (v > 40 && !(b.cd[k] > performance.now())) { b.cd[k] = performance.now() + 180; b.n++; clink(Math.min(0.7, 0.16 + v / 900), 1 + Math.min(b.n, 12) * 0.035); fx.push({ x, y, r, nx, ny, t: 0, d: 0.32, v }); }
+      });
+      SEG.forEach(([x1, y1, x2, y2]) => { const ux = x2 - x1, uy = y2 - y1, t = Math.max(0, Math.min(1, ((b.x - x1) * ux + (b.y - y1) * uy) / (ux * ux + uy * uy))), dx = b.x - x1 - ux * t, dy = b.y - y1 - uy * t, d = Math.hypot(dx, dy) || 1, k = R + 5; if (d < k) { b.x += dx / d * (k - d); b.y += dy / d * (k - d); const v = bounce(b, dx / d, dy / d, 0.8); if (v > 60) wood(Math.min(0.5, v / 900)); } });
+      const wall = (nx, ny) => { const v = bounce(b, nx, ny, 0.8); if (v > 60) wood(Math.min(0.4, v / 1200)); };
+      if (b.x < 28 + R) { b.x = 28 + R; wall(1, 0); } if (b.x > 530 - R) { b.x = 530 - R; wall(-1, 0); } if (b.y < 52 + R) { b.y = 52 + R; wall(0, 1); }
+      [[128, 1], [430, -1]].forEach(([cx, s]) => { const dx = b.x - cx, dy = b.y - 152, d = Math.hypot(dx, dy); if (dx * s < 0 && dy < 0 && d > 100 - R) { b.x = cx + dx / d * (100 - R); b.y = 152 + dy / d * (100 - R); wall(-dx / d, -dy / d); } }); // 上面兩個圓角
+      for (let j = 0; j < i; j++) { const o = balls[j], dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy) || 1; if (d < R * 2) { const nx = dx / d, ny = dy / d, p = (R * 2 - d) / 2, v = ((b.vx - o.vx) * nx + (b.vy - o.vy) * ny) * 0.97; b.x += nx * p; b.y += ny * p; o.x -= nx * p; o.y -= ny * p; if (v < 0) { b.vx -= v * nx; b.vy -= v * ny; o.vx += v * nx; o.vy += v * ny; if (v < -60) clink(Math.min(0.6, -v / 700), 0.9); } } }
+      b.m = spin(b.m, (b.x - ox) / R * 0.6, (b.y - oy) / R * 0.6);
+      if (b.y > 706) { b.out = true; wood(0.9); const xs = [28, 125, 228, 330, 433, 530], q = Math.max(0, Math.min(4, xs.findIndex(x => x > b.x) - 1)); fx.push({ slot: [xs[q] + 8, xs[q + 1] - xs[q] - 16], t: 0, d: 0.4 }); }
     });
-    balls = balls.filter(b => b.rest < 2.5);
+    balls = balls.filter(b => !b.out);
+  }
+  function drawFx(c) { // 撞到的釘亮一下、圈往外擴、四點碎光；落袋那格亮一下
+    fx.forEach(f => {
+      const k = f.t / f.d; c.globalAlpha = 1 - k;
+      if (f.slot) { c.fillStyle = '#f6c453'; c.globalAlpha = (1 - k) * 0.7; c.fillRect(f.slot[0], 698, f.slot[1], 36); }
+      else {
+        if (k < 0.45) { c.fillStyle = '#fff6dc'; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); }
+        c.strokeStyle = '#fff6dc'; c.lineWidth = 3 * (1 - k) + 0.5; c.beginPath(); c.arc(f.x, f.y, f.r + 4 + 20 * k, 0, 7); c.stroke();
+        const a = Math.atan2(f.ny, f.nx); c.fillStyle = cur.pal[1]; for (let i = 0; i < 4; i++) { const g = a + (i - 1.5) * 0.55, l = f.r + (14 + (i % 2) * 8) * Math.sqrt(k) * Math.min(2, 0.7 + f.v / 500); c.beginPath(); c.arc(f.x + Math.cos(g) * l, f.y + Math.sin(g) * l, 2.6 * (1 - k) + 0.6, 0, 7); c.fill(); }
+      }
+    }); c.globalAlpha = 1;
   }
 
   // ---- 場景：夜裡的攤子，紅白棚、一盞燈、綠絨檯面 ----
@@ -199,13 +216,13 @@
     slow = slow * 0.95 + (dt > 0.023 ? 0.05 : 0); if (slow > 0.6 && fine > 0.5) { fine *= 0.8; slow = 0; } // 跑不動就把大顆的畫粗一點
     if ($('roll').classList.contains('on')) {
       acc += dt; while (acc > 1 / 240) { step(1 / 240); acc -= 1 / 240; }
-      bx.setTransform(2, 0, 0, 2, 0, 0); bx.clearRect(0, 0, 600, 760); if (bg.complete && bg.naturalWidth) bx.drawImage(bg, 0, 0, 600, 760); balls.forEach(b => draw(bx, cur, b.m, b.x, b.y, 13.1, true));
+      bx.setTransform(2, 0, 0, 2, 0, 0); bx.clearRect(0, 0, 600, 760); if (bg.complete && bg.naturalWidth) bx.drawImage(bg, 0, 0, 600, 760); drawFx(bx); balls.forEach(b => draw(bx, cur, b.m, b.x, b.y, R * 1.09, true));
     } else if (!$('bag').classList.contains('on')) {
-      if (!drag) { const f = dt * 60; M = spin(M, vx * f, vy * f); vx += (0.012 - vx) * 0.05 * f; vy *= Math.pow(0.95, f); }
+      if (!drag) { const f = dt * 60; M = spin(M, vx * f, vy * f); vx += (Math.cos(t / 1100) * 0.0075 - vx) * 0.05 * f; vy *= Math.pow(0.95, f); }
       hx.clearRect(0, 0, 560, 560); draw(hx, cur, M, 280, 280, 278, false);
     }
     requestAnimationFrame(frame);
   }
   stock(); pick(goods[1]); scene(); addEventListener('resize', scene); requestAnimationFrame(frame);
-  window.__glass = { glass, draw, pose, spin, sv: () => sv };
+  window.__glass = { glass, byId, A, draw, pose, spin, sv: () => sv, sim(n) { const o = []; for (let i = 0; i < n; i++) { balls = []; fx = []; toss(); const b = balls[0]; let t = 0, up = 0, k = 0, peg = 0; while (balls.length && t < 30) { const v = b.vy; step(1 / 240); b.cd = {}; t += 1 / 240; if (v >= 0 && b.vy < -120) up++; k = b.n; } o.push([t, k, up]); } balls = []; return o; } };
 })();
