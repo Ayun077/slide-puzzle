@@ -1238,7 +1238,7 @@
       win: ['「拿去吧，這些錢是乾淨的。」', '「持っていけ。これは綺麗な金だ。」', '"Take it. This money\'s clean."'],
       lose: ['「我贏了。別擔心，不收你錢。」', '「俺の勝ちだ。安心しろ、金は取らん。」', '"I win. Don\'t worry, no charge."'] }
   };
-  const guestPrize = () => Math.max(30, Math.round(rewardFee() / GUEST_PER_DAY / 10) * 10); // 三次約等於最新一關的門票，500 封頂
+  const guestPrize = () => Math.max(30, Math.round(rewardFee() / GUEST_PER_DAY / 10) * 10); // 三次約等於最新一關的門票，300 封頂
   function guestSt() {
     const g = save.guest && typeof save.guest === 'object' ? save.guest : (save.guest = { miss: 0, d: '', n: 0, prev: '' });
     if (g.d !== getTodayKey()) { g.d = getTodayKey(); g.n = 0; }
@@ -3653,11 +3653,12 @@
   }
   // 重打：每天第一次照給，之後退門票再加 REPLAY_TIP（2026-12-31 使用者定案：金錠要限縮，讓人去玩挑戰頁）
   // 還有主線沒過、又付不起下一關門票時照舊全額，不然會卡關。first＝今天第一次、poor＝缺門票、thin＝只退門票
-  const REPLAY_TIP = 30;
+  const REPLAY_TIP = 30, REPLAY_MAX = 300; // 第一次扣掉門票最多賺 REPLAY_MAX（2026-12-31 再縮一次）
+  const replayCap = (st, kind, n) => (kind === 'first' && st.id !== 0 ? Math.min(n, stageEntryFee(st) + REPLAY_MAX) : n);
   const replayKind = () => (save.gems < newestStageFee() && STAGES.some(s => (s.ch || 0) < CAMPAIGN_CHAPTERS && !save.clearedStages.includes(s.id)) ? 'poor' : (save.dailyStats || {}).replays ? 'thin' : 'first');
   const replayBase = (st, kind) => (kind === 'thin' ? stageEntryFee(st) + REPLAY_TIP : Math.max(35, Math.round(st.reward * 0.72)));
-  const repeatReward = st => (st.id === 0 ? stage0FarmReward(true) : replayBase(st, replayKind()));
-  const rewardFee = () => Math.min(500, newestStageFee()); // 懸賞、客人、蓋章照門票放大，到 500 封頂
+  const repeatReward = st => (st.id === 0 ? stage0FarmReward(true) : replayCap(st, replayKind(), replayBase(st, replayKind())));
+  const rewardFee = () => Math.min(300, newestStageFee()); // 懸賞、客人、蓋章照門票放大，到 300 封頂
   // 錢不夠付最新一關時，推薦一關已經過的「先打後付」：不先收門票，過關才從獎金扣，沒過就沒有獎金也不欠錢
   // 挑期望值最高的。把握＝上次賺超過帳單多少＋離最新進度多遠（養成變強了）。首領關不推薦：難，而且客人不會來
   // 取前三名裡淨賺差不多的（至少第一名的六成），推薦最久沒過的那關：過一次就換，不會一直刷同一關
@@ -16019,7 +16020,7 @@
   function closeReward() {
     const st = run.stage, done = save.clearedStages.includes(st.id);
     const base = st.id === 0 ? stage0FarmReward(done) : done ? replayBase(st, run.replay) : st.reward;
-    return Math.round(base * (hasArtifactSet('imperial') && run.replay !== 'thin' ? 1.15 : 1)) + Math.round(base * cashBonus().rate)
+    return replayCap(st, run.replay, Math.round(base * (hasArtifactSet('imperial') && run.replay !== 'thin' ? 1.15 : 1)) + Math.round(base * cashBonus().rate))
       + (run.billTier > stageSeal(st.id) ? billTierReward(st, run.billTier) : 0) - (run.lateFee || 0);
   }
   // 錢夠付完剩下的帳單，補給上就掛出一塊紅暖簾；按了先攤開紙札講清楚，再按一次才打烊，免得手滑少打好幾波
@@ -16283,9 +16284,13 @@
     if (won && run.mode === 'campaign' && hasArtifactSet('imperial') && run.replay !== 'thin') {
       reward = Math.round(reward * 1.15);
     }
-    if (sealInfo) reward += sealInfo.amt;
-    const cashUp = won ? cashBonus() : { rate: 0, next: null };
+    let cashUp = won ? cashBonus() : { rate: 0, next: null };
     reward += Math.round(baseReward * cashUp.rate);
+    if (won && run.mode === 'campaign') {
+      const cap = replayCap(run.stage, run.replay, reward);
+      if (cap < reward) { reward = cap; cashUp = { rate: 0, next: null }; } // 已經封頂：不再寫加成，也不叫人多賺
+    }
+    if (sealInfo) reward += sealInfo.amt;
     if (won && run.mode === 'campaign' && run.stage.id !== 0) save.lastWon = (Array.isArray(save.lastWon) ? save.lastWon : []).filter(i => i !== run.stage.id).concat(run.stage.id).slice(-2);
     if (won && run.lateFee) reward -= run.lateFee; // 先打後付：過關才扣門票
     save.gems += reward;
