@@ -50,6 +50,7 @@ function render(lang) {
       out += line('式神・墨丸', l.catWinLine, 'sumi');
       if (l.aftermath) out += `<p class="ln after">${esc(tr(l.aftermath, lang))}</p>`;
       out += '</article>';
+      if (l.id % 10 === 5) out += scene(`ch${n}Mid`, `${zhNum}・中段`);
     });
     out += n === 10 ? scene('finale', '卷十・終章') : scene(`ch${n}Epilogue`, `${zhNum}・尾聲`);
   });

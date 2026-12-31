@@ -4908,10 +4908,11 @@
     try { localStorage.setItem(STORY_SEEN_KEY, JSON.stringify([...seen])); } catch {}
   }
 
-  /** 章節序章：進入該章第一關前播放 */
+  /** 章節序章：進入該章第一關前播放；每卷第 6 話前再播一段（ch{N}Mid），不會連玩十關都沒有劇情 */
   const CHAPTER_PROLOGUES = {};
   LEVELS.forEach((l, i) => {
     if (i > 0 && l.chapter !== LEVELS[i - 1].chapter && STORY_DATA[`ch${l.chapter}Prologue`]) CHAPTER_PROLOGUES[i] = `ch${l.chapter}Prologue`;
+    if (i % 10 === 5 && STORY_DATA[`ch${l.chapter}Mid`]) CHAPTER_PROLOGUES[i] = `ch${l.chapter}Mid`;
   });
 
   function closeAllModals() {
@@ -9390,25 +9391,35 @@
 
   const STORY_ARCHIVE_DEFS = [
     { key: 'prologue', ch: 1, tag: '卷一・序幕', title: '紅線事務所開張', desc: '午夜零點，舊委託機吐出來自地下電鐵的求救訊號。', check: () => true },
+    { key: 'ch1Mid', ch: 1, tag: '卷一・中段', title: '燒焦的腳印', desc: '牛車讓開以後，牆上露出一排還燙著的腳印。', check: () => clearedSet.has(5) },
     { key: 'ch1Epilogue', ch: 1, tag: '卷一・尾聲', title: '月台盡頭的九條紅尾', desc: '壓制雷獸後，玉藻前的氣息往城北的朧月神社去。', check: () => chapterDone(1) },
     { key: 'ch2Prologue', ch: 2, tag: '卷二・序幕', title: '朧月神社的七日雨', desc: '見習巫女小鈴捎來求救信，石燈籠一盞盞熄滅。', check: () => chapterDone(1) },
+    { key: 'ch2Mid', ch: 2, tag: '卷二・中段', title: '黑貓來了沒有', desc: '宮司爺爺醒了一下，問起一隻黑貓。', check: () => clearedSet.has(15) },
     { key: 'ch2Epilogue', ch: 2, tag: '卷二・尾聲', title: '第二把鑰匙在黑貓身上', desc: '大天狗入畫後暴雨停歇，神木樹洞裡的白狐面具揭開墨丸的秘密。', check: () => chapterDone(2) },
     { key: 'ch3Prologue', ch: 3, tag: '卷三・序幕', title: '狐狸嫁娶的稻荷巷', desc: '整條街的路牌戴上狐面具，數字開始真假難辨。', check: () => chapterDone(2) },
+    { key: 'ch3Mid', ch: 3, tag: '卷三・中段', title: '轉過來的狐面具', desc: '整面牆的狐面具都在看墨丸。', check: () => clearedSet.has(25) },
     { key: 'ch3Epilogue', ch: 3, tag: '卷三・尾聲', title: '裂痕合上的百鬼錄', desc: '玉藻前臨走前留下一句話：「那隻黑貓，以前也是書裡的。」', check: () => chapterDone(3) },
     { key: 'ch4Prologue', ch: 4, tag: '卷四・序幕', title: '第二個鎖孔與式神契約', desc: '《百鬼錄》深夜自行翻開，墨丸坦白七十年前原是書中貓又。', check: () => chapterDone(3) },
+    { key: 'ch4Mid', ch: 4, tag: '卷四・中段', title: '繃緊的紅線', desc: '墨丸項圈上的線被書拉住了。', check: () => clearedSet.has(35) },
     { key: 'ch4Epilogue', ch: 4, tag: '卷四・尾聲', title: '震散化霧的後半書頁', desc: '經凜々認可紅線之鎖，但合書最後一秒後半冊化霧飛往全城。', check: () => chapterDone(4) },
     { key: 'ch5Prologue', ch: 5, tag: '卷五・序幕', title: '舊城老宅的異聞', desc: '黑霧鑽進木造老宅、錢湯與公寓，整疊屋敷委託湧進事務所。', check: () => chapterDone(4) },
+    { key: 'ch5Mid', ch: 5, tag: '卷五・中段', title: '屋簷上的三花貓', desc: '有隻貓在看你們，一抬頭就不見了。', check: () => clearedSet.has(45) },
     { key: 'ch5Epilogue', ch: 5, tag: '卷五・尾聲', title: '戲院舞台的斷裂書角', desc: '般若止哭入卷，遺落的斷頁氣味直指北方群山。', check: () => chapterDone(5) },
     { key: 'ch6Prologue', ch: 6, tag: '卷六・序幕', title: '北山古道的寒風', desc: '山野精怪全被驚動，大江山先鋒已下山開路。', check: () => chapterDone(5) },
+    { key: 'ch6Mid', ch: 6, tag: '卷六・中段', title: '小鈴寄來的圍巾', desc: '墨丸說不要，又不准你拿走。', check: () => clearedSet.has(55) },
     { key: 'ch6Epilogue', ch: 6, tag: '卷六・尾聲', title: '斷橋鬼將與霧港酒宴', desc: '茨木童子臨入畫前冷笑透露，酒吞童子已在霧港設宴。', check: () => chapterDone(6) },
     { key: 'ch7Prologue', ch: 7, tag: '卷七・序幕', title: '霧港潮音莊的急件', desc: '舊港濃霧三夜不散，木屐聲與鬼酒香在古宅深處蔓延。', check: () => chapterDone(6) },
+    { key: 'ch7Mid', ch: 7, tag: '卷七・中段', title: '酒窖門口的木屐', desc: '失蹤客人的木屐排得整整齊齊。', check: () => clearedSet.has(65) },
     { key: 'ch7Epilogue', ch: 7, tag: '卷七・尾聲', title: '酒吞童子與鬼門預兆', desc: '酒盞入卷前，鬼王笑稱大蛇與大嶽丸已在大江山撐開鬼門。', check: () => chapterDone(7) },
     { key: 'ch8Prologue', ch: 8, tag: '卷八・序幕', title: '倒灌古寺街的陰氣', desc: '鬼門裂縫陰氣湧入城郊荒寺、枯井與舊墓街。', check: () => chapterDone(7) },
+    { key: 'ch8Mid', ch: 8, tag: '卷八・中段', title: '抓著尾巴走', desc: '燈籠全熄了，墨丸把尾巴借你。', check: () => clearedSet.has(75) },
     { key: 'ch8Epilogue', ch: 8, tag: '卷八・尾聲', title: '骨灰安眠與出城古道', desc: '荒骷髏入卷後怨霧退去，通往深山溪谷的石階重現。', check: () => chapterDone(8) },
     { key: 'ch9Prologue', ch: 9, tag: '卷九・序幕', title: '古國溪谷的百獸騷動', desc: '神獸白澤與同族貓又相繼現身，過了古潭便是大江山。', check: () => chapterDone(8) },
+    { key: 'ch9Mid', ch: 9, tag: '卷九・中段', title: '自己要戴的項圈', desc: '犬神聞了聞墨丸的項圈。', check: () => clearedSet.has(85) },
     { key: 'ch9Nekomata', ch: 9, tag: '卷九・第 87 話', title: '兩條尾巴的訣別', desc: '貓又問墨丸，是不是真的要跟著你走到底。', check: () => clearedSet.has(87) },
     { key: 'ch9Epilogue', ch: 9, tag: '卷九・尾聲', title: '八首垂落與山頂微光', desc: '八岐大蛇歸卷後暴雨驟歇，山頂鬼門鳥居現身雲海盡頭。', check: () => chapterDone(9) },
     { key: 'ch10Prologue', ch: 10, tag: '卷十・序幕', title: '逢魔之刻的大江山', desc: '十卷壓軸百鬼列陣，最後的封印戰在黎明前展開。', check: () => chapterDone(9) },
+    { key: 'ch10Mid', ch: 10, tag: '卷十・中段', title: '最後幾圈紅線', desc: '紅線軸越轉越輕，前面還有五隻。', check: () => clearedSet.has(95) },
     { key: 'finale', ch: 10, tag: '卷十・終章', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，百頁《百鬼錄》連同紅線之鎖安眠。', check: () => chapterDone(10) },
     { key: 'secretErasedName', ch: 10, tag: '番外・隱藏頁', title: '被塗掉的名字', desc: '全 100 話結案後，在《百鬼錄》夾頁裡找到的那張塗黑紙頁。', check: () => clearedSet.size >= LEVELS.length }
   ];
@@ -10023,11 +10034,13 @@
       return true;
     }
     function strollTo(toX) {
-      walkTarget = { toX, speed: 68 };
+      const legs = actLoaded('stroll'); // 圖還沒好就先坐著滑過去
+      walkTarget = { toX, speed: legs ? 46 : 68, legs, gone: 0 };
       dir = toX >= x ? -1 : 1;
       state = 'walk';
-      setPose('idle');
-      homeCaseCat.classList.add('is-walking');
+      setPose(legs ? 'act' : 'idle');
+      if (legs) startAct('stroll', walkFrame);
+      else homeCaseCat.classList.add('is-walking');
     }
     /** 同一層換個位置；已經在最遠的點附近就回傳 false */
     function strollOnFloor() {
@@ -10249,7 +10262,7 @@
         setSumimaruGaze(null, 0);
       };
       h.tick = (now) => {
-        if (!moth) { stateEndAt = now; return; } // 飛走了
+        if (!moth) { hold.tick = null; stateEndAt = now; return; } // 飛走了：拿掉 tick，step 才會走到收尾那段
         const { cw } = getMetrics();
         if (moth.phase !== 'play') {
           hold.pose = 'idle'; // 要改 hold：提醒那條路會複製一份 h
@@ -10288,9 +10301,16 @@
       };
       return h;
     }
-    function startAct(name) {
+    /** 走了多遠就演到哪一格，腳踩在地上才不會滑。168.75：腳一輪走多遠（story_cat_more.py 的 STEP / STAND） */
+    function walkFrame() {
+      const p = window.KekkaiStoryCat.pose('stroll', 0);
+      const loop = 168.75 * getMetrics().cw / 384 * p.k * 0.84; // 0.84：flow.css 的 .sumi-act
+      return Math.floor(walkTarget.gone / loop * p.n) % p.n;
+    }
+    /** at：自己決定第幾格（給它開始後幾毫秒）；沒給就照 story-cat.js 的時間表 */
+    function startAct(name, at) {
       const p = window.KekkaiStoryCat.pose(name, 0);
-      actNow = { name, t0: performance.now(), f: -1 };
+      actNow = { name, t0: performance.now(), f: -1, at };
       actLayer.style.backgroundImage = `url("${actSrc(name)}")`;
       actLayer.style.backgroundSize = `${p.cols * 100}% ${Math.ceil(p.n / p.cols) * 100}%`;
       actLayer.style.setProperty('--act-k', p.k.toFixed(3));
@@ -10298,6 +10318,7 @@
     }
     function drawAct(now) {
       const p = window.KekkaiStoryCat.pose(actNow.name, Math.max(0, now - actNow.t0) / 1000);
+      if (actNow.at) p.f = actNow.at(now - actNow.t0);
       if (p.f === actNow.f) return;
       actNow.f = p.f;
       const rows = Math.ceil(p.n / p.cols);
@@ -10316,7 +10337,7 @@
       actFirst = false;
       return true;
     }
-    setTimeout(() => actLoaded('moth'), 2500); // 先備好，不搶開首頁的下載
+    setTimeout(() => ['stroll', 'moth'].forEach(actLoaded), 2500); // 先備好，不搶開首頁的下載
     /** 點了留聲機：牠閉著眼跟著晃。音樂關著、正在忙或睡著就不理 */
     homeCatTune = () => {
       if (Audio.isMuted() || homeCoachActive() || !['idle', 'walk'].includes(state) || afterLand || platform === 'shelf_case') { actLoaded('tune'); return; }
@@ -10707,41 +10728,51 @@
       el.classList.add(cls);
     }
 
-    // 木魚：前掌搭上去抓，叩叩叩三輪
-    function scratchMokugyo(called) {
+    // 木魚：站起來，兩隻前腳輪流抓。一下 220 毫秒，四下一輪，抓三輪
+    const CLAW = { wait: 360, tap: 220, taps: 4, rest: 240, rounds: 3 };
+    CLAW.round = CLAW.tap * CLAW.taps + CLAW.rest;
+    function clawFrame(ms) {
+      const t = ms - CLAW.wait;
+      const u = t < 0 || t >= CLAW.round * CLAW.rounds ? 0 : (t % CLAW.round) / (CLAW.tap * 2);
+      return u * 2 >= CLAW.taps ? 0 : Math.floor((u % 1) * 12); // 兩下（左、右）剛好 12 格
+    }
+    function scratchMokugyo(called, tries = 8) {
       if (!furnFree('furn_mokugyo')) return false;
+      if (!actLoaded('claw')) {
+        if (called && tries) setTimeout(() => scratchMokugyo(true, tries - 1), 200);
+        return !!called;
+      }
       const m = getMetrics();
       const kx = homeCatFurniture.offsetLeft; // CSS 有 translateX(-50%)，所以這就是中心
       const reach = homeCatFurniture.offsetWidth * 0.36;
       const surf = getFurnPos('furn_mokugyo').surface;
       const onPerch = surf === 'left_perch' || surf === 'right_perch';
-      // 平常站左邊；左邊沒位置才站右邊
-      const leftX = kx - reach - m.cw * 0.8;
+      // 平常站左邊；左邊沒位置才站右邊。手伸到圖的 86% 那裡
+      const leftX = kx - reach - m.cw * 0.86;
       const fromLeft = leftX >= -4;
-      const toX = Math.max(0, Math.min(m.maxX, fromLeft ? leftX : kx + reach - m.cw * 0.2));
+      const toX = Math.max(0, Math.min(m.maxX, fromLeft ? leftX : kx + reach - m.cw * 0.14));
       const toY = onPerch ? (surf === 'left_perch' ? m.leftTopY : m.rightTopY) : 0;
       let timers = [];
       const tap = () => {
         if (!document.querySelector('.overlay.open')) Audio.playKnock(!called);
-        replayClass(homeCaseCat, 'is-claw');
         replayClass(homeCatFurniture, 'is-knocked');
       };
       nextFurnAt = performance.now() + 40000;
       goBeside(toX, toY, onPerch ? surf : 'ground', {
-        pose: 'crouch',
-        ms: 3500,
+        pose: 'act', // 不寫 act：有寫的會被急件提醒打斷
+        ms: CLAW.wait + CLAW.round * CLAW.rounds,
         cls: 'is-scratching',
         furnLeft: kx,
         onStart: () => {
           dir = fromLeft ? -1 : 1;
           homeCatBubble.classList.add('is-faded'); // 別擋住木魚
           offSpot = onPerch;
-          [0, 1, 2].forEach((g) => [0, 1, 2].forEach((i) => timers.push(setTimeout(tap, 420 + g * 980 + i * 200))));
+          startAct('claw', clawFrame);
+          for (let g = 0; g < CLAW.rounds; g++) for (let i = 0; i < CLAW.taps; i++) timers.push(setTimeout(tap, CLAW.wait + g * CLAW.round + i * CLAW.tap + 50));
         },
         onEnd: () => {
           timers.forEach(clearTimeout);
           timers = [];
-          homeCaseCat.classList.remove('is-claw');
         },
         next: () => {
           if (!called) return;
@@ -11218,14 +11249,17 @@
             pickNextAction(now);
           }
         } else if (state === 'walk' && walkTarget) {
-          setPose('idle');
+          setPose(walkTarget.legs ? 'act' : 'idle');
           const fy = shelfY(platform);
           if (fy !== null) y = fy;
           const dx = walkTarget.toX - x;
-          const stepPx = walkTarget.speed * dt;
-          if (Math.abs(dx) <= stepPx + 1.5) {
+          // 起步和快到的時候放慢，不是一格就全速、一格就停死
+          const ease = walkTarget.legs ? Math.max(0.3, Math.min(1, (walkTarget.gone + 2) / 12, Math.abs(dx) / 12)) : 1;
+          const stepPx = walkTarget.speed * ease * dt;
+          if (Math.abs(dx) <= stepPx + (walkTarget.legs ? 0.3 : 1.5)) {
             x = walkTarget.toX;
             walkTarget = null;
+            actNow = null;
             homeCaseCat.classList.remove('is-walking');
             if (afterLand) {
               const h = afterLand;
@@ -11240,6 +11274,8 @@
             napNext = false;
           } else {
             x += Math.sign(dx) * stepPx;
+            walkTarget.gone += stepPx;
+            if (actNow) drawAct(now);
             dir = dx >= 0 ? -1 : 1;
           }
           tilt = 0;
