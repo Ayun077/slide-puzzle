@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>早報與結局頁比較</title>
+<!-- 早報與結局頁外觀比較：圖用遊戲本身的 js，文字照遊戲抄，不碰玩家存檔。「現在」是 paper-now/ 的截圖 -->
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#cfcfcf;color:#111;font:900 15px/1.35 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button:active{transform:translateY(2px)}svg{display:block}
+#pick{height:88px;background:#fff;border-bottom:4px solid #111}#pick div{display:flex;justify-content:center;height:42px;border-bottom:2px solid #111}
+#pick button{flex:0 1 112px;border-right:2px solid #111}#pick button:first-child{border-left:2px solid #111}#pick [aria-pressed=true]{background:#ffe100}#pick div+div [aria-pressed=true]{background:#111;color:#fff}
+#phone{position:relative;width:min(100vw,430px);height:min(calc(100dvh - 88px),880px);margin:0 auto;overflow:hidden;background:#111}
+@media(min-width:500px){#phone{outline:5px solid #111}}
+@media(min-width:760px){#pick{position:fixed;left:calc(50% - 400px);top:30px;height:auto;width:150px;border:0;background:none}#pick div{flex-direction:column;height:auto;border:4px solid #111;background:#fff;margin-bottom:20px}#pick button{flex:none;height:46px;border:0!important;border-bottom:2px solid #111!important}#phone{height:min(100dvh,880px)}}
+.now{width:100%;height:100%;object-fit:contain;background:#111}
+.red{background:repeating-conic-gradient(from 0deg at 54% 60%,#e8112d 0 4deg,#fff 4deg 9deg)}.sun{background:#ffe100}
+.ray{background:radial-gradient(circle at 50% 50%,#ffe100 0 30%,#ffe10000 55%),repeating-conic-gradient(from 0deg at 50% 50%,#111 0 1deg,#ffe100 1deg 5deg)}
+.pg{position:absolute;inset:0;display:flex;flex-direction:column;animation:in .2s ease-out}@keyframes in{from{transform:translateY(5%);opacity:0}}.still .pg{animation:none}
+.pic{position:absolute;inset:0;overflow:hidden}.pic>svg{width:100%;height:100%}
+.tag{display:inline-block;background:#111;color:#fff;padding:2px 13px 4px;transform:skewX(-8deg);white-space:nowrap}
+.pass{position:absolute;padding:0 13px;border:6px solid #e8112d;background:#fff;color:#e8112d;font-size:36px;letter-spacing:4px;transform:rotate(-9deg);animation:st .3s .35s both}@keyframes st{from{transform:rotate(-9deg) scale(2.4);opacity:0}}.still .pass{animation:none}
+.new{position:absolute;background:#ffe100;border:3px solid #111;padding:0 8px;font-size:14px}
+.acts{flex:none;display:flex;gap:6px;padding:6px;background:#111}.acts button{flex:1;min-height:58px;background:#fff;font-size:17px;line-height:1.2}.acts .go{flex:2;background:#e8112d;color:#fff;font-size:22px}
+.acts u{display:inline-block;text-decoration:none;background:#e8112d;color:#fff;min-width:22px;padding:0 6px;margin-left:5px}
+.links{flex:none;display:flex;background:#111}.links button{flex:1;min-height:44px;color:#fff;font-size:15px}.links button+button{border-left:2px solid #555}
+.dots{background:#fff radial-gradient(#c4c4c4 1.6px,transparent 1.8px) 0 0/9px 9px}
+.cl{text-align:left;text-wrap:pretty;border:4px solid #111;background:#fff;padding:8px 10px;font-size:17px;line-height:1.25}.cl.on{background:#ffe100}.cl small{display:block;font-size:14px;font-weight:700;margin-top:3px}
+/* A 大格 */
+.A .top{position:relative;flex:1 1 0;min-height:140px;overflow:hidden;border-bottom:6px solid #111}
+.A .top>.tag{position:absolute;left:12px;top:12px;font-size:25px}.A .date{position:absolute;right:10px;top:16px;background:#fff;border:3px solid #111;padding:0 8px;font-size:14px}
+.A h2{position:absolute;left:0;right:0;bottom:0;background:#111;color:#fff;font-size:25px;line-height:1.25;padding:8px 14px 10px;text-align:center;text-wrap:balance}
+.A .bd{flex:none;padding:12px;display:grid;gap:9px}.A .fx{display:grid;grid-template-columns:1fr 1fr;gap:9px}.A .fx p{text-wrap:balance;border:4px solid #111;background:#fff;padding:7px 6px;font-size:18px;text-align:center;display:grid;place-content:center}.A .fx p:first-child{background:#ffe100}.A .fx p.w{grid-column:1/-1;background:#e8112d;color:#fff}
+.A .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.A .desc{font-size:16px;line-height:1.5;border:4px solid #111;background:#fff;padding:8px 12px}
+.A .hk{display:grid;grid-template-columns:62px 1fr;align-items:center;border:4px solid #111;background:#fff;font-size:17px;line-height:1.3}.A .hk svg{width:58px;height:58px}.A .hk small{display:block;font-size:13.5px}.A .hk+.hk{background:#ffe100}
+.A .pass{left:14px;top:66px}.A .new{right:10px;top:50px}
+/* B 頭版 */
+.B .pg{background:#fff}.B .mast{flex:none;display:flex;align-items:center;background:#e8112d;color:#fff;border-bottom:6px solid #111;padding:2px 12px 4px}.B .mast b{font-size:38px;line-height:1.2;letter-spacing:2px;flex:1}.B .mast span{font-size:14px;text-align:right;line-height:1.3}
+.B .front{position:relative;flex:1 1 0;min-height:170px;display:flex;overflow:hidden;border-bottom:6px solid #111}
+.B .ph{position:relative;flex:1;min-width:0}.B h2{flex:none;writing-mode:vertical-rl;background:#ffe100;border-left:6px solid #111;padding:10px 7px;font-size:var(--z,40px);line-height:1.08;color:#111;text-align:center}.B h2 i{font-style:normal;color:#e8112d}
+.B .sub{flex:none;background:#111;color:#fff;font-size:19px;text-align:center;padding:5px 10px 7px}
+.B .cols{flex:none;display:grid;grid-template-columns:1fr 1fr}.B .cols>*{text-wrap:pretty;padding:8px 11px;border-bottom:3px solid #111;font-size:17px;line-height:1.3}.B .cols>:nth-child(odd){border-right:3px solid #111}.B .cols p small{display:block;color:#e8112d;font-size:14px}
+.B .cl{border:0;border-bottom:3px solid #111;border-radius:0}.B .desc{flex:none;padding:9px 14px;font-size:16px;line-height:1.5;border-bottom:3px solid #111}
+.B .ad{display:grid;grid-template-columns:46px 1fr;gap:6px;align-items:center;font-size:15px!important;padding:6px 8px!important}.B .ad svg{width:46px;height:46px}
+.B .pass{left:12px;top:14px}.B .new{left:10px;bottom:10px}.B .warn{flex:none;background:#e8112d;color:#fff;text-align:center;font-size:18px;padding:5px}
+/* C 分格 */
+.C .pg{background:#111;gap:6px}.C .pn{position:relative;overflow:hidden;background:#fff}
+.C .big{flex:1.55 1 0;min-height:130px}.C .cap{position:absolute;left:0;top:0;background:#111;color:#fff;font-size:15px;padding:3px 12px 5px}
+.C .big .pic{bottom:46px}.C .row .pic{bottom:56px}.C .big{background:#ffe100}.C .say{position:absolute;left:0;right:0;bottom:0;background:#ffe100;border-top:6px solid #111;padding:6px 10px 9px;font-size:24px;line-height:1.25;text-align:center;text-wrap:balance}
+.C .row{flex:1 1 0;min-height:112px;display:flex;margin:0}.C .row .pn{flex:1}.C .row .pn:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}.C .row .pn+.pn{margin-left:-12px;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
+.C .t{position:absolute;left:0;right:0;bottom:0;min-height:60px;display:grid;align-content:center;text-wrap:balance;background:#fff;border-top:4px solid #111;font-size:16px;line-height:1.25;text-align:center;padding:4px 16px 6px}.C .t small{display:block;font-size:13.5px;color:#e8112d}
+.C .clr{flex:none;min-height:0}.C .clr .cl{flex:1;border:0;min-height:86px;padding:9px 22px 9px 12px}.C .clr .cl:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}.C .clr .cl+.cl{margin-left:-12px;padding:9px 10px 9px 26px;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
+.C .ask,.B .ask{flex:none;background:#fff;text-align:center;font-size:16px;padding:4px}.C .ask{margin-bottom:-6px}.B .ask{background:#111;color:#fff}.C .warn{flex:none;background:#e8112d;color:#fff;text-align:center;font-size:18px;padding:5px;margin-bottom:-6px}
+.C .desc{flex:none;background:#fff;padding:8px 14px;font-size:16px;line-height:1.5}.C .pass{right:12px;top:14px}.C .new{left:10px;top:38px}.C .acts{padding:0 6px}.C .links{margin-top:-4px}
+/* 打開的「看全文／詳細成績」：整頁，不浮白紙 */
+.more{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;animation:in .2s ease-out}.more .sc{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;gap:9px;align-content:start}
+.more .tag{justify-self:start;font-size:23px}.more .ln{border:4px solid #111;background:#fff;padding:9px 12px;font-size:16px;line-height:1.45}.more .ln.k{background:#ffe100}
+.til{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.til div{border:4px solid #111;background:#fff;text-align:center;font-size:25px;padding:5px 2px}.til small{display:block;font-size:14px}
+</style>
+<div id="pick"></div><div id="phone"></div>
+<script src="../cards.js"></script><script src="../events.js"></script><script src="../portraits.js"></script><script src="../comics.js"></script>
+<script>
+const WHO={...DESK_DATA.WHO,...DESK_EVENTS.WHO},KIT=DESK_COMIC_KIT,$=s=>document.querySelector(s),CL=DESK_DATA.CLAUSES;
+const face=(k,m)=>DESK_PORTRAIT(k,(WHO[k]||{}).color,undefined,m),at=(k,m,x,y,z)=>face(k,m).replace('<svg viewBox',`<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox`);
+const pic=(set,bg,f)=>`<div class="pic ${bg}">${KIT.page({grid:'g3',panels:[{set,bg,art:f}]}).panels[0].art(at)}</div>`;
+const recruit=[['village','sun',a=>a('hero','shock',62,46,164)+a('guild','proud',196,20,190)],['village','red',a=>a('guild','proud',88,-36,250)]],coins=[[70,190],[104,200],[330,196],[366,186],[350,170]].map(([x,y],i)=>KIT.coin(x,y,i*17-30,1.7)).join(''),gold=[['plate','ray',a=>a('dragon','smug',112,2,208)+coins],['plate','ray',a=>a('dragon','smug',88,-38,250)]];
+const D={
+ w2:{date:'第 2 週・週一',head:'冒險者公會擴大招生',sub:'新血湧入',v:'公會<i>大招生</i>',warn:'決戰週！勇者每晚 ↑，週五攻城',fx:'週一勇者 ↑',fee:'不收修城費，拿去加固城門',feeS:'不收，拿去加固城門',ask:'法務部進修（選修）',cl:[['K3','進修「不賠精神損失」（現金 ↓）',CL.K3.desc],['0','專心上班，暫不進修','']],art:recruit,mini:['hero','happy'],go:'開始這一週',btn:'看全文',more:['公會招生攤位前大排長龍。','<b>本週理賠風向：</b>自己招來的不賠、不賠精神損失']},
+ ex:{date:'第 3 週・週一',head:'金價大漲',sub:'理賠成本跟著漲',v:'金價<i>大漲</i>',warn:'無盡模式：藍章、抓詐保，勇者 ↓',fx:'花現金的選項會花更多',fee:'週五交 14G 修城費',feeS:'週五交 14G',ask:'法務部進修（選修）',cl:[['K5','進修「勇者不在承保範圍」（現金 ↓）',CL.K5.desc],['0','專心上班，暫不進修','']],art:gold,mini:['accountant','shock'],go:'開始這一週',btn:'看全文',more:['惡龍巴洛斯清點金山。','<b>本週理賠風向：</b>自己招來的不賠、不賠精神損失']},
+ win:{end:1,pass:1,date:'第 2 週・週五',head:'惡龍一口火',sub:'勇者小隊被吹回新手村',v:'惡龍<i>一口火</i>',desc:'惡龍準時出現，一口火把勇者小隊吹回新手村。牠回頭對你眨眨眼：「記得打八折。」',next:['dragon','smug','勇者眉毛燒掉了，大家也想打八折'],hook:['goblin','angry','迷路的哥布林還在生氣。'],n:4,go:'看主線第 1 章',btn:'詳細成績',
+  art:[['wall','red',a=>KIT.fire(150,110,1.15)+a('dragon','happy',150,4,206)],['wall','red',a=>a('dragon','happy',88,-36,250)]],til:[['結餘','9G'],['考績','乙'],['年終獎金','+50']],
+  more:['k|做完第 1 任','k|升職！現在是「窗口熟手」','k|拿到新的假履歷：代書','k|主線第 1 章解鎖：少一枚','下一局第一週：週一勇者 ↓・保戶流失 ↑','✓ 整局的突襲理賠不超過 4 件<br>— 識破至少 2 件無保單理賠<br>— 達成魔王指令']},
+ lose:{end:1,date:'第 1 週・週四',head:'理賠專員因金庫見底遭撤職',sub:'即日起改任寶箱怪',v:'專員<i>遭撤職</i>',desc:'魔王看著空空的金庫：「保險公司是用來賺錢的，你知道吧？」你被調去當寶箱怪。',next:['king','sad','魔王賣掉王座補金庫，魔物怕公司倒'],hook:['goblin','angry','迷路的哥布林還在生氣。'],n:2,go:'看主線第 1 章',btn:'詳細成績',
+  art:[['steel','ray',a=>a('king','angry',70,2,208)+KIT.you(330,72,1.2)],['steel','ray',a=>a('king','angry',88,-38,250)]],til:[['撐到','週四'],['考績','丁'],['年終獎金','+25']],more:['k|拿到新的假履歷：當鋪學徒','k|主線第 1 章解鎖：少一枚','下一局第一週：每天開銷 ↓・保戶流失 ↑','— 達成魔王指令<br>— 讓惡龍成為魔王城的盟友<br>— 整局的突襲理賠不超過 4 件']}};
+const SC=[['w2','決戰週'],['win','過關'],['lose','被開除'],['ex','無盡']],VS=[['now','現在'],['A','A 大格'],['B','B 頭版'],['C','C 分格']];
+let v='A',s='w2',c='0',more=false;
+const cls=(d,sm=1)=>d.cl.map(([k,n,t])=>`<button class="cl${c===k?' on':''}" data-c="${k}">${n}${t&&c===k&&sm?`<small>${t}</small>`:''}</button>`).join('');
+const acts=d=>`<div class="acts"><button data-m>${d.btn}${d.n?`<u>${d.n}</u>`:''}</button><button class="go" data-go>${d.go}</button></div>${d.end?'<div class="links"><button>今日特勤</button><button>剪報簿 1/17</button><button>回到大廳</button></div>':''}`;
+const st=d=>(d.pass?'<b class="pass">合格</b>':'')+(d.end?'<span class="new">首次報導</span>':'');
+const P={
+A:d=>`<div class="top">${pic(...d.art[0]).replace('class="pic','style="bottom:44px" class="pic')}<span class="tag">魔界日報</span><span class="date">${d.date}</span>${st(d)}<h2>${d.head}</h2></div><div class="bd dots">${d.end?`<p class="desc">${d.desc}</p>${[d.next,d.hook].map((h,i)=>`<div class="hk">${face(h[0],h[1])}<p><small>${i?'下次第一個來找你':'下一局第一週'}</small>${h[2]}</p></div>`).join('')}`:`<div class="fx">${d.warn?`<p class="w">${d.warn}</p>`:''}<p>${d.fx}</p><p>${d.fee}</p></div><b>${d.ask}</b><div class="two">${cls(d)}</div>`}</div>${acts(d)}`,
+B:d=>`<div class="mast"><b>魔界日報</b><span>魔王曆<br>${d.date}</span></div><div class="front"><div class="ph">${pic(...d.art[1])}${st(d)}</div><h2>${d.v}</h2></div><div class="sub">${d.sub}</div>${d.warn?`<div class="warn">${d.warn}</div>`:''}${d.end?`<p class="desc">${d.desc}</p><div class="cols">${[d.next,d.hook].map((h,i)=>`<div class="ad">${face(h[0],h[1])}<p><small>${i?'下次第一個來':'下一局第一週'}</small>${h[2]}</p></div>`).join('')}</div>`:`<div class="cols"><p><small>這週</small>${d.fx}</p><p><small>修城費</small>${d.feeS}</p></div><div class="ask">${d.ask}</div><div class="cols" style="align-items:stretch">${cls(d)}</div>`}${acts(d)}`,
+C:d=>`<div class="pn big">${pic(...d.art[0])}<span class="cap">魔界日報・${d.date}</span>${st(d)}<h2 class="say">${d.head}</h2></div>${d.warn?`<div class="warn">${d.warn}</div>`:''}${d.end?`<p class="desc">${d.desc}</p><div class="row"><div class="pn">${pic('hall','',a=>a(d.next[0],d.next[1],105,4,206))}<p class="t"><small>下一局第一週</small>${d.next[2]}</p></div><div class="pn">${pic('cave','sun',a=>a('goblin','angry',105,4,206))}<p class="t"><small>下次第一個來找你</small>${d.hook[2]}</p></div></div>`:`<div class="row"><div class="pn">${pic('hills','red',a=>a(...d.mini,105,4,206))}<p class="t"><small>這週</small>${d.fx}</p></div><div class="pn">${pic(s==='w2'?'wall':'plate','sun',a=>s==='w2'?a('king','stern',105,4,206):KIT.vault(215,112,1.45))}<p class="t"><small>修城費</small>${d.feeS}</p></div></div><div class="ask">${d.ask}</div><div class="row clr">${cls(d)}</div>`}${acts(d)}`};
+const M=d=>`<div class="more dots"><div class="sc"><span class="tag">${d.btn}</span>${d.til?`<div class="til">${d.til.map(t=>`<div><small>${t[0]}</small>${t[1]}</div>`).join('')}</div>`:''}${d.more.map(m=>m.startsWith('k|')?`<p class="ln k">${m.slice(2)}</p>`:`<p class="ln">${m}</p>`).join('')}</div><div class="acts">${d.end?'<button>存成圖片</button>':''}<button class="go" data-m>回到頭版</button></div></div>`;
+function draw(still){
+ const d=D[s],p=$('#phone'),b=(L,a,cur)=>`<div>${L.map(([k,n])=>`<button data-${a}="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
+ $('#pick').innerHTML=b(VS,'v',v)+b(SC,'s',s);p.className=v+(still?' still':'');
+ p.innerHTML=v==='now'?`<img class="now" alt="現在的畫面" src="${(window.NOW||{})[s+(more?'-more':'')]||`paper-now/${s}${more?'-more':''}.jpg`}" data-m>`:`<div class="pg">${P[v](d)}</div>${more?M(d):''}`;
+ // B 的直排標題：照版面高度把字放到最大，最多兩行
+ const h=v==='B'&&$('.B h2');if(h){const n=h.textContent.length;h.style.setProperty('--z',Math.min(66,(h.parentNode.clientHeight-24)/n)+'px')}}
+document.onclick=e=>{const t=e.target.closest('[data-v],[data-s],[data-c],[data-m],[data-go]');if(!t)return;const x=t.dataset;
+ if(x.v){v=x.v;more=false}else if(x.s){s=x.s;more=false}else if(x.c){c=x.c;return draw(1)}else if('m' in x)more=!more;else{more=false;s=SC[(SC.findIndex(q=>q[0]===s)+1)%4][0]}
+ if(D[s].cl&&!D[s].cl.some(q=>q[0]===c))c='0';draw()};
+onresize=()=>draw(1);draw();
+</script></html>
