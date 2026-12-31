@@ -273,7 +273,7 @@ if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); arg = sys.argv[2:]
     home = sys.argv[1] == '--home'; inst = home or sys.argv[1] == '--install'
-    names = [n for n in arg if n in FILES] or (HOME if home else [n for n in FILES if n not in ('moth', 'doze', 'roll', 'tune')])
+    names = [n for n in arg if n in FILES] or (HOME if home else [n for n in FILES if n not in ('moth', 'papermoth', 'doze', 'roll', 'tune')])
     accs = ([a for a in arg if a in ('none', *A.OUT)] or ['none', *A.OUT]) if home else ['none']  # --home [動作] [換裝]：寫進 assets/sumi_home/
     jobs = [(f, n, i, a) for a in accs for f in names for n in FILES[f] for i in range(len(SHEETS[n]))]
     with ProcessPoolExecutor(4) as ex: ims = list(ex.map(frame, [j[1:] for j in jobs]))

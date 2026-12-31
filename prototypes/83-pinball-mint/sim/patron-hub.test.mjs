@@ -28,18 +28,19 @@ save.bowl.d = '2000-01-01'; ok(api.bowlOpen(), '隔天又能吃');
 
 // ---- 賭 ----
 ok(api.rivalStage().id === 14 && api.rivalOpen() && /第 15 關/.test(api.patronHubLine('rival', 0)), '大叔：賭下一個沒過的關');
-ok(api.rivalAccept() && !api.rivalAccept() && !api.rivalOpen() && api.rivalBetSt() === 'held', '一次只賭一場');
+const purse = save.gems; save.gems = 0; ok(!api.rivalAccept() && save.gems === 0, '金錠不夠押：賭不成，不會變負的'); save.gems = purse;
+ok(api.rivalAccept() && !api.rivalAccept() && !api.rivalOpen() && api.rivalBetSt() === 'held', '一次只賭一場'); ok(save.gems === purse - api.rivalBet().pay, '賭的時候先押');
 start(3); ok(!api.run.bet && api.rivalBetSt() === 'held', '打別的關不算');
 const pay = api.rivalBet().pay; start(14);
 ok(api.run.bet && api.rivalBetSt() === 'out' && !api.patronPitch('rival'), '打賭的那一局，還沒打完不說話');
 let g = save.gems; finish(true);
 ok(api.rivalBetSt() === 'win' && api.patronMust().includes('rival') && api.patronHere().includes('rival'), '一次就過：他一定在店裡等');
-ok(/第 15 關居然/.test(api.patronHubLine('rival', 0)) && api.patronAct('rival').btn.includes(pay), `說的是賭的那一關，按鈕寫 +${pay}`);
-g = save.gems; ok(api.rivalClose() === pay && save.gems === g + pay && api.rivalClose() === 0 && save.gems === g + pay, '只能收一次');
+ok(/第 15 關居然/.test(api.patronHubLine('rival', 0)) && api.patronAct('rival').btn.includes(pay * 2), `說的是賭的那一關，按鈕寫 ${pay * 2}`);
+g = save.gems; ok(api.rivalClose() === pay * 2 && save.gems === g + pay * 2 && api.rivalClose() === 0 && save.gems === g + pay * 2, '只能收一次');
 ok(!api.rivalOpen(), '今天不再賭'); save.rivalBet.d = '2000-01-01'; ok(api.rivalOpen(), '隔天又能賭');
 api.rivalAccept(); start(15); g = save.gems; start(15); ok(!api.run.bet && api.rivalBetSt() === 'lose', '重開那一局：算沒過');
 ok(/沒過吧/.test(api.patronHubLine('rival', 0)) && !api.patronAct('rival'), '沒過：只說一句，沒有按鈕');
-g = save.gems; ok(api.rivalClose() === 0 && save.gems === g && !api.rivalBetSt(), '沒過不扣金錠');
+g = save.gems; ok(api.rivalClose() === 0 && save.gems === g && !api.rivalBetSt(), '沒過：押的那筆不退，也不多扣');
 save.rivalBet.d = '2000-01-01'; api.rivalAccept(); start(15); finish(false); ok(api.rivalBetSt() === 'lose', '打完輸了也算沒過'); api.rivalClose();
 { const all = api.STAGES.filter(s => (s.ch || 0) < 10), sum = all.reduce((a, s) => a + api.rivalPay(s), 0), fee = all.reduce((a, s) => a + (api.STAGE_ENTRY_FEES[s.id] || 0), 0); ok(sum < fee * 0.35, `全部賭贏一輪 ${sum} 錠，門票共 ${fee}`); }
 
