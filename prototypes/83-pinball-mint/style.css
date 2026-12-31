@@ -6254,6 +6254,14 @@ html[data-skin="day"] #hubContent .mbox-well em.lv i { background: #a5332a; }
 .kumade .kumade-head { border-radius: 0; }
 .kumade .kumade-rake { display: flex; align-items: flex-end; justify-content: center; }
 .kumade .kumade-tag { position: sticky; left: auto; bottom: 8px; margin-bottom: 2%; transform: none; }
+#hubContent:has(> .kumade) { display: flex; flex-direction: column; }
+#hubContent > .kumade { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+.kumade .kumade-rake { flex: 1 1 0; min-height: 230px; aspect-ratio: auto; overflow: hidden; }
+.kumade.short .kumade-head { gap: 8px; padding: 4px 8px; }
+.kumade.short .kumade-head strong { display: none; }
+.kumade.short .kumade-q { margin: 0; }
+.kumade.short .kumade-tag { position: static; flex: 1; min-width: 0; min-height: 40px; margin: 0; padding: 2px 4px; font-size: 13px; line-height: 1.2; }
+.kumade.short .kumade-head span { font-size: 13px; }
 /* 黑市商人的皮箱：他站在箱子後面，三樣貨擺在紅布上 */
 #brokerModal .show-tray { padding-top: 6px; }
 .bk-lid { position: relative; z-index: 1; width: 150px; margin: 0 auto -6px; }

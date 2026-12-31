@@ -10731,6 +10731,15 @@
       : L(`再 <b>${left}</b><br>綁上${kumadeName(next)}`, `あと <b>${left}</b><br>${kumadeName(next)}`, `<b>${left}</b> more<br>${kumadeName(next)}`);
     if (next) tag.addEventListener('click', () => { sfxWoodThud(); kumadeLook(next); }); else tag.disabled = true;
     rake.appendChild(tag);
+    // 一頁看完不捲動：畫面矮就先裁掉天空和竹柄，再不夠才把上下間距壓扁；下面的牌子改放標題那一排
+    const TOP = 132, NEED = 376, FULL = 560, lay = () => {
+      const w = rake.clientWidth, h = rake.clientHeight; if (!w || !h) return;
+      const u = h * 360 / w, short = u < FULL, v0 = short ? Math.max(0, TOP * Math.min(1, (FULL - u) / (FULL - NEED))) : Math.max(0, 592 - u), k = u < NEED ? u / NEED : Math.max(1, u / 592);
+      rake.style.backgroundSize = `100% ${592 * k * w / 360}px`; rake.style.backgroundPosition = `0 ${-v0 * k * w / 360}px`;
+      rake.querySelectorAll('.kumade-it').forEach(b => { b.style.top = `${(KUMADE_SLOT[b.dataset.spend][1] - v0) * k * 100 / u}%`; });
+      el.classList.toggle('short', short); const home = short ? el.firstChild : rake; if (tag.parentNode !== home) home.insertBefore(tag, short ? home.lastChild : null);
+    };
+    if (window.ResizeObserver) new ResizeObserver(lay).observe(rake);
     el.querySelector('.kumade-q').addEventListener('click', () => { sfxWoodThud(); kumadeIntro(); });
     kumadeWatch(rake);
     return el;
@@ -16970,52 +16979,31 @@
     } },
     ban: { dye: '#17120e', gold: 3, art(P, f, d) { const dia = q => [[0, -q], [q, 0], [0, q], [-q, 0]]; P.poly(f, dia(0.8)); P.poly(d, dia(0.68)); P.poly(f, dia(0.58)); P.poly(d, dia(0.25)); } }
   };
-  const KAMON_MATE = {
-    dot(P, f) { P.dot(f, 0, 0, 1.5); },
-    dash(P, f) { P.line(f, 1.5, [[-2.6, 0], [2.6, 0]]); },
-    tri(P, f) { P.poly(f, [[0, -2.4], [2.3, 1.7], [-2.3, 1.7]]); },
-    petal(P, f, c) { c.scale(4.4, 4.4); P.fill(f, PETAL); },
-    leaf(P, f, c) { c.scale(3.6, 3.6); P.fill(f, MAPLE); }
-  };
+  // 花紋的底（2026-12-31 換版畫，使用者：「拖尾跟花紋沒統一到」）：平塗亮色、墨邊、圖案放大；形狀分來源——
+  // 買的＝圓、地區＝繪馬、季末＝花札、位階＝花邊（越高花邊越多）。原本外圈繞著跑的小圖拿掉
+  const KAMON_BASE = { star: ['#2b3b8f', 1], sakura: ['#e0503f'], icebreaker: ['#b8392d', 1], fuku: ['#2f7a62', 1], sho: ['#3d55c2'], ryu: ['#2f6a55'], rai: ['#29211f', 1], q_cho: ['#6a4a9c'], q_hanabi: ['#2b3b8f', 1], q_momiji: ['#eae3d0', 2], q_yuki: ['#3d55c2'],
+    mei: ['#6a4a9c', 1], tatsu: ['#b8392d', 1], ban: ['#29211f', 1], k_0: ['#e0503f'], k_1: ['#3d55c2'], k_2: ['#eae3d0', 2], k_3: ['#6a4a9c', 1],
+    m_01: ['#2f7a62'], m_02: ['#b8392d'], m_03: ['#e0503f'], m_04: ['#6a4a9c'], m_05: ['#3d55c2'], m_06: ['#b8392d'], m_07: ['#8a3b6b'], m_08: ['#29211f', 1], m_09: ['#c9602a', 1], m_10: ['#b8392d', 1], m_11: ['#2f6a55'], m_12: ['#6a4a9c', 1] };
   function drawVsCrest(c, crestId, x, y, r) {
     const it = vsCosItem('crest', crestId), k = KAMON[it.id];
     if (!k) return;
-    const t = performance.now() / 1000, TAU = Math.PI * 2, P = flatPen(c);
-    const f = k.gold ? KAMON_GOLD : KAMON_INK, R = r + 7.5; // 外圈半徑：在紅藍歸屬圈外面
-    c.save();
-    c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'butt';
-    P.dot(k.dye, 0, 0, r * 0.97);
-    P.ring(f, Math.max(0.8, r * 0.06), 0, 0, r * 0.9);
-    c.save(); c.scale(r, r); if (k.season) { c.beginPath(); c.arc(0, 0, 0.86, 0, TAU); c.clip(); } k.art(P, f, k.dye, c); c.restore();
-    if (k.gold) {
-      // 位階越高、外圈的弧越長：一道、兩道、整圈加四顆釘
-      const span = [0, 0.9, 1.35, TAU / 4 - 0.3][k.gold], n = [0, 2, 2, 4][k.gold];
-      for (let i = 0; i < n; i++) {
-        const a = t * 0.5 + i * TAU / n;
-        P.stroke('rgba(23, 18, 14, 0.75)', 3.2, () => c.arc(0, 0, R, a, a + span)); P.stroke(f, 1.7, () => c.arc(0, 0, R, a, a + span));
-        if (k.gold > 1) P.turn(Math.cos(a - 0.15) * R, Math.sin(a - 0.15) * R, a, () => { P.poly('#17120e', [[0, -3.4], [3.4, 0], [0, 3.4], [-3.4, 0]]); P.poly(f, [[0, -2.2], [2.2, 0], [0, 2.2], [-2.2, 0]]); });
-      }
-    } else if (k.season) {
-      for (let i = 0; i < 12; i++) { const a = t * 0.35 + i * TAU / 12, q = i % 3 ? 1.1 : 2; P.dot(k.dye, Math.cos(a) * R, Math.sin(a) * R, q + 1); P.dot(f, Math.cos(a) * R, Math.sin(a) * R, q); }
-    } else {
-      for (let i = 0; i < 3; i++) {
-        const a = t * 0.6 + i * TAU / 3;
-        [[k.dye, 1.6], [f, 1]].forEach(([col, sc]) => P.turn(Math.cos(a) * R, Math.sin(a) * R, a + Math.PI / 2, () => { c.scale(sc, sc); KAMON_MATE[k.mate](P, col, c); }));
-      }
-    }
-    c.restore();
+    const K = '#29211f', TAU = Math.PI * 2, [dye, ink = 0] = KAMON_BASE[it.id], f = ['#eae3d0', '#f6c453', '#b8392d'][ink], P = flatPen(c), thin = P.stroke;
+    P.stroke = (col, w, fn) => thin(col, Math.max(w, 0.07), fn); // 細線在小圖上會糊掉
+    const lobes = [0, 8, 12, 16][k.gold || 0], wob = i => ((i * 37 % 11) / 10 - 0.5) * 0.05;
+    const base = k.season ? [[-1.02, -1.3], [1, -1.33], [1.04, 1.3], [-1, 1.33]] : it.sealTri != null ? [[-1.22, -0.68], [0, -1.36], [1.22, -0.7], [1.17, 1.13], [-1.18, 1.1]]
+      : Array.from({ length: 64 }, (_, i) => { const a = i / 64 * TAU, q = (lobes ? 1.24 + 0.12 * Math.abs(Math.sin(a * lobes / 2)) : 1.22) + wob(i); return [Math.cos(a) * q, Math.sin(a) * q]; });
+    c.save(); c.translate(x, y); c.scale(r, r); c.lineJoin = 'round'; c.lineCap = 'butt';
+    const path = () => { c.beginPath(); base.forEach(q => c.lineTo(q[0], q[1])); c.closePath(); };
+    path(); c.strokeStyle = K; c.lineWidth = 0.3; c.stroke(); c.fillStyle = dye; c.fill(); path(); c.clip();
+    if (k.season) c.translate(0, 0.06); else if (it.sealTri != null) c.translate(0, 0.08);
+    c.scale(1.14, 1.14); k.art(P, f, dye, c); c.restore();
   }
 
-  // 拖尾（2026-12-15 重畫）：一筆越後面越細的筆觸，加上少少的東西飄著；顏色都用沉的，不發光
+  // 拖尾（2026-12-31 換版畫）：一條墨邊的實色帶子，越後面越細，旁邊兩三個大塊、有墨邊的東西。不用半透明，不撒小碎片
   function drawVsTrail(c, b, styleOverride) {
     const o = b.owner || 0, style = styleOverride || vsCos(o).trail, tr = b.trail, n = tr.length;
     c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
-    if (!style || style === 'plain') {
-      c.strokeStyle = VS_SIDES[o].trail; c.lineWidth = b.r * 1.1;
-      c.beginPath(); tr.forEach(pt => c.lineTo(pt.x, pt.y)); c.stroke(); c.restore();
-      return;
-    }
     const P = flatPen(c), now = performance.now() / 1000;
     // 整筆畫成一個從細到粗的形狀，才不會一節一節疊出圓點。off＝往旁邊偏多少（毛筆的飛白）
     const nrm = i => { const a = tr[Math.max(0, i - 1)], d = tr[Math.min(n - 1, i + 1)], len = Math.hypot(d.x - a.x, d.y - a.y) || 1; return [-(d.y - a.y) / len, (d.x - a.x) / len]; };
@@ -17029,36 +17017,29 @@
       });
       c.globalAlpha = 1;
     };
-    // 沿路撒東西：step＝隔幾點放一個；往後越淡、越往下飄
-    const strew = (step, spread, fn) => {
-      for (let i = 0; i < n; i += step) {
-        const k = (i + 1) / n, h1 = ((i * 37) % 11) / 10 - 0.5, h2 = ((i * 23 + 5) % 13) / 12 - 0.5;
-        c.globalAlpha = 0.5 + 0.5 * k;
-        P.turn(tr[i].x + h1 * b.r * spread, tr[i].y + h2 * b.r * spread + (1 - k) * 5, 0, () => fn(i, k, h1, h2));
-      }
-      c.globalAlpha = 1;
-    };
-    if (style === 'ink') {
-      brush('#1b1512', 1.6, 0.66); brush('#1b1512', 0.26, 0.5, b.r * 0.95); brush('#1b1512', 0.16, 0.45, -b.r * 1.0);
+    const K = '#29211f', PP = '#eae3d0', Y = '#f6c453', S = '#ff7d6a', V = '#b8392d';
+    const band = (col, w) => { brush(K, w + 4.4 / b.r, 1); brush(col, w, 1); };
+    // 有墨邊的一塊：k＝放大幾倍
+    const piece = (col, k, fn) => { c.scale(k, k); c.lineWidth = 2.6 / k; c.strokeStyle = K; c.beginPath(); fn(c); c.stroke(); c.fillStyle = col; c.fill(); };
+    // 沿路放三塊，左右交錯，越後面越小
+    const strew = fn => { for (let j = 0; j < 3; j++) { const i = Math.round((n - 1) * [0.68, 0.4, 0.14][j]); if (n < 4) return; const v = nrm(i), s = j % 2 ? -1 : 1, q = b.r * 1.6; P.turn(tr[i].x + v[0] * q * s, tr[i].y + v[1] * q * s, 0, () => { const z = b.r / 7 * [1, 0.86, 0.7][j]; c.scale(z, z); fn(j); }); } };
+    if (style === 'ink') { // 一筆濃墨，中間兩道飛白
+      brush(K, 2, 1); brush(PP, 0.3, 1, b.r * 0.28); brush(PP, 0.18, 1, -b.r * 0.34); strew(j => P.ell(K, 0, 0, 3.4, 2.4, j));
     } else if (style === 'spark') {
-      brush('#9a5a2c', 0.9, 0.6);
-      strew(2, 1.2, i => { const sd = i * 1.7 + Math.floor(now * 9 + i) * 2.1; for (let j = 0; j < 5; j++) { const a = sd + j * 1.257, q = 3 + ((i + j * 3) % 4) * 1.3; P.line('#d98f45', 0.9, [[Math.cos(a) * 1.2, Math.sin(a) * 1.2], [Math.cos(a) * q, Math.sin(a) * q]]); P.dot('#f4dcae', Math.cos(a) * q, Math.sin(a) * q, 0.8); } });
+      band('#f0a03c', 0.6);
+      strew(j => { const sd = Math.floor(now * 7 + j) * 1.3; [[K, 4.2, 9.2], [Y, 1.9, 8.2]].forEach(([col, w, q]) => { for (let i = 0; i < 6; i++) { const a = sd + i * Math.PI / 3; P.line(col, w, [[Math.cos(a) * 2, Math.sin(a) * 2], [Math.cos(a) * q, Math.sin(a) * q]]); } }); P.dot(PP, 0, 0, 2.4); });
     } else if (style === 'nishiki') {
-      brush('#a07a30', 1.2, 0.5);
-      strew(1, 2.8, (i, k, h1, h2) => { c.rotate(i * 1.3 + now * 0.8); c.scale(0.35 + 0.65 * Math.abs(Math.cos(now * 1.6 + i)), 1); const q = 2.8 + (h1 + 0.5) * 2.4; P.poly(['#c99a3f', '#e6cc86', '#a87a2a'][i % 3], [[-q, -q * 0.5], [q * 0.4, -q], [q, q * 0.3], [-q * 0.3, q * 0.8]]); });
+      band(Y, 1.1); brush(PP, 0.22, 1, -b.r * 0.12);
+      strew(j => { c.rotate(j * 1.3 + now * 1.6); piece(j === 1 ? PP : Y, 1, () => { c.moveTo(-5.5, -4); c.lineTo(3, -6); c.lineTo(6, 3); c.lineTo(-3, 5.5); c.closePath(); }); });
     } else if (style === 'q_fubuki') {
-      brush('#c98d95', 1.2, 0.4);
-      strew(1, 2.8, i => { c.rotate(now * 1.4 + i * 1.1); c.scale(6, 7); P.fill(i % 3 ? '#e3aeb3' : '#b9616f', PETAL); });
-    } else if (style === 'q_hotaru') {
-      brush('#4b5a36', 1.2, 0.45);
-      strew(2, 2.6, i => { const bl = 0.5 + 0.5 * Math.sin(now * 2.6 + i * 1.3), al = c.globalAlpha; c.globalAlpha = al * 0.3 * bl; P.dot('#c9d685', 0, 0, 6); c.globalAlpha = al * (0.45 + 0.55 * bl); P.dot('#eef3bd', 0, 0, 2.2); });
+      band('#ffb9ac', 1); strew(j => { c.rotate(now * 1.6 + j * 2); piece(j === 1 ? PP : S, 11, () => { PETAL(c); c.closePath(); }); });
+    } else if (style === 'q_hotaru') { // 黑身體，尾巴的黃燈一明一暗
+      band('#2f6a55', 1); strew(j => { c.rotate(j * 1.4 - 0.5); piece(K, 1, () => c.ellipse(0, -4, 3.4, 4, 0, 0, Math.PI * 2)); [-1, 1].forEach(q => P.ell(PP, q * 4.4, -2.4, 1.8, 4, q * -0.6)); piece(Math.sin(now * 4 + j * 2) > -0.3 ? Y : '#7fae8a', 1, () => c.arc(0, 3, 4.2, 0, Math.PI * 2)); });
     } else if (style === 'q_ochiba') {
-      brush('#8f5a34', 1.2, 0.4);
-      strew(2, 2.6, i => { c.rotate(now * 1.1 + i); c.scale(6.4, 6.4); P.fill(['#a8482a', '#7d2c22', '#bd8538'][(i / 2) % 3], MAPLE); });
+      band('#c9602a', 0.9); strew(j => { c.rotate(now * 1.2 + j * 1.7); piece([V, Y, S][j], 10, () => MAPLE(c)); });
     } else if (style === 'q_konayuki') {
-      brush('#6f9299', 1.3, 0.45);
-      strew(1, 3, (i, k, h1) => { if (i % 4) P.dot('#fbf7ec', 0, 0, 1.5 + (h1 + 0.5) * 1.7); else { c.rotate(i + now * 0.4); flakeLines(P, '#fbf7ec', 1.1, 5.4); } });
-    }
+      band('#8fb4e6', 1.1); strew(j => { c.rotate(j + now * 0.5); [[K, 4.4], [PP, 2]].forEach(([col, w]) => { for (let i = 0; i < 3; i++) P.turn(0, 0, i * Math.PI / 3, () => { c.lineCap = 'round'; P.line(col, w, [[0, -8.5], [0, 8.5]]); P.line(col, w * 0.8, [[-2.8, -7.4], [0, -4.6], [2.8, -7.4]]); P.line(col, w * 0.8, [[-2.8, 7.4], [0, 4.6], [2.8, 7.4]]); }); }); });
+    } else band(VS_SIDES[o].col, 1);
     c.restore();
   }
 
@@ -19371,6 +19352,9 @@
       pc.clearRect(0, 0, w, h);
       if (cat === 'crest') {
         drawVsCrest(pc, id, w / 2, h / 2, 14);
+      } else if (w < 60) { // 小格：一筆完整的，不動，才看得出是哪一種
+        const fake = { owner: 0, r: 5, trail: Array.from({ length: 10 }, (_, i) => ({ x: 5 + i * 4.3, y: 30 - i * 2 + Math.sin(i * 0.62) * 5 })) }, p = fake.trail[9];
+        drawVsTrail(pc, fake, id); drawMarbleShowa(pc, MARBLES[0], p.x, p.y, 5);
       } else {
         const pos = tt => ({ x: w / 2 + (w / 2 - 12) * Math.cos(tt * 2.1), y: h / 2 + (h / 2 - 10) * Math.sin(tt * 4.2) });
         const fake = { owner: 0, r: 6, trail: Array.from({ length: 10 }, (_, i) => pos(t - (9 - i) * 0.05)) };
