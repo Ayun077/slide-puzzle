@@ -9918,7 +9918,8 @@
     if (reduced) return;
 
     let currentPose = 'idle';
-    function setPose(pose) {
+    /** soft：前後兩張接得上（坐下、起身），不用換姿勢那下彈一彈 */
+    function setPose(pose, soft) {
       if (currentPose === pose) return;
       currentPose = pose;
       for (let i = 0; i < poseLayers.length; i++) {
@@ -9927,7 +9928,7 @@
       const isAction = pose !== 'idle';
       rig.classList.toggle('pose-action', isAction);
       rig.classList.remove('pose-pop');
-      if (pose !== 'jump') {
+      if (pose !== 'jump' && !soft) {
         void rig.offsetWidth;
         rig.classList.add('pose-pop');
       }
@@ -10035,11 +10036,20 @@
     }
     function strollTo(toX) {
       const legs = actLoaded('stroll'); // 圖還沒好就先坐著滑過去
+      const rise = legs && currentPose === 'idle' && actLoaded('sitdown');
       walkTarget = { toX, speed: legs ? 46 : 68, legs, gone: 0 };
+      if (legs) {
+        // 走半輪的整數倍，停下來才剛好是坐下那張圖的第一格；差的一點點分攤到整段路
+        walkTarget.dist = Math.max(1, Math.abs(toX - x));
+        walkTarget.half = Math.max(1, Math.round(walkTarget.dist / walkLoop() * 2));
+      }
       dir = toX >= x ? -1 : 1;
       state = 'walk';
-      setPose(legs ? 'act' : 'idle');
-      if (legs) startAct('stroll', walkFrame);
+      setPose(legs ? 'act' : 'idle', rise);
+      if (rise) {
+        walkTarget.riseEnd = performance.now() + SIT_MS;
+        startAct('sitdown', (ms) => 7 - sitFrame(ms) + (walkTarget.half % 2) * 8);
+      } else if (legs) startAct('stroll', walkFrame);
       else homeCaseCat.classList.add('is-walking');
     }
     /** 同一層換個位置；已經在最遠的點附近就回傳 false */
@@ -10132,7 +10142,7 @@
     let actBag = ['moth']; // 進遊戲後第一個自己做的動作一定是撈紙蛾
     let actFirst = true;
     let actNow = null; // { name, t0, f }
-    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${name === 'moth' ? 2 : 1}`;
+    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${name === 'moth' || name === 'stroll' ? 2 : 1}`;
     /** 圖還沒好就先去拿，這次不演（不要讓牠消失一下） */
     function actLoaded(name) {
       if (!window.KekkaiStoryCat || !actLayer) return false;
@@ -10301,11 +10311,16 @@
       };
       return h;
     }
-    /** 走了多遠就演到哪一格，腳踩在地上才不會滑。168.75：腳一輪走多遠（story_cat_more.py 的 STEP / STAND） */
+    const SIT_MS = 400; // 坐下、起身各多久
+    const sitFrame = (ms) => Math.max(0, Math.min(7, Math.floor(ms / SIT_MS * 8)));
+    /** 四隻腳走完一輪前進多少。168.75：story_cat_more.py 的 STEP / STAND；0.84：flow.css 的 .sumi-act */
+    function walkLoop() {
+      return 168.75 * getMetrics().cw / 384 * window.KekkaiStoryCat.pose('stroll', 0).k * 0.84;
+    }
+    /** 走了多遠就演到哪一格，腳踩在地上才不會滑。第 3 格起步、第 3 格停，接得上坐下那張 */
     function walkFrame() {
-      const p = window.KekkaiStoryCat.pose('stroll', 0);
-      const loop = 168.75 * getMetrics().cw / 384 * p.k * 0.84; // 0.84：flow.css 的 .sumi-act
-      return Math.floor(walkTarget.gone / loop * p.n) % p.n;
+      const { gone, dist, half } = walkTarget;
+      return (3 + (half % 2) * 12 + Math.floor(Math.min(1, gone / dist) * half * 12 + 1e-6)) % 24;
     }
     /** at：自己決定第幾格（給它開始後幾毫秒）；沒給就照 story-cat.js 的時間表 */
     function startAct(name, at) {
@@ -10337,7 +10352,7 @@
       actFirst = false;
       return true;
     }
-    setTimeout(() => ['stroll', 'moth'].forEach(actLoaded), 2500); // 先備好，不搶開首頁的下載
+    setTimeout(() => ['stroll', 'sitdown', 'moth'].forEach(actLoaded), 2500); // 先備好，不搶開首頁的下載
     /** 點了留聲機：牠閉著眼跟著晃。音樂關著、正在忙或睡著就不理 */
     homeCatTune = () => {
       if (Audio.isMuted() || homeCoachActive() || !['idle', 'walk'].includes(state) || afterLand || platform === 'shelf_case') { actLoaded('tune'); return; }
@@ -11255,8 +11270,21 @@
           const dx = walkTarget.toX - x;
           // 起步和快到的時候放慢，不是一格就全速、一格就停死
           const ease = walkTarget.legs ? Math.max(0.3, Math.min(1, (walkTarget.gone + 2) / 12, Math.abs(dx) / 12)) : 1;
-          const stepPx = walkTarget.speed * ease * dt;
-          if (Math.abs(dx) <= stepPx + (walkTarget.legs ? 0.3 : 1.5)) {
+          let stepPx = walkTarget.speed * ease * dt;
+          if (walkTarget.riseEnd) { // 還在站起來
+            stepPx = 0;
+            if (now >= walkTarget.riseEnd) { walkTarget.riseEnd = 0; startAct('stroll', walkFrame); }
+          }
+          const there = !walkTarget.riseEnd && Math.abs(dx) <= stepPx + (walkTarget.legs ? 0.3 : 1.5);
+          if (there && walkTarget.legs && !walkTarget.sitEnd && !napNext && !(afterLand && afterLand.pose === 'crouch') && actLoaded('sitdown')) {
+            x = walkTarget.toX;
+            walkTarget.sitEnd = now + SIT_MS;
+            startAct('sitdown', sitFrame);
+          }
+          if (walkTarget.sitEnd && now >= walkTarget.sitEnd) setPose('idle', true);
+          if (walkTarget.sitEnd > now) {
+            drawAct(now); // 正在坐下
+          } else if (there) {
             x = walkTarget.toX;
             walkTarget = null;
             actNow = null;

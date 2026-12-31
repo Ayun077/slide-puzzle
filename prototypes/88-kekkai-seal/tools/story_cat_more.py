@@ -187,33 +187,65 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         u %= 1
         if u < STAND: k = max(0, u/STAND-.82)/.18; return STEP*(u/STAND-.5), 0, 20*k*k  # 快離地時先提腳跟
         v = (u-STAND)/(1-STAND); e = v*v*(3-2*v); return STEP*(.5-e), np.sin(np.pi*v**.85), 20+38*np.sin(np.pi*min(1, v*1.25))-20*min(1, v*1.25) if v < .8 else -8*np.sin(np.pi*(v-.8)/.2)
-    def stroll(p):
-        """側面走路。同一側後腳先落地、前腳接著（近後、近前、遠後、遠前）；肩膀和屁股像兩顆錯開的球輪流起伏，頭幾乎不動"""
-        u = g('u'); st = g('st'); wave = lambda k, o: 0 if st else np.cos(2*np.pi*k*(u-o))
+    def gait(u, st=False):
+        """走到第 u 輪時各部位在哪：四條腿（關節, 腳尖, 粗細）、身體、尾巴、肩腿兩筆、頭。stroll 照著畫，sitdown 從這裡接到坐姿"""
+        wave = lambda k, o: 0 if st else np.cos(2*np.pi*k*(u-o))
         pace = (lambda v, o: ({0: 6, .25: -8, .5: 12, .75: 4}[o], 0, 0)) if st else lambda v, o: step(v)  # st＝站定
         hipY, chY = -4*wave(2, .32), -4*wave(2, .57)  # 腿站直時最高：後半身、前半身差四分之一輪
         hipS, chS = 5*wave(1, .32), 6*wave(1, .57)  # 近的那側踩著，那側的骨頭頂起來
-        def fore(o, c, x, s):
+        def fore(o, x, s):
             dx, h, a = pace(u-o, o); f = (x+dx-4, 329-22*h); t = (x+6+dx*.2, 216+chY-s)
-            limb(p, [t, (x+15+dx*.42-9*h, 262+chY*.5-8*h), (f[0]+7+5*h, f[1]-26+3*h), f], c, a, (52, 36, 26, 25))
-        def hind(o, c, x, s):
+            return [t, (x+15+dx*.42-9*h, 262+chY*.5-8*h), (f[0]+7+5*h, f[1]-26+3*h), f], a, (62, 46, 33, 28)
+        def hind(o, x, s):
             dx, h, a = pace(u-o, o); f = (x+dx, 329-20*h); t = (x-4+dx*.1, 214+hipY-s)
-            limb(p, [t, (x-19+dx*.46-7*h, 263+hipY*.5-6*h), (f[0]+15-3*h, f[1]-31+4*h), f], c, a, (70, 48, 27, 25))
-        hind(.5, DK, 262, -hipS*.5); fore(.75, DK, 134, -chS*.5)
+            return [t, (x-19+dx*.46-7*h, 263+hipY*.5-6*h), (f[0]+15-3*h, f[1]-31+4*h), f], a, (84, 62, 34, 28)
+        lag = lambda q, k: [(x+13*(i/4)**1.4*np.sin(2*np.pi*(u-i*.1)+k), y+hipY*(1-i/4)) for i, (x, y) in enumerate(q)]  # 尾巴像波浪，尾端慢半拍
+        a, b = (0, 0) if st else (step(u)[0]*.12, step(u-.25)[0]*.12)
+        return dict(hip=hipY, ch=chY, legs=[hind(.5, 262, -hipS*.5), fore(.75, 134, -chS*.5), hind(0, 270, hipS), fore(.25, 146, chS)],
+            tails=(lag([(296, 192), (326, 176), (338, 142), (322, 108), (310, 72)], .9), lag([(294, 188), (322, 160), (330, 122), (346, 90), (366, 74)], 0)),
+            body=[(90, 194+chY), (124, 168+chY-chS), (162, 160+chY-chS*1.4), (206, 165+(chY+hipY)*.5), (254, 158+hipY-hipS*1.3), (294, 172+hipY-hipS), (316, 210+hipY), (312, 256+hipY*.6), (274, 278+hipY*.4), (214, 281), (156, 284+chY*.5), (112, 274+chY*.6), (86, 238+chY)],
+            marks=[[(236+a, 212+hipY-hipS), (230+a*1.6, 236+hipY), (240+a*2.4, 258+hipY*.5)], [(176+b, 206+chY-chS), (180+b*1.6, 228+chY), (174+b*2.4, 250+chY*.5)]],  # 大腿、肩膀各一筆，腿在動才看得出來
+            head=(98, 148+chY*.45, -2+1.5*wave(2, .7), .8))
+    def stroll(p):
+        """側面走路。同一側後腳先落地、前腳接著（近後、近前、遠後、遠前）；肩膀和屁股像兩顆錯開的球輪流起伏，頭幾乎不動"""
+        G = gait(g('u'), g('st')); hipY, chY, body = G['hip'], G['ch'], G['body']; L4 = G['legs']
+        for q, a, w in L4[:2]: limb(p, q, DK, a, w)
         if g('lead'): p.ln(sw([(272, 188), (312, 206), (338, 246), (352, 290), (372, 312)], .5), w=30, col=DK); p.ln(sw([(274, 184), (310, 176), (344, 196), (364, 236), (376, 262)], 1), w=30, col=C)
-        else:
-            lag = lambda q, k: [(x+13*(i/4)**1.4*np.sin(2*np.pi*(u-i*.1)+k), y+hipY*(1-i/4)) for i, (x, y) in enumerate(q)]  # 尾巴像波浪，尾端慢半拍
-            tail(p, lag([(296, 192), (326, 176), (338, 142), (322, 108), (310, 72)], .9), lag([(294, 188), (322, 160), (330, 122), (346, 90), (366, 74)], 0), 27)
-        R0 = lambda k: [(98, 196+chY), (128, 176+chY-chS), (162, 170+chY-chS*1.4), (206, 178+(chY+hipY)*.5), (252, 170+hipY-hipS*1.3), (288, 182+hipY-hipS), (306, 214+hipY), (300, 252+hipY*.6), (264, 262+hipY*.4), (214, 258), (160, 266+chY*.5), (118, 262+chY*.6), (94, 234+chY)]
-        p.fill(suit(), R0(0))
-        hind(0, C, 270, hipS); fore(.25, C, 146, chS)
+        else: tail(p, *G['tails'], 27)
+        p.fill(suit(), body)
+        for q, a, w in L4[2:]: limb(p, q, C, a, w)
         if A.ACC == 'raincoat':
-            p.fill(A.YEL, [(x, y-1) for x, y in R0(0)[:8]]+[(302, 266+hipY*.5), (262, 274+hipY*.4), (212, 270), (160, 276+chY*.5), (112, 272+chY*.6), (90, 238+chY)]); ln(p, [(214, 184+hipY*.5), (222, 222), (216, 264)], [(262, 178+hipY), (272, 216+hipY), (266, 266)], w=6, col=A.YD)
-        else:  # 大腿、肩膀各一筆，腿在動才看得出來
-            a = step(u)[0]*.12 if not st else 0; b = step(u-.25)[0]*.12 if not st else 0
-            p.ln([(236+a, 212+hipY-hipS), (230+a*1.6, 236+hipY), (240+a*2.4, 258+hipY*.5)], [(176+b, 206+chY-chS), (180+b*1.6, 228+chY), (174+b*2.4, 250+chY*.5)], w=5, col=DK)
+            p.fill(A.YEL, [(x, y-1) for x, y in body[:8]]+[(314, 270+hipY*.5), (270, 288+hipY*.4), (212, 288), (156, 292+chY*.5), (108, 283+chY*.6), (82, 242+chY)]); ln(p, [(214, 184+hipY*.5), (222, 222), (216, 264)], [(262, 178+hipY), (272, 216+hipY), (266, 266)], w=6, col=A.YD)
+        else: p.ln(*G['marks'], w=5, col=DK)
         if g('lead'): F(p, 114, 124, 0, .85); return
-        F(p, 98, 148+chY*.45, -2+1.5*wave(2, .7), .8, 'claw')
+        x, y, d, k = G['head']; F(p, x, y, d, k, 'claw')
+    SITK, WALKK = 314/262, 310/262  # story-cat.js 裡 sitdown、stroll 的 w；坐姿比這張圖的格子大，要先縮
+    def sitdown(p):
+        """走路停下來坐好（倒著播就是起身）。座標用坐姿 idle 的；第一格＝走路第 3 格（v=1 是第 15 格，左右腳對調），最後接上坐姿"""
+        u = g('u'); ez = lambda a, b: (lambda t: t*t*(3-2*t))(min(1, max(0, (u-a)/(b-a))))
+        o = T(p, 0, (192, 340), 1/SITK, (192, 340)); G = gait(.125+.5*g('v')); M = lambda q: [(192+(x-192)*WALKK, 340+(y-340)*WALKK) for x, y in q]
+        mix = lambda a, b, t: [(x*(1-t)+X*t, y*(1-t)+Y*t) for (x, y), (X, Y) in zip(a, b)]; col = lambda t: tuple(round(a*(1-t)+b*t) for a, b in zip(DK, C))
+        r, c, f1, f2 = ez(0, .8), ez(.1, 1), ez(.05, .6), ez(.35, .95)  # 屁股先往下，胸口和頭再抬起來；前腳一隻一隻往回收
+        def leg(i, q, w, t, c_, h=9):
+            a, d, w0 = G['legs'][i]; b = mix(M(a), q, t); k = h*np.sin(np.pi*t); b[2:] = [(x, y-k) for x, y in b[2:]]
+            limb(o, b, c_, d*(1-t), [x*WALKK*(1-t)+y*t for x, y in zip(w0, w)])
+        cr = [np.interp(np.linspace(0, 4, 7), range(5), v) for t in G['tails'] for v in zip(*M(t))]
+        tl = [mix(list(zip(cr[k], cr[k+1])), q, r) for k, q in ((0, TF), (2, TN))]
+        leg(0, [(236, 262), (212, 296), (236, 312), (222, 330)], (60, 44, 30, 25), ez(0, .55), DK)
+        tail(o, *tl, 27*WALKK*(1-r)+33*r)
+        nf = [(152, 232), (164, 280), (162, 308), (154, 335)]; ff = [(100, 232), (108, 280), (108, 308), (105, 335)]; W4 = (48, 44, 36, 33)
+        leg(1, ff, W4, f2, col(ez(.5, 1)))
+        o.fill(suit(), mix(M(G['body']), [(72, 200), (120, 170), (190, 148), (226, 166), (246, 192), (262, 224), (274, 264), (274, 302), (262, 326), (232, 337), (176, 334), (104, 316), (74, 256)], (r+c)/2))
+        leg(2, [(228, 262), (216, 296), (240, 314), (222, 332)], (72, 56, 32, 26), ez(.1, .75), C, 4)
+        leg(3, nf, W4, f1, C)
+        if u > .7: leg(1, ff, W4, f2, C)  # 收到身體前面了
+        if A.ACC == 'raincoat':
+            b = M(G['body']); o.fill(A.YEL, mix([*b[:8], *M([(314, 270), (270, 288), (212, 288), (156, 292), (108, 283), (82, 242)])], [(76, 190), (130, 168), (190, 158), (226, 170), (252, 204), (270, 240), (288, 274), (294, 290), (270, 306), (242, 318), (208, 314), (140, 328), (70, 326), (50, 262)], (r+c)/2))
+            ln(o, *[mix(M(a), q, r) for a, q in (([(214, 184), (222, 222), (216, 264)], [(172, 214), (184, 264), (178, 316)]), ([(262, 178), (272, 216), (266, 266)], [(212, 200), (240, 252), (246, 306)]))], w=6, col=A.YD)
+        elif u < .4: o.ln(*[M(q) for q in G['marks']], w=5*(1-u*1.5), col=DK)
+        elif u > .7: o.ln([(214, 262), (194+8*(1-r), 290), (188, 318)], w=7*r, col=DK)
+        x, y, d, k = G['head']; (x, y), = mix(M([(x, y)]), [(115, 118)], c)
+        F(o, x, y+5*np.sin(np.pi*c), d*(1-c)-3*np.sin(np.pi*c), k*WALKK*(1-c)+c, 'claw') if u < .5 else A.headA(T(o, d*(1-c)-3*np.sin(np.pi*c), (115, 118), k*WALKK*(1-c)+c, (x, y+5*np.sin(np.pi*c))))
     def claw(p):
         """站起來抓木魚：兩隻前腳輪流，一隻往下扒的時候另一隻收回來舉高"""
         u = g('u')
@@ -494,5 +526,5 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         # 0～3 滾線軸 4～7 抬頭
         lastline=[dict(mood='down', w=7*sn(i, 4), l=3+3*np.cos(np.pi*i/2)) for i in R(4)]+[dict(mood='grave', y=-6, d=3, tl=W(i, 4, 12)) for i in R(4)])
     # 首頁用：走路一輪 20 格、抓木魚一輪 12 格，時間都平均分
-    FN.update(stroll=stroll, claw=claw); SHEETS.update(stroll=[dict(u=i/24) for i in R(24)], claw=[dict(u=i/12, tl=7*sn(i, 12)) for i in R(12)])
+    FN.update(stroll=stroll, claw=claw, sitdown=sitdown); SHEETS.update(sitdown=[dict(u=i/8, v=v) for v in (0, 1) for i in R(8)], stroll=[dict(u=i/24) for i in R(24)], claw=[dict(u=i/12, tl=7*sn(i, 12)) for i in R(12)])
     return FN, SHEETS
