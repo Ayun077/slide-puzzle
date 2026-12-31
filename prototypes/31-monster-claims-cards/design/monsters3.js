@@ -8,19 +8,19 @@ const WHO = {
   armor: { name: '空鎧甲', glyph: '鎧', color: '#b4bcc6' }
 };
 const DENY = { c: -1 };
-const TITLE = { dullahan: '頭被踢走了', werewolf: '投保的是人', yeti: '只剩一個門把', mermaid: '我本來就在家', armor: '被勇者穿走三天' };
+const TITLE = { dullahan: '頭盔被踢走了', werewolf: '投保的是人', yeti: '只剩一個門把', mermaid: '我本來就在家', armor: '被勇者穿走三天' };
 const ARCS = [
   { id: 'dullahan', who: 'dullahan', nodes: {
-    start: { mood: 'sad', text: '「勇者把我的頭當球踢走了，我找了一個下午才撿回來。頭填了一張申請，身體也填了一張。」',
-      left: { label: '頭要自己抱好', stamp: 'deny', fx: DENY, after: '他回去練習抱緊一點。抱得太緊，面罩都歪了。', next: 'neck' },
-      right: { label: '賠你看醫生', fx: { g: -1, c: 1 }, after: '醫生請他躺下。身體躺下了，頭還坐在椅子上看。', next: 'neck' },
-      clause: { key: 'K1', label: '照條款：每戶一份', fx: {}, after: '頭看完條款，叫身體把兩張申請釘在一起。', next: 'neck' } },
-    neck: { noVerify: true, mood: 'nervous', text: '「我怕又被踢走，就把頭綁回脖子上了。可是我三百年都抱在手上看，現在這樣好高，我會怕。」',
-      left: { label: '多站幾天就習慣', fx: { c: -1, t: -1 }, after: '他閉著眼睛巡邏，一路撞倒三個勇者。勇者說今天這個騎士好兇。', next: 'goalie' },
-      right: { label: '那就拿下來', fx: { c: 1, t: 1 }, after: '他把頭抱回手上，鬆了一口氣。勇者看他一隻手沒空，都覺得比較好打。', next: 'goalie' } },
-    goalie: { noVerify: true, mood: 'happy', text: '「踢我頭的那群勇者來道歉，還說他們缺守門員，想找我的身體去。頭可以坐在旁邊看。」',
-      left: { label: '上班時間不行', stamp: 'deny', fx: DENY, after: '他乖乖站崗。頭沒說什麼，身體在旁邊偷偷做暖身。', next: null },
-      right: { label: '去吧，球衣我出', fx: { g: -1, t: -1 }, after: '身體一球都沒漏。勇者不服氣，踢到天黑，忘了今天要來打城。', next: null } }
+    start: { mood: 'sad', text: '「勇者把我的頭盔當球踢走了。我追了一個下午，頭盔凹了，我的腳也扭到了，所以我填了兩張。」',
+      left: { label: '頭盔要自己抱好', stamp: 'deny', fx: DENY, after: '他回去練習抱緊一點。抱得太緊，另一邊也凹了。', next: 'neck' },
+      right: { label: '賠你修頭盔', fx: { g: -1, c: 1 }, after: '鐵匠敲平以後，請他戴戴看。他說不用，他都是用拿的。', next: 'neck' },
+      clause: { key: 'K1', label: '照條款：每戶一份', fx: {}, after: '他看完條款，把兩張申請釘在一起，又交了一次。', next: 'neck' } },
+    neck: { noVerify: true, mood: 'nervous', text: '「我怕頭盔又被踢走，就把它戴起來了。可是裡面沒有頭，走一步就轉一圈，大家都問我在看哪裡。」',
+      left: { label: '裡面塞點報紙', fx: { c: -1, t: -1 }, after: '報紙塞得太滿，把火悶住了。他摸黑巡邏，撞倒三個勇者，還有一位保戶。', next: 'goalie' },
+      right: { label: '那就拿下來', fx: { c: 1, t: 1 }, after: '他把頭盔拿回手上，鬆了一口氣。勇者看他一隻手沒空，都覺得比較好打。', next: 'goalie' } },
+    goalie: { noVerify: true, mood: 'happy', text: '「踢我頭盔的那群勇者來道歉，還說他們缺一個守門員，想找我去。他們說，我不怕球打到臉。」',
+      left: { label: '上班時間不行', stamp: 'deny', fx: DENY, after: '他乖乖站崗，看到有東西飛過來就伸手接。今天接到兩隻蝙蝠。', next: null },
+      right: { label: '去吧，球衣我出', fx: { g: -1, t: -1 }, after: '他一球都沒漏。勇者不服氣，踢到天黑，忘了今天要來打城。', next: null } }
   } },
   { id: 'werewolf', who: 'werewolf', nodes: {
     start: { mood: 'nervous', text: '「我來投保的那天是人，昨天被勇者打的時候是狼。可是今天痛的是我。這樣有賠嗎？」',
@@ -91,35 +91,35 @@ const LINKS = [
     right: { label: '賠你一根肋骨', fx: { g: -1, c: 1 }, after: '新的那根特別白。他看了很久，決定把其他的也刷一刷。' } }
 ];
 const POKE = {
-  dullahan: ['別戳，會滾走。', '你戳的是頭，痛的是身體。'],
+  dullahan: ['別戳，會滾走。', '那是頭盔，我在上面。'],
   werewolf: ['我會掉毛喔。', '今天不是滿月吧？'],
   yeti: ['冰冰的，對不對？', '手別放太久，會融。'],
   mermaid: ['水冷了，幫我加熱的。', '不用救我，謝謝。'],
   armor: ['敲敲看，有回音。', '裡面沒有人喔。']
 };
 const HELP = {
-  dullahan: { label: '把頭放在門口', fx: { t: -1 }, after: '他把頭放在門口的地上，說了聲「早」。勇者今天不想進來了。' },
+  dullahan: { label: '去門口掉頭盔', fx: { t: -1 }, after: '他的頭盔滾到勇者腳邊。勇者撿起來要還他，一抬頭，就跑了。' },
   werewolf: { label: '叫一聲', fx: { t: -1 }, after: '他清清喉嚨叫了一聲。遠方的狗都回他，勇者決定改天。' },
   yeti: { label: '在路上吹雪', fx: { t: -1 }, after: '牠對著路口吹了一口氣。勇者回家拿外套，就沒有再出來。' },
   mermaid: { label: '撈護城河', fx: { g: 2 }, after: '她在護城河裡游了一圈，撈到兩枚金幣，還有很多勇者的鞋子。' },
   armor: { label: '替你顧窗口', skip: true, after: '牠坐在你的位子上，一動也不動。對方以為休息了，就先回去。' }
 };
 const SORE = {
-  dullahan: '「上次你不賠。我的頭說算了，我的身體到現在還在生氣，你看它的拳頭。」',
+  dullahan: '「上次你不賠。我氣到脖子一直冒火，你看，到現在還沒熄。」',
   werewolf: '「上次你不賠。我難過到毛都豎起來了，三天都壓不下去。」',
   yeti: '「上次你不賠。我哭了一下，眼淚結成冰，今天才把眼睛打開。」',
   mermaid: '「上次你不賠。我在浴缸裡生氣，水都變熱了。」',
   armor: '「上次你不賠。我回去想了很久，心裡空空的。不過我本來就是。」'
 };
 const FOND = {
-  dullahan: '「上次謝謝你。我的頭今天有空，要不要放在你們門口？」',
+  dullahan: '「上次謝謝你。我今天有空，要不要我去門口，讓勇者幫我撿頭盔？」',
   werewolf: '「上次謝謝你。我今天嗓子很好，要不要我去門口叫一聲？」',
   yeti: '「上次謝謝你。這幾天有點熱吧？我可以幫你在路口下一點雪。」',
   mermaid: '「上次謝謝你。我看護城河底下亮亮的，要不要我下去撈？」',
   armor: '「上次謝謝你。你去休息，我替你坐著，沒有人看得出來。」'
 };
 const AFTER = {
-  dullahan: '無頭騎士當上正式守門員。頭坐在場邊，每一球都喊得比誰都大聲。',
+  dullahan: '無頭騎士當上正式守門員。頭盔放在球門邊，常常有人拿去裝水喝。',
   werewolf: '狼人先生參加了合唱團。滿月那場要多準備一套大一點的衣服。',
   yeti: '雪怪的新家蓋好了。門口貼著：「請勿生火，可以抱。」',
   mermaid: '人魚小姐回海裡了。她寄信來，說浴缸比較舒服，問還能不能租。',
