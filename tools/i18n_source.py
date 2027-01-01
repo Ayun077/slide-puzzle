@@ -512,6 +512,7 @@ T = {
     "先過一關主線關卡，營火之夜才會開放": ("Clear one main level to open Campfire Night", "メインステージを1つクリアすると焚き火の夜が開きます", "Supera un nivel principal para abrir la Noche de fogata"),
     "兌換": ("Redeem", "交換", "Canjear"),
     "兌換成功：%s": ("Redeemed: %s", "交換しました：%s", "Canjeado: %s"),
+    "兌換成功": ("Redeemed!", "交換しました！", "¡Canjeado!"),
     "兌換碼": ("Redeem code", "引き換えコード", "Código de canje"),
     "兌換碼不正確": ("That code isn't valid", "コードが正しくありません", "Ese código no es válido"),
     "免費": ("Free", "無料", "Gratis"),

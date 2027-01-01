@@ -861,8 +861,14 @@ func _do_redeem() -> void:
 		Ui.toast(m, why.get(String(r["reason"]), tr("兌換碼不正確")))
 		return
 	SaveData.save_data()
-	Sfx.play("win")
-	var rw: Dictionary = r["reward"]
+	_show_gift(r["reward"])
+
+
+## 拿到什麼、放在哪
+func _show_gift(rw: Dictionary) -> void:
+	var px: bool = load("res://scripts/ui/pixel_ui.gd").on()
+	if not px:
+		Sfx.play("win")
 	var parts := []
 	var where := []  # 2026-12-08 開發者：兌換後要說東西放在哪（新玩家兌換完找不到）
 	var Unl = load("res://scripts/core/unlocks.gd")
@@ -895,7 +901,10 @@ func _do_redeem() -> void:
 	_redeem_edit.text = ""
 	_redeem_edit.release_focus()
 	_redeem_edit.text_changed.emit("")  # 程式清空不會發訊號，下面那行「已輸入幾個字」要自己更新（2026-12-08）
-	if where.is_empty():
+	if px:  # 滿版：禮物盒打開，東西跑出來（2027-01-01）
+		_close()
+		_dlg = load("res://scripts/ui/redeem_scene.gd").new(null).make(m, rw, tr("、").join(parts), "\n".join(where), _close)
+	elif where.is_empty():
 		Ui.toast(m, tr("兌換成功：%s") % tr("、").join(parts), 2.5)
 	else:  # 有東西要去別的地方找：用對話框（自己按「好」才關），不用一閃就消失的小字
 		_close()

@@ -4064,6 +4064,15 @@ func _test_camp_harvest_landmarks() -> void:
 	# 2026-12-08 開發者：兌換後說東西放在哪、配件縮圖看得出差別
 	var rd_fp := FileAccess.get_file_as_string("res://scripts/ui/forest_pages.gd")
 	check("tr(\"到營地的「人物」換上\") + _open_note(Unl, \"character\")" in rd_fp and "tr(\"兌換成功\")" in rd_fp and not ("parts.append(tr(\"道具\"))" in rd_fp), "兌換成功：列出每樣東西、說放在哪、功能還沒開會說第幾關開放")
+	# 2027-01-01：兌換碼給的每一種東西，兌換畫面都畫得出來
+	var rs_src := FileAccess.get_file_as_string("res://scripts/ui/redeem_scene.gd")
+	var rs_bad := []
+	var rs_codes: Dictionary = load("res://scripts/core/redeem.gd").CODES
+	for rs_code in rs_codes:
+		for rs_kind in rs_codes[rs_code]["reward"]:
+			if not "\"%s\"" % rs_kind in rs_src and not rs_kind in rs_bad:
+				rs_bad.append(rs_kind)
+	check(rs_bad.is_empty() and ga_en.has("兌換成功"), "兌換成功的畫面：每種獎勵都有畫、標題有翻譯（不合：%s）" % [rs_bad])
 	check("if slot == \"hand\":" in rd_fp, "人物頁配件縮圖看上半身（應援棒、圍巾看得到）")
 	check(ABoard.tray_heat(2, 5) == 0 and ABoard.tray_heat(3, 5) == 1 and ABoard.tray_heat(4, 5) == 2 and ABoard.tray_heat(4, 6) == 1, "托盤剩 2 格開始升溫、剩 1 格危險")
 	check(not "剩餘方塊 %d" in obs_src, "關卡中不再顯示剩餘方塊／托盤／用時那一列")
