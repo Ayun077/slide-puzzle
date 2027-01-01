@@ -31,7 +31,7 @@ window.TRY_SHELF = cfg => {
   function paint() {
     $('#purse span').textContent = price(sv.gold);
     const g = cfg.groups.find(x => x.id === tab), tabs = $('#tabs');
-    if (tabs) { tabs.innerHTML = ''; cfg.groups.forEach(x => { const b = document.createElement('button'), cv = document.createElement('canvas'); b.type = 'button'; b.className = x.id === tab ? 'on' : ''; b.setAttribute('aria-label', x.name); art(cv, x.id, x.id === tab ? pick : sv.on[x.id] || ''); b.append(cv); b.onclick = () => { calm(); tab = x.id; pick = sv.on[tab] || (cfg.free ? x.items[0].id : ''); apply(); }; tabs.append(b); }); }
+    if (tabs) { tabs.innerHTML = ''; cfg.groups.forEach(x => { const b = document.createElement('button'), cv = document.createElement('canvas'); b.type = 'button'; b.className = x.id === tab ? 'on' : ''; b.setAttribute('aria-label', x.name); art(cv, x.id, x.id === tab ? pick : sv.on[x.id] || (cfg.free ? x.items[0].id : '')); b.append(cv); b.onclick = () => { calm(); tab = x.id; pick = sv.on[tab] || (cfg.free ? x.items[0].id : ''); apply(); }; tabs.append(b); }); }
     const rack = $('#rack'); rack.innerHTML = '';
     (cfg.none === false ? [] : [{ id: '', name: g.base || '原本' }]).concat(g.items).forEach(it => {
       const b = document.createElement('button'), cv = document.createElement('canvas'), used = (sv.on[tab] || '') === it.id, own = !it.id || sv.own.includes(it.id);
