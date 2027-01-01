@@ -25,5 +25,10 @@ ok(deep === 0, '畫完有把畫筆還原');
 ok(sounds.every(([, s, v, r]) => s && s.modes && s.hits && v > 0 && v <= 1 && Number.isFinite(r)), '聲音的資料都完整');
 for (let i = 0; i < 200; i++) A.hit({ x: 1, y: 1 }, { x: 5, y: 5, r: 5 }); ok(A.count() <= 90, '珠子再多，畫面上也有上限');
 ok(!/simRand/.test(src) && !/\b(addRunCash|\.val\b)/.test(src), '不碰遊戲的亂數和數值');
-ok(/if \(run && !run\.vs && glassHit\(\)\) return/.test(game) && /const id = run && !run\.vs && save\.glass/.test(game), '對戰不受影響');
+ok(/if \(run && !run\.vs && glassHit\(\)\) return/.test(game) && /const id = run && !run\.vs && \(run\.glassLend/.test(game), '對戰不受影響');
+{ // 新玩家第 4 關借一顆
+  const f = game.slice(game.indexOf('function glassLendTick'), game.indexOf('function partIntroTick'));
+  ok(/run\.mode !== 'campaign' \|\| tourSeen\('glasslend'\)/.test(f) && /run\.stage\.id !== 3 \|\| run\.wave !== 0 \|\| run\.lent \|\| .*includes\(3\)/.test(f), '借玻璃珠只在主線第 4 關第一次打');
+  ok(!/addRunCash|save\.gems|save\.glass\s*=|\.own\.push/.test(f), '借玻璃珠不動錢、不算買過');
+}
 process.exit(bad ? 1 : 0);
