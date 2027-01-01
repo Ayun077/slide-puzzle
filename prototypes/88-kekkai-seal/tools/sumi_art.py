@@ -55,10 +55,10 @@ def new(sx=1, sy=1, ox=0, oy=0):
 def at(p, sx=1, sy=1, ox=0, oy=0): p.k, p.o, p.t = np.array((sx, sy))*Q, np.array((ox, oy))*Q, (sx+sy)/2
 def ln(p, *q, w=6, col=LN, **k): p.ln(*q, w=w*p.t, col=col, **k)
 def tail(p, far, near, w=33): p.ln(far, w=w, col=DK); p.ln(near, w=w, col=C); wisps(p, far[-1], near[-1])
-EDGE = 364  # 尾火最右可以畫到哪（跳躍那張的格子比較寬，自己放寬）
+EDGE, TOP = 364, 36  # 尾火最右可以畫到哪（跳躍那張的格子比較寬，自己放寬）
 def wisps(p, *xy):
     if ACC == 'nekomata':
-        for x, y in xy: x, y = min(x, EDGE), max(y, 36-p.o[1]/p.k[1]); p.fill((92, 206, 200), [(x-15, y+8), (x-13, y-8), (x-3, y-18), (x+1, y-32), (x+9, y-16), (x+16, y-2), (x+13, y+14), (x, y+20)]); p.fill((206, 250, 240), [(x-7, y+8), (x, y-8), (x+8, y+6), (x+1, y+14)])
+        for x, y in xy: x, y = min(x, EDGE), max(y, TOP-p.o[1]/p.k[1]); p.fill((92, 206, 200), [(x-15, y+8), (x-13, y-8), (x-3, y-18), (x+1, y-32), (x+9, y-16), (x+16, y-2), (x+13, y+14), (x, y+20)]); p.fill((206, 250, 240), [(x-7, y+8), (x, y-8), (x+8, y+6), (x+1, y+14)])
 def toes(p, *xy, col=LN): p.ln(*[[(x+d, y), (x+d-1, y+9)] for x, y in xy for d in (0, 11)], w=4.5, col=col)
 
 def fine(p, k): p.dx *= k; p.dy *= k
