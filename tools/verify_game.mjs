@@ -186,8 +186,21 @@ async function openInChrome(name, dir) {
     await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
     if (saveFile) await send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const [k, v] of Object.entries(${readFileSync(saveFile, 'utf8')})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));` });
-    await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/${dir}/index.html` });
-    for (let i = 0; i < 300 && !events.some(e => e.method === 'Page.loadEventFired'); i++) await wait(100);
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const open = async () => {
+      await send('Page.navigate', { url: `${origin}/${dir}/index.html` });
+      for (let i = 0; i < 300 && !events.some(e => e.method === 'Page.loadEventFired'); i++) await wait(100);
+    };
+    // 全新的 Chrome 第一次畫圖要從零準備顯示卡，會多卡一兩秒，不是遊戲慢。先開一次暖機，清乾淨再計時
+    await open();
+    await wait(1500);
+    await send('Page.navigate', { url: `${origin}/favicon.ico` });
+    await wait(300);
+    await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
+    await send('Network.clearBrowserCache');
+    events.length = 0;
+    Object.assign(log, { missing: [], bytes: 0, files: [] });
+    await open();
     if (!events.some(e => e.method === 'Page.loadEventFired')) say('NG', '30 秒還沒載入完');
     await wait(3000);
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: PROBE, returnByValue: true });
