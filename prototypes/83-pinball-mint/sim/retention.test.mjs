@@ -130,7 +130,9 @@ ok(b.billTierCan(0, 1) && !b.billTierCan(0, 2) && !b.billTierCan(12, 1) && load(
   ok(z.STAGES.filter(s => s.id < 30).every(s => z.tiersOf(s).slice(1).map(x => x.name[0]).join('') === '梅竹松'), '三十關的印都叫梅竹松');
   ok([4, 5, 6, 7].every(ch => z.tiersOf({ ch }).slice(1).map(x => x.mult).join() === '2,3,4') && z.tiersOf({ ch: 8 }).slice(1).map(x => x.mult).join() === '1.5,2,3' && z.tiersOf({ ch: 9 }).slice(1).map(x => x.mult).join() === '1.2,1.5,2', '第 9、10 區倍率另外定');
   const late = sum(S.filter(s => s.id >= 12)); ok(late > 18000 && late < 24000, `第 13～30 關三枚印共 ${late} 錠（約 2.1 萬）`);
-  z.startStage(29, 'campaign'); const p = z.currentWaveBill(); z.save.stageSeals = { 29: 0 }; z.startStage(29, 'campaign', false, { tier: 1 }); ok(z.run.billTier === 1 && Math.abs(z.currentWaveBill() / p - 1.2) < 0.13, '第 30 關「梅」帳單 1.2 倍');
+  // 帳單會被隨機抽到的「帳單 ×1.12」影響：兩次都拿掉再比，才不會時過時不過
+  const bill30 = o => { z.startStage(29, 'campaign', false, o); z.run.mutator = null; return z.currentWaveBill(); };
+  const p = bill30(); z.save.stageSeals = { 29: 0 }; const q = bill30({ tier: 1 }); ok(z.run.billTier === 1 && Math.abs(q / p - 1.2) < 0.001, '第 30 關「梅」帳單 1.2 倍');
   z.save.stageSeals = { 27: 3, 28: 3, 29: 3 }; ok(z.vsCosOwned('title', 'g_9') && !z.vsCosOwned('title', 'g_8'), '帝都三關都「松」：頭銜變金色'); }
 b.startStage(0, 'campaign'); const b1 = b.currentWaveBill();
 b.startStage(0, 'campaign', false, { tier: 1 });
