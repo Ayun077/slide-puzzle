@@ -69,7 +69,7 @@ for (let n = 0; n < N && (Date.now() - T0) / 1000 < SECS; n++) {
   }
   outs.push(got); console.log('G' + JSON.stringify({ gear: MAX ? 'max' : 'mid', sect, got })); console.error(`第${n + 1}局 ${((Date.now() - T0) / 1000).toFixed(0)} 秒 ${got.length} 波`);
 }
-// 換算：真人隨便打＝機器人 4.5 倍、湊流派 7 倍（主線第 30 關的校準，套到新手可能偏高）；GROW=1.7,1.8 試別的漲幅
-const reach = (g, m, gr) => { let c = 0; for (let w = 0; w < g.length; w++) { c += g[w] * m; const b = 300 * gr ** w; if (c < b) return w; c += Math.min(b * 0.35, (c - b) * 0.15); } return g.length; };
-for (const gr of (process.env.GROW || '1.7').split(',').map(Number)) for (const m of [1, 4.5, 7]) { const r = outs.map(g => reach(g, m, gr)).sort((a, b) => a - b); console.log(`漲幅 ${gr} 倍率 ${m}：撐到 ${r[0]}／${r[(r.length - 1) >> 1]}／${r[r.length - 1]} 波（最少／中位／最多）`); }
+// 換算：真人隨便打＝機器人 4.5 倍、湊流派 7 倍（主線第 30 關的校準，套到新手可能偏高）；GROW=1.55,1.6 試別的漲幅
+const reach = (g, m, gr) => { let c = 0; for (let w = 0; w < g.length; w++) { c += g[w] * m; const b = 1200 * gr ** w; if (c < b) return w; c += Math.min(b * 0.35, (c - b) * 0.15); } return g.length; };
+for (const gr of (process.env.GROW || '1.55').split(',').map(Number)) for (const m of [1, 4.5, 7]) { const r = outs.map(g => reach(g, m, gr)).sort((a, b) => a - b); console.log(`漲幅 ${gr} 倍率 ${m}：撐到 ${r[0]}／${r[(r.length - 1) >> 1]}／${r[r.length - 1]} 波（最少／中位／最多）`); }
 process.exit(0);

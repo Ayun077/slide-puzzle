@@ -3,15 +3,7 @@
 (() => {
   const W = 390, PI2 = Math.PI * 2;
   const INK = '#29211f', PAPER = '#eae3d0', RED = '#ff7d6a', BLUE = '#a9b8ff', GOLD = '#f6c453', AMBER = '#f0a03c', EMBER = '#b8392d', GREEN = '#a8e0b4', PINK = '#ffb9ac';
-  const KINDS = [['kiku', 30, 6.8], ['yanagi', 45, 8.4], ['senrin', 60, 9.6], ['kingyo', 90, 10.4], ['shaku', 120, 17]].map(([id, seats, end]) => ({ id, seats, end }));
-  // 金魚：一點一點填滿的身體、一根一根散開的尾巴和鰭，頭朝右。數字小於 340，一次畫得完
-  const FISH = (() => {
-    const body = [], fin = [], ray = (x0, y0, x1, y1, n) => { for (let i = 0; i < n; i++) { const u = i / (n - 1); fin.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + Math.sin(u * 3) * 0.03]); } };
-    [[1, 44], [0.72, 30], [0.42, 16]].forEach(([m, n]) => { for (let i = 0; i < n; i++) { const a = i / n * PI2, x = Math.cos(a) * m, y = Math.sin(a) * m; if (m < 1 && x > 0.35 && y < 0.1) continue; body.push([0.3 + x * 0.56, y * (0.4 - x * 0.05)]); } });
-    for (let i = 0; i < 6; i++) { const u = i / 5; ray(-0.3, -0.03, -1.02 + u * 0.34, -0.66 + u * 0.52, 9); ray(-0.3, 0.03, -1.02 + u * 0.34, 0.66 - u * 0.52, 9); }
-    for (let i = 0; i < 5; i++) { ray(0.06 + i * 0.09, -0.4, -0.12 + i * 0.11, -0.74 + i * 0.05, 4); if (i < 3) ray(0.2 + i * 0.08, 0.4, 0.04 + i * 0.1, 0.66, 4); }
-    return { body, fin };
-  })();
+  const KINDS = [['kiku', 30, 8.6], ['yanagi', 45, 11.4], ['senrin', 60, 9.6], ['kingyo', 90, 11.4], ['shaku', 120, 19]].map(([id, seats, end]) => ({ id, seats, end }));
   let buf = null; // 雜訊，三秒一段重複用
   const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   function cut(x, x1, y1, x2, y2, w1, w2, col) {
@@ -40,10 +32,12 @@
       [[-44, -2, 30], [-27, -6, 47], [-8, 2, 34], [12, 6, 52], [33, 4, 36], [50, 2, 20]].forEach(([a, b, e], j) => { path(`M${a * 0.35},${-R}Q${a - b},${-R * 0.5} ${a},${e}`, K, 5.4); path(`M${a * 0.35},${-R}Q${a - b},${-R * 0.5} ${a},${e}`, '#a8d08a', 2.6); for (let q = 0; q < 7; q++) { const u = 0.3 + q * 0.115, w = 1 - u, X = w * w * a * 0.35 + 2 * w * u * (a - b) + u * u * a, Z = -w * w * R - w * u * R + u * u * e; leaf(q % 2 ? 1.05 : 2.1, 1, 12, 4.4, j % 2 ? '#cfe39a' : '#a8d08a', X, Z, 1.7); } });
     } else if (k === 2) { // 千輪：滿滿的小花火
       [[-8, -10, 24, Y], [28, -29, 17, S], [-39, -30, 16, P], [34, 15, 21, P], [-34, 22, 20, S], [2, 38, 18, Y], [-10, -48, 12, '#a8d08a'], [55, -8, 12, Y], [-57, -2, 11, '#a8d08a'], [32, 47, 11, S]].forEach(([X, Z, r, c]) => { for (let q = 0; q < 2; q++) for (let i = 0; i < 9; i++) { const a = i / 9 * PI2 + X, p = at(a, r * 0.3, X, Z), e = at(a, r * 0.88, X, Z); cut(x, p[0], p[1], e[0], e[1], q ? 2 : 5, q ? 3.4 : 7, q ? c : K); dot(x, ...at(a, r, X, Z), q ? r * 0.13 : r * 0.13 + 1.9, q ? c : K); } dot(x, X, Z, r * 0.17, c); });
-    } else if (k === 3) { // 金魚：水波上的一條紅金魚
-      for (let j = 0; j < 4; j++) for (let i = -4; i < 5; i++) { const X = i * 26 + (j % 2) * 13, Z = 30 + j * 11; dot(x, X, Z + 13, 14.6, K); dot(x, X, Z + 13, 12.6, U); dot(x, X, Z + 13, 8.4, P); dot(x, X, Z + 13, 5.6, U); }
-      x.save(); x.translate(-3, -9); x.rotate(-0.14); x.scale(1.06, 1.06); const f = (d, c) => { const q = new Path2D(d); x.fillStyle = c; x.fill(q); x.strokeStyle = K; x.lineWidth = 3.4; x.stroke(q); };
-      f('M14,-2C24,-26 42,-38 56,-32C52,-20 44,-10 38,-3C46,6 54,18 54,30C40,34 24,20 14,4Z', S); f('M-18,-14C-14,-34 6,-36 14,-28L10,-10Z', S); f('M-46,2C-42,-20 -10,-26 18,-4C22,-1 22,3 18,6C-8,26 -40,22 -46,2Z', V); f('M-14,12C-10,20 -12,30 -20,34C-26,28 -24,18 -20,12Z', S); path('M26,-6L46,-26M26,6L45,23M-6,-22L2,-30', K, 2); path('M-24,-8Q-18,2 -24,13', K, 2.4); [[-8, -7], [2, -3], [-10, 4], [0, 7]].forEach(([a, b]) => path(`M${a},${b}q5,4 0,8`, S, 2.6)); dot(x, -33, -3, 6.4, K); dot(x, -33, -3, 4.8, P); dot(x, -34, -3, 2.6, K); x.restore(); [[-46, -30, 4.4], [-38, -42, 3]].forEach(([a, b, r]) => { dot(x, a, b, r + 1.6, K); dot(x, a, b, r, P); });
+    } else if (k === 3) { // 飛星：炸開後往四面八方竄的星星，每顆拖一條彎尾巴（原名金魚，2027-01-01 改名）
+      [[-2.5, 46, 15, Y], [-1.25, 47, 12, P], [-0.2, 48, 15, S], [0.85, 46, 12, Y], [1.95, 48, 15, P], [3.0, 50, 11, S]].forEach(([a, r, z, col]) => {
+        const e = at(a, r), m = at(a - 0.55, r * 0.55), d = `M0,0Q${m[0]},${m[1]} ${e[0]},${e[1]}`, star = q => Array.from({ length: 10 }, (_, i) => at(a + i / 10 * PI2, i % 2 ? q * 0.45 : q, e[0], e[1]));
+        path(d, K, 8.5); path(d, col, 4.6); shape(star(z), col, 5.5);
+      });
+      dot(x, 0, 0, 9, K); dot(x, 0, 0, 6, Y); [[-20, 17], [24, -14], [-16, -30], [12, 24], [-36, -6], [38, 20]].forEach(([X, Z], i) => { dot(x, X, Z, 4, K); dot(x, X, Z, 2.3, i % 2 ? P : Y); });
     }
     x.fillStyle = 'rgba(41,33,31,.24)'; x.beginPath(); x.arc(0, 0, R + 4, 0, PI2); x.arc(-R * 0.24, -R * 0.2, R * 1.06, 0, PI2, true); x.fill(); x.restore();
     if (k === 4) { // 尺玉：粗麻繩五花大綁，中間一塊金牌
@@ -57,7 +51,7 @@
   function create(cv, o) {
   const hub = !!o.hub;
   let H = 844, S = 1, P = 214, now = 0, last = 0, lostAt = 0, dead = false, show = null, light = 0, seed = 7, falls = 0;
-  let jobs = [], shells = [], bursts = [], chutes = [], pops = [], smoke = [];
+  let jobs = [], shells = [], bursts = [], chutes = [], pops = [];
   // 一層一張畫布，疊圖交給瀏覽器：背景和人群各有平常、照亮兩張，亮度只改透明度；每格真的重畫的只有 fx（水面、煙、旗子）、火花、最上層
   // 全畫在同一張時，光疊五張滿版圖就會掉到一格 0.3 秒（量過）
   const sheet = () => cv.appendChild(document.createElement('canvas')), dark = sheet(), lit = sheet(), fx = sheet(), glAt = sheet(), crowdD = sheet(), crowdL = sheet(), over = sheet();
@@ -69,44 +63,43 @@
   // ---- 火花：位置由時間直接算（有阻力、會下墜），拖尾就是同一條軌跡往回取幾點 ----
   // R 炸開半徑、k 阻力、g 下墜、life 秒、trail 拖尾秒數、w 粗細、cols [[到幾成,顏色]…]、tw 熄滅前閃爍
   function puff(o) {
-    o = o.pts ? { ...o, w: o.w * 1.25 } : { ...o, n: Math.max(9, Math.round(o.n * (o.n > 60 ? 0.36 : 0.62))), w: o.w * (o.w > 5 ? 1.5 : 2.15), trail: (o.trail ?? 0.4) * 1.25 };
     const r = rng(seed++ * 7919), d = [], rot = r() * 9, tilt = r() * 0.5;
-    if (!(GL && GL.ok) && o.n > 60) o = { ...o, n: Math.round(o.n * 0.45), w: o.w * 1.3 };
-    if (o.pts) o.pts.forEach(([x, y]) => { const s = Math.sin(o.turn || 0), q = Math.cos(o.turn || 0); d.push([(x * q - y * s) * (o.flip || 1), x * s + y * q, r()]); });
-    else for (let i = 0; i < o.n; i++) {
+    if (hub) o = { ...o, n: Math.round(o.n * 0.55) };
+    if (!(GL && GL.ok) && o.n > 60) o = { ...o, n: Math.min(260, Math.round(o.n * 0.45)), w: o.w * 1.6 };
+    for (let i = 0; i < o.n; i++) {
       if (o.fan) { const a = -Math.PI / 2 + (i / (o.n - 1) - 0.5) * o.fan; d.push([Math.cos(a) * (0.85 + r() * 0.25), Math.sin(a) * (0.85 + r() * 0.25), r()]); continue; }
       const z = o.ring ? 0 : 1 - 2 * (i + 0.5) / o.n, q = Math.sqrt(1 - z * z), p = i * 2.39996 + rot, m = 0.93 + r() * 0.14; // 點平均灑在球面上，正面看才有厚度
       const X = q * Math.cos(p) * m, Y = q * Math.sin(p) * m; d.push([X, Y * (o.ring || Math.cos(tilt)) - z * m * Math.sin(tilt), r()]);
     }
-    bursts.push({ k: 2.3, g: 26, life: 2.2, trail: 0.4, w: 3, t: 0, ...o, d }); if (hub) { const b = bursts[bursts.length - 1]; b.w *= 0.55; b.g *= 0.5; } if (o.lum) { light = Math.max(light, o.lum); if (o.R > 45 && !o.fan) smoke.push({ x: o.x, y: o.y, R: o.R, t: 0, s: r() * 99 }); }
+    bursts.push({ k: 2, g: 34, life: 3.6, trail: 0.62, w: 1.9, t: 0, ...o, d }); if (hub) { const b = bursts[bursts.length - 1]; b.w *= 0.72; b.g *= 0.5; b.swim = (b.swim || 0) * 0.5; } light = Math.max(light, o.lum || 0);
   }
-  // 火花位置是公式，整批交給顯示卡算：一顆 = 4 段的筆觸（8 個點）＋頭上的圓點＋金粉。不支援 WebGL 才用下面的蓋章法
+  // 火花位置是公式，整批交給顯示卡算：一顆 = 6 段的筆觸（14 個點）＋頭上的圓點＋金粉。不支援 WebGL 才用下面的蓋章法
   const GL = (() => {
     const v = document.createElement('canvas'), g = v.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!g) return null;
     const make = (t, src) => { const q = g.createShader(t); g.shaderSource(q, src); g.compileShader(q); return q; }, p = g.createProgram();
-    g.attachShader(p, make(g.VERTEX_SHADER, `attribute vec4 a; attribute vec2 b; uniform vec4 at, ph, wd; uniform vec4 col[4]; uniform vec3 tip; uniform vec4 vw; uniform mediump float mode; varying mediump vec3 vc;
-      vec2 pos(float t) { float e = (1. - exp(-ph.x * t)) / ph.x; return at.xy + a.xy * at.z * e + vec2(0., ph.y * (t - e) / ph.x); }
+    g.attachShader(p, make(g.VERTEX_SHADER, `attribute vec4 a; attribute vec2 b; uniform vec4 at, ph, wd; /* wd：粗細、熄滅前閃、會不會游 */ uniform vec4 col[4]; uniform vec3 tip; uniform vec4 vw; uniform mediump float mode; varying mediump vec3 vc;
+      vec2 pos(float t) { float e = (1. - exp(-ph.x * t)) / ph.x; return at.xy + a.xy * at.z * e + vec2(0., ph.y * (t - e) / ph.x) + wd.z * smoothstep(.2, 1.3, t) * vec2(sin(t * (2.6 + a.z * 2.) + a.w * 1.7), .8 * cos(t * (2.2 + a.z * 1.8) + a.w * 2.9)); }
       void main() { float T = at.w, life = ph.z * (.8 + a.z * .35), u = T / life, w = wd.x * min(1., .22 + T * 1.9) * (1. - u * u * u) * (.75 + a.z * .4); vec2 head = pos(T), q = head; gl_PointSize = 1.;
         bool off = u >= 1. || head.y > vw.w || (wd.y > .5 && u > .62 && mod(floor(T * 15.) * 7. + a.w * 13., 5.) < 2. + u * 2.);
         vc = u < col[0].a ? col[0].rgb : u < col[1].a ? col[1].rgb : u < col[2].a ? col[2].rgb : col[3].rgb;
-        if (mode < .5) { float t = max(0., T - b.x * ph.w * min(1., .35 + u) / 3.); float x = exp(-ph.x * t); vec2 d = a.xy * at.z * x + vec2(0., ph.y * (1. - x) / ph.x); q = pos(t) + vec2(-d.y, d.x) / max(.001, length(d)) * w * .5 * (1. - b.x / 3.4) * b.y; }
+        if (mode < .5) { float t = max(0., T - b.x * ph.w * min(1., .35 + u) / 6.); vec2 d = pos(t + .012) - pos(max(0., t - .012)); q = pos(t) + vec2(-d.y, d.x) / max(.001, length(d)) * w * .5 * (b.x < .5 ? .5 : 1.15 - b.x / 5.8) * b.y; vc = mix(vc, vc * vec3(.5, .28, .32) + vec3(.05, .02, .06), b.x * .14); }
         else if (mode < 1.5) { gl_PointSize = w * 1.12 * vw.z; vc = tip; }
         else { float k = .25 + fract(a.w * .37) * 1.5, t = T - k; off = off || t < .1 || mod(a.w, 2.) < .5 || mod(floor(T * 11.) + a.w * 5., 4.) > 1.5; q = pos(max(0., t)) + vec2((a.z - .5) * 9., k * 9.); gl_PointSize = 2.3 * vw.z; vc = tip; }
         gl_Position = off ? vec4(3., 3., 3., 1.) : vec4(q.x * 2. / vw.x - 1., 1. - q.y * 2. / vw.y, 0., 1.); }`));
     g.attachShader(p, make(g.FRAGMENT_SHADER, 'precision mediump float; varying vec3 vc; uniform float mode; void main() { if (mode > .5 && length(gl_PointCoord - .5) > .5) discard; gl_FragColor = vec4(vc, 1.); }'));
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { console.warn('花火 WebGL', g.getProgramInfoLog(p), g.getAttachedShaders(p).map(q => g.getShaderInfoLog(q)).join()); return null; } glAt.replaceWith(v); g.useProgram(p);
     const U = n => g.getUniformLocation(p, n), u = { at: U('at'), ph: U('ph'), wd: U('wd'), col: U('col'), tip: U('tip'), vw: U('vw'), mode: U('mode') }, A = g.getAttribLocation(p, 'a'), B = g.getAttribLocation(p, 'b'), rgb = q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16) / 255);
-    g.enableVertexAttribArray(A); g.enableVertexAttribArray(B); const MAX = 340, ix = new Uint16Array(MAX * 18); for (let i = 0, o = 0; i < MAX; i++) for (let j = 0; j < 3; j++) { const n = i * 8 + j * 2; ix.set([n, n + 1, n + 2, n + 1, n + 3, n + 2], o); o += 6; }
+    g.enableVertexAttribArray(A); g.enableVertexAttribArray(B); const MAX = 4600, ix = new Uint16Array(MAX * 36); for (let i = 0, o = 0; i < MAX; i++) for (let j = 0; j < 6; j++) { const n = i * 14 + j * 2; ix.set([n, n + 1, n + 2, n + 1, n + 3, n + 2], o); o += 6; }
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW); let lost = false; v.addEventListener('webglcontextlost', () => { lost = true; });
     return { v, get ok() { return !lost; }, size(w, h) { v.width = w; v.height = h; g.viewport(0, 0, w, h); }, kill() { const q = g.getExtension('WEBGL_lose_context'); if (q) q.loseContext(); }, free(b) { if (b.vb) g.deleteBuffer(b.vb); },
       draw(L) {
         g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.uniform4f(u.vw, W, H, S, bankY() + cam);
         for (const b of L) {
-          if (!b.vb) { const f = new Float32Array(b.d.length * 48); let o = 0; b.d.forEach(([x, y, h], i) => { for (let j = 0; j < 4; j++) for (const s of [1, -1]) { f.set([x, y, h, i, j, s], o); o += 6; } }); b.vb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b.vb); g.bufferData(g.ARRAY_BUFFER, f, g.STATIC_DRAW); const q = b.cols.slice(); while (q.length < 4) q.push([2, q[q.length - 1][1]]); b.cc = new Float32Array(q.flatMap(([a, k]) => [...rgb(k), a])); b.tc = rgb(b.tip || PAPER); }
+          if (!b.vb) { const f = new Float32Array(b.d.length * 84); let o = 0; b.d.forEach(([x, y, h], i) => { for (let j = 0; j < 7; j++) for (const s of [1, -1]) { f.set([x, y, h, i, j, s], o); o += 6; } }); b.vb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b.vb); g.bufferData(g.ARRAY_BUFFER, f, g.STATIC_DRAW); const q = b.cols.slice(); while (q.length < 4) q.push([2, q[q.length - 1][1]]); b.cc = new Float32Array(q.flatMap(([a, k]) => [...rgb(k), a])); b.tc = rgb(b.tip || PAPER); }
           g.bindBuffer(g.ARRAY_BUFFER, b.vb); g.vertexAttribPointer(A, 4, g.FLOAT, false, 24, 0); g.vertexAttribPointer(B, 2, g.FLOAT, false, 24, 16);
-          g.uniform4f(u.at, b.x, b.y + cam, b.R * b.k, b.t); g.uniform4f(u.ph, b.k, b.g, b.life, b.trail); g.uniform4f(u.wd, b.w, b.tw ? 1 : 0, 0, 0); g.uniform4fv(u.col, b.cc); g.uniform3fv(u.tip, b.tc);
-          g.uniform1f(u.mode, 0); g.drawElements(g.TRIANGLES, b.d.length * 18, g.UNSIGNED_SHORT, 0);
-          if (b.tip || b.glit) { g.vertexAttribPointer(A, 4, g.FLOAT, false, 192, 0); g.vertexAttribPointer(B, 2, g.FLOAT, false, 192, 16); if (b.tip) { g.uniform1f(u.mode, 1); g.drawArrays(g.POINTS, 0, b.d.length); } if (b.glit) { g.uniform1f(u.mode, 2); g.drawArrays(g.POINTS, 0, b.d.length); } }
+          g.uniform4f(u.at, b.x, b.y + cam, b.R * b.k, b.t); g.uniform4f(u.ph, b.k, b.g, b.life, b.trail); g.uniform4f(u.wd, b.w, b.tw ? 1 : 0, b.swim || 0, 0); g.uniform4fv(u.col, b.cc); g.uniform3fv(u.tip, b.tc);
+          g.uniform1f(u.mode, 0); g.drawElements(g.TRIANGLES, b.d.length * 36, g.UNSIGNED_SHORT, 0);
+          if (b.tip || b.glit) { g.vertexAttribPointer(A, 4, g.FLOAT, false, 336, 0); g.vertexAttribPointer(B, 2, g.FLOAT, false, 336, 16); if (b.tip) { g.uniform1f(u.mode, 1); g.drawArrays(g.POINTS, 0, b.d.length); } if (b.glit) { g.uniform1f(u.mode, 2); g.drawArrays(g.POINTS, 0, b.d.length); } }
         }
       } };
   })();
@@ -132,43 +125,26 @@
     c.setTransform(S, 0, 0, S, 0, Math.round(cam * S));
   }
 
-  // ---- 三種花火怎麼開 ----
-  const COL = [[RED, GOLD, BLUE], [BLUE, PAPER, RED], [GREEN, GOLD, PINK], [PINK, PAPER, BLUE]];
-  const at = (t, f) => jobs.push({ t: now + t, f });
-  function kiku(x, y, R, m = 0) {
-    const [a, b, q] = COL[m % 4];
-    puff({ x, y, R, n: 210, trail: 0.8, w: 3.5, life: 2.7, g: 24, cols: [[0.1, PAPER], [0.46, b], [0.86, a], [1, EMBER]], tip: PAPER, lum: 0.75 });
-    puff({ x, y, R: R * 0.5, n: 80, trail: 0.4, w: 3.4, life: 2.1, g: 24, cols: [[0.14, PAPER], [1, q]] });
-    if (m % 2) puff({ x, y, R: R * 1.22, n: 44, ring: 0.36, trail: 0.22, w: 3.6, life: 2, g: 24, cols: [[0.12, PAPER], [1, b]] }); // 外面多一圈環
-    boom(0.55);
+  // ---- 五種花火：形狀、顏色、節奏都不一樣（2027-01-01 使用者：「留，記得差別化」）----
+  // 菊＝正圓、變兩次色；柳＝慢慢垂到水面、會晃；千輪＝滿天小花連著開；飛星＝火星自己竄；尺玉＝整套走完，最後三發金絲
+  const at = (t, f) => jobs.push({ t: now + t, f }), GOLDS = [[0.05, PAPER], [0.42, GOLD], [0.72, AMBER], [1, EMBER]];
+  function mum(x, y, R, a, b, core, m = 1) { // 菊：外圈變兩次色，裡面再兩層芯
+    puff({ x, y, R, n: Math.round(620 * m), cols: [[0.06, PAPER], [0.42, a], [0.8, b], [1, EMBER]], lum: 0.9 });
+    puff({ x, y, R: R * 0.62, n: Math.round(260 * m), life: 3.1, trail: 0.4, cols: [[0.1, PAPER], [1, core]] }); puff({ x, y, R: R * 0.3, n: Math.round(100 * m), life: 2.8, trail: 0.3, cols: [[1, PAPER]] }); boom(0.75);
   }
-  function palm(x, y, R) { // 椰子：粗粗的幾根往外垂
-    puff({ x, y, R, n: 20, trail: 0.95, w: 7.5, life: 2.7, g: 62, cols: [[0.1, PAPER], [0.6, GOLD], [1, AMBER]], tip: PAPER, lum: 0.7, glit: 1 });
-    puff({ x, y, R: R * 0.4, n: 40, trail: 0.3, w: 3, life: 1.7, cols: [[0.14, PAPER], [1, RED]] }); boom(0.5);
+  function willow(x, y, R, n) { // 柳：枝條少而長，幾乎不往上，一路垂到水面
+    puff({ x, y, R, n, k: 1.7, g: 128 * big(), life: 6.6, trail: 2.3, w: 2.1, swim: 5, tw: 1, cols: [[0.04, PAPER], [0.5, GREEN], [0.82, GOLD], [1, AMBER]], lum: 0.55 }); boom(0.4);
   }
-  function rush(t0, n, gap) { // 連發：左右交叉、越來越高
-    for (let i = 0; i < n; i++) send(t0 + i * gap, W * (0.5 + (i % 2 ? 1 : -1) * (0.12 + 0.3 * ((i * 0.37) % 1))), (hub ? 24 : 74 - EX) + (waterY() + EX - (hub ? 24 : 74)) * (0.62 - 0.42 * i / n), (x, y) => (i % 3 === 2 ? palm : kiku)(x, y, (54 + i * 2.4) * big(), i));
+  function petals(t0, n, gap, x, y, rx, ry, cols, r = 44) { // 千輪：一大把小花，一朵接一朵
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + x, d = Math.sqrt((i + 0.5) / n), s = hsh(i + x); at(t0 + i * gap + s * 0.3, () => { puff({ x: x + Math.cos(a) * d * rx, y: y + Math.sin(a) * d * ry, R: (r + s * 26) * big(), n: 90, k: 3, g: 18, life: 2.1, trail: 0.3, w: 2.1, cols: [[0.2, PAPER], [1, cols[i % cols.length]]], lum: 0.5 }); if (i % 4 === 0) boom(0.2); }); }
   }
-  function senrin(x, y, R) {
-    puff({ x, y, R, n: 34, trail: 0.35, w: 2, life: 1, g: 14, cols: [[1, AMBER]], lum: 0.4 }); boom(0.45);
-    const r = rng(seed++ * 31);
-    for (let i = 0; i < 24; i++) { const a = i * 2.39996, d = R * Math.sqrt((i + 0.5) / 24) * (0.95 + r() * 0.15), cc = [RED, BLUE, GOLD, PAPER, GREEN, PINK][i % 6]; at(0.55 + r() * 0.5, () => { puff({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d + 8, R: R * (0.27 + r() * 0.08), n: 40, trail: 0.3, w: 2.7, life: 1.7, k: 3, g: 20, cols: [[0.16, PAPER], [1, cc]], lum: 0.7 }); if (i % 3 === 0) boom(0.2); }); }
+  function koi(x, y, R, n, a, b) { // 飛星：炸開以後每一點各游各的，越游越散
+    puff({ x, y, R, n, k: 2.6, g: 9, life: 5.2, trail: 0.62, w: 4.6, swim: 21, cols: [[0.06, PAPER], [0.62, a], [1, b]], lum: 0.7 }); puff({ x, y, R: R * 0.8, n: Math.round(n * 0.5), k: 2.6, g: 9, life: 4.6, trail: 0.4, w: 2.4, swim: 26, cols: [[0.1, PAPER], [1, GOLD]] }); boom(0.5);
   }
-  function willow(x, y, R) { // 柳：細細長長往下垂，一路垂到水面
-    puff({ x, y, R, n: 150, k: 2.1, trail: 1.5, w: 3, life: 4, g: 92, cols: [[0.06, PAPER], [0.42, GREEN], [0.78, GOLD], [1, EMBER]], tip: PAPER, tw: 1, lum: 0.85 }); boom(0.6);
+  function kamuro(x, y, R, n) { // 金絲：垂滿整片天
+    puff({ x, y, R, n, k: 1.75, g: 88 * big(), life: 6.4, trail: 1.7, w: 1.75, tw: 1, glit: 1, cols: GOLDS, lum: 1.1 }); boom(1); at(1.9, () => crackle(2.6));
   }
-  function fish(x, y, R, col, flip, turn, lace = PAPER) { // 型物：炸開是一隻金魚
-    const o = { x, y, R: R * 1.02, flip, turn, k: 3, trail: 0.1, life: 3.1, g: 14 }, w = Math.max(3.2, R * 0.062);
-    puff({ ...o, pts: FISH.fin, w: w * 0.8, cols: [[0.08, PAPER], [0.7, lace], [1, col]], tip: lace }); puff({ ...o, pts: FISH.body, w, cols: [[0.08, PAPER], [1, col]], tip: col, lum: 0.8 });
-    const ex = 0.6, ey = -0.13; puff({ ...o, pts: [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [ex + a * 0.028, ey + b * 0.028]), w: w * 1.5, cols: [[1, PAPER]], tip: PAPER }); boom(0.55);
-  }
-  function crown(x, y, R) { // 尺玉：金絲往下垂到河面
-    puff({ x, y, R, n: 300, k: 2, trail: 1.45, w: 3.7, life: 5.4, g: 78, glit: 1, cols: [[0.05, PAPER], [0.5, GOLD], [0.8, AMBER], [1, EMBER]], tip: PAPER, tw: 1, lum: 1.25 });
-    puff({ x, y, R: R * 0.62, n: 120, trail: 0.5, w: 3.8, life: 2.5, g: 26, cols: [[0.1, PAPER], [0.55, BLUE], [1, PAPER]] });
-    puff({ x, y, R: R * 0.3, n: 60, trail: 0.3, w: 3.8, life: 2.1, g: 26, cols: [[0.1, PAPER], [1, RED]] });
-    boom(1); at(1.7, () => crackle(2.2));
-  }
-  function tail(n, fan, col) { puff({ x: BOAT, y: waterY() + 14, R: 250 * big(), n, fan, k: 1.5, g: 250 * big(), life: 2, trail: 0.5, w: 4.4, cols: [[0.35, PAPER], [1, col]], tip: PAPER, lum: 0.45 }); boom(0.3); }
+  const spray = (x, n, fan, h, col) => { puff({ x, y: waterY() + 8, R: h * big(), n, fan, k: 1.5, g: 230 * big(), life: 2.2, trail: 0.42, w: 2, cols: [[0.25, PAPER], [1, col]], lum: 0.4 }); boom(0.3); }; // 從水面噴出來的扇形
   const send = (t, x, y, f) => at(t, () => { shells.push({ x0: BOAT, x, y, t: 0, f }); whistle(); });
   // ev：open 開場、main 最大那發開完（回 true＝這一場有你的打賞）、end 演完
   function perform(id, ev) {
@@ -176,17 +152,17 @@
     show = { t: 0, end: K.end, ev };
     at(0.15, () => ev.open && ev.open());
     let main;
-    if (k === 0) { at(0.1, () => tail(5, 0.8, GOLD)); send(0.2, 110, top(0.45), (x, y) => kiku(x, y, 78 * z, 1)); send(1.2, 200, top(0.6), (x, y) => palm(x, y, 74 * z)); send(0.8, 285, top(0.38), (x, y) => kiku(x, y, 82 * z, 2)); send(1.7, 195, top(0.3), (x, y) => kiku(x, y, 146 * z, 0)); main = 4.2; }
-    else if (id === 'yanagi') { at(0.1, () => tail(7, 1, GREEN)); send(0.6, 96, top(0.42), (x, y) => willow(x, y, 88 * z)); send(1.3, 298, top(0.36), (x, y) => willow(x, y, 96 * z)); send(2.6, 196, top(0.22), (x, y) => willow(x, y, 176 * z)); main = 5.6; }
-    else if (id === 'kingyo') { at(0.2, () => tail(5, 0.8, RED)); send(0.5, 104, top(0.5), (x, y) => fish(x, y, 62 * z, RED, 1, -0.12)); send(1.2, 292, top(0.4), (x, y) => fish(x, y, 66 * z, GOLD, -1, -0.1)); send(2, 116, top(0.24), (x, y) => fish(x, y, 70 * z, PINK, 1, 0.1)); send(2.7, 288, top(0.66), (x, y) => fish(x, y, 58 * z, BLUE, -1, 0.1)); send(4.3, 196, top(0.38), (x, y) => { fish(x, y, 160 * z, RED, 1, -0.08, GOLD); puff({ x, y, R: 205 * z, n: 70, ring: 0.9, trail: 0.2, w: 3, life: 2.2, g: 18, cols: [[0.1, PAPER], [1, BLUE]] }); }); main = 7.4; }
-    else if (id === 'senrin') { at(0.2, () => tail(7, 1.1, RED)); send(0.9, 95, top(0.5), (x, y) => kiku(x, y, 66 * z, 3)); send(1.2, 300, top(0.5), (x, y) => kiku(x, y, 66 * z, 1)); send(2.1, 130, top(0.3), (x, y) => senrin(x, y, 92 * z)); send(2.7, 275, top(0.26), (x, y) => senrin(x, y, 92 * z)); send(3.7, 200, top(0.38), (x, y) => senrin(x, y, 150 * z)); send(4.1, 70, top(0.62), (x, y) => palm(x, y, 70 * z)); send(4.1, 320, top(0.62), (x, y) => palm(x, y, 70 * z)); main = 7; }
+    if (id === 'kiku') { send(0.3, 104, top(0.42), (x, y) => mum(x, y, 88 * z, PINK, PAPER, RED, 0.6)); send(1.3, 292, top(0.34), (x, y) => mum(x, y, 98 * z, GOLD, PAPER, BLUE, 0.6)); send(3.1, 195, top(0.34), (x, y) => mum(x, y, 168 * z, GOLD, RED, BLUE)); main = 6; }
+    else if (id === 'yanagi') { send(0.4, 84, top(0.32), (x, y) => willow(x, y, 74 * z, 150)); send(1.8, 312, top(0.2), (x, y) => willow(x, y, 84 * z, 170)); send(3.6, 196, top(0.1), (x, y) => willow(x, y, 128 * z, 300)); main = 7.4; }
+    else if (id === 'senrin') { const h = waterY() + (hub ? 0 : EX), ry = h * 0.2; petals(0.6, 16, 0.06, 104, top(0.4), 92, ry, [RED, PINK, PAPER]); petals(2.3, 16, 0.06, 288, top(0.32), 92, ry, [BLUE, GREEN, PAPER]); petals(4.4, 44, 0.03, 195, top(0.36), 184, h * 0.34, [GOLD, PAPER, RED, BLUE, GREEN, PINK]); main = 7; }
+    else if (id === 'kingyo') { at(0.2, () => spray(110, 90, 1.5, 150, RED)); at(0.7, () => spray(285, 90, 1.5, 150, GOLD)); send(0.8, 112, top(0.46), (x, y) => koi(x, y, 92 * z, 70, RED, PINK)); send(1.9, 282, top(0.36), (x, y) => koi(x, y, 100 * z, 76, RED, GOLD)); send(4, 195, top(0.38), (x, y) => koi(x, y, 172 * z, 170, RED, PINK)); main = 8; }
     else {
-      at(0.2, () => tail(7, 1, GOLD)); at(0.9, () => tail(11, 1.7, RED));
-      rush(1.3, 11, 0.24); send(4.1, 195, top(0.3), (x, y) => senrin(x, y, 128 * z)); at(4.6, () => tail(13, 1.9, GOLD));
-      send(6.9, 195, top(0.36), (x, y) => crown(x, y, 208 * z)); // 先停一拍再送最大的
-      send(7.7, 74, top(0.56), (x, y) => palm(x, y, 96 * z)); send(7.85, 318, top(0.56), (x, y) => palm(x, y, 96 * z)); at(9.9, () => { falls = 3.8; light = 0.95; crackle(3); }); main = 12.6;
+      [60, 195, 330].forEach((x, i) => at(0.2 + i * 0.22, () => spray(x, 80, 0.7, 230, i === 1 ? PAPER : GOLD)));
+      [[80, 0.52, BLUE, PAPER, GOLD], [310, 0.46, RED, GOLD, PAPER], [130, 0.3, GREEN, PAPER, RED], [270, 0.24, PINK, GOLD, BLUE], [195, 0.36, GOLD, RED, BLUE]].forEach(([x, y, a, b, q], i) => send(1.2 + i * 0.62, x, top(y), (X, Y) => mum(X, Y, (i < 4 ? 88 + i * 8 : 160) * z, a, b, q, i < 4 ? 0.5 : 1)));
+      petals(7, 30, 0.035, 195, top(0.36), 178, (waterY() + (hub ? 0 : EX)) * 0.3, [PAPER, GOLD]); // 小白花之後停一拍，再送最大的
+      send(9.6, 195, top(0.22), (x, y) => kamuro(x, y, 196 * z, 1500)); send(10.5, 62, top(0.34), (x, y) => kamuro(x, y, 138 * z, 700)); send(10.75, 330, top(0.31), (x, y) => kamuro(x, y, 142 * z, 700)); at(12.4, () => { falls = 3.8; }); main = 14.6;
     }
-    at(main, () => gifts(K, !!(ev.main && ev.main())));
+    if (!ev.demo) at(main, () => gifts(K, !!(ev.main && ev.main()))); // 先看：沒有打賞
   }
   // 打賞用小降落傘飄下來：大的那個是你的，點一下接住，沒點到落地也算領到
   function gifts(K, mine) {
@@ -217,43 +193,41 @@
   const round = (x, a, b, rx, ry, col, line, seed) => chip(x, Array.from({ length: 22 }, (_, i) => [a + Math.cos(i / 22 * PI2) * rx, b + Math.sin(i / 22 * PI2) * ry]), col, line, seed, 0.6);
   function lampion(x, a, b, r, col) { round(x, a, b, r, r * 1.25, col, 2.2, a); rect(x, a - r * 0.6, b - r * 1.5, r * 1.2, r * 0.36, VK); rect(x, a - r * 0.6, b + r * 1.14, r * 1.2, r * 0.36, VK); cut(x, a - r * 0.8, b - r * 0.3, a + r * 0.8, b - r * 0.3, 0.8, 1.6, VK); cut(x, a - r * 0.8, b + r * 0.4, a + r * 0.8, b + r * 0.4, 0.8, 1.6, VK); }
   function scene(x, L) {
-    const wy = waterY(), by = bankY(), sky = L ? VU : '#2b3b8f', low = L ? '#5a70d8' : '#3247a6';
+    const wy = waterY(), by = bankY(), sky = L ? '#232f78' : '#0e1230', low = L ? '#2c3b8f' : '#141a40';
     x.fillStyle = sky; x.fillRect(0, -EX, W, H + EX);
     chip(x, [[-9, wy * 0.72], [60, wy * 0.66], [150, wy * 0.71], [230, wy * 0.65], [330, wy * 0.7], [400, wy * 0.66], [400, H], [-9, H]], low, 0, 3, 1.6);
     for (let i = 0; i < 16; i++) { const a = hsh(i) * W, b = hsh(i + 40) * (wy * 0.55 + EX) - EX, r = 1.6 + hsh(i + 80) * 1.4; cut(x, a - r * 2, b, a + r * 2, b, 0.4, 0.4, VP); dot(x, a, b, r, VP); }
-    chip(x, [[-9, wy - 34], [50, wy - 66], [120, wy - 92], [190, wy - 58], [260, wy - 78], [330, wy - 50], [400, wy - 74], [400, wy + 9], [-9, wy + 9]], L ? '#2b3b8f' : '#202c70', 0, 5, 1.5);
+    chip(x, [[-9, wy - 34], [50, wy - 66], [120, wy - 92], [190, wy - 58], [260, wy - 78], [330, wy - 50], [400, wy - 74], [400, wy + 9], [-9, wy + 9]], L ? '#1a2460' : '#0a0d24', 0, 5, 1.5);
     { // 五重塔：墨色大剪影，一層一條紅簷
-      const cx = 72, b0 = wy - 4; for (let i = 0; i < 5; i++) { const w = 58 - i * 7, y = b0 - i * 31; rect(x, cx - w * 0.32, y - 25, w * 0.64, 27, VK, 0, i + 9); [-1, 1].forEach(s => rect(x, cx + s * w * 0.15 - 3, y - 14, 6, 9, VY, 0, i)); chip(x, [[cx - w * 0.76, y - 20], [cx - w * 0.4, y - 27], [cx - w * 0.3, y - 36], [cx + w * 0.3, y - 36], [cx + w * 0.4, y - 27], [cx + w * 0.76, y - 20]], VR, 2.4, i + 20, 0.7); }
+      const cx = 72, b0 = wy - 4; for (let i = 0; i < 5; i++) { const w = 58 - i * 7, y = b0 - i * 31; rect(x, cx - w * 0.32, y - 25, w * 0.64, 27, '#0b0c1c', 0, i + 9); [-1, 1].forEach(s => rect(x, cx + s * w * 0.15 - 3, y - 14, 6, 9, VY, 0, i)); chip(x, [[cx - w * 0.76, y - 20], [cx - w * 0.4, y - 27], [cx - w * 0.3, y - 36], [cx + w * 0.3, y - 36], [cx + w * 0.4, y - 27], [cx + w * 0.76, y - 20]], L ? '#8e2c24' : '#2c1420', 2.4, i + 20, 0.7); }
       cut(x, cx, b0 - 158, cx, b0 - 194, 5, 2, VK); [0, 1, 2].forEach(i => rect(x, cx - 6 + i, b0 - 170 - i * 7, 12 - i * 2, 2.6, VK));
     }
     [[132, 44, 34], [180, 34, 25], [218, 50, 38], [272, 40, 28], [316, 46, 40], [364, 44, 30]].forEach(([a, w, h], i) => { rect(x, a - w / 2, wy - h, w, h + 6, VK, 0, i + 30); chip(x, [[a - w / 2 - 7, wy - h + 2], [a - w / 2 + 6, wy - h - 12], [a + w / 2 - 6, wy - h - 12], [a + w / 2 + 7, wy - h + 2]], VK, 0, i + 40); rect(x, a - w * 0.28, wy - h + 9, 8, 9, VY, 0, i); if (i % 2) rect(x, a + w * 0.1, wy - h + 9, 8, 9, VS, 0, i); });
-    x.fillStyle = L ? '#2f45a4' : '#1f2a68'; x.fillRect(0, wy, W, H - wy);
-    for (let i = 0; i < 26; i++) { const b = wy + 12 + hsh(i + 7) * (by - wy + 26), a = hsh(i + 60) * W, w = 24 + hsh(i + 90) * 50; cut(x, a, b, a + w * 0.4, b + 1, 0.4, 2.6 + (b - wy) * 0.02, i % 5 ? low : VP); cut(x, a + w * 0.4, b + 1, a + w, b, 2.6 + (b - wy) * 0.02, 0.4, i % 5 ? low : VP); }
+    x.fillStyle = L ? '#1b2566' : '#0a0e28'; x.fillRect(0, wy, W, H - wy);
+    for (let i = 0; i < 26; i++) { const b = wy + 12 + hsh(i + 7) * (by - wy + 26), a = hsh(i + 60) * W, w = 24 + hsh(i + 90) * 50; cut(x, a, b, a + w * 0.4, b + 1, 0.4, 2.6 + (b - wy) * 0.02, low); cut(x, a + w * 0.4, b + 1, a + w, b, 2.6 + (b - wy) * 0.02, 0.4, low); }
     { // 紅色大橋
-      const red = L ? '#e0503f' : VR, arc = (d, y0) => { const q = []; for (let a = -12; a <= W + 12; a += 13) q.push([a, deckY(a) + y0]); return q.concat(q.slice().reverse().map(([a, b]) => [a, b + d])); };
+      const red = L ? '#a83428' : '#43191c', arc = (d, y0) => { const q = []; for (let a = -12; a <= W + 12; a += 13) q.push([a, deckY(a) + y0]); return q.concat(q.slice().reverse().map(([a, b]) => [a, b + d])); };
       for (let a = 22; a < W; a += 86) { rect(x, a, deckY(a) + 4, 13, wy + 36 - deckY(a), red, 2.4, a); rect(x, a - 7, wy + 12, 27, 6, red, 2.2, a); }
       [[34, '#5c7bd9'], [68, VS], [104, VP], [150, VY], [176, VS], [228, VP], [262, '#5c7bd9'], [306, VY], [352, VS]].forEach(([a, col], i) => { const y = deckY(a) - 6, h = 17 + i % 3 * 3; chip(x, [[a - 8, y], [a - 7, y - h * 0.7], [a, y - h], [a + 7, y - h * 0.7], [a + 8, y]], L ? col : VK, L ? 1.8 : 0, a, 0.5); round(x, a, y - h - 4, 6, 6.4, VK, 0, a); });
       chip(x, arc(11, 0), red, 2.6, 60, 0.6); chip(x, arc(4.5, -15), red, 2, 61, 0.5); for (let a = 8; a < W; a += 32) rect(x, a, deckY(a) - 14, 4.5, 15, red, 1.6, a);
       for (let a = 26; a < W; a += 56) lampion(x, a, deckY(a) + 25, 7, VY);
     }
     { // 屋形船一艘、放花火的船一艘
-      const a = 116, b = wy + 70; rect(x, a - 48, b - 21, 96, 21, VY, 2.4, 70); for (let i = 0; i < 5; i++) { rect(x, a - 44 + i * 21, b - 20, 3.5, 20, VK); round(x, a - 33 + i * 20, b - 7, 5, 6, VK, 0, i); } chip(x, [[a - 62, b - 18], [a - 46, b - 35], [a + 46, b - 35], [a + 62, b - 18]], VS, 2.4, 71); chip(x, [[a - 74, b - 3], [a + 82, b - 7], [a + 58, b + 14], [a - 54, b + 14]], VK, 0, 72);
+      const a = 116, b = wy + 70; rect(x, a - 48, b - 21, 96, 21, VY, 2.4, 70); for (let i = 0; i < 5; i++) { rect(x, a - 44 + i * 21, b - 20, 3.5, 20, VK); round(x, a - 33 + i * 20, b - 7, 5, 6, VK, 0, i); } chip(x, [[a - 62, b - 18], [a - 46, b - 35], [a + 46, b - 35], [a + 62, b - 18]], L ? '#b0493c' : '#4a1f22', 2.4, 71); chip(x, [[a - 74, b - 3], [a + 82, b - 7], [a + 58, b + 14], [a - 54, b + 14]], VK, 0, 72);
       chip(x, [[BOAT - 50, wy + 20], [BOAT + 50, wy + 20], [BOAT + 36, wy + 36], [BOAT - 36, wy + 36]], VK, 0, 73); [-24, 0, 24].forEach((q, i) => rect(x, BOAT + q - 5, wy + 4, 10, 18, [VS, VP, VY][i], 2, i + 74));
     }
   }
   const smock = [VS, '#f6c453', '#eae3d0', '#5c7bd9', '#b8392d', '#7fae8a'];
   function back(x, a, b, s, i, L) { // 背影：一塊和服、一條腰帶、一顆頭
-    const col = L ? smock[i % 6] : ['#a84f49', '#a58238', '#9d9788', '#3b509c', '#7a2b25', '#547560'][i % 6], T = (p, c, l, q) => chip(x, p.map(([u, v]) => [a + u * s, b + v * s]), c, l, q, 0.7), obi = [VK, VR, VU, VY, VP, VK][i % 6];
+    const col = L ? ['#8a3f3c', '#8a6b30', '#837e74', '#32437f', '#6b2622', '#465f50'][i % 6] : ['#241722', '#23202a', '#262632', '#171c3c', '#20131c', '#182028'][i % 6], T = (p, c, l, q) => chip(x, p.map(([u, v]) => [a + u * s, b + v * s]), c, l, q, 0.7), obi = L ? [VK, '#7a2822', '#26367f', '#a88436', '#9a9488', VK][i % 6] : '#12121f';
     T([[-22, 90], [-22, 24], [-16, 13], [-6, 9], [6, 9], [16, 13], [22, 24], [22, 90]], col, 2.8, i + 100); T([[-22, 44], [22, 44], [22, 59], [-22, 59]], obi, 0, i + 110); if (i % 3 === 0) { T([[-12, 40], [-2, 48], [-2, 56], [-13, 62]], obi, 2, i + 111); T([[12, 40], [2, 48], [2, 56], [13, 62]], obi, 2, i + 112); }
     if (i % 3 === 1) for (let j = 0; j < 3; j++) cut(x, a + (-13 + j * 13) * s, b + 18 * s, a + (-13 + j * 13) * s, b + 42 * s, 2.4, 2.4, VK); if (i % 3 === 2) [[-11, 24], [4, 30], [13, 21], [-3, 38]].forEach(([u, v]) => dot(x, a + u * s, b + v * s, 2.9 * s, obi));
-    rect(x, a - 4.5 * s, b + 3 * s, 9 * s, 9 * s, '#e8b48c', 0, i); round(x, a, b - 6 * s, 11 * s, 12 * s, VK, 0, i + 120);
-    if (i % 4 === 0) { round(x, a, b - 21 * s, 6.5 * s, 6 * s, VK, 0, i); cut(x, a + 3 * s, b - 22 * s, a + 17 * s, b - 27 * s, 3, 2, VS); dot(x, a + 17 * s, b - 27 * s, 3.4 * s, VS); } if (i % 4 === 1) rect(x, a - 11 * s, b - 11 * s, 22 * s, 5 * s, VP, 0, i); if (i % 4 === 2) [-1, 1].forEach(q => round(x, a + q * 11 * s, b - 2 * s, 5.4 * s, 5.4 * s, VK, 0, i));
-    if (i % 4 === 3) { cut(x, a + 20 * s, b + 30 * s, a + 25 * s, b - 4 * s, 7, 4, VK); round(x, a + 26 * s, b - 14 * s, 11 * s, 11 * s, VP, 2.4, i); round(x, a + 26 * s, b - 14 * s, 5.6 * s, 5.6 * s, VS, 0, i); }
+    rect(x, a - 4.5 * s, b + 3 * s, 9 * s, 9 * s, L ? '#b98a6c' : '#3a2a30', 0, i); round(x, a, b - 6 * s, 11 * s, 12 * s, VK, 0, i + 120);
+    if (i % 4 === 0) { round(x, a, b - 21 * s, 6.5 * s, 6 * s, VK, 0, i); cut(x, a + 3 * s, b - 22 * s, a + 17 * s, b - 27 * s, 3, 2, L ? '#b0574c' : '#3a1c26'); dot(x, a + 17 * s, b - 27 * s, 3.4 * s, L ? '#b0574c' : '#3a1c26'); } if (i % 4 === 1) rect(x, a - 11 * s, b - 11 * s, 22 * s, 5 * s, L ? '#a8a294' : '#2a2a3a', 0, i); if (i % 4 === 2) [-1, 1].forEach(q => round(x, a + q * 11 * s, b - 2 * s, 5.4 * s, 5.4 * s, VK, 0, i));
+    if (i % 4 === 3) { cut(x, a + 20 * s, b + 30 * s, a + 25 * s, b - 4 * s, 7, 4, VK); round(x, a + 26 * s, b - 14 * s, 11 * s, 11 * s, L ? '#a8a294' : '#2a2a3a', 2.4, i); round(x, a + 26 * s, b - 14 * s, 5.6 * s, 5.6 * s, L ? '#a34a40' : '#3a1c26', 0, i); }
   }
   function folk(x, L) {
-    const by = bankY(); chip(x, [[-9, by + 12], [90, by + 5], [200, by + 11], [300, by + 4], [400, by + 10], [400, H + 40], [-9, H + 40]], L ? '#c79a5b' : '#7d6448', 2.6, 90, 1.5);
-    { const a = 322, b = by + 40; [-52, 47].forEach(q => rect(x, a + q, b - 92, 5, 110, VK)); rect(x, a - 47, b - 60, 94, 36, VY, 2.4, 91); rect(x, a - 50, b - 24, 100, 60, VR, 2.6, 92); round(x, a - 6, b - 45, 9, 10, VK, 0, 93); rect(x, a - 16, b - 54, 20, 4.5, VP); rect(x, a - 18, b - 36, 25, 12, VK); [22, 36].forEach(q => round(x, a + q, b - 28, 6, 4, VP, 2, q));
-      for (let i = 0; i < 6; i++) { const u = a - 60 + i * 20; chip(x, [[u + 5 - i * 0.6, b - 98], [u + 24 - i * 0.8, b - 98], [u + 20, b - 70], [u + 15, b - 63], [u + 5, b - 63], [u, b - 70]], i % 2 ? VP : VS, 2.2, i + 94); } lampion(x, a - 58, b - 46, 10, VS); lampion(x, a + 58, b - 46, 10, VS); }
+    const by = bankY(); chip(x, [[-9, by + 12], [90, by + 5], [200, by + 11], [300, by + 4], [400, by + 10], [400, H + 40], [-9, H + 40]], L ? '#5c4a45' : '#181522', 2.6, 90, 1.5);
     [[14, 1], [56, 4], [100, 2], [146, 3], [190, 0], [236, 5], [284, 2]].forEach(([a, i], j) => back(x, a, by + 34 + (j % 2) * 7, 0.86, i + j, L));
     [[34, 0], [106, 7], [176, 2], [248, 9], [318, 1], [374, 10]].forEach(([a, i], j) => back(x, a, by + 92 + (j % 2) * 12, 1.42, i, L));
   }
@@ -288,22 +262,20 @@
     jobs = jobs.filter(j => { if (j.t > now) return true; j.f(); return false; });
     if (show && (show.t += dt) > show.end) { const f = show.ev.end; show = null; if (f) f(); if (dead) return; }
     if (o.still) light = Math.min(light, 0.3); // 開了減少動態：不閃、鏡頭不動
-    light = Math.max(0, light - dt * (light > 0.7 ? 1.1 : 0.42)); const L = Math.min(1, light);
+    light = Math.max(0, light - dt * (light > 0.7 ? 0.9 : 0.26)); const L = Math.min(1, light);
     const wide = cv.clientWidth / W, layer = (a, b, dy = 0) => { const y = `translateY(${((cam - EX + dy) * wide).toFixed(1)}px)`; a.style.transform = b.style.transform = y; b.style.opacity = L.toFixed(3); };
     const up = show ? EX : 0; cam += (up - cam) * (o.still ? 1 : Math.min(1, dt * 4)); if (Math.abs(up - cam) < 0.3) cam = up; if (hub) cam = 0;
     layer(dark, lit); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, fx.width, fx.height); c.setTransform(S, 0, 0, S, 0, Math.round(cam * S));
     const wy = waterY(), by = bankY();
-    if (smoke.length > 9) smoke.splice(0, smoke.length - 9);
-    for (const m of smoke) { m.t += dt; const u = m.t / 5, a = Math.min(1, m.t * 1.3 - 0.3) * (1 - u) * 0.34; if (a <= 0) continue; c.globalAlpha = a; for (let i = 0; i < 5; i++) { const w = m.R * (0.9 + ((i * 0.61 + m.s) % 1) * 0.9) * (1 + u * 0.5), x = m.x + m.t * 12 + Math.sin(i * 2.4 + m.s) * m.R * 0.45, y = m.y + (i - 2) * m.R * 0.2 + m.t * 4; cut(c, x - w / 2, y, x + w * 0.1, y + 1, 1, m.R * 0.17, L > 0.3 ? '#5a70d8' : '#3247a6'); cut(c, x + w * 0.1, y + 1, x + w / 2, y, m.R * 0.17, 1, L > 0.3 ? '#5a70d8' : '#3247a6'); } c.globalAlpha = 1; }
-    smoke = smoke.filter(m => m.t < 5);
     for (let i = 0; i < 9; i++) { // 放水燈，慢慢往下游漂
       const x = ((i * 53 + now * (3 + i % 3)) % (W + 40)) - 20, y = wy + 40 + (i * 29) % 46 + Math.sin(now * 1.4 + i) * 1.2, z = 0.7 + (y - wy) / 120; c.fillStyle = '#e8604a'; c.fillRect(x - 5 * z, y - 9 * z, 10 * z, 9 * z); c.fillStyle = GOLD; c.fillRect(x - 3.2 * z, y - 7.4 * z, 6.4 * z, 6 * z); for (let j = 1; j < 4; j++) cut(c, x - 4 * z + Math.sin(now * 3 + j + i) * 2, y + j * 4, x + 4 * z, y + j * 4, 0.6, 1.8, '#c98a3e'); }
     // 水面倒影：一段一段的橫筆，跟著花火的位置和大小
-    for (const b of bursts.filter(b => b.R >= 40 && !b.fan).slice(-9)) { const f = Math.max(0, 1 - b.t / b.life); if (b.R < 40 || b.fan || f <= 0) continue; const main = (b.cols.find(q => b.t / b.life < q[0]) || b.cols[0])[1]; for (let i = 0; i < 13; i++) { const u = i / 13, w = b.R * (1.25 - u * 0.5) * f * (0.6 + 0.4 * Math.sin(i * 4.1 + now * 6)), x = b.x + Math.sin(i * 2.3 + now * 4) * 9; cut(c, x - w / 2, wy + 6 + i * 7, x + w / 2, wy + 6 + i * 7, 0.6, 1.4 + u * 2, main); } }
+    for (const b of bursts) { if (!b.lum) continue; const u = b.t / b.life; if (u >= 1) continue; const col = (b.cols.find(q => u < q[0]) || b.cols[b.cols.length - 1])[1], f = Math.min(1, b.t * 3) * (1 - u), tk = Math.floor(now * 9);
+      const N = b.R < 90 ? 7 : 90; for (let i = 0; i < N; i++) { const v = Math.pow((i + hsh(b.x * 1.3 + b.y + i)) / N, 0.8), r1 = hsh(i * 3.7 + tk), r2 = hsh(i * 1.9 + tk * 0.37 + b.x); if (r1 > 0.35 + f * 0.6) continue; const w = (5 + 26 * r2) * (0.5 + v), x = b.x + (r2 - 0.5) * b.R * (1.9 - v * 0.7), y = wy + 4 + v * (by - wy + 8); cut(c, x - w / 2, y, x, y, 0.2, 0.9 + v * 1.3, col); cut(c, x, y, x + w / 2, y, 0.9 + v * 1.3, 0.2, col); } }
     if (falls > 0) { falls -= dt; const v = Math.min(1, falls * 1.4, (3.6 - falls) * 2); for (let i = 0; i < 98; i++) { const x = 2 + i * 4, y0 = deckY(x) + 8, h = (46 + 26 * Math.sin(i * 12.9 + Math.floor(now * 14) * 3.1)) * v; cut(c, x, y0, x + Math.sin(i * 3 + now * 9) * 1.6, y0 + h, 2.2, 0.5, i % 3 ? GOLD : PAPER); if (i % 2) dot(c, x + Math.sin(i * 7 + now * 20) * 3, y0 + h + 4 * Math.sin(now * 17 + i), 1.1, PAPER); } if (light < 0.55 * v) light = 0.55 * v; }
-    for (const s of shells) { s.t += dt; const u = Math.min(1, s.t / 1.35), P2 = q => { const e = 1 - Math.pow(1 - q, 2); return [s.x0 + (s.x - s.x0) * e + Math.sin(q * 26) * 2.2, wy + 10 + (s.y - wy - 10) * e]; }; if (u >= 1) { s.dead = true; s.f(s.x, s.y); continue; } let a = P2(u); for (let j = 1; j < 9; j++) { const q = P2(Math.max(0, u - j * 0.022)); cut(c, q[0], q[1], a[0], a[1], 4 - j * 0.45, 4.4 - j * 0.45, j < 3 ? PAPER : j < 6 ? GOLD : AMBER); a = q; } }
+    for (const s of shells) { s.t += dt; const u = Math.min(1, s.t / 1.35), P2 = q => { const e = 1 - Math.pow(1 - q, 2); return [s.x0 + (s.x - s.x0) * e + Math.sin(q * 26) * 2.2, wy + 10 + (s.y - wy - 10) * e]; }; if (u >= 1) { s.dead = true; s.f(s.x, s.y); continue; } let a = P2(u); for (let j = 1; j < 9; j++) { const q = P2(Math.max(0, u - j * 0.05)); cut(c, q[0], q[1], a[0], a[1], 2.2 - j * 0.24, 2.4 - j * 0.24, j < 3 ? PAPER : j < 6 ? GOLD : AMBER); a = q; } }
     shells = shells.filter(s => !s.dead);
-    for (const b of bursts) { b.t += dt; if (b.t < 0.07) dot(c, b.x, b.y, b.R * 0.13, PAPER); }
+    for (const b of bursts) { b.t += dt; }
     if (GL && GL.ok) { if (bursts.length || GL.used) GL.draw(bursts); GL.used = bursts.length > 0; } else bursts.forEach(drawBurst);
     bursts = bursts.filter(b => { if (b.t < b.life * 1.16) return true; if (GL) GL.free(b); return false; });
     chutes.forEach(q => { if ((q.t += dt) < 0) return; q.y += q.v * dt * (q.mine ? 1 : 1.5); if (!q.mine) drawChute(q); if (q.y > q.end) { if (q.mine) catchIt(q); q.dead = true; } });
@@ -322,7 +294,8 @@
   const eye = window.ResizeObserver ? new ResizeObserver(size) : null; if (eye) eye.observe(cv);
   function destroy() { if (dead) return; dead = true; show = null; jobs = []; if (eye) eye.disconnect(); if (GL) GL.kill(); cv.replaceChildren(); }
   size(); requestAnimationFrame(frame);
-  return { perform, destroy, chute, get idle() { return !show; }, get chutes() { return chutes; }, get sparks() { return bursts.reduce((a, b) => a + b.d.length, 0); } };
+  const stop = () => { if (show) show.t = show.end; jobs = []; shells = []; bursts.forEach(b => { b.t = 1e3; }); chutes = []; falls = 0; };
+  return { perform, stop, destroy, chute, get idle() { return !show; }, get chutes() { return chutes; }, get sparks() { return bursts.reduce((a, b) => a + b.d.length, 0); } };
   }
   window.SHOWA_HANABI = { create, ball };
 })();

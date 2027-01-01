@@ -126,8 +126,11 @@ api.startStage(0, 'weekly'); ok([...Array(60)].every(() => !api.patronTurn()), '
 
 // ---- 店面搭話 ----
 save.lastRun = { s: 11, won: false, near: true, t: Date.now() - 864e5 };
-const line = api.patronHubLine('noodle');
-ok(/昨天第 12 關/.test(line), `聊昨天那一關：${line}`);
+const turns = (id, i, n) => [...Array(n)].map((_, k) => { save.lastRun = { ...save.lastRun, t: save.lastRun.t + 1 }; return api.patronHubLine(id, i); }); // 換一批客人就換下一句
+const near = turns('noodle', 0, 2);
+ok(near.some(t => /昨天第 12 關/.test(t)) && near.every(t => /第 12 關/.test(t)) && near[0] !== near[1], `聊昨天那一關，兩次不同句：${near.join('')}`);
+for (const id of PATRON_IDS) { const all = turns(id, 1, 5); ok(new Set(all).size === 5 && all.every(t => t && !/[{}]|undefined|NaN/.test(t)), `${id}：五句平常話輪完才重來`); }
+ok(api.patronHubLine('kid', 1) === api.patronHubLine('kid', 1), '同一批客人重畫主頁，不會換句');
 for (const r of [null, { s: 3, won: true, t: Date.now() }, { s: 3, won: false, near: false, t: Date.now() - 9e8 }]) {
   save.lastRun = r;
   ok(PATRON_IDS.every(id => [0, 1, 2].every(i => !/[{}]|undefined|NaN/.test(api.patronHubLine(id, i)))), `搭話沒有漏填的字（${r ? (r.won ? '過關' : '很久以前輸') : '沒紀錄'}）`);

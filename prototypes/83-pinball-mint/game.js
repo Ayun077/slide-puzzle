@@ -3152,7 +3152,7 @@
     { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    desc: '一顆珠每撞 5 下，價值 x1.15', descJa: '1玉が5回当たるたびに価値 x1.15', descEn: 'Every 5 hits by one ball: its value x1.15' },
     { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   desc: '正中央倍率 +3', descJa: '中央の倍率 +3', descEn: 'Center pocket +3x' },
     { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     get desc() { return `達摩甕、銅鑼少撞 1 下就發動，${oldParts() ? '給 2 倍' : '達摩甕給 1.3 倍、銅鑼 2 倍'}`; }, get descJa() { return `達磨の甕と開運ドラ、必要回数 -1、${oldParts() ? '効果 2倍' : '甕 1.3倍・ドラ 2倍'}`; }, get descEn() { return oldParts() ? 'Daruma & Gong: 1 fewer hit, pay x2' : '1 fewer hit. Daruma x1.3, Gong x2'; } },
-    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給帳單的 15%（無盡最多 $1,500）', descJa: '波クリアで請求額の15%がもらえる（無尽は最大 $1,500）', descEn: 'Wave clear: gain 15% of the bill (Endless: max $1,500)' },
+    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給帳單的 15%（無盡最多 $15,000）', descJa: '波クリアで請求額の15%がもらえる（無尽は最大 $15,000）', descEn: 'Wave clear: gain 15% of the bill (Endless: max $15,000)' },
     { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   desc: '撞到風車分裂時，珠子價值 x1.4', descJa: '風車で分かれる時、玉の価値 x1.4', descEn: 'When a pinwheel splits a ball: value x1.4' },
     { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   desc: '兩邊的袋子至少 x5，不會被封', descJa: '両端のポケットは最低 x5、封鎖無効', descEn: 'Edge pockets are at least x5, never locked' },
     { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   desc: '每撞一根細銅釘，價值 +5%', descJa: '小釘に当たるたびに価値 +5%', descEn: 'Each fine pin hit: ball value +5%' },
@@ -6011,65 +6011,65 @@
     drawIngotBar(c, 16, 18, 28);
   }
 
-  // ===== 御守圖樣（風格 1：劇情同源・濃墨剪影白線）=====
-  // 對齊 story-art / 人物立繪語彙：純色圓底＋濃墨剪影＋細白線刻畫＋金／朱單點亮色，零漸層與貼紙白邊。
-  const CA = { K: '#24160e', R: '#d8402f', Rd: '#9c241b', G: '#f3c552', Gd: '#c4881f', Gl: '#fff0b8', W: '#fff8ea', Wd: '#e0cb9e', J: '#3c9c74', Jd: '#1f6448', B: '#3a6db5', Bd: '#22457c', S: '#b4bec7', Sd: '#74808b', N: '#c08648', Nd: '#80501f', P: '#8a4a9c', Pd: '#5b2c6b' };
-  const SIL = { ink: '#1a120c', washi: '#f3e6cb', red: '#b83a24', gold: '#d4a02c', indigo: '#284670', jade: '#1c5e48', ochre: '#8c5828' };
+  // ===== 小物與御守的圖（2027-01-01 使用者：「小物的風格也都還沒統一」）=====
+  // 跟店門口的配件、常客同一套版畫：粗墨邊、平塗自己的顏色、右下壓一刀暗色、手切的底色。以前是墨黑剪影描細金線、裝在硬幣裡。
+  const CA = { K: '#29211f', R: '#d63f33', Rd: '#a92e28', G: '#f6c453', Gd: '#d3922b', Gl: '#fbe7ae', W: '#f3ecd9', Wd: '#cfc19c', J: '#4f9a6e', Jd: '#2f6b4a', B: '#3d55c2', Bd: '#2a3c91', S: '#b9c3c6', Sd: '#7f8c92', N: '#a5643e', Nd: '#74422a', P: '#7d5a9c', Pd: '#56396f' };
+  const SIL = { ink: '#29211f', washi: '#eae3d0', red: '#ff7d6a', gold: '#f6c453', indigo: '#3d55c2', jade: '#2f8f95', ochre: '#f08a3c' };
+  const SKYB = '#8fc3dc', MINT = '#a9d3b8', GRAPE = '#7d5a9c', LEAF = '#4f9a6e'; // 底色跟主體挑反差大的
   const CHARM_BG = {
-    maneki: SIL.red, heavy_anvil: SIL.red, koi_nobori: SIL.red, hikeshi_matoi: SIL.red, kiwami_seal: SIL.red, daruma_eye: SIL.red,
-    fuku_mallet: SIL.ochre, tulip_spring: SIL.ochre, lucky_dice: SIL.ochre, golden_ticket: SIL.ochre, ebisu_hook: SIL.ochre,
-    koban_pouch: SIL.jade, brass_polish: SIL.jade, red_thread: SIL.jade, kadomatsu: SIL.jade, tanuki_drum: SIL.jade,
-    kitsune_mask: SIL.indigo, kazaguruma: SIL.indigo, kugi_nuki: SIL.indigo, oni_gawara: SIL.indigo, tengu_uchiwa: SIL.indigo,
-    wide: SIL.indigo, toll: SIL.indigo, free: SIL.indigo, spare: SIL.indigo, bell: SIL.indigo, chest: SIL.indigo,
-    banner: SIL.red, pouch: SIL.red, hammer: SIL.red, bulwark: SIL.red, rake: SIL.red,
-    rg_lava: SIL.jade, rg_bell: SIL.jade, rg_ferry: SIL.jade, rg_pin: SIL.jade
+    maneki: SIL.red, heavy_anvil: SIL.red, kadomatsu: SIL.red,
+    daruma_eye: SIL.gold, koban_pouch: SIL.gold, tulip_spring: SIL.gold, kugi_nuki: SIL.gold, koi_nobori: SIL.gold, tengu_uchiwa: SIL.gold,
+    fuku_mallet: SIL.indigo, kitsune_mask: SIL.indigo, golden_ticket: SIL.indigo,
+    kazaguruma: SKYB, red_thread: SKYB, hikeshi_matoi: SKYB,
+    brass_polish: SIL.jade, ebisu_hook: SIL.jade, lucky_dice: LEAF, tanuki_drum: MINT, oni_gawara: SIL.ochre, kiwami_seal: GRAPE,
+    wide: SKYB, toll: SIL.gold, free: SIL.indigo, spare: SIL.gold, bell: SIL.indigo, chest: SIL.red,
+    banner: SIL.gold, pouch: SIL.red, hammer: SKYB, bulwark: SIL.gold, rake: SIL.gold,
+    rg_lava: SKYB, rg_bell: SIL.indigo, rg_ferry: SKYB, rg_pin: MINT
   };
-  function charmPen(c, bgCol) {
+  function charmPen(c) {
     const p = d => (typeof d === 'string' ? new Path2D(d) : d);
-    const isGold = col => col === CA.G || col === CA.Gl || col === CA.Gd;
-    const isRed = col => (col === CA.R || col === CA.Rd) && bgCol !== SIL.red;
     const pen = {
       c,
-      // 純平塗剪影：主體濃墨＋和紙細白線輪廓；金／朱僅作單點亮色
-      f(d, col, _dark, w = 4) {
+      f(d, col, dark, w = 4) { // 墨邊先描，再平塗，右下留一道暗色
         const q = p(d);
-        const fill = isGold(col) ? SIL.gold : isRed(col) ? SIL.red : SIL.ink;
-        c.fillStyle = fill;
-        c.fill(q);
-        if (w) { c.strokeStyle = SIL.washi; c.lineWidth = 2.6; c.stroke(q); }
+        if (w) { c.strokeStyle = CA.K; c.lineWidth = w * 1.55 + 1.6; c.stroke(q); }
+        c.fillStyle = dark || col; c.fill(q);
+        if (dark && dark !== col) { c.save(); c.clip(q); c.translate(-3.4, -3); c.fillStyle = col; c.fill(q); c.restore(); }
       },
-      n(d, col) {
-        c.fillStyle = isGold(col) ? SIL.gold : isRed(col) ? SIL.red : col === CA.K ? SIL.ink : SIL.washi;
-        c.fill(p(d));
-      },
-      l(d, col, w) {
-        c.strokeStyle = isGold(col) ? SIL.gold : isRed(col) ? SIL.red : SIL.washi;
-        c.lineWidth = Math.max(2, w * 0.72);
-        c.stroke(p(d));
-      },
-      // 繩子／長柄：白細描邊＋濃墨（或朱紅）實心線
-      r(d, col, w) {
-        const q = p(d);
-        c.strokeStyle = SIL.washi; c.lineWidth = w + 3.2; c.stroke(q);
-        c.strokeStyle = isGold(col) ? SIL.gold : isRed(col) ? SIL.red : SIL.ink; c.lineWidth = w; c.stroke(q);
-      },
+      n(d, col) { c.fillStyle = col; c.fill(p(d)); },
+      l(d, col, w) { c.strokeStyle = col; c.lineWidth = Math.max(2.4, w); c.stroke(p(d)); },
+      // 繩子／長柄：墨邊＋實心線
+      r(d, col, w) { const q = p(d); c.strokeStyle = CA.K; c.lineWidth = w + 5.4; c.stroke(q); c.strokeStyle = col; c.lineWidth = w; c.stroke(q); },
       e(x, y, rx, ry, rot = 0) { const q = new Path2D(); q.ellipse(x, y, rx, ry == null ? rx : ry, rot, 0, Math.PI * 2); return q; },
-      b(x, y, w, h, r = 0) { const q = new Path2D(); q.roundRect(x, y, w, h, r); return q; },
-      t(s, x, y, px) { c.fillStyle = SIL.washi; c.font = `900 ${px}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y + px * 0.04); },
+      b(x, y, w, h, r = 0) { const q = new Path2D(); q.roundRect(x, y, w, h, r * 0.6); return q; },
+      t(s, x, y, px, col) { c.fillStyle = col || CA.K; c.font = `900 ${px}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y + px * 0.04); },
       at(x, y, a, fn) { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); },
       star(x, y, r, k = 0.42, n = 5) { let d = ''; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * k : r; d += `${i ? 'L' : 'M'}${x + Math.cos(a) * q} ${y + Math.sin(a) * q}`; } return `${d}Z`; },
-      spark(x, y, r) { pen.f(pen.star(x, y, r, 0.3, 4), CA.Gl, CA.Gl, 2.5); },
+      spark(x, y, r) { pen.n(pen.star(x, y, r, 0.3, 4), CA.Gl); },
       koban(x, y, w, a = 0) {
         pen.at(x, y, a, () => {
-          c.fillStyle = SIL.gold; c.strokeStyle = SIL.washi; c.lineWidth = 2.4;
-          c.beginPath(); c.ellipse(0, 0, w * 0.48, w * 0.72, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-          c.strokeStyle = SIL.ink; c.lineWidth = 1.8;
-          c.beginPath(); c.moveTo(-w * 0.22, -w * 0.22); c.lineTo(w * 0.22, -w * 0.22);
-          c.moveTo(-w * 0.22, w * 0.22); c.lineTo(w * 0.22, w * 0.22); c.stroke();
+          pen.f(pen.e(0, 0, w * 0.48, w * 0.72), CA.G, CA.Gd, 3); pen.l(`M${-w * 0.22} ${-w * 0.26}H${w * 0.22}M${-w * 0.22} ${w * 0.26}H${w * 0.22}`, CA.K, 2.4);
         });
       }
     };
     return pen;
+  }
+  // 手切的底：邊有點歪的圓
+  function charmGround(c, col, seed) {
+    const q = new Path2D(); for (let i = 0; i < 15; i++) { const a = i / 15 * Math.PI * 2, r = 45 + printWob(i + seed, 2.6); q.lineTo(50 + Math.cos(a) * r, 50 + Math.sin(a) * r); }
+    q.closePath(); c.fillStyle = col; c.fill(q);
+  }
+  // 手工感：整張圖一排一排、一欄一欄輕輕錯開，再掉一點墨
+  function charmRough(v) {
+    const t = document.createElement('canvas'); t.width = t.height = v.width;
+    const a = t.getContext('2d'), b = v.getContext('2d'), n = v.width, k = 3;
+    if (!a || !a.drawImage) return;
+    for (let y = 0; y < n; y += k) a.drawImage(v, 0, y, n, k, Math.sin(y * 0.071) * 1.7 + Math.sin(y * 0.19 + 2) * 1.1, y, n, k);
+    b.save(); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, n, n);
+    for (let x = 0; x < n; x += k) b.drawImage(t, x, 0, k, n, x, Math.sin(x * 0.063 + 1) * 1.7 + Math.sin(x * 0.17) * 1.1, k, n);
+    b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(234,227,208,0.55)';
+    for (let i = 0; i < 46; i++) { const x = Math.abs(printWob(i + 5)) * n, y = Math.abs(printWob(i + 77)) * n, r = 0.8 + Math.abs(printWob(i + 31)) * 1.3; b.fillRect(x, y, r * 1.6, r); }
+    b.restore();
   }
   const CHARM_ART = {
     maneki(q) { // 白貓臉，紅項圈掛一顆大金鈴
@@ -6284,18 +6284,13 @@
     const rc = v.getContext('2d');
     rc.scale(3, 3); rc.translate(6, 6); rc.lineJoin = rc.lineCap = 'round';
     const bgCol = CHARM_BG[id] || SIL.red;
-    if (framed) {
-      rc.fillStyle = SIL.washi; rc.fillRect(2, 2, 96, 96);
-      rc.strokeStyle = SIL.ink; rc.lineWidth = 3; rc.strokeRect(2, 2, 96, 96);
-      rc.fillStyle = bgCol; rc.beginPath(); rc.arc(50, 50, 39, 0, Math.PI * 2); rc.fill();
-    } else {
-      rc.fillStyle = bgCol; rc.beginPath(); rc.arc(50, 50, 44, 0, Math.PI * 2); rc.fill();
-      rc.strokeStyle = SIL.ink; rc.lineWidth = 2.6; rc.stroke();
-    }
+    if (framed) { rc.fillStyle = SIL.washi; rc.fillRect(2, 2, 96, 96); rc.strokeStyle = SIL.ink; rc.lineWidth = 3; rc.strokeRect(2, 2, 96, 96); }
     if (typeof Path2D === 'function' && CHARM_ART[id]) {
-      rc.save(); rc.translate(50, 50); rc.scale(0.76, 0.76); rc.translate(-50, -50);
-      CHARM_ART[id](charmPen(rc, bgCol));
-      rc.restore();
+      rc.save(); if (framed) { rc.translate(50, 50); rc.scale(0.9, 0.9); rc.translate(-50, -50); }
+      charmGround(rc, bgCol, id.length * 7 + id.charCodeAt(1));
+      rc.translate(50, 50); rc.scale(0.84, 0.84); rc.translate(-50, -50);
+      CHARM_ART[id](charmPen(rc));
+      rc.restore(); charmRough(v);
     }
     return charmCv[key] = v;
   }
@@ -8540,7 +8535,7 @@
             ${showPaging ? `<button id="parlorPrevChBtn" class="parlor-vista-nav prev" type="button" title="上一地區">‹</button><button id="parlorNextChBtn" class="parlor-vista-nav next" type="button" title="下一地區">›</button>` : ''}
             <div class="parlor-vista-overlay">
               <div class="parlor-vista-bottom" id="parlorVistaBottom">
-                <strong>${L(gm.zh, gm.ja, gm.en)}<i class="vista-more">ⓘ</i></strong>
+                <strong>${L(gm.zh, gm.ja, gm.en)}<i class="vista-more" aria-hidden="true">?</i></strong>
                 <small>${L(gm.descZh, gm.descJa, gm.descEn)}</small>
               </div>
             </div>
@@ -9475,7 +9470,7 @@
   async function endlessSubmit(wave, cash, secs) {
     if (!netHasServer() || !(wave > 0)) return;
     try {
-      const r = await ladderRpc('endless_submit', { p_name: ladderName(), p_wave: wave, p_cash: cash, p_secs: secs });
+      const r = await ladderRpc('endless_submit', { p_name: ladderName(), p_wave: wave, p_cash: Math.min(cash, Math.floor(1200 * Math.pow(1.7, wave))), p_secs: secs }); // 1200 × 1.7^波 是 endless.sql 收的上限
       endlessRank.stale = true;
       if (r && r.rank && endDesc && !endModal.classList.contains('hidden')) {
         endNote(L(`無盡榜第 ${r.rank} 名${r.new_best ? '，個人新高！' : ''}`,
@@ -11594,6 +11589,27 @@
     tsuru: [['紅紙鶴', '赤い折鶴', 'Red Crane'], ['金紙鶴', '金の折鶴', 'Gold Crane'], ['藍紙鶴', '青い折鶴', 'Blue Crane']],
     soda: [['青瓶汽水', '青いラムネ', 'Blue Soda'], ['草莓汽水', 'いちごラムネ', 'Berry Soda'], ['蜜柑汽水', 'みかんラムネ', 'Orange Soda']]
   };
+  const GLASS_NOTE = { // 每種花色一句話（2027-01-01 使用者：「商店的玻璃珠也沒有介紹」）
+    suika: ['切開才知道甜不甜', '切るまで甘さは分からない', 'Sweet or not? Cut it and see'],
+    daruma: ['滾倒了也會站起來', '転んでも起き上がる', 'Falls down, gets back up'],
+    temari: ['用線一圈一圈繞成的', '糸を一周ずつ巻いた玉', 'Wound by hand, turn by turn'],
+    ball: ['空地撿到的那一顆', '空き地で拾った一球', 'Found in the empty lot'],
+    kasa: ['下雨天轉著玩的傘', '雨の日に回して遊ぶ傘', 'Spun around on rainy days'],
+    neko: ['滾到哪裡，睡到哪裡', '転がった先で寝てしまう', 'Naps wherever it rolls'],
+    fuji: ['什麼時候看，顏色都不同', '見る時間で色が変わる', 'A new color every hour'],
+    nami: ['好像聽得到海浪聲', '波の音が聞こえそう', 'You can almost hear the sea'],
+    nekome: ['轉一轉，它會看著你', '回すと、こっちを見る', 'Turn it and it looks at you'],
+    tsubaki: ['一顆珠子，裝一朵花', '玉の中に花が一輪', 'One flower in one marble'],
+    record: ['滾起來像在放唱片', '転がるとレコードみたい', 'Rolls like a spinning record'],
+    chochin: ['晚上店門口的那盞燈', '夜の店先の明かり', 'The light outside at night'],
+    kinu: ['細絲包在玻璃裡', '細い糸をガラスに入れた', 'Fine threads inside glass'],
+    kingyo: ['祭典上撈回來的', '縁日ですくってきた', 'Scooped up at the festival'],
+    yuki: ['下了一整晚雪的小屋', '一晩中、雪が降った家', 'It snowed here all night'],
+    hanabi: ['把夏天的花火留下來', '夏の花火をそのまま', 'A summer night, kept'],
+    usagi: ['月亮上的兔子在搗麻糬', '月でうさぎが餅をつく', 'A rabbit pounds rice on the moon'],
+    tsuru: ['用一張紙折出來的', '紙一枚で折った鶴', 'Folded from a single sheet'],
+    soda: ['喝完才拿得到的彈珠', '飲み終えたら取れる玉', 'Yours when the bottle is empty']
+  };
   let glassTab = false, glassSel = '', glassArt = null, GL = null, glassRaf = 0;
   const glassFetch = () => glassArt || (glassArt = new Promise((ok, no) => {
     const s = document.createElement('script');
@@ -11626,7 +11642,8 @@
   }
   function buildGlass(box) {
     box.classList.add('glass');
-    box.insertAdjacentHTML('beforeend', '<div class="mbox-stage"><div class="mbox-cushion"><canvas width="480" height="480"></canvas></div><div class="mbox-info"><h3></h3><p></p><small></small></div><div class="mbox-acts"><button type="button" class="show-btn"></button></div></div><div class="mbox-tray"></div>');
+    box.insertAdjacentHTML('beforeend', '<div class="mbox-stage"><div class="mbox-cushion"><canvas width="480" height="480"></canvas></div><div class="mbox-info"><h3></h3><p></p><small></small></div><div class="mbox-acts"><button type="button" class="show-btn"></button></div><p class="glass-note"></p></div><div class="mbox-tray"></div>');
+    box.querySelector('.glass-note').textContent = L('闖關時，珠子換成這個樣子。數值不變', 'ステージの玉がこの見た目に。性能は同じ', 'Changes how your marble looks in stages. Stats stay the same');
     const $q = s => box.querySelector(s), hero = $q('.mbox-cushion canvas'), btn = $q('.mbox-acts button'), tray = $q('.mbox-tray');
     glassFetch().then(A => {
       const day = glassDay(), goods = A.today(day), q = glassSave(), own = () => q.own.filter(id => A.byId(id));
@@ -11634,7 +11651,7 @@
       const cells = [];
       const paint = () => {
         const got = q.own.includes(cur.id), on = q.on === cur.id, sale = goods.includes(cur);
-        $q('h3').textContent = glassName(cur.id); $q('.mbox-info p').textContent = L('只換樣子', '見た目だけ変わる', 'Looks only');
+        $q('h3').textContent = glassName(cur.id); $q('.mbox-info p').textContent = L(...GLASS_NOTE[cur.id.slice(0, -1)]);
         $q('.mbox-cushion').style.backgroundColor = heroGround(cur.pal[0]);
         btn.className = `show-btn${got && !on ? '' : on ? ' ghost' : ''}`;
         if (got) btn.textContent = on ? L('拿下', '外す', 'Take off') : L('換上', '使う', 'Use'); else btn.innerHTML = `${L('買', '購入', 'Buy')}<span class="cost"><i class="pu ingot"></i>${cur.price.toLocaleString()}</span>`;
@@ -12706,13 +12723,14 @@
     playTipDemo((c, t) => drawPartDemo(c, k, t));
     return true;
   }
-  function playTipDemo(draw, cv = document.querySelector('#perkTip .part-demo'), speed = 1) {
+  function playTipDemo(draw, cv = document.querySelector('#perkTip .part-demo'), speed = 1, turn = 0, turns = 1) { // turns > 1：幾張圖輪流演，沒輪到的停在演完的樣子
     const t0 = performance.now();
     const tick = now => {
       if (!cv.isConnected || !cv.offsetWidth) return;
       const c = cv.getContext('2d');
       c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 132, 88);
-      draw(c, Math.max(0, now - t0) / 1000 * speed % 2.2);
+      const s = Math.max(0, now - t0) / 1000 * speed, k = Math.floor(s / 2.2);
+      draw(c, k % turns === turn ? s % 2.2 : k < turn ? 0 : 2.19);
       requestAnimationFrame(tick);
     };
     if (cv) requestAnimationFrame(tick);
@@ -13014,10 +13032,12 @@
     return true;
   }
   const RAIN_CUT = 0.1, rainCashNow = () => Math.max(40, Math.round(currentWaveBill() * RAIN_CUT)); // 黃金雨：帳單一波跳好幾倍，22% 常比上一整張還多
+  const ENDLESS_CUT = 1e5; // 無盡裡「給帳單幾成」的小物，帳單最多算到這裡
+  const endlessBill = w => { const b = 1200 * Math.pow(1.55, w), p = Math.pow(10, Math.floor(Math.log10(b)) - 1); return Math.round(b / p) * p; }; // 只留兩位數字，不要零頭；量測 sim/endless.bench.mjs
   function currentWaveBill() {
     if (!run) return 0;
     let base = 0;
-    if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.7, run.wave)); // 改漲幅要同步 supabase/endless.sql 的上限；量測 sim/endless.bench.mjs
+    if (run.mode === 'endless') base = endlessBill(run.wave);
     else if (run.week) base = WEEK_BILLS[Math.min(run.wave, WEEK_WAVES - 1)];
     else if (run.mode === 'daily') {
       base = run.dayBills[Math.min(run.wave, run.dayBills.length - 1)];
@@ -13277,7 +13297,7 @@
       slowMoTimer: 0,
       slowMoScale: 1,
       feverFlash: 0,
-      hbBill: hbHas('kingyo') ? 0.95 : 1, // 金魚：整局帳單少 5%
+      hbBill: hbHas('kingyo') ? 0.95 : 1, // 飛星：整局帳單少 5%
       eventBillMult: 1,
       eventSlotBonus: 0,
       eventEdgeZero: false,
@@ -13978,6 +13998,11 @@
       tourExtra.innerHTML = '<canvas class="part-demo" width="264" height="176"></canvas>';
       playTipDemo((c, t) => drawSectDemo(c, st.demo, sectIcon(st.demo), t), tourExtra.querySelector('.part-demo'));
     }
+    if (st.duo && tourExtra) {
+      tourExtra.className = 'coach-extra sect-duo';
+      tourExtra.innerHTML = st.duo.map(id => `<div><b>${sealHtml([id])}${escHtml(sectTitle(id))}</b><canvas class="part-demo" width="264" height="176"></canvas><small>${escHtml(L(...SECT_SAY[id]))}</small></div>`).join('');
+      tourExtra.querySelectorAll('.part-demo').forEach((cv, i) => playTipDemo((c, t) => drawSectDemo(c, st.duo[i], sectIcon(st.duo[i]), t), cv, 0.9, i, st.duo.length));
+    }
     if (tourSkipBtn) tourSkipBtn.textContent = L('略過', 'スキップ', 'Skip');
     if (tourSkipBtn) tourSkipBtn.classList.toggle('hidden', steps.length < 2);
     if (tourNextBtn) tourNextBtn.textContent = st.btn;
@@ -14045,7 +14070,7 @@
   // Esc 與 Android 返回鍵共用：關掉最上面那個可以直接關的彈窗，有關到就回 true
   function closeTopModal() {
     if (backShowEnd) { backShowEnd(); return true; }
-    if (hb.page) { hb.page.close(); return true; }
+    if (hb.page) { hb.page.back(); return true; }
     const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
     for (const [mid, bid] of ESC_CLOSE) {
       const m = document.getElementById(mid);
@@ -14579,7 +14604,7 @@
     ] },
     // 流派第一次出現：還沒選派、補給上掛著兩塊牌子時，釘師傅來講；老玩家（存檔裡有舊提示 sect2 的紀錄）不補講
     { id: 'sect1', draft: true, when: r => !SECTS[r.sect] && !tourSeen('sect2') && (r.offer || []).some(p => sectTag(p)), steps: () => [
-      { ...NAIL(), target: '#draftChoices', title: L('「同一種零件，裝越多越賺。」', '「同じ部品は、付けるほど稼げる。」', '"The more of one part, the more it pays."'), body: L('「挑一種主打，叫流派。」\n「選掛牌的，我多留同款給你。」', '「主役を1つ決める。それが流派さ」\n「札付きを選べば、同じのを回すよ」', '"Pick one to build around."\n"Take a tagged card, I\'ll save more."'), demo: (run.offer || []).map(sectTag).find(Boolean) }
+      { ...NAIL(), target: '#draftChoices', title: L('「同一種零件，裝越多越賺。」', '「同じ部品は、付けるほど稼げる。」', '"The more of one part, the more it pays."'), body: L('「挑一種主打，叫流派。」\n「選掛牌的，我多留同款給你。」', '「主役を1つ決める。それが流派さ」\n「札付きを選べば、同じのを回すよ」', '"Pick one to build around."\n"Take a tagged card, I\'ll save more."'), duo: [...new Set((run.offer || []).map(sectTag).filter(Boolean))].slice(0, 2) }
     ] },
     // 2026-12-30 玩家回饋：不知道粗的釘子能換成零件、分不出粗釘細釘、怕拔下來就沒了
     { id: 'pegs', when: r => !r.coachStep && r.stage.id >= 1, steps: () => [
@@ -15153,7 +15178,7 @@
   // ---- 每個零件這一波賺了多少 ----
   // 只記帳，不影響錢、機率與物理。珠子身上的加值記在 b.src（零件 id → 幣值），落袋時照比例換成錢；
   // 當場給的現金直接算；賽錢箱等開箱才算；土俵算它多給的袋口倍率；風車分出來的珠子整顆算風車的
-  const BEST_SHOW = 1.3;
+  const BEST_SHOW = 1.7;
   function payMark(p) {
     if (run.vs || !isModPeg(p) || p.type === 'plank') return null;
     return { cash: run.cash, pot: run.saisenPot || 0, v: run.balls.map(o => o.val) };
@@ -15207,7 +15232,13 @@
     });
     return best && { id: best.id, sum: Math.round(best.sum) };
   }
-  // 波末：盤面壓暗，只留賺最多的那個零件亮著，旁邊掛一張紙札寫金額
+  // 這一波零件一共賺多少、全部進帳多少
+  function paySum() {
+    if (run.vs || !run.pegPay || run.pegPay.wave !== run.wave || !run.waveGot || run.waveGot.wave !== run.wave) return null;
+    const all = run.waveGot.sum, parts = Math.min(all, Math.round(Object.values(run.pegPay.by).reduce((a, e) => a + e.sum, 0)));
+    return parts > 0 ? { parts, all } : null;
+  }
+  // 波末：盤面壓暗，只留賺最多的那個零件亮著，旁邊掛一張紙札寫金額；盤面下方再寫零件一共賺多少
   function drawBestPart(c) {
     const sh = run.bestShow;
     if (!sh || sh.t < 0) return;
@@ -15235,6 +15266,18 @@
     c.fillStyle = '#a82b24'; c.fillText(money, x + lw + mw / 2, y + h / 2 + 1);
     c.fillStyle = '#fff8ea'; c.font = '900 17px "Noto Serif TC", serif';
     c.fillText(label, x + lw / 2, y + h / 2 + 1);
+    if (sh.pay) { // 紅色那段＝零件賺的占這一波的幾成
+      const cx = (22 + CHUTE_X) / 2, bw = 380, bx = cx - bw / 2, by = p.y > 420 ? 150 : 560;
+      c.fillStyle = '#f7ecd2'; c.fillRect(bx, by, bw, 84);
+      c.lineWidth = 2.5; c.strokeRect(bx, by, bw, 84);
+      c.textAlign = 'left'; c.fillStyle = '#a82b24'; c.font = '900 25px "Noto Serif TC", serif';
+      c.fillText(`${L('零件賺', '部品で', 'Parts')} ${usd(sh.pay.parts)}`, bx + 16, by + 28, 210);
+      c.textAlign = 'right'; c.fillStyle = INK; c.font = '900 18px "Noto Serif TC", serif';
+      c.fillText(`${L('這波', 'この波', 'Wave')} ${usd(sh.pay.all)}`, bx + bw - 16, by + 29, 130);
+      c.fillStyle = '#d9c8a0'; c.fillRect(bx + 16, by + 52, bw - 32, 16);
+      c.fillStyle = '#a82b24'; c.fillRect(bx + 16, by + 52, (bw - 32) * sh.pay.parts / sh.pay.all * Math.min(1, sh.t / 0.5), 16);
+      c.strokeRect(bx + 16, by + 52, bw - 32, 16);
+    }
     c.restore();
   }
 
@@ -15357,6 +15400,7 @@
     if (!run || !Number.isFinite(amount) || amount <= 0 || (run.train && run.train.over)) return; // 鐵門拉下後落袋的不算
     const safeAmt = Math.min(cap, Math.round(amount));
     run.cash = Math.min(99999999, run.cash + safeAmt);
+    if (!run.vs) { if (!run.waveGot || run.waveGot.wave !== run.wave) run.waveGot = { wave: run.wave, sum: 0 }; run.waveGot.sum += safeAmt; } // 這一波總共進帳多少，波末跟零件賺的比
     if (run.vs) {
       const o = run.vs.ctx === 1 ? 1 : 0;
       const chest = vsCharmVal(o, 'chest');
@@ -15517,7 +15561,7 @@
     maneki: [null, ['每撞 5 下，價值 x1.28', '5回当たるたびに価値 x1.28', 'Every 5 hits: value x1.28'], ['每撞 5 下，價值 x1.45', '5回当たるたびに価値 x1.45', 'Every 5 hits: value x1.45']],
     fuku_mallet: [null, ['正中央倍率 +7', '中央の倍率 +7', 'Center pocket +7x'], ['正中央倍率 +12', '中央の倍率 +12', 'Center pocket +12x']],
     get daruma_eye() { return [null, ...[[1.6, 3], [1.9, 4.5]].map(([j, g]) => oldParts() ? [`少撞 2 下就發動，給 ${g} 倍`, `必要回数 -2、効果 ${g}倍`, `2 fewer hits, pay x${g}`] : [`少撞 2 下，甕 x${j}、鑼 x${g}`, `必要回数 -2、甕 ${j}倍・ドラ ${g}倍`, `2 fewer hits. Daruma x${j}, Gong x${g}`])]; },
-    koban_pouch:   [null, ['過波多給帳單 25%（無盡最多 $2,500）', '波クリアで請求額の25%（無尽は最大 $2,500）', '+25% of the bill per clear (Endless: max $2,500)'], ['過波多給帳單 35%（無盡最多 $3,500）', '波クリアで請求額の35%（無尽は最大 $3,500）', '+35% of the bill per clear (Endless: max $3,500)']],
+    koban_pouch:   [null, ['過波多給帳單 25%（無盡最多 $25,000）', '波クリアで請求額の25%（無尽は最大 $25,000）', '+25% of the bill per clear (Endless: max $25,000)'], ['過波多給帳單 35%（無盡最多 $35,000）', '波クリアで請求額の35%（無尽は最大 $35,000）', '+35% of the bill per clear (Endless: max $35,000)']],
     kazaguruma: [null, ['風車分裂時，珠子價值 x1.8', '風車で分かれる時、玉の価値 x1.8', 'On split: value x1.8'], ['風車分裂時，珠子價值 x2.4', '風車で分かれる時、玉の価値 x2.4', 'On split: value x2.4']],
     kitsune_mask: [null, ['兩邊的袋子至少 x7', '両端のポケットは最低 x7', 'Edge pockets min x7'], ['兩邊的袋子至少 x10', '両端のポケットは最低 x10', 'Edge pockets min x10']],
     brass_polish: [null, ['每撞一根細銅釘，價值 +10%', '小釘に当たるたびに価値 +10%', 'Each fine pin hit: value +10%'], ['每撞一根細銅釘，價值 +18%', '小釘に当たるたびに価値 +18%', 'Each fine pin hit: value +18%']],
@@ -15526,7 +15570,7 @@
     get red_thread() { return [null, [`磁石 +$55，珠子多值 $${rtVal(2)}`, `招財磁石に当たると +$55、玉の価値 +$${rtVal(2)}`, `Magnet +$55, ball value +$${rtVal(2)}`], ['磁石 +$90，珠子多值 $40', '招財磁石に当たると +$90、玉の価値 +$40', 'Magnet +$90, ball value +$40']]; },
     lucky_dice:    [null, ['四成五機會 x1.7', '45%の確率で x1.7', '45% chance of x1.7 in a pocket'], ['六成機會 x2', '60%の確率で x2', '60% chance of x2 in a pocket']],
     kugi_nuki:     [null, ['每波多拔 2 次', '各波の釘抜き +2回', '+2 pulls per wave'], ['每波多拔 3 次', '各波の釘抜き +3回', '+3 pulls per wave']],
-    golden_ticket: [null, ['每波免費重抽 2 次，過波多給帳單 8%', '引き直し2回無料、波クリアで請求額の8%', '2 free rerolls a wave, +8% of the bill per clear'], ['重抽都免費，過波多給帳單 15%', '引き直し全部無料、波クリアで請求額の15%', 'All rerolls free, +15% of the bill per clear']],
+    golden_ticket: [null, ['每波免費重抽 2 次，過波多給帳單 8%（無盡最多 $8,000）', '引き直し2回無料、波クリアで請求額の8%（無尽は最大 $8,000）', '2 free rerolls a wave, +8% of the bill per clear (Endless: max $8,000)'], ['重抽都免費，過波多給帳單 15%（無盡最多 $15,000）', '引き直し全部無料、波クリアで請求額の15%（無尽は最大 $15,000）', 'All rerolls free, +15% of the bill per clear (Endless: max $15,000)']],
     tanuki_drum:   [null, ['每波多 2 顆珠', '各波の玉 +2個', '+2 balls per wave'], ['每波多 3 顆珠', '各波の玉 +3個', '+3 balls per wave']],
     oni_gawara: [null, ['進正中央，下一顆珠價值 x2.6', '中央に入ると、次の玉の価値 x2.6', 'Center: next ball value x2.6'], ['進正中央，下一顆珠價值 x3.6', '中央に入ると、次の玉の価値 x3.6', 'Center: next ball value x3.6']],
     ebisu_hook: [null, ['正中央旁邊那兩袋，倍率 +4', '中央のすぐ隣の2つ、倍率 +4', 'Pockets beside the center: +4x'], ['正中央旁邊那兩袋，倍率 +6', '中央のすぐ隣の2つ、倍率 +6', 'Pockets beside the center: +6x']],
@@ -21073,8 +21117,8 @@
     // 跟著帳單算（2026-12-19 使用者回報固定上限 $1,600 太低）：後期帳單十幾萬，固定金額等於沒效果
     const rate = kobanPouchRate(kobanLv);
     if (rate > 0) {
-      // 無盡照比例給會永遠打不完：約第 8 波起固定
-      const interest = Math.round((run.mode === 'endless' ? Math.min(waveBill, 10000) : waveBill) * rate);
+      // 無盡一直照比例給會打不完：帳單算到 $100,000 為止（約第 11 波起固定）
+      const interest = Math.round((run.mode === 'endless' ? Math.min(waveBill, ENDLESS_CUT) : waveBill) * rate);
       if (interest > 0) {
         earn(L('生息','利息','INT'), interest, '#1c5e48');
         if (kobanLv > 0) relicFire('koban_pouch');
@@ -21082,7 +21126,7 @@
     }
     const gtLv = relicLv('golden_ticket');
     if (gtLv >= 2) {
-      const gtCash = Math.round((run.mode === 'endless' ? Math.min(waveBill, 10000) : waveBill) * relicV('golden_ticket'));
+      const gtCash = Math.round((run.mode === 'endless' ? Math.min(waveBill, ENDLESS_CUT) : waveBill) * relicV('golden_ticket'));
       earn(L('特等券','特等券','VIP'), gtCash, '#a82b24');
       relicFire('golden_ticket');
     }
@@ -22024,12 +22068,124 @@
 
   // ---- 店面的客人：見過面的常客會坐在店裡，點一下聊你最近的成績 ----
   let hubTalk = { id: '', i: 0 }, hubGreet = false;
+  // 窗邊常客多備的話：原本一種狀況只有一句，兩三次就聽完（2027-01-01 使用者：「來首頁的人物對話內容太少，容易重複」）
+  const HUB_MORE = {
+    noodle: {
+      idle: [
+        ['「今天的蔥切得特別細，等一下嚐嚐看。」', '「今日のネギは細かく切れたよ。食べてみな。」', '"I cut the scallions extra fine today. Try some."'],
+        ['「攤子的輪子壞了，我剛剛才修好。」', '「屋台の車輪が外れてね、さっき直したところだ。」', '"My cart lost a wheel. I just fixed it."'],
+        ['「叉燒只剩三片了，我幫你藏一片。」', '「チャーシューは残り三枚。一枚隠しておくよ。」', '"Only three slices of pork left. I\'ll hide you one."'],
+        ['「天氣一涼，大家就想喝熱湯了。」', '「涼しくなると、みんな熱いスープが欲しくなる。」', '"Once it cools down, everyone wants hot soup."']
+      ],
+      win: [
+        ['「過了第 {n} 關？那今天多送你一顆蛋！」', '「第{n}台を抜けた？じゃあ卵をおまけだ！」', '"Cleared stage {n}? You get a free egg!"']
+      ],
+      near: [
+        ['「第 {n} 關差一點嘛，吃飽手就穩了。」', '「第{n}台は惜しかったな。食えば手も落ち着くさ。」', '"Stage {n} was close. Eat, and your hand steadies."']
+      ],
+      lose: [
+        ['「第 {n} 關沒過？沒關係，湯還熱著。」', '「第{n}台は駄目か。いいさ、スープはまだ熱いよ。」', '"No luck on stage {n}? The soup\'s still hot."']
+      ]
+    },
+    kid: {
+      idle: [
+        ['「我作業寫完了才來的，真的！」', '「宿題やってから来たんだよ。ほんとだよ！」', '"I did my homework first. Honest!"'],
+        ['「我今天打彈珠，輸掉兩顆了。」', '「今日ビー玉で、二つも取られちゃった。」', '"I lost two marbles today."'],
+        ['「我可以在旁邊看嗎？我不會吵你。」', '「横で見ててもいい？静かにしてるから。」', '"Can I watch? I\'ll be quiet."'],
+        ['「天黑前要回家，還可以再待一下下。」', '「暗くなる前に帰るんだ。あとちょっとだけ！」', '"I have to be home by dark. Just a bit longer!"']
+      ],
+      win: [
+        ['「第 {n} 關你怎麼打的？教我教我！」', '「第{n}台、どうやって打ったの？教えて！」', '"How did you beat stage {n}? Teach me!"']
+      ],
+      near: [
+        ['「第 {n} 關我在旁邊看，手心都流汗了！」', '「第{n}台、見てて手に汗かいちゃった！」', '"Watching stage {n} made my hands sweat!"']
+      ],
+      lose: [
+        ['「第 {n} 關下次一定會過，我幫你加油！」', '「第{n}台、次は勝てるよ。応援するね！」', '"You\'ll beat stage {n} next time. I\'ll cheer!"']
+      ]
+    },
+    rival: {
+      idle: [
+        ['「我跟你賭，下一個進門的人會戴帽子。」', '「賭けるか？次に入ってくる客は帽子をかぶってる。」', '"I bet the next one through that door wears a hat."'],
+        ['「今天運氣不錯，路上撿到一顆鈕扣。」', '「今日はついてる。道でボタンを拾ったぞ。」', '"Lucky day. I found a button on the road."'],
+        ['「我太太如果來了，就說沒看到我。」', '「女房が来たら、俺は見てないと言ってくれ。」', '"If my wife comes by, you never saw me."'],
+        ['「我只是來看看，今天真的不打。」', '「見に来ただけだ。今日は本当に打たないぞ。」', '"Just looking today. I\'m really not playing."']
+      ],
+      win: [
+        ['「第 {n} 關我賭你會過，總算贏一次。」', '「第{n}台、お前が勝つ方に賭けたんだ。やっと当たった。」', '"I bet you\'d clear stage {n}. I finally won one."']
+      ],
+      near: [
+        ['「第 {n} 關差一點？我也差一點就贏錢了。」', '「第{n}台は惜しかったか。俺ももう少しで儲かったのに。」', '"So close on stage {n}? So was my bet."']
+      ],
+      lose: [
+        ['「第 {n} 關輸了啊，我也賭輸，扯平了。」', '「第{n}台で負けたか。俺も賭けに負けた。おあいこだ。」', '"Lost stage {n}? I lost my bet too. We\'re even."']
+      ]
+    },
+    guard: {
+      idle: [
+        ['「今天每一班車都準時，我心情很好。」', '「今日は全部の汽車が時間どおりで、気分がいいです。」', '"Every train ran on time today. I\'m in a good mood."'],
+        ['「我的哨子不見了，你有看到嗎？」', '「笛が見当たらないんです。見かけませんでした？」', '"I can\'t find my whistle. Have you seen it?"'],
+        ['「站了一整天，終於可以坐一下了。」', '「一日立ちっぱなしで、やっと座れました。」', '"On my feet all day. A seat at last."'],
+        ['「下一班是夜車，我帶了兩個飯糰。」', '「次は夜汽車です。おにぎりを二つ持ってきました。」', '"Night train next. I packed two rice balls."']
+      ],
+      win: [
+        ['「第 {n} 關過了，我跟車上的客人都說了。」', '「第{n}台のこと、汽車のお客さんにも話しましたよ。」', '"I told my whole train you beat stage {n}."']
+      ],
+      near: [
+        ['「第 {n} 關就差一點，我都忘記呼吸了。」', '「第{n}台は惜しくて、息をするのを忘れました。」', '"Stage {n} was so close I forgot to breathe."']
+      ],
+      lose: [
+        ['「第 {n} 關先放著，火車也要停下來加水。」', '「第{n}台はひと休み。汽車も水を足しに止まりますから。」', '"Rest from stage {n}. Trains stop for water too."']
+      ]
+    },
+    nail: {
+      idle: [
+        ['「今天珠子的聲音很脆，天氣乾就會這樣。」', '「今日は玉の音が澄んでるね。空気が乾いてるのさ。」', '"The balls ring clear today. It\'s the dry air."'],
+        ['「我帶了鎚子來，不過今天只想坐著。」', '「金づちは持ってきたけど、今日は座っていたいね。」', '"I brought my hammer, but today I\'ll just sit."'],
+        ['「拉桿不用太用力，手輕一點比較準。」', '「力いっぱい引かなくていい。軽い方が狙えるよ。」', '"Don\'t yank the plunger. A light hand aims better."'],
+        ['「給我一杯茶就好，甜的我不能多吃。」', '「お茶だけでいいよ。甘い物は控えてるんでね。」', '"Just tea for me. I\'m off sweets."']
+      ],
+      win: [
+        ['「第 {n} 關過了？你的手越來越穩了。」', '「第{n}台を抜けた？手つきが落ち着いてきたね。」', '"Beat stage {n}? Your hand is getting steadier."']
+      ],
+      near: [
+        ['「第 {n} 關差一點，再打一次就會過了。」', '「第{n}台は惜しいね。もう一度打てば抜けるよ。」', '"Stage {n} was close. One more try will do it."']
+      ],
+      lose: [
+        ['「第 {n} 關輸了不丟臉，我也調壞過很多台。」', '「第{n}台で負けても恥じゃない。私も何台も駄目にしたよ。」', '"No shame in losing stage {n}. I\'ve ruined many boards."']
+      ]
+    },
+    broker: {
+      idle: [
+        ['「如果有警察來，就說我是賣菜的。」', '「警官が来たら、八百屋だと言ってくれ。」', '"If the police come, I sell vegetables."'],
+        ['「別問東西哪裡來的，問價錢就好。」', '「どこの品かは聞くな。値段だけ聞きな。」', '"Don\'t ask where it\'s from. Ask what it costs."'],
+        ['「你們這裡的椅子不錯，賣不賣？」', '「ここの椅子はいいな。売らねえか？」', '"Nice chairs you have. Are they for sale?"'],
+        ['「今天走了好多路，鞋底都磨破了。」', '「今日はよく歩いた。靴の底に穴が開いたよ。」', '"I walked so far today, I wore through my shoe."']
+      ],
+      win: [
+        ['「第 {n} 關過了？我早就說你有本事。」', '「第{n}台を抜けた？見込んだとおりだ。」', '"You beat stage {n}? I always said you could."']
+      ],
+      near: [
+        ['「第 {n} 關差一點，多一個零件就過了。」', '「第{n}台は惜しいな。部品があと一つあれば抜けたぜ。」', '"Close on stage {n}. One more part would do it."']
+      ],
+      lose: [
+        ['「第 {n} 關沒過？這種事我看多了，再來。」', '「第{n}台が駄目か。よくあることさ、もう一度だ。」', '"Stuck on stage {n}? I\'ve seen worse. Go again."']
+      ]
+    }
+  };
+  const hubPick = {}; // 同一批來客講同一句，換一批才換下一句，全部講過一輪才重來
+  function hubSay(id, kind) {
+    const all = [PATRONS[id].hub[kind], ...((HUB_MORE[id] || {})[kind] || [])], key = guestKey(), at = `${id}:${kind}`, p = hubPick[at];
+    if (!p) hubPick[at] = { key, k: Math.floor(Math.random() * all.length) };
+    else if (p.key !== key) { p.key = key; p.k += 1; }
+    return all[hubPick[at].k % all.length];
+  }
   function patronHubLine(id, i = 0, pitch = true) {
-    const h = PATRONS[id].hub, r = save.lastRun, hrs = r ? (Date.now() - r.t) / 36e5 : 1e9;
+    const r = save.lastRun, hrs = r ? (Date.now() - r.t) / 36e5 : 1e9;
     const day = t => new Date(t).toDateString(), on = r ? day(r.t) : '';
     const w = hrs < 1 ? L('剛剛', 'さっき', '') : on === day(Date.now()) ? L('今天', '今日', '') : on === day(Date.now() - 864e5) ? L('昨天', '昨日', '') : L('上次', 'この前', '');
     const kinds = [id === 'noodle' && negiLeft() && 'negi', pitch && patronPitch(id), r && (r.won ? 'win' : r.near ? 'near' : 'lose'), 'idle', patronGifted(id) && !(id === 'noodle' && negiLeft()) && 'gift'].filter(Boolean);
-    return L(...h[kinds[i % kinds.length]]).replace('{w}', w).replace('{n}', r ? r.s + 1 : '').replace('{s}', rivalBetSt() ? rivalBet().s + 1 : (rivalStage() || { id: 0 }).id + 1);
+    return L(...hubSay(id, kinds[i % kinds.length])).replace('{w}', w).replace('{n}', r ? r.s + 1 : '').replace('{s}', rivalBetSt() ? rivalBet().s + 1 : (rivalStage() || { id: 0 }).id + 1);
   }
   const patronGuests = () => PATRON_IDS.filter(id => patronSt(id).n > 0);
   // 客人會來來去去：打完一局或過一個小時就換一批，可能沒人、一位或兩位；聊完的先走
@@ -22539,67 +22695,116 @@
   const GREET_CHAT = {
     sp0: [
       ['「聽說有一種麵，沖熱水就能吃了。」|「那我這個攤子，以後還有人來嗎？」', '「湯をかけるだけで食える麺が出たらしい。」|「そしたら、うちの屋台に客は来るのかね？」', '"They sell noodles you just add hot water to."|"Who will come to my stall, then?"'],
-      ['「夏天的山笠祭，博多的男人都去扛山車。」|「我也扛了好幾天，麵攤只好休息。」', '「夏の山笠は、博多の男がみんな舁きに行く。」|「俺も出るから、屋台はしばらく休みだ。」', '"At the Yamakasa festival, every Hakata man carries a float."|"Me too, so the stall stays closed."']
+      ['「夏天的山笠祭，博多的男人都去扛山車。」|「我也扛了好幾天，麵攤只好休息。」', '「夏の山笠は、博多の男がみんな舁きに行く。」|「俺も出るから、屋台はしばらく休みだ。」', '"At the Yamakasa festival, every Hakata man carries a float."|"Me too, so the stall stays closed."'],
+      ['「我的湯要熬一整晚，鄰居都說味道很重。」|「結果他們喝醉了，還是第一個跑來吃。」', '「うちのスープは一晩炊くから、近所に臭いと言われる。」|「でも酔うと、その人たちが一番に食べに来るんだ。」', '"My broth cooks all night. The neighbors complain."|"After a few drinks, they\'re first in line."'],
+      ['「有人麵吃完了湯還很多，問我能不能加麵。」|「我就單賣麵給他，現在大家都學他。」', '「麺だけ食べ終えた客が、おかわりをくれと言うんだ。」|「麺だけ売ってやったら、みんな真似しだしたよ。」', '"A man ran out of noodles but had soup left."|"I sold him just noodles. Now everyone asks."'],
+      ['「昨天風很大，我的布棚被吹走了。」|「三個客人幫我追，追到河邊才抓到。」', '「昨日の風で、屋台の幕が飛んでってな。」|「客が三人で追いかけて、川べりで捕まえたよ。」', '"The wind took my stall\'s canvas yesterday."|"Three customers chased it down to the river."'],
+      ['「有個客人說要戒酒，把酒杯寄放在我這裡。」|「隔天他就來拿了，連一天都沒撐過。」', '「酒をやめると言って、杯を預けた客がいてな。」|「次の日に取りに来た。一日ももたなかったよ。」', '"A man quit drinking and left his cup with me."|"He came back for it the very next day."']
     ],
     sp1: [
       ['「泡完湯，一定要站著喝一瓶冰牛奶。」|「還要手叉著腰，我也不知道為什麼。」', '「湯上がりは、立ったまま冷たい牛乳を一本。」|「なぜか、みんな腰に手を当てるんですよ。」', '"After a bath, you drink cold milk standing up."|"One hand on your hip. Nobody knows why."'],
-      ['「最近很多人家裡都買洗衣機了。」|「冬天不用把手泡在冷水裡，我好羨慕。」', '「近ごろは、洗濯機を買う家が増えました。」|「冬に冷たい水を触らずに済むなんて、いいですね。」', '"So many homes are buying washing machines."|"No more cold water in winter. I\'m jealous."']
+      ['「最近很多人家裡都買洗衣機了。」|「冬天不用把手泡在冷水裡，我好羨慕。」', '「近ごろは、洗濯機を買う家が増えました。」|「冬に冷たい水を触らずに済むなんて、いいですね。」', '"So many homes are buying washing machines."|"No more cold water in winter. I\'m jealous."'],
+      ['「澡堂的牆上，常常會畫一座富士山。」|「有個小朋友問我，山是不是也來泡湯。」', '「銭湯の壁には、よく富士山が描いてあります。」|「山もお風呂に来たの、と小さい子に聞かれました。」', '"Bathhouse walls often have Mount Fuji on them."|"A little boy asked if the mountain came to bathe."'],
+      ['「客人忘在這裡的毛巾，已經有一整籃了。」|「來找的人，每個都說是最新的那條。」', '「忘れ物の手ぬぐいが、かごいっぱいになりました。」|「取りに来る人は、みんな一番新しいのを指すんです。」', '"I have a whole basket of forgotten towels."|"Everyone who comes back claims the newest one."'],
+      ['「冬至那天，要把柚子放進熱水裡一起泡。」|「有人泡到一半，就開始剝來吃了。」', '「冬至の日は、お湯に柚子を浮かべます。」|「途中で皮をむいて、食べ始める人がいるんですよ。」', '"On the winter solstice we float yuzu in the bath."|"Halfway through, someone always starts eating one."']
     ],
     sp2: [
       ['「以前的船都是木頭做的，現在都改用鐵了。」|「木船破了我會補，鐵船我就沒辦法了。」', '「昔の船は木だったが、今は鉄ばかりだ。」|「木なら直せるが、鉄は俺の手に負えん。」', '"Boats used to be wood. Now they\'re all steel."|"I can patch wood. Steel is beyond me."'],
-      ['「鄰居買了電視，整條街都擠去他家看。」|「摔角一開始，榻榻米都快被踩壞了。」', '「隣がテレビを買って、町中が見に来るんだ。」|「プロレスが始まると、畳が抜けそうになる。」', '"My neighbor got a TV. The whole street crowds in."|"When wrestling starts, the floor nearly gives way."']
+      ['「鄰居買了電視，整條街都擠去他家看。」|「摔角一開始，榻榻米都快被踩壞了。」', '「隣がテレビを買って、町中が見に来るんだ。」|「プロレスが始まると、畳が抜けそうになる。」', '"My neighbor got a TV. The whole street crowds in."|"When wrestling starts, the floor nearly gives way."'],
+      ['「新船下水那天，要把酒倒在船頭上。」|「我師傅每次都先喝一半，再倒一半。」', '「新しい船を下ろす日は、舳先に酒をかける。」|「うちの親方は、いつも半分飲んでからかけてた。」', '"We pour sake on a new boat\'s bow."|"My old master always drank half of it first."'],
+      ['「我看看天空，就知道明天會不會下雨。」|「可是廣播說得比我準，我有點不服氣。」', '「空を見れば、明日の雨くらい分かる。」|「だがラジオの方が当たる。ちょっと悔しいな。」', '"One look at the sky and I can tell if it\'ll rain."|"The radio gets it right more often. It stings."'],
+      ['「有個徒弟第一天來，就把尺鋸斷了。」|「他現在是我這裡手藝最好的一個。」', '「初日に、物差しを切っちまった弟子がいてな。」|「今じゃ、うちで一番腕がいい。」', '"An apprentice sawed my ruler in half on day one."|"Now he\'s the best hand I\'ve got."']
     ],
     sp3: [
       ['「最近年輕人約會，都去喝咖啡了。」|「我偷偷去過一次，那杯綠色汽水真漂亮。」', '「近ごろの若い人は、喫茶店で会うんどすな。」|「うちも一度だけ。緑のソーダ水がきれいで。」', '"Young couples go to coffee shops these days."|"I went once in secret. That green soda was lovely."'],
-      ['「路面電車一過，店裡的茶杯就會響。」|「聽習慣了，哪天沒響，我反而睡不著。」', '「市電が通ると、店の湯のみが鳴るんどす。」|「慣れてしもて、鳴らん日は眠れまへん。」', '"When the streetcar passes, my teacups rattle."|"I can\'t sleep without it now."']
+      ['「路面電車一過，店裡的茶杯就會響。」|「聽習慣了，哪天沒響，我反而睡不著。」', '「市電が通ると、店の湯のみが鳴るんどす。」|「慣れてしもて、鳴らん日は眠れまへん。」', '"When the streetcar passes, my teacups rattle."|"I can\'t sleep without it now."'],
+      ['「夏天太熱，我傍晚都會在門口灑水。」|「昨天沒看清楚，整桶灑到郵差身上。」', '「夏の夕方は、表に打ち水をするんどす。」|「昨日はよう見んと、郵便屋さんにかけてしもて。」', '"On summer evenings I splash water out front."|"Yesterday I got the mailman, the whole bucket."'],
+      ['「隔壁的女兒出嫁，整條街都去幫忙。」|「我哭得比她媽媽還大聲，真不好意思。」', '「お隣の娘さんがお嫁に行って、町中で手伝うたんどす。」|「お母さんより泣いてしもて、恥ずかしいわ。」', '"The girl next door got married. We all helped."|"I cried louder than her mother did."'],
+      ['「外地人都說，京都人講話會拐彎。」|「我只是問他要不要喝茶，他就趕快回家了。」', '「京都の人は遠回しに言う、と思われてますやろ。」|「お茶どうです、と聞いただけで帰らはりました。」', '"They say Kyoto folks never speak plainly."|"I offered a man tea and he hurried home."']
     ],
     sp4: [
       ['「很多人新婚旅行，都坐火車來箱根。」|「兩個人都不說話，一看就知道是相親的。」', '「新婚旅行で箱根に来る人が多くてね。」|「二人とも黙ってる。お見合いだとすぐ分かるよ。」', '"Many newlyweds take the train to Hakone."|"If neither one talks, it was an arranged match."'],
-      ['「聽說以後從東京到大阪，只要四個小時。」|「早上去，晚上就能回家，誰還要住旅館？」', '「東京から大阪まで、四時間で行ける汽車ができるとか。」|「日帰りできたら、誰が宿に泊まるんだい？」', '"They say Tokyo to Osaka will take only four hours."|"Home by night. Who will need an inn?"']
+      ['「聽說以後從東京到大阪，只要四個小時。」|「早上去，晚上就能回家，誰還要住旅館？」', '「東京から大阪まで、四時間で行ける汽車ができるとか。」|「日帰りできたら、誰が宿に泊まるんだい？」', '"They say Tokyo to Osaka will take only four hours."|"Home by night. Who will need an inn?"'],
+      ['「大涌谷的溫泉蛋，煮好了殼是黑的。」|「聽說吃一顆多活七年，我已經吃九顆了。」', '「大涌谷のゆで卵は、殻が真っ黒でね。」|「一つで寿命が七年延びるそうだ。もう九つ食べたよ。」', '"Eggs boiled at Owakudani come out black."|"Seven more years each, they say. I\'ve had nine."'],
+      ['「有客人把旅館的木屐穿回家了。」|「過了一個月才寄回來，還附了一盒餅乾。」', '「宿の下駄を履いたまま帰ったお客がいてね。」|「ひと月後に送ってきたよ。煎餅まで付けて。」', '"A guest walked home in our wooden sandals."|"He mailed them back a month later, with crackers."'],
+      ['「有兩個客人下棋，下到天亮還不睡。」|「我過去一看，兩個人都坐著睡著了。」', '「夜明けまで将棋を指す客が二人いてね。」|「のぞいてみたら、二人とも座ったまま寝てたよ。」', '"Two guests played shogi until dawn."|"I looked in. Both were asleep sitting up."']
     ],
     sp5: [
       ['「以前小樽的港口，鯡魚多到要用鏟子鏟。」|「現在都抓不到了，魚跑去哪裡也沒人知道。」', '「昔の小樽は、ニシンをすくうほど獲れた。」|「今はさっぱりだ。どこへ行ったのか誰も知らん。」', '"Otaru once had so much herring we used shovels."|"Now there\'s none. Nobody knows where they went."'],
-      ['「北海道的冬天，牛奶放外面會結冰。」|「別人買冰箱怕東西壞，我們是怕東西結冰。」', '「北海道の冬は、外の牛乳が凍る。」|「うちの冷蔵庫は、物を凍らせないために使うんだ。」', '"In Hokkaido, milk freezes on the doorstep."|"We buy fridges to keep things from freezing."']
+      ['「北海道的冬天，牛奶放外面會結冰。」|「別人買冰箱怕東西壞，我們是怕東西結冰。」', '「北海道の冬は、外の牛乳が凍る。」|「うちの冷蔵庫は、物を凍らせないために使うんだ。」', '"In Hokkaido, milk freezes on the doorstep."|"We buy fridges to keep things from freezing."'],
+      ['「來北海道玩的人，都會買一隻木頭熊。」|「我刻了三百隻，自己家一隻都沒有。」', '「北海道に来た人は、木彫りの熊を買って帰る。」|「三百は彫ったが、うちには一つもない。」', '"Visitors to Hokkaido all buy a carved bear."|"I\'ve made three hundred. I don\'t own one."'],
+      ['「雪積太高的時候，要從二樓的窗戶出門。」|「隔天雪化了，忘記的人就會摔下去。」', '「雪が積もると、二階の窓から出入りする。」|「雪が減ったのを忘れて、落ちるやつがいるんだ。」', '"When snow piles up, we leave by the upstairs window."|"Then it melts, and somebody forgets."'],
+      ['「暖爐旁邊那個位子，我坐了二十年。」|「現在被貓搶走了，我只好坐門口。」', '「ストーブの横は、二十年俺の席だった。」|「今は猫に取られて、俺は戸口だ。」', '"I sat by that stove for twenty years."|"The cat has it now. I sit by the door."']
     ],
     sp6: [
       ['「手錶很貴，大家都是分十個月慢慢付。」|「有人付完那天，還特地跑來跟我敬禮。」', '「時計は高いから、みんな十か月の月賦で買う。」|「払い終えた日に、わざわざ礼を言いに来た人がいたよ。」', '"Watches cost a lot. People pay over ten months."|"One man came back to bow on his last payment."'],
-      ['「每天早上六點半，廣播就會播體操。」|「我店裡的鐘，全部都照那個時間調。」', '「毎朝六時半に、ラジオで体操が始まる。」|「うちの時計は、全部それに合わせてるんだ。」', '"Radio exercises start at 6:30 every morning."|"I set every clock in my shop by them."']
+      ['「每天早上六點半，廣播就會播體操。」|「我店裡的鐘，全部都照那個時間調。」', '「毎朝六時半に、ラジオで体操が始まる。」|「うちの時計は、全部それに合わせてるんだ。」', '"Radio exercises start at 6:30 every morning."|"I set every clock in my shop by them."'],
+      ['「有人拿鬧鐘來修，說早上都不會響。」|「我看了一下，他從來沒有上過發條。」', '「鳴らないと言って、目覚ましを持ってきた人がいてね。」|「見たら、一度もねじを巻いてなかったよ。」', '"A man said his alarm clock never rang."|"He had never once wound it."'],
+      ['「火車晚了一分鐘，站長就跑來問我時間。」|「我說是你的車慢，不是我的鐘快。」', '「汽車が一分遅れて、駅長が時間を聞きに来た。」|「遅いのはそっちの汽車だと言ってやったよ。」', '"A train ran a minute late. The stationmaster came to me."|"I told him my clock wasn\'t the one that was off."'],
+      ['「學校有個鐘，常常拿來給我修。」|「原來是學生偷偷撥快，想早點放學。」', '「学校の時計が、よく修理に来るんだ。」|「早く帰りたい生徒が、こっそり進めてたのさ。」', '"The school kept bringing me the same clock."|"Kids were setting it fast to go home early."']
     ],
     sp7: [
       ['「東京蓋了一座鐵塔，高三百三十三公尺。」|「我爬到一半腳就軟了，不要告訴別人。」', '「東京に、三百三十三メートルの塔が建ったろう。」|「途中で足がすくんだ。誰にも言うなよ。」', '"Tokyo has a tower now, 333 meters tall."|"My legs gave out halfway up. Tell no one."'],
-      ['「假日的電影院，連走道都站滿人。」|「我看了兩個小時，只看到前面那個人的頭。」', '「休みの日の映画館は、通路まで人でいっぱいだ。」|「二時間見て、見えたのは前の人の頭だけだったよ。」', '"On holidays, people fill even the cinema aisles."|"Two hours, and all I saw was the head in front."']
+      ['「假日的電影院，連走道都站滿人。」|「我看了兩個小時，只看到前面那個人的頭。」', '「休みの日の映画館は、通路まで人でいっぱいだ。」|「二時間見て、見えたのは前の人の頭だけだったよ。」', '"On holidays, people fill even the cinema aisles."|"Two hours, and all I saw was the head in front."'],
+      ['「現在的小孩放學，都跑去空地打棒球。」|「我家的窗戶，今年已經破三塊了。」', '「近ごろの子は、学校が終わると空き地で野球だ。」|「うちの窓は、今年もう三枚割れとるよ。」', '"Kids play baseball in the empty lot after school."|"I\'ve lost three windows this year."'],
+      ['「夏天晚上，大家都把椅子搬到門口乘涼。」|「坐著聊一聊，整條街的事我都知道了。」', '「夏の夜は、みんな表に縁台を出して涼むんだ。」|「話を聞いとるだけで、町中のことが分かるよ。」', '"On summer nights we all sit out on the street."|"By bedtime I know everyone\'s business."'],
+      ['「年底大家一起搗麻糬，我負責翻。」|「去年差點被打到手，今年換我來搗。」', '「暮れの餅つきで、わしは返す役だった。」|「去年は手を打たれかけたから、今年はつく方だ。」', '"At year\'s end we pound rice cakes. I turn the dough."|"The mallet nearly got me. This year I swing it."']
     ],
     sp8: [
       ['「銀座的燈，每年都越來越多。」|「晚上站在街上，連報紙都看得清楚。」', '「銀座の明かりは、毎年増えていくの。」|「夜でも、通りで新聞が読めるのよ。」', '"Ginza has more lights every year."|"You can read a newspaper on the street at night."'],
-      ['「現在大家都在轉呼拉圈，我也買了一個。」|「轉了三下，隔天腰痛到不能開店。」', '「フラフープが流行って、私も買ったの。」|「三回まわしたら、次の日は腰が痛くてお休みよ。」', '"Everyone has a hula hoop now, so I bought one."|"Three spins, and my back closed the club for a day."']
+      ['「現在大家都在轉呼拉圈，我也買了一個。」|「轉了三下，隔天腰痛到不能開店。」', '「フラフープが流行って、私も買ったの。」|「三回まわしたら、次の日は腰が痛くてお休みよ。」', '"Everyone has a hula hoop now, so I bought one."|"Three spins, and my back closed the club for a day."'],
+      ['「最近大家都去燙頭髮，一坐就是一下午。」|「我燙完回家，連我的狗都不認得我。」', '「近ごろはみんなパーマよ。午後いっぱいかかるの。」|「帰ったら、うちの犬に吠えられちゃった。」', '"Everyone\'s getting perms. It takes all afternoon."|"When I got home, my own dog barked at me."'],
+      ['「有個客人想學跳舞，每個星期都來。」|「他踩了我二十次，現在終於會說對不起了。」', '「踊りを習いたいって、毎週来るお客さんがいるの。」|「二十回足を踏まれて、やっと謝るのを覚えたわ。」', '"A customer comes every week to learn to dance."|"After twenty stomped toes, he\'s learned to say sorry."'],
+      ['「我買了一支口紅，貴得要命。」|「一直捨不得擦，放到現在還是新的。」', '「とっても高い口紅を買ったの。」|「もったいなくて、まだ新品のままよ。」', '"I bought a terribly expensive lipstick."|"I can\'t bear to use it. It\'s still brand new."']
     ],
     sp9: [
       ['「我小時候，一錢就能買到一顆糖。」|「現在一錢已經不能用了，我還留著一枚。」', '「子どもの頃は、一銭で飴が買えた。」|「もう使えない金だが、一枚だけ取ってある。」', '"As a boy I could buy candy for one sen."|"You can\'t spend them now. I still keep one."'],
-      ['「常有人問我，硬幣中間為什麼要有洞。」|「不用看，用手一摸就知道是哪一種。」', '「硬貨の穴は何のためか、とよく聞かれる。」|「見なくても、触れば分かるようにだよ。」', '"People ask why some coins have a hole."|"So your fingers can tell them apart."']
+      ['「常有人問我，硬幣中間為什麼要有洞。」|「不用看，用手一摸就知道是哪一種。」', '「硬貨の穴は何のためか、とよく聞かれる。」|「見なくても、触れば分かるようにだよ。」', '"People ask why some coins have a hole."|"So your fingers can tell them apart."'],
+      ['「以前我走路上班，要走一個小時。」|「現在坐車只要十分鐘，我反而常常遲到。」', '「昔は一時間歩いて会社へ通ったものだ。」|「今は車で十分なのに、かえってよく遅れる。」', '"I used to walk an hour to work."|"Now it\'s ten minutes by car, and I\'m often late."'],
+      ['「零用錢都是我太太給的，一個月一次。」|「別人以為我很有錢，其實口袋常常是空的。」', '「小遣いは月に一度、家内からもらっている。」|「金持ちに見えるらしいが、財布はいつも空だ。」', '"My wife gives me pocket money once a month."|"People think I\'m rich. My wallet is empty."'],
+      ['「我的字很醜，請帖都請別人幫我寫。」|「上次自己寫了一張，客人就跑錯地方了。」', '「字が下手で、招待状はいつも人に頼む。」|「一度自分で書いたら、客が違う店へ行ってしまった。」', '"My handwriting is awful. Others write my invitations."|"I wrote one myself and the guest went elsewhere."']
     ],
     noodle: [
       ['「我們晚上賣麵，都要吹小喇叭叫客人。」|「小孩一聽到就不睡，他們媽媽都來罵我。」', '「夜の屋台は、チャルメラを吹いて回るんだ。」|「子どもが起きちまって、母親によく叱られるよ。」', '"At night we blow a little horn to call customers."|"It wakes the kids, and their moms scold me."'],
-      ['「賣豆腐的也吹喇叭，跟我差不多。」|「有人拿著鍋子跑來，結果我只有麵。」', '「豆腐屋もラッパを吹くから、よく間違われる。」|「鍋を持って走ってきた人に、麺を売ったよ。」', '"The tofu man blows a horn too."|"People run to me with a pot. I only have noodles."']
+      ['「賣豆腐的也吹喇叭，跟我差不多。」|「有人拿著鍋子跑來，結果我只有麵。」', '「豆腐屋もラッパを吹くから、よく間違われる。」|「鍋を持って走ってきた人に、麺を売ったよ。」', '"The tofu man blows a horn too."|"People run to me with a pot. I only have noodles."'],
+      ['「有個學生沒帶錢，我說下次再付就好。」|「過了三年他真的來了，還穿著新西裝。」', '「金を忘れた学生に、今度でいいと言ったんだ。」|「三年たって払いに来たよ。新しい背広でね。」', '"A student forgot his money. I said pay me later."|"Three years on he came back, in a new suit."'],
+      ['「下雨天客人少，我就多煮一顆蛋自己吃。」|「結果下了一個星期，我胖了兩公斤。」', '「雨の日は暇で、つい卵をゆでて食っちまう。」|「一週間降ったら、二キロ太ったよ。」', '"Rainy days are slow, so I boil myself an egg."|"It rained all week. I gained two kilos."'],
+      ['「有隻狗每天晚上都跟著我的攤子走。」|「牠不吃麵，只等客人的叉燒掉下來。」', '「毎晩、屋台についてくる犬がいるんだ。」|「麺は食わない。客が落とすチャーシュー待ちさ。」', '"A dog follows my cart every night."|"He skips the noodles and waits for dropped pork."']
     ],
     kid: [
       ['「有個叔叔騎腳踏車來，給我們看圖講故事。」|「買他的糖才能站前面，我都站最後面。」', '「自転車のおじさんが、紙芝居をしに来るんだ。」|「飴を買うと前で見られる。ぼくはいつも一番後ろ。」', '"A man comes by bike and tells picture stories."|"Buy his candy and you stand in front. I\'m in back."'],
-      ['「暑假每天早上都要做體操，去了就蓋一個章。」|「我只差一天就蓋滿了，好不甘心！」', '「夏休みは毎朝ラジオ体操。行くとハンコがもらえる。」|「あと一日で全部だったのに、くやしい！」', '"Every summer morning we exercise and get a stamp."|"I missed just one day. So close!"']
+      ['「暑假每天早上都要做體操，去了就蓋一個章。」|「我只差一天就蓋滿了，好不甘心！」', '「夏休みは毎朝ラジオ体操。行くとハンコがもらえる。」|「あと一日で全部だったのに、くやしい！」', '"Every summer morning we exercise and get a stamp."|"I missed just one day. So close!"'],
+      ['「學校中午會給我們喝脫脂牛奶，好難喝。」|「我都捏著鼻子，一口氣把它喝完！」', '「給食の脱脂粉乳って、すごくまずいんだ。」|「鼻をつまんで、いっきに飲んじゃう！」', '"School lunch comes with powdered milk. Yuck!"|"I pinch my nose and gulp it all down."'],
+      ['「我抓到一隻獨角仙，好大一隻！」|「帶去學校就飛走了，老師嚇一大跳。」', '「でっかいカブトムシをつかまえたんだ！」|「学校で飛んじゃって、先生がひっくり返ったよ。」', '"I caught a huge beetle!"|"It flew off in class and scared the teacher."'],
+      ['「媽媽叫我帶空瓶子，去店裡裝醬油。」|「我在路上打彈珠，瓶子就打破了。」', '「空き瓶を持って、しょうゆを買いに行ったんだ。」|「途中でビー玉してたら、瓶が割れちゃった。」', '"Mom sent me with an empty bottle for soy sauce."|"I stopped to play marbles and broke it."']
     ],
     rival: [
       ['「我跟人打賭摔角誰會贏，在街上看電視。」|「人太多，我什麼都沒看到，錢就輸掉了。」', '「街頭テレビのプロレスで、勝つ方に賭けたんだ。」|「人だかりで何も見えないうちに、負けてたよ。」', '"I bet on the wrestling, on the TV in the street."|"Too crowded to see a thing. I lost anyway."'],
-      ['「我存了三個月的錢，想買一台收音機。」|「路過彈珠店，最後只買得起電池。」', '「三か月ためて、ラジオを買うつもりだった。」|「途中で玉を打って、買えたのは電池だけさ。」', '"I saved three months for a radio."|"Then I passed a parlor. I could afford the batteries."']
+      ['「我存了三個月的錢，想買一台收音機。」|「路過彈珠店，最後只買得起電池。」', '「三か月ためて、ラジオを買うつもりだった。」|「途中で玉を打って、買えたのは電池だけさ。」', '"I saved three months for a radio."|"Then I passed a parlor. I could afford the batteries."'],
+      ['「我跟太太說，今天一定不跟人打賭。」|「她說賭我做不到，結果我又輸了。」', '「今日は絶対に賭けないと、女房に言ったんだ。」|「無理な方に賭けると言われて、また負けたよ。」', '"I told my wife I wouldn\'t bet all day."|"She bet I couldn\'t. I lost again."'],
+      ['「我買過一張彩券，只差一個號碼。」|「現在還放在皮夾裡，看一次氣一次。」', '「宝くじで、番号が一つ違いだったことがある。」|「まだ財布に入れてるよ。見るたびに腹が立つ。」', '"I missed the lottery by one number once."|"It\'s still in my wallet. Makes me mad every time."'],
+      ['「我跟麵攤老闆賭，我可以吃十碗。」|「吃到第八碗就不行了，還要付十碗的錢。」', '「屋台のおやじと、十杯食えるか賭けたんだ。」|「八杯で降参して、十杯分払わされたよ。」', '"I bet the noodle man I could eat ten bowls."|"I quit at eight and paid for all ten."']
     ],
     guard: [
       ['「春天的火車上，都是要去東京工作的孩子。」|「才十五歲，媽媽在月台上追著車跑。」', '「春の汽車は、東京へ働きに出る子でいっぱいです。」|「まだ十五歳で。お母さんがホームを走って見送るんです。」', '"In spring my train is full of kids off to work in Tokyo."|"Just fifteen. Their mothers run along the platform."'],
-      ['「火車上賣的熱茶，是裝在小茶壺裡的。」|「很多人捨不得丟，都帶回家繼續用。」', '「汽車で売るお茶は、小さな土瓶に入っています。」|「捨てるのが惜しくて、持って帰る人が多いんですよ。」', '"Tea on the train comes in a tiny clay pot."|"Most people can\'t bear to toss it. They take it home."']
+      ['「火車上賣的熱茶，是裝在小茶壺裡的。」|「很多人捨不得丟，都帶回家繼續用。」', '「汽車で売るお茶は、小さな土瓶に入っています。」|「捨てるのが惜しくて、持って帰る人が多いんですよ。」', '"Tea on the train comes in a tiny clay pot."|"Most people can\'t bear to toss it. They take it home."'],
+      ['「冬天有些火車進站，車頂上都是雪。」|「小朋友一看就知道，那是從北邊來的車。」', '「冬は、屋根に雪をのせた汽車が着くんです。」|「北から来た汽車だと、子どもたちはすぐ分かります。」', '"In winter some trains arrive with snow on the roof."|"The kids know at once they came from the north."'],
+      ['「客人忘在車上的雨傘，一天有十幾把。」|「下雨時沒人忘，雨一停就全部忘了。」', '「汽車の忘れ物は、傘が一日に十本以上です。」|「雨がやむと、みなさん忘れてしまうんですよ。」', '"I collect ten forgotten umbrellas a day."|"The moment the rain stops, so does their memory."'],
+      ['「火車過山洞前，要趕快把窗戶關起來。」|「慢一點的話，臉就會被煤煙燻黑。」', '「トンネルの前には、急いで窓を閉めるんです。」|「遅れると、煤で顔が真っ黒になりますよ。」', '"You must shut the windows before a tunnel."|"Too slow, and the smoke turns your face black."']
     ],
     nail: [
       ['「我家的冰箱不用電，是放一大塊冰進去。」|「冰塊化了就要再買，夏天一天要買一次。」', '「うちの冷蔵庫は電気じゃない。氷を入れるんだよ。」|「溶けたらまた買う。夏は毎日だね。」', '"My icebox has no plug. You put in a block of ice."|"It melts, you buy more. Every day in summer."'],
-      ['「我們那條街，只有一家有電話。」|「有人找我，那家太太就要跑來敲我的門。」', '「うちの通りで、電話があるのは一軒だけ。」|「私にかかると、奥さんが走って呼びに来るのさ。」', '"Only one house on my street has a phone."|"If it\'s for me, the wife runs over and knocks."']
+      ['「我們那條街，只有一家有電話。」|「有人找我，那家太太就要跑來敲我的門。」', '「うちの通りで、電話があるのは一軒だけ。」|「私にかかると、奥さんが走って呼びに来るのさ。」', '"Only one house on my street has a phone."|"If it\'s for me, the wife runs over and knocks."'],
+      ['「年輕的時候，工廠裡只有我一個女的。」|「他們笑我拿不動鎚子，後來都來找我學。」', '「若い頃、工場に女は私一人だったよ。」|「金づちも持てまいと笑った連中が、後で習いに来たね。」', '"When I was young, I was the only woman in the shop."|"They laughed. Later they came to learn from me."'],
+      ['「我醃的蘿蔔，鄰居每年都來要。」|「今年鹽放太多了，沒有人敢跟我說。」', '「私の漬物は、毎年近所がもらいに来るんだ。」|「今年は塩が多すぎたのに、誰も言わないんだよ。」', '"The neighbors ask for my pickles every year."|"This year they\'re too salty. No one dares tell me."'],
+      ['「我現在眼睛不好，穿針要叫隔壁小孩來。」|「穿一次給他一顆糖，他每天都來問。」', '「目が悪くてね、針の糸は隣の子に通してもらう。」|「飴を一つやったら、毎日来るようになったよ。」', '"My eyes are bad. The boy next door threads my needle."|"I gave him a candy. Now he comes every day."']
     ],
     broker: [
       ['「剛打完仗那幾年，米比錢還好用。」|「我拿一雙皮鞋，只換到一小袋米。」', '「戦争のすぐ後は、金より米が強かった。」|「革靴を一足出して、米が小袋ひとつさ。」', '"Right after the war, rice beat money."|"A pair of leather shoes got me one small bag."'],
-      ['「百貨公司的頂樓，有給小孩玩的飛機。」|「我偷偷坐過一次，頭暈到走不下樓。」', '「デパートの屋上に、子どもの乗る飛行機があるだろ。」|「こっそり乗ったら、目が回って降りられなかった。」', '"The department store roof has a plane ride for kids."|"I tried it in secret. Got too dizzy to walk."']
+      ['「百貨公司的頂樓，有給小孩玩的飛機。」|「我偷偷坐過一次，頭暈到走不下樓。」', '「デパートの屋上に、子どもの乗る飛行機があるだろ。」|「こっそり乗ったら、目が回って降りられなかった。」', '"The department store roof has a plane ride for kids."|"I tried it in secret. Got too dizzy to walk."'],
+      ['「有人跟我買了一支手錶，高興得不得了。」|「我說會走就好，別拿去給鐘錶店看。」', '「時計を買って、大喜びした客がいてな。」|「動けばいいだろ、時計屋には見せるなよと言ったさ。」', '"A man bought a watch from me. He was thrilled."|"I said, it runs. Just don\'t show a watchmaker."'],
+      ['「以前我揹著米坐火車，最怕警察上車。」|「我說那是枕頭，警察就坐下來跟我聊天。」', '「昔は米を担いで汽車に乗った。警官が怖くてな。」|「枕だと言ったら、隣に座って話し込まれたよ。」', '"I used to carry rice by train and dread the police."|"I said it was a pillow. The officer sat and chatted."'],
+      ['「我想開一家正常的店，招牌都做好了。」|「可是我白天爬不起來，只好繼續晚上賣。」', '「まともな店を出そうと、看板まで作ったんだ。」|「だが昼は起きられねえ。それで夜のままさ。」', '"I meant to open a proper shop. I had a sign made."|"But I can\'t get up by day, so I still sell at night."']
     ]
   };
   const GREET_IDLE = 30 * 60e3, GREET_AWAY = 3 * 864e5;
@@ -22661,8 +22866,7 @@
     if (own) tips = [{ id, say: patronHubLine(id, 0), btn: own.btn, go: own.go }];
     const talk = !sell && !lend && !(own && patronMust().includes(id)) && !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
     if (talk) {
-      let k = Math.floor(Math.random() * talk.length);
-      if (st.chat && st.chat[id] === k) k = (k + 1) % talk.length;
+      const last = st.chat && st.chat[id], k = Number.isInteger(last) ? (last + 1) % talk.length : Math.floor(Math.random() * talk.length); // 照順序輪，全部聽過才重來
       save.greet = { ...st, t: now, n: n + 1, who: id, chat: { ...(st.chat || {}), [id]: k } };
       persist();
       const g = { id, page: 0, tip: null, say: () => { g.lines = L(...talk[k]).split('|'); } };
@@ -22741,7 +22945,7 @@
     { id: 'kiku', name: ['菊', '菊', 'KIKU'], cost: 3000, seats: 30, mins: 10, fx: ['開局多 1 顆珠', '最初の波 玉+1', '+1 marble to start'], tag: ['珠+1', '玉+1', '+1 marble'] },
     { id: 'yanagi', name: ['柳', '柳', 'YANAGI'], cost: 4500, seats: 45, mins: 15, fx: ['開局多開 3 層花瓣', '最初の花弁+3枚', '+3 petals to start'], tag: ['花瓣+3', '花弁+3', '+3 petals'] },
     { id: 'senrin', name: ['千輪', '千輪', 'SENRIN'], cost: 6000, seats: 60, mins: 20, fx: ['開局多 2 個零件', '最初の部品+2', '+2 parts to start'], tag: ['零件+2', '部品+2', '+2 parts'] },
-    { id: 'kingyo', name: ['金魚', '金魚', 'KINGYO'], cost: 9000, seats: 90, mins: 25, fx: ['帳單少 5%', '請求額 5%引き', 'Bills −5%'], tag: ['帳單−5%', '請求額−5%', 'bills −5%'] },
+    { id: 'kingyo', name: ['飛星', '飛び星', 'STARS'], cost: 9000, seats: 90, mins: 25, fx: ['帳單少 5%', '請求額 5%引き', 'Bills −5%'], tag: ['帳單−5%', '請求額−5%', 'bills −5%'] },
     { id: 'shaku', name: ['尺玉', '尺玉', 'SHAKU'], cost: 12000, seats: 120, mins: 30, fx: ['開局送 1 件小物', '最初に縁起物ひとつ', '1 free relic to start'], tag: ['小物+1', '縁起物+1', '+1 relic'] }
   ];
   const HB_TIP = 50, HB_DAY = 3; // 每人領多少、一天放幾發（伺服器也擋）
@@ -22755,7 +22959,7 @@
   const hbSee = id => { const h = hbSave(); if (!h.seen.includes(id)) h.seen = h.seen.concat(id).slice(-30); persist(); };
   const hbFetch = () => hbArt || (hbArt = new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = './hanabi.js?v=2'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
+    s.src = './hanabi.js?v=5'; s.onload = () => (window.SHOWA_HANABI ? ok(window.SHOWA_HANABI) : no(new Error('hanabi')));
     s.onerror = () => { hbArt = null; s.remove(); no(new Error('hanabi')); };
     document.head.appendChild(s);
   }));
@@ -22855,7 +23059,7 @@
   }
   if (!globalThis.__SHOWA_HEADLESS) setInterval(hbTick, 1000);
 
-  // 大畫面：下面五顆花火玉，按住 0.9 秒點火。貴的東西不能一碰就花掉
+  // 大畫面：下面五顆花火玉。先看免費（只有自己看得到）；點火再問一次才扣錢（2027-01-01 使用者：「沒有預覽也沒有說明，我就直接被吃了3000」）
   function hbOpen(watch) {
     if (hb.page) return;
     hbStop();
@@ -22863,18 +23067,20 @@
     el.innerHTML = `<div class="hb-app"><div class="hb-stage"></div>
       <div class="hb-top"><button class="hb-back" type="button">‹ ${L('返回', '戻る', 'Back')}</button><div class="hb-side"><div class="hb-gold"><i class="pu ingot"></i><span></span></div></div></div>
       <div class="hb-say"><p><b></b><span></span></p><canvas width="240" height="300"></canvas></div>
-      <div class="hb-panel"><div class="hb-rack"></div><div class="hb-info"></div><button class="hb-fire" type="button"><i></i><span></span></button></div></div>`;
-    document.body.appendChild(el);
+      <div class="hb-panel"><div class="hb-rack"></div><div class="hb-info"></div><div class="hb-act"><button class="hb-look" type="button"></button><button class="hb-fire" type="button"></button></div></div></div>`;
+    document.body.appendChild(el); document.body.classList.add('hb-on');
     const $q = c => el.querySelector(c), app = $q('.hb-app'), fire = $q('.hb-fire'), say = $q('.hb-say');
-    let E = null, pick = 0, hold = 0, note = '', sayT = 0, wait = 2;
-    HB_KINDS.forEach((k, i) => { if (save.gems >= k.cost && !hbLeft(k.id)) pick = i; });
+    const look = $q('.hb-look');
+    let E = null, pick = 0, ask = 0, note = '', sayT = 0, wait = 2, demo = false; // 一打開選最便宜的，不要替玩家選貴的
     const full = () => hb.my.length >= HB_DAY;
     const paint = () => {
       const k = HB_KINDS[pick], lit = hbLeft(k.id) > 0;
       $q('.hb-gold span').textContent = comma(save.gems);
       [...$q('.hb-rack').children].forEach((b, i) => { b.className = i === pick ? 'on' : ''; b.setAttribute('aria-pressed', i === pick); const on = hbLeft(HB_KINDS[i].id) > 0; b.classList.toggle('lit', on); b.lastChild.textContent = on ? hbClock(HB_KINDS[i].id) : comma(HB_KINDS[i].cost); });
       $q('.hb-info').textContent = note || (lit ? L(...k.fx) : L(`全服${k.fx[0]}・${k.mins} 分鐘`, `全員 ${k.fx[1]}・${k.mins}分`, `Everyone: ${k.fx[2]} · ${k.mins} min`));
-      fire.children[1].textContent = hb.firing ? '…' : lit ? L('還亮著', 'まだ咲いてます', 'Still lit') : full() ? L('明天再放', 'また明日', 'Back tomorrow') : L('按住點火', '長押しで点火', 'Hold to light');
+      if (ask) $q('.hb-info').textContent = L(`花 ${comma(k.cost)} 金錠，放給大家看？`, `金塊 ${comma(k.cost)} で、みんなに打ち上げる？`, `Spend ${comma(k.cost)} ingots to light it for everyone?`);
+      look.textContent = ask ? L('先不要', 'やめる', 'Not now') : L('先看', '試し見', 'Preview');
+      fire.textContent = hb.firing ? '…' : ask ? L('放', '打つ', 'Light it') : lit ? L('還亮著', 'まだ咲いてます', 'Still lit') : full() ? L('明天再放', 'また明日', 'Back tomorrow') : L(`點火　${comma(k.cost)}`, `点火　${comma(k.cost)}`, `Light · ${comma(k.cost)}`);
     };
     const speak = (name, doll, tip, secs) => {
       const v = say.querySelector('canvas'); if (window.drawStoryCut && v.dataset.id !== doll) { v.dataset.id = doll; window.drawStoryCut(v, doll); }
@@ -22890,7 +23096,7 @@
       });
     };
     const shake = () => { const g = $q('.hb-gold'); g.classList.remove('no'); void g.offsetWidth; g.classList.add('no'); };
-    const drop = () => { clearTimeout(hold); hold = 0; fire.classList.remove('hold'); };
+    const drop = () => { ask = 0; };
     async function light() {
       drop(); const k = HB_KINDS[pick]; if (hb.firing || save.gems < k.cost || hbLeft(k.id) > 0) return;
       const cut = L('連不上，連線後再確認', 'つながりません。あとで確認します', 'No connection. We’ll check later');
@@ -22914,25 +23120,31 @@
       if (hb.page !== me) return;
       paint(); if (sent) play(null, k.id);
     }
-    fire.addEventListener('pointerdown', e => {
-      e.preventDefault(); getAudio(); if (hold || hb.firing || !E || !E.idle || full() || hbLeft(HB_KINDS[pick].id) > 0) return;
+    fire.addEventListener('click', () => {
+      getAudio(); if (hb.firing || !E || !E.idle || full() || hbLeft(HB_KINDS[pick].id) > 0) return;
       if (save.gems < HB_KINDS[pick].cost) { shake(); return; }
-      note = ''; paint(); fire.classList.add('hold'); hold = setTimeout(light, 900);
+      if (!ask) { ask = performance.now(); note = ''; sfxWoodThud(); paint(); return; }
+      if (performance.now() - ask > 500) light(); // 半秒內的連點不算答應
     });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => fire.addEventListener(n, drop));
-    fire.addEventListener('contextmenu', e => e.preventDefault());
-    const blur = () => { if (document.hidden) drop(); }; document.addEventListener('visibilitychange', blur);
+    look.addEventListener('click', () => {
+      getAudio(); if (ask) { ask = 0; sfxWoodThud(); paint(); return; }
+      if (hb.firing || !E || !E.idle) return;
+      demo = true; app.classList.add('show', 'demo');
+      E.perform(HB_KINDS[pick].id, { demo: true, end: () => { demo = false; app.classList.remove('show', 'demo'); wait = 2; paint(); } });
+    });
+    $q('.hb-stage').addEventListener('click', () => { if (demo) E.stop(); }); // 先看的時候點一下就收
+    const blur = () => { if (document.hidden) { drop(); paint(); } }; document.addEventListener('visibilitychange', blur);
     const me = hb.page = {
-      drop, get E() { return E; },
-      tick() { paint(); if (!E || !E.idle || hold || hb.firing) return; if (wait > 0) { wait -= 1; return; } const s = hbNext(); if (s) play(s, s.kind); },
-      close() { drop(); clearTimeout(sayT); document.removeEventListener('visibilitychange', blur); if (E) E.destroy(); el.remove(); hb.page = null; renderHub(); }
+      drop, get E() { return E; }, back() { if (demo) E.stop(); else if (ask) { drop(); paint(); } else me.close(); }, // 一次退一層
+      tick() { paint(); if (!E || !E.idle || ask || hb.firing) return; if (wait > 0) { wait -= 1; return; } const s = hbNext(); if (s) play(s, s.kind); },
+      close() { drop(); clearTimeout(sayT); document.removeEventListener('visibilitychange', blur); if (E) E.destroy(); el.remove(); document.body.classList.remove('hb-on'); hb.page = null; renderHub(); }
     };
-    $q('.hb-back').addEventListener('click', () => { sfxWoodThud(); me.close(); });
+    $q('.hb-back').addEventListener('click', () => { sfxWoodThud(); me.back(); });
     hbFetch().then(A => {
       if (hb.page !== me) return;
       HB_KINDS.forEach((k, i) => {
         const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', L(...k.name)); b.innerHTML = '<canvas width="180" height="180"></canvas><b></b><span></span>'; b.children[1].textContent = L(...k.name);
-        A.ball(b.firstChild, i); b.addEventListener('click', () => { if (hold || hb.firing) return; pick = i; note = ''; sfxWoodThud(); paint(); }); $q('.hb-rack').appendChild(b);
+        A.ball(b.firstChild, i); b.addEventListener('click', () => { if (hb.firing) return; pick = i; ask = 0; note = ''; sfxWoodThud(); paint(); }); $q('.hb-rack').appendChild(b);
       });
       E = A.create($q('.hb-stage'), { still: stillMotion(), sound: hbSound(1), buzz: hbBuzz, tip: HB_TIP, word: L('接住！', 'キャッチ！', 'Catch!'), hold: () => document.hidden, caught: () => { hbCaught(null); paint(); } });
       if (window.warmStoryCut) window.warmStoryCut([dollMine()]);
@@ -24753,7 +24965,7 @@
     if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) {
       run.waveHold = chained || slotIdx === 2 || (run.patron && run.patron.done) ? 1.15 : 0.85;
       const best = moveLesResult() || payBest(); // 落袋數字演完，再亮出這一波最賺的零件
-      if (best) { run.bestShow = { ...best, t: -run.waveHold }; run.waveHold += BEST_SHOW; }
+      if (best) { run.bestShow = { ...best, pay: paySum(), t: -run.waveHold }; run.waveHold += BEST_SHOW; }
     }
     else checkWaveAdvance();
     if (run && !run.inDraft) runKeep();
@@ -27759,7 +27971,7 @@
       get authSession() { return authSession; },
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
-      payBest, spawnLanding, landShown, landNote,
+      payBest, paySum, spawnLanding, landShown, landNote,
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, replayKind, replayBase, rewardFee, REPLAY_TIP, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, starLesson, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用

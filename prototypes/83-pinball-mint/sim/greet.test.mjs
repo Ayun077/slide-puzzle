@@ -12,13 +12,21 @@ const NOON = new Date(2027, 0, 5, 12).getTime(), DAY = 864e5;
 
 // ---- 台詞 ----
 const everyone = [...Array(10).keys()].map(i => `sp${i}`).concat(PATRON_IDS);
-ok(everyone.every(id => GREET_CHAT[id] && GREET_CHAT[id].length === 2) && HOST_HI.length === 10, '十位老闆、六位常客都有兩個閒聊話題');
+ok(everyone.every(id => GREET_CHAT[id] && GREET_CHAT[id].length >= 5) && HOST_HI.length === 10, '十位老闆、六位常客都至少五個閒聊話題');
 const chats = Object.values(GREET_CHAT).flat(), all = chats.concat(HOST_HI.flat());
 ok(all.every(t => t.length === 3 && t.every(Boolean)), '每句都有三種語言');
 ok(chats.every(t => t.every(x => x.split('|').length === 2)), '閒聊都分前後兩句');
 const long = all.flatMap(t => t[0].split('|')).filter(t => t.replace(/[「」]/g, '').length > 24);
 ok(!long.length, `中文每句 24 字內 ${long}`);
 ok(!/保人|借據|保証人|借用書/.test(JSON.stringify(all)), '沒有洩漏主線答案');
+
+ok(new Set(chats.map(t => t[0])).size === chats.length, '話題沒有重複');
+{ // 只有一位熟人時最容易重複：同一位的話題要全部講過一輪才重來
+  save.greet = {}; const heard = [];
+  for (let i = 0; i < 60 && heard.length < GREET_CHAT.sp0.length; i++) { const g = greetPick(NOON); if (!g.tip && GREET_CHAT.sp0.some(t => t[0] === g.lines.join('|'))) heard.push(g.lines[0]); }
+  ok(heard.length === GREET_CHAT.sp0.length && new Set(heard).size === heard.length, `同一位連講 ${heard.length} 段都不一樣`);
+  save.greet = {};
+}
 
 // ---- 誰會來 ----
 ok(String(greetPeople()) === 'sp0', '剛開始只有博多老闆');
