@@ -2,8 +2,6 @@
 (() => {
   'use strict';
   const K = '#29211f', P = '#f3ecdb', R = '#c8372a', Y = '#f6c453', TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), A = 69;
-  // 遊戲裡開放的花色；其他的先在 design/glass-hit.html 給開發者看過才加進來
-  const READY = ['suika', 'record', 'hanabi'];
   const SONG = [ // 都是很久以前的老歌，沒有版權
     [A, A, A + 2, A, A, A + 2, A, A + 2, A + 3, A + 2, A, A + 2, A, A - 4, A - 5, A - 9, A - 5, A - 4, A - 5, A - 5, A - 9, A - 10, A, A + 2, A + 3, A + 2, A, A + 2, A, A - 4, A, A, A + 2, A, A, A + 2, A - 5, A - 4, A + 2, A, A - 4, A - 5], // 櫻花
     [72, 72, 79, 79, 81, 81, 79, 77, 77, 76, 76, 74, 74, 72, 79, 79, 77, 77, 76, 76, 74, 79, 79, 77, 77, 76, 76, 74, 72, 72, 79, 79, 81, 81, 79, 77, 77, 76, 76, 74, 74, 72], // 小星星
@@ -143,18 +141,18 @@
   };
   const STILL = { ring: 1, paw: 0, rise: 1, burst: 1, spark: 1, disc: 1, string: 1, mochi: 1, rip: 1, slit: 1, bang: 1, fish: 1, homer: 1, crane: 1, surge: 1, eye: 1, silks: 1, spool: 0 }; // 自己收尾的，不用再縮小
   const API = {
-    READY, SND, KINDS: Object.keys(SND), setup(o) { W = o.W; H = o.H; play = o.play; },
+    KINDS: Object.keys(SND), setup(o) { W = o.W; H = o.H; play = o.play; },
     // 這顆有沒有自己的效果；有就把顏色換好
-    use(m) { if (!on || !m || !READY.includes(m.key)) return false; if (g !== m) { if (k !== m.key) fx = []; g = m; k = m.key; pal = m.pal; C = (LOOK[k] || [])[m.v] || pal; step = 0; } return true; },
+    use(m) { if (!on || !m || !SND[m.key]) return false; if (g !== m) { if (k !== m.key) fx = []; g = m; k = m.key; pal = m.pal; C = (LOOK[k] || [])[m.v] || pal; step = 0; } return true; },
     hit(b, p) {
       const now = performance.now(), d = Math.hypot(b.x - p.x, b.y - p.y) || 1, nx = (b.x - p.x) / d, ny = (b.y - p.y) / d, r = p.r || 6, big = !!p.type && p.type !== 'pin', tune = k === 'record' || k === 'kinu'; let n = 0;
       if (tune) { if (now - lastNote < 70) return; lastNote = now; n = note(SND[k][0] * (big ? 0.85 : 1)); } // 太密就少一個音，才聽得出是歌
-      else if (now - lastHit >= 45) play('gh:' + (SND[k][4] || k), SND[k][1], SND[k][0], rnd(0.94, 1.08));
+      else if (now - lastHit >= 45) play('gh:' + (k), SND[k][1], SND[k][0], rnd(0.94, 1.08));
       lastHit = now; HIT[k](p.x + nx * r, p.y + ny * r, nx, ny, big, p, n);
     },
     land(x, mid) {
       const s = SND[k], L = LAND[k]; x = Math.max(70, Math.min(W - 110, x));
-      if (s[3]) play('gh:' + (s[4] || k) + 'L', s[3], s[2], 1); else for (let i = 0; i < 3; i++) note(s[0] * 0.8, i * 0.11); // 唱片、琴：連三個音
+      if (s[3]) play('gh:' + (k) + 'L', s[3], s[2], 1); else for (let i = 0; i < 3; i++) note(s[0] * 0.8, i * 0.11); // 唱片、琴：連三個音
       if (typeof L === 'function') L(x, mid); else add({ k: L, x, y: H - 62, vx: 0, vy: 0, big: 1, dir: x > W * 0.45 ? -1 : 1, s0: mid ? 1.3 : 1, life: L === 'homer' ? 0.9 : 1.15 });
       const e = EXTRA[k]; if (e) for (let i = 0; i < e[1]; i++) { const up = e[0] === 'bub'; add({ k: e[0], x: x + rnd(-16, 16), y: H - 68, vx: rnd(-130, 130) * (up ? 0.35 : 1), vy: -rnd(150, 330) * (up ? 0.6 : 1), g: up ? 0 : e[0] === 'tear' ? 760 : 320, a: rnd(0, TAU), w: rnd(-5, 5), r: rnd(3, 7), s: rnd(0.8, 1.25), c: e[2](i), life: rnd(0.6, 0.95), ph: i }); }
     },

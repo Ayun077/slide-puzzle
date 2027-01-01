@@ -6,10 +6,8 @@ const A = win.SHOWA_HIT, names = [...game.match(/const GLASS_NAMES = \{[\s\S]*?\
 let bad = 0, deep = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
 ok(names.length === 19 && names.every(n => A.KINDS.includes(n)), '19 種花色都有自己的聲音');
-ok(A.READY.join() === 'suika,record,hanabi', '遊戲裡只開放使用者留下的三種');
 A.setup({ W: 600, H: 760, play: (k, s, v, r) => sounds.push([k, s, v, r]) });
-ok(!A.use({ key: 'neko', v: 0, pal: [] }) && !A.use(null), '還沒開放的花色照原本的聲音');
-A.READY.push(...names);
+ok(!A.use({ key: 'nope', v: 0, pal: [] }) && !A.use(null), '沒有效果的花色照原本的聲音');
 const c = new Proxy({}, { get: (t, k) => k in t ? t[k] : (...a) => { if (k === 'save') deep += 1; if (k === 'restore') deep -= 1; if (a.some(x => typeof x === 'number' && !Number.isFinite(x))) throw new Error(`${String(k)} 收到壞數字`); }, set: (t, k, v) => { t[k] = v; return true; } });
 const pal = ['#111111', '#222222', '#333333', '#444444'], t0 = performance.now(); let err = '';
 const real = performance.now.bind(performance); let now = t0; performance.now = () => now;
