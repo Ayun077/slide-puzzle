@@ -1244,6 +1244,7 @@
  "今天的出發次數用完了，明天再來": "No quedan salidas hoy; vuelve mañana",
  "第 %d / %d 層": "Piso %d / %d",
  "果子 %d": "Bayas %d",
+ "爬到第 %d 層": "Llegaste al piso %d",
  "上一趟爬到第 %d 層": "La última vez llegaste al piso %d",
  "本週最高 第 %d / %d 層": "Mejor de la semana: piso %d / %d",
  "今天還能出發 %d 次": "Te quedan %d salidas hoy",

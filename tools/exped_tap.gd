@@ -45,6 +45,11 @@ func _market() -> void:  # 寶箱
 	_check("寶箱：不拿也往上一層", _run()["relics"] == ["stick"] and int(_run()["floor"]) == 12)
 
 
+func _back() -> void:  # 手機的返回鍵
+	_ex.m.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait()
+
+
 func _run() -> Dictionary:
 	return Exp.state(SaveData.store)["run"]
 
@@ -119,6 +124,26 @@ func _album() -> void:  # 地圖下面的木牌：出發前、路上
 	await _hit(_by(_ex._page, "quit"), "結束這一趟")
 	_check("木牌：結束會先問", is_instance_valid(_ex._dlg) and Exp.active(SaveData.store))
 	await _shot("way_quit")
+	await _back()
+	_check("返回鍵：先收掉，還在路上", not is_instance_valid(_ex._dlg) and is_instance_valid(_ex._page) and Exp.active(SaveData.store))
+	_ex._chest_drawer(["stick", "clover"])
+	await _back()
+	_check("返回鍵：挑遺物不替玩家決定", is_instance_valid(_ex._dlg))
+	_ex._close()
+	_ex._ask_giveup()
+	_run()["got"] = {"wild_berry": 12, "pinecone": 1}
+	var gold: int = SaveData.store.gold()
+	_ex._giveup()
+	await _wait()
+	_check("結束：東西攤在野餐布上、金幣有加", is_instance_valid(_ex._dlg) and SaveData.store.gold() > gold and _ex._dlg.find_children("*", "", true, false).filter(func(x): return x.has_meta("got")).size() == 2)
+	await _shot("trek_over")
+	await _back()
+	_check("返回鍵：收掉結束畫面", not is_instance_valid(_ex._dlg) and is_instance_valid(_ex._page))
+	_ex.show()
+	await _wait()
+	_check("結束畫面只出現一次", not is_instance_valid(_ex._dlg))
+	await _back()
+	_check("返回鍵：退回冒險頁", not is_instance_valid(_ex._page))
 	for f in [7, 11]:
 		await _trip(12, 5, f, ["stick"], [], "")
 		await _shot("way_%d" % f)

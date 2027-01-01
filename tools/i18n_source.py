@@ -1286,6 +1286,7 @@ T = {
     "今天的出發次數用完了，明天再來": ("No departures left today — come back tomorrow", "今日の出発回数は終わり、また明日", "No quedan salidas hoy; vuelve mañana"),
     "第 %d / %d 層": ("Floor %d / %d", "%d / %d 階", "Piso %d / %d"),
     "果子 %d": ("Berries %d", "木の実 %d", "Bayas %d"),
+    "爬到第 %d 層": ("Reached floor %d", "%d階まで登った", "Llegaste al piso %d"),
     "上一趟爬到第 %d 層": ("Last run reached floor %d", "前回は %d 階まで", "La última vez llegaste al piso %d"),
     "本週最高 第 %d / %d 層": ("Best this week: floor %d / %d", "今週の最高 %d / %d 階", "Mejor de la semana: piso %d / %d"),
     "今天還能出發 %d 次": ("%d departures left today", "今日はあと %d 回出発できる", "Te quedan %d salidas hoy"),

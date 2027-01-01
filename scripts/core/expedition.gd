@@ -560,9 +560,14 @@ static func _advance(store, run: Dictionary) -> void:
 	run["choices"] = _choices(run, int(run["floor"]) + 1)
 
 
+## 剛結束一趟，回到地圖先放收尾的畫面（不存檔）
+static var just_over := false
+
+
 ## 結束：依爬到的層數給金幣
 static func _finish(store, run: Dictionary, won: bool) -> void:
 	run["over"] = true
+	just_over = true
 	run["won"] = won
 	run["gold"] = int(run["floor"]) * 15 + (300 if won else 0)
 	store.add_gold(int(run["gold"]))

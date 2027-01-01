@@ -1244,6 +1244,7 @@
  "今天的出發次數用完了，明天再來": "No departures left today — come back tomorrow",
  "第 %d / %d 層": "Floor %d / %d",
  "果子 %d": "Berries %d",
+ "爬到第 %d 層": "Reached floor %d",
  "上一趟爬到第 %d 層": "Last run reached floor %d",
  "本週最高 第 %d / %d 層": "Best this week: floor %d / %d",
  "今天還能出發 %d 次": "%d departures left today",

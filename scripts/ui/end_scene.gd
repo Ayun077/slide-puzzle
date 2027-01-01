@@ -27,7 +27,7 @@ func _dim_late(c: CanvasItem) -> void:
 		c.modulate = DIM
 
 
-func _stage(g: Control) -> Control:
+func _stage(g: Control, fade := true) -> Control:
 	W = ceili(g.size.x / U)
 	H = ceili(g.size.y / U)
 	_oy = ceili(Ui.safe_insets(g).x / U)
@@ -36,6 +36,8 @@ func _stage(g: Control) -> Control:
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	g.add_child(root)
+	if not fade:  # 接在同一片風景後面，不要閃一下
+		return root
 	root.modulate.a = 0.0
 	root.create_tween().tween_property(root, "modulate:a", 1.0, 0.25)
 	return root

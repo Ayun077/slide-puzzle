@@ -27,6 +27,7 @@ var _page: Control
 var _map  # TrailMap
 var _sign  # 下面的木牌（trek_sign.gd）
 var _dlg: Control
+var _game: Control  # 路上的小遊戲
 
 
 func _init(menu) -> void:
@@ -41,11 +42,21 @@ func _run() -> Dictionary:
 	return Exp.state(SaveData.store).get("run", {})
 
 
+## 返回鍵：能收的畫面先收，再退回冒險頁。挑遺物、小販、事件、小遊戲不替玩家決定，按了不動
+func _on_back() -> void:
+	if is_instance_valid(_dlg):
+		if _dlg.has_meta("back"):
+			(_dlg.get_meta("back") as Callable).call()
+	elif not is_instance_valid(_game):
+		m.show_challenges()
+
+
 func show() -> void:
 	_close()
 	if is_instance_valid(_page):
 		_page.queue_free()
 	m._clear()
+	m._back_cb = _on_back
 	_page = VBoxContainer.new()
 	_page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_page.add_theme_constant_override("separation", 0)
@@ -87,7 +98,15 @@ func show() -> void:
 		_start_sheet(run)
 		if not run.is_empty():
 			_last_trip(view, run)
-		_summit_sign()
+		if Exp.just_over and PixelUi.on() and (int(run.get("floor", 0)) > 0 or not run.get("got", {}).is_empty()):  # 還沒爬就結束沒有東西可看
+			var done := func() -> void:
+				_close()
+				_summit_sign()
+			_dlg = load("res://scripts/ui/trek_end.gd").new(m).over(m, run, done)
+			_dlg.set_meta("back", done)
+		else:
+			_summit_sign()
+	Exp.just_over = false
 	m.help_once.call_deferred("expedition")  # 第一次打開跳說明卡（2026-11-30）
 
 
@@ -219,6 +238,7 @@ func _summit_sign() -> void:
 	sc.done.connect(_close)
 	m.add_child(sc)
 	_dlg = sc
+	_dlg.set_meta("back", _close)
 
 
 # ---------------- 出發前 ----------------
@@ -478,8 +498,10 @@ func _play_game(game: String, seed_text: String) -> void:
 		g = load("res://scripts/ui/fishing_game.gd").new()
 		g.expedition = true
 		g.date = seed_text
+	_game = g
 	g.finished.connect(func() -> void:
 		var got := int(g.reward)
+		_game = null
 		Exp.game_done(SaveData.store, got)
 		SaveData.save_data()
 		show()
@@ -512,6 +534,10 @@ func _leave() -> void:
 
 func _ask_giveup() -> void:
 	_close()
+	if PixelUi.on():
+		_dlg = load("res://scripts/ui/trek_end.gd").new(m).ask(m, _run(), _giveup, _close)
+		_dlg.set_meta("back", _close)
+		return
 	_dlg = Ui.overlay(m, tr("結束這一趟？"), tr("會依目前的層數結算金幣，這一趟就結束了。"), Ui.DANGER,
 		[[tr("結束"), _giveup, Ui.DANGER], [tr("取消"), _close]])
 
