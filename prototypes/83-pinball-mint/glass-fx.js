@@ -8,7 +8,7 @@
     [76, 76, 77, 79, 79, 77, 76, 74, 72, 72, 74, 76, 76, 74, 74, 76, 76, 77, 79, 79, 77, 76, 74, 72, 72, 74, 76, 74, 72, 72] // 快樂頌
   ];
   const KOTO = [0, 1, 5, 7, 8, 12, 13, 17]; // 琴的音階（平調子）
-  const LOOK = { suika: [['#e2483a', '#2f7a4c'], ['#f6c453', '#2f7a4c'], ['#e2483a', K]], record: [[R], ['#3d55c2'], ['#f0b32e']], hanabi: [[Y, '#ff7d6a', '#fff3d6'], ['#ff5a48', Y, '#fff3d6'], ['#7fb2ff', '#3d55c2', '#fff3d6']] };
+  const LOOK = { suika: [['#e2483a', '#2f7a4c'], ['#f6c453', '#2f7a4c'], ['#f7ecc8', K]], record: [[R], ['#3d55c2'], ['#f0b32e']], hanabi: [[Y, '#ff7d6a', '#fff3d6'], ['#ff5a48', Y, '#fff3d6'], ['#7fb2ff', '#3d55c2', '#fff3d6']] };
   // [撞到的音量, 做法, 落袋的音量, 做法]
   const S = (modes, hits, soft, wood, grit, more) => ({ modes, hits, soft, wood, grit, ...more });
   const SND = {
