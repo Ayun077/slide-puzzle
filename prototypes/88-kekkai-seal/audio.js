@@ -96,7 +96,12 @@
       const audio = new root.Audio(BGM_TRACKS[key]);
       audio.loop = true;
       audio.volume = 0;
-      audio.preload = key === 'home' ? 'auto' : 'none';
+      audio.preload = 'none';
+      if (key === 'home') { // 開場的圖都載完才先抓好：太早會搶網路，要播才抓又會晚兩秒才響
+        const d = root.document;
+        if (!d || d.readyState === 'complete') audio.preload = 'auto';
+        else root.addEventListener('load', () => { audio.preload = 'auto'; }, { once: true });
+      }
       this.bgmPool[key] = audio;
       return audio;
     }
