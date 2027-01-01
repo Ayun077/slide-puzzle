@@ -1,12 +1,9 @@
-// 店貓的東西（2027-01-01）：首頁風景窗前那隻貓。筆刷直接拿 ../title.js 的，跟店門口的貓同一隻
-(async () => {
+// 店貓（首頁風景窗上那隻）：五樣東西各有動作，點牠有反應。用到才下載；筆刷借 title.js 的 SHOWA_TITLE.pen，跟店門口那隻同一種畫法
+// 座標 210×132，屁股在底邊；k＝點過之後幾秒（沒點過 99）。位置、買賣在 game.js 的 hubCatMount／openCatShop
+(() => {
   'use strict';
   const K = '#29211f', P = '#eae3d0', R = '#ff7d6a', DR = '#b8392d', B = '#3d55c2', Y = '#f6c453', W = 210, H = 132, TAU = Math.PI * 2;
-  let T = null; // 筆刷
-  const src = (await (await fetch('../title.js')).text()).replace(/\r\n/g, '\n'), a = src.indexOf('  let c, seed = 1;'), b = src.indexOf('  // 眼神：照清單輪流看');
-  if (a < 0 || b < 0) throw new Error('title.js 改過了');
-  T = new Function('canvasFont', 'inkReady', src.slice(a, b) + '\nreturn { set: x => c = x, grp, blob, poly, box, disc, brush, put, rough: v => rough = v };')((w, px) => `${w} ${px}px "Shippori Mincho B1", serif`, true);
-  const { grp, blob, poly, box, disc, brush, put } = T;
+  let grp, blob, poly, box, disc, brush, put, c0 = null, taps = 0;
   const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
   // ---- 貓的零件 ----
@@ -51,15 +48,24 @@
       head(cx + 24, 96 - hop, { look: [0.9, 0.7], wide: k < 3, shut: k > 3 && t % 4.1 < 0.14 }); paw(cx + 34, 124 - hop); put(0, 0, 0, 1, () => paw(Math.min(bx - 12, cx + 54), 118 - hop - Math.max(0, sw) * 7, 0.3));
       put(bx, 112, bx / 16, 1, () => { grp(42); disc(0, 0, 17.5, K); disc(0, 0, 15, R); [[-12, -6, 0, -11, 12, -5], [-14, 2, 0, -3, 14, 3], [-10, 10, 2, 5, 12, 10]].forEach(q => brush([[q[0], q[1]], [q[2], q[3]], [q[4], q[5]]], 2, DR, [1, 1])); [[-6, -12, -2, 0, -7, 12], [5, -13, 9, 0, 4, 13]].forEach(q => brush([[q[0], q[1]], [q[2], q[3]], [q[4], q[5]]], 2, '#ffc3b6', [1, 1])); });
     },
-    hachi(t, k) { // 金魚缸：眼睛跟著魚；點一下伸手撈，魚嚇得亂竄
-      const fast = k < 2.2, a = fast ? t * 7 : t * 1.3, fx = 148 + Math.cos(a) * 19, fy = 96 + Math.sin(a * 1.7) * 7, dir = -Math.sin(a) >= 0 ? 1 : -1, dip = fast ? sm(k / 0.25) * (1 - sm((k - 1.5) / 0.5)) : 0;
-      sit(74, 128, t, { look: [(fx - 100) / 60, (fy - 70) / 40], wide: fast, shut: !fast && t % 4.3 < 0.14, rot: 0.06 });
-      grp(50); disc(148, 97, 37, K, 32); disc(148, 97, 34, '#cfe6ea', 29); blob([[115, 92], [130, 89], [148, 92], [166, 89], [181, 92], [178, 112], [164, 124], [148, 126], [132, 124], [118, 112]], '#5fa9c4');
-      brush([[131, 124], [127, 110], [133, 100]], 3.4, '#3f8a66'); brush([[137, 125], [140, 114], [136, 106]], 3, '#3f8a66'); [[160, 121], [168, 118], [152, 123]].forEach(q => disc(q[0], q[1], 3.4, P, 2.4));
-      put(fx, fy, 0, 1, () => { const g = [dir, 1]; grp(51); blob([[-9, 0], [-19, -7], [-16, 0], [-19, 7]].map(q => [q[0] * g[0], q[1]]), R); disc(0, 0, 10, DR, 6.6); disc(5 * dir, -1.5, 2, P); disc(5.4 * dir, -1.5, 1, K); });
-      if (dip) { for (let i = 0; i < 4; i++) { const u = (k * 1.8 + i * 0.27) % 1; disc(118 + i * 9 + (i - 1.5) * u * 12, 72 - Math.sin(u * Math.PI) * 24, 2.8, P); } }
-      grp(52); disc(148, 68, 24, K, 6.4); disc(148, 68, 20, dip ? K : '#9fcbd8', 3.6); brush([[122, 82], [119, 96], [124, 110]], 3.6, P, [0.5, 0.5]);
-      if (dip) { const d = dip * 20; grp(53); brush([[86, 92], [98, 72], [116, 52 - dip * 4], [134, 56 + d * 0.5], [139, 66 + d]], 11, K, [1, 1], 0.08); paw(139, 70 + d); }
+    hachi(t, k) { // 金魚缸：眼睛跟著魚；點一下搭著缸口撈兩下，魚被撥得跳出來又掉回去
+      const on = k < 2.5, jump = Math.max(0, Math.min(1, (k - 1.25) / 0.75)), air = on && jump > 0 && jump < 1, scare = on && !air;
+      const a = scare ? t * 6 : t * 1.3, dir = air ? 1 : -Math.sin(a) >= 0 ? 1 : -1;
+      const fx = air ? 138 + jump * 22 : 150 + Math.cos(a) * (scare ? 15 : 19), fy = air ? 92 - Math.sin(jump * Math.PI) * 66 : 100 + Math.sin(a * 1.7) * 6;
+      const reach = on ? sm(k / 0.28) * (1 - sm((k - 1.6) / 0.4)) : 0, scoop = on && k > 0.28 && k < 1.3 ? Math.sin((k - 0.28) / 1.02 * TAU * 2) : 0, flick = on ? sm((k - 1.2) / 0.14) * (1 - sm((k - 1.5) / 0.3)) : 0;
+      const bx = 78 + reach * 7; // 身體往缸邊靠
+      sit(bx, 128, t, { look: [(fx - 100) / 50, (fy - 74) / 34].map(v => Math.max(-1, Math.min(1, v))), wide: on, shut: !on && t % 4.3 < 0.14, rot: reach * 0.1 });
+      grp(50); disc(150, 97, 37, K, 32); disc(150, 97, 34, '#cfe6ea', 29); blob([[117, 92], [132, 89 + scoop * 2], [150, 92], [168, 89 - scoop * 2], [183, 92], [180, 112], [166, 124], [150, 126], [134, 124], [120, 112]], '#5fa9c4');
+      brush([[133, 124], [129, 110], [135, 100]], 3.4, '#3f8a66'); brush([[139, 125], [142, 114], [138, 106]], 3, '#3f8a66'); [[162, 121], [170, 118], [154, 123]].forEach(q => disc(q[0], q[1], 3.4, P, 2.4));
+      const fish = () => put(fx, fy, air ? -1.1 + jump * 2.2 : 0, 1, () => { const wag = Math.sin(t * (on ? 26 : 8)) * 2; grp(51); blob([[-9 * dir, 0], [-19 * dir, -7 + wag], [-16 * dir, wag], [-19 * dir, 7 + wag]], R); disc(0, 0, 10, DR, 6.6); disc(5 * dir, -1.5, 2, P); disc(5.4 * dir, -1.5, 1, K); });
+      if (!air) fish();
+      // 手：肩膀 → 手肘靠在缸口 → 前掌在水裡左右撥
+      const px = 112 + reach * 24 + scoop * 6 - flick * 2, py = 104 - Math.sin(Math.min(1, reach) * Math.PI) * 26 - reach * 18 - flick * 22, ex = 104 + reach * 15, ey = 96 - reach * 32;
+      if (reach > 0.02) { grp(53); brush([[bx + 14, 90], [ex - 5, ey + 8], [ex + 4, ey - 1], [px, py - 3]], 12.5, K, [1, 1]); paw(px, py, -0.25 + scoop * 0.3 - flick * 0.5); }
+      grp(52); brush([[127, 69], [150, 66], [173, 69]], 5.5, K, [1, 1]); brush([[124, 82], [121, 96], [126, 110]], 3.6, P, [0.5, 0.5]);
+      if (reach > 0.3) brush([[bx + 22, 84], [ex, ey + 2], [ex + 9, ey + 4]], 12, K, [1, 1]); // 手肘在缸口外面
+      if (air) fish();
+      const s1 = on ? [0.45, 0.95, 1.25, 2].map(q => (k - q) / 0.42).find(u => u > 0 && u < 1) : 0; if (s1) for (let i = 0; i < 5; i++) { const d = (i - 2) * (7 + s1 * 9); disc(148 + d, 74 - Math.sin(s1 * Math.PI) * (16 - Math.abs(i - 2) * 3) + s1 * 6, 2.8 - s1, '#9fcbd8'); }
     },
     kotatsu(t, k) { // 被爐：只露一顆頭；點一下縮進去，過一會兒從另一邊冒出來
       const inn = k < 2.6 ? (k < 1.3 ? sm(k / 0.25) : 1 - sm((k - 1.5) / 0.5)) : 0, odd = taps % 2 === 1, side = k < 1.4 ? !odd : odd;
@@ -72,29 +78,10 @@
       if (inn < 0.2) { paw(hx - 15, 124); paw(hx + 15, 124); }
     }
   };
-  let c0 = null, taps = 0;
-  const paint = (c, id, t, k) => { c0 = c; T.set(c); T.rough(0.5); ROOM[id](t, k); };
-  const it = (id, name, price) => ({ id, name, price });
-  let cur = '', tap = -99, cv = null, timer = 0, seat = '';
-  window.TRY_SHELF({
-    key: 'showa_cat_room_try', none: false, hint: '點一樣放看看，再點一下貓',
-    css: '.hub-cat{display:none!important}.cat-room{position:absolute;z-index:6;cursor:pointer;filter:drop-shadow(1px 0 0 #eae3d0) drop-shadow(-1px 0 0 #eae3d0)}',
-    groups: [{ id: 'room', name: '店貓', items: [it('hako', '紙箱', 500), it('zabuton', '坐墊', 600), it('keito', '毛線球', 800), it('hachi', '金魚', 1200), it('kotatsu', '被爐', 1500)] }],
-    icon(c, g, id) { c.save(); c.translate(2, 24); c.scale(0.46, 0.46); paint(c, id, 2.5, 99); c.restore(); },
-    apply(w, on) { if (cur !== (on.room || '')) { cur = on.room || ''; tap = -99; taps = 0; } },
-    start(w) {
-      w.__g.ev("save.tours = Object.assign([], { includes: () => true }); greetDue = false; greetNow = null; run = null; hubView.classList.remove('hidden'); gameView.classList.add('hidden'); activeTab = 'home'; 1");
-      const t0 = performance.now(), sec = () => (performance.now() - t0) / 1000, slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      clearInterval(timer); timer = setInterval(() => {
-        if (document.hidden) return;
-        const v = w.document.querySelector('.parlor-vista-wrap'); if (cv) cv.style.visibility = v && v.getBoundingClientRect().height ? 'visible' : 'hidden';
-        if (!v) return;
-        if (!cv || !cv.isConnected) { cv = w.document.createElement('canvas'); cv.className = 'cat-room'; cv.width = W * 2; cv.height = H * 2; cv.addEventListener('click', e => { e.stopPropagation(); if (sec() - tap < 0.5) return; tap = sec(); taps += 1; try { w.__g.ev('triggerHaptic(8);sfxWoodThud()'); } catch (_) {} }); w.document.querySelector('#hubView').append(cv); seat = ''; }
-        // 坐在窗框上面：名字和唱盤中間那塊空位，不擋風景、地名、客人。捲動區會切掉上半身，所以掛在外層
-        const q = v.getBoundingClientRect(), o = cv.offsetParent ? cv.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, at = [q.left - o.left, q.top - o.top, q.width].join();
-        if (at !== seat) { seat = at; const sw = Math.min(132, q.width * (q.width < 300 ? 0.37 : 0.42)), sh = sw * H / W; cv.style.cssText = `position:absolute!important;margin:0;flex:none;width:${sw}px;height:${sh}px;left:${q.left - o.left + q.width * 0.885 - sw}px;top:${q.top - o.top - sh + 4}px`; }
-        const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, W, H); const t = sec(); paint(c, cur, slow && t - tap > 3 ? 2.5 : t, t - tap);
-      }, 50);
-    }
-  });
-})().catch(e => { document.body.textContent = '載入失敗：' + e.message; });
+  // 每樣東西（含動作）會畫到的範圍：擺位置、點得到的地方都照這個
+  const BOX = { '': [66, 32, 148, 132], hako: [40, 16, 184, 132], zabuton: [28, 32, 196, 132], keito: [8, 46, 208, 132], hachi: [28, 16, 190, 132], kotatsu: [22, 28, 198, 132] };
+  window.SHOWA_CAT = {
+    W, H, BOX, price: { hako: 500, zabuton: 600, keito: 800, hachi: 1200, kotatsu: 1500 },
+    draw(c, id, t, k = 99, n = 0) { c0 = c; taps = n; window.SHOWA_TITLE.pen(c, 0.5, q => { ({ grp, blob, poly, box, disc, brush, put } = q); (ROOM[id] || ROOM[''])(t, k); }); }
+  };
+})();
