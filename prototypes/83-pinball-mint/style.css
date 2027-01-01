@@ -6693,3 +6693,6 @@ html[data-skin][data-lang="en"]:not(#_) .vista-conquer-seal { font-size: 14px; }
 .cat-row em.use { color: #2c409e; }
 .cat-row .pu { width: 11px; height: 8px; }
 html[data-lang="en"] .cat-row button { font-size: 12px; letter-spacing: -0.3px; } html[data-lang="ja"] .cat-row button { font-size: 12px; letter-spacing: -0.5px; }
+.glass-hues { display: flex; gap: 2px; margin: 5px 0 0 -4px; } .glass-hues button { flex: 0 1 46px; min-width: 0; height: 46px; padding: 0; border: 0; border-bottom: 4px solid transparent; background: none; cursor: pointer; } .glass-hues button.on { border-bottom-color: #3d55c2; }
+.mbox.glass .mbox-info .glass-hues canvas { display: block; width: 36px; height: 36px; margin: 0 auto; filter: none; background: none; }
+@media (max-width: 340px) { .mbox.glass .mbox-name h3 { font-size: 13px; } .glass-hues { margin-top: 0; } .glass-hues button { height: 40px; } }
