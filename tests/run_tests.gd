@@ -4038,6 +4038,29 @@ func _test_camp_harvest_landmarks() -> void:
 		if db.block_count() == 0 or not ga_s.INTROS.has(k):
 			demo_bad.append(k)
 	check(demo_bad.is_empty(), "教學卡的示範盤面都讀得進來（不合：%s）" % [demo_bad])
+	# 2027-01-01：示範會自己動，照真的規則一步一步走得完，不能撞到、不能輸
+	var rd_pal: Array[Color] = []
+	rd_pal.assign(load("res://scripts/ui/ui.gd").PALETTE)
+	var step_bad := []
+	for k in ga_s.INTROS:
+		if k == "boss":
+			continue
+		if not ga_s.INTRO_DEMO.has(k):
+			step_bad.append(k)
+			continue
+		var rd = load("res://scripts/ui/rule_demo.gd").new()
+		rd.setup(ga_s.INTRO_DEMO[k], Vector2(592, 760), rd_pal)
+		for rd_step in rd._steps:
+			var was: int = rd._b.remaining()
+			rd._do(rd_step)
+			if rd._b.remaining() == was and not (k == "lock" and rd._shake[0] >= 0):
+				step_bad.append(k)
+		if rd._b.bumps > 0 or rd._b.state == ABoard.State.LOST:
+			step_bad.append(k)
+		if k in ["goal_lantern", "goal_path", "goal_collect"] and not rd._b.goal_met():
+			step_bad.append(k)
+		rd.free()
+	check(step_bad.is_empty(), "每種新方塊、新規則都有會動的示範，照規則走得完（不合：%s）" % [step_bad])
 	# 2026-12-08 開發者：兌換後說東西放在哪、配件縮圖看得出差別
 	var rd_fp := FileAccess.get_file_as_string("res://scripts/ui/forest_pages.gd")
 	check("tr(\"到營地的「人物」換上\") + _open_note(Unl, \"character\")" in rd_fp and "tr(\"兌換成功\")" in rd_fp and not ("parts.append(tr(\"道具\"))" in rd_fp), "兌換成功：列出每樣東西、說放在哪、功能還沒開會說第幾關開放")

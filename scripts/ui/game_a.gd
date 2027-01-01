@@ -812,18 +812,21 @@ const INTRO_SHORT := {
 	"gravity": "滑出後，上面的方塊會往下掉。",
 	"endless": "方塊一直掉下來，看你撐多久。",
 }
-## 示範用的小盤面（方塊格式同關卡：x, y, 顏色, 方向 0上1右2下3左, 種類, 參數）；沒有的只顯示文字
+## 示範用的小盤面（steps 是示範時依序點哪幾塊，見 rule_demo.gd；方塊格式同關卡：x, y, 顏色, 方向 0上1右2下3左, 種類, 參數）；沒有的只顯示文字
 const INTRO_DEMO := {
-	"lock": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0, 1, 1], [1, 0, 1, 0, 2, 1]]},
-	"question": {"width": 3, "height": 3, "colors": 3, "blocks": [[1, 0, 0, 0], [0, 1, 1, 3], [1, 1, 2, 0, 3, 0], [2, 1, 1, 1], [1, 2, 0, 2]]},
-	"rotator": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0], [1, 0, 1, 1, 4, 0]]},
-	"rainbow": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0, 5, 0]]},
-	"tie": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0, 6, 1], [1, 0, 1, 0, 6, 1]]},
-	"bomb": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0, 7, 3]]},
-	"chameleon": {"width": 2, "height": 1, "colors": 3, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0, 8, 0]]},
-	"gravity": {"width": 2, "height": 2, "colors": 2, "gravity": true, "blocks": [[0, 0, 0, 0], [0, 1, 1, 3], [1, 1, 1, 2]]},
-	"goal_lantern": {"width": 3, "height": 1, "colors": 2, "goal": {"type": "lantern", "blocks": [1]}, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 0, 0]]},
-	"goal_path": {"width": 3, "height": 2, "colors": 2, "goal": {"type": "path", "x": 1}, "blocks": [[0, 0, 0, 0], [0, 1, 1, 0], [1, 0, 1, 0], [2, 0, 0, 0], [2, 1, 1, 0]]},
+	"side": {"width": 3, "height": 2, "colors": 3, "buffer_rule": "side", "blocks": [[2, 0, 1, 1], [0, 0, 0, 3], [1, 0, 0, 3], [0, 1, 0, 3], [1, 1, 2, 2], [2, 1, 2, 1]], "steps": [0, 1, 2, 3]},
+	"lock": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0, 1, 1], [1, 0, 1, 0, 2, 1]], "steps": [1, 0, 1]},
+	"question": {"width": 3, "height": 3, "colors": 3, "blocks": [[1, 0, 0, 0], [0, 1, 1, 3], [1, 1, 2, 0, 3, 0], [2, 1, 1, 1], [1, 2, 0, 2]], "steps": [0, 2]},
+	"rotator": {"width": 3, "height": 1, "colors": 3, "blocks": [[0, 0, 0, 0], [1, 0, 1, 1, 4, 0], [2, 0, 2, 3]], "steps": [0, 1, 2]},
+	"rainbow": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0, 5, 0]], "steps": [0, 1]},
+	"tie": {"width": 2, "height": 2, "colors": 3, "blocks": [[0, 1, 0, 0, 6, 1], [1, 1, 1, 0, 6, 1], [1, 0, 2, 1]], "steps": [2, 0]},
+	"bomb": {"width": 2, "height": 2, "colors": 3, "blocks": [[0, 0, 0, 0], [0, 1, 1, 0, 7, 3], [1, 0, 2, 0], [1, 1, 2, 1]], "steps": [0, 1]},
+	"chameleon": {"width": 3, "height": 1, "colors": 3, "blocks": [[0, 0, 2, 0], [1, 0, 0, 0, 8, 0], [2, 0, 2, 0]], "steps": [0, 2, 1]},
+	"gravity": {"width": 2, "height": 2, "colors": 3, "gravity": true, "blocks": [[0, 0, 0, 2], [0, 1, 1, 3], [1, 1, 2, 2]], "steps": [1, 0]},
+	"goal_lantern": {"width": 3, "height": 2, "colors": 3, "goal": {"type": "lantern", "blocks": [1]}, "blocks": [[1, 0, 0, 0], [1, 1, 1, 0], [0, 0, 2, 3], [0, 1, 0, 3], [2, 0, 1, 1], [2, 1, 2, 1]], "steps": [0, 1]},
+	"goal_path": {"width": 3, "height": 2, "colors": 3, "goal": {"type": "path", "x": 1}, "blocks": [[1, 0, 0, 0], [1, 1, 1, 0], [0, 0, 2, 3], [0, 1, 0, 3], [2, 0, 1, 1], [2, 1, 2, 1]], "steps": [0, 1]},
+	"goal_collect": {"width": 2, "height": 2, "colors": 3, "goal": {"type": "collect", "color": 0, "n": 1}, "blocks": [[0, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, 3], [1, 1, 1, 1]], "steps": [0, 1, 2]},
+	"endless": {"width": 4, "height": 3, "colors": 3, "blocks": [[0, 2, 0, 3], [1, 2, 1, 0], [2, 2, 2, 0], [3, 2, 0, 1], [0, 2, 0, 3], [1, 1, 2, 0], [2, 1, 1, 0], [3, 2, 1, 1]], "steps": [0, 3, [4, 5, 6, 7], 4]},
 }
 
 
@@ -884,6 +887,9 @@ func _show_intro() -> void:
 func _intro_card(key: String, full: bool) -> void:
 	_close_overlay()
 	var short := String(INTRO_SHORT.get(key, ""))
+	if PixelUi.on() and INTRO_DEMO.has(key):  # 滿版的示範（2027-01-01），不用再「看更多」
+		_overlay = load("res://scripts/ui/teach_scene.gd").new(null).make(self, tr(INTROS[key][0]), tr(short), INTRO_DEMO[key], load("res://scripts/ui/level_bg.gd").look_of(self), palette, _close_intro)
+		return
 	if full or short == "":
 		load("res://scripts/ui/sign_board.gd").use("note")
 		_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(INTROS[key][1]), Ui.ACCENT, [[tr("知道了"), _close_intro, Ui.ACCENT]], _intro_demo(key))
