@@ -73,5 +73,26 @@ const fresh = () => {
   ok(api.PEG_KINDS.every(k => k.zh.length === 2 && k.ja.length === 2 && k.en.length === 2), '四種釘位都有三語說明');
   ok(api.toHans('裝上零件升星，盤面下方連擊會麼齊') === '装上零件升星，盘面下方连击会么齐', '簡中對照表沒有錯位');
 }
+{ // 2027-01-02 新玩家健檢：零件沒疊上去、裝到別孔，教學要收掉，不然連發一直收著又沒有下一步
+  const api = fresh();
+  api.coachGo(2);
+  const peg = api.run.pegs.find(p => p.type === 'empty');
+  peg.type = 'gold'; api.run.inventory.gold = 0;
+  api.coachPlaced(peg);
+  api.run.wave = 2; api.run.ballsThisWave = 0; api.starLesson();
+  api.coachMaskSync(); ok(api.run.coachStep === 3, '手上還有同款：升星照教');
+  api.run.inventory.gold = 0; api.coachMaskSync(); ok(api.run.coachStep === 0, '升星做不成了：教學收掉，不卡在半路');
+  api.run.inDraft = true; api.run.cash = 1e6; ok(!api.canCloseEarly(), '第一次打第 1 關不跳提早打烊');
+  api.save.clearedStages = [0]; ok(api.canCloseEarly(), '過了第 1 關就照常');
+}
+{
+  // 模擬環境的 querySelector 一定找得到東西，會被當成有視窗開著；這段只測連發本身
+  const guard = /    if \(soloPaused\(\)[^\n]*\n(?=    const fresh = run\.autoWave)/; ok(guard.test(GAME), '連發的程式還在原本的地方');
+  const api = loadShowaHeadless(GAME.replace(guard, ''), HTML, { save: { tutorialDone: true, playerName: 't', storySeen: { prologue: 1 } } }); api.save.clearedStages = [0]; api.save.gems = 999; api.save.settings.autoFire = true;
+  const fire = n => { api.startStage(1, 'campaign'); api.run.coachStep = 0; Object.keys(api.run.inventory).forEach(k => { api.run.inventory[k] = 0; }); const d = api.run.dropsLeft; if (n) { api.run.autoPwr = 0.6; } for (let i = 0; i < 300; i++) api.autoFireTick(1 / 60); return d - api.run.dropsLeft; };
+  ok(fire(0) === 0, '前三關：連發開著也等玩家自己打第一顆');
+  ok(fire(1) > 0, '自己打過一顆，連發就接手');
+  api.save.clearedStages = [0, 1, 2]; ok(fire(0) > 0, '過了三關：裝完零件就自動開打');
+}
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);
