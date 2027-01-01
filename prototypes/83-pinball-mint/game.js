@@ -13085,7 +13085,7 @@
     return { rate: hit.length ? hit[hit.length - 1][1] : 0, next: bill > 0 && CASH_BONUS[hit.length] ? { cash: Math.ceil(bill * CASH_BONUS[hit.length][0]), rate: CASH_BONUS[hit.length][1] } : null };
   }
   // 提早打烊：過波時錢已經夠付最後一張帳單，可以直接過關
-  const canCloseEarly = () => !!(run && run.mode === 'campaign' && !run.vs && !run.week && !run.gameOver && !run.coachStep && run.inDraft && run.wave < run.stage.bills.length && run.cash >= finalBill());
+  const canCloseEarly = () => !!(run && run.mode === 'campaign' && !run.vs && !run.week && !run.gameOver && !run.coachStep && run.inDraft && !firstStageRun(run.mode) && run.wave < run.stage.bills.length && run.cash >= finalBill()); // 第一次打第 1 關不提早打烊：第三波才教升星
   function closeEarly() {
     if (!canCloseEarly()) return false;
     run.inDraft = false;
@@ -14109,6 +14109,11 @@
   }
 
   if (tourSkipBtn) tourSkipBtn.addEventListener('click', () => closeSpotlightTour(true));
+  // 說「開連發」「按這裡打」又把鈕照亮，直接點那顆也要算數（press）：收起卡片，替他按下去
+  if (tourOverlay) tourOverlay.addEventListener('click', e => {
+    const st = currentTourSteps()[tourStepIdx], el = st && st.press && !e.target.closest('button') && document.querySelector(st.target), b = el && el.getBoundingClientRect();
+    if (b && e.clientX >= b.left - 8 && e.clientX <= b.right + 8 && e.clientY >= b.top - 8 && e.clientY <= b.bottom + 8) { if (tourSet) tourSet.onDone = null; closeSpotlightTour(true); if (el.getAttribute('aria-checked') !== 'true') el.click(); }
+  });
   if (tourNextBtn) tourNextBtn.addEventListener('click', () => {
     const steps = currentTourSteps();
     sfxWoodThud();
@@ -14582,7 +14587,7 @@
   const nextFeeShort = () => save.gems < newestStageFee();
   const HUB_TOURS = [
     { id: 'home', when: onHome, steps: () => [
-      { target: '#parlorPlayBtn', title: L('主線按這裡打', 'ストーリーはここから', 'Play the main story here'), body: L('過了這一關，下一關就開放\n入場付金錠，過關會拿獎金', 'クリアすると次の台が開く\n入場に金塊、クリアで賞金', 'Clear it to open the next stage\nPay ingots to enter, win a prize') }
+      { target: '#parlorPlayBtn', press: 1, title: L('主線按這裡打', 'ストーリーはここから', 'Play the main story here'), body: L('過了這一關，下一關就開放\n入場付金錠，過關會拿獎金', 'クリアすると次の台が開く\n入場に金塊、クリアで賞金', 'Clear it to open the next stage\nPay ingots to enter, win a prize') }
     ] },
     // 主頁第一次只講上面那一步；地圖等打通第一區、免費入場等付不起下一關才講（名物在手帖的名物頁講）
     { id: 'map', when: () => onHome() && (save.clearedStages || []).length >= 3, steps: () => [
@@ -14669,7 +14674,7 @@
     } })),
     // 2026-12-30 使用者：「連射一開始就教學」。第一關自己拉過兩發就教，不用等到第二關
     { id: 'auto', when: r => (r.handShots || 0) >= 2 && !autoHeld(r), steps: () => [
-      { ...NAIL(), target: '#autoFireBtn', title: L('「開連發，它會自己一直打。」', '「連射を押せば、勝手に打ち続けるよ。」', '"Turn on AUTO and it keeps firing."'), body: L('照上一發力道，再按就停\n太快就關掉旁邊的 1.5×', '前と同じ強さ。もう一度で停止\n速すぎるなら隣の1.5×を切る', 'Same power. Tap to stop\nToo fast? Turn off 1.5x') }
+      { ...NAIL(), target: '#autoFireBtn', press: 1, title: L('「開連發，它會自己一直打。」', '「連射を押せば、勝手に打ち続けるよ。」', '"Turn on AUTO and it keeps firing."'), body: L('照上一發力道，再按就停\n太快就關掉旁邊的 1.5×', '前と同じ強さ。もう一度で停止\n速すぎるなら隣の1.5×を切る', 'Same power. Tap to stop\nToo fast? Turn off 1.5x') }
     ] },
     // 流派第一次出現：還沒選派、補給上掛著兩塊牌子時，釘師傅來講；老玩家（存檔裡有舊提示 sect2 的紀錄）不補講
     { id: 'sect1', draft: true, when: r => !SECTS[r.sect] && !tourSeen('sect2') && (r.offer || []).some(p => sectTag(p)), steps: () => [
@@ -14798,6 +14803,7 @@
   }
   function coachMaskSync() {
     if (!coachMask) return;
+    if (run && run.coachStep === 3 && !run.balls.length && !coachStarPeg()) coachGo(4); // 升星做不成了就收掉，不然連發一直收著、也沒有下一步
     const st = coachMaskStep();
     coachMask.classList.toggle('hidden', !st);
     gameView.classList.toggle('coach-masking', !!st || !!(run && run.coachStep));
@@ -16414,7 +16420,7 @@
     } else if (featureOn('upgrades') && !run.week) {
       const can = UPGRADES.some(u => (save.upgrades[u.id] || 0) < u.max && upgradeCost(u, save.upgrades[u.id] || 0) <= save.gems);
       add('gear', can ? '金錠夠了，去升一級齒輪改造' : '變強：商店 → 齒輪改造', can ? '金塊が足りる。歯車改造を上げよう' : '強化：売店 → 歯車改造', can ? 'You can afford a gear upgrade' : 'Get stronger: Shop → Upgrades');
-    } else if (run.mode === 'campaign' && run.stage.id > 0) add('layout', '換個擺法試試，或先打第壹關賺門票', '配置を変えて再挑戦、または第壱関で稼ごう', 'Try another layout or farm Stage 1');
+    } else if (run.mode === 'campaign' && run.stage.id > 0 && save.gems < stageEntryFee(run.stage)) add('layout', '換個擺法試試，或先打第壹關賺門票', '配置を変えて再挑戦、または第壱関で稼ごう', 'Try another layout or farm Stage 1');
     else add('layout', '換個擺法試試', '配置を変えて再挑戦', 'Try another layout');
     return out;
   }
@@ -26567,7 +26573,7 @@
     autoLastPwr = pwr;
     run.autoPwr = pwr; run.autoWave = run.wave; run.autoT = 0;
     plungerBtn.style.setProperty('--last', `${Math.round(pwr * 100)}%`);
-    plungerBtn.classList.add('has-last');
+    plungerBtn.classList.add('has-last'); plungerBtn.classList.remove('pulse-highlight');
   }
   function autoFireSync() {
     const autoFireBtn = document.getElementById('autoFireBtn'); // 初始化時就會被叫到，不能用下面的 const（還沒宣告）
@@ -26580,13 +26586,18 @@
     autoFireBtn.setAttribute('aria-label', L('連發', '連射', 'Auto-fire'));
     autoFireBtn.textContent = L('連發', '連射', 'AUTO');
   }
+  const autoLearner = () => run.mode === 'campaign' && run.wave === 0 && run.autoPwr === undefined && (save.clearedStages || []).length < 3;
   function autoFireTick(dt) {
     if (!save.settings.autoFire || !run || run.vs || run.gameOver || run.charging || run.dropsLeft <= 0 || autoHeld(run)) return;
     if (soloPaused() || storyOpen || bossIntroOpen || !draftModal.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)')) return;
     const fresh = run.autoWave !== run.wave; // 這一波還沒開打
     if (fresh && (run.wrenchMode || (run.pegs.some(p => p.type === 'empty') && Object.values(run.inventory).some(n => n > 0)))) {
       run.autoT = 0; // 還有零件可以裝：等玩家裝完，講一次原因
-      if (run.autoHint !== run.wave) { run.autoHint = run.wave; addPopup(CHUTE_X / 2, 560, L('裝完零件就自動開打', '部品を置いたら自動で発射', 'Place parts, then auto-fire'), '#a82b24'); Object.assign(run.popups[run.popups.length - 1], { vx: 0, life: 120 }); }
+      if (run.autoHint !== run.wave) { run.autoHint = run.wave; addPopup(CHUTE_X / 2, 560, autoLearner() ? L('先裝零件', 'まず部品を置こう', 'Place parts first') : L('裝完零件就自動開打', '部品を置いたら自動で発射', 'Place parts, then auto-fire'), '#a82b24'); Object.assign(run.popups[run.popups.length - 1], { vx: 0, life: 120 }); }
+      return;
+    }
+    if (fresh && autoLearner()) { // 前三關每局第一顆自己打：連發從上一關開著，零件一裝完就打光，新手會沒碰到發射就輸了
+      if (!run.autoAsk) { run.autoAsk = true; plungerBtn.classList.add('pulse-highlight'); addPopup(CHUTE_X / 2, 560, L('第一顆自己打', '最初の一球は自分で', 'You fire the first ball'), '#a82b24'); Object.assign(run.popups[run.popups.length - 1], { vx: 0, life: 120 }); }
       return;
     }
     run.autoT = (run.autoT || 0) + dt;
@@ -26700,6 +26711,10 @@
     }
     if (!peg) {
       return;
+    }
+    if (run.coachStep === 3 && !run.wrenchMode && coachStarPeg()) { // 教升星：只認發亮的那個孔，手上選到別種也幫他換對
+      if (peg.id !== run.coachTargetId) return;
+      run.selectedPeg = peg.type;
     }
 
     if (run.wrenchMode) {
@@ -28133,7 +28148,7 @@
       // 闖關模擬（逐關平衡檢查用）
       payBest, paySum, spawnLanding, landShown, landNote,
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, replayKind, replayBase, rewardFee, REPLAY_TIP, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
-      coachPlaced, starLesson, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
+      coachPlaced, starLesson, coachMaskSync, canCloseEarly, autoFireTick, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
