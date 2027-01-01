@@ -11653,7 +11653,7 @@
   const glassDay = () => Math.floor(Date.parse(getTodayKey() + 'T00:00:00Z') / 864e5);
   // 這一局的珠子要不要換成玻璃珠：回傳那顆，還沒下載好就先畫原本的
   function glassNow() {
-    const id = run && !run.vs && save.glass && save.glass.on; if (!id || globalThis.__SHOWA_HEADLESS) return null;
+    const id = run && !run.vs && (run.glassLend ? 'suika0' : save.glass && save.glass.on); if (!id || globalThis.__SHOWA_HEADLESS) return null;
     if (!GL) { glassFetch().catch(() => {}); return null; }
     return GL.byId(id);
   }
@@ -12745,6 +12745,28 @@
   const partIsNew = k => (save.clearedStages || []).length <= MOVE_CLEARS && !tourSeen(`part:${k}`);
   const PART_INTRO_MS = 6500;
   let partIntroUntil = 0, partIntroCalm = 0; // 帳單印章收起來再掛，兩張不要疊在一起
+  // ---- 新玩家借一顆玻璃珠（2027-01-01 開發者：「留」）：第一次打第 4 關，第一波小學生借西瓜珠，第二波還；只換外觀和聲音。記號 glasslend，一輩子一次 ----
+  function glassLendTick(calm) { // 回傳 true＝正在說話，其他提示先等
+    if (run.mode !== 'campaign' || tourSeen('glasslend') || globalThis.__SHOWA_HEADLESS) return false;
+    const say = (t, key) => {
+      partIntroUntil = performance.now() + 5200;
+      showPerkTip('<canvas width="240" height="300" style="width:52px;height:65px"></canvas>', patronName('kid'), t, `lend:${key}`, 5200);
+      const c = document.querySelector('#perkTip canvas');
+      if (c && window.drawStoryPortrait) window.drawStoryPortrait(c, PATRONS.kid.face);
+      return true;
+    };
+    if (run.glassLend) {
+      if (run.wave < 1) return false;
+      if (calm < 9) { partIntroCalm = calm + 1; return true; } // 等完納的印章收起來
+      run.glassLend = 0;
+      tourMark('glasslend');
+      return say(L('好玩吧？還我囉！過了這關，店裡有賣。', '楽しかった？返してね。この台をクリアしたら、お店で買えるよ！', 'Fun, right? I need it back. Beat this stage and the shop sells them!'), 'back');
+    }
+    if (run.stage.id !== 3 || run.wave !== 0 || run.lent || (save.clearedStages || []).includes(3) || (save.glass && save.glass.own && save.glass.own.length)) return false;
+    if (!GL || !HIT) { glassFetch().catch(() => {}); return false; }
+    run.glassLend = 1;
+    return say(L('我的西瓜珠借你打一波！', 'スイカの玉、この波だけ貸してあげる！', 'Borrow my melon marble for this wave!'), 'take');
+  }
   function partIntroTick() {
     const calm = partIntroCalm;
     partIntroCalm = 0;
@@ -12752,6 +12774,7 @@
     if (gameView.classList.contains('hidden') || (run.moveLes && !run.moveLes.done) || document.querySelector('.modal:not(.hidden)')) return false;
     if (!regionArrivalStamp.classList.contains('hidden') || !boardRuleBanner.classList.contains('hidden')) return false;
     if (performance.now() < partIntroUntil) return true;
+    if (glassLendTick(calm)) return true;
     const sel = run.selectedPeg, k = [sel, ...Object.keys(run.inventory)].find(x => PARTS[x] && run.inventory[x] > 0 && partIsNew(x)); // 剛挑的那種先講
     const sect = k || (run.mode === 'campaign' && SECTS[run.sect] && !tourSeen(`pt:${run.sect}`)) || (save.tours || []).some(x => /^sect:/.test(x)) ? null : sectOn()[0]; // 第一次湊成流派：演一次。之後的流派點格子看，不再自己跳出來
     if (!k && !sect) return false;
