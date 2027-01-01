@@ -10188,6 +10188,7 @@
       if (!window.KekkaiStoryCat || !actLayer) return false;
       const src = actSrc(name);
       if (!actReady.has(src)) {
+        if (storyOverlay.classList.contains('open')) return false; // 劇情蓋著主頁，先不跟劇情的圖搶網路
         actReady.set(src, null);
         const im = new Image();
         im.src = src;
