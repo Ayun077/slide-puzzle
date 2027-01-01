@@ -11635,6 +11635,8 @@
   }));
   const glassSave = () => { const q = save.glass; return q && Array.isArray(q.own) ? q : (save.glass = { own: [], on: '' }); };
   const glassName = id => { const n = (GLASS_NAMES[id.slice(0, -1)] || [])[+id.slice(-1)]; return n ? L(...n) : ''; };
+  // 買一顆，三種顏色都能換（2027-01-01 使用者定）。存檔照舊記買的那一顆，認主題不認顏色
+  const glassKey = id => String(id).slice(0, -1), glassHas = id => glassSave().own.some(x => glassKey(x) === glassKey(id));
   const glassDay = () => Math.floor(Date.parse(getTodayKey() + 'T00:00:00Z') / 864e5);
   // 這一局的珠子要不要換成玻璃珠：回傳那顆，還沒下載好就先畫原本的
   function glassNow() {
@@ -11658,39 +11660,53 @@
   }
   function buildGlass(box) {
     box.classList.add('glass');
-    box.insertAdjacentHTML('beforeend', '<div class="mbox-stage"><div class="mbox-cushion"><canvas width="480" height="480"></canvas></div><div class="mbox-info"><h3></h3><p></p><small></small></div><div class="mbox-acts"><button type="button" class="show-btn"></button></div><p class="glass-note"></p></div><div class="mbox-tray"></div>');
-    box.querySelector('.glass-note').textContent = L('闖關時，珠子換成這個樣子。數值不變', 'ステージの玉がこの見た目に。性能は同じ', 'Changes how your marble looks in stages. Stats stay the same');
+    box.insertAdjacentHTML('beforeend', '<div class="mbox-stage"><div class="mbox-cushion"><canvas width="480" height="480"></canvas></div><div class="mbox-info"><h3></h3><p></p><small></small><div class="glass-hues"></div></div><div class="mbox-acts"><button type="button" class="show-btn"></button></div><p class="glass-note"></p></div><div class="mbox-tray"></div>');
+    box.querySelector('.glass-note').textContent = L('買一顆，三種顏色都能換。數值不變', '1つ買えば3色とも使える。性能は同じ', 'Buy one, get 3 colors. Looks only');
     const $q = s => box.querySelector(s), hero = $q('.mbox-cushion canvas'), btn = $q('.mbox-acts button'), tray = $q('.mbox-tray');
     glassFetch().then(A => {
-      const day = glassDay(), goods = A.today(day), q = glassSave(), own = () => q.own.filter(id => A.byId(id));
+      const day = glassDay(), goods = A.today(day), q = glassSave(), own = () => q.own.filter((id, i) => A.byId(id) && q.own.findIndex(x => glassKey(x) === glassKey(id)) === i), same = (a, b) => glassKey(a) === glassKey(b);
       let M = null, vx = 0, vy = 0, drag = null, cur = null, last = 0, guard = 0;
       const cells = [];
       const paint = () => {
-        const got = q.own.includes(cur.id), on = q.on === cur.id, sale = goods.includes(cur);
+        const got = glassHas(cur.id), on = q.on === cur.id, sale = goods.some(g => g.key === cur.key);
         $q('h3').textContent = glassName(cur.id); $q('.mbox-info p').textContent = L(...GLASS_NOTE[cur.id.slice(0, -1)]);
         $q('.mbox-cushion').style.backgroundColor = heroGround(cur.pal[0]);
         btn.className = `show-btn${got && !on ? '' : on ? ' ghost' : ''}`;
         if (got) btn.textContent = on ? L('拿下', '外す', 'Take off') : L('換上', '使う', 'Use'); else btn.innerHTML = `${L('買', '購入', 'Buy')}<span class="cost"><i class="pu ingot"></i>${cur.price.toLocaleString()}</span>`;
         btn.disabled = !got && (!sale || save.gems < cur.price);
-        cells.forEach(([b, id, em]) => { const o = q.own.includes(id); b.className = `mbox-cell${o ? ' owned' : ''}${id === cur.id ? ' sel' : ''}`; em.className = q.on === id ? 'use' : ''; if (q.on === id) em.textContent = L('使用中', '使用中', 'In use'); else if (o) em.textContent = L('已有', '所持', 'Owned'); else em.innerHTML = `<i class="pu ingot"></i>${A.byId(id).price.toLocaleString()}`; });
+        cells.forEach(cl => {
+          const [b, id, em] = cl, o = glassHas(id), use = same(q.on, id), face = same(cur.id, id) ? cur.id : use ? q.on : cl[3] || id; // 格子裡畫現在選的顏色
+          b.className = `mbox-cell${o ? ' owned' : ''}${same(id, cur.id) ? ' sel' : ''}`; em.className = use ? 'use' : '';
+          if (use) em.textContent = L('使用中', '使用中', 'In use'); else if (o) em.textContent = L('已有', '所持', 'Owned'); else em.innerHTML = `<i class="pu ingot"></i>${A.byId(id).price.toLocaleString()}`;
+          if (cl[3] !== face) { cl[3] = face; const g = A.byId(face), c = b.querySelector('canvas').getContext('2d'); c.clearRect(0, 0, 198, 198); A.draw(c, g, A.pose(g), 99, 99, 84, true, 0.85); b.querySelector('b').textContent = glassName(face); }
+        });
+        hues.forEach(([b, v]) => { b.className = v === cur.v ? 'on' : ''; b.setAttribute('aria-pressed', v === cur.v); b.setAttribute('aria-label', glassName(cur.key + v)); });
         clock();
       };
       const clock = () => { // 過了半夜換貨
         if (glassDay() !== day) { renderHub(); return; }
         const t = new Date(), s = 86400 - (t.getHours() * 3600 + t.getMinutes() * 60 + t.getSeconds()), h = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`;
-        $q('.mbox-info small').textContent = q.own.includes(cur.id) ? '' : L(`只賣今天 ${h}`, `今日だけ ${h}`, `Today only ${h}`);
+        $q('.mbox-info small').textContent = glassHas(cur.id) ? '' : L(`只賣今天 ${h}`, `今日だけ ${h}`, `Today only ${h}`);
       };
-      const pick = id => { cur = A.byId(id); glassSel = id; M = A.pose(cur); vx = vy = 0; paint(); };
+      const pick = id => {
+        const old = cur && cur.key; cur = A.byId(id); glassSel = id; M = A.pose(cur); vx = vy = 0;
+        if (old !== cur.key) hues.forEach(([b, v]) => { const g = A.byId(cur.key + v), c = b.firstChild.getContext('2d'); c.clearRect(0, 0, 96, 96); A.draw(c, g, A.pose(g), 48, 48, 44, true, 0.85); });
+        paint();
+      };
+      const hues = [0, 1, 2].map(v => {
+        const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<canvas width="96" height="96"></canvas>';
+        b.addEventListener('click', () => { if (cur.v === v) return; sfxMarbleKnock('glass'); const was = same(q.on, cur.id); if (was) { q.on = cur.key + v; persist(); } pick(cur.key + v); }); // 正在用的，點顏色就直接換
+        $q('.glass-hues').appendChild(b); return [b, v];
+      });
       const cell = id => {
-        const g = A.byId(id), b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span class="mbox-well"><canvas width="198" height="198"></canvas><em></em></span><b>${escHtml(glassName(id))}</b>`;
-        A.draw(b.querySelector('canvas').getContext('2d'), g, A.pose(g), 99, 99, 84, true, 0.85);
-        b.addEventListener('click', () => { if (cur.id === id) return; sfxMarbleKnock('glass'); pick(id); }); cells.push([b, id, b.querySelector('em')]); tray.appendChild(b);
+        const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span class="mbox-well"><canvas width="198" height="198"></canvas><em></em></span><b></b>';
+        b.addEventListener('click', () => { if (same(cur.id, id)) return; sfxMarbleKnock('glass'); pick(same(q.on, id) ? q.on : id); }); cells.push([b, id, b.querySelector('em')]); tray.appendChild(b);
       };
-      goods.forEach(g => cell(g.id)); own().filter(id => !goods.some(g => g.id === id)).reverse().forEach(cell);
+      goods.forEach(g => cell(g.id)); own().filter(id => !goods.some(g => same(g.id, id))).reverse().forEach(cell);
       btn.addEventListener('click', () => {
         if (performance.now() < guard) return;
-        if (q.own.includes(cur.id)) { q.on = q.on === cur.id ? '' : cur.id; persist(); sfxWoodThud(); paint(); return; }
-        if (!goods.includes(cur) || glassDay() !== day || save.gems < cur.price) return;
+        if (glassHas(cur.id)) { q.on = q.on === cur.id ? '' : cur.id; persist(); sfxWoodThud(); paint(); return; }
+        if (!goods.some(g => g.key === cur.key) || glassDay() !== day || save.gems < cur.price) return;
         save.gems -= cur.price; q.own.push(cur.id); q.on = cur.id; persist(); sfxChinJara(); vx = 0.42; guard = performance.now() + 600; // 連點不會順手拿下來
         if (hubGemsEl) hubGemsEl.textContent = save.gems; paint();
       });
@@ -11707,7 +11723,7 @@
         }
         glassRaf = requestAnimationFrame(loop);
       };
-      pick(A.byId(glassSel) && (q.own.includes(glassSel) || goods.some(g => g.id === glassSel)) ? glassSel : goods[1].id);
+      pick(A.byId(glassSel) && (glassHas(glassSel) || goods.some(g => same(g.id, glassSel))) ? glassSel : goods[1].id);
       cancelAnimationFrame(glassRaf); glassRaf = requestAnimationFrame(loop);
     }).catch(() => { $q('h3').textContent = L('連線後再來看', 'つながったら見られます', 'Connect to see today’s'); btn.hidden = true; });
   }
@@ -28049,7 +28065,7 @@
   });
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
-      catBuy, catSave, CAT_ITEMS, catSeat, catUse: a => { CAT = a; }, featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
+      glassHas, glassSave, GLASS_NAMES, catBuy, catSave, CAT_ITEMS, catSeat, catUse: a => { CAT = a; }, featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       TRAIN_DAYS, TRAIN_PAY, trainPaid, trainToday, trainHeld, rideHold, TRAIN_STAGE, trainTick, trainShut, trainWant, trainCar, DAY_SEALS, daySealsOf, dayPower, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, tipPart, lessonTick, lessonNextPart, coachMaskStep, buildDraftPicks, stuckNote, stuckShops, BILL_TIERS, tiersOf, billTierCan, billTierReward, stageSeal, lampNight, lampPaid, LAMP_PAY, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },

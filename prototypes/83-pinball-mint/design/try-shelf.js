@@ -24,27 +24,31 @@ window.TRY_SHELF = cfg => {
   const store = () => { try { localStorage.setItem(cfg.key, JSON.stringify(sv)); } catch (_) {} };
   document.body.innerHTML = `<div id="app"><iframe title="遊戲畫面" src="?frame=1"></iframe><div id="load">準備中…</div><div id="purse"><i></i><span></span></div><button type="button" id="reset">重來</button><div id="panel">${cfg.groups.length > 1 ? '<div id="tabs"></div>' : ''}<div id="rack"></div><button type="button" id="buy"></button></div></div>`;
   if (cfg.groups.length < 2) document.body.className = 'room';
-  const $ = q => document.querySelector(q), fr = $('iframe'), buy = $('#buy'); let w = null, tab = cfg.groups[0].id, pick = sv.on[tab] || '', ask = 0, askT = 0;
+  const $ = q => document.querySelector(q), fr = $('iframe'), buy = $('#buy'); let w = null, tab = cfg.groups[0].id, pick = sv.on[tab] || '', ask = 0, askT = 0, free = true;
   const shown = () => ({ ...sv.on, [tab]: pick }), item = id => all.find(i => i.id === id), price = n => n.toLocaleString('en-US');
   const calm = () => { ask = 0; clearTimeout(askT); };
   const art = (cv, g, id) => { cv.width = cv.height = 168; const c = cv.getContext('2d'); c.scale(1.68, 1.68); cfg.icon(c, g, id, w); };
   function paint() {
     $('#purse span').textContent = price(sv.gold);
     const g = cfg.groups.find(x => x.id === tab), tabs = $('#tabs');
-    if (tabs) { tabs.innerHTML = ''; cfg.groups.forEach(x => { const b = document.createElement('button'), cv = document.createElement('canvas'); b.type = 'button'; b.className = x.id === tab ? 'on' : ''; b.setAttribute('aria-label', x.name); art(cv, x.id, x.id === tab ? pick : sv.on[x.id] || ''); b.append(cv); b.onclick = () => { calm(); tab = x.id; pick = sv.on[tab] || ''; apply(); }; tabs.append(b); }); }
+    if (tabs) { tabs.innerHTML = ''; cfg.groups.forEach(x => { const b = document.createElement('button'), cv = document.createElement('canvas'); b.type = 'button'; b.className = x.id === tab ? 'on' : ''; b.setAttribute('aria-label', x.name); art(cv, x.id, x.id === tab ? pick : sv.on[x.id] || ''); b.append(cv); b.onclick = () => { calm(); tab = x.id; pick = sv.on[tab] || (cfg.free ? x.items[0].id : ''); apply(); }; tabs.append(b); }); }
     const rack = $('#rack'); rack.innerHTML = '';
     (cfg.none === false ? [] : [{ id: '', name: g.base || '原本' }]).concat(g.items).forEach(it => {
       const b = document.createElement('button'), cv = document.createElement('canvas'), used = (sv.on[tab] || '') === it.id, own = !it.id || sv.own.includes(it.id);
       b.type = 'button'; b.dataset.id = it.id; b.className = `${pick === it.id ? 'on' : ''}${used ? ' use' : ''}`; art(cv, tab, it.id);
       b.append(cv); b.insertAdjacentHTML('beforeend', `<b>${it.name}</b><span>${used ? '✓ 使用中' : own ? '已有' : price(it.price)}</span>`);
-      b.onclick = () => { calm(); pick = cfg.none === false && pick === it.id ? '' : it.id; apply(); }; rack.append(b);
+      b.onclick = () => { calm(); pick = cfg.none === false && !cfg.free && pick === it.id ? '' : it.id; if (cfg.free) sv.on[tab] = pick; apply(); }; rack.append(b);
     });
+    if (cfg.free) { buy.disabled = false; buy.textContent = cfg.free.text(free); rack.querySelectorAll('span').forEach(x => x.remove()); return; }
     const it = item(pick), used = (sv.on[tab] || '') === pick, own = !pick || sv.own.includes(pick);
     buy.disabled = used; buy.className = ask ? 'ask' : '';
     buy.textContent = used ? (pick ? '使用中' : cfg.hint || '點一個先試試看') : own ? (pick ? '換上' : '換回原本') : ask ? `確定花 ${price(it.price)}？` : `${price(it.price)} 買下`;
   }
-  const apply = () => { if (w) cfg.apply(w, shown()); paint(); };
+  const apply = () => { if (w) cfg.apply(w, shown(), tab); paint(); };
+  // free：不用錢的試玩頁，大按鈕改成開關效果
+  if (cfg.free) { $('#purse').hidden = $('#reset').hidden = true; if (!pick) pick = cfg.groups[0].items[0].id; addEventListener('try-paint', () => paint()); }
   buy.onclick = () => {
+    if (cfg.free) { free = !free; cfg.free.flip(free); paint(); return; }
     const it = item(pick), own = !pick || sv.own.includes(pick);
     if (!own) {
       if (sv.gold < it.price) { const p = $('#purse'); p.classList.remove('no'); void p.offsetWidth; p.classList.add('no'); return; }
