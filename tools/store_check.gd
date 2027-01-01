@@ -159,7 +159,7 @@ func _open(menu: Node, pg: String) -> void:
 			var U = load("res://scripts/ui/ui.gd")
 			var pal: Array[Color] = []
 			pal.assign(U.PALETTE)
-			U.overlay(menu, tr(GA.INTROS[k][0]), tr(GA.INTRO_SHORT[k]), U.ACCENT, [[tr("知道了"), func(): pass, U.ACCENT], [tr("看更多"), func(): pass]], GA.intro_demo(k, pal))
+			load("res://scripts/ui/teach_scene.gd").new(null).make(menu, tr(GA.INTROS[k][0]), tr(GA.INTRO_SHORT[k]), GA.INTRO_DEMO[k], "town", pal, func(): pass)
 		"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music":  # 商店各分頁（2026-12-14）
 			StorePage.tab = pg.substr(6)
 			menu.show_store()
