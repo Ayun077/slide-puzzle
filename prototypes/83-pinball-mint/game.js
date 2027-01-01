@@ -14586,7 +14586,7 @@
   const onRegion = () => activeTab === 'stages' && hubStageView === 'region';
   const nextFeeShort = () => save.gems < newestStageFee();
   const HUB_TOURS = [
-    { id: 'home', when: onHome, steps: () => [
+    { id: 'home', when: () => onHome() && !runSnap(), steps: () => [
       { target: '#parlorPlayBtn', press: 1, title: L('主線按這裡打', 'ストーリーはここから', 'Play the main story here'), body: L('過了這一關，下一關就開放\n入場付金錠，過關會拿獎金', 'クリアすると次の台が開く\n入場に金塊、クリアで賞金', 'Clear it to open the next stage\nPay ingots to enter, win a prize') }
     ] },
     // 主頁第一次只講上面那一步；地圖等打通第一區、免費入場等付不起下一關才講（名物在手帖的名物頁講）
