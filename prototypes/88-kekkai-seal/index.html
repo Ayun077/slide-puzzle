@@ -15,7 +15,23 @@
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&family=Klee+One:wght@600&display=swap" rel="stylesheet" />
+  <!-- 字型只載目前語言的，而且等遊戲程式跑完才套：中文字型切成幾十塊，每到一塊整頁重排一次，先套的話手機上程式要多等十秒才輪得到 -->
+  <script>
+    window.KEKKAI_LANG = (function () {
+      try {
+        var saved = localStorage.getItem('kekkai_seal_lang_v1');
+        if (saved === 'zh' || saved === 'en' || saved === 'ja') return saved;
+      } catch (e) {}
+      var nav = (navigator.language || '').toLowerCase();
+      return nav.indexOf('zh') === 0 ? 'zh' : nav.indexOf('ja') === 0 ? 'ja' : 'en';
+    })();
+    (function (fam) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=' + fam + '&display=swap';
+      document.addEventListener('DOMContentLoaded', function () { document.head.appendChild(l); });
+    })(window.KEKKAI_LANG === 'ja' ? 'Noto+Sans+JP:wght@400..700&family=Klee+One:wght@600' : 'Noto+Sans+TC:wght@400..700&family=LXGW+WenKai+TC:wght@700');
+  </script>
   <link rel="stylesheet" href="style.css?v=187" />
   <link rel="stylesheet" href="feedback.css?v=4" />
   <link rel="stylesheet" href="flow.css?v=25">
@@ -861,19 +877,11 @@
   <script src="night.js?v=5"></script>
   <script src="night-art.js?v=4"></script>
   <script src="poke-sfx.js?v=5"></script>
-  <script src="audio.js?v=26"></script>
+  <script src="audio.js?v=27"></script>
   <script src="platform.js?v=5"></script>
   <!-- 翻譯要排在 game.js 前面：新玩家的開場第一句在 game.js 載入時就開始打字 -->
   <!-- 只載入正在用的語言（中文不用載）；用 document.write 才會照順序擋在 game.js 前面 -->
   <script>
-    window.KEKKAI_LANG = (function () {
-      try {
-        var saved = localStorage.getItem('kekkai_seal_lang_v1');
-        if (saved === 'zh' || saved === 'en' || saved === 'ja') return saved;
-      } catch (e) {}
-      var nav = (navigator.language || '').toLowerCase();
-      return nav.indexOf('zh') === 0 ? 'zh' : nav.indexOf('ja') === 0 ? 'ja' : 'en';
-    })();
     (function (src) {
       if (src) document.write('<script src="' + src + '"><\/script>');
     })({ en: 'i18n/en.js?v=111', ja: 'i18n/ja.js?v=110' }[window.KEKKAI_LANG]);
@@ -883,7 +891,7 @@
   <script src="story-frames.js?v=2"></script>
   <script src="story-cat.js?v=12"></script>
   <script src="movein.js?v=1"></script>
-  <script src="game.js?v=217"></script>
+  <script src="game.js?v=218"></script>
   <script src="cloud.js?v=4"></script>
   <script src="feedback-core.js?v=2"></script>
   <script src="feedback.js?v=2"></script>
