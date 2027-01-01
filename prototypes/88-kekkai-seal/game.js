@@ -10028,7 +10028,7 @@
       const toX = spotX(to);
       pendingAction = { type: 'arc', toX, toY: shelfY(to), nextPlatform: to, apexExtra: 40, dur: 0.56 };
       lastCozy = 'jump';
-      leapReady(toX, 180);
+      leapReady(toX, 720);
       return true;
     }
     /** 轉身：坐著的時候先轉到面向 d 再做 then；不是坐著、已經面向那邊、圖還沒好就直接做。
@@ -10045,7 +10045,9 @@
       stateEndAt = actNow.t0 + TURN_MS;
     }
     /** 跳躍的逐格圖演到第 f 格；圖還沒好就用原本那張固定姿勢 */
+    const LEAP = { aim: 0, wag: 5, up: 9, upLand: 23, down: 26, downLand: 40, rise: 44, peer: 48 }; // 每段從第幾格開始
     let leapF = 0;
+    let crouchAt = 0;
     function leapPose(f, still) {
       if (!actLoaded('leap')) { setPose(still); return; }
       leapF = f;
@@ -10053,12 +10055,22 @@
       if (!actNow || actNow.name !== 'leap') startAct('leap', () => leapF);
       else drawAct(performance.now());
     }
-    const LAND_MS = 110; // 著地壓低
-    const RISE_MS = 220; // 再坐回來
+    let landing = null; // 著地演哪幾格、多久
+    const RISE_MS = 260; // 著地後再坐直
+    /** 起跳前還剩 left 毫秒：往上的坐在腳跟上抬頭看、重心往後；往下的探頭看、前腳踩一踩；被嚇到的只來得及蹲 */
+    function aimFrame(at, left) {
+      const gone = Math.max(0, at - crouchAt);
+      const down = Math.min(210, gone + left);
+      const up = !pendingAction || pendingAction.toY < y - 20;
+      if (gone < down) return up ? LEAP.aim + Math.min(4, Math.floor(gone / down * 5)) : LEAP.peer + Math.min(3, Math.floor(gone / down * 4));
+      if (left < 70) return up ? LEAP.wag + 2 : LEAP.peer + 3;
+      return (up ? LEAP.wag : LEAP.peer + 4) + Math.floor((gone - down) / 110) % 4;
+    }
     /** 起跳前：轉過去，蹲一下 */
     function leapReady(toX, ms) {
       turnThen(toX >= x ? -1 : 1, (at) => {
         state = 'crouch';
+        crouchAt = at;
         leapPose(0, 'crouch');
         stateEndAt = at + ms;
       });
@@ -10100,6 +10112,7 @@
         endY: toY,
         ctrlY: Math.min(y, toY) - apexExtra,
         nextPlatform,
+        up: toY < y - 20, // 往上竄還是往下撲
         startTime: performance.now(),
         dur
       };
@@ -10107,7 +10120,7 @@
       if (homeCatBubble && toY > 0) homeCatBubble.classList.add('is-faded');
       dir = toX >= x ? -1 : 1;
       state = 'air';
-      leapPose(4, 'jump');
+      leapPose(arc.up ? LEAP.up : LEAP.down, 'jump');
     }
 
     // 照時段過日子：白天愛睡、傍晚伸懶腰，入夜後活潑少睡
@@ -10146,7 +10159,7 @@
       if (!napOnFurn && platform === 'ground') strollTo(toX);
       else {
         pendingAction = { type: 'arc', toX, toY, nextPlatform: 'ground', apexExtra: 44, dur: 0.56 };
-        leapReady(toX, 180);
+        leapReady(toX, 480);
       }
       napNext = true;
     }
@@ -10169,7 +10182,7 @@
     let actBag = ['moth']; // 進遊戲後第一個自己做的動作一定是撈紙蛾
     let actFirst = true;
     let actNow = null; // { name, t0, f }
-    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${name === 'moth' || name === 'stroll' ? 2 : 1}`;
+    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${['moth', 'stroll', 'leap'].includes(name) ? 2 : 1}`;
     /** 圖還沒好就先去拿，這次不演（不要讓牠消失一下） */
     function actLoaded(name) {
       if (!window.KekkaiStoryCat || !actLayer) return false;
@@ -10486,7 +10499,7 @@
           apexExtra: 34,
           dur: 0.56
         };
-        leapReady(dropX, 180);
+        leapReady(dropX, 720);
         return;
       }
 
@@ -10517,7 +10530,7 @@
           apexExtra: 44,
           dur: 0.56
         };
-        leapReady(perchX, 180);
+        leapReady(perchX, 720);
       }
     }
 
@@ -10549,11 +10562,11 @@
       if (h.onStart) h.onStart();
       stateEndAt = now + h.ms;
     }
-    function arcThen(toX, toY, nextPlatform, apexExtra, dur, then) {
+    function arcThen(toX, toY, nextPlatform, apexExtra, dur, then, aim = 720) { // 預設先瞄準，連跳和趕著吃飯才用 340
       clearHold();
       pendingAction = { type: 'arc', toX, toY, nextPlatform, apexExtra, dur };
       afterLand = then || null;
-      leapReady(toX, 160);
+      leapReady(toX, aim);
     }
     function stageXOf(el, cw) {
       const sr = stage.getBoundingClientRect();
@@ -10576,7 +10589,7 @@
           pose: 'idle',
           ms: 140,
           onStart: () => { setSumimaruMood('happy', 1800, 'home'); triggerHaptic(10); },
-          next: () => arcThen(clampX(gx + (dir === 1 ? -18 : 18)), 0, 'ground', 46, 0.4, { pose: 'idle', ms: 900, next: opts.next })
+          next: () => arcThen(clampX(gx + (dir === 1 ? -18 : 18)), 0, 'ground', 46, 0.4, { pose: 'idle', ms: 900, next: opts.next }, 340)
         });
         return true;
       }
@@ -10941,7 +10954,7 @@
         }
       };
       if (platform === 'ground' && y > -2) goBeside(meal.toX, 0, 'ground', h);
-      else arcThen(meal.toX, 0, 'ground', 44, 0.56, h);
+      else arcThen(meal.toX, 0, 'ground', 44, 0.56, h, 340);
     }
 
     // 暖桌：從側邊鑽進去，只露兩條尾巴；點一下探頭，再點一下出來。
@@ -11148,6 +11161,7 @@
           afterLand = gripTeaser();
           dir = target.toX >= x ? -1 : 1;
           state = 'crouch';
+          crouchAt = now;
           leapPose(0, 'crouch');
           stateEndAt = now + 110;
           return true;
@@ -11198,6 +11212,7 @@
       }
       dir = pendingAction.toX >= x ? -1 : 1;
       state = 'crouch';
+      crouchAt = performance.now();
       leapPose(0, 'crouch');
       stateEndAt = performance.now() + 130;
     };
@@ -11430,7 +11445,7 @@
             then(now);
           }
         } else if (state === 'crouch') {
-          leapPose(Math.max(0, Math.min(3, 3 - Math.floor((stateEndAt - now - 25) / 32))), 'crouch');
+          leapPose(aimFrame(now, stateEndAt - now), 'crouch');
           tilt = 0;
           if (now >= stateEndAt && pendingAction && pendingAction.type === 'arc') {
             const p = pendingAction;
@@ -11439,7 +11454,7 @@
           }
         } else if (state === 'air' && arc) {
           const t = Math.max(0, Math.min(1, (now - arc.startTime) / (arc.dur * 1000)));
-          leapPose(4 + Math.min(13, Math.floor(t * 14)), 'jump');
+          leapPose((arc.up ? LEAP.up : LEAP.down) + Math.min(13, Math.floor(t * 14)), 'jump');
           const omt = 1 - t;
           x = arc.startX + (arc.endX - arc.startX) * t;
           y = omt * omt * arc.startY + 2 * omt * t * arc.ctrlY + t * t * arc.endY;
@@ -11449,11 +11464,12 @@
             x = arc.endX;
             y = arc.endY;
             platform = arc.nextPlatform;
+            landing = arc.up ? { f: LEAP.upLand, n: 3, ms: 140 } : { f: LEAP.downLand, n: 4, ms: 210 };
             arc = null;
             tilt = 0;
             state = 'land';
-            leapPose(18, 'crouch');
-            stateEndAt = now + (currentPose === 'act' ? LAND_MS : 140);
+            leapPose(landing.f, 'crouch');
+            stateEndAt = now + (currentPose === 'act' ? landing.ms : 140);
           }
         } else if (state === 'land') {
           tilt = 0;
@@ -11461,9 +11477,9 @@
           const over = now - stateEndAt;
           const low = napNext || !!(afterLand && afterLand.pose === 'crouch' && (afterLand.face || dir) === dir); // 接下來就是趴低的
           if (currentPose !== 'act') setPose('crouch');
-          else if (over < 0) leapPose(over < -LAND_MS / 2 ? 18 : 19, 'crouch');
+          else if (over < 0) leapPose(landing.f + Math.max(0, Math.min(landing.n - 1, Math.floor((1 + over / landing.ms) * landing.n))), 'crouch');
           else if (!low && over < RISE_MS) {
-            leapPose(20 + Math.floor(over / RISE_MS * 4), 'crouch'); // 接下來要坐著：慢慢坐直
+            leapPose(LEAP.rise + Math.floor(over / RISE_MS * 4), 'crouch'); // 接下來要坐著：慢慢坐直
             applyTransform();
             requestAnimationFrame(step);
             return;
