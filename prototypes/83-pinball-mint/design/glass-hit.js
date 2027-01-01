@@ -101,6 +101,7 @@
     free: { text: v => (v ? '關掉效果比比看' : '打開效果'), flip: v => GH.flip(v) },
     groups: [G('suika', '西瓜', '紅肉', '黃肉', '墨皮'), G('record', '唱片', '櫻花', '小星星', '快樂頌'), G('hanabi', '花火', '金', '紅', '青')],
     patch(swap) {
+      swap('function soloPaused() {', 'function soloPaused() { return false;'); // 第二次打開時新手導覽會跳出來：這頁把它藏著，遊戲卻一直暫停，珠子不發射
       swap("const linkLive = () => !!run && !run.vs && playOn('link');", 'const linkLive = () => false;'); swap('function boardEvOn() { return !!(', 'function boardEvOn() { return false && !!(');
       swap('function sfxBrassPin(combo = 0) {', 'function sfxBrassPin(combo = 0) { if (window.__gh && window.__gh.mute()) return;');
       swap('if (!run.vs && isModPeg(p)) hitTrack(p);', 'if (!run.vs && isModPeg(p)) hitTrack(p); if (window.__gh) window.__gh.hit(b, p);');
