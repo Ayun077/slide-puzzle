@@ -80,6 +80,13 @@ f.run.pockets = [1, 5, 1, 4, 1];
 ok(ids()[0] === 'mid' && /只進 1 顆/.test(f.failTips()[0].t[0]), f.failTips()[0].t[0]);
 f.run.pockets = [5, 1, 2, 0, 4];
 ok(ids()[0] === 'side', f.failTips()[0].t[0]);
+{ // 整局同一個力道：叫他換；自己有在換的、打不到十顆的不講；重打一局重新算
+  const p = load(2), has = () => p.failTips().some(t => t.id === 'power');
+  const shots = (n, pw) => { p.startStage(2, 'campaign'); Object.keys(p.run.inventory).forEach(k => { p.run.inventory[k] = 0; }); for (let i = 0; i < n; i++) { p.run.dropsLeft = 5; p.launchFromPlunger(pw(i)); p.run.balls.length = 0; } };
+  shots(12, i => 0.5 + (i % 2 ? 0.025 : -0.025)); ok(has() && p.failTips()[0].id === 'power', '整局同一個力道：叫他換大力或小力');
+  shots(9, () => 0.5); ok(!has(), '打不到十顆不講，重打也重新算');
+  shots(12, i => 0.4 + i * 0.03); ok(!has(), '自己有在換力道的不講');
+}
 { // 建議提到的零件，重打那一關的第一次補給一定有，而且只有一次
   for (const [tip, part] of [['mid', 'dohyo'], ['side', 'plank']]) for (let i = 0; i < 40; i++) {
     const a = load(9); a.save.lastRun = { s: 5, won: false, t: 1 }; a.save.lastTip = tip; a.startStage(5, 'campaign');
