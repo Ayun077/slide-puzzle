@@ -5,7 +5,8 @@ window.TRY_SHELF = cfg => {
   if (new URLSearchParams(location.search).get('frame')) {
     (async () => {
       const [html, game] = await Promise.all(['../index.html', '../game.js'].map(get)); let s = game.replace(/\r\n/g, '\n');
-      const swap = (a, b) => { if (s.split(a).length !== 2) throw new Error('遊戲改過了，找不到：' + a.slice(0, 60)); s = s.replace(a, () => b); };
+      // 線上的 game.js 會被去掉空白和註解，所以比對時不管空白
+      const swap = (a, b) => { const tk = a.match(/[\w$]+|[^\w\s$]/g).map(x => x.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')), re = new RegExp(tk.join('\\s*'), 'g'); if ((s.match(re) || []).length !== 1) throw new Error('遊戲改過了，找不到：' + a.slice(0, 60)); s = s.replace(re, () => b); };
       swap('  function getStageBackboardCanvas(stage, th) {', '  window.__g = { ev: s => eval(s) };\n  function getStageBackboardCanvas(stage, th) {');
       swap("const FULL_TEST = /[?&]full=1(&|$)/.test(location.search || '');", 'const FULL_TEST = true;');
       if (cfg.patch) cfg.patch(swap);
@@ -14,7 +15,7 @@ window.TRY_SHELF = cfg => {
         .replace(/<script[^>]*src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${src}"><\/script>`)
         .replace('<head>', `<head><base href="${new URL('../', location.href)}"><style>#noTitle{display:none!important}.hub-guests,.greet-who,.guest-say,.tour-overlay,.modal{display:none!important}${cfg.css || ''}</style>`);
       document.open(); document.write(out); document.close();
-    })().catch(e => { document.body.textContent = '載入失敗：' + e.message; });
+    })().catch(e => { window.__fail = e.message; });
     return;
   }
   const all = cfg.groups.flatMap(g => g.items.map(i => ({ ...i, g: g.id })));
@@ -56,7 +57,8 @@ window.TRY_SHELF = cfg => {
   };
   $('#reset').onclick = () => { calm(); sv = blank(); pick = ''; store(); apply(); };
   let n = 0; const wait = setInterval(() => {
-    const f = fr.contentWindow; if (++n > 200) { clearInterval(wait); $('#load').textContent = '載入失敗，重新整理再試'; return; }
+    const f = fr.contentWindow; if (f && f.__fail) { clearInterval(wait); $('#load').textContent = '載入失敗：' + f.__fail; return; }
+    if (++n > 200) { clearInterval(wait); $('#load').textContent = '載入失敗，重新整理再試'; return; }
     if (!f || !f.__g || f.document.readyState !== 'complete') return;
     clearInterval(wait); setTimeout(() => { w = f; try { cfg.start(w, $('#app')); } catch (e) { $('#load').textContent = '載入失敗：' + e.message; return; } $('#load').remove(); apply(); }, 900);
   }, 150);
