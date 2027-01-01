@@ -10032,9 +10032,9 @@
       return true;
     }
     /** 轉身：坐著的時候先轉到面向 d 再做 then；不是坐著、已經面向那邊、圖還沒好就直接做。
-        前半段播側面到正面，正面那格翻面，後半段倒著播回側面 */
-    const TURN_MS = 400;
-    const turnFrame = (ms) => { const f = Math.max(0, Math.min(7, Math.floor(ms / TURN_MS * 8))); return f < 4 ? f : 7 - f; };
+        前四格側面到正面，翻面，後四格正面到側面；頭一路比身體先轉 */
+    const TURN_MS = 480;
+    const turnFrame = (ms) => Math.max(0, Math.min(7, Math.floor(ms / TURN_MS * 8)));
     let turning = null; // { to, then }
     function turnThen(d, then) {
       if (d === dir || currentPose !== 'idle' || !actLoaded('turn')) { dir = d; then(performance.now()); return; }
@@ -10182,7 +10182,7 @@
     let actBag = ['moth']; // 進遊戲後第一個自己做的動作一定是撈紙蛾
     let actFirst = true;
     let actNow = null; // { name, t0, f }
-    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${['moth', 'stroll', 'leap'].includes(name) ? 2 : 1}`;
+    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${{ moth: 2, stroll: 3, leap: 3, sitdown: 2, turn: 2 }[name] || 1}`;
     /** 圖還沒好就先去拿，這次不演（不要讓牠消失一下） */
     function actLoaded(name) {
       if (!window.KekkaiStoryCat || !actLayer) return false;
