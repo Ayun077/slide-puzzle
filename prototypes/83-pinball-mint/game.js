@@ -232,6 +232,7 @@
       themesRemovedMigrated: true,
       gems: 80,
       glass: { own: [], on: '' }, // 玻璃珠：買過哪幾顆、現在用哪一顆（只換外觀）
+      cat: { own: [], on: '' }, // 店貓的東西：買過哪幾樣、現在放哪一樣
       hanabi: { seen: [], pend: null }, // 全服花火：看過的花火 id、送出去還沒確認的那一發
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
@@ -1585,7 +1586,7 @@
   let bgmTouched = !!globalThis.__SHOWA_HEADLESS;
   let bgmSourceMode = 'checking'; // 'custom' | 'file' | 'synth'
   let bgmCustomUrl = null;
-  let bgmTriedShowaFallback = false;
+  let bgmFails = 0, bgmRetryT = 0; // 唱片下載失敗：安靜等一下再抓，不拿合成配樂代打
   let previewRecordId = null;
 
   function activeBgmDeck() {
@@ -1933,13 +1934,17 @@
   let shuffleId = '', shuffleBag = [];
   const ownedRecords = () => RECORDS.map(r => r.id).filter(id => (save.unlockedRecords || ['parlour_funk']).includes(id));
   const shuffling = () => save.equippedRecord === 'shuffle' && !previewRecordId && ownedRecords().length > 1;
-  function shuffleNext() {
+  function shuffleFill() {
     const own = ownedRecords();
     shuffleBag = shuffleBag.filter(id => own.includes(id) && id !== shuffleId);
     if (!shuffleBag.length) {
       shuffleBag = own.filter(id => id !== shuffleId);
       for (let i = shuffleBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffleBag[i], shuffleBag[j]] = [shuffleBag[j], shuffleBag[i]]; }
     }
+    return own;
+  }
+  function shuffleNext() {
+    const own = shuffleFill();
     shuffleId = shuffleBag.pop() || own[0] || 'parlour_funk';
     return shuffleId;
   }
@@ -2026,7 +2031,16 @@
     } catch (_) {}
   }
 
+  // 隨機就換下一張，指定的唱片就再抓一次。2027-01-01：以前失敗會改放合成配樂，而且一直不換回來，玩家聽到「奇怪的音樂」
+  function bgmRetry() {
+    clearTimeout(bgmRetryT); bgmRetryT = 0;
+    if (bgmSourceMode !== 'checking' || bgmSynthOnly() || !bgmTouched || !(save.settings.bgm || previewRecordId)) return;
+    if (shuffling()) { switchBgmTo(shuffleNext()); updateSignboardVinyl(); return; }
+    activeBgmDeck().load(); syncBgmLoop();
+  }
+  window.addEventListener('online', () => { if (bgmRetryT) bgmRetry(); });
   function onBgmFileReady() {
+    bgmFails = 0; clearTimeout(bgmRetryT); bgmRetryT = 0;
     if (bgmSourceMode === 'checking') {
       bgmSourceMode = 'file';
       if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
@@ -2039,6 +2053,12 @@
     deck.addEventListener('loadeddata', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
     deck.addEventListener('canplay', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
     deck.addEventListener('canplaythrough', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
+    deck.addEventListener('timeupdate', () => { // 快播完時先抓下一張，換歌才不會空一段
+      if (idx !== bgmActiveIdx || bgmCrossfading || bgmSourceMode !== 'file' || !shuffling() || !(deck.duration - deck.currentTime < 25)) return;
+      shuffleFill();
+      const next = bgmDecks[1 - idx], url = `./bgm_${shuffleBag[shuffleBag.length - 1]}.mp3?v=22`;
+      if (next.getAttribute('src') !== url) { next.preload = 'auto'; next.src = url; next.load(); }
+    });
     deck.addEventListener('ended', () => {
       if (idx !== bgmActiveIdx) return;
       if ((save.settings.bgm || previewRecordId) && !bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom')) {
@@ -2051,14 +2071,10 @@
     deck.addEventListener('error', () => {
       if (idx !== bgmActiveIdx) return;
       if (bgmSourceMode !== 'custom') {
-        if (activeRecord().id === 'parlour_funk' && !bgmTriedShowaFallback) {
-          bgmTriedShowaFallback = true;
-          bgmDecks.forEach(d => { d.src = './bgm_showa.mp3'; d.load(); });
-          return;
-        }
-        bgmSourceMode = 'synth';
+        bgmSourceMode = 'checking'; // 抓到了會自己接著播（onBgmFileReady）
+        clearTimeout(bgmRetryT);
+        bgmRetryT = setTimeout(bgmRetry, Math.min(30000, 2500 * 2 ** bgmFails++));
         updateMusicModalStatus();
-        if (save.settings.bgm || previewRecordId) syncBgmLoop();
       }
     });
   });
@@ -2083,11 +2099,12 @@
     if (!(save.settings.bgm || previewRecordId) || cgMuted || cgAdActive || oldDeck.paused) {
       oldDeck.pause();
       oldDeck.volume = 0;
-      newDeck.src = url;
+      const ready = newDeck.getAttribute('src') === url && !newDeck.error && newDeck.readyState > 0; // 先抓好的就直接用
+      if (!ready) newDeck.src = url;
       newDeck.loop = !shuffling();
       newDeck.currentTime = 0;
       newDeck.volume = bgmTargetVol();
-      newDeck.load();
+      if (!ready) newDeck.load();
       bgmActiveIdx = newIdx;
       bgmCrossfading = false;
       if ((save.settings.bgm || previewRecordId) && !cgMuted && !cgAdActive) {
@@ -2135,7 +2152,6 @@
   async function initBgmSource() {
     const rec = activeRecord();
     currentBgmId = rec.id;
-    bgmTriedShowaFallback = false;
     bgmCrossfading = false;
     if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
     bgmActiveIdx = 0;
@@ -2367,7 +2383,7 @@
     bgmNextTime = 0;
 
     bgmTimer = setInterval(() => {
-      if (!save.settings.bgm || bgmSourceMode === 'file' || bgmSourceMode === 'custom') return;
+      if (!save.settings.bgm || bgmSourceMode !== 'synth') return;
       try {
         const ac = getAudio();
         if (ac.state === 'suspended') return;
@@ -22231,33 +22247,121 @@
   }
   // ---- 隱藏驚喜與「店裡摸得到」（2026-12-26）：不預告、不寫進說明，獎勵不給金錠 ----
   const eggs = () => (save.eggs && typeof save.eggs === 'object' ? save.eggs : (save.eggs = {}));
-  // 先摸貓：開場把貓摸進店裡，當天趴在風景窗前
+  // 先摸貓：開場把貓摸進店裡，進店後牠先跟你打招呼
   function eggCat() {
     eggs().cat = getTodayKey(); persist();
-    const hero = hubContent.querySelector('.parlor-hero-card'); // 主頁可能已經先在背後畫好了
-    if (hero) hubCatMount(hero);
+    catTapAt = catSec() + 0.8; // 門拉開後牠抬頭看你一下
   }
-  function drawHubCat(cv, awake) {
-    const c = cv.getContext('2d'), K = '#120d10';
-    c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 60, 34);
-    c.fillStyle = K; c.strokeStyle = K; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(6, 33); c.bezierCurveTo(5, 12, 26, 10, 38, 17); c.lineTo(48, 33); c.closePath(); c.fill();
-    c.lineWidth = 5; c.beginPath(); c.moveTo(9, 30); c.quadraticCurveTo(22, 35, 32, 30.5); c.stroke();
-    const y = awake ? 13 : 21;
-    c.beginPath(); c.arc(43, y, 8.5, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.moveTo(35, y - 3); c.lineTo(36, y - 12); c.lineTo(42, y - 7); c.lineTo(45, y - 7); c.lineTo(50.5, y - 12); c.lineTo(51, y - 3); c.fill();
-    if (awake) { c.fillRect(38, y, 10, 18); c.fillStyle = '#ffd866'; [40, 47].forEach(x => { c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill(); }); }
-    else { c.strokeStyle = '#8b7f86'; c.lineWidth = 1.1; [40, 47].forEach(x => { c.beginPath(); c.arc(x, y - 0.5, 1.8, 0.2, Math.PI - 0.2); c.stroke(); }); }
+  // 店貓（2027-01-01）：天天坐在風景窗的窗框上，花金錠買東西給牠。畫法在 cat.js（用到才下載）
+  const CAT_ITEMS = { // id → [中, 日, 英]；價錢在 cat.js
+    hako: ['紙箱', '段ボール', 'Box'], zabuton: ['坐墊', '座布団', 'Mat'], keito: ['毛線球', '毛糸玉', 'Yarn'], hachi: ['金魚', '金魚', 'Fish'], kotatsu: ['被爐', 'こたつ', 'Kotatsu']
+  };
+  let CAT = null, catLoad = null, catCv = null, catTag = null, catTapAt = -99, catTaps = 0, catShow = 0, catTimer = 0, catSpot = '';
+  const catSave = () => { const q = save.cat; return q && Array.isArray(q.own) ? q : (save.cat = { own: [], on: '' }); };
+  const catFetch = () => catLoad || (catLoad = new Promise((ok, no) => {
+    const el = document.createElement('script');
+    el.src = './cat.js?v=1'; el.onload = () => { CAT = window.SHOWA_CAT; if (CAT && window.SHOWA_TITLE) ok(CAT); else no(new Error('cat')); };
+    el.onerror = () => { catLoad = null; el.remove(); no(new Error('cat')); };
+    document.head.appendChild(el);
+  }));
+  const catSec = () => performance.now() / 1000;
+  function catPaint(cv, id, tapAt, taps) {
+    const c = cv.getContext('2d'), k = cv.width / CAT.W, t = catSec();
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, CAT.W, CAT.H);
+    CAT.draw(c, id, stillMotion() && t - tapAt > 3 ? 2.5 : t, t - tapAt, taps);
+  }
+  // 挑一個不碰到名字、金錠、唱盤、按鈕、話框的位置：先試大的、靠右的；都不行就先躲起來
+  const CAT_AVOID = '#hubPlayerName, .sg-face, .sg-gold:not(.hidden), .sg-rec, #signVinylCv, .sg-key, .guest-say:not(.hidden)';
+  function catSeat(win, base, id) {
+    const b = CAT.BOX[id] || CAT.BOX[''], off = [...hubView.querySelectorAll(CAT_AVOID)].map(e => e.getBoundingClientRect()).filter(q => q.width);
+    for (let w = Math.min(136, win.width * 0.42); w >= 60; w -= 6) {
+      const k = w / CAT.W, top = win.top + 4 - CAT.H * k;
+      for (let x = win.right - win.width * 0.1 - b[2] * k; x >= win.left + win.width * 0.3 - b[0] * k; x -= 6) {
+        const l = x + b[0] * k - 3, rt = x + b[2] * k + 3, t = top + b[1] * k - 3, bt = win.top;
+        if (off.every(q => q.right <= l || q.left >= rt || q.bottom <= t || q.top >= bt)) return { w, h: CAT.H * k, x: x - base.left, y: top - base.top, k, b };
+      }
+    }
+    return null;
+  }
+  function catTick() {
+    const vista = hubContent.querySelector('#parlorVista');
+    if (!vista || run || !CAT) { clearInterval(catTimer); catTimer = 0; return; }
+    if (document.hidden || hubView.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)')) return;
+    const win = vista.getBoundingClientRect(), base = hubView.getBoundingClientRect(), id = catSave().on, seat = win.height ? catSeat(win, base, id) : null;
+    if (!seat) { catSpot = ''; catCv.style.visibility = catTag.style.visibility = 'hidden'; return; }
+    const { w, h, x, y, k, b } = seat, at = [w, x, y, id].map(v => (typeof v === 'number' ? v.toFixed(1) : v)).join();
+    if (at !== catSpot) {
+      catSpot = at;
+      const dpr = Math.min(2.5, window.devicePixelRatio || 1); catCv.width = Math.round(w * dpr); catCv.height = Math.round(h * dpr);
+      catCv.style.cssText = `width:${w}px;height:${h}px;left:${x}px;top:${y}px;clip-path:inset(${b[1] * k - 3}px ${w - b[2] * k - 3}px -2px ${b[0] * k - 3}px);visibility:visible`; // 空白的地方不搶別人的點擊
+      catTag.style.left = `${x + (b[0] + b[2]) / 2 * k}px`; catTag.style.top = `${win.top - base.top + 9}px`;
+    }
+    // 牌子：點了貓一定出現；還沒打開過就一直掛著，但碰到客人、翻頁鈕時先不掛
+    const g = catTag.getBoundingClientRect(), busy = () => [...vista.querySelectorAll('[data-guest], .parlor-vista-nav, .vista-conquer-seal, .parlor-vista-bottom')].some(e => { const q = e.getBoundingClientRect(); return q.width && q.left < g.right && q.right > g.left && q.top < g.bottom && q.bottom > g.top; });
+    catTag.style.visibility = featureOn('marbles') && !vista.closest('.hanabi, .greeting') && (catSec() < catShow || (!save.cat.seen && !busy())) ? 'visible' : 'hidden';
+    catPaint(catCv, id, catTapAt, catTaps);
+  }
+  function catPoke() {
+    if (catSec() - catTapAt < 0.6) return;
+    catTapAt = catSec(); catTaps += 1; catShow = catTapAt + 5; triggerHaptic(8); sfxWoodThud();
   }
   function hubCatMount(hero) {
-    const vista = hero.querySelector('#parlorVista');
-    if (!vista || eggs().cat !== getTodayKey() || vista.querySelector('.hub-cat')) return;
-    const cv = document.createElement('canvas');
-    cv.className = 'hub-cat'; cv.width = 180; cv.height = 102;
-    let nap = 0;
-    drawHubCat(cv, false);
-    cv.addEventListener('click', e => { e.stopPropagation(); triggerHaptic(8); drawHubCat(cv, true); clearTimeout(nap); nap = setTimeout(() => drawHubCat(cv, false), 1800); });
-    vista.appendChild(cv);
+    if (globalThis.__SHOWA_HEADLESS || !hero.querySelector('#parlorVista')) return;
+    catFetch().then(() => {
+      if (!catCv) {
+        catCv = document.createElement('canvas'); catCv.className = 'shop-cat'; catCv.addEventListener('click', catPoke);
+        catTag = document.createElement('button'); catTag.type = 'button'; catTag.className = 'cat-tag'; catTag.addEventListener('click', () => { sfxWoodThud(); openCatShop(); });
+        hubView.append(catCv, catTag); // 首頁的捲動區會切掉窗框以上，所以掛在外層，位置跟著窗框算
+        hubContent.addEventListener('scroll', catTick, { passive: true });
+      }
+      catTag.textContent = L('換東西', '取り替え', 'Change');
+      if (!catTimer) catTimer = setInterval(catTick, 66);
+      catTick();
+    }).catch(() => {});
+  }
+  function catBuy(id) { // 買過就換上或拿走；回傳有沒有成
+    const q = catSave(), price = CAT.price[id];
+    if (q.own.includes(id)) { q.on = q.on === id ? '' : id; persist(); return true; }
+    if (!price || save.gems < price) return false;
+    save.gems -= price; q.own.push(id); q.on = id; persist();
+    if (hubGemsEl) hubGemsEl.textContent = save.gems;
+    return true;
+  }
+  function openCatShop() {
+    if (document.getElementById('catModal') || !CAT) return;
+    const q = catSave(); q.seen = 1; persist(); catShow = 0;
+    const el = document.createElement('div');
+    el.id = 'catModal'; el.className = 'modal show-modal';
+    el.innerHTML = `<div class="show-tray fit"><h2 class="draft-sign">${L('店貓', '看板猫', 'Shop cat')}</h2><div class="cat-stage"><canvas width="630" height="396"></canvas></div><div class="cat-row">${Object.keys(CAT_ITEMS).map(id => `<button type="button" data-cat="${id}"><canvas width="210" height="132"></canvas><b>${L(...CAT_ITEMS[id])}</b><em></em></button>`).join('')}</div><div class="show-actions"><button class="show-btn ghost" type="button" data-esc>${L('返回', '戻る', 'Back')}</button><button class="show-btn cat-go" type="button"></button></div></div>`;
+    vsModal.parentNode.appendChild(el);
+    const big = el.querySelector('.cat-stage canvas'), go = el.querySelector('.cat-go'), cells = [...el.querySelectorAll('[data-cat]')];
+    let sel = q.on || 'hako', tapAt = -99, taps = 0, ask = 0, guard = 0, askT = 0;
+    const paint = () => {
+      const got = q.own.includes(sel), price = CAT.price[sel];
+      cells.forEach(b => { const id = b.dataset.cat, o = q.own.includes(id); b.classList.toggle('sel', id === sel); const em = b.querySelector('em'); em.className = q.on === id ? 'use' : ''; if (o) em.textContent = q.on === id ? L('使用中', '使用中', 'In use') : L('已有', '所持', 'Owned'); else em.innerHTML = `<i class="pu ingot"></i>${CAT.price[id].toLocaleString()}`; });
+      go.disabled = !got && save.gems < price;
+      if (got) go.textContent = q.on === sel ? L('拿走', '外す', 'Remove') : L('換上', '使う', 'Use');
+      else go.innerHTML = `${ask ? L('確定買', '本当に買う', 'Sure?') : L('買', '購入', 'Buy')}<span class="cost"><i class="pu ingot"></i>${price.toLocaleString()}</span>`;
+    };
+    const calm = () => { ask = 0; clearTimeout(askT); };
+    cells.forEach(b => {
+      catPaint(b.querySelector('canvas'), b.dataset.cat, catSec() - 99, 0);
+      b.addEventListener('click', () => { if (sel === b.dataset.cat) return; sel = b.dataset.cat; tapAt = -99; taps = 0; calm(); sfxWoodThud(); paint(); });
+    });
+    big.addEventListener('click', () => { if (catSec() - tapAt < 0.6) return; tapAt = catSec(); taps += 1; triggerHaptic(8); sfxWoodThud(); });
+    go.addEventListener('click', () => {
+      if (performance.now() < guard) return;
+      if (q.own.includes(sel)) { catBuy(sel); sfxWoodThud(); paint(); return; }
+      if (save.gems < CAT.price[sel]) return;
+      guard = performance.now() + 500;
+      if (!ask) { ask = 1; clearTimeout(askT); askT = setTimeout(() => { calm(); paint(); }, 3000); sfxWoodThud(); paint(); return; } // 第一下只問，三秒後還原
+      calm(); if (catBuy(sel)) { sfxChinJara(); tapAt = catSec(); taps += 1; } paint();
+    });
+    const loop = setInterval(() => { if (!el.isConnected) { clearInterval(loop); return; } if (!document.hidden) catPaint(big, sel, tapAt, taps); }, 66);
+    const close = () => { clearInterval(loop); calm(); el.remove(); sfxWoodThud(); catTick(); };
+    el.querySelector('[data-esc]').addEventListener('click', close);
+    el.addEventListener('click', e => { if (e.target === el) close(); });
+    paint(); catPaint(big, sel, tapAt, 0);
   }
   // 挑蔥：麵攤阿伯在店裡時點爺爺的麵碗。八根挑完他說一句，之後端來的就沒有蔥了
   const NEGI = [[118, 128], [196, 112], [226, 164], [150, 176], [98, 190], [208, 222], [142, 236], [178, 146]];
@@ -26892,7 +26996,7 @@
     const sign = tray.querySelector(':scope > .draft-sign'), first = [...tray.children].find(e => e !== sign && e.offsetHeight > 0);
     if (!first) return;
     const f = at(first), shelf = Math.round(f.top - o.top) + 5, base = Math.min(h + 30, Math.round(at(tray).bottom - o.top) + 14);
-    const catX = Math.round(f.right - o.left) - 40, s = sign && at(sign), cat = shelf > 120 && catX > w - 110 && (!s || s.right - o.left < catX - 30) ? catX : null;
+    const catX = Math.round(f.right - o.left) - 40, s = sign && at(sign), cat = m.id !== 'catModal' && shelf > 120 && catX > w - 110 && (!s || s.right - o.left < catX - 30) ? catX : null;
     const wide = document.getElementById('stageScene'), beside = !!(wide && wide.offsetWidth && window.SHOWA_TITLE.counter); // 電腦版：直接用兩側那張店景
     m.classList.toggle('beside', beside);
     const wall = m.matches('.rg') ? getComputedStyle(m).getPropertyValue('--rg-m').trim() : '';
@@ -27945,7 +28049,7 @@
   });
   if (globalThis.__SHOWA_HEADLESS) {
     globalThis.__SHOWA_HEADLESS.api = {
-      featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
+      catBuy, catSave, CAT_ITEMS, catSeat, catUse: a => { CAT = a; }, featLand, eggs, joyaTick, JOYA_N, loginBonusDue, getTodayKey, starterSwapReady, swapStarterParts, stepPayoff, partIntroTick, partIsNew, drawPartDemo, guidePages, renderGuide: typeof renderGuide === 'function' ? renderGuide : null, moveLesPlan, moveLesStart, moveLesStep, moveLesResult, moveLesTrack, moveLuckyPegs, ladderTierHtml,
       TRAIN_DAYS, TRAIN_PAY, trainPaid, trainToday, trainHeld, rideHold, TRAIN_STAGE, trainTick, trainShut, trainWant, trainCar, DAY_SEALS, daySealsOf, dayPower, trainEnd, QUESTS, questRoll, questDone, weekStamp, weekStampMark, weekStampClaim, weekStampReady, weekStampReward, weekMonday, runKeep, runSnap, runForget, resumeRun, RUN_KEY, checkDraft: () => run && run.offer,
       failTips, failTip, tipPart, lessonTick, lessonNextPart, coachMaskStep, buildDraftPicks, stuckNote, stuckShops, BILL_TIERS, tiersOf, billTierCan, billTierReward, stageSeal, lampNight, lampPaid, LAMP_PAY, regionSeal, vsCosItem, vsCosOwned, challengeOpen, logRun, logAdd, logRead, logFlush, KAMON,
       get run() { return run; },
