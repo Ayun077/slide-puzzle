@@ -22,6 +22,7 @@ ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.inclu
   const g = load(2), i = g.RUN_TOURS.findIndex(x => x.id === 'sect1'), T1 = g.RUN_TOURS[i];
   g.startStage(1, 'campaign'); g.run.offer = g.buildDraftPicks();
   ok(T1.when(g.run) && T1.steps()[0].face === 'pt4', '第一次出現流派牌：釘師傅來講');
+  ok(T1.steps()[0].duo.length === 2 && new Set(T1.steps()[0].duo).size === 2, '第一次出現流派牌：補給上的兩派並排各演一次');
   ok(g.patronSay('nail')[0].startsWith('「我釘了'), '沒聽過介紹：照原本的自我介紹');
   g.save.nailMet = 1;
   ok(g.patronSay('nail')[0].startsWith('「又是我'), '聽過介紹：之後來店裡改說「又是我」');

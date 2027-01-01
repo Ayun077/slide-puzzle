@@ -32,10 +32,12 @@
       [[-44, -2, 30], [-27, -6, 47], [-8, 2, 34], [12, 6, 52], [33, 4, 36], [50, 2, 20]].forEach(([a, b, e], j) => { path(`M${a * 0.35},${-R}Q${a - b},${-R * 0.5} ${a},${e}`, K, 5.4); path(`M${a * 0.35},${-R}Q${a - b},${-R * 0.5} ${a},${e}`, '#a8d08a', 2.6); for (let q = 0; q < 7; q++) { const u = 0.3 + q * 0.115, w = 1 - u, X = w * w * a * 0.35 + 2 * w * u * (a - b) + u * u * a, Z = -w * w * R - w * u * R + u * u * e; leaf(q % 2 ? 1.05 : 2.1, 1, 12, 4.4, j % 2 ? '#cfe39a' : '#a8d08a', X, Z, 1.7); } });
     } else if (k === 2) { // 千輪：滿滿的小花火
       [[-8, -10, 24, Y], [28, -29, 17, S], [-39, -30, 16, P], [34, 15, 21, P], [-34, 22, 20, S], [2, 38, 18, Y], [-10, -48, 12, '#a8d08a'], [55, -8, 12, Y], [-57, -2, 11, '#a8d08a'], [32, 47, 11, S]].forEach(([X, Z, r, c]) => { for (let q = 0; q < 2; q++) for (let i = 0; i < 9; i++) { const a = i / 9 * PI2 + X, p = at(a, r * 0.3, X, Z), e = at(a, r * 0.88, X, Z); cut(x, p[0], p[1], e[0], e[1], q ? 2 : 5, q ? 3.4 : 7, q ? c : K); dot(x, ...at(a, r, X, Z), q ? r * 0.13 : r * 0.13 + 1.9, q ? c : K); } dot(x, X, Z, r * 0.17, c); });
-    } else if (k === 3) { // 金魚：水波上的一條紅金魚
-      for (let j = 0; j < 4; j++) for (let i = -4; i < 5; i++) { const X = i * 26 + (j % 2) * 13, Z = 30 + j * 11; dot(x, X, Z + 13, 14.6, K); dot(x, X, Z + 13, 12.6, U); dot(x, X, Z + 13, 8.4, P); dot(x, X, Z + 13, 5.6, U); }
-      x.save(); x.translate(-3, -9); x.rotate(-0.14); x.scale(1.06, 1.06); const f = (d, c) => { const q = new Path2D(d); x.fillStyle = c; x.fill(q); x.strokeStyle = K; x.lineWidth = 3.4; x.stroke(q); };
-      f('M14,-2C24,-26 42,-38 56,-32C52,-20 44,-10 38,-3C46,6 54,18 54,30C40,34 24,20 14,4Z', S); f('M-18,-14C-14,-34 6,-36 14,-28L10,-10Z', S); f('M-46,2C-42,-20 -10,-26 18,-4C22,-1 22,3 18,6C-8,26 -40,22 -46,2Z', V); f('M-14,12C-10,20 -12,30 -20,34C-26,28 -24,18 -20,12Z', S); path('M26,-6L46,-26M26,6L45,23M-6,-22L2,-30', K, 2); path('M-24,-8Q-18,2 -24,13', K, 2.4); [[-8, -7], [2, -3], [-10, 4], [0, 7]].forEach(([a, b]) => path(`M${a},${b}q5,4 0,8`, S, 2.6)); dot(x, -33, -3, 6.4, K); dot(x, -33, -3, 4.8, P); dot(x, -34, -3, 2.6, K); x.restore(); [[-46, -30, 4.4], [-38, -42, 3]].forEach(([a, b, r]) => { dot(x, a, b, r + 1.6, K); dot(x, a, b, r, P); });
+    } else if (k === 3) { // 飛星：炸開後往四面八方竄的星星，每顆拖一條彎尾巴（原名金魚，2027-01-01 改名）
+      [[-2.5, 46, 15, Y], [-1.25, 47, 12, P], [-0.2, 48, 15, S], [0.85, 46, 12, Y], [1.95, 48, 15, P], [3.0, 50, 11, S]].forEach(([a, r, z, col]) => {
+        const e = at(a, r), m = at(a - 0.55, r * 0.55), d = `M0,0Q${m[0]},${m[1]} ${e[0]},${e[1]}`, star = q => Array.from({ length: 10 }, (_, i) => at(a + i / 10 * PI2, i % 2 ? q * 0.45 : q, e[0], e[1]));
+        path(d, K, 8.5); path(d, col, 4.6); shape(star(z), col, 5.5);
+      });
+      dot(x, 0, 0, 9, K); dot(x, 0, 0, 6, Y); [[-20, 17], [24, -14], [-16, -30], [12, 24], [-36, -6], [38, 20]].forEach(([X, Z], i) => { dot(x, X, Z, 4, K); dot(x, X, Z, 2.3, i % 2 ? P : Y); });
     }
     x.fillStyle = 'rgba(41,33,31,.24)'; x.beginPath(); x.arc(0, 0, R + 4, 0, PI2); x.arc(-R * 0.24, -R * 0.2, R * 1.06, 0, PI2, true); x.fill(); x.restore();
     if (k === 4) { // 尺玉：粗麻繩五花大綁，中間一塊金牌
@@ -124,7 +126,7 @@
   }
 
   // ---- 五種花火：形狀、顏色、節奏都不一樣（2027-01-01 使用者：「留，記得差別化」）----
-  // 菊＝正圓、變兩次色；柳＝慢慢垂到水面、會晃；千輪＝滿天小花連著開；金魚＝火星自己游；尺玉＝整套走完，最後三發金絲
+  // 菊＝正圓、變兩次色；柳＝慢慢垂到水面、會晃；千輪＝滿天小花連著開；飛星＝火星自己竄；尺玉＝整套走完，最後三發金絲
   const at = (t, f) => jobs.push({ t: now + t, f }), GOLDS = [[0.05, PAPER], [0.42, GOLD], [0.72, AMBER], [1, EMBER]];
   function mum(x, y, R, a, b, core, m = 1) { // 菊：外圈變兩次色，裡面再兩層芯
     puff({ x, y, R, n: Math.round(620 * m), cols: [[0.06, PAPER], [0.42, a], [0.8, b], [1, EMBER]], lum: 0.9 });
@@ -136,7 +138,7 @@
   function petals(t0, n, gap, x, y, rx, ry, cols, r = 44) { // 千輪：一大把小花，一朵接一朵
     for (let i = 0; i < n; i++) { const a = i * 2.39996 + x, d = Math.sqrt((i + 0.5) / n), s = hsh(i + x); at(t0 + i * gap + s * 0.3, () => { puff({ x: x + Math.cos(a) * d * rx, y: y + Math.sin(a) * d * ry, R: (r + s * 26) * big(), n: 90, k: 3, g: 18, life: 2.1, trail: 0.3, w: 2.1, cols: [[0.2, PAPER], [1, cols[i % cols.length]]], lum: 0.5 }); if (i % 4 === 0) boom(0.2); }); }
   }
-  function koi(x, y, R, n, a, b) { // 金魚：炸開以後每一點各游各的，越游越散
+  function koi(x, y, R, n, a, b) { // 飛星：炸開以後每一點各游各的，越游越散
     puff({ x, y, R, n, k: 2.6, g: 9, life: 5.2, trail: 0.62, w: 4.6, swim: 21, cols: [[0.06, PAPER], [0.62, a], [1, b]], lum: 0.7 }); puff({ x, y, R: R * 0.8, n: Math.round(n * 0.5), k: 2.6, g: 9, life: 4.6, trail: 0.4, w: 2.4, swim: 26, cols: [[0.1, PAPER], [1, GOLD]] }); boom(0.5);
   }
   function kamuro(x, y, R, n) { // 金絲：垂滿整片天
