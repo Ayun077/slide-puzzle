@@ -18,6 +18,16 @@ a.tourMigrate();
 ok(load(0).save.tours.length === 0, '新玩家全部都會講');
 const old = load(15);
 ok(a.RUN_TOURS.every(t => old.save.tours.includes(t.id)) && old.save.tours.includes('home') && !old.save.tours.includes('upgrades'), '舊存檔：基本操作不重教，各分頁還是會講一次');
+{ // 玩家回饋（2027-01-02）：「每次更新都要重新看教學很煩」
+  const seen = (n, tours) => { const g = load(n); g.save.tours = tours; return g; };
+  const vet = seen(26, ['home', 'codex']);
+  ok(a.RUN_TOURS.every(t => vet.tourSeen(t.id)) && ['map', 'arrows', 'replay', 'region', 'move'].every(vet.tourSeen), '打到 26 關、看過的記號不齊：基本教學一段都不補播');
+  ok(a.RUN_TOURS.every(t => a.TOUR_OLD[t.id.split(':')[0]]), '每段局內教學都填了「過幾關就不用教」');
+  const two = seen(2, []);
+  ok(a.RUN_TOURS.concat(a.HUB_TOURS).every(t => !two.tourSeen(t.id)), '只過 2 關的新玩家：每段都還會教');
+  ok(!seen(8, []).tourSeen('relic') && !seen(8, []).tourSeen('pt:gong'), '第 7 關才開放的小物、剛換的流派，剛碰到的人還是會教');
+  ok(!vet.tourSeen('weekly') && !vet.tourSeen('rank'), '沒打開過的分頁，第一次打開還是講一句');
+}
 { // 流派第一次由釘師傅來講
   const g = load(2), i = g.RUN_TOURS.findIndex(x => x.id === 'sect1'), T1 = g.RUN_TOURS[i];
   g.startStage(1, 'campaign'); g.run.offer = g.buildDraftPicks();

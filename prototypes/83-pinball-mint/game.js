@@ -12776,7 +12776,7 @@
     if (performance.now() < partIntroUntil) return true;
     if (glassLendTick(calm)) return true;
     const sel = run.selectedPeg, k = [sel, ...Object.keys(run.inventory)].find(x => PARTS[x] && run.inventory[x] > 0 && partIsNew(x)); // 剛挑的那種先講
-    const sect = k || (run.mode === 'campaign' && SECTS[run.sect] && !tourSeen(`pt:${run.sect}`)) || (save.tours || []).some(x => /^sect:/.test(x)) ? null : sectOn()[0]; // 第一次湊成流派：演一次。之後的流派點格子看，不再自己跳出來
+    const sect = k || (run.mode === 'campaign' && SECTS[run.sect] && !tourSeen(`pt:${run.sect}`)) || tourKnown('sect') || (save.tours || []).some(x => /^sect:/.test(x)) ? null : sectOn()[0]; // 第一次湊成流派：演一次。之後的流派點格子看，不再自己跳出來
     if (!k && !sect) return false;
     partIntroCalm = calm + 1;
     if (partIntroCalm < (k ? 9 : 3)) return true;
@@ -14695,8 +14695,12 @@
       { ...NAIL(), target: '#relicStrip', title: L('「小物掛在這裡，整局有效。」', '「縁起物はここ。この回ずっと効く。」', '"Relics sit here and last all run."'), body: L('點一下，看效果', '押すと、効果が見える', 'Tap one to see what it does') }
     ] }
   ];
-  const tourSeen = id => !!(save.tours && save.tours.includes(id));
-  function tourMark(id) { if (!tourSeen(id)) { save.tours.push(id); persist(); } }
+  // 過了這麼多關的人早就會了，不管存檔有沒有「看過」的記號都不教：更新時新加或改過代號的教學，才不會對老玩家重播。加新教學一定要在這裡填一個數字
+  const TOUR_OLD = { home: 4, region: 4, auto: 4, pegs: 4, map: 6, arrows: 6, codex: 6, tap: 6, boss: 6, sect1: 6, replay: 9, move: 10, relic: 12, pt: 12, sect: 12 };
+  const TOUR_ALL = /[?&]tour=1(&|$)/.test(location.search || ''); // 測試：遮罩導覽全部重播
+  const tourKnown = id => !TOUR_ALL && (save.clearedStages || []).length >= (TOUR_OLD[id.split(':')[0]] || Infinity);
+  const tourSeen = id => !!(save.tours && save.tours.includes(id)) || tourKnown(id);
+  function tourMark(id) { if (!(save.tours || []).includes(id)) { save.tours.push(id); persist(); } }
   // 舊存檔：打過 4 關以上的，基本操作不用再教；各分頁第一次打開還是會講
   function tourMigrate() {
     if (Array.isArray(save.tours)) return;
@@ -28088,7 +28092,7 @@
     document.body.appendChild(tag);
   }
   if (FULL_TEST) fillFullSave();
-  if (/[?&]tour=1(&|$)/.test(location.search || '')) save.tours = []; // 測試：遮罩導覽全部重播
+  if (TOUR_ALL) save.tours = [];
   initBgmSource();
   applyLang();
   syncContextBgm();
@@ -28151,7 +28155,7 @@
       // 闖關模擬（逐關平衡檢查用）
       payBest, paySum, spawnLanding, landShown, landNote,
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, replayKind, replayBase, rewardFee, REPLAY_TIP, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
-      coachPlaced, starLesson, coachMaskSync, canCloseEarly, autoFireTick, HUB_TOURS, RUN_TOURS, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
+      coachPlaced, starLesson, coachMaskSync, canCloseEarly, autoFireTick, HUB_TOURS, RUN_TOURS, TOUR_OLD, tourSeen, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
       addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
