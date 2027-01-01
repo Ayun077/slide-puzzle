@@ -11631,14 +11631,14 @@
     kingyo: ['祭典上撈回來的', '縁日ですくってきた', 'Scooped up at the festival'],
     yuki: ['下了一整晚雪的小屋', '一晩中、雪が降った家', 'It snowed here all night'],
     hanabi: ['把夏天的花火留下來', '夏の花火をそのまま', 'A summer night, kept'],
-    usagi: ['月亮上的兔子在搗麻糬', '月でうさぎが餅をつく', 'A rabbit pounds rice on the moon'],
+    usagi: ['落袋時，聽得到搗麻糬', '落ちると、餅つきの音', 'Lands with a rice-pounding thump'],
     tsuru: ['用一張紙折出來的', '紙一枚で折った鶴', 'Folded from a single sheet'],
     soda: ['喝完才拿得到的彈珠', '飲み終えたら取れる玉', 'Yours when the bottle is empty']
   };
   let glassTab = false, glassSel = '', glassArt = null, GL = null, HIT = null, glassRaf = 0;
   const glassFetch = () => glassArt || (glassArt = new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = './glass.js?v=4'; s.onload = () => { GL = window.SHOWA_GLASS; if (!GL) { no(new Error('glass')); return; } ok(GL); if (document.fonts) document.fonts.load('900 40px "Shippori Mincho B1"', '昭和祭酒福').then(() => GL.redo()).catch(() => {}); };
+    s.src = './glass.js?v=5'; s.onload = () => { GL = window.SHOWA_GLASS; if (!GL) { no(new Error('glass')); return; } ok(GL); if (document.fonts) document.fonts.load('900 40px "Shippori Mincho B1"', '昭和祭酒福').then(() => GL.redo()).catch(() => {}); };
     s.onerror = () => { glassArt = null; s.remove(); no(new Error('glass')); };
     document.head.appendChild(s);
     const h = document.createElement('script'); h.src = './glass-fx.js?v=4'; h.onerror = () => h.remove(); // 撞擊效果：沒下載到就照原本的聲音
