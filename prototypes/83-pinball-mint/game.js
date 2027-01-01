@@ -11641,7 +11641,7 @@
     s.src = './glass.js?v=1'; s.onload = () => { GL = window.SHOWA_GLASS; if (!GL) { no(new Error('glass')); return; } ok(GL); if (document.fonts) document.fonts.load('900 40px "Shippori Mincho B1"', '昭和祭酒福').then(() => GL.redo()).catch(() => {}); };
     s.onerror = () => { glassArt = null; s.remove(); no(new Error('glass')); };
     document.head.appendChild(s);
-    const h = document.createElement('script'); h.src = './glass-fx.js?v=2'; h.onerror = () => h.remove(); // 撞擊效果：沒下載到就照原本的聲音
+    const h = document.createElement('script'); h.src = './glass-fx.js?v=3'; h.onerror = () => h.remove(); // 撞擊效果：沒下載到就照原本的聲音
     h.onload = () => { HIT = window.SHOWA_HIT; if (HIT) HIT.setup({ W, H, play: (key, spec, vol, rate = 1, when = 0) => { if (!save.settings.sfx || sfxScale() <= 0) return; try { const ac = getAudio(); playHit(ac, key, spec, vol * 0.6 * sfxScale(), when ? ac.currentTime + when : 0, rate); } catch (_) {} } }); };
     document.head.appendChild(h);
   }));
