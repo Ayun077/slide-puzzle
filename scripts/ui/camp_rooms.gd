@@ -21,6 +21,8 @@ var _gap := 0   # 長螢幕多出來的高度（格）：木架往下移這麼�
 var _pgap := 0
 static var _ground_cache := {}  # 地面畫一次就留著，選家具、買東西重畫時不會閃
 static var _rack_at := {}       # 木架捲到哪裡
+static var _picking := false    # 擺放時按了「換主題」：木架上改放主題的小風景畫
+var _bg: TextureRect
 
 
 static func on() -> bool:
@@ -29,10 +31,15 @@ static func on() -> bool:
 
 func open(area: String, room: Control) -> void:
 	_edit = m._cabin_edit
+	_picking = _picking and _edit
 	if area == "out" and not _edit:
 		room.ready.connect(_night_sign.bind(room), CONNECT_ONE_SHOT)
 	room.road = area == "out"
 	room.show_hint = false
+	if _picking:
+		_stage(area, room, [])
+		_theme_rack()
+		return
 	if _edit:
 		room.edit_mode = true
 		room.edit_item = m._edit_item
@@ -103,13 +110,24 @@ func _stage(area: String, room: Control, props: Array) -> Control:
 	bg.size = Vector2(W, H) * U
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view.add_child(bg)
+	_bg = bg
+	_lay_ground(props, late_in)
+	_hang_labels(props)
+	return root
+
+
+## 下面那片地面（換主題時重畫這一塊就好）
+func _lay_ground(props: Array, late_in: bool) -> void:
+	var area := _area
+	var room := _room
 	var key := "%s|%d|%d|%s|%s|%s" % [area, W, H, _dark or late_in, props.map(func(p: Array) -> String: return p[0]), [room.cabin_theme, room.season, room._weather()] if area != "garden" else room.season]
 	if _ground_cache.has(key):
-		bg.texture = _ground_cache[key]
+		_bg.texture = _ground_cache[key]
 	else:
+		var look := String(room.cabin_theme) if "cabin_theme" in room else ""  # 畫之前又換了主題就不用畫
 		(func() -> void:
 			await m.get_tree().process_frame
-			if not is_instance_valid(room) or not is_instance_valid(bg):
+			if not is_instance_valid(room) or String(room.cabin_theme if "cabin_theme" in room else "") != look or not is_instance_valid(_bg):
 				return
 			var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
 			match area:
@@ -135,12 +153,10 @@ func _stage(area: String, room: Control, props: Array) -> Control:
 			_paint_props(img, props)
 			if not area in CabinItems.SCENES:
 				_paint_rack(img)
-			bg.texture = ImageTexture.create_from_image(img)
+			_bg.texture = ImageTexture.create_from_image(img)
 			if _ground_cache.size() > 12:
 				_ground_cache.clear()
-			_ground_cache[key] = bg.texture).call()
-	_hang_labels(props)
-	return root
+			_ground_cache[key] = _bg.texture).call()
 
 
 ## 晚上：營火上面掛一塊「營火之夜」的木牌，點牌子或營火都能開始
@@ -559,7 +575,11 @@ func _ware(it: Dictionary) -> Button:
 		tag.custom_minimum_size.x = 140
 		tag.position.x = 4
 		var l := Ui.label(TranslationServer.translate(String(it["name"]) if _edit else String(HOW.get(src, ""))), 20, INK)
-		l.custom_minimum_size.x = 112
+		var wide := _name_w(l.text, 112.0)
+		l.custom_minimum_size.x = wide
+		tag.custom_minimum_size.x = wide + 28.0
+		b.custom_minimum_size.x = wide + 36.0
+		pv.size.x = wide + 28.0
 		Ui.fit_clip(l, 14)
 		tag.add_child(l)
 	else:
@@ -571,6 +591,11 @@ func _ware(it: Dictionary) -> Button:
 		b.modulate = Color(1, 1, 1, 0.45)  # 收起來的
 	b.pressed.connect(_pick.bind(id) if _edit else _ask_buy.bind(it))
 	return b
+
+
+## 架上名牌的寬：外文名字長的加寬，不折成兩行
+func _name_w(s: String, least: float) -> float:
+	return ceilf(maxf(least, Ui.font_at(m, 16).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 8.0))
 
 
 ## 吊床、旗子在場景裡會動，小圖原本連後面的樹葉一起裁下來 → 這裡直接畫一張乾淨的
@@ -668,29 +693,131 @@ func _edit_keys() -> void:
 	_put(done, W / 2.0 - 45, RACK + 11 + _gap, 90, 22)
 
 
-## 換主題：買過的小屋主題；目前這個還沒有家具套組就在下面賣
+## 換主題（2027-01-01，原本是一塊牌子列出名字，不知道換了長怎樣）：木架上放每個主題的小風景畫，點一張整個畫面就換給你看，按「換上」才算。
 func _themes() -> void:
+	_picking = true
+	m._cabin_edit = true
+	m._edit_item = ""
+	m.show_cabin(_area)
+
+
+func _theme_rack() -> void:
 	var Products = load("res://scripts/core/products.gd")
 	var st = SaveData.store
 	var sh: Dictionary = Products.shop(st)
 	var cur := String(sh["theme"])
-	var list := []
+	var leave := func() -> void:
+		_picking = false
+		_redo()
+	m._back_cb = leave
+	var suit := []  # 套組那一句和按鈕：看別的主題時先收起來
+	if cur != "" and Products.has_set(cur) and not Products.owns(st, Products.set_id(cur)):  # 目前這個主題的家具套組
+		suit.append(_text(TranslationServer.translate("床單、地毯、椅墊、窗簾換成這個花色"), 24, 5, 14 + _pgap, W - 10, "light" if _dark or _light() else "dark"))
+		var buy := [["%s　%s" % [TranslationServer.translate("家具套組"), Scoring.comma(Products.SET_PRICE)], func() -> void:
+			_picking = false
+			m._buy_set(Products.set_id(cur))]]
+		suit.append(load("res://scripts/ui/win_card.gd").key_row(buy, 360.0))
+		_put(suit[1], W / 2.0 - 45, 30 + _pgap, 90, 18)
+	var no := Ui.button(TranslationServer.translate("取消"), Vector2(0, 88))
+	load("res://scripts/ui/sign_board.gd").key(no, Ui.PANEL)
+	no.pressed.connect(leave)
+	_put(no, W / 2.0 - 73, RACK + 11 + _gap, 54, 22)
+	var yes := Ui.button(TranslationServer.translate("換上"), Vector2(0, 88), Ui.ACCENT)
+	load("res://scripts/ui/sign_board.gd").key(yes, Ui.ACCENT)
+	yes.disabled = true
+	yes.pressed.connect(func() -> void:
+		_picking = false
+		Sfx.play("win")
+		m._set_cabin_theme(String(_room.cabin_theme)))
+	_put(yes, W / 2.0 - 13, RACK + 11 + _gap, 86, 22)
+	var sc := ScrollContainer.new()
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_put(sc, 9, 62 + _gap, W - 18, RACK - 56)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	sc.add_child(row)
 	for tid: String in [""] + (sh["themes"] as Array):
-		var nm := TranslationServer.translate("原本" if tid == "" else String(Products.find(tid)["name"]))
-		list.append([("✓ " if tid == cur else "") + nm, func() -> void:
-			dlg[0].queue_free()
-			m._set_cabin_theme(tid)])
-	var rows := []
-	for i in range(0, list.size(), 2):
-		rows.append(list.slice(i, i + 2))
-	var body := ""
-	if cur != "" and Products.has_set(cur) and not Products.owns(st, Products.set_id(cur)):
-		body = TranslationServer.translate("床單、地毯、椅墊、窗簾換成這個花色")
-		rows.append(["%s　%s" % [TranslationServer.translate("家具套組"), Scoring.comma(Products.SET_PRICE)], func() -> void:
-			dlg[0].queue_free()
-			m._buy_set(Products.set_id(cur)), Ui.ACCENT])
-	rows.append([TranslationServer.translate("取消"), func() -> void: dlg[0].queue_free()])
-	dlg[0] = Ui.overlay(m, TranslationServer.translate("換主題"), body, Ui.TEXT, rows)
+		var b := _postcard(tid, tid == cur)
+		b.pressed.connect(func() -> void:
+			_room.cabin_theme = tid
+			_room.queue_redraw()
+			_lay_ground([], _area in ["in", "attic", "tree", "boat"] and _room.late_in())
+			yes.disabled = tid == cur
+			for c: Control in suit:
+				c.visible = tid == cur
+			for o: Node in row.get_children():
+				_lit(o, o == b))
+		row.add_child(b)
+		_lit(b, tid == cur)
+		if tid == cur:  # 目前用的那張捲進來看得到
+			row.resized.connect(func() -> void: sc.ensure_control_visible.call_deferred(b), CONNECT_ONE_SHOT)
+
+
+## 一張主題的小風景畫，下面掛名字；正在用的名字前面打勾
+func _postcard(tid: String, used: bool) -> Button:
+	var nm := ("✓ " if used else "") + TranslationServer.translate("原本" if tid == "" else String(load("res://scripts/core/products.gd").find(tid)["name"]))
+	var wide := _name_w(nm, 124.0) + 28.0
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(wide + 8.0, 180)
+	for s in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.set_meta("theme", tid)
+	var fr := Panel.new()
+	fr.add_theme_stylebox_override("panel", _edge_box(Color("#c98f58")))
+	fr.position = Vector2(4, 4)
+	fr.size = Vector2(wide, 120)
+	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(fr)
+	_paint_card.call_deferred(b, tid)
+	var tag := PanelContainer.new()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.position = Vector2(4, 128)
+	tag.custom_minimum_size = Vector2(wide, 44)
+	tag.name = "tag"
+	var l := Ui.label(nm, 20, INK)
+	l.custom_minimum_size.x = wide - 28.0
+	Ui.fit_clip(l, 14)
+	tag.add_child(l)
+	b.add_child(tag)
+	return b
+
+
+## 風景畫一格畫面只畫一張，一次全畫會頓將近兩秒
+func _paint_card(b: Button, tid: String) -> void:
+	for i in 2 + b.get_index():
+		await m.get_tree().process_frame
+		if not is_instance_valid(b) or not is_instance_valid(_room) or b.is_queued_for_deletion():
+			return
+	var v: Control = CabinView.new()
+	v.area = _area
+	v.cabin_theme = tid
+	v.owned = ["tent", "campfire"] if _area == "out" else ["bed", "rug", "window"]
+	v.season = _room.season
+	v.show_hint = false
+	v.anim_fps = 1.0
+	v.clip_contents = true
+	v.position = Vector2(12, 12)
+	v.size = Vector2(b.custom_minimum_size.x - 24.0, 104)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+
+
+func _edge_box(c: Color) -> StyleBoxFlat:
+	var ts := StyleBoxFlat.new()
+	ts.bg_color = c
+	ts.border_color = INK
+	ts.set_border_width_all(4)
+	ts.anti_aliasing = false
+	ts.set_content_margin_all(4)
+	ts.content_margin_left = 10
+	ts.content_margin_right = 10
+	return ts
+
+
+func _lit(b: Node, on_now: bool) -> void:
+	(b.get_node("tag") as Control).add_theme_stylebox_override("panel", _edge_box(Color("#ffb871") if on_now else Color("#fff6e0")))
 
 
 # ================= 購買 =================

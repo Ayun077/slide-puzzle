@@ -55,6 +55,14 @@ func _press(text: String) -> bool:
 	await _wait(0.4)
 	return true
 
+## 點木架上的一張主題風景畫
+func _card(id: String) -> void:
+	for b: Button in m.find_children("*", "Button", true, false):
+		if not b.is_queued_for_deletion() and b.get_meta("theme", "-") == id:
+			await _click(b.get_global_rect().get_center())
+			await _wait(0.4)
+			return
+
 func _all_nodes() -> int:
 	return sv.find_children("*", "", true, false).size()
 
@@ -164,7 +172,13 @@ func _ready() -> void:
 	_ok("擺出來", await _press("擺出來") and "plant" in m._room.owned)
 	# 換主題＋套組
 	await _press("換主題")
-	await _press(tr(String(P.THEMES[0]["name"])))
+	_shot("theme_pick")
+	await _card(String(P.THEMES[0]["id"]))
+	_ok("點風景畫只是先看，還沒換", String(m._room.cabin_theme) == String(P.THEMES[0]["id"]) and String(P.shop(st)["theme"]) == "")
+	_ok("取消就變回來", await _press("取消") and String(m._room.cabin_theme) == "" and m._cabin_edit)
+	await _press("換主題")
+	await _card(String(P.THEMES[0]["id"]))
+	await _press("換上")
 	_ok("換主題", String(P.shop(st)["theme"]) == String(P.THEMES[0]["id"]))
 	if P.has_set(String(P.THEMES[0]["id"])):
 		await _press("換主題")
