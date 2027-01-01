@@ -2828,7 +2828,7 @@
     if (hitBufs[key]) return hitBufs[key];
     const sr = ac.sampleRate, last = Math.max(...spec.hits.map(h => h[0]));
     const ring = Math.max(0.1, ...spec.modes.map(m => m[1])) * 1.5;
-    const n = Math.ceil(sr * Math.max(last + ring, spec.roll ? 0.34 : 0) + sr * 0.03);
+    const n = Math.ceil(sr * Math.max(last + ring, spec.roll ? 0.34 : 0, spec.wash ? spec.wash[0] : 0) + sr * 0.03);
     const d = new Float32Array(n);
     const add = (t0, f, t60, a, own) => {
       if (f > sr * 0.45 || a < 0.0005) return;
@@ -2854,6 +2854,14 @@
       let lp = 0; const c = Math.min(0.9, 0.12 / (spec.soft + 0.05));
       for (let i = 0; i < m; i++) { lp += ((Math.random() * 2 - 1) - lp) * c; d[s + i] += lp * Math.pow(1 - i / m, 3) * spec.grit * v * 1.6; }
     });
+    if (spec.wash) { // 水聲：沒有音高的沙沙聲，湧上來再退掉。[幾秒, 幾秒湧到最高, 大小, 亮度從, 到]
+      const [len, up, v, b0, b1] = spec.wash, m = Math.min(n, Math.floor(len * sr)); let a = 0, b = 0, h = 0, sw = 0;
+      for (let i = 0; i < m; i++) {
+        const x = i / sr, u = x / len, c = b0 + (b1 - b0) * Math.sqrt(u), e = x < up ? Math.pow(x / up, 1.6) : Math.pow(1 - (x - up) / (len - up), 2.2);
+        a += ((Math.random() * 2 - 1) - a) * c; b += (a - b) * c; h += (b - h) * 0.02; sw += ((Math.random() * 2 - 1) - sw) * 0.0009; // sw：大小慢慢飄，才不像電視雜訊
+        d[i] += (b - h) * e * v * (1 + Math.max(-0.5, Math.min(0.5, sw * 14)));
+      }
+    }
     if (spec.roll) {
       let a = 0, b = 0;
       for (let i = Math.floor(sr * 0.02); i < n; i++) {
@@ -11633,7 +11641,7 @@
     s.src = './glass.js?v=1'; s.onload = () => { GL = window.SHOWA_GLASS; if (!GL) { no(new Error('glass')); return; } ok(GL); if (document.fonts) document.fonts.load('900 40px "Shippori Mincho B1"', '昭和祭酒福').then(() => GL.redo()).catch(() => {}); };
     s.onerror = () => { glassArt = null; s.remove(); no(new Error('glass')); };
     document.head.appendChild(s);
-    const h = document.createElement('script'); h.src = './glass-fx.js?v=1'; h.onerror = () => h.remove(); // 撞擊效果：沒下載到就照原本的聲音
+    const h = document.createElement('script'); h.src = './glass-fx.js?v=2'; h.onerror = () => h.remove(); // 撞擊效果：沒下載到就照原本的聲音
     h.onload = () => { HIT = window.SHOWA_HIT; if (HIT) HIT.setup({ W, H, play: (key, spec, vol, rate = 1, when = 0) => { if (!save.settings.sfx || sfxScale() <= 0) return; try { const ac = getAudio(); playHit(ac, key, spec, vol * 0.6 * sfxScale(), when ? ac.currentTime + when : 0, rate); } catch (_) {} } }); };
     document.head.appendChild(h);
   }));
