@@ -22,7 +22,7 @@ window.TRY_SHELF = cfg => {
   const blank = () => ({ gold: 5000, own: [], on: {} }); let sv = blank();
   try { const o = JSON.parse(localStorage.getItem(cfg.key)); if (o && Array.isArray(o.own) && o.on && Number.isFinite(o.gold)) sv = o; } catch (_) {}
   const store = () => { try { localStorage.setItem(cfg.key, JSON.stringify(sv)); } catch (_) {} };
-  document.body.innerHTML = `<div id="app"><iframe title="遊戲畫面" src="?frame=1"></iframe><div id="load">準備中…</div><div id="purse"><i></i><span></span></div><button type="button" id="reset">重來</button><div id="panel">${cfg.groups.length > 1 ? '<div id="tabs"></div>' : ''}<div id="rack"></div><button type="button" id="buy"></button></div></div>`;
+  document.body.innerHTML = `<div id="app"><iframe title="遊戲畫面" src="?frame=1&t=${Date.now()}"></iframe><div id="load">準備中…</div><div id="purse"><i></i><span></span></div><button type="button" id="reset">重來</button><div id="panel">${cfg.groups.length > 1 ? '<div id="tabs"></div>' : ''}<div id="rack"></div><button type="button" id="buy"></button></div></div>`;
   if (cfg.groups.length < 2) document.body.className = 'room';
   const $ = q => document.querySelector(q), fr = $('iframe'), buy = $('#buy'); let w = null, tab = cfg.groups[0].id, pick = sv.on[tab] || '', ask = 0, askT = 0, free = true;
   const shown = () => ({ ...sv.on, [tab]: pick }), item = id => all.find(i => i.id === id), price = n => n.toLocaleString('en-US');
