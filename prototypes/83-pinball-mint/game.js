@@ -2759,6 +2759,7 @@
     o.start(now); o.stop(now + 0.045);
   });
   function sfxBrassPin(combo = 0) {
+    if (run && !run.vs && glassHit()) return; // 有自己聲音的玻璃珠，不再疊敲釘子的聲音
     if (!save.settings.sfx || sfxScale() <= 0) return;
     try {
       const sv = sfxScale();
@@ -11626,13 +11627,17 @@
     tsuru: ['用一張紙折出來的', '紙一枚で折った鶴', 'Folded from a single sheet'],
     soda: ['喝完才拿得到的彈珠', '飲み終えたら取れる玉', 'Yours when the bottle is empty']
   };
-  let glassTab = false, glassSel = '', glassArt = null, GL = null, glassRaf = 0;
+  let glassTab = false, glassSel = '', glassArt = null, GL = null, HIT = null, glassRaf = 0;
   const glassFetch = () => glassArt || (glassArt = new Promise((ok, no) => {
     const s = document.createElement('script');
     s.src = './glass.js?v=1'; s.onload = () => { GL = window.SHOWA_GLASS; if (!GL) { no(new Error('glass')); return; } ok(GL); if (document.fonts) document.fonts.load('900 40px "Shippori Mincho B1"', '昭和祭酒福').then(() => GL.redo()).catch(() => {}); };
     s.onerror = () => { glassArt = null; s.remove(); no(new Error('glass')); };
     document.head.appendChild(s);
+    const h = document.createElement('script'); h.src = './glass-fx.js?v=1'; h.onerror = () => h.remove(); // 撞擊效果：沒下載到就照原本的聲音
+    h.onload = () => { HIT = window.SHOWA_HIT; if (HIT) HIT.setup({ W, H, play: (key, spec, vol, rate = 1, when = 0) => { if (!save.settings.sfx || sfxScale() <= 0) return; try { const ac = getAudio(); playHit(ac, key, spec, vol * 0.6 * sfxScale(), when ? ac.currentTime + when : 0, rate); } catch (_) {} } }); };
+    document.head.appendChild(h);
   }));
+  const glassHit = () => { const g = HIT && glassNow(); return g && HIT.use(g) ? HIT : null; }; // 現在這顆有自己的撞擊效果
   const glassSave = () => { const q = save.glass; return q && Array.isArray(q.own) ? q : (save.glass = { own: [], on: '' }); };
   const glassName = id => { const n = (GLASS_NAMES[id.slice(0, -1)] || [])[+id.slice(-1)]; return n ? L(...n) : ''; };
   // 買一顆，三種顏色都能換（2027-01-01 使用者定）。存檔照舊記買的那一顆，認主題不認顏色
@@ -11693,14 +11698,15 @@
         if (old !== cur.key) hues.forEach(([b, v]) => { const g = A.byId(cur.key + v), c = b.firstChild.getContext('2d'); c.clearRect(0, 0, 96, 96); A.draw(c, g, A.pose(g), 48, 48, 44, true, 0.85); });
         paint();
       };
+      const knock = () => { if (!HIT || !HIT.demo(cur, 120, 120)) sfxMarbleKnock('glass'); }; // 有撞擊效果的，買之前先聽、先看
       const hues = [0, 1, 2].map(v => {
         const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<canvas width="96" height="96"></canvas>';
-        b.addEventListener('click', () => { if (cur.v === v) return; sfxMarbleKnock('glass'); const was = same(q.on, cur.id); if (was) { q.on = cur.key + v; persist(); } pick(cur.key + v); }); // 正在用的，點顏色就直接換
+        b.addEventListener('click', () => { if (cur.v === v) return; const was = same(q.on, cur.id); if (was) { q.on = cur.key + v; persist(); } pick(cur.key + v); knock(); }); // 正在用的，點顏色就直接換
         $q('.glass-hues').appendChild(b); return [b, v];
       });
       const cell = id => {
         const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span class="mbox-well"><canvas width="198" height="198"></canvas><em></em></span><b></b>';
-        b.addEventListener('click', () => { if (same(cur.id, id)) return; sfxMarbleKnock('glass'); pick(same(q.on, id) ? q.on : id); }); cells.push([b, id, b.querySelector('em')]); tray.appendChild(b);
+        b.addEventListener('click', () => { if (!same(cur.id, id)) pick(same(q.on, id) ? q.on : id); knock(); }); cells.push([b, id, b.querySelector('em')]); tray.appendChild(b);
       };
       goods.forEach(g => cell(g.id)); own().filter(id => !goods.some(g => same(g.id, id))).reverse().forEach(cell);
       btn.addEventListener('click', () => {
@@ -11719,7 +11725,7 @@
         if (!box.isConnected) { if (last) return; } else {
           const f = Math.min(3, (t - (last || t)) / 16.7 || 1); if (!last || t - last > 1000) last = t; if (Math.floor(t / 1000) !== Math.floor(last / 1000)) clock(); last = t;
           if (!drag) { M = A.spin(M, vx * f, vy * f); vx += ((still ? 0 : Math.cos(t / 1100) * 0.0075) - vx) * 0.05 * f; vy *= Math.pow(0.95, f); }
-          if (!document.hidden && !hubView.classList.contains('hidden')) { hx.clearRect(0, 0, 480, 480); A.draw(hx, cur, M, 240, 240, 236, false); }
+          if (!document.hidden && !hubView.classList.contains('hidden')) { hx.clearRect(0, 0, 480, 480); A.draw(hx, cur, M, 240, 240, 236, false); if (HIT) { hx.save(); hx.scale(2, 2); HIT.draw(hx); hx.restore(); } }
         }
         glassRaf = requestAnimationFrame(loop);
       };
@@ -23541,6 +23547,7 @@
             addPopup(p.x, p.y - 16, L('歪釘 +20', '曲がり釘 +20', 'Crooked +20'), '#a82b24');
           }
           if (!run.vs && isModPeg(p)) hitTrack(p);
+          const gh = glassHit(); if (gh) gh.hit(b, p);
           const mk = payMark(p); // 從這裡到 partLink 之間多出來的，都算這個零件賺的
           if (p.type === 'pin') {
             const bpAdd = relicV('brass_polish');
@@ -25069,6 +25076,7 @@
       sfxBrassPin(6);
     }
     if (!run.vs) (run.pockets || (run.pockets = [0, 0, 0, 0, 0]))[slotIdx] += 1;
+    const gh = glassHit(); if (gh) gh.land(b.x, slotIdx === 2);
     spawnLanding(slotIdx, earned, mult, { n: run.vs ? 0 : b.chainN || 0 });
     spawnSpark(b.x, H - 48, '#c9973b', 10);
     if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
@@ -26397,6 +26405,7 @@
     });
     ctx.globalAlpha = 1;
 
+    if (HIT && !run.vs) HIT.draw(ctx);
     drawLandingFlash(ctx);
     // 落袋噴出的小判（橢圓金幣，隨翻轉改變寬度）
     if (run.coins.length) {
