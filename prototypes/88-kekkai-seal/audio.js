@@ -484,6 +484,16 @@
 
   root.KekkaiAudio = new KekkaiAudioEngine();
 
+  // 瀏覽器要玩家點過才准出聲：點第一下就開始放（開場劇情本身沒有音效，不接這個會一路安靜）
+  if (root.document && typeof root.document.addEventListener === 'function') {
+    const firstTap = () => {
+      const eng = root.KekkaiAudio;
+      if (!eng.bgmStarted) eng.startBgmIfNeeded(); // 靜音時不會放；之後打開聲音由 setMuted 接手
+      else root.document.removeEventListener('click', firstTap, true);
+    };
+    root.document.addEventListener('click', firstTap, true);
+  }
+
   // 切到別的分頁／App 退到背景：音樂停下，回來再接著播
   if (root.document && typeof root.document.addEventListener === 'function') {
     root.document.addEventListener('visibilitychange', () => {
