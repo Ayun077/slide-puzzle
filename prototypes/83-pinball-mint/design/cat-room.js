@@ -75,10 +75,10 @@
   let c0 = null, taps = 0;
   const paint = (c, id, t, k) => { c0 = c; T.set(c); T.rough(0.5); ROOM[id](t, k); };
   const it = (id, name, price) => ({ id, name, price });
-  let cur = '', tap = -99, cv = null, timer = 0;
+  let cur = '', tap = -99, cv = null, timer = 0, seat = '';
   window.TRY_SHELF({
     key: 'showa_cat_room_try', none: false, hint: '點一樣放看看，再點一下貓',
-    css: '.hub-cat{display:none!important}.cat-room{position:absolute;right:2px;bottom:0;z-index:6;width:210px;height:132px;cursor:pointer;filter:drop-shadow(1.5px 0 0 #eae3d0) drop-shadow(-1.5px 0 0 #eae3d0) drop-shadow(0 -1.5px 0 #eae3d0)}.parlor-vista-dots{opacity:0}html[data-skin]:not(#_):not(#_) .vista-conquer-seal{top:12px;bottom:auto}.parlor-vista-bottom{margin-top:14px!important;margin-bottom:auto!important}',
+    css: '.hub-cat{display:none!important}.cat-room{position:absolute;z-index:6;cursor:pointer;filter:drop-shadow(1px 0 0 #eae3d0) drop-shadow(-1px 0 0 #eae3d0)}',
     groups: [{ id: 'room', name: '店貓', items: [it('hako', '紙箱', 500), it('zabuton', '坐墊', 600), it('keito', '毛線球', 800), it('hachi', '金魚', 1200), it('kotatsu', '被爐', 1500)] }],
     icon(c, g, id) { c.save(); c.translate(2, 24); c.scale(0.46, 0.46); paint(c, id, 2.5, 99); c.restore(); },
     apply(w, on) { if (cur !== (on.room || '')) { cur = on.room || ''; tap = -99; taps = 0; } },
@@ -87,7 +87,12 @@
       const t0 = performance.now(), sec = () => (performance.now() - t0) / 1000, slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
       clearInterval(timer); timer = setInterval(() => {
         if (document.hidden) return;
-        if (!cv || !cv.isConnected) { const v = w.document.querySelector('#parlorVista'); if (!v) return; cv = w.document.createElement('canvas'); cv.className = 'cat-room'; cv.width = W * 2; cv.height = H * 2; cv.addEventListener('click', e => { e.stopPropagation(); if (sec() - tap < 0.5) return; tap = sec(); taps += 1; try { w.__g.ev('triggerHaptic(8);sfxWoodThud()'); } catch (_) {} }); v.append(cv); }
+        const v = w.document.querySelector('.parlor-vista-wrap'); if (cv) cv.style.visibility = v && v.getBoundingClientRect().height ? 'visible' : 'hidden';
+        if (!v) return;
+        if (!cv || !cv.isConnected) { cv = w.document.createElement('canvas'); cv.className = 'cat-room'; cv.width = W * 2; cv.height = H * 2; cv.addEventListener('click', e => { e.stopPropagation(); if (sec() - tap < 0.5) return; tap = sec(); taps += 1; try { w.__g.ev('triggerHaptic(8);sfxWoodThud()'); } catch (_) {} }); w.document.querySelector('#hubView').append(cv); seat = ''; }
+        // 坐在窗框上面：名字和唱盤中間那塊空位，不擋風景、地名、客人。捲動區會切掉上半身，所以掛在外層
+        const q = v.getBoundingClientRect(), o = cv.offsetParent ? cv.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, at = [q.left - o.left, q.top - o.top, q.width].join();
+        if (at !== seat) { seat = at; const sw = Math.min(132, q.width * (q.width < 300 ? 0.37 : 0.42)), sh = sw * H / W; cv.style.cssText = `position:absolute!important;margin:0;flex:none;width:${sw}px;height:${sh}px;left:${q.left - o.left + q.width * 0.885 - sw}px;top:${q.top - o.top - sh + 4}px`; }
         const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, W, H); const t = sec(); paint(c, cur, slow && t - tap > 3 ? 2.5 : t, t - tap);
       }, 50);
     }
