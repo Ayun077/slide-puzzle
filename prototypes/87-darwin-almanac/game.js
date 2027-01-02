@@ -1192,6 +1192,8 @@ function pickNine(optionIndex, btn) {
   const { currentCaseId: caseId, ninePath: path } = state; // 重玩會換新陣列，舊的計時器就不再作用
   dom.choiceList.querySelectorAll(".choice-btn").forEach((b) => (b.disabled = true));
   btn.classList.add("is-acting");
+  dom.choiceList.querySelectorAll(".pen").forEach((pen) => pen.remove());
+  Run.circle(btn.querySelector(".choice-main"));
   const frame = dom.stageFrame;
   frame.classList.remove("is-stamp");
   void frame.offsetWidth;
