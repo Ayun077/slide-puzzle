@@ -168,6 +168,7 @@ const Run = (function () {
     });
     dom.drawPrompt.textContent = !last() ? "今天的三個人" : run.bottom ? "全中，可以看牌底" : canTurn() || novice() ? `還有${"零一兩"[3 - run.done.length]}張` : "沒中，下一張不能轉";
     if (!last() && !Object.keys(days).length) dom.drawPrompt.insertAdjacentHTML("beforeend", "<small>每天三張，大家都一樣</small>");
+    if (!last() && !Object.keys(days).length) circle(dom.drawFan.lastElementChild); // 還沒解完過一天的人：圈最上面那張，翻了就收（樣式）
     if (run.bottom) {
       bottomBtn.innerHTML = `${blockArt(run.bottom.id)}<span>牌底</span>`;
       if (learn("bottom")) circling.bottom = true;
@@ -188,7 +189,7 @@ const Run = (function () {
     Lore.openSlip({
       art: `<i class="${face === "reversed" ? "is-reversed" : ""}">${blockArt(id)}</i>`,
       title: TAROT_DECK.find((c) => c.caseId === id).name,
-      text: faceProphecy(viewCase(getCaseById(id)), face),
+      text: Reading.whoOf(id),
       action: "換一張進來",
       go: () => {
         // 換掉選著的那張；沒選就換第一張還沒解的
@@ -208,6 +209,7 @@ const Run = (function () {
   // 翻開一張以後，正逆位旁邊放「轉牌」
   function paintProphecy(id) {
     if (!active() || !run || played(id)) return;
+    dom.prophecyText.textContent = Reading.whoOf(id); // 先講這是誰、正要做什麼；格言留給牌冊
     if (novice() && !turnReady()) return void (dom.prophecyBadges.innerHTML = "");
     dom.prophecyBadges.innerHTML = canTurn() && hasFaces(id) ? `<button type="button" class="run-turn"><i>${TarotArt.getCardBackSVG()}</i>轉牌</button>` : `<span class="run-lock">不能轉</span>`;
     const btn = dom.prophecyBadges.querySelector("button");

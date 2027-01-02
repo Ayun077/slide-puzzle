@@ -456,6 +456,7 @@ html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter
   padding-top: 44px;
 }
 #homeView:has(.is-selected) .draw-prompt { visibility: hidden; }
+#homeView:is(.is-dealing, :has(.is-selected)) .draw-card > .pen { display: none; }
 .prophecy-content { animation: homeFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
 @keyframes homeFadeUp {
   from { opacity: 0; transform: translateY(10px); }
