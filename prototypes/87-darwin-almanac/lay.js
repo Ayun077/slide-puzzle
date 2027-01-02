@@ -28,7 +28,7 @@ const Lay = (function () {
   let phase = "pick"; // pick 挑牌、miss 挑錯（達爾文問話）、done 看答案。只能排一次：每格只有兩張，重排等於用刪去法過關
   let won = false;
   let teach = false; // 還沒排過或跳過任何一題
-  let tapped = 0; // 上次按票根的時間：連點的第二下不算
+  let tapped = -Infinity; // 不能從 0 起算，開頁後馬上按的第一下會被當成連點。上次按票根的時間：連點的第二下不算
 
   // 下一個該出現的：兩個人都解過、還沒排過的第一題
   function due() {

@@ -644,7 +644,7 @@ const Reading = (function () {
   let index = null; // 正在解第幾題
   let turned = 0; // 翻開了幾張
   let front = 0; // 三個人裡拿起來看的是第幾張
-  let tapped = 0; // 上次換畫或選定的時間：連點的第二下不算，免得一路按過答案
+  let tapped = -Infinity; // 不能從 0 起算，開頁後馬上按的第一下會被當成連點。上次換畫或選定的時間：連點的第二下不算，免得一路按過答案
   let solved = {};
   try {
     if (!trial) solved = JSON.parse(localStorage.getItem(READING_STORAGE_KEY) || "{}") || {};
