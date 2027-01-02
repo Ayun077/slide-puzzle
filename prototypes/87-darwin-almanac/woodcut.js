@@ -409,8 +409,39 @@
     kit.tall = 0;
     return `<svg viewBox="9 ${SKY} ${W - 18} ${H - 9 - SKY}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice" role="img"><rect x="0" y="${SKY}" width="${W}" height="${H - SKY}" fill="${PAPER}"/>${inner}</svg>`;
   }
+  // 圖被壓矮、切到人頭或字時：先把拉近的鏡頭退回來，還不夠就少露一點地面。兩邊沒畫東西，不能再縮小
+  const GROUND_CUT = 7; // 地面在畫面裡只露 11，留 4 給腳
+  function fitHeads(svg) {
+    const full = H - 9 - SKY;
+    const zoom = svg.querySelector(".wc-zoom");
+    const [cx, most] = zoom ? zoom.dataset.zoom.split(",").map(Number) : [0, 1];
+    const aim = (k, cut) => {
+      if (zoom) zoom.setAttribute("transform", `translate(${Math.min(0, Math.max(W - W * k, W / 2 - cx * k)).toFixed(1)} ${(G - G * k).toFixed(1)}) scale(${k})`);
+      svg.setAttribute("viewBox", `9 ${SKY} ${W - 18} ${full - cut}`);
+    };
+    aim(most, 0);
+    const view = svg.getBoundingClientRect();
+    if (!view.width) return;
+    const unit = view.width / (W - 18);
+    const marks = [...svg.querySelectorAll("circle, text")].filter((el) => {
+      if (el.tagName === "text") return true;
+      const r = el.getBoundingClientRect().height / unit;
+      return el.getAttribute("fill") === INK && r > 9 && r < 30;
+    });
+    // 最高的人頭或字超出上緣多少（畫布單位）；只剩一點點邊被切到不算
+    const over = () => Math.max(0, ...marks.map((el) => {
+      const r = el.getBoundingClientRect();
+      return r.right < view.left || r.left > view.right || view.top - r.top < r.height * 0.2 ? 0 : (view.top - r.top) / unit + 3;
+    }));
+    let k = most;
+    while (over() && k > 1) aim(k = Math.max(1, +(k - 0.04).toFixed(2)), 0);
+    const rest = over();
+    if (rest) aim(k, Math.min(GROUND_CUT, rest));
+  }
+
   // 畫面矮的時候天空會被裁掉；雲只剩一截底邊會像一條畫壞的黑線，裁掉超過三分之一就整朵不畫
   const cloudWatch = new ResizeObserver((entries) => entries.forEach(({ target }) => {
+    if (target.matches(".wc-end")) fitHeads(target);
     const top = target.getBoundingClientRect().top;
     target.querySelectorAll(".wc-cloud").forEach((c) => {
       const r = c.getBoundingClientRect();
@@ -418,7 +449,7 @@
     });
   }));
   function settle(root) {
-    root.querySelectorAll("svg").forEach((svg) => { if (svg.querySelector(".wc-cloud")) cloudWatch.observe(svg); });
+    root.querySelectorAll("svg").forEach((svg) => cloudWatch.observe(svg));
   }
   function has(caseId, nodeId) {
     return Boolean(SCENES[`${caseId}:${nodeId}`]);
@@ -427,7 +458,7 @@
   // 九種走法的結局圖：猜中當年用 end，其他用 woodcut-fate*.js 的 f0～f8；還沒畫的案子退回第二題那張
   function ending(caseId, won, index) {
     const node = won ? "end" : has(caseId, `f${index}`) ? `f${index}` : "step2";
-    return render(caseId, node, { tall: true }) || "";
+    return (render(caseId, node, { tall: true }) || "").replace("<svg ", '<svg class="wc-end" ');
   }
 
   // 各花色的版畫放在 woodcut-*.js，透過 register 掛進來
