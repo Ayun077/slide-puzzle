@@ -310,6 +310,8 @@ html[data-lang] .app-shell.is-night .tutorial-coach { min-height: 84px; }
 .vn-scene.lamp-off::after { opacity: 0.68; }
 
 /* 首頁墨丸的逐格動作（圖跟劇情同一套，放大倍率由 game.js 給；0.84 跟 style.css 的 .sumi-pose-idle 同一個數，體型才會一樣） */
+.sumi-turn { display: block; width: 100%; height: 100%; }
+.sumi-turn[hidden] { display: none; }
 .sumi-act { background-repeat: no-repeat; transform-origin: 50% 95.5%; transform: scale(calc(var(--act-k, 1) * 0.84)); }
 /* 日文「本日の急件」五個字，14px 直排會切掉最後一字 */
 html[data-lang="ja"] #homeModeRow .fb-tag { font-size: 12px; letter-spacing: 0; }
