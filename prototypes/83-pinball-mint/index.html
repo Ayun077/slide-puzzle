@@ -52,7 +52,7 @@
   <script src="./title.js?v=22"></script>
   <!-- 樣式特意接在店門口後面：放回 <head> 會擋住第一個畫面 -->
   <link rel="stylesheet" href="./fonts.css?v=9" onload="window.showaFontsCss && showaFontsCss()" />
-  <link rel="stylesheet" href="./style.css?v=304" />
+  <link rel="stylesheet" href="./style.css?v=305" />
   <link rel="stylesheet" href="./feedback.css?v=5" />
   <div class="parlor-stage">
     <canvas id="stageScene" class="stage-scene" aria-hidden="true"></canvas>
@@ -78,6 +78,7 @@
       <section id="hubView" class="hub-view">
         <canvas id="hubBackdropCv" class="hub-backdrop-cv" width="430" height="580"></canvas>
         <header class="sg">
+          <div id="navHead" class="nv-head"></div>
           <canvas id="signCv" class="sg-cv" aria-hidden="true"></canvas>
           <h1 class="sg-shop">昭和遊技場</h1>
           <button id="signMe" class="sg-me" type="button"><span class="sg-face"><canvas id="signFace" width="900" height="900"></canvas></span><strong id="hubPlayerName">昭和打珠師</strong></button>
@@ -102,7 +103,7 @@
         <nav class="brass-tabs bottom-tabs">
           <button class="b-tab active" data-tab="stages">關卡番付</button>
           <button class="b-tab" data-tab="codex">手帖懸賞</button>
-          <button class="b-tab" data-tab="story">劇情</button>
+          <button class="b-tab" data-tab="prep">整備</button>
           <button class="b-tab" data-tab="shop">商店</button>
           <button class="b-tab" data-tab="rank">排行榜</button>
         </nav>
@@ -548,7 +549,7 @@
   <script src="./net-config.js?v=3"></script>
   <script fetchpriority="low" src="./portraits.js?v=10"></script>
   <script fetchpriority="low" src="./story-art.js?v=11"></script>
-  <script fetchpriority="low" src="./game.js?v=502"></script>
+  <script fetchpriority="low" src="./game.js?v=503"></script>
   <script src="./feedback-core.js?v=2"></script>
   <script src="./feedback.js?v=9"></script>
 </body>

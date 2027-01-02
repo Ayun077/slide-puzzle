@@ -6720,3 +6720,38 @@ html[data-skin]:not(#_):not(#_):not(#_):not(#_) #hubContent .mbox-well em.lv i {
 html[data-skin]:not(#_) .brass-tabs.bottom-tabs { gap: 0; margin-top: 5px; padding: 3px; background: #29211f; border-radius: 10px; }
 html[data-skin]:not(#_):not(#_):not(#_) .bottom-tabs .b-tab { border: 0 !important; border-image: none; box-shadow: none !important; clip-path: none; background: none !important; color: #eae3d0 !important; }
 html[data-skin]:not(#_):not(#_):not(#_) .bottom-tabs .b-tab.active { background: #ff7d6a !important; color: #29211f !important; }
+/* ===== 找路（2027-01-02）：主頁三塊各管一件事、底欄五格、子頁招牌收成一條 ===== */
+#hubContent:has(> .codex-tabs) > :not(.codex-tabs, .nv-sub2) { zoom: var(--fit, 1); }
+html[lang] #hubView.nv-in .sg { height: 48px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; padding: 0 8px; }
+html[lang] #hubView.nv-in .sg > * { position: static; }
+html[lang] #hubView.nv-in .sg > :is(#signCv, .sg-shop, .sg-me, .sg-key, .sg-rec) { display: none; }
+html[lang] #hubView.nv-in .sg-purse { display: flex; gap: 12px; margin-left: auto; pointer-events: auto; }
+#hubView:not(.nv-in) .nv-head { display: none !important; }
+.nv-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sg .nv-head button { min-height: 40px; padding: 0 12px 2px; border-radius: 8px; background: #29211f; color: #eae3d0; font: 900 16px/1 var(--font-display); white-space: nowrap; }
+.nv-head b { font: 900 21px/1.1 var(--font-display); white-space: nowrap; }
+html[data-skin="night"] .nv-head b { color: inherit; }
+html[lang] .sg-rec::after { display: none !important; }
+/* 風景＝選關 */
+html[lang] .nv-pick { position: absolute; z-index: 6; left: 9px; bottom: 9px; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 1px; border: 2px solid #29211f; border-radius: 8px; background: #eae3d0; color: #29211f; font: 900 16px/1 var(--font-display); cursor: pointer; }
+.nv-pick i { width: 9px; height: 9px; border: 2px solid #29211f; border-radius: 50%; } .nv-pick i.on { background: #a5332a; } .nv-pick span { display: flex; gap: 3px; }
+html[lang] .greeting .nv-pick { display: none; }
+/* 架子＝帶著的東西 */
+html[lang] .home-shelf { position: relative; }
+.nv-charms { background: none; border: 0; color: inherit; font: inherit; }
+.nv-charms .nv-pair { display: flex; justify-content: center; } .nv-charms .nv-pair canvas + canvas { margin-left: -10px; }
+/* 大票＝開打 */
+html[lang] .nv-resume .home-ticket { display: none; }
+html[lang] #hubContent .nv-resume .home-bounty.resume { transform: none; min-height: 72px; }
+/* 分頁 */
+html[lang] .nv-sub2 { display: flex; justify-content: center; gap: 22px; padding: 2px 0 6px; }
+.nv-sub2 button { min-height: 40px; padding: 0 6px; background: none; border: 0; border-bottom: 3px solid transparent; color: inherit; font: 900 16px/1 var(--font-display); opacity: 0.7; cursor: pointer; }
+.nv-sub2 button.on { border-color: #ff7d6a; opacity: 1; }
+.nv-pick em { font-style: normal; padding: 5px 8px 6px; margin-right: -6px; border-radius: 5px; background: #29211f; color: #eae3d0; }
+/* 沒有翻頁鈕了，客人往右站；來兩位時選關牌只留「選關」 */
+html[lang] .hub-guests { right: 10px; }
+html[lang] .parlor-vista-wrap:has(.hub-guests button + button) .nv-pick { padding: 0 5px; font-size: 0; gap: 0; } html[lang] .parlor-vista-wrap:has(.hub-guests button + button) .nv-pick span { display: none; } html[lang] .parlor-vista-wrap:has(.hub-guests button + button) .nv-pick em { margin: 0; font-size: 16px; }
+/* 齒輪一律三列、一列四個：招牌收掉後矮螢幕也放得下 */
+html[lang] #hubContent .gwall-board.gwall-board { grid-template-columns: repeat(4, min(25%, max(58px, calc((100dvh - 378px) / 3)))); justify-content: center; }
+html[lang] #hubContent .gwall-board .gwall-tag { display: block; } html[lang] #hubContent .gwall-cell.sel::after { display: none; }
+@media (max-height: 640px) { html[lang] .gwall-big { min-height: 138px; } }

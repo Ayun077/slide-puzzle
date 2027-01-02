@@ -2035,9 +2035,30 @@
   function bgmRetry() {
     clearTimeout(bgmRetryT); bgmRetryT = 0;
     if (bgmSourceMode !== 'checking' || bgmSynthOnly() || !bgmTouched || !(save.settings.bgm || previewRecordId)) return;
-    if (shuffling()) { switchBgmTo(shuffleNext()); updateSignboardVinyl(); return; }
+    if (shuffling()) { shuffleOn(); return; }
     activeBgmDeck().load(); syncBgmLoop();
   }
+  // 隨機換下一張：用同一個播放器換片。換到另一個播放器的話，iPhone 會當成「沒有碰過」擋掉，音樂就停在那裡（2027-01-02 使用者：「隨機播放會突然停下」）
+  function shuffleOn() {
+    const d = activeBgmDeck();
+    currentBgmId = shuffleNext(); bgmSourceMode = 'checking'; bgmIdle = 0;
+    d.loop = false; d.src = `./bgm_${currentBgmId}.mp3?v=22`; d.load();
+    applyBgmDeckVolumes();
+    syncBgmLoop();
+    updateSignboardVinyl(); updateMusicModalStatus();
+  }
+  // 看守：該響卻停在片尾，或抓到一半不動超過 9 秒，就自己接下去。玩家從鎖屏按暫停的不算
+  let bgmIdle = 0, bgmAt = -1;
+  function bgmWatch() {
+    const d = activeBgmDeck();
+    if (!bgmTouched || bgmRetryT || bgmCrossfading || bgmSynthOnly() || cgMuted || cgAdActive || !(save.settings.bgm || previewRecordId) || (d.paused && !d.ended)) { bgmIdle = 0; return; }
+    bgmIdle = d.ended || d.currentTime === bgmAt ? bgmIdle + 1 : 0;
+    bgmAt = d.currentTime;
+    if (bgmIdle < (d.ended ? 1 : d.currentTime ? 3 : 10)) return; // 還沒開始播＝還在下載，慢網路要多等
+    bgmIdle = 0;
+    if (shuffling()) shuffleOn(); else { if (bgmSourceMode !== 'custom') bgmSourceMode = 'checking'; d.load(); syncBgmLoop(); }
+  }
+  if (!globalThis.__SHOWA_HEADLESS) setInterval(bgmWatch, 3000);
   window.addEventListener('online', () => { if (bgmRetryT) bgmRetry(); });
   function onBgmFileReady() {
     bgmFails = 0; clearTimeout(bgmRetryT); bgmRetryT = 0;
@@ -2061,8 +2082,8 @@
     });
     deck.addEventListener('ended', () => {
       if (idx !== bgmActiveIdx) return;
-      if ((save.settings.bgm || previewRecordId) && !bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom')) {
-        if (shuffling()) { switchBgmTo(shuffleNext()); updateSignboardVinyl(); return; }
+      if ((save.settings.bgm || previewRecordId) && !bgmSynthOnly() && bgmSourceMode !== 'synth') {
+        if (shuffling()) { shuffleOn(); return; }
         deck.currentTime = 0;
         deck.volume = bgmTargetVol();
         deck.play().catch(() => {});
@@ -2494,11 +2515,13 @@
     }
   });
 
-  function unlockAudioOnGesture() {
+  let deckBlessed = false;
+  function unlockAudioOnGesture(e) {
     const first = !bgmTouched;
     bgmTouched = true;
     if (!save.settings.bgm && !previewRecordId) return;
     if (decksLocked) getAudio(); // 先接上音量旋鈕再播，不然第一秒會是最大聲
+    if (decksLocked && !deckBlessed && e && e.type !== 'pointerdown') { deckBlessed = true; const d = bgmDecks[1 - bgmActiveIdx]; if (d.paused) { d.play().catch(() => {}); d.pause(); } } // 另一個播放器也要趁這一下碰過，換地區時才放得出來
     if (first && bgmSourceMode === 'checking' && !bgmSynthOnly()) { const d = activeBgmDeck(); d.preload = 'auto'; d.load(); } // 載好會自己接著播（onBgmFileReady）
     if (!bgmSynthOnly() && (bgmSourceMode === 'file' || bgmSourceMode === 'custom' || bgmSourceMode === 'checking')) {
       if (activeBgmDeck().paused) {
@@ -7181,7 +7204,7 @@
   let bookKind = 'relic', bookSel = 0; // 圖鑑現在看御守還是小物、選到第幾個
   let codexView = 'quests'; // 手帖分頁：'quests' 懸賞 | 'ach' 成就 | 'keepsake' 名物 | 'back' 機台背面 | 'book' 圖鑑（御守＋小物）
   let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
-  let parlorDisplayCh = null;
+  const PREP = ['upgrades', 'marbles']; // 底欄「整備」管的兩頁；其他的在「商店」（2027-01-02 找路方案）
   let parlorDemoRaf = null;
   let activeVistaFxRafs = [];
   function stopAllVistaFx() {
@@ -8228,15 +8251,15 @@
     [[hgb, L('玩法說明', '遊び方', 'How to play')], [hsb, L('設定', '設定', 'Settings')]].forEach(([b, t]) => { if (b) { b.title = t; b.setAttribute('aria-label', t); } }); // 圖示由 paintSign 畫
     updateSignboardVinyl();
     const tabNames = {
-      stages: L('關卡', 'ステージ', 'Stages'),
+      stages: L('店面', '店頭', 'Parlor'),
       marbles: L('彈珠收藏', '玉コレクション', 'Marbles'),
       upgrades: L('齒輪改造', '歯車改造', 'Upgrades'),
-      codex: L('手帖懸賞', '手帖', 'Codex'),
-      story: L('劇情', '物語', 'Story'),
+      codex: L('手帖', '手帖', 'Notes'),
+      prep: L('整備', '整備', 'Gear'),
       shop: L('商店', '売店', 'Shop'),
       rank: L('排行', '順位', 'Ranking')
     };
-    bTabs.forEach(t => { const nm = tabNames[t.dataset.tab]; if (nm) t.innerHTML = `${uiIcon(t.dataset.tab)}<span>${nm}</span>`; });
+    bTabs.forEach(t => { const nm = tabNames[t.dataset.tab]; if (nm) t.innerHTML = `${uiIcon({ stages: 'home', prep: 'gear' }[t.dataset.tab] || t.dataset.tab)}<span>${nm}</span>`; });
     setIcon(backToHubBtn, 'home', L('回主頁', 'ホームへ', 'Home'));
     setIcon(vsShoutBtn, 'shout', L('喊話', '声をかける', 'Shout'));
     vsModalShoutBtn.innerHTML = uiIcon('shout'); vsModalShoutBtn.setAttribute('aria-label', L('喊話', '声をかける', 'Shout'));
@@ -8380,10 +8403,56 @@
     greetTry();
   }
   const frontierOf = () => STAGES.find(st => isStageUnlocked(st) && !(save.clearedStages || []).includes(st.id)) || STAGES[STAGES.length - 1];
-  function homeCh() { // 主頁現在是哪一區：翻過就是翻到的那區，沒翻過就是正在打的那區
-    if (hubStageView === 'parlor' && parlorDisplayCh !== null && isChapterUnlocked(parlorDisplayCh)) return parlorDisplayCh;
-    const st = frontierOf();
-    return st ? st.ch || 0 : 0;
+  function homeCh() { const st = frontierOf(); return st ? st.ch || 0 : 0; } // 主頁永遠是正在打的那一區，翻地區去選關
+  // ---- 找路（2027-01-02 使用者：「留，放進正式遊戲」）：底欄亮哪一格、子頁頂端那一條 ----
+  const navTab = () => (activeTab === 'story' ? 'codex' : activeTab === 'shop' && PREP.includes(shopView) ? 'prep' : activeTab);
+  function navHead() { // 子頁的招牌收成一條：從店面走進去的才有返回，返回永遠回店面
+    hubView.classList.toggle('nv-in', !onHome());
+    paintSign();
+    const head = document.getElementById('navHead');
+    if (!head) return;
+    head.textContent = '';
+    if (onHome()) return;
+    if (activeTab === 'stages') {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = L('‹ 店面', '‹ 店頭', '‹ Parlor');
+      b.addEventListener('click', () => { hubStageView = 'parlor'; sfxWoodThud(); renderHub(); });
+      head.appendChild(b);
+    }
+    const t = document.createElement('b');
+    t.textContent = activeTab === 'stages'
+      ? { region: L('選關', '台えらび', 'Stages'), map: L('地圖', '地図', 'Map'), challenge: L('挑戰', 'チャレンジ', 'Challenges'), versus: L('對戰', '対戦', 'Versus') }[hubStageView]
+      : { codex: L('手帖', '手帖', 'Notes'), prep: L('整備', '整備', 'Gear'), shop: L('商店', '売店', 'Shop'), rank: L('排行', '順位', 'Ranking') }[navTab()];
+    head.appendChild(t);
+  }
+  // 手帖四格：懸賞、成就、收藏（名物＋名畫＋圖鑑）、劇情；有東西可領的亮紅點
+  function codexBar() {
+    const go = (view, tab = 'codex') => () => { if (activeTab === tab && codexView === view) return; activeTab = tab; codexView = view; sfxWoodThud(); renderHub(); };
+    const now = activeTab === 'story' ? 'story' : codexView, col = [['keepsake', L('名物', '名物', 'Keepsakes')], ['back', L('名畫', '名画', 'Art')], ['book', L('圖鑑', '図鑑', 'Book')]], inCol = col.some(x => x[0] === now);
+    const questReady = getDailyQuests().some(q => (save.dailyStats[q.key] || 0) >= q.target && !save.claimedDailyQuests.includes(q.id)) || weekStampReady();
+    const bar = document.createElement('div');
+    bar.className = 'sub-filter-bar codex-tabs';
+    [
+      ['quests', L('懸賞', '懸賞', 'Bounties'), now === 'quests', questReady],
+      ['ach', L('成就', '実績', 'Feats'), now === 'ach', achReadyN() > 0],
+      ['keepsake', L('收藏', '収集', 'Finds'), inCol],
+      ['story', L('劇情', '物語', 'Story'), now === 'story']
+    ].forEach(([id, label, act, dot]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `sub-pill ${act ? 'active' : ''}${dot ? ' has-dot' : ''}`; b.textContent = label;
+      b.addEventListener('click', id === 'story' ? go(codexView, 'story') : go(id));
+      bar.appendChild(b);
+    });
+    hubContent.appendChild(bar);
+    if (!inCol) return;
+    const two = document.createElement('div');
+    two.className = 'nv-sub2 full-span-card';
+    col.forEach(([id, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = id === now ? 'on' : ''; b.textContent = label; b.addEventListener('click', go(id));
+      two.appendChild(b);
+    });
+    hubContent.appendChild(two);
   }
   function renderHub() {
     if (window.SHOWA_TITLE && window.SHOWA_TITLE.skin) window.SHOWA_TITLE.skin(); // 跨過早上或晚上六點就換外皮
@@ -8428,7 +8497,6 @@
     updateHubKoban();
     { const pl = document.getElementById('ingotPlus'); if (pl) pl.classList.toggle('hidden', !(adTvOn() && adTvLeft() > 0)); }
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
-    paintSign();
     warmBoard();
     hubEquippedMarble.textContent = T(mObj, 'name');
     { const lm = hubEquippedMarble.parentElement; if (lm && mObj.baseCol) lm.style.setProperty('--mcol', mObj.baseCol); }
@@ -8440,7 +8508,8 @@
       cosmetics: true,
       upgrades: featureOn('upgrades'),
       codex: clearedCnt >= 2,
-      story: true,
+      story: clearedCnt >= 2, // 劇情收在手帖裡
+      prep: featureOn('upgrades'),
       shop: featureOn('upgrades'),
       // 排行榜同時放對戰排位與天下御免成績：對戰先開就讓它出現，不用等天下御免
       rank: featureOn('versus') || featureOn('challenge')
@@ -8461,10 +8530,11 @@
     bTabs.forEach(t => {
       const ok = tabUnlocked[t.dataset.tab] !== false;
       t.classList.toggle('hidden', !ok);
-      t.classList.toggle('active', t.dataset.tab === activeTab);
-      t.classList.toggle('has-new', (t.dataset.tab === 'shop' && shopHasNew()) || (t.dataset.tab === 'codex' && achReadyN() > 0));
+      t.classList.toggle('active', t.dataset.tab === navTab());
+      t.classList.toggle('has-new', (t.dataset.tab === 'prep' && shopHasNew()) || (t.dataset.tab === 'codex' && achReadyN() > 0));
     });
     if ((hubStageView === 'challenge' && !challengeOpen()) || (hubStageView === 'versus' && !featureOn('versus'))) hubStageView = 'parlor';
+    navHead();
     hubContent.innerHTML = '';
     hubContent.classList.toggle('stages-layout', activeTab === 'stages');
     hubContent.classList.toggle('parlor-layout', activeTab === 'stages' && hubStageView === 'parlor');
@@ -8492,32 +8562,10 @@
         playChapterStory(newlyUnlocked[0], () => openUnlockModal(newlyUnlocked[0]));
       }
 
-      // 店面不再有子分頁；番付圖、天下御免、對戰道場是從店面點進去的頁面，頂端只留一條「返回店面」
-      if (hubStageView === 'map' || hubStageView === 'challenge' || hubStageView === 'versus') {
-        const bar = document.createElement('div');
-        bar.className = 'sub-filter-bar back-bar';
-        setWood(bar);
-        const back = document.createElement('button');
-        back.className = 'sub-pill';
-        back.type = 'button';
-        back.textContent = L('‹ 店面', '‹ 店頭', '‹ Parlor');
-        back.addEventListener('click', () => { hubStageView = 'parlor'; sfxWoodThud(); renderHub(); });
-        const ttl = document.createElement('span');
-        ttl.className = 'region-nav-title';
-        ttl.textContent = hubStageView === 'map'
-          ? L('地圖', '地図', 'Map')
-          : hubStageView === 'challenge'
-            ? L('挑戰', 'チャレンジ', 'Challenges')
-            : L('天下一番', '天下一番', 'Versus');
-        bar.appendChild(back);
-        bar.appendChild(ttl);
-        hubContent.appendChild(bar);
-      }
 
       if (hubStageView === 'parlor') {
         const ci = CHAPTER_I18N[displayCh] || CHAPTER_I18N[0];
         const vi = CHAPTER_VISTA_INFO[displayCh] || CHAPTER_VISTA_INFO[0];
-        const gm = REGION_GIMMICKS[displayCh] || REGION_GIMMICKS[0];
         const sr = REGION_SYNERGY_REASON[displayCh] || REGION_SYNERGY_REASON[0];
         const fStages = STAGES.filter(st => st.ch === displayCh);
         const fCleared = fStages.filter(st => (save.clearedStages || []).includes(st.id)).length;
@@ -8534,15 +8582,11 @@
           return rm ? T(rm, 'name') : id;
         }).join(' / ');
         const ownedRecoId = null;
-        const regArtSt = fStages.find(st => getStageArtifact(st.id));
-        const regArtInfo = regArtSt ? getStageArtifact(regArtSt.id) : null;
-        const regArtOwned = !!(regArtInfo && (save.artifacts || []).includes(regArtInfo.piece.id));
-        const showPaging = unlockedChapters.length >= 2;
         // 入場券：「捌 · 尾道千光坂」「VIII. Onomichi Slope」拆成關號與站名
         const [, ticketNo, ticketName] = stageTitle(chairsNext ? CHAIRS_STAGE : displayStage).match(/^(\S+?)(?: · |\. )(.+)$/) || [0, displayStage.id + 1, stageTitle(displayStage)];
 
         const hero = document.createElement('div');
-        hero.className = 'parlor-hero-card';
+        hero.className = `parlor-hero-card${runSnap() ? ' nv-resume' : ''}`; // 打到一半：只留「接著打」
         // 手帖還沒開放就不提懸賞，免得點了又被彈回店面
         const claimN = tabUnlocked.codex ? questOpenReward() + (weekStampReady() ? weekStampReward() : 0) : 0;
         const snap = runSnap(), snapRun = snap && snap.run;
@@ -8550,21 +8594,14 @@
           : stageTitle(STAGES[snap.stage]).split(' · ').pop().replace(/^[IVXL]+\. /, '');
         const held = brokerHeld(), lentM = kidHeld(); // 借來的彈珠還沒打：架子上先換成它
         hero.innerHTML = `
-          <div id="parlorVista" class="parlor-vista-wrap${fConquered ? ' conquered' : ''}" role="button" tabindex="0" aria-label="${L('地圖', '地図', 'Map')}">
+          <div id="parlorVista" class="parlor-vista-wrap${fConquered ? ' conquered' : ''}" role="button" tabindex="0" aria-label="${L('選關', '台えらび', 'Stages')}">
             <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" style="object-position:${VISTA_FOCUS[displayCh] ?? 50}% 50%" alt="" />
             ${fConquered ? `<span class="vista-conquer-seal" aria-hidden="true">${L('制霸', '制覇', 'WON')}</span>` : ''}
             <canvas id="parlorVistaFxCv" class="vista-fx-cv" width="390" height="150"></canvas>
             <canvas id="parlorDemoCv" class="parlor-demo-cv" width="390" height="150"></canvas>
             ${patronHubHtml()}
             <div class="parlor-glass-sheen" aria-hidden="true"></div>
-            ${showPaging ? `<button id="parlorPrevChBtn" class="parlor-vista-nav prev" type="button" title="上一地區">‹</button><button id="parlorNextChBtn" class="parlor-vista-nav next" type="button" title="下一地區">›</button>` : ''}
-            <div class="parlor-vista-overlay">
-              <div class="parlor-vista-bottom" id="parlorVistaBottom">
-                <strong>${L(gm.zh, gm.ja, gm.en)}<i class="vista-more" aria-hidden="true">?</i></strong>
-                <small>${L(gm.descZh, gm.descJa, gm.descEn)}</small>
-              </div>
-            </div>
-            ${fConquered ? '' : `<span class="vista-pips" role="img" aria-label="${L(`過了 ${fCleared} 關，共 ${fStages.length} 關`, `${fStages.length}台中${fCleared}台クリア`, `${fCleared} of ${fStages.length} cleared`)}">${fStages.map(st => `<i class="${(save.clearedStages || []).includes(st.id) ? 'on' : ''}"></i>`).join('')}</span>`}
+            <div class="nv-pick">${regionShort(displayCh)}<span>${fStages.map(st => `<i class="${(save.clearedStages || []).includes(st.id) ? 'on' : ''}"></i>`).join('')}</span><em>${L('選關', '台えらび', 'Stages')} ›</em></div>
           </div>
           <div class="home-shelf${held ? ' held' : ''}">
             <div class="shelf-item tappable" role="button" tabindex="0" id="parlorMarbleItem">
@@ -8572,26 +8609,17 @@
               <strong>${T(lentM || mObj, 'name')}</strong>
               ${lentM ? `<em>${L('借的', '借り物', 'Lent')}</em>` : ''}
             </div>
-            ${regArtInfo ? `<div class="shelf-item tappable" role="button" tabindex="0" id="parlorKsItem">
-              <canvas id="parlorKsCv" width="144" height="144"></canvas>
-              <strong>${T(regArtInfo.piece, 'name')}</strong>
-              ${regArtOwned ? '' : `<em>$${comma(regArtInfo.piece.minScore)}</em>`}
-            </div>` : ''}
             ${held ? `<button id="parlorHeldItem" class="shelf-item tappable" type="button">
               <canvas id="parlorHeldCv" width="168" height="168"></canvas>
               <strong>${escHtml(T(held, 'name'))}</strong>
             </button>` : ''}
-            <button id="parlorRegionBtn" class="shelf-item tappable" type="button">
-              ${uiIcon('stages')}
-              <strong>${L('關卡列表', '盤一覧', 'All stages')}</strong>
-            </button>
           </div>
           ${snap ? `<button id="parlorResumeBtn" class="home-bounty resume" type="button"><b>${L('打到一半', '途中', 'Paused')}</b><span>${escHtml(snapName)}<small>${L(`第 ${snapRun.wave + 1} 波`, `${snapRun.wave + 1}波目`, `Wave ${snapRun.wave + 1}`)} $${comma(Math.floor(snapRun.cash))}</small></span><em>${L('接著打', '続きから', 'Resume')}</em></button>` : ''}
           <div class="home-ticket-wrap">
             <button id="parlorPlayBtn" class="home-ticket${canAffordNext ? '' : ' low-gems'}" type="button">
               ${canAffordNext ? `<i class="ticket-no">${ticketNo}</i>` : ''}
               <span class="ticket-main"><strong>${canAffordNext ? ticketName : earn ? earnName(earn) : L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`)}</strong>${canAffordNext ? '' : `<small>${L(`離下一關還差 ${fFee - save.gems}`, `次の台まであと ${fFee - save.gems}`, `${fFee - save.gems} short for next`)}</small>`}</span>
-              <span class="ticket-stub"><b>${chairsNext ? L('入座', '着席', 'SIT') : canAffordNext && displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</b><small>${canAffordNext && fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small></span>
+              <span class="ticket-stub"><b>${chairsNext ? L('入座', '着席', 'SIT') : L('開始', '開始', 'START')}</b><small>${canAffordNext && fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small></span>
             </button>
           </div>
           ${claimN && !snap ? `<button id="parlorFarmBtn" class="home-bounty" type="button"><b>${L('懸賞', '懸賞', 'Bounty')}</b><span><i class="pu ingot"></i>+${claimN}</span><em>${L('領取', '受取', 'Claim')}</em></button>` : ''}
@@ -8607,17 +8635,20 @@
         pMarbleItem.addEventListener('click', () => {
           sfxWoodThud();
           if (lentM) { openMarbleCard(lentM, [{ label: L('還他', '返す', 'Give back'), onClick: () => { if (kidHeld()) kidDone(); renderHub(); } }]); return; }
-          openMarbleCard(mObj, featureOn('marbles') ? [{ label: L('換彈珠', '玉を替える', 'Change'), onClick: () => { activeTab = 'shop'; shopView = 'marbles'; renderHub(); } }] : []);
+          if (featureOn('marbles')) { activeTab = 'shop'; shopView = 'marbles'; renderHub(); } else openMarbleCard(mObj, []);
         });
         if (held) {
           drawRelicIcon(hero.querySelector('#parlorHeldCv').getContext('2d'), held.id, 84, 84, 70);
           hero.querySelector('#parlorHeldItem').addEventListener('click', () => { sfxWoodThud(); openHeldCard(held); });
         }
-        const pKsCv = hero.querySelector('#parlorKsCv');
-        if (pKsCv && regArtInfo) {
-          const kc = pKsCv.getContext('2d');
-          kc.scale(3, 3);
-          drawKeepsakeIcon(kc, regArtInfo.piece.id, 24, 24, 20, regArtOwned);
+        const kit = stageKitBtn(); // 架子＝這趟帶著的東西：彈珠、御守
+        if (kit) {
+          const c = document.createElement('button');
+          c.type = 'button'; c.className = 'shelf-item tappable nv-charms';
+          c.innerHTML = `<span class="nv-pair"></span><strong>${L('御守', 'お守り', 'Charms')}</strong>`;
+          kit.querySelectorAll('canvas').forEach(x => c.querySelector('.nv-pair').appendChild(x));
+          c.addEventListener('click', () => { sfxWoodThud(); openStageKit(); });
+          hero.querySelector('.home-shelf').appendChild(c);
         }
         // 風景窗的高度跟著螢幕變，畫布照實際比例開，珠子才不會變橢圓
         requestAnimationFrame(() => {
@@ -8628,23 +8659,6 @@
           startRegionVistaFx(fxCv, displayCh, `./vista_ch${displayCh}.webp`, true);
           startVistaLive(hero.querySelector('.parlor-vista-img'), fxCv, displayCh);
         });
-        if (showPaging) {
-          const curIdx = unlockedChapters.indexOf(displayCh);
-          hero.querySelector('#parlorPrevChBtn').addEventListener('click', () => {
-            const nextIdx = (curIdx - 1 + unlockedChapters.length) % unlockedChapters.length;
-            parlorDisplayCh = unlockedChapters[nextIdx];
-            sfxWoodThud();
-            syncContextBgm();
-            renderHub();
-          });
-          hero.querySelector('#parlorNextChBtn').addEventListener('click', () => {
-            const nextIdx = (curIdx + 1) % unlockedChapters.length;
-            parlorDisplayCh = unlockedChapters[nextIdx];
-            sfxWoodThud();
-            syncContextBgm();
-            renderHub();
-          });
-        }
         const swapBtn = hero.querySelector('#parlorQuickSwapBtn');
         if (swapBtn && ownedRecoId) {
           swapBtn.addEventListener('click', () => {
@@ -8658,26 +8672,15 @@
           if (chairsNext) { sfxWoodThud(); startChairs(); return; }
           enterStage(canAffordNext ? displayStage.id : earn ? earn.id : 0, 'campaign');
         });
-        hero.querySelector('#parlorRegionBtn').addEventListener('click', () => {
-          activeChapter = displayCh;
-          hubStageView = 'region';
-          sfxWoodThud();
-          renderHub();
-        });
         const resumeBtn = hero.querySelector('#parlorResumeBtn');
         if (resumeBtn) resumeBtn.addEventListener('click', () => { norenWipe(() => resumeRun()); });
         const farmBtn = hero.querySelector('#parlorFarmBtn');
         if (farmBtn) farmBtn.addEventListener('click', () => { activeTab = 'codex'; codexView = 'quests'; sfxWoodThud(); renderHub(); });
-        // 整張店面圖就是地圖入口；左右換區的箭頭、機關說明各做各的事
+        // 整張風景就是選關
         const vista = hero.querySelector('#parlorVista');
-        const openMap = () => { if (hb.win) { hbOpen(hb.win.s); return; } hubStageView = 'map'; /* 窗外正在放花火：點窗就去看大的 */ sfxWoodThud(); renderHub(); };
-        vista.addEventListener('click', e => { if (!e.target.closest('.parlor-vista-nav, #parlorVistaBottom')) openMap(); });
+        const openMap = () => { if (hb.win) { hbOpen(hb.win.s); return; } activeChapter = displayCh; hubStageView = 'region'; /* 窗外正在放花火：點窗就去看大的 */ sfxWoodThud(); renderHub(); };
+        vista.addEventListener('click', e => { if (!e.target.closest('.hub-guests, .guest-say, .greet-say')) openMap(); });
         vista.addEventListener('keydown', e => { if (e.target === vista && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMap(); } });
-        // 機關說明平常只顯示一行，點一下展開全文
-        const vBottom = hero.querySelector('#parlorVistaBottom');
-        vBottom.addEventListener('click', () => vBottom.classList.toggle('expanded'));
-        const ksItem = hero.querySelector('#parlorKsItem');
-        if (ksItem) ksItem.addEventListener('click', () => { sfxWoodThud(); openKeepsakeCard(regArtInfo, tabUnlocked.codex); });
         hubContent.appendChild(hero);
 
         // 對戰道場、天下御免：店面下方布暖簾入口
@@ -8697,7 +8700,7 @@
             `<small>${escHtml(on ? sub : lockLabel(go))}</small></span></button>`;
           const lad = save.ladder;
           modes.innerHTML =
-            card('versus', vOn, L('天下一番', '天下一番', 'Versus'), lad && lad.games > 0 ? `${ladderTierName(lad.rating)} ${lad.rating}${L(' 分', '', ' pts')}` : L('一台定勝負', '一台で決着', 'Win the board'), ' versus') +
+            card('versus', vOn, L('對戰', '対戦', 'Versus'), lad && lad.games > 0 ? `${ladderTierName(lad.rating)} ${lad.rating}${L(' 分', '', ' pts')}` : L('一台定勝負', '一台で決着', 'Win the board'), ' versus') +
             card('challenge', cOn, L('挑戰', 'チャレンジ', 'Challenges'), featureOn('train') && !trainPaid() ? L(`末班車 +${TRAIN_PAY}`, `終電 +${TRAIN_PAY}`, `Last Train +${TRAIN_PAY}`) : featureOn('dark') && !lampPaid() ? L(`停電夜 +${LAMP_PAY}`, `停電の夜 +${LAMP_PAY}`, `Blackout +${LAMP_PAY}`) : featureOn('challenge') ? `${L('本週：', '', '')}${T(getWeekConfig().rule, 'name')}` : L('每天一張新台', '毎日ちがう台', 'New board daily'), '');
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
           modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); openFeaturePreview(b.dataset.lock === 'challenge' ? 'daily' : b.dataset.lock); }));
@@ -8770,8 +8773,8 @@
 
         const mapBtn = document.createElement('button');
         mapBtn.className = 'sub-pill';
-        setIcon(mapBtn, 'home', L('店面', '店頭', 'Parlor'));
-        mapBtn.addEventListener('click', () => { hubStageView = 'parlor'; parlorDisplayCh = activeChapter; sfxWoodThud(); renderHub(); });
+        mapBtn.textContent = L('地圖', '地図', 'Map');
+        mapBtn.addEventListener('click', () => { hubStageView = 'map'; sfxWoodThud(); renderHub(); });
 
         const prevBtn = document.createElement('button');
         prevBtn.className = 'sub-pill';
@@ -8961,13 +8964,13 @@
       const sBar = document.createElement('div');
       sBar.className = 'sub-filter-bar codex-tabs shop-sub-bar';
       [
-        { id: 'upgrades', label: hbOpenTo() ? L('改造', '改造', 'Gears') : L('齒輪改造', '歯車改造', 'Upgrades') },
-        { id: 'marbles', label: hbOpenTo() ? L('彈珠', '玉', 'Marbles') : L('彈珠收藏', '玉', 'Marbles') },
-        { id: 'cosmetics', label: hbOpenTo() ? L('外觀', '装飾', 'Looks') : L('對戰外觀', '対戦装飾', 'Looks') },
+        { id: 'upgrades', label: L('改造', '改造', 'Upgrades') },
+        { id: 'marbles', label: L('彈珠', '玉', 'Marbles') },
+        { id: 'cosmetics', label: L('外觀', '装飾', 'Looks') },
         ...(hbOpenTo() ? [{ id: 'hanabi', label: L('花火', '花火', 'Hanabi'), dot: hbLeft() > 0 }] : []), // 2026-12-31 從主頁移過來
         { id: 'store', label: L('兌換', '両替', walletOn() ? 'Koban' : 'Ingots') },
         { id: 'rake', label: L('熊手', '熊手', 'Rake'), dot: kumadeLate() }
-      ].forEach(o => {
+      ].filter(o => PREP.includes(o.id) === PREP.includes(shopView)).forEach(o => {
         // 沒解鎖的也列出來（上鎖），讓玩家知道商店底下還有這一頁可以變強
         const locked = !['store', 'rake', 'hanabi'].includes(o.id) && !tabUnlocked[o.id];
         const b = document.createElement('button');
@@ -8980,12 +8983,19 @@
         });
         sBar.appendChild(b);
       });
+      if (PREP.includes(shopView) && stageKitBtn()) {
+        const b = document.createElement('button');
+        b.className = 'sub-pill'; b.innerHTML = `<span>${L('御守', 'お守り', 'Charms')}</span>`;
+        b.addEventListener('click', () => { sfxWoodThud(); openStageKit(); });
+        sBar.appendChild(b);
+      }
       hubContent.appendChild(sBar);
       maybeShowRateCard();
     }
     if (activeTab === 'stages') {
       // 上面已處理
     } else if (activeTab === 'story') {
+      codexBar();
       renderStoryTab();
     } else if (activeTab === 'rank') {
       renderRankTab();
@@ -9006,24 +9016,7 @@
     } else if (viewTab === 'upgrades') {
       hubContent.appendChild(buildGearWall());
     } else if (activeTab === 'codex') {
-      const cBar = document.createElement('div');
-      cBar.className = 'sub-filter-bar codex-tabs';
-      // 四格：懸賞（每天領的）、成就、名物、圖鑑（御守＋小物）；有東西可領的亮紅點
-      const questReady = getDailyQuests().some(q => (save.dailyStats[q.key] || 0) >= q.target && !save.claimedDailyQuests.includes(q.id)) || weekStampReady();
-      [
-        { id: 'quests', label: L('懸賞', '懸賞', 'Bounties'), dot: questReady },
-        { id: 'ach', label: L('成就', '実績', 'Feats'), dot: achReadyN() > 0 },
-        { id: 'keepsake', label: L('名物', '名物', 'Keepsakes') },
-        { id: 'back', label: L('名畫', '名画', 'Art') },
-        { id: 'book', label: L('圖鑑', '図鑑', 'Book') }
-      ].forEach(opt => {
-        const b = document.createElement('button');
-        b.className = `sub-pill ${codexView === opt.id ? 'active' : ''}${opt.dot ? ' has-dot' : ''}`;
-        b.textContent = opt.label;
-        b.addEventListener('click', () => { if (codexView !== opt.id) { codexView = opt.id; sfxWoodThud(); renderHub(); } });
-        cBar.appendChild(b);
-      });
-      hubContent.appendChild(cBar);
+      codexBar();
       const woodHead = (title, side, cls) => {
         const d = document.createElement('div');
         d.className = `codex-head full-span-card ${cls || ''}`;
@@ -12044,7 +12037,7 @@
     if (!ups.some(u => u.id === upgSel)) upgSel = (ups.find(u => lvOf(u) < u.max && save.gems >= upgradeCost(u, lvOf(u))) || ups.find(u => lvOf(u) < u.max) || ups[0]).id;
     const cells = {};
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const cols = window.matchMedia && window.matchMedia(`(max-height: ${save.settings.lang === 'en' ? 720 : 640}px)`).matches ? 6 : 4; // 跟 style.css 的 .gwall-board 一致
+    const cols = 4; // 跟 style.css 的 .gwall-board 一致：三列、一列四個
     const isOdd = i => (i % cols + Math.floor(i / cols)) % 2 === 1;
     // 相鄰兩顆反向轉，轉整數齒停下來還是咬著
     const spin = (teeth, ms) => {
@@ -12555,10 +12548,9 @@
     activeTab = t.dataset.tab;
     if (activeTab === 'stages') {
       hubStageView = 'parlor';
-      parlorDisplayCh = null;
     }
     if (activeTab === 'codex') codexView = 'quests';
-    if (activeTab === 'shop') shopView = defaultShopView();
+    if (activeTab === 'prep') { activeTab = 'shop'; shopView = defaultShopView(); } else if (activeTab === 'shop') shopView = 'cosmetics';
     if (activeTab === 'rank') rankState.stale = true;
     renderHub();
   }));
@@ -13940,7 +13932,6 @@
     unlockGoBtn.addEventListener('click', () => {
       closeUnlockModal();
       activeChapter = unlockTargetChapter;
-      parlorDisplayCh = unlockTargetChapter;
       hubStageView = 'parlor';
       activeTab = 'stages';
       sfxWoodThud();
@@ -14592,10 +14583,10 @@
     ] },
     // 主頁第一次只講上面那一步；地圖等打通第一區、免費入場等付不起下一關才講（名物在手帖的名物頁講）
     { id: 'map', when: () => onHome() && (save.clearedStages || []).length >= 3, steps: () => [
-      { target: '#parlorVista', title: L('三關一區，一路打到帝都', '3台で1地域、帝都を目指そう', 'Three stages a region, all the way to Teito'), body: L('共十區三十關\n點風景，看日本地圖', '全10地域・30台\n景色を押すと日本地図', '10 regions, 30 stages\nTap the view for the map') }
+      { target: '#parlorVista', title: L('三關一區，一路打到帝都', '3台で1地域、帝都を目指そう', 'Three stages a region, all the way to Teito'), body: L('共十區三十關\n點風景，就能選關', '全10地域・30台\n景色を押すと台をえらべる', '10 regions, 30 stages\nTap the view to pick one') }
     ] },
     { id: 'replay', when: () => onHome() && nextFeeShort(), steps: () => [
-      { target: '#parlorRegionBtn', title: L('想重打，來這裡選關', 'もう一度打つなら、ここから', 'Replay any stage from here'), body: L('金錠不夠時，會有一關免費入場', '金塊が足りない時、入場無料の台がある', 'Out of ingots? One stage is free to enter') }
+      { target: '.nv-pick', title: L('想重打，來這裡選關', 'もう一度打つなら、ここから', 'Replay any stage from here'), body: L('金錠不夠時，會有一關免費入場', '金塊が足りない時、入場無料の台がある', 'Out of ingots? One stage is free to enter') }
     ] },
     { id: 'codex', when: () => onHome() && (save.clearedStages || []).length >= 2, steps: () => [
       { target: '.b-tab[data-tab="codex"]', title: L('手帖開放了', '手帖が開いた', 'Your notebook is open'), body: L('每天三張懸賞，做到就領金錠', '毎日3枚の懸賞、達成で金塊', 'Three bounties a day, paid in ingots') }
@@ -14625,7 +14616,7 @@
     ] },
     { id: 'quests', when: () => activeTab === 'codex' && codexView === 'quests', steps: () => [
       { target: '.bounty-board', title: L('今日懸賞，做到就領', '今日の懸賞、達成で受け取る', 'Today\'s bounties'), body: L('明天換三張新的', '明日、新しい3枚に替わる', 'Three new ones tomorrow') },
-      { target: '.sub-filter-bar', title: L('成就、名物、圖鑑也在這', '実績・名物・図鑑もここ', 'Feats, keepsakes and the index'), body: L('有紅點，就是有東西可以領', '赤い点は、受け取れる合図', 'A red dot means a reward is waiting') }
+      { target: '.sub-filter-bar', title: L('成就、收藏、劇情也在這', '実績・収集・物語もここ', 'Feats, finds and the story'), body: L('有紅點，就是有東西可以領', '赤い点は、受け取れる合図', 'A red dot means a reward is waiting') }
     ] },
     { id: 'keepsake', when: () => activeTab === 'codex' && codexView === 'keepsake', steps: () => [
       { target: '#keepsakeShowcaseBanner', title: L('下一件要拿的名物', '次に狙う名物', 'Your next keepsake'), body: L('那一關賺到這個數字再過關，就帶回家', 'その台でこの額を稼いでクリアすると獲得', 'Clear that stage with this much cash') },
@@ -16427,7 +16418,7 @@
       add('layout', '換個擺法，或先去變強', '配置を変えるか、先に強化しよう', 'Try another layout, or power up first');
     } else if (featureOn('upgrades') && !run.week) {
       const can = UPGRADES.some(u => (save.upgrades[u.id] || 0) < u.max && upgradeCost(u, save.upgrades[u.id] || 0) <= save.gems);
-      add('gear', can ? '金錠夠了，去升一級齒輪改造' : '變強：商店 → 齒輪改造', can ? '金塊が足りる。歯車改造を上げよう' : '強化：売店 → 歯車改造', can ? 'You can afford a gear upgrade' : 'Get stronger: Shop → Upgrades');
+      add('gear', can ? '金錠夠了，去升一級齒輪改造' : '變強：整備 → 改造', can ? '金塊が足りる。歯車改造を上げよう' : '強化：整備 → 改造', can ? 'You can afford a gear upgrade' : 'Get stronger: Gear → Upgrades');
     } else if (run.mode === 'campaign' && run.stage.id > 0 && save.gems < stageEntryFee(run.stage)) add('layout', '換個擺法試試，或先打第壹關賺門票', '配置を変えて再挑戦、または第壱関で稼ごう', 'Try another layout or farm Stage 1');
     else add('layout', '換個擺法試試', '配置を変えて再挑戦', 'Try another layout');
     return out;
@@ -22399,7 +22390,7 @@
       catTag.style.left = `${x + (b[0] + b[2]) / 2 * k}px`; catTag.style.top = `${win.top - base.top + 9}px`;
     }
     // 牌子：點了貓一定出現；還沒打開過就一直掛著，但碰到客人、翻頁鈕時先不掛
-    const g = catTag.getBoundingClientRect(), busy = () => [...vista.querySelectorAll('[data-guest], .parlor-vista-nav, .vista-conquer-seal, .parlor-vista-bottom')].some(e => { const q = e.getBoundingClientRect(); return q.width && q.left < g.right && q.right > g.left && q.top < g.bottom && q.bottom > g.top; });
+    const g = catTag.getBoundingClientRect(), busy = () => [...vista.querySelectorAll('[data-guest], .vista-conquer-seal, .nv-pick')].some(e => { const q = e.getBoundingClientRect(); return q.width && q.left < g.right && q.right > g.left && q.top < g.bottom && q.bottom > g.top; });
     catTag.style.visibility = featureOn('marbles') && !vista.closest('.hanabi, .greeting') && (catSec() < catShow || (!save.cat.seen && !busy())) ? 'visible' : 'hidden';
     catPaint(catCv, id, catTapAt, catTaps, catRoam(win, base, seat));
   }
@@ -27078,20 +27069,32 @@
     const last = fitDone.get(el), seen = el.id === 'hubContent' && fitSeen.get(page);
     if (last && last.page === page) { if (last.sign === fitSign(el)) return; }
     else if (seen) {
-      [st.zoom, st.width, st.maxWidth, st.marginLeft, st.marginRight] = seen.css;
+      [st.zoom, st.width, st.maxWidth, st.marginLeft, st.marginRight] = seen.css; st.setProperty('--fit', seen.fit);
       el.classList.toggle('overfull', seen.full);
       if (seen.sign === fitSign(el)) { fitDone.set(el, seen); return; }
     }
     fitRun(el, tray, min);
-    const now = { page, sign: fitSign(el), css: [st.zoom, st.width, st.maxWidth, st.marginLeft, st.marginRight], full: el.classList.contains('overfull') };
+    const now = { page, sign: fitSign(el), css: [st.zoom, st.width, st.maxWidth, st.marginLeft, st.marginRight], fit: st.getPropertyValue('--fit'), full: el.classList.contains('overfull') };
     fitDone.set(el, now);
     if (el.id === 'hubContent') fitSeen.set(page, now);
   }
   function fitRun(el, tray, min) {
     const st = el.style, over = () => el.scrollHeight > el.clientHeight + 1;
+    st.removeProperty('--fit');
     if (st.zoom || st.maxWidth) st.zoom = st.width = st.maxWidth = st.marginLeft = st.marginRight = ''; // 鎖過寬但沒縮的也要還原
     el.classList.remove('overfull');
     if (!el.clientHeight || !over()) return;
+    const bars = '.codex-tabs, .nv-sub2';
+    if (el.id === 'hubContent' && el.querySelector(bars)) { // 有分頁鈕的頁：只縮內容（--fit），分頁鈕不縮，換頁才不會忽大忽小
+      const used = el.scrollHeight - [...el.children].reduce((h, c) => h + (c.matches(bars) ? 0 : c.getBoundingClientRect().height), 0);
+      for (let i = 0, z = 1; i < 6 && over(); i++) {
+        z = z * (el.clientHeight - used) / (el.scrollHeight - used) - 0.002;
+        if (!(z >= min)) break;
+        st.setProperty('--fit', z.toFixed(4));
+      }
+      if (over()) { st.removeProperty('--fit'); if (tray) el.classList.add('overfull'); }
+      return;
+    }
     const full = el.offsetWidth, key = `${min}|${fitSign(el)}`, old = fitMemo.get(key);
     const lockW = () => { st.width = '100%'; st.maxWidth = `${full}px`; st.marginLeft = st.marginRight = 'auto'; }; // 左右 auto 會讓寬度縮成內容寬，要寫死 100%
     if (old) {
@@ -27979,7 +27982,6 @@
     vsPullTipOff();
     cgGameplayStop();
     hubStageView = (run && run.mode !== 'campaign' && !(run.vs && run.vs.guest)) ? 'challenge' : 'parlor';
-    if (hubStageView === 'parlor') parlorDisplayCh = null;
     closeBossIntro(false);
     runKeep();
     run = null;
@@ -28073,7 +28075,6 @@
     runWithMidgameAd(() => {
       norenWipe(() => {
         hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
-        if (hubStageView === 'parlor') parlorDisplayCh = null;
         run = null;
         if (go) featureGo(go); else renderHub();
       });
