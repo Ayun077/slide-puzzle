@@ -199,7 +199,8 @@
           await navigator.share({
             files: [file],
             title: `${arcanaTitle} — ${locEnding.title}`,
-            text: `${catLabel} | ${SHARE_URL}`
+            // 圖上已經寫了結局，所以不叫朋友猜，請他把這張牌轉正走一次（turn.js 的 invited）
+            text: lang === "zh" ? `這是當年的下場。換你走一次：${SHARE_URL}?case=${caseObj.id}` : `${catLabel} | ${SHARE_URL}`
           });
           return "shared";
         }
