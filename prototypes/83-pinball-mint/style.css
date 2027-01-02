@@ -6482,21 +6482,21 @@ html[data-skin="night"] .sg { color: #eae3d0; }
 .sg button:active { transform: translateY(2px); }
 .sg-cv { inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sg-shop { inset: 0; font-size: 0; color: #eae3d0; pointer-events: none; }
-.sg-shop span { position: absolute; top: 18px; line-height: 51px; text-align: center; white-space: nowrap; }
-.sg .sg-me { left: 8px; right: 52px; top: 76px; height: 60px; text-align: left; }
-.sg-face { position: absolute; left: 6px; top: 6px; width: 42px; height: 48px; overflow: hidden; } .sg-face canvas { position: absolute; left: -13px; top: -3px; width: 66px; height: 66px; }
-.sg-me strong { position: absolute; left: 60px; top: 5px; line-height: 26px; white-space: nowrap; }
-.sg-purse { left: 68px; right: 0; top: 104px; display: flex; gap: 12px; pointer-events: none; }
+.sg-shop span { position: absolute; top: 11px; line-height: 32px; text-align: center; white-space: nowrap; }
+.sg .sg-me { left: 8px; width: 160px; top: 50px; height: 68px; text-align: left; } /* 右邊整塊留給店貓，別放東西 */
+.sg-face { position: absolute; left: 6px; top: 14px; width: 42px; height: 48px; overflow: hidden; } .sg-face canvas { position: absolute; left: -13px; top: -3px; width: 66px; height: 66px; }
+.sg-me strong { position: absolute; left: 60px; top: 2px; line-height: 24px; white-space: nowrap; }
+.sg-purse { left: 68px; top: 76px; display: grid; justify-items: start; pointer-events: none; }
 .sg-gold { position: relative; display: flex; align-items: center; gap: 6px; height: 30px; font-size: 17px; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; } .sg-gold.hidden { display: none; }
-.sg-gold::after { content: ""; position: absolute; inset: 0 -6px -7px; }
+.sg-gold::after { content: ""; position: absolute; inset: 0 -6px; }
 .sg-gold #ingotIcon { width: 25px; height: 17px; } .sg-gold #kobanIcon { width: 14px; height: 19px; }
 .sg-gold.ingot-hit { animation: ingotHit 0.32s ease-out; }
-.sg-key { top: 21px; width: 44px; height: 44px; } .sg-key canvas { display: block; width: 36px; height: 36px; margin: 4px; }
+.sg-key { top: 3px; width: 44px; height: 44px; } .sg-key canvas { display: block; width: 36px; height: 36px; margin: 4px; }
 #hubGuideBtn { right: 42px; } #hubSettingsBtn { right: 2px; }
-.sg-rec { right: 1px; top: 66px; width: 46px; height: 46px; } .sg-rec canvas { display: block; width: 38px; height: 38px; margin: 4px; }
+.sg-rec { right: 82px; top: 2px; width: 46px; height: 46px; } .sg-rec canvas { display: block; width: 38px; height: 38px; margin: 4px; }
 .sg-rec.spinning canvas { animation: vinylSpin 4.2s linear infinite; } @media (prefers-reduced-motion: reduce) { .sg-rec canvas { animation: none !important; } }
 .sg-rec.has-new::after { content: ""; position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; background: #a5332a; border: 2px solid #eae3d0; border-radius: 50%; }
-@media (max-width: 345px) { .sg-purse { gap: 6px; } .sg-gold { gap: 4px; font-size: 14px; } }
+@media (max-width: 345px) { .sg-gold { gap: 4px; font-size: 14px; } }
 /* 人像列：兩邊箭頭 */
 .doll-row { display: flex; align-items: center; gap: 4px; margin: 20px -7px 0; }
 .doll-row .name-dolls { flex: 1; min-width: 0; margin-top: 0; }

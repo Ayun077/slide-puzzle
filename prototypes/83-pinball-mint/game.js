@@ -19480,29 +19480,29 @@
     const shop = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR'), en = /[A-Z]/.test(shop), key = [w, h, day, name, doll, shop, !!window.drawStoryCut].join('|');
     if (key === signKey) return;
     signKey = key;
-    const K = PRINT.K, P = PRINT.PP, line = day ? K : P, words = en ? shop.split(' ') : [...shop], m = words.length, cw = (w - 104) / m;
+    const K = PRINT.K, P = PRINT.PP, line = day ? K : P, words = en ? shop.split(' ') : [...shop], m = words.length, cw = Math.min(150, w - 138) / m; // 招牌縮在左上，右邊留給三顆按鈕
     const tilt = [-2, 1.5, -1, 2, -1.5], cols = en ? [PRINT.U, '#a5332a'] : [PRINT.U, '#a5332a', K, '#a5332a', PRINT.U];
     const edge = (k, q, t, col) => q.forEach((a, i) => k.brush([a, q[(i + 1) % q.length]], t, col, [1, 1])); // 一邊一筆，角才不會彎成圈
     cv.width = w * 2; cv.height = h * 2;
     const c = cv.getContext('2d'); c.scale(2, 2);
     pen(c, 0.5, k => {
       k.grp(7);
-      k.brush([[2, 7], [w / 2, 6], [w - 2, 7]], 5, day ? K : PRINT.MUD, [1, 1]);
+      k.brush([[2, 5], [8 + cw * m / 2, 4], [14 + cw * m, 5]], 4, day ? K : PRINT.MUD, [1, 1]);
       for (let i = 0; i < m; i++) {
-        const x = 8 + i * cw, t = tilt[i], q = [[x + 2, 18 + t], [x + cw - 3, 18 - t], [x + cw - 2, 69 - t], [x + 3, 69 + t]];
-        for (const s of [-9, 9]) k.brush([[x + cw / 2 + s, 6], [x + cw / 2 + s, 20]], 2, line, [1, 1]);
+        const x = 8 + i * cw, t = tilt[i] * 0.6, q = [[x + 1, 11 + t], [x + cw - 2, 11 - t], [x + cw - 1, 43 - t], [x + 2, 43 + t]];
+        for (const s of [-6, 6]) k.brush([[x + cw / 2 + s, 4], [x + cw / 2 + s, 13]], 1.6, line, [1, 1]);
         k.poly(q, cols[i]);
         if (!day) edge(k, q, 2, P);
       }
-      k.box(12, 80, 46, 52, PRINT.Y);
+      k.box(12, 62, 46, 52, PRINT.Y);
     });
-    pen(c, 0.5, k => { k.grp(7); edge(k, [[12, 80], [58, 81], [57, 132], [12, 132]], 3, K); });
+    pen(c, 0.5, k => { k.grp(7); edge(k, [[12, 62], [58, 63], [57, 114], [12, 114]], 3, K); });
     const face = document.getElementById('signFace'); // 圖晚到時 portraits.js 會自己補畫，所以要用頁面上的畫布
     if (window.drawStoryCut && face.dataset.id !== doll) { face.dataset.id = doll; window.drawStoryCut(face, doll); }
     const h1 = head.querySelector('.sg-shop');
     h1.setAttribute('aria-label', shop);
-    h1.innerHTML = words.map((t, i) => `<span aria-hidden="true" style="left:${(8 + i * cw).toFixed(1)}px;width:${cw.toFixed(1)}px;transform:rotate(${-tilt[i]}deg);font-size:${Math.floor(en ? Math.min(23, cw / 5.1) : Math.min(35, cw * 0.72))}px">${t}</span>`).join('');
-    hubPlayerName.style.fontSize = `${Math.max(12, Math.min(22, (w - 134) / nameEm(name))).toFixed(1)}px`;
+    h1.innerHTML = words.map((t, i) => `<span aria-hidden="true" style="left:${(8 + i * cw).toFixed(1)}px;width:${cw.toFixed(1)}px;transform:rotate(${-tilt[i]}deg);font-size:${Math.floor(en ? Math.min(15, cw / 5) : Math.min(22, cw * 0.74))}px">${t}</span>`).join('');
+    hubPlayerName.style.fontSize = `${Math.max(12, Math.min(20, (w - 190) / nameEm(name))).toFixed(1)}px`;
     editNameBtn.setAttribute('aria-label', `${L('我的名札', '自分の名札', 'My plate')}：${name}`);
     signIcon(document.getElementById('hubGuideBtn'), true, line, day ? P : K);
     signIcon(document.getElementById('hubSettingsBtn'), false, line, day ? P : K);
