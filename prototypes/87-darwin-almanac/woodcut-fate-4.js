@@ -182,6 +182,8 @@
   // ---- 塑膠袋裝汽油 ----
   const road = () => skyHatch() + K.moon(300, -80) + pines([24, 330, 350], G, 36) + M.highway();
   const bagG = (x, y, k = 1) => M.bagGas(x, y, k);
+  const pail = (x, y, k = 1) => at(x, y, k, path("M-14 -20 Q0 -44 14 -20", "none", 2.6) + poly([[-16, -22], [16, -22], [12, 0], [-12, 0]], RED, 2.8) + ell(0, -22, 16, 4, PAPER, 2.4));
+  const inCar = () => skyHatch() + K.moon(300, -80) + ground() + path(`M70 ${G} L70 66 Q74 26 112 24 L250 24 Q286 28 292 66 L292 ${G} Z`, INK) + path("M88 120 L92 52 Q96 38 114 38 L248 38 Q266 40 272 120 Z", PAPER);
   const bottle = (x, y, a = 0) => rot(a, x, y, rect(x - 5, y - 16, 10, 16, RED, 1.8) + rect(x - 2.4, y - 21, 5, 5, PAPER, 1.6));
   add("p11_gas_bag", [184, 1.2], {
     0: () => road() + car(166) + fire(206, 108, 1.7) + fire(240, 112, 1.2) + fire(176, 116, 1.1) + fire(262, G, 0.8) + line([[118, 62], [142, 58]], 5, PAPER) + line([[118, 62], [142, 58]], 3) + circ(118, 62, 3, RED, 1.4) + path("M114 54 q-6 -8 0 -15 q6 -7 0 -14", "none", 2.4) + flying(112, 100, -50),
@@ -189,9 +191,9 @@
     2: () => road() + car(196) + ell(168, G, 58, 6, RED, 2) + rot(80, 146, 126, bagG(146, 134, 0.7)) + cop(104, "work") + path("M124 108 Q142 100 156 124", "none", 7) + [[160, 118], [168, 112], [172, 124]].map(([x, y]) => drop(x, y, 1)).join("") + slip(150, 48, -8, 1.5) + P(300, "stand"),
     3: () => skyHatch() + K.moon(300, -80) + ground() + path(`M70 ${G} L70 66 Q74 26 112 24 L250 24 Q286 28 292 66 L292 ${G} Z`, INK) + path("M88 82 L92 52 Q96 38 114 38 L248 38 Q266 40 272 82 Z", PAPER) + halo(mini(128, 92, 0.9, "sit")) + line([[132, 62], [98, 56]], 5) + [0, 1, 2, 3, 4, 5].map((i) => bottle(186 + i * 13, 90)).join("") + [0, 1, 2, 3, 4, 5].map((i) => bottle(192 + i * 13, 106)).join("") + circ(94, 54, 3, RED, 1.4) + dash("M94 48 Q140 8 206 58") + burst(212, 66, 13, 6, 9, RED),
     4: () => skyHatch() + K.moon(300, -80) + M.highway() + rect(230, 30, 130, 98, INK, 3) + rect(236, 36, 118, 86, INK, 1.4, PAPER) + [0, 1, 2, 3].map((i) => circ(258 + i * 26, 112, 6, INK, 1.4, PAPER)).join("") + circ(252, 74, 9, RED, 2.2) + car(128) + burst(230, 108, 22, 11, 10, RED) + bubble(158, 48, bottle(148, 58, 70) + rect(164, 44, 10, 16, INK) + line([[162, 60], [177, 60]], 2.6), 1, 48, 34),
-    5: () => road() + at(258, G, 0.62, car(0)) + bagG(300, G, 0.4) + dash("M240 130 Q206 118 176 128") + P(150, "walk", true) + M.hut(84, 1) + mini(286, G, 0.6, "urge", { flip: true }),
-    6: () => skyHatch() + K.moon(300, -80) + M.highway() + car(150) + boom(226, 62, 0.85) + M.gasCan(130, G, 0.95) + rot(38, 118, 78, rect(110, 74, 15, 10, INK)) + stink(122, 66) + WA.spark(160, 84, 9, 8),
-    7: () => road() + car(126) + M.gasCan(238, G, 1) + [[140, 56], [162, 44], [184, 58]].map(([x, y]) => circ(x, y, 3.6) + line([[x + 3, y], [x + 3, y - 15], [x + 11, y - 12]], 2.4)).join("") + `<text x="214" y="78" font-size="21" font-weight="700" fill="${RED}" font-family="Georgia,serif">200</text><text x="262" y="106" font-size="17" font-weight="700" fill="${INK}" font-family="Georgia,serif">-50</text>`,
-    8: () => road() + car(196) + P(140, "stand") + M.gasCan(176, G, 0.6) + [[84, 62], [70, 78], [88, 94]].map(([x, y]) => path(`M${x} ${y} q10 -8 20 0 t20 0`, "none", 2.6)).join("") + clock(182, 52, 60, 0, 13),
+    5: () => inCar() + halo(mini(132, 118, 1, "sit")) + X(133, 79) + [0, 1, 2, 3, 4, 5].map((i) => bottle(186 + i * 14, 92)).join("") + [0, 1, 2, 3, 4, 5].map((i) => bottle(186 + i * 14, 117)).join("") + stink(210, 62) + stink(244, 62),
+    6: () => inCar() + halo(mini(150, 118, 1, "sit")) + pail(176, 112, 0.95) + line([[158, 64], [170, 66]], 3) + circ(172, 66, 3, RED, 1.4) + dash("M174 70 L178 84") + burst(180, 88, 15, 7, 9, RED) + circ(232, 92, 17, "none", 4.5) + line([[232, 109], [240, 120]], 4),
+    7: () => skyHatch() + K.moon(300, -80) + M.highway() + rect(262, 20, 16, 120, INK) + circ(262, 20, 26) + circ(284, 14, 24) + circ(272, -6, 24) + rot(-9, 190, G, car(150)) + burst(252, 104, 20, 10, 10, RED) + rot(-36, 206, 46, pail(206, 56, 0.8)) + [[222, 66], [232, 50], [190, 30]].map(([x, y]) => drop(x, y, 1, RED)).join("") + flying(112, 84, -60),
+    8: () => road() + car(196) + rot(-70, 182, 128, pail(182, 136, 0.85)) + ell(150, G, 42, 5, RED, 2) + P(116, "panic") + [[92, 62], [140, 60], [92, 88], [142, 86]].map(([x, y]) => drop(x, y, 1)).join(""),
   });
 })(window);

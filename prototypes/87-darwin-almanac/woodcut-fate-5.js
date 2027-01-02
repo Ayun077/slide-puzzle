@@ -132,11 +132,11 @@
     1: () => cliff() + guardRail(84, 110) + onC(98, "urge") + phoneIn(120, 40, 10) + arrow(136, 66, 164, 66) + fallMan(216, 84, 130),
     2: () => cliff() + guardRail(84, 110) + halo(rot(38, 178, 96, person(178, "phone", { ground: 98 }))) + path("M160 95 q8 5 16 0 q5 6 12 4", "none", 3.4, RED) + drop(166, 86, 0.9) + drop(196, 104, 0.9),
     3: () => cliff() + guardRail(136, 162) + fallMan(212, 100, 150) + dash("M150 54 Q184 40 206 66") + phoneIn(142, 44, -20) + arrow(254, 60, 254, 128, INK),
-    4: () => wallP() + photo(seaPic()) + `<g fill="none"><path d="M150 78 L150 62 Q152 54 158 54 Q166 54 166 62 L166 78" stroke="${PAPER}" stroke-width="2.4" stroke-dasharray="3 4"/></g>` + word(262, 84, "?", 30) + P(92, "drink"),
+    4: () => cliff() + guardRail(112, 170) + onC(84, "phone") + halo(person(146, "sit", { ground: 72 })) + line([[150, 52], [158, 70]], 5) + line([[142, 52], [132, 70]], 5) + drop(128, 30) + drop(166, 34) + arrow(212, 62, 212, 108),
     5: () => cliff() + guardRail(136, 162) + halo(rot(30, 170, 62, person(170, "phone", { ground: 80 }))) + [[206, 96], [212, 110], [204, 122]].map(([x, y]) => line([[x, y], [x + 12, y + 2]], 2.6)).join("") + arrow(232, 70, 232, 122),
-    6: () => wallP() + photo(seaPic() + big(58, 44, 24, `<path d="M46 38 l9 5 M70 38 l-9 5" stroke="${PAPER}" stroke-width="3" fill="none"/>` + circ(58, 55, 7, RED, 1.6, PAPER))) + P(92, "drink"),
-    7: () => wallP() + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => { const x = 104 + (i % 5) * 32, y = 30 + Math.floor(i / 5) * 48; return rect(x, y, 28, 40, PAPER, 2.6) + rect(x + 3, y + 3, 22, 27, INK) + circ(x + 14, y + 14, 7, PAPER, 0.5) + line([[x + 9, y + 13], [x + 13, y + 13]], 1.8) + line([[x + 16, y + 13], [x + 20, y + 13]], 1.8) + line([[x + 3, y + 25], [x + 25, y + 25]], 2.6, PAPER); }).join(""),
-    8: () => wallP() + photo(seaPic(), 172, 62) + P(104, "urge") + P(244, "drink", true) + P(272, "drink", true) + word(248, 60, "?", 24),
+    6: () => cliff() + guardRail(84, 112) + guardRail(158, 172) + rot(28, 138, 104, rect(122, 100, 32, 8, RED, 2.4)) + fallMan(220, 82, 130) + dash("M132 62 Q166 32 198 52") + phoneIn(250, 50, 30),
+    7: () => wallP() + photo(seaPic() + rect(0, 46, 40, 8, PAPER, 2) + rect(76, 46, 40, 8, PAPER, 2) + [12, 30, 86, 104].map((x) => rect(x - 3, 40, 6, 48, PAPER, 2)).join("") + `<path d="M44 52 l10 16 M72 52 l-9 14" stroke="${RED}" stroke-width="5" fill="none"/>`, 150, 74) + rot(6, 254, 74, rect(232, 44, 44, 60, PAPER, 3) + [54, 64, 74].map((y) => line([[238, y], [270, y]], 2)).join("") + word(247, 98, "$", 20, RED)),
+    8: () => cliff() + guardRail(84, 126) + guardRail(160, 174) + rot(-20, 120, 122, rect(104, 118, 32, 8, RED, 2.4)) + onC(136, "reach") + phoneIn(214, 92, 40) + dash("M178 62 Q206 62 212 80") + rays(216, 88),
   }, { 0: [186, 1.25], 4: [180, 1.15], 6: [180, 1.15], 8: [184, 1.15], 7: [180, 1.2] });
 
   // ---- 火車頂逃票 ----

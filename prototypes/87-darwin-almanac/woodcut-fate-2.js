@@ -36,19 +36,20 @@
 
   // ---- 靶場 ----
   const range = () => skyHatch() + sun(90, -80, 16) + ground() + SW.target(318);
-  const gunL = (x, y, k = 1, a = 0) => `<g transform="translate(${x} ${y}) scale(${-k} ${k})">${SW.gun(0, 0, 1, a)}</g>`; // 槍口朝左
+  const gunL = (x, y, k = 1, a = 0) => SW.gun(x, y, k, a); // 槍口朝左（SW.gun 本來就朝左）
+  const gunR = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${-k} ${k})">${SW.gun(0, 0)}</g>`; // 槍口朝右
   const rod = (x0, y0, x1, y1) => line([[x0, y0], [x1, y1]], 4) + circ(x0, y0, 4.4, RED, 2);
   const muff = (x, y, a = 0) => rot(a, x, y, path(`M${x - 11} ${y} Q${x - 11} ${y - 16} ${x} ${y - 16} Q${x + 11} ${y - 16} ${x + 11} ${y}`, "none", 3) + rect(x - 15, y - 3, 8, 11, RED, 2) + rect(x + 7, y - 3, 8, 11, RED, 2));
   add("s12_barrel_peek", [176, 1.2], {
     0: () => range() + bench(196, 80) + gunL(226, G - 50, 0.95) + smoke(196, 74, 2) + dash("M188 92 L148 66") + bullet(136, 60, 205, 0.9) + boots(118) + muff(104, 62, -30) + person(60, "panic"),
     1: () => range() + bench(196, 80) + gunL(226, G - 50, 0.95) + burst(192, 86, 16, 8, 9, RED) + rod(82, 56, 144, 70) + dash("M148 71 L188 84") + bullet(164, 77, 193, 0.8) + down(122),
-    2: () => range() + bench(196, 80) + at(222, 86, 1, path("M4 -7 L28 -7 L28 2 L6 4 Z", RED, 2.5) + path("M8 2 L18 2 L24 20 L12 20 Z", RED, 2.5) + path("M4 -5 Q-14 -22 -26 -14 M4 -2 Q-18 -6 -30 2 M4 2 Q-14 14 -26 12", "none", 4.6)) + burst(190, 84, 13, 6, 8, RED) + bullet(176, 64, 200, 0.8) + bullet(170, 102, 165, 0.8) + flying(106, 80, -60),
+    2: () => range() + bench(196, 80) + gunL(222, G - 50, 0.95) + burst(186, 84, 15, 7, 9, RED) + bullet(162, 76, 200, 0.9) + dash("M178 82 L140 70") + path("M214 64 q12 -18 28 -4 l-2 -9 M242 60 l-9 1", "none", 2.8) + flying(106, 80, -60),
     3: () => range() + bench(178, 104) + [188, 202, 216, 230, 244].map((x) => rot(-90, x, G - 42, bullet(x, G - 42, 0, 0.75))).join("") + rect(256, G - 41, 24, 8, PAPER, 2.2) + sitDead(136, G) + gunL(166, 104, 0.7, 20) + bullet(142, 58, 215, 1) + rays(142, 58),
-    4: () => skyHatch() + sun(90, -80, 16) + ground() + [[262, 0], [298, 0], [280, 1], [316, 1]].map(([x, r]) => path(`M${x - 18} ${G - r * 17} Q${x - 20} ${G - 17 - r * 17} ${x} ${G - 17 - r * 17} Q${x + 20} ${G - 17 - r * 17} ${x + 18} ${G - r * 17} Z`, PAPER, 2.6)).join("") + burst(258, G - 9, 12, 6, 8, RED) + dash(`M206 ${G - 8} L244 ${G - 9}`) + halo(line([[96, G - 5], [146, G - 6]], 7.5) + line([[146, G - 6], [172, G - 4]], 6) + circ(156, G - 10, 8)) + SW.gun(192, G - 9, 0.6) + halo(person(120, "kneel", { ground: G - 7 })) + cap(124, G - 53) + rect(52, 42, 34, 84, PAPER, 3) + Array.from({ length: 11 }, (_, i) => line([[58, 50 + i * 7], [80, 50 + i * 7]], 1.6)).join(""),
+    4: () => range() + bench(150, 84) + gunR(190, G - 50, 0.9) + burst(226, 84, 13, 6, 8, RED) + dash("M232 84 L292 80") + P(108, "panic") + rod(122, 82, 128, 20) + rect(88, 74, 9, 17, RED, 2),
     5: () => skyHatch() + sun(90, -80, 16) + ground() + SW.target(252) + circ(252, G - 62, 3.4, PAPER, 1.4) + rays(252, G - 74) + cop(180, "urge", true) + P(108, "stand", true) + [[92, 120], [88, 108], [94, 132]].map(([x, y]) => line([[x + 36, y], [x + 26, y]], 2)).join("") + slip(140, 62, 8, 1),
     6: () => range() + bench(206, 74) + P(134, "drink") + gunL(172, 74, 0.95, 12) + ringing(182, 72) + ringing(158, 60, -1) + burst(146, 74, 13, 6, 8, RED) + X(134, G - 56),
     7: () => range() + bench(206, 74) + gunL(230, 88, 0.95) + burst(200, 84, 15, 7, 9, RED) + rect(76, 40, 9, 100) + rod(82, 66, 150, 72) + path("M100 60 L116 60 Q122 60 121 66 L119 78 L99 78 Z", RED, 2.4) + line([[104, 60], [103, 52]], 5, RED) + line([[110, 60], [110, 50]], 5, RED) + line([[116, 61], [117, 52]], 5, RED) + dash("M154 74 L188 82") + down(130),
-    8: () => range() + P(70, "panic") + at(196, 84, 2.1, path("M-40 -9 Q-22 -17 -6 -9 L24 -9 L28 -4 L28 2 L34 22 L21 22 L15 6 L-6 6 Q-22 14 -40 5 Z", RED, 2) + path("M-38 -5 L-4 -5 L-4 2 L-38 2 Z", PAPER, 1.2)) + bullet(134, 82, 180, 1.2) + bullet(164, 82, 180, 1.2) + path("M150 62 l6 -14 l5 8 l7 -14 M144 106 l4 12 l7 -7 l4 12", "none", 3.4) + burst(108, 82, 12, 6, 8, PAPER),
+    8: () => range() + rot(-14, 192, 78, SW.gun(192, 78, 0.95, 0)) + ringing(216, 70) + ringing(206, 100) + bullet(140, 90, 200, 0.9) + burst(160, 84, 12, 6, 8, RED) + [[172, 44], [196, 40]].map(([x, y]) => `<text x="${x}" y="${y}" font-size="22" font-weight="700" fill="${RED}" font-family="Georgia,serif">?</text>`).join("") + flying(104, 92, -60),
   }, { 8: [186, 1.15], 4: [170, 1.15] });
 
   // ---- 跟火車比膽量 ----
