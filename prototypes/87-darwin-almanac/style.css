@@ -350,7 +350,7 @@ html[lang="en"] .intro-sub, html[lang="ja"] .intro-sub { font-size: 16px; letter
 /* === 主頁：抽牌（桌面版，2026-12-23 定案） ===
    三張牌疊在木桌上；點一張 → 移到中間放大、牌背圓環慢慢轉 → 翻開；另外兩張退到桌邊 */
 /* 頁首、抽牌、牌冊、結局都在同一張木桌上：木紋只畫在外殼一次，各頁自己畫的話，木紋會在頁首底下斷開 */
-.dossier-shell:not(.play-full) {
+.dossier-shell {
   background: #1d150f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='430' height='860' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%230b0704' stroke-width='3' d='M104 0V860M218 0V860M326 0V860'/%3E%3Cpath stroke='%232d2218' stroke-width='1.6' d='M30 0Q22 210 34 430T30 860M64 0Q74 180 60 420T64 860M136 0Q146 240 134 470T136 860M182 0Q172 200 186 440T182 860M250 0Q262 220 248 450T250 860M292 0Q284 190 296 430T292 860M356 0Q346 230 360 460T356 860M398 0Q408 200 394 440T398 860'/%3E%3C/svg%3E") center top / 430px 860px;
 }
 
@@ -2115,20 +2115,17 @@ html, body { overflow-x: hidden; }
 /* ==========================================================================
    2026-12-15：題目頁「滿版版畫」。圖吃掉剩下的高度，下緣像被刻刀挖開；選項不加框
    ========================================================================== */
-#playView.is-full { display: flex; flex-direction: column; padding: 0; background: #1b140e; --paper: #ede1c6; }
+#playView.is-full { display: flex; flex-direction: column; padding: 0; --paper: #ede1c6; }
 .is-full .narrative-card { display: contents; }
 .is-full .stage-frame {
   order: 1; flex: 1000 1 0; min-height: 130px; max-height: calc(min(100vw, 430px) * 0.92);
-  aspect-ratio: auto; margin: 0; border: 0; box-shadow: none; cursor: default;
-}
-.is-full .stage-frame::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 20px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20V12L24 5 52 13 88 3 120 12 160 6 196 12 232 4 268 13 300 5 338 14 366 5 390 11V20Z' fill='%231b140e'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  aspect-ratio: auto; width: auto; align-self: stretch; margin: 2px 16px 6px 14px; cursor: default;
+  border: 5px solid var(--wc-paper); border-radius: 2px; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #6f6248, 8px 9px 0 rgba(5, 3, 1, 0.6);
 }
 .is-full .play-header { order: 2; flex: none; margin: 0; padding: 6px 20px 0; }
 .is-full .play-title-row { flex-wrap: nowrap; align-items: baseline; gap: 10px; }
 .is-full .case-badge { display: none; }
-.is-full .play-case-title { font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--accent); }
+.is-full .play-case-title { font-size: 13.5px; font-weight: 600; line-height: 1.35; color: #c9bda3; }
 .is-full .step-pill { font-family: var(--serif); font-size: 13.5px; color: var(--paper); opacity: 0.75; white-space: nowrap; }
 .is-full .node-title { order: 3; flex: none; display: block; margin: 0; padding: 2px 20px 0; font-size: 26px; font-weight: 700; letter-spacing: 0.05em; line-height: 1.22; color: var(--paper); text-wrap: balance; }
 .is-full .node-title::before, .is-full .node-title::after { content: none; }
@@ -2136,12 +2133,11 @@ html, body { overflow-x: hidden; }
 .is-full .node-desc .desc-em { font-size: 1em; color: var(--paper); }
 .is-full .choices-wrap { order: 5; flex: 1 0 auto; display: flex; padding: 12px 20px 0; }
 .is-full .choice-list { flex: 1; gap: 0; }
-.is-full .guess-prompt { flex: none; margin: 0 0 4px; font-size: 18px; line-height: 1.35; }
+.is-full .guess-prompt { flex: none; margin: 0 0 4px; font-size: 19px; line-height: 1.35; color: var(--paper); }
 .is-full .choice-btn {
   flex: 1 0 auto; min-height: 48px; max-height: 76px; justify-content: center; padding: 7px 0;
-  border: 0; border-top: 1px solid rgba(237, 225, 198, 0.26); background: none; box-shadow: none; animation: none;
+  border: 0; background: none; box-shadow: none; animation: none;
 }
-@media (hover: hover) { .is-full .choice-btn:hover:not(:disabled) { transform: none; background: rgba(237, 225, 198, 0.07); box-shadow: none; } }
 .is-full .choice-btn:active:not(:disabled) { transform: translateX(4px); }
 .is-full .choice-main { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; color: var(--paper); }
 .is-full .choice-btn.is-guess-miss .choice-main { color: #e0745f; text-decoration: line-through; text-decoration-thickness: 2px; }
@@ -2151,18 +2147,9 @@ html, body { overflow-x: hidden; }
 .is-full .choice-btn.is-guess-next .choice-row::after { color: #1b140e !important; }
 .is-full .choice-btn.is-guess-next .choice-row::after { animation: nextNudge 0.9s ease-in-out infinite; }
 @keyframes nextNudge { 50% { right: -5px; } }
-.is-full .play-controls { order: 6; flex: none; justify-content: space-between; margin: 0 20px; padding: 2px 0 4px; border-top: 1px solid rgba(237, 225, 198, 0.26); }
+.is-full .play-controls { order: 6; flex: none; justify-content: space-between; margin: 0 20px; padding: 2px 0 4px; border: 0; }
 .is-full .play-controls .ctrl-btn { flex: none; min-height: 42px; padding: 0 2px; border: 0 !important; box-shadow: none; font-size: 13.5px; color: #c9bda3; }
-/* 頁首浮在畫上：紙色小籤 */
-/* 頂端是版畫四周留的白邊，字直接印在上面，不加框 */
-.play-full .top-bar { flex: none; border: 0; border-bottom: 2px solid #1b140e; padding: 5px 12px; background: var(--wc-paper); }
-.play-full .top-bar .brand { display: none; }
-@media (max-height: 600px) { .play-full .top-bar { padding: 1px 12px; } .is-full .stage-frame { min-height: 112px; } }
-.play-full .top-bar :is(.back-link, .lang-switch, .pill-btn, .icon-btn) { border: 0 !important; background: none; box-shadow: none; color: #1b140e; }
-.play-full .top-bar .back-link { display: grid; place-items: center; width: 34px; height: 32px; padding: 0; }
-.play-full .top-bar .lang-btn { font-family: var(--serif); font-size: 13px; color: #6b5b45; }
-.play-full .top-bar .lang-btn.active { background: linear-gradient(#c0402c, #c0402c) 0 100% / 100% 2px no-repeat; color: #1b140e; }
-.play-full .top-bar .count-text { color: #9c2a1a; }
+@media (max-height: 600px) { .is-full .stage-frame { min-height: 96px; } }
 @media (max-height: 700px) {
   .is-full .node-title { font-size: 23px; }
   .is-full .node-desc { font-size: 14.5px; line-height: 1.5; padding-top: 3px; }
@@ -2287,18 +2274,18 @@ html[lang="en"] .ending-sheet .ending-outcome { font-size: 15.5px; line-height: 
 }
 @media (max-height: 600px) { .ending-sheet .has-faces .face-art { width: 32px; height: 40px; margin: 0 auto; } .ending-sheet .has-faces .face-name { display: none; } #endingView .ending-sheet .ending-plate-wrap { flex-basis: 72px; margin-bottom: 8px; } }
 
-/* 頁首（2026-12-23）：沒有框，字直接放在木桌上；目前語言用紅線標。答題頁的紙籤版另外寫在 .play-full */
-.dossier-shell:not(.play-full) .top-bar { border-bottom: 0; }
-.dossier-shell:not(.play-full) .top-bar :is(.lang-switch, .pill-btn, .icon-btn) { border: 0 !important; background: none; box-shadow: none; }
-.dossier-shell:not(.play-full) .top-actions { gap: 12px; }
-.dossier-shell:not(.play-full) .top-bar .lang-switch { padding: 0; }
-.dossier-shell:not(.play-full) .top-bar .lang-btn { padding: 4px 5px; font-family: var(--serif); font-size: 13px; color: #a9a291; }
-.dossier-shell:not(.play-full) .top-bar .lang-btn.active { background: linear-gradient(#c0402c, #c0402c) 0 100% / 100% 2px no-repeat; color: var(--wc-paper); }
-.dossier-shell:not(.play-full) .top-bar .pill-btn { padding: 4px 0; font-family: var(--serif); font-size: 14px; color: var(--wc-paper); }
-.dossier-shell:not(.play-full) .top-bar .icon-btn { width: 24px; color: var(--wc-paper); }
-.dossier-shell:not(.play-full) .top-bar :is(.pill-btn, .icon-btn) svg { width: 17px; height: 17px; }
+/* 頁首（2026-12-23）：沒有框，字直接放在木桌上；目前語言用紅線標。 */
+.dossier-shell .top-bar { border-bottom: 0; }
+.dossier-shell .top-bar :is(.lang-switch, .pill-btn, .icon-btn) { border: 0 !important; background: none; box-shadow: none; }
+.dossier-shell .top-actions { gap: 12px; }
+.dossier-shell .top-bar .lang-switch { padding: 0; }
+.dossier-shell .top-bar .lang-btn { padding: 4px 5px; font-family: var(--serif); font-size: 13px; color: #a9a291; }
+.dossier-shell .top-bar .lang-btn.active { background: linear-gradient(#c0402c, #c0402c) 0 100% / 100% 2px no-repeat; color: var(--wc-paper); }
+.dossier-shell .top-bar .pill-btn { padding: 4px 0; font-family: var(--serif); font-size: 14px; color: var(--wc-paper); }
+.dossier-shell .top-bar .icon-btn { width: 24px; color: var(--wc-paper); }
+.dossier-shell .top-bar :is(.pill-btn, .icon-btn) svg { width: 17px; height: 17px; }
 html[lang="en"] .dossier-shell .top-bar .brand-title { font-size: 12.5px; letter-spacing: 0; }
-:is(html[lang="en"], html[lang="ja"]) .dossier-shell:not(.play-full) .top-actions { gap: 8px; }
+:is(html[lang="en"], html[lang="ja"]) .dossier-shell .top-actions { gap: 8px; }
 
 /* === 牌冊：未裁的版（2026-12-23 定案）。一組花色印成一大張，跟結局的號外同一種紙 === */
 #almanacView { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 2px 12px 4px; }
@@ -2766,7 +2753,7 @@ html[lang="en"] .ticket span { font-size: 18px; }
 /* 拿在手上的大牌（牌底、愚者走完、把牌轉正）：跟桌上的牌同一種紙邊、厚度、影子 */
 .slip-card { padding: 0 9px 12px; border: 6px solid var(--wc-paper); }
 .slip-card, .turn-card { border-radius: 6px; box-shadow: 1px 1px 0 #a99a78, 2px 2px 0 #a99a78, 3px 3px 0 #a99a78, 4px 4px 0 #6f6248, 5px 5px 0 #1b140e, 12px 14px 0 rgba(5, 3, 1, 0.72); }
-.dossier-shell:not(.play-full) .top-bar .back-link { color: var(--wc-paper); }
+.dossier-shell .top-bar .back-link { color: var(--wc-paper); }
 
 /* 換你排牌（2026-12-28，lay.js）：上面是人，下面兩排牌，三格各挑一張 */
 #layView { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 8px; overflow: hidden auto; font-family: var(--serif); color: var(--wc-paper); }
@@ -2806,3 +2793,28 @@ html[lang="en"] .ticket span { font-size: 18px; }
 @media (max-height: 700px) { #layView { gap: 5px; } .lay-who p { font-size: 16px; padding-top: 3px; } #layView .ticket { height: 46px; } }
 @media (max-height: 600px) { .lay-who > .lay-eyes { flex-basis: 28% !important; } }
 @media (prefers-reduced-motion: reduce) { .lay-flip, .lay-flip > span { transition: none; } .lay-flip .pen.is-new { animation: none !important; } }
+
+/* 題目頁的選項＝三張撕下來的紙籤（2027-01-02 開發者從三種裡選 2），放在跟其他頁同一張木桌上 */
+.is-full .choice-btn.is-acting, .is-full .choice-btn:disabled { background: none; opacity: 1; }
+.is-full .choice-btn.is-acting .pen { animation: none; }
+.is-full .choice-btn.is-acting .pen path { stroke: #c33a24; }
+.is-full .choice-list { gap: 8px; }
+.is-full .choice-btn, .is-full .choice-btn:disabled { flex: 1 1 44px; min-height: 38px; max-height: 58px; padding: 0; overflow: visible; filter: drop-shadow(1px 1px 0 #a99a78) drop-shadow(1px 2px 0 #6f6248) drop-shadow(4px 5px 0 rgba(5, 3, 1, 0.6)); transition: translate .18s, opacity .2s; }
+.is-full .choice-row { flex: 1; display: flex; align-items: center; width: 100%; padding: 0 18px 0 22px; background: var(--wc-paper);
+  clip-path: polygon(0 3px, 2px 0, 97% 0, 100% 9%, 98.6% 22%, 99.8% 37%, 98.4% 52%, 99.7% 68%, 98.5% 82%, 99.5% 100%, 1px 100%, 0 96%); }
+.is-full .choice-btn .choice-main { color: #1b140e; line-height: 1.3; text-align: left; text-wrap: balance; }
+.is-full .choice-btn:nth-of-type(1) { rotate: -.7deg; margin-right: 20px; }
+.is-full .choice-btn:nth-of-type(2) { rotate: .5deg; margin-left: 14px; margin-right: 6px; }
+.is-full .choice-btn:nth-of-type(3) { rotate: -.3deg; margin-left: 4px; margin-right: 26px; }
+.is-full .choice-btn.is-acting { translate: 8px 0; }
+.is-full .choice-btn:disabled:not(.is-acting) { opacity: .4; }
+@media (hover: hover) { .is-full .choice-btn:hover:not(:disabled) { transform: none; background: none; box-shadow: none; translate: 6px 0; } }
+@media (max-height: 600px) { .is-full .choice-list { gap: 5px; } .is-full .guess-prompt { margin: 0; } .is-full .stage-frame { min-height: 96px; } }
+@media (max-width: 374px) {
+  .is-full .choices-wrap { padding-left: 14px; padding-right: 14px; }
+  .is-full .choice-row { padding: 0 12px 0 14px; }
+  .is-full .choice-main { font-size: 15.5px; letter-spacing: 0; }
+  .is-full .choice-btn:nth-of-type(1) { margin-right: 10px; }
+  .is-full .choice-btn:nth-of-type(2) { margin-left: 8px; margin-right: 2px; }
+  .is-full .choice-btn:nth-of-type(3) { margin-left: 2px; margin-right: 12px; }
+}
