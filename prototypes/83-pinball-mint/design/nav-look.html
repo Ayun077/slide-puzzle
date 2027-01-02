@@ -28,6 +28,9 @@
     swap(/^\s*function getStageBackboardCanvas\(stage,\s*th\)\s*\{/, "\nwindow.__g = { ev: s => eval(s), v: 'B' };\nfunction getStageBackboardCanvas(stage, th) {");
     swap(/^\s*function renderHub\(\)\s*\{/, '\nfunction renderHub() { const g = window.__g; if (g && g.pre) g.pre(); renderHub0(); if (g && g.post) g.post(); }\nfunction renderHub0() {');
     swap(/^\s*const FULL_TEST\s*=.*$/, '\nconst FULL_TEST = true;');
+    swap(/^\s*function hbPoll\(\)\s*\{/, '\nfunction hbPoll() { hb.at = Date.now(); hb.ok = true; return Promise.resolve();'); // 花火要連伺服器才會開：這裡當作連上了
+    swap(/^\s*function fitBox\(el,\s*tray,\s*min\s*=\s*FIT_MIN\)\s*\{/, '\nfunction fitBox(el, tray, min = FIT_MIN) { if (window.__g && window.__g.fit && window.__g.fit(el, min)) return;');
+    swap(/^\s*const cols\s*=(?=\s*window\.matchMedia)/, "\nconst cols = window.__g && window.__g.v === 'B' ? 4 :");
     swap(/^\s*document\.body\.appendChild\(tag\);(?=\s*\}\s*if\s*\(FULL_TEST\)\s*fillFullSave)/, '');
     return s;
   };
@@ -50,7 +53,7 @@
     fr.src = '?frame=1';
     const use = () => {
       g.v = v;
-      g.ev('runForget()');
+      g.ev('runForget(); hbPoll()');
       g.ev(`save.clearedStages = Array.from({ length: ${n} }, (_, i) => i); save.seenUnlockedChapters = [0,1,2,3,4,5,6,7,8,9]; save.featSeen = FEATURES.filter(f => f.at <= ${n}).map(f => f.id); save.lessonDone = FEATURES.map(f => f.id); save.gems = 2400; save.storySeen = new Proxy({}, { get: () => 1 }); activeTab = 'stages'; hubStageView = 'parlor'; parlorDisplayCh = null; renderHub()`);
     };
     const button = (box, text, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', on); b.onclick = fn; box.append(b); };

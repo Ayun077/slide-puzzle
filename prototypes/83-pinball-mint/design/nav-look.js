@@ -65,6 +65,23 @@ window.NAV_LOOK = g => {
       }
     }
   };
+  // 放不下時只縮內容，分頁鈕不縮：原本整頁一起縮，換分頁會忽大忽小
+  g.fit = (el, min) => {
+    const bars = '.codex-tabs, .shop-sub-bar, .nv-sub2';
+    if (!on() || el.id !== 'hubContent' || !$(bars, el)) return false;
+    el.style.zoom = el.style.width = el.style.maxWidth = el.style.marginLeft = el.style.marginRight = ''; el.classList.remove('overfull');
+    const rest = [...el.children].filter(c => !c.matches(bars)), set = z => rest.forEach(c => { c.style.zoom = z; }), over = () => el.scrollHeight > el.clientHeight + 1;
+    set('');
+    if (!el.clientHeight) return true;
+    const used = el.scrollHeight - rest.reduce((h, c) => h + c.getBoundingClientRect().height, 0);
+    for (let i = 0, z = 1; i < 6 && over(); i++) {
+      z = z * (el.clientHeight - used) / (el.scrollHeight - used) - 0.002;
+      if (z < min) { set(''); el.classList.add('overfull'); break; }
+      set(z.toFixed(4));
+    }
+    if (over() && !el.classList.contains('overfull')) { set(''); el.classList.add('overfull'); }
+    return true;
+  };
   function homePage(box) {
     const ch = ev('homeCh()'), vista = $('#parlorVista', box), shelf = $('.home-shelf', box);
     if (!vista) return;
