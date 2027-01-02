@@ -22327,23 +22327,24 @@
   const catSave = () => { const q = save.cat; return q && Array.isArray(q.own) ? q : (save.cat = { own: [], on: '' }); };
   const catFetch = () => catLoad || (catLoad = new Promise((ok, no) => {
     const el = document.createElement('script');
-    el.src = './cat.js?v=2'; el.onload = () => { CAT = window.SHOWA_CAT; if (CAT && window.SHOWA_TITLE) ok(CAT); else no(new Error('cat')); };
+    el.src = './cat.js?v=3'; el.onload = () => { CAT = window.SHOWA_CAT; if (CAT && window.SHOWA_TITLE) ok(CAT); else no(new Error('cat')); };
     el.onerror = () => { catLoad = null; el.remove(); no(new Error('cat')); };
     document.head.appendChild(el);
   }));
   const catSec = () => performance.now() / 1000;
-  function catPaint(cv, id, tapAt, taps) {
+  function catPaint(cv, id, tapAt, taps, away) {
     const c = cv.getContext('2d'), k = cv.width / CAT.W, t = catSec();
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, CAT.W, CAT.H);
-    CAT.draw(c, id, stillMotion() && t - tapAt > 3 ? 2.5 : t, t - tapAt, taps);
+    CAT.draw(c, id, stillMotion() && t - tapAt > 3 ? 2.5 : t, t - tapAt, taps, away);
   }
   // 挑一個不碰到名字、金錠、唱盤、按鈕、話框的位置：先試大的、靠右的；都不行就先躲起來
   const CAT_AVOID = '#hubPlayerName, .sg-face, .sg-gold:not(.hidden), .sg-rec, #signVinylCv, .sg-key';
   // 大小只看畫面寬度和固定不動的東西，五樣都塞得下才算數；客人說話、換東西都不會忽大忽小（2027-01-02 使用者）
+  const CAT_FOOT = 3; // 腳站在窗框上緣，不要壓進畫裡（2027-01-02 使用者：「桌子跟貓好像有點太下方了」）
   let catSize = 0, catSizeAt = '';
   function catFind(win, off, id, w) {
-    const b = CAT.BOX[id] || CAT.BOX[''], k = w / CAT.W, top = win.top + 9 - CAT.H * k;
-    for (let x = win.right - win.width * 0.04 - b[2] * k; x >= win.left + win.width * 0.3 - b[0] * k; x -= 6) {
+    const b = CAT.BOX[id] || CAT.BOX[''], k = w / CAT.W, top = win.top + CAT_FOOT - CAT.H * k;
+    for (let x = win.right - win.width * 0.09 - b[2] * k; x >= win.left + win.width * 0.3 - b[0] * k; x -= 6) {
       const l = x + b[0] * k - 3, rt = x + b[2] * k + 3, t = top + b[1] * k - 3, bt = win.top;
       if (off.every(q => q.right <= l || q.left >= rt || q.bottom <= t || q.top >= bt)) return { x, top, k, b };
     }
@@ -22358,12 +22359,38 @@
     const at = catSize && (catFind(win, fixed.concat(box('.guest-say:not(.hidden)')), id, catSize));
     return at ? { w: catSize, h: CAT.H * at.k, x: at.x - base.left, y: at.top - base.top, k: at.k, b: at.b } : null;
   }
+  // 出去走走（2027-01-02 使用者：「現在上方空間出來了，讓店貓在上方稍微活動吧」）：隔一陣子離開位子一趟，東西空著等牠回來
+  let catWalk = null, catTrip = null, catNext = 0, catAct = -1;
+  const catHome = () => { catTrip = null; catWalk.style.visibility = 'hidden'; catNext = catSec() + 14 + Math.random() * 12; };
+  function catRoam(win, base, seat) {
+    const M = CAT.ROAM, t = catSec(), { k, b } = seat, mid = seat.x + base.left + (b[0] + b[2]) / 2 * k, foot = win.top + CAT_FOOT - 3 * k;
+    if (catTrip && catTrip.spot !== catSpot) catHome();
+    if (!catTrip) {
+      if (!catNext) catNext = t + 6;
+      if (t < catNext || t - catTapAt < 7 || stillMotion()) return false;
+      const off = [...hubView.querySelectorAll(CAT_AVOID + ', .guest-say:not(.hidden)')].map(e => e.getBoundingClientRect()).filter(q => q.width);
+      const free = (d, tall) => mid - d - M.half * k > win.left + 4 && off.every(q => q.right <= mid - d - M.half * k || q.left >= mid - d + M.half * k || q.bottom <= foot - tall * k || q.top >= win.top);
+      let d = 0; while (d < 220 * k && free(d + 3, M.tall)) d += 3;
+      if (d < 36 * k) { catNext = t + 6; return false; } // 走不開就待著
+      catAct = (catAct + 1) % M.acts.length; if (M.acts[catAct] === 'moth') { let e = d; while (e > 30 * k && !free(e, M.H)) e -= 3; if (e > 30 * k) d = e; else catAct = 0; } // 頭上要有空間，少走幾步
+      catTrip = { spot: catSpot, d: d / k, act: M.acts[catAct], s: 0, at: t, shy: -9 };
+      const dpr = Math.min(2.5, window.devicePixelRatio || 1); catWalk.width = Math.round(M.W * k * dpr); catWalk.height = Math.round(M.H * k * dpr);
+    }
+    const q = catTrip, shy = t - q.shy < 1.3, dt = Math.min(0.1, t - q.at); q.at = t; if (!shy) q.s += dt;
+    const p = M.trip(q.d, q.act, q.s);
+    if (!p) { catHome(); return false; }
+    if (shy) { p.pose = 'look'; p.air = Math.max(0, Math.sin(Math.min(1, (t - q.shy) / 0.3) * Math.PI)) * 12; p.face = 1; }
+    const c = catWalk.getContext('2d'), z = catWalk.width / M.W;
+    c.setTransform(z, 0, 0, z, 0, 0); c.clearRect(0, 0, M.W, M.H); M.draw(c, t, p);
+    catWalk.style.cssText = `width:${M.W * k}px;height:${M.H * k}px;left:${mid - base.left - (p.x + 80) * k}px;top:${foot - base.top - 153 * k}px;clip-path:inset(${p.pose === 'moth' ? 0 : 50 * k}px ${16 * k}px 0);visibility:visible`;
+    return true;
+  }
   function catTick() {
     const vista = hubContent.querySelector('#parlorVista');
     if (!vista || run || !CAT) { clearInterval(catTimer); catTimer = 0; return; }
     if (document.hidden || hubView.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)')) return;
     const win = vista.getBoundingClientRect(), base = hubView.getBoundingClientRect(), id = catSave().on, seat = win.height ? catSeat(win, base, id) : null;
-    if (!seat) { catSpot = ''; catCv.style.visibility = catTag.style.visibility = 'hidden'; return; }
+    if (!seat) { catSpot = ''; catTrip = null; catWalk.style.visibility = catCv.style.visibility = catTag.style.visibility = 'hidden'; return; }
     const { w, h, x, y, k, b } = seat, at = [w, x, y, id].map(v => (typeof v === 'number' ? v.toFixed(1) : v)).join();
     if (at !== catSpot) {
       catSpot = at;
@@ -22374,9 +22401,13 @@
     // 牌子：點了貓一定出現；還沒打開過就一直掛著，但碰到客人、翻頁鈕時先不掛
     const g = catTag.getBoundingClientRect(), busy = () => [...vista.querySelectorAll('[data-guest], .parlor-vista-nav, .vista-conquer-seal, .parlor-vista-bottom')].some(e => { const q = e.getBoundingClientRect(); return q.width && q.left < g.right && q.right > g.left && q.top < g.bottom && q.bottom > g.top; });
     catTag.style.visibility = featureOn('marbles') && !vista.closest('.hanabi, .greeting') && (catSec() < catShow || (!save.cat.seen && !busy())) ? 'visible' : 'hidden';
-    catPaint(catCv, id, catTapAt, catTaps);
+    catPaint(catCv, id, catTapAt, catTaps, catRoam(win, base, seat));
   }
   function catPoke() {
+    if (catTrip) { // 在外面走：嚇一小跳、停下來看你
+      if (catSec() - catTrip.shy < 1.6) return;
+      catTrip.shy = catSec(); catShow = catTrip.shy + 5; triggerHaptic(8); sfxWoodThud(); return;
+    }
     if (catSec() - catTapAt < (CAT.busy[catSave().on] || 0.6)) return;
     catTapAt = catSec(); catTaps += 1; catShow = catTapAt + 5; triggerHaptic(8); sfxWoodThud();
   }
@@ -22385,8 +22416,9 @@
     catFetch().then(() => {
       if (!catCv) {
         catCv = document.createElement('canvas'); catCv.className = 'shop-cat'; catCv.addEventListener('click', catPoke);
+        catWalk = document.createElement('canvas'); catWalk.className = 'shop-cat cat-walk'; catWalk.addEventListener('click', catPoke);
         catTag = document.createElement('button'); catTag.type = 'button'; catTag.className = 'cat-tag'; catTag.addEventListener('click', () => { sfxWoodThud(); openCatShop(); });
-        hubView.append(catCv, catTag); // 首頁的捲動區會切掉窗框以上，所以掛在外層，位置跟著窗框算
+        hubView.append(catCv, catWalk, catTag); // 首頁的捲動區會切掉窗框以上，所以掛在外層，位置跟著窗框算
         hubContent.addEventListener('scroll', catTick, { passive: true });
       }
       catTag.textContent = L('換東西', '取り替え', 'Change');
@@ -23020,7 +23052,7 @@
     const go = (tab, view) => () => { activeTab = tab; if (tab === 'codex') codexView = view; else if (tab === 'shop') shopView = view; else hubStageView = view; renderHub(); };
     const press = id => () => { const b = document.getElementById(id); if (b) b.click(); };
     const cleared = save.clearedStages || [], must = [], more = [], fee = newestStageFee();
-    if (mailNew()) return [{ id: 'mail', must: true, say: L('「店長回你信了，快看看。」', '「店長から返事が来てるよ。」', '"The boss wrote you back."'), btn: L('看信', '読む', 'Read it'), go: openMail }]; // 有回信只講這件，紅點太容易漏看（2027-01-02）
+    if (mailNew()) return [{ id: 'mail', must: true, say: L('「店長回信了，快看看吧。」', '「店長から返事が来てるよ。」', '"The boss wrote you back."'), btn: L('看信', '読む', 'Read it'), go: openMail }]; // 有回信只講這件，紅點太容易漏看（2027-01-02）
     if (runSnap()) must.push({ id: 'resume', say: L('「你打到一半的那一局，還留著喔。」', '「途中の一局、そのまま残してあるよ。」', '"Your unfinished game is still here."'), btn: L('接著打', '続きから', 'Resume'), go: press('parlorResumeBtn') });
     if (cleared.length >= 2) {
       if (questOpenReward() || weekStampReady()) must.push({ id: 'quest', say: L('「懸賞做完了，金錠還沒領喔。」', '「懸賞は達成済み。金塊がまだだよ。」', '"Your bounty is done. Claim the ingots."'), btn: L('去領', '受け取る', 'Claim'), go: go('codex', 'quests') });

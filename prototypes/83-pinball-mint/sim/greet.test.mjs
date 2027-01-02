@@ -80,7 +80,7 @@ ok(nx && /再過 1 關/.test(nx.say), `關數正確：${nx && nx.say}`);
   const { doc, win } = api.mailEnv();
   doc.documentElement.classList.add('fb-mail'); win.GameFeedback = { open() {} };
   save.greet = {}; const g = [...Array(20)].map(() => greetPick(NOON));
-  ok(g.every(x => x.lines.length === 1 && /回你信/.test(x.lines[0]) && x.tip.btn === '看信'), '有沒看過的回信：不管誰來都只講這件');
+  ok(g.every(x => x.lines.length === 1 && /回信了/.test(x.lines[0]) && x.tip.btn === '看信'), '有沒看過的回信：不管誰來都只講這件');
   doc.documentElement.classList.remove('fb-mail');
   ok(!greetTips().some(t => t.id === 'mail'), '看過就不再講');
 }
