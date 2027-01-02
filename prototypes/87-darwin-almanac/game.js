@@ -1027,7 +1027,6 @@ function handleGuess(picked, clickedBtn, truth) {
 // 有版畫的題目用滿版版面；頁首浮在畫上
 function setFullPlay(on) {
   dom.playView.classList.toggle("is-full", on);
-  dom.playView.closest(".dossier-shell").classList.toggle("play-full", on);
 }
 
 function setWoodcut(svg) {
@@ -1192,6 +1191,8 @@ function pickNine(optionIndex, btn) {
   const { currentCaseId: caseId, ninePath: path } = state; // 重玩會換新陣列，舊的計時器就不再作用
   dom.choiceList.querySelectorAll(".choice-btn").forEach((b) => (b.disabled = true));
   btn.classList.add("is-acting");
+  dom.choiceList.querySelectorAll(".pen").forEach((pen) => pen.remove()); // 教學的圈還沒放完就選了
+  Run.circle(btn.querySelector(".choice-main"));
   const frame = dom.stageFrame;
   frame.classList.remove("is-stamp");
   void frame.offsetWidth;
