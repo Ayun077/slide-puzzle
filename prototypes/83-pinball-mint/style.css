@@ -6739,7 +6739,8 @@ html[lang] .greeting .nv-pick { display: none; }
 /* 架子＝帶著的東西 */
 html[lang] .home-shelf { position: relative; }
 .nv-charms { background: none; border: 0; color: inherit; font: inherit; }
-.nv-charms .nv-pair { display: flex; justify-content: center; } .nv-charms .nv-pair canvas + canvas { margin-left: -10px; }
+.nv-charms .nv-pair { display: flex; justify-content: center; } .nv-charms .nv-pair canvas + canvas { margin-left: -10px; } .nv-charms.none canvas { opacity: 0.45; filter: grayscale(1); }
+.kit-row b i { font-size: 12px; font-style: normal; color: #6b5a48; } button.kit-row[data-gocharm]:not([disabled]) em { padding: 7px 9px; color: #fff8ea; background: #29211f; border-color: #29211f; }
 /* 大票＝開打 */
 html[lang] .nv-resume .home-ticket { display: none; }
 html[lang] #hubContent .nv-resume .home-bounty.resume { transform: none; min-height: 72px; }
