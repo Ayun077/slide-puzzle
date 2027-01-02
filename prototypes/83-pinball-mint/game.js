@@ -8647,6 +8647,12 @@
           c.type = 'button'; c.className = 'shelf-item tappable nv-charms';
           c.innerHTML = `<span class="nv-pair"></span><strong>${L('御守', 'お守り', 'Charms')}</strong>`;
           kit.querySelectorAll('canvas').forEach(x => c.querySelector('.nv-pair').appendChild(x));
+          const want = !kit.querySelector('canvas') && nextCharm(); // 一個都還沒有：灰的是下一個拿得到的，下面寫進度
+          if (want) {
+            const cv = document.createElement('canvas'); cv.width = cv.height = 96; cv.dataset.kit = want; drawKitIcon(cv);
+            c.classList.add('none'); c.querySelector('.nv-pair').appendChild(cv);
+            c.querySelector('strong').textContent = `${L('御守', 'お守り', 'Charms')} ${charmCount(want)}/3`;
+          }
           c.addEventListener('click', () => { sfxWoodThud(); openStageKit(); });
           hero.querySelector('.home-shelf').appendChild(c);
         }
@@ -10127,6 +10133,15 @@
     b.addEventListener('click', () => { sfxWoodThud(); openStageKit(); });
     return b;
   }
+  // 還沒拿到的地區御守，最快拿到的是哪一個（朱印蓋最多的那區）
+  const charmCount = id => STAGES.filter(x => x.ch === REGION_CHARMS[id].ch && stageSeal(x.id) >= 3).length;
+  const nextCharm = () => { const own = regionCharmsOwned(); return Object.keys(REGION_CHARMS).filter(id => !own.includes(id) && isChapterUnlocked(REGION_CHARMS[id].ch)).sort((a, b) => charmCount(b) - charmCount(a))[0]; };
+  // 去打：過了的關直接開加倍帳單；那一區還沒過關就去選關頁
+  function goCharm(id) {
+    const ch = REGION_CHARMS[id].ch, st = STAGES.find(x => x.ch === ch && stageSeal(x.id) < 3 && billTierCan(x.id, 1));
+    if (st) { openBillTier(st); return; }
+    closeModeSheet(); activeTab = 'stages'; activeChapter = ch; hubStageView = 'region'; renderHub();
+  }
   function drawKitIcon(cv) {
     const c = cv.getContext('2d'), id = cv.dataset.kit;
     if (!GIFT_PART_BASE[id]) { drawRelicIcon(c, id, 48, 48, 47); return; }
@@ -10138,9 +10153,8 @@
     const own = regionCharmsOwned(), on = regionCharmsOn();
     const row = id => {
       const ch = REGION_CHARMS[id], have = own.includes(id), worn = on.includes(id);
-      const n = STAGES.filter(x => x.ch === ch.ch && stageSeal(x.id) >= 3).length;
-      const state = worn ? L('帶著', '装備中', 'On') : have ? L('沒帶', '外し中', 'Off') : `${regionShort(ch.ch)} ${n}/3`;
-      return `<button type="button" class="kit-row${worn ? ' on' : ''}" data-regcharm="${id}" ${have ? '' : 'disabled'} aria-pressed="${worn}"><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${escHtml(L(...ch.desc(ch.val)))}</small></span><em>${state}</em></button>`;
+      const open = have || isChapterUnlocked(ch.ch), state = worn ? L('帶著', '装備中', 'On') : have ? L('沒帶', '外し中', 'Off') : open ? L('去打 ›', '打つ ›', 'Play ›') : uiIcon('lock');
+      return `<button type="button" class="kit-row${worn ? ' on' : ''}" data-${have ? 'regcharm' : 'gocharm'}="${id}" ${open ? '' : 'disabled'}${have ? ` aria-pressed="${worn}"` : ''}><canvas data-kit="${id}" width="96" height="96"></canvas><span><b>${escHtml(L(ch.zh, ch.ja, ch.en))}${have ? '' : ` <i>${regionShort(ch.ch)} ${charmCount(id)}/3</i>`}</b><small>${escHtml(L(...ch.desc(ch.val)))}</small></span><em>${state}</em></button>`;
     };
     const autoRow = id => {
       const pt = GIFT_PART_BASE[id] && PARTS[id], ch = MAIN_CHARMS[id];
@@ -10155,6 +10169,7 @@
         buttons: []
       })
     });
+    modeSheetEl.querySelectorAll('[data-gocharm]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); goCharm(b.dataset.gocharm); }));
     modeSheetEl.querySelectorAll('[data-regcharm]:not([disabled])').forEach(b => b.addEventListener('click', () => {
       if (!regionCharmToggle(b.dataset.regcharm)) { sfxLockClink(); walletToast(L(`最多帶 ${REGION_CHARM_MAX} 個，先拿下一個。`, `持てるのは${REGION_CHARM_MAX}個まで。先に1つ外してください。`, `Up to ${REGION_CHARM_MAX}. Take one off first.`)); return; }
       sfxWoodThud(); persist(); renderHub(); openStageKit();
@@ -22318,7 +22333,7 @@
   const catSave = () => { const q = save.cat; return q && Array.isArray(q.own) ? q : (save.cat = { own: [], on: '' }); };
   const catFetch = () => catLoad || (catLoad = new Promise((ok, no) => {
     const el = document.createElement('script');
-    el.src = './cat.js?v=3'; el.onload = () => { CAT = window.SHOWA_CAT; if (CAT && window.SHOWA_TITLE) ok(CAT); else no(new Error('cat')); };
+    el.src = './cat.js?v=4'; el.onload = () => { CAT = window.SHOWA_CAT; if (CAT && window.SHOWA_TITLE) ok(CAT); else no(new Error('cat')); };
     el.onerror = () => { catLoad = null; el.remove(); no(new Error('cat')); };
     document.head.appendChild(el);
   }));

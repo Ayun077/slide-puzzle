@@ -44,14 +44,18 @@
       const on = k < KT, flip = on ? taps % 2 === 0 : taps % 2 === 1; // flip＝整個畫面左右對調
       if (flip) { c0.save(); c0.translate(W, 0); c0.scale(-1, 1); }
       const q = gone ? 0 : (taps ? k - KT : t) % 3.4, blink = !on && t % 4.1 < 0.14;
-      const u = Math.max(0, Math.min(1, (k - 0.55) / 0.45)), crouch = on ? sm(k / 0.18) * (1 - sm((k - 0.5) / 0.1)) : 0, held = on ? sm((k - 0.95) / 0.1) * (1 - sm((k - 1.75) / 0.12)) : 0, turn = on ? sm((k - 1.9) / 0.3) : 0;
+      const u = Math.max(0, Math.min(1, (k - 0.55) / 0.45)), crouch = on ? sm(k / 0.18) * (1 - sm((k - 0.5) / 0.1)) : 0, held = on ? sm((k - 0.95) / 0.1) * (1 - sm((k - 1.75) / 0.12)) : 0, turn = on ? sm((k - 1.85) / 0.6) : 0;
       const cx = on ? 84 + u * 42 : 84, air = on ? Math.sin(u * Math.PI) * 26 + Math.sin(turn * Math.PI) * 9 : 0, rot = on ? -0.3 * Math.cos(u * Math.PI) * Math.min(1, u * 5, (1 - u) * 5) : 0;
-      const f = Math.cos(turn * Math.PI), face = (f < 0 ? -1 : 1) * Math.max(0.22, Math.abs(f));
+      const v = Math.cos(turn * Math.PI), face = v < 0 ? -1 : 1, mid = turn > 0 && turn < 1, fr = 1 - Math.abs(v); // mid＝轉身中：正面畫法，不壓扁
       const hit = on ? 0 : sm((q - 0.5) / 0.1) * (1 - sm((q - 0.75) / 0.4)), lift = on ? 0 : sm(q / 0.35) * (1 - sm((q - 0.45) / 0.12)), away = on ? 0 : sm((q - 0.55) / 0.5) * (1 - sm((q - 1.3) / 1));
       const bx = on ? 142 + 40 * sm((k - 0.05) / 0.42) - held * 8 + held * Math.sin(k * 24) * 2 - 114 * sm((k - 1.75) / 0.8) : 142 + away * 20, end = on ? 12 + 186 * sm((k - 1.9) / 1) : 12;
       brush([[bx, 125], [bx + (end - bx) * 0.3, 128], [bx + (end - bx) * 0.7, 126], [end, 124]], 2.6, R, [1, 1]);
       const wig = crouch * Math.sin(k * 34) * 2.4, low = crouch * 5, reach = u > 0 && u < 1 ? 1 : held, dx = (bx - cx) * (face < 0 ? -1 : 1);
-      if (!gone) { c0.save(); c0.translate(cx, 126 - air); c0.scale(face, 1); c0.rotate(rot); // 從這裡起 0,0＝貓的腳下，臉朝右
+      if (!gone && mid) { const hw = 24 + 12 * (1 - fr), m = (f, s) => f * fr + s * v;
+        c0.save(); c0.translate(cx, 126 - air); tail([[m(4, -30), -20], [m(22, -47), -28], [m(31, -51), -46], [m(26, -43), -60]]);
+        grp(41); blob([[-hw, 0], [-hw - 1, -20], [-hw * 0.55, -34], [hw * 0.55, -34], [hw + 1, -20], [hw, 0]], K); paw(m(-9, 18), -3); paw(m(9, 36), -3);
+        head(v * 26, -31 - fr * 9, { look: [v * 0.9, 0.7], wide: true }); collar(v * 24, -15 - fr * 8, 12); c0.restore(); }
+      else if (!gone) { c0.save(); c0.translate(cx, 126 - air); c0.scale(face, 1); c0.rotate(rot); // 從這裡起 0,0＝貓的腳下，臉朝右
       tail([[-30, -20 + low], [-47, -28], [-51, -46 + Math.sin(t * 2.4) * 4], [-43 + wig * 2, -60]]);
       grp(41); blob([[-36, 0], [-41 + wig, -21], [-25 + wig, -37 + low * 0.3], [0, -29 + low], [26, -19 + low], [31, 0]], K); brush([[-20, -2], [-24, -16]], 1.4, P);
       paw(18, -3);
@@ -115,8 +119,15 @@
   // 每樣東西（含動作）會畫到的範圍：擺位置、點得到的地方都照這個
   const BOX = { '': [66, 32, 148, 132], hako: [40, 16, 184, 132], zabuton: [28, 32, 196, 132], keito: [4, 30, 206, 132], hachi: [28, 16, 190, 132], kotatsu: [22, 28, 198, 132] };
   // ---- 出去走走（2027-01-02）：跳下位子 → 走到左邊 → 做一件事 → 走回來跳上去。0,0＝腳下，臉朝右 ----
-  const ACT = { wash: 3.8, stretch: 2.8, moth: 4.2 }, HOP = 0.5, PACE = 36, TURN = 0.3;
+  const ACT = { wash: 3.8, stretch: 2.8, moth: 4.2 }, HOP = 0.5, PACE = 36, TURN = 0.7;
   const WALK = {
+    turn(t, v) { // 真的轉過來：v -1 朝左、0 正對你、1 朝右。頭維持原大小、從一邊移到另一邊，身體變窄、尾巴繞到後面、四隻腳踩小步（別再整張壓扁翻面，會像紙片）
+      const a = Math.abs(v), fr = 1 - a, mix = (f, s) => f * fr + s * v, st = Math.sin(v * Math.PI * 1.5) * fr, hw = 19 + 13 * a;
+      tail([[mix(3, -29), -30], [mix(17, -43), -40], [mix(27, -47), -58 + Math.sin(t * 3) * 3], [mix(24, -38), -72]]);
+      grp(81); [[-12, -25, 1], [12, -16, -1], [8, 13, 1], [-8, 21, -1]].forEach(([f, s, d]) => { const x = mix(f, s), up = Math.max(0, st * d) * 5; brush([[x, -22], [x, -12], [x, -3 - up]], 9.5, K, [1, 1]); disc(x + v * 2, -3.4 - up, 5.4, K, 4); });
+      grp(82); blob([[-hw, -22], [-hw, -37], [-hw * 0.45, -43], [hw * 0.45, -43], [hw, -37], [hw, -22], [hw * 0.5, -14], [-hw * 0.5, -14]], K); brush([[v * -17, -21], [v * -21, -33]], 1.4, P);
+      head(v * 32, -49 - fr * 3, { s: 0.94, look: [v * 0.9, 0.2 + fr * 0.3], shut: t % 3.3 < 0.13 }); collar(v * 29, -34 - fr * 1.5, 11 + fr * 3);
+    },
     walk(t, u) { // u＝步伐；0 是站著
       const bob = Math.abs(Math.sin(u)) * 1.6;
       tail([[-29, -32], [-43, -38], [-47, -56 + Math.sin(t * 3) * 3], [-38, -68]]);
@@ -157,9 +168,11 @@
     const h = Math.min(24, d / 2), w = (d - h) / PACE;
     if (s < HOP) return { x: h * s / HOP, air: Math.sin(s / HOP * Math.PI) * 20, pose: 'leap', u: s / HOP, face: -1 };
     if ((s -= HOP) < w) return { x: h + s * PACE, air: 0, pose: 'walk', u: 0.01 + s * 9, face: -1 };
-    if ((s -= w) < ACT[act]) return { x: d, air: 0, pose: act, u: s, face: -1 };
-    if ((s -= ACT[act]) < TURN) { const f = -Math.cos(s / TURN * Math.PI); return { x: d, air: 0, pose: 'walk', u: 0, face: (f < 0 ? -1 : 1) * Math.max(0.25, Math.abs(f)) }; }
-    if ((s -= TURN) < w) return { x: d - s * PACE, air: 0, pose: 'walk', u: 0.01 + s * 9, face: 1 };
+    const sits = act !== 'stretch', from = sits ? 0 : -1, span = -from + 1, turn = (a, b, q) => ({ x: d, air: 0, pose: 'turn', u: a + (b - a) * sm(q), face: 1 }); // 坐著做的事臉朝你：先轉正，做完再從正面轉出去
+    s -= w; if (sits) { if (s < TURN / 2) return turn(-1, 0, s / TURN * 2); s -= TURN / 2; }
+    if (s < ACT[act]) return { x: d, air: 0, pose: act, u: s, face: -1 };
+    const T2 = TURN * span / 2; if ((s -= ACT[act]) < T2) return turn(from, 1, s / T2);
+    if ((s -= T2) < w) return { x: d - s * PACE, air: 0, pose: 'walk', u: 0.01 + s * 9, face: 1 };
     if ((s -= w) < HOP) return { x: h * (1 - s / HOP), air: Math.sin(s / HOP * Math.PI) * 20, pose: 'leap', u: s / HOP, face: 1 };
     return null;
   }
