@@ -3,14 +3,8 @@
 //   2. 猜錯兩次劃掉的不會是正解；轉正時劃掉走過的路，一定還有活路可走
 //   3. 每個結局在一般手機與小手機各量一次：不切到人頭和字、印章不蓋住重點也不碰標題、整頁不用捲
 // 放在遊戲資料夾外，才不會被打包上線。
-import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { dirname, extname, join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { play, size } from './browser.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const GAME = join(ROOT, 'prototypes', '87-darwin-almanac');
 const SIZES = [[375, 812], [320, 568]];
 const WINDOWS = 3; // 分幾個視窗一起跑
 // 印章只蓋到貨車角、火堆這類次要的東西，開發時看過覺得可以；兩側都有東西，換邊也閃不掉。格式：寬:案子:走法
@@ -18,9 +12,6 @@ const STAMP_OK = new Set([
   '375:p07_roof_sofa:4', '375:w16_frozen_tank:6', '375:w16_frozen_tank:8',
   '375:c07_septic_phone:0', '375:c15_scuba_tree:0', '375:p08_scrap_boat:0',
 ]);
-
-const wait = ms => new Promise(r => setTimeout(r, ms));
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 
 // 以下在遊戲頁面裡執行
 function inPage() {
@@ -169,83 +160,10 @@ function inPage() {
   window.__test = { faces, ids: Object.keys(NINE_CASES), data, rules, walk, measure };
 }
 
-function serve() {
-  const server = createServer((req, res) => {
-    const file = join(GAME, decodeURIComponent(new URL(req.url, 'http://x').pathname));
-    if (!file.startsWith(GAME + sep) || !existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end();
-    res.writeHead(200, { 'content-type': MIME[extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' }).end(readFileSync(file));
-  });
-  return new Promise(done => server.listen(0, '127.0.0.1', () => done(server)));
-}
-
-async function debugPort(profile) {
-  const portFile = join(profile, 'DevToolsActivePort');
-  for (let i = 0; i < 150 && !existsSync(portFile); i++) await wait(100);
-  await wait(200);
-  return readFileSync(portFile, 'utf8').trim().split(/\r?\n/); // 連接埠、整個瀏覽器的連線路徑
-}
-
-async function connect(url) {
-  const ws = new WebSocket(url);
-  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
-  const pending = new Map();
-  const errors = [];
-  let id = 0;
-  ws.onmessage = e => {
-    const m = JSON.parse(e.data);
-    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
-    if (!m.id) return;
-    const p = pending.get(m.id);
-    pending.delete(m.id);
-    m.error ? p.no(new Error(m.error.message)) : p.ok(m.result);
-  };
-  ws.onclose = () => pending.forEach(p => p.no(new Error('Chrome 中途關掉了')));
-  const send = (method, params = {}) => new Promise((ok, no) => { pending.set(++id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); });
-  const run = async expression => {
-    const r = await Promise.race([send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }), wait(60000).then(() => { throw new Error(`一分鐘沒回應：${expression.slice(0, 80)}`); })]);
-    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
-    return r.result.value;
-  };
-  return { send, run, errors };
-}
-
-const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(p => p && existsSync(p));
-if (!chrome) { console.log('NG 找不到 Chrome，結局測試沒有跑'); process.exit(1); }
-
-const bad = [];
-const ng = msg => bad.push(msg);
-const profile = join(ROOT, 'build', 'verify', `darwin-${process.pid}`);
-mkdirSync(profile, { recursive: true });
-const server = await serve();
-const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-browser-run', '--mute-audio', '--disable-extensions',
-  '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE fonts.googleapis.com , EXCLUDE fonts.gstatic.com', 'about:blank'], { stdio: 'ignore' });
-const exited = new Promise(r => proc.once('exit', r));
-let browser;
-try {
-  const [port, path] = await debugPort(profile);
-  const pages = async () => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).filter(p => p.type === 'page');
-  browser = await connect(`ws://127.0.0.1:${port}${path}`);
-  // 各用獨立的瀏覽環境，才會分到不同行程、存檔也不互相干擾
-  for (let i = 1; i < WINDOWS; i++) {
-    const { browserContextId } = await browser.send('Target.createBrowserContext');
-    await browser.send('Target.createTarget', { url: 'about:blank', browserContextId });
-  }
-  const size = (tab, [width, height]) => tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
-  const tabs = [];
-  for (const page of await pages()) {
-    const tab = await connect(page.webSocketDebuggerUrl);
-    await tab.send('Page.enable');
-    await tab.send('Runtime.enable');
-    await size(tab, SIZES[0]);
-    // 遊戲裡的等待（蓋章、翻頁）縮成二十分之一，1404 條路才點得完
-    await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: 'const __slow = window.setTimeout; window.setTimeout = (f, ms, ...a) => __slow(f, (ms || 0) / 20, ...a);' });
-    await tab.send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/index.html` });
-    for (let i = 0; i < 300 && !await tab.run("document.readyState === 'complete' && typeof showNineEnding === 'function'").catch(() => false); i++) await wait(100);
-    await tab.run('document.fonts.ready.then(() => 1)');
-    await tab.run(`(${inPage})()`);
-    tabs.push(tab);
-  }
-
+// 遊戲裡的等待（蓋章、翻頁）縮成二十分之一，1404 條路才點得完
+const FAST = 'const __slow = window.setTimeout; window.setTimeout = (f, ms, ...a) => __slow(f, (ms || 0) / 20, ...a);';
+await play({ windows: WINDOWS, screen: SIZES[0], scripts: [FAST] }, async ({ tabs, ng }) => {
+  await Promise.all(tabs.map(tab => tab.run(`(${inPage})()`)));
   const data = await tabs[0].run('__test.data()');
   data.bad.forEach(ng);
   if (data.cases !== 78) ng(`案子有 ${data.cases} 件，應該是 78`);
@@ -275,18 +193,4 @@ try {
     if (walking) console.log(`走法：${total} 條都點過`);
     console.log(`畫面：${wh.join('x')} 量過 ${total} 個結局${allowed.length ? `（${allowed.length} 個印章蓋到次要的東西，已看過放行）` : ''}`);
   }
-  [...new Set(tabs.flatMap(tab => tab.errors))].forEach(e => ng(`程式錯誤：${e.split('\n').slice(0, 2).join(' | ')}`));
-} catch (e) {
-  ng(`測試沒跑完：${e.message}`);
-} finally {
-  if (browser) await Promise.race([browser.send('Browser.close').catch(() => {}), wait(3000)]);
-  await Promise.race([exited, wait(5000)]);
-  if (proc.exitCode === null) proc.kill();
-  server.closeAllConnections();
-  server.close();
-  try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { console.log(`暫存沒刪乾淨：${profile}`); }
-}
-bad.slice(0, 40).forEach(b => console.log(`NG ${b}`));
-if (bad.length > 40) console.log(`…另外還有 ${bad.length - 40} 項`);
-console.log(bad.length ? `沒過：${bad.length} 項` : '全部通過');
-process.exit(bad.length ? 1 : 0);
+});
