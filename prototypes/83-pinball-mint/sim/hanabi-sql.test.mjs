@@ -41,7 +41,7 @@ ok((await one(U[2], NOW)).my.length === 0, '別人放的不算我的');
 await out(); await db.exec('begin'); await db.exec(`select set_config('test.uid', '${U[5]}', true); select public.hanabi_fire('${id(99)}', 'kiku', '乙', '<img>')`); ok((await q1(`select doll from public.hanabi_shots where id = '${id(99)}'`)).doll === 'pl00', '亂填的人像換成預設'); await db.exec('rollback');
 r = await one(U[2], take(1)); ok(r.ok && !r.again && r.gems === 50, '別人領得到 50');
 r = await one(U[2], take(1)); ok(r.again && (await q1(`select taken from public.hanabi_shots where id = '${id(1)}'`)).taken === 1, '重領不多佔名額');
-r = await one(U[2], NOW); const s1 = r.shots.find(x => x.id === id(1)); ok(s1.took && s1.left === 29 && !s1.mine && !JSON.stringify(r).includes(U[0]), '看得到剩幾個名額、自己領過，不露出帳號編號');
+r = await one(U[2], NOW); const s1 = r.shots.find(x => x.id === id(1)); ok(s1.took && s1.left === 49 && !s1.mine && !JSON.stringify(r).includes(U[0]), '看得到剩幾個名額、自己領過，不露出帳號編號');
 await db.exec(`update public.hanabi_shots set taken = seats - 1 where id = '${id(2)}'`); await one(U[2], take(2)); ok(!await can('authenticated', U[3], take(2)), '名額滿了就沒有');
 await one(U[2], take(3)); await one(U[2], take(4)); for (const [n, u] of [[6, 3], [7, 4]]) { await out(); await one(U[u], fire(n)); }
 await one(U[2], take(6)); ok(!await can('authenticated', U[2], take(7)), '一天第六次領被擋');
@@ -49,5 +49,21 @@ await db.exec(`update public.hanabi_shots set at = now() - interval '11 minutes'
 const G = readFileSync(new URL('../game.js', import.meta.url), 'utf8'), kinds = Object.fromEntries([...G.matchAll(/id: '(\w+)', name: \[[^\]]+\], cost: (\d+), seats: (\d+), mins: (\d+), fx/g)].map(m => [m[1], m.slice(2).map(Number)]));
 await out(); let same = Object.keys(kinds).length === 5, z = 20; for (const [k, [, seats, m]] of Object.entries(kinds)) { r = await one(U[z > 22 ? 6 : 5], fire(++z, k)); same = same && mins(r) === m && (await q1(`select seats from public.hanabi_shots where id = '${id(z)}'`)).seats === seats; } ok(same, '五種的人數和時間，遊戲和後台一樣');
 ok((await db.query('select distinct kind, seats from public.hanabi_shots')).rows.every(x => x.seats * 50 * 2 === kinds[x.kind][0]) , '打賞總額是價錢的一半');
+// 寫一句話（2027-01-02）
+await db.exec(`update public.hanabi_shots set at = now() - interval '2 days', buff_until = now() - interval '1 second'`);
+const say = (n, m, k = 'kiku') => `select public.hanabi_fire('${id(n)}', '${k}', '甲', 'pl07', '${m}')`, seen = async (u, n) => (await one(u, NOW)).shots.find(x => x.id === id(n)).msg;
+const clean = async m => (await q1(`select public.hanabi_clean('${m}') c`)).c, badw = async m => (await q1(`select public.hanabi_bad('${m}') c`)).c;
+ok(await clean('  今晚　的<b>月亮   好圓 ') === '今晚 的b月亮 好圓' && Array.from(await clean('一二三四五六七八九十一二三四五六七八九十一二')).length === 20 && await clean(`a${String.fromCharCode(0x200b)}b`) === 'ab', '洗過：去符號、併空白、最多 20 字');
+const no = ['幹你娘', '去 死 啦', 'f.u.c.k', '０９１２３４５６７８', 'www.abc.com', 'abc.com', '加LINE聊', '死ね', 'shit', '三小'], yes = ['一起看花火吧！', '淺草今晚好熱鬧', '2027 新年快樂', 'いい夜だね', 'Happy new year!', '謝謝大家 88', '這台打了 100 局', '打了三小時', 'mata ashita', 'grape soda'];
+for (const m of no) ok(await badw(m), `擋：${m}`); for (const m of yes) ok(!await badw(m), `不擋：${m}`);
+ok((await one(U[7], NOW)).talk === true, '告訴手機可以寫字');
+await one(U[7], say(50, '今晚的月亮好圓')); ok(await seen(U[1], 50) === '今晚的月亮好圓', '別人看得到那句話');
+ok(!await can('authenticated', U[7], say(51, '幹你娘', 'shaku')) && !(await one(U[7], NOW)).my.includes(id(51)), '髒話放不出去，也不算一發');
+ok(!await can('authenticated', U[7], `select public.hanabi_report('${id(50)}')`) && !await can('anon', null, `select public.hanabi_report('${id(50)}')`), '不能檢舉自己、沒登入不能檢舉');
+await one(U[1], `select public.hanabi_report('${id(50)}')`); await one(U[1], `select public.hanabi_report('${id(50)}')`); ok(await seen(U[1], 50) === '' && await seen(U[2], 50) === '今晚的月亮好圓', '一個人檢舉：只有自己看不到，重按不多算');
+await one(U[2], `select public.hanabi_report('${id(50)}')`); ok(await seen(U[3], 50) === '', '兩個人檢舉：全部收起來');
+await one(U[7], say(52, '第二句', 'shaku')); for (const u of [1, 2]) await one(U[u], `select public.hanabi_report('${id(52)}')`);
+await out(); ok(!await can('authenticated', U[7], say(53, '第三句')) && await can('authenticated', U[7], say(53, '')), '被收掉兩句就不能再寫，空著還能放');
+ok(!await can('authenticated', U[1], 'select * from public.hanabi_reports'), '看不到誰檢舉的');
 await one(U[0], 'select public.sp_delete_account()'); ok((await q1(`select count(*)::int n from public.hanabi_shots where auth_uid = '${U[0]}'`)).n === 0, '刪帳號時花火一起刪');
 console.log(fail ? `失敗 ${fail} 項` : '全部通過'); process.exit(fail ? 1 : 0);

@@ -14,15 +14,15 @@ near(diff('kiku')[0], 1, '菊多 1 顆珠'); near(diff('yanagi')[1], 3, '柳多�
 on('kingyo'); const cut = start(); assert.equal(cut.bill, 0.95, '飛星帳單 95 折'); on(...HB_KINDS.map(k => k.id)); const all = start(); assert.ok(all.drops >= 6 && all.bill === 0.95 && all.relics >= 1, '不同種同時算');
 for (const m of ['daily', 'endless']) { const least = () => Math.min(...Array.from({ length: 20 }, () => start(4, m).drops)); on(); const a = least(); /* 每日約 5% 機率開局多一顆，只比一次會誤報 */ on(...HB_KINDS.map(k => k.id)); const b = start(4, m); assert.ok(least() === a && b.bill === 1, `${m} 不算花火`); }
 hb.lit = { kiku: Date.now() - 1 }; assert.equal(start().bill, 1); assert.equal(api.hbLeft('kiku'), 0, '熄了就沒有');
-assert.ok(HB_KINDS.length === 5 && HB_KINDS.every(k => k.cost >= 3000 && k.seats * 50 * 2 === k.cost), '五種、三千起跳、打賞是一半');
+assert.ok(HB_KINDS.length === 5 && HB_KINDS.every(k => k.cost >= 5000 && k.cost <= 20000 && k.seats * 50 * 2 === k.cost), '五種、五千到兩萬、打賞是一半');
 // 送出後斷線：伺服器有收到就補扣一次，沒收到就不扣
 const now = o => async () => ({ now: new Date().toISOString(), lit: {}, my: [], shots: [], ...o });
-save.gems = 20000; save.hanabi = { seen: [], pend: { id: 'a', kind: 'shaku' } }; api.setHbRpc(now({ my: ['a'] })); await api.hbPoll(); assert.equal(save.gems, 8000); await api.hbPoll(); api.hbCharge('a'); assert.equal(save.gems, 8000, '不會扣兩次');
+save.gems = 28000; save.hanabi = { seen: [], pend: { id: 'a', kind: 'shaku' } }; api.setHbRpc(now({ my: ['a'] })); await api.hbPoll(); assert.equal(save.gems, 8000); await api.hbPoll(); api.hbCharge('a'); assert.equal(save.gems, 8000, '不會扣兩次');
 save.hanabi.pend = { id: 'b', kind: 'kiku' }; api.setHbRpc(now({ my: ['a'] })); await api.hbPoll(); assert.ok(save.gems === 8000 && !save.hanabi.pend, '伺服器沒收到就不扣');
 save.hanabi.pend = { id: 'c', kind: 'kiku' }; api.setHbRpc(async () => { throw new Error('Failed to fetch'); }); await api.hbPoll().catch(() => {}); assert.ok(save.hanabi.pend && save.gems === 8000, '還連不上就先記著');
 // 送出前就在路上的舊回答，不能拿來判定「沒收到」
 let back; api.setHbRpc(() => new Promise(r => { back = r; })); save.hanabi.pend = null; const old = api.hbPoll(); save.hanabi.pend = { id: 'd', kind: 'kiku' }; back(await now({})()); await old; assert.ok(save.hanabi.pend, '舊回答不清掉剛送的那一發');
-save.gems = 3000; api.setHbRpc(now({ my: ['d'] })); await api.hbPoll(); assert.equal(save.gems, 0);
+save.gems = 5000; api.setHbRpc(now({ my: ['d'] })); await api.hbPoll(); assert.equal(save.gems, 0);
 // 別人放的才看，看過的、自己的、十分鐘前的不看
 const shot = (id, o) => ({ id, name: 'x', doll: 'pl01', kind: 'kiku', at: new Date().toISOString(), left: 5, mine: false, took: false, ...o });
 save.hanabi = { seen: ['s'], pend: null }; api.setHbRpc(now({ shots: [shot('n'), shot('s'), shot('m', { mine: true }), shot('o', { at: new Date(Date.now() - 7e5).toISOString() })] })); await api.hbPoll(); assert.equal(api.hbNext().id, 'n');
