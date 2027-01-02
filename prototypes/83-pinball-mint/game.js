@@ -2038,20 +2038,62 @@
     if (shuffling()) { shuffleOn(); return; }
     activeBgmDeck().load(); syncBgmLoop();
   }
+  // 下一張整首先抓到手機裡：螢幕關著、省電、網路不穩時，換歌那一刻再上網抓會被系統凍住，音樂就斷在兩首中間（2027-01-03 使用者：Android 又停了）
+  let bgmNext = { id: '', url: '' }, bgmGot = '', bgmJump = false;
+  function bgmFetchNext() {
+    shuffleFill();
+    const id = shuffleBag[shuffleBag.length - 1];
+    if (!id || bgmNext.id === id) return;
+    if (bgmNext.url) URL.revokeObjectURL(bgmNext.url);
+    const want = bgmNext = { id, url: '' };
+    fetch(`./bgm_${id}.mp3?v=22`).then(r => (r.ok ? r.blob() : Promise.reject(r.status))).then(b => { if (bgmNext === want) want.url = URL.createObjectURL(b); }).catch(() => { setTimeout(() => { if (bgmNext === want) bgmNext = { id: '', url: '' }; }, 8000); });
+  }
+  // 讓系統知道這頁在放音樂：換歌的空檔不會被收掉，鎖屏也看得到曲名
+  function bgmTell() {
+    if (!navigator.mediaSession || typeof MediaMetadata === 'undefined') return;
+    const r = RECORDS.find(x => x.id === currentBgmId);
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: r ? L(r.name, r.ja, r.en) : '', artist: L('昭和遊技場', '昭和遊技場', 'Showa Parlor') }); } catch (_) {}
+  }
   // 隨機換下一張：用同一個播放器換片。換到另一個播放器的話，iPhone 會當成「沒有碰過」擋掉，音樂就停在那裡（2027-01-02 使用者：「隨機播放會突然停下」）
   function shuffleOn() {
     const d = activeBgmDeck();
     currentBgmId = shuffleNext(); bgmSourceMode = 'checking'; bgmIdle = 0;
-    d.loop = false; d.src = `./bgm_${currentBgmId}.mp3?v=22`; d.load();
+    const got = bgmNext.id === currentBgmId && bgmNext.url, old = bgmGot;
+    bgmJump = true; d.loop = false; d.src = got || `./bgm_${currentBgmId}.mp3?v=22`; d.load();
+    bgmGot = got || ''; if (got) bgmNext = { id: '', url: '' };
+    if (old) URL.revokeObjectURL(old);
     applyBgmDeckVolumes();
     syncBgmLoop();
     updateSignboardVinyl(); updateMusicModalStatus();
   }
   // 看守：該響卻停在片尾，或抓到一半不動超過 9 秒，就自己接下去。玩家從鎖屏按暫停的不算
   let bgmIdle = 0, bgmAt = -1;
+  // 自己接回來（2027-01-03 使用者：「音樂依舊會自動停止」，Android Chrome）：只有鎖屏、通知列按的暫停才算玩家按的（bgmHeld）。
+  // 連續被搶四次就不再搶（玩家應該在聽別的）；耳機剛拔掉先不出聲，等玩家碰畫面才接
+  let bgmHeld = false, bgmBack = 0, bgmFine = 0, bgmPlugAt = 0;
+  function bgmRevive() {
+    const d = activeBgmDeck();
+    if (bgmHeld || bgmBack >= 4 || !d.paused || d.ended || (document.hidden && !bgmJump) || !bgmTouched || bgmRetryT || bgmSynthOnly() || cgMuted || cgAdActive || !(save.settings.bgm || previewRecordId)) return;
+    bgmBack += 1; bgmFine = 0; syncBgmLoop();
+  }
+  if (!globalThis.__SHOWA_HEADLESS) {
+    if (navigator.mediaSession && navigator.mediaSession.setActionHandler) {
+      try {
+        navigator.mediaSession.setActionHandler('pause', () => { bgmHeld = true; bgmDecks.forEach(d => d.pause()); });
+        navigator.mediaSession.setActionHandler('play', () => { bgmHeld = false; syncBgmLoop(); });
+      } catch (_) {}
+    }
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { bgmPlugAt = Date.now(); });
+  }
   function bgmWatch() {
     const d = activeBgmDeck();
-    if (!bgmTouched || bgmRetryT || bgmCrossfading || bgmSynthOnly() || cgMuted || cgAdActive || !(save.settings.bgm || previewRecordId) || (d.paused && !d.ended)) { bgmIdle = 0; return; }
+    if (!bgmTouched || bgmRetryT || bgmCrossfading || bgmSynthOnly() || cgMuted || cgAdActive || !(save.settings.bgm || previewRecordId) || bgmHeld) { bgmIdle = 0; return; }
+    if (d.paused && !d.ended) { // 不是玩家按的暫停：被別的 App、通知、別的分頁搶走聲音，或上次播放被擋
+      bgmIdle = (document.hidden && !bgmJump) || Date.now() - bgmPlugAt < 9000 ? 0 : bgmIdle + 1;
+      if (bgmIdle >= 2) { bgmIdle = 0; bgmRevive(); }
+      return;
+    }
+    if (d.currentTime !== bgmAt && ++bgmFine > 9) bgmBack = 0; // 好好播了半分鐘，才重新給機會
     bgmIdle = d.ended || d.currentTime === bgmAt ? bgmIdle + 1 : 0;
     bgmAt = d.currentTime;
     if (bgmIdle < (d.ended ? 1 : d.currentTime ? 3 : 10)) return; // 還沒開始播＝還在下載，慢網路要多等
@@ -2074,11 +2116,10 @@
     deck.addEventListener('loadeddata', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
     deck.addEventListener('canplay', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
     deck.addEventListener('canplaythrough', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
-    deck.addEventListener('timeupdate', () => { // 快播完時先抓下一張，換歌才不會空一段
-      if (idx !== bgmActiveIdx || bgmCrossfading || bgmSourceMode !== 'file' || !shuffling() || !(deck.duration - deck.currentTime < 25)) return;
-      shuffleFill();
-      const next = bgmDecks[1 - idx], url = `./bgm_${shuffleBag[shuffleBag.length - 1]}.mp3?v=22`;
-      if (next.getAttribute('src') !== url) { next.preload = 'auto'; next.src = url; next.load(); }
+    deck.addEventListener('playing', () => { if (idx === bgmActiveIdx) { bgmJump = false; bgmTell(); } });
+    deck.addEventListener('timeupdate', () => { // 播順了就先抓下一張
+      if (idx !== bgmActiveIdx || bgmCrossfading || bgmSourceMode !== 'file' || !shuffling() || !(deck.currentTime > 15 || deck.duration - deck.currentTime < 40)) return;
+      bgmFetchNext();
     });
     deck.addEventListener('ended', () => {
       if (idx !== bgmActiveIdx) return;
@@ -2511,6 +2552,7 @@
       if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
     } else {
       if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+      bgmHeld = false; bgmBack = 0;
       syncBgmLoop();
     }
   });
@@ -2518,7 +2560,7 @@
   let deckBlessed = false;
   function unlockAudioOnGesture(e) {
     const first = !bgmTouched;
-    bgmTouched = true;
+    bgmTouched = true; bgmHeld = false; // 碰了遊戲＝回來玩了
     if (!save.settings.bgm && !previewRecordId) return;
     if (decksLocked) getAudio(); // 先接上音量旋鈕再播，不然第一秒會是最大聲
     if (decksLocked && !deckBlessed && e && e.type !== 'pointerdown') { deckBlessed = true; const d = bgmDecks[1 - bgmActiveIdx]; if (d.paused) { d.play().catch(() => {}); d.pause(); } } // 另一個播放器也要趁這一下碰過，換地區時才放得出來
@@ -4462,12 +4504,13 @@
   // 第 10～15 關同日接順（使用者：「讓三萬二跳八萬五變平順」）：末波原本 32000→85000，現在每關約 1.1～1.3 倍；第 16 關起不動
   // 第 10～30 關整段拉高（2026-12-25 使用者：「關卡必須要有挑戰性，全部都一下通過就沒感覺了」）：他用天下布武印三魂、改造全滿、沒有回饋品，隨便打第 30 關賺 260 萬、湊出兩個三星風車賺 809 萬，機器人同配備約 65 萬
   // 第 11～29 關第 2～5 波重量（2026-12-29 拿掉拍台）：同一個機器人拿掉前後各 80 局逐關比，少賺多少就降多少；前 9 關與每關第一波本來就照不拍台的人訂，不動
+  // 第 12～29 關第 3～5 波再拉高（2027-01-03 使用者：「帳單還是很鬆啊」）：他第 24 關賺 157 萬，是機器人中位數的 19.5 倍，原本只當 4.5～7 倍
   const EARLY_BILLS = [
     [350, 930, 1950], [400, 1000, 2050, 3600, 5500], [320, 880, 1750, 3000, 4900], [500, 1700, 3900, 7000, 10500], [500, 1650, 3500, 6500, 11000], [750, 2500, 5800, 10800, 17000],
-    [600, 2200, 5000, 10500, 17500], [1000, 3800, 8500, 16000, 25500], [1000, 3800, 8800, 18300, 31800], [1250, 4800, 11500, 24000, 54000], [1250, 4900, 14000, 41000, 91000], [1450, 5400, 18000, 61000, 135000],
-    [1600, 6400, 25000, 100000, 225000], [1600, 5800, 21000, 76000, 170000], [1650, 7000, 30000, 130000, 285000], [3500, 16000, 59000, 220000, 480000], [3100, 13000, 51000, 210000, 460000], [3700, 16000, 67000, 280000, 630000],
-    [2600, 9000, 35000, 135000, 305000], [3200, 17000, 69000, 285000, 625000], [3100, 18000, 89000, 440000, 970000], [3100, 13000, 60000, 275000, 605000], [2500, 14500, 68000, 320000, 700000], [4700, 18500, 85000, 390000, 855000],
-    [3600, 14000, 61000, 260000, 580000], [7500, 26500, 105000, 420000, 935000], [8500, 35000, 140000, 580000, 1300000], [9500, 42000, 195000, 925000, 2040000], [9500, 47000, 240000, 1450000, 3200000], [12000, 69000, 390000, 2200000, 5000000]
+    [600, 2200, 5000, 10500, 17500], [1000, 3800, 8500, 16000, 25500], [1000, 3800, 8800, 18300, 31800], [1250, 4800, 11500, 24000, 54000], [1250, 4900, 14000, 41000, 91000], [1450, 5400, 19000, 69000, 153000],
+    [1600, 6400, 26000, 115000, 255000], [1600, 5800, 25000, 130000, 285000], [1650, 7000, 32000, 160000, 350000], [3500, 16000, 63000, 265000, 590000], [3100, 13000, 56000, 275000, 610000], [3700, 16000, 78000, 430000, 960000],
+    [2600, 9000, 44000, 255000, 565000], [3200, 17000, 79000, 420000, 930000], [3100, 18000, 105000, 675000, 1500000], [3100, 13000, 72000, 455000, 1010000], [2500, 14500, 81000, 520000, 1150000], [4700, 18500, 98000, 580000, 1290000],
+    [3600, 14000, 68000, 360000, 800000], [7500, 26500, 110000, 510000, 1130000], [8500, 35000, 155000, 790000, 1750000], [9500, 42000, 210000, 1100000, 2500000], [9500, 47000, 250000, 1700000, 3750000], [12000, 69000, 390000, 2200000, 5000000]
   ];
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
@@ -5219,7 +5262,7 @@
     { id: 'swap',    glyph: '換',    now: () => (save.wonMarbles || []).filter(id => MARBLES.some(m => m.id === id)).length, t: n => [`${n} 種彈珠過關`, `${n}種の玉でクリア`, `Win with ${n} marbles`], tiers: [[3, 35], [6, 90], [10, 210]] },
     { id: 'schools', glyph: '派',    now: () => (save.wonSects || []).filter(id => SECTS[id]).length, t: n => [`${n} 種流派過關`, `${n}流派でクリア`, `Win with ${n} builds`], tiers: [[2, 35], [4, 90], [6, 210]] }
   ];
-  // 木札上的短名、四排怎麼分
+  // 點開看每一級時的短名
   const ACH_TAG = {
     stage: ['過關', 'クリア', 'Stages'], conquer: ['制霸', '制覇', 'Regions'], boss: ['社長', '社長', 'Boss'], waves: ['過波', '波', 'Waves'], endless: ['無盡', '無尽', 'Endless'],
     cash: ['賺錢', '売上', 'Cash'], jackpot: ['大當', '大当り', 'Jackpot'], star3: ['三星', '三つ星', '3 Stars'], link: ['連動', '連動', 'Relay'], balls: ['打珠', '玉打ち', 'Balls'],
@@ -5228,14 +5271,6 @@
     clutch: ['險勝', '辛勝', 'Clutch'], oneball: ['一珠', '一発', 'One Ball'], streak: ['連中', '連続', 'Streak'], bare: ['空手', '素手', 'Bare'], regular: ['熟客', '常連', 'Friends'],
     voyage: ['長旅', '長旅', 'Voyage'], five: ['五福', '五福', 'All Five'], rich: ['大賺', '大儲け', 'Big Win'], swap: ['換手', '玉替え', 'Swaps'], schools: ['各派', '流派', 'Builds']
   };
-  const ACH_RACKS = [
-    [['闖關', '道中', 'Journey'], ['stage', 'conquer', 'boss', 'waves', 'endless']],
-    [['手藝', '腕前', 'Skill'], ['cash', 'jackpot', 'star3', 'link', 'balls']],
-    [['收藏', '収集', 'Collection'], ['relicrun', 'relics', 'marbles', 'keeps', 'polish']],
-    [['每天來', '日々', 'Regular'], ['gear', 'quests', 'daily', 'bots', 'online']],
-    [['奇遇', '名場面', 'Moments'], ['clutch', 'oneball', 'streak', 'bare', 'regular']],
-    [['花樣', '多彩', 'Variety'], ['voyage', 'five', 'rich', 'swap', 'schools']]
-  ];
   const ACH_TOTAL = ACH_CHAINS.reduce((a, c) => a + c.tiers.length, 0);
   function achNum(n) { return n >= 1e6 ? L(`${n / 1e4} 萬`, `${n / 1e4}万`, `${n / 1e6}M`) : n >= 1e4 ? L(`${Math.floor(n / 1e3) / 10} 萬`, `${Math.floor(n / 1e3) / 10}万`, `${Math.floor(n / 1e3)}K`) : Math.floor(n).toLocaleString('en-US'); }
   const achTierId = (c, i) => c.tiers[i][2] || `${c.id}:${c.tiers[i][0]}`;
@@ -7271,7 +7306,7 @@
     el.id = 'backShow';
     el.className = `modal back-show${full ? ' full' : ''}`; // 整張亮完：底下是介紹，按「繼續」才走
     el.innerHTML = `<div class="bs-stage"><div class="bs-board"><canvas></canvas></div></div>
-      ${first ? `<div class="bs-talk"><canvas width="240" height="300"></canvas><div><b>${escHtml(patronName('nail'))}</b><p>${L('「牆上這幅燈畫，是你爺爺做的。」', '「壁のこの明かりの絵は、お爺さんが作ったんだ。」', '"Your grandpa made this light picture."')}</p><p>${L('「過一關亮一段，三關都過才看得到整張。」', '「1台クリアで少し光る。3台で絵が全部見えるよ。」', '"Each clear lights a part. Clear three to see it all."')}</p><button type="button" class="show-btn" data-go>${L('點亮', '明かりをつける', 'Light it')}</button></div></div>` : ''}
+      ${first ? `<div class="bs-talk"><canvas width="240" height="300"></canvas><div><b>${escHtml(patronName('nail'))}</b><p>${L('「你爺爺每到一家店修台子，就做一幅燈畫掛在牆上。」', '「お爺さんは台を直しに行くたび、その店の壁に明かりの絵を掛けた。」', '"Every shop your grandpa fixed, he hung a light picture on its wall."')}</p><p>${L('「台子打通了，燈才會亮。三關都過，就看得到整張。」', '「台をクリアすると明かりがつく。3台で絵が全部見えるよ。」', '"Beat a board and part of it lights. Beat all three to see it whole."')}</p><button type="button" class="show-btn" data-go>${L('點亮', '明かりをつける', 'Light it')}</button></div></div>` : ''}
       ${full ? `<div class="bs-full">${backCard(ch, lit)}<div class="show-actions"><button type="button" class="show-btn" data-next>${L('繼續', '次へ', 'Continue')}</button></div></div>` : `<div class="bs-name"><b>${escHtml(backText(ch, 0))}</b>${backPips(lit)}${first ? `<small>${L('手帖裡看得到', '手帖で見られる', 'See it in your notebook')}</small>` : ''}</div>`}`;
     (endModal.parentNode || document.body).appendChild(el);
     const board = el.querySelector('.bs-board'), back = board.querySelector('canvas'), box = el.querySelector('.bs-stage');
@@ -8861,6 +8896,14 @@
         vistaCard.addEventListener('click', () => vistaCard.classList.toggle('open'));
         startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), activeChapter, `./vista_ch${activeChapter}.webp`);
         startVistaLive(vistaCard.querySelector('.vista-art-img'), vistaCard.querySelector('.vista-fx-cv'), activeChapter, 50);
+        if (BACK_PRINTS[activeChapter]) { // 這家店牆上的燈畫：三關亮幾段在這裡就看得到，點了看大張（2027-01-03 使用者：「名畫跟這遊戲的銜接合理了嗎」）
+          const ch = activeChapter, lp = document.createElement('button');
+          lp.type = 'button'; lp.className = 'vista-print'; lp.innerHTML = '<canvas></canvas>';
+          lp.setAttribute('aria-label', `${L('燈畫', '明かりの絵', 'Light picture')}：${backText(ch, 0)} ${backLit(ch).filter(Boolean).length} / 3`);
+          lp.addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); openBackView(ch); });
+          vistaCard.querySelector('.vista-inner').appendChild(lp);
+          backData(ch).then(({ B, d }) => { if (!lp.isConnected) return; const cv = lp.firstChild; cv.style.aspectRatio = B.ratio(ch); backFit(cv, B, ch, cv.clientWidth); B.draw(cv, d, backLit(ch)); lp.classList.add('on'); }).catch(() => lp.remove());
+        }
         hubContent.appendChild(vistaCard);
 
         if (regionStages.some(st => isStageUnlocked(st) && stageEntryFee(st) > save.gems)) {
@@ -9186,7 +9229,7 @@
       const achBar = (c, s) => `<span class="ach-bar"><u style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></u><i>${c.money ? '$' : ''}${achNum(Math.min(s.cur, s.goal))} / ${achNum(s.goal)}</i></span>`;
       const achTake = c => { if (achClaim(c)) { persist(); sfxChinJara(); renderHub(); } };
       const states = ACH_CHAINS.map(c => ({ c, s: achState(c) }));
-      // 沒拿過＝空掛勾，拿過＝素木，過半＝紺漆，全拿＝黑漆金字，能領＝朱紅寫著獎勵。底下一條是離下一級多遠；點一塊看每一級
+      // 一塊寫三件事：要做什麼、做到哪、給多少（2027-01-03 使用者：「成就頁其實不太直觀」，原本只有兩個字的名字）。點一塊看每一級
       const openAch = c => {
         const s = achState(c), old = document.getElementById('featModal');
         if (old) old.remove();
@@ -9211,16 +9254,23 @@
       const wall = document.createElement('div');
       wall.className = 'ach-wall full-span-card';
       wall.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-      ACH_RACKS.forEach(([name, ids]) => {
-        wall.insertAdjacentHTML('beforeend', `<h4>${L(...name)}</h4>`);
+      // 能領的最前面，再來是離下一級最近的，全拿的收在最後
+      const near = ({ s }) => Math.min(1, s.cur / s.goal);
+      [
+        [L('可以領', '受け取れる', 'Ready'), states.filter(x => x.s.ready)],
+        [L('快到了', 'もうすぐ', 'Up next'), states.filter(x => !x.s.ready && !x.s.done).sort((x, y) => near(y) - near(x))],
+        [L('全部拿到', '達成', 'Done'), states.filter(x => x.s.done)]
+      ].forEach(([name, list]) => {
+        if (!list.length) return;
+        wall.insertAdjacentHTML('beforeend', `<h4>${name}</h4>`);
         const rack = document.createElement('div');
-        rack.className = 'ach-rack';
-        ids.forEach(id => {
-          const { c, s } = states.find(x => x.c.id === id), got = achClaimedN(c), b = document.createElement('button');
+        rack.className = 'ach-list';
+        list.forEach(({ c, s }) => {
+          const b = document.createElement('button'), go = achName(c, s.goal);
           b.type = 'button';
-          b.className = `ach-fuda ${s.done ? 'full' : got * 2 >= c.tiers.length ? 'half' : got ? 'some' : 'none'}${s.ready ? ' ready' : ''}`;
-          b.setAttribute('aria-label', `${L(...ACH_TAG[id])} ${got} / ${c.tiers.length}${s.ready ? ` ${L('領取', '受取', 'Claim')} +${s.reward}` : ''}`);
-          b.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><b>${L(...ACH_TAG[id])}</b>${s.ready ? `<em>+${s.reward}</em>` : s.done ? '' : `<u><i style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></i></u>`}`;
+          b.className = `ach-item${s.ready ? ' ready' : s.done ? ' full' : ''}`;
+          b.setAttribute('aria-label', `${go} ${s.ready ? `${L('領取', '受取', 'Claim')} +${s.reward}` : s.done ? '✓' : `${achNum(s.cur)} / ${achNum(s.goal)}`}`);
+          b.innerHTML = `<span class="ach-ico">${achIcon(c)}</span><b>${escHtml(go)}</b>${s.done ? '<em>✓</em>' : s.ready ? `<em>${L('領取', '受取', 'Claim')} +${s.reward}</em>` : `${achBar(c, s)}<small>+${s.reward}</small>`}`;
           b.addEventListener('click', () => { if (s.ready) { achTake(c); return; } sfxWoodThud(); openAch(c); });
           rack.appendChild(b);
         });
@@ -23202,14 +23252,14 @@
   // 同一種還亮著就不能再放（不疊加、不延長），不同種可以同時亮（使用者同日定）
   // 放、領、加成的規則在 supabase/hanabi.sql；演出在 hanabi.js（要用到才下載）。後台沒裝或沒網路就整個不出現
   const HB_KINDS = [
-    { id: 'kiku', name: ['菊', '菊', 'KIKU'], cost: 3000, seats: 30, mins: 10, fx: ['開局多 1 顆珠', '最初の波 玉+1', '+1 marble to start'], tag: ['珠+1', '玉+1', '+1 marble'] },
-    { id: 'yanagi', name: ['柳', '柳', 'YANAGI'], cost: 4500, seats: 45, mins: 15, fx: ['開局多開 3 層花瓣', '最初の花弁+3枚', '+3 petals to start'], tag: ['花瓣+3', '花弁+3', '+3 petals'] },
-    { id: 'senrin', name: ['千輪', '千輪', 'SENRIN'], cost: 6000, seats: 60, mins: 20, fx: ['開局多 2 個零件', '最初の部品+2', '+2 parts to start'], tag: ['零件+2', '部品+2', '+2 parts'] },
-    { id: 'kingyo', name: ['飛星', '飛び星', 'STARS'], cost: 9000, seats: 90, mins: 25, fx: ['帳單少 5%', '請求額 5%引き', 'Bills −5%'], tag: ['帳單−5%', '請求額−5%', 'bills −5%'] },
-    { id: 'shaku', name: ['尺玉', '尺玉', 'SHAKU'], cost: 12000, seats: 120, mins: 30, fx: ['開局送 1 件小物', '最初に縁起物ひとつ', '1 free relic to start'], tag: ['小物+1', '縁起物+1', '+1 relic'] }
+    { id: 'kiku', name: ['菊', '菊', 'KIKU'], cost: 5000, seats: 50, mins: 10, fx: ['開局多 1 顆珠', '最初の波 玉+1', '+1 marble to start'], tag: ['珠+1', '玉+1', '+1 marble'] },
+    { id: 'yanagi', name: ['柳', '柳', 'YANAGI'], cost: 7500, seats: 75, mins: 15, fx: ['開局多開 3 層花瓣', '最初の花弁+3枚', '+3 petals to start'], tag: ['花瓣+3', '花弁+3', '+3 petals'] },
+    { id: 'senrin', name: ['千輪', '千輪', 'SENRIN'], cost: 10000, seats: 100, mins: 20, fx: ['開局多 2 個零件', '最初の部品+2', '+2 parts to start'], tag: ['零件+2', '部品+2', '+2 parts'] },
+    { id: 'kingyo', name: ['飛星', '飛び星', 'STARS'], cost: 15000, seats: 150, mins: 25, fx: ['帳單少 5%', '請求額 5%引き', 'Bills −5%'], tag: ['帳單−5%', '請求額−5%', 'bills −5%'] },
+    { id: 'shaku', name: ['尺玉', '尺玉', 'SHAKU'], cost: 20000, seats: 200, mins: 30, fx: ['開局送 1 件小物', '最初に縁起物ひとつ', '1 free relic to start'], tag: ['小物+1', '縁起物+1', '+1 relic'] }
   ];
-  const HB_TIP = 50, HB_DAY = 3; // 每人領多少、一天放幾發（伺服器也擋）
-  const hb = { ok: false, dead: false, at: 0, off: 0, lit: {}, my: [], shots: [], poll: null, firing: false, win: null, page: null, calm: 0 };
+  const HB_TIP = 50, HB_DAY = 3, HB_WORDS = 20; // 每人領多少、一天放幾發（伺服器也擋）
+  const hb = { ok: false, dead: false, at: 0, off: 0, lit: {}, my: [], shots: [], talk: false, poll: null, firing: false, win: null, page: null, calm: 0 };
   let hbRpc = ladderRpc, hbArt = null;
   const hbSave = () => { const h = save.hanabi; return h && Array.isArray(h.seen) ? h : (save.hanabi = { seen: [], pend: null }); };
   const hbNow = () => Date.now() + hb.off; // 用伺服器的時間，手機時鐘不準也沒關係
@@ -23234,14 +23284,21 @@
     if (hb.dead) return Promise.reject(new Error('off'));
     const asked = hbSave().pend; // 問的當下還沒送出的那一發，這次的回答不算數
     return hb.poll || (hb.poll = hbRpc('hanabi_now', {}).then(d => {
-      hb.at = Date.now(); hb.ok = true; hb.off = Date.parse(d.now) - Date.now(); hb.lit = Object.fromEntries(Object.entries(d.lit || {}).map(([k, t]) => [k, Date.parse(t)])); hb.my = d.my || []; hb.shots = d.shots || [];
+      hb.at = Date.now(); hb.ok = true; hb.off = Date.parse(d.now) - Date.now(); hb.lit = Object.fromEntries(Object.entries(d.lit || {}).map(([k, t]) => [k, Date.parse(t)])); hb.my = d.my || []; hb.talk = !!d.talk; hb.shots = d.shots || [];
       const p = hbSave().pend; // 上次送出後斷線：伺服器有收到就補扣，沒收到就當沒發生
       if (p && !hb.firing) { if (hb.my.includes(p.id)) hbCharge(p.id); else if (asked && asked.id === p.id) { save.hanabi.pend = null; persist(); } }
     }, e => { hb.at = Date.now(); if (/ 404\b/.test(String(e && e.message))) hb.dead = true; throw e; }).finally(() => { hb.poll = null; }));
   }
   const hbOpenTo = () => hb.ok && !hb.dead && save.tutorialDone && (save.clearedStages || []).length >= 3;
   const hbNext = () => hb.shots.filter(s => !s.mine && !hbSave().seen.includes(s.id) && hbNow() - Date.parse(s.at) < 6e5).pop(); // 舊的先看
-  const hbLine = tip => (tip ? L('「接好，這是給你的！」', '「ほら、受け取って！」', '“Catch! This one’s yours.”') : L('「一起看花火吧！」', '「一緒に花火を見よう！」', '“Come watch the fireworks!”'));
+  const hbCut = t => Array.from(String(t || '').replace(/\s+/g, ' ').trim()).slice(0, HB_WORDS).join('');
+  const hbLine = (tip, msg) => (!tip && msg ? L(`「${msg}」`, `「${msg}」`, `“${msg}”`) : tip ? L('「接好，這是給你的！」', '「ほら、受け取って！」', '“Catch! This one’s yours.”') : L('「一起看花火吧！」', '「一緒に花火を見よう！」', '“Come watch the fireworks!”'));
+  // 別人寫的那句話旁邊的「檢舉」：按了自己馬上看不到，兩個人檢舉就全服收起來
+  function hbFlag(s, after) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hb-flag'; b.textContent = L('檢舉', '通報', 'Report');
+    b.addEventListener('click', e => { e.stopPropagation(); s.msg = ''; after(); hbRpc('hanabi_report', { p_id: s.id }).then(() => walletToast(L('收到，這句不會再出現', '受け付けました。もう表示しません', 'Got it. You won’t see it again'))).catch(() => walletToast(L('沒送出去，連上線再試', '送れませんでした。通信を確認してください', 'Not sent. Check your connection'))); });
+    return b;
+  }
   const hbSound = loud => () => (save.settings.sfx && audioCtx ? { ac: audioCtx, vol: sfxScale() * loud } : null);
   const hbBuzz = p => { if (save.settings.shake && navigator.vibrate) navigator.vibrate(p); };
   // 回覆 again＝以前領過，那次沒收到回覆才補。
@@ -23263,7 +23320,7 @@
     const who = document.createElement('div'), say = document.createElement('div');
     who.className = 'greet-who hb-who enter'; who.innerHTML = '<canvas width="150" height="180"></canvas>';
     say.className = 'guest-say greet-say hb-line pop'; say.setAttribute('role', 'status');
-    say.innerHTML = `<b>${escHtml(s.name)}</b><span>${escHtml(hbLine(tip))}</span>`;
+    say.innerHTML = `<b>${escHtml(s.name)}</b><span>${escHtml(hbLine(tip, s.msg))}</span>`; if (!tip && s.msg) say.appendChild(hbFlag(s, () => say.remove()));
     vista.appendChild(who); hero.appendChild(say);
     if (window.drawStoryGuest) window.drawStoryGuest(who.firstChild, s.doll);
     say.style.top = `${vista.offsetTop + Math.max(4, vista.offsetHeight - 14 - say.offsetHeight)}px`;
@@ -23292,7 +23349,7 @@
       const at = () => w.el.closest('.parlor-hero-card');
       w.E = A.create(w.el, { hub: true, still: stillMotion(), hold: () => hubCovered() || document.hidden, sound: hbSound(0.4), gone: hbStop });
       w.E.perform(s.kind, {
-        open: () => { const h = at(); if (h) hbSay(h, s, false, 2.8); },
+        open: () => { const h = at(); if (h) hbSay(h, s, false, s.msg ? 5 : 2.8); },
         main: () => {
           hbSee(s.id); const h = at(); if (!h || !s.tip) return false;
           hbSay(h, s, true, 3);
@@ -23348,30 +23405,33 @@
     el.innerHTML = `<div class="hb-app"><div class="hb-stage"></div>
       <div class="hb-top"><button class="hb-back" type="button">‹ ${L('返回', '戻る', 'Back')}</button><div class="hb-side"><div class="hb-gold"><i class="pu ingot"></i><span></span></div></div></div>
       <div class="hb-say"><p><b></b><span></span></p><canvas width="240" height="300"></canvas></div>
-      <div class="hb-panel"><div class="hb-rack"></div><div class="hb-info"></div><div class="hb-act"><button class="hb-look" type="button"></button><button class="hb-fire" type="button"></button></div></div></div>`;
+      <div class="hb-panel"><div class="hb-rack"></div><label class="hb-word"><b>${L('想對大家說什麼？', 'みんなにひとこと', 'Say something to everyone')}</b><input type="text" maxlength="${HB_WORDS}" enterkeyhint="done" autocomplete="off" placeholder="${L('一起看花火吧！', '一緒に花火を見よう！', 'Come watch the fireworks!')}"><i></i></label><div class="hb-info"></div><div class="hb-act"><button class="hb-look" type="button"></button><button class="hb-fire" type="button"></button></div></div></div>`;
     document.body.appendChild(el); document.body.classList.add('hb-on');
     const $q = c => el.querySelector(c), app = $q('.hb-app'), fire = $q('.hb-fire'), say = $q('.hb-say');
     const look = $q('.hb-look');
     let E = null, pick = 0, ask = 0, note = '', sayT = 0, wait = 2, demo = false; // 一打開選最便宜的，不要替玩家選貴的
+    const word = $q('.hb-word input'), count = () => { $q('.hb-word i').textContent = `${Array.from(word.value).length}/${HB_WORDS}`; };
+    word.addEventListener('input', count); word.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) word.blur(); }); count();
     const full = () => hb.my.length >= HB_DAY;
     const paint = () => {
       const k = HB_KINDS[pick], lit = hbLeft(k.id) > 0;
       $q('.hb-gold span').textContent = comma(save.gems);
+      $q('.hb-panel').classList.toggle('talk', !!ask && !!hb.talk); // 點火再問一次的那一步，花火玉換成寫一句話的格子
       [...$q('.hb-rack').children].forEach((b, i) => { b.className = i === pick ? 'on' : ''; b.setAttribute('aria-pressed', i === pick); const on = hbLeft(HB_KINDS[i].id) > 0; b.classList.toggle('lit', on); b.lastChild.textContent = on ? hbClock(HB_KINDS[i].id) : comma(HB_KINDS[i].cost); });
       $q('.hb-info').textContent = note || (lit ? L(...k.fx) : L(`全服${k.fx[0]}・${k.mins} 分鐘`, `全員 ${k.fx[1]}・${k.mins}分`, `Everyone: ${k.fx[2]} · ${k.mins} min`));
       if (ask) $q('.hb-info').textContent = L(`花 ${comma(k.cost)} 金錠，放給大家看？`, `金塊 ${comma(k.cost)} で、みんなに打ち上げる？`, `Spend ${comma(k.cost)} ingots to light it for everyone?`);
       look.textContent = ask ? L('先不要', 'やめる', 'Not now') : L('試放', '試し打ち', 'Try it');
       fire.textContent = hb.firing ? '…' : ask ? L('放', '打つ', 'Light it') : lit ? L('還亮著', 'まだ咲いてます', 'Still lit') : full() ? L('明天再放', 'また明日', 'Back tomorrow') : L(`點火　${comma(k.cost)}`, `点火　${comma(k.cost)}`, `Light · ${comma(k.cost)}`);
     };
-    const speak = (name, doll, tip, secs) => {
+    const speak = (name, doll, tip, secs, s) => {
       const v = say.querySelector('canvas'); if (window.drawStoryCut && v.dataset.id !== doll) { v.dataset.id = doll; window.drawStoryCut(v, doll); }
-      say.querySelector('b').textContent = name; say.querySelector('span').textContent = hbLine(tip); say.classList.add('on');
+      say.querySelector('b').textContent = name; say.querySelector('span').textContent = hbLine(tip, s && s.msg); const f = say.querySelector('.hb-flag'); if (f) f.remove(); if (!tip && s && s.msg && !s.mine) say.querySelector('p').appendChild(hbFlag(s, () => say.classList.remove('on'))); say.classList.add('on');
       clearTimeout(sayT); sayT = setTimeout(() => say.classList.remove('on'), secs * 1000);
     };
-    const play = (s, kind) => {
+    const play = (s, kind, mine) => {
       app.classList.add('show'); if (s) hbClaim(s);
       E.perform(kind, {
-        open: () => speak(s ? s.name : ladderName(), s ? s.doll : dollMine(), false, 2.8),
+        open: () => speak(s ? s.name : ladderName(), s ? s.doll : dollMine(), false, (s || mine || {}).msg ? 5 : 2.8, s || mine),
         main: () => { if (!s) return false; hbSee(s.id); const tip = !!s.tip && !s.got; if (tip) { s.got = true; speak(s.name, s.doll, true, 3); } return tip; },
         end: () => { app.classList.remove('show'); say.classList.remove('on'); wait = 2; paint(); }
       });
@@ -23383,14 +23443,15 @@
       const cut = L('連不上，連線後再確認', 'つながりません。あとで確認します', 'No connection. We’ll check later');
       if (hbSave().pend) { await hbPoll().catch(() => {}); if (hbSave().pend) { note = cut; paint(); return; } if (hb.page !== me || save.gems < k.cost || hbLeft(k.id) > 0) { paint(); return; } } // 上一發還不知道有沒有送到，先問清楚
       hb.firing = true; note = ''; paint();
-      const id = crypto.randomUUID(); let sent = false;
+      const id = crypto.randomUUID(), msg = hb.talk ? hbCut(word.value) : ''; let sent = false;
       try {
         save.hanabi = { ...hbSave(), pend: { id, kind: k.id } }; persist(); // 先記下來再送：送到一半斷線，下次問伺服器就知道要不要扣
-        const r = await hbRpc('hanabi_fire', { p_id: id, p_kind: k.id, p_name: ladderName(), p_doll: dollMine() });
+        const r = await hbRpc('hanabi_fire', { p_id: id, p_kind: k.id, p_name: ladderName(), p_doll: dollMine(), ...(hb.talk ? { p_msg: msg } : {}) });
         hbCharge(id); hb.lit = { ...hb.lit, [k.id]: Date.parse(r.until) }; hb.my = hb.my.concat(id); sent = true;
       } catch (e) {
         const m = String(e && e.message);
         if (/daily limit/.test(m)) { save.hanabi.pend = null; persist(); hb.at = 0; note = L('今天放滿 3 發了', '今日はもう3発打ちました', 'That’s all 3 for today'); }
+        else if (/bad words|muted/.test(m)) { save.hanabi.pend = null; persist(); note = /muted/.test(m) ? L('你的話被檢舉過，先空著再放', '通報があったため、今は書けません', 'You were reported. Leave it blank') : L('這句話不能放，換一句', 'この言葉は使えません', 'Can’t show that. Try other words'); }
         else if (/still lit/.test(m)) { save.hanabi.pend = null; persist(); note = L('剛剛有人放了這種', 'ひと足先に誰かが打ちました', 'Someone just lit this one'); }
         else { hb.at = 0; note = cut; }
       }
@@ -23399,7 +23460,7 @@
         await hbPoll().then(() => { if (hb.my.includes(id)) { sent = true; note = ''; } else if (note === cut) note = L('沒放成，沒有扣金錠', '打てませんでした。金塊は減っていません', 'It didn’t go off. Nothing was charged'); }).catch(() => {});
       }
       if (hb.page !== me) return;
-      paint(); if (sent) play(null, k.id);
+      paint(); if (sent) { word.value = ''; count(); play(null, k.id, { msg, mine: true }); }
     }
     fire.addEventListener('click', () => {
       getAudio(); if (hb.firing || !E || !E.idle || full() || hbLeft(HB_KINDS[pick].id) > 0) return;
@@ -28286,7 +28347,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, replayKind, replayBase, rewardFee, REPLAY_TIP, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, starLesson, coachMaskSync, canCloseEarly, autoFireTick, HUB_TOURS, RUN_TOURS, TOUR_OLD, tourSeen, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
-      HOST_ME, hostSays, mailEnv: () => ({ doc: document, win: window }), addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      HOST_ME, hostSays, mailEnv: () => ({ doc: document, win: window }), addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

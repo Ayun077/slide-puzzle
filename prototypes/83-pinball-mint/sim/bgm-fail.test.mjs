@@ -10,4 +10,6 @@ assert.equal(n, guarded, '只有「跟手機音樂並存」模式能用合成配
 const on = s.slice(s.indexOf('function shuffleOn()'), s.indexOf('let bgmIdle'));
 assert.ok(!/1 - |bgmActiveIdx =|switchBgmTo/.test(on) && !s.includes('switchBgmTo(shuffleNext())'), '隨機換歌要用同一個播放器，換到另一個在 iPhone 會被擋');
 assert.ok(/setInterval\(bgmWatch/.test(s), '卡住時要有人接下去');
+assert.ok(/URL\.createObjectURL\(b\)/.test(s) && /bgmFetchNext\(\)/.test(s), '下一張要先整首抓好');
+assert.ok(/bgmIdle >= 2\) \{ bgmIdle = 0; bgmRevive\(\)/.test(s) && /setActionHandler\('pause', \(\) => \{ bgmHeld = true/.test(s), '被別的聲音打斷要自己接回來，玩家按的暫停不算');
 console.log('唱片下載失敗：通過');
