@@ -30,3 +30,10 @@ html.nv .nv-sub2 { display: flex; justify-content: center; gap: 22px; padding: 2
 .nv-sub2 button { min-height: 40px; padding: 0 6px; background: none; border: 0; border-bottom: 3px solid transparent; color: inherit; font: 900 16px/1 var(--font-display); opacity: 0.7; cursor: pointer; }
 .nv-sub2 button.on { border-color: #ff7d6a; opacity: 1; }
 .nv-pick em { font-style: normal; padding: 5px 8px 6px; margin-right: -6px; border-radius: 5px; background: #29211f; color: #eae3d0; }
+/* 沒有翻頁鈕了，客人往右站；來兩位時選關牌只留「選關」 */
+html.nv .hub-guests { right: 10px; }
+html.nv .parlor-vista-wrap:has(.hub-guests button + button) .nv-pick { padding: 0 5px; font-size: 0; gap: 0; } html.nv .parlor-vista-wrap:has(.hub-guests button + button) .nv-pick span { display: none; } html.nv .parlor-vista-wrap:has(.hub-guests button + button) .nv-pick em { margin: 0; font-size: 16px; }
+/* 齒輪一律三列、一列四個：招牌收掉後矮螢幕也放得下 */
+html.nv #hubContent .gwall-board.gwall-board { grid-template-columns: repeat(4, min(25%, max(58px, calc((100dvh - 378px) / 3)))); justify-content: center; }
+html.nv #hubContent .gwall-board .gwall-tag { display: block; } html.nv #hubContent .gwall-cell.sel::after { display: none; }
+@media (max-height: 640px) { html.nv .gwall-big { min-height: 138px; } }

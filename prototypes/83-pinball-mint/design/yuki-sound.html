@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜雪小屋 聲音試聽</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #29211f; color: #29211f; font: 900 18px/1.3 "Noto Serif TC", "Songti TC", serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 14px 12px 30px; }
+  h1 { margin: 4px 2px 14px; font-size: 22px; color: #eae3d0; }
+  section { margin-bottom: 12px; padding: 12px; background: #eae3d0; border-radius: 6px; }
+  section.old { background: #b9ae95; }
+  h2 { margin: 0 0 10px; font-size: 20px; }
+  .row { display: flex; gap: 8px; }
+  button { flex: 1; min-height: 50px; border: 0; border-radius: 6px; background: #29211f; color: #eae3d0; font: inherit; cursor: pointer; }
+  button.go { background: #ff7d6a; color: #29211f; }
+  button:active { transform: translateY(2px); }
+</style>
+</head>
+<body>
+<main><h1>夜雪小屋</h1></main>
+<script>
+// 聲音是用遊戲的敲擊聲引擎先做好的，音量照遊戲。做法（參數）寫在 yuki-sound/spec.json
+const VOL = {"0":[0.44,0.15],"1":[0.42,0.5],"2":[0.36,0.4],"3":[0.34,0.38]}, NAMES = ['原本', '1　踩進厚雪，屋頂的雪滑下來', '2　敲木屋的門', '3　木頭輕響，遠處一聲鐘'];
+let ac = null, job = 0; const bufs = {};
+const load = async u => bufs[u] || (bufs[u] = await ac.decodeAudioData(await (await fetch(u)).arrayBuffer()));
+const ready = async k => { ac = ac || new AudioContext(); await ac.resume(); return Promise.all(['hit', 'land'].map(n => load('yuki-sound/' + k + '-' + n + '.wav'))); };
+const play = (b, v, rate = 1) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v; s.connect(g); g.connect(ac.destination); s.start(); };
+NAMES.forEach((name, k) => {
+  const box = document.createElement('section'); box.className = k ? '' : 'old';
+  box.innerHTML = '<h2>' + name + '</h2><div class="row"><button>撞到</button><button>落袋</button><button class="go">打一顆</button></div>';
+  const [a, b, c] = box.querySelectorAll('button');
+  a.onclick = async () => { const [h] = await ready(k); play(h, VOL[k][0], 0.94 + Math.random() * 0.14); };
+  b.onclick = async () => { const [, l] = await ready(k); play(l, VOL[k][1]); };
+  c.onclick = async () => {
+    const me = ++job, [h, l] = await ready(k);
+    for (const ms of [0, 210, 160, 90, 240, 130, 190, 70, 260, 150, 200, 320]) { await new Promise(r => setTimeout(r, ms)); if (me !== job) return; play(h, VOL[k][0], 0.94 + Math.random() * 0.14); }
+    await new Promise(r => setTimeout(r, 420)); if (me === job) play(l, VOL[k][1]);
+  };
+  document.querySelector('main').append(box);
+});
+</script>
+</body>
+</html>
