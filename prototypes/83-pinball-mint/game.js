@@ -19494,15 +19494,15 @@
         k.poly(q, cols[i]);
         if (!day) edge(k, q, 2, P);
       }
-      k.box(12, 62, 46, 52, PRINT.Y);
+      k.box(8, 54, 62, 76, PRINT.Y);
     });
-    pen(c, 0.5, k => { k.grp(7); edge(k, [[12, 62], [58, 63], [57, 114], [12, 114]], 3, K); });
+    pen(c, 0.5, k => { k.grp(7); edge(k, [[8, 54], [70, 55], [69, 130], [8, 130]], 3, K); });
     const face = document.getElementById('signFace'); // 圖晚到時 portraits.js 會自己補畫，所以要用頁面上的畫布
     if (window.drawStoryCut && face.dataset.id !== doll) { face.dataset.id = doll; window.drawStoryCut(face, doll); }
     const h1 = head.querySelector('.sg-shop');
     h1.setAttribute('aria-label', shop);
     h1.innerHTML = words.map((t, i) => `<span aria-hidden="true" style="left:${(8 + i * cw).toFixed(1)}px;width:${cw.toFixed(1)}px;transform:rotate(${-tilt[i]}deg);font-size:${Math.floor(en ? Math.min(15, cw / 5) : Math.min(22, cw * 0.74))}px">${t}</span>`).join('');
-    hubPlayerName.style.fontSize = `${Math.max(12, Math.min(20, (w - 190) / nameEm(name))).toFixed(1)}px`;
+    hubPlayerName.style.fontSize = `${Math.max(12, Math.min(20, (w - 202) / nameEm(name))).toFixed(1)}px`;
     editNameBtn.setAttribute('aria-label', `${L('我的名札', '自分の名札', 'My plate')}：${name}`);
     signIcon(document.getElementById('hubGuideBtn'), true, line, day ? P : K);
     signIcon(document.getElementById('hubSettingsBtn'), false, line, day ? P : K);
