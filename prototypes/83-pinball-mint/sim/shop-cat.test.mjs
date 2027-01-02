@@ -16,5 +16,14 @@ ok(api.catBuy('hachi') && save.gems === 100 && save.cat.on === '' && save.cat.ow
 ok(!api.catBuy('hako') && save.gems === 100 && !save.cat.own.includes('hako'), '錢不夠：買不成，不會變負的');
 ok(!api.catBuy('nope') && save.gems === 100, '沒有這樣東西：不動');
 save.gems = 500; ok(api.catBuy('hako') && save.gems === 0 && save.cat.on === 'hako' && save.cat.own.length === 2, '剛好夠也能買，一次只放一樣');
+{ // 大小固定（2027-01-02 使用者：「主頁的貓會忽大忽小」）
+  const src = read('game.js'), f = src.slice(src.indexOf('  let catSize = 0'), src.indexOf('  function catTick()'));
+  const rc = (l, t, r, b) => ({ left: l, top: t, right: r, bottom: b, width: r - l, height: b - t }), el = q => ({ getBoundingClientRect: () => q });
+  let say = [];
+  const seat = new Function('CAT', 'hubView', 'CAT_AVOID', `${f}; return catSeat;`)(CAT, { querySelectorAll: s => (s === 'X' ? [el(rc(95, 150, 260, 230)), el(rc(300, 170, 340, 215))] : say) }, 'X');
+  const w = rc(38, 265, 337, 470), b0 = rc(0, 0, 375, 812), all = () => Object.keys(CAT.BOX).map(i => seat(w, b0, i)).filter(Boolean).map(q => q.w);
+  const quiet = all(); say = [el(rc(200, 225, 330, 262))]; const talk = all();
+  ok(quiet.length === 6 && new Set(quiet.concat(talk)).size === 1, `換哪樣東西、旁邊有沒有人講話，貓都一樣大（${quiet[0]}）`);
+}
 delete save.cat; ok(api.catSave().own.length === 0, '舊存檔沒有這一欄也不會壞');
 process.exit(bad ? 1 : 0);

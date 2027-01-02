@@ -4937,7 +4937,7 @@
       c.save(); c.scale(300 / 640, 300 / 640); drawTrainTrack(c, 60 * (1 - t / 3), 0); c.restore();
       fdSlots(c);
       const at = [70, 220, 145], i = Math.floor(t), f = t - i, from = at[(i + 2) % 3], cx = from + (at[i] - from) * Math.min(1, f / 0.55); // 車先到，珠子才落下來
-      drawTrainCar(c, cx, 100, true, 78, 31);
+      drawTrainCar(c, cx, 100, true, 62 + 16 * (i + Math.max(0, Math.min(1, (f - 0.75) / 0.2))), 31);
       [[40, 62], [108, 58], [182, 58], [256, 62]].forEach(([x, y]) => fdPeg(c, 'basic', x, y, 8));
       if (f < 0.75) fdBall(c, at[i] + Math.sin(f * 9) * 5, 34 + f / 0.75 * 72, 7); else fdText(c, `×${TRAIN_RIDE}`, at[i], 80, 22);
     },
@@ -10364,7 +10364,7 @@
             lead: trainPaid() ? L('今天搭上了', '本日は乗車済み', 'You made it today') : trainHeld() ? L('六十秒內打到帳單<br><b>車掌小姐多攔 5 秒</b>', '60秒で請求に届け<br><b>車掌さんが5秒待たせます</b>', 'Hit the bill in 60 seconds<br><b>+5 from the conductor</b>') : L('六十秒內打到帳單', '60秒で請求に届け', 'Hit the bill in 60 seconds'),
             facts: [[L('帳單', '請求', 'Bill'), `$${trainToday().bill.toLocaleString()}`], [L('今日最高', '本日最高', 'Best today'), `$${trainBest().toLocaleString()}`]],
             goods: Object.entries(trainToday().parts).map(([k, n]) => ({ label: `×${n}`, draw: cv => { const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, 24, 24, 17, THEMES[0], 0, 0.3, false, 1); } })),
-            rules: L(`每天第一次搭上 +${TRAIN_PAY} 金錠，免費不限次\n第一顆射出才開始倒數\n左右拖電車，掉進車裡的珠子都算 ×15\n每天換一組零件，自己的強化不算\n可拔 1 個零件、2 根細釘`, `毎日最初の乗車で金塊 +${TRAIN_PAY}、無料で何度でも\n最初の一球から計時\n電車を左右に動かし、受けた玉はどれも ×15\n部品は日替わり、自分の強化は無効\n釘抜きは部品1個、小釘2本`, `First ride each day: +${TRAIN_PAY} ingots. Free, unlimited\nThe clock starts with your first ball\nDrag the train: every ball it catches pays ×15\nNew parts every day; your boosts are off\nPull 1 part and 2 fine pins`),
+            rules: L(`每天第一次搭上 +${TRAIN_PAY} 金錠，免費不限次\n第一顆射出才開始倒數\n左右拖電車，掉進車裡的珠子都算 ×15，車也會變長\n每天換一組零件，自己的強化不算\n可拔 1 個零件、2 根細釘`, `毎日最初の乗車で金塊 +${TRAIN_PAY}、無料で何度でも\n最初の一球から計時\n電車を左右に動かし、受けた玉はどれも ×15、車両も伸びる\n部品は日替わり、自分の強化は無効\n釘抜きは部品1個、小釘2本`, `First ride each day: +${TRAIN_PAY} ingots. Free, unlimited\nThe clock starts with your first ball\nDrag the train: every ball it catches pays ×15 and makes it longer\nNew parts every day; your boosts are off\nPull 1 part and 2 fine pins`),
             buttons: [{ label: L('開打', '挑戦する', 'Play'), onClick: () => enterStage(TRAIN_STAGE, 'train') }]
           })
         },
@@ -14144,6 +14144,7 @@
   // Esc 與 Android 返回鍵共用：關掉最上面那個可以直接關的彈窗，有關到就回 true
   function closeTopModal() {
     if (backShowEnd) { backShowEnd(); return true; }
+    if (hb.page && tourOpen()) { closeSpotlightTour(true); return true; }
     if (hb.page) { hb.page.back(); return true; }
     const ESC_CLOSE = [['nameModal', 'closeNameBtn'], ['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn'], ['netModal', 'netCloseBtn']];
     for (const [mid, bid] of ESC_CLOSE) {
@@ -22326,7 +22327,7 @@
   const catSave = () => { const q = save.cat; return q && Array.isArray(q.own) ? q : (save.cat = { own: [], on: '' }); };
   const catFetch = () => catLoad || (catLoad = new Promise((ok, no) => {
     const el = document.createElement('script');
-    el.src = './cat.js?v=1'; el.onload = () => { CAT = window.SHOWA_CAT; if (CAT && window.SHOWA_TITLE) ok(CAT); else no(new Error('cat')); };
+    el.src = './cat.js?v=2'; el.onload = () => { CAT = window.SHOWA_CAT; if (CAT && window.SHOWA_TITLE) ok(CAT); else no(new Error('cat')); };
     el.onerror = () => { catLoad = null; el.remove(); no(new Error('cat')); };
     document.head.appendChild(el);
   }));
@@ -22337,17 +22338,25 @@
     CAT.draw(c, id, stillMotion() && t - tapAt > 3 ? 2.5 : t, t - tapAt, taps);
   }
   // 挑一個不碰到名字、金錠、唱盤、按鈕、話框的位置：先試大的、靠右的；都不行就先躲起來
-  const CAT_AVOID = '#hubPlayerName, .sg-face, .sg-gold:not(.hidden), .sg-rec, #signVinylCv, .sg-key, .guest-say:not(.hidden)';
-  function catSeat(win, base, id) {
-    const b = CAT.BOX[id] || CAT.BOX[''], off = [...hubView.querySelectorAll(CAT_AVOID)].map(e => e.getBoundingClientRect()).filter(q => q.width);
-    for (let w = Math.min(136, win.width * 0.42); w >= 60; w -= 6) {
-      const k = w / CAT.W, top = win.top + 4 - CAT.H * k;
-      for (let x = win.right - win.width * 0.1 - b[2] * k; x >= win.left + win.width * 0.3 - b[0] * k; x -= 6) {
-        const l = x + b[0] * k - 3, rt = x + b[2] * k + 3, t = top + b[1] * k - 3, bt = win.top;
-        if (off.every(q => q.right <= l || q.left >= rt || q.bottom <= t || q.top >= bt)) return { w, h: CAT.H * k, x: x - base.left, y: top - base.top, k, b };
-      }
+  const CAT_AVOID = '#hubPlayerName, .sg-face, .sg-gold:not(.hidden), .sg-rec, #signVinylCv, .sg-key';
+  // 大小只看畫面寬度和固定不動的東西，五樣都塞得下才算數；客人說話、換東西都不會忽大忽小（2027-01-02 使用者）
+  let catSize = 0, catSizeAt = '';
+  function catFind(win, off, id, w) {
+    const b = CAT.BOX[id] || CAT.BOX[''], k = w / CAT.W, top = win.top + 9 - CAT.H * k;
+    for (let x = win.right - win.width * 0.04 - b[2] * k; x >= win.left + win.width * 0.3 - b[0] * k; x -= 6) {
+      const l = x + b[0] * k - 3, rt = x + b[2] * k + 3, t = top + b[1] * k - 3, bt = win.top;
+      if (off.every(q => q.right <= l || q.left >= rt || q.bottom <= t || q.top >= bt)) return { x, top, k, b };
     }
     return null;
+  }
+  function catSeat(win, base, id) {
+    const box = s => [...hubView.querySelectorAll(s)].map(e => e.getBoundingClientRect()).filter(q => q.width), fixed = box(CAT_AVOID), key = [win.width, win.top - base.top, fixed.length].map(Math.round).join();
+    if (key !== catSizeAt || (catSize && !catFind(win, fixed, id, catSize))) { // 金錠多一位數、擋到了才重挑
+      catSizeAt = key; catSize = 0;
+      for (let w = Math.min(136, win.width * 0.42); w >= 52 && !catSize; w -= 2) if (Object.keys(CAT.BOX).every(i => catFind(win, fixed, i, w))) catSize = w;
+    }
+    const at = catSize && (catFind(win, fixed.concat(box('.guest-say:not(.hidden)')), id, catSize));
+    return at ? { w: catSize, h: CAT.H * at.k, x: at.x - base.left, y: at.top - base.top, k: at.k, b: at.b } : null;
   }
   function catTick() {
     const vista = hubContent.querySelector('#parlorVista');
@@ -22368,7 +22377,7 @@
     catPaint(catCv, id, catTapAt, catTaps);
   }
   function catPoke() {
-    if (catSec() - catTapAt < 0.6) return;
+    if (catSec() - catTapAt < (CAT.busy[catSave().on] || 0.6)) return;
     catTapAt = catSec(); catTaps += 1; catShow = catTapAt + 5; triggerHaptic(8); sfxWoodThud();
   }
   function hubCatMount(hero) {
@@ -22381,7 +22390,7 @@
         hubContent.addEventListener('scroll', catTick, { passive: true });
       }
       catTag.textContent = L('換東西', '取り替え', 'Change');
-      if (!catTimer) catTimer = setInterval(catTick, 66);
+      if (!catTimer) catTimer = setInterval(catTick, 40);
       catTick();
     }).catch(() => {});
   }
@@ -22414,7 +22423,7 @@
       catPaint(b.querySelector('canvas'), b.dataset.cat, catSec() - 99, 0);
       b.addEventListener('click', () => { if (sel === b.dataset.cat) return; sel = b.dataset.cat; tapAt = -99; taps = 0; calm(); sfxWoodThud(); paint(); });
     });
-    big.addEventListener('click', () => { if (catSec() - tapAt < 0.6) return; tapAt = catSec(); taps += 1; triggerHaptic(8); sfxWoodThud(); });
+    big.addEventListener('click', () => { if (catSec() - tapAt < (CAT.busy[sel] || 0.6)) return; tapAt = catSec(); taps += 1; triggerHaptic(8); sfxWoodThud(); });
     go.addEventListener('click', () => {
       if (performance.now() < guard) return;
       if (q.own.includes(sel)) { catBuy(sel); sfxWoodThud(); paint(); return; }
@@ -22423,7 +22432,7 @@
       if (!ask) { ask = 1; clearTimeout(askT); askT = setTimeout(() => { calm(); paint(); }, 3000); sfxWoodThud(); paint(); return; } // 第一下只問，三秒後還原
       calm(); if (catBuy(sel)) { sfxChinJara(); tapAt = catSec(); taps += 1; } paint();
     });
-    const loop = setInterval(() => { if (!el.isConnected) { clearInterval(loop); return; } if (!document.hidden) catPaint(big, sel, tapAt, taps); }, 66);
+    const loop = setInterval(() => { if (!el.isConnected) { clearInterval(loop); return; } if (!document.hidden) catPaint(big, sel, tapAt, taps); }, 33);
     const close = () => { clearInterval(loop); calm(); el.remove(); sfxWoodThud(); catTick(); };
     el.querySelector('[data-esc]').addEventListener('click', close);
     el.addEventListener('click', e => { if (e.target === el) close(); });
@@ -23230,8 +23239,29 @@
   if (!globalThis.__SHOWA_HEADLESS) setInterval(hbTick, 1000);
 
   // 大畫面：下面五顆花火玉。先看免費（只有自己看得到）；點火再問一次才扣錢（2027-01-01 使用者：「沒有預覽也沒有說明，我就直接被吃了3000」）
-  function hbOpen(watch) {
-    if (hb.page) return;
+  // 第一次自己點進來：麵攤阿伯先講為什麼要放花火，再照著畫面講三步（2027-01-02 使用者：「讓第一次點進來的玩家先有個劇情再說明」）。點窗外別人的花火進來的不攔
+  function hbStory(done) {
+    const p = PATRONS.noodle;
+    playStory({
+      bg: 7, badge: T(p), title: L('花火', '花火', 'Fireworks'),
+      lines: [
+        L('「今晚河邊很熱鬧，大家都在等花火。」', '「今夜は川がにぎやかだ。みんな花火を待ってる。」', '"The river\'s packed tonight. Everyone\'s waiting for fireworks."'),
+        L('「可是花火要有人出錢才放得起來。」', '「でもな、誰かが金を出さないと花火は上がらない。」', '"But they only go up if somebody pays for them."'),
+        L('「你放一發，全部的店都會熱鬧起來，大家都有好處。」', '「一発上げれば、どの店もにぎわって、みんな得をするんだ。」', '"Light one, and every parlor gets a boost. Everybody wins."')
+      ].map(text => ({ who: T(p), face: p.face, text }))
+    }, done);
+  }
+  const HB_TOUR = () => [
+    { target: '.hb-rack', title: L('先挑一顆花火', 'まず花火を選ぶ', 'Pick a firework'), body: L('每一種的好處不一樣，寫在下面', '効果はそれぞれ違う。下に書いてある', 'Each gives a different boost, shown below') },
+    { target: '.hb-look', title: L('試放，不用錢', '試し打ちは無料', 'Trying is free'), body: L('只有你自己看得到', '見えるのは自分だけ', 'Only you can see it') },
+    { target: '.hb-fire', title: L('點火，大家一起看', '点火すると、みんなに見える', 'Light it for everyone'), body: L('會花金錠，放之前會再問一次', '金塊を使う。打つ前にもう一度聞く', 'Costs ingots. We ask again first') }
+  ];
+  function hbOpen(watch, teach) {
+    if (hb.page || storyOpen) return;
+    if (!watch && !tourSeen('hanabi')) { tourMark('hanabi'); hbStory(() => hbOpen(null, true)); return; }
+    hbShow(watch, teach);
+  }
+  function hbShow(watch, teach) {
     hbStop();
     const el = document.createElement('div'); el.id = 'hanabiPage'; el.setAttribute('role', 'dialog');
     el.innerHTML = `<div class="hb-app"><div class="hb-stage"></div>
@@ -23249,7 +23279,7 @@
       [...$q('.hb-rack').children].forEach((b, i) => { b.className = i === pick ? 'on' : ''; b.setAttribute('aria-pressed', i === pick); const on = hbLeft(HB_KINDS[i].id) > 0; b.classList.toggle('lit', on); b.lastChild.textContent = on ? hbClock(HB_KINDS[i].id) : comma(HB_KINDS[i].cost); });
       $q('.hb-info').textContent = note || (lit ? L(...k.fx) : L(`全服${k.fx[0]}・${k.mins} 分鐘`, `全員 ${k.fx[1]}・${k.mins}分`, `Everyone: ${k.fx[2]} · ${k.mins} min`));
       if (ask) $q('.hb-info').textContent = L(`花 ${comma(k.cost)} 金錠，放給大家看？`, `金塊 ${comma(k.cost)} で、みんなに打ち上げる？`, `Spend ${comma(k.cost)} ingots to light it for everyone?`);
-      look.textContent = ask ? L('先不要', 'やめる', 'Not now') : L('先看', '試し見', 'Preview');
+      look.textContent = ask ? L('先不要', 'やめる', 'Not now') : L('試放', '試し打ち', 'Try it');
       fire.textContent = hb.firing ? '…' : ask ? L('放', '打つ', 'Light it') : lit ? L('還亮著', 'まだ咲いてます', 'Still lit') : full() ? L('明天再放', 'また明日', 'Back tomorrow') : L(`點火　${comma(k.cost)}`, `点火　${comma(k.cost)}`, `Light · ${comma(k.cost)}`);
     };
     const speak = (name, doll, tip, secs) => {
@@ -23306,7 +23336,7 @@
     const blur = () => { if (document.hidden) { drop(); paint(); } }; document.addEventListener('visibilitychange', blur);
     const me = hb.page = {
       drop, get E() { return E; }, back() { if (demo) E.stop(); else if (ask) { drop(); paint(); } else me.close(); }, // 一次退一層
-      tick() { paint(); if (!E || !E.idle || ask || hb.firing) return; if (wait > 0) { wait -= 1; return; } const s = hbNext(); if (s) play(s, s.kind); },
+      tick() { paint(); if (!E || !E.idle || ask || hb.firing || tourOpen()) return; if (wait > 0) { wait -= 1; return; } const s = hbNext(); if (s) play(s, s.kind); },
       close() { drop(); clearTimeout(sayT); document.removeEventListener('visibilitychange', blur); if (E) E.destroy(); el.remove(); document.body.classList.remove('hb-on'); hb.page = null; renderHub(); }
     };
     $q('.hb-back').addEventListener('click', () => { sfxWoodThud(); me.back(); });
@@ -23318,7 +23348,7 @@
       });
       E = A.create($q('.hb-stage'), { still: stillMotion(), sound: hbSound(1), buzz: hbBuzz, tip: HB_TIP, word: L('接住！', 'キャッチ！', 'Catch!'), hold: () => document.hidden, caught: () => { hbCaught(null); paint(); } });
       if (window.warmStoryCut) window.warmStoryCut([dollMine()]);
-      paint(); if (watch) play(watch, watch.kind);
+      paint(); if (watch) play(watch, watch.kind); else if (teach) startTour(HB_TOUR());
     }).catch(() => { if (hb.page === me) me.close(); });
     paint();
   }
@@ -25776,12 +25806,12 @@
   const TRAIN_STAGE = 12, TRAIN_SECS = 60, TRAIN_GAP = 0.72, TRAIN_BALLS = 30;
   // 每天換一組零件，七組照星期輪（從星期日起）；每組的帳單各自量過，改零件就要重量
   const TRAIN_DAYS = [
-    { bill: 103000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
-    { bill: 97000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
+    { bill: 112000, parts: { gold: 2, split: 1, mult: 1, lantern: 1, recycle: 1 } },
+    { bill: 101000, parts: { lantern: 3, gold: 1, split: 1, mult: 1 } },
     { bill: 153000, parts: { saisen: 2, dohyo: 1, gold: 2, mult: 1 } },
-    { bill: 113000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
-    { bill: 91000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
-    { bill: 167000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
+    { bill: 115000, parts: { abacus: 2, split: 2, fan: 1, gold: 1 } },
+    { bill: 103000, parts: { torii: 2, lantern: 1, gold: 1, split: 1, mult: 1 } },
+    { bill: 179000, parts: { gong: 2, magnet: 1, gold: 2, torii: 1 } },
     { bill: 176000, parts: { omikuji: 3, mult: 1, fan: 1, recycle: 1 } }
   ];
   const trainToday = () => TRAIN_DAYS[new Date(`${getTodayKey()}T12:00:00`).getDay()];
@@ -25832,8 +25862,11 @@
   // ---- 要拖的車：跟著手指左右跑，接到的珠子算一位乘客（同一顆珠子只算一次）。2026-12-31 使用者：看不懂電車在做什麼，三班停站改成整局都在----
   // 使用者 2026-12-30：「好像就只能在那看他連射」。連發時手是空的，這是給手做的事
   const TRAIN_STOPS = [{ at: 60, x: 150, stay: 61 }], TRAIN_RIDE = 15; // 全場只有這一台車，從第一顆珠子待到關門。它就是一個會跑的袋子：掉進車裡的不管底下哪一袋都算 ×15，所以要去接快掉進旁邊的（落袋加倍的話，停中央不動就跟認真拖一樣賺；×9 拖了只多一成多）
-  const TRAIN_CAR = { w: 96, h: 46, y: 618, speed: 900 }; // 在袋口正上方的軌道上：以前飄在半空，珠子穿過去跳一個小數字，使用者兩次說看不懂
+  const TRAIN_CAR = { w: 72, h: 46, y: 618, speed: 900, grow: 2, max: 150 }; // 在袋口正上方的軌道上：以前飄在半空，珠子穿過去跳一個小數字，使用者兩次說看不懂
   let trainDragBy = null;
+  const trainLong = u => Math.min(TRAIN_CAR.max, TRAIN_CAR.w + (u.rides || 0) * TRAIN_CAR.grow); // 接到一顆，車身就長一點（2027-01-02 使用者要的）
+  const trainWide = u => u.wide || TRAIN_CAR.w;
+  const trainKeepIn = (u, x) => Math.max(26 + trainWide(u) / 2, Math.min(CHUTE_X - 4 - trainWide(u) / 2, x));
   const trainStop = u => (u.over || !u.going ? -1 : TRAIN_STOPS.findIndex(s => u.left <= s.at && u.left > s.at - s.stay)); // 第一班跟著第一顆珠子進站
   function trainCar(u) { // 進站、離站各一秒，門關著不能載
     const i = trainStop(u);
@@ -25841,11 +25874,11 @@
     const { at, stay } = TRAIN_STOPS[i], t = at - u.left, off = t < 1 ? (1 - t) ** 2 : t > stay - 1 ? (t - stay + 1) ** 2 : 0;
     return { i, open: off === 0, x: (u.carX || TRAIN_STOPS[i].x) + (TRAIN_STOPS[i].x > 279 ? 1 : -1) * off * 560 };
   }
-  const trainWant = x => { run.train.want = Math.max(74, Math.min(CHUTE_X - 52, x)); };
+  const trainWant = x => { run.train.want = trainKeepIn(run.train, x); };
   function trainGrab(e, pos) { // 手上還有零件或正在拔釘時，要按在車上才算拖車
     if (!run.train || !run.train.going || run.train.over || run.wrenchMode) return false;
     const car = trainCar(run.train); // 車還沒停好就先按著也算，停好就跟過來
-    const on = car && car.open && Math.abs(pos.x - car.x) < TRAIN_CAR.w / 2 + 14 && Math.abs(pos.y - TRAIN_CAR.y - TRAIN_CAR.h / 2) < TRAIN_CAR.h / 2 + 22;
+    const on = car && car.open && Math.abs(pos.x - car.x) < trainWide(run.train) / 2 + 14 && Math.abs(pos.y - TRAIN_CAR.y - TRAIN_CAR.h / 2) < TRAIN_CAR.h / 2 + 22;
     if (!on && Object.values(run.inventory).some(n => n > 0)) return false;
     trainDragBy = e.pointerId; run.train.drove = true; trainWant(pos.x);
     return true;
@@ -25863,9 +25896,11 @@
     const car = trainCar(u);
     if (!car || !car.open) return;
     const step = TRAIN_CAR.speed * dt;
+    u.wide = Math.min(trainLong(u), trainWide(u) + 30 * dt); // 慢慢伸長，不是跳一下
+    u.want = trainKeepIn(u, u.want); // 變長了也不會頂出盤面
     u.carX += Math.max(-step, Math.min(step, u.want - u.carX));
     run.balls.forEach(b => {
-      if (b.rode === i || Math.abs(b.x - u.carX) > TRAIN_CAR.w / 2 || b.y < TRAIN_CAR.y || b.y > H - 48) return;
+      if (b.rode === i || Math.abs(b.x - u.carX) > trainWide(u) / 2 || b.y < TRAIN_CAR.y || b.y > H - 48) return;
       b.rode = i; u.pop = 0.16; u.rides = (u.rides || 0) + 1;
       addPopup(b.x, TRAIN_CAR.y - 14, `×${TRAIN_RIDE}`, '#a82b24');
       trainHit('bell', BELL_HAND, 0.1, 1);
@@ -25910,14 +25945,17 @@
     c.fillStyle = '#29211f'; c.beginPath(); c.roundRect(cx - w / 2, y - 14, w, 28, 5); c.moveTo(x - 7, y + 13); c.lineTo(x + 7, y + 13); c.lineTo(x, y + 21); c.fill();
     c.fillStyle = '#f6c453'; c.fillText(t, cx, y + 1); c.restore();
   }
-  function drawTrainCar(c, x, y, open, w = TRAIN_CAR.w, h = TRAIN_CAR.h) {
-    const box = (col, ...a) => { c.fillStyle = col; c.fillRect(...a); }, k = w / 150;
-    box('#29211f', x - w / 2 - 4 * k, y - 6 * k, w + 8 * k, h + 12 * k); box('#d8604c', x - w / 2, y, w, h); box('#f7ecd2', x - w / 2, y, w, h * 0.56);
-    [-68, 48].forEach(q => box(open ? '#f6c453' : '#5c5248', x + q * k, y + 8 * k, 20 * k, 22 * k));
+  function drawTrainCar(c, x, y, open, w = TRAIN_CAR.w, h = TRAIN_CAR.h) { // 大小看高度，寬度只決定有幾扇窗、幾個輪子
+    const box = (col, ...a) => { c.fillStyle = col; c.fillRect(...a); }, k = h / 72, half = w / 2;
+    box('#29211f', x - half - 4 * k, y - 6 * k, w + 8 * k, h + 12 * k); box('#d8604c', x - half, y, w, h); box('#f7ecd2', x - half, y, w, h * 0.56);
+    c.save(); c.beginPath(); c.rect(x - half, y, w, h); c.clip();
+    for (let q = 48 * k; q < half; q += 32 * k) [-q - 20 * k, q].forEach(at => box(open ? '#f6c453' : '#5c5248', x + at, y + 8 * k, 20 * k, 22 * k));
+    c.restore();
     box('#29211f', x - 43 * k, y + 5 * k, 86 * k, h - 10 * k); // 車身的牌子：掉進來就加倍
     c.save(); c.font = canvasFont(900, Math.round(42 * k)); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f6c453'; c.fillText(`×${TRAIN_RIDE}`, x, y + h / 2 + 2 * k); c.restore();
-    [-48, 48].forEach(q => { c.beginPath(); c.arc(x + q * k, y + h + 8 * k, 8 * k, 0, Math.PI * 2); c.fillStyle = '#29211f'; c.fill(); });
-    if (open) [-1, 1].forEach(s => { c.beginPath(); c.moveTo(x + s * (w / 2 + 24 * k), y + h / 2); c.lineTo(x + s * (w / 2 + 10 * k), y + h / 2 - 11 * k); c.lineTo(x + s * (w / 2 + 10 * k), y + h / 2 + 11 * k); c.fillStyle = '#a82b24'; c.fill(); }); // 兩側箭頭：可以左右拖
+    const wheel = at => { c.beginPath(); c.arc(x + at, y + h + 8 * k, 8 * k, 0, Math.PI * 2); c.fillStyle = '#29211f'; c.fill(); };
+    [-1, 1].forEach(s => { wheel(s * (half - 27 * k)); if (half > 100 * k) wheel(s * (half - 49 * k)); });
+    if (open) [-1, 1].forEach(s => { c.beginPath(); c.moveTo(x + s * (half + 24 * k), y + h / 2); c.lineTo(x + s * (half + 10 * k), y + h / 2 - 11 * k); c.lineTo(x + s * (half + 10 * k), y + h / 2 + 11 * k); c.fillStyle = '#a82b24'; c.fill(); }); // 兩側箭頭：可以左右拖
   }
   function trainHit(key, spec, vol, rate = 1) {
     if (!save.settings.sfx || sfxScale() <= 0) return;
@@ -25996,7 +26034,7 @@
     if (run.train) drawTrainStation(ctx);
     drawRegionalGimmicks(ctx, run);
     const trainCarDraw = () => { const u = run.train, go = u && u.goAt ? Math.min(1, (performance.now() - u.goAt) / 1200) : 0, car = u && (trainCar(u) || (u.goAt ? { x: u.carX - go * go * 640 } : null)); // 時間到就開走
-      if (car) drawTrainCar(ctx, car.x, TRAIN_CAR.y - (u.pop || 0) * 25, car.open); }; // 畫在珠子上面，珠子才像掉進車裡
+      if (car) drawTrainCar(ctx, car.x, TRAIN_CAR.y - (u.pop || 0) * 25, car.open, trainWide(u)); }; // 畫在珠子上面，珠子才像掉進車裡
 
     // Boss tax / sekisho line visual indicator
     if (bossTaxes(boss)) {

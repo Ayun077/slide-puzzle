@@ -2,7 +2,7 @@
 // 座標 210×132，屁股在底邊；k＝點過之後幾秒（沒點過 99）。位置、買賣在 game.js 的 hubCatMount／openCatShop
 (() => {
   'use strict';
-  const K = '#29211f', P = '#eae3d0', R = '#ff7d6a', DR = '#b8392d', B = '#3d55c2', Y = '#f6c453', W = 210, H = 132, TAU = Math.PI * 2;
+  const K = '#29211f', P = '#eae3d0', R = '#ff7d6a', DR = '#b8392d', B = '#3d55c2', Y = '#f6c453', W = 210, H = 132, TAU = Math.PI * 2, KT = 3, KO = 4.2; // KT、KO＝毛線球、被爐點一下演幾秒
   let grp, blob, poly, box, disc, brush, put, c0 = null, taps = 0;
   const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
@@ -40,13 +40,29 @@
       head(140, 97 - up * 26, up > 0.5 ? { look: [0, 0], rot: 0 } : { shut: true, rot: 0.14 * (1 - up) }); tail([[62, 104], [64, 116], [92, 118], [118, 115 + Math.sin(t * 1.1) * 1.5]], 9);
       if (up < 0.1) [0, 1].forEach(i => { const u = (t * 0.32 + i * 0.5) % 1; grp(33 + i); put(168 + u * 16, 78 - u * 44, 0.1, 0.6 + u * 0.5, () => { brush([[-6, -6], [6, -6]], 3, P, [1, 1]); brush([[6, -6], [-6, 6]], 3, P, [1, 1]); brush([[-6, 6], [6, 6]], 3, P, [1, 1]); }); });
     },
-    keito(t, k) { // 毛線球：趴著撥來撥去；點一下球滾走，追過去抱回來
-      const go = k < 3 ? sm(k / 0.55) * (1 - sm((k - 1.7) / 1)) : 0, run = k < 3 ? sm((k - 0.35) / 0.6) * (1 - sm((k - 1.7) / 1)) : 0, sw = k < 3 ? 0 : Math.sin(t * 2.4), bx = 142 + go * 46 + sw * 7, cx = 84 + run * 44, hop = k < 3 ? Math.abs(Math.sin(k * 9)) * 9 * (run > 0.02 && run < 0.98 ? 1 : 0) : 0, wig = k >= 3 ? Math.sin(t * 7) * 1.5 * (t % 5 < 1.4 ? 1 : 0) : 0;
-      brush([[bx, 124], [bx - 24, 128], [cx - 10, 126], [26, 128], [12, 122]], 2.6, R, [1, 1]);
-      tail([[cx - 30, 104 - hop], [cx - 48, 96 - hop], [cx - 50, 78 - hop + sw * 4], [cx - 42, 66 - hop]]);
-      grp(41); blob([[cx - 36, 126 - hop], [cx - 40, 104 - hop], [cx - 24, 90 - hop + wig], [cx, 98 - hop], [cx + 26, 108 - hop], [cx + 30, 126 - hop]], K); brush([[cx - 20, 124 - hop], [cx - 24, 110 - hop]], 1.4, P);
-      head(cx + 24, 96 - hop, { look: [0.9, 0.7], wide: k < 3, shut: k > 3 && t % 4.1 < 0.14 }); paw(cx + 34, 124 - hop); put(0, 0, 0, 1, () => paw(Math.min(bx - 12, cx + 54), 118 - hop - Math.max(0, sw) * 7, 0.3));
-      put(bx, 112, bx / 16, 1, () => { grp(42); disc(0, 0, 17.5, K); disc(0, 0, 15, R); [[-12, -6, 0, -11, 12, -5], [-14, 2, 0, -3, 14, 3], [-10, 10, 2, 5, 12, 10]].forEach(q => brush([[q[0], q[1]], [q[2], q[3]], [q[4], q[5]]], 2, DR, [1, 1])); [[-6, -12, -2, 0, -7, 12], [5, -13, 9, 0, 4, 13]].forEach(q => brush([[q[0], q[1]], [q[2], q[3]], [q[4], q[5]]], 2, '#ffc3b6', [1, 1])); });
+    keito(t, k) { // 毛線球：趴著伸手撥球。點一下：壓低、撲過去抱住，再把球撥到另一邊、轉身跟過去（停在另一頭，不會倒著滑回來）
+      const on = k < KT, flip = on ? taps % 2 === 0 : taps % 2 === 1; // flip＝整個畫面左右對調
+      if (flip) { c0.save(); c0.translate(W, 0); c0.scale(-1, 1); }
+      const q = (taps ? k - KT : t) % 3.4, blink = !on && t % 4.1 < 0.14;
+      const u = Math.max(0, Math.min(1, (k - 0.55) / 0.45)), crouch = on ? sm(k / 0.18) * (1 - sm((k - 0.5) / 0.1)) : 0, held = on ? sm((k - 0.95) / 0.1) * (1 - sm((k - 1.75) / 0.12)) : 0, turn = on ? sm((k - 1.9) / 0.3) : 0;
+      const cx = on ? 84 + u * 42 : 84, air = on ? Math.sin(u * Math.PI) * 26 + Math.sin(turn * Math.PI) * 9 : 0, rot = on ? -0.3 * Math.cos(u * Math.PI) * Math.min(1, u * 5, (1 - u) * 5) : 0;
+      const f = Math.cos(turn * Math.PI), face = (f < 0 ? -1 : 1) * Math.max(0.22, Math.abs(f));
+      const hit = on ? 0 : sm((q - 0.5) / 0.1) * (1 - sm((q - 0.75) / 0.4)), lift = on ? 0 : sm(q / 0.35) * (1 - sm((q - 0.45) / 0.12)), away = on ? 0 : sm((q - 0.55) / 0.5) * (1 - sm((q - 1.3) / 1));
+      const bx = on ? 142 + 40 * sm((k - 0.05) / 0.42) - held * 8 + held * Math.sin(k * 24) * 2 - 114 * sm((k - 1.75) / 0.8) : 142 + away * 20, end = on ? 12 + 186 * sm((k - 1.9) / 1) : 12;
+      brush([[bx, 125], [bx + (end - bx) * 0.3, 128], [bx + (end - bx) * 0.7, 126], [end, 124]], 2.6, R, [1, 1]);
+      const wig = crouch * Math.sin(k * 34) * 2.4, low = crouch * 5, reach = u > 0 && u < 1 ? 1 : held, dx = (bx - cx) * (face < 0 ? -1 : 1);
+      c0.save(); c0.translate(cx, 126 - air); c0.scale(face, 1); c0.rotate(rot); // 從這裡起 0,0＝貓的腳下，臉朝右
+      tail([[-30, -20 + low], [-47, -28], [-51, -46 + Math.sin(t * 2.4) * 4], [-43 + wig * 2, -60]]);
+      grp(41); blob([[-36, 0], [-41 + wig, -21], [-25 + wig, -37 + low * 0.3], [0, -29 + low], [26, -19 + low], [31, 0]], K); brush([[-20, -2], [-24, -16]], 1.4, P);
+      paw(18, -3);
+      head(26, -31 + low + held * 5, { look: on && turn > 0.5 ? [0.9, 0.6] : [0.9, 0.7], wide: on && k < 2.4, shut: blink, rot: held * 0.14 });
+      // 手臂連著肩膀：平常伸手撥，撲的時候往前伸，抱住時搭在球上
+      const tx = on ? 38 + reach * Math.min(14, Math.max(0, dx - 50)) : 38 + hit * 9, ty = on ? -4 - reach * 14 : -4 - lift * 18 - hit * 5;
+      brush([[16, -14 + low], [27, -9 - lift * 7 - reach * 5], [tx, ty]], 11.5, K, [1, 1]); paw(tx, ty, lift * -0.5 + hit * 0.3);
+      c0.restore();
+      put(bx, 108.5, bx / 17, 1, () => { grp(42); disc(0, 0, 17.5, K); disc(0, 0, 15, R); [[-12, -6, 0, -11, 12, -5], [-14, 2, 0, -3, 14, 3], [-10, 10, 2, 5, 12, 10]].forEach(z => brush([[z[0], z[1]], [z[2], z[3]], [z[4], z[5]]], 2, DR, [1, 1])); [[-6, -12, -2, 0, -7, 12], [5, -13, 9, 0, 4, 13]].forEach(z => brush([[z[0], z[1]], [z[2], z[3]], [z[4], z[5]]], 2, '#ffc3b6', [1, 1])); });
+      if (held > 0.3) paw(bx - 9, 101, 0.4);
+      if (flip) c0.restore();
     },
     hachi(t, k) { // 金魚缸：眼睛跟著魚；點一下搭著缸口撈兩下，魚被撥得跳出來又掉回去
       const on = k < 2.5, jump = Math.max(0, Math.min(1, (k - 1.25) / 0.75)), air = on && jump > 0 && jump < 1, scare = on && !air;
@@ -67,21 +83,39 @@
       if (air) fish();
       const s1 = on ? [0.45, 0.95, 1.25, 2].map(q => (k - q) / 0.42).find(u => u > 0 && u < 1) : 0; if (s1) for (let i = 0; i < 5; i++) { const d = (i - 2) * (7 + s1 * 9); disc(148 + d, 74 - Math.sin(s1 * Math.PI) * (16 - Math.abs(i - 2) * 3) + s1 * 6, 2.8 - s1, '#9fcbd8'); }
     },
-    kotatsu(t, k) { // 被爐：只露一顆頭；點一下縮進去，過一會兒從另一邊冒出來
-      const inn = k < 2.6 ? (k < 1.3 ? sm(k / 0.25) : 1 - sm((k - 1.5) / 0.5)) : 0, odd = taps % 2 === 1, side = k < 1.4 ? !odd : odd;
+    kotatsu(t, k) { // 被爐：平常只露一顆頭。點一下：整隻爬出來看你 → 轉身鑽進去（屁股最後）→ 棉被底下一團移到另一邊 → 掀開探頭
+      const on = k < KO, odd = taps % 2 === 1, A = odd ? 154 : 66, Z = odd ? 66 : 154, hx = on && k < 2.85 ? A : odd ? 66 : 154;
+      const out = on ? sm((k - 0.1) / 0.45) : 0, go = on ? sm((k - 1.75) / 0.85) : 0, run = on ? sm((k - 2.7) / 0.75) : 0, peek = on ? sm((k - 3.65) / 0.4) : 1;
+      const open = !on ? 0 : k < 2 ? out : k < 2.85 ? 1 - sm((k - 2.6) / 0.2) : sm((k - 3.35) / 0.2) * (1 - sm((k - 4) / 0.2)), shake = on && run > 0.02 && run < 0.98 ? Math.sin(k * 40) * 1.4 : 0;
       grp(60); blob([[26, 128], [38, 92], [56, 74], [110, 70], [164, 74], [180, 92], [194, 128], [110, 131]], K); blob([[30, 126], [41, 94], [58, 77], [110, 73], [162, 77], [177, 94], [190, 126], [110, 128]], B);
       [[52, 90], [82, 96], [112, 90], [142, 96], [168, 92], [46, 112], [76, 118], [144, 118], [174, 114]].forEach(([x, y]) => { disc(x, y, 5, P); disc(x, y, 2, R); });
-      box(40, 62, 140, 11, K); box(43, 64.5, 134, 6, '#c67a35');
-      [[98, 53], [116, 53], [107, 41]].forEach(([x, y]) => { disc(x, y, 10, K, 8.8); disc(x, y, 7.8, '#f09a2c', 6.6); brush([[x - 2, y - 5], [x + 2, y - 7]], 2.4, '#3f8a66', [1, 1]); });
-      const hx = side ? 66 : 154; grp(62); blob([[hx - 30, 129], [hx - 24, 104], [hx, 97], [hx + 24, 104], [hx + 30, 129]], K); if (inn < 0.95) { c0.save(); c0.beginPath(); c0.rect(0, 0, W, 131); c0.clip(); head(hx, 106 + inn * 34, k < 0.3 || k > 1.5 && k < 2.6 ? { wide: true } : { shut: t % 6 < 3.4, look: [0, 0.2] }); c0.restore(); }
-      grp(63); brush([[hx - 32, 130], [hx - 20, 122], [hx, 126], [hx + 20, 122], [hx + 32, 130]], 6.5, P, [1, 1]);
-      if (inn < 0.2) { paw(hx - 15, 124); paw(hx + 15, 124); }
+      if (run > 0.01 && run < 0.99) { const x = A + (Z - A) * run, y = 88 + Math.abs(Math.sin(k * 14)) * 4; grp(64); blob([[x - 36, 128], [x - 27, y + 14], [x, y], [x + 27, y + 14], [x + 36, 128]], K); blob([[x - 32, 127], [x - 24, y + 16], [x, y + 4], [x + 24, y + 16], [x + 32, 127]], '#5a70d6'); disc(x - 9, y + 20, 5, P); disc(x - 9, y + 20, 2, R); disc(x + 11, y + 27, 5, P); disc(x + 11, y + 27, 2, R); }
+      put(shake, -Math.abs(shake) * 0.7, 0, 1, () => {
+        box(40, 62, 140, 11, K); box(43, 64.5, 134, 6, '#c67a35');
+        [[98, 53], [116, 53], [107, 41]].forEach(([x, y]) => { disc(x, y, 10, K, 8.8); disc(x, y, 7.8, '#f09a2c', 6.6); brush([[x - 2, y - 5], [x + 2, y - 7]], 2.4, '#3f8a66', [1, 1]); });
+      });
+      const hem = h => brush([[hx - 32, 130], [hx - 20, 122 - h], [hx, 126 - h * 1.3], [hx + 20, 122 - h], [hx + 32, 130]], 6.5, P, [1, 1]);
+      if (open > 0.04) { const h = open * 46; grp(65); blob([[hx - 33, 130], [hx - 28, 128 - h * 0.7], [hx, 128 - h], [hx + 28, 128 - h * 0.7], [hx + 33, 130]], K); blob([[hx - 29, 129], [hx - 24, 128 - h * 0.62], [hx, 130 - h * 0.92], [hx + 24, 128 - h * 0.62], [hx + 29, 129]], '#e0762f'); } // 掀開：裡面是暖爐的光
+      if (on && k >= 2.85 && peek < 1) { // 從另一邊掀開：先看到一雙眼睛，再整顆頭出來
+        if (open > 0.5 && peek < 0.05) [-8, 8].forEach(q => { disc(hx + q, 112, 5, P); disc(hx + q, 112, 2.4, K); });
+        else if (peek >= 0.05) { c0.save(); c0.beginPath(); c0.rect(0, 0, W, 131); c0.clip(); put(hx, 128, 0, 0.6 + peek * 0.4, () => { grp(62); blob([[-30, 1], [-24, -24], [0, -31], [24, -24], [30, 1]], K); head(0, -22, { wide: true }); }); c0.restore(); }
+        if (open > 0.04) hem(open * 30); return;
+      }
+      if (on && k >= 2.85) { hem(0); head(hx, 106, { wide: true }); paw(hx - 15, 124); paw(hx + 15, 124); return; }
+      if (on && k >= 1.75) { // 背對著鑽進去：越裡面越小，尾巴最後進去
+        if (go < 0.98) { const wob = Math.sin(k * 20) * 3 * (1 - go); put(hx + wob, 128 - go * 4, 0, 1 - go * 0.5, () => {
+          grp(66); blob([[-24, 0], [-28, -18], [-18, -40], [0, -46], [18, -40], [28, -18], [24, 0]], K); [[-15, -1], [15, -1]].forEach(([x, y]) => { disc(x, y - 3, 7.5, K, 6); disc(x, y - 2, 3, R); });
+          brush([[-17, -28], [-20, -16], [-14, -9]], 1.4, P); brush([[17, -28], [20, -16], [14, -9]], 1.4, P); tail([[0, -24], [7 + wob * 2, -46], [-3 - wob * 2, -62], [6, -74]], 8); }); }
+        hem(open * 30); if (go > 0.9 && open < 0.1) hem(0); return;
+      }
+      if (on) { hem(open * 30); c0.save(); c0.beginPath(); c0.rect(0, 0, W, 131); c0.clip(); sit(hx, 128 + (1 - out) * 44, t, { look: k > 1.3 ? [odd ? -0.9 : 0.9, 0.7] : [0, 0], wide: k < 0.5, shut: k > 0.95 && k < 1.1 }); c0.restore(); return; }
+      grp(62); blob([[hx - 30, 129], [hx - 24, 104], [hx, 97], [hx + 24, 104], [hx + 30, 129]], K); head(hx, 106, { shut: t % 6 < 3.4, look: [0, 0.2] }); grp(63); hem(0); paw(hx - 15, 124); paw(hx + 15, 124);
     }
   };
   // 每樣東西（含動作）會畫到的範圍：擺位置、點得到的地方都照這個
-  const BOX = { '': [66, 32, 148, 132], hako: [40, 16, 184, 132], zabuton: [28, 32, 196, 132], keito: [8, 46, 208, 132], hachi: [28, 16, 190, 132], kotatsu: [22, 28, 198, 132] };
-  window.SHOWA_CAT = {
-    W, H, BOX, price: { hako: 500, zabuton: 600, keito: 800, hachi: 1200, kotatsu: 1500 },
+  const BOX = { '': [66, 32, 148, 132], hako: [40, 16, 184, 132], zabuton: [28, 32, 196, 132], keito: [4, 30, 206, 132], hachi: [28, 16, 190, 132], kotatsu: [22, 28, 198, 132] };
+  window.SHOWA_CAT = { // busy：演完才能再點，不然會跳一格
+    W, H, BOX, busy: { keito: KT, kotatsu: KO }, price: { hako: 500, zabuton: 600, keito: 800, hachi: 1200, kotatsu: 1500 },
     draw(c, id, t, k = 99, n = 0) { c0 = c; taps = n; window.SHOWA_TITLE.pen(c, 0.5, q => { ({ grp, blob, poly, box, disc, brush, put } = q); (ROOM[id] || ROOM[''])(t, k); }); }
   };
 })();

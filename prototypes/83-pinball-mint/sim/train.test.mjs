@@ -95,7 +95,8 @@ ok(r().ballsThisWave > 15 && r().cash > 0 && tally() === was, `打 ${r().ballsTh
   ok(x0 < 200 && t.trainCar(u).x === 400, '手指到哪，車就跑到哪');
   { const land = rode => { t.startStage(t.TRAIN_STAGE, 'train'); t.launchFromPlunger(0.5); const z = r(); z.cash = 0; z.balls = [Object.assign(z.balls[0], { x: 180, y: 714, vx: 0, vy: 60, inPlay: true, val: 100, rode })]; for (let i = 0; i < 6; i++) step(t); return z.cash; }, a = land(undefined), b9 = land(0); ok(a > 0 && Math.abs(b9 / a - 15 / 4) < 0.6, `旁邊 ×4 的袋，坐車的算 ×15（$${a} → $${b9}）`); }
   t.startStage(t.TRAIN_STAGE, 'train'); q = r(); u = q.train; t.launchFromPlunger(0.5); for (let i = 0; i < 66; i++) t.trainTick(1 / 60);
-  t.trainWant(-999); for (let i = 0; i < 60; i++) t.trainTick(1 / 60); ok(t.trainCar(u).x >= 70, '拖出盤面會停在邊上');
+  t.trainWant(-999); for (let i = 0; i < 60; i++) t.trainTick(1 / 60); ok(t.trainCar(u).x === 62, '拖出盤面會停在邊上');
+  u.rides = 99; for (let i = 0; i < 400; i++) t.trainTick(1 / 60); ok(u.wide === 150 && t.trainCar(u).x === 101, '接越多車越長，最長 150，貼邊也不會頂出去'); u.rides = 0; u.wide = 72; t.trainWant(-999); for (let i = 0; i < 60; i++) t.trainTick(1 / 60);
   q.balls = [{ x: t.trainCar(u).x, y: 640, vx: 0, vy: 0, r: 8 }]; t.trainTick(1 / 60); t.trainTick(1 / 60); ok(q.balls[0].rode === 0 && u.rides === 1, '珠子掉進車裡，同一顆不重複算');
   u.left = 20; q.balls = [{ x: t.trainCar(u).x, y: 640, vx: 0, vy: 0, r: 8 }]; t.trainTick(1 / 60); ok(t.trainCar(u).open && u.rides === 2, '整局都是同一台車，中途不會開走'); q.balls = [];
 }
