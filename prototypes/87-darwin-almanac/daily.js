@@ -759,7 +759,7 @@ const Reading = (function () {
   const personArt = (id) => WoodcutArt.render(id, "step1", { tall: true });
   // 桌角的日曆。先解過三題才出現，新玩家不要一進場就分心
   function dailyHtml() {
-    if (count() < 3 && !Run.seasoned()) return "<span></span>";
+    if (count() < 3 && !Run.seasoned() && !Run.invited()) return "<span></span>";
     return `<button type="button" class="rd-daily ${Run.doneToday() ? "is-done" : ""}" data-act="daily"><i>${new Date().getDate()}</i>${Run.doneToday() ? "今天的號外" : "每日解題"}</button>`;
   }
 

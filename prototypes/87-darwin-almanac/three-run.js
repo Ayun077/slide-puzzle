@@ -109,6 +109,8 @@ const Run = (function () {
     showEdition();
     return true;
   }
+  // 從朋友的分享點進來（網址有 ?today）：首頁直接進今天的三張，不用先解三題才找得到
+  const invited = () => active() && new URLSearchParams(location.search).has("today");
   const seasoned = () => localStorage.getItem(BEST_KEY) !== null; // 玩完過一局
   function wipe() {
     run = null;
@@ -289,7 +291,6 @@ const Run = (function () {
 
   // ---- 號外 ----
   const headline = (n) => (n === 0 ? "六步都沒中" : n === 6 ? "六步全中" : `六步中了${"零一兩三四五"[n]}步`);
-  const cardLabel = (d) => `${TAROT_DECK.find((c) => c.caseId === d.id).name}・${d.face === "upright" ? "正位" : "逆位"}`;
   const dots = (n) => [0, 1].map((i) => `<i class="${i < n ? "is-hit" : ""}"></i>`).join("");
   // 今天不能再猜了，所以沒猜中的案子也印當年的真相；只給看，不算收錄
   const truth = (d) => ENDINGS[getCaseById(d.id).endingIds[0]];
@@ -329,13 +330,14 @@ const Run = (function () {
     WoodcutArt.settle(view);
     view.querySelectorAll(".ed-case")[slot].focus({ preventScroll: true });
   }
-  // 只報牌和成績，不寫案子
+  // 給沒玩過的朋友看的：寫翻牌時就看得到的那句人物，不寫牌名（看不懂），也不寫結局（會破題）
   function shareText() {
     return [
-      `達爾文牌冊　每日解題 ${run.day.slice(5).split("-").map(Number).join("/")}：${headline(total())}`,
-      ...run.done.map((d) => `${"●".repeat(d.score)}${"○".repeat(2 - d.score)}　${cardLabel(d)}`),
+      `達爾文牌冊 ${run.day.slice(5).split("-").map(Number).join("/")}`,
+      `這三個人當年怎麼做？我${headline(total())}`,
+      ...run.done.map((d) => `${"●".repeat(d.score)}${"○".repeat(2 - d.score)}　${Reading.whoOf(d.id)}`),
       ...(streak() > 1 ? [`連續 ${streak()} 天`] : []),
-      DarwinShareCard.SHARE_URL,
+      `換你猜：${DarwinShareCard.SHARE_URL}?today`,
     ].join("\n");
   }
   view.addEventListener("click", (e) => {
@@ -352,5 +354,5 @@ const Run = (function () {
 
   const owns = (id) => playing === id; // 正在解的是每日的這一案
 
-  return { begin, circle, doneToday, learn, newcomer, next, novice, open, owns, paintChoices, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
+  return { begin, circle, doneToday, invited, learn, newcomer, next, novice, open, owns, paintChoices, showPending, wipe, paintEnding, paintHome, paintProphecy, played, record, restore, seasoned, shareText };
 })();

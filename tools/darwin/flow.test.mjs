@@ -254,7 +254,9 @@ await play({ screen: [375, 812], scripts: [PRELOAD] }, async ({ tabs: [tab], bas
     if (page.includes('連續')) bad.push('才一天就寫連續');
     for (const d of T.run().done) { const t = ENDINGS[getCaseById(d.id).endingIds[0]].title; if (!page.includes(t)) bad.push(`號外少了 ${t}`); }
     const shared = Run.shareText();
-    if (T.run().done.some(d => shared.includes(ENDINGS[getCaseById(d.id).endingIds[0]].title) || shared.includes(Reading.whoOf(d.id)))) bad.push('分享文字透露案子');
+    T.run().done.forEach(d => [ENDINGS[getCaseById(d.id).endingIds[0]].title, d.title].filter(t => shared.split('\n').slice(2).join('\n').includes(t)).forEach(t => bad.push(`分享文字透露 ${d.id} 的結局「${t}」`)));
+    if (!T.run().done.every(d => shared.includes('●'.repeat(d.score) + '○'.repeat(2 - d.score) + '　' + Reading.whoOf(d.id)))) bad.push('分享文字沒有寫三個人和各中幾步');
+    if (!shared.includes('/?today')) bad.push('分享的網址不會直接到今天的三張');
     return bad;
   });
   await open({ keep: true });
@@ -262,6 +264,26 @@ await play({ screen: [375, 812], scripts: [PRELOAD] }, async ({ tabs: [tab], bas
     await T.openDaily();
     return state.activeView === 'edition' ? [] : [`看到 ${state.activeView}，應該是今天的號外`];
   });
+  await open({ query: '&today', save: { __now: '2027-03-05T12:00:00' } });
+  await check('朋友從分享點進來', async () => {
+    const bad = [];
+    await T.tap('抽牌進場');
+    await T.at('home');
+    if (T.run().day !== '2027-03-05') bad.push('不是今天的牌');
+    document.querySelector('#topBar .back-link').click();
+    await T.at('reading');
+    await T.tap('每日解題'); // 退出去還要找得到回來的路
+    for (const i of [0, 1, 2]) { await T.daily(i, 0); await T.tap(i < 2 ? '下一張' : '看今天的號外'); }
+    await T.tap('回去解牌');
+    await T.at('reading');
+    renderIntro();
+    await T.tap('抽牌進場');
+    await T.at('reading'); // 今天解完了，再進場就是解牌
+    return bad;
+  });
+  await open({ keep: true, save: { __now: '2027-02-27T20:00:00' } });
+  await tab.run(`localStorage.setItem('${P}run_days', '{"2027-02-27":3}')`);
+  await open({ keep: true });
   // 隔天、跨月、斷一天
   const finish = async (day, month, streak) => {
     const bad = [];
