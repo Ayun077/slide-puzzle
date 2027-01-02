@@ -178,11 +178,8 @@
     return parts.length ? `${lv.rows}×${lv.cols}・${parts.join('・')}` : `${lv.rows}×${lv.cols}・只看數字與墨丸`;
   }
 
-  /**
-   * 依日期鍵（YYYY-MM-DD）生成每日急件。回傳 { level }，level.id 為 `daily-YYYYMMDD`。
-   * levels 參數保留以相容舊呼叫，已不再使用。
-   */
-  function buildDailyLevel(levels, dateKey) {
+  /** 這一天是哪隻（或哪兩隻）妖怪、盤面多大：只抽籤，很快。rng 接著給 buildDailyLevel 排盤面用 */
+  function dailyDraw(dateKey) {
     const rng = createRng(hashSeed(`kekkai-daily-v2:${dateKey}`));
     const size = rng() < 0.6 ? 6 : 7;
     let yokaiId = pickYokai(rng, size);
@@ -210,6 +207,20 @@
         yokaiId = pool[Math.floor(newRng() * pool.length)];
       }
     }
+    return { rng, size, yokaiId, yokaiId2 };
+  }
+  /** 主頁的急件卡只要知道是誰，不用等盤面排好 */
+  function dailyYokai(dateKey) {
+    const { yokaiId, yokaiId2 } = dailyDraw(dateKey);
+    return yokaiId2 ? [yokaiId, yokaiId2] : [yokaiId];
+  }
+
+  /**
+   * 依日期鍵（YYYY-MM-DD）生成每日急件。回傳 { level }，level.id 為 `daily-YYYYMMDD`。
+   * 排盤面要好幾秒，主畫面請走 game.js 的 whenDailyReady()。levels 參數保留以相容舊呼叫，已不再使用。
+   */
+  function buildDailyLevel(levels, dateKey) {
+    const { rng, size, yokaiId, yokaiId2 } = dailyDraw(dateKey);
     // 結緣符：約四成的日子有 1～2 組（同樣用另一條亂數）
     const linkRng = createRng(hashSeed(`kekkai-daily-links:${dateKey}`));
     const links = linkRng() < 0.4 ? 1 + Math.floor(linkRng() * 2) : 0;
@@ -403,7 +414,7 @@
     return `${dt.getFullYear()}-${mm}-${dd}`;
   }
 
-  const api = { hashSeed, createRng, transformLevel, buildDailyLevel, buildEndlessLevel, buildNightLevel, buildCatalogLevel, endlessConfig, previousDateKey };
+  const api = { hashSeed, createRng, transformLevel, dailyYokai, buildDailyLevel, buildEndlessLevel, buildNightLevel, buildCatalogLevel, endlessConfig, previousDateKey };
   root.KekkaiDaily = api;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
