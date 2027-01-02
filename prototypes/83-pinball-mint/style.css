@@ -6696,3 +6696,27 @@ html[data-lang="en"] .cat-row button { font-size: 12px; letter-spacing: -0.3px; 
 .glass-hues { display: flex; gap: 2px; margin: 5px 0 0 -4px; } .glass-hues button { flex: 0 1 46px; min-width: 0; height: 46px; padding: 0; border: 0; border-bottom: 4px solid transparent; background: none; cursor: pointer; } .glass-hues button.on { border-bottom-color: #3d55c2; }
 .mbox.glass .mbox-info .glass-hues canvas { display: block; width: 36px; height: 36px; margin: 0 auto; filter: none; background: none; }
 @media (max-width: 340px) { .mbox.glass .mbox-name h3 { font-size: 13px; } .glass-hues { margin-top: 0; } .glass-hues button { height: 40px; } }
+
+/* 彈珠頁少掉方框（2027-01-02，使用者：「這個畫面還是一堆方框」）：色塊、分隔線、按鈕外框、匣子框都拿掉，靠留白和底色分段 */
+#hubContent .glass-tabs { justify-content: center; gap: 26px; padding-top: 4px; background: none; }
+#hubContent .glass-tabs button { position: relative; flex: 0 0 auto; min-width: 84px; min-height: 44px; background: none; color: #6b5139; font-size: 17px; }
+#hubContent .glass-tabs button.on { background: none; color: #29211f; font-size: 19px; }
+#hubContent .glass-tabs button.on::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 4px; height: 6px; background: #ff7d6a; clip-path: polygon(0 30%, 30% 0, 62% 18%, 100% 4%, 97% 78%, 60% 100%, 28% 82%, 3% 100%); }
+html[data-skin] #hubContent .mbox { background: #eae3d0; }
+html[data-skin] #hubContent .mbox-stage { border: 0; background: none; overflow: hidden; }
+html[data-skin] #hubContent .mbox-cushion { justify-self: center; width: 138px; height: 138px; margin: 4px 0 2px; border: 0; border-radius: 50%; overflow: visible; }
+#hubContent .mbox-cushion canvas { width: 134px; height: 134px; margin: 0; }
+#hubContent .mbox.glass .mbox-cushion canvas { width: 114px; height: 114px; }
+html[data-skin]:not(#_):not(#_):not(#_) #hubContent .mbox-acts .show-btn { border: 0; border-image: none; box-shadow: none; }
+html[data-skin]:not(#_):not(#_):not(#_) #hubContent .mbox-acts .show-btn.worn:disabled { background: none; color: #6b5139; }
+html[data-skin]:not(#_):not(#_):not(#_) #hubContent .mbox-acts .show-btn:disabled:not(.worn) { opacity: 1; background: #d6ccb0; color: #6b5139; }
+html[data-skin]:not(#_):not(#_):not(#_) #hubContent .mbox-acts .polish:not(:disabled) { background: #3d55c2; color: #eae3d0; }
+#hubContent .soul-strip::after { content: '›'; order: 2; margin-left: 2px; font-size: 20px; font-weight: 900; }
+html[data-skin]:not(#_):not(#_) #hubContent .soul-strip { margin: 2px 10px 0; color: #29211f; background: none; border: 0; border-image: none; box-shadow: none; }
+html[data-skin] #hubContent .mbox-tray { background: none; }
+html[data-skin]:not(#_):not(#_):not(#_):not(#_) #hubContent :is(.mbox-cell > b, .mbox-well em:not(.use)) { color: #29211f; } /* 珠盤底改成紙色，晚上也要用墨字 */
+html[data-skin]:not(#_):not(#_):not(#_):not(#_) #hubContent .mbox-well em.lv i { background: #a5332a; }
+/* 底部選單：五格框改成一整條墨色，只有選中的那格有底色 */
+html[data-skin]:not(#_) .brass-tabs.bottom-tabs { gap: 0; margin-top: 5px; padding: 3px; background: #29211f; border-radius: 10px; }
+html[data-skin]:not(#_):not(#_):not(#_) .bottom-tabs .b-tab { border: 0 !important; border-image: none; box-shadow: none !important; clip-path: none; background: none !important; color: #eae3d0 !important; }
+html[data-skin]:not(#_):not(#_):not(#_) .bottom-tabs .b-tab.active { background: #ff7d6a !important; color: #29211f !important; }
