@@ -88,7 +88,6 @@ const dom = {
   choiceList: document.getElementById("choiceList"),
   undoBtn: document.getElementById("undoBtn"),
   restartCaseBtn: document.getElementById("restartCaseBtn"),
-  backHomeBtn: document.getElementById("backHomeBtn"),
 
   endingIdLabel: document.getElementById("endingIdLabel"),
   endingPlate: document.getElementById("endingPlate"),
@@ -427,8 +426,8 @@ function applyI18nUI() {
   }
   const backLink = document.querySelector("#topBar .back-link");
   if (backLink) {
-    backLink.title = I18N.t("backToLobby");
-    backLink.setAttribute("aria-label", I18N.t("backToLobby"));
+    backLink.title = I18N.t("backOne");
+    backLink.setAttribute("aria-label", I18N.t("backOne"));
   }
   document.querySelector(".pagination-bar")?.setAttribute("aria-label", I18N.t("flipPages"));
   if (dom.openAlmanacText) dom.openAlmanacText.textContent = I18N.t("codexBtn");
@@ -465,7 +464,6 @@ function applyI18nUI() {
     dom.undoBtn.innerHTML = `${ic} ${I18N.t("playUndoBtn")}`;
   }
   if (dom.restartCaseBtn) dom.restartCaseBtn.textContent = I18N.t("playRestartBtn");
-  if (dom.backHomeBtn) dom.backHomeBtn.textContent = I18N.t("playHomeBtn");
   if (dom.endingShareBtn && !dom.endingShareBtn.disabled) {
     dom.endingShareBtn.textContent = I18N.t("shareBtn");
   }
@@ -990,7 +988,6 @@ function renderPlayNode() {
   dom.undoBtn.classList.toggle("hidden", noUndo);
   dom.restartCaseBtn.disabled = false;
   dom.restartCaseBtn.classList.remove("hidden");
-  dom.backHomeBtn.disabled = false;
 }
 
 function handleGuess(picked, clickedBtn, truth) {
@@ -1131,7 +1128,6 @@ function handleChoice(choice, clickedBtn) {
     });
     dom.undoBtn.disabled = true;
     dom.restartCaseBtn.disabled = true;
-    dom.backHomeBtn.disabled = true;
 
     SceneStage.playAction(animKey || "param_action", resolveOutcome, choice.actionHint || null);
   } else {
@@ -1652,11 +1648,6 @@ function bindEvents() {
   dom.restartCaseBtn.addEventListener("click", () => {
     SoundFX.playClick();
     startCase(state.currentCaseId);
-  });
-
-  dom.backHomeBtn.addEventListener("click", () => {
-    SoundFX.playClick();
-    backToDesk();
   });
 
   const again = () => startCase(state.currentCaseId);
