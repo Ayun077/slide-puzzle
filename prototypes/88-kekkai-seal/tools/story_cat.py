@@ -360,6 +360,6 @@ if __name__ == '__main__':
     for a in accs:
         for f in names:
             fs = [im for j, im in zip(jobs, ims) if (j[0], j[3]) == (f, a)]
-            if home: pack(fs, 320, 297, os.path.join(here, 'sumi_home', f'acc_{a}', f+'.webp'), quality=78, method=6)
+            if home: pack(fs, 320, 297, os.path.join(here, 'sumi_home', f'acc_{a}', f+'.webp'), 8 if f == 'stroll' else COL, quality=78, method=6)
             else: pack(fs, FW, FH, os.path.join(here, 'story', f+'.webp') if inst else os.path.join(sys.argv[1], f+'.png'), **(dict(quality=82, method=6) if inst else {}))
             print(a, f, len(fs))

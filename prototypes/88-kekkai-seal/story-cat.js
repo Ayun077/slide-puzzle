@@ -153,7 +153,7 @@
     doze: { n: 9, w: 285, go: [0, 0, 0, 1, 1, 1], loop: [...hold(2, 4), ...hold(3, 5), ...hold(4, 5), ...hold(5, 7), ...hold(6, 3), ...hold(7, 4), ...hold(8, 4)], fps: [5, 5] },
     roll: { n: 8, w: 305, go: [], loop: [0, 1, 0, 1, 0, 1, 2, 2, 3, 4, 5, 5, 5, 6, 7, 0], fps: [8, 8] },
     tune: { n: 10, w: 268, go: [8, 8, 9, 9], loop: r(0, 7), fps: [6, 6] },
-    stroll: { n: 24, w: 310, go: [], loop: r(0, 23), fps: [20, 20] }, // 第幾格由 game.js 照走了多遠決定
+    stroll: { n: 64, cols: 8, w: 310, go: [], loop: r(0, 63), fps: [60, 60] }, // 一列 8 格，圖才不會太長； 第幾格由 game.js 照走了多遠決定
     leap: { n: 56, w: 345, go: [], loop: r(0, 55), fps: [20, 20] }, // 跳：第幾格演什麼，看 game.js 的 LEAP
     turn: { n: 30, w: 262, go: [], loop: r(0, 29), fps: [60, 60] }, // 坐著轉身：前 15 格側面到正面，後 15 格是翻面之後
     sitdown: { n: 48, w: 314, go: [], loop: r(0, 23), fps: [60, 60] }, // 走路停下來坐好；24～47 是左右腳對調的，倒著播就是起身
@@ -329,5 +329,5 @@
   }
   root.KekkaiStoryCat = { mount, unmount, play, camera, has: (n) => !!ACTS[n], dev: { ACTS, MORE, OPENING },
     /* 首頁借同一套動作（assets/sumi_home/，每套換裝一份）：第幾格、共幾格、比坐姿大多少 */
-    pose: (n, t) => { const m = HOME[n] || MORE[n]; return { f: frameOf(m, t), n: m.n, k: m.w / 262, cols: COL }; } };
+    pose: (n, t) => { const m = HOME[n] || MORE[n]; return { f: frameOf(m, t), n: m.n, k: m.w / 262, cols: m.cols || COL }; } };
 })(window);
