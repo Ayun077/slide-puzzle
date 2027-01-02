@@ -40,14 +40,14 @@
   const jury = () => rect(214, 96, 130, 46, INK) + rect(214, 92, 130, 7, PAPER, 2.6);
   add("x01_lawyer", [184, 1.2], {
     0: () => inn() + desk(218) + gunT(248) + law(158, "panic") + burst(168, 100, 19, 9, 11, RED) + H.pistol(188, 122, 0.8, 60, RED) + [84, 110].map((x) => P(x, "stand")).join("") + bubble(98, 50, tick(98, 50), 1, 40, 30),
-    1: () => inn() + desk(214, 96) + gunT(224) + gunT(264) + law(140, "reach") + bubble(178, 58, word(163, 66, "砰", 24, RED), 1, 46, 34) + P(100, "urge"),
+    1: () => inn() + law(140, "reach") + H.pistol(164, 92, 0.95, 0) + bubble(184, 46, word(169, 54, "喀", 24, INK), 1, 46, 34) + desk(214, 84) + gunT(240) + [0, 1, 2].map((i) => bullet(232 + i * 14, 72, -90, 0.7)).join("") + P(98, "urge"),
     2: () => inn() + law(124, "panic") + burst(136, 94, 17, 8, 10, RED) + P(212, "reach", true) + H.pistol(188, 92, 0.85, 0, INK, -1) + line([[156, 92], [172, 92]], 2.6, RED) + arrow(240, 48, 184, 48, INK, 2.8) + arrow(184, 60, 240, 60, INK, 2.8),
     3: () => inn() + law(166, "panic") + burst(176, 100, 18, 8, 10, RED) + H.pistol(196, 118, 0.85, 50) + rect(222, 30, 48, 48, PAPER, 3.4) + rect(222, 30, 48, 12, RED, 2) + word(232, 68, "+1", 24) + P(98, "panic"),
-    4: () => inn() + rect(196, -260, 9, 402) + law(134, "reach") + bubble(156, 44, word(141, 52, "砰", 24, RED), -1, 46, 34) + ringing(178, 92) + P(240, "push", true) + zzz(250, 60) + word(268, 66, "!", 24, RED) + desk(70, 44) + H.pistol(84, 92, 0.7, -4),
+    4: () => inn() + desk(226, 70) + gunT(250) + law(154, "panic") + burst(164, 100, 18, 8, 10, RED) + H.pistol(188, 120, 0.85, 50, RED) + zzz(176, 46) + P(98, "panic"),
     5: () => inn() + law(236, "panic", true) + down(120) + H.pistol(160, 122, 0.85, -36, RED) + dash("M190 108 L222 94") + burst(228, 98, 15, 7, 9, RED) + arrow(238, 44, 186, 80, INK, 2.8),
-    6: () => inn() + law(150, "reach") + H.pistol(170, 92, 0.95, 0) + bubble(214, 46, word(199, 54, "喀", 24, INK), 1, 46, 34) + P(238, "urge", true) + P(268, "stand", true) + [0, 1, 2, 3].map((i) => bullet(254 + i * 9, 76, -90, 0.6)).join(""),
-    7: () => paper() + ground() + jury() + [232, 262, 292].map((x) => halo(circ(x, 76, 8) + line([[x, 84], [x, 94]], 9))).join("") + [228, 258, 288].map((x) => word(x, 58, "?", 20, RED)).join("") + old(150, "reach") + M.tie(150) + bubble(130, 42, H.pistol(120, 42, 0.8, 0), 1, 52, 32),
-    8: () => inn() + rot(-24, 170, 122, rect(128, 118, 44, 7)) + rot(26, 210, 122, rect(192, 118, 44, 7)) + rot(30, 140, 134, rect(138, 118, 5, 26)) + rot(-24, 232, 132, rect(230, 118, 5, 26)) + down(170, G - 14) + H.pistol(248, 134, 0.8, 20) + label(212, 58, "$", 38, 22) + law(106, "panic") + P(280, "phone", true),
+    6: () => inn() + law(162, "panic") + burst(172, 100, 19, 9, 11, RED) + H.pistol(194, 120, 0.85, 50, RED) + rect(222, 32, 46, 46, PAPER, 3.4) + bullet(238, 66, -90, 1) + word(246, 64, "1", 22) + P(98, "panic"),
+    7: () => inn() + line([[222, G], [222, 62]], 5) + rect(206, G - 6, 32, 6) + line([[180, 62], [264, 60]], 4.5) + [180, 264].map((x) => line([[x, 62], [x - 15, 84]], 2) + line([[x, 62], [x + 15, 84]], 2) + rect(x - 20, 84, 40, 5)).join("") + H.pistol(174, 78, 0.55, 0) + H.pistol(258, 78, 0.55, 0) + bullet(266, 40, -90, 0.9) + down(112),
+    8: () => inn() + desk(206, 84) + gunT(236) + bullet(262, 76, -90, 0.8) + bubble(178, 50, word(163, 58, "砰", 24, RED), 1, 46, 34) + P(168, "reach", true) + law(104, "urge"),
   });
 
   // ---- 噴射單車 ----
