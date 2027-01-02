@@ -10032,17 +10032,24 @@
       return true;
     }
     /** 轉身：坐著的時候先轉到面向 d 再做 then；不是坐著、已經面向那邊、圖還沒好就直接做。
-        前四格側面到正面，翻面，後四格正面到側面；頭一路比身體先轉 */
-    const TURN_MS = 480;
-    const turnFrame = (ms) => Math.max(0, Math.min(7, Math.floor(ms / TURN_MS * 8)));
+        前 15 格側面到正面，翻面，後 15 格正面到側面；頭一路比身體先轉 */
+    const TURN_MS = 500; // 30 格，手機每秒更新 60 次，一次剛好換一格
+    const turnFrame = (ms) => Math.max(0, Math.min(29, Math.floor(ms / TURN_MS * 30)));
     let turning = null; // { to, then }
+    let turnSeen = 0;
+    /** 轉身演了多久。手機卡了一下就從上一格接著演，不要跳過中間那幾格 */
+    function turnClock(now) {
+      const late = now - Math.max(turnSeen, actNow.t0) - 34;
+      turnSeen = now;
+      if (late > 0) actNow.t0 += late;
+      return now - actNow.t0;
+    }
     function turnThen(d, then) {
       if (d === dir || currentPose !== 'idle' || !actLoaded('turn')) { dir = d; then(performance.now()); return; }
       turning = { to: d, then };
       state = 'turn';
       setPose('act', true);
       startAct('turn', turnFrame);
-      stateEndAt = actNow.t0 + TURN_MS;
     }
     /** 跳躍的逐格圖演到第 f 格；圖還沒好就用原本那張固定姿勢 */
     const LEAP = { aim: 0, wag: 5, up: 9, upLand: 23, down: 26, downLand: 40, rise: 44, peer: 48 }; // 每段從第幾格開始
@@ -10182,7 +10189,28 @@
     let actBag = ['moth']; // 進遊戲後第一個自己做的動作一定是撈紙蛾
     let actFirst = true;
     let actNow = null; // { name, t0, f }
-    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${{ moth: 2, stroll: 3, leap: 3, sitdown: 2, turn: 2 }[name] || 1}`;
+    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${{ moth: 2, stroll: 3, leap: 3, sitdown: 2, turn: 3 }[name] || 1}`;
+    // 轉身一下子要換 30 格：整張圖先在背景解好，用畫布一格一格畫。當背景圖用的話，手機要用時才解開，會頓一下。
+    // 從檔案內容解，不要從 <img> 切成 30 份：每切一份都會重解整張，畫面會凍住好幾秒
+    const turnPad = document.createElement('canvas');
+    turnPad.width = 320;
+    turnPad.height = 297;
+    turnPad.className = 'sumi-turn';
+    turnPad.hidden = true;
+    if (actLayer) actLayer.appendChild(turnPad);
+    const turnInk = turnPad.getContext('2d');
+    let turnCut = { src: '', im: null }; // 只留現在這套換裝的
+    function drawTurn(f) {
+      const { cols } = window.KekkaiStoryCat.pose('turn', 0);
+      turnInk.clearRect(0, 0, 320, 297);
+      turnInk.drawImage(turnCut.im, (f % cols) * 320, Math.floor(f / cols) * 297, 320, 297, 0, 0, 320, 297);
+    }
+    async function cutTurn(src) {
+      const im = await createImageBitmap(await (await fetch(src)).blob());
+      if (turnCut.im) turnCut.im.close();
+      turnCut = { src, im };
+      drawTurn(0); // 先畫一次，第一次轉身才不用等
+    }
     /** 圖還沒好就先去拿，這次不演（不要讓牠消失一下） */
     function actLoaded(name) {
       if (!window.KekkaiStoryCat || !actLayer) return false;
@@ -10192,7 +10220,7 @@
         actReady.set(src, null);
         const im = new Image();
         im.src = src;
-        im.decode().then(() => actReady.set(src, im), () => actReady.delete(src));
+        (name === 'turn' ? cutTurn(src).catch(() => im.decode()) : im.decode()).then(() => actReady.set(src, im), () => actReady.delete(src));
       }
       return !!actReady.get(src);
     }
@@ -10307,6 +10335,7 @@
       const sheet = () => {
         const p = window.KekkaiStoryCat.pose('moth', 0);
         moth.k = p.k * 0.84; // 0.84：flow.css 的 .sumi-act
+        turnPad.hidden = true;
         actLayer.style.backgroundImage = `url("${src}")`;
         actLayer.style.backgroundSize = `${p.cols * 100}% ${Math.ceil(p.n / p.cols) * 100}%`;
         actLayer.style.setProperty('--act-k', p.k.toFixed(3));
@@ -10319,7 +10348,8 @@
         if (!moth) { hold.tick = null; stateEndAt = now; return; } // 飛走了：拿掉 tick，step 才會走到收尾那段
         const { cw } = getMetrics();
         if (hold.look) { // 正在轉過去看
-          const ms = now - hold.look.t0;
+          const ms = turnClock(now);
+          drawAct(now);
           if (ms >= TURN_MS / 2) dir = hold.look.to;
           if (ms < TURN_MS) return;
           hold.look = null;
@@ -10336,7 +10366,7 @@
             if ((moth.phase === 'out' || !moth.leg) && Math.abs(gap) > cw * 0.35) { // 轉過去看
               const to = gap > 0 ? -1 : 1;
               if (to !== dir && currentPose === 'idle' && actLoaded('turn')) {
-                hold.look = { to, t0: now };
+                hold.look = { to };
                 hold.pose = 'act';
                 setPose('act', true);
                 startAct('turn', turnFrame);
@@ -10390,7 +10420,10 @@
     function startAct(name, at) {
       const p = window.KekkaiStoryCat.pose(name, 0);
       actNow = { name, t0: performance.now(), f: -1, at };
-      actLayer.style.backgroundImage = `url("${actSrc(name)}")`;
+      const cut = name === 'turn' && turnCut.src === actSrc(name);
+      if (name === 'turn' && !cut) cutTurn(actSrc(name)).catch(() => {}); // 換過衣服又換回來：這次用整張圖，下次就備好了
+      turnPad.hidden = !cut;
+      actLayer.style.backgroundImage = cut ? 'none' : `url("${actSrc(name)}")`;
       actLayer.style.backgroundSize = `${p.cols * 100}% ${Math.ceil(p.n / p.cols) * 100}%`;
       actLayer.style.setProperty('--act-k', p.k.toFixed(3));
       drawAct(actNow.t0);
@@ -10400,6 +10433,10 @@
       if (actNow.at) p.f = actNow.at(now - actNow.t0);
       if (p.f === actNow.f) return;
       actNow.f = p.f;
+      if (!turnPad.hidden) {
+        drawTurn(p.f);
+        return;
+      }
       const rows = Math.ceil(p.n / p.cols);
       actLayer.style.backgroundPosition = `${(p.f % p.cols) * 100 / (p.cols - 1)}% ${rows > 1 ? Math.floor(p.f / p.cols) * 100 / (rows - 1) : 0}%`;
     }
@@ -11435,9 +11472,10 @@
           state = 'idle';
         } else if (state === 'turn') {
           tilt = 0;
+          const ms = turnClock(now);
           drawAct(now);
-          if (now >= stateEndAt - TURN_MS / 2) dir = turning.to;
-          if (now >= stateEndAt) {
+          if (ms >= TURN_MS / 2) dir = turning.to;
+          if (ms >= TURN_MS) {
             const { then } = turning;
             turning = null;
             actNow = null;
