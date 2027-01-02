@@ -10036,11 +10036,11 @@
     const TURN_MS = 500; // 30 格，手機每秒更新 60 次，一次剛好換一格
     const turnFrame = (ms) => Math.max(0, Math.min(29, Math.floor(ms / TURN_MS * 30)));
     let turning = null; // { to, then }
-    let turnSeen = 0;
-    /** 轉身演了多久。手機卡了一下就從上一格接著演，不要跳過中間那幾格 */
-    function turnClock(now) {
-      const late = now - Math.max(turnSeen, actNow.t0) - 34;
-      turnSeen = now;
+    let actSeen = 0;
+    /** 轉身、坐下、起身演了多久。手機卡了一下就從上一格接著演，不要跳過中間那幾格 */
+    function actClock(now) {
+      const late = now - Math.max(actSeen, actNow.t0) - 34;
+      actSeen = now;
       if (late > 0) actNow.t0 += late;
       return now - actNow.t0;
     }
@@ -10096,8 +10096,8 @@
       state = 'walk';
       setPose(legs ? 'act' : 'idle', rise);
       if (rise) {
-        walkTarget.riseEnd = performance.now() + SIT_MS;
-        startAct('sitdown', (ms) => 7 - sitFrame(ms) + (walkTarget.half % 2) * 8);
+        walkTarget.rising = true;
+        startAct('sitdown', (ms) => 23 - sitFrame(ms) + (walkTarget.half % 2) * 24);
       } else if (legs) startAct('stroll', walkFrame);
       else homeCaseCat.classList.add('is-walking');
     }
@@ -10189,27 +10189,29 @@
     let actBag = ['moth']; // 進遊戲後第一個自己做的動作一定是撈紙蛾
     let actFirst = true;
     let actNow = null; // { name, t0, f }
-    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${{ moth: 2, stroll: 3, leap: 3, sitdown: 2, turn: 3 }[name] || 1}`;
-    // 轉身一下子要換 30 格：整張圖先在背景解好，用畫布一格一格畫。當背景圖用的話，手機要用時才解開，會頓一下。
-    // 從檔案內容解，不要從 <img> 切成 30 份：每切一份都會重解整張，畫面會凍住好幾秒
-    const turnPad = document.createElement('canvas');
-    turnPad.width = 320;
-    turnPad.height = 297;
-    turnPad.className = 'sumi-turn';
-    turnPad.hidden = true;
-    if (actLayer) actLayer.appendChild(turnPad);
-    const turnInk = turnPad.getContext('2d');
-    let turnCut = { src: '', im: null }; // 只留現在這套換裝的
-    function drawTurn(f) {
-      const { cols } = window.KekkaiStoryCat.pose('turn', 0);
-      turnInk.clearRect(0, 0, 320, 297);
-      turnInk.drawImage(turnCut.im, (f % cols) * 320, Math.floor(f / cols) * 297, 320, 297, 0, 0, 320, 297);
+    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${{ moth: 2, stroll: 3, leap: 3, sitdown: 3, turn: 3 }[name] || 1}`;
+    // 轉身、坐下、起身每秒要換 60 格：整張圖先在背景解好，用畫布一格一格畫。當背景圖用的話，手機要用時才解開，會頓一下。
+    // 從檔案內容解，不要從 <img> 一格一格切：每切一份都會重解整張，畫面會凍住好幾秒
+    const actPad = document.createElement('canvas');
+    actPad.width = 320;
+    actPad.height = 297;
+    actPad.className = 'sumi-pad';
+    actPad.hidden = true;
+    if (actLayer) actLayer.appendChild(actPad);
+    const actInk = actPad.getContext('2d');
+    const actCut = { turn: null, sitdown: null }; // 各自 { src, im }，只留現在這套換裝的
+    function drawCut(name, f) {
+      const { cols } = window.KekkaiStoryCat.pose(name, 0);
+      actInk.clearRect(0, 0, 320, 297);
+      actInk.drawImage(actCut[name].im, (f % cols) * 320, Math.floor(f / cols) * 297, 320, 297, 0, 0, 320, 297);
     }
-    async function cutTurn(src) {
+    async function cutAct(name, src) {
       const im = await createImageBitmap(await (await fetch(src)).blob());
-      if (turnCut.im) turnCut.im.close();
-      turnCut = { src, im };
-      drawTurn(0); // 先畫一次，第一次轉身才不用等
+      if (src !== actSrc(name)) { im.close(); return; } // 下載途中換了衣服
+      const old = actCut[name];
+      actCut[name] = { src, im };
+      if (old && !(actNow && actNow.name === name)) old.im.close();
+      if (actPad.hidden) drawCut(name, 0); // 先畫一次，第一次演才不用等
     }
     /** 圖還沒好就先去拿，這次不演（不要讓牠消失一下） */
     function actLoaded(name) {
@@ -10220,7 +10222,7 @@
         actReady.set(src, null);
         const im = new Image();
         im.src = src;
-        (name === 'turn' ? cutTurn(src).catch(() => im.decode()) : im.decode()).then(() => actReady.set(src, im), () => actReady.delete(src));
+        (name in actCut ? cutAct(name, src).catch(() => im.decode()) : im.decode()).then(() => actReady.set(src, im), () => actReady.delete(src));
       }
       return !!actReady.get(src);
     }
@@ -10335,7 +10337,7 @@
       const sheet = () => {
         const p = window.KekkaiStoryCat.pose('moth', 0);
         moth.k = p.k * 0.84; // 0.84：flow.css 的 .sumi-act
-        turnPad.hidden = true;
+        actPad.hidden = true;
         actLayer.style.backgroundImage = `url("${src}")`;
         actLayer.style.backgroundSize = `${p.cols * 100}% ${Math.ceil(p.n / p.cols) * 100}%`;
         actLayer.style.setProperty('--act-k', p.k.toFixed(3));
@@ -10348,7 +10350,7 @@
         if (!moth) { hold.tick = null; stateEndAt = now; return; } // 飛走了：拿掉 tick，step 才會走到收尾那段
         const { cw } = getMetrics();
         if (hold.look) { // 正在轉過去看
-          const ms = turnClock(now);
+          const ms = actClock(now);
           drawAct(now);
           if (ms >= TURN_MS / 2) dir = hold.look.to;
           if (ms < TURN_MS) return;
@@ -10405,8 +10407,8 @@
       };
       return h;
     }
-    const SIT_MS = 400; // 坐下、起身各多久
-    const sitFrame = (ms) => Math.max(0, Math.min(7, Math.floor(ms / SIT_MS * 8)));
+    const SIT_MS = 400; // 坐下、起身各多久；24 格，一次更新剛好換一格
+    const sitFrame = (ms) => Math.max(0, Math.min(23, Math.floor(ms / SIT_MS * 24)));
     /** 四隻腳走完一輪前進多少。168.75：story_cat_more.py 的 STEP / STAND；0.84：flow.css 的 .sumi-act */
     function walkLoop() {
       return 168.75 * getMetrics().cw / 384 * window.KekkaiStoryCat.pose('stroll', 0).k * 0.84;
@@ -10420,9 +10422,9 @@
     function startAct(name, at) {
       const p = window.KekkaiStoryCat.pose(name, 0);
       actNow = { name, t0: performance.now(), f: -1, at };
-      const cut = name === 'turn' && turnCut.src === actSrc(name);
-      if (name === 'turn' && !cut) cutTurn(actSrc(name)).catch(() => {}); // 換過衣服又換回來：這次用整張圖，下次就備好了
-      turnPad.hidden = !cut;
+      const cut = !!actCut[name] && actCut[name].src === actSrc(name);
+      if (name in actCut && !cut) cutAct(name, actSrc(name)).catch(() => {}); // 換過衣服又換回來：這次用整張圖，下次就備好了
+      actPad.hidden = !cut;
       actLayer.style.backgroundImage = cut ? 'none' : `url("${actSrc(name)}")`;
       actLayer.style.backgroundSize = `${p.cols * 100}% ${Math.ceil(p.n / p.cols) * 100}%`;
       actLayer.style.setProperty('--act-k', p.k.toFixed(3));
@@ -10433,8 +10435,8 @@
       if (actNow.at) p.f = actNow.at(now - actNow.t0);
       if (p.f === actNow.f) return;
       actNow.f = p.f;
-      if (!turnPad.hidden) {
-        drawTurn(p.f);
+      if (!actPad.hidden) {
+        drawCut(actNow.name, p.f);
         return;
       }
       const rows = Math.ceil(p.n / p.cols);
@@ -11372,18 +11374,19 @@
           // 起步和快到的時候放慢，不是一格就全速、一格就停死
           const ease = walkTarget.legs ? Math.max(0.3, Math.min(1, (walkTarget.gone + 2) / 12, Math.abs(dx) / 12)) : 1;
           let stepPx = walkTarget.speed * ease * dt;
-          if (walkTarget.riseEnd) { // 還在站起來
+          if (walkTarget.rising) { // 還在站起來
             stepPx = 0;
-            if (now >= walkTarget.riseEnd) { walkTarget.riseEnd = 0; startAct('stroll', walkFrame); }
+            if (actClock(now) >= SIT_MS) { walkTarget.rising = false; startAct('stroll', walkFrame); }
           }
-          const there = !walkTarget.riseEnd && Math.abs(dx) <= stepPx + (walkTarget.legs ? 0.3 : 1.5);
-          if (there && walkTarget.legs && !walkTarget.sitEnd && !napNext && !(afterLand && afterLand.pose === 'crouch' && (afterLand.face || dir) === dir) && actLoaded('sitdown')) {
+          const there = !walkTarget.rising && Math.abs(dx) <= stepPx + (walkTarget.legs ? 0.3 : 1.5);
+          if (there && walkTarget.legs && !walkTarget.sitting && !napNext && !(afterLand && afterLand.pose === 'crouch' && (afterLand.face || dir) === dir) && actLoaded('sitdown')) {
             x = walkTarget.toX;
-            walkTarget.sitEnd = now + SIT_MS;
+            walkTarget.sitting = true;
             startAct('sitdown', sitFrame);
           }
-          if (walkTarget.sitEnd && now >= walkTarget.sitEnd) setPose('idle', true);
-          if (walkTarget.sitEnd > now) {
+          const sitLeft = walkTarget.sitting && actClock(now) < SIT_MS;
+          if (walkTarget.sitting && !sitLeft) setPose('idle', true);
+          if (sitLeft) {
             drawAct(now); // 正在坐下
           } else if (there) {
             x = walkTarget.toX;
@@ -11472,7 +11475,7 @@
           state = 'idle';
         } else if (state === 'turn') {
           tilt = 0;
-          const ms = turnClock(now);
+          const ms = actClock(now);
           drawAct(now);
           if (ms >= TURN_MS / 2) dir = turning.to;
           if (ms >= TURN_MS) {
