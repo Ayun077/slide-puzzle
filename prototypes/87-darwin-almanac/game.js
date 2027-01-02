@@ -1593,7 +1593,8 @@ function bindEvents() {
       setTimeout(() => {
         if (dom.introView) dom.introView.classList.remove("is-leaving");
         const reading = I18N.getLang() === "zh" && !new URLSearchParams(location.search).get("try");
-        if (reading) Reading.enter();
+        if (reading && Run.invited() && !Run.doneToday()) Run.open();
+        else if (reading) Reading.enter();
         else renderHome(true);
         if (dom.topBar) dom.topBar.classList.add("is-entering");
         if (!reading) playDeal();
