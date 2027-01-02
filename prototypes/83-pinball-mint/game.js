@@ -23007,11 +23007,20 @@
     const h = HOST_HI[+id[2]];
     return L(...h[n % h.length]);
   }
+  // 店長的回信（feedback-core.js 領到了會在 <html> 掛 fb-mail）：每次開遊戲講一次，看過就不再講
+  let mailTold = false;
+  const mailNew = () => !!(document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('fb-mail') && window.GameFeedback);
+  function openMail() { window.GameFeedback.open(); setWood(document.getElementById('feedbackModal')); }
+  if (typeof MutationObserver === 'function' && !globalThis.__SHOWA_HEADLESS) new MutationObserver(() => {
+    if (mailNew()) greetTry(); // 信比招呼晚到：再講一次
+    else if (greetNow && greetNow.tip && greetNow.tip.id === 'mail' && greetNow.leave) greetNow.leave(); // 從設定裡看完了
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   // 提醒：只講現在真的能做的。前三種放著會忘記，一定先講；其餘輪流，不會每次都同一句
   function greetTips() {
     const go = (tab, view) => () => { activeTab = tab; if (tab === 'codex') codexView = view; else if (tab === 'shop') shopView = view; else hubStageView = view; renderHub(); };
     const press = id => () => { const b = document.getElementById(id); if (b) b.click(); };
     const cleared = save.clearedStages || [], must = [], more = [], fee = newestStageFee();
+    if (mailNew()) return [{ id: 'mail', must: true, say: L('「店長回你信了，快看看。」', '「店長から返事が来てるよ。」', '"The boss wrote you back."'), btn: L('看信', '読む', 'Read it'), go: openMail }]; // 有回信只講這件，紅點太容易漏看（2027-01-02）
     if (runSnap()) must.push({ id: 'resume', say: L('「你打到一半的那一局，還留著喔。」', '「途中の一局、そのまま残してあるよ。」', '"Your unfinished game is still here."'), btn: L('接著打', '続きから', 'Resume'), go: press('parlorResumeBtn') });
     if (cleared.length >= 2) {
       if (questOpenReward() || weekStampReady()) must.push({ id: 'quest', say: L('「懸賞做完了，金錠還沒領喔。」', '「懸賞は達成済み。金塊がまだだよ。」', '"Your bounty is done. Claim the ingots."'), btn: L('去領', '受け取る', 'Claim'), go: go('codex', 'quests') });
@@ -23035,6 +23044,8 @@
     const id = pool[Math.floor(Math.random() * pool.length)];
     if (!id) return null;
     let tips = greetTips();
+    const mail = !!tips[0] && tips[0].id === 'mail';
+    if (mail) mailTold = true;
     const away = !!st.t && now - st.t > GREET_AWAY;
     const sell = id === 'broker' && !(tips[0] && tips[0].must) && brokerOpen() && save.gems >= brokerPrice(); // 黑市商人有貨、你也買得起：一定問
     if (sell) tips = [{ id: 'broker', say: L(...PATRONS.broker.hub.sell), btn: L('看貨', '品を見る', 'See goods'), go: openBroker }];
@@ -23058,7 +23069,7 @@
         const same = sell ? { say: L(...PATRONS.broker.hub.sell), btn: L('看貨', '品を見る', 'See goods') } : lend ? { say: L(...PATRONS.kid.hub.lend), btn: L('借彈珠', '玉を借りる', 'Borrow it') } : own ? { say: patronHubLine(id, 0), btn: (patronAct(id) || own).btn } : greetTips().find(t => t.id === tip.id);
         if (same) { tip.say = same.say; tip.btn = same.btn; }
       }
-      g.lines = ((sell || lend) && !away && hour >= 5 ? [] : [greetHi(id, n, away, hour)]).concat(tip ? tip.say : []);
+      g.lines = (mail || ((sell || lend) && !away && hour >= 5) ? [] : [greetHi(id, n, away, hour)]).concat(tip ? tip.say : []);
     } };
     g.say();
     save.greet = { ...st, t: now, n: n + 1, who: id, tip: tip ? tip.id : '' };
@@ -23069,9 +23080,10 @@
   let greetCalm = 0;
   function greetTry() {
     clearTimeout(greetTry.t);
+    if (mailNew() && !mailTold) greetDue = true;
     if (!greetDue || globalThis.__SHOWA_HEADLESS) return;
     if (run || !save.tutorialDone || !(save.clearedStages || []).length) { greetDue = false; return; }
-    const busy = titleUp || norenBusy || storyOpen || tourOpen() || document.hidden || !onHome() || hubView.classList.contains('hidden') || document.querySelector('.modal:not(.hidden)');
+    const busy = titleUp || norenBusy || storyOpen || tourOpen() || document.hidden || !onHome() || hubView.classList.contains('hidden') || document.querySelector('.modal:not(.hidden), .parlor-hero-card > .guest-say:not(.greet-say):not(.hidden)');
     greetCalm = busy ? 0 : greetCalm + 1;
     if (greetCalm < 3) { greetTry.t = setTimeout(greetTry, 400); return; }
     greetCalm = 0; greetDue = false;
@@ -23096,6 +23108,7 @@
       say.remove(); who.disabled = true; who.classList.add('leave');
       setTimeout(() => { who.remove(); hero.classList.remove('greeting'); }, stillMotion() ? 0 : 450);
     };
+    g.leave = leave;
     const paint = pop => {
       const last = g.page >= g.lines.length - 1, tip = last && g.tip;
       say.innerHTML = `<b>${escHtml(greetName(g.id))}</b><span>${escHtml(g.lines[g.page]).replace(/[^，、。？！]+[，、。？！」]+/g, '<i>$&</i>')}</span>${tip ? `<button class="show-btn greet-go" type="button">${escHtml(tip.btn)}</button>` : ''}`;
@@ -28195,7 +28208,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, replayKind, replayBase, rewardFee, REPLAY_TIP, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, starLesson, coachMaskSync, canCloseEarly, autoFireTick, HUB_TOURS, RUN_TOURS, TOUR_OLD, tourSeen, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
-      addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      mailEnv: () => ({ doc: document, win: window }), addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
