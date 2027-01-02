@@ -695,6 +695,7 @@ const Reading = (function () {
 
   const cardName = ([suit, i, , , rev]) => getSuitCards(suit)[i].name + (rev ? "・逆位" : "");
   const answerAt = (i) => READINGS[i].people[0][0];
+  const whoOf = (id) => READINGS.find((r) => r.people[0][0] === id).people[0][1]; // 這一案的人是誰、正要做什麼；每日解題也用
   const count = () => Object.keys(solved).length;
   const left = () => READINGS.map((_, i) => i).filter((i) => !solved[answerAt(i)]);
   const missed = () => READINGS.map((_, i) => i).filter((i) => solved[answerAt(i)] && solved[answerAt(i)] !== answerAt(i));
@@ -897,5 +898,5 @@ const Reading = (function () {
     Lay.wipe();
   }
 
-  return { count, endLine, enter, has: (id) => Boolean(solved[id]), laid, next, saw, sealed, setLaid, told, shareOut: share, wipe };
+  return { count, endLine, enter, has: (id) => Boolean(solved[id]), laid, next, saw, sealed, setLaid, told, shareOut: share, wipe, whoOf };
 })();
