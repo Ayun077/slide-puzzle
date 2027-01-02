@@ -270,6 +270,16 @@ await play({ screen: [375, 812], scripts: [PRELOAD] }, async ({ tabs: [tab], bas
     await T.openDaily();
     return state.activeView === 'edition' ? [] : [`看到 ${state.activeView}，應該是今天的號外`];
   });
+  await open();
+  await check('左上箭頭', async () => {
+    // 發佈程式會藏起所有連到大廳的連結，箭頭不能用那個網址，不然上線後會消失
+    const style = document.createElement('style');
+    style.textContent = 'a[href="../index.html"] { display: none !important; }';
+    document.head.append(style);
+    await T.tap('抽牌進場');
+    await T.at('reading');
+    return T.shows(document.querySelector('#topBar .back-link')) ? [] : ['上線後看不到箭頭'];
+  });
   // 結局分享圖的連結：圖上已經有下場，所以直接從轉正開始
   const guest = async () => {
     const bad = [];

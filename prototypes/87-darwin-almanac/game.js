@@ -965,7 +965,6 @@ function renderPlayNode() {
   const woodcutSvg = typeof WoodcutArt !== "undefined" ? WoodcutArt.render(state.currentCaseId, state.currentNodeId, { tall: true }) : null;
   setWoodcut(woodcutSvg);
   setFullPlay(Boolean(woodcutSvg));
-  dom.playView.closest(".dossier-shell").dataset.paper = nine ? paperOf(nine.place) : "plain";
   if (woodcutSvg) {
     if (typeof SceneStage !== "undefined" && SceneStage.stop) SceneStage.stop();
   } else if (typeof SceneStage !== "undefined") {
@@ -1026,18 +1025,6 @@ function handleGuess(picked, clickedBtn, truth) {
 }
 
 // 有版畫的題目用滿版版面；頁首浮在畫上
-// 題目頁的紙色跟著這一案的時間和地點換，才不會題題都同一個米色。由上往下比，先中先算；都沒中就是米色
-const PAPERS = [
-  ["night", /深夜|半夜|晚上|打烊/],
-  ["dusk", /傍晚|黃昏|沙漠|荒漠/],
-  ["cold", /冬天|寒流|冰|山頂/],
-  ["water", /海|河|湖|溪|瀑布|港口|濕地|防波堤/],
-  ["field", /農村|動物園|草原|空地|院|高爾夫|鄉間|山區|村子|升空場|靶場|前院|清晨/],
-  ["road", /車|引道|停機坪|郊外的路/],
-  ["old", /1\d{3} 年|都市傳說|工廠|電塔|巷弄/],
-];
-const paperOf = (place) => (PAPERS.find(([, words]) => words.test(place)) || ["plain"])[0];
-
 function setFullPlay(on) {
   dom.playView.classList.toggle("is-full", on);
   dom.playView.closest(".dossier-shell").classList.toggle("play-full", on);
@@ -1205,8 +1192,6 @@ function pickNine(optionIndex, btn) {
   const { currentCaseId: caseId, ninePath: path } = state; // 重玩會換新陣列，舊的計時器就不再作用
   dom.choiceList.querySelectorAll(".choice-btn").forEach((b) => (b.disabled = true));
   btn.classList.add("is-acting");
-  dom.choiceList.querySelectorAll(".pen").forEach((pen) => pen.remove());
-  Run.circle(btn.querySelector(".choice-main"));
   const frame = dom.stageFrame;
   frame.classList.remove("is-stamp");
   void frame.offsetWidth;
