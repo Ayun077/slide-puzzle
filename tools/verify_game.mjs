@@ -93,6 +93,7 @@ function runTests(name, dir) {
     list = all.filter(f => !live.includes(f) && !sql.includes(f) && (slow || !vs.includes(f))).map(f => join('sim', f));
   } else if (name === '百鬼') list = ['verify-levels.js', 'verify-night.js'];
   else if (name === '魔物') list = ['data', 'cards'].map(f => join(ROOT, 'tools', 'monster', `${f}.test.mjs`)); // 放在遊戲資料夾外，才不會被打包上線
+  else if (name === '達爾文') list = [join(ROOT, 'tools', 'darwin', 'endings.test.mjs')]; // 約三分鐘
   if (!list.length) return say('SKIP', '這款沒有自動測試，只能靠開起來玩');
   let pass = 0;
   const times = [];
