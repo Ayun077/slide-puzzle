@@ -154,17 +154,6 @@ const Run = (function () {
   bottomBtn.className = "run-bottom hidden";
   dom.homeView.appendChild(bottomBtn);
 
-  const backBtn = document.createElement("button");
-  backBtn.type = "button";
-  backBtn.className = "run-back";
-  backBtn.innerHTML = "←<span> 解牌</span>";
-  backBtn.setAttribute("aria-label", "回去解牌");
-  backBtn.addEventListener("click", () => {
-    SoundFX.playClick();
-    Reading.enter();
-  });
-  dom.homeView.appendChild(backBtn);
-
   function paintHome() {
     const yes = active() && Boolean(run);
     dom.homeView.classList.toggle("is-run", yes);

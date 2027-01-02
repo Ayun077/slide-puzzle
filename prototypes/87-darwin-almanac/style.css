@@ -959,10 +959,13 @@ html[lang="ja"] .prophecy-panel { min-height: 197px; }
   transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
-.choice-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: var(--accent);
-  background: var(--surface-elevated);
+/* 只給滑鼠：手機點完第一步，第二步同一格會黏著亮，像是提示 */
+@media (hover: hover) {
+  .choice-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+    background: var(--surface-elevated);
+  }
 }
 
 .choice-btn:active:not(:disabled) {
@@ -1934,9 +1937,11 @@ html, body { overflow-x: hidden; }
   padding: 12px 14px;
   transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.2s ease;
 }
-.choice-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--wc-ink);
+@media (hover: hover) {
+  .choice-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--wc-ink);
+  }
 }
 .choice-btn:active:not(:disabled) {
   transform: translate(3px, 3px);
@@ -2135,7 +2140,7 @@ html, body { overflow-x: hidden; }
   flex: 1 0 auto; min-height: 48px; max-height: 76px; justify-content: center; padding: 7px 0;
   border: 0; border-top: 1px solid rgba(237, 225, 198, 0.26); background: none; box-shadow: none; animation: none;
 }
-.is-full .choice-btn:hover:not(:disabled) { transform: none; background: rgba(237, 225, 198, 0.07); }
+@media (hover: hover) { .is-full .choice-btn:hover:not(:disabled) { transform: none; background: rgba(237, 225, 198, 0.07); box-shadow: none; } }
 .is-full .choice-btn:active:not(:disabled) { transform: translateX(4px); }
 .is-full .choice-main { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; color: var(--paper); }
 .is-full .choice-btn.is-guess-miss .choice-main { color: #e0745f; text-decoration: line-through; text-decoration-thickness: 2px; }
@@ -2632,10 +2637,7 @@ html[lang="en"] .ticket span { font-size: 18px; }
 .rd-daily i { position: relative; width: 28px; height: 34px; padding-top: 9px; border: 1.5px solid #1b140e; background: linear-gradient(#a32c1b 9px, #ede1c6 9px); color: #1b140e; font-size: 16px; font-style: normal; font-weight: 700; line-height: 21px; text-align: center; box-shadow: 0 0 0 1.5px var(--wc-paper); transform: rotate(-6deg); }
 .rd-daily.is-done i { background: var(--wc-paper); }
 .rd-daily .pen { width: calc(100% + 18px); height: calc(100% + 10px); }
-.run-back { display: none; position: absolute; z-index: 6; top: 6px; left: 10px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: #d9cfb8; font: 700 15.5px var(--serif); cursor: pointer; }
-.is-run .run-back { display: block; }
 .is-run .mini-shuffle-btn { display: none; }
-@media (max-width: 350px) { #homeView:has(.is-selected) .run-back span { display: none; } }
 /* 結局頁：第三張牌（他怎麼結束）對到哪件事 */
 .ending-card { margin: 0 0 8px; color: #1b140e; font-size: 15px; font-weight: 600; line-height: 1.5; }
 .ending-card:empty, #endingView .ending-sheet:has(.history-box[open]) > .ending-card { display: none; }
