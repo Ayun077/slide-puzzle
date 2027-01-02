@@ -745,6 +745,30 @@
     }
     return dailyCache.data;
   }
+  const dailyReady = () => dailyCache.key === getTodayKey();
+  let dailyTimer = 0;
+  /** 趁玩家還在主頁，先在背景排好今天的急件。排一題電腦上要 3 秒，在主畫面算的話一開頁就凍住 */
+  function prepareDaily() {
+    if (dailyTimer || dailyReady()) return;
+    dailyTimer = setTimeout(() => { dailyTimer = 0; queueDaily(); }, 1500); // 先讓主頁出來
+  }
+  function queueDaily(urgent = false) {
+    if (dailyReady()) return;
+    startNightWorker();
+    const daily = getTodayKey();
+    const key = `daily-${daily}`;
+    if (nightWorkerDead || (nightJob && nightJob.key === key)) return;
+    nightJobs = nightJobs.filter((j) => j.key !== key);
+    nightJobs[urgent ? 'unshift' : 'push']({ key, daily });
+    runNightJob();
+  }
+  /** 急件排好才進去；還沒好就先蓋上等待畫面 */
+  function whenDailyReady(go) {
+    const key = getTodayKey(); // 等的時候跨過午夜，就照按下去那天的算好就走
+    queueDaily(true);
+    waitForLevels(() => dailyCache.key === key, go, '每日急件');
+    if (nightWaiter) nightWaiter.daily = true;
+  }
 
   /** 連續天數：昨天有完成才延續，否則視為中斷 */
   function getActiveStreak() {
@@ -808,16 +832,17 @@
   let nightWorkerDead = typeof Worker === 'undefined';
   let nightJob = null; // 正在算的那一題
   let nightJobs = []; // 排隊的
-  let nightWaiter = null; // 等著要玩的：{ keys, go }
+  let nightWaiter = null; // 等著要玩的：{ ready, go }
 
   function startNightWorker() {
     if (nightWorker || nightWorkerDead) return;
     try {
       const scripts = ['solver', 'generator', 'daily', 'night'].map((n) => document.querySelector(`script[src^="${n}.js"]`).src);
-      nightWorker = new Worker('night-worker.js?v=1');
+      nightWorker = new Worker('night-worker.js?v=2');
       nightWorker.onmessage = (ev) => {
         nightJob = null;
-        keepEndlessLevel(ev.data.key, ev.data.level);
+        if (ev.data.daily) dailyCache = { key: ev.data.daily, data: { level: ev.data.level } };
+        else keepEndlessLevel(ev.data.key, ev.data.level);
         runNightJob();
         checkNightWaiter();
       };
@@ -853,16 +878,20 @@
   function whenNightReady(go) {
     const list = Night.levelsAhead(endlessRun);
     const keys = list.map((x) => Night.levelKey(x.run, x.route));
+    const ready = () => keys.every((k) => endlessCache.has(k));
+    if (!ready()) queueNightLevels(list, true);
+    waitForLevels(ready, go, '往下一夜…');
+  }
+  function waitForLevels(ready, go, text) {
     cancelNightWait();
-    if (keys.every((k) => endlessCache.has(k))) { go(); return; }
-    queueNightLevels(list, true);
-    if (nightWorkerDead) { go(); return; }
-    nightWaiter = { keys, go, timer: setTimeout(dropNightWorker, NIGHT_WAIT_MS) };
+    if (nightWorkerDead || ready()) { go(); return; }
+    nightWaiter = { ready, go, timer: setTimeout(dropNightWorker, NIGHT_WAIT_MS) };
+    nid('nightWait').querySelector('span').textContent = text;
     nid('nightWait').classList.remove('hidden');
   }
   function checkNightWaiter() {
     const w = nightWaiter;
-    if (!w || !(nightWorkerDead || w.keys.every((k) => endlessCache.has(k)))) return;
+    if (!w || !(nightWorkerDead || w.ready())) return;
     cancelNightWait();
     w.go();
   }
@@ -5125,6 +5154,7 @@
     ['fuOverlay', '.nt-leave'], ['forkOverlay', '.nt-leave'], ['dawnOverlay', 'dawnHomeBtn']];
   function handleBack(app) {
     if (window.GameFeedback && window.GameFeedback.close()) return; // 繪馬回饋單蓋在設定上面
+    if (nightWaiter && nightWaiter.daily) { cancelNightWait(); return; } // 在主頁等急件排好：不等了
     if (clickOpenClose(BACK_CLOSE)) return;
     if (window.KekkaiMoveIn?.close()) return;
     const pops = [document.getElementById('stageAudioPop'), itemPop, nightPop].filter((p) => p && !p.classList.contains('hidden'));
@@ -6052,9 +6082,9 @@
     renderHomeNightCard();
     if (!dailyOpen) return;
 
-    const dailyLvl = getDailyData().level;
     const dailyDone = meta.daily.lastDate === getTodayKey();
-    const dailyYokai = dailyLvl ? Solver.yokaiViews(dailyLvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean) : [];
+    if (!dailyDone) prepareDaily(); // 蓋過印的要重玩再排，省電
+    const dailyYokai = Daily.dailyYokai(getTodayKey()).map((id) => YOKAI_BY_ID[id]).filter(Boolean);
     homeDailyYokai.replaceChildren(...dailyYokai.map((y) => {
       const fig = document.createElement('span');
       fig.className = 'fb-yk';
@@ -8613,7 +8643,7 @@
       showLockedNotice('墨丸：「每日急件？先把第 3 話的妖怪收乾淨再說。」');
       return;
     }
-    showGame(0, true); // 每日模式下 loadLevel 會改用當日生成的關卡
+    whenDailyReady(() => showGame(0, true)); // 每日模式下 loadLevel 會改用當日生成的關卡
   });
 
   homeEndlessBtn.addEventListener('click', () => {
@@ -8671,13 +8701,7 @@
     const today = getTodayKey();
     const seals = meta.daily.history[today] || meta.daily.seals || 1;
     const streak = getActiveStreak();
-    const dailyLvl = getDailyData().level;
-    const yokaiNames = dailyLvl
-      ? Solver.yokaiViews(dailyLvl).map((v) => {
-        const y = YOKAI_BY_ID[v.yokai.id];
-        return y ? trText(y.name) : '';
-      }).filter(Boolean).join(' & ')
-      : trText('今日委託');
+    const yokaiNames = Daily.dailyYokai(today).map((id) => YOKAI_BY_ID[id]).filter(Boolean).map((y) => trText(y.name)).join(' & ');
     const stamps = '💮'.repeat(Math.max(1, Math.min(3, seals)));
     const md = `${Number(today.slice(5, 7))}/${Number(today.slice(8))}`;
     const lang = window.KekkaiI18n && window.KekkaiI18n.lang;
