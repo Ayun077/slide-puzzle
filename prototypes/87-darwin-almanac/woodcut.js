@@ -439,9 +439,40 @@
     if (rest) aim(k, Math.min(GROUND_CUT, rest));
   }
 
+  // 印章平常蓋在右下角；那裡有人頭、字或紅色重點，而左下角比較空，就改蓋左邊
+  function dodgeStamp(svg) {
+    const wrap = svg.closest(".ending-plate-wrap");
+    const stamp = wrap && wrap.querySelector(".rubber-stamp");
+    if (!stamp) return;
+    stamp.classList.remove("is-left");
+    const view = svg.getBoundingClientRect();
+    const base = wrap.getBoundingClientRect();
+    const unit = view.width / (W - 18);
+    // 用 offset 量，蓋章動畫放大的瞬間才不會量錯
+    const top = base.top + stamp.offsetTop - 3;
+    const width = stamp.offsetWidth;
+    const gap = base.width - stamp.offsetLeft - width;
+    const covered = { right: 0, left: 0 };
+    svg.querySelectorAll("circle, text, path, rect, polygon, ellipse").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const fill = el.getAttribute("fill");
+      const big = r.height / unit;
+      const head = el.tagName === "circle" && fill === INK && big > 9 && big < 30 && r.bottom < view.bottom - 12; // 貼地的黑圓是輪子
+      const worth = el.tagName === "text" || head ? 3 : fill === RED && big > 10 ? 1 : 0;
+      const high = Math.min(r.bottom, view.bottom) - Math.max(r.top, top);
+      if (!worth || high <= 0) return;
+      for (const side of ["right", "left"]) {
+        const x = side === "left" ? base.left + gap : base.right - gap - width;
+        const wide = Math.min(r.right, x + width) - Math.max(r.left, x);
+        if (wide > 0 && wide * high > r.width * r.height * 0.3) covered[side] += worth;
+      }
+    });
+    stamp.classList.toggle("is-left", covered.left < covered.right);
+  }
+
   // 畫面矮的時候天空會被裁掉；雲只剩一截底邊會像一條畫壞的黑線，裁掉超過三分之一就整朵不畫
   const cloudWatch = new ResizeObserver((entries) => entries.forEach(({ target }) => {
-    if (target.matches(".wc-end")) fitHeads(target);
+    if (target.matches(".wc-end")) { fitHeads(target); dodgeStamp(target); }
     const top = target.getBoundingClientRect().top;
     target.querySelectorAll(".wc-cloud").forEach((c) => {
       const r = c.getBoundingClientRect();
