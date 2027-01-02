@@ -221,7 +221,7 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         else: headside(T(p, d-2, (115, 118), k*.98, (x-4, y+12)), 1)  # 走路看前面，不要朝著玩家（12-31 對照真貓影片）
     SITK, WALKK = 314/262, 310/262  # story-cat.js 裡 sitdown、stroll 的 w；坐姿比這張圖的格子大，要先縮
     def sitdown(p):
-        """走路停下來坐好（倒著播就是起身）。座標用坐姿 idle 的；第一格＝走路第 3 格（v=1 是第 15 格，左右腳對調），最後接上坐姿"""
+        """走路停下來坐好（倒著播就是起身）。座標用坐姿 idle 的；第一格＝走路第 8 格（v=1 是第 40 格，左右腳對調），最後接上坐姿"""
         u = g('u'); ez = lambda a, b: (lambda t: t*t*(3-2*t))(min(1, max(0, (u-a)/(b-a))))
         o = T(p, 0, (192, 340), 1/SITK, (192, 340)); G = gait(.125+.5*g('v')); M = lambda q: [(192+(x-192)*WALKK, 340+(y-340)*WALKK) for x, y in q]
         mix = lambda a, b, t: [(x*(1-t)+X*t, y*(1-t)+Y*t) for (x, y), (X, Y) in zip(a, b)]; col = lambda t: tuple(round(a*(1-t)+b*t) for a, b in zip(DK, C))
@@ -649,7 +649,7 @@ def make(g, T, face, sw, up, arm0, paw, pads, lines, sn, suit):
         bellpaw=[dict(mood='watch', l=0), dict(mood='watch', l=50)]+[dict(mood='soft', l=74+2.5*sn(i, 4), d=2*sn(i, 4), tl=W(i, 4, 10)) for i in R(4)]+[dict(mood='shut', l=74)],
         # 0～3 滾線軸 4～7 抬頭
         lastline=[dict(mood='down', w=7*sn(i, 4), l=3+3*np.cos(np.pi*i/2)) for i in R(4)]+[dict(mood='grave', y=-6, d=3, tl=W(i, 4, 12)) for i in R(4)])
-    # 首頁用：走路一輪 20 格、抓木魚一輪 12 格，時間都平均分
+    # 首頁用：走路一輪 64 格、抓木魚一輪 12 格，時間都平均分
     ez = lambda u: (lambda v: v*v*(3-2*v))(min(1, max(0, u)))
-    FN.update(stroll=stroll, claw=claw, sitdown=sitdown, turn=turn, leap=leap); SHEETS.update(leap=LEAPS, turn=[dict(t=2*ez((u-.08)/.84), h=2*ez(u/.84)) for u in ((i+.5)/30 for i in R(30))], sitdown=[dict(u=(i+.5)/24, v=v) for v in (0, 1) for i in R(24)], stroll=[dict(u=i/24) for i in R(24)], claw=[dict(u=i/12, tl=7*sn(i, 12)) for i in R(12)])
+    FN.update(stroll=stroll, claw=claw, sitdown=sitdown, turn=turn, leap=leap); SHEETS.update(leap=LEAPS, turn=[dict(t=2*ez((u-.08)/.84), h=2*ez(u/.84)) for u in ((i+.5)/30 for i in R(30))], sitdown=[dict(u=(i+.5)/24, v=v) for v in (0, 1) for i in R(24)], stroll=[dict(u=i/64) for i in R(64)], claw=[dict(u=i/12, tl=7*sn(i, 12)) for i in R(12)])
     return FN, SHEETS

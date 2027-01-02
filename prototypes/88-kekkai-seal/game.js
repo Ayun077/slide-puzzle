@@ -10189,7 +10189,7 @@
     let actBag = ['moth']; // 進遊戲後第一個自己做的動作一定是撈紙蛾
     let actFirst = true;
     let actNow = null; // { name, t0, f }
-    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${{ moth: 2, stroll: 3, leap: 3, sitdown: 3, turn: 3 }[name] || 1}`;
+    const actSrc = (name) => `assets/sumi_home/${SUMI_OUTFITS.has(meta.look.catAcc) ? meta.look.catAcc : 'acc_none'}/${name}.webp?v=${{ moth: 2, stroll: 4, leap: 3, sitdown: 3, turn: 3 }[name] || 1}`;
     // 轉身、坐下、起身每秒要換 60 格：整張圖先在背景解好，用畫布一格一格畫。當背景圖用的話，手機要用時才解開，會頓一下。
     // 從檔案內容解，不要從 <img> 一格一格切：每切一份都會重解整張，畫面會凍住好幾秒
     const actPad = document.createElement('canvas');
@@ -10413,10 +10413,10 @@
     function walkLoop() {
       return 168.75 * getMetrics().cw / 384 * window.KekkaiStoryCat.pose('stroll', 0).k * 0.84;
     }
-    /** 走了多遠就演到哪一格，腳踩在地上才不會滑。第 3 格起步、第 3 格停，接得上坐下那張 */
+    /** 走了多遠就演到哪一格，腳踩在地上才不會滑。第 8 格起步、第 8 格停，接得上坐下那張 */
     function walkFrame() {
       const { gone, dist, half } = walkTarget;
-      return (3 + (half % 2) * 12 + Math.floor(Math.min(1, gone / dist) * half * 12 + 1e-6)) % 24;
+      return (8 + (half % 2) * 32 + Math.floor(Math.min(1, gone / dist) * half * 32 + 1e-6)) % 64;
     }
     /** at：自己決定第幾格（給它開始後幾毫秒）；沒給就照 story-cat.js 的時間表 */
     function startAct(name, at) {
