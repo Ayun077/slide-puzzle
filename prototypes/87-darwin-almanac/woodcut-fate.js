@@ -70,8 +70,8 @@
     "w08_bbq_gasoline:f5": () => park() + grill(204, true) + flame(196, 98, 0.8) + flame(212, 98, 0.7) + [178, 230].map((x) => line([[x, 92], [x + 8, 96]], 3)).join("") + three("urge", [54, 90, 126]) + rect(256, G - 12, 34, 12) + halo(person(272, "sit", { flip: true, ground: G - 4 })) + path("M258 95 L272 78 L286 95 Z", PAPER, 2.4) + line([[266, 90], [278, 90]], 1.8) + rays(272, 84),
     // 一小杯：杯子融在手上
     "w08_bbq_gasoline:f6": () => park() + three("panic") + grill(204, true) + flame(204, 98, 0.9) + halo(person(276, "reach", { flip: true })) + path("M224 82 L242 82 Q240 94 242 100 Q240 112 237 104 Q235 98 232 108 Q229 118 227 104 Q222 94 224 82 Z", PAPER, 2.4) + drop(230, 126, 0.8) + drop(238, 120, 0.7) + flame(233, 82, 0.85),
-    // 拿錯杯子：可樂，火滅了，大家看著你
-    "w08_bbq_gasoline:f7": () => park() + grill(204, false) + smoke(178, 92, 7) + [[190, 84], [204, 78], [218, 86]].map(([x, y]) => drop(x, y, 1, INK)).join("") + three("stand", [44, 70, 96, 122]) + halo(person(276, "reach", { flip: true })) + cup(234, 104, -64) + rect(292, G - 20, 14, 20, PAPER, 2.4) + line([[298, G - 20], [303, G - 32]], 2.4) + jerry(312),
+    // 潑到半路：人站太遠，汽油全灑在中間那盤生肉上
+    "w08_bbq_gasoline:f7": () => park() + grill(146, false) + smoke(130, 92, 3) + three("stand", [52, 78, 104]) + rect(184, 112, 64, 6) + line([[190, 116], [190, G]], 4) + line([[242, 116], [242, G]], 4) + `<ellipse cx="216" cy="109" rx="27" ry="5" fill="${PAPER}" stroke="${INK}" stroke-width="2.4"/>` + [204, 226].map((x) => path(`M${x - 11} 106 Q${x - 12} 95 ${x} 96 Q${x + 12} 95 ${x + 11} 106 Z`, RED, 2.2) + line([[x - 5, 101], [x + 4, 100]], 1.8, PAPER)).join("") + halo(person(298, "reach", { flip: true })) + cup(258, 102, -64) + dash("M250 88 Q232 66 216 88") + [[240, 82], [226, 76], [212, 86], [200, 92]].map(([x, y]) => drop(x, y, 0.9, INK)).join(""),
     // 泡一下：人跟報紙一起著了
     "w08_bbq_gasoline:f8": () => park() + three("panic") + grill(190, true) + halo(person(262, "reach", { flip: true })) + rot(-18, 222, 92, rect(214, 78, 8, 26, PAPER, 2.4) + line([[214, 86], [222, 86]], 1.6) + line([[214, 94], [222, 94]], 1.6)) + flame(214, 80, 0.9) + flame(248, 80, 0.7) + flame(268, 100, 0.8) + cup(296, G) + path("M289 126 L303 126", "none", 3, RED),
   });
@@ -87,8 +87,8 @@
   Object.assign(S, {
     // 坐好了：真的坐在正中間，水都在外面
     "c06_balcony_pool:f1": () => flats() + `<ellipse cx="220" cy="128" rx="38" ry="8" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>` + sitDead(214, 134) + poolFront(220) + [[166, 96, 1.2], [180, 72, 1.5], [204, 58, 1.2], [246, 62, 1.5], [264, 88, 1.2], [156, 122, 1], [276, 116, 1]].map(([x, y, k]) => drop(x, y, k)).join("") + two("panic", 304, 334),
-    // 三樓的鄰居：只剩兩條腿在窗外
-    "c06_balcony_pool:f2": () => flats() + rect(56, 74, 46, 40, PAPER, 3) + line([[56, 94], [70, 94]], 2) + circ(72, 90, 8) + line([[72, 98], [72, 112]], 7.5) + line([[74, 98], [92, 94]], 6) + halo(line([[90, 98], [116, 94], [132, 104]], 7.5) + line([[90, 104], [116, 108], [130, 122]], 7.5)) + dash("M124 58 Q132 74 122 88") + pool(232) + two("urge"),
+    // 一次少一截：一層一層吊下來，用走的進泳池
+    "c06_balcony_pool:f2": () => flats() + [[126, 56, 82], [126, 86, 112]].map(([x, a, b]) => dash(`M${x} ${a} Q${x + 22} ${(a + b) / 2} ${x + 2} ${b}`)).join("") + dash("M128 116 Q148 134 172 134") + `<ellipse cx="222" cy="128" rx="38" ry="8" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>` + halo(person(222, "urge", { ground: 134 })) + poolFront(222) + drop(190, 108) + drop(250, 110) + two("stand", 304, 334),
     // 枕頭進去了：枕頭在裡面，人在旁邊
     "c06_balcony_pool:f3": () => flats() + pool(256) + pillow(256, 122, -6) + hit(196) + down(150) + dash("M124 40 Q210 34 252 108") + dash("M120 58 Q172 66 186 112") + person(334, "panic"),
     // 枕頭沒事：彈出來
