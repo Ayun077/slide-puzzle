@@ -572,25 +572,25 @@
       speaker: '博多屋台老闆', speakerJa: '博多屋台の親方', speakerEn: 'Hakata Stall Owner',
       note: '第一家店在博多，是賣麵的屋台。老闆跟爺爺認識很多年了。', noteJa: '一軒目、博多の屋台。', noteEn: 'Shop one: a food stall in Hakata.',
       boss: '薩摩港稅吏', bossJa: '薩摩の港役人', bossEn: 'Satsuma Port Collector',
-      bossQuote: '「船進港要繳稅，在這裡打彈珠也一樣。」', bossQuoteJa: '「港に入れば税がかかる。玉も同じだ。」', bossQuoteEn: '"Enter the port, pay the tax. Same goes for marbles."',
+      bossQuote: '「船進港要繳稅，在這裡打彈珠也一樣。」', bossQuoteJa: '「港に入れば税がかかっど。玉も同じじゃ。」', bossQuoteEn: '"Enter the port, pay the tax. Same goes for marbles."',
     },
     {
       speaker: '道後湯屋女將', speakerJa: '道後湯屋の女将', speakerEn: 'Dogo Onsen Okami',
       note: '第二家店在四國的道後，是一間老湯屋。爺爺以前常來這裡修彈珠台。', noteJa: '二軒目、四国・道後の湯屋。', noteEn: 'Shop two: a bathhouse in Dogo, Shikoku.',
       boss: '鳴門渦潮船頭', bossJa: '鳴門の船頭', bossEn: 'Naruto Boatman',
-      bossQuote: '「海上的風很大，可不會等你慢慢瞄準。」', bossQuoteJa: '「海の風は、狙いを待っちゃくれないよ。」', bossQuoteEn: '"The sea wind won\'t wait for your aim."',
+      bossQuote: '「海上的風很大，可不會等你慢慢瞄準。」', bossQuoteJa: '「海の風は、狙いを待ってはくれんでよ。」', bossQuoteEn: '"The sea wind won\'t wait for your aim."',
     },
     {
       speaker: '瀨戶造船老釘師', speakerJa: '瀬戸の船大工', speakerEn: 'Seto Boatwright',
       note: '第三家店在瀨戶的海邊，是造船的船塢。這裡的老師傅是爺爺的徒弟。', noteJa: '三軒目、瀬戸内の造船所。', noteEn: 'Shop three: a boatyard on the Seto coast.',
       boss: '水軍頭目', bossJa: '水軍の頭領', bossEn: 'Pirate Captain',
-      bossQuote: '「兩邊的路都被我擋住了，看你要往哪裡打。」', bossQuoteJa: '「端の道はふさいだ。さあ、どこを通る。」', bossQuoteEn: '"I\'ve sealed the edges. Now where will you go?"',
+      bossQuote: '「兩邊的路都被我擋住了，看你要往哪裡打。」', bossQuoteJa: '「端の道はふさいだけえの。さあ、どこを通るんじゃ。」', bossQuoteEn: '"I\'ve sealed the edges. Now where will you go?"',
     },
     {
       speaker: '祇園茶屋老闆娘', speakerJa: '祇園茶屋の女将', speakerEn: 'Gion Teahouse Mistress',
       note: '第四家店在京都的祇園，是一間茶屋。老闆娘早就泡好茶，在等你來。', noteJa: '四軒目、京都・祇園の茶屋。', noteEn: 'Shop four: a teahouse in Gion, Kyoto.',
       boss: '花街大老闆', bossJa: '花街の大旦那', bossEn: 'Gion Patron',
-      bossQuote: '「大當的口袋就在簾子後面，可惜你看不到。」', bossQuoteJa: '「大当りは簾の奥だ。お前には見えん。」', bossQuoteEn: '"The jackpot is behind the curtain. You can\'t see it."',
+      bossQuote: '「大當的口袋就在簾子後面，可惜你看不到。」', bossQuoteJa: '「大当りは簾の奥や。あんたには見えへん。」', bossQuoteEn: '"The jackpot is behind the curtain. You can\'t see it."',
     },
     {
       speaker: '箱根湯本老掌櫃', speakerJa: '箱根湯本の番頭', speakerEn: 'Hakone Innkeeper',
@@ -602,7 +602,7 @@
       speaker: '小樽木匠頭領', speakerJa: '小樽の木工棟梁', speakerEn: 'Otaru Master Carpenter',
       note: '第六家店在北海道的小樽，是一間木工坊。你到的時候，外面正在下大雪。', noteJa: '六軒目、北海道・小樽の木工所。', noteEn: 'Shop six: a workshop in Otaru, Hokkaido.',
       boss: '大雪山山守', bossJa: '大雪山の山守', bossEn: 'Daisetsu Ranger',
-      bossQuote: '「雪下得這麼大，連珠子都會迷路。」', bossQuoteJa: '「雪が深けりゃ、玉も道に迷う。」', bossQuoteEn: '"In heavy snow, even marbles lose their way."',
+      bossQuote: '「雪下得這麼大，連珠子都會迷路。」', bossQuoteJa: '「雪が深けりゃ、玉も道に迷うべさ。」', bossQuoteEn: '"In heavy snow, even marbles lose their way."',
     },
     {
       speaker: '下町修錶匠', speakerJa: '下町の時計師', speakerEn: 'Shitamachi Watchmaker',
@@ -633,37 +633,37 @@
   // 引路人的台詞：每區兩句，一句講人、一句講這台怎麼打
   const CHAPTER_TALK = [
     [
-      { zh: '「你爺爺每年都會來幫我修彈珠台，修完就坐下來吃碗麵。」', ja: '「爺さんは毎年この台を直しに来て、麺を一杯食って帰った。」', en: '"Your grandpa came every year to fix this board. Then he\'d have a bowl of noodles."' },
-      { zh: '「只要在這台上賺到夠還債的錢，我這個攤子就保住了。」', ja: '「台で請求分を稼げば、うちの屋台は助かる。」', en: '"Earn the bill on this board and my stall is safe."' }
+      { zh: '「你爺爺每年都會來幫我修彈珠台，修完就坐下來吃碗麵。」', ja: '「爺さんは毎年この台ば直しに来て、麺ば一杯食うて帰りよった。」', en: '"Your grandpa came every year to fix this board. Then he\'d have a bowl of noodles."' },
+      { zh: '「只要在這台上賺到夠還債的錢，我這個攤子就保住了。」', ja: '「台で請求分ば稼いだら、うちの屋台は助かるとよ。」', en: '"Earn the bill on this board and my stall is safe."' }
     ],
     [
-      { zh: '「博多的老闆打電話來，說你幫他把債還清了，真厲害。」', ja: '「博多から電話があったよ。借金を返してくれたって。」', en: '"Hakata called. They said you cleared their debt."' },
-      { zh: '「十家店的台子都是你爺爺做的。他那麼省，怎麼會欠這麼多錢？」', ja: '「十軒の台は、みんなお爺さんが作ったの。あんなに質素な人が、なぜ借金を？」', en: '"Your grandpa built the boards in all ten shops. He was so thrifty. Why the debt?"' },
-      { zh: '「我們這裡風很大，珠子會被吹歪，你慢慢打沒關係。」', ja: '「この台は風が強くて玉が流れる。ゆっくりおやり。」', en: '"It\'s windy here and the ball drifts. Take your time."' }
+      { zh: '「博多的老闆打電話來，說你幫他把債還清了，真厲害。」', ja: '「博多から電話があったんよ。借金を返してくれたんじゃてね。」', en: '"Hakata called. They said you cleared their debt."' },
+      { zh: '「十家店的台子都是你爺爺做的。他那麼省，怎麼會欠這麼多錢？」', ja: '「十軒の台は、みんなお爺さんが作ったんよ。あんなに質素な人が、なんで借金を？」', en: '"Your grandpa built the boards in all ten shops. He was so thrifty. Why the debt?"' },
+      { zh: '「我們這裡風很大，珠子會被吹歪，你慢慢打沒關係。」', ja: '「この台は風が強うて玉が流れるけん。ゆっくりおやりなもし。」', en: '"It\'s windy here and the ball drifts. Take your time."' }
     ],
     [
-      { zh: '「我本來只會造船，做彈珠台是你爺爺教我的。」', ja: '「俺は船しか造れなかった。台の作り方は、お前の爺さんに教わった。」', en: '"I only knew boats. Your grandpa taught me to build boards."' },
-      { zh: '「來收債的人會把兩邊擋住，你就盡量往中間打。」', ja: '「取り立て屋は両端をふさぐ。真ん中を狙え。」', en: '"The collector blocks both edges. Aim for the middle."' }
+      { zh: '「我本來只會造船，做彈珠台是你爺爺教我的。」', ja: '「わしは船しか造れんかった。台の作り方は、お前の爺さんに教わったんじゃ。」', en: '"I only knew boats. Your grandpa taught me to build boards."' },
+      { zh: '「來收債的人會把兩邊擋住，你就盡量往中間打。」', ja: '「取り立て屋は両端をふさぐけえ、真ん中を狙え。」', en: '"The collector blocks both edges. Aim for the middle."' }
     ],
     [
-      { zh: '「帝都的人來過三次，想買我這間店，我都沒有答應。」', ja: '「帝都が三度も値をつけに来ましたが、売りませんでした。」', en: '"The Mint made three offers. I refused them all."' },
-      { zh: '「這台彈珠台以前只有你爺爺會修，現在要靠你了。」', ja: '「この台を直せたのはお爺様だけ。今度はあなたの番です。」', en: '"Only your grandpa could mend this board. Now it\'s your turn."' }
+      { zh: '「帝都的人來過三次，想買我這間店，我都沒有答應。」', ja: '「帝都が三度も値をつけに来はりましたけど、売りまへんどした。」', en: '"The Mint made three offers. I refused them all."' },
+      { zh: '「這台彈珠台以前只有你爺爺會修，現在要靠你了。」', ja: '「この台を直せたんはお爺さまだけどす。今度はあんたはんの番どすえ。」', en: '"Only your grandpa could mend this board. Now it\'s your turn."' }
     ],
     [
-      { zh: '「帝都派了一個人守在關口，你要先贏他才過得去。」', ja: '「帝都が関所に人を置いて、通る者の帳面を調べている。」', en: '"The Mint posted a man at the gate to check every ledger."' },
-      { zh: '「只要珠子連續撞到的次數夠多，他就沒話說了。」', ja: '「見るのは連鎖だ。続けて当てれば文句は言えん。」', en: '"He watches your combo. Keep hitting and he can\'t complain."' }
+      { zh: '「帝都派了一個人守在關口，你要先贏他才過得去。」', ja: '「帝都が関所に人を置いて、通る方の帳面を調べております。」', en: '"The Mint posted a man at the gate to check every ledger."' },
+      { zh: '「只要珠子連續撞到的次數夠多，他就沒話說了。」', ja: '「見るのは連鎖でございます。続けて当てれば文句は言えません。」', en: '"He watches your combo. Keep hitting and he can\'t complain."' }
     ],
     [
-      { zh: '「這張彈珠台的設計圖，是你爺爺年輕的時候畫的。」', ja: '「これは爺さんが若い頃に描いた釘の図面だ。」', en: '"Your grandpa drew this pin chart when he was young."' },
-      { zh: '「你把圖帶回東京吧，這本來就是你們家的東西。」', ja: '「終わったら東京へ持って帰れ。お前のものだ。」', en: '"Take it back to Tokyo when you\'re done. It\'s yours."' }
+      { zh: '「這張彈珠台的設計圖，是你爺爺年輕的時候畫的。」', ja: '「これは爺さんが若い頃に描いた釘の図面だべさ。」', en: '"Your grandpa drew this pin chart when he was young."' },
+      { zh: '「你把圖帶回東京吧，這本來就是你們家的東西。」', ja: '「終わったら東京さ持って帰れ。お前のもんだべさ。」', en: '"Take it back to Tokyo when you\'re done. It\'s yours."' }
     ],
     [
-      { zh: '「前面六家店的老闆都打電話來，問你到了沒有。」', ja: '「六軒みんなから電話があったよ。もう着いたかって。」', en: '"All six shops called, asking if you\'d arrived."' },
-      { zh: '「把這裡的債還清，下一站就是你爺爺的店了。」', ja: '「ここを抜ければ、次は爺さんの店だ。」', en: '"Get past this one, and next is your grandpa\'s parlor."' }
+      { zh: '「前面六家店的老闆都打電話來，問你到了沒有。」', ja: '「六軒みんなから電話があってねえ。もう着いたかいって。」', en: '"All six shops called, asking if you\'d arrived."' },
+      { zh: '「把這裡的債還清，下一站就是你爺爺的店了。」', ja: '「ここを抜けりゃ、次は爺さんの店だよ。」', en: '"Get past this one, and next is your grandpa\'s parlor."' }
     ],
     [
-      { zh: '「店門口的燈籠快半年沒亮了，就等你回來點。」', ja: '「提灯は半年近く消えたままだ。お前が灯すのを待っておるよ。」', en: '"The lantern\'s been dark almost six months. It\'s waiting for you."' },
-      { zh: '「店的地契被帝都的人鎖在倉庫裡，贏了他就能拿回來。」', ja: '「権利書は帝都の土蔵の中だ。勝てば取り戻せる。」', en: '"The deed is locked in the Mint\'s storehouse. Win and it\'s yours."' }
+      { zh: '「店門口的燈籠快半年沒亮了，就等你回來點。」', ja: '「提灯は半年近く消えたまんまだ。お前さんが灯すのを待ってるぜ。」', en: '"The lantern\'s been dark almost six months. It\'s waiting for you."' },
+      { zh: '「店的地契被帝都的人鎖在倉庫裡，贏了他就能拿回來。」', ja: '「権利書は帝都の土蔵の中だ。勝ちゃあ取り戻せる。」', en: '"The deed is locked in the Mint\'s storehouse. Win and it\'s yours."' }
     ],
     [
       { zh: '「造幣社的社長每個禮拜四都來打彈珠，打到打烊才走。」', ja: '「社長は毎週木曜に来て、閉店まで打っていくの。」', en: '"The President comes every Thursday and plays till closing."' },
@@ -682,111 +682,111 @@
   const CHAPTER_PLOT = {
     0: {
       say: [
-        { zh: '「珠子一卡住，你爺爺就會動手拍機台，跟你一樣急性子。」', ja: '「玉が詰まると、爺さんはすぐ台を叩いてな。せっかちなとこ、そっくりだ。」', en: '"When a ball got stuck, your grandpa would slap the board. Impatient, like you."' },
-        { zh: '「這個小物是你爺爺上次忘在我店裡的，你帶走吧。」', ja: '「この縁起物、爺さんの忘れ物だ。持っていきな。」', en: '"Your grandpa left this charm here. You take it."' }
+        { zh: '「珠子一卡住，你爺爺就會動手拍機台，跟你一樣急性子。」', ja: '「玉が詰まると、爺さんはすぐ台ば叩きよった。せっかちなとこ、そっくりばい。」', en: '"When a ball got stuck, your grandpa would slap the board. Impatient, like you."' },
+        { zh: '「這個小物是你爺爺上次忘在我店裡的，你帶走吧。」', ja: '「この縁起物、爺さんの忘れ物たい。持っていかんね。」', en: '"Your grandpa left this charm here. You take it."' }
       ],
-      intro: { zh: '「你別怪我，要是收不到錢，社長第一個罵的就是我。」', ja: '「恨むなよ。取り立てられなきゃ、社長に絞られるのは俺だ。」', en: '"Don\'t blame me. If I come back empty, the President takes it out on me."' },
+      intro: { zh: '「你別怪我，要是收不到錢，社長第一個罵的就是我。」', ja: '「恨むなよ。取り立てられんと、社長に絞られっとはおいじゃ。」', en: '"Don\'t blame me. If I come back empty, the President takes it out on me."' },
       after: [
-        { by: 'bs', scene: 21, zh: '「好，博多這家店的債還清了，這張借據還給你們。」', ja: '「よし、博多の借金は済んだ。この借用書は返す。」', en: '"Fine. Hakata is paid up. Here\'s the loan paper back."' },
-        { by: 'bs', scene: 21, zh: '「奇怪，這張借據上，怎麼會有你爺爺店裡的印章？」', ja: '「妙だな。なぜ、お前の爺さんの店の判子が押してある？」', en: '"Odd. Why is your grandpa\'s shop seal on it?"' },
-        { by: 'sp', scene: 8, zh: '「他沒跟我提過啊……對了，他每次修完，都會在機台背面寫字。」', ja: '「聞いてないぞ……そういや、直すたび台の裏に何か書いてたな。」', en: '"He never told me... Come to think of it, he always wrote on the back of the board."' },
+        { by: 'bs', scene: 21, zh: '「好，博多這家店的債還清了，這張借據還給你們。」', ja: '「よか、博多の借金は済んだ。この借用書は返すど。」', en: '"Fine. Hakata is paid up. Here\'s the loan paper back."' },
+        { by: 'bs', scene: 21, zh: '「奇怪，這張借據上，怎麼會有你爺爺店裡的印章？」', ja: '「妙じゃな。ないごて、おはんの爺さんの店の判子が押してあっとか？」', en: '"Odd. Why is your grandpa\'s shop seal on it?"' },
+        { by: 'sp', scene: 8, zh: '「他沒跟我提過啊……對了，他每次修完，都會在機台背面寫字。」', ja: '「聞いとらんばい……そういや、直すたび台の裏に何か書きよったな。」', en: '"He never told me... Come to think of it, he always wrote on the back of the board."' },
         { by: 'note', scene: 22, zh: '老闆又請|我吃麵，|這次修理|不收錢。', ja: 'また麺を|ごちそうに|なった。|この台は、|お代なし。', en: 'He fed me noodles again. No charge for this one.' },
-        { by: 'sp', scene: 8, zh: '「這個人真是的……今天晚上燈全部打開，吃麵都算我的！」', ja: '「……あの爺さんめ。今夜は灯を全部つけるぞ。麺はおごりだ！」', en: '"...That old man. Light every lantern tonight. Noodles are on me!"' }
+        { by: 'sp', scene: 8, zh: '「這個人真是的……今天晚上燈全部打開，吃麵都算我的！」', ja: '「……あの爺さんときたら。今夜は灯ば全部つけるばい。麺はおごりばい！」', en: '"...That old man. Light every lantern tonight. Noodles are on me!"' }
       ]
     },
     1: {
       say: [
-        { zh: '「你爺爺說過，零件要擺得近一點，才會互相幫忙。」', ja: '「部品は隣どうしに置くと助け合うって、お爺さんが言ってたよ。」', en: '"Your grandpa said parts help each other when they sit together."' },
-        { zh: '「他年輕的時候很愛找人比賽，輸了還不肯回家。」', ja: '「若い頃は勝負好きでね。負けると帰らないの。」', en: '"He loved a match when he was young. If he lost, he wouldn\'t leave."' }
+        { zh: '「你爺爺說過，零件要擺得近一點，才會互相幫忙。」', ja: '「部品は隣どうしに置いたら助け合うて、お爺さんが言いよったよ。」', en: '"Your grandpa said parts help each other when they sit together."' },
+        { zh: '「他年輕的時候很愛找人比賽，輸了還不肯回家。」', ja: '「若い頃は勝負好きでね。負けたら帰らんのよ。」', en: '"He loved a match when he was young. If he lost, he wouldn\'t leave."' }
       ],
-      intro: { zh: '「我以前也是開船的，後來欠錢還不出來，只好幫他們收債。」', ja: '「俺も昔は船乗りさ。借金が返せず、取り立て役にされた。」', en: '"I was a sailor once. Owed them too long, so now I collect for them."' },
+      intro: { zh: '「我以前也是開船的，後來欠錢還不出來，只好幫他們收債。」', ja: '「わしも昔は船乗りじゃ。借金が返せんで、取り立て役にされたんよ。」', en: '"I was a sailor once. Owed them too long, so now I collect for them."' },
       after: [
-        { by: 'bs', scene: 21, zh: '「這筆也還清了。……怪了，這張借據也蓋著同一個印章。」', ja: '「済んだよ。……妙だな、これにも同じ判子だ。」', en: '"Paid up. ...Strange. This one has the same seal."' },
-        { by: 'sp', scene: 31, zh: '「有一年屋頂漏水，我差點把店收掉，後來突然就借到錢了。」', ja: '「雨漏りで店を閉めかけた年、急にお金が借りられたの。」', en: '"The year the roof leaked, we nearly closed. Then a loan just came through."' },
+        { by: 'bs', scene: 21, zh: '「這筆也還清了。……怪了，這張借據也蓋著同一個印章。」', ja: '「済んだでよ。……妙じゃな、これにも同じ判子じゃ。」', en: '"Paid up. ...Strange. This one has the same seal."' },
+        { by: 'sp', scene: 31, zh: '「有一年屋頂漏水，我差點把店收掉，後來突然就借到錢了。」', ja: '「雨漏りで店を閉めかけた年、急にお金が借りられたんよ。」', en: '"The year the roof leaked, we nearly closed. Then a loan just came through."' },
         { by: 'note', scene: 22, zh: '湯屋漏水，|老闆娘沒錢|修屋頂。|我來幫她|想辦法。', ja: '湯屋が|雨漏り。|お金は|私が何とか|する。', en: 'The bathhouse roof leaks. I will find the money.' },
-        { by: 'sp', scene: 11, zh: '「原來是他在幫我……今天晚上你來泡湯，我不收錢。」', ja: '「……あの人だったのね。今夜のお風呂は、お代はいらないよ。」', en: '"...So it was him. Tonight your bath is free."' }
+        { by: 'sp', scene: 11, zh: '「原來是他在幫我……今天晚上你來泡湯，我不收錢。」', ja: '「……あの人じゃったんじゃね。今夜のお風呂は、お代はいらんけんね。」', en: '"...So it was him. Tonight your bath is free."' }
       ]
     },
     2: {
       say: [
-        { zh: '「你爺爺說過，零件夠好的話，就放心拿去改造。」', ja: '「いい部品ほど思い切って改造しろ。師匠の口ぐせだ。」', en: '"Master always said: when a part is good enough, be bold and rebuild it."' },
-        { zh: '「他還說，同一顆珠子用久了，會越打越順手。」', ja: '「同じ玉を使い込むほど、手になじむ。爺さんがよく言ってた。」', en: '"He used to say: the longer you use a marble, the better it plays for you."' }
+        { zh: '「你爺爺說過，零件夠好的話，就放心拿去改造。」', ja: '「ええ部品ほど思い切って改造せえ。師匠の口ぐせじゃ。」', en: '"Master always said: when a part is good enough, be bold and rebuild it."' },
+        { zh: '「他還說，同一顆珠子用久了，會越打越順手。」', ja: '「同じ玉を使い込むほど、手になじむ。爺さんがよう言いよった。」', en: '"He used to say: the longer you use a marble, the better it plays for you."' }
       ],
-      intro: { zh: '「你打彈珠的手勢，是跟誰學的？算了，先打再說。」', ja: '「その手つき……誰に習った？まあいい、まず打て。」', en: '"That grip... who taught you? Never mind. Play first."' },
+      intro: { zh: '「你打彈珠的手勢，是跟誰學的？算了，先打再說。」', ja: '「その手つき……誰に習うたんじゃ？まあええ、まず打てえ。」', en: '"That grip... who taught you? Never mind. Play first."' },
       after: [
-        { by: 'bs', scene: 32, zh: '「難怪我覺得眼熟，我打彈珠也是你爺爺教的。」', ja: '「道理で見覚えがある。俺に打ち方を教えたのも、あの爺さんだ。」', en: '"No wonder. Your grandpa taught me to play, too."' },
-        { by: 'bs', scene: 21, zh: '「借據還你。這個印章我認得，是你爺爺的。」', ja: '「借用書だ。この判子は知ってる。爺さんのだ。」', en: '"Here\'s the loan paper. I know that seal. It\'s his."' },
-        { by: 'sp', scene: 32, zh: '「我想起來了，那天師父帶著印章出門，只說要去辦點小事。」', ja: '「あの日、師匠は判子を持って出た。ちょっと用事だ、とだけ。」', en: '"That day he left with his seal. \'A small errand,\' he said."' },
+        { by: 'bs', scene: 32, zh: '「難怪我覺得眼熟，我打彈珠也是你爺爺教的。」', ja: '「道理で見覚えがあるわい。わしに打ち方を教えたんも、あの爺さんじゃ。」', en: '"No wonder. Your grandpa taught me to play, too."' },
+        { by: 'bs', scene: 21, zh: '「借據還你。這個印章我認得，是你爺爺的。」', ja: '「借用書じゃ。この判子は知っとる。爺さんのじゃ。」', en: '"Here\'s the loan paper. I know that seal. It\'s his."' },
+        { by: 'sp', scene: 32, zh: '「我想起來了，那天師父帶著印章出門，只說要去辦點小事。」', ja: '「あの日、師匠は判子を持って出たんじゃ。ちいと用事じゃ、とだけ言うて。」', en: '"That day he left with his seal. \'A small errand,\' he said."' },
         { by: 'note', scene: 22, zh: '徒弟想開|船塢，沒人|肯借他錢。|我去幫他|蓋章。', ja: '弟子が|船を造る。|誰も貸さぬ。|判子を|持って行く。', en: 'My student wants a boatyard. No one will lend. I took my seal.' },
-        { by: 'sp', scene: 12, zh: '「師父……這哪裡是小事啊。」', ja: '「師匠……どこが、ちょっとの用事だ。」', en: '"Master... that was no small errand."' }
+        { by: 'sp', scene: 12, zh: '「師父……這哪裡是小事啊。」', ja: '「師匠……どこが、ちいとの用事じゃ。」', en: '"Master... that was no small errand."' }
       ]
     },
     3: {
       say: [
-        { zh: '「你爺爺不喝酒，每次來都只點一壺熱茶。」', ja: '「お酒は飲まず、いつも熱いお茶を一つだけ。」', en: '"He never drank. Just one pot of hot tea, every time."' },
-        { zh: '「只要聽到太鼓的聲音，他的手就會跟著打拍子。」', ja: '「太鼓が聞こえると、あの方の手も拍子を取るんです。」', en: '"Whenever the drums started, his hands would keep the beat."' }
+        { zh: '「你爺爺不喝酒，每次來都只點一壺熱茶。」', ja: '「お酒は飲まはらんと、いつも熱いお茶を一つだけどした。」', en: '"He never drank. Just one pot of hot tea, every time."' },
+        { zh: '「只要聽到太鼓的聲音，他的手就會跟著打拍子。」', ja: '「太鼓が聞こえたら、あのお方の手も拍子を取らはるんどす。」', en: '"Whenever the drums started, his hands would keep the beat."' }
       ],
-      intro: { zh: '「這間茶屋很漂亮。不過等店收掉，我要把它改成停車場。」', ja: '「いい茶屋だ。つぶしたら、駐車場にするつもりだよ。」', en: '"Lovely teahouse. Once it closes, I\'m making it a parking lot."' },
+      intro: { zh: '「這間茶屋很漂亮。不過等店收掉，我要把它改成停車場。」', ja: '「ええ茶屋やな。つぶしたら、駐車場にするつもりや。」', en: '"Lovely teahouse. Once it closes, I\'m making it a parking lot."' },
       after: [
-        { by: 'bs', scene: 27, zh: '「好吧，我認輸。你看這些借據，保人全部都是你爺爺。」', ja: '「負けは負けだ。ここを見ろ。どれも保証人は同じ男だ。」', en: '"A loss is a loss. Look here. Every loan has the same guarantor."' },
-        { by: 'sp', scene: 27, zh: '「保人的意思是，如果我還不出錢，就由他來幫我還。」', ja: '「保証人とは、私が返せない時、代わりに返す人のことです。」', en: '"A guarantor pays when I can\'t."' },
+        { by: 'bs', scene: 27, zh: '「好吧，我認輸。你看這些借據，保人全部都是你爺爺。」', ja: '「負けは負けや。ここを見てみ。どれも保証人は同じ男やで。」', en: '"A loss is a loss. Look here. Every loan has the same guarantor."' },
+        { by: 'sp', scene: 27, zh: '「保人的意思是，如果我還不出錢，就由他來幫我還。」', ja: '「保証人いうんは、うちが返せへん時、代わりに返さはる人のことどす。」', en: '"A guarantor pays when I can\'t."' },
         { by: 'note', scene: 22, zh: '老闆娘說|她快撐|不下去了。|保人就寫|我的名字。', ja: 'もう店を|続けられぬ|と言う。|保証人は|私でいい。', en: 'She says she cannot go on. Put my name as guarantor.' },
-        { by: 'sp', scene: 13, zh: '「我一直以為是自己運氣好，才借得到錢，原來是因為他。」', ja: '「運よく借りられたのだと思っていました。あの方のおかげだったのですね。」', en: '"I thought I was just lucky to get that loan. It was him all along."' }
+        { by: 'sp', scene: 13, zh: '「我一直以為是自己運氣好，才借得到錢，原來是因為他。」', ja: '「運よう借りられたんやと思うてました。あのお方のおかげやったんどすな。」', en: '"I thought I was just lucky to get that loan. It was him all along."' }
       ]
     },
     4: {
       say: [
-        { zh: '「你爺爺泡湯只泡五分鐘，說還有彈珠台等著他修。」', ja: '「湯には五分しか入らん。台が待ってる、と言ってな。」', en: '"He\'d soak five minutes, then say the board was waiting."' },
-        { zh: '「他還欠我一盤棋，上次下到一半，人就走了。」', ja: '「将棋の勝負が途中でな。指しかけのまま帰りおった。」', en: '"He owes me a game of shogi. He left halfway through."' }
+        { zh: '「你爺爺泡湯只泡五分鐘，說還有彈珠台等著他修。」', ja: '「お湯には五分しかお入りにならない。台が待ってる、とおっしゃって。」', en: '"He\'d soak five minutes, then say the board was waiting."' },
+        { zh: '「他還欠我一盤棋，上次下到一半，人就走了。」', ja: '「将棋の勝負が途中でしてね。指しかけのままお帰りになりました。」', en: '"He owes me a game of shogi. He left halfway through."' }
       ],
       intro: { zh: '「我只看帳本上的數字，不跟人講交情。」', ja: '「私は数字だけを見る。情けは帳面に載らん。」', en: '"I look at numbers. Not at people."' },
       after: [
         { by: 'bs', scene: 28, zh: '「金額沒錯。不過這些老店，一開始不是跟帝都借錢的。」', ja: '「数字は合っている。だが、この借金は元々帝都のものではない。」', en: '"The numbers are right. But these debts weren\'t the Mint\'s at first."' },
         { by: 'bs', scene: 28, zh: '「是後來有人把借據一張一張買走，帝都才變成債主。」', ja: '「誰かが一枚ずつ、全部買い集めたのだ。」', en: '"Someone bought them up, one paper at a time."' },
-        { by: 'sp', scene: 34, zh: '「花錢去買別人的借據？這個人到底想做什麼？」', ja: '「人の借金を買う？いったい何が欲しいんだ。」', en: '"Buying other people\'s debts? What does he want?"' },
+        { by: 'sp', scene: 34, zh: '「花錢去買別人的借據？這個人到底想做什麼？」', ja: '「人の借金を買う？いったい何が欲しいのでしょう。」', en: '"Buying other people\'s debts? What does he want?"' },
         { by: 'note', scene: 22, zh: '最近有人|到處在買|大家的|借據，我|不太放心。', ja: '借用書を|買う男が|来た。|全部|欲しいと。', en: 'A man came to buy the loan papers. All of them. I worry.' },
-        { by: 'sp', scene: 14, zh: '「原來那天他棋下到一半就走，是在擔心這件事。」', ja: '「あの日、指しかけで帰ったのは、このことだったか。」', en: '"So that\'s why he left our game."' }
+        { by: 'sp', scene: 14, zh: '「原來那天他棋下到一半就走，是在擔心這件事。」', ja: '「あの日、指しかけでお帰りになったのは、このことでしたか。」', en: '"So that\'s why he left our game."' }
       ]
     },
     5: {
       say: [
-        { zh: '「你爺爺明明很怕冷，還是每年冬天都來。」', ja: '「寒がりのくせに、毎年冬に来るんだ。」', en: '"He hated the cold, yet he came every winter."' },
-        { zh: '「他削木頭不用拿尺，用手摸一摸就知道多長。」', ja: '「あの人は物差しを使わん。手で触れば分かるんだ。」', en: '"He never used a ruler. One touch and he knew."' }
+        { zh: '「你爺爺明明很怕冷，還是每年冬天都來。」', ja: '「寒がりのくせに、毎年冬に来るんだわ。」', en: '"He hated the cold, yet he came every winter."' },
+        { zh: '「他削木頭不用拿尺，用手摸一摸就知道多長。」', ja: '「あの人は物差しば使わねえ。手で触れば分かるんだわ。」', en: '"He never used a ruler. One touch and he knew."' }
       ],
-      intro: { zh: '「我也不喜歡幫人收債，可是山上找不到別的工作。」', ja: '「好きでやってるわけじゃない。山には他に仕事がないんだ。」', en: '"I don\'t like this job. There\'s no other work up here."' },
+      intro: { zh: '「我也不喜歡幫人收債，可是山上找不到別的工作。」', ja: '「好きでやってるわけでないんだわ。山には他に仕事がないべさ。」', en: '"I don\'t like this job. There\'s no other work up here."' },
       after: [
-        { by: 'bs', scene: 26, zh: '「我們社長年輕的時候，在這裡跟人比過一場彈珠。」', ja: '「社長は若い頃、ここで勝負をしたことがある。」', en: '"When he was young, the President played a match here."' },
-        { by: 'bs', scene: 26, zh: '「他輸了以後很不甘心，一個人在雪地裡站到天亮。」', ja: '「負けてな。朝まで一人、雪の中に立っていた。」', en: '"He lost. He stood alone in the snow till morning."' },
-        { by: 'sp', scene: 26, zh: '「那時候贏他的人，就是你爺爺。」', ja: '「その時勝ったのが、お前の爺さんだ。」', en: '"The one who beat him was your grandpa."' },
+        { by: 'bs', scene: 26, zh: '「我們社長年輕的時候，在這裡跟人比過一場彈珠。」', ja: '「社長は若い頃、ここで勝負ばしたことがあるんだわ。」', en: '"When he was young, the President played a match here."' },
+        { by: 'bs', scene: 26, zh: '「他輸了以後很不甘心，一個人在雪地裡站到天亮。」', ja: '「負けてさ。朝まで一人、雪の中に立ってたんだわ。」', en: '"He lost. He stood alone in the snow till morning."' },
+        { by: 'sp', scene: 26, zh: '「那時候贏他的人，就是你爺爺。」', ja: '「その時勝ったのが、お前の爺さんだべさ。」', en: '"The one who beat him was your grandpa."' },
         { by: 'note', scene: 22, zh: '當年輸我的|那個人又|寫信來，說|想要再比|一場。', ja: 'あの若者|から|また手紙。|もう一度|勝負を、と。', en: 'That young man wrote again. He wants a rematch.' },
-        { by: 'sp', scene: 15, zh: '「他提過有人一直寫信來，我問是誰，他都不肯說。」', ja: '「手紙が来るとは言ってた。誰からかは、言わなかったな。」', en: '"He mentioned letters. He never said who sent them."' }
+        { by: 'sp', scene: 15, zh: '「他提過有人一直寫信來，我問是誰，他都不肯說。」', ja: '「手紙が来るとは言ってたさ。誰からかは、言わねかったな。」', en: '"He mentioned letters. He never said who sent them."' }
       ]
     },
     6: {
       say: [
-        { zh: '「你爺爺的懷錶慢了五分鐘，我要幫他調，他都不肯。」', ja: '「あの人の懐中時計は五分遅れ。直させてくれないんだ。」', en: '"His watch ran five minutes slow. He wouldn\'t let me fix it."' },
-        { zh: '「他說錶慢五分鐘，就可以多打一顆珠子再回家。」', ja: '「五分遅れなら、もう一玉打てるだろう、とさ。」', en: '"\'Five minutes slow,\' he said, \'is one more ball.\'"' }
+        { zh: '「你爺爺的懷錶慢了五分鐘，我要幫他調，他都不肯。」', ja: '「あの人の懐中時計は五分遅れ。直させちゃくれねえのさ。」', en: '"His watch ran five minutes slow. He wouldn\'t let me fix it."' },
+        { zh: '「他說錶慢五分鐘，就可以多打一顆珠子再回家。」', ja: '「五分遅れなら、もう一玉打てるじゃねえか、だとさ。」', en: '"\'Five minutes slow,\' he said, \'is one more ball.\'"' }
       ],
       intro: { zh: '「還錢的期限快到了，社長每天都在問我，你走到哪裡了。」', ja: '「半年の期限が近い。社長は毎日、お前の居場所を聞いてくる。」', en: '"Six months are nearly up. The President asks about you every day."' },
       after: [
         { by: 'bs', scene: 36, zh: '「社長以前常說，等期限快到了，你爺爺就會去找他。」', ja: '「期限が来れば、祖父さんの方から来る。社長はそう言っていた。」', en: '"He always said your grandpa would come to him when time ran out."' },
-        { by: 'sp', scene: 36, zh: '「他就算想去也去不了。那時候他手抖得連錶都拿不住。」', ja: '「行けなかったんだ。あの頃は、時計も持てないほどだった。」', en: '"He couldn\'t. By then he could barely hold his watch."' },
+        { by: 'sp', scene: 36, zh: '「他就算想去也去不了。那時候他手抖得連錶都拿不住。」', ja: '「行けなかったのさ。あの頃は、時計も持てねえほどだった。」', en: '"He couldn\'t. By then he could barely hold his watch."' },
         { by: 'note', scene: 22, zh: '我的手|開始會抖。|這件事|先不要讓|孫子知道。', ja: '手が震え|始めた。|孫には|言わないで|くれ。', en: 'My hands have started to shake. Do not tell my grandkid.' },
-        { by: 'sp', scene: 16, zh: '「他叫我不要跟你說。不過，我想現在應該讓你知道了。」', ja: '「お前には言うなと頼まれてた。もう、いいだろう。」', en: '"He asked me not to tell you. I think now I can."' }
+        { by: 'sp', scene: 16, zh: '「他叫我不要跟你說。不過，我想現在應該讓你知道了。」', ja: '「お前さんには言うなって頼まれてた。もう、いいやな。」', en: '"He asked me not to tell you. I think now I can."' }
       ]
     },
     7: {
       say: [
-        { zh: '「門口的燈籠，你爺爺每天都自己擦。」', ja: '「店先の提灯は、毎日自分で拭いておったよ。」', en: '"He wiped that lantern himself, every single day."' },
-        { zh: '「你小時候都坐在櫃檯後面，幫他數彈珠，還記得嗎？」', ja: '「小さい頃のお前は、帳場の奥で玉を数えておったな。」', en: '"When you were little, you sat behind the counter counting marbles for him."' }
+        { zh: '「門口的燈籠，你爺爺每天都自己擦。」', ja: '「店先の提灯は、毎日自分で拭いてたもんよ。」', en: '"He wiped that lantern himself, every single day."' },
+        { zh: '「你小時候都坐在櫃檯後面，幫他數彈珠，還記得嗎？」', ja: '「ちっちぇえ頃のお前さんは、帳場の奥で玉を数えてたっけなあ。」', en: '"When you were little, you sat behind the counter counting marbles for him."' }
       ],
       intro: { zh: '「這半年來，你是第一個來敲門的人。」', ja: '「この扉を叩く者は、半年ぶりだ。」', en: '"No one has knocked on this door in half a year."' },
       after: [
         { by: 'bs', scene: 24, zh: '「地契還你，這家店是你的了。裡面還有一疊信，也拿去吧。」', ja: '「権利書だ。店はお前のもの。中に手紙の束もあるぞ。」', en: '"Take the deed. The parlor is yours. There\'s a pile of letters, too."' },
         { by: 'bs', scene: 24, zh: '「信都是我們社長寫的，每一封都說，想再跟你爺爺比一場。」', ja: '「全部、社長からだ。どれにも、もう一度勝負を、とある。」', en: '"All from the President. Every one asks for a rematch."' },
-        { by: 'sp', scene: 24, zh: '「你爺爺每一封都看了，可是從來沒有回信。」', ja: '「爺さんは全部読んでおった。だが、一通も返さなんだ。」', en: '"Your grandpa read every one. He never answered."' },
+        { by: 'sp', scene: 24, zh: '「你爺爺每一封都看了，可是從來沒有回信。」', ja: '「爺さんは全部読んでた。だが、一通も返さなかったんだよ。」', en: '"Your grandpa read every one. He never answered."' },
         { by: 'note', scene: 22, zh: '他不是|想要錢，|只是想再|比一場。|我該早點去。', ja: '金が欲しい|のでは|ない。|早く打ちに|行けば。', en: 'He never wanted money. I should have gone to play him.' },
-        { by: 'sp', scene: 17, zh: '「店已經拿回來了。不過，你還是想去見見那個社長吧？」', ja: '「店は戻った。だが、あの男に会いに行くんだろう？」', en: '"The shop is yours again. But you still want to meet him, don\'t you?"' }
+        { by: 'sp', scene: 17, zh: '「店已經拿回來了。不過，你還是想去見見那個社長吧？」', ja: '「店は戻った。けどよ、あの男に会いに行くんだろ？」', en: '"The shop is yours again. But you still want to meet him, don\'t you?"' }
       ]
     },
     8: {
@@ -862,15 +862,15 @@
     { scene: 2, bg: 7, zh: '造幣社鎖了店門。半年內沒還清，店就是他們的。', ja: '造幣社が店に鍵をかけた。半年で返せなければ、店は彼らのものだ。', en: 'The Mint locked its doors. Pay within six months, or they keep it.' },
     { scene: 6, bg: 7, zh: '十家老店都欠了債。先還清前面七家，才輪到爺爺的店。', ja: '借金のある老舗は十軒。先に七軒返せば、祖父の店の番だ。', en: 'Ten old shops are in debt. Clear seven, and Grandpa\'s comes next.' },
     { scene: 6, bg: 7, zh: '從最遠的博多，一路還回淺草。', ja: '一番遠い博多から、浅草まで返していこう。', en: 'Start in Hakata, the farthest, and work your way home.' },
-    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你是老師傅的孫子吧？\n造幣社說，誰能在這台上\n打到帳單的數字，債就一筆勾銷。」', ja: '「あの人の孫か。造幣社が言うには、この台で請求額まで稼げば、借金は帳消しだ。」', en: '"You\'re his grandkid? The Mint says anyone who earns the bill on this board wipes out our debt."' }
+    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你是老師傅的孫子吧？\n造幣社說，誰能在這台上\n打到帳單的數字，債就一筆勾銷。」', ja: '「あの人の孫ね？造幣社が言うには、この台で請求額まで稼げば、借金は帳消しげな。」', en: '"You\'re his grandkid? The Mint says anyone who earns the bill on this board wipes out our debt."' }
   ];
   const STORY_EPILOGUE = [
     { bg: 9, zh: '十家店的債全部都還清了，再也沒有人要關門。', ja: '十軒の借金は、すべて返し終えた。', en: 'All ten debts are paid.' },
     { scene: 27, bg: 9, zh: '原來爺爺自己一毛錢都沒有借。他只是幫大家當保人，在每一張借據上蓋了章。', ja: '祖父は一銭も借りていなかった。みんなの保証人になっただけだった。', en: 'Grandpa never borrowed a coin. He only signed for everyone else.' },
     { bg: 9, face: 'bs9', whoZh: '帝都造幣社長', whoJa: '帝都造幣社長', whoEn: 'Mint President', zh: '「這家店也還給你們。以後有空的時候，我可以去你店裡打彈珠嗎？」', ja: '「店は返そう。……今度、君の店に打ちに行ってもいいか。」', en: '"Keep your shops. ...May I come play at yours sometime?"' },
-    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「這段時間辛苦你了。我幫你留了一碗麵，回來的時候記得來吃啊。」', ja: '「麺は取っておく。帰りに寄っていけ。」', en: '"I\'m saving you a bowl. Stop by on your way home."' },
+    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「這段時間辛苦你了。我幫你留了一碗麵，回來的時候記得來吃啊。」', ja: '「麺は取っとくけん。帰りに寄っていかんね。」', en: '"I\'m saving you a bowl. Stop by on your way home."' },
     { scene: 20, bg: 7, zh: '那天晚上，十家老店的燈都亮著，每一家都坐滿了客人。', ja: '十軒の老舗に、今夜も灯がともる。', en: 'Tonight, the lights are on in all ten shops.' },
-    { scene: 20, bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「你爺爺的這家店，以後就交給你了。他知道的話，一定很高興。」', ja: '「爺さんの店は、これからお前に任せたぞ。」', en: '"Your grandpa\'s parlor is in your hands now."' },
+    { scene: 20, bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「你爺爺的這家店，以後就交給你了。他知道的話，一定很高興。」', ja: '「爺さんの店は、これからお前さんに任せたぜ。」', en: '"Your grandpa\'s parlor is in your hands now."' },
     { scene: 29, bg: 7, zh: '店裡最後面有一台雙人彈珠台，是爺爺留下來的，前面擺著兩張椅子。', ja: '一番奥の台には、椅子が二つ並んでいる。', en: 'At the board in the back, there are two chairs.' },
     { scene: 20, bg: 7, zh: '爺爺的店，又開門做生意了。', ja: '祖父の店が、また開いた。', en: 'Grandpa\'s parlor is open again.' }
   ];
@@ -893,28 +893,28 @@
     intro: [
       { scene: 20, bg: 7, zh: '店快要打烊的時候，門口來了一個人。', ja: '店じまいの少し前、入口に男が一人立っていた。', en: 'Just before closing, a man appears at the door.' },
       { ...CHAIRS_BOSS, scene: 20, bg: 7, zh: '「我上次說過，想來你店裡打彈珠。」', ja: '「君の店に打ちに行くと、言っただろう。」', en: '"I told you I\'d like to come and play."' },
-      { ...CHAIRS_ELDER, scene: 25, bg: 7, zh: '「坐最裡面那台吧。那是雙人台，可是一直沒有人陪老師傅打。」', ja: '「奥の台へどうぞ。二人用なのに、相手がずっといなくてね。」', en: '"Take the board in the back. It\'s built for two, but he never had anyone to play."' },
+      { ...CHAIRS_ELDER, scene: 25, bg: 7, zh: '「坐最裡面那台吧。那是雙人台，可是一直沒有人陪老師傅打。」', ja: '「奥の台に座んな。二人用なのに、ずっと相手がいなくてよ。」', en: '"Take the board in the back. It\'s built for two, but he never had anyone to play."' },
       { ...CHAIRS_BOSS, scene: 25, bg: 7, zh: '「咦，中間這根釘子是歪的。」', ja: '「……真ん中の釘が、曲がっている。」', en: '"...The nail in the middle. It\'s crooked."' },
-      { ...CHAIRS_ELDER, scene: 26, bg: 7, zh: '「別的釘子歪了他都會修，只有這根，他不准任何人動。」', ja: '「一生釘を直してきた人が、これだけは誰にも触らせなかった。」', en: '"He fixed nails all his life. This one, he let nobody touch."' },
+      { ...CHAIRS_ELDER, scene: 26, bg: 7, zh: '「別的釘子歪了他都會修，只有這根，他不准任何人動。」', ja: '「一生釘を直してきた人が、こいつだけは誰にも触らせなかったんだ。」', en: '"He fixed nails all his life. This one, he let nobody touch."' },
       { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「那就別修了，這樣打吧。打三回合，先贏兩回合的人贏。」', ja: '「なら、あの年のまま打とう。三回勝負、二本先取だ。」', en: '"Then we play it the way it was. Three rounds, first to two."' }
     ],
     win: [
       { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「又輸了……過了四十年，我還是贏不了你們家的人。」', ja: '「また負けた……四十年経っても、君の家の者には勝てんな。」', en: '"Lost again... Forty years, and I still can\'t beat your family."' },
       { ...CHAIRS_BOSS, scene: 26, bg: 7, zh: '「上次輸的時候，我一個人在雪地裡站到天亮。這次好多了。」', ja: '「前に負けた時は、一人で雪の中に朝までいた。今度はずっといい。」', en: '"Last time I lost, I stood alone in the snow till dawn. This is much better."' },
-      { ...CHAIRS_ELDER, scene: 20, bg: 7, zh: '「茶泡好了，你們兩個都過來喝一杯吧。」', ja: '「お茶が入ったよ。打ち終わった人は、こっちで一服。」', en: '"Tea\'s ready. Come and sit, both of you."' },
+      { ...CHAIRS_ELDER, scene: 20, bg: 7, zh: '「茶泡好了，你們兩個都過來喝一杯吧。」', ja: '「お茶が入ったぜ。打ち終わったら、こっちで一服しな。」', en: '"Tea\'s ready. Come and sit, both of you."' },
       CHAIRS_NOTE,
       { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「那我下個禮拜四再來。」', ja: '「次の木曜、また来る。」', en: '"I\'ll be back next Thursday."' }
     ],
     lose: [
       { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「咦……我贏了？」', ja: '「……勝ったのか、私が。」', en: '"...I won?"' },
-      { ...CHAIRS_ELDER, scene: 29, bg: 7, zh: '「老師傅早就寫過，下次應該換你贏。被他說中了。」', ja: '「次はあんたが勝つと、あの人が書いていたよ。当たったね。」', en: '"He wrote that you\'d win the next one. He was right."' },
+      { ...CHAIRS_ELDER, scene: 29, bg: 7, zh: '「老師傅早就寫過，下次應該換你贏。被他說中了。」', ja: '「次はあんたが勝つって、あの人が書いてたぜ。当たったな。」', en: '"He wrote that you\'d win the next one. He was right."' },
       { ...CHAIRS_BOSS, scene: 26, bg: 7, zh: '「等了四十年，我才發現，我只是想找個人一起打彈珠。」', ja: '「四十年待って分かった。誰かと一緒に打ちたかっただけだ。」', en: '"It took me forty years to see it. I just wanted someone to play with."' },
       CHAIRS_NOTE,
       { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「下個禮拜四我再來，到時候換你贏回去。」', ja: '「次の木曜、取り返しに来い。」', en: '"Next Thursday, come and win it back."' }
     ],
     draw: [
       { ...CHAIRS_BOSS, scene: 29, bg: 7, zh: '「平手啊……等了四十年，居然沒有分出輸贏。」', ja: '「引き分けか。……四十年経っても、決着がつかん。」', en: '"A draw. ...Forty years, and still no winner."' },
-      { ...CHAIRS_ELDER, scene: 29, bg: 7, zh: '「那就再打一場啊，椅子又不會收起來。」', ja: '「また打てばいい。椅子は片づけないよ。」', en: '"Then play again. The chairs aren\'t going anywhere."' },
+      { ...CHAIRS_ELDER, scene: 29, bg: 7, zh: '「那就再打一場啊，椅子又不會收起來。」', ja: '「また打ちゃあいい。椅子は片づけねえよ。」', en: '"Then play again. The chairs aren\'t going anywhere."' },
       CHAIRS_NOTE
     ]
   };
@@ -962,11 +962,11 @@
   const DUELS = {
     3: {
       bot: 'patron4', title: ['大當都藏在正中間', '真ん中を守る', 'Guards the middle'],
-      intro: ['「你贏了我的台子，可是還沒贏過我本人。」', '「台には勝ったが、私にはまだ勝っていないよ。」', '"You beat my board. You haven\'t beaten me."'],
-      rule: ['「我們輪流挑零件，打三回合，先贏兩回合的人贏。」', '「部品を交互に選んで三回勝負。二本先取だ。」', '"We take turns picking parts. Three rounds, first to two."'],
-      win: ['「我把好零件都藏在中間，還是被你找到了。」', '「いい部品は真ん中に置いたのに、見つかったか。」', '"I hid my best parts in the middle, and you still found them."'],
-      lose: ['「我早就說過，好東西都在簾子後面。」', '「言っただろう、いい物は簾の奥だと。」', '"I told you. The good things are behind the curtain."'],
-      draw: ['「平手啊。那這壺茶，我們一人付一半。」', '「引き分けか。お茶代は半分ずつだな。」', '"A draw. Then we split the tea bill."']
+      intro: ['「你贏了我的台子，可是還沒贏過我本人。」', '「台には勝ったけど、わしにはまだ勝ってへんで。」', '"You beat my board. You haven\'t beaten me."'],
+      rule: ['「我們輪流挑零件，打三回合，先贏兩回合的人贏。」', '「部品を交互に選んで三回勝負。二本先取や。」', '"We take turns picking parts. Three rounds, first to two."'],
+      win: ['「我把好零件都藏在中間，還是被你找到了。」', '「ええ部品は真ん中に置いたのに、見つかってしもたか。」', '"I hid my best parts in the middle, and you still found them."'],
+      lose: ['「我早就說過，好東西都在簾子後面。」', '「言うたやろ、ええ物は簾の奥やて。」', '"I told you. The good things are behind the curtain."'],
+      draw: ['「平手啊。那這壺茶，我們一人付一半。」', '「引き分けか。お茶代は半分ずつやな。」', '"A draw. Then we split the tea bill."']
     },
     6: {
       bot: 'auditor7', title: ['同一種零件越疊越強', '同じ部品を重ねる', 'Stacks one part'],
@@ -1339,7 +1339,7 @@
       title: '東北・天下一番道場', titleJa: '東北・天下一番道場', titleEn: 'Tohoku Versus Dojo',
       sub: '兩個人，搶一張台', subJa: '二人で一台を奪い合う', subEn: 'Two players, one board',
       speaker: '東北道場・奧州老館主', speakerJa: '東北道場・奥州の老館主', speakerEn: 'Tohoku Dojo Master',
-      note: '「你爺爺年輕的時候，在這裡連續打了三個晚上。」', noteJa: '「お前の祖父は若い頃、ここで三晩打ち続けた。」', noteEn: '"Your grandpa once played here three nights straight."',
+      note: '「你爺爺年輕的時候，在這裡連續打了三個晚上。」', noteJa: '「おめえの爺さまは若え頃、ここで三晩打ち続けたんだ。」', noteEn: '"Your grandpa once played here three nights straight."',
       bot: '四位師傅陪你練。', botJa: '四人の師匠が相手をする。', botEn: 'Four house masters to practice with.',
       local: '同一支手機，一人一邊。', localJa: '一台の端末で、左右に分かれて対戦。', localEn: 'One phone, one side each.',
       online: '把四位數房號傳給朋友。', onlineJa: '四桁の部屋番号を友達に送ろう。', onlineEn: 'Send a friend the 4-digit room code.',
@@ -22881,22 +22881,22 @@
   // ---- 開店招呼（2026-12-29 使用者要求）：每次打開遊戲，主頁有一位熟人跟你說兩句：閒聊昭和的事，或打聲招呼再提醒一件現在能做的事 ----
   // 人選：還過債的老店老闆＋見過面的常客，輪流來；社長要等全部還清才會出現
   const HOST_HI = [
-    [['「你來啦！湯剛滾，先坐一下。」', '「来たか！スープが沸いたところだ。まあ座れ。」', '"You\'re here! Soup\'s hot. Sit a while."'],
-      ['「今天生意不錯，客人都在問你。」', '「今日は繁盛だ。みんな君のことを聞いてくるよ。」', '"Good business today. They all ask about you."']],
-    [['「今天風小，珠子比較聽話。」', '「今日は風が弱いから、玉も素直ですよ。」', '"Little wind today. The balls will behave."'],
-      ['「打累了就來泡湯，我幫你留位子。」', '「疲れたらお湯へどうぞ。席は取ってあります。」', '"Tired? Come soak. I saved you a spot."']],
-    [['「我剛釘好一條船，手還痠著。」', '「船を一隻仕上げたところだ。まだ腕が痛い。」', '"Just finished a boat. My arms still ache."'],
-      ['「釘子跟船一樣，要常常看。」', '「釘も船と同じだ。まめに見てやれ。」', '"Nails are like boats. Check them often."']],
+    [['「你來啦！湯剛滾，先坐一下。」', '「来たとね！スープが沸いたとこばい。まあ座らんね。」', '"You\'re here! Soup\'s hot. Sit a while."'],
+      ['「今天生意不錯，客人都在問你。」', '「今日は繁盛しとるばい。みんなお前のことば聞いてくるとよ。」', '"Good business today. They all ask about you."']],
+    [['「今天風小，珠子比較聽話。」', '「今日は風が弱いけん、玉も素直ぞなもし。」', '"Little wind today. The balls will behave."'],
+      ['「打累了就來泡湯，我幫你留位子。」', '「疲れたらお湯へおいでなもし。席は取っとるけんね。」', '"Tired? Come soak. I saved you a spot."']],
+    [['「我剛釘好一條船，手還痠著。」', '「船を一隻仕上げたとこじゃ。まだ腕が痛いわい。」', '"Just finished a boat. My arms still ache."'],
+      ['「釘子跟船一樣，要常常看。」', '「釘も船と同じじゃ。まめに見てやれえ。」', '"Nails are like boats. Check them often."']],
     [['「來了呀，茶剛泡好。」', '「おいでやす。お茶が入ったところどす。」', '"There you are. The tea is ready."'],
       ['「今晚有人打太鼓，你聽到了嗎？」', '「今夜は太鼓の音がしますえ。聞こえます？」', '"Drums tonight. Can you hear them?"']],
-    [['「你爺爺那盤棋，我還擺著沒收。」', '「お祖父さんとの将棋、まだ並べたままだよ。」', '"I never put away your grandpa\'s chess game."'],
-      ['「今天的水特別燙，泡湯要小心。」', '「今日の湯は熱いよ。気をつけて。」', '"The bath is extra hot today. Careful."']],
-    [['「外面又下雪了，快進來。」', '「また雪だ。早く入れ。」', '"Snowing again. Come in, quick."'],
-      ['「我削我的木頭，你打你的。」', '「俺は木を削る。お前は打て。」', '"I\'ll carve my wood. You play."']],
-    [['「你來得真準時，一分都沒差。」', '「時間ぴったりだね。一分も違わない。」', '"Right on time, to the minute."'],
-      ['「我店裡的鐘，又有三個走慢了。」', '「うちの時計が、また三つ遅れてね。」', '"Three of my clocks are running slow again."']],
-    [['「大家都在問，你打到哪裡了。」', '「みんな、お前がどこまで進んだか聞いとるよ。」', '"Everyone asks how far you\'ve come."'],
-      ['「你從小就愛看珠子掉下來。」', '「小さい頃から、玉が落ちるのを見るのが好きだったな。」', '"Even as a child you loved to watch them fall."']],
+    [['「你爺爺那盤棋，我還擺著沒收。」', '「お祖父さまとの将棋、まだ並べたままでございますよ。」', '"I never put away your grandpa\'s chess game."'],
+      ['「今天的水特別燙，泡湯要小心。」', '「今日のお湯は熱うございます。お気をつけて。」', '"The bath is extra hot today. Careful."']],
+    [['「外面又下雪了，快進來。」', '「また雪だべさ。早く入れや。」', '"Snowing again. Come in, quick."'],
+      ['「我削我的木頭，你打你的。」', '「俺は木ば削る。お前は打てばいいべさ。」', '"I\'ll carve my wood. You play."']],
+    [['「你來得真準時，一分都沒差。」', '「時間ぴったりだねえ。一分も違わねえや。」', '"Right on time, to the minute."'],
+      ['「我店裡的鐘，又有三個走慢了。」', '「うちの時計が、また三つ遅れちまってねえ。」', '"Three of my clocks are running slow again."']],
+    [['「大家都在問，你打到哪裡了。」', '「みんな、お前さんがどこまで進んだか聞いてくらあ。」', '"Everyone asks how far you\'ve come."'],
+      ['「你從小就愛看珠子掉下來。」', '「ちっちぇえ頃から、玉が落ちるのを見るのが好きだったなあ。」', '"Even as a child you loved to watch them fall."']],
     [['「客人還沒來，陪我聊兩句。」', '「お客さんはまだなの。少し話しましょう。」', '"No customers yet. Talk with me a bit."'],
       ['「我昨天也打了一局，輸得好慘。」', '「昨日、私も打ったの。ひどい負けだったわ。」', '"I played last night too. I lost badly."']],
     [['「我又來了，旁邊的位子還空著嗎？」', '「また来たよ。隣の席は空いているかね？」', '"I\'m back. Is the seat beside you free?"'],
@@ -22904,40 +22904,40 @@
   ];
   // 跟你有關的話（2027-01-02 使用者同意）：[債還清了, 你都在別家打, 聊隔壁老闆]，條件對了才會說（hostSays）
   const HOST_ME = [
-    [['「債還清那天，我多煮了一鍋湯請大家。」', '「借金が消えた日は、スープをもう一鍋みんなに振る舞ったよ。」', '"The day the debt was gone, I cooked an extra pot for everyone."'], ['「你最近都在別家打，有空回我這裡打一局。」', '「最近はよその台ばかりだな。たまにはうちでも打ってけ。」', '"You play at other shops lately. Come back for a game here."'], ['「道後的女將來吃麵，湯喝得一滴不剩。」', '「道後の女将が食べに来てな。スープを一滴も残さなかった。」', '"The Dogo okami came for noodles. She left not one drop."']],
-    [['「債還清了，我終於敢把屋頂修一修。」', '「借金がなくなって、やっと屋根を直せました。」', '"With the debt gone, I finally fixed the roof."'], ['「你都去別家打，我這台的珠子很無聊。」', '「よそでばかり打つから、うちの玉がひまそうですよ。」', '"You play elsewhere. My marbles are getting bored."'], ['「博多的老闆來泡湯，一身都是大骨味。」', '「博多の親方がお湯に来て、豚骨のにおいがしましたよ。」', '"The Hakata boss came to soak. He smelled of pork broth."']],
-    [['「債還清了，我買了一把新鎚子，很好用。」', '「借金が片付いて、新しい金槌を買った。いい品だ。」', '"Debt\'s paid, so I bought a new hammer. It\'s a good one."'], ['「你都往別家跑，我這台還在等你。」', '「よその店ばかりだな。うちの台は待っとるぞ。」', '"Always off to other shops. My board is waiting for you."'], ['「道後的女將叫我修木桶，請我泡了兩次湯。」', '「道後の女将に桶を直してやったら、風呂を二回おごられた。」', '"I fixed a tub for the Dogo okami. She paid me in two baths."']],
+    [['「債還清那天，我多煮了一鍋湯請大家。」', '「借金が消えた日は、スープばもう一鍋みんなに振る舞ったばい。」', '"The day the debt was gone, I cooked an extra pot for everyone."'], ['「你最近都在別家打，有空回我這裡打一局。」', '「最近はよその台ばっかりやね。たまにはうちでも打っていかんね。」', '"You play at other shops lately. Come back for a game here."'], ['「道後的女將來吃麵，湯喝得一滴不剩。」', '「道後の女将が食べに来てね。スープば一滴も残さんかったばい。」', '"The Dogo okami came for noodles. She left not one drop."']],
+    [['「債還清了，我終於敢把屋頂修一修。」', '「借金がのうなって、やっと屋根を直せたんよ。」', '"With the debt gone, I finally fixed the roof."'], ['「你都去別家打，我這台的珠子很無聊。」', '「よそでばっかり打つけん、うちの玉がひましよるよ。」', '"You play elsewhere. My marbles are getting bored."'], ['「博多的老闆來泡湯，一身都是大骨味。」', '「博多の親方がお湯に来て、豚骨のにおいがしよったよ。」', '"The Hakata boss came to soak. He smelled of pork broth."']],
+    [['「債還清了，我買了一把新鎚子，很好用。」', '「借金が片付いたけえ、新しい金槌を買うた。ええ品じゃ。」', '"Debt\'s paid, so I bought a new hammer. It\'s a good one."'], ['「你都往別家跑，我這台還在等你。」', '「よその店ばっかりじゃのう。うちの台は待っとるけえの。」', '"Always off to other shops. My board is waiting for you."'], ['「道後的女將叫我修木桶，請我泡了兩次湯。」', '「道後の女将に桶を直してやったら、風呂を二回おごられたわい。」', '"I fixed a tub for the Dogo okami. She paid me in two baths."']],
     [['「債還清了，我換了新茶杯，你用用看。」', '「借金ものうなって、湯のみを新しゅうしました。使うておくれやす。」', '"The debt is gone, so I bought new cups. Try one."'], ['「在別家打得很開心吧？有空也回來坐坐。」', '「よそで楽しゅうやってはるんやろ？たまには寄っておくれやす。」', '"Having fun at other shops? Do stop by now and then."'], ['「瀨戶的老師傅來喝茶，沒五分鐘就睡著了。」', '「瀬戸の親方がお茶に来て、五分で寝てしまはりました。」', '"The Seto boatwright came for tea and slept in five minutes."']],
-    [['「債還清了，昨晚我總算一覺睡到天亮。」', '「借金がなくなって、昨夜はやっと朝まで眠れたよ。」', '"With the debt gone, I finally slept through the night."'], ['「你都在別家打，下棋的客人也問起你。」', '「よその店ばかりだね。将棋の客も君のことを聞いていたよ。」', '"You play elsewhere now. Even my chess guests ask about you."'], ['「祇園的老闆娘來住一晚，嫌我泡的茶太淡。」', '「祇園の女将が泊まりに来て、うちのお茶は薄いと言うんだ。」', '"The Gion mistress stayed a night and called my tea weak."']],
-    [['「債還清了，我刻了一隻最大的熊擺門口。」', '「借金が消えた。一番でかい熊を彫って、入口に置いたぞ。」', '"Debt\'s gone. I carved my biggest bear and put it by the door."'], ['「你都往別家跑。算了，暖爐我先燒著。」', '「よそばかり行くな。まあいい、ストーブはつけておく。」', '"Always at other shops. Fine. I\'ll keep the stove lit."'], ['「箱根的掌櫃寄溫泉蛋來，路上全凍硬了。」', '「箱根の番頭が温泉卵を送ってきたが、途中で全部凍った。」', '"The Hakone innkeeper mailed me eggs. They all froze on the way."']],
-    [['「債還清的時候我看了鐘，下午三點十二分。」', '「借金が終わった時、時計を見たよ。午後三時十二分だ。」', '"I checked the clock when the debt ended. It was 3:12 p.m."'], ['「你最近都打別家，我的鐘走得特別慢。」', '「最近はよその店だね。うちの時計がやけに遅く感じるよ。」', '"You play elsewhere lately. My clocks feel awfully slow."'], ['「小樽的師傅送我木頭鐘，一天慢十分鐘。」', '「小樽の棟梁が木の時計をくれた。一日に十分遅れるんだ。」', '"The Otaru carpenter gave me a wooden clock. It loses ten minutes a day."']],
-    [['「債還清了，町內的人都說要請你吃飯。」', '「借金が片付いて、町内のみんながお前に飯をおごると言っとる。」', '"The debt is settled. The whole block wants to buy you dinner."'], ['「你跑去別家打，町內的小孩都在找你。」', '「よその店に行っとる間、町内の子がお前を探しとったぞ。」', '"While you played elsewhere, the kids here were looking for you."'], ['「下町的修錶匠來開會，一分鐘都不肯多留。」', '「下町の時計師は会合に来ても、一分も長居せんのだ。」', '"The watchmaker comes to our meetings and never stays a minute over."']],
+    [['「債還清了，昨晚我總算一覺睡到天亮。」', '「借金がなくなりまして、昨夜はやっと朝まで眠れましたよ。」', '"With the debt gone, I finally slept through the night."'], ['「你都在別家打，下棋的客人也問起你。」', '「よその店ばかりですな。将棋のお客様も気にしておいででしたよ。」', '"You play elsewhere now. Even my chess guests ask about you."'], ['「祇園的老闆娘來住一晚，嫌我泡的茶太淡。」', '「祇園の女将さんがお泊まりで、うちのお茶は薄いとおっしゃるんです。」', '"The Gion mistress stayed a night and called my tea weak."']],
+    [['「債還清了，我刻了一隻最大的熊擺門口。」', '「借金が消えたべさ。一番でっかい熊ば彫って、入口に置いたさ。」', '"Debt\'s gone. I carved my biggest bear and put it by the door."'], ['「你都往別家跑。算了，暖爐我先燒著。」', '「よそばっかりだべさ。まあいい、ストーブはつけとくわ。」', '"Always at other shops. Fine. I\'ll keep the stove lit."'], ['「箱根的掌櫃寄溫泉蛋來，路上全凍硬了。」', '「箱根の番頭が温泉卵ば送ってきたけど、途中で全部しばれたさ。」', '"The Hakone innkeeper mailed me eggs. They all froze on the way."']],
+    [['「債還清的時候我看了鐘，下午三點十二分。」', '「借金が終わった時、時計を見たのさ。午後三時十二分だったねえ。」', '"I checked the clock when the debt ended. It was 3:12 p.m."'], ['「你最近都打別家，我的鐘走得特別慢。」', '「近ごろはよその店かい。うちの時計がやけに遅く感じらあ。」', '"You play elsewhere lately. My clocks feel awfully slow."'], ['「小樽的師傅送我木頭鐘，一天慢十分鐘。」', '「小樽の棟梁が木の時計をくれてね。一日に十分遅れちまうのさ。」', '"The Otaru carpenter gave me a wooden clock. It loses ten minutes a day."']],
+    [['「債還清了，町內的人都說要請你吃飯。」', '「借金が片付いて、町内のみんながお前さんに飯をおごるってよ。」', '"The debt is settled. The whole block wants to buy you dinner."'], ['「你跑去別家打，町內的小孩都在找你。」', '「よその店に行ってる間、町内の子がお前さんを探してたぜ。」', '"While you played elsewhere, the kids here were looking for you."'], ['「下町的修錶匠來開會，一分鐘都不肯多留。」', '「下町の時計師は会合に来ても、一分も長居しねえんだ。」', '"The watchmaker comes to our meetings and never stays a minute over."']],
     [['「債還清了，昨晚我請全店喝了一杯。」', '「借金がなくなったから、昨夜は店のみんなに一杯おごったの。」', '"The debt is gone. I bought the whole club a drink last night."'], ['「你都不來打我這台，我可是會生氣的。」', '「うちの台を打ちに来ないなら、すねちゃうわよ。」', '"You never play my board anymore. I might get cross."'], ['「淺草的會長來店裡，一開口就講了兩小時。」', '「浅草の会長さんが来てね、二時間しゃべりっぱなしだったわ。」', '"The Asakusa elder dropped by and talked for two hours straight."']],
     [['「帳本收起來了，晚上沒事做，就來找你。」', '「帳簿はしまったよ。夜は暇でね、君に会いに来た。」', '"I put the ledgers away. My evenings are free, so here I am."'], ['「你都在別家打，哪天再來跟我打一局。」', '「よその店ばかりだね。今度また私と一局どうだい。」', '"You play elsewhere. Come play me again someday."'], ['「銀座的媽媽桑教我跳舞，我踩了她三次。」', '「銀座のママに踊りを習ってね、三回も足を踏んだよ。」', '"The Ginza mama taught me to dance. I stepped on her three times."']]
   ];
   // 閒聊：昭和三十年代的日常，跟遊戲無關（使用者 2026-12-29：「也可以是昭和時代的一些事情或那時可能會聊的話題」）。「|」分前後兩句
   const GREET_CHAT = {
     sp0: [
-      ['「聽說有一種麵，沖熱水就能吃了。」|「那我這個攤子，以後還有人來嗎？」', '「湯をかけるだけで食える麺が出たらしい。」|「そしたら、うちの屋台に客は来るのかね？」', '"They sell noodles you just add hot water to."|"Who will come to my stall, then?"'],
-      ['「夏天的山笠祭，博多的男人都去扛山車。」|「我也扛了好幾天，麵攤只好休息。」', '「夏の山笠は、博多の男がみんな舁きに行く。」|「俺も出るから、屋台はしばらく休みだ。」', '"At the Yamakasa festival, every Hakata man carries a float."|"Me too, so the stall stays closed."'],
-      ['「我的湯要熬一整晚，鄰居都說味道很重。」|「結果他們喝醉了，還是第一個跑來吃。」', '「うちのスープは一晩炊くから、近所に臭いと言われる。」|「でも酔うと、その人たちが一番に食べに来るんだ。」', '"My broth cooks all night. The neighbors complain."|"After a few drinks, they\'re first in line."'],
-      ['「有人麵吃完了湯還很多，問我能不能加麵。」|「我就單賣麵給他，現在大家都學他。」', '「麺だけ食べ終えた客が、おかわりをくれと言うんだ。」|「麺だけ売ってやったら、みんな真似しだしたよ。」', '"A man ran out of noodles but had soup left."|"I sold him just noodles. Now everyone asks."'],
-      ['「昨天風很大，我的布棚被吹走了。」|「三個客人幫我追，追到河邊才抓到。」', '「昨日の風で、屋台の幕が飛んでってな。」|「客が三人で追いかけて、川べりで捕まえたよ。」', '"The wind took my stall\'s canvas yesterday."|"Three customers chased it down to the river."'],
-      ['「有個客人說要戒酒，把酒杯寄放在我這裡。」|「隔天他就來拿了，連一天都沒撐過。」', '「酒をやめると言って、杯を預けた客がいてな。」|「次の日に取りに来た。一日ももたなかったよ。」', '"A man quit drinking and left his cup with me."|"He came back for it the very next day."']
+      ['「聽說有一種麵，沖熱水就能吃了。」|「那我這個攤子，以後還有人來嗎？」', '「湯ばかけるだけで食える麺が出たげな。」|「そしたら、うちの屋台に客は来るとかいな？」', '"They sell noodles you just add hot water to."|"Who will come to my stall, then?"'],
+      ['「夏天的山笠祭，博多的男人都去扛山車。」|「我也扛了好幾天，麵攤只好休息。」', '「夏の山笠は、博多の男がみんな舁きに行くとよ。」|「俺も出るけん、屋台はしばらく休みばい。」', '"At the Yamakasa festival, every Hakata man carries a float."|"Me too, so the stall stays closed."'],
+      ['「我的湯要熬一整晚，鄰居都說味道很重。」|「結果他們喝醉了，還是第一個跑來吃。」', '「うちのスープは一晩炊くけん、近所に臭かて言われる。」|「ばってん酔うたら、その人たちが一番に食べに来るとよ。」', '"My broth cooks all night. The neighbors complain."|"After a few drinks, they\'re first in line."'],
+      ['「有人麵吃完了湯還很多，問我能不能加麵。」|「我就單賣麵給他，現在大家都學他。」', '「麺だけ食べ終えた客が、おかわりばくれて言うとよ。」|「麺だけ売ってやったら、みんな真似しだしたばい。」', '"A man ran out of noodles but had soup left."|"I sold him just noodles. Now everyone asks."'],
+      ['「昨天風很大，我的布棚被吹走了。」|「三個客人幫我追，追到河邊才抓到。」', '「昨日の風で、屋台の幕が飛んでいってね。」|「客が三人で追いかけて、川べりで捕まえたばい。」', '"The wind took my stall\'s canvas yesterday."|"Three customers chased it down to the river."'],
+      ['「有個客人說要戒酒，把酒杯寄放在我這裡。」|「隔天他就來拿了，連一天都沒撐過。」', '「酒ばやめるて言うて、杯ば預けた客がおってね。」|「次の日に取りに来た。一日ももたんかったばい。」', '"A man quit drinking and left his cup with me."|"He came back for it the very next day."']
     ],
     sp1: [
-      ['「泡完湯，一定要站著喝一瓶冰牛奶。」|「還要手叉著腰，我也不知道為什麼。」', '「湯上がりは、立ったまま冷たい牛乳を一本。」|「なぜか、みんな腰に手を当てるんですよ。」', '"After a bath, you drink cold milk standing up."|"One hand on your hip. Nobody knows why."'],
-      ['「最近很多人家裡都買洗衣機了。」|「冬天不用把手泡在冷水裡，我好羨慕。」', '「近ごろは、洗濯機を買う家が増えました。」|「冬に冷たい水を触らずに済むなんて、いいですね。」', '"So many homes are buying washing machines."|"No more cold water in winter. I\'m jealous."'],
-      ['「澡堂的牆上，常常會畫一座富士山。」|「有個小朋友問我，山是不是也來泡湯。」', '「銭湯の壁には、よく富士山が描いてあります。」|「山もお風呂に来たの、と小さい子に聞かれました。」', '"Bathhouse walls often have Mount Fuji on them."|"A little boy asked if the mountain came to bathe."'],
-      ['「客人忘在這裡的毛巾，已經有一整籃了。」|「來找的人，每個都說是最新的那條。」', '「忘れ物の手ぬぐいが、かごいっぱいになりました。」|「取りに来る人は、みんな一番新しいのを指すんです。」', '"I have a whole basket of forgotten towels."|"Everyone who comes back claims the newest one."'],
-      ['「冬至那天，要把柚子放進熱水裡一起泡。」|「有人泡到一半，就開始剝來吃了。」', '「冬至の日は、お湯に柚子を浮かべます。」|「途中で皮をむいて、食べ始める人がいるんですよ。」', '"On the winter solstice we float yuzu in the bath."|"Halfway through, someone always starts eating one."']
+      ['「泡完湯，一定要站著喝一瓶冰牛奶。」|「還要手叉著腰，我也不知道為什麼。」', '「湯上がりは、立ったまま冷たい牛乳を一本よ。」|「なんでか、みんな腰に手を当てるんよ。」', '"After a bath, you drink cold milk standing up."|"One hand on your hip. Nobody knows why."'],
+      ['「最近很多人家裡都買洗衣機了。」|「冬天不用把手泡在冷水裡，我好羨慕。」', '「近ごろは、洗濯機を買う家が増えたんよ。」|「冬に冷たい水を触らんで済むんじゃもん、ええねえ。」', '"So many homes are buying washing machines."|"No more cold water in winter. I\'m jealous."'],
+      ['「澡堂的牆上，常常會畫一座富士山。」|「有個小朋友問我，山是不是也來泡湯。」', '「銭湯の壁には、よう富士山が描いてあるんよ。」|「山もお風呂に来たん、て小さい子に聞かれたんよ。」', '"Bathhouse walls often have Mount Fuji on them."|"A little boy asked if the mountain came to bathe."'],
+      ['「客人忘在這裡的毛巾，已經有一整籃了。」|「來找的人，每個都說是最新的那條。」', '「忘れ物の手ぬぐいが、かごいっぱいになっとるんよ。」|「取りに来る人は、みんな一番新しいのを指すんよ。」', '"I have a whole basket of forgotten towels."|"Everyone who comes back claims the newest one."'],
+      ['「冬至那天，要把柚子放進熱水裡一起泡。」|「有人泡到一半，就開始剝來吃了。」', '「冬至の日は、お湯に柚子を浮かべるんよ。」|「途中で皮をむいて、食べ始める人がおるんよ。」', '"On the winter solstice we float yuzu in the bath."|"Halfway through, someone always starts eating one."']
     ],
     sp2: [
-      ['「以前的船都是木頭做的，現在都改用鐵了。」|「木船破了我會補，鐵船我就沒辦法了。」', '「昔の船は木だったが、今は鉄ばかりだ。」|「木なら直せるが、鉄は俺の手に負えん。」', '"Boats used to be wood. Now they\'re all steel."|"I can patch wood. Steel is beyond me."'],
-      ['「鄰居買了電視，整條街都擠去他家看。」|「摔角一開始，榻榻米都快被踩壞了。」', '「隣がテレビを買って、町中が見に来るんだ。」|「プロレスが始まると、畳が抜けそうになる。」', '"My neighbor got a TV. The whole street crowds in."|"When wrestling starts, the floor nearly gives way."'],
-      ['「新船下水那天，要把酒倒在船頭上。」|「我師傅每次都先喝一半，再倒一半。」', '「新しい船を下ろす日は、舳先に酒をかける。」|「うちの親方は、いつも半分飲んでからかけてた。」', '"We pour sake on a new boat\'s bow."|"My old master always drank half of it first."'],
-      ['「我看看天空，就知道明天會不會下雨。」|「可是廣播說得比我準，我有點不服氣。」', '「空を見れば、明日の雨くらい分かる。」|「だがラジオの方が当たる。ちょっと悔しいな。」', '"One look at the sky and I can tell if it\'ll rain."|"The radio gets it right more often. It stings."'],
-      ['「有個徒弟第一天來，就把尺鋸斷了。」|「他現在是我這裡手藝最好的一個。」', '「初日に、物差しを切っちまった弟子がいてな。」|「今じゃ、うちで一番腕がいい。」', '"An apprentice sawed my ruler in half on day one."|"Now he\'s the best hand I\'ve got."']
+      ['「以前的船都是木頭做的，現在都改用鐵了。」|「木船破了我會補，鐵船我就沒辦法了。」', '「昔の船は木じゃったが、今は鉄ばっかりじゃ。」|「木なら直せるが、鉄はわしの手に負えん。」', '"Boats used to be wood. Now they\'re all steel."|"I can patch wood. Steel is beyond me."'],
+      ['「鄰居買了電視，整條街都擠去他家看。」|「摔角一開始，榻榻米都快被踩壞了。」', '「隣がテレビを買うて、町中が見に来るんじゃ。」|「プロレスが始まったら、畳が抜けそうになるんじゃ。」', '"My neighbor got a TV. The whole street crowds in."|"When wrestling starts, the floor nearly gives way."'],
+      ['「新船下水那天，要把酒倒在船頭上。」|「我師傅每次都先喝一半，再倒一半。」', '「新しい船を下ろす日は、舳先に酒をかけるんじゃ。」|「うちの親方は、いつも半分飲んでからかけとった。」', '"We pour sake on a new boat\'s bow."|"My old master always drank half of it first."'],
+      ['「我看看天空，就知道明天會不會下雨。」|「可是廣播說得比我準，我有點不服氣。」', '「空を見りゃあ、明日の雨くらい分かるわい。」|「じゃがラジオの方が当たる。ちいと悔しいのう。」', '"One look at the sky and I can tell if it\'ll rain."|"The radio gets it right more often. It stings."'],
+      ['「有個徒弟第一天來，就把尺鋸斷了。」|「他現在是我這裡手藝最好的一個。」', '「初日に、物差しを切ってしもうた弟子がおってのう。」|「今じゃ、うちで一番腕がええ。」', '"An apprentice sawed my ruler in half on day one."|"Now he\'s the best hand I\'ve got."']
     ],
     sp3: [
       ['「最近年輕人約會，都去喝咖啡了。」|「我偷偷去過一次，那杯綠色汽水真漂亮。」', '「近ごろの若い人は、喫茶店で会うんどすな。」|「うちも一度だけ。緑のソーダ水がきれいで。」', '"Young couples go to coffee shops these days."|"I went once in secret. That green soda was lovely."'],
@@ -22947,32 +22947,32 @@
       ['「外地人都說，京都人講話會拐彎。」|「我只是問他要不要喝茶，他就趕快回家了。」', '「京都の人は遠回しに言う、と思われてますやろ。」|「お茶どうです、と聞いただけで帰らはりました。」', '"They say Kyoto folks never speak plainly."|"I offered a man tea and he hurried home."']
     ],
     sp4: [
-      ['「很多人新婚旅行，都坐火車來箱根。」|「兩個人都不說話，一看就知道是相親的。」', '「新婚旅行で箱根に来る人が多くてね。」|「二人とも黙ってる。お見合いだとすぐ分かるよ。」', '"Many newlyweds take the train to Hakone."|"If neither one talks, it was an arranged match."'],
-      ['「聽說以後從東京到大阪，只要四個小時。」|「早上去，晚上就能回家，誰還要住旅館？」', '「東京から大阪まで、四時間で行ける汽車ができるとか。」|「日帰りできたら、誰が宿に泊まるんだい？」', '"They say Tokyo to Osaka will take only four hours."|"Home by night. Who will need an inn?"'],
-      ['「大涌谷的溫泉蛋，煮好了殼是黑的。」|「聽說吃一顆多活七年，我已經吃九顆了。」', '「大涌谷のゆで卵は、殻が真っ黒でね。」|「一つで寿命が七年延びるそうだ。もう九つ食べたよ。」', '"Eggs boiled at Owakudani come out black."|"Seven more years each, they say. I\'ve had nine."'],
-      ['「有客人把旅館的木屐穿回家了。」|「過了一個月才寄回來，還附了一盒餅乾。」', '「宿の下駄を履いたまま帰ったお客がいてね。」|「ひと月後に送ってきたよ。煎餅まで付けて。」', '"A guest walked home in our wooden sandals."|"He mailed them back a month later, with crackers."'],
-      ['「有兩個客人下棋，下到天亮還不睡。」|「我過去一看，兩個人都坐著睡著了。」', '「夜明けまで将棋を指す客が二人いてね。」|「のぞいてみたら、二人とも座ったまま寝てたよ。」', '"Two guests played shogi until dawn."|"I looked in. Both were asleep sitting up."']
+      ['「很多人新婚旅行，都坐火車來箱根。」|「兩個人都不說話，一看就知道是相親的。」', '「新婚旅行で箱根にいらっしゃる方が多うございます。」|「お二人とも黙ってらして。お見合いだとすぐ分かります。」', '"Many newlyweds take the train to Hakone."|"If neither one talks, it was an arranged match."'],
+      ['「聽說以後從東京到大阪，只要四個小時。」|「早上去，晚上就能回家，誰還要住旅館？」', '「東京から大阪まで、四時間で行ける汽車ができるそうで。」|「日帰りできたら、どなたが宿にお泊まりになるのやら。」', '"They say Tokyo to Osaka will take only four hours."|"Home by night. Who will need an inn?"'],
+      ['「大涌谷的溫泉蛋，煮好了殼是黑的。」|「聽說吃一顆多活七年，我已經吃九顆了。」', '「大涌谷のゆで卵は、殻が真っ黒でございましょう。」|「一つで寿命が七年延びるとか。もう九ついただきました。」', '"Eggs boiled at Owakudani come out black."|"Seven more years each, they say. I\'ve had nine."'],
+      ['「有客人把旅館的木屐穿回家了。」|「過了一個月才寄回來，還附了一盒餅乾。」', '「宿の下駄を履いたままお帰りのお客様がいまして。」|「ひと月後に送ってくださいました。煎餅まで付けて。」', '"A guest walked home in our wooden sandals."|"He mailed them back a month later, with crackers."'],
+      ['「有兩個客人下棋，下到天亮還不睡。」|「我過去一看，兩個人都坐著睡著了。」', '「夜明けまで将棋を指すお客様がお二人いまして。」|「のぞいてみたら、お二人とも座ったままお休みでした。」', '"Two guests played shogi until dawn."|"I looked in. Both were asleep sitting up."']
     ],
     sp5: [
-      ['「以前小樽的港口，鯡魚多到要用鏟子鏟。」|「現在都抓不到了，魚跑去哪裡也沒人知道。」', '「昔の小樽は、ニシンをすくうほど獲れた。」|「今はさっぱりだ。どこへ行ったのか誰も知らん。」', '"Otaru once had so much herring we used shovels."|"Now there\'s none. Nobody knows where they went."'],
-      ['「北海道的冬天，牛奶放外面會結冰。」|「別人買冰箱怕東西壞，我們是怕東西結冰。」', '「北海道の冬は、外の牛乳が凍る。」|「うちの冷蔵庫は、物を凍らせないために使うんだ。」', '"In Hokkaido, milk freezes on the doorstep."|"We buy fridges to keep things from freezing."'],
-      ['「來北海道玩的人，都會買一隻木頭熊。」|「我刻了三百隻，自己家一隻都沒有。」', '「北海道に来た人は、木彫りの熊を買って帰る。」|「三百は彫ったが、うちには一つもない。」', '"Visitors to Hokkaido all buy a carved bear."|"I\'ve made three hundred. I don\'t own one."'],
-      ['「雪積太高的時候，要從二樓的窗戶出門。」|「隔天雪化了，忘記的人就會摔下去。」', '「雪が積もると、二階の窓から出入りする。」|「雪が減ったのを忘れて、落ちるやつがいるんだ。」', '"When snow piles up, we leave by the upstairs window."|"Then it melts, and somebody forgets."'],
-      ['「暖爐旁邊那個位子，我坐了二十年。」|「現在被貓搶走了，我只好坐門口。」', '「ストーブの横は、二十年俺の席だった。」|「今は猫に取られて、俺は戸口だ。」', '"I sat by that stove for twenty years."|"The cat has it now. I sit by the door."']
+      ['「以前小樽的港口，鯡魚多到要用鏟子鏟。」|「現在都抓不到了，魚跑去哪裡也沒人知道。」', '「昔の小樽は、ニシンがすくうほど獲れたんだわ。」|「今はさっぱりだ。どこさ行ったか誰も知らねえべさ。」', '"Otaru once had so much herring we used shovels."|"Now there\'s none. Nobody knows where they went."'],
+      ['「北海道的冬天，牛奶放外面會結冰。」|「別人買冰箱怕東西壞，我們是怕東西結冰。」', '「北海道の冬は、外の牛乳がしばれるんだわ。」|「うちの冷蔵庫は、物ばしばれさせないために使うべさ。」', '"In Hokkaido, milk freezes on the doorstep."|"We buy fridges to keep things from freezing."'],
+      ['「來北海道玩的人，都會買一隻木頭熊。」|「我刻了三百隻，自己家一隻都沒有。」', '「北海道に来た人は、木彫りの熊ば買って帰るっしょ。」|「三百は彫ったけど、うちには一つもないんだわ。」', '"Visitors to Hokkaido all buy a carved bear."|"I\'ve made three hundred. I don\'t own one."'],
+      ['「雪積太高的時候，要從二樓的窗戶出門。」|「隔天雪化了，忘記的人就會摔下去。」', '「雪が積もると、二階の窓から出入りするんだわ。」|「したっけ、雪が減ったのば忘れて落ちるやつがいるべさ。」', '"When snow piles up, we leave by the upstairs window."|"Then it melts, and somebody forgets."'],
+      ['「暖爐旁邊那個位子，我坐了二十年。」|「現在被貓搶走了，我只好坐門口。」', '「ストーブの横は、二十年俺の席だったんだわ。」|「今は猫に取られて、俺は戸口だべさ。」', '"I sat by that stove for twenty years."|"The cat has it now. I sit by the door."']
     ],
     sp6: [
-      ['「手錶很貴，大家都是分十個月慢慢付。」|「有人付完那天，還特地跑來跟我敬禮。」', '「時計は高いから、みんな十か月の月賦で買う。」|「払い終えた日に、わざわざ礼を言いに来た人がいたよ。」', '"Watches cost a lot. People pay over ten months."|"One man came back to bow on his last payment."'],
-      ['「每天早上六點半，廣播就會播體操。」|「我店裡的鐘，全部都照那個時間調。」', '「毎朝六時半に、ラジオで体操が始まる。」|「うちの時計は、全部それに合わせてるんだ。」', '"Radio exercises start at 6:30 every morning."|"I set every clock in my shop by them."'],
-      ['「有人拿鬧鐘來修，說早上都不會響。」|「我看了一下，他從來沒有上過發條。」', '「鳴らないと言って、目覚ましを持ってきた人がいてね。」|「見たら、一度もねじを巻いてなかったよ。」', '"A man said his alarm clock never rang."|"He had never once wound it."'],
-      ['「火車晚了一分鐘，站長就跑來問我時間。」|「我說是你的車慢，不是我的鐘快。」', '「汽車が一分遅れて、駅長が時間を聞きに来た。」|「遅いのはそっちの汽車だと言ってやったよ。」', '"A train ran a minute late. The stationmaster came to me."|"I told him my clock wasn\'t the one that was off."'],
-      ['「學校有個鐘，常常拿來給我修。」|「原來是學生偷偷撥快，想早點放學。」', '「学校の時計が、よく修理に来るんだ。」|「早く帰りたい生徒が、こっそり進めてたのさ。」', '"The school kept bringing me the same clock."|"Kids were setting it fast to go home early."']
+      ['「手錶很貴，大家都是分十個月慢慢付。」|「有人付完那天，還特地跑來跟我敬禮。」', '「時計は高えから、みんな十か月の月賦で買うのさ。」|「払い終えた日に、わざわざ礼を言いに来た人がいたっけねえ。」', '"Watches cost a lot. People pay over ten months."|"One man came back to bow on his last payment."'],
+      ['「每天早上六點半，廣播就會播體操。」|「我店裡的鐘，全部都照那個時間調。」', '「毎朝六時半に、ラジオで体操が始まる。」|「うちの時計は、全部それに合わせてんのさ。」', '"Radio exercises start at 6:30 every morning."|"I set every clock in my shop by them."'],
+      ['「有人拿鬧鐘來修，說早上都不會響。」|「我看了一下，他從來沒有上過發條。」', '「鳴らないと言って、目覚ましを持ってきた人がいてね。」|「見たら、一度もねじを巻いちゃいねえのさ。」', '"A man said his alarm clock never rang."|"He had never once wound it."'],
+      ['「火車晚了一分鐘，站長就跑來問我時間。」|「我說是你的車慢，不是我的鐘快。」', '「汽車が一分遅れて、駅長が時間を聞きに来た。」|「遅えのはそっちの汽車だって言ってやったさ。」', '"A train ran a minute late. The stationmaster came to me."|"I told him my clock wasn\'t the one that was off."'],
+      ['「學校有個鐘，常常拿來給我修。」|「原來是學生偷偷撥快，想早點放學。」', '「学校の時計が、しょっちゅう修理に来てねえ。」|「早く帰りてえ生徒が、こっそり進めてやがったのさ。」', '"The school kept bringing me the same clock."|"Kids were setting it fast to go home early."']
     ],
     sp7: [
-      ['「東京蓋了一座鐵塔，高三百三十三公尺。」|「我爬到一半腳就軟了，不要告訴別人。」', '「東京に、三百三十三メートルの塔が建ったろう。」|「途中で足がすくんだ。誰にも言うなよ。」', '"Tokyo has a tower now, 333 meters tall."|"My legs gave out halfway up. Tell no one."'],
-      ['「假日的電影院，連走道都站滿人。」|「我看了兩個小時，只看到前面那個人的頭。」', '「休みの日の映画館は、通路まで人でいっぱいだ。」|「二時間見て、見えたのは前の人の頭だけだったよ。」', '"On holidays, people fill even the cinema aisles."|"Two hours, and all I saw was the head in front."'],
-      ['「現在的小孩放學，都跑去空地打棒球。」|「我家的窗戶，今年已經破三塊了。」', '「近ごろの子は、学校が終わると空き地で野球だ。」|「うちの窓は、今年もう三枚割れとるよ。」', '"Kids play baseball in the empty lot after school."|"I\'ve lost three windows this year."'],
-      ['「夏天晚上，大家都把椅子搬到門口乘涼。」|「坐著聊一聊，整條街的事我都知道了。」', '「夏の夜は、みんな表に縁台を出して涼むんだ。」|「話を聞いとるだけで、町中のことが分かるよ。」', '"On summer nights we all sit out on the street."|"By bedtime I know everyone\'s business."'],
-      ['「年底大家一起搗麻糬，我負責翻。」|「去年差點被打到手，今年換我來搗。」', '「暮れの餅つきで、わしは返す役だった。」|「去年は手を打たれかけたから、今年はつく方だ。」', '"At year\'s end we pound rice cakes. I turn the dough."|"The mallet nearly got me. This year I swing it."']
+      ['「東京蓋了一座鐵塔，高三百三十三公尺。」|「我爬到一半腳就軟了，不要告訴別人。」', '「東京に、三百三十三メートルの塔が建ったろ。」|「途中で足がすくんじまった。誰にも言うなよ。」', '"Tokyo has a tower now, 333 meters tall."|"My legs gave out halfway up. Tell no one."'],
+      ['「假日的電影院，連走道都站滿人。」|「我看了兩個小時，只看到前面那個人的頭。」', '「休みの日の映画館は、通路まで人でいっぱいだ。」|「二時間見て、見えたのは前のやつの頭だけさ。」', '"On holidays, people fill even the cinema aisles."|"Two hours, and all I saw was the head in front."'],
+      ['「現在的小孩放學，都跑去空地打棒球。」|「我家的窗戶，今年已經破三塊了。」', '「近ごろの子は、学校が終わりゃ空き地で野球だ。」|「うちの窓なんざ、今年もう三枚割られちまった。」', '"Kids play baseball in the empty lot after school."|"I\'ve lost three windows this year."'],
+      ['「夏天晚上，大家都把椅子搬到門口乘涼。」|「坐著聊一聊，整條街的事我都知道了。」', '「夏の夜は、みんな表に縁台を出して涼むのよ。」|「話を聞いてるだけで、町中のことが分かっちまう。」', '"On summer nights we all sit out on the street."|"By bedtime I know everyone\'s business."'],
+      ['「年底大家一起搗麻糬，我負責翻。」|「去年差點被打到手，今年換我來搗。」', '「暮れの餅つきで、俺は返す役だったのよ。」|「去年は手を打たれかけたからよ、今年はつく方だ。」', '"At year\'s end we pound rice cakes. I turn the dough."|"The mallet nearly got me. This year I swing it."']
     ],
     sp8: [
       ['「銀座的燈，每年都越來越多。」|「晚上站在街上，連報紙都看得清楚。」', '「銀座の明かりは、毎年増えていくの。」|「夜でも、通りで新聞が読めるのよ。」', '"Ginza has more lights every year."|"You can read a newspaper on the street at night."'],
@@ -25766,8 +25766,8 @@
   const LAMP_R = 120, LAMP_UP = 62, LAMP_SPEED = 0.6, LAMP_BALLS = 6, LAMP_BILL = 5000, LAMP_PAY = 100, LAMP_KIT = { gold: 2, mult: 1, abacus: 1, lantern: 1 }; // 燈掛在手指上方，才不會被手擋住
   // 只在會停電的地方打：九州落灰、北海道大雪，一天換一台。save.darkTried 記今天領過沒（日期）
   const LAMP_NIGHTS = [
-    { ch: 5, stage: 16, place: ['北海道', '北海道', 'Hokkaido'], short: ['大雪壓斷了電線', '大雪で電線が切れた', 'Snow cut the power line'], why: ['「雪把電線壓斷了，整條街都停電。」', '「雪で電線が切れてね。町じゅう停電だ。」', '"The snow snapped the power line. The whole street is dark."'] },
-    { ch: 0, stage: 1, place: ['九州', '九州', 'Kyushu'], short: ['火山灰弄得停電了', '火山灰で停電した', 'Volcanic ash cut the power'], why: ['「櫻島又噴灰了，整條街都停電。」', '「桜島がまた灰を降らせてね。町じゅう停電だ。」', '"Sakurajima dropped ash again. The whole street is dark."'] }
+    { ch: 5, stage: 16, place: ['北海道', '北海道', 'Hokkaido'], short: ['大雪壓斷了電線', '大雪で電線が切れた', 'Snow cut the power line'], why: ['「雪把電線壓斷了，整條街都停電。」', '「雪で電線が切れてさ。町じゅう停電だべさ。」', '"The snow snapped the power line. The whole street is dark."'] },
+    { ch: 0, stage: 1, place: ['九州', '九州', 'Kyushu'], short: ['火山灰弄得停電了', '火山灰で停電した', 'Volcanic ash cut the power'], why: ['「櫻島又噴灰了，整條街都停電。」', '「桜島がまた灰ば降らせてね。町じゅう停電ばい。」', '"Sakurajima dropped ash again. The whole street is dark."'] }
   ];
   const lampNight = () => LAMP_NIGHTS[Math.floor(Date.parse(`${getTodayKey()}T00:00:00Z`) / 864e5) % 2];
   const lampPaid = () => save.darkTried === getTodayKey();
