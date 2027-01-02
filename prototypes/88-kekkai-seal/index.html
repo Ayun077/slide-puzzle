@@ -13,9 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="百鬼注連" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- 字型只載目前語言的，而且等遊戲程式跑完才套：中文字型切成幾十塊，每到一塊整頁重排一次，先套的話手機上程式要多等十秒才輪得到 -->
+  <!-- 字型自己帶（fonts/，由 tools/build_kekkai_fonts.py 裁好），只載目前語言的。要趁遊戲程式跑完前就載：主頁第一次排版就用對字，晚載會整頁重排好幾次 -->
   <script>
     window.KEKKAI_LANG = (function () {
       try {
@@ -25,12 +23,12 @@
       var nav = (navigator.language || '').toLowerCase();
       return nav.indexOf('zh') === 0 ? 'zh' : nav.indexOf('ja') === 0 ? 'ja' : 'en';
     })();
-    (function (fam) {
+    (function () {
       var l = document.createElement('link');
       l.rel = 'stylesheet';
-      l.href = 'https://fonts.googleapis.com/css2?family=' + fam + '&display=swap';
-      document.addEventListener('DOMContentLoaded', function () { document.head.appendChild(l); });
-    })(window.KEKKAI_LANG === 'ja' ? 'Noto+Sans+JP:wght@400..700&family=Klee+One:wght@600' : 'Noto+Sans+TC:wght@400..700&family=LXGW+WenKai+TC:wght@700');
+      l.href = window.KEKKAI_LANG === 'ja' ? 'fonts/ja.css?v=9a927bd1' : 'fonts/zh.css?v=62dbfcb7';
+      document.head.appendChild(l);
+    })();
   </script>
   <link rel="stylesheet" href="style.css?v=187" />
   <link rel="stylesheet" href="feedback.css?v=4" />
@@ -891,7 +889,7 @@
   <script src="story-frames.js?v=2"></script>
   <script src="story-cat.js?v=15"></script>
   <script src="movein.js?v=1"></script>
-  <script src="game.js?v=223"></script>
+  <script src="game.js?v=224"></script>
   <script src="cloud.js?v=4"></script>
   <script src="feedback-core.js?v=2"></script>
   <script src="feedback.js?v=2"></script>
