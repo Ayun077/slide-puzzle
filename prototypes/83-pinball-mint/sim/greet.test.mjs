@@ -75,5 +75,15 @@ ok(!greetTips().some(t => ['gear', 'daily', 'train'].includes(t.id)), '還沒開
 const nx = greetTips().find(t => t.id === 'next');
 ok(nx && /再過 1 關/.test(nx.say), `關數正確：${nx && nx.say}`);
 
+// ---- 店長回信（2027-01-02）----
+{
+  const { doc, win } = api.mailEnv();
+  doc.documentElement.classList.add('fb-mail'); win.GameFeedback = { open() {} };
+  save.greet = {}; const g = [...Array(20)].map(() => greetPick(NOON));
+  ok(g.every(x => x.lines.length === 1 && /回你信/.test(x.lines[0]) && x.tip.btn === '看信'), '有沒看過的回信：不管誰來都只講這件');
+  doc.documentElement.classList.remove('fb-mail');
+  ok(!greetTips().some(t => t.id === 'mail'), '看過就不再講');
+}
+
 console.log(bad ? `失敗 ${bad} 項` : '全部通過');
 process.exit(bad ? 1 : 0);
