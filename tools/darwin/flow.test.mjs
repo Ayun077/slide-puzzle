@@ -66,9 +66,15 @@ function inPage() {
   // 走完現場兩步；hits＝要猜中幾步
   async function act(hits) {
     await at('play');
-    const { steps, truth } = NINE_CASES[state.currentCaseId];
+    const { truth } = NINE_CASES[state.currentCaseId];
+    await walk([0, 1].map(s => s < hits ? truth[s] : (truth[s] + 1) % 3));
+  }
+  // 照指定的兩步走到結局
+  async function walk(path) {
+    await at('play');
+    const { steps } = NINE_CASES[state.currentCaseId];
     for (const s of [0, 1]) {
-      const label = steps[`step${s + 1}`].options[s < hits ? truth[s] : (truth[s] + 1) % 3];
+      const label = steps[`step${s + 1}`].options[path[s]];
       const btn = await until(() => state.ninePath.length === s && buttons().find(b => b.matches('.choice-btn') && b.querySelector('.choice-main').textContent === label), `選項「${label}」`);
       btn.click();
     }
@@ -85,7 +91,7 @@ function inPage() {
   const openDaily = async () => { Reading.enter(); await at('reading'); Run.open(); await pause(40); };
   const text = sel => document.querySelector(sel)?.innerText || '';
   const shows = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
-  window.T = { pause, buttons, until, tap, at, now, run, days, solve, act, daily, openDaily, text, shows };
+  window.T = { pause, buttons, until, tap, at, now, run, days, solve, act, walk, daily, openDaily, text, shows };
 }
 
 await play({ screen: [375, 812], scripts: [PRELOAD] }, async ({ tabs: [tab], base, ng }) => {
@@ -263,6 +269,60 @@ await play({ screen: [375, 812], scripts: [PRELOAD] }, async ({ tabs: [tab], bas
   await check('同一天再點日曆', async () => {
     await T.openDaily();
     return state.activeView === 'edition' ? [] : [`看到 ${state.activeView}，應該是今天的號外`];
+  });
+  // 結局分享圖的連結：圖上已經有下場，所以直接從轉正開始
+  const guest = async () => {
+    const bad = [];
+    const stage = document.querySelector('.turn-stage');
+    await T.tap('抽牌進場');
+    await T.until(() => T.shows(stage.querySelector('.ticket') || stage), '轉正的牌');
+    document.querySelector('#topBar .back-link').click(); // 退一步是解牌，不是離開
+    await T.at('reading');
+    if (!stage.classList.contains('hidden')) bad.push('退一步，牌還蓋在上面');
+    await T.pause(1000); // 進場動畫放完以前，遊戲不收第二次「抽牌進場」
+    renderIntro();
+    await T.tap('抽牌進場');
+    await T.at('reading');
+    if (!stage.classList.contains('hidden')) bad.push('退掉之後又跳出來一次');
+    return bad;
+  };
+  await open({ query: '&case=x04_king' });
+  await check('朋友從結局圖點進來・退回', guest);
+  await open({ query: '&case=x04_king' });
+  await check('朋友從結局圖點進來・走完', async () => {
+    const bad = [];
+    await T.tap('抽牌進場');
+    await T.tap('換你走一次');
+    await T.at('play');
+    if (state.currentCaseId !== 'x04_king' || state.nineFace !== 'upright') bad.push('不是那張牌的正位');
+    const [a, b] = NINE_CASES.x04_king.endings.flatMap((row, i) => row.map((e, j) => e && e.alive && [i, j])).find(Boolean);
+    await T.walk([a, b]);
+    if (!state.uprights.has('x04_king')) bad.push('走通了沒有收到正位');
+    if (state.unlocked.size) bad.push('沒猜過就收錄了真相');
+    document.getElementById('endingHomeBtn').click();
+    await T.at('reading');
+    return bad;
+  });
+  for (const [name, query, keep] of [['走通過再點一次', '&case=x04_king', true], ['網址亂打', '&case=no_such', false], ['網址空的', '&case=', false]]) {
+    await open({ query, keep });
+    await check(`朋友從結局圖點進來・${name}`, async () => {
+      await T.tap('抽牌進場');
+      await T.at('reading');
+      return document.querySelector('.turn-stage').classList.contains('hidden') ? [] : ['不該翻開轉正的牌'];
+    });
+  }
+  await open();
+  await check('結局分享的文字', async () => {
+    let sent;
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { sent = d; } });
+    const bad = [];
+    for (const id of Object.keys(NINE_CASES).filter((k) => getCaseById(k))) {
+      if (!hasFaces(id)) bad.push(`${id} 沒有正位，連結會接不上`);
+    }
+    await DarwinShareCard.shareOrDownload(getCaseById('x04_king'), ENDINGS[getCaseById('x04_king').endingIds[0]], 'zh');
+    if (!/換你走一次：https:\S+\/\?case=x04_king$/.test(sent.text)) bad.push(`文字是「${sent.text}」`);
+    return bad;
   });
   await open({ query: '&today', save: { __now: '2027-03-05T12:00:00' } });
   await check('朋友從分享點進來', async () => {

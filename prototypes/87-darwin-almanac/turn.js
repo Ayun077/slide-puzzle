@@ -33,6 +33,7 @@ const Turn = (() => {
   stage.className = "turn-stage hidden";
   dom.endingView.parentElement.appendChild(stage);
   let caseId = null;
+  let under = null; // 翻開時底下是哪個畫面
   const cardOf = (id) => TAROT_DECK.find((c) => c.caseId === id);
   // [逆位, 正位]
   const words = (id) => {
@@ -63,6 +64,7 @@ const Turn = (() => {
       <p class="turn-words"><s>${before}</s><b>${after}</b></p>
       <p class="turn-line">${NINE_CASES[caseId].upright.prophecy}</p>
       <button type="button" class="ticket"><span>換你走一次</span><i>→</i></button>`;
+    under = state.activeView;
     stage.classList.remove("hidden");
     SoundFX.playCardFlip();
     stage.querySelector(".ticket").addEventListener("click", () => {
@@ -74,10 +76,24 @@ const Turn = (() => {
 
   function close() {
     stage.classList.add("hidden");
+    stage.classList.remove("is-guest");
     stage.innerHTML = "";
   }
 
-  const isOpen = () => !stage.classList.contains("hidden") && state.activeView === "ending";
+  const isOpen = () => !stage.classList.contains("hidden") && state.activeView === under;
 
-  return { close, isOpen, open, paint, words };
+  // 從朋友的結局分享圖點進來（網址有 ?case=牌）：圖上已經看過下場，直接從轉正這一步開始。一次開頁只帶一次，走通過的人照平常進場
+  let guest = new URLSearchParams(location.search).get("case");
+  function invited() {
+    const id = guest;
+    guest = null;
+    if (!id || !cardOf(id) || !hasFaces(id) || state.uprights.has(id)) return false;
+    caseId = id;
+    Reading.enter(); // 底下先擺好解牌的桌子，退一步就回到那裡
+    open();
+    stage.classList.add("is-guest");
+    return true;
+  }
+
+  return { close, invited, isOpen, open, paint, words };
 })();
