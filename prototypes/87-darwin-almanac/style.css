@@ -2806,33 +2806,3 @@ html[lang="en"] .ticket span { font-size: 18px; }
 @media (max-height: 700px) { #layView { gap: 5px; } .lay-who p { font-size: 16px; padding-top: 3px; } #layView .ticket { height: 46px; } }
 @media (max-height: 600px) { .lay-who > .lay-eyes { flex-basis: 28% !important; } }
 @media (prefers-reduced-motion: reduce) { .lay-flip, .lay-flip > span { transition: none; } .lay-flip .pen.is-new { animation: none !important; } }
-
-/* 2027-01-02：題目頁下半跟結局號外同一張紙（開發者：黑底金線的清單跟遊戲不同風格）。字用墨色印在紙上，選了用紅筆圈 */
-#playView.is-full { background: var(--wc-paper); --paper: #1b140e; }
-.is-full .stage-frame::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20V12L24 5 52 13 88 3 120 12 160 6 196 12 232 4 268 13 300 5 338 14 366 5 390 11V20Z' fill='%23ede1c6'/%3E%3C/svg%3E"); }
-.is-full .play-case-title, .is-full .step-pill { color: #54462f; opacity: 1; }
-.is-full .node-desc { color: #3a2d20; }
-.is-full .guess-prompt { color: #a32c1b; }
-.is-full .choice-btn { border-top: 1px solid #1b140e; }
-.is-full .guess-prompt + .choice-btn { border-top-width: 2px; }
-.is-full .choice-btn:disabled { opacity: 1; }
-.is-full .choice-btn:disabled:not(.is-acting) .choice-main { color: #75664f; }
-.is-full .choice-btn.is-acting { background: none; box-shadow: none; }
-.is-full .choice-btn.is-acting .pen { inset: -8px -15px; width: calc(100% + 30px); height: calc(100% + 16px); animation: penSweep 0.32s ease-out both; }
-.is-full .choice-btn.is-acting .pen path { stroke: #a32c1b; }
-@keyframes penSweep { from { clip-path: inset(-8px 100% -8px -8px); } to { clip-path: inset(-8px); } }
-@media (hover: hover) { .is-full .choice-btn:hover:not(:disabled) { background: none; } .is-full .choice-btn:hover:not(:disabled) .choice-main { color: #a32c1b; } }
-.is-full .choice-btn.is-guess-miss .choice-main { color: #a32c1b; }
-.is-full .play-controls { border-top: 2px solid #1b140e; }
-.is-full .play-controls .ctrl-btn { background: none; color: #54462f; }
-@media (prefers-reduced-motion: reduce) { .is-full .choice-btn.is-acting .pen { animation: none; } }
-
-/* 題目頁的色紙：整頁蓋一層會相乘的顏色，米色的地方變成那個紙色，墨線還是黑的（game.js 的 PAPERS） */
-.dossier-shell.play-full::after { content: ""; position: absolute; inset: 0; z-index: 40; background: var(--sheet, #fff); mix-blend-mode: multiply; pointer-events: none; }
-.dossier-shell[data-paper="night"] { --sheet: #b6cfff; }
-.dossier-shell[data-paper="dusk"] { --sheet: #fcca9d; }
-.dossier-shell[data-paper="cold"] { --sheet: #d0e0ff; }
-.dossier-shell[data-paper="water"] { --sheet: #b5e4f4; }
-.dossier-shell[data-paper="field"] { --sheet: #d8ebbf; }
-.dossier-shell[data-paper="road"] { --sheet: #f7ea94; }
-.dossier-shell[data-paper="old"] { --sheet: #f3d2d8; }
