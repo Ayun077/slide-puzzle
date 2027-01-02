@@ -22902,6 +22902,19 @@
     [['「我又來了，旁邊的位子還空著嗎？」', '「また来たよ。隣の席は空いているかね？」', '"I\'m back. Is the seat beside you free?"'],
       ['「今天不談錢，我只是來打彈珠。」', '「今日は金の話はなしだ。打ちに来ただけだよ。」', '"No money talk today. I just came to play."']]
   ];
+  // 跟你有關的話（2027-01-02 使用者同意）：[債還清了, 你都在別家打, 聊隔壁老闆]，條件對了才會說（hostSays）
+  const HOST_ME = [
+    [['「債還清那天，我多煮了一鍋湯請大家。」', '「借金が消えた日は、スープをもう一鍋みんなに振る舞ったよ。」', '"The day the debt was gone, I cooked an extra pot for everyone."'], ['「你最近都在別家打，有空回我這裡打一局。」', '「最近はよその台ばかりだな。たまにはうちでも打ってけ。」', '"You play at other shops lately. Come back for a game here."'], ['「道後的女將來吃麵，湯喝得一滴不剩。」', '「道後の女将が食べに来てな。スープを一滴も残さなかった。」', '"The Dogo okami came for noodles. She left not one drop."']],
+    [['「債還清了，我終於敢把屋頂修一修。」', '「借金がなくなって、やっと屋根を直せました。」', '"With the debt gone, I finally fixed the roof."'], ['「你都去別家打，我這台的珠子很無聊。」', '「よそでばかり打つから、うちの玉がひまそうですよ。」', '"You play elsewhere. My marbles are getting bored."'], ['「博多的老闆來泡湯，一身都是大骨味。」', '「博多の親方がお湯に来て、豚骨のにおいがしましたよ。」', '"The Hakata boss came to soak. He smelled of pork broth."']],
+    [['「債還清了，我買了一把新鎚子，很好用。」', '「借金が片付いて、新しい金槌を買った。いい品だ。」', '"Debt\'s paid, so I bought a new hammer. It\'s a good one."'], ['「你都往別家跑，我這台還在等你。」', '「よその店ばかりだな。うちの台は待っとるぞ。」', '"Always off to other shops. My board is waiting for you."'], ['「道後的女將叫我修木桶，請我泡了兩次湯。」', '「道後の女将に桶を直してやったら、風呂を二回おごられた。」', '"I fixed a tub for the Dogo okami. She paid me in two baths."']],
+    [['「債還清了，我換了新茶杯，你用用看。」', '「借金ものうなって、湯のみを新しゅうしました。使うておくれやす。」', '"The debt is gone, so I bought new cups. Try one."'], ['「在別家打得很開心吧？有空也回來坐坐。」', '「よそで楽しゅうやってはるんやろ？たまには寄っておくれやす。」', '"Having fun at other shops? Do stop by now and then."'], ['「瀨戶的老師傅來喝茶，沒五分鐘就睡著了。」', '「瀬戸の親方がお茶に来て、五分で寝てしまはりました。」', '"The Seto boatwright came for tea and slept in five minutes."']],
+    [['「債還清了，昨晚我總算一覺睡到天亮。」', '「借金がなくなって、昨夜はやっと朝まで眠れたよ。」', '"With the debt gone, I finally slept through the night."'], ['「你都在別家打，下棋的客人也問起你。」', '「よその店ばかりだね。将棋の客も君のことを聞いていたよ。」', '"You play elsewhere now. Even my chess guests ask about you."'], ['「祇園的老闆娘來住一晚，嫌我泡的茶太淡。」', '「祇園の女将が泊まりに来て、うちのお茶は薄いと言うんだ。」', '"The Gion mistress stayed a night and called my tea weak."']],
+    [['「債還清了，我刻了一隻最大的熊擺門口。」', '「借金が消えた。一番でかい熊を彫って、入口に置いたぞ。」', '"Debt\'s gone. I carved my biggest bear and put it by the door."'], ['「你都往別家跑。算了，暖爐我先燒著。」', '「よそばかり行くな。まあいい、ストーブはつけておく。」', '"Always at other shops. Fine. I\'ll keep the stove lit."'], ['「箱根的掌櫃寄溫泉蛋來，路上全凍硬了。」', '「箱根の番頭が温泉卵を送ってきたが、途中で全部凍った。」', '"The Hakone innkeeper mailed me eggs. They all froze on the way."']],
+    [['「債還清的時候我看了鐘，下午三點十二分。」', '「借金が終わった時、時計を見たよ。午後三時十二分だ。」', '"I checked the clock when the debt ended. It was 3:12 p.m."'], ['「你最近都打別家，我的鐘走得特別慢。」', '「最近はよその店だね。うちの時計がやけに遅く感じるよ。」', '"You play elsewhere lately. My clocks feel awfully slow."'], ['「小樽的師傅送我木頭鐘，一天慢十分鐘。」', '「小樽の棟梁が木の時計をくれた。一日に十分遅れるんだ。」', '"The Otaru carpenter gave me a wooden clock. It loses ten minutes a day."']],
+    [['「債還清了，町內的人都說要請你吃飯。」', '「借金が片付いて、町内のみんながお前に飯をおごると言っとる。」', '"The debt is settled. The whole block wants to buy you dinner."'], ['「你跑去別家打，町內的小孩都在找你。」', '「よその店に行っとる間、町内の子がお前を探しとったぞ。」', '"While you played elsewhere, the kids here were looking for you."'], ['「下町的修錶匠來開會，一分鐘都不肯多留。」', '「下町の時計師は会合に来ても、一分も長居せんのだ。」', '"The watchmaker comes to our meetings and never stays a minute over."']],
+    [['「債還清了，昨晚我請全店喝了一杯。」', '「借金がなくなったから、昨夜は店のみんなに一杯おごったの。」', '"The debt is gone. I bought the whole club a drink last night."'], ['「你都不來打我這台，我可是會生氣的。」', '「うちの台を打ちに来ないなら、すねちゃうわよ。」', '"You never play my board anymore. I might get cross."'], ['「淺草的會長來店裡，一開口就講了兩小時。」', '「浅草の会長さんが来てね、二時間しゃべりっぱなしだったわ。」', '"The Asakusa elder dropped by and talked for two hours straight."']],
+    [['「帳本收起來了，晚上沒事做，就來找你。」', '「帳簿はしまったよ。夜は暇でね、君に会いに来た。」', '"I put the ledgers away. My evenings are free, so here I am."'], ['「你都在別家打，哪天再來跟我打一局。」', '「よその店ばかりだね。今度また私と一局どうだい。」', '"You play elsewhere. Come play me again someday."'], ['「銀座的媽媽桑教我跳舞，我踩了她三次。」', '「銀座のママに踊りを習ってね、三回も足を踏んだよ。」', '"The Ginza mama taught me to dance. I stepped on her three times."']]
+  ];
   // 閒聊：昭和三十年代的日常，跟遊戲無關（使用者 2026-12-29：「也可以是昭和時代的一些事情或那時可能會聊的話題」）。「|」分前後兩句
   const GREET_CHAT = {
     sp0: [
@@ -23031,13 +23044,23 @@
     }
     return ids.concat(patronGuests());
   }
+  // 老闆的招呼：跟你有關的三句（條件對了才算）加平常兩句，照順序輪
+  function hostSays(ch) {
+    const done = save.clearedStages || [], has = c => STAGES.filter(s => (s.ch || 0) === c).every(s => done.includes(s.id)), r = save.lastRun, all = [...Array(CAMPAIGN_CHAPTERS).keys()].every(has);
+    const near = ch ? ch - 1 : 1, far = !!r && has(ch) && ((STAGES.find(s => s.id === r.s) || { ch }).ch || 0) !== ch && (all || [...Array(CAMPAIGN_CHAPTERS).keys()].some(c => c >= ch + 2 && has(c)));
+    return [has(ch), far, has(near) || isChapterUnlocked(near), true, true];
+  }
+  function hostNext(id) {
+    const ch = +id[2], can = hostSays(ch), st = greetSt(), last = st.hi && Number.isInteger(st.hi[id]) ? st.hi[id] : -1;
+    for (let i = 1; i <= can.length; i++) { const k = (last + i) % can.length; if (can[k]) return k; }
+    return 3;
+  }
   // 招呼：好幾天沒來、半夜先關心一下；不然常客聊你最近的成績，老闆講自己的事
   function greetHi(id, n, away, hour) {
     if (away) return L('「好幾天沒看到你了，還好嗎？」', '「何日も見なかったけど、元気だった？」', '"Haven\'t seen you in days. You okay?"');
     if (hour < 5) return L('「這麼晚還沒睡啊？打一局就好。」', '「こんな夜中まで？一回だけにしときな。」', '"Still up this late? Just one game, then."');
     if (!greetHost(id)) return patronHubLine(id, n, false); // 推銷有自己的一句，旁邊才有「看貨」
-    const h = HOST_HI[+id[2]];
-    return L(...h[n % h.length]);
+    return L(...HOST_ME[+id[2]].concat(HOST_HI[+id[2]])[n]);
   }
   // 店長的回信（feedback-core.js 領到了會在 <html> 掛 fb-mail）：每次開遊戲講一次，看過就不再講
   let mailTold = false;
@@ -23076,6 +23099,10 @@
     const id = pool[Math.floor(Math.random() * pool.length)];
     if (!id) return null;
     let tips = greetTips();
+    // 有東西沒領也別每次都講：同一件講過一次，下一次只聊天（2027-01-02 使用者同意）
+    const rest = !!st.nag && !!tips[0] && tips[0].must && tips[0].id !== 'mail' && tips.some(t => t.id === st.tip);
+    if (rest) tips = [];
+    const nag = !!tips[0] && !!tips[0].must;
     const mail = !!tips[0] && tips[0].id === 'mail';
     if (mail) mailTold = true;
     const away = !!st.t && now - st.t > GREET_AWAY;
@@ -23086,25 +23113,28 @@
     // 有東西忘了領就講提醒，其餘三次裡有兩次純聊天；上次講過的話題不連著講
     const own = PATRON_OFFER.includes(id) && !(tips[0] && tips[0].must) ? patronAct(id) : null; // 其他四位：只換掉提醒那一句，閒聊的次數不變；賭完要結帳一定講
     if (own) tips = [{ id, say: patronHubLine(id, 0), btn: own.btn, go: own.go }];
-    const talk = !sell && !lend && !(own && patronMust().includes(id)) && !away && !(tips[0] && tips[0].must) && n % 3 !== 2 && GREET_CHAT[id];
+    const talk = !sell && !lend && !(own && patronMust().includes(id)) && !away && !(tips[0] && tips[0].must) && (rest || n % 3 !== 2) && GREET_CHAT[id];
+    const nextChat = () => { const c = GREET_CHAT[id], last = st.chat && st.chat[id]; return Number.isInteger(last) ? (last + 1) % c.length : Math.floor(Math.random() * c.length); }; // 照順序輪，全部聽過才重來
     if (talk) {
-      const last = st.chat && st.chat[id], k = Number.isInteger(last) ? (last + 1) % talk.length : Math.floor(Math.random() * talk.length); // 照順序輪，全部聽過才重來
-      save.greet = { ...st, t: now, n: n + 1, who: id, chat: { ...(st.chat || {}), [id]: k } };
+      const k = nextChat();
+      save.greet = { ...st, t: now, n: n + 1, who: id, nag: false, chat: { ...(st.chat || {}), [id]: k } };
       persist();
       const g = { id, page: 0, tip: null, say: () => { g.lines = L(...talk[k]).split('|'); } };
       g.say();
       return g;
     }
     const fresh = tips.length > 1 ? tips.filter(t => t.id !== st.tip) : tips, tip = fresh[Math.floor(Math.random() * fresh.length)] || null;
-    const hour = new Date(now).getHours(), g = { id, page: 0, tip, say: () => { // 換語言時同一句重講一次，不換話題
+    const hour = new Date(now).getHours();
+    const ck = nag && !mail && !away && hour >= 5 && Math.floor(n / 2) % 2 === 0 && GREET_CHAT[id] ? nextChat() : -1; // 提醒前也一半先聊一段
+    const hk = greetHost(id) ? hostNext(id) : n, plain = ck < 0 && !mail && !away && hour >= 5 && greetHost(id), g = { id, page: 0, tip, say: () => { // 換語言時同一句重講一次，不換話題
       if (g.lines && tip) {
         const same = sell ? { say: L(...PATRONS.broker.hub.sell), btn: L('看貨', '品を見る', 'See goods') } : lend ? { say: L(...PATRONS.kid.hub.lend), btn: L('借彈珠', '玉を借りる', 'Borrow it') } : own ? { say: patronHubLine(id, 0), btn: (patronAct(id) || own).btn } : greetTips().find(t => t.id === tip.id);
         if (same) { tip.say = same.say; tip.btn = same.btn; }
       }
-      g.lines = (mail || ((sell || lend) && !away && hour >= 5) ? [] : [greetHi(id, n, away, hour)]).concat(tip ? tip.say : []);
+      g.lines = (mail || ((sell || lend) && !away && hour >= 5) ? [] : ck >= 0 ? L(...GREET_CHAT[id][ck]).split('|') : [greetHi(id, hk, away, hour)]).concat(tip ? tip.say : []);
     } };
     g.say();
-    save.greet = { ...st, t: now, n: n + 1, who: id, tip: tip ? tip.id : '' };
+    save.greet = { ...st, t: now, n: n + 1, who: id, nag, tip: tip ? tip.id : '', chat: ck >= 0 ? { ...(st.chat || {}), [id]: ck } : st.chat || {}, hi: plain ? { ...(st.hi || {}), [id]: hk } : st.hi || {} };
     persist();
     return g;
   }
@@ -28240,7 +28270,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, earnStage, earnPool, payLater, closeReward, repeatReward, SECRET_BILL, stageEntryFee, failRefund, stage0FarmReward, replayKind, replayBase, rewardFee, REPLAY_TIP, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, starLesson, coachMaskSync, canCloseEarly, autoFireTick, HUB_TOURS, RUN_TOURS, TOUR_OLD, tourSeen, tourMigrate, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND, WIND_SHARE, WIND_CAP,
       // 緣起物御守測試用
-      mailEnv: () => ({ doc: document, win: window }), addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      HOST_ME, hostSays, mailEnv: () => ({ doc: document, win: window }), addSteamPins, RELICS, RELIC_UP_DESC, RELIC_NUM, drawRelicDemo, drawPartCard, phraseHtml, draftFace, DRAFT_FACE, openWaveDraft, showBoardRuleBanner, boardRuleBanner, grantRelic, relicLv, relicUnlocked, buildDraftPicks, applyDraftPick, SECTS, SECT_HELP, sectIntro, UPGRADES, UPG_DEMO, UPG_SAY, sectScore, sectLead, SECT_NAME, SECT_SAY, SECT_HOW, sectNum, OMI_STEP, ACH_TAG, ACH_RACKS, sectOn, sectPegs, sectTag, drawSectDemo, draftFace, mulStep, MUL_STEP, POT_SHARE, getDailyConfig, openParlorEvent, openPatron, patronHere, patronLeave, patronLand, patronDeal, patronSay, patronHubLine, HOST_HI, GREET_CHAT, greetPeople, greetTips, greetPick, brokerOpen, kidOpen, kidAsk, kidHeld, kidLoan, kidMarble, kidBorrow, kidDone, kidLacks, patronWaveEnd, patronPitch, patronMust, bowlOpen, bowlEat, bowlHeld, rivalOpen, rivalAccept, rivalBet, rivalBetSt, rivalStage, rivalPay, rivalClose, nailOpen, nailTip, nailFind, rideOpen, patronAct, brokerGoods, brokerBuy, brokerPrice, brokerBox, brokerHeld, openBroker, patronTurn, patronDue, PATRONS, PATRON_IDS, PATRON_NEED, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn, decline: eventDeclineBtn, bet: document.getElementById('eventBetBtn') }, storyFace, EVENT_ART, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, CENTER_STREAK, RELIC_V, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_PAST, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, dailyBills, getDailyConfig, dayPct, dayBestPct, dayX, DAY_DRAFTS, DAY_BALLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
