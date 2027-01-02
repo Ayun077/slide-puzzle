@@ -639,7 +639,7 @@
     [
       { zh: '「博多的老闆打電話來，說你幫他把債還清了，真厲害。」', ja: '「博多から電話があったんよ。借金を返してくれたんじゃてね。」', en: '"Hakata called. They said you cleared their debt."' },
       { zh: '「十家店的台子都是你爺爺做的。他那麼省，怎麼會欠這麼多錢？」', ja: '「十軒の台は、みんなお爺さんが作ったんよ。あんなに質素な人が、なんで借金を？」', en: '"Your grandpa built the boards in all ten shops. He was so thrifty. Why the debt?"' },
-      { zh: '「我們這裡風很大，珠子會被吹歪，你慢慢打沒關係。」', ja: '「この台は風が強うて玉が流れるけん。ゆっくりおやりなもし。」', en: '"It\'s windy here and the ball drifts. Take your time."' }
+      { zh: '「我們這裡風很大，珠子會被吹歪，你慢慢打沒關係。」', ja: '「この台は風が強うて玉が流れるけん。ゆっくりでええぞなもし。」', en: '"It\'s windy here and the ball drifts. Take your time."' }
     ],
     [
       { zh: '「我本來只會造船，做彈珠台是你爺爺教我的。」', ja: '「わしは船しか造れんかった。台の作り方は、お前の爺さんに教わったんじゃ。」', en: '"I only knew boats. Your grandpa taught me to build boards."' },
@@ -699,7 +699,7 @@
         { zh: '「你爺爺說過，零件要擺得近一點，才會互相幫忙。」', ja: '「部品は隣どうしに置いたら助け合うて、お爺さんが言いよったよ。」', en: '"Your grandpa said parts help each other when they sit together."' },
         { zh: '「他年輕的時候很愛找人比賽，輸了還不肯回家。」', ja: '「若い頃は勝負好きでね。負けたら帰らんのよ。」', en: '"He loved a match when he was young. If he lost, he wouldn\'t leave."' }
       ],
-      intro: { zh: '「我以前也是開船的，後來欠錢還不出來，只好幫他們收債。」', ja: '「わしも昔は船乗りじゃ。借金が返せんで、取り立て役にされたんよ。」', en: '"I was a sailor once. Owed them too long, so now I collect for them."' },
+      intro: { zh: '「我以前也是開船的，後來欠錢還不出來，只好幫他們收債。」', ja: '「わしも昔は船乗りじゃ。借金が返せんけん、取り立て役にされたんよ。」', en: '"I was a sailor once. Owed them too long, so now I collect for them."' },
       after: [
         { by: 'bs', scene: 21, zh: '「這筆也還清了。……怪了，這張借據也蓋著同一個印章。」', ja: '「済んだでよ。……妙じゃな、これにも同じ判子じゃ。」', en: '"Paid up. ...Strange. This one has the same seal."' },
         { by: 'sp', scene: 31, zh: '「有一年屋頂漏水，我差點把店收掉，後來突然就借到錢了。」', ja: '「雨漏りで店を閉めかけた年、急にお金が借りられたんよ。」', en: '"The year the roof leaked, we nearly closed. Then a loan just came through."' },
@@ -22884,7 +22884,7 @@
     [['「你來啦！湯剛滾，先坐一下。」', '「来たとね！スープが沸いたとこばい。まあ座らんね。」', '"You\'re here! Soup\'s hot. Sit a while."'],
       ['「今天生意不錯，客人都在問你。」', '「今日は繁盛しとるばい。みんなお前のことば聞いてくるとよ。」', '"Good business today. They all ask about you."']],
     [['「今天風小，珠子比較聽話。」', '「今日は風が弱いけん、玉も素直ぞなもし。」', '"Little wind today. The balls will behave."'],
-      ['「打累了就來泡湯，我幫你留位子。」', '「疲れたらお湯へおいでなもし。席は取っとるけんね。」', '"Tired? Come soak. I saved you a spot."']],
+      ['「打累了就來泡湯，我幫你留位子。」', '「疲れたらお湯がええぞなもし。席は取っとるけんね。」', '"Tired? Come soak. I saved you a spot."']],
     [['「我剛釘好一條船，手還痠著。」', '「船を一隻仕上げたとこじゃ。まだ腕が痛いわい。」', '"Just finished a boat. My arms still ache."'],
       ['「釘子跟船一樣，要常常看。」', '「釘も船と同じじゃ。まめに見てやれえ。」', '"Nails are like boats. Check them often."']],
     [['「來了呀，茶剛泡好。」', '「おいでやす。お茶が入ったところどす。」', '"There you are. The tea is ready."'],
