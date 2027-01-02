@@ -116,7 +116,7 @@
     Object.keys(scenes).forEach((i) => {
       const [cx, k] = views[i] || all;
       const dx = Math.min(0, Math.max(W - W * k, W / 2 - cx * k)); // 兩邊不能露出沒畫到的地方
-      out[`${id}:f${i}`] = () => `<g transform="translate(${dx.toFixed(1)} ${(G - G * k).toFixed(1)}) scale(${k})">${scenes[i]()}</g>`;
+      out[`${id}:f${i}`] = () => `<g class="wc-zoom" data-zoom="${cx},${k}" transform="translate(${dx.toFixed(1)} ${(G - G * k).toFixed(1)}) scale(${k})">${scenes[i]()}</g>`;
     });
     global.WoodcutArt.register(out, {});
   }

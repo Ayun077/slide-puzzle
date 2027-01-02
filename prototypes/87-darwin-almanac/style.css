@@ -2745,6 +2745,9 @@ html[lang="en"] .ticket span { font-size: 18px; }
 }
 @media (max-height: 700px) and (max-width: 350px) { .ending-sheet .new-unlock-pill { display: none; } }
 @media (max-height: 600px) {
+  /* 正解頁最擠：剛選的兩步在結局文字裡會再講一次，這裡收掉，空間給圖 */
+  .ending-sheet:has(.history-box:not(.hidden)) .ending-picks { display: none; }
+  #endingView .ending-sheet:has(.history-box:not(.hidden)) .ending-plate-wrap { flex-basis: 64px; }
   #endingView.is-turn .deck-btn { height: 62px; }
   #endingView.is-turn .deck-btn i { top: 7px; }
   #endingView.is-turn .ending-sheet { margin-bottom: 9px; padding-bottom: 2px; }
