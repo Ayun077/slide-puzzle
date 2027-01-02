@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>昭和遊技場 找路方案</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: #29211f; }
+  .bar { flex: none; display: flex; }
+  .bar button { flex: 1; min-height: 44px; padding: 0 4px; border: 0; background: #29211f; color: #eae3d0; font: 900 16px "Noto Serif TC", "Songti TC", serif; cursor: pointer; }
+  .bar + .bar button { background: #3d2f2a; }
+  .bar button[aria-pressed="true"] { background: #ff7d6a; color: #29211f; }
+  .bar + .bar button[aria-pressed="true"] { background: #eae3d0; }
+  iframe { flex: 1; min-height: 0; width: 100%; max-width: 480px; margin: 0 auto; border: 0; }
+</style>
+</head>
+<body>
+<script>
+{
+  // 裡面是真的遊戲（測試存檔，不碰玩家進度、不連伺服器），只換找路的方式
+  const Q = new URLSearchParams(location.search);
+  const js = t => {
+    let s = t.replace(/\r\n/g, '\n');
+    // 線上的 game.js 沒有縮排和註解，所以比對時不看行首空白
+    const swap = (re, b) => { if ((s.match(new RegExp(re.source, 'gm')) || []).length !== 1) throw new Error('遊戲改過了，找不到：' + re.source.slice(0, 50)); s = s.replace(new RegExp(re.source, 'm'), () => b); };
+    swap(/^\s*function getStageBackboardCanvas\(stage,\s*th\)\s*\{/, "\nwindow.__g = { ev: s => eval(s), v: 'B' };\nfunction getStageBackboardCanvas(stage, th) {");
+    swap(/^\s*function renderHub\(\)\s*\{/, '\nfunction renderHub() { const g = window.__g; if (g && g.pre) g.pre(); renderHub0(); if (g && g.post) g.post(); }\nfunction renderHub0() {');
+    swap(/^\s*const FULL_TEST\s*=.*$/, '\nconst FULL_TEST = true;');
+    swap(/^\s*document\.body\.appendChild\(tag\);(?=\s*\}\s*if\s*\(FULL_TEST\)\s*fillFullSave)/, '');
+    return s;
+  };
+  const boot = async () => {
+    const get = u => fetch(u, { cache: 'no-store' }).then(r => r.text());
+    const [html, src] = await Promise.all([get('../index.html'), get('../game.js')]);
+    const url = URL.createObjectURL(new Blob([js(src)], { type: 'text/javascript' }));
+    const out = html.replace('id="titleScreen"', 'id="noTitle"')
+      .replace(/<script src="\.\/(net-config|report|save-guard|feedback[\w-]*)\.js[^>]*><\/script>/g, '')
+      .replace(/<script[^>]*src="\.\/game\.js[^>]*><\/script>/, () => `<script src="${url}"><\/script><script src="design/nav-look.js?${Date.now()}"><\/script>`)
+      .replace('<head>', `<head><base href="${new URL('../', location.href)}">`)
+      .replace('</head>', `<link rel="stylesheet" href="design/nav-look.css?${Date.now()}"></head>`);
+    document.open(); document.write(out); document.close();
+  };
+  const page = () => {
+    const LOOKS = [['A', '現在'], ['B', '方案']], AT = [[4, '過 4 關'], [13, '過 13 關'], [26, '過 26 關']];
+    let v = Q.get('v') || 'B', n = +(Q.get('n') || 26), g = null;
+    document.body.insertAdjacentHTML('beforeend', '<div class="bar"></div><div class="bar"></div><iframe title="遊戲"></iframe>');
+    const [b1, b2] = document.querySelectorAll('.bar'), fr = document.querySelector('iframe');
+    fr.src = '?frame=1';
+    const use = () => {
+      g.v = v;
+      g.ev('runForget()');
+      g.ev(`save.clearedStages = Array.from({ length: ${n} }, (_, i) => i); save.seenUnlockedChapters = [0,1,2,3,4,5,6,7,8,9]; save.featSeen = FEATURES.filter(f => f.at <= ${n}).map(f => f.id); save.lessonDone = FEATURES.map(f => f.id); save.gems = 2400; save.storySeen = new Proxy({}, { get: () => 1 }); activeTab = 'stages'; hubStageView = 'parlor'; parlorDisplayCh = null; renderHub()`);
+    };
+    const button = (box, text, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', on); b.onclick = fn; box.append(b); };
+    const show = () => {
+      b1.innerHTML = b2.innerHTML = '';
+      LOOKS.forEach(([k, t]) => button(b1, t, v === k, () => { v = k; show(); if (g) { g.v = v; g.ev('renderHub()'); } }));
+      AT.forEach(([k, t]) => button(b2, t, n === k, () => { n = k; show(); if (g) use(); }));
+    };
+    show();
+    const wait = setInterval(() => { const w = fr.contentWindow; if (!w || !w.__g || !w.NAV_LOOK || w.document.readyState !== 'complete') return; clearInterval(wait); setTimeout(() => { g = w.__g; w.NAV_LOOK(g); use(); window.G = g; }, 1200); }, 200);
+  };
+  Q.get('frame') ? boot() : page();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* 導覽提案：只在 html.nv（方案）時生效 */
+html.nv #hubView.nv-in .sg { height: 48px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; padding: 0 8px; }
+html.nv #hubView.nv-in .sg > * { position: static; }
+html.nv #hubView.nv-in .sg > :is(#signCv, .sg-shop, .sg-me, .sg-key, .sg-rec) { display: none; }
+html.nv #hubView.nv-in .sg-purse { display: flex; gap: 12px; margin-left: auto; pointer-events: auto; }
+html:not(.nv) .nv-head, html.nv #hubView:not(.nv-in) .nv-head { display: none !important; }
+.nv-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sg .nv-head button { min-height: 40px; padding: 0 12px 2px; border-radius: 8px; background: #29211f; color: #eae3d0; font: 900 16px/1 var(--font-display); white-space: nowrap; }
+.nv-head b { font: 900 21px/1.1 var(--font-display); white-space: nowrap; }
+html[data-skin="night"] .nv-head b { color: inherit; }
+html.nv .sg-rec::after { display: none !important; }
+html.nv .back-bar { display: none !important; }
+/* 風景＝選關 */
+html.nv #hubContent .parlor-vista-nav { display: none !important; }
+html.nv #hubContent .parlor-vista-bottom { display: none !important; }
+html.nv .nv-pick { position: absolute; z-index: 6; left: 9px; bottom: 9px; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 1px; border: 2px solid #29211f; border-radius: 8px; background: #eae3d0; color: #29211f; font: 900 16px/1 var(--font-display); cursor: pointer; }
+.nv-pick i { width: 9px; height: 9px; border: 2px solid #29211f; border-radius: 50%; } .nv-pick i.on { background: #a5332a; } .nv-pick span { display: flex; gap: 3px; }
+html.nv .vista-pips { display: none !important; }
+html.nv .greeting .nv-pick { display: none; }
+/* 架子＝帶著的東西 */
+html.nv .home-shelf { position: relative; }
+html.nv .home-shelf #parlorKsItem, html.nv .home-shelf #parlorRegionBtn { display: none !important; }
+.nv-charms { background: none; border: 0; color: inherit; font: inherit; }
+.nv-charms .nv-pair { display: flex; justify-content: center; } .nv-charms .nv-pair canvas + canvas { margin-left: -10px; }
+/* 大票＝開打 */
+html.nv .nv-resume .home-ticket { display: none; }
+html.nv #hubContent .nv-resume .home-bounty.resume { transform: none; min-height: 72px; }
+/* 分頁 */
+html.nv .nv-sub2 { display: flex; justify-content: center; gap: 22px; padding: 2px 0 6px; }
+.nv-sub2 button { min-height: 40px; padding: 0 6px; background: none; border: 0; border-bottom: 3px solid transparent; color: inherit; font: 900 16px/1 var(--font-display); opacity: 0.7; cursor: pointer; }
+.nv-sub2 button.on { border-color: #ff7d6a; opacity: 1; }
+.nv-pick em { font-style: normal; padding: 5px 8px 6px; margin-right: -6px; border-radius: 5px; background: #29211f; color: #eae3d0; }
