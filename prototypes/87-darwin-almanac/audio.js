@@ -3,9 +3,9 @@
  */
 const SoundFX = (() => {
   const BGM_MAP = {
-    home: "./assets/audio/bgm_01.mp3?v=2",   // 介紹頁 / 主頁抽塔羅 / 3×4 牌冊
-    play: "./assets/audio/bgm_02.mp3",   // 事件決策中
-    ending: "./assets/audio/bgm_03.mp3", // 結案證書與歷史檔案揭曉
+    home: "./assets/audio/bgm_01.mp3?v=3",   // 介紹頁 / 主頁抽塔羅 / 3×4 牌冊
+    play: "./assets/audio/bgm_02.mp3?v=2",   // 事件決策中
+    ending: "./assets/audio/bgm_03.mp3?v=2", // 結案證書與歷史檔案揭曉
   };
   const BGM_VOLUME = 0.36;
 
@@ -239,7 +239,10 @@ const SoundFX = (() => {
 
     document.addEventListener("pointerdown", onFirstGesture);
     document.addEventListener("keydown", onFirstGesture);
-    startBGM(cleanup);
+    // 音樂檔比整個畫面還大，等畫面載完才開始抓；玩家先點了就當下開始
+    const auto = () => { if (!audioUnlocked) startBGM(cleanup); };
+    if (document.readyState === "complete") auto();
+    else window.addEventListener("load", auto, { once: true });
   }
 
   function toggleMute() {
