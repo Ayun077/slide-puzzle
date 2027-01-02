@@ -11,6 +11,7 @@
 
 好幾個對話共用 build/studio：同時跑會自動排隊；要推的內容少了遊戲或少一大批檔就拒絕推
 （2026-12-30 兩邊撞在一起，把五款遊戲從線上刪掉約 6 分鐘）。
+別的資料夾先推了也沒關係，會自動接在線上最新版後面；但這個資料夾落後 master 就拒絕推，免得把別人剛上線的蓋回舊版。
 """
 import contextlib
 import msvcrt
@@ -72,6 +73,22 @@ def only_one():
         finally:
             f.seek(0)
             msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def check_master_fresh() -> None:
+    """打包的內容來自這個資料夾；落後 master 就不推，否則會把別人剛上線的遊戲蓋回舊版。"""
+    git("fetch", "-q", "origin", "master", cwd=bp.ROOT)
+    behind = git("rev-list", "--count", "HEAD..origin/master", cwd=bp.ROOT).strip()
+    if behind != "0":
+        raise SystemExit(f"沒有推：這個資料夾落後 master {behind} 筆，先跑 git merge --ff-only origin/master 再重跑")
+
+
+def match_online() -> None:
+    """只更新首頁時不會重新打包遊戲，先把輸出資料夾換成線上現在的內容，免得帶到舊的遊戲檔。"""
+    if (OUT / ".git").exists() and git("ls-remote", "--heads", "origin", "main"):
+        git("fetch", "-q", "origin", "main")
+        git("reset", "-q", "--hard", "origin/main")
+        git("clean", "-fdq")
 
 
 def check_not_gutted() -> None:
@@ -151,18 +168,32 @@ def publish() -> None:
     git("config", "user.email", "nearmiss-studio@users.noreply.github.com")
     git("config", "core.autocrlf", "false")
     git("add", "-A")
-    if git("ls-remote", "--heads", "origin", "main"):
-        check_not_gutted()
-    if git("status", "--porcelain"):
-        git("commit", "-q", "-m", "更新遊戲")
-    git("push", "-q", "-u", "origin", "main")
+    for left in (2, 1, 0):
+        if git("ls-remote", "--heads", "origin", "main"):
+            check_not_gutted()  # 裡面會 fetch
+            git("reset", "-q", "--soft", "origin/main")  # 接在線上最新版後面，檔案內容不變
+        if git("status", "--porcelain"):
+            git("commit", "-q", "-m", "更新遊戲")
+        try:
+            git("push", "-q", "-u", "origin", "main")
+            break
+        except subprocess.CalledProcessError as e:
+            if not left:
+                raise SystemExit(f"推了三次都沒成功：{e.stderr.strip()}")
+            print("推送被拒，可能有人剛好先推了，重新接上再試…", flush=True)
+            time.sleep(3)
+            check_master_fresh()
     print(f"已推上線：{SITE}")
 
 
 if __name__ == "__main__":
     with only_one():
+        if "--publish" in sys.argv:
+            check_master_fresh()
         if "--home" not in sys.argv:
             build()
+        elif "--publish" in sys.argv:
+            match_online()
         home()
         if "--publish" in sys.argv:
             publish()
